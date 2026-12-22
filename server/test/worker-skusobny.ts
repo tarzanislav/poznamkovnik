@@ -6,7 +6,7 @@ import worker, { Priestor as SkutocnyPriestor, Schranka as SkutocnaSchranka } fr
 import { nastavHodiny } from '../src/hodiny'
 import type { Prostredie } from '../src/prostredie'
 
-const stav = { posun: 0, limit: false, limitPo: 0, zapisane: 0, instancie: 0 }
+const stav = { posun: 0, limit: false, limitPo: 0, zapisane: 0, precitane: 0, instancie: 0 }
 nastavHodiny(() => Date.now() + stav.posun)
 
 /**
@@ -37,9 +37,10 @@ export class Priestor extends SkutocnyPriestor {
     if (stav.limit && !prikaz.startsWith('SELECT') && (stav.limitPo -= 1) < 0) throw new Error('Exceeded allowed rows written in Durable Objects free tier.')
     return super.sql<R>(prikaz, ...hodnoty)
   }
-  protected override zapocitaj(prikaz: string, riadkov: number): void {
-    super.zapocitaj(prikaz, riadkov)
-    stav.zapisane += riadkov
+  protected override zapocitaj(prikaz: string, zapisanych: number, precitanych: number): void {
+    super.zapocitaj(prikaz, zapisanych, precitanych)
+    stav.zapisane += zapisanych
+    stav.precitane += precitanych
   }
   skuskaSql(prikaz: string, hodnoty: SqlStorageValue[]): unknown {
     return doJson(this.ctx.storage.sql.exec(prikaz, ...hodnoty).toArray())

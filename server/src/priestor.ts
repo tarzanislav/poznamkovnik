@@ -75,6 +75,8 @@ const ZARIADENI_NA_UCET = 100
 const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200
 const HODINA = 3_600_000
+/** Koľko dokumentov natrvalo zmaže jeden budík; zvyšok hneď ďalší. */
+const ZMAZANI_NARAZ = 1_000
 /** Zmestí sa doň aj obnova rodiny s tisícmi zmien členstva; veľké rámce neznámeho sa ani nerozoberajú. */
 const RAMEC_PRED_PRIHLASENIM = 1_100_000
 /** Ako dlho smie spojenie mlčať medzi výzvou a prihlásením. */
@@ -98,6 +100,7 @@ export class Priestor extends DurableObject<Prostredie> {
   private retaz: StavRetaze | undefined
   /** Zapísané riadky, ktoré nie sú obálkami; obálky sa počítajú z `por` (0002 §9). */
   private ineRiadky = 0
+  private precitane = 0
   private readonly minuta = new Map<string, { od: number; pocet: number }>()
   private readonly spojenia = new Map<IdHex, number[]>()
 
@@ -109,9 +112,8 @@ export class Priestor extends DurableObject<Prostredie> {
 
   private nacitajMeta(): void {
     this.meta.clear()
-    const sql = this.ctx.storage.sql
-    const je = sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'").toArray().length > 0
-    if (je) for (const r of sql.exec<{ k: string; v: SqlStorageValue }>('SELECT k, v FROM meta')) this.meta.set(r.k, r.v)
+    const je = this.sql("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'").length > 0
+    if (je) for (const r of this.sql<{ k: string; v: SqlStorageValue }>('SELECT k, v FROM meta')) this.meta.set(r.k, r.v)
   }
 
   // ───────────── Spojenie ─────────────
@@ -363,7 +365,6 @@ export class Priestor extends DurableObject<Prostredie> {
 
     ws.serializeAttachment(ja satisfies Spojenie)
     this.zapisZariadenie(ws, ja)
-    this.zabezpecZmazanie()
 
     const rodina = this.druh() === 'rodina'
     const okruhy = okruhyDruhu(this.druh()).filter((o) => maPravoNaOkruh(ja.rola, o))
@@ -391,6 +392,7 @@ export class Priestor extends DurableObject<Prostredie> {
       this.sql('DELETE FROM zariadenia WHERE clen = ? AND zariadenie = ?', ja.clen, najstarsie.zariadenie)
     }
     this.sql('INSERT OR REPLACE INTO zariadenia VALUES(?, ?, ?)', ja.clen, ja.zariadenie, cas)
+    this.zabezpecZmazanie()
     if (!moje) {
       this.rozposli({ typ: 'nove_zariadenie', zariadenie: ja.zariadenie }, (s, w) => w !== ws && s.clen === ja.clen)
     }
@@ -431,6 +433,7 @@ export class Priestor extends DurableObject<Prostredie> {
     // Kvóta rodiny závisí od počtu ľudí; po uspaní objektu reťaz v pamäti nie je.
     if (this.druh() === 'rodina') await this.nacitajRetaz()
     const posudene = await Promise.all(s.obalky.map((b) => this.posudObalku(ja, s.okruh, new Uint8Array(b))))
+    if (posudene.some((p) => 'obalka' in p && p.obalka.druh === 3 && !p.obalka.hned)) await this.zistiBudik()
     const prve = this.porMax(s.okruh) + 1
     const { vysledky, prijate } = this.ctx.storage.transactionSync(() => this.zapisObalky(s, posudene))
 
@@ -476,6 +479,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const kvota = this.kvoty().zmeny_max
     let nadKvotu = this.cislo('nad_kvotu')
     let por = this.porMax(s.okruh)
+    const vyprazdnit: IdHex[] = []
     for (const p of posudene) {
       if ('kod' in p) {
         vysledky.push(p)
@@ -499,10 +503,12 @@ export class Priestor extends DurableObject<Prostredie> {
       por += 1
       this.sql(`INSERT INTO zmeny_${s.okruh} VALUES(?, ?, ?, ?, ?)`, por, dokBajty, druh, p.stopa, p.bajty)
       if (druh === 3) this.zapisNahrobok(s.okruh, dokBajty, hned, s.prilohy?.[dok] ?? [])
+      if (hned) vyprazdnit.push(dok)
       if (druh === 4) this.sql('DELETE FROM nahrobky WHERE okruh = ? AND dok = ?', s.okruh, dokBajty)
       vysledky.push({ dok, por })
       prijate.push(p)
     }
+    this.vyprazdni(s.okruh, vyprazdnit)
     if (nadKvotu !== this.cislo('nad_kvotu')) this.nastav('nad_kvotu', nadKvotu)
     if (prijate.some((p) => p.obalka.druh !== 1)) this.ulozIne()
     return { vysledky, prijate }
@@ -518,15 +524,15 @@ export class Priestor extends DurableObject<Prostredie> {
     const obalky: Bajty[] = []
     let stopa: Stopa | null = s.stopa
     let bajtov = 0
-    const riadky = this.ctx.storage.sql.exec<{ stopa: ArrayBuffer; data: ArrayBuffer }>(
-      `SELECT stopa, data FROM zmeny_${s.okruh} WHERE por > ? ORDER BY por LIMIT ?`, s.od, LIMITY.obalokVDavke,
-    )
+    const prikaz = `SELECT stopa, data FROM zmeny_${s.okruh} WHERE por > ? ORDER BY por LIMIT ?`
+    const riadky = this.ctx.storage.sql.exec<{ stopa: ArrayBuffer; data: ArrayBuffer }>(prikaz, s.od, LIMITY.obalokVDavke)
     for (const r of riadky) {
       if (obalky.length > 0 && bajtov + r.data.byteLength > LIMITY.davka) break
       obalky.push(new Uint8Array(r.data))
       stopa = naHex(new Uint8Array(r.stopa))
       bajtov += r.data.byteLength
     }
+    this.zapocitaj(prikaz, 0, riadky.rowsRead)
     const po = s.od + obalky.length
     posliSpravu(ws, { typ: 'zmeny', okruh: s.okruh, od: s.od + 1, do: po, koniec: po >= max, stopa, obalky })
     return undefined
@@ -556,14 +562,19 @@ export class Priestor extends DurableObject<Prostredie> {
     // Lehota beží od prvého prijatého náhrobku.
     const zmazatPo = hned ? teraz() : (stary?.zmazat_po ?? teraz() + CASY.trvaleZmazanie)
     this.sql('INSERT OR REPLACE INTO nahrobky VALUES(?, ?, ?, ?, ?)', okruh, dok, zmazatPo, hned ? 1 : 0, JSON.stringify([...spolu]))
-    if (hned) this.vyprazdni(okruh, dok)
-    else this.nastavBudik()
+    if (!hned) this.nastavBudik(zmazatPo)
   }
 
-  /** Z obálok dokumentu ostane len hlavička, aby `por`, `stopa` a dôkaz o zmazaní platili ďalej (0002 §8.2). */
-  private vyprazdni(okruh: CisloOkruhu, dok: Bajty): void {
+  /**
+   * Z obálok dokumentov ostane len hlavička, aby `por`, `stopa` a dôkaz o zmazaní platili ďalej (0002 §8.2).
+   * Index na `dok` by stál zapísaný riadok pri každej obálke, preto sa prečíta celý rad; vždy len raz pre všetky.
+   */
+  private vyprazdni(okruh: CisloOkruhu, doky: readonly IdHex[]): void {
+    if (doky.length === 0) return
     this.sql(
-      `UPDATE zmeny_${okruh} SET data = substr(data, 1, ${DLZKA_HLAVICKY}) WHERE dok = ? AND druh = 1 AND length(data) > ${DLZKA_HLAVICKY}`, dok,
+      `UPDATE zmeny_${okruh} SET data = substr(data, 1, ${DLZKA_HLAVICKY}) WHERE druh = 1 AND length(data) > ${DLZKA_HLAVICKY}
+        AND dok IN (SELECT unhex(value) FROM json_each(?))`,
+      JSON.stringify(doky),
     )
   }
 
@@ -572,22 +583,32 @@ export class Priestor extends DurableObject<Prostredie> {
   }
 
   private budik: number | undefined
-  /** Zápis budíka je v tom istom kroku ako zápis náhrobku, takže sa uložia spolu. */
-  private nastavBudik(): void {
-    const cas = this.najblizsieZmazanie()
-    if (cas === null || cas === this.budik) return
+  /**
+   * Zápis budíka je v tom istom kroku ako zápis náhrobku, takže sa uložia spolu. Budík zvoní o polnoci UTC po
+   * uplynutí lehoty: všetko, čo sa zmazalo v jeden deň, tak stojí jeden prechod radu, nie jeden na každú vec.
+   */
+  private nastavBudik(zmazatPo: number | null): void {
+    if (zmazatPo === null) return
+    const cas = najblizsiaPolnoc(zmazatPo)
+    if (this.budik !== undefined && this.budik <= cas) return
     this.budik = cas
     this.ineRiadky += 1
     void this.ctx.storage.setAlarm(cas)
   }
 
-  /** Budík, ktorý sa po opakovaných chybách stratil, sa pri najbližšom prihlásení nastaví znova. */
+  /** Budík, ktorý sa po opakovaných chybách stratil, sa nastaví znova pri prvom prihlásení zariadenia za deň. */
   private zabezpecZmazanie(): void {
     const cas = this.najblizsieZmazanie()
-    if (cas !== null && cas + HODINA < teraz()) {
+    if (cas !== null && najblizsiaPolnoc(cas) + HODINA < teraz()) {
       this.budik = undefined
-      this.nastavBudik()
+      this.nastavBudik(cas)
     }
+  }
+
+  /** Po uspaní objektu netreba kvôli budíku prechádzať všetky náhrobky; prejdú sa, len keď žiadny nie je. */
+  private async zistiBudik(): Promise<void> {
+    this.budik ??= (await this.ctx.storage.getAlarm()) ?? undefined
+    if (this.budik === undefined) this.nastavBudik(this.najblizsieZmazanie())
   }
 
   override alarm(): Promise<void> {
@@ -596,14 +617,14 @@ export class Priestor extends DurableObject<Prostredie> {
       this.budik = undefined
       this.ctx.storage.transactionSync(() => {
         const splatne = this.sql<{ okruh: CisloOkruhu; dok: ArrayBuffer }>(
-          'SELECT okruh, dok FROM nahrobky WHERE hotovo = 0 AND zmazat_po <= ? LIMIT 100', teraz(),
+          'SELECT okruh, dok FROM nahrobky WHERE hotovo = 0 AND zmazat_po <= ? LIMIT ?', teraz(), ZMAZANI_NARAZ,
         )
-        for (const { okruh, dok } of splatne) {
-          this.vyprazdni(okruh, new Uint8Array(dok))
-          this.sql('UPDATE nahrobky SET hotovo = 1 WHERE okruh = ? AND dok = ?', okruh, dok)
+        for (const okruh of okruhyDruhu(this.druh())) {
+          this.vyprazdni(okruh, splatne.filter((x) => x.okruh === okruh).map((x) => naHex(new Uint8Array(x.dok))))
         }
+        for (const { okruh, dok } of splatne) this.sql('UPDATE nahrobky SET hotovo = 1 WHERE okruh = ? AND dok = ?', okruh, dok)
       })
-      this.nastavBudik()
+      this.nastavBudik(this.najblizsieZmazanie())
       await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
     })
   }
@@ -923,11 +944,12 @@ export class Priestor extends DurableObject<Prostredie> {
   protected sql<R extends Record<string, SqlStorageValue>>(prikaz: string, ...hodnoty: Hodnota[]): R[] {
     const kurzor = this.ctx.storage.sql.exec<R>(prikaz, ...hodnoty)
     const riadky = kurzor.toArray()
-    this.zapocitaj(prikaz, kurzor.rowsWritten)
+    this.zapocitaj(prikaz, kurzor.rowsWritten, kurzor.rowsRead)
     return riadky
   }
-  protected zapocitaj(prikaz: string, riadkov: number): void {
-    if (!prikaz.startsWith('INSERT INTO zmeny_')) this.ineRiadky += riadkov
+  protected zapocitaj(prikaz: string, zapisanych: number, precitanych: number): void {
+    if (!prikaz.startsWith('INSERT INTO zmeny_')) this.ineRiadky += zapisanych
+    this.precitane += precitanych
   }
   private nastav(k: string, v: Hodnota): void {
     this.sql('INSERT OR REPLACE INTO meta VALUES(?, ?)', k, v)

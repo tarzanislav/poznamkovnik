@@ -28,8 +28,8 @@ export interface SkusobnyServer {
   sql<R = Record<string, unknown>>(priestor: string, prikaz: string, ...hodnoty: (string | number | null)[]): Promise<R[]>
   /** To isté v objekte triedy `Schranka` (`brana`, `z:<id>`). */
   sqlSchranky<R = Record<string, unknown>>(meno: string, prikaz: string, ...hodnoty: (string | number | null)[]): Promise<R[]>
-  /** Počítadlá od spustenia: zapísané riadky vo všetkých priestoroch a počet vytvorení objektu `Priestor`. */
-  stav(): Promise<{ readonly zapisane: number; readonly instancie: number }>
+  /** Počítadlá od spustenia: zapísané a prečítané riadky vo všetkých priestoroch a počet vytvorení objektu `Priestor`. */
+  stav(): Promise<{ readonly zapisane: number; readonly precitane: number; readonly instancie: number }>
   zastav(): Promise<void>
 }
 
