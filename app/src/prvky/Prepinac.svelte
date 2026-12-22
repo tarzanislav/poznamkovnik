@@ -1,0 +1,75 @@
+<!-- SPDX-License-Identifier: MPL-2.0
+     Podľa projektu Kometa, © 2026 tarzanislav, licencia MIT (ui/src/components/Prepinac.svelte).
+     Zmenené: celý riadok je jedno tlačidlo s dotykovou plochou aspoň 44 px. -->
+<script lang="ts">
+  let {
+    zapnute = $bindable(false),
+    nazov,
+    popis = '',
+    zmena,
+  }: { zapnute?: boolean; nazov: string; popis?: string; zmena?: (v: boolean) => void } = $props()
+
+  function prepni() {
+    zapnute = !zapnute
+    zmena?.(zapnute)
+  }
+</script>
+
+<button type="button" role="switch" aria-checked={zapnute} onclick={prepni}>
+  <span class="text">
+    <span class="nazov">{nazov}</span>
+    {#if popis}<span class="male tlmene">{popis}</span>{/if}
+  </span>
+  <span class="draha"><span class="gulicka"></span></span>
+</button>
+
+<style>
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--m-4);
+    width: 100%;
+    min-height: var(--dotyk);
+    padding: var(--m-2) 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .nazov {
+    font-weight: 650;
+  }
+  .draha {
+    position: relative;
+    flex: none;
+    width: 50px;
+    height: 30px;
+    border: 1.5px solid var(--obrys);
+    border-radius: 999px;
+    background: var(--papier-2);
+    transition: background-color var(--rychlo);
+  }
+  .gulicka {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--text-3);
+    transition: transform var(--pohyb) var(--krivka);
+  }
+  [aria-checked='true'] .draha {
+    border-color: var(--pero);
+    background: var(--pero);
+  }
+  [aria-checked='true'] .gulicka {
+    background: var(--na-pere);
+    transform: translateX(20px);
+  }
+</style>

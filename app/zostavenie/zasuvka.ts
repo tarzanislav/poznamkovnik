@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: MPL-2.0
+// Čo zostavenie pridá k aplikácii: pomocný skript so zoznamom súborov, pravidlá bezpečnosti a licencie.
+
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import type { Plugin } from 'vite'
+
+const tu = import.meta.dirname
+const verejne = join(tu, '../public')
+
+/** Adresa synchronizácie sa v kóde nepíše, číta sa z adresy.json (0004). */
+export function politika(sync: string): string {
+  const wss = sync.replace(/^http/, 'ws')
+  return [
+    "default-src 'none'",
+    // Loro je WebAssembly; „wasm-unsafe-eval“ nepovoľuje eval bežného skriptu.
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "style-src 'self'",
+    "font-src 'self'",
+    "img-src 'self' blob: data:",
+    "media-src 'self' blob:",
+    `connect-src 'self' ${sync} ${wss}`,
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join('; ')
+}
+
+export function hlavicky(sync: string): string {
+  return `/*
+  Content-Security-Policy: ${politika(sync)}; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: camera=(self), screen-wake-lock=(self), clipboard-write=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Strict-Transport-Security: max-age=31536000
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/sw.js
+  Cache-Control: no-cache
+`
+}
+
+/** Balíky, ktorých kód alebo písmo je v hotovej aplikácii. */
+const BALIKY = [
+  '@fontsource-variable/atkinson-hyperlegible-next', 'svelte', 'loro-crdt', 'loro-prosemirror', 'lib0',
+  'prosemirror-commands', 'prosemirror-inputrules', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-state',
+  'prosemirror-transform', 'prosemirror-view', 'orderedmap', 'w3c-keyname', 'rope-sequence', 'qr',
+  '@noble/ciphers', '@noble/curves', '@noble/hashes', 'esm-env', 'clsx',
+]
+
+/** Nájde priečinok balíka aj medzi nepriamymi závislosťami (pnpm ich drží vedľa toho, kto ich používa). */
+function najdiBalik(meno: string): string | undefined {
+  const koren = join(tu, '../node_modules')
+  const mozne = [join(koren, meno), join(tu, '../../packages/jadro/node_modules', meno)]
+  for (const priamy of BALIKY) {
+    const cesta = join(koren, priamy)
+    if (existsSync(cesta)) mozne.push(join(realpathSync(cesta).split('/node_modules/').slice(0, -1).join('/node_modules/'), 'node_modules', meno))
+  }
+  return mozne.find((c) => existsSync(join(c, 'package.json')))
+}
+
+export function licencie(): string {
+  const casti = [
+    'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/',
+    `Kometa (niektoré ovládacie prvky a spôsob skladania farieb)\n\n${LICENCIA_KOMETA}`,
+  ]
+  for (const meno of BALIKY) {
+    const kde = najdiBalik(meno)
+    if (!kde) continue
+    const { version, license } = JSON.parse(readFileSync(join(kde, 'package.json'), 'utf8')) as { version: string; license?: string }
+    const subor = readdirSync(kde).find((s) => /^licen[cs]e(\.(md|txt))?$/i.test(s))
+    casti.push(`${meno} ${version} (${license ?? 'pozri text'})${subor ? `\n\n${readFileSync(join(kde, subor), 'utf8').trim()}` : ''}`)
+  }
+  return casti.join(`\n\n${'─'.repeat(40)}\n\n`) + '\n'
+}
+
+const LICENCIA_KOMETA = `MIT License
+
+Copyright (c) 2026 tarzanislav
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
+
+function verejneSubory(kde = verejne, pred = ''): string[] {
+  return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? verejneSubory(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
+}
+
+export function poznamkovnik(sync: string): Plugin {
+  return {
+    name: 'poznamkovnik',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html, { bundle }) =>
+        // Vo vývoji Vite vkladá štýly priamo do stránky, preto prísne pravidlá platia len v zostave.
+        bundle ? html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${politika(sync)}" />`) : html,
+    },
+    configureServer(server) {
+      server.middlewares.use('/licencie.txt', (_p, odpoved) => {
+        odpoved.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        odpoved.end(licencie())
+      })
+    },
+    generateBundle: {
+      order: 'post',
+      handler(_volby, zostava) {
+        const text = licencie()
+        this.emitFile({ type: 'asset', fileName: 'licencie.txt', source: text })
+        this.emitFile({ type: 'asset', fileName: '_headers', source: hlavicky(sync) })
+
+        // Verzia je odtlačok obsahu všetkých súborov: zmení sa vtedy a len vtedy, keď sa zmení aplikácia.
+        const odtlacok = createHash('sha256').update(text)
+        const subory = ['/', '/licencie.txt']
+        for (const [meno, s] of Object.entries(zostava).sort(([a], [b]) => (a < b ? -1 : 1))) {
+          if (meno === 'licencie.txt' || meno === '_headers' || meno.endsWith('.map')) continue
+          odtlacok.update(meno).update(s.type === 'chunk' ? s.code : s.source)
+          if (meno !== 'index.html') subory.push(`/${meno}`)
+        }
+        for (const s of verejneSubory().sort()) {
+          odtlacok.update(s).update(readFileSync(join(verejne, s)))
+          subory.push(s)
+        }
+        const sw = readFileSync(join(tu, 'sw.js'), 'utf8')
+        odtlacok.update(sw)
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sw.js',
+          source: sw.replace('__VERZIA_SW__', odtlacok.digest('hex').slice(0, 16)).replace('__SUBORY_SW__', JSON.stringify(subory)),
+        })
+      },
+    },
+  }
+}
+
+export const korenRepozitara = dirname(dirname(tu))

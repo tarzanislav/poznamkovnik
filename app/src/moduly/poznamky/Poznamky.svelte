@@ -1,0 +1,325 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Poznámky: vľavo zoznam, vpravo otvorená poznámka; na telefóne vždy len jedno z toho. -->
+<script lang="ts">
+  import type { Poznamka, Stitok, VysledokHladania } from '@poznamkovnik/jadro'
+  import StavOdosielania from '../../kostra/StavOdosielania.svelte'
+  import { jadro, skus } from '../../lib/app.svelte'
+  import { chod, spat, vymen } from '../../lib/cesta.svelte'
+  import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
+  import { oznamSoSpat } from '../../lib/toasty.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
+  import Prazdne from '../../prvky/Prazdne.svelte'
+  import Detail from './Detail.svelte'
+  import Kos from './Kos.svelte'
+  import { vyber, zlucZosity } from './logika'
+  import OknoZosita from './OknoZosita.svelte'
+  import PripomienkaKodu from './PripomienkaKodu.svelte'
+  import Riadok from './Riadok.svelte'
+  import Zosity from './Zosity.svelte'
+
+  let { casti }: { casti: readonly string[] } = $props()
+
+  const priestory = sleduj(() => jadro().priestory)
+  const poznamky = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.hlavicky))
+  const surove = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.zosity.vsetky))
+  const stitky = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.stitky.vsetky))
+  const rodina = sleduj(() => jadro().rodina.priestor)
+
+  let zosit = $state<string>()
+  let stitok = $state<string>()
+  let dotaz = $state('')
+  let najdene = $state.raw<readonly VysledokHladania[]>()
+  let okno = $state<'novy' | 'uprav'>()
+
+  const idRodiny = $derived(rodina.hodnota?.info.hodnota().id)
+  const zosity = $derived(zlucZosity(surove.hodnota))
+  const mapaStitkov = $derived(new Map<string, Stitok>(stitky.hodnota.map((s) => [s.id, s])))
+  const pouzite = $derived(stitky.hodnota.filter((s) => poznamky.hodnota.some((p) => p.stitky.includes(s.id))))
+  const pocty = $derived.by(() => {
+    const v = new Map<string, number>()
+    for (const p of poznamky.hodnota) if (p.zosit && !p.archivovana) v.set(p.zosit, (v.get(p.zosit) ?? 0) + 1)
+    return v
+  })
+  const vyfiltrovane = $derived(vyber(poznamky.hodnota, { zosit, stitok }))
+  const zoznam = $derived.by((): readonly { p: Poznamka; v?: VysledokHladania }[] => {
+    if (!dotaz.trim() || !najdene) return vyfiltrovane.map((p) => ({ p }))
+    const podlaId = new Map(vyfiltrovane.map((p) => [p.id, p]))
+    return najdene.flatMap((v) => {
+      const p = podlaId.get(v.id)
+      return p ? [{ p, v }] : []
+    })
+  })
+
+  const vKosi = $derived(casti[0] === 'kos')
+  const otvorena = $derived(vKosi ? undefined : casti[0])
+  const teraz = $derived((void poznamky.hodnota, Date.now()))
+
+  // Hľadá jadro (aj v texte poznámok); krátky odklad, aby sa pri písaní nehľadalo po každom písmene.
+  $effect(() => {
+    const co = dotaz.trim()
+    void poznamky.hodnota
+    if (!co) {
+      najdene = undefined
+      return
+    }
+    let plati = true
+    const casovac = setTimeout(async () => {
+      const v = await skus(() => jadro().hladanie.hladaj(co, { druhy: ['poznamka'], najviac: 200 }))
+      if (plati && v) najdene = v
+    }, 130)
+    return () => {
+      plati = false
+      clearTimeout(casovac)
+    }
+  })
+
+  async function nova() {
+    const j = jadro()
+    const kam = j.sukromny ?? j.rodina.priestor.hodnota()
+    const p = await skus(() => kam!.poznamky.vytvor({ zosit, stitky: stitok ? [stitok] : undefined }))
+    if (p) chod('poznamky', p.id, 'nova')
+  }
+
+  async function zmaz(p: Poznamka) {
+    const v = await skus(() => jadro().priestor(p.priestor)!.poznamky.zmaz(p.id))
+    if (!v) return
+    vymen('poznamky')
+    oznamSoSpat(txt().poznamky.presunutaDoKosa, v)
+  }
+
+  const vybranyZosit = $derived(zosity.find((z) => z.id === zosit))
+  const menu = $derived<readonly PolozkaMenu[]>([
+    ...(vybranyZosit ? [{ text: txt().poznamky.upravitZosit, ikona: 'zosit' as const, akcia: () => (okno = 'uprav') }] : []),
+    { text: txt().poznamky.kos, ikona: 'kos', akcia: () => chod('poznamky', 'kos') },
+  ])
+</script>
+
+<svelte:window
+  onkeydown={(e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+      e.preventDefault()
+      document.querySelector<HTMLInputElement>('#hladat-poznamky')?.focus()
+    }
+  }}
+/>
+
+<div class="poznamky" class:detail={otvorena || vKosi}>
+  <section class="zoznam" aria-label={txt().moduly.poznamky}>
+    <div class="posun">
+      <header>
+        <h1>{txt().moduly.poznamky}</h1>
+        <span class="len-telefon"><StavOdosielania /></span>
+        <Menu popis={txt().spolocne.viac} polozky={menu} />
+      </header>
+
+      <div class="hladanie" role="search">
+        <Ikona meno="hladaj" velkost={22} />
+        <input
+          id="hladat-poznamky"
+          type="search"
+          bind:value={dotaz}
+          placeholder={txt().poznamky.hladat}
+          aria-label={txt().poznamky.hladat}
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+        {#if dotaz}<button class="tl-ikona" aria-label={txt().poznamky.zmazatHladanie} onclick={() => (dotaz = '')}><Ikona meno="zavriet" velkost={20} /></button>{/if}
+      </div>
+
+      {#if !dotaz}
+        <Zosity {zosity} {pocty} vybrany={zosit} vyber={(id) => (zosit = id)} novy={() => (okno = 'novy')} />
+        {#if pouzite.length > 0}
+          <div class="stitky" role="group" aria-label={txt().poznamky.stitky}>
+            {#each pouzite as s (s.id)}
+              <button aria-pressed={stitok === s.id} onclick={() => (stitok = stitok === s.id ? undefined : s.id)}>
+                <Ikona meno={stitok === s.id ? 'fajka' : 'stitok'} velkost={17} />{s.nazov}
+              </button>
+            {/each}
+          </div>
+        {/if}
+      {/if}
+
+      {#if !dotaz}<PripomienkaKodu />{/if}
+
+      {#if zoznam.length > 0}
+        <div class="harok s-okrajom">
+          <ul>
+            {#each zoznam as { p, v } (p.id)}
+              <li>
+                <Riadok
+                  poznamka={p}
+                  {teraz}
+                  stitky={mapaStitkov}
+                  rodinna={p.priestor === idRodiny}
+                  otvorena={p.id === otvorena}
+                  dotaz={dotaz.trim()}
+                  najdene={v}
+                  otvor={() => chod('poznamky', p.id)}
+                />
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {:else if poznamky.nacitane && (!dotaz.trim() || najdene)}
+        {#if dotaz.trim()}
+          <Prazdne nadpis={txt().poznamky.nicNajdene(dotaz.trim())} text={txt().poznamky.nicNajdeneText} />
+        {:else}
+          <Prazdne nadpis={zosit ? txt().poznamky.prazdnyZosit : txt().poznamky.prazdneNadpis} text={txt().poznamky.prazdneText} />
+        {/if}
+      {/if}
+    </div>
+  </section>
+
+  <section class="obsah">
+    {#if vKosi}
+      <Kos {priestory} dozadu={() => spat('poznamky')} />
+    {:else if otvorena}
+      {#key otvorena}
+        <Detail id={otvorena} nova={casti[1] === 'nova'} zosity={zosity} stitky={stitky.hodnota} dozadu={() => spat('poznamky')} {zmaz} />
+      {/key}
+    {:else}
+      <div class="nevybrate">
+        <Prazdne nadpis={txt().poznamky.vyber}><button class="tl" onclick={nova}><Ikona meno="plus" velkost={20} />{txt().poznamky.nova}</button></Prazdne>
+      </div>
+    {/if}
+  </section>
+</div>
+
+{#if okno}
+  <OknoZosita
+    zosit={okno === 'uprav' ? vybranyZosit : undefined}
+    vsetky={zosity}
+    zavri={() => (okno = undefined)}
+    hotovo={(id) => (zosit = id)}
+  />
+{/if}
+
+<style>
+  .poznamky {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+  .zoznam,
+  .obsah {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .posun {
+    --kraj: 16px;
+    flex: 1;
+    min-height: 0;
+    padding: calc(var(--hore) + 10px) calc(var(--kraj) + var(--vpravo)) 104px calc(var(--kraj) + var(--vlavo));
+    overflow-y: auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    margin-right: -10px;
+    padding-bottom: 8px;
+  }
+  h1 {
+    flex: 1;
+  }
+  .hladanie {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    margin-bottom: 14px;
+    padding-left: 14px;
+    border: 1.5px solid var(--obrys);
+    border-radius: var(--r-ovladac);
+    background: var(--papier);
+    color: var(--text-3);
+  }
+  .hladanie:focus-within {
+    border-color: var(--pero);
+    outline: 3px solid var(--pero-jemne);
+  }
+  .hladanie input {
+    flex: 1;
+    min-width: 0;
+    height: 45px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--text);
+  }
+  .hladanie input::placeholder {
+    color: var(--text-3);
+    opacity: 1;
+  }
+  .hladanie input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .stitky {
+    display: flex;
+    gap: 8px;
+    margin: 0 calc(-1 * var(--kraj)) 14px;
+    padding: 2px var(--kraj);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .stitky button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--dotyk);
+    padding: 0 14px 0 11px;
+    border: 1.5px solid var(--obrys);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font-size: var(--p-2);
+    font-weight: 600;
+  }
+  .stitky button[aria-pressed='true'] {
+    border-color: var(--pero);
+    background: var(--pero-jemne);
+    color: var(--pero);
+  }
+  .harok {
+    overflow: hidden;
+  }
+
+  @media (max-width: 899px) {
+    .obsah,
+    .detail .zoznam {
+      display: none;
+    }
+    .detail .obsah {
+      display: flex;
+    }
+  }
+  @media (min-width: 900px) {
+    .len-telefon {
+      display: none;
+    }
+    .zoznam {
+      flex: 0 0 clamp(330px, 32vw, 420px);
+    }
+    .posun {
+      padding: 18px var(--kraj) var(--m-5);
+      scrollbar-width: thin;
+    }
+    .obsah {
+      padding: 18px 20px 18px 4px;
+    }
+    .nevybrate {
+      display: grid;
+      flex: 1;
+      place-items: center;
+      border: 2px dashed var(--linka);
+      border-radius: var(--r-harok);
+    }
+  }
+</style>

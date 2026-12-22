@@ -1,0 +1,107 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Rýchly zápis: najprv píš, až potom povedz, kam to patrí. Rozpísané prežije aj zavretie okna. -->
+<script lang="ts">
+  import { jadro, skus } from '../lib/app.svelte'
+  import { chod } from '../lib/cesta.svelte'
+  import { strazRozpisane } from '../lib/rozpisane'
+  import { oznam, oznamSoSpat } from '../lib/toasty.svelte'
+  import { txt, vzhlad } from '../lib/vzhlad.svelte'
+  import { rozober } from '../moduly/nakupy/logika'
+  import { predvolenyZoznam, pridajNaZoznam } from '../moduly/nakupy/pridanie'
+  import { zRychlehoZapisu } from '../moduly/poznamky/logika'
+  import Ikona from '../prvky/Ikona.svelte'
+  import Okno from '../prvky/Okno.svelte'
+
+  let { zavri }: { zavri: () => void } = $props()
+
+  const KLUC = 'm0.rozpisane'
+  let text = $state('')
+  let pole: HTMLTextAreaElement
+  const uloz = () => jadro().nastavenia.nastavZariadenie(KLUC, text)
+
+  $effect(() => {
+    pole.focus()
+    void jadro().nastavenia.zariadenie(KLUC, '').pripravene().then((t) => {
+      if (!text) text = t
+    })
+    return strazRozpisane(uloz)
+  })
+  $effect(() => {
+    void text
+    const casovac = setTimeout(() => void uloz().catch(() => {}), 400)
+    return () => clearTimeout(casovac)
+  })
+
+  async function skonci() {
+    text = ''
+    zavri()
+    await uloz().catch(() => {})
+  }
+  function odloz() {
+    void uloz().catch(() => {})
+    zavri()
+  }
+
+  async function doPoznamok() {
+    const kam = jadro().sukromny ?? jadro().rodina.priestor.hodnota()
+    const p = await skus(() => kam!.poznamky.vytvor(zRychlehoZapisu(text)))
+    if (!p) return
+    await skonci()
+    oznam(txt().zapis.ulozene, { akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', p.id) }, ms: 6000 })
+  }
+
+  async function doNakupu() {
+    const kam = predvolenyZoznam()
+    const nove = rozober(text, vzhlad.teraz.jazyk)
+    if (!kam || nove.length === 0) return
+    const v = await skus(() => pridajNaZoznam(kam.priestor, kam.zoznam, nove, 'zachytenie'))
+    if (!v) return
+    await skonci()
+    if (v.pridane === 0 && v.uzBoli[0]) oznam(txt().nakupy.uzJe(v.uzBoli[0]))
+    else oznamSoSpat(txt().nakupy.pridane(v.pridane), v)
+  }
+</script>
+
+<Okno nadpis={txt().zapis.nadpis} zavri={odloz}>
+  <textarea
+    class="pole"
+    rows="5"
+    bind:this={pole}
+    bind:value={text}
+    placeholder={txt().zapis.pole}
+    aria-label={txt().zapis.pole}
+    onkeydown={(e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && text.trim()) void doPoznamok()
+    }}></textarea>
+  <div class="kam">
+    <button class="tl hlavne" disabled={!text.trim()} onclick={doPoznamok}><Ikona meno="poznamky" velkost={22} />{txt().zapis.doPoznamok}</button>
+    <button class="tl" disabled={!text.trim()} onclick={doNakupu}><Ikona meno="nakupy" velkost={22} />{txt().zapis.doNakupu}</button>
+  </div>
+</Okno>
+
+<style>
+  textarea {
+    display: block;
+    min-height: 132px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .kam {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: var(--m-3);
+  }
+  .tl {
+    min-height: 52px;
+  }
+  @media (min-width: 560px) {
+    .kam {
+      grid-template-columns: 1fr 1fr;
+    }
+    .tl {
+      padding: 8px 10px;
+      font-size: var(--p-2);
+    }
+  }
+</style>

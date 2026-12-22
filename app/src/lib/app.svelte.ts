@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MPL-2.0
+// Otvorené jadro a veci, ktoré potrebujú všetky moduly.
+
+import type { ChybaJadra, Clen, Jadro, Priestor } from '@poznamkovnik/jadro'
+import { oznamChybu } from './toasty.svelte'
+import { txt } from './vzhlad.svelte'
+
+let otvorene = $state.raw<Jadro | undefined>()
+
+export function nastavJadro(j: Jadro | undefined): void {
+  otvorene = j
+}
+
+/** Jadro. Obrazovky modulov existujú len vtedy, keď je otvorené. */
+export function jadro(): Jadro {
+  if (!otvorene) throw new Error('Jadro ešte nie je otvorené')
+  return otvorene
+}
+
+export const kodChyby = (chyba: unknown): string | undefined => (chyba as Partial<ChybaJadra> | undefined)?.kod
+
+/** Vykoná zápis a chybu povie človeku. Vráti `undefined`, ak zápis neprešiel. */
+export async function skus<T>(uloha: () => Promise<T>): Promise<T | undefined> {
+  try {
+    return await uloha()
+  } catch (chyba) {
+    const kod = kodChyby(chyba)
+    const t = txt()
+    oznamChybu(kod === 'plne' ? t.sync.plne : kod === 'len_na_citanie' ? t.editor.lenNaCitanie : kod === 'offline' ? t.pripojenie.netrebaSiet : t.spolocne.nepodariloSa)
+    return undefined
+  }
+}
+
+/** Môj priestor a rodina, v tomto poradí. */
+export function zoradPriestory(priestory: readonly Priestor[] | undefined): readonly Priestor[] {
+  return [...(priestory ?? [])].sort((a, b) => Number(a.info.hodnota().druh === 'rodina') - Number(b.info.hodnota().druh === 'rodina'))
+}
+
+export function najdiClena(clenovia: readonly Clen[] | undefined, id: string | undefined): Clen | undefined {
+  return id === undefined ? undefined : clenovia?.find((c) => c.id === id)
+}
