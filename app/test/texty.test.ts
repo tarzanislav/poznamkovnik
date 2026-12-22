@@ -58,6 +58,9 @@ describe('preklady', () => {
       [t.rodina.pridatClenaText, [t.pripojenie.clen]],
       [t.rodina.pridatZariadenieText, [t.start.uzMam]],
       [t.rodina.kodDokument('X', 'Y'), [t.start.uzMam, t.pripojenie.kod]],
+      [t.pripojenie.snimajSpolocne, [t.moduly.rodina, t.rodina.pridatSpolocne]],
+      [t.pripojenie.ukazSpolocne, [t.moduly.rodina, t.rodina.pridatSpolocne]],
+      [t.rodina.pridatSpolocneText, [t.start.uzMam, t.pripojenie.spolocne]],
       [t.poznamky.prazdneText, [t.zapis.tlacidlo]],
     ]
     for (const [veta, mena] of dvojice) for (const m of mena) expect(veta).toContain(m)
@@ -121,7 +124,7 @@ describe('preklady', () => {
           t.start.zacat, t.start.uzMam, t.start.pokracovatTu, t.start.otvoritTu, t.start.skusitZnova, t.pripojenie.nasnimat, t.pripojenie.ukazat, t.pripojenie.obnovaHotovo,
           t.parovanie.potvrdit, t.parovanie.novyKod, t.rodina.zalozit, t.rodina.pripojitSa, t.rodina.pridatClena, t.rodina.pridatZariadenie, t.rodina.odobrat, t.rodina.odist,
           t.rodina.odistSKopiou, t.rodina.odistBez, t.rodina.zmazatRodinu, t.rodina.odpojit, t.rodina.kodUkazat, t.rodina.kodUlozit, t.rodina.kodVytlacit, t.rodina.kodSkopirovat,
-          t.rodina.kodOdlozilSom, t.nastavenia.naPlochu, t.nastavenia.zmazatTlacidlo, t.nastavenia.zmazatNajprvExport, t.sync.teraz, t.editor.zmazatFotku,
+          t.rodina.kodOdlozilSom, t.rodina.kodNovy, t.rodina.pridatSpolocne, t.rodina.spolocneOdpojit, t.rodina.spolocneVymazat, t.nastavenia.naPlochu, t.nastavenia.zmazatTlacidlo, t.nastavenia.zmazatNajprvExport, t.sync.teraz, t.editor.zmazatFotku,
         ],
       ],
     ]

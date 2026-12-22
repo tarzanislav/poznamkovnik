@@ -477,6 +477,132 @@ def skuska_c2(s: Skuska) -> None:
     s.bez_chyb()
 
 
+
+def skuska_c3(s: Skuska) -> None:
+    """Spoločné zariadenie rodiny: tablet v kuchyni."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    mama.rychly_zapis("Len moje\ntajné")
+    for nazov, komu in (("Rozvrh", "Ukázať rodine"), ("Darčeky", "Ukázať len dospelým")):
+        mama.rychly_zapis(f"{nazov}\ntext")
+        mama.otvor_poznamku(nazov)
+        mama.menu(komu)
+        mama.s.get_by_text("Vidí rodina." if komu == "Ukázať rodine" else "Vidia dospelí.").first.wait_for()
+        mama.zavri_poznamku()
+
+    tablet = s.nove("tablet").otvor()
+    tablet.tl("Už Poznámkovník používam").click()
+    tablet.tl(re.compile("^Spoločné zariadenie rodiny"), presne=False).click()
+    tablet.s.get_by_label("Ako sa bude toto zariadenie volať?").fill("Kuchyňa")
+    s.over(tablet.s.get_by_role("radio").count() == 0, "zariadenia sa nikto nepýta, či je dospelý")
+    tablet.tl("Pokračovať").click()
+    mama.chod("rodina")
+    mama.tl(re.compile("^Pridať spoločné zariadenie"), presne=False).click()
+    mama.s.get_by_text("Budú na ňom len poznámky a zoznamy pre celú rodinu").wait_for()
+    tablet.nastav_kameru(mama)
+    tablet.tl("Nasnímať kód").click()
+    kod = tablet.kontrolny_kod()
+    tablet.tl("Pripojiť").click()
+    mama.s.get_by_role("heading", name="Pripája sa Kuchyňa").wait_for()
+    mama.s.get_by_text("nie to, čo je len pre dospelých").wait_for()
+    s.over(mama.s.get_by_role("dialog").get_by_role("radio").count() == 0, "mama nevyberá rolu; čo zariadenie uvidí, jej povie veta")
+    mama.opis_kod(kod)
+    mama.pripojene()
+    tablet.pripojene()
+    tablet.ma_poznamku("Rozvrh")
+    tablet.vsetko_odoslane()
+    time.sleep(3)
+    tablet.nema_poznamku("Len moje")
+    tablet.nema_poznamku("Darčeky")
+    s.over(set(tablet.priestory()) == {"rodina"} and not [r for r in tablet.databaza("dokumenty") if r["hodnota"]["okruh"] == 1], "na tablete je len spoločné: žiadny vlastný priestor a z vecí pre dospelých ani Id")
+    s.over("sukromny" not in tablet.priestory() and "Odlož si záchranný kód" not in tablet.text(), "tablet nepripomína záchranný kód, žiadny nemá")
+
+    tablet.rychly_zapis("Odkaz z kuchyne\nkúpte chlieb")
+    mama.ma_poznamku("Odkaz z kuchyne")
+    s.ok("čo sa napíše na tablete, vidí rodina")
+    tablet.tl(re.compile("Nový zošit")).first.click()
+    tablet.s.get_by_role("dialog").get_by_role("textbox").fill("Kuchárka")
+    tablet.s.get_by_role("dialog").get_by_role("button", name="Pridať").or_(tablet.s.get_by_role("dialog").get_by_role("button", name="Uložiť")).first.click()
+    cakaj(lambda: "Kuchárka" in tablet.text(), "nový zošit na tablete")
+    s.ok("na tablete sa dá založiť spoločný zošit")
+    tablet.chod("nakupy")
+    tablet.pridaj_vec("mlieko 2 l")
+    mama.chod("nakupy")
+    cakaj(lambda: "Mlieko" in mama.veci(), "vec z tabletu u mamy")
+    mama.odskrtni("Mlieko")
+    cakaj(lambda: tablet.veci().get("Mlieko") is True, "odškrtnuté na tablete")
+    s.ok("nákupný zoznam je na tablete spoločný")
+
+    tablet.chod("rodina")
+    t = tablet.text()
+    s.over("Spoločné zariadenie" in t and not any(x in t for x in ("Moje zariadenia", "Záchranný kód", "Pridať člena", "Odísť z rodiny")), "Rodina na tablete ukazuje len to, čo tam patrí")
+    tablet.chod("nastavenia")
+    t = tablet.text()
+    s.over(not any(x in t for x in ("Záchranný kód", "Zmazať účet", "Vrátiť poznámky")), "Nastavenia na tablete neponúkajú účet, ktorý nemá")
+    tablet.zatvor()
+    tablet.otvor()
+    tablet.ma_poznamku("Rozvrh")
+    s.ok("po zatvorení a otvorení tablet ostane spoločným zariadením")
+
+    # Mama ho odoberie.
+    mama.chod("rodina")
+    mama.s.locator("button.riadok").filter(has_text="Kuchyňa").click()
+    mama.tl("Odobrať z rodiny").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Odobrať z rodiny").click()
+    tablet.s.get_by_text("Toto zariadenie už nie je v rodine").first.wait_for(timeout=30_000)
+    cakaj(lambda: mama.s.locator("button.riadok").filter(has_text="Kuchyňa").count() == 0, "tablet zmizol zo zoznamu")
+    mama.rychly_zapis("Po odobratí\nx")
+    mama.otvor_poznamku("Po odobratí")
+    mama.menu("Ukázať rodine")
+    mama.s.get_by_text("Vidí rodina.").wait_for()
+    mama.zavri_poznamku()
+    time.sleep(3)
+    tablet.nema_poznamku("Po odobratí")
+    s.ok("odobratý tablet nové veci nedostane")
+    tablet.chod("rodina")
+    tablet.tl("Vymazať a začať odznova").click()
+    tablet.tl("Začať písať").wait_for()
+    zvysok = {o: len(tablet.databaza(o)) for o in ("dokumenty", "snimky", "zmeny", "odlozene", "priestory", "clenstvo", "prilohy")}
+    s.over(not any(zvysok.values()) and not [r for r in tablet.databaza("kluce") if str(r["kluc"]).startswith("t:")], "po vymazaní v tablete neostala poznámka ani kľúč")
+
+    # Druhá cesta: kód ukáže tablet a neskôr sa odpojí sám.
+    tablet.tl("Už Poznámkovník používam").click()
+    tablet.tl(re.compile("^Spoločné zariadenie rodiny"), presne=False).click()
+    tablet.s.get_by_label("Ako sa bude toto zariadenie volať?").fill("Chodba")
+    tablet.tl("Pokračovať").click()
+    tablet.tl("Ukázať kód").click()
+    mama.nastav_kameru(tablet)
+    # Náhradný fotoaparát číta záber pri štarte prehliadača.
+    mama.chod("rodina")
+    mama.tl(re.compile("^Pridať spoločné zariadenie"), presne=False).click()
+    mama.tl("Nasnímať kód").click()
+    kod = tablet.kontrolny_kod()
+    tablet.tl("Pripojiť").click()
+    mama.opis_kod(kod)
+    mama.pripojene()
+    tablet.pripojene()
+    tablet.ma_poznamku("Po odobratí")
+    s.ok("pripojenie funguje aj opačne, keď kód ukáže tablet")
+    tablet.chod("rodina")
+    tablet.bez_siete()
+    tablet.tl("Odpojiť toto zariadenie").click()
+    tablet.s.get_by_role("dialog").get_by_role("button", name="Odpojiť toto zariadenie").click()
+    tablet.s.get_by_text("Na odpojenie treba internet.").wait_for()
+    tablet.so_sietou()
+
+    def odpoj() -> bool:
+        tablet.tl("Odpojiť toto zariadenie").first.click()
+        tablet.s.get_by_role("dialog").get_by_role("button", name="Odpojiť toto zariadenie").click()
+        tablet.tl("Začať písať").wait_for(timeout=4000)
+        return True
+
+    cakaj(odpoj, "odpojenie tabletu", 60, 2)
+    mama.chod("rodina")
+    cakaj(lambda: mama.s.locator("button.riadok").filter(has_text="Chodba").count() == 0, "tablet už nie je medzi členmi")
+    s.ok("tablet sa vie odpojiť aj sám; bez internetu povie prečo nie")
+    s.bez_chyb()
+
+
 # ───────── d) Spoločný nákup ─────────
 
 
@@ -626,9 +752,8 @@ def skuska_e(s: Skuska) -> None:
     s.bez_chyb()
 
 
-def skuska_e2(s: Skuska) -> None:
-    """Tisíc poznámok."""
-    a = ucet(s, "pocitac", telefon=False)
+def dovez_tisic(s: Skuska, a: Zariadenie) -> None:
+    """Tisíc poznámok po sto slovách, dovezených zo súboru cez Nastavenia."""
     a.rychly_zapis("Vzor\ntext")
     zaloha = stiahni_zalohu(a)
     with zipfile.ZipFile(zaloha) as z:
@@ -648,6 +773,12 @@ def skuska_e2(s: Skuska) -> None:
     a.s.locator("input[type=file]").set_input_files(str(velka))
     a.s.get_by_text("Pridaných 1000 vecí").wait_for(timeout=180_000)
     s.zmeraj("dovoz 1 000 poznámok zo súboru", time.monotonic() - t)
+
+
+def skuska_e2(s: Skuska) -> None:
+    """Tisíc poznámok."""
+    a = ucet(s, "pocitac", telefon=False)
+    dovez_tisic(s, a)
     a.chod("poznamky")
     s.over(len(a.poznamky()) == 1001, "všetkých 1 001 poznámok je v zozname")
     a.zatvor()
@@ -677,6 +808,64 @@ def skuska_e2(s: Skuska) -> None:
     b.otvor()
     b.ma_poznamku("Poznámka 1 ", 60)
     s.zmeraj("otvorenie telefónu s 1 001 poznámkami (aj s prehliadačom)", time.monotonic() - t)
+    s.bez_chyb()
+
+
+def skuska_e3(s: Skuska) -> None:
+    """Prvé hľadanie v tisíc poznámkach: názvy hneď, viditeľný priebeh, plynulé písanie, príprava vopred."""
+    a = ucet(s, "telefon")
+    dovez_tisic(s, a)
+    a.zatvor()
+
+    def otvor() -> None:
+        a.otvor()
+        a.ma_poznamku("Poznámka 1 ", 60)
+
+    sleduj = """() => {
+      const m = (window.merania = { zaciatok: performance.now(), dlhe: [], prve: 0, priebeh: 0, koniec: 0 })
+      new PerformanceObserver((l) => m.dlhe.push(...l.getEntries().map((x) => Math.round(x.duration)))).observe({ type: 'longtask' })
+      const zoznam = document.querySelector('.poznamky .posun')
+      new MutationObserver(() => {
+        const teraz = performance.now() - m.zaciatok
+        if (!m.prve && document.querySelector('.poznamky mark')) m.prve = teraz
+        if (document.querySelector('.poznamky progress')) (m.priebeh ||= teraz), (m.koniec = 0)
+        else if (m.priebeh && !m.koniec) m.koniec = teraz
+      }).observe(zoznam, { childList: true, subtree: true })
+    }"""
+
+    # Človek hľadá hneď po otvorení, keď ešte nie je nič pripravené.
+    otvor()
+    pole = a.s.get_by_label("Hľadať v poznámkach")
+    pole.click()
+    a.s.evaluate(sleduj)
+    slovo = "paradajky"
+    t = time.monotonic()
+    for znak in slovo:
+        a.s.keyboard.type(znak)
+        a.s.wait_for_timeout(60)
+    s.zmeraj("napísanie 9 písmen počas prvého hľadania (aj s prestávkami 9 × 60 ms)", time.monotonic() - t)
+    s.over(pole.input_value() == slovo, "v poli je všetko, čo sa napísalo")
+    cakaj(lambda: a.s.evaluate("merania.koniec > 0"), "koniec prvého hľadania", 60)
+    m = a.s.evaluate("merania")
+    s.zmeraj("prvé zvýraznené výsledky od prvého písmena", m["prve"] / 1000)
+    s.zmeraj("celé prvé hľadanie od prvého písmena", m["koniec"] / 1000)
+    s.zmeraj("najdlhšie zdržanie obrazovky", max(m["dlhe"], default=0) / 1000)
+    s.over(0 < m["prve"] < m["koniec"], "výsledky z názvov sú skôr než koniec čítania a priebeh bolo vidno")
+    s.over(len(a.poznamky()) == 200, "ukázalo sa prvých 200 poznámok so slovom v texte")
+    pole.fill("traktor")
+    a.s.get_by_text("Nič sa nenašlo pre „traktor“").wait_for()
+    s.ok("„Nič sa nenašlo“ sa ukáže až po prehľadaní všetkého")
+    a.zatvor()
+
+    # Tentoraz nechá zariadenie chvíľu na pokoji.
+    otvor()
+    a.s.wait_for_timeout(20_000)
+    a.s.evaluate(sleduj)
+    t = time.monotonic()
+    a.s.get_by_label("Hľadať v poznámkach").fill("dovolenka 27")
+    cakaj(lambda: any("dovolenka" in p for p in a.poznamky()), "výsledok", krok=0.02)
+    s.zmeraj("prvé hľadanie po 20 s pokoja", time.monotonic() - t)
+    s.over(a.s.evaluate("merania.priebeh") == 0, "texty boli pripravené vopred, nič sa nečítalo")
     s.bez_chyb()
 
 
@@ -866,6 +1055,112 @@ def skuska_g(s: Skuska) -> None:
     mama.rychly_zapis("Po odpojení")
     nove.ma_poznamku("Po odpojení")
     s.ok("ostatné zariadenia pokračujú")
+    s.bez_chyb()
+
+
+def precitaj_kod(z: Zariadenie) -> str:
+    skupiny = z.s.locator("dialog .kod .cisla")
+    cakaj(lambda: skupiny.count() == 8, "záchranný kód")
+    return "-".join(skupiny.all_inner_texts())
+
+
+def obnov(z: Zariadenie, kod: str) -> None:
+    pole = z.s.get_by_label("Záchranný kód")
+    if pole.count() == 0:
+        z.tl("Už Poznámkovník používam").click()
+        z.tl(re.compile("^Mám záchranný kód"), presne=False).click()
+    pole.fill(kod)
+    z.tl("Obnoviť poznámky").click()
+
+
+def skuska_g2(s: Skuska) -> None:
+    """Nový záchranný kód: starý prestane platiť, nový platí."""
+    mama = ucet(s, "telefon")
+    mama.rychly_zapis("Číslo na inštalatéra\npýtať sa na pána Nováka")
+    tablet = s.nove("tablet").otvor()
+    pripoj_zariadenie(mama, tablet)
+    tablet.ma_poznamku("Číslo na inštalatéra")
+    mama.chod("rodina")
+    mama.tl("Ukázať kód").click()
+    stary = precitaj_kod(mama)
+    mama.tl("Mám ho odložený").click()
+    mama.s.get_by_text("Kód máš odložený.").wait_for()
+
+    # Bez internetu sa nesmie zmeniť nič.
+    mama.tl("Ukázať kód").click()
+    mama.tl("Vydať nový kód").click()
+    mama.s.get_by_text("Starý prestane platiť, aj ten vytlačený alebo uložený v súbore.").wait_for()
+    mama.bez_siete()
+    mama.tl("Vydať nový kód").click()
+    mama.s.get_by_text("Na nový kód treba internet. Nič sa nezmenilo, doterajší kód platí ďalej.").wait_for()
+    mama.tl("Zrušiť").click()
+    s.over(precitaj_kod(mama) == stary, "bez internetu to zrozumiteľne povie a kód ostane doterajší")
+    mama.so_sietou()
+    mama.tl("Vydať nový kód").click()
+    mama.tl("Vydať nový kód").click()
+    mama.s.get_by_text("Toto je tvoj nový kód.").wait_for()
+    novy = precitaj_kod(mama)
+    s.over(novy != stary, "nový kód sa ukáže hneď a je iný")
+    with mama.s.expect_download() as d:
+        mama.tl("Uložiť do súboru").click()
+    s.over(novy in Path(d.value.path()).read_text() and stary not in Path(d.value.path()).read_text(), "do súboru sa uloží nový kód")
+    list_na_tlac = mama.s.locator(".na-tlac").text_content()
+    s.over(novy in list_na_tlac and stary not in list_na_tlac, "vytlačí sa nový kód")
+    mama.zavri_okno()
+    mama.s.get_by_text("Kód ešte nemáš odložený.").wait_for()
+    s.ok("aplikácia znova pripomína, že kód treba odložiť")
+
+    zlodej = s.nove("zlodej", telefon=False).otvor()
+    obnov(zlodej, stary)
+    zlodej.s.get_by_text("starý už neplatí").wait_for()
+    s.over(zlodej.priestory() == {} and not [r for r in zlodej.databaza("kluce") if str(r["kluc"]).startswith("t:")], "starý kód účet neotvorí a v zariadení po ňom nič neostane")
+    zlodej.zatvor()
+
+    tablet.chod("rodina")
+    tablet.tl("Ukázať kód").click()
+    cakaj(lambda: precitaj_kod(tablet) == novy, "nový kód na druhom zariadení")
+    s.ok("druhé zariadenie účtu ukazuje nový kód")
+    tablet.zatvor()
+
+    nove = s.nove("nove").otvor()
+    obnov(nove, novy)
+    nove.ma_poznamku("Číslo na inštalatéra", 60)
+    s.ok("nový kód účet otvorí aj s poznámkou")
+
+    # Výmena sa preruší presne medzi uložením nového kódu a zrušením starého.
+    mama.tl("Ukázať kód").click()
+    mama.tl("Vydať nový kód").click()
+    zahodene = []
+
+    def prerus(cesta, poziadavka) -> None:
+        # Zrušenie je zápis bez zálohy, teda kratší než zápis nového kódu.
+        if poziadavka.method == "PUT" and len(poziadavka.post_data_buffer or b"") < 150:
+            zahodene.append(poziadavka.url)
+            cesta.abort()
+        else:
+            cesta.continue_()
+
+    mama.ctx.route(re.compile(":4874/"), prerus)
+    mama.tl("Vydať nový kód").click()
+    mama.s.get_by_text("Toto je tvoj nový kód.").wait_for()
+    treti = precitaj_kod(mama)
+    s.over(len(zahodene) > 0, "zrušenie predošlého kódu sa podarilo prerušiť")
+    mama.ctx.unroute(re.compile(":4874/"))
+    mama.zavri_okno()
+    mama.s.reload()
+    mama.s.get_by_role("heading", name="Záchranný kód").wait_for()
+    zlodej = s.nove("zlodej2").otvor()
+
+    def stary_neplati() -> bool:
+        obnov(zlodej, novy)
+        zlodej.s.get_by_text("starý už neplatí").wait_for(timeout=5000)
+        return True
+
+    cakaj(stary_neplati, "predošlý kód zrušený po novom spojení", 30, 1)
+    s.ok("prerušené zrušenie starého kódu sa po najbližšom spojení dokončí samo")
+    obnov(zlodej, treti)
+    zlodej.ma_poznamku("Číslo na inštalatéra", 60)
+    s.ok("najnovší kód platí")
     s.bez_chyb()
 
 
@@ -1326,7 +1621,7 @@ def skuska_m(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_d, skuska_e, skuska_e2, skuska_f, skuska_f2, skuska_g, skuska_h, skuska_h2, skuska_i, skuska_j, skuska_k, skuska_l, skuska_m,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, skuska_k, skuska_l, skuska_m,
 )}
 ZOSTAVA = Path()
 

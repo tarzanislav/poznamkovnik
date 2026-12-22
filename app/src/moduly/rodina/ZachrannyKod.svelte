@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Záchranný kód: ukázať, vytlačiť, uložiť. Nič nevynucuje, len poradí. -->
+<!-- Záchranný kód: ukázať, vytlačiť, uložiť, vymeniť za nový. Nič nevynucuje, len poradí. -->
 <script lang="ts">
-  import { jadro, skus } from '../../lib/app.svelte'
+  import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import Prenos from '../../lib/Prenos.svelte'
   import { datum } from '../../lib/cas'
   import { sleduj } from '../../lib/sleduj.svelte'
@@ -15,6 +15,8 @@
 
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
   let kod = $state('')
+  let krok = $state<'kod' | 'otazka' | 'vydava' | 'novy'>('kod')
+  let chyba = $state('')
   $effect(() => {
     void skus(() => jadro().ucet.zachrannyKod()).then((k) => k && (kod = k))
   })
@@ -29,26 +31,59 @@
     if ((await platforma.skopiruj(kod)) === 'hotovo') oznam(txt().spolocne.skopirovane)
     else oznamChybu()
   }
+  /** Jadro najprv uloží nový kód a až potom ruší starý; kým sa to nepodarí, platí doterajší. */
+  async function vydajNovy() {
+    krok = 'vydava'
+    chyba = ''
+    try {
+      kod = await jadro().ucet.novyZachrannyKod()
+      krok = 'novy'
+    } catch (e) {
+      chyba = kodChyby(e) === 'offline' ? txt().rodina.kodNovyOffline : txt().spolocne.nepodariloSa
+      krok = 'otazka'
+    }
+  }
   async function mamHo() {
     zavri()
     await skus(() => jadro().ucet.potvrdOdlozenieKodu())
   }
 </script>
 
-<Okno nadpis={txt().rodina.kodNadpis} {zavri}>
-  <div class="obsah">
-    <p>{txt().rodina.kodText}</p>
-    <div class="kod" aria-label={txt().rodina.kodNadpis}>
-      {#each skupiny as s, i (i)}<span class="cisla">{s}</span>{/each}
+<Okno nadpis={krok === 'otazka' || krok === 'vydava' ? txt().rodina.kodNovyOtazka : txt().rodina.kodNadpis} {zavri}>
+  {#if krok === 'otazka' || krok === 'vydava'}
+    <div class="obsah">
+      <p>{txt().rodina.kodNovyText}</p>
+      <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{txt().rodina.kodNovyPozor}</span></p>
+      {#if chyba}<p class="chyba" role="alert">{chyba}</p>{/if}
+      <div class="tlacidla">
+        <button class="tl hlavne" disabled={krok === 'vydava'} onclick={vydajNovy}>{krok === 'vydava' ? txt().rodina.kodNovyVydavaSa : txt().rodina.kodNovy}</button>
+        <button class="tl tiche" disabled={krok === 'vydava'} onclick={() => ((chyba = ''), (krok = 'kod'))}>{txt().spolocne.zrusit}</button>
+      </div>
     </div>
-    <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{txt().rodina.kodPozor} {txt().rodina.kodKam}</span></p>
-    <div class="tlacidla">
-      <button class="tl" disabled={!kod} onclick={() => platforma.vytlac()}><Ikona meno="tlacit" velkost={22} />{txt().rodina.kodVytlacit}</button>
-      <button class="tl" disabled={!kod} onclick={uloz}><Ikona meno="ulozit" velkost={22} />{txt().rodina.kodUlozit}</button>
-      <button class="tl" disabled={!kod} onclick={kopiruj}><Ikona meno="poznamky" velkost={22} />{txt().rodina.kodSkopirovat}</button>
+  {:else}
+    <div class="obsah">
+      {#if krok === 'novy'}
+        <p class="novy" role="status"><Ikona meno="fajka" velkost={22} /><span>{txt().rodina.kodNovyHotovo}</span></p>
+      {:else}
+        <p>{txt().rodina.kodText}</p>
+      {/if}
+      <div class="kod" aria-label={txt().rodina.kodNadpis}>
+        {#each skupiny as s, i (i)}<span class="cisla">{s}</span>{/each}
+      </div>
+      <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{txt().rodina.kodPozor} {txt().rodina.kodKam}</span></p>
+      <div class="tlacidla">
+        <button class="tl" disabled={!kod} onclick={() => platforma.vytlac()}><Ikona meno="tlacit" velkost={22} />{txt().rodina.kodVytlacit}</button>
+        <button class="tl" disabled={!kod} onclick={uloz}><Ikona meno="ulozit" velkost={22} />{txt().rodina.kodUlozit}</button>
+        <button class="tl" disabled={!kod} onclick={kopiruj}><Ikona meno="poznamky" velkost={22} />{txt().rodina.kodSkopirovat}</button>
+      </div>
+      {#if odlozeny.hodnota === false}<button class="tl hlavne siroke" disabled={!kod} onclick={mamHo}>{txt().rodina.kodOdlozilSom}</button>{/if}
+      {#if krok === 'novy'}
+        <p class="male tlmene">{txt().rodina.kodNovyStary}</p>
+      {:else}
+        <button class="tl tiche vymenit" disabled={!kod} onclick={() => (krok = 'otazka')}><Ikona meno="obnovit" velkost={22} />{txt().rodina.kodNovy}</button>
+      {/if}
     </div>
-    {#if odlozeny.hodnota === false}<button class="tl hlavne siroke" disabled={!kod} onclick={mamHo}>{txt().rodina.kodOdlozilSom}</button>{/if}
-  </div>
+  {/if}
 </Okno>
 
 <!-- Tlačí sa len tento list, nie celá aplikácia. -->
@@ -86,6 +121,22 @@
   }
   .pozor :global(svg) {
     color: var(--text);
+  }
+  .novy {
+    display: flex;
+    gap: 10px;
+    font-weight: 590;
+  }
+  .novy :global(svg) {
+    color: var(--pero);
+  }
+  .chyba {
+    color: var(--chyba);
+    font-weight: 550;
+  }
+  .vymenit {
+    justify-self: start;
+    margin-left: -18px;
   }
   .tlacidla {
     display: flex;

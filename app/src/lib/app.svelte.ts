@@ -17,6 +17,9 @@ export function jadro(): Jadro {
   return otvorene
 }
 
+/** Spoločné zariadenie rodiny (tablet v kuchyni) nemá vlastný účet: vlastné poznámky, ďalšie zariadenia ani záchranný kód. */
+export const jeSpolocne = (): boolean => jadro().sukromny === undefined
+
 /** Zošit, ktorý má človek práve otvorený na obrazovke Poznámky; tam patrí aj rýchly zápis. */
 export const otvorenyZosit = $state<{ id: string | undefined }>({ id: undefined })
 

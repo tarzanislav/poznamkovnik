@@ -67,8 +67,8 @@ export const KOD_NAHRADY = '123456'
 export const ZACHRANNY_KOD_NAHRADY = '7K3M-9QTX-2B4D-8WNA-5HRC-1VEP-6JZS-0GYF'
 
 export interface MoznostiNahrady extends Partial<Pick<MoznostiJadra, 'platforma' | 'nazovZariadenia' | 'teraz'>> {
-  /** `ukazka` (predvolené): účet s dátami a rodinou; `prazdne`: čisté zariadenie; `uz_otvorene`: druhé okno. */
-  readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene'
+  /** `ukazka` (predvolené): účet s dátami a rodinou; `prazdne`: čisté zariadenie; `uz_otvorene`: druhé okno; `spolocne`: tablet v kuchyni. */
+  readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene' | 'spolocne'
   /** Umelé oneskorenie načítania a zápisu v ms. Predvolene 120. */
   readonly oneskorenie?: number
 }
@@ -99,7 +99,7 @@ export async function otvorNahradu(moznosti: MoznostiNahrady = {}): Promise<Stav
   await p.pockaj()
   if (moznosti.zaciatok === 'uz_otvorene') return { stav: 'uz_otvorene' }
   if (moznosti.zaciatok === 'prazdne') return { stav: 'prazdne', zaciatok: zaciatokNahrady(p) }
-  return { stav: 'pripravene', jadro: vytvorJadro(p, { ukazka: true, rodina: true }) }
+  return { stav: 'pripravene', jadro: vytvorJadro(p, { ukazka: true, rodina: true, spolocne: moznosti.zaciatok === 'spolocne' }) }
 }
 
 // ───────────────────────── Prostredie ─────────────────────────
@@ -692,7 +692,7 @@ const PREDVOLENE_NASTAVENIA: NastaveniaUctu = {
   uvody: {},
 }
 
-function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean }): JadroNahrady {
+function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolocne?: boolean }): JadroNahrady {
   const JA = 'clen-mama'
   const DRUHY = 'clen-otec'
   const teraz = p.teraz()
@@ -989,6 +989,17 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean }): Ja
     if (s.ukazka) naplnRodinu(r, DRUHY, teraz)
   }
   if (s.ukazka) naplnSukromny(sukromny, teraz)
+  if (s.spolocne === true) {
+    // Tablet v kuchyni: žiadny vlastný priestor a z rodiny len to, čo je pre všetkých.
+    ;(jadro as { sukromny: Priestor | undefined }).sukromny = undefined
+    const r = rodinny.nahliadni()!
+    r.info.nastav({ ...r.info.nahliadni(), mojaRola: 'zariadenie', okruhy: ['vsetci'] })
+    for (const z of [...r.poznamky.sklad.mapa.values()]) if (z.okruh === 'dospeli') r.poznamky.sklad.zmen(z.id, { zmazane: teraz - 40 * 24 * HODINA })
+    priestory.nastav([r])
+    zmenClena(DRUHY, { rola: 'hlavny' })
+    zmenClena(JA, { meno: 'Kuchyňa', rola: 'zariadenie', farba: 4 })
+    profil.nastav({ meno: 'Kuchyňa', farba: 4 })
+  }
 
   OVLADANIA.set(jadro, {
     nastavStav: (zmena) => synchronizacia.nastav({ ...synchronizacia.nahliadni(), ...zmena }),
@@ -1166,7 +1177,7 @@ function parovanieNahrady(
 }
 
 function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
-  const pripoj = (ucel: UcelParovania, ukazuje: boolean): { parovanie: Parovanie; dokoncene: Promise<Jadro> } => {
+  const pripoj = (ucel: UcelParovania, ukazuje: boolean, spolocne = false): { parovanie: Parovanie; dokoncene: Promise<Jadro> } => {
     let splnene: (j: Jadro) => void = () => {}
     let zlyhalo: (e: unknown) => void = () => {}
     const dokoncene = new Promise<Jadro>((s, z) => {
@@ -1181,7 +1192,7 @@ function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
       zluci: maUcet,
       poHotovom: () => {
         if (maUcet) p.oznam({ druh: 'ucet_zmeneny' })
-        splnene(vytvorJadro(p, { ukazka: true, rodina: true }))
+        splnene(vytvorJadro(p, { ukazka: true, rodina: true, spolocne }))
       },
     })
     parovanie.stav.subscribe((s) => {
@@ -1196,12 +1207,12 @@ function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
     },
     ukazQr: async (kto) => {
       await p.pockaj()
-      return pripoj(kto.kto === 'moje' ? 'zariadenie' : 'clen', true)
+      return pripoj(kto.kto === 'moje' ? 'zariadenie' : 'clen', true, kto.kto === 'spolocne')
     },
-    prijmiQr: async (text, ucel) => {
+    prijmiQr: async (text, ucel, kto) => {
       await p.pockaj()
       overQr(text, ucel)
-      return pripoj(ucel, false)
+      return pripoj(ucel, false, kto.kto === 'spolocne')
     },
     obnovZKodu: async (kod) => {
       await p.pockaj(p.oneskorenie * 6)
