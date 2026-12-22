@@ -221,7 +221,7 @@ Strop: **300 účtov** (ľudí). Jednotka všetkých kvót je účet.
 | obálky za minútu na zariadenie | 120 | | `Priestor`, v pamäti |
 | nové spojenia jedného zariadenia | 30 za hodinu a 200 za deň; potom klient do ďalšej hodiny alebo dňa pracuje offline | 300 účtov × 2 zariadenia × 200 = 120 000 by limit prekročilo, bežne je ich 40 na účet (§10); strop chráni pred jedným pokazeným zariadením, nie pred všetkými naraz | klient (počítadlo v `miestne`); `Priestor` pri prekročení vráti `pomalsie { skus_po }` |
 | členovia rodiny | 12 | | `Priestor` |
-| nové účty | 300; rovnaký strop platí zvlášť pre rodiny (premenná `UCTY_MAX`, dá sa zmeniť v paneli Cloudflare bez vydania) | Účet vzniká pri prvom spustení na každom zariadení, aj keď sa hneď potom spáruje s iným; 300 účtov je preto asi 100 až 150 ľudí. | `brana` |
+| nové účty | 300; rovnaký strop platí zvlášť pre rodiny (premenná `UCTY_MAX`) | Účet vzniká pri prvom spustení na každom zariadení, aj keď sa hneď potom spáruje s iným; 300 účtov je preto asi 100 až 150 ľudí. | `brana` |
 | nové priestory z jednej adresy | 20 za deň (IPv6 podľa predpony /64; premenná `PRIESTORY_ADRESA_MAX`) | Pôvodných 5 by zastavilo rodinu, ktorá si aplikáciu nastaví v jeden večer: štyria ľudia s telefónom a počítačom založia 8 účtov a rodinu. Adresa sa neukladá, len jej odtlačok so soľou, ktorá sa denne mení. | `brana` |
 | požiadavky z jednej adresy | približne 300 za minútu | nepresné, počíta sa v každom mieste zvlášť; chráni zapísané riadky, nie počet požiadaviek | väzba Rate Limiting vo Workeri, ak je v bezplatnom pláne; inak počítadlo v pamäti Workera |
 | **zapísané riadky za deň** | 80 000 zo 100 000 | po dosiahnutí server do polnoci UTC odmieta `posli` kódom `preplnene` | `brana` + `Priestor` (nižšie) |

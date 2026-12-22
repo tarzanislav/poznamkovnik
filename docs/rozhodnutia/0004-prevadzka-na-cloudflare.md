@@ -56,7 +56,7 @@ Pomocníci pracujú na GitHube pod účtom vlastníka, preto ich pravidlá vetie
 1. Do `main` sa ide len cez žiadosť so zelenými kontrolami. **Zlučuje iba vlastník.** Pomocníci žiadosti nezlučujú, neschvaľujú a nezapínajú automatické zlúčenie.
 2. Zlúčenie, ktoré zvýšilo číslo verzie, spustí zostavu **bez tajomstiev**. Zostavu si úloha nasadenia len prevezme a overí jej kontrolné súčty.
 3. Úloha `nasad` čaká v prostredí `release`, kým vlastník neklikne „Approve and deploy“. Dovtedy sa nič nenasadí.
-4. `nasad` neinštaluje závislosti projektu a nespúšťa jeho kód. Postupne nasadí `poznamkovnik-sync-skuska` a overí ho, potom `poznamkovnik-sync`, `poznamkovnik-app` a `poznamkovnik`. Server tak pozná nový protokol skôr než klient (0002 §7).
+4. `nasad` nespúšťa kód projektu a inštaluje jediný balík: nástroj Cloudflare podľa zámku (`packages/nasadenie`). Postupne nasadí `poznamkovnik-sync-skuska` a overí ho, potom `poznamkovnik-sync`, `poznamkovnik-app` a `poznamkovnik`. Server tak pozná nový protokol skôr než klient (0002 §7).
 5. Pri každom nasadení dostane vlastník jednu vetu, čo sa mení a či sa menil priečinok `.github`.
 6. Neskôr, s Windows a Androidom: podpis inštalátora a APK, vydanie na GitHube zverejnené naraz aj s `verzia.json`.
 
@@ -66,13 +66,14 @@ Nastavenie GitHubu robí vlastník:
 - Vetva `main`: len cez žiadosť, povinná kontrola, zákaz prepisovania histórie a mazania, automatické zlúčenie vypnuté.
 - Secret scanning a Push protection zapnuté, akcie pripnuté na celý SHA, predvolený token úloh len na čítanie.
 
-Kľúč na nasadenie je obmedzený na tento účet a na úpravu Workerov. Pomocníci prístup k účtu Cloudflare nemajú.
+Kľúč na nasadenie patrí účtu, nie osobe (Account API token), a má jediné oprávnenie Workers Scripts: Edit. Pomocníci prístup k účtu Cloudflare nemajú.
 
 Návrat späť: vrátením nasadenia v Cloudflare. Nová, premenovaná alebo zmazaná trieda Durable Object sa vrátiť nedá.
 
 ## Pravidlá konfigurácie
 
-- `workers_dev: true`, `preview_urls: false`, `send_metrics: false`, žiadne `routes`, žiadna väzba okrem `PRIESTOR` a `SCHRANKA`.
+- `workers_dev: true`, `preview_urls: false`, `send_metrics: false`, žiadne `routes`, žiadna väzba okrem `PRIESTOR` a `SCHRANKA` (a `SKUSKA` v skúšobnom programe).
+- Limity (`UCTY_MAX`, `RIADKY_MAX`, `PRIESTORY_ADRESA_MAX`) sú premenné Workera. V núdzi sa dajú zmeniť v paneli Cloudflare hneď; ďalšie nasadenie ich vráti na hodnotu z repozitára.
 - CI porovná každý `wrangler.jsonc` s bielym zoznamom mien, väzieb a tried; neznámy kľúč je chyba.
 - Závislosti sa inštalujú bez inštalačných skriptov a bez `pnpmfile`, s uzamknutými verziami, najskôr 7 dní po ich zverejnení. Nová závislosť potrebuje zdôvodnenie.
 - Kontroly bežia tak, aby ich žiadosť nevedela vypnúť ani obísť: konfigurácie nástrojov a skryté súbory sú len z bieleho zoznamu, `.gitattributes` smie určovať len konce riadkov a binárne súbory, `pnpm-workspace.yaml` je len v koreni.
@@ -83,7 +84,7 @@ Návrat späť: vrátením nasadenia v Cloudflare. Nová, premenovaná alebo zma
 
 ## Overiť skúšobným serverom pred dokončením návrhu
 
-1. `env.PRIESTOR.jurisdiction("eu")` v bezplatnom pláne založí objekt so SQLite a po uspaní ho znova nájde. **Kým to nie je overené, server sa nedokončuje.**
+1. `env.PRIESTOR.jurisdiction("eu")` v bezplatnom pláne založí objekt so SQLite a po uspaní ho znova nájde. Overí to skúšobný program `server/skuska/` (Worker `poznamkovnik-skuska`, workflow Nasadenie, voľba `skuska`). **Kým to nie je overené, ostrý server sa nenasadí.**
 2. Spojenie WebSocket sa po uspaní objektu zobudí správou.
 3. Skutočný počet zapísaných riadkov na jednu obálku a čas procesora na `ahoj` a `posli`.
 4. Po vyčerpaní limitu a po polnoci UTC sa zmeny odošlú, nič sa nestratí a nezdvojí (najprv miestne s umelým limitom).
