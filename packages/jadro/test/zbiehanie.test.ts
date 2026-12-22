@@ -7,7 +7,7 @@
 import { describe, expect, test } from 'vitest'
 import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
-import { dobehni, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { dobehni, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
 import { dveZariadenia, pis, rodina, rodinny, sukromny } from './pomocky/scenare'
 import type { ServerVPamati } from './pomocky/server'
@@ -221,7 +221,7 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
   const texty = new Map<string, string>()
   for (const x of z) {
     for (const id of x.jadro.spravca.riadky.keys()) {
-      const { text } = await stav(x, { priestor: id })
+      const { text } = await pockaj(stav(x, { priestor: id }))
       const prvy = texty.get(id)
       if (prvy === undefined) texty.set(id, text)
       else expect(text === prvy, `rovnaký stav priestoru ${id} v zariadení ${x.meno}`).toBe(true)
@@ -239,7 +239,7 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
       const historia: string[] = []
       for (const y of z) {
         const riadok = x.v === undefined ? undefined : y.jadro.spravca.riadok(x.priestor, x.v)
-        const bolo = riadok === undefined ? 'neviem' : await y.jadro.spravca.pouzi({ priestor: x.priestor, dok: riadok.dok, okruh: riadok.okruh, druh: riadok.druh }, (d) => String(JSON.stringify(d.doc.exportJsonUpdates()).includes(x.hladaj)))
+        const bolo = riadok === undefined ? 'neviem' : await pockaj(y.jadro.spravca.pouzi({ priestor: x.priestor, dok: riadok.dok, okruh: riadok.okruh, druh: riadok.druh }, (d) => String(JSON.stringify(d.doc.exportJsonUpdates()).includes(x.hladaj))))
         historia.push(`${y.meno}: ${bolo}`)
       }
       throw new Error(`chýba ${kluc}${x.v === undefined ? '' : ` v ${x.v}`}; v histórii: ${historia.join(', ')}`)
@@ -247,7 +247,7 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
     overene++
   }
   expect(overene).toBeGreaterThan(OPERACII * kolko * 0.2)
-  for (const x of z) await x.jadro.zatvor()
+  for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
 describe('náhodné zbiehanie', () => {
@@ -255,7 +255,17 @@ describe('náhodné zbiehanie', () => {
   const od = Number(premenne['SEMIENKO'] ?? 1)
   // Všetkých 50 semienok trvá asi štvrť hodiny; bežné spustenie berie prvé dve, celok `SEMIENOK=50`.
   const pocet = Number(premenne['SEMIENOK'] ?? 2)
+  const plan = premenne['PLAN']
   for (let i = od; i < od + pocet; i++) {
-    for (const kolko of [2, 4] as const) test(`S2 náhodné zbiehanie: ${kolko} zariadenia, semienko ${i}`, () => skuska(i, kolko), 900_000)
+    for (const kolko of [2, 4] as const) {
+      if (plan !== 'riadeny') test(`S2 náhodné zbiehanie: ${kolko} zariadenia, semienko ${i}`, () => skuska(i, kolko), 900_000)
+      // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
+      if (plan !== 'povodny') {
+        test(`S2 náhodné zbiehanie, riadené plánovanie: ${kolko} zariadenia, semienko ${i}`, () => riadene(i * 10 + kolko, async (p) => {
+          await skuska(i, kolko)
+          if (premenne['STOPA']) console.log('KROKOV', i, kolko, p.krokov, p.teraz)
+        }), 900_000)
+      }
+    }
   }
 })
