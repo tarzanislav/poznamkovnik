@@ -45,8 +45,10 @@
     return v
   })
   const vyfiltrovane = $derived(vyber(poznamky.hodnota, { zosit, stitok }))
+  /** Zoznam nesmie závisieť od samotného textu v poli, inak by sa s každým písmenom prekreslili všetky riadky. */
+  const hlada = $derived(dotaz.trim() !== '')
   const zoznam = $derived.by((): readonly { p: Poznamka; v?: VysledokHladania }[] => {
-    if (!dotaz.trim() || !najdene) return vyfiltrovane.map((p) => ({ p }))
+    if (!hlada || !najdene) return vyfiltrovane.map((p) => ({ p }))
     const podlaId = new Map(vyfiltrovane.map((p) => [p.id, p]))
     return najdene.flatMap((v) => {
       const p = podlaId.get(v.id)
@@ -187,7 +189,7 @@
                   stitky={mapaStitkov}
                   rodinna={p.priestor === idRodiny}
                   otvorena={p.id === otvorena}
-                  dotaz={dotaz.trim()}
+                  dotaz={v ? dotaz.trim() : undefined}
                   najdene={v}
                   otvor={() => chod('poznamky', p.id)}
                 />
