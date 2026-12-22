@@ -9,6 +9,7 @@ import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
 import { dobehni, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
+import { type Plan, RYCHLOSTI } from './pomocky/plan'
 import { dveZariadenia, pis, rodina, rodinny, sukromny } from './pomocky/scenare'
 import type { ServerVPamati } from './pomocky/server'
 import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
@@ -158,7 +159,7 @@ function zlaSiet(s: ServerVPamati, n: Nahoda): void {
   }
 }
 
-async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
+async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan): Promise<void> {
   const n = new Nahoda(semienko * 10 + kolko)
   const m = new Model()
   let s: ServerVPamati
@@ -180,17 +181,25 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
   zlaSiet(s, n)
   const chyby: unknown[] = []
   const mrtve = new WeakSet<object>()
+  /** Operácie, ktoré sa ešte neskončili úspechom ani chybou. */
+  const bezia = new Set<{ readonly jadro: object; readonly cislo: number }>()
   for (let i = 0; i < OPERACII * kolko; i++) {
     const x = z[i % kolko]!
     const p = kolko === 4 && n.ano(0.8) ? rodinny(x) : sukromny(x)
     // Bez čakania na koniec: operácie sa prekrývajú medzi sebou aj s príjmom, ako v skutočnom používaní.
     const { jadro } = x
-    void operacia(x, p, n, m, p !== x.jadro.sukromny).catch((e: unknown) => {
-      // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
-      if (mrtve.has(jadro)) return
-      // Záznam mohlo medzitým zmazať iné zariadenie; človek by uvidel hlášku a nič by sa nestalo.
-      if (!(e instanceof Chyba && e.kod === 'nenajdene')) chyby.push(e)
-    })
+    const beziaca = { jadro, cislo: i }
+    bezia.add(beziaca)
+    void operacia(x, p, n, m, p !== x.jadro.sukromny)
+      .catch((e: unknown) => {
+        // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
+        if (mrtve.has(jadro)) return
+        // Záznam mohlo medzitým zmazať iné zariadenie; človek by uvidel hlášku a nič by sa nestalo.
+        if (!(e instanceof Chyba && e.kod === 'nenajdene')) chyby.push(e)
+      })
+      .finally(() => bezia.delete(beziaca))
+    // Pri riadenom pláne sa mení aj rýchlosť úložiska; náhoda operácií ostáva tá istá.
+    if (plan?.nahoda.ano(0.01)) plan.ulozisko = RYCHLOSTI[plan.nahoda.vyber(['bezne', 'bezne', 'pomale', 'pretazene'] as const)]
     if (n.ano(0.5)) await dobehni(1 + n.cele(4))
     if (n.ano(0.04)) await posun(n.cele(4000))
     if (n.ano(0.01)) {
@@ -198,6 +207,8 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
       else x.zapniSiet()
     }
     if (n.ano(0.001)) {
+      // Otvorenie celej databázy by pri preťaženom úložisku trvalo minúty; skúša sa tu pád, nie štart.
+      if (plan !== undefined) plan.ulozisko = RYCHLOSTI.bezne
       await pockaj(x.jadro.spravca.vyprazdni())
       await dobehni()
       mrtve.add(x.jadro)
@@ -207,6 +218,8 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
     if (chyby.length > 0) throw chyby[0]
   }
   s.filter = undefined
+  // Dobiehanie na preťaženom zariadení: spojenie vyprší skôr, než sa dávka uloží.
+  if (plan !== undefined) plan.ulozisko = RYCHLOSTI[plan.nahoda.vyber(['pomale', 'pretazene'] as const)]
   for (const x of z) x.zapniSiet()
   // Sieť vyššie správy aj ticho strácala; čo sa stratilo ako posledné, zistí až návrat aplikácie do popredia.
   await posun(11_000)
@@ -215,8 +228,11 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
   // Po toľkých výpadkoch mohol zasiahnuť strop spojení za hodinu. Krok musí byť oveľa kratší než čas
   // na odpoveď servera, inak by vypršal skôr, než dobehne úložisko.
   for (let i = 0; i < 40 && z.some((x) => x.stavSync.stav !== 'synchronizovane' || x.stavSync.caka > 0); i++) await posun(100_000, 1000)
+  if (plan !== undefined) plan.ulozisko = RYCHLOSTI.bezne
   await zosynchronizovane(...z)
   if (chyby.length > 0) throw chyby[0]
+  // Keby volanie nikdy neskončilo, človek by čakal na uloženie donekonečna; o neúspechu sa musí dozvedieť.
+  expect([...bezia].filter((x) => !mrtve.has(x.jadro)).map((x) => x.cislo)).toEqual([])
 
   const texty = new Map<string, string>()
   for (const x of z) {
@@ -262,7 +278,7 @@ describe('náhodné zbiehanie', () => {
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
       if (plan !== 'povodny') {
         test(`S2 náhodné zbiehanie, riadené plánovanie: ${kolko} zariadenia, semienko ${i}`, () => riadene(i * 10 + kolko, async (p) => {
-          await skuska(i, kolko)
+          await skuska(i, kolko, p)
           if (premenne['STOPA']) console.log('KROKOV', i, kolko, p.krokov, p.teraz)
         }), 900_000)
       }

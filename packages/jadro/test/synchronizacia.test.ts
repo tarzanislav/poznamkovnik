@@ -459,6 +459,46 @@ describe('synchronizácia', () => {
     expect(await poznamky(sukromny(b))).toEqual(['n1', 'n2', 'n3', 'n4'])
   })
 
+  /** Prvý zápis prijatých zmien v zariadení potrvá `ms` navyše (preťažený alebo prebúdzajúci sa telefón). */
+  const zdrzPrijem = (z: Zariadenie, ms: number): { zdrzane: boolean } => {
+    const { db } = z.jadro.spravca
+    const povodny = db.zapis.bind(db)
+    const stavZdrzania = { zdrzane: false }
+    db.zapis = (async (obchody: readonly string[], f: never) => {
+      if (!stavZdrzania.zdrzane && obchody.includes('odlozene')) {
+        stavZdrzania.zdrzane = true
+        await new Promise((s) => setTimeout(s, ms))
+      }
+      return povodny(obchody as never, f)
+    }) as typeof db.zapis
+    return stavZdrzania
+  }
+
+  test('S36 spojenie skončí počas ukladania dávky: nové spojenie dočíta aj to, čo prišlo medzitým', async () => {
+    let medzitym = 0
+    // Čas na odpoveď je 10 s, nový pokus príde do 1,2 s; zápis dobehne pred, počas aj po prihlásení nového spojenia.
+    for (let ms = 10_000; ms <= 13_000; ms += 100) {
+      const { a, b } = await dveZariadenia()
+      b.vypniSiet()
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'prvá' }))
+      await zosynchronizovane(a)
+      const z = zdrzPrijem(b, ms)
+      b.zapniSiet()
+      await kym(() => z.zdrzane, 'príjem prvej dávky')
+      // Spojenie B práve vypršalo; server ho už nemá a novú zmenu mu nemá komu poslať.
+      await kym(() => b.stavSync.stav === 'offline', 'koniec spojenia', 15_000)
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'druhá' }))
+      a.jadro.synchronizacia.teraz()
+      await posun(5000, 50)
+      const naServeri = a.jadro.zlozkaSukromneho!.prijimac.stavOkruhu(0).kurzor
+      const mam = b.jadro.zlozkaSukromneho!.prijimac.stavOkruhu(0).kurzor
+      if (b.stavSync.stav === 'synchronizovane') expect([ms, mam, await poznamky(sukromny(b))]).toEqual([ms, naServeri, ['druhá', 'prvá']])
+      await zosynchronizovane(a, b)
+      medzitym++
+    }
+    expect(medzitym).toBe(31)
+  })
+
   test('S12 veľká zmena: 600 kB text príde aj neskoršiemu zariadeniu; nad 4 MB skončí „plne“', async () => {
     const { s, a, b } = await dveZariadenia()
     const n = new Nahoda(12)

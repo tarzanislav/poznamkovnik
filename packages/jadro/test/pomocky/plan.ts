@@ -30,13 +30,19 @@ const skutocnyImmediate = globalThis.setImmediate
 
 /** Ako dlho trvá jeden krok úložiska; prvý riadok, do ktorého náhoda padne, platí. */
 export type Oneskorenia = readonly { readonly cast: number; readonly najviac: number }[]
-/** Väčšinou hneď, občas desiatky ms, zriedka pol sekundy a výnimočne dlhšie než čas na odpoveď servera. */
-const ULOZISKO: Oneskorenia = [
-  { cast: 0.0001, najviac: 15_000 },
-  { cast: 0.0004, najviac: 4000 },
-  { cast: 0.003, najviac: 500 },
-  { cast: 0.05, najviac: 20 },
-]
+export const RYCHLOSTI = {
+  /** Väčšinou hneď, občas desiatky ms, zriedka pol sekundy a výnimočne dlhšie než čas na odpoveď servera. */
+  bezne: [
+    { cast: 0.0001, najviac: 15_000 },
+    { cast: 0.0004, najviac: 4000 },
+    { cast: 0.003, najviac: 500 },
+    { cast: 0.05, najviac: 20 },
+  ],
+  /** Vyťažené zariadenie: jedna transakcia trvá stovky ms. */
+  pomale: [{ cast: 1, najviac: 40 }],
+  /** Preťažené alebo práve prebudené zariadenie: transakcia trvá aj dlhšie než čas na odpoveď servera. */
+  pretazene: [{ cast: 1, najviac: 400 }],
+} as const satisfies Record<string, Oneskorenia>
 
 export class Plan {
   teraz: number
@@ -48,7 +54,8 @@ export class Plan {
   constructor(
     semienko: number,
     zaciatok: number,
-    readonly ulozisko: Oneskorenia = ULOZISKO,
+    /** Rýchlosť úložiska; test ju smie počas behu meniť. */
+    public ulozisko: Oneskorenia = RYCHLOSTI.bezne,
   ) {
     this.teraz = zaciatok
     this.nahoda = new Nahoda(semienko)
