@@ -114,7 +114,7 @@ describe('preklady', () => {
       [17, (t) => [t.nakupy.doObchodu, t.nakupy.vyprazdnit, t.spolocne.ulozit, t.spolocne.zmazat, t.spolocne.zrusit]],
       [15, (t) => [...Object.values(t.nastavenia.pisma), ...Object.values(t.nastavenia.rezimy)].filter((x) => x !== t.nastavenia.rezimy.auto)],
       [17, (t) => [t.nastavenia.rezimy.auto, t.nakupy.vidiRodina, t.nakupy.lenJa]],
-      [19, (t) => [t.zapis.doPoznamok, t.zapis.doNakupu]],
+      [20, (t) => [t.zapis.doPoznamok, t.zapis.doNakupu]],
       [
         31,
         (t) => [
