@@ -419,7 +419,7 @@ export const en: Texty = {
     chybaKratko: 'Sending has stopped',
     plne: 'The space on the server is full. New changes stay on this device only.',
     plneKratko: 'Space is full',
-    cakaNaKluc: 'Waiting for the device of whoever manages the family. Once it connects, you’ll see the shared things too.',
+    cakaNaKluc: 'Waiting for the device of whoever manages the family. Once it connects, shared things will be sent and shown. Until then, everything you write stays on this device.',
     nezobrazitelne: 'Something from another device will only show up after you update the app.',
     nadpis: 'Sending',
     naposledy: (kedy) => `Last sent ${kedy}`,

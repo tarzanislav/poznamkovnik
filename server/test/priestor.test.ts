@@ -642,6 +642,26 @@ describe('rodina', () => {
     expect((await prihlas(url, zd, r.id)).vitaj.chybaju_kluce).toBeUndefined()
   })
 
+  it('R23 (server) balík od bývalého hlavného účtu sa po výmene kľúča ráta ako chýbajúci', async () => {
+    const { H, D, C, r, zh, zd, sh, sd } = await novaRodina()
+    await pridajZaznam(sh, r, r.zaznam(H, { ukon: 'zmen_rolu', clen: D.clen, rola: 'hlavny' }))
+    await sd.zatvorene
+    const { s: sd2 } = await prihlas(url, zd, r.id)
+    for (const u of [H, D, C]) {
+      sd2.posli({ typ: 'odovzdaj_okruh', okruh: 0, pre: u.clen, baliky: [D.balik(r.id, 0, 0, r.retaz, u.clen)] })
+      await sd2.cakaj('hotovo')
+    }
+    const chyba = async () => (await prihlas(url, zh, r.id)).vitaj.chybaju_kluce!.filter((x) => x.okruh === 0).map((x) => x.clen)
+    expect(await chyba()).toEqual([])
+    await pridajZaznam(sh, r, r.zaznam(H, { ukon: 'odober', clen: D.clen }))
+    expect(new Set(await chyba())).toEqual(new Set([H.clen, C.clen]))
+    for (const u of [H, C]) {
+      sh.posli({ typ: 'odovzdaj_okruh', okruh: 0, pre: u.clen, baliky: [H.balik(r.id, 0, 0, r.retaz, u.clen)] })
+      await sh.cakaj('hotovo')
+    }
+    expect(await chyba()).toEqual([])
+  })
+
   it('R21 (server) po odobratí a znížení roly server spojenie hneď zavrie a nič ďalšie mu nepošle', async () => {
     const { H, D, C, r, zh, zd, sh, sd, sc } = await novaRodina()
     // Všetko naraz bez čakania: záznam a hneď za ním zmena v okruhu.

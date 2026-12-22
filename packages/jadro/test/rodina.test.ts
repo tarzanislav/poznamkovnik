@@ -2,12 +2,13 @@
 //
 // Skupina R z docs/testy-jadra.md: rodina, roly a kľúče. K tomu S20 a časť S21, ktoré rodinu potrebujú.
 
-import { type Bajty, dekodujBalik, dekodujObalku, kodujBalik, kodujSpravuKlienta, naB64, naHex } from '@poznamkovnik/protokol'
+import { type Bajty, dekodujBalik, dekodujObalku, kodujBalik, kodujSpravuKlienta, naB64, naHex, type PlnaObalka } from '@poznamkovnik/protokol'
 import type { LoroList, LoroMap, LoroText } from 'loro-crdt'
 import { describe, expect, test } from 'vitest'
 import { posudBalik, vyrobBalik } from '../src/sifrovanie/balik'
 import { overKartu, vyrobKartu } from '../src/sifrovanie/karta'
 import { kluceUctu } from '../src/sifrovanie/kluce'
+import { otvor } from '../src/sifrovanie/obalky'
 import { nahodne } from '../src/sifrovanie/primitiva'
 import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
 import { nazvy, podvrhnuta, polozky, rodina, rodinny, sukromny, zmenaHlavicky } from './pomocky/scenare'
@@ -262,6 +263,89 @@ describe('rodina, roly a kľúče', () => {
     expect(vysledky).toEqual([{ dok: 'aa'.repeat(16), kod: 'epocha' }])
   })
 
+  test('R23 člen offline počas dvoch výmen kľúča vidí aj to, čo vzniklo medzi nimi', async () => {
+    const { s, a, b, c, d, r } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely' })
+    b.vypniSiet()
+    await pockaj(a.jadro.rodina.odober(idClena(c)))
+    await zosynchronizovane(a)
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'medzi výmenami' }))
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'medzi výmenami, dospelí' }, { okruh: 'dospeli' }))
+    await zosynchronizovane(a, d)
+    // Druhá výmena sa v okruhu dospelých stane znížením roly, vo všetkých až odobratím.
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(d), 'dieta'))
+    await zosynchronizovane(a, d)
+    await pockaj(a.jadro.rodina.odober(idClena(d)))
+    await zosynchronizovane(a)
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'po výmenách' }))
+    await zosynchronizovane(a)
+    expect(s.priestor(r).epochy).toEqual([2, 3])
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(stavR(b).okruh(0)!.kluce.map((k) => k.epocha)).toEqual([0, 1, 2])
+    expect(stavR(b).okruh(1)!.kluce.map((k) => k.epocha)).toEqual([0, 1, 2, 3])
+    expect(await mena(b)).toEqual(['medzi výmenami', 'medzi výmenami, dospelí', 'po výmenách'])
+    expect(b.stavSync.cakaNaKluc).toBe(false)
+    expect(b.udalost('podozrivy_server')).toEqual([])
+  })
+
+  test('R23 kľúč staršej epochy, ktorý na serveri chýbal, si člen pýta znova', async () => {
+    const { s, a, b, c, d } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely' })
+    b.vypniSiet()
+    await pockaj(a.jadro.rodina.odober(idClena(c)))
+    await zosynchronizovane(a)
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'medzi výmenami' }))
+    await zosynchronizovane(a)
+    await pockaj(a.jadro.rodina.odober(idClena(d)))
+    await zosynchronizovane(a)
+    a.vypniSiet()
+    s.upravSpravu = (m, _p, komu) => (komu.kto === 'b' && m.typ === 'kluce' ? { ...m, baliky: m.baliky.filter((x) => dekodujBalik(x).epocha !== 1) } : m)
+    b.zapniSiet()
+    await kym(() => b.stavSync.cakaNaKluc && stavR(b).najvyssiaEpocha(0) === 2, 'B má najvyšší kľúč, prostredný nie')
+    expect(stavR(b).kluc(0, 1)).toBeUndefined()
+    // Pýta sa znova, ale nie v slučke; odstup rastie.
+    const ziadosti = (): number => s.spravy.filter((x) => x.kto === 'b' && x.m.typ === 'daj_kluce' && x.m.okruh === 0).length
+    const pred = ziadosti()
+    await posun(3_600_000, 5000)
+    expect(ziadosti() - pred).toBeGreaterThanOrEqual(3)
+    expect(ziadosti() - pred).toBeLessThanOrEqual(6)
+    s.upravSpravu = undefined
+    await posun(3_700_000, 5000)
+    expect(await mena(b)).toEqual(['medzi výmenami'])
+    expect(b.stavSync.cakaNaKluc).toBe(false)
+  })
+
+  test('R23 balíky od bývalého hlavného účtu nahradí ten, ktorý ostal', async () => {
+    const { s, a, b, c, d, r } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely' })
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await zosynchronizovane(a, b, c, d)
+    c.vypniSiet()
+    // Kľúč epochy 1 rozdá B (A je vtedy bez siete) a potom sám príde o členstvo: jeho balíku už C veriť nemôže.
+    a.vypniSiet()
+    await pockaj(b.jadro.rodina.odober(idClena(d)))
+    await zosynchronizovane(b)
+    a.zapniSiet()
+    await zosynchronizovane(a, b)
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'z epochy 1' }))
+    await zosynchronizovane(a, b)
+    // (a) A ich doplní hneď po odobratí; (b) ak sa to stratí, server mu to pripomenie pri ďalšom spojení.
+    let zahodit = true
+    s.filter = (x) => (zahodit && x.kto === 'A' && x.smer === 'na_server' && x.url.includes('/s/') && typeof x.data !== 'string' && x.data[0] === 8 ? { data: [] } : undefined)
+    await pockaj(a.jadro.rodina.odober(idClena(b)))
+    await kym(() => s.priestor(r).epochy[0] === 2 && s.priestor(r).epochy[1] === 2, 'nové epochy')
+    await posun(2000)
+    a.vypniSiet()
+    zahodit = false
+    c.zapniSiet()
+    await kym(() => c.stavSync.cakaNaKluc && stavR(c).najvyssiaEpocha(0) === 2, 'C má najvyšší kľúč, prostredný nie')
+    expect(stavR(c).kluc(0, 1)).toBeUndefined()
+    a.zapniSiet()
+    await kym(() => stavR(c).kluc(0, 1) !== undefined, 'prostredný kľúč', 30_000)
+    expect(naHex(stavR(c).kluc(0, 1)!)).toBe(naHex(stavR(a).kluc(0, 1)!))
+    await zosynchronizovane(a, c)
+    expect(await mena(c)).toEqual(['z epochy 1'])
+    expect(c.stavSync.cakaNaKluc).toBe(false)
+  })
+
   test('R8 dvaja hlavní naraz', async () => {
     const { s, a, b, c, d, r } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely' })
     await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
@@ -308,18 +392,19 @@ describe('rodina, roly a kľúče', () => {
     const { retaz } = stavR(b)
     const predOdobratim = retaz.kopia()
     const hlavny = a.jadro.toto.ucet.identita
-    const dobry = vyrobBalik(retaz, 0, 1, nahodne(32), semienko, prijemca, hlavny)
-    const odClena = vyrobBalik(retaz, 0, 1, nahodne(32), semienko, prijemca, moj.identita)
+    const kluc = (epocha: number, n: number) => ({ epocha, kluc: nahodne(32), n })
+    const dobry = vyrobBalik(retaz, 0, kluc(1, retaz.n), semienko, prijemca, hlavny)
+    const odClena = vyrobBalik(retaz, 0, kluc(1, retaz.n), semienko, prijemca, moj.identita)
     const zmeneny = Uint8Array.from(dobry)
     zmeneny[zmeneny.length - 1]! ^= 1
     const zleBaliky: Record<string, Bajty> = {
       'podpísal obyčajný člen': odClena,
       'zmenený bajt': zmeneny,
-      'iné semienko, než už mám': vyrobBalik(retaz, 0, 1, nahodne(32), nahodne(32), prijemca, hlavny),
-      'z iného priestoru': vyrobBalik({ priestor: 'ab'.repeat(16), n: retaz.n, hlava: retaz.hlava }, 0, 1, nahodne(32), semienko, prijemca, hlavny),
+      'iné semienko, než už mám': vyrobBalik(retaz, 0, kluc(1, retaz.n), nahodne(32), prijemca, hlavny),
+      'z iného priestoru': vyrobBalik({ priestor: 'ab'.repeat(16), n: retaz.n, hlava: retaz.hlava }, 0, kluc(1, retaz.n), semienko, prijemca, hlavny),
       'podpis hlavného účtu pri cudzom kľúči': kodujBalik({ ...dekodujBalik(odClena), podpisal: dekodujBalik(dobry).podpisal }, dekodujBalik(dobry).podpis, dekodujBalik(odClena).zapecatene),
-      'pre iný okruh': vyrobBalik(retaz, 1, 1, nahodne(32), semienko, prijemca, hlavny),
-      'pre iného člena': vyrobBalik(retaz, 0, 1, nahodne(32), semienko, { id: idClena(c), ucetKxPk: c.jadro.toto.ucet.kx.verejny }, hlavny),
+      'pre iný okruh': vyrobBalik(retaz, 1, kluc(1, retaz.n), semienko, prijemca, hlavny),
+      'pre iného člena': vyrobBalik(retaz, 0, kluc(1, retaz.n), semienko, { id: idClena(c), ucetKxPk: c.jadro.toto.ucet.kx.verejny }, hlavny),
     }
     for (const [meno, x] of Object.entries(zleBaliky)) {
       expect(stavR(b).prijmiBaliky(0, [x]).zmena, meno).toBe(false)
@@ -329,16 +414,155 @@ describe('rodina, roly a kľúče', () => {
     await pockaj(a.jadro.rodina.odober(idClena(c)))
     await zosynchronizovane(a, b)
     expect(stavR(b).najvyssiaEpocha(0)).toBe(1)
-    const odC = vyrobBalik(predOdobratim, 0, 2, nahodne(32), semienko, prijemca, c.jadro.toto.ucet.identita)
+    const odC = vyrobBalik(predOdobratim, 0, kluc(2, predOdobratim.n), semienko, prijemca, c.jadro.toto.ucet.identita)
     expect(stavR(b).prijmiBaliky(0, [odC])).toMatchObject({ zmena: false, zle: 1 })
-    for (const najvyssia of [true, false]) expect(posudBalik(stavR(b).retaz, dekodujBalik(odC), najvyssia)).toBe('zly')
+    expect(posudBalik(stavR(b).retaz, dekodujBalik(odC))).toBe('zly')
     // (b) nižšia epocha nič neprepíše
     const pred = naHex(stavR(b).kluc(0, 0)!)
-    expect(stavR(b).prijmiBaliky(0, [vyrobBalik(stavR(a).retaz, 0, 0, nahodne(32), semienko, prijemca, hlavny)]).zmena).toBe(false)
+    expect(stavR(b).prijmiBaliky(0, [vyrobBalik(stavR(a).retaz, 0, kluc(0, 0), semienko, prijemca, hlavny)]).zmena).toBe(false)
     expect(naHex(stavR(b).kluc(0, 0)!)).toBe(pred)
     expect(stavR(b).najvyssiaEpocha(0)).toBe(1)
     // Skúška skúšky: dobrý balík ďalšej epochy prejde.
-    expect(stavR(b).prijmiBaliky(0, [vyrobBalik(stavR(a).retaz, 0, 2, nahodne(32), semienko, prijemca, hlavny)]).zmena).toBe(true)
+    expect(stavR(b).prijmiBaliky(0, [vyrobBalik(stavR(a).retaz, 0, kluc(2, stavR(a).retaz.n), semienko, prijemca, hlavny)]).zmena).toBe(true)
+  })
+
+  /** Obálky, ktoré zariadenie poslalo do rodiny od danej správy. */
+  const poslane = (s: ServerVPamati, r: string, kto: string, od: number): Bajty[] =>
+    s.spravy.slice(od).flatMap((x) => (x.kto === kto && x.priestor === r && x.m.typ === 'posli' ? x.m.obalky.map((o) => Uint8Array.from(o)) : []))
+  const otvoritelne = (r: string, obalky: readonly Bajty[], kluc: Uint8Array): number =>
+    obalky.filter((o) => {
+      try {
+        otvor(r, dekodujObalku(o) as PlnaObalka, kluc)
+        return true
+      } catch {
+        return false
+      }
+    }).length
+
+  test('R24 povýšený člen nešifruje kľúčom, ktorý pozná odobratý, ani keď mu server nový zatají', async () => {
+    const { s, a, b, d, x, r } = await rodina({ b: 'dospely', d: 'dieta', x: 'dospely' })
+    const staryKluc = Uint8Array.from(stavR(x).kluc(1, 0)!)
+    await pockaj(a.jadro.rodina.odober(idClena(x)))
+    await zosynchronizovane(a, b, d)
+    expect(s.priestor(r).epochy).toEqual([1, 1])
+    s.upravSpravu = (m, _p, komu) => {
+      if (komu.kto !== 'd') return m
+      if (m.typ === 'vitaj') return { ...m, okruhy: m.okruhy.map((o) => (o.okruh === 1 ? { ...o, epocha: 0 } : o)) }
+      if (m.typ === 'nova_epocha' && m.okruh === 1) return { ...m, epocha: 0 }
+      if (m.typ === 'kluce' && m.okruh === 1) return { ...m, epocha: 0, baliky: m.baliky.filter((y) => dekodujBalik(y).epocha === 0) }
+      return m
+    }
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(d), 'dospely'))
+    await kym(() => stavR(d).kluc(1, 0) !== undefined, 'starý kľúč')
+    const od = s.spravy.length
+    await pockaj(rodinny(d).poznamky.vytvor({ nazov: 'len pre dospelých', text: 'rozpočet' }, { okruh: 'dospeli' }))
+    await posun(120_000)
+    expect(otvoritelne(r, poslane(s, r, 'd', od), staryKluc)).toBe(0)
+    expect(poslane(s, r, 'd', od).filter((o) => dekodujObalku(o).okruh === 1)).toEqual([])
+    expect(d.stavSync).toMatchObject({ cakaNaKluc: true, caka: 1 })
+    // Keď server prestane klamať, poznámka odíde správnym kľúčom.
+    s.upravSpravu = undefined
+    s.pretrhni('d')
+    await zosynchronizovane(a, b, d)
+    expect(await mena(b)).toEqual(['len pre dospelých'])
+    expect(otvoritelne(r, poslane(s, r, 'd', od), staryKluc)).toBe(0)
+    expect(d.stavSync.cakaNaKluc).toBe(false)
+  })
+
+  test('R24 kľúč, ktorý člen dostal od neskôr odobratého hlavného účtu, nahradí platný a nič sa nestratí', async () => {
+    const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await zosynchronizovane(a, b, c)
+    const podstrceny = nahodne(32)
+    const baliky = stavR(b).balikyPre(idClena(c), 0, [{ epocha: 1, kluc: podstrceny, n: stavR(b).retaz.n }])!
+    expect(stavR(c).prijmiBaliky(0, baliky)).toMatchObject({ zmena: true, zle: 0 })
+    // Server C zatají, že B už v rodine nie je, a jeho obálky novej epochy pokojne prijíma.
+    const { n } = stavR(c).retaz
+    s.upravSpravu = (m, p, komu) => {
+      if (komu.kto !== 'c' || p.id !== r) return m
+      if (m.typ === 'vitaj') return { ...m, clenstvo_n: n }
+      return m.typ === 'zaznamy' ? undefined : m
+    }
+    await pockaj(a.jadro.rodina.odober(idClena(b)))
+    await zosynchronizovane(a)
+    s.pretrhni('c')
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'od A' }))
+    const p = await pockaj(rodinny(c).poznamky.vytvor({ nazov: 'od C, starým kľúčom' }))
+    await zosynchronizovane(a)
+    await kym(() => s.priestor(r).rady[0].some((x) => x.dok === p.id), 'obálka C na serveri')
+    expect(await mena(a)).toEqual(['od A'])
+    expect(await mena(c)).toEqual(['od C, starým kľúčom'])
+    // Server je znova poctivý: C sa dozvie o odobratí a podstrčený kľúč už nepoužije.
+    s.upravSpravu = undefined
+    const od = s.spravy.length
+    s.pretrhni('c')
+    await pockaj(rodinny(c).poznamky.vytvor({ nazov: 'od C, po odobratí' }))
+    await zosynchronizovane(a, c)
+    expect(naHex(stavR(c).kluc(0, 1)!)).toBe(naHex(stavR(a).kluc(0, 1)!))
+    expect(otvoritelne(r, poslane(s, r, 'c', od), podstrceny)).toBe(0)
+    const vsetky = ['od A', 'od C, po odobratí', 'od C, starým kľúčom']
+    expect(await mena(a)).toEqual(vsetky)
+    expect(await mena(c)).toEqual(vsetky)
+    // Nový kľúč ostane aj po reštarte a B so svojím ním už nepohne.
+    await c.restart()
+    await zosynchronizovane(a, c)
+    expect(naHex(stavR(c).kluc(0, 1)!)).toBe(naHex(stavR(a).kluc(0, 1)!))
+    expect(stavR(c).prijmiBaliky(0, baliky).zmena).toBe(false)
+  })
+
+  test('R24 podstrčený kľúč vzdialenej epochy nezablokuje člena ani hlavný účet', async () => {
+    const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await zosynchronizovane(a, b, c)
+    for (const z of [a, c]) {
+      const baliky = stavR(b).balikyPre(idClena(z), 0, [{ epocha: 99, kluc: nahodne(32), n: stavR(b).retaz.n }])!
+      expect(stavR(z).prijmiBaliky(0, baliky).zmena).toBe(true)
+    }
+    await pockaj(a.jadro.rodina.odober(idClena(b)))
+    await kym(() => s.priestor(r).epochy[0] === 1, 'výmena kľúča')
+    s.pretrhni()
+    await pockaj(rodinny(c).poznamky.vytvor({ nazov: 'ide to ďalej' }))
+    await zosynchronizovane(a, c)
+    expect(await mena(a)).toEqual(['ide to ďalej'])
+    expect([a, c].map((z) => stavR(z).najvyssiaEpocha(0))).toEqual([1, 1])
+  })
+
+  test('R24 písanie počas čakania na kľúč ostane v zariadení a po výmene odíde celé', async () => {
+    const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+    const spolocna = await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'spoločná' }))
+    await zosynchronizovane(a, b, c)
+    const staryKluc = Uint8Array.from(stavR(c).kluc(0, 0)!)
+    // Hlavný účet niekoho odoberie a skončí skôr, než stihne vymeniť kľúč.
+    b.vypniSiet()
+    stratVymenu(s)
+    a.jadro.rodina.odober(idClena(c)).catch(() => {})
+    await kym(() => s.priestor(r).retaz!.n === 3, 'odobratie')
+    await posun(100)
+    a.zabi()
+    s.filter = undefined
+    // B píše bez internetu, potom s ním, a ešte sa mu reštartuje aplikácia.
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'bez internetu' }))
+    b.zapniSiet()
+    await kym(() => b.stavSync.cakaNaKluc, 'čaká na kľúč')
+    const od = s.spravy.length
+    await pockaj(rodinny(b).poznamky.uprav(spolocna.id, { nazov: 'spoločná, upravená' }))
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'počas čakania' }))
+    await posun(600_000, 5000)
+    await b.restart()
+    await posun(60_000)
+    expect(poslane(s, r, 'b', od)).toEqual([])
+    expect(b.stavSync).toMatchObject({ cakaNaKluc: true, caka: 3 })
+    const vsetky = ['bez internetu', 'počas čakania', 'spoločná, upravená']
+    expect(await mena(b)).toEqual(vsetky)
+    expect(b.udalost('podozrivy_server')).toEqual([])
+    // Hlavný účet sa vráti a sám výmenu dokončí.
+    await a.znova()
+    await zosynchronizovane(a, b)
+    expect(await mena(a)).toEqual(vsetky)
+    expect(s.priestor(r).epochy).toEqual([1, 1])
+    expect(poslane(s, r, 'b', od).length).toBeGreaterThan(0)
+    expect(otvoritelne(r, poslane(s, r, 'b', od), staryKluc)).toBe(0)
+    expect(b.stavSync).toMatchObject({ cakaNaKluc: false, caka: 0 })
   })
 
   test('R10 povýšenie dieťaťa: vidí aj staré dáta zo všetkých epoch', async () => {

@@ -11,7 +11,7 @@
 //  4. Do záznamov (logov) sa nezapisuje nič.
 import { DurableObject } from 'cloudflare:workers'
 import {
-  type Bajty, type BalikKluca, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
+  type Bajty, type BalikKluca, balikPlati, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
   dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, type IdHex, kodujSpravuServera,
   LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type PlnaObalka, PING, PONG, PRAZDNA_RETAZ, rovnakeBajty, type RolaClena,
   type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
@@ -682,18 +682,20 @@ export class Priestor extends DurableObject<Prostredie> {
     return undefined
   }
 
-  /** Členovia s právom na okruh, ktorým na serveri chýba balík niektorej epochy (0003 §7.1, P7). */
+  /** Členovia s právom na okruh, ktorým na serveri chýba balík niektorej epochy, ktorý by prijali (0003 §7.1, P7). */
   private chybajuKluce(): { clen: IdHex; okruh: CisloOkruhu }[] {
     const von: { clen: IdHex; okruh: CisloOkruhu }[] = []
-    if (!this.retaz) return von
+    const { retaz } = this
+    if (!retaz) return von
     for (const okruh of okruhyDruhu('rodina')) {
       const epocha = this.epochaOkruhu(okruh)
       if (epocha === null) continue
-      const pocty = new Map(
-        this.sql<{ pre: string; pocet: number }>('SELECT pre, count(*) AS pocet FROM kluce WHERE okruh = ? GROUP BY pre', okruh)
-          .map((r) => [r.pre, r.pocet] as const),
-      )
-      for (const [clen, c] of this.retaz.clenovia) {
+      const pocty = new Map<IdHex, number>()
+      for (const r of this.sql<{ data: ArrayBuffer }>('SELECT data FROM kluce WHERE okruh = ?', okruh)) {
+        const b = dekodujBalik(new Uint8Array(r.data))
+        if (balikPlati(retaz, b)) pocty.set(b.prijemca, (pocty.get(b.prijemca) ?? 0) + 1)
+      }
+      for (const [clen, c] of retaz.clenovia) {
         if (maPravoNaOkruh(c.rola, okruh) && (pocty.get(clen) ?? 0) < epocha + 1) von.push({ clen, okruh })
       }
     }

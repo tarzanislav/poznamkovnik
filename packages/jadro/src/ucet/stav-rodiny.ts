@@ -12,12 +12,12 @@ import {
   rovnakeBajty,
   type ZaznamClenstva,
 } from '@poznamkovnik/protokol'
-import { otvorBalik, posudBalik, vyrobBalik } from '../sifrovanie/balik'
+import { type KlucOkruhu, otvorBalik, posudBalik, vyrobBalik } from '../sifrovanie/balik'
 import { overKartu } from '../sifrovanie/karta'
 import type { KluceUctu } from '../sifrovanie/kluce'
 import { Retaz } from '../sifrovanie/retaz'
 import type { Databaza, RiadokClenstva } from '../ulozisko/databaza'
-import { type KluceRodinnehoOkruhu, najvyssi, pridajKluc, type ZaznamKlucenky } from './klucenka'
+import { type KluceRodinnehoOkruhu, pridajKluc, type ZaznamKlucenky } from './klucenka'
 
 export interface PrijateZaznamy {
   readonly nove: readonly { readonly zaznam: ZaznamClenstva; readonly pred: RolaClena | undefined }[]
@@ -87,23 +87,52 @@ export class StavRodiny {
     return this.#kluce.okruhy[o]?.kluce.find((k) => k.epocha === epocha)?.kluc
   }
   najvyssiaEpocha(o: CisloOkruhu): number | undefined {
-    return najvyssi(this.#kluce.okruhy[o])?.epocha
+    return this.#najvyssi(o)?.epocha
+  }
+  /**
+   * Kľúč najvyššej epochy. Prednosť majú kľúče, ktoré vznikli až po poslednom odobratí: vyššia epocha od
+   * niekoho, kto medzitým odišiel, nesmie zatieniť ten, ktorý platí.
+   */
+  #najvyssi(o: CisloOkruhu): KlucOkruhu | undefined {
+    const kluce = this.#kluce.okruhy[o]?.kluce
+    return kluce?.filter((k) => k.n >= this.#retaz.stav.vymena[o]).at(-1) ?? kluce?.at(-1)
   }
 
-  /** Prevezme kľúče, ktoré uložilo iné zariadenie účtu do spoločnej kľúčenky. */
-  prevezmi(z: ZaznamKlucenky): boolean {
+  /** Bol po vzniku najvyššieho kľúča niekto odobratý alebo znížený? Potom ho treba vymeniť. */
+  trebaVymenit(o: CisloOkruhu): boolean {
+    const k = this.#najvyssi(o)
+    return k !== undefined && k.n < this.#retaz.stav.vymena[o]
+  }
+
+  /**
+   * Jediný kľúč, ktorým sa smie šifrovať (0003 §7.1). `undefined`: žiadny nemám, alebo ten najvyšší pozná
+   * aj niekto, kto už na okruh nemá právo. Vtedy zmeny čakajú v zariadení na nový kľúč.
+   */
+  klucNaSifrovanie(o: CisloOkruhu): KlucOkruhu | undefined {
+    return this.trebaVymenit(o) ? undefined : this.#najvyssi(o)
+  }
+
+  /**
+   * Prevezme kľúče, ktoré uložilo iné zariadenie účtu do spoločnej kľúčenky. `nahradene`: okruhy, v ktorých
+   * sa zmenil kľúč epochy, ktorú som už mal.
+   */
+  prevezmi(z: ZaznamKlucenky): { readonly zmena: boolean; readonly nahradene: readonly CisloOkruhu[] } {
     let zmena = false
+    const nahradene: CisloOkruhu[] = []
     let okruhy = this.#kluce.okruhy
     for (const o of [0, 1] as const) {
       const ich = z.okruhy[o]
       if (ich === undefined) continue
       for (const k of ich.kluce) {
         const moj = okruhy[o]?.kluce.find((x) => x.epocha === k.epocha)
-        if (moj !== undefined && rovnakeBajty(moj.kluc, k.kluc)) continue
+        const rovnaky = moj !== undefined && rovnakeBajty(moj.kluc, k.kluc)
+        // Pri rozdielnom kľúči tej istej epochy platí neskorší, pri rovnakom veku ten v dokumente `ucet`:
+        // vidia ho všetky moje zariadenia.
+        if (moj !== undefined && (rovnaky ? k.n <= moj.n : k.n < moj.n)) continue
         try {
-          // Pri rozdielnom kľúči tej istej epochy platí ten v dokumente `ucet`: vidia ho všetky moje zariadenia.
           okruhy = { ...okruhy, [o]: pridajKluc(okruhy[o], ich.semienko, k) }
           zmena = true
+          if (moj !== undefined && !rovnaky) nahradene.push(o)
         } catch {
           // iné semienko: nikdy sa nemení, taký záznam sa neprevezme
         }
@@ -111,7 +140,7 @@ export class StavRodiny {
     }
     const hlava = z.hlava.n > this.#kluce.hlava.n ? z.hlava : this.#kluce.hlava
     if (zmena || hlava !== this.#kluce.hlava) this.#kluce = { ...this.#kluce, okruhy, hlava }
-    return zmena
+    return { zmena, nahradene: [...new Set(nahradene)] }
   }
 
   // ───────── Reťaz ─────────
@@ -158,37 +187,50 @@ export class StavRodiny {
 
   // ───────── Kľúče ─────────
 
-  /** Posúdi balíky zo servera a prevezme dobré. Kľúčenku uloží volajúci, ak je `zmena`. */
-  prijmiBaliky(okruh: CisloOkruhu, baliky: readonly Uint8Array[]): { readonly zmena: boolean; readonly trebaRetaz: boolean; readonly zle: number } {
+  /**
+   * Posúdi balíky zo servera a prevezme dobré. Kľúčenku uloží volajúci, ak je `zmena`.
+   *
+   * Prevezme aj kľúče epoch, ktoré medzitým prestali platiť: kto bol offline počas viacerých výmen, bez nich
+   * neprečíta, čo vzniklo medzi nimi. Šifrovať sa nimi nedá (`klucNaSifrovanie`).
+   *
+   * `nahradene`: zmenil sa kľúč epochy, ktorú som už mal. Stane sa to len vtedy, keď môj vznikol pred
+   * posledným odobratím a nový je neskorší; môj mi teda mohol podstrčiť ten, kto už odišiel.
+   */
+  prijmiBaliky(
+    okruh: CisloOkruhu,
+    baliky: readonly Uint8Array[],
+  ): { readonly zmena: boolean; readonly nahradene: boolean; readonly trebaRetaz: boolean; readonly zle: number } {
     let zmena = false
+    let nahradene = false
     let trebaRetaz = false
     let zle = 0
-    const otvorene = baliky.flatMap((b) => {
+    for (const bajty of baliky) {
+      let b: ReturnType<typeof otvorBalik>
       try {
-        const o = otvorBalik(this.priestor, b, this.ucet)
-        return o.okruh === okruh ? [o] : (zle++, [])
+        b = otvorBalik(this.priestor, bajty, this.ucet)
       } catch {
         zle++
-        return []
-      }
-    })
-    for (const b of otvorene.sort((x, y) => x.epocha - y.epocha)) {
-      const mam = this.#kluce.okruhy[okruh]
-      const moj = mam?.kluce.find((k) => k.epocha === b.epocha)
-      if (moj !== undefined) continue
-      const posudok = posudBalik(this.#retaz, b, b.epocha > (najvyssi(mam)?.epocha ?? -1))
-      if (posudok === 'treba_retaz') trebaRetaz = true
-      if (posudok !== 'dobry' || (mam !== undefined && !rovnakeBajty(mam.semienko, b.semienko))) {
-        if (posudok !== 'treba_retaz') zle++
         continue
       }
-      this.#prijmi(okruh, b.semienko, { epocha: b.epocha, kluc: b.kluc, n: b.n })
-      zmena = true
+      const mam = this.#kluce.okruhy[okruh]
+      const moj = mam?.kluce.find((k) => k.epocha === b.epocha)
+      const rovnaky = moj !== undefined && rovnakeBajty(moj.kluc, b.kluc)
+      if (moj !== undefined && b.okruh === okruh && (b.vznik <= moj.n || (!rovnaky && moj.n >= this.#retaz.stav.vymena[okruh]))) continue
+      const posudok = b.okruh === okruh ? posudBalik(this.#retaz, b) : 'zly'
+      if (posudok === 'treba_retaz') {
+        trebaRetaz = true
+      } else if (posudok === 'zly' || (mam !== undefined && !rovnakeBajty(mam.semienko, b.semienko))) {
+        zle++
+      } else {
+        this.#prijmi(okruh, b.semienko, { epocha: b.epocha, kluc: b.kluc, n: b.vznik })
+        zmena = true
+        if (moj !== undefined && !rovnaky) nahradene = true
+      }
     }
-    return { zmena, trebaRetaz, zle }
+    return { zmena, nahradene, trebaRetaz, zle }
   }
 
-  #prijmi(okruh: CisloOkruhu, semienko: Bajty, k: { epocha: number; kluc: Bajty; n: number }): void {
+  #prijmi(okruh: CisloOkruhu, semienko: Bajty, k: KlucOkruhu): void {
     const hlava = this.#retaz.n > this.#kluce.hlava.n ? { n: this.#retaz.n, odtlacok: this.#retaz.hlava } : this.#kluce.hlava
     this.#kluce = { ...this.#kluce, hlava, okruhy: { ...this.#kluce.okruhy, [okruh]: pridajKluc(this.#kluce.okruhy[okruh], semienko, k) } }
   }
@@ -199,16 +241,10 @@ export class StavRodiny {
   }
 
   /** Balíky daných epoch pre jedného člena; `undefined`, ak na okruh podľa reťaze právo nemá. */
-  balikyPre(clen: IdHex, okruh: CisloOkruhu, kluce: readonly { readonly epocha: number; readonly kluc: Uint8Array }[]): Bajty[] | undefined {
+  balikyPre(clen: IdHex, okruh: CisloOkruhu, kluce: readonly KlucOkruhu[]): Bajty[] | undefined {
     const karta = this.prijemcovia(okruh).includes(clen) ? this.#retaz.karta(clen) : undefined
     const o = this.#kluce.okruhy[okruh]
     if (karta === undefined || o === undefined || !this.uplna) return undefined
-    return kluce.map((k) => vyrobBalik(this.#retaz, okruh, k.epocha, k.kluc, o.semienko, { id: clen, ucetKxPk: karta.ucetKxPk }, this.ucet.identita))
-  }
-
-  /** Bol po vzniku najvyššieho kľúča niekto odobratý alebo znížený? Potom ho treba vymeniť. */
-  trebaVymenit(okruh: CisloOkruhu): boolean {
-    const k = najvyssi(this.#kluce.okruhy[okruh])
-    return k !== undefined && k.n < this.#retaz.stav.vymena[okruh]
+    return kluce.map((k) => vyrobBalik(this.#retaz, okruh, k, o.semienko, { id: clen, ucetKxPk: karta.ucetKxPk }, this.ucet.identita))
   }
 }

@@ -195,10 +195,15 @@ describe('texty na podpis', () => {
     expect(skus(() => kodujZaznam({ ...zaklad, ukon: 'odober', rola: 'dieta' }, podpis))).toBe('poskodene')
 
     const balik = {
-      okruh: 1, epocha: 2, n: 3, hlava: n.bajty(32), odtlacokKluca: n.bajty(32), prijemca: id(), podpisal: n.bajty(32),
+      okruh: 1, epocha: 2, n: 3, hlava: n.bajty(32), vznik: 1, odtlacokKluca: n.bajty(32), prijemca: id(), podpisal: n.bajty(32),
     } as const
     const zapecatene = n.bajty(152)
     expect(dekodujBalik(kodujBalik(balik, podpis, zapecatene))).toEqual({ ...balik, podpis, zapecatene })
+    // Kľúč nemôže byť mladší než balík; dekodér to nepustí, ani keď to niekto pošle.
+    expect(skus(() => kodujBalik({ ...balik, vznik: 4 }, podpis, zapecatene))).toBe('poskodene')
+    const mladsi = Uint8Array.from(kodujBalik(balik, podpis, zapecatene))
+    new DataView(mladsi.buffer).setUint32(1 + 4 + 4 + 32, 4)
+    expect(skus(() => dekodujBalik(mladsi))).toBe('poskodene')
 
     const blok = { identitaPk: n.bajty(32), zariadenie: id(), cas: 77 }
     expect(dekodujZablokuj(kodujZablokuj(blok, podpis))).toMatchObject({ ...blok, podpis })

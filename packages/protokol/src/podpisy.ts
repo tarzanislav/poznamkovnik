@@ -233,6 +233,11 @@ export interface BalikKluca {
   /** Záznam reťaze, ktorý bol hlavou, keď balík vznikol, a jeho SHA-256. */
   readonly n: number
   readonly hlava: Bajty
+  /**
+   * Záznam reťaze, ktorý bol hlavou, keď vznikol KĽÚČ. Balík staršieho kľúča sa dá vyrobiť kedykoľvek
+   * neskôr; bez tohto čísla by príjemca nespoznal, že kľúč pozná aj niekto medzitým odobratý.
+   */
+  readonly vznik: number
   readonly odtlacokKluca: Bajty
   /** Id člena, pre ktorého je kľúč zapečatený. */
   readonly prijemca: IdHex
@@ -248,9 +253,16 @@ export const textBalika = (priestor: IdHex, b: BalikKluca): Bajty =>
     .u32(b.epocha)
     .u32(b.n)
     .pevne(b.hlava, ODTLACOK)
+    .u32(overVznik(b))
     .pevne(b.odtlacokKluca, ODTLACOK)
     .id(b.prijemca)
     .hotovo()
+
+/** Kľúč nemôže vzniknúť pri zázname, ktorý v čase balenia ešte nebol. */
+function overVznik(b: Pick<BalikKluca, 'n' | 'vznik'>): number {
+  if (b.vznik > b.n) throw poskodene('kľúč mladší než balík')
+  return b.vznik
+}
 
 /** `zapecatene` je výstup `zapecat` (0003 §2) pre `ucet_kx_pk` príjemcu; server doň nevidí. */
 export function kodujBalik(b: BalikKluca, podpis: Uint8Array, zapecatene: Uint8Array): Bajty {
@@ -260,6 +272,7 @@ export function kodujBalik(b: BalikKluca, podpis: Uint8Array, zapecatene: Uint8A
     .u32(b.epocha)
     .u32(b.n)
     .pevne(b.hlava, ODTLACOK)
+    .u32(overVznik(b))
     .pevne(b.odtlacokKluca, ODTLACOK)
     .id(b.prijemca)
     .pevne(b.podpisal, KLUC)
@@ -276,6 +289,7 @@ export function dekodujBalik(bajty: Uint8Array): BalikKluca & { readonly podpis:
     epocha: c.u32(),
     n: c.u32(),
     hlava: c.pevne(ODTLACOK),
+    vznik: c.u32(),
     odtlacokKluca: c.pevne(ODTLACOK),
     prijemca: c.id(),
     podpisal: c.pevne(KLUC),
@@ -284,6 +298,7 @@ export function dekodujBalik(bajty: Uint8Array): BalikKluca & { readonly podpis:
   }
   c.koniec()
   if (b.zapecatene.length === 0) throw poskodene('prázdny zapečatený kľúč')
+  overVznik(b)
   return b
 }
 

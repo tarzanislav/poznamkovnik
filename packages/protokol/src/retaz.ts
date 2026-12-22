@@ -5,7 +5,7 @@
 
 import { type Bajty, rovnakeBajty } from './bajty'
 import { LIMITY } from './konstanty'
-import { NULOVA_HLAVA, type ZaznamClenstva } from './podpisy'
+import { type BalikKluca, NULOVA_HLAVA, type ZaznamClenstva } from './podpisy'
 import type { IdHex, RolaClena } from './typy'
 
 export interface ClenRetaze {
@@ -98,3 +98,11 @@ export function pouziZaznam(
   }
   return { stav: { n: z.n, hlava: overene.odtlacok, clenovia, vymena: [vsetci, dospeli] } }
 }
+
+/**
+ * Dá sa ešte veriť balíku kľúča, ktorý pri zázname `n` podpísal vtedajší hlavný účet? Kto bol po ňom
+ * odobratý alebo znížený, mohol balík pripraviť vopred; starší balík preto platí len od účtu, ktorý je
+ * hlavný aj teraz (0003 §7.1). Klient ostatné odmietne a server ich hlavnému účtu hlási ako chýbajúce.
+ */
+export const balikPlati = (stav: StavRetaze, b: Pick<BalikKluca, 'okruh' | 'n' | 'podpisal'>): boolean =>
+  b.n >= stav.vymena[b.okruh] || [...stav.clenovia.values()].some((c) => c.rola === 'hlavny' && rovnakeBajty(c.identitaPk, b.podpisal))

@@ -24,9 +24,6 @@ export interface ZaznamKlucenky {
   readonly okruhy: Partial<Record<0 | 1, KluceRodinnehoOkruhu>>
 }
 
-/** Najvyšší overený kľúč okruhu: jediný, ktorým sa šifruje (0003 §7.1). */
-export const najvyssi = (o: KluceRodinnehoOkruhu | undefined): KlucOkruhu | undefined => o?.kluce.at(-1)
-
 export function pridajKluc(o: KluceRodinnehoOkruhu | undefined, semienko: Bajty, k: KlucOkruhu): KluceRodinnehoOkruhu {
   if (o !== undefined && !rovnakeBajty(o.semienko, semienko)) throw new Error('iné semienko okruhu')
   const kluce = [...(o?.kluce.filter((x) => x.epocha !== k.epocha) ?? []), k].sort((a, b) => a.epocha - b.epocha)
@@ -91,7 +88,11 @@ export function zapisDoDokumentu(m: LoroMap, z: ZaznamKlucenky): void {
     nastav('semienko', naB64(o.semienko))
     nastav('karta_zakladatela', naB64(z.kartaZakladatela))
     const kluce = v.ensureMergeableMap('kluce')
-    for (const k of o.kluce) if (kluce.get(String(k.epocha)) === undefined) kluce.set(String(k.epocha), { kluc: naB64(k.kluc), n: k.n })
+    for (const k of o.kluce) {
+      // Novší kľúč tej istej epochy nahradil ten, ktorý poznal odobratý člen; naspäť sa neprepíše.
+      const je = objekt(kluce.get(String(k.epocha)))['n']
+      if (typeof je !== 'number' || je < k.n) kluce.set(String(k.epocha), { kluc: naB64(k.kluc), n: k.n })
+    }
     const hlava = objekt(v.get('hlava'))
     if (typeof hlava['n'] !== 'number' || hlava['n'] < z.hlava.n) v.set('hlava', { n: z.hlava.n, odtlacok: naB64(z.hlava.odtlacok) })
     if (v.get('zmazane') !== undefined) v.delete('zmazane')

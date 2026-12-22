@@ -5,6 +5,7 @@
 
 import {
   type Bajty,
+  balikPlati,
   type CisloOkruhu,
   CASY,
   dekodujBalik,
@@ -225,7 +226,10 @@ export class PriestorNaServeri {
       if (e === null) continue
       for (const [clen, c] of this.retaz!.stav.clenovia) {
         let ma = 0
-        for (let i = 0; i <= e; i++) if (this.kluce.has(`${okruh}|${i}|${clen}`)) ma++
+        for (let i = 0; i <= e; i++) {
+          const b = this.kluce.get(`${okruh}|${i}|${clen}`)
+          if (b !== undefined && balikPlati(this.retaz!.stav, dekodujBalik(b))) ma++
+        }
         if (maPravoNaOkruh(c.rola, okruh) && ma <= e) von.push({ clen, okruh })
       }
     }

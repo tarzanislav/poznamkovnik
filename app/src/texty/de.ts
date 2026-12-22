@@ -419,7 +419,7 @@ export const de: Texty = {
     chybaKratko: 'Senden steht still',
     plne: 'Der Platz auf dem Server ist voll. Neue Änderungen bleiben nur auf dem Gerät.',
     plneKratko: 'Platz ist voll',
-    cakaNaKluc: 'Warten auf das Gerät der Person, die die Familie verwaltet. Sobald es verbunden ist, siehst du auch die gemeinsamen Sachen.',
+    cakaNaKluc: 'Warten auf das Gerät der Person, die die Familie verwaltet. Sobald es verbunden ist, werden die gemeinsamen Sachen gesendet und angezeigt. Bis dahin bleibt alles, was du schreibst, auf diesem Gerät.',
     nezobrazitelne: 'Etwas von einem anderen Gerät erscheint erst, wenn du die App aktualisierst.',
     nadpis: 'Senden',
     naposledy: (kedy) => `Zuletzt: ${kedy}`,
