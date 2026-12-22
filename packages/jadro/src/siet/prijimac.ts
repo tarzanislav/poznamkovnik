@@ -359,8 +359,9 @@ export class Prijimac {
       const riadky = [...(this.o.spravca.riadky.get(this.o.priestor)?.values() ?? [])].filter((r) => r.okruh === okruh && !r.zmazaneTrvalo)
       let bezDokazu = false
       for (const r of riadky) {
-        if (r.vyprazdnene === true && r.nahrobok?.druh === 3) {
-          if (await this.#nahrobokPlati(r)) await this.#natrvalo(r)
+        if (r.vyprazdnene === true && r.nahrobok !== undefined) {
+          // Vyprázdniť dokument, ktorého zmazanie je zrušené, poctivý server nemôže.
+          if (r.nahrobok.druh === 3 && (await this.#nahrobokPlati(r))) await this.#natrvalo(r)
           else {
             await this.#zrusZopakovany(r, true)
             bezDokazu = true
