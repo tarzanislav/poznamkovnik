@@ -135,7 +135,7 @@ Záznam `n`:
 2. **Potvrdenie je povinné vždy**, bez ohľadu na to, kto snímal.
 3. **Kontrolný kód so záväzkom (P2).** Snímajúci si zvolí náhodné `r_s` (32 bajtov) a jeho prvá správa nesie `SHA-256(r_s)`. Ukazujúci odpovie svojou prvou správou s náhodným `r_u`. Až potom snímajúci odhalí `r_s` a ukazujúci overí, že sedí so záväzkom. Obe strany vypočítajú **12 číslic** z `HKDF(T, soľ = SHA-256(prvá správa snímajúceho | prvá správa ukazujúceho | r_s | r_u), "pn1-par-kod")`; pred každou správou je v odtlačku jej 4-bajtová dĺžka a záväzok je `SHA-256("pn1-par-zavazok" | r_s)` (§2.1). Bez záväzku by útočník, ktorý QR odfotil a ovláda server, našiel správu s rovnakým kódom (kontrola: 45 sekúnd).
    - **Prvých 6 číslic ukáže strana, ktorá kľúče prijíma; strana, ktorá kľúče odovzdáva, ich musí opísať.**
-   - **Druhých 6 číslic ukáže odovzdávajúca strana. Prijímajúca strana ich musí opísať vtedy, keď sa majú jej doterajšie dáta skopírovať do cieľového účtu** (§5.3); bez nich sa nekopíruje nič.
+   - **Potom ukáže druhých 6 číslic odovzdávajúca strana a prijímajúca ich musí opísať. Vždy**, pri ďalšom zariadení aj pri vstupe do rodiny. Meno účtu alebo rodiny na obrazovke je len text od druhej strany; že je druhou stranou naozaj to zariadenie, ktoré má človek pred sebou, dokazujú až číslice. Odovzdávajúca strana ich ukáže, až keď overila prvých šesť, aby bolo jasné, čo opísať skôr.
    - Bez správneho kódu sa nič neodovzdá; tri nesprávne pokusy párovanie zrušia.
    - **Rolu (odovzdáva, prijíma) určuje obrazovka.** Ak obe strany ohlásia rovnakú rolu, párovanie skončí `neplatne`.
 4. Odovzdávajúca strana pri opisovaní vidí varovanie: pri zariadení „Toto zariadenie uvidí všetky vaše poznámky a bude môcť spravovať účet.“; pri členovi „*Meno* uvidí spoločné zoznamy rodiny“ (a pri dospelom „aj rozpočet a zdravotné údaje“).
@@ -150,9 +150,10 @@ Záznam `n`:
 | --- | --- |
 | server číta, mení, zahadzuje, opakuje správy, pripojí tretieho | nemá `T`: nečíta, zmena zlyhá na overení, opakovanie na poradovom čísle; párovanie skončí `zlyhalo` |
 | **cudzí QR kód poslaný obeti** („naskenujte a pridáte sa…“) | obeť ho môže nasnímať len z obrazovky s názvom úkonu; aby odovzdala účet, musela by navyše opísať 6 číslic z útočníkovho zariadenia pod varovaním, že odovzdáva všetky poznámky. Zvyškové riziko: útočník jej číslice nadiktuje. Preto text varovania. |
-| **čisté zariadenie nasníma cudzí kód** a pripojí sa k útočníkovmu účtu | pred prijatím vidí meno cudzieho účtu a musí potvrdiť |
-| **zariadenie s vlastnými poznámkami nasníma cudzí kód** | jeho dáta sa do cudzieho účtu skopírujú, len ak používateľ opíše druhých 6 číslic z cudzieho zariadenia pod textom „Poznámky z tohto zariadenia sa pridajú k účtu *meno*“ |
-| útočník odfotil QR **a** ovláda server | záväzok `r_s` mu nedovolí vybrať správu podľa kódu |
+| **čisté zariadenie nasníma cudzí kód** a pripojí sa k útočníkovmu účtu | pred prijatím vidí meno cudzieho účtu a musí opísať 6 číslic z útočníkovho zariadenia, ktoré pred sebou nemá |
+| **zariadenie s vlastnými poznámkami nasníma cudzí kód** | to isté; jeho dáta sa do cudzieho účtu skopírujú, len ak používateľ opíše druhých 6 číslic z cudzieho zariadenia pod textom „Poznámky z tohto zariadenia sa pridajú k účtu *meno*“ |
+| útočník odfotil QR **a** ovláda server: vydáva sa za nové zariadenie | odovzdávajúca strana čaká číslice z **pravého** nového zariadenia; záväzok `r_s` mu nedovolí vybrať správu tak, aby sa zhodovali |
+| útočník odfotil QR **a** ovláda server: vydáva sa za staré zariadenie alebo za hlavný účet a chce nové zariadenie pripojiť k **svojmu** účtu alebo rodine | prijímajúca strana čaká číslice z **pravého** odovzdávajúceho zariadenia; to v tom prípade buď neukáže nič, alebo číslice iného párovania. Nové zariadenie sa nepripojí a nič neuloží. (Kým číslice opisovala len odovzdávajúca strana, tento útok prešiel; našla ho kontrola kódu 22. 12. 2026.) |
 | **odfotený QR „Pridať člena“** – útočník sa pripojí prvý s menom „Peter“ | hlavný účet musí opísať kód, ktorý ukazuje **Petrov** telefón; útočníkov kód je iný (iné prvé správy), takže opísaný kód nesedí |
 
 Ručne písaný kód namiesto QR (dva počítače bez kamery) je **odložený**.
@@ -164,8 +165,8 @@ QR kód ukáže staré alebo nové zariadenie; druhé sníma.
 | # | Krok | Útočník na serveri |
 | --- | --- | --- |
 | 1 | Nové zariadenie pošle predstavenie `{ som: "nove", zar_podpis_pk, zar_kx_pk, nazov, platforma }`; staré `{ som: "stare", meno účtu }`. | §5.2 |
-| 2 | Nové zariadenie ukáže kontrolný kód a „Pripájate sa k účtu *meno*“. | – |
-| 3 | Na starom zariadení používateľ vidí názov nového zariadenia a varovanie a **opíše kód**. | – |
+| 2 | Nové zariadenie ukáže prvých 6 číslic a „Pripájate sa k účtu *meno*“. | – |
+| 3 | Na starom zariadení používateľ vidí názov nového zariadenia a varovanie a **opíše ich**. Staré potom ukáže druhých 6 číslic a používateľ ich **opíše na novom**. | vydávať sa za ktorúkoľvek stranu nestačí, číslice nesedia (§5.2) |
 | 4 | Staré zariadenie pošle `zapecat(zar_kx_pk nového, koren | osvedčenie nového zariadenia | aktuálne kľúče, semienka a hlava reťaze rodiny, aad = "pn1-koren" | schranka | zar_podpis_pk)`. | nevidí nič; zahodenie = párovanie zlyhá |
 | 5 | Nové zariadenie overí, že osvedčenie podpísala identita z prijatého `koren` a že obsahuje jeho kľúče. Uloží do úschovy, pripojí sa a dočíta rady od 0. | môže dáta nedoručiť alebo doručiť staršie; nemôže podvrhnúť obsah |
 | 6 | Zapíše seba do `ucet.zariadenia`; server pošle ostatným `nove_zariadenie`. | môže oznam zatajiť; zariadenie bez `koren` vzniknúť nemôže |
@@ -174,7 +175,7 @@ QR kód ukáže staré alebo nové zariadenie; druhé sníma.
 
 - ak je doterajší účet v rodine, párovanie sa odmietne s výzvou najprv z rodiny odísť;
 - predvolené zošity a predvolený nákupný zoznam majú v každom účte rovnaké, resp. odvodené Id, takže po spojení nie sú dvakrát (0001 §5, R3);
-- inak rozhranie povie „Poznámky z tohto zariadenia sa pridajú k účtu *meno*“ a používateľ **opíše druhých 6 číslic** z druhého zariadenia (§5.2 bod 3). Bez toho sa dáta nekopírujú a párovanie pokračuje len po voľbe „Začať na tomto zariadení odznova“.
+- inak rozhranie povie „Poznámky z tohto zariadenia sa pridajú k účtu *meno*“; pri opisovaní druhých 6 číslic (§5.2 bod 3) môže namiesto toho zvoliť „Nepridávať, začať tu odznova“. Bez správnych číslic sa nekopíruje nič a zariadenie sa nikam nepripojí.
 - Po prijatí nového `koren` jadro prenesie dáta doterajšieho súkromného priestoru do nového: dokumenty s náhodným Id ako nové dokumenty, **záznamy dokumentov s odvodeným Id vloží do dokumentov rovnakého druhu v cieli**, dokument `ucet` neprenáša (0001 §3 zásada 5, P6). Starý `koren` uloží do úschovy pod menom `stary_ucet` na 30 dní a ohlási udalosť `ucet_zmeneny`.
 
 ### 5.4 Založenie rodiny
@@ -188,8 +189,8 @@ QR kód ukazuje hlavný účet na obrazovke „Pridať člena rodiny“; nový �
 | # | Krok | Útočník na serveri |
 | --- | --- | --- |
 | 1 | Nový člen pošle predstavenie `{ karta, meno, som: dospely / dieta / zariadenie }`; hlavný účet `{ nazov rodiny, karta zakladateľa }`. | §5.2 |
-| 2 | Zariadenie nového člena ukáže kontrolný kód a „Pripájate sa k rodine *názov*“. | – |
-| 3 | Hlavný účet vidí meno a navrhovanú rolu, môže ju zmeniť, a **opíše kód** z telefónu nového člena. | – |
+| 2 | Zariadenie nového člena ukáže prvých 6 číslic a „Pripájate sa k rodine *názov*“. | – |
+| 3 | Hlavný účet vidí meno a navrhovanú rolu, môže ju zmeniť, a **opíše číslice** z telefónu nového člena. Potom ukáže druhých 6 a nový člen ich **opíše na svojom telefóne**. | vydávať sa za ktorúkoľvek stranu nestačí, číslice nesedia (§5.2) |
 | 4 | Hlavný účet pošle serveru `clenstvo { n, pridaj … }`. | ak záznam neprijme, vstup sa nedokončí a nič neunikne |
 | 5 | Hlavný účet pošle `zapecat(ucet_kx_pk z karty, priestor | hlava reťaze | pre každý okruh podľa roly: semienko a kľúče **všetkých epoch**, aad = "pn1-vstup" | schranka | identita_pk)`. | nevidí kľúče |
 | 6 | Nový člen si pripne kartu zakladateľa, stiahne a overí reťaz po hlavu, zapíše kľúče do kľúčenky (spoločné zariadenie do úschovy) a dočíta rady od 0. | môže zdržať |

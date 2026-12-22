@@ -53,6 +53,8 @@ def cakaj(podmienka, popis: str, cas: float = 30, krok: float = 0.25):
             raise AssertionError(f"Nedočkal som sa: {popis} (naposledy {posledna!r})")
         time.sleep(krok)
 
+OPIS_PRVE = "Napíš sem 6 čísel z druhého zariadenia"
+
 
 class Zariadenie:
     def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool = False):
@@ -284,13 +286,25 @@ class Zariadenie:
         self.s.locator("svg[aria-label='Kód na nasnímanie druhým zariadením']").wait_for()
 
     def kontrolny_kod(self) -> str:
+        """Čísla, ktoré zariadenie práve ukazuje druhému."""
         p = self.s.locator(".parovanie .cislice")
         p.wait_for()
         return re.sub(r"\D", "", p.inner_text())
 
     def opis_kod(self, kod: str) -> None:
-        self.s.get_by_label("Opíš 6 čísel z druhého zariadenia").fill(kod)
-        self.tl("Pripojiť").click()
+        """Zariadenie, ktoré účet alebo rodinu odovzdáva: čísla z toho, ktoré sa pripája."""
+        self.s.get_by_label(OPIS_PRVE).fill(kod)
+        self.tl("Pokračovať").click()
+
+    def druhy_kod(self) -> str:
+        """Odovzdávajúce zariadenie prvé čísla overilo a ukazuje svoje."""
+        self.s.get_by_text("Teraz napíš tieto čísla na druhom zariadení").wait_for()
+        return self.kontrolny_kod()
+
+    def opis_druhy_kod(self, kod: str, tlacidlo: str = "Pripojiť") -> None:
+        """Zariadenie, ktoré sa pripája: čísla z toho, ktoré odovzdáva."""
+        self.s.get_by_label("2. Potom sem napíš čísla, ktoré ukáže druhé zariadenie").fill(kod)
+        self.tl(tlacidlo).click()
 
     def pripojene(self, cas: float = 30) -> None:
         self.s.get_by_role("heading", name="Pripojené").wait_for(timeout=cas * 1000)
