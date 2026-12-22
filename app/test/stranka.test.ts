@@ -43,7 +43,7 @@ describe('stránka s návodmi', () => {
   it('návody menujú tlačidlá tak, ako sa volajú v aplikácii', () => {
     for (const [i, t] of [sk, cs, en, de, ru].entries()) {
       const html = stranky.get(STRANY[1]![i]!)!
-      for (const m of [t.moduly.rodina, t.rodina.zalozit, t.rodina.pridatClena, t.start.uzMam, t.pripojenie.clen, t.pripojenie.moje, t.rodina.pridatZariadenie, t.nastavenia.export]) expect(html, m).toContain(m)
+      for (const m of [t.moduly.rodina, t.rodina.zalozit, t.rodina.pridatClena, t.start.uzMam, t.pripojenie.clen, t.pripojenie.moje, t.rodina.pridatZariadenie, t.nastavenia.export, t.editor.doRodiny, t.editor.doDospelych, t.pripojenie.pripojInam]) expect(html, m).toContain(m)
     }
   })
   it.each([...stranky])('%s: bez skriptov, štýlov v kóde a cudzích zdrojov', (_cesta, html) => {
