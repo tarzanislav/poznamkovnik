@@ -51,7 +51,7 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
   ['--obrys', '--stol', 3],
 ]
 
-describe.each(['salvia', 'salvia-tmava', 'grafit', 'slivka'])('farba %s', (farba) => {
+describe.each(['salvia', 'salvia-tmava', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {
     const premenne = new Map([
       ...blok(`[data-farba='${farba.split('-')[0]}'] {`),

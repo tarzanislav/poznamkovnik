@@ -10,7 +10,7 @@ import { sk, type Texty } from '../texty/sk'
 
 export const JAZYKY = ['sk', 'cs'] as const
 export const REZIMY = ['auto', 'den', 'noc'] as const
-export const FARBY = ['salvia', 'salvia-tmava', 'grafit', 'slivka'] as const
+export const FARBY = ['salvia', 'salvia-tmava', 'klasik', 'grafit', 'slivka'] as const
 export const PISMA = ['bezne', 'vacsie', 'najvacsie'] as const
 
 export type Jazyk = (typeof JAZYKY)[number]
