@@ -253,7 +253,7 @@ export const de: Texty = {
     vyprazdnene: (n) => `${poc(n, 'Sache', 'Sachen')} gelöscht`,
     pridal: (kto) => `Von: ${kto}`,
     uzJe: (co) => `Steht schon auf der Liste: ${co}`,
-    pridane: (n) => `${poc(n, 'Sache', 'Sachen')} dazugeschrieben`,
+    pridane: (n) => `${poc(n, 'Sache', 'Sachen')} notiert`,
     zmazane: (co) => `Entfernt: ${co}`,
     doObchodu: 'Ins Geschäft',
     koniecNakupu: 'Fertig',

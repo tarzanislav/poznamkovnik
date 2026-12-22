@@ -51,7 +51,7 @@ export const ru: Texty = {
     tlacidlo: 'Записать',
     nadpis: 'Быстрая запись',
     pole: 'Что хочешь записать?',
-    doPoznamok: 'Сохранить как заметку',
+    doPoznamok: 'Сохранить заметку',
     doNakupu: 'Добавить в покупки',
     ulozene: 'Заметка сохранена',
     otvorit: 'Открыть',
