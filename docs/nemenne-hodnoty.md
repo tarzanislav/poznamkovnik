@@ -46,6 +46,7 @@
 | zámok: `poznamkovnik-jadro` | `navigator.locks` | iné meno by dovolilo dve jadrá naraz (stará a nová verzia v dvoch záložkách) |
 | mená v úschove: `zariadenie` (koreň účtu a kľúče zariadenia v jednom zázname, aby sa ukladali naraz), `zachranny-kod`, `stary_ucet`, `rodina` (spoločné zariadenie) | implementácie `Uschova` | iné meno = účet sa po aktualizácii nenájde |
 | reťazce účelu `pn1-…`, predpona QR `PN1:` | 0003 §2.1, §5.2 | zmena znamená iné kľúče a Id; nový význam dostane nový reťazec (`pn2-…`) |
+| podpísané a zapečatené formáty: karta, osvedčenie, obálka, záznam reťaze, balík kľúča (`okruh`, `epocha`, `n`, hlava, `vznik`, odtlačok kľúča, príjemca, podpisujúci, podpis, zapečatený kľúč), záchranná záloha | `packages/protokol/src/podpisy.ts`; vzorky v `packages/jadro/test/vektory` | zmena znamená, že zariadenia a server prestanú čítať, čo už majú uložené. Balík kľúča dostal pole `vznik` 22. 12. 2026, ešte pred prvým nasadením. |
 | pevné Id: `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja`; rozlíšenie `predvoleny` pre predvolený zoznam | 0001 §5 | zmena by predvolené zošity a zoznam zdvojila |
 | triedy Durable Objects `Priestor`, `Schranka`; objekt `brana`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 

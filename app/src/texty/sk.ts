@@ -420,7 +420,7 @@ export const sk = {
     chybaKratko: 'Odosielanie stojí',
     plne: 'Miesto na serveri je plné. Nové zmeny ostávajú len v zariadení.',
     plneKratko: 'Plné miesto',
-    cakaNaKluc: 'Čaká sa na zariadenie toho, kto rodinu spravuje. Keď sa pripojí, uvidíš aj spoločné veci.',
+    cakaNaKluc: 'Čaká sa na zariadenie toho, kto rodinu spravuje. Keď sa pripojí, spoločné veci sa odošlú aj zobrazia. Dovtedy je všetko, čo napíšeš, v tomto zariadení.',
     nezobrazitelne: 'Niečo z iného zariadenia sa ukáže až po aktualizácii aplikácie.',
     nadpis: 'Odosielanie',
     naposledy: (kedy: string) => `Naposledy ${kedy}`,

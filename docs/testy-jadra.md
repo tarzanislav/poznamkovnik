@@ -18,7 +18,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | Brána | Testy |
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
-| **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13; R1–R6, R8, R9, R20, R21, R23; V3, V6, V7, V9–V12 |
+| **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13; R1–R6, R8, R9, R20, R21, R23, R24; V3, V6, V7, V9–V12 |
 | **D** (pred odovzdaním rodine) | S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22; V5 (vypnuté prílohy), V8, V13 |
 | neskôr | S7 (od druhého vydania); V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -151,6 +151,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R20 | **Člen bez kľúča:** (a) hlavný účet zapíše `pridaj` a jadro sa zahodí pred odovzdaním kľúčov; (b) B vymení kľúč tesne pred tým, ako A (s epochou o 1 nižšou) pridá D; (c) útočník na serveri uvedie v `chybaju_kluce` identitu, ktorá podľa reťaze na okruh právo nemá. | (a), (b): pri najbližšom spojení hlavného účtu dostane člen kľúče všetkých epoch a dočíta rady; (c) hlavný účet jej nič nezabalí. | P7 | hotovy |
 | R21 | **Otvorené spojenie po odobratí:** C má otvorené spojenie; hlavný účet ho odoberie (a v druhom prípade zníži na `dieta`); A hneď zapíše do oboch okruhov, ešte pred výmenou kľúča. | Server spojenia C zavrel pri prijatí záznamu; C nedostal žiadnu obálku zapísanú po zázname (pri znížení žiadnu z okruhu `dospeli`). | P9 | hotovy |
 | R23 | **Dve výmeny bez prítomnosti člena:** B je offline, hlavný účet odoberie C a potom zníži a odoberie D; medzi výmenami aj po nich zapíše poznámky. Druhý prípad: balík prostrednej epochy na serveri chýba. Tretí: rozdal ho hlavný účet, ktorý medzitým sám prišiel o členstvo. | B má kľúče všetkých epoch a vidí všetky poznámky, bez `podozrivy_server`. Kým mu kľúč chýba, pýta `daj_kluce` znova s rastúcim odstupom (3 až 6 žiadostí za hodinu). V treťom prípade server hlási kľúč ako chýbajúci a zostávajúci hlavný účet ho doplní. | kontrola kódu, 4 | hotovy |
+| R24 | **Vek kľúča:** (a) dieťa povýšené na dospelého dostane kľúč spred odobratia iného dospelého a server mu nový zatají; (b) hlavný účet tesne pred vlastným odobratím dá členovi vlastný kľúč ďalšej epochy, server odobratie istý čas tají a potom prestane; (c) to isté s epochou 99, dostane ho aj druhý hlavný účet; (d) hlavný účet niekoho odoberie a spadne pred výmenou, B zatiaľ píše bez internetu, s internetom aj cez reštart. | (a) kým D nemá nový kľúč, do okruhu nič nepošle, `cakaNaKluc`; potom poznámka dorazí. (b) C prejde na platný kľúč a poznámky, ktoré poslal podstrčeným, vidí aj hlavný účet. (c) Výmena prejde, nikto neostane zablokovaný. (d) Nič neodíde starým kľúčom a po návrate hlavného účtu dorazí všetko, čo B napísal. | kontrola kódu, 3 | hotovy |
 
 ## V – Server
 

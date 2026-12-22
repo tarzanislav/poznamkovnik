@@ -417,7 +417,7 @@ export const cs: Texty = {
     chybaKratko: 'Odesílání stojí',
     plne: 'Místo na serveru je plné. Nové změny zůstávají jen v zařízení.',
     plneKratko: 'Plné místo',
-    cakaNaKluc: 'Čeká se na zařízení toho, kdo rodinu spravuje. Až se připojí, uvidíš i společné věci.',
+    cakaNaKluc: 'Čeká se na zařízení toho, kdo rodinu spravuje. Až se připojí, společné věci se odešlou i zobrazí. Do té doby je všechno, co napíšeš, v tomto zařízení.',
     nezobrazitelne: 'Něco z jiného zařízení se ukáže až po aktualizaci aplikace.',
     nadpis: 'Odesílání',
     naposledy: (kedy) => `Naposledy ${kedy}`,
