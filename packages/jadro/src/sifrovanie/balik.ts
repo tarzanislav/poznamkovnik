@@ -6,6 +6,7 @@
 import {
   type Bajty,
   type BalikKluca,
+  balikPlati,
   type CisloOkruhu,
   dekodujBalik,
   type IdHex,
@@ -92,6 +93,6 @@ export function posudBalik(retaz: Retaz, b: BalikKluca, novaNajvyssia: boolean):
   if (vtedy.clenovia.get(kto)?.rola !== 'hlavny') return 'zly'
   const prijemca = retaz.clen(b.prijemca)
   if (prijemca === undefined || !maPravoNaOkruh(prijemca.rola, b.okruh)) return 'zly'
-  if (b.n >= retaz.stav.vymena[b.okruh]) return 'dobry'
-  return !novaNajvyssia && retaz.clen(kto)?.rola === 'hlavny' ? 'dobry' : 'zly'
+  if (!balikPlati(retaz.stav, b)) return 'zly'
+  return !novaNajvyssia || b.n >= retaz.stav.vymena[b.okruh] ? 'dobry' : 'zly'
 }

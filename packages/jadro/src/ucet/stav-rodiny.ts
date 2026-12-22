@@ -158,7 +158,12 @@ export class StavRodiny {
 
   // ───────── Kľúče ─────────
 
-  /** Posúdi balíky zo servera a prevezme dobré. Kľúčenku uloží volajúci, ak je `zmena`. */
+  /**
+   * Posúdi balíky zo servera a prevezme dobré. Kľúčenku uloží volajúci, ak je `zmena`.
+   *
+   * Od najvyššej epochy nadol: kto bol offline počas viacerých výmen, dostane naraz aj kľúče epoch, ktoré
+   * medzitým prestali platiť. Tie sa smú použiť na čítanie, len nie ako najvyšší kľúč.
+   */
   prijmiBaliky(okruh: CisloOkruhu, baliky: readonly Uint8Array[]): { readonly zmena: boolean; readonly trebaRetaz: boolean; readonly zle: number } {
     let zmena = false
     let trebaRetaz = false
@@ -172,7 +177,7 @@ export class StavRodiny {
         return []
       }
     })
-    for (const b of otvorene.sort((x, y) => x.epocha - y.epocha)) {
+    for (const b of otvorene.sort((x, y) => y.epocha - x.epocha)) {
       const mam = this.#kluce.okruhy[okruh]
       const moj = mam?.kluce.find((k) => k.epocha === b.epocha)
       if (moj !== undefined) continue

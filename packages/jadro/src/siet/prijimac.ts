@@ -67,9 +67,9 @@ export class Prijimac {
     return (this.o.riadok.okruhy[okruh] ??= { kurzor: 0, stopa: null, epochy: [] })
   }
 
-  odlozenych(dovod: DovodOdlozenia): number {
+  odlozenych(dovod: DovodOdlozenia, okruh?: 0 | 1): number {
     let n = 0
-    for (const r of this.#odlozene.values()) if (r.dovod === dovod) n++
+    for (const r of this.#odlozene.values()) if (r.dovod === dovod && (okruh === undefined || r.okruh === okruh)) n++
     return n
   }
 

@@ -78,8 +78,11 @@ const ZBER_EDITORA = 15_000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
 /** Najskôr po akom čase sa server znova opýta, či už dokument z koša zmazal natrvalo. */
 const OVER_ZMAZANIE_PO = 86_400_000
-/** Ako často sa člen bez kľúča pripomenie serveru. */
-const PRIPOMEN_KLUC = 60_000
+/**
+ * Kedy sa člen bez kľúča znova opýta servera. Hneď, ako kľúč príde, to server ohlási; toto je poistka,
+ * preto odstup rastie a server zbytočne nebudí.
+ */
+const PRIPOMEN_KLUC = [1, 2, 5, 15, 60].map((min) => min * 60_000)
 
 interface PolozkaOdoslania {
   readonly dok: IdHex
@@ -123,7 +126,7 @@ export class SynchronizaciaPriestoru {
   readonly #docitane = new Set<CisloOkruhu>()
   readonly #dajVLete = new Set<CisloOkruhu>()
   readonly #kluceVLete = new Set<CisloOkruhu>()
-  readonly #kluceZiadane = new Map<CisloOkruhu, number>()
+  readonly #kluceZiadane = new Map<CisloOkruhu, { readonly pokus: number; readonly dalsia: number }>()
   #clenstvoVLete = false
   #riadenieVLete: { readonly okruh: CisloOkruhu; readonly epocha?: number } | undefined
   #trebaOdovzdat: { readonly clen: IdHex; readonly okruh: CisloOkruhu }[] = []
@@ -685,9 +688,13 @@ export class SynchronizaciaPriestoru {
       z.splnene(r.retaz.zhodujeSa(z.n, z.zaznam) ? 'prijaty' : 'iny')
     }
     if (v.nove.length === 0) return
-    for (const { zaznam } of v.nove) {
-      // Hneď po pridaní alebo povýšení dostane člen kľúče všetkých epoch (P7, B10).
-      if (zaznam.ukon !== 'odober') for (const okruh of [0, 1] as const) this.#trebaOdovzdat.push({ clen: zaznam.clen, okruh })
+    for (const { zaznam, pred } of v.nove) {
+      for (const okruh of [0, 1] as const) {
+        // Hneď po pridaní alebo povýšení dostane člen kľúče všetkých epoch (P7, B10).
+        if (zaznam.ukon !== 'odober') this.#trebaOdovzdat.push({ clen: zaznam.clen, okruh })
+        // Balíky od toho, kto prestal byť hlavným účtom, už klient neprijme (`balikPlati`); treba ich nahradiť.
+        if (pred === 'hlavny') for (const clen of r.prijemcovia(okruh)) this.#trebaOdovzdat.push({ clen, okruh })
+      }
     }
     this.o.zmenaClenstva(r, v.nove)
   }
@@ -698,7 +705,7 @@ export class SynchronizaciaPriestoru {
     const r = this.rodina
     if (r === undefined) return
     const { zmena, trebaRetaz, zle } = r.prijmiBaliky(m.okruh, m.baliky)
-    if (trebaRetaz) this.#kluceZiadane.delete(m.okruh)
+    if (trebaRetaz && (this.#serverN ?? -1) > r.retaz.n) this.#kluceZiadane.delete(m.okruh)
     if (zle > 0 && this.#stavKluca(m.okruh) === 'chyba_kluc') this.o.podozrenie('neplatný balík kľúča')
     if (zmena) await this.#noveKluce(r)
     await this.#uplatniEpochy()
@@ -912,17 +919,23 @@ export class SynchronizaciaPriestoru {
         return
       }
       if (!r.uplna) this.#podozrivy('server zatajuje záznamy členstva')
+      let pripomen = Infinity
       for (const okruh of this.#mojeOkruhy()) {
         if (this.#kluceVLete.has(okruh)) return
-        if (this.#stavKluca(okruh) !== 'chyba_kluc') continue
-        const posledne = this.#kluceZiadane.get(okruh)
-        if (posledne !== undefined && this.o.teraz() - posledne < PRIPOMEN_KLUC) continue
-        this.#kluceZiadane.set(okruh, this.o.teraz())
+        // Najvyšší kľúč nestačí: v rade môžu byť aj obálky staršej epochy, ku ktorej kľúč ešte nemám.
+        if (this.#stavKluca(okruh) !== 'chyba_kluc' && this.prijimac.odlozenych('kluc', okruh) === 0) continue
+        const cas = this.o.teraz()
+        const { pokus, dalsia } = this.#kluceZiadane.get(okruh) ?? { pokus: 0, dalsia: cas }
+        if (dalsia > cas) {
+          pripomen = Math.min(pripomen, dalsia - cas)
+          continue
+        }
+        this.#kluceZiadane.set(okruh, { pokus: pokus + 1, dalsia: cas + PRIPOMEN_KLUC[Math.min(pokus, PRIPOMEN_KLUC.length - 1)]! })
         this.#kluceVLete.add(okruh)
-        this.#krokNeskor(PRIPOMEN_KLUC + 100)
         s.posli({ typ: 'daj_kluce', okruh })
         return
       }
+      if (pripomen !== Infinity) this.#krokNeskor(pripomen + 100)
       for (const okruh of this.#mojeOkruhy()) {
         if (this.#hlasenaEpocha.has(okruh) || this.#stavKluca(okruh) !== 'server_pozadu' || (this.#serverEpocha.get(okruh) ?? null) === null) continue
         this.#hlasenaEpocha.add(okruh)
