@@ -432,7 +432,7 @@ export const cs: Texty = {
     zmazatNadpis: 'Smazat účet natrvalo?',
     zmazatBody: [
       'Smažou se všechny tvoje poznámky a seznamy v tomto zařízení i na serveru.',
-      'Na ostatních tvých zařízeních se přestanou odesílat změny a aplikace se tě zeptá, jestli je smazat i tam.',
+      'Tvoje ostatní zařízení se přestanou spojovat se serverem. Poznámky v nich zůstanou, dokud je nesmažeš i tam.',
       'Záchranný kód přestane platit.',
       'Společné věci zůstanou ostatním členům rodiny.',
     ],

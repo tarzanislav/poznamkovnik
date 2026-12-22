@@ -379,7 +379,7 @@
     display: block;
     field-sizing: content;
     width: 100%;
-    min-height: 2.6rem;
+    min-height: 2.75rem;
     padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-3));
     border: 0;
     outline: none;
