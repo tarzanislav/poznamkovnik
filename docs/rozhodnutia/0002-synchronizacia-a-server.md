@@ -25,7 +25,7 @@
 
 Verzie sa pripnú presne aj s odtlačkom v súbore so zámkom; nové verzie sa prijímajú s oneskorením 7 dní.
 
-**Formát správ:** binárny rámec `typ (1 bajt) | dĺžka hlavičky (4 bajty, big-endian) | hlavička JSON | binárne telo`. Bez knižnice.
+**Formát správ:** binárny rámec `typ (1 bajt) | dĺžka hlavičky (4 bajty, big-endian) | hlavička JSON | binárne telo`. Bez knižnice. Záväzný popis všetkých správ, obálok a limitov je kód `packages/protokol/` (spoločný pre klienta aj server); telo je zoznam položiek, pred každou je jej 4-bajtová dĺžka. Dekodér je prísny: neznáme pole hlavičky je chyba, nové pole preto príde len s novým číslom protokolu (§7).
 
 ## 3. Obálka
 
@@ -45,7 +45,7 @@ Verzie sa pripnú presne aj s odtlačkom v súbore so zámkom; nové verzie sa p
 - Otvorený text pri druhu 1: export Loro `update`. Pri druhu 3: `{ zmazane: čas, prilohy: [Id] }`. Pri druhu 4: prázdny.
 - AAD šifry: `"pn1-obalka" | priestor | verzia | druh | dok | okruh | epocha | zariadenie | priznaky`.
 - Server overí podpis kľúčom zariadenia z prihlásenia, okruh proti role a epochu proti aktuálnej. Klienti podpis vo vlne 1 neoverujú; je v obálke aj s účelom a priestorom už teraz, aby jeho neskoršie overovanie nebolo zmenou formátu (N2).
-- **Jedna obálka nesie jeden dokument a najviac 4 MB.** Väčšiu zmenu jadro odmietne pri zápise kódom `plne`.
+- **Jedna obálka nesie jeden dokument a najviac 4 MB** (4 000 000 bajtov aj s hlavičkou a podpisom). Väčšiu zmenu jadro odmietne pri zápise kódom `plne`. Náhrobok a jeho zrušenie majú najviac 64 kB, lebo ich server prijíma aj pri plnej kvóte.
 
 ## 4. Protokol
 
@@ -53,18 +53,19 @@ Verzie sa pripnú presne aj s odtlačkom v súbore so zámkom; nové verzie sa p
 
 `wss://<doména synchronizácie>/s/<priestor>`, jedno spojenie na priestor.
 
-1. Server: `vyzva { nonce, generacia, cas_servera, protokol_min, protokol_max, aplikacia_min }`.
+1. Server: `vyzva { nonce, generacia, cas_servera, protokol_min, protokol_max, aplikacia_min }`. `generacia = null` znamená, že priestor na serveri nie je; klient vtedy namiesto `ahoj` pošle `zaloz` (nový priestor alebo obnova zdola, §11), ktoré spojenie zároveň prihlási.
 2. Klient: `ahoj { protokol, aplikacia, osvedcenie, podpis }`; podpis zariadenia nad `"pn1-ahoj" | priestor | nonce`.
 3. Server overí, že identita z osvedčenia je podľa reťaze členstva členom, zariadenie nie je zablokované a podpis sedí. Odpovie
-   `vitaj { rola, clenstvo_n, okruhy: [{ okruh, por_max, epocha }], prilohy: áno/nie, kvoty }`.
+   `vitaj { generacia, rola, clenstvo_n, okruhy: [{ okruh, por_max, epocha }], prilohy: áno/nie, kvoty, zariadenia }`.
+   Súkromný priestor reťaz členstva nemá: jeho členom je len identita, z ktorej je odvodené jeho Id, a `clenstvo_n` je `null`.
 
-Chyby (`chyba { kod, … }`): `neznamy_clen`, `zablokovane` (nesie podpísaný výrok, 0003 §7.3), `zmazany_priestor` (nesie podpísaný výrok, 0003 §7.5), `stary_protokol`, `stara_aplikacia`, `plny`, `preplnene { skus_po }`, `pomalsie { skus_po }` (limit obálok za minútu; klient počká a pokračuje), `generacia`, `epocha { aktualna }`, `clenstvo { n }`, `bez_prava`, `nespravne`.
+Chyby (`chyba { kod, … }`): `neznamy_clen`, `zablokovane` (nesie podpísaný výrok, 0003 §7.3), `zmazany_priestor` (nesie podpísaný výrok, 0003 §7.5; príde hneď namiesto výzvy), `existuje` (`zaloz` priestoru, ktorý medzitým založil niekto iný; klient sa pripojí znova), `stary_protokol`, `stara_aplikacia`, `plny`, `preplnene { skus_po }`, `pomalsie { skus_po }` (limit obálok za minútu; klient počká a pokračuje), `generacia`, `epocha { aktualna }`, `clenstvo { n }`, `bez_prava`, `nespravne`.
 
 Vo `vitaj` dostane hlavný účet navyše `chybaju_kluce: [{ clen, okruh }]` – členovia, ktorým podľa reťaze patrí okruh, ale na serveri nemajú balík niektorej epochy (P7; 0003 §7.1).
 
 **Bez platného dôkazu klient pri žiadnej chybe nič nemaže** (B3): stav synchronizácie je `chyba` a zariadenie sa správa ako offline.
 
-Keď sa pripojí zariadenie s novým Id, server pošle ostatným spojeniam tej istej identity `nove_zariadenie { zariadenie }` a pre zariadenia offline si oznam uloží.
+Keď sa pripojí zariadenie s novým Id, server pošle ostatným spojeniam tej istej identity `nove_zariadenie { zariadenie }`. Zariadenia, ktoré boli offline, ho spoznajú z poľa `vitaj.zariadenia`: je to zoznam všetkých zariadení účtu s dňom posledného spojenia a klient ho porovná so svojím.
 
 **Udržiavanie spojenia** (O8): klient v popredí pošle raz za 60 s textový rámec `ping`; server odpovie cez `setWebSocketAutoResponse`, čo objekt neprebúdza a nepočíta sa ako požiadavka objektu. Bez `pong` do 10 s klient spojenie otvorí nanovo.
 
@@ -83,7 +84,7 @@ Okrem zmien posiela klient aj náhrobky odvodené zo stavu dokumentu (0001 §8, 
 
 `prijate { cislo, okruh, vysledky: [{ dok, por }  alebo  { dok, kod }], stopa }`.
 
-Platné obálky sa uložia vždy; odmietnutá je len konkrétna obálka (`zmazany`, `epocha`, `bez_prava`, `plny`). Po `prijate` jadro uloží `odoslane` = verzia v čase exportu a zruší `spinavy`, ak medzitým nič nepribudlo. Ostatným spojeniam s právom na okruh server pošle `nove { okruh, od, stopa } + obálky`.
+Platné obálky sa uložia vždy; odmietnutá je len konkrétna obálka (`zmazany`, `epocha`, `bez_prava`, `plny`, `preplnene`, `nespravne`). Po `epocha` a `preplnene` príde hneď za `prijate` aj `chyba` s podrobnosťou. Jedna správa má najviac 100 obálok; ak by prekročila limit za minútu, server ju odmietne celú (`pomalsie`) a klient ju pošle znova bez zmeny. Po `prijate` jadro uloží `odoslane` = verzia v čase exportu a zruší `spinavy`, ak medzitým nič nepribudlo. Ostatným spojeniam s právom na okruh server pošle `nove { okruh, od, stopa } + obálky`.
 
 **Zberný čas** (O8): otvorená poznámka 15 s (alebo zatvorenie poznámky); všetko ostatné 2 s; pri odchode do pozadia hneď.
 
@@ -92,7 +93,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 ### 4.3 Príjem (B7, B10, O4)
 
 - Klient má pre **každý okruh** vlastný `kurzor` a `stopa` (prvých 8 bajtov SHA-256 obálky na pozícii kurzora; server ju má uloženú pri riadku).
-- `daj { okruh, od, stopa }` → `zmeny { okruh, od, do, koniec, stopa } + obálky` po dávkach do 1 MB. Ak `stopa` nesedí s riadkom `od` alebo je `od` vyššie ako `por_max`, server vráti `chyba generacia` a klient urobí obnovu zdola (§11).
+- `daj { okruh, od, stopa }` → `zmeny { okruh, od, do, koniec, stopa } + obálky` po dávkach do 1 MB. V `daj` je `od` kurzor klienta; v `zmeny` a `nove` je `od` poradie prvej obálky, teda pri `zmeny` kurzor + 1. Na jedno `daj` príde jedna dávka; kým `koniec` nie je `true`, klient žiada ďalšiu. Ak `stopa` nesedí s riadkom `od` alebo je `od` vyššie ako `por_max`, server vráti `chyba generacia` a klient urobí obnovu zdola (§11).
 - Správu `nove` s `od` vyšším ako `kurzor + 1` klient použije, ale kurzor posunie až po doplnení medzery.
 - Kurzor, stopa a prijaté obálky sa zapisujú v **jednej transakcii**.
 - **Obálka, ktorú klient nevie hneď použiť**, ide v tej istej transakcii do obchodu `odlozene` s dôvodom: `kluc` (chýba kľúč epochy), `verzia` (neznáma verzia obálky), `pisanie` (dokument je otvorený v editore a používateľ píše), `zavislost` (Loro pri importe ohlásil čakajúce zmeny), `poskodena` (nedá sa otvoriť alebo importovať, alebo má nižšiu epochu než predošlá v rade; už sa neskúša). Ostatné sa skúšajú znova po príchode kľúča, po aktualizácii, po 3 s bez písania a po každom ďalšom importe do toho dokumentu.
@@ -100,7 +101,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Okruh dokumentu je pevný; obálku známeho dokumentu z iného okruhu klient zahodí (O1).
 - **Epocha v rade okruhu nikdy neklesá** (P1): obálku s nižšou epochou, než mala niektorá predošlá obálka v tom istom rade, klient nepoužije (ide do `odlozene` s dôvodom `poskodena`). Odobratý člen spojený so serverom tak nevloží obsah ani náhrobok klientom, ktorí novšiu epochu videli.
 - **Poškodená obálka rad nezastaví** (P8): obálku, ktorú známy kľúč neotvorí alebo ktorú Loro odmietne, klient uloží do `odlozene` s dôvodom `poskodena`, kurzor posunie a číta ďalej. Znova ju neskúša.
-- **Vyprázdnený riadok** (po trvalom zmazaní) si ponechá hlavičku obálky (po pole `priznaky`) a server ho posiela ako obálku s nulovou dĺžkou šifrotextu a bez podpisu, takže `por = od + poradie` platí vždy a klient vie, ktorého dokumentu sa týka (P4). Je to znamenie, že zmazanie dokumentu je **trvalé** (0001 §8).
+- **Vyprázdnený riadok** (po trvalom zmazaní) si ponechá hlavičku obálky (po pole `priznaky`) a server ho posiela ako obálku, ktorá má len týchto 40 bajtov hlavičky (bez nonce, šifrotextu aj podpisu), takže `por = od + poradie` platí vždy a klient vie, ktorého dokumentu sa týka (P4). Je to znamenie, že zmazanie dokumentu je **trvalé** (0001 §8).
 
 ### 4.4 Miestne úložisko (IndexedDB, databáza `poznamkovnik`)
 
