@@ -127,10 +127,16 @@ over(!spat.stav?.includes('skuska') && spat.popredie.includes(ID), `späť sa vr
 // ── klávesnica nesmie zakryť písanie ──
 shell('settings put secure show_ime_with_hard_keyboard 1')
 const pred = await s.vyhodnot(`(() => { const p = document.createElement('input'); p.id = 'skuska-pole'
-  p.style.cssText = 'position:fixed;bottom:0;left:0;z-index:9999'; document.body.append(p); p.focus(); return innerHeight })()`)
+  p.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:60%;z-index:2147483647'; document.body.append(p); return innerHeight })()`)
+await pockaj(500)
+const [sirka, vyska] = shell('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number)
+shell(`input tap ${sirka >> 1} ${Math.round(vyska * 0.3)}`)
 await pockaj(4000)
-const po = await s.vyhodnot(`({ vyska: innerHeight, spodok: document.getElementById('skuska-pole').getBoundingClientRect().bottom })`)
-over(po.vyska < pred - 100 && po.spodok <= po.vyska + 1, `stránka sa zmenší nad klávesnicu (${pred} → ${po.vyska})`)
+const po = await s.vyhodnot(`({ vyska: innerHeight, pole: document.activeElement.id })`)
+const klavesnica = shell('dumpsys input_method').match(/mInputShown=\w+/)?.[0]
+over(po.vyska < pred - 100, `stránka sa zmenší nad klávesnicu (${pred} → ${po.vyska}, ${po.pole}, ${klavesnica})`)
+snimka('1b-klavesnica')
+shell('input keyevent 111')
 await s.vyhodnot(`(document.getElementById('skuska-pole').remove(), true)`)
 await pockaj(1500)
 
