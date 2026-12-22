@@ -2,11 +2,23 @@
 <html lang="sk">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Poznámkovník</title>
+    <meta name="description" content="Poznámky a nákupný zoznam pre celú rodinu. Zadarmo, bez reklám, šifrované v zariadení." />
+    <meta name="theme-color" content="#eef0f5" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="apple-mobile-web-app-title" content="Poznámkovník" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/ikona.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/ikony/apple-touch-icon.png" />
+    <script src="/vzhlad.js"></script>
   </head>
   <body>
     <div id="app"></div>
+    <noscript>Poznámkovník potrebuje zapnutý JavaScript. Poznámky sa šifrujú priamo v tvojom zariadení a bez neho to nejde.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

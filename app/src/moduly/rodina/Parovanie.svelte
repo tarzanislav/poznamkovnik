@@ -1,0 +1,234 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!--
+  Jedno párovanie od QR kódu po hotovo (0003 §5.2). Obrazovka len ukazuje, čo jadro hlási,
+  a posiela potvrdenie; bez opísaného kódu sa nikdy nič neodovzdá.
+-->
+<script lang="ts">
+  import type { Parovanie, Rola } from '@poznamkovnik/jadro'
+  import { kodChyby } from '../../lib/app.svelte'
+  import { odpocet } from '../../lib/cas'
+  import { sleduj } from '../../lib/sleduj.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import Segment from '../../prvky/Segment.svelte'
+  import Qr from './Qr.svelte'
+
+  let {
+    parovanie,
+    navod,
+    kMomuUctu = false,
+    ucel,
+    znova,
+    koniec,
+  }: {
+    parovanie: Parovanie
+    /** Veta nad QR kódom. */
+    navod: string
+    /** Toto zariadenie sa pripája (prijíma), nie odovzdáva. */
+    kMomuUctu?: boolean
+    ucel: 'zariadenie' | 'clen'
+    znova: () => void
+    koniec: () => void
+  } = $props()
+
+  const stav = sleduj(() => parovanie.stav)
+  let teraz = $state(Date.now())
+  let kod = $state('')
+  let zlyKod = $state(false)
+  let posiela = $state(false)
+  let rola = $state<'dospely' | 'dieta' | undefined>()
+
+  const s = $derived(stav.hodnota)
+  const ostava = $derived(parovanie.plati_do - teraz)
+  const cista = $derived(kod.replace(/\D/g, ''))
+  const zvolenaRola = $derived<Rola>(rola ?? (s?.krok === 'caka_na_potvrdenie' ? s.navrhovanaRola : undefined) ?? 'dospely')
+
+  $effect(() => {
+    const casovac = setInterval(() => (teraz = Date.now()), 1000)
+    return () => clearInterval(casovac)
+  })
+  // Odchod z obrazovky párovanie zruší, aby kód neostal platiť bez dozoru.
+  $effect(() => {
+    const p = parovanie
+    return () => {
+      const krok = p.stav.hodnota().krok
+      if (krok !== 'hotovo' && krok !== 'zlyhalo') void p.zrus().catch(() => {})
+    }
+  })
+
+  async function potvrd(bezZlucenia = false) {
+    posiela = true
+    zlyKod = false
+    try {
+      await parovanie.potvrd({
+        ...(cista && !bezZlucenia ? { kod: cista } : {}),
+        ...(ucel === 'clen' && !kMomuUctu ? { rola: zvolenaRola as 'dospely' | 'dieta' } : {}),
+        ...(bezZlucenia ? { bezZlucenia } : {}),
+      })
+    } catch (chyba) {
+      if (kodChyby(chyba) === 'neplatne') {
+        zlyKod = true
+        kod = ''
+      }
+    } finally {
+      posiela = false
+    }
+  }
+
+  const chyba = $derived.by(() => {
+    if (s?.krok !== 'zlyhalo') return ''
+    const c = txt().parovanie.chyby
+    return s.kod in c ? c[s.kod as keyof typeof c] : c.ine
+  })
+</script>
+
+<div class="parovanie">
+  {#if !s || s.krok === 'caka_na_druhu_stranu'}
+    {#if parovanie.qr && ostava > 0}
+      <p>{navod}</p>
+      <Qr text={parovanie.qr} popis={txt().parovanie.qrPopis} />
+      <p class="male tlmene stred cisla">{txt().parovanie.platiEste(odpocet(ostava))}</p>
+    {:else if parovanie.qr}
+      <p class="velke">{txt().parovanie.vyprsalo}</p>
+      <button class="tl hlavne" onclick={znova}>{txt().parovanie.novyKod}</button>
+    {:else}
+      <p class="velke" aria-live="polite">{txt().parovanie.caka}</p>
+    {/if}
+  {:else if s.krok === 'caka_na_potvrdenie'}
+    <h3>{kMomuUctu ? (ucel === 'clen' ? txt().parovanie.pripajasSaRodina(s.popis) : txt().parovanie.pripajasSaUcet(s.popis)) : txt().parovanie.pripajaSa(s.popis)}</h3>
+
+    {#if s.kontrolnyKod}
+      <div class="kod">
+        <p>{txt().parovanie.ukazKod}</p>
+        <p class="cislice cisla" aria-label={[...s.kontrolnyKod].join(' ')}><span>{s.kontrolnyKod.slice(0, 3)}</span><span>{s.kontrolnyKod.slice(3)}</span></p>
+      </div>
+    {/if}
+
+    {#if s.odovzdava}
+      <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{s.odovzdava === 'cely_ucet' ? txt().parovanie.varovanieUcet : zvolenaRola === 'dieta' ? txt().parovanie.varovanieRodina : txt().parovanie.varovanieDospeli}</span></p>
+    {/if}
+    {#if ucel === 'clen' && !kMomuUctu}
+      <div>
+        <span class="popis-pola">{txt().parovanie.rola}</span>
+        <Segment
+          popis={txt().parovanie.rola}
+          hodnota={zvolenaRola === 'dieta' ? 'dieta' : 'dospely'}
+          zmena={(r) => (rola = r)}
+          moznosti={[
+            { id: 'dospely', text: txt().rodina.rolyDlhe.dospely },
+            { id: 'dieta', text: txt().rodina.rolyDlhe.dieta },
+          ]}
+        />
+      </div>
+    {/if}
+    {#if s.zluciDoterajsiUcet}<p>{txt().parovanie.zlucenie}</p>{/if}
+
+    {#if s.trebaOpisat || !kMomuUctu || !s.kontrolnyKod}
+      <form
+        onsubmit={(e) => {
+          e.preventDefault()
+          void potvrd()
+        }}
+      >
+        {#if s.trebaOpisat}
+          <label>
+            <span class="popis-pola">{txt().parovanie.opisKod}</span>
+            <input class="pole opis cisla" bind:value={kod} inputmode="numeric" autocomplete="off" maxlength="7" aria-invalid={zlyKod} aria-describedby={zlyKod ? 'zly-kod' : undefined} />
+          </label>
+          {#if zlyKod}<p class="chybny" id="zly-kod" role="alert">{txt().parovanie.zlyKod}</p>{/if}
+        {/if}
+        <button class="tl hlavne siroke" disabled={posiela || (s.trebaOpisat && cista.length !== 6)}>{txt().parovanie.potvrdit}</button>
+      </form>
+    {:else}
+      <button class="tl hlavne siroke" disabled={posiela} onclick={() => potvrd()}>{txt().parovanie.potvrdit}</button>
+    {/if}
+    {#if s.zluciDoterajsiUcet}<button class="tl tiche siroke" disabled={posiela} onclick={() => potvrd(true)}>{txt().parovanie.bezZlucenia}</button>{/if}
+  {:else if s.krok === 'prenasa_sa'}
+    <p class="velke" aria-live="polite">{txt().parovanie.prenasaSa}</p>
+  {:else if s.krok === 'hotovo'}
+    <div class="hotovo">
+      <span><Ikona meno="fajka" velkost={44} /></span>
+      <h3>{txt().parovanie.hotovo}</h3>
+      <p>{txt().parovanie.hotovoText}</p>
+      <button class="tl hlavne" onclick={koniec}>{txt().spolocne.hotovo}</button>
+    </div>
+  {:else}
+    <h3>{txt().parovanie.zlyhalo}</h3>
+    <p role="alert">{chyba}</p>
+    <button class="tl hlavne" onclick={znova}>{txt().start.skusitZnova}</button>
+  {/if}
+</div>
+
+<style>
+  .parovanie,
+  form,
+  .hotovo {
+    display: grid;
+    gap: var(--m-4);
+  }
+  h3 {
+    font-size: var(--p-4);
+  }
+  .stred {
+    text-align: center;
+  }
+  .velke {
+    padding: var(--m-5) 0;
+    font-size: var(--p-4);
+    font-weight: 650;
+    text-align: center;
+  }
+  .kod {
+    padding: var(--m-4);
+    border-radius: 12px;
+    background: var(--papier-2);
+    text-align: center;
+  }
+  .cislice {
+    display: flex;
+    justify-content: center;
+    gap: 0.4em;
+    font-size: 2.9rem;
+    font-weight: 760;
+    line-height: 1.25;
+    letter-spacing: 0.06em;
+  }
+  .opis {
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-align: center;
+  }
+  .opis[aria-invalid='true'] {
+    border-color: var(--chyba);
+  }
+  .chybny {
+    color: var(--chyba);
+    font-weight: 600;
+  }
+  .pozor {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--pozor-jemne);
+    line-height: 1.4;
+  }
+  .pozor :global(svg) {
+    color: var(--pozor);
+  }
+  .hotovo {
+    justify-items: center;
+    padding: var(--m-3) 0;
+    text-align: center;
+  }
+  .hotovo span {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--pero);
+    color: var(--na-pere);
+  }
+</style>
