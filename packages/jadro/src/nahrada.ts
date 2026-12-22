@@ -1145,8 +1145,7 @@ function parovanieNahrady(
     stav.nastav({
       krok: 'caka_na_potvrdenie',
       popis: m.odovzdava ? (m.ucel === 'clen' ? 'Nový člen' : 'Nové zariadenie') : m.ucel === 'clen' ? 'Naša rodina' : 'Mama',
-      trebaOpisat: m.odovzdava || m.zluci === true,
-      ...(!m.odovzdava || m.ucel === 'zariadenie' ? { kontrolnyKod: KOD_NAHRADY } : {}),
+      ...(m.odovzdava ? {} : { kontrolnyKod: KOD_NAHRADY }),
       ...(m.odovzdava ? { odovzdava: m.ucel === 'clen' ? ('rodinu' as const) : ('cely_ucet' as const) } : {}),
       ...(m.odovzdava && m.ucel === 'clen' ? { navrhovanaRola: 'dospely' as const } : {}),
       ...(m.zluci === true ? { zluciDoterajsiUcet: true } : {}),
@@ -1159,10 +1158,15 @@ function parovanieNahrady(
     potvrd: async (volby = {}) => {
       const s = stav.nahliadni()
       if (s.krok !== 'caka_na_potvrdenie') throw new Chyba('neplatne')
-      if (s.trebaOpisat && volby.bezZlucenia !== true && volby.kod?.replace(/\D/gu, '') !== KOD_NAHRADY) {
+      if (volby.kod?.replace(/\D/gu, '') !== KOD_NAHRADY) {
         pokusy++
         if (pokusy >= 3) stav.nastav({ krok: 'zlyhalo', kod: 'neplatne' })
         throw new Chyba('neplatne', 'Kód nesedí')
+      }
+      if (m.odovzdava) {
+        stav.nastav({ krok: 'caka_na_opisanie', popis: s.popis, kontrolnyKod: KOD_NAHRADY })
+        await p.pockaj(p.oneskorenie * 12)
+        if (stav.nahliadni().krok !== 'caka_na_opisanie') return
       }
       stav.nastav({ krok: 'prenasa_sa' })
       await p.pockaj(p.oneskorenie * 6)

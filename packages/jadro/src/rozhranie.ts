@@ -765,25 +765,25 @@ export type CieZariadenie =
 export type StavParovania =
   | { readonly krok: 'caka_na_druhu_stranu' }
   /**
-   * Potvrdenie je povinné vždy (0003 §5.2).
-   * `popis`: s kým sa páruje (názov zariadenia, meno člena, meno účtu alebo názov rodiny).
-   * `kontrolnyKod` je 6 číslic, ktoré táto strana UKAZUJE druhej (prijímajúca prvých šesť,
-   * odovzdávajúca druhých šesť). `trebaOpisat = true`: používateľ musí opísať 6 číslic
-   * z druhého zariadenia. To platí pre stranu, ktorá kľúče ODOVZDÁVA (varovanie podľa
-   * `odovzdava`), a aj pre PRIJÍMAJÚCU stranu, ak `zluciDoterajsiUcet = true` – bez opísania
-   * sa jej doterajšie dáta nikam neskopírujú. Obe polia môžu platiť naraz.
+   * Potvrdenie je povinné vždy (0003 §5.2) a OBE strany pri ňom opíšu 6 číslic z druhého zariadenia:
+   *   1. prijímajúca ukáže `kontrolnyKod` (prvých šesť) a odovzdávajúca ho opíše;
+   *   2. odovzdávajúca potom v kroku `caka_na_opisanie` ukáže druhých šesť a opíše ich prijímajúca.
+   * `popis`: s kým sa páruje (názov zariadenia, meno člena, meno účtu alebo názov rodiny); je to len
+   * text od druhej strany, totožnosť dokazujú až číslice.
    * Rolu strany určuje obrazovka; ak obe ohlásia rovnakú, párovanie skončí `neplatne`.
    */
   | {
       readonly krok: 'caka_na_potvrdenie';
       readonly popis: string;
+      /** Len prijímajúca strana: číslice, ktoré ukazuje druhej. */
       readonly kontrolnyKod?: string;
-      readonly trebaOpisat: boolean;
       readonly odovzdava?: 'cely_ucet' | 'rodinu' | 'rodinu_aj_dospelych';
       readonly navrhovanaRola?: Rola;
       /** Na tomto zariadení už účet je; jeho poznámky sa pridajú k cieľovému účtu. */
       readonly zluciDoterajsiUcet?: boolean;
     }
+  /** Odovzdávajúca strana kód overila; ukazuje druhých 6 číslic a čaká, kým ich opíše druhá strana. */
+  | { readonly krok: 'caka_na_opisanie'; readonly popis: string; readonly kontrolnyKod: string }
   | { readonly krok: 'prenasa_sa' }
   | { readonly krok: 'hotovo' }
   | { readonly krok: 'zlyhalo'; readonly kod: KodChyby };
@@ -795,10 +795,10 @@ export interface Parovanie {
   readonly plati_do: Cas;
   readonly stav: Sledovane<StavParovania>;
   /**
-   * Potvrdí druhú stranu. Kde `trebaOpisat`, pošle opísaný `kod`; nesprávny kód → `neplatne`,
-   * tretí nesprávny pokus párovanie zruší. Pri vstupe člena hlavný účet určí rolu.
+   * Potvrdí druhú stranu číslicami `kod` opísanými z jej obrazovky; chýbajúci alebo nesprávny kód →
+   * `neplatne`, tretí nesprávny pokus párovanie zruší. Pri vstupe člena hlavný účet určí rolu.
    * `bezZlucenia`: prijímajúca strana s doterajším účtom ho nechce preniesť („začať odznova“);
-   * kód vtedy opisovať nemusí a jej doterajšie dáta ostanú len v úschove ako `stary_ucet`.
+   * jej doterajšie dáta ostanú len v úschove ako `stary_ucet`.
    */
   potvrd(volby?: {
     readonly kod?: string;

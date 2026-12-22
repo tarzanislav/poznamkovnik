@@ -86,7 +86,7 @@ export class ParovanieUctu {
           platforma: platforma(m['platforma']),
           schranka: text(m['schranka']),
         }
-        return { popis: text(m['nazov']).slice(0, 100), odovzdava: 'cely_ucet', ...(m['ma_ucet'] === true ? { zluciDoterajsiUcet: true } : {}) }
+        return { popis: text(m['nazov']).slice(0, 100), odovzdava: 'cely_ucet' }
       },
       odovzdaj: async () => {
         const n = nove!
@@ -218,7 +218,6 @@ export class ParovanieUctu {
         nazov: this.p.nazovZariadenia,
         platforma: this.p.platforma,
         schranka: q.schranka,
-        ma_ucet: j !== undefined,
       },
       posud: (m) => {
         if (m['som'] !== 'stare') throw new Chyba('neplatne')

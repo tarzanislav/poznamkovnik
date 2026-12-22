@@ -244,12 +244,13 @@ export async function spojQr(
   return { odovzdava: await pockaj(stare.jadro.ucet.prijmiQr(parovanie.qr!, ucel)), prijima: parovanie, dokoncene }
 }
 
-/** Obe strany potvrdia; odovzdávajúca opíše kód, ktorý ukazuje prijímajúca. */
+/** Človek opíše číslice z prijímajúcej strany do odovzdávajúcej a potom druhé číslice naopak. */
 export async function dokonciParovanie(odovzdava: Parovanie, prijima: Parovanie, volby: { rola?: 'hlavny' | 'dospely' | 'dieta' | 'zariadenie' } = {}): Promise<void> {
   const p = await naKrok(prijima, 'caka_na_potvrdenie')
   await naKrok(odovzdava, 'caka_na_potvrdenie')
-  await pockaj(prijima.potvrd())
   await pockaj(odovzdava.potvrd({ kod: p.kontrolnyKod!, ...volby }))
+  const o = await naKrok(odovzdava, 'caka_na_opisanie')
+  await pockaj(prijima.potvrd({ kod: o.kontrolnyKod }))
   await naKrok(prijima, 'hotovo')
   await naKrok(odovzdava, 'hotovo')
 }
