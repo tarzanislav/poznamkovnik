@@ -1,0 +1,261 @@
+# 0001 – Dátový model
+
+- Stav: **prijaté 22. 12. 2026 po nezávislej kontrole** (`docs/kontroly/2026-12-22-navrh-jadra.md`, dve kolá)
+- Súvisí: 0002 (synchronizácia a server), 0003 (šifrovanie a párovanie), `packages/jadro/src/rozhranie.ts`
+- Zmeny z posudku: Z1–Z6, Z9, Z11, Z12, Z22, Z61; nálezy kontroly B2, B4, B5, B11, O1, O12–O14
+
+Pravidlo celého návrhu: **čo by sa neskôr dalo zmeniť len migráciou na všetkých zariadeniach, je tu už teraz; všetko ostatné je odložené.**
+
+## 1. Pojmy
+
+| Pojem | Význam |
+| --- | --- |
+| Účet | jeden človek; má koreňové tajomstvo a z neho odvodenú identitu (0003) |
+| Zariadenie | jedna inštalácia aplikácie; patrí účtu, alebo je to spoločné zariadenie rodiny |
+| Priestor | jednotka zdieľania a prístupu na serveri |
+| Okruh | komu je dokument v priestore určený; každý okruh má vlastný kľúč, vlastné semienko a **vlastný rad zmien** na serveri |
+| Dokument | jeden dokument Loro; jednotka načítania, šifrovania a mazania |
+| Záznam | jedna položka v dokumente (pripomienka, výdavok…) |
+
+## 2. Priestory, okruhy, členovia
+
+### 2.1 Druhy priestorov
+
+| Druh (`druh`) | Kto je členom | Okruhy | Kedy vznikne |
+| --- | --- | --- | --- |
+| `sukromny` | jeden účet (všetky jeho zariadenia) | `vsetci` | pri prvom spustení, bez otázok |
+| `rodina` | účty členov + spoločné zariadenia | `vsetci`, `dospeli` | „Založiť rodinu“ alebo vstup QR kódom |
+| `zoznam` | účty pozvaných (hostia) | `vsetci` | **odložené**, druh je len vyhradený |
+
+„Len dospelí“ je okruh `dospeli` v priestore `rodina`, nie samostatný priestor: jeden zoznam členov, jedno spojenie. Okruh má vlastný rad zmien (0002 §4), takže kto ho získa neskôr, dočíta si ho od začiatku.
+
+Účet je vo vlne 1 najviac v jednej rodine.
+
+### 2.2 Roly
+
+| Rola | Kľúče okruhov | Poznámka |
+| --- | --- | --- |
+| `hlavny` | `vsetci`, `dospeli` | pridáva a odoberá členov, mení roly, vymieňa kľúče. **Posledný hlavný účet nemôže odísť ani si znížiť rolu.** |
+| `dospely` | `vsetci`, `dospeli` | |
+| `dieta` | `vsetci` | okruh `dospeli` mu server neposiela a kľúč nikdy nedostane |
+| `zariadenie` | `vsetci` | spoločný tablet; nemá súkromný priestor |
+| `host` | – | vyhradené |
+
+Obmedzenia roly `dieta` nad rámec kľúča (nemazať zoznamy, nepozývať) vynucuje len aplikácia.
+
+### 2.3 Členstvo a roly: reťaz, nie dokument
+
+Kto je členom, s akou rolou a s akou kartou, **nie je v žiadnom dokumente Loro**. Určuje to **reťaz členstva**: číslovaný rad podpísaných záznamov, ktorý radí server a overuje každý klient (0003 §4). Dôvod: v dokumente, ktorý smie meniť každý člen, sa starý podpísaný záznam dá vrátiť späť (nález B2).
+
+- **Id člena** = prvých 16 bajtov `SHA-256("pn1-clen" | identita_pk)` ako text hex. Je rovnaké vo všetkých priestoroch účtu.
+- Dokument `clenovia` (okruh `vsetci`) drží len to, čo nie je bezpečnostné: mapa Id člena → `{ meno, farba }` a `nazov` rodiny. Meno môže prepísať ktorýkoľvek člen; je to kozmetika.
+
+### 2.4 Zariadenia
+
+Dokument `ucet`, kolekcia `zariadenia` (kľúč = Id zariadenia): `nazov`, `platforma`, `osvedcenie`, `pridane`. Blokovanie zariadenia je podpísaný výrok na serveri (0003 §7.3), nie pole v dokumente. Čas posledného spojenia pozná len server.
+
+## 3. Dokumenty Loro
+
+Na sieti má dokument 16-bajtové `id` bez významu. Druh dokumentu je v zašifrovanom obsahu (`meta.druh`).
+
+Každý dokument má koreňovú mapu `meta`: `druh`, `schema` (klient ju nikdy neznižuje), `citatel_min` (§7).
+
+| Druh dokumentu | Id | Obsah | Okruh v rodine | Modul |
+| --- | --- | --- | --- | --- |
+| `ucet` | odvodené | profil, nastavenia účtu, `zariadenia`, `klucenka`, moduly, úvody | len súkromný priestor | M1, M10 |
+| `clenovia` | odvodené | mená a farby členov, názov rodiny | vsetci | M1 |
+| `zosity` | odvodené | zošity a štítky | vsetci | M2 |
+| `poznamka` | náhodné | hlavička a telo jednej poznámky | podľa poznámky | M2 |
+| `zoznam` | náhodné; predvolený zoznam odvodené | hlavička a položky jedného zoznamu | vsetci | M5 |
+| `nakup` | odvodené | vlastné kategórie, obchody, pamäť položiek | vsetci | M5 |
+| `pripomienky` | odvodené, pre každý okruh jeden | pripomienky | vsetci / dospeli | M7 |
+| `terminy` | odvodené, pre každý okruh jeden | termíny Strážcu | vsetci / dospeli | M7 |
+| `ludia` | odvodené | osoby, príležitosti, darčeky, plány | (vo vlne 1 len súkromný) | M8 |
+| `napady` | odvodené | nápady | (len súkromný) | M9 |
+| `recept` | náhodné | jeden vlastný recept | vsetci | M13 |
+| `kuchyna` | odvodené | hodnotenia, história varenia | vsetci | M13 |
+| `jedalnicek` | odvodené, rozlíšenie = rok | týždne a jedlá | vsetci | M13 |
+| `zdravie` | odvodené, s číslom vydania | obmedzenia členov (§10) | dospeli | M13 |
+| `rozpocet-zaklad` | náhodné (= Id rozpočtu) | názov, mena, kategórie, pravidelné platby | dospeli (alebo súkromný) | M14 |
+| `rozpocet` | odvodené, rozlíšenie = Id rozpočtu a rok | transakcie roka | ako základ | M14 |
+
+### Zásady
+
+1. **Jeden dokument = jedna vec, ktorá sa načíta, zdieľa alebo zmaže naraz.** Načíta sa, až keď ho niekto potrebuje.
+2. **Kolekcia = mapa s kľúčom `id` záznamu a hodnotou mapa polí.** Súbežná úprava dvoch polí sa spojí; pri tom istom poli vyhrá neskoršia zmena podľa Loro.
+3. **Do dokumentu nepatrí nič, čo sa mení samo** (§6).
+4. **Okruh dokumentu je pevný od jeho vzniku.** Obálku pre známy dokument, ktorá príde iným okruhom, klient zahodí (O1).
+5. **Presun medzi priestormi alebo okruhmi je kópia a zmazanie** (`presun()` v rozhraní). Dokument s náhodným Id sa skopíruje ako nový dokument. **Dokument s odvodeným Id sa nekopíruje**: jeho záznamy sa vložia (s pôvodnými `id`) do dokumentu rovnakého druhu v cieli. Dokument `ucet` sa nekopíruje nikdy (P6). Prílohy jadro stiahne, zašifruje novým kľúčom a nahrá do cieľa; pôvodný dokument dostane náhrobok **až po nahratí všetkých príloh** (O13). Odkaz `presunute_do` sa do pôvodného dokumentu zapíše, len ak cieľ vidia všetci, čo vidia zdroj (O1).
+6. **Odvodené Id** (B5). Dokument, ktorý má byť v okruhu jediný, má
+   `id = prvých 16 bajtov HMAC-SHA-256(semienko okruhu, "pn1-dok" | druh | rozlíšenie | vydanie)`.
+   Dve zariadenia offline tak založia **ten istý** dokument a Loro ho spojí.
+   - `semienko` súkromného priestoru = `HKDF(koren, "pn1-semienko")`. V rodine je náhodné, osobitné pre každý okruh, vznikne pri založení rodiny, odovzdáva sa spolu s kľúčom okruhu a pri výmene kľúča sa nemení.
+   - `rozlíšenie`: prázdne; rok (`2027`); alebo Id rozpočtu a rok.
+   - `vydanie` je 0. Zvýši sa o 1, keď má dokument trvalý náhrobok (`zdravie` po `zmazVsetko`); klient použije najnižšie vydanie bez náhrobku.
+   - **Rok jedálnička je rok pondelka týždňa.** Rok transakcie je rok jej `datum`; pri oprave dátumu cez prelom roka jadro záznam zapíše s rovnakým `id` do dokumentu nového roka a v pôvodnom ho zmaže (O14). Rovnako jedlo pri zmene týždňa cez prelom roka.
+7. **Ako sa ukladá zložený údaj** (B4; overené vlastnou skúškou s `loro-crdt` 1.21.2: pri súbežnom `getOrCreateContainer` pod rovnakým kľúčom ostal len jeden z dvoch obsahov, pri zozname uloženom ako hodnota jeden z dvoch zoznamov; s `ensureMergeableMap` ostalo oboje):
+   1. Vnorený kontajner pod kľúčom mapy sa zakladá **výhradne** cez `ensureMergeableMap` / `ensureMergeableMovableList`. `setContainer` a `getOrCreateContainer` zakáže lint. Na už existujúcom obyčajnom kontajneri `ensureMergeable*` zlyhá, preto to platí od prvého riadku kódu.
+   2. **Množina** je mapa `prvok → true`; odobratie zapíše `false`. Platí pre: `stitky`, `prilohy`, `alergeny`, `diety`, `predvolby`, `zakazane`, `uvarene`, `pre`, `jedla_dna`, `meniny_rucne`, `stitky` receptu.
+   3. **Zoznam s poradím** je `LoroMovableList` máp s `id`; mení sa po prvkoch, nikdy sa nenahrádza celý (položky zoznamu, suroviny a kroky receptu).
+   4. **Mapa záznamov** s kľúčom, ktorý nie je náhodný (týždeň, Id receptu, Id člena, názov položky, Id osoby v pláne), je mergeable mapa; jej hodnoty tiež.
+   5. **Kľúč mergeable mapy sa nikdy nemaže** (P5; inak sa pri novom založení vráti starý obsah). Odstránenie záznamu vyprázdni všetky jeho polia a zapíše `zmazane`. Nové založenie pod tým istým kľúčom zapíše **všetky** známe polia (nezadané ako prázdne, množiny s každým prvkom na `false`) a zruší `zmazane`. Platí pre jedlo v jedálničku, `kuchyna.recepty`, `nakup.pamat`, `zdravie.obmedzenia` (`zmazClena`), `ludia.plany.osoby`.
+   6. **Nedeliteľná hodnota** je jeden kľúč s celou hodnotou naraz: `termin` (dátum, čas, pásmo), suma s menou (`{ suma, mena }`), množstvo s jednotkou, `tiche_hodiny`, `predstihy`, `kroky_dni`, `poradie_kategorii`. Inak by sa spojil dátum od jedného a čas od druhého.
+
+   Rozhranie vracia modulom obyčajné polia; prevod robí jadro.
+
+## 4. Spoločné polia
+
+### 4.1 Každý záznam
+
+| Pole | Typ | Význam |
+| --- | --- | --- |
+| `id` | Id | UUIDv7 ako text |
+| `vytvorene`, `upravene` | čas (ms UTC) | hodiny zariadenia; len na zobrazenie a triedenie |
+| `vytvoril` | Id člena | |
+| `zmazane` | čas alebo nič | v koši od… (§8) |
+
+### 4.2 Pridelenie (Z4, Z61)
+
+Majú ho: pripomienka, termín, hlavička zoznamu, jedlo v jedálničku.
+
+| Pole | Význam |
+| --- | --- |
+| `komu` | Id člena alebo nič |
+| `pridelil`, `pridelene` | kto a kedy |
+| `videne` | zapíše zariadenie prideleného člena pri prvom zobrazení |
+| `hotovo_kto`, `hotovo_kedy` | kto označil ako hotové |
+
+Zmena `komu` vynuluje `videne`.
+
+### 4.3 Typy hodnôt
+
+čas = ms UTC; dátum = `RRRR-MM-DD`; deň v roku = `MM-DD`; miestny termín = `{ datum, cas?, pasmo }`; peniaze = celé centy + mena; množstvo = text s bodkou (`"1.5"`); opakovanie = RRULE.
+
+## 5. Záznamy podľa modulov
+
+Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za názvom poľa = množina podľa zásady 7.2.
+
+### M2 Poznámky
+
+- `zosity.zosity`: `nazov`, `farba`, `ikona`, `poradie` (zlomkový index), `archivovany`
+- **Predvolené zošity** (Domov, Rodina, Škola, Ja) zakladá jadro samo s **pevnými Id** `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja` (mergeable mapy, zásada 7.5). Prázdny `nazov` znamená preložený predvolený názov podľa Id, takže slovenské a české zariadenie si neprepisujú text. Po spojení účtov sú preto len raz (R3).
+- `zosity.stitky`: `nazov`, `farba`
+- dokument `poznamka`: mapa `hlavicka` { `nazov`, `zosit`, `stitky` {…}, `pripnuta`, `farba`, `zdroj`, `archivovana`, `prilohy` {…}, `zmazane`, `presunute_do` }, mapa `prilohy_info` (§9) a kontajner `telo` (určuje väzba editora)
+
+### M5 Nákupné zoznamy
+
+- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka }`), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`
+- **Predvolený nákupný zoznam** je dokument `zoznam` s **odvodeným Id** (zásada 6, rozlíšenie `predvoleny`) a prázdnym `nazov` (= preložené „Nákup“). Zakladá ho jadro, nie modul; pri spojení účtov sa jeho položky vložia do predvoleného zoznamu cieľa (R3). Ostatné zoznamy majú náhodné Id.
+- `nakup.kategorie` (len vlastné): `nazov`, `ikona`, `poradie`
+- `nakup.obchody`: `nazov`, `retazec`, `mesto`, `poradie_kategorii` (nedeliteľné)
+- `nakup.pamat` (mergeable mapa, kľúč = normalizovaný názov): `kategoria`, `mnozstvo`. Zapisuje sa len pri ručnom preradení.
+
+### M7 Pripomienky a Strážca termínov
+
+- `pripomienky.pripomienky`: `nazov`, `termin` (nedeliteľné), `cely_den`, `opakovanie`, `predstihy` (nedeliteľné), `stupnovanie`, `stav`, `odlozene_do`, `ciel` (nedeliteľné `{ druh, id }`), **P**
+- `terminy.terminy`: `kategoria`, `nazov`, `do`, `miesto`, `vziat`, `preco`, `opakovat_po_mesiacoch`, `poznamka_id`, `vybavenia` (mapa Id → `{ kedy, kto }`), **P**. Vybavenie pridáva **len** operácia `hotovo()`; cez `uprav` sa `vybavenia` meniť nedajú (R4), takže dve súbežné „Vybavené“ ostanú obe.
+
+„Hotovo“ pri opakovanej pripomienke posunie `termin` na ďalší výskyt a vynuluje `hotovo_*`, `videne`, `odlozene_do` jednou transakciou.
+
+### M8 Dôležité dni a darčeky
+
+- `ludia.osoby`: `meno`, `priezvisko`, `vztah`, `narodeniny`, `rok_narodenia`, `krajina_menin`, `meniny_rucne` {…}, `velkosti`, `poznamky`, `pamiatka`, `farba`
+- `ludia.prilezitosti`: `osoba`, `druh`, `den`, `rok`, `nazov`, `kroky_dni` (nedeliteľné), `ticho`
+- `ludia.darceky`: `osoba`, `prilezitost`, `nazov`, `odkaz`, `cena` (nedeliteľné), `stav`, `rok`, `poznamka`
+- `ludia.plany`: `sezona`, `rozpocet` (nedeliteľné), `osoby` (mergeable mapa Id osoby → stav)
+
+### M9 Nápady
+
+- `napady.napady`: `text`, `prilohy` {…}, `stav`, `pripomenut`, `prezrety`, `poznamka_id`
+
+### M13 Recepty a jedálniček
+
+- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`)
+- Úprava receptu porovná suroviny a kroky podľa `id`: zmení zmenené, pridá nové, odstráni chýbajúce, presunie presunuté. Nikdy nenahrádza celý zoznam.
+- Recepty štartovacej zbierky sú súčasť aplikácie a nesynchronizujú sa.
+- `kuchyna.recepty` (mergeable mapa, kľúč = Id receptu): `hodnotenie`, `poznamky`, `uvarene` {dátumy} – dva razy v jeden deň sa počíta raz
+- `jedalnicek.tyzdne` (mergeable mapa, kľúč = dátum pondelka) → mergeable mapa `datum|jedlo_dna` → { `recept`, `variant`, `pre` {…}, `poznamka`, `zamknute`, **P** – `komu` = kto varí }
+- Alergény receptu sa neukladajú; počítajú sa zo surovín a katalógu.
+
+### M14 Rozpočet
+
+- `rozpocet-zaklad`: `hlavicka` { `nazov`, `mena`, `zaciatok_mesiaca`, `zmazane` }, `kategorie` (`nazov`, `druh`, `ikona`, `limit`, `prenasat_zostatok`), `pravidelne` (`nazov`, `suma`, `kategoria`, `opakovanie`, `dalsia`, `pripomienka`, `vytvarat_same`)
+- `rozpocet.transakcie`: `datum`, `suma`, `druh`, `kategoria`, `poznamka`, `platil`, `pravidelna`. Mena je mena rozpočtu.
+
+### M10 Nastavenia účtu (dokument `ucet`)
+
+- `profil`: `meno`, `farba`
+- `nastavenia`: `mena`, `tiche_hodiny` (nedeliteľné: **zoznam intervalov** `{ od, do, dni }`; rozhranie pre viac intervalov môže prísť neskôr, R2), `rezim_fotiek`, `tyzdenny_prehlad` (nedeliteľné `{ den, cas }`), `skryt_text_upozorneni`, `pamatas_si` (M9), `predvoleny_zoznam` (nedeliteľné `{ priestor, zoznam }`; M4, M5) (R5)
+- `moduly`, `uvody`: mergeable mapy Id modulu → áno/nie
+- `klucenka`: 0003 §3
+
+M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
+
+## 6. Čo sa nesynchronizuje
+
+| Údaj | Prečo miestne |
+| --- | --- |
+| jazyk rozhrania, farba, režim, veľkosť písma, rozloženie Prehľadu, mesto a posledná predpoveď | každé zariadenie má vlastné. Kopírovanie rozloženia Prehľadu medzi zariadeniami sa nerobí (R5). |
+| „upozorňovať na tomto zariadení“, skratky, spúšťanie s Windows | to isté |
+| stav upozornení (ktoré výskyty zazneli, úroveň stupňovania) | mení sa samo |
+| lístky na ploche (poloha, veľkosť, režim) | viazané na monitor; lístky jadro neotvárajú, údaje im posiela hlavné okno (0002 §4.4) |
+| koncept spätnej väzby | neopúšťa zariadenie |
+| projekcia na čítanie a index hľadania | dajú sa postaviť znova |
+| stav synchronizácie, odložené obálky, reťaz členstva | technický stav |
+| originál prílohy, kým server prílohy neprijíma | 0002 §8.4 |
+| kľúče | 0003 §8 |
+
+## 7. Zmeny schémy (Z11)
+
+1. **Len pridávať.** Nikdy nepremenovať, nemeniť typ ani význam existujúceho poľa, ani spôsob uloženia (hodnota ↔ kontajner).
+2. **Neznáme sa zachováva.** Klient mení len jednotlivé polia, nikdy neprepisuje celý záznam.
+3. **Neznáma hodnota výčtu** sa zobrazí ako „iné“ a nesmie sa prepísať, kým používateľ pole výslovne nezmení.
+4. **Chýbajúce pole** má predvolenú hodnotu v kóde.
+5. **`meta.citatel_min`**: dokument s vyššou hodnotou, než klient pozná, sa otvorí len na čítanie. Vo vlne 1 sa nezvyšuje.
+6. **Nový význam = nové pole.**
+7. Miestna projekcia a index sa pri zmene verzie zahodia a postavia znova.
+8. Test S7 v CI: predošlá vydaná verzia proti aktuálnej.
+
+## 8. Mazanie a kôš (Z12, B11)
+
+- **Záznam v kolekcii:** `zmazane = čas`; 30 dní v koši, dá sa obnoviť.
+- **Položka zoznamu:** odstráni sa hneď; `vrat()` ju do 10 s vráti.
+- **Celý dokument** (poznámka, zoznam, recept, rozpočet): `hlavicka.zmazane = čas` **a zároveň** jadro pošle **náhrobok** – obálku druhu 3 (0002 §3). Obnovenie z koša zruší `zmazane` a pošle obálku druhu 4.
+- Náhrobok ide bežným radom zmien, má poradie a **server ho nikdy nemaže**. Dostane ho preto aj zariadenie, ktoré bolo offline ľubovoľne dlho, a keďže je zašifrovaný kľúčom okruhu, je dôkazom, že zmazanie chcel člen, nie server (0003 §1).
+- **Trvalé zmazanie** robí server 30 dní po tom, čo náhrobok **prijal** (hodiny servera): vyprázdni obsah všetkých obálok dokumentu v danom okruhu okrem náhrobkov a zmaže jeho prílohy. Náhrobok je potom trvalý.
+- **Náhrobok sa odvodzuje od stavu dokumentu, nie naopak** (P3). V miestnom úložisku je pri dokumente pole `nahrobok` (posledná obálka druhu 3 alebo 4 v rade). Po dočítaní radu klient porovná `hlavicka.zmazane` s posledným náhrobkom; pri rozpore pošle obálku druhu 3 (dokument je podľa Loro zmazaný, ale posledný je druh 4 alebo nič) alebo druhu 4 (dokument je podľa Loro živý, ale posledný je náhrobok). Tým sa po páde aplikácie doošle neodoslaný náhrobok a oneskorený cudzí náhrobok nezmaže dokument, ktorý medzitým niekto obnovil.
+- Kým zmazanie nie je trvalé, je dokument v koši a platí porovnanie vyššie; **dokument, ktorý po dočítaní radu `zmazane` nemá, klient sám nikdy trvalo nezmaže.**
+- **Trvalé zmazanie klient spozná podľa vyprázdnených obálok dokumentu v rade** (0002 §4.3) spolu s náhrobkom, ktorý vie otvoriť kľúčom okruhu. Vtedy dokument zmaže miestne a náhrobok ani jeho zrušenie už neposiela – platí to aj pre zariadenie, ktoré bolo dlho offline a zmenu `zmazane` nikdy nevidelo. Vyprázdnené obálky bez platného náhrobku nič nemažú (dôkaz podľa 0003 §1).
+- Ak je zmazanie trvalé a klient má k dokumentu **akúkoľvek neodoslanú zmenu** (bez ohľadu na hodiny), uloží celý svoj stav dokumentu ako **novú kópiu** a ohlási udalosť `obnovene_po_zmazani`. **Pri náhrobku `hned` kópia nevznikne nikdy** (P6).
+- Odpoveď servera `zmazany` na odoslanú obálku sama nič nemaže; klient si len vyžiada chýbajúce zmeny, medzi ktorými náhrobok je.
+- **Trvalé zmazanie záznamov v kolekciách** vo vlne 1 neexistuje (po 30 dňoch ich klient prestane ukazovať). Výnimka je `zdravie` (§10).
+- **Zmazanie účtu a priestoru:** 0003 §7.5.
+
+## 9. Prílohy
+
+- V dokumente vlastníka je mapa `prilohy_info` (Id prílohy → záznam): `mime`, `sirka`, `vyska`, `bajty`, `kluc` (32 náhodných bajtov), `nahlad` (do 20 kB priamo v dokumente), `nahrate` (áno/nie), `zariadenie` (Id zariadenia, ktoré má originál).
+- Zašifrovaný originál je v úložisku R2 (0002 §8.4). `id` prílohy = prvých 16 bajtov SHA-256 zašifrovaného obsahu, aby klient overil, čo stiahol.
+- **Server môže mať prílohy vypnuté** (prepínač, 0002 §8.4). Vtedy originál ostane len v zariadení, ktoré ho vytvorilo (`nahrate = nie`), ostatné zariadenia ukážu náhľad a text „Fotka je zatiaľ len v zariadení *názov*“. Po zapnutí sa čakajúce prílohy nahrajú samy. Formát dát je v oboch prípadoch rovnaký.
+- Vo vlne 1 len obrázky WebP do 1 MB.
+- Zmazanie: zoznam príloh dokumentu ide pri náhrobku aj v nešifrovanej hlavičke správy `posli` (server ho inak nevidí, P4); server ich zmaže pri trvalom zmazaní. Jednotlivú prílohu maže `zmaz_prilohu` s odkladom 30 dní.
+
+## 10. Zdravotné údaje (Z22)
+
+- Dokument `zdravie`, okruh `dospeli`, odvodené Id s číslom vydania.
+- `zdravie.obmedzenia` (mergeable mapa, kľúč = Id člena): `alergeny` {…}, `diety` {…}, `predvolby` {…}, `zakazane` {…}, `plati_do`, `suhlas`, `zapisal`. **Alergény sú množina**: ak dvaja rodičia offline pridajú každý iný alergén, ostanú oba (test S21). Pri súbežnom pridaní a odobratí toho istého alergénu rozhodne Loro; preto aplikácia pri každej zmene obmedzení z iného zariadenia ukáže dospelým oznam „Obmedzenia člena *meno* sa zmenili“.
+- **Vymazanie (`zmazVsetko`):** náhrobok s príznakom `hned`; server obsah obálok vyprázdni okamžite. Klient dokument zmaže miestne hneď a v úložisku nechá prázdny riadok s príznakom `hned_caka`, kým server náhrobok nepotvrdí; po štarte ho pošle znova (P3). Neodoslané zmeny iných zariadení k tomuto dokumentu sa zahodia. `hned` server prijme **len v okruhu `dospeli`** (O5). Nový dokument vznikne s vydaním o 1 vyšším až pri ďalšom zápise.
+- Automatická denná záloha (`Zaloha.automatickaZaloha()`) dokument `zdravie` **nikdy neobsahuje** (O12). Ručný export (`Zaloha.exportuj`) ho obsahuje, len ak je voľba `zdravie: true` (R1).
+- Do hľadania, logov, spätnej väzby ani upozornení tieto údaje nejdú.
+
+## 11. Čo je odložené bez neskoršej migrácie
+
+| Odložené | Prečo to neskôr nebude migrácia |
+| --- | --- |
+| priestor `zoznam` a hostia | druh a rola sú vyhradené |
+| viac rodín na účet | kľúčenka je mapa |
+| rozhranie rolí a spoločného zariadenia | reťaz členstva a kľúče už existujú |
+| snapshoty na serveri, zhutňovanie | vec servera; `druh = 2` obálky je vyhradený |
+| nahrávanie príloh (ak server nemá R2) | záznam prílohy je rovnaký, mení sa len `nahrate` |
+| súbory ako prílohy, originály fotiek | nové hodnoty `mime`, väčší limit |
+| rodinná obnova, výmena identity | 0003 §10 |
+| tajný darček v rodine | `ludia` v rodine bude nový dokument |

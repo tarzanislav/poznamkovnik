@@ -1,0 +1,56 @@
+# Nemenné hodnoty
+
+- Stav: 22. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
+- **Kým aplikáciu nedostane rodina, tieto hodnoty sa smú zmeniť; potom už nie.** Zmena vymaže ľuďom miestne dáta alebo im znemožní aktualizáciu.
+- Riadky označené (A) závisia od podadresy účtu na `workers.dev` alebo od vlastnej domény, o ktorej sa rozhodne pred rodinou (0004). Čítajú sa z `adresy.json`.
+
+## Adresy
+
+| Hodnota | Kde sa nastavuje | Čo sa stane pri zmene |
+| --- | --- | --- |
+| (A) webová aplikácia: `https://poznamkovnik-app.<podadresa>.workers.dev` | Worker `poznamkovnik-app` | **iPhone a prehliadače začnú s prázdnou aplikáciou** (IndexedDB je viazaná na pôvod); vráti sa len to, čo bolo synchronizované |
+| (A) synchronizácia: `https://poznamkovnik-sync.<podadresa>.workers.dev` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
+| (A) stránka s odkazmi: `https://poznamkovnik.<podadresa>.workers.dev` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
+| (A) skúšobný server: `https://poznamkovnik-sync-skuska.<podadresa>.workers.dev` | len skúšobné zostavy | nič pre používateľov |
+| cesty synchronizácie: `/s/`, `/k/`, `/p/` | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
+| neskôr, Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | updater v aplikácii | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
+
+## Aplikácia (Tauri: Windows a Android) – až po prvej, webovej verzii
+
+| Hodnota | Kde | Prečo práve takto |
+| --- | --- | --- |
+| `identifier`: **`app.poznamkovnik`** | `tauri.conf.json` | Tvar obrátenej domény; doménu na to netreba vlastniť. Tauri dovoľuje písmená, číslice, pomlčku a bodku a žiada jedinečnosť ([Tauri – konfigurácia](https://v2.tauri.app/reference/config/)). Android je prísnejší: aspoň dve časti, každá sa začína písmenom, len písmená, číslice a podčiarkovník ([Android – application ID](https://developer.android.com/build/configure-app-module)). Preto bez pomlčky a bez diakritiky. Nekončí sa na `.app`. |
+| Android `applicationId` a `namespace`: `app.poznamkovnik` | projekt Androidu (vzniká z `identifier`) | Android: po zverejnení sa nikdy nemení; s iným Id je to pre systém iná aplikácia a aktualizácia neprejde. |
+| `useHttpsScheme`: **`true`** | `tauri.conf.json`, okno | Na Windows a Androide rozhoduje medzi `https://<schéma>.localhost` a `http://…`; predvolená hodnota je `false`. Podľa dokumentácie Tauri zmena medzi vydaniami zmení umiestnenie IndexedDB, cookies a localStorage a aplikácia sa k starým dátam nedostane. Volíme `https`, aby pôvod bol bezpečný kontext. |
+| `androidTauriProtocolHostname`: **nenastavené** | `tauri.conf.json` | Nastavenie by aplikáciu na Androide podávalo z `https://<hostname>`; podľa dokumentácie jeho nastavenie alebo zmena zmení pôvod a aplikácia stratí prístup k starým dátam. Adresu webu sem nedávame, aby sa pôvod aplikácie v telefóne nezhodoval s webovou aplikáciou. |
+| pôvod aplikácie vo WebView: `https://tauri.localhost` (Windows aj Android) | vyplýva z dvoch riadkov vyššie | Jediný pôvod okrem webovej aplikácie, ktorý server povolí. **Presný tvar overí prázdna aplikácia** (dokumentácia uvádza vzor `https://<schéma>.localhost`). |
+| `productName`: `Poznámkovník`; názov spustiteľného súboru `poznamkovnik` | `tauri.conf.json` (`productName`, `mainBinaryName`) | Podľa názvu vzniká priečinok inštalácie a odkaz v ponuke Štart; zmena by nechala starú inštaláciu vedľa novej. Či diakritika v priečinku inštalácie nerobí problém inštalátoru a aktualizácii, **overí prvá skúšobná inštalácia**; ak áno, `productName` bude `Poznamkovnik` a názov s diakritikou len v titulku okna. |
+| inštalácia Windows: pre jedného používateľa (`currentUser`) | `tauri.conf.json`, NSIS | prechod na inštaláciu pre všetkých by vytvoril druhú inštaláciu |
+| podpisový kľúč Androidu | prostredie `release`, kópia v núdzovej obálke | bez neho sa Android nedá aktualizovať |
+| verejný kľúč aktualizácií Windows | `tauri.conf.json` (updater) | aplikácie s iným kľúčom aktualizáciu odmietnu |
+| Android: `allowBackup="false"` a pravidlá, ktoré vylúčia všetko zo zálohy aj z prenosu | manifest Androidu | zapnutie by skopírovalo kľúče do zálohy Google (0003 §8) |
+
+## Webová aplikácia (iPhone, prehliadač)
+
+| Hodnota | Kde | Prečo |
+| --- | --- | --- |
+| manifest: `id` = `/`, `start_url` = `/`, `scope` = `/` | `manifest.webmanifest` | zmena `id` urobí z nainštalovanej aplikácie pre prehliadač inú aplikáciu |
+| cesta pomocného skriptu: `/sw.js`, rozsah `/` | web | starý skript na inej ceste by ostal zaregistrovaný a podával starú verziu |
+
+## Miestne úložisko a kód
+
+| Hodnota | Kde | Prečo |
+| --- | --- | --- |
+| databáza IndexedDB: **`poznamkovnik`** | jadro | iné meno = prázdna aplikácia |
+| obchody: `dokumenty`, `zmeny`, `odlozene`, `priestory`, `clenstvo`, `prilohy`, `miestne`, `kluce` | jadro (0002 §4.4) | premenovanie je strata dát; nový obchod sa smie len pridať zvýšením verzie databázy |
+| zámok: `poznamkovnik-jadro` | `navigator.locks` | iné meno by dovolilo dve jadrá naraz (stará a nová verzia v dvoch záložkách) |
+| mená v úschove: `koren`, `zariadenie`, `zachranny-kod`, `stary_ucet`, `rodina` (spoločné zariadenie) | implementácie `Uschova` | iné meno = účet sa po aktualizácii nenájde |
+| reťazce účelu `pn1-…`, predpona QR `PN1:` | 0003 §2.1, §5.2 | zmena znamená iné kľúče a Id; nový význam dostane nový reťazec (`pn2-…`) |
+| pevné Id: `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja`; rozlíšenie `predvoleny` pre predvolený zoznam | 0001 §5 | zmena by predvolené zošity a zoznam zdvojila |
+| triedy Durable Objects `Priestor`, `Schranka`; objekt `brana`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
+
+## Čo treba overiť pred prvou inštaláciou
+
+1. `window.location.origin` v prázdnej aplikácii na Windows a na Androide je `https://tauri.localhost`.
+2. Inštalácia a aktualizácia s `productName` s diakritikou.
+3. Podadresa účtu alebo vlastná doména je určená, zapísaná v `adresy.json` aj tu a všetky adresy odpovedajú.
