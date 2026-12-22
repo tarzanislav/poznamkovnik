@@ -20,8 +20,9 @@
     <button
       class="tl nebezpecne"
       onclick={() => {
-        zavri()
+        // Najprv úkon: po zatvorení už vec, na ktorú sa otázka pýta (člen, zariadenie, fotka), obrazovka nedrží.
         ano()
+        zavri()
       }}>{tlacidlo}</button
     >
     <button class="tl tiche" onclick={zavri}>{nie ?? txt().spolocne.zrusit}</button>

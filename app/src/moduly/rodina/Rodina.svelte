@@ -180,7 +180,7 @@
 {#if zariadenie}
   {@const z = zariadenie}
   {#if z.totoZariadenie}
-    <OknoMena nadpis={txt().rodina.toto} nazov={z.nazov} zavri={() => (zariadenie = undefined)} hotovo={({ nazov }) => ((zariadenie = undefined), void skus(() => jadro().ucet.premenujZariadenie(z.id, nazov)))} />
+    <OknoMena nadpis={txt().rodina.toto} nazov={z.nazov} zavri={() => (zariadenie = undefined)} hotovo={({ nazov }) => (void skus(() => jadro().ucet.premenujZariadenie(z.id, nazov)), (zariadenie = undefined))} />
   {:else}
     <Otazka nadpis={txt().rodina.odpojitOtazka(z.nazov)} text={txt().rodina.odpojitText} tlacidlo={txt().rodina.odpojit} zavri={() => (zariadenie = undefined)} ano={() => void skus(() => jadro().ucet.zablokujZariadenie(z.id))} />
   {/if}

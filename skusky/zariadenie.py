@@ -4,6 +4,7 @@ obrazovku, tak ako ho ovláda človek. Do vnútra aplikácie sa siaha iba pri ko
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -62,6 +63,7 @@ class Zariadenie:
         self.stiahnute.mkdir(parents=True, exist_ok=True)
         if not self.kamera.exists():
             y4m(self.kamera, None)
+        self.uzke = telefon
         self.ctx: BrowserContext | None = None
         self.s: Page | None = None
         self.konzola: list[str] = []
@@ -77,7 +79,7 @@ class Zariadenie:
             str(self.profil),
             executable_path=CHROME,
             headless=True,
-            viewport={"width": 390, "height": 844} if self.telefon else {"width": 1200, "height": 850},
+            viewport={"width": 390, "height": 844} if self.uzke else {"width": 1200, "height": 850},
             has_touch=self.telefon,
             user_agent=f"{agent} zariadenie/{self.meno}",
             locale="sk-SK",
@@ -230,7 +232,7 @@ class Zariadenie:
         return "\n".join(self.editor().locator("> *").all_inner_texts())
 
     def zavri_poznamku(self) -> None:
-        if self.telefon:
+        if self.uzke:
             self.spat()
         else:
             self.s.evaluate("location.hash = '#/poznamky'")
@@ -261,7 +263,9 @@ class Zariadenie:
         )]
 
     def odskrtni(self, vec: str) -> None:
-        self.s.locator(".vec").filter(has=self.s.locator(".nazov", has_text=re.compile(f"^{re.escape(vec)}$"))).get_by_role("checkbox").click()
+        riadok = self.s.locator(".vec").filter(has=self.s.locator(".nazov", has_text=re.compile(f"^{re.escape(vec)}$"))).get_by_role("checkbox")
+        # Na telefóne prstom, na počítači myšou: pri zmene rozloženia sa správajú inak.
+        riadok.tap() if self.telefon else riadok.click()
 
     # ───────── Párovanie ─────────
 
@@ -315,9 +319,55 @@ class Zariadenie:
             obchod,
         )
 
+    def tajomstva(self) -> dict[str, bytes]:
+        """Obsah úschovy: kľúče a záchranný kód. Rozbalí ich kľúčom, ktorý z prehliadača nejde vybrať."""
+        v = self.s.evaluate(
+            """async () => {
+              const db = await new Promise((s) => { const r = indexedDB.open('poznamkovnik'); r.onsuccess = () => s(r.result) })
+              const slub = (r) => new Promise((s, z) => { r.onsuccess = () => s(r.result); r.onerror = () => z(r.error) })
+              try {
+                const o = db.transaction(['kluce']).objectStore('kluce')
+                const [mena, h] = await Promise.all([slub(o.getAllKeys()), slub(o.getAll())])
+                const kluc = h[mena.indexOf('obal-v1')]
+                const von = {}
+                for (const [i, m] of mena.entries()) {
+                  if (!String(m).startsWith('t:')) continue
+                  const b = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: h[i].iv, additionalData: new TextEncoder().encode('pn1-uschova|' + m.slice(2)) }, kluc, h[i].data)
+                  von[m.slice(2)] = [...new Uint8Array(b)]
+                }
+                return von
+              } finally { db.close() }
+            }"""
+        )
+        von = {}
+        for meno, bajty in v.items():
+            b = bytes(bajty)
+            try:
+                # Zložené tajomstvo je JSON; na hľadanie treba jeho časti.
+                for k, h in _listy(json.loads(b)):
+                    # Karta, osvedčenie a odtlačky sú verejné, server ich má mať.
+                    if re.search(r"karta|osvedcenie|odtlacok|hlava|priestor", k):
+                        continue
+                    if isinstance(h, str) and len(h) >= 40 and re.fullmatch(r"[\w+/=-]+", h):
+                        von[f"{meno}.{k}"] = base64.b64decode(h.replace("-", "+").replace("_", "/") + "=" * (-len(h) % 4))
+            except (ValueError, UnicodeDecodeError):
+                von[meno] = b
+        return von
+
     def priestory(self) -> dict[str, str]:
         """Druh priestoru → Id."""
         return {r["hodnota"]["druh"]: r["hodnota"]["priestor"] for r in self.databaza("priestory")}
+
+
+def _listy(x, cesta=""):
+    if isinstance(x, dict):
+        for k, h in x.items():
+            yield from _listy(h, f"{cesta}/{k}")
+    elif isinstance(x, list):
+        for i, h in enumerate(x):
+            yield from _listy(h, f"{cesta}/{i}")
+    else:
+        yield cesta, x
 
 
 def y4m(kam: Path, obraz: Path | None, sirka: int = 960, vyska: int = 720) -> None:

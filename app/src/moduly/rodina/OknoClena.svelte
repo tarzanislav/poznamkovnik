@@ -26,12 +26,15 @@
     e.preventDefault()
     const nove = meno.trim()
     if (!nove) return
+    // Po zatvorení okna už `clen` nie je; všetko z neho treba mať odložené.
+    const { id, somToJa, meno: povodneMeno, farba: povodnaFarba, rola: povodnaRola } = clen
+    const novaRola = rola as (typeof ROLY)[number]
+    const zmena = { ...(nove !== povodneMeno ? { meno: nove } : {}), ...(farba !== povodnaFarba ? { farba } : {}) }
     zavri()
-    const zmena = { ...(nove !== clen.meno ? { meno: nove } : {}), ...(farba !== clen.farba ? { farba } : {}) }
-    if (Object.keys(zmena).length > 0) await skus(() => (clen.somToJa ? jadro().ucet.upravProfil(zmena) : jadro().rodina.upravClena(clen.id, zmena)))
-    if (rola === clen.rola) return
+    if (Object.keys(zmena).length > 0) await skus(() => (somToJa ? jadro().ucet.upravProfil(zmena) : jadro().rodina.upravClena(id, zmena)))
+    if (novaRola === povodnaRola) return
     try {
-      await jadro().rodina.zmenRolu(clen.id, rola as (typeof ROLY)[number])
+      await jadro().rodina.zmenRolu(id, novaRola)
     } catch (chyba) {
       oznamChybu(kodChyby(chyba) === 'bez_prava' ? txt().rodina.odistPosledny : undefined)
     }
