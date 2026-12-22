@@ -75,7 +75,7 @@ jobs:
         run: |
           mkdir -p gen/android/app/src/main/assets
           node nastroje/nastavenie.mjs --skuska > "$RUNNER_TEMP/nastavenie.json"
-          tauri android build --ci --apk --target aarch64 --target armv7 --config "$RUNNER_TEMP/nastavenie.json" -- --locked
+          bash nastroje/zostav.sh --ci --apk --target aarch64 --target armv7 --config "$RUNNER_TEMP/nastavenie.json" -- --locked
 
       - name: Podpis kľúčom z tohto behu
         run: |
@@ -144,7 +144,7 @@ jobs:
           node nastroje/nastavenie.mjs --skuska > "$RUNNER_TEMP/nastavenie.json"
           vystup=gen/android/app/build/outputs/apk
           postav() {
-            tauri android build --ci --debug --apk --target x86_64 --config "$RUNNER_TEMP/nastavenie.json" "${@:2}" -- --locked
+            bash nastroje/zostav.sh --ci --debug --apk --target x86_64 --config "$RUNNER_TEMP/nastavenie.json" "${@:2}" -- --locked
             cp "$(find "$vystup" -name '*debug.apk')" "$RUNNER_TEMP/$1.apk"
           }
           postav stara
