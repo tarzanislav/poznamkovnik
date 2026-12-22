@@ -1,1 +1,16 @@
-{ "extends": "../tsconfig.base.json", "compilerOptions": { "lib": ["ES2023"], "types": [] }, "include": ["src"] }
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "@cloudflare/workers-types"
+    ],
+    "resolveJsonModule": true
+  },
+  "include": [
+    "src",
+    "test/worker-skusobny.ts"
+  ]
+}

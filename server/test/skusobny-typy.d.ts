@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+export interface MoznostiServera {
+  /** Nastavenia z wrangler.jsonc, ktoré má test zmeniť, napr. `{ RIADKY_MAX: '1000' }`. */
+  readonly nastavenia?: Readonly<Record<string, string>>
+}
+
+/** Skutočný Worker v miestnom workerd (Miniflare). `priestor` je všade Id ako 32 znakov hex. */
+export interface SkusobnyServer {
+  /** Napr. `http://127.0.0.1:41235` – hodnota pre `MoznostiJadra.server`. */
+  readonly url: string
+  /** O koľko sú hodiny servera pred skutočným časom. */
+  posunHodiny(ms: number): Promise<void>
+  /** Zavolá budík priestoru (trvalé zmazanie); vráti čas, na ktorý bol nastavený. */
+  budik(priestor: string): Promise<number | null>
+  /** Uspí objekt ako Cloudflare: pamäť sa stratí, spojenia ostanú (V6). */
+  uspi(priestor: string): Promise<void>
+  /** Výpadok: objekt sa reštartuje a všetky jeho spojenia sa prerušia. Uložené dáta ostanú. */
+  prerus(priestor: string): Promise<void>
+  /** Strata servera: zmaže úložisko priestoru a preruší spojenia (S14). */
+  zabudni(priestor: string): Promise<void>
+  /** Vyčerpaný denný limit bezplatného plánu: každý zápis do priestorov zlyhá ako v Cloudflare. */
+  dennyLimit(zapnuty: boolean): Promise<void>
+  /** Príkaz SQL priamo v úložisku priestoru (kontrola aj poškodenie dát); bajty vráti ako `{ hex }`. */
+  sql<R = Record<string, unknown>>(priestor: string, prikaz: string, ...hodnoty: (string | number | null)[]): Promise<R[]>
+  /** To isté v objekte triedy `Schranka` (`brana`, `z:<id>`). */
+  sqlSchranky<R = Record<string, unknown>>(meno: string, prikaz: string, ...hodnoty: (string | number | null)[]): Promise<R[]>
+  /** Počítadlá od spustenia: zapísané riadky vo všetkých priestoroch a počet vytvorení objektu `Priestor`. */
+  stav(): Promise<{ readonly zapisane: number; readonly instancie: number }>
+  zastav(): Promise<void>
+}
+
+export declare function spustiSkusobnyServer(moznosti?: MoznostiServera): Promise<SkusobnyServer>
