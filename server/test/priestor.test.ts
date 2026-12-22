@@ -37,6 +37,10 @@ async function pridajZaznam(s: Spojenie, r: Rodina, zaznam: Uint8Array<ArrayBuff
   r.retaz.push(zaznam)
 }
 
+/** Odpoveď na `daj` príde až po odpovediach na všetko, čo spojenie poslalo predtým. */
+const spracovane = (...spojenia: Spojenie[]) => Promise.all(spojenia.map((s) => s.daj(0)))
+const chybyOd = (s: Spojenie, kod: string) => s.prijate.filter((m) => m.typ === 'chyba' && m.kod === kod)
+
 describe('prihlásenie a založenie', () => {
   it('súkromný priestor sa založí, znova prihlási a druhé zariadenie sa ohlási prvému', async () => {
     const { ucet, z, p, s, vitaj } = await novyUcet()
@@ -397,12 +401,12 @@ describe('limity', () => {
     const pred = await sucet()
     for (let i = 0; i < 3; i++) {
       await s.posliObalky(0, ...Array.from({ length: 70 }, () => z.obalka(p)))
-      await chvilu(100)
+      await spracovane(s) // aj hlásenie bráne
       await server.uspi(p)
       await server.posunHodiny((i + 1) * 61_000)
     }
     await s.posliObalky(0, z.obalka(p))
-    await chvilu(200)
+    await spracovane(s)
     await server.posunHodiny(0)
     expect(await sucet()).toBeGreaterThanOrEqual(pred + 200)
   })
@@ -528,8 +532,9 @@ describe('rodina', () => {
     const { s: sd2 } = await prihlas(url, zd, r.id)
     sh.posli({ typ: 'clenstvo', n: 4, zaznam: r.zaznam(H, { ukon: 'zmen_rolu', clen: C.clen, rola: 'dospely' }) })
     sd2.posli({ typ: 'clenstvo', n: 4, zaznam: r.zaznam(D, { ukon: 'odober', clen: C.clen }) })
-    const [a, c] = await Promise.all([sh, sd2].map((s) => Promise.race([s.chyba(3_000).catch(() => undefined), chvilu(1_000)])))
-    expect([a, c].filter((x) => x?.kod === 'clenstvo')).toHaveLength(1)
+    await spracovane(sh, sd2)
+    expect([sh, sd2].flatMap((s) => chybyOd(s, 'clenstvo'))).toHaveLength(1)
+    sh.prijate.length = 0
     sh.posli({ typ: 'daj_clenstvo', od: 4 })
     const { zaznamy } = await sh.cakaj('zaznamy')
     expect(zaznamy).toHaveLength(1)
@@ -540,8 +545,8 @@ describe('rodina', () => {
     }
     await sh.cakaj('nova_epocha')
     await sd2.cakaj('nova_epocha')
-    await chvilu(200)
-    const chyby = [...sh.prijate, ...sd2.prijate].filter((m) => m.typ === 'chyba' && m.kod === 'epocha')
+    await spracovane(sh, sd2)
+    const chyby = [sh, sd2].flatMap((s) => chybyOd(s, 'epocha'))
     expect(chyby).toHaveLength(1)
     expect(await server.sql(r.id, 'SELECT DISTINCT epocha FROM kluce')).toEqual([{ epocha: 1 }])
   })
@@ -631,7 +636,7 @@ describe('rodina', () => {
     })
     await sh.cakaj('nova_epocha')
     await sh.posliObalky(0, zh.obalka(r.id, { epocha: 1 }))
-    await chvilu(500)
+    await spracovane(sh, sd)
     const epochy = (await sh.daj(0)).obalky.map((o) => dekodujObalku(o).epocha)
     const prvaNova = epochy.indexOf(1)
     expect(prvaNova).toBeGreaterThan(0)
