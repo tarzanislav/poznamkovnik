@@ -115,6 +115,8 @@ Ak je tam ❌ pri „jurisdikcii EÚ“, nič sa nestalo, len treba upraviť ná
 - **Kľúč sa niekomu dostal do rúk:** Cloudflare → **Account API tokens** → pri kľúči zmazať (**Delete**), potom zopakovať časť C.
 - **Vrátiť predošlú verziu:** Cloudflare → **Workers & Pages** → príslušná časť → **Deployments** → predošlá verzia → **Rollback**.
 
+Čo robiť, keď aplikácia hlási plný server, je v [samostatnom postupe](plny-server.md).
+
 ## Čo si zapísať
 
 - názov nového účtu Cloudflare a zvolenú podadresu,

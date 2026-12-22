@@ -435,7 +435,7 @@ describe('limity', () => {
     await server.uspi(priestor)
   }
 
-  it('V14 (server) nad plnou kvótou je pre náhrobky len malá rezerva a správa rodiny ide ďalej', async () => {
+  it('V14 nad plnou kvótou je pre náhrobky len malá rezerva a správa rodiny ide ďalej', async () => {
     const H = new Ucet()
     const r = new Rodina(H)
     const z = H.zariadenie()
@@ -467,7 +467,7 @@ describe('limity', () => {
     expect((await s.cakaj('nova_epocha')).epocha).toBe(1)
   }, 60_000)
 
-  it('V14 (server) po zastavení služby prejdú náhrobky a správa rodiny len do malej rezervy, ráno všetko', async () => {
+  it('V14 po zastavení služby prejdú náhrobky a správa rodiny len do malej rezervy, ráno všetko', async () => {
     const { H, D, r, zh, sh } = await novaRodina()
     await sh.posliObalky(0, ...Array.from({ length: 10 }, () => zh.obalka(r.id)))
     const polnoc = (Math.floor(Date.now() / DEN) + 1) * DEN
@@ -509,7 +509,7 @@ describe('limity', () => {
     await server.posunHodiny(0)
   }, 60_000)
 
-  it('V14 (server) jeden priestor nezapíše za deň viac než svoj podiel a ostatných nezastaví', async () => {
+  it('V14 jeden priestor nezapíše za deň viac než svoj podiel a ostatných nezastaví', async () => {
     const { z, p, s } = await novyUcet()
     await dnesZapisane(p, 4_990)
     const { vysledky } = await s.posliObalky(0, ...Array.from({ length: 20 }, () => z.obalka(p)))
@@ -526,7 +526,7 @@ describe('limity', () => {
     await server.posunHodiny(0)
   })
 
-  it('V14 (server) balík, ktorý člen už má, sa znova nezapíše; priveľa balíkov ani správ neprejde', async () => {
+  it('V14 balík, ktorý člen už má, sa znova nezapíše; priveľa balíkov ani správ neprejde', async () => {
     const { H, D, r, sh, sd } = await novaRodina()
     const riadkov = async () => (await server.stav()).zapisane
     const odovzdaj = (baliky: Uint8Array[]) => sh.posli({ typ: 'odovzdaj_okruh', okruh: 1, pre: D.clen, baliky })
@@ -552,7 +552,7 @@ describe('limity', () => {
     expect(ch.skus_po! - Date.now()).toBeLessThanOrEqual(60_000)
   }, 30_000)
 
-  it('V15 (server) cudzie neprihlásené spojenia nevezmú miesto členovi', async () => {
+  it('V15 cudzie neprihlásené spojenia nevezmú miesto členovi', async () => {
     const { ucet, z, p, s } = await novyUcet()
     const cudzie: Spojenie[] = []
     for (let i = 0; i < 100; i++) cudzie.push(await Spojenie.otvor(url, p, '198.51.100.9'))
@@ -573,7 +573,7 @@ describe('limity', () => {
     for (const c of cudzie) void c.zavri()
   }, 60_000)
 
-  it('V16 (server) strop účtov: prázdne a dávno opustené priestory miesto nezaberajú', async () => {
+  it('V16 strop účtov: prázdne a dávno opustené priestory miesto nezaberajú', async () => {
     const maly = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '5' } })
     try {
       const skus = async (adresa?: string) => {

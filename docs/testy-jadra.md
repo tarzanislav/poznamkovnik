@@ -18,7 +18,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | Brána | Testy |
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
-| **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13, P17; R1–R6, R8, R9, R20, R21, R23, R24; V3, V6, V7, V9–V12 |
+| **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13, P17; R1–R6, R8, R9, R20, R21, R23, R24; V3, V6, V7, V9–V12, V14–V16 |
 | **D** (pred odovzdaním rodine) | S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22; V5 (vypnuté prílohy), V8, V13 |
 | neskôr | S7 (od druhého vydania); V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -171,6 +171,9 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | V11 | Limit za minútu: klient pošle 300 obálok naraz (zlúčenie účtu). | Server vráti `pomalsie { skus_po }`; klient počká a všetkých 300 dorazí bez zásahu. | – | hotovy |
 | V13 | **Denný rozpočet riadkov:** `brana` má hranicu nastavenú na 1 000; priestory zapíšu 1 500 obálok. | Po prekročení hranice (s presnosťou 200 riadkov na priestor) `posli` vracia `preplnene { skus_po }` s polnocou UTC; náhrobok server prijme; po zmene dňa `posli` prechádza. | – | hotovy |
 | V12 | Súbeh na serveri: 200 obálok starej epochy a správa `epocha` naraz. | Žiadna obálka starej epochy nemá `por` vyššie než prvá obálka novej epochy. | P1 | hotovy |
+| V14 | **Rezervy a denný podiel:** (a) pri plnej kvóte rodiny posielaj najväčšie náhrobky, potom odober člena a vymeň kľúč; (b) po zastavení služby posielaj náhrobky a zmeny rolí; (c) priestor, ktorý dnes zapísal skoro celý svoj podiel, pošle ďalšie zmeny; (d) ten istý balík kľúča 50-krát, viac balíkov, než je epoch alebo členov, a 130 správ za minútu. | (a) náhrobky prejdú, rad prekročí kvótu len o rezervu, odobratie aj nový kľúč prejdú; (b) najviac 200 riadkov náhrobkov a 200 ďalších správy rodiny, potom `preplnene` s polnocou UTC a po nej ide všetko; (c) `preplnene`, iný účet píše ďalej, nový deň má nový podiel; (d) žiadny riadok navyše, `nespravne`, `pomalsie`. | kontrola kódu, 5 | hotovy |
+| V15 | **Cudzie spojenia:** 100 spojení, ktoré sa neprihlásia, a potom člen. | Člen sa prihlási a píše, prihlásení ostávajú; vytlačené spojenie sa už neprihlási. | kontrola kódu, 6 | hotovy |
+| V16 | **Strop účtov:** priestory bez zápisu, priestory so zápismi, zmazaný účet, 100 dní ticha (strop 5). | Prázdne uvoľnia miesto po dvoch dňoch, píšuce ho držia, zmazaný ho uvoľní hneď, opustené po 90 dňoch; ich obálky na serveri ostanú. | kontrola kódu, 7 | hotovy |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 
