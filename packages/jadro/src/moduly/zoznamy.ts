@@ -352,7 +352,9 @@ export class ZoznamyJadra implements Zoznamy {
   /** Položky zo zálohy s pôvodnými Id; ktoré v zozname už sú, preskočí. Vráti počet pridaných. */
   async dovezPolozky(zoznam: Id, polozky: readonly Polozka[]): Promise<number> {
     overVelkost(polozky)
-    if (polozky.length === 0) return 0
+    // Opakovaný dovoz nesmie zoznam ani označiť za zmenený.
+    const maju = new Set((await this.polozky(zoznam).pripravene()).map((p) => p.id))
+    if (polozky.every((p) => maju.has(p.id))) return 0
     return this.hlavicky.zmenPolozky(zoznam, 'dovoz', (l) => {
       let pridane = 0
       for (const p of polozky) {

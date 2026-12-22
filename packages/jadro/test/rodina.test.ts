@@ -71,8 +71,8 @@ describe('rodina, roly a kľúče', () => {
     expect(a.udalost('novy_clen')).toEqual([])
   })
 
-  // R2 v tabuľke hovorí o rozpočte a zdraví, tie prídu neskôr; vlastnosť okruhu sa dá overiť už na poznámkach.
-  test('dieťa a spoločné zariadenie nemajú z okruhu dospelých nič', async () => {
+  // Rozpočet a zdravie prídu neskôr; vlastnosť okruhu sa dá overiť už na poznámkach.
+  test('R2 (časť) dieťa a spoločné zariadenie nemajú z okruhu dospelých nič', async () => {
     const { s, a, b, d, t, r } = await rodina({ b: 'dospely', d: 'dieta', t: 'zariadenie' })
     const p = await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'prekvapenie', text: 'bicykel' }, { okruh: 'dospeli' }))
     await zosynchronizovane(a, b, d, t)
@@ -443,8 +443,8 @@ describe('rodina, roly a kľúče', () => {
     expect(await mena(a)).toEqual(['dospelým', 'spoločná'])
   })
 
-  // R15 v tabuľke hovorí o pripomienke, tá príde neskôr; rovnaké pravidlo platí pre zoznam.
-  test('pridelenie zoznamu', async () => {
+  // Pripomienky prídu neskôr; rovnaké pravidlo platí pre zoznam.
+  test('R15 (časť) pridelenie zoznamu', async () => {
     const { a, b, c } = await rodina({ b: 'dospely', c: 'dospely' })
     const l = await pockaj(rodinny(a).zoznamy.hlavicky.pridaj({ nazov: 'Drogéria', triedenie: 'rucne' }))
     await pockaj(rodinny(a).zoznamy.hlavicky.pridel(l.id, idClena(b)))
@@ -650,8 +650,8 @@ describe('rodina, roly a kľúče', () => {
     expect(() => podvrhnuta(d, { priestor: r, dok: p.id, okruh: 0, epocha: 0, kluc, druh: 3, hned: true })).toThrow()
   })
 
-  // S21 v tabuľke má aj jedálniček, alergény a recepty; časti (c) a (e) a rovnaké pravidlo nad tým, čo je v prvej verzii.
-  test('súbežné vnorené údaje ostanú obe', async () => {
+  // Jedálniček, alergény a recepty prídu neskôr; tu sú časti (c), (e) a to isté pravidlo nad tým, čo je v prvej verzii.
+  test('S21 (časť) súbežné vnorené údaje ostanú obe', async () => {
     const { a, b, r } = await rodina({ b: 'dospely' })
     const p = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'fotky' }))
     const l = rodinny(a).zoznamy.predvoleny.hodnota()
