@@ -233,8 +233,11 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
     if (n.ano(0.001)) {
       // Otvorenie celej databázy by pri preťaženom úložisku trvalo minúty; skúša sa tu pád, nie štart.
       if (plan !== undefined) plan.ulozisko = RYCHLOSTI.bezne
-      await pockaj(x.jadro.spravca.vyprazdni())
-      await dobehni()
+      // Raz spadne v pokoji, raz uprostred rozrobených zápisov.
+      if (n.ano()) {
+        await pockaj(x.jadro.spravca.vyprazdni())
+        await dobehni()
+      }
       mrtve.add(x.jadro)
       x.zabi()
       await x.znova()
@@ -247,10 +250,13 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   // Dobiehanie na preťaženom zariadení: spojenie vyprší skôr, než sa dávka uloží.
   if (plan !== undefined) plan.ulozisko = RYCHLOSTI[plan.nahoda.vyber(['pomale', 'pretazene'] as const)]
   for (const x of z) x.zapniSiet()
-  // Sieť vyššie správy aj ticho strácala; čo sa stratilo ako posledné, zistí až návrat aplikácie do popredia.
-  await posun(11_000)
-  for (const x of z) x.jadro.synchronizacia.teraz()
-  await posun(5000)
+  // Sieť vyššie správy aj ticho strácala. Čo sa stratilo ako posledné, zistí návrat aplikácie do popredia,
+  // a keď sa jej nikto nedotkne, do štvrťhodiny ona sama.
+  if (semienko % 2 === 0) {
+    await posun(11_000)
+    for (const x of z) x.jadro.synchronizacia.teraz()
+    await posun(5000)
+  } else await posun(16 * 60_000, 1000)
   // Po toľkých výpadkoch mohol zasiahnuť strop spojení za hodinu. Krok musí byť oveľa kratší než čas
   // na odpoveď servera, inak by vypršal skôr, než dobehne úložisko.
   for (let i = 0; i < 40 && z.some((x) => x.stavSync.stav !== 'synchronizovane' || x.stavSync.caka > 0); i++) await posun(100_000, 1000)
@@ -295,19 +301,17 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
 describe('náhodné zbiehanie', () => {
   const premenne = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
   const od = Number(premenne['SEMIENKO'] ?? 1)
-  // Všetkých 50 semienok trvá asi štvrť hodiny; bežné spustenie berie prvé dve, celok `SEMIENOK=50`.
+  // Bežné spustenie berie prvé dve semienka, celok `SEMIENOK=50`. `PLAN` vyberie jediný spôsob behu.
   const pocet = Number(premenne['SEMIENOK'] ?? 2)
   const plan = premenne['PLAN']
   for (let i = od; i < od + pocet; i++) {
     for (const kolko of [2, 4] as const) {
-      if (plan !== 'riadeny') test(`S2 náhodné zbiehanie: ${kolko} zariadenia, semienko ${i}`, () => skuska(i, kolko), 900_000)
+      const popis = `${kolko} zariadenia, semienko ${i}`
+      // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
+      if (plan === undefined || plan === 'povodny') test(`S2 náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
-      if (plan !== 'povodny') {
-        test(`S2 náhodné zbiehanie, riadené plánovanie: ${kolko} zariadenia, semienko ${i}`, () => riadene(i * 10 + kolko, async (p) => {
-          await skuska(i, kolko, p, Boolean(premenne['ZLYHANIA']))
-          if (premenne['STOPA']) console.log('KROKOV', i, kolko, p.krokov, p.teraz)
-        }), 900_000)
-      }
+      if (plan === undefined || plan === 'riadeny') test(`S2 náhodné zbiehanie, riadené plánovanie: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p)), 900_000)
+      if (plan === undefined || plan === 'zlyhania') test(`S2 náhodné zbiehanie, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true)), 900_000)
     }
   }
 })
