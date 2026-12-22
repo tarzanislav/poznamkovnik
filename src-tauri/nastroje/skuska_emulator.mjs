@@ -62,7 +62,7 @@ async function pripoj() {
   await posli('Runtime.enable')
   await posli('Log.enable')
   const vyhodnot = async (expression) => {
-    const { result } = await posli('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    const { result } = await posli('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
     if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails.exception ?? result.exceptionDetails.text))
     return result.result.value
   }
@@ -114,11 +114,24 @@ over(info?.zariadenie && info.verzia.endsWith('-skuska'), `informácie ${JSON.st
 over(JSON.stringify((await s.volaj('plugin:obal|aktualizacia_zisti')).ok) === '{}', 'skúšobná zostava sa neaktualizuje')
 
 // ── tlačidlo späť ──
+// WebView preskakuje kroky histórie, ktoré vznikli bez dotyku človeka; vyhodnot() preto dotyk hlási.
 await s.vyhodnot(`(history.pushState({ skuska: 1 }, ''), true)`)
 await pockaj(500)
 shell('input keyevent 4')
 await pockaj(1500)
-over((await s.vyhodnot(`history.state?.skuska !== 1`)) && shell('dumpsys activity activities').includes(`ResumedActivity: ActivityRecord`) && shell('dumpsys window').match(/mCurrentFocus=.*/)?.[0].includes(ID), 'späť sa vráti v histórii a aplikáciu nezavrie')
+const popredie = () => shell('dumpsys activity activities').match(/ResumedActivity:? .*/)?.[0] ?? ''
+const spat = { stav: await s.vyhodnot('JSON.stringify(history.state)'), popredie: popredie() }
+over(!spat.stav?.includes('skuska') && spat.popredie.includes(ID), `späť sa vráti v histórii a aplikáciu nezavrie ${JSON.stringify(spat)}`)
+
+// ── klávesnica nesmie zakryť písanie ──
+shell('settings put secure show_ime_with_hard_keyboard 1')
+const pred = await s.vyhodnot(`(() => { const p = document.createElement('input'); p.id = 'skuska-pole'
+  p.style.cssText = 'position:fixed;bottom:0;left:0;z-index:9999'; document.body.append(p); p.focus(); return innerHeight })()`)
+await pockaj(4000)
+const po = await s.vyhodnot(`({ vyska: innerHeight, spodok: document.getElementById('skuska-pole').getBoundingClientRect().bottom })`)
+over(po.vyska < pred - 100 && po.spodok <= po.vyska + 1, `stránka sa zmenší nad klávesnicu (${pred} → ${po.vyska})`)
+await s.vyhodnot(`(document.getElementById('skuska-pole').remove(), true)`)
+await pockaj(1500)
 
 // ── zdieľanie do bežiacej aplikácie ──
 const ZDIELANE = 'Kúpiť-mlieko-zo-zdieľania'
