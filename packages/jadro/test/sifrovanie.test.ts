@@ -335,7 +335,7 @@ describe('šifrovanie', () => {
       zmazPriestor: textZmazPriestor({ priestor, cas: 5 }),
       priloha: textPrilohy(priestor, ZA.id, 100, 5),
       zachranaPrepis: textZachranaPrepis(ZA.id, hlava, 5),
-      autor: textPoziadavky(nonce, { ukon: 'zmaz', id: ZA.id }),
+      autor: textPoziadavky(nonce, { ukon: 'zmaz', ids: [ZA.id] }),
     }
     const mena = Object.keys(texty)
     expect(mena).toHaveLength(12)

@@ -143,26 +143,22 @@ export type PoziadavkaAutora =
   /** Všetko, čo na serveri je; obsah len pri odkazoch, ktoré ešte nemám. */
   | { readonly ukon: 'vyber'; readonly mam: readonly IdHex[] }
   | { readonly ukon: 'odpovedz'; readonly id: IdHex; readonly zapecatene: Bajty }
-  /** Vybavený alebo zmazaný odkaz. Odpoveď, ktorú si človek ešte neprevzal, ostáva. */
-  | { readonly ukon: 'zmaz'; readonly id: IdHex }
+  /** Vybavené alebo zmazané odkazy. Odpoveď, ktorú si človek ešte neprevzal, ostáva. */
+  | { readonly ukon: 'zmaz'; readonly ids: readonly IdHex[] }
 
 const UKON = { vyber: 1, odpovedz: 2, zmaz: 3 } as const
-/** Id, ktoré autor už má; o niečo viac, než sa na server zmestí, lebo si pamätá aj čerstvo zmazané. */
-const MAM_NAJVIAC = 2 * LIMITY_ODKAZOV.pocet
-export const NAJVACSIA_POZIADAVKA = 1 + DLZKA_NONCE_VYZVY + 1 + Math.max(16 + 4 + LIMITY_ODKAZOV.velkosti[2], MAM_NAJVIAC * 16) + DLZKA_PODPISU
+const ID_NAJVIAC = LIMITY_ODKAZOV.pocet
+export const NAJVACSIA_POZIADAVKA = 1 + DLZKA_NONCE_VYZVY + 1 + Math.max(16 + 4 + LIMITY_ODKAZOV.velkosti[2], ID_NAJVIAC * 16) + DLZKA_PODPISU
 
 function teloPoziadavky(nonce: Uint8Array, p: PoziadavkaAutora): Bajty {
   const z = new Zapisovac().u8(VERZIA).pevne(nonce, DLZKA_NONCE_VYZVY).u8(UKON[p.ukon])
-  if (p.ukon === 'vyber') {
-    if (p.mam.length > MAM_NAJVIAC) throw poskodene('počet odkazov')
-    for (const id of p.mam) z.id(id)
-  } else {
-    z.id(p.id)
-    if (p.ukon === 'odpovedz') {
-      if (!maPevnuVelkost(p.zapecatene)) throw poskodene('veľkosť odpovede')
-      z.premenne(p.zapecatene)
-    }
+  if (p.ukon === 'odpovedz') {
+    if (!maPevnuVelkost(p.zapecatene)) throw poskodene('veľkosť odpovede')
+    return z.id(p.id).premenne(p.zapecatene).hotovo()
   }
+  const ids = p.ukon === 'vyber' ? p.mam : p.ids
+  if (ids.length > ID_NAJVIAC) throw poskodene('počet odkazov')
+  for (const id of ids) z.id(id)
   return z.hotovo()
 }
 
@@ -180,14 +176,15 @@ export function dekodujPoziadavku(bajty: Uint8Array): { readonly nonce: Bajty; r
   const nonce = c.pevne(DLZKA_NONCE_VYZVY)
   const ukon = c.u8()
   let p: PoziadavkaAutora
-  if (ukon === UKON.vyber) {
-    const mam: IdHex[] = []
-    while (c.zostava > 0) mam.push(c.id())
-    if (mam.length > MAM_NAJVIAC) throw poskodene('počet odkazov')
-    p = { ukon: 'vyber', mam }
-  } else if (ukon === UKON.odpovedz) p = { ukon: 'odpovedz', id: c.id(), zapecatene: balik(c) }
-  else if (ukon === UKON.zmaz) p = { ukon: 'zmaz', id: c.id() }
-  else throw poskodene('úkon')
+  if (ukon === UKON.odpovedz) p = { ukon: 'odpovedz', id: c.id(), zapecatene: balik(c) }
+  else {
+    const ids: IdHex[] = []
+    while (c.zostava > 0) ids.push(c.id())
+    if (ids.length > ID_NAJVIAC) throw poskodene('počet odkazov')
+    if (ukon === UKON.vyber) p = { ukon: 'vyber', mam: ids }
+    else if (ukon === UKON.zmaz) p = { ukon: 'zmaz', ids }
+    else throw poskodene('úkon')
+  }
   c.koniec()
   return { nonce, p, text: spoj(textNaBajty(UCEL.autor), telo), podpis: Uint8Array.from(bajty.subarray(telo.length)) }
 }

@@ -69,7 +69,7 @@ describe('odkazy autorovi', () => {
     const o = novyOdkaz()
     await odosli(o)
     const odpoved = b(randomBytes(MALY))
-    const poziadavky: PoziadavkaAutora[] = [{ ukon: 'vyber', mam: [] }, { ukon: 'odpovedz', id: o.id, zapecatene: odpoved }, { ukon: 'zmaz', id: o.id }]
+    const poziadavky: PoziadavkaAutora[] = [{ ukon: 'vyber', mam: [] }, { ukon: 'odpovedz', id: o.id, zapecatene: odpoved }, { ukon: 'zmaz', ids: [o.id] }]
     const pred = await riadky('*')
     for (const p of poziadavky) {
       expect((await autor(p, new Kluc())).status, p.ukon).toBe(403)
@@ -90,14 +90,14 @@ describe('odkazy autorovi', () => {
     expect(await riadky('*')).toEqual(pred)
 
     // Zachytená platná požiadavka druhý raz neprejde, hoci by mala čo urobiť.
-    const zmaz = await podpisana({ ukon: 'zmaz', id: o.id })
+    const zmaz = await podpisana({ ukon: 'zmaz', ids: [o.id] })
     expect((await posli('autor', zmaz)).status).toBe(204)
     expect(await odosli(o)).toBe(204)
     expect((await posli('autor', zmaz)).status).toBe(401)
     expect(await riadky()).toEqual([{ id: o.id }])
-    expect((await autor({ ukon: 'zmaz', id: o.id })).status).toBe(204)
+    expect((await autor({ ukon: 'zmaz', ids: [o.id] })).status).toBe(204)
     expect(await riadky()).toEqual([])
-    expect((await autor({ ukon: 'zmaz', id: o.id })).status).toBe(404)
+    expect((await autor({ ukon: 'odpovedz', id: o.id, zapecatene: odpoved })).status).toBe(404)
   })
 
   it('O3 (server) odpoveď vydá len za tajomstvo a zmaže ju až po potvrdení', async () => {
@@ -115,7 +115,7 @@ describe('odkazy autorovi', () => {
     expect(await odpovede(o)).toEqual([druha])
     expect(await odpovede(o)).toEqual([druha])
     // Vybavený odkaz zmizne autorovi hneď, odpoveď na človeka počká.
-    expect((await autor({ ukon: 'zmaz', id: o.id })).status).toBe(204)
+    expect((await autor({ ukon: 'zmaz', ids: [o.id] })).status).toBe(204)
     expect((await vyber()).map((x) => x.id)).toEqual([iny.id])
     expect(await odpovede(o)).toEqual([druha])
     expect(await prevezmi({ ...o, tajomstvo: b(randomBytes(32)) })).toBe(204)
@@ -242,7 +242,7 @@ describe('stropy odkazov', () => {
     await server.sqlSchranky('odkazy', "UPDATE pocitadla SET hodnota = ? WHERE k = 'odkazy'", LIMITY_ODKAZOV.riadkovZaDen)
     const uvolnit = (await vyber())[0]!.id
     expect((await autor({ ukon: 'odpovedz', id: uvolnit, zapecatene: b(randomBytes(MALY)) })).status).toBe(204)
-    expect((await autor({ ukon: 'zmaz', id: uvolnit })).status).toBe(204)
+    expect((await autor({ ukon: 'zmaz', ids: [uvolnit] })).status).toBe(204)
     expect(await odosli(novyOdkaz())).toBe(503)
 
     // Synchronizácia ide ďalej: nový účet, zmena aj záchranná záloha.

@@ -136,14 +136,16 @@ export class UlozisteOdkazov {
     if (vydana === undefined || teraz() >= vydana + LIMITY_ODKAZOV.vyzvaPlati) return { stav: 401 }
     this.tabulka()
     if (p.ukon === 'vyber') return { stav: 200, telo: kodujVyber(this.vyber(new Set(p.mam))) }
-    const r = this.sql.exec<Riadok>('SELECT * FROM odkazy WHERE id = ? AND length(data) > 0', p.id).toArray()[0]
-    if (!r) return { stav: 404 }
     this.sucet = undefined
     if (p.ukon === 'zmaz') {
-      if (r.odpoved) this.sql.exec("UPDATE odkazy SET data = x'' WHERE id = ?", p.id)
-      else this.sql.exec('DELETE FROM odkazy WHERE id = ?', p.id)
+      for (const id of p.ids) {
+        this.sql.exec('DELETE FROM odkazy WHERE id = ? AND odpoved IS NULL', id)
+        this.sql.exec("UPDATE odkazy SET data = x'' WHERE id = ? AND length(data) > 0", id)
+      }
       return { stav: 204 }
     }
+    const r = this.sql.exec<Riadok>('SELECT * FROM odkazy WHERE id = ? AND length(data) > 0', p.id).toArray()[0]
+    if (!r) return { stav: 404 }
     // Odpoveď, ktorú si človek už prevzal, sa nedá zmeniť: jeho aplikácia sa už nepýta.
     if (r.odpovedane && !r.odpoved) return { stav: 409 }
     this.sql.exec('UPDATE odkazy SET odpoved = ?, odpovedane = 1, maze = ? WHERE id = ?', p.zapecatene, teraz() + LIMITY_ODKAZOV.drzi, p.id)
