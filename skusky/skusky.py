@@ -2,8 +2,8 @@
 """Skúšky celku: aplikácia v skutočnom prehliadači, skutočný server v miestnom workerd a viac
 zariadení naraz, ovládaných cez obrazovku. Spúšťa sa len ručne a miestne, nie v CI:
 
-    python3 skusky/skusky.py            všetko
-    python3 skusky/skusky.py a c f      len vybrané časti
+    python3 skusky/skusky.py            všetko (asi pol hodiny, najdlhšie trvá e2)
+    python3 skusky/skusky.py a c f2     len vybrané časti
 
 Potrebuje /usr/bin/google-chrome a Python s balíkmi playwright a pillow (do projektu nepatria)."""
 
@@ -677,8 +677,9 @@ def skuska_f2(s: Skuska) -> None:
     server("dennyLimit", True)
     for i in range(3):
         a.rychly_zapis(f"Cez limit {i}")
-    a.s.get_by_label(re.compile("Server je dnes plný")).wait_for(timeout=60_000)
-    a.s.get_by_label(re.compile("Server je dnes plný")).click()
+    stav = a.s.get_by_role("button", name=re.compile("Server je dnes plný")).first
+    stav.wait_for(timeout=60_000)
+    stav.click()
     veta = a.s.locator(".vysvetlenie .hlavna").inner_text()
     s.over(re.search(r"Zmeny sú v zariadení a odošlú sa v noci po \d{1,2}[:.]\d{2}", veta), f"aplikácia povie, čo sa deje: „{veta}“")
     a.zavri_okno()
@@ -1167,10 +1168,9 @@ def skuska_l(s: Skuska) -> None:
     s.bez_chyb()
 
 
-CASTI = {
-    "a": [skuska_a], "b": [skuska_b, skuska_b2], "c": [skuska_c], "d": [skuska_d], "e": [skuska_e, skuska_e2], "f": [skuska_f, skuska_f2],
-    "g": [skuska_g], "h": [skuska_h], "i": [skuska_i], "j": [skuska_j], "k": [skuska_k], "l": [skuska_l],
-}
+CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
+    skuska_a, skuska_b, skuska_b2, skuska_c, skuska_d, skuska_e, skuska_e2, skuska_f, skuska_f2, skuska_g, skuska_h, skuska_i, skuska_j, skuska_k, skuska_l,
+)}
 ZOSTAVA = Path()
 
 
@@ -1185,7 +1185,7 @@ def main() -> int:
     try:
         assert sluzby.stdout.readline().strip() == "pripravené", "služby sa nespustili"
         with sync_playwright() as pw:
-            for f in [f for c in vybrane for f in CASTI.get(c) or [globals()[f"skuska_{c}"]]]:
+            for f in [CASTI[c] for c in vybrane]:
                 meno = f.__name__.removeprefix("skuska_")
                 print(f"── {meno}: {(f.__doc__ or '').strip()}", flush=True)
                 ovladaj("novy", nastavenia={})
