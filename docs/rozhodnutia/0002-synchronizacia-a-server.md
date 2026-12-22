@@ -16,9 +16,9 @@
 
 | Knižnica | Verzia | Kde | Poznámka |
 | --- | --- | --- | --- |
-| `loro-crdt` | 1.21.2 | klient | WASM 2,46 MB, gzip 1,02 MB (merané) |
-| `loro-prosemirror` | 0.4.4 | klient (M2) | žiada `loro-crdt ^1.10.2`; neoverené s editorom |
-| `@noble/ciphers`, `curves`, `hashes` | 2.5.0, 2.5.2, 2.5.1 | **len klient** | 0003 §2 |
+| `loro-crdt` | 1.21.1 | klient | WASM 2,46 MB, gzip 1,02 MB (merané) |
+| `loro-prosemirror` | 0.4.4 | klient (M2) | žiada `loro-crdt ^1.10.2`; väzba overená v prehliadači 22. 12. (0001 §5 M2) |
+| `@noble/ciphers`, `curves`, `hashes` | 2.5.0, 2.5.0, 2.5.0 | **len klient** | 0003 §2 |
 | WebCrypto (`crypto.subtle`) | – | **server** | SHA-256 a Ed25519; šetrí 10 ms procesora na požiadavku v bezplatnom pláne (O16) |
 | `idb` | 8.0.4 | klient | dá sa nahradiť vlastným kódom |
 | `wrangler`, `vitest`, `@cloudflare/vitest-pool-workers`, `fake-indexeddb` | 4.176.2, 5.1.2, 0.23.0, 6.2.9 | vývoj | |

@@ -28,7 +28,7 @@ Bez platného dôkazu ide o chybu servera: dáta ostanú, stav je `chyba`, zaria
 
 ## 2. Knižnica a primitíva
 
-**Klient: `@noble/ciphers` 2.5.0, `@noble/curves` 2.5.2, `@noble/hashes` 2.5.1.** Čistý JavaScript bez WASM, rovnaký kód v Safari, WebView Androidu aj WebView2. **Server používa WebCrypto** (SHA-256, Ed25519), nie `@noble` (0002 §2).
+**Klient: `@noble/ciphers` 2.5.0, `@noble/curves` 2.5.0, `@noble/hashes` 2.5.0** (novšie ešte neboli 7 dní zverejnené)**.** Čistý JavaScript bez WASM, rovnaký kód v Safari, WebView Androidu aj WebView2. **Server používa WebCrypto** (SHA-256, Ed25519), nie `@noble` (0002 §2).
 
 **Audity nepokrývajú použité verzie** (zistenie kontroly z README balíkov): `curves` – audit verzie 2.3.0 (Trail of Bits, 2026), najbližšie; `ciphers` – audit 1.0.0 (Cure53, 2024); `hashes` – audit 1.0.0 (Cure53, 2022). Knižnice nemeníme; poistkou sú testy K1 so známymi vektormi a verzie pripnuté aj s odtlačkom.
 
