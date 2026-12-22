@@ -1,0 +1,285 @@
+# 0002 – Synchronizácia a server
+
+- Stav: **prijaté 22. 12. 2026 po nezávislej kontrole** (dve kolá)
+- Súvisí: 0001 (dátový model), 0003 (šifrovanie), **0004 (prevádzka: adresy, účet, nasadenie – pri rozpore platí 0004)**, `docs/nemenne-hodnoty.md`, `docs/testy-jadra.md`
+- Zmeny z posudku: Z8, Z10–Z14, Z20, Z35, Z60; nálezy kontroly B3, B6–B11, O1, O3, O4, O6–O10, O16
+
+## 1. Zhrnutie
+
+- Klient je jedno jadro v TypeScripte: dokumenty Loro v pamäti, trvalo v IndexedDB, zmeny odchádzajú ako zašifrované **obálky**.
+- Server je Cloudflare Worker s dvoma triedami Durable Objects so SQLite, jurisdikcia `eu`. Obálky **radí, ukladá a rozposiela**. Nič nedešifruje a nič nespája.
+- Každý okruh priestoru má vlastný rad obálok s poradím `por`. Jedna obálka = jeden dokument = jeden riadok.
+- **Vo vlne 1 server nemá snapshoty a nič nezhutňuje.** Úplný obsah dávajú samotné obálky; nové zariadenie ich stiahne od začiatku (kontrola namerala import 3 000 zmien za 0,1–0,2 s).
+- **Server nikdy sám nespôsobí zmazanie miestnych dát** (0003 §1).
+
+## 2. Knižnice (verzie z registra npm 22. 12. 2026)
+
+| Knižnica | Verzia | Kde | Poznámka |
+| --- | --- | --- | --- |
+| `loro-crdt` | 1.21.2 | klient | WASM 2,46 MB, gzip 1,02 MB (merané) |
+| `loro-prosemirror` | 0.4.4 | klient (M2) | žiada `loro-crdt ^1.10.2`; neoverené s editorom |
+| `@noble/ciphers`, `curves`, `hashes` | 2.5.0, 2.5.2, 2.5.1 | **len klient** | 0003 §2 |
+| WebCrypto (`crypto.subtle`) | – | **server** | SHA-256 a Ed25519; šetrí 10 ms procesora na požiadavku v bezplatnom pláne (O16) |
+| `idb` | 8.0.4 | klient | dá sa nahradiť vlastným kódom |
+| `wrangler`, `vitest`, `@cloudflare/vitest-pool-workers`, `fake-indexeddb` | 4.176.2, 5.1.2, 0.23.0, 6.2.9 | vývoj | |
+
+Verzie sa pripnú presne aj s odtlačkom v súbore so zámkom; nové verzie sa prijímajú s oneskorením 7 dní.
+
+**Formát správ:** binárny rámec `typ (1 bajt) | dĺžka hlavičky (4 bajty, big-endian) | hlavička JSON | binárne telo`. Bez knižnice.
+
+## 3. Obálka
+
+| Pole | Bajty | Význam |
+| --- | --- | --- |
+| `verzia` | 1 | teraz 1 |
+| `druh` | 1 | 1 zmena, 2 vyhradené (snapshot), **3 náhrobok, 4 zrušenie náhrobku** |
+| `dok` | 16 | Id dokumentu |
+| `okruh` | 1 | 0 `vsetci`, 1 `dospeli` |
+| `epocha` | 4 | číslo kľúča okruhu |
+| `zariadenie` | 16 | Id zariadenia odosielateľa |
+| `priznaky` | 1 | bit 0: `hned` (len pri druhu 3 v okruhu 1) |
+| `nonce` | 24 | náhodné |
+| `dlzka` + `sifrotext` | 4 + n | XChaCha20-Poly1305 |
+| `podpis` | 64 | Ed25519 zariadenia nad `"pn1-obalka" | priestor | všetko predošlé` |
+
+- Otvorený text pri druhu 1: export Loro `update`. Pri druhu 3: `{ zmazane: čas, prilohy: [Id] }`. Pri druhu 4: prázdny.
+- AAD šifry: `"pn1-obalka" | priestor | verzia | druh | dok | okruh | epocha | zariadenie | priznaky`.
+- Server overí podpis kľúčom zariadenia z prihlásenia, okruh proti role a epochu proti aktuálnej. Klienti podpis vo vlne 1 neoverujú; je v obálke aj s účelom a priestorom už teraz, aby jeho neskoršie overovanie nebolo zmenou formátu (N2).
+- **Jedna obálka nesie jeden dokument a najviac 4 MB.** Väčšiu zmenu jadro odmietne pri zápise kódom `plne`.
+
+## 4. Protokol
+
+### 4.1 Spojenie
+
+`wss://<doména synchronizácie>/s/<priestor>`, jedno spojenie na priestor.
+
+1. Server: `vyzva { nonce, generacia, cas_servera, protokol_min, protokol_max, aplikacia_min }`.
+2. Klient: `ahoj { protokol, aplikacia, osvedcenie, podpis }`; podpis zariadenia nad `"pn1-ahoj" | priestor | nonce`.
+3. Server overí, že identita z osvedčenia je podľa reťaze členstva členom, zariadenie nie je zablokované a podpis sedí. Odpovie
+   `vitaj { rola, clenstvo_n, okruhy: [{ okruh, por_max, epocha }], prilohy: áno/nie, kvoty }`.
+
+Chyby (`chyba { kod, … }`): `neznamy_clen`, `zablokovane` (nesie podpísaný výrok, 0003 §7.3), `zmazany_priestor` (nesie podpísaný výrok, 0003 §7.5), `stary_protokol`, `stara_aplikacia`, `plny`, `preplnene { skus_po }`, `pomalsie { skus_po }` (limit obálok za minútu; klient počká a pokračuje), `generacia`, `epocha { aktualna }`, `clenstvo { n }`, `bez_prava`, `nespravne`.
+
+Vo `vitaj` dostane hlavný účet navyše `chybaju_kluce: [{ clen, okruh }]` – členovia, ktorým podľa reťaze patrí okruh, ale na serveri nemajú balík niektorej epochy (P7; 0003 §7.1).
+
+**Bez platného dôkazu klient pri žiadnej chybe nič nemaže** (B3): stav synchronizácie je `chyba` a zariadenie sa správa ako offline.
+
+Keď sa pripojí zariadenie s novým Id, server pošle ostatným spojeniam tej istej identity `nove_zariadenie { zariadenie }` a pre zariadenia offline si oznam uloží.
+
+**Udržiavanie spojenia** (O8): klient v popredí pošle raz za 60 s textový rámec `ping`; server odpovie cez `setWebSocketAutoResponse`, čo objekt neprebúdza a nepočíta sa ako požiadavka objektu. Bez `pong` do 10 s klient spojenie otvorí nanovo.
+
+### 4.2 Odoslanie (B8)
+
+Fronta balíkov neexistuje. O tom, čo treba poslať, rozhodujú dve polia pri dokumente v IndexedDB:
+
+- `spinavy` – nastaví sa v tej istej transakcii ako zápis zmeny;
+- `odoslane` – verzia Loro, ktorú server potvrdil. Po importe zmien zo servera sa do nej pridá aj prijatá verzia, inak by klient posielal späť cudzie zmeny.
+
+Postup: po spojení a potom po uplynutí zberného času jadro pre každý špinavý dokument vyrobí obálku z `export({ mode: "update", from: odoslane })` a pošle `posli { cislo, okruh, prilohy? } + obálky` (spolu do 4 MB). Pri obálke druhu 3 nesie hlavička `prilohy: { dok: [Id príloh] }`; server si ich uloží k náhrobku, lebo do šifrovaného textu nevidí (P4).
+
+**Ktorým kľúčom (P1):** klient šifruje **vždy najvyššou epochou okruhu, ku ktorej má overený balík kľúča** (0003 §7.1). Ak server vo `vitaj` hlási nižšiu epochu, klient do okruhu **nič neodošle**, stav je `chyba` a udalosť `podozrivy_server`; zariadenie hlavného účtu chýbajúce záznamy reťaze a balíky epoch nahrá znova. Ak server hlási vyššiu, klient si vyžiada kľúč a dovtedy neposiela.
+
+Okrem zmien posiela klient aj náhrobky odvodené zo stavu dokumentu (0001 §8, P3); netreba na ne frontu. Server každej obálke pridelí `por`, uloží ju ako jeden riadok a odpovie
+
+`prijate { cislo, okruh, vysledky: [{ dok, por }  alebo  { dok, kod }], stopa }`.
+
+Platné obálky sa uložia vždy; odmietnutá je len konkrétna obálka (`zmazany`, `epocha`, `bez_prava`, `plny`). Po `prijate` jadro uloží `odoslane` = verzia v čase exportu a zruší `spinavy`, ak medzitým nič nepribudlo. Ostatným spojeniam s právom na okruh server pošle `nove { okruh, od, stopa } + obálky`.
+
+**Zberný čas** (O8): otvorená poznámka 15 s (alebo zatvorenie poznámky); všetko ostatné 2 s; pri odchode do pozadia hneď.
+
+Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvakrát stojí riadok navyše, Loro ju druhý raz ignoruje. Bez `prijate` do 10 s klient spojenie zavrie a po novom spojení pošle znova, čo je stále špinavé.
+
+### 4.3 Príjem (B7, B10, O4)
+
+- Klient má pre **každý okruh** vlastný `kurzor` a `stopa` (prvých 8 bajtov SHA-256 obálky na pozícii kurzora; server ju má uloženú pri riadku).
+- `daj { okruh, od, stopa }` → `zmeny { okruh, od, do, koniec, stopa } + obálky` po dávkach do 1 MB. Ak `stopa` nesedí s riadkom `od` alebo je `od` vyššie ako `por_max`, server vráti `chyba generacia` a klient urobí obnovu zdola (§11).
+- Správu `nove` s `od` vyšším ako `kurzor + 1` klient použije, ale kurzor posunie až po doplnení medzery.
+- Kurzor, stopa a prijaté obálky sa zapisujú v **jednej transakcii**.
+- **Obálka, ktorú klient nevie hneď použiť**, ide v tej istej transakcii do obchodu `odlozene` s dôvodom: `kluc` (chýba kľúč epochy), `verzia` (neznáma verzia obálky), `pisanie` (dokument je otvorený v editore a používateľ píše), `zavislost` (Loro pri importe ohlásil čakajúce zmeny), `poskodena` (nedá sa otvoriť alebo importovať, alebo má nižšiu epochu než predošlá v rade; už sa neskúša). Ostatné sa skúšajú znova po príchode kľúča, po aktualizácii, po 3 s bez písania a po každom ďalšom importe do toho dokumentu.
+- Nové zariadenie alebo novo získaný okruh začína s kurzorom 0 a pri prvom načítaní používa `importBatch`.
+- Okruh dokumentu je pevný; obálku známeho dokumentu z iného okruhu klient zahodí (O1).
+- **Epocha v rade okruhu nikdy neklesá** (P1): obálku s nižšou epochou, než mala niektorá predošlá obálka v tom istom rade, klient nepoužije (ide do `odlozene` s dôvodom `poskodena`). Odobratý člen spojený so serverom tak nevloží obsah ani náhrobok klientom, ktorí novšiu epochu videli.
+- **Poškodená obálka rad nezastaví** (P8): obálku, ktorú známy kľúč neotvorí alebo ktorú Loro odmietne, klient uloží do `odlozene` s dôvodom `poskodena`, kurzor posunie a číta ďalej. Znova ju neskúša.
+- **Vyprázdnený riadok** (po trvalom zmazaní) si ponechá hlavičku obálky (po pole `priznaky`) a server ho posiela ako obálku s nulovou dĺžkou šifrotextu a bez podpisu, takže `por = od + poradie` platí vždy a klient vie, ktorého dokumentu sa týka (P4). Je to znamenie, že zmazanie dokumentu je **trvalé** (0001 §8).
+
+### 4.4 Miestne úložisko (IndexedDB, databáza `poznamkovnik`)
+
+**Jadro beží v zariadení len raz** (B9). Drží zámok `navigator.locks.request("poznamkovnik-jadro")`; ďalšie okno alebo záložka dostane stav `uz_otvorene`. Lístky na ploche Windows jadro neotvárajú; údaje im posiela a zápisy od nich prijíma hlavné okno cez udalosti Tauri.
+
+`PeerID` si Loro volí náhodne pri každom otvorení dokumentu. Jadro ho **nikdy neukladá, neodvodzuje a nevolá `setPeerId`** (mimo testov).
+
+| Obchod | Kľúč | Hodnota |
+| --- | --- | --- |
+| `dokumenty` | `priestor, dok` | miestny snapshot Loro, `okruh`, `druh`, `hlavicka` (kópia na zoznamy), `odoslane`, `spinavy`, `nahrobok` (posledný druh 3 alebo 4 v rade), `hned_caka` |
+| `zmeny` | `n` (prideľuje databáza, `autoIncrement`, zápis cez `add`) + index `priestor, dok` | miestna alebo prijatá zmena od posledného miestneho snapshotu |
+| `odlozene` | `priestor, okruh, por` | obálka a dôvod (`kluc`, `verzia`, `pisanie`, `zavislost`, `poskodena`) |
+| `priestory` | `priestor` | generácia; pre každý okruh kurzor, stopa, epocha; rola |
+| `clenstvo` | `priestor, n` | záznamy reťaze členstva (0003 §4) |
+| `prilohy` | `id` | originály čakajúce na nahratie, stiahnuté prílohy |
+| `miestne` | text | nastavenia zariadenia |
+| `kluce` | text | 0003 §8 |
+
+- Zmena používateľa sa zapíše do `zmeny` (trvanlivosť `strict`) a nastaví `spinavy` skôr, než sa splní `Promise` zápisu.
+- **Miestny snapshot** (po 100 zmenách dokumentu alebo pri jeho zatvorení): jadro exportuje dokument a v jednej transakcii zmaže **len tie riadky `zmeny`, ktoré exportovaný dokument naozaj obsahuje** (podľa zoznamu ich `n`). Riadky, ktoré sú ešte v `odlozene` alebo pri ktorých import ohlásil čakajúce zmeny, ostávajú.
+- Zoznamy číta rozhranie z projekcie v pamäti, ktorá sa pri štarte postaví z poľa `hlavicka`.
+- Pri štarte jadro volá `navigator.storage.persist()`; výsledok je vidieť v „O aplikácii“ (O10; správanie vo WebView2 a WebView Androidu neoverené).
+- Na Windows a Androide obal raz denne zapíše zálohu (export bez dokumentu `zdravie`) do miestneho priečinka aplikácie (`%LOCALAPPDATA%`, nie cestovný profil); drží posledných 7 (O12).
+
+### 4.5 Riadiace správy
+
+| Správa | Kto smie | Čo urobí server |
+| --- | --- | --- |
+| `clenstvo { n, zaznam }` | podľa pravidiel reťaze (0003 §4) | overí podpis a pravidlá; prijme len `n` = posledné + 1, inak `chyba clenstvo`. **Po zázname, ktorý odoberá člena alebo mu mení rolu, zavrie všetky spojenia tej identity** (P9); rola v prílohe spojenia sa tak neprežije. |
+| `daj_clenstvo { od }` | člen | vráti záznamy reťaze |
+| `epocha { okruh, nova, n, baliky[] }` | `hlavny` | prijme len `nova` = aktuálna + 1 a len ak `n` je hlava reťaze; uloží balíky kľúčov |
+| `odovzdaj_okruh { okruh, pre, baliky[] }` | `hlavny` | uloží balíky **všetkých epoch** okruhu pre člena, ktorý okruh práve získal (B10) |
+| `daj_kluce { okruh }` | člen s právom na okruh | vráti všetky balíky určené jeho identite |
+| `zablokuj { vyrok }` | – (overuje sa podpis identity vo výroku) | uloží výrok, zavrie spojenia zariadenia |
+| `zmaz_prilohu { id }` | člen | zmaže po 30 dňoch |
+| `zmaz_priestor { vyrok }` | vlastník; v rodine jediný zostávajúci člen | 0003 §7.5 |
+
+- **Obálky starej epochy server odmieta hneď** (`chyba epocha`). Obálka vzniká až pri odoslaní, takže klientovi stačí získať kľúč a odoslať znova. Ktorou epochou klient šifruje, určuje jeho najvyšší overený balík, nie server (§4.2, P1).
+- Kontrola epochy, pridelenie `por` a zápis obálky prebehnú na serveri v jednom `transactionSync`.
+- Mazanie dokumentov nie je riadiaca správa, ale obálka druhu 3 a 4 (0001 §8, B11). Server si pri druhu 3 zapíše `nahrobky(okruh, dok, zmazat_po)`; pri druhu 4 záznam zruší, ak trvalé zmazanie ešte neprebehlo. Náhrobok pôsobí len na obálky **toho istého okruhu**.
+
+## 5. Offline a opakovanie
+
+- Aplikácia nikdy nečaká na server.
+- Pokusy o spojenie: 1, 2, 5, 15, 30, 60 s, potom 2, 5 a **15 minút** (±20 %); okamžite pri udalosti `online` a pri návrate do popredia (najviac raz za 10 s). Pri `preplnene { skus_po }` klient čaká do `skus_po` plus náhodných 0–30 minút (O8).
+- V pozadí sa nesynchronizuje. Pred odchodom do pozadia jadro pošle špinavé dokumenty hneď.
+- Zariadenie offline ľubovoľne dlho: po pripojení pošle špinavé dokumenty a dočíta rady. Server nič nemaže, takže spojenie zmien sa podarí vždy; zmazané dokumenty rieši náhrobok.
+
+## 6. Snapshoty (B6)
+
+Vo vlne 1 server snapshoty nemá. Hodnota 2 v poli `druh`, správy `snimka`, `daj_snimky` a tabuľka `snimky` sú vyhradené pre zhutňovanie do leta 2027 (N3); pribudnú len na serveri a v klientovi, formát obálok a dokumentov sa nezmení.
+
+## 7. Dve verzie aplikácie naraz (Z11)
+
+- Server podporuje aktuálny a predošlý `protokol`.
+- Neznámy typ správy sa ignoruje (`chyba nespravne` bez zatvorenia).
+- Obálka s neznámou `verzia` alebo `druh` ide do `odlozene` (`verzia`), kurzor sa posunie, rozhranie ukáže „Aktualizujte aplikáciu“.
+- `aplikacia_min` je núdzová brzda; klient pod ňou funguje offline a nič nemaže.
+
+## 8. Server na Cloudflare (Z60)
+
+### 8.1 Časti
+
+| Časť | Čo robí |
+| --- | --- |
+| Worker `poznamkovnik-sync` (adresa synchronizácie, 0004) | `/s/<priestor>` → `Priestor`; `/k/<id>` → `Schranka`; `/p/<priestor>/<id>` → prílohy. Väzby: `PRIESTOR`, `SCHRANKA`; voliteľne R2 pod menom **`SUBORY`** (nie `PRILOHY` – to je premenná prepínača). Chybnú požiadavku odmietne skôr, než sa dotkne objektu. |
+| Durable Object `Priestor` | jeden na priestor: rady obálok, reťaz členstva, kľúče, náhrobky; spojenia cez Hibernation API |
+| Durable Object `Schranka` | jeden na párovanie alebo záchrannú zálohu; objekt s menom `brana` drží počítadlá a nastavenia |
+| R2 `poznamkovnik-prilohy` (`eu`) | zašifrované prílohy; **voliteľné** (§8.4); bucket sa zakladá ručne vopred |
+| Worker `poznamkovnik-app` (adresa webovej aplikácie) | len statické súbory aplikácie; na tomto pôvode nie je nič iné |
+| Worker `poznamkovnik` (stránka s odkazmi) | stránka s odkazmi a zásady súkromia; len statické súbory |
+| Worker `poznamkovnik-sync-skuska` | skúšobný server bez údajov ľudí, vlastný priestor mien tých istých tried |
+
+Tabuľky objektu `Priestor` (všetky s kľúčom, ktorý nie je celé číslo, sú `WITHOUT ROWID`, aby vklad bol jeden zapísaný riadok – O7):
+
+- `zmeny_0(por INTEGER PRIMARY KEY, dok, druh, stopa, data)` a `zmeny_1(…)` – bez `AUTOINCREMENT`, bez ďalších indexov
+- `clenstvo(n INTEGER PRIMARY KEY, data)`
+- `kluce(okruh, epocha, pre, data, PRIMARY KEY(okruh, epocha, pre))`
+- `nahrobky(okruh, dok, zmazat_po, hotovo, prilohy, PRIMARY KEY(okruh, dok))`
+- `zablokovane(zariadenie PRIMARY KEY, vyrok)`, `oznamy(identita, zariadenie, PRIMARY KEY(identita, zariadenie))`, `meta(k PRIMARY KEY, v)`
+
+Veľkosť radov sa číta z `ctx.storage.sql.databaseSize`, nezapisuje sa pri každej obálke. Roly server počíta z reťaze pri prebudení a drží v pamäti.
+
+### 8.2 Hibernácia a alarmy
+
+- `ctx.acceptWebSocket()`; k spojeniu príloha (do 16 kB): Id zariadenia, identita, rola, verejný kľúč zariadenia.
+- Jeden alarm na objekt: najbližšie trvalé zmazanie; v `Schranka` zmazanie párovacej schránky po 5 minútach.
+- Trvalé zmazanie dokumentu: `UPDATE zmeny_x SET data = <hlavička obálky> WHERE dok = ? AND druh = 1`. Riadky ostanú (kvôli `por`, `stopa` a hlavičke), náhrobky ostanú celé. Prílohy z `nahrobky.prilohy` sa zmažú z R2.
+
+### 8.3 Upozornenia pre iPhone (Z35) – odložené na 31. 12.
+
+Tabuľky a správy pribudnú až vtedy. Vyhradené: správa `budiky { odber, casy[] }` a tabuľka `budiky(zariadenie PRIMARY KEY, odber, casy, najblizsi) WITHOUT ROWID` – **jeden riadok na zariadenie**, zapisuje sa len pri zmene zoznamu (O7). Alarm pošle Web Push bez obsahu; server pozná čas, nie text.
+
+### 8.4 Prílohy a prepínač
+
+- Nastavenie servera `PRILOHY` (premenná Workera): `zapnute` alebo `vypnute`. Klient ho dostane vo `vitaj`. Pri prvom vydaní je `vypnute` (0004).
+- **Vypnuté** (server nemá R2): `PUT` vracia `bez_prava`, klient originál nechá v zariadení (`nahrate = nie`) a nič neskúša. Aplikácia funguje celá; fotka je viditeľná v plnej veľkosti len tam, kde vznikla, inde náhľad (0001 §9). Väzba na R2 vo `wrangler.jsonc` vtedy nie je.
+- **Zapnuté:** `PUT /p/<priestor>/<id>` s hlavičkou podpisu zariadenia nad `"pn1-priloha" | priestor | id | dĺžka | čas`. Worker overí členstvo a kvótu dotazom na `Priestor`, veľkosť ≤ 1 MB a že `id` sedí so SHA-256 tela (`crypto.subtle`). `GET` rovnako. Po zapnutí klienti čakajúce prílohy nahrajú sami.
+- R2 vyžaduje uložený spôsob platby aj v bezplatnom pásme (zistenie kontroly); nad 10 GB sa účtuje samo, preto celkový strop v §9.
+
+## 9. Kvóty a ochrana pred zneužitím
+
+Strop: **300 účtov** (ľudí). Jednotka všetkých kvót je účet.
+
+| Limit | Hodnota | Najhorší prípad | Kde sa vynucuje |
+| --- | --- | --- | --- |
+| zmeny, súkromný priestor | 5 MB | 300 × 5 MB = 1,5 GB | `Priestor` |
+| zmeny, rodina | 10 MB × počet účtov v rodine | 300 × 10 MB = 3 GB | `Priestor` |
+| **zmeny spolu** | **4,5 GB** z 5 GB | po dosiahnutí: žiadne nové účty; existujúce píšu, kým majú vlastnú kvótu | `brana` |
+| prílohy, súkromný priestor | 10 MB | | `Priestor` |
+| prílohy, rodina | 20 MB × počet účtov v rodine | | `Priestor` |
+| **prílohy spolu** | **9 GB** z 10 GB (30 MB na účet) | po dosiahnutí: žiadne nové prílohy nikomu | `brana` |
+| jedna príloha | 1 MB | | Worker |
+| jedna obálka | 4 MB | | `Priestor` |
+| obálky za minútu na zariadenie | 120 | | `Priestor`, v pamäti |
+| nové spojenia jedného zariadenia | 30 za hodinu a 200 za deň; potom klient do ďalšej hodiny alebo dňa pracuje offline | 300 účtov × 2 zariadenia × 200 = 120 000 by limit prekročilo, bežne je ich 40 na účet (§10); strop chráni pred jedným pokazeným zariadením, nie pred všetkými naraz | klient (počítadlo v `miestne`); `Priestor` pri prekročení vráti `pomalsie { skus_po }` |
+| členovia rodiny | 12 | | `Priestor` |
+| nové účty | 300 (nastavenie v `brana`, mení sa bez vydania) | | `brana` |
+| nové priestory z jednej adresy | 5 za deň (IPv6 podľa predpony /64) | | `brana` |
+| požiadavky z jednej adresy | približne 300 za minútu | nepresné, počíta sa v každom mieste zvlášť; chráni zapísané riadky, nie počet požiadaviek | väzba Rate Limiting vo Workeri, ak je v bezplatnom pláne; inak počítadlo v pamäti Workera |
+| **zapísané riadky za deň** | 80 000 zo 100 000 | po dosiahnutí server do polnoci UTC odmieta `posli` kódom `preplnene` | `brana` + `Priestor` (nižšie) |
+
+- `Priestor` hlási objektu `brana` zmenu veľkosti po každom celom 1 MB. Spoločné zariadenie sa ako účet nepočíta.
+- **Denný počet zapísaných riadkov (O2), najjednoduchší spôsob:** `Priestor` si v pamäti počíta riadky, ktoré zapísal (`rowsWritten` z výsledku každého príkazu SQL). Keď počítadlo dosiahne 200, a tiež pri zatvorení posledného spojenia, zavolá `brana.pripocitaj(n)` a vynuluje ho. `brana` drží jeden riadok `(deň UTC, súčet)` a v odpovedi vráti `{ stop: áno/nie, do }`; `stop` platí od 80 000. `Priestor` si `stop` pamätá v pamäti do času `do` a dovtedy na `posli` odpovedá `preplnene { skus_po: do }`; náhrobky a riadiace správy prijíma ďalej. Jedno hlásenie stojí `brana` jeden zapísaný riadok, teda réžia 0,5 %.
+- Počet je **zámerne približný**: objekt, ktorý systém uspí pred hlásením, o svoje počítadlo príde (podhodnotenie najviac 199 riadkov na objekt), preto je hranica 80 000 a nie 100 000. Hranica je nastavenie v `brana`; platí rovnako v bezplatnom aj platenom pláne. Poslednou poistkou je denný limit bezplatného plánu, po ktorom požiadavky zlyhajú a nič sa neúčtuje (0004). **Počet požiadaviek tento rozpočet nechráni**: požiadavka sa počíta, aj keď ju Worker odmietne, a na adrese `workers.dev` ju pred Workerom nezastaví nič.
+- Prílohy v koši sa do kvóty počítajú. **Pri plnej kvóte server ďalej prijíma náhrobky.** Miesto príloh sa po trvalom zmazaní uvoľní. **Miesto v rade zmien sa zmazaním malých dokumentov neuvoľní** (kontrola namerala: po vyprázdnení obálok do 4 kB sa veľkosť databázy nezmenila); pri plnej kvóte zmien preto aplikácia neradí mazať poznámky, ale ukáže „Napíšte autorovi“. Skutočné riešenie je zhutňovanie (§6).
+- Limit obálok za minútu vracia `pomalsie { skus_po }`; klient počká a pokračuje (zlúčenie účtu s 300 poznámkami potrvá niekoľko minút).
+- Jeden objekt má v bezplatnom pláne strop 1 GB; kvóty sú hlboko pod ním.
+- Úplná ochrana pred zahltením na bezplatnom pláne nie je: kto pošle 100 000 požiadaviek, vypne synchronizáciu do polnoci UTC. Aplikácia vtedy beží offline (O9).
+- Denné limity platia na **účet Cloudflare**, nie na Worker. Skúšobný server a iný projekt vlastníka čerpajú z toho istého, preto sú záťažové skúšky len miestne a hranice v tejto tabuľke sa dajú znížiť bez vydania.
+
+## 10. Čo unesie bezplatný plán
+
+> Poznámkovník beží na bezplatnom účte, ktorý používa aj iný projekt vlastníka (0004). Návrh sa musí zmestiť do jeho limitov s rezervou a server si denný rozpočet zapísaných riadkov stráži sám (§9), aby predišiel zastaveniu služby.
+
+Limity (dokumentácia Cloudflare, potvrdené kontrolou): 100 000 požiadaviek denne (správy WebSocket 20 : 1), **100 000 zapísaných riadkov denne (počítajú sa aj mazania a indexy)**, 5 miliónov prečítaných, 5 GB spolu, 1 GB na objekt.
+
+Odhad **jedného aktívneho účtu za deň** (2 zariadenia, 10 otvorení každé, 2 priestory):
+
+| Položka | Výpočet | Spolu |
+| --- | --- | --- |
+| otvorenia spojení | 2 × 10 × 2 | 40 požiadaviek |
+| správy | (60 odoslaní + 40 × 3 riadiace) ÷ 20 | 9 požiadaviek |
+| **požiadavky** | | **asi 50** |
+| zapísané riadky | 60 obálok (jedna na zmenený dokument) + 5 ostatných | **asi 65** |
+
+300 účtov × 65 = asi 20 000 riadkov a 15 000 požiadaviek denne, teda **pätina limitu**; kontrola považuje 65 za nízky odhad (pri veľkom nákupe a písaní 100 až 200, čo je pri 300 účtoch do 60 000). Rezerva je na také dni a na skúšobný server. Kritické sú zapísané riadky; preto jeden riadok na obálku, žiadne indexy, žiadna evidencia duplicít, zberný čas 15 s pri poznámke.
+
+**Rast úložiska.** Kontrola namerala 239–406 B na malú obálku; pri 60 obálkach denne je to 5–9 MB na účet ročne, pri 300 účtoch 1,5–2,7 GB ročne. Kvóty v §9 to držia pod 4,5 GB, ale **zhutňovanie treba mať do leta 2027** (N3). Dovtedy klient pri 80 % kvóty priestoru ukáže upozornenie.
+
+**Pri prekročení denného limitu** operácie zlyhávajú do polnoci UTC; Worker vráti `preplnene { skus_po }`, klient je v stave `pozastavene`, nič sa nestratí. Nefunguje vtedy párovanie ani vstup do rodiny. Trvalé riešenie je platený plán (5 USD mesačne, potvrdené kontrolou) bez zmeny kódu.
+
+## 11. Strata alebo návrat dát servera (Z14, O3, O4)
+
+- Objekt `Priestor` má náhodnú `generacia`; klient si ju pamätá spolu s kurzorom a stopou každého okruhu.
+- Klient urobí **obnovu zdola**, keď: generácia je iná; alebo `daj` vráti `chyba generacia` (kurzor nad `por_max` alebo nesediaca stopa – to odhalí aj server vrátený v čase, do ktorého medzitým zapísali iní).
+- **Po strate servera je epocha okruhu neurčená, kým ju nenastaví hlavný účet** (P1): ostatní členovia do rodinných okruhov neposielajú, kým zariadenie hlavného účtu nenahrá reťaz a balíky všetkých epoch.
+- Obnova zdola: (1) ak je priestor prázdny, založí ho a nahrá celú reťaz členstva, ktorú má uloženú, a (hlavný účet) balíky kľúčov všetkých epoch; (2) pre každý svoj dokument pošle obálku s úplným exportom `update` od prázdnej verzie; (3) nahrá náhrobky, ktoré pozná; (4) kurzory nastaví na 0 a dočíta rady.
+- **Pred obnovou zdola sa klient opýta, či priestor nebol zmazaný:** server po `zmaz_priestor` drží trvalý podpísaný výrok a vracia `zmazany_priestor` (0003 §7.5). Ak je výrok platný, klient nič nenahráva (O3).
+- Zariadenie s rolou `dieta` a `zariadenie` priestor znova nezakladá; nahrá len svoje dokumenty, keď priestor existuje.
+- Obnova k bodu v čase od Cloudflare (30 dní) je pomoc, nie záloha. Zálohou sú zariadenia a denný súbor.
+
+## 12. Čo vidí server
+
+Zhrnutie v 0003 §9. Oproti prvej verzii návrhu vidí navyše Id dokumentu pri každom riadku (potrebuje ho na mazanie) a celú reťaz členstva (karty, roly, poradie zmien).
+
+## 13. Nasadenie a veci, ktoré sa nesmú zmeniť (O10)
+
+- `wrangler.jsonc`: `durable_objects` (`Priestor`, `Schranka`), `migrations` s `new_sqlite_classes`, voliteľne `r2_buckets` (väzba `SUBORY`) s `jurisdiction: "eu"`, `workers_dev: true`, `preview_urls: false`, `send_metrics: false`. V kóde `env.PRIESTOR.jurisdiction("eu").idFromName(priestor)`. Či je jurisdikcia dostupná v bezplatnom pláne, **overiť pri prvom nasadení**.
+- Worker povolí len pôvody z `docs/nemenne-hodnoty.md`: adresu webovej aplikácie a pôvod WebView Tauri.
+- **Nemenné hodnoty** (adresy, `identifier`, `useHttpsScheme`, `androidTauriProtocolHostname`, mená databáz) sú v pripnutom súbore `docs/nemenne-hodnoty.md`. Zmena ktorejkoľvek po prvej inštalácii vymaže miestne dáta (IndexedDB je viazaná na pôvod). Test V10 porovná nastavenie projektu s týmto súborom.
+- Android: `android:allowBackup="false"` a `dataExtractionRules`, ktoré vylúčia všetko zo zálohy do cloudu aj z prenosu medzi telefónmi (0003 §8).
+- **Nasadenie určuje 0004:** len z vetvy `main`, jednou úlohou, po schválení vlastníkom v prostredí `release`; poradie skúšobný server → server → web → stránka s odkazmi. Tajomstvá Workera: žiadne (kľúč VAPID až s upozorneniami).
+
+## 14. Čo treba overiť skúškou
+
+1. Loro (WASM, `BigInt`, `ensureMergeable*`) vo WebView najstaršieho testovacieho Androidu a v Safari na iPhone ako aplikácia na ploche.
+2. CSP `script-src 'self' 'wasm-unsafe-eval'` a načítanie `.wasm` cez protokol Tauri.
+3. IndexedDB s trvanlivosťou `strict` a `navigator.locks` vo WebView2, WebView Androidu a Safari.
+4. WebSocket z WebView Tauri na Worker.
+5. `setWebSocketAutoResponse` a po koľkých sekundách ticha Cloudflare spojenie zatvára.
+6. Skutočná spotreba riadkov a požiadaviek v paneli Cloudflare 26.–28. 12. oproti §10.
