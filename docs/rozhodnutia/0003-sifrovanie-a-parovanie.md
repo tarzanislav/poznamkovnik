@@ -207,6 +207,7 @@ Odložené (Z18). Vyhradené: `ucel = 3`, druh priestoru `zoznam`.
 - Záloha = `nonce | XChaCha20-Poly1305(zachrana_kluc, nonce, koren, aad = "pn1-zachrana" | zachrana_id)` v objekte `Schranka` s menom `z:<zachrana_id>`. Prvý zápis zaregistruje `identita_pk`; každý zápis, aj prvý, vyžaduje podpis `pn1-zachrana-prepis` a vyšší čas než predošlý. Zrušenie je zápis prázdnej zálohy; čítanie potom vráti `410` (na rozdiel od `404`, keď záloha nikdy nebola), takže zariadenie vie, že kód zrušil sám účet.
 - Kód je v úschove, aby ho aplikácia vedela kedykoľvek ukázať. Ostatné zariadenia účtu ho získajú z dokumentu `ucet`, kde je zapečatený kľúčom odvodeným z `koren` (`HKDF(koren, "pn1-zachrana-obal")`); kto má `koren`, kód už nepotrebuje, takže to nič nové neprezrádza.
 - Zariadenie raz za týždeň overí, že záloha na serveri je, a ak **chýba** (`404`, strata servera), nahrá ju znova. **Zrušenú** zálohu (`410`) nikdy neoživí: minútu počká, či z iného zariadenia nepríde nový kód, a ak nepríde (výmena sa nedokončila), vydá nový kód samo; `kodJeOdlozeny` je potom `false` a aplikácia požiada o jeho odloženie.
+- Zrušenie starej zálohy po výmene kódu si zariadenie pamätá a opakuje, kým ho server nepotvrdí; výpadok siete tak nenechá starý kód platiť.
 - Pri zmazaní účtu sa záloha ruší **až po** zmazaní priestoru. Keby zmazanie priestoru zlyhalo, záchranný kód ďalej platí.
 
 Obnova na čistom zariadení:

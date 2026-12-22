@@ -208,6 +208,9 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
   }
   s.filter = undefined
   for (const x of z) x.zapniSiet()
+  // Sieť vyššie správy aj ticho strácala; čo sa stratilo ako posledné, zistí až návrat aplikácie do popredia.
+  await posun(11_000)
+  for (const x of z) x.jadro.synchronizacia.teraz()
   await posun(5000)
   // Po toľkých výpadkoch mohol zasiahnuť strop spojení za hodinu. Krok musí byť oveľa kratší než čas
   // na odpoveď servera, inak by vypršal skôr, než dobehne úložisko.
