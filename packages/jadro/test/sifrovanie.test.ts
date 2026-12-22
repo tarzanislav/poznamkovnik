@@ -6,6 +6,7 @@ import {
   dekodujObalku,
   dekodujPrepisZachrany,
   type HlavickaObalky,
+  LIMITY,
   naHex,
   type PlnaObalka,
   rovnakeBajty,
@@ -371,6 +372,10 @@ describe('šifrovanie', () => {
   test('náhrobok sa zakóduje a prečíta', () => {
     expect(dekodujNahrobok(kodujNahrobok({ zmazane: 5, prilohy: ['a'] }))).toEqual({ zmazane: 5, prilohy: ['a'] })
     expect(() => dekodujNahrobok(textNaBajty('null'))).toThrow()
+    // Aj náhrobok dokumentu s najväčším počtom príloh sa zmestí do limitu servera.
+    const h: HlavickaObalky = { druh: 3, dok: ZA.id, okruh: 0, epocha: 0, zariadenie: ZA.id, hned: false }
+    const text = kodujNahrobok({ zmazane: Number.MAX_SAFE_INTEGER, prilohy: Array.from({ length: 300 }, () => 'ab'.repeat(16)) })
+    expect(zabal(A.sukromny.id, h, A.sukromny.kluc, ZA.podpis.tajny, text).length).toBeLessThanOrEqual(LIMITY.nahrobok)
   })
 })
 

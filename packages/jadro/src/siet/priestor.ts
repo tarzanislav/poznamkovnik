@@ -134,6 +134,8 @@ export class SynchronizaciaPriestoru {
   #vLete: VLete | undefined
   #cislo = 0
   #posielatOd = 0
+  /** Odkedy (čas servera) smie hlavný účet znova spravovať rodinu; server jeho správu odmietol. */
+  #riadenieOd = 0
   readonly #blokovane = new Set<IdHex>()
   readonly #hlasenaEpocha = new Set<CisloOkruhu>()
   readonly #hovoriZmazane = new Set<IdHex>()
@@ -314,6 +316,9 @@ export class SynchronizaciaPriestoru {
     this.#trebaOdovzdat = []
     this.#vLete = undefined
     this.#posielatOd = 0
+    this.#riadenieOd = 0
+    clearTimeout(this.#krokNeskorCasovac)
+    this.#krokNeskorO = undefined
     this.#blokovane.clear()
     this.#hlasenaEpocha.clear()
     this.#zaciatokEpochy.clear()
@@ -553,6 +558,12 @@ export class SynchronizaciaPriestoru {
         this.#staraVerzia(s)
         return false
       case 'preplnene':
+        // Správa rodiny narazila na denný strop priestoru: počká, ale čítanie a spojenie ostávajú.
+        if (riadenie || (m.na === 'clenstvo' && this.#zaznam !== undefined)) {
+          this.#zlyhalZaznam(new Chyba('offline'))
+          this.#riadenieOd = m.skus_po ?? this.#casServera() + 3_600_000
+          return true
+        }
         this.#pozastav(s, m.skus_po, m.na !== 'posli')
         return m.na === 'posli'
       case 'pomalsie':
@@ -581,6 +592,7 @@ export class SynchronizaciaPriestoru {
         return true
       case 'plny':
         this.#plne = true
+        if (riadenie) this.#riadenieOd = this.#casServera() + 3_600_000
         if (m.na === 'clenstvo') this.#zlyhalZaznam(new Chyba('plne'))
         if (m.na === 'zaloz') s.zavri()
         this.o.zmenaStavu()
@@ -591,8 +603,10 @@ export class SynchronizaciaPriestoru {
           this.#vyrok?.zlyhalo(new Chyba('bez_prava'))
           this.#vyrok = undefined
         } else if (m.na === 'zaloz') return this.#bezDokazu(s, 'server odmietol moje právo')
-        else if (riadenie) this.#trebaOdovzdat = []
-        else this.#oznacChybu()
+        else if (riadenie) {
+          this.#trebaOdovzdat = []
+          this.#riadenieOd = this.#casServera() + 60_000
+        } else this.#oznacChybu()
         return true
       case 'existuje':
         s.zavri()
@@ -623,6 +637,7 @@ export class SynchronizaciaPriestoru {
     this.#chyba = true
     const s = this.#spojenie
     clearTimeout(this.#krokNeskorCasovac)
+    this.#krokNeskorO = 0
     this.#krokNeskorCasovac = setTimeout(() => s?.zavri(), ODSTUPY.at(-1)!)
   }
 
@@ -788,7 +803,7 @@ export class SynchronizaciaPriestoru {
   /** Úlohy hlavného účtu; vráti `true`, ak niečo poslal a treba počkať na odpoveď. */
   #riadenie(s: Spojenie, r: StavRodiny): boolean {
     if (this.#riadenieVLete !== undefined) return true
-    if (r.mojaRola() !== 'hlavny' || !r.uplna || this.#chyba) return false
+    if (r.mojaRola() !== 'hlavny' || !r.uplna || this.#chyba || this.#riadenieOd > this.#casServera()) return false
     for (const okruh of [0, 1] as const) {
       const o = r.okruh(okruh)
       const moja = r.najvyssiaEpocha(okruh)
@@ -916,9 +931,18 @@ export class SynchronizaciaPriestoru {
   // ───────── Odosielanie ─────────
 
   #krokNeskorCasovac: ReturnType<typeof setTimeout> | undefined
+  /** Kedy budík zazvoní; po chybe 0, vtedy už len čaká na zatvorenie spojenia. */
+  #krokNeskorO: number | undefined
+  /** Krok neskôr zistí všetko odznova, preto stačí jeden budík na najskorší z dôvodov. */
   #krokNeskor(ms: number): void {
+    const cas = this.o.teraz() + Math.max(0, Math.min(ms, 2_000_000_000))
+    if (this.#krokNeskorO !== undefined && this.#krokNeskorO <= cas) return
     clearTimeout(this.#krokNeskorCasovac)
-    this.#krokNeskorCasovac = setTimeout(() => this.#naplanujKrok(), Math.max(0, Math.min(ms, 2_000_000_000)))
+    this.#krokNeskorO = cas
+    this.#krokNeskorCasovac = setTimeout(() => {
+      this.#krokNeskorO = undefined
+      this.#naplanujKrok()
+    }, cas - this.o.teraz())
   }
 
   #naplanujKrok(): void {
@@ -954,7 +978,7 @@ export class SynchronizaciaPriestoru {
         return
       }
       if (!r.uplna) this.#podozrivy('server zatajuje záznamy členstva')
-      let pripomen = Infinity
+      let pripomen = this.#riadenieOd > this.#casServera() ? this.#riadenieOd - this.#casServera() : Infinity
       for (const okruh of this.#mojeOkruhy()) {
         if (this.#kluceVLete.has(okruh)) return
         // Najvyšší kľúč nestačí: v rade môžu byť aj obálky staršej epochy, ku ktorej kľúč ešte nemám.

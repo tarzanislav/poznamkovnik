@@ -17,7 +17,7 @@ import {
   type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
   VERZIA_PROTOKOLU, type VysledokObalky, ZATVORENIE, zHex,
 } from '@poznamkovnik/protokol'
-import { najblizsiaPolnoc, teraz } from './hodiny'
+import { denUtc, najblizsiaPolnoc, teraz } from './hodiny'
 import { idClena, idSukromneho, idZariadenia, overKartu, overOsvedcenie, overPodpis, overZaznam, sha256 } from './overenie'
 import { nastavenie, objektBrana, type Prostredie } from './prostredie'
 
@@ -51,7 +51,23 @@ const KVOTA_ZMIEN = { sukromny: 5 * MB, rodinaNaUcet: 10 * MB }
 const KVOTA_PRILOH = { sukromny: 10 * MB, rodinaNaUcet: 20 * MB }
 /** Po toľkých zapísaných riadkoch sa počet ohlási bráne (0002 §9). */
 const RIADKOV_NA_HLASENIE = 200
+/**
+ * Najviac riadkov, ktoré jeden priestor zapíše za deň. Bežne je ich do sto; strop nedovolí, aby jeden účet
+ * minul denný rozpočet všetkým. Kto má naraz viac, pokračuje po polnoci.
+ */
+const RIADKOV_ZA_DEN = { sukromny: 5_000, rodina: 10_000 }
+/**
+ * Rezervy nad denným stropom a nad kvótou: mazanie a správa rodiny musia prejsť, aj keď sa už písať nedá.
+ * Riadenie má dvojnásobok, aby odobratie člena nezablokoval ten, kto rezervu minul náhrobkami.
+ */
+const REZERVA_RIADKOV = 200
+const REZERVA_BAJTOV = 500_000
+const NASOBOK_REZERVY = { zmena: 0, nahrobok: 1, riadenie: 2 } as const
+type Zapis = keyof typeof NASOBOK_REZERVY
+/** Prihlásené spojenia jedného priestoru. */
 const SPOJENI_NAJVIAC = 100
+/** Neprihlásené majú vlastný strop: nech ich je koľkokoľvek, členovi miesto nevezmú. */
+const NEPRIHLASENYCH_NAJVIAC = 20
 const ZARIADENI_NA_UCET = 100
 const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200
@@ -79,7 +95,7 @@ export class Priestor extends DurableObject<Prostredie> {
   private retaz: StavRetaze | undefined
   /** Zapísané riadky, ktoré nie sú obálkami; obálky sa počítajú z `por` (0002 §9). */
   private ineRiadky = 0
-  private readonly minuta = new Map<IdHex, { od: number; pocet: number }>()
+  private readonly minuta = new Map<string, { od: number; pocet: number }>()
   private readonly spojenia = new Map<IdHex, number[]>()
 
   constructor(ctx: DurableObjectState, env: Prostredie) {
@@ -107,16 +123,18 @@ export class Priestor extends DurableObject<Prostredie> {
       return odpoved
     }
     const cas = teraz()
-    const otvorene = this.ctx.getWebSockets().filter((ws) => priloha(ws) !== null)
-    for (const ws of otvorene) {
-      const s = priloha(ws)
-      if (s?.stav === 'vyzva' && s.od + CAKANIE_NA_AHOJ < cas) this.zavri(ws, ZATVORENIE.neprihlasene)
-    }
-    if (otvorene.length >= SPOJENI_NAJVIAC) {
-      server.accept()
-      this.odmietni(server, { kod: 'pomalsie', skus_po: cas + CAKANIE_NA_AHOJ }, ZATVORENIE.chyba)
-      return odpoved
-    }
+    // Kto sa neprihlásil včas, a pri plnom počte najstarší z čakajúcich, uvoľní miesto novému spojeniu.
+    // Člen sa prihlási hneď po výzve, takže ho nové cudzie spojenia nestihnú predbehnúť.
+    const cakajuce = this.ctx.getWebSockets()
+      .flatMap((ws) => {
+        const s = priloha(ws)
+        return s?.stav === 'vyzva' ? [{ ws, od: s.od }] : []
+      })
+      .sort((a, b) => a.od - b.od)
+    const nadbytok = cakajuce.length - NEPRIHLASENYCH_NAJVIAC + 1
+    cakajuce.forEach(({ ws, od }, i) => {
+      if (i < nadbytok || od + CAKANIE_NA_AHOJ < cas) this.zavri(ws, ZATVORENIE.neprihlasene)
+    })
     this.ctx.acceptWebSocket(server)
     const nonce = crypto.getRandomValues(new Uint8Array(32))
     const generacia = this.generacia()
@@ -211,7 +229,7 @@ export class Priestor extends DurableObject<Prostredie> {
     switch (s.typ) {
       case 'posli': return this.posli(ws, ja, s)
       case 'daj': return this.daj(ws, ja, s)
-      case 'clenstvo': return this.clenstvo(s)
+      case 'clenstvo': return this.clenstvo(ja, s)
       case 'daj_clenstvo': return this.dajClenstvo(ws, s)
       case 'epocha': return this.epocha(ja, s)
       case 'odovzdaj_okruh': return this.odovzdajOkruh(ws, ja, s)
@@ -278,7 +296,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const text = textZaloz(this.id(), nonce, s.druh, s.karta, s.druh === 'sukromny' ? NULOVA_HLAVA : retaz.hlava)
     if (!rola || !(await overPodpis(o.zarPodpisPk, text, new Uint8Array(s.podpis)))) return odmietni({ kod: 'bez_prava' })
 
-    const smie = await objektBrana(this.env).novyPriestor(s.druh, adresa)
+    const smie = await objektBrana(this.env).novyPriestor(this.id(), s.druh, adresa)
     if (!smie.ok) return odmietni(smie.kod === 'plny' ? { kod: 'plny' } : { kod: 'pomalsie', skus_po: smie.skus_po })
 
     const epocha = s.druh === 'sukromny' || zaznamy.length === 1 ? 0 : null
@@ -290,6 +308,8 @@ export class Priestor extends DurableObject<Prostredie> {
       // Reťaz s viacerými záznamami znamená obnovu po strate servera: epochu nastaví až hlavný účet (0002 §11).
       if (epocha !== null) for (const okruh of okruhyDruhu(s.druh)) this.nastav(`epocha_${okruh}`, epocha)
       zaznamy.forEach((z, n) => this.sql('INSERT INTO clenstvo VALUES(?, ?)', n, z))
+      this.zacniDen()
+      this.ulozIne()
     })
     this.retaz = s.druh === 'rodina' ? retaz : undefined
     // Kto bol prihlásený do podvrhnutej rodiny, nesmie ostať prihlásený v súkromnom priestore obete.
@@ -335,7 +355,7 @@ export class Priestor extends DurableObject<Prostredie> {
       'SELECT vyrok FROM zablokovane WHERE clen = ? AND zariadenie = ?', ja.clen, ja.zariadenie,
     )[0]?.vyrok
     if (vyrok) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok: new Uint8Array(vyrok) }, ZATVORENIE.zablokovane)
-    const skusPo = this.priCastoSpojenia(ja.zariadenie)
+    const skusPo = this.prihlasene().length >= SPOJENI_NAJVIAC ? teraz() + CAKANIE_NA_AHOJ : this.priCastoSpojenia(ja.zariadenie)
     if (skusPo) return this.odmietni(ws, { kod: 'pomalsie', na: 'ahoj', skus_po: skusPo }, ZATVORENIE.chyba)
 
     ws.serializeAttachment(ja satisfies Spojenie)
@@ -422,7 +442,7 @@ export class Priestor extends DurableObject<Prostredie> {
     }
     const kody = new Set(vysledky.map((v) => ('kod' in v ? v.kod : undefined)))
     if (kody.has('epocha')) posliSpravu(ws, { typ: 'chyba', na: 'posli', kod: 'epocha', aktualna: this.epochaOkruhu(s.okruh), ...uvod })
-    if (kody.has('preplnene')) posliSpravu(ws, { typ: 'chyba', na: 'posli', kod: 'preplnene', skus_po: this.stopDo(), ...uvod })
+    if (kody.has('preplnene')) posliSpravu(ws, { typ: 'chyba', na: 'posli', kod: 'preplnene', skus_po: najblizsiaPolnoc(teraz()), ...uvod })
     return undefined
   }
 
@@ -449,8 +469,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const vysledky: VysledokObalky[] = []
     const prijate: PrijataObalka[] = []
     const epocha = this.epochaOkruhu(s.okruh)
-    const stop = this.stopDo() > teraz()
-    const kvota = this.kvoty().zmeny_max
+    const zostava = { zmena: this.zostavaRiadkov('zmena'), nahrobok: this.zostavaRiadkov('nahrobok') }
     let por = this.porMax(s.okruh)
     for (const p of posudene) {
       if ('kod' in p) {
@@ -461,14 +480,15 @@ export class Priestor extends DurableObject<Prostredie> {
       const dokBajty = zHex(dok)
       const kod = p.obalka.epocha !== epocha ? 'epocha'
         : this.nahrobok(s.okruh, dokBajty)?.hotovo ? 'zmazany'
-        // Náhrobky prejdú aj pri vyčerpanom rozpočte a plnej kvóte (0002 §9).
-        : druh === 1 && stop ? 'preplnene'
-        : druh === 1 && this.ctx.storage.sql.databaseSize + p.bajty.length > kvota ? 'plny'
+        // Náhrobky prejdú aj pri vyčerpanom rozpočte a plnej kvóte, ale len do malej rezervy (0002 §9).
+        : zostava[druh === 1 ? 'zmena' : 'nahrobok'] <= prijate.length ? 'preplnene'
+        : !this.zmestiSa(druh === 1 ? 'zmena' : 'nahrobok', p.bajty.length) ? 'plny'
         : undefined
       if (kod) {
         vysledky.push({ dok, kod })
         continue
       }
+      if (prijate.length === 0) this.zacniDen()
       por += 1
       this.sql(`INSERT INTO zmeny_${s.okruh} VALUES(?, ?, ?, ?, ?)`, por, dokBajty, druh, p.stopa, p.bajty)
       if (druh === 3) this.zapisNahrobok(s.okruh, dokBajty, hned, s.prilohy?.[dok] ?? [])
@@ -476,6 +496,7 @@ export class Priestor extends DurableObject<Prostredie> {
       vysledky.push({ dok, por })
       prijate.push(p)
     }
+    if (prijate.some((p) => p.obalka.druh !== 1)) this.ulozIne()
     return { vysledky, prijate }
   }
 
@@ -503,13 +524,13 @@ export class Priestor extends DurableObject<Prostredie> {
     return undefined
   }
 
-  private zaMinutu(zariadenie: IdHex, pocet: number): number | undefined {
+  private zaMinutu(kto: string, pocet: number, najviac: number = LIMITY.obalokZaMinutu): number | undefined {
     const cas = teraz()
-    let okno = this.minuta.get(zariadenie)
+    let okno = this.minuta.get(kto)
     if (!okno || okno.od + 60_000 <= cas) okno = { od: cas, pocet: 0 }
-    if (okno.pocet + pocet > LIMITY.obalokZaMinutu) return okno.od + 60_000
+    if (okno.pocet + pocet > najviac) return okno.od + 60_000
     okno.pocet += pocet
-    this.minuta.set(zariadenie, okno)
+    this.minuta.set(kto, okno)
     return undefined
   }
 
@@ -581,8 +602,21 @@ export class Priestor extends DurableObject<Prostredie> {
 
   // ───────────── Členstvo a kľúče (0003 §4, §7) ─────────────
 
-  private async clenstvo(s: Sprava<'clenstvo'>): Promise<Chyba | undefined> {
+  /**
+   * Tempo, denný strop a miesto pre správy, ktorými hlavný účet spravuje rodinu. Overuje sa pred podpismi,
+   * lebo tie stoja najviac.
+   */
+  private smieRiadit(ja: Prihlasene): Chyba | undefined {
+    const skusPo = this.zaMinutu(`r|${ja.zariadenie}`, 1, LIMITY.riadiacichZaMinutu)
+    if (skusPo) return { kod: 'pomalsie', skus_po: skusPo }
+    if (this.zostavaRiadkov('riadenie') <= 0) return { kod: 'preplnene', skus_po: najblizsiaPolnoc(teraz()) }
+    return this.zmestiSa('riadenie', 0) ? undefined : { kod: 'plny' }
+  }
+
+  private async clenstvo(ja: Prihlasene, s: Sprava<'clenstvo'>): Promise<Chyba | undefined> {
     if (this.druh() !== 'rodina') return { kod: 'bez_prava' }
+    const nesmie = this.smieRiadit(ja)
+    if (nesmie) return nesmie
     const stara = await this.nacitajRetaz()
     if (s.n !== stara.n + 1) return { kod: 'clenstvo', n: stara.n }
     const zaznam = new Uint8Array(s.zaznam)
@@ -594,6 +628,7 @@ export class Priestor extends DurableObject<Prostredie> {
     // Koho sa zmena týka: člen, ktorý zmizol alebo má inú rolu.
     const dotknuti = [...stara.clenovia].filter(([id, c]) => v.stav.clenovia.get(id)?.rola !== c.rola).map(([id]) => id)
     this.ctx.storage.transactionSync(() => {
+      this.zacniDen()
       this.sql('INSERT INTO clenstvo VALUES(?, ?)', v.stav.n, zaznam)
       for (const id of dotknuti) {
         const rola = v.stav.clenovia.get(id)?.rola
@@ -602,6 +637,7 @@ export class Priestor extends DurableObject<Prostredie> {
         }
         if (!rola) this.sql('DELETE FROM zariadenia WHERE clen = ?', id)
       }
+      this.ulozIne()
     })
     this.retaz = v.stav
     this.rozposli({ typ: 'zaznamy', od: v.stav.n, zaznamy: [zaznam] })
@@ -621,16 +657,22 @@ export class Priestor extends DurableObject<Prostredie> {
 
   private async epocha(ja: Prihlasene, s: Sprava<'epocha'>): Promise<Chyba | undefined> {
     if (this.druh() !== 'rodina' || ja.rola !== 'hlavny') return { kod: 'bez_prava' }
+    const nesmie = this.smieRiadit(ja)
+    if (nesmie) return { ...nesmie, okruh: s.okruh }
     const retaz = await this.nacitajRetaz()
     if (s.n !== retaz.n) return { kod: 'clenstvo', n: retaz.n }
     const aktualna = this.epochaOkruhu(s.okruh)
     // Po strate servera nie je s čím porovnať; epochu určí hlavný účet (0002 §11).
     if (aktualna !== null && s.nova !== aktualna + 1) return { kod: 'epocha', okruh: s.okruh, aktualna }
+    // Každý člen dostane novú epochu raz.
+    if (s.baliky.length > retaz.clenovia.size) return { kod: 'nespravne' }
     const baliky = await this.overBaliky(ja, retaz, s.okruh, s.baliky, (b) => b.epocha === s.nova)
     if (!baliky) return { kod: 'bez_prava' }
     this.ctx.storage.transactionSync(() => {
+      this.zacniDen()
       for (const [b, bajty] of baliky) this.ulozBalik(b, bajty)
       this.nastav(`epocha_${s.okruh}`, s.nova)
+      this.ulozIne()
     })
     this.rozposli({ typ: 'nova_epocha', okruh: s.okruh, epocha: s.nova }, (kto) => maPravoNaOkruh(kto.rola, s.okruh))
     return undefined
@@ -638,15 +680,26 @@ export class Priestor extends DurableObject<Prostredie> {
 
   private async odovzdajOkruh(ws: WebSocket, ja: Prihlasene, s: Sprava<'odovzdaj_okruh'>): Promise<Chyba | undefined> {
     if (this.druh() !== 'rodina' || ja.rola !== 'hlavny') return { kod: 'bez_prava' }
+    const nesmie = this.smieRiadit(ja)
+    if (nesmie) return { ...nesmie, okruh: s.okruh }
     const retaz = await this.nacitajRetaz()
     const aktualna = this.epochaOkruhu(s.okruh)
     if (aktualna === null) return { kod: 'epocha', okruh: s.okruh, aktualna }
+    // Najviac jeden balík na epochu; balíkov v priestore je tak najviac členovia × epochy.
+    if (s.baliky.length > aktualna + 1) return { kod: 'nespravne' }
     const baliky = await this.overBaliky(ja, retaz, s.okruh, s.baliky, (b) => b.prijemca === s.pre && b.epocha <= aktualna)
     if (!baliky) return { kod: 'bez_prava' }
-    this.ctx.storage.transactionSync(() => {
-      for (const [b, bajty] of baliky) this.ulozBalik(b, bajty)
-    })
+    // Čo člen už má a ešte tomu verí, sa znova nezapisuje.
+    const chybaju = baliky.filter(([b]) => !this.maPlatnyBalik(retaz, b))
+    if (chybaju.length > 0) {
+      this.ctx.storage.transactionSync(() => {
+        this.zacniDen()
+        for (const [b, bajty] of chybaju) this.ulozBalik(b, bajty)
+        this.ulozIne()
+      })
+    }
     posliSpravu(ws, { typ: 'hotovo', na: 'odovzdaj_okruh' })
+    if (chybaju.length === 0) return undefined
     // Člen, ktorý na kľúč čaká, si ho hneď vyžiada.
     this.rozposli({ typ: 'nova_epocha', okruh: s.okruh, epocha: aktualna }, (kto) => kto.clen === s.pre)
     return undefined
@@ -669,6 +722,10 @@ export class Priestor extends DurableObject<Prostredie> {
     return von
   }
 
+  private maPlatnyBalik(retaz: StavRetaze, b: BalikKluca): boolean {
+    const r = this.sql<{ data: ArrayBuffer }>('SELECT data FROM kluce WHERE okruh = ? AND epocha = ? AND pre = ?', b.okruh, b.epocha, b.prijemca)[0]
+    return r !== undefined && balikPlati(retaz, dekodujBalik(new Uint8Array(r.data)))
+  }
   private ulozBalik(b: BalikKluca, bajty: Bajty): void {
     this.sql('INSERT OR REPLACE INTO kluce VALUES(?, ?, ?, ?)', b.okruh, b.epocha, b.prijemca, bajty)
   }
@@ -745,7 +802,7 @@ export class Priestor extends DurableObject<Prostredie> {
       // Posledný člen je podľa pravidiel reťaze vždy hlavný účet.
       if (clenovia.size !== 1 || !clenovia.has(await idClena(v.identitaPk))) return { kod: 'bez_prava' }
     }
-    const velkost = Number(this.meta.get('nahlasene_mb') ?? 0)
+    const velkost = this.cislo('nahlasene_mb')
     this.ctx.storage.transactionSync(() => {
       this.zhodTabulky()
       this.sql(TABULKY[0])
@@ -754,7 +811,7 @@ export class Priestor extends DurableObject<Prostredie> {
     this.retaz = undefined
     void this.ctx.storage.deleteAlarm()
     for (const [ws] of this.prihlasene()) this.odmietni(ws, { kod: 'zmazany_priestor', vyrok: bajty }, ZATVORENIE.zmazanyPriestor)
-    await objektBrana(this.env).zmazanyPriestor(druh, velkost)
+    await objektBrana(this.env).zmazanyPriestor(this.id(), velkost)
     return undefined
   }
 
@@ -773,31 +830,75 @@ export class Priestor extends DurableObject<Prostredie> {
    */
   private neohlasene(): number {
     if (!this.druh()) return 0
-    return this.porMax(0) + this.porMax(1) - Number(this.meta.get('nahlasene_por') ?? 0) + this.ineRiadky
+    return this.zapisane() - this.cislo('nahlasene') + this.ineRiadky
+  }
+
+  /**
+   * Všetky riadky, ktoré priestor kedy zapísal a ktoré prežijú uspanie: obálky podľa `por` a ostatné podľa
+   * `ine`. Čo je len v `ineRiadky` (prihlásenie zariadenia, hlásenia), sa pri uspaní stratí; je toho málo.
+   */
+  private zapisane(): number {
+    return this.porMax(0) + this.porMax(1) + this.cislo('ine')
+  }
+
+  /** Volá sa na konci zápisu, ktorý nie je len obálkami, v tej istej transakcii. */
+  private ulozIne(): void {
+    // Jeden riadok pribudne aj týmto zápisom.
+    this.nastav('ine', this.cislo('ine') + this.ineRiadky + 1)
+    this.ineRiadky = 0
+  }
+
+  /** Pred prvým zápisom dňa si zapamätá, koľko riadkov bolo dovtedy. */
+  private zacniDen(): void {
+    const den = denUtc(teraz())
+    if (this.den()?.den !== den) this.nastav('den', `${den}:${this.zapisane()}`)
+  }
+  private den(): { den: number; od: number } | undefined {
+    const [den, od] = String(this.meta.get('den') ?? '').split(':').map(Number)
+    return den && od !== undefined ? { den, od } : undefined
+  }
+
+  /** Koľko riadkov smie priestor dnes ešte zapísať: vlastný denný strop, zastavenie celej služby a rezerva. */
+  private zostavaRiadkov(co: Zapis): number {
+    const spolu = this.zapisane()
+    const den = this.den()
+    let hranica = (den?.den === denUtc(teraz()) ? den.od : spolu) + RIADKOV_ZA_DEN[this.druh() ?? 'sukromny']
+    if (this.stopDo() > teraz()) hranica = Math.min(hranica, this.cislo('stop_od'))
+    return hranica + REZERVA_RIADKOV * NASOBOK_REZERVY[co] - spolu
+  }
+
+  private zmestiSa(co: Zapis, bajtov: number): boolean {
+    return this.ctx.storage.sql.databaseSize + bajtov <= this.kvoty().zmeny_max + REZERVA_BAJTOV * NASOBOK_REZERVY[co]
   }
 
   private async ohlasRiadky(prah: number): Promise<void> {
     if (!this.druh()) return
     try {
       const mb = Math.floor(this.ctx.storage.sql.databaseSize / MB)
-      const rozdielMb = mb - Number(this.meta.get('nahlasene_mb') ?? 0)
+      const rozdielMb = mb - this.cislo('nahlasene_mb')
       if (rozdielMb !== 0) {
         await objektBrana(this.env).zmenaVelkosti(rozdielMb)
         this.nastav('nahlasene_mb', mb)
       }
       const riadkov = this.neohlasene()
       if (riadkov < prah) return
-      const odpoved = await objektBrana(this.env).pripocitaj(riadkov)
-      this.nastav('nahlasene_por', this.porMax(0) + this.porMax(1))
+      const odpoved = await objektBrana(this.env).pripocitaj(this.id(), this.druh() ?? 'sukromny', riadkov)
+      this.nastav('nahlasene', this.zapisane())
       this.ineRiadky = 1
-      if (odpoved.stop && this.stopDo() < odpoved.do) this.nastav('stop_do', odpoved.do)
+      if (odpoved.stop && this.stopDo() < odpoved.do) {
+        this.nastav('stop_od', this.zapisane())
+        this.nastav('stop_do', odpoved.do)
+      }
     } catch {
       // Hlásenie je len ochrana rozpočtu; jeho zlyhanie nesmie pokaziť správu, ktorá už bola potvrdená.
     }
   }
 
   private stopDo(): number {
-    return Number(this.meta.get('stop_do') ?? 0)
+    return this.cislo('stop_do')
+  }
+  private cislo(k: string): number {
+    return Number(this.meta.get(k) ?? 0)
   }
 
   private kvoty() {
