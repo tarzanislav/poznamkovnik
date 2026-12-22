@@ -182,9 +182,11 @@ describe('vstup Workera', () => {
   })
 
   it('V3 prílohy server neprijíma, ani malú', async () => {
-    for (const velkost of [10, 1_100_000]) {
-      expect(await stav(`/p/${nahodneId()}/${nahodneId()}`, { method: 'PUT', body: new Uint8Array(velkost) })).toBe(403)
-    }
+    const vloz = (velkost: number) => stav(`/p/${nahodneId()}/${nahodneId()}`, { method: 'PUT', body: new Uint8Array(velkost) })
+    expect(await vloz(10)).toBe(403)
+    // Server odmieta bez čítania tela, preto spojenie môže zavrieť skôr, než klient veľké telo dopošle.
+    const velka = await vloz(1_100_000).catch((e: unknown) => (e as { cause?: { code?: string } }).cause?.code)
+    expect([403, 'EPIPE', 'ECONNRESET', 'UND_ERR_SOCKET']).toContain(velka)
   })
 
   it('prehliadač z povolenej adresy dostane hlavičky CORS', async () => {
