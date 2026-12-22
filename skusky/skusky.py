@@ -2,8 +2,8 @@
 """Skúšky celku: aplikácia v skutočnom prehliadači, skutočný server v miestnom workerd a viac
 zariadení naraz, ovládaných cez obrazovku. Spúšťa sa len ručne a miestne, nie v CI:
 
-    python3 skusky/skusky.py            všetko
-    python3 skusky/skusky.py a c f      len vybrané časti
+    python3 skusky/skusky.py            všetko (asi pol hodiny, najdlhšie trvá e2)
+    python3 skusky/skusky.py a c f2     len vybrané časti
 
 Potrebuje /usr/bin/google-chrome a Python s balíkmi playwright a pillow (do projektu nepatria)."""
 
@@ -314,6 +314,47 @@ def skuska_b2(s: Skuska) -> None:
     s.bez_chyb()
 
 
+def skuska_b3(s: Skuska) -> None:
+    """Ten istý kód nasnímajú dve zariadenia naraz."""
+    a = ucet(s, "telefon")
+    a.rychly_zapis("Len pre moje zariadenia")
+    b, c = s.nove("tablet").otvor(), s.nove("cudzi").otvor()
+    a.ukaz_kod("zariadenie")
+    for z in (b, c):
+        z.nastav_kameru(a)
+        z.tl("Už Poznámkovník používam").click()
+        z.tl(re.compile("^Moje"), presne=False).click()
+    for z in (b, c):
+        z.tl("Nasnímať kód").click()
+    v_hre = lambda z: z.s.locator(".cislice").count() == 1  # noqa: E731
+    neprijate = lambda z: z.s.get_by_role("heading", name="Pripojenie sa nepodarilo").count() == 1  # noqa: E731
+    cakaj(lambda: (v_hre(b) and neprijate(c)) or (v_hre(c) and neprijate(b)), "jedno zariadenie dnu, druhé odmietnuté")
+    dnu, von = (b, c) if v_hre(b) else (c, b)
+    s.ok("k jednému kódu sa pripojí len jedno zariadenie, druhé dostane vysvetlenie")
+    kod = dnu.kontrolny_kod()
+    dnu.tl("Pripojiť").click()
+    a.opis_kod(kod)
+    a.pripojene()
+    dnu.pripojene()
+    dnu.ma_poznamku("Len pre moje zariadenia")
+    s.over(von.priestory() == {}, "v odmietnutom zariadení nič nie je")
+    a.chod("rodina")
+    cakaj(lambda: a.s.locator("[aria-labelledby=moje-zariadenia] .ikona").count() == 2, "druhé zariadenie v zozname")
+    s.ok("v zozname zariadení pribudlo práve jedno")
+    # Odmietnuté zariadenie to skúsi znova s novým kódom.
+    a.ukaz_kod("zariadenie")
+    von.nastav_kameru(a)
+    von.tl("Skúsiť znova").click()
+    kod = von.kontrolny_kod()
+    von.tl("Pripojiť").click()
+    a.opis_kod(kod)
+    a.pripojene()
+    von.pripojene()
+    von.ma_poznamku("Len pre moje zariadenia")
+    s.ok("s novým kódom sa pripojí aj druhé")
+    s.bez_chyb()
+
+
 # ───────── c) Rodina ─────────
 
 
@@ -380,6 +421,59 @@ def skuska_c(s: Skuska) -> None:
     dcera.zavri_poznamku()
     cakaj(lambda: not any("Prázdniny" in p for p in dcera.poznamky()), "poznámka zmizla dcére", 40)
     s.ok("keď mama spoločnú poznámku nechá len dospelým, dcére zmizne")
+    s.bez_chyb()
+
+
+def skuska_c2(s: Skuska) -> None:
+    """Do rodiny vstupuje človek, ktorý už vlastné poznámky má, a potom z nej odíde."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    mama.chod("nakupy")
+    mama.pridaj_vec("chlieb")
+    otec = ucet(s, "otec")
+    otec.rychly_zapis("Otcova stará poznámka\nspred rodiny")
+    otec.chod("nakupy")
+    otec.pridaj_vec("klince")
+    otec.chod("rodina")
+    otec.tl("Pridať sa k rodine").click()
+    otec.s.get_by_label("Ako ťa má rodina vidieť?").fill("Otec")
+    otec.tl("Pokračovať").click()
+    mama.ukaz_kod("clen")
+    otec.nastav_kameru(mama)
+    otec.tl("Nasnímať kód").click()
+    kod = otec.kontrolny_kod()
+    s.over(otec.s.get_by_role("heading", name="Pripájaš sa k rodine Doma").count() == 1, "otec vidí, ku ktorej rodine sa pripája")
+    otec.tl("Pripojiť").click()
+    mama.opis_kod(kod)
+    mama.pripojene()
+    otec.pripojene()
+    cakaj(lambda: "Mama" in otec.text() and "Doma" in otec.text(), "rodina u otca")
+    otec.ma_poznamku("Otcova stará poznámka")
+    otec.chod("nakupy")
+    cakaj(lambda: otec.veci() == {"Chlieb": False}, "spoločný nákup je u otca prvý")
+    otec.tl(re.compile("Môj nákup"), presne=False).click()
+    cakaj(lambda: otec.veci() == {"Klince": False}, "vlastný nákup ostal")
+    s.ok("spoločný nákup aj vlastný nákup sú vedľa seba, nič sa nepomiešalo")
+    time.sleep(3)
+    s.over(not any("Otcova" in p for p in mama.poznamky()), "otcove súkromné poznámky mama nevidí")
+    mama.chod("nakupy")
+    s.over("Klince" not in mama.text(), "ani jeho vlastný nákup")
+
+    # Mama je bez internetu, keď otec odíde s kópiou.
+    otec.chod("rodina")
+    otec.tl("Odísť z rodiny").click()
+    otec.tl("Odísť s kópiou").click()
+    otec.tl("Založiť rodinu").wait_for(timeout=30_000)
+    otec.chod("nakupy")
+    s.over("Chlieb" in otec.text() and "Klince" in otec.text() or otec.s.locator(".zoznamy button").count() >= 2, "po odchode má otec kópiu spoločných vecí aj svoje")
+    mama.s.get_by_text("V rodine už nie je: Otec").wait_for(timeout=30_000)
+    s.ok("mama dostane oznam, že otec odišiel")
+    # Mama je posledná; rodinu môže zrušiť.
+    mama.chod("rodina")
+    mama.tl("Zrušiť rodinu").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Zrušiť rodinu").click()
+    mama.tl("Založiť rodinu").wait_for(timeout=30_000)
+    s.ok("posledný člen môže rodinu zrušiť")
     s.bez_chyb()
 
 
@@ -677,8 +771,9 @@ def skuska_f2(s: Skuska) -> None:
     server("dennyLimit", True)
     for i in range(3):
         a.rychly_zapis(f"Cez limit {i}")
-    a.s.get_by_label(re.compile("Server je dnes plný")).wait_for(timeout=60_000)
-    a.s.get_by_label(re.compile("Server je dnes plný")).click()
+    stav = a.s.get_by_role("button", name=re.compile("Server je dnes plný")).first
+    stav.wait_for(timeout=60_000)
+    stav.click()
     veta = a.s.locator(".vysvetlenie .hlavna").inner_text()
     s.over(re.search(r"Zmeny sú v zariadení a odošlú sa v noci po \d{1,2}[:.]\d{2}", veta), f"aplikácia povie, čo sa deje: „{veta}“")
     a.zavri_okno()
@@ -826,6 +921,39 @@ def skuska_h(s: Skuska) -> None:
     otec.tl("Založiť rodinu").wait_for()
     otec.chod("nakupy")
     s.over("Chlieb" in otec.text() and "Tajné prekvapenie" not in otec.text(), "z vecí, ktoré mal, si nechal kópiu a z rodiny je preč")
+    s.bez_chyb()
+
+
+def skuska_h2(s: Skuska) -> None:
+    """Otec je bez internetu, keď mama odoberie dcéru a vymenia sa kľúče."""
+    mama, otec, dcera = rodina(s)
+    for z in (mama, otec, dcera):
+        z.chod("nakupy")
+    mama.pridaj_vec("chlieb")
+    for z in (otec, dcera):
+        cakaj(lambda z=z: "Chlieb" in z.veci(), "chlieb")
+    otec.bez_siete()
+    dcera.bez_siete()
+    otec.pridaj_vec("syr", "maslo")
+    otec.odskrtni("Chlieb")
+    dcera.pridaj_vec("čokoláda")
+    mama.chod("rodina")
+    mama.s.locator("button.riadok").filter(has_text="Dcéra").click()
+    mama.tl("Odobrať z rodiny").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Odobrať z rodiny").click()
+    cakaj(lambda: "Dcéra" not in mama.s.locator("section").first.inner_text(), "dcéra odobratá")
+    mama.chod("nakupy")
+    mama.pridaj_vec("ryba")
+    time.sleep(3)
+    otec.so_sietou()
+    dcera.so_sietou()
+    maju = {"Chlieb": True, "Syr": False, "Maslo": False, "Ryba": False}
+    for z in (mama, otec):
+        rozdiel(z, maju, 60)
+    s.ok("otcove zmeny bez internetu dorazili aj cez výmenu kľúčov a otec vidí nové veci")
+    dcera.s.get_by_text("Už nie si v rodine.").wait_for(timeout=60_000)
+    time.sleep(3)
+    s.over("Ryba" not in dcera.veci() and "Čokoláda" not in mama.veci(), "dcéra nové veci nevidí a jej zmena po odobratí sa k ostatným nedostala")
     s.bez_chyb()
 
 
@@ -1167,10 +1295,37 @@ def skuska_l(s: Skuska) -> None:
     s.bez_chyb()
 
 
-CASTI = {
-    "a": [skuska_a], "b": [skuska_b, skuska_b2], "c": [skuska_c], "d": [skuska_d], "e": [skuska_e, skuska_e2], "f": [skuska_f, skuska_f2],
-    "g": [skuska_g], "h": [skuska_h], "i": [skuska_i], "j": [skuska_j], "k": [skuska_k], "l": [skuska_l],
-}
+# ───────── m) Prvé otvorenie na pomalej sieti ─────────
+
+
+def skuska_m(s: Skuska) -> None:
+    """Rýchlosť prvého otvorenia; sieť spomaľuje sám prehliadač."""
+    for nazov, kbit, oneskorenie in (("bežné mobilné dáta, 9 Mbit/s", 9000, 60), ("slabý signál, 1,6 Mbit/s", 1600, 150)):
+        z = s.nove(f"telefon{kbit}")
+        z.otvor("/licencie.txt")
+        cdp = z.ctx.new_cdp_session(z.s)
+        cdp.send("Network.enable")
+        cdp.send("Network.clearBrowserCache")
+        cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": oneskorenie, "downloadThroughput": kbit * 125, "uploadThroughput": kbit * 60})
+        t = time.monotonic()
+        z.s.goto("http://localhost:4873/", wait_until="commit")
+        z.tl("Začať písať").wait_for()
+        s.zmeraj(f"{nazov}: prvá obrazovka", time.monotonic() - t)
+        z.tl("Začať písať").click()
+        z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for(timeout=60_000)
+        s.zmeraj(f"{nazov}: dá sa písať (človek ťukne hneď)", time.monotonic() - t)
+        z.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+        s.zmeraj(f"{nazov}: pripravené aj na otvorenie bez internetu", time.monotonic() - t)
+        z.s.reload(wait_until="commit")
+        t = time.monotonic()
+        z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
+        s.zmeraj(f"{nazov}: ďalšie otvorenie", time.monotonic() - t)
+        z.zatvor()
+
+
+CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_d, skuska_e, skuska_e2, skuska_f, skuska_f2, skuska_g, skuska_h, skuska_h2, skuska_i, skuska_j, skuska_k, skuska_l, skuska_m,
+)}
 ZOSTAVA = Path()
 
 
@@ -1185,7 +1340,7 @@ def main() -> int:
     try:
         assert sluzby.stdout.readline().strip() == "pripravené", "služby sa nespustili"
         with sync_playwright() as pw:
-            for f in [f for c in vybrane for f in CASTI.get(c) or [globals()[f"skuska_{c}"]]]:
+            for f in [CASTI[c] for c in vybrane]:
                 meno = f.__name__.removeprefix("skuska_")
                 print(f"── {meno}: {(f.__doc__ or '').strip()}", flush=True)
                 ovladaj("novy", nastavenia={})

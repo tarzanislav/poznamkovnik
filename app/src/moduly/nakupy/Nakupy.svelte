@@ -40,6 +40,9 @@
   })
   const vybrany = $derived.by(() => {
     void nastavenia.hodnota
+    // Kým nie sú načítané zoznamy zo všetkých priestorov, nevyberá sa. Inak by na chvíľu naskočil môj
+    // namiesto rodinného a rýchlo napísaná vec by skončila na nesprávnom.
+    if (!hlavicky.nacitane) return zoznamy.find((z) => z.id === casti[0])
     return zoznamy.find((z) => z.id === casti[0]) ?? zoznamy.find((z) => z.id === predvolenyZoznam()?.zoznam) ?? zoznamy[0]
   })
   const idZoznamu = $derived(vybrany?.id)
