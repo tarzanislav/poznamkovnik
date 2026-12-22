@@ -20,7 +20,8 @@ const BAJTOV_ZA_MS = 20
 
 export interface UdalostiSpojenia {
   sprava(s: SpravaServera): void
-  koniec(kod: number): void
+  /** `miestne`: spojenie zavrelo toto zariadenie. Inak pred koncom ešte mohli prísť správy, ktoré treba spracovať. */
+  koniec(miestne: boolean): void
 }
 
 /** Jedno spojenie s objektom priestoru: kódovanie správ, `ping` a čas na odpoveď. */
@@ -39,7 +40,7 @@ export class Spojenie {
     this.#soket.binaryType = 'arraybuffer'
     this.#cakajOdpoved(CASY.odpoved * 2)
     this.#soket.onmessage = (e) => this.#prisla(e.data)
-    this.#soket.onclose = (e) => this.#koniec(e.code)
+    this.#soket.onclose = () => this.#koniec(false)
     this.#soket.onerror = () => {}
   }
 
@@ -73,7 +74,7 @@ export class Spojenie {
     } catch {
       // už zatvorené
     }
-    this.#koniec(1000)
+    this.#koniec(true)
   }
 
   #prisla(data: unknown): void {
@@ -116,11 +117,11 @@ export class Spojenie {
     }, CASY.ping)
   }
 
-  #koniec(kod: number): void {
+  #koniec(miestne: boolean): void {
     if (this.#skoncene) return
     this.#skoncene = true
     clearTimeout(this.#ping)
     clearTimeout(this.#odpoved)
-    this.u.koniec(kod)
+    this.u.koniec(miestne)
   }
 }

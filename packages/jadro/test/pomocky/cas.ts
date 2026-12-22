@@ -6,6 +6,8 @@ export const ZACIATOK = Date.UTC(2026, 11, 22, 17)
 
 /** Simulovaný čas pre celý súbor testov. IndexedDB v testoch beží na `setImmediate`, ten ostáva skutočný. */
 export function simulovanyCas(): void {
+  // Skutočný čas testu závisí od vyťaženia stroja; čo sa má stať včas, sa meria v simulovanom čase.
+  vi.setConfig({ testTimeout: 60_000 })
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'], now: ZACIATOK })
   })
