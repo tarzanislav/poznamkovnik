@@ -51,7 +51,7 @@ export class Ucet {
   }
   balik(priestor: string, okruh: CisloOkruhu, epocha: number, retaz: readonly Uint8Array[], prijemca: string, zmena: Partial<BalikKluca> = {}): Bajty {
     const balik: BalikKluca = {
-      okruh, epocha, n: retaz.length - 1, hlava: sha(retaz.at(-1)!), odtlacokKluca: sha(randomBytes(32)), prijemca,
+      okruh, epocha, n: retaz.length - 1, hlava: sha(retaz.at(-1)!), vznik: retaz.length - 1, odtlacokKluca: sha(randomBytes(32)), prijemca,
       podpisal: this.identita.pk, ...zmena,
     }
     return kodujBalik(balik, this.identita.podpis(textBalika(priestor, balik)), b(randomBytes(120)))

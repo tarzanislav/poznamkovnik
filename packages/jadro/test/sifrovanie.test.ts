@@ -210,7 +210,7 @@ describe('šifrovanie', () => {
     expect(r.pridaj(hex(f.zaznam0))).toBeUndefined()
     expect(naHex(r.hlava)).toBe(f.hlava0)
     const b = otvorBalik(f.rodina, hex(f.balik), u)
-    expect(posudBalik(r, b, true)).toBe('dobry')
+    expect(posudBalik(r, b)).toBe('dobry')
     expect(naHex(b.kluc)).toBe('07'.repeat(32))
     expect(naHex(b.semienko)).toBe('08'.repeat(32))
     const kod = textNaKod(f.zachranny_kod)!
@@ -328,7 +328,7 @@ describe('šifrovanie', () => {
       zaloz: textZaloz(priestor, nonce, 'rodina', karta, hlava),
       obalka: textObalky(priestor, dekodujBezPodpisu(zabal(priestor, h, A.sukromny.kluc, ZA.podpis.tajny, new Uint8Array(5)))),
       clenstvo: textZaznamu({ priestor, n: 0, pred: new Uint8Array(32), ukon: 'pridaj', clen: A.idClena, rola: 'hlavny', karta, podpisal: pk }),
-      epocha: textBalika(priestor, { okruh: 0, epocha: 1, n: 0, hlava, odtlacokKluca: hlava, prijemca: A.idClena, podpisal: pk }),
+      epocha: textBalika(priestor, { okruh: 0, epocha: 1, n: 0, vznik: 0, hlava, odtlacokKluca: hlava, prijemca: A.idClena, podpisal: pk }),
       zablokuj: textZablokuj({ identitaPk: pk, zariadenie: ZA.id, cas: 5 }),
       zmazPriestor: textZmazPriestor({ priestor, cas: 5 }),
       priloha: textPrilohy(priestor, ZA.id, 100, 5),
@@ -352,8 +352,8 @@ describe('šifrovanie', () => {
     expect(r2.pridaj(z2)).toBeUndefined()
     const pridajB = r1.vyrob({ ukon: 'pridaj', karta: overKartu(vyrobKartu(B, 6)), rola: 'dospely' }, A.identita)
     expect(r2.pridaj(pridajB)).toBe('priestor')
-    const balik = vyrobBalik(r1, 0, 1, nahodne(32), nahodne(32), { id: A.idClena, ucetKxPk: A.kx.verejny }, A.identita)
-    expect(posudBalik(r1, otvorBalik(R1, balik, A), true)).toBe('dobry')
+    const balik = vyrobBalik(r1, 0, { epocha: 1, kluc: nahodne(32), n: 0 }, nahodne(32), { id: A.idClena, ucetKxPk: A.kx.verejny }, A.identita)
+    expect(posudBalik(r1, otvorBalik(R1, balik, A))).toBe('dobry')
     expect(() => otvorBalik(R2, balik, A)).toThrow()
     // Výroky platia len pre svoj cieľ.
     const vz = vyrokZmazPriestor(A.identita, R1, 5)
