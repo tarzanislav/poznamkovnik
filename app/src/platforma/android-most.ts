@@ -3,7 +3,7 @@
 // (src-tauri/gen/android/app/…/ObalPlugin.kt), úschova kľúčov a postup aktualizácie.
 
 import type { Uschova } from '@poznamkovnik/jadro'
-import type { VysledokUkonu } from './rozhranie'
+import type { NovaVerzia, VysledokKontroly, VysledokUkonu } from './rozhranie'
 
 /** Zavolá príkaz doplnku. */
 export type Volaj = <T>(prikaz: string, argumenty?: Record<string, unknown>) => Promise<T>
@@ -62,64 +62,114 @@ export async function ukon(praca: Promise<unknown>): Promise<VysledokUkonu> {
   }
 }
 
-export const DEN = 24 * 60 * 60 * 1000
-/** Ako dlho po poslednom stlačení klávesu sa nová verzia neohlási. */
-export const TICHO = 10_000
+const HODINA = 60 * 60 * 1000
+/** Ako často sa pýtame na novú verziu, aj v stále otvorenej aplikácii. */
+export const KONTROLA = 6 * HODINA
+/** Tú istú verziu ponúkneme znova najskôr po tomto čase, nie pri každom otvorení. */
+export const PONUKA = 3 * 24 * HODINA
+/** Okno systému sa po ťuknutí ukáže do pár sekúnd; dovtedy ďalšie ťuknutie nič nespustí. */
+const OTVARA_SA = 3_000
 
 export interface Prostredie {
   readonly teraz: () => number
-  /** Čas posledného písania. */
-  readonly pisanie: () => number
-  readonly pockaj: (ms: number) => Promise<void>
   /** Splní sa, keď sa človek vráti z nastavení systému do aplikácie. */
   readonly navrat: () => Promise<void>
+  /** Kedy sme naposledy ktorú verziu ponúkli (prežije zatvorenie aplikácie). */
+  readonly pamat: Pick<Storage, 'getItem' | 'setItem'>
 }
 
-/** Zistenie, stiahnutie a inštalácia novej verzie. Bez zavolania `prejdi` sa nič nestiahne. */
+interface Zistene {
+  readonly verzia?: string
+  readonly velkost: number
+  /** Celý overený súbor už je v telefóne. */
+  readonly stiahnute: boolean
+  /** Pripojenie, za ktoré sa môže platiť podľa objemu (mobilné dáta). */
+  readonly merane: boolean
+}
+
+const KLUC_PONUKY = 'poznamkovnik-ponuka'
+
+/**
+ * Zistenie, stiahnutie a inštalácia novej verzie. Cez Wi-Fi sa stiahne potichu, cez mobilné dáta až po súhlase.
+ * Okno systému otvorí len človek ťuknutím (`prejdi`); kedy mu ponuku ukázať, rozhodne lib/aktualizacia.ts.
+ */
 export class Aktualizacie {
   private naposledy = -Infinity
-  private caka = false
+  private nova: NovaVerzia | undefined
   private bezi: Promise<void> | undefined
-  private readonly prijemcovia = new Set<() => void>()
+  private otvorene = -Infinity
+  private readonly prijemcovia = new Set<(nova: NovaVerzia) => void>()
 
   constructor(
     private readonly volaj: Volaj,
     private readonly okolie: Prostredie,
   ) {}
 
-  /** Najviac raz za deň; chyba (bez internetu, vydanie ešte nie je) ticho počká na ďalší pokus. */
+  /** Tichá kontrola. Chyba (bez internetu, vydanie ešte nie je, zlý súbor) počká na ďalší pokus a nič neohlási. */
   async skontroluj(): Promise<void> {
-    if (this.caka || this.okolie.teraz() - this.naposledy < DEN) return
+    if (this.bezi || this.okolie.teraz() - this.naposledy < KONTROLA) return
     this.naposledy = this.okolie.teraz()
     try {
-      const { verzia } = await this.volaj<{ verzia?: string }>('aktualizacia_zisti')
-      if (verzia === undefined) return
+      const z = await this.volaj<Zistene>('aktualizacia_zisti')
+      if (z.verzia === undefined) return void (this.nova = undefined)
+      if (!z.stiahnute && !z.merane) await this.volaj('aktualizacia_stiahni')
+      if (!this.smiePonuknut(z.verzia)) return
+      this.ohlas(z.stiahnute || !z.merane ? {} : { stiahnut: z.velkost })
     } catch (chyba) {
       if (naChybu(chyba).kod === 'io') this.naposledy = -Infinity
-      return
     }
-    for (let zostava = this.zostavaTicha(); zostava > 0; zostava = this.zostavaTicha()) await this.okolie.pockaj(zostava)
-    this.caka = true
-    this.prijemcovia.forEach((f) => f())
   }
 
-  private zostavaTicha(): number {
-    return this.okolie.pisanie() + TICHO - this.okolie.teraz()
+  /** Človek sa pýta sám: bez ohľadu na odstupy a s pravdivou odpoveďou. */
+  async skontrolujHned(): Promise<VysledokKontroly> {
+    try {
+      const z = await this.volaj<Zistene>('aktualizacia_zisti')
+      if (z.verzia === undefined) return { stav: 'najnovsia' }
+      return { stav: 'pripravena', ...(z.stiahnute || !z.merane ? {} : { stiahnut: z.velkost }) }
+    } catch (chyba) {
+      const { kod } = naChybu(chyba)
+      // Kým nie je žiadne vydanie pre Android, novšia verzia neexistuje.
+      return { stav: kod === 'nenajdene' ? 'najnovsia' : kod === 'io' ? 'bez_internetu' : 'nezistene' }
+    }
   }
 
-  priNovej(volaj: () => void): () => void {
+  private smiePonuknut(verzia: string): boolean {
+    const teraz = this.okolie.teraz()
+    try {
+      const p = JSON.parse(this.okolie.pamat.getItem(KLUC_PONUKY) ?? 'null') as { verzia?: string; cas?: number } | null
+      if (p?.verzia === verzia && Math.abs(teraz - (p.cas ?? 0)) < PONUKA) return false
+      this.okolie.pamat.setItem(KLUC_PONUKY, JSON.stringify({ verzia, cas: teraz }))
+    } catch {
+      // Bez pamäti sa ponúkne raz za spustenie.
+      return this.nova === undefined
+    }
+    return true
+  }
+
+  private ohlas(nova: { stiahnut?: number }): void {
+    this.nova = { sama: false, ...nova }
+    for (const f of this.prijemcovia) f(this.nova)
+  }
+
+  priNovej(volaj: (nova: NovaVerzia) => void): () => void {
     this.prijemcovia.add(volaj)
-    if (this.caka) volaj()
+    if (this.nova) volaj(this.nova)
     return () => this.prijemcovia.delete(volaj)
   }
 
-  /** Dvojité ťuknutie nespustí dve sťahovania. */
+  /** Dvojité ťuknutie nespustí dve sťahovania ani dve okná systému. */
   prejdi(): Promise<void> {
-    this.bezi ??= this.vykonaj().finally(() => (this.bezi = undefined))
-    return this.bezi
+    // Keď sa okno systému stratilo (človek odišiel domov), výsledok nemusí prísť; ďalšie ťuknutie ho otvorí znova.
+    if (this.bezi && this.okolie.teraz() - this.otvorene > OTVARA_SA) this.bezi = undefined
+    this.bezi ??= this.vykonaj()
+    const toto = this.bezi
+    return toto.finally(() => {
+      if (this.bezi === toto) this.bezi = undefined
+    })
   }
 
   private async vykonaj(): Promise<void> {
+    this.otvorene = Infinity
     try {
       const { povolenie } = await this.volaj<{ povolenie: boolean }>('aktualizacia_stiahni')
       if (!povolenie) {
@@ -127,6 +177,7 @@ export class Aktualizacie {
         await this.volaj('aktualizacia_povolenie')
         await navrat
       }
+      this.otvorene = this.okolie.teraz()
       await this.volaj('aktualizacia_nainstaluj')
     } catch (chyba) {
       throw naChybu(chyba)

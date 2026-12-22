@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { Aktualizacie, ChybaObalu, DEN, naBase64, naChybu, ukon, uschovaAndroid, vzhladPozadia, zBase64, type Volaj } from './android-most'
+import { Aktualizacie, ChybaObalu, KONTROLA, naBase64, naChybu, PONUKA, ukon, uschovaAndroid, vzhladPozadia, zBase64, type Volaj } from './android-most'
 
 function falosny(odpovede: Record<string, (a: Record<string, unknown>) => unknown>) {
   const volania: string[] = []
@@ -56,46 +56,83 @@ describe('chyby', () => {
 })
 
 describe('aktualizácie', () => {
-  function priprava(odpovede: Parameters<typeof falosny>[0]) {
-    const cas = { teraz: 1_000_000, pisanie: -Infinity }
+  function priprava(odpovede: Parameters<typeof falosny>[0], sklad = new Map<string, string>()) {
+    const cas = { teraz: 1_000_000_000 }
     const { volaj, volania } = falosny(odpovede)
     const navrat = vi.fn(async () => {})
-    const a = new Aktualizacie(volaj, {
-      teraz: () => cas.teraz,
-      pisanie: () => cas.pisanie,
-      pockaj: async (ms) => void (cas.teraz += ms),
-      navrat,
-    })
-    return { a, cas, volania, navrat }
+    const pamat = { getItem: (k: string) => sklad.get(k) ?? null, setItem: (k: string, v: string) => void sklad.set(k, v) }
+    const a = new Aktualizacie(volaj, { teraz: () => cas.teraz, navrat, pamat })
+    const nova = vi.fn()
+    a.priNovej(nova)
+    return { a, cas, volania, navrat, nova, sklad }
   }
+  const NOVA = { verzia: '0.2.0', velkost: 11_000_000, stiahnute: false, merane: false }
 
-  it('zistí najviac raz za deň a nič sama nestiahne', async () => {
+  it('pýta sa raz za niekoľko hodín, aj keď aplikácia ostáva otvorená', async () => {
     const { a, cas, volania } = priprava({})
     await a.skontroluj()
     await a.skontroluj()
     expect(volania).toEqual(['aktualizacia_zisti'])
-    cas.teraz += DEN
+    cas.teraz += KONTROLA
     await a.skontroluj()
     expect(volania).toEqual(['aktualizacia_zisti', 'aktualizacia_zisti'])
   })
 
   it('bez internetu skúsi pri ďalšej príležitosti znova', async () => {
-    const { a, volania } = priprava({ aktualizacia_zisti: () => { throw new ChybaObalu('io') } })
+    const { a, volania, nova } = priprava({ aktualizacia_zisti: () => { throw new ChybaObalu('io') } })
     await a.skontroluj()
     await a.skontroluj()
     expect(volania).toHaveLength(2)
+    expect(nova).not.toHaveBeenCalled()
   })
 
-  it('počas písania počká na 10 sekúnd ticha', async () => {
-    const { a, cas } = priprava({ aktualizacia_zisti: () => ({ verzia: '0.2.0' }) })
-    const nova = vi.fn(() => expect(cas.teraz - cas.pisanie).toBeGreaterThanOrEqual(10_000))
-    a.priNovej(nova)
-    cas.pisanie = cas.teraz - 1_000
+  it('cez Wi-Fi stiahne potichu a ponúkne hotové; okno systému sama neotvorí', async () => {
+    const { a, volania, nova } = priprava({ aktualizacia_zisti: () => NOVA })
     await a.skontroluj()
-    expect(nova).toHaveBeenCalledOnce()
-    const neskor = vi.fn()
-    a.priNovej(neskor)
-    expect(neskor).toHaveBeenCalledOnce()
+    expect(volania).toEqual(['aktualizacia_zisti', 'aktualizacia_stiahni'])
+    expect(nova.mock.calls).toEqual([[{ sama: false }]])
+  })
+
+  it('cez mobilné dáta nestiahne nič, len povie veľkosť', async () => {
+    const { a, volania, nova } = priprava({ aktualizacia_zisti: () => ({ ...NOVA, merane: true }) })
+    await a.skontroluj()
+    expect(volania).toEqual(['aktualizacia_zisti'])
+    expect(nova.mock.calls).toEqual([[{ sama: false, stiahnut: 11_000_000 }]])
+  })
+
+  it('poškodené alebo prerušené sťahovanie neponúkne nič', async () => {
+    for (const kod of ['nesedi_sucet', 'io', 'iny_podpis', 'malo_miesta']) {
+      const { a, nova } = priprava({ aktualizacia_zisti: () => NOVA, aktualizacia_stiahni: () => { throw new ChybaObalu(kod) } })
+      await a.skontroluj()
+      expect(nova, kod).not.toHaveBeenCalled()
+    }
+  })
+
+  it('tú istú verziu ponúkne znova až po troch dňoch, novšiu hneď', async () => {
+    const s = priprava({ aktualizacia_zisti: () => ({ ...NOVA, stiahnute: true }) })
+    await s.a.skontroluj()
+    expect(s.nova).toHaveBeenCalledOnce()
+    // Aplikácia sa medzitým zatvorila a znova otvorila.
+    const druha = priprava({ aktualizacia_zisti: () => ({ ...NOVA, stiahnute: true }) }, s.sklad)
+    await druha.a.skontroluj()
+    expect(druha.nova).not.toHaveBeenCalled()
+    druha.cas.teraz += PONUKA
+    await druha.a.skontroluj()
+    expect(druha.nova).toHaveBeenCalledOnce()
+    const novsia = priprava({ aktualizacia_zisti: () => ({ ...NOVA, stiahnute: true, verzia: '0.3.0' }) }, s.sklad)
+    await novsia.a.skontroluj()
+    expect(novsia.nova).toHaveBeenCalledOnce()
+  })
+
+  it('na otázku človeka odpovie pravdivo', async () => {
+    const odpoved = (zisti: () => unknown) => priprava({ aktualizacia_zisti: zisti }).a.skontrolujHned()
+    const chyba = (kod: string) => () => { throw new ChybaObalu(kod) }
+    expect(await odpoved(() => ({}))).toEqual({ stav: 'najnovsia' })
+    expect(await odpoved(() => NOVA)).toEqual({ stav: 'pripravena' })
+    expect(await odpoved(() => ({ ...NOVA, merane: true }))).toEqual({ stav: 'pripravena', stiahnut: 11_000_000 })
+    expect(await odpoved(chyba('nenajdene'))).toEqual({ stav: 'najnovsia' })
+    expect(await odpoved(chyba('io'))).toEqual({ stav: 'bez_internetu' })
+    expect(await odpoved(chyba('neplatna_verzia'))).toEqual({ stav: 'nezistene' })
   })
 
   it('nainštaluje až po stiahnutí; povolenie pýta len keď chýba', async () => {
@@ -108,6 +145,18 @@ describe('aktualizácie', () => {
     await bez.a.prejdi()
     expect(bez.volania).toEqual(['aktualizacia_stiahni', 'aktualizacia_povolenie', 'aktualizacia_nainstaluj'])
     expect(bez.navrat).toHaveBeenCalledOnce()
+  })
+
+  it('stratené okno systému sa dá ďalším ťuknutím otvoriť znova', async () => {
+    const s = priprava({ aktualizacia_stiahni: () => ({ povolenie: true }), aktualizacia_nainstaluj: () => new Promise(() => {}) })
+    void s.a.prejdi()
+    await vi.waitFor(() => expect(s.volania).toHaveLength(2))
+    void s.a.prejdi()
+    await Promise.resolve()
+    expect(s.volania).toHaveLength(2)
+    s.cas.teraz += 10_000
+    void s.a.prejdi()
+    await vi.waitFor(() => expect(s.volania.filter((v) => v === 'aktualizacia_nainstaluj')).toHaveLength(2))
   })
 
   it('nesprávny súčet inštaláciu nespustí a dá sa skúsiť znova', async () => {

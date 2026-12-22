@@ -7,3 +7,8 @@ declare const __VERZIA__: string
 declare const __SYNC__: string
 /** Adresa stránky s návodmi z adresy.json (vite.config.ts). */
 declare const __STRANKA__: string
+
+interface Window {
+  /** Aplikácia sa vykreslila; záchranná stránka (public/zachrana.js) sa už neukáže. */
+  poznamkovnikBezi?: () => void
+}

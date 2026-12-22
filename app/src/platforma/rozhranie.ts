@@ -19,6 +19,21 @@ export type Instalacia =
   /** Android bez vlastnej ponuky: cez ponuku prehliadača. */
   | 'navod_android'
 
+/** Novšia verzia, ktorú možno použiť. */
+export interface NovaVerzia {
+  /** V pokoji sa smie použiť sama. Na Androide nikdy: tam ju potvrdzuje človek v okne systému. */
+  readonly sama: boolean
+  /** Koľko bajtov by sa stiahlo cez mobilné dáta. Chýba, keď je nová verzia už celá v zariadení. */
+  readonly stiahnut?: number
+}
+
+/** Odpoveď na „Skontrolovať novú verziu“. */
+export interface VysledokKontroly {
+  readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene'
+  /** Pri „pripravena“: koľko bajtov by sa ešte stiahlo cez mobilné dáta. */
+  readonly stiahnut?: number
+}
+
 export interface ObalPlatformy {
   readonly platforma: Platforma
   /** Verzia aplikácie, napr. "0.1.0". */
@@ -58,8 +73,14 @@ export interface ObalPlatformy {
   /** Požiada systém, aby dáta aplikácie sám nemazal. */
   chranUlozisko(): Promise<boolean>
 
-  /** Novšia verzia čaká. Vracia zrušenie. */
-  priNovejVerzii(volaj: () => void): () => void
+  /** Novšia verzia čaká. Vracia zrušenie. O tom, kedy ju použiť, rozhoduje lib/aktualizacia.ts. */
+  priNovejVerzii(volaj: (nova: NovaVerzia) => void): () => void
+  /** Zistí to hneď, na pokyn človeka. */
+  skontrolujVerziu(): Promise<VysledokKontroly>
+  /** Pri štarte prevezme verziu, ktorá sa stiahla naposledy. Stránka sa pritom raz obnoví. */
+  dokonciPriStarte?(smie: () => Promise<boolean>): Promise<void>
+  /** Návrat na predošlú verziu, keď nová nefunguje. Má ju len web. */
+  readonly predosla?: { je(): Promise<boolean>; vrat(): Promise<boolean> }
   /** Prejde na čakajúcu verziu; volaj až po uložení rozpísaného. */
   prejdiNaNovuVerziu(): Promise<void>
   /** Koľko z novej verzie sa už stiahlo (0–1). Má ju len obal, ktorý sťahuje celý súbor. */

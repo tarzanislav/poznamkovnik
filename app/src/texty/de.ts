@@ -455,6 +455,17 @@ export const de: Texty = {
     uklada: 'Dein Text wird gespeichert…',
     povolenie: 'Erlaube Poznámkovník die Installation und versuch es noch einmal. Danach kannst du die Erlaubnis wieder ausschalten.',
     nepodarilaSa: 'Die neue Version wurde nicht installiert. Versuch es später, bis dahin läuft alles weiter.',
+    novaVelkost: (mb) => `Es gibt eine neue Version (${mb} MB)`,
+    stiahnut: 'Herunterladen',
+    predosla: 'Vorherige Version verwenden',
+    skontrolovat: 'Nach neuer Version suchen',
+    zistuje: 'Wird geprüft…',
+    najnovsia: 'Du hast die neueste Version.',
+    pripravena: 'Die neue Version ist geladen.',
+    dostupna: (mb) => `Es gibt eine neue Version, ${mb} MB werden heruntergeladen.`,
+    bezInternetu: 'Kein Internet. Alles läuft weiter, versuch es später noch einmal.',
+    nezistene: 'Das lässt sich gerade nicht prüfen. Alles läuft weiter, versuch es später noch einmal.',
+    coJeNove: 'Was ist neu',
   },
 
   nastavenia: {

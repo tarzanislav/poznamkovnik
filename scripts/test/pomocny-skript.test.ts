@@ -2,11 +2,10 @@
 // Pomocný skript v náhrade prehliadača: sťahovanie novej verzie s výpadkom v každom kroku, prevzatie a návrat.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 
-const ZDROJ = readFileSync(join(import.meta.dirname, '../zostavenie/sw.js'), 'utf8')
+const ZDROJ = readFileSync(new URL('../../app/zostavenie/sw.js', import.meta.url), 'utf8')
 const sucet = (t: string) => createHash('sha256').update(t).digest('hex')
 const POVOD = 'https://app.example'
 

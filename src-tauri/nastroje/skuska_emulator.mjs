@@ -76,12 +76,22 @@ async function pripoj() {
       .then((ok) => ({ ok }), (e) => ({ kod: e?.code ?? String(e) }))`)
   return { vyhodnot, volaj, konzola, zavri: () => ws.close() }
 }
+const okno = () => shell('dumpsys window').match(/mCurrentFocus=.*/)?.[0] ?? ''
+/** Pomalý emulátor vie ukázať „Aplikácia neodpovedá“ pri cudzej aplikácii (plocha); jej okno by zachytilo naše ťuknutia. */
+function zavriCudzie() {
+  const cudzia = okno().match(/Application Not Responding: ([\w.]+)/)?.[1]
+  if (!cudzia || cudzia === ID) return
+  console.log(`            neodpovedá ${cudzia}, zatváram ju`)
+  shell(`am force-stop ${cudzia}`)
+}
+
 /**
  * Ťukne na tlačidlo v okne systému. Popis obrazovky sa pred každým čítaním zmaže: keď ho uiautomator
  * nestihne vytvoriť (obrazovka sa hýbe), ostal by popis predošlého okna a ťuklo by sa do prázdna.
  */
 async function tukni(texty) {
   await skusaj(async () => {
+    zavriCudzie()
     shell('rm -f /data/local/tmp/okno.xml; uiautomator dump /data/local/tmp/okno.xml')
     const uzol = shell('cat /data/local/tmp/okno.xml').match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
     if (!uzol) throw new Error(`v okne systému nie je ${texty}`)
@@ -141,8 +151,7 @@ over(JSON.stringify((await s.volaj('plugin:obal|aktualizacia_zisti')).ok) === '{
 
 // ── tlačidlo späť ──
 // Čerstvo spustený emulátor vie ukázať cez aplikáciu vlastné okno („Systém neodpovedá“); čakáme na svoje.
-const okno = () => shell('dumpsys window').match(/mCurrentFocus=.*/)?.[0] ?? ''
-const naseOkno = () => skusaj(async () => { if (!okno().includes(ID)) throw new Error(`navrchu je ${okno()}`) }, 60)
+const naseOkno = () => skusaj(async () => { zavriCudzie(); if (!okno().includes(ID)) throw new Error(`navrchu je ${okno()}`) }, 60)
 await naseOkno()
 // WebView preskakuje kroky histórie, ktoré vznikli bez dotyku človeka; vyhodnot() preto dotyk hlási.
 await s.vyhodnot(`(history.pushState({ skuska: 1 }, ''), true)`)

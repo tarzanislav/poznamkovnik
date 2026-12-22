@@ -455,6 +455,17 @@ export const en: Texty = {
     uklada: 'Saving what you wrote…',
     povolenie: 'Allow Poznámkovník to install apps and try again. You can turn that off afterwards.',
     nepodarilaSa: 'The new version didn’t install. Try again later, everything still works for now.',
+    novaVelkost: (mb) => `There’s a new version (${mb} MB)`,
+    stiahnut: 'Download',
+    predosla: 'Use the previous version',
+    skontrolovat: 'Check for a new version',
+    zistuje: 'Checking…',
+    najnovsia: 'You have the latest version.',
+    pripravena: 'The new version is ready.',
+    dostupna: (mb) => `There’s a new version, it will download ${mb} MB.`,
+    bezInternetu: 'There’s no internet. Everything still works, try again later.',
+    nezistene: 'Can’t find out right now. Everything still works, try again later.',
+    coJeNove: 'What’s new',
   },
 
   nastavenia: {

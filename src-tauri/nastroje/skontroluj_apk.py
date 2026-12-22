@@ -13,6 +13,7 @@ import sys
 nastroje, apk, ocakavane_id, *ostre = sys.argv[1:]
 POVOLENIA = {
     "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.CAMERA",
     "android.permission.REQUEST_INSTALL_PACKAGES",
     # Vnútorné povolenie knižnice AndroidX, chráni prijímač aktualizácie; systém ho nikomu neukazuje.
@@ -57,7 +58,7 @@ if ostre:
     cislo = hlavna * 1_000_000 + vedlajsia * 1_000 + oprava
     over(balik and balik[3] == verzia and int(balik[2]) == cislo, f"verzia je {verzia} ({cislo})")
     # Každý podpisujúci, nielen prvý: druhý certifikát by do telefónov pustil aj cudzí kľúč.
-    odtlacky = re.findall(r"^Signer .*certificate SHA-256 digest: ([0-9a-f]{64})$", podpis, re.M)
+    odtlacky = re.findall(r"^.*\bSigner\b.*certificate SHA-256 digest: ([0-9a-f]{64})$", podpis, re.M)
     over(len(set(odtlacky)) == 1 and odtlacky[0] == odtlacok, "podpísal ju kľúč Poznámkovníka (src-tauri/podpis.json)")
 
 sys.exit(1 if chyby else 0)

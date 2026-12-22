@@ -1,13 +1,16 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
   import type { Jadro, StavZariadenia, UdalostJadra } from '@poznamkovnik/jadro'
-  import { flushSync } from 'svelte'
+  import { flushSync, setContext } from 'svelte'
   import { otvorJadro, UKAZKA } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
-  import { jeSpolocne, nastavJadro, skus } from './lib/app.svelte'
+  import { Aktualizacia } from './lib/aktualizacia'
+  import { AKTUALIZUJ, jeSpolocne, nastavJadro, skus } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
   import { pripravujHladanie } from './lib/hladanie'
+  import { obnovPosuny, ulozMiesto } from './lib/miesto'
+  import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, strazCinnost } from './lib/pokoj'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
@@ -136,24 +139,62 @@
     }),
   )
 
-  // Nová verzia sa len ponúkne. Prejde sa na ňu až po uložení rozpísaného.
+  // ── nová verzia ── kedy sa smie použiť sama a kedy sa len ponúkne, rozhoduje lib/aktualizacia.ts
+  $effect(() => ohlasObrazovku(() => {
+    if (stav.stav === 'pripravene') return !zapis && !zmazany && modul.pokoj?.(casti) === true
+    // Tu sa nič písať nedá a nová verzia môže byť práve oprava.
+    return stav.stav === 'chyba' || stav.stav === 'uz_otvorene'
+  }))
+  $effect(() => strazCinnost(() => stav.stav === 'pripravene' && stav.jadro.synchronizacia.stav.hodnota().stav === 'synchronizuje' && 'odosielanie'))
+
+  let ponuka: number | undefined
+  const aktualizacia = new Aktualizacia({
+    platforma,
+    teraz: () => Date.now(),
+    pamat: sessionStorage,
+    coRobi,
+    coRobiaIneOkna,
+    dotyk: naposledyDotyk,
+    ulozMiesto,
+    zmraz: (ano) => (document.getElementById('app')!.inert = ano),
+    async uloz() {
+      if (!(await ulozRozpisane())) return false
+      // Jadro zapisuje priebežne; toto počká na posledný zápis a pošle, čo sa stihne. Bez internetu sa nečaká.
+      if (stav.stav === 'pripravene') await stav.jadro.synchronizacia.predPozadim()
+      return true
+    },
+    ponukni(nova) {
+      if (ponuka !== undefined) zavriToast(ponuka)
+      const t = txt().verzia
+      ponuka = oznam(nova.stiahnut ? t.novaVelkost(Math.ceil(nova.stiahnut / 1_000_000)) : t.nova, {
+        trvaly: true,
+        akcia: { text: nova.stiahnut ? t.stiahnut : t.obnovit, spusti: () => void aktualizuj() },
+      })
+    },
+  })
+  $effect(() => () => aktualizacia.zatvor())
+
+  /** Človek ťukol na „Použiť“. */
   async function aktualizuj() {
     const t = txt().verzia
     const cakanie = oznam(t.uklada, { trvaly: true })
     try {
-      if (!(await ulozRozpisane())) throw new Error('Rozpísané sa neuložilo')
-      if (stav.stav === 'pripravene') await stav.jadro.synchronizacia.predPozadim().catch(() => {})
-      await platforma.prejdiNaNovuVerziu()
+      await aktualizacia.prejdi()
     } catch (chyba) {
       const kod = (chyba as { kod?: string })?.kod
       if (kod !== 'zrusene') oznam(kod === 'treba_povolenie' ? t.povolenie : t.nepodarilaSa, { druh: 'chyba', ms: 10_000 })
-      ponukniVerziu()
     } finally {
       zavriToast(cakanie)
     }
   }
-  const ponukniVerziu = () => void oznam(txt().verzia.nova, { trvaly: true, akcia: { text: txt().verzia.obnovit, spusti: () => void aktualizuj() } })
-  $effect(() => platforma.priNovejVerzii(ponukniVerziu))
+  setContext(AKTUALIZUJ, aktualizuj)
+
+  // Záchranná stránka (public/zachrana.js) sa už neukáže; zoznam sa vráti tam, kde bol pred aktualizáciou.
+  $effect(() => {
+    if (stav.stav === 'otvara') return
+    window.poznamkovnikBezi?.()
+    obnovPosuny()
+  })
 
   // Text poslaný z inej aplikácie sa otvorí v rýchlom zápise; kam patrí, povie človek.
   $effect(() =>
@@ -220,7 +261,7 @@
 {:else if stav.stav === 'zablokovane'}
   <main class="sam"><Prazdne nadpis={txt().udalosti.zablokovane} text={txt().udalosti.zablokovaneText}><button class="tl" onclick={otvor}>{txt().spolocne.dalej}</button></Prazdne></main>
 {:else if stav.stav === 'chyba'}
-  <main class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button></Prazdne></main>
+  <main class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button>{#await platforma.predosla?.je() then je}{#if je}<button class="tl" onclick={() => platforma.predosla?.vrat()}>{txt().verzia.predosla}</button>{/if}{/await}</Prazdne></main>
 {/if}
 
 <Toasty />

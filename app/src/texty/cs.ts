@@ -453,6 +453,17 @@ export const cs: Texty = {
     uklada: 'Ukládá se rozepsané…',
     povolenie: 'Povol Poznámkovníku instalaci a zkus to znovu. Potom můžeš povolení vypnout.',
     nepodarilaSa: 'Nová verze se nenainstalovala. Zkus to později, zatím všechno funguje dál.',
+    novaVelkost: (mb) => `Je tu nová verze (${mb} MB)`,
+    stiahnut: 'Stáhnout',
+    predosla: 'Použít předchozí verzi',
+    skontrolovat: 'Zkontrolovat novou verzi',
+    zistuje: 'Zjišťuje se…',
+    najnovsia: 'Máš nejnovější verzi.',
+    pripravena: 'Nová verze je stažená.',
+    dostupna: (mb) => `Je tu nová verze, stáhne se ${mb} MB.`,
+    bezInternetu: 'Není internet. Všechno funguje dál, zkus to později.',
+    nezistene: 'Teď se to nedá zjistit. Všechno funguje dál, zkus to později.',
+    coJeNove: 'Co je nového',
   },
 
   nastavenia: {

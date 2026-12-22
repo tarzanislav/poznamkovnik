@@ -456,6 +456,17 @@ export const sk = {
     uklada: 'Ukladá sa rozpísané…',
     povolenie: 'Povoľ Poznámkovníku inštaláciu a skús to znova. Potom môžeš povolenie vypnúť.',
     nepodarilaSa: 'Nová verzia sa nenainštalovala. Skús to neskôr, zatiaľ všetko funguje ďalej.',
+    novaVelkost: (mb: number) => `Je tu nová verzia (${mb} MB)`,
+    stiahnut: 'Stiahnuť',
+    predosla: 'Použiť predošlú verziu',
+    skontrolovat: 'Skontrolovať novú verziu',
+    zistuje: 'Zisťuje sa…',
+    najnovsia: 'Máš najnovšiu verziu.',
+    pripravena: 'Nová verzia je stiahnutá.',
+    dostupna: (mb: number) => `Je tu nová verzia, stiahne sa ${mb} MB.`,
+    bezInternetu: 'Nie je internet. Všetko funguje ďalej, skús to neskôr.',
+    nezistene: 'Teraz sa to nedá zistiť. Všetko funguje ďalej, skús to neskôr.',
+    coJeNove: 'Čo je nové',
   },
 
   nastavenia: {

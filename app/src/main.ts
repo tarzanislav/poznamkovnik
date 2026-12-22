@@ -4,12 +4,25 @@ import './styl/zaklad.css'
 import './styl/kresba.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
+import { smieSamocinne, zapisSamocinne } from './lib/aktualizacia'
+import { coRobiaIneOkna, spustiPokoj } from './lib/pokoj'
 import { sledujVysku } from './lib/vyska'
 import { spustiVzhlad } from './lib/vzhlad.svelte'
+import { platforma } from './platforma'
 
 const ciel = document.getElementById('app')
 if (!ciel) throw new Error('Chýba prvok #app')
 
 sledujVysku()
+spustiPokoj()
+
+/** Pri štarte človek ešte nič nerobí; stačí sa opýtať ostatných okien. Najviac raz za hodinu, nech nevznikne slučka. */
+const smiePrevziat = async () =>
+  smieSamocinne(sessionStorage, Date.now()) && !(await coRobiaIneOkna()) && zapisSamocinne(sessionStorage, Date.now())
+
 // Najprv texty zvoleného jazyka, potom prvé vykreslenie, aby obrazovka nepreblikla v inom jazyku.
-void spustiVzhlad().then(() => mount(App, { target: ciel }))
+void Promise.all([
+  spustiVzhlad(),
+  // Verzia, ktorá sa stiahla naposledy, sa prevezme skôr, než človek niečo uvidí. Keď sa to nepodarí, beží doterajšia.
+  platforma.dokonciPriStarte?.(smiePrevziat).catch(() => {}),
+]).then(() => mount(App, { target: ciel }))
