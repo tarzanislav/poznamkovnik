@@ -188,13 +188,6 @@ export class StavRodiny {
     return { zmena, trebaRetaz, zle }
   }
 
-  /** Vlastný nový kľúč, ktorý server práve prijal. */
-  prijmiVlastny(okruh: CisloOkruhu, epocha: number, kluc: Bajty, n: number): void {
-    const o = this.#kluce.okruhy[okruh]
-    if (o === undefined) throw new Error('okruh bez semienka')
-    this.#prijmi(okruh, o.semienko, { epocha, kluc, n })
-  }
-
   #prijmi(okruh: CisloOkruhu, semienko: Bajty, k: { epocha: number; kluc: Bajty; n: number }): void {
     const hlava = this.#retaz.n > this.#kluce.hlava.n ? { n: this.#retaz.n, odtlacok: this.#retaz.hlava } : this.#kluce.hlava
     this.#kluce = { ...this.#kluce, hlava, okruhy: { ...this.#kluce.okruhy, [okruh]: pridajKluc(this.#kluce.okruhy[okruh], semienko, k) } }

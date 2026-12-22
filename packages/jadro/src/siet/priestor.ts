@@ -122,7 +122,7 @@ export class SynchronizaciaPriestoru {
   readonly #kluceVLete = new Set<CisloOkruhu>()
   readonly #kluceZiadane = new Map<CisloOkruhu, number>()
   #clenstvoVLete = false
-  #riadenieVLete: { readonly okruh: CisloOkruhu; readonly epocha?: number; readonly kluc?: Bajty; readonly n: number } | undefined
+  #riadenieVLete: { readonly okruh: CisloOkruhu; readonly epocha?: number } | undefined
   #trebaOdovzdat: { readonly clen: IdHex; readonly okruh: CisloOkruhu }[] = []
   #vLete: VLete | undefined
   #cislo = 0
@@ -250,7 +250,9 @@ export class SynchronizaciaPriestoru {
         sprava: (m) => {
           if (this.#spojenie === s) void this.#rad.spusti(() => (this.#spojenie === s ? this.#sprava(s, m) : undefined)).catch((e: unknown) => this.#zlyhalo(s, e))
         },
-        koniec: () => this.#koniec(s),
+        // Server pred zatvorením posiela dôvod alebo potvrdenie (napr. záznam o odchode z rodiny);
+        // koniec preto čaká, kým sa spracuje všetko, čo prišlo pred ním.
+        koniec: (miestne) => (miestne ? this.#koniec(s) : void this.#rad.spusti(() => this.#koniec(s))),
       })
     } catch {
       this.#naplanujPokus()
@@ -377,7 +379,9 @@ export class SynchronizaciaPriestoru {
         this.#kluceZiadane.delete(m.okruh)
         // Čo príde do prečítaného radu po tomto ohlásení, musí mať aspoň túto epochu.
         if (this.#docitane.has(m.okruh)) this.#zaciatokEpochy.set(m.okruh, { epocha: m.epocha, od: this.prijimac.stavOkruhu(m.okruh).kurzor })
-        await this.#mojaEpochaPrijata(m)
+        // Môže to byť potvrdenie mojej epochy aj oznam, že ma predbehol iný hlavný účet. Nerozhodujem to:
+        // platný kľúč je ten, ktorého balík server prijal, a ten si vyžiadam ako každý iný člen.
+        if (this.#riadenieVLete?.epocha !== undefined && this.#riadenieVLete.okruh === m.okruh) this.#riadenieVLete = undefined
         await this.#uplatniEpochy()
         break
       case 'kluce':
@@ -476,7 +480,8 @@ export class SynchronizaciaPriestoru {
     if (m.na === 'posli') this.#vLete = undefined
     if (m.na === 'daj' && m.okruh !== undefined) this.#dajVLete.delete(m.okruh)
     const riadenie = m.na === 'epocha' || m.na === 'odovzdaj_okruh'
-    if (riadenie) this.#riadenieVLete = undefined
+    // Oneskorené odmietnutie epochy nesmie ukončiť čakanie na inú úlohu, ktorá medzitým odišla.
+    if (riadenie && (m.na === 'epocha') === (this.#riadenieVLete?.epocha !== undefined)) this.#riadenieVLete = undefined
     if (m.na === 'clenstvo' || m.na === 'daj_clenstvo') {
       this.#clenstvoVLete = false
       // Vrátenie záznamov, ktoré server stratil, sa nepodarilo.
@@ -704,17 +709,6 @@ export class SynchronizaciaPriestoru {
     return server > moja ? 'chyba_kluc' : 'v_poriadku'
   }
 
-  async #mojaEpochaPrijata(m: SpravyServera['nova_epocha']): Promise<void> {
-    const v = this.#riadenieVLete
-    if (v === undefined || v.okruh !== m.okruh || v.epocha === undefined) return
-    this.#riadenieVLete = undefined
-    if (v.epocha !== m.epocha) return
-    if (v.kluc !== undefined && this.rodina !== undefined) {
-      this.rodina.prijmiVlastny(m.okruh, v.epocha, v.kluc, v.n)
-      await this.#noveKluce(this.rodina)
-    }
-  }
-
   /** Úlohy hlavného účtu; vráti `true`, ak niečo poslal a treba počkať na odpoveď. */
   #riadenie(s: Spojenie, r: StavRodiny): boolean {
     if (this.#riadenieVLete !== undefined) return true
@@ -732,7 +726,7 @@ export class SynchronizaciaPriestoru {
       const kluc = vymenit ? nahodne(32) : o.kluce.find((k) => k.epocha === nova)?.kluc
       if (kluc === undefined) continue
       const baliky = r.prijemcovia(okruh).flatMap((clen) => r.balikyPre(clen, okruh, [{ epocha: nova, kluc }]) ?? [])
-      this.#riadenieVLete = { okruh, epocha: nova, n: r.retaz.n, ...(vymenit ? { kluc } : {}) }
+      this.#riadenieVLete = { okruh, epocha: nova }
       s.posli({ typ: 'epocha', okruh, nova, n: r.retaz.n, baliky })
       // Po strate servera treba doplniť aj staršie epochy všetkým.
       if (server === null || !vymenit) for (const clen of r.prijemcovia(okruh)) this.#trebaOdovzdat.push({ clen, okruh })
@@ -748,7 +742,7 @@ export class SynchronizaciaPriestoru {
         this.#trebaOdovzdat.shift()
         continue
       }
-      this.#riadenieVLete = { okruh, n: r.retaz.n }
+      this.#riadenieVLete = { okruh }
       s.posli({ typ: 'odovzdaj_okruh', okruh, pre: clen, baliky })
       return true
     }
