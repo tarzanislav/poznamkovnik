@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy: Poznámkovník</title>
+    <meta name="description" content="What the Poznámkovník server sees, what it doesn’t see, how long things are kept and how to delete them." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/styl.css" />
+    <link rel="icon" href="/ikona.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" hreflang="sk" href="/sukromie.html" />
+    <link rel="alternate" hreflang="cs" href="/cs/soukromi.html" />
+    <link rel="alternate" hreflang="de" href="/de/datenschutz.html" />
+    <link rel="alternate" hreflang="ru" href="/ru/konfidencialnost.html" />
+  </head>
+  <body>
+    <div class="harok">
+      <header>
+        <a class="znacka" href="/en/"><img src="/ikona.svg" width="38" height="38" alt="" />Poznámkovník</a>
+        <a href="/en/guides.html">Guides</a>
+        <a href="/en/privacy.html" aria-current="page">Privacy</a>
+        <details class="jazyky">
+          <summary><span class="len-citacka">Language: </span>English</summary>
+          <ul>
+            <li><a href="/sukromie.html" lang="sk" hreflang="sk">Slovenčina</a></li>
+            <li><a href="/cs/soukromi.html" lang="cs" hreflang="cs">Čeština</a></li>
+            <li><a href="/en/privacy.html" lang="en" hreflang="en" aria-current="true">English</a></li>
+            <li><a href="/de/datenschutz.html" lang="de" hreflang="de">Deutsch</a></li>
+            <li><a href="/ru/konfidencialnost.html" lang="ru" hreflang="ru">Русский</a></li>
+          </ul>
+        </details>
+      </header>
+      <main>
+        <h1>What the server can and can’t see</h1>
+        <p class="uvod">Your notes are encrypted on your device. The server only passes them on as sealed envelopes that it can’t open. Some things can still be seen on the outside of the envelope. Here are all of them.</p>
+
+        <h2>The server can’t see</h2>
+        <ul>
+          <li>the text or titles of your notes, shopping items, notebooks and tags,</li>
+          <li>whether an envelope holds a note or a shopping list,</li>
+          <li>your name, the names of family members or the name of your family,</li>
+          <li>photos (they aren’t sent at all),</li>
+          <li>your keys and your recovery code.</li>
+        </ul>
+
+        <h2>The server can see</h2>
+        <ul>
+          <li>numbers instead of names: the number of the account, the device, the family and every envelope,</li>
+          <li>which accounts are in a family together, who added whom, when, and whether someone manages the family, is an adult or is a child,</li>
+          <li>when each device sent something, how big the change was and which envelope it concerned,</li>
+          <li>whether an envelope is for the whole family or for adults only, and whether it deleted something,</li>
+          <li>the internet address (IP) you connect from, and the version of the app.</li>
+        </ul>
+        <p>The server also holds an encrypted copy of your key. Only your recovery code can open it.</p>
+
+        <h2>What we don’t do</h2>
+        <ul>
+          <li>We don’t ask for your name, e-mail or phone number. The name you choose is seen only by your family.</li>
+          <li>We have no ads, no visitor tracking and no cookies.</li>
+          <li>We don’t sell anything and we don’t give anything to anyone.</li>
+        </ul>
+
+        <h2>Where it is</h2>
+        <p>The server runs at a company called Cloudflare. It carries the connection, so it sees your internet address, but not the content of your notes. We ask for the stored envelopes to be kept in the European Union. The technical number of the storage may also be recorded outside it; it reveals nothing about you.</p>
+
+        <h2>For how long</h2>
+        <ul>
+          <li>You can bring a deleted note or list back from the trash for 30 days. After that, the server erases its content.</li>
+          <li>When you delete your account in “Settings”, the server deletes your envelopes and the copy of your key. All that stays is a record that the account was deleted, so that it doesn’t come back by mistake.</li>
+          <li>Whoever leaves the family won’t see new things. What they already had on their device stays there.</li>
+        </ul>
+
+        <h2>What we can’t protect you from</h2>
+        <ul>
+          <li>Someone holding your unlocked phone or computer. Keep a screen lock turned on.</li>
+          <li>Someone who knows your recovery code.</li>
+          <li>Losing all your devices and your recovery code. Nobody can give you your notes back then.</li>
+          <li>When you open the web app, a server delivers it to you. Whoever took control of that server could change the app. That’s why its code is public and every release is approved by a person.</li>
+        </ul>
+
+        <h2>Questions and your rights</h2>
+        <p>You can download and delete your notes at any time right in the app, you don’t have to ask anyone. You can ask a question in the <a href="https://github.com/tarzanislav/poznamkovnik/issues">project on GitHub</a>. It’s public, so don’t write anything personal there.</p>
+      </main>
+      <footer>
+        <p>Poznámkovník is free and has no ads.</p>
+        <a href="https://github.com/tarzanislav/poznamkovnik">Source code</a>
+        <span>Texts: CC BY-SA 4.0. Typeface: SIL Open Font License.</span>
+      </footer>
+    </div>
+  </body>
+</html>
