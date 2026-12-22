@@ -47,7 +47,7 @@
   <Okno nadpis={clen.meno} {zavri}>
     <form onsubmit={uloz}>
       {#if smiemMeno}
-        <label><span class="popis-pola">{clen.somToJa ? txt().rodina.mojeMeno : txt().rodina.meno}</span><input class="pole" bind:value={meno} maxlength="40" autocomplete="off" /></label>
+        <label><span class="popis-pola">{clen.rola === 'zariadenie' ? txt().spolocne.nazov : clen.somToJa ? txt().rodina.mojeMeno : txt().rodina.meno}</span><input class="pole" bind:value={meno} maxlength="40" autocomplete="off" /></label>
         <VyberFarby {farba} zmena={(f) => (farba = f)} />
       {/if}
       {#if spravujem && clen.rola !== 'zariadenie'}

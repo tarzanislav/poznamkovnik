@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
-  import { jadro, skus } from '../../lib/app.svelte'
+  import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
@@ -12,6 +12,7 @@
   import VyberJazyka from '../../prvky/VyberJazyka.svelte'
   import { cestaStranky } from '../../texty/jazyky'
   import ZachrannyKod from '../rodina/ZachrannyKod.svelte'
+  import { nazvyExportu } from './export'
   import Licencie from './Licencie.svelte'
   import NaPlochu from './NaPlochu.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
@@ -24,6 +25,9 @@
   let okno = $state<'licencie' | 'zmazanie' | 'plocha' | 'kod'>()
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
   let pripravuje = $state(false)
+  const spolocne = jeSpolocne()
+  /** Či prehliadač sľúbil, že poznámky sám nezmaže. Obal pre Android to nevie nikdy; nie je to porucha. */
+  const iste = platforma.chranUlozisko()
   let instalacia = $state(platforma.instalacia())
   let vyberSuboru: HTMLInputElement
 
@@ -32,7 +36,7 @@
   async function exportuj() {
     pripravuje = true
     await ulozRozpisane()
-    const subor = await skus(() => jadro().zaloha.exportuj())
+    const subor = await skus(() => jadro().zaloha.exportuj({ nazvy: nazvyExportu(txt()) }))
     pripravuje = false
     if (!subor) return
     const den = new Date().toISOString().slice(0, 10)
@@ -103,22 +107,22 @@
   <section aria-labelledby="{meno}-data">
     <h2 id="{meno}-data">{txt().nastavenia.data}</h2>
     <ul class="harok">
-      <li>
+      {#if !spolocne}<li>
         <button class="riadok" onclick={() => (okno = 'kod')}>
           <Ikona meno="kluc" /><span class="obsah stlpec"><b>{txt().rodina.kodNadpis}</b><span class="male" class:tlmene={odlozeny.hodnota} class:neodlozeny={!odlozeny.hodnota}>{odlozeny.hodnota ? txt().rodina.kodOdlozeny : txt().rodina.kodNeodlozeny}</span></span>
         </button>
-      </li>
+      </li>{/if}
       <li>
         <button class="riadok" disabled={pripravuje} onclick={exportuj}>
           <Ikona meno="ulozit" /><span class="obsah stlpec"><b>{pripravuje ? txt().nastavenia.exportPripravuje : txt().nastavenia.export}</b><span class="male tlmene">{txt().nastavenia.exportText}</span></span>
         </button>
       </li>
-      <li>
+      {#if !spolocne}<li>
         <button class="riadok" onclick={() => vyberSuboru.click()}><Ikona meno="obnovit" /><span class="obsah"><b>{txt().nastavenia.import}</b></span></button>
       </li>
       <li>
         <button class="riadok zmazat" onclick={() => (okno = 'zmazanie')}><Ikona meno="kos" /><span class="obsah"><b>{txt().nastavenia.zmazatUcet}</b></span></button>
-      </li>
+      </li>{/if}
     </ul>
     <input class="len-citacka" type="file" accept=".zip,application/zip" tabindex="-1" aria-hidden="true" bind:this={vyberSuboru} onchange={importuj} />
   </section>
@@ -133,7 +137,10 @@
         <button class="riadok" onclick={() => (okno = 'licencie')}><Ikona meno="poznamky" /><span class="obsah"><b>{txt().nastavenia.licencie}</b></span></button>
       </li>
     </ul>
-    <p class="male tlmene pata">{txt().nastavenia.zadarmo} {txt().nastavenia.verzia(platforma.verzia)}</p>
+    <div class="male tlmene pata">
+      {#await iste then ano}{#if ano || !spolocne}<p>{ano ? txt().nastavenia.uloziskoIste : txt().nastavenia.ulozisko}</p>{/if}{/await}
+      <p>{txt().nastavenia.zadarmo} {txt().nastavenia.verzia(platforma.verzia)}</p>
+    </div>
   </section>
 </div>
 
@@ -271,6 +278,8 @@
     color: var(--chyba);
   }
   .pata {
+    display: grid;
+    gap: var(--m-2);
     margin-top: var(--m-3);
   }
 </style>

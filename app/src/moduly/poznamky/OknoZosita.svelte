@@ -26,7 +26,7 @@
     if (!zosit) pole.focus()
   })
 
-  const zbierka = () => (zosit ? jadro().priestor(zosit.priestor) : jadro().sukromny)?.poznamky.zosity
+  const zbierka = () => (zosit ? jadro().priestor(zosit.priestor) : (jadro().sukromny ?? jadro().rodina.priestor.hodnota()))?.poznamky.zosity
 
   async function uloz(e: SubmitEvent) {
     e.preventDefault()

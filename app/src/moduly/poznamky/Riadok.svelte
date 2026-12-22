@@ -78,6 +78,10 @@
     line-height: 1.3;
     white-space: nowrap;
   }
+  /* Na sfarbenej ploche otvorenej poznámky by bol dátum v noci slabo čitateľný. */
+  .otvorena .okraj {
+    color: var(--text-2);
+  }
   .pripnute {
     color: var(--pero);
   }

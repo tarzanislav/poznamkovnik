@@ -44,6 +44,7 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
   ['--na-pere', '--pero-silne', 4.5],
   ['--text', '--zvyraznene', 4.5],
   ['--chyba', '--papier', 4.5],
+  ['--chyba', '--stol', 4.5],
   ['--chyba', '--chyba-jemne', 4.5],
   ['--papier', '--chyba', 4.5],
   ['--na-opaku', '--opak', 7],

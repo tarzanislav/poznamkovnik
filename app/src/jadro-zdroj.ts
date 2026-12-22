@@ -48,10 +48,10 @@ export const otvorJadro: OtvorJadro = async (moznosti) => {
   return stav.stav === 'prazdne' ? { stav: 'prazdne', zaciatok: poLoro(stav.zaciatok) } : stav
 }
 
-/** Adresa ?ukazka=prazdne alebo ?ukazka=uz_otvorene ukáže prvé spustenie, resp. druhé okno. */
+/** Adresa ?ukazka=prazdne alebo ?ukazka=uz_otvorene ukáže prvé spustenie, resp. druhé okno; ?ukazka=spolocne tablet v kuchyni. */
 async function otvorUkazku({ platforma, nazovZariadenia }: Parameters<OtvorJadro>[0]): Promise<StavZariadenia> {
   const { otvorNahradu, ovladanieNahrady } = await import('@poznamkovnik/jadro/nahrada')
-  const zaciatok = ukazka === 'prazdne' || ukazka === 'uz_otvorene' ? ukazka : 'ukazka'
+  const zaciatok = ukazka === 'prazdne' || ukazka === 'uz_otvorene' || ukazka === 'spolocne' ? ukazka : 'ukazka'
   const stav = await otvorNahradu({ platforma, nazovZariadenia, zaciatok })
   // V konzole prehliadača: ukazka.nastavStav({ stav: 'pozastavene', caka: 3 })
   if (stav.stav === 'pripravene') Object.assign(globalThis, { ukazka: ovladanieNahrady(stav.jadro) })

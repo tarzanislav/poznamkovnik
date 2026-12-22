@@ -4,7 +4,7 @@
   „Neskôr“ ju na pár dní skryje; natrvalo je v Nastaveniach a v časti Rodina, kým človek kód neodloží.
 -->
 <script lang="ts">
-  import { jadro, skus } from '../../lib/app.svelte'
+  import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -14,7 +14,7 @@
   const POCKAJ = 5 * 86_400_000
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
   const videne = sleduj(() => jadro().nastavenia.zariadenie(KLUC, 0))
-  const ukaz = $derived(odlozeny.nacitane && videne.nacitane && !odlozeny.hodnota && Date.now() - (videne.hodnota ?? 0) > POCKAJ)
+  const ukaz = $derived(!jeSpolocne() && odlozeny.nacitane && videne.nacitane && !odlozeny.hodnota && Date.now() - (videne.hodnota ?? 0) > POCKAJ)
 </script>
 
 {#if ukaz}

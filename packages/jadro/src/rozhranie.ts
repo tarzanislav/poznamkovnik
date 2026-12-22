@@ -958,9 +958,28 @@ export interface FilterHladania {
   readonly najviac?: number;
 }
 
+/** Prvé hľadanie po otvorení číta texty zo zariadenia a pri tisícke poznámok trvá sekundy. */
+export interface PriebehHladania {
+  /** Dotaz sa medzitým zmenil. Hľadanie prestane čítať a skončí kódom `zrusene`. */
+  readonly signal?: AbortSignal;
+  /**
+   * Hneď to, čo sa našlo v názvoch a na začiatku textov, potom priebežne ďalšie. `hotove` zo `spolu`
+   * dokumentov je prehľadaných celých. Nezavolá sa, ak netreba nič čítať; konečný výsledok vráti `hladaj`.
+   */
+  readonly priebezne?: (stav: { readonly vysledky: readonly VysledokHladania[]; readonly hotove: number; readonly spolu: number }) => void;
+}
+
 export interface Hladanie {
-  /** Bez diakritiky a veľkosti písmen. Zdravotné údaje a rozpočet sa nehľadajú. */
-  hladaj(dotaz: string, filter?: FilterHladania): Promise<readonly VysledokHladania[]>;
+  /**
+   * Bez diakritiky a veľkosti písmen; ß = ss, ё = е, ale й nie je и. Zdravotné údaje a rozpočet
+   * sa nehľadajú.
+   */
+  hladaj(dotaz: string, filter?: FilterHladania, priebeh?: PriebehHladania): Promise<readonly VysledokHladania[]>;
+  /**
+   * Prečíta texty vopred, aby bolo aj prvé hľadanie rýchle. Pred každým dokumentom počká na
+   * `pokracuj()` (obal ho splní, keď zariadenie nič nerobí); `false` prípravu skončí.
+   */
+  priprav(pokracuj: () => Promise<boolean>): Promise<void>;
   /** Najpodobnejšie poznámky k textu (M4 „Doplniť do“). */
   podobnePoznamky(text: string, najviac: number): Promise<readonly Poznamka[]>;
 }
@@ -1015,12 +1034,29 @@ export interface VysledokImportu {
   readonly chyby: readonly string[];
 }
 
+/** Ako sa v súbore exportu volajú priečinky a veci bez vlastného mena. Chýbajúce sú po slovensky. */
+export interface NazvyExportu {
+  /** Priečinok s poznámkami. */
+  readonly poznamky: string;
+  /** Priečinok s nákupnými zoznamami. */
+  readonly zoznamy: string;
+  /** Môj priestor. */
+  readonly moje: string;
+  /** Rodina, ktorá nemá názov. */
+  readonly rodina: string;
+  /** Zoznam bez vlastného názvu. */
+  readonly nakup: string;
+  /** Poznámka bez názvu aj bez textu. */
+  readonly bezNazvu: string;
+}
+
 export interface Zaloha {
   /**
    * Ručný export. ZIP: poznámky v Markdowne, všetko v JSON, prílohy. Nešifrovaný.
    * Zdravotné obmedzenia obsahuje, len ak `zdravie` je `true` (používateľ to výslovne zaškrtol).
+   * `nazvy` sú priečinky a súbory v jazyku aplikácie; dovoz sa nimi neriadi, číta len JSON a prílohy.
    */
-  exportuj(moznosti?: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean }): Promise<Blob>;
+  exportuj(moznosti?: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean; readonly nazvy?: Partial<NazvyExportu> }): Promise<Blob>;
   /**
    * Automatická denná záloha pre obal (Windows, Android). Rovnaký tvar ako export,
    * ale dokument `zdravie` NIKDY neobsahuje a nemá na to voľbu. Súbor ukladá obal.
