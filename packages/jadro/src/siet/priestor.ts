@@ -166,6 +166,13 @@ export class SynchronizaciaPriestoru {
     return this.#vitaj
   }
 
+  /** Priestor sa už nikdy synchronizovať nebude: vlastník ho zmazal, alebo v rodine podľa reťaze nie som. */
+  get ukoncena(): boolean {
+    if (this.riadok.zmazany !== undefined) return true
+    const r = this.rodina
+    return r !== undefined && r.uplna && r.retaz.n >= 0 && r.mojaRola() === undefined
+  }
+
   /** Niektorému okruhu, na ktorý mám právo, chýba platný kľúč. */
   get cakaNaKluc(): boolean {
     return this.#mojeOkruhy().some((o) => this.#stavKluca(o) !== 'v_poriadku') || this.prijimac.odlozenych('kluc') > 0
@@ -521,10 +528,11 @@ export class SynchronizaciaPriestoru {
         return this.#zmazanyPriestor(s, m.vyrok)
       case 'neznamy_clen':
         // Ak som bol naozaj odobratý, dôkazom je záznam reťaze, ktorý prišiel pred touto správou.
-        if (this.rodina !== undefined && this.rodina.uplna && this.rodina.retaz.n >= 0 && this.rodina.mojaRola() === undefined) {
+        if (this.ukoncena) {
           this.#zapnuta = false
           s.zavri()
           this.#nastavStav('offline')
+          this.o.zmenaStavu()
           return false
         }
         return this.#bezDokazu(s, 'server ma nepozná')
@@ -648,6 +656,7 @@ export class SynchronizaciaPriestoru {
     // Ak sa zápis nepodarí, server dôkaz pošle pri ďalšom spojení znova; vlastné mazanie pokračuje tak či tak.
     await this.#ulozRiadok().catch(() => {})
     s.zavri()
+    this.o.zmenaStavu()
     if (vlastny !== undefined) vlastny.splnene()
     else this.o.priestorZmazany()
     return false

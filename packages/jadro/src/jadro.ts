@@ -902,7 +902,11 @@ export class JadroImpl implements Jadro {
   }
 
   #vypocitajStav(): StavSynchronizacie {
-    const zlozky = [...this.#zlozky.values()]
+    const vsetky = [...this.#zlozky.values()]
+    // Rodina, z ktorej ma odobrali alebo ktorú zmazali, sa do stavu neráta: niet čo a kam poslať.
+    const zlozky = vsetky.filter((x) => !x.sync.ukoncena)
+    // Zmazaný účet alebo spoločné zariadenie bez rodiny však nesmú tvrdiť, že je všetko odoslané.
+    const niktoNeposiela = this.#sukromny?.sync.ukoncena === true || (vsetky.length > 0 && zlozky.length === 0)
     const stavy = new Set(zlozky.map((x) => x.sync.stav))
     const poradie = ['chyba', 'stara_verzia', 'pozastavene', 'offline', 'synchronizuje'] as const
     let caka = 0
@@ -911,7 +915,7 @@ export class JadroImpl implements Jadro {
     }
     const naposledy = zlozky.map((x) => x.sync.naposledy).filter((x) => x !== undefined)
     return {
-      stav: zlozky.length === 0 ? 'offline' : (poradie.find((s) => stavy.has(s)) ?? 'synchronizovane'),
+      stav: niktoNeposiela ? 'chyba' : zlozky.length === 0 ? 'offline' : (poradie.find((s) => stavy.has(s)) ?? 'synchronizovane'),
       caka,
       cakajucePrilohy: 0,
       ...(naposledy.length === zlozky.length && naposledy.length > 0 ? { naposledy: Math.min(...naposledy) } : {}),
