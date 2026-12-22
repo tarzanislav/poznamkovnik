@@ -60,7 +60,8 @@
 
   const vKosi = $derived(casti[0] === 'kos')
   const otvorena = $derived(vKosi ? undefined : casti[0])
-  const teraz = $derived((void poznamky.hodnota, Date.now()))
+  /** Riadky z času potrebujú len dnešný deň; keby sa menil s každou zmenou, prepočítali by sa vždy všetky. */
+  const teraz = $derived((void poznamky.hodnota, new Date().setHours(0, 0, 0, 0)))
 
   // Hľadá jadro (aj v texte poznámok); krátky odklad, aby sa pri písaní nehľadalo po každom písmene.
   $effect(() => {

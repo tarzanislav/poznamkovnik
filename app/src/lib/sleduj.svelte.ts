@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import type { Sledovane } from '@poznamkovnik/jadro'
-import { untrack } from 'svelte'
+import { tick, untrack } from 'svelte'
+import { davkuj } from './davkuj'
 
 export interface Sledovana<T> {
   readonly hodnota: T | undefined
@@ -53,17 +54,29 @@ export function sledujVsetky<T>(zdroje: () => readonly Sledovane<readonly T[]>[]
     return untrack(() => {
       const kopia: (readonly T[])[] = zoznam.map(() => [])
       const hotove = zoznam.map(() => false)
-      nacitane = zoznam.length === 0
-      casti = kopia
+      const ukaz = () => {
+        casti = [...kopia]
+        nacitane = hotove.every(Boolean)
+      }
+      const davka = davkuj(() => {
+        ukaz()
+        return tick()
+      })
+      let prihlasuje = true
       const zrusenia = zoznam.map((s, i) =>
         s.subscribe((h) => {
           kopia[i] = h
           hotove[i] = s.nacitane()
-          casti = [...kopia]
-          nacitane = hotove.every(Boolean)
+          if (!prihlasuje) davka.ohlas()
         }),
       )
-      return () => zrusenia.forEach((zrus) => zrus())
+      // Čo jadro povie hneď pri prihlásení, je na obrazovke bez čakania.
+      prihlasuje = false
+      ukaz()
+      return () => {
+        davka.zrus()
+        zrusenia.forEach((zrus) => zrus())
+      }
     })
   })
   const spolu = $derived(casti.flat())
