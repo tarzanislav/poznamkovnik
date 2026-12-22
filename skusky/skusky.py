@@ -26,7 +26,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-from zariadenie import KOREN, Zariadenie, cakaj, ovladaj, server  # noqa: E402
+from zariadenie import KOREN, OPIS_PRVE, Zariadenie, cakaj, ovladaj, server  # noqa: E402
 
 SYNC = "http://localhost:4874"
 MINUTA = 60_000
@@ -68,6 +68,14 @@ class Skuska:
 # ───────── Spoločné postupy ─────────
 
 
+def vymen_cisla(odovzdava: Zariadenie, prijima: Zariadenie) -> None:
+    """Človek opíše čísla z pripájaného zariadenia do druhého a potom naopak."""
+    odovzdava.opis_kod(prijima.kontrolny_kod())
+    prijima.opis_druhy_kod(odovzdava.druhy_kod())
+    odovzdava.pripojene()
+    prijima.pripojene()
+
+
 def pripoj_zariadenie(stare: Zariadenie, nove: Zariadenie, *, snima: str = "nove") -> None:
     """Nové čisté zariadenie k môjmu účtu. `snima`: ktoré zariadenie drží fotoaparát."""
     nove.tl("Už Poznámkovník používam").click()
@@ -82,11 +90,7 @@ def pripoj_zariadenie(stare: Zariadenie, nove: Zariadenie, *, snima: str = "nove
         stare.chod("rodina")
         stare.tl("Pridať moje zariadenie").click()
         stare.tl("Nasnímať kód").click()
-    kod = nove.kontrolny_kod()
-    nove.tl("Pripojiť").click()
-    stare.opis_kod(kod)
-    stare.pripojene()
-    nove.pripojene()
+    vymen_cisla(stare, nove)
 
 
 def zaloz_rodinu(z: Zariadenie, meno: str, nazov: str) -> None:
@@ -109,12 +113,8 @@ def pridaj_clena(hlavny: Zariadenie, novy: Zariadenie, meno: str, rola: str = "D
     hlavny.ukaz_kod("clen")
     novy.nastav_kameru(hlavny)
     novy.tl("Nasnímať kód").click()
-    kod = novy.kontrolny_kod()
-    novy.tl("Pripojiť").click()
     hlavny.s.get_by_role("heading", name=f"Pripája sa {meno}").wait_for()
-    hlavny.opis_kod(kod)
-    hlavny.pripojene()
-    novy.pripojene()
+    vymen_cisla(hlavny, novy)
 
 
 def ucet(s: Skuska, meno: str, **volby) -> Zariadenie:
@@ -221,11 +221,16 @@ def skuska_b(s: Skuska) -> None:
     a.tl("Pridať moje zariadenie").click()
     a.tl("Nasnímať kód").click()
     kod = c.kontrolny_kod()
-    c.tl("Pripojiť").click()
     a.opis_kod("%06d" % ((int(kod) + 1) % 1_000_000))
     a.s.get_by_text("Čísla nesedia.").wait_for()
-    s.over(c.s.get_by_text("Pripája sa…").count() == 1, "po zlom kóde sa nič neodovzdá a dá sa opísať znova")
+    s.over(a.s.locator(".parovanie .cislice").count() == 0, "po zlých číslach staré zariadenie svoje neukáže a dá sa opísať znova")
     a.opis_kod(kod)
+    druhy = a.druhy_kod()
+    s.over(druhy != kod, "každá strana ukazuje vlastné čísla")
+    c.opis_druhy_kod("%06d" % ((int(druhy) + 1) % 1_000_000))
+    c.s.get_by_text("Čísla nesedia.").wait_for()
+    s.over(c.priestory() == {}, "kým nové zariadenie nedostane správne čísla, k ničomu sa nepripojí")
+    c.opis_druhy_kod(druhy)
     a.pripojene()
     c.pripojene()
     c.ma_poznamku("Z tabletu")
@@ -241,12 +246,11 @@ def skuska_b(s: Skuska) -> None:
     c.nastav_kameru(a)
     c.tl("Nasnímať kód").click()
     kod = c.kontrolny_kod()
-    c.tl("Pripojiť").click()
     for i in range(3):
         a.opis_kod("%06d" % ((int(kod) + 7 + i) % 1_000_000))
         if i < 2:
             a.s.get_by_text("Čísla nesedia.").wait_for()
-            cakaj(lambda: a.s.get_by_label("Opíš 6 čísel z druhého zariadenia").input_value() == "", "vymazané pole")
+            cakaj(lambda: a.s.get_by_label(OPIS_PRVE).input_value() == "", "vymazané pole")
     a.s.get_by_role("heading", name="Pripojenie sa nepodarilo").wait_for()
     c.s.get_by_role("heading", name="Pripojenie sa nepodarilo").wait_for()
     s.over(c.priestory() == {}, "tri zlé kódy párovanie zrušia na oboch stranách a v novom zariadení nič neostane")
@@ -297,11 +301,9 @@ def skuska_b2(s: Skuska) -> None:
     c.nastav_kameru(a)
     c.tl(re.compile("^Pripojiť toto zariadenie k môjmu inému účtu"), presne=False).click()
     c.tl("Nasnímať kód").click()
-    kod_c = c.kontrolny_kod()
-    kod_a = a.kontrolny_kod()
-    s.over(kod_a != kod_c, "obe strany ukazujú vlastné čísla")
-    c.opis_kod(kod_a)
-    a.opis_kod(kod_c)
+    c.s.get_by_text("Poznámky z tohto zariadenia sa pridajú k účtu").wait_for()
+    a.opis_kod(c.kontrolny_kod())
+    c.opis_druhy_kod(a.druhy_kod())
     a.pripojene()
     c.ma_poznamku("Moje z telefónu")
     c.ma_poznamku("Moje z notebooku")
@@ -331,11 +333,7 @@ def skuska_b3(s: Skuska) -> None:
     cakaj(lambda: (v_hre(b) and neprijate(c)) or (v_hre(c) and neprijate(b)), "jedno zariadenie dnu, druhé odmietnuté")
     dnu, von = (b, c) if v_hre(b) else (c, b)
     s.ok("k jednému kódu sa pripojí len jedno zariadenie, druhé dostane vysvetlenie")
-    kod = dnu.kontrolny_kod()
-    dnu.tl("Pripojiť").click()
-    a.opis_kod(kod)
-    a.pripojene()
-    dnu.pripojene()
+    vymen_cisla(a, dnu)
     dnu.ma_poznamku("Len pre moje zariadenia")
     s.over(von.priestory() == {}, "v odmietnutom zariadení nič nie je")
     a.chod("rodina")
@@ -345,11 +343,7 @@ def skuska_b3(s: Skuska) -> None:
     a.ukaz_kod("zariadenie")
     von.nastav_kameru(a)
     von.tl("Skúsiť znova").click()
-    kod = von.kontrolny_kod()
-    von.tl("Pripojiť").click()
-    a.opis_kod(kod)
-    a.pripojene()
-    von.pripojene()
+    vymen_cisla(a, von)
     von.ma_poznamku("Len pre moje zariadenia")
     s.ok("s novým kódom sa pripojí aj druhé")
     s.bez_chyb()
@@ -441,12 +435,9 @@ def skuska_c2(s: Skuska) -> None:
     mama.ukaz_kod("clen")
     otec.nastav_kameru(mama)
     otec.tl("Nasnímať kód").click()
-    kod = otec.kontrolny_kod()
+    otec.kontrolny_kod()
     s.over(otec.s.get_by_role("heading", name="Pripájaš sa k rodine Doma").count() == 1, "otec vidí, ku ktorej rodine sa pripája")
-    otec.tl("Pripojiť").click()
-    mama.opis_kod(kod)
-    mama.pripojene()
-    otec.pripojene()
+    vymen_cisla(mama, otec)
     cakaj(lambda: "Mama" in otec.text() and "Doma" in otec.text(), "rodina u otca")
     otec.ma_poznamku("Otcova stará poznámka")
     otec.chod("nakupy")
@@ -501,14 +492,11 @@ def skuska_c3(s: Skuska) -> None:
     mama.s.get_by_text("Budú na ňom len poznámky a zoznamy pre celú rodinu").wait_for()
     tablet.nastav_kameru(mama)
     tablet.tl("Nasnímať kód").click()
-    kod = tablet.kontrolny_kod()
-    tablet.tl("Pripojiť").click()
+    tablet.kontrolny_kod()
     mama.s.get_by_role("heading", name="Pripája sa Kuchyňa").wait_for()
     mama.s.get_by_text("nie to, čo je len pre dospelých").wait_for()
     s.over(mama.s.get_by_role("dialog").get_by_role("radio").count() == 0, "mama nevyberá rolu; čo zariadenie uvidí, jej povie veta")
-    mama.opis_kod(kod)
-    mama.pripojene()
-    tablet.pripojene()
+    vymen_cisla(mama, tablet)
     tablet.ma_poznamku("Rozvrh")
     tablet.vsetko_odoslane()
     time.sleep(3)
@@ -576,11 +564,7 @@ def skuska_c3(s: Skuska) -> None:
     mama.chod("rodina")
     mama.tl(re.compile("^Pridať spoločné zariadenie"), presne=False).click()
     mama.tl("Nasnímať kód").click()
-    kod = tablet.kontrolny_kod()
-    tablet.tl("Pripojiť").click()
-    mama.opis_kod(kod)
-    mama.pripojene()
-    tablet.pripojene()
+    vymen_cisla(mama, tablet)
     tablet.ma_poznamku("Po odobratí")
     s.ok("pripojenie funguje aj opačne, keď kód ukáže tablet")
     tablet.chod("rodina")

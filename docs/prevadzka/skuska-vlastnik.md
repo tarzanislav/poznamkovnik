@@ -33,8 +33,8 @@ Asi pol hodiny. Robí sa až vtedy, keď pomocník pošle **adresu aplikácie**.
 | 6 | V telefóne otvorte adresu, ťuknite na **Už Poznámkovník používam**, potom na **Moje** a na **Nasnímať kód**. Povoľte fotoaparát. | Obraz z fotoaparátu. | |
 | 7 | Na počítači otvorte **Rodina** a kliknite na **Pridať moje zariadenie**. | Štvorcový kód a odpočet od 5 minút. | |
 | 8 | Namierte telefón na kód. | Na telefóne šesť čísel. | |
-| 9 | Na telefóne ťuknite na **Pripojiť**. Na počítači schválne napíšte **zlé** čísla a potvrďte. | „Čísla nesedia“ a dá sa to skúsiť znova. | |
-| 10 | Teraz napíšte správne čísla. | Na oboch „Pripojené“ a v telefóne poznámka „Zalievanie“. | |
+| 9 | Na počítači schválne napíšte **zlé** čísla a dajte **Pokračovať**. | „Čísla nesedia“ a dá sa to skúsiť znova. | |
+| 10 | Teraz napíšte správne čísla z telefónu. Počítač potom ukáže svojich šesť čísel; tie napíšte do telefónu a ťuknite na **Pripojiť**. | Na oboch „Pripojené“ a v telefóne poznámka „Zalievanie“. | |
 | 11 | V telefóne poznámku otvorte a dopíšte do nej slovo. Ťuknite na šípku späť. | Do niekoľkých sekúnd je to slovo aj na počítači. | |
 
 Ak fotoaparát nejde, dá sa to naopak: na telefóne dajte **Ukázať kód** a na inom telefóne ho nasnímajte.
@@ -56,7 +56,7 @@ Toto je najdôležitejšia časť skúšky. Ak sa zoznamy líšia aj po dvoch mi
 | --- | --- | --- | --- |
 | 16 | Na počítači **Rodina** → **Založiť rodinu**. Napíšte, ako vás majú volať (stačí prezývka), a názov rodiny. | Rodina s jedným členom. | |
 | 17 | Druhý človek na svojom telefóne otvorí adresu, zvolí **Už Poznámkovník používam** → **Pridávam sa k rodine**, napíše prezývku a vyberie **Dieťa** (aj keď je dospelý, je to len skúška). Potom **Nasnímať kód**. | Obraz z fotoaparátu. | |
-| 18 | Vy kliknete na **Pridať člena**, on kód nasníma a ťukne na **Pripojiť**. Čísla z jeho telefónu opíšete vy. | Obaja vidíte dvoch členov. | |
+| 18 | Vy kliknete na **Pridať člena**, on kód nasníma. Čísla z jeho telefónu napíšete vy na počítači a čísla z počítača napíše on v telefóne. | Obaja vidíte dvoch členov. | |
 | 19 | Napíšte poznámku `Výlet`, otvorte ju a cez tri bodky zvoľte **Ukázať rodine**. | Druhý človek ju má na svojom telefóne. | |
 | 20 | Napíšte poznámku `Prekvapenie`, otvorte ju a cez tri bodky zvoľte **Ukázať len dospelým**. | Druhý človek ju **nevidí**. | |
 | 21 | Obaja naraz odškrtávajte a pridávajte veci v spoločnom nákupe. | Po chvíli máte rovnaký zoznam. | |

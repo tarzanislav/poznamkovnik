@@ -18,7 +18,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | Brána | Testy |
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
-| **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13; R1–R6, R8, R9, R20, R21, R23, R24; V3, V6, V7, V9–V12 |
+| **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13, P17; R1–R6, R8, R9, R20, R21, R23, R24; V3, V6, V7, V9–V12 |
 | **D** (pred odovzdaním rodine) | S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22; V5 (vypnuté prílohy), V8, V13 |
 | neskôr | S7 (od druhého vydania); V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -107,10 +107,10 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
-| P1 | Nové zariadenie sníma QR starého; a naopak. Staré opíše správny kód. | V oboch smeroch má nové zariadenie rovnaký `stav`; staré dostane `nove_zariadenie`. | | hotovy |
+| P1 | Nové zariadenie sníma QR starého; a naopak. Staré opíše číslice z nového a potom nové číslice zo starého. | V oboch smeroch má nové zariadenie rovnaký `stav`; staré dostane `nove_zariadenie`. | | hotovy |
 | P2 | **Útočník na serveri – schránka:** zmeň bajt v každej správe; zahoď; zdvoj; pripoj tretieho; pošli správu z iného párovania. | `zlyhalo` alebo správny výsledok. `koren` nie je v žiadnej správe čitateľný **ani so znalosťou `T`** (test má `T` a celý záznam komunikácie). Útočník s `T` a serverom, ktorý vymení prvú správu snímajúceho po tom, čo videl `r_u`: záväzok nesedí, `zlyhalo`. | B1, P2 | hotovy |
 | P3 | QR starší ako 5 minút (server platnosť ignoruje); QR použitý druhý raz. | `vyprsane` na strane, ktorá kód ukazuje; druhý pokus odmietnutý. | B1 | hotovy |
-| P4 | **Bez potvrdenia nič:** druhá strana sa predstaví, odovzdávajúca strana (a) nepotvrdí; (b) potvrdí bez kódu; (c) trikrát zlý kód. Platí aj keď odovzdávajúca strana **snímala**. | V žiadnom prípade neodíde `koren` ani kľúč rodiny; (c) párovanie zruší. | B1 | hotovy |
+| P4 | **Bez potvrdenia nič:** druhá strana sa predstaví, odovzdávajúca strana (a) nepotvrdí; (b) potvrdí bez kódu; (c) trikrát zlý kód. Platí aj keď odovzdávajúca strana **snímala** a keď druhá strana súhlas pošle skôr, než mala číslice odkiaľ opísať. | V žiadnom prípade neodíde `koren` ani kľúč rodiny; (c) párovanie zruší. | B1 | hotovy |
 | P5 | **Iný účel:** obrazovka čaká `clen`, QR má `ucel = zariadenie`; a naopak. | `neplatne`, nič sa neodoslalo. | B1 | hotovy |
 | P6 | **Odfotený QR „Pridať člena“:** útočník sa pripojí prvý ako „Peter“; hlavný účet opíše kód z pravého Petrovho telefónu. | Kód nesedí, útočník nedostane nič. | B1 | hotovy |
 | P7 | **Záchranný kód:** účet s 2 zariadeniami a rodinou; `obnovZKodu` na čistom zariadení. | Úplný `stav` súkromného priestoru aj rodiny; ostatné dostanú `nove_zariadenie`. | | hotovy |
@@ -121,8 +121,9 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | P12 | **Zablokovanie bez dôkazu:** útočník na serveri pošle všetkým `zablokovane` (a) bez výroku; (b) s výrokom podpísaným inou identitou; (c) s platným výrokom pre **iné** zariadenie. To isté `zmazany` pre každý dokument a `zmazany_priestor` bez platného výroku. | Žiadne zariadenie nič nezmaže; `stav` sa nezmenil; úschova je neporušená; stav synchronizácie `chyba`; udalosť `podozrivy_server`. | B3 | hotovy |
 | P13 | Klient s inou identitou skúsi `zaloz` súkromného priestoru s cudzím Id. | Server odmietne. | | hotovy |
 | P14 | **Zariadenie s existujúcim účtom:** počítač má účet s 5 poznámkami (nie je v rodine) a nasníma QR telefónu ako „moje“. Druhý prípad: účet je v rodine. | Prvý: po spárovaní je 5 poznámok v cieľovom účte na oboch zariadeniach; udalosť `ucet_zmeneny`; starý `koren` je v úschove ako `stary_ucet`. Druhý: `bez_prava`, nič sa nezmenilo. | O2 | hotovy |
-| P15 | **Zariadenie s účtom ako prijímajúca strana:** počítač s 5 poznámkami nasníma cudzí QR na obrazovke „Pripojiť toto zariadenie“ a (a) potvrdí bez opísania; (b) opíše zle; (c) zvolí `bezZlucenia`; (d) opíše správne druhých 6 číslic. Ďalej: obe strany ohlásia rolu „odovzdáva“ aj obe „prijíma“. | (a), (b): žiadna poznámka neopustila zariadenie (overené v zachytenej sieti a v cieľovom účte). (c): pripojí sa bez kopírovania, starý `koren` je v úschove. (d): ako P14. Rovnaké roly: `neplatne`. | P2 | hotovy |
+| P15 | **Zariadenie s účtom ako prijímajúca strana:** počítač s 5 poznámkami nasníma cudzí QR na obrazovke „Pripojiť toto zariadenie“ a (a) potvrdí bez opísania, aj s `bezZlucenia`; (b) opíše zle; (c) opíše správne a zvolí `bezZlucenia`; (d) opíše správne druhých 6 číslic. Ďalej: obe strany ohlásia rolu „odovzdáva“ aj obe „prijíma“. | (a), (b): žiadna poznámka neopustila zariadenie (overené v zachytenej sieti a v cieľovom účte). (c): pripojí sa bez kopírovania, starý `koren` je v úschove. (d): ako P14. Rovnaké roly: `neplatne`. | P2 | hotovy |
 | P16 | **Zlúčenie účtov s odvodenými dokumentmi:** oba účty majú pripomienky, predvolené aj vlastné zošity, predvolený nákupný zoznam s položkami a nastavenia; jeden má rozhranie po slovensky, druhý po česky. | V cieli je **jeden** dokument `pripomienky` so záznamami oboch; predvolené zošity sú **raz**, vlastné zošity oboch; **jeden** predvolený zoznam s položkami oboch; dokument `ucet` cieľa je nezmenený. | P6 | hotovy |
+| P17 | **Podvrhnuté staré zariadenie:** útočník odfotil QR a ovláda server; vydáva sa za staré zariadenie (alebo za hlavný účet rodiny), ukáže správne meno a tajomstvá pošle bez opýtania. Druhý prípad: vedie dve samostatné párovania, jedno s pravým starým a druhé s pravým novým zariadením. | Pravé zariadenie žiadne číslice neukáže a nové bez nich nič neprijme; úschova ostane prázdna, súhlas neodíde. V druhom prípade číslice z jedného párovania v druhom nesedia a po troch pokusoch skončia obe. | kontrola kódu, 2 | hotovy |
 
 ## R – Rodina, roly, kľúče
 
