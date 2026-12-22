@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
-// Slovenské texty. Tento súbor určuje aj tvar prekladu: čeština (cs.ts) musí mať to isté,
+// Slovenské texty. Tento súbor určuje aj tvar prekladu: ostatné jazyky musia mať to isté,
 // inak neprejde kontrola typov. Texty sú krátke, tykajú a nepoužívajú odborné slová.
 
 import { sPoctom, tvar } from './mnozne'
 
 export const sk = {
   kod: 'sk-SK',
-  nazovJazyka: 'Slovenčina',
   aplikacia: 'Poznámkovník',
 
   spolocne: {
@@ -292,6 +291,8 @@ export const sk = {
       ostatne: 'Ostatné',
     },
     jednotky: { ks: 'ks', kg: 'kg', g: 'g', l: 'l', ml: 'ml', bal: 'bal.' },
+    /** Niektoré jazyky majú pri jednom kuse iný tvar: 1 pc, 2 pcs. */
+    jednotkyPriJednom: { ks: 'ks', bal: 'bal.' },
   },
 
   rodina: {

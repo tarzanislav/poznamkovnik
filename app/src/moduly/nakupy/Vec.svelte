@@ -22,7 +22,7 @@
     uprav?: () => void
   } = $props()
 
-  const mnozstvo = $derived(textMnozstva(polozka, txt().nakupy.jednotky))
+  const mnozstvo = $derived(textMnozstva(polozka, txt()))
   const berie = $derived(najdiClena(clenovia, polozka.beriem))
   const pridal = $derived(najdiClena(clenovia, polozka.pridal))
   /** Kto vec pridal, ak som to nebol ja. */

@@ -39,6 +39,8 @@
     if (!meno) return
     zavri()
     if (zoznam && priestor) {
+      // Neprepísaný predvolený názov sa neuloží, aby ho každý v rodine videl vo svojom jazyku.
+      if (meno === povodny) return
       await skus(() => priestor.zoznamy.hlavicky.uprav(zoznam.id, { nazov: meno }))
       return
     }

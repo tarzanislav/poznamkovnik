@@ -9,7 +9,7 @@
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
-  import { txt } from '../../lib/vzhlad.svelte'
+  import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
@@ -58,7 +58,7 @@
   const rozdelene = $derived.by(() => {
     const vsetky = polozky.hodnota ?? []
     const pocitane = vsetky.map((p) => (drzane.has(p.id) ? { ...p, odskrtnute: false } : p))
-    return zorad(pocitane, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota)
+    return zorad(pocitane, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota, vzhlad.teraz.jazyk)
   })
   const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
   const ostava = $derived((polozky.hodnota ?? []).filter((p) => !p.odskrtnute).length)
@@ -100,7 +100,7 @@
   }
 
   async function posli() {
-    const text = `${nazov(vybrany!)}\n${zoznamAkoText(polozky.hodnota ?? [], txt().nakupy.jednotky)}`
+    const text = `${nazov(vybrany!)}\n${zoznamAkoText(polozky.hodnota ?? [], txt())}`
     const v = await platforma.zdielaj({ nazov: nazov(vybrany!), text })
     if (v !== 'nejde') return
     if ((await platforma.skopiruj(text)) === 'hotovo') oznam(txt().spolocne.skopirovane)

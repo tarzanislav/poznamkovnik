@@ -6,7 +6,6 @@ import type { Texty } from './sk'
 
 export const cs: Texty = {
   kod: 'cs-CZ',
-  nazovJazyka: 'Čeština',
   aplikacia: 'Poznámkovník',
 
   spolocne: {
@@ -292,6 +291,7 @@ export const cs: Texty = {
       ostatne: 'Ostatní',
     },
     jednotky: { ks: 'ks', kg: 'kg', g: 'g', l: 'l', ml: 'ml', bal: 'bal.' },
+    jednotkyPriJednom: { ks: 'ks', bal: 'bal.' },
   },
 
   rodina: {

@@ -4,13 +4,13 @@
   import { sleduj } from '../../lib/sleduj.svelte'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
-  import { FARBY, JAZYKY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { FARBY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import type { MenoIkony } from '../../prvky/ikony'
   import Segment from '../../prvky/Segment.svelte'
-  import { cs } from '../../texty/cs'
-  import { sk } from '../../texty/sk'
+  import VyberJazyka from '../../prvky/VyberJazyka.svelte'
+  import { cestaStranky } from '../../texty/jazyky'
   import ZachrannyKod from '../rodina/ZachrannyKod.svelte'
   import Licencie from './Licencie.svelte'
   import NaPlochu from './NaPlochu.svelte'
@@ -19,7 +19,6 @@
   let { casti: _casti }: { casti: readonly string[] } = $props()
 
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
-  const NAZVY_JAZYKOV = { sk: sk.nazovJazyka, cs: cs.nazovJazyka }
   const meno = $props.id()
 
   let okno = $state<'licencie' | 'zmazanie' | 'plocha' | 'kod'>()
@@ -91,10 +90,7 @@
       <h3>{txt().nastavenia.pismo}</h3>
       <Segment popis={txt().nastavenia.pismo} hodnota={vzhlad.teraz.pismo} zmena={(pismo) => nastavVzhlad({ pismo })} moznosti={PISMA.map((id) => ({ id, text: txt().nastavenia.pisma[id] }))} />
     </div>
-    <div>
-      <h3>{txt().nastavenia.jazyk}</h3>
-      <Segment popis={txt().nastavenia.jazyk} hodnota={vzhlad.teraz.jazyk} zmena={(jazyk) => nastavVzhlad({ jazyk })} moznosti={JAZYKY.map((id) => ({ id, text: NAZVY_JAZYKOV[id] }))} />
-    </div>
+    <VyberJazyka />
   </section>
 
   {#if instalacia !== 'netreba'}
@@ -131,7 +127,7 @@
     <h2 id="{meno}-o">{txt().nastavenia.oAplikacii}</h2>
     <ul class="harok">
       <li>
-        <a class="riadok" href={__STRANKA__} target="_blank" rel="noopener noreferrer"><Ikona meno="info" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
+        <a class="riadok" href={__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk)} target="_blank" rel="noopener noreferrer"><Ikona meno="info" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
       </li>
       <li>
         <button class="riadok" onclick={() => (okno = 'licencie')}><Ikona meno="poznamky" /><span class="obsah"><b>{txt().nastavenia.licencie}</b></span></button>

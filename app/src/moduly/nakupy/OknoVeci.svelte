@@ -9,7 +9,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
-  import { citajMnozstvo, JEDNOTKY, oddeleniePolozky } from './logika'
+  import { cisloVJazyku, citajMnozstvo, JEDNOTKY, oddeleniePolozky } from './logika'
   import { ODDELENIA, type Oddelenie } from './slovnik'
 
   let {
@@ -31,7 +31,7 @@
   /* svelte-ignore state_referenced_locally */
   const povodna = polozka
   let nazov = $state(povodna.nazov)
-  let mnozstvo = $state(povodna.mnozstvo?.replace('.', ',') ?? '')
+  let mnozstvo = $state(povodna.mnozstvo ? cisloVJazyku(povodna.mnozstvo, txt().kod) : '')
   let jednotka = $state<Jednotka | ''>(povodna.jednotka ?? '')
   let poznamka = $state(povodna.poznamka ?? '')
   /* svelte-ignore state_referenced_locally */
@@ -47,7 +47,7 @@
     const teraz = Number(citajMnozstvo(mnozstvo) ?? 0)
     const velkost = jednotka === 'g' || jednotka === 'ml' ? 50 : 1
     const nove = Math.max(0, teraz + o * velkost)
-    mnozstvo = nove === 0 ? '' : String(Math.round(nove * 1000) / 1000).replace('.', ',')
+    mnozstvo = nove === 0 ? '' : cisloVJazyku(String(Math.round(nove * 1000) / 1000), txt().kod)
   }
 
   async function uloz(e: SubmitEvent) {
