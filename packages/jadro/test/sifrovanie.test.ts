@@ -17,6 +17,7 @@ import {
   textNaBajty,
   textObalky,
   textOsvedcenia,
+  textPoziadavky,
   textPrilohy,
   textZablokuj,
   textZachranaPrepis,
@@ -334,9 +335,10 @@ describe('šifrovanie', () => {
       zmazPriestor: textZmazPriestor({ priestor, cas: 5 }),
       priloha: textPrilohy(priestor, ZA.id, 100, 5),
       zachranaPrepis: textZachranaPrepis(ZA.id, hlava, 5),
+      autor: textPoziadavky(nonce, { ukon: 'zmaz', id: ZA.id }),
     }
     const mena = Object.keys(texty)
-    expect(mena).toHaveLength(11)
+    expect(mena).toHaveLength(12)
     for (const a of mena) {
       const p = podpis(A.identita.tajny, texty[a]!)
       for (const b of mena) expect(overPodpis(pk, texty[b]!, p), `${a} ako ${b}`).toBe(a === b)
