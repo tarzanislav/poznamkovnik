@@ -133,7 +133,7 @@ Záznam `n`:
 
 1. **Účel určuje obrazovka, nie QR kód.** Aplikácia sníma len z obrazovky s jasným názvom („Pridať moje zariadenie“, „Pridať člena rodiny“, „Pripojiť toto zariadenie“). Ak sa účel v kóde líši od obrazovky, párovanie skončí `neplatne`. Text `PN1:` prijíma len fotoaparát vnútri aplikácie; nikdy odkaz, schránka ani systémový fotoaparát.
 2. **Potvrdenie je povinné vždy**, bez ohľadu na to, kto snímal.
-3. **Kontrolný kód so záväzkom (P2).** Snímajúci si zvolí náhodné `r_s` (32 bajtov) a jeho prvá správa nesie `SHA-256(r_s)`. Ukazujúci odpovie svojou prvou správou s náhodným `r_u`. Až potom snímajúci odhalí `r_s` a ukazujúci overí, že sedí so záväzkom. Obe strany vypočítajú **12 číslic** z `HKDF(T, soľ = SHA-256(prvá správa snímajúceho | prvá správa ukazujúceho | r_s | r_u), "pn1-par-kod")`. Bez záväzku by útočník, ktorý QR odfotil a ovláda server, našiel správu s rovnakým kódom (kontrola: 45 sekúnd).
+3. **Kontrolný kód so záväzkom (P2).** Snímajúci si zvolí náhodné `r_s` (32 bajtov) a jeho prvá správa nesie `SHA-256(r_s)`. Ukazujúci odpovie svojou prvou správou s náhodným `r_u`. Až potom snímajúci odhalí `r_s` a ukazujúci overí, že sedí so záväzkom. Obe strany vypočítajú **12 číslic** z `HKDF(T, soľ = SHA-256(prvá správa snímajúceho | prvá správa ukazujúceho | r_s | r_u), "pn1-par-kod")`; pred každou správou je v odtlačku jej 4-bajtová dĺžka a záväzok je `SHA-256("pn1-par-zavazok" | r_s)` (§2.1). Bez záväzku by útočník, ktorý QR odfotil a ovláda server, našiel správu s rovnakým kódom (kontrola: 45 sekúnd).
    - **Prvých 6 číslic ukáže strana, ktorá kľúče prijíma; strana, ktorá kľúče odovzdáva, ich musí opísať.**
    - **Druhých 6 číslic ukáže odovzdávajúca strana. Prijímajúca strana ich musí opísať vtedy, keď sa majú jej doterajšie dáta skopírovať do cieľového účtu** (§5.3); bez nich sa nekopíruje nič.
    - Bez správneho kódu sa nič neodovzdá; tri nesprávne pokusy párovanie zrušia.
@@ -201,7 +201,7 @@ Odložené (Z18). Vyhradené: `ucel = 3`, druh priestoru `zoznam`.
 
 ## 6. Záchranný kód (O15)
 
-- Tvar na obrazovke: 32 znakov Crockford Base32 v skupinách po štyroch; 30 znakov nesie 150 bitov, posledné 2 sú kontrolné.
+- Tvar na obrazovke: 32 znakov Crockford Base32 v skupinách po štyroch; 30 znakov nesie 150 bitov, posledné 2 sú kontrolné: prvých 10 bitov `SHA-256("pn1-zachrana-kontrola" | 19 bajtov kódu)`.
 - **Vstup sa pred použitím normalizuje:** veľké písmená; vypustiť medzery a pomlčky; `O` → `0`; `I` a `L` → `1`. Potom sa 30 znakov **dekóduje na 19 bajtov** (150 bitov, posledné 2 bity nulové). Všetky odvodenia berú týchto 19 bajtov, nikdy text.
 - `zachrana_id` = prvých 16 bajtov `HKDF(kod, "pn1-zachrana-id")`; `zachrana_kluc = HKDF(kod, "pn1-zachrana-kluc")`.
 - Záloha = `nonce | XChaCha20-Poly1305(zachrana_kluc, nonce, koren, aad = "pn1-zachrana" | zachrana_id)` v objekte `Schranka` s menom `z:<zachrana_id>`. Prvý zápis zaregistruje `identita_pk`; každý zápis, aj prvý, vyžaduje podpis `pn1-zachrana-prepis` a vyšší čas než predošlý. Zmazanie je zápis prázdnej zálohy.
@@ -223,9 +223,9 @@ Obnova na čistom zariadení:
 | # | Krok | Útočník na serveri |
 | --- | --- | --- |
 | 1 | Hlavný účet pošle `clenstvo { n, odober / zmen_rolu }`. | ak ho neprijme, nič sa nezmenilo |
-| 2 | Vygeneruje nové kľúče dotknutých okruhov (pri odobratí oba, pri znížení na dieťa len `dospeli`). Pre každého člena, ktorý má podľa reťaze v stave `n` na okruh právo, zapečatí kľúč pre jeho `ucet_kx_pk`. Každý balík podpíše nad `"pn1-epocha" | priestor | okruh | epocha | n | SHA-256(záznam n) | SHA-256(kľúč) | príjemca`. | nevidí kľúče, nemôže pridať príjemcu |
+| 2 | Vygeneruje nové kľúče dotknutých okruhov (pri odobratí oba, pri znížení na dieťa len `dospeli`). Pre každého člena, ktorý má podľa reťaze v stave `n` na okruh právo, zapečatí kľúč pre jeho `ucet_kx_pk`. Zapečatený obsah je `kľúč | semienko` (64 bajtov, `aad` = podpísaný text balíka). Každý balík podpíše nad `"pn1-epocha" | priestor | okruh | epocha | n | SHA-256(záznam n) | SHA-256(kľúč | semienko) | príjemca`; podpis tak kryje aj semienko. | nevidí kľúče, nemôže pridať príjemcu |
 | 3 | `epocha { okruh, nova, n, baliky }`; server prijme len `nova = aktuálna + 1` a `n` = hlava reťaze. | môže odmietnuť → staré kľúče platia ďalej a hlavný účet to vidí |
-| 4 | Ostatní pri `vitaj` vidia novú epochu, vyžiadajú `daj_kluce`, overia: podpis; podpisujúci je `hlavny` v stave `n`; `n` nie je nižšie než posledné odobratie alebo zníženie roly v ich reťazi; epocha je vyššia, než majú. | môže zadržať → člen vidí „Čaká sa na kľúč“; prijaté obálky čakajú v `odlozene` |
+| 4 | Ostatní pri `vitaj` vidia novú epochu, vyžiadajú `daj_kluce`, overia: podpis; podpisujúci je `hlavny` v stave `n`; `n` nie je nižšie než posledné odobratie alebo zníženie roly v ich reťazi; epocha je vyššia, než majú. Balík **staršej** epochy (len na čítanie starých obálok) smie mať nižšie `n`, ak ho podpísal účet, ktorý je hlavný aj teraz. Semienko sa musí zhodovať s tým, ktoré už majú. | môže zadržať → člen vidí „Čaká sa na kľúč“; prijaté obálky čakajú v `odlozene` |
 
 - **Ktorým kľúčom sa šifruje (P1):** klient používa vždy najvyššiu epochu okruhu, ku ktorej má **overený** balík (kroky 2 a 4), a nikdy sa nevráti k nižšej, ani keď ju hlási server. Obálku s epochou nižšou, než už v rade videl, nepoužije (0002 §4.3).
 - **Člen bez kľúča (P7):** server vo `vitaj` pošle hlavnému účtu zoznam dvojíc (člen, okruh), ktorým chýba balík niektorej epochy. Zariadenie hlavného účtu každú dvojicu **overí podľa reťaze** (člen má na okruh právo v stave hlavy) a doplní kľúče všetkých epoch cez `odovzdaj_okruh`. To isté spraví hneď po každom vlastnom zázname `pridaj`. Pokrýva to pád medzi zápisom člena a odovzdaním kľúčov aj súbeh pridania s výmenou kľúča.

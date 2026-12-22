@@ -1,0 +1,221 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Reťaz členstva a kľúče jednej rodiny v tomto zariadení (0003 §4, §7.1). Sem sa dostane len to,
+// čo prešlo overením; čo server tvrdí mimo reťaze, sa na nič bezpečnostné nepoužíva.
+
+import {
+  type Bajty,
+  type CisloOkruhu,
+  type IdHex,
+  maPravoNaOkruh,
+  type RolaClena,
+  rovnakeBajty,
+  type ZaznamClenstva,
+} from '@poznamkovnik/protokol'
+import { otvorBalik, posudBalik, vyrobBalik } from '../sifrovanie/balik'
+import { overKartu } from '../sifrovanie/karta'
+import type { KluceUctu } from '../sifrovanie/kluce'
+import { Retaz } from '../sifrovanie/retaz'
+import type { Databaza, RiadokClenstva } from '../ulozisko/databaza'
+import { type KluceRodinnehoOkruhu, najvyssi, pridajKluc, type ZaznamKlucenky } from './klucenka'
+
+export interface PrijateZaznamy {
+  readonly nove: readonly { readonly zaznam: ZaznamClenstva; readonly pred: RolaClena | undefined }[]
+  /** Server poslal záznam, ktorý nesedí s tým, čo už mám overené. */
+  readonly rozpor?: string
+  /** V poslanom úseku chýba začiatok. */
+  readonly medzera?: boolean
+}
+
+export class StavRodiny {
+  #retaz: Retaz
+  #prijate: number[]
+  #kluce: ZaznamKlucenky
+
+  private constructor(
+    readonly db: Databaza,
+    readonly ucet: KluceUctu,
+    kluce: ZaznamKlucenky,
+    retaz: Retaz,
+    prijate: number[],
+  ) {
+    this.#kluce = kluce
+    this.#retaz = retaz
+    this.#prijate = prijate
+  }
+
+  static async nacitaj(db: Databaza, ucet: KluceUctu, kluce: ZaznamKlucenky): Promise<StavRodiny> {
+    const riadky = (await db.citaj(['clenstvo'], (t) => t.vsetky('clenstvo')))
+      .filter((r) => r.priestor === kluce.priestor)
+      .sort((a, b) => a.n - b.n)
+    const retaz = new Retaz(kluce.priestor, overKartu(kluce.kartaZakladatela).identitaPk)
+    const prijate: number[] = []
+    for (const r of riadky) {
+      // Uložené záznamy sa overujú znova; poškodený zvyšok sa doplní zo servera.
+      if (r.n !== retaz.n + 1 || retaz.pridaj(r.zaznam) !== undefined) break
+      prijate.push(r.prijate)
+    }
+    return new StavRodiny(db, ucet, kluce, retaz, prijate)
+  }
+
+  get priestor(): IdHex {
+    return this.#kluce.priestor
+  }
+  get retaz(): Retaz {
+    return this.#retaz
+  }
+  get kluce(): ZaznamKlucenky {
+    return this.#kluce
+  }
+  /** Kedy sa toto zariadenie o zázname dozvedelo. */
+  prijate(n: number): number {
+    return this.#prijate[n] ?? 0
+  }
+
+  /** Mám reťaz aspoň po hlavu, ktorú som dostal pri vstupe alebo od iného svojho zariadenia? */
+  get uplna(): boolean {
+    return this.#retaz.n >= this.#kluce.hlava.n
+  }
+
+  mojaRola(): RolaClena | undefined {
+    return this.#retaz.clen(this.ucet.idClena)?.rola
+  }
+  okruh(o: CisloOkruhu): KluceRodinnehoOkruhu | undefined {
+    return this.#kluce.okruhy[o]
+  }
+  kluc(o: CisloOkruhu, epocha: number): Uint8Array | undefined {
+    return this.#kluce.okruhy[o]?.kluce.find((k) => k.epocha === epocha)?.kluc
+  }
+  najvyssiaEpocha(o: CisloOkruhu): number | undefined {
+    return najvyssi(this.#kluce.okruhy[o])?.epocha
+  }
+
+  /** Prevezme kľúče, ktoré uložilo iné zariadenie účtu do spoločnej kľúčenky. */
+  prevezmi(z: ZaznamKlucenky): boolean {
+    let zmena = false
+    let okruhy = this.#kluce.okruhy
+    for (const o of [0, 1] as const) {
+      const ich = z.okruhy[o]
+      if (ich === undefined) continue
+      for (const k of ich.kluce) {
+        const moj = okruhy[o]?.kluce.find((x) => x.epocha === k.epocha)
+        if (moj !== undefined && rovnakeBajty(moj.kluc, k.kluc)) continue
+        try {
+          // Pri rozdielnom kľúči tej istej epochy platí ten v dokumente `ucet`: vidia ho všetky moje zariadenia.
+          okruhy = { ...okruhy, [o]: pridajKluc(okruhy[o], ich.semienko, k) }
+          zmena = true
+        } catch {
+          // iné semienko: nikdy sa nemení, taký záznam sa neprevezme
+        }
+      }
+    }
+    const hlava = z.hlava.n > this.#kluce.hlava.n ? z.hlava : this.#kluce.hlava
+    if (zmena || hlava !== this.#kluce.hlava) this.#kluce = { ...this.#kluce, okruhy, hlava }
+    return zmena
+  }
+
+  // ───────── Reťaz ─────────
+
+  /**
+   * Overí a trvalo uloží záznamy od čísla `od`. Buď sa pripoja všetky, alebo pri prvom chybnom
+   * tie pred ním; nikdy sa nič nenahradí ani neskráti.
+   */
+  async prijmiZaznamy(od: number, zaznamy: readonly Uint8Array[], cas: number): Promise<PrijateZaznamy> {
+    const nova = this.#retaz.kopia()
+    const nove: { zaznam: ZaznamClenstva; pred: RolaClena | undefined }[] = []
+    const riadky: RiadokClenstva[] = []
+    let rozpor: string | undefined
+    let medzera = false
+    for (const [i, bajty] of zaznamy.entries()) {
+      const n = od + i
+      if (n <= nova.n) {
+        if (!nova.zhodujeSa(n, bajty)) rozpor = 'iný záznam na známom mieste reťaze'
+      } else if (n > nova.n + 1) {
+        medzera = true
+      } else {
+        const v = nova.over(bajty)
+        const hlava = this.#kluce.hlava
+        if ('chyba' in v) rozpor = `záznam reťaze: ${v.chyba}`
+        else if (n === hlava.n && !rovnakeBajty(v.stav.hlava, hlava.odtlacok)) rozpor = 'reťaz nevedie k pripnutej hlave'
+        else {
+          const pred = nova.clen(v.zaznam.clen)?.rola
+          nova.pridaj(bajty)
+          nove.push({ zaznam: v.zaznam, pred })
+          riadky.push({ priestor: this.priestor, n, zaznam: Uint8Array.from(bajty), prijate: cas })
+        }
+      }
+      if (rozpor !== undefined || medzera) break
+    }
+    if (riadky.length > 0) {
+      await this.db.zapis(['clenstvo'], (t) => {
+        for (const r of riadky) t.uloz('clenstvo', r)
+      })
+      this.#retaz = nova
+      this.#prijate = [...this.#prijate, ...riadky.map((r) => r.prijate)]
+    }
+    return { nove, ...(rozpor === undefined ? {} : { rozpor }), ...(medzera ? { medzera } : {}) }
+  }
+
+  // ───────── Kľúče ─────────
+
+  /** Posúdi balíky zo servera a prevezme dobré. Kľúčenku uloží volajúci, ak je `zmena`. */
+  prijmiBaliky(okruh: CisloOkruhu, baliky: readonly Uint8Array[]): { readonly zmena: boolean; readonly trebaRetaz: boolean; readonly zle: number } {
+    let zmena = false
+    let trebaRetaz = false
+    let zle = 0
+    const otvorene = baliky.flatMap((b) => {
+      try {
+        const o = otvorBalik(this.priestor, b, this.ucet)
+        return o.okruh === okruh ? [o] : (zle++, [])
+      } catch {
+        zle++
+        return []
+      }
+    })
+    for (const b of otvorene.sort((x, y) => x.epocha - y.epocha)) {
+      const mam = this.#kluce.okruhy[okruh]
+      const moj = mam?.kluce.find((k) => k.epocha === b.epocha)
+      if (moj !== undefined) continue
+      const posudok = posudBalik(this.#retaz, b, b.epocha > (najvyssi(mam)?.epocha ?? -1))
+      if (posudok === 'treba_retaz') trebaRetaz = true
+      if (posudok !== 'dobry' || (mam !== undefined && !rovnakeBajty(mam.semienko, b.semienko))) {
+        if (posudok !== 'treba_retaz') zle++
+        continue
+      }
+      this.#prijmi(okruh, b.semienko, { epocha: b.epocha, kluc: b.kluc, n: b.n })
+      zmena = true
+    }
+    return { zmena, trebaRetaz, zle }
+  }
+
+  /** Vlastný nový kľúč, ktorý server práve prijal. */
+  prijmiVlastny(okruh: CisloOkruhu, epocha: number, kluc: Bajty, n: number): void {
+    const o = this.#kluce.okruhy[okruh]
+    if (o === undefined) throw new Error('okruh bez semienka')
+    this.#prijmi(okruh, o.semienko, { epocha, kluc, n })
+  }
+
+  #prijmi(okruh: CisloOkruhu, semienko: Bajty, k: { epocha: number; kluc: Bajty; n: number }): void {
+    const hlava = this.#retaz.n > this.#kluce.hlava.n ? { n: this.#retaz.n, odtlacok: this.#retaz.hlava } : this.#kluce.hlava
+    this.#kluce = { ...this.#kluce, hlava, okruhy: { ...this.#kluce.okruhy, [okruh]: pridajKluc(this.#kluce.okruhy[okruh], semienko, k) } }
+  }
+
+  /** Členovia, ktorí majú podľa hlavy reťaze na okruh právo. */
+  prijemcovia(okruh: CisloOkruhu): readonly IdHex[] {
+    return [...this.#retaz.stav.clenovia].filter(([, c]) => maPravoNaOkruh(c.rola, okruh)).map(([id]) => id)
+  }
+
+  /** Balíky daných epoch pre jedného člena; `undefined`, ak na okruh podľa reťaze právo nemá. */
+  balikyPre(clen: IdHex, okruh: CisloOkruhu, kluce: readonly { readonly epocha: number; readonly kluc: Uint8Array }[]): Bajty[] | undefined {
+    const karta = this.prijemcovia(okruh).includes(clen) ? this.#retaz.karta(clen) : undefined
+    const o = this.#kluce.okruhy[okruh]
+    if (karta === undefined || o === undefined || !this.uplna) return undefined
+    return kluce.map((k) => vyrobBalik(this.#retaz, okruh, k.epocha, k.kluc, o.semienko, { id: clen, ucetKxPk: karta.ucetKxPk }, this.ucet.identita))
+  }
+
+  /** Bol po vzniku najvyššieho kľúča niekto odobratý alebo znížený? Potom ho treba vymeniť. */
+  trebaVymenit(okruh: CisloOkruhu): boolean {
+    const k = najvyssi(this.#kluce.okruhy[okruh])
+    return k !== undefined && k.n < this.#retaz.stav.vymena[okruh]
+  }
+}

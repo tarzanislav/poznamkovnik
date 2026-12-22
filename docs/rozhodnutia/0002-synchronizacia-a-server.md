@@ -88,7 +88,7 @@ Platné obálky sa uložia vždy; odmietnutá je len konkrétna obálka (`zmazan
 
 **Zberný čas** (O8): otvorená poznámka 15 s (alebo zatvorenie poznámky); všetko ostatné 2 s; pri odchode do pozadia hneď.
 
-Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvakrát stojí riadok navyše, Loro ju druhý raz ignoruje. Bez `prijate` do 10 s klient spojenie zavrie a po novom spojení pošle znova, čo je stále špinavé.
+Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvakrát stojí riadok navyše, Loro ju druhý raz ignoruje. Bez `prijate` do 10 s (a pri veľkej dávke o 1 s dlhšie na každých 20 kB) klient spojenie zavrie a po novom spojení pošle znova, čo je stále špinavé. Zmeny dokumentu, ktoré sa nezmestia do jednej obálky (napr. pri obnove zdola), klient rozdelí na viac obálok v príčinnom poradí.
 
 ### 4.3 Príjem (B7, B10, O4)
 
@@ -111,7 +111,8 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 
 | Obchod | Kľúč | Hodnota |
 | --- | --- | --- |
-| `dokumenty` | `priestor, dok` | miestny snapshot Loro, `okruh`, `druh`, `hlavicka` (kópia na zoznamy), `odoslane`, `spinavy`, `nahrobok` (posledný druh 3 alebo 4 v rade), `hned_caka` |
+| `dokumenty` | `priestor, dok` | `okruh`, `druh`, `hlavicka` (kópia na zoznamy), `odoslane`, `spinavy`, `nahrobok` (posledný druh 3 alebo 4 v rade), `vyprazdnene`, `zmazaneTrvalo`, `hned_caka`; po štarte je celý obchod v pamäti |
+| `snimky` | `priestor, dok` | miestny snapshot Loro; oddelený, aby sa pri každej zmene neprepisoval |
 | `zmeny` | `n` (prideľuje databáza, `autoIncrement`, zápis cez `add`) + index `priestor, dok` | miestna alebo prijatá zmena od posledného miestneho snapshotu |
 | `odlozene` | `priestor, okruh, por` | obálka a dôvod (`kluc`, `verzia`, `pisanie`, `zavislost`, `poskodena`) |
 | `priestory` | `priestor` | generácia; pre každý okruh kurzor, stopa, epocha; rola |
@@ -121,7 +122,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 | `kluce` | text | 0003 §8 |
 
 - Zmena používateľa sa zapíše do `zmeny` (trvanlivosť `strict`) a nastaví `spinavy` skôr, než sa splní `Promise` zápisu.
-- **Miestny snapshot** (po 100 zmenách dokumentu alebo pri jeho zatvorení): jadro exportuje dokument a v jednej transakcii zmaže **len tie riadky `zmeny`, ktoré exportovaný dokument naozaj obsahuje** (podľa zoznamu ich `n`). Riadky, ktoré sú ešte v `odlozene` alebo pri ktorých import ohlásil čakajúce zmeny, ostávajú.
+- **Miestny snapshot** (po 100 zmenách dokumentu alebo pri jeho zatvorení, ak ich má aspoň 10): jadro exportuje dokument a v jednej transakcii zmaže **len tie riadky `zmeny`, ktoré exportovaný dokument naozaj obsahuje** (podľa zoznamu ich `n`). Riadky, ktoré sú ešte v `odlozene` alebo pri ktorých import ohlásil čakajúce zmeny, ostávajú.
 - Zoznamy číta rozhranie z projekcie v pamäti, ktorá sa pri štarte postaví z poľa `hlavicka`.
 - Pri štarte jadro volá `navigator.storage.persist()`; výsledok je vidieť v „O aplikácii“ (O10; správanie vo WebView2 a WebView Androidu neoverené).
 - Na Windows a Androide obal raz denne zapíše zálohu (export bez dokumentu `zdravie`) do miestneho priečinka aplikácie (`%LOCALAPPDATA%`, nie cestovný profil); drží posledných 7 (O12).

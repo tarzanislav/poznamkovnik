@@ -1,0 +1,732 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Skupina S z docs/testy-jadra.md: synchronizácia a zbiehanie, proti serveru v pamäti.
+
+import { dekodujObalku, dekodujSpravuKlienta, dekodujSpravuServera, kodujSpravuServera, naHex, type PlnaObalka } from '@poznamkovnik/protokol'
+import { LoroDoc } from 'loro-crdt'
+import { describe, expect, test } from 'vitest'
+import type { PriestorJadra } from '../src/moduly/priestor'
+import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { Nahoda } from './pomocky/nahoda'
+import { dveZariadenia, nazvy, pis, podvrhnuta, polozky, rodina, rodinny, sukromny, zmenaHlavicky } from './pomocky/scenare'
+import { ServerVPamati } from './pomocky/server'
+import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
+
+simulovanyCas()
+
+const pocetObalok = (s: ServerVPamati): number => s.spravy.reduce((n, x) => n + (x.m.typ === 'posli' ? x.m.obalky.length : 0), 0)
+const riadkovNaServeri = (s: ServerVPamati): number => [...s.priestory.values()].reduce((n, p) => n + p.rady[0].length + p.rady[1].length, 0)
+const poznamky = async (p: PriestorJadra): Promise<string[]> => (await pockaj(p.poznamky.hlavicky.pripravene())).map((x) => x.nazov).sort()
+const kam = (p: PriestorJadra, dok: string, druh: string, okruh: 0 | 1 = 0) => ({ priestor: p.kontext.id, dok, okruh, druh })
+
+describe('synchronizácia', () => {
+  test('S1 dve zariadenia online: poznámka a zoznam sú do 20 s na druhom', async () => {
+    const { s, a, b } = await dveZariadenia()
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'Schôdzka', text: 'prvý\ndruhý' }))
+    const z = await pockaj(sukromny(a).zoznamy.hlavicky.pridaj({ nazov: 'Drogéria', triedenie: 'rucne' }))
+    await pockaj(sukromny(a).zoznamy.pridajPolozky(z.id, [{ nazov: 'mydlo' }, { nazov: 'pasta', mnozstvo: '2', jednotka: 'ks' }, { nazov: 'papier' }]))
+    await posun(20_000)
+    expect(await stav(b)).toEqual(await stav(a))
+    expect(await nazvy(sukromny(b), z.id)).toEqual(['mydlo', 'pasta', 'papier'])
+    expect(await poznamky(sukromny(b))).toEqual(['Schôdzka'])
+    expect(riadkovNaServeri(s)).toBe(pocetObalok(s))
+  })
+
+  test('S3 súbežné úpravy rôznych polí tej istej položky sa spoja', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const l = sukromny(a).zoznamy.predvoleny.hodnota()
+    await pockaj(sukromny(a).zoznamy.pridajPolozky(l, [{ nazov: 'mlieko' }, { nazov: 'chlieb' }, { nazov: 'maslo' }]))
+    await zosynchronizovane(a, b)
+    const [mlieko, , maslo] = await polozky(sukromny(a))
+    a.vypniSiet()
+    b.vypniSiet()
+    await pockaj(sukromny(a).zoznamy.upravPolozku(l, mlieko!.id, { nazov: 'polotučné mlieko' }))
+    await pockaj(sukromny(b).zoznamy.upravPolozku(l, mlieko!.id, { mnozstvo: '2', jednotka: 'l' }))
+    await pockaj(sukromny(a).zoznamy.odskrtni(l, mlieko!.id, true))
+    await pockaj(sukromny(b).zoznamy.presunPolozku(l, mlieko!.id))
+    a.zapniSiet()
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(await stav(b)).toEqual(await stav(a))
+    expect(await nazvy(sukromny(a))).toEqual(['chlieb', 'maslo', 'polotučné mlieko'])
+    expect((await polozky(sukromny(b)))[2]).toMatchObject({ id: mlieko!.id, nazov: 'polotučné mlieko', mnozstvo: '2', jednotka: 'l', odskrtnute: true })
+    expect(maslo).toBeDefined()
+    expect(s.offline.size).toBe(0)
+  })
+
+  test('S4 zmazanie vyhrá nad odškrtnutím, vrátenie prinesie aj odškrtnutie', async () => {
+    const { a, b } = await dveZariadenia()
+    const l = sukromny(a).zoznamy.predvoleny.hodnota()
+    await pockaj(sukromny(a).zoznamy.pridajPolozky(l, [{ nazov: 'a' }, { nazov: 'b' }, { nazov: 'c' }]))
+    await zosynchronizovane(a, b)
+    const id = (await polozky(sukromny(a)))[1]!.id
+    a.vypniSiet()
+    b.vypniSiet()
+    const v = await pockaj(sukromny(a).zoznamy.zmazPolozku(l, id))
+    await pockaj(sukromny(b).zoznamy.odskrtni(l, id, true))
+    a.zapniSiet()
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(await nazvy(sukromny(a))).toEqual(['a', 'c'])
+    expect(await nazvy(sukromny(b))).toEqual(['a', 'c'])
+    await pockaj(v.vrat())
+    await zosynchronizovane(a, b)
+    expect(await nazvy(sukromny(b))).toEqual(['a', 'b', 'c'])
+    expect((await polozky(sukromny(b)))[1]).toMatchObject({ id, odskrtnute: true })
+    expect(await stav(b)).toEqual(await stav(a))
+  })
+
+  test('S5 súbežné presuny: rovnaké poradie, nič dvakrát, nič nechýba', async () => {
+    const { a, b } = await dveZariadenia()
+    const l = sukromny(a).zoznamy.predvoleny.hodnota()
+    await pockaj(sukromny(a).zoznamy.pridajPolozky(l, ['a', 'b', 'c', 'd', 'e'].map((nazov) => ({ nazov }))))
+    await zosynchronizovane(a, b)
+    const n = new Nahoda(5)
+    for (let kolo = 0; kolo < 10; kolo++) {
+      a.vypniSiet()
+      b.vypniSiet()
+      const p = await polozky(sukromny(a))
+      const spolocna = n.vyber(p).id
+      for (const z of [a, b]) {
+        await pockaj(sukromny(z).zoznamy.presunPolozku(l, spolocna, n.ano(0.2) ? undefined : n.vyber(p).id))
+        await pockaj(sukromny(z).zoznamy.presunPolozku(l, n.vyber(p).id, n.vyber(p).id))
+      }
+      a.zapniSiet()
+      b.zapniSiet()
+      await zosynchronizovane(a, b)
+      expect(await nazvy(sukromny(a))).toEqual(await nazvy(sukromny(b)))
+      expect((await nazvy(sukromny(a))).sort()).toEqual(['a', 'b', 'c', 'd', 'e'])
+    }
+  })
+
+  test('S6 dlho offline: 3 000 zmien na jednom, 200 na druhom', async () => {
+    const { s, a, b } = await dveZariadenia()
+    s.limitZaMinutu = Infinity
+    a.vypniSiet()
+    const doky: string[] = []
+    for (let i = 0; i < 40; i++) doky.push((await pockaj(sukromny(b).poznamky.vytvor({ nazov: `b${i}` }))).id)
+    for (let i = 0; i < 2960; i++) {
+      const p = sukromny(b).poznamky.dopln(doky[i % 40]!, `riadok ${i}`, 'koniec')
+      if (i % 40 === 39) await pockaj(p)
+    }
+    for (let i = 0; i < 200; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `a${i}`, text: 'offline' }))
+    a.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(await stav(a)).toEqual(await stav(b))
+    expect((await poznamky(sukromny(b))).filter((x) => x.startsWith('a'))).toHaveLength(200)
+    expect((await pockaj(sukromny(a).poznamky.text(doky[0]!))).split('\n')).toHaveLength(74)
+  }, 60_000)
+
+  test('S8 dokument s vyšším citatel_min sa dá čítať, nie meniť', async () => {
+    const { a, b } = await dveZariadenia()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'z budúcnosti', text: 'text' }))
+    await pockaj(a.jadro.spravca.pouzi(kam(sukromny(a), p.id, 'poznamka'), (d) => a.jadro.spravca.zmen(d, 'test', (doc) => doc.getMap('meta').set('citatel_min', 2))))
+    await zosynchronizovane(a, b)
+    const { poznamky: pb } = sukromny(b)
+    expect(await pockaj(pb.text(p.id))).toBe('text')
+    await expect(pockaj(pb.uprav(p.id, { nazov: 'x' }))).rejects.toMatchObject({ kod: 'len_na_citanie' })
+    await expect(pockaj(pb.dopln(p.id, 'x', 'koniec'))).rejects.toMatchObject({ kod: 'len_na_citanie' })
+    const o = await pockaj(pb.otvor(p.id))
+    expect(o.lenNaCitanie).toBe(true)
+    await pockaj(o.zatvor())
+    expect(await pockaj(pb.text(p.id))).toBe('text')
+  })
+
+  test('S9 obálka z novšej verzie sa odloží a po aktualizácii použije', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const p = s.priestor(sukromny(a).kontext.id)
+    const kluc = a.jadro.toto.ucet.sukromny.kluc
+    const dobra = podvrhnuta(a, { priestor: p.id, dok: '12'.repeat(16), okruh: 0, epocha: 0, kluc, text: zmenaHlavicky('poznamka', { nazov: 'budúca' }) })
+    const [novaVerzia, novyDruh] = [Uint8Array.from(dobra), Uint8Array.from(dobra)]
+    novaVerzia[0] = 9
+    novyDruh[1] = 7
+    p.podvrhni(0, novaVerzia)
+    p.podvrhni(0, novyDruh)
+    await posun(1000)
+    const prijimac = b.jadro.zlozkaSukromneho!.prijimac
+    expect(prijimac.odlozenych('verzia')).toBe(2)
+    expect(b.stavSync.nezobrazitelneZmeny).toBe(true)
+    expect(prijimac.stavOkruhu(0).kurzor).toBe(p.rady[0].length)
+    // Ďalšie zmeny prichádzajú normálne.
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'bežná' }))
+    await zosynchronizovane(a, b)
+    expect(await poznamky(sukromny(b))).toEqual(['bežná'])
+    // „Aktualizácia“: verzia jadra, ktorá túto obálku pozná (v úložisku je tá istá obálka v známom tvare).
+    await pockaj(b.jadro.zatvor())
+    const { Databaza } = await import('../src/ulozisko/databaza')
+    const db = await pockaj(Databaza.otvor(b.idb))
+    await pockaj(db.zapis(['odlozene'], async (t) => { for (const r of await t.vsetky('odlozene')) t.uloz('odlozene', { ...r, obalka: dobra }) }))
+    db.zatvor()
+    await b.znova()
+    expect(b.jadro.zlozkaSukromneho!.prijimac.odlozenych('verzia')).toBe(0)
+    expect(await poznamky(sukromny(b))).toEqual(['bežná', 'budúca'])
+    await kym(() => !b.stavSync.nezobrazitelneZmeny, 'príznak zmizne')
+  })
+
+  test('S10 výpadok pred potvrdením v 30 náhodných bodoch', async () => {
+    const { s, a, b } = await dveZariadenia()
+    s.limitZaMinutu = Infinity
+    const n = new Nahoda(10)
+    let vypadky = 0
+    for (let i = 0; i < 30; i++) {
+      for (let k = 0; k <= n.cele(3); k++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `${i}-${k}` }))
+      // Prvé potvrdenie sa stratí spolu so spojením.
+      let este = 1
+      s.filter = (r) => {
+        if (este > 0 && r.kto === 'A' && r.smer === 'od_servera' && typeof r.data !== 'string' && dekodujSpravuServera(r.data).typ === 'prijate') {
+          este--
+          vypadky++
+          setTimeout(() => s.pretrhni('A'), n.cele(3))
+          return { data: [] }
+        }
+        return undefined
+      }
+      a.jadro.synchronizacia.teraz()
+      await zosynchronizovane(a, b)
+      s.filter = undefined
+      if (i % 10 === 9) await posun(3_600_000, 60_000)
+    }
+    expect(vypadky).toBe(30)
+    await zosynchronizovane(a, b)
+    expect(await stav(b)).toEqual(await stav(a))
+    // Každá poznámka je raz, hoci na serveri sú riadky navyše.
+    const mena = await poznamky(sukromny(b))
+    expect(new Set(mena).size).toBe(mena.length)
+  }, 60_000)
+
+  test('S11 medzera v rade: kurzor počká na doplnenie', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const p = s.priestor(sukromny(a).kontext.id)
+    const prijimac = b.jadro.zlozkaSukromneho!.prijimac
+    const pred = p.rady[0].length
+    expect(prijimac.stavOkruhu(0).kurzor).toBe(pred)
+    const kluc = a.jadro.toto.ucet.sukromny.kluc
+    const obalka = (i: number) => podvrhnuta(a, { priestor: p.id, dok: `${i}${i}`.repeat(16), okruh: 0, epocha: 0, kluc, text: zmenaHlavicky('poznamka', { nazov: `n${i}` }) })
+    let zahod = false
+    const kurzory: number[] = []
+    s.filter = (r) => {
+      if (r.kto !== 'B') return undefined
+      if (r.smer === 'na_server' && typeof r.data !== 'string' && dekodujSpravuKlienta(r.data).typ === 'daj') kurzory.push(prijimac.stavOkruhu(0).kurzor)
+      return zahod && r.smer === 'od_servera' ? { data: [] } : undefined
+    }
+    p.podvrhni(0, obalka(1))
+    zahod = true
+    p.podvrhni(0, obalka(2))
+    zahod = false
+    p.podvrhni(0, obalka(3))
+    p.podvrhni(0, obalka(4))
+    await posun(500, 10)
+    // Žiadosť o doplnenie vyšla s kurzorom pred medzerou.
+    expect(kurzory).toEqual([pred + 1])
+    expect(prijimac.stavOkruhu(0).kurzor).toBe(pred + 4)
+    expect(await poznamky(sukromny(b))).toEqual(['n1', 'n2', 'n3', 'n4'])
+  })
+
+  test('S12 veľká zmena: 600 kB text príde aj neskoršiemu zariadeniu; nad 4 MB skončí „plne“', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const n = new Nahoda(12)
+    const velky = Array.from({ length: 6000 }, () => Array.from({ length: 100 }, () => String.fromCharCode(97 + n.cele(26))).join('')).join('\n')
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'veľká' }))
+    await pockaj(sukromny(a).poznamky.dopln(p.id, velky, 'koniec'))
+    await pockaj(sukromny(a).poznamky.dopln(p.id, 'slovo', 'koniec'))
+    await zosynchronizovane(a, b)
+    const c = new Zariadenie('C', s)
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c)
+    for (const z of [b, c]) {
+      expect(await pockaj(sukromny(z).poznamky.text(p.id))).toBe(`${velky}\nslovo`)
+      await z.restart()
+      expect(await pockaj(sukromny(z).poznamky.text(p.id))).toBe(`${velky}\nslovo`)
+    }
+    const pred = await stav(a)
+    const obri = 'á'.repeat(2_100_000)
+    await expect(pockaj(sukromny(a).poznamky.dopln(p.id, obri, 'koniec'))).rejects.toMatchObject({ kod: 'plne' })
+    await expect(pockaj(sukromny(a).poznamky.vytvor({ nazov: 'obrí', text: obri }))).rejects.toMatchObject({ kod: 'plne' })
+    expect(await stav(a)).toEqual(pred)
+  }, 60_000)
+
+  test('S13 nové zariadenie dočíta 5 000 obálok v 60 dokumentoch bez snapshotov', async () => {
+    const { s, a } = await dveZariadenia()
+    const p = s.priestor(sukromny(a).kontext.id)
+    const kluc = a.jadro.toto.ucet.sukromny.kluc
+    // Rad vyrobíme priamo, ako keby ho iné zariadenia plnili mesiace.
+    for (let i = 0; i < 60; i++) {
+      const d = new LoroDoc()
+      const dok = naHex(new Nahoda(1300 + i).bajty(16))
+      for (let k = 0; k < 84; k++) {
+        const od = d.version()
+        d.getMap('meta').set('druh', 'poznamka')
+        d.getMap('hlavicka').set('nazov', `poznámka ${i}, úprava ${k}`)
+        d.commit()
+        p.vloz(0, podvrhnuta(a, { priestor: p.id, dok, okruh: 0, epocha: 0, kluc, text: d.export({ mode: 'update', from: od }) }))
+      }
+    }
+    expect(p.rady[0].length).toBeGreaterThan(5000)
+    s.pretrhni('A')
+    await zosynchronizovane(a)
+    const od = performance.now()
+    const n = new Zariadenie('N', s)
+    await sparuj(a, n)
+    await zosynchronizovane(a, n)
+    console.log(`S13: načítanie ${p.rady[0].length} obálok trvalo ${Math.round(performance.now() - od)} ms skutočného času`)
+    expect(await stav(n)).toEqual(await stav(a))
+    expect(await poznamky(sukromny(n))).toHaveLength(60)
+    for (const r of s.ramce) {
+      if (r.kto !== 'N' || r.smer !== 'od_servera' || typeof r.data === 'string' || !r.url.includes('/s/')) continue
+      const m = dekodujSpravuServera(r.data)
+      if (m.typ === 'zmeny' || m.typ === 'nove') for (const o of m.obalky) expect(dekodujObalku(o).druh).not.toBe(2)
+    }
+  }, 60_000)
+
+  test('S14 strata servera: priestory, reťaz, kľúče aj dokumenty sa nahrajú znova', async () => {
+    const { s, a, b, r } = await rodina({ b: 'dospely' })
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'spoločná' }))
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'od B', text: 'x' }, { okruh: 'dospeli' }))
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'súkromná A' }))
+    await pockaj(sukromny(b).poznamky.vytvor({ nazov: 'súkromná B' }))
+    await zosynchronizovane(a, b)
+    const [stavA, stavB] = [await stav(a), await stav(b)]
+    a.vypniSiet()
+    b.vypniSiet()
+    s.priestory = new Map()
+    a.zapniSiet()
+    await zosynchronizovane(a)
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(await stav(a)).toEqual(stavA)
+    expect(await stav(b)).toEqual(stavB)
+    expect(s.priestor(r).retaz!.n).toBe(1)
+    const tretie = new Zariadenie('C', s)
+    await sparuj(b, tretie)
+    await zosynchronizovane(a, b, tretie)
+    expect(await poznamky(rodinny(tretie))).toEqual(['od B', 'spoločná'])
+    expect(await poznamky(sukromny(tretie))).toEqual(['súkromná B'])
+    expect(await stav(tretie, { priestor: r })).toEqual(await stav(b, { priestor: r }))
+  })
+
+  test('S15 server vrátený v čase', async () => {
+    const { s, a, b } = await dveZariadenia()
+    s.limitZaMinutu = Infinity
+    const p = s.priestor(sukromny(a).kontext.id)
+    for (let i = 0; i < 20; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `a${i}` }))
+    await zosynchronizovane(a, b)
+    // (a) por_max klesne pod kurzor A.
+    a.vypniSiet()
+    b.vypniSiet()
+    p.rady[0].splice(5)
+    a.zapniSiet()
+    await zosynchronizovane(a)
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(await stav(b)).toEqual(await stav(a))
+    // (b) por_max klesne, ale iní medzitým zapíšu viac, než kde je kurzor A.
+    const kurzorA = a.jadro.zlozkaSukromneho!.prijimac.stavOkruhu(0).kurzor
+    a.vypniSiet()
+    p.rady[0].splice(10)
+    s.pretrhni('B')
+    await zosynchronizovane(b)
+    for (let i = 0; i < 40; i++) await pockaj(sukromny(b).poznamky.vytvor({ nazov: `b${i}` }))
+    await zosynchronizovane(b)
+    expect(p.rady[0].length).toBeGreaterThan(kurzorA)
+    const odmietnute = { n: 0 }
+    s.upravSpravu = (m) => {
+      if (m.typ === 'chyba' && m.kod === 'generacia') odmietnute.n++
+      return m
+    }
+    a.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(odmietnute.n).toBe(1)
+    expect(await stav(b)).toEqual(await stav(a))
+    expect(await poznamky(sukromny(b))).toHaveLength(60)
+    const c = new Zariadenie('C', s)
+    await sparuj(b, c)
+    await zosynchronizovane(a, b, c)
+    expect(await poznamky(sukromny(c))).toHaveLength(60)
+  })
+
+  test('S16 denný limit: nič sa nestratí, pred skus_po sa nepripája ani po reštarte', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const polnoc = Date.now() + 5 * 3_600_000
+    s.stopDo = polnoc
+    s.odmietaDo = polnoc
+    s.pretrhni()
+    for (let i = 0; i < 50; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `p${i}` }))
+    await posun(60_000)
+    expect(a.stavSync.stav).toBe('pozastavene')
+    expect(a.stavSync.caka).toBe(50)
+    const spojeni = s.pocetSpojeni.get('A')
+    await a.restart()
+    a.jadro.synchronizacia.teraz()
+    await posun(polnoc - Date.now() - 1000, 60_000)
+    expect(s.pocetSpojeni.get('A')).toBe(spojeni)
+    // Po limite príde s náhodným odkladom do 30 minút.
+    await posun(31 * 60_000, 10_000)
+    await zosynchronizovane(a, b)
+    expect(await poznamky(sukromny(b))).toHaveLength(50)
+    expect(await stav(b)).toEqual(await stav(a))
+  })
+
+  test('S16 denný limit počas spojenia: posielanie sa zastaví a potom pokračuje', async () => {
+    const { s, a, b } = await dveZariadenia()
+    s.stopDo = Date.now() + 3_600_000
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'počas limitu' }))
+    await posun(30_000)
+    expect(a.stavSync).toMatchObject({ stav: 'pozastavene', caka: 1 })
+    const poslane = pocetObalok(s)
+    expect(poslane).toBeLessThan(20)
+    await posun(100 * 60_000, 10_000)
+    await zosynchronizovane(a, b)
+    expect(await poznamky(sukromny(b))).toEqual(['počas limitu'])
+  })
+
+  test('S17 náhrobok a trvalé zmazanie po 30 dňoch', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const [c, d] = [new Zariadenie('C', s), new Zariadenie('D', s)]
+    await sparuj(a, c)
+    await sparuj(a, d)
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'na zmazanie', text: 'pôvodné' }))
+    await zosynchronizovane(a, b, c, d)
+    c.vypniSiet()
+    d.vypniSiet()
+    await pockaj(sukromny(c).poznamky.dopln(p.id, 'moje úpravy', 'koniec'))
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await zosynchronizovane(a, b)
+    expect((await pockaj(sukromny(b).poznamky.kos.pripravene())).map((x) => x.id)).toEqual([p.id])
+    s.posunDni(31)
+    const rad = s.priestor(p.priestor).rady[0].filter((x) => x.dok === p.id)
+    expect(rad.filter((x) => x.druh === 1).every((x) => x.bajty.length === 40)).toBe(true)
+    expect(rad.filter((x) => x.druh === 3)).toHaveLength(1)
+    c.zapniSiet()
+    d.zapniSiet()
+    await zosynchronizovane(a, b, c, d)
+    await posun(5000)
+    await zosynchronizovane(a, b, c, d)
+    for (const z of [a, b, c, d]) {
+      const vsetky = await pockaj(sukromny(z).poznamky.hlavicky.pripravene())
+      expect(vsetky.some((x) => x.id === p.id)).toBe(false)
+    }
+    // C mal vlastné úpravy: ostali v novej kópii a dostali ju všetci.
+    const [u] = c.udalost('obnovene_po_zmazani')
+    expect(u).toBeDefined()
+    for (const z of [a, b, c, d]) expect(await pockaj(sukromny(z).poznamky.text(u!.novaKopia))).toBe('pôvodné\nmoje úpravy')
+    for (const z of [a, b, d]) expect(z.udalost('obnovene_po_zmazani')).toEqual([])
+    // C a D pôvodný obsah zo zariadenia naozaj zmazali.
+    for (const z of [c, d]) {
+      expect(z.jadro.spravca.riadok(p.priestor, p.id)).toMatchObject({ zmazaneTrvalo: true, spinavy: false })
+      const zvysok = await z.jadro.spravca.db.citaj(['zmeny', 'snimky'], async (t) => [...(await t.vsetky('zmeny')), ...(await t.vsetky('snimky'))].filter((x) => x.dok === p.id))
+      expect(zvysok).toEqual([])
+    }
+  })
+
+  test('S18 obnovenie z koša na inom zariadení', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'vrátená', text: 'x' }))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await zosynchronizovane(a, b)
+    expect(s.priestor(p.priestor).nahrobky.size).toBe(1)
+    s.posunHodin += 29 * 86_400_000
+    await pockaj(sukromny(b).poznamky.obnov(p.id))
+    await zosynchronizovane(a, b)
+    expect(s.priestor(p.priestor).nahrobky.size).toBe(0)
+    s.posunDni(5)
+    await a.restart()
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) expect(await pockaj(sukromny(z).poznamky.text(p.id))).toBe('x')
+    expect(await poznamky(sukromny(a))).toEqual(['vrátená'])
+  })
+
+  test('S19 odmietnutá obálka neblokuje ostatné', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'mŕtva' }))
+    await zosynchronizovane(a, b)
+    a.vypniSiet()
+    await pockaj(sukromny(b).poznamky.zmaz(p.id))
+    await zosynchronizovane(b)
+    s.posunDni(31)
+    await pockaj(sukromny(a).poznamky.uprav(p.id, { nazov: 'mŕtva, upravená' }))
+    for (let i = 0; i < 9; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `živá ${i}` }))
+    // Klient najprv číta; aby naozaj poslal aj obálku zmazaného dokumentu, náhrobok uvidí až potom.
+    const rad = s.priestor(p.priestor).rady[0]
+    const koniec = rad.splice(rad.findIndex((x) => x.dok === p.id && x.bajty.length === 40 && x.druh === 1))
+    const vysledky: number[] = []
+    s.upravSpravu = (m) => {
+      if (m.typ === 'prijate' && m.vysledky.some((v) => 'kod' in v)) vysledky.push(m.vysledky.filter((v) => 'por' in v).length, m.vysledky.filter((v) => 'kod' in v && v.kod === 'zmazany').length)
+      return m
+    }
+    // Reťaz stôp ostáva platná: chýbajúce riadky sa vrátia hneď po prvom prečítaní.
+    let vratene = false
+    s.filter = (r) => {
+      if (!vratene && r.kto === 'A' && r.smer === 'na_server' && typeof r.data !== 'string' && r.url.includes('/s/') && dekodujSpravuKlienta(r.data).typ === 'posli') {
+        vratene = true
+        rad.push(...koniec)
+      }
+      return undefined
+    }
+    a.zapniSiet()
+    await kym(() => vysledky.length > 0, 'odmietnutie')
+    expect(vysledky).toEqual([9, 1])
+    await zosynchronizovane(a, b)
+    await posun(5000)
+    await zosynchronizovane(a, b)
+    expect((await poznamky(sukromny(b))).filter((x) => x.startsWith('živá'))).toHaveLength(9)
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'ďalšia' }))
+    await zosynchronizovane(a, b)
+    expect(await poznamky(sukromny(b))).toContain('ďalšia')
+    expect(a.udalost('obnovene_po_zmazani')).toHaveLength(1)
+  })
+
+  test('S24 zápis tesne pred ukončením dorazí po novom štarte', async () => {
+    const { a, b } = await dveZariadenia()
+    await pockaj(sukromny(a).zoznamy.pridajPolozky(sukromny(a).zoznamy.predvoleny.hodnota(), [{ nazov: 'na poslednú chvíľu' }]))
+    a.zabi()
+    await posun(5000)
+    expect(await nazvy(sukromny(b))).toEqual([])
+    await a.znova()
+    await zosynchronizovane(a, b)
+    expect(await nazvy(sukromny(b))).toEqual(['na poslednú chvíľu'])
+  })
+
+  test('S25 cudzie zmeny sa neposielajú späť', async () => {
+    const { s, a, b } = await dveZariadenia()
+    s.limitZaMinutu = Infinity
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x', text: 'začiatok' }))
+    for (let i = 0; i < 500; i++) {
+      const z = sukromny(a).poznamky.dopln(p.id, `riadok ${i}`, 'koniec')
+      if (i % 25 === 24) {
+        await pockaj(z)
+        a.jadro.synchronizacia.teraz()
+        await zosynchronizovane(a, b)
+      }
+    }
+    const od = s.ramce.length
+    await pockaj(sukromny(b).poznamky.uprav(p.id, { farba: 3 }))
+    await zosynchronizovane(a, b)
+    const obalky = s.ramce.slice(od).flatMap((r) => {
+      if (r.kto !== 'B' || r.smer !== 'na_server' || typeof r.data === 'string') return []
+      const m = dekodujSpravuKlienta(r.data)
+      return m.typ === 'posli' ? m.obalky : []
+    })
+    expect(obalky).toHaveLength(1)
+    expect(obalky[0]!.length).toBeLessThan(1000)
+    expect(await stav(b)).toEqual(await stav(a))
+  })
+
+  test('S26 otvorená poznámka: cudzie zmeny počkajú na prestávku a prežijú pád', async () => {
+    const { s, a, b } = await dveZariadenia()
+    s.limitZaMinutu = Infinity
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x', text: 'a' }))
+    await zosynchronizovane(a, b)
+    const o = await pockaj(sukromny(a).poznamky.otvor(p.id))
+    for (let i = 0; i < 150; i++) {
+      pis(o, `${i} `)
+      o.oznamPisanie()
+      if (i % 30 === 10) {
+        await pockaj(sukromny(b).poznamky.dopln(p.id, `od B ${i}`, 'zaciatok'))
+        b.jadro.synchronizacia.teraz()
+      }
+      await posun(200)
+    }
+    await dobehni()
+    expect(o.cakajuceZmeny.hodnota()).toBe(5)
+    expect(await a.jadro.spravca.pouzi(kam(sukromny(a), p.id, 'poznamka'), (d) => d.riadkov)).toBeLessThan(100)
+    a.zabi()
+    await a.znova()
+    const text = await pockaj(sukromny(a).poznamky.text(p.id))
+    for (let i = 0; i < 150; i++) expect(text).toContain(`${i} `)
+    expect(text.match(/od B/gu)).toHaveLength(5)
+    await zosynchronizovane(a, b)
+    expect(await stav(b)).toEqual(await stav(a))
+    // Po prestávke v písaní sa cudzia zmena pustí sama.
+    const o2 = await pockaj(sukromny(a).poznamky.otvor(p.id))
+    pis(o2, 'x')
+    o2.oznamPisanie()
+    await pockaj(sukromny(b).poznamky.dopln(p.id, 'posledná', 'zaciatok'))
+    b.jadro.synchronizacia.teraz()
+    await posun(500)
+    expect(o2.cakajuceZmeny.hodnota()).toBe(1)
+    await posun(3500)
+    expect(o2.cakajuceZmeny.hodnota()).toBe(0)
+    expect((o2.dokument as LoroDoc).toJSON().telo.children[0].children[0]).toBe('posledná')
+    await pockaj(o2.zatvor())
+  }, 60_000)
+
+  test('S27 okruh dokumentu je pevný', async () => {
+    const { s, a, d, r } = await rodina({ d: 'dieta' })
+    const p = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'pre dospelých', text: 'tajné' }, { okruh: 'dospeli' }))
+    await zosynchronizovane(a, d)
+    const pred = await stav(a, { priestor: r })
+    const kluc = d.jadro.zlozkaRodiny!.stav!.kluc(0, 0)!
+    s.priestor(r).podvrhni(0, podvrhnuta(d, { priestor: r, dok: p.id, okruh: 0, epocha: 0, kluc, text: zmenaHlavicky('poznamka', { nazov: 'prepísaná' }) }))
+    s.priestor(r).podvrhni(0, podvrhnuta(d, { priestor: r, dok: p.id, okruh: 0, epocha: 0, kluc, druh: 3, text: '{"zmazane":1,"prilohy":[]}' }))
+    await posun(5000)
+    expect(await stav(a, { priestor: r })).toEqual(pred)
+    expect(a.jadro.spravca.riadok(r, p.id)).toMatchObject({ okruh: 1 })
+    expect(a.jadro.spravca.riadok(r, p.id)!.nahrobok).toBeUndefined()
+    expect(await poznamky(rodinny(a))).toEqual(['pre dospelých'])
+  })
+
+  test('S29 server hlási starú epochu: nič sa neodošle', async () => {
+    const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+    await pockaj(a.jadro.rodina.odober(c.jadro.toto.ucet.idClena))
+    await zosynchronizovane(a, b)
+    expect(b.jadro.zlozkaRodiny!.stav!.najvyssiaEpocha(0)).toBe(1)
+    s.priestor(r).epochy = [0, 0]
+    s.upravSpravu = (m) => (m.typ === 'vitaj' && m.clenstvo_n !== null ? { ...m, okruhy: m.okruhy.map((o) => ({ ...o, epocha: 0 })) } : m)
+    const od = s.spravy.length
+    // Hlavný účet je bez siete, aby kľúče nemal kto vrátiť; skúša sa obyčajný dospelý.
+    a.vypniSiet()
+    s.pretrhni('b')
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'po odobratí' }))
+    await posun(30_000)
+    expect(b.stavSync.stav).toBe('chyba')
+    expect(b.udalost('podozrivy_server').length).toBeGreaterThan(0)
+    const poslane = s.spravy.slice(od).filter((x) => x.priestor === r && x.kto === 'b' && x.m.typ === 'posli')
+    expect(poslane).toEqual([])
+    // Hlavný účet balíky nahrá znova a všetko sa rozbehne; ani on nič nezašifruje starým kľúčom.
+    s.upravSpravu = undefined
+    a.zapniSiet()
+    await zosynchronizovane(a)
+    s.pretrhni('b')
+    await zosynchronizovane(a, b)
+    expect(await poznamky(rodinny(a))).toContain('po odobratí')
+    for (const x of s.spravy.slice(od)) {
+      if (x.priestor === r && x.m.typ === 'posli') for (const o of x.m.obalky) expect(dekodujObalku(o).epocha).toBe(1)
+    }
+  })
+
+  test('S29 po strate servera člen do rodiny neposiela, kým hlavný účet nenahrá kľúče', async () => {
+    const { s, a, b, r } = await rodina({ b: 'dospely' })
+    a.vypniSiet()
+    b.vypniSiet()
+    s.priestory = new Map()
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'čaká' }))
+    b.zapniSiet()
+    await posun(60_000)
+    expect(s.priestor(r).generacia).not.toBeNull()
+    expect(s.priestor(r).rady[0]).toHaveLength(0)
+    expect(b.stavSync.cakaNaKluc).toBe(true)
+    a.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(await poznamky(rodinny(a))).toEqual(['čaká'])
+    expect(await stav(a, { priestor: r })).toEqual(await stav(b, { priestor: r }))
+  })
+
+  test('S30 stará epocha v rade za novou sa nepoužije', async () => {
+    const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+    const p = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'pôvodná', text: 'x' }, { okruh: 'dospeli' }))
+    await zosynchronizovane(a, b, c)
+    const stare = [c.jadro.zlozkaRodiny!.stav!.kluc(0, 0)!, c.jadro.zlozkaRodiny!.stav!.kluc(1, 0)!]
+    await pockaj(a.jadro.rodina.odober(c.jadro.toto.ucet.idClena))
+    await zosynchronizovane(a, b)
+    await pockaj(rodinny(a).poznamky.uprav(p.id, { nazov: 'po výmene' }))
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'vo vsetci' }))
+    await zosynchronizovane(a, b)
+    const pred = await stav(b, { priestor: r })
+    const priestor = s.priestor(r)
+    priestor.podvrhni(1, podvrhnuta(c, { priestor: r, dok: p.id, okruh: 1, epocha: 0, kluc: stare[1]!, text: zmenaHlavicky('poznamka', { nazov: 'podvrh' }) }))
+    priestor.podvrhni(1, podvrhnuta(c, { priestor: r, dok: p.id, okruh: 1, epocha: 0, kluc: stare[1]!, druh: 3, hned: true, text: '{"zmazane":1,"prilohy":[]}' }))
+    priestor.podvrhni(0, podvrhnuta(c, { priestor: r, dok: 'cd'.repeat(16), okruh: 0, epocha: 0, kluc: stare[0]!, text: zmenaHlavicky('poznamka', { nazov: 'podvrh 2' }) }))
+    await posun(3000)
+    for (const z of [a, b]) {
+      expect(z.jadro.zlozkaRodiny!.prijimac.odlozenych('poskodena')).toBe(3)
+      expect(await stav(z, { priestor: r })).toEqual(pred)
+    }
+    // Ani vynútené čítanie od začiatku podvrh nepustí.
+    priestor.generacia = 'ef'.repeat(16)
+    s.pretrhni()
+    await zosynchronizovane(a, b)
+    expect(await stav(b, { priestor: r })).toEqual(pred)
+    expect(await poznamky(rodinny(b))).toEqual(['po výmene', 'vo vsetci'])
+  })
+
+  test('S31 náhrobok po páde a oneskorený náhrobok', async () => {
+    // (b) zmazanie a pád do 1 s
+    const { s, a, b } = await dveZariadenia()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'zmazaná', text: 'x' }))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    a.zabi()
+    await posun(3000)
+    expect(s.priestor(p.priestor).nahrobky.size).toBe(0)
+    await a.znova()
+    await zosynchronizovane(a, b)
+    expect(s.priestor(p.priestor).nahrobky.size).toBe(1)
+    expect(await poznamky(sukromny(b))).toEqual([])
+    // (c) C zmaže offline, A zmaže, B obnoví, potom príde náhrobok C ako posledný
+    const c = new Zariadenie('C', s)
+    await sparuj(a, c)
+    const l = await pockaj(sukromny(a).zoznamy.hlavicky.pridaj({ nazov: 'zoznam', triedenie: 'rucne' }))
+    await pockaj(sukromny(a).zoznamy.pridajPolozky(l.id, [{ nazov: 'vec' }]))
+    await zosynchronizovane(a, b, c)
+    c.vypniSiet()
+    await pockaj(sukromny(c).zoznamy.hlavicky.zmaz(l.id))
+    await pockaj(sukromny(a).zoznamy.hlavicky.zmaz(l.id))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(b).zoznamy.hlavicky.obnov(l.id))
+    // B obnovil neskôr než C zmazal; aby to platilo aj pre Loro, urobí po obnove ešte zmeny.
+    await pockaj(sukromny(b).zoznamy.hlavicky.uprav(l.id, { nazov: 'obnovený' }))
+    await zosynchronizovane(a, b)
+    c.zapniSiet()
+    await zosynchronizovane(a, b, c)
+    await a.restart()
+    await b.restart()
+    await zosynchronizovane(a, b, c)
+    s.posunDni(31)
+    await c.restart()
+    await zosynchronizovane(a, b, c)
+    const zmazaneU = await Promise.all([a, b, c].map(async (z) => (await pockaj(sukromny(z).zoznamy.hlavicky.vsetky.pripravene())).some((x) => x.id === l.id)))
+    // Všetci sa zhodnú a server drží obsah práve vtedy, keď je zoznam živý.
+    expect(new Set(zmazaneU).size).toBe(1)
+    const obsahNaServeri = s.priestor(l.priestor).rady[0].some((x) => x.dok === l.id && x.druh === 1 && x.bajty.length > 40)
+    expect(obsahNaServeri).toBe(zmazaneU[0])
+    expect(zmazaneU[0]).toBe(true)
+    expect(await nazvy(sukromny(c), l.id)).toEqual(['vec'])
+  })
+
+  test('S35 poškodené obálky rad nezastavia', async () => {
+    const { s, a, b, d, r } = await rodina({ b: 'dospely', d: 'dieta' })
+    const kluc = d.jadro.zlozkaRodiny!.stav!.kluc(0, 0)!
+    const priestor = s.priestor(r)
+    const spolocne = { priestor: r, okruh: 0 as const, epocha: 0 }
+    priestor.podvrhni(0, podvrhnuta(d, { ...spolocne, dok: '01'.repeat(16), kluc: new Nahoda(35).bajty(32), text: 'nahodné' }))
+    priestor.podvrhni(0, podvrhnuta(d, { ...spolocne, dok: '02'.repeat(16), kluc, text: 'toto Loro odmietne' }))
+    const poskodenaKopia = zmenaHlavicky('poznamka', { nazov: 'x' })
+    poskodenaKopia[poskodenaKopia.length - 3]! ^= 255
+    priestor.podvrhni(0, podvrhnuta(d, { ...spolocne, dok: '03'.repeat(16), kluc, text: poskodenaKopia }))
+    await pockaj(rodinny(d).poznamky.vytvor({ nazov: 'platná' }))
+    await zosynchronizovane(a, b, d)
+    for (const z of [a, b]) {
+      expect(z.jadro.zlozkaRodiny!.prijimac.odlozenych('poskodena')).toBe(3)
+      expect(z.jadro.zlozkaRodiny!.prijimac.stavOkruhu(0).kurzor).toBe(priestor.rady[0].length)
+      expect(await poznamky(rodinny(z))).toEqual(['platná'])
+    }
+    // Nové spojenie nič neopakuje.
+    const od = s.spravy.length
+    s.pretrhni('b')
+    await zosynchronizovane(b)
+    const daj = s.spravy.slice(od).filter((x) => x.kto === 'b' && x.priestor === r && x.m.typ === 'daj' && x.m.okruh === 0)
+    expect(daj).toHaveLength(1)
+    expect((daj[0]!.m as { od: number }).od).toBe(priestor.rady[0].length)
+  })
+
+  test('V11 limit za minútu: 300 dokumentov odíde bez zásahu', async () => {
+    const { s, a, b } = await dveZariadenia()
+    a.vypniSiet()
+    for (let i = 0; i < 300; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `${i}` }))
+    a.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(await poznamky(sukromny(b))).toHaveLength(300)
+    expect(s.pocetSpojeni.get('A')).toBeLessThan(6)
+  }, 60_000)
+
+  test('podvrhnutá správa servera, ktorú klient nevie prečítať, sa ignoruje', async () => {
+    const { s, a, b } = await dveZariadenia()
+    s.filter = (r) => (r.kto === 'B' && r.smer === 'od_servera' && typeof r.data !== 'string' ? { data: [Uint8Array.of(200, 0, 0, 0, 0), new Nahoda(1).bajty(50), r.data] } : undefined)
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x' }))
+    await zosynchronizovane(a, b)
+    expect(await stav(b)).toEqual(await stav(a))
+    expect(kodujSpravuServera({ typ: 'nove_zariadenie', zariadenie: '00'.repeat(16) })).toBeDefined()
+    expect(dekodujObalku(s.priestor(sukromny(a).kontext.id).rady[0][0]!.bajty) as PlnaObalka).toBeDefined()
+  })
+})

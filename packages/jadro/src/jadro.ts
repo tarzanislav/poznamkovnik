@@ -1,0 +1,1039 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Zloženie jadra: úložisko, dokumenty, priestory, synchronizácia a účet za rozhraním `Jadro`.
+
+import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh } from '@poznamkovnik/protokol'
+import { LoroDoc } from 'loro-crdt'
+import { Chyba } from './chyby'
+import { objekt, overVelkost } from './dokumenty/polia'
+import { VERZIA_PROJEKCIE } from './dokumenty/projekcie'
+import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
+import { HladanieJadra } from './moduly/hladanie'
+import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
+import { PriestorJadra } from './moduly/priestor'
+import { PrilohyJadra } from './moduly/prilohy'
+import { ZalohaJadra } from './moduly/zaloha'
+import type { Prostredie } from './prostredie'
+import type {
+  Clen,
+  Id,
+  IdClena,
+  IdPriestoru,
+  InfoPriestoru,
+  Jadro,
+  Nastavenia,
+  NastaveniaUctu,
+  Priestor,
+  Profil,
+  Rodina,
+  Rola,
+  StavSynchronizacie,
+  Synchronizacia,
+  Ucet,
+  UdalostJadra,
+  Zaciatok,
+  Zariadenie,
+} from './rozhranie'
+import { overKartu } from './sifrovanie/karta'
+import { idDokumentu, type KluceUctu, nahodneIdDokumentu } from './sifrovanie/kluce'
+import { nahodne } from './sifrovanie/primitiva'
+import { Retaz } from './sifrovanie/retaz'
+import { vyrokZablokuj, vyrokZmazPriestor } from './sifrovanie/vyroky'
+import { kluceZachrany, kodNaText, novyKod } from './sifrovanie/zachrana'
+import { SynchronizaciaPriestoru } from './siet/priestor'
+import { Prijimac } from './siet/prijimac'
+import { Hodnota, odvodene } from './sledovane'
+import { ClenoviaRodiny } from './ucet/clenovia'
+import { UdajeUctu, UlozenieMiestne, UlozenieVDokumente } from './ucet/dokument'
+import type { ZaznamKlucenky } from './ucet/klucenka'
+import type { ParovanieUctu } from './ucet/pripojenie'
+import { StavRodiny } from './ucet/stav-rodiny'
+import { jeZaloha, nahrajZalohu, zmazZalohu } from './ucet/zachrana'
+import { nacitajRodinu, type NoveZariadenie, type TotoZariadenie, ulozRodinu, upracStaryUcet, USCHOVA, vyprazdniUschovu } from './ucet/zariadenie'
+import type { Databaza, RiadokDokumentu, RiadokPriestoru } from './ulozisko/databaza'
+
+const SPOJENI_ZA_HODINU = 30
+const SPOJENI_ZA_DEN = 200
+const HODINA = 3_600_000
+const OVER_ZALOHU_PO = 7 * DEN
+
+/** Priestor, jeho synchronizácia a pri rodine aj členovia. */
+interface Zlozka {
+  readonly priestor: PriestorJadra
+  readonly sync: SynchronizaciaPriestoru
+  readonly prijimac: Prijimac
+  readonly stav?: StavRodiny
+  readonly clenovia?: ClenoviaRodiny
+}
+
+export interface VstupJadra {
+  readonly p: Prostredie
+  readonly db: Databaza
+  readonly z: TotoZariadenie | NoveZariadenie
+  /** Uvoľní zámok zariadenia. */
+  readonly uvolni: () => void
+  readonly parovanie: ParovanieUctu
+}
+
+export class JadroImpl implements Jadro {
+  readonly verziaRozhrania = 1
+  readonly spravca: SpravcaDokumentov
+  readonly prilohy: PrilohyJadra
+  readonly hladanie: HladanieJadra
+  readonly zaloha: ZalohaJadra
+  readonly ucet: Ucet
+  readonly rodina: Rodina
+  readonly nastavenia: Nastavenia
+  readonly synchronizacia: Synchronizacia
+  readonly priestory = new Hodnota<readonly PriestorJadra[]>([], true)
+
+  readonly #v: VstupJadra
+  readonly #zlozky = new Map<IdHex, Zlozka>()
+  #udaje!: UdajeUctu
+  #sukromny: Zlozka | undefined
+  #rodina: Zlozka | undefined
+  #zatvorene = false
+
+  readonly #profil = new Hodnota<Profil>({ meno: '', farba: 0 }, true)
+  readonly #zariadenia = new Hodnota<readonly Zariadenie[]>([], true)
+  readonly #nastaveniaUctu: Hodnota<NastaveniaUctu>
+  readonly #kodOdlozeny = new Hodnota(false, true)
+  readonly #clenovia = new Hodnota<readonly Clen[]>([], true)
+  readonly #priestorRodiny = new Hodnota<PriestorJadra | undefined>(undefined, true)
+  readonly #stavSync: Hodnota<StavSynchronizacie>
+  readonly #nastaveniaZariadenia = new Map<string, Hodnota<unknown>>()
+  readonly #prijemcovia = new Set<(u: UdalostJadra) => void>()
+  /** Udalosti, ktoré prišli skôr, než sa ich rozhranie začalo pýtať. */
+  #cakajuceUdalosti: UdalostJadra[] = []
+  readonly #zServera = new Map<IdHex, { naposledy: number; zablokovane?: number }>()
+  /** Zariadenia, ktoré už boli ohlásené; `undefined` do prvého spojenia (vtedy sa nehlási nič). */
+  #zname: Set<IdHex> | undefined
+  readonly #komu = new Map<IdHex, string | undefined>()
+  readonly #spojenia = new Map<IdHex, number[]>()
+  #nepripajatDo = 0
+
+  private constructor(v: VstupJadra) {
+    this.#v = v
+    this.spravca = new SpravcaDokumentov(v.db, {
+      zmena: (d) => this.#zmena(d),
+      riadok: (r) => this.#riadok(r),
+      spinavy: (r, zEditora) => {
+        this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, zEditora)
+        this.#prepocitajStav()
+      },
+    })
+    this.prilohy = new PrilohyJadra(this.spravca, (id) => this.#zlozky.get(id)?.priestor.kontext, v.z.kluce.id)
+    this.hladanie = new HladanieJadra(this.spravca, (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota())
+    this.zaloha = new ZalohaJadra(this)
+    this.#nastaveniaUctu = new Hodnota<NastaveniaUctu>(new UdajeUctu({ citaj: () => ({}), zmen: async () => {} }, v.p.teraz).nastavenia(), true)
+    this.#stavSync = new Hodnota<StavSynchronizacie>(this.#vypocitajStav(), true)
+    this.ucet = this.#vytvorUcet()
+    this.rodina = this.#vytvorRodinu()
+    this.nastavenia = this.#vytvorNastavenia()
+    this.synchronizacia = this.#vytvorSynchronizaciu()
+  }
+
+  static async otvor(v: VstupJadra): Promise<JadroImpl> {
+    const j = new JadroImpl(v)
+    await j.#nacitaj()
+    return j
+  }
+
+  get #z(): TotoZariadenie {
+    return this.#v.z
+  }
+  get #db(): Databaza {
+    return this.#v.db
+  }
+  get teraz(): () => number {
+    return this.#v.p.teraz
+  }
+  get toto(): TotoZariadenie {
+    return this.#z
+  }
+  get prostredie(): Prostredie {
+    return this.#v.p
+  }
+  get udaje(): UdajeUctu {
+    return this.#udaje
+  }
+  /** Zložka rodiny pre párovanie: priestor, synchronizácia, stav. */
+  get zlozkaRodiny(): Zlozka | undefined {
+    return this.#rodina
+  }
+  get zlozkaSukromneho(): Zlozka | undefined {
+    return this.#sukromny
+  }
+
+  // ───────── Štart ─────────
+
+  async #nacitaj(): Promise<void> {
+    await this.spravca.nacitajRiadky()
+    for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.#komu.set(r.dok, komuPatri(r))
+    await this.prilohy.nacitaj()
+    const miestne = await this.#db.citaj(['miestne'], async (t) => ({
+      zname: await t.daj('miestne', 'zname-zariadenia'),
+      ucet: await t.daj('miestne', 'ucet'),
+      odlozene: await t.daj('miestne', 'nepripajat-do'),
+      spojenia: await t.daj('miestne', 'spojenia'),
+    }))
+    this.#zname = Array.isArray(miestne.zname) ? new Set(miestne.zname.map(String)) : undefined
+    this.#nepripajatDo = typeof miestne.odlozene === 'number' ? miestne.odlozene : 0
+    for (const [id, casy] of (Array.isArray(miestne.spojenia) ? miestne.spojenia : []) as [IdHex, number[]][]) this.#spojenia.set(id, casy)
+
+    if (this.#z.spolocne) {
+      const doc = new LoroDoc()
+      if (miestne.ucet instanceof Uint8Array) doc.import(miestne.ucet)
+      const u = new UlozenieMiestne(
+        doc,
+        (snimka) => this.#db.zapis(['miestne'], (t) => t.uloz('miestne', snimka, 'ucet')),
+        () => this.#zmenaUctu(),
+      )
+      this.#udaje = new UdajeUctu(u, this.teraz)
+    } else {
+      const { sukromny } = this.#z.ucet
+      const riadok = await this.#riadokPriestoru(sukromny.id, 'sukromny')
+      const kontext = this.#kontext(sukromny.id, 'sukromny', () => undefined)
+      const kam: Kam = { priestor: sukromny.id, dok: idDokumentu(sukromny.semienko, 'ucet'), okruh: 0, druh: 'ucet' }
+      this.#udaje = new UdajeUctu(await UlozenieVDokumente.otvor(this.spravca, kam), this.teraz)
+      this.#sukromny = await this.#pridajZlozku(kontext, riadok, undefined, undefined)
+    }
+
+    const kod = (this.#z as NoveZariadenie).kod
+    if (kod !== undefined) await this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, this.#z.ucet.koren)
+    const moje = this.#udaje.zariadenia().find((x) => x.id === this.#z.kluce.id)
+    if (moje === undefined) {
+      await this.#udaje.zapisZariadenie({
+        id: this.#z.kluce.id,
+        nazov: this.#v.p.nazovZariadenia,
+        platforma: this.#v.p.platforma,
+        pridane: this.#z.pridane,
+      })
+    }
+    let miestna = await nacitajRodinu(this.#v.p.uschova)
+    if (miestna !== undefined && !this.#z.spolocne) {
+      // Kľúče z párovania čakajú v úschove, kým nie sú trvalo v kľúčenke; pád medzitým ich nestratí.
+      await this.#udaje.ulozKluce(miestna)
+      await this.#v.p.uschova.zmaz(USCHOVA.rodina)
+      miestna = undefined
+    }
+    await this.#zosuladRodinu(miestna)
+    this.#zmenaUctu()
+    void this.#opravProjekcie().catch(() => {})
+    void upracStaryUcet(this.#v.p.uschova, this.teraz()).catch(() => {})
+    if (typeof navigator !== 'undefined') void navigator.storage?.persist?.().catch(() => {})
+    if (typeof window !== 'undefined') window.addEventListener('online', this.#online)
+  }
+
+  readonly #online = (): void => this.synchronizacia.teraz()
+
+  /** Zapne synchronizáciu; volá sa až po tom, čo volajúci jadro dostal. */
+  zapniSiet(): void {
+    for (const x of this.#zlozky.values()) x.sync.zapni()
+  }
+
+  /** Po zmene tvaru projekcie sa staré výťahy postavia znova z dokumentov (0001 §7 bod 7). */
+  async #opravProjekcie(): Promise<void> {
+    for (const m of this.spravca.riadky.values()) {
+      for (const r of [...m.values()]) {
+        if (r.zmazaneTrvalo || r.druh === '' || r.verziaProjekcie === VERZIA_PROJEKCIE || this.#zatvorene) continue
+        await this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, async (d) => {
+          this.spravca.prepocitaj(d, false)
+          await this.#db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
+        })
+      }
+    }
+  }
+
+  async #riadokPriestoru(priestor: IdHex, druh: 'sukromny' | 'rodina'): Promise<RiadokPriestoru> {
+    const r = await this.#db.citaj(['priestory'], (t) => t.daj('priestory', priestor))
+    return r ?? { priestor, druh, generacia: null, okruhy: {} }
+  }
+
+  #kontext(id: IdHex, druh: 'sukromny' | 'rodina', stav: () => StavRodiny | undefined): KontextPriestoru {
+    const { ucet } = this.#z
+    const rola = (): Rola => {
+      if (druh === 'sukromny') return 'hlavny'
+      const s = stav()
+      // Nové zariadenie účtu reťaz ešte nemá; kým príde, rolu naznačujú kľúče, ktoré dostalo.
+      return s?.mojaRola() ?? (s?.okruh(1) === undefined ? 'dieta' : 'dospely')
+    }
+    const odobraty = (): boolean => {
+      const s = stav()
+      return s !== undefined && s.uplna && s.retaz.n >= 0 && s.mojaRola() === undefined
+    }
+    const pravo = (okruh: 0 | 1): boolean => {
+      const r = rola()
+      return r !== 'host' && maPravoNaOkruh(r, okruh)
+    }
+    return {
+      id,
+      druh,
+      ja: ucet.idClena,
+      spravca: this.spravca,
+      teraz: this.teraz,
+      mojaRola: rola,
+      semienko: (okruh) => (druh === 'sukromny' ? (okruh === 0 ? ucet.sukromny.semienko : undefined) : stav()?.okruh(okruh)?.semienko),
+      vidim: (okruh) => (druh === 'sukromny' ? okruh === 0 : pravo(okruh)),
+      smiemPisat: (okruh) => (druh === 'sukromny' ? okruh === 0 : !odobraty() && pravo(okruh) && stav()?.okruh(okruh) !== undefined),
+      presunPrilohy: (dok, cielPriestor, cielDok) => this.prilohy.presunDo(id, dok, cielPriestor, cielDok),
+      iny: (p) => this.#najdiPriestor(p),
+    }
+  }
+
+  #najdiPriestor(id: IdHex): PriestorJadra | undefined {
+    return this.#zlozky.get(id)?.priestor ?? (this.#docasny?.kontext.id === id ? this.#docasny : undefined)
+  }
+
+  #info(k: KontextPriestoru, stav: StavRodiny | undefined, nazov: string): InfoPriestoru {
+    const okruhy = ([0, 1] as const).filter((o) => k.vidim(o) && (stav === undefined || stav.okruh(o) !== undefined)).map((o) => OKRUHY[o]!)
+    return { id: k.id, druh: k.druh, nazov, mojaRola: k.mojaRola(), okruhy }
+  }
+
+  async #pridajZlozku(kontext: KontextPriestoru, riadok: RiadokPriestoru, stav: StavRodiny | undefined, clenovia: ClenoviaRodiny | undefined): Promise<Zlozka> {
+    const { id } = kontext
+    const priestor: PriestorJadra = new PriestorJadra(kontext, this.#info(kontext, stav, clenovia?.nazov() ?? ''), (p) => this.#najdiPriestor(p), {
+      pocet: (_, dok) => prijimac.cakajuce(dok),
+      pouzi: async (_, dok) => {
+        await prijimac.skusOdlozene('pisanie', { dok })
+        sync.hned(dok)
+      },
+    })
+    const prijimac: Prijimac = new Prijimac({
+      priestor: id,
+      spravca: this.spravca,
+      riadok,
+      teraz: this.teraz,
+      kluc: (okruh, epocha) => (stav === undefined ? (okruh === 0 && epocha === 0 ? this.#z.ucet.sukromny.kluc : undefined) : stav.kluc(okruh, epocha)),
+      zachranKopiu: async (r) => {
+        const zoznam = r.druh === 'poznamka' ? priestor.poznamky : r.druh === 'zoznam' ? priestor.zoznamy.hlavicky : undefined
+        return zoznam?.kopiruj(r.dok, kontext, r.okruh, true)
+      },
+      poZachrane: (novaKopia) => this.#udalost({ druh: 'obnovene_po_zmazani', novaKopia }),
+      podozrenie: (dovod) => this.#udalost({ druh: 'podozrivy_server', dovod }),
+      zmenaOdlozenych: () => this.#prepocitajStav(),
+    })
+    prijimac.nacitajOdlozene((await this.#db.citaj(['odlozene'], (t) => t.vsetky('odlozene'))).filter((x) => x.priestor === id))
+    // Čo čakalo na prestávku v písaní, po štarte nečaká; obálky z novšej verzie už možno poznáme.
+    await prijimac.skusOdlozene('pisanie')
+    await prijimac.skusOdlozene('verzia')
+    const sync: SynchronizaciaPriestoru = new SynchronizaciaPriestoru(
+      {
+        server: this.#v.p.server,
+        aplikacia: this.#v.p.aplikacia,
+        otvorSoket: this.#v.p.otvorSoket,
+        spravca: this.spravca,
+        ucet: this.#z.ucet,
+        zariadenie: this.#z.kluce,
+        karta: this.#z.karta,
+        osvedcenie: this.#z.osvedcenie,
+        teraz: this.teraz,
+        smieSpojenie: () => this.#smieSpojenie(id),
+        odlozSpojenia: (cas) => this.#odlozSpojenia(cas),
+        zmenaStavu: () => {
+          this.#prepocitajStav()
+          // Až po dočítaní: inak by zariadenie so starým kódom vrátilo zálohu, ktorú iné práve zrušilo.
+          if (stav === undefined && sync.stav === 'synchronizovane') void this.#overZalohu().catch(() => {})
+        },
+        podozrenie: (dovod) => this.#udalost({ druh: 'podozrivy_server', dovod }),
+        ulozKluce: (r) => this.#ulozKluce(r),
+        zmenaClenstva: (r, nove) => this.#zmenaClenstva(r, nove),
+        zariadenia: (z) => void this.#zariadeniaZoServera(z).catch(() => {}),
+        noveZariadenie: (x) => void this.#zariadeniaZoServera([{ zariadenie: x, naposledy: this.teraz() }]).catch(() => {}),
+        zablokovane: () => this.#zmazZariadenie({ druh: 'zablokovane' }),
+        priestorZmazany: () => this.#udalost({ druh: 'priestor_zmazany', priestor: id }),
+      },
+      riadok,
+      prijimac,
+      stav,
+    )
+    const zlozka: Zlozka = { priestor, sync, prijimac, ...(stav === undefined ? {} : { stav }), ...(clenovia === undefined ? {} : { clenovia }) }
+    this.#zlozky.set(id, zlozka)
+    this.priestory.nastav([...this.#zlozky.values()].map((x) => x.priestor))
+    return zlozka
+  }
+
+  // ───────── Zmeny z dokumentov ─────────
+
+  #zmena(d: Dok): void {
+    const z = this.#zlozky.get(d.kam.priestor)
+    this.hladanie.zmena(d.kam.priestor, d.kam.dok)
+    if (z === undefined && this.#docasny?.kontext.id === d.kam.priestor) this.#docasny.zmena(d)
+    z?.priestor.zmena(d)
+    if (d.druh === 'ucet') this.#naplanuj('ucet', () => this.#zmenaUctu())
+    if (d === z?.clenovia?.d) this.#naplanuj('clenovia', () => this.#zmenaClenov())
+  }
+
+  #riadok(r: RiadokDokumentu): void {
+    this.#zlozky.get(r.priestor)?.priestor.zmenaRiadku(r)
+    this.prilohy.zmenaRiadku(r)
+    this.hladanie.zmena(r.priestor, r.dok)
+    const komu = komuPatri(r)
+    if (komu !== this.#komu.get(r.dok)) {
+      this.#komu.set(r.dok, komu)
+      const pridelil = String(objekt(r.hlavicka)['pridelil'] ?? '')
+      if (komu === this.#z.ucet.idClena && pridelil !== '' && pridelil !== komu) this.#udalost({ druh: 'pridelene_mne', co: 'zoznam', id: r.dok, pridelil })
+    }
+  }
+
+  readonly #planovane = new Set<string>()
+  #naplanuj(co: string, f: () => void): void {
+    if (this.#planovane.has(co)) return
+    this.#planovane.add(co)
+    queueMicrotask(() => {
+      this.#planovane.delete(co)
+      if (!this.#zatvorene) f()
+    })
+  }
+
+  #zmenaUctu(): void {
+    const u = this.#udaje
+    const profil = u.profil()
+    const stary = this.#profil.nahliadni()
+    if (profil.meno !== stary.meno || profil.farba !== stary.farba) this.#profil.nastav(profil)
+    if (JSON.stringify(u.nastavenia()) !== JSON.stringify(this.#nastaveniaUctu.nahliadni())) this.#nastaveniaUctu.nastav(u.nastavenia())
+    const { id, odlozene } = u.zachrana()
+    this.#kodOdlozeny.nastav(id !== undefined && id === odlozene)
+    this.#prepocitajZariadenia()
+    if (!this.#z.spolocne) void this.#zosuladRodinu(undefined).catch(() => {})
+  }
+
+  #prepocitajZariadenia(): void {
+    this.#zariadenia.nastav(
+      this.#udaje.zariadenia().map((z): Zariadenie => {
+        const s = this.#zServera.get(z.id)
+        return {
+          id: z.id,
+          nazov: z.nazov,
+          platforma: z.platforma,
+          pridane: z.pridane,
+          totoZariadenie: z.id === this.#z.kluce.id,
+          ...(s === undefined ? {} : { naposledyVidene: s.naposledy }),
+          ...(s?.zablokovane === undefined ? {} : { zablokovane: s.zablokovane }),
+        }
+      }),
+    )
+  }
+
+  /** Zariadenia účtu podľa servera; nové sa ohlási raz, aj keď sa pripojilo, kým som bol offline. */
+  async #zariadeniaZoServera(zoznam: readonly { readonly zariadenie: IdHex; readonly naposledy: number; readonly zablokovane?: number | undefined }[]): Promise<void> {
+    const nove: IdHex[] = []
+    const prvyRaz = this.#zname === undefined
+    const zname = (this.#zname ??= new Set())
+    for (const z of zoznam) {
+      this.#zServera.set(z.zariadenie, { naposledy: z.naposledy, ...(z.zablokovane === undefined ? {} : { zablokovane: z.zablokovane }) })
+      if (!zname.has(z.zariadenie)) nove.push(z.zariadenie)
+      zname.add(z.zariadenie)
+    }
+    this.#prepocitajZariadenia()
+    if (nove.length === 0) return
+    const ulozit = [...zname]
+    await this.#db.zapis(['miestne'], (t) => t.uloz('miestne', ulozit, 'zname-zariadenia'))
+    if (prvyRaz) return
+    // Názov si zariadenie zapíše samo do dokumentu účtu; chvíľu počkáme, kým príde.
+    for (const id of nove) {
+      if (id === this.#z.kluce.id) continue
+      const najdi = (): Zariadenie | undefined => this.#zariadenia.nahliadni().find((x) => x.id === id)
+      for (let i = 0; i < 20 && najdi() === undefined && !this.#zatvorene; i++) await new Promise((s) => setTimeout(s, 500))
+      const zariadenie = najdi() ?? { id, nazov: '', platforma: 'web', pridane: this.teraz(), totoZariadenie: false }
+      if (!this.#zatvorene) this.#udalost({ druh: 'nove_zariadenie', zariadenie })
+    }
+  }
+
+  #udalost(u: UdalostJadra): void {
+    if (this.#prijemcovia.size === 0) {
+      this.#cakajuceUdalosti.push(u)
+      if (this.#cakajuceUdalosti.length > 50) this.#cakajuceUdalosti.shift()
+      return
+    }
+    for (const p of [...this.#prijemcovia]) {
+      try {
+        p(u)
+      } catch {
+        // Chyba v rozhraní nesmie zastaviť synchronizáciu.
+      }
+    }
+  }
+
+  // ───────── Rodina ─────────
+
+  #zosuladuje: Promise<void> = Promise.resolve()
+
+  /** Otvorí alebo zatvorí rodinu podľa kľúčenky; volá sa po štarte a po každej zmene účtu. */
+  #zosuladRodinu(miestna: ZaznamKlucenky | undefined): Promise<void> {
+    const v = this.#zosuladuje.then(async () => {
+      if (this.#zatvorene) return
+      const zaznam = this.#z.spolocne ? miestna : this.#udaje.klucenka()[0]
+      const teraz = this.#rodina
+      if (zaznam === undefined) {
+        if (teraz !== undefined && !this.#z.spolocne) await this.#zavriRodinu(teraz)
+        return
+      }
+      if (teraz !== undefined && teraz.priestor.kontext.id === zaznam.priestor) {
+        if (teraz.stav!.prevezmi(zaznam)) {
+          this.#zmenaRoly(teraz)
+          await teraz.sync.kluceZmenene()
+        }
+        return
+      }
+      if (teraz !== undefined) await this.#zavriRodinu(teraz)
+      await this.#otvorRodinu(zaznam)
+    })
+    this.#zosuladuje = v.catch(() => {})
+    return v
+  }
+
+  async #otvorRodinu(zaznam: ZaznamKlucenky): Promise<void> {
+    const stav = await StavRodiny.nacitaj(this.#db, this.#z.ucet, zaznam)
+    const riadok = await this.#riadokPriestoru(zaznam.priestor, 'rodina')
+    const kontext = this.#kontext(zaznam.priestor, 'rodina', () => stav)
+    const vsetci = zaznam.okruhy[0]
+    if (vsetci === undefined) throw new Error('rodina bez okruhu vsetci')
+    const d = await this.spravca.otvor({ priestor: zaznam.priestor, dok: idDokumentu(vsetci.semienko, 'clenovia'), okruh: 0, druh: 'clenovia' })
+    const clenovia = new ClenoviaRodiny(this.spravca, d, stav, this.#z.ucet.idClena)
+    this.#rodina = await this.#pridajZlozku(kontext, riadok, stav, clenovia)
+    this.#priestorRodiny.nastav(this.#rodina.priestor)
+    this.#zmenaClenov()
+    if (this.#sietZapnuta) this.#rodina.sync.zapni()
+  }
+
+  #sietZapnuta = false
+
+  /** Priestor zmizne z rozhrania; jeho údaje v zariadení ostanú, kým ich niekto výslovne nezmaže. */
+  async #zavriRodinu(z: Zlozka): Promise<void> {
+    await z.sync.vypni()
+    this.#zlozky.delete(z.priestor.kontext.id)
+    if (this.#rodina === z) this.#rodina = undefined
+    this.#priestorRodiny.nastav(undefined)
+    this.#clenovia.nastav([])
+    this.priestory.nastav([...this.#zlozky.values()].map((x) => x.priestor))
+    this.#prepocitajStav()
+  }
+
+  #zmenaClenov(): void {
+    const r = this.#rodina
+    if (r?.clenovia === undefined) return
+    this.#clenovia.nastav(r.clenovia.zoznam())
+    this.#zmenaRoly(r)
+  }
+
+  #zmenaRoly(z: Zlozka): void {
+    const nove = this.#info(z.priestor.kontext, z.stav, z.clenovia?.nazov() ?? '')
+    if (JSON.stringify(nove) === JSON.stringify(z.priestor.info.nahliadni())) return
+    z.priestor.info.nastav(nove)
+    z.priestor.obnovZoznamy()
+  }
+
+  async #ulozKluce(r: StavRodiny): Promise<void> {
+    if (this.#z.spolocne) await ulozRodinu(this.#v.p.uschova, r.kluce)
+    else await this.#udaje.ulozKluce(r.kluce)
+    if (this.#rodina !== undefined) this.#zmenaRoly(this.#rodina)
+  }
+
+  #zmenaClenstva(r: StavRodiny, nove: Parameters<ConstructorParameters<typeof SynchronizaciaPriestoru>[0]['zmenaClenstva']>[1]): void {
+    this.#zmenaClenov()
+    const ja = this.#z.ucet.idClena
+    // Kým si nové zariadenie číta starú reťaz, nie sú to novinky.
+    if (!r.uplna) return
+    const clenovia = this.#clenovia.nahliadni()
+    for (const { zaznam } of nove) {
+      if (zaznam.n <= r.kluce.hlava.n && zaznam.clen !== ja) continue
+      const clen = clenovia.find((c) => c.id === zaznam.clen)
+      if (zaznam.ukon === 'odober' && zaznam.clen === ja) this.#udalost({ druh: 'odobrali_ma' })
+      else if (clen === undefined || zaznam.clen === ja) continue
+      else if (this.#vlastneZmeny.has(zaznam.n)) continue
+      else if (zaznam.ukon === 'pridaj') void this.#ohlasClena(zaznam.clen)
+      else if (zaznam.ukon === 'odober') this.#udalost({ druh: 'clen_odobrany', clen })
+    }
+  }
+
+  /** Meno nového člena príde dokumentom chvíľu po zázname reťaze; oznam naň krátko počká. */
+  async #ohlasClena(id: IdHex): Promise<void> {
+    const najdi = (): Clen | undefined => this.#clenovia.nahliadni().find((c) => c.id === id)
+    for (let i = 0; i < 20 && (najdi()?.meno ?? '') === '' && !this.#zatvorene; i++) await new Promise((s) => setTimeout(s, 500))
+    const clen = najdi()
+    if (clen !== undefined && !this.#zatvorene) this.#udalost({ druh: 'novy_clen', clen })
+  }
+
+  /** Čísla záznamov, ktoré poslalo toto zariadenie; sebe ich neoznamuje. */
+  readonly #vlastneZmeny = new Set<number>()
+
+  /** Podpíše a pošle zmenu členstva. Ak ma predbehol iný hlavný účet, rozhodne sa znova nad novou reťazou. */
+  async zmenClenstvo(navrh: (stav: StavRodiny) => Parameters<Retaz['vyrob']>[0] | undefined): Promise<void> {
+    const z = this.#rodina
+    if (z?.stav === undefined) throw new Chyba('nenajdene', 'Účet nie je v rodine')
+    for (let pokus = 0; pokus < 5; pokus++) {
+      const ukon = navrh(z.stav)
+      if (ukon === undefined) return
+      const zaznam = z.stav.retaz.vyrob(ukon, this.#z.ucet.identita)
+      const v = z.stav.retaz.over(zaznam)
+      if ('chyba' in v) throw new Chyba(v.chyba === 'plno' ? 'plne' : 'bez_prava', `členstvo: ${v.chyba}`)
+      this.#vlastneZmeny.add(v.zaznam.n)
+      if ((await z.sync.posliZaznam(zaznam)) === 'prijaty') {
+        // Výmena alebo odovzdanie kľúčov beží hneď za tým; ak ju niečo preruší, dokončí sa pri spojení.
+        await Promise.race([z.sync.pokoj(), new Promise((s) => setTimeout(s, 5000))])
+        return
+      }
+      this.#vlastneZmeny.delete(v.zaznam.n)
+      await z.sync.pokoj()
+    }
+    throw new Chyba('ine', 'členstvo sa práve mení')
+  }
+
+  #vytvorRodinu(): Rodina {
+    const zlozka = (): Zlozka & { readonly stav: StavRodiny; readonly clenovia: ClenoviaRodiny } => {
+      const z = this.#rodina
+      if (z?.stav === undefined || z.clenovia === undefined) throw new Chyba('nenajdene', 'Účet nie je v rodine')
+      return z as Zlozka & { stav: StavRodiny; clenovia: ClenoviaRodiny }
+    }
+    const lenHlavny = (z: { readonly stav: StavRodiny }): void => {
+      if (z.stav.mojaRola() !== 'hlavny') throw new Chyba('bez_prava')
+    }
+    const jediny = (z: { readonly stav: StavRodiny }): boolean => z.stav.retaz.stav.clenovia.size === 1
+    return {
+      priestor: this.#priestorRodiny,
+      clenovia: this.#clenovia,
+      ja: odvodene(this.#clenovia, (c) => c.find((x) => x.somToJa)),
+      zaloz: async (nazov) => {
+        overVelkost(nazov)
+        if (this.#z.spolocne) throw new Chyba('bez_prava')
+        await this.#zosuladuje
+        if (this.#rodina !== undefined) throw new Chyba('neplatne', 'Účet už v rodine je')
+        const priestor = nahodneIdDokumentu()
+        const { ucet, karta } = this.#z
+        const retaz = new Retaz(priestor, ucet.identita.verejny)
+        const zaznam = retaz.vyrob({ ukon: 'pridaj', karta: overKartu(karta), rola: 'hlavny' }, ucet.identita)
+        if (retaz.pridaj(zaznam) !== undefined) throw new Chyba('ine')
+        await this.#db.zapis(['clenstvo'], (t) => t.uloz('clenstvo', { priestor, n: 0, zaznam, prijate: this.teraz() }))
+        const okruh = (): { semienko: Bajty; kluce: { epocha: number; kluc: Bajty; n: number }[] } => ({ semienko: nahodne(32), kluce: [{ epocha: 0, kluc: nahodne(32), n: 0 }] })
+        await this.#udaje.ulozKluce({ priestor, kartaZakladatela: karta, hlava: { n: 0, odtlacok: retaz.hlava }, okruhy: { 0: okruh(), 1: okruh() } })
+        await this.#zosuladRodinu(undefined)
+        const z = zlozka()
+        await z.clenovia.zapis(ucet.idClena, this.#profil.nahliadni(), nazov)
+        this.#zmenaClenov()
+        return z.priestor
+      },
+      premenuj: async (nazov) => {
+        overVelkost(nazov)
+        await zlozka().clenovia.premenuj(nazov)
+      },
+      upravClena: async (id, zmena) => {
+        overVelkost(zmena)
+        const z = zlozka()
+        if (z.stav.retaz.clen(id) === undefined) throw new Chyba('nenajdene')
+        await z.clenovia.zapis(id, zmena)
+        if (id === this.#z.ucet.idClena) await this.#udaje.upravProfil(zmena)
+      },
+      zmenRolu: async (id, rola) => {
+        lenHlavny(zlozka())
+        await this.zmenClenstvo((s) => {
+          const c = s.retaz.clen(id)
+          if (c === undefined) throw new Chyba('nenajdene')
+          return c.rola === rola ? undefined : { ukon: 'zmen_rolu', clen: id, rola }
+        })
+      },
+      odober: async (id) => {
+        lenHlavny(zlozka())
+        if (id === this.#z.ucet.idClena) throw new Chyba('neplatne', 'Na odchod z rodiny je opusti()')
+        await this.zmenClenstvo((s) => (s.retaz.clen(id) === undefined ? undefined : { ukon: 'odober', clen: id }))
+      },
+      opusti: async ({ kopia }) => {
+        const z = zlozka()
+        if (jediny(z) && z.stav.mojaRola() === 'hlavny') {
+          if (kopia) await this.kopirujRodinuKSebe(z.priestor)
+          return this.#zmazRodinu(z)
+        }
+        const ja = this.#z.ucet.idClena
+        const somClen = z.stav.mojaRola() !== undefined
+        if (somClen) {
+          // Pravidlo sa overí skôr, než sa čokoľvek skopíruje.
+          const skuska = z.stav.retaz.over(z.stav.retaz.vyrob({ ukon: 'odober', clen: ja }, this.#z.ucet.identita))
+          if ('chyba' in skuska) throw new Chyba('bez_prava', 'Posledný hlavný účet musí najprv odovzdať rolu')
+          if (!z.sync.pripojena) throw new Chyba('offline')
+        }
+        if (kopia) await this.kopirujRodinuKSebe(z.priestor)
+        if (somClen) await this.zmenClenstvo((s) => (s.retaz.clen(ja) === undefined ? undefined : { ukon: 'odober', clen: ja }))
+        await this.#zabudniRodinu(z)
+      },
+      zmazRodinu: () => this.#zmazRodinu(zlozka()),
+    }
+  }
+
+  async #zmazRodinu(z: Zlozka): Promise<void> {
+    const stav = z.stav!
+    if (stav.retaz.stav.clenovia.size !== 1 || stav.mojaRola() !== 'hlavny') throw new Chyba('bez_prava', 'V rodine sú ešte iní členovia')
+    if (!z.sync.pripojena) throw new Chyba('offline')
+    await z.sync.posliVyrok('zmaz_priestor', vyrokZmazPriestor(this.#z.ucet.identita, z.priestor.kontext.id, this.teraz()))
+    await this.#zabudniRodinu(z)
+  }
+
+  /** Po odchode alebo zmazaní rodiny: kľúče aj miestne údaje rodiny preč. */
+  async #zabudniRodinu(z: Zlozka): Promise<void> {
+    const { id } = z.priestor.kontext
+    if (this.#z.spolocne) await this.#v.p.uschova.zmaz(USCHOVA.rodina)
+    else await this.#udaje.zmazKluce(id)
+    await this.#zosuladuje
+    if (this.#rodina === z) await this.#zavriRodinu(z)
+    await this.zahodPriestor(id)
+  }
+
+  /** Skopíruje spoločné dáta okruhu `vsetci` do súkromného priestoru (0003 §7.2). */
+  async kopirujRodinuKSebe(zdroj: PriestorJadra): Promise<void> {
+    const ciel = this.#sukromny?.priestor
+    if (ciel === undefined) throw new Chyba('neplatne', 'Spoločné zariadenie nemá súkromný priestor')
+    await kopirujPriestor(zdroj, ciel, 0)
+  }
+
+  /** Zmaže zo zariadenia všetko, čo patrí priestoru. */
+  async zahodPriestor(id: IdHex): Promise<void> {
+    const riadky = [...(this.spravca.riadky.get(id)?.values() ?? [])]
+    for (const r of riadky) this.spravca.zabudni(id, r.dok)
+    this.spravca.riadky.delete(id)
+    await this.#db.zapis(['dokumenty', 'snimky', 'zmeny', 'odlozene', 'prilohy', 'priestory', 'clenstvo'], async (t) => {
+      for (const r of riadky) {
+        await t.zmazObsah(id, r.dok)
+        t.zmaz('dokumenty', [id, r.dok])
+      }
+      for (const o of ['odlozene', 'clenstvo'] as const) {
+        for (const k of await t.kluce(o)) if ((k as IDBValidKey[])[0] === id) t.zmaz(o, k)
+      }
+      t.zmaz('priestory', id)
+    })
+  }
+
+  // ───────── Účet ─────────
+
+  #vytvorUcet(): Ucet {
+    return {
+      profil: this.#profil,
+      upravProfil: async (zmena) => {
+        await this.#udaje.upravProfil(zmena)
+        const r = this.#rodina
+        if (r?.clenovia !== undefined && r.priestor.kontext.smiemPisat(0)) await r.clenovia.zapis(this.#z.ucet.idClena, zmena)
+      },
+      zariadenia: this.#zariadenia,
+      premenujZariadenie: (id, nazov) => this.#udaje.premenujZariadenie(id, nazov),
+      zablokujZariadenie: async (id) => {
+        if (id === this.#z.kluce.id) throw new Chyba('neplatne', 'Toto zariadenie sa samo nezablokuje')
+        if (!this.#udaje.zariadenia().some((z) => z.id === id) && !this.#zServera.has(id)) throw new Chyba('nenajdene')
+        const zlozky = [...this.#zlozky.values()]
+        if (zlozky.some((x) => !x.sync.pripojena)) throw new Chyba('offline')
+        const cas = this.teraz()
+        const vyrok = vyrokZablokuj(this.#z.ucet.identita, id, cas)
+        for (const x of zlozky) await x.sync.posliVyrok('zablokuj', vyrok)
+        this.#zServera.set(id, { naposledy: this.#zServera.get(id)?.naposledy ?? cas, zablokovane: cas })
+        this.#prepocitajZariadenia()
+      },
+      ukazQr: (ucel) => this.#v.parovanie.ukaz(this, ucel),
+      prijmiQr: (text, ucel) => this.#v.parovanie.nasnimaj(this, text, ucel),
+      pripojInam: (): Zaciatok => {
+        if (this.#rodina !== undefined) throw new Chyba('bez_prava', 'Najprv treba odísť z rodiny')
+        if (this.#z.spolocne) throw new Chyba('bez_prava')
+        return this.#v.parovanie.pripojInam(this)
+      },
+      zachrannyKod: async () => {
+        if (this.#z.spolocne) throw new Chyba('bez_prava', 'Spoločné zariadenie záchranný kód nemá')
+        const { id } = this.#udaje.zachrana()
+        const ulozeny = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
+        if (ulozeny !== undefined && (id === undefined || kluceZachrany(ulozeny).id === id)) return kodNaText(ulozeny)
+        // Kód vymenilo iné zariadenie účtu.
+        const novy = this.#udaje.rozbalKod(this.#z.ucet.koren)
+        if (novy === undefined) throw new Chyba('nenajdene')
+        await this.#v.p.uschova.uloz(USCHOVA.zachrannyKod, novy)
+        return kodNaText(novy)
+      },
+      kodJeOdlozeny: this.#kodOdlozeny,
+      potvrdOdlozenieKodu: async () => {
+        const { id } = this.#udaje.zachrana()
+        if (id !== undefined) await this.#udaje.potvrdOdlozenie(id)
+      },
+      novyZachrannyKod: async () => {
+        if (this.#z.spolocne) throw new Chyba('bez_prava')
+        const stary = this.#udaje.zachrana().id
+        const kod = novyKod()
+        const { koren, identita } = this.#z.ucet
+        // Najprv nová záloha, až potom sa zmaže stará: v každej chvíli platí aspoň jeden kód.
+        await this.#siet(() => nahrajZalohu(this.#v.p, kod, identita, koren))
+        await this.#v.p.uschova.uloz(USCHOVA.zachrannyKod, kod)
+        await this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, koren)
+        if (stary !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, stary, identita))
+        return kodNaText(kod)
+      },
+      zmazUcet: () => this.#zmazUcet(),
+    }
+  }
+
+  async #siet<T>(f: () => Promise<T>): Promise<T> {
+    try {
+      return await f()
+    } catch (e) {
+      throw e instanceof Chyba ? e : new Chyba('offline', 'server neodpovedá', { cause: e })
+    }
+  }
+
+  #overujeZalohu = false
+  /** Je záchranná záloha na serveri? Overí sa raz týždenne; ak chýba, nahrá sa (0003 §5.1). */
+  async #overZalohu(): Promise<void> {
+    if (this.#overujeZalohu || this.#z.spolocne) return
+    this.#overujeZalohu = true
+    try {
+      const { id } = this.#udaje.zachrana()
+      if (id === undefined) return
+      const posledne = objekt(await this.#db.citaj(['miestne'], (t) => t.daj('miestne', 'zaloha')))
+      if (posledne['id'] === id && this.teraz() - Number(posledne['cas']) < OVER_ZALOHU_PO) return
+      if (!(await jeZaloha(this.#v.p, id))) {
+        if (this.#udaje.zariadenia().length > 1) {
+          // Zálohu mohlo práve zrušiť iné zariadenie účtu (nový kód); o minútu to už budem vedieť.
+          await new Promise((s) => setTimeout(s, 60_000))
+          if (this.#zatvorene || this.#sukromny?.sync.stav !== 'synchronizovane' || this.#udaje.zachrana().id !== id) return
+          if (await jeZaloha(this.#v.p, id)) return
+        }
+        const kod = this.#udaje.rozbalKod(this.#z.ucet.koren)
+        if (kod === undefined || kluceZachrany(kod).id !== id) return
+        await nahrajZalohu(this.#v.p, kod, this.#z.ucet.identita, this.#z.ucet.koren)
+      }
+      await this.#db.zapis(['miestne'], (t) => t.uloz('miestne', { id, cas: this.teraz() }, 'zaloha'))
+    } finally {
+      this.#overujeZalohu = false
+    }
+  }
+
+  async #zmazUcet(): Promise<void> {
+    const r = this.#rodina
+    if (r?.stav !== undefined) {
+      if (r.stav.retaz.stav.clenovia.size === 1 && r.stav.mojaRola() === 'hlavny') await this.#zmazRodinu(r)
+      else await this.rodina.opusti({ kopia: false })
+    }
+    const s = this.#sukromny
+    if (s !== undefined) {
+      if (!s.sync.pripojena) throw new Chyba('offline')
+      const { id } = this.#udaje.zachrana()
+      if (id !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, id, this.#z.ucet.identita))
+      await s.sync.posliVyrok('zmaz_priestor', vyrokZmazPriestor(this.#z.ucet.identita, s.priestor.kontext.id, this.teraz()))
+    }
+    await this.#zmazZariadenie(undefined)
+  }
+
+  /** Zmaže zo zariadenia všetko. Len po overenom výroku o zablokovaní alebo na pokyn používateľa. */
+  async #zmazZariadenie(u: UdalostJadra | undefined): Promise<void> {
+    for (const x of this.#zlozky.values()) await x.sync.vypni()
+    await this.spravca.vyprazdni().catch(() => {})
+    for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.spravca.zabudni(r.priestor, r.dok)
+    // Najprv kľúče: aj keby mazanie databázy prerušil pád, k účtu sa už nikto nedostane.
+    await vyprazdniUschovu(this.#v.p.uschova)
+    await this.#db.zmazVsetko()
+    if (u !== undefined) this.#udalost(u)
+    await this.zatvor()
+  }
+
+  // ───────── Nastavenia ─────────
+
+  #vytvorNastavenia(): Nastavenia {
+    return {
+      ucet: this.#nastaveniaUctu,
+      upravUcet: (zmena) => this.#udaje.upravNastavenia(zmena),
+      nastavModul: (modul, zapnuty) => this.#udaje.nastavPriznak('moduly', modul, zapnuty),
+      oznacUvod: (modul) => this.#udaje.nastavPriznak('uvody', modul, true),
+      zariadenie: <T>(kluc: string, predvolene: T) => {
+        let h = this.#nastaveniaZariadenia.get(kluc)
+        if (h === undefined) {
+          const nova: Hodnota<unknown> = new Hodnota<unknown>(predvolene, false, () => {
+            void this.#db
+              .citaj(['miestne'], (t) => t.daj('miestne', `n:${kluc}`))
+              .then(
+                (v) => {
+                  if (!nova.nacitane()) nova.nastav(v === undefined ? predvolene : JSON.parse(String(v)))
+                },
+                () => nova.nastav(predvolene),
+              )
+          })
+          h = nova
+          this.#nastaveniaZariadenia.set(kluc, h)
+        }
+        return h as Hodnota<T>
+      },
+      nastavZariadenie: async (kluc, hodnota) => {
+        const text = JSON.stringify(hodnota)
+        if (text === undefined) throw new Chyba('neplatne', 'Hodnota sa nedá zapísať do JSON')
+        await this.#db.zapis(['miestne'], (t) => t.uloz('miestne', text, `n:${kluc}`))
+        this.#nastaveniaZariadenia.get(kluc)?.nastav(JSON.parse(text))
+      },
+    }
+  }
+
+  // ───────── Synchronizácia ─────────
+
+  #vytvorSynchronizaciu(): Synchronizacia {
+    return {
+      stav: this.#stavSync,
+      teraz: () => {
+        for (const x of this.#zlozky.values()) x.sync.teraz()
+      },
+      predPozadim: async () => {
+        await this.spravca.vyprazdni()
+        const vsetky = [...this.#zlozky.values()].map((x) => {
+          x.sync.hned()
+          return x.sync.pokoj()
+        })
+        await Promise.race([Promise.all(vsetky), new Promise((s) => setTimeout(s, 3000))])
+      },
+      udalosti: (prijemca) => {
+        this.#prijemcovia.add(prijemca)
+        const cakajuce = this.#cakajuceUdalosti
+        this.#cakajuceUdalosti = []
+        for (const u of cakajuce) prijemca(u)
+        return () => this.#prijemcovia.delete(prijemca)
+      },
+    }
+  }
+
+  #vypocitajStav(): StavSynchronizacie {
+    const zlozky = [...this.#zlozky.values()]
+    const stavy = new Set(zlozky.map((x) => x.sync.stav))
+    const poradie = ['chyba', 'stara_verzia', 'pozastavene', 'offline', 'synchronizuje'] as const
+    let caka = 0
+    for (const x of zlozky) {
+      for (const r of this.spravca.riadky.get(x.priestor.kontext.id)?.values() ?? []) if (r.spinavy || r.overNahrobok || r.hned_caka) caka++
+    }
+    const naposledy = zlozky.map((x) => x.sync.naposledy).filter((x) => x !== undefined)
+    return {
+      stav: zlozky.length === 0 ? 'offline' : (poradie.find((s) => stavy.has(s)) ?? 'synchronizovane'),
+      caka,
+      cakajucePrilohy: 0,
+      ...(naposledy.length === zlozky.length && naposledy.length > 0 ? { naposledy: Math.min(...naposledy) } : {}),
+      nezobrazitelneZmeny: zlozky.some((x) => x.prijimac.odlozenych('verzia') > 0),
+      plne: zlozky.some((x) => x.sync.plne),
+      prilohyNaServeri: false,
+      cakaNaKluc: zlozky.some((x) => x.sync.cakaNaKluc),
+    }
+  }
+
+  #prepocitajStav(): void {
+    this.#naplanuj('stav', () => {
+      const novy = this.#vypocitajStav()
+      if (JSON.stringify(novy) !== JSON.stringify(this.#stavSync.nahliadni())) this.#stavSync.nastav(novy)
+    })
+  }
+
+  /** Strop nových spojení jedného zariadenia s jedným priestorom (0002 §9). */
+  #smieSpojenie(id: IdHex): number | undefined {
+    const cas = this.teraz()
+    if (this.#nepripajatDo > cas) return this.#nepripajatDo
+    const casy = (this.#spojenia.get(id) ?? []).filter((c) => c > cas - DEN && c <= cas)
+    const zaHodinu = casy.filter((c) => c > cas - HODINA)
+    if (casy.length >= SPOJENI_ZA_DEN) return casy[0]! + DEN
+    if (zaHodinu.length >= SPOJENI_ZA_HODINU) return zaHodinu[0]! + HODINA
+    this.#spojenia.set(id, [...casy, cas])
+    // Počítadlo prežije reštart; zlyhanie zápisu spojeniu nebráni.
+    const ulozit = [...this.#spojenia]
+    void this.#db.zapis(['miestne'], (t) => t.uloz('miestne', ulozit, 'spojenia')).catch(() => {})
+    return undefined
+  }
+
+  #odlozSpojenia(cas: number): void {
+    this.#nepripajatDo = Math.max(this.#nepripajatDo, cas)
+    const hodnota = this.#nepripajatDo
+    void this.#db.zapis(['miestne'], (t) => t.uloz('miestne', hodnota, 'nepripajat-do')).catch(() => {})
+  }
+
+  // ───────── Rozhranie ─────────
+
+  get sukromny(): PriestorJadra | undefined {
+    return this.#sukromny?.priestor
+  }
+  priestor(id: IdPriestoru): Priestor | undefined {
+    return this.#zlozky.get(id)?.priestor
+  }
+  ja(_priestor: IdPriestoru): IdClena {
+    return this.#z.ucet.idClena
+  }
+
+  async zmazMiestne(priestor: IdPriestoru): Promise<void> {
+    const z = this.#zlozky.get(priestor)
+    if (z === undefined) throw new Chyba('nenajdene')
+    if (z.sync.riadok.zmazany === undefined) throw new Chyba('neplatne', 'Priestor nie je zmazaný')
+    if (z === this.#rodina) await this.#zabudniRodinu(z)
+    else await this.#zmazZariadenie(undefined)
+  }
+
+  async zatvor(): Promise<void> {
+    if (this.#zatvorene) return
+    if (typeof window !== 'undefined') window.removeEventListener('online', this.#online)
+    try {
+      await this.#v.parovanie.zrusVsetko()
+      for (const x of this.#zlozky.values()) await x.sync.vypni()
+      this.#zatvorene = true
+      if (!this.#db.zatvorena) await this.spravca.zatvorVsetko()
+    } finally {
+      this.#zatvorene = true
+      this.#db.zatvor()
+      this.#v.uvolni()
+    }
+  }
+
+  /** Priestor iného účtu, do ktorého sa pred prechodom naň skopírujú poznámky; nesynchronizuje sa. */
+  docasnyPriestor(ucet: KluceUctu): PriestorJadra {
+    const k: KontextPriestoru = {
+      ...this.#kontext(ucet.sukromny.id, 'sukromny', () => undefined),
+      ja: ucet.idClena,
+      semienko: (okruh) => (okruh === 0 ? ucet.sukromny.semienko : undefined),
+    }
+    const priestor: PriestorJadra = new PriestorJadra(k, this.#info(k, undefined, ''), (): PriestorJadra => priestor, { pocet: () => new Hodnota(0, true), pouzi: async () => {} })
+    this.#docasny = priestor
+    return priestor
+  }
+  #docasny: PriestorJadra | undefined
+
+  /** Vstup do rodiny s účtom, ktorý už v zariadení je. */
+  async vstupDoRodiny(rodina: ZaznamKlucenky, meno: string): Promise<void> {
+    if (this.#rodina !== undefined) throw new Chyba('bez_prava', 'Účet už v rodine je')
+    await this.#udaje.ulozKluce(rodina)
+    await this.#zosuladRodinu(undefined)
+    if (this.#profil.nahliadni().meno === '') await this.nastavMeno(meno)
+  }
+
+  /** Meno, ktoré nový člen zadal pri párovaní. */
+  nastavMeno(meno: string): Promise<void> {
+    return this.#udaje.upravProfil({ meno })
+  }
+
+  /** Po pripojení k inému účtu: toto jadro končí, obal otvorí nové. */
+  async ukonciPoZmeneUctu(): Promise<void> {
+    this.#udalost({ druh: 'ucet_zmeneny' })
+    await this.zatvor()
+  }
+
+  spusti(): this {
+    this.#sietZapnuta = true
+    this.zapniSiet()
+    for (const [priestor, x] of this.#zlozky) if (x.sync.riadok.zmazany !== undefined) this.#udalost({ druh: 'priestor_zmazany', priestor })
+    return this
+  }
+}
+
+const komuPatri = (r: RiadokDokumentu): string | undefined => {
+  const k = objekt(r.hlavicka)['komu']
+  return typeof k === 'string' ? k : undefined
+}
+
+/**
+ * Skopíruje obsah jedného okruhu do iného priestoru: dokumenty s náhodným Id ako nové, záznamy
+ * dokumentov s odvodeným Id do dokumentov rovnakého druhu v cieli (0001 §3 zásada 5, P6).
+ */
+export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra, okruh: CisloOkruhu): Promise<readonly Id[]> {
+  await zdroj.poznamky.zosity.kopirujDo(ciel.poznamky.zosity)
+  await zdroj.poznamky.stitky.kopirujDo(ciel.poznamky.stitky)
+  await zdroj.zoznamy.kopirujNakupDo(ciel.zoznamy)
+  const { spravca, id } = zdroj.kontext
+  const nove: Id[] = []
+  const predvoleny = zdroj.zoznamy.hlavicky.predvolenyKam.dok
+  const cielovyPredvoleny = ciel.zoznamy.hlavicky.predvolenyKam.dok
+  for (const r of [...(spravca.riadky.get(id)?.values() ?? [])]) {
+    if (r.okruh !== okruh || r.zmazaneTrvalo || r.hlavicka === undefined || objekt(r.hlavicka)['zmazane'] !== undefined) continue
+    if (r.dok === predvoleny) await zdroj.zoznamy.hlavicky.vlozPolozkyDo(predvoleny, ciel.zoznamy.hlavicky, cielovyPredvoleny)
+    else if (r.druh === 'poznamka') nove.push(await zdroj.poznamky.kopiruj(r.dok, ciel.kontext, 0))
+    else if (r.druh === 'zoznam') nove.push(await zdroj.zoznamy.hlavicky.kopiruj(r.dok, ciel.kontext, 0))
+  }
+  return nove
+}
+

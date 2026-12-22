@@ -1,0 +1,579 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Skupina P z docs/testy-jadra.md: účet, párovanie, záchranný kód, zablokovanie.
+
+import { bajtyNaText, naB64, naHex, zB64, type SpravaServera } from '@poznamkovnik/protokol'
+import { describe, expect, test } from 'vitest'
+import { Chyba } from '../src/chyby'
+import type { Jadro, Parovanie } from '../src/rozhranie'
+import { kluceUctu, noveKluceZariadenia } from '../src/sifrovanie/kluce'
+import { KanalParovania, dekodujQr, kodujQr, novyObsahQr } from '../src/sifrovanie/parovanie'
+import { nahodne } from '../src/sifrovanie/primitiva'
+import { vyrokZablokuj, vyrokZmazPriestor } from '../src/sifrovanie/vyroky'
+import { kodNaText, novyKod } from '../src/sifrovanie/zachrana'
+import { nacitajJson } from '../src/ulozisko/uschova'
+import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { nazvy, polozky, rodina, rodinny, sukromny } from './pomocky/scenare'
+import { type Ramec, ServerVPamati } from './pomocky/server'
+import { dokonciParovanie, naKrok, sparuj, spojQr, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
+
+simulovanyCas()
+
+async function ucet(s = new ServerVPamati(), meno = 'A'): Promise<{ s: ServerVPamati; a: Zariadenie }> {
+  const a = new Zariadenie(meno, s)
+  await a.novyUcet('Mama')
+  await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'poznámka A', text: 'obsah' }))
+  await zosynchronizovane(a)
+  return { s, a }
+}
+const mena = async (z: Zariadenie): Promise<string[]> => (await pockaj(sukromny(z).poznamky.hlavicky.pripravene())).map((x) => x.nazov).sort()
+
+/** Žiadne z tajomstiev zariadenia nie je v zachytenej sieti ani ako hex, ani ako base64url. */
+function bezTajomstiev(s: ServerVPamati, a: Zariadenie, od = 0): void {
+  const { ucet: u } = a.jadro.toto
+  const tajomstva = [u.koren, u.sukromny.kluc, u.sukromny.semienko]
+  const rodina = a.jadro.zlozkaRodiny?.stav?.kluce.okruhy
+  for (const o of [rodina?.[0], rodina?.[1]]) if (o !== undefined) tajomstva.push(o.semienko, ...o.kluce.map((k) => Uint8Array.from(k.kluc)))
+  const siet = s.ramce.slice(od).map((r) => (typeof r.data === 'string' ? r.data : naHex(r.data))).join('|')
+  const texty = s.ramce.slice(od).map((r) => (typeof r.data === 'string' ? r.data : new TextDecoder().decode(r.data))).join('|')
+  for (const t of tajomstva) {
+    expect(siet).not.toContain(naHex(t))
+    expect(texty).not.toContain(naB64(t))
+  }
+}
+
+describe('párovanie a záchrana', () => {
+  test('P1 párovanie v oboch smeroch', async () => {
+    for (const snima of ['nove', 'stare'] as const) {
+      const { s, a } = await ucet()
+      const b = new Zariadenie('B', s)
+      await sparuj(a, b, snima)
+      await zosynchronizovane(a, b)
+      expect(await stav(b)).toEqual(await stav(a))
+      expect(await mena(b)).toEqual(['poznámka A'])
+      await posun(12_000)
+      expect(a.udalost('nove_zariadenie').map((u) => u.zariadenie.nazov)).toEqual(['B'])
+      expect(b.udalost('nove_zariadenie')).toEqual([])
+      expect(b.jadro.ucet.zariadenia.hodnota().map((z) => [z.nazov, z.totoZariadenie]).sort()).toEqual([['A', false], ['B', true]])
+      // Záchranný kód poznajú obe zariadenia.
+      expect(await pockaj(b.jadro.ucet.zachrannyKod())).toBe(await pockaj(a.jadro.ucet.zachrannyKod()))
+      bezTajomstiev(s, a)
+    }
+  })
+
+  test('P2 útočník na serveri: zmena, zahodenie, zdvojenie, cudzia správa', async () => {
+    const { s, a } = await ucet()
+    const pokus = async (uprav: (r: Ramec, poradie: number) => Ramec['data'][] | undefined, smieVzniknut = false): Promise<string> => {
+      const n = new Zariadenie(`N${Math.floor(performance.now() * 1000)}`, s)
+      const z = await n.zaciatok()
+      let poradie = 0
+      s.filter = (r) => {
+        if (!r.url.includes('/k/') || r.smer !== 'na_server' || typeof r.data === 'string') return undefined
+        const data = uprav(r, poradie++)
+        return data === undefined ? undefined : { data }
+      }
+      const { odovzdava, prijima, dokoncene } = await spojQr(a, z, 'zariadenie', { kto: 'moje' })
+      const priebeh = (async () => {
+        await dokonciParovanie(odovzdava, prijima)
+        n.prevezmi(await dokoncene)
+      })()
+      let vysledok = 'dobre'
+      await pockaj(priebeh, 400_000).catch(() => (vysledok = 'zlyhalo'))
+      s.filter = undefined
+      await Promise.all([odovzdava.zrus(), prijima.zrus()])
+      if (vysledok === 'dobre') {
+        await zosynchronizovane(a, n)
+        expect(await stav(n)).toEqual(await stav(a))
+        await pockaj(n.jadro.zatvor())
+      } else if (!smieVzniknut) {
+        expect(n.uschova.obsah.has('zariadenie')).toBe(false)
+      }
+      return vysledok
+    }
+    expect(await pokus(() => undefined)).toBe('dobre')
+    // Päť správ párovania: záväzok, číslo, odhalenie, súhlas, tajomstvá (a potvrdenie).
+    for (let k = 0; k < 5; k++) {
+      const zmen = (r: Ramec, i: number): Ramec['data'][] | undefined => {
+        if (i !== k) return undefined
+        const b = Uint8Array.from(r.data as Uint8Array)
+        b[30]! ^= 1
+        return [b]
+      }
+      expect(await pokus(zmen), `zmenený bajt v správe ${k}`).toBe('zlyhalo')
+      expect(await pokus((_, i) => (i === k ? [] : undefined)), `zahodená správa ${k}`).toBe('zlyhalo')
+      const zdvojena = await pokus((r, i) => (i === k ? [r.data, r.data] : undefined), true)
+      // Zdvojená správa prerušenie len oneskorí: tajomstvá dostalo pravé zariadenie po opísaní kódu.
+      expect(['dobre', 'zlyhalo']).toContain(zdvojena)
+    }
+    // Správa z iného párovania.
+    const cudzia = new KanalParovania(novyObsahQr('zariadenie'), 'snima').zasifruj({ typ: 'suhlas' })
+    expect(await pokus((r, i) => (i === 3 ? [cudzia] : undefined))).toBe('zlyhalo')
+    bezTajomstiev(s, a)
+  }, 120_000)
+
+  test('P2 kto pozná T aj celý záznam, tajomstvá neotvorí; vymenená prvá správa nesedí so záväzkom', async () => {
+    const { s, a } = await ucet()
+    const b = new Zariadenie('B', s)
+    const od = s.ramce.length
+    const z = await b.zaciatok()
+    const { odovzdava, prijima, dokoncene } = await spojQr(a, z, 'zariadenie', { kto: 'moje' })
+    const q = dekodujQr(odovzdava.qr!)!
+    await dokonciParovanie(odovzdava, prijima)
+    b.prevezmi(await pockaj(dokoncene))
+    // Útočník s T si prečíta celý rozhovor…
+    const spravy: Record<string, unknown>[] = []
+    const kanaly = { A: new KanalParovania(q, 'snima'), B: new KanalParovania(q, 'ukazuje') }
+    for (const r of s.ramce.slice(od)) {
+      if (r.url.includes('/k/') && r.smer === 'na_server' && typeof r.data !== 'string') spravy.push(kanaly[r.kto as 'A' | 'B'].otvor(r.data))
+    }
+    expect(spravy.map((m) => m['typ'])).toEqual(['zavazok', 'cislo', 'odhalenie', 'suhlas', 'tajomstva', 'hotovo'])
+    const cely = JSON.stringify(spravy)
+    const { koren } = a.jadro.toto.ucet
+    expect(cely).not.toContain(naB64(koren))
+    expect(cely).not.toContain(naHex(koren))
+    // …ale zapečatený obsah bez kľúča nového zariadenia neotvorí ani po rozbalení base64.
+    const pecat = zB64(String(spravy[4]!['zapecatene']))
+    expect(naHex(pecat)).not.toContain(naHex(koren))
+    expect(() => bajtyNaText(pecat)).toThrow()
+
+    // Útočník s T a serverom: zahodí pravé odhalenie a pošle číslo, ktoré si vybral až po r_u.
+    const c = new Zariadenie('C', s)
+    const zc = await c.zaciatok()
+    const ukazuje = await pockaj(a.jadro.ucet.ukazQr('zariadenie'))
+    const qc = dekodujQr(ukazuje.qr!)!
+    s.filter = (r) => {
+      if (!r.url.includes('/k/') || r.kto !== 'C' || r.smer !== 'na_server' || typeof r.data === 'string') return undefined
+      const k = new KanalParovania(qc, 'snima')
+      k.zasifruj({})
+      return poradie++ === 1 ? { data: [k.zasifruj({ typ: 'odhalenie', cislo: naB64(nahodne(32)) })] } : undefined
+    }
+    let poradie = 0
+    await pockaj(zc.prijmiQr(ukazuje.qr!, 'zariadenie', { kto: 'moje' }))
+    await kym(() => ukazuje.stav.hodnota().krok === 'zlyhalo', 'odmietnutie záväzku')
+    expect(ukazuje.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'neplatne' })
+  })
+
+  test('P3 QR kód platí 5 minút a na jedno použitie, aj keď server platnosť nestráži', async () => {
+    const { s, a } = await ucet()
+    s.ignorujPlatnostSchranky = true
+    const p = await pockaj(a.jadro.ucet.ukazQr('zariadenie'))
+    await posun(5 * 60_000 + 100, 5000)
+    expect(p.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'vyprsane' })
+    const b = new Zariadenie('B', s)
+    const z = await b.zaciatok()
+    const neskoro = await pockaj(z.prijmiQr(p.qr!, 'zariadenie', { kto: 'moje' }))
+    await posun(6 * 60_000, 5000)
+    expect(neskoro.parovanie.stav.hodnota().krok).toBe('zlyhalo')
+    await expect(pockaj(neskoro.dokoncene)).rejects.toBeInstanceOf(Chyba)
+    // Použitý kód.
+    await pockaj(b.druheOkno()).catch(() => {})
+    const p2 = await pockaj(a.jadro.ucet.ukazQr('zariadenie'))
+    const prve = await pockaj(z.prijmiQr(p2.qr!, 'zariadenie', { kto: 'moje' }))
+    await dokonciParovanie(p2, prve.parovanie)
+    b.prevezmi(await pockaj(prve.dokoncene))
+    const c = new Zariadenie('C', s)
+    const druhe = await pockaj((await c.zaciatok()).prijmiQr(p2.qr!, 'zariadenie', { kto: 'moje' }))
+    await kym(() => druhe.parovanie.stav.hodnota().krok === 'zlyhalo', 'odmietnutie druhého použitia', 400_000)
+    expect(c.uschova.obsah.size).toBe(0)
+  })
+
+  test('P4 bez potvrdenia a správneho kódu sa nič neodovzdá, v oboch smeroch', async () => {
+    for (const snima of ['nove', 'stare'] as const) {
+      const { s, a } = await ucet()
+      const od = s.ramce.length
+      const spravParovania = (): number => s.ramce.slice(od).filter((r) => r.kto === 'A' && r.url.includes('/k/') && r.smer === 'na_server' && typeof r.data !== 'string').length
+      const zacni = async (meno: string): Promise<{ odovzdava: Parovanie; prijima: Parovanie; dokoncene: Promise<Jadro>; n: Zariadenie }> => {
+        const n = new Zariadenie(meno, s)
+        const x = await spojQr(a, await n.zaciatok(), 'zariadenie', { kto: 'moje' }, snima)
+        await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+        await naKrok(x.prijima, 'caka_na_potvrdenie')
+        await pockaj(x.prijima.potvrd())
+        return { ...x, n }
+      }
+      const uvod = snima === 'nove' ? 1 : 2
+      // (a) nepotvrdí
+      const x = await zacni('B')
+      expect(x.odovzdava.stav.hodnota()).toMatchObject({ trebaOpisat: true, odovzdava: 'cely_ucet', popis: 'B' })
+      expect((x.odovzdava.stav.hodnota() as { kontrolnyKod?: string }).kontrolnyKod).toBeUndefined()
+      await posun(6 * 60_000, 5000)
+      expect(x.odovzdava.stav.hodnota().krok).toBe('zlyhalo')
+      expect(spravParovania()).toBe(uvod)
+      expect(x.n.uschova.obsah.size).toBe(0)
+      // (b) potvrdí bez kódu, (c) trikrát zlý kód
+      const y = await zacni('C')
+      await expect(pockaj(y.odovzdava.potvrd())).rejects.toMatchObject({ kod: 'neplatne' })
+      await expect(pockaj(y.odovzdava.potvrd({ bezZlucenia: true }))).rejects.toMatchObject({ kod: 'neplatne' })
+      const spravny = (y.prijima.stav.hodnota() as { krok: string }).krok
+      expect(spravny).toBe('prenasa_sa')
+      for (let i = 0; i < 3; i++) {
+        expect(y.odovzdava.stav.hodnota().krok).toBe('caka_na_potvrdenie')
+        await expect(pockaj(y.odovzdava.potvrd({ kod: '12345' }))).rejects.toMatchObject({ kod: 'neplatne' })
+      }
+      expect(y.odovzdava.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'neplatne' })
+      await posun(2000)
+      expect(spravParovania()).toBe(2 * uvod)
+      expect(y.n.uschova.obsah.size).toBe(0)
+      bezTajomstiev(s, a)
+    }
+  })
+
+  test('P5 kód na iný účel a cudzí text sa odmietnu skôr, než sa čokoľvek pošle', async () => {
+    const { s, a } = await ucet()
+    await pockaj(a.jadro.rodina.zaloz('R'))
+    await zosynchronizovane(a)
+    const b = new Zariadenie('B', s)
+    const z = await b.zaciatok()
+    const od = s.ramce.length
+    const zar = kodujQr(novyObsahQr('zariadenie'))
+    const clen = kodujQr(novyObsahQr('clen'))
+    const zle: (() => Promise<unknown>)[] = [
+      () => a.jadro.ucet.prijmiQr(zar, 'clen'),
+      () => a.jadro.ucet.prijmiQr(clen, 'zariadenie'),
+      () => z.prijmiQr(zar, 'clen', { kto: 'clen', meno: 'x', rola: 'dieta' }),
+      () => z.prijmiQr(clen, 'zariadenie', { kto: 'moje' }),
+      () => z.prijmiQr(clen, 'clen', { kto: 'moje' }),
+      () => a.jadro.ucet.prijmiQr('https://priklad.invalid/PN1:abc', 'zariadenie'),
+      () => a.jadro.ucet.prijmiQr(`${zar}A`, 'zariadenie'),
+      () => a.jadro.ucet.prijmiQr('PN1:', 'zariadenie'),
+    ]
+    for (const f of zle) await expect(pockaj(f())).rejects.toMatchObject({ kod: 'neplatne' })
+    await posun(1000)
+    expect(s.ramce.slice(od).filter((r) => r.url.includes('/k/'))).toEqual([])
+  })
+
+  test('P6 odfotený QR „Pridať člena“: útočník sa pripojí prvý, kód z pravého telefónu nesedí', async () => {
+    const { s, a } = await ucet()
+    await pockaj(a.jadro.rodina.zaloz('R'))
+    await zosynchronizovane(a)
+    const p = await pockaj(a.jadro.ucet.ukazQr('clen'))
+    const utocnik = new Zariadenie('U', s)
+    const u = await pockaj((await utocnik.zaciatok()).prijmiQr(p.qr!, 'clen', { kto: 'clen', meno: 'Peter', rola: 'dospely' }))
+    await naKrok(p, 'caka_na_potvrdenie')
+    expect(p.stav.hodnota()).toMatchObject({ popis: 'Peter', odovzdava: 'rodinu_aj_dospelych', trebaOpisat: true })
+    // Pravý Petrov telefón sa k použitému kódu už nepripojí; jeho kód by bol iný.
+    const pravy = new Zariadenie('P', s)
+    const q = await pockaj((await pravy.zaciatok()).prijmiQr(p.qr!, 'clen', { kto: 'clen', meno: 'Peter', rola: 'dospely' }))
+    await kym(() => q.parovanie.stav.hodnota().krok === 'zlyhalo', 'obsadená schránka')
+    const utocnikov = (u.parovanie.stav.hodnota() as { kontrolnyKod: string }).kontrolnyKod
+    const iny = utocnikov === '111111' ? '222222' : '111111'
+    for (let i = 0; i < 3; i++) await expect(pockaj(p.potvrd({ kod: iny }))).rejects.toMatchObject({ kod: 'neplatne' })
+    expect(p.stav.hodnota().krok).toBe('zlyhalo')
+    expect(utocnik.uschova.obsah.size).toBe(0)
+    expect(a.jadro.zlozkaRodiny!.stav!.retaz.n).toBe(0)
+    bezTajomstiev(s, a)
+  })
+
+  test('P7 obnova záchranným kódom na čistom zariadení', async () => {
+    const { s, a, b } = await rodina({ b: 'dospely' })
+    const a2 = new Zariadenie('A2', s)
+    await sparuj(a, a2)
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'súkromná' }))
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'rodinná' }, { okruh: 'dospeli' }))
+    await zosynchronizovane(a, a2, b)
+    await posun(15_000)
+    a.udalosti.length = a2.udalosti.length = 0
+    const kod = await pockaj(a.jadro.ucet.zachrannyKod())
+    const n = new Zariadenie('Nový telefón', s)
+    n.prevezmi(await pockaj((await n.zaciatok()).obnovZKodu(kod.toLowerCase().replaceAll('-', ' '))))
+    await kym(() => n.jadro.rodina.priestor.hodnota() !== undefined, 'rodina z kľúčenky')
+    await zosynchronizovane(a, a2, b, n)
+    expect(await stav(n)).toEqual(await stav(a))
+    expect((await pockaj(rodinny(n).poznamky.hlavicky.pripravene())).map((x) => x.nazov)).toEqual(['rodinná'])
+    await posun(12_000)
+    for (const z of [a, a2]) expect(z.udalost('nove_zariadenie').map((u) => u.zariadenie.nazov)).toEqual(['Nový telefón'])
+    expect(await pockaj(n.jadro.ucet.zachrannyKod())).toBe(kod)
+    expect(n.jadro.ucet.kodJeOdlozeny.hodnota()).toBe(false)
+  })
+
+  test('P8 nesprávny kód alebo zlá záloha: žiadny účet nevznikne', async () => {
+    const { s, a } = await ucet()
+    const { a: iny } = await ucet(s, 'I')
+    const kod = await pockaj(a.jadro.ucet.zachrannyKod())
+    const n = new Zariadenie('N', s)
+    const z = await n.zaciatok()
+    const preklep = kod.slice(0, -1) + (kod.endsWith('0') ? '1' : '0')
+    await expect(pockaj(z.obnovZKodu(preklep))).rejects.toMatchObject({ kod: 'neplatne' })
+    await expect(pockaj(z.obnovZKodu(kodNaText(novyKod())))).rejects.toMatchObject({ kod: 'neplatne' })
+    const mojaZ = a.jadro.udaje.zachrana().id!
+    const cudziaZ = iny.jadro.udaje.zachrana().id!
+    const dobra = s.zalohy.get(mojaZ)!
+    // Server vráti cudziu, zmenenú, skrátenú a žiadnu zálohu.
+    const zmenena = Uint8Array.from(dobra.data)
+    zmenena[40]! ^= 1
+    for (const data of [s.zalohy.get(cudziaZ)!.data, zmenena, dobra.data.slice(0, 20), new Uint8Array()]) {
+      s.zalohy.set(mojaZ, { ...dobra, data })
+      await expect(pockaj(z.obnovZKodu(kod))).rejects.toMatchObject({ kod: 'neplatne' })
+    }
+    s.offline.add('N')
+    await expect(pockaj(z.obnovZKodu(kod))).rejects.toMatchObject({ kod: 'offline' })
+    expect(n.uschova.obsah.size).toBe(0)
+    // So správnou zálohou to na tom istom zariadení prejde.
+    s.offline.delete('N')
+    s.zalohy.set(mojaZ, dobra)
+    n.prevezmi(await pockaj(z.obnovZKodu(kod)))
+    expect(n.jadro.toto.ucet.idClena).toBe(a.jadro.toto.ucet.idClena)
+  })
+
+  test('P9 nový záchranný kód zneplatní starý; prepis bez podpisu neprejde', async () => {
+    const { s, a } = await ucet()
+    const b = new Zariadenie('B', s)
+    await sparuj(a, b)
+    const stary = await pockaj(a.jadro.ucet.zachrannyKod())
+    await pockaj(a.jadro.ucet.potvrdOdlozenieKodu())
+    expect(a.jadro.ucet.kodJeOdlozeny.hodnota()).toBe(true)
+    const novy = await pockaj(a.jadro.ucet.novyZachrannyKod())
+    expect(novy).not.toBe(stary)
+    await dobehni()
+    expect(a.jadro.ucet.kodJeOdlozeny.hodnota()).toBe(false)
+    await zosynchronizovane(a, b)
+    // Druhé zariadenie ukazuje nový kód, hoci v úschove má starý.
+    expect(await pockaj(b.jadro.ucet.zachrannyKod())).toBe(novy)
+    const n = new Zariadenie('N', s)
+    const z = await n.zaciatok()
+    await expect(pockaj(z.obnovZKodu(stary))).rejects.toMatchObject({ kod: 'neplatne' })
+    // Nepodpísaný a cudzo podpísaný prepis server odmietne.
+    const { podpisanyPrepis } = await import('../src/sifrovanie/zachrana')
+    const id = a.jadro.udaje.zachrana().id!
+    const url = `https://sync.test.invalid/k/z:${id}`
+    const cudzia = kluceUctu(nahodne(32)).identita
+    expect((await s.fetch('U', url, { method: 'PUT', body: podpisanyPrepis(id, cudzia, new Uint8Array(3), Date.now() + 1000) })).status).toBe(403)
+    const prepis = podpisanyPrepis(id, a.jadro.toto.ucet.identita, new Uint8Array(3), Date.now() + 1000)
+    prepis[60]! ^= 1
+    expect((await s.fetch('U', url, { method: 'PUT', body: prepis })).status).toBe(403)
+    n.prevezmi(await pockaj(z.obnovZKodu(novy)))
+    expect(n.jadro.toto.ucet.idClena).toBe(a.jadro.toto.ucet.idClena)
+  })
+
+  test('záloha, ktorú server stratil, sa do týždňa nahrá znova', async () => {
+    const { s, a } = await ucet()
+    expect(s.zalohy.size).toBe(1)
+    s.zalohy.clear()
+    await posun(3 * 86_400_000, 600_000)
+    s.pretrhni('A')
+    await zosynchronizovane(a)
+    expect(s.zalohy.size).toBe(0)
+    await posun(5 * 86_400_000, 600_000)
+    s.pretrhni('A')
+    await zosynchronizovane(a)
+    await kym(() => s.zalohy.size === 1, 'nová záloha')
+  })
+
+  test('P10 prvé spustenie offline', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    await a.novyUcet('Mama')
+    for (let i = 0; i < 10; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `p${i}` }))
+    expect(s.priestory.size).toBe(0)
+    await a.restart()
+    a.zapniSiet()
+    await zosynchronizovane(a)
+    await kym(() => s.zalohy.size === 1, 'záchranná záloha')
+    const b = new Zariadenie('B', s)
+    await sparuj(a, b)
+    await zosynchronizovane(a, b)
+    expect(await mena(b)).toHaveLength(10)
+  })
+
+  test('P11 zablokovanie s dôkazom zmaže zariadenie', async () => {
+    const { s, a } = await ucet()
+    const b = new Zariadenie('B', s)
+    const c = new Zariadenie('C', s)
+    await sparuj(a, b)
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c)
+    const idB = b.jadro.toto.kluce.id
+    const idC = c.jadro.toto.kluce.id
+    // B je práve pripojené, C sa pripojí neskôr.
+    c.vypniSiet()
+    await pockaj(a.jadro.ucet.zablokujZariadenie(idB))
+    await pockaj(a.jadro.ucet.zablokujZariadenie(idC))
+    for (const z of [b, c]) {
+      if (z === c) c.zapniSiet()
+      await kym(() => z.udalost('zablokovane').length === 1, 'zablokovanie')
+      await dobehni(40)
+      expect(z.uschova.obsah.size).toBe(0)
+      const s2 = await pockaj(z.otvor())
+      expect(s2.stav).toBe('prazdne')
+    }
+    expect(a.jadro.ucet.zariadenia.hodnota().filter((z) => z.zablokovane !== undefined).map((z) => z.nazov).sort()).toEqual(['B', 'C'])
+    expect(await mena(a)).toEqual(['poznámka A'])
+    await expect(pockaj(a.jadro.ucet.zablokujZariadenie(a.jadro.toto.kluce.id))).rejects.toMatchObject({ kod: 'neplatne' })
+  })
+
+  test('P12 bez platného dôkazu sa nič nezmaže', async () => {
+    const { s, a, b, r } = await rodina({ b: 'dospely' })
+    await pockaj(sukromny(b).poznamky.vytvor({ nazov: 'b1' }))
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'b2' }))
+    await zosynchronizovane(a, b)
+    const mojId = b.jadro.toto.kluce.id
+    const { identita } = b.jadro.toto.ucet
+    const cudzia = kluceUctu(nahodne(32)).identita
+    const sukr = sukromny(b).kontext.id
+    const klamstva: { m: (p: string) => SpravaServera }[] = [
+      { m: () => ({ typ: 'chyba', kod: 'zablokovane' }) },
+      { m: () => ({ typ: 'chyba', kod: 'zablokovane', vyrok: vyrokZablokuj(cudzia, mojId, 5) }) },
+      { m: () => ({ typ: 'chyba', kod: 'zablokovane', vyrok: vyrokZablokuj(identita, noveKluceZariadenia().id, 5) }) },
+      { m: () => ({ typ: 'chyba', kod: 'zablokovane', vyrok: vyrokZablokuj(a.jadro.toto.ucet.identita, mojId, 5) }) },
+      { m: () => ({ typ: 'chyba', kod: 'zmazany_priestor' }) },
+      { m: (p) => ({ typ: 'chyba', kod: 'zmazany_priestor', vyrok: vyrokZmazPriestor(cudzia, p, 5) }) },
+      { m: (p) => ({ typ: 'chyba', kod: 'zmazany_priestor', vyrok: vyrokZmazPriestor(identita, p === sukr ? r : sukr, 5) }) },
+      // Hlavný účet, ale rodina má aj iných členov.
+      { m: (p) => ({ typ: 'chyba', kod: 'zmazany_priestor', vyrok: vyrokZmazPriestor(p === r ? a.jadro.toto.ucet.identita : cudzia, p, 5) }) },
+      { m: () => ({ typ: 'chyba', kod: 'neznamy_clen', na: 'ahoj' }) },
+    ]
+    const pred = await stav(b)
+    const uschova = JSON.stringify([...b.uschova.obsah].map(([k, h]) => [k, naHex(h)]))
+    for (const [i, k] of klamstva.entries()) {
+      b.udalosti.length = 0
+      s.upravSpravu = (m, p, komu) => (komu.kto === 'b' && (m.typ === 'vyzva' || m.typ === 'vitaj') ? k.m(p.id) : m)
+      s.pretrhni('b')
+      await posun(20_000, 200)
+      expect(b.stavSync.stav, `klamstvo ${i}`).toBe('chyba')
+      expect(b.udalost('podozrivy_server').length, `klamstvo ${i}`).toBeGreaterThan(0)
+      for (const d of ['zablokovane', 'priestor_zmazany', 'odobrali_ma'] as const) expect(b.udalost(d)).toEqual([])
+      expect(await stav(b)).toEqual(pred)
+      expect(JSON.stringify([...b.uschova.obsah].map(([x, h]) => [x, naHex(h)]))).toBe(uschova)
+      s.upravSpravu = undefined
+      s.pretrhni('b')
+      await posun(3_600_000, 60_000)
+      await zosynchronizovane(b)
+    }
+    // „zmazany“ pri každom dokumente.
+    b.udalosti.length = 0
+    s.upravSpravu = (m, _p, komu) => (komu.kto === 'b' && m.typ === 'prijate' ? { ...m, stopa: null, vysledky: m.vysledky.map((v) => ({ dok: v.dok, kod: 'zmazany' as const })) } : m)
+    for (const x of await pockaj(sukromny(b).poznamky.hlavicky.pripravene())) await pockaj(sukromny(b).poznamky.uprav(x.id, { farba: 2 }))
+    const pred2 = await stav(b)
+    await posun(30_000)
+    expect(b.stavSync.stav).toBe('chyba')
+    expect(b.udalost('podozrivy_server').length).toBeGreaterThan(0)
+    expect(await stav(b)).toEqual(pred2)
+    s.upravSpravu = undefined
+    s.pretrhni('b')
+    await zosynchronizovane(b)
+  }, 60_000)
+
+  test('P14 zariadenie s účtom sa pripojí k inému účtu a prinesie poznámky', async () => {
+    const { s, a } = await ucet()
+    const pc = new Zariadenie('PC', s)
+    await pc.novyUcet()
+    for (let i = 0; i < 5; i++) await pockaj(sukromny(pc).poznamky.vytvor({ nazov: `pc ${i}`, text: `text ${i}` }))
+    await zosynchronizovane(a, pc)
+    const staryKoren = naB64(pc.jadro.toto.ucet.koren)
+    const { odovzdava, prijima, dokoncene } = await spojQr(a, pc.jadro.ucet.pripojInam(), 'zariadenie', { kto: 'moje' })
+    const p = await naKrok(prijima, 'caka_na_potvrdenie')
+    const o = await naKrok(odovzdava, 'caka_na_potvrdenie')
+    expect(p).toMatchObject({ popis: 'Mama', trebaOpisat: true, zluciDoterajsiUcet: true })
+    expect(p.kontrolnyKod).not.toBe(o.kontrolnyKod)
+    await pockaj(prijima.potvrd({ kod: o.kontrolnyKod! }))
+    await pockaj(odovzdava.potvrd({ kod: p.kontrolnyKod! }))
+    await naKrok(prijima, 'hotovo')
+    await pockaj(dokoncene)
+    await kym(() => pc.udalost('ucet_zmeneny').length === 1, 'udalosť')
+    await pc.znova()
+    await zosynchronizovane(a, pc)
+    const vsetky = ['pc 0', 'pc 1', 'pc 2', 'pc 3', 'pc 4', 'poznámka A']
+    expect(await mena(a)).toEqual(vsetky)
+    expect(await mena(pc)).toEqual(vsetky)
+    expect(await stav(pc, { priestor: sukromny(a).kontext.id })).toEqual(await stav(a))
+    expect((await nacitajJson<{ koren: string }>(pc.uschova, 'stary_ucet'))!.koren).toBe(staryKoren)
+    for (const x of await pockaj(sukromny(a).poznamky.hlavicky.pripravene())) expect(x.vytvoril).toBe(a.jadro.toto.ucet.idClena)
+    // Druhý prípad: účet v rodine sa inam nepripojí, kým z nej neodíde.
+    const r = new Zariadenie('R', s)
+    await r.novyUcet()
+    await pockaj(r.jadro.rodina.zaloz('iná'))
+    expect(() => r.jadro.ucet.pripojInam()).toThrowError(expect.objectContaining({ kod: 'bez_prava' }))
+  })
+
+  test('P15 prijímajúca strana s účtom: bez opísania kódu nič neopustí zariadenie', async () => {
+    const { s, a } = await ucet()
+    const pc = new Zariadenie('PC', s)
+    await pc.novyUcet()
+    for (let i = 0; i < 5; i++) await pockaj(sukromny(pc).poznamky.vytvor({ nazov: `KANARIK ${i}` }))
+    await zosynchronizovane(a, pc)
+    const stary = pc.jadro.toto.ucet.idClena
+    const zacni = async () => {
+      const x = await spojQr(a, pc.jadro.ucet.pripojInam(), 'zariadenie', { kto: 'moje' })
+      const p = await naKrok(x.prijima, 'caka_na_potvrdenie')
+      const o = await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+      await pockaj(x.odovzdava.potvrd({ kod: p.kontrolnyKod! }))
+      return { ...x, o }
+    }
+    // (a) potvrdí bez kódu, (b) opíše zle
+    for (const kod of [undefined, '000000']) {
+      const x = await zacni()
+      await expect(pockaj(x.prijima.potvrd(kod === undefined ? {} : { kod }))).rejects.toMatchObject({ kod: 'neplatne' })
+      await posun(3000)
+      await pockaj(x.prijima.zrus())
+      await posun(3000)
+      expect(pc.jadro.toto.ucet.idClena).toBe(stary)
+      expect(pc.udalost('ucet_zmeneny')).toEqual([])
+      expect(await mena(a)).toEqual(['poznámka A'])
+    }
+    // (c) začne odznova: pripojí sa bez kopírovania
+    const c = await zacni()
+    await pockaj(c.prijima.potvrd({ bezZlucenia: true }))
+    await pockaj(c.dokoncene)
+    await pc.znova()
+    await zosynchronizovane(a, pc)
+    expect(await mena(a)).toEqual(['poznámka A'])
+    expect(await mena(pc)).toEqual(['poznámka A'])
+    expect((await nacitajJson<{ koren: string }>(pc.uschova, 'stary_ucet'))!.koren).toBeTypeOf('string')
+    expect(pc.jadro.toto.ucet.idClena).toBe(a.jadro.toto.ucet.idClena)
+    // Rovnaké roly: obe odovzdávajú, obe prijímajú.
+    const b = await ucet(s, 'B')
+    const qr = await pockaj(a.jadro.ucet.ukazQr('zariadenie'))
+    const druha = await pockaj(b.a.jadro.ucet.prijmiQr(qr.qr!, 'zariadenie'))
+    await kym(() => qr.stav.hodnota().krok === 'zlyhalo' && druha.stav.hodnota().krok === 'zlyhalo', 'rovnaké roly')
+    expect(qr.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'neplatne' })
+    const [n1, n2] = [new Zariadenie('N1', s), new Zariadenie('N2', s)]
+    const x1 = await pockaj((await n1.zaciatok()).ukazQr({ kto: 'moje' }))
+    const x2 = await pockaj((await n2.zaciatok()).prijmiQr(x1.parovanie.qr!, 'zariadenie', { kto: 'moje' }))
+    await kym(() => x1.parovanie.stav.hodnota().krok === 'zlyhalo' && x2.parovanie.stav.hodnota().krok === 'zlyhalo', 'rovnaké roly')
+    expect(x1.parovanie.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'neplatne' })
+  })
+
+  test('P16 zlúčenie účtov: predvolené veci sú raz, vlastné od oboch', async () => {
+    const { s, a } = await ucet()
+    const pc = new Zariadenie('PC', s)
+    await pc.novyUcet('PC')
+    for (const [z, m] of [[a, 'a'], [pc, 'pc']] as const) {
+      const j = z.jadro
+      await pockaj(sukromny(z).poznamky.zosity.pridaj({ nazov: `zošit ${m}`, poradie: 'z' }))
+      const stitok = await pockaj(sukromny(z).poznamky.stitky.pridaj({ nazov: `štítok ${m}` }))
+      await pockaj(sukromny(z).poznamky.vytvor({ nazov: `v zošite ${m}`, zosit: 'zosit-skola', stitky: [stitok.id] }))
+      await pockaj(sukromny(z).zoznamy.pridajPolozky(sukromny(z).zoznamy.predvoleny.hodnota(), [{ nazov: `vec ${m}` }]))
+      await pockaj(sukromny(z).zoznamy.zapamataj(`vec ${m}`, { kategoria: m }))
+      await pockaj(j.nastavenia.upravUcet({ mena: m === 'a' ? 'EUR' : 'CZK' }))
+    }
+    // Slovenské a české rozhranie: preložený názov predvolených vecí sa nikam neukladá.
+    await pockaj(sukromny(a).poznamky.zosity.uprav('zosit-domov', { nazov: 'Dom' }))
+    await zosynchronizovane(a, pc)
+    const { odovzdava, prijima, dokoncene } = await spojQr(a, pc.jadro.ucet.pripojInam(), 'zariadenie', { kto: 'moje' })
+    const p = await naKrok(prijima, 'caka_na_potvrdenie')
+    const o = await naKrok(odovzdava, 'caka_na_potvrdenie')
+    await pockaj(prijima.potvrd({ kod: o.kontrolnyKod! }))
+    await pockaj(odovzdava.potvrd({ kod: p.kontrolnyKod! }))
+    await pockaj(dokoncene)
+    await pc.znova()
+    await zosynchronizovane(a, pc)
+    for (const z of [a, pc]) {
+      const zosity = await pockaj(sukromny(z).poznamky.zosity.vsetky.pripravene())
+      expect(zosity.map((x) => x.nazov).sort()).toEqual(['', '', '', 'Dom', 'zošit a', 'zošit pc'])
+      const zoznamy = await pockaj(sukromny(z).zoznamy.hlavicky.vsetky.pripravene())
+      expect(zoznamy).toHaveLength(1)
+      expect((await nazvy(sukromny(z))).sort()).toEqual(['vec a', 'vec pc'])
+      expect([...(await pockaj(sukromny(z).zoznamy.pamat.pripravene())).keys()].sort()).toEqual(['vec a', 'vec pc'])
+      expect(z.jadro.nastavenia.ucet.hodnota().mena).toBe('EUR')
+      expect(z.jadro.ucet.profil.hodnota().meno).toBe('Mama')
+      const zaznam = (await pockaj(sukromny(z).poznamky.hlavicky.pripravene())).find((x) => x.nazov === 'v zošite pc')!
+      const stitky = await pockaj(sukromny(z).poznamky.stitky.vsetky.pripravene())
+      expect(zaznam.zosit).toBe('zosit-skola')
+      expect(stitky.find((x) => x.id === zaznam.stitky[0])!.nazov).toBe('štítok pc')
+      const druhy = [...z.jadro.spravca.riadky.get(sukromny(a).kontext.id)!.values()].map((r) => r.druh)
+      for (const d of ['ucet', 'zosity', 'nakup', 'zoznam']) expect(druhy.filter((x) => x === d)).toHaveLength(1)
+    }
+    expect(await stav(pc, { priestor: sukromny(a).kontext.id })).toEqual(await stav(a))
+    expect(polozky).toBeDefined()
+  })
+})

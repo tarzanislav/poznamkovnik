@@ -151,6 +151,33 @@ export function uryvokBlokov(bloky: readonly Blok[]): string {
   return `${(medzera > 120 ? rez.slice(0, medzera) : rez).replace(/[\ud800-\udbff]$/u, '')}…`
 }
 
+/** Úryvok priamo z dokumentu; číta len začiatok, lebo sa volá pri každej zmene poznámky. */
+export function uryvokTela(doc: LoroDoc): string {
+  const d = deti(doc.getMap(KOREN_TELA))
+  if (d === undefined) return ''
+  const bloky: Blok[] = []
+  let dlzka = 0
+  for (let i = 0; i < d.length && dlzka <= 200 && i < 500; i++) {
+    const x = d.get(i)
+    if (!(x instanceof LoroMap)) continue
+    const a = x.get('attributes')
+    let text = ''
+    for (const t of deti(x)?.toArray() ?? []) if (t instanceof LoroText && text.length <= 200) text += zaciatokTextu(t)
+    dlzka += text.trim().length
+    bloky.push({ druh: String(x.get('nodeName') ?? 'odsek'), vlastnosti: a instanceof LoroMap ? (a.toJSON() as Record<string, unknown>) : {}, text: [{ insert: text }] })
+  }
+  return uryvokBlokov(bloky)
+}
+
+function zaciatokTextu(t: LoroText): string {
+  if (t.length <= 400) return t.toString()
+  try {
+    return t.slice(0, 400)
+  } catch {
+    return t.slice(0, 401) // hranica padla doprostred znaku mimo základnej roviny
+  }
+}
+
 /** Bloky z Markdownu, ktorý píše `markdownBlokov` (bez rozoznávania tučného). Na dovoz súborov. */
 export function blokyZMarkdownu(text: string): Blok[] {
   return text
@@ -167,11 +194,14 @@ export function blokyZMarkdownu(text: string): Blok[] {
     })
 }
 
-/**
- * Doplní text do tela na zvolené miesto; každý riadok je odsek. Vráti funkciu, ktorá doplnené
- * bloky odstráni (aj keď sa medzitým posunuli). Ani jedna z nich necommituje.
- */
-export function doplnTelo(doc: LoroDoc, text: string, kam: KamDoplnit): () => void {
+/** Čo `doplnTelo` pridalo; Id kontajnerov platia aj po zatvorení a novom otvorení dokumentu. */
+export interface Doplnene {
+  readonly bloky: readonly ContainerID[]
+  readonly vyplneny?: ContainerID
+}
+
+/** Doplní text do tela na zvolené miesto; každý riadok je odsek. Necommituje. */
+export function doplnTelo(doc: LoroDoc, text: string, kam: KamDoplnit): Doplnene {
   const d = deti(doc.getMap(KOREN_TELA))
   if (d === undefined) throw new Error('Poznámka nemá telo')
   const nove = blokyZTextu(text)
@@ -200,13 +230,19 @@ export function doplnTelo(doc: LoroDoc, text: string, kam: KamDoplnit): () => vo
       zapisText(vyplneny, prvy.text)
     }
   }
-  const vlozene = new Set<ContainerID>(nove.map((b, i) => vlozBlok(d, kde + i, b).id))
-  return () => {
-    for (let i = d.length - 1; i >= 0; i--) {
-      const x = d.get(i)
-      if (x instanceof LoroMap && vlozene.has(x.id)) d.delete(i, 1)
-    }
-    if (vyplneny !== undefined && vyplneny.length > 0) vyplneny.delete(0, vyplneny.length)
-    if (d.length === 0) vlozBlok(d, 0, ODSEK)
+  const bloky_ = nove.map((b, i) => vlozBlok(d, kde + i, b).id)
+  return vyplneny === undefined ? { bloky: bloky_ } : { bloky: bloky_, vyplneny: vyplneny.id }
+}
+
+/** Odstráni doplnené bloky, aj keď sa medzitým posunuli. Necommituje. */
+export function odstranDoplnene(doc: LoroDoc, doplnene: Doplnene): void {
+  const d = deti(doc.getMap(KOREN_TELA))
+  if (d === undefined) return
+  for (let i = d.length - 1; i >= 0; i--) {
+    const x = d.get(i)
+    if (x instanceof LoroMap && doplnene.bloky.includes(x.id)) d.delete(i, 1)
   }
+  const v = doplnene.vyplneny === undefined ? undefined : doc.getContainerById(doplnene.vyplneny)
+  if (v instanceof LoroText && !v.isDeleted() && v.length > 0) v.delete(0, v.length)
+  if (d.length === 0) vlozBlok(d, 0, ODSEK)
 }

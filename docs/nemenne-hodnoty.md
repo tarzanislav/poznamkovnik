@@ -42,9 +42,9 @@
 | Hodnota | Kde | Prečo |
 | --- | --- | --- |
 | databáza IndexedDB: **`poznamkovnik`** | jadro | iné meno = prázdna aplikácia |
-| obchody: `dokumenty`, `zmeny`, `odlozene`, `priestory`, `clenstvo`, `prilohy`, `miestne`, `kluce` | jadro (0002 §4.4) | premenovanie je strata dát; nový obchod sa smie len pridať zvýšením verzie databázy |
+| obchody: `dokumenty`, `snimky`, `zmeny`, `odlozene`, `priestory`, `clenstvo`, `prilohy`, `miestne`, `kluce` | jadro (0002 §4.4) | premenovanie je strata dát; nový obchod sa smie len pridať zvýšením verzie databázy |
 | zámok: `poznamkovnik-jadro` | `navigator.locks` | iné meno by dovolilo dve jadrá naraz (stará a nová verzia v dvoch záložkách) |
-| mená v úschove: `koren`, `zariadenie`, `zachranny-kod`, `stary_ucet`, `rodina` (spoločné zariadenie) | implementácie `Uschova` | iné meno = účet sa po aktualizácii nenájde |
+| mená v úschove: `zariadenie` (koreň účtu a kľúče zariadenia v jednom zázname, aby sa ukladali naraz), `zachranny-kod`, `stary_ucet`, `rodina` (spoločné zariadenie) | implementácie `Uschova` | iné meno = účet sa po aktualizácii nenájde |
 | reťazce účelu `pn1-…`, predpona QR `PN1:` | 0003 §2.1, §5.2 | zmena znamená iné kľúče a Id; nový význam dostane nový reťazec (`pn2-…`) |
 | pevné Id: `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja`; rozlíšenie `predvoleny` pre predvolený zoznam | 0001 §5 | zmena by predvolené zošity a zoznam zdvojila |
 | triedy Durable Objects `Priestor`, `Schranka`; objekt `brana`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |

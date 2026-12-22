@@ -1,0 +1,304 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Skupina U z docs/testy-jadra.md: miestne úložisko.
+
+import { LoroDoc } from 'loro-crdt'
+import { IDBFactory } from 'fake-indexeddb'
+import { readdirSync, readFileSync } from 'node:fs'
+import { describe, expect, test, vi } from 'vitest'
+import type { Dok } from '../src/dokumenty/spravca'
+import { Databaza } from '../src/ulozisko/databaza'
+import { uschovaWeb } from '../src/ulozisko/uschova'
+import { crc32, rozbalZip } from '../src/zip'
+import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { Nahoda } from './pomocky/nahoda'
+import { pis } from './pomocky/scenare'
+import { ServerVPamati } from './pomocky/server'
+import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
+
+simulovanyCas()
+
+const riadkyZmien = (z: Zariadenie, d: Pick<Dok, 'kam'>): Promise<number> =>
+  z.jadro.spravca.db.citaj(['zmeny'], async (t) => (await t.zmenyDokumentu(d.kam.priestor, d.kam.dok)).length)
+
+describe('miestne úložisko', () => {
+  test('U1 násilné ukončenie: čo má splnený Promise, je po štarte uložené a označené na odoslanie', async () => {
+    const n = new Nahoda(101)
+    let poradie = 0
+    let nedokoncene = 0
+    // Desať účtov po sto pádov; jeden rastúci dokument by test len spomaľoval.
+    for (let ucet = 0; ucet < 10; ucet++) {
+      const s = new ServerVPamati()
+      s.offline.add('A')
+      const a = new Zariadenie('A', s)
+      await a.novyUcet()
+      /** Názvy položiek, ktorých zápis sa potvrdil. */
+      const potvrdene = new Set<string>()
+      const zoznam = a.jadro.sukromny!.zoznamy.predvoleny.hodnota()
+      for (let kolo = 0; kolo < 100; kolo++) {
+        const z = a.jadro.sukromny!.zoznamy
+        const slubov = 1 + n.cele(4)
+        let posledny = ''
+        for (let i = 0; i < slubov; i++) {
+          const nazov = (posledny = `polozka-${poradie++}`)
+          z.pridajPolozky(zoznam, [{ nazov }]).then(
+            () => potvrdene.add(nazov),
+            () => {},
+          )
+          if (n.ano(0.3)) await dobehni(n.cele(4))
+        }
+        await dobehni(n.cele(7))
+        a.zabi()
+        // Potvrdenie po páde už aplikácia nedostane; berie sa stav v okamihu pádu.
+        const mali = [...potvrdene]
+        if (!potvrdene.has(posledny)) nedokoncene++
+        await a.znova()
+        const polozky = await pockaj(a.jadro.sukromny!.zoznamy.polozky(zoznam).pripravene())
+        const mena = new Set(polozky.map((p) => p.nazov))
+        for (const m of mali) if (!mena.has(m)) throw new Error(`účet ${ucet}, kolo ${kolo}: chýba ${m} (semienko 101)`)
+        if (mali.length > 0) expect(a.jadro.spravca.riadok(a.jadro.sukromny!.kontext.id, zoznam)?.spinavy).toBe(true)
+        expect(mena.size).toBe(polozky.length)
+      }
+    }
+    expect(poradie).toBeGreaterThan(2000)
+    // Pád naozaj zastihol rozrobené zápisy.
+    expect(nedokoncene).toBeGreaterThan(100)
+  }, 240_000)
+
+  test('U2 300 zmien, zatvorenie a otvorenie: rovnaký stav, málo riadkov', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    const j = await a.novyUcet()
+    const p = await pockaj(j.sukromny!.poznamky.vytvor({ nazov: 'dlhá' }))
+    for (let i = 0; i < 300; i++) await pockaj(j.sukromny!.poznamky.uprav(p.id, { nazov: `názov ${i}` }))
+    const pred = await stav(a)
+    await a.restart()
+    expect(await stav(a)).toEqual(pred)
+    const kam = { kam: { priestor: p.priestor, dok: p.id, okruh: 0 as const, druh: 'poznamka' } }
+    expect(await riadkyZmien(a, kam)).toBeLessThan(100)
+    // Snapshot nezahodil zmenu, ktorá naň čaká: všetko je stále označené na odoslanie.
+    expect(a.jadro.spravca.riadok(p.priestor, p.id)?.spinavy).toBe(true)
+  })
+
+  test('U3 prerušená transakcia príjmu: po štarte je buď všetko, alebo nič', async () => {
+    const n = new Nahoda(103)
+    const s = new ServerVPamati()
+    s.limitZaMinutu = Infinity
+    const a = new Zariadenie('A', s)
+    const b = new Zariadenie('B', s)
+    await a.novyUcet()
+    await zosynchronizovane(a)
+    await sparuj(a, b)
+    await zosynchronizovane(a, b)
+    const { id } = a.jadro.sukromny!.kontext
+    let prerusene = 0
+    for (let kolo = 0; kolo < 40; kolo++) {
+      for (let i = 0; i < 3; i++) await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: `k${kolo}-${i}`, text: 'x' }))
+      let idu = false
+      s.filter = (r) => {
+        if (r.kto === 'B' && r.smer === 'od_servera' && typeof r.data !== 'string' && r.data[0] === 68) idu = true
+        return undefined
+      }
+      a.jadro.synchronizacia.teraz()
+      for (let i = 0; i < 5000 && !idu; i++) {
+        await vi.advanceTimersByTimeAsync(1)
+        await dobehni(1)
+      }
+      expect(idu).toBe(true)
+      s.filter = undefined
+      // B zabijeme v náhodnom okamihu po tom, čo k nemu dorazili obálky.
+      await vi.advanceTimersByTimeAsync(5)
+      await dobehni(n.cele(10))
+      b.zabi()
+      await b.znova()
+      const r = await b.jadro.spravca.db.citaj(['priestory', 'dokumenty', 'zmeny', 'snimky'], async (t) => ({
+        priestor: (await t.daj('priestory', id))!,
+        dokumenty: await t.vsetky('dokumenty'),
+        zmeny: await t.vsetky('zmeny'),
+        snimky: await t.vsetky('snimky'),
+      }))
+      const kurzor = r.priestor.okruhy[0]!.kurzor
+      if (kurzor < s.priestor(id).rady[0].length) prerusene++
+      // Každý dokument, ktorého obálky sú po kurzor, má v úložisku obsah.
+      for (const x of s.priestor(id).rady[0].slice(0, kurzor)) {
+        const maObsah = r.zmeny.some((y) => y.dok === x.dok) || r.snimky.some((y) => y.dok === x.dok)
+        expect(maObsah, `kolo ${kolo}, semienko 103`).toBe(true)
+        expect(r.dokumenty.some((y) => y.dok === x.dok)).toBe(true)
+      }
+      await zosynchronizovane(a, b)
+      expect(await stav(b)).toEqual(await stav(a))
+      // Strop spojení za hodinu (0002 §9) by inak test zastavil.
+      if (kolo % 10 === 9) await posun(3_600_000, 60_000)
+    }
+    expect(prerusene).toBeGreaterThan(5)
+  }, 120_000)
+
+  test('U4 dvadsať špinavých dokumentov prežije reštart offline a odíde', async () => {
+    const s = new ServerVPamati()
+    const a = new Zariadenie('A', s)
+    const b = new Zariadenie('B', s)
+    await a.novyUcet()
+    await zosynchronizovane(a)
+    await sparuj(a, b)
+    await zosynchronizovane(a, b)
+    a.vypniSiet()
+    for (let i = 0; i < 20; i++) await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: `p${i}` }))
+    await a.restart()
+    expect(a.stavSync.caka).toBe(20)
+    a.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect((await pockaj(b.jadro.sukromny!.poznamky.hlavicky.pripravene())).length).toBe(20)
+    expect(await stav(b)).toEqual(await stav(a))
+  })
+
+  test('U5 projekcia a index sa postavia znova; hľadanie nájde iný tvar slova', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    let j = await a.novyUcet()
+    const p = await pockaj(j.sukromny!.poznamky.vytvor({ nazov: 'Do obchodu', text: 'kúpiť žiarovky do kuchyne' }))
+    await pockaj(j.sukromny!.zoznamy.pridajPolozky(j.sukromny!.zoznamy.predvoleny.hodnota(), [{ nazov: 'Žiarovky E27' }]))
+    const pred = await pockaj(j.sukromny!.poznamky.hlavicky.pripravene())
+    await pockaj(
+      j.spravca.db.zapis(['dokumenty'], async (t) => {
+        for (const r of await t.vsetky('dokumenty')) {
+          const { hlavicka: _, verziaProjekcie: __, ...bez } = r
+          t.uloz('dokumenty', bez)
+        }
+      }),
+    )
+    a.zabi()
+    j = await a.znova()
+    await kym(() => j.sukromny!.poznamky.hlavicky.hodnota().length === 1, 'projekcia')
+    expect(j.sukromny!.poznamky.hlavicky.hodnota()).toEqual(pred)
+    const v = await pockaj(j.hladanie.hladaj('ziarovka'))
+    expect(v.map((x) => x.druh).sort()).toEqual(['polozka', 'poznamka'])
+    const n = v.find((x) => x.id === p.id)!
+    const [od, dlzka] = n.zhody[0]!
+    expect(n.uryvok.slice(od, od + dlzka)).toBe('žiarovk')
+    expect(await pockaj(j.hladanie.hladaj('traktor'))).toEqual([])
+    expect((await pockaj(j.hladanie.podobnePoznamky('nová žiarovka', 3))).map((x) => x.id)).toEqual([p.id])
+    // Zmena dokumentu index obnoví.
+    await pockaj(j.sukromny!.poznamky.dopln(p.id, 'a traktor', 'koniec'))
+    expect((await pockaj(j.hladanie.hladaj('traktor'))).length).toBe(1)
+  })
+
+  test('U7 plné úložisko: chyba „plne“, dáta neporušené', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    const j = await a.novyUcet()
+    const p = await pockaj(j.sukromny!.poznamky.vytvor({ nazov: 'pred' }))
+    const pred = await stav(a)
+    const { db } = j.spravca
+    const povodny = db.zapis.bind(db)
+    let plno = true
+    db.zapis = ((obchody: never, f: never) =>
+      plno ? povodny(obchody, (async (t: never) => { await (f as (t: never) => unknown)(t); throw new DOMException('plno', 'QuotaExceededError') }) as never) : povodny(obchody, f)) as typeof db.zapis
+    await expect(pockaj(j.sukromny!.poznamky.uprav(p.id, { nazov: 'po' }))).rejects.toMatchObject({ kod: 'plne' })
+    await expect(pockaj(j.sukromny!.poznamky.vytvor({ nazov: 'nová' }))).rejects.toMatchObject({ kod: 'plne' })
+    await dobehni(30)
+    // V pamäti aj v úložisku je to, čo pred neúspešným zápisom.
+    expect(await stav(a)).toEqual(pred)
+    expect(j.sukromny!.poznamky.jedna(p.id).hodnota()?.nazov ?? (await j.sukromny!.poznamky.jedna(p.id).pripravene())!.nazov).toBe('pred')
+    // Rozpísaná poznámka sa v editore nezahodí a po uvoľnení miesta sa uloží.
+    const o = await pockaj(j.sukromny!.poznamky.otvor(p.id))
+    pis(o, 'rozpísané')
+    await dobehni(30)
+    plno = false
+    await pockaj(o.zatvor())
+    a.zabi()
+    await a.znova()
+    expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe('rozpísané')
+    await pockaj(a.jadro.sukromny!.poznamky.uprav(p.id, { nazov: 'po' }))
+    expect((await pockaj(a.jadro.sukromny!.poznamky.jedna(p.id).pripravene()))!.nazov).toBe('po')
+  })
+
+  test('U8 druhé okno nad tou istou databázou', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    await a.novyUcet()
+    await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'x' }))
+    const pred = await stav(a)
+    expect(await pockaj(a.druheOkno())).toEqual({ stav: 'uz_otvorene' })
+    expect(await stav(a)).toEqual(pred)
+    // Prvé okno skončí (aj násilne) a jadro sa otvorí.
+    a.zabi()
+    await a.znova()
+    expect(await stav(a)).toEqual(pred)
+    await pockaj(a.jadro.zatvor())
+    expect((await pockaj(a.druheOkno())).stav).toBe('pripravene')
+  })
+
+  test('U9 sto otvorení a zápisov: žiadna zhoda PeerID, kód ho nenastavuje', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    await a.novyUcet()
+    const p = await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'x', text: 'začiatok' }))
+    const kam = { priestor: p.priestor, dok: p.id, okruh: 0 as const, druh: 'poznamka' }
+    const peery = new Set<string>()
+    for (let i = 0; i < 100; i++) {
+      if (i % 3 === 0) await a.restart()
+      else {
+        a.zabi()
+        await a.znova()
+      }
+      peery.add(await a.jadro.spravca.pouzi(kam, (d) => d.doc.peerIdStr))
+      await pockaj(a.jadro.sukromny!.poznamky.dopln(p.id, `riadok ${i}`, 'koniec'))
+    }
+    expect(peery.size).toBe(100)
+    const text = await pockaj(a.jadro.sukromny!.poznamky.text(p.id))
+    expect(text.split('\n')).toEqual(['začiatok', ...Array.from({ length: 100 }, (_, i) => `riadok ${i}`)])
+    // Dokument zložený z týchto zmien sa dá celý preniesť do čistého dokumentu.
+    const cely = await a.jadro.spravca.pouzi(kam, (d) => d.doc.export({ mode: 'update' }))
+    const iny = new LoroDoc()
+    expect(iny.import(cely).pending).toBeNull()
+    const koren = new URL('../src/', import.meta.url)
+    for (const subor of readdirSync(koren, { recursive: true, encoding: 'utf8' })) {
+      if (!subor.endsWith('.ts')) continue
+      const kod = readFileSync(new URL(subor, koren), 'utf8')
+      expect(kod, subor).not.toMatch(/\bsetPeerId\b/)
+      // S21: vnorený kontajner pod kľúčom mapy len cez ensureMergeable* (0001 §3 zásada 7.1).
+      expect(kod, subor).not.toMatch(/\.(?:setContainer|getOrCreateContainer)\(/)
+    }
+  }, 60_000)
+
+  test('U11 prázdna kolekcia: najprv predbežná, potom načítaná hodnota', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    const j = await a.novyUcet()
+    for (const h of [j.sukromny!.poznamky.stitky.vsetky, j.sukromny!.poznamky.hlavicky, j.sukromny!.zoznamy.kategorie.vsetky, j.sukromny!.zoznamy.polozky(j.sukromny!.zoznamy.predvoleny.hodnota())]) {
+      const videne: [number, boolean][] = []
+      h.subscribe((x) => videne.push([(x as readonly unknown[]).length, h.nacitane()]))
+      await expect(pockaj(h.pripravene() as Promise<readonly unknown[]>)).resolves.toEqual([])
+      expect(videne).toEqual([[0, false], [0, true]])
+    }
+  })
+
+  test('úschova pre web: kľúč sa nedá vyexportovať, hodnoty sú zabalené a mená sa nedajú zameniť', async () => {
+    const idb = new IDBFactory()
+    const u = uschovaWeb(idb)
+    expect(await u.nacitaj('zariadenie')).toBeUndefined()
+    await u.uloz('zariadenie', new TextEncoder().encode('TAJNE-1'))
+    await u.uloz('zachranny-kod', new TextEncoder().encode('TAJNE-2'))
+    expect(new TextDecoder().decode(await uschovaWeb(idb).nacitaj('zariadenie'))).toBe('TAJNE-1')
+    const db = await Databaza.otvor(idb)
+    const [obal, prve, druhe] = await db.citaj(['kluce'], (t) => Promise.all([t.daj('kluce', 'obal-v1'), t.daj('kluce', 't:zariadenie'), t.daj('kluce', 't:zachranny-kod')]))
+    expect((obal as CryptoKey).extractable).toBe(false)
+    expect(new TextDecoder().decode((prve as { data: Uint8Array }).data)).not.toContain('TAJNE')
+    await db.zapis(['kluce'], (t) => t.uloz('kluce', druhe, 't:zariadenie'))
+    db.zatvor()
+    await expect(u.nacitaj('zariadenie')).rejects.toThrow()
+    await u.zmaz('zariadenie')
+    expect(await u.nacitaj('zariadenie')).toBeUndefined()
+  })
+
+  test('ZIP: kontrolný súčet a poškodený súbor', async () => {
+    expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926)
+    await expect(rozbalZip(new Blob(['toto nie je zip, len dosť dlhý text']))).rejects.toMatchObject({ kod: 'neplatne' })
+  })
+})
