@@ -90,6 +90,10 @@ importers:
       loro-crdt:
         specifier: 1.21.1
         version: 1.21.1
+    devDependencies:
+      '@poznamkovnik/server':
+        specifier: workspace:*
+        version: link:../../server
 
   packages/nasadenie:
     dependencies:

@@ -3,7 +3,7 @@
 // Čo je v úschove (0003 §8): koreň účtu, kľúče tohto zariadenia a záchranný kód.
 // Mená sú nemenné (docs/nemenne-hodnoty.md).
 
-import { type Bajty, bajtyNaText, naB64, textNaBajty, zB64 } from '@poznamkovnik/protokol'
+import { type Bajty, bajtyNaText, type IdHex, naB64, textNaBajty, zB64 } from '@poznamkovnik/protokol'
 import { objekt, textAleboNic } from '../dokumenty/polia'
 import type { Platforma, Uschova } from '../rozhranie'
 import { jeMojeOsvedcenie, overKartu, overOsvedcenie, vyrobKartu, vyrobOsvedcenie } from '../sifrovanie/karta'
@@ -112,11 +112,17 @@ export async function nacitajRodinu(u: Uschova): Promise<ZaznamKlucenky | undefi
 export const odlozStaryUcet = (u: Uschova, koren: Uint8Array, cas: number): Promise<void> =>
   u.uloz(USCHOVA.staryUcet, textNaBajty(JSON.stringify({ koren: naB64(koren), cas })))
 
-export async function upracStaryUcet(u: Uschova, teraz: number): Promise<void> {
+/**
+ * Zmaže odložený účet: po 30 dňoch, alebo hneď (`hned`), keď jeho miesto zaberie iný. Najprv jeho
+ * poznámky v zariadení, potom koreň; po páde sa to zopakuje.
+ */
+export async function upracStaryUcet(u: Uschova, teraz: number, zahodPriestor: (id: IdHex) => Promise<void>, hned = false): Promise<void> {
   const b = await u.nacitaj(USCHOVA.staryUcet)
   if (b === undefined) return
-  const cas = Number(objekt(JSON.parse(bajtyNaText(b)))['cas'])
-  if (teraz - cas > 30 * 86_400_000) await u.zmaz(USCHOVA.staryUcet)
+  const j = objekt(JSON.parse(bajtyNaText(b)))
+  if (!hned && teraz - Number(j['cas']) <= 30 * 86_400_000) return
+  await zahodPriestor(kluceUctu(zB64(textAleboNic(j['koren']) ?? '', 32)).sukromny.id)
+  await u.zmaz(USCHOVA.staryUcet)
 }
 
 export async function vyprazdniUschovu(u: Uschova): Promise<void> {
