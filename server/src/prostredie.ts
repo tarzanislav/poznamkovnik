@@ -14,6 +14,7 @@ export interface Prostredie {
   readonly POVODY_NAVYSE: string
   readonly UCTY_MAX: string
   readonly RIADKY_MAX: string
+  readonly CITANIE_MAX: string
   readonly PRIESTORY_ADRESA_MAX: string
 }
 

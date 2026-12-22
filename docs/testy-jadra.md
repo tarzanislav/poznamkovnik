@@ -18,7 +18,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | Brána | Testy |
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
-| **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13, P17; R1–R6, R8, R9, R20, R21, R23, R24; V3, V6, V7, V9–V12, V14–V16 |
+| **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13, P17; R1–R6, R8, R9, R20, R21, R23, R24; V3, V6, V7, V9–V12, V14–V18 |
 | **D** (pred odovzdaním rodine) | S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22; V5 (vypnuté prílohy), V8, V13 |
 | neskôr | S7 (od druhého vydania); V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -174,6 +174,8 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | V14 | **Rezervy a denný podiel:** (a) pri plnej kvóte rodiny posielaj najväčšie náhrobky, potom odober člena a vymeň kľúč; (b) po zastavení služby posielaj náhrobky a zmeny rolí; (c) priestor, ktorý dnes zapísal skoro celý svoj podiel, pošle ďalšie zmeny; (d) ten istý balík kľúča 50-krát, viac balíkov, než je epoch alebo členov, a 130 správ za minútu. | (a) náhrobky prejdú, rad prekročí kvótu len o rezervu, odobratie aj nový kľúč prejdú; (b) najviac 200 riadkov náhrobkov a 200 ďalších správy rodiny, potom `preplnene` s polnocou UTC a po nej ide všetko; (c) `preplnene`, iný účet píše ďalej, nový deň má nový podiel; (d) žiadny riadok navyše, `nespravne`, `pomalsie`. | kontrola kódu, 5 | hotovy |
 | V15 | **Cudzie spojenia:** 100 spojení, ktoré sa neprihlásia, a potom člen. | Člen sa prihlási a píše, prihlásení ostávajú; vytlačené spojenie sa už neprihlási. | kontrola kódu, 6 | hotovy |
 | V16 | **Strop účtov:** priestory bez zápisu, priestory so zápismi, zmazaný účet, 100 dní ticha (strop 5). | Prázdne uvoľnia miesto po dvoch dňoch, píšuce ho držia, zmazaný ho uvoľní hneď, opustené po 90 dňoch; ich obálky na serveri ostanú. | kontrola kódu, 7 | hotovy |
+| V17 | **Zbytočné čítanie:** rad 2 × 5 000 obálok a 300 náhrobkov; 50 náhrobkov, 20 okamžitých zmazaní, opakované prihlásenie, budík na 351 vecí; tri veci zmazané v jeden deň. | Náhrobky a prihlásenie neprechádzajú rad ani náhrobky, zmazanie prečíta rad raz pre všetky veci; veci z jedného dňa majú jeden budík najviac o deň po lehote. Test vypíše čísla. | kontrola kódu, čítanie | hotovy |
+| V18 | **Denný podiel čítania:** (a) plná rodina, 6 ľudí a 16 zariadení, dve úplné stiahnutia a bežný deň; plný súkromný rad na 4 nových zariadeniach; (b) zariadenie sťahuje rad dookola cez uspávanie aj nové spojenia; (c) vyčerpaný podiel: okamžité zmazanie, členstvo, kľúče; (d) `CITANIE_MAX` 30 000 a dva účty; (e) skutočné jadro: nové zariadenie po vyčerpaní podielu. | (a) nič sa neodmietne; (b) `preplnene` s polnocou UTC, zápis a krátky koniec radu idú ďalej, iný účet nič nezistí, po polnoci prejde všetko; (c) odložené, členstvo a kľúče až po rezerve; (d) veľké sťahovanie sa zastaví obom, zápis nie; (e) stav `pozastavene`, písať sa dá, po polnoci majú obe zariadenia rovnaký `stav`. | kontrola kódu, čítanie | hotovy |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 
