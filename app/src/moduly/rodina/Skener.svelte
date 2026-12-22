@@ -98,7 +98,7 @@
   }
   .stav {
     margin-top: var(--m-3);
-    font-weight: 600;
+    font-weight: 550;
     text-align: center;
   }
   .chyba {

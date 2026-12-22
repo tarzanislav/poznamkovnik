@@ -29,7 +29,7 @@
 </script>
 
 <main>
-  <div class="harok s-okrajom">
+  <div class="harok">
     <div class="hlava">
       {#if ukazat === 'pripojenie'}
         <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (ukazat = 'uvod')}><Ikona meno="dozadu" /></button>
@@ -72,7 +72,6 @@
     overflow-y: auto;
   }
   .harok {
-    --okraj: 68px;
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -82,17 +81,18 @@
   }
   .hlava {
     display: grid;
-    grid-template-columns: var(--okraj) 1fr auto;
+    grid-template-columns: auto 1fr auto;
+    padding-left: var(--m-5);
     align-items: center;
     min-height: 48px;
   }
-  .hlava > :global(:first-child) {
-    justify-self: center;
+  .hlava > :global(.tl-ikona:first-child) {
+    margin-left: -12px;
   }
   .meno {
-    padding-left: var(--m-4);
+    padding-left: var(--m-3);
     font-size: var(--p-4);
-    font-weight: 740;
+    font-weight: 640;
     letter-spacing: -0.01em;
   }
   .jazyky {
@@ -108,7 +108,7 @@
     background: none;
     color: var(--text-3);
     font-size: var(--p-2);
-    font-weight: 650;
+    font-weight: 590;
   }
   .jazyky button[aria-pressed='true'] {
     color: var(--pero);
@@ -120,7 +120,7 @@
     flex: 1;
     flex-direction: column;
     gap: var(--m-4);
-    padding: clamp(28px, 9vh, 88px) var(--m-5) 0 calc(var(--okraj) + var(--m-4));
+    padding: clamp(28px, 9vh, 88px) var(--m-5) 0 var(--m-5);
   }
   .mensie {
     font-size: var(--p-3);
@@ -152,14 +152,17 @@
   @media (min-width: 700px) {
     .harok {
       width: 600px;
-      min-height: 620px;
+      min-height: 600px;
       margin: 40px 0;
+      padding: 32px 0 40px;
       border-radius: var(--r-harok);
       box-shadow: var(--tien-2);
     }
+    .hlava {
+      padding: 0 40px 0 48px;
+    }
     .obsah {
-      padding-top: 48px;
-      padding-right: 56px;
+      padding: 48px 48px 0;
     }
     .tlacidla {
       grid-template-columns: auto auto;

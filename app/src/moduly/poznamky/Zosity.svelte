@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Zošity ako na poličke: farebná obálka a biely štítok s názvom, aký poznáš zo školy. -->
+<!-- Zošity: pokojná dlaždica s malým zošitom vo farbe z jednej harmónie. Farba je len v znaku, nie v celej ploche. -->
 <script lang="ts">
   import type { Zosit } from '@poznamkovnik/jadro'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -26,7 +26,8 @@
     {@const n = pocty.get(z.id) ?? 0}
     <li>
       <button class="zosit f{farbaZosita(z)}" aria-pressed={vybrany === z.id} onclick={() => vyber(vybrany === z.id ? undefined : z.id)}>
-        <span class="stitok">
+        <svg viewBox="0 0 26 34" aria-hidden="true"><path class="obalka" d="M3 1h18a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z" /><path class="chrbat" d="M3 1h3v32H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z" /><rect class="stitok" x="10" y="8" width="10" height="7" rx="1.5" /></svg>
+        <span class="text">
           <span class="nazov">{nazovZosita(z, txt())}</span>
           <span class="pocet cisla" aria-label={txt().poznamky.pocet(n)}>{n}</span>
         </span>
@@ -39,9 +40,9 @@
 <style>
   ul {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     margin: 0 calc(-1 * var(--kraj));
-    padding: 6px var(--kraj) 12px;
+    padding: 0 var(--kraj) 16px;
     overflow-x: auto;
     scrollbar-width: none;
     scroll-padding: var(--kraj);
@@ -50,82 +51,63 @@
     flex: none;
   }
   button {
-    position: relative;
-    display: block;
-    width: 6rem;
-    height: 7rem;
-    padding: 0;
-    border: 0;
-    border-radius: 3px 9px 9px 3px;
-  }
-  .zosit {
-    background: var(--obalka);
-    filter: brightness(var(--jas-obalky));
-    transition: transform var(--pohyb) var(--krivka);
-  }
-  /* Chrbát zošita */
-  .zosit::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 9px;
-    border-radius: 3px 0 0 3px;
-    background: oklch(15% 0.03 262 / 0.24);
-  }
-  .stitok {
-    position: absolute;
-    top: 18px;
-    right: 9px;
-    left: 18px;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 3.75rem;
-    padding: 6px 7px 4px;
-    border-radius: 3px;
-    background: #fff;
-    color: oklch(25% 0.05 262);
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 18px 0 12px;
+    border: 0;
+    border-radius: var(--r-ovladac);
+    background: var(--pole);
+    color: var(--text);
     text-align: left;
   }
-  .nazov {
-    display: -webkit-box;
+  svg {
     flex: none;
-    overflow: hidden;
-    font-size: 0.84rem;
-    font-weight: 700;
-    line-height: 1.15;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow-wrap: anywhere;
+    width: 24px;
+    height: 32px;
   }
-  .pocet {
-    padding-top: 2px;
-    border-top: 1.5px solid oklch(74% 0.135 18);
-    color: oklch(45% 0.03 262);
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.2;
+  .obalka {
+    fill: var(--f-chrbat);
   }
-  /* Vybraný zošit je vytiahnutý z police */
-  .zosit[aria-pressed='true'] {
-    transform: translateY(-5px);
-    box-shadow:
-      0 0 0 3px var(--stol),
-      0 0 0 6px var(--pero);
+  .chrbat {
+    fill: oklch(15% 0.01 260 / 0.22);
   }
-  .novy {
+  .stitok {
+    fill: oklch(100% 0 0 / 0.86);
+  }
+  .text {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    min-width: 0;
+  }
+  .nazov {
+    overflow: hidden;
+    font-size: var(--p-2);
+    font-weight: 590;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pocet {
+    color: var(--text-3);
+    font-size: var(--p-1);
+    line-height: 1.25;
+  }
+  .zosit[aria-pressed='true'] {
+    background: var(--pero);
+    color: var(--na-pere);
+  }
+  .zosit[aria-pressed='true'] .pocet {
+    color: inherit;
+  }
+  .novy {
     gap: 6px;
-    border: 2px dashed var(--obrys);
+    padding: 0 16px 0 12px;
     background: none;
     color: var(--text-2);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font-size: var(--p-2);
+    font-weight: 550;
   }
   .novy:hover {
     background: var(--stlacene);
@@ -133,37 +115,11 @@
   @media (min-width: 900px) {
     /* Myš sa do strany posúva ťažko, preto sa zošity na počítači zalomia. */
     ul {
-      flex-wrap: wrap;
-      gap: 12px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    li:not(:last-child) {
-      flex: 0 0 calc((100% - 30px) / 4);
-    }
-    .zosit {
+    button {
       width: 100%;
-      height: 6.125rem;
-    }
-    .stitok {
-      top: 14px;
-      right: 7px;
-      left: 16px;
-      height: 3.5rem;
-    }
-    .novy {
-      flex-direction: row;
-      width: auto;
-      height: 44px;
-      padding: 0 14px 0 10px;
-      border-radius: 999px;
-      border-width: 1.5px;
     }
   }
-  .f0 { --obalka: var(--f0); }
-  .f1 { --obalka: var(--f1); }
-  .f2 { --obalka: var(--f2); }
-  .f3 { --obalka: var(--f3); }
-  .f4 { --obalka: var(--f4); }
-  .f5 { --obalka: var(--f5); }
-  .f6 { --obalka: var(--f6); }
-  .f7 { --obalka: var(--f7); }
 </style>

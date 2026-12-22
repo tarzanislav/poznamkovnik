@@ -72,7 +72,7 @@
 
   {#if rodina.hodnota}
     <section aria-label={txt().rodina.clenovia}>
-      <ul class="harok s-okrajom">
+      <ul class="harok">
         {#each clenovia as c (c.id)}
           <li>
             <button class="riadok" onclick={() => (clen = c)}>
@@ -104,7 +104,7 @@
 
   <section aria-labelledby="moje-zariadenia">
     <h2 id="moje-zariadenia">{txt().rodina.zariadenia}</h2>
-    <ul class="harok s-okrajom">
+    <ul class="harok">
       {#each zariadenia.hodnota ?? [] as z (z.id)}
         <li>
           <button class="riadok" class:odpojene={z.zablokovane} disabled={!!z.zablokovane} onclick={() => (zariadenie = z)}>
@@ -182,9 +182,6 @@
   ul {
     overflow: hidden;
   }
-  .riadok :global(> svg:first-child) {
-    justify-self: center;
-  }
   .riadok .obsah :global(svg) {
     color: var(--text-3);
   }
@@ -195,7 +192,7 @@
     min-width: 0;
   }
   .nazov {
-    font-weight: 650;
+    font-weight: 590;
     overflow-wrap: anywhere;
   }
   .nazov span {
@@ -206,7 +203,7 @@
   }
   .pridat {
     color: var(--pero);
-    font-weight: 650;
+    font-weight: 590;
   }
   .odpojene {
     opacity: 0.65;
@@ -247,8 +244,8 @@
     width: 46px;
     height: 46px;
     border-radius: 50%;
-    background: var(--zvyraznovac);
-    color: var(--na-zvyraznovaci);
+    background: var(--pero-jemne);
+    color: var(--pero);
   }
   .kluc.hotovy {
     background: var(--pero-jemne);

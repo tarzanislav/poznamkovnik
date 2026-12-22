@@ -16,21 +16,11 @@
     display: block;
     flex: none;
   }
-  text {
-    fill: #fff;
-    font: 700 17px var(--pismo);
+  circle {
+    fill: var(--f-plocha);
   }
-  .f0 { fill: var(--f0); }
-  .f1 { fill: var(--f1); }
-  .f2 { fill: var(--f2); }
-  .f3 { fill: var(--f3); }
-  .f4 { fill: var(--f4); }
-  .f5 { fill: var(--f5); }
-  .f6 { fill: var(--f6); }
-  .f7 { fill: var(--f7); }
-  .f3 text,
-  .f6 text,
-  .f5 text {
-    fill: oklch(22% 0.04 262);
+  text {
+    fill: var(--text);
+    font: 600 16px var(--pismo);
   }
 </style>

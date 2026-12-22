@@ -25,6 +25,8 @@
   const mnozstvo = $derived(textMnozstva(polozka, txt().nakupy.jednotky))
   const berie = $derived(najdiClena(clenovia, polozka.beriem))
   const pridal = $derived(najdiClena(clenovia, polozka.pridal))
+  /** Kto vec pridal, ak som to nebol ja. */
+  const cudzi = $derived(!vObchode && clenovia.length > 1 && pridal && !pridal.somToJa && !polozka.odskrtnute ? pridal : undefined)
 </script>
 
 <div class="vec" class:kupena={polozka.odskrtnute} class:velka={vObchode}>
@@ -37,14 +39,11 @@
   >
     <span class="stvorcek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 4.600 4.600L19 7.400" /></svg></span>
     <span class="telo">
-      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
+      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /><span class="len-citacka">{txt().nakupy.pridal(cudzi.meno)}</span></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
       {#if polozka.poznamka}<span class="popis">{polozka.poznamka}</span>{/if}
       {#if berie && !polozka.odskrtnute}<span class="popis berie">{berie.somToJa ? txt().nakupy.beriem : txt().nakupy.berie(berie.meno)}</span>{/if}
     </span>
   </button>
-  {#if !vObchode && clenovia.length > 1 && pridal && !pridal.somToJa && !polozka.odskrtnute}
-    <span class="kto" title={txt().nakupy.pridal(pridal.meno)}><Znak meno={pridal.meno} farba={pridal.farba} velkost={24} /><span class="len-citacka">{txt().nakupy.pridal(pridal.meno)}</span></span>
-  {/if}
   {#if uprav}<button class="tl-ikona" aria-label={txt().nakupy.upravit(polozka.nazov)} onclick={uprav}><Ikona meno="viac" velkost={22} /></button>{/if}
 </div>
 
@@ -71,18 +70,19 @@
   .stvorcek {
     display: grid;
     place-items: center;
-    justify-self: center;
-    width: 32px;
-    height: 32px;
-    border: 2.2px solid var(--obrys);
+    justify-self: start;
+    width: 28px;
+    height: 28px;
+    margin-left: var(--vnutro);
+    border: 1.75px solid var(--obrys);
     border-radius: 8px;
     transition:
       background-color var(--rychlo),
       border-color var(--rychlo);
   }
   svg {
-    width: 26px;
-    height: 26px;
+    width: 23px;
+    height: 23px;
   }
   path {
     fill: none;
@@ -105,24 +105,24 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 9px 8px 9px var(--m-3);
+    padding: 9px 8px 9px 0;
   }
   .riadok-1 {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
   .nazov {
+    flex: 1;
     font-size: 1.125rem;
-    font-weight: 600;
+    font-weight: 550;
     line-height: 1.3;
     overflow-wrap: anywhere;
   }
   .mnozstvo {
     flex: none;
     color: var(--text-2);
-    font-weight: 600;
+    text-align: right;
   }
   .popis {
     color: var(--text-3);
@@ -132,7 +132,7 @@
   }
   .berie {
     color: var(--pero);
-    font-weight: 600;
+    font-weight: 550;
   }
   .kupena .nazov {
     color: var(--text-3);
@@ -146,7 +146,7 @@
   }
   .kto {
     flex: none;
-    padding: 0 2px;
+    align-self: center;
   }
   .hlavne:active {
     background: var(--papier-2);

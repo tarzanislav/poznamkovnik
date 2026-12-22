@@ -231,7 +231,7 @@
 
   {#if poznamka && zije}
     <div class="papier">
-      <div class="harok s-okrajom">
+      <div class="harok">
         {#if lenCitanie}<p class="oznam"><Ikona meno="info" velkost={22} />{txt().editor.lenNaCitanie}</p>{/if}
         <textarea
           class="nazov"
@@ -332,7 +332,6 @@
     align-items: center;
     gap: 2px;
     padding: calc(var(--hore) + 6px) calc(6px + var(--vpravo)) 6px calc(6px + var(--vlavo));
-    border-bottom: 1px solid var(--linka);
   }
   .zaradenie {
     display: flex;
@@ -347,7 +346,7 @@
     background: none;
     color: var(--text-2);
     font-size: var(--p-2);
-    font-weight: 600;
+    font-weight: 550;
     text-align: left;
   }
   .zaradenie:hover {
@@ -370,8 +369,9 @@
   .harok {
     display: flex;
     flex-direction: column;
+    --okraj: 48px;
     min-height: 100%;
-    padding-top: var(--m-4);
+    padding-top: var(--m-2);
     border-radius: 0;
     box-shadow: none;
   }
@@ -380,13 +380,13 @@
     field-sizing: content;
     width: 100%;
     min-height: 2.75rem;
-    padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-3));
+    padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-2));
     border: 0;
     outline: none;
     background: none;
     color: var(--text);
     font-size: 1.72rem;
-    font-weight: 760;
+    font-weight: 640;
     line-height: 1.2;
     letter-spacing: -0.018em;
     resize: none;
@@ -400,14 +400,14 @@
     align-items: center;
     gap: 5px;
     margin-bottom: var(--m-3);
-    padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-3));
+    padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-2));
     color: var(--text-3);
   }
   .fotky {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-3));
+    padding: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-2));
   }
   .fotky > p {
     display: flex;
@@ -416,14 +416,14 @@
   }
   .oznam,
   .otvara {
-    margin: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-3));
+    margin: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-2));
   }
   .oznam {
     display: flex;
     gap: 10px;
     padding: 12px;
     border-radius: 8px;
-    background: var(--pozor-jemne);
+    background: var(--papier-2);
     font-size: var(--p-2);
   }
   .cakajuce {

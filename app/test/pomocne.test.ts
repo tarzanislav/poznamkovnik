@@ -123,7 +123,7 @@ describe('ostatné', () => {
   it('jazyk a vzhľad z neznámych údajov', () => {
     expect(jazykZariadenia(['en-US', 'cs-CZ', 'sk'])).toBe('cs')
     expect(jazykZariadenia(['de'])).toBe('sk')
-    expect(overVzhlad({ rezim: 'zlý', farba: 'malina', pismo: 5 }, 'cs')).toEqual({ jazyk: 'cs', rezim: 'auto', farba: 'malina', pismo: 'bezne' })
+    expect(overVzhlad({ rezim: 'zlý', farba: 'slivka', pismo: 5 }, 'cs')).toEqual({ jazyk: 'cs', rezim: 'auto', farba: 'slivka', pismo: 'bezne' })
     expect(overVzhlad(null, 'sk').rezim).toBe('auto')
   })
   it('fotka sa nezväčšuje a drží pomer strán', () => {

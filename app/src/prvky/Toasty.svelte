@@ -45,8 +45,8 @@
     min-height: 52px;
     padding: 4px 4px 4px var(--m-4);
     border-radius: 14px;
-    background: var(--text);
-    color: var(--papier);
+    background: var(--opak);
+    color: var(--na-opaku);
     box-shadow: var(--tien-2);
     pointer-events: auto;
     animation: prilet var(--pohyb) var(--krivka);
@@ -55,7 +55,7 @@
     flex: 1;
     min-width: 0;
     font-size: var(--p-2);
-    font-weight: 550;
+    font-weight: 500;
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -72,17 +72,17 @@
   }
   .toast .akcia {
     padding: 0 var(--m-3);
-    background: var(--zvyraznovac);
-    color: var(--na-zvyraznovaci);
-    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    font-weight: 620;
     font-size: var(--p-2);
   }
   .toast button:focus-visible {
-    outline-color: var(--zvyraznovac);
+    outline-color: currentColor;
   }
   .chyba {
     background: var(--chyba);
-    color: var(--na-pere);
+    color: var(--papier);
   }
   @keyframes prilet {
     from {

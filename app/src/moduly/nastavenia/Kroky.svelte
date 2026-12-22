@@ -27,6 +27,6 @@
     border-radius: 50%;
     background: var(--pero-jemne);
     color: var(--pero);
-    font-weight: 750;
+    font-weight: 640;
   }
 </style>

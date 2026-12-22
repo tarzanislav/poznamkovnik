@@ -69,7 +69,7 @@
     border-radius: 12px;
     background: var(--papier-2);
     font-size: 1.32rem;
-    font-weight: 740;
+    font-weight: 640;
     letter-spacing: 0.05em;
     text-align: center;
     user-select: all;
@@ -80,12 +80,12 @@
     gap: 10px;
     padding: 12px 14px;
     border-radius: 10px;
-    background: var(--pozor-jemne);
+    background: var(--papier-2);
     font-size: var(--p-2);
     line-height: 1.45;
   }
   .pozor :global(svg) {
-    color: var(--pozor);
+    color: var(--text);
   }
   .tlacidla {
     display: flex;

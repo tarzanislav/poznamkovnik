@@ -40,7 +40,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: var(--vzorka);
+    background: var(--f-chrbat);
   }
   input {
     position: absolute;
@@ -58,12 +58,4 @@
     border-radius: 10px;
     outline: 3px solid var(--pero);
   }
-  .f0 { --vzorka: var(--f0); }
-  .f1 { --vzorka: var(--f1); }
-  .f2 { --vzorka: var(--f2); }
-  .f3 { --vzorka: var(--f3); }
-  .f4 { --vzorka: var(--f4); }
-  .f5 { --vzorka: var(--f5); }
-  .f6 { --vzorka: var(--f6); }
-  .f7 { --vzorka: var(--f7); }
 </style>

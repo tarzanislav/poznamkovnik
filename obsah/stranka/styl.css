@@ -16,35 +16,31 @@
 
 :root {
   color-scheme: light dark;
-  --stol: oklch(95.4% 0.012 262);
-  --papier: #fff;
-  --linka: oklch(89.5% 0.022 262);
-  --obrys: oklch(63% 0.029 262);
-  --ciara: oklch(74% 0.135 18);
-  --text: oklch(25% 0.05 262);
-  --text-2: oklch(41% 0.039 262);
-  --pero: oklch(44% 0.16 264);
-  --pero-jemne: oklch(94% 0.035 264);
-  --na-pere: #fff;
-  --zlta: oklch(89% 0.17 98);
-  --zlta-2: oklch(85% 0.17 95);
-  --na-zltej: oklch(26% 0.05 262);
-  --okraj: clamp(52px, 9vw, 104px);
+  --stol: oklch(96.4% 0.006 145);
+  --papier: oklch(99.6% 0.002 145);
+  --plocha: oklch(96.4% 0.006 145);
+  --linka: oklch(91.5% 0.008 145);
+  --obrys: oklch(61% 0.014 145);
+  --text: oklch(24% 0.014 145);
+  --text-2: oklch(42% 0.014 145);
+  --pero: oklch(41% 0.066 163);
+  --pero-silne: oklch(35% 0.06 163);
+  --pero-jemne: oklch(93% 0.02 155);
+  --na-pere: oklch(99% 0.004 160);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --stol: oklch(19% 0.029 262);
-    --papier: oklch(24.5% 0.032 262);
-    --linka: oklch(33.5% 0.033 262);
-    --obrys: oklch(60% 0.029 262);
-    --ciara: oklch(56% 0.13 18);
-    --text: oklch(95.5% 0.008 262);
-    --text-2: oklch(84% 0.015 262);
-    --pero: oklch(81% 0.1 264);
-    --pero-jemne: oklch(34% 0.067 264);
-    --na-pere: oklch(21% 0.033 262);
-    --zlta: oklch(87% 0.14 95);
-    --zlta-2: oklch(91% 0.13 97);
+    --stol: oklch(19.5% 0.013 158);
+    --papier: oklch(24.5% 0.015 158);
+    --plocha: oklch(28.5% 0.016 158);
+    --linka: oklch(31.5% 0.015 158);
+    --obrys: oklch(62% 0.014 145);
+    --text: oklch(93% 0.006 145);
+    --text-2: oklch(80% 0.01 145);
+    --pero: oklch(80% 0.055 160);
+    --pero-silne: oklch(86% 0.045 160);
+    --pero-jemne: oklch(33.5% 0.032 162);
+    --na-pere: oklch(22% 0.028 162);
   }
 }
 
@@ -62,21 +58,10 @@ body {
   font: 400 1.125rem/1.6 'Atkinson', 'Segoe UI', system-ui, sans-serif;
 }
 
-/* Celá stránka je jeden hárok s červeným okrajom. */
 .harok {
-  position: relative;
   max-width: 1080px;
-  min-height: 100vh;
   margin: 0 auto;
-  padding: 0 clamp(18px, 5vw, 64px) 48px calc(var(--okraj) + clamp(16px, 3vw, 36px));
-  background: var(--papier);
-}
-.harok::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 var(--okraj);
-  width: 2px;
-  background: var(--ciara);
+  padding: 0 clamp(20px, 5vw, 56px) 48px;
 }
 
 h1,
@@ -89,19 +74,19 @@ h3 {
 }
 h1 {
   font-size: clamp(2.3rem, 6.4vw, 4rem);
-  font-weight: 770;
-  letter-spacing: -0.028em;
-  line-height: 1.04;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
 h2 {
   margin-top: 3.4rem;
   font-size: clamp(1.55rem, 3.4vw, 2.05rem);
-  font-weight: 750;
+  font-weight: 620;
 }
 h3 {
   margin-top: 1.8rem;
   font-size: 1.2rem;
-  font-weight: 720;
+  font-weight: 620;
 }
 p {
   max-width: 62ch;
@@ -136,7 +121,7 @@ header .znacka {
   margin-right: auto;
   color: var(--text);
   font-size: 1.2rem;
-  font-weight: 740;
+  font-weight: 620;
   text-decoration: none;
 }
 header a:not(.znacka) {
@@ -147,7 +132,7 @@ header a:not(.znacka) {
 }
 header [aria-current] {
   color: var(--text);
-  text-decoration-color: var(--ciara);
+  text-decoration-color: var(--pero);
   text-decoration-thickness: 2px;
 }
 
@@ -168,43 +153,36 @@ header [aria-current] {
   min-height: 62px;
   margin-top: 1.8rem;
   padding: 0 30px;
-  border-radius: 18px;
-  background: var(--zlta);
-  color: var(--na-zltej);
+  border-radius: 16px;
+  background: var(--pero);
+  color: var(--na-pere);
   font-size: 1.25rem;
-  font-weight: 740;
+  font-weight: 620;
   text-decoration: none;
 }
 .otvorit:hover {
-  background: var(--zlta-2);
+  background: var(--pero-silne);
 }
 
 /* Ukážka zoznamu: naozaj sa dá odškrtávať, bez skriptu. */
 .ukazka {
-  --okraj: 62px;
-  position: relative;
+  --okraj: 60px;
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 20px;
   background: var(--papier);
+  overflow: hidden;
   box-shadow:
-    0 0 0 1px var(--linka),
-    0 18px 44px -14px oklch(25% 0.05 262 / 0.35);
-}
-.ukazka::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 var(--okraj);
-  width: 2px;
-  background: var(--ciara);
+    0 1px 2px oklch(25% 0.01 145 / 0.06),
+    0 16px 40px -16px oklch(25% 0.02 145 / 0.2);
 }
 .ukazka legend {
   float: left;
   width: 100%;
-  padding: 16px 16px 8px calc(var(--okraj) + 14px);
-  font-size: 1.4rem;
-  font-weight: 750;
+  padding: 20px 20px 8px;
+  font-size: 1.35rem;
+  font-weight: 620;
   letter-spacing: -0.015em;
 }
 .ukazka label {
@@ -223,11 +201,10 @@ header [aria-current] {
   appearance: none;
   display: grid;
   place-items: center;
-  justify-self: center;
-  width: 30px;
-  height: 30px;
-  margin: 0;
-  border: 2.2px solid var(--obrys);
+    width: 28px;
+  height: 28px;
+  margin: 0 0 0 20px;
+  border: 1.75px solid var(--obrys);
   border-radius: 8px;
   cursor: pointer;
 }
@@ -245,7 +222,7 @@ header [aria-current] {
   transform: rotate(42deg);
 }
 .ukazka span {
-  padding-left: 14px;
+  padding-left: 0;
   font-weight: 600;
 }
 .ukazka b {
@@ -260,7 +237,7 @@ header [aria-current] {
 
 .co {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: 0 48px;
 }
 
@@ -268,25 +245,25 @@ ul,
 ol {
   max-width: 62ch;
   margin: 0.8rem 0 0;
-  padding: 0;
+  padding: 0 0 0 30px;
   list-style: none;
 }
 li {
   position: relative;
   margin-top: 0.55rem;
 }
-/* Odrážky a čísla krokov stoja na okraji, vľavo od čiary. */
+/* Odrážky a čísla krokov visia vľavo od textu. */
 li::before {
   position: absolute;
-  left: calc(-1 * clamp(16px, 3vw, 36px) - 34px);
+  left: -30px;
   color: var(--pero);
 }
 ul > li::before {
   content: '';
   top: 0.62em;
-  width: 10px;
-  height: 10px;
-  margin-left: 10px;
+  width: 7px;
+  height: 7px;
+  margin-left: 6px;
   border-radius: 50%;
   background: var(--pero);
 }
@@ -299,16 +276,15 @@ ol > li {
 ol > li::before {
   content: counter(krok) '.';
   width: 24px;
-  font-weight: 750;
-  text-align: right;
+  font-weight: 600;
 }
 
 .pozor {
   max-width: 62ch;
   margin-top: 1.4rem;
   padding: 14px 18px;
-  border-radius: 10px;
-  background: var(--pero-jemne);
+  border-radius: 16px;
+  background: var(--papier);
 }
 
 footer {

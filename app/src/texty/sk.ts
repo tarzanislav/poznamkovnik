@@ -413,7 +413,7 @@ export const sk = {
     rezim: 'Deň a noc',
     rezimy: { auto: 'Podľa zariadenia', den: 'Deň', noc: 'Noc' },
     farba: 'Farba',
-    farby: { atrament: 'Atrament', tabula: 'Tabuľa', malina: 'Malina' },
+    farby: { salvia: 'Šalvia', grafit: 'Grafit', slivka: 'Slivka' },
     pismo: 'Veľkosť písma',
     pisma: { bezne: 'Bežné', vacsie: 'Väčšie', najvacsie: 'Najväčšie' },
     jazyk: 'Jazyk',

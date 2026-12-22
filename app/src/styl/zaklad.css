@@ -16,6 +16,8 @@ html {
 }
 
 body {
+  /* pole na ploche; na papieri a v okne je tónované */
+  --pole: var(--pole-stol);
   margin: 0;
   height: 100%;
   overflow: hidden;
@@ -41,22 +43,22 @@ p {
 
 h1 {
   font-size: var(--p-6);
-  font-weight: 760;
-  line-height: 1.1;
-  letter-spacing: -0.022em;
+  font-weight: 640;
+  line-height: 1.25;
+  letter-spacing: -0.014em;
   text-wrap: balance;
 }
 
 h2 {
   font-size: var(--p-4);
-  font-weight: 700;
+  font-weight: 620;
   line-height: 1.25;
   letter-spacing: -0.008em;
 }
 
 h3 {
   font-size: var(--p-3);
-  font-weight: 700;
+  font-weight: 620;
   line-height: 1.35;
 }
 
@@ -113,6 +115,11 @@ mark {
   font-variant-numeric: tabular-nums;
 }
 
+b,
+strong {
+  font-weight: 620;
+}
+
 .tlmene {
   color: var(--text-3);
 }
@@ -139,18 +146,16 @@ mark {
   gap: var(--m-2);
   min-height: var(--dotyk);
   padding: 8px 18px;
-  border: 1.5px solid var(--obrys);
+  border: 0;
   border-radius: var(--r-ovladac);
-  background: transparent;
-  color: var(--text);
-  font-weight: 650;
+  background: var(--pero-jemne);
+  color: var(--pero);
+  font-weight: 590;
   font-size: var(--p-3);
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
-  transition:
-    background-color var(--rychlo),
-    border-color var(--rychlo);
+  transition: background-color var(--rychlo);
 }
 
 .tl:active:not(:disabled) {
@@ -163,7 +168,6 @@ mark {
 }
 
 .tl.hlavne {
-  border-color: var(--pero);
   background: var(--pero);
   color: var(--na-pere);
 }
@@ -173,12 +177,11 @@ mark {
 }
 
 .tl.tiche {
-  border-color: transparent;
-  color: var(--pero);
+  background: transparent;
 }
 
 .tl.nebezpecne {
-  border-color: var(--chyba);
+  background: var(--chyba-jemne);
   color: var(--chyba);
 }
 
@@ -211,7 +214,7 @@ mark {
 
 @media (hover: hover) {
   .tl:hover:not(:disabled):not(.hlavne) {
-    background: var(--papier-2);
+    background: var(--stlacene);
   }
   .tl.hlavne:hover:not(:disabled) {
     background: var(--pero-silne);
@@ -227,9 +230,9 @@ mark {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1.5px solid var(--obrys);
+  border: 0;
   border-radius: var(--r-ovladac);
-  background: var(--papier);
+  background: var(--pole);
   color: var(--text);
   font-size: var(--p-3); /* aspoň 16 px, inak iPhone pri písaní priblíži stránku */
 }
@@ -240,35 +243,29 @@ mark {
 }
 
 .pole:focus {
-  border-color: var(--pero);
-  outline: 3px solid var(--pero-jemne);
+  outline: 2px solid var(--pero);
   outline-offset: 0;
 }
 
 .popis-pola {
   display: block;
   margin-bottom: 6px;
-  font-weight: 650;
+  font-weight: 590;
 }
 
-/* ─────────── hárok: papier s červeným okrajom ─────────── */
+/* ─────────── hárok: súvislá plocha s riadkami ─────────── */
+dialog,
+.harok {
+  --pole: var(--papier-2);
+}
+
 .harok {
   position: relative;
   border-radius: var(--r-harok);
   background: var(--papier);
-  box-shadow: var(--tien-1);
 }
 
-.harok.s-okrajom::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 var(--okraj);
-  width: 1.5px;
-  background: var(--okraj-ciara);
-  pointer-events: none;
-}
-
-/* riadok na hárku: vľavo od čiary ikona alebo stav, vpravo obsah */
+/* riadok na hárku: vľavo ikona alebo stav, vpravo obsah */
 .riadok {
   display: grid;
   grid-template-columns: var(--okraj) minmax(0, 1fr);
@@ -282,7 +279,8 @@ mark {
 }
 
 .riadok > :first-child {
-  justify-self: center;
+  justify-self: start;
+  margin-left: var(--vnutro);
 }
 
 .riadok > .obsah {
@@ -291,7 +289,7 @@ mark {
   gap: var(--m-3);
   min-width: 0;
   min-height: 60px;
-  padding: var(--m-3) var(--m-4);
+  padding: var(--m-3) var(--m-4) var(--m-3) 0;
   border-bottom: 1px solid var(--linka);
 }
 

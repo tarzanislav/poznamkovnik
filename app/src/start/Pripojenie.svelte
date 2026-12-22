@@ -182,7 +182,7 @@
   }
   .kod {
     font-size: 1.2rem;
-    font-weight: 650;
+    font-weight: 590;
     letter-spacing: 0.06em;
     line-height: 1.5;
     text-transform: uppercase;
@@ -194,6 +194,6 @@
   }
   .zle {
     color: var(--chyba);
-    font-weight: 600;
+    font-weight: 550;
   }
 </style>

@@ -106,7 +106,7 @@
 
   <section aria-labelledby="{meno}-data">
     <h2 id="{meno}-data">{txt().nastavenia.data}</h2>
-    <ul class="harok s-okrajom">
+    <ul class="harok">
       <li>
         <button class="riadok" onclick={() => (okno = 'kod')}>
           <Ikona meno="kluc" /><span class="obsah stlpec"><b>{txt().rodina.kodNadpis}</b><span class="male" class:tlmene={odlozeny.hodnota} class:neodlozeny={!odlozeny.hodnota}>{odlozeny.hodnota ? txt().rodina.kodOdlozeny : txt().rodina.kodNeodlozeny}</span></span>
@@ -129,7 +129,7 @@
 
   <section aria-labelledby="{meno}-o">
     <h2 id="{meno}-o">{txt().nastavenia.oAplikacii}</h2>
-    <ul class="harok s-okrajom">
+    <ul class="harok">
       <li>
         <a class="riadok" href={__STRANKA__} target="_blank" rel="noopener noreferrer"><Ikona meno="info" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
       </li>
@@ -158,7 +158,7 @@
     margin-bottom: 8px;
     padding: 0;
     font-size: var(--p-3);
-    font-weight: 700;
+    font-weight: 620;
   }
   fieldset {
     min-width: 0;
@@ -181,7 +181,7 @@
     border: 2px solid transparent;
     border-radius: 12px;
     font-size: var(--p-2);
-    font-weight: 600;
+    font-weight: 550;
     cursor: pointer;
   }
   label:has(:checked) {
@@ -198,17 +198,17 @@
     opacity: 0;
     cursor: pointer;
   }
-  /* Malý hárok v danej farbe: papier, okraj a tri riadky perom. */
+  /* Malý hárok v danom vzhľade: plocha, hlavná farba a riadky textu. */
   .vzorka {
     width: 100%;
     height: 64px;
     border-radius: 6px;
     background:
-      linear-gradient(var(--okraj-ciara), var(--okraj-ciara)) 18px 0 / 1.5px 100% no-repeat,
-      linear-gradient(var(--pero), var(--pero)) 27px 16px / 48% 7px no-repeat,
-      linear-gradient(var(--obrys), var(--obrys)) 27px 32px / 56% 4px no-repeat,
-      linear-gradient(var(--obrys), var(--obrys)) 27px 45px / 34% 4px no-repeat,
-      var(--papier);
+      radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
+      linear-gradient(var(--text), var(--text)) 34px 15px / 42% 6px no-repeat,
+      linear-gradient(var(--obrys), var(--obrys)) 12px 36px / 62% 4px no-repeat,
+      linear-gradient(var(--obrys), var(--obrys)) 12px 47px / 40% 4px no-repeat,
+      var(--stol);
     box-shadow: 0 0 0 1px var(--linka);
   }
   .plocha {
@@ -237,11 +237,11 @@
     align-items: flex-start;
   }
   b {
-    font-weight: 650;
+    font-weight: 590;
   }
   .neodlozeny {
-    color: var(--pozor);
-    font-weight: 600;
+    color: var(--text);
+    font-weight: 550;
   }
   .zmazat b,
   .zmazat :global(> svg) {
