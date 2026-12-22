@@ -30,7 +30,8 @@ export function chybaProstredia(prostredie, vetvy) {
   if (schvalovatelia.length === 0) return 'prostredie release nemá povinného schvaľovateľa'
   if (!prostredie.deployment_branch_policy?.custom_branch_policies) return 'prostredie release nie je obmedzené na vetvu main'
   if (vetvy?.length !== 1 || vetvy[0].name !== 'main' || (vetvy[0].type ?? 'branch') !== 'branch') return 'prostredie release smie povoliť len vetvu main'
-  if (prostredie.can_admins_bypass !== false) return 'prostredie release dovoľuje správcovi schválenie obísť'
+  // Dokumentácia toto pole v odpovedi neuvádza; ak ho GitHub nepošle, súhrn behu na to upozorní.
+  if (prostredie.can_admins_bypass === true) return 'prostredie release dovoľuje správcovi schválenie obísť'
   return undefined
 }
 
@@ -79,6 +80,7 @@ async function spustiRozhodnutie(env) {
   appendFileSync(env.GITHUB_OUTPUT, `co=${vysledok.co}\nstranka=${existsSync('obsah/stranka/index.html') ? 'ano' : 'nie'}\n`)
   console.log(vysledok.co === 'nic' ? `::notice::${vysledok.dovod}` : vysledok.dovod)
 
+  if (prostredie && prostredie.can_admins_bypass === undefined) console.log('::notice::GitHub neprezradil, či správca smie schválenie obísť. Skontrolujte to v nastavení prostredia release (návod, časť B, krok 6).')
   const suhrn = [`### ${vysledok.co === 'nic' ? 'Nič sa nenasadí' : 'Čaká na schválenie'}`, '', vysledok.dovod]
   if (vysledok.co !== 'nic' && pred) {
     const citlive = git('diff', '--name-only', pred, 'HEAD', '--', '.github', 'scripts', 'packages/nasadenie').split('\n').filter(Boolean)

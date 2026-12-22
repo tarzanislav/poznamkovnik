@@ -115,9 +115,14 @@ describe('prihlásenie a založenie', () => {
     const r = new Rodina(utocnik)
     Object.assign(r, { id: obet.sukromny, retaz: [] })
     r.retaz.push(r.pridaj(utocnik, utocnik, 'hlavny'))
-    await zaloz(url, utocnik.zariadenie(), obet.sukromny, r.retaz)
-    const { vitaj } = await zaloz(url, obet.zariadenie(), obet.sukromny)
+    const { s: su } = await zaloz(url, utocnik.zariadenie(), obet.sukromny, r.retaz)
+    const z = obet.zariadenie()
+    const { s, vitaj } = await zaloz(url, z, obet.sukromny)
     expect(vitaj.clenstvo_n).toBeNull()
+    // Útočník bol prihlásený skôr; v priestore obete už nedostane nič.
+    await s.posliObalky(0, z.obalka(obet.sukromny))
+    expect(await su.zatvorene).toBe(ZATVORENIE.zmenaClenstva)
+    expect(su.prijate).toEqual([])
   })
 
   it('existujúci priestor sa druhý raz nezaloží', async () => {
@@ -338,6 +343,19 @@ describe('limity', () => {
     await server.dennyLimit(false)
     expect((await s.posliObalky(0, ...obalky)).vysledky).toMatchObject([{ por: 1 }, { por: 2 }])
     expect((await s.daj(0)).obalky).toEqual(obalky)
+  })
+
+  it('zlyhaný zápis nezmení ani stav v pamäti: epocha ostane stará a výmena sa dá zopakovať', async () => {
+    const { H, r, sh, zh } = await novaRodina()
+    const vymena = { typ: 'epocha', okruh: 0, nova: 1, n: 2, baliky: [H.balik(r.id, 0, 1, r.retaz, H.clen)] } as const
+    await server.dennyLimit(true)
+    sh.posli(vymena)
+    expect((await sh.chyba()).kod).toBe('preplnene')
+    await server.dennyLimit(false)
+    expect((await sh.posliObalky(0, zh.obalka(r.id, { epocha: 1 }))).vysledky[0]).toMatchObject({ kod: 'epocha' })
+    expect(await sh.chyba()).toMatchObject({ kod: 'epocha', aktualna: 0 })
+    sh.posli(vymena)
+    expect((await sh.cakaj('nova_epocha')).epocha).toBe(1)
   })
 
   it('V13 denný rozpočet riadkov zastaví zmeny, nie náhrobky, a po polnoci UTC pustí ďalej', async () => {

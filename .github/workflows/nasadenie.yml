@@ -90,8 +90,8 @@ jobs:
             worker sync-skuska wrangler.skuska.jsonc
             worker sync wrangler.jsonc
             pnpm run build
-            cp -r app/dist zostava/web
-            if [ "$STRANKA" = ano ]; then cp -r obsah/stranka zostava/stranka; fi
+            cp -R app/dist zostava/web
+            if [ "$STRANKA" = ano ]; then cp -R obsah/stranka zostava/stranka; fi
           fi
       - id: sucty
         name: Kontrolné súčty
