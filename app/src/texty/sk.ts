@@ -55,7 +55,7 @@ export const sk = {
   start: {
     nadpis: 'Tvoje poznámky sú len tvoje',
     text: 'Zašifrujú sa už v zariadení. Prečítaš ich ty a ľudia, ktorým ich ukážeš. Nikto iný, ani ten, kto aplikáciu prevádzkuje.',
-    kod: 'Keď prídeš o všetky zariadenia, vráti ti ich záchranný kód. Bez zariadenia aj bez kódu sa k súkromným poznámkam už nedostane nikto. Kód si môžeš uložiť hneď alebo neskôr.',
+    kod: 'Keď prídeš o všetky zariadenia, poznámky ti vráti záchranný kód. Bez zariadenia aj bez kódu sa k súkromným poznámkam už nedostane nikto. Kód si môžeš uložiť hneď alebo neskôr.',
     zacat: 'Začať písať',
     uzMam: 'Už Poznámkovník používam',
     pripravujeSa: 'Pripravuje sa…',
@@ -201,6 +201,8 @@ export const sk = {
     odrazky: 'Odrážky',
     cisla: 'Číslovanie',
     ulohy: 'Zaškrtávanie',
+    odsadit: 'Posunúť doprava',
+    predsadit: 'Posunúť doľava',
     krokSpat: 'Vrátiť krok',
     krokZnova: 'Zopakovať krok',
     nastroje: 'Úprava textu',
@@ -212,6 +214,8 @@ export const sk = {
     neotvorilaSa: 'Poznámka sa neotvorila. Skús to znova.',
     niet: 'Táto poznámka tu už nie je. Možno je v koši.',
     fotka: 'Pridať fotku',
+    fotkaNadpis: 'Fotka',
+    fotkaUkazat: 'Ukázať fotku',
     fotkaLenTu: 'Fotka je uložená len v tomto zariadení. Nikam sa neposiela, tak si originál nechaj.',
     fotkaInde: 'Fotka je uložená len v zariadení, kde vznikla.',
     fotkaVelka: 'Fotku sa nepodarilo zmenšiť. Skús inú.',
@@ -223,6 +227,7 @@ export const sk = {
 
   nakupy: {
     predvolenyNazov: 'Nákup',
+    mojNazov: 'Môj nákup',
     zoznamy: 'Nákupné zoznamy',
     novyZoznam: 'Nový zoznam',
     zoznamPriklad: 'Napríklad Drogéria',
@@ -341,6 +346,7 @@ export const sk = {
     zmazatRodinuText: 'Spoločné zoznamy a poznámky sa zmažú. Nedá sa to vrátiť.',
     premenovat: 'Premenovať rodinu',
     mojeMeno: 'Moje meno',
+    meno: 'Meno',
     mojeMenoOtazka: 'Ako ťa majú ostatní vidieť?',
     kodNadpis: 'Záchranný kód',
     kodText: 'Vráti ti poznámky, keď prídeš o všetky zariadenia. Bez neho ich neobnoví nikto.',
@@ -356,7 +362,7 @@ export const sk = {
     kodSubor: 'poznamkovnik-zachranny-kod.txt',
     kodDokument: (kod: string, datum: string) =>
       `Poznámkovník – záchranný kód\n\n${kod}\n\nTýmto kódom sa dostaneš k svojim poznámkam, keď prídeš o všetky zariadenia.\nOtvor Poznámkovník, zvoľ „Už Poznámkovník používam“ a potom „Mám záchranný kód“.\nKto má tento kód, dostane sa k tvojim poznámkam. Nikomu ho neposielaj.\n\nVytvorené ${datum}\n`,
-    pripomienka: 'Odlož si záchranný kód. Bez neho sa po strate všetkých zariadení k súkromným poznámkam nedostaneš.',
+    pripomienka: 'Odlož si záchranný kód. Vráti ti poznámky, keď prídeš o všetky zariadenia.',
   },
 
   sync: {

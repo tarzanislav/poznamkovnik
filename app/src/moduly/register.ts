@@ -19,6 +19,10 @@ export interface Modul {
   readonly obrazovka: Component<{ casti: readonly string[] }>
   /** Na telefóne ukáže plávajúce tlačidlo Zapísať. Dostane zvyšok adresy. */
   readonly zapis: (casti: readonly string[]) => boolean
+  /** Obrazovka bez lišty (režim v obchode). */
+  readonly celaObrazovka?: (casti: readonly string[]) => boolean
+  /** Na telefóne bez spodnej lišty (otvorená poznámka má dole vlastné nástroje). */
+  readonly bezListy?: (casti: readonly string[]) => boolean
 }
 
 export const MODULY: readonly Modul[] = [
@@ -29,9 +33,10 @@ export const MODULY: readonly Modul[] = [
     obrazovka: Poznamky,
     // V otvorenej poznámke a v koši by tlačidlo zavadzalo.
     zapis: (casti) => casti.length === 0,
+    bezListy: (casti) => casti.length > 0 && casti[0] !== 'kos',
   },
   // Nákupy majú vlastné pole na zápis stále na obrazovke.
-  { id: 'nakupy', nazov: (t) => t.moduly.nakupy, ikona: 'nakupy', obrazovka: Nakupy, zapis: () => false },
+  { id: 'nakupy', nazov: (t) => t.moduly.nakupy, ikona: 'nakupy', obrazovka: Nakupy, zapis: () => false, celaObrazovka: (casti) => casti[1] === 'obchod' },
   { id: 'rodina', nazov: (t) => t.moduly.rodina, ikona: 'rodina', obrazovka: Rodina, zapis: () => false },
   { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', obrazovka: Nastavenia, zapis: () => false },
 ]

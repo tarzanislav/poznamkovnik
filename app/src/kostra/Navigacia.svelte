@@ -8,7 +8,7 @@
   import Logo from '../prvky/Logo.svelte'
   import StavOdosielania from './StavOdosielania.svelte'
 
-  let { modul, zapisat }: { modul: Modul; zapisat: () => void } = $props()
+  let { modul, zapisat, bezListy }: { modul: Modul; zapisat: () => void; bezListy: boolean } = $props()
 
   function prejdi(e: MouseEvent, id: string) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return
@@ -17,7 +17,7 @@
   }
 </script>
 
-<nav class="netlacit" aria-label={txt().moduly.navigacia}>
+<nav class="netlacit" class:bez-listy={bezListy} aria-label={txt().moduly.navigacia}>
   <div class="znacka len-siroke"><Logo velkost={34} /><span>{txt().aplikacia}</span></div>
   <button class="zapis len-siroke" onclick={zapisat}><Ikona meno="pero" />{txt().zapis.tlacidlo}</button>
   <ul>
@@ -79,6 +79,7 @@
   }
 
   @media (max-width: 899px) {
+    .bez-listy,
     :global([data-klavesnica]) nav {
       display: none;
     }

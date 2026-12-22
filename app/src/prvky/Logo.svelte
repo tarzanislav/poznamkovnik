@@ -5,11 +5,11 @@
 </script>
 
 <svg width={velkost} height={velkost} viewBox="0 0 512 512" aria-hidden="true">
-  <rect width="512" height="512" rx="116" fill="#2a4bb5" />
-  <rect x="104" y="112" width="304" height="288" rx="22" fill="#fff" />
-  <path d="M184 112v288" stroke="#ee7b83" stroke-width="13" />
-  <path d="m150 262 72 74L382 150" fill="none" stroke="#17233f" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="m150 262 72 74L382 150" fill="none" stroke="#ffd83d" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+  <rect width="512" height="512" rx="116" fill="#2a4bb5"/>
+  <path d="M116 0h-4C50 0 0 50 0 116v280c0 66 50 116 112 116h4z" fill="#1d3687"/>
+  <rect x="164" y="104" width="284" height="304" rx="20" fill="#fff"/>
+  <path d="M226 104v304" stroke="#f0828a" stroke-width="12"/>
+  <path d="m262 268 48 50 96-118" fill="none" stroke="#17233f" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
 
 <style>

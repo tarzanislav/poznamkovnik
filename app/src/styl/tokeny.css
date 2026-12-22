@@ -52,7 +52,8 @@
 
 /* ─────────── deň: zošit ─────────── */
 :root,
-[data-rezim='den'] {
+[data-rezim='den'],
+[data-rezim='den'] [data-farba] {
   color-scheme: light;
   --stol: oklch(95.4% calc(var(--c) * 1.1) var(--h));        /* plocha pod papierom */
   --papier: oklch(100% 0 0);                                 /* hárok, na ktorý sa píše */
@@ -89,7 +90,8 @@
 }
 
 /* ─────────── noc: tabuľa ─────────── */
-[data-rezim='noc'] {
+[data-rezim='noc'],
+[data-rezim='noc'] [data-farba] {
   color-scheme: dark;
   --stol: oklch(19% calc(var(--c) * 2.6) var(--h));
   --papier: oklch(24.5% calc(var(--c) * 2.9) var(--h));

@@ -295,8 +295,8 @@ mark {
   border-bottom: 1px solid var(--linka);
 }
 
-.riadok:last-child > .obsah,
-li:last-child > .riadok > .obsah {
+li:last-child > .riadok > .obsah,
+li.riadok:last-child > .obsah {
   border-bottom-color: transparent;
 }
 
@@ -324,5 +324,38 @@ button.riadok:active {
     overflow: visible;
     background: #fff;
     color: #000;
+  }
+}
+
+/* ─────────── obyčajná stránka so sekciami (Rodina, Nastavenia) ─────────── */
+.stranka {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--m-5);
+  min-width: 0;
+  min-height: 0;
+  padding: calc(var(--hore) + 10px) calc(16px + var(--vpravo)) var(--m-6) calc(16px + var(--vlavo));
+  overflow-y: auto;
+}
+
+.stranka > header {
+  display: flex;
+  align-items: center;
+  min-height: var(--dotyk);
+  margin-bottom: calc(-1 * var(--m-2));
+}
+
+.stranka > section > h2 {
+  margin-bottom: 10px;
+}
+
+@media (min-width: 900px) {
+  .stranka {
+    padding: 18px 28px var(--m-7) 8px;
+  }
+  .stranka > * {
+    width: 100%;
+    max-width: 640px;
   }
 }

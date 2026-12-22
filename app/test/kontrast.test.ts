@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Farby číta priamo z tokeny.css a prepočíta ich, takže sa nedajú pokaziť nenápadnou úpravou.
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-
-const css = readFileSync(new URL('../src/styl/tokeny.css', import.meta.url), 'utf8')
+import css from '../src/styl/tokeny.css?raw'
 
 function blok(vyber: string): Map<string, string> {
   const od = css.indexOf(vyber)
@@ -62,7 +60,7 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
 
 describe.each(['atrament', 'tabula', 'malina'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {
-    const premenne = new Map([...blok(`[data-farba='${farba}']`), ...blok(`[data-rezim='${rezim}']`)])
+    const premenne = new Map([...blok(`[data-farba='${farba}']`), ...blok(`[data-rezim='${rezim}'],`)])
     const slabe = DVOJICE.flatMap(([popredie, pozadie, aspon]) => {
       const k = kontrast(jas(linearne(premenne.get(popredie)!, premenne)), jas(linearne(premenne.get(pozadie)!, premenne)))
       return k < aspon ? [`${popredie} na ${pozadie}: ${k.toFixed(2)} < ${aspon}`] : []
