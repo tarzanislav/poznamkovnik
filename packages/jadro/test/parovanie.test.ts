@@ -358,6 +358,55 @@ describe('párovanie a záchrana', () => {
     await kym(() => s.zalohy.size === 1, 'nová záloha')
   })
 
+  test('zrušený záchranný kód sa nikdy neoživí; nedokončená výmena dá účtu nový', async () => {
+    const { s, a } = await ucet()
+    const b = new Zariadenie('B', s)
+    await sparuj(a, b)
+    await zosynchronizovane(a, b)
+    await kym(() => s.zalohy.size === 1, 'záloha')
+    const stary = await pockaj(a.jadro.ucet.zachrannyKod())
+    await pockaj(a.jadro.ucet.potvrdOdlozenieKodu())
+    await zosynchronizovane(a, b)
+    // A kód vymení, ale zariadenie skončí skôr, než sa o tom B dozvie.
+    s.filter = (x) => (x.kto === 'A' && x.smer === 'na_server' && x.url.includes('/s/') ? { data: [] } : undefined)
+    const stratil = await pockaj(a.jadro.ucet.novyZachrannyKod())
+    a.zabi()
+    s.filter = undefined
+    await posun(8 * 86_400_000, 600_000)
+    s.pretrhni('B')
+    await zosynchronizovane(b)
+    await kym(() => b.jadro.udaje.zachrana().id !== undefined && [...s.zalohy.values()].filter((z) => z.data.length > 0).length === 2, 'nový kód', 200_000)
+    await zosynchronizovane(b)
+    const novy = await pockaj(b.jadro.ucet.zachrannyKod())
+    expect([stary, stratil]).not.toContain(novy)
+    expect(b.jadro.ucet.kodJeOdlozeny.hodnota()).toBe(false)
+    const n = new Zariadenie('N', s)
+    const z = await n.zaciatok()
+    await expect(pockaj(z.obnovZKodu(stary))).rejects.toMatchObject({ kod: 'neplatne' })
+    n.prevezmi(await pockaj(z.obnovZKodu(novy)))
+    expect(n.jadro.toto.ucet.idClena).toBe(b.jadro.toto.ucet.idClena)
+    // Keď sa A vráti, zariadenia sa zhodnú na jednom kóde a ten funguje.
+    await a.znova()
+    await zosynchronizovane(a, b, n)
+    const zhodny = await pockaj(a.jadro.ucet.zachrannyKod())
+    for (const x of [b, n]) expect(await pockaj(x.jadro.ucet.zachrannyKod())).toBe(zhodny)
+    const m = new Zariadenie('M', s)
+    m.prevezmi(await pockaj((await m.zaciatok()).obnovZKodu(zhodny)))
+  })
+
+  test('nepodarené zmazanie účtu nechá záchranný kód platný', async () => {
+    const { s, a } = await ucet()
+    await kym(() => s.zalohy.size === 1, 'záloha')
+    const kod = await pockaj(a.jadro.ucet.zachrannyKod())
+    // Server správu nedostane, spojenie vyprší.
+    s.filter = (x) => (x.kto === 'A' && x.smer === 'na_server' && typeof x.data !== 'string' && x.url.includes('/s/') ? { data: [] } : undefined)
+    await expect(pockaj(a.jadro.ucet.zmazUcet())).rejects.toMatchObject({ kod: 'offline' })
+    s.filter = undefined
+    const n = new Zariadenie('N', s)
+    n.prevezmi(await pockaj((await n.zaciatok()).obnovZKodu(kod)))
+    expect(n.jadro.toto.ucet.idClena).toBe(a.jadro.toto.ucet.idClena)
+  })
+
   test('P10 prvé spustenie offline', async () => {
     const s = new ServerVPamati()
     s.offline.add('A')

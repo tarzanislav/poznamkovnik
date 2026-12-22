@@ -2,7 +2,7 @@
 //
 // Záchranná záloha na serveri (0003 §6): koreň účtu zašifrovaný kľúčom zo záchranného kódu.
 
-import { type Bajty, cestaZachrany, type IdHex } from '@poznamkovnik/protokol'
+import { type Bajty, cestaZachrany, type IdHex, STAV_ZALOHY } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Prostredie } from '../prostredie'
 import type { ParKlucov } from '../sifrovanie/primitiva'
@@ -10,11 +10,12 @@ import { kluceZachrany, otvorZalohu, podpisanyPrepis, textNaKod, vyrobZalohu } f
 
 const url = (p: Prostredie, id: IdHex): string => p.server + cestaZachrany(id)
 
-/** `true`, ak záloha na serveri je. */
-export async function jeZaloha(p: Prostredie, id: IdHex): Promise<boolean> {
+/** Je záloha na serveri? `zrusena` = zrušil ju tento účet (nový kód); starý kód sa už nikdy neobnovuje. */
+export async function stavZalohy(p: Prostredie, id: IdHex): Promise<'je' | 'chyba' | 'zrusena'> {
   const o = await p.fetch(url(p, id))
-  if (o.ok) return true
-  if (o.status === 404) return false
+  if (o.ok) return 'je'
+  if (o.status === STAV_ZALOHY.chyba) return 'chyba'
+  if (o.status === STAV_ZALOHY.zrusena) return 'zrusena'
   throw new Chyba('offline')
 }
 
@@ -45,7 +46,8 @@ export async function korenZKodu(p: Prostredie, text: string): Promise<{ readonl
   } catch (e) {
     throw new Chyba('offline', 'server neodpovedá', { cause: e })
   }
-  if (o.status === 404) throw new Chyba('neplatne', 'K tomuto kódu záloha nie je')
+  if (o.status === STAV_ZALOHY.chyba) throw new Chyba('neplatne', 'K tomuto kódu záloha nie je')
+  if (o.status === STAV_ZALOHY.zrusena) throw new Chyba('neplatne', 'Tento kód už neplatí: účet má novší, alebo bol zmazaný')
   if (!o.ok) throw new Chyba('offline', `záloha: ${o.status}`)
   try {
     return { koren: otvorZalohu(z, new Uint8Array(await o.arrayBuffer())), kod }

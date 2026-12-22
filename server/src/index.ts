@@ -2,7 +2,7 @@
 //
 // Vstup servera (0002 §8.1). Chybnú požiadavku odmietne skôr, než sa dotkne objektu, aby nestála
 // zapísané riadky. Nič nezaznamenáva.
-import { CESTY, ChybaProtokolu, kodujSpravuServera, LIMITY, PREDPONA_ZACHRANY, ZATVORENIE } from '@poznamkovnik/protokol'
+import { CESTY, ChybaProtokolu, kodujSpravuServera, LIMITY, PREDPONA_ZACHRANY, STAV_ZALOHY, ZATVORENIE } from '@poznamkovnik/protokol'
 import adresy from '../../adresy.json'
 import { predponaAdresy, Tempo } from './adresa'
 import { najblizsiaPolnoc, teraz } from './hodiny'
@@ -67,7 +67,8 @@ async function zaloha(request: Request, env: Prostredie, meno: string, adresa: s
   }
   if (request.method === 'GET') {
     const data = await objektSchranky(env, meno).citajZalohu()
-    return data ? odpoved(povod, 200, { 'content-type': 'application/octet-stream' }, data) : odpoved(povod, 404)
+    if (typeof data === 'string') return odpoved(povod, STAV_ZALOHY[data])
+    return odpoved(povod, 200, { 'content-type': 'application/octet-stream' }, data)
   }
   if (request.method !== 'PUT') return odpoved(povod, 405)
   // Limit platí aj bez hlavičky s dĺžkou.

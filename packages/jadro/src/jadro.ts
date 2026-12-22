@@ -48,7 +48,7 @@ import { UdajeUctu, UlozenieMiestne, UlozenieVDokumente } from './ucet/dokument'
 import type { ZaznamKlucenky } from './ucet/klucenka'
 import type { ParovanieUctu } from './ucet/pripojenie'
 import { StavRodiny } from './ucet/stav-rodiny'
-import { jeZaloha, nahrajZalohu, zmazZalohu } from './ucet/zachrana'
+import { nahrajZalohu, stavZalohy, zmazZalohu } from './ucet/zachrana'
 import { nacitajRodinu, type NoveZariadenie, type TotoZariadenie, ulozRodinu, upracStaryUcet, USCHOVA, vyprazdniUschovu } from './ucet/zariadenie'
 import type { Databaza, RiadokDokumentu, RiadokPriestoru } from './ulozisko/databaza'
 
@@ -755,15 +755,7 @@ export class JadroImpl implements Jadro {
       },
       novyZachrannyKod: async () => {
         if (this.#z.spolocne) throw new Chyba('bez_prava')
-        const stary = this.#udaje.zachrana().id
-        const kod = novyKod()
-        const { koren, identita } = this.#z.ucet
-        // Najprv nová záloha, až potom sa zmaže stará: v každej chvíli platí aspoň jeden kód.
-        await this.#siet(() => nahrajZalohu(this.#v.p, kod, identita, koren))
-        await this.#v.p.uschova.uloz(USCHOVA.zachrannyKod, kod)
-        await this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, koren)
-        if (stary !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, stary, identita))
-        return kodNaText(kod)
+        return this.#vymenKod()
       },
       zmazUcet: () => this.#zmazUcet(),
     }
@@ -777,6 +769,18 @@ export class JadroImpl implements Jadro {
     }
   }
 
+  async #vymenKod(): Promise<string> {
+    const stary = this.#udaje.zachrana().id
+    const kod = novyKod()
+    const { koren, identita } = this.#z.ucet
+    // Najprv nová záloha, až potom sa zruší stará: v každej chvíli platí aspoň jeden kód.
+    await this.#siet(() => nahrajZalohu(this.#v.p, kod, identita, koren))
+    await this.#v.p.uschova.uloz(USCHOVA.zachrannyKod, kod)
+    await this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, koren)
+    if (stary !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, stary, identita))
+    return kodNaText(kod)
+  }
+
   #overujeZalohu = false
   /** Je záchranná záloha na serveri? Overí sa raz týždenne; ak chýba, nahrá sa (0003 §5.1). */
   async #overZalohu(): Promise<void> {
@@ -787,13 +791,16 @@ export class JadroImpl implements Jadro {
       if (id === undefined) return
       const posledne = objekt(await this.#db.citaj(['miestne'], (t) => t.daj('miestne', 'zaloha')))
       if (posledne['id'] === id && this.teraz() - Number(posledne['cas']) < OVER_ZALOHU_PO) return
-      if (!(await jeZaloha(this.#v.p, id))) {
-        if (this.#udaje.zariadenia().length > 1) {
-          // Zálohu mohlo práve zrušiť iné zariadenie účtu (nový kód); o minútu to už budem vedieť.
-          await new Promise((s) => setTimeout(s, 60_000))
-          if (this.#zatvorene || this.#sukromny?.sync.stav !== 'synchronizovane' || this.#udaje.zachrana().id !== id) return
-          if (await jeZaloha(this.#v.p, id)) return
-        }
+      const stav = await stavZalohy(this.#v.p, id)
+      if (stav === 'zrusena') {
+        // Kód práve vymenilo iné zariadenie účtu a nový ešte neprišiel; o minútu to už budem vedieť.
+        await new Promise((s) => setTimeout(s, 60_000))
+        if (this.#zatvorene || this.#sukromny?.sync.stav !== 'synchronizovane' || this.#udaje.zachrana().id !== id) return
+        // Neprišiel: zariadenie, ktoré kód menilo, výmenu nedokončilo. Zrušený kód sa neoživí, účet dostane nový.
+        await this.#vymenKod()
+        return
+      }
+      if (stav === 'chyba') {
         const kod = this.#udaje.rozbalKod(this.#z.ucet.koren)
         if (kod === undefined || kluceZachrany(kod).id !== id) return
         await nahrajZalohu(this.#v.p, kod, this.#z.ucet.identita, this.#z.ucet.koren)
@@ -812,10 +819,10 @@ export class JadroImpl implements Jadro {
     }
     const s = this.#sukromny
     if (s !== undefined) {
-      if (s.sync.riadok.zmazany === undefined && !s.sync.pripojena) throw new Chyba('offline')
+      // Záloha až po účte: keby sa zmazanie účtu nepodarilo, záchranný kód musí ďalej platiť.
+      await this.#zmazNaServeri(s)
       const { id } = this.#udaje.zachrana()
       if (id !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, id, this.#z.ucet.identita))
-      await this.#zmazNaServeri(s)
     }
     await this.#zmazZariadenie(undefined)
   }

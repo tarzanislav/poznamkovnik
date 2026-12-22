@@ -204,9 +204,10 @@ Odložené (Z18). Vyhradené: `ucel = 3`, druh priestoru `zoznam`.
 - Tvar na obrazovke: 32 znakov Crockford Base32 v skupinách po štyroch; 30 znakov nesie 150 bitov, posledné 2 sú kontrolné: prvých 10 bitov `SHA-256("pn1-zachrana-kontrola" | 19 bajtov kódu)`.
 - **Vstup sa pred použitím normalizuje:** veľké písmená; vypustiť medzery a pomlčky; `O` → `0`; `I` a `L` → `1`. Potom sa 30 znakov **dekóduje na 19 bajtov** (150 bitov, posledné 2 bity nulové). Všetky odvodenia berú týchto 19 bajtov, nikdy text.
 - `zachrana_id` = prvých 16 bajtov `HKDF(kod, "pn1-zachrana-id")`; `zachrana_kluc = HKDF(kod, "pn1-zachrana-kluc")`.
-- Záloha = `nonce | XChaCha20-Poly1305(zachrana_kluc, nonce, koren, aad = "pn1-zachrana" | zachrana_id)` v objekte `Schranka` s menom `z:<zachrana_id>`. Prvý zápis zaregistruje `identita_pk`; každý zápis, aj prvý, vyžaduje podpis `pn1-zachrana-prepis` a vyšší čas než predošlý. Zmazanie je zápis prázdnej zálohy.
+- Záloha = `nonce | XChaCha20-Poly1305(zachrana_kluc, nonce, koren, aad = "pn1-zachrana" | zachrana_id)` v objekte `Schranka` s menom `z:<zachrana_id>`. Prvý zápis zaregistruje `identita_pk`; každý zápis, aj prvý, vyžaduje podpis `pn1-zachrana-prepis` a vyšší čas než predošlý. Zrušenie je zápis prázdnej zálohy; čítanie potom vráti `410` (na rozdiel od `404`, keď záloha nikdy nebola), takže zariadenie vie, že kód zrušil sám účet.
 - Kód je v úschove, aby ho aplikácia vedela kedykoľvek ukázať. Ostatné zariadenia účtu ho získajú z dokumentu `ucet`, kde je zapečatený kľúčom odvodeným z `koren` (`HKDF(koren, "pn1-zachrana-obal")`); kto má `koren`, kód už nepotrebuje, takže to nič nové neprezrádza.
-- Zariadenie raz za týždeň overí, že záloha na serveri je, a ak chýba, nahrá ju znova. Keď má účet viac zariadení, pred nahratím minútu počká a overí to ešte raz: zálohu mohlo práve zrušiť iné zariadenie, ktoré vydalo nový kód.
+- Zariadenie raz za týždeň overí, že záloha na serveri je, a ak **chýba** (`404`, strata servera), nahrá ju znova. **Zrušenú** zálohu (`410`) nikdy neoživí: minútu počká, či z iného zariadenia nepríde nový kód, a ak nepríde (výmena sa nedokončila), vydá nový kód samo; `kodJeOdlozeny` je potom `false` a aplikácia požiada o jeho odloženie.
+- Pri zmazaní účtu sa záloha ruší **až po** zmazaní priestoru. Keby zmazanie priestoru zlyhalo, záchranný kód ďalej platí.
 
 Obnova na čistom zariadení:
 
