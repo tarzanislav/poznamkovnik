@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 // Skúška ladiacej APK v emulátore: cez ladiace rozhranie WebView volá priamo doplnok „obal“.
-//   node skuska_emulator.mjs <súbor.apk> <priečinok na snímky>
+//   node skuska_emulator.mjs <stará.apk> <priečinok na snímky> <nová.apk> <nová s cudzím podpisom.apk>
 
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const [apk, snimky] = process.argv.slice(2)
+const [apk, snimky, novaApk, cudziaApk] = process.argv.slice(2)
 const ID = 'app.poznamkovnik.skuska'
 const OKNO = `${ID}/app.poznamkovnik.MainActivity`
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64 << 20 })
@@ -62,7 +63,7 @@ async function pripoj() {
   await posli('Runtime.enable')
   await posli('Log.enable')
   const vyhodnot = async (expression) => {
-    const { result } = await posli('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    const { result } = await posli('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
     if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails.exception ?? result.exceptionDetails.text))
     return result.result.value
   }
@@ -74,6 +75,16 @@ async function pripoj() {
     vyhodnot(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(prikaz)}, ${JSON.stringify(argumenty)})
       .then((ok) => ({ ok }), (e) => ({ kod: e?.code ?? String(e) }))`)
   return { vyhodnot, volaj, konzola, zavri: () => ws.close() }
+}
+/** Ťukne na tlačidlo v okne systému. */
+async function tukni(texty) {
+  await skusaj(async () => {
+    shell('uiautomator dump /data/local/tmp/okno.xml')
+    const uzol = shell('cat /data/local/tmp/okno.xml').match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
+    if (!uzol) throw new Error(`v okne systému nie je ${texty}`)
+    const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
+    shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
+  }, 20)
 }
 const spusti = (...navyse) => adb('shell', 'am', 'start', '-W', '-n', OKNO, ...navyse)
 
@@ -114,11 +125,47 @@ over(info?.zariadenie && info.verzia.endsWith('-skuska'), `informácie ${JSON.st
 over(JSON.stringify((await s.volaj('plugin:obal|aktualizacia_zisti')).ok) === '{}', 'skúšobná zostava sa neaktualizuje')
 
 // ── tlačidlo späť ──
+// WebView preskakuje kroky histórie, ktoré vznikli bez dotyku človeka; vyhodnot() preto dotyk hlási.
 await s.vyhodnot(`(history.pushState({ skuska: 1 }, ''), true)`)
 await pockaj(500)
 shell('input keyevent 4')
 await pockaj(1500)
-over((await s.vyhodnot(`history.state?.skuska !== 1`)) && shell('dumpsys activity activities').includes(`ResumedActivity: ActivityRecord`) && shell('dumpsys window').match(/mCurrentFocus=.*/)?.[0].includes(ID), 'späť sa vráti v histórii a aplikáciu nezavrie')
+const popredie = () => shell('dumpsys activity activities').match(/ResumedActivity:? .*/)?.[0] ?? ''
+const spat = { stav: await s.vyhodnot('JSON.stringify(history.state)'), popredie: popredie() }
+over(!spat.stav?.includes('skuska') && spat.popredie.includes(ID), `späť sa vráti v histórii a aplikáciu nezavrie ${JSON.stringify(spat)}`)
+
+// ── klávesnica nesmie zakryť písanie ──
+shell('settings put secure show_ime_with_hard_keyboard 1')
+const pred = await s.vyhodnot(`(() => { const p = document.createElement('input'); p.id = 'skuska-pole'
+  p.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:60%;z-index:2147483647'; document.body.append(p); return innerHeight })()`)
+await pockaj(500)
+const [sirka, vyska] = shell('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number)
+shell(`input tap ${sirka >> 1} ${Math.round(vyska * 0.3)}`)
+await pockaj(4000)
+const po = await s.vyhodnot(`({ vyska: innerHeight, pole: document.activeElement.id })`)
+const klavesnica = shell('dumpsys input_method').match(/mInputShown=\w+/)?.[0]
+over(po.vyska < pred - 100, `stránka sa zmenší nad klávesnicu (${pred} → ${po.vyska}, ${po.pole}, ${klavesnica})`)
+snimka('1b-klavesnica')
+shell('input keyevent 111')
+await s.vyhodnot(`(document.getElementById('skuska-pole').remove(), true)`)
+await pockaj(1500)
+
+// ── fotoaparát na QR kód ──
+shell(`pm grant ${ID} android.permission.CAMERA`)
+const kamera = await s.vyhodnot(`navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } })
+  .then((p) => { const n = p.getVideoTracks().length; p.getTracks().forEach((x) => x.stop()); return n }, (e) => e.name + ' ' + e.message)`)
+over(kamera === 1, `fotoaparát sa otvorí (${kamera})`)
+over(typeof (await s.vyhodnot(`navigator.mediaDevices.getUserMedia({ audio: true }).then(() => 1, (e) => e.name)`)) === 'string', 'mikrofón je odmietnutý')
+
+// ── uloženie exportu cez výber súboru ──
+const EXPORT = 'Skúšobný export ľščťž'
+const ulozenie = s.volaj('plugin:obal|uloz_subor', { nazov: 'poznamkovnik-export.txt', typ: 'text/plain;charset=utf-8', bajty: Buffer.from(EXPORT).toString('base64') })
+await pockaj(3000)
+snimka('1c-ulozenie')
+await tukni('Save')
+over('ok' in (await ulozenie), 'export sa uložil cez výber súboru')
+const ulozeny = shell(`find /sdcard/ -name 'poznamkovnik-export*' 2>/dev/null`).trim().split('\n')[0]
+over(ulozeny && shell(`cat '${ulozeny}'`) === EXPORT, `súbor má správny obsah (${ulozeny})`)
 
 // ── zdieľanie do bežiacej aplikácie ──
 const ZDIELANE = 'Kúpiť-mlieko-zo-zdieľania'
@@ -154,6 +201,67 @@ shell(`run-as ${ID} sh -c 'printf X >> ${subor}'`)
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).kod === 'uschova_poskodena', 'poškodený súbor ohlási chybu')
 over('ok' in (await s.volaj('plugin:obal|uschova_zmaz', { nazov: 'skuska' })), 'úschova zmazala')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === undefined, 'po zmazaní je prázdno')
+s.zavri()
+
+// ── aktualizácia ──
+const cisloVerzie = () => shell(`dumpsys package ${ID}`).match(/versionCode=(\d+)/)?.[1]
+/** Pripraví vydanie v priečinku ladiacej zostavy a aplikáciu spustí odznova. */
+async function vydanie(cesta, zmena = {}) {
+  const obsah = readFileSync(cesta)
+  const android = { verzia: '0.2.0', cislo: 2000, velkost: obsah.length, sha256: createHash('sha256').update(obsah).digest('hex'), minSdk: 26, ...zmena }
+  writeFileSync('/tmp/verzia.json', JSON.stringify({ android }))
+  adb('push', cesta, '/data/local/tmp/nova.apk')
+  adb('push', '/tmp/verzia.json', '/data/local/tmp/verzia.json')
+  shell('chmod 644 /data/local/tmp/nova.apk /data/local/tmp/verzia.json')
+  shell(`run-as ${ID} sh -c 'mkdir -p files/skusobne-vydanie && cat /data/local/tmp/nova.apk > files/skusobne-vydanie/Poznamkovnik-Android.apk && cat /data/local/tmp/verzia.json > files/skusobne-vydanie/verzia.json'`)
+  shell(`am force-stop ${ID}`)
+  spusti()
+  return pripoj()
+}
+over(cisloVerzie() === '1000', `nainštalovaná verzia ${cisloVerzie()}`)
+
+s = await vydanie(novaApk, { sha256: '0'.repeat(64) })
+over((await s.volaj('plugin:obal|aktualizacia_zisti')).ok?.verzia === '0.2.0', 'nová verzia sa nájde')
+over((await s.volaj('plugin:obal|aktualizacia_stiahni')).kod === 'nesedi_sucet', 'zlý kontrolný súčet sa odmietne')
+s.zavri()
+
+s = await vydanie(cudziaApk)
+await s.volaj('plugin:obal|aktualizacia_zisti')
+over((await s.volaj('plugin:obal|aktualizacia_stiahni')).kod === 'iny_podpis', 'APK s cudzím podpisom sa odmietne')
+s.zavri()
+
+s = await vydanie(novaApk, { cislo: 1000 })
+over(JSON.stringify((await s.volaj('plugin:obal|aktualizacia_zisti')).ok) === '{}', 'rovnaká verzia sa neponúkne')
+s.zavri()
+
+s = await vydanie(novaApk)
+await s.volaj('plugin:obal|uschova_uloz', { nazov: 'skuska', bajty: TAJNE })
+await s.volaj('plugin:obal|aktualizacia_zisti')
+const stiahnute = await s.volaj('plugin:obal|aktualizacia_stiahni')
+over(stiahnute.ok?.povolenie === false, `stiahnuté a overené, povolenie ešte chýba ${JSON.stringify(stiahnute)}`)
+over((await s.volaj('plugin:obal|aktualizacia_nainstaluj')).kod === 'treba_povolenie', 'bez povolenia sa neinštaluje')
+shell(`appops set ${ID} REQUEST_INSTALL_PACKAGES allow`)
+await pockaj(1000)
+if (!shell(`pidof ${ID} || true`).trim()) spusti()
+s = await pripoj()
+await s.volaj('plugin:obal|aktualizacia_zisti')
+over((await s.volaj('plugin:obal|aktualizacia_stiahni')).ok?.povolenie === true, 'povolenie je udelené')
+
+const zrusene = s.volaj('plugin:obal|aktualizacia_nainstaluj')
+await pockaj(3000)
+snimka('4-okno-systemu')
+await tukni('Cancel')
+over((await zrusene).kod === 'zrusene' && cisloVerzie() === '1000', 'zrušenie v okne systému nič nezmení')
+
+void s.volaj('plugin:obal|aktualizacia_nainstaluj')
+await tukni('Update')
+await skusaj(async () => { if (cisloVerzie() !== '2000') throw new Error('ešte nie') }, 40).catch(() => {})
+over(cisloVerzie() === '2000', `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
+s.zavri()
+spusti()
+s = await pripoj()
+over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo aktualizáciu')
+over((await s.vyhodnot('location.origin')) === 'https://tauri.localhost' && (await s.vyhodnot(`indexedDB.databases().then((d) => d.some((x) => x.name === 'skuska-obalu'))`)), 'dáta prežili aktualizáciu')
 s.zavri()
 
 const zaznam = adb('logcat', '-d')

@@ -41,10 +41,17 @@ internal class Aktualizacia(private val aktivita: Activity) {
   private val spravca = aktivita.packageManager
   private val priecinok = File(aktivita.cacheDir, "aktualizacia")
 
+  /**
+   * Len ladiaca zostava: vydanie sa číta z priečinka, ktorý pripraví skúška v emulátore.
+   * V zostave pre ľudí je `BuildConfig.DEBUG` konštanta `false` a táto cesta v nej nie je.
+   */
+  private val skusobneVydanie: File? =
+    if (BuildConfig.DEBUG) File(aktivita.filesDir, "skusobne-vydanie").takeIf { it.isDirectory } else null
+
   /** `null` = nič nové. Skúšobná zostava sa sama neaktualizuje. */
   fun zisti(): Ponuka? {
-    if (balik != "app.poznamkovnik") return null
-    val text = otvor("verzia.json") { vstup, _ ->
+    if (balik != "app.poznamkovnik" && skusobneVydanie == null) return null
+    val text = otvor("verzia.json") { vstup ->
       ByteArrayOutputStream().also { kopiruj(vstup, it, 64 * 1024) {} }.toString("UTF-8")
     }
     val ponuka = precitaj(text) ?: return null
@@ -78,7 +85,7 @@ internal class Aktualizacia(private val aktivita: Activity) {
     val docasny = File(priecinok, "stahuje-sa")
     try {
       val sucet = MessageDigest.getInstance("SHA-256")
-      val prislo = otvor("Poznamkovnik-Android.apk") { vstup, _ ->
+      val prislo = otvor("Poznamkovnik-Android.apk") { vstup ->
         docasny.outputStream().use { von ->
           kopiruj(vstup, von, ponuka.velkost) { (bajty, pocet, spolu) ->
             sucet.update(bajty, 0, pocet)
@@ -186,7 +193,11 @@ internal class Aktualizacia(private val aktivita: Activity) {
 
   private fun subor(ponuka: Ponuka) = File(priecinok, "poznamkovnik-${ponuka.cislo}.apk")
 
-  private fun <T> otvor(nazov: String, citaj: (InputStream, Long) -> T): T {
+  private fun <T> otvor(nazov: String, citaj: (InputStream) -> T): T {
+    if (skusobneVydanie != null) {
+      val subor = File(skusobneVydanie, nazov)
+      return subor.inputStream().use { citaj(it) }
+    }
     var adresa = URL(VYDANIE + nazov)
     repeat(5) {
       if (adresa.protocol != "https" || !HOSTITELIA.matches(adresa.host)) throw Chyba("neplatna_adresa")
@@ -198,7 +209,7 @@ internal class Aktualizacia(private val aktivita: Activity) {
         spojenie.useCaches = false
         spojenie.setRequestProperty("User-Agent", "Poznamkovnik")
         when (val stav = spojenie.responseCode) {
-          200 -> return spojenie.inputStream.use { citaj(it, spojenie.contentLengthLong) }
+          200 -> return spojenie.inputStream.use { citaj(it) }
           301, 302, 303, 307, 308 ->
             adresa = URL(adresa, spojenie.getHeaderField("Location") ?: throw Chyba("offline"))
           // Vydanie pre Android ešte nie je.
