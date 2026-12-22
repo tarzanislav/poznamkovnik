@@ -61,21 +61,22 @@ export class ParovanieUctu {
   // ───────── Odovzdávajúca strana (tu účet je) ─────────
 
   async ukaz(j: JadroImpl, ucel: UcelParovania): Promise<Parovanie> {
-    return this.#relacia(novyObsahQr(ucel), 'ukazuje', 'odovzdava', this.#odovzdaj(j, ucel, undefined)).parovanie
+    const q = novyObsahQr(ucel)
+    return this.#relacia(q, 'ukazuje', 'odovzdava', this.#odovzdaj(j, ucel, q)).parovanie
   }
   async nasnimaj(j: JadroImpl, t: string, ucel: UcelParovania): Promise<Parovanie> {
     const q = this.#nacitajQr(t, ucel)
     return this.#relacia(q, 'snima', 'odovzdava', this.#odovzdaj(j, ucel, q)).parovanie
   }
 
-  #odovzdaj(j: JadroImpl, ucel: UcelParovania, q: ObsahQr | undefined): UlohyParovania {
+  #odovzdaj(j: JadroImpl, ucel: UcelParovania, q: ObsahQr): UlohyParovania {
     return ucel === 'zariadenie' ? this.#odovzdajUcet(j, q) : this.#pridajClena(j, q)
   }
 
   /** Ďalšie zariadenie môjho účtu (0003 §5.3). */
-  #odovzdajUcet(j: JadroImpl, _q: ObsahQr | undefined): UlohyParovania {
+  #odovzdajUcet(j: JadroImpl, q: ObsahQr): UlohyParovania {
     if (j.toto.spolocne) throw new Chyba('bez_prava', 'Spoločné zariadenie účet neodovzdáva')
-    let nove: { readonly podpisPk: Bajty; readonly kxPk: Bajty; readonly platforma: Platforma; readonly schranka: IdHex } | undefined
+    let nove: { readonly podpisPk: Bajty; readonly kxPk: Bajty; readonly platforma: Platforma } | undefined
     return {
       predstavenie: { som: 'stare', meno: j.ucet.profil.hodnota().meno },
       posud: (m) => {
@@ -84,7 +85,6 @@ export class ParovanieUctu {
           podpisPk: zB64(text(m['zar_podpis_pk']), 32),
           kxPk: zB64(text(m['zar_kx_pk']), 32),
           platforma: platforma(m['platforma']),
-          schranka: text(m['schranka']),
         }
         return { popis: text(m['nazov']).slice(0, 100), odovzdava: 'cely_ucet' }
       },
@@ -100,19 +100,19 @@ export class ParovanieUctu {
           ...(kod === undefined ? {} : { kod: naB64(kod) }),
           ...(kluce === undefined ? {} : { rodina: doJson(kluce) }),
         }
-        return zapecat(n.kxPk, textNaBajty(JSON.stringify(obsah)), aadUctu(n.schranka, n.podpisPk))
+        return zapecat(n.kxPk, textNaBajty(JSON.stringify(obsah)), aadUctu(q.schranka, n.podpisPk))
       },
     }
   }
 
   /** Nový člen rodiny alebo spoločné zariadenie (0003 §5.5). */
-  #pridajClena(j: JadroImpl, _q: ObsahQr | undefined): UlohyParovania {
+  #pridajClena(j: JadroImpl, q: ObsahQr): UlohyParovania {
     const z = j.zlozkaRodiny
     if (z?.stav === undefined) throw new Chyba('nenajdene', 'Účet nie je v rodine')
     const { stav } = z
     if (stav.mojaRola() !== 'hlavny') throw new Chyba('bez_prava', 'Členov pridáva len hlavný účet')
     if (!z.sync.pripojena) throw new Chyba('offline')
-    let novy: { readonly karta: ReturnType<typeof overKartu>; readonly meno: string; readonly som: 'dospely' | 'dieta' | 'zariadenie'; readonly schranka: IdHex } | undefined
+    let novy: { readonly karta: ReturnType<typeof overKartu>; readonly meno: string; readonly som: 'dospely' | 'dieta' | 'zariadenie' } | undefined
     return {
       predstavenie: { som: 'hlavny', nazov: z.priestor.info.hodnota().nazov, karta_zakladatela: naB64(stav.kluce.kartaZakladatela) },
       posud: (m) => {
@@ -120,7 +120,7 @@ export class ParovanieUctu {
         if (som !== 'dospely' && som !== 'dieta' && som !== 'zariadenie') throw new Chyba('neplatne')
         const karta = overKartu(zB64(text(m['karta'])))
         if (karta.id === j.toto.ucet.idClena) throw new Chyba('neplatne', 'To je tento účet')
-        novy = { karta, meno: text(m['meno']).slice(0, 100), som, schranka: text(m['schranka']) }
+        novy = { karta, meno: text(m['meno']).slice(0, 100), som }
         return { popis: novy.meno, odovzdava: som === 'dospely' ? 'rodinu_aj_dospelych' : 'rodinu', navrhovanaRola: som }
       },
       odovzdaj: async (volby) => {
@@ -134,7 +134,7 @@ export class ParovanieUctu {
         await z.clenovia?.zapis(n.karta.id, { meno: n.meno, farba: (stav.retaz.stav.clenovia.size - 1) % 8 })
         const okruhy = clen.rola === 'hlavny' || clen.rola === 'dospely' ? ([0, 1] as const) : ([0] as const)
         const kluce: ZaznamKlucenky = { ...stav.kluce, hlava: { n: stav.retaz.n, odtlacok: stav.retaz.hlava } }
-        return zapecat(n.karta.ucetKxPk, textNaBajty(JSON.stringify(doJson(kluce, okruhy))), aadVstupu(n.schranka, n.karta.identitaPk))
+        return zapecat(n.karta.ucetKxPk, textNaBajty(JSON.stringify(doJson(kluce, okruhy))), aadVstupu(q.schranka, n.karta.identitaPk))
       },
     }
   }
@@ -217,7 +217,6 @@ export class ParovanieUctu {
         zar_kx_pk: naB64(kluce.kx.verejny),
         nazov: this.p.nazovZariadenia,
         platforma: this.p.platforma,
-        schranka: q.schranka,
       },
       posud: (m) => {
         if (m['som'] !== 'stare') throw new Chyba('neplatne')
@@ -273,7 +272,7 @@ export class ParovanieUctu {
     const meno = kto.kto === 'spolocne' ? kto.nazov : kto.meno
     let kartaZakladatela: Bajty | undefined
     return {
-      predstavenie: { som: kto.kto === 'spolocne' ? 'zariadenie' : kto.rola, karta: naB64(z.karta), meno, schranka: q.schranka },
+      predstavenie: { som: kto.kto === 'spolocne' ? 'zariadenie' : kto.rola, karta: naB64(z.karta), meno },
       posud: (m) => {
         if (m['som'] !== 'hlavny') throw new Chyba('neplatne')
         kartaZakladatela = zB64(text(m['karta_zakladatela']))

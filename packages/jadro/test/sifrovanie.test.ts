@@ -32,6 +32,7 @@ import { otvorBalik, posudBalik, vyrobBalik } from '../src/sifrovanie/balik'
 import { overKartu, overOsvedcenie, vyrobKartu, vyrobOsvedcenie } from '../src/sifrovanie/karta'
 import { idDokumentu, kluceUctu, kluceZariadenia, nahodneIdDokumentu, noveKluceZariadenia } from '../src/sifrovanie/kluce'
 import { dekodujNahrobok, kodujNahrobok, NAJDLHSI_TEXT, otvor, overPodpisObalky, zabal } from '../src/sifrovanie/obalky'
+import { dekodujQr, KanalParovania, kodujQr, kontrolneKody, odtlacokUvodu } from '../src/sifrovanie/parovanie'
 import { desifruj, dohoda, hkdf, hmac, nahodne, overPodpis, parDohody, parPodpisu, podpis, sha256, sifruj } from '../src/sifrovanie/primitiva'
 import { Retaz } from '../src/sifrovanie/retaz'
 import { overZablokovanie, overZmazaniePriestoru, vyrokZablokuj, vyrokZmazPriestor } from '../src/sifrovanie/vyroky'
@@ -219,6 +220,49 @@ describe('šifrovanie', () => {
     expect(naHex(otvorZalohu(kluceZachrany(kod), hex(f.zaloha)))).toBe('00'.repeat(32))
     // Deterministické výstupy sa vyrobia bajt po bajte rovnako.
     expect(naHex(vyrobKartu(u, 1_800_000_000_000))).toBe(f.karta)
+  })
+
+  test('K4 párovanie: QR kód, číslice a kľúče oboch častí kanála sa nezmenili', () => {
+    const v = vektory.parovanie
+    const pevne = (x: number): Uint8Array => new Uint8Array(32).fill(x)
+    const q = dekodujQr(v.qr)!
+    expect(q).toEqual({ ucel: 'zariadenie', schranka: '05'.repeat(16), t: pevne(6) })
+    expect(kodujQr(q)).toBe(v.qr)
+    const strany = { ukazuje: new KanalParovania(q, 'ukazuje'), snima: new KanalParovania(q, 'snima') }
+    // Úvod otvorí každý, kto pozná T.
+    expect(strany.ukazuje.otvor(hex(v.prva_snima))).toEqual({ typ: 'zavazok' })
+    expect(strany.snima.otvor(hex(v.prva_ukazuje))).toEqual({ typ: 'cislo' })
+    const uvod = odtlacokUvodu(hex(v.prva_snima), hex(v.prva_ukazuje), pevne(9), pevne(10))
+    expect(naHex(uvod)).toBe(v.uvod)
+    expect(kontrolneKody(q.t, uvod)).toEqual(v.kody)
+    // Po úvode treba aj čerstvý kľúč jednej zo strán; T, odtlačok úvodu ani cudzí kľúč nestačia.
+    const [kx, kxDruhej, cudzi] = [parDohody(pevne(7)), parDohody(pevne(8)), parDohody(pevne(11))]
+    const po = (moj: typeof kx, druhej: typeof kx, u = uvod, t = q.t): KanalParovania => {
+      const k = new KanalParovania({ ...q, t }, 'ukazuje')
+      k.zasifruj({})
+      k.otvor(naUvod(t))
+      k.poUvode(moj, druhej.verejny, u)
+      return k
+    }
+    const naUvod = (t: Uint8Array): Uint8Array => new KanalParovania({ ...q, t: Uint8Array.from(t) }, 'snima').zasifruj({})
+    const T = Uint8Array.from(q.t)
+    expect(po(kx, kxDruhej).otvor(hex(v.po_uvode_snima))).toEqual({ typ: 'suhlas' })
+    for (const [co, k] of [
+      ['cudzí kľúč', po(cudzi, kxDruhej)],
+      ['iný úvod', po(kx, kxDruhej, preklop(uvod, 0))],
+      ['iné T', po(kx, kxDruhej, uvod, preklop(T, 0))],
+    ] as const) expect(() => k.otvor(hex(v.po_uvode_snima)), co).toThrow()
+    expect(() => {
+      const k = new KanalParovania(q, 'ukazuje')
+      k.otvor(naUvod(T))
+      k.otvor(hex(v.po_uvode_snima))
+    }).toThrow()
+    strany.snima.poUvode(kxDruhej, kx.verejny, uvod)
+    expect(strany.snima.otvor(hex(v.po_uvode_ukazuje))).toEqual({ typ: 'tajomstva' })
+    // Smery majú rôzne kľúče: vlastná správa sa nedá vrátiť odosielateľovi.
+    expect(() => po(kx, kxDruhej).otvor(hex(v.po_uvode_ukazuje))).toThrow()
+    // Kľúč malého rádu by dal tajomstvo, ktoré pozná každý.
+    expect(() => new KanalParovania(q, 'snima').poUvode(kxDruhej, new Uint8Array(32), uvod)).toThrow()
   })
 
   test('K5 zapečatenie otvorí len príjemca s rovnakým aad', () => {
