@@ -152,6 +152,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 
 - Aplikácia nikdy nečaká na server.
 - Pokusy o spojenie: 1, 2, 5, 15, 30, 60 s, potom 2, 5 a **15 minút** (±20 %); okamžite pri udalosti `online` a pri návrate do popredia (najviac raz za 10 s). Pri `preplnene { skus_po }` klient čaká do `skus_po` plus náhodných 0–30 minút (O8).
+- Návrat do popredia a udalosť `online` overia aj **otvorené** spojenie: klient pošle `daj` od svojho kurzora (najviac raz za 10 s, server nič nezapíše). Mŕtve spojenie sa tak pozná do 10 s, nie až po ďalšom `ping`.
 - Počítadlo pokusov sa vynuluje až vtedy, keď spojenie naozaj niečo prinieslo (prečítaná dávka alebo pokoj). Pri trvalej chybe spracovania (napr. plné úložisko) sa preto odstupy predlžujú, hoci sa spojenie zakaždým podarí.
 - Čakanie do `skus_po` pri `preplnene` sa pamätá aj po reštarte a platí pre všetky priestory. Strop spojení z §9 sa počíta pre každý priestor zvlášť.
 - Zatvorenie spojenia serverom sa spracuje až po všetkých správach, ktoré prišli pred ním (napr. záznam o odobratí alebo potvrdenie vlastného odchodu).

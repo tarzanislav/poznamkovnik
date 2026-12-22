@@ -5,7 +5,7 @@
 import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { Chyba } from './chyby'
-import { objekt, overVelkost } from './dokumenty/polia'
+import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
 import { VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
 import { HladanieJadra } from './moduly/hladanie'
@@ -777,9 +777,25 @@ export class JadroImpl implements Jadro {
     // Najprv nová záloha, až potom sa zruší stará: v každej chvíli platí aspoň jeden kód.
     await this.#siet(() => nahrajZalohu(this.#v.p, kod, identita, koren))
     await this.#v.p.uschova.uloz(USCHOVA.zachrannyKod, kod)
+    // Starý kód mohol niekto odpísať. Že ho treba zrušiť, si zariadenie pamätá, kým sa to nepodarí.
+    if (stary !== undefined) await this.#db.zapis(['miestne'], async (t) => t.uloz('miestne', [...new Set([...zoznamTextov(await t.daj('miestne', this.#zrusit)), stary])], this.#zrusit))
     await this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, koren)
-    if (stary !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, stary, identita))
+    await this.#zrusStareZalohy().catch(() => {})
     return kodNaText(kod)
+  }
+
+  /** Zálohy, ktoré treba na serveri zrušiť; zvlášť pre každý účet, ktorý v zariadení bol. */
+  get #zrusit(): string {
+    return `zrusit_zalohy:${this.#z.ucet.idClena}`
+  }
+  async #zrusStareZalohy(): Promise<void> {
+    const ids = zoznamTextov(await this.#db.citaj(['miestne'], (t) => t.daj('miestne', this.#zrusit)))
+    for (const id of ids) {
+      // Pád pred zápisom nového kódu: ten v zozname je stále platný a ruší sa až po výmene.
+      if (id === this.#udaje.zachrana().id) continue
+      await zmazZalohu(this.#v.p, id, this.#z.ucet.identita)
+      await this.#db.zapis(['miestne'], async (t) => t.uloz('miestne', zoznamTextov(await t.daj('miestne', this.#zrusit)).filter((x) => x !== id), this.#zrusit))
+    }
   }
 
   #overujeZalohu = false
@@ -788,6 +804,7 @@ export class JadroImpl implements Jadro {
     if (this.#overujeZalohu || this.#z.spolocne) return
     this.#overujeZalohu = true
     try {
+      await this.#zrusStareZalohy().catch(() => {})
       const { id } = this.#udaje.zachrana()
       if (id === undefined) return
       const posledne = objekt(await this.#db.citaj(['miestne'], (t) => t.daj('miestne', 'zaloha')))

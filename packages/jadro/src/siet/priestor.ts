@@ -199,6 +199,12 @@ export class SynchronizaciaPriestoru {
   teraz(): void {
     this.#splatne.clear()
     if (this.#spojenie !== undefined) {
+      // Po prebudení telefónu môže byť spojenie mŕtve bez toho, aby to niekto oznámil. Otázka na nové
+      // zmeny to do 10 s ukáže a zároveň doplní oznámenie, ktoré sa cestou stratilo.
+      if (this.#vitaj && this.o.teraz() - this.#overene >= NAJMENSI_ODSTUP_RUCNE) {
+        this.#overene = this.o.teraz()
+        this.#docitane.clear()
+      }
       this.#naplanujKrok()
       return
     }
@@ -210,6 +216,8 @@ export class SynchronizaciaPriestoru {
     else if (this.#dalsiPokus === undefined || this.#dalsiPokus > this.o.teraz() + skor) this.#pripojO(skor)
   }
 
+  /** Kedy sa na otvorenom spojení naposledy výslovne pýtalo na nové zmeny. */
+  #overene = 0
   /** Kedy sa otvorí ďalšie spojenie; `undefined`, ak nie je naplánované. */
   #dalsiPokus: number | undefined
   #pripojO(ms: number): void {

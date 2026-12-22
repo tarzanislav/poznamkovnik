@@ -394,6 +394,27 @@ describe('párovanie a záchrana', () => {
     m.prevezmi(await pockaj((await m.zaciatok()).obnovZKodu(zhodny)))
   })
 
+  test('starý záchranný kód sa zruší, aj keď sieť vypadla hneď po vydaní nového', async () => {
+    const { s, a } = await ucet()
+    await kym(() => s.zalohy.size === 1, 'záloha')
+    const stary = await pockaj(a.jadro.ucet.zachrannyKod())
+    const povodny = s.fetch
+    let zapisov = 0
+    s.fetch = (kto, url, m) => (m?.method === 'PUT' && ++zapisov > 1 ? Promise.reject(new TypeError('sieť')) : povodny(kto, url, m))
+    const novy = await pockaj(a.jadro.ucet.novyZachrannyKod())
+    expect([...s.zalohy.values()].filter((z) => z.data.length > 0)).toHaveLength(2)
+    // Aplikácia sa medzitým vypne; dokončí to po ďalšom spojení.
+    await a.restart()
+    s.fetch = povodny
+    s.pretrhni('A')
+    await zosynchronizovane(a)
+    await kym(() => [...s.zalohy.values()].filter((z) => z.data.length > 0).length === 1, 'zrušenie starej zálohy')
+    const n = new Zariadenie('N', s)
+    const z = await n.zaciatok()
+    await expect(pockaj(z.obnovZKodu(stary))).rejects.toMatchObject({ kod: 'neplatne' })
+    n.prevezmi(await pockaj(z.obnovZKodu(novy)))
+  })
+
   test('nepodarené zmazanie účtu nechá záchranný kód platný', async () => {
     const { s, a } = await ucet()
     await kym(() => s.zalohy.size === 1, 'záloha')

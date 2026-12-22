@@ -306,6 +306,36 @@ describe('synchronizácia', () => {
     expect(await poznamky(sukromny(a))).toEqual(['x'])
   })
 
+  test('návrat do popredia overí aj otvorené spojenie: stratené oznámenie a mŕtve spojenie', async () => {
+    const { s, a, b } = await dveZariadenia()
+    await posun(20_000)
+    let strat = true
+    s.filter = (x) => (x.kto === 'B' && x.smer === 'od_servera' && typeof x.data !== 'string' && x.data[0] === 68 && strat ? ((strat = false), { data: [] }) : undefined)
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x' }))
+    await posun(10_000)
+    expect(strat).toBe(false)
+    expect(await poznamky(sukromny(b))).toEqual([])
+    const spojeni = s.pocetSpojeni.get('B')!
+    b.jadro.synchronizacia.teraz()
+    await posun(1000)
+    expect(await poznamky(sukromny(b))).toEqual(['x'])
+    expect(s.pocetSpojeni.get('B')).toBe(spojeni)
+    // Opakované volanie server nezaťažuje.
+    const od = s.ramce.length
+    for (let i = 0; i < 20; i++) b.jadro.synchronizacia.teraz()
+    await posun(1000)
+    expect(s.ramce.length).toBe(od)
+    // Mŕtve spojenie: nič neprejde ani tam, ani späť, a nikto ho nezatvoril.
+    await posun(20_000)
+    const mrtve = s.pocetSpojeni.get('B')!
+    s.filter = (x) => (x.kto === 'B' && s.pocetSpojeni.get('B') === mrtve ? { data: [] } : undefined)
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'y' }))
+    await posun(3000)
+    b.jadro.synchronizacia.teraz()
+    await posun(12_000)
+    expect(await poznamky(sukromny(b))).toEqual(['x', 'y'])
+  })
+
   test('trvalá chyba spracovania nepripája každú sekundu', async () => {
     const { s, a, b } = await dveZariadenia()
     a.vypniSiet()
