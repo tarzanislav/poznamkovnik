@@ -314,6 +314,47 @@ def skuska_b2(s: Skuska) -> None:
     s.bez_chyb()
 
 
+def skuska_b3(s: Skuska) -> None:
+    """Ten istý kód nasnímajú dve zariadenia naraz."""
+    a = ucet(s, "telefon")
+    a.rychly_zapis("Len pre moje zariadenia")
+    b, c = s.nove("tablet").otvor(), s.nove("cudzi").otvor()
+    a.ukaz_kod("zariadenie")
+    for z in (b, c):
+        z.nastav_kameru(a)
+        z.tl("Už Poznámkovník používam").click()
+        z.tl(re.compile("^Moje"), presne=False).click()
+    for z in (b, c):
+        z.tl("Nasnímať kód").click()
+    v_hre = lambda z: z.s.locator(".cislice").count() == 1  # noqa: E731
+    neprijate = lambda z: z.s.get_by_role("heading", name="Pripojenie sa nepodarilo").count() == 1  # noqa: E731
+    cakaj(lambda: (v_hre(b) and neprijate(c)) or (v_hre(c) and neprijate(b)), "jedno zariadenie dnu, druhé odmietnuté")
+    dnu, von = (b, c) if v_hre(b) else (c, b)
+    s.ok("k jednému kódu sa pripojí len jedno zariadenie, druhé dostane vysvetlenie")
+    kod = dnu.kontrolny_kod()
+    dnu.tl("Pripojiť").click()
+    a.opis_kod(kod)
+    a.pripojene()
+    dnu.pripojene()
+    dnu.ma_poznamku("Len pre moje zariadenia")
+    s.over(von.priestory() == {}, "v odmietnutom zariadení nič nie je")
+    a.chod("rodina")
+    cakaj(lambda: a.s.locator("[aria-labelledby=moje-zariadenia] .ikona").count() == 2, "druhé zariadenie v zozname")
+    s.ok("v zozname zariadení pribudlo práve jedno")
+    # Odmietnuté zariadenie to skúsi znova s novým kódom.
+    a.ukaz_kod("zariadenie")
+    von.nastav_kameru(a)
+    von.tl("Skúsiť znova").click()
+    kod = von.kontrolny_kod()
+    von.tl("Pripojiť").click()
+    a.opis_kod(kod)
+    a.pripojene()
+    von.pripojene()
+    von.ma_poznamku("Len pre moje zariadenia")
+    s.ok("s novým kódom sa pripojí aj druhé")
+    s.bez_chyb()
+
+
 # ───────── c) Rodina ─────────
 
 
@@ -380,6 +421,59 @@ def skuska_c(s: Skuska) -> None:
     dcera.zavri_poznamku()
     cakaj(lambda: not any("Prázdniny" in p for p in dcera.poznamky()), "poznámka zmizla dcére", 40)
     s.ok("keď mama spoločnú poznámku nechá len dospelým, dcére zmizne")
+    s.bez_chyb()
+
+
+def skuska_c2(s: Skuska) -> None:
+    """Do rodiny vstupuje človek, ktorý už vlastné poznámky má, a potom z nej odíde."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    mama.chod("nakupy")
+    mama.pridaj_vec("chlieb")
+    otec = ucet(s, "otec")
+    otec.rychly_zapis("Otcova stará poznámka\nspred rodiny")
+    otec.chod("nakupy")
+    otec.pridaj_vec("klince")
+    otec.chod("rodina")
+    otec.tl("Pridať sa k rodine").click()
+    otec.s.get_by_label("Ako ťa má rodina vidieť?").fill("Otec")
+    otec.tl("Pokračovať").click()
+    mama.ukaz_kod("clen")
+    otec.nastav_kameru(mama)
+    otec.tl("Nasnímať kód").click()
+    kod = otec.kontrolny_kod()
+    s.over(otec.s.get_by_role("heading", name="Pripájaš sa k rodine Doma").count() == 1, "otec vidí, ku ktorej rodine sa pripája")
+    otec.tl("Pripojiť").click()
+    mama.opis_kod(kod)
+    mama.pripojene()
+    otec.pripojene()
+    cakaj(lambda: "Mama" in otec.text() and "Doma" in otec.text(), "rodina u otca")
+    otec.ma_poznamku("Otcova stará poznámka")
+    otec.chod("nakupy")
+    cakaj(lambda: otec.veci() == {"Chlieb": False}, "spoločný nákup je u otca prvý")
+    otec.tl(re.compile("Môj nákup"), presne=False).click()
+    cakaj(lambda: otec.veci() == {"Klince": False}, "vlastný nákup ostal")
+    s.ok("spoločný nákup aj vlastný nákup sú vedľa seba, nič sa nepomiešalo")
+    time.sleep(3)
+    s.over(not any("Otcova" in p for p in mama.poznamky()), "otcove súkromné poznámky mama nevidí")
+    mama.chod("nakupy")
+    s.over("Klince" not in mama.text(), "ani jeho vlastný nákup")
+
+    # Mama je bez internetu, keď otec odíde s kópiou.
+    otec.chod("rodina")
+    otec.tl("Odísť z rodiny").click()
+    otec.tl("Odísť s kópiou").click()
+    otec.tl("Založiť rodinu").wait_for(timeout=30_000)
+    otec.chod("nakupy")
+    s.over("Chlieb" in otec.text() and "Klince" in otec.text() or otec.s.locator(".zoznamy button").count() >= 2, "po odchode má otec kópiu spoločných vecí aj svoje")
+    mama.s.get_by_text("V rodine už nie je: Otec").wait_for(timeout=30_000)
+    s.ok("mama dostane oznam, že otec odišiel")
+    # Mama je posledná; rodinu môže zrušiť.
+    mama.chod("rodina")
+    mama.tl("Zrušiť rodinu").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Zrušiť rodinu").click()
+    mama.tl("Založiť rodinu").wait_for(timeout=30_000)
+    s.ok("posledný člen môže rodinu zrušiť")
     s.bez_chyb()
 
 
@@ -830,6 +924,39 @@ def skuska_h(s: Skuska) -> None:
     s.bez_chyb()
 
 
+def skuska_h2(s: Skuska) -> None:
+    """Otec je bez internetu, keď mama odoberie dcéru a vymenia sa kľúče."""
+    mama, otec, dcera = rodina(s)
+    for z in (mama, otec, dcera):
+        z.chod("nakupy")
+    mama.pridaj_vec("chlieb")
+    for z in (otec, dcera):
+        cakaj(lambda z=z: "Chlieb" in z.veci(), "chlieb")
+    otec.bez_siete()
+    dcera.bez_siete()
+    otec.pridaj_vec("syr", "maslo")
+    otec.odskrtni("Chlieb")
+    dcera.pridaj_vec("čokoláda")
+    mama.chod("rodina")
+    mama.s.locator("button.riadok").filter(has_text="Dcéra").click()
+    mama.tl("Odobrať z rodiny").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Odobrať z rodiny").click()
+    cakaj(lambda: "Dcéra" not in mama.s.locator("section").first.inner_text(), "dcéra odobratá")
+    mama.chod("nakupy")
+    mama.pridaj_vec("ryba")
+    time.sleep(3)
+    otec.so_sietou()
+    dcera.so_sietou()
+    maju = {"Chlieb": True, "Syr": False, "Maslo": False, "Ryba": False}
+    for z in (mama, otec):
+        rozdiel(z, maju, 60)
+    s.ok("otcove zmeny bez internetu dorazili aj cez výmenu kľúčov a otec vidí nové veci")
+    dcera.s.get_by_text("Už nie si v rodine.").wait_for(timeout=60_000)
+    time.sleep(3)
+    s.over("Ryba" not in dcera.veci() and "Čokoláda" not in mama.veci(), "dcéra nové veci nevidí a jej zmena po odobratí sa k ostatným nedostala")
+    s.bez_chyb()
+
+
 # ───────── i) Export, dovoz, zmazanie ─────────
 
 
@@ -1197,7 +1324,7 @@ def skuska_m(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_c, skuska_d, skuska_e, skuska_e2, skuska_f, skuska_f2, skuska_g, skuska_h, skuska_i, skuska_j, skuska_k, skuska_l, skuska_m,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_d, skuska_e, skuska_e2, skuska_f, skuska_f2, skuska_g, skuska_h, skuska_h2, skuska_i, skuska_j, skuska_k, skuska_l, skuska_m,
 )}
 ZOSTAVA = Path()
 

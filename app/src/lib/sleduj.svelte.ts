@@ -67,7 +67,10 @@ export function sledujVsetky<T>(zdroje: () => readonly Sledovane<readonly T[]>[]
         s.subscribe((h) => {
           kopia[i] = h
           hotove[i] = s.nacitane()
-          if (!prihlasuje) davka.ohlas()
+          if (prihlasuje) return
+          // Dokončenie načítania sa neodkladá; dovtedy obrazovka nevie, čo má vybrať.
+          if (!nacitane && hotove.every(Boolean)) ukaz()
+          else davka.ohlas()
         }),
       )
       // Čo jadro povie hneď pri prihlásení, je na obrazovke bez čakania.
