@@ -28,7 +28,7 @@ export async function spustiSkusobnyServer(moznosti: MoznostiServera = {}): Prom
     uspi: async (meno) => mf.unsafeEvictDurableObject('server', 'Priestor', { id: await ovladaj<string>('id', { meno }), webSockets: 'hibernate' }),
     prerus: (meno) => ovladaj('prerus', { meno }),
     zabudni: (meno) => ovladaj('zabudni', { meno }),
-    dennyLimit: (zapnute) => ovladaj('limit', { zapnute }),
+    dennyLimit: (zapnute, po = 0) => ovladaj('limit', { zapnute, po }),
     sql: (meno, prikaz, ...hodnoty) => ovladaj('sql', { meno, prikaz, hodnoty }),
     sqlSchranky: (meno, prikaz, ...hodnoty) => ovladaj('sql', { trieda: 'Schranka', meno, prikaz, hodnoty }),
     stav: () => ovladaj('stav'),
