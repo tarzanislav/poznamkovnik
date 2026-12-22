@@ -850,7 +850,7 @@ def skuska_e3(s: Skuska) -> None:
     m = a.s.evaluate("merania")
     s.zmeraj("prvé výsledky po poslednom písmene", (m["prve"] - napisane) / 1000)
     s.zmeraj("celé prvé hľadanie od prvého písmena", m["koniec"] / 1000)
-        s.zmeraj("najdlhšie zdržanie obrazovky", max(m["dlhe"], default=0) / 1000)
+    s.zmeraj("najdlhšie zdržanie obrazovky", max(m["dlhe"], default=0) / 1000)
     s.over(0 < m["prve"] < m["koniec"], "výsledky z názvov sú skôr než koniec čítania a priebeh bolo vidno")
     s.over(len(a.poznamky()) == 200, "ukázalo sa prvých 200 poznámok so slovom v texte")
     pole.fill("traktor")
