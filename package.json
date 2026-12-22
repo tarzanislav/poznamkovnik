@@ -1,0 +1,22 @@
+{
+  "name": "poznamkovnik",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Poznámkovník – bezplatná aplikácia na poznámky, nákupy a domácnosť",
+  "license": "MPL-2.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @poznamkovnik/app dev",
+    "typy": "pnpm -r --workspace-concurrency=1 run typy",
+    "test": "vitest run",
+    "build": "pnpm --filter @poznamkovnik/app build",
+    "kontrola": "pnpm run typy && pnpm run test"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.9",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
