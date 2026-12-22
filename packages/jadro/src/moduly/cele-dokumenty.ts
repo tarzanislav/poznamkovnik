@@ -85,9 +85,17 @@ export abstract class CeleDokumenty<T extends Zaznam> {
     for (const [id, h] of this.#jednotlive) h.nastav(this.#mapa.get(id))
   }
 
+  /**
+   * Záznam sa stavia raz pre každú projekciu dokumentu; tá sa pri zmene vždy vymení za nový objekt.
+   * Nezmenené poznámky tak ostávajú tým istým objektom a obrazovka ich nekreslí znova.
+   */
+  readonly #hotove = new WeakMap<Surovy, T>()
+
   #zaznam(r: Pick<RiadokDokumentu, 'dok' | 'okruh'>, h: Surovy): T {
+    const hotovy = this.#hotove.get(h)
+    if (hotovy !== undefined) return hotovy
     const zmazane = cisloAleboNic(h['zmazane'])
-    return {
+    const zaznam = {
       ...this.zHlavicky(h, r),
       id: r.dok,
       vytvorene: cislo(h['vytvorene']),
@@ -97,6 +105,8 @@ export abstract class CeleDokumenty<T extends Zaznam> {
       priestor: this.k.id,
       okruh: OKRUHY[r.okruh]!,
     } as unknown as T
+    this.#hotove.set(h, zaznam)
+    return zaznam
   }
 
   jedenZaznam(id: Id): Sledovane<T | undefined> {

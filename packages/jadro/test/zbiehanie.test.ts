@@ -220,7 +220,8 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
 describe('náhodné zbiehanie', () => {
   const premenne = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
   const od = Number(premenne['SEMIENKO'] ?? 1)
-  const pocet = Number(premenne['SEMIENOK'] ?? 50)
+  // Všetkých 50 semienok trvá asi štvrť hodiny; bežné spustenie berie prvé dve, celok `SEMIENOK=50`.
+  const pocet = Number(premenne['SEMIENOK'] ?? 2)
   for (let i = od; i < od + pocet; i++) {
     for (const kolko of [2, 4] as const) test(`S2 náhodné zbiehanie: ${kolko} zariadenia, semienko ${i}`, () => skuska(i, kolko), 120_000)
   }

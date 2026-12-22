@@ -26,6 +26,8 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 
 Vitest; klient s `fake-indexeddb` a náhradou `navigator.locks`, server je skutočný Worker v miestnom workerd cez Miniflare (`spustiSkusobnyServer()` z `@poznamkovnik/server/skusobny`; balík `@cloudflare/vitest-pool-workers` nepodporuje vitest 5). Miestny workerd nepozná jurisdikcie, preto ju overuje až skúšobný program v Cloudflare. „Zariadenie“ je jedna inštancia jadra s vlastnou databázou a úschovou v pamäti. Testovacia sieť vie správy **zdržať, zahodiť, zdvojiť, preusporiadať, pozmeniť a prerušiť spojenie**; „útočník na serveri“ je testovací server, ktorý navyše posiela ľubovoľné správy. Náhoda má pevné semienko, ktoré sa pri zlyhaní vypíše.
 
+**S2** beží pri každom spustení s prvými dvoma semienkami, lebo všetkých 50 trvá asi štvrť hodiny. Celok sa spúšťa po každej zmene synchronizácie alebo dokumentov a pred každým vydaním: `SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts` (jedno semienko: `SEMIENKO=17 SEMIENOK=1`).
+
 `stav(Z)` = kanonický JSON všetkých dokumentov zariadenia a jeho SHA-256.
 
 Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
