@@ -8,12 +8,20 @@
 
 const VERZIA = '__VERZIA_SW__'
 const SUBORY = __SUBORY_SW__
+// Písmo azbuky potrebuje len ruština. Uloží sa, až keď si ho aplikácia vypýta správou „doplnit“.
+const NA_VYZIADANIE = __NA_VYZIADANIE_SW__
 const PREDPONA = 'poznamkovnik-'
 const ZASOBAREN = PREDPONA + VERZIA
 
 self.addEventListener('install', (udalost) => {
   udalost.waitUntil(
-    caches.open(ZASOBAREN).then((z) => z.addAll(SUBORY.map((s) => new Request(s, { cache: 'reload' })))),
+    (async () => {
+      // Čo si vypýtala stará verzia, prenesie sa aj do novej, inak by ruština po aktualizácii bez internetu nemala písmo.
+      const vyziadane = []
+      for (const s of NA_VYZIADANIE) if (await caches.match(s)) vyziadane.push(s)
+      const z = await caches.open(ZASOBAREN)
+      await z.addAll([...SUBORY, ...vyziadane].map((s) => new Request(s, { cache: 'reload' })))
+    })(),
   )
 })
 
@@ -29,6 +37,15 @@ self.addEventListener('activate', (udalost) => {
 
 self.addEventListener('message', (udalost) => {
   if (udalost.data === 'prevezmi') self.skipWaiting()
+  const subor = udalost.data?.doplnit
+  if (NA_VYZIADANIE.includes(subor)) {
+    udalost.waitUntil(
+      caches
+        .open(ZASOBAREN)
+        .then(async (z) => (await z.match(subor)) ?? z.add(subor))
+        .catch(() => {}),
+    )
+  }
 })
 
 self.addEventListener('fetch', (udalost) => {

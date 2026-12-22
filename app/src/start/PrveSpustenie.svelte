@@ -2,11 +2,14 @@
 <!-- Jediná obrazovka pred písaním. Nič nevyžaduje, len povie to dôležité. -->
 <script lang="ts">
   import type { Jadro, Zaciatok } from '@poznamkovnik/jadro'
-  import { JAZYKY, nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
+  import { oznamChybu } from '../lib/toasty.svelte'
+  import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
   import Kroky from '../moduly/nastavenia/Kroky.svelte'
   import { platforma } from '../platforma'
   import Ikona from '../prvky/Ikona.svelte'
   import Logo from '../prvky/Logo.svelte'
+  import Menu from '../prvky/Menu.svelte'
+  import { type Jazyk, JAZYKY, MENA_JAZYKOV } from '../texty/jazyky'
   import Pripojenie from './Pripojenie.svelte'
 
   let { zaciatok, hotovo }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void } = $props()
@@ -15,6 +18,10 @@
   let ukazat = $state<'uvod' | 'plocha' | 'pripojenie'>(platforma.instalacia() === 'navod_iphone' ? 'plocha' : 'uvod')
   let bezi = $state(false)
   let chyba = $state(false)
+
+  async function zmenJazyk(jazyk: Jazyk) {
+    if (!(await nastavVzhlad({ jazyk }))) oznamChybu()
+  }
 
   async function zacni() {
     bezi = true
@@ -38,7 +45,12 @@
       {/if}
       <span class="meno" class:mensie={ukazat === 'pripojenie'}>{ukazat === 'pripojenie' ? txt().pripojenie.nadpis : txt().aplikacia}</span>
       <span class="jazyky">
-        {#each JAZYKY as j (j)}<button aria-pressed={vzhlad.teraz.jazyk === j} aria-label={j === 'sk' ? 'Slovenčina' : 'Čeština'} onclick={() => nastavVzhlad({ jazyk: j })}>{j.toUpperCase()}</button>{/each}
+        <Menu
+          popis={txt().nastavenia.jazyk}
+          ikona="jazyk"
+          text={ukazat === 'pripojenie' ? undefined : MENA_JAZYKOV[vzhlad.teraz.jazyk]}
+          polozky={JAZYKY.map((j) => ({ text: MENA_JAZYKOV[j], lang: j, zaskrtnute: vzhlad.teraz.jazyk === j, akcia: () => void zmenJazyk(j) }))}
+        />
       </span>
     </div>
 
@@ -96,24 +108,7 @@
     letter-spacing: -0.01em;
   }
   .jazyky {
-    display: flex;
     padding-right: var(--m-2);
-  }
-  .jazyky button {
-    min-width: var(--dotyk);
-    min-height: var(--dotyk);
-    padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    color: var(--text-3);
-    font-size: var(--p-2);
-    font-weight: 590;
-  }
-  .jazyky button[aria-pressed='true'] {
-    color: var(--pero);
-    text-decoration: underline 2.5px;
-    text-underline-offset: 6px;
   }
   .obsah {
     display: flex;

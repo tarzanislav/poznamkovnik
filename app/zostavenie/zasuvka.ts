@@ -47,7 +47,7 @@ export function hlavicky(sync: string): string {
 
 /** Balíky, ktorých kód alebo písmo je v hotovej aplikácii. */
 const BALIKY = [
-  '@fontsource-variable/atkinson-hyperlegible-next', 'svelte', 'loro-crdt', 'loro-prosemirror', 'lib0',
+  '@fontsource-variable/atkinson-hyperlegible-next', '@fontsource-variable/onest', 'svelte', 'loro-crdt', 'loro-prosemirror', 'lib0',
   'prosemirror-commands', 'prosemirror-inputrules', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-state',
   'prosemirror-transform', 'prosemirror-view', 'orderedmap', 'w3c-keyname', 'rope-sequence', 'qr',
   '@noble/ciphers', '@noble/curves', '@noble/hashes', 'esm-env', 'clsx',
@@ -89,6 +89,9 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
 
+/** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
+const NA_VYZIADANIE = /-cyrillic-.*\.woff2$/
+
 function verejneSubory(kde = verejne, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? verejneSubory(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
 }
@@ -118,10 +121,12 @@ export function poznamkovnik(sync: string): Plugin {
         // Verzia je odtlačok obsahu všetkých súborov: zmení sa vtedy a len vtedy, keď sa zmení aplikácia.
         const odtlacok = createHash('sha256').update(text)
         const subory = ['/', '/licencie.txt']
+        const naVyziadanie: string[] = []
         for (const [meno, s] of Object.entries(zostava).sort(([a], [b]) => (a < b ? -1 : 1))) {
           if (meno === 'licencie.txt' || meno === '_headers' || meno.endsWith('.map')) continue
           odtlacok.update(meno).update(s.type === 'chunk' ? s.code : s.source)
-          if (meno !== 'index.html') subory.push(`/${meno}`)
+          if (NA_VYZIADANIE.test(meno)) naVyziadanie.push(`/${meno}`)
+          else if (meno !== 'index.html') subory.push(`/${meno}`)
         }
         for (const s of verejneSubory().sort()) {
           odtlacok.update(s).update(readFileSync(join(verejne, s)))
@@ -132,7 +137,10 @@ export function poznamkovnik(sync: string): Plugin {
         this.emitFile({
           type: 'asset',
           fileName: 'sw.js',
-          source: sw.replace('__VERZIA_SW__', odtlacok.digest('hex').slice(0, 16)).replace('__SUBORY_SW__', JSON.stringify(subory)),
+          source: sw
+            .replace('__VERZIA_SW__', odtlacok.digest('hex').slice(0, 16))
+            .replace('__SUBORY_SW__', JSON.stringify(subory))
+            .replace('__NA_VYZIADANIE_SW__', JSON.stringify(naVyziadanie)),
         })
       },
     },

@@ -5,11 +5,14 @@ import { dniDozadu, kedy, naOkraj, obnovaServera, odpocet } from '../src/lib/cas
 import { rozober, zloz } from '../src/lib/cesta.svelte'
 import { popisStavu } from '../src/lib/sync'
 import { iniciala, normalizuj, obsahuje, useky, zhody } from '../src/lib/text'
-import { jazykZariadenia, overVzhlad } from '../src/lib/vzhlad.svelte'
+import { overVzhlad } from '../src/lib/vzhlad.svelte'
 import { rozmery } from '../src/moduly/poznamky/fotky'
 import { dniVKosi, nahlad, nazovZosita, poradieNaKoniec, riadkyUryvku, vyber, zlucZosity, zRychlehoZapisu } from '../src/moduly/poznamky/logika'
 import { menoProstredia } from '../src/platforma/web'
 import { cs } from '../src/texty/cs'
+import { de } from '../src/texty/de'
+import { en } from '../src/texty/en'
+import { ru } from '../src/texty/ru'
 import { sk } from '../src/texty/sk'
 
 describe('hľadanie bez diakritiky', () => {
@@ -33,6 +36,17 @@ describe('hľadanie bez diakritiky', () => {
     const zly = '<img src=x onerror=alert(1)> mlieko'
     expect(useky(zly, 'mlieko').map((u) => u.text).join('')).toBe(zly)
   })
+  it('nemčina: prehlásky ako bez bodiek, ß ako ss', () => {
+    expect(obsahuje('Käse und Brötchen', 'kase brot')).toBe(true)
+    expect(obsahuje('Große Straße', 'grosse strasse')).toBe(true)
+    expect(useky('Straße 5', 'strasse')).toEqual([{ text: 'Straße', zhoda: true }, { text: ' 5', zhoda: false }])
+  })
+  it('ruština: ё je e, ale й ostáva й', () => {
+    expect(normalizuj('Ёлка, ещё МОЙ чай')).toBe('елка, еще мой чай')
+    expect(obsahuje('Зелёный чай', 'зеленый')).toBe(true)
+    expect(obsahuje('Мои заметки', 'мой')).toBe(false)
+    expect(useky('Щётка', 'щетка')).toEqual([{ text: 'Щётка', zhoda: true }])
+  })
   it('začiatočné písmeno', () => {
     expect(iniciala(' ľudka')).toBe('Ľ')
     expect(iniciala('')).toBe('?')
@@ -54,6 +68,14 @@ describe('čas', () => {
     expect(kedy(teraz - 1000, teraz, sk)).toBe('práve teraz')
     expect(kedy(new Date(2026, 11, 21, 9, 30).getTime(), teraz, cs)).toBe('včera v 9:30')
     expect(kedy(new Date(2026, 11, 3).getTime(), teraz, sk)).toBe('3. 12. 2026')
+  })
+  it('každý jazyk píše dátum a hodiny po svojom', () => {
+    const vcera = new Date(2026, 11, 21, 14, 5).getTime()
+    const davno = new Date(2026, 11, 3).getTime()
+    expect([en, de, ru].map((t) => kedy(vcera, teraz, t))).toEqual(['yesterday at 14:05', 'gestern um 14:05', 'вчера в 14:05'])
+    expect([en, de, ru].map((t) => kedy(davno, teraz, t))).toEqual(['3 Dec 2026', '3.12.2026', '03.12.2026'])
+    expect([en, { kod: 'en-US' }, de, ru].map((t) => naOkraj(davno, teraz, t))).toEqual(['3 Dec', 'Dec 3', '3.12.', '03.12'])
+    expect(naOkraj(teraz, teraz, { kod: 'en-US' })).toMatch(/^6:00\sPM$/)
   })
   it('denný limit servera sa obnoví o polnoci UTC, nie o miestnej', () => {
     const polnoc = Date.UTC(2026, 11, 23)
@@ -120,11 +142,11 @@ describe('ostatné', () => {
     expect(rozober('#/%E0%A4%A')).toEqual({ modul: '%E0%A4%A', casti: [] })
     expect(rozober(zloz('nakupy', 'ž/1')).casti).toEqual(['ž/1'])
   })
-  it('jazyk a vzhľad z neznámych údajov', () => {
-    expect(jazykZariadenia(['en-US', 'cs-CZ', 'sk'])).toBe('cs')
-    expect(jazykZariadenia(['de'])).toBe('sk')
+  it('vzhľad z neznámych údajov', () => {
     expect(overVzhlad({ rezim: 'zlý', farba: 'slivka', pismo: 5 }, 'cs')).toEqual({ jazyk: 'cs', rezim: 'auto', farba: 'slivka', pismo: 'bezne' })
     expect(overVzhlad(null, 'sk').rezim).toBe('auto')
+    expect(overVzhlad({ jazyk: 'ru' }, 'sk').jazyk).toBe('ru')
+    expect(overVzhlad({ jazyk: 'fr' }, 'de').jazyk).toBe('de')
   })
   it('fotka sa nezväčšuje a drží pomer strán', () => {
     expect(rozmery(4000, 3000, 2000)).toEqual({ sirka: 2000, vyska: 1500 })

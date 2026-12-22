@@ -10,6 +10,8 @@
     readonly nebezpecne?: boolean
     /** Prepínacia položka: `true` ukáže fajku. */
     readonly zaskrtnute?: boolean
+    /** Jazyk textu, ak je iný než jazyk aplikácie (čítačka ho potom prečíta správne). */
+    readonly lang?: string
     readonly akcia: () => void
   }
 </script>
@@ -22,7 +24,14 @@
     popis,
     polozky,
     ikona = 'viac',
-  }: { popis: string; polozky: readonly PolozkaMenu[]; ikona?: MenoIkony } = $props()
+    text,
+  }: {
+    popis: string
+    polozky: readonly PolozkaMenu[]
+    ikona?: MenoIkony
+    /** Viditeľný text vedľa ikony. */
+    text?: string
+  } = $props()
 
   let otvorene = $state(false)
   let obal: HTMLDivElement
@@ -65,8 +74,8 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="menu" bind:this={obal} onkeydown={klaves}>
-  <button class="tl-ikona" aria-haspopup="menu" aria-expanded={otvorene} aria-label={popis} onclick={() => (otvorene = !otvorene)}>
-    <Ikona meno={ikona} />
+  <button class="tl-ikona" class:s-textom={text !== undefined} aria-haspopup="menu" aria-expanded={otvorene} aria-label={text ? `${popis}: ${text}` : popis} onclick={() => (otvorene = !otvorene)}>
+    <Ikona meno={ikona} velkost={text ? 20 : undefined} />{text ?? ''}
   </button>
   {#if otvorene}
     <div class="zoznam" role="menu" aria-label={popis} bind:this={zoznam}>
@@ -82,7 +91,7 @@
           }}
         >
           {#if p.ikona}<Ikona meno={p.ikona} velkost={22} />{/if}
-          <span>{p.text}</span>
+          <span lang={p.lang}>{p.text}</span>
           {#if p.zaskrtnute}<Ikona meno="fajka" velkost={20} />{/if}
         </button>
       {/each}
@@ -91,6 +100,15 @@
 </div>
 
 <style>
+  .s-textom {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: auto;
+    padding: 0 10px;
+    font-size: var(--p-2);
+    font-weight: 590;
+  }
   .menu {
     position: relative;
   }

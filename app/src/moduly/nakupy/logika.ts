@@ -3,30 +3,44 @@
 
 import type { Jednotka, NovaPolozka, PamatPolozky, Polozka, Triedenie, ZmenaPolozky } from '@poznamkovnik/jadro'
 import { normalizuj, velkeZaciatocne } from '../../lib/text'
-import type { Jazyk } from '../../lib/vzhlad.svelte'
+import type { Jazyk } from '../../texty/jazyky'
+import type { Texty } from '../../texty/sk'
 import { najdiHeslo, navrhyZoSlovnika, ODDELENIA, oddeleniePodlaNazvu, type Oddelenie } from './slovnik'
 
 export const JEDNOTKY: readonly Jednotka[] = ['ks', 'kg', 'g', 'l', 'ml', 'bal']
 
 // ─────────── rozbor napísaného ───────────
 
-/** Napísaná jednotka → jednotka v dátach a násobok (20 dkg = 200 g). */
-const ZAPISY: Readonly<Record<string, readonly [Jednotka, number]>> = {
-  ks: ['ks', 1], kus: ['ks', 1], kusy: ['ks', 1], kusov: ['ks', 1], kusu: ['ks', 1], krat: ['ks', 1], x: ['ks', 1], '×': ['ks', 1],
-  kg: ['kg', 1], kilo: ['kg', 1], kila: ['kg', 1], kil: ['kg', 1],
-  g: ['g', 1], gram: ['g', 1], gramov: ['g', 1], gramu: ['g', 1], dkg: ['g', 10], dag: ['g', 10], deka: ['g', 10],
-  l: ['l', 1], liter: ['l', 1], litre: ['l', 1], litrov: ['l', 1], litr: ['l', 1], litry: ['l', 1], litru: ['l', 1],
-  ml: ['ml', 1], dl: ['ml', 100], deci: ['ml', 100], cl: ['ml', 10],
-  bal: ['bal', 1], balik: ['bal', 1], baliky: ['bal', 1], balikov: ['bal', 1], balicek: ['bal', 1], balicky: ['bal', 1], balickov: ['bal', 1],
-  balenie: ['bal', 1], balenia: ['bal', 1], baleni: ['bal', 1], balicku: ['bal', 1],
-}
+/**
+ * Napísané jednotky → jednotka v dátach a násobok (20 dkg = 200 g). Rozumieme všetkým jazykom naraz,
+ * lebo zoznam sa dá aj prilepiť zo správy od niekoho iného. Diakritika a veľkosť písmen nerozhoduje.
+ */
+const ZAPISY = new Map<string, readonly [Jednotka, number]>()
+for (const [j, nasobok, slova] of [
+  ['ks', 1, 'ks kus kusy kusov kusu krat x × pc pcs piece pieces st stk stück stücke шт штука штуки штук х'],
+  ['ks', 12, 'tucet tuctov dozen dutzend дюжина дюжины дюжин'],
+  ['ks', 10, 'десяток десятка десятков'],
+  ['kg', 1, 'kg kilo kila kil kilos kilogram kilograms kilogramm кг кило килограмм килограмма килограммов'],
+  ['g', 1, 'g gr gram gramy gramov gramu gramů grams gramm г гр грамм грамма граммов'],
+  ['g', 10, 'dkg dag deka deko'],
+  ['l', 1, 'l ltr liter litre litrov litr litry litru litrů liters litres litern л литр литра литров'],
+  ['ml', 1, 'ml mililiter mililitrov millilitres milliliters milliliter мл миллилитр миллилитра миллилитров'],
+  ['ml', 100, 'dl deci'],
+  ['ml', 10, 'cl'],
+  ['bal', 1, 'bal balík balíky balíkov balíček balíčky balíčkov balíčku balenie balenia balení pack packs packet packets pkt pkg pck packung packungen päckchen paket pakete уп упак упаковка упаковки упаковок пачка пачки пачек'],
+] as const) for (const s of slova.split(' ')) ZAPISY.set(normalizuj(s), [j, nasobok])
+
+/** Miery, ktoré v dátach nemáme. Neprepočítavajú sa; ostanú v poznámke tak, ako ich človek napísal. */
+const INE_MIERY = new Set('lb lbs pound pounds oz ounce ounces pint pints pt gallon gallons gal'.split(' '))
 
 const CISLO = String.raw`(\d{1,5}(?:[.,]\d{1,3})?)`
-const JEDNOTKA = String.raw`([\p{L}×]{1,8})\.?`
-const NA_KONCI = new RegExp(String.raw`^(.+?)[\s:–-]+(?:[x×]\s?)?${CISLO}(?:\s?${JEDNOTKA})?$`, 'iu')
+const JEDNOTKA = String.raw`([\p{L}×]{1,12})\.?`
+// Znak krát sa píše ako x, × alebo ruské х.
+const NA_KONCI = new RegExp(String.raw`^(.+?)[\s:–-]+(?:[x×х]\s?)?${CISLO}(?:\s?${JEDNOTKA})?$`, 'iu')
 const NA_ZACIATKU = new RegExp(String.raw`^${CISLO}\s?(?:${JEDNOTKA}\s+)?(\D.*)$`, 'iu')
 
-const jednotka = (text: string | undefined) => (text ? ZAPISY[normalizuj(text)] : undefined)
+const jednotka = (text: string | undefined) => (text ? ZAPISY.get(normalizuj(text)) : undefined)
+const inaMiera = (text: string | undefined) => text !== undefined && INE_MIERY.has(normalizuj(text))
 
 function mnozstvo(cislo: string, nasobok = 1): string | undefined {
   const n = Number(cislo.replace(',', '.')) * nasobok
@@ -45,7 +59,7 @@ export function rozoberPolozku(text: string, jazyk: Jazyk = 'sk'): NovaPolozka |
   if (!/[\p{L}\p{N}]/u.test(cisty)) return undefined
 
   // „2x mlieko 1 l“: dva kusy, veľkosť jedného ostane ako poznámka.
-  const [, kolkokrat, zaKrat = ''] = /^(\d{1,3})\s?[x×]\s+(.+)$/iu.exec(cisty) ?? []
+  const [, kolkokrat, zaKrat = ''] = /^(\d{1,3})\s?[x×х]\s+(.+)$/iu.exec(cisty) ?? []
   const velkost = kolkokrat ? NA_KONCI.exec(zaKrat) : null
   if (kolkokrat && velkost && jednotka(velkost[3])) {
     return { ...vysledok(velkost[1]!, String(Number(kolkokrat)), 'ks', jazyk), poznamka: `${velkost[2]} ${normalizuj(velkost[3]!)}` }
@@ -54,6 +68,7 @@ export function rozoberPolozku(text: string, jazyk: Jazyk = 'sk'): NovaPolozka |
   const koniec = NA_KONCI.exec(cisty)
   if (koniec) {
     const [, nazov = '', cislo = '', napisana] = koniec
+    if (inaMiera(napisana)) return { nazov: spravnyTvar(nazov.trim(), jazyk), poznamka: `${cislo} ${napisana}` }
     const j = jednotka(napisana)
     // „zošit 524“ alebo „mlieko 1,5 tučné“ je názov, nie množstvo.
     if (!napisana ? Number(cislo.replace(',', '.')) < 100 : j) {
@@ -63,8 +78,11 @@ export function rozoberPolozku(text: string, jazyk: Jazyk = 'sk'): NovaPolozka |
   }
   const zaciatok = NA_ZACIATKU.exec(cisty)
   if (zaciatok) {
-    const [, cislo = '', napisana, zvysok = ''] = zaciatok
+    const [, cislo = '', napisana, zaJednotkou = ''] = zaciatok
     const j = jednotka(napisana)
+    // „2 packs of rice“
+    const zvysok = j || inaMiera(napisana) ? zaJednotkou.replace(/^of\s+(?=\S)/i, '') : zaJednotkou
+    if (inaMiera(napisana)) return { nazov: spravnyTvar(zvysok, jazyk), poznamka: `${cislo} ${napisana}` }
     const kolko = mnozstvo(cislo, j?.[1])
     const nazov = napisana && !j ? `${napisana} ${zvysok}` : zvysok
     // „3-vrstvový papier“ a „100% džús“ sa číslom len začínajú.
@@ -82,10 +100,12 @@ function vysledok(nazov: string, kolko: string, j: Jednotka | undefined, jazyk: 
 /** „6 vajec“ → Vajcia, „10 rožkov“ → Rožky. Iné slovo (krumple) ostane, ako ho človek napísal. */
 function spravnyTvar(nazov: string, jazyk: Jazyk): string {
   const heslo = najdiHeslo(nazov)
-  if (heslo) {
+  // Slovo v inom jazyku, než má aplikácia, sa neprekladá.
+  if (heslo?.tvary[jazyk].has(normalizuj(nazov))) {
     const spravny = heslo[jazyk]
-    const a = normalizuj(nazov)
-    const b = normalizuj(spravny)
+    // „яиц“ a „Яйца“ majú rovnaký základ, hoci sa líšia v й.
+    const a = normalizuj(nazov).replaceAll('й', 'и')
+    const b = normalizuj(spravny).replaceAll('й', 'и')
     if (a.split(' ').length === b.split(' ').length && a.slice(0, 3) === b.slice(0, 3)) return spravny
   }
   return velkeZaciatocne(nazov)
@@ -101,11 +121,22 @@ export function rozober(text: string, jazyk: Jazyk = 'sk'): readonly NovaPolozka
 
 // ─────────── zobrazenie ───────────
 
+/** Číslo z dát („1.5“) tak, ako sa píše v jazyku: 1,5 alebo 1.5. Čo nie je číslo, ostane. */
+export function cisloVJazyku(cislo: string, kod: string): string {
+  const n = Number(cislo)
+  return Number.isFinite(n) ? new Intl.NumberFormat(kod, { useGrouping: false, maximumFractionDigits: 3 }).format(n) : cislo
+}
+
+type TextyMnozstva = Pick<Texty, 'kod'> & { readonly nakupy: Pick<Texty['nakupy'], 'jednotky' | 'jednotkyPriJednom'> }
+
 /** „1.5“ + „l“ → „1,5 l“. Číslo bez jednotky má znak krát: „6×“. */
-export function textMnozstva(p: Pick<Polozka, 'mnozstvo' | 'jednotka'>, jednotky: Readonly<Record<Jednotka, string>>): string {
+export function textMnozstva(p: Pick<Polozka, 'mnozstvo' | 'jednotka'>, t: TextyMnozstva): string {
   if (!p.mnozstvo) return ''
-  const cislo = p.mnozstvo.replace('.', ',')
-  return p.jednotka ? `${cislo} ${jednotky[p.jednotka] ?? p.jednotka}` : `${cislo}×`
+  const cislo = cisloVJazyku(p.mnozstvo, t.kod)
+  if (!p.jednotka) return `${cislo}×`
+  const { jednotky, jednotkyPriJednom } = t.nakupy
+  const priJednom = Number(p.mnozstvo) === 1 ? (jednotkyPriJednom as Partial<Record<Jednotka, string>>)[p.jednotka] : undefined
+  return `${cislo} ${priJednom ?? jednotky[p.jednotka] ?? p.jednotka}`
 }
 
 /** Množstvo napísané rukou v úprave položky; nezmysel vráti `undefined`. */
@@ -138,12 +169,13 @@ export function zorad(
   triedenie: Triedenie,
   poradie: readonly string[],
   pamat: ReadonlyMap<string, PamatPolozky> | undefined,
+  jazyk: Jazyk = 'sk',
 ): { readonly kupit: readonly Skupina<Polozka>[]; readonly kupene: readonly Polozka[] } {
   const kupit = polozky.filter((p) => !p.odskrtnute)
   const kupene = polozky.filter((p) => p.odskrtnute).sort((a, b) => (b.odskrtnute_kedy ?? 0) - (a.odskrtnute_kedy ?? 0))
   if (triedenie === 'rucne') return { kupit: kupit.length ? [{ oddelenie: undefined, polozky: kupit }] : [], kupene }
   if (triedenie === 'abeceda') {
-    const abeceda = [...kupit].sort((a, b) => a.nazov.localeCompare(b.nazov, 'sk'))
+    const abeceda = [...kupit].sort((a, b) => a.nazov.localeCompare(b.nazov, jazyk))
     return { kupit: abeceda.length ? [{ oddelenie: undefined, polozky: abeceda }] : [], kupene }
   }
   const skupiny = new Map<string, Polozka[]>()
@@ -274,6 +306,7 @@ export function navrhy(
 ): readonly string[] {
   const { pred, teraz } = rozpisane(text)
   const holy = normalizuj(teraz)
+  const napisane = teraz.trim().toLowerCase()
   const uzMam = new Set([
     ...naZozname.filter((p) => !p.odskrtnute).map((p) => normalizuj(p.nazov)),
     ...rozober(pred, jazyk).map((p) => normalizuj(p.nazov)),
@@ -285,7 +318,8 @@ export function navrhy(
   const v: string[] = []
   for (const nazov of [...moje, ...navrhyZoSlovnika(teraz, jazyk)]) {
     const kluc = normalizuj(nazov)
-    if (uzMam.has(kluc) || kluc === holy) continue
+    // „kase“ ešte ponúkne „Käse“; čo je napísané presne, sa už neponúka.
+    if (uzMam.has(kluc) || nazov.toLowerCase() === napisane) continue
     uzMam.add(kluc)
     v.push(nazov)
     if (v.length === najviac) break
@@ -294,9 +328,9 @@ export function navrhy(
 }
 
 /** Zoznam ako text na poslanie: bez kúpených vecí. */
-export function zoznamAkoText(polozky: readonly Polozka[], jednotky: Readonly<Record<Jednotka, string>>): string {
+export function zoznamAkoText(polozky: readonly Polozka[], t: TextyMnozstva): string {
   return polozky
     .filter((p) => !p.odskrtnute)
-    .map((p) => ['-', p.nazov, textMnozstva(p, jednotky), p.poznamka ? `(${p.poznamka})` : ''].filter(Boolean).join(' '))
+    .map((p) => ['-', p.nazov, textMnozstva(p, t), p.poznamka ? `(${p.poznamka})` : ''].filter(Boolean).join(' '))
     .join('\n')
 }

@@ -58,7 +58,7 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne): void {
     zavriToast(id)
     vratitelne.vrat().catch(() => oznamChybu())
   }
-  const id = oznam(text, { akcia: { text: txt().spolocne.spat, spusti: vrat }, ms: 9000 })
+  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ms: 9000 })
   posledne = { id, vrat }
 }
 
