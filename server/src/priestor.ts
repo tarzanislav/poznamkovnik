@@ -32,6 +32,8 @@ interface Prihlasene {
   readonly identitaPk: Bajty
   readonly rola: RolaClena
   readonly zarPodpisPk: Bajty
+  /** Riadky prečítané cez toto spojenie, ktoré ešte nie sú v `meta`. Uspatie prežijú a nestoja zápis (0002 §9). */
+  readonly citane?: number
 }
 
 type Sprava<T extends SpravaKlienta['typ']> = Extract<SpravaKlienta, { typ: T }>
@@ -67,6 +69,23 @@ const REZERVA_BAJTOV = 500_000
 const RIADENIE_NAJVIAC = KVOTA_ZMIEN.rodinaNaUcet * LIMITY.clenovRodiny + MB
 const NASOBOK_REZERVY = { zmena: 0, nahrobok: 1, riadenie: 2 } as const
 type Zapis = keyof typeof NASOBOK_REZERVY
+/**
+ * Najviac prečítaných riadkov jedného priestoru za deň. Plný rad má najviac asi 21 000 riadkov na 5 MB kvóty,
+ * teda 21 000 v súkromnom priestore a 250 000 v rodine šiestich ľudí. Podiel je niekoľko úplných stiahnutí
+ * v jeden deň; zastaví zariadenie, ktoré rad sťahuje dookola.
+ */
+const CITANI_ZA_DEN = { sukromny: 300_000, rodina: 1_000_000 }
+/**
+ * Nad podielom sa ešte dočíta krátky koniec radu, členstvo a kľúče: kto má skoro všetko, nech ho slučka iného
+ * zariadenia v rodine nezastaví.
+ */
+const REZERVA_CITANI = 20_000
+const KONIEC_RADU = 500
+/** Po toľkých prečítaných riadkoch sa počet uloží (jeden zapísaný riadok), pri zatvorení spojenia už skôr. */
+const CITANI_NA_ULOZENIE = 2_000
+const CITANI_PRI_ODCHODE = 200
+/** Po toľkých uložených sa ohlási bráne; k hláseniu zápisov sa pridá už od desatiny. */
+const CITANI_NA_HLASENIE = 10_000
 /** Prihlásené spojenia jedného priestoru. */
 const SPOJENI_NAJVIAC = 100
 /** Neprihlásené majú vlastný strop: nech ich je koľkokoľvek, členovi miesto nevezmú. Celá rodina sa doň zmestí naraz. */
@@ -100,6 +119,7 @@ export class Priestor extends DurableObject<Prostredie> {
   private retaz: StavRetaze | undefined
   /** Zapísané riadky, ktoré nie sú obálkami; obálky sa počítajú z `por` (0002 §9). */
   private ineRiadky = 0
+  /** Prečítané riadky, ktoré ešte nie sú ani v prílohe spojenia, ani v `meta`. */
   private precitane = 0
   private readonly minuta = new Map<string, { od: number; pocet: number }>()
   private readonly spojenia = new Map<IdHex, number[]>()
@@ -162,18 +182,26 @@ export class Priestor extends DurableObject<Prostredie> {
       } catch (e) {
         this.zlyhanie(ws, e)
       }
+      this.odlozCitanie(ws)
       await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
     })
   }
 
   override webSocketClose(ws: WebSocket): Promise<void> {
-    // Bez vlastného `close` by spojenie ostalo napoly otvorené a klient by čakal na jeho koniec.
-    this.zavri(ws, ZATVORENIE.odchod)
-    return this.vRade(() => this.poslednyOdisiel())
+    return this.odisiel(ws)
   }
   override webSocketError(ws: WebSocket): Promise<void> {
+    return this.odisiel(ws)
+  }
+  private odisiel(ws: WebSocket): Promise<void> {
+    const clen = priloha(ws)?.stav === 'prihlasene'
+    // Bez vlastného `close` by spojenie ostalo napoly otvorené a klient by čakal na jeho koniec.
     this.zavri(ws, ZATVORENIE.odchod)
-    return this.vRade(() => this.poslednyOdisiel())
+    return this.vRade(() => {
+      // Cudzie spojenia nesmú vedieť vynútiť zápis každú chvíľu.
+      if (clen) this.odlozCitanie(undefined, CITANI_PRI_ODCHODE)
+      return this.poslednyOdisiel()
+    })
   }
   private async poslednyOdisiel(): Promise<void> {
     if (this.prihlasene().length === 0) await this.ohlasRiadky(RIADKOV_NA_HLASENIE / 4)
@@ -476,6 +504,8 @@ export class Priestor extends DurableObject<Prostredie> {
     const prijate: PrijataObalka[] = []
     const epocha = this.epochaOkruhu(s.okruh)
     const zostava = { zmena: this.zostavaRiadkov('zmena'), nahrobok: this.zostavaRiadkov('nahrobok') }
+    // Okamžité zmazanie prečíta celý rad.
+    const smieHned = posudene.some((p) => 'obalka' in p && p.obalka.hned) && this.zostavaCitania() >= this.porMax(s.okruh)
     const kvota = this.kvoty().zmeny_max
     let nadKvotu = this.cislo('nad_kvotu')
     let por = this.porMax(s.okruh)
@@ -492,6 +522,7 @@ export class Priestor extends DurableObject<Prostredie> {
         : this.nahrobok(s.okruh, dokBajty)?.hotovo ? 'zmazany'
         // Náhrobky prejdú aj pri vyčerpanom rozpočte a plnej kvóte, ale len do malej rezervy (0002 §9).
         : zostava[druh === 1 ? 'zmena' : 'nahrobok'] <= prijate.length ? 'preplnene'
+        : hned && !smieHned ? 'preplnene'
         : plna && (druh === 1 || nadKvotu + p.bajty.length > REZERVA_BAJTOV) ? 'plny'
         : undefined
       if (kod) {
@@ -520,6 +551,10 @@ export class Priestor extends DurableObject<Prostredie> {
     const mojaStopa = s.od === 0 ? null : s.od > max ? undefined : this.stopaRiadku(s.okruh, s.od)
     // Kurzor ukazuje na iné dáta, než server má: klient urobí obnovu zdola (0002 §11).
     if (mojaStopa !== s.stopa) return { kod: 'generacia', okruh: s.okruh }
+
+    // Kto má všetko, dostane odpoveď vždy; stojí len pár riadkov.
+    const zvysok = max - s.od
+    if (zvysok > 0 && this.zostavaCitania(zvysok <= KONIEC_RADU) < Math.min(zvysok, LIMITY.obalokVDavke)) return { ...this.citaniaDost(), okruh: s.okruh }
 
     const obalky: Bajty[] = []
     let stopa: Stopa | null = s.stopa
@@ -625,6 +660,7 @@ export class Priestor extends DurableObject<Prostredie> {
         for (const { okruh, dok } of splatne) this.sql('UPDATE nahrobky SET hotovo = 1 WHERE okruh = ? AND dok = ?', okruh, dok)
       })
       this.nastavBudik(this.najblizsieZmazanie())
+      this.odlozCitanie()
       await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
     })
   }
@@ -677,6 +713,7 @@ export class Priestor extends DurableObject<Prostredie> {
 
   private dajClenstvo(ws: WebSocket, s: Sprava<'daj_clenstvo'>): Chyba | undefined {
     if (this.druh() !== 'rodina') return { kod: 'bez_prava' }
+    if (this.zostavaCitania(true) <= 0) return this.citaniaDost()
     const zaznamy = this.sql<{ data: ArrayBuffer }>(
       'SELECT data FROM clenstvo WHERE n >= ? ORDER BY n LIMIT ?', s.od, LIMITY.zaznamovVSprave,
     ).map((r) => new Uint8Array(r.data))
@@ -761,6 +798,7 @@ export class Priestor extends DurableObject<Prostredie> {
 
   private dajKluce(ws: WebSocket, ja: Prihlasene, s: Sprava<'daj_kluce'>): Chyba | undefined {
     if (this.druh() !== 'rodina' || !this.smieOkruh(ja, s.okruh)) return { kod: 'bez_prava' }
+    if (this.zostavaCitania(true) <= 0) return { ...this.citaniaDost(), okruh: s.okruh }
     const baliky = this.sql<{ data: ArrayBuffer }>(
       'SELECT data FROM kluce WHERE okruh = ? AND pre = ? ORDER BY epocha LIMIT ?', s.okruh, ja.clen, LIMITY.balikovVSprave,
     ).map((r) => new Uint8Array(r.data))
@@ -896,6 +934,52 @@ export class Priestor extends DurableObject<Prostredie> {
     return hranica + REZERVA_RIADKOV * NASOBOK_REZERVY[co] - spolu
   }
 
+  // ───────────── Rozpočet čítania (0002 §9) ─────────────
+
+  /** `citane` v `meta`: deň, prečítané riadky a koľko z nich už pozná brána. */
+  private citanie(): { pocet: number; nahlasene: number } {
+    const [den, pocet = 0, nahlasene = 0] = String(this.meta.get('citane') ?? '').split(':').map(Number)
+    return den === denUtc(teraz()) ? { pocet, nahlasene } : { pocet: 0, nahlasene: 0 }
+  }
+  private ulozCitanie(pocet: number, nahlasene: number): void {
+    this.nastav('citane', `${denUtc(teraz())}:${pocet}:${nahlasene}`)
+  }
+
+  /**
+   * Počet prečítaných riadkov po správe prejde do prílohy spojenia, kde prežije uspatie zadarmo. Do `meta` sa
+   * zapíše až po tisícoch, takže stráženie čítania nemíňa zápisy.
+   */
+  private odlozCitanie(ws?: WebSocket, prah = CITANI_NA_ULOZENIE): void {
+    const s = ws && priloha(ws)
+    const prihlaseny = s?.stav === 'prihlasene' ? s : undefined
+    const spolu = this.precitane + (prihlaseny?.citane ?? 0)
+    if (this.druh() && spolu >= prah) {
+      try {
+        const { pocet, nahlasene } = this.citanie()
+        this.ulozCitanie(pocet + spolu, nahlasene)
+        this.precitane = 0
+        if (ws && prihlaseny) ws.serializeAttachment({ ...prihlaseny, citane: 0 } satisfies Spojenie)
+        return
+      } catch {
+        // Zapisovať sa dnes už nedá; počet ostane v prílohe spojenia.
+      }
+    }
+    if (!ws || !prihlaseny || this.precitane === 0) return
+    ws.serializeAttachment({ ...prihlaseny, citane: spolu } satisfies Spojenie)
+    this.precitane = 0
+  }
+
+  /** Koľko riadkov smie priestor dnes ešte prečítať; `rezerva` je pre krátke čítania. */
+  private zostavaCitania(rezerva = false): number {
+    const dnes = this.prihlasene().reduce((a, [, s]) => a + (s.citane ?? 0), this.citanie().pocet + this.precitane)
+    const [stopDo = 0, stopOd = 0] = String(this.meta.get('stop_citania') ?? '').split(':').map(Number)
+    const podiel = CITANI_ZA_DEN[this.druh() ?? 'sukromny']
+    return (stopDo > teraz() ? Math.min(podiel, stopOd) : podiel) + (rezerva ? REZERVA_CITANI : 0) - dnes
+  }
+  private citaniaDost(): Chyba {
+    return { kod: 'preplnene', skus_po: najblizsiaPolnoc(teraz()) }
+  }
+
   private async ohlasRiadky(prah: number): Promise<void> {
     if (!this.druh()) return
     try {
@@ -905,9 +989,19 @@ export class Priestor extends DurableObject<Prostredie> {
         await objektBrana(this.env).zmenaVelkosti(rozdielMb)
         this.nastav('nahlasene_mb', mb)
       }
-      const riadkov = this.neohlasene()
-      if (riadkov < prah) return
-      const odpoved = await objektBrana(this.env).pripocitaj(this.id(), this.druh() ?? 'sukromny', riadkov)
+      const zapisane = this.neohlasene()
+      const riadkov = zapisane < prah ? 0 : zapisane
+      const citanie = this.citanie()
+      const citani = citanie.pocet - citanie.nahlasene
+      const ajCitanie = citani >= (riadkov > 0 ? CITANI_NA_HLASENIE / 10 : CITANI_NA_HLASENIE)
+      if (riadkov === 0 && !ajCitanie) return
+      const odpoved = await objektBrana(this.env).pripocitaj(this.id(), this.druh() ?? 'sukromny', riadkov, ajCitanie ? citani : 0)
+      if (ajCitanie) this.ulozCitanie(citanie.pocet, citanie.pocet)
+      if (odpoved.stopCitania) {
+        const stop = `${odpoved.do}:${citanie.pocet}`
+        if (!String(this.meta.get('stop_citania') ?? '').startsWith(`${odpoved.do}:`)) this.nastav('stop_citania', stop)
+      }
+      if (riadkov === 0) return
       this.nastav('nahlasene', this.zapisane())
       this.ineRiadky = 1
       if (odpoved.stop && this.stopDo() < odpoved.do) {
@@ -1003,6 +1097,8 @@ export class Priestor extends DurableObject<Prostredie> {
   }
   /** Príloha sa zmaže pred zatvorením: správy, ktoré sú ešte na ceste, už nikto nespracuje. */
   private zavri(ws: WebSocket, dovod: number): void {
+    const s = priloha(ws)
+    if (s?.stav === 'prihlasene') this.precitane += s.citane ?? 0
     ws.serializeAttachment(null)
     try {
       ws.close(dovod)
