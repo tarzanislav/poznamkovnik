@@ -101,9 +101,10 @@ export class Schranka extends DurableObject<Prostredie> {
 
   // ───────────── Záchranná záloha ─────────────
 
-  citajZalohu(): Bajty | undefined {
+  citajZalohu(): Bajty | 'chyba' | 'zrusena' {
     const r = this.riadokZalohy()
-    return r && r.data.byteLength > 0 ? new Uint8Array(r.data) : undefined
+    if (!r) return 'chyba'
+    return r.data.byteLength > 0 ? new Uint8Array(r.data) : 'zrusena'
   }
 
   /** Prvý zápis zaregistruje identitu; každý ďalší musí podpísať tá istá a musí byť novší. */

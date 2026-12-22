@@ -186,8 +186,9 @@ export class ZalohaJadra implements Zaloha {
     for (const p of zoznamTextov(n['prilohy'])) {
       const obsah = subory.get(`prilohy/${p}`)
       if (obsah === undefined) continue
-      const b = new Blob([obsah], { type: 'image/webp' })
-      const nahlad = b.size <= 100_000 ? b : new Blob([], { type: 'image/webp' })
+      const type = obsah[0] === 0xff && obsah[1] === 0xd8 ? 'image/jpeg' : 'image/webp'
+      const b = new Blob([obsah], { type })
+      const nahlad = b.size <= 100_000 ? b : new Blob([], { type })
       await this.j.prilohy.uloz(b, nahlad, { priestor: ciel.kontext.id, druh: 'poznamka', id })
     }
     return true

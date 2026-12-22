@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { afterEach, beforeEach, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, vi } from 'vitest'
 
 /** 22. 12. 2026, 17:00 UTC */
 export const ZACIATOK = Date.UTC(2026, 11, 22, 17)
@@ -16,6 +16,17 @@ export function simulovanyCas(): void {
   })
 }
 
+let skutocny = false
+export const jeSkutocnyCas = (): boolean => skutocny
+/** Testy proti skutočnému serveru: čas sa neposúva, len sa naň čaká. */
+export function skutocnyCas(): void {
+  vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
+  beforeAll(() => {
+    skutocny = true
+  })
+}
+const pocka = (ms: number): Promise<void> => new Promise((s) => setTimeout(s, ms))
+
 /** Nechá dobehnúť úložisko a mikroúlohy bez posunu času. */
 export async function dobehni(kol = 12): Promise<void> {
   for (let i = 0; i < kol; i++) await new Promise<void>((s) => setImmediate(s))
@@ -23,6 +34,7 @@ export async function dobehni(kol = 12): Promise<void> {
 
 /** Posunie čas po malých krokoch a medzi nimi nechá dobehnúť úložisko. */
 export async function posun(ms: number, krok = 100): Promise<void> {
+  if (skutocny) return pocka(ms)
   await dobehni()
   let zostava = ms
   while (zostava > 0) {
@@ -35,9 +47,10 @@ export async function posun(ms: number, krok = 100): Promise<void> {
 
 /** Posúva čas, kým podmienka neplatí; po `najviac` ms zlyhá. */
 export async function kym(podmienka: () => boolean | Promise<boolean>, co: string | (() => string), najviac = 60_000): Promise<void> {
-  for (let i = 0; i <= najviac; i += 100) {
+  const koniec = Date.now() + najviac
+  for (let i = 0; i <= najviac && (!skutocny || Date.now() < koniec); i += skutocny ? 20 : 100) {
     if (await podmienka()) return
-    await posun(100)
+    await posun(skutocny ? 20 : 100)
   }
   throw new Error(`Nestalo sa do ${najviac / 1000} s: ${typeof co === 'string' ? co : co()}`)
 }

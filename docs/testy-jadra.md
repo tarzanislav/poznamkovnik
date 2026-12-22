@@ -8,7 +8,7 @@ Tieto testy chránia dáta. Všetko ostatné (rýchlosti, pokrytie, snímky obra
 
 Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra neexistuje) alebo `hotovy` (je v kóde a prechádza). Stav sa mení v tomto súbore v tej istej žiadosti, ktorá test pridá.
 
-- **Názov testu** sa začína číslom z tohto súboru (`S19 …`). Test, ktorý overuje len serverovú časť riadku, má za číslom `(server)` a na stav `hotovy` sám nestačí.
+- **Názov testu** sa začína číslom z tohto súboru (`S19 …`). Test, ktorý overuje len serverovú časť riadku, má za číslom `(server)` a na stav `hotovy` sám nestačí. Test, ktorý overuje len tú časť riadku, ktorá v prvej verzii existuje (bez receptov, rozpočtu, zdravia, pripomienok a príloh na serveri), má za číslom `(časť)`; riadok ostáva `caka`, kým nepribudne zvyšok.
 - **Zlúčenie do `main`:** všetky testy v stave `hotovy` musia prejsť a **žiadny sa nesmie vrátiť z `hotovy` na `caka`**. Kontrola v CI porovná tento súbor s cieľovou vetvou a spustí testy podľa čísla v ich názve (`K1`, `S21`…); `hotovy` test, ktorý v kóde chýba, je chyba.
 - **Brána:** všetky testy danej brány sú `hotovy`.
 - **Vydanie:** všetky testy sú `hotovy` okrem výslovne odložených: S7 pri prvom vydaní (niet predošlej verzie); V4, S28, S32 a druhá časť V5 (zapnutie), kým sú prílohy na serveri vypnuté.
@@ -25,6 +25,8 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 ## Ako testy bežia
 
 Vitest; klient s `fake-indexeddb` a náhradou `navigator.locks`, server je skutočný Worker v miestnom workerd cez Miniflare (`spustiSkusobnyServer()` z `@poznamkovnik/server/skusobny`; balík `@cloudflare/vitest-pool-workers` nepodporuje vitest 5). Miestny workerd nepozná jurisdikcie, preto ju overuje až skúšobný program v Cloudflare. „Zariadenie“ je jedna inštancia jadra s vlastnou databázou a úschovou v pamäti. Testovacia sieť vie správy **zdržať, zahodiť, zdvojiť, preusporiadať, pozmeniť a prerušiť spojenie**; „útočník na serveri“ je testovací server, ktorý navyše posiela ľubovoľné správy. Náhoda má pevné semienko, ktoré sa pri zlyhaní vypíše.
+
+**S2** beží pri každom spustení s prvými dvoma semienkami, lebo všetkých 50 trvá asi štvrť hodiny. Celok sa spúšťa po každej zmene synchronizácie alebo dokumentov a pred každým vydaním: `SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts` (jedno semienko: `SEMIENKO=17 SEMIENOK=1`).
 
 `stav(Z)` = kanonický JSON všetkých dokumentov zariadenia a jeho SHA-256.
 
@@ -154,16 +156,16 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
 | V1 | `ahoj` s osvedčením nečlena; cudzí podpis výzvy; výzva z iného spojenia. | Odmietnuté, žiadne dáta. | | hotovy |
-| V2 | Obálka s podpisom iného zariadenia; s Id iného priestoru. | Server odmietne prvé; druhé neotvorí žiadny klient. | | caka |
+| V2 | Obálka s podpisom iného zariadenia; s Id iného priestoru. | Server odmietne prvé; druhé neotvorí žiadny klient. | | hotovy |
 | V3 | Kvóty: obálka 4,1 MB; 121. obálka za minútu; príloha 1,1 MB; 13. člen; priestor nad kvótu zmien; 301. účet. **Pri plnej kvóte pošli náhrobok.** | Každé odmietnuté správnym kódom; náhrobok prijatý. | O6 | hotovy |
 | V4 | Príloha (server ju prijíma): nahraj, stiahni z iného zariadenia; nesediace `id`; účet mimo priestoru. | Obsah sa zhoduje; ostatné odmietnuté. | | caka |
 | V5 | **Prílohy vypnuté na serveri:** A pridá fotku do poznámky. Potom server prílohy zapne. | A: fotka viditeľná, `nahrate = false`, `originalTu = true`, žiadny pokus o `PUT`. B: náhľad, `originalTu = false`, `obsah()` vráti `undefined`. Po zapnutí A fotku nahrá sám a B ju otvorí. | | caka |
 | V6 | Hibernácia: po novom vytvorení triedy objektu príde obálka od A. | B ju dostane; rola a zariadenie sú z prílohy spojenia. | | hotovy |
 | V7 | **Počet zápisov:** scenár „deň účtu“ z 0002 §10; počítadlo `rowsWritten`. | Najviac 1,5-násobok odhadu; **jedna obálka = jeden zapísaný riadok**; test vypíše čísla. | O7 | hotovy |
 | V8 | `zmaz_priestor` s platným a s neplatným výrokom. | Platný: objekt má len výrok, R2 žiadne prílohy; záchranná záloha je po samostatnom podpísanom zápise preč. Neplatný: nič sa nezmazalo. | O3 | hotovy |
-| V9 | Tiché spojenie: 10 minút len `ping` každých 60 s. | Objekt sa neprebudil (žiadna požiadavka objektu); bez `pong` klient do 10 s otvorí nové spojenie. | O8 | caka |
+| V9 | Tiché spojenie: 10 minút len `ping` každých 60 s. | Objekt sa neprebudil (žiadna požiadavka objektu); bez `pong` klient do 10 s otvorí nové spojenie. | O8 | hotovy |
 | V10 | Nemenné hodnoty: nastavenie Tauri, manifest webovej aplikácie, `wrangler.jsonc`, mená databáz a zámku v kóde, `allowBackup` proti `docs/nemenne-hodnoty.md`; väzba na R2 sa nevolá `PRILOHY`. | Zhodujú sa; zmena test zhodí. | O10, O11 | caka |
-| V11 | Limit za minútu: klient pošle 300 obálok naraz (zlúčenie účtu). | Server vráti `pomalsie { skus_po }`; klient počká a všetkých 300 dorazí bez zásahu. | – | caka |
+| V11 | Limit za minútu: klient pošle 300 obálok naraz (zlúčenie účtu). | Server vráti `pomalsie { skus_po }`; klient počká a všetkých 300 dorazí bez zásahu. | – | hotovy |
 | V13 | **Denný rozpočet riadkov:** `brana` má hranicu nastavenú na 1 000; priestory zapíšu 1 500 obálok. | Po prekročení hranice (s presnosťou 200 riadkov na priestor) `posli` vracia `preplnene { skus_po }` s polnocou UTC; náhrobok server prijme; po zmene dňa `posli` prechádza. | – | hotovy |
 | V12 | Súbeh na serveri: 200 obálok starej epochy a správa `epocha` naraz. | Žiadna obálka starej epochy nemá `por` vyššie než prvá obálka novej epochy. | P1 | hotovy |
 

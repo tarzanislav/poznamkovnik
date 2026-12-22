@@ -27,6 +27,7 @@ import {
   type RolaClena,
   SCHRANKA_RAMEC,
   SCHRANKA_ZATVORENIE,
+  STAV_ZALOHY,
   type SpravaKlienta,
   type SpravaServera,
   textAhoj,
@@ -601,7 +602,7 @@ export class ServerVPamati {
     const id = new URL(url).pathname.split('/k/z:')[1]
     if (id === undefined) return odpoved(404)
     const je = this.zalohy.get(id)
-    if (m?.method !== 'PUT') return je === undefined || je.data.length === 0 ? odpoved(404) : odpoved(200, je.data)
+    if (m?.method !== 'PUT') return je === undefined ? odpoved(STAV_ZALOHY.chyba) : je.data.length === 0 ? odpoved(STAV_ZALOHY.zrusena) : odpoved(200, je.data)
     this.ramce.push({ smer: 'na_server', url, kto, data: m.body!, cas: Date.now() })
     const p = dekodujPrepisZachrany(m.body!)
     if (!overPodpis(p.identitaPk, textZachranaPrepis(id, sha256(p.zaloha), p.cas), p.podpis)) return odpoved(403)

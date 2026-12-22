@@ -14,6 +14,8 @@ export const PREDPONA_ZACHRANY = 'z:'
 export const cestaPriestoru = (priestor: string): string => CESTY.priestor + priestor
 export const cestaSchranky = (schranka: string): string => CESTY.schranka + schranka
 export const cestaZachrany = (zachranaId: string): string => CESTY.schranka + PREDPONA_ZACHRANY + zachranaId
+/** Prečo sa záchranná záloha nedá prečítať (stav HTTP): nikdy tu nebola, alebo ju jej majiteľ zrušil (0003 §6). */
+export const STAV_ZALOHY = { chyba: 404, zrusena: 410 } as const
 
 /** Textové rámce na udržanie spojenia (0002 §4.1); server na ne odpovedá bez prebudenia objektu. */
 export const PING = 'ping'

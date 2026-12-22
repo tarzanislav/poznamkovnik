@@ -17,7 +17,7 @@ import { pokryva, rozsahZmeny } from '../dokumenty/verzie'
 import type { Id, Sledovane } from '../rozhranie'
 import { dekodujNahrobok, otvor } from '../sifrovanie/obalky'
 import { Hodnota } from '../sledovane'
-import type { DovodOdlozenia, RiadokDokumentu, RiadokOdlozeny, RiadokPriestoru, StavOkruhuMiestny } from '../ulozisko/databaza'
+import type { DovodOdlozenia, RiadokDokumentu, RiadokOdlozeny, RiadokPriestoru, StavNahrobku, StavOkruhuMiestny } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
 
 export interface OkoliePrijimaca {
@@ -164,7 +164,7 @@ export class Prijimac {
         continue
       }
       const r = riadokPre(o.dok)
-      if (r.nahrobok === undefined || por > r.nahrobok.por) r.nahrobok = { druh: o.druh, por, ...(o.hned ? { hned: true } : {}) }
+      if (r.nahrobok === undefined || por > r.nahrobok.por) r.nahrobok = { ...novyNahrobok(r.nahrobok, o.druh, por, this.o.teraz()), ...(o.hned ? { hned: true } : {}) }
       if (o.hned) hned.push(r)
     }
 
@@ -403,6 +403,13 @@ export class Prijimac {
     this.#oznamPocty()
   }
 }
+
+/** Opakovaný náhrobok nechá čas prvého: podľa neho sa pozná, že lehota v koši uplynula. */
+export const novyNahrobok = (stary: StavNahrobku | undefined, druh: 3 | 4, por: number, cas: number): StavNahrobku => ({
+  druh,
+  por,
+  cas: stary?.druh === druh ? (stary.cas ?? cas) : cas,
+})
 
 const klucOdlozenej = (priestor: IdHex, k: string): IDBValidKey => {
   const [okruh, por] = k.split('|')

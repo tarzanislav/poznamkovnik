@@ -17,5 +17,8 @@
     "@noble/hashes": "2.5.0",
     "@poznamkovnik/protokol": "workspace:*",
     "loro-crdt": "1.21.1"
+  },
+  "devDependencies": {
+    "@poznamkovnik/server": "workspace:*"
   }
 }
