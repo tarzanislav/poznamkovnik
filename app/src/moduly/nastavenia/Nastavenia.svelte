@@ -222,6 +222,15 @@
       radial-gradient(circle at 100% 84%, var(--t3) 20px, transparent 20.5px),
       var(--stol);
   }
+  .vzorka-vychod {
+    background:
+      radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
+      linear-gradient(var(--text), var(--text)) 34px 15px / 42% 6px no-repeat,
+      radial-gradient(ellipse at 30% 128%, var(--k3) 30px, transparent 30.5px),
+      radial-gradient(ellipse at 78% 124%, var(--k2) 34px, transparent 34.5px),
+      radial-gradient(circle at 60% 68%, var(--slnko) 11px, transparent 11.5px),
+      linear-gradient(var(--n1), var(--n2) 45%, var(--n3));
+  }
   .plocha {
     gap: var(--m-3);
     justify-items: start;
