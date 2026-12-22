@@ -140,7 +140,13 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 - `zosity.zosity`: `nazov`, `farba`, `ikona`, `poradie` (zlomkový index), `archivovany`
 - **Predvolené zošity** (Domov, Rodina, Škola, Ja) zakladá jadro samo s **pevnými Id** `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja` (mergeable mapy, zásada 7.5). Prázdny `nazov` znamená preložený predvolený názov podľa Id, takže slovenské a české zariadenie si neprepisujú text. Po spojení účtov sú preto len raz (R3).
 - `zosity.stitky`: `nazov`, `farba`
-- dokument `poznamka`: mapa `hlavicka` { `nazov`, `zosit`, `stitky` {…}, `pripnuta`, `farba`, `zdroj`, `archivovana`, `prilohy` {…}, `zmazane`, `presunute_do` }, mapa `prilohy_info` (§9) a kontajner `telo` (určuje väzba editora)
+- dokument `poznamka`: mapa `hlavicka` { `nazov`, `zosit`, `stitky` {…}, `pripnuta`, `farba`, `zdroj`, `archivovana`, `prilohy` {…}, `zmazane`, `presunute_do` }, mapa `prilohy_info` (§9) a mapa `telo`
+- **Telo poznámky** (trvalý formát; tvar určuje väzba editora `loro-prosemirror`, overené 22. 12. 2026 v prehliadači): uzol je `LoroMap { nodeName, attributes: LoroMap, children: LoroList }`. Koreň má `nodeName` `telo` a jeho `children` je **plochý** zoznam blokov, bez vnárania:
+  - `odsek` {}, `nadpis` { `uroven`: 1 alebo 2 }, `bod` { `odsadenie`: 0–4 }, `cislo` { `odsadenie`: 0–4 }, `uloha` { `odsadenie`: 0–4, `hotovo`: áno/nie };
+  - `children` bloku nesie `LoroText`; prázdny blok ho nemá. Ak do prázdneho bloku začnú naraz písať dve zariadenia, ostanú v ňom dva texty a zobrazia sa za sebou;
+  - značky textu `tucne` a `kurziva`, hodnota `{}`, `expand: after`.
+  - Telo vždy založí jadro pri vzniku poznámky (aspoň jeden `odsek`), editor nikdy. Nový druh bloku sa smie len pridať; editor pri neznámom druhu otvorí poznámku len na čítanie.
+  - Vedomé obmedzenie väzby: zmena druhu bloku (odsek na nadpis) nahradí celý blok. Text, ktorý v tej chvíli píše do toho istého bloku iné zariadenie offline, sa stratí.
 
 ### M5 Nákupné zoznamy
 
@@ -235,7 +241,8 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 
 - V dokumente vlastníka je mapa `prilohy_info` (Id prílohy → záznam): `mime`, `sirka`, `vyska`, `bajty`, `kluc` (32 náhodných bajtov), `nahlad` (do 20 kB priamo v dokumente), `nahrate` (áno/nie), `zariadenie` (Id zariadenia, ktoré má originál).
 - Zašifrovaný originál je v úložisku R2 (0002 §8.4). `id` prílohy = prvých 16 bajtov SHA-256 zašifrovaného obsahu, aby klient overil, čo stiahol.
-- **Server môže mať prílohy vypnuté** (prepínač, 0002 §8.4). Vtedy originál ostane len v zariadení, ktoré ho vytvorilo (`nahrate = nie`), ostatné zariadenia ukážu náhľad a text „Fotka je zatiaľ len v zariadení *názov*“. Po zapnutí sa čakajúce prílohy nahrajú samy. Formát dát je v oboch prípadoch rovnaký.
+- **Server môže mať prílohy vypnuté** (prepínač, 0002 §8.4). Vtedy originál ostane len v zariadení, ktoré ho vytvorilo (`nahrate = nie`), ostatné zariadenia ukážu text „Fotka je uložená len v zariadení *názov*“ (a náhľad, ak ho dokument nesie). Po zapnutí sa čakajúce prílohy nahrajú samy. Formát dát je v oboch prípadoch rovnaký.
+- **V prvej verzii sa `nahlad` do dokumentu nezapisuje** (0004 bod 5): originál aj náhľad sú len v zariadení, kde fotka vznikla; iné zariadenia ukážu text „Fotka je uložená len v zariadení *názov*“. Pole ostáva vyhradené.
 - Vo vlne 1 len obrázky WebP do 1 MB.
 - Zmazanie: zoznam príloh dokumentu ide pri náhrobku aj v nešifrovanej hlavičke správy `posli` (server ho inak nevidí, P4); server ich zmaže pri trvalom zmazaní. Jednotlivú prílohu maže `zmaz_prilohu` s odkladom 30 dní.
 
