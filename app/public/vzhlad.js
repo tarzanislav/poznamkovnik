@@ -9,7 +9,7 @@
   const noc = v.rezim === 'noc' || (v.rezim !== 'den' && matchMedia('(prefers-color-scheme: dark)').matches)
   const koren = document.documentElement
   koren.dataset.rezim = noc ? 'noc' : 'den'
-  if (/^(salvia|grafit|slivka)$/.test(v.farba)) koren.dataset.farba = v.farba
+  if (/^(salvia|salvia-tmava|klasik|grafit|slivka)$/.test(v.farba)) koren.dataset.farba = v.farba
   if (/^(bezne|vacsie|najvacsie)$/.test(v.pismo)) koren.dataset.pismo = v.pismo
   if (/^(sk|cs)$/.test(v.jazyk)) koren.lang = v.jazyk
 })()

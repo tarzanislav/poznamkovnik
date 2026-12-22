@@ -34,7 +34,7 @@
   },
   "bundle": {
     "active": true,
-    "icon": ["icons/icon.png"],
+    "icon": ["../app/public/ikony/ikona-512.png"],
     "android": {
       "minSdkVersion": 26
     }

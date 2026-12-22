@@ -46,6 +46,7 @@ import type { Soket } from '../../src/siet/spojenie'
 
 export type Smer = 'na_server' | 'od_servera'
 export interface Ramec {
+  readonly cas: number
   readonly smer: Smer
   readonly url: string
   /** Meno zariadenia, ktorého spojenie to je. */
@@ -514,7 +515,7 @@ export class ServerVPamati {
     }
     let poslednyCas = 0
     const prenes = (smer: Smer, data: Bajty | string): void => {
-      const r: Ramec = { smer, url, kto, data }
+      const r: Ramec = { smer, url, kto, data, cas: Date.now() }
       this.ramce.push(r)
       const v = this.filter?.(r) ?? { data: [data] }
       // Bez výslovného oneskorenia sa poradie zachová, ako v skutočnom spojení.
@@ -601,7 +602,7 @@ export class ServerVPamati {
     if (id === undefined) return odpoved(404)
     const je = this.zalohy.get(id)
     if (m?.method !== 'PUT') return je === undefined || je.data.length === 0 ? odpoved(404) : odpoved(200, je.data)
-    this.ramce.push({ smer: 'na_server', url, kto, data: m.body! })
+    this.ramce.push({ smer: 'na_server', url, kto, data: m.body!, cas: Date.now() })
     const p = dekodujPrepisZachrany(m.body!)
     if (!overPodpis(p.identitaPk, textZachranaPrepis(id, sha256(p.zaloha), p.cas), p.podpis)) return odpoved(403)
     if (je !== undefined && je.identita !== naHex(p.identitaPk)) return odpoved(403)

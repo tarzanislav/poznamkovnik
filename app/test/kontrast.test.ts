@@ -51,12 +51,14 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
   ['--obrys', '--stol', 3],
 ]
 
-describe.each(['salvia', 'grafit', 'slivka'])('farba %s', (farba) => {
+describe.each(['salvia', 'salvia-tmava', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {
     const premenne = new Map([
-      ...blok(`[data-farba='${farba}'] {`),
+      ...blok(`[data-farba='${farba.split('-')[0]}'] {`),
       ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${farba}'] {`) : []),
       ...blok(`[data-rezim='${rezim}'],`),
+      // Vzhľad si smie spoločné hodnoty noci upraviť v neskoršom bloku.
+      ...(rezim === 'noc' && css.includes(`[data-farba][data-farba='${farba}'] {`) ? blok(`[data-farba][data-farba='${farba}'] {`) : []),
     ])
     // Text na zošite a na znaku člena: rovnaká svetlosť pre všetky odtiene, stačí najnepriaznivejší.
     for (let i = 0; i < 8; i++) premenne.set(`--zosit-${i}`, `oklch(${premenne.get('--zl')} ${premenne.get('--zc')} ${premenne.get(`--hz${i}`)})`)

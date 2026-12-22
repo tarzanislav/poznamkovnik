@@ -50,8 +50,10 @@
 
 /* ─────────── vzhľady ─────────── */
 
-/* Šalvia: pokojná prírodná zelená na plochách s nádychom machu. */
+/* Šalvia: pokojná prírodná zelená na plochách s nádychom machu.
+ * Má dve noci: predvolená je jemná (tmavá zelenosivá), salvia-tmava má takmer čierne pozadie. Deň majú rovnaký. */
 :root,
+[data-farba='salvia-tmava'],
 [data-farba='salvia'] {
   --h: 145;
   --c: 0.007;
@@ -75,6 +77,21 @@
 }
 [data-rezim='noc'][data-farba='salvia'],
 [data-rezim='noc'] [data-farba='salvia'] {
+  --pero: oklch(83% 0.055 160);
+  --pero-silne: oklch(88% 0.045 160);
+  --pero-jemne: oklch(39.5% 0.034 162);
+  --na-pere: oklch(25% 0.028 162);
+  --stol: oklch(26% 0.014 158);
+  --papier: oklch(30.5% 0.016 158);
+  --papier-2: oklch(34% 0.017 158);
+  --stlacene: oklch(38.5% 0.018 158);
+  --linka: oklch(37% 0.016 158);
+  --zvyraznene: oklch(45% 0.05 155);
+  --zl: 37.5%; --zc: 0.03;
+  --zsl: 66%; --zsc: 0.055;
+}
+[data-rezim='noc'][data-farba='salvia-tmava'],
+[data-rezim='noc'] [data-farba='salvia-tmava'] {
   --pero: oklch(80% 0.055 160);
   --pero-silne: oklch(86% 0.045 160);
   --pero-jemne: oklch(33.5% 0.032 162);
@@ -165,6 +182,45 @@
   --zsl: 64%; --zsc: 0.06;
 }
 
+/* Čiernobiela: klasika bez nádychu farby. V noci čisto čierne pozadie (na displejoch OLED šetrí batériu)
+ * a sivé karty; text nie je celkom biely, aby okolo písmen nežiaril. */
+[data-farba='klasik'] {
+  --h: 0;
+  --c: 0;
+  --hz0: 0; --hz1: 0; --hz2: 0; --hz3: 0; --hz4: 0; --hz5: 0; --hz6: 0; --hz7: 0;
+  --pole-stol: var(--papier);
+  --vnutro: 16px;
+  --r-harok: 16px;
+  --r-ovladac: 12px;
+  --pero: oklch(20% 0 0);
+  --pero-silne: oklch(12% 0 0);
+  --pero-jemne: oklch(91.5% 0 0);
+  --na-pere: oklch(100% 0 0);
+  --stol: oklch(96.2% 0 0);
+  --papier: oklch(100% 0 0);
+  --papier-2: oklch(96.2% 0 0);
+  --stlacene: oklch(92% 0 0);
+  --linka: oklch(90.5% 0 0);
+  --zvyraznene: oklch(88% 0 0);
+  --zl: 93%; --zc: 0;
+  --zsl: 58%; --zsc: 0;
+}
+[data-rezim='noc'][data-farba='klasik'],
+[data-rezim='noc'] [data-farba='klasik'] {
+  --pero: oklch(95% 0 0);
+  --pero-silne: oklch(100% 0 0);
+  --pero-jemne: oklch(34% 0 0);
+  --na-pere: oklch(15% 0 0);
+  --stol: oklch(0% 0 0);
+  --papier: oklch(21.5% 0 0);
+  --papier-2: oklch(26.5% 0 0);
+  --stlacene: oklch(32.5% 0 0);
+  --linka: oklch(30% 0 0);
+  --zvyraznene: oklch(42% 0 0);
+  --zl: 31%; --zc: 0;
+  --zsl: 66%; --zsc: 0;
+}
+
 /* ─────────── spoločné pre deň ─────────── */
 :root,
 [data-rezim='den'],
@@ -198,6 +254,16 @@
   --tien-1: none;
   --tien-2: 0 16px 40px -10px oklch(4% 0.01 var(--h) / 0.6);
   --zaclona: oklch(6% 0.01 var(--h) / 0.62);
+}
+
+/* Jemná noc má svetlejšie plochy, preto treba o stupeň svetlejšie aj vedľajší text a obrysy. */
+[data-rezim='noc'][data-farba='salvia'],
+[data-rezim='noc'] [data-farba][data-farba='salvia'] {
+  --obrys: oklch(68% calc(var(--c) * 2) var(--h));
+  --text-2: oklch(84% calc(var(--c) * 1.4) var(--h));
+  --text-3: oklch(79% calc(var(--c) * 1.6) var(--h));
+  --chyba: oklch(82% 0.09 25);
+  --chyba-jemne: oklch(38% 0.045 22);
 }
 
 /* ─────────── odtiene zošitov, ľudí a štítkov (0–7) ─────────── */
