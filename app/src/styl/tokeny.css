@@ -182,6 +182,58 @@
   --zsl: 64%; --zsc: 0.06;
 }
 
+/* Pastel: mätová, zelená, nebeská a levanduľová, bez žltých tónov. Po celej ploche je abstraktná kresba
+ * (prvky/Motiv.svelte) a karty sú nad ňou priesvitné: --papier v krytí --krytie. */
+[data-farba='pastel'] {
+  --h: 195;
+  --c: 0.012;
+  --hz0: 172; --hz1: 298; --hz2: 235; --hz3: 152; --hz4: 340; --hz5: 205; --hz6: 268; --hz7: 195;
+  --krytie: 72%;
+  --pole-stol: color-mix(in srgb, var(--papier) var(--krytie), transparent);
+  --vnutro: 16px;
+  --r-harok: 22px;
+  --r-ovladac: 16px;
+  --pero: oklch(39% 0.062 205);
+  --pero-silne: oklch(33% 0.056 205);
+  --pero-jemne: oklch(90.5% 0.04 180);
+  --na-pere: oklch(99% 0.008 180);
+  --stol: oklch(92% 0.04 172);
+  --papier: oklch(97% 0.018 178);
+  --papier-2: oklch(93% 0.028 178);
+  --stlacene: oklch(89% 0.036 180);
+  --linka: oklch(86% 0.034 185);
+  --zvyraznene: oklch(87% 0.06 298);
+  --zl: 90%; --zc: 0.05;
+  --zsl: 72%; --zsc: 0.085;
+  --t1: oklch(86% 0.062 235);
+  --t2: oklch(86.5% 0.08 155);
+  --t3: oklch(86.5% 0.056 298);
+  --t4: oklch(88.5% 0.055 195);
+  --t5: oklch(87.5% 0.05 340);
+  --linia: oklch(36% 0.06 225);
+}
+[data-rezim='noc'][data-farba='pastel'],
+[data-rezim='noc'] [data-farba='pastel'] {
+  --pero: oklch(86% 0.062 176);
+  --pero-silne: oklch(91% 0.05 176);
+  --pero-jemne: oklch(39% 0.042 190);
+  --na-pere: oklch(24% 0.03 200);
+  --stol: oklch(24.5% 0.026 205);
+  --papier: oklch(28.5% 0.022 205);
+  --papier-2: oklch(33% 0.025 205);
+  --stlacene: oklch(37.5% 0.028 205);
+  --linka: oklch(38% 0.024 205);
+  --zvyraznene: oklch(44% 0.05 298);
+  --zl: 37%; --zc: 0.045;
+  --zsl: 74%; --zsc: 0.075;
+  --t1: oklch(36% 0.055 240);
+  --t2: oklch(36% 0.055 160);
+  --t3: oklch(37% 0.055 298);
+  --t4: oklch(33.5% 0.045 200);
+  --t5: oklch(37% 0.05 340);
+  --linia: oklch(88% 0.04 185);
+}
+
 /* Čiernobiela: klasika bez nádychu farby. V noci čisto čierne pozadie (na displejoch OLED šetrí batériu)
  * a sivé karty; text nie je celkom biely, aby okolo písmen nežiaril. */
 [data-farba='klasik'] {
@@ -264,6 +316,38 @@
   --text-3: oklch(79% calc(var(--c) * 1.6) var(--h));
   --chyba: oklch(82% 0.09 25);
   --chyba-jemne: oklch(38% 0.045 22);
+}
+
+/* Pastel má sýtejšie plochy, preto treba o stupeň výraznejší vedľajší text. */
+[data-rezim='den'] [data-farba][data-farba='pastel'],
+[data-rezim='den'][data-farba='pastel'] {
+  --text: oklch(24% 0.03 215);
+  --text-2: oklch(37% 0.03 215);
+  --text-3: oklch(43% 0.03 215);
+  --obrys: oklch(52% 0.035 210);
+  --chyba: oklch(46% 0.16 20);
+}
+[data-rezim='noc'][data-farba='pastel'],
+[data-rezim='noc'] [data-farba][data-farba='pastel'] {
+  --text-2: oklch(85% 0.02 195);
+  --text-3: oklch(79% 0.024 195);
+  --obrys: oklch(70% 0.03 195);
+  --chyba: oklch(82% 0.09 20);
+}
+[data-farba='pastel'] .harok,
+[data-farba='pastel'] .obsah .detail,
+[data-farba='pastel'] .nevybrate.nevybrate {
+  background: color-mix(in srgb, var(--papier) var(--krytie), transparent);
+}
+/* Lišta a pole na pridávanie: menej kresby, lebo ju čítaš kútikom oka. */
+[data-farba='pastel'] nav.netlacit,
+[data-farba='pastel'] .uzke.uzke {
+  background: color-mix(in srgb, var(--stol) 82%, transparent);
+}
+@media (min-width: 900px) {
+  [data-farba='pastel'] nav.netlacit {
+    background: color-mix(in srgb, var(--stol) 45%, transparent);
+  }
 }
 
 /* ─────────── odtiene zošitov, ľudí a štítkov (0–7) ─────────── */
