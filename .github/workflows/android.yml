@@ -142,7 +142,19 @@ jobs:
         run: |
           mkdir -p gen/android/app/src/main/assets
           node nastroje/nastavenie.mjs --skuska > "$RUNNER_TEMP/nastavenie.json"
-          tauri android build --ci --debug --apk --target x86_64 --config "$RUNNER_TEMP/nastavenie.json" -- --locked
+          vystup=gen/android/app/build/outputs/apk
+          postav() {
+            tauri android build --ci --debug --apk --target x86_64 --config "$RUNNER_TEMP/nastavenie.json" "${@:2}" -- --locked
+            cp "$(find "$vystup" -name '*debug.apk')" "$RUNNER_TEMP/$1.apk"
+          }
+          postav stara
+          # Vyššia verzia na skúšku aktualizácie; raz s rovnakým a raz s cudzím podpisom.
+          postav nova --config '{"version":"0.2.0"}'
+          export HESLO="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/cudzi.p12" -storetype PKCS12 -alias cudzi -storepass:env HESLO \
+            -keyalg RSA -keysize 3072 -validity 1 -dname 'CN=Cudzi'
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/cudzi.p12" \
+            --ks-pass env:HESLO --out "$RUNNER_TEMP/cudzia.apk" "$RUNNER_TEMP/nova.apk"
 
       - name: Kontrola Rustu
         working-directory: src-tauri
@@ -161,8 +173,7 @@ jobs:
 
       - name: Skúška
         run: |
-          apk="$(find src-tauri/gen/android/app/build/outputs/apk -name '*debug.apk')"
-          node src-tauri/nastroje/skuska_emulator.mjs "$apk" snimky
+          node src-tauri/nastroje/skuska_emulator.mjs "$RUNNER_TEMP/stara.apk" snimky "$RUNNER_TEMP/nova.apk" "$RUNNER_TEMP/cudzia.apk"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
