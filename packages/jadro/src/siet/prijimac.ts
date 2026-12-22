@@ -1,0 +1,433 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Príjem obálok jedného priestoru (0002 §4.3): overenie, rozdelenie na použité a odložené
+// a zápis všetkého spolu s kurzorom v jednej transakcii.
+//
+// Pravidlá, ktoré tu nesmú prestať platiť:
+//  - Obsah a kurzor sa ukladajú naraz; po páde je v úložisku buď všetko, alebo nič (B7).
+//  - Čo sa nedá použiť, ide do `odlozene` a rad sa nezastaví (P8).
+//  - Po obálke novšej epochy sa staršia epocha nepoužije, okrem opakovania toho, čo už mám (P1).
+//  - Nič z hlavičky, čo sa neoverilo kľúčom, nemení dokumenty; vyprázdnený riadok je len značka
+//    a bez platného náhrobku nič nemaže (B3, B11).
+
+import { ChybaProtokolu, dekodujObalku, type IdHex, type Obalka, type PlnaObalka } from '@poznamkovnik/protokol'
+import type { Dok, SpravcaDokumentov, StavImportu } from '../dokumenty/spravca'
+import { nahrobokNesedi } from '../dokumenty/spravca'
+import { pokryva, rozsahZmeny } from '../dokumenty/verzie'
+import type { Id, Sledovane } from '../rozhranie'
+import { dekodujNahrobok, otvor } from '../sifrovanie/obalky'
+import { Hodnota } from '../sledovane'
+import type { DovodOdlozenia, RiadokDokumentu, RiadokOdlozeny, RiadokPriestoru, StavOkruhuMiestny } from '../ulozisko/databaza'
+import { Rad } from '../zamok'
+
+export interface OkoliePrijimaca {
+  readonly priestor: IdHex
+  readonly spravca: SpravcaDokumentov
+  /** Riadok priestoru; prijímač mení len `okruhy`. */
+  readonly riadok: RiadokPriestoru
+  teraz(): number
+  kluc(okruh: 0 | 1, epocha: number): Uint8Array | undefined
+  /** Dokument je natrvalo zmazaný, ale mám k nemu neodoslané zmeny: uloží ich ako nový dokument. */
+  zachranKopiu(r: RiadokDokumentu): Promise<Id | undefined>
+  poZachrane(novaKopia: Id): void
+  /** Vyprázdnené riadky bez náhrobku a podobné nezrovnalosti. */
+  podozrenie(dovod: string): void
+  zmenaOdlozenych(): void
+}
+
+/** Ako dlho po poslednom stlačení klávesu čakajú cudzie zmeny. */
+const PRESTAVKA_V_PISANI = 3000
+
+interface Prijata {
+  readonly por: number
+  readonly bajty: Uint8Array
+  readonly text: Uint8Array
+  /** Obálka staršej epochy, než už v rade bola. */
+  readonly stara: boolean
+}
+
+interface NovyKurzor {
+  readonly kurzor: number
+  readonly stopa: string | null
+}
+
+export class Prijimac {
+  readonly #odlozene = new Map<string, RiadokOdlozeny>()
+  readonly #pocty = new Map<IdHex, Hodnota<number>>()
+  /** Všetky zmeny úložiska z radu idú po jednej. */
+  readonly rad = new Rad()
+
+  constructor(readonly o: OkoliePrijimaca) {}
+
+  nacitajOdlozene(riadky: readonly RiadokOdlozeny[]): void {
+    for (const r of riadky) this.#odlozene.set(`${r.okruh}|${r.por}`, r)
+  }
+
+  stavOkruhu(okruh: 0 | 1): StavOkruhuMiestny {
+    return (this.o.riadok.okruhy[okruh] ??= { kurzor: 0, stopa: null, epochy: [] })
+  }
+
+  odlozenych(dovod: DovodOdlozenia): number {
+    let n = 0
+    for (const r of this.#odlozene.values()) if (r.dovod === dovod) n++
+    return n
+  }
+
+  // ───────── Obálky z radu ─────────
+
+  /** Spracuje obálky od poradia `od`. `kurzor` chýba, keď pred nimi v rade niečo chýba. */
+  prijmi(okruh: 0 | 1, od: number, obalky: readonly Uint8Array[], kurzor?: NovyKurzor): Promise<void> {
+    return this.rad.spusti(() => this.#prijmi(okruh, obalky.map((bajty, i) => ({ por: od + i, bajty })), kurzor, new Set()))
+  }
+
+  async #prijmi(
+    okruh: 0 | 1,
+    vstup: readonly { readonly por: number; readonly bajty: Uint8Array }[],
+    kurzor: NovyKurzor | undefined,
+    /** Odložené obálky, ktoré sa skúšajú znova; po úspechu sa z `odlozene` zmažú. */
+    znova: ReadonlySet<string>,
+  ): Promise<void> {
+    const { priestor, spravca } = this.o
+    const st = this.stavOkruhu(okruh)
+    let epochy = st.epochy
+    const odloz: RiadokOdlozeny[] = []
+    const zmeny = new Map<IdHex, Prijata[]>()
+    const zmeneneRiadky = new Set<RiadokDokumentu>()
+    const hned: RiadokDokumentu[] = []
+
+    const riadokPre = (dok: IdHex): RiadokDokumentu => {
+      const r = spravca.zalozRiadok({ priestor, dok, okruh, druh: '' })
+      zmeneneRiadky.add(r)
+      return r
+    }
+    // Obálky novšej epochy, ku ktorej ešte nemám kľúč. Čo je v rade za nimi so staršou epochou, počká
+    // s nimi: ak sa potvrdia, je to podvrh bývalého člena; ak nie, použije sa.
+    let cakajuceEpochy: { readonly epocha: number; readonly od: number }[] = []
+    for (const r of this.#odlozene.values()) {
+      if (r.dovod === 'kluc' && r.okruh === okruh && !znova.has(`${okruh}|${r.por}`)) cakajuceEpochy = pridajEpochu(cakajuceEpochy, epochaHlavicky(r.obalka), r.por)
+    }
+
+    for (const { por, bajty } of vstup) {
+      const zapis = (dovod: DovodOdlozenia, dok?: IdHex): void => {
+        odloz.push({ priestor, okruh, por, dovod, obalka: bajty, ...(dok === undefined ? {} : { dok }) })
+      }
+      let o: Obalka
+      try {
+        o = dekodujObalku(bajty)
+      } catch (e) {
+        zapis(e instanceof ChybaProtokolu && e.dovod === 'verzia' ? 'verzia' : 'poskodena')
+        continue
+      }
+      if (o.okruh !== okruh) {
+        zapis('poskodena')
+        continue
+      }
+      const znamy = spravca.riadok(priestor, o.dok)
+      // Okruh dokumentu je pevný od jeho vzniku (O1); natrvalo zmazaný dokument sa neobnovuje.
+      if (znamy !== undefined && (znamy.okruh !== okruh || znamy.zmazaneTrvalo)) continue
+      if (o.prazdna) {
+        riadokPre(o.dok).vyprazdnene = true
+        continue
+      }
+      const kluc = this.o.kluc(okruh, o.epocha)
+      if (kluc === undefined || epochaPred(cakajuceEpochy, por) > o.epocha) {
+        cakajuceEpochy = pridajEpochu(cakajuceEpochy, o.epocha, por)
+        zapis('kluc', o.dok)
+        continue
+      }
+      let text: Uint8Array
+      try {
+        text = otvor(priestor, o as PlnaObalka, kluc)
+      } catch {
+        zapis('poskodena', o.dok)
+        continue
+      }
+      const stara = o.epocha < epochaPred(epochy, por)
+      epochy = pridajEpochu(epochy, o.epocha, por)
+      if (o.druh === 1) {
+        const z = zmeny.get(o.dok)
+        if (z === undefined) zmeny.set(o.dok, [{ por, bajty, text, stara }])
+        else z.push({ por, bajty, text, stara })
+        continue
+      }
+      if (o.druh === 3) {
+        try {
+          dekodujNahrobok(text)
+        } catch {
+          zapis('poskodena', o.dok)
+          continue
+        }
+      }
+      if (stara) {
+        // Opakovanie náhrobku, ktorý už mám, je v poriadku; nový náhrobok starou epochou nie.
+        if (znamy?.nahrobok?.druh !== o.druh) zapis('poskodena', o.dok)
+        continue
+      }
+      const r = riadokPre(o.dok)
+      if (r.nahrobok === undefined || por > r.nahrobok.por) r.nahrobok = { druh: o.druh, por, ...(o.hned ? { hned: true } : {}) }
+      if (o.hned) hned.push(r)
+    }
+
+    // Import do dokumentov v pamäti; ukladá sa nižšie naraz.
+    const ulozit: { readonly d: Dok; readonly texty: readonly Uint8Array[] }[] = []
+    const otvorene: Dok[] = []
+    try {
+      for (const [dok, polozky] of zmeny) {
+        const r = riadokPre(dok)
+        const d = await spravca.otvor({ priestor, dok, okruh, druh: r.druh })
+        otvorene.push(d)
+        const kDispozicii: Prijata[] = []
+        for (const p of polozky) {
+          if (p.stara && !this.#lenZname(d, p.text)) odloz.push({ priestor, okruh, por: p.por, dovod: 'poskodena', obalka: p.bajty, dok })
+          else kDispozicii.push(p)
+        }
+        if (this.#pise(d)) {
+          for (const p of kDispozicii) odloz.push({ priestor, okruh, por: p.por, dovod: 'pisanie', obalka: p.bajty, dok })
+          continue
+        }
+        const { stavy } = spravca.importuj(d, kDispozicii.map((p) => p.text), true)
+        const texty: Uint8Array[] = []
+        kDispozicii.forEach((p, i) => {
+          const s: StavImportu = stavy[i]!
+          if (s === 'prijata') texty.push(p.text)
+          else odloz.push({ priestor, okruh, por: p.por, dovod: s, obalka: p.bajty, dok })
+        })
+        ulozit.push({ d, texty })
+        // Zmena, na ktorú čakala iná odložená zmena toho istého dokumentu.
+        texty.push(...this.#dobehnuteZavislosti(d, okruh, odloz, znova))
+      }
+
+      // Bez `kurzor` sa mení len zoznam epoch; kurzor mohlo medzitým posunúť potvrdenie odoslaných obálok.
+      const zmenaStavu: Partial<StavOkruhuMiestny> = { epochy, ...(kurzor ?? {}) }
+      const hotoveOdlozene = [...znova, ...this.#dobehnute].filter((k) => !odloz.some((r) => `${r.okruh}|${r.por}` === k))
+      await spravca.db.zapis(['zmeny', 'odlozene', 'dokumenty', 'priestory'], (t) => {
+        for (const { d, texty } of ulozit) for (const data of texty) t.pridajZmenu({ priestor, dok: d.kam.dok, data })
+        for (const k of hotoveOdlozene) t.zmaz('odlozene', klucOdlozenej(priestor, k))
+        for (const r of odloz) t.uloz('odlozene', r)
+        for (const r of zmeneneRiadky) t.uloz('dokumenty', r)
+        t.uloz('priestory', { ...this.o.riadok, okruhy: { ...this.o.riadok.okruhy, [okruh]: { ...st, ...zmenaStavu } } })
+      })
+      // Až teraz platí nový kurzor aj v pamäti.
+      Object.assign(st, zmenaStavu)
+      for (const k of hotoveOdlozene) this.#odlozene.delete(k)
+      for (const r of odloz) this.#odlozene.set(`${r.okruh}|${r.por}`, r)
+      for (const { d, texty } of ulozit) spravca.pribudloRiadkov(d, texty.length)
+    } catch (e) {
+      // Pamäť je pred úložiskom; dokumenty sa načítajú znova a rad sa prečíta od starého kurzora.
+      for (const d of otvorene) if (!d.editor) spravca.pokaz(d)
+      throw e
+    } finally {
+      this.#dobehnute.clear()
+      for (const d of otvorene) spravca.pusti(d)
+    }
+    this.#oznamPocty()
+    for (const r of hned) await this.#natrvalo(r)
+  }
+
+  readonly #dobehnute = new Set<string>()
+
+  /** Odložené `zavislost`, ktoré už Loro po tomto importe obsahuje. */
+  #dobehnuteZavislosti(d: Dok, okruh: 0 | 1, odloz: readonly RiadokOdlozeny[], znova: ReadonlySet<string>): Uint8Array[] {
+    const cakaju: { readonly k: string; readonly text: Uint8Array }[] = []
+    for (const [k, r] of this.#odlozene) {
+      if (r.dovod !== 'zavislost' || r.dok !== d.kam.dok || r.okruh !== okruh || znova.has(k) || odloz.includes(r)) continue
+      const text = this.#text(r)
+      if (text !== undefined) cakaju.push({ k, text })
+    }
+    if (cakaju.length === 0) return []
+    // Po reštarte ich Loro v pamäti nemá, preto sa importujú znova; opakovanie nič nepokazí.
+    const { stavy } = this.o.spravca.importuj(d, cakaju.map((c) => c.text), true)
+    const hotove = cakaju.filter((_, i) => stavy[i] === 'prijata')
+    for (const c of hotove) this.#dobehnute.add(c.k)
+    return hotove.map((c) => c.text)
+  }
+
+  #text(r: RiadokOdlozeny): Uint8Array | undefined {
+    try {
+      const o = dekodujObalku(r.obalka)
+      const kluc = o.prazdna ? undefined : this.o.kluc(r.okruh, o.epocha)
+      return kluc === undefined ? undefined : otvor(this.o.priestor, o as PlnaObalka, kluc)
+    } catch {
+      return undefined
+    }
+  }
+
+  #lenZname(d: Dok, text: Uint8Array): boolean {
+    try {
+      return pokryva(d.verzia(), rozsahZmeny(text).po)
+    } catch {
+      return false
+    }
+  }
+
+  #pise(d: Dok): boolean {
+    return d.editor && d.pise > 0 && this.o.teraz() - d.pise < PRESTAVKA_V_PISANI
+  }
+
+  /**
+   * Rad sa bude čítať od začiatku (0002 §11). Epochy, ktoré som už videl, platia ďalej: starší kľúč
+   * smie po novom priniesť len to, čo už mám.
+   */
+  novaGeneracia(): Promise<void> {
+    return this.skusOdlozene('pisanie').then(() =>
+      this.rad.spusti(async () => {
+        const { okruhy } = this.o.riadok
+        for (const okruh of [0, 1] as const) {
+          const st = okruhy[okruh]
+          if (st === undefined) continue
+          const najvyssia = epochaPred(st.epochy, Infinity)
+          okruhy[okruh] = { kurzor: 0, stopa: null, epochy: najvyssia < 0 ? [] : [{ epocha: najvyssia, od: 0 }] }
+        }
+        // Poradia v novom rade znamenajú iné obálky; čo z odložených treba, príde znova.
+        const stare = [...this.#odlozene.keys()]
+        await this.o.spravca.db.zapis(['odlozene', 'priestory'], (t) => {
+          for (const k of stare) t.zmaz('odlozene', klucOdlozenej(this.o.priestor, k))
+          t.uloz('priestory', this.o.riadok)
+        })
+        this.#odlozene.clear()
+        this.#oznamPocty()
+      }),
+    )
+  }
+
+  /**
+   * Epocha `epocha` platí pre všetko za poradím `od`, hoci v rade ešte žiadnu jej obálku nevidno:
+   * server ju ohlásil, keď som mal rad prečítaný po `od`, a jej kľúč som medzitým overil.
+   */
+  zacniEpochu(okruh: 0 | 1, epocha: number, od: number): Promise<void> {
+    return this.rad.spusti(async () => {
+      const st = this.stavOkruhu(okruh)
+      const epochy = pridajEpochu(st.epochy, epocha, od)
+      if (epochy === st.epochy) return
+      await this.o.spravca.db.zapis(['priestory'], (t) => t.uloz('priestory', { ...this.o.riadok, okruhy: { ...this.o.riadok.okruhy, [okruh]: { ...st, epochy } } }))
+      st.epochy = epochy
+    })
+  }
+
+  // ───────── Odložené obálky ─────────
+
+  /** Skúsi znova odložené obálky s daným dôvodom (po príchode kľúča, po aktualizácii, po prestávke). */
+  skusOdlozene(dovod: 'kluc' | 'verzia' | 'pisanie', len?: { readonly okruh?: 0 | 1; readonly dok?: IdHex }): Promise<void> {
+    return this.rad.spusti(async () => {
+      for (const okruh of [0, 1] as const) {
+        if (len?.okruh !== undefined && len.okruh !== okruh) continue
+        const vyber = [...this.#odlozene.values()]
+          .filter((r) => r.dovod === dovod && r.okruh === okruh && (len?.dok === undefined || r.dok === len.dok))
+          .sort((a, b) => a.por - b.por)
+        if (vyber.length === 0) continue
+        await this.#prijmi(okruh, vyber.map((r) => ({ por: r.por, bajty: r.obalka })), undefined, new Set(vyber.map((r) => `${okruh}|${r.por}`)))
+      }
+    })
+  }
+
+  /** Koľko cudzích zmien čaká, kým používateľ prestane písať. */
+  cakajuce(dok: IdHex): Sledovane<number> {
+    let h = this.#pocty.get(dok)
+    if (h === undefined) {
+      h = new Hodnota(this.#pocetPisania(dok), true)
+      this.#pocty.set(dok, h)
+    }
+    return h
+  }
+
+  #pocetPisania(dok: IdHex): number {
+    let n = 0
+    for (const r of this.#odlozene.values()) if (r.dovod === 'pisanie' && r.dok === dok) n++
+    return n
+  }
+
+  #oznamPocty(): void {
+    for (const [dok, h] of this.#pocty) h.nastav(this.#pocetPisania(dok))
+    this.o.zmenaOdlozenych()
+  }
+
+  // ───────── Trvalé zmazanie ─────────
+
+  /**
+   * Rad okruhu je dočítaný: dokumenty s vyprázdnenými obálkami A platným náhrobkom sú zmazané
+   * natrvalo; pri ostatných sa zistí, či treba poslať náhrobok alebo jeho zrušenie (0001 §8).
+   */
+  poDocitani(okruh: 0 | 1): Promise<void> {
+    return this.rad.spusti(async () => {
+      const riadky = [...(this.o.spravca.riadky.get(this.o.priestor)?.values() ?? [])].filter((r) => r.okruh === okruh && !r.zmazaneTrvalo)
+      let bezDokazu = false
+      for (const r of riadky) {
+        if (r.vyprazdnene === true && r.nahrobok?.druh === 3) await this.#natrvalo(r)
+        else if (r.vyprazdnene === true) bezDokazu = true
+        else if (nahrobokNesedi(r)) r.overNahrobok = true
+      }
+      if (bezDokazu) this.o.podozrenie('vyprázdnené obálky bez náhrobku')
+    })
+  }
+
+  /** Server tvrdí, že dokument má trvalý náhrobok. Bez vlastného platného náhrobku sa nič nezmaže. */
+  serverHovoriZmazany(dok: IdHex): Promise<boolean> {
+    return this.rad.spusti(async () => {
+      const r = this.o.spravca.riadok(this.o.priestor, dok)
+      if (r === undefined || r.zmazaneTrvalo) return true
+      if (r.nahrobok?.druh !== 3) return false
+      await this.#natrvalo(r)
+      return true
+    })
+  }
+
+  async #natrvalo(r: RiadokDokumentu): Promise<void> {
+    const { spravca, priestor } = this.o
+    const d = spravca.otvoreny(priestor, r.dok)
+    // Kým má poznámku otvorenú editor, nezmazeme mu ju pod rukami; skúsi sa po zatvorení.
+    if (d?.editor && r.nahrobok?.hned !== true) return
+    await spravca.vyprazdni()
+    if (r.spinavy && r.hlavicka !== undefined && r.nahrobok?.hned !== true) {
+      const kopia = await this.o.zachranKopiu(r)
+      if (kopia !== undefined) this.o.poZachrane(kopia)
+    }
+    await this.zmazMiestne(r)
+  }
+
+  /** Zmaže obsah a nechá riadok, aby sa dokument neobnovil z oneskorenej obálky. */
+  async zmazMiestne(r: RiadokDokumentu, hnedCaka = false): Promise<void> {
+    const { spravca, priestor } = this.o
+    spravca.zabudni(priestor, r.dok)
+    delete r.hlavicka
+    delete r.odoslane
+    delete r.overNahrobok
+    r.spinavy = false
+    r.zmazaneTrvalo = true
+    if (hnedCaka) r.hned_caka = true
+    await spravca.db.zapis(['snimky', 'zmeny', 'odlozene', 'prilohy', 'dokumenty'], async (t) => {
+      await t.zmazObsah(priestor, r.dok)
+      t.uloz('dokumenty', r)
+    })
+    for (const [k, x] of this.#odlozene) if (x.dok === r.dok) this.#odlozene.delete(k)
+    spravca.odberatel.riadok(r)
+    this.#oznamPocty()
+  }
+}
+
+const klucOdlozenej = (priestor: IdHex, k: string): IDBValidKey => {
+  const [okruh, por] = k.split('|')
+  return [priestor, Number(okruh), Number(por)]
+}
+
+type Epochy = StavOkruhuMiestny['epochy']
+
+/** Najvyššia epocha, ktorá sa v rade začala pred poradím `por`; −1, ak žiadna. */
+function epochaPred(epochy: Epochy, por: number): number {
+  let v = -1
+  for (const x of epochy) if (x.od < por && x.epocha > v) v = x.epocha
+  return v
+}
+
+function pridajEpochu(epochy: Epochy, epocha: number, od: number): { readonly epocha: number; readonly od: number }[] {
+  if (epochy.some((x) => x.epocha >= epocha && x.od <= od)) return epochy as { epocha: number; od: number }[]
+  return [...epochy.filter((x) => !(x.epocha <= epocha && x.od >= od)), { epocha, od }].sort((a, b) => a.epocha - b.epocha)
+}
+
+/** Epocha z hlavičky, ktorú ešte neviem overiť; používa sa len na odloženie, nikdy na zahodenie. */
+function epochaHlavicky(obalka: Uint8Array): number {
+  try {
+    return dekodujObalku(obalka).epocha
+  } catch {
+    return -1
+  }
+}

@@ -75,8 +75,11 @@ export interface RiadokOdlozeny {
 export interface StavOkruhuMiestny {
   kurzor: number
   stopa: string | null
-  /** Najvyššia epocha, ktorú som v rade okruhu overene videl; nikdy neklesá (0002 §4.3). */
-  epochaRadu: number
+  /**
+   * Kde v rade sa začali epochy, ktoré som overene videl, vzostupne. Obálka za poradím `od` nesmie mať
+   * nižšiu epochu než `epocha` (0002 §4.3). Pri čítaní radu odznova sa zachováva s `od = 0`.
+   */
+  epochy: readonly { readonly epocha: number; readonly od: number }[]
 }
 
 export interface RiadokPriestoru {
@@ -185,6 +188,7 @@ export class Transakcia {
 export class Databaza {
   readonly #db: IDBDatabase
   #zatvorena = false
+  readonly #aktivne = new Set<IDBTransaction>()
 
   private constructor(db: IDBDatabase) {
     this.#db = db
@@ -224,9 +228,16 @@ export class Databaza {
     } catch (e) {
       throw chybaUloziska(e)
     }
+    this.#aktivne.add(t)
     const koniec = new Promise<void>((s, z) => {
-      t.oncomplete = () => s()
-      t.onabort = () => z(t.error ?? new Error('transakcia zrušená'))
+      t.oncomplete = () => {
+        this.#aktivne.delete(t)
+        s()
+      }
+      t.onabort = () => {
+        this.#aktivne.delete(t)
+        z(t.error ?? new Error('transakcia zrušená'))
+      }
     })
     koniec.catch(() => {})
     let vysledok: T
@@ -266,6 +277,19 @@ export class Databaza {
 
   zatvor(): void {
     this.#zatvorena = true
+    this.#db.close()
+  }
+
+  /** Len testy: pád aplikácie. Nedokončené transakcie sa stratia tak, ako by sa stratili naozaj. */
+  prerus(): void {
+    this.#zatvorena = true
+    for (const t of this.#aktivne) {
+      try {
+        t.abort()
+      } catch {
+        // práve sa dokončila
+      }
+    }
     this.#db.close()
   }
 }

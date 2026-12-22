@@ -23,6 +23,8 @@ export interface KontextPriestoru {
   mojaRola(): Rola
   /** Semienko okruhu, ku ktorému mám kľúč; inak `undefined`. */
   semienko(okruh: 0 | 1): Uint8Array | undefined
+  /** Patrí mi podľa roly obsah okruhu? Po znížení roly sa skryje, zo zariadenia sa nemaže. */
+  vidim(okruh: 0 | 1): boolean
   /** Smiem do okruhu zapisovať? (mám kľúč a som členom) */
   smiemPisat(okruh: 0 | 1): boolean
   /** Fotky dokumentu prejdú na jeho kópiu. */

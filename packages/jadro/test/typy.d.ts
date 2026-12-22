@@ -5,3 +5,4 @@ declare module 'node:fs' {
   export function readFileSync(cesta: URL, kodovanie: 'utf8'): string
 }
 declare const process: { readonly env: Readonly<Record<string, string | undefined>> }
+declare function setImmediate(f: () => void): unknown

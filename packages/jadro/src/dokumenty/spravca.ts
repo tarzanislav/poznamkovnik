@@ -69,6 +69,10 @@ export class Dok {
     this.doc = doc
   }
 
+  /** Prijímač otvára aj dokumenty, ktorých druh sa dozvie až z obsahu, preto platí riadok, nie `kam`. */
+  get druh(): string {
+    return this.riadok.druh || this.kam.druh
+  }
   get editor(): boolean {
     return this.editorov > 0
   }
@@ -149,6 +153,7 @@ export class SpravcaDokumentov {
     // Podržanie platí už počas čakania, aby dokument medzitým nikto nezatvoril.
     const d = await s
     if (this.#otvorene.get(k) !== s) return this.otvor(kam)
+    if (d.riadok.druh === '') d.riadok.druh = kam.druh
     d.drzane++
     d.poslednePouzitie = ++this.#hodiny
     return d
@@ -234,7 +239,7 @@ export class SpravcaDokumentov {
       let v: T
       let chyba: { readonly e: unknown } | undefined
       try {
-        if (d.doc.getMap('meta').get('druh') === undefined) zapisMeta(d.doc, d.kam.druh)
+        if (d.doc.getMap('meta').get('druh') === undefined) zapisMeta(d.doc, d.druh)
         v = f(d.doc)
       } catch (e) {
         chyba = { e }
@@ -347,7 +352,7 @@ export class SpravcaDokumentov {
     d.riadkov = obsah.riadkov
     d.pokazeny = false
     // Riadok ostáva ten istý objekt; ukazujú naň zoznamy aj synchronizácia.
-    const novy = riadok ?? { priestor: d.kam.priestor, dok: d.kam.dok, okruh: d.kam.okruh, druh: d.kam.druh, spinavy: false }
+    const novy = riadok ?? { priestor: d.kam.priestor, dok: d.kam.dok, okruh: d.kam.okruh, druh: d.druh, spinavy: false }
     for (const k of Object.keys(d.riadok)) if (!(k in novy)) delete (d.riadok as unknown as Record<string, unknown>)[k]
     Object.assign(d.riadok, novy)
     this.#pripoj(d)

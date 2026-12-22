@@ -222,6 +222,11 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     })
   }
 
+  /** Je záznam v dokumente, hoci aj v koši? */
+  async maVDokumente(id: Id): Promise<boolean> {
+    return (await this.#otvor()).doc.getMap(this.popis.koren).get(id) !== undefined
+  }
+
   /** Je v načítanej kolekcii nezmazaný záznam? */
   ma(id: Id): boolean {
     const z = this.#mapa.get(id)

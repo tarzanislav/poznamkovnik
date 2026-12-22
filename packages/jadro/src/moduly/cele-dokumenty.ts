@@ -75,7 +75,7 @@ export abstract class CeleDokumenty<T extends Zaznam> {
       else if (jeVKosi(z.zmazane, teraz)) kos.push(z)
     }
     for (const r of this.k.spravca.riadky.get(this.k.id)?.values() ?? []) {
-      if (r.druh !== this.druh || r.hlavicka === undefined || r.zmazaneTrvalo) continue
+      if (r.druh !== this.druh || r.hlavicka === undefined || r.zmazaneTrvalo || !this.k.vidim(r.okruh)) continue
       videne.add(r.dok)
       pridaj(r, objekt(r.hlavicka))
     }

@@ -279,7 +279,7 @@ export class ZoznamyJadra implements Zoznamy {
   ) {
     const predvoleny = jedinyDokument(k, 0, 'zoznam', 'predvoleny')
     this.hlavicky = new HlavickyZoznamov(k, predvoleny, (p) => vCieli(p)?.hlavicky)
-    this.predvoleny = new Hodnota(predvoleny.dok, true)
+    this.predvoleny = new Hodnota<Id>(predvoleny.dok, true)
     this.#kamNakup = jedinyDokument(k, 0, 'nakup')
     this.kategorie = new KolekciaLoro(k, POPIS_KATEGORII, this.#kamNakup, (p) => vCieli(p)?.kategorie)
     this.obchody = new KolekciaLoro(k, POPIS_OBCHODOV, this.#kamNakup, (p) => vCieli(p)?.obchody)
@@ -291,7 +291,7 @@ export class ZoznamyJadra implements Zoznamy {
 
   /** Obsah otvoreného dokumentu sa zmenil. */
   zmena(d: Dok): void {
-    if (d.kam.druh === 'zoznam') {
+    if (d.druh === 'zoznam') {
       const h = this.#polozky.get(d.kam.dok)
       if (h?.nacitane()) this.#naplanuj(`p${d.kam.dok}`, () => h.nastav(polozkyDokumentu(d.doc)))
     } else if (d.kam.dok === this.#kamNakup.dok) {
@@ -347,6 +347,26 @@ export class ZoznamyJadra implements Zoznamy {
         for (let i = l.length - 1; i >= 0; i--) if (kontajnery.includes((l.get(i) as LoroMap).id)) l.delete(i, 1)
       }),
     )
+  }
+
+  /** Položky zo zálohy s pôvodnými Id; ktoré v zozname už sú, preskočí. Vráti počet pridaných. */
+  async dovezPolozky(zoznam: Id, polozky: readonly Polozka[]): Promise<number> {
+    overVelkost(polozky)
+    if (polozky.length === 0) return 0
+    return this.hlavicky.zmenPolozky(zoznam, 'dovoz', (l) => {
+      let pridane = 0
+      for (const p of polozky) {
+        if (typeof p.id !== 'string' || p.id === '' || indexPolozky(l, p.id) >= 0) continue
+        const m = l.insertContainer(l.length, new LoroMap())
+        m.set('id', p.id)
+        for (const x of JEDNODUCHE) if (typeof p[x] === 'string') m.set(x, p[x])
+        nastavPole(m, 'mnozstvo', mnozstvo(p))
+        m.set('odskrtnute', p.odskrtnute === true)
+        m.set('pridal', this.k.ja)
+        pridane++
+      }
+      return pridane
+    })
   }
 
   #zmenPolozku(zoznam: Id, polozka: Id, ucel: string, f: (m: LoroMap) => void): Promise<void> {
