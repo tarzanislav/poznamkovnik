@@ -1,18 +1,26 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, type UserConfig } from 'vite'
 import { korenRepozitara, poznamkovnik } from './zostavenie/zasuvka.ts'
 
-const adresy = JSON.parse(readFileSync(join(korenRepozitara, 'adresy.json'), 'utf8')) as { stranka: string; sync: string }
+interface Adresy {
+  readonly stranka: string
+  readonly sync: string
+}
+const adresy = JSON.parse(readFileSync(join(korenRepozitara, 'adresy.json'), 'utf8')) as Adresy
 const { version } = JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8')) as { version: string }
 
-export default defineConfig({
-  plugins: [svelte(), poznamkovnik(adresy.sync)],
+/**
+ * Jediný popis zostavy. Miestne skúšky celku (skusky/) si ho zavolajú s adresou skúšobného servera;
+ * bežná zostava nižšie číta len adresy.json a žiadna voľba ani premenná prostredia ju nezmení.
+ */
+export const zostava = ({ stranka, sync }: Adresy, verzia: string): UserConfig => ({
+  plugins: [svelte(), poznamkovnik(sync)],
   define: {
-    __VERZIA__: JSON.stringify(version),
-    __SYNC__: JSON.stringify(adresy.sync),
-    __STRANKA__: JSON.stringify(adresy.stranka),
+    __VERZIA__: JSON.stringify(verzia),
+    __SYNC__: JSON.stringify(sync),
+    __STRANKA__: JSON.stringify(stranka),
   },
   resolve: {
     // Vo vývoji aj v zostave tá istá podoba Loro; dve kópie by editor nespoznal ako tie isté objekty.
@@ -30,3 +38,5 @@ export default defineConfig({
     modulePreload: { polyfill: false },
   },
 })
+
+export default defineConfig(zostava(adresy, version))

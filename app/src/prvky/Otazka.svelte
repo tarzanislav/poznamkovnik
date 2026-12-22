@@ -10,7 +10,8 @@
     tlacidlo,
     zavri,
     ano,
-  }: { nadpis: string; text: string; tlacidlo: string; zavri: () => void; ano: () => void } = $props()
+    nie,
+  }: { nadpis: string; text: string; tlacidlo: string; nie?: string; zavri: () => void; ano: () => void } = $props()
 </script>
 
 <Okno {nadpis} {zavri}>
@@ -19,11 +20,12 @@
     <button
       class="tl nebezpecne"
       onclick={() => {
-        zavri()
+        // Najprv úkon: po zatvorení už vec, na ktorú sa otázka pýta (člen, zariadenie, fotka), obrazovka nedrží.
         ano()
+        zavri()
       }}>{tlacidlo}</button
     >
-    <button class="tl tiche" onclick={zavri}>{txt().spolocne.zrusit}</button>
+    <button class="tl tiche" onclick={zavri}>{nie ?? txt().spolocne.zrusit}</button>
   </div>
 </Okno>
 

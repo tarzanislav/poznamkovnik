@@ -5,7 +5,7 @@
   import { otvorJadro, UKAZKA } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
-  import { nastavJadro } from './lib/app.svelte'
+  import { nastavJadro, skus } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
@@ -14,6 +14,7 @@
   import { platforma } from './platforma'
   import Ikona from './prvky/Ikona.svelte'
   import Motiv from './prvky/Motiv.svelte'
+  import Otazka from './prvky/Otazka.svelte'
   import Prazdne from './prvky/Prazdne.svelte'
   import Toasty from './prvky/Toasty.svelte'
   import PrveSpustenie from './start/PrveSpustenie.svelte'
@@ -21,6 +22,8 @@
   let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' }>({ stav: 'otvara' })
   let zapis = $state(false)
   let zdielane = $state('')
+  /** Priestor, ktorý jeho vlastník zmazal na serveri; o miestnych dátach rozhodne človek. */
+  let zmazany = $state<string>()
   /** Pri zmene účtu sa obrazovky vytvoria odznova nad novým jadrom. */
   let vydanie = $state(0)
 
@@ -73,20 +76,34 @@
       case 'clen_odobrany':
         return void oznam(t.clenOdobrany(u.clen.meno), { ms: 6000 })
       case 'odobrali_ma':
-        return void oznam(t.odobraliMa, { trvaly: true })
+        return void oznam(t.odobraliMa, { trvaly: true, akcia: { text: txt().moduly.rodina, spusti: () => chod('rodina') } })
       case 'obnovene_po_zmazani':
         return void oznam(t.obnovene, { trvaly: true, akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', u.novaKopia) } })
       case 'podozrivy_server':
         return void oznam(t.podozrivyServer, { trvaly: true, druh: 'chyba' })
       case 'priestor_zmazany':
-        return void oznam(t.priestorZmazany, { trvaly: true })
+        zmazany = u.priestor
+        return
       case 'zablokovane':
         nastavJadro(undefined)
         stav = { stav: 'zablokovane' }
         return
       case 'ucet_zmeneny':
-        return void otvor()
+        return void prejdiNaNovyUcet()
     }
+  }
+
+  /** Jadro túto udalosť pošle skôr, než sa zatvorí. Kým drží zámok, nové by tvrdilo, že aplikácia beží inde. */
+  async function prejdiNaNovyUcet() {
+    if (stav.stav === 'pripravene') await stav.jadro.zatvor().catch(() => {})
+    await otvor()
+    oznam(txt().parovanie.hotovo)
+  }
+
+  async function zmazZmazany(jadro: Jadro, priestor: string) {
+    const celeZariadenie = priestor === jadro.sukromny?.info.hodnota().id
+    const hotovo = await skus(async () => (await jadro.zmazMiestne(priestor), true))
+    if (hotovo && celeZariadenie) void otvor()
   }
 
   void otvor()
@@ -163,6 +180,19 @@
       {#if !cela}<Navigacia {modul} {zapisat} {bezListy} />{/if}
     </div>
     {#if zapis}<OknoZapisu {zdielane} zavri={() => ((zapis = false), (zdielane = ''))} />{/if}
+    {#if zmazany}
+      {@const { jadro } = stav}
+      {@const priestor = zmazany}
+      {@const ucet = priestor === jadro.sukromny?.info.hodnota().id}
+      <Otazka
+        nadpis={ucet ? txt().udalosti.zmazanyUcet : txt().udalosti.zmazanaRodina}
+        text={ucet ? txt().udalosti.zmazanyUcetText : txt().udalosti.zmazanaRodinaText}
+        tlacidlo={txt().udalosti.zmazatAjTu}
+        nie={txt().udalosti.ponechat}
+        zavri={() => (zmazany = undefined)}
+        ano={() => void zmazZmazany(jadro, priestor)}
+      />
+    {/if}
   {/key}
 {:else if stav.stav === 'prazdne'}
   <PrveSpustenie zaciatok={stav.zaciatok} hotovo={pripravene} />

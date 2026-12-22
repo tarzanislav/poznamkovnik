@@ -137,7 +137,12 @@ Nezavedené. Skúšobný postup je v `.github/workflows/android.yml` a tajomstv�
 
 ## 9. Skúšobná APK
 
-- Zostavuje ju `.github/workflows/android.yml` pri zmene na vetvách `vyvoj` a `praca/android` alebo ručne. Nájdeš ju na GitHube: **Actions → Android (skúšobná APK) → posledný zelený beh → Artifacts → Poznamkovnik-skuska**. Treba byť prihlásený, príloha sa po 14 dňoch zmaže. V stiahnutom ZIP je `Poznamkovnik-skuska.apk`.
+- Zostavuje ju `.github/workflows/android.yml` pri každej zmene aplikácie na vetvách `vyvoj` a `praca/android`. Tlačidlo na ručné spustenie GitHub ukáže, až keď bude súbor aj vo vetve `main`.
+- Kde ju nájdeš:
+  1. Prihlás sa na GitHub a otvor [zoznam behov Androidu](https://github.com/tarzanislav/poznamkovnik/actions/workflows/android.yml).
+  2. Otvor najnovší beh so zeleným krúžkom. Prečiarknuté behy nahradil novší, tie preskoč.
+  3. Zíď dole na časť **Artifacts** a ťukni na **Poznamkovnik-skuska**. Stiahne sa ZIP; príloha sa po 14 dňoch zmaže.
+  4. ZIP rozbaľ (v telefóne aplikáciou Súbory) a otvor `Poznamkovnik-skuska.apk`. Ďalej podľa `docs/prevadzka/android-navod.md`, bod 3; povolenie dávaš aplikácii, z ktorej súbor otváraš.
 - V telefóne má názov „Poznámkovník skúška“ a Id `app.poznamkovnik.skuska`. Každý beh má iný podpis, preto treba staršiu skúšobnú verziu najprv odinštalovať. **Skutočné poznámky do nej nepatria.** Ľuďom sa neposiela.
 - Po rozšírení overovania vývojárov na Slovensko sa skúšobná APK bez registrácie nainštaluje len cez rozšírený postup alebo z počítača nástrojom ADB.
 - Úloha „Skúška v emulátore“ (Android 15) overuje pôvod stránky, úschovu kľúčov aj po reštarte a poškodení, tlačidlo späť, klávesnicu, zdieľanie, uloženie súboru, fotoaparát a celú aktualizáciu vrátane odmietnutia cudzieho podpisu. V ladiacej zostave sa vydanie číta zo súboru v zariadení; stiahnutie z GitHub Releases sa dá overiť až s prvým vydaním.

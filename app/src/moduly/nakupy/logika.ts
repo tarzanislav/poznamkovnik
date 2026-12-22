@@ -187,6 +187,31 @@ export function zorad(
   return { kupit: poradie.flatMap((id) => (skupiny.has(id) ? [{ oddelenie: id, polozky: skupiny.get(id)! }] : [])), kupene }
 }
 
+// ─────────── dvojníci zo súbežného pridania ───────────
+
+/**
+ * Keď dvaja ľudia bez internetu pridajú tú istú vec, po spojení sú na zozname dva úplne rovnaké záznamy.
+ * Človek má vidieť jeden riadok, ktorý platí za oba. Samy sa nemažú, aby sa nikdy nestratilo, čo niekto
+ * napísal; vec s iným množstvom alebo poznámkou ostáva zvlášť.
+ */
+export function spojDvojnikov(polozky: readonly Polozka[]): { readonly polozky: readonly Polozka[]; readonly dvojnici: ReadonlyMap<string, readonly string[]> } {
+  const skupiny = new Map<string, Polozka[]>()
+  for (const p of polozky) {
+    const kluc = JSON.stringify([normalizuj(p.nazov), p.odskrtnute, p.mnozstvo ?? '', p.jednotka ?? '', p.poznamka ?? ''])
+    skupiny.set(kluc, [...(skupiny.get(kluc) ?? []), p])
+  }
+  const dvojnici = new Map<string, readonly string[]>()
+  const skryte = new Set<string>()
+  for (const skupina of skupiny.values()) {
+    if (skupina.length < 2) continue
+    // Na každom zariadení ostane viditeľný ten istý, najstarší záznam.
+    const [prvy, ...ostatne] = [...skupina].sort((a, b) => (a.id < b.id ? -1 : 1)).map((p) => p.id)
+    dvojnici.set(prvy!, ostatne)
+    ostatne.forEach((id) => skryte.add(id))
+  }
+  return { polozky: skryte.size === 0 ? polozky : polozky.filter((p) => !skryte.has(p.id)), dvojnici }
+}
+
 // ─────────── pridávanie bez dvojníkov ───────────
 
 export interface PlanPridania {

@@ -14,7 +14,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
-  import { poradieOddeleni, zorad, zoznamAkoText } from './logika'
+  import { poradieOddeleni, spojDvojnikov, zorad, zoznamAkoText } from './logika'
   import OknoPoradia from './OknoPoradia.svelte'
   import OknoVeci from './OknoVeci.svelte'
   import OknoZoznamu from './OknoZoznamu.svelte'
@@ -55,13 +55,12 @@
 
   /** Práve odškrtnutá vec chvíľu ostane na mieste, aby bolo vidno fajku a dal sa opraviť preklik. */
   const drzane = new SvelteMap<string, ReturnType<typeof setTimeout>>()
+  const spojene = $derived(spojDvojnikov((polozky.hodnota ?? []).map((p) => (drzane.has(p.id) ? { ...p, odskrtnute: false } : p))))
   const rozdelene = $derived.by(() => {
-    const vsetky = polozky.hodnota ?? []
-    const pocitane = vsetky.map((p) => (drzane.has(p.id) ? { ...p, odskrtnute: false } : p))
-    return zorad(pocitane, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota, vzhlad.teraz.jazyk)
+    return zorad(spojene.polozky, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota, vzhlad.teraz.jazyk)
   })
   const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
-  const ostava = $derived((polozky.hodnota ?? []).filter((p) => !p.odskrtnute).length)
+  const ostava = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky.filter((p) => !p.odskrtnute).length)
   const naposledy = $derived.by(() => {
     const kupene = (polozky.hodnota ?? []).filter((p) => p.odskrtnute)
     return kupene.reduce<Polozka | undefined>((n, p) => ((p.odskrtnute_kedy ?? 0) > (n?.odskrtnute_kedy ?? 0) ? p : n), undefined)
@@ -70,13 +69,24 @@
   let okno = $state<{ druh: 'vec'; id: string } | { druh: 'poradie' | 'novy' | 'premenuj' }>()
   const upravovana = $derived(okno?.druh === 'vec' ? skutocna.get(okno.id) : undefined)
 
+  /** Id veci a jej dvojníkov, ktorých riadok zastupuje. */
+  const zastupuje = (id: string): readonly string[] => {
+    for (const [prvy, ostatne] of spojene.dvojnici) if (prvy === id || ostatne.includes(id)) return [prvy, ...ostatne]
+    return [id]
+  }
+
   function prepni(p: Polozka) {
     const nove = !p.odskrtnute
-    clearTimeout(drzane.get(p.id))
-    if (nove) drzane.set(p.id, setTimeout(() => drzane.delete(p.id), 650))
-    else drzane.delete(p.id)
+    const ids = zastupuje(p.id)
+    for (const id of ids) {
+      clearTimeout(drzane.get(id))
+      if (nove) drzane.set(id, setTimeout(() => drzane.delete(id), 650))
+      else drzane.delete(id)
+    }
     if (nove && vObchode) navigator.vibrate?.(12)
-    void skus(() => priestor!.zoznamy.odskrtni(vybrany!.id, p.id, nove))
+    const { zoznamy } = priestor!
+    const zoznam = vybrany!.id
+    void skus(() => Promise.all(ids.map((id) => zoznamy.odskrtni(zoznam, id, nove))))
   }
 
   async function pridaj(nove: readonly NovaPolozka[]) {
@@ -100,7 +110,7 @@
   }
 
   async function posli() {
-    const text = `${nazov(vybrany!)}\n${zoznamAkoText(polozky.hodnota ?? [], txt())}`
+    const text = `${nazov(vybrany!)}\n${zoznamAkoText(spojene.polozky, txt())}`
     const v = await platforma.zdielaj({ nazov: nazov(vybrany!), text })
     if (v !== 'nejde') return
     if ((await platforma.skopiruj(text)) === 'hotovo') oznam(txt().spolocne.skopirovane)
@@ -226,7 +236,7 @@
 
   {#if upravovana}
     {#key upravovana.id}
-      <OknoVeci polozka={upravovana} {priestor} zoznam={vybrany.id} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} pamat={pamat.hodnota} zavri={() => (okno = undefined)} />
+      <OknoVeci polozka={upravovana} dvojnici={zastupuje(upravovana.id).filter((id) => id !== upravovana.id)} {priestor} zoznam={vybrany.id} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} pamat={pamat.hodnota} zavri={() => (okno = undefined)} />
     {/key}
   {:else if okno?.druh === 'poradie'}
     <OknoPoradia {priestor} zoznam={vybrany} {obchod} zavri={() => (okno = undefined)} />

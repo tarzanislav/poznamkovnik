@@ -14,6 +14,7 @@
 
   let {
     polozka,
+    dvojnici,
     priestor,
     zoznam,
     clenovia,
@@ -21,6 +22,8 @@
     zavri,
   }: {
     polozka: Polozka
+    /** Rovnaké veci, ktoré na zozname zastupuje ten istý riadok. */
+    dvojnici: readonly string[]
     priestor: Priestor
     zoznam: string
     clenovia: readonly Clen[]
@@ -30,6 +33,8 @@
 
   /* svelte-ignore state_referenced_locally */
   const povodna = polozka
+  /* svelte-ignore state_referenced_locally */
+  const zastupene = dvojnici
   let nazov = $state(povodna.nazov)
   let mnozstvo = $state(povodna.mnozstvo ? cisloVJazyku(povodna.mnozstvo, txt().kod) : '')
   let jednotka = $state<Jednotka | ''>(povodna.jednotka ?? '')
@@ -65,6 +70,8 @@
         poznamka: poznamka.trim() || null,
         ...(oddelenie !== doteraz ? { kategoria: oddelenie } : {}),
       })
+      // Po úprave už nie sú rovnaké a na zozname by sa ukázali znova.
+      for (const id of zastupene) await z.zmazPolozku(zoznam, id)
       // Oddelenie zvolené rukou si zoznam zapamätá aj nabudúce.
       if (oddelenie !== doteraz) await z.zapamataj(normalizuj(meno), { ...pamat?.get(normalizuj(meno)), kategoria: oddelenie })
       if (beriem !== najdiJa()) await z.beriem(zoznam, povodna.id, beriem)
@@ -73,8 +80,8 @@
 
   async function zmaz() {
     zavri()
-    const v = await skus(() => priestor.zoznamy.zmazPolozku(zoznam, povodna.id))
-    if (v) oznamSoSpat(txt().nakupy.zmazane(povodna.nazov), v)
+    const v = await skus(() => Promise.all([povodna.id, ...zastupene].map((id) => priestor.zoznamy.zmazPolozku(zoznam, id))))
+    if (v) oznamSoSpat(txt().nakupy.zmazane(povodna.nazov), { vrat: async () => void (await Promise.all(v.map((x) => x.vrat()))) })
   }
 </script>
 

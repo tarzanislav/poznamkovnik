@@ -37,16 +37,19 @@
     e.preventDefault()
     const meno = nazov.trim()
     if (!meno) return
+    // Po zatvorení okna už vlastnosti nie sú; bez odloženia by sa premenovanie nevykonalo.
+    const premenuvany = zoznam && priestor ? { id: zoznam.id, hlavicky: priestor.zoznamy.hlavicky } : undefined
+    const kam = komu === 'rodina' ? (rodina ?? sukromny) : (sukromny ?? rodina)
+    const zobrazeny = povodny
+    const ohlas = hotovo
     zavri()
-    if (zoznam && priestor) {
+    if (premenuvany) {
       // Neprepísaný predvolený názov sa neuloží, aby ho každý v rodine videl vo svojom jazyku.
-      if (meno === povodny) return
-      await skus(() => priestor.zoznamy.hlavicky.uprav(zoznam.id, { nazov: meno }))
+      if (meno !== zobrazeny) await skus(() => premenuvany.hlavicky.uprav(premenuvany.id, { nazov: meno }))
       return
     }
-    const kam = komu === 'rodina' ? (rodina ?? sukromny) : (sukromny ?? rodina)
     const novy = await skus(() => kam!.zoznamy.hlavicky.pridaj({ nazov: meno, triedenie: 'kategoria' }))
-    if (novy) hotovo(novy.id)
+    if (novy) ohlas(novy.id)
   }
 </script>
 

@@ -2,7 +2,7 @@
 import type { Polozka } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
 import udaje from '../../obsah/nakup/slovnik.json'
-import { citajMnozstvo, navrhy, planPridania, poradieOddeleni, rozober, rozoberPolozku, textMnozstva, zapamatajCaste, zorad } from '../src/moduly/nakupy/logika'
+import { citajMnozstvo, navrhy, planPridania, poradieOddeleni, rozober, rozoberPolozku, spojDvojnikov, textMnozstva, zapamatajCaste, zorad } from '../src/moduly/nakupy/logika'
 import { oddeleniePodlaNazvu, ODDELENIA } from '../src/moduly/nakupy/slovnik'
 import { de } from '../src/texty/de'
 import { en } from '../src/texty/en'
@@ -186,5 +186,28 @@ describe('návrhy pred písaním', () => {
         expect(r[4], r[0]).toMatch(/^[\p{Script=Cyrillic}\p{Script=Common}]+$/u)
       }
     }
+  })
+})
+
+describe('tá istá vec pridaná dvoma ľuďmi bez internetu', () => {
+  it('ukáže sa raz, na každom zariadení ten istý záznam', () => {
+    const mama = polozka('Banány', { id: 'b2' })
+    const otec = polozka('banany', { id: 'b1', pridal: 'otec' })
+    for (const poradie of [[mama, otec], [otec, mama]]) {
+      const v = spojDvojnikov([polozka('Soľ'), ...poradie])
+      expect(v.polozky.map((p) => p.id)).toEqual(['Soľ', 'b1'])
+      expect(v.dvojnici).toEqual(new Map([['b1', ['b2']]]))
+    }
+  })
+  it('iné množstvo, poznámka alebo stav ostanú zvlášť', () => {
+    const veci = [
+      polozka('Mlieko', { id: '1' }),
+      polozka('Mlieko', { id: '2', mnozstvo: '2', jednotka: 'l' }),
+      polozka('Mlieko', { id: '3', poznamka: 'polotučné' }),
+      polozka('Mlieko', { id: '4', odskrtnute: true }),
+    ]
+    const v = spojDvojnikov(veci)
+    expect(v.polozky).toBe(veci)
+    expect(v.dvojnici.size).toBe(0)
   })
 })
