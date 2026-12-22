@@ -25,6 +25,12 @@ export const otvorenyZosit = $state<{ id: string | undefined }>({ id: undefined 
 
 export const kodChyby = (chyba: unknown): string | undefined => (chyba as Partial<ChybaJadra> | undefined)?.kod
 
+let poChybe: () => void = () => {}
+/** Čo urobiť po zápise, ktorý zlyhal bez známeho dôvodu (App.svelte overí, či je úložisko pripojené). */
+export function priChybeZapisu(f: () => void): void {
+  poChybe = f
+}
+
 /** Vykoná zápis a chybu povie človeku. Vráti `undefined`, ak zápis neprešiel. */
 export async function skus<T>(uloha: () => Promise<T>): Promise<T | undefined> {
   try {
@@ -33,6 +39,7 @@ export async function skus<T>(uloha: () => Promise<T>): Promise<T | undefined> {
     const kod = kodChyby(chyba)
     const t = txt()
     oznamChybu(kod === 'plne' ? t.sync.plne : kod === 'len_na_citanie' ? t.editor.lenNaCitanie : kod === 'offline' ? t.pripojenie.netrebaSiet : kod === 'bez_prava' ? t.spolocne.bezPrava : t.spolocne.nepodariloSa)
+    if (kod === undefined || kod === 'ine') poChybe()
     return undefined
   }
 }

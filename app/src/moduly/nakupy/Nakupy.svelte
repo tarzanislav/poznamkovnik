@@ -357,7 +357,7 @@
     display: none;
   }
   .uzke {
-    padding: 8px var(--kraj);
+    padding: 8px calc(var(--kraj) + var(--vpravo)) 8px calc(var(--kraj) + var(--vlavo));
     background: var(--stol);
   }
 
@@ -386,7 +386,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--m-3);
-    padding: 10px 16px calc(10px + var(--dole));
+    padding: 10px calc(16px + var(--vpravo)) calc(10px + var(--dole)) calc(16px + var(--vlavo));
     border-top: 1px solid var(--linka);
     background: var(--papier);
   }

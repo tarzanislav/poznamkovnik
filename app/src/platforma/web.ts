@@ -130,6 +130,8 @@ export function webovaPlatforma(): ObalPlatformy {
             return 'hotovo'
           } catch (chyba) {
             if (jeZrusenie(chyba)) return 'zrusene'
+            // Od ťuknutia prešlo priveľa času (dlhá príprava súboru).
+            if ((chyba as Error)?.name === 'NotAllowedError') return 'treba_tuknut'
           }
         }
       }
