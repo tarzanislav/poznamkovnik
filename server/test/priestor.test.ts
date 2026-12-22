@@ -782,40 +782,42 @@ describe('čítanie', () => {
 
   it('V18 slučka sťahovania sa zastaví aj cez uspávanie a nové spojenia, iný priestor ide ďalej, po polnoci znova', async () => {
     const { ucet, z, p, s } = await novyUcet()
-    await naplnRad(server, p, 1_999)
+    // Jedno stiahnutie je menej než 2 000 riadkov, takže sa samo nezapíše; počet drží príloha spojenia.
+    await naplnRad(server, p, 1_500)
     await dnesPrecitane(server, p, 250_000)
     const zapisanePred = (await server.stav()).zapisane
     const slucka = ucet.zariadenie()
     let t = (await prihlas(url, slucka, p)).s
     let kol = 0
     let chyba
-    for (; kol < 60 && !chyba; kol++) {
+    for (; kol < 80 && !chyba; kol++) {
       chyba = (await stiahni(t)).chyba
       // Pokazený klient so sťahovaním počká, kým objekt zaspí, alebo sa pripojí znova.
-      if (kol % 2 === 0) await server.uspi(p)
-      else if (kol < 40) {
+      if (kol % 4 < 2) await server.uspi(p)
+      else {
         await t.zavri()
         t = (await prihlas(url, slucka, p)).s
       }
     }
-    // Podiel je 300 000: zvyšných 50 000 je 25 stiahnutí, k tomu prihlásenia.
+    // Podiel je 300 000: zvyšných 50 000 je 33 stiahnutí, k tomu prihlásenia a prebudenia.
     console.log(`V18: slučka sa zastavila po ${kol} stiahnutiach a ${(await server.stav()).zapisane - zapisanePred} zapísaných riadkoch`)
     expect(chyba).toMatchObject({ kod: 'preplnene', na: 'daj', okruh: 0, skus_po: polnoc() })
-    expect(kol).toBeGreaterThan(20)
-    expect(kol).toBeLessThanOrEqual(26)
+    expect(kol).toBeGreaterThan(28)
+    expect(kol).toBeLessThanOrEqual(34)
     expect((await server.stav()).zapisane - zapisanePred).toBeLessThan(60)
-    // Písať sa dá ďalej a zariadenie, ktorému chýba len koniec, ho dostane.
+    // Písať sa dá ďalej a zariadenie, ktorému chýba len koniec, ho dostane aj po úplnom vyčerpaní podielu.
+    await dnesPrecitane(server, p, 300_000)
     const o = z.obalka(p)
-    expect((await s.posliObalky(0, o)).vysledky[0]).toMatchObject({ por: 2_000 })
-    const [{ stopa: st }] = (await server.sql<{ stopa: { hex: string } }>(p, 'SELECT stopa FROM zmeny_0 WHERE por = 1999')) as [{ stopa: { hex: string } }]
-    expect((await s.daj(0, 1_999, st.hex)).obalky).toEqual([o])
-    expect((await s.daj(0, 2_000, stopa(o))).koniec).toBe(true)
+    expect((await s.posliObalky(0, o)).vysledky[0]).toMatchObject({ por: 1_501 })
+    const [{ stopa: st }] = (await server.sql<{ stopa: { hex: string } }>(p, 'SELECT stopa FROM zmeny_0 WHERE por = 1500')) as [{ stopa: { hex: string } }]
+    expect((await s.daj(0, 1_500, st.hex)).obalky).toEqual([o])
+    expect((await s.daj(0, 1_501, stopa(o))).koniec).toBe(true)
     // Iný účet nič nezistí.
     const iny = await novyUcet()
     await naplnRad(server, iny.p, 3_000)
     expect(await stiahni(iny.s)).toMatchObject({ obalok: 3_000, chyba: undefined })
     await server.posunHodiny(polnoc() - Date.now() + 1_000)
-    expect(await stiahni(t)).toMatchObject({ obalok: 2_000, chyba: undefined })
+    expect(await stiahni(t)).toMatchObject({ obalok: 1_501, chyba: undefined })
     await server.posunHodiny(0)
   }, 60_000)
 
