@@ -77,7 +77,7 @@ Cesty sú od `packages/jadro/src/`.
 4. **Obsah od člena s platným kľúčom.** Loro je WebAssembly. Pri importe zachytávam výnimku, ale neskúšal som úmyselne zlomyseľné zmeny (obrovské počítadlá, hlboké vnorenie, preťaženie pamäte). Člen rodiny tak možno vie inému členovi zablokovať otvorenie dokumentu.
 5. **Podpis obálky klient neoveruje** (vedomé rozhodnutie N2). Autorstvo zmeny v rámci rodiny preto dokazuje len server. `vytvoril` a `pridal` sú obyčajné polia a upravený klient ich vie napísať na iného.
 6. **Webová úschova.** Kľúč AES-GCM sa nedá vyexportovať, ale kód bežiaci v pôvode aplikácie ho vie použiť. Nechráni pred XSS ani pred zmeneným kódom od servera s aplikáciou.
-7. **Prechod na iný účet a obnova z kódu.** Prechod na iný účet je skúšaný pádom v 60 rôznych okamihoch (test „pád v ľubovoľnom okamihu prechodu na iný účet“). Pád počas vstupu do rodiny a počas obnovy záchranným kódom takto skúšaný nie je.
+7. **Prechod na iný účet a obnova z kódu.** Prechod na iný účet je skúšaný pádom v 60 rôznych okamihoch (test „pád v ľubovoľnom okamihu prechodu na iný účet“). Vstup do rodiny je skúšaný pádom v 20 okamihoch pre zariadenie s účtom aj bez neho. Známy zvyšok: keď spadne **čisté** zariadenie medzi zápisom člena do reťaze a uložením svojho účtu, jeho identita zanikne a v rodine po ňom ostane člen, ktorého treba odobrať. Obnova záchranným kódom takto skúšaná nie je; do úschovy zapisuje jediným zápisom.
 8. **Editor.** Väzba `loro-prosemirror` pri zmene druhu bloku (odsek na nadpis) blok nahradí novým. Text, ktorý doň v tej istej chvíli píše iné zariadenie, sa stratí. Je to vlastnosť knižnice, nie jadra.
 
 ## Čo v prvej verzii nie je a testy to nepokrývajú

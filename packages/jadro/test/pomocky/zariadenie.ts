@@ -127,9 +127,11 @@ export class Zariadenie {
   zabi(): void {
     this.#instancia++
     this.server.pretrhni(this.meno)
-    this.jadro.spravca.db.prerus()
+    // Bez jadra ide o zariadenie, ktoré ešte len vstupuje.
+    const j = this.jadro as JadroImpl | undefined
+    j?.spravca.db.prerus()
     // Mŕtva aplikácia nemá ani časovače.
-    for (const z of [this.jadro.zlozkaSukromneho, this.jadro.zlozkaRodiny]) void z?.sync.vypni()
+    for (const z of [j?.zlozkaSukromneho, j?.zlozkaRodiny]) void z?.sync.vypni()
     this.#zamky.uvolniVsetko()
     this.#zamky = new Zamky()
   }

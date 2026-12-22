@@ -588,6 +588,84 @@ describe('párovanie a záchrana', () => {
     expect(vysledky.novy).toBeGreaterThan(5)
   })
 
+  for (const druh of ['účtu s poznámkami', 'čistého zariadenia'] as const) {
+    test(`pád v ľubovoľnom okamihu vstupu ${druh} do rodiny: opakovanie ho dokončí`, async () => {
+      const cisty = druh === 'čistého zariadenia'
+      let bezRodiny = 0
+      let vRodine = 0
+      for (let bod = 0; bod < 40; bod += 2) {
+        const { s, a } = await ucet()
+        await pockaj(a.jadro.rodina.zaloz('Naši'))
+        await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'spoločná' }))
+        await zosynchronizovane(a)
+        const d = new Zariadenie('D', s)
+        if (!cisty) {
+          await d.novyUcet('Dedko')
+          await pockaj(sukromny(d).poznamky.vytvor({ nazov: 'moja' }))
+          await zosynchronizovane(d)
+        }
+        const vstup = async (padPo?: number): Promise<void> => {
+          const zaciatok = d.uschova.obsah.size === 0 ? await d.zaciatok() : d.jadro.ucet.pripojInam()
+          const x = await spojQr(a, zaciatok, 'clen', { kto: 'clen', meno: 'Dedko', rola: 'dospely' })
+          x.dokoncene.catch(() => {})
+          if (padPo === undefined) {
+            await dokonciParovanie(x.odovzdava, x.prijima)
+            d.prevezmi(await pockaj(x.dokoncene))
+            return
+          }
+          const p = await naKrok(x.prijima, 'caka_na_potvrdenie')
+          await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+          await pockaj(x.prijima.potvrd())
+          // Pád `padPo` krokov úložiska po tom, čo tajomstvá prišli do zariadenia.
+          let zabite = false
+          let caka = false
+          s.filter = (r) => {
+            if (r.kto === 'D' && r.smer === 'od_servera' && r.url.includes('/k/') && !caka) {
+              caka = true
+              setTimeout(() => {
+                void (async () => {
+                  for (let i = 0; i < padPo; i++) await new Promise<void>((v) => setImmediate(v))
+                  d.zabi()
+                  zabite = true
+                })()
+              }, 5)
+            }
+            return undefined
+          }
+          x.odovzdava.potvrd({ kod: p.kontrolnyKod! }).catch(() => {})
+          await kym(() => zabite, 'pád')
+          s.filter = undefined
+          await posun(2000)
+          await pockaj(x.odovzdava.zrus())
+        }
+        await vstup(bod)
+        const po = await pockaj(d.otvor())
+        if (po.stav === 'pripravene') d.prevezmi(po.jadro)
+        else {
+          expect(cisty).toBe(true)
+          d.zabi()
+        }
+        if (po.stav !== 'pripravene' || d.jadro.rodina.priestor.hodnota() === undefined) {
+          bezRodiny++
+          await vstup()
+        } else vRodine++
+        await zosynchronizovane(a, d)
+        expect(await pockaj(rodinny(d).poznamky.hlavicky.pripravene()), `pád ${bod}`).toHaveLength(1)
+        if (!cisty) expect(await mena(d)).toEqual(['moja'])
+        await pockaj(rodinny(d).poznamky.vytvor({ nazov: 'od dedka' }, { okruh: 'dospeli' }))
+        await zosynchronizovane(a, d)
+        expect(await pockaj(rodinny(a).poznamky.hlavicky.pripravene())).toHaveLength(2)
+        const clenov = a.jadro.zlozkaRodiny!.stav!.retaz.stav.clenovia.size
+        // Čisté zariadenie po páde stratilo aj svoju novú identitu; v rodine po nej ostane člen, ktorého treba odobrať.
+        if (cisty) expect(clenov).toBeLessThanOrEqual(3)
+        else expect(clenov).toBe(2)
+        for (const z of [a, d]) await pockaj(z.jadro.zatvor())
+      }
+      expect(bezRodiny).toBeGreaterThan(0)
+      expect(vRodine).toBeGreaterThan(0)
+    })
+  }
+
   test('odložený účet: poznámky v zariadení ostanú 30 dní, potom zmiznú aj s kľúčom', async () => {
     const { s, a } = await ucet()
     const pc = new Zariadenie('PC', s)
