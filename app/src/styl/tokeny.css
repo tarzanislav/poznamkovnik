@@ -182,6 +182,53 @@
   --zsl: 64%; --zsc: 0.06;
 }
 
+/* Pastel: púdrové odtiene a jemné abstraktné tvary v pozadí (prvky/Motiv.svelte).
+ * Tvary --t1 až --t4 ležia len na ploche pod kartami. Vo dne sú veľmi svetlé, v noci len o kúsok svetlejšie než plocha. */
+[data-farba='pastel'] {
+  --h: 320;
+  --c: 0.007;
+  --hz0: 300; --hz1: 10; --hz2: 165; --hz3: 55; --hz4: 235; --hz5: 340; --hz6: 85; --hz7: 320;
+  --pole-stol: var(--papier);
+  --vnutro: 16px;
+  --r-harok: 22px;
+  --r-ovladac: 16px;
+  --pero: oklch(43% 0.085 305);
+  --pero-silne: oklch(37% 0.08 305);
+  --pero-jemne: oklch(93.2% 0.026 308);
+  --na-pere: oklch(99.3% 0.004 310);
+  --stol: oklch(97.4% 0.007 340);
+  --papier: oklch(99.8% 0.001 320);
+  --papier-2: oklch(96.6% 0.008 330);
+  --stlacene: oklch(93% 0.014 325);
+  --linka: oklch(92.4% 0.01 325);
+  --zvyraznene: oklch(91% 0.045 60);
+  --zl: 92.6%; --zc: 0.036;
+  --zsl: 76%; --zsc: 0.082;
+  --t1: oklch(92.8% 0.038 48);
+  --t2: oklch(93% 0.03 170);
+  --t3: oklch(92.2% 0.036 8);
+  --t4: oklch(92.6% 0.028 300);
+}
+[data-rezim='noc'][data-farba='pastel'],
+[data-rezim='noc'] [data-farba='pastel'] {
+  --pero: oklch(83% 0.07 308);
+  --pero-silne: oklch(88% 0.055 308);
+  --pero-jemne: oklch(37% 0.05 306);
+  --na-pere: oklch(24% 0.045 305);
+  --stol: oklch(22% 0.016 305);
+  --papier: oklch(29% 0.019 305);
+  --papier-2: oklch(32% 0.02 305);
+  --stlacene: oklch(35% 0.022 305);
+  --linka: oklch(34% 0.02 305);
+  --zvyraznene: oklch(43% 0.05 50);
+  --zl: 35%; --zc: 0.036;
+  --zsl: 74%; --zsc: 0.075;
+  --t1: oklch(27% 0.03 345);
+  --t2: oklch(26.5% 0.022 250);
+  --t3: oklch(29.5% 0.036 330);
+  --t4: oklch(25.5% 0.034 300);
+}
+
 /* Čiernobiela: klasika bez nádychu farby. V noci čisto čierne pozadie (na displejoch OLED šetrí batériu)
  * a sivé karty; text nie je celkom biely, aby okolo písmen nežiaril. */
 [data-farba='klasik'] {

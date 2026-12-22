@@ -51,7 +51,7 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
   ['--obrys', '--stol', 3],
 ]
 
-describe.each(['salvia', 'salvia-tmava', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
+describe.each(['salvia', 'salvia-tmava', 'pastel', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {
     const premenne = new Map([
       ...blok(`[data-farba='${farba.split('-')[0]}'] {`),
@@ -63,7 +63,9 @@ describe.each(['salvia', 'salvia-tmava', 'klasik', 'grafit', 'slivka'])('farba %
     // Text na zošite a na znaku člena: rovnaká svetlosť pre všetky odtiene, stačí najnepriaznivejší.
     for (let i = 0; i < 8; i++) premenne.set(`--zosit-${i}`, `oklch(${premenne.get('--zl')} ${premenne.get('--zc')} ${premenne.get(`--hz${i}`)})`)
     const zosity = Array.from({ length: 8 }, (_, i) => [['--text', `--zosit-${i}`, 7], ['--text-2', `--zosit-${i}`, 4.5]] as const).flat()
-    const slabe = [...DVOJICE, ...zosity].flatMap(([popredie, pozadie, aspon]) => {
+    // Text, ktorý leží priamo na ozdobných tvaroch v pozadí.
+    const tvary = ['--t1', '--t2', '--t3', '--t4'].filter((t) => premenne.has(t)).flatMap((t) => [['--text', t, 7], ['--text-2', t, 4.5], ['--text-3', t, 4.5], ['--pero', t, 4.5]] as const)
+    const slabe = [...DVOJICE, ...zosity, ...tvary].flatMap(([popredie, pozadie, aspon]) => {
       const k = kontrast(jas(linearne(premenne.get(popredie)!, premenne)), jas(linearne(premenne.get(pozadie)!, premenne)))
       return k < aspon ? [`${popredie} na ${pozadie}: ${k.toFixed(2)} < ${aspon}`] : []
     })

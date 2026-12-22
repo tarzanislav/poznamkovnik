@@ -412,7 +412,7 @@ export const cs: Texty = {
     rezim: 'Den a noc',
     rezimy: { auto: 'Podle zařízení', den: 'Den', noc: 'Noc' },
     farba: 'Barva',
-    farby: { salvia: 'Šalvěj', 'salvia-tmava': 'Šalvěj, tmavší noc', klasik: 'Černobílá', grafit: 'Grafit', slivka: 'Švestka' },
+    farby: { salvia: 'Šalvěj', 'salvia-tmava': 'Šalvěj, tmavší noc', pastel: 'Pastel', klasik: 'Černobílá', grafit: 'Grafit', slivka: 'Švestka' },
     pismo: 'Velikost písma',
     pisma: { bezne: 'Běžné', vacsie: 'Větší', najvacsie: 'Největší' },
     jazyk: 'Jazyk',

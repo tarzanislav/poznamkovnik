@@ -211,6 +211,17 @@
       var(--stol);
     box-shadow: 0 0 0 1px var(--linka);
   }
+  .vzorka-pastel {
+    background:
+      radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
+      linear-gradient(var(--text), var(--text)) 34px 15px / 42% 6px no-repeat,
+      linear-gradient(var(--obrys), var(--obrys)) 12px 36px / 62% 4px no-repeat,
+      linear-gradient(var(--obrys), var(--obrys)) 12px 47px / 40% 4px no-repeat,
+      radial-gradient(circle at 92% 8%, var(--t1) 30px, transparent 30.5px),
+      radial-gradient(circle at 70% 100%, var(--t2) 22px, transparent 22.5px),
+      radial-gradient(circle at 100% 84%, var(--t3) 20px, transparent 20.5px),
+      var(--stol);
+  }
   .plocha {
     gap: var(--m-3);
     justify-items: start;

@@ -32,6 +32,8 @@ body {
 
 #app {
   height: 100%;
+  /* ozdobné tvary v pozadí (z-index -1) ostanú nad plochou a pod obsahom */
+  isolation: isolate;
 }
 
 h1,
