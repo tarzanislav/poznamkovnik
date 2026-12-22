@@ -640,6 +640,30 @@ describe('rodina, roly a kľúče', () => {
     expect(naHex(stavR(a).kluc(0, 2)!)).toBe(naHex(stavR(b).kluc(0, 2)!))
   })
 
+  for (const kod of ['preplnene', 'plny', 'bez_prava'] as const) {
+    test(`výmena kľúča, ktorú server odloží kódom ${kod}: nič sa nezacyklí, čítanie ide ďalej a výmena sa dokončí sama`, async () => {
+      const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+      s.riadenie = { kod, do: s.teraz() + 1_800_000 }
+      await pockaj(a.jadro.rodina.odober(idClena(c)))
+      await posun(20_000)
+      const od = s.spravy.length
+      await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'od A' }))
+      await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'od B' }))
+      await posun(1_500_000, 5000)
+      expect(s.priestor(r).epochy).toEqual([0, 0])
+      // Starý kľúč pozná odobratý C, preto zatiaľ nikto nič neposlal a hlavný účet sa nepýta v slučke.
+      expect(poslane(s, r, 'A', od)).toEqual([])
+      expect(poslane(s, r, 'b', od)).toEqual([])
+      expect(s.spravy.slice(od).filter((x) => x.m.typ === 'epocha' || x.m.typ === 'odovzdaj_okruh').length).toBeLessThanOrEqual(60)
+      expect([...s.priestor(r).spojenia].map((x) => x.kto).sort()).toEqual(['A', 'b'])
+      await posun(3_600_000, 5000)
+      await zosynchronizovane(a, b)
+      expect(s.priestor(r).epochy).toEqual([1, 1])
+      expect(await mena(a)).toEqual(['od A', 'od B'])
+      expect(await mena(b)).toEqual(['od A', 'od B'])
+    })
+  }
+
   test('R13 posledný hlavný účet nemôže odísť, znížiť sa ani zmazať rodinu s členmi', async () => {
     const { s, a, b, r } = await rodina({ b: 'dospely' })
     const pred = await stav(a, { priestor: r })

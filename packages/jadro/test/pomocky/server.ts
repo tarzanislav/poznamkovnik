@@ -239,6 +239,10 @@ export class PriestorNaServeri {
   #riad(p: Prihlasene, m: SpravaKlienta): void {
     const chyba = (kod: Extract<SpravaServera, { typ: 'chyba' }>['kod'], dalsie: object = {}): void =>
       this.posli(p, { typ: 'chyba', na: m.typ, kod, ...dalsie } as SpravaServera)
+    const { riadenie } = this.s
+    if ((m.typ === 'epocha' || m.typ === 'odovzdaj_okruh') && riadenie !== undefined && riadenie.do > this.s.teraz()) {
+      return chyba(riadenie.kod, { okruh: m.okruh, ...(riadenie.kod === 'preplnene' ? { skus_po: riadenie.do } : {}) })
+    }
     const smie = (o: CisloOkruhu): boolean => (this.druh === 'rodina' ? maPravoNaOkruh(p.rola!, o) : o === 0)
     switch (m.typ) {
       case 'posli':
@@ -443,6 +447,8 @@ export class ServerVPamati {
   /** Denný limit aj pre nové spojenia. */
   odmietaDo = 0
   plno = false
+  /** Správy hlavného účtu (epocha, odovzdanie kľúčov) server do tohto času odmieta daným kódom. */
+  riadenie: { readonly kod: 'preplnene' | 'plny' | 'bez_prava'; readonly do: number } | undefined
   limitZaMinutu: number = LIMITY.obalokZaMinutu
   ignorujPlatnostSchranky = false
   posunHodin = 0

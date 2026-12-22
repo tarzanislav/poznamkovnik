@@ -57,11 +57,14 @@ const RIADKOV_NA_HLASENIE = 200
  */
 const RIADKOV_ZA_DEN = { sukromny: 5_000, rodina: 10_000 }
 /**
- * Rezervy nad denným stropom a nad kvótou: mazanie a správa rodiny musia prejsť, aj keď sa už písať nedá.
- * Riadenie má dvojnásobok, aby odobratie člena nezablokoval ten, kto rezervu minul náhrobkami.
+ * Rezerva nad denným stropom: mazanie a správa rodiny musia prejsť, aj keď sa už písať nedá. Riadenie má
+ * dvojnásobok, aby odobratie člena nezablokoval ten, kto rezervu minul náhrobkami.
  */
 const REZERVA_RIADKOV = 200
+/** Koľko bajtov náhrobkov prejde pri plnej kvóte; pri bežnej veľkosti sú to tisíce zmazaných vecí. */
 const REZERVA_BAJTOV = 500_000
+/** Reťaz a balíky sa nesmú zastaviť pre plnú kvótu: po odobratí člena kvóta klesne a práve vtedy treba nový kľúč. */
+const RIADENIE_NAJVIAC = KVOTA_ZMIEN.rodinaNaUcet * LIMITY.clenovRodiny + MB
 const NASOBOK_REZERVY = { zmena: 0, nahrobok: 1, riadenie: 2 } as const
 type Zapis = keyof typeof NASOBOK_REZERVY
 /** Prihlásené spojenia jedného priestoru. */
@@ -470,6 +473,8 @@ export class Priestor extends DurableObject<Prostredie> {
     const prijate: PrijataObalka[] = []
     const epocha = this.epochaOkruhu(s.okruh)
     const zostava = { zmena: this.zostavaRiadkov('zmena'), nahrobok: this.zostavaRiadkov('nahrobok') }
+    const kvota = this.kvoty().zmeny_max
+    let nadKvotu = this.cislo('nad_kvotu')
     let por = this.porMax(s.okruh)
     for (const p of posudene) {
       if ('kod' in p) {
@@ -478,17 +483,19 @@ export class Priestor extends DurableObject<Prostredie> {
       }
       const { druh, dok, hned } = p.obalka
       const dokBajty = zHex(dok)
+      const plna = this.ctx.storage.sql.databaseSize + p.bajty.length > kvota
       const kod = p.obalka.epocha !== epocha ? 'epocha'
         : this.nahrobok(s.okruh, dokBajty)?.hotovo ? 'zmazany'
         // Náhrobky prejdú aj pri vyčerpanom rozpočte a plnej kvóte, ale len do malej rezervy (0002 §9).
         : zostava[druh === 1 ? 'zmena' : 'nahrobok'] <= prijate.length ? 'preplnene'
-        : !this.zmestiSa(druh === 1 ? 'zmena' : 'nahrobok', p.bajty.length) ? 'plny'
+        : plna && (druh === 1 || nadKvotu + p.bajty.length > REZERVA_BAJTOV) ? 'plny'
         : undefined
       if (kod) {
         vysledky.push({ dok, kod })
         continue
       }
       if (prijate.length === 0) this.zacniDen()
+      if (plna) nadKvotu += p.bajty.length
       por += 1
       this.sql(`INSERT INTO zmeny_${s.okruh} VALUES(?, ?, ?, ?, ?)`, por, dokBajty, druh, p.stopa, p.bajty)
       if (druh === 3) this.zapisNahrobok(s.okruh, dokBajty, hned, s.prilohy?.[dok] ?? [])
@@ -496,6 +503,7 @@ export class Priestor extends DurableObject<Prostredie> {
       vysledky.push({ dok, por })
       prijate.push(p)
     }
+    if (nadKvotu !== this.cislo('nad_kvotu')) this.nastav('nad_kvotu', nadKvotu)
     if (prijate.some((p) => p.obalka.druh !== 1)) this.ulozIne()
     return { vysledky, prijate }
   }
@@ -610,7 +618,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const skusPo = this.zaMinutu(`r|${ja.zariadenie}`, 1, LIMITY.riadiacichZaMinutu)
     if (skusPo) return { kod: 'pomalsie', skus_po: skusPo }
     if (this.zostavaRiadkov('riadenie') <= 0) return { kod: 'preplnene', skus_po: najblizsiaPolnoc(teraz()) }
-    return this.zmestiSa('riadenie', 0) ? undefined : { kod: 'plny' }
+    return this.ctx.storage.sql.databaseSize < RIADENIE_NAJVIAC ? undefined : { kod: 'plny' }
   }
 
   private async clenstvo(ja: Prihlasene, s: Sprava<'clenstvo'>): Promise<Chyba | undefined> {
@@ -865,10 +873,6 @@ export class Priestor extends DurableObject<Prostredie> {
     let hranica = (den?.den === denUtc(teraz()) ? den.od : spolu) + RIADKOV_ZA_DEN[this.druh() ?? 'sukromny']
     if (this.stopDo() > teraz()) hranica = Math.min(hranica, this.cislo('stop_od'))
     return hranica + REZERVA_RIADKOV * NASOBOK_REZERVY[co] - spolu
-  }
-
-  private zmestiSa(co: Zapis, bajtov: number): boolean {
-    return this.ctx.storage.sql.databaseSize + bajtov <= this.kvoty().zmeny_max + REZERVA_BAJTOV * NASOBOK_REZERVY[co]
   }
 
   private async ohlasRiadky(prah: number): Promise<void> {
