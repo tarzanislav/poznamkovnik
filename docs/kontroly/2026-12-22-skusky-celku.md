@@ -6,7 +6,7 @@
 
 ## Záver
 
-**Spojený celok funguje.** Posledný celý beh prešiel v 18 z 18 častí (138 overených viet), časť s tisíc poznámkami bežala zvlášť a prešla tiež. Cestou sa našlo 17 chýb a medzier, z toho 5 vážnych; všetky sú opravené a skúška, ktorá ich našla, ostala.
+**Spojený celok funguje.** Posledný celý beh (commit `371d6c6`, 22. 12. o 21:47) prešiel v 18 z 18 častí, 139 overených viet. Časť e2 s tisíc poznámkami bežala zvlášť o hodinu skôr a prešla tiež. Cestou sa našlo 17 chýb a medzier, z toho 5 vážnych; všetky sú opravené a skúška, ktorá ich našla, ostala.
 
 Neskúšalo sa nič na skutočnom telefóne ani na skutočnom Cloudflare. Čo z toho vyplýva, je v časti „Čo sa tu skúsiť nedá“.
 
@@ -32,7 +32,7 @@ Neskúšalo sa nič na skutočnom telefóne ani na skutočnom Cloudflare. Čo z 
 | h, h2 | odobratie člena, výmena kľúčov, člen bez internetu počas výmeny | prešlo; odobratý nové veci nedostal |
 | i | export, dovoz, druhý dovoz, cudzí súbor, zmazanie účtu tu, na serveri aj na druhom zariadení | prešlo; na serveri ostal len podpísaný dôkaz o zmazaní |
 | j | nová verzia pri rozpísanej poznámke, potom otvorenie bez internetu | prešlo |
-| k | kanárik: texty, názvy, mená a 22 tajomstiev (kľúče účtu, zariadení aj rodiny, záchranný kód) sa hľadali v 126 rámcoch a požiadavkách, v 58 riadkoch databáz servera, v konzole a v záznamoch | nenašlo sa nič |
+| k | kanárik: texty, názvy, mená a 22 tajomstiev (kľúče účtu, zariadení aj rodiny, záchranný kód) sa hľadali v 127 rámcoch a požiadavkách, v 58 riadkoch databáz servera, v konzole a v záznamoch | nenašlo sa nič |
 | l | každé okno, ktoré niečo mení, vrátane fotky, štítka a koša | prešlo |
 | m | prvé otvorenie na pomalej sieti | len meranie |
 
@@ -74,9 +74,9 @@ Prvá obrazovka na Loro nečaká, sťahuje sa na pozadí.
 
 | Meranie | Čas |
 | --- | --- |
-| prvá obrazovka, 9 Mbit/s a 1,6 Mbit/s | 1,3 s a 2,3 s |
-| dá sa písať, ak človek ťukne okamžite, 9 Mbit/s a 1,6 Mbit/s | 2,8 s a 8,4 s |
-| ďalšie otvorenie (už zo zariadenia) | 1,1 s |
+| prvá obrazovka, 9 Mbit/s a 1,6 Mbit/s | 1,3 s a 2,4 s |
+| dá sa písať, ak človek ťukne okamžite, 9 Mbit/s a 1,6 Mbit/s | 3 s a 8 s |
+| ďalšie otvorenie (už zo zariadenia) | asi 1 s |
 | vloženie 190 kB textu; písanie na jeho konci | 2,8 s; bez viditeľného zdržania |
 | dovoz 1 000 poznámok zo súboru | 18 s |
 | otvorenie aplikácie s 1 000 poznámkami | 3 až 5 s aj so spustením prehliadača |
@@ -86,6 +86,7 @@ Prvá obrazovka na Loro nečaká, sťahuje sa na pozadí.
 
 ## Čo ostáva
 
+- **Náhodný test zbiehania S2** (test jadra, nie táto skúšobňa) večer niekoľkokrát zlyhal, aj na GitHube. Autor jadra to pripisuje chybe v modeli testu a správe, ktorú stratila skúšobná sieť; opravu dokončuje a overuje na 50 náhodných priebehoch. Kým S2 neprejde aj na GitHube, treba to brať ako otvorené.
 - **Prvé hľadanie** po otvorení číta všetky poznámky zo zariadenia. Pri stovke poznámok je to zlomok sekundy, pri tisícke pár sekúnd bez viditeľného priebehu.
 - **Nový záchranný kód** jadro vydať vie, obrazovka to neponúka. Kto kód stratí alebo ho niekto uvidí, nemá ho ako vymeniť.
 - **Spoločné zariadenie rodiny** (tablet v kuchyni) jadro pozná, obrazovka ho zatiaľ neponúka.
