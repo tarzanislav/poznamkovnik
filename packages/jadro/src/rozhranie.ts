@@ -91,6 +91,8 @@ export type KodChyby =
   | 'zrusene'
   | 'offline' // operácia potrebuje server (párovanie, obnova)
   | 'vyprsane'
+  /** Modul alebo operácia ešte nie je v tejto verzii (pripomienky, recepty, rozpočet…). */
+  | 'este_nie_je'
   | 'ine';
 
 export interface ChybaJadra extends Error {
@@ -209,7 +211,7 @@ export type ZdrojPoznamky = 'rucne' | 'hlas' | 'fotka' | 'schranka' | 'zdielanie
 /** Hlavička poznámky. Telo sa otvára zvlášť (`Poznamky.otvor`). */
 export interface Poznamka extends Zaznam {
   readonly nazov: string;
-  /** Prvých asi 200 znakov tela ako čistý text; odvodené, na zoznamy. */
+  /** Prvých asi 200 znakov tela, bloky oddelené `\n`, so značkami ako v `Poznamky.text`; odvodené, na zoznamy. */
   readonly uryvok: string;
   readonly zosit?: Id;
   readonly stitky: readonly Id[];
@@ -231,9 +233,10 @@ export interface NovaPoznamka {
 }
 
 /**
- * Otvorené telo poznámky. `dokument` a `kontajner` sú objekty Loro pre väzbu editora
- * (loro-prosemirror); zámerne `unknown`, aby rozhranie nezáviselo od verzie Loro.
- * Pracuje s nimi len modul M2.
+ * Otvorené telo poznámky. `dokument` (LoroDoc) a `kontajner` (LoroMap `telo`) sú objekty Loro
+ * pre väzbu editora (loro-prosemirror); zámerne `unknown`, aby rozhranie nezáviselo od verzie
+ * Loro. Pracuje s nimi len modul M2. Tvar tela určuje 0001 §5 M2. Telo vždy existuje už pri
+ * otvorení, editor ho nikdy nezakladá. Zápisy jadra majú pôvod (origin), ktorý sa začína `jadro:`.
  */
 export interface OtvorenaPoznamka {
   readonly id: Id;
@@ -262,7 +265,10 @@ export interface Poznamky {
   otvor(id: Id): Promise<OtvorenaPoznamka>;
   /** Doplní text do existujúcej poznámky (M4). */
   dopln(id: Id, text: string, kam: KamDoplnit): Promise<Vratitelne>;
-  /** Celý text poznámky bez formátovania (zdieľanie, export). */
+  /**
+   * Celý text poznámky (zdieľanie, export): riadok na blok, `- ` bod, `1. ` číslo,
+   * `- [ ] ` a `- [x] ` úloha, `# ` a `## ` nadpis. Bez tučného a kurzívy.
+   */
   text(id: Id): Promise<string>;
   /** Kópia do iného priestoru alebo okruhu a zmazanie pôvodnej (0001 §3 bod 5). Vráti nové Id. */
   presun(id: Id, ciel: CielPresunu): Promise<Id>;
@@ -674,13 +680,14 @@ export interface Vlastnik {
 export interface Prilohy {
   /**
    * Uloží už spracovaný obrázok (zmenšenie a prevod robí M3) a jeho malý náhľad.
-   * Odmietne súbor nad 1 MB kódom `plne`. Ak server prílohy neprijíma
-   * (`StavSynchronizacie.prilohyNaServeri = false`) alebo je kvóta plná, originál ostane
-   * len v tomto zariadení a ostatné zariadenia ukážu náhľad; modul to má používateľovi povedať.
+   * Odmietne súbor nad 1 MB kódom `plne`.
+   * PRVÁ VERZIA (0004 bod 5): originál aj náhľad ostávajú len v tomto zariadení. Ostatné
+   * zariadenia dostanú len záznam (rozmery, zariadenie) a ukážu text „Fotka je uložená len
+   * v zariadení …“; modul to má používateľovi pri fotke jasne povedať.
    */
   uloz(obsah: Blob, nahlad: Blob, vlastnik: Vlastnik, rozmery?: { readonly sirka: number; readonly vyska: number }): Promise<Priloha>;
   info(id: IdPrilohy): Sledovane<Priloha | undefined>;
-  /** Náhľad je vždy v zariadení. */
+  /** `undefined`, ak fotka vznikla na inom zariadení (v prvej verzii sa náhľad neprenáša). */
   nahlad(id: IdPrilohy): Promise<Blob | undefined>;
   /** Stiahne zo servera, ak treba. `undefined`, ak originál nie je tu ani na serveri. */
   obsah(id: IdPrilohy): Promise<Blob | undefined>;
@@ -698,7 +705,11 @@ export interface InfoPriestoru {
   readonly okruhy: readonly Okruh[];
 }
 
-/** Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní. */
+/**
+ * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
+ * PRVÁ VERZIA má `poznamky` a `zoznamy`. Prístup k ostatným modulom vyhodí chybu
+ * s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;
   readonly poznamky: Poznamky;

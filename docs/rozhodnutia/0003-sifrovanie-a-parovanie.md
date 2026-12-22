@@ -28,7 +28,7 @@ Bez platného dôkazu ide o chybu servera: dáta ostanú, stav je `chyba`, zaria
 
 ## 2. Knižnica a primitíva
 
-**Klient: `@noble/ciphers` 2.5.0, `@noble/curves` 2.5.2, `@noble/hashes` 2.5.1.** Čistý JavaScript bez WASM, rovnaký kód v Safari, WebView Androidu aj WebView2. **Server používa WebCrypto** (SHA-256, Ed25519), nie `@noble` (0002 §2).
+**Klient: `@noble/ciphers` 2.5.0, `@noble/curves` 2.5.0, `@noble/hashes` 2.5.0** (novšie ešte neboli 7 dní zverejnené)**.** Čistý JavaScript bez WASM, rovnaký kód v Safari, WebView Androidu aj WebView2. **Server používa WebCrypto** (SHA-256, Ed25519), nie `@noble` (0002 §2).
 
 **Audity nepokrývajú použité verzie** (zistenie kontroly z README balíkov): `curves` – audit verzie 2.3.0 (Trail of Bits, 2026), najbližšie; `ciphers` – audit 1.0.0 (Cure53, 2024); `hashes` – audit 1.0.0 (Cure53, 2022). Knižnice nemeníme; poistkou sú testy K1 so známymi vektormi a verzie pripnuté aj s odtlačkom.
 
@@ -47,14 +47,14 @@ Zavrhnuté: `libsodium-wrappers` (ďalší WASM popri Loro), len WebCrypto v kli
 
 ### 2.1 Pravidlo pre všetky podpisy a odvodenia
 
-Každý podpísaný alebo odvodzovaný text **začína vlastným reťazcom účelu** a obsahuje Id priestoru, ak sa ho týka. Polia majú pevnú dĺžku, alebo 4-bajtovú dĺžku pred sebou. Podpis jedného účelu sa tak nedá použiť na iný ani v inom priestore.
+Každý podpísaný alebo odvodzovaný text **začína vlastným reťazcom účelu** a obsahuje Id priestoru, ak sa ho týka. Polia majú pevnú dĺžku, alebo 4-bajtovú dĺžku pred sebou. Presné bajty určuje `packages/protokol/src/podpisy.ts`, ktorý používa klient aj server. Podpis jedného účelu sa tak nedá použiť na iný ani v inom priestore.
 
 | Účel | Čo sa podpisuje | Kto |
 | --- | --- | --- |
 | `pn1-karta` | verzia, identita_pk, ucet_kx_pk, vydaná | identita |
 | `pn1-osvedcenie` | verzia, zar_podpis_pk, zar_kx_pk, identita_pk, platforma, vydané | identita |
 | `pn1-ahoj` | priestor, nonce servera | zariadenie |
-| `pn1-zaloz` | priestor, druh, karta, hlava reťaze (záznam 0) | zariadenie |
+| `pn1-zaloz` | priestor, nonce servera, druh, karta zakladateľa, hlava posielanej reťaze (pri novom priestore záznam 0, pri súkromnom nuly) | zariadenie |
 | `pn1-obalka` | priestor, celá obálka pred podpisom | zariadenie |
 | `pn1-clenstvo` | §4 | identita |
 | `pn1-epocha` | §7.1 | identita |
@@ -81,6 +81,7 @@ záchrana:    kod (150 bitov) ─ HKDF ─► zachrana_id, zachrana_kluc
 
 - **Id súkromného priestoru** = prvých 16 bajtov `SHA-256("pn1-sukromny" | identita_pk)`. Server pri `zaloz` overí, že sedí s kartou.
 - **Id člena** = prvých 16 bajtov `SHA-256("pn1-clen" | identita_pk)`.
+- **Id zariadenia** = prvých 16 bajtov `SHA-256("pn1-zariadenie" | zar_podpis_pk)`. Je viazané na kľúč, aby si zablokované zariadenie nevedelo zvoliť iné Id a nikto si nevedel privlastniť cudzie.
 - **Karta člena** a **osvedčenie zariadenia**: polia a podpis podľa §2.1. Osvedčením sa zariadenie preukazuje serveru; server nemôže vyrobiť zariadenie účtu, lebo nemá identitu (Z17).
 - **Spoločné zariadenie** má vlastný `koren` a kartu, žiadny súkromný priestor, rolu `zariadenie`.
 - **Výmena kľúča súkromného priestoru neexistuje**: všetky zariadenia účtu majú `koren`, takže by nič nepriniesla.
@@ -99,6 +100,7 @@ Záznam `n`:
 - Záznam platí, len ak podpisujúci bol `hlavny` v stave **po zázname `n−1`**. Výnimka: `odober` seba samého smie každý člen.
 - **Posledný hlavný účet** nemôže byť odobratý ani znížený (neplatný záznam; odmietne server aj klient). Ak hlavný účet zmizne, dospelí založia novú rodinu cez `opusti({ kopia: true })` (O5).
 - Čo hlavný účet podpísal, kým ním bol, platí aj po jeho odobratí.
+- Rola `zariadenie` sa nedá zmeniť na inú ani naopak; zmena na rovnakú rolu je neplatný záznam. Odtlačok záznamu sa počíta z celého záznamu aj s podpisom. Pravidlá sú raz v kóde (`packages/protokol/src/retaz.ts`) pre klienta aj server.
 - **Server** drží reťaz v tabuľke `clenstvo`, overuje rovnaké pravidlá a prijme len `n = posledné + 1`; inak `chyba clenstvo`. Dvaja hlavní naraz: prvý vyhrá, druhý si reťaz dočíta a rozhodne sa znova.
 - **Klient** si reťaz ukladá a overuje celú od záznamu 0, ktorý pozná z pripnutej karty zakladateľa. Nikdy neprijme kratšiu reťaz ani iný záznam na už známom mieste. Pri rozpore ukáže varovanie, stav `chyba`, a **nezabalí nikomu žiadny kľúč**.
 - Zoznam členov, ktorý posiela server mimo reťaze, klient na nič bezpečnostné nepoužíva.

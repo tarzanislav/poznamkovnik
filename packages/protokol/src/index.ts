@@ -1,2 +1,10 @@
-/** Verzia protokolu medzi aplikáciou a serverom (0002 §7). */
-export const VERZIA_PROTOKOLU = 1
+// SPDX-License-Identifier: MPL-2.0
+export * from './bajty'
+export * from './chyba'
+export * from './konstanty'
+export * from './obalka'
+export * from './podpisy'
+export * from './retaz'
+export * from './schranka'
+export * from './spravy'
+export * from './typy'
