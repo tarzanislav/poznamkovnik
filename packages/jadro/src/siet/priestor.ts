@@ -30,6 +30,7 @@ import { zmazaneOd } from '../dokumenty/projekcie'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
 import { nahrobokNesedi } from '../dokumenty/spravca'
 import { exportPoCastiach, pokryva, type RozsahZmeny, rozsahZmeny, zBajtov } from '../dokumenty/verzie'
+import type { KlucOkruhu } from '../sifrovanie/balik'
 import type { KluceUctu, KluceZariadenia } from '../sifrovanie/kluce'
 import { kodujNahrobok, NAJDLHSI_TEXT, zabal } from '../sifrovanie/obalky'
 import { nahodne, podpis, sha256 } from '../sifrovanie/primitiva'
@@ -80,8 +81,11 @@ const NAJMENSI_ODSTUP_RUCNE = 10_000
 const OVER_ZMAZANIE_PO = 86_400_000
 /** Ako často sa na tichom otvorenom spojení overí, či sa cestou nestratilo posledné oznámenie. */
 const OVER_RAD_PO = 900_000
-/** Ako často sa člen bez kľúča pripomenie serveru. */
-const PRIPOMEN_KLUC = 60_000
+/**
+ * Kedy sa člen bez kľúča znova opýta servera. Hneď, ako kľúč príde, to server ohlási; toto je poistka,
+ * preto odstup rastie a server zbytočne nebudí.
+ */
+const PRIPOMEN_KLUC = [1, 2, 5, 15, 60].map((min) => min * 60_000)
 
 interface PolozkaOdoslania {
   readonly dok: IdHex
@@ -128,13 +132,15 @@ export class SynchronizaciaPriestoru {
   /** Odoslané `daj` bez odpovede a hodnota `#otazka`, pri ktorej odišlo. */
   readonly #dajVLete = new Map<CisloOkruhu, number>()
   readonly #kluceVLete = new Set<CisloOkruhu>()
-  readonly #kluceZiadane = new Map<CisloOkruhu, number>()
+  readonly #kluceZiadane = new Map<CisloOkruhu, { readonly pokus: number; readonly dalsia: number }>()
   #clenstvoVLete = false
   #riadenieVLete: { readonly okruh: CisloOkruhu; readonly epocha?: number } | undefined
   #trebaOdovzdat: { readonly clen: IdHex; readonly okruh: CisloOkruhu }[] = []
   #vLete: VLete | undefined
   #cislo = 0
   #posielatOd = 0
+  /** Odkedy (čas servera) smie hlavný účet znova spravovať rodinu; server jeho správu odmietol. */
+  #riadenieOd = 0
   readonly #blokovane = new Set<IdHex>()
   readonly #hlasenaEpocha = new Set<CisloOkruhu>()
   readonly #hovoriZmazane = new Set<IdHex>()
@@ -180,7 +186,7 @@ export class SynchronizaciaPriestoru {
 
   /** Niektorému okruhu, na ktorý mám právo, chýba platný kľúč. */
   get cakaNaKluc(): boolean {
-    return this.#mojeOkruhy().some((o) => this.#stavKluca(o) !== 'v_poriadku') || this.prijimac.odlozenych('kluc') > 0
+    return this.#mojeOkruhy().some((o) => !['v_poriadku', 'vymenim'].includes(this.#stavKluca(o))) || this.prijimac.odlozenych('kluc') > 0
   }
 
   // ───────── Zapnutie, vypnutie, plánovanie ─────────
@@ -335,6 +341,9 @@ export class SynchronizaciaPriestoru {
     this.#trebaOdovzdat = []
     this.#vLete = undefined
     this.#posielatOd = 0
+    this.#riadenieOd = 0
+    clearTimeout(this.#krokNeskorCasovac)
+    this.#krokNeskorO = undefined
     this.#blokovane.clear()
     this.#hlasenaEpocha.clear()
     this.#zaciatokEpochy.clear()
@@ -592,6 +601,12 @@ export class SynchronizaciaPriestoru {
         this.#staraVerzia(s)
         return false
       case 'preplnene':
+        // Správa rodiny narazila na denný strop priestoru: počká, ale čítanie a spojenie ostávajú.
+        if (riadenie || (m.na === 'clenstvo' && this.#zaznam !== undefined)) {
+          this.#zlyhalZaznam(new Chyba('offline'))
+          this.#riadenieOd = m.skus_po ?? this.#casServera() + 3_600_000
+          return true
+        }
         this.#pozastav(s, m.skus_po, m.na !== 'posli')
         return m.na === 'posli'
       case 'pomalsie':
@@ -620,6 +635,7 @@ export class SynchronizaciaPriestoru {
         return true
       case 'plny':
         this.#plne = true
+        if (riadenie) this.#riadenieOd = this.#casServera() + 3_600_000
         if (m.na === 'clenstvo') this.#zlyhalZaznam(new Chyba('plne'))
         if (m.na === 'zaloz') s.zavri()
         this.o.zmenaStavu()
@@ -630,8 +646,10 @@ export class SynchronizaciaPriestoru {
           this.#vyrok?.zlyhalo(new Chyba('bez_prava'))
           this.#vyrok = undefined
         } else if (m.na === 'zaloz') return this.#bezDokazu(s, 'server odmietol moje právo')
-        else if (riadenie) this.#trebaOdovzdat = []
-        else this.#oznacChybu()
+        else if (riadenie) {
+          this.#trebaOdovzdat = []
+          this.#riadenieOd = this.#casServera() + 60_000
+        } else this.#oznacChybu()
         return true
       case 'existuje':
         s.zavri()
@@ -662,6 +680,7 @@ export class SynchronizaciaPriestoru {
     this.#chyba = true
     const s = this.#spojenie
     clearTimeout(this.#krokNeskorCasovac)
+    this.#krokNeskorO = 0
     this.#krokNeskorCasovac = setTimeout(() => s?.zavri(), ODSTUPY.at(-1)!)
   }
 
@@ -728,9 +747,13 @@ export class SynchronizaciaPriestoru {
       z.splnene(r.retaz.zhodujeSa(z.n, z.zaznam) ? 'prijaty' : 'iny')
     }
     if (v.nove.length === 0) return
-    for (const { zaznam } of v.nove) {
-      // Hneď po pridaní alebo povýšení dostane člen kľúče všetkých epoch (P7, B10).
-      if (zaznam.ukon !== 'odober') for (const okruh of [0, 1] as const) this.#trebaOdovzdat.push({ clen: zaznam.clen, okruh })
+    for (const { zaznam, pred } of v.nove) {
+      for (const okruh of [0, 1] as const) {
+        // Hneď po pridaní alebo povýšení dostane člen kľúče všetkých epoch (P7, B10).
+        if (zaznam.ukon !== 'odober') this.#trebaOdovzdat.push({ clen: zaznam.clen, okruh })
+        // Balíky od toho, kto prestal byť hlavným účtom, už klient neprijme (`balikPlati`); treba ich nahradiť.
+        if (pred === 'hlavny') for (const clen of r.prijemcovia(okruh)) this.#trebaOdovzdat.push({ clen, okruh })
+      }
     }
     this.o.zmenaClenstva(r, v.nove)
   }
@@ -740,10 +763,10 @@ export class SynchronizaciaPriestoru {
     this.#serverEpocha.set(m.okruh, m.epocha)
     const r = this.rodina
     if (r === undefined) return
-    const { zmena, trebaRetaz, zle } = r.prijmiBaliky(m.okruh, m.baliky)
-    if (trebaRetaz) this.#kluceZiadane.delete(m.okruh)
+    const { zmena, nahradene, trebaRetaz, zle } = r.prijmiBaliky(m.okruh, m.baliky)
+    if (trebaRetaz && (this.#serverN ?? -1) > r.retaz.n) this.#kluceZiadane.delete(m.okruh)
     if (zle > 0 && this.#stavKluca(m.okruh) === 'chyba_kluc') this.o.podozrenie('neplatný balík kľúča')
-    if (zmena) await this.#noveKluce(r)
+    if (zmena) await this.#noveKluce(r, nahradene ? [m.okruh] : [])
     await this.#uplatniEpochy()
   }
 
@@ -757,15 +780,40 @@ export class SynchronizaciaPriestoru {
     }
   }
 
-  async #noveKluce(r: StavRodiny): Promise<void> {
+  async #noveKluce(r: StavRodiny, nahradene: readonly CisloOkruhu[]): Promise<void> {
+    // Najprv značky na odoslanie, až potom kľúč: po páde medzi tým sa kľúč nahradí ešte raz.
+    for (const okruh of nahradene) await this.#posliZnova(okruh)
     await this.o.ulozKluce(r)
+    await this.#skusSNovymiKlucmi(nahradene)
+  }
+
+  async #skusSNovymiKlucmi(nahradene: readonly CisloOkruhu[]): Promise<void> {
     await this.prijimac.skusOdlozene('kluc')
+    for (const okruh of nahradene) await this.prijimac.skusOdlozene('poskodena', { okruh })
   }
 
   /** Kľúčenka sa zmenila z iného zariadenia účtu. */
-  async kluceZmenene(): Promise<void> {
-    await this.prijimac.skusOdlozene('kluc')
+  async kluceZmenene(nahradene: readonly CisloOkruhu[]): Promise<void> {
+    for (const okruh of nahradene) await this.#posliZnova(okruh)
+    await this.#skusSNovymiKlucmi(nahradene)
     this.#naplanujKrok()
+  }
+
+  /**
+   * Epocha okruhu má iný kľúč, než ktorým som doteraz šifroval: môj mi podstrčil niekto, kto už odišiel.
+   * Čo som ním poslal, ostatní neotvoria, preto to pôjde znova správnym kľúčom.
+   */
+  async #posliZnova(okruh: CisloOkruhu): Promise<void> {
+    const riadky = [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])].filter((r) => r.okruh === okruh && !r.zmazaneTrvalo)
+    for (const r of riadky) {
+      delete r.odoslane
+      delete r.nahrobok
+      r.spinavy = r.hlavicka !== undefined || r.druh !== ''
+      if (nahrobokNesedi(r)) r.overNahrobok = true
+    }
+    await this.o.spravca.db.zapis(['dokumenty'], (t) => {
+      for (const r of riadky) t.uloz('dokumenty', r)
+    })
   }
 
   #mojeOkruhy(): CisloOkruhu[] {
@@ -778,34 +826,43 @@ export class SynchronizaciaPriestoru {
   /**
    * `v_poriadku`: server má tú istú epochu, akú mám najvyššiu ja; len vtedy sa posiela.
    * `server_pozadu`: server hlási nižšiu alebo žiadnu. Nikdy nešifrujem starším kľúčom (P1).
+   * `chyba_kluc`: k epoche servera kľúč nemám, alebo môj najvyšší kľúč vznikol pred posledným odobratím. Aj keby
+   * server tvrdil, že novší nie je, týmto sa už nešifruje: pozná ho niekto, kto naň nemá právo.
+   * `vymenim`: to isté u hlavného účtu; ten na nikoho nečaká, kľúč vymení sám.
    */
-  #stavKluca(okruh: CisloOkruhu): 'v_poriadku' | 'chyba_kluc' | 'server_pozadu' {
-    if (this.rodina === undefined) return 'v_poriadku'
-    const moja = this.rodina.najvyssiaEpocha(okruh)
+  #stavKluca(okruh: CisloOkruhu): 'v_poriadku' | 'chyba_kluc' | 'server_pozadu' | 'vymenim' {
+    const r = this.rodina
+    if (r === undefined) return 'v_poriadku'
+    const moja = r.najvyssiaEpocha(okruh)
     if (moja === undefined) return 'chyba_kluc'
-    if (!this.#serverEpocha.has(okruh)) return this.#vitaj ? 'server_pozadu' : 'v_poriadku'
+    const vek = !r.trebaVymenit(okruh) ? 'v_poriadku' : r.mojaRola() === 'hlavny' ? 'vymenim' : 'chyba_kluc'
+    if (!this.#serverEpocha.has(okruh)) return this.#vitaj ? 'server_pozadu' : vek
     const server = this.#serverEpocha.get(okruh) ?? null
+    if (server !== null && r.kluc(okruh, server) === undefined) return 'chyba_kluc'
     if (server === null || server < moja) return 'server_pozadu'
-    return server > moja ? 'chyba_kluc' : 'v_poriadku'
+    return server > moja ? 'chyba_kluc' : vek
   }
 
   /** Úlohy hlavného účtu; vráti `true`, ak niečo poslal a treba počkať na odpoveď. */
   #riadenie(s: Spojenie, r: StavRodiny): boolean {
     if (this.#riadenieVLete !== undefined) return true
-    if (r.mojaRola() !== 'hlavny' || !r.uplna || this.#chyba) return false
+    if (r.mojaRola() !== 'hlavny' || !r.uplna || this.#chyba || this.#riadenieOd > this.#casServera()) return false
     for (const okruh of [0, 1] as const) {
       const o = r.okruh(okruh)
       const moja = r.najvyssiaEpocha(okruh)
       if (o === undefined || moja === undefined || !this.#serverEpocha.has(okruh)) continue
       const server = this.#serverEpocha.get(okruh) ?? null
-      if (server !== null && server > moja) continue
+      // Najprv treba kľúč, ktorý na serveri platí teraz; vyžiada sa v `#krok`.
+      if (server !== null && (server > moja || r.kluc(okruh, server) === undefined)) continue
       // Výmena má prednosť pred všetkým ostatným: starý kľúč pozná niekto, kto už naň nemá právo.
       const vymenit = r.trebaVymenit(okruh) && (server === null || server === moja)
       if (!vymenit && server === moja) continue
       const nova = vymenit ? moja + 1 : server === null ? moja : server + 1
-      const kluc = vymenit ? nahodne(32) : o.kluce.find((k) => k.epocha === nova)?.kluc
+      const novy = (): KlucOkruhu => ({ epocha: nova, kluc: nahodne(32), n: r.retaz.n })
+      // Kľúč medzi epochou servera a mojou nemusím mať; ak treba výmenu tak či tak, môže vzniknúť už tu.
+      const kluc = vymenit ? novy() : (o.kluce.find((k) => k.epocha === nova) ?? (r.trebaVymenit(okruh) ? novy() : undefined))
       if (kluc === undefined) continue
-      const baliky = r.prijemcovia(okruh).flatMap((clen) => r.balikyPre(clen, okruh, [{ epocha: nova, kluc }]) ?? [])
+      const baliky = r.prijemcovia(okruh).flatMap((clen) => r.balikyPre(clen, okruh, [kluc]) ?? [])
       this.#riadenieVLete = { okruh, epocha: nova }
       s.posli({ typ: 'epocha', okruh, nova, n: r.retaz.n, baliky })
       // Po strate servera treba doplniť aj staršie epochy všetkým.
@@ -814,10 +871,10 @@ export class SynchronizaciaPriestoru {
     }
     while (this.#trebaOdovzdat.length > 0) {
       const { clen, okruh } = this.#trebaOdovzdat[0]!
-      const moja = r.najvyssiaEpocha(okruh)
-      const pripraveny = moja !== undefined && this.#serverEpocha.get(okruh) === moja && !r.trebaVymenit(okruh)
+      const moja = r.klucNaSifrovanie(okruh)?.epocha
+      const pripraveny = moja !== undefined && this.#serverEpocha.get(okruh) === moja
       // Komu patrí kľúč, určuje len reťaz, nikdy zoznam od servera (P7).
-      const baliky = pripraveny ? r.balikyPre(clen, okruh, r.okruh(okruh)!.kluce) : undefined
+      const baliky = pripraveny ? r.balikyPre(clen, okruh, r.okruh(okruh)!.kluce.filter((k) => k.epocha <= moja)) : undefined
       if (baliky === undefined) {
         this.#trebaOdovzdat.shift()
         continue
@@ -918,9 +975,18 @@ export class SynchronizaciaPriestoru {
   // ───────── Odosielanie ─────────
 
   #krokNeskorCasovac: ReturnType<typeof setTimeout> | undefined
+  /** Kedy budík zazvoní; po chybe 0, vtedy už len čaká na zatvorenie spojenia. */
+  #krokNeskorO: number | undefined
+  /** Krok neskôr zistí všetko odznova, preto stačí jeden budík na najskorší z dôvodov. */
   #krokNeskor(ms: number): void {
+    const cas = this.o.teraz() + Math.max(0, Math.min(ms, 2_000_000_000))
+    if (this.#krokNeskorO !== undefined && this.#krokNeskorO <= cas) return
     clearTimeout(this.#krokNeskorCasovac)
-    this.#krokNeskorCasovac = setTimeout(() => this.#naplanujKrok(), Math.max(0, Math.min(ms, 2_000_000_000)))
+    this.#krokNeskorO = cas
+    this.#krokNeskorCasovac = setTimeout(() => {
+      this.#krokNeskorO = undefined
+      this.#naplanujKrok()
+    }, cas - this.o.teraz())
   }
 
   #naplanujKrok(): void {
@@ -956,17 +1022,23 @@ export class SynchronizaciaPriestoru {
         return
       }
       if (!r.uplna) this.#podozrivy('server zatajuje záznamy členstva')
+      let pripomen = this.#riadenieOd > this.#casServera() ? this.#riadenieOd - this.#casServera() : Infinity
       for (const okruh of this.#mojeOkruhy()) {
         if (this.#kluceVLete.has(okruh)) return
-        if (this.#stavKluca(okruh) !== 'chyba_kluc') continue
-        const posledne = this.#kluceZiadane.get(okruh)
-        if (posledne !== undefined && this.o.teraz() - posledne < PRIPOMEN_KLUC) continue
-        this.#kluceZiadane.set(okruh, this.o.teraz())
+        // Najvyšší kľúč nestačí: v rade môžu byť aj obálky staršej epochy, ku ktorej kľúč ešte nemám.
+        if (this.#stavKluca(okruh) !== 'chyba_kluc' && this.prijimac.odlozenych('kluc', okruh) === 0) continue
+        const cas = this.o.teraz()
+        const { pokus, dalsia } = this.#kluceZiadane.get(okruh) ?? { pokus: 0, dalsia: cas }
+        if (dalsia > cas) {
+          pripomen = Math.min(pripomen, dalsia - cas)
+          continue
+        }
+        this.#kluceZiadane.set(okruh, { pokus: pokus + 1, dalsia: cas + PRIPOMEN_KLUC[Math.min(pokus, PRIPOMEN_KLUC.length - 1)]! })
         this.#kluceVLete.add(okruh)
-        this.#krokNeskor(PRIPOMEN_KLUC + 100)
         s.posli({ typ: 'daj_kluce', okruh })
         return
       }
+      if (pripomen !== Infinity) this.#krokNeskor(pripomen + 100)
       for (const okruh of this.#mojeOkruhy()) {
         if (this.#hlasenaEpocha.has(okruh) || this.#stavKluca(okruh) !== 'server_pozadu' || (this.#serverEpocha.get(okruh) ?? null) === null) continue
         this.#hlasenaEpocha.add(okruh)
@@ -1040,9 +1112,9 @@ export class SynchronizaciaPriestoru {
   async #pripravDavku(okruh: CisloOkruhu): Promise<PolozkaOdoslania[]> {
     const polozky: PolozkaOdoslania[] = []
     let bajtov = 0
-    const epocha = this.rodina === undefined ? 0 : this.rodina.najvyssiaEpocha(okruh)
-    const kluc = this.rodina === undefined ? this.o.ucet.sukromny.kluc : epocha === undefined ? undefined : this.rodina.kluc(okruh, epocha)
-    if (epocha === undefined || kluc === undefined) return []
+    const sifrovaci = this.rodina === undefined ? { epocha: 0, kluc: this.o.ucet.sukromny.kluc } : this.rodina.klucNaSifrovanie(okruh)
+    if (sifrovaci === undefined) return []
+    const { epocha, kluc } = sifrovaci
     const zabalDo = (dok: IdHex, druh: HlavickaObalky['druh'], text: Uint8Array, hned = false): Bajty =>
       zabal(this.id, { druh, dok, okruh, epocha, zariadenie: this.o.zariadenie.id, hned }, kluc, this.o.zariadenie.podpis.tajny, text)
     /** Vráti `false`, ak sa obálka do dávky už nezmestí. */

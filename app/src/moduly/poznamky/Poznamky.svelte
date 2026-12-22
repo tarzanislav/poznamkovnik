@@ -31,6 +31,8 @@
   let stitok = $state<string>()
   let dotaz = $state('')
   let najdene = $state.raw<readonly VysledokHladania[]>()
+  /** Texty sa ešte čítajú zo zariadenia (prvé hľadanie po otvorení); výsledky zatiaľ nie sú úplné. */
+  let cita = $state.raw<{ readonly hotove: number; readonly spolu: number }>()
   let okno = $state<'novy' | 'uprav'>()
 
   const idRodiny = $derived(rodina.hodnota?.info.hodnota().id)
@@ -43,8 +45,10 @@
     return v
   })
   const vyfiltrovane = $derived(vyber(poznamky.hodnota, { zosit, stitok }))
+  /** Zoznam nesmie závisieť od samotného textu v poli, inak by sa s každým písmenom prekreslili všetky riadky. */
+  const hlada = $derived(dotaz.trim() !== '')
   const zoznam = $derived.by((): readonly { p: Poznamka; v?: VysledokHladania }[] => {
-    if (!dotaz.trim() || !najdene) return vyfiltrovane.map((p) => ({ p }))
+    if (!hlada || !najdene) return vyfiltrovane.map((p) => ({ p }))
     const podlaId = new Map(vyfiltrovane.map((p) => [p.id, p]))
     return najdene.flatMap((v) => {
       const p = podlaId.get(v.id)
@@ -67,17 +71,34 @@
   $effect(() => {
     const co = dotaz.trim()
     void poznamky.hodnota
+    cita = undefined
     if (!co) {
       najdene = undefined
       return
     }
-    let plati = true
+    const zrus = new AbortController()
+    const { signal } = zrus
     const casovac = setTimeout(async () => {
-      const v = await skus(() => jadro().hladanie.hladaj(co, { druhy: ['poznamka'], najviac: 200 }))
-      if (plati && v) najdene = v
+      let prve = true
+      const priebezne = ({ vysledky, hotove, spolu }: { vysledky: readonly VysledokHladania[]; hotove: number; spolu: number }) => {
+        najdene = vysledky
+        // Čo je hotové hneď, nemá prebliknúť; priebeh sa ukáže, až keď čítanie naozaj trvá.
+        if (!prve || vysledky.length === 0) cita = { hotove, spolu }
+        prve = false
+      }
+      const v = await skus(() =>
+        jadro()
+          .hladanie.hladaj(co, { druhy: ['poznamka'], najviac: 200 }, { signal, priebezne })
+          .catch((chyba: unknown) => {
+            if (!signal.aborted) throw chyba
+          }),
+      )
+      if (signal.aborted) return
+      cita = undefined
+      if (v) najdene = v
     }, 130)
     return () => {
-      plati = false
+      zrus.abort()
       clearTimeout(casovac)
     }
   })
@@ -150,6 +171,13 @@
 
       {#if !dotaz && poznamky.hodnota.length > 0}<PripomienkaKodu />{/if}
 
+      {#if cita}
+        <div class="cita">
+          <p role="status">{txt().poznamky.hladaVTextoch}</p>
+          <progress max={cita.spolu} value={cita.hotove} aria-label={txt().poznamky.hladaVTextoch}></progress>
+        </div>
+      {/if}
+
       {#if zoznam.length > 0}
         <div class="harok">
           <ul>
@@ -161,7 +189,7 @@
                   stitky={mapaStitkov}
                   rodinna={p.priestor === idRodiny}
                   otvorena={p.id === otvorena}
-                  dotaz={dotaz.trim()}
+                  dotaz={v ? dotaz.trim() : undefined}
                   najdene={v}
                   otvor={() => chod('poznamky', p.id)}
                 />
@@ -169,7 +197,7 @@
             {/each}
           </ul>
         </div>
-      {:else if poznamky.nacitane && (!dotaz.trim() || najdene)}
+      {:else if poznamky.nacitane && (!dotaz.trim() || (najdene && !cita))}
         {#if dotaz.trim()}
           <Prazdne nadpis={txt().poznamky.nicNajdene(dotaz.trim())} text={txt().poznamky.nicNajdeneText} />
         {:else}
@@ -264,6 +292,35 @@
   }
   .hladanie input::-webkit-search-cancel-button {
     display: none;
+  }
+  .cita {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 10px 14px 13px;
+    border-radius: var(--r-ovladac);
+    background: var(--papier);
+    color: var(--text-2);
+    font-size: var(--p-2);
+  }
+  progress {
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 3px;
+    overflow: hidden;
+    appearance: none;
+    background: var(--linka);
+  }
+  progress::-webkit-progress-bar {
+    background: var(--linka);
+  }
+  progress::-webkit-progress-value {
+    border-radius: 3px;
+    background: var(--pero);
+  }
+  progress::-moz-progress-bar {
+    background: var(--pero);
   }
   .stitky {
     display: flex;

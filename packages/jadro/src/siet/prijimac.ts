@@ -69,9 +69,9 @@ export class Prijimac {
     return (this.o.riadok.okruhy[okruh] ??= { kurzor: 0, stopa: null, epochy: [] })
   }
 
-  odlozenych(dovod: DovodOdlozenia): number {
+  odlozenych(dovod: DovodOdlozenia, okruh?: 0 | 1): number {
     let n = 0
-    for (const r of this.#odlozene.values()) if (r.dovod === dovod) n++
+    for (const r of this.#odlozene.values()) if (r.dovod === dovod && (okruh === undefined || r.okruh === okruh)) n++
     return n
   }
 
@@ -313,8 +313,11 @@ export class Prijimac {
 
   // ───────── Odložené obálky ─────────
 
-  /** Skúsi znova odložené obálky s daným dôvodom (po príchode kľúča, po aktualizácii, po prestávke). */
-  skusOdlozene(dovod: 'kluc' | 'verzia' | 'pisanie', len?: { readonly okruh?: 0 | 1; readonly dok?: IdHex }): Promise<void> {
+  /**
+   * Skúsi znova odložené obálky s daným dôvodom (po príchode kľúča, po aktualizácii, po prestávke).
+   * `poskodena` má zmysel len vtedy, keď sa zmenil kľúč epochy, ktorú som už mal.
+   */
+  skusOdlozene(dovod: 'kluc' | 'verzia' | 'pisanie' | 'poskodena', len?: { readonly okruh?: 0 | 1; readonly dok?: IdHex }): Promise<void> {
     return this.rad.spusti(async () => {
       for (const okruh of [0, 1] as const) {
         if (len?.okruh !== undefined && len.okruh !== okruh) continue

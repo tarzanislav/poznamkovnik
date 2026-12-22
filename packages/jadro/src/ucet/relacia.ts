@@ -5,12 +5,14 @@
 //   snímajúci  → ukazujúci   záväzok, rola, predstavenie
 //   ukazujúci  → snímajúci   r_u, rola, predstavenie
 //   snímajúci  → ukazujúci   r_s
-//   (obe strany majú kontrolný kód)
-//   prijímajúci → odovzdávajúci   súhlas – až po potvrdení človekom
+//   (obe strany majú kontrolné kódy)
+//   človek opíše prvých 6 číslic z prijímajúceho do odovzdávajúceho, potom druhých 6 naopak
+//   prijímajúci → odovzdávajúci   súhlas – až po OPÍSANÍ kódu človekom
 //   odovzdávajúci → prijímajúci   zapečatené tajomstvá – až po OPÍSANÍ kódu človekom A súhlase
 //   prijímajúci → odovzdávajúci   hotovo
 //
 // Čokoľvek iné (iné poradie, iná rola, neotvorená správa) párovanie skončí a nič sa neodovzdá.
+// Kód overuje aj prijímajúci: kto odfotil QR kód a ovláda server, by ho inak pripojil k vlastnému účtu.
 
 import { type Bajty, CASY, cestaSchranky, naB64, SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, zB64 } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
@@ -25,7 +27,7 @@ import { Hodnota } from '../sledovane'
 export type RolaParovania = 'odovzdava' | 'prijima'
 export type Sprava = Record<string, unknown>
 type VolbyPotvrdenia = NonNullable<Parameters<Parovanie['potvrd']>[0]>
-type Potvrdenie = Omit<Extract<StavParovania, { krok: 'caka_na_potvrdenie' }>, 'krok' | 'kontrolnyKod' | 'trebaOpisat'>
+type Potvrdenie = Omit<Extract<StavParovania, { krok: 'caka_na_potvrdenie' }>, 'krok' | 'kontrolnyKod'>
 
 const NAJVIAC_POKUSOV = 3
 
@@ -155,34 +157,30 @@ export class RelaciaParovania implements Parovanie {
   }
 
   #cakajNaPotvrdenie(): void {
-    const p = this.#potvrdenie!
-    const prijima = this.rola === 'prijima'
-    const ukazat = prijima ? this.#kody!.prijimajuca : p.zluciDoterajsiUcet === true ? this.#kody!.odovzdavajuca : undefined
-    const { zluciDoterajsiUcet, ...ostatne } = p
+    // Odovzdávajúca strana svoje číslice ukáže, až keď opísaním overí druhú; inak by človek nevedel, čo skôr.
     this.#stav.nastav({
       krok: 'caka_na_potvrdenie',
-      ...ostatne,
-      ...(ukazat === undefined ? {} : { kontrolnyKod: ukazat }),
-      trebaOpisat: !prijima || zluciDoterajsiUcet === true,
-      ...(prijima && zluciDoterajsiUcet === true ? { zluciDoterajsiUcet } : {}),
+      ...this.#potvrdenie!,
+      ...(this.rola === 'prijima' ? { kontrolnyKod: this.#kody!.prijimajuca } : {}),
     })
   }
 
   async potvrd(volby: VolbyPotvrdenia = {}): Promise<void> {
     const s = this.#stav.nahliadni()
     if (this.#koniec || s.krok !== 'caka_na_potvrdenie' || this.#kody === undefined) throw new Chyba('neplatne')
-    const bezKodu = this.rola === 'prijima' && (!s.trebaOpisat || volby.bezZlucenia === true)
-    if (!bezKodu) {
-      const spravny = this.rola === 'odovzdava' ? this.#kody.prijimajuca : this.#kody.odovzdavajuca
-      if (!rovnakyKod(volby.kod, spravny)) {
-        if (volby.kod !== undefined && ++this.#pokusy >= NAJVIAC_POKUSOV) this.#zlyhaj('neplatne')
-        throw new Chyba('neplatne', 'Kód nesedí')
-      }
+    const spravny = this.rola === 'odovzdava' ? this.#kody.prijimajuca : this.#kody.odovzdavajuca
+    if (!rovnakyKod(volby.kod, spravny)) {
+      if (volby.kod !== undefined && ++this.#pokusy >= NAJVIAC_POKUSOV) this.#zlyhaj('neplatne')
+      throw new Chyba('neplatne', 'Kód nesedí')
     }
     this.#volby = volby
-    this.#stav.nastav({ krok: 'prenasa_sa' })
-    if (this.rola === 'prijima') this.#posli({ typ: 'suhlas' })
-    else await this.#skusOdovzdat()
+    if (this.rola === 'prijima') {
+      this.#stav.nastav({ krok: 'prenasa_sa' })
+      this.#posli({ typ: 'suhlas' })
+    } else {
+      this.#stav.nastav({ krok: 'caka_na_opisanie', popis: s.popis, kontrolnyKod: this.#kody.odovzdavajuca })
+      await this.#skusOdovzdat()
+    }
   }
 
   async #poKode(m: Sprava): Promise<void> {
@@ -212,6 +210,7 @@ export class RelaciaParovania implements Parovanie {
   async #skusOdovzdat(): Promise<void> {
     if (this.#volby === undefined || !this.#suhlas || this.#odovzdane) return
     this.#odovzdane = true
+    this.#stav.nastav({ krok: 'prenasa_sa' })
     let zapecatene: Bajty
     try {
       zapecatene = await this.ulohy.odovzdaj!(this.#volby)

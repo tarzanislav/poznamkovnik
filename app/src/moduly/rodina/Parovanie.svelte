@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!--
   Jedno párovanie od QR kódu po hotovo (0003 §5.2). Obrazovka len ukazuje, čo jadro hlási,
-  a posiela potvrdenie; bez opísaného kódu sa nikdy nič neodovzdá.
+  a posiela potvrdenie. Čísla opisujú obe strany: najprv z pripájaného zariadenia sem, potom naopak;
+  inak by sa nové zariadenie dalo pripojiť k účtu niekoho, kto kód len odfotil.
 -->
 <script lang="ts">
   import type { Parovanie, Rola } from '@poznamkovnik/jadro'
@@ -43,6 +44,9 @@
   const cista = $derived(kod.replace(/\D/g, ''))
   const zvolenaRola = $derived<Rola>(rola ?? (s?.krok === 'caka_na_potvrdenie' ? s.navrhovanaRola : undefined) ?? 'dospely')
 
+  /** Pripája sa tablet v kuchyni, nie človek; kto to je, povedal už na svojej strane. */
+  const spolocne = $derived(s?.krok === 'caka_na_potvrdenie' && s.navrhovanaRola === 'zariadenie')
+
   $effect(() => {
     const casovac = setInterval(() => (teraz = Date.now()), 1000)
     return () => clearInterval(casovac)
@@ -61,8 +65,8 @@
     zlyKod = false
     try {
       await parovanie.potvrd({
-        ...(cista && !bezZlucenia ? { kod: cista } : {}),
-        ...(ucel === 'clen' && !kMomuUctu ? { rola: zvolenaRola as 'dospely' | 'dieta' } : {}),
+        kod: cista,
+        ...(ucel === 'clen' && !kMomuUctu ? { rola: zvolenaRola as 'dospely' | 'dieta' | 'zariadenie' } : {}),
         ...(bezZlucenia ? { bezZlucenia } : {}),
       })
     } catch (chyba) {
@@ -82,6 +86,13 @@
   })
 </script>
 
+{#snippet cislice(co: string, sest: string)}
+  <div class="kod">
+    <p>{co}</p>
+    <p class="cislice cisla" aria-label={[...sest].join(' ')}><span>{sest.slice(0, 3)}</span><span>{sest.slice(3)}</span></p>
+  </div>
+{/snippet}
+
 <div class="parovanie">
   {#if !s || s.krok === 'caka_na_druhu_stranu'}
     {#if parovanie.qr && ostava > 0}
@@ -97,17 +108,10 @@
   {:else if s.krok === 'caka_na_potvrdenie'}
     <h3>{kMomuUctu ? (ucel === 'clen' ? txt().parovanie.pripajasSaRodina(s.popis) : txt().parovanie.pripajasSaUcet(s.popis)) : txt().parovanie.pripajaSa(s.popis)}</h3>
 
-    {#if s.kontrolnyKod}
-      <div class="kod">
-        <p>{txt().parovanie.ukazKod}</p>
-        <p class="cislice cisla" aria-label={[...s.kontrolnyKod].join(' ')}><span>{s.kontrolnyKod.slice(0, 3)}</span><span>{s.kontrolnyKod.slice(3)}</span></p>
-      </div>
-    {/if}
-
     {#if s.odovzdava}
-      <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{s.odovzdava === 'cely_ucet' ? txt().parovanie.varovanieUcet : zvolenaRola === 'dieta' ? txt().parovanie.varovanieRodina : txt().parovanie.varovanieDospeli}</span></p>
+      <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{s.odovzdava === 'cely_ucet' ? txt().parovanie.varovanieUcet : spolocne ? txt().parovanie.varovanieSpolocne : zvolenaRola === 'dieta' ? txt().parovanie.varovanieRodina : txt().parovanie.varovanieDospeli}</span></p>
     {/if}
-    {#if ucel === 'clen' && !kMomuUctu}
+    {#if ucel === 'clen' && !kMomuUctu && !spolocne}
       <div>
         <span class="popis-pola">{txt().parovanie.rola}</span>
         <Segment
@@ -122,27 +126,26 @@
       </div>
     {/if}
     {#if s.zluciDoterajsiUcet}<p>{txt().parovanie.zlucenie}</p>{/if}
+    {#if s.kontrolnyKod}{@render cislice(txt().parovanie.ukazKod, s.kontrolnyKod)}{/if}
 
-    {#if s.trebaOpisat || !kMomuUctu || !s.kontrolnyKod}
-      <form
-        onsubmit={(e) => {
-          e.preventDefault()
-          void potvrd()
-        }}
-      >
-        {#if s.trebaOpisat}
-          <label>
-            <span class="popis-pola">{txt().parovanie.opisKod}</span>
-            <input class="pole opis cisla" bind:value={kod} inputmode="numeric" autocomplete="off" maxlength="7" aria-invalid={zlyKod} aria-describedby={zlyKod ? 'zly-kod' : undefined} />
-          </label>
-          {#if zlyKod}<p class="chybny" id="zly-kod" role="alert">{txt().parovanie.zlyKod}</p>{/if}
-        {/if}
-        <button class="tl hlavne siroke" disabled={posiela || (s.trebaOpisat && cista.length !== 6)}>{txt().parovanie.potvrdit}</button>
-      </form>
-    {:else}
-      <button class="tl hlavne siroke" disabled={posiela} onclick={() => potvrd()}>{txt().parovanie.potvrdit}</button>
-    {/if}
-    {#if s.zluciDoterajsiUcet}<button class="tl tiche siroke" disabled={posiela} onclick={() => potvrd(true)}>{txt().parovanie.bezZlucenia}</button>{/if}
+    <form
+      onsubmit={(e) => {
+        e.preventDefault()
+        void potvrd()
+      }}
+    >
+      <label>
+        <span class="popis-pola">{s.kontrolnyKod ? txt().parovanie.opisPotom : txt().parovanie.opisKod}</span>
+        <input class="pole opis cisla" bind:value={kod} inputmode="numeric" autocomplete="off" maxlength="7" aria-invalid={zlyKod} aria-describedby={zlyKod ? 'zly-kod' : undefined} />
+      </label>
+      {#if zlyKod}<p class="chybny" id="zly-kod" role="alert">{txt().parovanie.zlyKod}</p>{/if}
+      <button class="tl hlavne siroke" disabled={posiela || cista.length !== 6}>{kMomuUctu ? txt().parovanie.potvrdit : txt().spolocne.dalej}</button>
+      {#if s.zluciDoterajsiUcet}<button type="button" class="tl tiche siroke" disabled={posiela || cista.length !== 6} onclick={() => potvrd(true)}>{txt().parovanie.bezZlucenia}</button>{/if}
+    </form>
+  {:else if s.krok === 'caka_na_opisanie'}
+    <h3>{txt().parovanie.pripajaSa(s.popis)}</h3>
+    <div aria-live="polite">{@render cislice(txt().parovanie.ukazDruhyKod, s.kontrolnyKod)}</div>
+    <p class="tlmene stred">{txt().parovanie.dokonciSa}</p>
   {:else if s.krok === 'prenasa_sa'}
     <p class="velke" aria-live="polite">{txt().parovanie.prenasaSa}</p>
   {:else if s.krok === 'hotovo'}

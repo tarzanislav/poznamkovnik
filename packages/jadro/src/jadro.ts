@@ -471,9 +471,10 @@ export class JadroImpl implements Jadro {
         return
       }
       if (teraz !== undefined && teraz.priestor.kontext.id === zaznam.priestor) {
-        if (teraz.stav!.prevezmi(zaznam)) {
+        const { zmena, nahradene } = teraz.stav!.prevezmi(zaznam)
+        if (zmena) {
           this.#zmenaRoly(teraz)
-          await teraz.sync.kluceZmenene()
+          await teraz.sync.kluceZmenene(nahradene)
         }
         return
       }

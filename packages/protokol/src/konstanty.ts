@@ -29,13 +29,18 @@ export const DEN = 24 * HODINA
 export const LIMITY = {
   /** Celá obálka vrátane hlavičky a podpisu. */
   obalka: 4_000_000,
-  /** Náhrobok a zrušenie náhrobku nesú len Id; malé musia byť, lebo prejdú aj pri plnej kvóte. */
-  nahrobok: 65_536,
+  /**
+   * Náhrobok nesie čas a najviac `prilohNaDokument` Id príloh, zrušenie náhrobku nič. Prejdú aj pri plnej
+   * kvóte, preto nesmú byť väčšie, než naozaj treba.
+   */
+  nahrobok: 8_192,
   /** Obálky v jednej správe `posli` spolu; jedna najväčšia obálka sa zmestí vždy. */
   obalkySpolu: 4_000_000,
   /** Nad týmto počtom by správa nikdy neprešla limitom za minútu. */
   obalokVSprave: 100,
   obalokZaMinutu: 120,
+  /** Správy hlavného účtu (členstvo, výmena a odovzdanie kľúčov); ani obnova veľkej rodiny ich nemá viac. */
+  riadiacichZaMinutu: 120,
   /** Dávka `zmeny` (0002 §4.3); jedna väčšia obálka ide sama. */
   davka: 1_000_000,
   obalokVDavke: 2_000,

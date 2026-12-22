@@ -178,7 +178,7 @@ describe('jadro a skutočný Worker', () => {
     const { kontrolnyKod } = await naKrok(y.prijima, 'caka_na_potvrdenie')
     await naKrok(y.odovzdava, 'caka_na_potvrdenie')
     const zly = `${kontrolnyKod![0] === '1' ? '2' : '1'}${kontrolnyKod!.slice(1)}`
-    await pockaj(y.prijima.potvrd())
+    await expect(pockaj(y.prijima.potvrd())).rejects.toMatchObject({ kod: 'neplatne' })
     for (let i = 0; i < 3; i++) await expect(pockaj(y.odovzdava.potvrd({ kod: zly }))).rejects.toMatchObject({ kod: 'neplatne' })
     await naKrok(y.odovzdava, 'zlyhalo')
     await naKrok(y.prijima, 'zlyhalo')

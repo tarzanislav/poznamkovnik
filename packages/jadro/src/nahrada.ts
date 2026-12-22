@@ -58,6 +58,7 @@ import {
   type Zoznam,
   type Zoznamy,
 } from './rozhranie'
+import { holyText, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from './hladany-text'
 import { blokyTela, blokyZMarkdownu, doplnTelo, KOREN_TELA, nastavZnacky, odstranDoplnene, textBlokov, uryvokBlokov, zalozTelo } from './telo'
 
 /** Kód, ktorý náhrada pri párovaní ukazuje a zároveň prijíma. */
@@ -66,8 +67,8 @@ export const KOD_NAHRADY = '123456'
 export const ZACHRANNY_KOD_NAHRADY = '7K3M-9QTX-2B4D-8WNA-5HRC-1VEP-6JZS-0GYF'
 
 export interface MoznostiNahrady extends Partial<Pick<MoznostiJadra, 'platforma' | 'nazovZariadenia' | 'teraz'>> {
-  /** `ukazka` (predvolené): účet s dátami a rodinou; `prazdne`: čisté zariadenie; `uz_otvorene`: druhé okno. */
-  readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene'
+  /** `ukazka` (predvolené): účet s dátami a rodinou; `prazdne`: čisté zariadenie; `uz_otvorene`: druhé okno; `spolocne`: tablet v kuchyni. */
+  readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene' | 'spolocne'
   /** Umelé oneskorenie načítania a zápisu v ms. Predvolene 120. */
   readonly oneskorenie?: number
 }
@@ -98,7 +99,7 @@ export async function otvorNahradu(moznosti: MoznostiNahrady = {}): Promise<Stav
   await p.pockaj()
   if (moznosti.zaciatok === 'uz_otvorene') return { stav: 'uz_otvorene' }
   if (moznosti.zaciatok === 'prazdne') return { stav: 'prazdne', zaciatok: zaciatokNahrady(p) }
-  return { stav: 'pripravene', jadro: vytvorJadro(p, { ukazka: true, rodina: true }) }
+  return { stav: 'pripravene', jadro: vytvorJadro(p, { ukazka: true, rodina: true, spolocne: moznosti.zaciatok === 'spolocne' }) }
 }
 
 // ───────────────────────── Prostredie ─────────────────────────
@@ -691,7 +692,7 @@ const PREDVOLENE_NASTAVENIA: NastaveniaUctu = {
   uvody: {},
 }
 
-function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean }): JadroNahrady {
+function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolocne?: boolean }): JadroNahrady {
   const JA = 'clen-mama'
   const DRUHY = 'clen-otec'
   const teraz = p.teraz()
@@ -894,6 +895,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean }): Ja
         await p.pockaj()
         return hladajVNahrade(priestory.nahliadni(), dotaz, filter)
       },
+      priprav: async () => {},
       podobnePoznamky: async (text, najviac) => {
         await p.pockaj()
         const slova = new Set(normalizujNazov(text).split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2))
@@ -987,6 +989,17 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean }): Ja
     if (s.ukazka) naplnRodinu(r, DRUHY, teraz)
   }
   if (s.ukazka) naplnSukromny(sukromny, teraz)
+  if (s.spolocne === true) {
+    // Tablet v kuchyni: žiadny vlastný priestor a z rodiny len to, čo je pre všetkých.
+    ;(jadro as { sukromny: Priestor | undefined }).sukromny = undefined
+    const r = rodinny.nahliadni()!
+    r.info.nastav({ ...r.info.nahliadni(), mojaRola: 'zariadenie', okruhy: ['vsetci'] })
+    for (const z of [...r.poznamky.sklad.mapa.values()]) if (z.okruh === 'dospeli') r.poznamky.sklad.zmen(z.id, { zmazane: teraz - 40 * 24 * HODINA })
+    priestory.nastav([r])
+    zmenClena(DRUHY, { rola: 'hlavny' })
+    zmenClena(JA, { meno: 'Kuchyňa', rola: 'zariadenie', farba: 4 })
+    profil.nastav({ meno: 'Kuchyňa', farba: 4 })
+  }
 
   OVLADANIA.set(jadro, {
     nastavStav: (zmena) => synchronizacia.nastav({ ...synchronizacia.nahliadni(), ...zmena }),
@@ -1067,18 +1080,13 @@ function naplnRodinu(x: PriestorNahrady, druhy: IdClena, teraz: Cas): void {
 // ───────────────────────── Hľadanie ─────────────────────────
 
 function hladajVNahrade(priestory: readonly PriestorNahrady[], dotaz: string, filter: FilterHladania = {}): readonly VysledokHladania[] {
-  const slova = normalizujNazov(dotaz).split(' ').filter((s) => s !== '')
+  const slova = slovaTextu(dotaz)
   if (slova.length === 0) return []
   const vysledky: VysledokHladania[] = []
   const skus = (zaklad: Omit<VysledokHladania, 'uryvok' | 'zhody'>, celok: string): void => {
-    // Po znakoch, aby pozície zhôd platili aj v texte s diakritikou.
-    const bez = [...celok].map((z) => normalizujNazov(z) || z).join('')
-    const prve = slova.map((s) => bez.indexOf(s))
-    if (prve.some((i) => i < 0)) return
-    const od = Math.max(0, Math.min(...prve) - 40)
-    const uryvok = celok.slice(od, od + 160).replaceAll('\n', ' ')
-    const zhody = prve.map((i, k): readonly [number, number] => [i - od, slova[k]!.length]).filter(([i, d]) => i + d <= uryvok.length)
-    vysledky.push({ ...zaklad, uryvok, zhody })
+    const holy = holyText(celok)
+    const miesta = slova.map((x) => presnaZhoda(holy, x) ?? zhodaKorena(holy, x)).filter((x) => x !== undefined)
+    if (miesta.length === slova.length) vysledky.push({ ...zaklad, ...uryvokOkolo(celok, miesta) })
   }
   const chcem = (d: 'poznamka' | 'zoznam' | 'polozka'): boolean => filter.druhy === undefined || filter.druhy.includes(d)
   for (const x of priestory) {
@@ -1137,8 +1145,7 @@ function parovanieNahrady(
     stav.nastav({
       krok: 'caka_na_potvrdenie',
       popis: m.odovzdava ? (m.ucel === 'clen' ? 'Nový člen' : 'Nové zariadenie') : m.ucel === 'clen' ? 'Naša rodina' : 'Mama',
-      trebaOpisat: m.odovzdava || m.zluci === true,
-      ...(!m.odovzdava || m.ucel === 'zariadenie' ? { kontrolnyKod: KOD_NAHRADY } : {}),
+      ...(m.odovzdava ? {} : { kontrolnyKod: KOD_NAHRADY }),
       ...(m.odovzdava ? { odovzdava: m.ucel === 'clen' ? ('rodinu' as const) : ('cely_ucet' as const) } : {}),
       ...(m.odovzdava && m.ucel === 'clen' ? { navrhovanaRola: 'dospely' as const } : {}),
       ...(m.zluci === true ? { zluciDoterajsiUcet: true } : {}),
@@ -1151,10 +1158,15 @@ function parovanieNahrady(
     potvrd: async (volby = {}) => {
       const s = stav.nahliadni()
       if (s.krok !== 'caka_na_potvrdenie') throw new Chyba('neplatne')
-      if (s.trebaOpisat && volby.bezZlucenia !== true && volby.kod?.replace(/\D/gu, '') !== KOD_NAHRADY) {
+      if (volby.kod?.replace(/\D/gu, '') !== KOD_NAHRADY) {
         pokusy++
         if (pokusy >= 3) stav.nastav({ krok: 'zlyhalo', kod: 'neplatne' })
         throw new Chyba('neplatne', 'Kód nesedí')
+      }
+      if (m.odovzdava) {
+        stav.nastav({ krok: 'caka_na_opisanie', popis: s.popis, kontrolnyKod: KOD_NAHRADY })
+        await p.pockaj(p.oneskorenie * 12)
+        if (stav.nahliadni().krok !== 'caka_na_opisanie') return
       }
       stav.nastav({ krok: 'prenasa_sa' })
       await p.pockaj(p.oneskorenie * 6)
@@ -1169,7 +1181,7 @@ function parovanieNahrady(
 }
 
 function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
-  const pripoj = (ucel: UcelParovania, ukazuje: boolean): { parovanie: Parovanie; dokoncene: Promise<Jadro> } => {
+  const pripoj = (ucel: UcelParovania, ukazuje: boolean, spolocne = false): { parovanie: Parovanie; dokoncene: Promise<Jadro> } => {
     let splnene: (j: Jadro) => void = () => {}
     let zlyhalo: (e: unknown) => void = () => {}
     const dokoncene = new Promise<Jadro>((s, z) => {
@@ -1184,7 +1196,7 @@ function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
       zluci: maUcet,
       poHotovom: () => {
         if (maUcet) p.oznam({ druh: 'ucet_zmeneny' })
-        splnene(vytvorJadro(p, { ukazka: true, rodina: true }))
+        splnene(vytvorJadro(p, { ukazka: true, rodina: true, spolocne }))
       },
     })
     parovanie.stav.subscribe((s) => {
@@ -1199,12 +1211,12 @@ function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
     },
     ukazQr: async (kto) => {
       await p.pockaj()
-      return pripoj(kto.kto === 'moje' ? 'zariadenie' : 'clen', true)
+      return pripoj(kto.kto === 'moje' ? 'zariadenie' : 'clen', true, kto.kto === 'spolocne')
     },
-    prijmiQr: async (text, ucel) => {
+    prijmiQr: async (text, ucel, kto) => {
       await p.pockaj()
       overQr(text, ucel)
-      return pripoj(ucel, false)
+      return pripoj(ucel, false, kto.kto === 'spolocne')
     },
     obnovZKodu: async (kod) => {
       await p.pockaj(p.oneskorenie * 6)

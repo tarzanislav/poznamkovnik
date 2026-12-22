@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 //
 // Balík kľúča okruhu (0003 §7.1): kľúč a semienko zapečatené pre jedného člena, podpísané hlavným
-// účtom a zviazané s hlavou reťaze, pri ktorej vznikli.
+// účtom a zviazané s hlavou reťaze, pri ktorej sa balili. Nesie aj číslo záznamu, pri ktorom kľúč
+// vznikol: podľa neho každý sám zistí, či kľúč nepozná niekto, kto už v rodine nie je.
 
 import {
   type Bajty,
   type BalikKluca,
+  balikPlati,
   type CisloOkruhu,
   dekodujBalik,
   type IdHex,
@@ -23,7 +25,7 @@ import { odpecat, zapecat } from './zapecat'
 export interface KlucOkruhu {
   readonly epocha: number
   readonly kluc: Bajty
-  /** Hlava reťaze, pri ktorej kľúč vznikol; podľa nej hlavný účet spozná nedokončenú výmenu. */
+  /** Číslo záznamu reťaze, ktorý bol hlavou, keď kľúč vznikol. Kto prišiel o právo neskôr, kľúč pozná. */
   readonly n: number
 }
 
@@ -33,23 +35,23 @@ const odtlacok = (kluc: Uint8Array, semienko: Uint8Array): Bajty => sha256(kluc,
 export function vyrobBalik(
   retaz: Pick<Retaz, 'priestor' | 'n' | 'hlava'>,
   okruh: CisloOkruhu,
-  epocha: number,
-  kluc: Uint8Array,
+  k: { readonly epocha: number; readonly kluc: Uint8Array; readonly n: number },
   semienko: Uint8Array,
   prijemca: { readonly id: IdHex; readonly ucetKxPk: Uint8Array },
   identita: ParKlucov,
 ): Bajty {
   const b: BalikKluca = {
     okruh,
-    epocha,
+    epocha: k.epocha,
     n: retaz.n,
     hlava: retaz.hlava,
-    odtlacokKluca: odtlacok(kluc, semienko),
+    vznik: k.n,
+    odtlacokKluca: odtlacok(k.kluc, semienko),
     prijemca: prijemca.id,
     podpisal: identita.verejny,
   }
   const text = textBalika(retaz.priestor, b)
-  return kodujBalik(b, podpis(identita.tajny, text), zapecat(prijemca.ucetKxPk, spoj(kluc, semienko), text))
+  return kodujBalik(b, podpis(identita.tajny, text), zapecat(prijemca.ucetKxPk, spoj(k.kluc, semienko), text))
 }
 
 export interface OtvorenyBalik extends BalikKluca {
@@ -77,21 +79,15 @@ export type PosudokBalika =
   | 'zly'
 
 /**
- * Smie podpisujúci tento kľúč rozdávať a nie je balík zastaraný?
- *
- * `novaNajvyssia`: podľa tohto balíka by som odteraz šifroval. Vtedy nesmie vzniknúť pred posledným
- * odobratím člena alebo znížením roly, inak by kľúč poznal aj ten, kto už odišiel. Balík staršej
- * epochy slúži len na čítanie starých obálok; ten smie byť starší, ak ho podpísal účet, ktorý je
- * hlavný aj teraz.
+ * Smel podpisujúci tento kľúč rozdávať a dá sa mu ešte veriť? Dobrý balík sa prevezme na čítanie;
+ * či sa ním smie aj šifrovať, rozhoduje vek kľúča (`StavRodiny.klucNaSifrovanie`), nie balík.
  */
-export function posudBalik(retaz: Retaz, b: BalikKluca, novaNajvyssia: boolean): PosudokBalika {
+export function posudBalik(retaz: Retaz, b: BalikKluca): PosudokBalika {
   if (b.n > retaz.n) return 'treba_retaz'
   const vtedy = retaz.stavPo(b.n)
   if (vtedy === undefined || !rovnakeBajty(vtedy.hlava, b.hlava)) return 'zly'
-  const kto = idClena(b.podpisal)
-  if (vtedy.clenovia.get(kto)?.rola !== 'hlavny') return 'zly'
+  if (vtedy.clenovia.get(idClena(b.podpisal))?.rola !== 'hlavny') return 'zly'
   const prijemca = retaz.clen(b.prijemca)
   if (prijemca === undefined || !maPravoNaOkruh(prijemca.rola, b.okruh)) return 'zly'
-  if (b.n >= retaz.stav.vymena[b.okruh]) return 'dobry'
-  return !novaNajvyssia && retaz.clen(kto)?.rola === 'hlavny' ? 'dobry' : 'zly'
+  return balikPlati(retaz.stav, b) ? 'dobry' : 'zly'
 }

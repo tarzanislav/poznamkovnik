@@ -6,7 +6,7 @@
  */
 :root:is([data-farba='pastel'], [data-farba^='vychod']) {
   --obraz: 88px;
-  &[data-farba='vychod'] {
+  &:is([data-farba='vychod'], [data-farba='pastel']) {
     --obraz: 104px;
   }
 
@@ -20,14 +20,14 @@
     margin-bottom: calc(-1 * var(--m-2));
     padding-right: var(--m-4);
   }
-  .stranka > section > h2,
+  .stranka > section:not(.harok) > h2,
   .kupene-hlava,
   .stav-zoznamu {
     padding: 6px 6px 6px var(--m-4);
     border-radius: var(--r-ovladac);
     background: var(--papier);
   }
-  .stranka > section > h2 {
+  .stranka > section:not(.harok) > h2 {
     width: fit-content;
     padding-right: var(--m-4);
   }
@@ -38,14 +38,38 @@
     background: none;
   }
   .nevybrate > .prazdne,
-  .posun > .prazdne {
+  .posun > .prazdne,
+  .kos > .prazdne,
+  .sam > .prazdne {
     border-radius: var(--r-harok);
+    background: var(--papier);
+  }
+  /* Kôš, režim v obchode, drobný text pod hárkom a tiché tlačidlo na konci stránky. */
+  .kos > header {
+    margin: 0 0 var(--m-2);
+    padding: 4px var(--m-4) 4px 4px;
+    border-radius: var(--r-harok);
+    background: var(--papier);
+  }
+  .kos > p,
+  .stranka .pata,
+  .stranka .pod {
+    padding: 10px var(--m-4);
+    border-radius: var(--r-ovladac);
+    background: var(--papier);
+  }
+  .obchod > header {
+    margin-bottom: var(--m-3);
+    background: var(--papier);
+  }
+  .stranka > .tl.tiche {
+    width: fit-content;
     background: var(--papier);
   }
 
   @media (min-width: 900px) {
     &,
-    &[data-farba='vychod'] {
+    &:is([data-farba='vychod'], [data-farba='pastel']) {
       --obraz: 0px;
     }
 
@@ -57,5 +81,15 @@
     nav.netlacit .stav {
       margin-top: auto;
     }
+    /* Karta s prázdnym stavom je zarovnaná so stĺpcom nad ňou. */
+    .posun > .prazdne {
+      max-width: 720px;
+      margin-inline: 0;
+    }
   }
+}
+
+/* Biele karty na bielom plátne: oddelí ich jemný tieň. */
+:root[data-rezim='den'][data-farba='pastel'] :is(.harok, .stranka > header, .posun > header, .stranka > section:not(.harok) > h2, .kupene-hlava, .stav-zoznamu, .hladanie, .cita, .zosit, .novy, .stitky > button, .zoznamy > button, nav :is(.znacka, .stav), .detail .obsah > .detail, .nevybrate > .prazdne, .posun > .prazdne, .kos > .prazdne, .sam > .prazdne, .kos > header, .kos > p, .stranka .pata, .stranka .pod, .stranka > .tl.tiche, .obchod > header) {
+  box-shadow: 0 0 0 1px oklch(20% 0.02 265 / 0.06), 0 10px 28px -14px oklch(20% 0.03 265 / 0.35);
 }

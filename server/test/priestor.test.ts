@@ -428,6 +428,194 @@ describe('limity', () => {
     }
   }, 60_000)
 
+  /** Nastaví, akoby priestor dnes už zapísal `riadkov` riadkov. */
+  const dnesZapisane = async (priestor: string, riadkov: number): Promise<void> => {
+    await server.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('ine', ?)", riadkov)
+    await server.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('den', ?)", `${Math.floor(Date.now() / DEN)}:0`)
+    await server.uspi(priestor)
+  }
+
+  it('V14 nad plnou kvótou je pre náhrobky len malá rezerva a správa rodiny ide ďalej', async () => {
+    const H = new Ucet()
+    const r = new Rodina(H)
+    const z = H.zariadenie()
+    const { s, vitaj } = await zaloz(url, z, r.id, r.retaz)
+    const kvota = vitaj.kvoty.zmeny_max
+    const D = new Ucet()
+    await pridajZaznam(s, r, r.pridaj(H, D, 'dospely'))
+    // Kvóta je pre dvoch ľudí dvojnásobná.
+    for (let i = 0; i < 4; i++) await s.posliObalky(0, z.obalka(r.id, { velkost: 3_999_800 }))
+    await s.posliObalky(0, z.obalka(r.id, { velkost: 3_900_000 }))
+    expect((await s.posliObalky(0, z.obalka(r.id, { velkost: 200_000 }))).vysledky[0]).toMatchObject({ kod: 'plny' })
+    // Obyčajný náhrobok prejde.
+    expect((await s.posliObalky(0, z.obalka(r.id, { druh: 3, velkost: 60 }))).vysledky[0]).toHaveProperty('por')
+    let prijatych = 0
+    for (const zar of [H.zariadenie(), H.zariadenie()]) {
+      const { s: t } = await prihlas(url, zar, r.id)
+      const v = await t.posliObalky(0, ...Array.from({ length: 100 }, () => zar.obalka(r.id, { druh: 3, velkost: 8_000 })))
+      prijatych += v.vysledky.filter((x) => 'por' in x).length
+      expect(v.vysledky.at(-1)).toMatchObject({ kod: 'plny' })
+    }
+    expect(prijatych).toBeGreaterThan(20)
+    const { zmeny } = (await prihlas(url, H.zariadenie(), r.id)).vitaj.kvoty
+    console.log(`V14: rad ${zmeny} B pri kvóte ${2 * kvota} B`)
+    // Rezerva 500 kB a réžia stránok databázy.
+    expect(zmeny).toBeLessThanOrEqual(2 * kvota + 600_000)
+    // Kto rezervu minul, nezabráni, aby ho hlavný účet odobral a vymenil kľúč, hoci kvóta odobratím klesne.
+    await pridajZaznam(s, r, r.zaznam(H, { ukon: 'odober', clen: D.clen }))
+    s.posli({ typ: 'epocha', okruh: 0, nova: 1, n: 2, baliky: [H.balik(r.id, 0, 1, r.retaz, H.clen)] })
+    expect((await s.cakaj('nova_epocha')).epocha).toBe(1)
+  }, 60_000)
+
+  it('V14 po zastavení služby prejdú náhrobky a správa rodiny len do malej rezervy, ráno všetko', async () => {
+    const { H, D, r, zh, sh } = await novaRodina()
+    await sh.posliObalky(0, ...Array.from({ length: 10 }, () => zh.obalka(r.id)))
+    const polnoc = (Math.floor(Date.now() / DEN) + 1) * DEN
+    await server.sql(r.id, "INSERT OR REPLACE INTO meta VALUES('stop_do', ?)", polnoc)
+    await server.sql(r.id, "INSERT OR REPLACE INTO meta VALUES('stop_od', 20)")
+    await server.uspi(r.id)
+    expect((await sh.posliObalky(0, zh.obalka(r.id))).vysledky[0]).toMatchObject({ kod: 'preplnene' })
+    expect(await sh.chyba()).toMatchObject({ kod: 'preplnene', skus_po: polnoc })
+    let prijatych = 0
+    let posledny: unknown
+    for (const zar of [zh, H.zariadenie(), H.zariadenie()]) {
+      const { s } = await prihlas(url, zar, r.id)
+      const { vysledky } = await s.posliObalky(0, ...Array.from({ length: 100 }, () => zar.obalka(r.id, { druh: 3, velkost: 60 })))
+      prijatych += vysledky.filter((v) => 'por' in v).length
+      posledny = vysledky.at(-1)
+    }
+    expect(posledny).toMatchObject({ kod: 'preplnene' })
+    expect(prijatych).toBeGreaterThan(50)
+    expect(prijatych).toBeLessThanOrEqual(200)
+    // Vlastná rezerva správy rodiny: prvé zmeny prejdú, donekonečna nie.
+    let zmien = 0
+    let kod = ''
+    while (kod === '' && zmien < 500) {
+      const rola = zmien % 2 === 0 ? 'dieta' : 'dospely'
+      const zaznam = r.zaznam(H, { ukon: 'zmen_rolu', clen: D.clen, rola })
+      sh.posli({ typ: 'clenstvo', n: r.retaz.length, zaznam })
+      await spracovane(sh)
+      kod = sh.prijate.flatMap((m) => (m.typ === 'chyba' ? [m.kod] : []))[0] ?? ''
+      if (kod === '') {
+        r.retaz.push(zaznam)
+        if (++zmien % 100 === 0) await server.posunHodiny((zmien / 100) * 61_000)
+      }
+    }
+    expect(kod).toBe('preplnene')
+    expect(zmien).toBeGreaterThan(5)
+    expect(zmien).toBeLessThan(400)
+    await server.posunHodiny(polnoc - Date.now() + 1_000)
+    expect((await sh.posliObalky(0, zh.obalka(r.id))).vysledky[0]).toHaveProperty('por')
+    await server.posunHodiny(0)
+  }, 60_000)
+
+  it('V14 jeden priestor nezapíše za deň viac než svoj podiel a ostatných nezastaví', async () => {
+    const { z, p, s } = await novyUcet()
+    await dnesZapisane(p, 4_990)
+    const { vysledky } = await s.posliObalky(0, ...Array.from({ length: 20 }, () => z.obalka(p)))
+    const prijatych = vysledky.filter((v) => 'por' in v).length
+    expect(prijatych).toBeGreaterThan(5)
+    expect(prijatych).toBeLessThanOrEqual(10)
+    expect(await s.chyba()).toMatchObject({ kod: 'preplnene' })
+    expect((await s.posliObalky(0, z.obalka(p, { druh: 3 }))).vysledky[0]).toHaveProperty('por')
+    const iny = await novyUcet()
+    expect((await iny.s.posliObalky(0, iny.z.obalka(iny.p))).vysledky[0]).toHaveProperty('por')
+    // Nový deň má nový podiel.
+    await server.posunHodiny(DEN)
+    expect((await s.posliObalky(0, z.obalka(p))).vysledky[0]).toHaveProperty('por')
+    await server.posunHodiny(0)
+  })
+
+  it('V14 balík, ktorý člen už má, sa znova nezapíše; priveľa balíkov ani správ neprejde', async () => {
+    const { H, D, r, sh, sd } = await novaRodina()
+    const riadkov = async () => (await server.stav()).zapisane
+    const odovzdaj = (baliky: Uint8Array[]) => sh.posli({ typ: 'odovzdaj_okruh', okruh: 1, pre: D.clen, baliky })
+    odovzdaj([H.balik(r.id, 1, 0, r.retaz, D.clen)])
+    await sh.cakaj('hotovo')
+    await sd.cakaj('nova_epocha')
+    const pred = await riadkov()
+    for (let i = 0; i < 50; i++) {
+      odovzdaj([H.balik(r.id, 1, 0, r.retaz, D.clen)])
+      await sh.cakaj('hotovo')
+    }
+    expect(await riadkov()).toBe(pred)
+    expect(sd.prijate.filter((m) => m.typ === 'nova_epocha')).toEqual([])
+    // Viac balíkov, než je epoch alebo členov.
+    odovzdaj([H.balik(r.id, 1, 0, r.retaz, D.clen), H.balik(r.id, 1, 0, r.retaz, D.clen)])
+    expect((await sh.chyba()).kod).toBe('nespravne')
+    sh.posli({ typ: 'epocha', okruh: 1, nova: 1, n: 2, baliky: Array.from({ length: 4 }, () => H.balik(r.id, 1, 1, r.retaz, D.clen)) })
+    expect((await sh.chyba()).kod).toBe('nespravne')
+    expect(await riadkov()).toBe(pred)
+    for (let i = 0; i < 80; i++) odovzdaj([])
+    const ch = await sh.chyba()
+    expect(ch).toMatchObject({ kod: 'pomalsie', na: 'odovzdaj_okruh' })
+    expect(ch.skus_po! - Date.now()).toBeLessThanOrEqual(60_000)
+  }, 30_000)
+
+  it('V15 cudzie neprihlásené spojenia nevezmú miesto členovi', async () => {
+    const { ucet, z, p, s } = await novyUcet()
+    const cudzie: Spojenie[] = []
+    for (let i = 0; i < 100; i++) cudzie.push(await Spojenie.otvor(url, p, '198.51.100.9'))
+    // Vytlačené spojenie sa už neprihlási, ani keď patrí členovi; jeho zariadenie sa pripojí znova.
+    cudzie[0]!.posli(ahoj(z, p, (await cudzie[0]!.cakaj('vyzva')).nonce))
+    const { s: druhe } = await prihlas(url, ucet.zariadenie(), p)
+    expect(cudzie[0]!.prijate).toEqual([])
+    const o = z.obalka(p)
+    expect((await s.posliObalky(0, o)).vysledky[0]).toHaveProperty('por')
+    expect((await druhe.cakaj('nove')).obalky).toEqual([o])
+    // Kto čaká medzi výzvou a prihlásením, prežije aj ďalšie spojenia; odchádzajú najstaršie.
+    const pomaly = ucet.zariadenie()
+    const t = await Spojenie.otvor(url, p)
+    const { nonce } = await t.cakaj('vyzva')
+    for (let i = 0; i < 15; i++) cudzie.push(await Spojenie.otvor(url, p, '198.51.100.10'))
+    t.posli(ahoj(pomaly, p, nonce))
+    expect((await t.cakaj('vitaj')).rola).toBe('hlavny')
+    for (const c of cudzie) void c.zavri()
+  }, 60_000)
+
+  it('V16 strop účtov: prázdne a dávno opustené priestory miesto nezaberajú', async () => {
+    const maly = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '5' } })
+    try {
+      const skus = async (adresa?: string) => {
+        const u = new Ucet()
+        const zar = u.zariadenie()
+        const t = await Spojenie.otvor(maly.url, u.sukromny, adresa)
+        t.posli(spravaZaloz(zar, u.sukromny, (await t.cakaj('vyzva')).nonce))
+        const kod = await Promise.race([t.cakaj('vitaj').then(() => 'ok', () => ''), t.chyba().then((c) => c.kod, () => '')])
+        return { kod, u, zar, t }
+      }
+      for (let i = 0; i < 5; i++) expect((await skus('203.0.113.7')).kod).toBe('ok')
+      expect((await skus()).kod).toBe('plny')
+      // Nikto do nich nič nezapísal, o dva dni je miesto voľné.
+      await maly.posunHodiny(2 * DEN)
+      const zive = []
+      for (let i = 0; i < 5; i++) {
+        const x = await skus()
+        expect(x.kod).toBe('ok')
+        await x.t.posliObalky(0, ...Array.from({ length: 100 }, () => x.zar.obalka(x.u.sukromny)))
+        await x.t.zavri()
+        zive.push(x)
+      }
+      await chvilu(300) // hlásenie bráne po zatvorení posledného spojenia
+      // Kto píše, ráta sa ďalej; zmazaný účet miesto hneď uvoľní.
+      await maly.posunHodiny(30 * DEN)
+      expect((await skus()).kod).toBe('plny')
+      const { s: rusi } = await prihlas(maly.url, zive[0]!.zar, zive[0]!.u.sukromny)
+      rusi.posli({ typ: 'zmaz_priestor', vyrok: zive[0]!.u.vyrokZmaz(zive[0]!.u.sukromny) })
+      await rusi.chyba()
+      await chvilu(100)
+      expect((await skus()).kod).toBe('ok')
+      expect((await skus()).kod).toBe('plny')
+      // Po mesiacoch bez jediného zápisu sa miesto uvoľní, ale údaje ostanú.
+      await maly.posunHodiny(100 * DEN)
+      expect((await skus()).kod).toBe('ok')
+      const { s: spat } = await prihlas(maly.url, zive[1]!.zar, zive[1]!.u.sukromny)
+      expect((await spat.daj(0)).obalky).toHaveLength(100)
+    } finally {
+      await maly.zastav()
+    }
+  }, 60_000)
+
   it('V7 deň účtu: jedna obálka je jeden zapísaný riadok', async () => {
     const { ucet, z, p, s } = await novyUcet()
     const pred = (await server.stav()).zapisane
@@ -640,6 +828,26 @@ describe('rodina', () => {
     expect((await sd.cakaj('kluce')).baliky).toHaveLength(1)
     expect((await prihlas(url, zh, r.id)).vitaj.chybaju_kluce).not.toContainEqual({ clen: D.clen, okruh: 1 })
     expect((await prihlas(url, zd, r.id)).vitaj.chybaju_kluce).toBeUndefined()
+  })
+
+  it('R23 (server) balík od bývalého hlavného účtu sa po výmene kľúča ráta ako chýbajúci', async () => {
+    const { H, D, C, r, zh, zd, sh, sd } = await novaRodina()
+    await pridajZaznam(sh, r, r.zaznam(H, { ukon: 'zmen_rolu', clen: D.clen, rola: 'hlavny' }))
+    await sd.zatvorene
+    const { s: sd2 } = await prihlas(url, zd, r.id)
+    for (const u of [H, D, C]) {
+      sd2.posli({ typ: 'odovzdaj_okruh', okruh: 0, pre: u.clen, baliky: [D.balik(r.id, 0, 0, r.retaz, u.clen)] })
+      await sd2.cakaj('hotovo')
+    }
+    const chyba = async () => (await prihlas(url, zh, r.id)).vitaj.chybaju_kluce!.filter((x) => x.okruh === 0).map((x) => x.clen)
+    expect(await chyba()).toEqual([])
+    await pridajZaznam(sh, r, r.zaznam(H, { ukon: 'odober', clen: D.clen }))
+    expect(new Set(await chyba())).toEqual(new Set([H.clen, C.clen]))
+    for (const u of [H, C]) {
+      sh.posli({ typ: 'odovzdaj_okruh', okruh: 0, pre: u.clen, baliky: [H.balik(r.id, 0, 0, r.retaz, u.clen)] })
+      await sh.cakaj('hotovo')
+    }
+    expect(await chyba()).toEqual([])
   })
 
   it('R21 (server) po odobratí a znížení roly server spojenie hneď zavrie a nič ďalšie mu nepošle', async () => {

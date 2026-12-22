@@ -765,25 +765,25 @@ export type CieZariadenie =
 export type StavParovania =
   | { readonly krok: 'caka_na_druhu_stranu' }
   /**
-   * Potvrdenie je povinné vždy (0003 §5.2).
-   * `popis`: s kým sa páruje (názov zariadenia, meno člena, meno účtu alebo názov rodiny).
-   * `kontrolnyKod` je 6 číslic, ktoré táto strana UKAZUJE druhej (prijímajúca prvých šesť,
-   * odovzdávajúca druhých šesť). `trebaOpisat = true`: používateľ musí opísať 6 číslic
-   * z druhého zariadenia. To platí pre stranu, ktorá kľúče ODOVZDÁVA (varovanie podľa
-   * `odovzdava`), a aj pre PRIJÍMAJÚCU stranu, ak `zluciDoterajsiUcet = true` – bez opísania
-   * sa jej doterajšie dáta nikam neskopírujú. Obe polia môžu platiť naraz.
+   * Potvrdenie je povinné vždy (0003 §5.2) a OBE strany pri ňom opíšu 6 číslic z druhého zariadenia:
+   *   1. prijímajúca ukáže `kontrolnyKod` (prvých šesť) a odovzdávajúca ho opíše;
+   *   2. odovzdávajúca potom v kroku `caka_na_opisanie` ukáže druhých šesť a opíše ich prijímajúca.
+   * `popis`: s kým sa páruje (názov zariadenia, meno člena, meno účtu alebo názov rodiny); je to len
+   * text od druhej strany, totožnosť dokazujú až číslice.
    * Rolu strany určuje obrazovka; ak obe ohlásia rovnakú, párovanie skončí `neplatne`.
    */
   | {
       readonly krok: 'caka_na_potvrdenie';
       readonly popis: string;
+      /** Len prijímajúca strana: číslice, ktoré ukazuje druhej. */
       readonly kontrolnyKod?: string;
-      readonly trebaOpisat: boolean;
       readonly odovzdava?: 'cely_ucet' | 'rodinu' | 'rodinu_aj_dospelych';
       readonly navrhovanaRola?: Rola;
       /** Na tomto zariadení už účet je; jeho poznámky sa pridajú k cieľovému účtu. */
       readonly zluciDoterajsiUcet?: boolean;
     }
+  /** Odovzdávajúca strana kód overila; ukazuje druhých 6 číslic a čaká, kým ich opíše druhá strana. */
+  | { readonly krok: 'caka_na_opisanie'; readonly popis: string; readonly kontrolnyKod: string }
   | { readonly krok: 'prenasa_sa' }
   | { readonly krok: 'hotovo' }
   | { readonly krok: 'zlyhalo'; readonly kod: KodChyby };
@@ -795,10 +795,10 @@ export interface Parovanie {
   readonly plati_do: Cas;
   readonly stav: Sledovane<StavParovania>;
   /**
-   * Potvrdí druhú stranu. Kde `trebaOpisat`, pošle opísaný `kod`; nesprávny kód → `neplatne`,
-   * tretí nesprávny pokus párovanie zruší. Pri vstupe člena hlavný účet určí rolu.
+   * Potvrdí druhú stranu číslicami `kod` opísanými z jej obrazovky; chýbajúci alebo nesprávny kód →
+   * `neplatne`, tretí nesprávny pokus párovanie zruší. Pri vstupe člena hlavný účet určí rolu.
    * `bezZlucenia`: prijímajúca strana s doterajším účtom ho nechce preniesť („začať odznova“);
-   * kód vtedy opisovať nemusí a jej doterajšie dáta ostanú len v úschove ako `stary_ucet`.
+   * jej doterajšie dáta ostanú len v úschove ako `stary_ucet`.
    */
   potvrd(volby?: {
     readonly kod?: string;
@@ -958,9 +958,28 @@ export interface FilterHladania {
   readonly najviac?: number;
 }
 
+/** Prvé hľadanie po otvorení číta texty zo zariadenia a pri tisícke poznámok trvá sekundy. */
+export interface PriebehHladania {
+  /** Dotaz sa medzitým zmenil. Hľadanie prestane čítať a skončí kódom `zrusene`. */
+  readonly signal?: AbortSignal;
+  /**
+   * Hneď to, čo sa našlo v názvoch a na začiatku textov, potom priebežne ďalšie. `hotove` zo `spolu`
+   * dokumentov je prehľadaných celých. Nezavolá sa, ak netreba nič čítať; konečný výsledok vráti `hladaj`.
+   */
+  readonly priebezne?: (stav: { readonly vysledky: readonly VysledokHladania[]; readonly hotove: number; readonly spolu: number }) => void;
+}
+
 export interface Hladanie {
-  /** Bez diakritiky a veľkosti písmen. Zdravotné údaje a rozpočet sa nehľadajú. */
-  hladaj(dotaz: string, filter?: FilterHladania): Promise<readonly VysledokHladania[]>;
+  /**
+   * Bez diakritiky a veľkosti písmen; ß = ss, ё = е, ale й nie je и. Zdravotné údaje a rozpočet
+   * sa nehľadajú.
+   */
+  hladaj(dotaz: string, filter?: FilterHladania, priebeh?: PriebehHladania): Promise<readonly VysledokHladania[]>;
+  /**
+   * Prečíta texty vopred, aby bolo aj prvé hľadanie rýchle. Pred každým dokumentom počká na
+   * `pokracuj()` (obal ho splní, keď zariadenie nič nerobí); `false` prípravu skončí.
+   */
+  priprav(pokracuj: () => Promise<boolean>): Promise<void>;
   /** Najpodobnejšie poznámky k textu (M4 „Doplniť do“). */
   podobnePoznamky(text: string, najviac: number): Promise<readonly Poznamka[]>;
 }
@@ -1015,12 +1034,29 @@ export interface VysledokImportu {
   readonly chyby: readonly string[];
 }
 
+/** Ako sa v súbore exportu volajú priečinky a veci bez vlastného mena. Chýbajúce sú po slovensky. */
+export interface NazvyExportu {
+  /** Priečinok s poznámkami. */
+  readonly poznamky: string;
+  /** Priečinok s nákupnými zoznamami. */
+  readonly zoznamy: string;
+  /** Môj priestor. */
+  readonly moje: string;
+  /** Rodina, ktorá nemá názov. */
+  readonly rodina: string;
+  /** Zoznam bez vlastného názvu. */
+  readonly nakup: string;
+  /** Poznámka bez názvu aj bez textu. */
+  readonly bezNazvu: string;
+}
+
 export interface Zaloha {
   /**
    * Ručný export. ZIP: poznámky v Markdowne, všetko v JSON, prílohy. Nešifrovaný.
    * Zdravotné obmedzenia obsahuje, len ak `zdravie` je `true` (používateľ to výslovne zaškrtol).
+   * `nazvy` sú priečinky a súbory v jazyku aplikácie; dovoz sa nimi neriadi, číta len JSON a prílohy.
    */
-  exportuj(moznosti?: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean }): Promise<Blob>;
+  exportuj(moznosti?: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean; readonly nazvy?: Partial<NazvyExportu> }): Promise<Blob>;
   /**
    * Automatická denná záloha pre obal (Windows, Android). Rovnaký tvar ako export,
    * ale dokument `zdravie` NIKDY neobsahuje a nemá na to voľbu. Súbor ukladá obal.

@@ -34,7 +34,7 @@
   // svelte-ignore state_referenced_locally
   let krok = $state<Krok>(len === 'clen' ? 'meno' : len === 'moje' ? 'sposob' : 'cie')
   // svelte-ignore state_referenced_locally
-  let kto = $state<'moje' | 'clen'>(len ?? 'moje')
+  let kto = $state<'moje' | 'clen' | 'spolocne'>(len ?? 'moje')
   // svelte-ignore state_referenced_locally
   let meno = $state(povodneMeno)
   let rola = $state<'dospely' | 'dieta'>('dospely')
@@ -45,7 +45,7 @@
   let vysledok: Jadro | undefined
 
   const ucel = $derived(kto === 'moje' ? ('zariadenie' as const) : ('clen' as const))
-  const cie = (): CieZariadenie => (kto === 'moje' ? { kto: 'moje' } : { kto: 'clen', meno: meno.trim(), rola })
+  const cie = (): CieZariadenie => (kto === 'moje' ? { kto } : kto === 'spolocne' ? { kto, nazov: meno.trim() } : { kto, meno: meno.trim(), rola })
 
   function povedz(e: unknown) {
     const c = txt().parovanie.chyby
@@ -87,6 +87,7 @@
   const moznosti = $derived<readonly { ikona: MenoIkony; nazov: string; popis: string; akcia: () => void }[]>([
     { ikona: 'telefon', nazov: txt().pripojenie.moje, popis: txt().pripojenie.mojePopis, akcia: () => ((kto = 'moje'), (krok = 'sposob')) },
     { ikona: 'rodina', nazov: txt().pripojenie.clen, popis: txt().pripojenie.clenPopis, akcia: () => ((kto = 'clen'), (krok = 'meno')) },
+    { ikona: 'tablet', nazov: txt().pripojenie.spolocne, popis: txt().pripojenie.spolocnePopis, akcia: () => ((kto = 'spolocne'), (krok = 'meno')) },
     ...(bezKodu ? [] : [{ ikona: 'kluc' as const, nazov: txt().pripojenie.kod, popis: txt().pripojenie.kodPopis, akcia: () => (krok = 'kod') }]),
   ])
 </script>
@@ -115,12 +116,12 @@
         if (meno.trim()) krok = 'sposob'
       }}
     >
-      <label><span class="popis-pola">{txt().pripojenie.meno}</span><input class="pole" bind:value={meno} placeholder={txt().pripojenie.menoPriklad} maxlength="40" autocomplete="off" /></label>
-      <Segment popis={txt().rodina.rolaNadpis} hodnota={rola} zmena={(r) => (rola = r)} moznosti={[{ id: 'dospely', text: txt().pripojenie.somDospely }, { id: 'dieta', text: txt().pripojenie.somDieta }]} />
+      <label><span class="popis-pola">{kto === 'spolocne' ? txt().pripojenie.menoZariadenia : txt().pripojenie.meno}</span><input class="pole" bind:value={meno} placeholder={kto === 'spolocne' ? txt().pripojenie.menoZariadeniaPriklad : txt().pripojenie.menoPriklad} maxlength="40" autocomplete="off" /></label>
+      {#if kto === 'clen'}<Segment popis={txt().rodina.rolaNadpis} hodnota={rola} zmena={(r) => (rola = r)} moznosti={[{ id: 'dospely', text: txt().pripojenie.somDospely }, { id: 'dieta', text: txt().pripojenie.somDieta }]} />{/if}
       <button class="tl hlavne siroke" disabled={!meno.trim()}>{txt().spolocne.dalej}</button>
     </form>
   {:else if krok === 'sposob'}
-    <p>{kto === 'moje' ? txt().pripojenie.snimajZariadenie : txt().pripojenie.snimajClena}</p>
+    <p>{kto === 'moje' ? txt().pripojenie.snimajZariadenie : kto === 'spolocne' ? txt().pripojenie.snimajSpolocne : txt().pripojenie.snimajClena}</p>
     <button class="tl hlavne siroke" onclick={() => ((parovanie = undefined), (krok = 'snimaj'))}><Ikona meno="fotka" velkost={22} />{txt().pripojenie.nasnimat}</button>
     <button class="tl siroke" onclick={() => zacni('ukaz')}><Ikona meno="qr" velkost={22} />{txt().pripojenie.ukazat}</button>
   {:else if krok === 'kod'}
@@ -133,7 +134,7 @@
     </form>
   {:else if parovanie}
     {#key parovanie}
-      <Parovanie {parovanie} {ucel} kMomuUctu navod={kto === 'moje' ? txt().pripojenie.ukazZariadenie : txt().pripojenie.ukazClena} znova={() => (krok === 'ukaz' ? zacni('ukaz') : ((parovanie = undefined), (krok = 'snimaj')))} koniec={() => hotovo(vysledok)} />
+      <Parovanie {parovanie} {ucel} kMomuUctu navod={kto === 'moje' ? txt().pripojenie.ukazZariadenie : kto === 'spolocne' ? txt().pripojenie.ukazSpolocne : txt().pripojenie.ukazClena} znova={() => (krok === 'ukaz' ? zacni('ukaz') : ((parovanie = undefined), (krok = 'snimaj')))} koniec={() => hotovo(vysledok)} />
     {/key}
   {:else if krok === 'snimaj'}
     <Skener nacitane={(text) => zacni('snimaj', text)} />

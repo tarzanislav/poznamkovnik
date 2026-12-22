@@ -33,7 +33,8 @@ export function prostredie(m: MoznostiJadra, n: Napojenie): Prostredie {
     uschova: m.uschova,
     idb: n.idb ?? indexedDB,
     otvorSoket: n.otvorSoket ?? otvorWebSocket,
-    fetch: n.fetch ?? ((url, x) => fetch(url, x as RequestInit)),
+    // Na sieti, ktorá spojenie prijme a potom mlčí, by sa inak čakalo celé minúty.
+    fetch: n.fetch ?? ((url, x) => fetch(url, { ...(x as RequestInit), signal: AbortSignal.timeout(30_000) })),
     teraz: m.teraz ?? (() => Date.now()),
   }
 }

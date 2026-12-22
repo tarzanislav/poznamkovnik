@@ -108,8 +108,9 @@ describe('náhrada jadra', () => {
     await s.zaciatok.obnovZKodu(ZACHRANNY_KOD_NAHRADY.toLowerCase())
     const { parovanie, dokoncene } = await s.zaciatok.ukazQr({ kto: 'moje' })
     await new Promise((x) => setTimeout(x, 5))
-    expect(parovanie.stav.hodnota()).toMatchObject({ krok: 'caka_na_potvrdenie', trebaOpisat: false, kontrolnyKod: KOD_NAHRADY })
-    await parovanie.potvrd()
+    expect(parovanie.stav.hodnota()).toMatchObject({ krok: 'caka_na_potvrdenie', kontrolnyKod: KOD_NAHRADY })
+    await expect(parovanie.potvrd()).rejects.toMatchObject({ kod: 'neplatne' })
+    await parovanie.potvrd({ kod: KOD_NAHRADY })
     expect((await dokoncene).rodina.priestor.hodnota()).toBeDefined()
   })
 
