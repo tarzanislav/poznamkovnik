@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "android",
+  "description": "Okno smie volať len doplnok obal a počúvať tlačidlo späť.",
+  "platforms": ["android"],
+  "windows": ["main"],
+  "permissions": [
+    "obal:default",
+    "core:app:allow-register-listener",
+    "core:app:allow-remove-listener"
+  ]
+}

@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: MPL-2.0
+// Skúška ladiacej APK v emulátore: cez ladiace rozhranie WebView volá priamo doplnok „obal“.
+//   node skuska_emulator.mjs <súbor.apk> <priečinok na snímky>
+
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const [apk, snimky] = process.argv.slice(2)
+const ID = 'app.poznamkovnik.skuska'
+const OKNO = `${ID}/app.poznamkovnik.MainActivity`
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64 << 20 })
+const shell = (prikaz) => adb('shell', prikaz)
+const pockaj = (ms) => new Promise((h) => setTimeout(h, ms))
+mkdirSync(snimky, { recursive: true })
+
+let chyby = 0
+const over = (podmienka, text) => {
+  console.log(`${podmienka ? 'v poriadku ' : 'CHYBA      '} ${text}`)
+  if (!podmienka) chyby++
+}
+const snimka = (meno) =>
+  writeFileSync(join(snimky, `${meno}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20 }))
+
+async function skusaj(praca, pokusov = 60) {
+  for (let i = 0; ; i++) {
+    try {
+      return await praca()
+    } catch (chyba) {
+      if (i >= pokusov) throw chyba
+      await pockaj(1000)
+    }
+  }
+}
+
+/** Pripojí sa na bežiacu stránku. */
+async function pripoj() {
+  const adresa = await skusaj(async () => {
+    const pid = shell(`pidof ${ID}`).trim()
+    adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`)
+    const strany = await (await fetch('http://127.0.0.1:9333/json')).json()
+    const strana = strany.find((s) => s.url.includes('tauri.localhost'))
+    if (!strana) throw new Error('stránka ešte nie je načítaná')
+    return strana.webSocketDebuggerUrl
+  })
+  const ws = new WebSocket(adresa)
+  await new Promise((h, z) => ((ws.onopen = h), (ws.onerror = z)))
+  let cislo = 0
+  const cakaju = new Map()
+  const konzola = []
+  ws.onmessage = ({ data }) => {
+    const m = JSON.parse(data)
+    if (m.id) cakaju.get(m.id)?.(m)
+    if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') konzola.push(m.params.entry.text)
+    if (m.method === 'Runtime.exceptionThrown') konzola.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text)
+  }
+  const posli = (method, params = {}) =>
+    new Promise((h) => {
+      cakaju.set(++cislo, h)
+      ws.send(JSON.stringify({ id: cislo, method, params }))
+    })
+  await posli('Runtime.enable')
+  await posli('Log.enable')
+  const vyhodnot = async (expression) => {
+    const { result } = await posli('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails.exception ?? result.exceptionDetails.text))
+    return result.result.value
+  }
+  await skusaj(async () => {
+    if (!(await vyhodnot(`document.readyState === 'complete' && document.querySelector('#app')?.childElementCount > 0`))) throw new Error('rozhranie sa nevykreslilo')
+  }, 30)
+  /** Vráti `{ ok }` alebo `{ kod }`. */
+  const volaj = (prikaz, argumenty = {}) =>
+    vyhodnot(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(prikaz)}, ${JSON.stringify(argumenty)})
+      .then((ok) => ({ ok }), (e) => ({ kod: e?.code ?? String(e) }))`)
+  return { vyhodnot, volaj, konzola, zavri: () => ws.close() }
+}
+const spusti = (...navyse) => adb('shell', 'am', 'start', '-W', '-n', OKNO, ...navyse)
+
+// ── prvé spustenie ──
+adb('install', '-r', apk)
+adb('logcat', '-c')
+spusti()
+let s = await pripoj()
+await pockaj(3000)
+snimka('1-svetly')
+const zaklad = await s.vyhodnot(`(async () => ({
+  povod: location.origin, bezpecny: isSecureContext, zamky: 'locks' in navigator,
+  trvale: await navigator.storage.persist(), webview: navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1],
+  wasm: await WebAssembly.compile(new Uint8Array([0,97,115,109,1,0,0,0])).then(() => true, () => false),
+  sirka: innerWidth, vyska: innerHeight, text: document.body.innerText.slice(0, 300) }))()`)
+console.log(zaklad)
+over(zaklad.povod === 'https://tauri.localhost', `pôvod ${zaklad.povod}`)
+over(zaklad.bezpecny && zaklad.zamky && zaklad.wasm, 'bezpečný kontext, navigator.locks, WebAssembly')
+console.log(`            storage.persist() = ${zaklad.trvale}, WebView ${zaklad.webview}`)
+over(s.konzola.length === 0, `konzola bez chýb ${JSON.stringify(s.konzola)}`)
+
+// ── úschova ──
+const TAJNE = 'VGFqbmUtdWRhamUtc2t1c2t5LTEyMzQ1Njc4OTA='
+over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === undefined, 'neuložené tajomstvo je prázdne')
+over('ok' in (await s.volaj('plugin:obal|uschova_uloz', { nazov: 'skuska', bajty: TAJNE })), 'úschova uložila')
+over((await s.volaj('plugin:obal|uschova_uloz', { nazov: '../von', bajty: TAJNE })).kod === 'neplatne', 'cesta v názve sa odmietne')
+over((await s.volaj('plugin:obal|uschova_uloz', { nazov: 'skuska', bajty: { zle: TAJNE } })).kod === 'neplatne', 'chybný argument sa odmietne bez výpisu')
+await s.vyhodnot(`new Promise((h, z) => { const o = indexedDB.open('skuska-obalu', 1)
+  o.onupgradeneeded = () => o.result.createObjectStore('x')
+  o.onsuccess = () => { const t = o.result.transaction('x', 'readwrite'); t.objectStore('x').put('drzi', 1); t.oncomplete = () => h(true) }; o.onerror = z })`)
+
+// ── povolené je len to, čo má byť ──
+for (const prikaz of ['plugin:app|app_hide', 'plugin:event|emit', 'plugin:webview|webview_close', 'plugin:obal|nic']) {
+  over('kod' in (await s.volaj(prikaz)), `odmietnuté ${prikaz}`)
+}
+const info = (await s.volaj('plugin:obal|informacie')).ok
+over(info?.zariadenie && info.verzia.endsWith('-skuska'), `informácie ${JSON.stringify(info)}`)
+over(JSON.stringify((await s.volaj('plugin:obal|aktualizacia_zisti')).ok) === '{}', 'skúšobná zostava sa neaktualizuje')
+
+// ── tlačidlo späť ──
+await s.vyhodnot(`(history.pushState({ skuska: 1 }, ''), true)`)
+await pockaj(500)
+shell('input keyevent 4')
+await pockaj(1500)
+over((await s.vyhodnot(`history.state?.skuska !== 1`)) && shell('dumpsys activity activities').includes(`ResumedActivity: ActivityRecord`) && shell('dumpsys window').match(/mCurrentFocus=.*/)?.[0].includes(ID), 'späť sa vráti v histórii a aplikáciu nezavrie')
+
+// ── zdieľanie do bežiacej aplikácie ──
+const ZDIELANE = 'Kúpiť-mlieko-zo-zdieľania'
+const prislo = async () => {
+  await pockaj(1500)
+  const { ok } = await s.volaj('plugin:obal|vezmi_zdielane')
+  return ok?.zdielane?.text === ZDIELANE || (await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(ZDIELANE)}) || [...document.querySelectorAll('input,textarea')].some((p) => p.value.includes(${JSON.stringify(ZDIELANE)}))`))
+}
+spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', ZDIELANE)
+over(await prislo(), 'zdieľaný text prišiel do bežiacej aplikácie')
+snimka('2-zdielanie')
+
+// ── nočný režim ──
+shell('cmd uimode night yes')
+await pockaj(2500)
+over(await s.vyhodnot(`matchMedia('(prefers-color-scheme: dark)').matches`), 'stránka vie o nočnom režime')
+snimka('3-tmavy')
+s.zavri()
+
+// ── po reštarte ──
+shell(`am force-stop ${ID}`)
+spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', ZDIELANE)
+s = await pripoj()
+over(await prislo(), 'zdieľaný text prišiel pri studenom štarte')
+over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo reštart')
+over((await s.vyhodnot(`new Promise((h) => { const o = indexedDB.open('skuska-obalu', 1)
+  o.onsuccess = () => { const p = o.result.transaction('x').objectStore('x').get(1); p.onsuccess = () => h(p.result) } })`)) === 'drzi', 'IndexedDB prežila reštart')
+
+// ── poškodená úschova nesmie vyzerať ako prázdna ──
+const subor = 'no_backup/uschova/skuska.bin'
+over(!adb('exec-out', 'run-as', ID, 'cat', subor).includes('Tajne-udaje'), 'súbor úschovy je zašifrovaný')
+shell(`run-as ${ID} sh -c 'printf X >> ${subor}'`)
+over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).kod === 'uschova_poskodena', 'poškodený súbor ohlási chybu')
+over('ok' in (await s.volaj('plugin:obal|uschova_zmaz', { nazov: 'skuska' })), 'úschova zmazala')
+over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === undefined, 'po zmazaní je prázdno')
+s.zavri()
+
+const zaznam = adb('logcat', '-d')
+writeFileSync(join(snimky, 'logcat.txt'), zaznam.split('\n').filter((r) => /poznamkovnik|Tauri|chromium|AndroidRuntime/i.test(r)).join('\n'))
+over(!zaznam.includes(TAJNE.slice(0, 20)) && !zaznam.includes('Tajne-udaje'), 'tajomstvo nie je v záznamoch telefónu')
+over(!zaznam.includes('FATAL EXCEPTION'), 'bez pádu')
+
+console.log(chyby ? `\n${chyby} chýb` : '\nVšetko prešlo')
+process.exit(chyby ? 1 : 0)

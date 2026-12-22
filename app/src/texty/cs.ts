@@ -403,6 +403,8 @@ export const cs: Texty = {
     nova: 'Je tu nová verze',
     obnovit: 'Použít',
     uklada: 'Ukládá se rozepsané…',
+    povolenie: 'Povol Poznámkovníku instalaci a zkus to znovu. Potom můžeš povolení vypnout.',
+    nepodarilaSa: 'Nová verze se nenainstalovala. Zkus to později, zatím všechno funguje dál.',
   },
 
   nastavenia: {

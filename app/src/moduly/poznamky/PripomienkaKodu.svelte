@@ -1,5 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Tichá karta nad poznámkami: ponúkne odložiť záchranný kód. „Neskôr“ ju skryje, ďalej je v časti Rodina. -->
+<!--
+  Tichá karta nad poznámkami: ponúkne odložiť záchranný kód, až keď je čo stratiť.
+  „Neskôr“ ju na pár dní skryje; natrvalo je v Nastaveniach a v časti Rodina, kým človek kód neodloží.
+-->
 <script lang="ts">
   import { jadro, skus } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
@@ -7,10 +10,11 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
 
-  const KLUC = 'm0.kod-pripomenuty'
+  const KLUC = 'm0.kod-neskor'
+  const POCKAJ = 5 * 86_400_000
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
-  const videne = sleduj(() => jadro().nastavenia.zariadenie(KLUC, false))
-  const ukaz = $derived(odlozeny.nacitane && videne.nacitane && !odlozeny.hodnota && !videne.hodnota)
+  const videne = sleduj(() => jadro().nastavenia.zariadenie(KLUC, 0))
+  const ukaz = $derived(odlozeny.nacitane && videne.nacitane && !odlozeny.hodnota && Date.now() - (videne.hodnota ?? 0) > POCKAJ)
 </script>
 
 {#if ukaz}
@@ -19,7 +23,7 @@
     <p>{txt().rodina.pripomienka}</p>
     <div>
       <button class="tl tiche" onclick={() => chod('rodina', 'kod')}>{txt().rodina.kodUkazat}</button>
-      <button class="tl tiche neskor" onclick={() => skus(() => jadro().nastavenia.nastavZariadenie(KLUC, true))}>{txt().spolocne.neskor}</button>
+      <button class="tl tiche neskor" onclick={() => skus(() => jadro().nastavenia.nastavZariadenie(KLUC, Date.now()))}>{txt().spolocne.neskor}</button>
     </div>
   </aside>
 {/if}

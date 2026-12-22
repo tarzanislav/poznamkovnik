@@ -9,14 +9,23 @@
   import { navrhy, rozober, rozpisane, type CasteVeci } from './logika'
   import { KLUC_CASTYCH } from './pridanie'
 
-  let { polozky, pridaj }: { polozky: readonly Polozka[]; pridaj: (nove: readonly NovaPolozka[]) => void } = $props()
+  let {
+    polozky,
+    pridaj,
+    naPocitaci = false,
+  }: {
+    polozky: readonly Polozka[]
+    pridaj: (nove: readonly NovaPolozka[]) => void
+    /** Návrhy sú pod poľom a stále, aby sa zoznam pri písaní neposúval. */
+    naPocitaci?: boolean
+  } = $props()
 
   const caste = sleduj(() => jadro().nastavenia.zariadenie<CasteVeci>(KLUC_CASTYCH, {}))
   let text = $state('')
   let vPoli = $state(false)
   let pole: HTMLTextAreaElement
   const ponuka = $derived(navrhy(text, caste.hodnota ?? {}, polozky, vzhlad.teraz.jazyk, 8))
-  const ukazNavrhy = $derived(vPoli && ponuka.length > 0)
+  const ukazNavrhy = $derived((naPocitaci || vPoli) && ponuka.length > 0)
 
   function odosli(e?: Event) {
     e?.preventDefault()
@@ -39,6 +48,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <form
   class="netlacit"
+  class:naPocitaci
   onsubmit={odosli}
   onfocusin={() => (vPoli = true)}
   onfocusout={(e) => {
@@ -75,6 +85,14 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  .naPocitaci {
+    flex-direction: column-reverse;
+  }
+  .naPocitaci .navrhy {
+    flex-wrap: wrap;
+    max-height: 50px;
+    overflow: hidden;
   }
   .pole-pridat {
     display: flex;

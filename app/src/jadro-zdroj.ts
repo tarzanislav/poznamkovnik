@@ -6,11 +6,13 @@
 
 import type { OtvorJadro } from '@poznamkovnik/jadro'
 import { otvorNahradu } from '@poznamkovnik/jadro/nahrada'
+import { pripravLoro } from './lib/loro'
 
 /** `true` = dáta sú len v pamäti. Nápis sa z tejto hodnoty riadi sám, vypnúť zvlášť sa nedá. */
 export const UKAZKA: boolean = true
 
-export const otvorJadro: OtvorJadro = ({ platforma, nazovZariadenia }) => {
+export const otvorJadro: OtvorJadro = async ({ platforma, nazovZariadenia }) => {
+  await pripravLoro()
   // Adresa ?ukazka=prazdne alebo ?ukazka=uz_otvorene ukáže prvé spustenie, resp. druhé okno.
   const co = new URLSearchParams(location.search).get('ukazka')
   const zaciatok = co === 'prazdne' || co === 'uz_otvorene' ? co : 'ukazka'

@@ -404,6 +404,8 @@ export const sk = {
     nova: 'Je tu nová verzia',
     obnovit: 'Použiť',
     uklada: 'Ukladá sa rozpísané…',
+    povolenie: 'Povoľ Poznámkovníku inštaláciu a skús to znova. Potom môžeš povolenie vypnúť.',
+    nepodarilaSa: 'Nová verzia sa nenainštalovala. Skús to neskôr, zatiaľ všetko funguje ďalej.',
   },
 
   nastavenia: {

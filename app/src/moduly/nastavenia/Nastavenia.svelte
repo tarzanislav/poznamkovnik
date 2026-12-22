@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
   import { jadro, skus } from '../../lib/app.svelte'
+  import { sleduj } from '../../lib/sleduj.svelte'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
   import { FARBY, JAZYKY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
@@ -10,6 +11,7 @@
   import Segment from '../../prvky/Segment.svelte'
   import { cs } from '../../texty/cs'
   import { sk } from '../../texty/sk'
+  import ZachrannyKod from '../rodina/ZachrannyKod.svelte'
   import Licencie from './Licencie.svelte'
   import NaPlochu from './NaPlochu.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
@@ -20,7 +22,8 @@
   const NAZVY_JAZYKOV = { sk: sk.nazovJazyka, cs: cs.nazovJazyka }
   const meno = $props.id()
 
-  let okno = $state<'licencie' | 'zmazanie' | 'plocha'>()
+  let okno = $state<'licencie' | 'zmazanie' | 'plocha' | 'kod'>()
+  const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
   let pripravuje = $state(false)
   let instalacia = $state(platforma.instalacia())
   let vyberSuboru: HTMLInputElement
@@ -105,6 +108,11 @@
     <h2 id="{meno}-data">{txt().nastavenia.data}</h2>
     <ul class="harok s-okrajom">
       <li>
+        <button class="riadok" onclick={() => (okno = 'kod')}>
+          <Ikona meno="kluc" /><span class="obsah stlpec"><b>{txt().rodina.kodNadpis}</b><span class="male" class:tlmene={odlozeny.hodnota} class:neodlozeny={!odlozeny.hodnota}>{odlozeny.hodnota ? txt().rodina.kodOdlozeny : txt().rodina.kodNeodlozeny}</span></span>
+        </button>
+      </li>
+      <li>
         <button class="riadok" disabled={pripravuje} onclick={exportuj}>
           <Ikona meno="ulozit" /><span class="obsah stlpec"><b>{pripravuje ? txt().nastavenia.exportPripravuje : txt().nastavenia.export}</b><span class="male tlmene">{txt().nastavenia.exportText}</span></span>
         </button>
@@ -133,6 +141,7 @@
   </section>
 </div>
 
+{#if okno === 'kod'}<ZachrannyKod zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'zmazanie'}<ZmazanieUctu {exportuj} zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'plocha'}<NaPlochu zavri={() => (okno = undefined)} />{/if}
@@ -228,6 +237,10 @@
   }
   b {
     font-weight: 650;
+  }
+  .neodlozeny {
+    color: var(--pozor);
+    font-weight: 600;
   }
   .zmazat b,
   .zmazat :global(> svg) {

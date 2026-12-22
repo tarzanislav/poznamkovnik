@@ -23,8 +23,8 @@
   import OknoStitkov from './OknoStitkov.svelte'
 
   let {
-    id,
-    nova,
+    id: idZAdresy,
+    nova: novaZAdresy,
     zosity,
     stitky,
     dozadu,
@@ -38,11 +38,16 @@
     zmaz: (p: Poznamka) => void
   } = $props()
 
-  // Poznámka môže byť moja alebo rodinná; komponent sa pri inom id vytvorí nanovo.
+  // Komponent patrí jednej poznámke a pri inej vznikne nový. Vlastnosti sa však pri odchode už čítajú
+  // z novej adresy, preto si id odložíme – inak by sa pri zatváraní pracovalo s cudzou poznámkou.
+  // svelte-ignore state_referenced_locally
+  const id = idZAdresy
+  // svelte-ignore state_referenced_locally
+  const nova = novaZAdresy
+
+  // Poznámka môže byť moja alebo rodinná.
   const priestory = sleduj(() => jadro().priestory)
-  // svelte-ignore state_referenced_locally
   const moja = sleduj<Poznamka | undefined>(() => priestory.hodnota?.[0]?.poznamky.jedna(id))
-  // svelte-ignore state_referenced_locally
   const ina = sleduj<Poznamka | undefined>(() => priestory.hodnota?.[1]?.poznamky.jedna(id))
   const poznamka = $derived(moja.hodnota ?? ina.hodnota)
   const hladaSa = $derived(!poznamka && !(moja.nacitane && ina.nacitane))
@@ -115,7 +120,7 @@
     const p = untrack(() => poznamka)
     const kniha = untrack(() => kde)
     // Nová poznámka, do ktorej nič nepribudlo, po sebe nenechá prázdny riadok.
-    if (untrack(() => nova) && p && kniha && !p.zmazane && !nazov.trim() && p.prilohy.length === 0) {
+    if (nova && p && kniha && !p.zmazane && !nazov.trim() && p.prilohy.length === 0) {
       void kniha.text(id).then((t) => (t.trim() ? undefined : kniha.zmaz(id))).catch(() => {})
     }
   })

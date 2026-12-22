@@ -141,7 +141,7 @@
         {/if}
       {/if}
 
-      {#if !dotaz}<PripomienkaKodu />{/if}
+      {#if !dotaz && poznamky.hodnota.length > 0}<PripomienkaKodu />{/if}
 
       {#if zoznam.length > 0}
         <div class="harok s-okrajom">

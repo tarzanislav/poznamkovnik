@@ -15,6 +15,7 @@
 </script>
 
 <script lang="ts">
+  import { otvorVrstvu } from '../lib/cesta.svelte'
   import Ikona from './Ikona.svelte'
 
   let {
@@ -34,7 +35,11 @@
       if (!obal.contains(e.target as Node)) otvorene = false
     }
     document.addEventListener('pointerdown', klik)
-    return () => document.removeEventListener('pointerdown', klik)
+    const zrusVrstvu = otvorVrstvu(() => (otvorene = false))
+    return () => {
+      zrusVrstvu()
+      document.removeEventListener('pointerdown', klik)
+    }
   })
 
   function klaves(e: KeyboardEvent) {

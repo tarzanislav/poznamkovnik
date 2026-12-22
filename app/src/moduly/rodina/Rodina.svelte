@@ -4,6 +4,7 @@
   import type { Clen, Zariadenie } from '@poznamkovnik/jadro'
   import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
+  import { vymen } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznamChybu } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -36,9 +37,11 @@
   let clen = $state.raw<Clen>()
   let zariadenie = $state.raw<Zariadenie>()
 
-  // Odkaz #/rodina/kod otvorí rovno záchranný kód.
+  // Odkaz #/rodina/kod otvorí rovno záchranný kód; adresa sa hneď zmení, aby sa okno neotváralo znova.
   $effect(() => {
-    if (casti[0] === 'kod') okno = 'kod'
+    if (casti[0] !== 'kod') return
+    okno = 'kod'
+    vymen('rodina')
   })
 
   const ikonaZariadenia = (z: Zariadenie): MenoIkony => (z.platforma === 'windows' || /Windows|Mac|Linux|Chromebook/.test(z.nazov) ? 'pocitac' : 'telefon')

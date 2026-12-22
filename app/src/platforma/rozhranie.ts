@@ -62,4 +62,9 @@ export interface ObalPlatformy {
   priNovejVerzii(volaj: () => void): () => void
   /** Prejde na čakajúcu verziu; volaj až po uložení rozpísaného. */
   prejdiNaNovuVerziu(): Promise<void>
+  /** Koľko z novej verzie sa už stiahlo (0–1). Má ju len obal, ktorý sťahuje celý súbor. */
+  priPostupeAktualizacie?(volaj: (podiel: number) => void): () => void
+
+  /** Text, ktorý človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
+  priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string }) => void): () => void
 }
