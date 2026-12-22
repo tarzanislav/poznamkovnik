@@ -8,6 +8,8 @@
 
 **Spojený celok funguje.** Posledný celý beh (commit `371d6c6`, 22. 12. o 21:47) prešiel v 18 z 18 častí, 139 overených viet. Časť e2 s tisíc poznámkami bežala zvlášť o hodinu skôr a prešla tiež. Cestou sa našlo 17 chýb a medzier, z toho 5 vážnych; všetky sú opravené a skúška, ktorá ich našla, ostala.
 
+**Doplnenie z 22. 12. večer (commit `7acb6f6`):** prešlo 22 z 22 častí vrátane e2, 174 overených viet. Pribudli časti c3, e3 a g2 (tabuľka nižšie).
+
 Neskúšalo sa nič na skutočnom telefóne ani na skutočnom Cloudflare. Čo z toho vyplýva, je v časti „Čo sa tu skúsiť nedá“.
 
 ## Ako sa skúšalo
@@ -25,10 +27,13 @@ Neskúšalo sa nič na skutočnom telefóne ani na skutočnom Cloudflare. Čo z 
 | a | prvé spustenie, zatvorenie, násilné ukončenie, otvorenie bez internetu, druhá karta | prešlo |
 | b, b2, b3 | párovanie oboma smermi, zlý kód raz a trikrát, vypršaný kód, kód na iný úkon, dve zariadenia na jeden kód, zariadenie s vlastnými poznámkami | prešlo |
 | c, c2 | rodina s dospelým a dieťaťom, spoločná poznámka, poznámka len pre dospelých, vstup s vlastnými poznámkami, odchod s kópiou, zrušenie rodiny | prešlo; dieťa z radu dospelých nedostalo zo siete nič, ani Id |
+| c3 | spoločné zariadenie rodiny: pridanie oboma smermi, čo na ňom je, zápis z neho, odobratie, odpojenie a vymazanie | prešlo; z vecí pre dospelých na ňom nie je ani Id a po vymazaní neostane poznámka ani kľúč |
 | d | nákup dvoch ľudí naraz a bez internetu, jeden telefón medzitým násilne ukončený | prešlo; nič sa nestratilo ani nezdvojilo |
 | e, e2 | písanie do tej istej poznámky aj riadka, názov zmenený naraz, 190 kB poznámka, 1 000 poznámok | prešlo |
+| e3 | prvé hľadanie v 1 000 poznámkach hneď po otvorení a po 20 s pokoja | prešlo; názvy sú hneď, priebeh vidno, písmená sa nestrácajú |
 | f, f2 | päť pretrhnutí uprostred odosielania, hluché spojenie, šesť zabití počas písania, uspanie, pád a strata servera, denný limit a pokračovanie po polnoci | prešlo; zabitie nestálo ani písmeno |
 | g | obnova záchranným kódom, zlý kód, odpojenie strateného zariadenia | prešlo; v odpojenom zariadení neostala poznámka ani kľúč |
+| g2 | nový záchranný kód: bez internetu, výmena, starý kód, druhé zariadenie, prerušenie uprostred výmeny | prešlo; starý kód účet neotvorí, nový áno |
 | h, h2 | odobratie člena, výmena kľúčov, člen bez internetu počas výmeny | prešlo; odobratý nové veci nedostal |
 | i | export, dovoz, druhý dovoz, cudzí súbor, zmazanie účtu tu, na serveri aj na druhom zariadení | prešlo; na serveri ostal len podpísaný dôkaz o zmazaní |
 | j | nová verzia pri rozpísanej poznámke, potom otvorenie bez internetu | prešlo |
@@ -87,9 +92,7 @@ Prvá obrazovka na Loro nečaká, sťahuje sa na pozadí.
 ## Čo ostáva
 
 - **Náhodný test zbiehania S2** (test jadra, nie táto skúšobňa) večer niekoľkokrát zlyhal, raz aj na GitHube (`22eaee1`). Autor jadra našiel chybu v modeli testu a jednu stratenú správu v skúšobnej sieti. Na novších commitoch `5389f75` a `1b57a5b` na GitHube prešiel. Poistka proti stratenej správe (`c4b8121`) v čase tohto zápisu ešte nebola vo vetve `vyvoj`; po jej začlenení treba skúšky pustiť znova.
-- **Prvé hľadanie** po otvorení číta všetky poznámky zo zariadenia. Pri stovke poznámok je to zlomok sekundy, pri tisícke pár sekúnd bez viditeľného priebehu.
-- **Nový záchranný kód** jadro vydať vie, obrazovka to neponúka. Kto kód stratí alebo ho niekto uvidí, nemá ho ako vymeniť.
-- **Spoločné zariadenie rodiny** (tablet v kuchyni) jadro pozná, obrazovka ho zatiaľ neponúka.
+- **Prvé hľadanie** v tisícke poznámok hneď po otvorení ešte na chvíľu zdrží obrazovku (0,3 až 0,5 s na zaťaženom stroji, po úprave zoznamu; predtým 0,7 až 0,9 s). Napísané písmená sa nestratia.
 - Plné miesto na serveri a priveľa členov sa skúšali len testami jadra a servera, nie cez obrazovku.
 
 ## Čo sa tu skúsiť nedá

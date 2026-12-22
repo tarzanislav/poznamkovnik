@@ -827,11 +827,12 @@ def skuska_e3(s: Skuska) -> None:
     for znak in slovo:
         a.s.keyboard.type(znak)
         a.s.wait_for_timeout(60)
+    napisane = a.s.evaluate("performance.now() - merania.zaciatok")
     s.zmeraj("napísanie 9 písmen počas prvého hľadania (aj s prestávkami 9 × 60 ms)", time.monotonic() - t)
     s.over(pole.input_value() == slovo, "v poli je všetko, čo sa napísalo")
     cakaj(lambda: a.s.evaluate("merania.koniec > 0"), "koniec prvého hľadania", 60)
     m = a.s.evaluate("merania")
-    s.zmeraj("prvé zvýraznené výsledky od prvého písmena", m["prve"] / 1000)
+    s.zmeraj("prvé výsledky po poslednom písmene", (m["prve"] - napisane) / 1000)
     s.zmeraj("celé prvé hľadanie od prvého písmena", m["koniec"] / 1000)
     s.zmeraj("najdlhšie zdržanie obrazovky", max(m["dlhe"], default=0) / 1000)
     s.over(0 < m["prve"] < m["koniec"], "výsledky z názvov sú skôr než koniec čítania a priebeh bolo vidno")
