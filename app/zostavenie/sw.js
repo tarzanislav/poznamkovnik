@@ -12,6 +12,8 @@ const SUBORY = __SUBORY_SW__
 const NA_VYZIADANIE = __NA_VYZIADANIE_SW__
 const PREDPONA = 'poznamkovnik-'
 const ZASOBAREN = PREDPONA + VERZIA
+/** Súbory s odtlačkom v názve sa nikdy nemenia; čo už prehliadač stiahol, sa nesťahuje druhý raz. */
+const JE_NEMENNY = /^\/assets\//
 
 self.addEventListener('install', (udalost) => {
   udalost.waitUntil(
@@ -20,7 +22,7 @@ self.addEventListener('install', (udalost) => {
       const vyziadane = []
       for (const s of NA_VYZIADANIE) if (await caches.match(s)) vyziadane.push(s)
       const z = await caches.open(ZASOBAREN)
-      await z.addAll([...SUBORY, ...vyziadane].map((s) => new Request(s, { cache: 'reload' })))
+      await z.addAll([...SUBORY, ...vyziadane].map((s) => new Request(s, { cache: JE_NEMENNY.test(s) ? 'default' : 'reload' })))
     })(),
   )
 })

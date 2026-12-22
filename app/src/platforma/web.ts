@@ -2,6 +2,7 @@
 // Platforma: prehliadač a webová aplikácia na ploche iPhonu alebo Androidu.
 
 import { uschovaWeb } from '@poznamkovnik/jadro'
+import { pripravLoro } from '../lib/loro'
 import type { Instalacia, ObalPlatformy, VysledokUkonu } from './rozhranie'
 
 /** Okno Chromu s ponukou inštalácie; v typoch prehliadača chýba. */
@@ -78,8 +79,10 @@ export function webovaPlatforma(): ObalPlatformy {
     priNovej.forEach((f) => f())
   }
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    navigator.serviceWorker
-      .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+    // Pri prvom otvorení má prednosť to, na čo človek čaká; kópia na použitie bez internetu až potom.
+    Promise.race([pripravLoro(), new Promise((s) => setTimeout(s, 20_000))])
+      .catch(() => {})
+      .then(() => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }))
       .then((r) => {
         registracia = r
         if (r.waiting && navigator.serviceWorker.controller) ohlasNovu()
