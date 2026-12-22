@@ -69,8 +69,8 @@ const NASOBOK_REZERVY = { zmena: 0, nahrobok: 1, riadenie: 2 } as const
 type Zapis = keyof typeof NASOBOK_REZERVY
 /** Prihlásené spojenia jedného priestoru. */
 const SPOJENI_NAJVIAC = 100
-/** Neprihlásené majú vlastný strop: nech ich je koľkokoľvek, členovi miesto nevezmú. */
-const NEPRIHLASENYCH_NAJVIAC = 20
+/** Neprihlásené majú vlastný strop: nech ich je koľkokoľvek, členovi miesto nevezmú. Celá rodina sa doň zmestí naraz. */
+const NEPRIHLASENYCH_NAJVIAC = 32
 const ZARIADENI_NA_UCET = 100
 const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200

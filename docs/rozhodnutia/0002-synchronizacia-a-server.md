@@ -78,7 +78,7 @@ Fronta balíkov neexistuje. O tom, čo treba poslať, rozhodujú dve polia pri d
 
 Postup: po spojení a potom po uplynutí zberného času jadro pre každý špinavý dokument vyrobí obálku z `export({ mode: "update", from: odoslane })` a pošle `posli { cislo, okruh, prilohy? } + obálky` (spolu do 4 MB). Pri obálke druhu 3 nesie hlavička `prilohy: { dok: [Id príloh] }`; server si ich uloží k náhrobku, lebo do šifrovaného textu nevidí (P4).
 
-**Ktorým kľúčom (P1):** klient šifruje **vždy najvyššou epochou okruhu, ku ktorej má overený balík kľúča** (0003 §7.1). Ak server vo `vitaj` hlási nižšiu epochu, klient do okruhu **nič neodošle**, stav je `chyba` a udalosť `podozrivy_server`; zariadenie hlavného účtu chýbajúce záznamy reťaze a balíky epoch nahrá znova. Ak server hlási vyššiu, klient si vyžiada kľúč a dovtedy neposiela.
+**Ktorým kľúčom (P1):** klient šifruje **vždy najvyššou epochou okruhu, ku ktorej má overený balík kľúča**, a len vtedy, keď ten kľúč vznikol po poslednom odobratí v okruhu; inak čaká na nový (0003 §7.1). Ak server vo `vitaj` hlási nižšiu epochu, klient do okruhu **nič neodošle**, stav je `chyba` a udalosť `podozrivy_server`; zariadenie hlavného účtu chýbajúce záznamy reťaze a balíky epoch nahrá znova. Ak server hlási vyššiu, klient si vyžiada kľúč a dovtedy neposiela.
 
 Okrem zmien posiela klient aj náhrobky odvodené zo stavu dokumentu (0001 §8, P3); netreba na ne frontu. Server každej obálke pridelí `por`, uloží ju ako jeden riadok a odpovie
 
@@ -232,7 +232,7 @@ Strop: **300 účtov** (ľudí). Jednotka všetkých kvót je účet.
 | **zapísané riadky jedného priestoru za deň** | súkromný 5 000, rodina 10 000 | jeden účet s jednou rodinou minie najviac pätinu denného rozpočtu; potom `preplnene` do polnoci UTC | `Priestor`, v `meta` |
 | náhrobky nad plnou kvótou | 500 kB na priestor spolu | tisíce zmazaných vecí; potom `plny` | `Priestor` |
 | balíky kľúčov | členovia × epochy | platný balík sa druhý raz nezapisuje | `Priestor` |
-| neprihlásené spojenia jedného priestoru | 20 | nové vytlačí najstaršie čakajúce; prihlásených (najviac 100) sa to netýka | `Priestor` |
+| neprihlásené spojenia jedného priestoru | 32 | nové vytlačí najstaršie čakajúce; prihlásených (najviac 100) sa to netýka | `Priestor` |
 | nové spojenia jedného zariadenia | 30 za hodinu a 200 za deň; potom klient do ďalšej hodiny alebo dňa pracuje offline | 300 účtov × 2 zariadenia × 200 = 120 000 by limit prekročilo, bežne je ich 40 na účet (§10); strop chráni pred jedným pokazeným zariadením, nie pred všetkými naraz | klient (počítadlo v `miestne`); `Priestor` pri prekročení vráti `pomalsie { skus_po }` |
 | členovia rodiny | 12 | | `Priestor` |
 | živé účty | 300; rovnaký strop platí zvlášť pre rodiny (premenná `UCTY_MAX`). Ráta sa priestor, ktorý za posledných 90 dní ohlásil zápisy, a čerstvo založený dva dni. | Účet vzniká pri prvom spustení na každom zariadení, aj keď sa hneď potom spáruje s iným; 300 účtov je preto asi 100 až 150 ľudí. | `brana` |
