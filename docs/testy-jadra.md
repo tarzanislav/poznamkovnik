@@ -8,6 +8,7 @@ Tieto testy chránia dáta. Všetko ostatné (rýchlosti, pokrytie, snímky obra
 
 Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra neexistuje) alebo `hotovy` (je v kóde a prechádza). Stav sa mení v tomto súbore v tej istej žiadosti, ktorá test pridá.
 
+- **Názov testu** sa začína číslom z tohto súboru (`S19 …`). Test, ktorý overuje len serverovú časť riadku, má za číslom `(server)` a na stav `hotovy` sám nestačí.
 - **Zlúčenie do `main`:** všetky testy v stave `hotovy` musia prejsť a **žiadny sa nesmie vrátiť z `hotovy` na `caka`**. Kontrola v CI porovná tento súbor s cieľovou vetvou a spustí testy podľa čísla v ich názve (`K1`, `S21`…); `hotovy` test, ktorý v kóde chýba, je chyba.
 - **Brána:** všetky testy danej brány sú `hotovy`.
 - **Vydanie:** všetky testy sú `hotovy` okrem výslovne odložených: S7 pri prvom vydaní (niet predošlej verzie); V4, S28, S32 a druhá časť V5 (zapnutie), kým sú prílohy na serveri vypnuté.
@@ -23,7 +24,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 
 ## Ako testy bežia
 
-Vitest; klient s `fake-indexeddb` a náhradou `navigator.locks`, server v `@cloudflare/vitest-pool-workers`. „Zariadenie“ je jedna inštancia jadra s vlastnou databázou a úschovou v pamäti. Testovacia sieť vie správy **zdržať, zahodiť, zdvojiť, preusporiadať, pozmeniť a prerušiť spojenie**; „útočník na serveri“ je testovací server, ktorý navyše posiela ľubovoľné správy. Náhoda má pevné semienko, ktoré sa pri zlyhaní vypíše.
+Vitest; klient s `fake-indexeddb` a náhradou `navigator.locks`, server je skutočný Worker v miestnom workerd cez Miniflare (`spustiSkusobnyServer()` z `@poznamkovnik/server/skusobny`; balík `@cloudflare/vitest-pool-workers` nepodporuje vitest 5). Miestny workerd nepozná jurisdikcie, preto ju overuje až skúšobný program v Cloudflare. „Zariadenie“ je jedna inštancia jadra s vlastnou databázou a úschovou v pamäti. Testovacia sieť vie správy **zdržať, zahodiť, zdvojiť, preusporiadať, pozmeniť a prerušiť spojenie**; „útočník na serveri“ je testovací server, ktorý navyše posiela ľubovoľné správy. Náhoda má pevné semienko, ktoré sa pri zlyhaní vypíše.
 
 `stav(Z)` = kanonický JSON všetkých dokumentov zariadenia a jeho SHA-256.
 
@@ -116,7 +117,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | P10 | Prvé spustenie offline, 10 zmien, potom online. | Účet vznikne bez siete; po pripojení všetko odíde. | | caka |
 | P11 | **Zablokovanie s dôkazom:** A zablokuje B. B sa pripojí. | B overí výrok, zmaže databázu aj úschovu, udalosť `zablokovane`. | B3 | caka |
 | P12 | **Zablokovanie bez dôkazu:** útočník na serveri pošle všetkým `zablokovane` (a) bez výroku; (b) s výrokom podpísaným inou identitou; (c) s platným výrokom pre **iné** zariadenie. To isté `zmazany` pre každý dokument a `zmazany_priestor` bez platného výroku. | Žiadne zariadenie nič nezmaže; `stav` sa nezmenil; úschova je neporušená; stav synchronizácie `chyba`; udalosť `podozrivy_server`. | B3 | caka |
-| P13 | Klient s inou identitou skúsi `zaloz` súkromného priestoru s cudzím Id. | Server odmietne. | | caka |
+| P13 | Klient s inou identitou skúsi `zaloz` súkromného priestoru s cudzím Id. | Server odmietne. | | hotovy |
 | P14 | **Zariadenie s existujúcim účtom:** počítač má účet s 5 poznámkami (nie je v rodine) a nasníma QR telefónu ako „moje“. Druhý prípad: účet je v rodine. | Prvý: po spárovaní je 5 poznámok v cieľovom účte na oboch zariadeniach; udalosť `ucet_zmeneny`; starý `koren` je v úschove ako `stary_ucet`. Druhý: `bez_prava`, nič sa nezmenilo. | O2 | caka |
 | P15 | **Zariadenie s účtom ako prijímajúca strana:** počítač s 5 poznámkami nasníma cudzí QR na obrazovke „Pripojiť toto zariadenie“ a (a) potvrdí bez opísania; (b) opíše zle; (c) zvolí `bezZlucenia`; (d) opíše správne druhých 6 číslic. Ďalej: obe strany ohlásia rolu „odovzdáva“ aj obe „prijíma“. | (a), (b): žiadna poznámka neopustila zariadenie (overené v zachytenej sieti a v cieľovom účte). (c): pripojí sa bez kopírovania, starý `koren` je v úschove. (d): ako P14. Rovnaké roly: `neplatne`. | P2 | caka |
 | P16 | **Zlúčenie účtov s odvodenými dokumentmi:** oba účty majú pripomienky, predvolené aj vlastné zošity, predvolený nákupný zoznam s položkami a nastavenia; jeden má rozhranie po slovensky, druhý po česky. | V cieli je **jeden** dokument `pripomienky` so záznamami oboch; predvolené zošity sú **raz**, vlastné zošity oboch; **jeden** predvolený zoznam s položkami oboch; dokument `ucet` cieľa je nezmenený. | P6 | caka |
@@ -127,7 +128,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | --- | --- | --- | --- | --- |
 | R1 | Hlavný účet založí rodinu; dospelý, dieťa a spoločné zariadenie vstúpia QR kódom. | Rovnaký `stav` okruhu `vsetci`; dospelý vidí aj `dospeli`. | | caka |
 | R2 | Dospelý vytvorí rozpočet a zápis v `zdravie`. | Dieťa a spoločné zariadenie: žiadny dokument, kľúč ani semienko okruhu `dospeli`; sieť im nedoručila žiadnu obálku okruhu 1; `zdravie.obmedzenia` je `undefined`. | | caka |
-| R3 | Dieťa (upravený klient) pošle obálku okruhu 1; `daj { okruh: 1 }`; `daj_kluce` pre `dospeli`. | Server všetko odmietne `bez_prava`. | | caka |
+| R3 | Dieťa (upravený klient) pošle obálku okruhu 1; `daj { okruh: 1 }`; `daj_kluce` pre `dospeli`. | Server všetko odmietne `bez_prava`. | | hotovy |
 | R4 | **Vrátenie starej roly:** C bol `dospely`, hlavný účet ho znížil na `dieta`. C (upravený klient, aj s pomocou útočníka na serveri) skúsi: (a) poslať svoj **starý platný** záznam `pridaj … dospely` ako nový záznam reťaze; (b) ponúknuť klientom reťaz skrátenú pred znížením; (c) zapísať si rolu do dokumentu `clenovia`. Potom hlavný účet vymení kľúč. | (a) server aj klienti odmietnu (zlé `n` a odtlačok); (b) klienti, ktorí zníženie videli, odmietnu a nezabalia nič; (c) nemá žiadny účinok. C nedostane kľúč `dospeli`. | B2 | caka |
 | R5 | **Podvrhnutý člen:** útočník na serveri pridá do reťaze záznam bez platného podpisu a oznámi nového člena. Hlavný účet vymení kľúč. | Záznam klienti odmietnu, udalosť `podozrivy_server`, žiadny balík kľúča pre cudziu identitu. | B2 | caka |
 | R6 | **Odobratie:** hlavný účet odoberie dospelého C; A zapíše poznámku. | Epocha oboch okruhov +1; C novú obálku neotvorí ani keby ju dostal; C má `odobrali_ma`. | | caka |
@@ -152,19 +153,19 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
-| V1 | `ahoj` s osvedčením nečlena; cudzí podpis výzvy; výzva z iného spojenia. | Odmietnuté, žiadne dáta. | | caka |
+| V1 | `ahoj` s osvedčením nečlena; cudzí podpis výzvy; výzva z iného spojenia. | Odmietnuté, žiadne dáta. | | hotovy |
 | V2 | Obálka s podpisom iného zariadenia; s Id iného priestoru. | Server odmietne prvé; druhé neotvorí žiadny klient. | | caka |
-| V3 | Kvóty: obálka 4,1 MB; 121. obálka za minútu; príloha 1,1 MB; 13. člen; priestor nad kvótu zmien; 301. účet. **Pri plnej kvóte pošli náhrobok.** | Každé odmietnuté správnym kódom; náhrobok prijatý. | O6 | caka |
+| V3 | Kvóty: obálka 4,1 MB; 121. obálka za minútu; príloha 1,1 MB; 13. člen; priestor nad kvótu zmien; 301. účet. **Pri plnej kvóte pošli náhrobok.** | Každé odmietnuté správnym kódom; náhrobok prijatý. | O6 | hotovy |
 | V4 | Príloha (server ju prijíma): nahraj, stiahni z iného zariadenia; nesediace `id`; účet mimo priestoru. | Obsah sa zhoduje; ostatné odmietnuté. | | caka |
 | V5 | **Prílohy vypnuté na serveri:** A pridá fotku do poznámky. Potom server prílohy zapne. | A: fotka viditeľná, `nahrate = false`, `originalTu = true`, žiadny pokus o `PUT`. B: náhľad, `originalTu = false`, `obsah()` vráti `undefined`. Po zapnutí A fotku nahrá sám a B ju otvorí. | | caka |
-| V6 | Hibernácia: po novom vytvorení triedy objektu príde obálka od A. | B ju dostane; rola a zariadenie sú z prílohy spojenia. | | caka |
-| V7 | **Počet zápisov:** scenár „deň účtu“ z 0002 §10; počítadlo `rowsWritten`. | Najviac 1,5-násobok odhadu; **jedna obálka = jeden zapísaný riadok**; test vypíše čísla. | O7 | caka |
-| V8 | `zmaz_priestor` s platným a s neplatným výrokom. | Platný: objekt má len výrok, R2 žiadne prílohy, záchranná záloha je preč. Neplatný: nič sa nezmazalo. | O3 | caka |
+| V6 | Hibernácia: po novom vytvorení triedy objektu príde obálka od A. | B ju dostane; rola a zariadenie sú z prílohy spojenia. | | hotovy |
+| V7 | **Počet zápisov:** scenár „deň účtu“ z 0002 §10; počítadlo `rowsWritten`. | Najviac 1,5-násobok odhadu; **jedna obálka = jeden zapísaný riadok**; test vypíše čísla. | O7 | hotovy |
+| V8 | `zmaz_priestor` s platným a s neplatným výrokom. | Platný: objekt má len výrok, R2 žiadne prílohy; záchranná záloha je po samostatnom podpísanom zápise preč. Neplatný: nič sa nezmazalo. | O3 | hotovy |
 | V9 | Tiché spojenie: 10 minút len `ping` každých 60 s. | Objekt sa neprebudil (žiadna požiadavka objektu); bez `pong` klient do 10 s otvorí nové spojenie. | O8 | caka |
 | V10 | Nemenné hodnoty: nastavenie Tauri, manifest webovej aplikácie, `wrangler.jsonc`, mená databáz a zámku v kóde, `allowBackup` proti `docs/nemenne-hodnoty.md`; väzba na R2 sa nevolá `PRILOHY`. | Zhodujú sa; zmena test zhodí. | O10, O11 | caka |
 | V11 | Limit za minútu: klient pošle 300 obálok naraz (zlúčenie účtu). | Server vráti `pomalsie { skus_po }`; klient počká a všetkých 300 dorazí bez zásahu. | – | caka |
-| V13 | **Denný rozpočet riadkov:** `brana` má hranicu nastavenú na 1 000; priestory zapíšu 1 500 obálok. | Po prekročení hranice (s presnosťou 200 riadkov na priestor) `posli` vracia `preplnene { skus_po }` s polnocou UTC; náhrobok server prijme; po zmene dňa `posli` prechádza. | – | caka |
-| V12 | Súbeh na serveri: 200 obálok starej epochy a správa `epocha` naraz. | Žiadna obálka starej epochy nemá `por` vyššie než prvá obálka novej epochy. | P1 | caka |
+| V13 | **Denný rozpočet riadkov:** `brana` má hranicu nastavenú na 1 000; priestory zapíšu 1 500 obálok. | Po prekročení hranice (s presnosťou 200 riadkov na priestor) `posli` vracia `preplnene { skus_po }` s polnocou UTC; náhrobok server prijme; po zmene dňa `posli` prechádza. | – | hotovy |
+| V12 | Súbeh na serveri: 200 obálok starej epochy a správa `epocha` naraz. | Žiadna obálka starej epochy nemá `por` vyššie než prvá obálka novej epochy. | P1 | hotovy |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 

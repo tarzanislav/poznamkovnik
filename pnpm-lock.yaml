@@ -26,6 +26,9 @@ importers:
       '@poznamkovnik/jadro':
         specifier: workspace:*
         version: link:../packages/jadro
+      '@tauri-apps/api':
+        specifier: 2.13.0
+        version: 2.13.0
       loro-crdt:
         specifier: 1.21.1
         version: 1.21.1
@@ -96,6 +99,18 @@ importers:
         specifier: workspace:*
         version: link:../packages/protokol
     devDependencies:
+      '@cloudflare/workers-types':
+        specifier: 5.20261208.1
+        version: 5.20261208.1
+      '@types/node':
+        specifier: 26.6.12
+        version: 26.6.12
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      miniflare:
+        specifier: 5.20261208.1
+        version: 5.20261208.1(@types/node@26.6.12)
       wrangler:
         specifier: 4.173.1
         version: 4.173.1(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)))
@@ -654,6 +669,9 @@ packages:
     peerDependencies:
       svelte: ^5.46.4
       vite: ^8.0.0-beta.7 || ^8.0.0
+
+  '@tauri-apps/api@2.13.0':
+    resolution: {integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -1670,6 +1688,8 @@ snapshots:
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)
       vitefu: 1.1.4(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
 
+  '@tauri-apps/api@2.13.0': {}
+
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -1681,7 +1701,7 @@ snapshots:
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 26.6.12
       form-data: 4.0.7
 
   '@types/node@18.19.130':
