@@ -9,10 +9,11 @@
   import { cesta, chod } from './lib/cesta.svelte'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
-  import { pripojVzhlad, txt } from './lib/vzhlad.svelte'
+  import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
   import { najdiModul } from './moduly/register'
   import { platforma } from './platforma'
   import Ikona from './prvky/Ikona.svelte'
+  import Motiv from './prvky/Motiv.svelte'
   import Prazdne from './prvky/Prazdne.svelte'
   import Toasty from './prvky/Toasty.svelte'
   import PrveSpustenie from './start/PrveSpustenie.svelte'
@@ -142,6 +143,8 @@
 </script>
 
 <svelte:window onkeydown={klaves} />
+
+{#if vzhlad.teraz.farba === 'pastel'}<Motiv />{/if}
 
 {#if UKAZKA}<p class="ukazka netlacit" role="note">{txt().spolocne.ukazka}</p>{/if}
 
