@@ -71,8 +71,8 @@ describe('rodina, roly a kľúče', () => {
     expect(a.udalost('novy_clen')).toEqual([])
   })
 
-  // R2 v tabuľke hovorí o rozpočte a zdraví, tie prídu neskôr; vlastnosť okruhu sa dá overiť už na poznámkach.
-  test('dieťa a spoločné zariadenie nemajú z okruhu dospelých nič', async () => {
+  // Rozpočet a zdravie prídu neskôr; vlastnosť okruhu sa dá overiť už na poznámkach.
+  test('R2 (časť) dieťa a spoločné zariadenie nemajú z okruhu dospelých nič', async () => {
     const { s, a, b, d, t, r } = await rodina({ b: 'dospely', d: 'dieta', t: 'zariadenie' })
     const p = await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'prekvapenie', text: 'bicykel' }, { okruh: 'dospeli' }))
     await zosynchronizovane(a, b, d, t)
@@ -443,8 +443,8 @@ describe('rodina, roly a kľúče', () => {
     expect(await mena(a)).toEqual(['dospelým', 'spoločná'])
   })
 
-  // R15 v tabuľke hovorí o pripomienke, tá príde neskôr; rovnaké pravidlo platí pre zoznam.
-  test('pridelenie zoznamu', async () => {
+  // Pripomienky prídu neskôr; rovnaké pravidlo platí pre zoznam.
+  test('R15 (časť) pridelenie zoznamu', async () => {
     const { a, b, c } = await rodina({ b: 'dospely', c: 'dospely' })
     const l = await pockaj(rodinny(a).zoznamy.hlavicky.pridaj({ nazov: 'Drogéria', triedenie: 'rucne' }))
     await pockaj(rodinny(a).zoznamy.hlavicky.pridel(l.id, idClena(b)))
@@ -553,6 +553,31 @@ describe('rodina, roly a kľúče', () => {
     expect(tablet.uschova.obsah.size).toBe(0)
   })
 
+  test('zmazanie účtu, ktorého potvrdenie sa stratilo, sa dá zopakovať', async () => {
+    const { s, a, b } = await rodina({ b: 'dospely' })
+    const { id } = sukromny(b).kontext
+    // Server priestor zmaže, ale spojenie spadne skôr, než odpoveď príde.
+    s.filter = (x) => (x.kto === 'b' && x.smer === 'od_servera' && x.url.endsWith(id) && s.priestor(id).vyrok !== undefined ? { data: [] } : undefined)
+    await expect(pockaj(b.jadro.ucet.zmazUcet())).rejects.toMatchObject({ kod: 'offline' })
+    expect(s.priestor(id).vyrok).toBeDefined()
+    expect(b.uschova.obsah.size).toBeGreaterThan(0)
+    s.filter = undefined
+    await posun(60_000)
+    await pockaj(b.jadro.ucet.zmazUcet())
+    expect(b.uschova.obsah.size).toBe(0)
+    expect((await pockaj(b.otvor())).stav).toBe('prazdne')
+    // To isté pri rodine s jediným členom.
+    await zosynchronizovane(a)
+    const r = rodinny(a).kontext.id
+    s.filter = (x) => (x.kto === 'A' && x.smer === 'od_servera' && x.url.endsWith(r) && s.priestor(r).vyrok !== undefined ? { data: [] } : undefined)
+    await expect(pockaj(a.jadro.rodina.zmazRodinu())).rejects.toMatchObject({ kod: 'offline' })
+    s.filter = undefined
+    await posun(60_000)
+    await pockaj(a.jadro.rodina.zmazRodinu())
+    expect(a.jadro.rodina.priestor.hodnota()).toBeUndefined()
+    expect(sukromny(a).kontext.id).toBeDefined()
+  })
+
   test('R20 člen bez kľúča ho dostane pri najbližšom spojení hlavného účtu', async () => {
     const { s, a, b, r } = await rodina({ b: 'dospely' })
     await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'pre dospelých' }, { okruh: 'dospeli' }))
@@ -621,7 +646,8 @@ describe('rodina, roly a kľúče', () => {
       if (pripad === 'odobratí') expect(videl).not.toContain('a0'.repeat(16))
       s.filter = undefined
       await dobehni()
-      s.pretrhni('A')
+      // B o obálkach poslaných mimo jadra nevie; prečíta si ich po novom spojení.
+      s.pretrhni()
       await zosynchronizovane(a, b)
       expect(s.priestor(r).epochy[1]).toBe(1)
     })
@@ -650,8 +676,8 @@ describe('rodina, roly a kľúče', () => {
     expect(() => podvrhnuta(d, { priestor: r, dok: p.id, okruh: 0, epocha: 0, kluc, druh: 3, hned: true })).toThrow()
   })
 
-  // S21 v tabuľke má aj jedálniček, alergény a recepty; časti (c) a (e) a rovnaké pravidlo nad tým, čo je v prvej verzii.
-  test('súbežné vnorené údaje ostanú obe', async () => {
+  // Jedálniček, alergény a recepty prídu neskôr; tu sú časti (c), (e) a to isté pravidlo nad tým, čo je v prvej verzii.
+  test('S21 (časť) súbežné vnorené údaje ostanú obe', async () => {
     const { a, b, r } = await rodina({ b: 'dospely' })
     const p = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'fotky' }))
     const l = rodinny(a).zoznamy.predvoleny.hodnota()

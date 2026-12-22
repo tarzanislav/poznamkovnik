@@ -3,12 +3,23 @@ import { naHex } from '@poznamkovnik/protokol'
 import { IDBFactory } from 'fake-indexeddb'
 import type { JadroImpl } from '../../src/jadro'
 import { otvorSNapojenim } from '../../src/otvor'
-import type { Jadro, Parovanie, Platforma, StavZariadenia, UdalostJadra, Zaciatok } from '../../src/rozhranie'
+import type { Jadro, MoznostiJadra, Parovanie, Platforma, StavZariadenia, UdalostJadra, Zaciatok } from '../../src/rozhranie'
 import { sha256 } from '../../src/sifrovanie/primitiva'
 import type { Soket } from '../../src/siet/spojenie'
 import { uschovaVPamati } from '../../src/ulozisko/uschova'
-import { dobehni, kym, pockaj, posun } from './cas'
-import type { ServerVPamati } from './server'
+import { dobehni, jeSkutocnyCas, kym, pockaj, posun } from './cas'
+
+/** Sieť, cez ktorú zariadenia komunikujú: server v pamäti alebo skutočný Worker. */
+export interface Siet {
+  readonly url?: string
+  soket(kto: string, url: string): Soket
+  fetch(kto: string, url: string, m?: { method?: string; body?: Uint8Array<ArrayBuffer> }): Promise<Pick<Response, 'ok' | 'status' | 'arrayBuffer'>>
+  /** Hodiny zariadení, ak majú byť iné než skutočné. */
+  hodiny?(): number
+  pretrhni(kto?: string): void
+  vypni(kto: string): void
+  zapni(kto: string): void
+}
 
 /** Náhrada `navigator.locks` jedného prehliadača. */
 class Zamky {
@@ -40,15 +51,27 @@ export class Zariadenie {
 
   constructor(
     readonly meno: string,
-    readonly server: ServerVPamati,
+    readonly server: Siet,
     readonly platforma: Platforma = 'web',
   ) {}
+
+  #moznosti(): MoznostiJadra {
+    const { hodiny } = this.server
+    return {
+      server: this.server.url ?? 'https://sync.test.invalid',
+      platforma: this.platforma,
+      verziaAplikacie: '1.0.0',
+      nazovZariadenia: this.meno,
+      uschova: this.uschova,
+      ...(hodiny === undefined ? {} : { teraz: hodiny }),
+    }
+  }
 
   otvor(): Promise<StavZariadenia> {
     const n = ++this.#instancia
     const zije = (): boolean => n === this.#instancia
     return otvorSNapojenim(
-      { server: 'https://sync.test.invalid', platforma: this.platforma, verziaAplikacie: '1.0.0', nazovZariadenia: this.meno, uschova: this.uschova },
+      this.#moznosti(),
       {
         idb: this.idb,
         zamky: this.#zamky,
@@ -61,7 +84,7 @@ export class Zariadenie {
   /** Druhé okno nad tou istou databázou. */
   druheOkno(): Promise<StavZariadenia> {
     return otvorSNapojenim(
-      { server: 'https://sync.test.invalid', platforma: this.platforma, verziaAplikacie: '1.0.0', nazovZariadenia: this.meno, uschova: this.uschova },
+      this.#moznosti(),
       { idb: this.idb, zamky: this.#zamky, otvorSoket: (url) => this.server.soket(this.meno, url), fetch: (url, m) => this.server.fetch(this.meno, url, m) },
     )
   }
@@ -148,12 +171,32 @@ export async function stav(z: Zariadenie, len?: { readonly priestor?: string; re
   return { text: zoradene, odtlacok: naHex(sha256(new TextEncoder().encode(zoradene))) }
 }
 
+/** Zariadenia, ktoré na okruh majú právo, prečítali jeho rad až po to isté miesto. */
+function rovnakoPrecitane(z: readonly Zariadenie[]): boolean {
+  const kurzory = new Map<string, Set<number>>()
+  for (const x of z) {
+    for (const c of [x.jadro.zlozkaSukromneho, x.jadro.zlozkaRodiny]) {
+      if (c === undefined) continue
+      const rola = c.stav === undefined ? 'hlavny' : c.stav.mojaRola()
+      const okruhy = c.stav === undefined || rola === 'dieta' || rola === 'zariadenie' ? ([0] as const) : ([0, 1] as const)
+      if (rola === undefined) continue
+      for (const o of okruhy) {
+        const kluc = `${c.priestor.kontext.id}|${o}`
+        kurzory.set(kluc, (kurzory.get(kluc) ?? new Set()).add(c.prijimac.stavOkruhu(o).kurzor))
+      }
+    }
+  }
+  return [...kurzory.values()].every((s) => s.size === 1)
+}
+
 /** Čaká, kým sú všetky zariadenia zosynchronizované a nič nečaká. */
 export function zosynchronizovane(...z: Zariadenie[]): Promise<void> {
   return kym(
     async () => {
       await dobehni()
-      return z.every((x) => x.stavSync.stav === 'synchronizovane' && x.stavSync.caka === 0)
+      // Skutočný čas je drahý, zberné časy skúša simulovaný.
+      if (jeSkutocnyCas()) for (const x of z) for (const c of [x.jadro.zlozkaSukromneho, x.jadro.zlozkaRodiny]) c?.sync.hned()
+      return z.every((x) => x.stavSync.stav === 'synchronizovane' && x.stavSync.caka === 0) && rovnakoPrecitane(z)
     },
     () => `synchronizácia (${z.map((x) => `${x.meno}: ${JSON.stringify(x.stavSync)}`).join('; ')})`,
     180_000,

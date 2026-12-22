@@ -8,6 +8,7 @@
 
 import {
   type Bajty,
+  CASY,
   type CisloOkruhu,
   dekodujZaznam,
   dlzkaVSprave,
@@ -36,7 +37,7 @@ import { overZablokovanie, overZmazaniePriestoru } from '../sifrovanie/vyroky'
 import type { PrijateZaznamy, StavRodiny } from '../ucet/stav-rodiny'
 import type { RiadokDokumentu, RiadokPriestoru } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
-import type { Prijimac } from './prijimac'
+import { novyNahrobok, type Prijimac } from './prijimac'
 import { type OtvorSoket, Spojenie } from './spojenie'
 
 export type StavPriestoru = 'offline' | 'synchronizuje' | 'synchronizovane' | 'pozastavene' | 'stara_verzia' | 'chyba'
@@ -75,6 +76,8 @@ const ODSTUPY = [1, 2, 5, 15, 30, 60, 120, 300, 900].map((s) => s * 1000)
 const ZBER = 2000
 const ZBER_EDITORA = 15_000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
+/** Najskôr po akom čase sa server znova opýta, či už dokument z koša zmazal natrvalo. */
+const OVER_ZMAZANIE_PO = 86_400_000
 /** Ako často sa člen bez kľúča pripomenie serveru. */
 const PRIPOMEN_KLUC = 60_000
 
@@ -130,6 +133,9 @@ export class SynchronizaciaPriestoru {
   readonly #blokovane = new Set<IdHex>()
   readonly #hlasenaEpocha = new Set<CisloOkruhu>()
   readonly #hovoriZmazane = new Set<IdHex>()
+  /** Dokumenty, ktorým lehota v koši uplynula: opakovaný náhrobok zistí, či ich server zmazal natrvalo. */
+  readonly #overitZmazanie = new Set<IdHex>()
+  readonly #overeneZmazanie = new Map<IdHex, number>()
 
   /** Odkedy smie dokument odísť (zberný čas); čo tu nie je, ide hneď. */
   readonly #splatne = new Map<IdHex, number>()
@@ -189,10 +195,20 @@ export class SynchronizaciaPriestoru {
       this.#naplanujKrok()
       return
     }
-    if (!this.#zapnuta || this.o.teraz() - this.#poslednyPokus < NAJMENSI_ODSTUP_RUCNE) return
+    if (!this.#zapnuta) return
     this.#pokus = 0
+    // Žiadosť sa nestratí: keď je od posledného pokusu primálo času, spojenie sa otvorí hneď, ako ubehne.
+    const skor = this.#poslednyPokus + NAJMENSI_ODSTUP_RUCNE - this.o.teraz()
+    if (skor <= 0) this.#pripoj()
+    else if (this.#dalsiPokus === undefined || this.#dalsiPokus > this.o.teraz() + skor) this.#pripojO(skor)
+  }
+
+  /** Kedy sa otvorí ďalšie spojenie; `undefined`, ak nie je naplánované. */
+  #dalsiPokus: number | undefined
+  #pripojO(ms: number): void {
     clearTimeout(this.#casovac)
-    this.#pripoj()
+    this.#dalsiPokus = this.o.teraz() + ms
+    this.#casovac = setTimeout(() => this.#pripoj(), ms)
   }
 
   /** V dokumente pribudla miestna zmena. */
@@ -234,11 +250,13 @@ export class SynchronizaciaPriestoru {
   // ───────── Spojenie ─────────
 
   #pripoj(): void {
+    clearTimeout(this.#casovac)
+    this.#dalsiPokus = undefined
     if (!this.#zapnuta || this.#spojenie !== undefined) return
     const cas = this.o.teraz()
     const skorNie = Math.max(this.#nepripajatDo, this.o.smieSpojenie() ?? 0)
     if (skorNie > cas) {
-      this.#casovac = setTimeout(() => this.#pripoj(), Math.min(skorNie - cas, 2_000_000_000))
+      this.#pripojO(Math.min(skorNie - cas, 2_000_000_000))
       return
     }
     this.#poslednyPokus = cas
@@ -281,6 +299,7 @@ export class SynchronizaciaPriestoru {
     this.#hlasenaEpocha.clear()
     this.#zaciatokEpochy.clear()
     this.#hovoriZmazane.clear()
+    this.#overitZmazanie.clear()
     if (this.#vyrok !== undefined) this.#vyrok.poslany = false
   }
 
@@ -312,8 +331,7 @@ export class SynchronizaciaPriestoru {
     if (!this.#zapnuta) return
     const zaklad = ODSTUPY[Math.min(this.#pokus++, ODSTUPY.length - 1)]!
     const odstup = zaklad * (0.8 + 0.4 * nahodnyZlomok())
-    clearTimeout(this.#casovac)
-    this.#casovac = setTimeout(() => this.#pripoj(), odstup)
+    this.#pripojO(odstup)
   }
 
   #nastavStav(s: StavPriestoru): void {
@@ -622,11 +640,13 @@ export class SynchronizaciaPriestoru {
     }
     const dokaz = vlastnik === undefined ? undefined : overZmazaniePriestoru(vyrok, this.id, vlastnik)
     if (dokaz === undefined) return this.#bezDokazu(s, 'zmazanie priestoru bez platného výroku')
-    this.riadok.zmazany = dokaz.cas
-    await this.#ulozRiadok()
-    this.#zapnuta = false
+    // Odteraz je jasné, ako to dopadlo; zatvorenie spojenia už žiadosť nesmie vyhlásiť za neúspešnú.
     const vlastny = this.#vyrok?.typ === 'zmaz_priestor' ? this.#vyrok : undefined
     this.#vyrok = undefined
+    this.#zapnuta = false
+    this.riadok.zmazany = dokaz.cas
+    // Ak sa zápis nepodarí, server dôkaz pošle pri ďalšom spojení znova; vlastné mazanie pokračuje tak či tak.
+    await this.#ulozRiadok().catch(() => {})
     s.zavri()
     if (vlastny !== undefined) vlastny.splnene()
     else this.o.priestorZmazany()
@@ -795,6 +815,7 @@ export class SynchronizaciaPriestoru {
     if (!m.koniec || this.#docitane.has(m.okruh)) return
     this.#docitane.add(m.okruh)
     await this.prijimac.poDocitani(m.okruh)
+    this.#poLehoteVKosi(m.okruh)
     const overit = [...this.#hovoriZmazane]
     this.#hovoriZmazane.clear()
     for (const dok of overit) {
@@ -802,6 +823,20 @@ export class SynchronizaciaPriestoru {
       if (r !== undefined && r.okruh === m.okruh && !r.zmazaneTrvalo && !(await this.prijimac.serverHovoriZmazany(dok))) {
         this.#podozrivy('server vydáva dokument za zmazaný bez náhrobku')
       }
+    }
+  }
+
+  /**
+   * Zariadenie, ktoré obsah dokumentu už prečítalo, z radu nezistí, že ho server po lehote v koši
+   * vyprázdnil. Preto náhrobok zopakuje: server odpovie `zmazany` (nič nezapíše) a dokument sa zmaže
+   * aj tu, alebo náhrobok prijme, lehota sa tým nepredĺži a opýtam sa o deň.
+   */
+  #poLehoteVKosi(okruh: CisloOkruhu): void {
+    const cas = this.o.teraz()
+    for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) {
+      if (r.okruh !== okruh || r.zmazaneTrvalo || r.nahrobok?.druh !== 3 || zmazaneOd(r.hlavicka) === undefined) continue
+      if (cas - (r.nahrobok.cas ?? 0) < CASY.trvaleZmazanie || cas - (this.#overeneZmazanie.get(r.dok) ?? -Infinity) < OVER_ZMAZANIE_PO) continue
+      this.#overitZmazanie.add(r.dok)
     }
   }
 
@@ -934,7 +969,7 @@ export class SynchronizaciaPriestoru {
     return [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])].filter((r) => {
       if (r.okruh !== okruh || this.#blokovane.has(r.dok)) return false
       if (r.zmazaneTrvalo) return r.hned_caka === true
-      if (!r.spinavy && r.overNahrobok !== true) return false
+      if (!r.spinavy && r.overNahrobok !== true && !this.#overitZmazanie.has(r.dok)) return false
       return (this.#splatne.get(r.dok) ?? 0) <= cas
     })
   }
@@ -983,16 +1018,21 @@ export class SynchronizaciaPriestoru {
         }
       }
       if (!vsetko) break
-      if (r.overNahrobok) {
+      const overit = this.#overitZmazanie.delete(r.dok) && r.nahrobok?.druh === 3
+      if (overit) this.#overeneZmazanie.set(r.dok, this.o.teraz())
+      if (r.overNahrobok || overit) {
         if (!nahrobokNesedi(r)) {
           delete r.overNahrobok
-          continue
+          if (!overit) continue
         }
         const zmazane = zmazaneOd(r.hlavicka)
         const druh = zmazane === undefined ? 4 : 3
         const text = zmazane === undefined ? new Uint8Array() : kodujNahrobok({ zmazane, prilohy: this.#prilohy(r.dok) })
         // Náhrobok ide až za zmenami dokumentu, aby `zmazane` v obsahu prišlo pred ním.
-        if (!pridaj({ dok: r.dok, nahrobok: druh, bajty: zabalDo(r.dok, druh, text) })) break
+        if (!pridaj({ dok: r.dok, nahrobok: druh, bajty: zabalDo(r.dok, druh, text) })) {
+          if (overit) this.#overitZmazanie.add(r.dok)
+          break
+        }
       }
     }
     return polozky
@@ -1025,7 +1065,7 @@ export class SynchronizaciaPriestoru {
         const rozsah = p.rozsah
         await this.o.spravca.pouzi({ priestor: this.id, dok: p.dok, okruh: v.okruh, druh: r.druh }, (d) => this.o.spravca.potvrdene(d, rozsah))
       } else if (p.nahrobok !== undefined) {
-        r.nahrobok = { druh: p.nahrobok, por: vysledok.por }
+        r.nahrobok = novyNahrobok(r.nahrobok, p.nahrobok, vysledok.por, this.o.teraz())
         if (!nahrobokNesedi(r)) delete r.overNahrobok
       }
     }

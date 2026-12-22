@@ -15,6 +15,9 @@ export type OtvorSoket = (url: string) => Soket
 
 export const otvorWebSocket: OtvorSoket = (url) => new WebSocket(url) as unknown as Soket
 
+/** Pong posiela Cloudflare sám, bez prebudenia objektu; aj s odstupom prvého pokusu je nové spojenie do 10 s. */
+const ODPOVED_NA_PING = CASY.odpoved - 1500
+
 /** Najpomalšie spojenie, s ktorým počítame pri čakaní na potvrdenie: 20 kB za sekundu. */
 const BAJTOV_ZA_MS = 20
 
@@ -112,7 +115,7 @@ export class Spojenie {
         this.zavri()
         return
       }
-      if (this.#odpoved === undefined) this.#odpoved = setTimeout(() => this.zavri(), CASY.odpoved)
+      if (this.#odpoved === undefined) this.#odpoved = setTimeout(() => this.zavri(), ODPOVED_NA_PING)
       this.#naplanujPing()
     }, CASY.ping)
   }

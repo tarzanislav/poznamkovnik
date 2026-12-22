@@ -3,7 +3,7 @@
 // Skupina P z docs/testy-jadra.md: účet, párovanie, záchranný kód, zablokovanie.
 
 import { bajtyNaText, naB64, naHex, zB64, type SpravaServera } from '@poznamkovnik/protokol'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { Chyba } from '../src/chyby'
 import type { Jadro, Parovanie } from '../src/rozhranie'
 import { kluceUctu, noveKluceZariadenia } from '../src/sifrovanie/kluce'
@@ -358,6 +358,55 @@ describe('párovanie a záchrana', () => {
     await kym(() => s.zalohy.size === 1, 'nová záloha')
   })
 
+  test('zrušený záchranný kód sa nikdy neoživí; nedokončená výmena dá účtu nový', async () => {
+    const { s, a } = await ucet()
+    const b = new Zariadenie('B', s)
+    await sparuj(a, b)
+    await zosynchronizovane(a, b)
+    await kym(() => s.zalohy.size === 1, 'záloha')
+    const stary = await pockaj(a.jadro.ucet.zachrannyKod())
+    await pockaj(a.jadro.ucet.potvrdOdlozenieKodu())
+    await zosynchronizovane(a, b)
+    // A kód vymení, ale zariadenie skončí skôr, než sa o tom B dozvie.
+    s.filter = (x) => (x.kto === 'A' && x.smer === 'na_server' && x.url.includes('/s/') ? { data: [] } : undefined)
+    const stratil = await pockaj(a.jadro.ucet.novyZachrannyKod())
+    a.zabi()
+    s.filter = undefined
+    await posun(8 * 86_400_000, 600_000)
+    s.pretrhni('B')
+    await zosynchronizovane(b)
+    await kym(() => b.jadro.udaje.zachrana().id !== undefined && [...s.zalohy.values()].filter((z) => z.data.length > 0).length === 2, 'nový kód', 200_000)
+    await zosynchronizovane(b)
+    const novy = await pockaj(b.jadro.ucet.zachrannyKod())
+    expect([stary, stratil]).not.toContain(novy)
+    expect(b.jadro.ucet.kodJeOdlozeny.hodnota()).toBe(false)
+    const n = new Zariadenie('N', s)
+    const z = await n.zaciatok()
+    await expect(pockaj(z.obnovZKodu(stary))).rejects.toMatchObject({ kod: 'neplatne' })
+    n.prevezmi(await pockaj(z.obnovZKodu(novy)))
+    expect(n.jadro.toto.ucet.idClena).toBe(b.jadro.toto.ucet.idClena)
+    // Keď sa A vráti, zariadenia sa zhodnú na jednom kóde a ten funguje.
+    await a.znova()
+    await zosynchronizovane(a, b, n)
+    const zhodny = await pockaj(a.jadro.ucet.zachrannyKod())
+    for (const x of [b, n]) expect(await pockaj(x.jadro.ucet.zachrannyKod())).toBe(zhodny)
+    const m = new Zariadenie('M', s)
+    m.prevezmi(await pockaj((await m.zaciatok()).obnovZKodu(zhodny)))
+  })
+
+  test('nepodarené zmazanie účtu nechá záchranný kód platný', async () => {
+    const { s, a } = await ucet()
+    await kym(() => s.zalohy.size === 1, 'záloha')
+    const kod = await pockaj(a.jadro.ucet.zachrannyKod())
+    // Server správu nedostane, spojenie vyprší.
+    s.filter = (x) => (x.kto === 'A' && x.smer === 'na_server' && typeof x.data !== 'string' && x.url.includes('/s/') ? { data: [] } : undefined)
+    await expect(pockaj(a.jadro.ucet.zmazUcet())).rejects.toMatchObject({ kod: 'offline' })
+    s.filter = undefined
+    const n = new Zariadenie('N', s)
+    n.prevezmi(await pockaj((await n.zaciatok()).obnovZKodu(kod)))
+    expect(n.jadro.toto.ucet.idClena).toBe(a.jadro.toto.ucet.idClena)
+  })
+
   test('P10 prvé spustenie offline', async () => {
     const s = new ServerVPamati()
     s.offline.add('A')
@@ -483,6 +532,50 @@ describe('párovanie a záchrana', () => {
     await r.novyUcet()
     await pockaj(r.jadro.rodina.zaloz('iná'))
     expect(() => r.jadro.ucet.pripojInam()).toThrowError(expect.objectContaining({ kod: 'bez_prava' }))
+  })
+
+  test('odložený účet: poznámky v zariadení ostanú 30 dní, potom zmiznú aj s kľúčom', async () => {
+    const { s, a } = await ucet()
+    const pc = new Zariadenie('PC', s)
+    await pc.novyUcet()
+    await pockaj(sukromny(pc).poznamky.vytvor({ nazov: 'stará' }))
+    await zosynchronizovane(a, pc)
+    const stary = sukromny(pc).kontext.id
+    const prejdi = async (kam: Zariadenie): Promise<void> => {
+      const x = await spojQr(kam, pc.jadro.ucet.pripojInam(), 'zariadenie', { kto: 'moje' })
+      const p = await naKrok(x.prijima, 'caka_na_potvrdenie')
+      await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+      await pockaj(x.prijima.potvrd({ bezZlucenia: true }))
+      await pockaj(x.odovzdava.potvrd({ kod: p.kontrolnyKod! }))
+      await naKrok(x.prijima, 'hotovo')
+      await pockaj(x.dokoncene)
+      await pc.znova()
+      await zosynchronizovane(kam, pc)
+    }
+    await prejdi(a)
+    expect(await mena(pc)).toEqual(['poznámka A'])
+    const riadky = (id: string): number => pc.jadro.spravca.riadky.get(id)?.size ?? 0
+    expect(riadky(stary)).toBeGreaterThan(0)
+    vi.setSystemTime(Date.now() + 29 * 86_400_000)
+    await pc.restart()
+    await posun(1000)
+    expect(riadky(stary)).toBeGreaterThan(0)
+    // Ďalší prechod skorší odložený účet nahradí.
+    const e = new Zariadenie('E', s)
+    await e.novyUcet('Oco')
+    await zosynchronizovane(e)
+    await prejdi(e)
+    expect(riadky(stary)).toBe(0)
+    const druhy = sukromny(a).kontext.id
+    expect(riadky(druhy)).toBeGreaterThan(0)
+    vi.setSystemTime(Date.now() + 31 * 86_400_000)
+    await pc.restart()
+    await posun(1000)
+    expect(riadky(druhy)).toBe(0)
+    expect(pc.uschova.obsah.has('stary_ucet')).toBe(false)
+    expect(riadky(sukromny(pc).kontext.id)).toBeGreaterThan(0)
+    const db = await pc.jadro.spravca.db.citaj(['dokumenty', 'zmeny', 'snimky', 'priestory'], async (t) => JSON.stringify([await t.vsetky('dokumenty'), await t.vsetky('zmeny'), await t.vsetky('snimky'), await t.vsetky('priestory')]))
+    for (const id of [stary, druhy]) expect(db).not.toContain(id)
   })
 
   test('P15 prijímajúca strana s účtom: bez opísania kódu nič neopustí zariadenie', async () => {
