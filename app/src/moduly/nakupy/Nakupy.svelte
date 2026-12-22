@@ -266,7 +266,7 @@
     --kraj: 16px;
     flex: 1;
     min-height: 0;
-    padding: calc(var(--hore) + 10px) calc(var(--kraj) + var(--vpravo)) var(--m-5) calc(var(--kraj) + var(--vlavo));
+    padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) var(--m-5) calc(var(--kraj) + var(--vlavo));
     overflow-y: auto;
   }
   header {

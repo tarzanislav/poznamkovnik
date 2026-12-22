@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: MPL-2.0
+ *
+ * Vzhľady s kresbou v pozadí (Pastel, Východ slnka).
+ * Pravidlo: kresba je okolo textu, nikdy pod ním. Všetko, čo sa číta, má nepriehľadnú plochu.
+ * Na telefóne dostane kresba vlastný pás nad nadpisom (--obraz), ktorý sa odsunie spolu s obsahom.
+ */
+:root:is([data-farba='pastel'], [data-farba='vychod']) {
+  --obraz: 88px;
+
+  :is(.posun, .stranka) > header {
+    margin: 0 0 var(--m-3);
+    padding: 4px 4px 4px var(--m-4);
+    border-radius: var(--r-harok);
+    background: var(--papier);
+  }
+  .stranka > header {
+    margin-bottom: calc(-1 * var(--m-2));
+    padding-right: var(--m-4);
+  }
+  .stranka > section > h2,
+  .kupene-hlava,
+  .stav-zoznamu {
+    padding: 6px 6px 6px var(--m-4);
+    border-radius: var(--r-ovladac);
+    background: var(--papier);
+  }
+  .stranka > section > h2 {
+    width: fit-content;
+    padding-right: var(--m-4);
+  }
+  .posun .novy.novy {
+    background: var(--papier);
+  }
+  .nevybrate.nevybrate {
+    background: none;
+  }
+  .nevybrate > .prazdne,
+  .posun > .prazdne {
+    border-radius: var(--r-harok);
+    background: var(--papier);
+  }
+
+  @media (min-width: 900px) {
+    --obraz: 0px;
+
+    nav.netlacit :is(.znacka, .stav, ul) {
+      padding: 8px;
+      border-radius: var(--r-harok);
+      background: var(--papier);
+    }
+    nav.netlacit .stav {
+      margin-top: auto;
+    }
+  }
+}
