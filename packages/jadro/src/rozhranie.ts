@@ -899,6 +899,10 @@ export type UdalostJadra =
   | { readonly druh: 'nove_zariadenie'; readonly zariadenie: Zariadenie }
   | { readonly druh: 'novy_clen'; readonly clen: Clen }
   | { readonly druh: 'clen_odobrany'; readonly clen: Clen }
+  /**
+   * Hlavný účet ma odobral. Spoločné dáta v zariadení ostávajú len na čítanie; rozhranie ponúkne
+   * `Rodina.opusti({ kopia: true })` (skopírovať k sebe a zavrieť) alebo `opusti({ kopia: false })`.
+   */
   | { readonly druh: 'odobrali_ma' }
   | { readonly druh: 'zablokovane' } // toto zariadenie bolo zablokované; miestne dáta sú zmazané
   | { readonly druh: 'pridelene_mne'; readonly co: DruhCiela | 'pripomienka' | 'jedlo'; readonly id: Id; readonly pridelil: IdClena }
@@ -909,7 +913,10 @@ export type UdalostJadra =
   | { readonly druh: 'obmedzenia_zmenene'; readonly clen: IdClena }
   /** Server tvrdí niečo, čo sa nedá overiť (členstvo, blokovanie, zmazanie); nič sa nezmazalo. */
   | { readonly druh: 'podozrivy_server'; readonly dovod: string }
-  /** Priestor bol zmazaný vlastníkom; rozhranie sa má spýtať, či zmazať aj miestne dáta. */
+  /**
+   * Priestor bol zmazaný vlastníkom; rozhranie sa má spýtať, či zmazať aj miestne dáta (`Jadro.zmazMiestne`).
+   * Kým ich používateľ nezmaže, príde znova po každom štarte.
+   */
   | { readonly druh: 'priestor_zmazany'; readonly priestor: IdPriestoru };
 
 export interface Synchronizacia {
@@ -1042,6 +1049,13 @@ export interface Jadro {
   readonly hladanie: Hladanie;
   readonly nastavenia: Nastavenia;
   readonly zaloha: Zaloha;
+  /**
+   * Po udalosti `priestor_zmazany`, keď používateľ súhlasí: zmaže zo zariadenia miestne dáta priestoru,
+   * ktorý jeho vlastník zmazal na serveri. Pri rodine zmizne rodina; pri súkromnom priestore (zmazaný účet)
+   * sa zmaže celé zariadenie, jadro sa zatvorí a obal zavolá `OtvorJadro` znova. Priestor, ktorý
+   * zmazaný nie je, odmietne kódom `neplatne`.
+   */
+  zmazMiestne(priestor: IdPriestoru): Promise<void>;
   /** Uloží všetko a uvoľní zdroje. */
   zatvor(): Promise<void>;
 }
@@ -1083,7 +1097,11 @@ export interface Zaciatok {
   ukazQr(kto: CieZariadenie): Promise<{ readonly parovanie: Parovanie; readonly dokoncene: Promise<Jadro> }>;
   /** Toto zariadenie nasnímalo QR kód iného. `ocakavanyUcel` určuje obrazovka (pozri `Ucet.prijmiQr`). */
   prijmiQr(text: string, ocakavanyUcel: UcelParovania, kto: CieZariadenie): Promise<{ readonly parovanie: Parovanie; readonly dokoncene: Promise<Jadro> }>;
-  /** Obnova záchranným kódom. Potrebuje server. Chybný kód → `neplatne`. */
+  /**
+   * Obnova záchranným kódom. Potrebuje server. Chybný kód → `neplatne`.
+   * Pri `Ucet.pripojInam()` vráti toto aj `dokoncene` doterajšie jadro: po vstupe do rodiny beží ďalej,
+   * po prechode na iný účet je už zatvorené (udalosť `ucet_zmeneny`) a obal zavolá `OtvorJadro`.
+   */
   obnovZKodu(kod: string): Promise<Jadro>;
 }
 

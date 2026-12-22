@@ -332,7 +332,8 @@ export class JadroImpl implements Jadro {
         odlozSpojenia: (cas) => this.#odlozSpojenia(cas),
         zmenaStavu: () => {
           this.#prepocitajStav()
-          if (sync.pripojena) void this.#overZalohu().catch(() => {})
+          // Až po dočítaní: inak by zariadenie so starým kódom vrátilo zálohu, ktorú iné práve zrušilo.
+          if (stav === undefined && sync.stav === 'synchronizovane') void this.#overZalohu().catch(() => {})
         },
         podozrenie: (dovod) => this.#udalost({ druh: 'podozrivy_server', dovod }),
         ulozKluce: (r) => this.#ulozKluce(r),
@@ -781,6 +782,12 @@ export class JadroImpl implements Jadro {
       const posledne = objekt(await this.#db.citaj(['miestne'], (t) => t.daj('miestne', 'zaloha')))
       if (posledne['id'] === id && this.teraz() - Number(posledne['cas']) < OVER_ZALOHU_PO) return
       if (!(await jeZaloha(this.#v.p, id))) {
+        if (this.#udaje.zariadenia().length > 1) {
+          // Zálohu mohlo práve zrušiť iné zariadenie účtu (nový kód); o minútu to už budem vedieť.
+          await new Promise((s) => setTimeout(s, 60_000))
+          if (this.#zatvorene || this.#sukromny?.sync.stav !== 'synchronizovane' || this.#udaje.zachrana().id !== id) return
+          if (await jeZaloha(this.#v.p, id)) return
+        }
         const kod = this.#udaje.rozbalKod(this.#z.ucet.koren)
         if (kod === undefined || kluceZachrany(kod).id !== id) return
         await nahrajZalohu(this.#v.p, kod, this.#z.ucet.identita, this.#z.ucet.koren)
@@ -941,6 +948,14 @@ export class JadroImpl implements Jadro {
     return this.#z.ucet.idClena
   }
 
+  async zmazMiestne(priestor: IdPriestoru): Promise<void> {
+    const z = this.#zlozky.get(priestor)
+    if (z === undefined) throw new Chyba('nenajdene')
+    if (z.sync.riadok.zmazany === undefined) throw new Chyba('neplatne', 'Priestor nie je zmazaný')
+    if (z === this.#rodina) await this.#zabudniRodinu(z)
+    else await this.#zmazZariadenie(undefined)
+  }
+
   async zatvor(): Promise<void> {
     if (this.#zatvorene) return
     if (typeof window !== 'undefined') window.removeEventListener('online', this.#online)
@@ -991,6 +1006,7 @@ export class JadroImpl implements Jadro {
   spusti(): this {
     this.#sietZapnuta = true
     this.zapniSiet()
+    for (const [priestor, x] of this.#zlozky) if (x.sync.riadok.zmazany !== undefined) this.#udalost({ druh: 'priestor_zmazany', priestor })
     return this
   }
 }

@@ -468,11 +468,14 @@ class PoznamkyNahrady implements Poznamky {
 // ───────────────────────── Zoznamy ─────────────────────────
 
 class HlavickyNahrady extends KolekciaNahrady<Zoznam> implements PridelitelnaKolekcia<Zoznam> {
+  override zmaz(id: Id): Promise<Vratitelne> {
+    if (id === this.priestor.zoznamy.predvoleny.nahliadni()) return Promise.reject(new Chyba('neplatne', 'Predvolený zoznam sa nemaže; zmazať sa dajú jeho položky'))
+    return super.zmaz(id)
+  }
   protected override priPresune(id: Id, nove: Id, kam: KolekciaNahrady<Zoznam>): void {
     kam.priestor.zoznamy.polozkyZoznamu(nove).nastav(this.priestor.zoznamy.polozkyZoznamu(id).nahliadni())
   }
   override pridaj(n: Novy<Zoznam>, kam?: KamUlozit): Promise<Zoznam> {
-    if (kam?.okruh === 'dospeli') return Promise.reject(new Chyba('neplatne', 'Zoznam je vždy v okruhu vsetci'))
     return super.pridaj(n, kam)
   }
   pridel(id: Id, komu: IdClena | undefined): Promise<void> {
@@ -950,6 +953,11 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean }): Ja
         return { pridane: 0, preskocene: 0, chyby: ['Náhrada jadra súbor nečíta'] }
       },
     },
+    zmazMiestne: async (id) => {
+      await p.pockaj()
+      if (rodinny.nahliadni()?.id === id) zrusRodinu()
+      else throw new Chyba('neplatne', 'Priestor nie je zmazaný')
+    },
     zatvor: () => p.pockaj(),
   }
 
@@ -1008,7 +1016,7 @@ function naplnSukromny(x: PriestorNahrady, teraz: Cas): void {
   const p = x.poznamky
   const skola = p.stitky.novy({ nazov: 'dôležité', farba: 0 })
   p.stitky.sklad.uloz(skola)
-  const a = p.vloz({ nazov: 'Heslo na wifi pre návštevy', text: 'Je na lístočku za smerovačom.\nPo návšteve ho zmeniť.', zosit: 'zosit-domov' }, 'vsetci', teraz - 20 * 24 * HODINA)
+  const a = p.vloz({ nazov: 'Zalievanie kvetov', text: 'fikus: raz za týždeň\nkaktus: raz za mesiac', zosit: 'zosit-domov' }, 'vsetci', teraz - 20 * 24 * HODINA)
   p.sklad.mapa.set(a.id, { ...a, pripnuta: true })
   p.vloz(
     {

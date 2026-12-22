@@ -178,6 +178,7 @@ export class ParovanieUctu {
         const { koren, kod } = await korenZKodu(this.p, t)
         if (rovnakeBajty(koren, j.toto.ucet.koren)) throw new Chyba('neplatne', 'To je tento účet')
         await this.#zmenUcet(j, { ...zariadenieUctu(koren, this.p.platforma, this.p.teraz()), kod }, undefined, false)
+        await j.ukonciPoZmeneUctu()
         return j
       },
     }
@@ -186,24 +187,28 @@ export class ParovanieUctu {
   #pripoj(q: ObsahQr, strana: StranaQr, kto: CieZariadenie, j: JadroImpl | undefined): PripojenaRelacia {
     overVelkost(kto)
     let vysledok: Jadro | undefined
-    const hotovo = (x: Jadro): void => {
+    let zmenaUctu = false
+    const hotovo = (x: Jadro, zmena = false): void => {
       vysledok = x
+      zmenaUctu = zmena
     }
     const ulohy = q.ucel === 'zariadenie' ? this.#prijmiUcet(q, j, hotovo) : this.#vstupDoRodiny(q, kto, j, hotovo)
     const { parovanie, koniec } = this.#relacia(q, strana, 'prijima', ulohy)
     // Účet mohol vzniknúť, aj keď potvrdenie druhej strane už neodišlo; platí to, čo je v zariadení.
-    const dokoncene = koniec.then(
-      () => vysledok!,
-      (e: unknown) => {
-        if (vysledok !== undefined) return vysledok
-        throw e
-      },
-    )
+    const dokoncene = koniec
+      .catch((e: unknown) => {
+        if (vysledok === undefined) throw e
+      })
+      .then(async () => {
+        // Doterajšie jadro končí až po poslednej správe párovania.
+        if (zmenaUctu) await j!.ukonciPoZmeneUctu()
+        return vysledok!
+      })
     dokoncene.catch(() => {})
     return { parovanie, dokoncene }
   }
 
-  #prijmiUcet(q: ObsahQr, j: JadroImpl | undefined, hotovo: (x: Jadro) => void): UlohyParovania {
+  #prijmiUcet(q: ObsahQr, j: JadroImpl | undefined, hotovo: (x: Jadro, zmenaUctu?: boolean) => void): UlohyParovania {
     const kluce = noveKluceZariadenia()
     return {
       predstavenie: {
@@ -231,7 +236,7 @@ export class ParovanieUctu {
         const z: NoveZariadenie = { ...zariadenieUctu(koren, this.p.platforma, this.p.teraz(), kluce, osvedcenie), ...(kod === undefined ? {} : { kod: zB64(kod, 19) }) }
         if (j !== undefined) {
           await this.#zmenUcet(j, z, rodina, zlucit)
-          hotovo(j)
+          hotovo(j, true)
           return
         }
         await ulozZariadenie(this.p.uschova, z, rodina)
@@ -256,7 +261,6 @@ export class ParovanieUctu {
     }
     await odlozStaryUcet(this.p.uschova, j.toto.ucet.koren, this.p.teraz())
     await ulozZariadenie(this.p.uschova, z, rodina)
-    await j.ukonciPoZmeneUctu()
   }
 
   #vstupDoRodiny(q: ObsahQr, kto: CieZariadenie, j: JadroImpl | undefined, hotovo: (x: Jadro) => void): UlohyParovania {
