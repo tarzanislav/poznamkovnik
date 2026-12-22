@@ -152,7 +152,18 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
 
   async otvor(id: Id): Promise<OtvorenaPoznamka> {
     const kam = this.kam(id)
-    const d = await this.k.spravca.otvor(kam)
+    let d = await this.k.spravca.otvor(kam)
+    // Editor musí dostať objekt, ktorý sa už nevymení; odteraz to zaručuje `editorov`.
+    while (d.pokazeny) {
+      this.k.spravca.pusti(d)
+      d = await this.k.spravca.otvor(kam)
+    }
+    try {
+      this.kam(id)
+    } catch (e) {
+      this.k.spravca.pusti(d)
+      throw e
+    }
     // Poznámku môžu mať otvorenú dve obrazovky; pre editor sa pustí až po poslednej.
     d.editorov++
     let casovac: ReturnType<typeof setTimeout> | undefined

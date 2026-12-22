@@ -156,6 +156,13 @@ export class SpravcaDokumentov {
     if (d.riadok.druh === '') d.riadok.druh = kam.druh
     d.drzane++
     d.poslednePouzitie = ++this.#hodiny
+    // Objekt `doc` sa ide vymeniť za uložený stav; čo by doň niekto zapísal teraz, nikde by neostalo.
+    try {
+      while (d.pokazeny) await d.rad.spusti(() => (d.pokazeny ? this.#nacitajZnova(d) : undefined))
+    } catch (e) {
+      this.pusti(d)
+      throw e
+    }
     return d
   }
 
@@ -193,14 +200,15 @@ export class SpravcaDokumentov {
   }
 
   async #upratVolne(): Promise<void> {
-    const volne = [...this.#hotove.values()].filter((d) => d.drzane === 0).sort((a, b) => a.poslednePouzitie - b.poslednePouzitie)
+    const volne = [...this.#hotove.values()].filter((d) => d.drzane === 0 && d.neulozene.length === 0).sort((a, b) => a.poslednePouzitie - b.poslednePouzitie)
     for (const d of volne.slice(0, Math.max(0, volne.length - NAJVIAC_VOLNYCH / 2))) await this.#zatvorDok(d)
   }
 
   async #zatvorDok(d: Dok): Promise<void> {
     await this.vyprazdni()
     if (d.riadkov >= SNIMKA_PRI_ZATVORENI && d.drzane === 0) await this.zhusti(d)
-    if (d.drzane > 0) return
+    // Text, ktorý sa editoru nepodarilo uložiť, je už len v pamäti.
+    if (d.drzane > 0 || d.neulozene.length > 0) return
     const k = kluc(d.kam.priestor, d.kam.dok)
     if (this.#hotove.get(k) !== d) return
     this.#hotove.delete(k)
@@ -273,12 +281,12 @@ export class SpravcaDokumentov {
 
   /** Zaradí miestnu zmenu na uloženie. */
   #zarad(d: Dok, bajty: Uint8Array, zEditora: boolean): Promise<void> {
-    const vloz = (b: Uint8Array): Promise<void> =>
+    const vloz = (b: Uint8Array, editor: boolean): Promise<void> =>
       new Promise((splnene, zlyhalo) => {
-        this.#cakajuce.push({ dok: d, bajty: b, zEditora, splnene, zlyhalo })
+        this.#cakajuce.push({ dok: d, bajty: b, zEditora: editor, splnene, zlyhalo })
       })
-    for (const b of d.neulozene.splice(0)) vloz(b).catch(() => {})
-    const v = vloz(bajty)
+    for (const b of d.neulozene.splice(0)) vloz(b, true).catch(() => {})
+    const v = vloz(bajty, zEditora)
     d.riadok.spinavy = true
     this.odberatel.zmena(d)
     this.#zapisuje ??= Promise.resolve().then(() => this.#zapisujDavky())
@@ -345,9 +353,10 @@ export class SpravcaDokumentov {
     const vsetky = [...davka, ...this.#cakajuce.filter((x) => doky.has(x.dok))]
     this.#cakajuce = this.#cakajuce.filter((x) => !doky.has(x.dok))
     for (const d of doky) {
-      if (d.editor) {
-        // Rozpísanú poznámku nezahodíme: ostane v editore a uloženie sa skúsi znova.
-        d.neulozene.push(...vsetky.filter((x) => x.dok === d).map((x) => x.bajty))
+      const zmeny = vsetky.filter((x) => x.dok === d)
+      if (d.editor || zmeny.some((x) => x.zEditora)) {
+        // Rozpísanú poznámku nezahodíme ani po zatvorení editora: ostane v pamäti a uloženie sa skúsi znova.
+        d.neulozene.push(...zmeny.map((x) => x.bajty))
       } else {
         this.pokaz(d)
       }
@@ -368,10 +377,13 @@ export class SpravcaDokumentov {
   }
 
   async #nacitajZnova(d: Dok): Promise<void> {
+    // Zápis, ktorý ešte čaká, by v úložisku pribudol až po načítaní a v pamäti by chýbal.
+    await this.vyprazdni()
     const { obsah, riadok } = await this.db.citaj(['snimky', 'zmeny', 'dokumenty'], async (t) => {
       const [o, r] = await Promise.all([nacitajObsah(t, d.kam), t.daj('dokumenty', [d.kam.priestor, d.kam.dok])])
       return { obsah: o, riadok: r }
     })
+    if (d.neulozene.length > 0) obsah.doc.importBatch(d.neulozene)
     d.doc = obsah.doc
     d.riadkov = obsah.riadkov
     d.pokazeny = false
@@ -462,11 +474,16 @@ export class SpravcaDokumentov {
     if (d.riadkov >= SNIMKA_PO) void this.zhusti(d).catch(() => {})
   }
 
-  /** Server potvrdil zmeny v rozsahu `r`. Riadok uloží volajúci. */
-  potvrdene(d: Dok, r: RozsahZmeny): void {
+  /**
+   * Server potvrdil zmeny v rozsahu `r`. Riadok uloží volajúci. Vráti `false`, keď ich úložisko nemá:
+   * odišli z pamäte, ale ich zápis medzitým zlyhal. Zariadenie si ich potom musí prečítať z radu.
+   */
+  potvrdene(d: Dok, r: RozsahZmeny): boolean {
     const odoslane = spojRozsah(zBajtov(d.riadok.odoslane), r)
+    const mam = d.verzia()
     d.riadok.odoslane = doBajtov(odoslane)
-    d.riadok.spinavy = !pokryva(odoslane, d.verzia())
+    d.riadok.spinavy = !pokryva(odoslane, mam)
+    return d.neulozene.length === 0 && pokryva(mam, r.po)
   }
 
   // ───────── Snapshot a zmazanie ─────────

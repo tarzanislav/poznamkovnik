@@ -1096,6 +1096,9 @@ export class SynchronizaciaPriestoru {
     let prvePor: number | undefined
     let poslednePor = 0
     let posledna: PolozkaOdoslania | undefined
+    let vsetkoMam = true
+    // Zápis, ktorého obsah už odišiel, môže ešte zlyhať; potvrdenie sa posudzuje až po ňom.
+    await this.o.spravca.vyprazdni()
     for (const [i, vysledok] of m.vysledky.entries()) {
       const p = v.polozky[i]!
       const r = this.o.spravca.riadok(this.id, p.dok)
@@ -1112,14 +1115,16 @@ export class SynchronizaciaPriestoru {
         delete r.hned_caka
       } else if (p.rozsah !== undefined) {
         const rozsah = p.rozsah
-        await this.o.spravca.pouzi({ priestor: this.id, dok: p.dok, okruh: v.okruh, druh: r.druh }, (d) => this.o.spravca.potvrdene(d, rozsah))
+        const mam = await this.o.spravca.pouzi({ priestor: this.id, dok: p.dok, okruh: v.okruh, druh: r.druh }, (d) => this.o.spravca.potvrdene(d, rozsah))
+        if (!mam) vsetkoMam = false
       } else if (p.nahrobok !== undefined) {
         r.nahrobok = novyNahrobok(r.nahrobok, p.nahrobok, vysledok.por, this.o.teraz())
         if (!nahrobokNesedi(r)) delete r.overNahrobok
       }
     }
-    // Vlastné obálky späť neprídu; kurzor ich preskočí, len ak pred nimi v rade nič nechýba.
-    if (prvePor !== undefined && prvePor === st.kurzor + 1 && posledna !== undefined) {
+    // Vlastné obálky späť neprídu; kurzor ich preskočí, len ak pred nimi v rade nič nechýba a ich obsah
+    // je v zariadení naozaj uložený. Inak si ich zariadenie prečíta ako cudzie.
+    if (vsetkoMam && prvePor !== undefined && prvePor === st.kurzor + 1 && posledna !== undefined) {
       st.kurzor = poslednePor
       st.stopa = m.stopa ?? naHex(sha256(posledna.bajty).subarray(0, 8))
     } else if (prvePor !== undefined) {

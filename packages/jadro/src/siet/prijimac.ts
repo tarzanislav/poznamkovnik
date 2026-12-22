@@ -11,6 +11,7 @@
 //    a bez platného náhrobku nič nemaže (B3, B11).
 
 import { ChybaProtokolu, dekodujObalku, type IdHex, type Obalka, type PlnaObalka } from '@poznamkovnik/protokol'
+import { Chyba } from '../chyby'
 import type { Dok, SpravcaDokumentov, StavImportu } from '../dokumenty/spravca'
 import { nahrobokNesedi } from '../dokumenty/spravca'
 import { pokryva, rozsahZmeny } from '../dokumenty/verzie'
@@ -169,7 +170,7 @@ export class Prijimac {
     }
 
     // Import do dokumentov v pamäti; ukladá sa nižšie naraz.
-    const ulozit: { readonly d: Dok; readonly texty: readonly Uint8Array[] }[] = []
+    const ulozit: { readonly d: Dok; readonly doc: Dok['doc']; readonly texty: readonly Uint8Array[] }[] = []
     const otvorene: Dok[] = []
     try {
       for (const [dok, polozky] of zmeny) {
@@ -192,10 +193,14 @@ export class Prijimac {
           if (s === 'prijata') texty.push(p.text)
           else odloz.push({ priestor, okruh, por: p.por, dovod: s, obalka: p.bajty, dok })
         })
-        ulozit.push({ d, texty })
+        ulozit.push({ d, doc: d.doc, texty })
         // Zmena, na ktorú čakala iná odložená zmena toho istého dokumentu.
         texty.push(...this.#dobehnuteZavislosti(d, okruh, odloz, znova))
       }
+
+      // Kým sa pripravovali ďalšie dokumenty, mohol zlyhať miestny zápis a dokument sa načítava znova bez
+      // týchto zmien. Nič sa nepotvrdí a rad sa prečíta ešte raz.
+      if (ulozit.some(({ d, doc }) => d.pokazeny || d.doc !== doc)) throw new Chyba('ine', 'dokument sa medzitým načítal znova')
 
       // Bez `kurzor` sa mení len zoznam epoch; kurzor mohlo medzitým posunúť potvrdenie odoslaných obálok.
       const zmenaStavu: Partial<StavOkruhuMiestny> = { epochy, ...(kurzor ?? {}) }

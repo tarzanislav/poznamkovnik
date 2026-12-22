@@ -7,6 +7,7 @@
 import { describe, expect, test } from 'vitest'
 import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
+import type { Obchod, Transakcia } from '../src/ulozisko/databaza'
 import { dobehni, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
 import { type Plan, RYCHLOSTI } from './pomocky/plan'
@@ -159,7 +160,27 @@ function zlaSiet(s: ServerVPamati, n: Nahoda): void {
   }
 }
 
-async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan): Promise<void> {
+/** Podiel transakcií, ktoré zlyhajú až pri potvrdení (plné úložisko, prehliadač stratil databázu). */
+const PODIEL_ZLYHANI = 0.02
+
+/** Náhodne vybrané zápisy zariadenia zlyhajú; vráti prepínač. Volá sa po každom otvorení jadra. */
+function kazUlozisko(z: Zariadenie, n: Nahoda, kaz: () => boolean): void {
+  const { db } = z.jadro.spravca
+  const povodny = db.zapis.bind(db)
+  db.zapis = ((obchody: readonly Obchod[], f: (t: Transakcia) => unknown) =>
+    povodny(
+      obchody,
+      kaz() && n.ano(PODIEL_ZLYHANI)
+        ? async (t: Transakcia) => {
+            await f(t)
+            await t.kluce(obchody[0]!)
+            throw new DOMException('umelé zlyhanie', 'QuotaExceededError')
+          }
+        : f,
+    )) as typeof db.zapis
+}
+
+async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko = false): Promise<void> {
   const n = new Nahoda(semienko * 10 + kolko)
   const m = new Model()
   let s: ServerVPamati
@@ -179,6 +200,8 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan): Promise<void
   await zosynchronizovane(...z)
   s.limitZaMinutu = Infinity
   zlaSiet(s, n)
+  let kaz = zleUlozisko
+  if (zleUlozisko) for (const x of z) kazUlozisko(x, n, () => kaz)
   const chyby: unknown[] = []
   const mrtve = new WeakSet<object>()
   /** Operácie, ktoré sa ešte neskončili úspechom ani chybou. */
@@ -195,7 +218,8 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan): Promise<void
         // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
         if (mrtve.has(jadro)) return
         // Záznam mohlo medzitým zmazať iné zariadenie; človek by uvidel hlášku a nič by sa nestalo.
-        if (!(e instanceof Chyba && e.kod === 'nenajdene')) chyby.push(e)
+        if (e instanceof Chyba && (e.kod === 'nenajdene' || (zleUlozisko && e.kod === 'plne'))) return
+        chyby.push(e)
       })
       .finally(() => bezia.delete(beziaca))
     // Pri riadenom pláne sa mení aj rýchlosť úložiska; náhoda operácií ostáva tá istá.
@@ -214,10 +238,12 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan): Promise<void
       mrtve.add(x.jadro)
       x.zabi()
       await x.znova()
+      if (zleUlozisko) kazUlozisko(x, n, () => kaz)
     }
     if (chyby.length > 0) throw chyby[0]
   }
   s.filter = undefined
+  kaz = false
   // Dobiehanie na preťaženom zariadení: spojenie vyprší skôr, než sa dávka uloží.
   if (plan !== undefined) plan.ulozisko = RYCHLOSTI[plan.nahoda.vyber(['pomale', 'pretazene'] as const)]
   for (const x of z) x.zapniSiet()
@@ -278,7 +304,7 @@ describe('náhodné zbiehanie', () => {
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
       if (plan !== 'povodny') {
         test(`S2 náhodné zbiehanie, riadené plánovanie: ${kolko} zariadenia, semienko ${i}`, () => riadene(i * 10 + kolko, async (p) => {
-          await skuska(i, kolko, p)
+          await skuska(i, kolko, p, Boolean(premenne['ZLYHANIA']))
           if (premenne['STOPA']) console.log('KROKOV', i, kolko, p.krokov, p.teraz)
         }), 900_000)
       }
