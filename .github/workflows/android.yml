@@ -7,7 +7,7 @@ name: Android (skúšobná APK)
 on:
   workflow_dispatch:
   push:
-    branches: [praca/android, vyvoj]
+    branches: [praca/android, praca/aktualizacie, vyvoj]
     paths:
       - 'src-tauri/**'
       - 'app/**'
@@ -30,6 +30,19 @@ env:
   TAURI_CLI: 2.13.1
 
 jobs:
+  kluc:
+    name: Skript na podpisový kľúč (Windows)
+    # Skript spúšťa vlastník na svojom počítači. Skúša sa vo Windows PowerShell 5.1 s kľúčom, ktorý s behom zanikne.
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Skúška
+        shell: powershell
+        run: .\src-tauri\nastroje\skuska-kluca.ps1 -Pracovny "$env:RUNNER_TEMP\kluc"
+
   apk:
     name: Skúšobná APK
     runs-on: ubuntu-24.04
