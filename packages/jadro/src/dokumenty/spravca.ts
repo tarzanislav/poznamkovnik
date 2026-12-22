@@ -209,15 +209,18 @@ export class SpravcaDokumentov {
     d.doc.free()
   }
 
-  /** Dopíše všetko a zatvorí dokumenty. */
+  /** Dopíše všetko a zatvorí dokumenty. Zatvorí ich vždy; skončí chybou, ak sa niečo nepodarilo uložiť. */
   async zatvorVsetko(): Promise<void> {
-    await this.vyprazdni()
-    for (const d of [...this.#hotove.values()]) {
-      if (d.riadkov >= SNIMKA_PRI_ZATVORENI) await this.zhusti(d).catch(() => {})
-      d.zrusOdber()
+    try {
+      await this.ulozVsetko()
+    } finally {
+      for (const d of [...this.#hotove.values()]) {
+        if (d.riadkov >= SNIMKA_PRI_ZATVORENI) await this.zhusti(d).catch(() => {})
+        d.zrusOdber()
+      }
+      this.#hotove.clear()
+      this.#otvorene.clear()
     }
-    this.#hotove.clear()
-    this.#otvorene.clear()
   }
 
   // ───────── Zápis ─────────
@@ -282,11 +285,32 @@ export class SpravcaDokumentov {
     return v
   }
 
-  /** Skúsi znova uložiť to, čo sa editoru nepodarilo. */
+  /**
+   * Splní sa, len ak je v úložisku naozaj všetko, čo editor do dokumentu napísal. Zápis, ktorý práve
+   * beží, môže ešte zlyhať a vrátiť zmeny do `neulozene`; preto sa najprv čaká a až potom pozerá.
+   */
   async ulozZvysok(d: Dok): Promise<void> {
-    const prvy = d.neulozene.shift()
-    if (prvy !== undefined) await this.#zarad(d, prvy, true)
+    for (;;) {
+      if (this.#zapisuje !== undefined) {
+        await this.#zapisuje
+        continue
+      }
+      const b = d.neulozene.pop()
+      if (b === undefined) return
+      if (d.riadok.zmazaneTrvalo) throw new Chyba('nenajdene')
+      // Ostatné neuložené zmeny pridá `#zarad` do tej istej transakcie.
+      await this.#zarad(d, b, true)
+    }
+  }
+
+  /** Ako `vyprazdni`, ale skončí chybou, keď niektorá rozpísaná poznámka v úložisku nie je. */
+  async ulozVsetko(): Promise<void> {
     await this.vyprazdni()
+    let chyba: { readonly e: unknown } | undefined
+    for (const d of [...this.#hotove.values()]) {
+      if (d.neulozene.length > 0) await this.ulozZvysok(d).catch((e: unknown) => (chyba ??= { e }))
+    }
+    if (chyba !== undefined) throw chyba.e
   }
 
   async #zapisujDavky(): Promise<void> {
@@ -360,7 +384,10 @@ export class SpravcaDokumentov {
     this.odberatel.riadok(d.riadok)
   }
 
-  /** Splní sa, keď je uložené všetko, čo dokumenty doteraz zmenili. */
+  /**
+   * Splní sa, keď žiadny zápis nebeží ani nečaká. Nehovorí, či sa podaril: o neúspechu vie ten, kto zápis
+   * zadal, a zmeny editora ostanú v `neulozene`.
+   */
   async vyprazdni(): Promise<void> {
     while (this.#zapisuje !== undefined) await this.#zapisuje
   }

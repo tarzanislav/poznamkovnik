@@ -7,10 +7,10 @@ import { IDBFactory } from 'fake-indexeddb'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test, vi } from 'vitest'
 import type { Dok } from '../src/dokumenty/spravca'
-import { Databaza } from '../src/ulozisko/databaza'
+import { Databaza, type Obchod, type Transakcia } from '../src/ulozisko/databaza'
 import { uschovaWeb } from '../src/ulozisko/uschova'
 import { crc32, rozbalZip } from '../src/zip'
-import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
 import { pis } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
@@ -213,6 +213,64 @@ describe('miestne úložisko', () => {
     expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe('rozpísané')
     await pockaj(a.jadro.sukromny!.poznamky.uprav(p.id, { nazov: 'po' }))
     expect((await pockaj(a.jadro.sukromny!.poznamky.jedna(p.id).pripravene()))!.nazov).toBe('po')
+  })
+
+  /**
+   * Zápisy do úložiska v poradí `od` až `po` (počítané od tohto volania) sa začnú, ale transakcia zlyhá,
+   * ako keď sa minie miesto alebo prehliadač stratí spojenie s databázou. Zlyhanie príde až pri konci
+   * transakcie, preto sa pred ním ešte čaká na jednu jej požiadavku.
+   */
+  const pokazZapisy = (z: Zariadenie, od: number, po: number): void => {
+    const { db } = z.jadro.spravca
+    const povodny = db.zapis.bind(db)
+    let n = 0
+    db.zapis = ((obchody: readonly Obchod[], f: (t: never) => unknown) => {
+      const zly = n >= od && n < po
+      n++
+      return povodny(obchody, (zly ? async (t: Transakcia) => { await f(t as never); await t.kluce(obchody[0]!); throw new DOMException('plno', 'QuotaExceededError') } : f) as never)
+    }) as typeof db.zapis
+  }
+
+  test('U12 zatvorenie editora uspeje, len ak je text naozaj uložený', async () => {
+    const stratene: string[] = []
+    let uspech = 0
+    let chyba = 0
+    // Zlyhá prvý, druhý, prvé dva alebo všetky zápisy; poznámka sa zatvorí 0 až 5 ms po napísaní.
+    for (const [od, po] of [[0, 1], [1, 2], [0, 2], [0, Infinity]] as const) {
+      for (let kedy = 0; kedy < 6; kedy++) {
+        for (const pad of [false, true]) {
+          await riadene(1000 + kedy, async () => {
+            const s = new ServerVPamati()
+            s.offline.add('A')
+            const a = new Zariadenie('A', s)
+            const j = await a.novyUcet()
+            const p = await pockaj(j.sukromny!.poznamky.vytvor({ nazov: 'nákup' }))
+            const o = await pockaj(j.sukromny!.poznamky.otvor(p.id))
+            // Každý zápis trvá aspoň 3 ms, aby sa zatvorenie naozaj stretlo s bežiacim.
+            if (!pad) pokazZapisy(a, od, po)
+            pis(o, 'rozpísané')
+            await dobehni(kedy)
+            const zatvorenie = o.zatvor().then(() => 'uspech' as const, () => 'chyba' as const)
+            // Aplikácia, ktorá medzitým spadla, nesmie ohlásiť úspech, ak text nestihla uložiť.
+            if (pad) {
+              await dobehni(od === 0 ? 1 : 2)
+              a.zabi()
+            }
+            const v = await pockaj(zatvorenie)
+            if (!pad) a.zabi()
+            await a.znova()
+            const text = await pockaj(a.jadro.sukromny!.poznamky.text(p.id))
+            if (v === 'uspech') {
+              uspech++
+              if (text !== 'rozpísané') stratene.push(pad ? `pád, zatvorené po ${kedy} ms` : `zlyhal zápis ${od} až ${po}, zatvorené po ${kedy} ms`)
+            } else chyba++
+          }, [{ cast: 1, najviac: 3 }])
+        }
+      }
+    }
+    expect(stratene).toEqual([])
+    expect(uspech).toBeGreaterThan(10)
+    expect(chyba).toBeGreaterThan(5)
   })
 
   test('U8 druhé okno nad tou istou databázou', async () => {
