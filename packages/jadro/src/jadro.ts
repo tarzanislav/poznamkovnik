@@ -220,7 +220,8 @@ export class JadroImpl implements Jadro {
     await this.#zosuladRodinu(miestna)
     this.#zmenaUctu()
     void this.#opravProjekcie().catch(() => {})
-    void upracStaryUcet(this.#v.p.uschova, this.teraz()).catch(() => {})
+    // Odložený účet je iný než tento; keby sa sem niekto vrátil, jeho priestor je práve tento a nemaže sa.
+    void upracStaryUcet(this.#v.p.uschova, this.teraz(), async (id) => (this.#zlozky.has(id) ? undefined : this.zahodPriestor(id))).catch(() => {})
     if (typeof navigator !== 'undefined') void navigator.storage?.persist?.().catch(() => {})
     if (typeof window !== 'undefined') window.addEventListener('online', this.#online)
   }

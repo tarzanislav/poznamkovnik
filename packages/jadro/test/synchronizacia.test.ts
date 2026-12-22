@@ -157,7 +157,7 @@ describe('synchronizácia', () => {
     expect(await poDnoch(40, true)).toBe(0)
   })
 
-  test('S31 (časť) náhrobok po páde a oneskorený náhrobok obnoveného dokumentu', async () => {
+  test('S31 (časť) tri zariadenia: náhrobok po páde a oneskorený náhrobok obnoveného dokumentu', async () => {
     const s = new ServerVPamati()
     const [a, b, c] = ['A', 'B', 'C'].map((x) => new Zariadenie(x, s)) as [Zariadenie, Zariadenie, Zariadenie]
     await a.novyUcet('Mama')
@@ -847,7 +847,7 @@ describe('synchronizácia', () => {
     expect(await poznamky(rodinny(b))).toEqual(['po výmene', 'vo vsetci'])
   })
 
-  test('S31 náhrobok po páde a oneskorený náhrobok', async () => {
+  test('S31 (časť) náhrobok po páde a oneskorený náhrobok', async () => {
     // (b) zmazanie a pád do 1 s
     const { s, a, b } = await dveZariadenia()
     const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'zmazaná', text: 'x' }))
