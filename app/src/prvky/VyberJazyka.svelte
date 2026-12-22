@@ -4,7 +4,6 @@
   import { oznamChybu } from '../lib/toasty.svelte'
   import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
   import { type Jazyk, JAZYKY, MENA_JAZYKOV } from '../texty/jazyky'
-  import Ikona from './Ikona.svelte'
 
   const meno = $props.id()
 
@@ -23,7 +22,6 @@
       <label>
         <input type="radio" name={meno} checked={vzhlad.teraz.jazyk === j} onchange={(e) => zmen(e, j)} />
         <span lang={j}>{MENA_JAZYKOV[j]}</span>
-        {#if vzhlad.teraz.jazyk === j}<Ikona meno="fajka" velkost={18} />{/if}
       </label>
     {/each}
   </div>
@@ -44,17 +42,17 @@
   }
   div {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.4rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
     gap: 8px;
   }
   label {
     position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    justify-content: center;
     min-height: 48px;
-    padding: 4px 12px 4px 14px;
+    padding: 4px 8px;
+    border: 2px solid transparent;
     border-radius: var(--r-ovladac);
     background: var(--stlacene);
     color: var(--text-2);
@@ -63,8 +61,9 @@
     cursor: pointer;
   }
   label:has(:checked) {
-    background: var(--pero-jemne);
-    color: var(--pero);
+    border-color: var(--pero);
+    background: none;
+    color: var(--text);
   }
   label:has(:focus-visible) {
     outline: 3px solid var(--pero);

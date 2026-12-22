@@ -110,7 +110,7 @@ describe('preklady', () => {
     /** Najviac znakov, ktoré sa na najužšom telefóne (360 px) zmestia do jedného riadku. */
     const miesta: readonly (readonly [number, (t: Texty) => readonly string[]])[] = [
       [13, (t) => [t.moduly.poznamky, t.moduly.nakupy, t.moduly.rodina, t.moduly.nastavenia]],
-      [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],
+      [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.spolocne.vziatSpat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],
       [17, (t) => [t.nakupy.doObchodu, t.nakupy.vyprazdnit, t.spolocne.ulozit, t.spolocne.zmazat, t.spolocne.zrusit]],
       [15, (t) => [...Object.values(t.nastavenia.pisma), ...Object.values(t.nastavenia.rezimy)].filter((x) => x !== t.nastavenia.rezimy.auto)],
       [17, (t) => [t.nastavenia.rezimy.auto, t.nakupy.vidiRodina, t.nakupy.lenJa]],

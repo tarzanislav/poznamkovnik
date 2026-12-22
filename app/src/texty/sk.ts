@@ -14,6 +14,8 @@ export const sk = {
     hotovo: 'Hotovo',
     zavriet: 'Zavrieť',
     spat: 'Späť',
+    /** Zruší posledný krok (zmazanie, odškrtnutie). Iný význam než `spat`, ktoré vedie na predošlú obrazovku. */
+    vziatSpat: 'Späť',
     dalej: 'Pokračovať',
     pridat: 'Pridať',
     zmazat: 'Zmazať',
@@ -258,7 +260,7 @@ export const sk = {
     kupene: (co: string) => `Kúpené: ${co}`,
     mnozstvo: 'Množstvo',
     jednotka: 'Jednotka',
-    bezJednotky: 'bez jednotky',
+    bezJednotky: 'žiadna',
     kategoria: 'Oddelenie',
     poznamka: 'Poznámka',
     poznamkaPriklad: 'Napríklad polotučné',

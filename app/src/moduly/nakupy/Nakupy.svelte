@@ -183,7 +183,7 @@
         {@const n = naposledy}
         <div class="posledne">
           <span>{txt().nakupy.kupene(n.nazov)}</span>
-          <button class="tl" onclick={() => prepni(n)}><Ikona meno="krokSpat" velkost={20} />{txt().spolocne.spat}</button>
+          <button class="tl" onclick={() => prepni(n)}><Ikona meno="krokSpat" velkost={20} />{txt().spolocne.vziatSpat}</button>
         </div>
       {/if}
     </div>
@@ -319,6 +319,10 @@
     justify-content: space-between;
     gap: var(--m-3);
     margin-bottom: 10px;
+  }
+  .stav-zoznamu .tl {
+    flex: none;
+    white-space: nowrap;
   }
   .stav-zoznamu p {
     color: var(--text-2);

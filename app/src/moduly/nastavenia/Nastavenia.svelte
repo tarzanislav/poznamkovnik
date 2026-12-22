@@ -178,6 +178,7 @@
     border-radius: 12px;
     font-size: var(--p-2);
     font-weight: 550;
+    text-align: center;
     cursor: pointer;
   }
   label:has(:checked) {
