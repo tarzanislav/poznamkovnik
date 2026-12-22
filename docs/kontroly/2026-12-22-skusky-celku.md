@@ -86,7 +86,7 @@ Prvá obrazovka na Loro nečaká, sťahuje sa na pozadí.
 
 ## Čo ostáva
 
-- **Náhodný test zbiehania S2** (test jadra, nie táto skúšobňa) večer niekoľkokrát zlyhal, aj na GitHube. Autor jadra to pripisuje chybe v modeli testu a správe, ktorú stratila skúšobná sieť; opravu dokončuje a overuje na 50 náhodných priebehoch. Kým S2 neprejde aj na GitHube, treba to brať ako otvorené.
+- **Náhodný test zbiehania S2** (test jadra, nie táto skúšobňa) večer niekoľkokrát zlyhal, raz aj na GitHube (`22eaee1`). Autor jadra našiel chybu v modeli testu a jednu stratenú správu v skúšobnej sieti. Na novších commitoch `5389f75` a `1b57a5b` na GitHube prešiel. Poistka proti stratenej správe (`c4b8121`) v čase tohto zápisu ešte nebola vo vetve `vyvoj`; po jej začlenení treba skúšky pustiť znova.
 - **Prvé hľadanie** po otvorení číta všetky poznámky zo zariadenia. Pri stovke poznámok je to zlomok sekundy, pri tisícke pár sekúnd bez viditeľného priebehu.
 - **Nový záchranný kód** jadro vydať vie, obrazovka to neponúka. Kto kód stratí alebo ho niekto uvidí, nemá ho ako vymeniť.
 - **Spoločné zariadenie rodiny** (tablet v kuchyni) jadro pozná, obrazovka ho zatiaľ neponúka.
