@@ -5,8 +5,9 @@
   import { otvorJadro, UKAZKA } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
-  import { nastavJadro, skus } from './lib/app.svelte'
+  import { jeSpolocne, nastavJadro, skus } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
+  import { pripravujHladanie } from './lib/hladanie'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
@@ -36,9 +37,11 @@
   const sTlacidlom = $derived(modul.zapis(casti))
 
   let zrusUdalosti: (() => void) | undefined
+  let zrusPripravu: (() => void) | undefined
 
   async function otvor() {
     zrusUdalosti?.()
+    zrusPripravu?.()
     nastavJadro(undefined)
     stav = { stav: 'otvara' }
     try {
@@ -72,8 +75,9 @@
     void platforma.chranUlozisko()
     vydanie++
     stav = { stav: 'pripravene', jadro }
+    zrusPripravu?.()
+    zrusPripravu = pripravujHladanie(jadro)
   }
-
 
   function udalost(u: UdalostJadra) {
     const t = txt().udalosti
@@ -85,7 +89,7 @@
       case 'clen_odobrany':
         return void oznam(t.clenOdobrany(u.clen.meno), { ms: 6000 })
       case 'odobrali_ma':
-        return void oznam(t.odobraliMa, { trvaly: true, akcia: { text: txt().moduly.rodina, spusti: () => chod('rodina') } })
+        return void oznam(jeSpolocne() ? txt().rodina.spolocneOdobrane : t.odobraliMa, { trvaly: true, akcia: { text: txt().moduly.rodina, spusti: () => chod('rodina') } })
       case 'obnovene_po_zmazani':
         return void oznam(t.obnovene, { trvaly: true, akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', u.novaKopia) } })
       case 'podozrivy_server':
@@ -110,8 +114,14 @@
   }
 
   async function zmazZmazany(jadro: Jadro, priestor: string) {
-    const celeZariadenie = priestor === jadro.sukromny?.info.hodnota().id
-    const hotovo = await skus(async () => (await jadro.zmazMiestne(priestor), true))
+    // Spoločné zariadenie nemá bez rodiny čo ukázať, preto začne odznova.
+    const spolocne = jadro.sukromny === undefined
+    const celeZariadenie = spolocne || priestor === jadro.sukromny?.info.hodnota().id
+    const hotovo = await skus(async () => {
+      await jadro.zmazMiestne(priestor)
+      if (spolocne) await jadro.ucet.zmazUcet()
+      return true
+    })
     if (hotovo && celeZariadenie) void otvor()
   }
 
@@ -195,7 +205,7 @@
       {@const ucet = priestor === jadro.sukromny?.info.hodnota().id}
       <Otazka
         nadpis={ucet ? txt().udalosti.zmazanyUcet : txt().udalosti.zmazanaRodina}
-        text={ucet ? txt().udalosti.zmazanyUcetText : txt().udalosti.zmazanaRodinaText}
+        text={ucet ? txt().udalosti.zmazanyUcetText : jadro.sukromny ? txt().udalosti.zmazanaRodinaText : txt().udalosti.zmazanaRodinaSpolocne}
         tlacidlo={txt().udalosti.zmazatAjTu}
         nie={txt().udalosti.ponechat}
         zavri={() => (zmazany = undefined)}

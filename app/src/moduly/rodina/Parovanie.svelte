@@ -43,6 +43,9 @@
   const cista = $derived(kod.replace(/\D/g, ''))
   const zvolenaRola = $derived<Rola>(rola ?? (s?.krok === 'caka_na_potvrdenie' ? s.navrhovanaRola : undefined) ?? 'dospely')
 
+  /** Pripája sa tablet v kuchyni, nie človek; kto to je, povedal už na svojej strane. */
+  const spolocne = $derived(s?.krok === 'caka_na_potvrdenie' && s.navrhovanaRola === 'zariadenie')
+
   $effect(() => {
     const casovac = setInterval(() => (teraz = Date.now()), 1000)
     return () => clearInterval(casovac)
@@ -62,7 +65,7 @@
     try {
       await parovanie.potvrd({
         ...(cista && !bezZlucenia ? { kod: cista } : {}),
-        ...(ucel === 'clen' && !kMomuUctu ? { rola: zvolenaRola as 'dospely' | 'dieta' } : {}),
+        ...(ucel === 'clen' && !kMomuUctu ? { rola: zvolenaRola as 'dospely' | 'dieta' | 'zariadenie' } : {}),
         ...(bezZlucenia ? { bezZlucenia } : {}),
       })
     } catch (chyba) {
@@ -105,9 +108,9 @@
     {/if}
 
     {#if s.odovzdava}
-      <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{s.odovzdava === 'cely_ucet' ? txt().parovanie.varovanieUcet : zvolenaRola === 'dieta' ? txt().parovanie.varovanieRodina : txt().parovanie.varovanieDospeli}</span></p>
+      <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{s.odovzdava === 'cely_ucet' ? txt().parovanie.varovanieUcet : spolocne ? txt().parovanie.varovanieSpolocne : zvolenaRola === 'dieta' ? txt().parovanie.varovanieRodina : txt().parovanie.varovanieDospeli}</span></p>
     {/if}
-    {#if ucel === 'clen' && !kMomuUctu}
+    {#if ucel === 'clen' && !kMomuUctu && !spolocne}
       <div>
         <span class="popis-pola">{txt().parovanie.rola}</span>
         <Segment

@@ -10,7 +10,7 @@
   import Parovanie from './Parovanie.svelte'
   import Skener from './Skener.svelte'
 
-  let { ucel, zavri }: { ucel: UcelParovania; zavri: () => void } = $props()
+  let { ucel, spolocne = false, zavri }: { ucel: UcelParovania; /** Tablet v kuchyni namiesto človeka; líšia sa len vety. */ spolocne?: boolean; zavri: () => void } = $props()
 
   let sposob = $state<'ukaz' | 'snimaj'>('ukaz')
   let parovanie = $state.raw<TypParovania>()
@@ -59,7 +59,8 @@
   const naZaciatku = $derived(!parovanie || (parovanie.qr !== undefined && stav.hodnota?.krok === 'caka_na_druhu_stranu'))
 </script>
 
-<Okno nadpis={ucel === 'clen' ? txt().rodina.pridatClena : txt().rodina.pridatZariadenie} {zavri}>
+<Okno nadpis={spolocne ? txt().rodina.pridatSpolocne : ucel === 'clen' ? txt().rodina.pridatClena : txt().rodina.pridatZariadenie} {zavri}>
+  {#if spolocne && naZaciatku && !chyba}<p class="vidi">{txt().rodina.spolocneVidi}</p>{/if}
   {#if chyba}
     <div class="chyba">
       <p role="alert">{chyba}</p>
@@ -67,7 +68,7 @@
     </div>
   {:else if parovanie}
     {#key parovanie}
-      <Parovanie {parovanie} {ucel} navod={ucel === 'clen' ? txt().rodina.pridatClenaText : txt().rodina.pridatZariadenieText} {znova} koniec={zavri} />
+      <Parovanie {parovanie} {ucel} navod={spolocne ? txt().rodina.pridatSpolocneText : ucel === 'clen' ? txt().rodina.pridatClenaText : txt().rodina.pridatZariadenieText} {znova} koniec={zavri} />
     {/key}
   {:else if sposob === 'snimaj'}
     <Skener nacitane={nasnimane} />
@@ -87,6 +88,14 @@
     gap: var(--m-4);
     justify-items: start;
     padding-bottom: var(--m-3);
+  }
+  .vidi {
+    margin-bottom: var(--m-4);
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--papier-2);
+    font-size: var(--p-2);
+    line-height: 1.45;
   }
   .siroke {
     margin-top: var(--m-3);

@@ -2,7 +2,7 @@
 <!-- Rodina a účet: členovia, moje zariadenia, záchranný kód. -->
 <script lang="ts">
   import type { Clen, Zariadenie } from '@poznamkovnik/jadro'
-  import { jadro, kodChyby, skus } from '../../lib/app.svelte'
+  import { jadro, jeSpolocne, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { vymen } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
@@ -34,7 +34,9 @@
   /** Rodinu ma niekto odobral: jej veci v zariadení ostali, ale už sa nemenia ani nedopĺňajú. */
   const odobrany = $derived(!!rodina.hodnota && ja.hodnota?.odobrany !== undefined)
 
-  type Druh = 'clen' | 'zariadenie' | 'kod' | 'zaloz' | 'vstup' | 'inam' | 'rodina' | 'odist'
+  const spolocne = jeSpolocne()
+
+  type Druh = 'clen' | 'spolocne' | 'odpojit' | 'zariadenie' | 'kod' | 'zaloz' | 'vstup' | 'inam' | 'rodina' | 'odist'
   let okno = $state<Druh>()
   let clen = $state.raw<Clen>()
   let zariadenie = $state.raw<Zariadenie>()
@@ -42,7 +44,7 @@
   // Odkaz #/rodina/kod otvorí rovno záchranný kód; adresa sa hneď zmení, aby sa okno neotváralo znova.
   $effect(() => {
     if (casti[0] !== 'kod') return
-    okno = 'kod'
+    if (!spolocne) okno = 'kod'
     vymen('rodina')
   })
 
@@ -54,6 +56,17 @@
       if (udaje.meno !== profil.hodnota?.meno) await jadro().ucet.upravProfil({ meno: udaje.meno })
       await jadro().rodina.zaloz(udaje.nazov)
     })
+  }
+
+  /** Spoločné zariadenie sa vráti na začiatok, akoby Poznámkovník nikdy nevidelo. */
+  async function vymazSpolocne() {
+    okno = undefined
+    try {
+      await jadro().ucet.zmazUcet()
+      location.replace('/')
+    } catch (e) {
+      oznamChybu(kodChyby(e) === 'offline' ? txt().rodina.spolocneOffline : undefined)
+    }
   }
 
   async function odid(kopia: boolean) {
@@ -72,7 +85,13 @@
     {#if rodina.hodnota && spravujem}<button class="tl-ikona" aria-label={txt().rodina.premenovat} onclick={() => (okno = 'rodina')}><Ikona meno="pero" /></button>{/if}
   </header>
 
-  {#if odobrany}
+  {#if spolocne && (odobrany || (rodina.nacitane && !rodina.hodnota))}
+    <section class="uvod harok">
+      <h2>{txt().rodina.spolocneOdobrane}</h2>
+      <p>{txt().rodina.spolocneOdobraneText}</p>
+      <button class="tl hlavne siroke" onclick={vymazSpolocne}>{txt().rodina.spolocneVymazat}</button>
+    </section>
+  {:else if odobrany}
     <section class="uvod harok">
       <h2>{txt().rodina.odobranyNadpis}</h2>
       <p>{txt().rodina.odobranyText}</p>
@@ -87,7 +106,7 @@
             <button class="riadok" onclick={() => (clen = c)}>
               <Znak meno={c.meno} farba={c.farba} />
               <span class="obsah">
-                <span class="text"><span class="nazov">{c.meno}{#if c.somToJa}<span class="tlmene">, {txt().spolocne.ja}</span>{/if}</span><span class="male tlmene">{txt().rodina.roly[c.rola]}</span></span>
+                <span class="text"><span class="nazov">{c.meno}{#if c.somToJa}<span class="tlmene">, {spolocne ? txt().rodina.toto : txt().spolocne.ja}</span>{/if}</span><span class="male tlmene">{txt().rodina.roly[c.rola]}</span></span>
                 <Ikona meno="dalej" velkost={20} />
               </span>
             </button>
@@ -97,9 +116,14 @@
           <li>
             <button class="riadok pridat" onclick={() => (okno = 'clen')}><Ikona meno="plus" /><span class="obsah">{txt().rodina.pridatClena}</span></button>
           </li>
+          <li>
+            <button class="riadok pridat" onclick={() => (okno = 'spolocne')}>
+              <Ikona meno="plus" /><span class="obsah"><span class="text">{txt().rodina.pridatSpolocne}<span class="male tlmene">{txt().rodina.pridatSpolocnePopis}</span></span></span>
+            </button>
+          </li>
         {/if}
       </ul>
-      {#if !spravujem}<p class="male tlmene pod">{txt().rodina.pridaLen}</p>{/if}
+      {#if !spravujem && !spolocne}<p class="male tlmene pod">{txt().rodina.pridaLen}</p>{/if}
     </section>
   {:else if rodina.nacitane}
     <section class="uvod harok">
@@ -111,52 +135,67 @@
     </section>
   {/if}
 
-  <section aria-labelledby="moje-zariadenia">
-    <h2 id="moje-zariadenia">{txt().rodina.zariadenia}</h2>
-    <ul class="harok">
-      {#each zariadenia.hodnota ?? [] as z (z.id)}
-        <li>
-          <button class="riadok" class:odpojene={z.zablokovane} disabled={!!z.zablokovane} onclick={() => (zariadenie = z)}>
-            <span class="ikona"><Ikona meno={ikonaZariadenia(z)} /></span>
-            <span class="obsah">
-              <span class="text">
-                <span class="nazov">{z.nazov}</span>
-                <span class="male tlmene">{z.zablokovane ? txt().rodina.odpojene : z.totoZariadenie ? txt().rodina.toto : z.naposledyVidene ? txt().rodina.videne(kedy(z.naposledyVidene, Date.now(), txt())) : ''}</span>
+  {#if spolocne}
+    {#if rodina.hodnota && !odobrany}
+      <section class="uvod harok">
+        <h2>{txt().rodina.spolocneNadpis}</h2>
+        <p>{txt().rodina.spolocneText}</p>
+      </section>
+    {/if}
+  {:else}
+    <section aria-labelledby="moje-zariadenia">
+      <h2 id="moje-zariadenia">{txt().rodina.zariadenia}</h2>
+      <ul class="harok">
+        {#each zariadenia.hodnota ?? [] as z (z.id)}
+          <li>
+            <button class="riadok" class:odpojene={z.zablokovane} disabled={!!z.zablokovane} onclick={() => (zariadenie = z)}>
+              <span class="ikona"><Ikona meno={ikonaZariadenia(z)} /></span>
+              <span class="obsah">
+                <span class="text">
+                  <span class="nazov">{z.nazov}</span>
+                  <span class="male tlmene">{z.zablokovane ? txt().rodina.odpojene : z.totoZariadenie ? txt().rodina.toto : z.naposledyVidene ? txt().rodina.videne(kedy(z.naposledyVidene, Date.now(), txt())) : ''}</span>
+                </span>
+                {#if !z.zablokovane}<Ikona meno="dalej" velkost={20} />{/if}
               </span>
-              {#if !z.zablokovane}<Ikona meno="dalej" velkost={20} />{/if}
-            </span>
-          </button>
-        </li>
-      {/each}
-      <li>
-        <button class="riadok pridat" onclick={() => (okno = 'zariadenie')}><Ikona meno="plus" /><span class="obsah">{txt().rodina.pridatZariadenie}</span></button>
-      </li>
-      {#if rodina.nacitane && !rodina.hodnota}
+            </button>
+          </li>
+        {/each}
         <li>
-          <button class="riadok pridat" onclick={() => (okno = 'inam')}>
-            <Ikona meno="qr" /><span class="obsah"><span class="text">{txt().pripojenie.pripojInam}<span class="male tlmene">{txt().pripojenie.pripojInamPopis}</span></span></span>
-          </button>
+          <button class="riadok pridat" onclick={() => (okno = 'zariadenie')}><Ikona meno="plus" /><span class="obsah">{txt().rodina.pridatZariadenie}</span></button>
         </li>
-      {/if}
-    </ul>
-  </section>
+        {#if rodina.nacitane && !rodina.hodnota}
+          <li>
+            <button class="riadok pridat" onclick={() => (okno = 'inam')}>
+              <Ikona meno="qr" /><span class="obsah"><span class="text">{txt().pripojenie.pripojInam}<span class="male tlmene">{txt().pripojenie.pripojInamPopis}</span></span></span>
+            </button>
+          </li>
+        {/if}
+      </ul>
+    </section>
 
-  <section aria-labelledby="zachranny-kod">
-    <h2 id="zachranny-kod">{txt().rodina.kodNadpis}</h2>
-    <div class="harok kod">
-      <span class="kluc" class:hotovy={odlozeny.hodnota}><Ikona meno={odlozeny.hodnota ? 'fajka' : 'kluc'} /></span>
-      <p>{txt().rodina.kodText} <b>{odlozeny.hodnota ? txt().rodina.kodOdlozeny : txt().rodina.kodNeodlozeny}</b></p>
-      <button class="tl" onclick={() => (okno = 'kod')}>{txt().rodina.kodUkazat}</button>
-    </div>
-  </section>
+    <section aria-labelledby="zachranny-kod">
+      <h2 id="zachranny-kod">{txt().rodina.kodNadpis}</h2>
+      <div class="harok kod">
+        <span class="kluc" class:hotovy={odlozeny.hodnota}><Ikona meno={odlozeny.hodnota ? 'fajka' : 'kluc'} /></span>
+        <p>{txt().rodina.kodText} <b>{odlozeny.hodnota ? txt().rodina.kodOdlozeny : txt().rodina.kodNeodlozeny}</b></p>
+        <button class="tl" onclick={() => (okno = 'kod')}>{txt().rodina.kodUkazat}</button>
+      </div>
+    </section>
+  {/if}
 
-  {#if rodina.hodnota && !odobrany}
+  {#if rodina.hodnota && !odobrany && spolocne}
+    <button class="tl tiche nebezpecny" onclick={() => (okno = 'odpojit')}><Ikona meno="odist" velkost={22} />{txt().rodina.spolocneOdpojit}</button>
+  {:else if rodina.hodnota && !odobrany}
     <button class="tl tiche nebezpecny" onclick={() => (okno = 'odist')}><Ikona meno="odist" velkost={22} />{clenovia.length > 1 ? txt().rodina.odist : txt().rodina.zmazatRodinu}</button>
   {/if}
 </div>
 
 {#if okno === 'clen' || okno === 'zariadenie'}
   <OknoPridania ucel={okno} zavri={() => (okno = undefined)} />
+{:else if okno === 'spolocne'}
+  <OknoPridania ucel="clen" spolocne zavri={() => (okno = undefined)} />
+{:else if okno === 'odpojit'}
+  <Otazka nadpis={txt().rodina.spolocneOdpojitOtazka} text={txt().rodina.spolocneOdpojitText} tlacidlo={txt().rodina.spolocneOdpojit} zavri={() => (okno = undefined)} ano={() => void vymazSpolocne()} />
 {:else if okno === 'kod'}
   <ZachrannyKod zavri={() => (okno = undefined)} />
 {:else if okno === 'zaloz'}
