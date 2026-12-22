@@ -104,7 +104,9 @@ console.log(zaklad)
 over(zaklad.povod === 'https://tauri.localhost', `pôvod ${zaklad.povod}`)
 over(zaklad.bezpecny && zaklad.zamky && zaklad.wasm, 'bezpečný kontext, navigator.locks, WebAssembly')
 console.log(`            storage.persist() = ${zaklad.trvale}, WebView ${zaklad.webview}`)
-over(s.konzola.length === 0, `konzola bez chýb ${JSON.stringify(s.konzola)}`)
+// Server synchronizácie skúška nemá, nedostupná adresa preto nie je chyba obalu.
+const chybyKonzoly = s.konzola.filter((r) => !/net::ERR_|WebSocket connection/.test(r))
+over(chybyKonzoly.length === 0, `konzola bez chýb ${JSON.stringify(chybyKonzoly)}`)
 
 // ── úschova ──
 const TAJNE = 'VGFqbmUtdWRhamUtc2t1c2t5LTEyMzQ1Njc4OTA='
