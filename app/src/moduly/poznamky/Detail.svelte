@@ -167,8 +167,8 @@
     } catch {
       return oznamChybu(txt().editor.fotkaVelka)
     }
-    const v = await skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, vlastnik, { sirka: f.sirka, vyska: f.vyska }))
-    if (v) oznam(txt().editor.fotkaLenTu, { ms: 7000 })
+    // Kde je fotka uložená, hovorí stály text pod ňou.
+    await skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, vlastnik, { sirka: f.sirka, vyska: f.vyska }))
   }
 
   const menu = $derived.by((): readonly PolozkaMenu[] => {

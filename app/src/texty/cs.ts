@@ -349,7 +349,7 @@ export const cs: Texty = {
     meno: 'Jméno',
     mojeMenoOtazka: 'Jak tě mají ostatní vidět?',
     kodNadpis: 'Záchranný kód',
-    kodText: 'Vrátí ti poznámky, když přijdeš o všechna zařízení. Bez něj je neobnoví nikdo.',
+    kodText: 'Když přijdeš o všechna zařízení, vrátí ti všechno, co se stihlo odeslat. Bez něj to neobnoví nikdo.',
     kodOdlozeny: 'Kód máš odložený.',
     kodNeodlozeny: 'Kód ještě nemáš odložený.',
     kodUkazat: 'Ukázat kód',
