@@ -3,7 +3,7 @@
 <script lang="ts">
   import type { Poznamka, Stitok, VysledokHladania } from '@poznamkovnik/jadro'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
-  import { jadro, skus } from '../../lib/app.svelte'
+  import { jadro, otvorenyZosit, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
@@ -50,6 +50,12 @@
       const p = podlaId.get(v.id)
       return p ? [{ p, v }] : []
     })
+  })
+
+  // Poznámka z rýchleho zápisu má byť hneď vidno tam, kde človek práve je.
+  $effect(() => {
+    otvorenyZosit.id = zosit
+    return () => (otvorenyZosit.id = undefined)
   })
 
   const vKosi = $derived(casti[0] === 'kos')

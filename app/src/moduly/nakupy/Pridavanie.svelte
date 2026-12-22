@@ -23,6 +23,7 @@
   const caste = sleduj(() => jadro().nastavenia.zariadenie<CasteVeci>(KLUC_CASTYCH, {}))
   let text = $state('')
   let vPoli = $state(false)
+  let odchod: ReturnType<typeof setTimeout> | undefined
   let pole: HTMLTextAreaElement
   const ponuka = $derived(navrhy(text, caste.hodnota ?? {}, polozky, vzhlad.teraz.jazyk, 8))
   const ukazNavrhy = $derived((naPocitaci || vPoli) && ponuka.length > 0)
@@ -50,9 +51,14 @@
   class="netlacit"
   class:naPocitaci
   onsubmit={odosli}
-  onfocusin={() => (vPoli = true)}
+  onfocusin={() => {
+    clearTimeout(odchod)
+    vPoli = true
+  }}
   onfocusout={(e) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) vPoli = false
+    // Návrhy zmiznú až po dokončení kliknutia. Keby zmizli hneď pri stlačení, zoznam by sa pod prstom
+    // posunul a kliknutie na vec v ňom by sa stratilo.
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) odchod = setTimeout(() => (vPoli = false), 250)
   }}
 >
   {#if ukazNavrhy}
