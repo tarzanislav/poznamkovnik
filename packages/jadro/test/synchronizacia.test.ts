@@ -499,6 +499,52 @@ describe('synchronizácia', () => {
     expect(medzitym).toBe(31)
   })
 
+  test('S37 správa stratená na otvorenom spojení: rozdiel zistí zariadenie samo a dovtedy po návrate netvrdí, že má všetko', async () => {
+    const kurzor = (z: Zariadenie): number => z.jadro.zlozkaSukromneho!.prijimac.stavOkruhu(0).kurzor
+    // (a) Stratí sa posledné oznámenie a nič ďalšie nepríde: žiadna medzera v rade, ktorú by bolo vidieť.
+    {
+      const { s, a, b } = await dveZariadenia()
+      let stratene = 0
+      s.filter = (r) => {
+        if (stratene > 0 || r.kto !== 'B' || r.smer !== 'od_servera' || typeof r.data === 'string' || dekodujSpravuServera(r.data).typ !== 'nove') return undefined
+        stratene++
+        return { data: [] }
+      }
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'stratená' }))
+      await posun(20_000)
+      expect([stratene, kurzor(a) - kurzor(b)]).toEqual([1, 1])
+      const spojeni = s.pocetSpojeni.get('B')
+      await posun(15 * 60_000, 1000)
+      expect(await poznamky(sukromny(b))).toEqual(['stratená'])
+      expect(s.pocetSpojeni.get('B')).toBe(spojeni)
+    }
+    // (b) Polozavreté spojenie: odpoveď na staršiu otázku ešte čaká na úložisko, potom už od servera nepríde nič.
+    // Človek vráti aplikáciu do popredia; stará odpoveď nesmie platiť za overenie.
+    for (const ms of [1000, 3000, 6000]) {
+      const { s, a, b } = await dveZariadenia()
+      b.vypniSiet()
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'prvá' }))
+      await zosynchronizovane(a)
+      await posun(11_000)
+      const z = zdrzPrijem(b, ms)
+      b.zapniSiet()
+      await kym(() => z.zdrzane, 'príjem prvej dávky')
+      s.filter = (r) => (r.kto === 'B' ? { data: [] } : undefined)
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'druhá' }))
+      a.jadro.synchronizacia.teraz()
+      await posun(500)
+      b.jadro.synchronizacia.teraz()
+      const tvrdenia: number[] = []
+      for (let t = 0; t < 12_000; t += 100) {
+        await posun(100)
+        if (b.stavSync.stav === 'synchronizovane') tvrdenia.push(t)
+      }
+      expect([ms, tvrdenia, kurzor(a) - kurzor(b)]).toEqual([ms, [], 1])
+      s.filter = undefined
+      await zosynchronizovane(a, b)
+    }
+  })
+
   test('S12 veľká zmena: 600 kB text príde aj neskoršiemu zariadeniu; nad 4 MB skončí „plne“', async () => {
     const { s, a, b } = await dveZariadenia()
     const n = new Nahoda(12)

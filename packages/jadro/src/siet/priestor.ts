@@ -78,6 +78,8 @@ const ZBER_EDITORA = 15_000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
 /** Najskôr po akom čase sa server znova opýta, či už dokument z koša zmazal natrvalo. */
 const OVER_ZMAZANIE_PO = 86_400_000
+/** Ako často sa na tichom otvorenom spojení overí, či sa cestou nestratilo posledné oznámenie. */
+const OVER_RAD_PO = 900_000
 /** Ako často sa člen bez kľúča pripomenie serveru. */
 const PRIPOMEN_KLUC = 60_000
 
@@ -121,7 +123,8 @@ export class SynchronizaciaPriestoru {
   #serverN: number | null = null
   readonly #serverEpocha = new Map<CisloOkruhu, number | null>()
   readonly #docitane = new Set<CisloOkruhu>()
-  readonly #dajVLete = new Set<CisloOkruhu>()
+  /** Odoslané `daj` bez odpovede a hodnota `#otazka`, pri ktorej odišlo. */
+  readonly #dajVLete = new Map<CisloOkruhu, number>()
   readonly #kluceVLete = new Set<CisloOkruhu>()
   readonly #kluceZiadane = new Map<CisloOkruhu, number>()
   #clenstvoVLete = false
@@ -201,10 +204,7 @@ export class SynchronizaciaPriestoru {
     if (this.#spojenie !== undefined) {
       // Po prebudení telefónu môže byť spojenie mŕtve bez toho, aby to niekto oznámil. Otázka na nové
       // zmeny to do 10 s ukáže a zároveň doplní oznámenie, ktoré sa cestou stratilo.
-      if (this.#vitaj && this.o.teraz() - this.#overene >= NAJMENSI_ODSTUP_RUCNE) {
-        this.#overene = this.o.teraz()
-        this.#docitane.clear()
-      }
+      if (this.#vitaj && this.o.teraz() - this.#overene >= NAJMENSI_ODSTUP_RUCNE) this.#overRad()
       this.#naplanujKrok()
       return
     }
@@ -218,6 +218,27 @@ export class SynchronizaciaPriestoru {
 
   /** Kedy sa na otvorenom spojení naposledy výslovne pýtalo na nové zmeny. */
   #overene = 0
+  #overovac: ReturnType<typeof setTimeout> | undefined
+  /** Zvýši sa pri každom overení. Odpoveď na staršiu otázku nehovorí nič o tom, čo sa stalo po nej. */
+  #otazka = 0
+
+  /** Kým server neodpovie na novú otázku, rad sa nepovažuje za dočítaný. */
+  #overRad(): void {
+    this.#overene = this.o.teraz()
+    this.#otazka++
+    this.#docitane.clear()
+    this.#naplanujOverenie()
+  }
+
+  /** Medzeru ukáže až ďalšia správa; ak sa stratila posledná a nič nové neprichádza, treba sa opýtať. */
+  #naplanujOverenie(): void {
+    clearTimeout(this.#overovac)
+    this.#overovac = setTimeout(() => {
+      if (!this.#vitaj) return
+      this.#overRad()
+      this.#naplanujKrok()
+    }, OVER_RAD_PO)
+  }
   /** Kedy sa otvorí ďalšie spojenie; `undefined`, ak nie je naplánované. */
   #dalsiPokus: number | undefined
   #pripojO(ms: number): void {
@@ -331,6 +352,7 @@ export class SynchronizaciaPriestoru {
     this.#spojenie = undefined
     this.#vitaj = false
     clearTimeout(this.#zberny)
+    clearTimeout(this.#overovac)
     this.#zrusCakajuce(new Chyba('offline'))
     this.#jePokoj()
     if (this.#stav === 'synchronizuje' || this.#stav === 'synchronizovane') this.#nastavStav(this.#chyba ? 'chyba' : 'offline')
@@ -396,10 +418,12 @@ export class SynchronizaciaPriestoru {
       case 'vitaj':
         await this.#prihlasene(s, m)
         break
-      case 'zmeny':
+      case 'zmeny': {
+        const otazka = this.#dajVLete.get(m.okruh)
         this.#dajVLete.delete(m.okruh)
-        await this.#zmeny(m)
+        await this.#zmeny(m, otazka)
         break
+      }
       case 'nove':
         await this.#nove(m)
         break
@@ -477,6 +501,7 @@ export class SynchronizaciaPriestoru {
     // Spojenie sa počas zápisu mohlo skončiť; prihlásené potom nie je nič.
     if (this.#spojenie !== s) return
     this.#vitaj = true
+    this.#naplanujOverenie()
     this.#serverN = m.clenstvo_n
     for (const x of m.okruhy) this.#serverEpocha.set(x.okruh, x.epocha)
     this.#trebaOdovzdat = (m.chybaju_kluce ?? []).map((x) => ({ clen: x.clen, okruh: x.okruh }))
@@ -820,7 +845,8 @@ export class SynchronizaciaPriestoru {
 
   // ───────── Príjem ─────────
 
-  async #zmeny(m: SpravyServera['zmeny']): Promise<void> {
+  /** `otazka`: na ktoré `daj` je to odpoveď; že je rad dočítaný, smie povedať len odpoveď na najnovšie. */
+  async #zmeny(m: SpravyServera['zmeny'], otazka: number | undefined): Promise<void> {
     const st = this.prijimac.stavOkruhu(m.okruh)
     if (m.od !== st.kurzor + 1) return // odpoveď na žiadosť, ktorú medzitým predbehla iná správa
     // Server nesmie vydávať neposlané obálky za prečítané ani klienta nechať pýtať sa dookola.
@@ -833,7 +859,7 @@ export class SynchronizaciaPriestoru {
       await this.prijimac.prijmi(m.okruh, m.od, m.obalky, { kurzor: m.do, stopa: m.stopa })
       this.#pokus = 0
     }
-    if (!m.koniec || this.#docitane.has(m.okruh)) return
+    if (!m.koniec || otazka !== this.#otazka || this.#docitane.has(m.okruh)) return
     this.#docitane.add(m.okruh)
     await this.prijimac.poDocitani(m.okruh)
     this.#poLehoteVKosi(m.okruh)
@@ -939,7 +965,7 @@ export class SynchronizaciaPriestoru {
       if (this.#docitane.has(okruh)) continue
       if (!this.#dajVLete.has(okruh)) {
         const st = this.prijimac.stavOkruhu(okruh)
-        this.#dajVLete.add(okruh)
+        this.#dajVLete.set(okruh, this.#otazka)
         s.posli({ typ: 'daj', okruh, od: st.kurzor, stopa: st.stopa })
       }
       return
