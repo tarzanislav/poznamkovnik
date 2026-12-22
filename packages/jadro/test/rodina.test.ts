@@ -195,14 +195,37 @@ describe('rodina, roly a kľúče', () => {
     expect(dorucene(s, 'c', od)).toEqual([])
     await posun(12_000)
     expect(b.udalost('clen_odobrany').map((u) => u.clen.meno)).toEqual(['Osoba c'])
+    // Stav odosielania sa týka len jeho vlastných poznámok.
+    await pockaj(sukromny(c).poznamky.vytvor({ nazov: 'moja' }))
+    await zosynchronizovane(c)
+    expect(c.stavSync).toMatchObject({ stav: 'synchronizovane', caka: 0, cakaNaKluc: false })
     // Čo C videl, mu ostane na čítanie; zapisovať nemôže a môže si to skopírovať k sebe.
     expect(await mena(c)).toEqual(['predtým'])
     await expect(pockaj(rodinny(c).poznamky.vytvor({ nazov: 'x' }))).rejects.toMatchObject({ kod: 'bez_prava' })
     await pockaj(c.jadro.rodina.opusti({ kopia: true }))
     expect(c.jadro.rodina.priestor.hodnota()).toBeUndefined()
-    expect((await pockaj(sukromny(c).poznamky.hlavicky.pripravene())).map((x) => x.nazov)).toEqual(['predtým'])
+    expect((await pockaj(sukromny(c).poznamky.hlavicky.pripravene())).map((x) => x.nazov).sort()).toEqual(['moja', 'predtým'])
     await c.restart()
     expect(c.jadro.rodina.priestor.hodnota()).toBeUndefined()
+  })
+
+  test('odobratý s neodoslanou zmenou a odobratý rodinný tablet: stav odosielania', async () => {
+    const { a, b, t } = await rodina({ b: 'dospely', t: 'zariadenie' })
+    b.vypniSiet()
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'neodoslaná' }))
+    await pockaj(a.jadro.rodina.odober(idClena(b)))
+    await pockaj(a.jadro.rodina.odober(idClena(t)))
+    b.zapniSiet()
+    await kym(() => b.udalost('odobrali_ma').length === 1 && t.udalost('odobrali_ma').length === 1, 'odobrali_ma')
+    await zosynchronizovane(a)
+    await kym(() => b.stavSync.stav === 'synchronizovane', 'stav')
+    expect(b.stavSync.caka).toBe(0)
+    expect(t.stavSync).toMatchObject({ stav: 'chyba', caka: 0, cakaNaKluc: false })
+    // To isté po reštarte, ešte pred rozhodnutím o kópii.
+    await b.restart()
+    await kym(() => b.stavSync.stav === 'synchronizovane', 'stav po reštarte')
+    await pockaj(b.jadro.rodina.opusti({ kopia: true }))
+    expect((await pockaj(sukromny(b).poznamky.hlavicky.pripravene())).map((x) => x.nazov)).toEqual(['neodoslaná'])
   })
 
   test('R6 odobratý, ktorý bol offline, dostane dôkaz pri spojení', async () => {
@@ -546,6 +569,8 @@ describe('rodina, roly a kľúče', () => {
     await tablet.restart()
     await posun(5000)
     expect(tablet.udalost('priestor_zmazany')).toHaveLength(1)
+    // Človek si poznámky zatiaľ nechal; „všetko odoslané“ ani „bez internetu“ by nebola pravda.
+    expect(tablet.stavSync).toMatchObject({ stav: 'chyba', caka: 0 })
     expect((await pockaj(sukromny(tablet).poznamky.hlavicky.pripravene())).map((x) => x.nazov).sort()).toEqual(['moja', 'z tabletu'])
     await expect(pockaj(a.jadro.zmazMiestne(sukromny(a).kontext.id))).rejects.toMatchObject({ kod: 'neplatne' })
     await pockaj(tablet.jadro.zmazMiestne(id))

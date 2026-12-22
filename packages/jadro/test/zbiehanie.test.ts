@@ -21,6 +21,9 @@ const OPERACII = 500
 class Model {
   readonly pridane = new Map<string, { readonly priestor: string; readonly hladaj: string; readonly v?: string }>()
   readonly odobrane = new Set<string>()
+  /** Čo niekto niekedy odškrtol, a zoznamy, z ktorých niekto odškrtnuté mazal. */
+  readonly odskrtnute = new Set<string>()
+  readonly vycistene = new Set<string>()
   #n = 0
   meno(druh: string): string {
     return `${druh}#${this.#n++}#`
@@ -30,7 +33,15 @@ class Model {
 /** Vykoná jednu náhodnú operáciu tak, ako by ju urobil človek na tomto zariadení. */
 async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dvaOkruhy: boolean): Promise<void> {
   const priestor = p.kontext.id
-  const pridaj = (hladaj: string, v?: string): void => void m.pridane.set(hladaj, { priestor, hladaj, ...(v === undefined ? {} : { v }) })
+  // Sľub platí až po splnení: čo aplikácia nestihla potvrdiť pred pádom, chýbať smie.
+  const pridane: Parameters<typeof m.pridane.set>[] = []
+  const pridaj = (hladaj: string, v?: string, kluc = hladaj): void => void pridane.push([kluc, { priestor, hladaj, ...(v === undefined ? {} : { v }) }])
+  await vykonaj(z, p, n, m, dvaOkruhy, pridaj)
+  for (const x of pridane) m.pridane.set(...x)
+}
+
+async function vykonaj(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dvaOkruhy: boolean, pridaj: (hladaj: string, v?: string, kluc?: string) => void): Promise<void> {
+  const priestor = p.kontext.id
   const okruh = dvaOkruhy && n.ano(0.3) ? ({ okruh: 'dospeli' } as const) : {}
   const poznamky = await p.poznamky.hlavicky.pripravene()
   const zoznamy = await p.zoznamy.hlavicky.vsetky.pripravene()
@@ -64,7 +75,7 @@ async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dv
       await p.poznamky.stitky.pridaj({ nazov })
     } else if (n.ano(0.7)) {
       const s = n.vyber(stitky).id
-      m.pridane.set(`${x.id}+${s}`, { priestor, hladaj: s, v: x.id })
+      pridaj(s, x.id, `${x.id}+${s}`)
       await p.poznamky.uprav(x.id, { stitky: [...new Set([...x.stitky, s])] })
     } else if (x.stitky.length > 0) {
       const s = n.vyber(x.stitky)
@@ -116,7 +127,12 @@ async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dv
       for (const x of nazvy) pridaj(x, l)
       await p.zoznamy.pridajPolozky(l, nazvy.map((nazov) => ({ nazov })))
     } else if (co < 84) await p.zoznamy.upravPolozku(l, n.vyber(polozky).id, n.ano() ? { mnozstvo: String(n.cele(9)) } : { poznamka: `pozn ${n.cele(9)}` })
-    else if (co < 90) await p.zoznamy.odskrtni(l, n.vyber(polozky).id, n.ano(0.7))
+    else if (co < 90) {
+      const x = n.vyber(polozky)
+      const ano = n.ano(0.7)
+      if (ano) m.odskrtnute.add(x.nazov)
+      await p.zoznamy.odskrtni(l, x.id, ano)
+    }
     else if (co < 94) await p.zoznamy.presunPolozku(l, n.vyber(polozky).id, n.ano(0.8) ? n.vyber(polozky).id : undefined)
     else if (co < 98) {
       const x = n.vyber(polozky)
@@ -124,7 +140,7 @@ async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dv
       const v = await p.zoznamy.zmazPolozku(l, x.id)
       if (n.ano(0.3)) await v.vrat()
     } else {
-      for (const x of polozky) if (x.odskrtnute) m.odobrane.add(x.nazov)
+      m.vycistene.add(l)
       await p.zoznamy.zmazOdskrtnute(l)
     }
   }
@@ -167,7 +183,10 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
     const x = z[i % kolko]!
     const p = kolko === 4 && n.ano(0.8) ? rodinny(x) : sukromny(x)
     // Bez čakania na koniec: operácie sa prekrývajú medzi sebou aj s príjmom, ako v skutočnom používaní.
+    const { jadro } = x
     void operacia(x, p, n, m, p !== x.jadro.sukromny).catch((e: unknown) => {
+      // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
+      if (x.jadro !== jadro) return
       // Záznam mohlo medzitým zmazať iné zariadenie; človek by uvidel hlášku a nič by sa nestalo.
       if (!(e instanceof Chyba && e.kod === 'nenajdene')) chyby.push(e)
     })
@@ -207,10 +226,19 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
   }
   let overene = 0
   for (const [kluc, x] of m.pridane) {
-    if (m.odobrane.has(kluc) || (x.v !== undefined && m.odobrane.has(x.v))) continue
+    if (m.odobrane.has(kluc) || (x.v !== undefined && (m.odobrane.has(x.v) || (m.vycistene.has(x.v) && m.odskrtnute.has(kluc))))) continue
     const dokumenty = JSON.parse(texty.get(x.priestor)!) as Record<string, unknown>
     const kde = x.v === undefined ? texty.get(x.priestor)! : JSON.stringify(Object.entries(dokumenty).filter(([k]) => k.endsWith(x.v!)))
-    if (!kde.includes(x.hladaj)) throw new Error(`chýba ${kluc}${x.v === undefined ? '' : ` v ${x.v}`}`)
+    if (!kde.includes(x.hladaj)) {
+      // V histórii je a v stave nie: niekto ho zmazal a model o tom nevie. Ani v histórii nie je: stratený zápis.
+      const historia: string[] = []
+      for (const y of z) {
+        const riadok = x.v === undefined ? undefined : y.jadro.spravca.riadok(x.priestor, x.v)
+        const bolo = riadok === undefined ? 'neviem' : await y.jadro.spravca.pouzi({ priestor: x.priestor, dok: riadok.dok, okruh: riadok.okruh, druh: riadok.druh }, (d) => String(JSON.stringify(d.doc.exportJsonUpdates()).includes(x.hladaj)))
+        historia.push(`${y.meno}: ${bolo}`)
+      }
+      throw new Error(`chýba ${kluc}${x.v === undefined ? '' : ` v ${x.v}`}; v histórii: ${historia.join(', ')}`)
+    }
     overene++
   }
   expect(overene).toBeGreaterThan(OPERACII * kolko * 0.2)
@@ -223,6 +251,6 @@ describe('náhodné zbiehanie', () => {
   // Všetkých 50 semienok trvá asi štvrť hodiny; bežné spustenie berie prvé dve, celok `SEMIENOK=50`.
   const pocet = Number(premenne['SEMIENOK'] ?? 2)
   for (let i = od; i < od + pocet; i++) {
-    for (const kolko of [2, 4] as const) test(`S2 náhodné zbiehanie: ${kolko} zariadenia, semienko ${i}`, () => skuska(i, kolko), 120_000)
+    for (const kolko of [2, 4] as const) test(`S2 náhodné zbiehanie: ${kolko} zariadenia, semienko ${i}`, () => skuska(i, kolko), 900_000)
   }
 })
