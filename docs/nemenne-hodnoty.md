@@ -1,6 +1,6 @@
 # Nemenné hodnoty
 
-- Stav: 22. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
+- Stav: 23. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
 - **Kým aplikáciu nedostane rodina, tieto hodnoty sa smú zmeniť; potom už nie.** Zmena vymaže ľuďom miestne dáta alebo im znemožní aktualizáciu.
 - Riadky označené (A) závisia od podadresy účtu na `workers.dev` alebo od vlastnej domény, o ktorej sa rozhodne pred rodinou (0004). Čítajú sa z `adresy.json`.
 
@@ -47,6 +47,7 @@
 | mená v úschove: `zariadenie` (koreň účtu a kľúče zariadenia v jednom zázname, aby sa ukladali naraz), `zachranny-kod`, `stary_ucet`, `rodina` (spoločné zariadenie) | implementácie `Uschova` | iné meno = účet sa po aktualizácii nenájde |
 | reťazce účelu `pn1-…`, predpona QR `PN1:` | 0003 §2.1, §5.2 | zmena znamená iné kľúče a Id; nový význam dostane nový reťazec (`pn2-…`) |
 | podpísané a zapečatené formáty: karta, osvedčenie, obálka, záznam reťaze, balík kľúča (`okruh`, `epocha`, `n`, hlava, `vznik`, odtlačok kľúča, príjemca, podpisujúci, podpis, zapečatený kľúč), záchranná záloha | `packages/protokol/src/podpisy.ts`; vzorky v `packages/jadro/test/vektory` | zmena znamená, že zariadenia a server prestanú čítať, čo už majú uložené. Balík kľúča dostal pole `vznik` 22. 12. 2026, ešte pred prvým nasadením. |
+| správy párovania: polia `typ`, `zavazok`, `cislo`, `kx`, `rola`, `som` a polia predstavenia; kľúče úvodu a kľúče po čísliciach (0003 §5.2) | `packages/jadro/src/ucet/relacia.ts`, `sifrovanie/parovanie.ts`; vzorky v `packages/jadro/test/vektory` | nikde sa neukladajú, ale telefón a počítač s rôznou verziou aplikácie by sa nespárovali. Čerstvý kľúč `kx` pribudol 23. 12. 2026, ešte pred prvým nasadením. Neskoršia zmena musí zvýšiť verziu v QR kóde. |
 | pevné Id: `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja`; rozlíšenie `predvoleny` pre predvolený zoznam | 0001 §5 | zmena by predvolené zošity a zoznam zdvojila |
 | triedy Durable Objects `Priestor`, `Schranka`; objekt `brana`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 

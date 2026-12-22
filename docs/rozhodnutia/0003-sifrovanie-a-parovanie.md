@@ -2,7 +2,7 @@
 
 - Stav: **prijaté 22. 12. 2026 po nezávislej kontrole** (dve kolá)
 - Súvisí: 0001, 0002, 0004 (prevádzka), `docs/nemenne-hodnoty.md`
-- Zmeny z posudku: Z2, Z3, Z16, Z17, Z19 (len miesto), Z21, Z26; nálezy kontroly B1, B2, B3, B10, O2, O3, O5, O11, O15, N1, N2, N4, N5; 22. 12. 2026 opravy po kontrole kódu (§5.2, §7.1)
+- Zmeny z posudku: Z2, Z3, Z16, Z17, Z19 (len miesto), Z21, Z26; nálezy kontroly B1, B2, B3, B10, O2, O3, O5, O11, O15, N1, N2, N4, N5; 22. a 23. 12. 2026 opravy po kontrole kódu (§5.2, §7.1)
 
 ## 1. Ciele a hranice
 
@@ -133,18 +133,32 @@ Záznam `n`:
 
 1. **Účel určuje obrazovka, nie QR kód.** Aplikácia sníma len z obrazovky s jasným názvom („Pridať moje zariadenie“, „Pridať člena rodiny“, „Pripojiť toto zariadenie“). Ak sa účel v kóde líši od obrazovky, párovanie skončí `neplatne`. Text `PN1:` prijíma len fotoaparát vnútri aplikácie; nikdy odkaz, schránka ani systémový fotoaparát.
 2. **Potvrdenie je povinné vždy**, bez ohľadu na to, kto snímal.
-3. **Kontrolný kód so záväzkom (P2).** Snímajúci si zvolí náhodné `r_s` (32 bajtov) a jeho prvá správa nesie `SHA-256(r_s)`. Ukazujúci odpovie svojou prvou správou s náhodným `r_u`. Až potom snímajúci odhalí `r_s` a ukazujúci overí, že sedí so záväzkom. Obe strany vypočítajú **12 číslic** z `HKDF(T, soľ = SHA-256(prvá správa snímajúceho | prvá správa ukazujúceho | r_s | r_u), "pn1-par-kod")`; pred každou správou je v odtlačku jej 4-bajtová dĺžka a záväzok je `SHA-256("pn1-par-zavazok" | r_s)` (§2.1). Bez záväzku by útočník, ktorý QR odfotil a ovláda server, našiel správu s rovnakým kódom (kontrola: 45 sekúnd).
+3. **Kontrolný kód so záväzkom (P2).** Snímajúci si zvolí náhodné `r_s` (32 bajtov) a jeho prvá správa nesie `SHA-256(r_s)`. Ukazujúci odpovie svojou prvou správou s náhodným `r_u`. Až potom snímajúci odhalí `r_s` a ukazujúci overí, že sedí so záväzkom. **Prvá správa každej strany nesie aj jej čerstvý verejný kľúč X25519** (`kx`, len na toto párovanie). Obe strany vypočítajú `uvod = SHA-256(prvá správa snímajúceho | prvá správa ukazujúceho | r_s | r_u)` a z neho **12 číslic**: `HKDF(T, soľ = uvod, "pn1-par-kod")`; pred každou správou je v odtlačku jej 4-bajtová dĺžka a záväzok je `SHA-256("pn1-par-zavazok" | r_s)` (§2.1). Bez záväzku by útočník, ktorý QR odfotil a ovláda server, našiel správu s rovnakým kódom (kontrola: 45 sekúnd).
    - **Prvých 6 číslic ukáže strana, ktorá kľúče prijíma; strana, ktorá kľúče odovzdáva, ich musí opísať.**
    - **Potom ukáže druhých 6 číslic odovzdávajúca strana a prijímajúca ich musí opísať. Vždy**, pri ďalšom zariadení aj pri vstupe do rodiny. Meno účtu alebo rodiny na obrazovke je len text od druhej strany; že je druhou stranou naozaj to zariadenie, ktoré má človek pred sebou, dokazujú až číslice. Odovzdávajúca strana ich ukáže, až keď overila prvých šesť, aby bolo jasné, čo opísať skôr.
    - Bez správneho kódu sa nič neodovzdá; tri nesprávne pokusy párovanie zrušia.
    - **Rolu (odovzdáva, prijíma) určuje obrazovka.** Ak obe strany ohlásia rovnakú rolu, párovanie skončí `neplatne`.
 4. Odovzdávajúca strana pri opisovaní vidí varovanie: pri zariadení „Toto zariadenie uvidí všetky vaše poznámky a bude môcť spravovať účet.“; pri členovi „*Meno* uvidí spoločné zoznamy rodiny“ (a pri dospelom „aj rozpočet a zdravotné údaje“).
 5. Prijímajúca strana pred prijatím ukáže, ku komu sa pripája („Účet: *meno*“, „Rodina: *názov*“).
-6. **Tajomstvá sa neposielajú kľúčom z `T`, ale zapečatené pre kľúč príjemcu** (nižšie). Kto neskôr získa fotku QR kódu aj záznam komunikácie, `koren` neprečíta.
+6. **Číslice overujú aj všetko, čo príde po nich.** Kľúče z `T` šifrujú len úvod (záväzok, číslo, odhalenie). Od chvíle, keď strany majú číslice, šifruje kanál kľúč zo spoločného tajomstva čerstvých kľúčov (nižšie). Čerstvé kľúče sú v prvých správach a tie číslice overili, takže súhlas, tajomstvá ani potvrdenie nevyrobí a neprečíta nikto okrem dvoch zariadení, medzi ktorými človek číslice opísal.
+7. **Tajomstvá sú navyše zapečatené pre kľúč príjemcu** z jeho predstavenia (§5.3, §5.5). Kto neskôr získa fotku QR kódu aj záznam komunikácie, `koren` neprečíta: čerstvé kľúče po párovaní nikde nie sú.
 
 **Schránka** (`wss://…/k/<schranka>`) prepošle správy medzi dvoma spojeniami, tretie odmietne (aj keď jedna strana medzitým odišla), po 5 minútach nič neprijme. Nič neukladá.
 
-**Správy 1 a 2** (predstavenie) sú šifrované kľúčmi z `T`: `k_a = HKDF(T, soľ = schranka, "pn1-par-ukazuje")`, `k_b = HKDF(T, soľ = schranka, "pn1-par-snima")`; AAD = poradové číslo | účel.
+**Kľúče kanála.** Každý smer má vlastný; AAD je vždy `"pn1-par"` | poradové číslo správy v tom smere | účel.
+
+| Časť | Správy | Kľúč smeru |
+| --- | --- | --- |
+| úvod | záväzok s predstavením, číslo s predstavením, odhalenie | `HKDF(T, soľ = schranka, "pn1-par-ukazuje")`, resp. `"pn1-par-snima"` |
+| po čísliciach | súhlas, tajomstvá, potvrdenie, zrušenie | `HKDF(X25519(čerstvý kľúč, čerstvý kľúč druhej strany) | T, soľ = uvod, "pn1-par-overeny-ukazuje")`, resp. `"pn1-par-overeny-snima"` |
+
+Kľúč malého rádu (spoločné tajomstvo zo samých núl) párovanie ukončí. Keď párovanie zruší ukazujúca strana ešte pred odhalením, správu o tom neposiela, len sa odpojí: druhá strana už môže čakať na správy novým kľúčom a zrušenie jej ohlási server.
+
+**Kto čo dokáže** (celá výmena z pohľadu troch protivníkov):
+
+- **Len odfotený QR kód:** môže sa pripojiť skôr než pravé zariadenie a predstaviť sa cudzím menom. Číslice z pravého zariadenia sú však iné, alebo žiadne, lebo sa už nepripojí.
+- **Len server:** nemá `T`, neprečíta ani úvod. Môže správy zahodiť alebo zdržať; párovanie potom skončí a nič sa neuloží. Výnimka je posledné potvrdenie: keď ho zadrží, nové zariadenie je už správne pripojené, len staré namiesto „Pripojené“ ohlási chybu.
+- **Oboje naraz:** číta a mení úvod. Ak vymení čokoľvek v prvých správach, teda aj čerstvý kľúč, každá strana počíta číslice z iného úvodu; záväzok mu nedovolí hľadať zhodu, má jediný pokus s pravdepodobnosťou 1 : 1 000 000 pre každý smer. Ak úvod nechá tak, číslice sedia, ale všetko ďalšie šifruje kľúč, ktorý nemá.
 
 | Útok | Výsledok |
 | --- | --- |
@@ -152,6 +166,8 @@ Záznam `n`:
 | **cudzí QR kód poslaný obeti** („naskenujte a pridáte sa…“) | obeť ho môže nasnímať len z obrazovky s názvom úkonu; aby odovzdala účet, musela by navyše opísať 6 číslic z útočníkovho zariadenia pod varovaním, že odovzdáva všetky poznámky. Zvyškové riziko: útočník jej číslice nadiktuje. Preto text varovania. |
 | **čisté zariadenie nasníma cudzí kód** a pripojí sa k útočníkovmu účtu | pred prijatím vidí meno cudzieho účtu a musí opísať 6 číslic z útočníkovho zariadenia, ktoré pred sebou nemá |
 | **zariadenie s vlastnými poznámkami nasníma cudzí kód** | to isté; jeho dáta sa do cudzieho účtu skopírujú, len ak používateľ opíše druhých 6 číslic z cudzieho zariadenia pod textom „Poznámky z tohto zariadenia sa pridajú k účtu *meno*“ |
+| útočník odfotil QR **a** ovláda server: úvod nechá prejsť, číslice teda sedia, a **vymení až správu po nich** (súhlas, tajomstvá, potvrdenie) | správu vie zašifrovať len kľúčom z `T`, prijímajúca strana ju už čaká pod kľúčom z čerstvých kľúčov; neotvorí ju, párovanie skončí `neplatne` a nič sa neuloží. (Kým celý kanál šifroval len kľúč z `T`, tento útok prešiel pri ďalšom zariadení, vstupe do rodiny aj spoločnom zariadení; našlo ho overenie opráv 23. 12. 2026.) |
+| ten istý útočník **vymení čerstvý kľúč** v prvej správe jednej alebo oboch strán | číslice sa počítajú z prvých správ, preto na žiadnej strane nesedia |
 | útočník odfotil QR **a** ovláda server: vydáva sa za nové zariadenie | odovzdávajúca strana čaká číslice z **pravého** nového zariadenia; záväzok `r_s` mu nedovolí vybrať správu tak, aby sa zhodovali |
 | útočník odfotil QR **a** ovláda server: vydáva sa za staré zariadenie alebo za hlavný účet a chce nové zariadenie pripojiť k **svojmu** účtu alebo rodine | prijímajúca strana čaká číslice z **pravého** odovzdávajúceho zariadenia; to v tom prípade buď neukáže nič, alebo číslice iného párovania. Nové zariadenie sa nepripojí a nič neuloží. (Kým číslice opisovala len odovzdávajúca strana, tento útok prešiel; našla ho kontrola kódu 22. 12. 2026.) |
 | **odfotený QR „Pridať člena“** – útočník sa pripojí prvý s menom „Peter“ | hlavný účet musí opísať kód, ktorý ukazuje **Petrov** telefón; útočníkov kód je iný (iné prvé správy), takže opísaný kód nesedí |
@@ -302,7 +318,7 @@ Miestne dokumenty nie sú šifrované vlastným kľúčom; chráni ich zariadeni
 
 ## 11. Odpovede kontroly na otázky z prvej verzie
 
-1. Kľúč z `T` nestačil → tajomstvá sú zapečatené pre kľúč príjemcu a kontrolný kód má záväzok (§5.2).
+1. Kľúč z `T` nestačil → tajomstvá sú zapečatené pre kľúč príjemcu, kontrolný kód má záväzok a po ňom šifruje kanál kľúč, ktorý číslice overili (§5.2).
 2. Reťaz podpisov rolí nestačila → číslovaná reťaz členstva (§4).
 3. Obmedzenie §7.3 je do januára prijateľné s opraveným textom.
 4. Odvodenie identity a `ucet_kx` z jedného `koren` je v poriadku.
