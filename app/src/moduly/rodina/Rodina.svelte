@@ -30,9 +30,11 @@
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
 
   const clenovia = $derived((vsetci.hodnota ?? []).filter((c) => c.odobrany === undefined))
-  const spravujem = $derived(ja.hodnota?.rola === 'hlavny')
+  const spravujem = $derived(ja.hodnota?.rola === 'hlavny' && ja.hodnota.odobrany === undefined)
+  /** Rodinu ma niekto odobral: jej veci v zariadení ostali, ale už sa nemenia ani nedopĺňajú. */
+  const odobrany = $derived(!!rodina.hodnota && ja.hodnota?.odobrany !== undefined)
 
-  type Druh = 'clen' | 'zariadenie' | 'kod' | 'zaloz' | 'vstup' | 'rodina' | 'odist'
+  type Druh = 'clen' | 'zariadenie' | 'kod' | 'zaloz' | 'vstup' | 'inam' | 'rodina' | 'odist'
   let okno = $state<Druh>()
   let clen = $state.raw<Clen>()
   let zariadenie = $state.raw<Zariadenie>()
@@ -70,7 +72,14 @@
     {#if rodina.hodnota && spravujem}<button class="tl-ikona" aria-label={txt().rodina.premenovat} onclick={() => (okno = 'rodina')}><Ikona meno="pero" /></button>{/if}
   </header>
 
-  {#if rodina.hodnota}
+  {#if odobrany}
+    <section class="uvod harok">
+      <h2>{txt().rodina.odobranyNadpis}</h2>
+      <p>{txt().rodina.odobranyText}</p>
+      <button class="tl hlavne siroke" onclick={() => odid(true)}>{txt().rodina.odobranyKopia}</button>
+      <button class="tl siroke" onclick={() => odid(false)}>{txt().rodina.odobranyBez}</button>
+    </section>
+  {:else if rodina.hodnota}
     <section aria-label={txt().rodina.clenovia}>
       <ul class="harok">
         {#each clenovia as c (c.id)}
@@ -122,6 +131,13 @@
       <li>
         <button class="riadok pridat" onclick={() => (okno = 'zariadenie')}><Ikona meno="plus" /><span class="obsah">{txt().rodina.pridatZariadenie}</span></button>
       </li>
+      {#if rodina.nacitane && !rodina.hodnota}
+        <li>
+          <button class="riadok pridat" onclick={() => (okno = 'inam')}>
+            <Ikona meno="qr" /><span class="obsah"><span class="text">{txt().pripojenie.pripojInam}<span class="male tlmene">{txt().pripojenie.pripojInamPopis}</span></span></span>
+          </button>
+        </li>
+      {/if}
     </ul>
   </section>
 
@@ -134,7 +150,7 @@
     </div>
   </section>
 
-  {#if rodina.hodnota}
+  {#if rodina.hodnota && !odobrany}
     <button class="tl tiche nebezpecny" onclick={() => (okno = 'odist')}><Ikona meno="odist" velkost={22} />{clenovia.length > 1 ? txt().rodina.odist : txt().rodina.zmazatRodinu}</button>
   {/if}
 </div>
@@ -149,7 +165,11 @@
   <OknoMena nadpis={txt().rodina.premenovat} nazov={info.hodnota?.nazov ?? ''} zavri={() => (okno = undefined)} hotovo={({ nazov }) => ((okno = undefined), void skus(() => jadro().rodina.premenuj(nazov)))} />
 {:else if okno === 'vstup'}
   <Okno nadpis={txt().rodina.pripojitSa} zavri={() => (okno = undefined)}>
-    <Pripojenie zaciatok={() => jadro().ucet.pripojInam()} lenClen meno={profil.hodnota?.meno ?? ''} hotovo={() => (okno = undefined)} />
+    <Pripojenie zaciatok={() => jadro().ucet.pripojInam()} len="clen" meno={profil.hodnota?.meno ?? ''} hotovo={() => (okno = undefined)} />
+  </Okno>
+{:else if okno === 'inam'}
+  <Okno nadpis={txt().pripojenie.nadpis} zavri={() => (okno = undefined)}>
+    <Pripojenie zaciatok={() => jadro().ucet.pripojInam()} len="moje" hotovo={() => (okno = undefined)} />
   </Okno>
 {:else if okno === 'odist'}
   {#if clenovia.length > 1}
@@ -169,7 +189,7 @@
 {#if zariadenie}
   {@const z = zariadenie}
   {#if z.totoZariadenie}
-    <OknoMena nadpis={txt().rodina.toto} nazov={z.nazov} zavri={() => (zariadenie = undefined)} hotovo={({ nazov }) => ((zariadenie = undefined), void skus(() => jadro().ucet.premenujZariadenie(z.id, nazov)))} />
+    <OknoMena nadpis={txt().rodina.toto} nazov={z.nazov} zavri={() => (zariadenie = undefined)} hotovo={({ nazov }) => (void skus(() => jadro().ucet.premenujZariadenie(z.id, nazov)), (zariadenie = undefined))} />
   {:else}
     <Otazka nadpis={txt().rodina.odpojitOtazka(z.nazov)} text={txt().rodina.odpojitText} tlacidlo={txt().rodina.odpojit} zavri={() => (zariadenie = undefined)} ano={() => void skus(() => jadro().ucet.zablokujZariadenie(z.id))} />
   {/if}

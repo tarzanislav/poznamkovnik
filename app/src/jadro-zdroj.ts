@@ -1,21 +1,57 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// JEDINÉ miesto, kde sa rozhoduje, z akého jadra aplikácia berie dáta.
-// Kým nie je hotové skutočné jadro, beží náhrada v pamäti a obrazovka stále ukazuje
-// nápis „Ukážka, dáta sa neukladajú“. Prepnutie = vyvezené `otvorJadro` a UKAZKA = false.
+// JEDINÉ miesto, kde sa rozhoduje, z akého jadra aplikácia berie dáta. Zostava má vždy skutočné jadro.
+// Náhradu s ukážkovými dátami v pamäti dovolí len vývojový server na adrese ?ukazka; vtedy obrazovka
+// stále ukazuje nápis „Ukážka, dáta sa neukladajú“.
 
-import type { OtvorJadro } from '@poznamkovnik/jadro'
-import { otvorNahradu, ovladanieNahrady } from '@poznamkovnik/jadro/nahrada'
+import { otvorJadro as otvorSkutocne, type OtvorJadro, type StavZariadenia, type Zaciatok } from '@poznamkovnik/jadro'
 import { pripravLoro } from './lib/loro'
 
-/** `true` = dáta sú len v pamäti. Nápis sa z tejto hodnoty riadi sám, vypnúť zvlášť sa nedá. */
-export const UKAZKA: boolean = true
+const ukazka = import.meta.env.DEV ? new URLSearchParams(location.search).get('ukazka') : null
 
-export const otvorJadro: OtvorJadro = async ({ platforma, nazovZariadenia }) => {
-  await pripravLoro()
-  // Adresa ?ukazka=prazdne alebo ?ukazka=uz_otvorene ukáže prvé spustenie, resp. druhé okno.
-  const co = new URLSearchParams(location.search).get('ukazka')
-  const zaciatok = co === 'prazdne' || co === 'uz_otvorene' ? co : 'ukazka'
+/** `true` = dáta sú len v pamäti. Nápis sa z tejto hodnoty riadi sám, vypnúť zvlášť sa nedá. */
+export const UKAZKA: boolean = ukazka !== null
+
+/**
+ * Loro (WebAssembly, vyše 2 MB) sa sťahuje súbežne so zvyškom. Čaká sa naň až vtedy, keď má jadro čo
+ * otvárať, takže prvá obrazovka na čistom zariadení sa ukáže hneď.
+ */
+const poLoro = (z: Zaciatok): Zaciatok => ({
+  novyUcet: () => pripravLoro().then(() => z.novyUcet()),
+  ukazQr: (kto) => pripravLoro().then(() => z.ukazQr(kto)),
+  prijmiQr: (text, ucel, kto) => pripravLoro().then(() => z.prijmiQr(text, ucel, kto)),
+  obnovZKodu: (kod) => pripravLoro().then(() => z.obnovZKodu(kod)),
+})
+
+export const otvorJadro: OtvorJadro = async (moznosti) => {
+  const loro = pripravLoro()
+  // Neúspech sa ohlási tam, kde sa na Loro čaká; tu nesmie ostať bez príjemcu.
+  loro.catch(() => {})
+  if (import.meta.env.DEV && UKAZKA) {
+    await loro
+    return otvorUkazku(moznosti)
+  }
+  const { uschova } = moznosti
+  const stav = await otvorSkutocne({
+    ...moznosti,
+    uschova: {
+      uloz: (nazov, bajty) => uschova.uloz(nazov, bajty),
+      zmaz: (nazov) => uschova.zmaz(nazov),
+      // Uložené tajomstvo znamená, že účet v zariadení je a jadro hneď začne otvárať dokumenty.
+      nacitaj: async (nazov) => {
+        const bajty = await uschova.nacitaj(nazov)
+        if (bajty !== undefined) await pripravLoro()
+        return bajty
+      },
+    },
+  })
+  return stav.stav === 'prazdne' ? { stav: 'prazdne', zaciatok: poLoro(stav.zaciatok) } : stav
+}
+
+/** Adresa ?ukazka=prazdne alebo ?ukazka=uz_otvorene ukáže prvé spustenie, resp. druhé okno. */
+async function otvorUkazku({ platforma, nazovZariadenia }: Parameters<OtvorJadro>[0]): Promise<StavZariadenia> {
+  const { otvorNahradu, ovladanieNahrady } = await import('@poznamkovnik/jadro/nahrada')
+  const zaciatok = ukazka === 'prazdne' || ukazka === 'uz_otvorene' ? ukazka : 'ukazka'
   const stav = await otvorNahradu({ platforma, nazovZariadenia, zaciatok })
   // V konzole prehliadača: ukazka.nastavStav({ stav: 'pozastavene', caka: 3 })
   if (stav.stav === 'pripravene') Object.assign(globalThis, { ukazka: ovladanieNahrady(stav.jadro) })

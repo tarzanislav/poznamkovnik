@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Rýchly zápis: najprv píš, až potom povedz, kam to patrí. Rozpísané prežije aj zavretie okna. -->
 <script lang="ts">
-  import { jadro, skus } from '../lib/app.svelte'
+  import { jadro, otvorenyZosit, skus } from '../lib/app.svelte'
   import { chod } from '../lib/cesta.svelte'
   import { strazRozpisane } from '../lib/rozpisane'
   import { oznam, oznamSoSpat } from '../lib/toasty.svelte'
@@ -44,7 +44,7 @@
 
   async function doPoznamok() {
     const kam = jadro().sukromny ?? jadro().rodina.priestor.hodnota()
-    const p = await skus(() => kam!.poznamky.vytvor({ ...zRychlehoZapisu(text), zdroj: zdielane ? 'zdielanie' : 'rucne' }))
+    const p = await skus(() => kam!.poznamky.vytvor({ ...zRychlehoZapisu(text), zosit: otvorenyZosit.id, zdroj: zdielane ? 'zdielanie' : 'rucne' }))
     if (!p) return
     await skonci()
     oznam(txt().zapis.ulozene, { akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', p.id) }, ms: 6000 })

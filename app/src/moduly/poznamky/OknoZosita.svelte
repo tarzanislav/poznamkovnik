@@ -33,13 +33,16 @@
     const meno = nazov.trim()
     const kam = zbierka()
     if (!meno || !kam) return
+    // Po zatvorení okna už `zosit` nie je; bez odloženia by sa namiesto úpravy založil nový.
+    const upravovany = zosit
+    const poradie = poradieNaKoniec(vsetky)
     zavri()
-    if (zosit) {
+    if (upravovany) {
       // Neprepísaný predvolený názov ostane prázdny, aby sa prekladal podľa jazyka.
-      const nezmeneny = meno === nazovZosita(zosit, txt())
-      await skus(() => kam.uprav(zosit.id, { farba, ...(nezmeneny ? {} : { nazov: meno }) }))
+      const nezmeneny = meno === nazovZosita(upravovany, txt())
+      await skus(() => kam.uprav(upravovany.id, { farba, ...(nezmeneny ? {} : { nazov: meno }) }))
     } else {
-      const novy = await skus(() => kam.pridaj({ nazov: meno, farba, poradie: poradieNaKoniec(vsetky) }))
+      const novy = await skus(() => kam.pridaj({ nazov: meno, farba, poradie }))
       if (novy) hotovo?.(novy.id)
     }
   }
@@ -47,8 +50,9 @@
   async function zmaz() {
     const kam = zbierka()
     if (!zosit || !kam) return
+    const { id } = zosit
     zavri()
-    const vratitelne = await skus(() => kam.zmaz(zosit.id))
+    const vratitelne = await skus(() => kam.zmaz(id))
     if (!vratitelne) return
     hotovo?.(undefined)
     oznamSoSpat(txt().poznamky.zositZmazany, vratitelne)

@@ -15,14 +15,15 @@
 
   let {
     zaciatok,
-    lenClen = false,
+    len,
     bezKodu = false,
     meno: povodneMeno = '',
     hotovo,
   }: {
     /** Volá sa až pri prvom kroku; môže hodiť `bez_prava`, ak je účet už v rodine. */
     zaciatok: () => Zaciatok
-    lenClen?: boolean
+    /** Ak je jasné, čie zariadenie to je, obrazovka sa na to nepýta. */
+    len?: 'moje' | 'clen'
     bezKodu?: boolean
     meno?: string
     /** Jadro príde len pri prvom spustení; inak sa aplikácia otvorí znova po udalosti `ucet_zmeneny`. */
@@ -31,9 +32,9 @@
 
   type Krok = 'cie' | 'meno' | 'sposob' | 'ukaz' | 'snimaj' | 'kod'
   // svelte-ignore state_referenced_locally
-  let krok = $state<Krok>(lenClen ? 'meno' : 'cie')
+  let krok = $state<Krok>(len === 'clen' ? 'meno' : len === 'moje' ? 'sposob' : 'cie')
   // svelte-ignore state_referenced_locally
-  let kto = $state<'moje' | 'clen'>(lenClen ? 'clen' : 'moje')
+  let kto = $state<'moje' | 'clen'>(len ?? 'moje')
   // svelte-ignore state_referenced_locally
   let meno = $state(povodneMeno)
   let rola = $state<'dospely' | 'dieta'>('dospely')

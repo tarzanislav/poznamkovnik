@@ -12,3 +12,4 @@ target/
 .dev.vars
 src-tauri/gen/schemas/
 coverage/
+__pycache__/

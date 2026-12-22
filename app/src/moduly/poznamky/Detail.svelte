@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Otvorená poznámka: názov, text, fotky a nástroje. Všetko sa ukladá samo. -->
 <script lang="ts">
-  import type { OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
+  import type { Okruh, OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
   import { jadro, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
@@ -53,6 +53,7 @@
   const hladaSa = $derived(!poznamka && !(moja.nacitane && ina.nacitane))
   const kde = $derived<Poznamky | undefined>(poznamka ? jadro().priestor(poznamka.priestor)?.poznamky : undefined)
   const rodina = sleduj(() => jadro().rodina.priestor)
+  const infoRodiny = sleduj(() => rodina.hodnota?.info)
   const jeRodinna = $derived(!!poznamka && poznamka.priestor === rodina.hodnota?.info.hodnota().id)
 
   let otvorena = $state.raw<OtvorenaPoznamka>()
@@ -145,15 +146,16 @@
     if ((await platforma.skopiruj(text)) === 'hotovo') oznam(txt().spolocne.skopirovane)
     else oznamChybu()
   }
-  async function presun() {
-    const ciel = jeRodinna ? jadro().sukromny : rodina.hodnota
+  /** Komu poznámku ukázať. Zmena je kópia do iného priestoru alebo okruhu, preto má poznámka potom nové Id. */
+  async function presun(komu: 'ja' | Okruh) {
+    const ciel = komu === 'ja' ? jadro().sukromny : rodina.hodnota
     if (!ciel || !kde) return
     await skus(ulozNazov)
-    const doRodiny = !jeRodinna
-    const noveId = await skus(() => kde!.presun(id, { priestor: ciel.info.hodnota().id }))
+    const noveId = await skus(() => kde!.presun(id, { priestor: ciel.info.hodnota().id, ...(komu === 'ja' ? {} : { okruh: komu }) }))
     if (!noveId) return
     vymen('poznamky', noveId)
-    oznam(doRodiny ? txt().editor.doRodinyHotovo : txt().editor.zRodinyHotovo)
+    const t = txt().editor
+    oznam(komu === 'ja' ? t.zRodinyHotovo : komu === 'dospeli' ? t.doDospelychHotovo : t.doRodinyHotovo)
   }
   async function pridajFotku(e: Event) {
     const pole = e.currentTarget as HTMLInputElement
@@ -176,7 +178,13 @@
     const p = poznamka
     const t = txt().editor
     const v: PolozkaMenu[] = [{ text: t.fotka, ikona: 'fotka', akcia: () => vyberFotky.click() }]
-    if (rodina.hodnota && jadro().sukromny) v.push({ text: jeRodinna ? t.zRodiny : t.doRodiny, ikona: jeRodinna ? 'zamok' : 'rodina', akcia: () => void presun() })
+    if (rodina.hodnota && jadro().sukromny) {
+      const lenDospeli = jeRodinna && p.okruh === 'dospeli'
+      if (!jeRodinna || lenDospeli) v.push({ text: lenDospeli ? t.zDospelych : t.doRodiny, ikona: 'rodina', akcia: () => void presun('vsetci') })
+      // Kto kľúč dospelých nemá (dieťa), tomu sa táto voľba ani neukáže.
+      if (!lenDospeli && infoRodiny.hodnota?.okruhy.includes('dospeli')) v.push({ text: t.doDospelych, ikona: 'zamok', akcia: () => void presun('dospeli') })
+      if (jeRodinna) v.push({ text: t.zRodiny, ikona: 'clovek', akcia: () => void presun('ja') })
+    }
     if (platforma.vieZdielat) v.push({ text: t.zdielat, ikona: 'zdielat', akcia: () => void posli() })
     v.push({ text: t.kopirovat, ikona: 'poznamky', akcia: () => void kopiruj() })
     v.push({ text: txt().spolocne.zmazat, ikona: 'kos', nebezpecne: true, akcia: () => zmaz(p) })
