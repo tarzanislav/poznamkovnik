@@ -24,7 +24,7 @@ const vDokumente = (...hodnoty) => { for (const h of hodnoty) expect(dokument, h
 const TAURI = 'src-tauri/tauri.conf.json'
 const MANIFEST_ANDROID = 'src-tauri/gen/android/app/src/main/AndroidManifest.xml'
 const jadro = zdrojaky('packages/jadro/src').map(text).join('\n')
-const OBCHODY = ['dokumenty', 'zmeny', 'odlozene', 'priestory', 'clenstvo', 'prilohy', 'miestne', 'kluce']
+const OBCHODY = ['dokumenty', 'snimky', 'zmeny', 'odlozene', 'priestory', 'clenstvo', 'prilohy', 'miestne', 'kluce']
 const maUlozisko = /['"]poznamkovnik-jadro['"]/.test(jadro)
 
 // Kým niektorá časť ešte nie je v kóde, test sa nesmie tváriť ako hotový.

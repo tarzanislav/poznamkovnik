@@ -182,9 +182,11 @@ describe('vstup Workera', () => {
   })
 
   it('V3 prílohy server neprijíma, ani malú', async () => {
-    for (const velkost of [10, 1_100_000]) {
-      expect(await stav(`/p/${nahodneId()}/${nahodneId()}`, { method: 'PUT', body: new Uint8Array(velkost) })).toBe(403)
-    }
+    const posli = (velkost: number) => stav(`/p/${nahodneId()}/${nahodneId()}`, { method: 'PUT', body: new Uint8Array(velkost) })
+    expect(await posli(10)).toBe(403)
+    // Veľké telo server ani nečíta. Klient, ktorý ho ešte posiela, vtedy môže namiesto 403 dostať zatvorené spojenie.
+    const velke = await posli(1_100_000).catch((chyba: { cause?: { code?: string } }) => chyba.cause?.code)
+    expect([403, 'EPIPE', 'ECONNRESET', 'UND_ERR_SOCKET']).toContain(velke)
   })
 
   it('prehliadač z povolenej adresy dostane hlavičky CORS', async () => {
