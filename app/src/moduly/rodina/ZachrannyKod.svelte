@@ -21,7 +21,7 @@
   const skupiny = $derived(kod.split('-'))
 
   async function uloz() {
-    const subor = new Blob([txt().rodina.kodDokument(kod, datum(Date.now()))], { type: 'text/plain;charset=utf-8' })
+    const subor = new Blob([txt().rodina.kodDokument(kod, datum(Date.now(), txt()))], { type: 'text/plain;charset=utf-8' })
     const v = await platforma.ulozSubor(txt().rodina.kodSubor, subor)
     if (v === 'nejde') oznamChybu()
   }
@@ -53,7 +53,7 @@
 
 <!-- Tlačí sa len tento list, nie celá aplikácia. -->
 <Prenos>
-  <pre class="na-tlac" aria-hidden="true">{kod ? txt().rodina.kodDokument(kod, datum(Date.now())) : ''}</pre>
+  <pre class="na-tlac" aria-hidden="true">{kod ? txt().rodina.kodDokument(kod, datum(Date.now(), txt())) : ''}</pre>
 </Prenos>
 
 <style>

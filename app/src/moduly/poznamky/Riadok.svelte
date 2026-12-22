@@ -39,7 +39,7 @@
 
 <button class="riadok" class:otvorena aria-current={otvorena || undefined} onclick={otvor}>
   <span class="okraj">
-    <time datetime={new Date(poznamka.upravene).toISOString()} title={datum(poznamka.upravene)}>{naOkraj(poznamka.upravene, teraz, txt())}</time>
+    <time datetime={new Date(poznamka.upravene).toISOString()} title={datum(poznamka.upravene, txt())}>{naOkraj(poznamka.upravene, teraz, txt())}</time>
     {#if poznamka.pripnuta}<span class="pripnute"><Ikona meno="pripnute" velkost={18} /><span class="len-citacka">{txt().poznamky.pripnute}</span></span>{/if}
   </span>
   <span class="obsah">
