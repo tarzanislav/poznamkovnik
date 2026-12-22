@@ -33,16 +33,16 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
-| K1 | Známe vektory: XChaCha20-Poly1305 (draft-irtf-cfrg-xchacha, A.3.1), Ed25519 (RFC 8032, 7.1 TEST 1–3), X25519 (RFC 7748, 6.1), HKDF-SHA-256 (RFC 5869, A.1), HMAC-SHA-256 (RFC 4231, prípad 1). Ed25519 a SHA-256 aj cez WebCrypto na serveri. | Zhoda bajt po bajte; podpis z klienta overí server. | | caka |
-| K2 | Obálka: 1 000 náhodných textov dĺžky 0 až 4 MB, všetky druhy (1, 3, 4). | `otvor(zabal(x)) = x`. | | caka |
-| K3 | V platnej obálke zmeň postupne každé pole hlavičky, príznaky, jeden bit šifrotextu a nonce; otvor v inom priestore. | Každý pokus skončí chybou overenia. | | caka |
-| K4 | Z jedného `koren` odvoď identitu, `ucet_kx`, kľúč a semienko súkromného priestoru, Id priestoru, Id člena a Id dokumentov `ucet`, `pripomienky`, `jedalnicek` 2027, `zdravie` vydanie 0 a 1 – na „dvoch zariadeniach“. | Rovnaké hodnoty; pevný vektor (koreň samé nuly) je v teste. | B5 | caka |
-| K5 | `zapecat`: správny kľúč; iný kľúč; zmenené `aad`; zmenené `E`. | Prvé vráti text, ostatné chybu. | | caka |
-| K6 | Záchranný kód: 10 000 kódov; v každom jeden zmenený znak; dva vymenené susedné. **Ten istý kód malými písmenami, bez pomlčiek, s medzerami, s `O` namiesto `0` a `l` namiesto `1`.** | Pôvodné prejdú; aspoň 99,5 % pozmenených neprejde. Všetky zápisy toho istého kódu dajú **rovnaké** `zachrana_id` a `zachrana_kluc`. | O15 | caka |
-| K7 | Karta a osvedčenie: platné; jeden bajt zmenený; iná identita. | Platné prejde, ostatné nie. | | caka |
+| K1 | Známe vektory: XChaCha20-Poly1305 (draft-irtf-cfrg-xchacha, A.3.1), Ed25519 (RFC 8032, 7.1 TEST 1–3), X25519 (RFC 7748, 6.1), HKDF-SHA-256 (RFC 5869, A.1), HMAC-SHA-256 (RFC 4231, prípad 1). Ed25519 a SHA-256 aj cez WebCrypto na serveri. | Zhoda bajt po bajte; podpis z klienta overí server. | | hotovy |
+| K2 | Obálka: 1 000 náhodných textov dĺžky 0 až 4 MB, všetky druhy (1, 3, 4). | `otvor(zabal(x)) = x`. | | hotovy |
+| K3 | V platnej obálke zmeň postupne každé pole hlavičky, príznaky, jeden bit šifrotextu a nonce; otvor v inom priestore. | Každý pokus skončí chybou overenia. | | hotovy |
+| K4 | Z jedného `koren` odvoď identitu, `ucet_kx`, kľúč a semienko súkromného priestoru, Id priestoru, Id člena a Id dokumentov `ucet`, `pripomienky`, `jedalnicek` 2027, `zdravie` vydanie 0 a 1 – na „dvoch zariadeniach“. | Rovnaké hodnoty; pevný vektor (koreň samé nuly) je v teste. | B5 | hotovy |
+| K5 | `zapecat`: správny kľúč; iný kľúč; zmenené `aad`; zmenené `E`. | Prvé vráti text, ostatné chybu. | | hotovy |
+| K6 | Záchranný kód: 10 000 kódov; v každom jeden zmenený znak; dva vymenené susedné. **Ten istý kód malými písmenami, bez pomlčiek, s medzerami, s `O` namiesto `0` a `l` namiesto `1`.** | Pôvodné prejdú; aspoň 99,5 % pozmenených neprejde. Všetky zápisy toho istého kódu dajú **rovnaké** `zachrana_id` a `zachrana_kluc`. | O15 | hotovy |
+| K7 | Karta a osvedčenie: platné; jeden bajt zmenený; iná identita. | Platné prejde, ostatné nie. | | hotovy |
 | K8 | **Kanárik:** poznámka, zošit, zoznam, položka, pripomienka, meno člena, názov rodiny, alergén a príloha s textom `KANARIK-<druh>`. Synchronizuj. Prehľadaj tabuľky oboch tried objektov, R2, zachytené rámce a logy. | `KANARIK` sa nenájde nikde, ani v base64 a hex. | | caka |
-| K9 | 100 000 nonce a 10 000 Id. | Žiadna zhoda; kód nevolá `Math.random`. | | caka |
-| K10 | **Zámena účelu podpisu:** každý podpis zo zoznamu v 0003 §2.1 podstrč na miesto každého iného; záznam reťaze a balík kľúča z rodiny A do rodiny B toho istého zakladateľa. | Všetko odmietnuté. | B2 | caka |
+| K9 | 100 000 nonce a 10 000 Id. | Žiadna zhoda; kód nevolá `Math.random`. | | hotovy |
+| K10 | **Zámena účelu podpisu:** každý podpis zo zoznamu v 0003 §2.1 podstrč na miesto každého iného; záznam reťaze a balík kľúča z rodiny A do rodiny B toho istého zakladateľa. | Všetko odmietnuté. | B2 | hotovy |
 
 ## S – Synchronizácia a zbiehanie
 
