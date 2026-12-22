@@ -121,3 +121,10 @@ describe('návrhy', () => {
     expect(Object.keys(vela)).toHaveLength(300)
   })
 })
+
+describe('návrhy pred písaním', () => {
+  it('ponúkne základ v zvolenom jazyku a vynechá, čo už na zozname je', () => {
+    expect(navrhy('', {}, [polozka('Chlieb')], 'sk', 3)).toEqual(['Mlieko', 'Maslo', 'Vajcia'])
+    expect(navrhy('', {}, [], 'cs', 5)).toEqual(['Chleba', 'Mléko', 'Máslo', 'Vejce', 'Rohlíky'])
+  })
+})
