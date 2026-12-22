@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Kresba v pozadí vzhľadu Pastel: vlastná geometrická kompozícia v duchu abstraktného umenia zo začiatku
      20. storočia (sústredné kruhy, trojuholníky, šachovnica, oblúky, križujúce sa priamky). Nie je to kópia obrazu.
-     Je to len ozdoba: čítačka ju nevidí, ťuknutia prepúšťa. Karty nad ňou sú priesvitné, aby bola vidno po celej ploche;
-     farby (--t1 až --t5, --linia) sú v tokeny.css a čitateľnosť textu nad nimi stráži kontrast.test.ts. -->
+     Je to len ozdoba: čítačka ju nevidí, ťuknutia prepúšťa a text nad ňou má vždy nepriehľadnú plochu (kresba.css).
+     Farby (--t1 až --t5, --linia) sú v tokeny.css. -->
 <script lang="ts">
   const mriezka = Array.from({ length: 15 }, (_, i) => ({ x: (i % 5) * 17, y: Math.floor(i / 5) * 17, f: ['t2', 't0', 't3', 't0', 't1', 't0', 't4'][i % 7]! }))
 </script>
@@ -70,14 +70,14 @@
   <ellipse cx="40" cy="300" rx="190" ry="170" class="t1 hmla" />
   <ellipse cx="330" cy="560" rx="190" ry="160" class="t3 hmla" />
   <path d="M-20 262L410 34M96 -20L372 402M-20 470L410 604M40 870L352 520M-20 96L230 -20" class="l tenka" />
-  <g transform="translate(296 104)">{@render kruhy('t1', 't3', 't2')}</g>
-  <g transform="translate(70 88) scale(.78)">{@render trojuholniky()}</g>
+  <g transform="translate(306 66) scale(.86)">{@render kruhy('t1', 't3', 't2')}</g>
+  <g transform="translate(74 58) scale(.72)">{@render trojuholniky()}</g>
   <g transform="translate(22 316) scale(1.15)">{@render sachovnica()}</g>
   <g transform="translate(300 350) rotate(18)">{@render obluky()}</g>
   <g transform="translate(122 486) rotate(-20)">{@render pilky()}</g>
   <g transform="translate(320 612) scale(.86)">{@render kruhy('t2', 't4', 't3')}</g>
   <g transform="translate(40 742) scale(.9)">{@render luce()}</g>
-  <g transform="translate(150 240) rotate(-6) scale(.7)">{@render vlnovka()}</g>
+  <g transform="translate(180 62) rotate(-8) scale(.52)">{@render vlnovka()}</g>
 </svg>
 
 <svg class="sirka netlacit" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -116,16 +116,16 @@
   .t4 { fill: var(--t4); }
   .t5 { fill: var(--t5); }
   .hmla { opacity: 0.6; }
-  .plne { fill: var(--linia); opacity: 0.38; }
+  .plne { fill: var(--linia); opacity: 0.6; }
   .l {
     fill: none;
     stroke: var(--linia);
     stroke-width: 1.6;
     stroke-linecap: round;
-    opacity: 0.44;
+    opacity: 0.62;
   }
   .l.tenka {
     stroke-width: 1;
-    opacity: 0.26;
+    opacity: 0.42;
   }
 </style>

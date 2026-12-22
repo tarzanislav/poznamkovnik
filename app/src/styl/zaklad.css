@@ -336,7 +336,7 @@ button.riadok:active {
   gap: var(--m-5);
   min-width: 0;
   min-height: 0;
-  padding: calc(var(--hore) + 10px) calc(16px + var(--vpravo)) var(--m-6) calc(16px + var(--vlavo));
+  padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(16px + var(--vpravo)) var(--m-6) calc(16px + var(--vlavo));
   overflow-y: auto;
 }
 
