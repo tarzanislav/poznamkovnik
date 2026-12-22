@@ -414,7 +414,7 @@ export const de: Texty = {
     synchronizuje: 'Wird gesendet…',
     offline: 'Kein Internet, alles ist auf dem Gerät',
     caka: (n) => `${poc(n, 'Änderung wartet', 'Änderungen warten')} auf das Senden`,
-    pozastavene: (cas) => `Der Server ist heute voll. Die Änderungen sind auf dem Gerät und werden nachts nach ${cas} gesendet.`,
+    pozastavene: (cas) => `Der Server ist heute voll. Die Änderungen sind auf dem Gerät und werden nachts nach ${cas} gesendet. Was hier noch fehlt, kommt dann ebenfalls an.`,
     pozastaveneKratko: 'Server ist heute voll',
     staraVerzia: 'Aktualisiere die App, dann werden die Änderungen gesendet. Bis dahin sind sie auf dem Gerät.',
     staraVerziaKratko: 'Bitte aktualisieren',

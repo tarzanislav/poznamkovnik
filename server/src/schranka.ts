@@ -21,6 +21,12 @@ interface Strana {
 }
 
 export type OdpovedBrany = { readonly ok: true } | { readonly ok: false; readonly kod: 'plny' } | { readonly ok: false; readonly kod: 'pomalsie'; readonly skus_po: number }
+export interface StavRozpoctov {
+  readonly stop: boolean
+  readonly stopCitania: boolean
+  /** Polnoc UTC, do ktorej zastavenie platí. */
+  readonly do: number
+}
 export type OdpovedZalohy = 'hotovo' | 'nespravne' | 'bez_prava' | 'stare' | 'plny' | 'pomalsie'
 
 /** Strop objemu všetkých radov spolu v MB: 4,5 GB z 5 GB bezplatného plánu. */
@@ -160,14 +166,22 @@ export class Schranka extends DurableObject<Prostredie> {
     sql.exec('DELETE FROM priestory WHERE pisalo = 0 AND den <= ?', den - NOVY_DNI)
     // Založenie znova po strate servera nesmie z priestoru, z ktorého sa píše, urobiť nový.
     sql.exec('INSERT INTO priestory VALUES(?, ?, ?, 0) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den', priestor, druh, den)
+    this.zivi.clear()
     return { ok: true }
   }
 
+  /** Počty živých priestorov; pri plnom serveri by inak každý odmietnutý pokus prečítal celú tabuľku. */
+  private readonly zivi = new Map<string, number>()
   private zivych(druh: DruhPriestoruNaSieti): number {
     const den = denUtc(teraz())
-    return this.ctx.storage.sql.exec<{ pocet: number }>(
+    const kluc = `${den}|${druh}`
+    const znamy = this.zivi.get(kluc)
+    if (znamy !== undefined) return znamy
+    const pocet = this.ctx.storage.sql.exec<{ pocet: number }>(
       'SELECT count(*) AS pocet FROM priestory WHERE druh = ? AND den > CASE pisalo WHEN 1 THEN ? ELSE ? END', druh, den - ZIVY_DNI, den - NOVY_DNI,
     ).one().pocet
+    this.zivi.set(kluc, pocet)
+    return pocet
   }
 
   async novaZaloha(adresa: string): Promise<OdpovedBrany> {
@@ -178,6 +192,7 @@ export class Schranka extends DurableObject<Prostredie> {
   zmazanyPriestor(priestor: IdHex, velkostMb: number): void {
     this.tabulkyBrany()
     this.ctx.storage.sql.exec('DELETE FROM priestory WHERE id = ?', priestor)
+    this.zivi.clear()
     if (velkostMb !== 0) this.zvys('velkost_mb', -velkostMb)
   }
 
@@ -186,20 +201,36 @@ export class Schranka extends DurableObject<Prostredie> {
     this.zvys('velkost_mb', oMb)
   }
 
-  /** Denný rozpočet zapísaných riadkov (0002 §9). Jedno hlásenie stojí jeden riadok, raz za mesiac dva. */
-  pripocitaj(priestor: IdHex, druh: DruhPriestoruNaSieti, riadkov: number): { readonly stop: boolean; readonly do: number } {
+  /**
+   * Denné rozpočty zapísaných a prečítaných riadkov (0002 §9). Jedno hlásenie stojí jeden riadok na každý
+   * nenulový počet, raz za mesiac o jeden viac.
+   */
+  pripocitaj(priestor: IdHex, druh: DruhPriestoruNaSieti, riadkov: number, citani: number): StavRozpoctov {
     this.tabulkyBrany()
     const cas = teraz()
     const den = denUtc(cas)
-    this.ctx.storage.sql.exec(
-      'INSERT INTO priestory VALUES(?, ?, ?, 1) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den, pisalo = 1 WHERE pisalo = 0 OR den <= ?',
-      priestor, druh, den, den - OBNOV_PO_DNOCH,
-    )
-    const r = this.riadok('riadky')
-    // Aj toto hlásenie je zapísaný riadok.
-    const sucet = (r?.den === den ? r.hodnota : 0) + riadkov + 1
-    this.uloz('riadky', den, sucet)
-    return { stop: sucet >= nastavenie(this.env.RIADKY_MAX, 80_000), do: najblizsiaPolnoc(cas) }
+    // Priestor, z ktorého sa len číta, sa za živý neráta.
+    if (riadkov > 0) {
+      const { rowsWritten } = this.ctx.storage.sql.exec(
+        'INSERT INTO priestory VALUES(?, ?, ?, 1) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den, pisalo = 1 WHERE pisalo = 0 OR den <= ?',
+        priestor, druh, den, den - OBNOV_PO_DNOCH,
+      )
+      if (rowsWritten > 0) this.zivi.clear()
+    }
+    const pripis = (k: string, o: number): number => {
+      const r = this.riadok(k)
+      const sucet = (r?.den === den ? r.hodnota : 0) + o
+      if (o > 0) this.uloz(k, den, sucet)
+      return sucet
+    }
+    const precitane = pripis('citanie', citani)
+    // Aj toto hlásenie sú zapísané riadky.
+    const zapisane = pripis('riadky', riadkov + (riadkov > 0 ? 1 : 0) + (citani > 0 ? 1 : 0))
+    return {
+      stop: zapisane >= nastavenie(this.env.RIADKY_MAX, 80_000),
+      stopCitania: precitane >= nastavenie(this.env.CITANIE_MAX, 4_000_000),
+      do: najblizsiaPolnoc(cas),
+    }
   }
 
   /**

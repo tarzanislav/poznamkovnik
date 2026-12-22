@@ -647,6 +647,242 @@ describe('limity', () => {
   })
 })
 
+describe('čítanie', () => {
+  /** Rad s `pocet` platnými riadkami v okruhu; obsah je náhodný, server doň aj tak nevidí. */
+  const naplnRad = async (kde: SkusobnyServer, priestor: string, pocet: number, okruh = 0): Promise<void> => {
+    await kde.sql(priestor, `WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM c WHERE i < ${pocet})
+      INSERT INTO zmeny_${okruh} SELECT i, randomblob(16), 1, randomblob(8), randomblob(60) FROM c`)
+    // Riadky nepribudli dnes, preto sa do denného podielu zápisov nerátajú.
+    await kde.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('den', ?), ('nahlasene', ?)", `${Math.floor(Date.now() / DEN)}:${pocet}`, pocet)
+    await kde.uspi(priestor)
+  }
+  /** Nastaví, akoby priestor dnes už prečítal `riadkov` riadkov. */
+  const dnesPrecitane = async (kde: SkusobnyServer, priestor: string, riadkov: number): Promise<void> => {
+    await kde.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('citane', ?)", `${Math.floor(Date.now() / DEN)}:${riadkov}:${riadkov}`)
+    await kde.uspi(priestor)
+  }
+  /** Stiahne rad od kurzora po koniec ako skutočný klient; pri odmietnutí vráti chybu. */
+  const stiahni = async (s: Spojenie, okruh: 0 | 1 = 0, od = 0, stopaOd: string | null = null) => {
+    let [kurzor, st, obalok] = [od, stopaOd, 0]
+    for (;;) {
+      s.posli({ typ: 'daj', okruh, od: kurzor, stopa: st })
+      const m = await s.jednaZ(['zmeny', 'chyba'], 10_000)
+      if (m.typ === 'chyba') return { obalok, kurzor, stopa: st, chyba: m }
+      obalok += m.obalky.length
+      kurzor = m.do
+      st = m.stopa
+      if (m.koniec) return { obalok, kurzor, stopa: st, chyba: undefined }
+    }
+  }
+  const polnoc = () => (Math.floor(Date.now() / DEN) + 1) * DEN
+
+  it('V17 mazanie, budík a prihlásenie neprechádzajú rad ani náhrobky zbytočne', async () => {
+    const { r, zh, sh } = await novaRodina()
+    await naplnRad(server, r.id, 5_000)
+    await naplnRad(server, r.id, 5_000, 1)
+    await server.sql(r.id, "INSERT OR REPLACE INTO meta VALUES('den', ?), ('nahlasene', 10000)", `${Math.floor(Date.now() / DEN)}:10000`)
+    // Pred 20 dňami zmazaných 300 vecí; budík na ne čaká.
+    await sh.posliObalky(0, zh.obalka(r.id, { druh: 3 }))
+    await server.sql(r.id, `WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM c WHERE i < 300)
+      INSERT INTO nahrobky SELECT 0, randomblob(16), ? + i, 0, '[]' FROM c`, Date.now() + 40 * DEN)
+    await server.uspi(r.id)
+    const riadkov: Record<string, number> = {}
+    const zmeraj = async (co: string, uloha: () => Promise<unknown>) => {
+      const pred = (await server.stav()).precitane
+      await uloha()
+      riadkov[co] = (await server.stav()).precitane - pred
+    }
+    const [{ stopa: st }] = (await server.sql<{ stopa: { hex: string } }>(r.id, 'SELECT stopa FROM zmeny_0 WHERE por = 5001')) as [{ stopa: { hex: string } }]
+    await server.uspi(r.id)
+    await zmeraj('prebudenie a daj na konci radu', () => stiahni(sh, 0, 5_001, st.hex))
+    await zmeraj('posli 1 zmena', () => sh.posliObalky(0, zh.obalka(r.id)))
+    await zmeraj('posli 50 náhrobkov', () => sh.posliObalky(0, ...Array.from({ length: 50 }, () => zh.obalka(r.id, { druh: 3 }))))
+    await zmeraj('posli 20 okamžitých zmazaní', () =>
+      sh.posliObalky(1, ...Array.from({ length: 20 }, () => zh.obalka(r.id, { okruh: 1, druh: 3, hned: true }))))
+    await zmeraj('ping', async () => sh.posliBajty('ping'))
+    await zmeraj('opakované prihlásenie', async () => (await prihlas(url, zh, r.id)).s)
+    await zmeraj('daj, dávka 2 000 riadkov', () => sh.daj(0))
+    await server.posunHodiny(50 * DEN)
+    await zmeraj('budík, 351 zmazaných vecí', () => server.budik(r.id))
+    await server.posunHodiny(0)
+    console.log(`V17: prečítané riadky pri rade 2 × 5 000: ${JSON.stringify(riadkov)}`)
+    expect(riadkov['posli 1 zmena']).toBeLessThan(30)
+    expect(riadkov['posli 50 náhrobkov']).toBeLessThan(200)
+    expect(riadkov['posli 20 okamžitých zmazaní']).toBeLessThan(5_500)
+    expect(riadkov['ping']).toBe(0)
+    expect(riadkov['opakované prihlásenie']).toBeLessThan(60)
+    expect(riadkov['budík, 351 zmazaných vecí']).toBeLessThan(8_000)
+    expect(await server.sql(r.id, 'SELECT * FROM nahrobky WHERE hotovo = 0')).toEqual([])
+  }, 30_000)
+
+  it('V17 veci zmazané v ten istý deň majú jeden budík', async () => {
+    const { z, p, s } = await novyUcet()
+    const budiky = new Set<number | null>()
+    for (let i = 0; i < 3; i++) {
+      const dok = nahodneId()
+      await s.posliObalky(0, z.obalka(p, { dok }), z.obalka(p, { dok, druh: 3 }))
+      budiky.add(await server.budik(p))
+    }
+    expect(budiky.size).toBe(1)
+    const budik = [...budiky][0]!
+    // Nikdy nie skôr než po 30 dňoch a najviac o deň neskôr.
+    expect(budik % DEN).toBe(0)
+    expect(budik).toBeGreaterThan(Date.now() + 30 * DEN - 60_000)
+    expect(budik).toBeLessThanOrEqual(Date.now() + 31 * DEN)
+    await server.posunHodiny(budik - Date.now())
+    await server.budik(p)
+    await server.posunHodiny(0)
+    expect((await s.daj(0)).obalky.filter((o) => o.length === DLZKA_HLAVICKY)).toHaveLength(3)
+  })
+
+  it('V18 poctivá rodina s plným radom na strop čítania nenarazí', async () => {
+    // Šesť ľudí, 60 MB kvóta: 250 000 riadkov po najmenej 240 B. Prečíta ich nové zariadenie aj zariadenie
+    // obnovené záchranným kódom, ostatných 16 celý deň otvára aplikáciu a dočítava, čo pribudlo.
+    const ludia = Array.from({ length: 6 }, () => new Ucet())
+    const r = new Rodina(ludia[0]!)
+    const zariadenia = ludia.flatMap((u, i) => Array.from({ length: i < 4 ? 3 : 2 }, () => u.zariadenie()))
+    const { s } = await zaloz(url, zariadenia[0]!, r.id, r.retaz)
+    for (const u of ludia.slice(1)) await pridajZaznam(s, r, r.pridaj(ludia[0]!, u, 'dospely'))
+    await naplnRad(server, r.id, 200_000)
+    await naplnRad(server, r.id, 50_000, 1)
+    await server.sql(r.id, "INSERT OR REPLACE INTO meta VALUES('den', ?), ('nahlasene', 250000)", `${Math.floor(Date.now() / DEN)}:250000`)
+    await server.uspi(r.id)
+    const { precitane: pred, zapisane } = await server.stav()
+    let kurzory: { kurzor: number; stopa: string | null }[] = []
+    for (const z of [ludia[1]!.zariadenie(), ludia[2]!.zariadenie()]) {
+      const { s: t } = await prihlas(url, z, r.id)
+      const v = [await stiahni(t, 0), await stiahni(t, 1)]
+      expect(v.map((x) => [x.chyba, x.obalok])).toEqual([[undefined, 200_000], [undefined, 50_000]])
+      kurzory = v
+      await t.zavri()
+    }
+    // Stráženie čítania nesmie míňať zápisy: pol milióna prečítaných riadkov, len stovky zapísaných.
+    const strazenie = (await server.stav()).zapisane - zapisane
+    expect(strazenie).toBeLessThan(500)
+    for (let kolo = 0; kolo < 10; kolo++) {
+      await s.posliObalky(0, ...Array.from({ length: 36 }, () => zariadenia[0]!.obalka(r.id)))
+      for (const z of zariadenia) {
+        const { s: t } = await prihlas(url, z, r.id)
+        const v = await stiahni(t, 0, kurzory[0]!.kurzor, kurzory[0]!.stopa)
+        expect([v.chyba, v.obalok]).toEqual([undefined, 36 * (kolo + 1)])
+        await t.zavri()
+      }
+      await server.posunHodiny((kolo + 1) * 61_000)
+    }
+    await server.posunHodiny(0)
+    console.log(`V18: deň plnej rodiny s dvoma úplnými stiahnutiami prečítal ${(await server.stav()).precitane - pred} riadkov z podielu 1 000 000; dve stiahnutia zapísali ${strazenie}`)
+  }, 180_000)
+
+  it('V18 poctivý účet s plným súkromným radom stiahne štyri zariadenia v jeden deň', async () => {
+    const { ucet, p } = await novyUcet()
+    await naplnRad(server, p, 21_000)
+    for (let i = 0; i < 4; i++) {
+      const { s } = await prihlas(url, ucet.zariadenie(), p)
+      expect(await stiahni(s)).toMatchObject({ obalok: 21_000, chyba: undefined })
+      await s.zavri()
+    }
+  }, 60_000)
+
+  it('V18 slučka sťahovania sa zastaví aj cez uspávanie a nové spojenia, iný priestor ide ďalej, po polnoci znova', async () => {
+    const { ucet, z, p, s } = await novyUcet()
+    // Jedno stiahnutie je menej než 2 000 riadkov, takže sa samo nezapíše; počet drží príloha spojenia.
+    await naplnRad(server, p, 1_500)
+    await dnesPrecitane(server, p, 250_000)
+    const zapisanePred = (await server.stav()).zapisane
+    const slucka = ucet.zariadenie()
+    let t = (await prihlas(url, slucka, p)).s
+    let kol = 0
+    let chyba
+    for (; kol < 80 && !chyba; kol++) {
+      chyba = (await stiahni(t)).chyba
+      // Pokazený klient so sťahovaním počká, kým objekt zaspí, alebo sa pripojí znova.
+      if (kol % 4 < 2) await server.uspi(p)
+      else {
+        await t.zavri()
+        t = (await prihlas(url, slucka, p)).s
+      }
+    }
+    // Podiel je 300 000: zvyšných 50 000 je 33 stiahnutí, k tomu prihlásenia a prebudenia.
+    console.log(`V18: slučka sa zastavila po ${kol} stiahnutiach a ${(await server.stav()).zapisane - zapisanePred} zapísaných riadkoch`)
+    expect(chyba).toMatchObject({ kod: 'preplnene', na: 'daj', okruh: 0, skus_po: polnoc() })
+    expect(kol).toBeGreaterThan(28)
+    expect(kol).toBeLessThanOrEqual(34)
+    expect((await server.stav()).zapisane - zapisanePred).toBeLessThan(60)
+    // Písať sa dá ďalej a zariadenie, ktorému chýba len koniec, ho dostane aj po úplnom vyčerpaní podielu.
+    await dnesPrecitane(server, p, 300_000)
+    const o = z.obalka(p)
+    expect((await s.posliObalky(0, o)).vysledky[0]).toMatchObject({ por: 1_501 })
+    const [{ stopa: st }] = (await server.sql<{ stopa: { hex: string } }>(p, 'SELECT stopa FROM zmeny_0 WHERE por = 1500')) as [{ stopa: { hex: string } }]
+    expect((await s.daj(0, 1_500, st.hex)).obalky).toEqual([o])
+    expect((await s.daj(0, 1_501, stopa(o))).koniec).toBe(true)
+    // Iný účet nič nezistí.
+    const iny = await novyUcet()
+    await naplnRad(server, iny.p, 3_000)
+    expect(await stiahni(iny.s)).toMatchObject({ obalok: 3_000, chyba: undefined })
+    await server.posunHodiny(polnoc() - Date.now() + 1_000)
+    expect(await stiahni(t)).toMatchObject({ obalok: 1_501, chyba: undefined })
+    await server.posunHodiny(0)
+  }, 60_000)
+
+  it('V18 nad podielom sa odloží aj okamžité zmazanie, členstvo a kľúče až po rezerve', async () => {
+    const { r, zd, sd } = await novaRodina()
+    const daj = async () => {
+      sd.posli({ typ: 'daj_clenstvo', od: 0 })
+      sd.posli({ typ: 'daj_kluce', okruh: 0 })
+      return [(await sd.jednaZ(['zaznamy', 'chyba'])).typ, (await sd.jednaZ(['kluce', 'chyba'])).typ]
+    }
+    const dok = nahodneId()
+    await sd.posliObalky(1, zd.obalka(r.id, { dok, okruh: 1 }))
+    sd.prijate.splice(0)
+    await dnesPrecitane(server, r.id, 1_000_000)
+    const hned = zd.obalka(r.id, { dok, okruh: 1, druh: 3, hned: true })
+    expect((await sd.posliObalky(1, hned)).vysledky[0]).toMatchObject({ kod: 'preplnene' })
+    expect(await sd.chyba()).toMatchObject({ na: 'posli', kod: 'preplnene' })
+    expect(await daj()).toEqual(['zaznamy', 'kluce'])
+    await dnesPrecitane(server, r.id, 1_020_000)
+    expect(await daj()).toEqual(['chyba', 'chyba'])
+    await server.posunHodiny(DEN)
+    expect((await sd.posliObalky(1, hned)).vysledky[0]).toHaveProperty('por')
+    expect((await sd.daj(1)).obalky[0]!.length).toBe(DLZKA_HLAVICKY)
+    await server.posunHodiny(0)
+  })
+
+  it('V18 denný rozpočet čítania celej služby zastaví veľké sťahovanie všetkým a po polnoci ho pustí', async () => {
+    const maly = await spustiSkusobnyServer({ nastavenia: { CITANIE_MAX: '30000' } })
+    try {
+      const ucty = await Promise.all([0, 1].map(async () => {
+        const u = new Ucet()
+        const z = u.zariadenie()
+        const { s } = await zaloz(maly.url, z, u.sukromny)
+        await naplnRad(maly, u.sukromny, 6_000)
+        return { z, p: u.sukromny, s }
+      }))
+      const [a, b] = ucty as [(typeof ucty)[0], (typeof ucty)[0]]
+      let stiahnutych = 0
+      const zastav = async (u: typeof a) => {
+        for (let i = 0; i < 20; i++) {
+          const { chyba } = await stiahni(u.s)
+          if (chyba) return chyba
+          stiahnutych += 1
+        }
+        return undefined
+      }
+      expect(await zastav(a)).toMatchObject({ kod: 'preplnene', skus_po: polnoc() })
+      // Druhý priestor sa o zastavení dozvie pri svojom prvom hlásení.
+      expect(await zastav(b)).toMatchObject({ kod: 'preplnene' })
+      console.log(`V18: pri rozpočte 30 000 riadkov prešlo ${stiahnutych} stiahnutí po 6 000 riadkov`)
+      expect(stiahnutych).toBeGreaterThanOrEqual(5)
+      expect(stiahnutych).toBeLessThanOrEqual(8)
+      // Zápisy idú ďalej.
+      expect((await a.s.posliObalky(0, a.z.obalka(a.p))).vysledky[0]).toHaveProperty('por')
+      await maly.posunHodiny(polnoc() - Date.now() + 1_000)
+      expect((await stiahni(a.s)).obalok).toBe(6_001)
+    } finally {
+      await maly.zastav()
+    }
+  }, 60_000)
+})
+
 describe('mazanie', () => {
   it('S17 (server) po 30 dňoch ostanú z obálok len hlavičky, náhrobok celý a poradie platí', async () => {
     const { z, p, s } = await novyUcet()
