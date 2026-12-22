@@ -9,7 +9,7 @@
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
-  import { txt } from '../../lib/vzhlad.svelte'
+  import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
@@ -60,7 +60,7 @@
   const drzane = new SvelteMap<string, ReturnType<typeof setTimeout>>()
   const spojene = $derived(spojDvojnikov((polozky.hodnota ?? []).map((p) => (drzane.has(p.id) ? { ...p, odskrtnute: false } : p))))
   const rozdelene = $derived.by(() => {
-    return zorad(spojene.polozky, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota)
+    return zorad(spojene.polozky, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota, vzhlad.teraz.jazyk)
   })
   const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
   const ostava = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky.filter((p) => !p.odskrtnute).length)
@@ -113,7 +113,7 @@
   }
 
   async function posli() {
-    const text = `${nazov(vybrany!)}\n${zoznamAkoText(spojene.polozky, txt().nakupy.jednotky)}`
+    const text = `${nazov(vybrany!)}\n${zoznamAkoText(spojene.polozky, txt())}`
     const v = await platforma.zdielaj({ nazov: nazov(vybrany!), text })
     if (v !== 'nejde') return
     if ((await platforma.skopiruj(text)) === 'hotovo') oznam(txt().spolocne.skopirovane)
@@ -186,7 +186,7 @@
         {@const n = naposledy}
         <div class="posledne">
           <span>{txt().nakupy.kupene(n.nazov)}</span>
-          <button class="tl" onclick={() => prepni(n)}><Ikona meno="krokSpat" velkost={20} />{txt().spolocne.spat}</button>
+          <button class="tl" onclick={() => prepni(n)}><Ikona meno="krokSpat" velkost={20} />{txt().spolocne.vziatSpat}</button>
         </div>
       {/if}
     </div>
@@ -322,6 +322,10 @@
     justify-content: space-between;
     gap: var(--m-3);
     margin-bottom: 10px;
+  }
+  .stav-zoznamu .tl {
+    flex: none;
+    white-space: nowrap;
   }
   .stav-zoznamu p {
     color: var(--text-2);

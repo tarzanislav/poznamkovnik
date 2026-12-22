@@ -3,7 +3,7 @@
 
 import udaje from '../../../../obsah/nakup/slovnik.json'
 import { normalizuj } from '../../lib/text'
-import type { Jazyk } from '../../lib/vzhlad.svelte'
+import { type Jazyk, JAZYKY } from '../../texty/jazyky'
 
 /** Oddelenia v poradí, v akom sa bežne prechádza obchodom. Id sa ukladajú do položiek, preto sa nemenia. */
 export const ODDELENIA = [
@@ -14,24 +14,38 @@ export type Oddelenie = (typeof ODDELENIA)[number]
 
 export const jeOddelenie = (id: string | undefined): id is Oddelenie => ODDELENIA.includes(id as Oddelenie)
 
-interface Heslo {
+interface Heslo extends Readonly<Record<Jazyk, string>> {
   readonly oddelenie: Oddelenie
-  readonly sk: string
-  readonly cs: string
+  /** Všetky tvary z jednotlivých stĺpcov slovníka, bez diakritiky. */
+  readonly tvary: Readonly<Record<Jazyk, ReadonlySet<string>>>
 }
 
-/** Každý známy tvar (bez diakritiky) → heslo. */
+/** Každý známy tvar (bez diakritiky) → heslo. V jednej rodine sa píše aj viacerými jazykmi, preto sú všetky spolu. */
 const TVARY = new Map<string, Heslo>()
 const HESLA: Heslo[] = []
 
 for (const [oddelenie, riadky] of Object.entries(udaje)) {
   if (!jeOddelenie(oddelenie)) continue
-  for (const [sk = '', cs = '', ...ine] of riadky as string[][]) {
-    const heslo: Heslo = { oddelenie, sk, cs }
-    HESLA.push(heslo)
-    for (const t of [sk, cs, ...ine]) if (!TVARY.has(normalizuj(t))) TVARY.set(normalizuj(t), heslo)
+  for (const riadok of riadky as string[][]) {
+    const stlpce = riadok.map((s) => s.split('|'))
+    const holy = stlpce.map((s) => new Set(s.map(normalizuj)))
+    // Slovenské a české iné tvary sú spolu v prvom stĺpci.
+    const [skcs = new Set<string>(), cs = new Set<string>(), en = cs, de = cs, ru = cs] = holy
+    const spolu = new Set([...skcs, ...cs])
+    HESLA.push({
+      oddelenie,
+      ...(Object.fromEntries(JAZYKY.map((j, i) => [j, stlpce[i]?.[0] ?? ''])) as Record<Jazyk, string>),
+      tvary: { sk: spolu, cs: spolu, en, de, ru },
+    })
   }
 }
+// Rovnako napísané slovo môže v dvoch jazykoch znamenať iné; prednosť má poradie jazykov.
+for (const j of JAZYKY) for (const h of HESLA) for (const t of h.tvary[j]) if (!TVARY.has(t)) TVARY.set(t, h)
+
+/** Nemčina píše spojenia dokopy a podstatné je posledné slovo: Vollkornbrot je Brot. Najprv najdlhšie. */
+const NEMECKE_KONCOVKY = HESLA.flatMap((h) => [...h.tvary.de].filter((t) => t.length >= 4 && !t.includes(' ')).map((t) => [t, h] as const)).sort(
+  ([a], [b]) => b.length - a.length,
+)
 
 export function najdiHeslo(nazov: string): Heslo | undefined {
   return TVARY.get(normalizuj(nazov))
@@ -39,7 +53,7 @@ export function najdiHeslo(nazov: string): Heslo | undefined {
 
 /**
  * Oddelenie podľa názvu: celý názov, potom najdlhšie známe slovné spojenie v ňom
- * (pri rovnakej dĺžke posledné – „paradajkový džús“ je džús), nakoniec rovnaký základ slova.
+ * (pri rovnakej dĺžke posledné – „paradajkový džús“ je džús), nakoniec koncovka alebo začiatok slova.
  */
 export function oddeleniePodlaNazvu(nazov: string): Oddelenie {
   const holy = normalizuj(nazov)
@@ -52,9 +66,18 @@ export function oddeleniePodlaNazvu(nazov: string): Oddelenie {
       if (heslo) return heslo.oddelenie
     }
   }
-  for (const slovo of slova.reverse()) {
-    if (slovo.length < 5) continue
-    for (const [tvar, heslo] of TVARY) if (!tvar.includes(' ') && tvar.length >= 5 && tvar.slice(0, 5) === slovo.slice(0, 5)) return heslo.oddelenie
+  slova.reverse()
+  for (const slovo of slova) {
+    const nemecke = NEMECKE_KONCOVKY.find(([t]) => slovo.length >= t.length + 3 && slovo.endsWith(t))
+    if (nemecke) return nemecke[1].oddelenie
+  }
+  // Rovnaký začiatok slova: v slovenčine a češtine stačí 5 písmen, medzi jazykmi treba viac istoty.
+  for (const [dlzka, jazyky] of [[5, ['sk']], [6, ['en', 'de', 'ru']]] as const) {
+    for (const slovo of slova) {
+      if (slovo.length < dlzka) continue
+      const zaciatok = slovo.slice(0, dlzka)
+      for (const h of HESLA) for (const j of jazyky) for (const t of h.tvary[j]) if (!t.includes(' ') && t.startsWith(zaciatok)) return h.oddelenie
+    }
   }
   return 'ostatne'
 }

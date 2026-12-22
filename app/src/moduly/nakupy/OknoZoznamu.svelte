@@ -40,10 +40,12 @@
     // Po zatvorení okna už vlastnosti nie sú; bez odloženia by sa premenovanie nevykonalo.
     const premenuvany = zoznam && priestor ? { id: zoznam.id, hlavicky: priestor.zoznamy.hlavicky } : undefined
     const kam = komu === 'rodina' ? (rodina ?? sukromny) : (sukromny ?? rodina)
+    const zobrazeny = povodny
     const ohlas = hotovo
     zavri()
     if (premenuvany) {
-      await skus(() => premenuvany.hlavicky.uprav(premenuvany.id, { nazov: meno }))
+      // Neprepísaný predvolený názov sa neuloží, aby ho každý v rodine videl vo svojom jazyku.
+      if (meno !== zobrazeny) await skus(() => premenuvany.hlavicky.uprav(premenuvany.id, { nazov: meno }))
       return
     }
     const novy = await skus(() => kam!.zoznamy.hlavicky.pridaj({ nazov: meno, triedenie: 'kategoria' }))

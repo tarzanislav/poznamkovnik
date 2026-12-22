@@ -6,7 +6,6 @@ import type { Texty } from './sk'
 
 export const cs: Texty = {
   kod: 'cs-CZ',
-  nazovJazyka: 'Čeština',
   aplikacia: 'Poznámkovník',
 
   spolocne: {
@@ -15,6 +14,7 @@ export const cs: Texty = {
     hotovo: 'Hotovo',
     zavriet: 'Zavřít',
     spat: 'Zpět',
+    vziatSpat: 'Zpět',
     dalej: 'Pokračovat',
     pridat: 'Přidat',
     zmazat: 'Smazat',
@@ -259,7 +259,7 @@ export const cs: Texty = {
     kupene: (co) => `Koupené: ${co}`,
     mnozstvo: 'Množství',
     jednotka: 'Jednotka',
-    bezJednotky: 'bez jednotky',
+    bezJednotky: 'žádná',
     kategoria: 'Oddělení',
     poznamka: 'Poznámka',
     poznamkaPriklad: 'Například polotučné',
@@ -297,6 +297,7 @@ export const cs: Texty = {
       ostatne: 'Ostatní',
     },
     jednotky: { ks: 'ks', kg: 'kg', g: 'g', l: 'l', ml: 'ml', bal: 'bal.' },
+    jednotkyPriJednom: { ks: 'ks', bal: 'bal.' },
   },
 
   rodina: {

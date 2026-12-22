@@ -10,7 +10,6 @@ import { spustiVzhlad } from './lib/vzhlad.svelte'
 const ciel = document.getElementById('app')
 if (!ciel) throw new Error('Chýba prvok #app')
 
-spustiVzhlad()
 sledujVysku()
-
-export default mount(App, { target: ciel })
+// Najprv texty zvoleného jazyka, potom prvé vykreslenie, aby obrazovka nepreblikla v inom jazyku.
+void spustiVzhlad().then(() => mount(App, { target: ciel }))

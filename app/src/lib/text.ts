@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 
-/** Bez diakritiky, malými písmenami, jedna medzera medzi slovami. */
+/** Bez diakritiky, malými písmenami, jedna medzera medzi slovami. V azbuke ё = е, ale й ostáva; nemecké ß = ss. */
 export function normalizuj(text: string): string {
   return bezDiakritiky(text).trim().replace(/\s+/g, ' ')
 }
 
 function bezDiakritiky(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  // й je samostatné písmeno (мой, мои), nie и so znamienkom; NFD by ho inak rozdelilo.
+  return text.normalize('NFD').replace(/(?<![иИ])\p{M}/gu, '').normalize('NFC').toLowerCase().replaceAll('ß', 'ss')
 }
 
 /**
