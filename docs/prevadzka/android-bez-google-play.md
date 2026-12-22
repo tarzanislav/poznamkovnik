@@ -134,3 +134,12 @@ Nezavedené. Skúšobný postup je v `.github/workflows/android.yml` a tajomstv�
 1. Stačí webová aplikácia a APK do 50 schválených zariadení, alebo zaplatí 25 USD a predloží doklady, aby fungoval verejný odkaz?
 2. Súhlasí s tým, že Google aj pri bezplatnom účte dostane jeho úradné meno a adresu cez platobný profil?
 3. Kto vytvorí a uschová podpisový kľúč (navrhujeme vlastníka, časť 6).
+
+## 9. Skúšobná APK
+
+- Zostavuje ju `.github/workflows/android.yml` pri zmene na vetvách `vyvoj` a `praca/android` alebo ručne. Nájdeš ju na GitHube: **Actions → Android (skúšobná APK) → posledný zelený beh → Artifacts → Poznamkovnik-skuska**. Treba byť prihlásený, príloha sa po 14 dňoch zmaže. V stiahnutom ZIP je `Poznamkovnik-skuska.apk`.
+- V telefóne má názov „Poznámkovník skúška“ a Id `app.poznamkovnik.skuska`. Každý beh má iný podpis, preto treba staršiu skúšobnú verziu najprv odinštalovať. **Skutočné poznámky do nej nepatria.** Ľuďom sa neposiela.
+- Po rozšírení overovania vývojárov na Slovensko sa skúšobná APK bez registrácie nainštaluje len cez rozšírený postup alebo z počítača nástrojom ADB.
+- Úloha „Skúška v emulátore“ (Android 15) overuje pôvod stránky, úschovu kľúčov aj po reštarte a poškodení, tlačidlo späť, klávesnicu, zdieľanie, uloženie súboru, fotoaparát a celú aktualizáciu vrátane odmietnutia cudzieho podpisu. V ladiacej zostave sa vydanie číta zo súboru v zariadení; stiahnutie z GitHub Releases sa dá overiť až s prvým vydaním.
+
+Skutočný telefón emulátor nenahradí. Pred rozdaním treba vyskúšať aspoň jeden starší telefón (Android 8 až 10, aktualizovaný Android System WebView 111 alebo novší), jeden nový a jeden Samsung.

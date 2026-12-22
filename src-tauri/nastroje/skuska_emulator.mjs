@@ -76,6 +76,16 @@ async function pripoj() {
       .then((ok) => ({ ok }), (e) => ({ kod: e?.code ?? String(e) }))`)
   return { vyhodnot, volaj, konzola, zavri: () => ws.close() }
 }
+/** Ťukne na tlačidlo v okne systému. */
+async function tukni(texty) {
+  await skusaj(async () => {
+    shell('uiautomator dump /data/local/tmp/okno.xml')
+    const uzol = shell('cat /data/local/tmp/okno.xml').match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
+    if (!uzol) throw new Error(`v okne systému nie je ${texty}`)
+    const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
+    shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
+  }, 20)
+}
 const spusti = (...navyse) => adb('shell', 'am', 'start', '-W', '-n', OKNO, ...navyse)
 
 // ── prvé spustenie ──
@@ -140,6 +150,23 @@ shell('input keyevent 111')
 await s.vyhodnot(`(document.getElementById('skuska-pole').remove(), true)`)
 await pockaj(1500)
 
+// ── fotoaparát na QR kód ──
+shell(`pm grant ${ID} android.permission.CAMERA`)
+const kamera = await s.vyhodnot(`navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } })
+  .then((p) => { const n = p.getVideoTracks().length; p.getTracks().forEach((x) => x.stop()); return n }, (e) => e.name + ' ' + e.message)`)
+over(kamera === 1, `fotoaparát sa otvorí (${kamera})`)
+over(typeof (await s.vyhodnot(`navigator.mediaDevices.getUserMedia({ audio: true }).then(() => 1, (e) => e.name)`)) === 'string', 'mikrofón je odmietnutý')
+
+// ── uloženie exportu cez výber súboru ──
+const EXPORT = 'Skúšobný export ľščťž'
+const ulozenie = s.volaj('plugin:obal|uloz_subor', { nazov: 'poznamkovnik-export.txt', typ: 'text/plain;charset=utf-8', bajty: Buffer.from(EXPORT).toString('base64') })
+await pockaj(3000)
+snimka('1c-ulozenie')
+await tukni('Save')
+over('ok' in (await ulozenie), 'export sa uložil cez výber súboru')
+const ulozeny = shell(`find /sdcard/ -name 'poznamkovnik-export*' 2>/dev/null`).trim().split('\n')[0]
+over(ulozeny && shell(`cat '${ulozeny}'`) === EXPORT, `súbor má správny obsah (${ulozeny})`)
+
 // ── zdieľanie do bežiacej aplikácie ──
 const ZDIELANE = 'Kúpiť-mlieko-zo-zdieľania'
 const prislo = async () => {
@@ -190,16 +217,6 @@ async function vydanie(cesta, zmena = {}) {
   shell(`am force-stop ${ID}`)
   spusti()
   return pripoj()
-}
-/** Ťukne na tlačidlo v okne systému. */
-async function tukni(texty) {
-  await skusaj(async () => {
-    shell('uiautomator dump /data/local/tmp/okno.xml')
-    const uzol = shell('cat /data/local/tmp/okno.xml').match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
-    if (!uzol) throw new Error(`v okne systému nie je ${texty}`)
-    const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
-    shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
-  }, 20)
 }
 over(cisloVerzie() === '1000', `nainštalovaná verzia ${cisloVerzie()}`)
 
