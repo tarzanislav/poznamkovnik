@@ -56,6 +56,8 @@ const ZARIADENI_NA_UCET = 100
 const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200
 const HODINA = 3_600_000
+/** Zmestí sa doň aj obnova rodiny s tisícmi zmien členstva; veľké rámce neznámeho sa ani nerozoberajú. */
+const RAMEC_PRED_PRIHLASENIM = 1_100_000
 /** Ako dlho smie spojenie mlčať medzi výzvou a prihlásením. */
 const CAKANIE_NA_AHOJ = 60_000
 
@@ -83,8 +85,14 @@ export class Priestor extends DurableObject<Prostredie> {
   constructor(ctx: DurableObjectState, env: Prostredie) {
     super(ctx, env)
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG))
-    const je = ctx.storage.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'").toArray().length > 0
-    if (je) for (const r of ctx.storage.sql.exec<{ k: string; v: SqlStorageValue }>('SELECT k, v FROM meta')) this.meta.set(r.k, r.v)
+    this.nacitajMeta()
+  }
+
+  private nacitajMeta(): void {
+    this.meta.clear()
+    const sql = this.ctx.storage.sql
+    const je = sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'").toArray().length > 0
+    if (je) for (const r of sql.exec<{ k: string; v: SqlStorageValue }>('SELECT k, v FROM meta')) this.meta.set(r.k, r.v)
   }
 
   // ───────────── Spojenie ─────────────
@@ -156,8 +164,10 @@ export class Priestor extends DurableObject<Prostredie> {
 
   /** Nečakaná chyba. Klient bez `prijate` pošle dokument znova, preto sa nič nestratí. */
   private zlyhanie(ws: WebSocket, e: unknown): void {
-    // Transakcia sa vrátila, stav v pamäti nemusí sedieť s úložiskom.
+    // Transakcia sa vrátila, stav v pamäti nemusí sedieť s úložiskom: načíta sa znova.
     this.retaz = undefined
+    this.budik = undefined
+    this.nacitajMeta()
     if (jeVycerpanyLimit(e)) {
       posliSpravu(ws, { typ: 'chyba', kod: 'preplnene', skus_po: najblizsiaPolnoc(teraz()) })
       return
@@ -171,6 +181,7 @@ export class Priestor extends DurableObject<Prostredie> {
     let sprava: SpravaKlienta
     try {
       if (typeof data === 'string') throw new ChybaProtokolu('poskodene', 'textový rámec')
+      if (spojenie.stav === 'vyzva' && data.byteLength > RAMEC_PRED_PRIHLASENIM) throw new ChybaProtokolu('velke', 'správa')
       sprava = dekodujSpravuKlienta(new Uint8Array(data))
     } catch (e) {
       if (!(e instanceof ChybaProtokolu)) throw e
@@ -238,6 +249,10 @@ export class Priestor extends DurableObject<Prostredie> {
   private async zaloz(ws: WebSocket, nonce: Uint8Array, adresa: string, s: Sprava<'zaloz'>): Promise<void> {
     if (!this.podporovana(ws, s)) return
     const odmietni = (chyba: Chyba): void => this.odmietni(ws, { ...chyba, na: 'zaloz' }, ZATVORENIE.neprihlasene)
+    // Id súkromného priestoru je odvodené z identity, takže rodina s rovnakým Id môže byť len podvrhnutá:
+    // člen rodiny pozná identitu iného člena a mohol by mu priestor vopred obsadiť. Pravý vlastník má prednosť.
+    const podvrh = s.druh === 'sukromny' && this.druh() === 'rodina'
+    if (this.generacia() !== null && !podvrh) return odmietni({ kod: 'existuje' })
     const [karta, o] = await Promise.all([overKartu(s.karta), overOsvedcenie(s.osvedcenie)])
     if (!karta || !o) return odmietni({ kod: 'bez_prava' })
     const zaznamy = s.zaznamy.map((z) => new Uint8Array(z))
@@ -263,10 +278,6 @@ export class Priestor extends DurableObject<Prostredie> {
     const text = textZaloz(this.id(), nonce, s.druh, s.karta, s.druh === 'sukromny' ? NULOVA_HLAVA : retaz.hlava)
     if (!rola || !(await overPodpis(o.zarPodpisPk, text, new Uint8Array(s.podpis)))) return odmietni({ kod: 'bez_prava' })
 
-    // Id súkromného priestoru je odvodené z identity, takže rodina s rovnakým Id môže byť len podvrhnutá:
-    // člen rodiny pozná identitu iného člena a mohol by mu priestor vopred obsadiť. Pravý vlastník má prednosť.
-    const podvrh = s.druh === 'sukromny' && this.druh() === 'rodina'
-    if (this.generacia() !== null && !podvrh) return odmietni({ kod: 'existuje' })
     const smie = await objektBrana(this.env).novyPriestor(s.druh, adresa)
     if (!smie.ok) return odmietni(smie.kod === 'plny' ? { kod: 'plny' } : { kod: 'pomalsie', skus_po: smie.skus_po })
 
@@ -281,6 +292,8 @@ export class Priestor extends DurableObject<Prostredie> {
       zaznamy.forEach((z, n) => this.sql('INSERT INTO clenstvo VALUES(?, ?)', n, z))
     })
     this.retaz = s.druh === 'rodina' ? retaz : undefined
+    // Kto bol prihlásený do podvrhnutej rodiny, nesmie ostať prihlásený v súkromnom priestore obete.
+    if (podvrh) for (const [cudzie] of this.prihlasene()) this.zavri(cudzie, ZATVORENIE.zmenaClenstva)
     this.prihlas(ws, { stav: 'prihlasene', zariadenie: await idZariadenia(o.zarPodpisPk), clen, identitaPk: o.identitaPk, rola, zarPodpisPk: o.zarPodpisPk })
   }
 
@@ -707,6 +720,8 @@ export class Priestor extends DurableObject<Prostredie> {
     const v = dekodujZablokuj(bajty)
     // Blokovať sa dajú len zariadenia vlastného účtu.
     if (!rovnakeBajty(v.identitaPk, ja.identitaPk) || !(await overPodpis(v.identitaPk, v.text, v.podpis))) return { kod: 'bez_prava' }
+    const pocet = this.sql<{ pocet: number }>('SELECT count(*) AS pocet FROM zablokovane WHERE clen = ?', ja.clen)[0]?.pocet ?? 0
+    if (pocet >= ZARIADENI_NA_UCET) return { kod: 'plny' }
     this.sql('INSERT OR IGNORE INTO zablokovane VALUES(?, ?, ?)', ja.clen, v.zariadenie, bajty)
     posliSpravu(ws, { typ: 'hotovo', na: 'zablokuj' })
     for (const [druhe, kto] of this.prihlasene()) {
