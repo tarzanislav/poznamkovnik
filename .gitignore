@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+.env*
+*.jks
+*.keystore
+*.p12
+*.key
+.wrangler/
+.dev.vars
+src-tauri/gen/schemas/
+coverage/
