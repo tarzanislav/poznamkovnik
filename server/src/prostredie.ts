@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import type { Priestor } from './priestor'
+import type { Schranka } from './schranka'
+
+/** Väzby a nastavenia z `wrangler.jsonc`. Tajomstvá Worker nemá žiadne (0002 §13). */
+export interface Prostredie {
+  readonly PRIESTOR: DurableObjectNamespace<Priestor>
+  readonly SCHRANKA: DurableObjectNamespace<Schranka>
+  /** `vypnute`; hodnota `zapnute` zatiaľ nemá v kóde žiadny účinok (0002 §8.4). */
+  readonly PRILOHY: string
+  /** Najstaršia verzia aplikácie, ktorú server prijme (0002 §7). */
+  readonly APLIKACIA_MIN: string
+  /** Pôvody navyše pre vývoj, oddelené čiarkou; na ostrom serveri prázdne. */
+  readonly POVODY_NAVYSE: string
+  readonly UCTY_MAX: string
+  readonly RIADKY_MAX: string
+  readonly PRIESTORY_ADRESA_MAX: string
+}
+
+/** Všetky objekty bežia v jurisdikcii EÚ (0002 §13). */
+export const objektPriestoru = (env: Prostredie, priestor: string): DurableObjectStub<Priestor> => {
+  const ns = env.PRIESTOR.jurisdiction('eu')
+  return ns.get(ns.idFromName(priestor))
+}
+export const objektSchranky = (env: Prostredie, meno: string): DurableObjectStub<Schranka> => {
+  const ns = env.SCHRANKA.jurisdiction('eu')
+  return ns.get(ns.idFromName(meno))
+}
+/** Objekt s počítadlami celej služby (0002 §8.1). */
+export const objektBrana = (env: Prostredie): DurableObjectStub<Schranka> => objektSchranky(env, 'brana')
+
+/** Číselné nastavenie; preklep v ňom nesmie limit vypnúť, preto platí prísnejšia náhrada. */
+export function nastavenie(text: string | undefined, nahrada: number): number {
+  return text !== undefined && /^\d{1,9}$/.test(text) ? Number(text) : nahrada
+}

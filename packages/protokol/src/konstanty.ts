@@ -67,4 +67,6 @@ export const ZATVORENIE = {
   zmazanyPriestor: 4003,
   neprihlasene: 4004,
   chyba: 4005,
+  /** Odpoveď na zatvorenie, ktoré začal klient. */
+  odchod: 1000,
 } as const
