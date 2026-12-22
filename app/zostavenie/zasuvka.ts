@@ -90,7 +90,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
 
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
-const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|vychod-.*\.webp$/
+const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia)-.*\.webp$/
 
 function verejneSubory(kde = verejne, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? verejneSubory(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))

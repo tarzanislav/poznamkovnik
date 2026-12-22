@@ -56,7 +56,7 @@ int main(int c,char**a){ // W H horizont ohnisko nasobokVysky slnkoX slnkoVyska 
  V horna=mul(sky(v(0,.55f,.83f),s),EXPO);
  #pragma omp parallel for schedule(dynamic,4)
  for(int y=0;y<H;y++)for(int x=0;x<W;x++){V C;float dy=YH-y;
-  if(y<YH+4){V d=smer(x,y);V o=mul(sky(d,s),EXPO);float mu=d.r*s.r+d.g*s.g+d.b*s.b,ang=acosf(cl(mu,-1,1));
+  if(y<YH+4||NOC){V d=smer(x,y);V o=mul(sky(d,s),EXPO);float mu=d.r*s.r+d.g*s.g+d.b*s.b,ang=acosf(cl(mu,-1,1));
    float e=d.g/sqrtf(d.r*d.r+d.b*d.b);float sy=YH-SY,uh=sqrtf((x-SX)*(x-SX)+(y-sy)*(y-sy))/F;
    if(NOC){float q=hs(x,y,777),j=hs(x,y,778);if(q>.99935f)o=add(o,mul(v(.8f,.86f,1),(.10f+.5f*j*j)*ss(.05f,.5f,e)*1.f));}
    // oblaky v perspektíve
@@ -69,8 +69,10 @@ int main(int c,char**a){ // W H horizont ohnisko nasobokVysky slnkoX slnkoVyska 
    o=mx(o,ob,al);
    // slnko a svätožiara; oblaky ho čiastočne zakrývajú
    float pol=atof(a[12]);float kot=1-ss(pol*.96f,pol*1.03f,uh);float pr=1-al*.55f;
+   if(NOC){float q=(x-SX)/F,vz=fmaxf(0,(YH-y)/(float)YH);float z1=expf(-q*q/.10f)*expf(-vz*4.2f),z2=expf(-q*q/.55f)*expf(-vz*3.0f);float pr=1-al*.35f;
+    o=add(o,mul(v(1.15f,.60f,.34f),1.05f*z1*pr));o=add(o,mul(v(.62f,.27f,.24f),.42f*z2*pr));o=add(o,mul(v(1.f,.55f,.38f),al*(.55f*z1+.22f*z2)));}
    if(SE>0){o=add(o,mul(v(1.f,.80f,.50f),kot*3.4f*pr));o=add(o,mul(v(1.f,.50f,.22f),(.75f*expf(-uh/(pol*1.7f))+.26f*expf(-uh/(pol*6.f)))*pr));}
-   C=o;} else C=op[x];
+   C=o;} else C=NOC?I[((int)YH-1>0?(int)YH-1:0)*W+x]:op[x];
   I[y*W+x]=C;}
  // hrebene odzadu dopredu
  int K=W>H?8:7;float sk=W/780.f;float vys=H-YH;
@@ -78,7 +80,7 @@ int main(int c,char**a){ // W H horizont ohnisko nasobokVysky slnkoX slnkoVyska 
   int strom=z>.5f;float px=(W>H?5.f:6.f)*sk*(1+(z-.5f)*4.2f);float dal=YH+vys*(W>H?(.02f+.90f*powf((k+1)/(float)(K-1),1.45f)):(.012f+.86f*powf((k+1)/(float)(K-1),1.75f)));
   #pragma omp parallel for schedule(dynamic,8)
   for(int x=0;x<W;x++){float ry=zak+hreben(k,x,s1,A,strom,px),ry2=zak+hreben(k,x+.5f,s1,A,strom,px);ry=(ry+ry2)*.5f;float hl0=zak+hreben(k,x,s1,A,0,px);
-   float ang=fabsf((x-SX)/F),bl=expf(-ang*2.4f);V opar=mx(mul(op[x],NOC?.75f:.80f),NOC?v(.075f,.060f,.115f):mul(add(horna,v(.10f,.03f,.12f)),1.15f),NOC?.50f:.36f);opar=add(opar,mul(v(.55f,.22f,.10f),bl*(NOC?.10f:.26f)*(1-z*.6f)));
+   float ang=fabsf((x-SX)/F),bl=expf(-ang*2.4f);V opar=mx(mul(op[x],NOC?.75f:.80f),NOC?v(.075f,.060f,.115f):mul(add(horna,v(.10f,.03f,.12f)),1.15f),NOC?.50f:.36f);opar=add(opar,mul(v(.55f,.22f,.10f),bl*(NOC?.26f:.26f)*(1-z*.6f)));if(NOC)opar=add(opar,mul(v(.60f,.27f,.17f),expf(-ang*ang/.12f)*.42f*(1-z*.75f)));
    V tma=NOC?v(.010f,.011f,.022f):v(.050f,.042f,.070f);float hust=powf(1-z,1.25f)*.93f+.02f;
    for(int y=ry<0?0:(int)ry;y<H;y++){float cov=cl(y+1-ry,0,1);if(cov<=0)continue;float hl=(y-hl0);float dl=hl/(dal-zak+A*1.2f+1);
     float tx=fbm(x*.021f/sk*(1.6f-z)+k*9,y*.034f/sk*(1.6f-z),6,400+k)-.5f;float g1=3.f*sk,l=cl((fbm((x+g1)*.012f/sk+k*9,(y-hl0*.6f)*.024f/sk,6,700+k)-fbm((x-g1)*.012f/sk+k*9,(y-hl0*.6f)*.024f/sk,6,700+k))*7.f*tanhf((SX-x)/(.25f*W)),-1,1);

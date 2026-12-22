@@ -73,7 +73,7 @@ describe('preklady', () => {
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
     const VEDOME: Readonly<Record<'en' | 'de' | 'ru', readonly string[]>> = {
-      en: ['aplikacia', 'nastavenia.farby.pastel', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      en: ['aplikacia', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
       de: ['aplikacia', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
       ru: ['aplikacia'],
     }
