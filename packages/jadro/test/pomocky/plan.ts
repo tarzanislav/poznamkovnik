@@ -114,6 +114,8 @@ export class Plan {
 
   async posun(ms: number): Promise<void> {
     const koniec = this.teraz + ms
+    // Volanie, ktoré test práve urobil, sa ešte len rozbieha; čas nesmie preskočiť, kým nič nezadalo.
+    await new Promise<void>((s) => skutocnyImmediate(s))
     while (await this.krok(koniec));
     this.teraz = koniec
   }
