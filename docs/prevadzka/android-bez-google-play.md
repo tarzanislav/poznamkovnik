@@ -93,7 +93,7 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 
 ## 5. Ako sa APK aktualizuje sama
 
-1. Aplikácia si stiahne `verzia.json` z posledného vydania na GitHube, najviac raz za deň alebo na požiadanie.
+1. Aplikácia si stiahne `verzia.json` z posledného vydania na GitHube, po spustení a potom najviac raz za deň.
 2. Ak je tam vyššia verzia, ponúkne ju. Bez súhlasu nič nesťahuje.
 3. Po súhlase stiahne APK a overí SHA-256 z `verzia.json`, názov balíka, vyššie číslo verzie a zhodu podpisu s nainštalovanou aplikáciou.
 4. Odovzdá ju systému. **Potvrdenie vždy ukáže Android.** Prvýkrát požiada aj o povolenie, aby Poznámkovník smel inštalovať aplikácie.

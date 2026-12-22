@@ -88,7 +88,7 @@ jobs:
             -keyalg RSA -keysize 3072 -validity 365 -dname 'CN=Poznamkovnik skuska'
           mkdir vysledok
           "$nastroje/zipalign" -P 16 4 "$apk" vysledok/Poznamkovnik-skuska.apk
-          "$nastroje/apksigner" sign --ks "$RUNNER_TEMP/skuska.p12" --ks-pass env:HESLO vysledok/Poznamkovnik-skuska.apk
+          "$nastroje/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/skuska.p12" --ks-pass env:HESLO vysledok/Poznamkovnik-skuska.apk
           rm "$RUNNER_TEMP/skuska.p12"
           (cd vysledok && sha256sum Poznamkovnik-skuska.apk | tee Poznamkovnik-skuska.apk.sha256 && ls -la)
 
@@ -110,6 +110,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: 1.97.0
       OBRAZ: system-images;android-35;google_apis;x86_64
+      ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -151,9 +152,11 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name skuska --package "$OBRAZ" --device pixel_6
           nohup emulator -avd skuska -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.txt" 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
+            { tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1; }
           adb shell 'input keyevent 82; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'
 
       - name: Skúška
