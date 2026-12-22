@@ -1,0 +1,185 @@
+/* SPDX-License-Identifier: MPL-2.0
+ *
+ * Dizajnové tokeny Poznámkovníka.
+ *
+ * Spôsob (farba = pár čísel, zvyšok sa počíta v OKLCH, aby deň aj noc mali v každej farbe
+ * rovnaký kontrast) je prevzatý z projektu Kometa, © 2026 tarzanislav, licencia MIT
+ * (ui/src/styles/tokeny.css). Hodnoty a názvy sú vlastné.
+ *
+ * Predstava: cez deň školský zošit (chladný biely papier, atrament, červený okraj),
+ * v noci školská tabuľa (tmavá plocha, krieda). Kontrast stráži test/kontrast.test.ts,
+ * preto sa farby píšu len v tvare oklch(L% C H) alebo oklch(L% calc(var(--x) * n) var(--y)).
+ */
+
+@font-face {
+  font-family: 'Atkinson';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-ext-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ─────────── tri farby: odtieň papiera, sýtosť papiera, odtieň a sýtosť pera ─────────── */
+:root,
+[data-farba='atrament'] { --h: 262; --c: 0.011; --ha: 264; --ca: 0.16; }
+[data-farba='tabula']   { --h: 168; --c: 0.01;  --ha: 163; --ca: 0.095; }
+[data-farba='malina']   { --h: 350; --c: 0.009; --ha: 2;   --ca: 0.165; }
+
+/* ─────────── deň: zošit ─────────── */
+:root,
+[data-rezim='den'] {
+  color-scheme: light;
+  --stol: oklch(95.4% calc(var(--c) * 1.1) var(--h));        /* plocha pod papierom */
+  --papier: oklch(100% 0 0);                                 /* hárok, na ktorý sa píše */
+  --papier-2: oklch(97.6% calc(var(--c) * 0.7) var(--h));    /* vnorená plocha, pole */
+  --stlacene: oklch(92.6% calc(var(--c) * 1.8) var(--h));
+  --linka: oklch(89.5% calc(var(--c) * 2) var(--h));
+  --obrys: oklch(63% calc(var(--c) * 2.6) var(--h));         /* obrys ovládačov, 3:1 */
+  --okraj-ciara: oklch(74% 0.135 18);                        /* červený okraj zošita */
+
+  --text: oklch(25% calc(var(--c) * 4.5) var(--h));
+  --text-2: oklch(41% calc(var(--c) * 3.5) var(--h));
+  --text-3: oklch(50% calc(var(--c) * 3) var(--h));
+
+  --pero: oklch(44% var(--ca) var(--ha));
+  --pero-silne: oklch(37% var(--ca) var(--ha));
+  --pero-jemne: oklch(94% calc(var(--ca) * 0.22) var(--ha));
+  --na-pere: oklch(100% 0 0);
+
+  --zvyraznovac: oklch(89% 0.17 98);
+  --zvyraznovac-silny: oklch(85% 0.17 95);
+  --na-zvyraznovaci: oklch(26% 0.05 262);
+  --zvyraznene: oklch(94% 0.11 100);                         /* nájdený text */
+
+  --dobre: oklch(46% 0.11 155);
+  --pozor: oklch(47% 0.11 65);
+  --pozor-jemne: oklch(95% 0.05 88);
+  --chyba: oklch(50% 0.19 25);
+  --chyba-jemne: oklch(95.5% 0.025 20);
+
+  --tien-1: 0 1px 1px oklch(30% 0.03 var(--h) / 0.05), 0 2px 8px oklch(30% 0.03 var(--h) / 0.05);
+  --tien-2: 0 2px 4px oklch(25% 0.03 var(--h) / 0.1), 0 16px 40px -8px oklch(25% 0.05 var(--h) / 0.28);
+  --zaclona: oklch(25% 0.04 var(--h) / 0.38);
+  --jas-obalky: 1;
+}
+
+/* ─────────── noc: tabuľa ─────────── */
+[data-rezim='noc'] {
+  color-scheme: dark;
+  --stol: oklch(19% calc(var(--c) * 2.6) var(--h));
+  --papier: oklch(24.5% calc(var(--c) * 2.9) var(--h));
+  --papier-2: oklch(28% calc(var(--c) * 3) var(--h));
+  --stlacene: oklch(33% calc(var(--c) * 3.2) var(--h));
+  --linka: oklch(33.5% calc(var(--c) * 3) var(--h));
+  --obrys: oklch(60% calc(var(--c) * 2.6) var(--h));
+  --okraj-ciara: oklch(56% 0.13 18);
+
+  --text: oklch(95.5% calc(var(--c) * 0.7) var(--h));
+  --text-2: oklch(84% calc(var(--c) * 1.4) var(--h));
+  --text-3: oklch(74% calc(var(--c) * 1.8) var(--h));
+
+  --pero: oklch(81% calc(var(--ca) * 0.62) var(--ha));
+  --pero-silne: oklch(87% calc(var(--ca) * 0.5) var(--ha));
+  --pero-jemne: oklch(34% calc(var(--ca) * 0.42) var(--ha));
+  --na-pere: oklch(21% calc(var(--c) * 3) var(--h));
+
+  --zvyraznovac: oklch(87% 0.14 95);
+  --zvyraznovac-silny: oklch(91% 0.13 97);
+  --na-zvyraznovaci: oklch(24% 0.05 262);
+  --zvyraznene: oklch(43% 0.085 95);
+
+  --dobre: oklch(81% 0.12 155);
+  --pozor: oklch(85% 0.11 85);
+  --pozor-jemne: oklch(33% 0.045 80);
+  --chyba: oklch(77% 0.13 25);
+  --chyba-jemne: oklch(33% 0.06 22);
+
+  --tien-1: 0 1px 2px oklch(8% 0.02 var(--h) / 0.35);
+  --tien-2: 0 2px 4px oklch(5% 0.02 var(--h) / 0.4), 0 20px 48px -10px oklch(5% 0.03 var(--h) / 0.75);
+  --zaclona: oklch(8% 0.02 var(--h) / 0.62);
+  --jas-obalky: 0.86;
+}
+
+/* ─────────── obálky zošitov, ľudia, štítky (0–7) ─────────── */
+:root {
+  --f0: oklch(52% 0.15 262);
+  --f1: oklch(57% 0.17 22);
+  --f2: oklch(54% 0.11 158);
+  --f3: oklch(76% 0.14 82);
+  --f4: oklch(53% 0.15 312);
+  --f5: oklch(60% 0.1 215);
+  --f6: oklch(66% 0.16 50);
+  --f7: oklch(52% 0.025 262);
+
+  --pismo: 'Atkinson', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* stupnica v rem, aby platila aj veľkosť písma zvolená v zariadení */
+  --p-1: 0.8125rem;
+  --p-2: 0.9375rem;
+  --p-3: 1.0625rem;
+  --p-4: 1.25rem;
+  --p-5: 1.5rem;
+  --p-6: 2.125rem;
+
+  --m-1: 4px;
+  --m-2: 8px;
+  --m-3: 12px;
+  --m-4: 16px;
+  --m-5: 24px;
+  --m-6: 32px;
+  --m-7: 48px;
+
+  /* papier má ostrý roh, ovládač mäkší, štítok najmenší */
+  --r-harok: 5px;
+  --r-ovladac: 11px;
+  --r-stitok: 6px;
+  --r-okno: 18px;
+
+  /* šírka okraja zošita: vľavo stav a ovládanie, vpravo obsah */
+  --okraj: 60px;
+  --dotyk: 44px;
+
+  --rychlo: 140ms;
+  --pohyb: 240ms;
+  --krivka: cubic-bezier(0.2, 0.75, 0.25, 1);
+
+  --hore: env(safe-area-inset-top, 0px);
+  --dole: env(safe-area-inset-bottom, 0px);
+  --vlavo: env(safe-area-inset-left, 0px);
+  --vpravo: env(safe-area-inset-right, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rychlo: 0.01ms;
+    --pohyb: 0.01ms;
+  }
+}
+
+[data-pismo='vacsie'] { --zvacsenie: 1.125; }
+[data-pismo='najvacsie'] { --zvacsenie: 1.28; }
