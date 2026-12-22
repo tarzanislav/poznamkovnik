@@ -8,7 +8,7 @@
   import { nastavJadro } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
   import { ulozRozpisane } from './lib/rozpisane'
-  import { oznam, vratPosledne } from './lib/toasty.svelte'
+  import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { pripojVzhlad, txt } from './lib/vzhlad.svelte'
   import { najdiModul } from './moduly/register'
   import { platforma } from './platforma'
@@ -19,6 +19,7 @@
 
   let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' }>({ stav: 'otvara' })
   let zapis = $state(false)
+  let zdielane = $state('')
   /** Pri zmene účtu sa obrazovky vytvoria odznova nad novým jadrom. */
   let vydanie = $state(0)
 
@@ -99,22 +100,29 @@
   )
 
   // Nová verzia sa len ponúkne. Prejde sa na ňu až po uložení rozpísaného.
+  async function aktualizuj() {
+    const t = txt().verzia
+    const cakanie = oznam(t.uklada, { trvaly: true })
+    try {
+      if (!(await ulozRozpisane())) throw new Error('Rozpísané sa neuložilo')
+      if (stav.stav === 'pripravene') await stav.jadro.synchronizacia.predPozadim().catch(() => {})
+      await platforma.prejdiNaNovuVerziu()
+    } catch (chyba) {
+      const kod = (chyba as { kod?: string })?.kod
+      if (kod !== 'zrusene') oznam(kod === 'treba_povolenie' ? t.povolenie : t.nepodarilaSa, { druh: 'chyba', ms: 10_000 })
+      ponukniVerziu()
+    } finally {
+      zavriToast(cakanie)
+    }
+  }
+  const ponukniVerziu = () => void oznam(txt().verzia.nova, { trvaly: true, akcia: { text: txt().verzia.obnovit, spusti: () => void aktualizuj() } })
+  $effect(() => platforma.priNovejVerzii(ponukniVerziu))
+
+  // Text poslaný z inej aplikácie sa otvorí v rýchlom zápise; kam patrí, povie človek.
   $effect(() =>
-    platforma.priNovejVerzii(() => {
-      oznam(txt().verzia.nova, {
-        trvaly: true,
-        akcia: {
-          text: txt().verzia.obnovit,
-          spusti: async () => {
-            const cakanie = oznam(txt().verzia.uklada, { trvaly: true })
-            const ulozene = await ulozRozpisane()
-            if (stav.stav === 'pripravene') await stav.jadro.synchronizacia.predPozadim().catch(() => {})
-            if (!ulozene) return void oznam(txt().spolocne.nepodariloSa, { druh: 'chyba' })
-            void cakanie
-            await platforma.prejdiNaNovuVerziu()
-          },
-        },
-      })
+    platforma.priZdielanomTexte?.(({ nazov, text }) => {
+      zdielane = [nazov, text].filter(Boolean).join('\n')
+      zapis = true
     }),
   )
 
@@ -151,7 +159,7 @@
       </main>
       {#if !cela}<Navigacia {modul} {zapisat} {bezListy} />{/if}
     </div>
-    {#if zapis}<OknoZapisu zavri={() => (zapis = false)} />{/if}
+    {#if zapis}<OknoZapisu {zdielane} zavri={() => ((zapis = false), (zdielane = ''))} />{/if}
   {/key}
 {:else if stav.stav === 'prazdne'}
   <PrveSpustenie zaciatok={stav.zaciatok} hotovo={pripravene} />

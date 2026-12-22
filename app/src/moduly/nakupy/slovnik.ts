@@ -59,10 +59,13 @@ export function oddeleniePodlaNazvu(nazov: string): Oddelenie {
   return 'ostatne'
 }
 
+/** Čo ponúknuť skôr, než človek začne písať a než sa zoznam naučí jeho zvyky. */
+const ZAKLAD = ['chlieb', 'mlieko', 'maslo', 'vajcia', 'rozky', 'zemiaky', 'banany', 'syr', 'jogurt', 'toaletny papier']
+
 /** Návrhy zo slovníka v danom jazyku, ktorých niektoré slovo sa začína dotazom. */
 export function navrhyZoSlovnika(dotaz: string, jazyk: Jazyk): readonly string[] {
   const holy = normalizuj(dotaz)
-  if (!holy) return []
+  if (!holy) return ZAKLAD.flatMap((z) => TVARY.get(z)?.[jazyk] ?? [])
   const zaciatok: string[] = []
   const inde: string[] = []
   for (const h of HESLA) {

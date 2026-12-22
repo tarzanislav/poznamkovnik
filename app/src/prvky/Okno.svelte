@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Okno: na telefóne vyjde zdola, na počítači je v strede. Prehliadač sám drží fokus vnútri a Esc ho zavrie. -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
+  import { otvorVrstvu } from '../lib/cesta.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from './Ikona.svelte'
 
@@ -17,7 +18,11 @@
 
   $effect(() => {
     okno.showModal()
-    return () => okno.close()
+    const zrusVrstvu = untrack(() => otvorVrstvu(() => zavri()))
+    return () => {
+      zrusVrstvu()
+      okno.close()
+    }
   })
 </script>
 

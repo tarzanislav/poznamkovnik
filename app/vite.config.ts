@@ -16,7 +16,9 @@ export default defineConfig({
   },
   resolve: {
     // Vo vývoji aj v zostave tá istá podoba Loro; dve kópie by editor nespoznal ako tie isté objekty.
-    alias: { 'loro-crdt': 'loro-crdt/browser' },
+    // Podoba „web“ sa načíta cez fetch (lib/loro.ts). Predvolená „browser“ používa synchrónny XMLHttpRequest,
+    // ktorý neprejde pomocným skriptom, takže by sa aplikácia bez internetu neotvorila.
+    alias: [{ find: /^loro-crdt$/, replacement: 'loro-crdt/web' }],
     dedupe: ['loro-crdt'],
   },
   optimizeDeps: { exclude: ['loro-crdt', 'loro-prosemirror'] },

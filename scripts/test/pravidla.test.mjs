@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: MPL-2.0
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { zleLicencie } from '../kontrola-licencii.mjs'
+import { skontroluj, suboryRepozitara, WORKERY } from '../kontrola-pravidiel.mjs'
+
+const koren = fileURLToPath(new URL('../..', import.meta.url))
+const subory = suboryRepozitara(koren)
+const citaj = (cesta) => readFileSync(join(koren, cesta))
+
+/** Chyby repozitára po jednej zmene: `zmeny` = cesta → nový obsah alebo funkcia nad starým. */
+function chybyPo(zmeny, rezim = '100644') {
+  const nove = Object.keys(zmeny).filter((c) => !subory.some((s) => s.cesta === c)).map((cesta) => ({ cesta, rezim }))
+  return skontroluj([...subory, ...nove], (cesta) => {
+    const z = zmeny[cesta]
+    if (z === undefined) return citaj(cesta)
+    return Buffer.from(typeof z === 'function' ? z(citaj(cesta).toString()) : z)
+  })
+}
+const WF = '.github/workflows/kontroly.yml'
+
+describe('kontrola pravidiel repozitára', () => {
+  it('súčasný repozitár je v poriadku', () => {
+    expect(chybyPo({})).toEqual([])
+  })
+
+  it.each([
+    ['skrytý súbor', { '.eslintrc.json': '{}' }],
+    ['skrytý priečinok', { 'src-tauri/.cargo/config.toml': '' }],
+    ['iný workflow', { '.github/workflows/iny.yml': 'name: x' }],
+    ['vlastná akcia', { '.github/actions/x/action.yml': 'name: x' }],
+    ['pnpmfile', { 'pnpmfile.cjs': '' }],
+    ['skrytý pnpmfile', { '.pnpmfile.cjs': '' }],
+    ['npmrc', { 'app/.npmrc': 'registry=https://zly.example' }],
+    ['cudzí zámok', { 'package-lock.json': '{}' }],
+    ['druhý workspace', { 'app/pnpm-workspace.yaml': 'packages: []' }],
+    ['druhý zámok', { 'server/pnpm-lock.yaml': '' }],
+    ['kľúč', { 'src-tauri/podpis.jks': 'x' }],
+    ['konfigurácia nástroja', { 'vite.config.mts': '' }],
+    ['konfigurácia testov', { 'server/vitest.workspace.ts': '' }],
+    ['konfigurácia štýlov', { 'app/postcss.config.js': '' }],
+    ['druhý wrangler', { 'wrangler.toml': '' }],
+    ['iný wrangler', { 'server/wrangler.json': '{}' }],
+    ['druhý package.json', { 'app/src/package.json': '{"private":true}' }],
+    ['druhé gitattributes', { 'server/.gitattributes': '' }],
+    ['názov s medzerou', { 'a b.ts': '' }],
+    ['spustiteľný formát', { 'app/public/x.exe': Buffer.from([77, 90, 0, 0]) }],
+    ['veľký obrázok', { 'app/public/x.png': Buffer.alloc(400_000) }],
+  ])('odmietne nový súbor: %s', (_, zmeny) => {
+    expect(chybyPo(zmeny).length).toBeGreaterThan(0)
+  })
+
+  it('odmietne symbolický odkaz, podmodul a spustiteľný súbor', () => {
+    for (const rezim of ['120000', '160000', '100755']) expect(chybyPo({ 'app/x.ts': '' }, rezim)).toHaveLength(1)
+  })
+
+  it.each([
+    ['.gitattributes', (t) => `${t}\ndocs/** linguist-generated`],
+    ['.gitattributes', (t) => `${t}\n*.ts filter=x`],
+    ['pnpm-workspace.yaml', (t) => t.replace('ignoreScripts: true', 'ignoreScripts: false')],
+    ['pnpm-workspace.yaml', (t) => t.replace('minimumReleaseAge: 10080', 'minimumReleaseAge: 0')],
+    ['pnpm-workspace.yaml', (t) => t.replace('esbuild: false', 'esbuild: true')],
+    ['pnpm-workspace.yaml', (t) => `${t}\noverrides:\n  svelte: 1.0.0\n`],
+    ['pnpm-workspace.yaml', (t) => `${t}\nignoreScripts: false\n`],
+    ['pnpm-workspace.yaml', (t) => `${t}\n"ignoreScripts": false\n`],
+    ['pnpm-lock.yaml', (t) => t.replace(/resolution: \{integrity: [^}]+\}/, 'resolution: {tarball: https://zly.example/x.tgz}')],
+    ['pnpm-lock.yaml', (t) => t.replace(/integrity: sha512-/, 'integrity: sha1-')],
+    ['package.json', (t) => t.replace('"scripts": {', '"scripts": { "preinstall": "x",')],
+    ['package.json', (t) => t.replace('"vitest run"', '"true"')],
+    ['package.json', (t) => t.replace('"scripts"', '"pnpm": {}, "scripts"')],
+    ['app/package.json', (t) => t.replace(/"svelte": "[^"]+"/, '"svelte": "^5.0.0"')],
+    ['app/package.json', (t) => t.replace(/"svelte": "[^"]+"/, '"svelte": "npm:zly@1.0.0"')],
+    ['app/package.json', (t) => t.replace(/"svelte": "[^"]+"/, '"svelte": "github:zly/svelte"')],
+    ['app/src/main.ts', (t) => `${t}\n// \u202e skryté`],
+    ['app/src/main.ts', (t) => `${t}\nconst k = 'gh${'p_'}${'a'.repeat(36)}'`],
+    ['server/src/index.ts', (t) => `${t}\nconsole.log(1)`],
+    ['server/src/index.ts', (t) => `import { x } from '../test/klient'\n${t}`],
+  ])('odmietne zmenu %s (%#)', (cesta, zmena) => {
+    expect(chybyPo({ [cesta]: zmena }).length).toBeGreaterThan(0)
+  })
+
+  it.each(Object.keys(WORKERY))('%s: neznámy kľúč, väzba, trieda ani adresa neprejdú', (cesta) => {
+    const uprav = (f) => (t) => {
+      const o = JSON.parse(t.split('\n').filter((r) => !r.startsWith('//')).join('\n'))
+      f(o)
+      return JSON.stringify(o, null, 2)
+    }
+    const zmeny = [
+      (o) => { o.routes = ['example.sk/*'] },
+      (o) => { o.build = { command: 'x' } },
+      (o) => { o.r2_buckets = [] },
+      (o) => { o.workers_dev = false },
+      (o) => { o.preview_urls = true },
+      (o) => { o.observability.enabled = true },
+      (o) => { o.name = 'iny' },
+      (o) => { delete o.send_metrics },
+      ...(cesta.includes('web') || cesta.includes('stranka') ? [(o) => { o.main = 'x.js' }, (o) => { o.assets.directory = '../..' }] : [
+        (o) => { o.durable_objects.bindings.push({ name: 'X', class_name: 'X' }) },
+        (o) => { o.migrations[0].deleted_classes = ['X'] },
+        (o) => { o.migrations.push({ tag: 'v2', new_sqlite_classes: ['X'] }) },
+      ]),
+    ]
+    for (const z of zmeny) expect(chybyPo({ [cesta]: uprav(z) }), z.toString()).not.toEqual([])
+    expect(chybyPo({ [cesta]: uprav(() => {}) })).toEqual([])
+    // Dvojitý kľúč a komentár uprostred riadka by čítali človek a stroj rôzne.
+    expect(chybyPo({ [cesta]: (t) => t.replace('"name":', '"name": "x",\n  "name":') })).not.toEqual([])
+    expect(chybyPo({ [cesta]: (t) => t.replace('"name":', '/* x */ "name":') })).not.toEqual([])
+  })
+
+  it.each([
+    ['pull_request_target', (t) => t.replace('pull_request:', 'pull_request_target:')],
+    ['akcia na značke', (t) => t.replace(/@[0-9a-f]{40}/, '@v7')],
+    ['akcia mimo zoznamu', (t) => t.replace('actions/checkout@', 'zly/checkout@')],
+    ['skrátený odtlačok', (t) => t.replace(/@([0-9a-f]{39})[0-9a-f]/, '@$1')],
+    ['právo na zápis', (t) => t.replace('contents: read', 'contents: write')],
+    ['právo navyše v úlohe', (t) => `${t}\n    permissions:\n      pull-requests: write\n`],
+    ['bez práv', (t) => t.replace(/^permissions:\n {2}contents: read\n/m, '')],
+    ['tajomstvo', (t) => `${t}\n        env:\n          X: \${{ secrets.X }}\n`],
+    ['všetky tajomstvá', (t) => `${t}\n        env:\n          X: \${{ toJSON(secrets) }}\n`],
+    ['prostredie', (t) => `${t}\n    environment: release\n`],
+    ['výraz v príkaze', (t) => `${t}\n      - run: echo \${{ github.head_ref }}\n`],
+    ['výraz vo viacriadkovom príkaze', (t) => `${t}\n      - run: |\n          echo ok\n          echo \${{ github.head_ref }}\n`],
+    ['vlastný počítač', (t) => t.replace(/runs-on: .*/, 'runs-on: self-hosted')],
+    ['únikové znaky', (t) => `${t}\n"\\x70ull": 1\n`],
+  ])('workflow: odmietne %s', (_, zmena) => {
+    expect(chybyPo({ [WF]: zmena }).length).toBeGreaterThan(0)
+  })
+})
+
+it('licencie: povolí voľbu s jednou povolenou, odmietne ostatné', () => {
+  expect(zleLicencie({ MIT: [{ name: 'a' }], '(GPL-3.0 OR MIT)': [{ name: 'b' }], 'LGPL-3.0-or-later': [{ name: '@img/sharp-libvips-linux-x64' }] })).toEqual([])
+  expect(zleLicencie({ 'GPL-3.0': [{ name: 'a' }], 'MIT AND GPL-3.0': [{ name: 'b' }], Unknown: [{ name: 'c' }], 'LGPL-3.0-or-later': [{ name: 'd' }] })).toHaveLength(4)
+})

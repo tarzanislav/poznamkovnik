@@ -195,7 +195,7 @@
           <button class="novy" onclick={() => (okno = { druh: 'novy' })}><Ikona meno="plus" velkost={18} />{txt().nakupy.novyZoznam}</button>
         </div>
 
-        <div class="pridavanie siroke"><Pridavanie polozky={polozky.hodnota ?? []} {pridaj} /></div>
+        <div class="pridavanie siroke"><Pridavanie naPocitaci polozky={polozky.hodnota ?? []} {pridaj} /></div>
 
         {#if (polozky.hodnota?.length ?? 0) > 0}
           <div class="stav-zoznamu">

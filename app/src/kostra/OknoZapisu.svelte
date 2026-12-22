@@ -12,7 +12,7 @@
   import Ikona from '../prvky/Ikona.svelte'
   import Okno from '../prvky/Okno.svelte'
 
-  let { zavri }: { zavri: () => void } = $props()
+  let { zavri, zdielane = '' }: { zavri: () => void; zdielane?: string } = $props()
 
   const KLUC = 'm0.rozpisane'
   let text = $state('')
@@ -22,7 +22,7 @@
   $effect(() => {
     pole.focus()
     void jadro().nastavenia.zariadenie(KLUC, '').pripravene().then((t) => {
-      if (!text) text = t
+      if (!text) text = zdielane ? [t, zdielane].filter(Boolean).join('\n') : t
     })
     return strazRozpisane(uloz)
   })
@@ -44,7 +44,7 @@
 
   async function doPoznamok() {
     const kam = jadro().sukromny ?? jadro().rodina.priestor.hodnota()
-    const p = await skus(() => kam!.poznamky.vytvor(zRychlehoZapisu(text)))
+    const p = await skus(() => kam!.poznamky.vytvor({ ...zRychlehoZapisu(text), zdroj: zdielane ? 'zdielanie' : 'rucne' }))
     if (!p) return
     await skonci()
     oznam(txt().zapis.ulozene, { akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', p.id) }, ms: 6000 })

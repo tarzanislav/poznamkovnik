@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Jediné miesto, kde sa vyberá platforma. Android a Windows sem pridajú svoju vetvu.
+// Jediné miesto, kde sa vyberá platforma. Obal pre Android a Windows sem pridá svoju vetvu.
 
 import type { ObalPlatformy } from './rozhranie'
 import { webovaPlatforma } from './web'
