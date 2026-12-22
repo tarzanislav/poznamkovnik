@@ -287,6 +287,25 @@ describe('synchronizácia', () => {
     expect(s.ramce.length).toBe(od)
   })
 
+  test('návrat siete krátko po neúspešnom pokuse sa nestratí', async () => {
+    const { s, a, b } = await dveZariadenia()
+    a.vypniSiet()
+    await pockaj(sukromny(b).poznamky.vytvor({ nazov: 'x' }))
+    await zosynchronizovane(b)
+    // Toľko neúspechov, že ďalší pokus je naplánovaný až o niekoľko minút.
+    await kym(() => {
+      const posledny = s.pocetSpojeni.get('A')!
+      return posledny >= 10
+    }, 'veľa pokusov', 1_200_000)
+    await posun(1000)
+    s.zapni('A')
+    a.jadro.synchronizacia.teraz()
+    expect(await poznamky(sukromny(a))).toEqual([])
+    await posun(9500)
+    await zosynchronizovane(a, b)
+    expect(await poznamky(sukromny(a))).toEqual(['x'])
+  })
+
   test('trvalá chyba spracovania nepripája každú sekundu', async () => {
     const { s, a, b } = await dveZariadenia()
     a.vypniSiet()

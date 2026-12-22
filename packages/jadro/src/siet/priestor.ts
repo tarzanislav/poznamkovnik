@@ -195,10 +195,20 @@ export class SynchronizaciaPriestoru {
       this.#naplanujKrok()
       return
     }
-    if (!this.#zapnuta || this.o.teraz() - this.#poslednyPokus < NAJMENSI_ODSTUP_RUCNE) return
+    if (!this.#zapnuta) return
     this.#pokus = 0
+    // Žiadosť sa nestratí: keď je od posledného pokusu primálo času, spojenie sa otvorí hneď, ako ubehne.
+    const skor = this.#poslednyPokus + NAJMENSI_ODSTUP_RUCNE - this.o.teraz()
+    if (skor <= 0) this.#pripoj()
+    else if (this.#dalsiPokus === undefined || this.#dalsiPokus > this.o.teraz() + skor) this.#pripojO(skor)
+  }
+
+  /** Kedy sa otvorí ďalšie spojenie; `undefined`, ak nie je naplánované. */
+  #dalsiPokus: number | undefined
+  #pripojO(ms: number): void {
     clearTimeout(this.#casovac)
-    this.#pripoj()
+    this.#dalsiPokus = this.o.teraz() + ms
+    this.#casovac = setTimeout(() => this.#pripoj(), ms)
   }
 
   /** V dokumente pribudla miestna zmena. */
@@ -240,11 +250,13 @@ export class SynchronizaciaPriestoru {
   // ───────── Spojenie ─────────
 
   #pripoj(): void {
+    clearTimeout(this.#casovac)
+    this.#dalsiPokus = undefined
     if (!this.#zapnuta || this.#spojenie !== undefined) return
     const cas = this.o.teraz()
     const skorNie = Math.max(this.#nepripajatDo, this.o.smieSpojenie() ?? 0)
     if (skorNie > cas) {
-      this.#casovac = setTimeout(() => this.#pripoj(), Math.min(skorNie - cas, 2_000_000_000))
+      this.#pripojO(Math.min(skorNie - cas, 2_000_000_000))
       return
     }
     this.#poslednyPokus = cas
@@ -319,8 +331,7 @@ export class SynchronizaciaPriestoru {
     if (!this.#zapnuta) return
     const zaklad = ODSTUPY[Math.min(this.#pokus++, ODSTUPY.length - 1)]!
     const odstup = zaklad * (0.8 + 0.4 * nahodnyZlomok())
-    clearTimeout(this.#casovac)
-    this.#casovac = setTimeout(() => this.#pripoj(), odstup)
+    this.#pripojO(odstup)
   }
 
   #nastavStav(s: StavPriestoru): void {
@@ -629,11 +640,13 @@ export class SynchronizaciaPriestoru {
     }
     const dokaz = vlastnik === undefined ? undefined : overZmazaniePriestoru(vyrok, this.id, vlastnik)
     if (dokaz === undefined) return this.#bezDokazu(s, 'zmazanie priestoru bez platného výroku')
-    this.riadok.zmazany = dokaz.cas
-    await this.#ulozRiadok()
-    this.#zapnuta = false
+    // Odteraz je jasné, ako to dopadlo; zatvorenie spojenia už žiadosť nesmie vyhlásiť za neúspešnú.
     const vlastny = this.#vyrok?.typ === 'zmaz_priestor' ? this.#vyrok : undefined
     this.#vyrok = undefined
+    this.#zapnuta = false
+    this.riadok.zmazany = dokaz.cas
+    // Ak sa zápis nepodarí, server dôkaz pošle pri ďalšom spojení znova; vlastné mazanie pokračuje tak či tak.
+    await this.#ulozRiadok().catch(() => {})
     s.zavri()
     if (vlastny !== undefined) vlastny.splnene()
     else this.o.priestorZmazany()

@@ -553,6 +553,31 @@ describe('rodina, roly a kľúče', () => {
     expect(tablet.uschova.obsah.size).toBe(0)
   })
 
+  test('zmazanie účtu, ktorého potvrdenie sa stratilo, sa dá zopakovať', async () => {
+    const { s, a, b } = await rodina({ b: 'dospely' })
+    const { id } = sukromny(b).kontext
+    // Server priestor zmaže, ale spojenie spadne skôr, než odpoveď príde.
+    s.filter = (x) => (x.kto === 'b' && x.smer === 'od_servera' && x.url.endsWith(id) && s.priestor(id).vyrok !== undefined ? { data: [] } : undefined)
+    await expect(pockaj(b.jadro.ucet.zmazUcet())).rejects.toMatchObject({ kod: 'offline' })
+    expect(s.priestor(id).vyrok).toBeDefined()
+    expect(b.uschova.obsah.size).toBeGreaterThan(0)
+    s.filter = undefined
+    await posun(60_000)
+    await pockaj(b.jadro.ucet.zmazUcet())
+    expect(b.uschova.obsah.size).toBe(0)
+    expect((await pockaj(b.otvor())).stav).toBe('prazdne')
+    // To isté pri rodine s jediným členom.
+    await zosynchronizovane(a)
+    const r = rodinny(a).kontext.id
+    s.filter = (x) => (x.kto === 'A' && x.smer === 'od_servera' && x.url.endsWith(r) && s.priestor(r).vyrok !== undefined ? { data: [] } : undefined)
+    await expect(pockaj(a.jadro.rodina.zmazRodinu())).rejects.toMatchObject({ kod: 'offline' })
+    s.filter = undefined
+    await posun(60_000)
+    await pockaj(a.jadro.rodina.zmazRodinu())
+    expect(a.jadro.rodina.priestor.hodnota()).toBeUndefined()
+    expect(sukromny(a).kontext.id).toBeDefined()
+  })
+
   test('R20 člen bez kľúča ho dostane pri najbližšom spojení hlavného účtu', async () => {
     const { s, a, b, r } = await rodina({ b: 'dospely' })
     await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'pre dospelých' }, { okruh: 'dospeli' }))
@@ -621,7 +646,8 @@ describe('rodina, roly a kľúče', () => {
       if (pripad === 'odobratí') expect(videl).not.toContain('a0'.repeat(16))
       s.filter = undefined
       await dobehni()
-      s.pretrhni('A')
+      // B o obálkach poslaných mimo jadra nevie; prečíta si ich po novom spojení.
+      s.pretrhni()
       await zosynchronizovane(a, b)
       expect(s.priestor(r).epochy[1]).toBe(1)
     })

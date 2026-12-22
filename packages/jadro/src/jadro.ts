@@ -662,9 +662,15 @@ export class JadroImpl implements Jadro {
   async #zmazRodinu(z: Zlozka): Promise<void> {
     const stav = z.stav!
     if (stav.retaz.stav.clenovia.size !== 1 || stav.mojaRola() !== 'hlavny') throw new Chyba('bez_prava', 'V rodine sú ešte iní členovia')
+    await this.#zmazNaServeri(z)
+    await this.#zabudniRodinu(z)
+  }
+
+  /** Zmaže priestor na serveri. Ak to už skôr prešlo a stratila sa len odpoveď, nerobí nič. */
+  async #zmazNaServeri(z: Zlozka): Promise<void> {
+    if (z.sync.riadok.zmazany !== undefined) return
     if (!z.sync.pripojena) throw new Chyba('offline')
     await z.sync.posliVyrok('zmaz_priestor', vyrokZmazPriestor(this.#z.ucet.identita, z.priestor.kontext.id, this.teraz()))
-    await this.#zabudniRodinu(z)
   }
 
   /** Po odchode alebo zmazaní rodiny: kľúče aj miestne údaje rodiny preč. */
@@ -806,10 +812,10 @@ export class JadroImpl implements Jadro {
     }
     const s = this.#sukromny
     if (s !== undefined) {
-      if (!s.sync.pripojena) throw new Chyba('offline')
+      if (s.sync.riadok.zmazany === undefined && !s.sync.pripojena) throw new Chyba('offline')
       const { id } = this.#udaje.zachrana()
       if (id !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, id, this.#z.ucet.identita))
-      await s.sync.posliVyrok('zmaz_priestor', vyrokZmazPriestor(this.#z.ucet.identita, s.priestor.kontext.id, this.teraz()))
+      await this.#zmazNaServeri(s)
     }
     await this.#zmazZariadenie(undefined)
   }
