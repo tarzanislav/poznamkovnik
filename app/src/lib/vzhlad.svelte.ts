@@ -10,7 +10,7 @@ import { sk, type Texty } from '../texty/sk'
 import { pripravPismo } from './pismo'
 
 export const REZIMY = ['auto', 'den', 'noc'] as const
-export const FARBY = ['salvia', 'salvia-tmava', 'pastel', 'vychod', 'klasik', 'grafit', 'slivka'] as const
+export const FARBY = ['salvia', 'salvia-tmava', 'pastel', 'vychod', 'vychod-kresba', 'klasik', 'grafit', 'slivka'] as const
 export const PISMA = ['bezne', 'vacsie', 'najvacsie'] as const
 
 export type Rezim = (typeof REZIMY)[number]

@@ -429,7 +429,7 @@ export const en: Texty = {
     rezim: 'Day and night',
     rezimy: { auto: 'Auto', den: 'Day', noc: 'Night' },
     farba: 'Colour',
-    farby: { salvia: 'Sage', 'salvia-tmava': 'Sage, darker night', pastel: 'Pastel', vychod: 'Sunrise', klasik: 'Black and white', grafit: 'Graphite', slivka: 'Plum' },
+    farby: { salvia: 'Sage', 'salvia-tmava': 'Sage, darker night', pastel: 'Pastel', vychod: 'Sunrise', 'vychod-kresba': 'Sunrise, drawn', klasik: 'Black and white', grafit: 'Graphite', slivka: 'Plum' },
     pismo: 'Text size',
     pisma: { bezne: 'Normal', vacsie: 'Larger', najvacsie: 'Largest' },
     jazyk: 'Language',

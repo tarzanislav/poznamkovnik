@@ -14,6 +14,7 @@
   import { platforma } from './platforma'
   import Ikona from './prvky/Ikona.svelte'
   import Motiv from './prvky/Motiv.svelte'
+  import Obzor from './prvky/Obzor.svelte'
   import Vychod from './prvky/Vychod.svelte'
   import Otazka from './prvky/Otazka.svelte'
   import Prazdne from './prvky/Prazdne.svelte'
@@ -169,7 +170,7 @@
 
 <svelte:window onkeydown={klaves} />
 
-{#if vzhlad.teraz.farba === 'pastel'}<Motiv />{:else if vzhlad.teraz.farba === 'vychod'}<Vychod />{/if}
+{#if vzhlad.teraz.farba === 'pastel'}<Motiv />{:else if vzhlad.teraz.farba === 'vychod'}<Obzor />{:else if vzhlad.teraz.farba === 'vychod-kresba'}<Vychod />{/if}
 
 {#if UKAZKA}<p class="ukazka netlacit" role="note">{txt().spolocne.ukazka}</p>{/if}
 

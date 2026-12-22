@@ -233,8 +233,10 @@
   --linia: oklch(88% 0.04 185);
 }
 
-/* Východ slnka: ranná obloha od levanduľovej po marhuľovú, slnko nad kopcami (prvky/Vychod.svelte).
+/* Východ slnka: ranná obloha od levanduľovej po marhuľovú, slnko nad kopcami. Má dve podoby s rovnakými
+ * farbami prostredia: vypočítaný obraz (prvky/Obzor.svelte) a kresbu, vychod-kresba (prvky/Vychod.svelte).
  * Hlavná farba je modrofialová z oblohy, teplé farby má len kresba. V noci je to chvíľa tesne pred svitaním. */
+[data-farba='vychod-kresba'],
 [data-farba='vychod'] {
   --h: 25;
   --c: 0.008;
@@ -260,6 +262,8 @@
   --k1: oklch(76% 0.085 12); --k2: oklch(68% 0.085 350); --k3: oklch(60% 0.085 325); --k4: oklch(52% 0.08 300);
   --hviezdy: 0;
 }
+[data-rezim='noc'][data-farba='vychod-kresba'],
+[data-rezim='noc'] [data-farba='vychod-kresba'],
 [data-rezim='noc'][data-farba='vychod'],
 [data-rezim='noc'] [data-farba='vychod'] {
   --pero: oklch(84% 0.068 45);

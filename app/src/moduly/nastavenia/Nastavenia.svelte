@@ -222,6 +222,14 @@
   .vzorka-vychod {
     background:
       radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
+      linear-gradient(var(--papier), var(--papier)) 34px 15px / 42% 6px no-repeat,
+      radial-gradient(circle at 68% 62%, var(--slnko) 5px, oklch(from var(--slnko) l c h / 0.55) 7px, transparent 26px),
+      linear-gradient(transparent 66%, var(--k1) 66.5%, var(--k3)),
+      linear-gradient(oklch(52% 0.03 265), oklch(74% 0.07 35) 45%, oklch(83% 0.1 60) 66%);
+  }
+  .vzorka-vychod-kresba {
+    background:
+      radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
       linear-gradient(var(--text), var(--text)) 34px 15px / 42% 6px no-repeat,
       radial-gradient(ellipse at 30% 128%, var(--k3) 30px, transparent 30.5px),
       radial-gradient(ellipse at 78% 124%, var(--k2) 34px, transparent 34.5px),

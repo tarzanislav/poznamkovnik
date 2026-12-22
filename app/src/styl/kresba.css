@@ -4,8 +4,11 @@
  * Pravidlo: kresba je okolo textu, nikdy pod ním. Všetko, čo sa číta, má nepriehľadnú plochu.
  * Na telefóne dostane kresba vlastný pás nad nadpisom (--obraz), ktorý sa odsunie spolu s obsahom.
  */
-:root:is([data-farba='pastel'], [data-farba='vychod']) {
+:root:is([data-farba='pastel'], [data-farba^='vychod']) {
   --obraz: 88px;
+  &[data-farba='vychod'] {
+    --obraz: 104px;
+  }
 
   :is(.posun, .stranka) > header {
     margin: 0 0 var(--m-3);
@@ -41,7 +44,10 @@
   }
 
   @media (min-width: 900px) {
-    --obraz: 0px;
+    &,
+    &[data-farba='vychod'] {
+      --obraz: 0px;
+    }
 
     nav.netlacit :is(.znacka, .stav, ul) {
       padding: 8px;
