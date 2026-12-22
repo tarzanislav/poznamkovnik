@@ -275,7 +275,6 @@ export class SynchronizaciaPriestoru {
       return
     }
     this.#poslednyPokus = cas
-    this.#vynulujSpojenie()
     const url = `${this.o.server.replace(/^http/u, 'ws').replace(/\/$/u, '')}/s/${this.id}`
     let s: Spojenie
     try {
@@ -292,6 +291,9 @@ export class SynchronizaciaPriestoru {
       return
     }
     this.#spojenie = s
+    // Úloha predošlého spojenia môže ešte čakať na úložisko a až potom zapísať, že rad dočítala. Stav sa
+    // preto nuluje v rade: za všetkým, čo robí staré spojenie, a pred prvou správou nového.
+    void this.#rad.spusti(() => (this.#spojenie === s ? this.#vynulujSpojenie() : undefined))
     this.#nastavStav('synchronizuje')
   }
 
@@ -392,7 +394,7 @@ export class SynchronizaciaPriestoru {
         this.#prihlas(s, m)
         return
       case 'vitaj':
-        await this.#prihlasene(m)
+        await this.#prihlasene(s, m)
         break
       case 'zmeny':
         this.#dajVLete.delete(m.okruh)
@@ -466,12 +468,14 @@ export class SynchronizaciaPriestoru {
     })
   }
 
-  async #prihlasene(m: SpravyServera['vitaj']): Promise<void> {
+  async #prihlasene(s: Spojenie, m: SpravyServera['vitaj']): Promise<void> {
     if (this.riadok.generacia !== null && this.riadok.generacia !== m.generacia) await this.#obnovaZdola()
     if (this.riadok.generacia !== m.generacia) {
       this.riadok.generacia = m.generacia
       await this.#ulozRiadok()
     }
+    // Spojenie sa počas zápisu mohlo skončiť; prihlásené potom nie je nič.
+    if (this.#spojenie !== s) return
     this.#vitaj = true
     this.#serverN = m.clenstvo_n
     for (const x of m.okruhy) this.#serverEpocha.set(x.okruh, x.epocha)
@@ -958,6 +962,8 @@ export class SynchronizaciaPriestoru {
         return
       }
     }
+    // Kým sa dávka pripravovala, spojenie sa mohlo skončiť; o pokoji sa z neho už nedá usudzovať.
+    if (s.skoncene) return
     if (!this.#chyba && this.#posielatOd > this.#casServera()) this.#krokNeskor(this.#posielatOd - this.#casServera() + 1)
     if (!this.#niecoVLete()) s.odpovedala()
     // Spojenie sa dostalo až do pokoja; pri trvalej chybe spracovania by sa inak pripájalo každú sekundu.
