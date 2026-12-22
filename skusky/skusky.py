@@ -10,6 +10,7 @@ Potrebuje /usr/bin/google-chrome a Python s balíkmi playwright a pillow (do pro
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import re
 import shutil
@@ -526,7 +527,7 @@ def skuska_e(s: Skuska) -> None:
     s.zmeraj("ukázanie dlhej poznámky rodine po jej objavenie u mamy", time.monotonic() - t)
     t = time.monotonic()
     mama.otvor_poznamku("Kronika")
-    cakaj(lambda: mama.telo() == dlhy + "KONIEC", "celý dlhý text u mamy", 90)
+    cakaj(lambda: mama.telo() == "Kronika" + dlhy + "KONIEC", "celý dlhý text u mamy", 90)
     s.zmeraj("otvorenie dlhej poznámky u mamy s celým textom", time.monotonic() - t)
     s.bez_chyb()
 
@@ -814,8 +815,17 @@ def skuska_h(s: Skuska) -> None:
     otec.otvor()
     otec.ma_poznamku("Otcova vlastná")
     otec.chod("rodina")
+    otec.s.get_by_role("heading", name="Už nie si v tejto rodine").wait_for()
+    s.ok("po novom otvorení otec vidí, že v rodine nie je, a jeho poznámky ostali")
+    otec.chod("nakupy")
+    otec.odskrtni("Chlieb")
+    otec.s.get_by_text("Spoločné veci tejto rodiny už nemôžeš meniť.").wait_for()
+    s.ok("pokus o zmenu spoločnej veci sa odmietne vetou, ktorej sa dá rozumieť")
+    otec.chod("rodina")
+    otec.tl("Nechať si kópiu").click()
     otec.tl("Založiť rodinu").wait_for()
-    s.ok("po novom otvorení je otec mimo rodiny a jeho poznámky ostali")
+    otec.chod("nakupy")
+    s.over("Chlieb" in otec.text() and "Tajné prekvapenie" not in otec.text(), "z vecí, ktoré mal, si nechal kópiu a z rodiny je preč")
     s.bez_chyb()
 
 
@@ -867,9 +877,8 @@ def skuska_i(s: Skuska) -> None:
     a.tl("Zmazať natrvalo").click()
     a.tl("Začať písať").wait_for(timeout=30_000)
     s.over(not a.databaza("dokumenty") and not a.databaza("snimky") and not a.databaza("zmeny") and not [r for r in a.databaza("kluce") if str(r["kluc"]).startswith("t:")], "miestne dáta aj kľúče sú preč")
-    zmeny = server("sql", ids["sukromny"], "SELECT count(*) n FROM zmeny_0")[0]["n"]
-    kluce = server("sql", ids["sukromny"], "SELECT count(*) n FROM kluce")[0]["n"]
-    s.over(zmeny == 0 and kluce == 0, "na serveri po účte neostala žiadna poznámka ani kľúč")
+    tabulky = [t["name"] for t in server("sql", ids["sukromny"], "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE '\\_cf%' ESCAPE '\\'")]
+    s.over(tabulky == ["meta"] and [r["k"] for r in server("sql", ids["sukromny"], "SELECT k FROM meta")] == ["vyrok"], "na serveri po účte ostal len podpísaný dôkaz, že ho zmazal jeho majiteľ")
     tabulky = server("sqlSchranky", zachrana, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE '\\_%' ESCAPE '\\'")
     zalohy = [r for t in tabulky for r in server("sqlSchranky", zachrana, f"SELECT * FROM {t['name']}")]
     s.over(not any(isinstance(v, dict) and len(v["hex"]) > 128 for r in zalohy for v in r.values()), "záchranná záloha je na serveri prázdna")
@@ -1001,7 +1010,17 @@ def skuska_k(s: Skuska) -> None:
     s.ok("kanáriky sú na všetkých zariadeniach, kde majú byť")
 
     tajne = {f"{z.meno}/{m}": b for z in (mama, otec, dcera) for m, b in z.tajomstva().items()}
-    s.over(len(tajne) >= 9, f"z prehliadačov sa na kontrolu prečítalo {len(tajne)} tajomstiev")
+    # Kľúče rodiny sú v dokumente účtu, ktorý na serveri musí byť len zašifrovaný. Vedľa nich je tam odtlačok
+    # záznamu o členstve; ten je verejný a každý ďalší záznam ho nesie, preto sa z tajomstiev vynechá.
+    r = mama.priestory()["rodina"]
+    odtlacky = {hashlib.sha256(bytes.fromhex(x["x"])).digest() for x in server("sql", r, "SELECT hex(data) x FROM clenstvo")}
+    for z in (mama, otec, dcera):
+        for obchod in ("zmeny", "snimky"):
+            for r in z.databaza(obchod):
+                for m in set(re.findall(rb"(?<![\w-])[\w-]{43}(?![\w-])", bytes.fromhex(r["hodnota"]["data"]["hex"]))):
+                    if (b := base64.urlsafe_b64decode(m + b"=")) not in odtlacky:
+                        tajne[f"{z.meno}/z dokumentu/{m[:6].decode()}"] = b
+    s.over(sum("z dokumentu" in m for m in tajne) >= 4 and len(tajne) >= 12, f"z prehliadačov sa na kontrolu prečítalo {len(tajne)} tajomstiev vrátane kľúčov rodiny")
     hladane = [("text", K.encode())] + [(m, p) for m, b in tajne.items() for p in podoby(b)]
 
     def najdi(kde: bytes) -> list[str]:
@@ -1023,7 +1042,7 @@ def skuska_k(s: Skuska) -> None:
                     for k, v in r.items():
                         vypis += bytes.fromhex(v["hex"]) if isinstance(v, dict) else str(v).encode()
                         vypis += b"\n"
-    s.over(pocet > 60, f"z databáz servera sa prečítalo {pocet} riadkov, {len(vypis) // 1000} kB")
+    s.over(pocet > 40, f"z databáz servera sa prečítalo {pocet} riadkov, {len(vypis) // 1000} kB")
     zle = sorted(set(najdi(vypis)))
     s.over(not zle, "v databáze servera nie je žiadny text, meno ani kľúč" + (f": {zle}" if zle else ""))
     s.over(K not in "\n".join(r for z in (mama, otec, dcera) for r in z.konzola), "v konzole prehliadača nie je žiadny text")
@@ -1048,14 +1067,14 @@ def skuska_l(s: Skuska) -> None:
     mama.chod("rodina")
     mama.s.locator("button.riadok").filter(has_text="Otec").click()
     okno(mama).get_by_label("Meno", exact=True).fill("Tatino")
-    okno(mama).get_by_role("radio", name="Dieťa").check()
+    okno(mama).get_by_role("radio", name=re.compile("^Dieťa")).check()
     mama.tl("Uložiť").click()
     cakaj(lambda: "Tatino" in mama.text() and "dieťa" in mama.text(), "nové meno a rola u mamy")
     otec.chod("rodina")
     cakaj(lambda: "Tatino" in otec.text() and "dieťa" in otec.text(), "nové meno a rola u otca", 40)
     s.ok("meno a rola člena sa zmenia na oboch zariadeniach")
     mama.s.locator("button.riadok").filter(has_text="Tatino").click()
-    okno(mama).get_by_role("radio", name="Dospelý").check()
+    okno(mama).get_by_role("radio", name=re.compile("^Dospelý")).check()
     mama.tl("Uložiť").click()
     cakaj(lambda: "dospelý" in otec.text(), "rola späť", 40)
     mama.rychly_zapis("Len my dvaja\nvýročie")

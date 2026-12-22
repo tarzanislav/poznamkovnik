@@ -75,7 +75,7 @@
       case 'clen_odobrany':
         return void oznam(t.clenOdobrany(u.clen.meno), { ms: 6000 })
       case 'odobrali_ma':
-        return void oznam(t.odobraliMa, { trvaly: true })
+        return void oznam(t.odobraliMa, { trvaly: true, akcia: { text: txt().moduly.rodina, spusti: () => chod('rodina') } })
       case 'obnovene_po_zmazani':
         return void oznam(t.obnovene, { trvaly: true, akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', u.novaKopia) } })
       case 'podozrivy_server':

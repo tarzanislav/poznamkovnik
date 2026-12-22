@@ -17,6 +17,9 @@ export function jadro(): Jadro {
   return otvorene
 }
 
+/** Zošit, ktorý má človek práve otvorený na obrazovke Poznámky; tam patrí aj rýchly zápis. */
+export const otvorenyZosit = $state<{ id: string | undefined }>({ id: undefined })
+
 export const kodChyby = (chyba: unknown): string | undefined => (chyba as Partial<ChybaJadra> | undefined)?.kod
 
 /** Vykoná zápis a chybu povie človeku. Vráti `undefined`, ak zápis neprešiel. */
@@ -26,7 +29,7 @@ export async function skus<T>(uloha: () => Promise<T>): Promise<T | undefined> {
   } catch (chyba) {
     const kod = kodChyby(chyba)
     const t = txt()
-    oznamChybu(kod === 'plne' ? t.sync.plne : kod === 'len_na_citanie' ? t.editor.lenNaCitanie : kod === 'offline' ? t.pripojenie.netrebaSiet : t.spolocne.nepodariloSa)
+    oznamChybu(kod === 'plne' ? t.sync.plne : kod === 'len_na_citanie' ? t.editor.lenNaCitanie : kod === 'offline' ? t.pripojenie.netrebaSiet : kod === 'bez_prava' ? t.spolocne.bezPrava : t.spolocne.nepodariloSa)
     return undefined
   }
 }

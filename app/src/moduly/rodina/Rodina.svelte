@@ -30,7 +30,9 @@
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
 
   const clenovia = $derived((vsetci.hodnota ?? []).filter((c) => c.odobrany === undefined))
-  const spravujem = $derived(ja.hodnota?.rola === 'hlavny')
+  const spravujem = $derived(ja.hodnota?.rola === 'hlavny' && ja.hodnota.odobrany === undefined)
+  /** Rodinu ma niekto odobral: jej veci v zariadení ostali, ale už sa nemenia ani nedopĺňajú. */
+  const odobrany = $derived(!!rodina.hodnota && ja.hodnota?.odobrany !== undefined)
 
   type Druh = 'clen' | 'zariadenie' | 'kod' | 'zaloz' | 'vstup' | 'inam' | 'rodina' | 'odist'
   let okno = $state<Druh>()
@@ -70,7 +72,14 @@
     {#if rodina.hodnota && spravujem}<button class="tl-ikona" aria-label={txt().rodina.premenovat} onclick={() => (okno = 'rodina')}><Ikona meno="pero" /></button>{/if}
   </header>
 
-  {#if rodina.hodnota}
+  {#if odobrany}
+    <section class="uvod harok">
+      <h2>{txt().rodina.odobranyNadpis}</h2>
+      <p>{txt().rodina.odobranyText}</p>
+      <button class="tl hlavne siroke" onclick={() => odid(true)}>{txt().rodina.odobranyKopia}</button>
+      <button class="tl siroke" onclick={() => odid(false)}>{txt().rodina.odobranyBez}</button>
+    </section>
+  {:else if rodina.hodnota}
     <section aria-label={txt().rodina.clenovia}>
       <ul class="harok">
         {#each clenovia as c (c.id)}
@@ -141,7 +150,7 @@
     </div>
   </section>
 
-  {#if rodina.hodnota}
+  {#if rodina.hodnota && !odobrany}
     <button class="tl tiche nebezpecny" onclick={() => (okno = 'odist')}><Ikona meno="odist" velkost={22} />{clenovia.length > 1 ? txt().rodina.odist : txt().rodina.zmazatRodinu}</button>
   {/if}
 </div>
