@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import './styl/tokeny.css'
 import './styl/zaklad.css'
+import './styl/kresba.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
 import { sledujVysku } from './lib/vyska'

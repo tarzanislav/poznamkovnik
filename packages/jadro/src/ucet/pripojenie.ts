@@ -16,7 +16,7 @@ import { odpecat, zapecat } from '../sifrovanie/zapecat'
 import { doJson, type ZaznamKlucenky, zJson } from './klucenka'
 import { RelaciaParovania, type RolaParovania, type UlohyParovania } from './relacia'
 import { korenZKodu } from './zachrana'
-import { type NoveZariadenie, novyUcet, odlozStaryUcet, type TotoZariadenie, ulozZariadenie, USCHOVA, zariadenieUctu } from './zariadenie'
+import { type NoveZariadenie, novyUcet, odlozStaryUcet, type TotoZariadenie, ulozZariadenie, upracStaryUcet, USCHOVA, zariadenieUctu } from './zariadenie'
 
 interface PripojenaRelacia {
   readonly parovanie: Parovanie
@@ -259,6 +259,10 @@ export class ParovanieUctu {
       await kopirujPriestor(j.zlozkaSukromneho!.priestor, ciel, 0)
       await j.spravca.vyprazdni()
     }
+    // Odložený môže byť len jeden účet; ku skoršiemu by už nebol kľúč, preto ide preč aj s poznámkami.
+    // Po páde uprostred predošlého pokusu to môže byť aj doterajší účet; ten sa, prirodzene, nemaže.
+    const nechat = [z.ucet.sukromny.id, j.toto.ucet.sukromny.id]
+    await upracStaryUcet(this.p.uschova, this.p.teraz(), async (id) => (nechat.includes(id) ? undefined : j.zahodPriestor(id)), true)
     await odlozStaryUcet(this.p.uschova, j.toto.ucet.koren, this.p.teraz())
     await ulozZariadenie(this.p.uschova, z, rodina)
   }

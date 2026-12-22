@@ -129,7 +129,14 @@ describe('záchranná záloha', () => {
     expect(await put(id, prepis(u, id, z1, 1_000))).toBe(409)
     expect(await get(id)).toEqual(z2)
     expect(await put(id, prepis(u, id, new Uint8Array(), 3_000))).toBe(204)
-    expect(await get(id)).toBe(404)
+    // Zrušená záloha sa dá odlíšiť od takej, ktorá nikdy nebola, a starý zápis ju nevráti.
+    expect(await get(id)).toBe(410)
+    expect(await put(id, prepis(u, id, z2, 2_000))).toBe(409)
+    expect(await get(id)).toBe(410)
+    // Zrušenie zálohy, ktorá nie je, nič nezapíše.
+    const ina = nahodneId()
+    expect(await put(ina, prepis(u, ina, new Uint8Array(), 1_000))).toBe(204)
+    expect(await get(ina)).toBe(404)
   })
 
   it('poškodené a priveľké telo a čas z budúcnosti odmietne', async () => {
@@ -150,7 +157,7 @@ describe('záchranná záloha', () => {
     s.posli({ typ: 'zmaz_priestor', vyrok: u.vyrokZmaz(u.sukromny) })
     expect((await s.chyba()).kod).toBe('zmazany_priestor')
     expect(await put(id, prepis(u, id, new Uint8Array(), 2))).toBe(204)
-    expect(await get(id)).toBe(404)
+    expect(await get(id)).toBe(410)
   })
 })
 

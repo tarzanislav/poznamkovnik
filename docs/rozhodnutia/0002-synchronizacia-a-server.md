@@ -100,6 +100,10 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Nové zariadenie alebo novo získaný okruh začína s kurzorom 0 a pri prvom načítaní používa `importBatch`.
 - Okruh dokumentu je pevný; obálku známeho dokumentu z iného okruhu klient zahodí (O1).
 - **Epocha v rade okruhu nikdy neklesá** (P1): obálku s nižšou epochou, než mala niektorá predošlá obálka v tom istom rade, klient nepoužije (ide do `odlozene` s dôvodom `poskodena`). Odobratý člen spojený so serverom tak nevloží obsah ani náhrobok klientom, ktorí novšiu epochu videli.
+  - Hranica platí už od správy `nova_epocha`, ktorú klient dostal na dočítanom rade, hneď ako má overený kľúč novej epochy; nečaká sa na prvú obálku novej epochy. Samotné tvrdenie servera bez kľúča nič nemení.
+  - Výnimka: obálka staršej epochy, ktorá neobsahuje **nič, čo klient ešte nemá** (opakovanie po strate servera, §11), sa ticho použije.
+  - Odložené obálky (`kluc`) sa posudzujú podľa svojho miesta v rade, nie podľa času, keď prišiel kľúč.
+  - Správy `nove`, ktoré prídu skôr, než klient okruh dočíta, sa ignorujú; to isté príde v odpovedi na `daj`.
 - **Poškodená obálka rad nezastaví** (P8): obálku, ktorú známy kľúč neotvorí alebo ktorú Loro odmietne, klient uloží do `odlozene` s dôvodom `poskodena`, kurzor posunie a číta ďalej. Znova ju neskúša.
 - **Vyprázdnený riadok** (po trvalom zmazaní) si ponechá hlavičku obálky (po pole `priznaky`) a server ho posiela ako obálku, ktorá má len týchto 40 bajtov hlavičky (bez nonce, šifrotextu aj podpisu), takže `por = od + poradie` platí vždy a klient vie, ktorého dokumentu sa týka (P4). Je to znamenie, že zmazanie dokumentu je **trvalé** (0001 §8).
 
@@ -148,6 +152,9 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 
 - Aplikácia nikdy nečaká na server.
 - Pokusy o spojenie: 1, 2, 5, 15, 30, 60 s, potom 2, 5 a **15 minút** (±20 %); okamžite pri udalosti `online` a pri návrate do popredia (najviac raz za 10 s). Pri `preplnene { skus_po }` klient čaká do `skus_po` plus náhodných 0–30 minút (O8).
+- Počítadlo pokusov sa vynuluje až vtedy, keď spojenie naozaj niečo prinieslo (prečítaná dávka alebo pokoj). Pri trvalej chybe spracovania (napr. plné úložisko) sa preto odstupy predlžujú, hoci sa spojenie zakaždým podarí.
+- Čakanie do `skus_po` pri `preplnene` sa pamätá aj po reštarte a platí pre všetky priestory. Strop spojení z §9 sa počíta pre každý priestor zvlášť.
+- Zatvorenie spojenia serverom sa spracuje až po všetkých správach, ktoré prišli pred ním (napr. záznam o odobratí alebo potvrdenie vlastného odchodu).
 - V pozadí sa nesynchronizuje. Pred odchodom do pozadia jadro pošle špinavé dokumenty hneď.
 - Zariadenie offline ľubovoľne dlho: po pripojení pošle špinavé dokumenty a dočíta rady. Server nič nemaže, takže spojenie zmien sa podarí vždy; zmazané dokumenty rieši náhrobok.
 

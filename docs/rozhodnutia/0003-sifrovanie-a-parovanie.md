@@ -204,8 +204,10 @@ Odložené (Z18). Vyhradené: `ucel = 3`, druh priestoru `zoznam`.
 - Tvar na obrazovke: 32 znakov Crockford Base32 v skupinách po štyroch; 30 znakov nesie 150 bitov, posledné 2 sú kontrolné: prvých 10 bitov `SHA-256("pn1-zachrana-kontrola" | 19 bajtov kódu)`.
 - **Vstup sa pred použitím normalizuje:** veľké písmená; vypustiť medzery a pomlčky; `O` → `0`; `I` a `L` → `1`. Potom sa 30 znakov **dekóduje na 19 bajtov** (150 bitov, posledné 2 bity nulové). Všetky odvodenia berú týchto 19 bajtov, nikdy text.
 - `zachrana_id` = prvých 16 bajtov `HKDF(kod, "pn1-zachrana-id")`; `zachrana_kluc = HKDF(kod, "pn1-zachrana-kluc")`.
-- Záloha = `nonce | XChaCha20-Poly1305(zachrana_kluc, nonce, koren, aad = "pn1-zachrana" | zachrana_id)` v objekte `Schranka` s menom `z:<zachrana_id>`. Prvý zápis zaregistruje `identita_pk`; každý zápis, aj prvý, vyžaduje podpis `pn1-zachrana-prepis` a vyšší čas než predošlý. Zmazanie je zápis prázdnej zálohy.
-- Kód je v úschove, aby ho aplikácia vedela kedykoľvek ukázať.
+- Záloha = `nonce | XChaCha20-Poly1305(zachrana_kluc, nonce, koren, aad = "pn1-zachrana" | zachrana_id)` v objekte `Schranka` s menom `z:<zachrana_id>`. Prvý zápis zaregistruje `identita_pk`; každý zápis, aj prvý, vyžaduje podpis `pn1-zachrana-prepis` a vyšší čas než predošlý. Zrušenie je zápis prázdnej zálohy; čítanie potom vráti `410` (na rozdiel od `404`, keď záloha nikdy nebola), takže zariadenie vie, že kód zrušil sám účet.
+- Kód je v úschove, aby ho aplikácia vedela kedykoľvek ukázať. Ostatné zariadenia účtu ho získajú z dokumentu `ucet`, kde je zapečatený kľúčom odvodeným z `koren` (`HKDF(koren, "pn1-zachrana-obal")`); kto má `koren`, kód už nepotrebuje, takže to nič nové neprezrádza.
+- Zariadenie raz za týždeň overí, že záloha na serveri je, a ak **chýba** (`404`, strata servera), nahrá ju znova. **Zrušenú** zálohu (`410`) nikdy neoživí: minútu počká, či z iného zariadenia nepríde nový kód, a ak nepríde (výmena sa nedokončila), vydá nový kód samo; `kodJeOdlozeny` je potom `false` a aplikácia požiada o jeho odloženie.
+- Pri zmazaní účtu sa záloha ruší **až po** zmazaní priestoru. Keby zmazanie priestoru zlyhalo, záchranný kód ďalej platí.
 
 Obnova na čistom zariadení:
 
@@ -229,6 +231,7 @@ Obnova na čistom zariadení:
 
 - **Ktorým kľúčom sa šifruje (P1):** klient používa vždy najvyššiu epochu okruhu, ku ktorej má **overený** balík (kroky 2 a 4), a nikdy sa nevráti k nižšej, ani keď ju hlási server. Obálku s epochou nižšou, než už v rade videl, nepoužije (0002 §4.3).
 - **Člen bez kľúča (P7):** server vo `vitaj` pošle hlavnému účtu zoznam dvojíc (člen, okruh), ktorým chýba balík niektorej epochy. Zariadenie hlavného účtu každú dvojicu **overí podľa reťaze** (člen má na okruh právo v stave hlavy) a doplní kľúče všetkých epoch cez `odovzdaj_okruh`. To isté spraví hneď po každom vlastnom zázname `pridaj`. Pokrýva to pád medzi zápisom člena a odovzdaním kľúčov aj súbeh pridania s výmenou kľúča.
+- **Vlastný nový kľúč hlavný účet nepoužíva podľa ohlásenia `nova_epocha`.** Ohlásenie je rovnaké pre toho, koho epochu server prijal, aj pre druhého hlavného účtu, ktorý menil kľúč v tej istej chvíli a prehral. Každý, aj odosielateľ, si preto vyžiada balík cez `daj_kluce` a platí kľúč, ktorý je naozaj uložený na serveri. (Bez toho skončili dva hlavné účty pri rôznych kľúčoch tej istej epochy; našiel to test R8.)
 - **Dokončenie po páde (O5):** zariadenie hlavného účtu pri každom spojení porovná `n` posledného odobratia alebo zníženia roly v reťazi s `n` aktuálnej epochy každého dotknutého okruhu. Ak je záznam novší, výmenu dokončí. To isté po odchode člena (§7.2).
 - **Zvýšenie roly (dieťa → dospelý) kľúč nemení** (B10): hlavný účet pošle `odovzdaj_okruh` so semienkom a kľúčmi **všetkých epoch** okruhu `dospeli`; člen začne jeho rad čítať od 0.
 - Staré obálky sa neprešifrúvajú; odobratý člen si ponechá, čo videl.
@@ -237,6 +240,8 @@ Obnova na čistom zariadení:
 ### 7.2 Odchod člena
 
 Člen pošle `clenstvo { odober seba }` a zmaže si kľúče rodiny (dáta podľa voľby skopíruje). Hlavný účet výmenu kľúčov dokončí podľa §7.1.
+
+**Odobratý člen** (rozhodol hlavný účet): po overenom zázname `odober` jadro prestane synchronizovať, ale to, čo zariadenie už má, ostane **len na čítanie**, kým používateľ nezvolí odchod s kópiou alebo bez nej (`opusti({ kopia })`). Až potom sa kľúče aj dáta rodiny zo zariadenia zmažú.
 
 ### 7.3 Zablokovanie zariadenia
 
@@ -260,7 +265,7 @@ Neexistuje (Z16).
 
 ## 8. Úschova kľúčov v zariadení
 
-Rozhranie `Uschova { uloz, nacitaj, zmaz }`. Obsah: `koren`, súkromné kľúče zariadenia, záchranný kód; spoločné zariadenie aj kľúče a semienko rodiny.
+Rozhranie `Uschova { uloz, nacitaj, zmaz }`. Obsah: `koren`, súkromné kľúče zariadenia, záchranný kód; spoločné zariadenie aj kľúče a semienko rodiny. `koren`, kľúče zariadenia a osvedčenie sú **jeden záznam** `zariadenie`, aby pád medzi dvoma zápismi nenechal zariadenie s polovicou účtu. Ak úschova pri čítaní zlyhá, jadro skončí chybou; nikdy ju nepovažuje za prázdne zariadenie.
 
 | Platforma | Kde | Pred čím chráni | Pred čím nie |
 | --- | --- | --- | --- |

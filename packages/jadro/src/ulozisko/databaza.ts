@@ -18,6 +18,8 @@ export interface StavNahrobku {
   readonly druh: 3 | 4
   readonly por: number
   readonly hned?: boolean
+  /** Hodiny zariadenia, keď sa o zmazaní (alebo obnovení) dozvedelo prvý raz. */
+  readonly cas?: number
 }
 
 /** Riadok dokumentu bez obsahu; všetky riadky sú po štarte v pamäti a slúžia na zoznamy. */
