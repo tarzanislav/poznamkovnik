@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Platforma: prehliadač a webová aplikácia na ploche iPhonu alebo Androidu.
 
-import { docasnaUschova } from './uschova-docasna'
+import { uschovaWeb } from '@poznamkovnik/jadro'
 import type { Instalacia, ObalPlatformy, VysledokUkonu } from './rozhranie'
 
 /** Okno Chromu s ponukou inštalácie; v typoch prehliadača chýba. */
@@ -104,7 +104,7 @@ export function webovaPlatforma(): ObalPlatformy {
     platforma: 'web',
     verzia: __VERZIA__,
     nazovZariadenia: async () => menoProstredia(navigator.userAgent, navigator.maxTouchPoints),
-    uschova: docasnaUschova(),
+    uschova: uschovaWeb(),
 
     vieZdielat: typeof navigator.share === 'function',
     async zdielaj({ nazov, text }) {
