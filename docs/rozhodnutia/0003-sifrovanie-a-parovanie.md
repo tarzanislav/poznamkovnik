@@ -142,7 +142,7 @@ Záznam `n`:
 5. Prijímajúca strana pred prijatím ukáže, ku komu sa pripája („Účet: *meno*“, „Rodina: *názov*“).
 6. **Tajomstvá sa neposielajú kľúčom z `T`, ale zapečatené pre kľúč príjemcu** (nižšie). Kto neskôr získa fotku QR kódu aj záznam komunikácie, `koren` neprečíta.
 
-**Schránka** (`wss://…/k/<schranka>`) prepošle správy medzi dvoma spojeniami, tretie odmietne, po 5 minútach sa zmaže.
+**Schránka** (`wss://…/k/<schranka>`) prepošle správy medzi dvoma spojeniami, tretie odmietne (aj keď jedna strana medzitým odišla), po 5 minútach nič neprijme. Nič neukladá.
 
 **Správy 1 a 2** (predstavenie) sú šifrované kľúčmi z `T`: `k_a = HKDF(T, soľ = schranka, "pn1-par-ukazuje")`, `k_b = HKDF(T, soľ = schranka, "pn1-par-snima")`; AAD = poradové číslo | účel.
 
@@ -204,7 +204,7 @@ Odložené (Z18). Vyhradené: `ucel = 3`, druh priestoru `zoznam`.
 - Tvar na obrazovke: 32 znakov Crockford Base32 v skupinách po štyroch; 30 znakov nesie 150 bitov, posledné 2 sú kontrolné: prvých 10 bitov `SHA-256("pn1-zachrana-kontrola" | 19 bajtov kódu)`.
 - **Vstup sa pred použitím normalizuje:** veľké písmená; vypustiť medzery a pomlčky; `O` → `0`; `I` a `L` → `1`. Potom sa 30 znakov **dekóduje na 19 bajtov** (150 bitov, posledné 2 bity nulové). Všetky odvodenia berú týchto 19 bajtov, nikdy text.
 - `zachrana_id` = prvých 16 bajtov `HKDF(kod, "pn1-zachrana-id")`; `zachrana_kluc = HKDF(kod, "pn1-zachrana-kluc")`.
-- Záloha = `nonce | XChaCha20-Poly1305(zachrana_kluc, nonce, koren, aad = "pn1-zachrana" | zachrana_id)` v objekte `Schranka` s menom `z:<zachrana_id>`. Prvý zápis zaregistruje `identita_pk`; prepis a zmazanie vyžadujú podpis `pn1-zachrana-prepis`.
+- Záloha = `nonce | XChaCha20-Poly1305(zachrana_kluc, nonce, koren, aad = "pn1-zachrana" | zachrana_id)` v objekte `Schranka` s menom `z:<zachrana_id>`. Prvý zápis zaregistruje `identita_pk`; každý zápis, aj prvý, vyžaduje podpis `pn1-zachrana-prepis` a vyšší čas než predošlý. Zmazanie je zápis prázdnej zálohy.
 - Kód je v úschove, aby ho aplikácia vedela kedykoľvek ukázať.
 
 Obnova na čistom zariadení:
@@ -253,7 +253,7 @@ Neexistuje (Z16).
 
 ### 7.5 Zmazanie priestoru a účtu (O3)
 
-- Výrok `"pn1-zmaz-priestor" | priestor | čas` podpísaný identitou vlastníka. Server zmaže rady, kľúče, prílohy a záchrannú zálohu a **výrok si ponechá natrvalo**; každému ďalšiemu spojeniu vráti `zmazany_priestor` s výrokom.
+- Výrok `"pn1-zmaz-priestor" | priestor | čas` podpísaný identitou vlastníka. Server zmaže rady, kľúče a prílohy a **výrok si ponechá natrvalo**; záchrannú zálohu maže klient samostatným podpísaným zápisom (§6), lebo server nevie, ktorá záloha patrí ku ktorému účtu, a nemá to vedieť; každému ďalšiemu spojeniu vráti `zmazany_priestor` s výrokom.
 - Zariadenie výrok overí: pri súkromnom priestore ho podpísala vlastná identita; pri rodine **hlavný účet, ktorý je podľa hlavy reťaze jej jediným členom**. Potom prestane synchronizovať, **nič nenahráva späť** a spýta sa používateľa, či zmazať aj miestne dáta.
 - **Rodinu možno zmazať, len keď v nej ostal jediný člen.** Inak hlavný účet najprv odoberie ostatných alebo odídu sami. (Kontrola navrhla sedemdňovú lehotu so zrušením druhým hlavným účtom; toto je jednoduchšie a nedá sa zneužiť jedným členom proti ostatným.)
 - `zmazUcet()`: odchod z rodiny (posledný hlavný účet musí najprv odovzdať rolu alebo rodinu vyprázdniť), `zmaz_priestor` súkromného priestoru, zmazanie záchrannej zálohy, zmazanie miestnych dát.

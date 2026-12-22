@@ -1,0 +1,416 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Nákupný zoznam. Bežné zobrazenie a „v obchode“: väčšie riadky, bez lišty, obrazovka nezhasína. -->
+<script lang="ts">
+  import type { NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
+  import { untrack } from 'svelte'
+  import { SvelteMap } from 'svelte/reactivity'
+  import StavOdosielania from '../../kostra/StavOdosielania.svelte'
+  import { jadro, najdiClena, skus } from '../../lib/app.svelte'
+  import { chod, spat, vymen } from '../../lib/cesta.svelte'
+  import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
+  import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import { platforma } from '../../platforma'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
+  import Prazdne from '../../prvky/Prazdne.svelte'
+  import { poradieOddeleni, zorad, zoznamAkoText } from './logika'
+  import OknoPoradia from './OknoPoradia.svelte'
+  import OknoVeci from './OknoVeci.svelte'
+  import OknoZoznamu from './OknoZoznamu.svelte'
+  import Pridavanie from './Pridavanie.svelte'
+  import { predvolenyZoznam, pridajNaZoznam } from './pridanie'
+  import type { Oddelenie } from './slovnik'
+  import Vec from './Vec.svelte'
+
+  let { casti }: { casti: readonly string[] } = $props()
+
+  const priestory = sleduj(() => jadro().priestory)
+  const rodina = sleduj(() => jadro().rodina.priestor)
+  const clenovia = sleduj(() => jadro().rodina.clenovia)
+  const hlavicky = sledujVsetky<Zoznam>(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.hlavicky.vsetky))
+  const obchody = sledujVsetky<Obchod>(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.obchody.vsetky))
+  const nastavenia = sleduj(() => jadro().nastavenia.ucet)
+
+  const zoznamy = $derived.by(() => {
+    const predvolene = new Set((priestory.hodnota ?? []).map((p) => p.zoznamy.predvoleny.hodnota()))
+    const idRodiny = rodina.hodnota?.info.hodnota().id
+    const vaha = (z: Zoznam) => (predvolene.has(z.id) ? 0 : 2) + (z.priestor === idRodiny || !idRodiny ? 0 : 1)
+    return [...hlavicky.hodnota].sort((a, b) => vaha(a) - vaha(b) || a.vytvorene - b.vytvorene)
+  })
+  const vybrany = $derived.by(() => {
+    void nastavenia.hodnota
+    return zoznamy.find((z) => z.id === casti[0]) ?? zoznamy.find((z) => z.id === predvolenyZoznam()?.zoznam) ?? zoznamy[0]
+  })
+  const idZoznamu = $derived(vybrany?.id)
+  const priestor = $derived((priestory.hodnota ?? []).find((p) => p.info.hodnota().id === vybrany?.priestor))
+  const polozky = sleduj<readonly Polozka[]>(() => (idZoznamu ? priestor?.zoznamy.polozky(idZoznamu) : undefined))
+  const pamat = sleduj(() => priestor?.zoznamy.pamat)
+  const obchod = $derived(obchody.hodnota.find((o) => o.id === vybrany?.obchod))
+  const spolocny = $derived(priestor !== undefined && priestor === rodina.hodnota)
+  const vObchode = $derived(casti[1] === 'obchod')
+
+  /** Predvolený zoznam nemá uložený názov; v rodine sa môj a spoločný musia dať rozoznať. */
+  const nazov = (z: Zoznam) => z.nazov || (rodina.hodnota && z.priestor !== rodina.hodnota.info.hodnota().id ? txt().nakupy.mojNazov : txt().nakupy.predvolenyNazov)
+
+  /** Práve odškrtnutá vec chvíľu ostane na mieste, aby bolo vidno fajku a dal sa opraviť preklik. */
+  const drzane = new SvelteMap<string, ReturnType<typeof setTimeout>>()
+  const rozdelene = $derived.by(() => {
+    const vsetky = polozky.hodnota ?? []
+    const pocitane = vsetky.map((p) => (drzane.has(p.id) ? { ...p, odskrtnute: false } : p))
+    return zorad(pocitane, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota)
+  })
+  const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
+  const ostava = $derived((polozky.hodnota ?? []).filter((p) => !p.odskrtnute).length)
+  const naposledy = $derived.by(() => {
+    const kupene = (polozky.hodnota ?? []).filter((p) => p.odskrtnute)
+    return kupene.reduce<Polozka | undefined>((n, p) => ((p.odskrtnute_kedy ?? 0) > (n?.odskrtnute_kedy ?? 0) ? p : n), undefined)
+  })
+
+  let okno = $state<{ druh: 'vec'; id: string } | { druh: 'poradie' | 'novy' | 'premenuj' }>()
+  const upravovana = $derived(okno?.druh === 'vec' ? skutocna.get(okno.id) : undefined)
+
+  function prepni(p: Polozka) {
+    const nove = !p.odskrtnute
+    clearTimeout(drzane.get(p.id))
+    if (nove) drzane.set(p.id, setTimeout(() => drzane.delete(p.id), 650))
+    else drzane.delete(p.id)
+    if (nove && vObchode) navigator.vibrate?.(12)
+    void skus(() => priestor!.zoznamy.odskrtni(vybrany!.id, p.id, nove))
+  }
+
+  async function pridaj(nove: readonly NovaPolozka[]) {
+    const v = await skus(() => pridajNaZoznam(priestor!, vybrany!.id, nove))
+    if (!v) return
+    if (v.uzBoli[0] && v.pridane === 0) oznam(txt().nakupy.uzJe(v.uzBoli[0]))
+    else if (v.pridane > 1) oznamSoSpat(txt().nakupy.pridane(v.pridane), v)
+  }
+
+  async function vymazKupene() {
+    const n = rozdelene.kupene.length
+    const v = await skus(() => priestor!.zoznamy.zmazOdskrtnute(vybrany!.id))
+    if (v) oznamSoSpat(txt().nakupy.vyprazdnene(n), v)
+  }
+
+  async function zmazZoznam() {
+    const v = await skus(() => priestor!.zoznamy.hlavicky.zmaz(vybrany!.id))
+    if (!v) return
+    vymen('nakupy')
+    oznamSoSpat(txt().nakupy.zoznamZmazany, v)
+  }
+
+  async function posli() {
+    const text = `${nazov(vybrany!)}\n${zoznamAkoText(polozky.hodnota ?? [], txt().nakupy.jednotky)}`
+    const v = await platforma.zdielaj({ nazov: nazov(vybrany!), text })
+    if (v !== 'nejde') return
+    if ((await platforma.skopiruj(text)) === 'hotovo') oznam(txt().spolocne.skopirovane)
+    else oznamChybu()
+  }
+
+  const nastavTriedenie = (triedenie: Triedenie) => void skus(() => priestor!.zoznamy.hlavicky.uprav(vybrany!.id, { triedenie }))
+
+  const menu = $derived.by((): readonly PolozkaMenu[] => {
+    if (!vybrany || !priestor) return []
+    const t = txt().nakupy
+    const triedenie = vybrany.triedenie
+    return [
+      { text: t.podlaObchodu, zaskrtnute: triedenie === 'kategoria' || triedenie === 'obchod', akcia: () => nastavTriedenie(obchod ? 'obchod' : 'kategoria') },
+      { text: t.podlaPridania, zaskrtnute: triedenie === 'rucne', akcia: () => nastavTriedenie('rucne') },
+      { text: t.podlaAbecedy, zaskrtnute: triedenie === 'abeceda', akcia: () => nastavTriedenie('abeceda') },
+      { text: t.poradie, ikona: 'obchod', akcia: () => (okno = { druh: 'poradie' }) },
+      { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
+      { text: txt().spolocne.premenovat, ikona: 'pero', akcia: () => (okno = { druh: 'premenuj' }) },
+      ...(vybrany.id === priestor.zoznamy.predvoleny.hodnota() ? [] : [{ text: t.zmazatZoznam, ikona: 'kos' as const, nebezpecne: true, akcia: () => void zmazZoznam() }]),
+    ]
+  })
+
+  // V obchode nech telefón nezhasína a oznam s druhým tlačidlom Späť nech neprekáža.
+  $effect(() => {
+    if (!vObchode) return
+    untrack(() => oznamy.vsetky.filter((t) => !t.trvaly).forEach((t) => zavriToast(t.id)))
+    let koniec = false
+    let zrus: (() => void) | undefined
+    void platforma.nechajSvietit().then((z) => (koniec ? z() : (zrus = z)))
+    return () => {
+      koniec = true
+      zrus?.()
+    }
+  })
+</script>
+
+{#snippet skupiny()}
+  {#each rozdelene.kupit as s (s.oddelenie ?? '')}
+    <section aria-label={s.oddelenie ? txt().nakupy.kategorie[s.oddelenie as Oddelenie] : undefined}>
+      {#if s.oddelenie}<h2 class="oddelenie">{txt().nakupy.kategorie[s.oddelenie as Oddelenie]}</h2>{/if}
+      <ul>
+        {#each s.polozky as p (p.id)}
+          {@const q = skutocna.get(p.id) ?? p}
+          <li><Vec polozka={q} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} {vObchode} prepni={() => prepni(q)} uprav={vObchode ? undefined : () => (okno = { druh: 'vec', id: p.id })} /></li>
+        {/each}
+      </ul>
+    </section>
+  {/each}
+{/snippet}
+
+{#if vybrany && priestor}
+  {#if vObchode}
+    <div class="obchod">
+      <header>
+        <div class="kde">
+          <h1>{nazov(vybrany)}</h1>
+          <p aria-live="polite" class="cisla">{txt().nakupy.ostava(ostava)}</p>
+        </div>
+        <button class="tl hlavne" onclick={() => spat('nakupy', vybrany.id)}>{txt().nakupy.koniecNakupu}</button>
+      </header>
+      <div class="posun">
+        {#if rozdelene.kupit.length > 0}
+          <div class="harok">{@render skupiny()}</div>
+        {:else}
+          <Prazdne nadpis={txt().nakupy.vsetkoKupene} />
+        {/if}
+      </div>
+      {#if naposledy}
+        {@const n = naposledy}
+        <div class="posledne">
+          <span>{txt().nakupy.kupene(n.nazov)}</span>
+          <button class="tl" onclick={() => prepni(n)}><Ikona meno="krokSpat" velkost={20} />{txt().spolocne.spat}</button>
+        </div>
+      {/if}
+    </div>
+  {:else}
+    <div class="nakupy">
+      <div class="posun">
+        <header>
+          <h1>{nazov(vybrany)}</h1>
+          <span class="len-telefon"><StavOdosielania /></span>
+          <Menu popis={txt().spolocne.viac} polozky={menu} />
+        </header>
+
+        <div class="zoznamy" role="group" aria-label={txt().nakupy.zoznamy}>
+          {#each zoznamy as z (z.id)}
+            {@const n = z.pocetPoloziek - z.pocetOdskrtnutych}
+            <button aria-pressed={z.id === vybrany.id} onclick={() => vymen('nakupy', z.id)}>
+              {#if rodina.hodnota}<Ikona meno={z.priestor === rodina.hodnota.info.hodnota().id ? 'rodina' : 'clovek'} velkost={18} />{/if}
+              {nazov(z)}{#if n > 0}<span class="pocet cisla">{n}</span>{/if}
+            </button>
+          {/each}
+          <button class="novy" onclick={() => (okno = { druh: 'novy' })}><Ikona meno="plus" velkost={18} />{txt().nakupy.novyZoznam}</button>
+        </div>
+
+        <div class="pridavanie siroke"><Pridavanie naPocitaci polozky={polozky.hodnota ?? []} {pridaj} /></div>
+
+        {#if (polozky.hodnota?.length ?? 0) > 0}
+          <div class="stav-zoznamu">
+            <p class="cisla" aria-live="polite">{txt().nakupy.ostava(ostava)}</p>
+            {#if ostava > 0}<button class="tl" onclick={() => chod('nakupy', vybrany.id, 'obchod')}><Ikona meno="nakupy" velkost={22} />{txt().nakupy.doObchodu}</button>{/if}
+          </div>
+          {#if rozdelene.kupit.length > 0}<div class="harok">{@render skupiny()}</div>{/if}
+          {#if rozdelene.kupene.length > 0}
+            <div class="kupene-hlava">
+              <h2>{txt().nakupy.odskrtnute}</h2>
+              <button class="tl tiche" onclick={vymazKupene}>{txt().nakupy.vyprazdnit}</button>
+            </div>
+            <ul class="harok">
+              {#each rozdelene.kupene as p (p.id)}
+                <li><Vec polozka={p} clenovia={[]} prepni={() => prepni(p)} /></li>
+              {/each}
+            </ul>
+          {/if}
+        {:else if polozky.nacitane}
+          <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText} />
+        {/if}
+      </div>
+      <div class="pridavanie uzke"><Pridavanie polozky={polozky.hodnota ?? []} {pridaj} /></div>
+    </div>
+  {/if}
+
+  {#if upravovana}
+    {#key upravovana.id}
+      <OknoVeci polozka={upravovana} {priestor} zoznam={vybrany.id} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} pamat={pamat.hodnota} zavri={() => (okno = undefined)} />
+    {/key}
+  {:else if okno?.druh === 'poradie'}
+    <OknoPoradia {priestor} zoznam={vybrany} {obchod} zavri={() => (okno = undefined)} />
+  {:else if okno?.druh === 'novy' || okno?.druh === 'premenuj'}
+    <OknoZoznamu
+      zoznam={okno.druh === 'premenuj' ? vybrany : undefined}
+      povodny={nazov(vybrany)}
+      {priestor}
+      sukromny={jadro().sukromny}
+      rodina={rodina.hodnota}
+      zavri={() => (okno = undefined)}
+      hotovo={(id) => vymen('nakupy', id)}
+    />
+  {/if}
+{/if}
+
+<style>
+  .nakupy,
+  .obchod {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .posun {
+    --kraj: 16px;
+    flex: 1;
+    min-height: 0;
+    padding: calc(var(--hore) + 10px) calc(var(--kraj) + var(--vpravo)) var(--m-5) calc(var(--kraj) + var(--vlavo));
+    overflow-y: auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    margin-right: -10px;
+    padding-bottom: 8px;
+  }
+  h1 {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .zoznamy {
+    display: flex;
+    gap: 8px;
+    margin: 0 calc(-1 * var(--kraj)) 12px;
+    padding: 3px var(--kraj);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .zoznamy button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    min-height: var(--dotyk);
+    padding: 0 14px 0 11px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--pole);
+    color: var(--text-2);
+    font-size: var(--p-2);
+    font-weight: 550;
+  }
+  .zoznamy button[aria-pressed='true'] {
+    background: var(--pero);
+    color: var(--na-pere);
+  }
+  .zoznamy .novy {
+    background: none;
+  }
+  .pocet {
+    font-weight: 640;
+  }
+  .stav-zoznamu,
+  .kupene-hlava {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--m-3);
+    margin-bottom: 10px;
+  }
+  .stav-zoznamu p {
+    color: var(--text-2);
+    font-weight: 550;
+  }
+  .kupene-hlava {
+    margin: var(--m-5) 0 4px;
+  }
+  .kupene-hlava h2 {
+    font-size: var(--p-3);
+  }
+  .oddelenie {
+    padding: 14px var(--m-4) 0 var(--okraj);
+    color: var(--text-3);
+    font-size: var(--p-2);
+    font-weight: 620;
+    letter-spacing: 0;
+  }
+  section:not(:first-child) {
+    border-top: 1px solid var(--linka);
+  }
+  .harok {
+    overflow: hidden;
+  }
+  .pridavanie {
+    --kraj: 12px;
+  }
+  .siroke {
+    display: none;
+  }
+  .uzke {
+    padding: 8px var(--kraj);
+    background: var(--stol);
+  }
+
+  /* ── v obchode ── */
+  .obchod {
+    --okraj: 76px;
+  }
+  .obchod header {
+    gap: var(--m-3);
+    margin: 0;
+    padding: calc(var(--hore) + 12px) calc(16px + var(--vpravo)) 12px calc(16px + var(--vlavo));
+  }
+  .kde {
+    flex: 1;
+    min-width: 0;
+  }
+  .kde p {
+    color: var(--text-2);
+    font-weight: 550;
+  }
+  .obchod .posun {
+    padding-top: 0;
+  }
+  .posledne {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--m-3);
+    padding: 10px 16px calc(10px + var(--dole));
+    border-top: 1px solid var(--linka);
+    background: var(--papier);
+  }
+  .posledne span {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 550;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .posledne .tl {
+    flex: none;
+    min-height: 52px;
+  }
+
+  @media (min-width: 900px) {
+    .len-telefon,
+    .uzke {
+      display: none;
+    }
+    .siroke {
+      display: block;
+      --kraj: 0px;
+      margin-bottom: var(--m-5);
+    }
+    .posun {
+      padding: 18px 28px var(--m-6) 8px;
+    }
+    .posun > :global(*) {
+      max-width: 720px;
+    }
+    .zoznamy {
+      flex-wrap: wrap;
+    }
+    .obchod header,
+    .posledne {
+      padding-right: 28px;
+      padding-left: 28px;
+    }
+    .obchod .posun {
+      padding-left: 28px;
+    }
+  }
+</style>

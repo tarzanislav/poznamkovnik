@@ -1,7 +1,270 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
-  const nazov = "Poznámkovník"
+  import type { Jadro, StavZariadenia, UdalostJadra } from '@poznamkovnik/jadro'
+  import { flushSync } from 'svelte'
+  import { otvorJadro, UKAZKA } from './jadro-zdroj'
+  import Navigacia from './kostra/Navigacia.svelte'
+  import OknoZapisu from './kostra/OknoZapisu.svelte'
+  import { nastavJadro } from './lib/app.svelte'
+  import { cesta, chod } from './lib/cesta.svelte'
+  import { ulozRozpisane } from './lib/rozpisane'
+  import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { pripojVzhlad, txt } from './lib/vzhlad.svelte'
+  import { najdiModul } from './moduly/register'
+  import { platforma } from './platforma'
+  import Ikona from './prvky/Ikona.svelte'
+  import Prazdne from './prvky/Prazdne.svelte'
+  import Toasty from './prvky/Toasty.svelte'
+  import PrveSpustenie from './start/PrveSpustenie.svelte'
+
+  let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' }>({ stav: 'otvara' })
+  let zapis = $state(false)
+  let zdielane = $state('')
+  /** Pri zmene účtu sa obrazovky vytvoria odznova nad novým jadrom. */
+  let vydanie = $state(0)
+
+  const modul = $derived(najdiModul(cesta.teraz.modul))
+  const casti = $derived(modul.id === cesta.teraz.modul ? cesta.teraz.casti : [])
+  const cela = $derived(modul.celaObrazovka?.(casti) ?? false)
+  const bezListy = $derived(modul.bezListy?.(casti) ?? false)
+  const sTlacidlom = $derived(modul.zapis(casti))
+
+  let zrusUdalosti: (() => void) | undefined
+
+  async function otvor() {
+    zrusUdalosti?.()
+    nastavJadro(undefined)
+    stav = { stav: 'otvara' }
+    try {
+      const novy = await otvorJadro({
+        server: __SYNC__,
+        platforma: platforma.platforma,
+        verziaAplikacie: platforma.verzia,
+        nazovZariadenia: await platforma.nazovZariadenia(),
+        uschova: platforma.uschova,
+      })
+      if (novy.stav === 'pripravene') await pripravene(novy.jadro)
+      else stav = novy
+    } catch (chyba) {
+      console.error(chyba)
+      stav = { stav: 'chyba' }
+    }
+  }
+
+  async function pripravene(jadro: Jadro) {
+    zrusUdalosti?.()
+    zrusUdalosti = jadro.synchronizacia.udalosti(udalost)
+    nastavJadro(jadro)
+    await pripojVzhlad(jadro).catch(() => {})
+    void platforma.chranUlozisko()
+    vydanie++
+    stav = { stav: 'pripravene', jadro }
+  }
+
+
+  function udalost(u: UdalostJadra) {
+    const t = txt().udalosti
+    switch (u.druh) {
+      case 'nove_zariadenie':
+        return void oznam(t.noveZariadenie(u.zariadenie.nazov), { ms: 8000 })
+      case 'novy_clen':
+        return void oznam(t.novyClen(u.clen.meno), { ms: 6000 })
+      case 'clen_odobrany':
+        return void oznam(t.clenOdobrany(u.clen.meno), { ms: 6000 })
+      case 'odobrali_ma':
+        return void oznam(t.odobraliMa, { trvaly: true })
+      case 'obnovene_po_zmazani':
+        return void oznam(t.obnovene, { trvaly: true, akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', u.novaKopia) } })
+      case 'podozrivy_server':
+        return void oznam(t.podozrivyServer, { trvaly: true, druh: 'chyba' })
+      case 'priestor_zmazany':
+        return void oznam(t.priestorZmazany, { trvaly: true })
+      case 'zablokovane':
+        nastavJadro(undefined)
+        stav = { stav: 'zablokovane' }
+        return
+      case 'ucet_zmeneny':
+        return void otvor()
+    }
+  }
+
+  void otvor()
+
+  $effect(() =>
+    platforma.priPozadi((vPozadi) => {
+      if (stav.stav !== 'pripravene') return
+      const { synchronizacia } = stav.jadro
+      if (vPozadi) void ulozRozpisane().then(() => synchronizacia.predPozadim()).catch(() => {})
+      else synchronizacia.teraz()
+    }),
+  )
+
+  // Nová verzia sa len ponúkne. Prejde sa na ňu až po uložení rozpísaného.
+  async function aktualizuj() {
+    const t = txt().verzia
+    const cakanie = oznam(t.uklada, { trvaly: true })
+    try {
+      if (!(await ulozRozpisane())) throw new Error('Rozpísané sa neuložilo')
+      if (stav.stav === 'pripravene') await stav.jadro.synchronizacia.predPozadim().catch(() => {})
+      await platforma.prejdiNaNovuVerziu()
+    } catch (chyba) {
+      const kod = (chyba as { kod?: string })?.kod
+      if (kod !== 'zrusene') oznam(kod === 'treba_povolenie' ? t.povolenie : t.nepodarilaSa, { druh: 'chyba', ms: 10_000 })
+      ponukniVerziu()
+    } finally {
+      zavriToast(cakanie)
+    }
+  }
+  const ponukniVerziu = () => void oznam(txt().verzia.nova, { trvaly: true, akcia: { text: txt().verzia.obnovit, spusti: () => void aktualizuj() } })
+  $effect(() => platforma.priNovejVerzii(ponukniVerziu))
+
+  // Text poslaný z inej aplikácie sa otvorí v rýchlom zápise; kam patrí, povie človek.
+  $effect(() =>
+    platforma.priZdielanomTexte?.(({ nazov, text }) => {
+      zdielane = [nazov, text].filter(Boolean).join('\n')
+      zapis = true
+    }),
+  )
+
+  // Klávesnica na telefóne vyskočí, len ak sa pole zaostrí priamo pri ťuknutí.
+  const zapisat = () => flushSync(() => (zapis = true))
+
+  function klaves(e: KeyboardEvent) {
+    const ciel = e.target as HTMLElement
+    const pise = ciel.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ciel.tagName)
+    if (pise || stav.stav !== 'pripravene') return
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && vratPosledne()) e.preventDefault()
+    else if (e.key === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]')) {
+      e.preventDefault()
+      zapisat()
+    }
+  }
 </script>
 
-<main>
-  <h1>{nazov}</h1>
-</main>
+<svelte:window onkeydown={klaves} />
+
+{#if UKAZKA}<p class="ukazka netlacit" role="note">{txt().spolocne.ukazka}</p>{/if}
+
+{#if stav.stav === 'pripravene'}
+  {#key vydanie}
+    <a class="preskoc" href="#obsah" onclick={(e) => (e.preventDefault(), document.querySelector<HTMLElement>('#obsah')?.focus())}>{txt().spolocne.preskocit}</a>
+    <div class="appka" class:s-ukazkou={UKAZKA} class:cela>
+      <main id="obsah" tabindex="-1">
+        {#key modul.id}
+          <modul.obrazovka {casti} />
+        {/key}
+        {#if sTlacidlom}
+          <button class="zapisat netlacit" onclick={zapisat}><Ikona meno="pero" velkost={26} />{txt().zapis.tlacidlo}</button>
+        {/if}
+      </main>
+      {#if !cela}<Navigacia {modul} {zapisat} {bezListy} />{/if}
+    </div>
+    {#if zapis}<OknoZapisu {zdielane} zavri={() => ((zapis = false), (zdielane = ''))} />{/if}
+  {/key}
+{:else if stav.stav === 'prazdne'}
+  <PrveSpustenie zaciatok={stav.zaciatok} hotovo={pripravene} />
+{:else if stav.stav === 'uz_otvorene'}
+  <main class="sam"><Prazdne nadpis={txt().start.ineOkno} text={txt().start.ineOknoText}><button class="tl hlavne" onclick={otvor}>{txt().start.otvoritTu}</button></Prazdne></main>
+{:else if stav.stav === 'zablokovane'}
+  <main class="sam"><Prazdne nadpis={txt().udalosti.zablokovane} text={txt().udalosti.zablokovaneText}><button class="tl" onclick={otvor}>{txt().spolocne.dalej}</button></Prazdne></main>
+{:else if stav.stav === 'chyba'}
+  <main class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button></Prazdne></main>
+{/if}
+
+<Toasty />
+
+<style>
+  .appka {
+    display: flex;
+    flex-direction: column;
+    height: var(--vyska, 100dvh);
+  }
+  .appka.s-ukazkou {
+    height: calc(var(--vyska, 100dvh) - 26px);
+  }
+  main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    outline: none;
+  }
+  .sam {
+    display: grid;
+    height: var(--vyska, 100dvh);
+    place-items: center;
+  }
+  .ukazka {
+    height: 26px;
+    background: var(--opak);
+    color: var(--na-opaku);
+    font-size: 0.8125rem;
+    font-weight: 620;
+    line-height: 26px;
+    text-align: center;
+  }
+  .zapisat {
+    position: absolute;
+    right: calc(16px + var(--vpravo));
+    bottom: 16px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 0 22px 0 18px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--pero);
+    color: var(--na-pere);
+    box-shadow: var(--tien-2);
+    font-size: var(--p-3);
+    font-weight: 640;
+  }
+  .zapisat:active {
+    background: var(--pero-silne);
+  }
+  .preskoc {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: var(--pero);
+    color: var(--na-pere);
+    transform: translateY(-80px);
+  }
+  .preskoc:focus {
+    transform: none;
+  }
+  @media (max-width: 899px) {
+    :global(:root) {
+      --nad-listou: 146px;
+    }
+    :global(:root:has(.cela)),
+    :global(:root:has(nav.bez-listy)) {
+      --nad-listou: 76px;
+    }
+    /* Oznam nesmie zakryť návrhy nad poľom na pridávanie. */
+    :global(:root:has(.uzke .navrhy)) {
+      --nad-listou: 202px;
+    }
+    :global(:root[data-klavesnica]:has(.uzke .navrhy)) {
+      --nad-listou: 136px;
+    }
+    :global([data-klavesnica]) .zapisat {
+      display: none;
+    }
+  }
+  @media (min-width: 900px) {
+    .appka {
+      flex-direction: row-reverse;
+    }
+    .zapisat {
+      display: none;
+    }
+  }
+</style>

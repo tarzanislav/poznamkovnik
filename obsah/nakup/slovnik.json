@@ -1,0 +1,81 @@
+{
+  "_popis": "Bežné veci na nákup podľa oddelení. Každý riadok: slovensky, česky, potom iné tvary (počítané, skrátené). Licencia CC BY-SA 4.0.",
+  "ovocie": [
+    ["Jablká", "Jablka", "jablko", "jabĺk", "jablek"], ["Banány", "Banány", "banán", "banánov", "banánů"], ["Hrušky", "Hrušky", "hruška", "hrušiek", "hrušek"],
+    ["Pomaranče", "Pomeranče", "pomaranč", "pomarančov", "pomeranč", "pomerančů"], ["Mandarínky", "Mandarinky", "mandarínka", "mandaríniek", "mandarinek"],
+    ["Citróny", "Citrony", "citrón", "citrónov", "citron", "citronů"], ["Limetky", "Limetky", "limetka", "limetiek"], ["Hrozno", "Hroznové víno", "hrozna", "hroznové víno"],
+    ["Jahody", "Jahody", "jahôd", "jahod"], ["Maliny", "Maliny", "malín", "malin"], ["Čučoriedky", "Borůvky", "čučoriedok", "borůvek"], ["Slivky", "Švestky", "sliviek", "švestek"],
+    ["Broskyne", "Broskve", "broskyňa", "broskýň", "broskev"], ["Marhule", "Meruňky", "marhúľ", "meruněk"], ["Čerešne", "Třešně", "čerešní", "třešní"], ["Kiwi", "Kiwi"],
+    ["Ananás", "Ananas"], ["Mango", "Mango"], ["Avokádo", "Avokádo", "avokáda", "avokád"], ["Melón", "Meloun", "dyňa", "melóny"], ["Granátové jablko", "Granátové jablko"], ["Ovocie", "Ovoce"],
+    ["Zemiaky", "Brambory", "zemiak", "zemiakov", "krumple", "bandurky", "brambor"], ["Batáty", "Batáty", "batát", "sladké zemiaky"], ["Mrkva", "Mrkev", "mrkvy", "mrkiev", "mrkví"],
+    ["Petržlen", "Petržel", "petržlenová vňať", "petrželka"], ["Zeler", "Celer"], ["Cibuľa", "Cibule", "cibule", "cibúľ", "cibulí"], ["Jarná cibuľka", "Jarní cibulka", "cibuľka"],
+    ["Cesnak", "Česnek", "cesnaku"], ["Pór", "Pórek"], ["Paradajky", "Rajčata", "paradajka", "paradajok", "rajčiny", "rajče", "rajčat"], ["Cherry paradajky", "Cherry rajčata"],
+    ["Uhorka", "Okurka", "uhorky", "uhoriek", "okurky", "okurek"], ["Paprika", "Paprika", "papriky", "paprík", "paprik"], ["Šalát", "Salát", "hlávkový šalát", "ľadový šalát", "ledový salát"],
+    ["Rukola", "Rukola"], ["Špenát", "Špenát"], ["Kapusta", "Zelí", "biela kapusta"], ["Kel", "Hlávková kapusta"], ["Kaleráb", "Kedlubna", "kaleráby", "kedlubny"],
+    ["Karfiol", "Květák"], ["Brokolica", "Brokolice"], ["Cuketa", "Cuketa", "cukety", "cukiet"], ["Baklažán", "Lilek"], ["Tekvica", "Dýně", "hokkaido"], ["Reďkovky", "Ředkvičky", "reďkovka"],
+    ["Cvikla", "Červená řepa", "červená repa"], ["Kukurica", "Kukuřice"], ["Huby", "Houby", "šampiňóny", "žampiony"], ["Zázvor", "Zázvor"], ["Bylinky", "Bylinky", "bazalka", "kôpor", "pažítka", "koriander", "mäta"],
+    ["Zelenina", "Zelenina", "polievková zelenina"], ["Kyslá kapusta", "Kysané zelí"], ["Chren", "Křen"]
+  ],
+  "pecivo": [
+    ["Chlieb", "Chleba", "chleba", "chleby", "chlebov", "chléb"], ["Rožky", "Rohlíky", "rožok", "rožkov", "rohlík", "rohlíků"], ["Žemle", "Housky", "žemľa", "žemlí", "kajzerka", "kajzerky", "houska"],
+    ["Bageta", "Bageta", "bagety", "bagiet", "baget"], ["Toastový chlieb", "Toustový chléb", "toasty", "toust", "tousty"], ["Vianočka", "Vánočka"], ["Croissant", "Croissant", "croissanty"],
+    ["Koláče", "Koláče", "koláč", "koláčov"], ["Šišky", "Koblihy", "šiška", "koblih"], ["Buchty", "Buchty"], ["Tortilly", "Tortilly", "tortilla"], ["Pečivo", "Pečivo"], ["Strúhanka", "Strouhanka"],
+    ["Knedľa", "Knedlík", "knedle", "knedlíky"], ["Bulky na hamburger", "Bulky na hamburger", "hamburgerové žemle"], ["Závin", "Závin", "štrúdľa"], ["Knäckebrot", "Knäckebrot"]
+  ],
+  "maso": [
+    ["Kuracie prsia", "Kuřecí prsa", "kuracie", "kuřecí"], ["Kura", "Kuře", "kurča"], ["Kuracie stehná", "Kuřecí stehna"], ["Bravčové mäso", "Vepřové maso", "bravčové", "vepřové", "bravčové karé", "krkovička", "krkovice"],
+    ["Hovädzie mäso", "Hovězí maso", "hovädzie", "hovězí"], ["Mleté mäso", "Mleté maso", "mleté"], ["Morčacie mäso", "Krůtí maso", "morčacie", "krůtí"], ["Mäso", "Maso"], ["Rezne", "Řízky"],
+    ["Šunka", "Šunka", "šunky"], ["Saláma", "Salám", "salámy"], ["Slanina", "Slanina", "anglická slanina"], ["Klobása", "Klobása", "klobásy", "klobás"], ["Párky", "Párky", "párkov", "párků"],
+    ["Špekačky", "Špekáčky"], ["Jaternice", "Jitrnice"], ["Paštéta", "Paštika", "paštéty"], ["Ryba", "Ryba", "ryby", "rýb"], ["Losos", "Losos"], ["Kapor", "Kapr"], ["Treska", "Treska", "treska v majonéze"],
+    ["Bryndzové halušky", "Halušky"], ["Údené mäso", "Uzené maso", "údené", "uzené"]
+  ],
+  "mliecne": [
+    ["Mlieko", "Mléko", "mlieka", "mléka"], ["Maslo", "Máslo", "masla", "masiel"], ["Vajcia", "Vejce", "vajec", "vajíčka", "vajíčko", "vajce", "vajíčok", "vejce", "vajíčka"], ["Jogurt", "Jogurt", "jogurty", "jogurtov", "jogurtů"],
+    ["Biely jogurt", "Bílý jogurt"], ["Grécky jogurt", "Řecký jogurt"], ["Syr", "Sýr", "syry", "syrov", "sýry"], ["Eidam", "Eidam"], ["Mozzarella", "Mozzarella"], ["Parmezán", "Parmazán"], ["Bryndza", "Brynza"],
+    ["Tvaroh", "Tvaroh", "tvarohu"], ["Smotana na varenie", "Smetana na vaření"], ["Smotana na šľahanie", "Smetana ke šlehání", "šľahačka", "šlehačka"], ["Kyslá smotana", "Zakysaná smetana", "smotana", "smetana", "pochúťková smotana"],
+    ["Kefír", "Kefír"], ["Cmar", "Podmáslí"], ["Acidofilné mlieko", "Acidofilní mléko"], ["Žinčica", "Žinčice"], ["Nátierka", "Pomazánka", "nátierky", "nátierkové maslo", "pomazánkové"], ["Tavený syr", "Tavený sýr", "syrčeky", "trojuholníčky"],
+    ["Parenica", "Parenica", "korbáčiky", "oštiepok"], ["Feta", "Feta", "balkánsky syr", "balkánský sýr"], ["Hermelín", "Hermelín", "encián"], ["Droždie", "Droždí", "kvasnice"], ["Margarín", "Margarín", "rama"], ["Puding", "Pudink", "pudingy"],
+    ["Ovsené mlieko", "Ovesné mléko"], ["Sójové mlieko", "Sójové mléko"], ["Tofu", "Tofu"], ["Hummus", "Hummus"], ["Lístkové cesto", "Listové těsto"]
+  ],
+  "mrazene": [
+    ["Mrazená zelenina", "Mražená zelenina"], ["Mrazený hrášok", "Mražený hrášek"], ["Hranolky", "Hranolky", "hranoliek"], ["Mrazená pizza", "Mražená pizza", "pizza"], ["Rybie prsty", "Rybí prsty"],
+    ["Zmrzlina", "Zmrzlina", "zmrzliny", "nanuky"], ["Pirohy", "Pirohy"], ["Mrazené ovocie", "Mražené ovoce"], ["Krokety", "Krokety"], ["Ľad", "Led", "kocky ľadu"]
+  ],
+  "trvanlive": [
+    ["Múka", "Mouka", "múky", "hladká múka", "polohrubá múka", "hrubá múka", "mouky"], ["Cukor", "Cukr", "cukru", "kryštálový cukor"], ["Práškový cukor", "Moučkový cukr"], ["Vanilkový cukor", "Vanilkový cukr"], ["Prášok do pečiva", "Prášek do pečiva", "kypriaci prášok"],
+    ["Ryža", "Rýže", "ryže"], ["Cestoviny", "Těstoviny", "cestovín", "těstovin", "makaróny", "kolienka", "penne"], ["Špagety", "Špagety", "špagiet"], ["Slovenská ryža", "Rýžové těstoviny", "tarhoňa"], ["Kuskus", "Kuskus"], ["Bulgur", "Bulgur"],
+    ["Ovsené vločky", "Ovesné vločky", "vločky"], ["Müsli", "Müsli", "musli", "granola"], ["Cereálie", "Cereálie", "lupienky", "kukuričné lupienky"], ["Krupica", "Krupice", "detská krupica"], ["Šošovica", "Čočka", "šošovice"], ["Fazuľa", "Fazole", "fazule"],
+    ["Cícer", "Cizrna"], ["Hrach", "Hrách", "hrášok", "hrášek"], ["Kukurica v konzerve", "Kukuřice v konzervě"], ["Tuniak", "Tuňák", "tuniaky", "tuniakov"], ["Sardinky", "Sardinky"], ["Paradajkový pretlak", "Rajčatový protlak", "pretlak", "protlak"],
+    ["Lúpané paradajky", "Loupaná rajčata", "passata"], ["Kompót", "Kompot", "kompóty"], ["Lekvár", "Marmeláda", "džem", "marmeláda"], ["Med", "Med", "medu"], ["Nutella", "Nutella", "čokoládová nátierka"], ["Arašidové maslo", "Arašídové máslo"],
+    ["Nakladané uhorky", "Nakládané okurky", "kyslé uhorky"], ["Olivy", "Olivy", "olív"], ["Orechy", "Ořechy", "vlašské orechy", "orieškov"], ["Mandle", "Mandle", "mandlí"], ["Hrozienka", "Rozinky"], ["Mak", "Mák", "mletý mak"], ["Kakao", "Kakao"], ["Kokos", "Kokos", "strúhaný kokos"],
+    ["Polievka v prášku", "Polévka v prášku", "instantná polievka"], ["Bujón", "Bujón", "vývar"], ["Želatína", "Želatina"], ["Škrob", "Škrob", "solamyl", "maizena"], ["Piškóty", "Piškoty"], ["Oblátky", "Oplatky vánoční", "vianočné oblátky"], ["Pohánka", "Pohanka"], ["Kokosové mlieko", "Kokosové mléko"]
+  ],
+  "korenie": [
+    ["Soľ", "Sůl", "soli"], ["Čierne korenie", "Černý pepř", "korenie", "pepř"], ["Mletá paprika", "Mletá paprika", "červená paprika mletá", "sladká paprika"], ["Rasca", "Kmín"], ["Majorán", "Majoránka", "majoránka"], ["Bobkový list", "Bobkový list"], ["Škorica", "Skořice"], ["Oregano", "Oregano"], ["Kari", "Kari"],
+    ["Olej", "Olej", "oleja", "oleje", "slnečnicový olej"], ["Olivový olej", "Olivový olej"], ["Ocot", "Ocet", "octu"], ["Balzamikový ocot", "Balsamikový ocet", "balzamiko"], ["Kečup", "Kečup", "kečupu"], ["Horčica", "Hořčice", "horčice"], ["Majonéza", "Majonéza", "majonézy"], ["Tatárska omáčka", "Tatarská omáčka", "tatárka"],
+    ["Sójová omáčka", "Sójová omáčka"], ["Pesto", "Pesto"], ["Dresing", "Dresink"], ["Vegeta", "Vegeta"]
+  ],
+  "sladke": [
+    ["Čokoláda", "Čokoláda", "čokolády", "čokolád"], ["Keksy", "Sušenky", "sušienky", "sušenek"], ["Horalky", "Horalky", "tatranky"], ["Oplátky", "Oplatky"], ["Cukríky", "Bonbony", "bonbóny", "cukríkov"], ["Žuvačky", "Žvýkačky"], ["Lízanky", "Lízátka"], ["Zemiakové lupienky", "Brambůrky", "čipsy", "chipsy"],
+    ["Slané tyčinky", "Slané tyčinky", "tyčinky"], ["Arašidy", "Arašídy", "arašidov"], ["Popcorn", "Popcorn", "pukance"], ["Krekry", "Krekry"], ["Salónky", "Vánoční kolekce"], ["Dezert", "Dezert", "bonboniéra"], ["Medovníky", "Perníčky", "medovníčky"], ["Torta", "Dort"]
+  ],
+  "napoje": [
+    ["Minerálka", "Minerálka", "minerálky", "minerálok", "minerálek", "minerálna voda"], ["Voda", "Voda", "vody", "neperlivá voda"], ["Džús", "Džus", "džúsy", "džúsov", "juice"], ["Kola", "Kola", "cola", "coca cola", "kofola"], ["Sirup", "Sirup", "sirupu"], ["Malinovka", "Limonáda", "limonáda"],
+    ["Káva", "Káva", "kávy", "zrnková káva", "instantná káva"], ["Čaj", "Čaj", "čaje", "čajov", "čaju"], ["Pivo", "Pivo", "pivá", "pív", "piva", "piv"], ["Víno", "Víno", "vína", "vín"], ["Nealko pivo", "Nealko pivo"], ["Sekt", "Sekt", "šampanské"], ["Tonik", "Tonik"]
+  ],
+  "dieta": [
+    ["Plienky", "Plenky", "plienok", "plenek", "pampersky"], ["Vlhčené obrúsky", "Vlhčené ubrousky"], ["Detská výživa", "Dětská výživa", "presnídavka", "ovocná kapsička", "kapsičky"], ["Dojčenské mlieko", "Kojenecké mléko", "sunar", "nutrilon"], ["Detský krém", "Dětský krém"], ["Desiata do školy", "Svačina do školy", "desiata", "svačina"]
+  ],
+  "zvierata": [
+    ["Granule pre psa", "Granule pro psa", "granule"], ["Konzerva pre psa", "Konzerva pro psa"], ["Krmivo pre mačku", "Krmivo pro kočku", "kapsičky pre mačku", "whiskas"], ["Stelivo pre mačku", "Stelivo pro kočku", "stelivo", "podstielka"], ["Maškrty pre psa", "Pamlsky pro psa", "maškrty", "pamlsky"], ["Krmivo pre vtáky", "Krmivo pro ptáky", "slnečnica", "lojové gule"]
+  ],
+  "drogeria": [
+    ["Toaletný papier", "Toaletní papír", "toaleťák"], ["Zubná pasta", "Zubní pasta"], ["Zubná kefka", "Zubní kartáček", "zubné kefky", "zubní kartáčky"], ["Ústna voda", "Ústní voda"], ["Mydlo", "Mýdlo", "tekuté mydlo", "mydla"], ["Šampón", "Šampon", "šampóny"], ["Kondicionér", "Kondicionér"], ["Sprchový gél", "Sprchový gel"], ["Dezodorant", "Deodorant", "antiperspirant"],
+    ["Holiace strojčeky", "Holicí strojky", "žiletky"], ["Krém na ruky", "Krém na ruce"], ["Krém", "Krém", "pleťový krém"], ["Vreckovky", "Kapesníky", "papierové vreckovky", "kapesníčky"], ["Vložky", "Vložky", "hygienické vložky", "slipové vložky"], ["Tampóny", "Tampony"], ["Vatové tyčinky", "Vatové tyčinky"], ["Odličovacie tampóny", "Odličovací tampony", "vata"], ["Náplasti", "Náplasti", "náplasť"],
+    ["Prací prášok", "Prací prášek"], ["Prací gél", "Prací gel", "pracie kapsuly"], ["Aviváž", "Aviváž"], ["Prostriedok na riad", "Prostředek na nádobí", "jar", "saponát"], ["Tablety do umývačky", "Tablety do myčky"], ["Soľ do umývačky", "Sůl do myčky"], ["Čistič WC", "Čistič WC", "domestos", "savo"], ["Čistič na okná", "Čistič na okna"], ["Opaľovací krém", "Opalovací krém"], ["Lieky", "Léky", "paralen", "ibalgin"], ["Vitamíny", "Vitaminy", "vitamín c"]
+  ],
+  "domacnost": [
+    ["Kuchynské utierky", "Kuchyňské utěrky", "papierové utierky", "utierky"], ["Servítky", "Ubrousky", "servítok"], ["Vrecia na odpad", "Pytle na odpadky", "vrecia do koša", "sáčky do koša"], ["Alobal", "Alobal"], ["Papier na pečenie", "Papír na pečení"], ["Potravinová fólia", "Potravinová fólie"], ["Sáčky na desiatu", "Svačinové sáčky", "mikroténové vrecká", "mikroténové sáčky"], ["Špongie na riad", "Houbičky na nádobí", "špongie", "hubky na riad", "houbičky"],
+    ["Žiarovka", "Žárovka", "žiarovky", "žiaroviek"], ["Baterky", "Baterie", "batérie", "bateriek"], ["Sviečky", "Svíčky", "sviečka"], ["Zápalky", "Sirky", "zapaľovač"], ["Lepiaca páska", "Lepicí páska", "izolepa"], ["Lepidlo", "Lepidlo"], ["Zošity", "Sešity", "zošit", "sešit"], ["Perá", "Pera", "pero", "ceruzky", "tužky"], ["Baliaci papier", "Balicí papír"], ["Kvety", "Květiny", "kvetináč"], ["Noviny", "Noviny"]
+  ]
+}

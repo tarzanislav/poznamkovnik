@@ -1,0 +1,494 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Otvorená poznámka: názov, text, fotky a nástroje. Všetko sa ukladá samo. -->
+<script lang="ts">
+  import type { OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
+  import { untrack } from 'svelte'
+  import { jadro, skus } from '../../lib/app.svelte'
+  import { kedy } from '../../lib/cas'
+  import { vymen } from '../../lib/cesta.svelte'
+  import { strazRozpisane } from '../../lib/rozpisane'
+  import { sleduj } from '../../lib/sleduj.svelte'
+  import { oznam, oznamChybu } from '../../lib/toasty.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import { platforma } from '../../platforma'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import type { MenoIkony } from '../../prvky/ikony'
+  import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
+  import Otazka from '../../prvky/Otazka.svelte'
+  import Prazdne from '../../prvky/Prazdne.svelte'
+  import type { Nastroj, StavNastrojov } from './editor/Editor.svelte'
+  import Fotka from './Fotka.svelte'
+  import { pripravFotku } from './fotky'
+  import { nazovZosita } from './logika'
+  import OknoStitkov from './OknoStitkov.svelte'
+
+  let {
+    id: idZAdresy,
+    nova: novaZAdresy,
+    zosity,
+    stitky,
+    dozadu,
+    zmaz,
+  }: {
+    id: string
+    nova: boolean
+    zosity: readonly Zosit[]
+    stitky: readonly Stitok[]
+    dozadu: () => void
+    zmaz: (p: Poznamka) => void
+  } = $props()
+
+  // Komponent patrí jednej poznámke a pri inej vznikne nový. Vlastnosti sa však pri odchode už čítajú
+  // z novej adresy, preto si id odložíme – inak by sa pri zatváraní pracovalo s cudzou poznámkou.
+  // svelte-ignore state_referenced_locally
+  const id = idZAdresy
+  // svelte-ignore state_referenced_locally
+  const nova = novaZAdresy
+
+  // Poznámka môže byť moja alebo rodinná.
+  const priestory = sleduj(() => jadro().priestory)
+  const moja = sleduj<Poznamka | undefined>(() => priestory.hodnota?.[0]?.poznamky.jedna(id))
+  const ina = sleduj<Poznamka | undefined>(() => priestory.hodnota?.[1]?.poznamky.jedna(id))
+  const poznamka = $derived(moja.hodnota ?? ina.hodnota)
+  const hladaSa = $derived(!poznamka && !(moja.nacitane && ina.nacitane))
+  const kde = $derived<Poznamky | undefined>(poznamka ? jadro().priestor(poznamka.priestor)?.poznamky : undefined)
+  const rodina = sleduj(() => jadro().rodina.priestor)
+  const jeRodinna = $derived(!!poznamka && poznamka.priestor === rodina.hodnota?.info.hodnota().id)
+
+  let otvorena = $state.raw<OtvorenaPoznamka>()
+  let chybaOtvorenia = $state(false)
+  let lenCitanie = $state(false)
+  let nastroje = $state.raw<StavNastrojov>()
+  let editor = $state<{ pouzi: (n: Nastroj) => void; zaostri: () => void }>()
+  let oknoStitkov = $state(false)
+  let fotkaNaZmazanie = $state<string>()
+  let vyberFotky: HTMLInputElement
+  let poleNazvu = $state<HTMLTextAreaElement>()
+
+  const cakajuce = sleduj(() => otvorena?.cakajuceZmeny)
+  // Editor je najväčšia časť aplikácie, preto sa sťahuje až pri prvej poznámke.
+  const modulEditora = import('./editor/Editor.svelte')
+
+  // ── otvorenie a zatvorenie ──
+  const zije = $derived(!!poznamka && poznamka.zmazane === undefined)
+  $effect(() => {
+    const kniha = zije ? untrack(() => kde) : undefined
+    if (!kniha) return
+    let plati = true
+    let moje: OtvorenaPoznamka | undefined
+    chybaOtvorenia = false
+    kniha.otvor(id).then(
+      (o) => {
+        if (!plati) return void o.zatvor()
+        moje = o
+        otvorena = o
+      },
+      () => plati && (chybaOtvorenia = true),
+    )
+    return () => {
+      plati = false
+      otvorena = undefined
+      void moje?.zatvor().catch(() => {})
+    }
+  })
+
+  // ── názov ──
+  let nazov = $state('')
+  let zmeneny = false
+  let casovac: ReturnType<typeof setTimeout> | undefined
+  $effect(() => {
+    const zJadra = poznamka?.nazov ?? ''
+    if (!zmeneny) nazov = zJadra
+  })
+  async function ulozNazov() {
+    clearTimeout(casovac)
+    if (!zmeneny || !kde) return
+    zmeneny = false
+    const co = nazov.replace(/\s*\n\s*/g, ' ').trim()
+    if (co !== poznamka?.nazov) await kde.uprav(id, { nazov: co })
+  }
+  function pisanyNazov() {
+    zmeneny = true
+    clearTimeout(casovac)
+    casovac = setTimeout(() => void skus(ulozNazov), 500)
+  }
+
+  // Pred obnovou stránky a pri odchode sa dopíše názov; text ukladá jadro pri každej zmene.
+  $effect(() => strazRozpisane(ulozNazov))
+  $effect(() => () => {
+    void skus(ulozNazov)
+    const p = untrack(() => poznamka)
+    const kniha = untrack(() => kde)
+    // Nová poznámka, do ktorej nič nepribudlo, po sebe nenechá prázdny riadok.
+    if (nova && p && kniha && !p.zmazane && !nazov.trim() && p.prilohy.length === 0) {
+      void kniha.text(id).then((t) => (t.trim() ? undefined : kniha.zmaz(id))).catch(() => {})
+    }
+  })
+
+  let zaostrene = false
+  $effect(() => {
+    if (!nova || !editor || !nastroje || zaostrene) return
+    zaostrene = true
+    editor.zaostri()
+  })
+
+  // ── úkony ──
+  async function posli() {
+    if (!poznamka || !kde) return
+    const text = [poznamka.nazov, await kde.text(id)].filter(Boolean).join('\n\n')
+    const v = await platforma.zdielaj({ nazov: poznamka.nazov, text })
+    if (v === 'nejde') await kopiruj()
+  }
+  async function kopiruj() {
+    if (!poznamka || !kde) return
+    const text = [poznamka.nazov, await kde.text(id)].filter(Boolean).join('\n\n')
+    if ((await platforma.skopiruj(text)) === 'hotovo') oznam(txt().spolocne.skopirovane)
+    else oznamChybu()
+  }
+  async function presun() {
+    const ciel = jeRodinna ? jadro().sukromny : rodina.hodnota
+    if (!ciel || !kde) return
+    await skus(ulozNazov)
+    const doRodiny = !jeRodinna
+    const noveId = await skus(() => kde!.presun(id, { priestor: ciel.info.hodnota().id }))
+    if (!noveId) return
+    vymen('poznamky', noveId)
+    oznam(doRodiny ? txt().editor.doRodinyHotovo : txt().editor.zRodinyHotovo)
+  }
+  async function pridajFotku(e: Event) {
+    const pole = e.currentTarget as HTMLInputElement
+    const subor = pole.files?.[0]
+    pole.value = ''
+    if (!subor || !poznamka) return
+    const vlastnik = { priestor: poznamka.priestor, okruh: poznamka.okruh, druh: 'poznamka', id } as const
+    let f: Awaited<ReturnType<typeof pripravFotku>>
+    try {
+      f = await pripravFotku(subor)
+    } catch {
+      return oznamChybu(txt().editor.fotkaVelka)
+    }
+    // Kde je fotka uložená, hovorí stály text pod ňou.
+    await skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, vlastnik, { sirka: f.sirka, vyska: f.vyska }))
+  }
+
+  const menu = $derived.by((): readonly PolozkaMenu[] => {
+    if (!poznamka) return []
+    const p = poznamka
+    const t = txt().editor
+    const v: PolozkaMenu[] = [{ text: t.fotka, ikona: 'fotka', akcia: () => vyberFotky.click() }]
+    if (rodina.hodnota && jadro().sukromny) v.push({ text: jeRodinna ? t.zRodiny : t.doRodiny, ikona: jeRodinna ? 'zamok' : 'rodina', akcia: () => void presun() })
+    if (platforma.vieZdielat) v.push({ text: t.zdielat, ikona: 'zdielat', akcia: () => void posli() })
+    v.push({ text: t.kopirovat, ikona: 'poznamky', akcia: () => void kopiruj() })
+    v.push({ text: txt().spolocne.zmazat, ikona: 'kos', nebezpecne: true, akcia: () => zmaz(p) })
+    return v
+  })
+
+  const zositPoznamky = $derived(zosity.find((z) => z.id === poznamka?.zosit))
+  const stitkyPoznamky = $derived(stitky.filter((s) => poznamka?.stitky.includes(s.id)))
+  /** Štítky sa zakladajú v tom istom priestore ako poznámka. */
+  const stitkyPriestoru = $derived(stitky.filter((s) => s.priestor === poznamka?.priestor))
+
+  const lista = $derived.by((): readonly { id: Nastroj; ikona: MenoIkony; text: string; zapnute?: boolean; vypnute?: boolean }[] => {
+    const s = nastroje
+    const t = txt().editor
+    if (!s) return []
+    return [
+      { id: 'krokSpat', ikona: 'krokSpat', text: t.krokSpat, vypnute: !s.krokSpat },
+      { id: 'uloha', ikona: 'ulohy', text: t.ulohy, zapnute: s.druh === 'uloha' },
+      { id: 'bod', ikona: 'odrazky', text: t.odrazky, zapnute: s.druh === 'bod' },
+      { id: 'cislo', ikona: 'cisla', text: t.cisla, zapnute: s.druh === 'cislo' },
+      { id: 'nadpis', ikona: 'nadpis', text: t.nadpis, zapnute: s.druh === 'nadpis' },
+      { id: 'tucne', ikona: 'tucne', text: t.tucne, zapnute: s.tucne },
+      { id: 'kurziva', ikona: 'kurziva', text: t.kurziva, zapnute: s.kurziva },
+      ...(s.vZozname
+        ? [
+            { id: 'predsadit' as const, ikona: 'predsadit' as const, text: t.predsadit },
+            { id: 'odsadit' as const, ikona: 'odsadit' as const, text: t.odsadit },
+          ]
+        : []),
+      { id: 'krokZnova', ikona: 'krokZnova', text: t.krokZnova, vypnute: !s.krokZnova },
+    ]
+  })
+</script>
+
+<div class="detail">
+  <header class="horna">
+    <button class="tl-ikona dozadu" aria-label={txt().spolocne.spat} onclick={dozadu}><Ikona meno="dozadu" /></button>
+    {#if poznamka}
+      <button class="zaradenie" onclick={() => (oknoStitkov = true)}>
+        <Ikona meno="zosit" velkost={20} />
+        <span>{[zositPoznamky ? nazovZosita(zositPoznamky, txt()) : txt().poznamky.bezZosita, ...stitkyPoznamky.map((s) => s.nazov)].join(', ')}</span>
+      </button>
+      <button
+        class="tl-ikona pripnut"
+        aria-pressed={!!poznamka.pripnuta}
+        aria-label={poznamka.pripnuta ? txt().editor.odopnut : txt().editor.pripnut}
+        onclick={() => skus(() => kde!.uprav(id, { pripnuta: !poznamka.pripnuta }))}><Ikona meno={poznamka.pripnuta ? 'pripnute' : 'pripnut'} /></button
+      >
+      <Menu popis={txt().spolocne.viac} polozky={menu} />
+    {/if}
+  </header>
+
+  {#if poznamka && zije}
+    <div class="papier">
+      <div class="harok">
+        {#if lenCitanie}<p class="oznam"><Ikona meno="info" velkost={22} />{txt().editor.lenNaCitanie}</p>{/if}
+        <textarea
+          class="nazov"
+          rows="1"
+          bind:this={poleNazvu}
+          bind:value={nazov}
+          placeholder={txt().editor.nazov}
+          aria-label={txt().editor.nazov}
+          readonly={lenCitanie}
+          maxlength="300"
+          enterkeyhint="next"
+          oninput={pisanyNazov}
+          onblur={() => skus(ulozNazov)}
+          onkeydown={(e) => {
+            if (e.key === 'Enter' && !e.isComposing) {
+              e.preventDefault()
+              editor?.zaostri()
+            }
+          }}></textarea>
+        <p class="upravene male">
+          {#if jeRodinna}<Ikona meno="rodina" velkost={17} />{poznamka.okruh === 'dospeli' ? txt().poznamky.lenDospeli : txt().poznamky.rodinne}.{/if}
+          {txt().editor.upravene(kedy(poznamka.upravene, Date.now(), txt()))}
+        </p>
+
+        {#if poznamka.prilohy.length > 0}
+          <div class="fotky">
+            {#each poznamka.prilohy as f (f)}<Fotka id={f} mozeZmazat={!lenCitanie} zmaz={() => (fotkaNaZmazanie = f)} />{/each}
+            <p class="male tlmene"><Ikona meno="info" velkost={18} />{txt().editor.fotkaLenTu}</p>
+          </div>
+        {/if}
+
+        {#if chybaOtvorenia}
+          <p class="oznam">{txt().editor.neotvorilaSa}</p>
+        {:else if otvorena}
+          {#await modulEditora then { default: Editor }}
+            {#key otvorena}
+              <Editor bind:this={editor} {otvorena} nastroje={(s) => (nastroje = s)} lenCitanie={(a) => (lenCitanie = a)} />
+            {/key}
+          {/await}
+        {:else}
+          <p class="otvara tlmene" aria-live="polite">{txt().editor.otvaraSa}</p>
+        {/if}
+      </div>
+    </div>
+
+    {#if (cakajuce.hodnota ?? 0) > 0}
+      <button class="cakajuce" onclick={() => otvorena?.pouziCakajuce()}>{txt().editor.cakajuce(cakajuce.hodnota ?? 0)}<b>{txt().editor.ukazat}</b></button>
+    {/if}
+
+    {#if !lenCitanie && lista.length > 0}
+      <div class="nastroje" role="toolbar" aria-label={txt().editor.nastroje}>
+        {#each lista as n (n.id)}
+          <button
+            class="tl-ikona"
+            aria-label={n.text}
+            title={n.text}
+            aria-pressed={n.zapnute}
+            disabled={n.vypnute}
+            onpointerdown={(e) => e.preventDefault()}
+            onclick={() => editor?.pouzi(n.id)}><Ikona meno={n.ikona} /></button
+          >
+        {/each}
+      </div>
+    {/if}
+  {:else if !hladaSa}
+    <Prazdne nadpis={txt().editor.niet}><button class="tl" onclick={dozadu}>{txt().spolocne.spat}</button></Prazdne>
+  {/if}
+</div>
+
+<input class="len-citacka" type="file" accept="image/*" tabindex="-1" aria-hidden="true" bind:this={vyberFotky} onchange={pridajFotku} />
+
+{#if oknoStitkov && poznamka && kde}
+  <OknoStitkov {poznamka} {kde} {zosity} stitky={stitkyPriestoru} zavri={() => (oknoStitkov = false)} />
+{/if}
+{#if fotkaNaZmazanie}
+  {@const f = fotkaNaZmazanie}
+  <Otazka
+    nadpis={txt().editor.zmazatFotkuOtazka}
+    text={txt().editor.zmazatFotkuText}
+    tlacidlo={txt().editor.zmazatFotku}
+    zavri={() => (fotkaNaZmazanie = undefined)}
+    ano={() => void skus(() => jadro().prilohy.zmaz(f))}
+  />
+{/if}
+
+<style>
+  .detail {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--papier);
+  }
+  .horna {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: calc(var(--hore) + 6px) calc(6px + var(--vpravo)) 6px calc(6px + var(--vlavo));
+  }
+  .zaradenie {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: var(--dotyk);
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--r-ovladac);
+    background: none;
+    color: var(--text-2);
+    font-size: var(--p-2);
+    font-weight: 550;
+    text-align: left;
+  }
+  .zaradenie:hover {
+    background: var(--papier-2);
+  }
+  .zaradenie span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pripnut[aria-pressed='true'] {
+    color: var(--pero);
+  }
+  .papier {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .harok {
+    display: flex;
+    flex-direction: column;
+    --okraj: 48px;
+    min-height: 100%;
+    padding-top: var(--m-2);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .nazov {
+    display: block;
+    field-sizing: content;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-2));
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--text);
+    font-size: 1.72rem;
+    font-weight: 640;
+    line-height: 1.2;
+    letter-spacing: -0.018em;
+    resize: none;
+  }
+  .nazov::placeholder {
+    color: var(--text-3);
+    opacity: 1;
+  }
+  .upravene {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: var(--m-3);
+    padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-2));
+    color: var(--text-3);
+  }
+  .fotky {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-2));
+  }
+  .fotky > p {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .oznam,
+  .otvara {
+    margin: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-2));
+  }
+  .oznam {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--papier-2);
+    font-size: var(--p-2);
+  }
+  .cakajuce {
+    position: absolute;
+    bottom: calc(66px + var(--dole));
+    left: 50%;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: var(--dotyk);
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--papier);
+    box-shadow: var(--tien-2);
+    font-size: var(--p-2);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+  .nastroje {
+    display: flex;
+    gap: 2px;
+    padding: 4px 8px calc(4px + var(--dole));
+    overflow-x: auto;
+    border-top: 1px solid var(--linka);
+    scrollbar-width: none;
+  }
+  .nastroje .tl-ikona[aria-pressed='true'] {
+    background: var(--pero-jemne);
+    color: var(--pero);
+  }
+
+  @media (max-width: 899px) {
+    :global([data-klavesnica]) .nastroje {
+      padding-bottom: 4px;
+    }
+  }
+  @media (min-width: 900px) {
+    .detail {
+      overflow: hidden;
+      border-radius: var(--r-harok);
+      box-shadow: var(--tien-1);
+    }
+    .dozadu {
+      display: none;
+    }
+    .horna {
+      padding: 6px 10px 6px calc(var(--okraj) + 2px);
+      border-bottom: 0;
+    }
+    .harok {
+      --okraj: 76px;
+      max-width: 860px;
+      padding-top: var(--m-3);
+    }
+    .nastroje {
+      order: -1;
+      padding: 0 8px 6px calc(76px + 4px);
+      border-top: 0;
+      border-bottom: 1px solid var(--linka);
+    }
+    .horna {
+      order: -2;
+      padding-left: calc(76px + 2px);
+    }
+  }
+</style>

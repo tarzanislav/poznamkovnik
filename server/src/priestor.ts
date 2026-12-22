@@ -1,0 +1,910 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// Jeden priestor (0002 §8.1): rady obálok, reťaz členstva, balíky kľúčov, náhrobky a spojenia.
+//
+// Pravidlá, na ktorých stojí, že sa nič nestratí:
+//  1. Správy sa spracúvajú po jednej (`vRade`), lebo overenie podpisu je asynchrónne a objekt by
+//     medzitým začal ďalšiu. Poradie správ jedného spojenia aj medzi spojeniami tak ostáva.
+//  2. Najprv sa overia podpisy, potom sa v jednom `transactionSync` skontroluje epocha, pridelí `por`
+//     a zapíše. Medzi kontrolou a zápisom nie je žiadne `await`.
+//  3. `prijate` sa posiela až po zápise; Cloudflare odchádzajúcu správu zdrží, kým zápis nie je trvalý.
+//  4. Do záznamov (logov) sa nezapisuje nič.
+import { DurableObject } from 'cloudflare:workers'
+import {
+  type Bajty, type BalikKluca, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
+  dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, type IdHex, kodujSpravuServera,
+  LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type PlnaObalka, PING, PONG, PRAZDNA_RETAZ, rovnakeBajty, type RolaClena,
+  type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
+  VERZIA_PROTOKOLU, type VysledokObalky, ZATVORENIE, zHex,
+} from '@poznamkovnik/protokol'
+import { najblizsiaPolnoc, teraz } from './hodiny'
+import { idClena, idSukromneho, idZariadenia, overKartu, overOsvedcenie, overPodpis, overZaznam, sha256 } from './overenie'
+import { nastavenie, objektBrana, type Prostredie } from './prostredie'
+
+/** Príloha spojenia; prežije uspanie objektu (0002 §8.2). Zatvorené spojenie má prílohu `null`. */
+type Spojenie =
+  | { readonly stav: 'vyzva'; readonly nonce: Uint8Array; readonly od: number; readonly adresa: string }
+  | Prihlasene
+interface Prihlasene {
+  readonly stav: 'prihlasene'
+  readonly zariadenie: IdHex
+  readonly clen: IdHex
+  readonly identitaPk: Bajty
+  readonly rola: RolaClena
+  readonly zarPodpisPk: Bajty
+}
+
+type Sprava<T extends SpravaKlienta['typ']> = Extract<SpravaKlienta, { typ: T }>
+type Chyba = Omit<Extract<SpravaServera, { typ: 'chyba' }>, 'typ'>
+interface PrijataObalka {
+  readonly obalka: PlnaObalka
+  readonly bajty: Bajty
+  readonly stopa: Bajty
+}
+type Posudena = PrijataObalka | { readonly dok: IdHex | null; readonly kod: 'nespravne' | 'plny' }
+
+/** Bajty sa do SQL zapisujú ako `Uint8Array`, čítajú sa ako `ArrayBuffer`. */
+type Hodnota = SqlStorageValue | Bajty
+
+const MB = 1_000_000
+const KVOTA_ZMIEN = { sukromny: 5 * MB, rodinaNaUcet: 10 * MB }
+const KVOTA_PRILOH = { sukromny: 10 * MB, rodinaNaUcet: 20 * MB }
+/** Po toľkých zapísaných riadkoch sa počet ohlási bráne (0002 §9). */
+const RIADKOV_NA_HLASENIE = 200
+const SPOJENI_NAJVIAC = 100
+const ZARIADENI_NA_UCET = 100
+const SPOJENI_ZA_HODINU = 30
+const SPOJENI_ZA_DEN = 200
+const HODINA = 3_600_000
+/** Zmestí sa doň aj obnova rodiny s tisícmi zmien členstva; veľké rámce neznámeho sa ani nerozoberajú. */
+const RAMEC_PRED_PRIHLASENIM = 1_100_000
+/** Ako dlho smie spojenie mlčať medzi výzvou a prihlásením. */
+const CAKANIE_NA_AHOJ = 60_000
+
+const TABULKY = [
+  'CREATE TABLE meta(k TEXT PRIMARY KEY, v) WITHOUT ROWID',
+  'CREATE TABLE zmeny_0(por INTEGER PRIMARY KEY, dok BLOB NOT NULL, druh INTEGER NOT NULL, stopa BLOB NOT NULL, data BLOB NOT NULL)',
+  'CREATE TABLE zmeny_1(por INTEGER PRIMARY KEY, dok BLOB NOT NULL, druh INTEGER NOT NULL, stopa BLOB NOT NULL, data BLOB NOT NULL)',
+  'CREATE TABLE clenstvo(n INTEGER PRIMARY KEY, data BLOB NOT NULL)',
+  'CREATE TABLE kluce(okruh INTEGER, epocha INTEGER, pre TEXT, data BLOB NOT NULL, PRIMARY KEY(okruh, epocha, pre)) WITHOUT ROWID',
+  'CREATE TABLE nahrobky(okruh INTEGER, dok BLOB, zmazat_po INTEGER NOT NULL, hotovo INTEGER NOT NULL, prilohy TEXT NOT NULL, PRIMARY KEY(okruh, dok)) WITHOUT ROWID',
+  'CREATE TABLE zablokovane(clen TEXT, zariadenie TEXT, vyrok BLOB NOT NULL, PRIMARY KEY(clen, zariadenie)) WITHOUT ROWID',
+  'CREATE TABLE zariadenia(clen TEXT, zariadenie TEXT, naposledy INTEGER NOT NULL, PRIMARY KEY(clen, zariadenie)) WITHOUT ROWID',
+] as const
+
+export class Priestor extends DurableObject<Prostredie> {
+  /** Nastavenia priestoru z tabuľky `meta`; prázdne, kým priestor neexistuje. */
+  private meta = new Map<string, Hodnota>()
+  private rada: Promise<unknown> = Promise.resolve()
+  private retaz: StavRetaze | undefined
+  /** Zapísané riadky, ktoré nie sú obálkami; obálky sa počítajú z `por` (0002 §9). */
+  private ineRiadky = 0
+  private readonly minuta = new Map<IdHex, { od: number; pocet: number }>()
+  private readonly spojenia = new Map<IdHex, number[]>()
+
+  constructor(ctx: DurableObjectState, env: Prostredie) {
+    super(ctx, env)
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG))
+    this.nacitajMeta()
+  }
+
+  private nacitajMeta(): void {
+    this.meta.clear()
+    const sql = this.ctx.storage.sql
+    const je = sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'").toArray().length > 0
+    if (je) for (const r of sql.exec<{ k: string; v: SqlStorageValue }>('SELECT k, v FROM meta')) this.meta.set(r.k, r.v)
+  }
+
+  // ───────────── Spojenie ─────────────
+
+  override fetch(request: Request): Response {
+    const [klient, server] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket]
+    const odpoved = new Response(null, { status: 101, webSocket: klient })
+    const vyrok = this.vyrok()
+    if (vyrok) {
+      server.accept()
+      this.odmietni(server, { kod: 'zmazany_priestor', vyrok }, ZATVORENIE.zmazanyPriestor)
+      return odpoved
+    }
+    const cas = teraz()
+    const otvorene = this.ctx.getWebSockets().filter((ws) => priloha(ws) !== null)
+    for (const ws of otvorene) {
+      const s = priloha(ws)
+      if (s?.stav === 'vyzva' && s.od + CAKANIE_NA_AHOJ < cas) this.zavri(ws, ZATVORENIE.neprihlasene)
+    }
+    if (otvorene.length >= SPOJENI_NAJVIAC) {
+      server.accept()
+      this.odmietni(server, { kod: 'pomalsie', skus_po: cas + CAKANIE_NA_AHOJ }, ZATVORENIE.chyba)
+      return odpoved
+    }
+    this.ctx.acceptWebSocket(server)
+    const nonce = crypto.getRandomValues(new Uint8Array(32))
+    const generacia = this.generacia()
+    server.serializeAttachment({
+      stav: 'vyzva', nonce, od: cas,
+      // Adresu treba len na strop zakladania; pri existujúcom priestore sa nedrží.
+      adresa: generacia === null ? (request.headers.get('x-adresa') ?? '') : '',
+    } satisfies Spojenie)
+    posliSpravu(server, {
+      typ: 'vyzva', nonce, generacia, cas_servera: cas, protokol_min: VERZIA_PROTOKOLU, protokol_max: VERZIA_PROTOKOLU,
+      aplikacia_min: this.env.APLIKACIA_MIN,
+    })
+    return odpoved
+  }
+
+  override webSocketMessage(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
+    return this.vRade(async () => {
+      try {
+        await this.spracuj(ws, data)
+      } catch (e) {
+        this.zlyhanie(ws, e)
+      }
+      await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
+    })
+  }
+
+  override webSocketClose(ws: WebSocket): Promise<void> {
+    // Bez vlastného `close` by spojenie ostalo napoly otvorené a klient by čakal na jeho koniec.
+    this.zavri(ws, ZATVORENIE.odchod)
+    return this.vRade(() => this.poslednyOdisiel())
+  }
+  override webSocketError(ws: WebSocket): Promise<void> {
+    this.zavri(ws, ZATVORENIE.odchod)
+    return this.vRade(() => this.poslednyOdisiel())
+  }
+  private async poslednyOdisiel(): Promise<void> {
+    if (this.prihlasene().length === 0) await this.ohlasRiadky(RIADKOV_NA_HLASENIE / 4)
+  }
+
+  private vRade(uloha: () => Promise<void>): Promise<void> {
+    const beh = this.rada.then(uloha)
+    this.rada = beh.catch(() => undefined)
+    return beh
+  }
+
+  /** Nečakaná chyba. Klient bez `prijate` pošle dokument znova, preto sa nič nestratí. */
+  private zlyhanie(ws: WebSocket, e: unknown): void {
+    // Transakcia sa vrátila, stav v pamäti nemusí sedieť s úložiskom: načíta sa znova.
+    this.retaz = undefined
+    this.budik = undefined
+    this.nacitajMeta()
+    if (jeVycerpanyLimit(e)) {
+      posliSpravu(ws, { typ: 'chyba', kod: 'preplnene', skus_po: najblizsiaPolnoc(teraz()) })
+      return
+    }
+    this.zavri(ws, ZATVORENIE.chyba)
+  }
+
+  private async spracuj(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
+    const spojenie = priloha(ws)
+    if (!spojenie) return
+    let sprava: SpravaKlienta
+    try {
+      if (typeof data === 'string') throw new ChybaProtokolu('poskodene', 'textový rámec')
+      if (spojenie.stav === 'vyzva' && data.byteLength > RAMEC_PRED_PRIHLASENIM) throw new ChybaProtokolu('velke', 'správa')
+      sprava = dekodujSpravuKlienta(new Uint8Array(data))
+    } catch (e) {
+      if (!(e instanceof ChybaProtokolu)) throw e
+      // Neznámy typ môže poslať novšia aplikácia; spojenie ostáva (0002 §7).
+      if (spojenie.stav === 'prihlasene') posliSpravu(ws, { typ: 'chyba', kod: 'nespravne' })
+      else this.odmietni(ws, { kod: 'nespravne' }, ZATVORENIE.neprihlasene)
+      return
+    }
+    try {
+      if (spojenie.stav === 'vyzva') {
+        if (sprava.typ === 'ahoj') await this.ahoj(ws, spojenie.nonce, sprava)
+        else if (sprava.typ === 'zaloz') await this.zaloz(ws, spojenie.nonce, spojenie.adresa, sprava)
+        else this.odmietni(ws, { kod: 'nespravne', na: sprava.typ }, ZATVORENIE.neprihlasene)
+        return
+      }
+      const chyba = await this.riad(ws, spojenie, sprava)
+      if (chyba) posliSpravu(ws, { typ: 'chyba', na: sprava.typ, ...chyba })
+    } catch (e) {
+      // Chybný záznam, balík alebo výrok vnútri inak správnej správy.
+      if (!(e instanceof ChybaProtokolu)) throw e
+      if (spojenie.stav === 'vyzva') this.odmietni(ws, { kod: 'nespravne', na: sprava.typ }, ZATVORENIE.neprihlasene)
+      else posliSpravu(ws, { typ: 'chyba', kod: 'nespravne', na: sprava.typ })
+    }
+  }
+
+  private riad(ws: WebSocket, ja: Prihlasene, s: SpravaKlienta): Promise<Chyba | undefined> | Chyba | undefined {
+    switch (s.typ) {
+      case 'posli': return this.posli(ws, ja, s)
+      case 'daj': return this.daj(ws, ja, s)
+      case 'clenstvo': return this.clenstvo(s)
+      case 'daj_clenstvo': return this.dajClenstvo(ws, s)
+      case 'epocha': return this.epocha(ja, s)
+      case 'odovzdaj_okruh': return this.odovzdajOkruh(ws, ja, s)
+      case 'daj_kluce': return this.dajKluce(ws, ja, s)
+      case 'zablokuj': return this.zablokuj(ws, ja, s)
+      case 'zmaz_priestor': return this.zmazPriestor(s)
+      // Prílohy server zatiaľ neprijíma (0002 §8.4).
+      case 'zmaz_prilohu': return { kod: 'bez_prava' }
+      case 'ahoj':
+      case 'zaloz': return { kod: 'nespravne' }
+    }
+  }
+
+  // ───────────── Prihlásenie a založenie ─────────────
+
+  private async ahoj(ws: WebSocket, nonce: Uint8Array, s: Sprava<'ahoj'>): Promise<void> {
+    if (!this.podporovana(ws, s)) return
+    const o = await overOsvedcenie(s.osvedcenie)
+    if (!o || !(await overPodpis(o.zarPodpisPk, textAhoj(this.id(), nonce), new Uint8Array(s.podpis)))) {
+      return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
+    }
+    const clen = await idClena(o.identitaPk)
+    const zariadenie = await idZariadenia(o.zarPodpisPk)
+    let rola: RolaClena | undefined
+    if (this.druh() === 'sukromny') rola = (await idSukromneho(o.identitaPk)) === this.id() ? 'hlavny' : undefined
+    else if (this.druh() === 'rodina') rola = (await this.nacitajRetaz()).clenovia.get(clen)?.rola
+    if (!rola) {
+      const dokaz = this.retazPoOdobratie(clen)
+      if (dokaz) posliSpravu(ws, { typ: 'zaznamy', od: 0, zaznamy: dokaz })
+      return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
+    }
+    this.prihlas(ws, { stav: 'prihlasene', zariadenie, clen, identitaPk: o.identitaPk, rola, zarPodpisPk: o.zarPodpisPk })
+  }
+
+  private async zaloz(ws: WebSocket, nonce: Uint8Array, adresa: string, s: Sprava<'zaloz'>): Promise<void> {
+    if (!this.podporovana(ws, s)) return
+    const odmietni = (chyba: Chyba): void => this.odmietni(ws, { ...chyba, na: 'zaloz' }, ZATVORENIE.neprihlasene)
+    // Id súkromného priestoru je odvodené z identity, takže rodina s rovnakým Id môže byť len podvrhnutá:
+    // člen rodiny pozná identitu iného člena a mohol by mu priestor vopred obsadiť. Pravý vlastník má prednosť.
+    const podvrh = s.druh === 'sukromny' && this.druh() === 'rodina'
+    if (this.generacia() !== null && !podvrh) return odmietni({ kod: 'existuje' })
+    const [karta, o] = await Promise.all([overKartu(s.karta), overOsvedcenie(s.osvedcenie)])
+    if (!karta || !o) return odmietni({ kod: 'bez_prava' })
+    const zaznamy = s.zaznamy.map((z) => new Uint8Array(z))
+    const clen = await idClena(o.identitaPk)
+
+    let retaz: StavRetaze = PRAZDNA_RETAZ
+    let rola: RolaClena | undefined
+    if (s.druh === 'sukromny') {
+      const moj = zaznamy.length === 0 && rovnakeBajty(karta.identitaPk, o.identitaPk)
+      if (moj && (await idSukromneho(o.identitaPk)) === this.id()) rola = 'hlavny'
+    } else {
+      for (const z of zaznamy) {
+        const v = await overZaznam(retaz, this.id(), z)
+        if ('chyba' in v) return odmietni({ kod: 'bez_prava' })
+        retaz = v.stav
+      }
+      rola = retaz.clenovia.get(clen)?.rola
+      // Karta v správe je karta zakladateľa, teda zo záznamu 0.
+      if (!zaznamy[0] || !(await this.jeKartaZakladatela(zaznamy[0], s.karta))) rola = undefined
+      // Dieťa a spoločné zariadenie priestor znova nezakladajú (0002 §11).
+      if (rola === 'dieta' || rola === 'zariadenie') rola = undefined
+    }
+    const text = textZaloz(this.id(), nonce, s.druh, s.karta, s.druh === 'sukromny' ? NULOVA_HLAVA : retaz.hlava)
+    if (!rola || !(await overPodpis(o.zarPodpisPk, text, new Uint8Array(s.podpis)))) return odmietni({ kod: 'bez_prava' })
+
+    const smie = await objektBrana(this.env).novyPriestor(s.druh, adresa)
+    if (!smie.ok) return odmietni(smie.kod === 'plny' ? { kod: 'plny' } : { kod: 'pomalsie', skus_po: smie.skus_po })
+
+    const epocha = s.druh === 'sukromny' || zaznamy.length === 1 ? 0 : null
+    this.ctx.storage.transactionSync(() => {
+      if (podvrh) this.zhodTabulky()
+      for (const t of TABULKY) this.sql(t)
+      this.nastav('druh', s.druh)
+      this.nastav('generacia', naHex(crypto.getRandomValues(new Uint8Array(16))))
+      // Reťaz s viacerými záznamami znamená obnovu po strate servera: epochu nastaví až hlavný účet (0002 §11).
+      if (epocha !== null) for (const okruh of okruhyDruhu(s.druh)) this.nastav(`epocha_${okruh}`, epocha)
+      zaznamy.forEach((z, n) => this.sql('INSERT INTO clenstvo VALUES(?, ?)', n, z))
+    })
+    this.retaz = s.druh === 'rodina' ? retaz : undefined
+    // Kto bol prihlásený do podvrhnutej rodiny, nesmie ostať prihlásený v súkromnom priestore obete.
+    if (podvrh) for (const [cudzie] of this.prihlasene()) this.zavri(cudzie, ZATVORENIE.zmenaClenstva)
+    this.prihlas(ws, { stav: 'prihlasene', zariadenie: await idZariadenia(o.zarPodpisPk), clen, identitaPk: o.identitaPk, rola, zarPodpisPk: o.zarPodpisPk })
+  }
+
+  private async jeKartaZakladatela(zaznam0: Bajty, karta: Uint8Array): Promise<boolean> {
+    const v = await overZaznam(PRAZDNA_RETAZ, this.id(), zaznam0)
+    return 'stav' in v && [...v.stav.clenovia.values()].every((c) => rovnakeBajty(c.karta, karta))
+  }
+
+  /**
+   * Odobratý člen dostane reťaz po záznam, ktorý ho odobral, a nič novšie. Bez tohto dôkazu by jeho
+   * zariadenie nerozoznalo odobratie od klamúceho servera (0003 §1, §7.1).
+   */
+  private retazPoOdobratie(clen: IdHex): Bajty[] | undefined {
+    if (this.druh() !== 'rodina') return undefined
+    const zaznamy = this.sql<{ data: ArrayBuffer }>('SELECT data FROM clenstvo ORDER BY n LIMIT ?', LIMITY.zaznamovVSprave)
+      .map((r) => new Uint8Array(r.data))
+    const n = zaznamy.findLastIndex((z) => {
+      const { ukon, clen: koho } = dekodujZaznam(z)
+      return ukon === 'odober' && koho === clen
+    })
+    return n < 0 ? undefined : zaznamy.slice(0, n + 1)
+  }
+
+  private podporovana(ws: WebSocket, s: { protokol: number; aplikacia: string }): boolean {
+    if (s.protokol !== VERZIA_PROTOKOLU) {
+      this.odmietni(ws, { kod: 'stary_protokol' }, ZATVORENIE.neprihlasene)
+      return false
+    }
+    if (jeStarsia(s.aplikacia, this.env.APLIKACIA_MIN)) {
+      this.odmietni(ws, { kod: 'stara_aplikacia' }, ZATVORENIE.neprihlasene)
+      return false
+    }
+    return true
+  }
+
+  /** Spoločný koniec `ahoj` a `zaloz`. Bez čakania, aby sa medzi kontrolou a odpoveďou nič nezmenilo. */
+  private prihlas(ws: WebSocket, ja: Prihlasene): void {
+    const vyrok = this.sql<{ vyrok: ArrayBuffer }>(
+      'SELECT vyrok FROM zablokovane WHERE clen = ? AND zariadenie = ?', ja.clen, ja.zariadenie,
+    )[0]?.vyrok
+    if (vyrok) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok: new Uint8Array(vyrok) }, ZATVORENIE.zablokovane)
+    const skusPo = this.priCastoSpojenia(ja.zariadenie)
+    if (skusPo) return this.odmietni(ws, { kod: 'pomalsie', na: 'ahoj', skus_po: skusPo }, ZATVORENIE.chyba)
+
+    ws.serializeAttachment(ja satisfies Spojenie)
+    this.zapisZariadenie(ws, ja)
+    this.zabezpecZmazanie()
+
+    const rodina = this.druh() === 'rodina'
+    const okruhy = okruhyDruhu(this.druh()).filter((o) => maPravoNaOkruh(ja.rola, o))
+    posliSpravu(ws, {
+      typ: 'vitaj',
+      generacia: this.generacia() ?? '',
+      rola: ja.rola,
+      clenstvo_n: rodina ? (this.sql<{ n: number }>('SELECT max(n) AS n FROM clenstvo')[0]?.n ?? null) : null,
+      okruhy: okruhy.map((okruh) => ({ okruh, por_max: this.porMax(okruh), epocha: this.epochaOkruhu(okruh) })),
+      prilohy: false,
+      kvoty: this.kvoty(),
+      zariadenia: this.zariadeniaUctu(ja.clen),
+      ...(rodina && ja.rola === 'hlavny' ? { chybaju_kluce: this.chybajuKluce() } : {}),
+    })
+  }
+
+  /** Zapíše zariadenie najviac raz za deň; nové ohlási ostatným spojeniam účtu (0002 §4.1). */
+  private zapisZariadenie(ws: WebSocket, ja: Prihlasene): void {
+    const cas = teraz()
+    const zname = this.sql<{ zariadenie: string; naposledy: number }>('SELECT zariadenie, naposledy FROM zariadenia WHERE clen = ?', ja.clen)
+    const moje = zname.find((z) => z.zariadenie === ja.zariadenie)
+    if (moje && moje.naposledy + DEN > cas) return
+    if (!moje && zname.length >= ZARIADENI_NA_UCET) {
+      const najstarsie = zname.reduce((a, b) => (b.naposledy < a.naposledy ? b : a))
+      this.sql('DELETE FROM zariadenia WHERE clen = ? AND zariadenie = ?', ja.clen, najstarsie.zariadenie)
+    }
+    this.sql('INSERT OR REPLACE INTO zariadenia VALUES(?, ?, ?)', ja.clen, ja.zariadenie, cas)
+    if (!moje) {
+      this.rozposli({ typ: 'nove_zariadenie', zariadenie: ja.zariadenie }, (s, w) => w !== ws && s.clen === ja.clen)
+    }
+  }
+
+  private zariadeniaUctu(clen: IdHex) {
+    const vyroky = new Map(
+      this.sql<{ zariadenie: string; vyrok: ArrayBuffer }>('SELECT zariadenie, vyrok FROM zablokovane WHERE clen = ?', clen)
+        .map((r) => [r.zariadenie, dekodujZablokuj(new Uint8Array(r.vyrok)).cas] as const),
+    )
+    return this.sql<{ zariadenie: string; naposledy: number }>('SELECT zariadenie, naposledy FROM zariadenia WHERE clen = ?', clen)
+      .map((z) => {
+        const zablokovane = vyroky.get(z.zariadenie)
+        return { ...z, ...(zablokovane === undefined ? {} : { zablokovane }) }
+      })
+  }
+
+  /** Pokazené zariadenie, ktoré sa pripája dookola, nesmie minúť denný limit všetkým (0002 §9). */
+  private priCastoSpojenia(zariadenie: IdHex): number | undefined {
+    const cas = teraz()
+    const casy = (this.spojenia.get(zariadenie) ?? []).filter((c) => c > cas - DEN)
+    const zaHodinu = casy.filter((c) => c > cas - HODINA)
+    if (casy.length >= SPOJENI_ZA_DEN) return casy[0]! + DEN
+    if (zaHodinu.length >= SPOJENI_ZA_HODINU) return zaHodinu[0]! + HODINA
+    this.spojenia.set(zariadenie, [...casy, cas])
+    return undefined
+  }
+
+  // ───────────── Obálky ─────────────
+
+  private async posli(ws: WebSocket, ja: Prihlasene, s: Sprava<'posli'>): Promise<Chyba | undefined> {
+    const uvod = { cislo: s.cislo, okruh: s.okruh }
+    if (!this.smieOkruh(ja, s.okruh)) return { kod: 'bez_prava', ...uvod }
+    if (s.obalky.length === 0 || s.obalky.length > LIMITY.obalokVSprave) return { kod: 'nespravne', ...uvod }
+    const skusPo = this.zaMinutu(ja.zariadenie, s.obalky.length)
+    if (skusPo) return { kod: 'pomalsie', skus_po: skusPo, ...uvod }
+
+    // Kvóta rodiny závisí od počtu ľudí; po uspaní objektu reťaz v pamäti nie je.
+    if (this.druh() === 'rodina') await this.nacitajRetaz()
+    const posudene = await Promise.all(s.obalky.map((b) => this.posudObalku(ja, s.okruh, new Uint8Array(b))))
+    const prve = this.porMax(s.okruh) + 1
+    const { vysledky, prijate } = this.ctx.storage.transactionSync(() => this.zapisObalky(s, posudene))
+
+    const posledna = prijate.at(-1)
+    const stopa = posledna ? naHex(posledna.stopa) : null
+    posliSpravu(ws, { typ: 'prijate', ...uvod, vysledky, stopa })
+    if (stopa) {
+      this.rozposli(
+        { typ: 'nove', okruh: s.okruh, od: prve, stopa, obalky: prijate.map((p) => p.bajty) },
+        (kto, w) => w !== ws && maPravoNaOkruh(kto.rola, s.okruh),
+      )
+    }
+    const kody = new Set(vysledky.map((v) => ('kod' in v ? v.kod : undefined)))
+    if (kody.has('epocha')) posliSpravu(ws, { typ: 'chyba', na: 'posli', kod: 'epocha', aktualna: this.epochaOkruhu(s.okruh), ...uvod })
+    if (kody.has('preplnene')) posliSpravu(ws, { typ: 'chyba', na: 'posli', kod: 'preplnene', skus_po: this.stopDo(), ...uvod })
+    return undefined
+  }
+
+  /** Všetko, čo sa dá overiť bez stavu priestoru. */
+  private async posudObalku(ja: Prihlasene, okruh: CisloOkruhu, bajty: Bajty): Promise<Posudena> {
+    const dok = bajty.length >= DLZKA_HLAVICKY ? naHex(bajty.subarray(2, 18)) : null
+    let obalka
+    try {
+      obalka = dekodujObalku(bajty)
+    } catch (e) {
+      if (!(e instanceof ChybaProtokolu)) throw e
+      return { dok, kod: e.dovod === 'velke' ? 'plny' : 'nespravne' }
+    }
+    if (obalka.prazdna || obalka.okruh !== okruh || obalka.zariadenie !== ja.zariadenie) return { dok, kod: 'nespravne' }
+    if (obalka.druh !== 1 && bajty.length > LIMITY.nahrobok) return { dok, kod: 'plny' }
+    const [plati, odtlacok] = await Promise.all([
+      overPodpis(ja.zarPodpisPk, textPrijatejObalky(this.id(), bajty), obalka.podpis), sha256(bajty),
+    ])
+    return plati ? { obalka, bajty, stopa: odtlacok.slice(0, DLZKA_STOPY) } : { dok, kod: 'nespravne' }
+  }
+
+  /** Beží v transakcii: kontrola epochy, náhrobkov a kvóty, pridelenie `por` a zápis. */
+  private zapisObalky(s: Sprava<'posli'>, posudene: readonly Posudena[]) {
+    const vysledky: VysledokObalky[] = []
+    const prijate: PrijataObalka[] = []
+    const epocha = this.epochaOkruhu(s.okruh)
+    const stop = this.stopDo() > teraz()
+    const kvota = this.kvoty().zmeny_max
+    let por = this.porMax(s.okruh)
+    for (const p of posudene) {
+      if ('kod' in p) {
+        vysledky.push(p)
+        continue
+      }
+      const { druh, dok, hned } = p.obalka
+      const dokBajty = zHex(dok)
+      const kod = p.obalka.epocha !== epocha ? 'epocha'
+        : this.nahrobok(s.okruh, dokBajty)?.hotovo ? 'zmazany'
+        // Náhrobky prejdú aj pri vyčerpanom rozpočte a plnej kvóte (0002 §9).
+        : druh === 1 && stop ? 'preplnene'
+        : druh === 1 && this.ctx.storage.sql.databaseSize + p.bajty.length > kvota ? 'plny'
+        : undefined
+      if (kod) {
+        vysledky.push({ dok, kod })
+        continue
+      }
+      por += 1
+      this.sql(`INSERT INTO zmeny_${s.okruh} VALUES(?, ?, ?, ?, ?)`, por, dokBajty, druh, p.stopa, p.bajty)
+      if (druh === 3) this.zapisNahrobok(s.okruh, dokBajty, hned, s.prilohy?.[dok] ?? [])
+      if (druh === 4) this.sql('DELETE FROM nahrobky WHERE okruh = ? AND dok = ?', s.okruh, dokBajty)
+      vysledky.push({ dok, por })
+      prijate.push(p)
+    }
+    return { vysledky, prijate }
+  }
+
+  private daj(ws: WebSocket, ja: Prihlasene, s: Sprava<'daj'>): Chyba | undefined {
+    if (!this.smieOkruh(ja, s.okruh)) return { kod: 'bez_prava', okruh: s.okruh }
+    const max = this.porMax(s.okruh)
+    const mojaStopa = s.od === 0 ? null : s.od > max ? undefined : this.stopaRiadku(s.okruh, s.od)
+    // Kurzor ukazuje na iné dáta, než server má: klient urobí obnovu zdola (0002 §11).
+    if (mojaStopa !== s.stopa) return { kod: 'generacia', okruh: s.okruh }
+
+    const obalky: Bajty[] = []
+    let stopa: Stopa | null = s.stopa
+    let bajtov = 0
+    const riadky = this.ctx.storage.sql.exec<{ stopa: ArrayBuffer; data: ArrayBuffer }>(
+      `SELECT stopa, data FROM zmeny_${s.okruh} WHERE por > ? ORDER BY por LIMIT ?`, s.od, LIMITY.obalokVDavke,
+    )
+    for (const r of riadky) {
+      if (obalky.length > 0 && bajtov + r.data.byteLength > LIMITY.davka) break
+      obalky.push(new Uint8Array(r.data))
+      stopa = naHex(new Uint8Array(r.stopa))
+      bajtov += r.data.byteLength
+    }
+    const po = s.od + obalky.length
+    posliSpravu(ws, { typ: 'zmeny', okruh: s.okruh, od: s.od + 1, do: po, koniec: po >= max, stopa, obalky })
+    return undefined
+  }
+
+  private zaMinutu(zariadenie: IdHex, pocet: number): number | undefined {
+    const cas = teraz()
+    let okno = this.minuta.get(zariadenie)
+    if (!okno || okno.od + 60_000 <= cas) okno = { od: cas, pocet: 0 }
+    if (okno.pocet + pocet > LIMITY.obalokZaMinutu) return okno.od + 60_000
+    okno.pocet += pocet
+    this.minuta.set(zariadenie, okno)
+    return undefined
+  }
+
+  // ───────────── Náhrobky a trvalé zmazanie (0001 §8) ─────────────
+
+  private nahrobok(okruh: CisloOkruhu, dok: Bajty) {
+    return this.sql<{ zmazat_po: number; hotovo: number; prilohy: string }>(
+      'SELECT zmazat_po, hotovo, prilohy FROM nahrobky WHERE okruh = ? AND dok = ?', okruh, dok,
+    )[0]
+  }
+
+  private zapisNahrobok(okruh: CisloOkruhu, dok: Bajty, hned: boolean, prilohy: readonly IdHex[]): void {
+    const stary = this.nahrobok(okruh, dok)
+    const spolu = new Set([...(stary ? (JSON.parse(stary.prilohy) as string[]) : []), ...prilohy])
+    // Lehota beží od prvého prijatého náhrobku.
+    const zmazatPo = hned ? teraz() : (stary?.zmazat_po ?? teraz() + CASY.trvaleZmazanie)
+    this.sql('INSERT OR REPLACE INTO nahrobky VALUES(?, ?, ?, ?, ?)', okruh, dok, zmazatPo, hned ? 1 : 0, JSON.stringify([...spolu]))
+    if (hned) this.vyprazdni(okruh, dok)
+    else this.nastavBudik()
+  }
+
+  /** Z obálok dokumentu ostane len hlavička, aby `por`, `stopa` a dôkaz o zmazaní platili ďalej (0002 §8.2). */
+  private vyprazdni(okruh: CisloOkruhu, dok: Bajty): void {
+    this.sql(
+      `UPDATE zmeny_${okruh} SET data = substr(data, 1, ${DLZKA_HLAVICKY}) WHERE dok = ? AND druh = 1 AND length(data) > ${DLZKA_HLAVICKY}`, dok,
+    )
+  }
+
+  private najblizsieZmazanie(): number | null {
+    return this.sql<{ cas: number | null }>('SELECT min(zmazat_po) AS cas FROM nahrobky WHERE hotovo = 0')[0]?.cas ?? null
+  }
+
+  private budik: number | undefined
+  /** Zápis budíka je v tom istom kroku ako zápis náhrobku, takže sa uložia spolu. */
+  private nastavBudik(): void {
+    const cas = this.najblizsieZmazanie()
+    if (cas === null || cas === this.budik) return
+    this.budik = cas
+    this.ineRiadky += 1
+    void this.ctx.storage.setAlarm(cas)
+  }
+
+  /** Budík, ktorý sa po opakovaných chybách stratil, sa pri najbližšom prihlásení nastaví znova. */
+  private zabezpecZmazanie(): void {
+    const cas = this.najblizsieZmazanie()
+    if (cas !== null && cas + HODINA < teraz()) {
+      this.budik = undefined
+      this.nastavBudik()
+    }
+  }
+
+  override alarm(): Promise<void> {
+    return this.vRade(async () => {
+      if (!this.druh()) return
+      this.budik = undefined
+      this.ctx.storage.transactionSync(() => {
+        const splatne = this.sql<{ okruh: CisloOkruhu; dok: ArrayBuffer }>(
+          'SELECT okruh, dok FROM nahrobky WHERE hotovo = 0 AND zmazat_po <= ? LIMIT 100', teraz(),
+        )
+        for (const { okruh, dok } of splatne) {
+          this.vyprazdni(okruh, new Uint8Array(dok))
+          this.sql('UPDATE nahrobky SET hotovo = 1 WHERE okruh = ? AND dok = ?', okruh, dok)
+        }
+      })
+      this.nastavBudik()
+      await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
+    })
+  }
+
+  // ───────────── Členstvo a kľúče (0003 §4, §7) ─────────────
+
+  private async clenstvo(s: Sprava<'clenstvo'>): Promise<Chyba | undefined> {
+    if (this.druh() !== 'rodina') return { kod: 'bez_prava' }
+    const stara = await this.nacitajRetaz()
+    if (s.n !== stara.n + 1) return { kod: 'clenstvo', n: stara.n }
+    const zaznam = new Uint8Array(s.zaznam)
+    const v = await overZaznam(stara, this.id(), zaznam)
+    if ('chyba' in v) {
+      if (v.chyba === 'poradie') return { kod: 'clenstvo', n: stara.n }
+      return { kod: v.chyba === 'plno' ? 'plny' : 'bez_prava' }
+    }
+    // Koho sa zmena týka: člen, ktorý zmizol alebo má inú rolu.
+    const dotknuti = [...stara.clenovia].filter(([id, c]) => v.stav.clenovia.get(id)?.rola !== c.rola).map(([id]) => id)
+    this.ctx.storage.transactionSync(() => {
+      this.sql('INSERT INTO clenstvo VALUES(?, ?)', v.stav.n, zaznam)
+      for (const id of dotknuti) {
+        const rola = v.stav.clenovia.get(id)?.rola
+        for (const okruh of okruhyDruhu('rodina')) {
+          if (!rola || !maPravoNaOkruh(rola, okruh)) this.sql('DELETE FROM kluce WHERE okruh = ? AND pre = ?', okruh, id)
+        }
+        if (!rola) this.sql('DELETE FROM zariadenia WHERE clen = ?', id)
+      }
+    })
+    this.retaz = v.stav
+    this.rozposli({ typ: 'zaznamy', od: v.stav.n, zaznamy: [zaznam] })
+    // Rola je v prílohe spojenia; stará nesmie prežiť ani o jednu správu dlhšie (P9).
+    for (const [ws, kto] of this.prihlasene()) if (dotknuti.includes(kto.clen)) this.zavri(ws, ZATVORENIE.zmenaClenstva)
+    return undefined
+  }
+
+  private dajClenstvo(ws: WebSocket, s: Sprava<'daj_clenstvo'>): Chyba | undefined {
+    if (this.druh() !== 'rodina') return { kod: 'bez_prava' }
+    const zaznamy = this.sql<{ data: ArrayBuffer }>(
+      'SELECT data FROM clenstvo WHERE n >= ? ORDER BY n LIMIT ?', s.od, LIMITY.zaznamovVSprave,
+    ).map((r) => new Uint8Array(r.data))
+    posliSpravu(ws, { typ: 'zaznamy', od: s.od, zaznamy })
+    return undefined
+  }
+
+  private async epocha(ja: Prihlasene, s: Sprava<'epocha'>): Promise<Chyba | undefined> {
+    if (this.druh() !== 'rodina' || ja.rola !== 'hlavny') return { kod: 'bez_prava' }
+    const retaz = await this.nacitajRetaz()
+    if (s.n !== retaz.n) return { kod: 'clenstvo', n: retaz.n }
+    const aktualna = this.epochaOkruhu(s.okruh)
+    // Po strate servera nie je s čím porovnať; epochu určí hlavný účet (0002 §11).
+    if (aktualna !== null && s.nova !== aktualna + 1) return { kod: 'epocha', okruh: s.okruh, aktualna }
+    const baliky = await this.overBaliky(ja, retaz, s.okruh, s.baliky, (b) => b.epocha === s.nova)
+    if (!baliky) return { kod: 'bez_prava' }
+    this.ctx.storage.transactionSync(() => {
+      for (const [b, bajty] of baliky) this.ulozBalik(b, bajty)
+      this.nastav(`epocha_${s.okruh}`, s.nova)
+    })
+    this.rozposli({ typ: 'nova_epocha', okruh: s.okruh, epocha: s.nova }, (kto) => maPravoNaOkruh(kto.rola, s.okruh))
+    return undefined
+  }
+
+  private async odovzdajOkruh(ws: WebSocket, ja: Prihlasene, s: Sprava<'odovzdaj_okruh'>): Promise<Chyba | undefined> {
+    if (this.druh() !== 'rodina' || ja.rola !== 'hlavny') return { kod: 'bez_prava' }
+    const retaz = await this.nacitajRetaz()
+    const aktualna = this.epochaOkruhu(s.okruh)
+    if (aktualna === null) return { kod: 'epocha', okruh: s.okruh, aktualna }
+    const baliky = await this.overBaliky(ja, retaz, s.okruh, s.baliky, (b) => b.prijemca === s.pre && b.epocha <= aktualna)
+    if (!baliky) return { kod: 'bez_prava' }
+    this.ctx.storage.transactionSync(() => {
+      for (const [b, bajty] of baliky) this.ulozBalik(b, bajty)
+    })
+    posliSpravu(ws, { typ: 'hotovo', na: 'odovzdaj_okruh' })
+    // Člen, ktorý na kľúč čaká, si ho hneď vyžiada.
+    this.rozposli({ typ: 'nova_epocha', okruh: s.okruh, epocha: aktualna }, (kto) => kto.clen === s.pre)
+    return undefined
+  }
+
+  /** Každý balík musí byť podpísaný odosielateľom, viazaný na hlavu reťaze a určený členovi s právom na okruh. */
+  private async overBaliky(
+    ja: Prihlasene, retaz: StavRetaze, okruh: CisloOkruhu, vstup: readonly Uint8Array[], navyse: (b: BalikKluca) => boolean,
+  ): Promise<[BalikKluca, Bajty][] | undefined> {
+    const von: [BalikKluca, Bajty][] = []
+    for (const v of vstup) {
+      const bajty = new Uint8Array(v)
+      const b = dekodujBalik(bajty)
+      const prijemca = retaz.clenovia.get(b.prijemca)
+      const sedi = b.okruh === okruh && b.n === retaz.n && rovnakeBajty(b.hlava, retaz.hlava) && navyse(b)
+        && prijemca !== undefined && maPravoNaOkruh(prijemca.rola, okruh) && rovnakeBajty(b.podpisal, ja.identitaPk)
+      if (!sedi || !(await overPodpis(b.podpisal, textBalika(this.id(), b), b.podpis))) return undefined
+      von.push([b, bajty])
+    }
+    return von
+  }
+
+  private ulozBalik(b: BalikKluca, bajty: Bajty): void {
+    this.sql('INSERT OR REPLACE INTO kluce VALUES(?, ?, ?, ?)', b.okruh, b.epocha, b.prijemca, bajty)
+  }
+
+  private dajKluce(ws: WebSocket, ja: Prihlasene, s: Sprava<'daj_kluce'>): Chyba | undefined {
+    if (this.druh() !== 'rodina' || !this.smieOkruh(ja, s.okruh)) return { kod: 'bez_prava' }
+    const baliky = this.sql<{ data: ArrayBuffer }>(
+      'SELECT data FROM kluce WHERE okruh = ? AND pre = ? ORDER BY epocha LIMIT ?', s.okruh, ja.clen, LIMITY.balikovVSprave,
+    ).map((r) => new Uint8Array(r.data))
+    posliSpravu(ws, { typ: 'kluce', okruh: s.okruh, epocha: this.epochaOkruhu(s.okruh), baliky })
+    return undefined
+  }
+
+  /** Členovia s právom na okruh, ktorým na serveri chýba balík niektorej epochy (0003 §7.1, P7). */
+  private chybajuKluce(): { clen: IdHex; okruh: CisloOkruhu }[] {
+    const von: { clen: IdHex; okruh: CisloOkruhu }[] = []
+    if (!this.retaz) return von
+    for (const okruh of okruhyDruhu('rodina')) {
+      const epocha = this.epochaOkruhu(okruh)
+      if (epocha === null) continue
+      const pocty = new Map(
+        this.sql<{ pre: string; pocet: number }>('SELECT pre, count(*) AS pocet FROM kluce WHERE okruh = ? GROUP BY pre', okruh)
+          .map((r) => [r.pre, r.pocet] as const),
+      )
+      for (const [clen, c] of this.retaz.clenovia) {
+        if (maPravoNaOkruh(c.rola, okruh) && (pocty.get(clen) ?? 0) < epocha + 1) von.push({ clen, okruh })
+      }
+    }
+    return von
+  }
+
+  private async nacitajRetaz(): Promise<StavRetaze> {
+    if (this.retaz) return this.retaz
+    let stav = PRAZDNA_RETAZ
+    for (const r of this.sql<{ data: ArrayBuffer }>('SELECT data FROM clenstvo ORDER BY n')) {
+      // Podpisy sa overili pred uložením; tu by len brali čas procesora pri každom prebudení.
+      const v = await overZaznam(stav, this.id(), new Uint8Array(r.data), false)
+      if ('chyba' in v) throw new Error('uložená reťaz členstva neplatí')
+      stav = v.stav
+    }
+    this.retaz = stav
+    return stav
+  }
+
+  // ───────────── Blokovanie a zmazanie (0003 §7.3, §7.5) ─────────────
+
+  private async zablokuj(ws: WebSocket, ja: Prihlasene, s: Sprava<'zablokuj'>): Promise<Chyba | undefined> {
+    const bajty = new Uint8Array(s.vyrok)
+    const v = dekodujZablokuj(bajty)
+    // Blokovať sa dajú len zariadenia vlastného účtu.
+    if (!rovnakeBajty(v.identitaPk, ja.identitaPk) || !(await overPodpis(v.identitaPk, v.text, v.podpis))) return { kod: 'bez_prava' }
+    const pocet = this.sql<{ pocet: number }>('SELECT count(*) AS pocet FROM zablokovane WHERE clen = ?', ja.clen)[0]?.pocet ?? 0
+    if (pocet >= ZARIADENI_NA_UCET) return { kod: 'plny' }
+    this.sql('INSERT OR IGNORE INTO zablokovane VALUES(?, ?, ?)', ja.clen, v.zariadenie, bajty)
+    posliSpravu(ws, { typ: 'hotovo', na: 'zablokuj' })
+    for (const [druhe, kto] of this.prihlasene()) {
+      if (kto.clen === ja.clen && kto.zariadenie === v.zariadenie) this.odmietni(druhe, { kod: 'zablokovane', vyrok: bajty }, ZATVORENIE.zablokovane)
+    }
+    return undefined
+  }
+
+  private async zmazPriestor(s: Sprava<'zmaz_priestor'>): Promise<Chyba | undefined> {
+    const bajty = new Uint8Array(s.vyrok)
+    const v = dekodujZmazPriestor(bajty)
+    if (v.priestor !== this.id() || !(await overPodpis(v.identitaPk, v.text, v.podpis))) return { kod: 'bez_prava' }
+    const druh = this.druh()
+    if (!druh) return { kod: 'nespravne' }
+    if (druh === 'sukromny') {
+      if ((await idSukromneho(v.identitaPk)) !== this.id()) return { kod: 'bez_prava' }
+    } else {
+      const { clenovia } = await this.nacitajRetaz()
+      // Posledný člen je podľa pravidiel reťaze vždy hlavný účet.
+      if (clenovia.size !== 1 || !clenovia.has(await idClena(v.identitaPk))) return { kod: 'bez_prava' }
+    }
+    const velkost = Number(this.meta.get('nahlasene_mb') ?? 0)
+    this.ctx.storage.transactionSync(() => {
+      this.zhodTabulky()
+      this.sql(TABULKY[0])
+      this.nastav('vyrok', bajty)
+    })
+    this.retaz = undefined
+    void this.ctx.storage.deleteAlarm()
+    for (const [ws] of this.prihlasene()) this.odmietni(ws, { kod: 'zmazany_priestor', vyrok: bajty }, ZATVORENIE.zmazanyPriestor)
+    await objektBrana(this.env).zmazanyPriestor(druh, velkost)
+    return undefined
+  }
+
+  private zhodTabulky(): void {
+    for (const r of this.sql<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_%' ESCAPE '\\' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'")) {
+      this.sql(`DROP TABLE "${r.name}"`)
+    }
+    this.meta.clear()
+  }
+
+  // ───────────── Rozpočet riadkov a veľkosť (0002 §9) ─────────────
+
+  /**
+   * Riadky, ktoré ešte nie sú ohlásené. Obálky sa počítajú z `por`, nie v pamäti: objekt sa pri bežnom
+   * používaní uspí medzi dvoma obálkami a počítadlo v pamäti by nikdy k hlásenie nedošlo.
+   */
+  private neohlasene(): number {
+    if (!this.druh()) return 0
+    return this.porMax(0) + this.porMax(1) - Number(this.meta.get('nahlasene_por') ?? 0) + this.ineRiadky
+  }
+
+  private async ohlasRiadky(prah: number): Promise<void> {
+    if (!this.druh()) return
+    try {
+      const mb = Math.floor(this.ctx.storage.sql.databaseSize / MB)
+      const rozdielMb = mb - Number(this.meta.get('nahlasene_mb') ?? 0)
+      if (rozdielMb !== 0) {
+        await objektBrana(this.env).zmenaVelkosti(rozdielMb)
+        this.nastav('nahlasene_mb', mb)
+      }
+      const riadkov = this.neohlasene()
+      if (riadkov < prah) return
+      const odpoved = await objektBrana(this.env).pripocitaj(riadkov)
+      this.nastav('nahlasene_por', this.porMax(0) + this.porMax(1))
+      this.ineRiadky = 1
+      if (odpoved.stop && this.stopDo() < odpoved.do) this.nastav('stop_do', odpoved.do)
+    } catch {
+      // Hlásenie je len ochrana rozpočtu; jeho zlyhanie nesmie pokaziť správu, ktorá už bola potvrdená.
+    }
+  }
+
+  private stopDo(): number {
+    return Number(this.meta.get('stop_do') ?? 0)
+  }
+
+  private kvoty() {
+    let ludi = 0
+    for (const c of this.retaz?.clenovia.values() ?? []) if (c.rola !== 'zariadenie') ludi += 1
+    const rodina = this.druh() === 'rodina'
+    return {
+      zmeny: this.ctx.storage.sql.databaseSize,
+      zmeny_max: rodina ? KVOTA_ZMIEN.rodinaNaUcet * Math.max(1, ludi) : KVOTA_ZMIEN.sukromny,
+      prilohy: 0,
+      prilohy_max: rodina ? KVOTA_PRILOH.rodinaNaUcet * Math.max(1, ludi) : KVOTA_PRILOH.sukromny,
+    }
+  }
+
+  // ───────────── Pomocné ─────────────
+
+  /** Každý príkaz SQL ide tadiaľto, aby sa zapísané riadky mimo radov počítali na jednom mieste. */
+  protected sql<R extends Record<string, SqlStorageValue>>(prikaz: string, ...hodnoty: Hodnota[]): R[] {
+    const kurzor = this.ctx.storage.sql.exec<R>(prikaz, ...hodnoty)
+    const riadky = kurzor.toArray()
+    this.zapocitaj(prikaz, kurzor.rowsWritten)
+    return riadky
+  }
+  protected zapocitaj(prikaz: string, riadkov: number): void {
+    if (!prikaz.startsWith('INSERT INTO zmeny_')) this.ineRiadky += riadkov
+  }
+  private nastav(k: string, v: Hodnota): void {
+    this.sql('INSERT OR REPLACE INTO meta VALUES(?, ?)', k, v)
+    this.meta.set(k, v)
+  }
+
+  private id(): IdHex {
+    return this.ctx.id.name ?? ''
+  }
+  private druh(): DruhPriestoruNaSieti | undefined {
+    return this.meta.get('druh') as DruhPriestoruNaSieti | undefined
+  }
+  private generacia(): IdHex | null {
+    return (this.meta.get('generacia') as string | undefined) ?? null
+  }
+  private vyrok(): Bajty | undefined {
+    const v = this.meta.get('vyrok') as ArrayBuffer | Bajty | undefined
+    return v && new Uint8Array(v)
+  }
+  private epochaOkruhu(okruh: CisloOkruhu): number | null {
+    return (this.meta.get(`epocha_${okruh}`) as number | undefined) ?? null
+  }
+  private porMax(okruh: CisloOkruhu): number {
+    return this.sql<{ por: number | null }>(`SELECT max(por) AS por FROM zmeny_${okruh}`)[0]?.por ?? 0
+  }
+  private stopaRiadku(okruh: CisloOkruhu, por: number): Stopa | undefined {
+    const r = this.sql<{ stopa: ArrayBuffer }>(`SELECT stopa FROM zmeny_${okruh} WHERE por = ?`, por)[0]
+    return r && naHex(new Uint8Array(r.stopa))
+  }
+  private smieOkruh(ja: Prihlasene, okruh: CisloOkruhu): boolean {
+    return okruhyDruhu(this.druh()).includes(okruh) && maPravoNaOkruh(ja.rola, okruh)
+  }
+
+  private prihlasene(): [WebSocket, Prihlasene][] {
+    return this.ctx.getWebSockets().flatMap((ws) => {
+      const s = priloha(ws)
+      return s?.stav === 'prihlasene' ? [[ws, s] as [WebSocket, Prihlasene]] : []
+    })
+  }
+  private rozposli(sprava: SpravaServera, komu: (s: Prihlasene, ws: WebSocket) => boolean = () => true): void {
+    let ramec: Bajty | undefined
+    for (const [ws, s] of this.prihlasene()) {
+      if (!komu(s, ws)) continue
+      ramec ??= kodujSpravuServera(sprava)
+      posliRamec(ws, ramec)
+    }
+  }
+  private odmietni(ws: WebSocket, chyba: Chyba, dovod: number): void {
+    posliSpravu(ws, { typ: 'chyba', ...chyba })
+    this.zavri(ws, dovod)
+  }
+  /** Príloha sa zmaže pred zatvorením: správy, ktoré sú ešte na ceste, už nikto nespracuje. */
+  private zavri(ws: WebSocket, dovod: number): void {
+    ws.serializeAttachment(null)
+    try {
+      ws.close(dovod)
+    } catch {
+      // Už zatvorené.
+    }
+  }
+}
+
+const priloha = (ws: WebSocket): Spojenie | null => ws.deserializeAttachment() as Spojenie | null
+
+const okruhyDruhu = (druh: DruhPriestoruNaSieti | undefined): readonly CisloOkruhu[] =>
+  druh === 'rodina' ? [0, 1] : druh === 'sukromny' ? [0] : []
+
+const posliSpravu = (ws: WebSocket, s: SpravaServera): void => posliRamec(ws, kodujSpravuServera(s))
+function posliRamec(ws: WebSocket, ramec: Bajty): void {
+  try {
+    ws.send(ramec)
+  } catch {
+    // Spojenie medzitým zaniklo; klient si po novom spojení všetko vyžiada znova.
+  }
+}
+
+/** `a` je staršia než `b`; porovnávajú sa len tri čísla verzie. */
+function jeStarsia(a: string, b: string): boolean {
+  const cisla = (v: string): number[] => v.split('-')[0]!.split('.').map(Number)
+  const [x, y] = [cisla(a), cisla(b)]
+  for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) < (y[i] ?? 0)
+  return false
+}
+
+/** Chyba bezplatného plánu po vyčerpaní denného limitu (0002 §10). */
+export const jeVycerpanyLimit = (e: unknown): boolean =>
+  e instanceof Error && /exceeded allowed|free tier|daily (?:request |usage )?limit/i.test(e.message)

@@ -1,0 +1,77 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Nový zoznam alebo premenovanie. Kto ho uvidí, sa pýta len toho, kto je v rodine. -->
+<script lang="ts">
+  import type { Priestor, Zoznam } from '@poznamkovnik/jadro'
+  import { skus } from '../../lib/app.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import Okno from '../../prvky/Okno.svelte'
+  import Segment from '../../prvky/Segment.svelte'
+
+  let {
+    zoznam,
+    povodny,
+    priestor,
+    sukromny,
+    rodina,
+    zavri,
+    hotovo,
+  }: {
+    zoznam?: Zoznam
+    /** Zobrazený názov premenúvaného zoznamu. */
+    povodny: string
+    priestor?: Priestor
+    sukromny: Priestor | undefined
+    rodina: Priestor | undefined
+    zavri: () => void
+    hotovo: (id: string) => void
+  } = $props()
+
+  /* svelte-ignore state_referenced_locally */
+  let nazov = $state(zoznam ? povodny : '')
+  /* svelte-ignore state_referenced_locally */
+  let komu = $state<'rodina' | 'ja'>(rodina ? 'rodina' : 'ja')
+  let pole: HTMLInputElement
+  $effect(() => pole.focus())
+
+  async function uloz(e: SubmitEvent) {
+    e.preventDefault()
+    const meno = nazov.trim()
+    if (!meno) return
+    zavri()
+    if (zoznam && priestor) {
+      await skus(() => priestor.zoznamy.hlavicky.uprav(zoznam.id, { nazov: meno }))
+      return
+    }
+    const kam = komu === 'rodina' ? (rodina ?? sukromny) : (sukromny ?? rodina)
+    const novy = await skus(() => kam!.zoznamy.hlavicky.pridaj({ nazov: meno, triedenie: 'kategoria' }))
+    if (novy) hotovo(novy.id)
+  }
+</script>
+
+<Okno nadpis={zoznam ? txt().spolocne.premenovat : txt().nakupy.novyZoznam} {zavri}>
+  <form onsubmit={uloz}>
+    <label><span class="popis-pola">{txt().spolocne.nazov}</span><input class="pole" bind:this={pole} bind:value={nazov} placeholder={txt().nakupy.zoznamPriklad} maxlength="60" autocomplete="off" /></label>
+    {#if !zoznam && rodina && sukromny}
+      <div>
+        <span class="popis-pola">{txt().nakupy.komu}</span>
+        <Segment
+          popis={txt().nakupy.komu}
+          hodnota={komu}
+          zmena={(v) => (komu = v)}
+          moznosti={[
+            { id: 'rodina', text: txt().nakupy.vidiRodina, ikona: 'rodina' },
+            { id: 'ja', text: txt().nakupy.lenJa, ikona: 'clovek' },
+          ]}
+        />
+      </div>
+    {/if}
+    <button class="tl hlavne" disabled={!nazov.trim()}>{txt().spolocne.ulozit}</button>
+  </form>
+</Okno>
+
+<style>
+  form {
+    display: grid;
+    gap: var(--m-5);
+  }
+</style>

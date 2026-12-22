@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// Skutočný Worker v miestnom workerd pre testy servera aj jadra. Použitie:
+//   import { spustiSkusobnyServer } from '@poznamkovnik/server/skusobny'
+import { fileURLToPath } from 'node:url'
+import { novyMiniflare, zostavWorker } from './miniflare'
+import type { MoznostiServera, SkusobnyServer } from './skusobny-typy'
+
+const NASTAVENIA = {
+  PRILOHY: 'vypnute', APLIKACIA_MIN: '0.1.0', POVODY_NAVYSE: '', UCTY_MAX: '300', RIADKY_MAX: '80000', PRIESTORY_ADRESA_MAX: '20',
+}
+
+let zostava: Promise<string> | undefined
+
+export async function spustiSkusobnyServer(moznosti: MoznostiServera = {}): Promise<SkusobnyServer> {
+  zostava ??= zostavWorker({ entryPoints: [fileURLToPath(new URL('./worker-skusobny.ts', import.meta.url))] })
+  const mf = novyMiniflare(await zostava, { PRIESTOR: 'Priestor', SCHRANKA: 'Schranka' }, { ...NASTAVENIA, ...moznosti.nastavenia })
+  const url = (await mf.ready).origin
+  const ovladaj = async <T>(co: string, udaje: object = {}): Promise<T> => {
+    const o = await fetch(`${url}/skuska`, { method: 'POST', body: JSON.stringify({ co, ...udaje }) })
+    if (!o.ok) throw new Error(`Ovládanie skúšobného servera zlyhalo (${co}): ${await o.text()}`)
+    return (await o.json()) as T
+  }
+  return {
+    url,
+    posunHodiny: (posun) => ovladaj('hodiny', { posun }),
+    budik: (meno) => ovladaj('budik', { meno }),
+    uspi: async (meno) => mf.unsafeEvictDurableObject('server', 'Priestor', { id: await ovladaj<string>('id', { meno }), webSockets: 'hibernate' }),
+    prerus: (meno) => ovladaj('prerus', { meno }),
+    zabudni: (meno) => ovladaj('zabudni', { meno }),
+    dennyLimit: (zapnute, po = 0) => ovladaj('limit', { zapnute, po }),
+    sql: (meno, prikaz, ...hodnoty) => ovladaj('sql', { meno, prikaz, hodnoty }),
+    sqlSchranky: (meno, prikaz, ...hodnoty) => ovladaj('sql', { trieda: 'Schranka', meno, prikaz, hodnoty }),
+    stav: () => ovladaj('stav'),
+    zastav: () => mf.dispose(),
+  }
+}

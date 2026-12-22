@@ -1,0 +1,103 @@
+name: Kontroly
+
+# Povinná kontrola žiadostí do main (docs/prevadzka/kontroly.md). Bez tajomstiev a bez práva na zápis.
+# Kontrolné skripty sa berú zo základnej vetvy, aby ich žiadosť nevedela zmeniť vo vlastný prospech.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [vyvoj]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kontroly-${{ github.ref }}
+  # Na vetve vyvoj sa bežiaca kontrola dokončí; čakajúcu nahradí novšia.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  kontroly:
+    name: kontroly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obsah na kontrolu
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: obsah
+          fetch-depth: 0
+      - name: Základná vetva
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+          path: zaklad
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Pravidlá repozitára (pred inštaláciou)
+        env:
+          # Žiadosť, ktorá mení samotné pravidlá, musí mať viditeľný štítok; na vetve vyvoj sa zmena len vypíše.
+          SMIE_MENIT: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'meni-pravidla') }}
+        run: |
+          mkdir "$RUNNER_TEMP/kontroly"
+          if [ ! -f zaklad/scripts/kontrola-pravidiel.mjs ]; then
+            echo '::warning::Základná vetva kontrolné skripty ešte nemá, použili sa skripty z tejto zmeny.'
+            cp obsah/scripts/kontrola-*.mjs "$RUNNER_TEMP/kontroly/"
+            node "$RUNNER_TEMP/kontroly/kontrola-pravidiel.mjs" obsah
+            exit
+          fi
+          cp zaklad/scripts/kontrola-*.mjs "$RUNNER_TEMP/kontroly/"
+          zmenene=nie
+          for c in scripts .github; do diff -r "zaklad/$c" "obsah/$c" > /dev/null || zmenene=ano; done
+          node "$RUNNER_TEMP/kontroly/kontrola-pravidiel.mjs" obsah && sedi=ano || sedi=nie
+          if [ "$zmenene$sedi" = nieano ]; then exit; fi
+          if [ "$SMIE_MENIT" != true ]; then
+            echo '::error::Zmena nesedí s pravidlami základnej vetvy alebo mení samotné kontroly. Ak je to zámer, žiadosť musí mať štítok meni-pravidla.'
+            exit 1
+          fi
+          echo '::warning::POZOR: mení sa samotná kontrola alebo pravidlá. Prečítajte zmeny v .github a scripts.'
+          node obsah/scripts/kontrola-pravidiel.mjs obsah
+
+      - name: Zmeny, ktoré treba pozorne prečítať
+        run: |
+          cd obsah
+          zaklad="$(git -C ../zaklad rev-parse HEAD)"
+          {
+            echo '### Zmenené kontroly, nasadenie, závislosti a šifrovanie'
+            git diff --stat "$zaklad"...HEAD -- .github scripts packages/nasadenie 'server/**/wrangler*.jsonc' 'server/wrangler*.jsonc' '**/package.json' package.json pnpm-lock.yaml pnpm-workspace.yaml '**/*.config.*' packages/protokol/src docs/testy-jadra.md | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Inštalácia podľa zámku
+        working-directory: obsah
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm licenses list --json | node "$RUNNER_TEMP/kontroly/kontrola-licencii.mjs"
+
+      - name: Typy
+        working-directory: obsah
+        run: pnpm run typy
+
+      - name: Testy
+        working-directory: obsah
+        run: pnpm exec vitest run --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/testy.json"
+
+      - name: Stavy povinných testov
+        run: node "$RUNNER_TEMP/kontroly/kontrola-testov.mjs" "$RUNNER_TEMP/testy.json" obsah/docs/testy-jadra.md zaklad/docs/testy-jadra.md
+
+      - name: Zostava aplikácie a servera
+        working-directory: obsah
+        run: |
+          pnpm run build
+          for k in wrangler.jsonc wrangler.skuska.jsonc skuska/wrangler.jsonc; do
+            pnpm --filter @poznamkovnik/server exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/zostava/$k" --config "$k"
+          done
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'

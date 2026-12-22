@@ -21,7 +21,7 @@
 | `@noble/ciphers`, `curves`, `hashes` | 2.5.0, 2.5.0, 2.5.0 | **len klient** | 0003 §2 |
 | WebCrypto (`crypto.subtle`) | – | **server** | SHA-256 a Ed25519; šetrí 10 ms procesora na požiadavku v bezplatnom pláne (O16) |
 | `idb` | 8.0.4 | klient | dá sa nahradiť vlastným kódom |
-| `wrangler`, `vitest`, `@cloudflare/vitest-pool-workers`, `fake-indexeddb` | 4.176.2, 5.1.2, 0.23.0, 6.2.9 | vývoj | |
+| `wrangler`, `miniflare`, `esbuild`, `vitest`, `fake-indexeddb` | 4.173.1, 5.20261208.1, 0.28.2, 5.1.2, 6.2.9 | vývoj | `miniflare` a `esbuild` sú súčasťou wranglera; testy servera bežia priamo v nich, lebo `@cloudflare/vitest-pool-workers` nepodporuje vitest 5 |
 
 Verzie sa pripnú presne aj s odtlačkom v súbore so zámkom; nové verzie sa prijímajú s oneskorením 7 dní.
 
@@ -131,12 +131,12 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 
 | Správa | Kto smie | Čo urobí server |
 | --- | --- | --- |
-| `clenstvo { n, zaznam }` | podľa pravidiel reťaze (0003 §4) | overí podpis a pravidlá; prijme len `n` = posledné + 1, inak `chyba clenstvo`. **Po zázname, ktorý odoberá člena alebo mu mení rolu, zavrie všetky spojenia tej identity** (P9); rola v prílohe spojenia sa tak neprežije. |
+| `clenstvo { n, zaznam }` | podľa pravidiel reťaze (0003 §4) | overí podpis a pravidlá; prijme len `n` = posledné + 1, inak `chyba clenstvo`. **Po zázname, ktorý odoberá člena alebo mu mení rolu, zavrie všetky spojenia tej identity** (P9); rola v prílohe spojenia sa tak neprežije. Záznam im pošle ešte pred zatvorením. Odobratému členovi, ktorý sa pripojí neskôr, pošle reťaz po záznam, ktorý ho odobral (nič novšie), a až potom `neznamy_clen`; je to jeho dôkaz, že odobratie si nevymyslel server. |
 | `daj_clenstvo { od }` | člen | vráti záznamy reťaze |
 | `epocha { okruh, nova, n, baliky[] }` | `hlavny` | prijme len `nova` = aktuálna + 1 a len ak `n` je hlava reťaze; uloží balíky kľúčov |
 | `odovzdaj_okruh { okruh, pre, baliky[] }` | `hlavny` | uloží balíky **všetkých epoch** okruhu pre člena, ktorý okruh práve získal (B10) |
 | `daj_kluce { okruh }` | člen s právom na okruh | vráti všetky balíky určené jeho identite |
-| `zablokuj { vyrok }` | – (overuje sa podpis identity vo výroku) | uloží výrok, zavrie spojenia zariadenia |
+| `zablokuj { vyrok }` | účet, ktorému zariadenie patrí (výrok podpísala identita spojenia) | uloží výrok pod dvojicou účet a zariadenie, zavrie spojenia zariadenia |
 | `zmaz_prilohu { id }` | člen | zmaže po 30 dňoch |
 | `zmaz_priestor { vyrok }` | vlastník; v rodine jediný zostávajúci člen | 0003 §7.5 |
 
@@ -170,7 +170,7 @@ Vo vlne 1 server snapshoty nemá. Hodnota 2 v poli `druh`, správy `snimka`, `da
 | --- | --- |
 | Worker `poznamkovnik-sync` (adresa synchronizácie, 0004) | `/s/<priestor>` → `Priestor`; `/k/<id>` → `Schranka`; `/p/<priestor>/<id>` → prílohy. Väzby: `PRIESTOR`, `SCHRANKA`; voliteľne R2 pod menom **`SUBORY`** (nie `PRILOHY` – to je premenná prepínača). Chybnú požiadavku odmietne skôr, než sa dotkne objektu. |
 | Durable Object `Priestor` | jeden na priestor: rady obálok, reťaz členstva, kľúče, náhrobky; spojenia cez Hibernation API |
-| Durable Object `Schranka` | jeden na párovanie alebo záchrannú zálohu; objekt s menom `brana` drží počítadlá a nastavenia |
+| Durable Object `Schranka` | jeden na párovanie alebo záchrannú zálohu (`/k/z:<id>`, HTTP `GET` a `PUT`); objekt s menom `brana` drží počítadlá |
 | R2 `poznamkovnik-prilohy` (`eu`) | zašifrované prílohy; **voliteľné** (§8.4); bucket sa zakladá ručne vopred |
 | Worker `poznamkovnik-app` (adresa webovej aplikácie) | len statické súbory aplikácie; na tomto pôvode nie je nič iné |
 | Worker `poznamkovnik` (stránka s odkazmi) | stránka s odkazmi a zásady súkromia; len statické súbory |
@@ -182,14 +182,16 @@ Tabuľky objektu `Priestor` (všetky s kľúčom, ktorý nie je celé číslo, s
 - `clenstvo(n INTEGER PRIMARY KEY, data)`
 - `kluce(okruh, epocha, pre, data, PRIMARY KEY(okruh, epocha, pre))`
 - `nahrobky(okruh, dok, zmazat_po, hotovo, prilohy, PRIMARY KEY(okruh, dok))`
-- `zablokovane(zariadenie PRIMARY KEY, vyrok)`, `oznamy(identita, zariadenie, PRIMARY KEY(identita, zariadenie))`, `meta(k PRIMARY KEY, v)`
+- `zablokovane(clen, zariadenie, vyrok, PRIMARY KEY(clen, zariadenie))` – člen rodiny tak nemôže zablokovať cudzie zariadenie
+- `zariadenia(clen, zariadenie, naposledy, PRIMARY KEY(clen, zariadenie))` – najviac jeden zápis na zariadenie a deň
+- `meta(k PRIMARY KEY, v)`
 
 Veľkosť radov sa číta z `ctx.storage.sql.databaseSize`, nezapisuje sa pri každej obálke. Roly server počíta z reťaze pri prebudení a drží v pamäti.
 
 ### 8.2 Hibernácia a alarmy
 
 - `ctx.acceptWebSocket()`; k spojeniu príloha (do 16 kB): Id zariadenia, identita, rola, verejný kľúč zariadenia.
-- Jeden alarm na objekt: najbližšie trvalé zmazanie; v `Schranka` zmazanie párovacej schránky po 5 minútach.
+- Jeden alarm na objekt `Priestor`: najbližšie trvalé zmazanie. Párovacia schránka do úložiska nezapisuje nič (stav drží príloha spojení), preto nestojí zapísané riadky a nemá čo mazať; po 5 minútach nič neprijme ani neprepošle.
 - Trvalé zmazanie dokumentu: `UPDATE zmeny_x SET data = <hlavička obálky> WHERE dok = ? AND druh = 1`. Riadky ostanú (kvôli `por`, `stopa` a hlavičke), náhrobky ostanú celé. Prílohy z `nahrobky.prilohy` sa zmažú z R2.
 
 ### 8.3 Upozornenia pre iPhone (Z35) – odložené na 31. 12.
@@ -220,14 +222,14 @@ Strop: **300 účtov** (ľudí). Jednotka všetkých kvót je účet.
 | obálky za minútu na zariadenie | 120 | | `Priestor`, v pamäti |
 | nové spojenia jedného zariadenia | 30 za hodinu a 200 za deň; potom klient do ďalšej hodiny alebo dňa pracuje offline | 300 účtov × 2 zariadenia × 200 = 120 000 by limit prekročilo, bežne je ich 40 na účet (§10); strop chráni pred jedným pokazeným zariadením, nie pred všetkými naraz | klient (počítadlo v `miestne`); `Priestor` pri prekročení vráti `pomalsie { skus_po }` |
 | členovia rodiny | 12 | | `Priestor` |
-| nové účty | 300 (nastavenie v `brana`, mení sa bez vydania) | | `brana` |
-| nové priestory z jednej adresy | 5 za deň (IPv6 podľa predpony /64) | | `brana` |
+| nové účty | 300; rovnaký strop platí zvlášť pre rodiny (premenná `UCTY_MAX`) | Účet vzniká pri prvom spustení na každom zariadení, aj keď sa hneď potom spáruje s iným; 300 účtov je preto asi 100 až 150 ľudí. | `brana` |
+| nové priestory z jednej adresy | 20 za deň (IPv6 podľa predpony /64; premenná `PRIESTORY_ADRESA_MAX`) | Pôvodných 5 by zastavilo rodinu, ktorá si aplikáciu nastaví v jeden večer: štyria ľudia s telefónom a počítačom založia 8 účtov a rodinu. Adresa sa neukladá, len jej odtlačok so soľou, ktorá sa denne mení. | `brana` |
 | požiadavky z jednej adresy | približne 300 za minútu | nepresné, počíta sa v každom mieste zvlášť; chráni zapísané riadky, nie počet požiadaviek | väzba Rate Limiting vo Workeri, ak je v bezplatnom pláne; inak počítadlo v pamäti Workera |
 | **zapísané riadky za deň** | 80 000 zo 100 000 | po dosiahnutí server do polnoci UTC odmieta `posli` kódom `preplnene` | `brana` + `Priestor` (nižšie) |
 
 - `Priestor` hlási objektu `brana` zmenu veľkosti po každom celom 1 MB. Spoločné zariadenie sa ako účet nepočíta.
-- **Denný počet zapísaných riadkov (O2), najjednoduchší spôsob:** `Priestor` si v pamäti počíta riadky, ktoré zapísal (`rowsWritten` z výsledku každého príkazu SQL). Keď počítadlo dosiahne 200, a tiež pri zatvorení posledného spojenia, zavolá `brana.pripocitaj(n)` a vynuluje ho. `brana` drží jeden riadok `(deň UTC, súčet)` a v odpovedi vráti `{ stop: áno/nie, do }`; `stop` platí od 80 000. `Priestor` si `stop` pamätá v pamäti do času `do` a dovtedy na `posli` odpovedá `preplnene { skus_po: do }`; náhrobky a riadiace správy prijíma ďalej. Jedno hlásenie stojí `brana` jeden zapísaný riadok, teda réžia 0,5 %.
-- Počet je **zámerne približný**: objekt, ktorý systém uspí pred hlásením, o svoje počítadlo príde (podhodnotenie najviac 199 riadkov na objekt), preto je hranica 80 000 a nie 100 000. Hranica je nastavenie v `brana`; platí rovnako v bezplatnom aj platenom pláne. Poslednou poistkou je denný limit bezplatného plánu, po ktorom požiadavky zlyhajú a nič sa neúčtuje (0004). **Počet požiadaviek tento rozpočet nechráni**: požiadavka sa počíta, aj keď ju Worker odmietne, a na adrese `workers.dev` ju pred Workerom nezastaví nič.
+- **Denný počet zapísaných riadkov (O2):** počítadlo len v pamäti nestačí, lebo objekt sa po 10 sekundách ticha uspí a pri bežnom písaní by k hláseniu nikdy nedošlo (overené v miestnom workerd). `Priestor` preto počet neohlásených obálok odvodí z `por` (najvyššie poradia oboch radov mínus hodnota pri poslednom hlásení v `meta`) a v pamäti si k nemu pripočíta len ostatné riadky. Keď počet dosiahne 200, a pri zatvorení posledného spojenia už od 50, zavolá `brana.pripocitaj(n)`. `brana` drží jeden riadok `(deň UTC, súčet)` a v odpovedi vráti `{ stop: áno/nie, do }`; `stop` platí od 80 000. `Priestor` si `stop` zapíše do `meta` (jeden riadok) a do času `do` na `posli` odpovedá `preplnene { skus_po: do }`; náhrobky a riadiace správy prijíma ďalej. Jedno hlásenie stojí dva zapísané riadky, teda réžia najviac 4 %.
+- Počet je **zámerne približný**: hlásenie mešká najviac o 199 obálok na priestor a ostatné riadky sa pri uspaní stratia, preto je hranica 80 000 a nie 100 000. Hranica je premenná `RIADKY_MAX`; platí rovnako v bezplatnom aj platenom pláne. Poslednou poistkou je denný limit bezplatného plánu, po ktorom požiadavky zlyhajú a nič sa neúčtuje (0004). **Počet požiadaviek tento rozpočet nechráni**: požiadavka sa počíta, aj keď ju Worker odmietne, a na adrese `workers.dev` ju pred Workerom nezastaví nič.
 - Prílohy v koši sa do kvóty počítajú. **Pri plnej kvóte server ďalej prijíma náhrobky.** Miesto príloh sa po trvalom zmazaní uvoľní. **Miesto v rade zmien sa zmazaním malých dokumentov neuvoľní** (kontrola namerala: po vyprázdnení obálok do 4 kB sa veľkosť databázy nezmenila); pri plnej kvóte zmien preto aplikácia neradí mazať poznámky, ale ukáže „Napíšte autorovi“. Skutočné riešenie je zhutňovanie (§6).
 - Limit obálok za minútu vracia `pomalsie { skus_po }`; klient počká a pokračuje (zlúčenie účtu s 300 poznámkami potrvá niekoľko minút).
 - Jeden objekt má v bezplatnom pláne strop 1 GB; kvóty sú hlboko pod ním.
@@ -271,8 +273,8 @@ Zhrnutie v 0003 §9. Oproti prvej verzii návrhu vidí navyše Id dokumentu pri 
 
 ## 13. Nasadenie a veci, ktoré sa nesmú zmeniť (O10)
 
-- `wrangler.jsonc`: `durable_objects` (`Priestor`, `Schranka`), `migrations` s `new_sqlite_classes`, voliteľne `r2_buckets` (väzba `SUBORY`) s `jurisdiction: "eu"`, `workers_dev: true`, `preview_urls: false`, `send_metrics: false`. V kóde `env.PRIESTOR.jurisdiction("eu").idFromName(priestor)`. Či je jurisdikcia dostupná v bezplatnom pláne, **overiť pri prvom nasadení**.
-- Worker povolí len pôvody z `docs/nemenne-hodnoty.md`: adresu webovej aplikácie a pôvod WebView Tauri.
+- `wrangler.jsonc`: `durable_objects` (`Priestor`, `Schranka`), `migrations` s `new_sqlite_classes`, voliteľne `r2_buckets` (väzba `SUBORY`) s `jurisdiction: "eu"`, `workers_dev: true`, `preview_urls: false`, `send_metrics: false`. V kóde `env.PRIESTOR.jurisdiction("eu").idFromName(priestor)`. Či je jurisdikcia dostupná v bezplatnom pláne, **overiť pri prvom nasadení** (`server/skuska/`); miestny workerd ju nepozná, takže testy ju len napodobňujú.
+- Worker povolí len pôvody z `docs/nemenne-hodnoty.md`: adresu webovej aplikácie (z `adresy.json`) a pôvod WebView Tauri.
 - **Nemenné hodnoty** (adresy, `identifier`, `useHttpsScheme`, `androidTauriProtocolHostname`, mená databáz) sú v pripnutom súbore `docs/nemenne-hodnoty.md`. Zmena ktorejkoľvek po prvej inštalácii vymaže miestne dáta (IndexedDB je viazaná na pôvod). Test V10 porovná nastavenie projektu s týmto súborom.
 - Android: `android:allowBackup="false"` a `dataExtractionRules`, ktoré vylúčia všetko zo zálohy do cloudu aj z prenosu medzi telefónmi (0003 §8).
 - **Nasadenie určuje 0004:** len z vetvy `main`, jednou úlohou, po schválení vlastníkom v prostredí `release`; poradie skúšobný server → server → web → stránka s odkazmi. Tajomstvá Workera: žiadne (kľúč VAPID až s upozorneniami).

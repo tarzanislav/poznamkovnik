@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: MPL-2.0
+import type { Poznamka, StavSynchronizacie, Zosit } from '@poznamkovnik/jadro'
+import { describe, expect, it } from 'vitest'
+import { dniDozadu, kedy, naOkraj, obnovaServera, odpocet } from '../src/lib/cas'
+import { rozober, zloz } from '../src/lib/cesta.svelte'
+import { popisStavu } from '../src/lib/sync'
+import { iniciala, normalizuj, obsahuje, useky, zhody } from '../src/lib/text'
+import { jazykZariadenia, overVzhlad } from '../src/lib/vzhlad.svelte'
+import { rozmery } from '../src/moduly/poznamky/fotky'
+import { dniVKosi, nahlad, nazovZosita, poradieNaKoniec, riadkyUryvku, vyber, zlucZosity, zRychlehoZapisu } from '../src/moduly/poznamky/logika'
+import { menoProstredia } from '../src/platforma/web'
+import { cs } from '../src/texty/cs'
+import { sk } from '../src/texty/sk'
+
+describe('hľadanie bez diakritiky', () => {
+  it('normalizuje', () => expect(normalizuj('  Šťavnatá   ČUČORIEDKA ')).toBe('stavnata cucoriedka'))
+  it('nájde slová v ľubovoľnom poradí', () => {
+    expect(obsahuje('Triedna schôdzka v máji', 'maj schodz')).toBe(true)
+    expect(obsahuje('Triedna schôdzka', 'jun')).toBe(false)
+  })
+  it('zvýrazní pôvodný text aj s diakritikou', () => {
+    expect(useky('Čučoriedky a čaj', 'cuc caj')).toEqual([
+      { text: 'Čuč', zhoda: true }, { text: 'oriedky a ', zhoda: false }, { text: 'čaj', zhoda: true },
+    ])
+  })
+  it('zvládne rozložené znaky, emoji a prekrytia', () => {
+    const rozlozene = 'c\u030caj 🧺 čaj'
+    for (const [od, po] of zhody(rozlozene, 'caj')) expect(normalizuj(rozlozene.slice(od, po))).toContain('aj')
+    expect(zhody('aaaa', 'aa a')).toEqual([[0, 4]])
+    expect(zhody('text', '  ')).toEqual([])
+  })
+  it('úseky sú čistý text, nič sa nestratí', () => {
+    const zly = '<img src=x onerror=alert(1)> mlieko'
+    expect(useky(zly, 'mlieko').map((u) => u.text).join('')).toBe(zly)
+  })
+  it('začiatočné písmeno', () => {
+    expect(iniciala(' ľudka')).toBe('Ľ')
+    expect(iniciala('')).toBe('?')
+  })
+})
+
+describe('čas', () => {
+  const teraz = new Date(2026, 11, 22, 18, 0).getTime()
+  it('okraj zošita: dnes čas, inak dátum, staré len rok', () => {
+    expect(naOkraj(new Date(2026, 11, 22, 9, 5).getTime(), teraz, sk)).toBe('9:05')
+    expect(naOkraj(new Date(2026, 11, 21, 23, 59).getTime(), teraz, sk)).toBe('21. 12.')
+    expect(naOkraj(new Date(2025, 2, 1).getTime(), teraz, sk)).toBe('2025')
+  })
+  it('počíta kalendárne dni aj cez zmenu času', () => {
+    expect(dniDozadu(new Date(2026, 11, 21, 23, 59).getTime(), teraz)).toBe(1)
+    expect(dniDozadu(new Date(2026, 2, 28, 12).getTime(), new Date(2026, 2, 30, 1).getTime())).toBe(2)
+  })
+  it('vety', () => {
+    expect(kedy(teraz - 1000, teraz, sk)).toBe('práve teraz')
+    expect(kedy(new Date(2026, 11, 21, 9, 30).getTime(), teraz, cs)).toBe('včera v 9:30')
+    expect(kedy(new Date(2026, 11, 3).getTime(), teraz, sk)).toBe('3. 12. 2026')
+  })
+  it('denný limit servera sa obnoví o polnoci UTC, nie o miestnej', () => {
+    const polnoc = Date.UTC(2026, 11, 23)
+    expect(obnovaServera(teraz, sk)).toBe(new Date(polnoc).toLocaleTimeString('sk-SK', { hour: 'numeric', minute: '2-digit' }))
+  })
+  it('odpočet', () => expect([300_000, 61_000, 500, -5].map(odpocet)).toEqual(['5:00', '1:01', '0:01', '0:00']))
+})
+
+describe('stav odosielania nikdy neklame', () => {
+  const stav = (z: Partial<StavSynchronizacie>): StavSynchronizacie => ({ stav: 'synchronizovane', caka: 0, cakajucePrilohy: 0, nezobrazitelneZmeny: false, plne: false, prilohyNaServeri: false, cakaNaKluc: false, ...z })
+  it('„Všetko odoslané“ len keď naozaj nič nečaká a server je dostupný', () => {
+    const stavy = ['synchronizovane', 'synchronizuje', 'offline', 'pozastavene', 'stara_verzia', 'chyba'] as const
+    for (const s of stavy) for (const caka of [0, 3]) for (const plne of [false, true]) {
+      const p = popisStavu(stav({ stav: s, caka, plne }), Date.now(), sk)
+      const smie = s === 'synchronizovane' && caka === 0 && !plne
+      expect(p.kratko === sk.sync.synchronizovane, `${s} ${caka} ${plne}`).toBe(smie)
+      expect(p.druh === 'vsetko').toBe(smie)
+    }
+  })
+  it('čakajúce zmeny a plný server povie ľudsky', () => {
+    expect(popisStavu(stav({ caka: 3 }), 0, sk).kratko).toBe('3 zmeny čakajú na odoslanie')
+    expect(popisStavu(stav({ stav: 'pozastavene', caka: 3 }), 0, sk).dlho).toMatch(/^Dnes je server plný\. Zmeny sú v zariadení a odošlú sa v noci po \d+:00\.$/)
+  })
+})
+
+describe('zoznam poznámok', () => {
+  const p = (id: string, z: Partial<Poznamka> = {}): Poznamka => ({ id, vytvorene: 0, upravene: 0, vytvoril: 'mama', priestor: 'x', okruh: 'vsetci', nazov: id, uryvok: '', stitky: [], prilohy: [], ...z })
+  it('pripnuté navrchu, potom najnovšie; filter podľa zošita a štítka', () => {
+    const v = [p('a', { upravene: 1 }), p('b', { upravene: 3, zosit: 'z' }), p('c', { upravene: 2, pripnuta: true, stitky: ['s'] }), p('d', { archivovana: true })]
+    expect(vyber(v, {}).map((x) => x.id)).toEqual(['c', 'b', 'a'])
+    expect(vyber(v, { zosit: 'z' }).map((x) => x.id)).toEqual(['b'])
+    expect(vyber(v, { stitok: 's' }).map((x) => x.id)).toEqual(['c'])
+  })
+  it('ukážka bez značiek', () => {
+    expect(riadkyUryvku('# Program\n- výlet\n  - [ ] kľúč\n- [x] pozvánky\n1. prvé\n\n#dovolenka')).toEqual([
+      { druh: 'text', text: 'Program' }, { druh: 'bod', text: 'výlet' }, { druh: 'caka', text: 'kľúč' }, { druh: 'hotovo', text: 'pozvánky' }, { druh: 'bod', text: 'prvé' }, { druh: 'text', text: '#dovolenka' },
+    ])
+  })
+  it('bez názvu sa volá podľa prvého riadka', () => {
+    expect(nahlad(p('', { nazov: '', uryvok: '- [ ] mlieko\nchlieb' }), sk)).toEqual({ nazov: 'mlieko', riadky: [{ druh: 'text', text: 'chlieb' }] })
+    expect(nahlad(p('', { nazov: ' ' }), cs).nazov).toBe('Prázdná poznámka')
+  })
+  it('rýchly zápis', () => {
+    expect(zRychlehoZapisu(' jeden riadok ')).toEqual({ text: 'jeden riadok' })
+    expect(zRychlehoZapisu('Výlet\r\n\r\nspacák\nbaterka')).toEqual({ nazov: 'Výlet', text: 'spacák\nbaterka' })
+    const dlhy = 'x'.repeat(90) + '\ny'
+    expect(zRychlehoZapisu(dlhy)).toEqual({ text: dlhy })
+  })
+  it('predvolené zošity raz, preložené a na začiatku', () => {
+    const z = (id: string, x: Partial<Zosit> = {}): Zosit => ({ id, vytvorene: 0, upravene: 0, vytvoril: 'm', priestor: 'x', okruh: 'vsetci', nazov: '', poradie: 'a', ...x })
+    const v = zlucZosity([z('vlastny', { nazov: 'Chata', poradie: '0' }), z('zosit-ja'), z('zosit-domov'), z('zosit-domov', { priestor: 'r' }), z('stary', { archivovany: true })])
+    expect(v.map((x) => nazovZosita(x, cs))).toEqual(['Domov', 'Já', 'Chata'])
+    expect(poradieNaKoniec(v) > 'a').toBe(true)
+  })
+  it('kôš', () => {
+    const den = 86_400_000
+    expect([0, 1, 29.5, 31].map((d) => dniVKosi(0, d * den))).toEqual([30, 29, 1, 0])
+  })
+})
+
+describe('ostatné', () => {
+  it('adresa obrazovky', () => {
+    expect(rozober('#/poznamky/a%2Fb/nova')).toEqual({ modul: 'poznamky', casti: ['a/b', 'nova'] })
+    expect(rozober('#/%E0%A4%A')).toEqual({ modul: '%E0%A4%A', casti: [] })
+    expect(rozober(zloz('nakupy', 'ž/1')).casti).toEqual(['ž/1'])
+  })
+  it('jazyk a vzhľad z neznámych údajov', () => {
+    expect(jazykZariadenia(['en-US', 'cs-CZ', 'sk'])).toBe('cs')
+    expect(jazykZariadenia(['de'])).toBe('sk')
+    expect(overVzhlad({ rezim: 'zlý', farba: 'slivka', pismo: 5 }, 'cs')).toEqual({ jazyk: 'cs', rezim: 'auto', farba: 'slivka', pismo: 'bezne' })
+    expect(overVzhlad(null, 'sk').rezim).toBe('auto')
+  })
+  it('fotka sa nezväčšuje a drží pomer strán', () => {
+    expect(rozmery(4000, 3000, 2000)).toEqual({ sirka: 2000, vyska: 1500 })
+    expect(rozmery(100, 50, 2000)).toEqual({ sirka: 100, vyska: 50 })
+    expect(rozmery(10_000, 1, 100)).toEqual({ sirka: 100, vyska: 1 })
+  })
+  it('názov zariadenia bez verzií a údajov navyše', () => {
+    expect(menoProstredia('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1')).toBe('iPhone')
+    expect(menoProstredia('Mozilla/5.0 (Macintosh; Intel Mac OS X) Version/18 Safari/605', 5)).toBe('iPad')
+    expect(menoProstredia('Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36 Edg/140.0')).toBe('Windows, Edge')
+    expect(menoProstredia('Mozilla/5.0 (Linux; Android 15; SM-A546B) Chrome/140 Mobile Safari/537')).toBe('Android, Chrome')
+  })
+})

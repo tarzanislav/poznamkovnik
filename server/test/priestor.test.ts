@@ -1,0 +1,802 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { dekodujObalku, dekodujZablokuj, dekodujZmazPriestor, DLZKA_HLAVICKY, ZATVORENIE } from '@poznamkovnik/protokol'
+import { ahoj, chvilu, nahodneId, prihlas, Rodina, Spojenie, spravaZaloz, stopa, Ucet, zaloz } from './klient'
+import { spustiSkusobnyServer } from './skusobny'
+import type { SkusobnyServer } from './skusobny-typy'
+
+const DEN = 86_400_000
+let server: SkusobnyServer
+let url: string
+beforeAll(async () => {
+  server = await spustiSkusobnyServer()
+  url = server.url
+}, 30_000)
+afterAll(() => server?.zastav())
+
+/** Nový účet so založeným súkromným priestorom a jedným pripojeným zariadením. */
+async function novyUcet() {
+  const ucet = new Ucet()
+  const z = ucet.zariadenie()
+  return { ucet, z, p: ucet.sukromny, ...(await zaloz(url, z, ucet.sukromny)) }
+}
+/** Rodina: hlavný účet H, dospelý D a dieťa C; každý má pripojené jedno zariadenie. */
+async function novaRodina() {
+  const [H, D, C] = [new Ucet(), new Ucet(), new Ucet()]
+  const r = new Rodina(H)
+  const [zh, zd, zc] = [H.zariadenie(), D.zariadenie(), C.zariadenie()]
+  const { s: sh } = await zaloz(url, zh, r.id, r.retaz)
+  for (const [kto, rola] of [[D, 'dospely'], [C, 'dieta']] as const) await pridajZaznam(sh, r, r.pridaj(H, kto, rola))
+  const { s: sd } = await prihlas(url, zd, r.id)
+  const { s: sc } = await prihlas(url, zc, r.id)
+  return { H, D, C, r, zh, zd, zc, sh, sd, sc }
+}
+async function pridajZaznam(s: Spojenie, r: Rodina, zaznam: Uint8Array<ArrayBuffer>) {
+  s.posli({ typ: 'clenstvo', n: r.retaz.length, zaznam })
+  await s.cakaj('zaznamy')
+  r.retaz.push(zaznam)
+}
+
+/** Odpoveď na `daj` príde až po odpovediach na všetko, čo spojenie poslalo predtým. */
+const spracovane = (...spojenia: Spojenie[]) => Promise.all(spojenia.map((s) => s.daj(0)))
+const chybyOd = (s: Spojenie, kod: string) => s.prijate.filter((m) => m.typ === 'chyba' && m.kod === kod)
+
+describe('prihlásenie a založenie', () => {
+  it('súkromný priestor sa založí, znova prihlási a druhé zariadenie sa ohlási prvému', async () => {
+    const { ucet, z, p, s, vitaj } = await novyUcet()
+    expect(vitaj).toMatchObject({ rola: 'hlavny', clenstvo_n: null, prilohy: false, okruhy: [{ okruh: 0, por_max: 0, epocha: 0 }] })
+    expect(vitaj.kvoty).toMatchObject({ zmeny_max: 5_000_000 })
+    const druhe = ucet.zariadenie()
+    const { vitaj: v2 } = await prihlas(url, druhe, p)
+    expect(v2.generacia).toBe(vitaj.generacia)
+    expect(new Set(v2.zariadenia.map((x) => x.zariadenie))).toEqual(new Set([z.id, druhe.id]))
+    expect((await s.cakaj('nove_zariadenie')).zariadenie).toBe(druhe.id)
+  })
+
+  it('V1 ahoj nečlena, cudzí podpis výzvy a výzva z iného spojenia sa odmietnu bez dát', async () => {
+    const { z, p } = await novyUcet()
+    const cudzi = new Ucet().zariadenie()
+    const skus = async (sprava: (nonce: Uint8Array) => ReturnType<typeof ahoj>) => {
+      const s = await Spojenie.otvor(url, p)
+      const vyzva = await s.cakaj('vyzva')
+      s.posli(sprava(vyzva.nonce))
+      expect((await s.chyba()).kod).toBe('neznamy_clen')
+      expect(await s.zatvorene).toBe(ZATVORENIE.neprihlasene)
+      expect(s.prijate).toEqual([])
+    }
+    await skus((n) => ahoj(cudzi, p, n))
+    // Osvedčenie člena, ale podpis iného zariadenia.
+    await skus((n) => ahoj(z, p, n, { podpis: cudzi.kluc.podpis(n) }))
+    const ine = await Spojenie.otvor(url, p)
+    const inaVyzva = await ine.cakaj('vyzva')
+    await skus(() => ahoj(z, p, inaVyzva.nonce))
+    // Podpis pre iný priestor.
+    await skus((n) => ahoj(z, nahodneId(), n))
+  })
+
+  it('pred prihlásením server neprijme nič iné', async () => {
+    const { p } = await novyUcet()
+    const s = await Spojenie.otvor(url, p)
+    s.posli({ typ: 'daj', okruh: 0, od: 0, stopa: null })
+    expect((await s.chyba()).kod).toBe('nespravne')
+    await s.zatvorene
+    const t = await Spojenie.otvor(url, p)
+    t.posliBajty(new Uint8Array(50))
+    expect((await t.chyba()).kod).toBe('nespravne')
+    await t.zatvorene
+  })
+
+  it('starý protokol a stará aplikácia dostanú vlastný kód', async () => {
+    const { z, p } = await novyUcet()
+    for (const [zmena, kod] of [[{ protokol: 2 }, 'stary_protokol'], [{ aplikacia: '0.0.9' }, 'stara_aplikacia']] as const) {
+      const s = await Spojenie.otvor(url, p)
+      s.posli(ahoj(z, p, (await s.cakaj('vyzva')).nonce, zmena))
+      expect((await s.chyba()).kod).toBe(kod)
+    }
+  })
+
+  it('P13 súkromný priestor s cudzím Id sa nedá založiť', async () => {
+    const obet = new Ucet()
+    const utocnik = new Ucet().zariadenie()
+    const s = await Spojenie.otvor(url, obet.sukromny)
+    const { nonce, generacia } = await s.cakaj('vyzva')
+    expect(generacia).toBeNull()
+    s.posli(spravaZaloz(utocnik, obet.sukromny, nonce))
+    expect((await s.chyba()).kod).toBe('bez_prava')
+    // Ani s kartou obete: osvedčenie je podpísané inou identitou.
+    const t = await Spojenie.otvor(url, obet.sukromny)
+    t.posli(spravaZaloz(utocnik, obet.sukromny, (await t.cakaj('vyzva')).nonce, [], obet.karta))
+    expect((await t.chyba()).kod).toBe('bez_prava')
+  })
+
+  it('priestor obsadený podvrhnutou rodinou dostane jeho pravý vlastník', async () => {
+    const obet = new Ucet()
+    const utocnik = new Ucet()
+    const r = new Rodina(utocnik)
+    Object.assign(r, { id: obet.sukromny, retaz: [] })
+    r.retaz.push(r.pridaj(utocnik, utocnik, 'hlavny'))
+    const { s: su } = await zaloz(url, utocnik.zariadenie(), obet.sukromny, r.retaz)
+    const z = obet.zariadenie()
+    const { s, vitaj } = await zaloz(url, z, obet.sukromny)
+    expect(vitaj.clenstvo_n).toBeNull()
+    // Útočník bol prihlásený skôr; v priestore obete už nedostane nič.
+    await s.posliObalky(0, z.obalka(obet.sukromny))
+    expect(await su.zatvorene).toBe(ZATVORENIE.zmenaClenstva)
+    expect(su.prijate).toEqual([])
+  })
+
+  it('existujúci priestor sa druhý raz nezaloží', async () => {
+    const { ucet, p } = await novyUcet()
+    const s = await Spojenie.otvor(url, p)
+    s.posli(spravaZaloz(ucet.zariadenie(), p, (await s.cakaj('vyzva')).nonce))
+    expect((await s.chyba()).kod).toBe('existuje')
+  })
+})
+
+describe('obálky', () => {
+  it('uloží, potvrdí a rozpošle v poradí; nové zariadenie dočíta všetko od začiatku', async () => {
+    const { ucet, z, p, s } = await novyUcet()
+    const druhe = ucet.zariadenie()
+    const { s: t } = await prihlas(url, druhe, p)
+    const prve = [z.obalka(p), z.obalka(p)]
+    const potvrdenie = await s.posliObalky(0, ...prve)
+    expect(potvrdenie.vysledky.map((v) => 'por' in v && v.por)).toEqual([1, 2])
+    expect(potvrdenie.stopa).toBe(stopa(prve[1]!))
+    expect(await t.cakaj('nove')).toMatchObject({ okruh: 0, od: 1, stopa: stopa(prve[1]!), obalky: prve })
+    const tretia = druhe.obalka(p)
+    await t.posliObalky(0, tretia)
+    expect((await s.cakaj('nove')).od).toBe(3)
+    const zmeny = await t.daj(0)
+    expect(zmeny).toMatchObject({ od: 1, do: 3, koniec: true, stopa: stopa(tretia), obalky: [...prve, tretia] })
+    expect(await t.daj(0, 3, stopa(tretia))).toMatchObject({ od: 4, do: 3, koniec: true, stopa: stopa(tretia), obalky: [] })
+  })
+
+  it('správy jedného spojenia sa spracujú v poradí, aj keď sa neskoršia overí rýchlejšie', async () => {
+    const { z, p, s } = await novyUcet()
+    const davky = Array.from({ length: 10 }, (_, i) =>
+      Array.from({ length: i % 2 ? 1 : 20 }, () => z.obalka(p, { velkost: i % 2 ? 16 : 30_000 })))
+    davky.forEach((obalky, cislo) => s.posli({ typ: 'posli', cislo, okruh: 0, obalky }))
+    const poradie: number[] = []
+    for (let i = 0; i < 10; i++) poradie.push((await s.cakaj('prijate')).cislo)
+    expect(poradie).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    const ulozene = await server.sql<{ stopa: { hex: string } }>(p, 'SELECT stopa FROM zmeny_0 ORDER BY por')
+    expect(ulozene.map((r) => r.stopa.hex)).toEqual(davky.flat().map(stopa))
+  })
+
+  it('S10 (server) opakované odoslanie tej istej obálky je len riadok navyše', async () => {
+    const { z, p, s } = await novyUcet()
+    const o = z.obalka(p)
+    const a = await s.posliObalky(0, o)
+    const c = await s.posliObalky(0, o)
+    expect([a, c].map((x) => x.vysledky[0])).toMatchObject([{ por: 1 }, { por: 2 }])
+    expect((await s.daj(0)).obalky).toEqual([o, o])
+  })
+
+  it('S15 (server) nesediaca stopa a kurzor nad koncom radu dostanú generacia', async () => {
+    const { z, p, s } = await novyUcet()
+    const obalky = [z.obalka(p), z.obalka(p), z.obalka(p)]
+    await s.posliObalky(0, ...obalky)
+    for (const [od, st] of [[4, stopa(obalky[2]!)], [2, stopa(obalky[2]!)], [2, null], [0, stopa(obalky[0]!)]] as const) {
+      s.posli({ typ: 'daj', okruh: 0, od, stopa: st })
+      expect((await s.chyba()).kod).toBe('generacia')
+    }
+    // Server vrátený v čase: iný obsah na známej pozícii.
+    await server.sql(p, 'DELETE FROM zmeny_0 WHERE por > 1')
+    await s.posliObalky(0, z.obalka(p), z.obalka(p))
+    s.posli({ typ: 'daj', okruh: 0, od: 3, stopa: stopa(obalky[2]!) })
+    expect((await s.chyba()).kod).toBe('generacia')
+  })
+
+  it('S13 (server) veľký rad príde po dávkach do 1 MB', async () => {
+    const { z, p, s } = await novyUcet()
+    const obalky = Array.from({ length: 8 }, () => z.obalka(p, { velkost: 300_000 }))
+    for (const o of obalky) await s.posliObalky(0, o)
+    const prijate: Uint8Array[] = []
+    let kurzor = { do: 0, stopa: null as string | null, koniec: false }
+    let davok = 0
+    while (!kurzor.koniec) {
+      const d = await s.daj(0, kurzor.do, kurzor.stopa)
+      expect(d.od).toBe(kurzor.do + 1)
+      prijate.push(...d.obalky)
+      kurzor = d
+      davok += 1
+    }
+    expect(davok).toBe(3)
+    expect(prijate).toEqual(obalky)
+  })
+
+  it('S19 (server) odmietnutá obálka neblokuje ostatné', async () => {
+    const { z, p, s } = await novyUcet()
+    const dok = nahodneId()
+    await s.posliObalky(0, z.obalka(p, { dok }), z.obalka(p, { dok, druh: 3 }))
+    await server.posunHodiny(31 * DEN)
+    await server.budik(p)
+    await server.posunHodiny(0)
+    const desat = Array.from({ length: 10 }, (_, i) => z.obalka(p, i === 4 ? { dok } : {}))
+    const { vysledky } = await s.posliObalky(0, ...desat)
+    expect(vysledky.filter((v) => 'por' in v)).toHaveLength(9)
+    expect(vysledky[4]).toEqual({ dok, kod: 'zmazany' })
+    expect((await s.posliObalky(0, z.obalka(p))).vysledky[0]).toMatchObject({ por: 12 })
+  })
+
+  it('V2 (server) podpis iného zariadenia, iný priestor, iný okruh a poškodená obálka sa odmietnu', async () => {
+    const { ucet, z, p, s } = await novyUcet()
+    const druhe = ucet.zariadenie()
+    const dobra = z.obalka(p)
+    const pokazena = Uint8Array.from(dobra, (x, i) => (i === 70 ? x ^ 1 : x))
+    const cudziPodpis = Uint8Array.from(druhe.obalka(p))
+    cudziPodpis.set(dobra.subarray(23, 39), 23) // Id zariadenia z platnej obálky, podpis iného kľúča
+    const zle = [pokazena, cudziPodpis, druhe.obalka(p), z.obalka(nahodneId()), z.obalka(p, { okruh: 1 }), dobra.slice(0, 40), new Uint8Array(3)]
+    const { vysledky, stopa: st } = await s.posliObalky(0, ...zle)
+    expect(vysledky.map((v) => 'kod' in v && v.kod)).toEqual(zle.map(() => 'nespravne'))
+    expect(st).toBeNull()
+    expect((await s.daj(0)).obalky).toEqual([])
+    s.posli({ typ: 'posli', cislo: 9, okruh: 1, obalky: [z.obalka(p, { okruh: 1 })] })
+    expect(await s.chyba()).toMatchObject({ kod: 'bez_prava', cislo: 9 })
+  })
+
+  it('V6 po uspaní objektu sa spojenia zachovajú a rola aj zariadenie sú z prílohy', async () => {
+    const { sh, sd, zd, r } = await novaRodina()
+    const pred = (await server.stav()).instancie
+    await server.uspi(r.id)
+    const o = zd.obalka(r.id, { okruh: 1 })
+    expect((await sd.posliObalky(1, o)).vysledky[0]).toMatchObject({ por: 1 })
+    expect((await sh.cakaj('nove')).obalky).toEqual([o])
+    expect((await server.stav()).instancie).toBe(pred + 1)
+  })
+
+  it('S10 (server) výpadok uprostred: čo nebolo potvrdené, sa po novom spojení pošle znova a nič nechýba', async () => {
+    const { z, p, s } = await novyUcet()
+    const obalky = Array.from({ length: 60 }, () => z.obalka(p))
+    const potvrdene = new Set<number>()
+    let spojenie = s
+    for (let kolo = 0; potvrdene.size < obalky.length && kolo < 20; kolo++) {
+      const cakajuce = obalky.map((_, i) => i).filter((i) => !potvrdene.has(i))
+      for (const i of cakajuce.slice(0, 20)) spojenie.posli({ typ: 'posli', cislo: i, okruh: 0, obalky: [obalky[i]!] })
+      if (kolo < 4) await chvilu(kolo * 3)
+      else await spojenie.cakaj('prijate').then((x) => potvrdene.add(x.cislo))
+      if (kolo < 4) await server.prerus(p)
+      else await chvilu(100)
+      for (const m of spojenie.prijate) if (m.typ === 'prijate') potvrdene.add(m.cislo)
+      if (kolo < 4) spojenie = (await prihlas(url, z, p)).s
+      else spojenie.prijate.length = 0
+    }
+    expect(potvrdene.size).toBe(60)
+    const ulozene = new Set((await spojenie.daj(0)).obalky.map(stopa))
+    expect(obalky.every((o) => ulozene.has(stopa(o)))).toBe(true)
+  }, 30_000)
+})
+
+describe('limity', () => {
+  it('V3 kvóty majú správny kód a náhrobok prejde aj pri plnej kvóte', async () => {
+    const { z, p, s } = await novyUcet()
+    // Obálka nad 4 MB.
+    const velka = new Uint8Array(4_100_000)
+    velka.set(z.obalka(p))
+    expect((await s.posliObalky(0, velka)).vysledky[0]).toMatchObject({ kod: 'plny' })
+    // Najväčšia povolená prejde a zaplní väčšinu kvóty 5 MB.
+    const dok = nahodneId()
+    expect((await s.posliObalky(0, z.obalka(p, { dok, velkost: 3_999_800 }))).vysledky[0]).toMatchObject({ por: 1 })
+    expect((await s.posliObalky(0, z.obalka(p, { velkost: 1_500_000 }))).vysledky[0]).toMatchObject({ kod: 'plny' })
+    await s.posliObalky(0, z.obalka(p, { velkost: 880_000 }))
+    const v = await s.posliObalky(0, z.obalka(p, { velkost: 100_000 }), z.obalka(p, { dok, druh: 3 }))
+    expect(v.vysledky).toMatchObject([{ kod: 'plny' }, { dok, por: 3 }])
+    // Veľký náhrobok by kvótu obchádzal.
+    expect((await s.posliObalky(0, z.obalka(p, { druh: 3, velkost: 70_000 }))).vysledky[0]).toMatchObject({ kod: 'plny' })
+    // 121. obálka za minútu (doteraz ich bolo 7).
+    await s.posliObalky(0, ...Array.from({ length: 100 }, () => z.obalka(p, { druh: 4 })))
+    await s.posliObalky(0, ...Array.from({ length: 13 }, () => z.obalka(p, { druh: 4 })))
+    s.posli({ typ: 'posli', cislo: 5, okruh: 0, obalky: [z.obalka(p)] })
+    const ch = await s.chyba()
+    expect(ch).toMatchObject({ kod: 'pomalsie', cislo: 5 })
+    expect(ch.skus_po! - Date.now()).toBeGreaterThan(0)
+    expect(ch.skus_po! - Date.now()).toBeLessThanOrEqual(60_000)
+  })
+
+  it('V3 trinásty člen a 301. účet sa odmietnu kódom plny', async () => {
+    const H = new Ucet()
+    const r = new Rodina(H)
+    const { s } = await zaloz(url, H.zariadenie(), r.id, r.retaz)
+    while (r.retaz.length < 12) await pridajZaznam(s, r, r.pridaj(H, new Ucet(), 'dieta'))
+    s.posli({ typ: 'clenstvo', n: 12, zaznam: r.pridaj(H, new Ucet(), 'dieta') })
+    expect((await s.chyba()).kod).toBe('plny')
+
+    const maly = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '2' } })
+    try {
+      for (let i = 0; i < 2; i++) {
+        const u = new Ucet()
+        await zaloz(maly.url, u.zariadenie(), u.sukromny)
+      }
+      const u = new Ucet()
+      const t = await Spojenie.otvor(maly.url, u.sukromny)
+      t.posli(spravaZaloz(u.zariadenie(), u.sukromny, (await t.cakaj('vyzva')).nonce))
+      expect((await t.chyba()).kod).toBe('plny')
+    } finally {
+      await maly.zastav()
+    }
+  }, 30_000)
+
+  it('V11 (server) po uplynutí minúty prejde tá istá správa', async () => {
+    const { z, p, s } = await novyUcet()
+    const davky = [0, 1, 2].map(() => Array.from({ length: 100 }, () => z.obalka(p)))
+    let posun = 0
+    for (const [cislo, obalky] of davky.entries()) {
+      s.posli({ typ: 'posli', cislo, okruh: 0, obalky })
+      if (cislo > 0) {
+        const { kod, skus_po } = await s.chyba()
+        expect(kod).toBe('pomalsie')
+        posun = skus_po! - Date.now()
+        await server.posunHodiny(posun)
+        s.posli({ typ: 'posli', cislo, okruh: 0, obalky })
+      }
+      await s.cakaj('prijate')
+    }
+    await server.posunHodiny(0)
+    expect((await s.daj(0)).do).toBe(300)
+  })
+
+  it('zariadenie, ktoré sa pripája dookola, dostane pomalsie', async () => {
+    const { z, p } = await novyUcet()
+    for (let i = 0; i < 29; i++) await (await prihlas(url, z, p)).s.zavri()
+    const s = await Spojenie.otvor(url, p)
+    s.posli(ahoj(z, p, (await s.cakaj('vyzva')).nonce))
+    expect((await s.chyba()).kod).toBe('pomalsie')
+  })
+
+  it('S16 (server) vyčerpaný denný limit: nič sa nepotvrdí, spojenie dostane preplnene a po polnoci zmeny prejdú', async () => {
+    const { z, p, s } = await novyUcet()
+    const obalky = [z.obalka(p), z.obalka(p)]
+    await server.dennyLimit(true)
+    s.posli({ typ: 'posli', cislo: 1, okruh: 0, obalky })
+    const ch = await s.chyba()
+    expect(ch.kod).toBe('preplnene')
+    expect(ch.skus_po! % DEN).toBe(0)
+    expect(s.prijate.some((m) => m.typ === 'prijate')).toBe(false)
+    await server.dennyLimit(false)
+    expect((await s.posliObalky(0, ...obalky)).vysledky).toMatchObject([{ por: 1 }, { por: 2 }])
+    expect((await s.daj(0)).obalky).toEqual(obalky)
+  })
+
+  it('zlyhaný zápis nezmení ani stav v pamäti: epocha ostane stará a výmena sa dá zopakovať', async () => {
+    const { H, r, sh, zh } = await novaRodina()
+    const vymena = { typ: 'epocha', okruh: 0, nova: 1, n: 2, baliky: [H.balik(r.id, 0, 1, r.retaz, H.clen)] } as const
+    await server.dennyLimit(true)
+    sh.posli(vymena)
+    expect((await sh.chyba()).kod).toBe('preplnene')
+    await server.dennyLimit(false)
+    expect((await sh.posliObalky(0, zh.obalka(r.id, { epocha: 1 }))).vysledky[0]).toMatchObject({ kod: 'epocha' })
+    expect(await sh.chyba()).toMatchObject({ kod: 'epocha', aktualna: 0 })
+    sh.posli(vymena)
+    expect((await sh.cakaj('nova_epocha')).epocha).toBe(1)
+  })
+
+  it('limit vyčerpaný uprostred zakladania nenechá priestor založený napoly', async () => {
+    const H = new Ucet()
+    const r = new Rodina(H)
+    const z = H.zariadenie()
+    const s = await Spojenie.otvor(url, r.id)
+    // Tabuľky a nastavenia sa zapíšu, záznam reťaze už nie.
+    await server.dennyLimit(true, 12)
+    s.posli(spravaZaloz(z, r.id, (await s.cakaj('vyzva')).nonce, r.retaz))
+    expect((await s.chyba()).kod).toBe('preplnene')
+    await server.dennyLimit(false)
+    const t = await Spojenie.otvor(url, r.id)
+    const vyzva = await t.cakaj('vyzva')
+    expect(vyzva.generacia).toBeNull()
+    t.posli(spravaZaloz(z, r.id, vyzva.nonce, r.retaz))
+    expect((await t.cakaj('vitaj')).clenstvo_n).toBe(0)
+  })
+
+  it('V13 denný rozpočet riadkov zastaví zmeny, nie náhrobky, a po polnoci UTC pustí ďalej', async () => {
+    const maly = await spustiSkusobnyServer({ nastavenia: { RIADKY_MAX: '1000' } })
+    try {
+      const ucty = await Promise.all([0, 1, 2].map(async () => {
+        const u = new Ucet()
+        const z = u.zariadenie()
+        return { z, p: u.sukromny, s: (await zaloz(maly.url, z, u.sukromny)).s, prijate: 0, stop: 0 }
+      }))
+      let posun = 0
+      for (let kolo = 0; kolo < 5; kolo++) {
+        for (const u of ucty) {
+          if (u.stop) continue
+          u.s.posli({ typ: 'posli', cislo: kolo, okruh: 0, obalky: Array.from({ length: 100 }, () => u.z.obalka(u.p)) })
+          const { vysledky } = await u.s.cakaj('prijate')
+          u.prijate += vysledky.filter((v) => 'por' in v).length
+          if (vysledky.some((v) => 'kod' in v && v.kod === 'preplnene')) {
+            const ch = await u.s.chyba()
+            expect(ch).toMatchObject({ kod: 'preplnene', cislo: kolo })
+            expect(ch.skus_po! % DEN).toBe(0)
+            u.stop = ch.skus_po!
+          }
+        }
+        await maly.posunHodiny((posun += 61_000))
+      }
+      const spolu = ucty.reduce((a, u) => a + u.prijate, 0)
+      console.log(`V13: prijatých ${spolu} z 1500 obálok pri hranici 1000 riadkov`)
+      expect(ucty.some((u) => u.stop)).toBe(true)
+      expect(spolu).toBeGreaterThan(700)
+      expect(spolu).toBeLessThanOrEqual(1000 + 3 * 200)
+      const u = ucty.find((x) => x.stop)!
+      expect((await u.s.posliObalky(0, u.z.obalka(u.p, { druh: 3 }))).vysledky[0]).toHaveProperty('por')
+      // Zastavenie prežije aj uspanie objektu.
+      await maly.uspi(u.p)
+      expect((await u.s.posliObalky(0, u.z.obalka(u.p))).vysledky[0]).toMatchObject({ kod: 'preplnene' })
+      await maly.posunHodiny(u.stop - Date.now() + 1_000)
+      expect((await u.s.posliObalky(0, u.z.obalka(u.p))).vysledky[0]).toHaveProperty('por')
+    } finally {
+      await maly.zastav()
+    }
+  }, 60_000)
+
+  it('V7 deň účtu: jedna obálka je jeden zapísaný riadok', async () => {
+    const { ucet, z, p, s } = await novyUcet()
+    const pred = (await server.stav()).zapisane
+    for (let i = 0; i < 60; i++) await s.posliObalky(0, z.obalka(p))
+    const poObalkach = (await server.stav()).zapisane - pred
+    expect(poObalkach).toBe(60)
+    // Desať otvorení každého z dvoch zariadení.
+    const druhe = ucet.zariadenie()
+    for (let i = 0; i < 10; i++) for (const x of [z, druhe]) await (await prihlas(url, x, p)).s.zavri()
+    const spolu = (await server.stav()).zapisane - pred
+    console.log(`V7: 60 obálok = ${poObalkach} riadkov, celý deň účtu = ${spolu} riadkov (odhad 65)`)
+    expect(spolu).toBeLessThanOrEqual(97)
+  }, 30_000)
+
+  it('uspávanie medzi obálkami nestratí počet zapísaných riadkov', async () => {
+    const { z, p, s } = await novyUcet()
+    const sucet = async () => (await server.sqlSchranky<{ hodnota: number }>('brana', "SELECT hodnota FROM pocitadla WHERE k = 'riadky'"))[0]?.hodnota ?? 0
+    const pred = await sucet()
+    for (let i = 0; i < 3; i++) {
+      await s.posliObalky(0, ...Array.from({ length: 70 }, () => z.obalka(p)))
+      await spracovane(s) // aj hlásenie bráne
+      await server.uspi(p)
+      await server.posunHodiny((i + 1) * 61_000)
+    }
+    await s.posliObalky(0, z.obalka(p))
+    await spracovane(s)
+    await server.posunHodiny(0)
+    expect(await sucet()).toBeGreaterThanOrEqual(pred + 200)
+  })
+})
+
+describe('mazanie', () => {
+  it('S17 (server) po 30 dňoch ostanú z obálok len hlavičky, náhrobok celý a poradie platí', async () => {
+    const { z, p, s } = await novyUcet()
+    const dok = nahodneId()
+    const iny = z.obalka(p)
+    const nahrobok = z.obalka(p, { dok, druh: 3 })
+    await s.posliObalky(0, z.obalka(p, { dok }), iny, z.obalka(p, { dok }), nahrobok)
+    await server.posunHodiny(29 * DEN)
+    expect(await server.budik(p)).toBeGreaterThan(Date.now() + 29 * DEN)
+    expect((await s.daj(0)).obalky.every((o) => o.length > DLZKA_HLAVICKY)).toBe(true)
+    await server.posunHodiny(31 * DEN)
+    await server.budik(p)
+    await server.posunHodiny(0)
+    const zmeny = await s.daj(0)
+    expect(zmeny.obalky.map((o) => o.length === DLZKA_HLAVICKY)).toEqual([true, false, true, false])
+    expect(dekodujObalku(zmeny.obalky[0]!)).toMatchObject({ prazdna: true, dok })
+    expect(zmeny.obalky[1]).toEqual(iny)
+    expect(zmeny.obalky[3]).toEqual(nahrobok)
+    expect(zmeny).toMatchObject({ do: 4, koniec: true, stopa: stopa(nahrobok) })
+    // Kurzor, ktorý ukazuje na vyprázdnený riadok, platí ďalej.
+    const st = (await server.sql<{ stopa: { hex: string } }>(p, 'SELECT stopa FROM zmeny_0 WHERE por = 3'))[0]!.stopa.hex
+    expect((await s.daj(0, 3, st)).obalky).toEqual([nahrobok])
+  })
+
+  it('S18 (server) obnovenie do 30 dní náhrobok zruší', async () => {
+    const { z, p, s } = await novyUcet()
+    const dok = nahodneId()
+    await s.posliObalky(0, z.obalka(p, { dok }), z.obalka(p, { dok, druh: 3 }))
+    await server.posunHodiny(29 * DEN)
+    await s.posliObalky(0, z.obalka(p, { dok, druh: 4 }))
+    await server.posunHodiny(60 * DEN)
+    await server.budik(p)
+    await server.posunHodiny(0)
+    expect((await s.daj(0)).obalky.every((o) => o.length > DLZKA_HLAVICKY)).toBe(true)
+    expect(await server.sql(p, 'SELECT * FROM nahrobky')).toEqual([])
+  })
+
+  it('S20 (server) náhrobok dieťaťa pôsobí len vo vlastnom okruhu a hned v okruhu vsetci sa odmietne', async () => {
+    const { r, zd, zc, sd, sc } = await novaRodina()
+    const dok = nahodneId()
+    await sd.posliObalky(1, zd.obalka(r.id, { dok, okruh: 1 }))
+    await sc.posliObalky(0, zc.obalka(r.id, { dok, druh: 3 }))
+    await server.posunHodiny(31 * DEN)
+    await server.budik(r.id)
+    await server.posunHodiny(0)
+    expect((await sd.daj(1)).obalky[0]!.length).toBeGreaterThan(DLZKA_HLAVICKY)
+    // Príznak `hned` sa do okruhu `vsetci` nedá ani zakódovať, útočník ho dopíše ručne.
+    const podvrh = zc.obalka(r.id, { druh: 3 })
+    podvrh[39] = 1
+    expect((await sc.posliObalky(0, podvrh)).vysledky[0]).toMatchObject({ kod: 'nespravne' })
+  })
+
+  it('S34 (server) hned v okruhu dospeli vyprázdni obsah okamžite a natrvalo', async () => {
+    const { r, zd, sd } = await novaRodina()
+    const dok = nahodneId()
+    await sd.posliObalky(1, zd.obalka(r.id, { dok, okruh: 1 }), zd.obalka(r.id, { dok, okruh: 1, druh: 3, hned: true }))
+    expect((await sd.daj(1)).obalky.map((o) => o.length === DLZKA_HLAVICKY)).toEqual([true, false])
+    for (const druh of [1, 4] as const) {
+      expect((await sd.posliObalky(1, zd.obalka(r.id, { dok, okruh: 1, druh }))).vysledky[0]).toMatchObject({ kod: 'zmazany' })
+    }
+  })
+
+  it('S32 (server) zoznam príloh náhrobku sa uloží a zlúči', async () => {
+    const { z, p, s } = await novyUcet()
+    const dok = nahodneId()
+    const [a, c] = [nahodneId(), nahodneId()]
+    for (const id of [a, c]) {
+      s.posli({ typ: 'posli', cislo: 1, okruh: 0, prilohy: { [dok]: [id] }, obalky: [z.obalka(p, { dok, druh: 3 })] })
+      await s.cakaj('prijate')
+    }
+    const [r] = await server.sql<{ prilohy: string }>(p, 'SELECT prilohy FROM nahrobky')
+    expect(new Set(JSON.parse(r!.prilohy) as string[])).toEqual(new Set([a, c]))
+  })
+})
+
+describe('rodina', () => {
+  it('R3 dieťa nedostane ani nezapíše nič z okruhu dospeli', async () => {
+    const { r, zc, zd, sc, sd, sh } = await novaRodina()
+    await sd.posliObalky(1, zd.obalka(r.id, { okruh: 1 }))
+    await sh.cakaj('nove')
+    sc.posli({ typ: 'posli', cislo: 1, okruh: 1, obalky: [zc.obalka(r.id, { okruh: 1 })] })
+    expect((await sc.chyba()).kod).toBe('bez_prava')
+    sc.posli({ typ: 'daj', okruh: 1, od: 0, stopa: null })
+    expect((await sc.chyba()).kod).toBe('bez_prava')
+    sc.posli({ typ: 'daj_kluce', okruh: 1 })
+    expect((await sc.chyba()).kod).toBe('bez_prava')
+    expect(sc.prijate).toEqual([])
+    const { vitaj } = await prihlas(url, zc, r.id)
+    expect(vitaj.okruhy.map((o) => o.okruh)).toEqual([0])
+  })
+
+  it('R4 (server) starý záznam, cudzí podpis a skrátená reťaz sa neprijmú', async () => {
+    const { H, C, D, r, sh, sc } = await novaRodina()
+    const starePridanie = r.retaz[1]!
+    await pridajZaznam(sh, r, r.zaznam(H, { ukon: 'zmen_rolu', clen: D.clen, rola: 'dieta' }))
+    sc.posli({ typ: 'clenstvo', n: r.retaz.length, zaznam: starePridanie })
+    expect(await sc.chyba()).toMatchObject({ kod: 'clenstvo', n: 3 })
+    sc.posli({ typ: 'clenstvo', n: 2, zaznam: starePridanie })
+    expect((await sc.chyba()).kod).toBe('clenstvo')
+    // Dieťa si samo zvýši rolu, alebo podpíše v mene hlavného účtu.
+    sc.posli({ typ: 'clenstvo', n: 4, zaznam: r.zaznam(C, { ukon: 'zmen_rolu', clen: C.clen, rola: 'hlavny' }) })
+    expect((await sc.chyba()).kod).toBe('bez_prava')
+    sc.posli({ typ: 'clenstvo', n: 4, zaznam: r.zaznam(C, { ukon: 'zmen_rolu', clen: C.clen, rola: 'hlavny', podpisal: H.identita.pk }) })
+    expect((await sc.chyba()).kod).toBe('bez_prava')
+    // Záznam z inej rodiny toho istého zakladateľa (K10).
+    const ina = new Rodina(H)
+    ina.retaz.push(...r.retaz.slice(1))
+    sh.posli({ typ: 'clenstvo', n: 4, zaznam: ina.pridaj(H, new Ucet(), 'dieta') })
+    expect((await sh.chyba()).kod).toBe('bez_prava')
+    sh.posli({ typ: 'daj_clenstvo', od: 0 })
+    expect((await sh.cakaj('zaznamy')).zaznamy).toEqual(r.retaz)
+  })
+
+  it('R8 (server) z dvoch súbežných záznamov a epoch sa prijme jeden', async () => {
+    const { H, D, C, r, sh, sd, zd } = await novaRodina()
+    await pridajZaznam(sh, r, r.zaznam(H, { ukon: 'zmen_rolu', clen: D.clen, rola: 'hlavny' }))
+    expect(await sd.zatvorene).toBe(ZATVORENIE.zmenaClenstva)
+    const { s: sd2 } = await prihlas(url, zd, r.id)
+    sh.posli({ typ: 'clenstvo', n: 4, zaznam: r.zaznam(H, { ukon: 'zmen_rolu', clen: C.clen, rola: 'dospely' }) })
+    sd2.posli({ typ: 'clenstvo', n: 4, zaznam: r.zaznam(D, { ukon: 'odober', clen: C.clen }) })
+    await spracovane(sh, sd2)
+    expect([sh, sd2].flatMap((s) => chybyOd(s, 'clenstvo'))).toHaveLength(1)
+    sh.prijate.length = 0
+    sh.posli({ typ: 'daj_clenstvo', od: 4 })
+    const { zaznamy } = await sh.cakaj('zaznamy')
+    expect(zaznamy).toHaveLength(1)
+    r.retaz.push(new Uint8Array(zaznamy[0]!))
+    // Epochy: obaja chcú 1, prijme sa prvá.
+    for (const [s, u] of [[sh, H], [sd2, D]] as const) {
+      s.posli({ typ: 'epocha', okruh: 0, nova: 1, n: 4, baliky: [u.balik(r.id, 0, 1, r.retaz, H.clen), u.balik(r.id, 0, 1, r.retaz, D.clen)] })
+    }
+    await sh.cakaj('nova_epocha')
+    await sd2.cakaj('nova_epocha')
+    await spracovane(sh, sd2)
+    const chyby = [sh, sd2].flatMap((s) => chybyOd(s, 'epocha'))
+    expect(chyby).toHaveLength(1)
+    expect(await server.sql(r.id, 'SELECT DISTINCT epocha FROM kluce')).toEqual([{ epocha: 1 }])
+  })
+
+  it('R9 (server) balík nepodpísaný hlavným účtom, pre cudzieho alebo mimo hlavy reťaze sa neuloží', async () => {
+    const { H, D, C, r, sh, sd } = await novaRodina()
+    const posli = async (s: Spojenie, ...baliky: Uint8Array[]) => {
+      s.posli({ typ: 'epocha', okruh: 1, nova: 1, n: r.retaz.length - 1, baliky })
+      return (await s.chyba()).kod
+    }
+    expect(await posli(sd, D.balik(r.id, 1, 1, r.retaz, H.clen))).toBe('bez_prava')
+    expect(await posli(sh, D.balik(r.id, 1, 1, r.retaz, D.clen))).toBe('bez_prava')
+    expect(await posli(sh, H.balik(r.id, 1, 1, r.retaz, C.clen))).toBe('bez_prava') // dieťa na okruh nemá právo
+    expect(await posli(sh, H.balik(r.id, 1, 1, r.retaz, new Ucet().clen))).toBe('bez_prava')
+    expect(await posli(sh, H.balik(r.id, 1, 1, r.retaz.slice(0, 2), D.clen))).toBe('bez_prava') // staršia hlava
+    expect(await posli(sh, H.balik(nahodneId(), 1, 1, r.retaz, D.clen))).toBe('bez_prava') // iná rodina (K10)
+    expect(await posli(sh, H.balik(r.id, 1, 2, r.retaz, D.clen))).toBe('bez_prava') // iná epocha než v hlavičke
+    expect(await server.sql(r.id, 'SELECT * FROM kluce')).toEqual([])
+    sh.posli({ typ: 'epocha', okruh: 1, nova: 2, n: 2, baliky: [] })
+    expect(await sh.chyba()).toMatchObject({ kod: 'epocha', aktualna: 0 })
+  })
+
+  it('R13 (server) posledný hlavný účet sa nedá odobrať ani znížiť a rodina s členmi zmazať', async () => {
+    const { H, r, sh } = await novaRodina()
+    for (const z of [r.zaznam(H, { ukon: 'odober', clen: H.clen }), r.zaznam(H, { ukon: 'zmen_rolu', clen: H.clen, rola: 'dospely' })]) {
+      sh.posli({ typ: 'clenstvo', n: 3, zaznam: z })
+      expect((await sh.chyba()).kod).toBe('bez_prava')
+    }
+    sh.posli({ typ: 'zmaz_priestor', vyrok: H.vyrokZmaz(r.id) })
+    expect((await sh.chyba()).kod).toBe('bez_prava')
+  })
+
+  it('R20 (server) hlavný účet dostane zoznam členov bez kľúča a doplní ich', async () => {
+    const { H, D, r, zh, zd, sd } = await novaRodina()
+    const { s, vitaj } = await prihlas(url, zh, r.id)
+    const chyba = (o: number) => vitaj.chybaju_kluce!.filter((x) => x.okruh === o).map((x) => x.clen)
+    expect(chyba(0)).toHaveLength(3)
+    expect(new Set(chyba(1))).toEqual(new Set([H.clen, D.clen]))
+    s.posli({ typ: 'odovzdaj_okruh', okruh: 1, pre: D.clen, baliky: [H.balik(r.id, 1, 0, r.retaz, D.clen)] })
+    await s.cakaj('hotovo')
+    // Čakajúci člen sa o kľúči dozvie hneď a dostane ho.
+    await sd.cakaj('nova_epocha')
+    sd.posli({ typ: 'daj_kluce', okruh: 1 })
+    expect((await sd.cakaj('kluce')).baliky).toHaveLength(1)
+    expect((await prihlas(url, zh, r.id)).vitaj.chybaju_kluce).not.toContainEqual({ clen: D.clen, okruh: 1 })
+    expect((await prihlas(url, zd, r.id)).vitaj.chybaju_kluce).toBeUndefined()
+  })
+
+  it('R21 (server) po odobratí a znížení roly server spojenie hneď zavrie a nič ďalšie mu nepošle', async () => {
+    const { H, D, C, r, zh, zd, sh, sd, sc } = await novaRodina()
+    // Všetko naraz bez čakania: záznam a hneď za ním zmena v okruhu.
+    sh.posli({ typ: 'clenstvo', n: 3, zaznam: r.zaznam(H, { ukon: 'zmen_rolu', clen: D.clen, rola: 'dieta' }) })
+    sh.posli({ typ: 'posli', cislo: 1, okruh: 1, obalky: [zh.obalka(r.id, { okruh: 1 })] })
+    sd.posli({ typ: 'posli', cislo: 2, okruh: 1, obalky: [zd.obalka(r.id, { okruh: 1 })] })
+    await sh.cakaj('prijate')
+    expect(await sd.zatvorene).toBe(ZATVORENIE.zmenaClenstva)
+    expect(sd.prijate.filter((m) => m.typ === 'nove')).toEqual([])
+    r.retaz.push(new Uint8Array((await sh.cakaj('zaznamy')).zaznamy[0]!))
+    sh.prijate.length = 0
+    sh.posli({ typ: 'clenstvo', n: 4, zaznam: r.zaznam(H, { ukon: 'odober', clen: C.clen }) })
+    sh.posli({ typ: 'posli', cislo: 3, okruh: 0, obalky: [zh.obalka(r.id)] })
+    await sh.cakaj('prijate')
+    expect(await sc.zatvorene).toBe(ZATVORENIE.zmenaClenstva)
+    expect(sc.prijate.filter((m) => m.typ === 'nove')).toEqual([])
+    const s = await Spojenie.otvor(url, r.id)
+    // Dôkaz o odobratí: záznam dostal ešte pred zatvorením a znova pri ďalšom pokuse, nič novšie však nie.
+    await sc.cakaj('zaznamy') // zníženie D
+    const odobratie = (await sc.cakaj('zaznamy')).zaznamy[0]!
+    r.retaz.push(new Uint8Array(odobratie))
+    await pridajZaznam(sh, r, r.pridaj(H, new Ucet(), 'dieta'))
+    s.posli(ahoj(C.zariadenie(), r.id, (await s.cakaj('vyzva')).nonce))
+    expect((await s.chyba()).kod).toBe('neznamy_clen')
+    expect((await s.cakaj('zaznamy')).zaznamy).toEqual(r.retaz.slice(0, 5))
+    // Kto v rodine nikdy nebol, nedostane nič.
+    const t = await Spojenie.otvor(url, r.id)
+    t.posli(ahoj(new Ucet().zariadenie(), r.id, (await t.cakaj('vyzva')).nonce))
+    expect((await t.chyba()).kod).toBe('neznamy_clen')
+    expect(t.prijate).toEqual([])
+  })
+
+  it('V12 súbeh 200 obálok starej epochy a novej epochy', async () => {
+    const { H, r, sh, sd, zh, zd } = await novaRodina()
+    const stare = Array.from({ length: 200 }, (_, i) => (i % 2 ? zh : zd).obalka(r.id))
+    stare.forEach((o, i) => {
+      if (i === 90) sh.posli({ typ: 'epocha', okruh: 0, nova: 1, n: 2, baliky: [H.balik(r.id, 0, 1, r.retaz, H.clen)] })
+      ;(i % 2 ? sh : sd).posli({ typ: 'posli', cislo: i, okruh: 0, obalky: [o] })
+    })
+    await sh.cakaj('nova_epocha')
+    await sh.posliObalky(0, zh.obalka(r.id, { epocha: 1 }))
+    await spracovane(sh, sd)
+    const epochy = (await sh.daj(0)).obalky.map((o) => dekodujObalku(o).epocha)
+    const prvaNova = epochy.indexOf(1)
+    expect(prvaNova).toBeGreaterThan(0)
+    expect(epochy.slice(prvaNova)).not.toContain(0)
+    expect(epochy.length).toBeLessThan(201)
+    const odmietnute = [...sh.prijate, ...sd.prijate].filter((m) => m.typ === 'chyba')
+    expect(odmietnute.every((m) => m.typ === 'chyba' && m.kod === 'epocha' && m.aktualna === 1)).toBe(true)
+  }, 30_000)
+
+  it('S14 (server) po strate servera priestor obnoví dospelý s celou reťazou, epochu nastaví až hlavný účet', async () => {
+    const { H, D, C, r, zh, zd, zc, sd } = await novaRodina()
+    const o = zd.obalka(r.id)
+    await sd.posliObalky(0, o)
+    await server.zabudni(r.id)
+    // Dieťa priestor znova nezaloží; skrátená reťaz bez vlastného člena tiež nie.
+    for (const [z, retaz] of [[zc, r.retaz], [zc, r.retaz.slice(0, 2)]] as const) {
+      const s = await Spojenie.otvor(url, r.id)
+      const vyzva = await s.cakaj('vyzva')
+      expect(vyzva.generacia).toBeNull()
+      s.posli(spravaZaloz(z, r.id, vyzva.nonce, retaz, H.karta))
+      expect((await s.chyba()).kod).toBe('bez_prava')
+    }
+    const { s, vitaj } = await zaloz(url, zd, r.id, r.retaz, H.karta)
+    expect(vitaj).toMatchObject({ rola: 'dospely', clenstvo_n: 2, okruhy: [{ epocha: null }, { epocha: null }] })
+    expect((await s.posliObalky(0, o)).vysledky[0]).toMatchObject({ kod: 'epocha' })
+    expect(await s.chyba()).toMatchObject({ kod: 'epocha', aktualna: null })
+    const { s: h } = await prihlas(url, zh, r.id)
+    h.posli({ typ: 'epocha', okruh: 0, nova: 0, n: 2, baliky: [H, D, C].map((u) => H.balik(r.id, 0, 0, r.retaz, u.clen)) })
+    expect((await s.cakaj('nova_epocha')).epocha).toBe(0)
+    expect((await s.posliObalky(0, o)).vysledky[0]).toMatchObject({ por: 1 })
+  })
+})
+
+describe('blokovanie a zmazanie priestoru', () => {
+  it('P11 (server) zablokované zariadenie dostane výrok hneď aj pri ďalšom pokuse', async () => {
+    const { ucet, z, p, s } = await novyUcet()
+    const b = ucet.zariadenie()
+    const { s: sb } = await prihlas(url, b, p)
+    const vyrok = ucet.vyrokZablokuj(b.id)
+    s.posli({ typ: 'zablokuj', vyrok })
+    await s.cakaj('hotovo')
+    const ch = await sb.chyba()
+    expect(ch).toMatchObject({ kod: 'zablokovane', vyrok })
+    expect(dekodujZablokuj(ch.vyrok!).zariadenie).toBe(b.id)
+    expect(await sb.zatvorene).toBe(ZATVORENIE.zablokovane)
+    const znova = await Spojenie.otvor(url, p)
+    znova.posli(ahoj(b, p, (await znova.cakaj('vyzva')).nonce))
+    expect(await znova.chyba()).toMatchObject({ kod: 'zablokovane', vyrok })
+    const { vitaj } = await prihlas(url, z, p)
+    expect(vitaj.zariadenia.find((x) => x.zariadenie === b.id)?.zablokovane).toBeGreaterThan(0)
+  })
+
+  it('člen rodiny nezablokuje zariadenie iného člena', async () => {
+    const { D, zh, sd, r } = await novaRodina()
+    sd.posli({ typ: 'zablokuj', vyrok: D.vyrokZablokuj(zh.id) })
+    await sd.cakaj('hotovo') // výrok platí len pre jeho vlastný účet
+    expect((await prihlas(url, zh, r.id)).vitaj.rola).toBe('hlavny')
+    sd.posli({ typ: 'zablokuj', vyrok: new Ucet().vyrokZablokuj(zh.id) })
+    expect((await sd.chyba()).kod).toBe('bez_prava')
+  })
+
+  it('V8 zmaz_priestor: neplatný výrok nič nezmaže, po platnom ostane len výrok', async () => {
+    const { ucet, z, p, s } = await novyUcet()
+    await s.posliObalky(0, z.obalka(p, { velkost: 900_000 }))
+    const iny = new Ucet()
+    for (const vyrok of [iny.vyrokZmaz(p), ucet.vyrokZmaz(nahodneId())]) {
+      s.posli({ typ: 'zmaz_priestor', vyrok })
+      expect((await s.chyba()).kod).toBe('bez_prava')
+    }
+    expect((await s.daj(0)).obalky).toHaveLength(1)
+    const vyrok = ucet.vyrokZmaz(p)
+    s.posli({ typ: 'zmaz_priestor', vyrok })
+    expect(await s.chyba()).toMatchObject({ kod: 'zmazany_priestor', vyrok })
+    await s.zatvorene
+    const tabulky = await server.sql<{ name: string }>(p, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_%' ESCAPE '\\'")
+    expect(tabulky.map((t) => t.name)).toEqual(['meta'])
+    expect((await server.sql(p, 'SELECT k FROM meta')).map((r) => r.k)).toEqual(['vyrok'])
+    // S19 z 0003 §7.5: oneskorené zariadenie dostane dôkaz a priestor sa nedá založiť znova.
+    const t = await Spojenie.otvor(url, p)
+    const ch = await t.chyba()
+    expect(ch.kod).toBe('zmazany_priestor')
+    expect(dekodujZmazPriestor(ch.vyrok!)).toMatchObject({ priestor: p, identitaPk: ucet.identita.pk })
+    await t.zatvorene
+  })
+
+  it('rodinu zmaže jej jediný zostávajúci člen', async () => {
+    const H = new Ucet()
+    const r = new Rodina(H)
+    const { s } = await zaloz(url, H.zariadenie(), r.id, r.retaz)
+    s.posli({ typ: 'zmaz_priestor', vyrok: H.vyrokZmaz(r.id) })
+    expect((await s.chyba()).kod).toBe('zmazany_priestor')
+  })
+})
+
+describe('odolnosť', () => {
+  it('neznámy typ, náhodné bajty a text spojenie nezhodia', async () => {
+    const { z, p, s } = await novyUcet()
+    s.posliBajty(Uint8Array.of(200, 0, 0, 0, 2, 123, 125))
+    s.posliBajty('text')
+    for (let i = 0; i < 50; i++) s.posliBajty(crypto.getRandomValues(new Uint8Array(1 + (i * 7) % 300)))
+    for (let i = 0; i < 52; i++) expect((await s.chyba()).kod).toBe('nespravne')
+    expect((await s.posliObalky(0, z.obalka(p))).vysledky[0]).toMatchObject({ por: 1 })
+  })
+
+  it('V9 (server) ping dostane pong bez prebudenia objektu', async () => {
+    const { p, s } = await novyUcet()
+    await server.uspi(p)
+    const pred = (await server.stav()).instancie
+    for (let i = 0; i < 10; i++) {
+      const pong = new Promise((ok) => s.ws.addEventListener('message', (e: MessageEvent) => ok(e.data), { once: true }))
+      s.posliBajty('ping')
+      expect(await pong).toBe('pong')
+    }
+    expect((await server.stav()).instancie).toBe(pred)
+  })
+})
