@@ -34,6 +34,7 @@
 <style>
   fieldset {
     display: flex;
+    flex-wrap: wrap;
     gap: 3px;
     min-width: 0;
     margin: 0;
@@ -45,7 +46,7 @@
   label {
     position: relative;
     display: flex;
-    flex: 1;
+    flex: 1 1 auto;
     align-items: center;
     justify-content: center;
     gap: 6px;

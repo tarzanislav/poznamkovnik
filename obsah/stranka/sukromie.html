@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Súkromie: Poznámkovník</title>
+    <meta name="description" content="Čo server Poznámkovníka vidí, čo nevidí, ako dlho sa čo drží a ako to zmazať." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/styl.css" />
+    <link rel="icon" href="/ikona.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" hreflang="cs" href="/cs/soukromi.html" />
+  </head>
+  <body>
+    <div class="harok">
+      <header>
+        <a class="znacka" href="/"><img src="/ikona.svg" width="38" height="38" alt="" />Poznámkovník</a>
+        <a href="/navody.html">Návody</a>
+        <a href="/sukromie.html" aria-current="page">Súkromie</a>
+        <a href="/cs/soukromi.html" lang="cs">Česky</a>
+      </header>
+      <main>
+        <h1>Čo server vidí a čo nie</h1>
+        <p class="uvod">Poznámky sa zašifrujú v tvojom zariadení. Server ich len odovzdáva ďalej ako zapečatené obálky, ktoré nevie otvoriť. Niektoré veci zvonku obálky však vidno. Tu sú všetky.</p>
+
+        <h2>Server nevidí</h2>
+        <ul>
+          <li>text ani názvy poznámok, položky nákupu, zošity a štítky,</li>
+          <li>či je v obálke poznámka, alebo nákupný zoznam,</li>
+          <li>tvoje meno, mená členov rodiny ani názov rodiny,</li>
+          <li>fotky (neposielajú sa vôbec),</li>
+          <li>tvoje kľúče a záchranný kód.</li>
+        </ul>
+
+        <h2>Server vidí</h2>
+        <ul>
+          <li>čísla namiesto mien: číslo účtu, zariadenia, rodiny a každej obálky,</li>
+          <li>ktoré účty sú spolu v rodine, kto koho pridal, kedy a či ide o správcu, dospelého alebo dieťa,</li>
+          <li>kedy ktoré zariadenie niečo poslalo, aká veľká bola zmena a ktorej obálky sa týkala,</li>
+          <li>či je obálka pre celú rodinu, alebo len pre dospelých, a či niečo zmazala,</li>
+          <li>internetovú adresu (IP), z ktorej sa pripájaš, a verziu aplikácie.</li>
+        </ul>
+        <p>Na serveri je aj zašifrovaná kópia tvojho kľúča. Otvorí ju len tvoj záchranný kód.</p>
+
+        <h2>Čo nerobíme</h2>
+        <ul>
+          <li>Nepýtame si meno, e-mail ani telefón. Meno, ktoré si zvolíš, vidí len tvoja rodina.</li>
+          <li>Nemáme reklamy, meranie návštevnosti ani cookies.</li>
+          <li>Nič nepredávame a nikomu neposkytujeme.</li>
+        </ul>
+
+        <h2>Kde to je</h2>
+        <p>Server beží u spoločnosti Cloudflare. Tá dopravuje spojenie, preto vidí tvoju internetovú adresu, ale obsah poznámok nie. Uložené obálky žiadame držať v Európskej únii. Technické číslo úložiska sa môže zaznamenať aj mimo nej, nič o tebe neprezrádza.</p>
+
+        <h2>Ako dlho</h2>
+        <ul>
+          <li>Zmazanú poznámku alebo zoznam môžeš 30 dní vrátiť z koša. Potom server jej obsah vymaže.</li>
+          <li>Keď zmažeš účet v Nastaveniach, server zmaže tvoje obálky aj kópiu kľúča. Ostane len záznam, že účet bol zmazaný, aby sa omylom nevrátil.</li>
+          <li>Kto odíde z rodiny, nové veci neuvidí. Čo už mal v zariadení, to mu tam ostane.</li>
+        </ul>
+
+        <h2>Pred čím ťa neochránime</h2>
+        <ul>
+          <li>Pred niekým, kto má v ruke tvoj odomknutý telefón alebo počítač. Maj zapnutý zámok obrazovky.</li>
+          <li>Pred niekým, kto pozná tvoj záchranný kód.</li>
+          <li>Pred stratou všetkých zariadení aj záchranného kódu. Poznámky ti potom nevráti nikto.</li>
+          <li>Webovú aplikáciu ti pri otvorení dodáva server. Kto by ho ovládol, mohol by ju zmeniť. Preto je jej kód verejný a každé vydanie schvaľuje človek.</li>
+        </ul>
+
+        <h2>Otázky a tvoje práva</h2>
+        <p>Svoje poznámky si kedykoľvek stiahneš aj zmažeš priamo v aplikácii, nemusíš nikoho žiadať. Otázku môžeš položiť v <a href="https://github.com/tarzanislav/poznamkovnik/issues">projekte na GitHube</a>. Je verejný, preto tam nepíš nič osobné.</p>
+      </main>
+      <footer>
+        <p>Poznámkovník je zadarmo a bez reklám.</p>
+        <a href="https://github.com/tarzanislav/poznamkovnik">Zdrojový kód</a>
+        <span>Texty: CC BY-SA 4.0. Písmo: SIL Open Font License.</span>
+      </footer>
+    </div>
+  </body>
+</html>

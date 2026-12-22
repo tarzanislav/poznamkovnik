@@ -331,6 +331,7 @@ button.riadok:active {
 .stranka {
   display: grid;
   flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--m-5);
   min-width: 0;

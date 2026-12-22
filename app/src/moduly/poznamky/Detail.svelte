@@ -167,8 +167,8 @@
     } catch {
       return oznamChybu(txt().editor.fotkaVelka)
     }
-    const v = await skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, vlastnik, { sirka: f.sirka, vyska: f.vyska }))
-    if (v) oznam(txt().editor.fotkaLenTu, { ms: 7000 })
+    // Kde je fotka uložená, hovorí stály text pod ňou.
+    await skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, vlastnik, { sirka: f.sirka, vyska: f.vyska }))
   }
 
   const menu = $derived.by((): readonly PolozkaMenu[] => {
@@ -379,7 +379,7 @@
     display: block;
     field-sizing: content;
     width: 100%;
-    min-height: 2.6rem;
+    min-height: 2.75rem;
     padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-3));
     border: 0;
     outline: none;

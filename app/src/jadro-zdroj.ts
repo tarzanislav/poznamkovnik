@@ -5,7 +5,7 @@
 // nápis „Ukážka, dáta sa neukladajú“. Prepnutie = vyvezené `otvorJadro` a UKAZKA = false.
 
 import type { OtvorJadro } from '@poznamkovnik/jadro'
-import { otvorNahradu } from '@poznamkovnik/jadro/nahrada'
+import { otvorNahradu, ovladanieNahrady } from '@poznamkovnik/jadro/nahrada'
 import { pripravLoro } from './lib/loro'
 
 /** `true` = dáta sú len v pamäti. Nápis sa z tejto hodnoty riadi sám, vypnúť zvlášť sa nedá. */
@@ -16,5 +16,8 @@ export const otvorJadro: OtvorJadro = async ({ platforma, nazovZariadenia }) => 
   // Adresa ?ukazka=prazdne alebo ?ukazka=uz_otvorene ukáže prvé spustenie, resp. druhé okno.
   const co = new URLSearchParams(location.search).get('ukazka')
   const zaciatok = co === 'prazdne' || co === 'uz_otvorene' ? co : 'ukazka'
-  return otvorNahradu({ platforma, nazovZariadenia, zaciatok })
+  const stav = await otvorNahradu({ platforma, nazovZariadenia, zaciatok })
+  // V konzole prehliadača: ukazka.nastavStav({ stav: 'pozastavene', caka: 3 })
+  if (stav.stav === 'pripravene') Object.assign(globalThis, { ukazka: ovladanieNahrady(stav.jadro) })
+  return stav
 }
