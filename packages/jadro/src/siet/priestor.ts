@@ -87,6 +87,8 @@ interface PolozkaOdoslania {
   readonly dok: IdHex
   readonly rozsah?: RozsahZmeny
   readonly nahrobok?: 3 | 4
+  /** Čas zmazania v náhrobku druhu 3. */
+  readonly zmazane?: number
   readonly bajty: Bajty
 }
 
@@ -466,12 +468,19 @@ export class SynchronizaciaPriestoru {
     await this.#krok(s)
   }
 
+  /**
+   * Môj súkromný priestor ma nemôže nepoznať, jeho Id je odvodené z mojej identity. Ak ma nepozná, niekto ho
+   * obsadil skôr, než som ho stihol založiť; server dá prednosť vlastníkovi, keď ho o to požiada. Skúsi sa raz.
+   */
+  #zalozenie: 'netreba' | 'skusit' | 'skusene' = 'netreba'
+
   #prihlas(s: Spojenie, m: SpravyServera['vyzva']): void {
     const spolocne = { protokol: VERZIA_PROTOKOLU, aplikacia: this.o.aplikacia, osvedcenie: this.o.osvedcenie }
-    if (m.generacia !== null) {
+    if (m.generacia !== null && this.#zalozenie !== 'skusit') {
       s.posli({ typ: 'ahoj', ...spolocne, podpis: podpis(this.o.zariadenie.podpis.tajny, textAhoj(this.id, m.nonce)) })
       return
     }
+    if (this.#zalozenie === 'skusit') this.#zalozenie = 'skusene'
     // Priestor na serveri nie je: prvé založenie alebo obnova po strate servera (0002 §11).
     const rola = this.rodina?.mojaRola()
     const uplna = this.rodina === undefined || (this.rodina.uplna && this.rodina.retaz.n >= 0)
@@ -570,6 +579,11 @@ export class SynchronizaciaPriestoru {
           s.zavri()
           this.#nastavStav('offline')
           this.o.zmenaStavu()
+          return false
+        }
+        if (this.rodina === undefined && m.na === 'ahoj' && this.#zalozenie === 'netreba') {
+          this.#zalozenie = 'skusit'
+          s.zavri()
           return false
         }
         return this.#bezDokazu(s, 'server ma nepozná')
@@ -1078,7 +1092,7 @@ export class SynchronizaciaPriestoru {
         const druh = zmazane === undefined ? 4 : 3
         const text = zmazane === undefined ? new Uint8Array() : kodujNahrobok({ zmazane, prilohy: this.#prilohy(r.dok) })
         // Náhrobok ide až za zmenami dokumentu, aby `zmazane` v obsahu prišlo pred ním.
-        if (!pridaj({ dok: r.dok, nahrobok: druh, bajty: zabalDo(r.dok, druh, text) })) {
+        if (!pridaj({ dok: r.dok, nahrobok: druh, ...(zmazane === undefined ? {} : { zmazane }), bajty: zabalDo(r.dok, druh, text) })) {
           if (overit) this.#overitZmazanie.add(r.dok)
           break
         }
@@ -1118,7 +1132,7 @@ export class SynchronizaciaPriestoru {
         const mam = await this.o.spravca.pouzi({ priestor: this.id, dok: p.dok, okruh: v.okruh, druh: r.druh }, (d) => this.o.spravca.potvrdene(d, rozsah))
         if (!mam) vsetkoMam = false
       } else if (p.nahrobok !== undefined) {
-        r.nahrobok = novyNahrobok(r.nahrobok, p.nahrobok, vysledok.por, this.o.teraz())
+        r.nahrobok = novyNahrobok(r.nahrobok, p.nahrobok, vysledok.por, this.o.teraz(), p.zmazane)
         if (!nahrobokNesedi(r)) delete r.overNahrobok
       }
     }
