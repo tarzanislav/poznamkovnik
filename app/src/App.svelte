@@ -41,13 +41,20 @@
     nastavJadro(undefined)
     stav = { stav: 'otvara' }
     try {
-      const novy = await otvorJadro({
+      const moznosti = {
         server: __SYNC__,
         platforma: platforma.platforma,
         verziaAplikacie: platforma.verzia,
         nazovZariadenia: await platforma.nazovZariadenia(),
         uschova: platforma.uschova,
-      })
+      }
+      let novy = await otvorJadro(moznosti)
+      // Po obnovení stránky alebo po zatvorení predošlého jadra drží prehliadač zámok ešte zlomok sekundy.
+      // Až keď ho niekto drží dlhšie, beží aplikácia naozaj aj inde.
+      for (let i = 0; i < 5 && novy.stav === 'uz_otvorene'; i++) {
+        await new Promise((s) => setTimeout(s, 200))
+        novy = await otvorJadro(moznosti)
+      }
       if (novy.stav === 'pripravene') await pripravene(novy.jadro)
       else stav = novy
     } catch (chyba) {
