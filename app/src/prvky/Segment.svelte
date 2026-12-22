@@ -54,7 +54,7 @@
     padding: 4px 10px;
     border-radius: var(--r-ovladac);
     color: var(--text-2);
-    font-weight: 600;
+    font-weight: 550;
     font-size: var(--p-2);
     line-height: 1.15;
     text-align: center;

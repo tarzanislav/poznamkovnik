@@ -6,7 +6,7 @@ import worker, { Priestor as SkutocnyPriestor, Schranka as SkutocnaSchranka } fr
 import { nastavHodiny } from '../src/hodiny'
 import type { Prostredie } from '../src/prostredie'
 
-const stav = { posun: 0, limit: false, zapisane: 0, instancie: 0 }
+const stav = { posun: 0, limit: false, limitPo: 0, zapisane: 0, instancie: 0 }
 nastavHodiny(() => Date.now() + stav.posun)
 
 /**
@@ -34,7 +34,7 @@ export class Priestor extends SkutocnyPriestor {
     stav.instancie += 1
   }
   protected override sql<R extends Record<string, SqlStorageValue>>(prikaz: string, ...hodnoty: (SqlStorageValue | Uint8Array<ArrayBuffer>)[]): R[] {
-    if (stav.limit && !prikaz.startsWith('SELECT')) throw new Error('Exceeded allowed rows written in Durable Objects free tier.')
+    if (stav.limit && !prikaz.startsWith('SELECT') && (stav.limitPo -= 1) < 0) throw new Error('Exceeded allowed rows written in Durable Objects free tier.')
     return super.sql<R>(prikaz, ...hodnoty)
   }
   protected override zapocitaj(prikaz: string, riadkov: number): void {
@@ -85,6 +85,7 @@ interface Prikaz {
   readonly trieda?: 'Priestor' | 'Schranka'
   readonly posun?: number
   readonly zapnute?: boolean
+  readonly po?: number
   readonly prikaz?: string
   readonly hodnoty?: (string | number | null)[]
 }
@@ -101,7 +102,7 @@ async function ovladaj(p: Prikaz, env: Prostredie): Promise<unknown> {
   const objekt = () => (p.trieda === 'Schranka' ? schranka() : priestor())
   switch (p.co) {
     case 'hodiny': stav.posun = p.posun ?? 0; return null
-    case 'limit': stav.limit = p.zapnute ?? false; return null
+    case 'limit': stav.limit = p.zapnute ?? false; stav.limitPo = p.po ?? 0; return null
     case 'stav': return stav
     case 'sql': return objekt().skuskaSql(p.prikaz ?? '', p.hodnoty ?? [])
     case 'budik': return priestor().skuskaBudik()

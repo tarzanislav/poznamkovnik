@@ -280,19 +280,19 @@
   .editor :global(.telo-poznamky > *) {
     position: relative;
     margin: 0;
-    padding: 3px 0 3px calc(var(--okraj) + var(--m-3));
+    padding: 3px 0 3px calc(var(--okraj) + var(--m-2));
   }
   .editor :global(h2) {
     padding-top: var(--m-4);
     font-size: 1.42rem;
-    font-weight: 740;
+    font-weight: 640;
     line-height: 1.3;
     letter-spacing: -0.012em;
   }
   .editor :global(h3) {
     padding-top: var(--m-3);
     font-size: 1.18rem;
-    font-weight: 720;
+    font-weight: 620;
   }
   .editor :global(.telo-poznamky > :first-child) {
     padding-top: 3px;
@@ -322,7 +322,7 @@
     left: calc(var(--okraj) - 48px);
     width: 38px;
     color: var(--pero);
-    font-weight: 700;
+    font-weight: 620;
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
@@ -390,6 +390,6 @@
     pointer-events: none;
   }
   .editor :global(strong) {
-    font-weight: 720;
+    font-weight: 620;
   }
 </style>

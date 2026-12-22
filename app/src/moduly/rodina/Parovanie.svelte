@@ -175,7 +175,7 @@
   .velke {
     padding: var(--m-5) 0;
     font-size: var(--p-4);
-    font-weight: 650;
+    font-weight: 590;
     text-align: center;
   }
   .kod {
@@ -189,13 +189,13 @@
     justify-content: center;
     gap: 0.4em;
     font-size: 2.9rem;
-    font-weight: 760;
+    font-weight: 640;
     line-height: 1.25;
     letter-spacing: 0.06em;
   }
   .opis {
     font-size: 1.7rem;
-    font-weight: 700;
+    font-weight: 620;
     letter-spacing: 0.22em;
     text-align: center;
   }
@@ -204,18 +204,18 @@
   }
   .chybny {
     color: var(--chyba);
-    font-weight: 600;
+    font-weight: 550;
   }
   .pozor {
     display: flex;
     gap: 10px;
     padding: 12px 14px;
     border-radius: 10px;
-    background: var(--pozor-jemne);
+    background: var(--papier-2);
     line-height: 1.4;
   }
   .pozor :global(svg) {
-    color: var(--pozor);
+    color: var(--text);
   }
   .hotovo {
     justify-items: center;

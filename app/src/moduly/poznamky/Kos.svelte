@@ -32,7 +32,7 @@
   </header>
   {#if zoradene.length > 0}
     <p class="tlmene">{txt().poznamky.kosText}</p>
-    <ul class="harok s-okrajom">
+    <ul class="harok">
       {#each zoradene as p (p.id)}
         <li class="riadok">
           <span class="ikona"><Ikona meno="poznamky" /></span>
@@ -79,7 +79,7 @@
   }
   .nazov {
     overflow: hidden;
-    font-weight: 700;
+    font-weight: 620;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

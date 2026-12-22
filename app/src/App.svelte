@@ -198,10 +198,10 @@
   }
   .ukazka {
     height: 26px;
-    background: var(--zvyraznovac);
-    color: var(--na-zvyraznovaci);
+    background: var(--opak);
+    color: var(--na-opaku);
     font-size: 0.8125rem;
-    font-weight: 700;
+    font-weight: 620;
     line-height: 26px;
     text-align: center;
   }
@@ -213,18 +213,18 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 62px;
-    padding: 0 24px 0 20px;
+    min-height: 56px;
+    padding: 0 22px 0 18px;
     border: 0;
-    border-radius: 20px;
-    background: var(--zvyraznovac);
-    color: var(--na-zvyraznovaci);
+    border-radius: 18px;
+    background: var(--pero);
+    color: var(--na-pere);
     box-shadow: var(--tien-2);
-    font-size: 1.2rem;
-    font-weight: 740;
+    font-size: var(--p-3);
+    font-weight: 640;
   }
   .zapisat:active {
-    background: var(--zvyraznovac-silny);
+    background: var(--pero-silne);
   }
   .preskoc {
     position: fixed;

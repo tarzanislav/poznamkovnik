@@ -151,6 +151,18 @@ describe('obálky', () => {
     expect(await t.daj(0, 3, stopa(tretia))).toMatchObject({ od: 4, do: 3, koniec: true, stopa: stopa(tretia), obalky: [] })
   })
 
+  it('správy jedného spojenia sa spracujú v poradí, aj keď sa neskoršia overí rýchlejšie', async () => {
+    const { z, p, s } = await novyUcet()
+    const davky = Array.from({ length: 10 }, (_, i) =>
+      Array.from({ length: i % 2 ? 1 : 20 }, () => z.obalka(p, { velkost: i % 2 ? 16 : 30_000 })))
+    davky.forEach((obalky, cislo) => s.posli({ typ: 'posli', cislo, okruh: 0, obalky }))
+    const poradie: number[] = []
+    for (let i = 0; i < 10; i++) poradie.push((await s.cakaj('prijate')).cislo)
+    expect(poradie).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+    const ulozene = await server.sql<{ stopa: { hex: string } }>(p, 'SELECT stopa FROM zmeny_0 ORDER BY por')
+    expect(ulozene.map((r) => r.stopa.hex)).toEqual(davky.flat().map(stopa))
+  })
+
   it('S10 (server) opakované odoslanie tej istej obálky je len riadok navyše', async () => {
     const { z, p, s } = await novyUcet()
     const o = z.obalka(p)
@@ -356,6 +368,23 @@ describe('limity', () => {
     expect(await sh.chyba()).toMatchObject({ kod: 'epocha', aktualna: 0 })
     sh.posli(vymena)
     expect((await sh.cakaj('nova_epocha')).epocha).toBe(1)
+  })
+
+  it('limit vyčerpaný uprostred zakladania nenechá priestor založený napoly', async () => {
+    const H = new Ucet()
+    const r = new Rodina(H)
+    const z = H.zariadenie()
+    const s = await Spojenie.otvor(url, r.id)
+    // Tabuľky a nastavenia sa zapíšu, záznam reťaze už nie.
+    await server.dennyLimit(true, 12)
+    s.posli(spravaZaloz(z, r.id, (await s.cakaj('vyzva')).nonce, r.retaz))
+    expect((await s.chyba()).kod).toBe('preplnene')
+    await server.dennyLimit(false)
+    const t = await Spojenie.otvor(url, r.id)
+    const vyzva = await t.cakaj('vyzva')
+    expect(vyzva.generacia).toBeNull()
+    t.posli(spravaZaloz(z, r.id, vyzva.nonce, r.retaz))
+    expect((await t.cakaj('vitaj')).clenstvo_n).toBe(0)
   })
 
   it('V13 denný rozpočet riadkov zastaví zmeny, nie náhrobky, a po polnoci UTC pustí ďalej', async () => {

@@ -57,7 +57,7 @@
     gap: var(--m-3);
     min-height: 56px;
     margin: var(--m-2) 0;
-    font-weight: 600;
+    font-weight: 550;
     cursor: pointer;
   }
   input {
@@ -70,6 +70,6 @@
   p {
     margin-bottom: var(--m-3);
     color: var(--chyba);
-    font-weight: 600;
+    font-weight: 550;
   }
 </style>

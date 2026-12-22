@@ -39,7 +39,7 @@
 
 <button class="riadok" class:otvorena aria-current={otvorena || undefined} onclick={otvor}>
   <span class="okraj">
-    <time class="cisla" datetime={new Date(poznamka.upravene).toISOString()} title={datum(poznamka.upravene)}>{naOkraj(poznamka.upravene, teraz, txt())}</time>
+    <time datetime={new Date(poznamka.upravene).toISOString()} title={datum(poznamka.upravene)}>{naOkraj(poznamka.upravene, teraz, txt())}</time>
     {#if poznamka.pripnuta}<span class="pripnute"><Ikona meno="pripnute" velkost={18} /><span class="len-citacka">{txt().poznamky.pripnute}</span></span>{/if}
   </span>
   <span class="obsah">
@@ -69,12 +69,12 @@
   .okraj {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 6px;
     padding-top: 15px;
     color: var(--text-3);
     font-size: var(--p-1);
-    font-weight: 600;
+    font-weight: 550;
     line-height: 1.3;
     white-space: nowrap;
   }
@@ -87,12 +87,12 @@
     justify-content: center;
     gap: 1px;
     min-height: 64px;
-    padding: 12px var(--m-4) 13px;
+    padding: 12px var(--m-4) 13px 0;
   }
   .nazov {
     display: -webkit-box;
     overflow: hidden;
-    font-weight: 700;
+    font-weight: 620;
     line-height: 1.32;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -147,7 +147,7 @@
     gap: 4px;
     color: var(--text-3);
     font-size: var(--p-1);
-    font-weight: 600;
+    font-weight: 550;
     line-height: 1.4;
   }
 </style>

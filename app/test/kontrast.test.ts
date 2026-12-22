@@ -42,26 +42,26 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
   ['--pero', '--pero-jemne', 4.5],
   ['--na-pere', '--pero', 4.5],
   ['--na-pere', '--pero-silne', 4.5],
-  ['--na-pere', '--chyba', 4.5],
-  ['--na-zvyraznovaci', '--zvyraznovac', 7],
-  ['--na-zvyraznovaci', '--zvyraznovac-silny', 7],
   ['--text', '--zvyraznene', 4.5],
-  ['--dobre', '--papier', 4.5],
-  ['--pozor', '--papier', 4.5],
-  ['--pozor', '--stol', 4.5],
-  ['--text', '--pozor-jemne', 4.5],
-  ['--pozor', '--pozor-jemne', 4.5],
   ['--chyba', '--papier', 4.5],
   ['--chyba', '--chyba-jemne', 4.5],
-  ['--papier', '--text', 7],
+  ['--papier', '--chyba', 4.5],
+  ['--na-opaku', '--opak', 7],
   ['--obrys', '--papier', 3],
   ['--obrys', '--stol', 3],
 ]
 
-describe.each(['atrament', 'tabula', 'malina'])('farba %s', (farba) => {
+describe.each(['salvia', 'grafit', 'slivka'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {
-    const premenne = new Map([...blok(`[data-farba='${farba}']`), ...blok(`[data-rezim='${rezim}'],`)])
-    const slabe = DVOJICE.flatMap(([popredie, pozadie, aspon]) => {
+    const premenne = new Map([
+      ...blok(`[data-farba='${farba}'] {`),
+      ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${farba}'] {`) : []),
+      ...blok(`[data-rezim='${rezim}'],`),
+    ])
+    // Text na zošite a na znaku člena: rovnaká svetlosť pre všetky odtiene, stačí najnepriaznivejší.
+    for (let i = 0; i < 8; i++) premenne.set(`--zosit-${i}`, `oklch(${premenne.get('--zl')} ${premenne.get('--zc')} ${premenne.get(`--hz${i}`)})`)
+    const zosity = Array.from({ length: 8 }, (_, i) => [['--text', `--zosit-${i}`, 7], ['--text-2', `--zosit-${i}`, 4.5]] as const).flat()
+    const slabe = [...DVOJICE, ...zosity].flatMap(([popredie, pozadie, aspon]) => {
       const k = kontrast(jas(linearne(premenne.get(popredie)!, premenne)), jas(linearne(premenne.get(pozadie)!, premenne)))
       return k < aspon ? [`${popredie} na ${pozadie}: ${k.toFixed(2)} < ${aspon}`] : []
     })

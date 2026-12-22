@@ -75,10 +75,10 @@
     align-items: center;
     min-height: var(--dotyk);
     padding: 0 16px;
-    border: 1.5px solid var(--obrys);
     border-radius: 999px;
+    background: var(--pole);
     color: var(--text-2);
-    font-weight: 600;
+    font-weight: 550;
     cursor: pointer;
   }
   input:not(.pole) {
@@ -89,7 +89,6 @@
     cursor: pointer;
   }
   label:has(:checked) {
-    border-color: var(--pero);
     background: var(--pero);
     color: var(--na-pere);
   }

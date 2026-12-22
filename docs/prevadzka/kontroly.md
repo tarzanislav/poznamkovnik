@@ -32,7 +32,7 @@ Tu sa treba spoľahnúť na ľudí. Je lepšie to vedieť.
 
 1. **Žiadosť vie zmeniť samotný súbor `kontroly.yml`** a GitHub pri udalosti `pull_request` spustí jej verziu. Kto by chcel, vie kontrolu vyprázdniť a nechať zelenú značku. Udalosť `pull_request_target` by to vyriešila, ale kódu zo žiadosti by dala práva základnej vetvy, čo je horšie. Povinné workflowy mimo repozitára má GitHub len pre organizácie. **Preto pred zlúčením vždy pozrite, či sa mení `.github`**; súhrn behu Nasadenie to pred schválením vypíše tiež (číta to z `main`, takže tam už obísť nejde).
 2. **Pomocníci pracujú pod účtom vlastníka.** GitHub ich od neho nerozlíši: vedia pridať štítok aj zlúčiť žiadosť. „Zlučuje iba vlastník“ je dohoda. Technická brána je až schválenie v prostredí `release`.
-3. **Nie je overené, či pomocník nevie schválenie v `release` dať cez API** alebo zmeniť nastavenie prostredia. Treba to skúsiť, keď prostredie vznikne. Dovtedy je aj toto dohoda.
+3. **Nie je overené, či pomocník nevie schválenie v `release` dať cez API** alebo zmeniť nastavenie prostredia. Čítanie prostredí je z prostredia pomocníkov zakázané (22. 12. odpovedalo 403), čo naznačuje, že zmena bude tiež; treba to potvrdiť, keď prostredie vznikne. Dovtedy je aj toto dohoda.
 4. **Vetva `vyvoj` chránená nie je.** Zelený beh na nej je informácia, nie brána.
 5. **Biely zoznam nevidí zmysel kódu.** Škodlivá zmena v bežnom zdrojovom súbore prejde, ak neporuší typy ani testy. Na to je nezávislé čítanie.
 6. **Závislosti:** zámok a odtlačky zaručia, že dostaneme to, čo sme schválili, nie že je to dobré. Sedemdňové oneskorenie dáva čas, aby na podvrhnutú verziu prišiel niekto iný.
@@ -43,7 +43,7 @@ Tu sa treba spoľahnúť na ľudí. Je lepšie to vedieť.
 Workflow **Nasadenie** sa spustí po zmene `main` alebo ručne. Nenasadí nič, kým neplatí všetko:
 
 - beží z vetvy `main` a (po zlúčení) sa zvýšilo číslo verzie;
-- prostredie `release` existuje, má povinného schvaľovateľa, povoľuje len `main` a správca ho nemôže obísť – overuje sa cez API skôr, než sa naň niečo odvolá, lebo chýbajúce prostredie by si GitHub založil sám a bez ochrany;
+- prostredie `release` existuje, má povinného schvaľovateľa, povoľuje len `main` a (ak to GitHub v odpovedi uvedie) správca ho nemôže obísť – overuje sa cez API skôr, než sa naň niečo odvolá, lebo chýbajúce prostredie by si GitHub založil sám a bez ochrany;
 - `adresy.json` má skutočné adresy (pri skúšobnom programe netreba);
 - vlastník beh schváli;
 - v prostredí sú oba údaje na nasadenie.

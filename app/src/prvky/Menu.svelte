@@ -121,7 +121,7 @@
     border: 0;
     border-radius: 9px;
     background: none;
-    font-weight: 550;
+    font-weight: 500;
     text-align: left;
   }
   .zoznam span {

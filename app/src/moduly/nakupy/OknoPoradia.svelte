@@ -61,6 +61,6 @@
   }
   .nazov {
     flex: 1;
-    font-weight: 600;
+    font-weight: 550;
   }
 </style>

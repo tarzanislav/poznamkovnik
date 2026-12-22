@@ -53,7 +53,7 @@
     background: none;
     color: var(--text-3);
     font-size: var(--p-1);
-    font-weight: 600;
+    font-weight: 550;
     line-height: 1.25;
     text-align: left;
   }
@@ -66,7 +66,7 @@
     font-weight: 500;
   }
   .pozor:not(.tl) {
-    color: var(--pozor);
+    color: var(--text);
   }
   .vysvetlenie {
     display: grid;
@@ -75,7 +75,7 @@
   }
   .hlavna {
     font-size: var(--p-4);
-    font-weight: 650;
+    font-weight: 590;
     line-height: 1.35;
   }
 </style>

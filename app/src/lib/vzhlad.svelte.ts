@@ -10,7 +10,7 @@ import { sk, type Texty } from '../texty/sk'
 
 export const JAZYKY = ['sk', 'cs'] as const
 export const REZIMY = ['auto', 'den', 'noc'] as const
-export const FARBY = ['atrament', 'tabula', 'malina'] as const
+export const FARBY = ['salvia', 'grafit', 'slivka'] as const
 export const PISMA = ['bezne', 'vacsie', 'najvacsie'] as const
 
 export type Jazyk = (typeof JAZYKY)[number]
@@ -45,7 +45,7 @@ export function overVzhlad(hodnota: unknown, jazyk: Jazyk): Vzhlad {
   return {
     jazyk: jeden(JAZYKY, h.jazyk, jazyk),
     rezim: jeden(REZIMY, h.rezim, 'auto'),
-    farba: jeden(FARBY, h.farba, 'atrament'),
+    farba: jeden(FARBY, h.farba, 'salvia'),
     pismo: jeden(PISMA, h.pismo, 'bezne'),
   }
 }

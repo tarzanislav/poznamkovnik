@@ -99,13 +99,11 @@
     align-items: flex-end;
     gap: 6px;
     padding: 4px;
-    border: 1.5px solid var(--obrys);
     border-radius: 16px;
-    background: var(--papier);
+    background: var(--pole);
   }
   .pole-pridat:focus-within {
-    border-color: var(--pero);
-    outline: 3px solid var(--pero-jemne);
+    outline: 2px solid var(--pero);
   }
   textarea {
     flex: 1;
@@ -132,8 +130,8 @@
     height: 48px;
     border: 0;
     border-radius: 12px;
-    background: var(--zvyraznovac);
-    color: var(--na-zvyraznovaci);
+    background: var(--pero);
+    color: var(--na-pere);
     transition: opacity var(--rychlo);
   }
   .pridat:disabled {
@@ -161,6 +159,6 @@
     background: var(--pero-jemne);
     color: var(--pero);
     font-size: var(--p-2);
-    font-weight: 650;
+    font-weight: 590;
   }
 </style>

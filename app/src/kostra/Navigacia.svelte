@@ -36,8 +36,7 @@
 <style>
   nav {
     flex: none;
-    border-top: 1px solid var(--linka);
-    background: var(--papier);
+    background: var(--stol);
     padding: 0 var(--vpravo) var(--dole) var(--vlavo);
   }
   ul {
@@ -56,7 +55,7 @@
     padding: 6px 2px 7px;
     color: var(--text-3);
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 550;
     line-height: 1.2;
     text-decoration: none;
   }
@@ -101,25 +100,25 @@
       gap: 10px;
       padding: 0 var(--m-2);
       font-size: 1.16rem;
-      font-weight: 760;
+      font-weight: 640;
       letter-spacing: -0.015em;
     }
     .zapis {
       display: flex;
       align-items: center;
       gap: var(--m-3);
-      min-height: 56px;
+      min-height: 48px;
       padding: 0 var(--m-4);
       border: 0;
-      border-radius: 16px;
-      background: var(--zvyraznovac);
-      color: var(--na-zvyraznovaci);
-      font-size: 1.125rem;
-      font-weight: 720;
+      border-radius: var(--r-ovladac);
+      background: var(--pero);
+      color: var(--na-pere);
+      font-size: var(--p-3);
+      font-weight: 620;
       transition: background-color var(--rychlo);
     }
     .zapis:hover {
-      background: var(--zvyraznovac-silny);
+      background: var(--pero-silne);
     }
     ul {
       flex-direction: column;

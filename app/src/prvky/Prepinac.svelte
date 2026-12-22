@@ -42,7 +42,7 @@
     min-width: 0;
   }
   .nazov {
-    font-weight: 650;
+    font-weight: 590;
   }
   .draha {
     position: relative;

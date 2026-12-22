@@ -35,8 +35,8 @@
     align-items: center;
     margin-bottom: 14px;
     padding: 12px 12px 2px 0;
-    border-radius: 12px;
-    background: var(--pozor-jemne);
+    border-radius: var(--r-harok);
+    background: var(--pero-jemne);
   }
   .ikona {
     display: grid;
@@ -45,8 +45,7 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: var(--zvyraznovac);
-    color: var(--na-zvyraznovaci);
+    color: var(--pero);
   }
   p {
     font-size: var(--p-2);

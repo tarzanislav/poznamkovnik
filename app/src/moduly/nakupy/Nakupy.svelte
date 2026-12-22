@@ -2,12 +2,13 @@
 <!-- Nákupný zoznam. Bežné zobrazenie a „v obchode“: väčšie riadky, bez lišty, obrazovka nezhasína. -->
 <script lang="ts">
   import type { NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
+  import { untrack } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, najdiClena, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
-  import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
+  import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -123,9 +124,10 @@
     ]
   })
 
-  // V obchode nech telefón nezhasína.
+  // V obchode nech telefón nezhasína a oznam s druhým tlačidlom Späť nech neprekáža.
   $effect(() => {
     if (!vObchode) return
+    untrack(() => oznamy.vsetky.filter((t) => !t.trvaly).forEach((t) => zavriToast(t.id)))
     let koniec = false
     let zrus: (() => void) | undefined
     void platforma.nechajSvietit().then((z) => (koniec ? z() : (zrus = z)))
@@ -162,7 +164,7 @@
       </header>
       <div class="posun">
         {#if rozdelene.kupit.length > 0}
-          <div class="harok s-okrajom">{@render skupiny()}</div>
+          <div class="harok">{@render skupiny()}</div>
         {:else}
           <Prazdne nadpis={txt().nakupy.vsetkoKupene} />
         {/if}
@@ -202,13 +204,13 @@
             <p class="cisla" aria-live="polite">{txt().nakupy.ostava(ostava)}</p>
             {#if ostava > 0}<button class="tl" onclick={() => chod('nakupy', vybrany.id, 'obchod')}><Ikona meno="nakupy" velkost={22} />{txt().nakupy.doObchodu}</button>{/if}
           </div>
-          {#if rozdelene.kupit.length > 0}<div class="harok s-okrajom">{@render skupiny()}</div>{/if}
+          {#if rozdelene.kupit.length > 0}<div class="harok">{@render skupiny()}</div>{/if}
           {#if rozdelene.kupene.length > 0}
             <div class="kupene-hlava">
               <h2>{txt().nakupy.odskrtnute}</h2>
               <button class="tl tiche" onclick={vymazKupene}>{txt().nakupy.vyprazdnit}</button>
             </div>
-            <ul class="harok s-okrajom">
+            <ul class="harok">
               {#each rozdelene.kupene as p (p.id)}
                 <li><Vec polozka={p} clenovia={[]} prepni={() => prepni(p)} /></li>
               {/each}
@@ -283,23 +285,22 @@
     gap: 7px;
     min-height: var(--dotyk);
     padding: 0 14px 0 11px;
-    border: 1.5px solid var(--obrys);
+    border: 0;
     border-radius: 999px;
-    background: none;
+    background: var(--pole);
     color: var(--text-2);
     font-size: var(--p-2);
-    font-weight: 600;
+    font-weight: 550;
   }
   .zoznamy button[aria-pressed='true'] {
-    border-color: var(--pero);
     background: var(--pero);
     color: var(--na-pere);
   }
   .zoznamy .novy {
-    border-style: dashed;
+    background: none;
   }
   .pocet {
-    font-weight: 750;
+    font-weight: 640;
   }
   .stav-zoznamu,
   .kupene-hlava {
@@ -311,7 +312,7 @@
   }
   .stav-zoznamu p {
     color: var(--text-2);
-    font-weight: 600;
+    font-weight: 550;
   }
   .kupene-hlava {
     margin: var(--m-5) 0 4px;
@@ -320,10 +321,10 @@
     font-size: var(--p-3);
   }
   .oddelenie {
-    padding: 14px var(--m-4) 0 calc(var(--okraj) + var(--m-3));
+    padding: 14px var(--m-4) 0 var(--okraj);
     color: var(--text-3);
     font-size: var(--p-2);
-    font-weight: 700;
+    font-weight: 620;
     letter-spacing: 0;
   }
   section:not(:first-child) {
@@ -339,8 +340,7 @@
     display: none;
   }
   .uzke {
-    padding: 8px var(--kraj) 10px;
-    border-top: 1px solid var(--linka);
+    padding: 8px var(--kraj);
     background: var(--stol);
   }
 
@@ -359,7 +359,7 @@
   }
   .kde p {
     color: var(--text-2);
-    font-weight: 600;
+    font-weight: 550;
   }
   .obchod .posun {
     padding-top: 0;
@@ -376,7 +376,7 @@
   .posledne span {
     min-width: 0;
     overflow: hidden;
-    font-weight: 600;
+    font-weight: 550;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

@@ -144,7 +144,7 @@
       {#if !dotaz && poznamky.hodnota.length > 0}<PripomienkaKodu />{/if}
 
       {#if zoznam.length > 0}
-        <div class="harok s-okrajom">
+        <div class="harok">
           <ul>
             {#each zoznam as { p, v } (p.id)}
               <li>
@@ -234,19 +234,17 @@
     min-height: 48px;
     margin-bottom: 14px;
     padding-left: 14px;
-    border: 1.5px solid var(--obrys);
     border-radius: var(--r-ovladac);
-    background: var(--papier);
+    background: var(--pole);
     color: var(--text-3);
   }
   .hladanie:focus-within {
-    border-color: var(--pero);
-    outline: 3px solid var(--pero-jemne);
+    outline: 2px solid var(--pero);
   }
   .hladanie input {
     flex: 1;
     min-width: 0;
-    height: 45px;
+    height: 48px;
     padding: 0;
     border: 0;
     outline: none;
@@ -275,19 +273,20 @@
     gap: 6px;
     min-height: var(--dotyk);
     padding: 0 14px 0 11px;
-    border: 1.5px solid var(--obrys);
+    border: 0;
     border-radius: 999px;
-    background: none;
+    background: var(--pole);
     color: var(--text-2);
     font-size: var(--p-2);
-    font-weight: 600;
+    font-weight: 550;
   }
   .stitky button[aria-pressed='true'] {
-    border-color: var(--pero);
-    background: var(--pero-jemne);
-    color: var(--pero);
+    background: var(--pero);
+    color: var(--na-pere);
   }
   .harok {
+    /* širší stĺpec, aby sa zmestil dátum */
+    --okraj: calc(58px + var(--vnutro));
     overflow: hidden;
   }
 
@@ -318,7 +317,7 @@
       display: grid;
       flex: 1;
       place-items: center;
-      border: 2px dashed var(--linka);
+      background: var(--papier);
       border-radius: var(--r-harok);
     }
   }

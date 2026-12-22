@@ -19,8 +19,11 @@ export interface SkusobnyServer {
   prerus(priestor: string): Promise<void>
   /** Strata servera: zmaže úložisko priestoru a preruší spojenia (S14). */
   zabudni(priestor: string): Promise<void>
-  /** Vyčerpaný denný limit bezplatného plánu: každý zápis do priestorov zlyhá ako v Cloudflare. */
-  dennyLimit(zapnuty: boolean): Promise<void>
+  /**
+   * Vyčerpaný denný limit bezplatného plánu: každý zápis do priestorov zlyhá ako v Cloudflare.
+   * `poZapisoch`: koľko príkazov ešte prejde – limit sa tak dá vyčerpať uprostred jednej správy.
+   */
+  dennyLimit(zapnuty: boolean, poZapisoch?: number): Promise<void>
   /** Príkaz SQL priamo v úložisku priestoru (kontrola aj poškodenie dát); bajty vráti ako `{ hex }`. */
   sql<R = Record<string, unknown>>(priestor: string, prikaz: string, ...hodnoty: (string | number | null)[]): Promise<R[]>
   /** To isté v objekte triedy `Schranka` (`brana`, `z:<id>`). */
