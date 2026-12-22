@@ -115,7 +115,7 @@ over(await s.vyhodnot(`!document.querySelector('.appka') && !!document.querySele
 await s.vyhodnot(`(document.querySelector('button.hlavne.velke').click(), true)`)
 over(await maUcet(), 'nový účet vznikol')
 const ulozene = shell(`run-as ${ID} ls no_backup/uschova`).split(/\s+/).filter(Boolean)
-over(ulozene.includes('koren.bin') && ulozene.includes('zariadenie.bin'), `kľúče účtu sú v úschove (${ulozene.join(', ')})`)
+over(ulozene.includes('zariadenie.bin') && ulozene.includes('zachranny-kod.bin'), `kľúče účtu sú v úschove (${ulozene.join(', ')})`)
 snimka('1a-ucet')
 
 // ── úschova ──
