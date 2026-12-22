@@ -5,7 +5,7 @@
 
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import type { IdPriestoru, Obchod, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Zaznam } from '../rozhranie'
+import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Zaznam } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -15,6 +15,9 @@ import type { PrilohyJadra } from './prilohy'
 
 const FORMAT = 1
 const UDAJE = 'poznamkovnik.json'
+/** Priečinok príloh je súčasť formátu: podľa neho ich dovoz nájde. Preto sa neprekladá. */
+const PRILOHY = 'prilohy'
+const NAZVY: NazvyExportu = { poznamky: 'poznamky', zoznamy: 'zoznamy', moje: 'Moje', rodina: 'Rodina', nakup: 'Nákup', bezNazvu: 'Bez názvu' }
 
 interface PriestorZalohy {
   readonly id: string
@@ -41,15 +44,16 @@ export class ZalohaJadra implements Zaloha {
   constructor(readonly j: ZdrojZalohy) {}
 
   // V prvej verzii zdravotné obmedzenia neexistujú; voľba `zdravie` preto zatiaľ nič nepridá.
-  exportuj(moznosti: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean } = {}): Promise<Blob> {
-    return this.#zbal(moznosti.priestory)
+  exportuj(moznosti: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean; readonly nazvy?: Partial<NazvyExportu> } = {}): Promise<Blob> {
+    return this.#zbal(moznosti.priestory, moznosti.nazvy)
   }
 
   automatickaZaloha(): Promise<Blob> {
     return this.#zbal(undefined)
   }
 
-  async #zbal(len: readonly IdPriestoru[] | undefined): Promise<Blob> {
+  async #zbal(len: readonly IdPriestoru[] | undefined, preklad: Partial<NazvyExportu> = {}): Promise<Blob> {
+    const nazvy = nazvySuborov(preklad)
     const kodovac = new TextEncoder()
     const subory: SuborZip[] = []
     const priestory: PriestorZalohy[] = []
@@ -58,18 +62,18 @@ export class ZalohaJadra implements Zaloha {
       if (len !== undefined && !len.includes(p.kontext.id)) continue
       const z = await this.#priestor(p)
       priestory.push(z)
-      const priecinok = z.druh === 'rodina' ? menoSuboru(z.nazov, 'Rodina') : 'Moje'
+      const priecinok = z.druh === 'rodina' ? menoSuboru(z.nazov, nazvy.rodina) : nazvy.moje
       for (const n of z.poznamky) {
-        const nazov = jedinecne(mena, `poznamky/${priecinok}/${menoSuboru(n.nazov || prvyRiadok(n.telo), 'Bez názvu')}`, '.md')
+        const nazov = jedinecne(mena, `${nazvy.poznamky}/${priecinok}/${menoSuboru(n.nazov || prvyRiadok(n.telo), nazvy.bezNazvu)}`, '.md')
         const obsah = `${n.nazov === '' ? '' : `# ${n.nazov}\n\n`}${markdownBlokov(n.telo)}\n`
         subory.push({ nazov, obsah: kodovac.encode(obsah) })
         for (const id of n.prilohy) {
           const b = await this.j.prilohy.obsah(id)
-          if (b !== undefined) subory.push({ nazov: `prilohy/${id}`, obsah: new Uint8Array(await b.arrayBuffer()) })
+          if (b !== undefined) subory.push({ nazov: `${PRILOHY}/${id}`, obsah: new Uint8Array(await b.arrayBuffer()) })
         }
       }
       for (const n of z.zoznamy) {
-        const nazov = jedinecne(mena, `zoznamy/${priecinok}/${menoSuboru(n.nazov, 'Nákup')}`, '.md')
+        const nazov = jedinecne(mena, `${nazvy.zoznamy}/${priecinok}/${menoSuboru(n.nazov, nazvy.nakup)}`, '.md')
         const riadky = n.polozky.map((x) => `- [${x.odskrtnute ? 'x' : ' '}] ${[x.mnozstvo, x.jednotka, x.nazov].filter(Boolean).join(' ')}${x.poznamka ? ` (${x.poznamka})` : ''}`)
         subory.push({ nazov, obsah: kodovac.encode(`${riadky.join('\n')}\n`) })
       }
@@ -184,7 +188,7 @@ export class ZalohaJadra implements Zaloha {
       dalsie,
     )
     for (const p of zoznamTextov(n['prilohy'])) {
-      const obsah = subory.get(`prilohy/${p}`)
+      const obsah = subory.get(`${PRILOHY}/${p}`)
       if (obsah === undefined) continue
       const type = obsah[0] === 0xff && obsah[1] === 0xd8 ? 'image/jpeg' : 'image/webp'
       const b = new Blob([obsah], { type })
@@ -239,6 +243,13 @@ function menoSuboru(nazov: string, predvolene: string): string {
     .slice(0, 80)
     .replace(/[. ]+$/u, '')
   return m === '' || /^(?:con|prn|aux|nul|com\d|lpt\d)$/iu.test(m) ? predvolene : m
+}
+
+/** Preklad nesmie pokaziť súbor: nepoužiteľné meno alebo priečinok príloh nahradí slovenčina. */
+function nazvySuborov(preklad: Partial<NazvyExportu>): NazvyExportu {
+  const meno = (k: keyof NazvyExportu): string => menoSuboru(preklad[k] ?? '', NAZVY[k])
+  const priecinok = (k: 'poznamky' | 'zoznamy'): string => (meno(k).toLowerCase() === PRILOHY ? NAZVY[k] : meno(k))
+  return { poznamky: priecinok('poznamky'), zoznamy: priecinok('zoznamy'), moje: meno('moje'), rodina: meno('rodina'), nakup: meno('nakup'), bezNazvu: meno('bezNazvu') }
 }
 
 function jedinecne(mena: Set<string>, zaklad: string, pripona: string): string {

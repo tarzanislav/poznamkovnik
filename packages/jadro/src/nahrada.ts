@@ -58,6 +58,7 @@ import {
   type Zoznam,
   type Zoznamy,
 } from './rozhranie'
+import { holyText, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from './hladany-text'
 import { blokyTela, blokyZMarkdownu, doplnTelo, KOREN_TELA, nastavZnacky, odstranDoplnene, textBlokov, uryvokBlokov, zalozTelo } from './telo'
 
 /** Kód, ktorý náhrada pri párovaní ukazuje a zároveň prijíma. */
@@ -894,6 +895,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean }): Ja
         await p.pockaj()
         return hladajVNahrade(priestory.nahliadni(), dotaz, filter)
       },
+      priprav: async () => {},
       podobnePoznamky: async (text, najviac) => {
         await p.pockaj()
         const slova = new Set(normalizujNazov(text).split(/[^\p{L}\p{N}]+/u).filter((x) => x.length > 2))
@@ -1067,18 +1069,13 @@ function naplnRodinu(x: PriestorNahrady, druhy: IdClena, teraz: Cas): void {
 // ───────────────────────── Hľadanie ─────────────────────────
 
 function hladajVNahrade(priestory: readonly PriestorNahrady[], dotaz: string, filter: FilterHladania = {}): readonly VysledokHladania[] {
-  const slova = normalizujNazov(dotaz).split(' ').filter((s) => s !== '')
+  const slova = slovaTextu(dotaz)
   if (slova.length === 0) return []
   const vysledky: VysledokHladania[] = []
   const skus = (zaklad: Omit<VysledokHladania, 'uryvok' | 'zhody'>, celok: string): void => {
-    // Po znakoch, aby pozície zhôd platili aj v texte s diakritikou.
-    const bez = [...celok].map((z) => normalizujNazov(z) || z).join('')
-    const prve = slova.map((s) => bez.indexOf(s))
-    if (prve.some((i) => i < 0)) return
-    const od = Math.max(0, Math.min(...prve) - 40)
-    const uryvok = celok.slice(od, od + 160).replaceAll('\n', ' ')
-    const zhody = prve.map((i, k): readonly [number, number] => [i - od, slova[k]!.length]).filter(([i, d]) => i + d <= uryvok.length)
-    vysledky.push({ ...zaklad, uryvok, zhody })
+    const holy = holyText(celok)
+    const miesta = slova.map((x) => presnaZhoda(holy, x) ?? zhodaKorena(holy, x)).filter((x) => x !== undefined)
+    if (miesta.length === slova.length) vysledky.push({ ...zaklad, ...uryvokOkolo(celok, miesta) })
   }
   const chcem = (d: 'poznamka' | 'zoznam' | 'polozka'): boolean => filter.druhy === undefined || filter.druhy.includes(d)
   for (const x of priestory) {

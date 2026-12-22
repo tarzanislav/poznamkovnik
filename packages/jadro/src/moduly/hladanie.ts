@@ -1,55 +1,68 @@
 // SPDX-License-Identifier: MPL-2.0
 //
 // Hľadanie v poznámkach, zoznamoch a položkách. Index je len v pamäti: text dokumentu sa načíta
-// pri prvom hľadaní a po zmene dokumentu sa zahodí. Nič z neho neopúšťa zariadenie.
+// pri prvom hľadaní (alebo vopred, keď zariadenie nič nerobí) a po zmene dokumentu sa zahodí.
+// Nič z neho neopúšťa zariadenie.
 
 import type { IdHex } from '@poznamkovnik/protokol'
+import { Chyba } from '../chyby'
 import { objekt, text, zoznamTextov } from '../dokumenty/polia'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
-import type { DruhVysledku, FilterHladania, Hladanie, Id, Poznamka, VysledokHladania } from '../rozhranie'
+import { holyText, koren, type Miesto, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from '../hladany-text'
+import type { DruhVysledku, FilterHladania, Hladanie, Id, Poznamka, PriebehHladania, VysledokHladania } from '../rozhranie'
 import { blokyTela, textBlokov } from '../telo'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
 import { polozkyDokumentu } from './zoznamy'
 
-interface ObsahDokumentu {
+/** Text a jeho holý tvar; holý sa počíta raz, nie pri každom hľadaní. */
+interface HladanyText {
   readonly text: string
-  readonly polozky: readonly { readonly id: Id; readonly nazov: string }[]
+  readonly holy: string
+}
+interface ObsahDokumentu extends HladanyText {
+  readonly polozky: readonly (HladanyText & { readonly id: Id; readonly nazov: string })[]
+}
+interface Zaznam {
+  readonly nacitanie: Promise<ObsahDokumentu>
+  obsah?: ObsahDokumentu
+}
+type Zaklad = Omit<VysledokHladania, 'uryvok' | 'zhody'>
+interface Najdene {
+  readonly zaklad: Zaklad
+  readonly cely: string
+  readonly miesta: readonly Miesto[]
+  readonly vNazve: boolean
 }
 
-const slova = (t: string): string[] => normalizuj(t).text.split(/[^\p{L}\p{N}]+/u).filter((x) => x !== '')
+/** Koľko dokumentov sa číta naraz: viac už nezrýchli, len by brzdilo písanie. */
+const NARAZ = 6
+/** Ako často sa pri čítaní ukážu priebežné výsledky. */
+const UKAZ_PO = 250
 
-/** Koreň slova na hrubé porovnanie tvarov: „žiarovka“ aj „žiarovky“ → „ziarovk“. */
-const koren = (slovo: string): string => (slovo.length < 5 ? slovo : slovo.replace(/[aeiouy]{1,2}$/u, ''))
+const hladany = (t: string): HladanyText => ({ text: t, holy: holyText(t) })
+const PRAZDNY = hladany('')
 
-/** Bez diakritiky a malými písmenami; `kde[i]` je pozícia i-teho znaku v pôvodnom texte. */
-function normalizuj(t: string): { readonly text: string; readonly kde: readonly number[] } {
-  let von = ''
-  const kde: number[] = []
-  let i = 0
-  for (const znak of t) {
-    const n = znak.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-    for (let j = 0; j < n.length; j++) kde.push(i)
-    von += n
-    i += znak.length
+function najdi(zaklad: Zaklad, slova: readonly string[], nazov: HladanyText, obsah: HladanyText): Najdene | undefined {
+  // Medzi názvom a textom je v spojenom texte jeden znak navyše (nový riadok).
+  const posun = nazov.text === '' || obsah.text === '' ? nazov.holy.length : nazov.holy.length + 1
+  const miesta: Miesto[] = []
+  for (const s of slova) {
+    const vObsahu = (f: (holy: string, slovo: string) => Miesto | undefined): Miesto | undefined => {
+      const z = f(obsah.holy, s)
+      return z === undefined ? undefined : [z[0] + posun, z[1]]
+    }
+    const z = presnaZhoda(nazov.holy, s) ?? vObsahu(presnaZhoda) ?? zhodaKorena(nazov.holy, s) ?? vObsahu(zhodaKorena)
+    if (z === undefined) return undefined
+    miesta.push(z)
   }
-  kde.push(i)
-  return { text: von, kde }
-}
-
-/** Začiatok a dĺžka prvej zhody slova v normalizovanom texte. */
-function najdi(t: string, slovo: string): readonly [number, number] | undefined {
-  const presne = t.indexOf(slovo)
-  if (presne >= 0) return [presne, slovo.length]
-  const k = koren(slovo)
-  if (k === slovo) return undefined
-  for (let i = t.indexOf(k); i >= 0; i = t.indexOf(k, i + 1)) {
-    if (i === 0 || !/[\p{L}\p{N}]/u.test(t[i - 1]!)) return [i, k.length]
-  }
-  return undefined
+  const cely = nazov.text === '' || obsah.text === '' ? nazov.text + obsah.text : `${nazov.text}\n${obsah.text}`
+  return { zaklad, cely, miesta, vNazve: miesta.every(([i]) => i < nazov.holy.length) }
 }
 
 export class HladanieJadra implements Hladanie {
-  readonly #obsah = new Map<string, Promise<ObsahDokumentu>>()
+  readonly #obsah = new Map<string, Zaznam>()
+  /** Názov a začiatok textu z výťahu dokumentu; pri zmene dokumentu vznikne nový výťah. */
+  readonly #hlavy = new WeakMap<object, { readonly nazov: HladanyText; readonly uryvok: HladanyText }>()
 
   constructor(
     readonly spravca: SpravcaDokumentov,
@@ -60,19 +73,35 @@ export class HladanieJadra implements Hladanie {
     this.#obsah.delete(`${priestor}|${dok}`)
   }
 
+  #hotovy(r: RiadokDokumentu): ObsahDokumentu | undefined {
+    return this.#obsah.get(`${r.priestor}|${r.dok}`)?.obsah
+  }
+
   #daj(r: RiadokDokumentu): Promise<ObsahDokumentu> {
     const k = `${r.priestor}|${r.dok}`
-    let o = this.#obsah.get(k)
-    if (o === undefined) {
-      o = this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) =>
-        r.druh === 'poznamka'
-          ? { text: textBlokov(blokyTela(d.doc)), polozky: [] }
-          : { text: '', polozky: polozkyDokumentu(d.doc).map((p) => ({ id: p.id, nazov: p.poznamka === undefined ? p.nazov : `${p.nazov}\n${p.poznamka}` })) },
-      )
-      this.#obsah.set(k, o)
-      o.catch(() => this.#obsah.delete(k))
+    const uz = this.#obsah.get(k)
+    if (uz !== undefined) return uz.nacitanie
+    const z: Zaznam = {
+      nacitanie: this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => {
+        const v: ObsahDokumentu =
+          r.druh === 'poznamka'
+            ? { ...hladany(textBlokov(blokyTela(d.doc))), polozky: [] }
+            : { ...PRAZDNY, polozky: polozkyDokumentu(d.doc).map((p) => ({ id: p.id, nazov: p.nazov, ...hladany(p.poznamka === undefined ? p.nazov : `${p.nazov}\n${p.poznamka}`) })) }
+        z.obsah = v
+        return v
+      }),
     }
-    return o
+    this.#obsah.set(k, z)
+    z.nacitanie.catch(() => {
+      if (this.#obsah.get(k) === z) this.#obsah.delete(k)
+    })
+    return z.nacitanie
+  }
+
+  #hlava(h: Record<string, unknown>): { readonly nazov: HladanyText; readonly uryvok: HladanyText } {
+    let v = this.#hlavy.get(h)
+    if (v === undefined) this.#hlavy.set(h, (v = { nazov: hladany(text(h['nazov'])), uryvok: hladany(text(h['uryvok'])) }))
+    return v
   }
 
   *#zive(priestor?: IdHex): Iterable<{ readonly r: RiadokDokumentu; readonly h: Record<string, unknown> }> {
@@ -85,56 +114,90 @@ export class HladanieJadra implements Hladanie {
     }
   }
 
-  async hladaj(dotaz: string, filter: FilterHladania = {}): Promise<readonly VysledokHladania[]> {
-    const hladane = slova(dotaz)
-    if (hladane.length === 0) return []
-    const chcem = (d: DruhVysledku): boolean => filter.druhy === undefined || filter.druhy.includes(d)
-    const vysledky: (VysledokHladania & { readonly skore: number })[] = []
-    const skus = (zaklad: Omit<VysledokHladania, 'uryvok' | 'zhody'>, nazov: string, obsah: string): void => {
-      const cely = nazov === '' || obsah === '' ? nazov + obsah : `${nazov}\n${obsah}`
-      const n = normalizuj(cely)
-      const zhody = hladane.map((s) => najdi(n.text, s))
-      if (zhody.some((z) => z === undefined)) return
-      const povodne = (zhody as (readonly [number, number])[]).map(([i, d]) => [n.kde[i]!, n.kde[i + d]!] as const)
-      let od = Math.max(0, Math.min(...povodne.map((z) => z[0])) - 40)
-      if (/[\udc00-\udfff]/u.test(cely[od] ?? '')) od--
-      const uryvok = cely.slice(od, od + 160).replace(/[\ud800-\udbff]$/u, '').replaceAll('\n', ' ')
-      vysledky.push({
-        ...zaklad,
-        uryvok,
-        zhody: povodne.map(([a, b]) => [a - od, b - a] as const).filter(([a, d]) => a + d <= uryvok.length),
-        skore: povodne.every(([a]) => a < nazov.length) ? 1 : 0,
-      })
+  async hladaj(dotaz: string, filter: FilterHladania = {}, priebeh: PriebehHladania = {}): Promise<readonly VysledokHladania[]> {
+    const slova = slovaTextu(dotaz)
+    if (slova.length === 0) return []
+    const over = (): void => {
+      if (priebeh.signal?.aborted) throw new Chyba('zrusene', 'Hľadanie už netreba')
     }
-    for (const { r, h } of [...this.#zive(filter.priestor)]) {
-      const upravene = Number(h['upravene'] ?? 0)
-      if (filter.od !== undefined && upravene < filter.od) continue
-      const nazov = text(h['nazov'])
-      const zaklad = { priestor: r.priestor, upravene }
+    over()
+    const chcem = (d: DruhVysledku): boolean => filter.druhy === undefined || filter.druhy.includes(d)
+    const najdene = new Map<RiadokDokumentu, readonly Najdene[]>()
+
+    /** Výsledky z dokumentu; kým nie je prečítaný (`obsah` chýba), len z názvu a zo začiatku textu. */
+    const posud = (r: RiadokDokumentu, h: Record<string, unknown>, obsah: ObsahDokumentu | undefined): void => {
+      const hlava = this.#hlava(h)
+      const zaklad = { priestor: r.priestor, upravene: Number(h['upravene'] ?? 0) }
+      const dokument = { ...zaklad, id: r.dok, nazov: hlava.nazov.text }
+      const v =
+        r.druh === 'poznamka'
+          ? [najdi({ ...dokument, druh: 'poznamka' }, slova, hlava.nazov, obsah ?? hlava.uryvok)]
+          : [
+              chcem('zoznam') ? najdi({ ...dokument, druh: 'zoznam' }, slova, hlava.nazov, PRAZDNY) : undefined,
+              ...(chcem('polozka') ? (obsah?.polozky ?? []) : []).map((p) => najdi({ ...zaklad, druh: 'polozka', id: p.id, rodic: r.dok, nazov: p.nazov.split('\n')[0]! }, slova, p, PRAZDNY)),
+            ]
+      const zhodne = v.filter((x) => x !== undefined)
+      if (zhodne.length > 0) najdene.set(r, zhodne)
+      else najdene.delete(r)
+    }
+    const vysledky = (): readonly VysledokHladania[] =>
+      [...najdene.values()]
+        .flat()
+        .sort((a, b) => Number(b.vNazve) - Number(a.vNazve) || b.zaklad.upravene - a.zaklad.upravene || (a.zaklad.id < b.zaklad.id ? 1 : -1))
+        .slice(0, filter.najviac ?? 50)
+        .map((x) => ({ ...x.zaklad, ...uryvokOkolo(x.cely, x.miesta) }))
+
+    // Názvy a začiatky textov sú stále v pamäti, preto idú prvé; celé texty sa dočítajú potom.
+    const chybaju: { readonly r: RiadokDokumentu; readonly h: Record<string, unknown> }[] = []
+    let spolu = 0
+    for (const { r, h } of this.#zive(filter.priestor)) {
+      if (filter.od !== undefined && Number(h['upravene'] ?? 0) < filter.od) continue
       if (r.druh === 'poznamka') {
         if (!chcem('poznamka')) continue
         if (filter.zosit !== undefined && h['zosit'] !== filter.zosit) continue
         if (filter.stitok !== undefined && !zoznamTextov(h['stitky']).includes(filter.stitok)) continue
         if (filter.maPrilohu === true && zoznamTextov(h['prilohy']).length === 0) continue
-        skus({ ...zaklad, druh: 'poznamka', id: r.dok, nazov }, nazov, (await this.#daj(r)).text)
-      } else {
-        if (filter.zosit !== undefined || filter.stitok !== undefined || filter.maPrilohu === true) continue
-        if (chcem('zoznam')) skus({ ...zaklad, druh: 'zoznam', id: r.dok, nazov }, nazov, '')
-        if (chcem('polozka')) for (const p of (await this.#daj(r)).polozky) skus({ ...zaklad, druh: 'polozka', id: p.id, rodic: r.dok, nazov: p.nazov.split('\n')[0]! }, p.nazov, '')
-      }
+      } else if (filter.zosit !== undefined || filter.stitok !== undefined || filter.maPrilohu === true || !(chcem('zoznam') || chcem('polozka'))) continue
+      spolu++
+      const obsah = this.#hotovy(r)
+      posud(r, h, obsah)
+      if (obsah === undefined && (r.druh === 'poznamka' || chcem('polozka'))) chybaju.push({ r, h })
     }
-    return vysledky
-      .sort((a, b) => b.skore - a.skore || b.upravene - a.upravene)
-      .slice(0, filter.najviac ?? 50)
-      .map(({ skore: _, ...v }) => v)
+    if (chybaju.length > 0) {
+      const ukaz = (): void => priebeh.priebezne?.({ vysledky: vysledky(), hotove: spolu - ostava, spolu })
+      let ostava = chybaju.length
+      let ukazane = Date.now()
+      ukaz()
+      await poCastiach(chybaju, async ({ r, h }) => {
+        over()
+        const obsah = await this.#daj(r)
+        over()
+        posud(r, h, obsah)
+        ostava--
+        if (priebeh.priebezne !== undefined && ostava > 0 && Date.now() - ukazane >= UKAZ_PO) {
+          ukaz()
+          ukazane = Date.now()
+        }
+      })
+    }
+    return vysledky()
+  }
+
+  async priprav(pokracuj: () => Promise<boolean>): Promise<void> {
+    for (const { r } of [...this.#zive()]) {
+      if (this.#obsah.has(`${r.priestor}|${r.dok}`)) continue
+      if (!(await pokracuj())) return
+      // Jeden nečitateľný dokument nesmie zastaviť ostatné; pri hľadaní sa skúsi znova.
+      await this.#daj(r).catch(() => {})
+    }
   }
 
   async podobnePoznamky(vzor: string, najviac: number): Promise<readonly Poznamka[]> {
-    const chcem = new Set(slova(vzor).filter((s) => s.length > 2).map(koren))
+    const chcem = new Set(slovaTextu(vzor).filter((s) => s.length > 2).map(koren))
     const skore: { readonly p: Poznamka; readonly s: number }[] = []
     for (const { r, h } of [...this.#zive()]) {
       if (r.druh !== 'poznamka') continue
-      const ma = new Set(slova(`${text(h['nazov'])} ${(await this.#daj(r)).text}`).map(koren))
+      const ma = new Set(slovaTextu(`${text(h['nazov'])} ${(await this.#daj(r)).text}`).map(koren))
       let s = 0
       for (const k of chcem) if (ma.has(k)) s++
       const p = s === 0 ? undefined : this.poznamka(r.priestor, r.dok)
@@ -142,4 +205,17 @@ export class HladanieJadra implements Hladanie {
     }
     return skore.sort((a, b) => b.s - a.s).slice(0, najviac).map((x) => x.p)
   }
+}
+
+/** Urobí úlohu pre všetky prvky, najviac `NARAZ` súčasne. Prvá chyba skončí všetko. */
+async function poCastiach<T>(prvky: readonly T[], uloha: (x: T) => Promise<void>): Promise<void> {
+  let i = 0
+  const robotnik = async (): Promise<void> => {
+    try {
+      while (i < prvky.length) await uloha(prvky[i++]!)
+    } finally {
+      i = prvky.length
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(NARAZ, prvky.length) }, robotnik))
 }
