@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { LoroDoc, LoroList, LoroMap, LoroText } from 'loro-crdt'
 import { describe, expect, test } from 'vitest'
-import { blokyTela, blokyZMarkdownu, blokyZTextu, doplnTelo, markdownBlokov, nastavZnacky, textBlokov, uryvokBlokov, zalozTelo } from '../src/telo'
+import { blokyTela, blokyZMarkdownu, blokyZTextu, doplnTelo, markdownBlokov, nastavZnacky, odstranDoplnene, textBlokov, uryvokBlokov, zalozTelo } from '../src/telo'
 
 function dokument(markdown: string): LoroDoc {
   const d = new LoroDoc()
@@ -77,18 +77,18 @@ describe('telo poznámky', () => {
     const povodny = text(d)
     const zrus = doplnTelo(d, 'a\nb', { podNadpis: 'nakup' })
     expect(text(d)).toBe('# Nákup\nchlieb\n## Doma\nmlieko\na\nb\n# Iné\nx')
-    zrus()
+    odstranDoplnene(d, zrus)
     expect(text(d)).toBe(povodny)
     const z2 = doplnTelo(d, 'c', { podNadpis: 'Nový' })
     expect(text(d)).toBe(`${povodny}\n# Nový\nc`)
-    z2()
+    odstranDoplnene(d, z2)
     doplnTelo(d, 'prvý', 'zaciatok')
     doplnTelo(d, 'posledný', 'koniec')
     expect(text(d)).toBe(`prvý\n${povodny}\nposledný`)
     const e = dokument('')
     const z3 = doplnTelo(e, 'x\ny', 'koniec')
     expect(text(e)).toBe('x\ny')
-    z3()
+    odstranDoplnene(e, z3)
     expect(text(e)).toBe('')
     expect(blokyTela(e)).toHaveLength(1)
   })

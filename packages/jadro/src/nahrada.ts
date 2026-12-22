@@ -58,7 +58,7 @@ import {
   type Zoznam,
   type Zoznamy,
 } from './rozhranie'
-import { blokyTela, blokyZMarkdownu, doplnTelo, KOREN_TELA, nastavZnacky, textBlokov, uryvokBlokov, zalozTelo } from './telo'
+import { blokyTela, blokyZMarkdownu, doplnTelo, KOREN_TELA, nastavZnacky, odstranDoplnene, textBlokov, uryvokBlokov, zalozTelo } from './telo'
 
 /** Kód, ktorý náhrada pri párovaní ukazuje a zároveň prijíma. */
 export const KOD_NAHRADY = '123456'
@@ -427,10 +427,10 @@ class PoznamkyNahrady implements Poznamky {
   dopln(id: Id, text: string, kam: KamDoplnit): Promise<Vratitelne> {
     return this.priestor.p.zapis(() => {
       const d = this.telo(id)
-      const zrus = doplnTelo(d, text, kam)
+      const doplnene = doplnTelo(d, text, kam)
       d.commit({ origin: 'jadro:dopln' })
       return this.priestor.p.vratitelne(() => {
-        zrus()
+        odstranDoplnene(d, doplnene)
         d.commit({ origin: 'jadro:dopln' })
       })
     })
