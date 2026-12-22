@@ -76,15 +76,18 @@ async function pripoj() {
       .then((ok) => ({ ok }), (e) => ({ kod: e?.code ?? String(e) }))`)
   return { vyhodnot, volaj, konzola, zavri: () => ws.close() }
 }
-/** Ťukne na tlačidlo v okne systému. */
+/**
+ * Ťukne na tlačidlo v okne systému. Popis obrazovky sa pred každým čítaním zmaže: keď ho uiautomator
+ * nestihne vytvoriť (obrazovka sa hýbe), ostal by popis predošlého okna a ťuklo by sa do prázdna.
+ */
 async function tukni(texty) {
   await skusaj(async () => {
-    shell('uiautomator dump /data/local/tmp/okno.xml')
+    shell('rm -f /data/local/tmp/okno.xml; uiautomator dump /data/local/tmp/okno.xml')
     const uzol = shell('cat /data/local/tmp/okno.xml').match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
     if (!uzol) throw new Error(`v okne systému nie je ${texty}`)
     const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
     shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
-  }, 20)
+  }, 40)
 }
 const spusti = (...navyse) => adb('shell', 'am', 'start', '-W', '-n', OKNO, ...navyse)
 
@@ -265,23 +268,58 @@ s = await pripoj()
 await s.volaj('plugin:obal|aktualizacia_zisti')
 over((await s.volaj('plugin:obal|aktualizacia_stiahni')).ok?.povolenie === true, 'povolenie je udelené')
 
+// Poznámka zapísaná tak, ako ju píše človek: tlačidlo Zapísať, text, do poznámok.
+const POZNAMKA = 'Poznámka zo staršej verzie'
+over(await maUcet(), 'účet je pred aktualizáciou otvorený')
+await s.vyhodnot(`(async () => {
+  const pockaj = async (co) => { for (let i = 0; i < 50; i++) { const v = co(); if (v) return v; await new Promise((h) => setTimeout(h, 200)) } throw new Error(String(co)) }
+  document.querySelectorAll('dialog[open]').forEach((d) => d.dispatchEvent(new Event('cancel', { cancelable: true })))
+  location.hash = '#/poznamky'
+  ;(await pockaj(() => document.querySelector('button.zapisat'))).click()
+  const pole = await pockaj(() => document.querySelector('dialog[open] textarea'))
+  await new Promise((h) => setTimeout(h, 500))
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, ${JSON.stringify(POZNAMKA)})
+  pole.dispatchEvent(new Event('input', { bubbles: true }))
+  ;(await pockaj(() => document.querySelector('dialog[open] .kam .hlavne:not(:disabled)'))).click()
+  await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(POZNAMKA)}))
+  return true
+})()`).then(() => over(true, 'poznámka je zapísaná'), (e) => over(false, `poznámka sa nezapísala ${e.message}`))
+
 const zrusene = s.volaj('plugin:obal|aktualizacia_nainstaluj')
 await pockaj(3000)
 snimka('4-okno-systemu')
 await tukni('Cancel')
 over((await zrusene).kod === 'zrusene' && cisloVerzie() === '1000', 'zrušenie v okne systému nič nezmení')
 
-void s.volaj('plugin:obal|aktualizacia_nainstaluj')
-await tukni('Update')
-await skusaj(async () => { if (cisloVerzie() !== '2000') throw new Error('ešte nie') }, 40).catch(() => {})
-over(cisloVerzie() === '2000', `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
+const potvrd = async () => {
+  void s.volaj('plugin:obal|aktualizacia_nainstaluj').catch(() => {})
+  await tukni('Update')
+  await skusaj(async () => { if (cisloVerzie() !== '2000') throw new Error('ešte nie') }, 40).catch(() => snimka(`5-ostala-stara-${Date.now()}`))
+  return cisloVerzie()
+}
+over((await potvrd()) === '2000', `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
 s.zavri()
+// Skutočná poznámka z predošlej verzie je v novej na svojom mieste.
 spusti()
 s = await pripoj()
+over(await maUcet(), 'účet sa po aktualizácii otvoril')
+over(await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(POZNAMKA)})`), 'poznámka zo staršej verzie ostala')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo aktualizáciu')
 over((await s.vyhodnot('location.origin')) === 'https://tauri.localhost' && (await s.vyhodnot(`indexedDB.databases().then((d) => d.some((x) => x.name === 'skuska-obalu'))`)), 'dáta prežili aktualizáciu')
-over(await maUcet(), 'účet sa po aktualizácii otvoril')
 s.zavri()
+
+// Potvrdenie sa skúša viackrát: raz z 14 behov kedysi ostala stará verzia.
+const OPAKOVANI = Number(process.env.OPAKOVANI ?? 3)
+let uspesnych = 0
+for (let i = 0; i < OPAKOVANI; i++) {
+  adb('install', '-r', '-d', apk)
+  s = await vydanie(novaApk)
+  await s.volaj('plugin:obal|aktualizacia_zisti')
+  await s.volaj('plugin:obal|aktualizacia_stiahni')
+  if ((await potvrd()) === '2000') uspesnych++
+  s.zavri()
+}
+over(uspesnych === OPAKOVANI, `opakovaná aktualizácia prešla ${uspesnych} z ${OPAKOVANI}`)
 
 const zaznam = adb('logcat', '-d')
 writeFileSync(join(snimky, 'logcat.txt'), zaznam.split('\n').filter((r) => /poznamkovnik|Tauri|chromium|AndroidRuntime/i.test(r)).join('\n'))

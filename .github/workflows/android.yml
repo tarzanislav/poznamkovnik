@@ -108,6 +108,30 @@ jobs:
       - name: Kontrola hotovej APK
         run: python3 src-tauri/nastroje/skontroluj_apk.py "$NASTROJE" vysledok/Poznamkovnik-skuska.apk app.poznamkovnik.skuska
 
+      # Tie isté kroky ako v android-vydanie.yml, len s kľúčom z tohto behu. Výsledok sa nikam neukladá.
+      - name: Ostrá zostava nanečisto
+        run: |
+          (cd src-tauri && node nastroje/nastavenie.mjs > "$RUNNER_TEMP/ostre.json" &&
+            POZNAMKOVNIK_OSTRA=1 bash nastroje/zostav.sh --ci --apk --target aarch64 --target armv7 --config "$RUNNER_TEMP/ostre.json" -- --locked)
+          export HESLO="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/kluc.p12" -storetype PKCS12 -alias skuska -storepass:env HESLO \
+            -keyalg RSA -keysize 4096 -validity 1 -dname 'CN=Poznamkovnik'
+          odtlacok="$(keytool -exportcert -keystore "$RUNNER_TEMP/kluc.p12" -storepass:env HESLO -alias skuska | sha256sum | cut -d ' ' -f 1)"
+          "$NASTROJE/zipalign" -P 16 4 "$(find src-tauri/gen/android/app/build/outputs/apk -name '*unsigned.apk')" "$RUNNER_TEMP/ostra.apk"
+          "$NASTROJE/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/kluc.p12" --ks-type PKCS12 --ks-pass env:HESLO "$RUNNER_TEMP/ostra.apk"
+          rm "$RUNNER_TEMP/kluc.p12"
+          verzia="$(jq -r .version package.json)"
+          python3 src-tauri/nastroje/skontroluj_apk.py "$NASTROJE" "$RUNNER_TEMP/ostra.apk" app.poznamkovnik "$verzia" "$odtlacok"
+          # Cudzí odtlačok ani iná verzia nesmú prejsť.
+          nesmie() {
+            if python3 src-tauri/nastroje/skontroluj_apk.py "$NASTROJE" "$RUNNER_TEMP/ostra.apk" app.poznamkovnik "$@" > /dev/null; then
+              echo "::error::Kontrola prijala nesprávnu APK: $*"; exit 1
+            fi
+          }
+          nesmie "$verzia" "$(echo cudzi | sha256sum | cut -d ' ' -f 1)"
+          nesmie 9.9.9 "$odtlacok"
+          rm "$RUNNER_TEMP/ostra.apk"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Poznamkovnik-skuska
@@ -166,8 +190,13 @@ jobs:
           export HESLO="$(openssl rand -hex 24)"
           keytool -genkeypair -keystore "$RUNNER_TEMP/cudzi.p12" -storetype PKCS12 -alias cudzi -storepass:env HESLO \
             -keyalg RSA -keysize 3072 -validity 1 -dname 'CN=Cudzi'
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/cudzi.p12" \
-            --ks-pass env:HESLO --out "$RUNNER_TEMP/cudzia.apk" "$RUNNER_TEMP/nova.apk"
+          podpis() { "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/$1.p12" --ks-type PKCS12 --ks-pass env:HESLO "${@:2}"; }
+          podpis cudzi --out "$RUNNER_TEMP/cudzia.apk" "$RUNNER_TEMP/nova.apk"
+          # Stará aj nová verzia majú ten istý kľúč rovnakého druhu ako ostré vydanie.
+          keytool -genkeypair -keystore "$RUNNER_TEMP/nas.p12" -storetype PKCS12 -alias skuska -storepass:env HESLO \
+            -keyalg RSA -keysize 4096 -validity 1 -dname 'CN=Poznamkovnik'
+          podpis nas "$RUNNER_TEMP/stara.apk"
+          podpis nas "$RUNNER_TEMP/nova.apk"
 
       - name: Kontrola Rustu
         working-directory: src-tauri

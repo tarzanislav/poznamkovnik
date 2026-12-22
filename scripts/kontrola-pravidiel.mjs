@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url'
 const SKRYTE = [
   '.gitattributes',
   '.gitignore',
+  '.github/workflows/android-vydanie.yml',
   '.github/workflows/android.yml',
   '.github/workflows/kontroly.yml',
   '.github/workflows/nasadenie.yml',
@@ -87,6 +88,15 @@ const WORKSPACE = {
 const AKCIE = new Set(['actions/checkout', 'actions/setup-node', 'actions/upload-artifact', 'actions/download-artifact'])
 /** Jediný workflow, ktorý smie čítať tajomstvá, a len v prostredí `release`. */
 const S_TAJOMSTVAMI = '.github/workflows/nasadenie.yml'
+/**
+ * Jediná úloha s právom na zápis (vydanie na GitHube). Povolený je presne jej text a hlavička workflowu:
+ * každá zmena v nej musí zmeniť aj tento odtlačok, takže ju v žiadosti vidno. Nový odtlačok vypíše sama kontrola.
+ */
+const SO_ZAPISOM = {
+  cesta: '.github/workflows/android-vydanie.yml',
+  uloha: 'vydaj',
+  odtlacok: '40cbbfb684cd72f4f69d486dcf772d16662d981eebcb074f82fb7fa3375e1486',
+}
 
 const ZAKLAD_WORKERA = {
   compatibility_date: /^20\d\d-\d\d-\d\d$/,
@@ -311,9 +321,11 @@ function skontrolujWorkflow(cesta, text, chyba) {
     if (text.includes(zle)) chyba(cesta, `${zle} nie je povolené`)
   }
   if (!/^permissions:\n {2}contents: read\n(?! {2}\S)/m.test(text)) chyba(cesta, 'na začiatku musí byť len „permissions: contents: read“')
-  if (/:\s*['"]?write['"]?\s*(#.*)?$/m.test(text)) chyba(cesta, 'právo na zápis nie je povolené')
-  if (cesta !== S_TAJOMSTVAMI && /\bsecrets\b/.test(text)) chyba(cesta, 'tajomstvá smie čítať len nasadenie.yml')
-  if (cesta !== S_TAJOMSTVAMI && /^\s*environment:/m.test(text)) chyba(cesta, 'prostredie smie použiť len nasadenie.yml')
+  // Presne povolená úloha sa z ďalších troch zákazov vynechá; zvyšok jej workflowu platí ako pre každý iný.
+  const zvysok = cesta === SO_ZAPISOM.cesta ? bezUlohySoZapisom(cesta, text, chyba) : text
+  if (/\bwrite\b/.test(zvysok)) chyba(cesta, 'právo na zápis nie je povolené')
+  if (cesta !== S_TAJOMSTVAMI && /\bsecrets\b/.test(zvysok)) chyba(cesta, 'tajomstvá smie čítať len nasadenie.yml')
+  if (cesta !== S_TAJOMSTVAMI && /\benvironment\b['"]?\s*:/.test(zvysok)) chyba(cesta, 'prostredie smie použiť len nasadenie.yml')
 
   let odsadenieRun = -1
   for (const [i, r] of text.split('\n').entries()) {
@@ -331,6 +343,18 @@ function skontrolujWorkflow(cesta, text, chyba) {
       else if (!AKCIE.has(m[1])) chyba(cesta, `${kde}: akcia ${m[1]} nie je na bielom zozname`)
     } else if (/\buses\b['"]?\s*:/.test(r)) chyba(cesta, `${kde}: neobvyklý zápis uses`)
   }
+}
+
+/** Vráti workflow bez povolenej úlohy. Keď je v nej čokoľvek inak, ohlási to a nevynechá nič. */
+function bezUlohySoZapisom(cesta, text, chyba) {
+  // Hlavička (spúšťanie, práva, premenné, predvolený shell) platí aj pre túto úlohu, preto patrí do odtlačku.
+  const hlavicka = text.slice(0, text.indexOf('\njobs:\n'))
+  // Úloha sa začína svojím menom odsadeným o dve medzery a končí sa ďalšou úlohou alebo koncom súboru.
+  const uloha = new RegExp(`^ {2}${SO_ZAPISOM.uloha}:\\n(?:(?: {3}.*)?\\n)+`, 'm').exec(text)?.[0] ?? ''
+  const odtlacok = createHash('sha256').update(hlavicka).update(uloha).digest('hex')
+  if (odtlacok === SO_ZAPISOM.odtlacok) return text.replace(uloha, '')
+  chyba(cesta, `úloha ${SO_ZAPISOM.uloha} s právom na zápis alebo hlavička workflowu nie je presne tá povolená (nový odtlačok ${odtlacok})`)
+  return text
 }
 
 // ───────────── Spustenie ─────────────

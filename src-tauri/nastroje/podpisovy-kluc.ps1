@@ -14,8 +14,9 @@ param(
 )
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
-$SUBOR = 'poznamkovnik-podpis.p12'
-$ODTLACOK = 'poznamkovnik-odtlacok.txt'
+# PowerShell nerozlišuje veľké a malé písmená, preto sa mená nesmú zhodovať s premennými vo funkciách.
+$MENO_KLUCA = 'poznamkovnik-podpis.p12'
+$MENO_ODTLACKU = 'poznamkovnik-odtlacok.txt'
 
 function Vytvor-Heslo {
   # 32 znakov z 57 je asi 186 bitov. Bez znakov, ktoré sa pletú (0 O 1 l I).
@@ -124,7 +125,7 @@ function Over-Zalohu([string]$cesta) {
 }
 
 function Novy-Kluc([string]$kam) {
-  $subor = Join-Path $kam $SUBOR
+  $subor = Join-Path $kam $MENO_KLUCA
   # Prepísaný kľúč sa nedá vrátiť, preto sa existujúceho súboru skript nikdy nedotkne.
   if (Test-Path -LiteralPath $subor) { throw "Súbor $subor už existuje. Skript ho neprepíše. Ak ho chcete len overiť, použite voľbu -Over." }
 
@@ -150,11 +151,11 @@ function Novy-Kluc([string]$kam) {
   try { $von.Write($bajty, 0, $bajty.Length); $von.Flush($true) } finally { $von.Dispose() }
   $bajty = [IO.File]::ReadAllBytes($subor)
   $odtlacok = Precitaj-Odtlacok $bajty $vlozene
-  [IO.File]::WriteAllText((Join-Path $kam $ODTLACOK), "$odtlacok`r`n")
+  [IO.File]::WriteAllText((Join-Path $kam $MENO_ODTLACKU), "$odtlacok`r`n")
   Write-Host ''
   Write-Host "HOTOVO: $subor"
   Ukaz-Odtlacok $odtlacok
-  Write-Host "  (je aj v súbore $ODTLACOK)"
+  Write-Host "  (je aj v súbore $MENO_ODTLACKU)"
   Priprav-Pre-Github $bajty $vlozene
   Write-Host ''
   Write-Host 'Teraz urobte DVE zálohy súboru a jednu z nich vyskúšajte (návod, kroky 9 až 11).'

@@ -129,6 +129,40 @@ describe('kontrola pravidiel repozitára', () => {
   })
 })
 
+describe('jediná úloha s právom na zápis (vydanie pre Android)', () => {
+  const VYDANIE = '.github/workflows/android-vydanie.yml'
+  const uloha = (t) => t.slice(t.indexOf('\n  vydaj:\n'))
+
+  it.each([
+    ['bez prostredia release', (t) => t.replace('    environment: release\n', '')],
+    ['iné prostredie', (t) => t.replace('environment: release', 'environment: volne')],
+    ['z inej vetvy', (t) => t.replace(" && github.ref == 'refs/heads/main'", '')],
+    ['ďalšie právo', (t) => t.replace('      contents: write\n', '      contents: write\n      actions: write\n')],
+    ['krok navyše', (t) => `${t}      - run: pnpm install\n`],
+    ['zmenený príkaz', (t) => t.replace('unset KLUC', 'echo "$KLUC"')],
+    ['právo v inej úlohe', (t) => t.replace('  zostav:\n', '  zostav:\n    permissions:\n      contents: write\n')],
+    ['právo v zloženom zápise', (t) => t.replace('  zostav:\n', '  zostav:\n    permissions: {contents: write}\n')],
+    ['právo za znakom #', (t) => t.replace('  zostav:\n', '  zostav:\n    permissions: {"a": "#", contents: write}\n')],
+    ['tajomstvo v inej úlohe', (t) => t.replace("POZNAMKOVNIK_OSTRA: '1'", 'KLUC: ${{ secrets.ANDROID_KLUC_BASE64 }}')],
+    ['prostredie v inej úlohe', (t) => t.replace('  zostav:\n', '  zostav:\n    environment: release\n')],
+    ['spustenie zo žiadosti', (t) => t.replace('  workflow_dispatch:\n', '  workflow_dispatch:\n  pull_request:\n')],
+    ['spustenie z inej vetvy', (t) => t.replace('branches: [main]', 'branches: [main, vyvoj]')],
+    ['spoločná premenná, ktorá vie spustiť kód', (t) => t.replace('env:\n  RUST', 'env:\n  BASH_ENV: x\n  RUST')],
+    ['právo pre celý workflow', (t) => t.replace('permissions:\n  contents: read', 'permissions:\n  contents: write')],
+    ['tá istá úloha dvakrát', (t) => t + uloha(t)],
+    ['druhá úloha s iným menom', (t) => t + uloha(t).replace('  vydaj:', '  vydaj2:')],
+  ])('iná podoba neprejde: %s', (_, zmena) => {
+    const po = zmena(citaj(VYDANIE).toString())
+    expect(po).not.toBe(citaj(VYDANIE).toString())
+    expect(chybyPo({ [VYDANIE]: po })).not.toEqual([])
+  })
+
+  it.each(['android.yml', 'kontroly.yml', 'nasadenie.yml'])('v súbore %s tá istá úloha neprejde', (meno) => {
+    const cesta = `.github/workflows/${meno}`
+    expect(chybyPo({ [cesta]: citaj(cesta).toString() + uloha(citaj(VYDANIE).toString()) })).not.toEqual([])
+  })
+})
+
 it('licencie: povolí voľbu s jednou povolenou, odmietne ostatné', () => {
   expect(zleLicencie({ MIT: [{ name: 'a' }], '(GPL-3.0 OR MIT)': [{ name: 'b' }], 'LGPL-3.0-or-later': [{ name: '@img/sharp-libvips-linux-x64' }] })).toEqual([])
   expect(zleLicencie({ 'GPL-3.0': [{ name: 'a' }], 'MIT AND GPL-3.0': [{ name: 'b' }], Unknown: [{ name: 'c' }], 'LGPL-3.0-or-later': [{ name: 'd' }] })).toHaveLength(4)

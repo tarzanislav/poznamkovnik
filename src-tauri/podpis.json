@@ -1,0 +1,4 @@
+{
+  "_poznamka": "Odtlačok SHA-256 podpisového certifikátu Androidu. Je verejný (je v každej APK). Vypíše ho skript podpisovy-kluc.ps1; kým je prázdny, ostré vydanie sa preskočí. Po prvom vydaní sa už nikdy nesmie zmeniť (docs/nemenne-hodnoty.md).",
+  "androidSha256": ""
+}

@@ -16,7 +16,7 @@ const { version } = JSON.parse(readFileSync(join(import.meta.dirname, 'package.j
  * bežná zostava nižšie číta len adresy.json a žiadna voľba ani premenná prostredia ju nezmení.
  */
 export const zostava = ({ stranka, sync }: Adresy, verzia: string): UserConfig => ({
-  plugins: [svelte(), poznamkovnik(sync)],
+  plugins: [svelte(), poznamkovnik(sync, verzia)],
   define: {
     __VERZIA__: JSON.stringify(verzia),
     __SYNC__: JSON.stringify(sync),

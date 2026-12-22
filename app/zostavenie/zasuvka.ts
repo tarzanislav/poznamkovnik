@@ -42,6 +42,8 @@ export function hlavicky(sync: string): string {
   Cache-Control: public, max-age=31536000, immutable
 /sw.js
   Cache-Control: no-cache
+/verzia.json
+  Cache-Control: no-cache
 `
 }
 
@@ -96,7 +98,7 @@ function verejneSubory(kde = verejne, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? verejneSubory(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
 }
 
-export function poznamkovnik(sync: string): Plugin {
+export function poznamkovnik(sync: string, verzia: string): Plugin {
   return {
     name: 'poznamkovnik',
     transformIndexHtml: {
@@ -117,13 +119,15 @@ export function poznamkovnik(sync: string): Plugin {
         const text = licencie()
         this.emitFile({ type: 'asset', fileName: 'licencie.txt', source: text })
         this.emitFile({ type: 'asset', fileName: '_headers', source: hlavicky(sync) })
+        // Podľa nej vydanie pre Android vie, že web a server už bežia v tej istej verzii (scripts/vydanie-android.mjs).
+        this.emitFile({ type: 'asset', fileName: 'verzia.json', source: `${JSON.stringify({ verzia })}\n` })
 
         // Verzia je odtlačok obsahu všetkých súborov: zmení sa vtedy a len vtedy, keď sa zmení aplikácia.
         const odtlacok = createHash('sha256').update(text)
         const subory = ['/', '/licencie.txt']
         const naVyziadanie: string[] = []
         for (const [meno, s] of Object.entries(zostava).sort(([a], [b]) => (a < b ? -1 : 1))) {
-          if (meno === 'licencie.txt' || meno === '_headers' || meno.endsWith('.map')) continue
+          if (['licencie.txt', '_headers', 'verzia.json'].includes(meno) || meno.endsWith('.map')) continue
           odtlacok.update(meno).update(s.type === 'chunk' ? s.code : s.source)
           if (NA_VYZIADANIE.test(meno)) naVyziadanie.push(`/${meno}`)
           else if (meno !== 'index.html') subory.push(`/${meno}`)
