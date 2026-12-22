@@ -4,12 +4,14 @@ import './styl/zaklad.css'
 import './styl/kresba.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
+import { sledujChyby } from './lib/chyby'
 import { sledujVysku } from './lib/vyska'
 import { spustiVzhlad } from './lib/vzhlad.svelte'
 
 const ciel = document.getElementById('app')
 if (!ciel) throw new Error('Chýba prvok #app')
 
+sledujChyby()
 sledujVysku()
 // Najprv texty zvoleného jazyka, potom prvé vykreslenie, aby obrazovka nepreblikla v inom jazyku.
 void spustiVzhlad().then(() => mount(App, { target: ciel }))

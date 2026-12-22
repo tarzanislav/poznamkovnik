@@ -7,10 +7,12 @@
   import OknoZapisu from './kostra/OknoZapisu.svelte'
   import { jeSpolocne, nastavJadro, skus } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
+  import { zaznamenajChybu } from './lib/chyby'
   import { pripravujHladanie } from './lib/hladanie'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
+  import OChybe from './moduly/odkazy/OChybe.svelte'
   import { najdiModul } from './moduly/register'
   import { platforma } from './platforma'
   import Ikona from './prvky/Ikona.svelte'
@@ -27,6 +29,8 @@
   let zdielane = $state('')
   /** Priestor, ktorý jeho vlastník zmazal na serveri; o miestnych dátach rozhodne človek. */
   let zmazany = $state<string>()
+  /** Otvorené okno „Napísať o tom“. */
+  let pise = $state(false)
   /** Pri zmene účtu sa obrazovky vytvoria odznova nad novým jadrom. */
   let vydanie = $state(0)
 
@@ -51,6 +55,7 @@
         verziaAplikacie: platforma.verzia,
         nazovZariadenia: await platforma.nazovZariadenia(),
         uschova: platforma.uschova,
+        autor: __AUTOR__,
       }
       let novy = await otvorJadro(moznosti)
       // Po obnovení stránky alebo po zatvorení predošlého jadra drží prehliadač zámok ešte zlomok sekundy.
@@ -63,6 +68,7 @@
       else stav = novy
     } catch (chyba) {
       console.error(chyba)
+      zaznamenajChybu(chyba)
       stav = { stav: 'chyba' }
     }
   }
@@ -190,7 +196,12 @@
     <div class="appka" class:s-ukazkou={UKAZKA} class:cela>
       <main id="obsah" tabindex="-1">
         {#key modul.id}
-          <modul.obrazovka {casti} />
+          <svelte:boundary onerror={(chyba) => (console.error(chyba), zaznamenajChybu(chyba))}>
+            <modul.obrazovka {casti} />
+            {#snippet failed(_chyba, znova)}
+              <div class="sam"><Prazdne nadpis={txt().odkazy.obrazovkaSpadla} text={txt().odkazy.obrazovkaSpadlaText}><button class="tl hlavne" onclick={znova}>{txt().start.skusitZnova}</button>{@render oTom()}</Prazdne></div>
+            {/snippet}
+          </svelte:boundary>
         {/key}
         {#if sTlacidlom}
           <button class="zapisat netlacit" onclick={zapisat}><Ikona meno="pero" velkost={26} />{txt().zapis.tlacidlo}</button>
@@ -220,8 +231,13 @@
 {:else if stav.stav === 'zablokovane'}
   <main class="sam"><Prazdne nadpis={txt().udalosti.zablokovane} text={txt().udalosti.zablokovaneText}><button class="tl" onclick={otvor}>{txt().spolocne.dalej}</button></Prazdne></main>
 {:else if stav.stav === 'chyba'}
-  <main class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button></Prazdne></main>
+  <main class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button>{@render oTom()}</Prazdne></main>
 {/if}
+
+{#snippet oTom()}
+  {#if UKAZKA || __AUTOR__}<button class="tl tiche" onclick={() => (pise = true)}>{txt().odkazy.napisatOTom}</button>{/if}
+{/snippet}
+{#if pise}<OChybe jadro={stav.stav === 'pripravene' ? stav.jadro : undefined} zavri={() => (pise = false)} />{/if}
 
 <Toasty />
 
