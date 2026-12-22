@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Čo je v úschove (0003 §8): koreň účtu, kľúče tohto zariadenia a záchranný kód.
+// Mená sú nemenné (docs/nemenne-hodnoty.md).
+
+import { type Bajty, bajtyNaText, naB64, textNaBajty, zB64 } from '@poznamkovnik/protokol'
+import { objekt, textAleboNic } from '../dokumenty/polia'
+import type { Platforma, Uschova } from '../rozhranie'
+import { jeMojeOsvedcenie, overKartu, overOsvedcenie, vyrobKartu, vyrobOsvedcenie } from '../sifrovanie/karta'
+import { kluceUctu, type KluceUctu, kluceZariadenia, type KluceZariadenia, noveKluceZariadenia } from '../sifrovanie/kluce'
+import { nahodne } from '../sifrovanie/primitiva'
+import { novyKod } from '../sifrovanie/zachrana'
+import { doJson, type ZaznamKlucenky, zJson } from './klucenka'
+
+export const USCHOVA = {
+  zariadenie: 'zariadenie',
+  zachrannyKod: 'zachranny-kod',
+  staryUcet: 'stary_ucet',
+  rodina: 'rodina',
+} as const
+
+export interface TotoZariadenie {
+  readonly ucet: KluceUctu
+  readonly kluce: KluceZariadenia
+  readonly osvedcenie: Bajty
+  readonly karta: Bajty
+  /** Spoločné zariadenie rodiny: vlastná identita, ale žiadny súkromný priestor. */
+  readonly spolocne: boolean
+  readonly pridane: number
+}
+
+export interface NoveZariadenie extends TotoZariadenie {
+  readonly kod?: Bajty
+}
+
+/** Nový účet: všetko náhodné vzniká tu, bez siete (0003 §5.1). */
+export function novyUcet(platforma: Platforma, cas: number, spolocne = false): NoveZariadenie {
+  const ucet = kluceUctu(nahodne(32))
+  const kluce = noveKluceZariadenia()
+  return {
+    ucet,
+    kluce,
+    osvedcenie: vyrobOsvedcenie(ucet, { podpisPk: kluce.podpis.verejny, kxPk: kluce.kx.verejny }, platforma, cas),
+    karta: vyrobKartu(ucet, cas),
+    spolocne,
+    pridane: cas,
+    ...(spolocne ? {} : { kod: novyKod() }),
+  }
+}
+
+/** Zariadenie, ktoré dostalo koreň existujúceho účtu (záchranný kód) a osvedčenie si podpíše samo. */
+export function zariadenieUctu(koren: Uint8Array, platforma: Platforma, cas: number, kluce = noveKluceZariadenia(), osvedcenie?: Bajty): TotoZariadenie {
+  const ucet = kluceUctu(koren)
+  return {
+    ucet,
+    kluce,
+    osvedcenie: osvedcenie ?? vyrobOsvedcenie(ucet, { podpisPk: kluce.podpis.verejny, kxPk: kluce.kx.verejny }, platforma, cas),
+    karta: vyrobKartu(ucet, cas),
+    spolocne: false,
+    pridane: cas,
+  }
+}
+
+/**
+ * Uloží účet. Koreň a kľúče zariadenia sú v jednom zázname, ktorý sa zapíše POSLEDNÝ a naraz:
+ * po páde uprostred platí buď starý stav (prázdno alebo doterajší účet), alebo celý nový.
+ */
+export async function ulozZariadenie(u: Uschova, z: NoveZariadenie, rodina?: ZaznamKlucenky): Promise<void> {
+  if (z.kod !== undefined) await u.uloz(USCHOVA.zachrannyKod, z.kod)
+  if (rodina !== undefined) await ulozRodinu(u, rodina)
+  await u.uloz(
+    USCHOVA.zariadenie,
+    textNaBajty(
+      JSON.stringify({
+        v: 1,
+        koren: naB64(z.ucet.koren),
+        podpis: naB64(z.kluce.podpis.tajny),
+        kx: naB64(z.kluce.kx.tajny),
+        osvedcenie: naB64(z.osvedcenie),
+        karta: naB64(z.karta),
+        spolocne: z.spolocne,
+        pridane: z.pridane,
+      }),
+    ),
+  )
+}
+
+/** `undefined`, ak v zariadení účet nie je. Pri poškodenej úschove vyhodí chybu, aby sa nič neprepísalo. */
+export async function nacitajZariadenie(u: Uschova): Promise<TotoZariadenie | undefined> {
+  const bajty = await u.nacitaj(USCHOVA.zariadenie)
+  if (bajty === undefined) return undefined
+  const j = objekt(JSON.parse(bajtyNaText(bajty)))
+  const pole = (k: string, dlzka?: number): Bajty => zB64(textAleboNic(j[k]) ?? '', dlzka)
+  const ucet = kluceUctu(pole('koren', 32))
+  const kluce = kluceZariadenia(pole('podpis', 32), pole('kx', 32))
+  const osvedcenie = pole('osvedcenie')
+  const karta = pole('karta')
+  if (!jeMojeOsvedcenie(overOsvedcenie(osvedcenie, ucet.identita.verejny), kluce) || overKartu(karta).id !== ucet.idClena) {
+    throw new Error('úschova nesedí s účtom')
+  }
+  return { ucet, kluce, osvedcenie, karta, spolocne: j['spolocne'] === true, pridane: Number(j['pridane']) || 0 }
+}
+
+export const ulozRodinu = (u: Uschova, z: ZaznamKlucenky): Promise<void> => u.uloz(USCHOVA.rodina, textNaBajty(JSON.stringify(doJson(z))))
+
+export async function nacitajRodinu(u: Uschova): Promise<ZaznamKlucenky | undefined> {
+  const b = await u.nacitaj(USCHOVA.rodina)
+  return b === undefined ? undefined : zJson(JSON.parse(bajtyNaText(b)))
+}
+
+/** Odloží koreň doterajšieho účtu na 30 dní (0003 §5.3). */
+export const odlozStaryUcet = (u: Uschova, koren: Uint8Array, cas: number): Promise<void> =>
+  u.uloz(USCHOVA.staryUcet, textNaBajty(JSON.stringify({ koren: naB64(koren), cas })))
+
+export async function upracStaryUcet(u: Uschova, teraz: number): Promise<void> {
+  const b = await u.nacitaj(USCHOVA.staryUcet)
+  if (b === undefined) return
+  const cas = Number(objekt(JSON.parse(bajtyNaText(b)))['cas'])
+  if (teraz - cas > 30 * 86_400_000) await u.zmaz(USCHOVA.staryUcet)
+}
+
+export async function vyprazdniUschovu(u: Uschova): Promise<void> {
+  for (const n of Object.values(USCHOVA)) await u.zmaz(n)
+}

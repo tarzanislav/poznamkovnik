@@ -34,93 +34,93 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
-| K1 | Známe vektory: XChaCha20-Poly1305 (draft-irtf-cfrg-xchacha, A.3.1), Ed25519 (RFC 8032, 7.1 TEST 1–3), X25519 (RFC 7748, 6.1), HKDF-SHA-256 (RFC 5869, A.1), HMAC-SHA-256 (RFC 4231, prípad 1). Ed25519 a SHA-256 aj cez WebCrypto na serveri. | Zhoda bajt po bajte; podpis z klienta overí server. | | caka |
-| K2 | Obálka: 1 000 náhodných textov dĺžky 0 až 4 MB, všetky druhy (1, 3, 4). | `otvor(zabal(x)) = x`. | | caka |
-| K3 | V platnej obálke zmeň postupne každé pole hlavičky, príznaky, jeden bit šifrotextu a nonce; otvor v inom priestore. | Každý pokus skončí chybou overenia. | | caka |
-| K4 | Z jedného `koren` odvoď identitu, `ucet_kx`, kľúč a semienko súkromného priestoru, Id priestoru, Id člena a Id dokumentov `ucet`, `pripomienky`, `jedalnicek` 2027, `zdravie` vydanie 0 a 1 – na „dvoch zariadeniach“. | Rovnaké hodnoty; pevný vektor (koreň samé nuly) je v teste. | B5 | caka |
-| K5 | `zapecat`: správny kľúč; iný kľúč; zmenené `aad`; zmenené `E`. | Prvé vráti text, ostatné chybu. | | caka |
-| K6 | Záchranný kód: 10 000 kódov; v každom jeden zmenený znak; dva vymenené susedné. **Ten istý kód malými písmenami, bez pomlčiek, s medzerami, s `O` namiesto `0` a `l` namiesto `1`.** | Pôvodné prejdú; aspoň 99,5 % pozmenených neprejde. Všetky zápisy toho istého kódu dajú **rovnaké** `zachrana_id` a `zachrana_kluc`. | O15 | caka |
-| K7 | Karta a osvedčenie: platné; jeden bajt zmenený; iná identita. | Platné prejde, ostatné nie. | | caka |
+| K1 | Známe vektory: XChaCha20-Poly1305 (draft-irtf-cfrg-xchacha, A.3.1), Ed25519 (RFC 8032, 7.1 TEST 1–3), X25519 (RFC 7748, 6.1), HKDF-SHA-256 (RFC 5869, A.1), HMAC-SHA-256 (RFC 4231, prípad 1). Ed25519 a SHA-256 aj cez WebCrypto na serveri. | Zhoda bajt po bajte; podpis z klienta overí server. | | hotovy |
+| K2 | Obálka: 1 000 náhodných textov dĺžky 0 až 4 MB, všetky druhy (1, 3, 4). | `otvor(zabal(x)) = x`. | | hotovy |
+| K3 | V platnej obálke zmeň postupne každé pole hlavičky, príznaky, jeden bit šifrotextu a nonce; otvor v inom priestore. | Každý pokus skončí chybou overenia. | | hotovy |
+| K4 | Z jedného `koren` odvoď identitu, `ucet_kx`, kľúč a semienko súkromného priestoru, Id priestoru, Id člena a Id dokumentov `ucet`, `pripomienky`, `jedalnicek` 2027, `zdravie` vydanie 0 a 1 – na „dvoch zariadeniach“. | Rovnaké hodnoty; pevný vektor (koreň samé nuly) je v teste. | B5 | hotovy |
+| K5 | `zapecat`: správny kľúč; iný kľúč; zmenené `aad`; zmenené `E`. | Prvé vráti text, ostatné chybu. | | hotovy |
+| K6 | Záchranný kód: 10 000 kódov; v každom jeden zmenený znak; dva vymenené susedné. **Ten istý kód malými písmenami, bez pomlčiek, s medzerami, s `O` namiesto `0` a `l` namiesto `1`.** | Pôvodné prejdú; aspoň 99,5 % pozmenených neprejde. Všetky zápisy toho istého kódu dajú **rovnaké** `zachrana_id` a `zachrana_kluc`. | O15 | hotovy |
+| K7 | Karta a osvedčenie: platné; jeden bajt zmenený; iná identita. | Platné prejde, ostatné nie. | | hotovy |
 | K8 | **Kanárik:** poznámka, zošit, zoznam, položka, pripomienka, meno člena, názov rodiny, alergén a príloha s textom `KANARIK-<druh>`. Synchronizuj. Prehľadaj tabuľky oboch tried objektov, R2, zachytené rámce a logy. | `KANARIK` sa nenájde nikde, ani v base64 a hex. | | caka |
-| K9 | 100 000 nonce a 10 000 Id. | Žiadna zhoda; kód nevolá `Math.random`. | | caka |
-| K10 | **Zámena účelu podpisu:** každý podpis zo zoznamu v 0003 §2.1 podstrč na miesto každého iného; záznam reťaze a balík kľúča z rodiny A do rodiny B toho istého zakladateľa. | Všetko odmietnuté. | B2 | caka |
+| K9 | 100 000 nonce a 10 000 Id. | Žiadna zhoda; kód nevolá `Math.random`. | | hotovy |
+| K10 | **Zámena účelu podpisu:** každý podpis zo zoznamu v 0003 §2.1 podstrč na miesto každého iného; záznam reťaze a balík kľúča z rodiny A do rodiny B toho istého zakladateľa. | Všetko odmietnuté. | B2 | hotovy |
 
 ## S – Synchronizácia a zbiehanie
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
-| S1 | Dve zariadenia jedného účtu online. A vytvorí poznámku a zoznam s 3 položkami. | Do 20 s simulovaného času má B rovnaký `stav`. Počet riadkov na serveri = počet odoslaných obálok. | | caka |
+| S1 | Dve zariadenia jedného účtu online. A vytvorí poznámku a zoznam s 3 položkami. | Do 20 s simulovaného času má B rovnaký `stav`. Počet riadkov na serveri = počet odoslaných obálok. | | hotovy |
 | S2 | **Náhodné zbiehanie:** 2 a 4 zariadenia (dva účty v rodine), každé 500 náhodných operácií nad všetkými druhmi záznamov z 0001 §5 vrátane množín, vnorených máp, presunov v zoznamoch, mazania a obnovy, pridelenia. Náhodne offline; sieť zdržiava, zdvojuje, preusporiadava. 50 semienok. | Rovnaký `stav` všade, žiadna výnimka. Každý prvok, ktorý niekto pridal a nikto neodobral, existuje. | B4 | caka |
-| S3 | A zmení `nazov` položky, B jej množstvo; A odškrtne, B presunie. | Položka má oboje, je odškrtnutá a presunutá. | | caka |
-| S4 | A zmaže položku, B ju súčasne odškrtne. | Položka neexistuje; `vrat()` na A ju vráti aj s odškrtnutím. | | caka |
-| S5 | Súbežný presun tej istej položky na dve miesta; súbežný presun dvoch rôznych. | Rovnaké poradie, nič dvakrát, nič nechýba. | | caka |
-| S6 | **Dlho offline:** B urobí 3 000 zmien v 40 dokumentoch, A 200 zmien offline. | Rovnaký `stav`, zmeny A sú na B. | | caka |
+| S3 | A zmení `nazov` položky, B jej množstvo; A odškrtne, B presunie. | Položka má oboje, je odškrtnutá a presunutá. | | hotovy |
+| S4 | A zmaže položku, B ju súčasne odškrtne. | Položka neexistuje; `vrat()` na A ju vráti aj s odškrtnutím. | | hotovy |
+| S5 | Súbežný presun tej istej položky na dve miesta; súbežný presun dvoch rôznych. | Rovnaké poradie, nič dvakrát, nič nechýba. | | hotovy |
+| S6 | **Dlho offline:** B urobí 3 000 zmien v 40 dokumentoch, A 200 zmien offline. | Rovnaký `stav`, zmeny A sú na B. | | hotovy |
 | S7 | **Dve verzie:** predošlá vydaná verzia jadra a aktuálna. Aktuálna pridá neznáme pole, kolekciu a hodnotu výčtu; stará zmení iné pole. | Neznáme ostalo nezmenené; stará verzia nespadla. (Prvé vydanie test preskočí s výpisom.) | | caka |
-| S8 | Dokument s vyšším `meta.citatel_min`. | Čítanie funguje, zápis → `len_na_citanie`. | | caka |
-| S9 | Obálka s neznámou `verzia` alebo `druh`. | Je v `odlozene` s dôvodom `verzia`, kurzor posunutý, `nezobrazitelneZmeny = true`. Po „aktualizácii“ (jadro, ktoré ju pozná) sa použije. | B7 | caka |
-| S10 | **Opakovanie:** spojenie spadne pred `prijate` v 30 náhodných bodoch. | Správny `stav`; duplicitný riadok je povolený. | | caka |
-| S11 | `nove` s `por` 5, 7, 8 (6 zahodené). | Kurzor ostane 5, klient vyžiada `daj`, potom kurzor 8. | | caka |
-| S12 | **Veľká zmena:** A vloží do poznámky 600 kB textu, potom dopíše slovo. B je online; C sa pripojí neskôr; B aj C po tom reštartujú. | B aj C majú celý text (600 kB + slovo) aj po reštarte. Zápis zmeny nad 4 MB skončí `plne` a dokument sa nezmení. | B6 | caka |
-| S13 | **Nové zariadenie bez snapshotov:** priestor s 5 000 obálkami v 60 dokumentoch; spáruj nové zariadenie. | Rovnaký `stav`; server neposlal žiadnu správu druhu snapshot; test vypíše čas načítania. | B6 | caka |
-| S14 | **Strata servera:** zmaž úložisko objektov. A sa pripojí, potom B. | Priestory založené znova, reťaz členstva a kľúče nahrané, dokumenty nahrané. Tretie nové zariadenie má úplný `stav`. | | caka |
-| S15 | **Server vrátený v čase:** (a) `por_max` klesne pod kurzor A; (b) `por_max` klesne zo 200 na 100, iní zapíšu 150 obálok (teraz 250), potom sa pripojí A s kurzorom 200. | V oboch prípadoch A dostane `chyba generacia` (v (b) vďaka stope), urobí obnovu zdola; všetky zariadenia majú rovnaký `stav` a zmeny 101–200 z A nechýbajú. | O4 | caka |
-| S16 | **Denný limit:** server vracia `preplnene { skus_po }`. 50 zmien, reštart, limit pominie. | Stav `pozastavene`; klient sa neskúša pripojiť pred `skus_po`; potom všetkých 50 zmien dorazí. | | caka |
-| S17 | **Náhrobok:** A zmaže poznámku. Hodiny servera +31 dní. (a) B online; (b) C bolo 40 dní offline a má k poznámke **akúkoľvek neodoslanú zmenu** (aj staršiu než zmazanie, aj s hodinami posunutými o rok dozadu); (c) D bolo 40 dní offline **bez úprav**. | Server: obálky poznámky majú prázdny obsah, náhrobok ostal. B, C aj D poznámku nemajú. C má novú kópiu so svojimi úpravami a udalosť `obnovene_po_zmazani`. D ju zmazalo podľa náhrobku, ktorý dostalo v rade. | B11 | caka |
-| S18 | Zmaž a do 29 dní obnov poznámku na inom zariadení. | Poznámka existuje všade; záznam v `nahrobky` je zrušený. | B11 | caka |
-| S19 | **Odmietnutá obálka neblokuje:** klient pošle naraz 10 obálok, dokument jednej má trvalý náhrobok. | `prijate` nesie 9 × `por` a 1 × `zmazany`; 9 dokumentov je na serveri; ďalšie odoslania prechádzajú. | B11 | caka |
+| S8 | Dokument s vyšším `meta.citatel_min`. | Čítanie funguje, zápis → `len_na_citanie`. | | hotovy |
+| S9 | Obálka s neznámou `verzia` alebo `druh`. | Je v `odlozene` s dôvodom `verzia`, kurzor posunutý, `nezobrazitelneZmeny = true`. Po „aktualizácii“ (jadro, ktoré ju pozná) sa použije. | B7 | hotovy |
+| S10 | **Opakovanie:** spojenie spadne pred `prijate` v 30 náhodných bodoch. | Správny `stav`; duplicitný riadok je povolený. | | hotovy |
+| S11 | `nove` s `por` 5, 7, 8 (6 zahodené). | Kurzor ostane 5, klient vyžiada `daj`, potom kurzor 8. | | hotovy |
+| S12 | **Veľká zmena:** A vloží do poznámky 600 kB textu, potom dopíše slovo. B je online; C sa pripojí neskôr; B aj C po tom reštartujú. | B aj C majú celý text (600 kB + slovo) aj po reštarte. Zápis zmeny nad 4 MB skončí `plne` a dokument sa nezmení. | B6 | hotovy |
+| S13 | **Nové zariadenie bez snapshotov:** priestor s 5 000 obálkami v 60 dokumentoch; spáruj nové zariadenie. | Rovnaký `stav`; server neposlal žiadnu správu druhu snapshot; test vypíše čas načítania. | B6 | hotovy |
+| S14 | **Strata servera:** zmaž úložisko objektov. A sa pripojí, potom B. | Priestory založené znova, reťaz členstva a kľúče nahrané, dokumenty nahrané. Tretie nové zariadenie má úplný `stav`. | | hotovy |
+| S15 | **Server vrátený v čase:** (a) `por_max` klesne pod kurzor A; (b) `por_max` klesne zo 200 na 100, iní zapíšu 150 obálok (teraz 250), potom sa pripojí A s kurzorom 200. | V oboch prípadoch A dostane `chyba generacia` (v (b) vďaka stope), urobí obnovu zdola; všetky zariadenia majú rovnaký `stav` a zmeny 101–200 z A nechýbajú. | O4 | hotovy |
+| S16 | **Denný limit:** server vracia `preplnene { skus_po }`. 50 zmien, reštart, limit pominie. | Stav `pozastavene`; klient sa neskúša pripojiť pred `skus_po`; potom všetkých 50 zmien dorazí. | | hotovy |
+| S17 | **Náhrobok:** A zmaže poznámku. Hodiny servera +31 dní. (a) B online; (b) C bolo 40 dní offline a má k poznámke **akúkoľvek neodoslanú zmenu** (aj staršiu než zmazanie, aj s hodinami posunutými o rok dozadu); (c) D bolo 40 dní offline **bez úprav**. | Server: obálky poznámky majú prázdny obsah, náhrobok ostal. B, C aj D poznámku nemajú. C má novú kópiu so svojimi úpravami a udalosť `obnovene_po_zmazani`. D ju zmazalo podľa náhrobku, ktorý dostalo v rade. | B11 | hotovy |
+| S18 | Zmaž a do 29 dní obnov poznámku na inom zariadení. | Poznámka existuje všade; záznam v `nahrobky` je zrušený. | B11 | hotovy |
+| S19 | **Odmietnutá obálka neblokuje:** klient pošle naraz 10 obálok, dokument jednej má trvalý náhrobok. | `prijate` nesie 9 × `por` a 1 × `zmazany`; 9 dokumentov je na serveri; ďalšie odoslania prechádzajú. | B11 | hotovy |
 | S20 | **Dieťa a náhrobok:** dieťa (upravený klient) pošle náhrobok okruhu `vsetci` s Id dokumentu z okruhu `dospeli`; a náhrobok s príznakom `hned` v okruhu `vsetci`. | Dokument dospelých je nedotknutý (náhrobok pôsobí len vo vlastnom okruhu). `hned` v okruhu `vsetci` server odmietne. | B11, O5 | caka |
 | S21 | **Súbežné vnorené údaje:** dve zariadenia offline: (a) každé zapíše iné jedlo do toho istého týždňa; (b) každé pridá dieťaťu iný **alergén**; (c) každé pridá fotku do tej istej poznámky; (d) každé upraví inú surovinu toho istého receptu a jedno pridá novú; (e) každé zapíše inú položku do `nakup.pamat` a `kuchyna.recepty`. | (a) obe jedlá; (b) **oba alergény**; (c) obe fotky; (d) každá surovina raz, s oboma úpravami a novou surovinou; (e) oba záznamy. Lint zlyhá, ak kód volá `setContainer` alebo `getOrCreateContainer`. | B4 | caka |
 | S22 | **Jediný dokument na okruh:** telefón a počítač offline založia každý prvú pripomienku; manželia offline zapíšu 1. 1. 2027 každý prvý výdavok; jedlo na týždeň od 28. 12. 2026 a od 4. 1. 2027. | Po spojení sú obe pripomienky v jednom dokumente a obe zariadenia ich ukazujú; oba výdavky sú v prehľade januára; týždeň od 28. 12. je v dokumente roku 2026. | B5 | caka |
 | S23 | Oprava dátumu výdavku z 31. 12. 2026 na 1. 1. 2027. | Výdavok je v prehľade januára 2027 a nie je v decembri; `id` sa nezmenilo. | O14 | caka |
-| S24 | **Ukončenie do 2 s:** A pridá položku a hneď (bez `zatvor`, bez spojenia) sa zahodí. Nová inštancia sa pripojí. | Položka dorazí na B. | B8 | caka |
-| S25 | **Neposielam cudzie:** B prijme 500 zmien od A, potom zmení jedno pole. | Obálka B má menej ako 1 kB. | B8 | caka |
-| S26 | **Otvorená poznámka:** A píše 150 zmien bez prestávky (`oznamPisanie`), prejde miestny snapshot; B pošle 5 zmien; A sa **násilne ukončí** a spustí. | Pred ukončením `cakajuceZmeny = 5`. Po štarte má A všetkých 5 zmien B aj svojich 150; rovnaký `stav` ako B. | B7 | caka |
-| S27 | **Okruh je pevný:** dieťa (upravený klient) pošle obálku okruhu `vsetci` s Id dokumentu, ktorý dospelí majú v okruhu `dospeli`. | Klienti dospelých obálku zahodia; dokument a jeho okruh sa nezmenili. | O1 | caka |
+| S24 | **Ukončenie do 2 s:** A pridá položku a hneď (bez `zatvor`, bez spojenia) sa zahodí. Nová inštancia sa pripojí. | Položka dorazí na B. | B8 | hotovy |
+| S25 | **Neposielam cudzie:** B prijme 500 zmien od A, potom zmení jedno pole. | Obálka B má menej ako 1 kB. | B8 | hotovy |
+| S26 | **Otvorená poznámka:** A píše 150 zmien bez prestávky (`oznamPisanie`), prejde miestny snapshot; B pošle 5 zmien; A sa **násilne ukončí** a spustí. | Pred ukončením `cakajuceZmeny = 5`. Po štarte má A všetkých 5 zmien B aj svojich 150; rovnaký `stav` ako B. | B7 | hotovy |
+| S27 | **Okruh je pevný:** dieťa (upravený klient) pošle obálku okruhu `vsetci` s Id dokumentu, ktorý dospelí majú v okruhu `dospeli`. | Klienti dospelých obálku zahodia; dokument a jeho okruh sa nezmenili. | O1 | hotovy |
 | S28 | Presun poznámky s fotkou zo súkromného priestoru do rodiny; server prílohy prijíma. | Fotka sa dá otvoriť na zariadení iného člena; pôvodný dokument dostal náhrobok až po nahratí. | O13 | caka |
-| S29 | **Server vracia starú epochu:** po odobratí C platí epocha 1. Útočník na serveri ohlási A vo `vitaj` epochu 0 a prijíma obálky epochy 0. A zapíše poznámku. Druhý prípad: po strate servera sa prvé pripojí zariadenie, ktoré nie je hlavný účet. | A neodošle nič (žiadna obálka epochy 0 v zachytenej sieti), stav `chyba`, udalosť `podozrivy_server`. V druhom prípade člen do rodinných okruhov neposiela, kým hlavný účet nenahrá reťaz a kľúče; potom všetko dorazí. | P1 | caka |
-| S30 | **Stará epocha v rade:** v rade okruhu sú obálky epochy 1; útočník na serveri za ne vloží platnú obálku a náhrobok `hned` odobratého člena zašifrované epochou 0. | Klienti, ktorí epochu 1 videli, ich nepoužijú (`odlozene`, `poskodena`); dokument sa nezmenil ani nezmazal. | P1 | caka |
+| S29 | **Server vracia starú epochu:** po odobratí C platí epocha 1. Útočník na serveri ohlási A vo `vitaj` epochu 0 a prijíma obálky epochy 0. A zapíše poznámku. Druhý prípad: po strate servera sa prvé pripojí zariadenie, ktoré nie je hlavný účet. | A neodošle nič (žiadna obálka epochy 0 v zachytenej sieti), stav `chyba`, udalosť `podozrivy_server`. V druhom prípade člen do rodinných okruhov neposiela, kým hlavný účet nenahrá reťaz a kľúče; potom všetko dorazí. | P1 | hotovy |
+| S30 | **Stará epocha v rade:** v rade okruhu sú obálky epochy 1; útočník na serveri za ne vloží platnú obálku a náhrobok `hned` odobratého člena zašifrované epochou 0. | Klienti, ktorí epochu 1 videli, ich nepoužijú (`odlozene`, `poskodena`); dokument sa nezmenil ani nezmazal. | P1 | hotovy |
 | S31 | **Náhrobok po páde a poradie:** (a) `zmazVsetko` pri zdravotných údajoch a hneď zahodenie inštancie bez spojenia; (b) zmazanie poznámky a zahodenie do 1 s; (c) C offline zmaže zoznam, A ho zmaže, B obnoví, potom príde C-ho náhrobok ako posledný; hodiny servera +31 dní. | (a) po štarte klient náhrobok `hned` pošle, server obálky vyprázdni, ostatné zariadenia dokument zmažú; (b) náhrobok odíde po štarte; (c) niektorý klient po dočítaní radu pošle druh 4, lebo dokument je podľa Loro živý; zoznam po 31 dňoch existuje všade aj na serveri. | P3 | caka |
 | S32 | **Prílohy a vyprázdnené riadky:** poznámka s 2 fotkami zmazaná, hodiny servera +31 dní. Potom sa spáruje nové zariadenie. | V R2 nie je ani jedna z fotiek; kvóta príloh klesla. Nové zariadenie prečíta celý rad, vyprázdnené riadky dostane ako obálky nulovej dĺžky, jeho kurzor = `por_max`, `stav` rovnaký ako u ostatných. | P4 | caka |
 | S33 | **Zmazaný kľúč sa nevráti:** obed 28. 12. s poznámkou, „kto varí: Peter“, hotovo. Odstráň ho a zadaj na ten istý deň iný recept. To isté: `zdravie.zmazClena` a nové obmedzenia toho istého člena; záznam `kuchyna.recepty`. | Nový obed nemá poznámku, pridelenie ani hotovo; nové obmedzenia neobsahujú žiadny starý alergén; platí aj po spojení s druhým zariadením. | P5 | caka |
 | S34 | **`hned` proti neodoslanej zmene:** mama zavolá `zmazVsetko`; otcov telefón má offline neodoslanú zmenu v `zdravie` a pripojí sa. | Otcov telefón dokument zmaže, **nevytvorí kópiu**, zmenu zahodí; reťazec zo starých údajov nie je v žiadnej IndexedDB. Ďalší zápis ide do vydania 1. | P6 | caka |
-| S35 | **Poškodená obálka:** dieťa (upravený klient) pošle obálku s platným podpisom a náhodným šifrotextom; druhú, ktorú kľúč otvorí, ale Loro odmietne. Za nimi platné obálky. | Všetci členovia majú obe v `odlozene` (`poskodena`), kurzor za nimi, platné obálky použité; pri ďalšom spojení sa nič neopakuje. | P8 | caka |
+| S35 | **Poškodená obálka:** dieťa (upravený klient) pošle obálku s platným podpisom a náhodným šifrotextom; druhú, ktorú kľúč otvorí, ale Loro odmietne. Za nimi platné obálky. | Všetci členovia majú obe v `odlozene` (`poskodena`), kurzor za nimi, platné obálky použité; pri ďalšom spojení sa nič neopakuje. | P8 | hotovy |
 
 ## U – Miestne úložisko
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
-| U1 | **Násilné ukončenie:** 1 000-krát zahoď inštanciu v náhodnom bode zápisu. | Každý zápis so splneným `Promise` je po štarte prítomný a **označený na odoslanie**. | B8 | caka |
-| U2 | 300 zmien jedného dokumentu, zatvor, otvor. | Rovnaký `stav`; v `zmeny` menej ako 100 riadkov dokumentu. | | caka |
-| U3 | Preruš transakciu medzi zápisom obálok, `odlozene` a kurzora. | Po štarte je buď všetko, alebo nič. | B7 | caka |
-| U4 | 20 špinavých dokumentov, reštart offline, potom online. | Všetky zmeny dorazia. | B8 | caka |
-| U5 | Zmaž projekciu a index. | Postavia sa znova; `hladaj("ziarovka")` nájde „žiarovky“. | | caka |
+| U1 | **Násilné ukončenie:** 1 000-krát zahoď inštanciu v náhodnom bode zápisu. | Každý zápis so splneným `Promise` je po štarte prítomný a **označený na odoslanie**. | B8 | hotovy |
+| U2 | 300 zmien jedného dokumentu, zatvor, otvor. | Rovnaký `stav`; v `zmeny` menej ako 100 riadkov dokumentu. | | hotovy |
+| U3 | Preruš transakciu medzi zápisom obálok, `odlozene` a kurzora. | Po štarte je buď všetko, alebo nič. | B7 | hotovy |
+| U4 | 20 špinavých dokumentov, reštart offline, potom online. | Všetky zmeny dorazia. | B8 | hotovy |
+| U5 | Zmaž projekciu a index. | Postavia sa znova; `hladaj("ziarovka")` nájde „žiarovky“. | | hotovy |
 | U6 | Export a import všetkých druhov záznamov; `exportuj()` bez voľby, s `zdravie: true`; `automatickaZaloha()`. | Počty a texty sa zhodujú; v ZIP-e nie sú kľúče. Zdravotné údaje sú len v exporte so `zdravie: true`; v automatickej zálohe nikdy. Druhý import nič nepridá. | | caka |
-| U7 | `QuotaExceededError`. | Chyba `plne`, dáta neporušené. | | caka |
-| U8 | **Dve inštancie:** otvor druhé jadro nad tou istou databázou; potom prvé zahoď a otvor znova. | Druhé dostane `uz_otvorene` a nič nezapíše. Po uvoľnení zámku sa jadro otvorí. | B9 | caka |
-| U9 | **PeerID:** otvor ten istý dokument 100-krát (reštart), zakaždým zapíš. | Loro neohlási duplicitné Id operácie; v kóde mimo testov nie je `setPeerId` (lint). | B9 | caka |
+| U7 | `QuotaExceededError`. | Chyba `plne`, dáta neporušené. | | hotovy |
+| U8 | **Dve inštancie:** otvor druhé jadro nad tou istou databázou; potom prvé zahoď a otvor znova. | Druhé dostane `uz_otvorene` a nič nezapíše. Po uvoľnení zámku sa jadro otvorí. | B9 | hotovy |
+| U9 | **PeerID:** otvor ten istý dokument 100-krát (reštart), zakaždým zapíš. | Loro neohlási duplicitné Id operácie; v kóde mimo testov nie je `setPeerId` (lint). | B9 | hotovy |
 | U10 | **Denná záloha:** zapíš zdravotné údaje, zavolaj `automatickaZaloha()`, potom `zmazVsetko`. | V žiadnom súbore zálohy nie je reťazec zo zdravotných údajov. | O12 | caka |
-| U11 | `nacitane()`: sleduj prázdnu kolekciu nového účtu. | Príjemca je zavolaný dvakrát: s `[]` pri `nacitane() = false` a znova s `[]`, keď `nacitane() = true`; `pripravene()` sa splní. | – | caka |
+| U11 | `nacitane()`: sleduj prázdnu kolekciu nového účtu. | Príjemca je zavolaný dvakrát: s `[]` pri `nacitane() = false` a znova s `[]`, keď `nacitane() = true`; `pripravene()` sa splní. | – | hotovy |
 
 ## P – Párovanie a záchrana
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
-| P1 | Nové zariadenie sníma QR starého; a naopak. Staré opíše správny kód. | V oboch smeroch má nové zariadenie rovnaký `stav`; staré dostane `nove_zariadenie`. | | caka |
-| P2 | **Útočník na serveri – schránka:** zmeň bajt v každej správe; zahoď; zdvoj; pripoj tretieho; pošli správu z iného párovania. | `zlyhalo` alebo správny výsledok. `koren` nie je v žiadnej správe čitateľný **ani so znalosťou `T`** (test má `T` a celý záznam komunikácie). Útočník s `T` a serverom, ktorý vymení prvú správu snímajúceho po tom, čo videl `r_u`: záväzok nesedí, `zlyhalo`. | B1, P2 | caka |
-| P3 | QR starší ako 5 minút (server platnosť ignoruje); QR použitý druhý raz. | `vyprsane` na strane, ktorá kód ukazuje; druhý pokus odmietnutý. | B1 | caka |
-| P4 | **Bez potvrdenia nič:** druhá strana sa predstaví, odovzdávajúca strana (a) nepotvrdí; (b) potvrdí bez kódu; (c) trikrát zlý kód. Platí aj keď odovzdávajúca strana **snímala**. | V žiadnom prípade neodíde `koren` ani kľúč rodiny; (c) párovanie zruší. | B1 | caka |
-| P5 | **Iný účel:** obrazovka čaká `clen`, QR má `ucel = zariadenie`; a naopak. | `neplatne`, nič sa neodoslalo. | B1 | caka |
-| P6 | **Odfotený QR „Pridať člena“:** útočník sa pripojí prvý ako „Peter“; hlavný účet opíše kód z pravého Petrovho telefónu. | Kód nesedí, útočník nedostane nič. | B1 | caka |
-| P7 | **Záchranný kód:** účet s 2 zariadeniami a rodinou; `obnovZKodu` na čistom zariadení. | Úplný `stav` súkromného priestoru aj rodiny; ostatné dostanú `nove_zariadenie`. | | caka |
-| P8 | Nesprávny kód (iný platný; s preklepom). Server vráti cudziu, zmenenú alebo žiadnu zálohu. | `neplatne` alebo chyba; nikdy cudzí účet; v zariadení nevznikne účet. | | caka |
-| P9 | `novyZachrannyKod`; prepis zálohy bez podpisu identity. | Starý kód neobnoví, nový áno; nepodpísaný prepis server odmietne. | | caka |
-| P10 | Prvé spustenie offline, 10 zmien, potom online. | Účet vznikne bez siete; po pripojení všetko odíde. | | caka |
-| P11 | **Zablokovanie s dôkazom:** A zablokuje B. B sa pripojí. | B overí výrok, zmaže databázu aj úschovu, udalosť `zablokovane`. | B3 | caka |
-| P12 | **Zablokovanie bez dôkazu:** útočník na serveri pošle všetkým `zablokovane` (a) bez výroku; (b) s výrokom podpísaným inou identitou; (c) s platným výrokom pre **iné** zariadenie. To isté `zmazany` pre každý dokument a `zmazany_priestor` bez platného výroku. | Žiadne zariadenie nič nezmaže; `stav` sa nezmenil; úschova je neporušená; stav synchronizácie `chyba`; udalosť `podozrivy_server`. | B3 | caka |
+| P1 | Nové zariadenie sníma QR starého; a naopak. Staré opíše správny kód. | V oboch smeroch má nové zariadenie rovnaký `stav`; staré dostane `nove_zariadenie`. | | hotovy |
+| P2 | **Útočník na serveri – schránka:** zmeň bajt v každej správe; zahoď; zdvoj; pripoj tretieho; pošli správu z iného párovania. | `zlyhalo` alebo správny výsledok. `koren` nie je v žiadnej správe čitateľný **ani so znalosťou `T`** (test má `T` a celý záznam komunikácie). Útočník s `T` a serverom, ktorý vymení prvú správu snímajúceho po tom, čo videl `r_u`: záväzok nesedí, `zlyhalo`. | B1, P2 | hotovy |
+| P3 | QR starší ako 5 minút (server platnosť ignoruje); QR použitý druhý raz. | `vyprsane` na strane, ktorá kód ukazuje; druhý pokus odmietnutý. | B1 | hotovy |
+| P4 | **Bez potvrdenia nič:** druhá strana sa predstaví, odovzdávajúca strana (a) nepotvrdí; (b) potvrdí bez kódu; (c) trikrát zlý kód. Platí aj keď odovzdávajúca strana **snímala**. | V žiadnom prípade neodíde `koren` ani kľúč rodiny; (c) párovanie zruší. | B1 | hotovy |
+| P5 | **Iný účel:** obrazovka čaká `clen`, QR má `ucel = zariadenie`; a naopak. | `neplatne`, nič sa neodoslalo. | B1 | hotovy |
+| P6 | **Odfotený QR „Pridať člena“:** útočník sa pripojí prvý ako „Peter“; hlavný účet opíše kód z pravého Petrovho telefónu. | Kód nesedí, útočník nedostane nič. | B1 | hotovy |
+| P7 | **Záchranný kód:** účet s 2 zariadeniami a rodinou; `obnovZKodu` na čistom zariadení. | Úplný `stav` súkromného priestoru aj rodiny; ostatné dostanú `nove_zariadenie`. | | hotovy |
+| P8 | Nesprávny kód (iný platný; s preklepom). Server vráti cudziu, zmenenú alebo žiadnu zálohu. | `neplatne` alebo chyba; nikdy cudzí účet; v zariadení nevznikne účet. | | hotovy |
+| P9 | `novyZachrannyKod`; prepis zálohy bez podpisu identity. | Starý kód neobnoví, nový áno; nepodpísaný prepis server odmietne. | | hotovy |
+| P10 | Prvé spustenie offline, 10 zmien, potom online. | Účet vznikne bez siete; po pripojení všetko odíde. | | hotovy |
+| P11 | **Zablokovanie s dôkazom:** A zablokuje B. B sa pripojí. | B overí výrok, zmaže databázu aj úschovu, udalosť `zablokovane`. | B3 | hotovy |
+| P12 | **Zablokovanie bez dôkazu:** útočník na serveri pošle všetkým `zablokovane` (a) bez výroku; (b) s výrokom podpísaným inou identitou; (c) s platným výrokom pre **iné** zariadenie. To isté `zmazany` pre každý dokument a `zmazany_priestor` bez platného výroku. | Žiadne zariadenie nič nezmaže; `stav` sa nezmenil; úschova je neporušená; stav synchronizácie `chyba`; udalosť `podozrivy_server`. | B3 | hotovy |
 | P13 | Klient s inou identitou skúsi `zaloz` súkromného priestoru s cudzím Id. | Server odmietne. | | hotovy |
-| P14 | **Zariadenie s existujúcim účtom:** počítač má účet s 5 poznámkami (nie je v rodine) a nasníma QR telefónu ako „moje“. Druhý prípad: účet je v rodine. | Prvý: po spárovaní je 5 poznámok v cieľovom účte na oboch zariadeniach; udalosť `ucet_zmeneny`; starý `koren` je v úschove ako `stary_ucet`. Druhý: `bez_prava`, nič sa nezmenilo. | O2 | caka |
-| P15 | **Zariadenie s účtom ako prijímajúca strana:** počítač s 5 poznámkami nasníma cudzí QR na obrazovke „Pripojiť toto zariadenie“ a (a) potvrdí bez opísania; (b) opíše zle; (c) zvolí `bezZlucenia`; (d) opíše správne druhých 6 číslic. Ďalej: obe strany ohlásia rolu „odovzdáva“ aj obe „prijíma“. | (a), (b): žiadna poznámka neopustila zariadenie (overené v zachytenej sieti a v cieľovom účte). (c): pripojí sa bez kopírovania, starý `koren` je v úschove. (d): ako P14. Rovnaké roly: `neplatne`. | P2 | caka |
-| P16 | **Zlúčenie účtov s odvodenými dokumentmi:** oba účty majú pripomienky, predvolené aj vlastné zošity, predvolený nákupný zoznam s položkami a nastavenia; jeden má rozhranie po slovensky, druhý po česky. | V cieli je **jeden** dokument `pripomienky` so záznamami oboch; predvolené zošity sú **raz**, vlastné zošity oboch; **jeden** predvolený zoznam s položkami oboch; dokument `ucet` cieľa je nezmenený. | P6 | caka |
+| P14 | **Zariadenie s existujúcim účtom:** počítač má účet s 5 poznámkami (nie je v rodine) a nasníma QR telefónu ako „moje“. Druhý prípad: účet je v rodine. | Prvý: po spárovaní je 5 poznámok v cieľovom účte na oboch zariadeniach; udalosť `ucet_zmeneny`; starý `koren` je v úschove ako `stary_ucet`. Druhý: `bez_prava`, nič sa nezmenilo. | O2 | hotovy |
+| P15 | **Zariadenie s účtom ako prijímajúca strana:** počítač s 5 poznámkami nasníma cudzí QR na obrazovke „Pripojiť toto zariadenie“ a (a) potvrdí bez opísania; (b) opíše zle; (c) zvolí `bezZlucenia`; (d) opíše správne druhých 6 číslic. Ďalej: obe strany ohlásia rolu „odovzdáva“ aj obe „prijíma“. | (a), (b): žiadna poznámka neopustila zariadenie (overené v zachytenej sieti a v cieľovom účte). (c): pripojí sa bez kopírovania, starý `koren` je v úschove. (d): ako P14. Rovnaké roly: `neplatne`. | P2 | hotovy |
+| P16 | **Zlúčenie účtov s odvodenými dokumentmi:** oba účty majú pripomienky, predvolené aj vlastné zošity, predvolený nákupný zoznam s položkami a nastavenia; jeden má rozhranie po slovensky, druhý po česky. | V cieli je **jeden** dokument `pripomienky` so záznamami oboch; predvolené zošity sú **raz**, vlastné zošity oboch; **jeden** predvolený zoznam s položkami oboch; dokument `ucet` cieľa je nezmenený. | P6 | hotovy |
 
 ## R – Rodina, roly, kľúče
 

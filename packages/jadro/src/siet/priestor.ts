@@ -1,0 +1,1088 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Synchronizácia jedného priestoru (0002 §4, §5, §11; 0003 §7).
+//
+// Správy servera sa spracúvajú po jednej v poradí, v akom prišli. Po každej z nich `#krok()`
+// zistí zo stavu, čo treba urobiť ďalej; žiadny iný plán ani fronta neexistujú. Preto po páde,
+// výpadku alebo zdvojenej správe stačí začať odznova.
+
+import {
+  type Bajty,
+  type CisloOkruhu,
+  dekodujZaznam,
+  dlzkaVSprave,
+  type HlavickaObalky,
+  type IdHex,
+  type KodChybyServera,
+  LIMITY,
+  naHex,
+  NULOVA_HLAVA,
+  type SpravaServera,
+  type SpravyServera,
+  textAhoj,
+  textZaloz,
+  VERZIA_PROTOKOLU,
+  type VysledokObalky,
+} from '@poznamkovnik/protokol'
+import { Chyba } from '../chyby'
+import { zmazaneOd } from '../dokumenty/projekcie'
+import type { SpravcaDokumentov } from '../dokumenty/spravca'
+import { nahrobokNesedi } from '../dokumenty/spravca'
+import { exportPoCastiach, pokryva, type RozsahZmeny, rozsahZmeny, zBajtov } from '../dokumenty/verzie'
+import type { KluceUctu, KluceZariadenia } from '../sifrovanie/kluce'
+import { kodujNahrobok, NAJDLHSI_TEXT, zabal } from '../sifrovanie/obalky'
+import { nahodne, podpis, sha256 } from '../sifrovanie/primitiva'
+import { overZablokovanie, overZmazaniePriestoru } from '../sifrovanie/vyroky'
+import type { PrijateZaznamy, StavRodiny } from '../ucet/stav-rodiny'
+import type { RiadokDokumentu, RiadokPriestoru } from '../ulozisko/databaza'
+import { Rad } from '../zamok'
+import type { Prijimac } from './prijimac'
+import { type OtvorSoket, Spojenie } from './spojenie'
+
+export type StavPriestoru = 'offline' | 'synchronizuje' | 'synchronizovane' | 'pozastavene' | 'stara_verzia' | 'chyba'
+
+export interface OkolieSynchronizacie {
+  readonly server: string
+  readonly aplikacia: string
+  readonly otvorSoket: OtvorSoket
+  readonly spravca: SpravcaDokumentov
+  readonly ucet: KluceUctu
+  readonly zariadenie: KluceZariadenia
+  readonly karta: Bajty
+  readonly osvedcenie: Bajty
+  teraz(): number
+  /** Smie sa otvoriť ďalšie spojenie? Vráti čas, odkedy áno (0002 §9). Povolené spojenie si zapíše. */
+  smieSpojenie(): number | undefined
+  /** Denný limit služby: žiadny priestor sa do `cas` nepripája, ani po reštarte (0002 §5). */
+  odlozSpojenia(cas: number): void
+  zmenaStavu(): void
+  podozrenie(dovod: string): void
+  /** Kľúče rodiny sa zmenili a treba ich trvalo uložiť do kľúčenky. */
+  ulozKluce(r: StavRodiny): Promise<void>
+  /** Reťaz sa predĺžila. */
+  zmenaClenstva(r: StavRodiny, nove: PrijateZaznamy['nove']): void
+  /** Server ohlásil zariadenia môjho účtu. */
+  zariadenia(z: SpravyServera['vitaj']['zariadenia']): void
+  noveZariadenie(id: IdHex): void
+  /** Overený výrok: toto zariadenie je zablokované. */
+  zablokovane(): Promise<void>
+  /** Overený výrok: priestor zmazal jeho vlastník. */
+  priestorZmazany(): void
+}
+
+/** Pokusy o spojenie po neúspechu (0002 §5). */
+const ODSTUPY = [1, 2, 5, 15, 30, 60, 120, 300, 900].map((s) => s * 1000)
+const ZBER = 2000
+const ZBER_EDITORA = 15_000
+const NAJMENSI_ODSTUP_RUCNE = 10_000
+/** Ako často sa člen bez kľúča pripomenie serveru. */
+const PRIPOMEN_KLUC = 60_000
+
+interface PolozkaOdoslania {
+  readonly dok: IdHex
+  readonly rozsah?: RozsahZmeny
+  readonly nahrobok?: 3 | 4
+  readonly bajty: Bajty
+}
+
+interface VLete {
+  readonly cislo: number
+  readonly okruh: CisloOkruhu
+  readonly polozky: readonly PolozkaOdoslania[]
+}
+
+interface CakajuciZaznam {
+  readonly n: number
+  readonly zaznam: Bajty
+  readonly splnene: (v: 'prijaty' | 'iny') => void
+  readonly zlyhalo: (e: unknown) => void
+}
+
+export class SynchronizaciaPriestoru {
+  readonly #rad = new Rad()
+  #spojenie: Spojenie | undefined
+  #zapnuta = false
+  #casovac: ReturnType<typeof setTimeout> | undefined
+  #pokus = 0
+  #poslednyPokus = 0
+  #nepripajatDo = 0
+  #stav: StavPriestoru = 'offline'
+  #naposledy: number | undefined
+  /** Dôvod, prečo sa do konca tohto spojenia nič neposiela. */
+  #chyba = false
+  #plne = false
+
+  // ── Stav aktuálneho spojenia ──
+  #vitaj = false
+  #posunHodin = 0
+  #serverN: number | null = null
+  readonly #serverEpocha = new Map<CisloOkruhu, number | null>()
+  readonly #docitane = new Set<CisloOkruhu>()
+  readonly #dajVLete = new Set<CisloOkruhu>()
+  readonly #kluceVLete = new Set<CisloOkruhu>()
+  readonly #kluceZiadane = new Map<CisloOkruhu, number>()
+  #clenstvoVLete = false
+  #riadenieVLete: { readonly okruh: CisloOkruhu; readonly epocha?: number; readonly kluc?: Bajty; readonly n: number } | undefined
+  #trebaOdovzdat: { readonly clen: IdHex; readonly okruh: CisloOkruhu }[] = []
+  #vLete: VLete | undefined
+  #cislo = 0
+  #posielatOd = 0
+  readonly #blokovane = new Set<IdHex>()
+  readonly #hlasenaEpocha = new Set<CisloOkruhu>()
+  readonly #hovoriZmazane = new Set<IdHex>()
+
+  /** Odkedy smie dokument odísť (zberný čas); čo tu nie je, ide hneď. */
+  readonly #splatne = new Map<IdHex, number>()
+  #zaznam: CakajuciZaznam | undefined
+  #vyrok: { readonly typ: 'zablokuj' | 'zmaz_priestor'; readonly vyrok: Bajty; readonly splnene: () => void; readonly zlyhalo: (e: unknown) => void; poslany: boolean } | undefined
+  readonly #cakajuNaPokoj = new Set<() => void>()
+
+  constructor(
+    readonly o: OkolieSynchronizacie,
+    readonly riadok: RiadokPriestoru,
+    readonly prijimac: Prijimac,
+    readonly rodina: StavRodiny | undefined,
+  ) {}
+
+  get id(): IdHex {
+    return this.riadok.priestor
+  }
+  get stav(): StavPriestoru {
+    return this.#stav
+  }
+  get naposledy(): number | undefined {
+    return this.#naposledy
+  }
+  get plne(): boolean {
+    return this.#plne
+  }
+  get pripojena(): boolean {
+    return this.#vitaj
+  }
+
+  /** Niektorému okruhu, na ktorý mám právo, chýba platný kľúč. */
+  get cakaNaKluc(): boolean {
+    return this.#mojeOkruhy().some((o) => this.#stavKluca(o) !== 'v_poriadku') || this.prijimac.odlozenych('kluc') > 0
+  }
+
+  // ───────── Zapnutie, vypnutie, plánovanie ─────────
+
+  zapni(): void {
+    if (this.#zapnuta || this.riadok.zmazany !== undefined) return
+    this.#zapnuta = true
+    this.#pripoj()
+  }
+
+  async vypni(): Promise<void> {
+    this.#zapnuta = false
+    clearTimeout(this.#casovac)
+    this.#spojenie?.zavri()
+    this.#zrusCakajuce(new Chyba('zrusene'))
+    await this.#rad.pokoj()
+    await this.prijimac.rad.pokoj()
+  }
+
+  /** Používateľ alebo systém chce synchronizovať hneď (návrat do popredia, udalosť `online`). */
+  teraz(): void {
+    this.#splatne.clear()
+    if (this.#spojenie !== undefined) {
+      this.#naplanujKrok()
+      return
+    }
+    if (!this.#zapnuta || this.o.teraz() - this.#poslednyPokus < NAJMENSI_ODSTUP_RUCNE) return
+    this.#pokus = 0
+    clearTimeout(this.#casovac)
+    this.#pripoj()
+  }
+
+  /** V dokumente pribudla miestna zmena. */
+  spinavy(dok: IdHex, zEditora: boolean): void {
+    const po = this.o.teraz() + (zEditora ? ZBER_EDITORA : ZBER)
+    const je = this.#splatne.get(dok)
+    if (je === undefined || po < je) this.#splatne.set(dok, po)
+    this.#prepocitajStav()
+    if (this.#vitaj) this.#budik()
+  }
+
+  /** Dokument sa má odoslať bez čakania (zatvorenie poznámky, odchod do pozadia). */
+  hned(dok?: IdHex): void {
+    if (dok === undefined) this.#splatne.clear()
+    else this.#splatne.delete(dok)
+    if (this.#vitaj) this.#naplanujKrok()
+  }
+
+  #zberny: ReturnType<typeof setTimeout> | undefined
+  #budik(): void {
+    let najskor = Infinity
+    for (const cas of this.#splatne.values()) najskor = Math.min(najskor, cas)
+    clearTimeout(this.#zberny)
+    if (najskor !== Infinity) this.#zberny = setTimeout(() => this.#naplanujKrok(), Math.max(0, najskor - this.o.teraz()))
+  }
+
+  /** Splní sa, keď je všetko odoslané a prečítané, alebo keď sa to teraz nedá. */
+  pokoj(): Promise<void> {
+    return new Promise((s) => {
+      this.#cakajuNaPokoj.add(s)
+      this.#naplanujKrok()
+    })
+  }
+  #jePokoj(): void {
+    for (const s of this.#cakajuNaPokoj) s()
+    this.#cakajuNaPokoj.clear()
+  }
+
+  // ───────── Spojenie ─────────
+
+  #pripoj(): void {
+    if (!this.#zapnuta || this.#spojenie !== undefined) return
+    const cas = this.o.teraz()
+    const skorNie = Math.max(this.#nepripajatDo, this.o.smieSpojenie() ?? 0)
+    if (skorNie > cas) {
+      this.#casovac = setTimeout(() => this.#pripoj(), Math.min(skorNie - cas, 2_000_000_000))
+      return
+    }
+    this.#poslednyPokus = cas
+    this.#vynulujSpojenie()
+    const url = `${this.o.server.replace(/^http/u, 'ws').replace(/\/$/u, '')}/s/${this.id}`
+    let s: Spojenie
+    try {
+      s = new Spojenie(this.o.otvorSoket, url, {
+        sprava: (m) => {
+          if (this.#spojenie === s) void this.#rad.spusti(() => (this.#spojenie === s ? this.#sprava(s, m) : undefined)).catch((e: unknown) => this.#zlyhalo(s, e))
+        },
+        koniec: () => this.#koniec(s),
+      })
+    } catch {
+      this.#naplanujPokus()
+      return
+    }
+    this.#spojenie = s
+    this.#nastavStav('synchronizuje')
+  }
+
+  #vynulujSpojenie(): void {
+    this.#vitaj = false
+    this.#chyba = false
+    this.#plne = false
+    this.#serverN = null
+    this.#serverEpocha.clear()
+    this.#docitane.clear()
+    this.#dajVLete.clear()
+    this.#kluceVLete.clear()
+    this.#kluceZiadane.clear()
+    this.#clenstvoVLete = false
+    this.#riadenieVLete = undefined
+    this.#trebaOdovzdat = []
+    this.#vLete = undefined
+    this.#posielatOd = 0
+    this.#blokovane.clear()
+    this.#hlasenaEpocha.clear()
+    this.#zaciatokEpochy.clear()
+    this.#hovoriZmazane.clear()
+    if (this.#vyrok !== undefined) this.#vyrok.poslany = false
+  }
+
+  /** Neočakávaná chyba pri spracovaní (napr. plné úložisko): nič sa nepotvrdilo, skúsi sa znova. */
+  #zlyhalo(s: Spojenie, e: unknown): void {
+    if (e instanceof Chyba && e.kod === 'plne') this.#plne = true
+    s.zavri()
+  }
+
+  #koniec(s: Spojenie): void {
+    if (this.#spojenie !== s) return
+    this.#spojenie = undefined
+    this.#vitaj = false
+    clearTimeout(this.#zberny)
+    this.#zrusCakajuce(new Chyba('offline'))
+    this.#jePokoj()
+    if (this.#stav === 'synchronizuje' || this.#stav === 'synchronizovane') this.#nastavStav(this.#chyba ? 'chyba' : 'offline')
+    this.#naplanujPokus()
+  }
+
+  #zrusCakajuce(e: Chyba): void {
+    this.#zaznam?.zlyhalo(e)
+    this.#zaznam = undefined
+    this.#vyrok?.zlyhalo(e)
+    this.#vyrok = undefined
+  }
+
+  #naplanujPokus(): void {
+    if (!this.#zapnuta) return
+    const zaklad = ODSTUPY[Math.min(this.#pokus++, ODSTUPY.length - 1)]!
+    const odstup = zaklad * (0.8 + 0.4 * nahodnyZlomok())
+    clearTimeout(this.#casovac)
+    this.#casovac = setTimeout(() => this.#pripoj(), odstup)
+  }
+
+  #nastavStav(s: StavPriestoru): void {
+    if (this.#stav === s) return
+    this.#stav = s
+    this.o.zmenaStavu()
+  }
+
+  /** Do stavu sa premietne, či ešte niečo čaká; volá sa po každom kroku. */
+  #prepocitajStav(): void {
+    if (!this.#vitaj) return
+    if (this.#chyba || this.#epochaPozadu()) this.#nastavStav('chyba')
+    else if (this.#posielatOd > this.#casServera() && this.#stav === 'pozastavene') return
+    else this.#nastavStav(this.#niecoVLete() || this.#splatne.size > 0 || this.#docitane.size < this.#mojeOkruhy().length ? 'synchronizuje' : 'synchronizovane')
+  }
+
+  #niecoVLete(): boolean {
+    return (
+      this.#vLete !== undefined ||
+      this.#dajVLete.size > 0 ||
+      this.#kluceVLete.size > 0 ||
+      this.#clenstvoVLete ||
+      this.#riadenieVLete !== undefined ||
+      this.#zaznam !== undefined ||
+      this.#vyrok?.poslany === true
+    )
+  }
+
+  #casServera(): number {
+    return this.o.teraz() + this.#posunHodin
+  }
+
+  // ───────── Správy servera ─────────
+
+  async #sprava(s: Spojenie, m: SpravaServera): Promise<void> {
+    switch (m.typ) {
+      case 'vyzva':
+        this.#posunHodin = m.cas_servera - this.o.teraz()
+        if (m.protokol_min > VERZIA_PROTOKOLU || VERZIA_PROTOKOLU > m.protokol_max) {
+          this.#staraVerzia(s)
+          return
+        }
+        this.#prihlas(s, m)
+        return
+      case 'vitaj':
+        await this.#prihlasene(m)
+        break
+      case 'zmeny':
+        this.#dajVLete.delete(m.okruh)
+        await this.#zmeny(m)
+        break
+      case 'nove':
+        await this.#nove(m)
+        break
+      case 'prijate':
+        await this.#prijate(m)
+        break
+      case 'zaznamy':
+        await this.#zaznamy(m)
+        break
+      case 'nova_epocha':
+        this.#serverEpocha.set(m.okruh, m.epocha)
+        this.#kluceZiadane.delete(m.okruh)
+        // Čo príde do prečítaného radu po tomto ohlásení, musí mať aspoň túto epochu.
+        if (this.#docitane.has(m.okruh)) this.#zaciatokEpochy.set(m.okruh, { epocha: m.epocha, od: this.prijimac.stavOkruhu(m.okruh).kurzor })
+        await this.#mojaEpochaPrijata(m)
+        await this.#uplatniEpochy()
+        break
+      case 'kluce':
+        await this.#kluce(m)
+        break
+      case 'nove_zariadenie':
+        this.o.noveZariadenie(m.zariadenie)
+        break
+      case 'hotovo':
+        if (m.na === 'odovzdaj_okruh') {
+          this.#riadenieVLete = undefined
+          this.#trebaOdovzdat.shift()
+        } else if (this.#vyrok?.typ === 'zablokuj') {
+          this.#vyrok.splnene()
+          this.#vyrok = undefined
+        }
+        break
+      case 'chyba':
+        if (!(await this.#chybaServera(s, m))) return
+        break
+    }
+    if (!this.#niecoVLete() && this.#vitaj) s.odpovedala()
+    await this.#krok(s)
+  }
+
+  #prihlas(s: Spojenie, m: SpravyServera['vyzva']): void {
+    const spolocne = { protokol: VERZIA_PROTOKOLU, aplikacia: this.o.aplikacia, osvedcenie: this.o.osvedcenie }
+    if (m.generacia !== null) {
+      s.posli({ typ: 'ahoj', ...spolocne, podpis: podpis(this.o.zariadenie.podpis.tajny, textAhoj(this.id, m.nonce)) })
+      return
+    }
+    // Priestor na serveri nie je: prvé založenie alebo obnova po strate servera (0002 §11).
+    const rola = this.rodina?.mojaRola()
+    const uplna = this.rodina === undefined || (this.rodina.uplna && this.rodina.retaz.n >= 0)
+    if (this.rodina !== undefined && (!uplna || (rola !== 'hlavny' && rola !== 'dospely'))) {
+      s.zavri()
+      return
+    }
+    const karta = this.rodina?.kluce.kartaZakladatela ?? this.o.karta
+    const hlava = this.rodina?.retaz.hlava ?? NULOVA_HLAVA
+    const druh = this.riadok.druh
+    s.posli({
+      typ: 'zaloz',
+      ...spolocne,
+      druh,
+      karta,
+      podpis: podpis(this.o.zariadenie.podpis.tajny, textZaloz(this.id, m.nonce, druh, karta, hlava)),
+      zaznamy: this.rodina?.retaz.zaznamy ?? [],
+    })
+  }
+
+  async #prihlasene(m: SpravyServera['vitaj']): Promise<void> {
+    if (this.riadok.generacia !== null && this.riadok.generacia !== m.generacia) await this.#obnovaZdola()
+    if (this.riadok.generacia !== m.generacia) {
+      this.riadok.generacia = m.generacia
+      await this.#ulozRiadok()
+    }
+    this.#vitaj = true
+    this.#serverN = m.clenstvo_n
+    for (const x of m.okruhy) this.#serverEpocha.set(x.okruh, x.epocha)
+    this.#trebaOdovzdat = (m.chybaju_kluce ?? []).map((x) => ({ clen: x.clen, okruh: x.okruh }))
+    // Do súkromného priestoru sa šifruje jediným kľúčom; inú epochu server nemá odkiaľ mať.
+    if (this.rodina === undefined && (m.okruhy[0]?.epocha ?? 0) !== 0) this.#podozrivy('iná epocha súkromného priestoru')
+    this.o.zariadenia(m.zariadenia)
+  }
+
+  /**
+   * Server prišiel o dáta alebo je vrátený v čase (0002 §11): všetko, čo mám, sa pošle znova
+   * a rady sa prečítajú od začiatku. Miestne sa nič nemaže.
+   */
+  async #obnovaZdola(): Promise<void> {
+    await this.prijimac.novaGeneracia()
+    const riadky = [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])]
+    for (const r of riadky) {
+      if (r.zmazaneTrvalo) continue
+      delete r.odoslane
+      delete r.nahrobok
+      delete r.vyprazdnene
+      r.spinavy = r.hlavicka !== undefined || r.druh !== ''
+      if (nahrobokNesedi(r)) r.overNahrobok = true
+    }
+    await this.o.spravca.db.zapis(['dokumenty', 'priestory'], (t) => {
+      for (const r of riadky) t.uloz('dokumenty', r)
+      t.uloz('priestory', this.riadok)
+    })
+    this.#docitane.clear()
+    this.#splatne.clear()
+  }
+
+  #ulozRiadok(): Promise<void> {
+    return this.o.spravca.db.zapis(['priestory'], (t) => t.uloz('priestory', this.riadok))
+  }
+
+  /** Vráti `false`, ak spojenie končí a nemá sa pokračovať. */
+  async #chybaServera(s: Spojenie, m: SpravyServera['chyba']): Promise<boolean> {
+    if (m.na === 'posli') this.#vLete = undefined
+    if (m.na === 'daj' && m.okruh !== undefined) this.#dajVLete.delete(m.okruh)
+    const riadenie = m.na === 'epocha' || m.na === 'odovzdaj_okruh'
+    if (riadenie) this.#riadenieVLete = undefined
+    if (m.na === 'clenstvo' || m.na === 'daj_clenstvo') {
+      this.#clenstvoVLete = false
+      // Vrátenie záznamov, ktoré server stratil, sa nepodarilo.
+      if (this.#zaznam === undefined && kodJeOdmietnutie(m.kod)) this.#oznacChybu()
+    }
+    if (m.na === 'daj_kluce') this.#kluceVLete.clear()
+    const kod: KodChybyServera = m.kod
+    switch (kod) {
+      case 'zablokovane':
+        if (overZablokovanie(m.vyrok, this.o.ucet.identita.verejny, this.o.zariadenie.id) !== undefined) {
+          this.#zapnuta = false
+          s.zavri()
+          // Mimo radu správ: mazanie čaká, kým sa synchronizácia celá zastaví.
+          setTimeout(() => void this.o.zablokovane(), 0)
+          return false
+        }
+        return this.#bezDokazu(s, 'zablokovanie bez platného výroku')
+      case 'zmazany_priestor':
+        return this.#zmazanyPriestor(s, m.vyrok)
+      case 'neznamy_clen':
+        // Ak som bol naozaj odobratý, dôkazom je záznam reťaze, ktorý prišiel pred touto správou.
+        if (this.rodina !== undefined && this.rodina.uplna && this.rodina.retaz.n >= 0 && this.rodina.mojaRola() === undefined) {
+          this.#zapnuta = false
+          s.zavri()
+          this.#nastavStav('offline')
+          return false
+        }
+        return this.#bezDokazu(s, 'server ma nepozná')
+      case 'stary_protokol':
+      case 'stara_aplikacia':
+        this.#staraVerzia(s)
+        return false
+      case 'preplnene':
+        this.#pozastav(s, m.skus_po, m.na !== 'posli')
+        return m.na === 'posli'
+      case 'pomalsie':
+        if (m.na === 'posli') {
+          this.#posielatOd = m.skus_po ?? this.#casServera() + 60_000
+          this.#krokNeskor(this.#posielatOd - this.#casServera())
+          return true
+        }
+        this.#nepripajatDo = Math.max(this.#nepripajatDo, (m.skus_po ?? this.#casServera() + 60_000) - this.#posunHodin)
+        s.zavri()
+        return false
+      case 'generacia':
+        await this.#obnovaZdola()
+        return true
+      case 'epocha':
+        if (m.okruh !== undefined && m.aktualna !== undefined) this.#serverEpocha.set(m.okruh, m.aktualna)
+        if (m.okruh !== undefined) this.#kluceZiadane.delete(m.okruh)
+        this.#posielatOd = 0
+        return true
+      case 'clenstvo':
+        this.#serverN = m.n ?? this.#serverN
+        if (m.na === 'clenstvo') {
+          this.#zaznam?.splnene('iny')
+          this.#zaznam = undefined
+        }
+        return true
+      case 'plny':
+        this.#plne = true
+        if (m.na === 'clenstvo') this.#zlyhalZaznam(new Chyba('plne'))
+        if (m.na === 'zaloz') s.zavri()
+        this.o.zmenaStavu()
+        return m.na !== 'zaloz'
+      case 'bez_prava':
+        if (m.na === 'clenstvo') this.#zlyhalZaznam(new Chyba('bez_prava'))
+        else if (m.na === 'zablokuj' || m.na === 'zmaz_priestor') {
+          this.#vyrok?.zlyhalo(new Chyba('bez_prava'))
+          this.#vyrok = undefined
+        } else if (m.na === 'zaloz') return this.#bezDokazu(s, 'server odmietol moje právo')
+        else if (riadenie) this.#trebaOdovzdat = []
+        else this.#oznacChybu()
+        return true
+      case 'existuje':
+        s.zavri()
+        return false
+      case 'nespravne':
+        if (m.na === 'clenstvo') this.#zlyhalZaznam(new Chyba('ine'))
+        this.#oznacChybu()
+        return true
+    }
+  }
+
+  /** Tvrdenie servera, ktoré sa nedá overiť: nič sa nemaže, zariadenie sa správa ako offline (B3). */
+  #bezDokazu(s: Spojenie, dovod: string): false {
+    this.#podozrivy(dovod)
+    s.zavri()
+    this.#nastavStav('chyba')
+    return false
+  }
+
+  #podozrivy(dovod: string): void {
+    this.#oznacChybu()
+    this.o.podozrenie(dovod)
+  }
+
+  /** Do konca spojenia sa nič neposiela; po čase sa skúsi nové, chyba mohla byť dočasná. */
+  #oznacChybu(): void {
+    if (this.#chyba) return
+    this.#chyba = true
+    const s = this.#spojenie
+    clearTimeout(this.#krokNeskorCasovac)
+    this.#krokNeskorCasovac = setTimeout(() => s?.zavri(), ODSTUPY.at(-1)!)
+  }
+
+  /** Server hlási nižšiu epochu, než ktorú mám overenú (P1). */
+  #epochaPozadu(): boolean {
+    return this.#mojeOkruhy().some((o) => this.#stavKluca(o) === 'server_pozadu' && (this.#serverEpocha.get(o) ?? null) !== null)
+  }
+
+  #staraVerzia(s: Spojenie): void {
+    this.#nepripajatDo = this.o.teraz() + 6 * 3_600_000
+    this.#stav = 'stara_verzia'
+    s.zavri()
+    this.o.zmenaStavu()
+  }
+
+  /** Denný limit služby: do `skus_po` sa nič neposiela (0002 §5). */
+  #pozastav(s: Spojenie, skusPo: number | undefined, zavri: boolean): void {
+    // Náhodný odklad, aby sa po polnoci neozvali všetci naraz.
+    const do_ = Math.ceil((skusPo ?? this.#casServera() + 3_600_000) + nahodnyZlomok() * 1_800_000)
+    this.#posielatOd = do_
+    this.#nastavStav('pozastavene')
+    if (zavri) {
+      this.o.odlozSpojenia(do_ - this.#posunHodin)
+      s.zavri()
+    } else {
+      this.#krokNeskor(do_ - this.#casServera())
+    }
+  }
+
+  async #zmazanyPriestor(s: Spojenie, vyrok: Uint8Array | undefined): Promise<false> {
+    let vlastnik: Uint8Array | undefined = this.o.ucet.identita.verejny
+    if (this.rodina !== undefined) {
+      const clenovia = [...this.rodina.retaz.stav.clenovia.values()]
+      vlastnik = clenovia.length === 1 ? clenovia[0]!.identitaPk : undefined
+    }
+    const dokaz = vlastnik === undefined ? undefined : overZmazaniePriestoru(vyrok, this.id, vlastnik)
+    if (dokaz === undefined) return this.#bezDokazu(s, 'zmazanie priestoru bez platného výroku')
+    this.riadok.zmazany = dokaz.cas
+    await this.#ulozRiadok()
+    this.#zapnuta = false
+    const vlastny = this.#vyrok?.typ === 'zmaz_priestor' ? this.#vyrok : undefined
+    this.#vyrok = undefined
+    s.zavri()
+    if (vlastny !== undefined) vlastny.splnene()
+    else this.o.priestorZmazany()
+    return false
+  }
+
+  // ───────── Reťaz členstva a kľúče ─────────
+
+  async #zaznamy(m: SpravyServera['zaznamy']): Promise<void> {
+    this.#clenstvoVLete = false
+    const r = this.rodina
+    if (r === undefined) return
+    const v = await r.prijmiZaznamy(m.od, m.zaznamy, this.o.teraz())
+    this.#serverN = Math.max(this.#serverN ?? -1, m.od + m.zaznamy.length - 1)
+    if (v.rozpor !== undefined) this.#podozrivy(v.rozpor)
+    const z = this.#zaznam
+    if (z !== undefined && r.retaz.n >= z.n) {
+      this.#zaznam = undefined
+      z.splnene(r.retaz.zhodujeSa(z.n, z.zaznam) ? 'prijaty' : 'iny')
+    }
+    if (v.nove.length === 0) return
+    for (const { zaznam } of v.nove) {
+      // Hneď po pridaní alebo povýšení dostane člen kľúče všetkých epoch (P7, B10).
+      if (zaznam.ukon !== 'odober') for (const okruh of [0, 1] as const) this.#trebaOdovzdat.push({ clen: zaznam.clen, okruh })
+    }
+    this.o.zmenaClenstva(r, v.nove)
+  }
+
+  async #kluce(m: SpravyServera['kluce']): Promise<void> {
+    this.#kluceVLete.delete(m.okruh)
+    this.#serverEpocha.set(m.okruh, m.epocha)
+    const r = this.rodina
+    if (r === undefined) return
+    const { zmena, trebaRetaz, zle } = r.prijmiBaliky(m.okruh, m.baliky)
+    if (trebaRetaz) this.#kluceZiadane.delete(m.okruh)
+    if (zle > 0 && this.#stavKluca(m.okruh) === 'chyba_kluc') this.o.podozrenie('neplatný balík kľúča')
+    if (zmena) await this.#noveKluce(r)
+    await this.#uplatniEpochy()
+  }
+
+  readonly #zaciatokEpochy = new Map<CisloOkruhu, { readonly epocha: number; readonly od: number }>()
+  /** Hranica epochy začne platiť, až keď mám jej overený kľúč; samotné tvrdenie servera nestačí. */
+  async #uplatniEpochy(): Promise<void> {
+    for (const [okruh, z] of [...this.#zaciatokEpochy]) {
+      if ((this.rodina?.najvyssiaEpocha(okruh) ?? -1) < z.epocha) continue
+      this.#zaciatokEpochy.delete(okruh)
+      await this.prijimac.zacniEpochu(okruh, z.epocha, z.od)
+    }
+  }
+
+  async #noveKluce(r: StavRodiny): Promise<void> {
+    await this.o.ulozKluce(r)
+    await this.prijimac.skusOdlozene('kluc')
+  }
+
+  /** Kľúčenka sa zmenila z iného zariadenia účtu. */
+  async kluceZmenene(): Promise<void> {
+    await this.prijimac.skusOdlozene('kluc')
+    this.#naplanujKrok()
+  }
+
+  #mojeOkruhy(): CisloOkruhu[] {
+    if (this.rodina === undefined) return [0]
+    const rola = this.rodina.mojaRola()
+    if (rola === undefined) return []
+    return rola === 'hlavny' || rola === 'dospely' ? [0, 1] : [0]
+  }
+
+  /**
+   * `v_poriadku`: server má tú istú epochu, akú mám najvyššiu ja; len vtedy sa posiela.
+   * `server_pozadu`: server hlási nižšiu alebo žiadnu. Nikdy nešifrujem starším kľúčom (P1).
+   */
+  #stavKluca(okruh: CisloOkruhu): 'v_poriadku' | 'chyba_kluc' | 'server_pozadu' {
+    if (this.rodina === undefined) return 'v_poriadku'
+    const moja = this.rodina.najvyssiaEpocha(okruh)
+    if (moja === undefined) return 'chyba_kluc'
+    if (!this.#serverEpocha.has(okruh)) return this.#vitaj ? 'server_pozadu' : 'v_poriadku'
+    const server = this.#serverEpocha.get(okruh) ?? null
+    if (server === null || server < moja) return 'server_pozadu'
+    return server > moja ? 'chyba_kluc' : 'v_poriadku'
+  }
+
+  async #mojaEpochaPrijata(m: SpravyServera['nova_epocha']): Promise<void> {
+    const v = this.#riadenieVLete
+    if (v === undefined || v.okruh !== m.okruh || v.epocha === undefined) return
+    this.#riadenieVLete = undefined
+    if (v.epocha !== m.epocha) return
+    if (v.kluc !== undefined && this.rodina !== undefined) {
+      this.rodina.prijmiVlastny(m.okruh, v.epocha, v.kluc, v.n)
+      await this.#noveKluce(this.rodina)
+    }
+  }
+
+  /** Úlohy hlavného účtu; vráti `true`, ak niečo poslal a treba počkať na odpoveď. */
+  #riadenie(s: Spojenie, r: StavRodiny): boolean {
+    if (this.#riadenieVLete !== undefined) return true
+    if (r.mojaRola() !== 'hlavny' || !r.uplna || this.#chyba) return false
+    for (const okruh of [0, 1] as const) {
+      const o = r.okruh(okruh)
+      const moja = r.najvyssiaEpocha(okruh)
+      if (o === undefined || moja === undefined || !this.#serverEpocha.has(okruh)) continue
+      const server = this.#serverEpocha.get(okruh) ?? null
+      if (server !== null && server > moja) continue
+      // Výmena má prednosť pred všetkým ostatným: starý kľúč pozná niekto, kto už naň nemá právo.
+      const vymenit = r.trebaVymenit(okruh) && (server === null || server === moja)
+      if (!vymenit && server === moja) continue
+      const nova = vymenit ? moja + 1 : server === null ? moja : server + 1
+      const kluc = vymenit ? nahodne(32) : o.kluce.find((k) => k.epocha === nova)?.kluc
+      if (kluc === undefined) continue
+      const baliky = r.prijemcovia(okruh).flatMap((clen) => r.balikyPre(clen, okruh, [{ epocha: nova, kluc }]) ?? [])
+      this.#riadenieVLete = { okruh, epocha: nova, n: r.retaz.n, ...(vymenit ? { kluc } : {}) }
+      s.posli({ typ: 'epocha', okruh, nova, n: r.retaz.n, baliky })
+      // Po strate servera treba doplniť aj staršie epochy všetkým.
+      if (server === null || !vymenit) for (const clen of r.prijemcovia(okruh)) this.#trebaOdovzdat.push({ clen, okruh })
+      return true
+    }
+    while (this.#trebaOdovzdat.length > 0) {
+      const { clen, okruh } = this.#trebaOdovzdat[0]!
+      const moja = r.najvyssiaEpocha(okruh)
+      const pripraveny = moja !== undefined && this.#serverEpocha.get(okruh) === moja && !r.trebaVymenit(okruh)
+      // Komu patrí kľúč, určuje len reťaz, nikdy zoznam od servera (P7).
+      const baliky = pripraveny ? r.balikyPre(clen, okruh, r.okruh(okruh)!.kluce) : undefined
+      if (baliky === undefined) {
+        this.#trebaOdovzdat.shift()
+        continue
+      }
+      this.#riadenieVLete = { okruh, n: r.retaz.n }
+      s.posli({ typ: 'odovzdaj_okruh', okruh, pre: clen, baliky })
+      return true
+    }
+    return false
+  }
+
+  /**
+   * Pošle nový záznam reťaze. Splní sa hodnotou `prijaty`, alebo `iny`, ak na tom mieste už je
+   * záznam od iného hlavného účtu; volajúci sa potom rozhodne znova nad novou reťazou.
+   */
+  posliZaznam(zaznam: Bajty): Promise<'prijaty' | 'iny'> {
+    if (!this.#vitaj || this.#spojenie === undefined) return Promise.reject(new Chyba('offline'))
+    if (this.#zaznam !== undefined) return Promise.reject(new Chyba('ine', 'iná zmena členstva ešte prebieha'))
+    const n = dekodujZaznam(zaznam).n
+    return new Promise((splnene, zlyhalo) => {
+      this.#zaznam = { n, zaznam, splnene, zlyhalo }
+      this.#spojenie!.posli({ typ: 'clenstvo', n, zaznam })
+    })
+  }
+  #zlyhalZaznam(e: Chyba): void {
+    this.#zaznam?.zlyhalo(e)
+    this.#zaznam = undefined
+  }
+
+  /** Pošle výrok (zablokovanie, zmazanie priestoru); splní sa po potvrdení serverom. */
+  posliVyrok(typ: 'zablokuj' | 'zmaz_priestor', vyrok: Bajty): Promise<void> {
+    if (!this.#vitaj || this.#spojenie === undefined) return Promise.reject(new Chyba('offline'))
+    if (this.#vyrok !== undefined) return Promise.reject(new Chyba('ine', 'iný výrok ešte prebieha'))
+    return new Promise((splnene, zlyhalo) => {
+      this.#vyrok = { typ, vyrok, splnene, zlyhalo, poslany: false }
+      this.#naplanujKrok()
+    })
+  }
+
+  // ───────── Príjem ─────────
+
+  async #zmeny(m: SpravyServera['zmeny']): Promise<void> {
+    const st = this.prijimac.stavOkruhu(m.okruh)
+    if (m.od !== st.kurzor + 1) return // odpoveď na žiadosť, ktorú medzitým predbehla iná správa
+    // Server nesmie vydávať neposlané obálky za prečítané ani klienta nechať pýtať sa dookola.
+    if (m.do !== m.od - 1 + m.obalky.length || (m.obalky.length === 0 && !m.koniec)) {
+      this.#podozrivy('dávka zmien nesedí s počtom obálok')
+      this.#docitane.add(m.okruh)
+      return
+    }
+    if (m.obalky.length > 0) {
+      await this.prijimac.prijmi(m.okruh, m.od, m.obalky, { kurzor: m.do, stopa: m.stopa })
+      this.#pokus = 0
+    }
+    if (!m.koniec || this.#docitane.has(m.okruh)) return
+    this.#docitane.add(m.okruh)
+    await this.prijimac.poDocitani(m.okruh)
+    const overit = [...this.#hovoriZmazane]
+    this.#hovoriZmazane.clear()
+    for (const dok of overit) {
+      const r = this.o.spravca.riadok(this.id, dok)
+      if (r !== undefined && r.okruh === m.okruh && !r.zmazaneTrvalo && !(await this.prijimac.serverHovoriZmazany(dok))) {
+        this.#podozrivy('server vydáva dokument za zmazaný bez náhrobku')
+      }
+    }
+  }
+
+  async #nove(m: SpravyServera['nove']): Promise<void> {
+    // Kým rad čítam, príde to isté aj v odpovedi na `daj`: server spracúva správy v poradí.
+    if (!this.#docitane.has(m.okruh)) return
+    const st = this.prijimac.stavOkruhu(m.okruh)
+    const preskoc = Math.max(0, st.kurzor + 1 - m.od)
+    const obalky = m.obalky.slice(preskoc)
+    if (obalky.length === 0) return
+    const od = m.od + preskoc
+    const nadvazuje = od === st.kurzor + 1
+    await this.prijimac.prijmi(m.okruh, od, obalky, nadvazuje ? { kurzor: od + obalky.length - 1, stopa: m.stopa } : undefined)
+    // Medzera: obsah sa použil, kurzor počká, kým ju `daj` nedoplní.
+    if (!nadvazuje) this.#docitane.delete(m.okruh)
+  }
+
+  // ───────── Odosielanie ─────────
+
+  #krokNeskorCasovac: ReturnType<typeof setTimeout> | undefined
+  #krokNeskor(ms: number): void {
+    clearTimeout(this.#krokNeskorCasovac)
+    this.#krokNeskorCasovac = setTimeout(() => this.#naplanujKrok(), Math.max(0, Math.min(ms, 2_000_000_000)))
+  }
+
+  #naplanujKrok(): void {
+    const s = this.#spojenie
+    if (s === undefined || !this.#vitaj) {
+      this.#jePokoj()
+      return
+    }
+    void this.#rad.spusti(() => (this.#spojenie === s ? this.#krok(s) : undefined)).catch((e: unknown) => this.#zlyhalo(s, e))
+  }
+
+  /** Jediné miesto, ktoré rozhoduje, čo poslať ďalej. */
+  async #krok(s: Spojenie): Promise<void> {
+    if (!this.#vitaj || s.skoncene) return
+    if (this.#vyrok !== undefined && !this.#vyrok.poslany) {
+      this.#vyrok.poslany = true
+      s.posli({ typ: this.#vyrok.typ, vyrok: this.#vyrok.vyrok })
+    }
+    const r = this.rodina
+    if (r !== undefined && !this.#chyba) {
+      if (this.#clenstvoVLete) return
+      const serverN = this.#serverN ?? -1
+      if (serverN > r.retaz.n) {
+        this.#clenstvoVLete = true
+        s.posli({ typ: 'daj_clenstvo', od: r.retaz.n + 1 })
+        return
+      }
+      if (serverN < r.retaz.n && this.#zaznam === undefined) {
+        // Server stratil koniec reťaze; záznamy nesú podpisy, vrátiť ich smie každý člen.
+        this.#serverN = serverN + 1
+        this.#clenstvoVLete = true
+        s.posli({ typ: 'clenstvo', n: serverN + 1, zaznam: r.retaz.zaznamy[serverN + 1]! })
+        return
+      }
+      if (!r.uplna) this.#podozrivy('server zatajuje záznamy členstva')
+      for (const okruh of this.#mojeOkruhy()) {
+        if (this.#kluceVLete.has(okruh)) return
+        if (this.#stavKluca(okruh) !== 'chyba_kluc') continue
+        const posledne = this.#kluceZiadane.get(okruh)
+        if (posledne !== undefined && this.o.teraz() - posledne < PRIPOMEN_KLUC) continue
+        this.#kluceZiadane.set(okruh, this.o.teraz())
+        this.#kluceVLete.add(okruh)
+        this.#krokNeskor(PRIPOMEN_KLUC + 100)
+        s.posli({ typ: 'daj_kluce', okruh })
+        return
+      }
+      for (const okruh of this.#mojeOkruhy()) {
+        if (this.#hlasenaEpocha.has(okruh) || this.#stavKluca(okruh) !== 'server_pozadu' || (this.#serverEpocha.get(okruh) ?? null) === null) continue
+        this.#hlasenaEpocha.add(okruh)
+        this.o.podozrenie('server hlási staršiu epochu')
+      }
+      if (this.#riadenie(s, r)) return
+    }
+
+    for (const okruh of this.#mojeOkruhy()) {
+      if (this.#docitane.has(okruh)) continue
+      if (!this.#dajVLete.has(okruh)) {
+        const st = this.prijimac.stavOkruhu(okruh)
+        this.#dajVLete.add(okruh)
+        s.posli({ typ: 'daj', okruh, od: st.kurzor, stopa: st.stopa })
+      }
+      return
+    }
+
+    if (this.#vLete !== undefined) return
+    const cas = this.o.teraz()
+    if (!this.#chyba && this.#posielatOd <= this.#casServera()) {
+      for (const okruh of this.#mojeOkruhy()) {
+        const stavKluca = this.#stavKluca(okruh)
+        // Hlavný účet kľúče nahrá v `#riadenie`; ostatní neposielajú nič, kým to neurobí.
+        if (stavKluca !== 'v_poriadku') continue
+        const polozky = await this.#pripravDavku(okruh)
+        if (polozky.length === 0) continue
+        if (s.skoncene) return
+        this.#vLete = { cislo: ++this.#cislo, okruh, polozky }
+        const prilohy = Object.fromEntries(polozky.filter((p) => p.nahrobok === 3).map((p) => [p.dok, this.#prilohy(p.dok)] as const).filter(([, z]) => z.length > 0))
+        s.posli({ typ: 'posli', cislo: this.#cislo, okruh, obalky: polozky.map((p) => p.bajty), ...(Object.keys(prilohy).length > 0 ? { prilohy } : {}) })
+        this.#prepocitajStav()
+        return
+      }
+    }
+    if (!this.#chyba && this.#posielatOd > this.#casServera()) this.#krokNeskor(this.#posielatOd - this.#casServera() + 1)
+    if (!this.#niecoVLete()) s.odpovedala()
+    // Spojenie sa dostalo až do pokoja; pri trvalej chybe spracovania by sa inak pripájalo každú sekundu.
+    if (!this.#chyba) this.#pokus = 0
+    // Čo už malo odísť a neodišlo, sa teraz poslať nedá alebo netreba (zmena odišla v dávke, ktorá sa
+    // práve pripravovala). Keby tu ostalo, budík by zvonil dookola.
+    for (const [dok, od] of [...this.#splatne]) {
+      const r = this.o.spravca.riadok(this.id, dok)
+      if (od <= cas || r === undefined || (!r.spinavy && r.overNahrobok !== true && r.hned_caka !== true)) this.#splatne.delete(dok)
+    }
+    if (this.#splatne.size > 0) this.#budik()
+    else this.#naposledy = this.o.teraz()
+    this.#prepocitajStav()
+    this.o.zmenaStavu()
+    this.#jePokoj()
+  }
+
+  #prilohy(dok: IdHex): string[] {
+    const p = (this.o.spravca.riadok(this.id, dok)?.hlavicka as { prilohy?: unknown } | undefined)?.prilohy
+    return Array.isArray(p) ? p.filter((x): x is string => typeof x === 'string' && /^[0-9a-f]{32}$/u.test(x)).slice(0, LIMITY.prilohNaDokument) : []
+  }
+
+  /** Dokumenty, ktoré majú čo poslať. */
+  #naOdoslanie(okruh: CisloOkruhu): RiadokDokumentu[] {
+    const cas = this.o.teraz()
+    return [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])].filter((r) => {
+      if (r.okruh !== okruh || this.#blokovane.has(r.dok)) return false
+      if (r.zmazaneTrvalo) return r.hned_caka === true
+      if (!r.spinavy && r.overNahrobok !== true) return false
+      return (this.#splatne.get(r.dok) ?? 0) <= cas
+    })
+  }
+
+  async #pripravDavku(okruh: CisloOkruhu): Promise<PolozkaOdoslania[]> {
+    const polozky: PolozkaOdoslania[] = []
+    let bajtov = 0
+    const epocha = this.rodina === undefined ? 0 : this.rodina.najvyssiaEpocha(okruh)
+    const kluc = this.rodina === undefined ? this.o.ucet.sukromny.kluc : epocha === undefined ? undefined : this.rodina.kluc(okruh, epocha)
+    if (epocha === undefined || kluc === undefined) return []
+    const zabalDo = (dok: IdHex, druh: HlavickaObalky['druh'], text: Uint8Array, hned = false): Bajty =>
+      zabal(this.id, { druh, dok, okruh, epocha, zariadenie: this.o.zariadenie.id, hned }, kluc, this.o.zariadenie.podpis.tajny, text)
+    /** Vráti `false`, ak sa obálka do dávky už nezmestí. */
+    const pridaj = (p: PolozkaOdoslania): boolean => {
+      const n = dlzkaVSprave(p.bajty)
+      if (polozky.length > 0 && (bajtov + n > LIMITY.obalkySpolu || polozky.length >= LIMITY.obalokVSprave)) return false
+      polozky.push(p)
+      bajtov += n
+      return true
+    }
+
+    await this.o.spravca.vyprazdni()
+    for (const r of this.#naOdoslanie(okruh)) {
+      if (polozky.length >= LIMITY.obalokVSprave) break
+      this.#splatne.delete(r.dok)
+      if (r.zmazaneTrvalo) {
+        if (!pridaj({ dok: r.dok, nahrobok: 3, bajty: zabalDo(r.dok, 3, kodujNahrobok({ zmazane: this.o.teraz(), prilohy: [] }), true) })) break
+        continue
+      }
+      const cast = r.spinavy
+        ? await this.o.spravca.pouzi({ priestor: this.id, dok: r.dok, okruh, druh: r.druh }, (d) => {
+            const od = zBajtov(r.odoslane)
+            if (pokryva(od, d.verzia())) {
+              r.spinavy = false
+              return []
+            }
+            return exportPoCastiach(d.doc, od, NAJDLHSI_TEXT)
+          })
+        : []
+      if (cast === undefined) continue
+      let vsetko = true
+      for (const text of cast) {
+        if (!pridaj({ dok: r.dok, rozsah: rozsahZmeny(text), bajty: zabalDo(r.dok, 1, text) })) {
+          vsetko = false
+          break
+        }
+      }
+      if (!vsetko) break
+      if (r.overNahrobok) {
+        if (!nahrobokNesedi(r)) {
+          delete r.overNahrobok
+          continue
+        }
+        const zmazane = zmazaneOd(r.hlavicka)
+        const druh = zmazane === undefined ? 4 : 3
+        const text = zmazane === undefined ? new Uint8Array() : kodujNahrobok({ zmazane, prilohy: this.#prilohy(r.dok) })
+        // Náhrobok ide až za zmenami dokumentu, aby `zmazane` v obsahu prišlo pred ním.
+        if (!pridaj({ dok: r.dok, nahrobok: druh, bajty: zabalDo(r.dok, druh, text) })) break
+      }
+    }
+    return polozky
+  }
+
+  async #prijate(m: SpravyServera['prijate']): Promise<void> {
+    const v = this.#vLete
+    if (v === undefined || v.cislo !== m.cislo || v.okruh !== m.okruh || m.vysledky.length !== v.polozky.length) return
+    this.#vLete = undefined
+    const st = this.prijimac.stavOkruhu(v.okruh)
+    const riadky = new Set<RiadokDokumentu>()
+    let prvePor: number | undefined
+    let poslednePor = 0
+    let posledna: PolozkaOdoslania | undefined
+    for (const [i, vysledok] of m.vysledky.entries()) {
+      const p = v.polozky[i]!
+      const r = this.o.spravca.riadok(this.id, p.dok)
+      if (r === undefined) continue
+      if ('kod' in vysledok) {
+        await this.#odmietnuta(p, vysledok)
+        continue
+      }
+      prvePor ??= vysledok.por
+      poslednePor = vysledok.por
+      posledna = p
+      riadky.add(r)
+      if (r.zmazaneTrvalo) {
+        delete r.hned_caka
+      } else if (p.rozsah !== undefined) {
+        const rozsah = p.rozsah
+        await this.o.spravca.pouzi({ priestor: this.id, dok: p.dok, okruh: v.okruh, druh: r.druh }, (d) => this.o.spravca.potvrdene(d, rozsah))
+      } else if (p.nahrobok !== undefined) {
+        r.nahrobok = { druh: p.nahrobok, por: vysledok.por }
+        if (!nahrobokNesedi(r)) delete r.overNahrobok
+      }
+    }
+    // Vlastné obálky späť neprídu; kurzor ich preskočí, len ak pred nimi v rade nič nechýba.
+    if (prvePor !== undefined && prvePor === st.kurzor + 1 && posledna !== undefined) {
+      st.kurzor = poslednePor
+      st.stopa = m.stopa ?? naHex(sha256(posledna.bajty).subarray(0, 8))
+    } else if (prvePor !== undefined) {
+      this.#docitane.delete(v.okruh)
+    }
+    await this.o.spravca.db.zapis(['dokumenty', 'priestory'], (t) => {
+      for (const r of riadky) t.uloz('dokumenty', r)
+      t.uloz('priestory', this.riadok)
+    })
+    this.o.zmenaStavu()
+  }
+
+  /** Odmietnutá je len konkrétna obálka; ostatné platia (0002 §4.2). */
+  async #odmietnuta(p: PolozkaOdoslania, v: Extract<VysledokObalky, { kod: unknown }>): Promise<void> {
+    switch (v.kod) {
+      case 'zmazany':
+        if (!(await this.prijimac.serverHovoriZmazany(p.dok))) {
+          // Dôkaz môže byť v tej časti radu, ktorú ešte nemám.
+          this.#blokovane.add(p.dok)
+          this.#hovoriZmazane.add(p.dok)
+          this.#docitane.clear()
+        }
+        return
+      case 'epocha':
+      case 'preplnene':
+        // Podrobnosť príde hneď za tým v správe `chyba`; dovtedy sa nič ďalšie neposiela.
+        this.#posielatOd = this.#casServera() + 2000
+        this.#krokNeskor(2100)
+        return
+      case 'plny':
+        this.#plne = true
+        this.#blokovane.add(p.dok)
+        return
+      case 'bez_prava':
+      case 'nespravne':
+        this.#blokovane.add(p.dok)
+        this.#oznacChybu()
+        return
+    }
+  }
+}
+
+const kodJeOdmietnutie = (k: KodChybyServera): boolean => k === 'bez_prava' || k === 'nespravne' || k === 'plny'
+
+/** Rozptyl opakovaní; na bezpečnosť nemá vplyv. */
+function nahodnyZlomok(): number {
+  const b = nahodne(4)
+  return (b[0]! * 0x1000000 + b[1]! * 0x10000 + b[2]! * 0x100 + b[3]!) / 0x1_0000_0000
+}

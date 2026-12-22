@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Jediné miesto, kde jadro volá kryptografickú knižnicu (0003 §2). Ostatné súbory používajú len
+// tieto funkcie, aby sa dali skontrolovať naraz a knižnica vymeniť na jednom mieste.
+
+import { xchacha20poly1305 } from '@noble/ciphers/chacha.js'
+import { ed25519, x25519 } from '@noble/curves/ed25519.js'
+import { hkdf as hkdfNoble } from '@noble/hashes/hkdf.js'
+import { hmac as hmacNoble } from '@noble/hashes/hmac.js'
+import { sha256 as sha256Noble } from '@noble/hashes/sha2.js'
+import { type Bajty, spoj, textNaBajty } from '@poznamkovnik/protokol'
+
+export const DLZKA_KLUCA = 32
+export const DLZKA_NONCE = 24
+export const DLZKA_ZNACKY = 16
+
+/** Údaj sa nedal overiť alebo otvoriť. Zámerne bez podrobností a bez obsahu. */
+export class ChybaSifry extends Error {
+  constructor(co: string) {
+    super(co)
+    this.name = 'ChybaSifry'
+  }
+}
+
+/** Kryptograficky bezpečná náhoda; iný zdroj náhody jadro na kľúče, nonce ani Id nepoužíva. */
+export function nahodne(dlzka: number): Bajty {
+  return crypto.getRandomValues(new Uint8Array(dlzka))
+}
+
+export const sha256 = (...casti: readonly Uint8Array[]): Bajty => sha256Noble(spoj(...casti)) as Bajty
+
+export const hmac = (kluc: Uint8Array, text: Uint8Array): Bajty => hmacNoble(sha256Noble, kluc, text) as Bajty
+
+/** HKDF-SHA-256; `ucel` je `info`. Bez soli platí predvolená (32 núl, RFC 5869). */
+export const hkdf = (tajomstvo: Uint8Array, ucel: string | Uint8Array, sol?: Uint8Array, dlzka = 32): Bajty =>
+  hkdfNoble(sha256Noble, tajomstvo, sol, typeof ucel === 'string' ? textNaBajty(ucel) : ucel, dlzka)
+
+export function sifruj(kluc: Uint8Array, nonce: Uint8Array, text: Uint8Array, aad: Uint8Array): Bajty {
+  if (kluc.length !== DLZKA_KLUCA || nonce.length !== DLZKA_NONCE) throw new ChybaSifry('dĺžka kľúča alebo nonce')
+  return xchacha20poly1305(kluc, nonce, aad).encrypt(text) as Bajty
+}
+
+export function desifruj(kluc: Uint8Array, nonce: Uint8Array, sifrotext: Uint8Array, aad: Uint8Array): Bajty {
+  if (kluc.length !== DLZKA_KLUCA || nonce.length !== DLZKA_NONCE) throw new ChybaSifry('dĺžka kľúča alebo nonce')
+  try {
+    return xchacha20poly1305(kluc, nonce, aad).decrypt(sifrotext) as Bajty
+  } catch {
+    throw new ChybaSifry('obsah sa nedá otvoriť')
+  }
+}
+
+export interface ParKlucov {
+  readonly tajny: Bajty
+  readonly verejny: Bajty
+}
+
+/** Pár Ed25519 z 32-bajtového semienka. */
+export const parPodpisu = (semienko: Uint8Array): ParKlucov => ({
+  tajny: Uint8Array.from(semienko),
+  verejny: ed25519.getPublicKey(semienko) as Bajty,
+})
+
+export const podpis = (tajny: Uint8Array, text: Uint8Array): Bajty => ed25519.sign(text, tajny) as Bajty
+
+/** Prísne overenie podľa RFC 8032 – rovnaké, aké robí WebCrypto na serveri. Nikdy nevyhodí chybu. */
+export function overPodpis(verejny: Uint8Array, text: Uint8Array, podpisBajty: Uint8Array): boolean {
+  if (verejny.length !== 32 || podpisBajty.length !== 64) return false
+  try {
+    return ed25519.verify(podpisBajty, text, verejny, { zip215: false })
+  } catch {
+    return false
+  }
+}
+
+/** Pár X25519 z 32 bajtov (orezanie bitov robí knižnica pri násobení). */
+export const parDohody = (tajny: Uint8Array): ParKlucov => ({
+  tajny: Uint8Array.from(tajny),
+  verejny: x25519.getPublicKey(tajny) as Bajty,
+})
+
+/** Spoločné tajomstvo X25519; odmietne kľúče malého rádu (výsledok samé nuly). */
+export function dohoda(tajny: Uint8Array, verejny: Uint8Array): Bajty {
+  let von: Uint8Array
+  try {
+    von = x25519.getSharedSecret(tajny, verejny)
+  } catch {
+    throw new ChybaSifry('nesprávny verejný kľúč')
+  }
+  if (von.every((b) => b === 0)) throw new ChybaSifry('nesprávny verejný kľúč')
+  return von as Bajty
+}
+
+/** Porovnanie v stálom čase; na kódy a tajomstvá. */
+export function rovnakeTajne(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false
+  let r = 0
+  for (let i = 0; i < a.length; i++) r |= a[i]! ^ b[i]!
+  return r === 0
+}

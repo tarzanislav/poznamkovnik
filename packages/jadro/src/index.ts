@@ -2,3 +2,5 @@
 export * from './rozhranie'
 export { jeChybaJadra } from './chyby'
 export { normalizujNazov, poradieMedzi } from './pomocky'
+export { otvorJadro } from './otvor'
+export { uschovaWeb } from './ulozisko/uschova'

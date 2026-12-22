@@ -1,0 +1,515 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Otvorené dokumenty Loro a ich trvalé uloženie (0002 §4.4).
+//
+// Čo tu musí platiť vždy:
+//  1. `Promise` zápisu sa splní až po trvalom uložení zmeny AJ značky `spinavy` v jednej transakcii.
+//  2. Riadok zo `zmeny` sa zmaže len vtedy, keď ho snapshot v tej istej transakcii naozaj obsahuje.
+//  3. PeerID volí Loro pri každom otvorení náhodne; jadro ho neukladá ani nenastavuje.
+//  4. Riadky `dokumenty` sú celé v pamäti a pamäť je pri zápise vždy predlohou.
+
+import { LoroDoc } from 'loro-crdt'
+import type { IdHex } from '@poznamkovnik/protokol'
+import { Chyba } from '../chyby'
+import { NAJDLHSI_TEXT } from '../sifrovanie/obalky'
+import { nastavZnacky } from '../telo'
+import type { Databaza, RiadokDokumentu, Transakcia } from '../ulozisko/databaza'
+import { Rad } from '../zamok'
+import { jeCelyDokument, projekcia, VERZIA_PROJEKCIE, zmazaneOd } from './projekcie'
+import { doBajtov, pokryva, type RozsahZmeny, rozsahZmeny, spojRozsah, type Verzia, verziaDokumentu, zBajtov } from './verzie'
+
+/** Verzia schémy, ktorú píše táto verzia jadra, a najvyšší `citatel_min`, ktorý vie upravovať (0001 §7). */
+export const SCHEMA = 1
+const CITATEL = 1
+/** Jeden zápis cez rozhranie; väčší skončí `plne` a dokument sa nezmení (0002 §3). */
+export const NAJVACSI_ZAPIS = NAJDLHSI_TEXT - 4096
+const SNIMKA_PO = 100
+const SNIMKA_PRI_ZATVORENI = 10
+const NAJVIAC_VOLNYCH = 40
+
+export interface Kam {
+  readonly priestor: IdHex
+  readonly dok: IdHex
+  readonly okruh: 0 | 1
+  readonly druh: string
+}
+
+interface CakajuciZapis {
+  readonly dok: Dok
+  readonly bajty: Uint8Array
+  readonly zEditora: boolean
+  readonly splnene: () => void
+  readonly zlyhalo: (e: unknown) => void
+}
+
+export class Dok {
+  doc: LoroDoc
+  drzane = 0
+  /** Koľko editorov dokument drží; kým aspoň jeden, objekt `doc` sa nesmie vymeniť. */
+  editorov = 0
+  /** Kedy používateľ naposledy písal; 0 = nepíše. Podľa toho sa odkladajú cudzie zmeny. */
+  pise = 0
+  /** Riadky v `zmeny` od posledného snapshotu. */
+  riadkov = 0
+  poslednePouzitie = 0
+  readonly rad = new Rad()
+  /** Počas zápisu cez `zmen` sa zmeny najprv zachytia, aby sa dal priveľký zápis odmietnuť. */
+  zachytene: Uint8Array[] | undefined
+  /** Zmeny editora, ktoré sa nepodarilo uložiť (plné úložisko); skúsia sa s ďalšou zmenou. */
+  neulozene: Uint8Array[] = []
+  /** V pamäti je zmena, ktorá sa neuložila; pred ďalším použitím sa dokument načíta znova. */
+  pokazeny = false
+  zrusOdber: () => void = () => {}
+
+  constructor(
+    readonly kam: Kam,
+    readonly riadok: RiadokDokumentu,
+    doc: LoroDoc,
+  ) {
+    this.doc = doc
+  }
+
+  /** Prijímač otvára aj dokumenty, ktorých druh sa dozvie až z obsahu, preto platí riadok, nie `kam`. */
+  get druh(): string {
+    return this.riadok.druh || this.kam.druh
+  }
+  get editor(): boolean {
+    return this.editorov > 0
+  }
+  get lenNaCitanie(): boolean {
+    const min = this.doc.getMap('meta').get('citatel_min')
+    return typeof min === 'number' && min > CITATEL
+  }
+  verzia(): Verzia {
+    return verziaDokumentu(this.doc)
+  }
+}
+
+export interface OdberatelZmien {
+  /** Zmenil sa obsah otvoreného dokumentu (miestne alebo importom). Volá sa skôr než uloženie. */
+  zmena(dok: Dok): void
+  /** Zmenil sa riadok dokumentu (projekcia, zmazanie). */
+  riadok(riadok: RiadokDokumentu): void
+  /** Sú tu zmeny, ktoré treba odoslať. */
+  spinavy(riadok: RiadokDokumentu, zEditora: boolean): void
+}
+
+const kluc = (priestor: IdHex, dok: IdHex): string => `${priestor}|${dok}`
+
+export class SpravcaDokumentov {
+  readonly riadky = new Map<IdHex, Map<IdHex, RiadokDokumentu>>()
+  readonly #otvorene = new Map<string, Promise<Dok>>()
+  readonly #hotove = new Map<string, Dok>()
+  #cakajuce: CakajuciZapis[] = []
+  #zapisuje: Promise<void> | undefined
+  #hodiny = 0
+
+  constructor(
+    readonly db: Databaza,
+    readonly odberatel: OdberatelZmien,
+  ) {}
+
+  async nacitajRiadky(): Promise<void> {
+    for (const r of await this.db.citaj(['dokumenty'], (t) => t.vsetky('dokumenty'))) this.#zaradRiadok(r)
+  }
+
+  #zaradRiadok(r: RiadokDokumentu): void {
+    let m = this.riadky.get(r.priestor)
+    if (m === undefined) this.riadky.set(r.priestor, (m = new Map()))
+    m.set(r.dok, r)
+  }
+
+  riadok(priestor: IdHex, dok: IdHex): RiadokDokumentu | undefined {
+    return this.riadky.get(priestor)?.get(dok)
+  }
+
+  /** Riadok pre dokument, ktorý ešte nepoznám. Uloží sa s prvým zápisom. */
+  zalozRiadok(kam: Kam): RiadokDokumentu {
+    const je = this.riadok(kam.priestor, kam.dok)
+    if (je !== undefined) return je
+    const r: RiadokDokumentu = { priestor: kam.priestor, dok: kam.dok, okruh: kam.okruh, druh: kam.druh, spinavy: false }
+    this.#zaradRiadok(r)
+    return r
+  }
+
+  otvoreny(priestor: IdHex, dok: IdHex): Dok | undefined {
+    return this.#hotove.get(kluc(priestor, dok))
+  }
+
+  // ───────── Otvorenie a zatvorenie ─────────
+
+  /** Otvorí dokument a podrží ho v pamäti; ku každému volaniu patrí `pusti`. */
+  async otvor(kam: Kam): Promise<Dok> {
+    const k = kluc(kam.priestor, kam.dok)
+    let s = this.#otvorene.get(k)
+    if (s === undefined) {
+      s = this.#nacitaj(kam).then((d) => {
+        this.#hotove.set(k, d)
+        return d
+      })
+      this.#otvorene.set(k, s)
+      s.catch(() => this.#otvorene.delete(k))
+    }
+    // Podržanie platí už počas čakania, aby dokument medzitým nikto nezatvoril.
+    const d = await s
+    if (this.#otvorene.get(k) !== s) return this.otvor(kam)
+    if (d.riadok.druh === '') d.riadok.druh = kam.druh
+    d.drzane++
+    d.poslednePouzitie = ++this.#hodiny
+    return d
+  }
+
+  pusti(d: Dok): void {
+    d.drzane--
+    if (d.drzane === 0 && this.#hotove.size > NAJVIAC_VOLNYCH) void this.#upratVolne().catch(() => {})
+  }
+
+  async pouzi<T>(kam: Kam, f: (d: Dok) => T | Promise<T>): Promise<T> {
+    const d = await this.otvor(kam)
+    try {
+      return await f(d)
+    } finally {
+      this.pusti(d)
+    }
+  }
+
+  async #nacitaj(kam: Kam): Promise<Dok> {
+    const riadok = this.zalozRiadok(kam)
+    const { doc, riadkov } = await this.db.citaj(['snimky', 'zmeny'], (t) => nacitajObsah(t, kam))
+    const d = new Dok({ ...kam, okruh: riadok.okruh, druh: riadok.druh || kam.druh }, riadok, doc)
+    d.riadkov = riadkov
+    this.#pripoj(d)
+    return d
+  }
+
+  #pripoj(d: Dok): void {
+    d.zrusOdber()
+    d.zrusOdber = d.doc.subscribeLocalUpdates((bajty) => {
+      // Kópia: pamäť WASM sa pri raste presúva.
+      const b = Uint8Array.from(bajty)
+      if (d.zachytene !== undefined) d.zachytene.push(b)
+      else void this.#zarad(d, b, true).catch(() => {})
+    })
+  }
+
+  async #upratVolne(): Promise<void> {
+    const volne = [...this.#hotove.values()].filter((d) => d.drzane === 0).sort((a, b) => a.poslednePouzitie - b.poslednePouzitie)
+    for (const d of volne.slice(0, Math.max(0, volne.length - NAJVIAC_VOLNYCH / 2))) await this.#zatvorDok(d)
+  }
+
+  async #zatvorDok(d: Dok): Promise<void> {
+    await this.vyprazdni()
+    if (d.riadkov >= SNIMKA_PRI_ZATVORENI && d.drzane === 0) await this.zhusti(d)
+    if (d.drzane > 0) return
+    const k = kluc(d.kam.priestor, d.kam.dok)
+    if (this.#hotove.get(k) !== d) return
+    this.#hotove.delete(k)
+    this.#otvorene.delete(k)
+    d.zrusOdber()
+    d.doc.free()
+  }
+
+  /** Dopíše všetko a zatvorí dokumenty. */
+  async zatvorVsetko(): Promise<void> {
+    await this.vyprazdni()
+    for (const d of [...this.#hotove.values()]) {
+      if (d.riadkov >= SNIMKA_PRI_ZATVORENI) await this.zhusti(d).catch(() => {})
+      d.zrusOdber()
+    }
+    this.#hotove.clear()
+    this.#otvorene.clear()
+  }
+
+  // ───────── Zápis ─────────
+
+  /**
+   * Zmena dokumentu. `f` smie len zapisovať do Loro (vstup má byť overený vopred). V rozhraní ju
+   * vidieť hneď; `Promise` sa splní až po trvalom uložení. Keď sa niečo nepodarí, dokument sa
+   * vráti do uloženého stavu.
+   */
+  async zmen<T>(d: Dok, ucel: string, f: (doc: LoroDoc) => T): Promise<T> {
+    let ulozene: Promise<unknown> = Promise.resolve()
+    const vysledok = await d.rad.spusti(async (): Promise<T> => {
+      if (d.pokazeny) await this.#nacitajZnova(d)
+      if (d.riadok.zmazaneTrvalo) throw new Chyba('nenajdene')
+      if (d.lenNaCitanie) throw new Chyba('len_na_citanie')
+      // Rozpracovaná transakcia editora patrí jemu, nie tomuto zápisu.
+      d.doc.commit()
+      const zachytene: Uint8Array[] = (d.zachytene = [])
+      let v: T
+      let chyba: { readonly e: unknown } | undefined
+      try {
+        if (d.doc.getMap('meta').get('druh') === undefined) zapisMeta(d.doc, d.druh)
+        v = f(d.doc)
+      } catch (e) {
+        chyba = { e }
+      }
+      d.doc.commit({ origin: `jadro:${ucel}` })
+      d.zachytene = undefined
+      if (chyba === undefined && zachytene.reduce((s, b) => s + b.length, 0) > NAJVACSI_ZAPIS && !d.editor) {
+        chyba = { e: new Chyba('plne', 'zmena je väčšia než 4 MB') }
+      }
+      if (chyba !== undefined && !d.editor) {
+        if (zachytene.length > 0) {
+          this.#pokaz(d)
+          await this.vyprazdni().catch(() => {})
+          await this.#nacitajZnova(d)
+        }
+        throw chyba.e
+      }
+      ulozene = Promise.all(zachytene.map((b) => this.#zarad(d, b, false)))
+      // Chybu uloženia oznamuje `await` nižšie; tu len nesmie ostať neodchytená.
+      ulozene.catch(() => {})
+      if (chyba !== undefined) throw chyba.e
+      return v!
+    })
+    // Na uloženie sa čaká mimo radu dokumentu, aby sa rýchle zápisy po sebe uložili naraz.
+    await ulozene
+    return vysledok
+  }
+
+  /** Zaradí miestnu zmenu na uloženie. */
+  #zarad(d: Dok, bajty: Uint8Array, zEditora: boolean): Promise<void> {
+    const vloz = (b: Uint8Array): Promise<void> =>
+      new Promise((splnene, zlyhalo) => {
+        this.#cakajuce.push({ dok: d, bajty: b, zEditora, splnene, zlyhalo })
+      })
+    for (const b of d.neulozene.splice(0)) vloz(b).catch(() => {})
+    const v = vloz(bajty)
+    d.riadok.spinavy = true
+    this.odberatel.zmena(d)
+    this.#zapisuje ??= Promise.resolve().then(() => this.#zapisujDavky())
+    return v
+  }
+
+  /** Skúsi znova uložiť to, čo sa editoru nepodarilo. */
+  async ulozZvysok(d: Dok): Promise<void> {
+    const prvy = d.neulozene.shift()
+    if (prvy !== undefined) await this.#zarad(d, prvy, true)
+    await this.vyprazdni()
+  }
+
+  async #zapisujDavky(): Promise<void> {
+    while (this.#cakajuce.length > 0) {
+      const davka = this.#cakajuce
+      this.#cakajuce = []
+      const doky = new Set(davka.map((x) => x.dok))
+      try {
+        for (const d of doky) this.prepocitaj(d, true)
+        await this.db.zapis(['zmeny', 'dokumenty'], (t) => {
+          for (const x of davka) t.pridajZmenu({ priestor: x.dok.kam.priestor, dok: x.dok.kam.dok, data: x.bajty })
+          for (const d of doky) t.uloz('dokumenty', d.riadok)
+        })
+      } catch (e) {
+        this.#zlyhanyZapis(davka, doky, e)
+        continue
+      }
+      for (const x of davka) {
+        x.dok.riadkov++
+        x.splnene()
+      }
+      for (const d of doky) {
+        this.odberatel.spinavy(d.riadok, davka.every((x) => x.dok !== d || x.zEditora))
+        if (d.riadkov >= SNIMKA_PO) void this.zhusti(d).catch(() => {})
+      }
+    }
+    this.#zapisuje = undefined
+  }
+
+  #zlyhanyZapis(davka: readonly CakajuciZapis[], doky: ReadonlySet<Dok>, e: unknown): void {
+    // Čo na zlyhanú zmenu medzitým nadviazalo, nemá na čom stáť, preto zlyhá tiež.
+    const vsetky = [...davka, ...this.#cakajuce.filter((x) => doky.has(x.dok))]
+    this.#cakajuce = this.#cakajuce.filter((x) => !doky.has(x.dok))
+    for (const d of doky) {
+      if (d.editor) {
+        // Rozpísanú poznámku nezahodíme: ostane v editore a uloženie sa skúsi znova.
+        d.neulozene.push(...vsetky.filter((x) => x.dok === d).map((x) => x.bajty))
+      } else {
+        this.pokaz(d)
+      }
+    }
+    for (const x of vsetky) x.zlyhalo(e)
+  }
+
+  /** Pamäť dokumentu nesedí s úložiskom; načíta sa znova pred najbližším použitím. */
+  pokaz(d: Dok): void {
+    this.#pokaz(d)
+    void d.rad.spusti(() => (d.pokazeny ? this.#nacitajZnova(d) : undefined)).catch(() => {})
+  }
+
+  #pokaz(d: Dok): void {
+    d.pokazeny = true
+    d.zrusOdber()
+    d.zrusOdber = () => {}
+  }
+
+  async #nacitajZnova(d: Dok): Promise<void> {
+    const { obsah, riadok } = await this.db.citaj(['snimky', 'zmeny', 'dokumenty'], async (t) => {
+      const [o, r] = await Promise.all([nacitajObsah(t, d.kam), t.daj('dokumenty', [d.kam.priestor, d.kam.dok])])
+      return { obsah: o, riadok: r }
+    })
+    d.doc = obsah.doc
+    d.riadkov = obsah.riadkov
+    d.pokazeny = false
+    // Riadok ostáva ten istý objekt; ukazujú naň zoznamy aj synchronizácia.
+    const novy = riadok ?? { priestor: d.kam.priestor, dok: d.kam.dok, okruh: d.kam.okruh, druh: d.druh, spinavy: false }
+    for (const k of Object.keys(d.riadok)) if (!(k in novy)) delete (d.riadok as unknown as Record<string, unknown>)[k]
+    Object.assign(d.riadok, novy)
+    this.#pripoj(d)
+    this.odberatel.zmena(d)
+    this.odberatel.riadok(d.riadok)
+  }
+
+  /** Splní sa, keď je uložené všetko, čo dokumenty doteraz zmenili. */
+  async vyprazdni(): Promise<void> {
+    while (this.#zapisuje !== undefined) await this.#zapisuje
+  }
+
+  /**
+   * Postaví znova projekciu dokumentu. Pri miestnej zmene si zapamätá, že treba poslať náhrobok
+   * alebo jeho zrušenie; pri prijatej zmene to rozhodne až synchronizácia po dočítaní radu.
+   */
+  prepocitaj(d: Dok, miestna: boolean): void {
+    const r = d.riadok
+    if (r.zmazaneTrvalo) return
+    const druh = d.doc.getMap('meta').get('druh')
+    if (typeof druh === 'string') r.druh = druh
+    const h = projekcia(r.druh, d.doc)
+    if (h === undefined) delete r.hlavicka
+    else r.hlavicka = h
+    r.verziaProjekcie = VERZIA_PROJEKCIE
+    if (miestna && nahrobokNesedi(r)) r.overNahrobok = true
+    this.odberatel.riadok(r)
+  }
+
+  // ───────── Prijaté zmeny ─────────
+
+  /**
+   * Použije zmeny v dokumente v pamäti; uloženie je na volajúcom (v jednej transakcii s kurzorom).
+   * `zoServera`: zmeny prišli z radu, takže ich netreba posielať späť.
+   */
+  importuj(d: Dok, zmeny: readonly Uint8Array[], zoServera: boolean): VysledokImportu {
+    const rozsahy = zmeny.map((b): RozsahZmeny | undefined => {
+      try {
+        return rozsahZmeny(b)
+      } catch {
+        return undefined
+      }
+    })
+    const zdrave = zmeny.filter((_, i) => rozsahy[i] !== undefined)
+    const zle = new Set<number>()
+    zmeny.forEach((_, i) => rozsahy[i] === undefined && zle.add(i))
+    try {
+      if (zdrave.length > 0) d.doc.importBatch(zdrave)
+    } catch {
+      // Niektorú zmenu Loro odmietlo; po jednej sa zistí ktorú. Opakovaný import nič nepokazí.
+      zmeny.forEach((b, i) => {
+        if (zle.has(i)) return
+        try {
+          d.doc.import(b)
+        } catch {
+          zle.add(i)
+        }
+      })
+    }
+    const mam = d.verzia()
+    const stavy = zmeny.map((_, i): StavImportu => (zle.has(i) ? 'poskodena' : pokryva(mam, rozsahy[i]!.po) ? 'prijata' : 'zavislost'))
+    if (zoServera) {
+      let odoslane = zBajtov(d.riadok.odoslane)
+      stavy.forEach((s, i) => {
+        if (s === 'prijata') odoslane = spojRozsah(odoslane, rozsahy[i]!)
+      })
+      d.riadok.odoslane = doBajtov(odoslane)
+      d.riadok.spinavy = !pokryva(odoslane, mam)
+    }
+    if (stavy.includes('prijata')) {
+      this.prepocitaj(d, false)
+      this.odberatel.zmena(d)
+    }
+    return { stavy, mam }
+  }
+
+  /** Volá sa po trvalom uložení prijatých zmien. */
+  pribudloRiadkov(d: Dok, kolko: number): void {
+    d.riadkov += kolko
+    if (d.riadkov >= SNIMKA_PO) void this.zhusti(d).catch(() => {})
+  }
+
+  /** Server potvrdil zmeny v rozsahu `r`. Riadok uloží volajúci. */
+  potvrdene(d: Dok, r: RozsahZmeny): void {
+    const odoslane = spojRozsah(zBajtov(d.riadok.odoslane), r)
+    d.riadok.odoslane = doBajtov(odoslane)
+    d.riadok.spinavy = !pokryva(odoslane, d.verzia())
+  }
+
+  // ───────── Snapshot a zmazanie ─────────
+
+  /**
+   * Miestny snapshot. V jednej transakcii sa zmažú len riadky, ktoré exportovaný dokument naozaj
+   * obsahuje; zmena, ktorá pribudla medzitým alebo čaká na inú, ostáva.
+   */
+  async zhusti(d: Dok): Promise<void> {
+    if (d.pokazeny || d.riadok.zmazaneTrvalo) return
+    await this.vyprazdni()
+    if (d.pokazeny || d.riadok.zmazaneTrvalo) return
+    const data = d.doc.export({ mode: 'snapshot' })
+    const obsahuje = d.verzia()
+    const ostalo = await this.db.zapis(['snimky', 'zmeny'], async (t) => {
+      const riadky = await t.zmenyDokumentu(d.kam.priestor, d.kam.dok)
+      const zbytocne = riadky.filter((x) => pokryva(obsahuje, rozsahZmeny(x.data).po))
+      for (const x of zbytocne) t.zmaz('zmeny', x.n)
+      t.uloz('snimky', { priestor: d.kam.priestor, dok: d.kam.dok, data })
+      return riadky.length - zbytocne.length
+    })
+    d.riadkov = ostalo
+  }
+
+  /** Zahodí obsah dokumentu z pamäte; úložisko upraví volajúci. */
+  zabudni(priestor: IdHex, dok: IdHex): void {
+    const k = kluc(priestor, dok)
+    const d = this.#hotove.get(k)
+    this.#hotove.delete(k)
+    this.#otvorene.delete(k)
+    if (d === undefined) return
+    this.#cakajuce = this.#cakajuce.filter((x) => {
+      if (x.dok === d) x.zlyhalo(new Chyba('nenajdene'))
+      return x.dok !== d
+    })
+    d.zrusOdber()
+    d.zrusOdber = () => {}
+  }
+
+  uloz(t: Transakcia, r: RiadokDokumentu): void {
+    t.uloz('dokumenty', r)
+  }
+}
+
+export type StavImportu = 'prijata' | 'zavislost' | 'poskodena'
+export interface VysledokImportu {
+  /** Stav každej zmeny v poradí vstupu. */
+  readonly stavy: readonly StavImportu[]
+  readonly mam: Verzia
+}
+
+/** Je dokument podľa obsahu zmazaný a posledný náhrobok hovorí opak (alebo naopak)? (0001 §8, P3) */
+export function nahrobokNesedi(r: RiadokDokumentu): boolean {
+  if (!jeCelyDokument(r.druh) || r.hlavicka === undefined || r.zmazaneTrvalo) return false
+  const zmazany = zmazaneOd(r.hlavicka) !== undefined
+  return zmazany !== (r.nahrobok?.druh === 3)
+}
+
+async function nacitajObsah(t: Transakcia, kam: Kam): Promise<{ doc: LoroDoc; riadkov: number }> {
+  const [snimka, zmeny] = await Promise.all([t.daj('snimky', [kam.priestor, kam.dok]), t.zmenyDokumentu(kam.priestor, kam.dok)])
+  const doc = new LoroDoc()
+  nastavZnacky(doc)
+  const casti = zmeny.map((z) => z.data)
+  if (snimka !== undefined) casti.unshift(snimka.data)
+  if (casti.length > 0) doc.importBatch(casti)
+  return { doc, riadkov: zmeny.length }
+}
+
+function zapisMeta(doc: LoroDoc, druh: string): void {
+  const m = doc.getMap('meta')
+  m.set('druh', druh)
+  m.set('schema', SCHEMA)
+}
