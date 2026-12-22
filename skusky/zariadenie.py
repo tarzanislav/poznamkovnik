@@ -199,7 +199,10 @@ class Zariadenie:
         self.tl("Späť").first.click()
 
     def rychly_zapis(self, text: str, kam: str = "Uložiť ako poznámku") -> None:
-        self.s.get_by_role("button", name="Zapísať").first.click()
+        tl = self.s.get_by_role("button", name="Zapísať")
+        if tl.count() == 0:
+            self.chod("poznamky")
+        tl.first.click()
         self.s.get_by_label("Čo si chceš zapísať?").fill(text)
         self.tl(kam).click()
         self.s.get_by_label("Čo si chceš zapísať?").wait_for(state="hidden")
@@ -208,7 +211,7 @@ class Zariadenie:
         """Názvy poznámok na obrazovke."""
         if "#/poznamky" not in self.s.url and "#/" in self.s.url:
             self.chod("poznamky")
-        return self.s.locator(".poznamky section.zoznam li .nazov").all_inner_texts()
+        return self.s.locator(".poznamky section.zoznam .harok li .nazov").all_inner_texts()
 
     def ma_poznamku(self, nazov: str, cas: float = 30) -> None:
         cakaj(lambda: any(nazov in p for p in self.poznamky()), f"{self.meno}: poznámka „{nazov}“ v zozname", cas)
@@ -217,7 +220,7 @@ class Zariadenie:
         assert not any(nazov in p for p in self.poznamky()), f"{self.meno}: poznámka „{nazov}“ tu nemá byť"
 
     def otvor_poznamku(self, nazov: str) -> None:
-        self.s.locator(".poznamky section.zoznam li .nazov").filter(has_text=nazov).first.click()
+        self.s.locator(".poznamky section.zoznam .harok li .nazov").filter(has_text=nazov).first.click()
         self.editor().wait_for()
 
     def editor(self):
@@ -236,6 +239,10 @@ class Zariadenie:
     def menu(self, polozka: str) -> None:
         self.tl("Ďalšie možnosti").last.click()
         self.s.get_by_role("menuitem", name=polozka).or_(self.s.get_by_role("menuitemradio", name=polozka)).or_(self.s.get_by_role("menuitemcheckbox", name=polozka)).first.click()
+
+    def zavri_okno(self) -> None:
+        self.s.get_by_role("dialog").get_by_role("button", name="Zavrieť").click()
+        self.s.get_by_role("dialog").wait_for(state="detached")
 
     # ───────── Nákup ─────────
 

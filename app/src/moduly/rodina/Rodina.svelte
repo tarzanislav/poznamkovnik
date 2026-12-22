@@ -32,7 +32,7 @@
   const clenovia = $derived((vsetci.hodnota ?? []).filter((c) => c.odobrany === undefined))
   const spravujem = $derived(ja.hodnota?.rola === 'hlavny')
 
-  type Druh = 'clen' | 'zariadenie' | 'kod' | 'zaloz' | 'vstup' | 'rodina' | 'odist'
+  type Druh = 'clen' | 'zariadenie' | 'kod' | 'zaloz' | 'vstup' | 'inam' | 'rodina' | 'odist'
   let okno = $state<Druh>()
   let clen = $state.raw<Clen>()
   let zariadenie = $state.raw<Zariadenie>()
@@ -122,6 +122,13 @@
       <li>
         <button class="riadok pridat" onclick={() => (okno = 'zariadenie')}><Ikona meno="plus" /><span class="obsah">{txt().rodina.pridatZariadenie}</span></button>
       </li>
+      {#if rodina.nacitane && !rodina.hodnota}
+        <li>
+          <button class="riadok pridat" onclick={() => (okno = 'inam')}>
+            <Ikona meno="qr" /><span class="obsah"><span class="text">{txt().pripojenie.pripojInam}<span class="male tlmene">{txt().pripojenie.pripojInamPopis}</span></span></span>
+          </button>
+        </li>
+      {/if}
     </ul>
   </section>
 
@@ -149,7 +156,11 @@
   <OknoMena nadpis={txt().rodina.premenovat} nazov={info.hodnota?.nazov ?? ''} zavri={() => (okno = undefined)} hotovo={({ nazov }) => ((okno = undefined), void skus(() => jadro().rodina.premenuj(nazov)))} />
 {:else if okno === 'vstup'}
   <Okno nadpis={txt().rodina.pripojitSa} zavri={() => (okno = undefined)}>
-    <Pripojenie zaciatok={() => jadro().ucet.pripojInam()} lenClen meno={profil.hodnota?.meno ?? ''} hotovo={() => (okno = undefined)} />
+    <Pripojenie zaciatok={() => jadro().ucet.pripojInam()} len="clen" meno={profil.hodnota?.meno ?? ''} hotovo={() => (okno = undefined)} />
+  </Okno>
+{:else if okno === 'inam'}
+  <Okno nadpis={txt().pripojenie.nadpis} zavri={() => (okno = undefined)}>
+    <Pripojenie zaciatok={() => jadro().ucet.pripojInam()} len="moje" hotovo={() => (okno = undefined)} />
   </Okno>
 {:else if okno === 'odist'}
   {#if clenovia.length > 1}

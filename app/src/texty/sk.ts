@@ -96,7 +96,8 @@ export const sk = {
     obnovaZle: 'Kód nesedí. Skontroluj, či je celý a bez preklepu.',
     obnovaBeziac: 'Hľadajú sa tvoje poznámky…',
     netrebaSiet: 'Na pripojenie treba internet.',
-    pripojInam: 'Preniesť toto zariadenie k inému účtu',
+    pripojInam: 'Pripojiť toto zariadenie k môjmu inému účtu',
+    pripojInamPopis: 'Ak už Poznámkovník používaš na inom zariadení.',
   },
 
   parovanie: {
@@ -192,8 +193,11 @@ export const sk = {
     zdielat: 'Poslať ďalej',
     kopirovat: 'Skopírovať text',
     doRodiny: 'Ukázať rodine',
+    doDospelych: 'Ukázať len dospelým',
+    zDospelych: 'Ukázať celej rodine',
     zRodiny: 'Nechať si len pre seba',
     doRodinyHotovo: 'Poznámku teraz vidí rodina',
+    doDospelychHotovo: 'Poznámku teraz vidia len dospelí',
     zRodinyHotovo: 'Poznámka je znova len tvoja',
     tucne: 'Tučné',
     kurziva: 'Kurzíva',
@@ -397,7 +401,12 @@ export const sk = {
     zablokovaneText: 'Poznámky sa z neho zmazali. Na ostatných zariadeniach ostali.',
     obnovene: 'Zmazanú poznámku niekto ešte upravoval, preto ostala ako kópia',
     podozrivyServer: 'Server poslal niečo, čo sa nedá overiť. Nič sa nezmazalo.',
-    priestorZmazany: 'Tieto dáta zmazal ich majiteľ',
+    zmazanyUcet: 'Tento účet je zmazaný',
+    zmazanyUcetText: 'Účet sa zmazal na inom tvojom zariadení. Poznámky ostali už len tu a nikam sa neposielajú. Zmazať ich aj z tohto zariadenia?',
+    zmazanaRodina: 'Rodina je zrušená',
+    zmazanaRodinaText: 'Spoločné zoznamy a poznámky sa už nikam neposielajú. Zmazať ich aj z tohto zariadenia? Tvoje vlastné poznámky ostanú.',
+    zmazatAjTu: 'Zmazať aj tu',
+    ponechat: 'Zatiaľ nechať',
   },
 
   verzia: {

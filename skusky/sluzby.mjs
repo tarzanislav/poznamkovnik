@@ -8,7 +8,7 @@
 //  - http://localhost:4875  ovládanie skúšky (len 127.0.0.1)
 //
 // Zariadenie sa rozozná podľa prípony „zariadenie/<meno>“ v hlavičke User-Agent.
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer as httpServer } from 'node:http'
 import { registerHooks } from 'node:module'
 import { connect, createServer as tcpServer } from 'node:net'
@@ -50,6 +50,8 @@ function hlavicky(cesta) {
 }
 
 const web = httpServer((poziadavka, odpoved) => {
+  // Priečinok, ktorý nie je, znamená výpadok webu s aplikáciou.
+  if (!existsSync(priecinok)) return poziadavka.socket.destroy()
   const cesta = decodeURIComponent(new URL(poziadavka.url, 'http://x').pathname)
   const subor = join(priecinok, normalize(cesta === '/' ? '/index.html' : cesta))
   const h = hlavicky(cesta)

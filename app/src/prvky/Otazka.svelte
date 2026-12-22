@@ -10,7 +10,8 @@
     tlacidlo,
     zavri,
     ano,
-  }: { nadpis: string; text: string; tlacidlo: string; zavri: () => void; ano: () => void } = $props()
+    nie,
+  }: { nadpis: string; text: string; tlacidlo: string; nie?: string; zavri: () => void; ano: () => void } = $props()
 </script>
 
 <Okno {nadpis} {zavri}>
@@ -23,7 +24,7 @@
         ano()
       }}>{tlacidlo}</button
     >
-    <button class="tl tiche" onclick={zavri}>{txt().spolocne.zrusit}</button>
+    <button class="tl tiche" onclick={zavri}>{nie ?? txt().spolocne.zrusit}</button>
   </div>
 </Okno>
 
