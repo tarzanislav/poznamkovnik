@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Zoznam poznámok bez obrazovky: poradie, filter, názov a ukážka textu, zošity.
 
-import { PREDVOLENE_ZOSITY, type Poznamka, type Priestor, type Zosit } from '@poznamkovnik/jadro'
+import { poradieMedzi, PREDVOLENE_ZOSITY, type Poznamka, type Priestor, type Zosit } from '@poznamkovnik/jadro'
 import { normalizuj } from '../../lib/text'
 import type { Texty } from '../../texty/sk'
 
@@ -76,10 +76,10 @@ export function najdiPodlaMena<T extends { readonly nazov: string }>(veci: reado
   return veci.find((v) => normalizuj(v.nazov) === holy)
 }
 
-/** Poradie za posledným zošitom; jadro ho porovnáva ako text. */
+/** Poradie za posledným zošitom. */
 export function poradieNaKoniec(zosity: readonly Pick<Zosit, 'poradie'>[]): string {
   const posledne = zosity.reduce((m, z) => (z.poradie > m ? z.poradie : m), '')
-  return posledne + 'n'
+  return poradieMedzi(posledne || undefined)
 }
 
 /** Koľko dní ostáva v koši (z 30). */

@@ -433,7 +433,7 @@ export const sk = {
     zmazatNadpis: 'Zmazať účet natrvalo?',
     zmazatBody: [
       'Zmažú sa všetky tvoje poznámky a zoznamy v tomto zariadení aj na serveri.',
-      'Na ostatných tvojich zariadeniach sa prestanú odosielať zmeny a aplikácia sa ťa spýta, či ich zmazať aj tam.',
+      'Tvoje ostatné zariadenia sa prestanú spájať so serverom. Poznámky v nich ostanú, kým ich nezmažeš aj tam.',
       'Záchranný kód prestane platiť.',
       'Spoločné veci ostanú ostatným členom rodiny.',
     ],

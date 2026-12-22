@@ -152,7 +152,7 @@
     .novy {
       flex-direction: row;
       width: auto;
-      height: 40px;
+      height: 44px;
       padding: 0 14px 0 10px;
       border-radius: 999px;
       border-width: 1.5px;
