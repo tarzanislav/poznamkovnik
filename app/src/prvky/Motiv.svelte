@@ -1,51 +1,131 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Abstraktné tvary v pozadí vzhľadu Pastel. Vlastná kresba, len ozdoba: čítačka ju nevidí a ťuknutia prepúšťa.
-     Sú to veľké pokojné tvary, aby dávali zmysel, aj keď z nich spoza kariet vidno len kúsok.
-     Farby sú v tokeny.css (--t1 až --t4). Text nad nimi musí ostať čitateľný, stráži to kontrast.test.ts. -->
-<script lang="ts"></script>
+<!-- Kresba v pozadí vzhľadu Pastel: vlastná geometrická kompozícia v duchu abstraktného umenia zo začiatku
+     20. storočia (sústredné kruhy, trojuholníky, šachovnica, oblúky, križujúce sa priamky). Nie je to kópia obrazu.
+     Je to len ozdoba: čítačka ju nevidí, ťuknutia prepúšťa. Karty nad ňou sú priesvitné, aby bola vidno po celej ploche;
+     farby (--t1 až --t5, --linia) sú v tokeny.css a čitateľnosť textu nad nimi stráži kontrast.test.ts. -->
+<script lang="ts">
+  const mriezka = Array.from({ length: 15 }, (_, i) => ({ x: (i % 5) * 17, y: Math.floor(i / 5) * 17, f: ['t2', 't0', 't3', 't0', 't1', 't0', 't4'][i % 7]! }))
+</script>
 
-<svg class="hore netlacit" viewBox="0 0 390 420" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
-  <path class="t4" d="M-20 -20H250C262 40 214 78 158 88C92 100 74 150 18 158C-2 161 -20 154 -20 154Z" />
-  <path class="t1" d="M176 -20H410V214C372 236 330 220 300 184C268 146 236 142 208 104C182 70 170 24 176 -20Z" />
-  <path class="t3" d="M420 122V404C396 400 384 368 356 346C326 322 298 306 304 262C309 224 334 206 354 178C372 152 392 130 420 122Z" />
-  <g class="linky">
-    <path d="M232 -20C230 30 252 70 290 96C330 124 362 128 410 118" />
-    <path d="M252 -20C251 22 270 56 302 78C336 101 366 105 410 97" />
-    <path d="M272 -20C272 14 288 42 314 60C342 79 370 83 410 76" />
-    <path d="M292 -20C293 6 306 28 326 42C348 57 374 61 410 55" />
+{#snippet kruhy(a: string, b: string, c: string)}
+  <circle r="74" class={a} />
+  <circle r="74" class="l" />
+  <circle cx="7" cy="-6" r="51" class={b} />
+  <circle cx="13" cy="-11" r="31" class={c} />
+  <circle cx="13" cy="-11" r="31" class="l" />
+  <circle cx="18" cy="-15" r="11" class="plne" />
+  <circle r="90" class="l tenka" />
+  <circle cx="-83" cy="35" r="8" class="t5" />
+  <circle cx="-83" cy="35" r="8" class="l" />
+{/snippet}
+
+{#snippet trojuholniky()}
+  <path d="M-58 44L4 -62L62 38Z" class="t4" />
+  <path d="M-58 44L4 -62L62 38Z" class="l" />
+  <path d="M-22 58L36 -28L78 62Z" class="t3" />
+  <path d="M-22 58L36 -28L78 62Z" class="l tenka" />
+  <circle cx="4" cy="4" r="13" class="t1" />
+  <circle cx="4" cy="4" r="13" class="l" />
+{/snippet}
+
+{#snippet sachovnica()}
+  <g transform="rotate(-14) skewX(-12)">
+    {#each mriezka as s (`${s.x}-${s.y}`)}<rect x={s.x} y={s.y} width="17" height="17" class={s.f} />{/each}
+    <path d="M0 0H85M0 17H85M0 34H85M0 51H85M0 0V51M17 0V51M34 0V51M51 0V51M68 0V51M85 0V51" class="l tenka" />
   </g>
+{/snippet}
+
+{#snippet obluky()}
+  <path d="M-58 0A58 58 0 0 1 58 0H42A42 42 0 0 0 -42 0Z" class="t2" />
+  <path d="M-42 0A42 42 0 0 1 42 0H27A27 27 0 0 0 -27 0Z" class="t3" />
+  <path d="M-27 0A27 27 0 0 1 27 0H12A12 12 0 0 0 -12 0Z" class="t1" />
+  <path d="M-58 0A58 58 0 0 1 58 0M-27 0A27 27 0 0 1 27 0M-74 0H74" class="l" />
+  <path d="M-66 14H-30M-66 22H-40M-66 30H-48" class="l" />
+{/snippet}
+
+{#snippet luce()}
+  <path d="M0 0L96 -58M0 0L108 -34M0 0L114 -8M0 0L112 18M0 0L102 44" class="l tenka" />
+  <path d="M74 -72A104 104 0 0 1 84 62" class="l" />
+  <path d="M0 -30A30 30 0 0 1 0 30Z" class="t2" />
+  <path d="M0 -30A30 30 0 0 0 0 30Z" class="t4" />
+  <circle r="30" class="l" />
+{/snippet}
+
+{#snippet pilky()}
+  <path d="M-70 0A35 35 0 0 1 0 0Z" class="t1" />
+  <path d="M0 0A35 35 0 0 0 70 0Z" class="t3" />
+  <path d="M-92 0H92M-70 0A35 35 0 0 1 0 0A35 35 0 0 0 70 0" class="l" />
+  <circle cx="4" cy="-46" r="6" class="t5" />
+  <circle cx="4" cy="-46" r="6" class="l" />
+  <circle cx="35" cy="52" r="9" class="t2" />
+  <circle cx="35" cy="52" r="9" class="l" />
+{/snippet}
+
+{#snippet vlnovka()}
+  <path d="M-90 0q15 -26 30 0t30 0t30 0t30 0t30 0t30 0" class="l" />
+  <path d="M-84 24l12 26M-66 24l12 26M-48 24l12 26M-30 24l12 26" class="l" />
+{/snippet}
+
+<svg class="vyska netlacit" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <ellipse cx="40" cy="300" rx="190" ry="170" class="t1 hmla" />
+  <ellipse cx="330" cy="560" rx="190" ry="160" class="t3 hmla" />
+  <path d="M-20 262L410 34M96 -20L372 402M-20 470L410 604M40 870L352 520M-20 96L230 -20" class="l tenka" />
+  <g transform="translate(296 104)">{@render kruhy('t1', 't3', 't2')}</g>
+  <g transform="translate(70 88) scale(.78)">{@render trojuholniky()}</g>
+  <g transform="translate(22 316) scale(1.15)">{@render sachovnica()}</g>
+  <g transform="translate(300 350) rotate(18)">{@render obluky()}</g>
+  <g transform="translate(122 486) rotate(-20)">{@render pilky()}</g>
+  <g transform="translate(320 612) scale(.86)">{@render kruhy('t2', 't4', 't3')}</g>
+  <g transform="translate(40 742) scale(.9)">{@render luce()}</g>
+  <g transform="translate(150 240) rotate(-6) scale(.7)">{@render vlnovka()}</g>
 </svg>
-<svg class="dole netlacit" viewBox="0 0 390 300" preserveAspectRatio="xMinYMax meet" aria-hidden="true" focusable="false">
-  <path class="t2" d="M-20 96C40 84 82 112 96 156C110 200 164 190 206 214C246 236 262 276 258 320H-20Z" />
-  <path class="t1" d="M-20 188C24 184 58 206 72 240C84 270 82 300 78 320H-20Z" />
+
+<svg class="sirka netlacit" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <ellipse cx="160" cy="640" rx="360" ry="260" class="t1 hmla" />
+  <ellipse cx="980" cy="230" rx="380" ry="260" class="t3 hmla" />
+  <path d="M-20 560L1300 60M180 -20L760 820M-20 120L620 820M700 820L1180 -20M560 500L1300 690" class="l tenka" />
+  <g transform="translate(1080 170) scale(1.55)">{@render kruhy('t1', 't3', 't2')}</g>
+  <g transform="translate(96 452) scale(1.05)">{@render trojuholniky()}</g>
+  <g transform="translate(560 60) scale(1.5)">{@render sachovnica()}</g>
+  <g transform="translate(800 330) rotate(18) scale(1.5)">{@render obluky()}</g>
+  <g transform="translate(1000 520) rotate(-20) scale(1.4)">{@render pilky()}</g>
+  <g transform="translate(120 660) scale(1.05)">{@render kruhy('t2', 't4', 't3')}</g>
+  <g transform="translate(700 640) scale(1.3)">{@render luce()}</g>
+  <g transform="translate(400 420) rotate(-8) scale(1.2)">{@render vlnovka()}</g>
+  <g transform="translate(1130 700) rotate(-6) scale(1.2)">{@render vlnovka()}</g>
 </svg>
 
 <style>
   svg {
     position: fixed;
+    inset: 0;
     z-index: -1;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-    width: min(390px, 100vw);
   }
-  .hore {
-    top: 0;
-    right: 0;
+  .sirka { display: none; }
+  @media (min-width: 700px) {
+    .vyska { display: none; }
+    .sirka { display: block; }
   }
-  .dole {
-    bottom: 0;
-    left: 0;
-  }
+  .t0 { fill: none; }
   .t1 { fill: var(--t1); }
   .t2 { fill: var(--t2); }
   .t3 { fill: var(--t3); }
   .t4 { fill: var(--t4); }
-  /* Na širokej obrazovke by ľavý tvar končil rovným rezom uprostred plochy. */
-  @media (min-width: 600px) {
-    .hore .t4 { display: none; }
-  }
-  .linky {
+  .t5 { fill: var(--t5); }
+  .hmla { opacity: 0.6; }
+  .plne { fill: var(--linia); opacity: 0.38; }
+  .l {
     fill: none;
-    stroke: var(--stol);
+    stroke: var(--linia);
     stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: 0.44;
+  }
+  .l.tenka {
+    stroke-width: 1;
+    opacity: 0.26;
   }
 </style>
