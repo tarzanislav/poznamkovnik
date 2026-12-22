@@ -461,7 +461,7 @@ export const ru: Texty = {
     rezim: 'День и ночь',
     rezimy: { auto: 'Авто', den: 'День', noc: 'Ночь' },
     farba: 'Цвет',
-    farby: { salvia: 'Шалфей', 'salvia-tmava': 'Шалфей, ночь темнее', pastel: 'Пастель', vychod: 'Рассвет', 'vychod-kresba': 'Рассвет, рисунок', klasik: 'Чёрно-белый', grafit: 'Графит', slivka: 'Слива' },
+    farby: { salvia: 'Шалфей', 'salvia-tmava': 'Шалфей, ночь темнее', pastel: 'Абстракция', vychod: 'Рассвет', 'vychod-kresba': 'Рассвет, рисунок', klasik: 'Чёрно-белый', grafit: 'Графит', slivka: 'Слива' },
     pismo: 'Размер текста',
     pisma: { bezne: 'Обычный', vacsie: 'Крупнее', najvacsie: 'Самый крупный' },
     jazyk: 'Язык',

@@ -219,11 +219,9 @@
     background:
       radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
       linear-gradient(var(--text), var(--text)) 34px 15px / 42% 6px no-repeat,
-      linear-gradient(var(--obrys), var(--obrys)) 12px 36px / 62% 4px no-repeat,
-      linear-gradient(var(--obrys), var(--obrys)) 12px 47px / 40% 4px no-repeat,
-      radial-gradient(circle at 92% 8%, var(--t1) 30px, transparent 30.5px),
-      radial-gradient(circle at 70% 100%, var(--t2) 22px, transparent 22.5px),
-      radial-gradient(circle at 100% 84%, var(--t3) 20px, transparent 20.5px),
+      linear-gradient(158deg, transparent 56%, var(--text) 56.5% 58%, transparent 58.5%),
+      radial-gradient(circle at 84% 36%, oklch(82% 0.15 80) 4px, oklch(62% 0.22 30) 4.5px 9px, oklch(46% 0.2 263) 9.5px 15px, var(--text) 15.5px 18px, transparent 18.5px),
+      radial-gradient(circle at 24% 104%, oklch(57% 0.14 160) 20px, transparent 20.5px),
       var(--stol);
   }
   .vzorka-vychod {

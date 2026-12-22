@@ -182,55 +182,43 @@
   --zsl: 64%; --zsc: 0.06;
 }
 
-/* Pastel: mätová, zelená, nebeská a levanduľová, bez žltých tónov. Po celej ploche je abstraktná kresba
- * (prvky/Motiv.svelte); text má vždy nepriehľadnú plochu (kresba.css). */
+/* Abstrakcia (kľúč ostal „pastel“): maľovaný obraz na bielom plátne, v noci na tmavom (prvky/Motiv.svelte).
+ * Farebný je obraz, prostredie je preto pokojné: biele karty, kobaltová hlavná farba a nič viac. */
 [data-farba='pastel'] {
-  --h: 195;
-  --c: 0.012;
-  --hz0: 172; --hz1: 298; --hz2: 235; --hz3: 152; --hz4: 340; --hz5: 205; --hz6: 268; --hz7: 195;
+  --h: 265;
+  --c: 0.006;
+  --hz0: 262; --hz1: 28; --hz2: 162; --hz3: 78; --hz4: 300; --hz5: 205; --hz6: 355; --hz7: 265;
   --pole-stol: var(--papier);
   --vnutro: 16px;
-  --r-harok: 22px;
-  --r-ovladac: 16px;
-  --pero: oklch(39% 0.062 205);
-  --pero-silne: oklch(33% 0.056 205);
-  --pero-jemne: oklch(90.5% 0.04 180);
-  --na-pere: oklch(99% 0.008 180);
-  --stol: oklch(92% 0.04 172);
-  --papier: oklch(97% 0.018 178);
-  --papier-2: oklch(93% 0.028 178);
-  --stlacene: oklch(89% 0.036 180);
-  --linka: oklch(86% 0.034 185);
-  --zvyraznene: oklch(87% 0.06 298);
-  --zl: 90%; --zc: 0.05;
-  --zsl: 72%; --zsc: 0.085;
-  --t1: oklch(86% 0.062 235);
-  --t2: oklch(86.5% 0.08 155);
-  --t3: oklch(86.5% 0.056 298);
-  --t4: oklch(88.5% 0.055 195);
-  --t5: oklch(87.5% 0.05 340);
-  --linia: oklch(36% 0.06 225);
+  --r-harok: 18px;
+  --r-ovladac: 14px;
+  --pero: oklch(44% 0.185 263);
+  --pero-silne: oklch(37% 0.165 263);
+  --pero-jemne: oklch(93.4% 0.032 262);
+  --na-pere: oklch(99.5% 0.002 262);
+  --stol: oklch(96.6% 0.005 95);
+  --papier: oklch(100% 0 0);
+  --papier-2: oklch(96.2% 0.006 265);
+  --stlacene: oklch(92.4% 0.01 265);
+  --linka: oklch(91% 0.008 265);
+  --zvyraznene: oklch(90.5% 0.06 262);
+  --zl: 91.5%; --zc: 0.045;
+  --zsl: 62%; --zsc: 0.135;
 }
 [data-rezim='noc'][data-farba='pastel'],
 [data-rezim='noc'] [data-farba='pastel'] {
-  --pero: oklch(86% 0.062 176);
-  --pero-silne: oklch(91% 0.05 176);
-  --pero-jemne: oklch(39% 0.042 190);
-  --na-pere: oklch(24% 0.03 200);
-  --stol: oklch(24.5% 0.026 205);
-  --papier: oklch(28.5% 0.022 205);
-  --papier-2: oklch(33% 0.025 205);
-  --stlacene: oklch(37.5% 0.028 205);
-  --linka: oklch(38% 0.024 205);
-  --zvyraznene: oklch(44% 0.05 298);
-  --zl: 37%; --zc: 0.045;
-  --zsl: 74%; --zsc: 0.075;
-  --t1: oklch(36% 0.055 240);
-  --t2: oklch(36% 0.055 160);
-  --t3: oklch(37% 0.055 298);
-  --t4: oklch(33.5% 0.045 200);
-  --t5: oklch(37% 0.05 340);
-  --linia: oklch(88% 0.04 185);
+  --pero: oklch(80% 0.095 255);
+  --pero-silne: oklch(87% 0.07 255);
+  --pero-jemne: oklch(36% 0.07 262);
+  --na-pere: oklch(21% 0.05 262);
+  --stol: oklch(17.5% 0.025 265);
+  --papier: oklch(23.5% 0.022 268);
+  --papier-2: oklch(28% 0.025 268);
+  --stlacene: oklch(33.5% 0.03 268);
+  --linka: oklch(32% 0.026 268);
+  --zvyraznene: oklch(43% 0.09 262);
+  --zl: 33%; --zc: 0.05;
+  --zsl: 68%; --zsc: 0.13;
 }
 
 /* Východ slnka: ranná obloha od levanduľovej po marhuľovú, slnko nad kopcami. Má dve podoby s rovnakými
@@ -368,22 +356,6 @@
   --chyba-jemne: oklch(38% 0.045 22);
 }
 
-/* Pastel má sýtejšie plochy, preto treba o stupeň výraznejší vedľajší text. */
-[data-rezim='den'] [data-farba][data-farba='pastel'],
-[data-rezim='den'][data-farba='pastel'] {
-  --text: oklch(24% 0.03 215);
-  --text-2: oklch(37% 0.03 215);
-  --text-3: oklch(43% 0.03 215);
-  --obrys: oklch(52% 0.035 210);
-  --chyba: oklch(46% 0.16 20);
-}
-[data-rezim='noc'][data-farba='pastel'],
-[data-rezim='noc'] [data-farba][data-farba='pastel'] {
-  --text-2: oklch(85% 0.02 195);
-  --text-3: oklch(79% 0.024 195);
-  --obrys: oklch(70% 0.03 195);
-  --chyba: oklch(82% 0.09 20);
-}
 /* ─────────── odtiene zošitov, ľudí a štítkov (0–7) ─────────── */
 .f0 { --odtien: var(--hz0); }
 .f1 { --odtien: var(--hz1); }
