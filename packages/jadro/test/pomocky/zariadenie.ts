@@ -155,7 +155,7 @@ export function zosynchronizovane(...z: Zariadenie[]): Promise<void> {
       await dobehni()
       return z.every((x) => x.stavSync.stav === 'synchronizovane' && x.stavSync.caka === 0)
     },
-    `synchronizácia (${z.map((x) => `${x.meno}: ${JSON.stringify(x.stavSync)}`).join('; ')})`,
+    () => `synchronizácia (${z.map((x) => `${x.meno}: ${JSON.stringify(x.stavSync)}`).join('; ')})`,
     180_000,
   )
 }

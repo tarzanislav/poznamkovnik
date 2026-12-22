@@ -5,6 +5,7 @@
 import { dekodujObalku, dekodujSpravuKlienta, dekodujSpravuServera, kodujSpravuServera, naHex, type PlnaObalka } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { describe, expect, test } from 'vitest'
+import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
 import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
@@ -116,6 +117,41 @@ describe('synchronizácia', () => {
     expect((await poznamky(sukromny(b))).filter((x) => x.startsWith('a'))).toHaveLength(200)
     expect((await pockaj(sukromny(a).poznamky.text(doky[0]!))).split('\n')).toHaveLength(74)
   }, 60_000)
+
+  test('zmena počas prípravy dávky synchronizáciu nezacyklí', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x' }))
+    await zosynchronizovane(a, b)
+    // Zmena, ktorú stihla vziať práve pripravovaná dávka: zberný čas ostal, ale poslať už netreba nič.
+    a.jadro.zlozkaSukromneho!.sync.spinavy(p.id, false)
+    expect(a.jadro.zlozkaSukromneho!.sync.stav).toBe('synchronizuje')
+    let kroky = 0
+    const povodna = a.jadro.spravca.vyprazdni.bind(a.jadro.spravca)
+    a.jadro.spravca.vyprazdni = () => (kroky++, povodna())
+    const od = s.ramce.length
+    await posun(10_000)
+    expect(a.stavSync.stav).toBe('synchronizovane')
+    expect(kroky).toBeLessThan(5)
+    expect(s.ramce.length).toBe(od)
+  })
+
+  test('trvalá chyba spracovania nepripája každú sekundu', async () => {
+    const { s, a, b } = await dveZariadenia()
+    a.vypniSiet()
+    await pockaj(sukromny(b).poznamky.vytvor({ nazov: 'x' }))
+    await zosynchronizovane(b)
+    const povodna = a.jadro.spravca.importuj.bind(a.jadro.spravca)
+    a.jadro.spravca.importuj = () => {
+      throw new Chyba('plne')
+    }
+    const od = s.pocetSpojeni.get('A') ?? 0
+    a.zapniSiet()
+    await posun(60_000)
+    expect((s.pocetSpojeni.get('A') ?? 0) - od).toBeLessThan(8)
+    a.jadro.spravca.importuj = povodna
+    await zosynchronizovane(a, b)
+    expect(await poznamky(sukromny(a))).toEqual(['x'])
+  })
 
   test('S8 dokument s vyšším citatel_min sa dá čítať, nie meniť', async () => {
     const { a, b } = await dveZariadenia()

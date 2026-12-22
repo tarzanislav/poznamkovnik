@@ -32,12 +32,12 @@ export async function posun(ms: number, krok = 100): Promise<void> {
 }
 
 /** Posúva čas, kým podmienka neplatí; po `najviac` ms zlyhá. */
-export async function kym(podmienka: () => boolean | Promise<boolean>, co: string, najviac = 60_000): Promise<void> {
+export async function kym(podmienka: () => boolean | Promise<boolean>, co: string | (() => string), najviac = 60_000): Promise<void> {
   for (let i = 0; i <= najviac; i += 100) {
     if (await podmienka()) return
     await posun(100)
   }
-  throw new Error(`Nestalo sa do ${najviac / 1000} s: ${co}`)
+  throw new Error(`Nestalo sa do ${najviac / 1000} s: ${typeof co === 'string' ? co : co()}`)
 }
 
 /** Čaká na `Promise`, ktorý na svoje splnenie potrebuje aj posun času. */

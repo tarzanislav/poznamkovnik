@@ -291,10 +291,8 @@ export class SynchronizaciaPriestoru {
   #koniec(s: Spojenie): void {
     if (this.#spojenie !== s) return
     this.#spojenie = undefined
-    const bolaPripojena = this.#vitaj
     this.#vitaj = false
     clearTimeout(this.#zberny)
-    if (bolaPripojena) this.#pokus = 0
     this.#zrusCakajuce(new Chyba('offline'))
     this.#jePokoj()
     if (this.#stav === 'synchronizuje' || this.#stav === 'synchronizovane') this.#nastavStav(this.#chyba ? 'chyba' : 'offline')
@@ -438,7 +436,6 @@ export class SynchronizaciaPriestoru {
       await this.#ulozRiadok()
     }
     this.#vitaj = true
-    this.#pokus = 0
     this.#serverN = m.clenstvo_n
     for (const x of m.okruhy) this.#serverEpocha.set(x.okruh, x.epocha)
     this.#trebaOdovzdat = (m.chybaju_kluce ?? []).map((x) => ({ clen: x.clen, okruh: x.okruh }))
@@ -797,7 +794,10 @@ export class SynchronizaciaPriestoru {
       this.#docitane.add(m.okruh)
       return
     }
-    if (m.obalky.length > 0) await this.prijimac.prijmi(m.okruh, m.od, m.obalky, { kurzor: m.do, stopa: m.stopa })
+    if (m.obalky.length > 0) {
+      await this.prijimac.prijmi(m.okruh, m.od, m.obalky, { kurzor: m.do, stopa: m.stopa })
+      this.#pokus = 0
+    }
     if (!m.koniec || this.#docitane.has(m.okruh)) return
     this.#docitane.add(m.okruh)
     await this.prijimac.poDocitani(m.okruh)
@@ -896,6 +896,7 @@ export class SynchronizaciaPriestoru {
     }
 
     if (this.#vLete !== undefined) return
+    const cas = this.o.teraz()
     if (!this.#chyba && this.#posielatOd <= this.#casServera()) {
       for (const okruh of this.#mojeOkruhy()) {
         const stavKluca = this.#stavKluca(okruh)
@@ -913,6 +914,14 @@ export class SynchronizaciaPriestoru {
     }
     if (!this.#chyba && this.#posielatOd > this.#casServera()) this.#krokNeskor(this.#posielatOd - this.#casServera() + 1)
     if (!this.#niecoVLete()) s.odpovedala()
+    // Spojenie sa dostalo až do pokoja; pri trvalej chybe spracovania by sa inak pripájalo každú sekundu.
+    if (!this.#chyba) this.#pokus = 0
+    // Čo už malo odísť a neodišlo, sa teraz poslať nedá alebo netreba (zmena odišla v dávke, ktorá sa
+    // práve pripravovala). Keby tu ostalo, budík by zvonil dookola.
+    for (const [dok, od] of [...this.#splatne]) {
+      const r = this.o.spravca.riadok(this.id, dok)
+      if (od <= cas || r === undefined || (!r.spinavy && r.overNahrobok !== true && r.hned_caka !== true)) this.#splatne.delete(dok)
+    }
     if (this.#splatne.size > 0) this.#budik()
     else this.#naposledy = this.o.teraz()
     this.#prepocitajStav()
