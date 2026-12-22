@@ -52,8 +52,8 @@
   button {
     position: relative;
     display: block;
-    width: 96px;
-    height: 112px;
+    width: 6rem;
+    height: 7rem;
     padding: 0;
     border: 0;
     border-radius: 3px 9px 9px 3px;
@@ -80,7 +80,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    height: 60px;
+    height: 3.75rem;
     padding: 6px 7px 4px;
     border-radius: 3px;
     background: #fff;
@@ -89,6 +89,7 @@
   }
   .nazov {
     display: -webkit-box;
+    flex: none;
     overflow: hidden;
     font-size: 0.84rem;
     font-weight: 700;
@@ -140,13 +141,13 @@
     }
     .zosit {
       width: 100%;
-      height: 98px;
+      height: 6.125rem;
     }
     .stitok {
       top: 14px;
       right: 7px;
       left: 16px;
-      height: 56px;
+      height: 3.5rem;
     }
     .novy {
       flex-direction: row;

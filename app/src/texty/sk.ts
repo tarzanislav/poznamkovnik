@@ -349,7 +349,7 @@ export const sk = {
     meno: 'Meno',
     mojeMenoOtazka: 'Ako ťa majú ostatní vidieť?',
     kodNadpis: 'Záchranný kód',
-    kodText: 'Vráti ti poznámky, keď prídeš o všetky zariadenia. Bez neho ich neobnoví nikto.',
+    kodText: 'Keď prídeš o všetky zariadenia, vráti ti všetko, čo sa stihlo odoslať. Bez neho to neobnoví nikto.',
     kodOdlozeny: 'Kód máš odložený.',
     kodNeodlozeny: 'Kód ešte nemáš odložený.',
     kodUkazat: 'Ukázať kód',
