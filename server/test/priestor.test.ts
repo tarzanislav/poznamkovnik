@@ -747,7 +747,7 @@ describe('čítanie', () => {
     await naplnRad(server, r.id, 50_000, 1)
     await server.sql(r.id, "INSERT OR REPLACE INTO meta VALUES('den', ?), ('nahlasene', 250000)", `${Math.floor(Date.now() / DEN)}:250000`)
     await server.uspi(r.id)
-    const pred = (await server.stav()).precitane
+    const { precitane: pred, zapisane } = await server.stav()
     let kurzory: { kurzor: number; stopa: string | null }[] = []
     for (const z of [ludia[1]!.zariadenie(), ludia[2]!.zariadenie()]) {
       const { s: t } = await prihlas(url, z, r.id)
@@ -756,6 +756,9 @@ describe('čítanie', () => {
       kurzory = v
       await t.zavri()
     }
+    // Stráženie čítania nesmie míňať zápisy: pol milióna prečítaných riadkov, len stovky zapísaných.
+    const strazenie = (await server.stav()).zapisane - zapisane
+    expect(strazenie).toBeLessThan(500)
     for (let kolo = 0; kolo < 10; kolo++) {
       await s.posliObalky(0, ...Array.from({ length: 36 }, () => zariadenia[0]!.obalka(r.id)))
       for (const z of zariadenia) {
@@ -767,7 +770,7 @@ describe('čítanie', () => {
       await server.posunHodiny((kolo + 1) * 61_000)
     }
     await server.posunHodiny(0)
-    console.log(`V18: deň plnej rodiny s dvoma úplnými stiahnutiami prečítal ${(await server.stav()).precitane - pred} riadkov z podielu 1 000 000`)
+    console.log(`V18: deň plnej rodiny s dvoma úplnými stiahnutiami prečítal ${(await server.stav()).precitane - pred} riadkov z podielu 1 000 000; dve stiahnutia zapísali ${strazenie}`)
   }, 180_000)
 
   it('V18 poctivý účet s plným súkromným radom stiahne štyri zariadenia v jeden deň', async () => {

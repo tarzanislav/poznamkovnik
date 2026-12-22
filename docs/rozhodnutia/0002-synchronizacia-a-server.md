@@ -200,7 +200,7 @@ Veľkosť radov sa číta z `ctx.storage.sql.databaseSize`, nezapisuje sa pri ka
 
 - `ctx.acceptWebSocket()`; k spojeniu príloha (do 16 kB): Id zariadenia, identita, rola, verejný kľúč zariadenia.
 - Jeden alarm na objekt `Priestor`: najbližšie trvalé zmazanie. Párovacia schránka do úložiska nezapisuje nič (stav drží príloha spojení), preto nestojí zapísané riadky a nemá čo mazať; po 5 minútach nič neprijme ani neprepošle.
-- Trvalé zmazanie dokumentu: `UPDATE zmeny_x SET data = <hlavička obálky> WHERE dok = ? AND druh = 1`. Riadky ostanú (kvôli `por`, `stopa` a hlavičke), náhrobky ostanú celé. Prílohy z `nahrobky.prilohy` sa zmažú z R2.
+- Budík zvoní o polnoci UTC po uplynutí lehoty, teda najviac o deň neskôr. Všetko, čo sa zmazalo v jeden deň, sa zmaže naraz: `UPDATE zmeny_x SET data = <hlavička obálky> WHERE dok IN (…) AND druh = 1` prečíta celý rad, nech je vecí koľkokoľvek (§9). Riadky ostanú (kvôli `por`, `stopa` a hlavičke), náhrobky ostanú celé. Prílohy z `nahrobky.prilohy` sa zmažú z R2.
 
 ### 8.3 Upozornenia pre iPhone (Z35) – odložené na 31. 12.
 
@@ -230,6 +230,8 @@ Strop: **300 účtov** (ľudí). Jednotka všetkých kvót je účet.
 | obálky za minútu na zariadenie | 120 | | `Priestor`, v pamäti |
 | správy hlavného účtu (členstvo, epocha, odovzdanie kľúčov) za minútu na zariadenie | 120 | potom `pomalsie` | `Priestor`, v pamäti |
 | **zapísané riadky jedného priestoru za deň** | súkromný 5 000, rodina 10 000 | jeden účet s jednou rodinou minie najviac pätinu denného rozpočtu; potom `preplnene` do polnoci UTC | `Priestor`, v `meta` |
+| **prečítané riadky jedného priestoru za deň** | súkromný 300 000, rodina 1 000 000 | niekoľko úplných stiahnutí plného radu; potom sa sťahovanie odloží (`preplnene`) do polnoci UTC, krátky koniec radu a kľúče majú rezervu 20 000 | `Priestor`, v prílohe spojenia a v `meta` |
+| **prečítané riadky za deň** | 4 000 000 z 5 000 000 (premenná `CITANIE_MAX`) | po dosiahnutí server do polnoci UTC odkladá veľké sťahovanie všetkým; zápisy idú ďalej | `brana` + `Priestor` (nižšie) |
 | náhrobky nad plnou kvótou | 500 kB na priestor spolu | tisíce zmazaných vecí; potom `plny` | `Priestor` |
 | balíky kľúčov | členovia × epochy | platný balík sa druhý raz nezapisuje | `Priestor` |
 | neprihlásené spojenia jedného priestoru | 32 | nové vytlačí najstaršie čakajúce; prihlásených (najviac 100) sa to netýka | `Priestor` |
@@ -243,6 +245,26 @@ Strop: **300 účtov** (ľudí). Jednotka všetkých kvót je účet.
 - `Priestor` hlási objektu `brana` zmenu veľkosti po každom celom 1 MB. Spoločné zariadenie sa ako účet nepočíta.
 - **Denný počet zapísaných riadkov (O2):** počítadlo len v pamäti nestačí, lebo objekt sa po 10 sekundách ticha uspí a pri bežnom písaní by k hláseniu nikdy nedošlo (overené v miestnom workerd). `Priestor` preto počet neohlásených riadkov odvodí z `por` (najvyššie poradia oboch radov) a z počítadla ostatných riadkov `ine` v `meta`, ktoré zapíše pri každom náhrobku a zmene v rodine; v pamäti ostávajú len riadky z prihlásenia a hlásení. Keď počet dosiahne 200, a pri zatvorení posledného spojenia už od 50, zavolá `brana.pripocitaj(n)`. `brana` drží jeden riadok `(deň UTC, súčet)` a v odpovedi vráti `{ stop: áno/nie, do }`; `stop` platí od 80 000. `Priestor` si `stop` zapíše do `meta` (jeden riadok) a do času `do` na zmeny odpovedá `preplnene { skus_po: do }`. Od zastavenia prijme ešte najviac 200 riadkov náhrobkov a ďalších 200 riadkov správy rodiny (členstvo, kľúče), potom odmieta aj tie. Druhá rezerva je oddelená, aby odobratie člena nezablokoval ten, kto prvú minul. Zablokovanie strateného zariadenia a zmazanie účtu prejdú vždy. Jedno hlásenie stojí dva zapísané riadky, teda réžia najviac 4 %.
 - Počet je **zámerne približný**: hlásenie mešká najviac o 199 obálok na priestor a ostatné riadky sa pri uspaní stratia, preto je hranica 80 000 a nie 100 000. Hranica je premenná `RIADKY_MAX`; platí rovnako v bezplatnom aj platenom pláne. Poslednou poistkou je denný limit bezplatného plánu, po ktorom požiadavky zlyhajú a nič sa neúčtuje (0004). **Počet požiadaviek tento rozpočet nechráni**: požiadavka sa počíta, aj keď ju Worker odmietne, a na adrese `workers.dev` ju pred Workerom nezastaví nič.
+- **Koľko riadkov prečíta ktorá správa** (merané 23. 12. 2026 v miestnom workerd cez `rowsRead`; rodina so 6 členmi, rad 20 000 obálok v každom okruhu, 300 náhrobkov). Rozdiel v pravom stĺpci je oprava prechodov celej tabuľky:
+
+  | Správa | Pred opravou | Teraz |
+  | --- | --- | --- |
+  | `ping` | 0 | 0 |
+  | prebudenie uspaného objektu | 16 | 16 |
+  | `ahoj` | 313 | 13; prvé prihlásenie zariadenia za deň navyše raz všetky náhrobky |
+  | `zaloz` súkromného priestoru | 16 | 16 |
+  | `daj` na konci radu | 5 | 5 |
+  | `daj`, plná dávka | 2 003 | 2 003 |
+  | `posli`, 1 zmena / 100 zmien | 9 / 108 | 9 / 108 |
+  | `posli`, 50 náhrobkov | 16 385 | 60 (po uspatí objektu o jeden riadok viac) |
+  | `posli`, 20 okamžitých zmazaní | 400 238 | 20 069 |
+  | `daj_kluce` / `epocha` | 2 / 4 | 2 / 4 |
+  | budík trvalého zmazania | 2 015 773 na 100 vecí | 21 601 na 350 vecí |
+
+  Najväčší spotrebiteľ teda nebolo sťahovanie, ale trvalé zmazanie: každá vec prečítala celý rad. Index na `dok` by stál zapísaný riadok pri každej obálke, preto sa rad prečíta raz pre všetky veci naraz a budík zvoní raz za deň (§8.2).
+- **Denný podiel čítania:** plný rad má najviac asi 21 000 riadkov na 5 MB (najmenšia nameraná obálka je 239 B), v rodine šiestich ľudí teda 250 000. Skúška V18 s takouto rodinou, 16 zariadeniami a dvoma úplnými stiahnutiami v jeden deň minula 536 000 z 1 000 000 riadkov. Kto má v rade všetko, dostane odpoveď vždy; komu chýba najviac 500 riadkov, ten čerpá aj z rezervy. Slučka jedného zariadenia tak nezastaví ostatných v rodine, len ďalšie veľké sťahovanie. Nad podielom sa odloží aj okamžité zmazanie (`hned`), lebo číta celý rad.
+- **Počítadlo čítania takmer nezapisuje.** Po každej správe prejde do prílohy spojenia, ktorá uspatie prežije a nestojí zápis; do `meta` sa zapíše po 2 000 riadkoch, pri zatvorení spojenia už od 200. Bráne sa hlási po 10 000 uložených (spolu s hlásením zápisov už od 1 000). Úplné stiahnutie 250 000 riadkov tak stojí asi 150 zapísaných v priestore (merané) a do 50 v bráne (výpočet). Stratiť sa môže najviac to, čo prečíta krátke spojenie pod 200 riadkov a pokusy neprihlásených. Aj toto počítadlo je zámerne približné: o zastavení celej služby sa priestor dozvie až pri svojom ďalšom hlásení.
+- **Odhad bežného dňa** (výpočet z tabuľky, nie meranie v prevádzke): 40 otvorení po 35 riadkov a 60 odoslaní po 25 je asi 3 000 riadkov na účet, pri 300 účtoch okolo milióna, teda pätina limitu. Rodina s plným radom, ktorej všetky zariadenia prečítajú rad odznova v ten istý deň (server vrátený v čase, §11), podiel prekročí a dočíta ho v ďalších dňoch.
 - Prílohy v koši sa do kvóty počítajú. **Pri plnej kvóte server ďalej prijíma náhrobky**, spolu do 500 kB; veľkosť radu tak kvótu prekročí len o túto rezervu. Reťaz členstva a kľúče plná kvóta nezastaví: po odobratí člena kvóta klesne a práve vtedy treba nový kľúč. Miesto príloh sa po trvalom zmazaní uvoľní. **Miesto v rade zmien sa zmazaním malých dokumentov neuvoľní** (kontrola namerala: po vyprázdnení obálok do 4 kB sa veľkosť databázy nezmenila); pri plnej kvóte zmien preto aplikácia neradí mazať poznámky, ale ukáže „Napíšte autorovi“. Skutočné riešenie je zhutňovanie (§6).
 - **Strop účtov (`UCTY_MAX`):** `brana` drží zoznam priestorov s dňom posledného hlásenia. Priestor, do ktorého nikto nič nezapísal, prestane miesto zaberať po dvoch dňoch, opustený po 90 dňoch; jeho údaje sa **nemažú** a po návrate funguje ďalej (aj cez záchranný kód). Strop je preto mäkký: ak sa vráti veľa ľudí naraz, živých účtov môže byť viac než 300. Čo robiť, keď je plno, je v `docs/prevadzka/plny-server.md`.
 - Limit obálok za minútu vracia `pomalsie { skus_po }`; klient počká a pokračuje (zlúčenie účtu s 300 poznámkami potrvá niekoľko minút).
