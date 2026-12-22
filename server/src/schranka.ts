@@ -6,7 +6,7 @@
 //   brana        počítadlá a stropy celej služby (0002 §9)
 import { DurableObject } from 'cloudflare:workers'
 import {
-  type Bajty, CASY, dekodujPrepisZachrany, type DruhPriestoruNaSieti, LIMITY, naHex, PING, PONG, PREDPONA_ZACHRANY, rovnakeBajty,
+  type Bajty, CASY, dekodujPrepisZachrany, type DruhPriestoruNaSieti, type IdHex, LIMITY, naHex, PING, PONG, PREDPONA_ZACHRANY, rovnakeBajty,
   SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, textNaBajty, textZachranaPrepis, ZATVORENIE,
 } from '@poznamkovnik/protokol'
 import { denUtc, najblizsiaPolnoc, teraz } from './hodiny'
@@ -25,6 +25,14 @@ export type OdpovedZalohy = 'hotovo' | 'nespravne' | 'bez_prava' | 'stare' | 'pl
 
 /** Strop objemu všetkých radov spolu v MB: 4,5 GB z 5 GB bezplatného plánu. */
 const VELKOST_MAX_MB = 4_500
+/**
+ * Do stropu účtov sa ráta priestor, z ktorého sa za posledných 90 dní písalo; čerstvo založený len dnes a
+ * zajtra. Prázdne ani opustené priestory tak nikomu miesto natrvalo nezaberú. Nič sa pritom nemaže.
+ */
+const ZIVY_DNI = 90
+const NOVY_DNI = 2
+/** Ako často sa pri živom priestore obnoví deň; častejší zápis by míňal riadky. */
+const OBNOV_PO_DNOCH = 30
 const ZALOHY_ADRESA_MAX = 20
 
 export class Schranka extends DurableObject<Prostredie> {
@@ -141,14 +149,25 @@ export class Schranka extends DurableObject<Prostredie> {
   // ───────────── Brána: počítadlá celej služby ─────────────
 
   /** Založenie priestoru: strop účtov, celkový objem a počet z jednej adresy za deň. */
-  async novyPriestor(druh: DruhPriestoruNaSieti, adresa: string): Promise<OdpovedBrany> {
+  async novyPriestor(priestor: IdHex, druh: DruhPriestoruNaSieti, adresa: string): Promise<OdpovedBrany> {
     this.tabulkyBrany()
     const strop = nastavenie(this.env.UCTY_MAX, 300)
-    if (this.pocitadlo(druh) >= strop || this.pocitadlo('velkost_mb') >= VELKOST_MAX_MB) return { ok: false, kod: 'plny' }
+    if (this.zivych(druh) >= strop || this.pocitadlo('velkost_mb') >= VELKOST_MAX_MB) return { ok: false, kod: 'plny' }
     const smie = await this.zAdresy(`p|${adresa}`, nastavenie(this.env.PRIESTORY_ADRESA_MAX, 5))
     if (!smie.ok) return smie
-    this.zvys(druh, 1)
+    const { sql } = this.ctx.storage
+    const den = denUtc(teraz())
+    sql.exec('DELETE FROM priestory WHERE pisalo = 0 AND den <= ?', den - NOVY_DNI)
+    // Založenie znova po strate servera nesmie z priestoru, z ktorého sa píše, urobiť nový.
+    sql.exec('INSERT INTO priestory VALUES(?, ?, ?, 0) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den', priestor, druh, den)
     return { ok: true }
+  }
+
+  private zivych(druh: DruhPriestoruNaSieti): number {
+    const den = denUtc(teraz())
+    return this.ctx.storage.sql.exec<{ pocet: number }>(
+      'SELECT count(*) AS pocet FROM priestory WHERE druh = ? AND den > CASE pisalo WHEN 1 THEN ? ELSE ? END', druh, den - ZIVY_DNI, den - NOVY_DNI,
+    ).one().pocet
   }
 
   async novaZaloha(adresa: string): Promise<OdpovedBrany> {
@@ -156,9 +175,9 @@ export class Schranka extends DurableObject<Prostredie> {
     return this.zAdresy(`z|${adresa}`, ZALOHY_ADRESA_MAX)
   }
 
-  zmazanyPriestor(druh: DruhPriestoruNaSieti, velkostMb: number): void {
+  zmazanyPriestor(priestor: IdHex, velkostMb: number): void {
     this.tabulkyBrany()
-    this.zvys(druh, -1)
+    this.ctx.storage.sql.exec('DELETE FROM priestory WHERE id = ?', priestor)
     if (velkostMb !== 0) this.zvys('velkost_mb', -velkostMb)
   }
 
@@ -167,11 +186,15 @@ export class Schranka extends DurableObject<Prostredie> {
     this.zvys('velkost_mb', oMb)
   }
 
-  /** Denný rozpočet zapísaných riadkov (0002 §9). Jedno hlásenie stojí jeden riadok. */
-  pripocitaj(riadkov: number): { readonly stop: boolean; readonly do: number } {
+  /** Denný rozpočet zapísaných riadkov (0002 §9). Jedno hlásenie stojí jeden riadok, raz za mesiac dva. */
+  pripocitaj(priestor: IdHex, druh: DruhPriestoruNaSieti, riadkov: number): { readonly stop: boolean; readonly do: number } {
     this.tabulkyBrany()
     const cas = teraz()
     const den = denUtc(cas)
+    this.ctx.storage.sql.exec(
+      'INSERT INTO priestory VALUES(?, ?, ?, 1) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den, pisalo = 1 WHERE pisalo = 0 OR den <= ?',
+      priestor, druh, den, den - OBNOV_PO_DNOCH,
+    )
     const r = this.riadok('riadky')
     // Aj toto hlásenie je zapísaný riadok.
     const sucet = (r?.den === den ? r.hodnota : 0) + riadkov + 1
@@ -206,6 +229,8 @@ export class Schranka extends DurableObject<Prostredie> {
     sql.exec('CREATE TABLE pocitadla(k TEXT PRIMARY KEY, den INTEGER NOT NULL, hodnota INTEGER NOT NULL) WITHOUT ROWID')
     sql.exec('CREATE TABLE adresy(odtlacok BLOB PRIMARY KEY, pocet INTEGER NOT NULL) WITHOUT ROWID')
     sql.exec('CREATE TABLE sol(id INTEGER PRIMARY KEY, den INTEGER NOT NULL, sol TEXT NOT NULL)')
+    // `den`: kedy sa priestor naposledy ohlásil; `pisalo`: či sa doň už niečo zapísalo.
+    sql.exec('CREATE TABLE priestory(id TEXT PRIMARY KEY, druh TEXT NOT NULL, den INTEGER NOT NULL, pisalo INTEGER NOT NULL) WITHOUT ROWID')
   }
   private riadok(k: string): { den: number; hodnota: number } | undefined {
     return this.ctx.storage.sql.exec<{ den: number; hodnota: number }>('SELECT den, hodnota FROM pocitadla WHERE k = ?', k).toArray()[0]
