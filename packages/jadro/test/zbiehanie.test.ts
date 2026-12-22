@@ -179,6 +179,7 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
   s.limitZaMinutu = Infinity
   zlaSiet(s, n)
   const chyby: unknown[] = []
+  const mrtve = new WeakSet<object>()
   for (let i = 0; i < OPERACII * kolko; i++) {
     const x = z[i % kolko]!
     const p = kolko === 4 && n.ano(0.8) ? rodinny(x) : sukromny(x)
@@ -186,7 +187,7 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
     const { jadro } = x
     void operacia(x, p, n, m, p !== x.jadro.sukromny).catch((e: unknown) => {
       // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
-      if (x.jadro !== jadro) return
+      if (mrtve.has(jadro)) return
       // Záznam mohlo medzitým zmazať iné zariadenie; človek by uvidel hlášku a nič by sa nestalo.
       if (!(e instanceof Chyba && e.kod === 'nenajdene')) chyby.push(e)
     })
@@ -199,6 +200,7 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
     if (n.ano(0.001)) {
       await pockaj(x.jadro.spravca.vyprazdni())
       await dobehni()
+      mrtve.add(x.jadro)
       x.zabi()
       await x.znova()
     }

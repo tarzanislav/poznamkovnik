@@ -906,6 +906,8 @@ def skuska_h(s: Skuska) -> None:
     otec.ma_poznamku("Otcova vlastná")
     otec.chod("nakupy")
     s.over("Tajné prekvapenie" not in otec.text(), "ani ju nevidí")
+    otec.vsetko_odoslane()
+    s.ok("aplikácia mu netvrdí, že je bez internetu; jeho vlastné veci sú odoslané")
     otec.zatvor()
     otec.otvor()
     otec.ma_poznamku("Otcova vlastná")

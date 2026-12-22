@@ -836,8 +836,9 @@ export class JadroImpl implements Jadro {
     // Najprv kľúče: aj keby mazanie databázy prerušil pád, k účtu sa už nikto nedostane.
     await vyprazdniUschovu(this.#v.p.uschova)
     await this.#db.zmazVsetko()
-    if (u !== undefined) this.#udalost(u)
+    // Až po uvoľnení zámku: obal po udalosti otvára jadro znova a nesmie dostať `uz_otvorene`.
     await this.zatvor()
+    if (u !== undefined) this.#udalost(u)
   }
 
   // ───────── Nastavenia ─────────
@@ -1017,8 +1018,8 @@ export class JadroImpl implements Jadro {
 
   /** Po pripojení k inému účtu: toto jadro končí, obal otvorí nové. */
   async ukonciPoZmeneUctu(): Promise<void> {
-    this.#udalost({ druh: 'ucet_zmeneny' })
     await this.zatvor()
+    this.#udalost({ druh: 'ucet_zmeneny' })
   }
 
   spusti(): this {

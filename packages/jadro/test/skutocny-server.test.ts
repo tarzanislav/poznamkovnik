@@ -129,7 +129,8 @@ describe('jadro a skutočný Worker', () => {
     expect(await poznamky(sukromny(b))).toEqual(['nová', 'od dieťaťa'])
     await zosynchronizovane(a, t)
     await kym(async () => (await epocha(r, 0)) === 2, 'výmena po odchode')
-    expect(a.jadro.zlozkaRodiny!.stav!.najvyssiaEpocha(0)).toBe(2)
+    // Svoj nový kľúč si hlavný účet vyzdvihne zo servera, až keď ho ten prijal.
+    await kym(() => a.jadro.zlozkaRodiny!.stav!.najvyssiaEpocha(0) === 2, 'nový kľúč hlavného účtu')
     for (const z of [a, b, t]) expect(z.udalost('podozrivy_server')).toEqual([])
   })
 
@@ -311,7 +312,9 @@ describe('jadro a skutočný Worker', () => {
     await sparuj(a, c)
     await zosynchronizovane(a, b, c)
     await pockaj(a.jadro.ucet.zablokujZariadenie(c.jadro.toto.kluce.id))
-    await kym(() => c.uschova.obsah.size === 0, 'vymazanie zablokovaného')
+    // Udalosť príde, až keď sa dá zariadenie otvoriť znova.
+    await kym(() => c.udalost('zablokovane').length === 1, 'vymazanie zablokovaného')
+    expect(c.uschova.obsah.size).toBe(0)
     expect((await pockaj(c.otvor())).stav).toBe('prazdne')
     siet.vypni('B')
     await pockaj(a.jadro.ucet.zmazUcet())
