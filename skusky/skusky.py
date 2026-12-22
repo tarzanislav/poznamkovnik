@@ -1168,8 +1168,36 @@ def skuska_l(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# ───────── m) Prvé otvorenie na pomalej sieti ─────────
+
+
+def skuska_m(s: Skuska) -> None:
+    """Rýchlosť prvého otvorenia; sieť spomaľuje sám prehliadač."""
+    for nazov, kbit, oneskorenie in (("bežné mobilné dáta, 9 Mbit/s", 9000, 60), ("slabý signál, 1,6 Mbit/s", 1600, 150)):
+        z = s.nove(f"telefon{kbit}")
+        z.otvor("/licencie.txt")
+        cdp = z.ctx.new_cdp_session(z.s)
+        cdp.send("Network.enable")
+        cdp.send("Network.clearBrowserCache")
+        cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": oneskorenie, "downloadThroughput": kbit * 125, "uploadThroughput": kbit * 60})
+        t = time.monotonic()
+        z.s.goto("http://localhost:4873/", wait_until="commit")
+        z.tl("Začať písať").wait_for()
+        s.zmeraj(f"{nazov}: prvá obrazovka", time.monotonic() - t)
+        z.tl("Začať písať").click()
+        z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for(timeout=60_000)
+        s.zmeraj(f"{nazov}: dá sa písať (človek ťukne hneď)", time.monotonic() - t)
+        z.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+        s.zmeraj(f"{nazov}: pripravené aj na otvorenie bez internetu", time.monotonic() - t)
+        z.s.reload(wait_until="commit")
+        t = time.monotonic()
+        z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
+        s.zmeraj(f"{nazov}: ďalšie otvorenie", time.monotonic() - t)
+        z.zatvor()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_c, skuska_d, skuska_e, skuska_e2, skuska_f, skuska_f2, skuska_g, skuska_h, skuska_i, skuska_j, skuska_k, skuska_l,
+    skuska_a, skuska_b, skuska_b2, skuska_c, skuska_d, skuska_e, skuska_e2, skuska_f, skuska_f2, skuska_g, skuska_h, skuska_i, skuska_j, skuska_k, skuska_l, skuska_m,
 )}
 ZOSTAVA = Path()
 

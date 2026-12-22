@@ -13,6 +13,7 @@ import { createServer as httpServer } from 'node:http'
 import { registerHooks } from 'node:module'
 import { connect, createServer as tcpServer } from 'node:net'
 import { extname, join, normalize } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 // Skúšobný server je v TypeScripte s cestami bez prípony; Node ju potrebuje doplniť.
 registerHooks({
@@ -56,7 +57,11 @@ const web = httpServer((poziadavka, odpoved) => {
   const subor = join(priecinok, normalize(cesta === '/' ? '/index.html' : cesta))
   const h = hlavicky(cesta)
   if (cesta === '/_headers' || !subor.startsWith(priecinok) || !statSync(subor, { throwIfNoEntry: false })?.isFile()) return odpoved.writeHead(404, h).end()
-  odpoved.writeHead(200, { ...h, 'content-type': DRUHY[extname(subor)] ?? 'application/octet-stream' }).end(readFileSync(subor))
+  // Cloudflare text a WebAssembly posiela stlačené; bez toho by meranie na pomalej sieti klamalo.
+  const stlac = !/\.(png|woff2)$/.test(subor) && /\bgzip\b/.test(poziadavka.headers['accept-encoding'] ?? '')
+  odpoved
+    .writeHead(200, { ...h, 'content-type': DRUHY[extname(subor)] ?? 'application/octet-stream', ...(stlac ? { 'content-encoding': 'gzip', vary: 'accept-encoding' } : {}) })
+    .end(stlac ? gzipSync(readFileSync(subor)) : readFileSync(subor))
 }).listen(WEB, '127.0.0.1')
 
 // ───────────── Server a sieť medzi ním a zariadeniami ─────────────

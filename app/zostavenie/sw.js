@@ -10,10 +10,12 @@ const VERZIA = '__VERZIA_SW__'
 const SUBORY = __SUBORY_SW__
 const PREDPONA = 'poznamkovnik-'
 const ZASOBAREN = PREDPONA + VERZIA
+/** Súbory s odtlačkom v názve sa nikdy nemenia; čo už prehliadač stiahol, sa nesťahuje druhý raz. */
+const JE_NEMENNY = /^\/assets\//
 
 self.addEventListener('install', (udalost) => {
   udalost.waitUntil(
-    caches.open(ZASOBAREN).then((z) => z.addAll(SUBORY.map((s) => new Request(s, { cache: 'reload' })))),
+    caches.open(ZASOBAREN).then((z) => z.addAll(SUBORY.map((s) => new Request(s, { cache: JE_NEMENNY.test(s) ? 'default' : 'reload' })))),
   )
 })
 
