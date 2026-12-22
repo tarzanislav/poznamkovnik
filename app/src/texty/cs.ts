@@ -412,7 +412,7 @@ export const cs: Texty = {
     synchronizuje: 'Odesílá se…',
     offline: 'Bez internetu, všechno je v zařízení',
     caka: (n) => `${sPoctom(n, 'změna', 'změny', 'změn')} ${tvar(n, 'čeká', 'čekají', 'čeká')} na odeslání`,
-    pozastavene: (cas) => `Dnes je server plný. Změny jsou v zařízení a odešlou se v noci po ${cas}.`,
+    pozastavene: (cas) => `Dnes je server plný. Změny jsou v zařízení a odešlou se v noci po ${cas}. Pokud tu něco chybí, stáhne se také tehdy.`,
     pozastaveneKratko: 'Server je dnes plný',
     staraVerzia: 'Aktualizuj aplikaci, potom se změny odešlou. Zatím jsou v zařízení.',
     staraVerziaKratko: 'Je potřeba aktualizovat',

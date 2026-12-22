@@ -37,6 +37,7 @@
     "POVODY_NAVYSE": "http://localhost:5173",
     "UCTY_MAX": "300",
     "RIADKY_MAX": "80000",
+    "CITANIE_MAX": "4000000",
     "PRIESTORY_ADRESA_MAX": "20"
   }
 }

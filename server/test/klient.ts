@@ -131,13 +131,17 @@ export class Spojenie {
   }
 
   /** Najbližšia ešte neprečítaná správa daného typu; ostatné ostávajú v poradí. */
-  async cakaj<T extends SpravaServera['typ']>(typ: T, ms = 5_000): Promise<S<T>> {
+  cakaj<T extends SpravaServera['typ']>(typ: T, ms?: number): Promise<S<T>> {
+    return this.jednaZ([typ], ms)
+  }
+  /** Prvá správa niektorého z typov; dve súbežné `cakaj` by si správy brali navzájom. */
+  async jednaZ<T extends SpravaServera['typ']>(typy: readonly T[], ms = 5_000): Promise<S<T>> {
     const koniec = Date.now() + ms
     for (;;) {
-      const i = this.prijate.findIndex((s) => s.typ === typ)
+      const i = this.prijate.findIndex((s) => (typy as readonly string[]).includes(s.typ))
       if (i >= 0) return this.prijate.splice(i, 1)[0] as S<T>
       const zostava = koniec - Date.now()
-      if (zostava <= 0) throw new Error(`správa ${typ} neprišla; čakajú: ${this.prijate.map((s) => (s.typ === 'chyba' ? `chyba ${s.kod}` : s.typ)).join(', ')}`)
+      if (zostava <= 0) throw new Error(`správa ${typy.join(', ')} neprišla; čakajú: ${this.prijate.map((s) => (s.typ === 'chyba' ? `chyba ${s.kod}` : s.typ)).join(', ')}`)
       await new Promise<void>((ok) => {
         const t = setTimeout(ok, zostava)
         this.cakaju.push(() => { clearTimeout(t); ok() })
