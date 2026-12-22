@@ -108,6 +108,16 @@ console.log(`            storage.persist() = ${zaklad.trvale}, WebView ${zaklad.
 const chybyKonzoly = s.konzola.filter((r) => !/net::ERR_|WebSocket connection/.test(r))
 over(chybyKonzoly.length === 0, `konzola bez chýb ${JSON.stringify(chybyKonzoly)}`)
 
+// ── prvé spustenie: účet so skutočným jadrom a kľúčmi v Keystore ──
+/** Hlavná obrazovka, teda otvorený účet. Prvé spustenie má namiesto nej uvítanie. */
+const maUcet = () => skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector('.appka')`))) throw new Error('účet sa neotvoril') }, 40).then(() => true, () => false)
+over(await s.vyhodnot(`!document.querySelector('.appka') && !!document.querySelector('button.hlavne.velke')`), 'čistá inštalácia ukáže uvítanie')
+await s.vyhodnot(`(document.querySelector('button.hlavne.velke').click(), true)`)
+over(await maUcet(), 'nový účet vznikol')
+const ulozene = shell(`run-as ${ID} ls no_backup/uschova`).split(/\s+/).filter(Boolean)
+over(ulozene.includes('zariadenie.bin') && ulozene.includes('zachranny-kod.bin'), `kľúče účtu sú v úschove (${ulozene.join(', ')})`)
+snimka('1a-ucet')
+
 // ── úschova ──
 const TAJNE = 'VGFqbmUtdWRhamUtc2t1c2t5LTEyMzQ1Njc4OTA='
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === undefined, 'neuložené tajomstvo je prázdne')
@@ -196,6 +206,7 @@ s.zavri()
 shell(`am force-stop ${ID}`)
 spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', ZDIELANE)
 s = await pripoj()
+over(await maUcet(), 'účet sa po reštarte otvoril z úschovy')
 over(await prislo(), 'zdieľaný text prišiel pri studenom štarte')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo reštart')
 over((await s.vyhodnot(`new Promise((h) => { const o = indexedDB.open('skuska-obalu', 1)
@@ -269,12 +280,18 @@ spusti()
 s = await pripoj()
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo aktualizáciu')
 over((await s.vyhodnot('location.origin')) === 'https://tauri.localhost' && (await s.vyhodnot(`indexedDB.databases().then((d) => d.some((x) => x.name === 'skuska-obalu'))`)), 'dáta prežili aktualizáciu')
+over(await maUcet(), 'účet sa po aktualizácii otvoril')
 s.zavri()
 
 const zaznam = adb('logcat', '-d')
 writeFileSync(join(snimky, 'logcat.txt'), zaznam.split('\n').filter((r) => /poznamkovnik|Tauri|chromium|AndroidRuntime/i.test(r)).join('\n'))
 over(!zaznam.includes(TAJNE.slice(0, 20)) && !zaznam.includes('Tajne-udaje'), 'tajomstvo nie je v záznamoch telefónu')
-over(!zaznam.includes('FATAL EXCEPTION'), 'bez pádu')
+// Emulátor občas zhodí vlastnú súčasť systému. Tú len vypíšeme, chybou je pád Poznámkovníka.
+const pady = zaznam.split(/(?=^.*FATAL EXCEPTION)/m).slice(1).map((p) => p.split('\n').slice(0, 14).join('\n'))
+const cudzie = pady.filter((p) => !p.includes(`Process: ${ID}`))
+if (cudzie.length) console.log(`            pád inej aplikácie: ${cudzie.map((p) => p.match(/Process: (\S+)/)?.[1] ?? p).join(', ')}`)
+const nase = pady.filter((p) => p.includes(`Process: ${ID}`))
+over(nase.length === 0 && !/Fatal signal .*kovnik\.skuska\)|>>> app\.poznamkovnik\.skuska <<</.test(zaznam), `bez pádu ${nase.join('\n')}`)
 
 console.log(chyby ? `\n${chyby} chýb` : '\nVšetko prešlo')
 process.exit(chyby ? 1 : 0)
