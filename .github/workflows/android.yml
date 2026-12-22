@@ -169,7 +169,7 @@ jobs:
           nohup emulator -avd skuska -no-window -no-audio -no-boot-anim -no-snapshot -camera-back emulated -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.txt" 2>&1 &
           timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
             { tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1; }
-          adb shell 'input keyevent 82; settings put global window_animation_scale 0; settings put global transition_animation_scale 0'
+          adb shell 'input keyevent 82; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global hide_error_dialogs 1'
 
       - name: Skúška
         run: |

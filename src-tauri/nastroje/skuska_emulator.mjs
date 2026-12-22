@@ -104,7 +104,9 @@ console.log(zaklad)
 over(zaklad.povod === 'https://tauri.localhost', `pôvod ${zaklad.povod}`)
 over(zaklad.bezpecny && zaklad.zamky && zaklad.wasm, 'bezpečný kontext, navigator.locks, WebAssembly')
 console.log(`            storage.persist() = ${zaklad.trvale}, WebView ${zaklad.webview}`)
-over(s.konzola.length === 0, `konzola bez chýb ${JSON.stringify(s.konzola)}`)
+// Server synchronizácie skúška nemá, nedostupná adresa preto nie je chyba obalu.
+const chybyKonzoly = s.konzola.filter((r) => !/net::ERR_|WebSocket connection/.test(r))
+over(chybyKonzoly.length === 0, `konzola bez chýb ${JSON.stringify(chybyKonzoly)}`)
 
 // ── úschova ──
 const TAJNE = 'VGFqbmUtdWRhamUtc2t1c2t5LTEyMzQ1Njc4OTA='
@@ -125,13 +127,17 @@ over(info?.zariadenie && info.verzia.endsWith('-skuska'), `informácie ${JSON.st
 over(JSON.stringify((await s.volaj('plugin:obal|aktualizacia_zisti')).ok) === '{}', 'skúšobná zostava sa neaktualizuje')
 
 // ── tlačidlo späť ──
+// Čerstvo spustený emulátor vie ukázať cez aplikáciu vlastné okno („Systém neodpovedá“); čakáme na svoje.
+const okno = () => shell('dumpsys window').match(/mCurrentFocus=.*/)?.[0] ?? ''
+const naseOkno = () => skusaj(async () => { if (!okno().includes(ID)) throw new Error(`navrchu je ${okno()}`) }, 60)
+await naseOkno()
 // WebView preskakuje kroky histórie, ktoré vznikli bez dotyku človeka; vyhodnot() preto dotyk hlási.
 await s.vyhodnot(`(history.pushState({ skuska: 1 }, ''), true)`)
 await pockaj(500)
 shell('input keyevent 4')
 await pockaj(1500)
 const popredie = () => shell('dumpsys activity activities').match(/ResumedActivity:? .*/)?.[0] ?? ''
-const spat = { stav: await s.vyhodnot('JSON.stringify(history.state)'), popredie: popredie() }
+const spat = { okno: okno(), stav: await s.vyhodnot('JSON.stringify(history.state)'), popredie: popredie() }
 over(!spat.stav?.includes('skuska') && spat.popredie.includes(ID), `späť sa vráti v histórii a aplikáciu nezavrie ${JSON.stringify(spat)}`)
 
 // ── klávesnica nesmie zakryť písanie ──
@@ -139,6 +145,7 @@ shell('settings put secure show_ime_with_hard_keyboard 1')
 const pred = await s.vyhodnot(`(() => { const p = document.createElement('input'); p.id = 'skuska-pole'
   p.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:60%;z-index:2147483647'; document.body.append(p); return innerHeight })()`)
 await pockaj(500)
+await naseOkno()
 const [sirka, vyska] = shell('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number)
 shell(`input tap ${sirka >> 1} ${Math.round(vyska * 0.3)}`)
 await pockaj(4000)
