@@ -534,6 +534,60 @@ describe('párovanie a záchrana', () => {
     expect(() => r.jadro.ucet.pripojInam()).toThrowError(expect.objectContaining({ kod: 'bez_prava' }))
   })
 
+  test('pád v ľubovoľnom okamihu prechodu na iný účet: nič sa nestratí ani nezdvojí', async () => {
+    const { s, a } = await ucet()
+    const vysledky = { stary: 0, novy: 0 }
+    const vsetky = ['poznámka A']
+    for (let bod = 0; bod < 60; bod += 1) {
+      const pc = new Zariadenie(`PC${bod}`, s)
+      await pc.novyUcet()
+      const moje = [0, 1, 2].map((i) => `pc${bod} ${i}`)
+      for (const nazov of moje) await pockaj(sukromny(pc).poznamky.vytvor({ nazov, text: 'x' }))
+      const prejdi = async (padPo?: number): Promise<void> => {
+        const x = await spojQr(a, pc.jadro.ucet.pripojInam(), 'zariadenie', { kto: 'moje' })
+        x.dokoncene.catch(() => {})
+        const p = await naKrok(x.prijima, 'caka_na_potvrdenie')
+        const o = await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+        await pockaj(x.prijima.potvrd({ kod: o.kontrolnyKod! }))
+        let prisli = false
+        s.filter = (r) => {
+          if (r.kto === pc.meno && r.smer === 'od_servera' && r.url.includes('/k/')) prisli = true
+          return undefined
+        }
+        const potvrdene = pockaj(x.odovzdava.potvrd({ kod: p.kontrolnyKod! }))
+        if (padPo !== undefined) {
+          await potvrdene
+          await kym(() => prisli, 'tajomstvá')
+          for (let i = 0; i < padPo; i++) await new Promise<void>((v) => setImmediate(v))
+          pc.zabi()
+          s.filter = undefined
+          await posun(2000)
+          await pockaj(x.odovzdava.zrus())
+          return
+        }
+        await potvrdene
+        s.filter = undefined
+        await pockaj(x.dokoncene)
+      }
+      await prejdi(bod)
+      await pc.znova()
+      if (pc.jadro.toto.ucet.idClena !== a.jadro.toto.ucet.idClena) {
+        vysledky.stary++
+        expect(await mena(pc), `pád ${bod}: doterajší účet`).toEqual(moje)
+        await prejdi()
+        await pc.znova()
+      } else vysledky.novy++
+      vsetky.push(...moje)
+      await zosynchronizovane(a, pc)
+      expect(await mena(pc), `pád ${bod}`).toEqual([...vsetky].sort())
+      expect(await mena(a), `pád ${bod}`).toEqual([...vsetky].sort())
+      await pockaj(pc.jadro.zatvor())
+    }
+    // Skúška skúšky: pády padli pred zmenou účtu aj po nej.
+    expect(vysledky.stary).toBeGreaterThan(5)
+    expect(vysledky.novy).toBeGreaterThan(5)
+  })
+
   test('odložený účet: poznámky v zariadení ostanú 30 dní, potom zmiznú aj s kľúčom', async () => {
     const { s, a } = await ucet()
     const pc = new Zariadenie('PC', s)

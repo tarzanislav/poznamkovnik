@@ -57,6 +57,7 @@ Cesty sú od `packages/jadro/src/`.
 | Nikdy sa nešifruje starším kľúčom, než mám overený | S29, R7 | `priestor.ts` `#stavKluca` |
 | Stará epocha v rade za novou neprinesie nič nové | S30 | `prijimac.ts` `epochaPred`, `zacniEpochu` |
 | Dieťa a spoločné zariadenie nemajú z okruhu dospelých obálky, kľúč ani semienko | R2 (časť), R3, R21, S20 | server; `kontext.ts` |
+| Prechod na iný účet nič nestratí ani nezdvojí | P14, P16, test „pád v ľubovoľnom okamihu…“ | `pripojenie.ts` `#zmenUcet` |
 | Účet sa neodovzdá bez opísania kódu a súhlasu druhej strany | P2, P4, P5, P6, P15 | `relacia.ts` `potvrd`, `#skusOdovzdat` |
 | Kto má QR kód aj celý záznam komunikácie, `koren` neprečíta | P2 | `zapecat.ts`, `parovanie.ts` |
 | Bez platného výroku alebo náhrobku sa v zariadení nič nezmaže | P12, P11, S17, R19 | `vyroky.ts`, `prijimac.ts` `#natrvalo` |
@@ -76,7 +77,7 @@ Cesty sú od `packages/jadro/src/`.
 4. **Obsah od člena s platným kľúčom.** Loro je WebAssembly. Pri importe zachytávam výnimku, ale neskúšal som úmyselne zlomyseľné zmeny (obrovské počítadlá, hlboké vnorenie, preťaženie pamäte). Člen rodiny tak možno vie inému členovi zablokovať otvorenie dokumentu.
 5. **Podpis obálky klient neoveruje** (vedomé rozhodnutie N2). Autorstvo zmeny v rámci rodiny preto dokazuje len server. `vytvoril` a `pridal` sú obyčajné polia a upravený klient ich vie napísať na iného.
 6. **Webová úschova.** Kľúč AES-GCM sa nedá vyexportovať, ale kód bežiaci v pôvode aplikácie ho vie použiť. Nechráni pred XSS ani pred zmeneným kódom od servera s aplikáciou.
-7. **Zlúčenie účtov po páde.** Poradie v `#zmenUcet` (`pripojenie.ts`) má zniesť pád v každom bode. Test skúša celý prechod a opakovanie, nie pád v každom jednom kroku.
+7. **Prechod na iný účet a obnova z kódu.** Prechod na iný účet je skúšaný pádom v 60 rôznych okamihoch (test „pád v ľubovoľnom okamihu prechodu na iný účet“). Pád počas vstupu do rodiny a počas obnovy záchranným kódom takto skúšaný nie je.
 8. **Editor.** Väzba `loro-prosemirror` pri zmene druhu bloku (odsek na nadpis) blok nahradí novým. Text, ktorý doň v tej istej chvíli píše iné zariadenie, sa stratí. Je to vlastnosť knižnice, nie jadra.
 
 ## Čo v prvej verzii nie je a testy to nepokrývajú

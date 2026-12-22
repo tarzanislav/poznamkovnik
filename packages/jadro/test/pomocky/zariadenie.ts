@@ -3,7 +3,7 @@ import { naHex } from '@poznamkovnik/protokol'
 import { IDBFactory } from 'fake-indexeddb'
 import type { JadroImpl } from '../../src/jadro'
 import { otvorSNapojenim } from '../../src/otvor'
-import type { Jadro, MoznostiJadra, Parovanie, Platforma, StavZariadenia, UdalostJadra, Zaciatok } from '../../src/rozhranie'
+import type { Jadro, MoznostiJadra, Parovanie, Platforma, StavZariadenia, UdalostJadra, Uschova, Zaciatok } from '../../src/rozhranie'
 import { sha256 } from '../../src/sifrovanie/primitiva'
 import type { Soket } from '../../src/siet/spojenie'
 import { uschovaVPamati } from '../../src/ulozisko/uschova'
@@ -55,14 +55,21 @@ export class Zariadenie {
     readonly platforma: Platforma = 'web',
   ) {}
 
-  #moznosti(): MoznostiJadra {
+  #moznosti(zije: () => boolean): MoznostiJadra {
     const { hodiny } = this.server
+    // Zápis, o ktorý požiada už zabitá aplikácia, sa nikdy nestane.
+    const mrtva = new Promise<never>(() => {})
+    const uschova: Uschova = {
+      nacitaj: (n) => this.uschova.nacitaj(n),
+      uloz: (n, h) => (zije() ? this.uschova.uloz(n, h) : mrtva),
+      zmaz: (n) => (zije() ? this.uschova.zmaz(n) : mrtva),
+    }
     return {
       server: this.server.url ?? 'https://sync.test.invalid',
       platforma: this.platforma,
       verziaAplikacie: '1.0.0',
       nazovZariadenia: this.meno,
-      uschova: this.uschova,
+      uschova,
       ...(hodiny === undefined ? {} : { teraz: hodiny }),
     }
   }
@@ -71,7 +78,7 @@ export class Zariadenie {
     const n = ++this.#instancia
     const zije = (): boolean => n === this.#instancia
     return otvorSNapojenim(
-      this.#moznosti(),
+      this.#moznosti(zije),
       {
         idb: this.idb,
         zamky: this.#zamky,
@@ -84,7 +91,7 @@ export class Zariadenie {
   /** Druhé okno nad tou istou databázou. */
   druheOkno(): Promise<StavZariadenia> {
     return otvorSNapojenim(
-      this.#moznosti(),
+      this.#moznosti(() => true),
       { idb: this.idb, zamky: this.#zamky, otvorSoket: (url) => this.server.soket(this.meno, url), fetch: (url, m) => this.server.fetch(this.meno, url, m) },
     )
   }
