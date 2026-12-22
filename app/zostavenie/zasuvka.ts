@@ -2,12 +2,11 @@
 // Čo zostavenie pridá k aplikácii: pomocný skript so zoznamom súborov, pravidlá bezpečnosti a licencie.
 
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 
 const tu = import.meta.dirname
-const verejne = join(tu, '../public')
 
 /** Adresa synchronizácie sa v kóde nepíše, číta sa z adresy.json (0004). */
 export function politika(sync: string): string {
@@ -94,8 +93,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
 const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia)-.*\.webp$/
 
-function verejneSubory(kde = verejne, pred = ''): string[] {
-  return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? verejneSubory(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
+function suboryPriecinka(kde: string, pred = ''): string[] {
+  return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
 }
 
 export function poznamkovnik(sync: string, verzia: string): Plugin {
@@ -115,40 +114,46 @@ export function poznamkovnik(sync: string, verzia: string): Plugin {
     },
     generateBundle: {
       order: 'post',
-      handler(_volby, zostava) {
+      handler() {
         const text = licencie()
         this.emitFile({ type: 'asset', fileName: 'licencie.txt', source: text })
         this.emitFile({ type: 'asset', fileName: '_headers', source: hlavicky(sync) })
         // Podľa nej vydanie pre Android vie, že web a server už bežia v tej istej verzii (scripts/vydanie-android.mjs).
         this.emitFile({ type: 'asset', fileName: 'verzia.json', source: `${JSON.stringify({ verzia })}\n` })
-
-        // Verzia je odtlačok obsahu všetkých súborov: zmení sa vtedy a len vtedy, keď sa zmení aplikácia.
-        const odtlacok = createHash('sha256').update(text)
-        const subory = ['/', '/licencie.txt']
-        const naVyziadanie: string[] = []
-        for (const [meno, s] of Object.entries(zostava).sort(([a], [b]) => (a < b ? -1 : 1))) {
-          if (['licencie.txt', '_headers', 'verzia.json'].includes(meno) || meno.endsWith('.map')) continue
-          odtlacok.update(meno).update(s.type === 'chunk' ? s.code : s.source)
-          if (NA_VYZIADANIE.test(meno)) naVyziadanie.push(`/${meno}`)
-          else if (meno !== 'index.html') subory.push(`/${meno}`)
-        }
-        for (const s of verejneSubory().sort()) {
-          odtlacok.update(s).update(readFileSync(join(verejne, s)))
-          subory.push(s)
-        }
-        const sw = readFileSync(join(tu, 'sw.js'), 'utf8')
-        odtlacok.update(sw)
-        this.emitFile({
-          type: 'asset',
-          fileName: 'sw.js',
-          source: sw
-            .replace('__VERZIA_SW__', odtlacok.digest('hex').slice(0, 16))
-            .replace('__SUBORY_SW__', JSON.stringify(subory))
-            .replace('__NA_VYZIADANIE_SW__', JSON.stringify(naVyziadanie)),
-        })
+      },
+    },
+    // Až z hotových súborov na disku: odtlačok musí sedieť s tým, čo server naozaj pošle.
+    writeBundle: {
+      order: 'post',
+      handler({ dir }) {
+        writeFileSync(join(dir!, 'sw.js'), pomocnySkript(dir!))
       },
     },
   }
+}
+
+/** Súbory, ktoré pomocný skript neukladá: riadia server alebo sa vždy čítajú zo siete. */
+const MIMO = /^\/(_headers|verzia\.json|sw\.js|.*\.map)$/
+
+/** Doplní do pomocného skriptu zoznam súborov hotovej zostavy, ich odtlačky a verziu. */
+export function pomocnySkript(dist: string): string {
+  const sucet = (...co: (string | Buffer)[]) => co.reduce((h, x) => h.update(x), createHash('sha256')).digest('hex')
+  const subory: Record<string, string | string[]> = {}
+  const naVyziadanie: Record<string, string> = {}
+  for (const cesta of suboryPriecinka(dist).sort()) {
+    if (MIMO.test(cesta)) continue
+    const obsah = readFileSync(join(dist, cesta))
+    if (cesta === '/index.html') subory['/'] = [...[...obsah.toString().matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]!), '</html>']
+    else if (NA_VYZIADANIE.test(cesta)) naVyziadanie[cesta] = sucet(obsah)
+    else subory[cesta] = sucet(obsah)
+  }
+  const sw = readFileSync(join(tu, 'sw.js'), 'utf8')
+  // Verzia je odtlačok obsahu všetkých súborov: zmení sa vtedy a len vtedy, keď sa zmení aplikácia.
+  const verzia = sucet(sw, readFileSync(join(dist, 'index.html')), JSON.stringify([subory, naVyziadanie])).slice(0, 16)
+  return sw
+    .replace('__VERZIA_SW__', verzia)
+    .replace('__SUBORY_SW__', JSON.stringify(subory))
+    .replace('__NA_VYZIADANIE_SW__', JSON.stringify(naVyziadanie))
 }
 
 export const korenRepozitara = dirname(dirname(tu))
