@@ -30,7 +30,6 @@ from pathlib import Path
 PORT = int(os.environ.get("SKUSKY_PORT", 4883))
 WEB, SYNC, OVLADANIE = (f"http://localhost:{PORT + i}" for i in range(3))
 KOREN = Path(__file__).resolve().parent.parent
-OKNO = Path(__file__).resolve().parent / "webkit_okno.py"
 AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1 zariadenie/"
 PRVOK = "element-6066-11e4-a52e-4f735466cecf"
 CTRL, ENTER, DELETE, HOME = "\ue009", "\ue007", "\ue017", "\ue011"
@@ -88,7 +87,7 @@ class Telefon:
         try:
             cakaj(lambda: self.v("GET", "/status"), "WebKitWebDriver")
             argumenty = [f"--profil={priecinok / f'profil-{meno}'}", f"--agent={AGENT}{meno}", f"--stiahnute={self.stiahnute}"]
-            r = self.v("POST", "/session", {"capabilities": {"alwaysMatch": {"webkitgtk:browserOptions": {"binary": str(OKNO), "args": argumenty}}}})
+            r = self.v("POST", "/session", {"capabilities": {"alwaysMatch": {"webkitgtk:browserOptions": {"binary": str(priecinok / "okno"), "args": argumenty}}}})
             self.zaklad += f"/session/{r['sessionId']}"
             self.v("POST", "/window/rect", {"width": 390, "height": 844})
         except BaseException:
@@ -348,7 +347,7 @@ def strata(priecinok: Path) -> None:
     prikazy, zaznam = priecinok / "prikazy", priecinok / "strata.log"
     prikazy.mkdir()
     with zaznam.open("w") as z:
-        p = subprocess.Popen(["xvfb-run", "-a", str(OKNO), f"--profil={priecinok / 'profil-s'}", f"--agent={AGENT}s", f"--url={WEB}/", f"--prikazy={prikazy}"], env=PROSTREDIE, stdout=z, stderr=z, start_new_session=True)
+        p = subprocess.Popen(["xvfb-run", "-a", str(priecinok / "okno"), f"--profil={priecinok / 'profil-s'}", f"--agent={AGENT}s", f"--url={WEB}/", f"--prikazy={prikazy}"], env=PROSTREDIE, stdout=z, stderr=z, start_new_session=True)
     n = 0
 
     def js(kod: str):
@@ -406,6 +405,9 @@ def main() -> int:
     zle_casti = []
     with tempfile.TemporaryDirectory(prefix="webkit-") as t:
         priecinok = Path(t)
+        # Ovládač spúšťa okno ako program, spustiteľné súbory však do repozitára nepatria.
+        shutil.copyfile(KOREN / "skusky/webkit_okno.py", priecinok / "okno")
+        (priecinok / "okno").chmod(0o755)
         subprocess.run(["node", "skusky/zostav.mjs", str(priecinok / "zostava"), SYNC], cwd=KOREN, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         sluzby = subprocess.Popen(["node", "skusky/sluzby.mjs", str(priecinok / "zostava")], cwd=KOREN, env={**os.environ, "SKUSKY_PORT": str(PORT)}, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:
