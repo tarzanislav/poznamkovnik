@@ -28,24 +28,26 @@ export const ohlasUkazane = (jadro: Jadro): Promise<void> =>
     .then((co) => jadro.upozornenia.dorucovanie.ukazane(co ?? []))
     .catch(() => {}))
 
+/** Prejde na vec z upozornenia; kým má človek otvorené okno, počká. */
+function prejdi(modul: string, ...casti: readonly string[]): void {
+  if (jeOkno()) setTimeout(() => prejdi(modul, ...casti), 500)
+  else chod(modul, ...casti)
+}
+
 /** Vracia odpojenie. */
 export function pripojDorucovanie(jadro: Jadro): () => void {
   const { dorucovanie } = jadro.upozornenia
   const { webPush, telefon } = platforma
   dorucovanie.pripoj({ texty: slova, jazyk: () => vzhlad.teraz.jazyk, ...(webPush ? { push: webPush.push } : {}) })
-  if (telefon) return telefon.pocuvaj({ ukazane: () => void ohlasUkazane(jadro), otvor: (id) => chod('pripomienky', ...(id ? [id] : [])) })
+  if (telefon) return telefon.pocuvaj({ ukazane: () => void ohlasUkazane(jadro), otvor: (id) => prejdi('pripomienky', ...(id ? [id] : [])) })
   if (!webPush) return () => {}
   const zrus = [
     webPush.pocuvaj({
       ukazane: () => void ohlasUkazane(jadro),
       otvor: (kam) => {
         const { modul, casti } = rozober(kam)
-        const prejdi = () => {
-          if (jeOkno()) setTimeout(prejdi, 500)
-          else chod(modul, ...casti)
-        }
         // Výzva „Otvor Poznámkovník“ nikam nevedie, stačí, že je aplikácia vpredu.
-        if (modul) prejdi()
+        if (modul) prejdi(modul, ...casti)
       },
     }),
     dorucovanie.stav.subscribe((s) => {
