@@ -2,6 +2,7 @@
 <!-- Napíš nám: nový odkaz autorovi a pod ním odkazy z tohto zariadenia s odpoveďami. -->
 <script lang="ts">
   import type { DruhOdkazu, MojOdkaz, NovyOdkaz } from '@poznamkovnik/jadro'
+  import { untrack } from 'svelte'
   import { jadro, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { spat } from '../../lib/cesta.svelte'
@@ -53,7 +54,7 @@
   $effect(() => {
     const nevidene = (moje.hodnota ?? []).filter((x) => x.odpoved?.videna === false).map((x) => x.id)
     if (nevidene.length === 0) return
-    nove = new Set([...nove, ...nevidene])
+    untrack(() => (nove = new Set([...nove, ...nevidene])))
     void odkazy.oznacVidene().catch(() => {})
   })
 
