@@ -89,8 +89,8 @@
       display: flex;
       flex-direction: column;
       gap: var(--m-4);
-      width: 236px;
-      padding: calc(var(--m-4) + var(--hore)) var(--m-3) var(--m-3);
+      width: calc(236px + var(--vlavo));
+      padding: calc(var(--m-4) + var(--hore)) var(--m-3) calc(var(--m-3) + var(--dole)) calc(var(--m-3) + var(--vlavo));
       border-top: 0;
       background: none;
     }

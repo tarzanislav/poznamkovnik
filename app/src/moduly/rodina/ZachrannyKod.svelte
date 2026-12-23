@@ -34,7 +34,7 @@
   async function uloz() {
     const subor = new Blob([txt().rodina.kodDokument(kod, datum(Date.now(), txt()))], { type: 'text/plain;charset=utf-8' })
     const v = await platforma.ulozSubor(txt().rodina.kodSubor, subor)
-    if (v === 'nejde') oznamChybu()
+    if (v === 'nejde' || v === 'treba_tuknut') oznamChybu()
   }
   async function kopiruj() {
     if ((await platforma.skopiruj(kod)) === 'hotovo') oznam(txt().spolocne.skopirovane)

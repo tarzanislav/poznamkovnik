@@ -5,11 +5,12 @@
   import { otvorJadro, UKAZKA } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
-  import { jeSpolocne, nastavJadro, skus } from './lib/app.svelte'
+  import { jeSpolocne, nastavJadro, priChybeZapisu, skus } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
   import { pripravujHladanie } from './lib/hladanie'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
   import { najdiModul } from './moduly/register'
   import { platforma } from './platforma'
@@ -36,12 +37,17 @@
   const bezListy = $derived(modul.bezListy?.(casti) ?? false)
   const sTlacidlom = $derived(modul.zapis(casti))
 
+  let straz: StrazUloziska | undefined
+  let odpojene = $state(false)
+
   let zrusUdalosti: (() => void) | undefined
   let zrusPripravu: (() => void) | undefined
 
   async function otvor() {
     zrusUdalosti?.()
     zrusPripravu?.()
+    straz?.zavri()
+    straz = undefined
     nastavJadro(undefined)
     stav = { stav: 'otvara' }
     try {
@@ -77,6 +83,34 @@
     stav = { stav: 'pripravene', jadro }
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
+    if (!UKAZKA && platforma.platforma === 'web') {
+      const nova = await strazUloziska('poznamkovnik').catch(() => undefined)
+      if (stav.stav === 'pripravene' && stav.jadro === jadro) {
+        straz?.zavri()
+        straz = nova
+      } else nova?.zavri()
+    }
+  }
+
+  /** Po návrate z pozadia ešte človek nič nenapísal, preto sa stránka načíta sama; inak rozhodne on. */
+  async function overUlozisko(poNavrate = false) {
+    if (odpojene || !straz || (await straz.ide()) || odpojene) return
+    // V otvorenom okne môže byť niečo vyplnené, čo sa ukladá až tlačidlom.
+    if (poNavrate && !document.querySelector('dialog[open]') && (await ulozRozpisane()) && smieNacitatZnova()) return location.reload()
+    odpojene = true
+  }
+  priChybeZapisu(() => void overUlozisko())
+  $effect(() => {
+    // Text v editore sa ukladá sám, takže jeho neuloženie by si inak nikto nevšimol.
+    const casovac = setInterval(() => document.visibilityState === 'visible' && void overUlozisko(), 15_000)
+    return () => clearInterval(casovac)
+  })
+  const nacitajZnova = () => location.reload()
+  function nacitajNeskor() {
+    odpojene = false
+    straz = undefined
+    const t = txt().udalosti
+    oznam(t.odpojene, { druh: 'chyba', trvaly: true, akcia: { text: t.nacitatZnova, spusti: nacitajZnova } })
   }
 
   function udalost(u: UdalostJadra) {
@@ -132,7 +166,10 @@
       if (stav.stav !== 'pripravene') return
       const { synchronizacia } = stav.jadro
       if (vPozadi) void ulozRozpisane().then(() => synchronizacia.predPozadim()).catch(() => {})
-      else synchronizacia.teraz()
+      else {
+        synchronizacia.teraz()
+        void overUlozisko(true)
+      }
     }),
   )
 
@@ -221,6 +258,10 @@
   <main class="sam"><Prazdne nadpis={txt().udalosti.zablokovane} text={txt().udalosti.zablokovaneText}><button class="tl" onclick={otvor}>{txt().spolocne.dalej}</button></Prazdne></main>
 {:else if stav.stav === 'chyba'}
   <main class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button></Prazdne></main>
+{/if}
+
+{#if odpojene}
+  <Otazka nadpis={txt().udalosti.odpojene} text={txt().udalosti.odpojeneText} tlacidlo={txt().udalosti.nacitatZnova} nie={txt().spolocne.neskor} nebezpecna={false} zavri={nacitajNeskor} ano={nacitajZnova} />
 {/if}
 
 <Toasty />
