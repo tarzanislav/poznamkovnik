@@ -336,6 +336,7 @@ describe('budíky', () => {
     s.posli(sprava(o.zmena([Date.now() + HODINA + 2_000])))
     await s.daj(0)
     await server.posunHodiny(HODINA + 3 * MINUTA)
+    const doteraz = presne(o.adresa).length
     const budik = server.budik(p)
     await chvilu(300)
     // Čo sa práve odovzdáva, ďalšie zvonenie neodovzdá druhý raz.
@@ -344,7 +345,7 @@ describe('budíky', () => {
     expect((await s.posliObalky(0, o.z.obalka(p))).vysledky).toHaveLength(1)
     expect(Date.now() - od).toBeLessThan(2_000)
     await budik
-    expect(presne(o.adresa)).toHaveLength(2)
+    expect(presne(o.adresa)).toHaveLength(doteraz + 1)
   }, 30_000)
 
   it('V26 odpojené zariadenie, zmazaný účet, vypnuté doručovanie a 60 dní ticha po sebe nenechajú adresu', async () => {
