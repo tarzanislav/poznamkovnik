@@ -442,6 +442,7 @@ export class RozpocetJadra implements OtvorenyRozpocet {
    * mena ide do `prevzate` a limity sa neprenášajú.
    */
   async kopirujDo(ciel: RozpocetJadra): Promise<void> {
+    if (this.k.spravca.riadok(this.k.id, this.id) === undefined) return
     const h = await this.#hlavickaTeraz()
     if (h.vytvorene === 0) return
     await ciel.#zmenHlavicku('presun', (m) => m.set(PREVZATE, { mena: h.mena, zaciatok_mesiaca: h.zaciatok_mesiaca }))
@@ -478,6 +479,7 @@ export class RozpocetJadra implements OtvorenyRozpocet {
 
   /** Všetko okrem koša; `undefined`, kým doň nikto nič nezapísal. */
   async doZalohy(): Promise<RozpocetZalohy | undefined> {
+    if (this.k.spravca.riadok(this.k.id, this.id) === undefined) return undefined
     const h = await this.#hlavickaTeraz()
     if (h.vytvorene === 0) return undefined
     return {

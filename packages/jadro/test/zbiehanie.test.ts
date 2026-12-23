@@ -10,6 +10,7 @@ import type { PriestorJadra } from '../src/moduly/priestor'
 import { casTerminu } from '../src/pripomienky'
 import { casZMinut, datumZoDna } from '../src/pripomienky/cas'
 import type { MiestnyTermin, Osoba, PlanDarcekov, Pripomienka, Sledovane, Termin } from '../src/rozhranie'
+import { mesiacRozpoctu, posunMesiac, prehladMesiaca } from '../src/rozpocet'
 import type { Obchod, Transakcia } from '../src/ulozisko/databaza'
 import { noveId } from '../src/pomocky'
 import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
@@ -262,6 +263,81 @@ async function overRecepty(z: readonly Zariadenie[], m: Model): Promise<void> {
       const prvy = vidno.get(p.kontext.id)
       if (prvy === undefined) vidno.set(p.kontext.id, text)
       else expect(text, `recepty v zariadení ${x.meno}`).toBe(prvy)
+    }
+  }
+}
+
+const KATEGORIE = ['potraviny', 'byvanie', 'doprava', 'ostatne'] as const
+
+/** Spoločný rozpočet: dvaja dospelí zapisujú, opravujú (aj cez Nový rok), mažú a platia tie isté platby. */
+const vykonajRozpocet: typeof vykonajBezne = async (_z, p, n, m, _dvaOkruhy, pridaj) => {
+  const r = p.rozpocty.rozpocet
+  if (r === undefined) return
+  const vsetky = r.transakcie('2025-01-01', '2027-12-31')
+  const [zapisy, platby, kategorie] = [await vsetky.pripravene(), await r.pravidelne.vsetky.pripravene(), await r.kategorie.vsetky.pripravene()]
+  const den = (): string => datumZoDna(20_440 + n.cele(480))
+  const co = n.cele(100)
+  if (co < 40 || zapisy.length === 0) {
+    const poznamka = m.meno('zapis')
+    pridaj(poznamka)
+    await r.pridajTransakciu({ datum: den(), suma: 1 + n.cele(100_000), druh: n.vyber(['vydavok', 'vydavok', 'prijem', 'vratka'] as const), kategoria: n.vyber(kategorie).id, poznamka })
+  } else if (co < 62) {
+    await r.upravTransakciu(n.vyber(zapisy).id, n.vyber([{ datum: den() }, { datum: den(), suma: 1 + n.cele(100_000) }, { suma: 1 + n.cele(100_000) }, { kategoria: n.vyber(KATEGORIE) }, { druh: 'vratka' as const }]))
+  } else if (co < 72) {
+    const x = n.vyber(zapisy)
+    if (x.poznamka !== undefined) m.odobrane.add(x.poznamka)
+    const v = await r.zmazTransakciu(x.id)
+    if (n.ano(0.4)) await v.vrat()
+  } else if (co < 76) {
+    const kos = await r.kosTransakcii.pripravene()
+    if (kos.length > 0) await r.obnovTransakciu(n.vyber(kos).id)
+  } else if (co < 80) {
+    const nazov = m.meno('kategoria')
+    pridaj(nazov)
+    await r.kategorie.pridaj({ nazov, druh: 'vydavok' })
+  } else if (co < 85) await r.kategorie.uprav(n.vyber(KATEGORIE), { limit: n.ano(0.8) ? 1 + n.cele(500_000) : null })
+  else if (co < 89 || platby.length === 0) {
+    const nazov = m.meno('platba')
+    pridaj(nazov)
+    await r.pravidelne.pridaj({ nazov, suma: 1 + n.cele(90_000), opakovanie: 'FREQ=MONTHLY', dalsia: den(), kategoria: n.vyber(KATEGORIE) })
+  } else if (co < 98) {
+    const v = await r.zaplat(n.vyber(platby).id)
+    if (n.ano(0.2)) await v.vrat()
+  } else await r.uprav({ zaciatok_mesiaca: 1 + n.cele(28) })
+}
+
+/** Všetky zariadenia majú tie isté zápisy, každý raz, a tie isté súčty; čo nikto nezmazal, nechýba. */
+async function overRozpocet(z: readonly Zariadenie[], m: Model): Promise<void> {
+  const vidno = new Map<string, string>()
+  for (const x of z) {
+    for (const p of x.jadro.priestory.hodnota()) {
+      const r = p.rozpocty.rozpocet!
+      const podlaId = <T extends { readonly id: string }>(k: readonly T[]): readonly T[] => [...k].sort((a, b) => (a.id < b.id ? -1 : 1))
+      const zapisy = podlaId(await pockaj(r.transakcie('2025-01-01', '2027-12-31').pripravene()))
+      const kos = podlaId(await pockaj(r.kosTransakcii.pripravene()))
+      // Vstavanú kategóriu nikto nevytvoril, za autora sa dosadí ten, kto sa pozerá.
+      const kategorie = podlaId(await pockaj(r.kategorie.vsetky.pripravene())).map((k) => (k.vytvorene === 0 ? { ...k, vytvoril: '' } : k))
+      const platby = podlaId(await pockaj(r.pravidelne.vsetky.pripravene()))
+      const hlavicka = (await pockaj(r.hlavicka.pripravene()))!
+      const idZapisov = [...zapisy, ...kos].map((t) => t.id)
+      expect(new Set(idZapisov).size, `${x.meno}: každý zápis raz`).toBe(idZapisov.length)
+      const zive = new Set([...zapisy.map((t) => t.poznamka), ...kategorie.map((k) => k.nazov), ...platby.map((k) => k.nazov)])
+      expect([...m.pridane].filter(([nazov, { priestor }]) => priestor === p.kontext.id && !m.odobrane.has(nazov) && !zive.has(nazov)).map(([nazov]) => nazov), `${x.meno}: zápis, ktorý nikto nezmazal`).toEqual([])
+      // Súčet po mesiacoch sa rovná súčtu všetkých zápisov, nech mesiac začína hociktorým dňom.
+      const spolu = { prijate: 0, minute: 0 }
+      const mesiace = []
+      for (let i = 0, mesiac = mesiacRozpoctu('2024-12-15', hlavicka.zaciatok_mesiaca); i < 40; i++, mesiac = posunMesiac(mesiac, 1)) {
+        const s = prehladMesiaca(zapisy, kategorie, mesiac, hlavicka.mena)
+        spolu.prijate += s.prijate
+        spolu.minute += s.minute
+        mesiace.push(s)
+      }
+      const vsetkych = (druh: string): number => zapisy.filter((t) => t.druh === druh).reduce((a, t) => a + t.suma, 0)
+      expect(spolu, x.meno).toEqual({ prijate: vsetkych('prijem'), minute: vsetkych('vydavok') - vsetkych('vratka') })
+      const text = JSON.stringify([hlavicka, zapisy, kos, kategorie, platby, mesiace])
+      const prvy = vidno.get(p.kontext.id)
+      if (prvy === undefined) vidno.set(p.kontext.id, text)
+      else expect(text === prvy, `rozpočet v zariadení ${x.meno}`).toBe(true)
     }
   }
 }
@@ -524,6 +600,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   if (vykonaj === vykonajUlohy) await overUlohy(z, m)
   if (vykonaj === vykonajRecepty) await overRecepty(z, m)
   if (vykonaj === vykonajLudi) await overLudi(z, m)
+  if (vykonaj === vykonajRozpocet) await overRozpocet(z, m)
   for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
@@ -537,6 +614,10 @@ describe('náhodné zbiehanie', () => {
   for (let i = od; i < od + pocet; i++) {
     for (const kolko of [2, 4] as const) {
       const popis = `${kolko} zariadenia, semienko ${i}`
+      if (len === undefined || len === 'rozpocet') {
+        if (plan === undefined || plan === 'riadeny') test(`R63 náhodné zmeny rozpočtu: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRozpocet)), 900_000)
+        if (plan === undefined || plan === 'zlyhania') test(`R63 náhodné zmeny rozpočtu, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRozpocet)), 900_000)
+      }
       if (len === undefined || len === 'recepty') {
         if (plan === undefined || plan === 'riadeny') test(`R57 náhodné zmeny receptov a jedálnička: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRecepty)), 900_000)
         if (plan === undefined || plan === 'zlyhania') test(`R57 náhodné zmeny receptov a jedálnička, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRecepty)), 900_000)
@@ -549,7 +630,7 @@ describe('náhodné zbiehanie', () => {
         if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), 900_000)
         if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), 900_000)
       }
-      if (len === 'pripomienky' || len === 'ludia' || len === 'recepty') continue
+      if (len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
       if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.

@@ -13,6 +13,20 @@ export type Pohlad = Readonly<Record<string, unknown>>
 
 const podlaId = <T extends { readonly id: string }>(x: readonly T[]): Record<string, T> => Object.fromEntries([...x].sort((a, b) => (a.id < b.id ? -1 : 1)).map((y) => [y.id, y]))
 
+/** Rozpočet; kto naň nemá právo, nemá ani kľúč v pohľade. */
+async function pohladRozpoctu(p: PriestorJadra): Promise<Pohlad | undefined> {
+  const [h] = await pockaj(p.rozpocty.vsetky.pripravene())
+  if (h === undefined) return undefined
+  const r = p.rozpocty.otvor(h.id)
+  return {
+    hlavicka: h,
+    // Vstavanú kategóriu nikto nevytvoril; ukážu sa len tie, ktoré človek zmenil.
+    kategorie: podlaId((await pockaj(r.kategorie.vsetky.pripravene())).filter((k) => k.upravene > 0)),
+    platby: podlaId(await pockaj(r.pravidelne.vsetky.pripravene())),
+    transakcie: podlaId([...(await pockaj(r.transakcie('2000-01-01', '2099-12-31').pripravene())), ...(await pockaj(r.kosTransakcii.pripravene()))]),
+  }
+}
+
 async function pohladPriestoru(j: JadroImpl, p: PriestorJadra): Promise<Pohlad> {
   const poznamky: Record<string, unknown> = {}
   for (const n of [...(await pockaj(p.poznamky.hlavicky.pripravene())), ...(await pockaj(p.poznamky.kos.pripravene()))]) {
@@ -40,6 +54,7 @@ async function pohladPriestoru(j: JadroImpl, p: PriestorJadra): Promise<Pohlad> 
     terminy: podlaId([...(await pockaj(p.terminy.vsetky.pripravene())), ...(await pockaj(p.terminy.kos.pripravene()))]),
     recepty: podlaId([...(await pockaj(p.recepty.vlastne.pripravene())), ...(await pockaj(p.recepty.kos.pripravene()))]),
     jedalnicek: Object.fromEntries((await pockaj(p.recepty.vsetkyJedla())).map((x) => [`${x.datum}|${x.jedlo}`, x])),
+    rozpocet: await pohladRozpoctu(p),
   }
 }
 
