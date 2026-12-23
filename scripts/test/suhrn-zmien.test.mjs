@@ -78,6 +78,8 @@ describe('súhrn pred schválením', () => {
     // Povie aj, s čím porovnával, aby sa to dalo overiť.
     expect(s).toContain(`verzie 0.1.0 (\`${r.vydane.slice(0, 12)}\`, 22. 12. 2026)`)
     expect(s).toContain('- Lepší zoznam')
+    // Porovnanie na GitHube nepíše náš skript, preto je v súhrne aj vtedy, keď sa nič nemení (posledná kontrola, V2).
+    expect(s).toContain(`[Porovnanie na GitHube](https://github.example/x/compare/${r.vydane}...`)
   })
 
   it('čo sa zistiť nedá, je zmena, nikdy nie „nemení sa“', async () => {

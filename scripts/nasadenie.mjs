@@ -2,7 +2,7 @@
 //
 // Pomocné kroky pracovného toku nasadenia (0004, Nasadenie). Bez závislostí.
 //   node scripts/nasadenie.mjs rozhodni        čo sa má nasadiť a či je všetko pripravené
-//   node scripts/nasadenie.mjs over <adresa> <povolený pôvod>    odpovedá nasadený server?
+//   node scripts/nasadenie.mjs over <adresa> <povolený pôvod>    odpovedá server zostavený z commitu GITHUB_SHA?
 //   node scripts/nasadenie.mjs over-web <adresa> <zostava>       dostane zariadenie presne to, čo sa zostavilo?
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -40,12 +40,17 @@ export function chybaProstredia(prostredie, vetvy, meno = 'release') {
   return undefined
 }
 
-/** @returns {{ co: 'nic' | 'skuska' | 'vydanie', dovod: string }} */
-export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adresy, chyba, maVzorku = true }) {
+const RUCNE = 'Prvé ostré vydanie sa spúšťa ručne, až po skúške zámku: Run workflow → vydanie (docs/prevadzka/navod-vlastnik.md, časť G).'
+
+/**
+ * @param volby `prve` = ešte nič schválené a dokončené vonku nie je
+ * @returns {{ co: 'nic' | 'skuska' | 'vydanie', dovod: string }}
+ */
+export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adresy, chyba, maVzorku = true, prve = false }) {
   const nic = (dovod) => ({ co: 'nic', dovod })
   if (vetva !== 'refs/heads/main') return nic('Nasadzuje sa len z vetvy main.')
   if (udalost === 'push') {
-    if (!zvysilaSa(staraVerzia, novaVerzia)) return nic(`Číslo verzie sa nezvýšilo (${novaVerzia}), nie je čo nasadiť.`)
+    if (!zvysilaSa(staraVerzia, novaVerzia)) return nic(`Číslo verzie sa nezvýšilo (${novaVerzia}), nie je čo nasadiť. ${prve ? RUCNE : ''}`.trim())
   } else if (udalost !== 'workflow_dispatch') return nic('Neznámy spôsob spustenia.')
   if (chyba) return nic(`Nasadenie ešte nie je pripravené: ${chyba}. Postup: docs/prevadzka/navod-vlastnik.md`)
   if (udalost === 'workflow_dispatch' && ziadane === 'skuska') return { co: 'skuska', dovod: 'Skúšobný program jurisdikcie EÚ.' }
@@ -55,6 +60,8 @@ export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adr
   }
   // Bez vzorky by ďalšia verzia nevedela overiť, že dáta tejto otvorí (docs/testy-jadra.md, S7).
   if (!maVzorku) return nic(`Chýba vzorka dát verzie ${novaVerzia}. Vyrobí ju node scripts/nova-vzorka.mjs.`)
+  // Skôr než prvé ostré vydanie má prebehnúť skúška zámku na skúšobnom behu. Samo sa preto nikdy nepripraví.
+  if (udalost === 'push' && prve) return nic(RUCNE)
   return { co: 'vydanie', dovod: `Verzia ${novaVerzia}.` }
 }
 
@@ -114,6 +121,9 @@ export async function posledneNasadenie(api, { workflow, prostredie, krok }, { G
   return undefined
 }
 
+/** Výsledok otázky na GitHub sa použije viackrát, pýta sa raz. */
+const raz = (f) => { let v; return () => (v ??= f()) }
+
 /** Správa commitu je cudzí text; v súhrne nesmie vyzerať ako jeho vlastná veta. */
 const obycajne = (text) => text.replace(/[\\`*_{}[\]<>#|~]/g, '\\$&')
 
@@ -130,6 +140,7 @@ export async function suhrnZmien(zisti, { koren = '.', prostredie, mimo, repo } 
   const neviem = (preco) => {
     console.log(`::warning::Nedá sa povedať, či sa zmenil spôsob nasadenia: ${preco}`)
     return ['', `**Pozor, neviem povedať, či sa zmenil spôsob kontroly alebo nasadenia.** ${preco} Berte to, akoby sa zmenil. Pri úplne prvom vydaní je to v poriadku. ${coStym}`,
+      '', `[Zmeny vo vetve main na GitHube](${repo ?? ''}/commits/main)`,
       '', 'Posledné zmeny vo vetve (nemusia byť všetky, ktoré sa nasadia):', '', ...popisy('HEAD').slice(0, 30)]
   }
   let vonku
@@ -154,8 +165,10 @@ export async function suhrnZmien(zisti, { koren = '.', prostredie, mimo, repo } 
   if (sposob.length) console.log(`::warning::Zmenil sa spôsob kontroly alebo nasadenia ${odkedy.replaceAll('`', '')}. Prečítajte si súhrn behu.`)
   return [
     '', ...(sposob.length
-      ? [`**Pozor, ${odkedy} sa zmenil aj spôsob kontroly, zostavenia alebo nasadenia:**`, '', ...vypisSkupin(sposob), '', `[Presné znenie zmien](${repo ?? ''}/compare/${vonku.commit}...${git(koren, 'rev-parse', 'HEAD')}). ${coStym}`]
+      ? [`**Pozor, ${odkedy} sa zmenil aj spôsob kontroly, zostavenia alebo nasadenia:**`, '', ...vypisSkupin(sposob), '', coStym]
       : [`Spôsob kontroly, zostavenia a nasadenia sa ${odkedy} nemení.`]),
+    // Vždy, aj keď sa nič nemení: porovnanie píše GitHub, nie skript, ktorý je sám súčasťou repozitára.
+    '', `[Porovnanie na GitHube](${repo ?? ''}/compare/${vonku.commit}...${git(koren, 'rev-parse', 'HEAD')}): všetky zmenené súbory, nezávisle od tohto súhrnu.`,
     '', 'Zmeny:', '', ...zmeny.slice(0, 30), ...(zmeny.length > 30 ? ['- a ďalšie, spolu ich je viac než 30'] : []),
   ]
 }
@@ -165,19 +178,25 @@ export const adresaRepozitara = (env) => `${env.GITHUB_SERVER_URL}/${env.GITHUB_
 async function spustiRozhodnutie(env) {
   const { api, chyba, prostredie } = await spytajSaGithubu(env)
   const { stara, nova } = verzieZmeny()
+  const vonku = raz(() => posledneNasadenie(api, NASADENIE_WEBU, env))
+  // Keď GitHub neodpovie, nevie sa to; súhrn na to upozorní a rozhodne vlastník.
+  const prve = (await vonku().catch(() => null)) === undefined
   const vysledok = rozhodni({
     udalost: env.GITHUB_EVENT_NAME, vetva: env.GITHUB_REF, ziadane: env.ZIADANE, staraVerzia: stara, novaVerzia: nova,
-    adresy: JSON.parse(readFileSync('adresy.json', 'utf8')), chyba, maVzorku: existsSync(`${VZORKY}${nova}/zaklad.json`),
+    adresy: JSON.parse(readFileSync('adresy.json', 'utf8')), chyba, maVzorku: existsSync(`${VZORKY}${nova}/zaklad.json`), prve,
   })
   appendFileSync(env.GITHUB_OUTPUT, `co=${vysledok.co}\nstranka=${existsSync('obsah/stranka/index.html') ? 'ano' : 'nie'}\n`)
   console.log(vysledok.co === 'nic' ? `::notice::${vysledok.dovod}` : vysledok.dovod)
   const suhrn = [`### ${vysledok.co === 'nic' ? 'Nič sa nenasadí' : 'Čaká na schválenie'}`, '', vysledok.dovod]
-  if (vysledok.co !== 'nic') suhrn.push(...(await suhrnZmien(() => posledneNasadenie(api, NASADENIE_WEBU, env), { prostredie, mimo: /^src-tauri\//, repo: adresaRepozitara(env) })))
+  if (vysledok.co !== 'nic') suhrn.push(...(await suhrnZmien(vonku, { prostredie, mimo: /^src-tauri\//, repo: adresaRepozitara(env) })))
   appendFileSync(env.GITHUB_STEP_SUMMARY, `${suhrn.join('\n')}\n`)
 }
 
-/** Skutočné spojenie: server musí poslať výzvu a priestor s náhodným Id nesmie existovať. Nič sa nezapíše. */
-export async function overServer(adresa, povod, pokusov = 10) {
+/**
+ * Skutočné spojenie: server musí byť z commitu `zostava`, poslať výzvu a priestor s náhodným Id nesmie existovať.
+ * Nič sa nezapíše.
+ */
+export async function overServer(adresa, povod, zostava, pokusov = 20) {
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('')
   const stav = async (hlavicky) => (await fetch(`${adresa}/s/${id}`, { headers: hlavicky })).status
   let posledna
@@ -186,9 +205,12 @@ export async function overServer(adresa, povod, pokusov = 10) {
     if (i > 0) await new Promise((ok) => setTimeout(ok, 3_000))
     try {
       const [dobry, cudzi] = [await stav({ origin: povod }), await stav({ origin: 'https://cudzi.example' })]
+      const bezi = await fetch(`${adresa}/verzia`, { headers: { origin: povod }, cache: 'no-store' }).then((o) => (o.ok ? o.json() : { zostava: `odpoveď ${o.status}` }))
+      // Predošlá verzia odpovedá rovnako, len z iného commitu; po serveroch Cloudflare sa nová rozchádza niekoľko sekúnd.
+      if (bezi.zostava !== zostava) throw new Error(`na ${adresa} ešte nebeží nová verzia servera (${zostava}), ale ${bezi.zostava}`)
       if (dobry !== 426 || cudzi !== 403) throw new Error(`server odpovedal ${dobry} a ${cudzi}, malo byť 426 a 403`)
       const v = await vyzva(`${adresa.replace('https:', 'wss:').replace('http:', 'ws:')}/s/${id}`, povod)
-      if (v.typ !== 65 || v.hlavicka.generacia !== null) throw new Error('server neposlal očakávanú výzvu')
+      if (v.typ !== 65 || v.hlavicka.generacia !== null) throw new Error(`server neposlal očakávanú výzvu (správa ${v.typ}${v.hlavicka.kod ? `, ${v.hlavicka.kod}` : ''})`)
       return `protokol ${v.hlavicka.protokol_min} až ${v.hlavicka.protokol_max}, aplikácia od ${v.hlavicka.aplikacia_min}`
     } catch (e) {
       posledna = e
@@ -215,14 +237,28 @@ function vyzva(adresa, povod) {
 
 const sha256 = (bajty) => createHash('sha256').update(bajty).digest('hex')
 
+/** Pravidlá zo súboru `_headers`: dvojice vzor cesty a jeho hlavičky. */
+function pravidlaHlaviciek(text) {
+  const von = []
+  for (const r of text.split('\n').filter((x) => x.trim() !== '' && !x.trimStart().startsWith('#'))) {
+    if (!/^\s/.test(r)) von.push([new RegExp(`^${r.trim().split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`), []])
+    else von.at(-1)[1].push([r.slice(0, r.indexOf(':')).trim().toLowerCase(), r.slice(r.indexOf(':') + 1).trim()])
+  }
+  return von
+}
+
 /**
  * Podáva server presne to, čo sa zostavilo? Zariadenia si novú verziu vezmú len vtedy, keď každý súbor sedí s odtlačkom
  * v pomocnom skripte (app/zostavenie/sw.js). Keby nesedel, nikto by sa neaktualizoval a nikto by sa to nedozvedel.
+ * Overia sa aj hlavičky zo súboru `_headers`; bez nich by stránka fungovala, ale bez ochrany.
  */
 export async function overWeb(adresa, zostava, { pokusov = 20, odstup = 3_000 } = {}) {
   const subory = readdirSync(zostava, { recursive: true, withFileTypes: true }).filter((s) => s.isFile())
     .map((s) => `/${relative(zostava, join(s.parentPath, s.name)).replaceAll('\\', '/')}`).filter((c) => c !== '/_headers')
   const obsah = (cesta) => readFileSync(join(zostava, cesta))
+  const pravidla = pravidlaHlaviciek(obsah('/_headers').toString())
+  const hlavicky = (cesta) => pravidla.filter(([vzor]) => vzor.test(cesta)).flatMap(([, h]) => h)
+  if (!hlavicky('/').some(([meno]) => meno === 'content-security-policy')) throw new Error('V zostave chýba ochranná hlavička content-security-policy.')
   const maByt = new Map(subory.map((c) => [c.replace(/\/index\.html$/, '/'), sha256(obsah(c))]))
   if (subory.includes('/sw.js')) {
     // To isté, čo si pri sťahovaní overí zariadenie. „/“ sa posudzuje rovnako ako tam, podľa textov, ktoré musí mať.
@@ -237,7 +273,9 @@ export async function overWeb(adresa, zostava, { pokusov = 20, odstup = 3_000 } 
     const o = await fetch(adresa + encodeURI(cesta), { cache: 'no-store' })
     if (!o.ok) return `odpoveď ${o.status}`
     const prislo = Buffer.from(await o.arrayBuffer())
-    return (Array.isArray(ma) ? ma.every((t) => prislo.includes(t)) : sha256(prislo) === ma) ? undefined : 'iný obsah'
+    if (!(Array.isArray(ma) ? ma.every((t) => prislo.includes(t)) : sha256(prislo) === ma)) return 'iný obsah'
+    const ina = hlavicky(cesta).find(([meno, hodnota]) => o.headers.get(meno) !== hodnota)
+    return ina && `hlavička ${ina[0]} ${o.headers.has(ina[0]) ? 'je iná' : 'chýba'}`
   }
   let zle = [...maByt.keys()].map((c) => [c, ''])
   for (let i = 0; i < pokusov && zle.length > 0; i++) {
@@ -262,7 +300,11 @@ export async function overWeb(adresa, zostava, { pokusov = 20, odstup = 3_000 } 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [co, adresa, povod] = process.argv.slice(2)
   if (co === 'rozhodni') await spustiRozhodnutie(process.env)
-  else if (co === 'over') console.log(`✓ ${adresa}: ${await overServer(adresa, povod)}`)
+  else if (co === 'over') {
+    const { GITHUB_SHA } = process.env
+    if (!GITHUB_SHA) throw new Error('Chýba GITHUB_SHA, nedá sa overiť, či beží nová verzia.')
+    console.log(`✓ ${adresa}: commit ${GITHUB_SHA.slice(0, 12)}, ${await overServer(adresa, povod, GITHUB_SHA)}`)
+  }
   else if (co === 'over-web') console.log(`✓ ${adresa}: ${await overWeb(adresa, povod)} súborov sedí so zostavou`)
   else throw new Error('neznámy krok')
 }

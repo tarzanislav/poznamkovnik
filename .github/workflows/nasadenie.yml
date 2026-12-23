@@ -84,7 +84,7 @@ jobs:
         run: |
           mkdir zostava
           worker() {
-            pnpm --filter @poznamkovnik/server exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/$1" --config "$2"
+            pnpm --filter @poznamkovnik/server exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/$1" --config "$2" --define "__ZOSTAVA__:\"$GITHUB_SHA\""
             mkdir "zostava/$1"
             cp "$RUNNER_TEMP/$1/index.js" "zostava/$1/index.js"
           }
@@ -93,6 +93,9 @@ jobs:
           else
             worker sync-skuska wrangler.skuska.jsonc
             worker sync wrangler.jsonc
+            # Podľa commitu v serveri sa po nasadení overí, že odpovedá nová verzia.
+            grep -q "$GITHUB_SHA" zostava/sync-skuska/index.js
+            grep -q "$GITHUB_SHA" zostava/sync/index.js
             pnpm run build
             cp -R app/dist zostava/web
             if [ "$STRANKA" = ano ]; then cp -R obsah/stranka zostava/stranka; fi

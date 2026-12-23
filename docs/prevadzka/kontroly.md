@@ -35,7 +35,7 @@ Kým `main` skripty ešte nemá (prvá žiadosť), použijú sa skripty zo žiad
 
 Tu sa treba spoľahnúť na ľudí. Je lepšie to vedieť.
 
-1. **Žiadosť vie zmeniť samotný súbor `kontroly.yml`** a GitHub pri udalosti `pull_request` spustí jej verziu. Kto by chcel, vie kontrolu vyprázdniť a nechať zelenú značku. Udalosť `pull_request_target` by to vyriešila, ale kódu zo žiadosti by dala práva základnej vetvy, čo je horšie. Povinné workflowy mimo repozitára má GitHub len pre organizácie. **Preto pred zlúčením vždy pozrite, či sa mení `.github`**; súhrn behu Nasadenie to pred schválením vypíše tiež. Ani ten však nie je neobísteľný: píše ho skript z vetvy `main`, takže kto by v nej zmenil aj jeho, vie ho naučiť mlčať. Nezávislá kontrola je vo [vydanie.md](vydanie.md#keď-súhrn-varuje).
+1. **Žiadosť vie zmeniť samotný súbor `kontroly.yml`** a GitHub pri udalosti `pull_request` spustí jej verziu. Kto by chcel, vie kontrolu vyprázdniť a nechať zelenú značku. Udalosť `pull_request_target` by to vyriešila, ale kódu zo žiadosti by dala práva základnej vetvy, čo je horšie. Povinné workflowy mimo repozitára má GitHub len pre organizácie. **Preto pred zlúčením vždy pozrite, či sa mení `.github`**; súhrn behu Nasadenie to pred schválením vypíše tiež. Ani ten však nie je neobísteľný: píše ho skript z vetvy `main`, takže kto by v nej zmenil aj jeho, vie ho naučiť mlčať. Nezávislá kontrola, ktorú treba robiť pri každom vydaní, je vo [vydanie.md](vydanie.md#nezávislá-kontrola-pri-každom-vydaní).
 2. **Pomocníci pracujú pod účtom vlastníka.** GitHub ich od neho nerozlíši: vedia pridať štítok aj zlúčiť žiadosť. „Zlučuje iba vlastník“ je dohoda. Technická brána je až schválenie v prostrediach `release` a `release-android`.
 3. **Nie je overené, či pomocník nevie schválenie dať cez API** alebo zmeniť nastavenie prostredia. Čítanie prostredí je z prostredia pomocníkov zakázané (22. 12. odpovedalo 403), čo naznačuje, že zmena bude tiež. Potvrdí to až skúška zámku nižšie; dovtedy je aj toto dohoda. Kto vie klikať v prehliadači, v ktorom je vlastník prihlásený, vie schváliť vždy.
 4. **Vetva `vyvoj` chránená nie je.** Zelený beh na nej je informácia, nie brána.
@@ -59,12 +59,13 @@ Pred každým schválením sa vypíše, či sa zmenil spôsob kontroly, zostaven
 - **S čím sa porovnáva:** s commitom posledného behu z `main`, ktorý vlastník schválil a v ktorom prešiel krok nasadenia (pri Androide krok vydania). Beh bez schválenia, skúšobný, nedokončený ani predošlý commit vetvy sa neráta. Porovnávajú sa dva stavy, takže nezáleží na tom, v koľkých žiadostiach a akým spôsobom zmeny prišli.
 - **Čo sa stráži:** všetko okrem bežného obsahu (kód aplikácie a servera, texty, testy, dokumentácia). Patria sem workflowy, skripty, nástroje pri podpise, zámky a zoznamy závislostí, nastavenie Workerov, `adresy.json`, `odkazy.json`, `src-tauri/podpis.json` a každý nový súbor na mieste, na ktoré nikto nemyslel. Test prejde úlohy s kľúčmi aj ich skripty a padne, keby používali niečo nestrážené.
 - **Čo sa zistiť nedá, je zmena.** Súhrn vtedy napíše „neviem povedať“, nikdy nie „nemení sa“.
+- **Odkaz na porovnanie na GitHube** je v súhrne vždy, aj keď sa nič nemení.
 
 ## Nasadenie
 
 Workflow **Nasadenie** sa spustí po zmene `main` alebo ručne. Nenasadí nič, kým neplatí všetko:
 
-- beží z vetvy `main` a (po zlúčení) sa zvýšilo číslo verzie;
+- beží z vetvy `main` a (po zlúčení) sa zvýšilo číslo verzie; úplne prvé ostré vydanie sa samo nepripraví nikdy, spúšťa ho vlastník ručne po skúške zámku (`navod-vlastnik.md`, časť G);
 - prostredie `release` existuje, má povinného schvaľovateľa, povoľuje len `main` a (ak to GitHub v odpovedi uvedie) správca ho nemôže obísť – overuje sa cez API skôr, než sa naň niečo odvolá, lebo chýbajúce prostredie by si GitHub založil sám a bez ochrany;
 - `adresy.json` má skutočné adresy (pri skúšobnom programe netreba);
 - vlastník beh schváli;
@@ -72,7 +73,9 @@ Workflow **Nasadenie** sa spustí po zmene `main` alebo ručne. Nenasadí nič, 
 
 Úloha `nasad` nespúšťa kód projektu. Zostavu dostane hotovú a porovná jej súčty. Inštaluje jediný balík s nástrojom Cloudflare podľa zámku (`packages/nasadenie`). Kľúč vidia len kroky, ktoré nahrávajú. Presný text úlohy stráži odtlačok v kontrole pravidiel a smie menovať len `CLOUDFLARE_API_TOKEN` a `CLOUDFLARE_ACCOUNT_ID`.
 
-Po nahratí sa z verejnej adresy stiahne každý súbor webu a porovná s odtlačkom, ktorý má pomocný skript. Keby nesedel jediný, zariadenia by novú verziu odmietli a nikto by sa neaktualizoval; beh vtedy skončí chybou a vymenuje súbory.
+Po nahratí sa z verejnej adresy stiahne každý súbor webu a porovná s odtlačkom, ktorý má pomocný skript. Keby nesedel jediný, zariadenia by novú verziu odmietli a nikto by sa neaktualizoval; beh vtedy skončí chybou a vymenuje súbory. Porovnajú sa aj ochranné hlavičky zo súboru `_headers`.
+
+Pri serveri sa najprv porovná commit, ktorý vráti adresa `/verzia`, s commitom behu. Predošlá verzia by inak odpovedala rovnako a nikto by nezistil, že sa nová nenasadila.
 
 Hranica tejto ochrany: súčty dokazujú, že sa zostava cestou nezmenila, nie že je dobrá. Vznikla z kódu a závislostí v `main`.
 

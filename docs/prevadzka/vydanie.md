@@ -7,9 +7,9 @@
 
 ## Bežné vydanie
 
-1. Pomocník pripraví žiadosť s vyšším číslom verzie. **Vy ju zlúčite.**
-2. V **Actions** otvorte beh **Nasadenie** a prečítajte si súhrn. Prvá veta musí byť „Spôsob kontroly, zostavenia a nasadenia sa … nemení“; keď je tam „Pozor“, pokračujte časťou nižšie.
-3. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia. Najprv sa nasadí server, potom web. Beh nakoniec overí, že server podáva každý súbor presne tak, ako sa zostavil.
+1. Pomocník pripraví žiadosť s vyšším číslom verzie. **Vy ju zlúčite.** (Úplne prvé vydanie sa spúšťa ručne: [návod](navod-vlastnik.md), časť G.)
+2. V **Actions** otvorte beh **Nasadenie** a prečítajte si súhrn. Prvá veta musí byť „Spôsob kontroly, zostavenia a nasadenia sa … nemení“; keď je tam „Pozor“, pokračujte časťou „Keď súhrn varuje“. Potom urobte nezávislú kontrolu, tiež nižšie.
+3. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia. Najprv sa nasadí server, potom web. Beh nakoniec overí, že beží práve nová verzia servera a že web podáva každý súbor aj ochranné hlavičky presne tak, ako sa zostavili.
 4. To isté pri behu **Android (ostré vydanie)**, prostredie sa volá `release-android`. Ak web ešte nie je hotový, beh naň počká.
 
 | Kde | Kedy to človek dostane | Čo urobí |
@@ -24,11 +24,16 @@ V Nastaveniach je „Skontrolovať novú verziu“ a „Čo je nové“.
 Súhrn porovnáva nové vydanie s posledným, ktoré ste schválili a ktoré sa naozaj nasadilo. „Pozor“ znamená, že sa zmenilo aj niečo z toho, čo aplikáciu kontroluje, zostavuje alebo má pri sebe kľúče. Často je to v poriadku (nová knižnica, lepšia kontrola), ale musíte vedieť prečo.
 
 1. Prečítajte si zoznam a opýtajte sa pomocníka: „Prečo sa zmenil tento súbor a čo by sa stalo, keby som to neschválil?“ Odpoveď má sedieť s tým, čo ste od vydania čakali.
-2. Pri zmene v `.github`, `scripts`, `packages/nasadenie` alebo `src-tauri/nastroje` dajte znenie zmien (odkaz je v súhrne) prečítať ešte jednému pomocníkovi, ktorý na nich nepracoval.
+2. Pri zmene v `.github`, `scripts`, `packages/nasadenie` alebo `src-tauri/nastroje` dajte znenie zmien („Porovnanie na GitHube“ v súhrne) prečítať ešte jednému pomocníkovi, ktorý na nich nepracoval.
 3. **„Neviem povedať“** je v poriadku len pri úplne prvom vydaní webu (a skúšobných behoch pred ním) a pri úplne prvom vydaní pre Android.
 4. Keď odpoveď nesedí, kliknite **Review deployments** → **Reject**. Ľuďom sa nič nestane, ostávajú na doterajšej verzii.
 
-**Nezávislá kontrola.** Súhrn píše skript, ktorý je sám súčasťou repozitára; kto by sa dostal do `main`, vie zmeniť aj jeho. Preto si pri vydaní, ktoré má hlásiť „nemení sa“, občas otvorte históriu priečinkov [.github](https://github.com/tarzanislav/poznamkovnik/commits/main/.github) a [scripts](https://github.com/tarzanislav/poznamkovnik/commits/main/scripts). Najnovší dátum tam nesmie byť novší než vaše posledné schválené vydanie.
+## Nezávislá kontrola pri každom vydaní
+
+Súhrn píše skript, ktorý je sám súčasťou repozitára; kto by sa dostal do `main`, vie zmeniť aj jeho. Preto **pri každom vydaní, aj keď súhrn hlási „nemení sa“**, pozrite, čo hovorí GitHub sám. Trvá to pol minúty; oba odkazy si uložte medzi záložky, aby ste ich nebrali zo súhrnu.
+
+1. Otvorte históriu priečinkov [.github](https://github.com/tarzanislav/poznamkovnik/commits/main/.github) a [scripts](https://github.com/tarzanislav/poznamkovnik/commits/main/scripts). Keď súhrn hlási „nemení sa“, najnovší dátum v nich nesmie byť novší než vaše posledné schválené vydanie. Ak je, **neschvaľujte** a opýtajte sa pomocníka.
+2. V súhrne kliknite na **Porovnanie na GitHube**. V zozname súborov (**Files changed**) má byť len to, čo ste od vydania čakali.
 
 ## Keď je vydanie zlé
 
