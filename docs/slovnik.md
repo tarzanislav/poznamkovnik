@@ -1,0 +1,49 @@
+# Slovník pojmov
+
+- Stav: 23. 12. 2026 · platí pre `app/src/texty`, `app/public/zachrana.js` a `obsah/stranka`
+- **Jedna vec má v každom jazyku jedno meno.** Kto pridáva vetu, vezme slovo odtiaľto. Vzor je slovenčina, ostatné jazyky nie sú doslovný preklad.
+
+| Slovensky | Česky | English | Deutsch | Русский |
+| --- | --- | --- | --- | --- |
+| zariadenie | zařízení | device | Gerät | устройство |
+| spoločné zariadenie | společné zařízení | shared device | gemeinsames Gerät | общее устройство |
+| účet | účet | account | Konto | аккаунт |
+| rodina | rodina | family | Familie | семья |
+| založiť / zrušiť rodinu | založit / zrušit rodinu | create / delete the family | Familie gründen / auflösen | создать / удалить семью |
+| pridať sa k rodine | přidat se k rodině | join a family | einer Familie beitreten | присоединиться к семье |
+| člen | člen | member | Mitglied | участник |
+| kto rodinu spravuje | kdo rodinu spravuje | whoever manages the family | wer die Familie verwaltet | тот, кто управляет семьёй |
+| záchranný kód | záchranný kód | recovery code | Rettungscode | код восстановления |
+| odložiť si kód | odložit si kód | save the code | den Code sichern | сохранить код |
+| nasnímať kód | načíst kód | scan a code | Code scannen | сканировать код |
+| poznámka | poznámka | note | Notiz | заметка |
+| zošit | sešit | notebook | Heft | тетрадь |
+| štítok | štítek | tag | Etikett | метка |
+| (nákupný) zoznam | (nákupní) seznam | (shopping) list | (Einkaufs-)Liste | список (покупок) |
+| vec na zozname | věc na seznamu | item | Sache | товар |
+| oddelenie (v obchode) | oddělení | aisle | Abteilung | отдел |
+| kôš | koš | trash | Papierkorb | корзина |
+| zmazať | smazat | delete (note, list), remove (item) | löschen | удалить |
+| **Vrátiť** (tlačidlo po zmazaní) | Vrátit | Undo | Rückgängig | Вернуть |
+| **Späť** (šípka na predošlú obrazovku) | Zpět | Back | Zurück | Назад |
+| obnoviť (z koša, kódom) | obnovit | restore | zurückholen | вернуть |
+| odoslať, odoslané | odeslat, odesláno | send, sent | senden, gesendet | отправить, отправлено |
+| zmena | změna | change | Änderung | изменение |
+| aktuálne (zoznam) | aktuální | up to date | aktuell | актуально |
+| bez internetu | bez internetu | no internet | kein Internet | нет интернета |
+| miesto (v zariadení, na serveri) | místo | space | Speicherplatz | место |
+| nová verzia | nová verze | new version | neue Version | новая версия |
+| plocha | plocha | Home Screen | Startbildschirm, na iPhone Home-Bildschirm | главный экран, na iPhone экран «Домой» |
+| odkaz autorovi | vzkaz | message | Nachricht | сообщение |
+
+## Ako písať
+
+- **Oslovenie:** všade tykanie (ty, ty, you, du, ты). „My“ je autor aplikácie; čo robí aplikácia sama, robí „aplikácia“.
+- **Žiadne odborné slová** (synchronizácia, šifrovací kľúč, databáza…) a žiadne tvary, ktoré prezrádzajú rod človeka („odložil si“). Zakázané slová stráži `app/test/texty.test.ts`.
+- **Chyba povie tri veci:** čo sa stalo, či sa niečo stratilo a čo teraz urobiť. Príčinu len vtedy, keď ju naozaj poznáme.
+- **Vložené meno alebo názov nikdy neskloňuj a nedávaj k nemu sloveso, ktorého tvar závisí od počtu:** „Zmazané: Vajcia“, nie „Vajcia je preč“.
+- **Tlačidlo v návode** má presne to meno, ktoré je na obrazovke, a je v úvodzovkách. Zhodu hlavných tlačidiel stráži test.
+- **Úvodzovky:** sk, cs, de „…“, en “…”, ru «…». Výpustka je jeden znak „…“. Výkričníky nepoužívame.
+- **Počty** cez `mnozne.ts`; mysli aj na nulu. V ruštine sa 21 správa ako 1.
+- **Nezlomiteľné medzery** v textoch aplikácie nepíš, doplní ich `medzery.ts`. Na stránke `obsah/stranka` sa píšu ako `&nbsp;` za jednopísmenovým slovom (sk, cs, ru) a za číslom; keď chýbajú, test povie kde.
+- **Krátke miesta** (tlačidlá, lišta, stav v hlavičke) majú v teste najväčší počet znakov. Dvojnásobné písmo skúša časť `r` v `skusky/`.

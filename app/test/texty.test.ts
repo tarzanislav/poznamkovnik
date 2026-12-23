@@ -122,6 +122,8 @@ describe('preklady', () => {
     const miesta: readonly (readonly [number, (t: Texty) => readonly string[]])[] = [
       [13, (t) => [t.moduly.poznamky, t.moduly.nakupy, t.moduly.rodina, t.moduly.nastavenia]],
       [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.spolocne.vziatSpat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],
+      // Stav odosielania v hlavičke vedľa nadpisu a troch bodiek.
+      [15, (t) => [t.sync.pozastaveneKratko, t.sync.staraVerziaKratko, t.sync.chybaKratko, t.sync.plneKratko, t.sync.plneZariadenieKratko]],
       [17, (t) => [t.nakupy.doObchodu, t.nakupy.vyprazdnit, t.spolocne.ulozit, t.spolocne.zmazat, t.spolocne.zrusit]],
       [15, (t) => [...Object.values(t.nastavenia.pisma), ...Object.values(t.nastavenia.rezimy)].filter((x) => x !== t.nastavenia.rezimy.auto)],
       [17, (t) => [t.nastavenia.rezimy.auto, t.nakupy.vidiRodina, t.nakupy.lenJa]],
