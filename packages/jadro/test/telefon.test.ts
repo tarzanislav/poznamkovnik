@@ -235,7 +235,7 @@ describe('telefón a jadro', () => {
     const [kostym] = t.zazvon(Date.now() + MINUTA)
     t.tukni(kostym!, Date.now(), Date.now() + HODINA)
     await pockaj(dorucovanie(a).ukazane([]))
-    expect((await pockaj(sukromny(a).pripomienky.vsetky.pripravene())).map((p) => [p.nazov, p.stav])).toEqual([['Lieky', 'aktivna'], ['Kostým', 'odlozena']])
+    expect(Object.fromEntries((await pockaj(sukromny(a).pripomienky.vsetky.pripravene())).map((p) => [p.nazov, p.stav]))).toEqual({ Lieky: 'aktivna', Kostým: 'odlozena' })
   })
 
   test('R47 (časť) po odhlásení a po zmazaní všetkého v telefóne nič neostane', async () => {
