@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.poznamkovnik
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -32,6 +33,15 @@ class MainActivity : TauriActivity() {
       WindowInsetsCompat.CONSUMED
     }
     obnovListy()
+  }
+
+  /**
+   * Keď aplikáciu medzitým zavrel systém, zámer (napríklad zdieľaný text) príde skôr, než je doplnok pripravený.
+   * Prečíta si ho potom odtiaľto.
+   */
+  override fun onNewIntent(intent: Intent) {
+    setIntent(intent)
+    super.onNewIntent(intent)
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {

@@ -236,6 +236,21 @@ over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.baj
 over((await s.vyhodnot(`new Promise((h) => { const o = indexedDB.open('skuska-obalu', 1)
   o.onsuccess = () => { const p = o.result.transaction('x').objectStore('x').get(1); p.onsuccess = () => h(p.result) } })`)) === 'drzi', 'IndexedDB prežila reštart')
 
+// ── zdieľanie do aplikácie, ktorú medzitým zavrel systém ──
+// `am kill` ju zavrie tak ako systém, keď potrebuje pamäť: ostáva medzi poslednými aplikáciami a zámer príde inou cestou
+// než po `am force-stop`. Text je iný než vyššie, lebo ten môže byť ešte rozpísaný.
+const PO_ZAVRETI = 'Kúpiť-chlieb-po-zavretí'
+s.zavri()
+shell('input keyevent 3')
+await pockaj(3000)
+shell(`am kill ${ID}`)
+over(await skusaj(async () => { if (shell(`pidof ${ID} || true`).trim()) throw new Error('ešte beží') }, 15).then(() => true, () => false), 'systém zavrel aplikáciu na pozadí')
+spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', PO_ZAVRETI)
+s = await pripoj()
+const vPoli = () => s.vyhodnot(`[...document.querySelectorAll('textarea')].map((p) => p.value).find((x) => x.includes(${JSON.stringify(PO_ZAVRETI)})) ?? ''`)
+over(await skusaj(async () => { if (!(await vPoli())) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel aj do nej')
+over((await vPoli()).split(PO_ZAVRETI).length === 2, 'a je v nej raz')
+
 // ── poškodená úschova nesmie vyzerať ako prázdna ──
 const subor = 'no_backup/uschova/skuska.bin'
 over(!adb('exec-out', 'run-as', ID, 'cat', subor).includes('Tajne-udaje'), 'súbor úschovy je zašifrovaný')
