@@ -2,14 +2,43 @@
 
 Bezplatná aplikácia na poznámky a nákupné zoznamy pre rodinu, bez reklám. Obsah sa šifruje v zariadení, server ho nevidí.
 
-**Stav: návrh.** Aplikácia ešte neexistuje, v repozitári je zatiaľ návrh jadra.
+**Stav: pred prvým vydaním.** Aplikácia aj server fungujú v skúškach, ľuďom sa zatiaľ nedávajú.
 
-- Rozhodnutia: `docs/rozhodnutia/`
-- Kontroly návrhu: `docs/kontroly/`
-- Povinné testy: `docs/testy-jadra.md`
+## Čo vie
+
+- poznámky so zošitmi, štítkami, hľadaním a košom, nákupné zoznamy s režimom v obchode
+- rodina: spoločné zoznamy a poznámky, veci len pre dospelých, spoločné zariadenie (napríklad tablet v kuchyni)
+- bez e-mailu a hesla; ďalšie zariadenie sa pripojí QR kódom, stratené poznámky vráti záchranný kód
+- funguje bez internetu, v slovenčine, češtine, angličtine, nemčine a ruštine
+
+Beží v prehliadači, na iPhone ako aplikácia na ploche a na Androide aj ako APK.
+
+## Kde čo je
+
+| Priečinok | Obsah |
+| --- | --- |
+| `app/` | obrazovky (Svelte) |
+| `packages/jadro/` | ukladanie, šifrovanie, synchronizácia |
+| `packages/protokol/` | formát správ medzi zariadením a serverom |
+| `server/` | Cloudflare Worker; obsah nevidí |
+| `src-tauri/` | obal pre Android |
+| `obsah/` | stránka s návodmi a zásadami súkromia |
+| `docs/rozhodnutia/`, `docs/kontroly/`, `docs/prevadzka/` | prečo je čo tak, čo našli kontroly, ako sa to vydáva |
+
+## Vyskúšať v počítači
+
+Treba Node.js 22 a pnpm 10.
+
+```
+pnpm install --frozen-lockfile
+pnpm --filter @poznamkovnik/app dev
+```
+
+Potom otvorte `http://localhost:5173/?ukazka`. Ukážka nič neukladá. Kontrola všetkého: `pnpm run kontrola`.
 
 ## Licencie
 
 - aplikácia a spoločné balíky: MPL-2.0 (`LICENSE`)
 - server (`server/`): AGPL-3.0 (`server/LICENSE`)
-- obsah, texty a recepty (`obsah/`): CC BY-SA 4.0 (`obsah/LICENSE`)
+- obsah a texty (`obsah/`): CC BY-SA 4.0 (`obsah/LICENSE`)
+- použité knižnice a písma: v aplikácii v časti „O aplikácii“, „Licencie“; pre Android aj `src-tauri/licencie-android.txt`

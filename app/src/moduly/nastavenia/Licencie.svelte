@@ -2,10 +2,17 @@
 <!-- Úplné znenia licencií; súbor licencie.txt skladá zostavenie z použitých balíkov. -->
 <script lang="ts">
   import { txt } from '../../lib/vzhlad.svelte'
+  import { platforma } from '../../platforma'
   import Okno from '../../prvky/Okno.svelte'
 
   let { zavri }: { zavri: () => void } = $props()
-  const text = fetch('/licencie.txt').then((o) => (o.ok ? o.text() : Promise.reject(new Error(String(o.status)))))
+  const nacitaj = async (subor: string) => {
+    const o = await fetch(subor)
+    if (!o.ok) throw new Error(String(o.status))
+    return o.text()
+  }
+  // Súčasti, ktoré má navyše len APK, sú vo vlastnom súbore; web ho nemá.
+  const text = Promise.all([nacitaj('/licencie.txt'), ...(platforma.platforma === 'android' ? [nacitaj('/licencie-android.txt')] : [])]).then((t) => t.join('\n\n'))
 </script>
 
 <Okno nadpis={txt().nastavenia.licencie} siroke {zavri}>
