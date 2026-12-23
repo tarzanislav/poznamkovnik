@@ -19,6 +19,8 @@ export interface Siet {
   pretrhni(kto?: string): void
   vypni(kto: string): void
   zapni(kto: string): void
+  /** Hlási prehliadač, že sieť je? Bez toho sa predpokladá, že áno. */
+  jeSiet?(kto: string): boolean
 }
 
 /** Náhrada `navigator.locks` jedného prehliadača. */
@@ -87,6 +89,7 @@ export class Zariadenie {
         zamky: this.#zamky,
         otvorSoket: (url) => (zije() ? this.server.soket(this.meno, url) : mrtvySoket()),
         fetch: (url, m) => (zije() ? this.server.fetch(this.meno, url, m) : Promise.reject(new Error('zariadenie nebeží'))),
+        jeSiet: () => this.server.jeSiet?.(this.meno) ?? true,
       },
     )
   }

@@ -54,6 +54,31 @@ export function casyZmazani(doc: LoroDoc): ReadonlySet<number> {
   return casy
 }
 
+/**
+ * Zmazania, ktoré nikto nezrušil: obnovenie ruší len tie, o ktorých zariadenie pri ňom vedelo. Po zmazaní,
+ * obnovení a novom zmazaní platí len to posledné; keď dokument zmazali dvaja naraz, platia obe.
+ */
+export function platneZmazania(doc: LoroDoc): ReadonlySet<number> {
+  const zmazania: { readonly peer: string; readonly poradie: number; readonly cas: number }[] = []
+  const obnovenia: { readonly peer: string; readonly poradie: number; readonly predtym: ReadonlyMap<string, number> }[] = []
+  for (const zmena of doc.exportJsonUpdates(undefined, undefined, false).changes) {
+    const { peer } = idOperacie(zmena.id)
+    for (const { container, content, counter } of zmena.ops) {
+      const c = content as { readonly type: string; readonly key?: unknown; readonly value?: unknown }
+      if (container !== 'cid:root-hlavicka:Map' || c.key !== 'zmazane') continue
+      if (c.type === 'insert' && typeof c.value === 'number') zmazania.push({ peer, poradie: counter, cas: c.value })
+      else if (c.type === 'delete') obnovenia.push({ peer, poradie: counter, predtym: doc.frontiersToVV(zmena.deps.map(idOperacie)).toJSON() as Map<string, number> })
+    }
+  }
+  const zrusene = (z: (typeof zmazania)[number]): boolean => obnovenia.some((o) => z.poradie < (o.peer === z.peer ? o.poradie : (o.predtym.get(z.peer) ?? 0)))
+  return new Set(zmazania.filter((z) => !zrusene(z)).map((z) => z.cas))
+}
+
+function idOperacie(id: string): { peer: `${number}`; counter: number } {
+  const [counter, peer] = id.split('@')
+  return { peer: peer as `${number}`, counter: Number(counter) }
+}
+
 export const zmazaneOd = (hlavicka: unknown): number | undefined => {
   const z = (hlavicka as { zmazane?: unknown } | undefined)?.zmazane
   return typeof z === 'number' ? z : undefined

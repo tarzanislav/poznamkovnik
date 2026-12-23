@@ -63,6 +63,11 @@ export interface RiadokDokumentu {
    * Od tohto času (hodiny zariadenia) je v koši; ďalšie zariadenia o tom nevedia.
    */
   vKosiOd?: number
+  /**
+   * Hodiny tohto zariadenia, keď v obsahu prvý raz videlo zmazanie s časom `zmazane`. Obnovením zanikne a každé
+   * ďalšie zmazanie ho začne znova.
+   */
+  videneZmazanie?: { readonly zmazane: number; readonly od: number }
   /** Nezrovnalosť tohto dokumentu už človek videl; druhý raz sa nehlási. */
   ohlasene?: boolean
   /** Okamžité zmazanie, ktoré server ešte nepotvrdil (0001 §10). */
