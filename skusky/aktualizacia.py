@@ -1,0 +1,437 @@
+# SPDX-License-Identifier: MPL-2.0
+"""Skúšky aktualizácie (časti j2 až j7): nikdy nezmazať dáta, nikdy neprerušiť činnosť
+(docs/prevadzka/vydanie.md). Beží v skutočnom Chrome nad skutočným serverom, spúšťa ich skusky.py."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+from pathlib import Path
+
+from zariadenie import KOREN, SYNC, WEB, Zariadenie, cakaj, ovladaj
+
+MINUTA = 60_000
+
+
+def zostava(s, verzia: str, druh: str = "") -> Path:
+    """Zostava inej verzie; v jednom behu sa každá stavia len raz."""
+    kam = s.priecinok / f"zostava-{verzia}{druh}"
+    if not kam.exists():
+        subprocess.run(["node", str(KOREN / "skusky/zostav.mjs"), str(kam), SYNC, verzia, *([druh] if druh else [])], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return kam
+
+
+def nasad(kam: Path) -> None:
+    ovladaj("web", kam=str(kam))
+
+
+def pripravene(s, meno: str = "telefon", **volby) -> Zariadenie:
+    """Účet a pomocný skript, ktorý už stránku riadi (druhé otvorenie)."""
+    z = s.nove(meno, **volby).otvor()
+    z.zacni()
+    z.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+    cakaj(lambda: z.s.evaluate("caches.keys().then((k) => k.length)") >= 2, "aplikácia je uložená v zariadení")
+    z.s.reload()
+    z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
+    return z
+
+
+def stiahni_novu(z: Zariadenie, strana=None) -> None:
+    """Prehliadač zistí a stiahne novú verziu; tá potom čaká."""
+    (strana or z.s).evaluate("""navigator.serviceWorker.getRegistration().then(async (r) => {
+      await r.update()
+      for (let i = 0; i < 300 && !r.waiting; i++) await new Promise((h) => setTimeout(h, 100))
+      if (!r.waiting) throw new Error('nová verzia sa nestiahla')
+    })""")
+
+
+# Človek aplikáciu na `ms` odložil a vrátil sa. Posunú sa len hodiny stránky a ohlási sa zmena viditeľnosti.
+ODLOZ = """(ms) => {
+  if (!window.__cas) {
+    const d = Date.now.bind(Date)
+    window.__cas = { posun: 0, skryta: false }
+    Date.now = () => d() + window.__cas.posun
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (window.__cas.skryta ? 'hidden' : 'visible') })
+  }
+  const zmen = (skryta) => { window.__cas.skryta = skryta; document.dispatchEvent(new Event('visibilitychange')) }
+  zmen(true)
+  window.__cas.posun += ms
+  zmen(false)
+}"""
+
+
+def odloz(z: Zariadenie, minut: float = 20, strana=None) -> None:
+    (strana or z.s).evaluate(ODLOZ, minut * MINUTA)
+
+
+# Prevzatie sa len zaznamená a nevykoná. Tak sa v jednom okne dá skúsiť veľa stavov za sebou.
+ZAZNAMENAJ = """() => {
+  window.__prevzatia = 0
+  const posli = ServiceWorker.prototype.postMessage
+  ServiceWorker.prototype.postMessage = function (co, ...a) {
+    if (co === 'prevezmi') return void window.__prevzatia++
+    return posli.call(this, co, ...a)
+  }
+}"""
+
+
+def pokus(z: Zariadenie, strana=None) -> int:
+    """Dlhý odchod a návrat; koľkokrát sa aplikácia chcela sama obnoviť."""
+    strana = strana or z.s
+    strana.evaluate("() => { window.__prevzatia = 0; sessionStorage.removeItem('poznamkovnik-aktualizacia') }")
+    odloz(z, strana=strana)
+    strana.wait_for_timeout(1_800)
+    return strana.evaluate("window.__prevzatia")
+
+
+def neprerusi(s, z: Zariadenie, co: str, strana=None) -> None:
+    s.over(pokus(z, strana) == 0, f"neprerušila sa činnosť: {co}")
+
+
+def v_pokoji(z: Zariadenie, co: str) -> None:
+    """Protiskúška: po skončení činnosti by sa aplikácia obnovila. Bez nej by „neprerušila“ nič nedokazovalo."""
+    cakaj(lambda: pokus(z) == 1, f"po skončení ({co}) sa nová verzia použije sama", 25)
+    # Zmarený pokus po piatich sekundách vzdá a aplikácia sa dá ďalej ovládať.
+    cakaj(lambda: not z.s.evaluate("document.getElementById('app').inert"), "obrazovka sa dá ovládať", 10)
+
+
+DRZ = """(meno) => {
+  const [trieda, funkcia] = meno.split('.')
+  const ciel = trieda === 'window' ? window : window[trieda].prototype
+  const povodna = ciel[funkcia]
+  let pusti
+  const brana = new Promise((h) => (pusti = h))
+  ciel[funkcia] = async function (...a) { await brana; return povodna.apply(this, a) }
+  window.__pusti = () => { ciel[funkcia] = povodna; pusti() }
+}"""
+
+
+def skuska_j2(s) -> None:
+    """Každá činnosť má vlastnú skúšku: počas nej sa aplikácia sama neobnoví, po nej áno."""
+    z = pripravene(s)
+    z.rychly_zapis("Prvá\nText poznámky.")
+    z.rychly_zapis("Druhá\nIný text.")
+    nasad(zostava(s, "0.1.1"))
+    stiahni_novu(z)
+    z.s.evaluate(ZAZNAMENAJ)
+    v_pokoji(z, "zoznam poznámok")
+
+    # 1. písanie a kurzor
+    z.otvor_poznamku("Prvá")
+    v_pokoji(z, "čítanie otvorenej poznámky")
+    z.editor().click()
+    z.s.keyboard.type("Píšem ")
+    neprerusi(s, z, "písanie v poznámke")
+    neprerusi(s, z, "kurzor v poznámke, aj keď človek chvíľu nepíše")
+    z.s.evaluate("document.activeElement.blur()")
+    v_pokoji(z, "písanie")
+    z.zavri_poznamku()
+    hladanie = z.s.locator("#hladat-poznamky")
+    hladanie.click()
+    neprerusi(s, z, "kurzor v poli na hľadanie")
+    hladanie.fill("druha")
+    z.s.evaluate("document.activeElement.blur()")
+    neprerusi(s, z, "vyplnené hľadanie bez kurzora")
+    z.tl("Vymazať hľadanie").click()
+    z.s.evaluate("document.activeElement?.blur()")
+    v_pokoji(z, "hľadanie")
+
+    # 2. okná, ponuky a otázky
+    z.tl("Zapísať").first.click()
+    z.s.get_by_label("Čo si chceš zapísať?").wait_for()
+    neprerusi(s, z, "rýchly zápis")
+    z.zavri_okno()
+    z.tl("Nový zošit").click()
+    neprerusi(s, z, "otvorené okno")
+    z.zavri_okno()
+    z.tl("Ďalšie možnosti").last.click()
+    neprerusi(s, z, "otvorená ponuka")
+    z.s.keyboard.press("Escape")
+    z.s.evaluate("document.activeElement?.blur()")
+    z.chod("nastavenia")
+    z.tl("Zmazať účet").click()
+    neprerusi(s, z, "rozpísaná otázka (zmazanie účtu)")
+    z.zavri_okno()
+    v_pokoji(z, "okná")
+
+    # 3. nákup
+    z.chod("nakupy")
+    z.pridaj_vec("mlieko", "chlieb")
+    z.s.evaluate("document.activeElement?.blur()")
+    v_pokoji(z, "nákupný zoznam")
+    pole = z.s.get_by_role("textbox", name="Pridať na zoznam").locator("visible=true").first
+    pole.fill("masl")
+    z.s.evaluate("document.activeElement?.blur()")
+    neprerusi(s, z, "rozpísaná vec na nákup bez kurzora")
+    pole.fill("")
+    z.s.evaluate("document.activeElement?.blur()")
+    z.tl("Ísť nakupovať").click()
+    cakaj(lambda: z.s.url.endswith("/obchod"), "režim v obchode")
+    neprerusi(s, z, "nákup v obchode")
+    s.over(z.s.get_by_text("Je tu nová verzia").count() == 0 or z.s.evaluate("window.__prevzatia") == 0, "v obchode sa ani po návrate nič neobnoví")
+    z.s.go_back()
+    v_pokoji(z, "obchod")
+
+    # 4. párovanie, fotoaparát a záchranný kód
+    z.ukaz_kod("zariadenie")
+    neprerusi(s, z, "párovanie zariadenia (ukázaný kód)")
+    z.zavri_okno()
+    z.tl("Pridať moje zariadenie").click()
+    z.tl("Nasnímať kód").click()
+    z.s.locator("video").wait_for()
+    neprerusi(s, z, "snímanie QR kódu")
+    z.zavri_okno()
+    z.chod("nastavenia")
+    z.tl(re.compile("^Záchranný kód"), presne=False).click()
+    z.s.get_by_role("dialog").wait_for()
+    neprerusi(s, z, "pohľad na záchranný kód")
+    z.zavri_okno()
+    v_pokoji(z, "záchranný kód")
+
+    # 5. tlač, export, dovoz, fotka
+    z.s.evaluate("dispatchEvent(new Event('beforeprint'))")
+    neprerusi(s, z, "tlač")
+    z.s.evaluate("dispatchEvent(new Event('afterprint'))")
+    with z.s.expect_download() as stiahnute:
+        z.tl(re.compile("^Stiahnuť všetky poznámky"), presne=False).click()
+    subor = s.priecinok / "vyvoz.zip"
+    stiahnute.value.save_as(subor)
+    with z.s.expect_file_chooser() as vyber:
+        z.tl("Vrátiť poznámky zo súboru").click()
+    neprerusi(s, z, "výber súboru")
+    z.s.evaluate(DRZ, "Blob.arrayBuffer")
+    vyber.value.set_files(str(subor))
+    neprerusi(s, z, "dovoz zo súboru")
+    z.s.evaluate("window.__pusti()")
+    v_pokoji(z, "dovoz")
+
+    from PIL import Image
+
+    fotka = s.priecinok / "fotka.png"
+    Image.new("RGB", (800, 600), (90, 140, 110)).save(fotka)
+    z.chod("poznamky")
+    z.otvor_poznamku("Prvá")
+    z.s.evaluate(DRZ, "window.createImageBitmap")
+    z.s.locator("input[type=file]").first.set_input_files(str(fotka))
+    neprerusi(s, z, "pridávanie fotky")
+    z.s.evaluate("window.__pusti()")
+    z.s.locator(".fotky img").wait_for()
+    v_pokoji(z, "fotka")
+    z.zavri_poznamku()
+    z.chod("nastavenia")
+    z.s.evaluate(DRZ, "Blob.arrayBuffer")
+    with z.s.expect_download() as stiahnute:
+        z.tl(re.compile("^Stiahnuť všetky poznámky"), presne=False).click()
+        neprerusi(s, z, "export do súboru")
+        z.s.evaluate("window.__pusti()")
+    v_pokoji(z, "export")
+
+    # 6. odosielanie
+    z.vsetko_odoslane() if z.s.get_by_label(re.compile("odoslané")).count() else None
+    z.siet("hlucha")
+    z.rychly_zapis("Odchádza")
+    cakaj(lambda: z.s.get_by_label(re.compile("Odosiela sa|Synchronizuje|1 zmena")).count() > 0, "práve sa odosiela")
+    neprerusi(s, z, "odosielanie zmien")
+    z.siet("ide")
+    z.vsetko_odoslane()
+    v_pokoji(z, "odosielanie")
+
+    # 7. iné okno toho istého prehliadača
+    druhe = z.ctx.new_page()
+    druhe.goto(f"{WEB}/")
+    druhe.get_by_role("button", name="Otvoriť tu").wait_for()
+    druhe.evaluate(ZAZNAMENAJ)
+    s.over(pokus(z, druhe) == 1, "druhé okno v pokoji sa smie obnoviť, keď je pokoj aj v prvom")
+    druhe.wait_for_timeout(5_500)
+    z.otvor_poznamku("Prvá")
+    z.editor().click()
+    neprerusi(s, z, "písanie v inom okne", druhe)
+    z.s.evaluate("document.activeElement.blur()")
+    druhe.close()
+    s.bez_chyb()
+
+
+def skuska_j3(s) -> None:
+    """Samočinné použitie: tá istá obrazovka, to isté miesto, žiadna slučka; pri štarte bez otázky."""
+    z = pripravene(s)
+    z.tl("Nový zošit").click()
+    z.s.get_by_label("Názov", exact=True).fill("Záhrada")
+    z.tl("Uložiť").click()
+    for i in range(25):
+        z.rychly_zapis(f"Poznámka {i:02d}\nText číslo {i}.")
+    zosit = z.s.get_by_role("button", name=re.compile("^Záhrada"))
+    s.over(zosit.count() > 0, "vybraný je nový zošit s dlhým zoznamom")
+    posun = "(() => { const p = [...document.querySelectorAll('#app *')].find((e) => e.scrollTop > 0); return p ? Math.round(p.scrollTop) : 0 })()"
+    z.s.locator(".poznamky section.zoznam .harok li").nth(20).scroll_into_view_if_needed()
+    z.s.wait_for_timeout(300)
+    kde, pocet, adresa = z.s.evaluate(posun), len(z.poznamky()), z.s.url
+    s.over(kde > 200, f"zoznam je posunutý o {kde} bodov")
+    nasad(zostava(s, "0.1.1"))
+    stiahni_novu(z)
+    z.s.get_by_text("Je tu nová verzia").wait_for(timeout=20_000)
+    s.ok("počas používania sa nová verzia len ponúkne")
+    odloz(z, 5)
+    z.s.wait_for_timeout(1_500)
+    s.over(z.s.evaluate("!!window.__cas"), "krátky odchod stránku neobnoví")
+    nacitani = []
+    z.s.on("load", lambda _: nacitani.append(1))
+    odloz(z, 20)
+    cakaj(lambda: z.s.evaluate("!window.__cas"), "stránka sa sama obnovila", 15)
+    cakaj(lambda: len(z.poznamky()) == pocet, "zoznam po obnovení")
+    cakaj(lambda: abs(z.s.evaluate(posun) - kde) <= 2, f"zoznam je na tom istom mieste ({kde})")
+    s.over(z.s.url == adresa and zosit.get_attribute("aria-pressed") == "true", "po dlhšom čase na pozadí sa použila sama; tá istá obrazovka, zošit aj miesto")
+    z.s.wait_for_timeout(3_000)
+    odloz(z, 20)
+    z.s.wait_for_timeout(2_000)
+    s.over(len(nacitani) == 1, "stránka sa obnovila práve raz, žiadna slučka")
+    z.chod("nastavenia")
+    s.over("Verzia 0.1.1" in z.text(), "beží nová verzia")
+    z.tl("Skontrolovať novú verziu").click()
+    z.s.get_by_text("Máš najnovšiu verziu.").wait_for()
+    s.ok("„Skontrolovať novú verziu“ povie, že je najnovšia")
+
+    # Pri štarte: verzia stiahnutá minule sa použije bez otázky a skôr, než človek niečo uvidí.
+    nasad(zostava(s, "0.1.2"))
+    z.tl("Skontrolovať novú verziu").click()
+    z.s.get_by_text("Nová verzia je stiahnutá.").wait_for(timeout=40_000)
+    s.over(z.tl("Použiť").first.is_visible(), "„Skontrolovať novú verziu“ stiahne novú a ponúkne „Použiť“")
+    z.zatvor()
+    z.otvor("/#/nastavenia")
+    cakaj(lambda: "Verzia 0.1.2" in z.text(), "po otvorení beží 0.1.2", 20)
+    s.over(z.s.get_by_text("Je tu nová verzia").count() == 0, "pri štarte sa stiahnutá verzia použila sama")
+    z.tl("Čo je nové").click() if z.tl("Čo je nové").count() else None
+
+    # Bez internetu odpovie pravdivo a všetko funguje.
+    nasad(Path("/neexistuje"))
+    z.s.reload()
+    cakaj(lambda: "Verzia 0.1.2" in z.text(), "nastavenia bez internetu")
+    z.tl("Skontrolovať novú verziu").click()
+    z.s.get_by_text("Nie je internet.").wait_for(timeout=20_000)
+    s.ok("bez internetu to povie a ďalej funguje")
+    s.bez_chyb()
+
+
+def skuska_j4(s) -> None:
+    """Pri štarte v druhom okne sa nová verzia neprevezme, kým je človek v prvom uprostred práce."""
+    z = pripravene(s)
+    z.rychly_zapis("Rozpísaná\nÚvod.")
+    nasad(zostava(s, "0.1.1"))
+    stiahni_novu(z)
+    z.otvor_poznamku("Rozpísaná")
+    z.editor().click()
+    z.s.keyboard.press("Control+End")
+    z.s.keyboard.type(" Píšem ďalej")
+    druhe = z.ctx.new_page()
+    druhe.goto(f"{WEB}/")
+    druhe.get_by_role("button", name="Otvoriť tu").wait_for()
+    druhe.wait_for_timeout(2_000)
+    caka = "navigator.serviceWorker.getRegistration().then((r) => !!r.waiting)"
+    s.over(z.s.evaluate(caka), "kým človek v prvom okne píše, druhé novú verziu neprevzalo")
+    z.s.keyboard.type(" a ešte")
+    s.over(z.telo().endswith("Píšem ďalej a ešte"), "písanie v prvom okne ide ďalej")
+    druhe.close()
+
+    # Prvé okno je v pokoji: druhé pri otvorení prevezme novú verziu a prvé beží ďalej aj so svojimi súbormi.
+    z.zavri_poznamku()
+    z.s.evaluate("window.__stare = 1")
+    z.s.wait_for_timeout(500)
+    druhe = z.ctx.new_page()
+    druhe.goto(f"{WEB}/")
+    druhe.get_by_role("button", name="Otvoriť tu").wait_for()
+    cakaj(lambda: not z.s.evaluate(caka), "druhé okno prevzalo novú verziu", 20)
+    s.over(z.s.evaluate("window.__stare") == 1, "prvé okno sa samo neobnovilo")
+    z.s.get_by_text("Je tu nová verzia").first.wait_for(timeout=20_000)
+    z.rychly_zapis("Zo staršej verzie")
+    z.otvor_poznamku("Zo staršej verzie")
+    s.ok("staré okno po prevzatí novej verzie ďalej zapisuje a otvorí aj časti, ktoré si načíta až teraz")
+    druhe.close()
+    z.zavri_poznamku()
+    z.tl("Použiť").click()
+    cakaj(lambda: z.s.evaluate("window.__stare") is None, "prvé okno prešlo na novú verziu", 20)
+    z.ma_poznamku("Zo staršej verzie")
+    z.ma_poznamku("Rozpísaná")
+    s.ok("po prechode sú v zozname obe poznámky")
+    s.bez_chyb()
+
+
+def skuska_j5(s) -> None:
+    """Nová verzia, ktorá sa po prevzatí nespustí: človek sa dostane k poznámkam a ďalšia oprava príde sama."""
+    z = pripravene(s)
+    z.rychly_zapis("Pred pokazenou\nDôležitý text.")
+    z.vsetko_odoslane() if z.s.get_by_label(re.compile("odoslané")).count() else None
+    nasad(zostava(s, "0.1.1", "pokazena"))
+    stiahni_novu(z)
+    z.zatvor()
+    z.otvor()
+    z.s.get_by_role("heading", name="Poznámkovník sa nespustil").wait_for(timeout=40_000)
+    s.over("nič sa nezmazalo" in z.text() and "Neodinštaluj" in z.text(), "namiesto prázdnej stránky je vysvetlenie, čo robiť a čo nie")
+    z.fot(str(s.priecinok / "zachrana.png"))
+    z.tl("Použiť predošlú verziu").click()
+    z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for(timeout=30_000)
+    z.ma_poznamku("Pred pokazenou")
+    z.rychly_zapis("Po záchrane")
+    s.ok("„Použiť predošlú verziu“ otvorí poznámky a dá sa písať")
+    nasad(Path("/neexistuje"))
+    z.zatvor()
+    z.otvor()
+    z.ma_poznamku("Po záchrane")
+    s.ok("predošlá verzia sa otvorí aj po reštarte a bez internetu")
+    nasad(zostava(s, "0.1.2"))
+    stiahni_novu(z)
+    z.zatvor()
+    z.otvor("/#/nastavenia")
+    cakaj(lambda: "Verzia 0.1.2" in z.text(), "oprava sa použije sama pri štarte", 25)
+    z.chod("poznamky")
+    z.ma_poznamku("Pred pokazenou")
+    z.ma_poznamku("Po záchrane")
+    s.ok("opravená verzia príde sama a obe poznámky sú na mieste")
+
+    # Človek ostal na pokazenej: „Skúsiť znova“ nájde opravu aj bez predošlej verzie.
+    nasad(zostava(s, "0.1.3", "pokazena"))
+    stiahni_novu(z)
+    z.zatvor()
+    z.otvor()
+    z.s.get_by_role("heading", name="Poznámkovník sa nespustil").wait_for(timeout=40_000)
+    nasad(zostava(s, "0.1.4"))
+    z.tl("Skúsiť znova").click()
+    z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for(timeout=60_000)
+    z.ma_poznamku("Po záchrane")
+    s.ok("„Skúsiť znova“ z pokazenej verzie prejde rovno na opravu")
+
+
+def skuska_j6(s) -> None:
+    """Poškodené alebo nedokončené stiahnutie novej verzie bežiacu verziu nepokazí."""
+    import shutil
+
+    z = pripravene(s)
+    z.rychly_zapis("Pôvodná")
+    dobra = zostava(s, "0.1.1")
+    zla = s.priecinok / "zostava-poskodena"
+    shutil.copytree(dobra, zla)
+    kod = next((zla / "assets").glob("index-*.js"))
+    kod.write_bytes(kod.read_bytes()[:-1000])
+    nasad(zla)
+    z.chod("nastavenia")
+    z.tl("Skontrolovať novú verziu").click()
+    z.s.get_by_text("Teraz sa to nedá zistiť.").wait_for(timeout=40_000)
+    s.over(z.s.get_by_text("Je tu nová verzia").count() == 0, "poškodenú verziu neponúkne a povie, že sa to nedá zistiť")
+    kod.unlink()
+    z.tl("Skontrolovať novú verziu").click()
+    z.s.get_by_text("Teraz sa to nedá zistiť.").wait_for(timeout=40_000)
+    nasad(Path("/neexistuje"))
+    z.zatvor()
+    z.otvor("/#/nastavenia")
+    cakaj(lambda: "Verzia 0.1.0" in z.text(), "stará verzia sa otvorí aj bez internetu", 25)
+    z.chod("poznamky")
+    z.ma_poznamku("Pôvodná")
+    s.ok("po poškodenom aj chýbajúcom súbore beží stará verzia ďalej, aj bez internetu")
+    nasad(dobra)
+    stiahni_novu(z)
+    z.zatvor()
+    z.otvor("/#/nastavenia")
+    cakaj(lambda: "Verzia 0.1.1" in z.text(), "celá verzia sa potom použije", 25)
+    s.ok("keď je nová verzia na serveri celá, použije sa")
+    s.bez_chyb()
+
+
+CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6]

@@ -12,7 +12,7 @@ export const DLHO = 15 * 60_000
 /** Najviac jeden samočinný prechod za tento čas; zlá verzia tak nikdy nespustí slučku obnovovania. */
 export const ODSTUP = 60 * 60_000
 /** Ponuka počká, kým človek dopíše. */
-const SKUS_PONUKU = 15_000
+const SKUS_PONUKU = 5_000
 
 const KLUC = 'poznamkovnik-aktualizacia'
 type Pamat = Pick<Storage, 'getItem' | 'setItem'>
@@ -40,6 +40,7 @@ export interface OkolieAktualizacie {
   readonly teraz: () => number
   readonly pamat: Pamat
   readonly coRobi: () => string | undefined
+  readonly smiePonuknut: () => boolean
   readonly coRobiaIneOkna: () => Promise<string | undefined>
   /** Kedy sa človek naposledy niečoho dotkol. */
   readonly dotyk: () => number
@@ -120,7 +121,7 @@ export class Aktualizacia {
   #ponukni(): void {
     clearTimeout(this.#casovacPonuky)
     if (!this.#nova) return
-    if (this.o.coRobi()) this.#casovacPonuky = setTimeout(() => this.#ponukni(), SKUS_PONUKU)
+    if (!this.o.smiePonuknut()) this.#casovacPonuky = setTimeout(() => this.#ponukni(), SKUS_PONUKU)
     else this.o.ponukni(this.#nova)
   }
 }

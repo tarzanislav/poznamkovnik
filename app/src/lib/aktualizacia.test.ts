@@ -22,6 +22,7 @@ function priprava(navyse: { robi?: string; ineOkna?: string; uloz?: () => Promis
     teraz: () => Date.now(),
     pamat: navyse.pamat ?? pamatOkna(),
     coRobi: () => s.robi,
+    smiePonuknut: () => s.robi === undefined,
     coRobiaIneOkna: async () => s.ineOkna,
     dotyk: () => s.dotyk,
     uloz: async () => (kroky.push('uloz'), (await navyse.uloz?.()) ?? true),

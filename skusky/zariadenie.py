@@ -18,8 +18,10 @@ from pathlib import Path
 
 from playwright.sync_api import Browser, BrowserContext, Page, Playwright, expect
 
-WEB = "http://localhost:4873"
-OVLADANIE = "http://localhost:4875"
+PORT = int(os.environ.get("SKUSKY_PORT", "4873"))
+WEB = f"http://localhost:{PORT}"
+SYNC = f"http://localhost:{PORT + 1}"
+OVLADANIE = f"http://localhost:{PORT + 2}"
 KOREN = Path(__file__).resolve().parent.parent
 CHROME = "/usr/bin/google-chrome"
 
@@ -114,7 +116,7 @@ class Zariadenie:
         s.on("websocket", self._soket)
 
     def _poziadavka(self, r) -> None:
-        if ":4874" in r.url:
+        if r.url.startswith(SYNC):
             self.ramce.append(("von", r.url, r.post_data_buffer or b""))
 
     def _soket(self, w) -> None:

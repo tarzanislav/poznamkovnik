@@ -10,7 +10,7 @@
   import { cesta, chod } from './lib/cesta.svelte'
   import { pripravujHladanie } from './lib/hladanie'
   import { obnovPosuny, ulozMiesto } from './lib/miesto'
-  import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, strazCinnost } from './lib/pokoj'
+  import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, smiePonuknut, strazCinnost } from './lib/pokoj'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
@@ -153,6 +153,7 @@
     teraz: () => Date.now(),
     pamat: sessionStorage,
     coRobi,
+    smiePonuknut,
     coRobiaIneOkna,
     dotyk: naposledyDotyk,
     ulozMiesto,

@@ -65,6 +65,10 @@ export function coRobi(): string | undefined {
   return obrazovkaSmie() ? undefined : 'obrazovka'
 }
 
+/** Smie sa ukázať malá ponuka dole? Nie cez okno, v obchode ani uprostred písania; kurzor v poli jej neprekáža. */
+export const smiePonuknut = (): boolean =>
+  prebieha.size === 0 && !jeVrstva() && !document.querySelector('dialog[open]') && Date.now() - poslednePisanie > 10_000
+
 /** Kedy sa človek naposledy niečoho dotkol; ak sa to zmenilo, kým sme sa rozhodovali, je tu. */
 export const naposledyDotyk = (): number => poslednyDotyk
 
