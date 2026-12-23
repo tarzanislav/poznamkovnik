@@ -8,8 +8,11 @@ import { txt } from './vzhlad.svelte'
 
 /** Čo o aktualizácii vedia obrazovky; poskytuje ho App.svelte cez kontext `AKTUALIZUJ`. */
 export interface Aktualizovanie {
-  /** Prejde na pripravenú verziu, ako po ťuknutí na „Použiť“. */
+  /** Prejde na pripravenú verziu, ako po ťuknutí na „Použiť“. Čo ešte nie je v telefóne, najprv stiahne. */
   readonly pouzi: () => void
+  /** Koľko z novej verzie sa už stiahlo (0 až 1); `undefined` = nesťahuje sa. */
+  readonly stahovanie: () => number | undefined
+  readonly zrus: () => void
   /** Zistí, či je novšia, a hneď ju použije; inak povie prečo nie. */
   readonly najdi: () => Promise<void>
 }

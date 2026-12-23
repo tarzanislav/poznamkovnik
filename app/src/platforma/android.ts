@@ -22,8 +22,6 @@ export interface ZdielanyText {
 export interface PlatformaAndroid extends ObalPlatformy {
   /** Text zdieľaný z inej aplikácie; aj ten, ktorým sa Poznámkovník práve otvoril. */
   priZdielanomTexte(prijemca: (zdielane: ZdielanyText) => void): () => void
-  /** Priebeh sťahovania novej verzie, 0 až 1. */
-  priPostupeAktualizacie(prijemca: (podiel: number) => void): () => void
 }
 
 /** Beží stránka v obale pre Android, nie v prehliadači? */
@@ -87,7 +85,15 @@ function sledujVzhlad(): void {
 export function androidPlatforma(): PlatformaAndroid {
   sledujVzhlad()
 
-  const aktualizacie = new Aktualizacie(volaj, { teraz: () => Date.now(), navrat: dalsiNavrat, pamat: localStorage })
+  const aktualizacie = new Aktualizacie(volaj, {
+    teraz: () => Date.now(),
+    navrat: dalsiNavrat,
+    pamat: localStorage,
+    priPostupe(prijemca) {
+      const posluchac = addPluginListener<{ stiahnute: number; velkost: number }>('obal', 'postup', (p) => prijemca(p.stiahnute / p.velkost))
+      return () => void posluchac.then((p) => p.unregister()).catch(() => {})
+    },
+  })
   setTimeout(() => void aktualizacie.skontroluj(), 5_000)
   // Aj v stále otvorenej aplikácii; častejšie než raz za niekoľko hodín sa nepýta (android-most.ts).
   setInterval(() => void aktualizacie.skontroluj(), 30 * 60_000)
@@ -161,6 +167,7 @@ export function androidPlatforma(): PlatformaAndroid {
 
     priNovejVerzii: (prijemca) => aktualizacie.priNovej(prijemca),
     skontrolujVerziu: () => aktualizacie.skontrolujHned(),
+    pripravNovuVerziu: (postup, zrus) => aktualizacie.priprav(postup, zrus),
     prejdiNaNovuVerziu: () => aktualizacie.prejdi(),
 
     priZdielanomTexte(prijemca) {
@@ -176,13 +183,6 @@ export function androidPlatforma(): PlatformaAndroid {
         koniec = true
         void posluchac.then((p) => p.unregister()).catch(() => {})
       }
-    },
-
-    priPostupeAktualizacie(prijemca) {
-      const posluchac = addPluginListener<{ stiahnute: number; velkost: number }>('obal', 'postup', (p) =>
-        prijemca(p.stiahnute / p.velkost),
-      )
-      return () => void posluchac.then((p) => p.unregister()).catch(() => {})
     },
   }
 }
