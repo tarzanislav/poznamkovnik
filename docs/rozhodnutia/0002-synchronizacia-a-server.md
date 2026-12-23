@@ -90,7 +90,7 @@ Platné obálky sa uložia vždy; odmietnutá je len konkrétna obálka (`zmazan
 
 **Kedy zmena odíde** určuje 0006: zoznamy a správa rodiny do 1,5 s, poznámky po 5 až 45 s podľa toho, kto je práve pripojený; pri zatvorení, odchode do pozadia a návrate siete ide všetko. Počet pripojených posiela server správou `pritomni { moje, ini }` po prihlásení a pri každej zmene; nič pritom nezapisuje. Klient, ktorý ju nepozná, ju ignoruje; klient, ktorý ju nedostal, predpokladá, že niekto pripojený je.
 
-Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvakrát stojí riadok navyše, Loro ju druhý raz ignoruje. Bez `prijate` do 10 s (a pri veľkej dávke o 1 s dlhšie na každých 20 kB) klient spojenie zavrie a po novom spojení pošle znova, čo je stále špinavé. Zmeny dokumentu, ktoré sa nezmestia do jednej obálky (napr. pri obnove zdola), klient rozdelí na viac obálok v príčinnom poradí.
+Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvakrát stojí riadok navyše, Loro ju druhý raz ignoruje. Bez `prijate` do 10 s (a pri veľkej dávke o 1 s dlhšie na každých 20 kB; na pomalej sieti viac, 0008) klient spojenie zavrie a po novom spojení pošle znova, čo je stále špinavé. Zmeny dokumentu, ktoré sa nezmestia do jednej obálky (napr. pri obnove zdola), klient rozdelí na viac obálok v príčinnom poradí.
 
 ### 4.3 Príjem (B7, B10, O4)
 

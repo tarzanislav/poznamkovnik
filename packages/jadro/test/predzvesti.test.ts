@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest'
 import { Chyba } from '../src/chyby'
 import type { Predzvest } from '../src/index'
 import { kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
-import { dveZariadenia, pis, rodina, rodinny, sukromny } from './pomocky/scenare'
+import { dveZariadenia, nazvy, pis, rodina, rodinny, sukromny } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
 import { sparuj, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
 
@@ -86,6 +86,64 @@ describe('predzvesť (0008)', () => {
     s.pomali.add('C')
     c.zapniSiet()
     await kym(async () => (await nazvyPoznamok(c)).length === 4, 'stiahnuté', 15 * MIN)
+  })
+
+  /** Spojenie zariadenia A ticho umrie: rámce sa strácajú oboma smermi a nikto to nepovie, kým A neotvorí nové. */
+  const umrtvi = (s: ServerVPamati): void => {
+    const pocet = s.pocetSpojeni.get('A')
+    s.filter = (r) => (r.kto === 'A' && s.pocetSpojeni.get('A') === pocet ? { data: [] } : undefined)
+  }
+
+  test('E15 obchod: spojenie ticho umrie trikrát za sebou, po pokoji aj po pomalej sieti; odškrtnutie je u druhého vždy do 13 s', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const { zoznamy } = sukromny(a)
+    const zoznam = zoznamy.predvoleny.hodnota()
+    const kody = new Set<number | undefined>()
+    a.jadro.synchronizacia.stav.subscribe((x) => void kody.add(x.kod))
+    const naB = async (): Promise<string[]> => nazvy(sukromny(b), zoznam)
+    let i = 0
+    const dorucenie = async (): Promise<number> => {
+      umrtvi(s)
+      const [od, nazov] = [Date.now(), `vec ${i++}`]
+      await pockaj(zoznamy.pridajPolozky(zoznam, [{ nazov }]))
+      await kym(async () => (await naB()).includes(nazov), nazov, 5 * MIN)
+      s.filter = undefined
+      return Date.now() - od
+    }
+    const casy = [await dorucenie(), await dorucenie(), await dorucenie()]
+    await posun(5 * MIN, S)
+    casy.push(await dorucenie())
+    // Mŕtve spojenie nie je pomalé pripojenie, tak to nesmie tvrdiť.
+    expect([...kody]).toEqual([undefined])
+
+    // Pomalá epizóda s veľkou dávkou; hneď po nej je sieť zase dobrá a spojenie umrie.
+    s.rychlost = 1
+    s.pomali.add('A')
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'dlhá', text: nahodnyText(60_000) }))
+    a.jadro.synchronizacia.odosli()
+    await kym(async () => (await nazvyPoznamok(b)).includes('dlhá'), 'obsah', 10 * MIN)
+    // Kým je sieť pomalá, trvá pár sekúnd navyše už samo prihlásenie.
+    expect(await dorucenie()).toBeLessThan(18 * S)
+    s.pomali.delete('A')
+    s.rychlost = 0
+    casy.push(await dorucenie(), await dorucenie())
+    if (process.env['MERANIE']) console.log('E15', JSON.stringify(casy))
+    for (const x of casy) expect(x).toBeLessThan(13 * S)
+
+    // Návrat do aplikácie na mŕtvom spojení, keď niet čo poslať: novinky sú tiež do 13 s.
+    await zosynchronizovane(a, b)
+    await posun(MIN)
+    for (let j = 0; j < 3; j++) {
+      umrtvi(s)
+      await pockaj(sukromny(b).zoznamy.pridajPolozky(zoznam, [{ nazov: `od B ${j}` }]))
+      await posun(3 * S)
+      const od = Date.now()
+      a.jadro.synchronizacia.teraz()
+      await kym(async () => (await nazvy(sukromny(a), zoznam)).includes(`od B ${j}`), 'novinky', 5 * MIN)
+      s.filter = undefined
+      expect(Date.now() - od).toBeLessThan(13 * S)
+      await posun(15 * S)
+    }
   })
 
   test('E8 počítač zmizol uprostred dávky: telefón o hodinu vidí kód 2, meno a čas; po návrate počítača predzvesť zmizne', async () => {
@@ -193,6 +251,32 @@ describe('predzvesť (0008)', () => {
     expect(bez.ohlasov).toBe(0)
     // Ohlásenie je najviac jedno na dávku poznámky, ktorá sa zbiera dlhšie; zoznamy ho nemajú.
     expect(s.ohlasov).toBeLessThanOrEqual(s.davok - 10)
+  })
+
+  test('E9 striedavé upravovanie viacerých poznámok bez prestávky: druhé zariadenie výstrahu neukáže', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const poznamky = []
+    for (let i = 0; i < 2; i++) poznamky.push(await pockaj(sukromny(a).poznamky.vytvor({ nazov: `n${i}` })))
+    await zosynchronizovane(a, b)
+    const ukazane = zaznam(b)
+    const [davok, ohlasov] = [sprav(s, 'posli'), sprav(s, 'caka')]
+    for (let i = 0; i < 240; i++) {
+      await pockaj(sukromny(a).poznamky.uprav(poznamky[i % 2]!.id, { nazov: `zmena ${i}` }))
+      await posun(2 * S, 500)
+    }
+    expect([...ukazane]).toEqual([])
+    expect(sprav(s, 'caka') - ohlasov).toBeLessThanOrEqual(sprav(s, 'posli') - davok + 1)
+    // Keď zariadenie teraz naozaj zmizne, výstraha hovorí o tom, čo ešte neprišlo, nie o začiatku celej práce.
+    const ohlasene = (): boolean => ([...s.priestor(sukromny(a).kontext.id).spojenia].find((x) => x.kto === 'A')?.caka?.length ?? 0) > 0
+    for (let i = 0; !ohlasene() && i < 40; i++) {
+      await pockaj(sukromny(a).poznamky.uprav(poznamky[i % 2]!.id, { nazov: `ešte ${i}` }))
+      await posun(2 * S, 500)
+    }
+    a.zabi()
+    a.vypniSiet()
+    await kym(() => kody(b).length > 0, 'predzvesť', 2 * MIN)
+    expect(vidi(b)[0]!.kod).toBe(2)
+    expect(Date.now() - vidi(b)[0]!.od).toBeLessThan(90 * S)
   })
 
   test('E9 telefón strčený do vrecka: odškrtnutie buď odišlo, alebo o ňom nikto nevie; nad zoznamom sa nič neobjaví', async () => {
