@@ -76,6 +76,12 @@ jobs:
             src-tauri/nastroje/skuska_stahovania.kt -include-runtime -d "$RUNNER_TEMP/stahovanie.jar"
           java -jar "$RUNNER_TEMP/stahovanie.jar"
 
+      - name: Plán pripomienok bez telefónu
+        run: |
+          kotlinc -nowarn src-tauri/gen/android/app/src/main/java/app/poznamkovnik/Rozvrh.kt \
+            src-tauri/nastroje/skuska_rozvrhu.kt -include-runtime -d "$RUNNER_TEMP/rozvrh.jar"
+          java -jar "$RUNNER_TEMP/rozvrh.jar"
+
       - name: Nástroje (Rust, Android, Tauri)
         run: |
           rustup toolchain install "$RUST" --profile minimal --component clippy,rustfmt \

@@ -78,6 +78,7 @@ describe('preklady', () => {
     const p = PRIPOMIENKY[j]
     expect(p.upozornenie.kalendar).toContain(p.detail.kalendar)
     expect(p.dorucenie.skrytPopis).toContain(p.balik.skryte)
+    expect(p.dorucenie.navod.bateria).toContain(p.dorucenie.nastaveniaTelefonu)
     for (const x of [t.nastavenia.lista.text, t.nastavenia.lista.podViac]) expect(x).toContain(t.moduly.viac)
     for (const [veta, mena] of dvojice) for (const m of mena) expect(veta).toContain(m)
   })

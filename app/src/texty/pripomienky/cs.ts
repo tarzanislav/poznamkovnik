@@ -153,6 +153,8 @@ export const cs: TextyPripomienok = {
     nepodariloSa: 'Upozornění se nepodařilo zapnout. Zkus to znovu, až bude internet.',
     pride: 'Přijde, i když je aplikace zavřená.',
     posielaSa: 'Nech aplikaci chvíli otevřenou, než se upozornění připraví.',
+    vTelefone: 'Telefon se ozve, i když je aplikace zavřená. Někdy ale nemusí, když šetří baterii.',
+    vTelefoneNepresne: 'Telefon se ozve, i když je aplikace zavřená, ale může se zpozdit. Když šetří baterii, nemusí se ozvat vůbec.',
     neskor: 'Přijde, pokud aplikaci do té doby aspoň jednou otevřeš. Včas ti to připomeneme.',
     lenOtvorena: 'Přijde, jen když je aplikace otevřená.',
     preco: {
@@ -166,8 +168,20 @@ export const cs: TextyPripomienok = {
       sluzba: 'Prohlížeč upozornění opakovaně odmítl. Zkusíme to znovu při každém otevření.',
       vela: 'Na ten den je upozornění příliš mnoho.',
       dnes_dost: 'Dnes už bylo změn příliš mnoho. Zítra aplikaci otevři a upozornění se připraví.',
+      telefon_odmietnute: 'Upozornění z Poznámkovníku jsou v telefonu vypnutá. Zapneš je v jeho nastavení.',
+      telefon_obmedzene: 'Telefon nedovolí Poznámkovníku pracovat na pozadí. Změníš to v jeho nastavení.',
     },
     inemu: 'Kdo má Poznámkovník zavřený, dozví se o tom, až ho otevře.',
+    nastaveniaTelefonu: 'Otevřít nastavení telefonu',
+    ineZariadenie: 'Připomínku zapsanou na jiném zařízení telefon oznámí, až když na něm Poznámkovník otevřeš.',
+    navod: {
+      nadpis: 'Když upozornění nechodí',
+      uvod: 'Některé telefony šetří baterii tak, že zavřeným aplikacím zruší budíky. Poznámkovník to sám nezmění, ty ano.',
+      bateria: 'Ťukni na „Otevřít nastavení telefonu“. Na stránce Poznámkovníku najdi baterii a povol mu práci na pozadí bez omezení.',
+      samsung: 'Samsung má i seznam uspávaných aplikací. Poznámkovník v něm nemá být.',
+      zastavenie: 'Když Poznámkovník v nastavení telefonu násilím zastavíš, neozve se, dokud ho znovu neotevřeš.',
+      zapnutie: 'Po zapnutí telefonu ho nejdřív odemkni. Co se mezitím zmeškalo, přijde hned potom.',
+    },
   },
 
   balik: {
@@ -175,6 +189,9 @@ export const cs: TextyPripomienok = {
     viac: (n: number) => sPoctom(n, 'připomínka', 'připomínky', 'připomínek'),
     vyzva: 'Otevři Poznámkovník, aby připomínky chodily dál.',
     zmeskane: 'Zmeškané',
+    odlozit: 'Odložit o hodinu',
+    zmeskaneViac: 'Zmeškané připomínky',
+    zmeskaneSkryte: 'Otevři Poznámkovník a podívej se na ně.',
   },
 
   ticho: {

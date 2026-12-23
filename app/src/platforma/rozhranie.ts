@@ -4,7 +4,7 @@
 // Obrazovky nikdy nevolajú prehliadač ani Tauri priamo, vždy len toto rozhranie.
 // Implementácie: web.ts (prehliadač a iPhone), neskôr tauri.ts (Android, Windows). Výber: index.ts.
 
-import type { Platforma, PushPrehliadaca, TextUpozornenia, UkazaneUpozornenie, Uschova } from '@poznamkovnik/jadro'
+import type { BudikyTelefonu, Platforma, PushPrehliadaca, TextUpozornenia, UkazaneUpozornenie, Uschova } from '@poznamkovnik/jadro'
 
 export type VysledokUkonu = 'hotovo' | 'zrusene' | 'nejde'
 /** `treba_tuknut`: systém okno otvorí, len ak oň človek požiada novým ťuknutím. */
@@ -46,6 +46,20 @@ export interface WebPush {
   pocuvaj(volaj: { ukazane(): void; otvor(kam: string): void }): () => void
   /** Slová, ktorými pomocný skript vyzve na otvorenie aplikácie, keď prehliadač odber zruší. */
   ulozVyzvu(text: TextUpozornenia): Promise<void>
+}
+
+/** Budíky pripomienok v telefóne s Androidom (docs/rozhodnutia/0009 B3). */
+export interface Telefon {
+  /** Pre jadro; čo zaznelo bez aplikácie, si pýta samo. */
+  readonly budiky: BudikyTelefonu
+  /**
+   * `ukazane` sa zavolá, keď sa treba spýtať, čo zaznelo; `otvor` dostane Id veci z upozornenia, na ktoré človek ťukol,
+   * prázdne je zoznam. Ťuknutie, ktorým sa aplikácia otvorila, počká na prvé počúvanie. Vracia zrušenie.
+   */
+  pocuvaj(volaj: { ukazane(): void; otvor(zaznam: string): void }): () => void
+  jeSamsung(): Promise<boolean>
+  /** Otvorí v nastaveniach telefónu upozornenia Poznámkovníka alebo celú jeho stránku, kde je aj batéria. */
+  nastavenia(co: 'upozornenia' | 'aplikacia'): Promise<VysledokUkonu>
 }
 
 export interface ObalPlatformy {
@@ -108,6 +122,8 @@ export interface ObalPlatformy {
 
   /** Chýba tam, kde upozornenia nejdú cez prehliadač. */
   readonly webPush?: WebPush
+  /** Len Android. */
+  readonly telefon?: Telefon
   /** Ktoré upozornenia ukázal systém sám, bez otvorenej aplikácie; každé vráti raz. Chýba, kde to nevie. */
   ukazane?(): Promise<readonly UkazaneUpozornenie[]>
 

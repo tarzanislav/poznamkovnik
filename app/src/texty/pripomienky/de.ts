@@ -150,6 +150,8 @@ export const de: TextyPripomienok = {
     nepodariloSa: 'Die Mitteilungen ließen sich nicht einschalten. Versuch es noch einmal, sobald du Internet hast.',
     pride: 'Kommt auch, wenn die App geschlossen ist.',
     posielaSa: 'Lass die App noch kurz offen, bis die Mitteilung vorbereitet ist.',
+    vTelefone: 'Das Handy meldet sich auch, wenn die App geschlossen ist. Wenn es Akku spart, bleibt die Mitteilung aber manchmal aus.',
+    vTelefoneNepresne: 'Das Handy meldet sich auch, wenn die App geschlossen ist, aber vielleicht verspätet. Wenn es Akku spart, bleibt die Mitteilung vielleicht ganz aus.',
     neskor: 'Kommt, wenn du die App bis dahin mindestens einmal öffnest. Wir erinnern dich rechtzeitig daran.',
     lenOtvorena: 'Kommt nur, wenn die App geöffnet ist.',
     preco: {
@@ -163,8 +165,20 @@ export const de: TextyPripomienok = {
       sluzba: 'Der Browser hat die Mitteilungen mehrmals abgelehnt. Wir versuchen es bei jedem Öffnen noch einmal.',
       vela: 'Für diesen Tag sind es zu viele Mitteilungen.',
       dnes_dost: 'Heute gab es schon zu viele Änderungen. Öffne die App morgen, dann wird die Mitteilung vorbereitet.',
+      telefon_odmietnute: 'Mitteilungen von Poznámkovník sind auf dem Handy ausgeschaltet. Einschalten kannst du sie in seinen Einstellungen.',
+      telefon_obmedzene: 'Das Handy lässt Poznámkovník nicht im Hintergrund arbeiten. Ändern kannst du das in seinen Einstellungen.',
     },
     inemu: 'Wer Poznámkovník geschlossen hat, erfährt davon erst beim Öffnen.',
+    nastaveniaTelefonu: 'Handy-Einstellungen öffnen',
+    ineZariadenie: 'Eine Erinnerung von einem anderen Gerät meldet das Handy erst, nachdem du Poznámkovník darauf geöffnet hast.',
+    navod: {
+      nadpis: 'Wenn Mitteilungen ausbleiben',
+      uvod: 'Manche Handys sparen Akku, indem sie geschlossenen Apps die Wecker streichen. Poznámkovník kann das nicht selbst ändern, du schon.',
+      bateria: 'Tippe auf „Handy-Einstellungen öffnen“. Suche auf der Seite von Poznámkovník den Akku und erlaube der App, ohne Einschränkung im Hintergrund zu arbeiten.',
+      samsung: 'Samsung hat außerdem eine Liste schlafender Apps. Poznámkovník sollte nicht darauf stehen.',
+      zastavenie: 'Wenn du Poznámkovník in den Handy-Einstellungen zwangsweise beendest, meldet es sich erst wieder, nachdem du es geöffnet hast.',
+      zapnutie: 'Entsperre das Handy nach dem Einschalten zuerst. Was inzwischen verpasst wurde, kommt gleich danach.',
+    },
   },
 
   balik: {
@@ -172,6 +186,9 @@ export const de: TextyPripomienok = {
     viac: (n: number) => `${n} ${tvarDvoch(n, 'Erinnerung', 'Erinnerungen')}`,
     vyzva: 'Öffne Poznámkovník, damit deine Erinnerungen weiter ankommen.',
     zmeskane: 'Verpasst',
+    odlozit: 'Um eine Stunde verschieben',
+    zmeskaneViac: 'Verpasste Erinnerungen',
+    zmeskaneSkryte: 'Öffne Poznámkovník und sieh sie dir an.',
   },
 
   ticho: {

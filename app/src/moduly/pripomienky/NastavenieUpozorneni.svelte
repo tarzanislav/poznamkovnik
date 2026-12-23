@@ -4,9 +4,11 @@
   import { jadro, skus } from '../../lib/app.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznamChybu } from '../../lib/toasty.svelte'
+  import { platforma } from '../../platforma'
+  import Lenivo from '../../prvky/Lenivo.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
   import { ptxt } from './texty.svelte'
-  import ZapnutUpozornenia from './ZapnutUpozornenia.svelte'
+  import ZapnutUpozornenia, { daSaZapnut } from './ZapnutUpozornenia.svelte'
 
   const { upozornenia, nastavenia } = jadro()
   const { dorucovanie } = upozornenia
@@ -14,10 +16,12 @@
   const ucet = sleduj(() => nastavenia.ucet)
   const preco = $derived(stav.hodnota?.stav === 'vypnute' ? stav.hodnota.preco : undefined)
   /** Odber je, aj keď práve nechodí: vypnúť sa dá stále. */
+  const jeZapnute = (p: typeof preco) => p === undefined || p === 'vela_zariadeni' || p === 'sluzba' || p === 'telefon_obmedzene'
   let zapnute = $state(false)
   $effect(() => {
-    zapnute = preco === undefined || preco === 'vela_zariadeni' || preco === 'sluzba'
+    zapnute = jeZapnute(preco)
   })
+  let navod = $state(false)
 
   async function prepni(ano: boolean) {
     try {
@@ -27,7 +31,7 @@
       oznamChybu(ptxt().dorucenie.nepodariloSa)
     }
     const s = dorucovanie.stav.hodnota()
-    zapnute = s.stav === 'zapnute' || s.preco === 'vela_zariadeni' || s.preco === 'sluzba'
+    zapnute = jeZapnute(s.stav === 'vypnute' ? s.preco : undefined)
   }
 </script>
 
@@ -42,12 +46,18 @@
         <Prepinac nazov={ptxt().dorucenie.prepinac} popis={ptxt().dorucenie.prepinacPopis} bind:zapnute zmena={(ano) => void prepni(ano)} />
         {#if preco && preco !== 'nezapnute'}<p class="male" role="status">{ptxt().dorucenie.preco[preco]}</p>{/if}
       </div>
+      {#if preco !== 'nezapnute' && daSaZapnut(preco)}<ZapnutUpozornenia {preco} />{/if}
+      {#if platforma.telefon && zapnute}
+        <p class="male tlmene">{ptxt().dorucenie.ineZariadenie}</p>
+        <button class="tl tiche" onclick={() => (navod = true)}>{ptxt().dorucenie.navod.nadpis}</button>
+      {/if}
       {#if ucet.hodnota}
         <Prepinac nazov={ptxt().dorucenie.skryt} popis={ptxt().dorucenie.skrytPopis} zapnute={ucet.hodnota.skryt_text_upozorneni} zmena={(ano) => void skus(() => nastavenia.upravUcet({ skryt_text_upozorneni: ano }))} />
       {/if}
     {/if}
   </section>
 {/if}
+{#if navod}<Lenivo nacitaj={() => import('./NavodTelefon.svelte').then((m) => m.default)} vlastnosti={{ zavri: () => (navod = false) }} />{/if}
 
 <style>
   section {

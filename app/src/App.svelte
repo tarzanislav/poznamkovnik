@@ -98,6 +98,7 @@
         nazovZariadenia: await platforma.nazovZariadenia(),
         uschova: platforma.uschova,
         autor: __AUTOR__,
+        ...(platforma.telefon ? { telefon: platforma.telefon.budiky } : {}),
       }
       let novy = await otvorJadro(moznosti)
       // Po obnovení stránky alebo po zatvorení predošlého jadra drží prehliadač zámok ešte zlomok sekundy.

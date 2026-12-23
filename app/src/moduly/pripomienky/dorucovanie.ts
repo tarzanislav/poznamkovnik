@@ -30,8 +30,9 @@ export const ohlasUkazane = (jadro: Jadro): Promise<void> =>
 /** Vracia odpojenie. */
 export function pripojDorucovanie(jadro: Jadro): () => void {
   const { dorucovanie } = jadro.upozornenia
-  const { webPush } = platforma
+  const { webPush, telefon } = platforma
   dorucovanie.pripoj({ texty: slova, jazyk: () => vzhlad.teraz.jazyk, ...(webPush ? { push: webPush.push } : {}) })
+  if (telefon) return telefon.pocuvaj({ ukazane: () => void ohlasUkazane(jadro), otvor: (id) => chod('pripomienky', ...(id ? [id] : [])) })
   if (!webPush) return () => {}
   const zrus = [
     webPush.pocuvaj({

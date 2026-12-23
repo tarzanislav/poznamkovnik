@@ -6,7 +6,7 @@
   import { sleduj } from '../../lib/sleduj.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { ptxt } from './texty.svelte'
-  import ZapnutUpozornenia from './ZapnutUpozornenia.svelte'
+  import ZapnutUpozornenia, { daSaZapnut } from './ZapnutUpozornenia.svelte'
 
   const { upozornenia, nastavenia } = jadro()
   const stav = sleduj(() => upozornenia.dorucovanie.stav)
@@ -19,7 +19,7 @@
     ukaz = false
     return videna ? videna.subscribe((v) => (ukaz = videna.nacitane() && v === false)) : undefined
   })
-  const ponuka = $derived(preco === 'nezapnute' || preco === 'plocha' ? preco : undefined)
+  const ponuka = $derived(daSaZapnut(preco) ? preco : undefined)
 </script>
 
 {#if preco && ukaz}
@@ -37,7 +37,7 @@
       {/if}
       <div class="tlacidla">
         {#if ponuka}<ZapnutUpozornenia preco={ponuka} />{/if}
-        <button class="tl" class:tiche={ponuka !== undefined} onclick={() => void nastavenia.nastavZariadenie(kluc, true)}>{ponuka ? ptxt().dorucenie.terazNie : ptxt().upozornenie.rozumiem}</button>
+        <button class="tl" class:tiche={ponuka !== undefined} onclick={() => void nastavenia.nastavZariadenie(kluc, true)}>{preco === 'nezapnute' || preco === 'plocha' ? ptxt().dorucenie.terazNie : ptxt().upozornenie.rozumiem}</button>
       </div>
     </div>
   </div>
