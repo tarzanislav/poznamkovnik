@@ -94,8 +94,8 @@ export function prehlad(b: StavUctu | undefined, cas: number): SpravaBudikyMam {
 /**
  * Nový stav po správe `budiky`, alebo prečo sa neprijme. Čo je nad strop alebo pokazené, zhodí celú správu. Zoznam
  * zariadenia, ktoré účet nemá alebo ktorému odber zrušila služba, sa len preskočí: ten, kto ho poslal, o tom ešte
- * nevie a jeho vlastné pripomienky za to nemôžu. Keď správa nič nemení, vráti sa pôvodný stav a nič sa nezapíše. `odtlacky` sú odtlačky adries v poradí `s.zoznamy`, `smie` povie, či zariadenie
- * patrí účtu a nie je odpojené.
+ * nevie a jeho vlastné pripomienky za to nemôžu. Keď správa nič nemení, vráti sa pôvodný stav a nič sa nezapíše.
+ * `odtlacky` sú odtlačky adries v poradí `s.zoznamy`, `smie` povie, či zariadenie patrí účtu a nie je odpojené.
  */
 export function prijmi(
   doteraz: StavUctu | undefined, s: SpravaBudiky, odtlacky: readonly string[], smie: (zariadenie: IdHex) => boolean, cas: number, zmazat: () => number | null,
