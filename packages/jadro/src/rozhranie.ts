@@ -1387,6 +1387,7 @@ export interface Nastavenia {
   /**
    * Nastavenia tohto zariadenia (jazyk, farba, rozloženie Prehľadu, stav upozornení…).
    * Kľúč začína Id modulu, napr. "m15.rozlozenie". Hodnota musí byť serializovateľná do JSON.
+   * Zmenu vidno hneď, sľub sa splní až po zápise; keď sa zápis nepodarí, vráti sa predošlá hodnota.
    */
   zariadenie<T>(kluc: string, predvolene: T): Sledovane<T>;
   nastavZariadenie<T>(kluc: string, hodnota: T): Promise<void>;

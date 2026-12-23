@@ -127,6 +127,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U26 | **Prvý zápis a zdieľaný text:** text z prvého otvorenia čaká, presun medzi rozpísané zlyhá pri prvom alebo druhom zápise; v skúšobni (časť u) sa aplikácia s náhradou obalu pre Android otvorí zdieľaným textom a ďalší príde do otvoreného okna. | Presun sa dokončí skôr, než sa ukáže okno Rýchly zápis; neúspech otvoreniu nebráni, text ostane a nezdvojí sa. V okne sú všetky texty, aj po novom otvorení. | kontrola 5, N2 | hotovy |
 | U27 | **Hľadanie vidí len to, čo človek:** (a) dospelý znížený na dieťa a späť, s uloženými textami, aj po reštarte; (b) 150 poznámok po spojení účtov, originály ostali v zariadení, limit 200. | (a) Poznámka okruhu dospelých sa nenájde, po vrátení roly áno. (b) Nájde sa všetkých 150 kópií a žiadny originál. | kontrola 5, N3 | hotovy |
 | U28 | Človek vymaže zariadenie, kým beží príprava hľadania a jej texty čakajú na zápis. | Po vymazaní sa do zariadenia nezapíše nič. | kontrola 5, e) | hotovy |
+| U29 | Rýchle ťuknutia na „vyššie“ pri poradí lišty alebo panelov; zápis nastavenia, ktorý sa nepodarí. | Každé ťuknutie počíta z predošlého, žiadne sa nestratí. Po chybe je späť predošlá hodnota, novšiu zmenu neprepíše. | Skúšobňa x, z | hotovy |
 
 ## P – Párovanie a záchrana
 
