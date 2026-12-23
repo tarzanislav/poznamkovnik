@@ -22,6 +22,16 @@ const zoradene = (x: readonly number[]): readonly number[] => [...new Set(x)].so
  * sa ukáže, upozorní na svoj termín, ale posunúť ju smie až verzia, ktorá jej rozumie.
  */
 export function pravidloZTextu(text: Opakovanie): PravidloOpakovania | undefined {
+  if (!precitane.has(text)) {
+    if (precitane.size > 500) precitane.clear()
+    precitane.set(text, precitaj(text))
+  }
+  return precitane.get(text)
+}
+/** Rovnakých pravidiel je v zozname veľa a plán sa počíta po každej zmene. */
+const precitane = new Map<Opakovanie, PravidloOpakovania | undefined>()
+
+function precitaj(text: Opakovanie): PravidloOpakovania | undefined {
   const casti = new Map<string, string>()
   for (const c of text.toUpperCase().split(';')) {
     const [k, h, navyse] = c.split('=')
@@ -213,9 +223,11 @@ export function posunPoVybaveni(termin: MiestnyTermin, opakovanie: Opakovanie, t
 }
 
 /** Okamih termínu; celodenný je ráno (8:00) v pásme zariadenia. */
-export function casTerminu(termin: MiestnyTermin, pasmo = termin.pasmo): Cas {
+export const casTerminu = (termin: MiestnyTermin, pasmo = termin.pasmo): Cas => casVDen(termin, denZDatumu(termin.datum) ?? 0, pasmo)
+
+/** To isté pre výskyt v inom dni. */
+export function casVDen(termin: MiestnyTermin, den: number, pasmo: string): Cas {
   const minuty = minutyZCasu(termin.cas)
-  const den = denZDatumu(termin.datum) ?? 0
   return minuty === undefined ? zMiestneho(pasmo, den, RANO) : zMiestneho(termin.pasmo, den, minuty)
 }
 

@@ -20,7 +20,16 @@ export function rozlozDen(den: number): { readonly rok: number; readonly mesiac:
   return { rok: d.getUTCFullYear(), mesiac: d.getUTCMonth() + 1, den: d.getUTCDate() }
 }
 
-export const datumZoDna = (den: number): Datum => new Date(den * DEN).toISOString().slice(0, 10)
+const datumy = new Map<number, Datum>()
+/** Tých istých pár dní sa v pláne opakuje tisíckrát, preto sa ich text pamätá. */
+export function datumZoDna(den: number): Datum {
+  let d = datumy.get(den)
+  if (d === undefined) {
+    if (datumy.size > 2000) datumy.clear()
+    datumy.set(den, (d = new Date(den * DEN).toISOString().slice(0, 10)))
+  }
+  return d
+}
 
 /** `undefined`, keď text nie je skutočný dátum rokov 1900 až 2199. */
 export function denZDatumu(datum: unknown): number | undefined {
@@ -43,12 +52,28 @@ export const jeTermin = (t: MiestnyTermin): boolean =>
 
 // ───────── Pásma ─────────
 
-export const pasmoZariadenia = (): string => new Intl.DateTimeFormat('en-US').resolvedOptions().timeZone || 'UTC'
+let zariadenie: { readonly posuny: string; readonly pasmo: string } | undefined
+/** Pásmo zariadenia. Otázka naň je drahá, preto sa opakuje, až keď sa zmenili hodiny zariadenia (cesta do iného pásma). */
+export function pasmoZariadenia(): string {
+  const posuny = [0, 6].map((m) => new Date(2027, m, 1).getTimezoneOffset()).join('|')
+  if (zariadenie?.posuny !== posuny) zariadenie = { posuny, pasmo: new Intl.DateTimeFormat('en-US').resolvedOptions().timeZone || 'UTC' }
+  return zariadenie.pasmo
+}
 
+/**
+ * Prehliadač na jednu otázku o posune potrebuje aj desatinu milisekundy, a plán sa ich pýta tisíce. Pýta sa preto len
+ * na okraje úsekov; keď je na oboch rovnaký, platí v celom. Dve zmeny do 16 dní po sebe žiadne pásmo nemá.
+ */
+const USEK = 16 * DEN
+interface Usek {
+  readonly pred: number
+  readonly po: number
+  /** Okamih zmeny; bez nej koniec úseku. */
+  readonly zmena: Cas
+}
 interface Pasmo {
   readonly format: Intl.DateTimeFormat
-  /** Posun o polnoci UTC; medzi dvoma rovnakými polnocami sa nemení. */
-  readonly polnoci: Map<number, number>
+  readonly useky: Map<number, Usek>
 }
 const pasma = new Map<string, Pasmo>()
 
@@ -64,7 +89,7 @@ function najdiPasmo(meno: string): Pasmo {
       // Pásmo, ktoré toto zariadenie nepozná (novšie meno, pokazený záznam): platí jeho vlastné.
       format = vytvor(pasmoZariadenia())
     }
-    p = { format, polnoci: new Map() }
+    p = { format, useky: new Map() }
     pasma.set(meno, p)
   }
   return p
@@ -76,17 +101,37 @@ function zmerajPosun(p: Pasmo, cas: Cas): number {
   return Date.UTC(c['year']!, c['month']! - 1, c['day']!, c['hour']!, c['minute']!) - Math.floor(cas / MINUTA) * MINUTA
 }
 
+function zmerajUsek(p: Pasmo, n: number): Usek {
+  let [od, do_] = [n * USEK, (n + 1) * USEK]
+  const pred = p.useky.get(n - 1)?.po ?? zmerajPosun(p, od)
+  const po = p.useky.get(n + 1)?.pred ?? zmerajPosun(p, do_)
+  if (pred !== po) {
+    while (do_ - od > MINUTA) {
+      const stred = Math.floor((od + do_) / 2 / MINUTA) * MINUTA
+      if (zmerajPosun(p, stred) === pred) od = stred
+      else do_ = stred
+    }
+  }
+  return { pred, po, zmena: do_ }
+}
+
+function usek(pasmo: string, cas: Cas): Usek {
+  const p = najdiPasmo(pasmo)
+  const n = Math.floor(cas / USEK)
+  let u = p.useky.get(n)
+  if (u === undefined) p.useky.set(n, (u = zmerajUsek(p, n)))
+  return u
+}
+
 /** O koľko ms je miestny čas pred UTC. */
 export function posunPasma(pasmo: string, cas: Cas): number {
-  const p = najdiPasmo(pasmo)
-  const polnoc = (den: number): number => {
-    let v = p.polnoci.get(den)
-    if (v === undefined) p.polnoci.set(den, (v = zmerajPosun(p, den * DEN)))
-    return v
-  }
-  const den = Math.floor(cas / DEN)
-  const v = polnoc(den)
-  return v === polnoc(den + 1) ? v : zmerajPosun(p, cas)
+  const u = usek(pasmo, cas)
+  return cas < u.zmena ? u.pred : u.po
+}
+
+/** Kedy sa medzi dvoma blízkymi chvíľami zmenil posun; `undefined`, keď sa nezmenil. */
+export function zmenaPosunu(pasmo: string, od: Cas, do_: Cas): Cas | undefined {
+  return [od, do_].map((c) => usek(pasmo, c)).find((u) => u.pred !== u.po && u.zmena > od && u.zmena <= do_)?.zmena
 }
 
 /** Miestny deň a minúty od polnoci. */
@@ -106,13 +151,7 @@ export function zMiestneho(pasmo: string, den: number, minuty: number): Cas {
   const skorsi = miestny - pred
   if (pred === po || posunPasma(pasmo, skorsi) === pred) return skorsi
   if (posunPasma(pasmo, miestny - po) === po) return miestny - po
-  let [od, do_] = [miestny - po, skorsi]
-  while (do_ - od > MINUTA) {
-    const stred = Math.floor((od + do_) / 2 / MINUTA) * MINUTA
-    if (posunPasma(pasmo, stred) === pred) od = stred
-    else do_ = stred
-  }
-  return do_
+  return zmenaPosunu(pasmo, miestny - po, skorsi) ?? skorsi
 }
 
 /** Koľko dní je od dneška do dátumu: 0 dnes, 1 zajtra, záporné už bolo. */

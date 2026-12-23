@@ -5,8 +5,8 @@
 
 import {
   type Cas,
-  type Datum,
   type KategoriaTerminu,
+  type MiestnyTermin,
   type NastaveniaPlanu,
   type PolozkaUpozornenia,
   PREDSTIH_TERMINU,
@@ -16,8 +16,8 @@ import {
   type ZaznamyPlanu,
 } from '../rozhranie'
 import { datumZoDna, DEN, denZDatumu, naMiestny, pasmoZariadenia, zMiestneho } from './cas'
-import { casTerminu, pravidloZTextu, RANO, terminVDen, terminZCasu, vyskyty } from './opakovanie'
-import { koniecTichychHodin } from './ticho'
+import { casTerminu, casVDen, pravidloZTextu, RANO, terminVDen, terminZCasu, vyskyty } from './opakovanie'
+import { koniecOkna, oknaTicha } from './ticho'
 
 const MINUTA = 60_000
 /** Na koľko dní dopredu plán siaha. */
@@ -26,10 +26,10 @@ const DOPREDU = 14 * DEN
 export const SPAT = 30 * DEN
 /** Časovač sa môže oneskoriť; až potom je upozornenie zmeškané. */
 const DOBEH = 10 * MINUTA
-/** Pri `stupnovanie: bezne` sa nevybavená pripomienka ozve ešte raz a potom posledný raz: minúty po termíne a úroveň. */
+/** Pri `stupnovanie: bezne` sa pripomienka bez odozvy ozve ešte raz a potom posledný raz: predstih (záporný je po termíne) a úroveň. */
 const STUPNE = [
-  [15, 2],
-  [60, 3],
+  [-15, 2],
+  [-60, 3],
 ] as const
 /** Strážca: od koľkých dní pred termínom denne a koľko dní po ňom ešte. */
 const DENNE_OD = 3
@@ -55,15 +55,16 @@ interface Skupina {
 const kluc = (id: string, vyskyt: string, krok: string | number): string => `${id}|${vyskyt}|${krok}`
 
 export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: NastaveniaPlanu): readonly Upozornenie[] {
-  const { ja, zaznelo, tiche_hodiny } = nastavenia
+  const { ja, zaznelo } = nastavenia
   const pasmo = nastavenia.pasmo ?? pasmoZariadenia()
+  const ticho = oknaTicha(nastavenia.tiche_hodiny, pasmo, teraz - SPAT, (SPAT + DOPREDU) / DEN + 8)
   const plan: Upozornenie[] = []
   const poTichu = new Map<Cas, Skupina>()
   const zmeskane: Skupina = { polozky: new Map(), kluce: [], uroven: 1 }
 
   const zarad = (k: Krok): void => {
     if (zaznelo.has(k.kluc) || k.kedy > teraz + DOPREDU) return
-    const kedy = koniecTichychHodin(k.kedy, tiche_hodiny, pasmo) ?? k.kedy
+    const kedy = koniecOkna(ticho, k.kedy) ?? k.kedy
     if (kedy < teraz - DOBEH) pridaj(zmeskane, k)
     else if (kedy === k.kedy) plan.push({ kluc: k.kluc, kedy, druh: k.polozka.co, uroven: k.uroven, polozky: [k.polozka], kluce: [k.kluc] })
     else {
@@ -83,7 +84,7 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
   for (const t of zaznamy.terminy) if (moja(t)) for (const k of krokyTerminu(t, teraz, pasmo, zaznelo)) zarad(k)
 
   if (zmeskane.kluce.length > 0) {
-    const kedy = koniecTichychHodin(teraz, tiche_hodiny, pasmo) ?? teraz
+    const kedy = koniecOkna(ticho, teraz) ?? teraz
     // Čo sa ozve v tej istej chvíli po tichých hodinách, patrí do toho istého súhrnu.
     const spolu = poTichu.get(kedy)
     if (spolu !== undefined) {
@@ -117,27 +118,38 @@ export const prveUpozornenie = (p: Pick<Pripomienka, 'termin' | 'predstihy'>, pa
 function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: NastaveniaPlanu['zaznelo']): Generator<Krok> {
   if (p.stav === 'hotova' || p.stav === 'zrusena') return
   const predstihy = p.predstihy.length === 0 ? [0] : [...new Set(p.predstihy)].sort((a, b) => b - a)
+  const kroky: (readonly [krok: number, uroven: Uroven])[] = predstihy.map((x) => [x, 1])
+  if (p.stupnovanie === 'bezne') kroky.push(...STUPNE)
   const odlozene = p.stav === 'odlozena' ? p.odlozene_do : undefined
-  if (odlozene !== undefined && odlozene >= teraz - SPAT) {
-    yield { kluc: kluc(p.id, menoVyskytu(p, p.termin.datum), `o${odlozene}`), kedy: odlozene, uroven: 1, polozka: { co: 'pripomienka', zaznam: p, vyskyt: p.termin } }
+  let odlozenyVyskyt = p.termin
+  const dnes = naMiestny(pasmo, teraz).den
+  const zaDnom = dnes + DOPREDU / DEN + Math.ceil(predstihy[0]! / 1440) + 1
+  // Zo starších výskytov opakovanej veci stačí posledný; keby zmeškaná bola každý deň mesiaca, vie sa o nej raz.
+  const dni: number[] = []
+  for (const { den } of vyskyty(p.termin, p.opakovanie === undefined ? undefined : pravidloZTextu(p.opakovanie), dnes - SPAT / DEN - 1)) {
+    if (den > zaDnom) break
+    if (den < dnes - 1) dni[0] = den
+    else dni.push(den)
   }
-  const od = naMiestny(pasmo, teraz - SPAT).den - 1
-  for (const { den } of vyskyty(p.termin, p.opakovanie === undefined ? undefined : pravidloZTextu(p.opakovanie), od)) {
+  for (const den of dni) {
+    const cas = casVDen(p.termin, den, pasmo)
     const vyskyt = terminVDen(p.termin, den)
-    const cas = casTerminu(vyskyt, pasmo)
-    if (cas - predstihy[0]! * MINUTA > teraz + DOPREDU) return
-    const meno = menoVyskytu(p, vyskyt.datum)
-    const kroky: (readonly [krok: number, uroven: Uroven])[] = predstihy.map((x) => [x, 1])
-    if (p.stupnovanie === 'bezne' && !predstihy.some((x) => zaznelo.get(kluc(p.id, meno, x))?.odozva !== undefined)) kroky.push(...STUPNE.map(([po, uroven]) => [-po, uroven] as const))
-    for (const [predstih, uroven] of kroky) {
-      const kedy = cas - predstih * MINUTA
-      if (kedy < teraz - SPAT || kedy < odKedy(p, cas, teraz) || (odlozene !== undefined && kedy <= odlozene)) continue
-      yield { kluc: kluc(p.id, meno, predstih), kedy, uroven, polozka: { co: 'pripomienka', zaznam: p, vyskyt } }
+    if (odlozene !== undefined && cas <= odlozene) odlozenyVyskyt = vyskyt
+    const meno = menoVyskytu(vyskyt)
+    // Odozva na skoršie upozornenie (deň vopred) nehovorí nič o tom, či si človek všimne to hlavné.
+    const zareagoval = p.stupnovanie === 'bezne' && kroky.some(([x]) => x <= predstihy.at(-1)! && zaznelo.get(kluc(p.id, meno, x))?.odozva !== undefined)
+    for (const [krok, uroven] of kroky) {
+      const kedy = cas - krok * MINUTA
+      if (kedy < teraz - SPAT || kedy > teraz + DOPREDU || kedy < odKedy(p, cas, teraz) || (odlozene !== undefined && kedy <= odlozene) || (krok < 0 && zareagoval)) continue
+      yield { kluc: kluc(p.id, meno, krok), kedy, uroven, polozka: { co: 'pripomienka', zaznam: p, vyskyt } }
     }
+  }
+  if (odlozene !== undefined && odlozene >= teraz - SPAT) {
+    yield { kluc: kluc(p.id, menoVyskytu(odlozenyVyskyt), `o${odlozene}`), kedy: odlozene, uroven: 1, polozka: { co: 'pripomienka', zaznam: p, vyskyt: odlozenyVyskyt } }
   }
 }
 
-const menoVyskytu = (p: Pripomienka, datum: Datum): string => (p.termin.cas === undefined ? datum : `${datum}T${p.termin.cas}`)
+const menoVyskytu = ({ datum, cas }: MiestnyTermin): string => (cas === undefined ? datum : `${datum}T${cas}`)
 
 /**
  * Čo malo zaznieť skôr, než záznam vznikol, nie je zmeškané. Predstih, ktorý prešiel pred poslednou úpravou veci, čo
