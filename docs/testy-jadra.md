@@ -184,6 +184,21 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | V17 | **Zbytočné čítanie:** rad 2 × 5 000 obálok a 300 náhrobkov; 50 náhrobkov, 20 okamžitých zmazaní, opakované prihlásenie, budík na 351 vecí; tri veci zmazané v jeden deň. | Náhrobky a prihlásenie neprechádzajú rad ani náhrobky, zmazanie prečíta rad raz pre všetky veci; veci z jedného dňa majú jeden budík najviac o deň po lehote. Test vypíše čísla. | kontrola kódu, čítanie | hotovy |
 | V18 | **Denný podiel čítania:** (a) plná rodina, 6 ľudí a 16 zariadení, dve úplné stiahnutia a bežný deň; plný súkromný rad na 4 nových zariadeniach; (b) zariadenie sťahuje rad dookola cez uspávanie aj nové spojenia; (c) vyčerpaný podiel: okamžité zmazanie, členstvo, kľúče; (d) `CITANIE_MAX` 30 000 a dva účty; (e) skutočné jadro: nové zariadenie po vyčerpaní podielu. | (a) nič sa neodmietne; (b) `preplnene` s polnocou UTC, zápis a krátky koniec radu idú ďalej, iný účet nič nezistí, po polnoci prejde všetko; (c) odložené, členstvo a kľúče až po rezerve; (d) veľké sťahovanie sa zastaví obom, zápis nie; (e) stav `pozastavene`, písať sa dá, po polnoci majú obe zariadenia rovnaký `stav`. | kontrola kódu, čítanie | hotovy |
 
+## E – Úsporné odosielanie (0006)
+
+| # | Vstup | Očakávaný výsledok | Nález | Stav |
+| --- | --- | --- | --- | --- |
+| E1 | 30 položiek za 4 minúty s našepkávačom, 3 s po poslednej sa počítač vypne. | Zoznam je na serveri celý; najviac 36 obálok. | – | hotovy |
+| E2 | Nákup sám v režime v obchode, 30 odškrtnutí za 25 minút; potom sa pripojí druhé zariadenie. | Najviac 12 obálok; druhé zariadenie má všetko hneď a ďalšie odškrtnutie do 3 s. | – | hotovy |
+| E3 | Dvaja v obchode, signál s oneskorením 200 ms. | Druhý vidí odškrtnutie do 3 s aspoň 29-krát z 30. | – | hotovy |
+| E4 | Vlastná poznámka písaná 20 minút, zatvorenie a vypnutie. | Najviac 10 obálok; text je na druhom zariadení celý. | – | hotovy |
+| E5 | Spoločná poznámka písaná 20 minút, druhý je pripojený. | Text vidí do 20 s, najviac 62 obálok. | – | hotovy |
+| E6 | Odchod do pozadia s čakajúcou zmenou, 20 minút v pozadí, návrat. | Zmena odišla, spojenie sa zavrelo a samo neotvára; po návrate sú novinky do 0,3 s. Počítač drží spojenie 5 minút. | – | hotovy |
+| E11 | „Ísť nakupovať“ bez signálu, po reštarte, na polozavretom spojení. | Do 2 s odpoveď; `aktualne` len po overení, inak čas posledného. | – | hotovy |
+| E12 | Dve hodiny bez signálu s čakajúcou položkou. | Pokusy sa do stropu nerátajú a do 40 s od návratu signálu položka odíde; živé spojenia strop majú. | – | hotovy |
+| E13 | Trieda podľa druhu a účelu; čas odoslania poznámky pri prítomnosti iného člena, vlastného zariadenia a nikoho; server bez správy `pritomni`. | 5, 15 a 45 s; bez správy 5 s. Neznámy druh je „hneď“. | – | hotovy |
+| E14 | Server: prihlásenie a odchod členov, zariadenie s mŕtvym spojením. | Každý dostane správny počet, zariadenie sa ráta raz, nič sa nezapisuje. | – | hotovy |
+
 ## O – Odkazy autorovi (0005)
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
