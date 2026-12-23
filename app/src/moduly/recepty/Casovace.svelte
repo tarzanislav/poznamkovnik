@@ -44,8 +44,9 @@
   .co {
     display: flex;
     flex: 1;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 0 8px;
     min-width: 0;
     min-height: 48px;
     padding: 4px 4px 4px 12px;
@@ -62,9 +63,12 @@
   b {
     font-size: var(--p-4);
   }
+  /* Pri veľkom písme ide meno kroku pod čas, skôr než by sa zlomilo slovo. */
   span {
-    min-width: 0;
+    flex: 1 1 0;
+    min-width: min-content;
+    max-width: 100%;
     line-height: 1.25;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 </style>
