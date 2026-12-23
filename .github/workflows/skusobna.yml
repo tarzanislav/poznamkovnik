@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        casti: ['1', '2', '3', '4', '5', '6']
+        casti: ['a b b2 b3', 'c c2 c3 d', 'e e3 f f2', 'e2', 'g g2 h h2', 'i j k l m n p r', 's u', 'j2 j3 j4 j5 j6', 'j7 j8 j9 j10']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,7 +52,7 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         run: |
           read -ra casti <<< "$CASTI"
-          "$RUNNER_TEMP/python/bin/python" skusky/zavod.py u 15
+          "$RUNNER_TEMP/python/bin/python" skusky/skusky.py "${casti[@]}"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
