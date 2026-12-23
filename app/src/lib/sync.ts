@@ -40,6 +40,7 @@ export function popisStavu(s: StavSynchronizacie, teraz: number, t: Texty): Popi
   const y = t.sync
   const caka = s.caka > 0 ? y.caka(s.caka) : ''
   if (s.stav === 'stara_verzia') return { druh: 'pozor', ikona: 'pozor', kratko: y.staraVerziaKratko, dlho: y.staraVerzia }
+  if (s.kod === 5) return { druh: 'pozor', ikona: 'pozor', kratko: y.plneZariadenieKratko, dlho: y.plneZariadenie }
   if (s.plne) return { druh: 'pozor', ikona: 'pozor', kratko: y.plneKratko, dlho: y.plne }
   switch (s.stav) {
     case 'pozastavene':
@@ -49,7 +50,7 @@ export function popisStavu(s: StavSynchronizacie, teraz: number, t: Texty): Popi
     case 'offline':
       return { druh: 'caka', ikona: 'oblak', kratko: caka || y.offline, dlho: caka ? `${y.offline}. ${caka}.` : `${y.offline}.` }
     case 'synchronizuje':
-      return { druh: 'caka', ikona: 'caka', kratko: caka || y.synchronizuje, dlho: caka ? `${caka}.` : y.synchronizuje }
+      return { druh: 'caka', ikona: 'caka', kratko: caka || y.synchronizuje, dlho: s.kod === 1 ? y.pomale : caka ? `${caka}.` : y.synchronizuje }
     case 'synchronizovane':
       // Aj pripojené zariadenie môže mať zmeny, ktoré server ešte nepotvrdil.
       return s.caka > 0

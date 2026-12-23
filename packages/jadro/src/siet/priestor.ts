@@ -8,6 +8,7 @@
 
 import {
   type Bajty,
+  type Caka,
   CASY,
   type CisloOkruhu,
   dekodujZaznam,
@@ -18,6 +19,7 @@ import {
   LIMITY,
   naHex,
   NULOVA_HLAVA,
+  type PredzvestServera,
   type SpravaServera,
   type SpravyServera,
   textAhoj,
@@ -38,9 +40,10 @@ import { overZablokovanie, overZmazaniePriestoru } from '../sifrovanie/vyroky'
 import type { PrijateZaznamy, StavRodiny } from '../ucet/stav-rodiny'
 import type { RiadokDokumentu, RiadokPriestoru } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
+import { BEZNE_PO, KOD, type Neodoslane, Ohlasovanie, VELKA_DAVKA } from './ohlasovanie'
 import { Planovac, type Trieda } from './planovac'
 import { novyNahrobok, type Prijimac } from './prijimac'
-import { type OtvorSoket, Spojenie } from './spojenie'
+import { BAJTOV_ZA_MS, type OtvorSoket, Spojenie } from './spojenie'
 
 export type StavPriestoru = 'offline' | 'synchronizuje' | 'synchronizovane' | 'pozastavene' | 'stara_verzia' | 'chyba'
 
@@ -63,6 +66,10 @@ export interface OkolieSynchronizacie {
   /** Denný limit služby: žiadny priestor sa do `cas` nepripája, ani po reštarte (0002 §5). */
   odlozSpojenia(cas: number): void
   zmenaStavu(): void
+  /** Koľko dokumentov okruhu má zmeny, ktoré sa v zariadení nepodarilo uložiť. */
+  neulozenych(okruh: CisloOkruhu): number
+  /** Čo server hovorí o neodoslaných zmenách iných zariadení (0008); časy sú v hodinách tohto zariadenia. */
+  predzvesti(p: readonly PredzvestServera[]): void
   podozrenie(dovod: string): void
   /** Kľúče rodiny sa zmenili a treba ich trvalo uložiť do kľúčenky. */
   ulozKluce(r: StavRodiny): Promise<void>
@@ -81,6 +88,10 @@ export interface OkolieSynchronizacie {
 const ODSTUPY = [1, 2, 5, 15, 30, 60, 120, 300, 900].map((s) => s * 1000)
 /** Kým sa človek na aplikáciu pozerá a niečo čaká, pokusy bez odpovede servera nie sú od seba ďalej. */
 const NAJVIAC_KED_CAKA = 30_000
+/** Na odpoveď sa čaká najviac toľkokrát dlhšie; mŕtve spojenie sa inak nespozná. */
+const NAJVIAC_TRPEZLIVOST = 9
+/** Dávka, ktorá trvá dlhšie a nesie menej než 20 kB za sekundu, znamená pomalú sieť. */
+const POMALA_ODPOVED = 2000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
 /** Najviac toľko čaká úkon, ktorý potrebuje server, na spojenie. */
 const CAKAJ_NA_SPOJENIE = 8000
@@ -107,6 +118,9 @@ interface VLete {
   readonly cislo: number
   readonly okruh: CisloOkruhu
   readonly polozky: readonly PolozkaOdoslania[]
+  /** Server má nechať predzvesť okruhu: ďalšie zmeny ešte čakajú. */
+  readonly zostava: boolean
+  readonly odoslana: number
 }
 
 interface CakajuciZaznam {
@@ -138,6 +152,7 @@ export class SynchronizaciaPriestoru {
   readonly #docitane = new Set<CisloOkruhu>()
   /** Odoslané `daj` bez odpovede a hodnota `#otazka`, pri ktorej odišlo. */
   readonly #dajVLete = new Map<CisloOkruhu, number>()
+  #dajOdoslane = 0
   readonly #kluceVLete = new Set<CisloOkruhu>()
   readonly #kluceZiadane = new Map<CisloOkruhu, { readonly pokus: number; readonly dalsia: number }>()
   #clenstvoVLete = false
@@ -160,6 +175,16 @@ export class SynchronizaciaPriestoru {
 
   /** Čo tu nie je, ide hneď. */
   readonly #planovac: Planovac
+  readonly #ohlasovanie = new Ohlasovanie()
+  /** Účet má aj iné zariadenie, ktorému sa oplatí niečo hovoriť. */
+  #mojeIne = false
+  /** Dávky idú celé sekundy: posielajú a pýtajú sa po menších a ostatní sa o zmenách dozvedia skôr než obsah. */
+  #pomale = false
+  /** Koľkokrát dlhšie než bežne sa čaká na odpoveď; rastie, len keď odpoveď na dávku nestihla prísť. */
+  #trpezlivost = 1
+  #rychlych = 0
+  /** Dokument sa do dávky nezmestil celý. */
+  #neuplna = false
   #zaznam: CakajuciZaznam | undefined
   #vyrok: { readonly typ: 'zablokuj' | 'zmaz_priestor'; readonly vyrok: Bajty; readonly splnene: () => void; readonly zlyhalo: (e: unknown) => void; poslany: boolean } | undefined
   readonly #cakajuNaPokoj = new Set<() => void>()
@@ -187,6 +212,10 @@ export class SynchronizaciaPriestoru {
   }
   get pripojena(): boolean {
     return this.#vitaj
+  }
+  /** Pripojenie je, ale dávky idú celé sekundy. */
+  get pomala(): boolean {
+    return this.#vitaj && this.#pomale
   }
 
   /** Priestor sa už nikdy synchronizovať nebude: vlastník ho zmazal, alebo v rodine podľa reťaze nie som. */
@@ -347,12 +376,41 @@ export class SynchronizaciaPriestoru {
   /** V dokumente pribudla miestna zmena. */
   spinavy(dok: IdHex, t: Trieda): void {
     this.#planovac.zmena(dok, t, this.o.teraz())
+    const okruh = this.o.spravca.riadok(this.id, dok)?.okruh
+    if (okruh !== undefined) {
+      this.#ohlasovanie.zmena(okruh, this.o.teraz())
+      if (t === 'pokojne' && this.#vitaj && !this.#ohlasovanie.ohlasene(okruh)) this.#krokNeskor(BEZNE_PO)
+    }
     this.#prepocitajStav()
     if (this.#vitaj) this.#budik()
     else if (this.#spi) {
       this.#spi = false
       if (this.#zapnuta) this.#pripoj()
     }
+  }
+
+  /**
+   * Podľa dávky, ktorá práve prešla, zistí, aká rýchla je sieť. Malá odpoveď o priepustnosti nehovorí nič, preto
+   * až niekoľko rýchlych za sebou znamená, že je sieť znova v poriadku.
+   */
+  #zmeraj(bajtov: number, ms: number): void {
+    if (ms > POMALA_ODPOVED && bajtov / ms < BAJTOV_ZA_MS) {
+      this.#pomale = true
+      this.#rychlych = 0
+      return
+    }
+    if (!this.#pomale) return
+    this.#rychlych += bajtov > 5000 ? 3 : 1
+    if (this.#rychlych < 3) return
+    this.#pomale = false
+    this.#rychlych = 0
+    this.#trpezlivost = 1
+    if (this.#spojenie !== undefined) this.#spojenie.trpezlivost = 1
+  }
+
+  /** Zmenilo sa niečo, o čom majú vedieť ostatní (zmena sa v zariadení nepodarila uložiť). */
+  prehodnot(): void {
+    this.#naplanujKrok()
   }
 
   /** Dokument sa má odoslať bez čakania (zatvorenie poznámky, odchod do pozadia). */
@@ -408,6 +466,7 @@ export class SynchronizaciaPriestoru {
       this.#naplanujPokus()
       return
     }
+    s.trpezlivost = this.#trpezlivost
     this.#spojenie = s
     this.#odpovedal = false
     // Úloha predošlého spojenia môže ešte čakať na úložisko a až potom zapísať, že rad dočítala. Stav sa
@@ -418,6 +477,7 @@ export class SynchronizaciaPriestoru {
 
   #vynulujSpojenie(): void {
     this.#vitaj = false
+    this.#ohlasovanie.koniecSpojenia()
     this.#chyba = false
     this.#plne = false
     this.#serverN = null
@@ -454,6 +514,11 @@ export class SynchronizaciaPriestoru {
   #koniec(s: Spojenie): void {
     if (this.#spojenie !== s) return
     this.#spojenie = undefined
+    if (s.vyprsalo && this.#vitaj && (this.#vLete !== undefined || this.#dajVLete.size > 0)) {
+      this.#pomale = true
+      this.#rychlych = 0
+      this.#trpezlivost = Math.min(NAJVIAC_TRPEZLIVOST, this.#trpezlivost * 3)
+    }
     if (this.cerstvost.aktualne) void this.#zapisCerstvost(true)
     this.#vitaj = false
     this.#planovac.pritomni = undefined
@@ -535,6 +600,7 @@ export class SynchronizaciaPriestoru {
       case 'zmeny': {
         const otazka = this.#dajVLete.get(m.okruh)
         this.#dajVLete.delete(m.okruh)
+        if (otazka !== undefined) this.#zmeraj(m.obalky.reduce((n, b) => n + b.length, 0), this.o.teraz() - this.#dajOdoslane)
         await this.#zmeny(m, otazka)
         break
       }
@@ -563,7 +629,14 @@ export class SynchronizaciaPriestoru {
       case 'pritomni':
         this.#planovac.pritomni = { moje: m.moje, ini: m.ini }
         break
+      case 'predzvesti': {
+        const ja = this.o.zariadenie.id
+        this.#ohlasovanie.pozna(m.zoznam.filter((p) => p.zariadenie === ja).map((p) => p.okruh), this.o.teraz())
+        this.o.predzvesti(m.zoznam.filter((p) => p.zariadenie !== ja).map((p) => ({ ...p, od: Math.min(p.od - this.#posunHodin, this.o.teraz()), do: p.do - this.#posunHodin })))
+        break
+      }
       case 'nove_zariadenie':
+        this.#mojeIne = true
         this.o.noveZariadenie(m.zariadenie)
         break
       case 'hotovo':
@@ -625,6 +698,7 @@ export class SynchronizaciaPriestoru {
     // Spojenie sa počas zápisu mohlo skončiť; prihlásené potom nie je nič.
     if (this.#spojenie !== s) return
     this.#vitaj = true
+    this.#mojeIne = m.zariadenia.some((z) => z.zariadenie !== this.o.zariadenie.id && z.zablokovane === undefined)
     this.#naplanujOverenie()
     // Zápis pri minulom spojení mohol zlyhať (plné úložisko); server kľúč, ktorý už mám, znova neponúkne.
     if (this.#nedokonceneKluce !== undefined && this.rodina !== undefined) await this.#noveKluce(this.rodina)
@@ -676,6 +750,8 @@ export class SynchronizaciaPriestoru {
       if (this.#zaznam === undefined && kodJeOdmietnutie(m.kod)) this.#oznacChybu()
     }
     if (m.na === 'daj_kluce') this.#kluceVLete.clear()
+    // Predzvesť je len informácia; čo na ňu server povie, nesmie zastaviť odosielanie.
+    if (m.na === 'caka') return true
     const kod: KodChybyServera = m.kod
     switch (kod) {
       case 'zablokovane':
@@ -1142,8 +1218,57 @@ export class SynchronizaciaPriestoru {
     void this.#rad.spusti(() => (this.#spojenie === s ? this.#krok(s) : undefined)).catch((e: unknown) => this.#zlyhalo(s, e))
   }
 
-  /** Jediné miesto, ktoré rozhoduje, čo poslať ďalej. */
   async #krok(s: Spojenie): Promise<void> {
+    await this.#dalej(s)
+    if (this.#vitaj && !s.skoncene) this.#ohlas(s)
+  }
+
+  #neodoslane(okruh: CisloOkruhu): Neodoslane {
+    let pocet = 0
+    const doky: IdHex[] = []
+    let odmietnute = this.#chyba || this.#plne
+    for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) {
+      if (r.okruh !== okruh || !(r.spinavy || r.overNahrobok === true || r.hned_caka === true)) continue
+      pocet++
+      // Vyberať podľa druhu nesmie: server by sa dozvedel, ktoré obálky sú zoznamy.
+      if (doky.length < LIMITY.dokumentovVPredzvesti) doky.push(r.dok)
+      odmietnute ||= this.#odmietnute.has(r.dok)
+    }
+    // Čo sa nepodarilo uložiť, sa ani neposiela; v riadku dokumentu o tom nič nie je.
+    const neulozenych = this.o.neulozenych(okruh)
+    const kod =
+      neulozenych > 0
+        ? KOD.plneZariadenie
+        : odmietnute
+          ? KOD.odmietnute
+          : this.rodina !== undefined && !['v_poriadku', 'vymenim'].includes(this.#stavKluca(okruh))
+            ? KOD.cakaNaKluc
+            : this.#posielatOd > this.#casServera() && this.#stav === 'pozastavene'
+              ? KOD.plnyServer
+              : this.#pomale
+                ? KOD.pomale
+                : KOD.nezname
+    return { pocet: Math.max(pocet, neulozenych), doky, kod, kedy: this.#planovac.kedy(), dokedy: this.#planovac.dokedy(), vLete: this.#vLete?.okruh === okruh }
+  }
+
+  /** Povie serveru, že niečo ešte neodišlo, alebo že už odišlo (0008). Nečaká na odpoveď a nič neblokuje. */
+  #ohlas(s: Spojenie): void {
+    if (!this.#jeKomuHovorit()) return
+    for (const okruh of this.#mojeOkruhy()) {
+      const { posli, znova } = this.#ohlasovanie.posud(okruh, this.#neodoslane(okruh), this.o.teraz())
+      if (posli !== undefined) this.#posliOhlas(s, okruh, posli)
+      if (znova !== undefined) this.#krokNeskor(znova)
+    }
+  }
+  #jeKomuHovorit(): boolean {
+    return this.#ohlasovanie.zapnute && (this.#mojeIne || (this.rodina?.retaz.stav.clenovia.size ?? 1) > 1)
+  }
+  #posliOhlas(s: Spojenie, okruh: CisloOkruhu, c: Omit<Caka, 'okruh'>): void {
+    s.posli({ typ: 'caka', okruh, ...c }, false)
+  }
+
+  /** Jediné miesto, ktoré rozhoduje, čo poslať ďalej. */
+  async #dalej(s: Spojenie): Promise<void> {
     if (!this.#vitaj || s.skoncene) return
     if (this.#retazMam()) for (const hotovo of [...this.#cakajuNaSpojenie]) hotovo()
     if (this.#vyrok !== undefined && !this.#vyrok.poslany) {
@@ -1204,7 +1329,8 @@ export class SynchronizaciaPriestoru {
       if (!this.#dajVLete.has(okruh)) {
         const st = this.prijimac.stavOkruhu(okruh)
         this.#dajVLete.set(okruh, this.#otazka)
-        s.posli({ typ: 'daj', okruh, od: st.kurzor, stopa: st.stopa })
+        this.#dajOdoslane = this.o.teraz()
+        s.posli({ typ: 'daj', okruh, od: st.kurzor, stopa: st.stopa, ...(this.#pomale ? { najviac: VELKA_DAVKA } : {}) })
       }
       return
     }
@@ -1219,9 +1345,15 @@ export class SynchronizaciaPriestoru {
         const polozky = await this.#pripravDavku(okruh)
         if (polozky.length === 0) continue
         if (s.skoncene) return
-        this.#vLete = { cislo: ++this.#cislo, okruh, polozky }
+        const doky = new Set(polozky.map((p) => p.dok))
+        const cakanie = this.#neodoslane(okruh)
+        const velke = this.#pomale || polozky.reduce((n, p) => n + p.bajty.length, 0) > VELKA_DAVKA
+        const predtym = velke && this.#jeKomuHovorit() ? this.#ohlasovanie.predDavkou(okruh, cakanie, this.o.teraz()) : undefined
+        if (predtym !== undefined) this.#posliOhlas(s, okruh, predtym)
+        const zostava = this.#ohlasovanie.ohlasene(okruh) && (this.#neuplna || cakanie.pocet > doky.size)
+        this.#vLete = { cislo: ++this.#cislo, okruh, polozky, zostava, odoslana: this.o.teraz() }
         const prilohy = Object.fromEntries(polozky.filter((p) => p.nahrobok === 3).map((p) => [p.dok, this.#prilohy(p.dok)] as const).filter(([, z]) => z.length > 0))
-        s.posli({ typ: 'posli', cislo: this.#cislo, okruh, obalky: polozky.map((p) => p.bajty), ...(Object.keys(prilohy).length > 0 ? { prilohy } : {}) })
+        s.posli({ typ: 'posli', cislo: this.#cislo, okruh, obalky: polozky.map((p) => p.bajty), ...(zostava ? { zostava } : {}), ...(Object.keys(prilohy).length > 0 ? { prilohy } : {}) })
         this.#prepocitajStav()
         return
       }
@@ -1261,6 +1393,7 @@ export class SynchronizaciaPriestoru {
 
   async #pripravDavku(okruh: CisloOkruhu): Promise<PolozkaOdoslania[]> {
     const polozky: PolozkaOdoslania[] = []
+    this.#neuplna = false
     let bajtov = 0
     const sifrovaci = this.rodina === undefined ? { epocha: 0, kluc: this.o.ucet.sukromny.kluc } : this.rodina.klucNaSifrovanie(okruh)
     if (sifrovaci === undefined) return []
@@ -1270,7 +1403,7 @@ export class SynchronizaciaPriestoru {
     /** Vráti `false`, ak sa obálka do dávky už nezmestí. */
     const pridaj = (p: PolozkaOdoslania): boolean => {
       const n = dlzkaVSprave(p.bajty)
-      if (polozky.length > 0 && (bajtov + n > LIMITY.obalkySpolu || polozky.length >= LIMITY.obalokVSprave)) return false
+      if (polozky.length > 0 && (bajtov + n > (this.#pomale ? VELKA_DAVKA : LIMITY.obalkySpolu) || polozky.length >= LIMITY.obalokVSprave)) return false
       polozky.push(p)
       bajtov += n
       return true
@@ -1302,7 +1435,10 @@ export class SynchronizaciaPriestoru {
           break
         }
       }
-      if (!vsetko) break
+      if (!vsetko) {
+        this.#neuplna = true
+        break
+      }
       const overit = this.#overitZmazanie.delete(r.dok) && r.nahrobok?.druh === 3
       if (overit) this.#overeneZmazanie.set(r.dok, this.o.teraz())
       if (r.overNahrobok || overit) {
@@ -1333,6 +1469,8 @@ export class SynchronizaciaPriestoru {
     const v = this.#vLete
     if (v === undefined || v.cislo !== m.cislo || v.okruh !== m.okruh || m.vysledky.length !== v.polozky.length) return
     this.#vLete = undefined
+    this.#zmeraj(v.polozky.reduce((n, p) => n + p.bajty.length, 0), this.o.teraz() - v.odoslana)
+    if (!v.zostava && m.vysledky.every((x) => 'por' in x)) this.#ohlasovanie.odoslane(v.okruh)
     const st = this.prijimac.stavOkruhu(v.okruh)
     const riadky = new Set<RiadokDokumentu>()
     let prvePor: number | undefined

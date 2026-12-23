@@ -50,7 +50,7 @@ export async function skus<T>(uloha: () => Promise<T>): Promise<T | undefined> {
     const kod = kodChyby(chyba)
     const t = txt()
     oznamChybu(kod === 'plne' ? t.sync.plne : kod === 'len_na_citanie' ? t.editor.lenNaCitanie : kod === 'offline' ? t.pripojenie.netrebaSiet : kod === 'bez_prava' ? t.spolocne.bezPrava : t.spolocne.nepodariloSa)
-    if (kod === undefined || kod === 'ine') poChybe()
+    if (kod === undefined || kod === 'ine' || kod === 'ulozisko_odpojene') poChybe()
     return undefined
   }
 }

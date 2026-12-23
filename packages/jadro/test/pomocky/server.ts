@@ -25,6 +25,7 @@ import {
   PING,
   PONG,
   type PlnaObalka,
+  type PredzvestServera,
   type RolaClena,
   SCHRANKA_RAMEC,
   SCHRANKA_ZATVORENIE,
@@ -68,6 +69,7 @@ interface Strana {
   readonly posli: (d: Bajty | string) => void
   readonly zavri: (kod: number) => void
 }
+type Cakajuce = Omit<PredzvestServera, 'zariadenie' | 'clen'>
 interface Prihlasene extends Strana {
   readonly kto: string
   nonce: Bajty
@@ -76,6 +78,7 @@ interface Prihlasene extends Strana {
   zariadenie?: IdHex
   zarPodpisPk?: Bajty
   rola?: RolaClena
+  caka?: Cakajuce[]
 }
 
 export class PriestorNaServeri {
@@ -90,6 +93,8 @@ export class PriestorNaServeri {
   zariadenia = new Map<string, { clen: IdHex; naposledy: number }>()
   vyrok: Bajty | undefined
   spojenia = new Set<Prihlasene>()
+  /** Predzvesti zariadení, ktoré odišli (0008). */
+  zanechane = new Map<string, PredzvestServera>()
 
   constructor(
     readonly id: IdHex,
@@ -108,7 +113,39 @@ export class PriestorNaServeri {
     p.zavri(kod)
   }
   odisiel(p: Prihlasene): void {
-    if (this.spojenia.delete(p) && p.clen !== undefined) this.#ohlasPritomnych()
+    if (!this.spojenia.delete(p) || p.clen === undefined) return
+    this.#ohlasPritomnych()
+    if (![...this.spojenia].some((x) => x.zariadenie === p.zariadenie)) {
+      for (const c of p.caka ?? []) this.zanechane.set(`${p.zariadenie}|${c.okruh}`, { ...c, kod: c.kod >= 5 ? c.kod : 2, zariadenie: p.zariadenie!, clen: p.clen })
+    }
+    this.#ohlasPredzvesti()
+  }
+  /** To isté pravidlo ako na skutočnom serveri. */
+  #predzvestiPre(p: Prihlasene): PredzvestServera[] {
+    const von = new Map<string, PredzvestServera>()
+    const pripojene = [...this.spojenia].filter((x) => x.clen !== undefined)
+    for (const x of pripojene) for (const c of x.caka ?? []) von.set(`${x.zariadenie}|${c.okruh}`, { ...c, zariadenie: x.zariadenie!, clen: x.clen! })
+    for (const [k, z] of this.zanechane) if (!von.has(k)) von.set(k, z.kod === 2 && pripojene.some((x) => x.zariadenie === z.zariadenie) ? { ...z, kod: 0 } : z)
+    return [...von.values()].filter((x) => this.druh === 'sukromny' || maPravoNaOkruh(p.rola!, x.okruh))
+  }
+  #ohlasPredzvesti(): void {
+    for (const p of [...this.spojenia]) {
+      if (p.clen === undefined) continue
+      const zoznam = this.#predzvestiPre(p)
+      const text = JSON.stringify(zoznam)
+      if (this.#poslane.get(p) === text) continue
+      this.#poslane.set(p, text)
+      if (!this.s.bezPredzvesti) this.posli(p, { typ: 'predzvesti', zoznam })
+    }
+  }
+  readonly #poslane = new WeakMap<Prihlasene, string>()
+  #nastavPredzvest(p: Prihlasene, okruh: CisloOkruhu, nova: Cakajuce | undefined): void {
+    const k = `${p.zariadenie}|${okruh}`
+    const od = Math.min(...[p.caka?.find((c) => c.okruh === okruh)?.od, this.zanechane.get(k)?.od, nova?.od].filter((x) => x !== undefined))
+    p.caka = (p.caka ?? []).filter((c) => c.okruh !== okruh)
+    if (nova === undefined) this.zanechane.delete(k)
+    else p.caka.push({ ...nova, od })
+    this.#ohlasPredzvesti()
   }
   /** Zariadenie, ktorému ostalo aj staré mŕtve spojenie, sa počíta raz. */
   #ohlasPritomnych(): void {
@@ -231,6 +268,8 @@ export class PriestorNaServeri {
       ...(this.druh === 'rodina' && rola === 'hlavny' ? { chybaju_kluce: this.#chybajuKluce() } : {}),
     })
     this.#ohlasPritomnych()
+    for (const [k, z] of this.zanechane) if (z.od + CASY.predzvest < this.s.teraz()) this.zanechane.delete(k)
+    this.#ohlasPredzvesti()
   }
 
   #chybajuKluce(): { clen: IdHex; okruh: CisloOkruhu }[] {
@@ -262,6 +301,12 @@ export class PriestorNaServeri {
       case 'posli':
         if (!smie(m.okruh)) return chyba('bez_prava', { cislo: m.cislo, okruh: m.okruh })
         return this.#posli(p, m)
+      case 'caka': {
+        if (!smie(m.okruh)) return chyba('bez_prava', { okruh: m.okruh })
+        const { okruh, doky, pocet, vek, este, kod } = m
+        const cas = this.s.teraz()
+        return this.#nastavPredzvest(p, okruh, pocet === 0 ? undefined : { okruh, doky, pocet, od: cas - vek, do: cas + este, kod })
+      }
       case 'daj': {
         if (!smie(m.okruh)) return chyba('bez_prava', { okruh: m.okruh })
         const rad = this.rady[m.okruh]
@@ -270,7 +315,7 @@ export class PriestorNaServeri {
         const obalky: Bajty[] = []
         let bajtov = 0
         for (const r of rad.slice(m.od, m.od + LIMITY.obalokVDavke)) {
-          if (obalky.length > 0 && bajtov + r.bajty.length > LIMITY.davka) break
+          if (obalky.length > 0 && bajtov + r.bajty.length > Math.min(m.najviac ?? LIMITY.davka, LIMITY.davka)) break
           obalky.push(r.bajty)
           bajtov += r.bajty.length
         }
@@ -403,6 +448,7 @@ export class PriestorNaServeri {
     const stopa = prijate.length === 0 ? null : rad.at(-1)!.stopa
     this.posli(p, { typ: 'prijate', ...uvod, vysledky, stopa })
     if (stopa !== null) this.#rozposli({ typ: 'nove', okruh: m.okruh, od: prve, stopa, obalky: prijate }, (x) => x !== p && (this.druh === 'sukromny' || maPravoNaOkruh(x.rola!, m.okruh)))
+    if (!m.zostava && prijate.length === vysledky.length) this.#nastavPredzvest(p, m.okruh, undefined)
     const kody = new Set(vysledky.map((v) => ('kod' in v ? v.kod : undefined)))
     if (kody.has('epocha')) this.posli(p, { typ: 'chyba', na: 'posli', kod: 'epocha', aktualna: this.epochy[m.okruh], ...uvod })
     if (kody.has('preplnene')) this.posli(p, { typ: 'chyba', na: 'posli', kod: 'preplnene', skus_po: this.s.stopDo, ...uvod })
@@ -456,6 +502,8 @@ export class ServerVPamati {
   filter: Filter | undefined
   /** Zariadenia, ktoré nemajú sieť. */
   readonly offline = new Set<string>()
+  /** Zariadenia s pomalou sieťou; ako pomalou, hovorí `rychlost`. */
+  readonly pomali = new Set<string>()
   /** Denný limit: do tohto času server neprijíma zmeny. */
   stopDo = 0
   /** Denný limit aj pre nové spojenia. */
@@ -467,6 +515,10 @@ export class ServerVPamati {
   ignorujPlatnostSchranky = false
   posunHodin = 0
   oneskorenie = 5
+  /** Starší server, ktorý o predzvestiach nevie. */
+  bezPredzvesti = false
+  /** Priepustnosť spojenia v bajtoch za ms v každom smere; 0 = bez obmedzenia. */
+  rychlost = 0
   readonly #otvorene = new Set<{ readonly kto: string; pretrhni(): void }>()
   pocetSpojeni = new Map<string, number>()
 
@@ -549,13 +601,18 @@ export class ServerVPamati {
       } else setTimeout(() => zatvorKlient(kod), this.oneskorenie + 1)
     }
     let poslednyCas = 0
+    const volneOd: Record<Smer, number> = { na_server: 0, od_servera: 0 }
     const prenes = (smer: Smer, data: Bajty | string): void => {
       const r: Ramec = { smer, url, kto, data, cas: Date.now() }
       this.ramce.push(r)
       const v = this.filter?.(r) ?? { data: [data] }
       // Bez výslovného oneskorenia sa poradie zachová, ako v skutočnom spojení.
-      const cas = v.oneskorenie === undefined ? Math.max(poslednyCas, Date.now() + this.oneskorenie) : Date.now() + v.oneskorenie
-      if (v.oneskorenie === undefined) poslednyCas = cas
+      let cas = v.oneskorenie === undefined ? Math.max(poslednyCas, Date.now() + this.oneskorenie) : Date.now() + v.oneskorenie
+      if (this.rychlost > 0 && this.pomali.has(kto)) {
+        // Smery sa navzájom nebrzdia; v jednom smere ide správa až po predošlej.
+        volneOd[smer] = Math.max(volneOd[smer], Date.now()) + data.length / this.rychlost
+        cas = volneOd[smer] + this.oneskorenie
+      } else if (v.oneskorenie === undefined) poslednyCas = cas
       for (const d of v.data) {
         setTimeout(() => {
           if (smer === 'na_server') {

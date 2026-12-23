@@ -160,11 +160,15 @@ interface TypyObchodov {
   kluce: unknown
 }
 
-/** Prevedie chybu IndexedDB na chybu jadra; plné úložisko má vlastný kód. */
+const KODY_ULOZISKA: Readonly<Record<string, 'plne' | 'ulozisko_odpojene'>> = {
+  QuotaExceededError: 'plne', UnknownError: 'ulozisko_odpojene', InvalidStateError: 'ulozisko_odpojene',
+}
+
+/** Prevedie chybu IndexedDB na chybu jadra; plné a odpojené úložisko majú vlastný kód. */
 export function chybaUloziska(e: unknown): Chyba {
   if (e instanceof Chyba) return e
   const meno = (e as { name?: unknown } | null)?.name
-  return new Chyba(meno === 'QuotaExceededError' ? 'plne' : 'ine', `úložisko: ${String(meno ?? e)}`, { cause: e })
+  return new Chyba(KODY_ULOZISKA[String(meno)] ?? 'ine', `úložisko: ${String(meno ?? e)}`, { cause: e })
 }
 
 const slub = <T>(r: IDBRequest<T>): Promise<T> =>

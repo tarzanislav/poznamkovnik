@@ -129,8 +129,21 @@ export async function vyrobVzorku(novyServer: NovyServer, verzia: string): Promi
   await pockaj(vyvojar.jadro.odkazy.autor!.odpovedz(vyvojar.jadro.odkazy.autor!.zoznam.hodnota()[0]!.id, 'Ďakujem, opravím to.'))
   await zosynchronizovane(vyvojar)
 
-  // Stav, v akom aktualizácia ľudí naozaj zastihne: časť zmien ešte neodišla a časť ešte neprišla.
+  // Stav, v akom aktualizácia ľudí naozaj zastihne: časť zmien ešte neodišla a časť ešte neprišla. Telefón zmizne
+  // uprostred písania, takže server vie, že v ňom niečo ostalo (0008).
+  const rozpisana = await pockaj(sukromny(mama).poznamky.vytvor({ nazov: 'Rozpísaná' }))
+  await zosynchronizovane(mama, notebook)
+  const ohlasene = async (): Promise<number> => siet.ramce.filter((r) => r.kto === mama.meno && r.smer === 'na_server' && typeof r.data !== 'string' && r.data[0] === 13).length
+  const pred = await ohlasene()
+  const o = await pockaj(sukromny(mama).poznamky.otvor(rozpisana.id))
+  await kym(async () => {
+    pis(o, 'slovo ')
+    await new Promise((s) => setTimeout(s, 400))
+    return (await ohlasene()) > pred
+  }, 'oznam o neodoslanej zmene')
   mama.vypniSiet()
+  await pockaj(o.zatvor())
+  await kym(async () => (await zanechane(server, sukromny(mama).kontext.id)) === 1, 'predzvesť na serveri')
   await pockaj(sukromny(mama).poznamky.vytvor({ nazov: 'Neodoslaná', text: 'len v telefóne' }))
   await pockaj(rodinny(mama).zoznamy.pridajPolozky(rodinny(mama).zoznamy.predvoleny.hodnota(), [{ nazov: 'neodoslaný cukor' }]))
   await pockaj(mama.jadro.odkazy.posli({ druh: 'pochvala', text: 'Čaká na internet.' }))
@@ -158,6 +171,10 @@ export async function vyrobVzorku(novyServer: NovyServer, verzia: string): Promi
     export: naB64(new Uint8Array(await zip.arrayBuffer())),
   }
 }
+
+/** Koľko zariadení po sebe podľa servera nechalo neodoslané zmeny (0008). */
+const zanechane = async (server: SkusobnyServer, priestor: string): Promise<number> =>
+  (await server.sql<{ n: number }>(priestor, "SELECT count(*) n FROM meta WHERE k LIKE 'caka:%'"))[0]!.n
 
 /** Kľúč obalu sa v prehliadači vybrať nedá. Pre vzorku ho preto pripravíme sami a tajomstvo zabalí skutočná úschova. */
 async function vyrobUschovuWeb(): Promise<Vzorka['uschovaWeb']> {
@@ -239,13 +256,20 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
       await pockaj(p.poznamky.zosity.uprav(podlaNazvu(cast(stare, kde, 'zosity'), 'Výlety').id, { nazov: 'Výlety a hory' }))
       await pockaj(p.poznamky.vytvor({ nazov: 'Po aktualizácii', text: 'nová' }))
     }
+    // Notebook príde prvý: v telefóne sú zmeny, ktoré ešte neodišli, a vzorka o tom vie.
+    const moj = sukromny(telefon).kontext.id
+    const nieco = await zanechane(server, moj)
+    notebook.zapniSiet()
+    if (nieco > 0) await kym(() => notebook.jadro.synchronizacia.predzvesti.hodnota().some((x) => x.kod === 2 && x.moje), 'predzvesť zo vzorky')
     for (const x of vsetky) x.zapniSiet()
     await zosynchronizovane(...vsetky)
+    for (const x of vsetky) await kym(() => x.jadro.synchronizacia.predzvesti.hodnota().length === 0, `${x.meno}: predzvesť po odoslaní`)
+    expect(await zanechane(server, moj)).toBe(0)
 
     // Čo čakalo na odoslanie, dorazilo; čo čakalo na serveri, prišlo; čo sa zmenilo teraz, vidia ostatní.
     const potom: Record<string, Pohlad> = {}
     for (const [m, x] of Object.entries(z)) potom[m] = await pohlad(x.jadro)
-    for (const m of ['telefon', 'notebook']) maVsetko(mena(cast(potom[m]!, 'sukromny', 'poznamky')), ['Čo zbaliť, zmenené', 'V koši', 'Archivovaná', 'Písaná', 'Neodoslaná', 'Z notebooku', 'Po aktualizácii'], m)
+    for (const m of ['telefon', 'notebook']) maVsetko(mena(cast(potom[m]!, 'sukromny', 'poznamky')), ['Čo zbaliť, zmenené', 'V koši', 'Archivovaná', 'Písaná', 'Neodoslaná', 'Rozpísaná', 'Z notebooku', 'Po aktualizácii'], m)
     for (const m of Object.keys(vRodine)) {
       const poznamky = cast(potom[m]!, 'rodina', 'poznamky')
       maVsetko(mena(poznamky), ['Čo zbaliť, zmenené', 'V koši', 'Archivovaná', 'Písaná', 'Po výmene kľúča', 'Po aktualizácii'], m)

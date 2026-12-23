@@ -3,7 +3,7 @@
 <script lang="ts">
   import type { Clen, Zariadenie } from '@poznamkovnik/jadro'
   import { jadro, jeSpolocne, kodChyby, skus } from '../../lib/app.svelte'
-  import { videneZariadenie } from '../../lib/cas'
+  import { naOkraj, videneZariadenie } from '../../lib/cas'
   import { vymen } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznamChybu } from '../../lib/toasty.svelte'
@@ -27,6 +27,7 @@
   const ja = sleduj(() => jadro().rodina.ja)
   const profil = sleduj(() => jadro().ucet.profil)
   const zariadenia = sleduj(() => jadro().ucet.zariadenia)
+  const predzvesti = sleduj(() => jadro().synchronizacia.predzvesti)
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
 
   const clenovia = $derived((vsetci.hodnota ?? []).filter((c) => c.odobrany === undefined))
@@ -147,6 +148,7 @@
       <h2 id="moje-zariadenia">{txt().rodina.zariadenia}</h2>
       <ul class="harok">
         {#each zariadenia.hodnota ?? [] as z (z.id)}
+          {@const meska = predzvesti.hodnota?.find((p) => p.zariadenie === z.id)}
           <li>
             <button class="riadok" class:odpojene={z.zablokovane} disabled={!!z.zablokovane} onclick={() => (zariadenie = z)}>
               <span class="ikona"><Ikona meno={ikonaZariadenia(z)} /></span>
@@ -154,6 +156,7 @@
                 <span class="text">
                   <span class="nazov">{z.nazov}</span>
                   <span class="male tlmene">{z.zablokovane ? txt().rodina.odpojene : z.totoZariadenie ? txt().rodina.toto : z.naposledyVidene ? videneZariadenie(z.naposledyVidene, Date.now(), txt()) : ''}</span>
+                  {#if meska && !z.zablokovane}<span class="male">{txt().sync.ine.dlho(naOkraj(meska.od, Date.now(), txt()))}</span>{/if}
                 </span>
                 {#if !z.zablokovane}<Ikona meno="dalej" velkost={20} />{/if}
               </span>

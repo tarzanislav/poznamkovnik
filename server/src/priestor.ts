@@ -13,7 +13,7 @@ import { DurableObject } from 'cloudflare:workers'
 import {
   type Bajty, type BalikKluca, balikPlati, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
   dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, type IdHex, kodujSpravuServera,
-  LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type PlnaObalka, PING, PONG, PRAZDNA_RETAZ, rovnakeBajty, type RolaClena,
+  LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type PlnaObalka, PING, PONG, PRAZDNA_RETAZ, type PredzvestServera, rovnakeBajty, type RolaClena,
   type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
   VERZIA_PROTOKOLU, type VysledokObalky, ZATVORENIE, zHex,
 } from '@poznamkovnik/protokol'
@@ -35,7 +35,19 @@ interface Prihlasene {
   readonly zarPodpisPk: Bajty
   /** Riadky prečítané cez toto spojenie, ktoré ešte nie sú v `meta`. Uspatie prežijú a nestoja zápis (0002 §9). */
   readonly citane?: number
+  /** Predzvesti zariadenia, najviac jedna na okruh. Zapíšu sa, až keď sa spojenie zavrie skôr, než zmeny odišli (0008). */
+  readonly caka?: readonly Cakajuce[]
 }
+type Cakajuce = Omit<PredzvestServera, 'zariadenie' | 'clen'>
+/** Predzvesť zariadenia, ktoré odišlo; riadok `caka:<zariadenie>:<okruh>` v `meta`. */
+interface Zanechana extends Cakajuce {
+  readonly clen: IdHex
+}
+const ZANECHANA = 'caka:'
+/** Zariadenie sa odpojilo skôr, než odoslalo všetko. */
+const KOD_ODPOJENE = 2
+/** Od tohto kódu je príčinou niečo, čo zapnutie zariadenia nevyrieši. */
+const KOD_PREKAZKA = 5
 
 type Sprava<T extends SpravaKlienta['typ']> = Extract<SpravaKlienta, { typ: T }>
 type Chyba = Omit<Extract<SpravaServera, { typ: 'chyba' }>, 'typ'>
@@ -139,6 +151,8 @@ export class Priestor extends DurableObject<Prostredie> {
   private precitane = 0
   private readonly minuta = new Map<string, { od: number; pocet: number }>()
   private readonly spojenia = new Map<IdHex, number[]>()
+  /** Predzvesti spojení, ktoré sa už zavreli, ale ich posledné správy sa ešte spracúvajú. */
+  private readonly odchadzajuce = new Map<WebSocket, readonly Cakajuce[]>()
 
   constructor(ctx: DurableObjectState, env: Prostredie) {
     super(ctx, env)
@@ -212,6 +226,7 @@ export class Priestor extends DurableObject<Prostredie> {
   private odisiel(ws: WebSocket): Promise<void> {
     const s = priloha(ws)
     const clen = s?.stav === 'prihlasene' ? s : undefined
+    if (clen?.caka) this.odchadzajuce.set(ws, clen.caka)
     // Bez vlastného `close` by spojenie ostalo napoly otvorené a klient by čakal na jeho koniec.
     this.zavri(ws, ZATVORENIE.odchod)
     return this.vRade(() => {
@@ -219,6 +234,8 @@ export class Priestor extends DurableObject<Prostredie> {
       if (clen) {
         this.odlozCitanie(undefined, CITANI_PRI_ODCHODE)
         this.ohlasPritomnych()
+        this.zanechajPredzvest(clen, this.odchadzajuce.get(ws))
+        this.odchadzajuce.delete(ws)
         this.obnovVidene(clen)
       }
       return this.poslednyOdisiel()
@@ -290,6 +307,7 @@ export class Priestor extends DurableObject<Prostredie> {
       case 'daj_kluce': return this.dajKluce(ws, ja, s)
       case 'zablokuj': return this.zablokuj(ws, ja, s)
       case 'zmaz_priestor': return this.zmazPriestor(s)
+      case 'caka': return this.caka(ws, ja, s)
       // Prílohy server zatiaľ neprijíma (0002 §8.4).
       case 'zmaz_prilohu': return { kod: 'bez_prava' }
       case 'ahoj':
@@ -430,6 +448,96 @@ export class Priestor extends DurableObject<Prostredie> {
       ...(rodina && ja.rola === 'hlavny' ? { chybaju_kluce: this.chybajuKluce() } : {}),
     })
     this.ohlasPritomnych()
+    // Zariadenie, ktoré sa neozvalo mesiac, už nikomu nič nesľubuje.
+    this.zabudniPredzvesti((z) => z.od + CASY.predzvest < teraz())
+    posliSpravu(ws, { typ: 'predzvesti', zoznam: this.predzvestiPre(ja) })
+    // Kto po sebe niečo nechal a vrátil sa, u ostatných už nie je odpojený.
+    if (this.zanechane().some(([, z]) => z.zariadenie === ja.zariadenie)) this.ohlasPredzvesti(ws)
+  }
+
+  // ───────────── Predzvesti (0008) ─────────────
+
+  private zanechane(): [string, Zanechana & { readonly zariadenie: IdHex }][] {
+    return [...this.meta].flatMap(([k, v]) =>
+      k.startsWith(ZANECHANA) ? [[k, { ...(JSON.parse(String(v)) as Zanechana), zariadenie: k.split(':')[1]! }] as [string, Zanechana & { readonly zariadenie: IdHex }]] : [])
+  }
+
+  /** Všetko, čo zariadenia povedali; o tom, kedy to ukázať, rozhoduje podľa `do` a kódu klient. */
+  private predzvesti(): PredzvestServera[] {
+    const von = new Map<string, PredzvestServera>()
+    const pripojene = new Set<IdHex>()
+    for (const [, s] of this.prihlasene()) {
+      pripojene.add(s.zariadenie)
+      for (const c of s.caka ?? []) von.set(`${s.zariadenie}:${c.okruh}`, { ...c, zariadenie: s.zariadenie, clen: s.clen })
+    }
+    for (const [, z] of this.zanechane()) {
+      const k = `${z.zariadenie}:${z.okruh}`
+      // Zariadenie je späť, ale zmeny ešte neposlalo; že je odpojené, už neplatí.
+      if (!von.has(k)) von.set(k, pripojene.has(z.zariadenie) && z.kod === KOD_ODPOJENE ? { ...z, kod: 0 } : z)
+    }
+    return [...von.values()].sort((a, b) => b.od - a.od)
+  }
+  private predzvestiPre(ja: Prihlasene, vsetky = this.predzvesti()): PredzvestServera[] {
+    return vsetky.filter((p) => this.smieOkruh(ja, p.okruh)).slice(0, LIMITY.predzvesti)
+  }
+  private ohlasPredzvesti(okrem?: WebSocket): void {
+    const vsetky = this.predzvesti()
+    for (const [ws, s] of this.prihlasene()) if (ws !== okrem) posliSpravu(ws, { typ: 'predzvesti', zoznam: this.predzvestiPre(s, vsetky) })
+  }
+
+  private caka(ws: WebSocket, ja: Prihlasene, s: Sprava<'caka'>): Chyba | undefined {
+    if (!this.smieOkruh(ja, s.okruh)) return { kod: 'bez_prava', okruh: s.okruh }
+    if (this.zaMinutu(`c|${ja.zariadenie}`, 1, LIMITY.predzvestiZaMinutu)) return undefined
+    const { okruh, doky, pocet, vek, este, kod } = s
+    const cas = teraz()
+    this.nastavPredzvest(ws, ja, okruh, pocet === 0 ? undefined : { okruh, doky, pocet, od: Math.max(0, cas - vek), do: cas + este, kod })
+    return undefined
+  }
+
+  /**
+   * Predzvesť je v prílohe spojenia, kde prežije uspatie a nestojí zápis.
+   */
+  private nastavPredzvest(ws: WebSocket, ja: Prihlasene, okruh: CisloOkruhu, nova: Cakajuce | undefined): void {
+    const s = priloha(ws)
+    const pripojene = s?.stav === 'prihlasene' ? s : undefined
+    const doteraz = pripojene?.caka ?? this.odchadzajuce.get(ws) ?? []
+    const stara = doteraz.find((c) => c.okruh === okruh)
+    const kluc = `${ZANECHANA}${ja.zariadenie}:${okruh}`
+    const zanechana = this.meta.has(kluc)
+    if (!stara && !nova && !zanechana) return
+    const pred = this.zanechane().find(([k]) => k === kluc)?.[1]
+    const caka = doteraz.filter((c) => c.okruh !== okruh)
+    // Kým zariadenie všetko neodošle, platí najstarší čas.
+    if (nova) caka.push({ ...nova, od: Math.min(nova.od, stara?.od ?? Infinity, pred?.od ?? Infinity) })
+    if (pripojene) {
+      const { caka: _, ...ostatne } = pripojene
+      ws.serializeAttachment((caka.length > 0 ? { ...ostatne, caka } : ostatne) satisfies Spojenie)
+    } else this.odchadzajuce.set(ws, caka)
+    if (!nova && zanechana) this.vymaz(kluc)
+    this.ohlasPredzvesti(ws)
+  }
+
+  /** Spojenie sa zavrelo skôr, než zmeny odišli: jeden riadok, aby sa to dozvedel aj ten, kto príde neskôr. */
+  private zanechajPredzvest(ja: Prihlasene, caka: readonly Cakajuce[] = []): void {
+    if (!this.druh()) return
+    const moje = this.zanechane().filter(([, z]) => z.zariadenie === ja.zariadenie)
+    if (caka.length === 0 && moje.length === 0) return
+    // To isté zariadenie sa medzitým pripojilo znova a o svojich zmenách povie samo.
+    if (!this.prihlasene().some(([, s]) => s.zariadenie === ja.zariadenie)) {
+      for (const c of caka) {
+        const riadok = JSON.stringify({ ...c, kod: c.kod >= KOD_PREKAZKA ? c.kod : KOD_ODPOJENE, clen: ja.clen } satisfies Zanechana)
+        const kluc = `${ZANECHANA}${ja.zariadenie}:${c.okruh}`
+        if (this.meta.get(kluc) !== riadok && this.zostavaRiadkov('nahrobok') > 0) this.nastav(kluc, riadok)
+      }
+    }
+    this.ohlasPredzvesti()
+  }
+
+  /** Zariadenie, ktoré už nič poslať nemôže, nesmie ostatných strašiť. */
+  private zabudniPredzvesti(ktore: (z: Zanechana & { readonly zariadenie: IdHex }) => boolean): void {
+    const stare = this.zanechane().filter(([, z]) => ktore(z))
+    for (const [k] of stare) this.vymaz(k)
+    if (stare.length > 0) this.ohlasPredzvesti()
   }
 
   /**
@@ -523,6 +631,7 @@ export class Priestor extends DurableObject<Prostredie> {
         (kto, w) => w !== ws && maPravoNaOkruh(kto.rola, s.okruh),
       )
     }
+    if (!s.zostava && prijate.length === vysledky.length) this.nastavPredzvest(ws, ja, s.okruh, undefined)
     const kody = new Set(vysledky.map((v) => ('kod' in v ? v.kod : undefined)))
     if (kody.has('epocha')) posliSpravu(ws, { typ: 'chyba', na: 'posli', kod: 'epocha', aktualna: this.epochaOkruhu(s.okruh), ...uvod })
     if (kody.has('preplnene')) posliSpravu(ws, { typ: 'chyba', na: 'posli', kod: 'preplnene', skus_po: najblizsiaPolnoc(teraz()), ...uvod })
@@ -610,12 +719,13 @@ export class Priestor extends DurableObject<Prostredie> {
     if (zvysok > 0 && this.zostavaCitania(zvysok <= KONIEC_RADU) < Math.min(zvysok, LIMITY.obalokVDavke)) return { ...this.citaniaDost(), okruh: s.okruh }
 
     const obalky: Bajty[] = []
+    const najviac = Math.min(s.najviac ?? LIMITY.davka, LIMITY.davka)
     let stopa: Stopa | null = s.stopa
     let bajtov = 0
     const prikaz = `SELECT stopa, data FROM zmeny_${s.okruh} WHERE por > ? ORDER BY por LIMIT ?`
     const riadky = this.ctx.storage.sql.exec<{ stopa: ArrayBuffer; data: ArrayBuffer }>(prikaz, s.od, LIMITY.obalokVDavke)
     for (const r of riadky) {
-      if (obalky.length > 0 && bajtov + r.data.byteLength > LIMITY.davka) break
+      if (obalky.length > 0 && bajtov + r.data.byteLength > najviac) break
       obalky.push(new Uint8Array(r.data))
       stopa = naHex(new Uint8Array(r.stopa))
       bajtov += r.data.byteLength
@@ -759,6 +869,10 @@ export class Priestor extends DurableObject<Prostredie> {
     })
     this.retaz = v.stav
     this.rozposli({ typ: 'zaznamy', od: v.stav.n, zaznamy: [zaznam] })
+    this.zabudniPredzvesti((z) => {
+      const rola = v.stav.clenovia.get(z.clen)?.rola
+      return !rola || !maPravoNaOkruh(rola, z.okruh)
+    })
     // Rola je v prílohe spojenia; stará nesmie prežiť ani o jednu správu dlhšie (P9).
     for (const [ws, kto] of this.prihlasene()) if (dotknuti.includes(kto.clen)) this.zavri(ws, ZATVORENIE.zmenaClenstva)
     return undefined
@@ -903,6 +1017,7 @@ export class Priestor extends DurableObject<Prostredie> {
     if (pocet >= ZARIADENI_NA_UCET) return { kod: 'plny' }
     this.sql('INSERT OR IGNORE INTO zablokovane(clen, zariadenie, vyrok) VALUES(?, ?, ?)', ja.clen, v.zariadenie, bajty)
     posliSpravu(ws, { typ: 'hotovo', na: 'zablokuj' })
+    this.zabudniPredzvesti((z) => z.zariadenie === v.zariadenie)
     for (const [druhe, kto] of this.prihlasene()) {
       if (kto.clen === ja.clen && kto.zariadenie === v.zariadenie) this.odmietni(druhe, { kod: 'zablokovane', vyrok: bajty }, ZATVORENIE.zablokovane)
     }
@@ -1117,6 +1232,10 @@ export class Priestor extends DurableObject<Prostredie> {
   private nastav(k: string, v: Hodnota): void {
     this.sql('INSERT OR REPLACE INTO meta(k, v) VALUES(?, ?)', k, v)
     this.meta.set(k, v)
+  }
+  private vymaz(k: string): void {
+    this.sql('DELETE FROM meta WHERE k = ?', k)
+    this.meta.delete(k)
   }
 
   private id(): IdHex {

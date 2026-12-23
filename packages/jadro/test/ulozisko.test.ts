@@ -8,12 +8,12 @@ import { IDBFactory } from 'fake-indexeddb'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test, vi } from 'vitest'
 import type { Dok } from '../src/dokumenty/spravca'
-import { Databaza, type Obchod, type Transakcia } from '../src/ulozisko/databaza'
+import { chybaUloziska, Databaza, type Obchod, type Transakcia } from '../src/ulozisko/databaza'
 import { uschovaWeb } from '../src/ulozisko/uschova'
 import { crc32, rozbalZip } from '../src/zip'
 import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
-import { pis } from './pomocky/scenare'
+import { dveZariadenia, pis } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
 import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
 
@@ -347,6 +347,31 @@ describe('miestne úložisko', () => {
     }
     expect(rozdielne).toEqual([])
     expect(odisli).toBeGreaterThan(0)
+  })
+
+  test('U15 systém bežiacej aplikácii odpojil úložisko: vlastný kód, nič sa netvrdí a po novom načítaní je všetko v poriadku', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const p = await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'pred', text: 'obsah' }))
+    await zosynchronizovane(a, b)
+    const { db } = a.jadro.spravca
+    // Presne to hlási WebKit na iPhone; platí to pre každé ďalšie čítanie aj zápis.
+    const stratene = (): Promise<never> => Promise.reject(chybaUloziska(new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError')))
+    db.zapis = db.citaj = stratene
+    await expect(pockaj(a.jadro.sukromny!.poznamky.uprav(p.id, { nazov: 'po' }))).rejects.toMatchObject({ kod: 'ulozisko_odpojene' })
+    const spojeni = s.pocetSpojeni.get('A')!
+    for (let i = 0; i < 6; i++) {
+      await pockaj(b.jadro.sukromny!.poznamky.vytvor({ nazov: `od B ${i}` }))
+      await posun(10 * 60_000, 1000)
+      // Čo sa nedalo uložiť, nie je prijaté; a miesto v zariadení nedošlo.
+      expect(a.stavSync.stav).not.toBe('synchronizovane')
+      expect(a.stavSync.kod).not.toBe(5)
+    }
+    expect(b.jadro.synchronizacia.predzvesti.hodnota().filter((x) => x.kod === 5)).toEqual([])
+    expect(s.pocetSpojeni.get('A')! - spojeni).toBeLessThan(25)
+    a.zabi()
+    await a.znova()
+    await zosynchronizovane(a, b)
+    expect((await pockaj(a.jadro.sukromny!.poznamky.hlavicky.pripravene())).map((x) => x.nazov).sort()).toEqual(['od B 0', 'od B 1', 'od B 2', 'od B 3', 'od B 4', 'od B 5', 'pred'])
   })
 
   test('U8 druhé okno nad tou istou databázou', async () => {

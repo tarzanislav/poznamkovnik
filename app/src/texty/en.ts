@@ -418,6 +418,28 @@ export const en: Texty = {
   },
 
   sync: {
+    ine: {
+      nadpis: 'What hasn’t arrived yet',
+      naZariadeni: (nazov) => `The device ${nazov} has changes that haven’t arrived here yet.`,
+      naInom: 'Another device of yours has changes that haven’t arrived here yet.',
+      uClena: (meno) => `${meno} has changes on their device that haven’t arrived here yet.`,
+      zoznam: 'So this list may not be complete.',
+      odkedy: (kedy) => `Waiting since ${kedy}.`,
+      pricina: {
+        1: 'That device has a slow connection. Just wait and keep the app open on it.',
+        2: 'It disconnected before everything was sent. Turn it on, connect it to the internet and open the app on it.',
+        3: 'That’s as much as the server can take today. The changes will go tonight or tomorrow, once the app is open on that device.',
+        5: 'That device has run out of space. Some needs to be freed up.',
+        6: 'Waiting for the device of whoever manages the family. The app needs to be opened on it.',
+        7: 'The server rejected them. Write to us about it.',
+      },
+      kod: (n) => `code ${n}`,
+      znacka: 'Something from another device hasn’t arrived yet',
+      dlho: (kedy) => `has unsent changes since ${kedy}`,
+    },
+    pomale: 'The connection is slow, changes are still being sent. Keep the app open.',
+    plneZariadenie: 'This device has run out of space and the latest changes weren’t saved. Free up some space and keep the app open.',
+    plneZariadenieKratko: 'No space on this device',
     aktualne: 'Up to date',
     overuje: 'Checking for changes…',
     bezSignalu: (kedy) => `No signal, as of ${kedy}`,

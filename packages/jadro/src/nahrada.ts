@@ -37,6 +37,7 @@ import {
   type Polozka,
   type Poznamka,
   type Poznamky,
+  type Predzvest,
   type Pridelenie,
   type PridelitelnaKolekcia,
   type Priestor,
@@ -77,6 +78,8 @@ export interface MoznostiNahrady extends Partial<Pick<MoznostiJadra, 'platforma'
 /** Ovládanie náhrady z testov a z vývojárskeho panela: veci, ktoré inak robí server alebo druhý človek. */
 export interface OvladanieNahrady {
   nastavStav(zmena: Partial<StavSynchronizacie>): void
+  /** Iné zariadenia majú zmeny, ktoré sem ešte neprišli (0008). */
+  nastavPredzvesti(predzvesti: readonly Predzvest[]): void
   oznam(udalost: UdalostJadra): void
   /** Druhý člen rodiny pridá do spoločného zoznamu položku. */
   polozkaOdDruhehoClena(nazov: string): void
@@ -732,6 +735,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
     },
     true,
   )
+  const predzvesti = new Hodnota<readonly Predzvest[]>([], true)
   const fotky = new Map<string, { info: Hodnota<Priloha | undefined>; obsah: Blob; nahlad: Blob }>()
   const priestory = new Hodnota<readonly PriestorNahrady[]>([], true)
   const rodinny = new Hodnota<PriestorNahrady | undefined>(undefined, true)
@@ -892,6 +896,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       },
       odosli: () => {},
       cerstvost: () => new Hodnota({ aktualne: true, caka: [] }, true),
+      predzvesti,
       dotiahni: async () => true,
       predPozadim: () => p.pockaj(),
       udalosti: (prijemca) => {
@@ -1012,6 +1017,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
   }
 
   OVLADANIA.set(jadro, {
+    nastavPredzvesti: (x) => predzvesti.nastav(x),
     nastavStav: (zmena) => synchronizacia.nastav({ ...synchronizacia.nahliadni(), ...zmena }),
     oznam: (u) => p.oznam(u),
     polozkaOdDruhehoClena: (nazov) => {
