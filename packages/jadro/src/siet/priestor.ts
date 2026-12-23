@@ -520,6 +520,8 @@ export class SynchronizaciaPriestoru {
     if (this.#spojenie !== s) return
     this.#vitaj = true
     this.#naplanujOverenie()
+    // Zápis pri minulom spojení mohol zlyhať (plné úložisko); server kľúč, ktorý už mám, znova neponúkne.
+    if (this.#nedokonceneKluce !== undefined && this.rodina !== undefined) await this.#noveKluce(this.rodina)
     this.#serverN = m.clenstvo_n
     for (const x of m.okruhy) this.#serverEpocha.set(x.okruh, x.epocha)
     this.#trebaOdovzdat = (m.chybaju_kluce ?? []).map((x) => ({ clen: x.clen, okruh: x.okruh }))
@@ -783,19 +785,22 @@ export class SynchronizaciaPriestoru {
     }
   }
 
-  async #noveKluce(r: StavRodiny, nahradene: readonly CisloOkruhu[]): Promise<void> {
+  /** Kľúče v pamäti sa zmenili, ale čo z toho vyplýva, ešte nie je celé uložené. */
+  #nedokonceneKluce: Set<CisloOkruhu> | undefined
+
+  async #noveKluce(r: StavRodiny, nahradene: readonly CisloOkruhu[] = []): Promise<void> {
+    const okruhy = (this.#nedokonceneKluce = new Set([...(this.#nedokonceneKluce ?? []), ...nahradene]))
     // Najprv značky na odoslanie a na čítanie, až potom kľúč: po páde medzi tým sa kľúč nahradí ešte raz.
-    for (const okruh of nahradene) await this.#posliZnova(okruh)
-    await this.prijimac.zosuladEpochy(nahradene)
+    for (const okruh of okruhy) await this.#posliZnova(okruh)
+    await this.prijimac.zosuladEpochy([...okruhy])
     await this.o.ulozKluce(r)
     await this.prijimac.skusOdlozene('kluc')
+    this.#nedokonceneKluce = undefined
   }
 
   /** Kľúčenka sa zmenila z iného zariadenia účtu, alebo z nej po štarte niečo vypadlo. */
   async kluceZmenene(nahradene: readonly CisloOkruhu[]): Promise<void> {
-    for (const okruh of nahradene) await this.#posliZnova(okruh)
-    await this.prijimac.zosuladEpochy(nahradene)
-    await this.prijimac.skusOdlozene('kluc')
+    if (this.rodina !== undefined) await this.#noveKluce(this.rodina, nahradene)
     this.#naplanujKrok()
   }
 

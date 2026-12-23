@@ -371,6 +371,45 @@ describe('rodina, roly a kľúče', () => {
     expect(poPrichode).toBeGreaterThan(0)
   }, 180_000)
 
+  test('R23 zápis zlyhá pri spracovaní nového kľúča: dokončí sa pri ďalšom spojení, aj bez reštartu', async () => {
+    let zlyhalo = 0
+    for (let ktory = 0; ktory < 6; ktory++) {
+      const { s, a, c, x } = await rodina({ c: 'dieta', x: 'dieta' })
+      s.upravSpravu = (m, _p, komu) => (komu.kto === 'c' && m.typ === 'kluce' ? { ...m, baliky: m.baliky.slice(0, 1) } : m)
+      await pockaj(a.jadro.rodina.odober(idClena(x)))
+      await zosynchronizovane(a)
+      await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'po výmene' }))
+      await zosynchronizovane(a)
+      await kym(() => c.jadro.zlozkaRodiny!.prijimac.odlozenych('kluc') > 0, 'obálka čaká na kľúč')
+      // Kľúč príde a zápis číslo `ktory` od tej chvíle zlyhá; aplikácia beží ďalej.
+      const { db } = c.jadro.spravca
+      const zapis = db.zapis.bind(db)
+      let n = -1
+      db.zapis = (obchody, f) => {
+        if (n >= 0 && n++ === ktory) {
+          zlyhalo++
+          return Promise.reject(new Error('zápis zlyhal'))
+        }
+        return zapis(obchody, f)
+      }
+      s.upravSpravu = (m, _p, komu) => {
+        if (komu.kto === 'c' && m.typ === 'kluce' && n < 0) setTimeout(() => (n = 0), s.oneskorenie - 1)
+        return m
+      }
+      s.pretrhni('c')
+      await posun(20_000)
+      await zosynchronizovane(a, c)
+      expect(await mena(c), `zápis ${ktory}`).toEqual(['po výmene'])
+      expect(c.stavSync.cakaNaKluc, `zápis ${ktory}`).toBe(false)
+      // Kľúč je naozaj uložený, nielen v pamäti.
+      s.vypni('c')
+      await c.restart()
+      expect(stavR(c).kluc(0, 1), `zápis ${ktory}`).toBeDefined()
+      for (const z of [a, c]) await pockaj(z.jadro.zatvor())
+    }
+    expect(zlyhalo).toBeGreaterThan(2)
+  }, 120_000)
+
   test('R23 balíky od bývalého hlavného účtu nahradí ten, ktorý ostal', async () => {
     const { s, a, b, c, d, r } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely' })
     await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))

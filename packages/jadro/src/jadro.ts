@@ -353,10 +353,7 @@ export class JadroImpl implements Jadro {
       prijimac,
       stav,
     )
-    if (stav !== undefined && vyhodene.length > 0) {
-      await sync.kluceZmenene(vyhodene)
-      await this.#ulozKluce(stav)
-    }
+    if (vyhodene.length > 0) await sync.kluceZmenene(vyhodene)
     const zlozka: Zlozka = { priestor, sync, prijimac, ...(stav === undefined ? {} : { stav }), ...(clenovia === undefined ? {} : { clenovia }) }
     this.#zlozky.set(id, zlozka)
     this.priestory.nastav([...this.#zlozky.values()].map((x) => x.priestor))
