@@ -5,7 +5,11 @@ export function normalizuj(text: string): string {
   return bezDiakritiky(text).trim().replace(/\s+/g, ' ')
 }
 
+const LEN_ASCII = /^[\x00-\x7f]*$/
+
 function bezDiakritiky(text: string): string {
+  // Veľká väčšina znakov v hľadanom texte je bez diakritiky; rozklad Unicode by bol pri každom zbytočný.
+  if (LEN_ASCII.test(text)) return text.toLowerCase()
   // й je samostatné písmeno (мой, мои), nie и so znamienkom; NFD by ho inak rozdelilo.
   return text.normalize('NFD').replace(/(?<![иИ])\p{M}/gu, '').normalize('NFC').toLowerCase().replaceAll('ß', 'ss')
 }
