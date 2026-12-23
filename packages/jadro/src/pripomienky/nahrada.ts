@@ -2,7 +2,7 @@
 // Pripomienky a termíny pre náhradu jadra: rovnaké pravidlá (zaznamy.ts), údaje len v pamäti.
 
 import { KolekciaNahrady, polia, PridelitelnaNahrada, type Prostredie, type PriestorKolekcie, Sklad } from '../nahrada/zaklad'
-import type { Cas, Id, IdClena, IdPriestoru, KamUlozit, KolekciaUloh, Novy, Pridelenie, Pripomienka, Pripomienky, Termin, Vratitelne, Vybavenie, Zaznam, Zmena } from '../rozhranie'
+import type { Cas, CielPresunu, Id, IdClena, IdPriestoru, KamUlozit, KolekciaUloh, Novy, Pridelenie, Pripomienka, Pripomienky, Termin, Vratitelne, Vybavenie, Zaznam, Zmena } from '../rozhranie'
 import { DEN, datumZoDna, naMiestny, pasmoZariadenia } from './cas'
 import { terminZCasu } from './opakovanie'
 import { dopisPripomienku, odlozenie, overPripomienku, overTermin, pridelenie, prijatie, stavPripomienky, vybaveniePripomienky, vybavenieTerminu, type Zapis, zobrazenie, zrusenieVybavenia } from './zaznamy'
@@ -37,6 +37,19 @@ abstract class UlohyNahrady<T extends Zaznam & Pridelenie> extends PridelitelnaN
   override async oznacVidene(id: Id): Promise<void> {
     const z = zobrazenie(this.sklad.najdi(id), this.priestor.ja, this.teraz)
     if (z !== undefined) await this.sklad.p.zapis(() => this.zapis(id, z))
+  }
+  /** V pôvodnom priestore nič neostane, ani v koši; `id` sa nemení. */
+  override presun(id: Id, ciel: CielPresunu): Promise<Id> {
+    return this.sklad.p.zapis(() => {
+      const kam = this.ciel(ciel.priestor)
+      const okruh = ciel.okruh ?? 'vsetci'
+      kam.priestor.overOkruh(okruh)
+      const z = this.sklad.najdi(id)
+      this.sklad.mapa.delete(id)
+      this.sklad.oznam()
+      kam.sklad.uloz({ ...z, priestor: kam.priestor.id, okruh })
+      return id
+    })
   }
   /** Vybavenie členom `kto`; vráti záznam, aký bol predtým. */
   abstract vybav(id: Id, kto: IdClena): T
@@ -161,7 +174,7 @@ export function naplnPripomienky(x: { readonly pripomienky: PripomienkyNahrady; 
   vloz(x.pripomienky, pripomienka('Vitamíny', zajtra(teraz, 7), { opakovanie: 'FREQ=DAILY' }), vcera)
   vloz(x.pripomienky, pripomienka('Odovzdať triednu knihu', zajtra(teraz, 14, -1), { stupnovanie: 'bezne' }), vcera)
   vloz(x.pripomienky, pripomienka('Narodeniny kolegyne', zajtra(teraz, 9, 5), { termin: { datum: datum(teraz, 5), pasmo: pasmoZariadenia() }, cely_den: true, predstihy: [1440, 0] }), vcera)
-  vloz(x.terminy, { kategoria: 'licencia', nazov: 'Predplatné hudby', do: datum(teraz, 9), preco: 'Zrušiť, ak sa nepoužíva', vybavenia: [] } as Novy<Termin>, teraz - 40 * DEN)
+  vloz(x.terminy, { kategoria: 'licencia', nazov: 'Predplatné hudby', do: datum(teraz, 9), preco: 'Zrušiť, ak sa nepoužíva' }, teraz - 40 * DEN)
 }
 
 export function naplnPripomienkyRodiny(x: { readonly pripomienky: PripomienkyNahrady; readonly terminy: TerminyNahrady }, ja: IdClena, druhy: IdClena, teraz: Cas): void {
@@ -175,8 +188,8 @@ export function naplnPripomienkyRodiny(x: { readonly pripomienky: PripomienkyNah
   vloz(p, pripomienka('Polievať kvety u susedov', teraz - 5 * HODINA, { stav: 'odlozena', odlozene_do: teraz + HODINA }), davno, { odlozene_do: teraz + HODINA })
   vloz(p, pripomienka('Kúpiť lístky do divadla', teraz - 30 * HODINA, { stav: 'hotova' }), davno, { hotovo_kto: druhy, hotovo_kedy: teraz - 28 * HODINA })
   const rok = teraz - 370 * DEN
-  vloz(t, { kategoria: 'stk', nazov: 'STK, rodinné auto', do: datum(teraz, 20), miesto: 'stanica pri diaľnici', vziat: 'techničák', opakovat_po_mesiacoch: 24, vybavenia: [] } as Novy<Termin>, rok, { vybavenia: [{ kedy: rok, kto: druhy }] })
-  vloz(t, { kategoria: 'doklad', nazov: 'Pas, dieťa', do: datum(teraz, 55), miesto: 'polícia', vziat: 'starý pas, občiansky', vybavenia: [] } as Novy<Termin>, rok)
-  vloz(t, { kategoria: 'poistka', nazov: 'Poistenie domácnosti', do: datum(teraz, 3), vybavenia: [] } as Novy<Termin>, rok, { komu: druhy, pridelil: ja, pridelene: davno })
-  vloz(t, { kategoria: 'zubar', nazov: 'Zubár, prehliadka', do: datum(teraz, -2), opakovat_po_mesiacoch: 6, vybavenia: [] } as Novy<Termin>, rok, { vybavenia: [{ kedy: teraz - 180 * DEN, kto: ja }] })
+  vloz(t, { kategoria: 'stk', nazov: 'STK, rodinné auto', do: datum(teraz, 20), miesto: 'stanica pri diaľnici', vziat: 'techničák', opakovat_po_mesiacoch: 24 }, rok, { vybavenia: [{ kedy: rok, kto: druhy }] })
+  vloz(t, { kategoria: 'doklad', nazov: 'Pas, dieťa', do: datum(teraz, 55), miesto: 'polícia', vziat: 'starý pas, občiansky' }, rok)
+  vloz(t, { kategoria: 'poistka', nazov: 'Poistenie domácnosti', do: datum(teraz, 3) }, rok, { komu: druhy, pridelil: ja, pridelene: davno })
+  vloz(t, { kategoria: 'zubar', nazov: 'Zubár, prehliadka', do: datum(teraz, -2), opakovat_po_mesiacoch: 6 }, rok, { vybavenia: [{ kedy: teraz - 180 * DEN, kto: ja }] })
 }

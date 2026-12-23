@@ -27,7 +27,8 @@ export function oknaTicha(intervaly: readonly TichyInterval[], pasmo: string, ca
     const posledne = spojene.at(-1)
     if (posledne === undefined || o.od > posledne.do) spojene.push(o)
     else if (o.do > posledne.do) {
-      if (o.do - posledne.od <= TYZDEN * DEN) posledne.do = o.do
+      // Týždeň so zmenou času je o hodinu dlhší alebo kratší.
+      if (o.do - posledne.od < (TYZDEN + 0.5) * DEN) posledne.do = o.do
       else spojene.push({ od: posledne.do, do: o.do })
     }
   }

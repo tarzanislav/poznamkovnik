@@ -39,6 +39,15 @@ describe('náhrada: pripomienky a termíny', () => {
     await expect(pripomienky.uprav(p.id, { opakovanie: 'FREQ=HOURLY' })).rejects.toMatchObject({ kod: 'neplatne' })
   })
 
+  test('presun nechá Id a v pôvodnom priestore nič, ani v koši', async () => {
+    const j = await ukazka()
+    const [moj, rodina] = [j.sukromny!, j.rodina.priestor.hodnota()!]
+    const { id } = await moj.pripomienky.pridaj(nova('spolu', TERAZ + HODINA))
+    expect(await moj.pripomienky.presun(id, { priestor: rodina.info.hodnota().id, okruh: 'dospeli' })).toBe(id)
+    for (const s of [moj.pripomienky.vsetky, moj.pripomienky.kos]) expect((await s.pripravene()).some((x) => x.id === id)).toBe(false)
+    expect((await rodina.pripomienky.vsetky.pripravene()).find((x) => x.id === id)).toMatchObject({ nazov: 'spolu', okruh: 'dospeli' })
+  })
+
   test('termín: vybavenie pridá záznam a posunie ho, vrátenie ho vráti', async () => {
     const j = await ukazka()
     const { terminy } = j.rodina.priestor.hodnota()!

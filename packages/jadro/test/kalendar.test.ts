@@ -20,7 +20,7 @@ const udalost = (ics: string): string[] => {
 }
 
 describe('kalendár', () => {
-  test('opakovaná pripomienka s pásmom: celý súbor', () => {
+  test('R35 opakovaná pripomienka s pásmom: celý súbor', () => {
     expect(doKalendara({ pripomienky: [pripomienka({ datum: '2027-01-04', cas: '18:00', pasmo: PASMO }, { opakovanie: 'FREQ=WEEKLY;INTERVAL=2;UNTIL=20270630', predstihy: [1500, 0] })], terminy: [] }, { teraz: TERAZ, pasmo: PASMO, nazov: 'Naše veci' })).toBe(
       [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Poznamkovnik//Pripomienky//SK', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Naše veci', 'X-WR-TIMEZONE:Europe/Bratislava',
@@ -40,7 +40,7 @@ describe('kalendár', () => {
     )
   })
 
-  test('jednorazová je presný okamih bez pásma; celodenná je dátum a koniec opakovania tiež', () => {
+  test('R35 jednorazová je presný okamih bez pásma; celodenná je dátum a koniec opakovania tiež', () => {
     expect(udalost(v([pripomienka({ datum: '2027-07-01', cas: '07:30', pasmo: PASMO })]))).toContain('DTSTART:20270701T053000Z')
     expect(v([pripomienka({ datum: '2027-07-01', cas: '07:30', pasmo: PASMO })])).not.toContain('VTIMEZONE')
     const cela = udalost(v([pripomienka({ datum: '2027-07-01', pasmo: PASMO }, { opakovanie: 'FREQ=MONTHLY;UNTIL=20271001', predstihy: [1440, 0] })]))
@@ -51,14 +51,14 @@ describe('kalendár', () => {
     expect(neznama).toContain('DTSTART:20270701T053000Z')
   })
 
-  test('termín Strážcu: miesto, čo vziať a upozornenia o 8:00', () => {
+  test('R35 termín Strážcu: miesto, čo vziať a upozornenia o 8:00', () => {
     const t: Termin = { ...spolocne, id: 't1', kategoria: 'stk', nazov: 'STK', do: '2027-02-10', miesto: 'stanica; Žilina', vziat: 'techničák, kľúče', preco: 'C:\\auto', vybavenia: [] }
     const u = udalost(v([], [t]))
     expect(u).toEqual(expect.arrayContaining(['DTSTART;VALUE=DATE:20270210', 'LOCATION:stanica\\; Žilina', 'DESCRIPTION:C:\\\\auto\\ntechničák\\, kľúče', 'TRIGGER:-P29DT16H', 'TRIGGER:-P2DT16H', 'TRIGGER:PT8H']))
     expect(riadky(doKalendara({ pripomienky: [], terminy: [t] }, { teraz: TERAZ, pasmo: PASMO, popis: (z) => `Vziať: ${(z as Termin).vziat}` }))).toContain('DESCRIPTION:Vziať: techničák\\, kľúče')
   })
 
-  test('dlhé riadky sa zalomia do 75 bajtov a znak sa nerozdelí; text sa do iných riadkov nedostane', () => {
+  test('R35 dlhé riadky sa zalomia do 75 bajtov a znak sa nerozdelí; text sa do iných riadkov nedostane', () => {
     const nazov = `Žltučký kôň 😀 ${'úpel ďábelské ódy '.repeat(12)}\r\nEND:VEVENT\nBEGIN:VEVENT\u0007`
     const ics = v([pripomienka({ datum: '2027-07-01', cas: '07:30', pasmo: PASMO }, { nazov })])
     const kodovac = new TextEncoder()
@@ -68,7 +68,7 @@ describe('kalendár', () => {
     expect(riadky(ics).find((r) => r.startsWith('SUMMARY:'))).toBe(`SUMMARY:Žltučký kôň 😀 ${'úpel ďábelské ódy '.repeat(12)}\\nEND:VEVENT\\nBEGIN:VEVENT`)
   })
 
-  test('viac vecí: každé pásmo raz, zmazané a nečitateľné sa vynechajú', () => {
+  test('R35 viac vecí: každé pásmo raz, zmazané a nečitateľné sa vynechajú', () => {
     const t = { datum: '2027-01-04', cas: '18:00', pasmo: 'America/New_York' }
     const r = riadky(v([
       pripomienka(t, { id: 'a', opakovanie: 'FREQ=DAILY' }),

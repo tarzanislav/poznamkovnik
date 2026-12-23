@@ -161,7 +161,7 @@ async function predbehni(p: PriestorJadra, druh: 'pripomienky' | 'terminy', id: 
 }
 
 describe('dvaja naraz', () => {
-  test.each([0, 1, 2, 3])('jeden vybaví, druhý odloží: platí vybavené, pri jednorazovej aj opakovanej (pokus %i)', async (i) => {
+  test.each([0, 1, 2, 3])('R32 jeden vybaví, druhý odloží: platí vybavené, pri jednorazovej aj opakovanej (pokus %i)', async (i) => {
     const { a, b } = await rodina({ b: 'dospely' })
     const raz = (await pockaj(rodinny(a).pripomienky.pridaj(nova('raz')))).id
     const denne = (await pockaj(rodinny(a).pripomienky.pridaj(nova('denne', { opakovanie: 'FREQ=DAILY' })))).id
@@ -189,7 +189,7 @@ describe('dvaja naraz', () => {
     }
   })
 
-  test('„Beriem“ ťuknú dvaja: všade ostane ten istý jeden, s celým pridelením od neho', async () => {
+  test('R32 „Beriem“ ťuknú dvaja: všade ostane ten istý jeden, s celým pridelením od neho', async () => {
     const { a, b } = await rodina({ b: 'dospely' })
     const ids: string[] = []
     for (let i = 0; i < 6; i++) ids.push((await pockaj(rodinny(a).pripomienky.pridaj(nova(`vec ${i}`)))).id)
@@ -210,7 +210,7 @@ describe('dvaja naraz', () => {
     }
   })
 
-  test.each(['prvý', 'druhý'])('kým jeden vec potvrdí, druhý ju pridelí inému: nový nemá ani videné, ani prijaté (vyhráva %s)', async (kto) => {
+  test.each(['prvý', 'druhý'])('R32 kým jeden vec potvrdí, druhý ju pridelí inému: nový nemá ani videné, ani prijaté (vyhráva %s)', async (kto) => {
     const { a, b, c } = await rodina({ b: 'dospely', c: 'dospely' })
     const { id } = await pockaj(rodinny(a).terminy.pridaj(termin('poistka')))
     await pockaj(rodinny(a).terminy.pridel(id, idClena(b)))
@@ -230,7 +230,7 @@ describe('dvaja naraz', () => {
     expect((await jeden(rodinny(c), id)).videne).toBeGreaterThanOrEqual(t.pridelene!)
   })
 
-  test('vrátenie „Hotovo“ nechá to, čo medzitým zmenil niekto iný', async () => {
+  test('R32 vrátenie „Hotovo“ nechá to, čo medzitým zmenil niekto iný', async () => {
     const { a, b } = await rodina({ b: 'dospely' })
     const { id } = await pockaj(rodinny(a).pripomienky.pridaj(nova('tréning', { opakovanie: 'FREQ=WEEKLY;COUNT=5' })))
     const v = await pockaj(rodinny(a).pripomienky.hotovo(id))
@@ -245,7 +245,7 @@ describe('dvaja naraz', () => {
 })
 
 describe('práva a priestory', () => {
-  test('dieťa a spoločné zariadenie nevidia veci dospelých ani po presune, ani v koši a hľadaní', async () => {
+  test('R34 dieťa a spoločné zariadenie nevidia veci dospelých ani po presune, ani v koši a hľadaní', async () => {
     const { a, b, c } = await rodina({ b: 'dieta', c: 'zariadenie' })
     const { id } = await pockaj(rodinny(a).pripomienky.pridaj(nova('KANARIK darček')))
     await pockaj(rodinny(a).terminy.pridaj(termin('len dospelí'), { okruh: 'dospeli' }))
@@ -269,7 +269,7 @@ describe('práva a priestory', () => {
     expect(await nazvy(rodinny(a))).toEqual(['KANARIK darček', 'len dospelí'])
   })
 
-  test('dieťa maže a presúva len to, čo samo zapísalo; dospelý, ktorému znížia rolu, veci dospelých prestane vidieť', async () => {
+  test('R34 dieťa maže a presúva len to, čo samo zapísalo; dospelý, ktorému znížia rolu, veci dospelých prestane vidieť', async () => {
     const { a, b, c } = await rodina({ b: 'dieta', c: 'dospely' })
     const rodicova = (await pockaj(rodinny(a).pripomienky.pridaj(nova('od mamy')))).id
     const vlastna = (await pockaj(rodinny(b).pripomienky.pridaj(nova('úloha')))).id
@@ -294,7 +294,7 @@ describe('práva a priestory', () => {
     expect(await nazvy(rodinny(c))).toEqual(['len dospelí', 'od mamy'])
   })
 
-  test('presun do môjho priestoru zruší pridelenie; odchod z rodiny s kópiou vezme aj pripomienky a termíny', async () => {
+  test('R34 presun do môjho priestoru zruší pridelenie; odchod z rodiny s kópiou vezme aj pripomienky a termíny', async () => {
     const { a, b } = await rodina({ b: 'dospely' })
     const { id } = await pockaj(rodinny(b).pripomienky.pridaj(nova('spoločná')))
     await pockaj(rodinny(b).pripomienky.pridel(id, idClena(a)))
@@ -336,7 +336,7 @@ describe('práva a priestory', () => {
     }
   })
 
-  test('kôš, hľadanie a záloha pripomienky a termíny poznajú', async () => {
+  test('R34 kôš, hľadanie a záloha pripomienky a termíny poznajú', async () => {
     const { a } = await dveZariadenia()
     const p = sukromny(a)
     const { id } = await pockaj(p.pripomienky.pridaj(nova('Zavolať opravárovi', { opakovanie: 'FREQ=MONTHLY;BYDAY=1MO', predstihy: [60, 0] })))
@@ -372,7 +372,7 @@ describe('práva a priestory', () => {
 })
 
 describe('zápis', () => {
-  test('neplatný vstup sa neuloží a povie to; novšie pravidlo a neznáme polia ostanú', async () => {
+  test('R37 neplatný vstup sa neuloží a povie to; novšie pravidlo a neznáme polia ostanú', async () => {
     const { a, b } = await dveZariadenia()
     const { pripomienky, terminy } = sukromny(a)
     const zle: Partial<Novy<Pripomienka>>[] = [
@@ -403,7 +403,7 @@ describe('zápis', () => {
     expect(surove).toMatchObject({ nazov: 'premenovaná', zvuk: 'budík', stav: 'preskocena', opakovanie: 'FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=-1' })
   })
 
-  test('čo zaznelo, prežije reštart, nesynchronizuje sa a po mesiaci sa zabudne', async () => {
+  test('R37 čo zaznelo, prežije reštart, nesynchronizuje sa a po mesiaci sa zabudne', async () => {
     const { a, b } = await dveZariadenia()
     await pockaj(sukromny(a).pripomienky.pridaj(nova('ráno', { termin: { datum: '2026-12-22', cas: '19:00', pasmo: PASMO } })))
     await zosynchronizovane(a, b)

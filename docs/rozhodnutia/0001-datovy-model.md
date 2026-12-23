@@ -123,13 +123,14 @@ Majú ho: pripomienka, termín, hlavička zoznamu, jedlo v jedálničku.
 | `komu` | Id člena alebo nič |
 | `pridelil`, `pridelene` | kto a kedy |
 | `videne` | zapíše zariadenie prideleného člena pri prvom zobrazení |
+| `prijate` | nedeliteľné `{ kto, kedy }`: ten, komu vec patrí, ťukol „Beriem“ (zatiaľ pripomienka a termín; pribudlo 23. 12. 2026) |
 | `hotovo_kto`, `hotovo_kedy` | kto označil ako hotové |
 
-Zmena `komu` vynuluje `videne`.
+Zmena `komu` vynuluje `videne` a `prijate`. Pri súbehu môže v dátach ostať údaj o predošlom človeku, preto `videne` platí, len keď nie je staršie než `pridelene`, a `prijate`, len keď navyše `kto` = `komu`.
 
 ### 4.3 Typy hodnôt
 
-čas = ms UTC; dátum = `RRRR-MM-DD`; deň v roku = `MM-DD`; miestny termín = `{ datum, cas?, pasmo }`; peniaze = celé centy + mena; množstvo = text s bodkou (`"1.5"`); opakovanie = RRULE.
+čas = ms UTC; dátum = `RRRR-MM-DD`; deň v roku = `MM-DD`; miestny termín = `{ datum, cas?, pasmo }`; peniaze = celé centy + mena; množstvo = text s bodkou (`"1.5"`); opakovanie = RRULE, presne tieto časti: `FREQ` (`DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`), `INTERVAL`, `BYDAY` (pri týždni dni, pri mesiaci a roku s poradím 1 až 5 alebo -1), `BYMONTHDAY` (1 až 31, -1), `BYMONTH` (len pri roku), `UNTIL` (dátum vrátane alebo okamih v UTC), `COUNT`. Pravidlo, ktoré verzia nepozná, ukáže ako opakované, upozorní na uložený termín a nikdy ho neprepíše ani neposunie.
 
 ## 5. Záznamy podľa modulov
 
@@ -161,7 +162,15 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 - `pripomienky.pripomienky`: `nazov`, `termin` (nedeliteľné), `cely_den`, `opakovanie`, `predstihy` (nedeliteľné), `stupnovanie`, `stav`, `odlozene_do`, `ciel` (nedeliteľné `{ druh, id }`), **P**
 - `terminy.terminy`: `kategoria`, `nazov`, `do`, `miesto`, `vziat`, `preco`, `opakovat_po_mesiacoch`, `poznamka_id`, `vybavenia` (mapa Id → `{ kedy, kto }`), **P**. Vybavenie pridáva **len** operácia `hotovo()`; cez `uprav` sa `vybavenia` meniť nedajú (R4), takže dve súbežné „Vybavené“ ostanú obe.
 
-„Hotovo“ pri opakovanej pripomienke posunie `termin` na ďalší výskyt a vynuluje `hotovo_*`, `videne`, `odlozene_do` jednou transakciou.
+„Hotovo“ pri opakovanej pripomienke posunie `termin` na najbližší výskyt, ktorý ešte len bude, a vynuluje `hotovo_*`, `videne`, `prijate`, `odlozene_do` jednou transakciou. `termin` je tým nový začiatok pravidla, preto sa z `COUNT` odráta, čo už bolo.
+
+Čo platí, keď dvaja zmenia tú istú vec naraz (`packages/jadro/src/pripomienky/zaznamy.ts`):
+
+- `hotovo_kedy` má prednosť pred `stav` aj `odlozene_do`: vybavené platí, aj keď ju iný súbežne odložil.
+- `odlozene_do` platí, len keď je neskôr než prvé upozornenie na `termin`. Odloženie už vybaveného výskytu tak zanikne samo.
+- `cely_den` je odpis toho, že `termin` nemá `cas`; pri rozpore rozhoduje `termin`.
+- **Presun do iného okruhu alebo priestoru** záznam v pôvodnom dokumente vyprázdni a zapíše `zmazane = 1`, takže nie je ani v koši. Vec presunutú k dospelým by v ňom inak videli deti. `id` ostáva. Zmena, ktorú iné zariadenie súbežne urobí v pôvodnom dokumente, sa neprenesie.
+- Dieťa maže a presúva len to, čo samo zapísalo (vynucuje len aplikácia, ako v §2.2).
 
 ### M8 Dôležité dni a darčeky
 
@@ -203,7 +212,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | --- | --- |
 | jazyk rozhrania, farba, režim, veľkosť písma, rozloženie Prehľadu, mesto a posledná predpoveď | každé zariadenie má vlastné. Kopírovanie rozloženia Prehľadu medzi zariadeniami sa nerobí (R5). |
 | „upozorňovať na tomto zariadení“, skratky, spúšťanie s Windows | to isté |
-| stav upozornení (ktoré výskyty zazneli, úroveň stupňovania) | mení sa samo |
+| stav upozornení (ktoré výskyty zazneli a na ktoré človek zareagoval) | mení sa samo; `miestne`, kľúč `zaznelo`, staršie než mesiac sa zabudne |
 | lístky na ploche (poloha, veľkosť, režim) | viazané na monitor; lístky jadro neotvárajú, údaje im posiela hlavné okno (0002 §4.4) |
 | koncept spätnej väzby | neopúšťa zariadenie |
 | projekcia na čítanie a index hľadania | dajú sa postaviť znova |
