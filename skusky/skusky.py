@@ -2005,7 +2005,7 @@ def skuska_r(s: Skuska) -> None:
         z.s.locator(".uloha .otvor").first.click()
         okno_a_spat(f"{j} podrobnosti termínu")
         z.s.evaluate("location.hash = '#/nastavenia'")
-        z.s.locator(".lista button").click()
+        z.s.locator(".lista button").first.click()
         okno_a_spat(f"{j} úprava lišty")
         z.s.evaluate("location.hash = '#/rodina'")
         z.s.locator("#zachranny-kod").wait_for()
