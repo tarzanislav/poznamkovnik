@@ -41,6 +41,7 @@ import {
   type Priestor,
   type Priloha,
   type Profil,
+  type Rozbeh,
   type StavParovania,
   type StavSynchronizacie,
   type StavZariadenia,
@@ -1011,10 +1012,18 @@ function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
     })
     return { parovanie, dokoncene }
   }
+  let rozbehnute: Rozbeh | undefined
   return {
     novyUcet: async () => {
       await p.pockaj()
       return vytvorJadro(p, { ukazka: false, rodina: false })
+    },
+    rozbehni: async () => {
+      await p.pockaj()
+      if (rozbehnute !== undefined) return rozbehnute
+      const jadro = vytvorJadro(p, { ukazka: false, rodina: false })
+      const { nastavenia } = jadro
+      return (rozbehnute = { nastavenia, pripravZvysok: () => p.pockaj(p.kniznica), dokonci: async () => jadro })
     },
     ukazQr: async (kto) => {
       await p.pockaj()

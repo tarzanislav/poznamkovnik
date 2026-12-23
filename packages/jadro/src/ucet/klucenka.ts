@@ -6,7 +6,7 @@
 
 import { type Bajty, type IdHex, naB64, rovnakeBajty, zB64 } from '@poznamkovnik/protokol'
 import type { LoroMap } from 'loro-crdt'
-import { objekt, textAleboNic } from '../dokumenty/polia'
+import { objekt, textAleboNic } from '../dokumenty/hodnoty'
 import type { KlucOkruhu } from '../sifrovanie/balik'
 
 export interface KluceRodinnehoOkruhu {

@@ -1,23 +1,17 @@
 // SPDX-License-Identifier: MPL-2.0
 //
 // Čo je v úschove (0003 §8): koreň účtu, kľúče tohto zariadenia a záchranný kód.
-// Mená sú nemenné (docs/nemenne-hodnoty.md).
+// Mená tajomstiev sú v ulozisko/uschova.ts.
 
 import { type Bajty, bajtyNaText, type IdHex, naB64, textNaBajty, zB64 } from '@poznamkovnik/protokol'
-import { objekt, textAleboNic } from '../dokumenty/polia'
+import { objekt, textAleboNic } from '../dokumenty/hodnoty'
 import type { Platforma, Uschova } from '../rozhranie'
-import { jeMojeOsvedcenie, overKartu, overOsvedcenie, vyrobKartu, vyrobOsvedcenie } from '../sifrovanie/karta'
-import { kluceUctu, type KluceUctu, kluceZariadenia, type KluceZariadenia, noveKluceZariadenia } from '../sifrovanie/kluce'
+import { jeMojeOsvedcenie, overKartu, overOsvedcenie, suVlastne, vyrobKartu, vyrobOsvedcenie } from '../sifrovanie/karta'
+import { kluceUctu, type KluceUctu, kluceZariadenia, type KluceZariadenia, kluceZPrehliadaca, noveKluceZariadenia } from '../sifrovanie/kluce'
 import { nahodne } from '../sifrovanie/primitiva'
-import { novyKod } from '../sifrovanie/zachrana'
+import { kluceZachrany, novyKod } from '../sifrovanie/zachrana'
+import { USCHOVA } from '../ulozisko/uschova'
 import { doJson, type ZaznamKlucenky, zJson } from './klucenka'
-
-export const USCHOVA = {
-  zariadenie: 'zariadenie',
-  zachrannyKod: 'zachranny-kod',
-  staryUcet: 'stary_ucet',
-  rodina: 'rodina',
-} as const
 
 export interface TotoZariadenie {
   readonly ucet: KluceUctu
@@ -27,6 +21,8 @@ export interface TotoZariadenie {
   /** Spoločné zariadenie rodiny: vlastná identita, ale žiadny súkromný priestor. */
   readonly spolocne: boolean
   readonly pridane: number
+  /** Účet vznikol v tomto zariadení s týmto záchranným kódom; v dokumente účtu ešte byť nemusí. */
+  readonly novyKod?: IdHex
 }
 
 export interface NoveZariadenie extends TotoZariadenie {
@@ -37,6 +33,7 @@ export interface NoveZariadenie extends TotoZariadenie {
 export function novyUcet(platforma: Platforma, cas: number, spolocne = false): NoveZariadenie {
   const ucet = kluceUctu(nahodne(32))
   const kluce = noveKluceZariadenia()
+  const kod = spolocne ? undefined : novyKod()
   return {
     ucet,
     kluce,
@@ -44,7 +41,7 @@ export function novyUcet(platforma: Platforma, cas: number, spolocne = false): N
     karta: vyrobKartu(ucet, cas),
     spolocne,
     pridane: cas,
-    ...(spolocne ? {} : { kod: novyKod() }),
+    ...(kod === undefined ? {} : { kod, novyKod: kluceZachrany(kod).id }),
   }
 }
 
@@ -80,25 +77,33 @@ export async function ulozZariadenie(u: Uschova, z: NoveZariadenie, rodina?: Zaz
         karta: naB64(z.karta),
         spolocne: z.spolocne,
         pridane: z.pridane,
+        ...(z.novyKod === undefined ? {} : { novy_kod: z.novyKod }),
       }),
     ),
   )
 }
 
-/** `undefined`, ak v zariadení účet nie je. Pri poškodenej úschove vyhodí chybu, aby sa nič neprepísalo. */
-export async function nacitajZariadenie(u: Uschova): Promise<TotoZariadenie | undefined> {
-  const bajty = await u.nacitaj(USCHOVA.zariadenie)
-  if (bajty === undefined) return undefined
+/**
+ * Účet a zariadenie zo záznamu v úschove. Verejné kľúče sa nikdy nečítajú, vždy sa vypočítajú z tajných a porovnajú
+ * s kartou a osvedčením; bez zhody vyhodí chybu, aby sa nič neprepísalo ani neodoslalo. Najprv to skúsi prehliadač,
+ * a keď to nevie alebo mu niečo nesedí, rozhodne pomalšia knižnica.
+ */
+export async function citajZariadenie(bajty: Uint8Array): Promise<TotoZariadenie> {
   const j = objekt(JSON.parse(bajtyNaText(bajty)))
   const pole = (k: string, dlzka?: number): Bajty => zB64(textAleboNic(j[k]) ?? '', dlzka)
-  const ucet = kluceUctu(pole('koren', 32))
-  const kluce = kluceZariadenia(pole('podpis', 32), pole('kx', 32))
+  const tajne = [pole('koren', 32), pole('podpis', 32), pole('kx', 32)] as const
   const osvedcenie = pole('osvedcenie')
   const karta = pole('karta')
-  if (!jeMojeOsvedcenie(overOsvedcenie(osvedcenie, ucet.identita.verejny), kluce) || overKartu(karta).id !== ucet.idClena) {
-    throw new Error('úschova nesedí s účtom')
+  let k = await kluceZPrehliadaca(...tajne)
+  if (k === undefined || !(await suVlastne(k.ucet, k.kluce, osvedcenie, karta))) {
+    k = { ucet: kluceUctu(tajne[0]), kluce: kluceZariadenia(tajne[1], tajne[2]) }
+    if (!jeMojeOsvedcenie(overOsvedcenie(osvedcenie, k.ucet.identita.verejny), k.kluce) || overKartu(karta).id !== k.ucet.idClena) {
+      throw new Error('úschova nesedí s účtom')
+    }
   }
-  return { ucet, kluce, osvedcenie, karta, spolocne: j['spolocne'] === true, pridane: Number(j['pridane']) || 0 }
+  const { ucet, kluce } = k
+  const novyKod = textAleboNic(j['novy_kod']) as IdHex | undefined
+  return { ucet, kluce, osvedcenie, karta, spolocne: j['spolocne'] === true, pridane: Number(j['pridane']) || 0, ...(novyKod === undefined ? {} : { novyKod }) }
 }
 
 export const ulozRodinu = (u: Uschova, z: ZaznamKlucenky): Promise<void> => u.uloz(USCHOVA.rodina, textNaBajty(JSON.stringify(doJson(z))))

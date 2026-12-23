@@ -81,6 +81,12 @@ export const sk = {
     iphoneNadpis: 'Najprv si ho pridaj na plochu',
     iphoneText: 'Na iPhone má aplikácia na ploche vlastné miesto na poznámky. Ak začneš tu v prehliadači, na ploche ich neuvidíš. A keď ho tu týždeň neotvoríš, prehliadač ti ich môže vymazať.',
     pokracovatTu: 'Aj tak pokračovať tu',
+    pisNadpis: 'Môžeš už písať',
+    pisText: 'Zvyšok aplikácie sa ešte sťahuje. Na pomalom internete to trvá aj minútu, ale len tento raz.',
+    pisUlozene: 'Text je uložený v tomto zariadení',
+    pisCaka: 'Poznámka z neho bude, len čo sa stiahne zvyšok. Dovtedy ho môžeš ešte doplniť.',
+    pisHotovo: 'Všetko je stiahnuté. Dopíš a ulož si poznámku.',
+    pisPrerusene: 'Sťahovanie sa prerušilo. Keď bude internet, bude pokračovať.',
   },
 
   pripojenie: {

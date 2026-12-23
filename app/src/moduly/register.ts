@@ -7,7 +7,6 @@
 import type { Component } from 'svelte'
 import type { MenoIkony } from '../prvky/ikony'
 import type { Texty } from '../texty/sk'
-import Poznamky from './poznamky/Poznamky.svelte'
 
 type Obrazovka = Component<{ casti: readonly string[] }>
 
@@ -17,8 +16,8 @@ export interface Modul {
   readonly nazov: (t: Texty) => string
   readonly ikona: MenoIkony
   /**
-   * Poznámky sú v aplikácii hneď, ostatné obrazovky sa načítajú, keď ich treba (a vopred, keď je voľno: lib/vopred.ts).
-   * Bez internetu ich podá pomocný skript.
+   * Obrazovka, na ktorej sa aplikácia otvorí, sa načíta súbežne s jadrom, ostatné, keď ich treba (a vopred, keď je
+   * voľno: lib/vopred.ts). Bez internetu ich podá pomocný skript.
    */
   readonly nacitaj: () => Promise<Obrazovka>
   /** Na telefóne ukáže plávajúce tlačidlo Zapísať. Dostane zvyšok adresy. */
@@ -41,7 +40,7 @@ export const MODULY: readonly Modul[] = [
     id: 'poznamky',
     nazov: (t) => t.moduly.poznamky,
     ikona: 'poznamky',
-    nacitaj: async () => Poznamky,
+    nacitaj: () => import('./poznamky/Poznamky.svelte').then((m) => m.default),
     // V otvorenej poznámke a v koši by tlačidlo zavadzalo.
     zapis: (casti) => casti.length === 0,
     bezListy: (casti) => casti.length > 0 && casti[0] !== 'kos',
@@ -54,7 +53,7 @@ export const MODULY: readonly Modul[] = [
   { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', nacitaj: () => import('./nastavenia/Obrazovky.svelte').then((m) => m.default), zapis: () => false, pokoj: (casti) => casti[0] !== 'napis' },
 ]
 
-const nacitane = new Map<string, Obrazovka>([['poznamky', Poznamky]])
+const nacitane = new Map<string, Obrazovka>()
 
 /** Obrazovka hneď, ak je načítaná; inak sľub. Po neúspechu sa pri ďalšom pokuse načítava znova. */
 export function obrazovka(m: Modul): Obrazovka | Promise<Obrazovka> {

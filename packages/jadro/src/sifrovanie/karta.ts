@@ -13,7 +13,7 @@ import {
   textOsvedcenia,
 } from '@poznamkovnik/protokol'
 import { idClena, idZariadenia, type KluceUctu, type KluceZariadenia } from './kluce'
-import { ChybaSifry, overPodpis, podpis } from './primitiva'
+import { ChybaSifry, overilPrehliadac, overPodpis, podpis } from './primitiva'
 
 /** Karta člena: identita a kľúč na zapečatenie, podpísané identitou. */
 export function vyrobKartu(ucet: KluceUctu, cas: number): Bajty {
@@ -78,6 +78,19 @@ export function overOsvedcenie(bajty: Uint8Array, identitaPk: Uint8Array): Overe
 /** Osvedčenie patrí presne tomuto zariadeniu (0003 §5.3 krok 5). */
 export function jeMojeOsvedcenie(o: Osvedcenie, moje: KluceZariadenia): boolean {
   return rovnake(o.zarPodpisPk, moje.podpis.verejny) && rovnake(o.zarKxPk, moje.kx.verejny)
+}
+
+/**
+ * Patria uložená karta a osvedčenie k týmto kľúčom a sú podpísané identitou účtu? Podpisy overí prehliadač.
+ * `false` znamená aj „nevie to povedať“; vtedy rozhodne `overOsvedcenie` a `overKartu`.
+ */
+export async function suVlastne(ucet: KluceUctu, kluce: KluceZariadenia, osvedcenie: Uint8Array, karta: Uint8Array): Promise<boolean> {
+  const o = dekodujOsvedcenie(osvedcenie)
+  const k = dekodujKartu(karta)
+  const pk = ucet.identita.verejny
+  if (!rovnake(o.identitaPk, pk) || !rovnake(k.identitaPk, pk) || !rovnake(k.ucetKxPk, ucet.kx.verejny) || !jeMojeOsvedcenie(o, kluce)) return false
+  const platne = await Promise.all([overilPrehliadac(pk, o.text, o.podpis), overilPrehliadac(pk, k.text, k.podpis)])
+  return platne.every(Boolean)
 }
 
 const rovnake = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((x, i) => x === b[i])

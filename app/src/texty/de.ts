@@ -80,6 +80,12 @@ export const de: Texty = {
     iphoneNadpis: 'Leg die App zuerst auf den Home-Bildschirm',
     iphoneText: 'Auf dem iPhone hat die App dort ihren eigenen Platz für Notizen. Wenn du hier im Browser anfängst, siehst du sie dort nicht. Und wenn du die App hier eine Woche lang nicht öffnest, kann der Browser die Notizen löschen.',
     pokracovatTu: 'Trotzdem hier weiter',
+    pisNadpis: 'Du kannst schon schreiben',
+    pisText: 'Der Rest der App wird noch geladen. Bei langsamem Internet kann das eine Minute dauern, aber nur dieses eine Mal.',
+    pisUlozene: 'Dein Text ist auf diesem Gerät gespeichert',
+    pisCaka: 'Sobald der Rest geladen ist, wird daraus eine Notiz. Bis dahin kannst du noch etwas ergänzen.',
+    pisHotovo: 'Alles ist geladen. Schreib fertig und speichere deine Notiz.',
+    pisPrerusene: 'Das Laden wurde unterbrochen. Sobald du wieder Internet hast, geht es weiter.',
   },
 
   pripojenie: {
