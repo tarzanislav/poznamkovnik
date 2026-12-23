@@ -1604,8 +1604,157 @@ def skuska_m(s: Skuska) -> None:
         z.zatvor()
 
 
+# ───────── n) Napíš nám ─────────
+
+
+def zostav(kam: Path, *volby: str) -> None:
+    subprocess.run(["node", str(KOREN / "skusky/zostav.mjs"), str(kam), SYNC, *volby], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def skuska_n(s: Skuska) -> None:
+    """Autor si v aplikácii vezme verejný kľúč, človek pošle chybu, autor odpíše a človek odpoveď uvidí."""
+    okno = lambda z: z.s.get_by_role("dialog")  # noqa: E731
+    autor = ucet(s, "autor", hodiny=True)
+    autor.chod("nastavenia")
+    s.over(autor.s.get_by_text("Napíš nám").count() == 0, "bez kľúča v odkazy.json sa „Napíš nám“ neponúka")
+    autor.s.evaluate("location.hash = '#/nastavenia/napis'")
+    autor.s.get_by_role("heading", name="Nastavenia", exact=True).wait_for()
+    s.over(autor.s.get_by_role("textbox").count() == 0, "a neotvorí sa ani cez adresu")
+    verzia = autor.tl("Verzia 0.1.0")
+    for _ in range(6):
+        verzia.click()
+    s.over(okno(autor).count() == 0, "šesť ťuknutí na verziu nič neotvorí")
+    verzia.click()
+    okno(autor).get_by_role("heading", name="Som autor aplikácie").wait_for()
+    autor.fot(str(s.priecinok / "n-som-autor.png"))
+    okno(autor).get_by_role("button", name="Skopírovať").click()
+    kluc = cakaj(lambda: autor.s.evaluate("navigator.clipboard.readText()"), "kľúč v schránke")
+    s.over(re.fullmatch(r"[\w-]{86}", kluc) is not None, "siedme ťuknutie ukáže verejný kľúč a dá sa skopírovať")
+    autor.zavri_okno()
+    autor.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+    autor.vsetko_odoslane()
+
+    # Vydanie s kľúčom: najprv server, potom aplikácia. Autor ju dostane ako každú inú novú verziu.
+    nova = s.priecinok / "zostava-n"
+    zostav(nova, "0.1.1", kluc)
+    ovladaj("novy", nastavenia={"ODKAZY_KLUC": kluc})
+    ovladaj("web", kam=str(nova))
+    autor.s.evaluate("navigator.serviceWorker.getRegistration().then((r) => r.update()).then(() => 1)")
+    autor.s.get_by_text("Je tu nová verzia").wait_for(timeout=30_000)
+    autor.tl("Použiť").click()
+    autor.s.wait_for_event("load", timeout=30_000)
+    autor.chod("nastavenia")
+    autor.tl(re.compile("^Odkazy od ľudí"), presne=False).wait_for()
+    s.ok("po vydaní s kľúčom má autor „Odkazy od ľudí“")
+
+    # Človek pošle chybu.
+    mama = ucet(s, "mama", hodiny=True)
+    mama.chod("nastavenia")
+    s.over(mama.s.get_by_text("Odkazy od ľudí").count() == 0, "nikto iný „Odkazy od ľudí“ nevidí")
+    mama.tl(re.compile("^Napíš nám"), presne=False).click()
+    mama.s.get_by_role("radio", name="Niečo nefunguje").check(force=True)
+    mama.tl("Odoslať").click()
+    mama.s.get_by_role("alert").get_by_text("Najprv napíš pár slov.").wait_for()
+    text = "KANARIK Keď otočím telefón, zoznam skočí na začiatok.\nPozri https://zly.example <b>x</b>"
+    mama.s.get_by_label("Čo sa stalo a čo sa malo stať?").fill(text)
+    # Rozpísaný text prežije obnovenie stránky.
+    mama.s.wait_for_timeout(100)
+    mama.ctx.clock.run_for(1000)
+    mama.s.wait_for_timeout(300)
+    mama.s.reload()
+    pole = mama.s.get_by_label("Čo sa stalo a čo sa malo stať?")
+    pole.wait_for()
+    s.over(pole.input_value() == text, "rozpísaný odkaz prežije obnovenie stránky")
+    udaje = mama.s.locator("pre.udaje").inner_text()
+    s.over(udaje.startswith("Verzia: 0.1.1 (web)\nSystém: Android 16, Chrome 158\n") and len(udaje.split("\n")) == 6, "pred odoslaním vidno presný text údajov o zariadení")
+    mama.fot(str(s.priecinok / "n-chyba.png"))
+    mama.tl("Odoslať").click()
+    mama.s.get_by_text("Odoslané. Ďakujeme!").wait_for()
+    cakaj(lambda: mama.s.get_by_text(re.compile("^Odoslané (práve teraz|dnes)")).count() == 1, "odkaz v „Moje odkazy“")
+    s.over(mama.s.get_by_label("Čo sa stalo a čo sa malo stať?").input_value() == "", "po odoslaní sa pole vyprázdni a odkaz je v „Moje odkazy“")
+
+    # Bez internetu odkaz počká.
+    mama.bez_siete()
+    mama.s.get_by_role("radio", name="Chcem pochváliť").check(force=True)
+    mama.tl("Odoslať").click()
+    mama.s.get_by_text("Uložené. Odošle sa samo, len čo to pôjde.").wait_for()
+    s.over(mama.s.get_by_text("Čaká na odoslanie").count() == 1, "pochvala bez textu a bez internetu sa uloží a vidno, že čaká")
+    mama.zatvor()
+    mama.so_sietou_bez_okna()
+    mama.otvor("/#/nastavenia/napis")
+    cakaj(lambda: mama.s.get_by_text("Čaká na odoslanie").count() == 0 and mama.s.get_by_text(re.compile("^Odoslané ")).count() == 2, "odoslanie po návrate internetu")
+    s.over(len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 2, "po zatvorení a návrate internetu odíde sama, na serveri sú práve dva odkazy")
+
+    # Čo videla sieť.
+    von = [(u, b) for smer, u, b in mama.ramce if smer == "von" and "/o/" in u]
+    ids = [mama.priestory()["sukromny"]] + [r["kluc"] for r in mama.databaza("dokumenty")][:1]
+    id_uctu = ids[0]
+    zle = [u for u, b in von if b"KANARIK" in b or id_uctu.encode() in b or bytes.fromhex(id_uctu) in b or id_uctu in u or b"Android" in b]
+    s.over(len(von) >= 2 and not zle, "v požiadavkách nie je text, údaje o zariadení ani číslo účtu")
+
+    # Autor odkaz uvidí a odpíše.
+    autor.tl(re.compile("^Odkazy od ľudí"), presne=False).click()
+    riadok = autor.tl(re.compile("KANARIK"), presne=False)
+    riadok.wait_for()
+    s.over(autor.s.get_by_role("heading", name="Pochvaly").count() == 1 and autor.s.get_by_text("Pochvala bez textu").count() == 1, "autor má chybu aj pochvalu, každú vo svojej skupine")
+    autor.fot(str(s.priecinok / "n-od-ludi.png"))
+    riadok.click()
+    s.over(okno(autor).locator("p.cudzi").first.inner_text() == text, "text je presne taký, aký človek napísal")
+    s.over(okno(autor).locator("pre").inner_text() == udaje, "údaje o zariadení sú presne tie, ktoré človek videl")
+    s.over(okno(autor).locator("a, b").count() == 0, "adresa ani značky v texte nie sú odkazom ani formátom")
+    okno(autor).get_by_label("Tvoja odpoveď").fill("Ďakujem, opravím to vo verzii 0.1.2.")
+    autor.fot(str(s.priecinok / "n-odpoved.png"))
+    okno(autor).get_by_role("button", name="Odpovedať").click()
+    autor.s.get_by_text("Odpoveď je odoslaná").wait_for()
+    autor.tl(re.compile("Pochvala bez textu"), presne=False).click()
+    okno(autor).get_by_role("button", name="Označiť ako vybavené").click()
+    autor.s.get_by_role("heading", name="Vybavené").wait_for()
+    s.over(len(server("sqlSchranky", "odkazy", "SELECT id FROM odkazy")) == 1, "autor odpísal; vybavený odkaz zmizol zo servera a ostal v zariadení")
+
+    # Človek odpoveď uvidí na druhý deň sám od seba.
+    mama.chod("poznamky")
+    s.over(mama.s.locator("nav .bodka").count() == 0, "kým sa aplikácia neopýtala, nič nesvieti")
+    server("posunHodiny", DEN)
+    mama.ctx.clock.fast_forward(DEN)
+    mama.s.locator("nav .bodka").wait_for(timeout=30_000)
+    mama.chod("nastavenia")
+    mama.tl(re.compile("^Napíš nám Máš novú odpoveď"), presne=False).click()
+    mama.s.get_by_text("Ďakujem, opravím to vo verzii 0.1.2.").wait_for()
+    mama.fot(str(s.priecinok / "n-moje-odkazy.png"))
+    s.over(mama.s.get_by_role("heading", level=2).first.inner_text() == "Moje odkazy" and "Ďakujem" in mama.s.locator(".stranka li").first.inner_text(), "na druhý deň svieti bodka a nová odpoveď je hneď hore")
+    cakaj(lambda: mama.s.locator("nav .bodka").count() == 0, "bodka po prečítaní zmizne")
+    cakaj(lambda: server("sqlSchranky", "odkazy", "SELECT id FROM odkazy WHERE odpoved IS NOT NULL") == [], "prevzatá odpoveď zmizne zo servera")
+    s.ok("po prečítaní bodka zhasne a odpoveď na serveri už nie je")
+    server("posunHodiny", 0)
+    s.bez_chyb()
+
+    # Aplikácia sa neotvorila: „Napísať o tom“ odošle odkaz aj bez jadra.
+    mama.zatvor()
+    pokaz = "const o = IDBFactory.prototype.open; let n = 0; IDBFactory.prototype.open = function (...a) { if (n++ < 1) throw new DOMException('KANARIK', 'UnknownError'); return o.apply(this, a) }"
+    mama.otvor("/licencie.txt")
+    mama.ctx.add_init_script(pokaz)
+    mama.s.goto(WEB)
+    mama.s.get_by_text("Nepodarilo sa. Skús to znova.").first.wait_for()
+    mama.tl("Napísať o tom").click()
+    okno(mama).get_by_label("Čo sa stalo a čo sa malo stať?").fill("Aplikácia sa neotvorila.")
+    chyby = okno(mama).locator("pre.udaje").inner_text().split("\n")[-1]
+    s.over("UnknownError" in chyby and "KANARIK" not in chyby, f"v údajoch je kód chyby bez jej textu ({chyby})")
+    mama.fot(str(s.priecinok / "n-napisat-o-tom.png"))
+    okno(mama).get_by_role("button", name="Odoslať").click()
+    mama.s.get_by_text("Odoslané. Ďakujeme!").wait_for()
+    autor.tl("Pozrieť nové").click()
+    autor.tl(re.compile("Aplikácia sa neotvorila"), presne=False).wait_for()
+    s.ok("odkaz z chybovej obrazovky prišiel, hoci sa jadro neotvorilo")
+    mama.tl("Skúsiť znova").click()
+    mama.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
+    mama.chod("nastavenia")
+    mama.tl(re.compile("^Napíš nám"), presne=False).click()
+    mama.s.get_by_text("Aplikácia sa neotvorila.").wait_for()
+    s.ok("po odoslaní sa aplikácia dá otvoriť a odkaz je v „Moje odkazy“")
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, skuska_k, skuska_l, skuska_m,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, skuska_k, skuska_l, skuska_m, skuska_n,
 )}
 ZOSTAVA = Path()
 

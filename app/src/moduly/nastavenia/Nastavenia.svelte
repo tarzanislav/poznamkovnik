@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
   import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
+  import { chod } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
@@ -11,6 +12,7 @@
   import Segment from '../../prvky/Segment.svelte'
   import VyberJazyka from '../../prvky/VyberJazyka.svelte'
   import { cestaStranky } from '../../texty/jazyky'
+  import SomAutor from '../odkazy/SomAutor.svelte'
   import ZachrannyKod from '../rodina/ZachrannyKod.svelte'
   import { denSuboru } from '../../lib/cas'
   import { nazvyExportu } from './export'
@@ -23,7 +25,24 @@
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
   const meno = $props.id()
 
-  let okno = $state<'licencie' | 'zmazanie' | 'plocha' | 'kod'>()
+  let okno = $state<'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor'>()
+  const { odkazy } = jadro()
+  const novaOdpoved = sleduj(() => odkazy.moje)
+  const odLudi = sleduj(() => odkazy.autor?.zoznam)
+  const neprecitane = $derived((odLudi.hodnota ?? []).filter((x) => !x.precitane && !x.vybavene).length)
+
+  /** Sedem ťuknutí na verziu za sebou ukáže autorovi aplikácie jeho verejný kľúč (docs/prevadzka/odkazy.md). */
+  let tuknuti = 0
+  let naposledy = 0
+  function verzia() {
+    const teraz = Date.now()
+    tuknuti = teraz - naposledy < 2000 ? tuknuti + 1 : 1
+    naposledy = teraz
+    if (tuknuti < 7 || !odkazy.klucAutora) return
+    tuknuti = 0
+    okno = 'autor'
+  }
+
   const odlozeny = sleduj(() => jadro().ucet.kodJeOdlozeny)
   let pripravuje = $state(false)
   const spolocne = jeSpolocne()
@@ -133,6 +152,28 @@
     <input class="len-citacka" type="file" accept=".zip,application/zip" tabindex="-1" aria-hidden="true" bind:this={vyberSuboru} onchange={importuj} />
   </section>
 
+  {#if odkazy.dostupne}
+    <section aria-label={txt().odkazy.nadpis}>
+      <ul class="harok">
+        <li>
+          <button class="riadok" onclick={() => chod('nastavenia', 'napis')}>
+            <Ikona meno="sprava" />
+            <span class="obsah stlpec">
+              <b>{txt().odkazy.nadpis}</b>
+              {#if novaOdpoved.hodnota?.some((x) => x.odpoved?.videna === false)}<span class="male neodlozeny">{txt().odkazy.novaOdpoved}</span>{:else}<span class="male tlmene">{txt().odkazy.riadok}</span>{/if}
+            </span>
+          </button>
+        </li>
+        {#if odkazy.autor}<li>
+          <button class="riadok" onclick={() => chod('nastavenia', 'odkazy')}>
+            <Ikona meno="rodina" />
+            <span class="obsah stlpec"><b>{txt().odkazy.autor.nadpis}</b>{#if neprecitane > 0}<span class="male neodlozeny">{txt().odkazy.autor.neprecitane(neprecitane)}</span>{/if}</span>
+          </button>
+        </li>{/if}
+      </ul>
+    </section>
+  {/if}
+
   <section aria-labelledby="{meno}-o">
     <h2 id="{meno}-o">{txt().nastavenia.oAplikacii}</h2>
     <ul class="harok">
@@ -146,12 +187,13 @@
     <div class="male tlmene pata">
       {#if instalacia === 'navod_iphone'}<p>{txt().nastavenia.uloziskoIphone}</p>{/if}
       {#await iste then ano}{#if ano || !spolocne}<p>{ano ? txt().nastavenia.uloziskoIste : txt().nastavenia.ulozisko}</p>{/if}{/await}
-      <p>{txt().nastavenia.zadarmo} {txt().nastavenia.verzia(platforma.verzia)}</p>
+      <p>{txt().nastavenia.zadarmo} <button class="verzia" onclick={verzia}>{txt().nastavenia.verzia(platforma.verzia)}</button></p>
     </div>
   </section>
 </div>
 
 {#if okno === 'kod'}<ZachrannyKod zavri={() => (okno = undefined)} />{/if}
+{#if okno === 'autor' && odkazy.klucAutora}<SomAutor kluc={odkazy.klucAutora} zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'zmazanie'}<ZmazanieUctu {exportuj} zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'plocha'}<NaPlochu zavri={() => (okno = undefined)} />{/if}
@@ -283,6 +325,16 @@
   .zmazat b,
   .zmazat :global(> svg) {
     color: var(--chyba);
+  }
+  /* Vyzerá ako obyčajný text, ale dá sa naň pohodlne ťuknúť aj klávesnicou. */
+  .verzia {
+    margin: -12px -8px;
+    padding: 12px 8px;
+    border: 0;
+    border-radius: var(--r-ovladac);
+    background: none;
+    touch-action: manipulation;
+    user-select: none;
   }
   .pata {
     display: grid;

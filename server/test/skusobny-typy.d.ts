@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 export interface MoznostiServera {
-  /** Nastavenia z wrangler.jsonc, ktoré má test zmeniť, napr. `{ RIADKY_MAX: '1000' }`. */
+  /**
+   * Nastavenia z wrangler.jsonc, ktoré má test zmeniť, napr. `{ RIADKY_MAX: '1000' }`. Navyše `ODKAZY_KLUC`:
+   * kľúč autora namiesto odkazy.json (bez neho je prázdny, aby testy nezáviseli od skutočného).
+   */
   readonly nastavenia?: Readonly<Record<string, string>>
 }
 
@@ -13,10 +16,14 @@ export interface SkusobnyServer {
   posunHodiny(ms: number): Promise<void>
   /** Zavolá budík priestoru (trvalé zmazanie); vráti čas, na ktorý bol nastavený. */
   budik(priestor: string): Promise<number | null>
+  /** To isté pri objekte triedy `Schranka` (`odkazy`: zmazanie po 90 dňoch). */
+  budikSchranky(meno: string): Promise<number | null>
   /** Uspí objekt ako Cloudflare: pamäť sa stratí, spojenia ostanú (V6). */
   uspi(priestor: string): Promise<void>
   /** Výpadok: objekt sa reštartuje a všetky jeho spojenia sa prerušia. Uložené dáta ostanú. */
   prerus(priestor: string): Promise<void>
+  /** Reštart objektu triedy `Schranka`: stratí pamäť, uložené dáta ostanú. */
+  prerusSchranku(meno: string): Promise<void>
   /** Strata servera: zmaže úložisko priestoru a preruší spojenia (S14). */
   zabudni(priestor: string): Promise<void>
   /**

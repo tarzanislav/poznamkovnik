@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: MPL-2.0
+import { klucAutora } from '@poznamkovnik/protokol'
+import { type MoznostiJadra, type Odkazy, type OdkazyBezJadra } from '../rozhranie'
+import { type Napojenie, prostredie } from '../prostredie'
+import { Hodnota } from '../sledovane'
+import { Databaza } from '../ulozisko/databaza'
+import { AutorOdkazovJadra } from './autor'
+import { MojeOdkazy, type PamatOdkazov, pamatDocasna, pamatVDatabaze, type SietOdkazov } from './moje'
+import { kluceAutora } from './obsah'
+
+export interface OdkazyVJadre extends Odkazy {
+  /** Pošle a opýta sa, čo treba; volá sa po štarte, pri návrate do popredia a keď sa vráti internet. */
+  teraz(): void
+  vypni(): void
+}
+
+/** `ucet`: koreň a meno účtu; autorom môže byť len vlastný účet, nie spoločné zariadenie. */
+export function odkazyJadra(p: SietOdkazov & { readonly autor: string }, pamat: PamatOdkazov, ucet: { readonly koren: Uint8Array; readonly id: string } | undefined): OdkazyVJadre {
+  const moje = new MojeOdkazy(p, pamat, klucAutora(p.autor))
+  const kluce = ucet === undefined ? undefined : kluceAutora(ucet.koren)
+  const autor = kluce !== undefined && kluce.verejny === p.autor ? new AutorOdkazovJadra(p, pamat, kluce, `odkazy-autor:${ucet!.id}`) : undefined
+  const novinky = new Hodnota(false, true)
+  const prepocitaj = (): void =>
+    novinky.nastav(
+      moje.zoznam.nahliadni().some((x) => x.odpoved?.videna === false) || (autor?.zoznam.nahliadni().some((x) => !x.precitane && !x.vybavene) ?? false),
+    )
+  moje.zoznam.subscribe(prepocitaj)
+  autor?.zoznam.subscribe(prepocitaj)
+  return {
+    dostupne: p.autor !== '',
+    moje: moje.zoznam,
+    posli: (o) => moje.posli(o),
+    zmaz: (id) => moje.zmaz(id),
+    oznacVidene: () => moje.oznacVidene(),
+    novinky,
+    klucAutora: kluce?.verejny,
+    autor,
+    teraz: () => {
+      void moje.teraz()
+      void autor?.teraz()
+    },
+    vypni: () => {
+      moje.vypni()
+      autor?.vypni()
+    },
+  }
+}
+
+/**
+ * Odkaz autorovi z chybovej obrazovky, keď sa jadro nepodarilo otvoriť. Ak ide aspoň databáza, odkaz sa
+ * uloží a pošle ho aj neskôr otvorené jadro; inak žije len do zatvorenia stránky.
+ */
+export async function odkazyBezJadra(m: Pick<MoznostiJadra, 'server' | 'autor'>, napojenie: Napojenie = {}): Promise<OdkazyBezJadra> {
+  const p = prostredie({ platforma: 'web', verziaAplikacie: '', nazovZariadenia: '', uschova: undefined as never, ...m }, napojenie)
+  const db = await Databaza.otvor(p.idb).catch(() => undefined)
+  const moje = new MojeOdkazy(p, db === undefined ? pamatDocasna() : pamatVDatabaze(db), klucAutora(p.autor))
+  return {
+    ulozi: db !== undefined,
+    posli: (o) => moje.posli(o),
+    zatvor: () => {
+      moje.vypni()
+      db?.zatvor()
+    },
+  }
+}
