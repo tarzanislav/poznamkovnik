@@ -42,6 +42,18 @@ export function projekcia(druh: string, doc: LoroDoc): Polia | undefined {
 /** Dokument, ktorý sa maže celý, s košom a náhrobkom (0001 §8). */
 export const jeCelyDokument = (druh: string): boolean => druh === 'poznamka' || druh === 'zoznam' || druh === 'recept' || druh === 'rozpocet-zaklad'
 
+/** Všetky časy, s ktorými bol dokument niekedy zmazaný, aj keď ho potom niekto obnovil. */
+export function casyZmazani(doc: LoroDoc): ReadonlySet<number> {
+  const casy = new Set<number>()
+  for (const zmena of doc.exportJsonUpdates().changes) {
+    for (const { container, content } of zmena.ops) {
+      const c = content as { readonly type: string; readonly key?: unknown; readonly value?: unknown }
+      if (container === 'cid:root-hlavicka:Map' && c.type === 'insert' && c.key === 'zmazane' && typeof c.value === 'number') casy.add(c.value)
+    }
+  }
+  return casy
+}
+
 export const zmazaneOd = (hlavicka: unknown): number | undefined => {
   const z = (hlavicka as { zmazane?: unknown } | undefined)?.zmazane
   return typeof z === 'number' ? z : undefined

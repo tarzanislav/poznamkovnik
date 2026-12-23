@@ -131,6 +131,8 @@ export abstract class CeleDokumenty<T extends Zaznam> {
     overPisanie(this.k, kam.okruh)
     return this.k.spravca.pouzi(kam, (d) =>
       this.k.spravca.zmen(d, ucel, (doc) => {
+        // Kým zápis čakal, mohlo sa zistiť, že sa vznik dokumentu neuložil.
+        this.kam(id)
         const h = doc.getMap('hlavicka')
         this.zalozHlavicku(h)
         const v = f(doc, h)

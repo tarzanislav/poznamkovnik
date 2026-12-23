@@ -2,7 +2,7 @@
 //
 // Skupina S z docs/testy-jadra.md: synchronizácia a zbiehanie, proti serveru v pamäti.
 
-import { dekodujObalku, dekodujSpravuKlienta, dekodujSpravuServera, kodujSpravuKlienta, kodujSpravuServera, naHex, type PlnaObalka } from '@poznamkovnik/protokol'
+import { dekodujObalku, dekodujSpravuKlienta, dekodujSpravuServera, DLZKA_HLAVICKY, kodujSpravuKlienta, kodujSpravuServera, naHex, type PlnaObalka } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { describe, expect, test, vi } from 'vitest'
 import { Chyba } from '../src/chyby'
@@ -459,6 +459,92 @@ describe('synchronizácia', () => {
     expect(await poznamky(sukromny(b))).toEqual(['n1', 'n2', 'n3', 'n4'])
   })
 
+  /** Prvý zápis prijatých zmien v zariadení potrvá `ms` navyše (preťažený alebo prebúdzajúci sa telefón). */
+  const zdrzPrijem = (z: Zariadenie, ms: number): { zdrzane: boolean } => {
+    const { db } = z.jadro.spravca
+    const povodny = db.zapis.bind(db)
+    const stavZdrzania = { zdrzane: false }
+    db.zapis = (async (obchody: readonly string[], f: never) => {
+      if (!stavZdrzania.zdrzane && obchody.includes('odlozene')) {
+        stavZdrzania.zdrzane = true
+        await new Promise((s) => setTimeout(s, ms))
+      }
+      return povodny(obchody as never, f)
+    }) as typeof db.zapis
+    return stavZdrzania
+  }
+
+  test('S36 spojenie skončí počas ukladania dávky: nové spojenie dočíta aj to, čo prišlo medzitým', async () => {
+    let medzitym = 0
+    // Čas na odpoveď je 10 s, nový pokus príde do 1,2 s; zápis dobehne pred, počas aj po prihlásení nového spojenia.
+    for (let ms = 10_000; ms <= 13_000; ms += 100) {
+      const { a, b } = await dveZariadenia()
+      b.vypniSiet()
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'prvá' }))
+      await zosynchronizovane(a)
+      const z = zdrzPrijem(b, ms)
+      b.zapniSiet()
+      await kym(() => z.zdrzane, 'príjem prvej dávky')
+      // Spojenie B práve vypršalo; server ho už nemá a novú zmenu mu nemá komu poslať.
+      await kym(() => b.stavSync.stav === 'offline', 'koniec spojenia', 15_000)
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'druhá' }))
+      a.jadro.synchronizacia.teraz()
+      await posun(5000, 50)
+      const naServeri = a.jadro.zlozkaSukromneho!.prijimac.stavOkruhu(0).kurzor
+      const mam = b.jadro.zlozkaSukromneho!.prijimac.stavOkruhu(0).kurzor
+      if (b.stavSync.stav === 'synchronizovane') expect([ms, mam, await poznamky(sukromny(b))]).toEqual([ms, naServeri, ['druhá', 'prvá']])
+      await zosynchronizovane(a, b)
+      medzitym++
+    }
+    expect(medzitym).toBe(31)
+  })
+
+  test('S37 správa stratená na otvorenom spojení: rozdiel zistí zariadenie samo a dovtedy po návrate netvrdí, že má všetko', async () => {
+    const kurzor = (z: Zariadenie): number => z.jadro.zlozkaSukromneho!.prijimac.stavOkruhu(0).kurzor
+    // (a) Stratí sa posledné oznámenie a nič ďalšie nepríde: žiadna medzera v rade, ktorú by bolo vidieť.
+    {
+      const { s, a, b } = await dveZariadenia()
+      let stratene = 0
+      s.filter = (r) => {
+        if (stratene > 0 || r.kto !== 'B' || r.smer !== 'od_servera' || typeof r.data === 'string' || dekodujSpravuServera(r.data).typ !== 'nove') return undefined
+        stratene++
+        return { data: [] }
+      }
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'stratená' }))
+      await posun(20_000)
+      expect([stratene, kurzor(a) - kurzor(b)]).toEqual([1, 1])
+      const spojeni = s.pocetSpojeni.get('B')
+      await posun(15 * 60_000, 1000)
+      expect(await poznamky(sukromny(b))).toEqual(['stratená'])
+      expect(s.pocetSpojeni.get('B')).toBe(spojeni)
+    }
+    // (b) Polozavreté spojenie: odpoveď na staršiu otázku ešte čaká na úložisko, potom už od servera nepríde nič.
+    // Človek vráti aplikáciu do popredia; stará odpoveď nesmie platiť za overenie.
+    for (const ms of [1000, 3000, 6000]) {
+      const { s, a, b } = await dveZariadenia()
+      b.vypniSiet()
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'prvá' }))
+      await zosynchronizovane(a)
+      await posun(11_000)
+      const z = zdrzPrijem(b, ms)
+      b.zapniSiet()
+      await kym(() => z.zdrzane, 'príjem prvej dávky')
+      s.filter = (r) => (r.kto === 'B' ? { data: [] } : undefined)
+      await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'druhá' }))
+      a.jadro.synchronizacia.teraz()
+      await posun(500)
+      b.jadro.synchronizacia.teraz()
+      const tvrdenia: number[] = []
+      for (let t = 0; t < 12_000; t += 100) {
+        await posun(100)
+        if (b.stavSync.stav === 'synchronizovane') tvrdenia.push(t)
+      }
+      expect([ms, tvrdenia, kurzor(a) - kurzor(b)]).toEqual([ms, [], 1])
+      s.filter = undefined
+      await zosynchronizovane(a, b)
+    }
+  })
+
   test('S12 veľká zmena: 600 kB text príde aj neskoršiemu zariadeniu; nad 4 MB skončí „plne“', async () => {
     const { s, a, b } = await dveZariadenia()
     const n = new Nahoda(12)
@@ -652,6 +738,129 @@ describe('synchronizácia', () => {
       expect(z.jadro.spravca.riadok(p.priestor, p.id)).toMatchObject({ zmazaneTrvalo: true, spinavy: false })
       const zvysok = await z.jadro.spravca.db.citaj(['zmeny', 'snimky'], async (t) => [...(await t.vsetky('zmeny')), ...(await t.vsetky('snimky'))].filter((x) => x.dok === p.id))
       expect(zvysok).toEqual([])
+    }
+  })
+
+  /** Poznámka, ktorá bola v koši, vrátila sa a obaja o tom vedia; server si pôvodný náhrobok ponechal. */
+  const obnovenaPoznamka = async () => {
+    const x = await dveZariadenia()
+    const { s, a, b } = x
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'vrátená z koša', text: 'dôležitý obsah' }))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(a).poznamky.obnov(p.id))
+    await zosynchronizovane(a, b)
+    const pr = s.priestor(p.priestor)
+    expect(pr.nahrobky.size).toBe(0)
+    const rad = pr.rady[0].filter((r) => r.dok === p.id)
+    return { ...x, p, pr, nahrobok: rad.find((r) => r.druh === 3)!.bajty, zmena: rad.find((r) => r.druh === 1)!.bajty }
+  }
+  const obsah = (z: Zariadenie, id: string): Promise<string> => pockaj(sukromny(z).poznamky.text(id))
+
+  test('S17 zopakovaný starý náhrobok a vyprázdnený riadok obnovenú poznámku nezmažú', async () => {
+    const { s, a, b, p, pr, nahrobok, zmena } = await obnovenaPoznamka()
+    a.vypniSiet()
+    b.vypniSiet()
+    // B má navyše úpravu, ktorá ešte neodišla; ani tá nesmie byť zámienkou na zmazanie pôvodnej poznámky.
+    await pockaj(sukromny(b).poznamky.dopln(p.id, 'dopísané', 'koniec'))
+    await posun(1000)
+    pr.vloz(0, nahrobok)
+    pr.vloz(0, zmena.slice(0, DLZKA_HLAVICKY))
+    const od = pr.rady[0].length
+    a.zapniSiet()
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) {
+      expect(await poznamky(sukromny(z))).toEqual(['vrátená z koša'])
+      expect(await obsah(z, p.id)).toBe('dôležitý obsah\ndopísané')
+      expect(z.jadro.spravca.riadok(p.priestor, p.id)?.zmazaneTrvalo).toBeUndefined()
+      expect(z.udalost('podozrivy_server').length).toBeGreaterThan(0)
+      expect(z.udalost('obnovene_po_zmazani')).toEqual([])
+    }
+    // Náhrobok je znova zrušený a obsah, ktorý server zahodil, je na ňom späť: dostane ho aj nové zariadenie.
+    expect(pr.rady[0].slice(od).filter((r) => r.dok === p.id && r.druh !== 1).at(-1)?.druh).toBe(4)
+    const c = new Zariadenie('C', s)
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c)
+    expect(await obsah(c, p.id)).toBe('dôležitý obsah\ndopísané')
+    // Podozrenie sa neopakuje pri každom ďalšom overení.
+    const podozreni = a.udalost('podozrivy_server').length
+    await posun(3_600_000, 60_000)
+    expect(a.udalost('podozrivy_server').length).toBe(podozreni)
+  })
+
+  test('S17 zopakovaný starý náhrobok a odpoveď „zmazany“ obnovenú poznámku nezmažú', async () => {
+    const { s, a, b, p, pr, nahrobok } = await obnovenaPoznamka()
+    a.vypniSiet()
+    b.vypniSiet()
+    await posun(1000)
+    pr.vloz(0, nahrobok)
+    // Server na všetko, čo sa tohto dokumentu týka, odpovie, že je zmazaný natrvalo.
+    s.upravSpravu = (m) => (m.typ === 'prijate' ? { ...m, vysledky: m.vysledky.map((v) => (v.dok === p.id ? { dok: v.dok, kod: 'zmazany' as const } : v)) } : m)
+    a.zapniSiet()
+    b.zapniSiet()
+    await posun(60_000)
+    expect([a, b].some((z) => z.udalost('podozrivy_server').length > 0)).toBe(true)
+    for (const z of [a, b]) {
+      expect(await obsah(z, p.id)).toBe('dôležitý obsah')
+      expect(z.jadro.spravca.riadok(p.priestor, p.id)?.zmazaneTrvalo).toBeUndefined()
+      expect(z.udalost('obnovene_po_zmazani')).toEqual([])
+    }
+  })
+
+  test('S17 obnovenie, ktoré prišlo až po trvalom zmazaní: obsah ostane v novej poznámke', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const d = new Zariadenie('D', s)
+    await sparuj(a, d)
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'vrátená neskoro', text: 'obsah' }))
+    await zosynchronizovane(a, b, d)
+    d.vypniSiet()
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await zosynchronizovane(a, b)
+    b.vypniSiet()
+    await pockaj(sukromny(b).poznamky.obnov(p.id))
+    s.posunDni(31)
+    b.zapniSiet()
+    // D o zmazaní nevie nič a zmenu, ktorá ho opisuje, už nemá odkiaľ dostať; má len náhrobok.
+    d.zapniSiet()
+    await zosynchronizovane(a, b, d)
+    await posun(5000)
+    await zosynchronizovane(a, b, d)
+    const [u] = b.udalost('obnovene_po_zmazani')
+    expect(u).toBeDefined()
+    for (const z of [a, b, d]) {
+      expect(await poznamky(sukromny(z))).toEqual(['vrátená neskoro'])
+      expect(await obsah(z, u!.novaKopia)).toBe('obsah')
+      expect(z.udalost('podozrivy_server')).toEqual([])
+    }
+    for (const z of [b, d]) expect(z.jadro.spravca.riadok(p.priestor, p.id)).toMatchObject({ zmazaneTrvalo: true, spinavy: false })
+  })
+
+  test('S17 poznámku zmazali dvaja naraz: po 30 dňoch zmizne všade a bez podozrenia', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const d = new Zariadenie('D', s)
+    await sparuj(a, d)
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'na zmazanie', text: 'obsah' }))
+    await zosynchronizovane(a, b, d)
+    d.vypniSiet()
+    b.vypniSiet()
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await posun(5000)
+    await pockaj(sukromny(b).poznamky.zmaz(p.id))
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    // Posledný náhrobok nemusí niesť ten čas, ktorý v dokumente vyhral.
+    s.posunDni(31)
+    d.zapniSiet()
+    await zosynchronizovane(a, b, d)
+    // Zariadenia, ktoré obálky čítali pred vyprázdnením, sa na lehotu opýtajú samy.
+    await posun(31 * 86_400_000, 3_600_000)
+    for (const z of [a, b]) z.jadro.synchronizacia.teraz()
+    await zosynchronizovane(a, b, d)
+    for (const z of [a, b, d]) {
+      expect(z.jadro.spravca.riadok(p.priestor, p.id)).toMatchObject({ zmazaneTrvalo: true, spinavy: false })
+      expect(z.udalost('podozrivy_server')).toEqual([])
     }
   })
 
