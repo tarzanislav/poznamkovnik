@@ -1,5 +1,11 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Nákupný zoznam. Bežné zobrazenie a „v obchode“: väčšie riadky, bez lišty, obrazovka nezhasína. -->
+<script lang="ts" module>
+  /** Naposledy otvorený zoznam: kto si odskočí k poznámkam, vráti sa k nemu a nepripisuje na iný. */
+  let posledny: { readonly zoznam: string; readonly kedy: number } | undefined
+  const POSLEDNY_PLATI = 2 * 3_600_000
+</script>
+
 <script lang="ts">
   import type { Id, NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
   import { tick, untrack } from 'svelte'
@@ -10,6 +16,7 @@
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
+  import { skonciNakup, zapisNakup } from '../../lib/rozbehnuty-nakup'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { strateny } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
@@ -49,7 +56,8 @@
     // Kým nie sú načítané zoznamy zo všetkých priestorov, nevyberá sa. Inak by na chvíľu naskočil môj
     // namiesto rodinného a rýchlo napísaná vec by skončila na nesprávnom.
     if (!hlavicky.nacitane) return zoznamy.find((z) => z.id === casti[0])
-    return zoznamy.find((z) => z.id === casti[0]) ?? zoznamy.find((z) => z.id === predvolenyZoznam()?.zoznam) ?? zoznamy[0]
+    const nedavny = posledny && Date.now() - posledny.kedy < POSLEDNY_PLATI ? posledny.zoznam : undefined
+    return zoznamy.find((z) => z.id === casti[0]) ?? zoznamy.find((z) => z.id === nedavny) ?? zoznamy.find((z) => z.id === predvolenyZoznam()?.zoznam) ?? zoznamy[0]
   })
   const idZoznamu = $derived(vybrany?.id)
   const priestor = $derived((priestory.hodnota ?? []).find((p) => p.info.hodnota().id === vybrany?.priestor))
@@ -155,6 +163,23 @@
     void jadro().synchronizacia.dotiahni(vybrany!.priestor).catch(() => {})
     chod('nakupy', vybrany!.id, 'obchod')
   }
+
+  $effect(() => {
+    if (casti[0] && casti[0] === vybrany?.id) posledny = { zoznam: casti[0], kedy: Date.now() }
+    // Zoznam z rozbehnutého nákupu medzitým niekto zmazal.
+    else if (vObchode && hlavicky.nacitane && vybrany) vymen('nakupy')
+  })
+  $effect(() => {
+    if (!vObchode || !idZoznamu) return
+    const zoznam = idZoznamu
+    const zapis = () => zapisNakup(zoznam)
+    zapis()
+    document.addEventListener('visibilitychange', zapis)
+    return () => {
+      document.removeEventListener('visibilitychange', zapis)
+      skonciNakup()
+    }
+  })
 
   // Kým sa so zoznamom chodí po obchode a nikto iný sa naň nepozerá, odškrtnutia idú v spoločných dávkach.
   $effect(() => {

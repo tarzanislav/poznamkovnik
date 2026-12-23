@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { dniDozadu, kedy, naOkraj, obnovaServera, odpocet, videneZariadenie } from '../src/lib/cas'
 import { rozober, zloz } from '../src/lib/cesta.svelte'
 import { popisPredzvesti, preZoznam } from '../src/lib/predzvest'
+import { rozbehnutyNakup, skonciNakup, zapisNakup } from '../src/lib/rozbehnuty-nakup'
 import { popisStavu } from '../src/lib/sync'
 import { iniciala, normalizuj, obsahuje, useky, zhody } from '../src/lib/text'
 import { overVzhlad } from '../src/lib/vzhlad.svelte'
@@ -138,6 +139,23 @@ describe('zoznam poznámok', () => {
   it('kôš', () => {
     const den = 86_400_000
     expect([0, 1, 29.5, 31].map((d) => dniVKosi(0, d * den))).toEqual([30, 29, 1, 0])
+  })
+})
+
+describe('rozbehnutý nákup po otvorení aplikácie odznova', () => {
+  const uloz = (v = new Map<string, string>()) => ({ getItem: (k: string) => v.get(k) ?? null, setItem: (k: string, h: string) => void v.set(k, h), removeItem: (k: string) => void v.delete(k) })
+  it('platí hodinu a po „Hotovo“ zmizne', () => {
+    const u = uloz()
+    expect(rozbehnutyNakup(u, 0)).toBeUndefined()
+    zapisNakup('z1', u, 1000)
+    expect(rozbehnutyNakup(u, 1000 + 59 * 60_000)).toBe('z1')
+    expect(rozbehnutyNakup(u, 1000 + 61 * 60_000)).toBeUndefined()
+    expect(rozbehnutyNakup(u, 0)).toBeUndefined()
+    skonciNakup(u)
+    expect(rozbehnutyNakup(u, 1000)).toBeUndefined()
+  })
+  it('poškodený záznam aplikáciu nezastaví', () => {
+    for (const h of ['', 'x', '3', '{"zoznam":1,"kedy":2}']) expect(rozbehnutyNakup(uloz(new Map([['poznamkovnik-obchod', h]])), 5)).toBeUndefined()
   })
 })
 

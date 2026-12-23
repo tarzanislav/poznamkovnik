@@ -2139,6 +2139,32 @@ def skuska_t(s: Skuska) -> None:
     cakaj(lambda: "Kvasnice" in otec.s.locator(".navrhy button:visible").all_inner_texts(), "návrh z toho, čo kupuje rodina", 5)
     s.ok("návrhy ponúkajú aj to, čo kupujú ostatní")
 
+    # Telefón aplikáciu vo vrecku ukončí: po otvorení je človek zase v obchode, po „Hotovo“ už nie.
+    otec.pridaj_vec("rožky")
+    otec.s.evaluate("document.activeElement.blur()")
+    otec.tl("Ísť nakupovať").click()
+    otec.s.locator(".obchod").wait_for()
+    otec.zatvor()
+    otec.otvor()
+    otec.s.locator(".obchod").wait_for()
+    s.over(otec.s.get_by_role("heading", level=1).inner_text() == "Nákup", "aplikácia ukončená uprostred nákupu sa otvorí zase v obchode")
+    otec.tl("Hotovo").click()
+    otec.s.locator(".nakupy").wait_for()
+    otec.zatvor()
+    otec.otvor()
+    otec.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
+    s.ok("po skončenom nákupe sa aplikácia otvára na poznámkach")
+
+    # Kto si z druhého zoznamu odskočí k poznámkam, vráti sa k nemu.
+    otec.chod("nakupy")
+    otec.tl("Nový zoznam").click()
+    otec.s.get_by_role("dialog").get_by_label("Názov", exact=True).fill("Drogéria")
+    otec.tl("Uložiť").click()
+    otec.s.get_by_role("heading", name="Drogéria", exact=True).wait_for()
+    otec.chod("poznamky")
+    otec.chod("nakupy")
+    s.over(otec.s.locator("h1:visible").inner_text() == "Drogéria", "Nákupy sa otvoria na zozname, ktorý bol naposledy otvorený")
+
     # Odpisovanie záchranného kódu z papiera.
     novy = s.nove("novy").otvor()
     novy.tl("Už Poznámkovník používam").click()
