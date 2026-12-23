@@ -46,7 +46,7 @@ Skrátenie triedy „pokojne“ podľa toho, kto je práve pripojený v tom isto
 
 1. Počítač pošle zoznam do 1,5 s od poslednej zmeny a pri zatvorení hneď.
 2. Telefón sa po otvorení pripája ako prvé, čo robí. Kým to trvá, ukáže uložený stav. Zoznamy sa **nesťahujú zvlášť pred ostatným**: rad okruhu má jedno poradie, podľa ktorého zariadenie vie, že nič nechýba, a dopyt len na zoznamy by ho obišiel. Bežný prírastok od posledného otvorenia je jediná dávka do 1 MB, takže zoznam príde naraz s ním.
-3. V zozname a v režime v obchode je pravda o čerstvosti: „Aktuálne“, alebo „Bez signálu, stav z 14:32“. Nikdy netvrdí, že je aktuálny, keď si to neoveril.
+3. V zozname a v režime v obchode je pravda o čerstvosti: „Aktuálne“, alebo „Bez internetu, stav z 14:32“. Nikdy netvrdí, že je aktuálny, keď si to neoveril.
 4. Kto zoznam píše, vidí, či už odišiel. Ak pri zatváraní niečo neodišlo, aplikácia povie: „Zoznam ešte neodišiel. Nechaj aplikáciu chvíľu otvorenú.“
 5. „Ísť nakupovať“ najprv v okamihu dotiahne novinky, ale nikdy na ne nečaká dlhšie než 2 s.
 6. Telefón vo vrecku s vypnutou aplikáciou sa sám nezobudí, to web nedovoľuje. Zoznam dostane pri otvorení. Upozornenie „niekto doplnil zoznam“ je vec ďalšej verzie.

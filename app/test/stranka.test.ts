@@ -6,12 +6,14 @@ import { cs } from '../src/texty/cs'
 import { de } from '../src/texty/de'
 import { en } from '../src/texty/en'
 import { JAZYKY, MENA_JAZYKOV } from '../src/texty/jazyky'
+import { nezlom } from '../src/texty/medzery'
 import { ru } from '../src/texty/ru'
 import { sk } from '../src/texty/sk'
 import hlavicky from '../../obsah/stranka/_headers?raw'
 
 const subory = import.meta.glob<string>('../../obsah/stranka/**/*.html', { query: '?raw', import: 'default', eager: true })
-const stranky = new Map(Object.entries(subory).map(([k, v]) => [k.replace('../../obsah/stranka', ''), v]))
+/** Nezlomiteľné medzery stráži vlastný test; ostatné porovnávajú obyčajný text. */
+const stranky = new Map(Object.entries(subory).map(([k, v]) => [k.replace('../../obsah/stranka', ''), v.replaceAll('&nbsp;', ' ')]))
 /** Úvod, návody, súkromie; stĺpce v poradí JAZYKY. */
 const STRANY: readonly (readonly string[])[] = [
   ['/index.html', '/cs/index.html', '/en/index.html', '/de/index.html', '/ru/index.html'],
@@ -43,7 +45,16 @@ describe('stránka s návodmi', () => {
   it('návody menujú tlačidlá tak, ako sa volajú v aplikácii', () => {
     for (const [i, t] of [sk, cs, en, de, ru].entries()) {
       const html = stranky.get(STRANY[1]![i]!)!
-      for (const m of [t.moduly.rodina, t.rodina.zalozit, t.rodina.pridatClena, t.start.uzMam, t.pripojenie.clen, t.pripojenie.moje, t.rodina.pridatZariadenie, t.nastavenia.export, t.editor.doRodiny, t.editor.doDospelych, t.pripojenie.pripojInam, t.odkazy.nadpis, t.odkazy.odoslat, t.odkazy.moje]) expect(html, m).toContain(m)
+      for (const m of [t.moduly.rodina, t.rodina.zalozit, t.rodina.pridatClena, t.start.uzMam, t.pripojenie.clen, t.pripojenie.moje, t.rodina.pridatZariadenie, t.nastavenia.export, t.editor.doRodiny, t.editor.doDospelych, t.pripojenie.pripojInam, t.pripojenie.nasnimat, t.pripojenie.spolocne, t.rodina.pridatSpolocne, t.rodina.kodUkazat, t.rodina.kodNovy, t.odkazy.nadpis, t.odkazy.odoslat, t.odkazy.moje]) expect(html, m).toContain(m)
+    }
+  })
+  it('riadok sa nekončí jednopísmenovou predložkou ani číslom bez jednotky', () => {
+    for (const [cesta, html] of Object.entries(subory)) {
+      const jazyk = JAZYKY.find((j) => html.includes(`<html lang="${j}">`))!
+      for (const [, text = ''] of html.slice(html.indexOf('<main>'), html.indexOf('</main>')).matchAll(/>([^<]+)/g)) {
+        const cisty = text.replace(/\s+/g, ' ').replaceAll('&nbsp;', '\u00a0')
+        expect(cisty, cesta).toBe(nezlom(cisty, jazyk))
+      }
     }
   })
   it.each([...stranky])('%s: bez skriptov, štýlov v kóde a cudzích zdrojov', (_cesta, html) => {

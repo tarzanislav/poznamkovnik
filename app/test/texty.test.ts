@@ -5,6 +5,7 @@ import { cs } from '../src/texty/cs'
 import { de } from '../src/texty/de'
 import { en } from '../src/texty/en'
 import { cestaStranky, type Jazyk, JAZYKY, jazykZariadenia, kodPreZariadenie, MENA_JAZYKOV } from '../src/texty/jazyky'
+import { nezlom, sNezlomitelnymi } from '../src/texty/medzery'
 import { ru } from '../src/texty/ru'
 import { sk, type Texty } from '../src/texty/sk'
 import { ODDELENIA } from '../src/moduly/nakupy/slovnik'
@@ -55,16 +56,22 @@ describe('preklady', () => {
       [t.pripojenie.ukazZariadenie, [t.moduly.rodina, t.rodina.pridatZariadenie]],
       [t.pripojenie.snimajClena, [t.moduly.rodina, t.rodina.pridatClena]],
       [t.pripojenie.ukazClena, [t.moduly.rodina, t.rodina.pridatClena]],
-      [t.rodina.pridatClenaText, [t.pripojenie.clen]],
+      [t.rodina.pridatClenaText, [t.start.uzMam, t.pripojenie.clen]],
       [t.rodina.pridatZariadenieText, [t.start.uzMam]],
       [t.rodina.kodDokument('X', 'Y'), [t.start.uzMam, t.pripojenie.kod]],
       [t.pripojenie.snimajSpolocne, [t.moduly.rodina, t.rodina.pridatSpolocne]],
       [t.pripojenie.ukazSpolocne, [t.moduly.rodina, t.rodina.pridatSpolocne]],
       [t.rodina.pridatSpolocneText, [t.start.uzMam, t.pripojenie.spolocne]],
+      [t.rodina.odistPosledny, [t.rodina.rolyDlhe.hlavny]],
+      [t.nastavenia.zmazatPosledny, [t.moduly.rodina, t.rodina.rolyDlhe.hlavny]],
+      [t.udalosti.odpojeneText, [t.udalosti.nacitatZnova]],
       [t.poznamky.prazdneText, [t.zapis.tlacidlo]],
       [t.nastavenia.naPlochuPrazdna, [t.rodina.kodNadpis, t.start.uzMam, t.pripojenie.kod]],
     ]
     for (const [veta, mena] of dvojice) for (const m of mena) expect(veta).toContain(m)
+  })
+  it('šípka na predošlú obrazovku a vrátenie zmazaného sa volajú inak', () => {
+    for (const j of JAZYKY) expect(VSETKY[j].spolocne.vziatSpat, j).not.toBe(VSETKY[j].spolocne.spat)
   })
   it('v žiadnom jazyku neostal text iného jazyka', () => {
     for (const [k, h] of L.cs) expect(bezMena(h), k).not.toMatch(/[ľĺŕôäĽĹŔÔÄ]|\b(alebo|ktor|sa|nie je|že by)\b/)
@@ -145,17 +152,42 @@ describe('množné čísla', () => {
       for (const j of ['en', 'de']) expect(tvarDvoch(n, 'one', 'other'), `${j} ${n}`).toBe(new Intl.PluralRules(j).select(n))
     }
   })
+  it('nula, jeden a viac v každom jazyku', () => {
+    expect([0, 1, 3, 5].map(sk.nastavenia.importHotovo)).toEqual(['Všetko z tohto súboru tu už je', 'Pridaná 1 vec', 'Pridané 3 veci', 'Pridaných 5 vecí'])
+    expect([1, 3, 5].map(cs.nakupy.vyprazdnene)).toEqual(['Smazána 1 věc', 'Smazány 3 věci', 'Smazáno 5 věcí'])
+    expect([1, 2].map(de.nakupy.vyprazdnene)).toEqual(['1 Sache gelöscht', '2 Sachen gelöscht'])
+    expect([1, 2, 5, 11, 21].map(ru.nakupy.vyprazdnene)).toEqual(['Удалён 1 товар', 'Удалено 2 товара', 'Удалено 5 товаров', 'Удалено 11 товаров', 'Удалён 21 товар'])
+    for (const j of JAZYKY) expect(VSETKY[j].nastavenia.importHotovo(0), j).not.toContain('0')
+  })
   it('počty vo vetách', () => {
     expect([0, 1, 2, 4, 5, 21, 22].map((n) => sPoctom(n, 'vec', 'veci', 'vecí'))).toEqual(['0 vecí', '1 vec', '2 veci', '4 veci', '5 vecí', '21 vecí', '22 vecí'])
     expect(sk.sync.caka(3)).toBe('3 zmeny čakajú na odoslanie')
     expect(cs.sync.caka(1)).toBe('1 změna čeká na odeslání')
     expect([1, 2].map(en.sync.caka)).toEqual(['1 change waiting to be sent', '2 changes waiting to be sent'])
-    expect([1, 2].map(de.sync.caka)).toEqual(['1 Änderung wartet auf das Senden', '2 Änderungen warten auf das Senden'])
+    expect([1, 2].map(de.sync.caka)).toEqual(['1 Änderung noch nicht gesendet', '2 Änderungen noch nicht gesendet'])
     expect([1, 2, 5, 11, 21, 22].map(ru.sync.caka)).toEqual([
       '1 изменение ждёт отправки', '2 изменения ждут отправки', '5 изменений ждут отправки', '11 изменений ждут отправки', '21 изменение ждёт отправки', '22 изменения ждут отправки',
     ])
     expect([1, 3, 30].map(ru.poznamky.zmazane)).toEqual(['Остался 1 день', 'Осталось 3 дня', 'Осталось 30 дней'])
-    expect([0, 1, 2].map(en.nakupy.ostava)).toEqual(['Everything’s bought', '1 thing left', '2 things left'])
+    expect([0, 1, 2].map(en.nakupy.ostava)).toEqual(['Everything’s bought', '1 item left', '2 items left'])
+  })
+})
+
+describe('nezlomiteľné medzery', () => {
+  const vidno = (t: string) => t.replaceAll('\u00a0', '~')
+  it('jednopísmenové slová, čísla a pomlčka', () => {
+    expect(vidno(nezlom('Zmeny sú v zariadení a odošlú sa v noci po 1:00', 'sk'))).toBe('Zmeny sú v~zariadení a~odošlú sa v~noci po 1:00')
+    expect(vidno(nezlom('Otevře se i bez internetu, a v noci taky', 'cs'))).toBe('Otevře se i~bez internetu, a~v~noci taky')
+    expect(vidno(nezlom('Твои заметки — только твои, и в корзине', 'ru'))).toBe('Твои заметки~— только твои, и~в~корзине')
+    expect(vidno(nezlom('Čakajú od 22. 12. 2026, ostáva 30 dní', 'sk'))).toBe('Čakajú od 22.~12.~2026, ostáva 30~dní')
+    expect(vidno(nezlom('Put a note for 30 days', 'en'))).toBe('Put a note for 30~days')
+  })
+  it('platia aj pre vety s doplnenou hodnotou, zoznamy krokov a nemenia slová', () => {
+    const t = sNezlomitelnymi(sk, 'sk')
+    expect(vidno(t.sync.pozastavene('1:00'))).toContain('v~noci po 1:00')
+    expect(vidno(t.nastavenia.naPlochuIphone[0]!)).toBe('Ťukni na „Zdieľať“ (štvorec so šípkou nahor). Ak ho nevidíš, najprv ťukni na tri bodky.')
+    expect(t.rodina.kodDokument('X', 'Y')).toBe(sk.rodina.kodDokument('X', 'Y'))
+    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi(VSETKY[j], j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
   })
 })
 

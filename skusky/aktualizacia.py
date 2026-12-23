@@ -417,7 +417,7 @@ def skuska_j5(s) -> None:
     a.s.get_by_role("heading", name="Poznámkovník sa nespustil").wait_for(timeout=30_000)
     s.over(a.tl("Použiť predošlú verziu").count() == 0, "v telefóne sa neponúka predošlá verzia, tú Android nedovolí")
     a.tl("Skontrolovať novú verziu").click()
-    a.s.get_by_text("Novšia verzia zatiaľ nie je.").wait_for()
+    a.s.get_by_text("Novšiu verziu sa nepodarilo nájsť.").wait_for()
     a.s.evaluate("window.vydajOpravu()")
     a.tl("Skontrolovať novú verziu").click()
     cakaj(lambda: a.s.evaluate("window.volania") == ["zisti", "zisti", "stiahni", "nainstaluj"], "oprava sa stiahla a odovzdala systému")

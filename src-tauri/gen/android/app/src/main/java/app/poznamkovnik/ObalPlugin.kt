@@ -174,7 +174,8 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     praca(invoke, null) {
       val zamer = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, a.text)
       a.nazov?.takeIf { it.isNotEmpty() }?.let { zamer.putExtra(Intent.EXTRA_SUBJECT, it) }
-      val okno = Intent.createChooser(zamer, aktivita.getString(R.string.zdielat_cez))
+      // Bez vlastného nadpisu: systém ukáže svoj, v jazyku telefónu.
+      val okno = Intent.createChooser(zamer, null)
       // Zdieľať sám do seba nemá zmysel.
       okno.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(aktivita.componentName))
       aktivita.startActivity(okno)

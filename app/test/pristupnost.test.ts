@@ -40,7 +40,7 @@ describe('oznamy', () => {
     vi.advanceTimersByTime(200)
     expect(oznamy.vsetky).toHaveLength(0)
   })
-  it('Späť svieti 30 sekúnd', () => {
+  it('Vrátiť svieti 30 sekúnd', () => {
     oznamSoSpat('Zmazané', { vrat: async () => {} })
     expect(daSaVratit()).toBe(true)
     vi.advanceTimersByTime(29_900)
@@ -49,12 +49,12 @@ describe('oznamy', () => {
     expect(oznamy.vsetky).toHaveLength(0)
     expect(daSaVratit()).toBe(false)
   })
-  it('pri pridaní, ktoré vidno na zozname, Späť dlho nezavadzia', () => {
+  it('pri pridaní, ktoré vidno na zozname, Vrátiť dlho nezavadzia', () => {
     oznamSoSpat('Pridané 2 veci', { vrat: async () => {} }, 'pridane')
     vi.advanceTimersByTime(9_100)
     expect(oznamy.vsetky).toHaveLength(0)
   })
-  it('Späť pod prstom čaká, ale zmizne skôr, než jadro krok zabudne', () => {
+  it('Vrátiť pod prstom čaká, ale zmizne skôr, než jadro krok zabudne', () => {
     oznamSoSpat('Zmazané', { vrat: async () => {} })
     podrzToast(oznamy.vsetky[0]!.id, 'fokus')
     vi.advanceTimersByTime(VRATIT_DO_MS - 10_000)

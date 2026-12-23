@@ -6,6 +6,7 @@
 
 import type { Jadro } from '@poznamkovnik/jadro'
 import { type Jazyk, JAZYKY, jazykZariadenia, kodPreZariadenie } from '../texty/jazyky'
+import { sNezlomitelnymi } from '../texty/medzery'
 import { sk, type Texty } from '../texty/sk'
 import { pripravPismo } from './pismo'
 
@@ -42,7 +43,7 @@ const jazykyZariadenia = (): readonly string[] => (typeof navigator === 'undefin
 async function nacitaj(jazyk: Jazyk): Promise<void> {
   if (nacitane.has(jazyk)) return
   const texty: Texty = jazyk === 'sk' ? sk : await NACITANIE[jazyk]()
-  nacitane.set(jazyk, { ...texty, kod: kodPreZariadenie(jazyk, texty.kod, jazykyZariadenia()) })
+  nacitane.set(jazyk, { ...sNezlomitelnymi(texty, jazyk), kod: kodPreZariadenie(jazyk, texty.kod, jazykyZariadenia()) })
 }
 
 const jeden = <T extends string>(moznosti: readonly T[], hodnota: unknown, inak: T): T =>

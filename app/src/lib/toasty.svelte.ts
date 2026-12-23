@@ -108,7 +108,7 @@ export function oznamChybu(text = txt().spolocne.nepodariloSa): void {
   oznam(text, { druh: 'chyba', ms: Math.max(8000, trvanie(text, false)) })
 }
 
-/** Oznam s tlačidlom Späť. */
+/** Oznam s tlačidlom Vrátiť. */
 export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane'): void {
   let pouzite = false
   const vrat = () => {
@@ -122,7 +122,7 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
   posledne = { id, vrat }
 }
 
-/** Svieti „Späť“; obnovenie stránky na novú verziu by ho človeku vzalo. */
+/** Svieti „Vrátiť“; obnovenie stránky na novú verziu by ho človeku vzalo. */
 export const daSaVratit = (): boolean => najneskor.size > 0
 
 export function vratPosledne(): boolean {

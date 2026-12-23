@@ -188,7 +188,7 @@ class Zariadenie:
         self.s.screenshot(path=kam)
 
     def text(self) -> str:
-        return self.s.locator("body").inner_text()
+        return self.s.locator("body").inner_text().replace("\u00a0", " ")
 
     def zacni(self) -> None:
         """Prvé spustenie bez otázok."""
