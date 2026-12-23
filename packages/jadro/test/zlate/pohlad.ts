@@ -51,6 +51,8 @@ export async function pohlad(j: JadroImpl): Promise<Pohlad> {
       zariadenia: podlaId((await pockaj(j.ucet.zariadenia.pripravene())).map(({ naposledyVidene: _v, zablokovane: _z, ...x }) => x)),
       nastavenia: await pockaj(j.nastavenia.ucet.pripravene()),
       zariadenie: await pockaj(j.nastavenia.zariadenie('skuska', 'nič').pripravene()),
+      odkazy: podlaId(await pockaj(j.odkazy.moje.pripravene())),
+      odLudi: podlaId((await (j.odkazy.autor && pockaj(j.odkazy.autor.zoznam.pripravene()))) ?? []),
       kodOdlozeny: await pockaj(j.ucet.kodJeOdlozeny.pripravene()),
       zachrannyKod: j.sukromny === undefined ? null : await pockaj(j.ucet.zachrannyKod()),
     }),

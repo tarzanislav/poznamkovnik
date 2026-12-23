@@ -126,7 +126,7 @@ describe('A4 návrat na predošlú verziu', () => {
     await dobehni(40)
     expect(rozdiely(vidno, await pohlad(a.jadro))).toEqual([])
     const p = sukromny(a)
-    const [prva] = await pockaj(p.poznamky.hlavicky.pripravene())
+    const prva = (await pockaj(p.poznamky.hlavicky.pripravene())).find((x) => x.nazov === 'poznámka 0')
     await pockaj(p.poznamky.uprav(prva!.id, { nazov: 'zmenené v starej verzii' }))
     await pockaj(p.poznamky.vytvor({ nazov: 'nové v starej verzii' }))
     a.zapniSiet()

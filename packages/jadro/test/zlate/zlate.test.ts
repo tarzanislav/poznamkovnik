@@ -7,7 +7,7 @@ import { type SkusobnyServer, spustiSkusobnyServer } from '@poznamkovnik/server/
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { skutocnyCas } from '../pomocky/cas'
-import { doSuborov, overVzorku, type Vzorka, vyrobVzorku, zoSuborov } from './vzorka'
+import { doSuborov, type NovyServer, overVzorku, type Vzorka, vyrobVzorku, zoSuborov } from './vzorka'
 
 skutocnyCas()
 const PRIECINOK = new URL('./vzorky/', import.meta.url)
@@ -19,8 +19,8 @@ const nacitaj = (verzia: string): Vzorka => {
 }
 
 let servery: SkusobnyServer[] = []
-const novyServer = async (): Promise<SkusobnyServer> => {
-  const s = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '1000' } })
+const novyServer: NovyServer = async (nastavenia) => {
+  const s = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '1000', ...nastavenia } })
   servery.push(s)
   return s
 }
@@ -32,7 +32,7 @@ afterEach(zastavServery)
 describe('S7 dáta starších verzií', () => {
   let dnesna: Vzorka
   beforeAll(async () => {
-    dnesna = await vyrobVzorku(await novyServer(), VERZIA)
+    dnesna = await vyrobVzorku(novyServer, VERZIA)
     await zastavServery()
     if (process.env['NOVA_VZORKA'] !== VERZIA) return
     const kde = new URL(`${VERZIA}/`, PRIECINOK)
@@ -43,12 +43,12 @@ describe('S7 dáta starších verzií', () => {
   }, 180_000)
 
   test('S7 dáta každej vydanej verzie sa otvoria, zmenia a zosynchronizujú bez straty', async () => {
-    for (const verzia of verzie) await overVzorku(nacitaj(verzia), await novyServer())
+    for (const verzia of verzie) await overVzorku(nacitaj(verzia), novyServer)
     if (verzie.length === 0) console.log('Žiadna vzorka vydanej verzie ešte nie je; skúša sa len dnešná.')
   }, 600_000)
 
   test('vzorka dnešnej verzie prejde tou istou skúškou, takže nástroj pri vydaní nesklame', async () => {
-    await overVzorku(zoSuborov(doSuborov(dnesna)), await novyServer())
+    await overVzorku(zoSuborov(doSuborov(dnesna)), novyServer)
     for (const [meno, obsah] of Object.entries(doSuborov(dnesna))) expect(obsah.length, meno).toBeLessThan(400_000)
   }, 180_000)
 
@@ -70,14 +70,14 @@ describe('S7 dáta starších verzií', () => {
     ['pole „obsah“ fotky', (v) => premenuj(v, 'telefon', (t) => t.replaceAll('"obsah":{"$b"', '"obsahX":{"$b"'))],
     ['záznam zariadenia v úschove', (v) => premenuj(v, 'telefon', (t) => t.replace('"zariadenie":"', '"zariadenieX":"'))],
     ['kľúčenka spoločného zariadenia v úschove', (v) => premenuj(v, 'kuchyna', (t) => t.replace('"rodina":"', '"rodinaX":"'))],
+    ['odkaz, ktorý čaká na odoslanie', (v) => premenuj(v, 'telefon', (t) => t.replaceAll('Čaká na internet.', 'Iný text.'))],
     ['stĺpec na serveri', (v) => naServeri(v, (t) => t.replaceAll('stopa', 'stopaX'))],
     ['tabuľka na serveri', (v) => naServeri(v, (t) => t.replaceAll('clenstvo', 'clenstvoX'))],
     ['meno tajomstva v úschove prehliadača', (v) => ({ ...v, uschovaWeb: JSON.parse(JSON.stringify(v.uschovaWeb).replaceAll('t:zariadenie', 't:zariadenieX')) as Vzorka['uschovaWeb'] })],
     ['súbor exportu', (v) => ({ ...v, export: v.export.slice(0, 200) })],
   ])('skúška padne, keď sa zmení: %s', async (_, zmena) => {
     const zla = zmena(dnesna)
-    const server = await novyServer()
     // Premenovaný stĺpec sa prejaví až čakaním; na rozhodnutie stačí menej než plný čas.
-    await expect(Promise.race([overVzorku(zla, server), new Promise((_ok, zle) => setTimeout(() => zle(new Error('nedokončilo sa')), 25_000))])).rejects.toThrow()
+    await expect(Promise.race([overVzorku(zla, novyServer), new Promise((_ok, zle) => setTimeout(() => zle(new Error('nedokončilo sa')), 25_000))])).rejects.toThrow()
   }, 90_000)
 })
