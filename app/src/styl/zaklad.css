@@ -119,7 +119,7 @@ ol {
 
 mark {
   background: var(--zvyraznene);
-  color: inherit;
+  color: var(--text);
   border-radius: 2px;
 }
 

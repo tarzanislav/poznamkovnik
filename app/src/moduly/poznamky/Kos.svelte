@@ -45,7 +45,7 @@
           <span class="obsah">
             <span class="text">
               <span class="nazov">{nazov(v)}</span>
-              <span class="male tlmene">{#if v.druh === 'zoznam'}{txt().nakupy.zoznam}. {/if}{txt().poznamky.zmazane(dniVKosi(v.z.zmazane ?? 0, Date.now()))}</span>
+              <span class="male tlmene">{#if v.druh === 'zoznam'}{txt().nakupy.zoznam}.{' '}{/if}{txt().poznamky.zmazane(dniVKosi(v.z.zmazane ?? 0, Date.now()))}</span>
             </span>
             <button class="tl" aria-label="{txt().spolocne.obnovit}: {nazov(v)}" onclick={() => obnov(v)}>{txt().spolocne.obnovit}</button>
           </span>

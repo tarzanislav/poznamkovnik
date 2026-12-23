@@ -38,7 +38,9 @@ Skutočný Chrome 158, okno 360 × 720, procesor spomalený 6×, ostrá zostava 
 
 ## Prístupnosť
 
-Nástroj axe-core 4.14.1 (mimo repozitára) na 54 stavoch obrazoviek a okien, potom ručne klávesnica, strom prístupnosti Chrome, veľké písmo, vysoký kontrast.
+Nástroj axe-core 4.14.1 (mimo repozitára) na 58 stavoch obrazoviek a okien, potom ručne klávesnica, strom prístupnosti Chrome, veľké písmo, vysoký kontrast.
+
+Farby sa kontrolovali vo vzhľadoch salvia, pastel a grafit, vo dne aj v noci, na 360 aj 1280 bodoch: **žiadna chyba kontrastu.** Miesta, kde automat nevie rozhodnúť, prepočíta `app/test/kontrast.test.ts`; našlo sa tak jedno: nájdené slovo v ukážke textu malo v troch vzhľadoch 4,38 až 4,46 : 1. Dostalo hlavnú farbu textu, paleta sa nemenila. Vo výsledku ostáva jediný nález, pás „Ukážka“, ktorý v ostrej aplikácii nie je.
 
 | Závažnosť | Čo bolo zle | Teraz |
 | --- | --- | --- |
@@ -52,5 +54,21 @@ Nástroj axe-core 4.14.1 (mimo repozitára) na 54 stavoch obrazoviek a okien, po
 | stredná | iPhone neprenášal veľkosť textu z Nastavení | prenáša sa, najviac dvojnásobok |
 | nižšia | Polia a vybraná možnosť sa odlišovali len bledou plochou; vynútené farby a vyšší kontrast nemali vlastné pravidlá | obrys 3 : 1, `styl/kontrast.css` |
 | nižšia | Farebné krúžky mali na 360 bodoch šírku 41 bodov | dva riadky, aspoň 44 |
+| nižšia | Oznam ležal na poslednom riadku zoznamu a nedalo sa naň ťuknúť | pod zoznamom pribudne miesto; stráži časť `r` |
+| nižšia | Okno len s textom sa v Safari klávesnicou neposunulo | dostane fokus |
 | nižšia | Názvy −, +, dvojité čítanie počtu, úrovne nadpisov, chýbajúci názov stránky | opravené |
 
+## Neoverené a otvorené
+
+- **Skutočná čítačka** (TalkBack, VoiceOver) a skutočný starý telefón. Strom prístupnosti a poradie ohlásení sa čítali v Chrome; hlas nikto nepočul. Zoznam je nižšie.
+- **Veľkosť textu z iPhonu** sa prepočítava podľa `-apple-system-body`; výpočet má test, na iPhone to nikto nevidel.
+- Čierna a farebná téma vynútená systémom sa skúšala len v napodobení Chrome, nie vo Windows.
+- „Späť“ má dva významy: šípka hore vedie na predošlú obrazovku, tlačidlo v ozname vráti zmazané. Pre staršieho človeka by bolo jasnejšie „Vrátiť“. Zmena názvu je na rozhodnutí vlastníka.
+
+## Čo vyskúšať na telefóne
+
+1. Najväčšie písmo v Nastaveniach telefónu (iPhone aj Android), potom otvoriť appku: text sa má zväčšiť sám a nič nemá trčať do strany.
+2. Zapnúť čítačku. Pridať člena rodiny od kódu po „Pripojené“ bez pozerania: má povedať každý krok aj čísla po jednej číslici.
+3. S čítačkou odškrtnúť tri veci za sebou: má povedať názov, stav a koľko ostáva, každé raz.
+4. Zmazať vec zo zoznamu a chvíľu počkať: „Späť“ má svietiť pol minúty a pod prstom nezmiznúť.
+5. Najstarší telefón v rodine, stovky poznámok: otvorenie, písanie, posúvanie zoznamu.
