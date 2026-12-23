@@ -374,6 +374,44 @@ describe('miestne úložisko', () => {
     expect((await pockaj(a.jadro.sukromny!.poznamky.hlavicky.pripravene())).map((x) => x.nazov).sort()).toEqual(['od B 0', 'od B 1', 'od B 2', 'od B 3', 'od B 4', 'od B 5', 'pred'])
   })
 
+  test('U16 poznámka sa neuložila, niekto ju hneď upraví a práve sa odosiela: na server neodíde prázdna bez názvu', async () => {
+    const { s, a, b } = await dveZariadenia()
+    await zosynchronizovane(a, b)
+    const { poznamky } = a.jadro.sukromny!
+    const { db } = a.jadro.spravca
+    pokazZapisy(a, 0, 1)
+    // Po neúspešnom zápise sa dokument číta znova; čítanie sa pozdrží, aby sa počas neho stretla úprava aj odosielanie.
+    const povodne = db.citaj.bind(db)
+    let uvolni = (): void => {}
+    const brana = new Promise<void>((x) => (uvolni = x))
+    let pozdrzane = 0
+    db.citaj = (async (obchody: readonly Obchod[], f: never) => {
+      if (obchody.length === 3) {
+        pozdrzane++
+        await brana
+      }
+      return povodne(obchody, f)
+    }) as typeof db.citaj
+    let id: string | undefined
+    const zrus = poznamky.hlavicky.subscribe((x) => void (id ??= x.find((y) => y.nazov === 'nevznikla')?.id))
+    const vznik = poznamky.vytvor({ nazov: 'nevznikla' }).then(() => 'uspech', () => 'chyba')
+    expect(await pockaj(vznik)).toBe('chyba')
+    zrus()
+    expect(id).toBeDefined()
+    expect(pozdrzane).toBe(1)
+    const uprava = poznamky.uprav(id!, { pripnuta: true }).then(() => 'uspech', (e: { readonly kod: string }) => e.kod)
+    await dobehni(5)
+    a.jadro.synchronizacia.odosli()
+    await dobehni(20)
+    uvolni()
+    // Úprava niečoho, čo nevzniklo, skončí chybou; nesmie z nej vzniknúť prázdna poznámka.
+    expect(await pockaj(uprava)).toBe('nenajdene')
+    await posun(20_000)
+    await zosynchronizovane(a, b)
+    expect(s.priestor(a.jadro.sukromny!.kontext.id).rady[0].filter((x) => x.dok === id)).toEqual([])
+    for (const z of [a, b]) expect(await pockaj(z.jadro.sukromny!.poznamky.hlavicky.pripravene())).toEqual([])
+  })
+
   test('U8 druhé okno nad tou istou databázou', async () => {
     const s = new ServerVPamati()
     s.offline.add('A')
