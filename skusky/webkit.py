@@ -157,7 +157,8 @@ class Telefon:
 
     def chod(self, modul: str) -> None:
         odkaz = f"a[href='#/{modul}']"
-        # Čo sa na lištu telefónu nezmestí, je pod „Viac“.
+        # Po obnovení stránky lišta chvíľu nie je. Čo sa na ňu nezmestí, je pod „Viac“.
+        self.prvok("nav .polozka")
         if not self.js(f"return document.querySelector(\"nav {odkaz}\")?.checkVisibility() ?? false"):
             self.klik(self.prvok("nav .len-uzke button"))
             odkaz = f"dialog {odkaz}"
