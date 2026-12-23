@@ -40,7 +40,7 @@ function prehraj(zaznamy: readonly (Pripomienka | Termin)[], od: number, po: num
 }
 
 describe('pripomienky', () => {
-  test('pre koho: moje, spoločné a mne pridelené; cudzie, vybavené, zrušené a zmazané nie', () => {
+  test('R29 pre koho: moje, spoločné a mne pridelené; cudzie, vybavené, zrušené a zmazané nie', () => {
     const maju = [pripomienka('2027-01-14', '10:00'), pripomienka('2027-01-14', '10:00', { komu: 'ja' }), termin('stk', '2027-01-16'), termin('stk', '2027-01-16', { komu: 'ja' })]
     const nemaju = [
       pripomienka('2027-01-14', '10:00', { komu: 'otec' }),
@@ -56,7 +56,7 @@ describe('pripomienky', () => {
     expect(new Set(plan([...maju, ...nemaju]).flatMap((u) => u.polozky.map((x) => x.zaznam.id)))).toEqual(new Set(maju.map((x) => x.id)))
   })
 
-  test('predstih, celodenná vec, 14 dní dopredu a stabilný kľúč', () => {
+  test('R29 predstih, celodenná vec, 14 dní dopredu a stabilný kľúč', () => {
     const p = pripomienka('2027-01-15', '18:00', { predstihy: [0, 1440, 30, 30] })
     const u = plan([p])
     expect(casy(u)).toEqual(['2027-01-14T17:00', '2027-01-15T16:30', '2027-01-15T17:00'])
@@ -69,7 +69,7 @@ describe('pripomienky', () => {
     expect(casy(plan([pripomienka('2027-01-27', '10:00'), pripomienka('2027-01-27', '10:01'), pripomienka('2027-01-28', '10:00', { predstihy: [1440, 0] })]))).toEqual(['2027-01-27T09:00', '2027-01-27T09:00'])
   })
 
-  test('opakovaná: každý výskyt raz, cez zmenu času o tej istej hodine', () => {
+  test('R29 opakovaná: každý výskyt raz, cez zmenu času o tej istej hodine', () => {
     const u = plan([pripomienka('2027-03-26', '07:30', { opakovanie: 'FREQ=DAILY' })], utc('2027-03-26T12:00'), { zaznelo: new Map() })
     expect(u.filter((x) => x.druh !== 'zmeskane').slice(0, 3).map(cas)).toEqual(['2027-03-27T06:30', '2027-03-28T05:30', '2027-03-29T05:30'])
     expect(new Set(u.map((x) => x.kluc)).size).toBe(u.length)
@@ -78,7 +78,7 @@ describe('pripomienky', () => {
     expect(v.map((x) => x.kedy)).toEqual(['2027-01-14T09:00', '2027-01-18T09:00', '2027-01-21T09:00', '2027-01-25T09:00'])
   })
 
-  test('odložená: do tej chvíle mlčí, potom raz zaznie a ďalšie výskyty ostávajú', () => {
+  test('R29 odložená: do tej chvíle mlčí, potom raz zaznie a ďalšie výskyty ostávajú', () => {
     const p = pripomienka('2027-01-13', '09:30', { predstihy: [0], stav: 'odlozena', odlozene_do: TERAZ + 2 * HODINA })
     expect(casy(plan([p]))).toEqual(['2027-01-13T11:00'])
     expect(prehraj([p], TERAZ, TERAZ + 5 * DEN)).toHaveLength(1)
@@ -91,7 +91,7 @@ describe('pripomienky', () => {
     expect(cez[0]!.polozky[0]!.vyskyt.datum).toBe('2027-01-14')
   })
 
-  test('stupňovanie: ešte o 15 minút a o hodinu, po odozve už nie', () => {
+  test('R29 stupňovanie: ešte o 15 minút a o hodinu, po odozve už nie', () => {
     const p = pripomienka('2027-01-13', '12:00', { stupnovanie: 'bezne' })
     expect(prehraj([p], TERAZ, TERAZ + DEN).map((x) => [x.kedy, x.uroven])).toEqual([['2027-01-13T11:00', 1], ['2027-01-13T11:15', 2], ['2027-01-13T12:00', 3]])
     expect(prehraj([p], TERAZ, TERAZ + DEN, { odozvaPo: 1 })).toHaveLength(1)
@@ -104,7 +104,7 @@ describe('pripomienky', () => {
 })
 
 describe('tiché hodiny', () => {
-  test('čo v nich vychádza, príde po ich konci v jednom súhrne; jediná vec ostane sama sebou', () => {
+  test('R30 čo v nich vychádza, príde po ich konci v jednom súhrne; jediná vec ostane sama sebou', () => {
     const [a, b, c] = [pripomienka('2027-01-13', '23:00'), pripomienka('2027-01-14', '06:59'), pripomienka('2027-01-14', '07:00')]
     const u = plan([a, b, c])
     expect(u.map((x) => [cas(x), x.druh, x.polozky.length])).toEqual([['2027-01-14T06:00', 'pripomienka', 1], ['2027-01-14T06:00', 'po_tichu', 2]])
@@ -121,7 +121,7 @@ describe('tiché hodiny', () => {
     expect(r!.kluce).toHaveLength(4)
   })
 
-  test('intervaly podľa dní, cez polnoc, nadväzujúce, celý deň a zmena času', () => {
+  test('R30 intervaly podľa dní, cez polnoc, nadväzujúce, celý deň a zmena času', () => {
     const k = (kedy: string, i = TICHO): string | undefined => {
       const v = koniecTichychHodin(utc(kedy), i, PASMO)
       return v === undefined ? undefined : new Date(v).toISOString().slice(0, 16)
@@ -140,9 +140,14 @@ describe('tiché hodiny', () => {
     expect(k('2027-01-13T12:10', nadvazne)).toBe('2027-01-13T15:30')
     // Celá nedeľa; a ticho stále, ktoré nesmie upozornenia zjesť navždy.
     expect(k('2027-01-17T12:00', [{ od: '00:00', do: '00:00', dni: [7] }])).toBe('2027-01-17T23:00')
-    const stale = koniecTichychHodin(TERAZ, [{ od: '00:00', do: '00:00', dni: [1, 2, 3, 4, 5, 6, 7] }], PASMO)!
-    expect(stale).toBeGreaterThan(TERAZ)
-    expect(stale).toBeLessThanOrEqual(TERAZ + 8 * DEN)
+    const stale = [{ od: '00:00', do: '00:00', dni: [1, 2, 3, 4, 5, 6, 7] }]
+    expect(k('2027-01-13T09:00', stale)).toBe('2027-01-17T23:00')
+    expect(k('2027-03-28T12:00', stale)).toBe('2027-03-28T22:00')
+    expect(k('2027-11-01T12:00', stale)).toBe('2027-11-07T23:00')
+    for (const [teraz, maju] of [[TERAZ, '2027-01-17T23:00'], [utc('2027-11-01T12:00'), '2027-11-07T23:00']] as const) {
+      const [u] = plan([pripomienka(new Date(teraz + DEN).toISOString().slice(0, 10), '10:00')], teraz, { tiche_hodiny: stale })
+      expect(cas(u!)).toBe(maju)
+    }
     // Noc na letný a na zimný čas: vždy do miestnej siedmej.
     expect(k('2027-03-27T23:00')).toBe('2027-03-28T05:00')
     expect(k('2027-10-30T22:00')).toBe('2027-10-31T06:00')
@@ -152,7 +157,7 @@ describe('tiché hodiny', () => {
 })
 
 describe('zmeškané', () => {
-  test('po dlhšom vypnutí jeden súhrn, každá vec v ňom raz; čo už zaznelo, tam nie je', () => {
+  test('R30 zmeškané: po dlhšom vypnutí jeden súhrn, každá vec v ňom raz; čo už zaznelo, tam nie je', () => {
     const denne = pripomienka('2027-01-01', '08:00', { opakovanie: 'FREQ=DAILY' })
     const raz = pripomienka('2027-01-10', '12:00')
     const zubar = termin('zubar', '2027-01-11')
@@ -168,20 +173,20 @@ describe('zmeškané', () => {
     expect(cas(plan([denne, raz], TERAZ, { zaznelo })[0]!)).toBe('2027-01-14T07:00')
   })
 
-  test('časovač, ktorý sa oneskoril o pár minút, nie je zmeškanie', () => {
+  test('R30 zmeškané: časovač, ktorý sa oneskoril o pár minút, nie je zmeškanie', () => {
     const p = pripomienka('2027-01-13', '10:00')
     expect(plan([p], TERAZ + 9 * 60_000)).toMatchObject([{ druh: 'pripomienka', kedy: TERAZ }])
     expect(plan([p], TERAZ + 11 * 60_000)).toMatchObject([{ druh: 'zmeskane', kedy: TERAZ + 11 * 60_000 }])
   })
 
-  test('v tichých hodinách počká na ráno a spojí sa s tým, čo príde ráno', () => {
+  test('R30 zmeškané: v tichých hodinách počká na ráno a spojí sa s tým, čo príde ráno', () => {
     const noc = utc('2027-01-13T22:00')
     const u = plan([pripomienka('2027-01-12', '10:00'), pripomienka('2027-01-14', '03:00')], noc)
     expect(u).toMatchObject([{ druh: 'zmeskane', kedy: utc('2027-01-14T06:00') }])
     expect(u[0]!.polozky).toHaveLength(2)
   })
 
-  test('čo malo zaznieť pred založením alebo pred zmenou dátumu, zmeškané nie je', () => {
+  test('R30 zmeškané: čo malo zaznieť pred založením alebo pred zmenou dátumu, zmeškané nie je', () => {
     expect(plan([pripomienka('2027-01-14', '10:00', { predstihy: [10_080, 0], vytvorene: TERAZ - HODINA, upravene: TERAZ - HODINA })]).map((x) => x.druh)).toEqual(['pripomienka'])
     expect(plan([pripomienka('2027-01-14', '10:00', { predstihy: [10_080, 0], upravene: TERAZ - HODINA })]).map((x) => x.druh)).toEqual(['pripomienka'])
     expect(plan([pripomienka('2027-01-13', '09:00', { vytvorene: TERAZ - HODINA / 2 })])).toEqual([])
@@ -201,19 +206,19 @@ describe('Strážca termínov', () => {
   }
   const KONIEC = [[3, 2], [2, 2], [1, 2], [0, 3], [-1, 3], [-2, 3], [-3, 3], [-4, 3], [-5, 3], [-6, 3], [-7, 3]] as const
 
-  test.each(Object.entries(PREDSTIH_TERMINU) as [KategoriaTerminu, number][])('%s: %i dní vopred, po troch dňoch výraznejšie, od troch dní denne, týždeň po termíne', (kategoria, predstih) => {
+  test.each(Object.entries(PREDSTIH_TERMINU) as [KategoriaTerminu, number][])('R31 %s: %i dní vopred, po troch dňoch výraznejšie, od troch dní denne, týždeň po termíne', (kategoria, predstih) => {
     expect(kedy(termin(kategoria, '2027-06-15'))).toEqual([[predstih, 1], [predstih - 3, 2], ...KONIEC])
     // Po odozve sa druhé upozornenie vynechá, denné pred termínom nie.
     expect(kedy(termin(kategoria, '2027-06-15'), { odozvaPo: 1 })).toEqual([[predstih, 1], ...KONIEC])
   })
 
-  test('vždy o 8:00 miestneho času, aj cez zmenu času a v inom pásme', () => {
+  test('R31 vždy o 8:00 miestneho času, aj cez zmenu času a v inom pásme', () => {
     const v = prehraj([termin('ine', '2027-03-29')], utc('2027-03-10T00:00'), utc('2027-04-20T00:00'), { krok: HODINA })
     expect(new Set(v.map((x) => x.kedy.slice(5)))).toEqual(new Set(['03-15T07:00', '03-18T07:00', '03-26T07:00', '03-27T07:00', '03-28T06:00', '03-29T06:00', '03-30T06:00', '03-31T06:00', '04-01T06:00', '04-02T06:00', '04-03T06:00', '04-04T06:00', '04-05T06:00']))
     expect(casy(plan([termin('ine', '2027-01-16')], TERAZ, { pasmo: 'America/New_York' }).filter((u) => u.druh === 'termin')).slice(0, 2)).toEqual(['2027-01-13T13:00', '2027-01-14T13:00'])
   })
 
-  test('termín založený neskoro sa po prvý raz ozve tri dni vopred; telefón zapnutý neskôr ráta tri dni od chvíle, keď zaznelo', () => {
+  test('R31 termín založený neskoro sa po prvý raz ozve tri dni vopred; telefón zapnutý neskôr ráta tri dni od chvíle, keď zaznelo', () => {
     const neskoro = termin('stk', '2027-01-26', { vytvorene: TERAZ - HODINA, upravene: TERAZ - HODINA })
     expect(casy(plan([neskoro])).slice(0, 2)).toEqual(['2027-01-23T07:00', '2027-01-24T07:00'])
     const stk = termin('stk', '2027-01-31')
@@ -225,11 +230,11 @@ describe('Strážca termínov', () => {
     expect(casy(plan([stk], TERAZ, { zaznelo }))).toEqual(['2027-01-16T07:00'])
   })
 
-  test('kategória z novšej verzie sa správa ako „iné“', () => {
+  test('R31 kategória z novšej verzie sa správa ako „iné“', () => {
     expect(kedy(termin('dovolenka' as KategoriaTerminu, '2027-06-15'))[0]).toEqual([PREDSTIH_TERMINU.ine, 1])
   })
 
-  test('ďalší termín po vybavení: prehliadky odo dňa návštevy, výročia od pôvodného dátumu', () => {
+  test('R31 ďalší termín po vybavení: prehliadky odo dňa návštevy, výročia od pôvodného dátumu', () => {
     const d = (kategoria: KategoriaTerminu, do_: string, mesiacov: number | undefined): string | undefined => dalsiTerminDo({ kategoria, do: do_, opakovat_po_mesiacoch: mesiacov }, TERAZ, PASMO)
     expect(d('zubar', '2027-01-20', 6)).toBe('2027-07-13')
     expect(d('stk', '2027-01-01', 24)).toBe('2029-01-13')
@@ -241,7 +246,7 @@ describe('Strážca termínov', () => {
   })
 })
 
-test('500 pripomienok sa spočíta rýchlo', () => {
+test('R36 500 pripomienok sa spočíta rýchlo', () => {
   const zaznamy: (Pripomienka | Termin)[] = []
   const pravidla = ['FREQ=DAILY', 'FREQ=WEEKLY;BYDAY=MO,WE,FR', 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU', 'FREQ=MONTHLY;BYDAY=1MO', 'FREQ=MONTHLY;BYMONTHDAY=-1', 'FREQ=YEARLY']
   for (let i = 0; i < 500; i++) {

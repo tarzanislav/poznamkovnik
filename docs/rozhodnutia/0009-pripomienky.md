@@ -57,4 +57,27 @@
 
 Vývoj ide na vetve **`dalsia`**, nie na `vyvoj`. Prvá verzia sa tak vydá presne taká, aká bola skontrolovaná; `dalsia` si z nej opravy berie priebežne. Že staršia aplikácia v rodine nové záznamy prenesie a nespadne na nich, stráži test S38.
 
+## E. Ako to ráta jadro (doplnené 23. 12. 2026)
+
+Spresnenia, ktoré v časti A neboli. Kód je v `packages/jadro/src/pripomienky`, testy R27 až R37.
+
+| Vec | Rozhodnutie |
+| --- | --- |
+| celodenná vec | ozve sa o 8:00 v pásme zariadenia, rovnako ako Strážca |
+| pripomienka s časom | platí hodina pásma, v ktorom vznikla; `2:30` v noci na zimný čas je prvá z dvoch |
+| „Hotovo“ pri opakovanej | posunie na prvý výskyt, ktorý ešte len bude; po dvoch týždňoch stačí ťuknúť raz |
+| Strážca, prvé upozornenie (dni vopred) | poistka a doklad 60 · lekár, zubár, záruka, STK a EK 30 · veterinár, licencia a iné 14. Poistku treba vypovedať šesť týždňov vopred. |
+| Strážca, ďalší termín | lekár, zubár, veterinár, STK a EK odo dňa vybavenia, ostatné od pôvodného dátumu (výročie) |
+| „72 hodín bez odozvy“ | tri dni po prvom upozornení o 8:00, výraznejšie; odozva je otvorenie alebo zavretie upozornenia na tomto zariadení |
+| `stupnovanie: bezne` pri pripomienke | ešte o 15 minút a o hodinu, kým človek nezareaguje; predvolene vypnuté |
+| tiché hodiny | jediná vec príde po nich sama, dve a viac v súhrne; kto má ticho stále, dostane súhrn v pondelok o polnoci |
+| zmeškané | čo malo zaznieť pred viac než desiatimi minútami a najviac pred 30 dňami; z opakovanej veci posledné výskyty; so súhrnom po tichých hodinách je to jeden súhrn |
+| čo zmeškané nie je | upozornenie spred založenia veci a predstih spred jej poslednej úpravy |
+| vypnutý modul | plán je prázdny |
+| .ics | jednorazová vec ako okamih v UTC, opakovaná s pásmom opísaným v súbore; termín Strážcu ako celodenná udalosť, opakovanie „po N mesiacoch“ v ňom nie je, lebo závisí od vybavenia |
+
+**Sviatky** jadro zatiaľ neráta: 0001 ich pri M7 nemá, žiadna obrazovka z časti C ich nepotrebuje a slovenské dni voľna sa menia zákonom takmer každý rok. Keď ich niektorá obrazovka bude potrebovať, pridajú sa ako čistá funkcia; na uložených dátach sa nič nezmení.
+
+**Pre časť B:** doručovanie berie `jadro.upozornenia.plan` a po ukázaní volá `zaznelo(kluce)`, po ťuknutí `odozva(kluce)`. `kluc` je zároveň Id systémového upozornenia. Súhrn „Zmeškané“ má čas „teraz“ a doručovať dopredu sa nedá, vzniká až po otvorení aplikácie. Do 20 miest zoznamu pre server sa najčastejšie zmestí niekoľko dní, nie celých 14.
+
 Povinné testy: S22, R15, R16, R22 (0001), K8 pre pripomienky, S7 so vzorkou 0.1.0. Nové: 40 pravidiel opakovania na tri roky, prechod času, tiché hodiny, zmeškané, stupňovanie každej kategórie, odtlačok toho, čo o budíkoch vidí server.

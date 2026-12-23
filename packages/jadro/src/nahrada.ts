@@ -552,7 +552,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
   }
 
   const jadro: JadroNahrady = {
-    verziaRozhrania: 1,
+    verziaRozhrania: 2,
     ucet: {
       profil,
       upravProfil: (zmena) =>

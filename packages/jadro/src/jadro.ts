@@ -93,7 +93,7 @@ export interface VstupJadra {
 }
 
 export class JadroImpl implements Jadro {
-  readonly verziaRozhrania = 1
+  readonly verziaRozhrania = 2
   readonly spravca: SpravcaDokumentov
   readonly prilohy: PrilohyJadra
   readonly hladanie: HladanieJadra

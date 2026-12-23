@@ -29,7 +29,7 @@ function dalsie(t: MiestnyTermin, pravidlo: string, kolko: number): string[] {
 
 describe('opakovanie na tri roky podľa inej knižnice', () => {
   expect(VEKTORY.pravidla.length).toBeGreaterThanOrEqual(40)
-  test.each(VEKTORY.pravidla)('$pravidlo od $od', ({ od, pravidlo, do: koniec, dni }) => {
+  test.each(VEKTORY.pravidla)('R27 $pravidlo od $od', ({ od, pravidlo, do: koniec, dni }) => {
     const t = miestny(od, '07:00')
     const maju = dni.split(' ')
     const p = pravidloZTextu(pravidlo)
@@ -72,17 +72,17 @@ describe('opakovanie ručne z kalendára', () => {
     ['koniec do dátumu vrátane', miestny('2027-01-04', '18:00'), 'FREQ=WEEKLY;UNTIL=20270118', ['2027-01-04', '2027-01-11', '2027-01-18']],
     ['koniec do chvíle pred výskytom', miestny('2027-01-04', '18:00'), 'FREQ=WEEKLY;UNTIL=20270118T165900Z', ['2027-01-04', '2027-01-11']],
     ['termín mimo pravidla je prvý výskyt', miestny('2027-01-06', '18:00'), 'FREQ=WEEKLY;BYDAY=MO;COUNT=3', ['2027-01-06', '2027-01-11', '2027-01-18']],
-  ])('%s', (_, t, pravidlo, maju) => {
+  ])('R27 ručne: %s', (_, t, pravidlo, maju) => {
     expect(dalsie(t, pravidlo, 5).slice(0, maju.length)).toEqual(maju)
     if (/COUNT|UNTIL/u.test(pravidlo)) expect(dalsie(t, pravidlo, 9)).toEqual(maju)
   })
 
-  test('nemožné pravidlo sa skončí, nezacyklí', () => {
+  test('R27 nemožné pravidlo sa skončí, nezacyklí', () => {
     expect(dalsie(miestny('2027-02-10', '07:00'), 'FREQ=MONTHLY;INTERVAL=12;BYMONTHDAY=31', 3)).toEqual(['2027-02-10'])
     expect(dalsie(miestny('2027-02-10', '07:00'), 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30', 3)).toEqual(['2027-02-10'])
   })
 
-  test('vybavenie po dovolenke skočí na najbližší budúci výskyt, nie na zmeškaný', () => {
+  test('R27 vybavenie po dovolenke skočí na najbližší budúci výskyt, nie na zmeškaný', () => {
     const t = miestny('2027-07-01', '07:00')
     // Štvrtok 15. 7. o 9:00: dnešných 7:00 už prešlo.
     expect(posunPoVybaveni(t, 'FREQ=DAILY', utc('2027-07-15T07:00'), PASMO)?.termin.datum).toBe('2027-07-16')
@@ -120,7 +120,7 @@ describe('text pravidla', () => {
 })
 
 describe('miestny čas', () => {
-  test.each(VEKTORY.okamihy)('okamihy v pásme $pasmo podľa inej knižnice', ({ pasmo, casy }) => {
+  test.each(VEKTORY.okamihy)('R28 okamihy v pásme $pasmo podľa inej knižnice', ({ pasmo, casy }) => {
     for (const x of casy.split(' ')) {
       const [text, minuta] = x.split('=') as [string, string]
       const [datum, cas] = text.split('T') as [string, string]
@@ -130,7 +130,7 @@ describe('miestny čas', () => {
     }
   })
 
-  test('noc na letný čas: 2:30 neexistuje a je o 3:00; deň predtým aj potom ostáva miestna hodina', () => {
+  test('R28 noc na letný čas: 2:30 neexistuje a je o 3:00; deň predtým aj potom ostáva miestna hodina', () => {
     const o = (datum: string, cas: string, pasmo = PASMO): string => new Date(casTerminu({ datum, cas, pasmo })).toISOString().slice(0, 16)
     expect(o('2027-03-27', '02:30')).toBe('2027-03-27T01:30')
     for (const cas of ['02:00', '02:01', '02:30', '02:59', '03:00']) expect(o('2027-03-28', cas)).toBe('2027-03-28T01:00')
@@ -141,12 +141,12 @@ describe('miestny čas', () => {
     expect(o('2027-10-03', '02:15', 'Australia/Lord_Howe')).toBe('2027-10-02T15:30')
   })
 
-  test('noc na zimný čas: 2:30 je dvakrát, platí prvé', () => {
+  test('R28 noc na zimný čas: 2:30 je dvakrát, platí prvé', () => {
     expect(casTerminu(miestny('2027-10-31', '02:30'))).toBe(utc('2027-10-31T00:30'))
     expect(casTerminu(miestny('2027-10-31', '03:00'))).toBe(utc('2027-10-31T02:00'))
   })
 
-  test('denne o 7:00 je o 7:00 aj po zmene času, celodenná vec sa ozve o 8:00', () => {
+  test('R28 denne o 7:00 je o 7:00 aj po zmene času, celodenná vec sa ozve o 8:00', () => {
     const t = miestny('2027-03-27', '07:00')
     const zajtra = dalsiVyskyt(t, 'FREQ=DAILY', casTerminu(t))!
     expect([casTerminu(t), casTerminu(zajtra)]).toEqual([utc('2027-03-27T06:00'), utc('2027-03-28T05:00')])
@@ -154,7 +154,7 @@ describe('miestny čas', () => {
     expect(casTerminu(miestny('2027-03-28'), 'America/New_York')).toBe(utc('2027-03-28T12:00'))
   })
 
-  test('neznáme pásmo a pokazený dátum nič nezhodia', () => {
+  test('R28 neznáme pásmo a pokazený dátum nič nezhodia', () => {
     expect(posunPasma('Mars/Olympus', 0)).toBe(posunPasma(new Intl.DateTimeFormat().resolvedOptions().timeZone, 0))
     expect(casTerminu(miestny('nezmysel', '07:00'))).toBeLessThan(utc('1970-01-02T00:00'))
     expect(dalsiVyskyt(miestny('nezmysel', '07:00'), 'FREQ=DAILY', 0)).toBeUndefined()
