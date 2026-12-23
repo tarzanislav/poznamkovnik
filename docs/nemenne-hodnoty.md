@@ -26,7 +26,7 @@
 | pôvod aplikácie vo WebView: `https://tauri.localhost` (Windows aj Android) | vyplýva z dvoch riadkov vyššie | Jediný pôvod okrem webovej aplikácie, ktorý server povolí. **Presný tvar overí prázdna aplikácia** (dokumentácia uvádza vzor `https://<schéma>.localhost`). |
 | `productName`: `Poznámkovník`; názov spustiteľného súboru `poznamkovnik` | `tauri.conf.json` (`productName`, `mainBinaryName`) | Podľa názvu vzniká priečinok inštalácie a odkaz v ponuke Štart; zmena by nechala starú inštaláciu vedľa novej. Či diakritika v priečinku inštalácie nerobí problém inštalátoru a aktualizácii, **overí prvá skúšobná inštalácia**; ak áno, `productName` bude `Poznamkovnik` a názov s diakritikou len v titulku okna. |
 | inštalácia Windows: pre jedného používateľa (`currentUser`) | `tauri.conf.json`, NSIS | prechod na inštaláciu pre všetkých by vytvoril druhú inštaláciu |
-| podpisový kľúč Androidu | prostredie `release`, kópia v núdzovej obálke | bez neho sa Android nedá aktualizovať |
+| podpisový kľúč Androidu | prostredie `release`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android nedá aktualizovať |
 | verejný kľúč aktualizácií Windows | `tauri.conf.json` (updater) | aplikácie s iným kľúčom aktualizáciu odmietnu |
 | Android: `allowBackup="false"` a pravidlá, ktoré vylúčia všetko zo zálohy aj z prenosu | manifest Androidu | zapnutie by skopírovalo kľúče do zálohy Google (0003 §8) |
 
@@ -36,13 +36,16 @@
 | --- | --- | --- |
 | manifest: `id` = `/`, `start_url` = `/`, `scope` = `/` | `manifest.webmanifest` | zmena `id` urobí z nainštalovanej aplikácie pre prehliadač inú aplikáciu |
 | cesta pomocného skriptu: `/sw.js`, rozsah `/` | web | starý skript na inej ceste by ostal zaregistrovaný a podával starú verziu |
+| správy pomocnému skriptu: `prevezmi`, `vrat`, `stav`, `{ doplnit }`; zásobárne `poznamkovnik-<verzia>` a `poznamkovnik-stav` so záznamami `/aktivna`, `/predosla`, `/pouzi` | `app/zostavenie/sw.js` | stará stránka hovorí s novým skriptom; keby jej nerozumel, nová verzia by sa neprevzala alebo by nefungovala záchrana |
+| otázka medzi oknami: kanál `poznamkovnik-pokoj` (`{ otazka }` → `{ odpoved, robi }`) a spoločný zámok `poznamkovnik-okno` | `app/src/lib/pokoj.ts` | okná môžu mať rôznu verziu; okno, ktoré neodpovie, zastaví samočinnú aktualizáciu |
 
 ## Miestne úložisko a kód
 
 | Hodnota | Kde | Prečo |
 | --- | --- | --- |
 | databáza IndexedDB: **`poznamkovnik`** | jadro | iné meno = prázdna aplikácia |
-| obchody: `dokumenty`, `snimky`, `zmeny`, `odlozene`, `priestory`, `clenstvo`, `prilohy`, `miestne`, `kluce` | jadro (0002 §4.4) | premenovanie je strata dát; nový obchod sa smie len pridať zvýšením verzie databázy |
+| obchody: `dokumenty`, `snimky`, `zmeny`, `odlozene`, `priestory`, `clenstvo`, `prilohy`, `miestne`, `kluce` | jadro (0002 §4.4) | premenovanie je strata dát; nový obchod sa smie len pridať novým krokom na konci `KROKY` (0001 §7); vydaný krok sa nemení |
+| záznam `uloziste-citatel-min` v obchode `miestne` | jadro (`ulozisko/databaza.ts`) | staršia verzia podľa neho zistí, že úložisko nevie čítať, a nič nezmaže |
 | zámok: `poznamkovnik-jadro` | `navigator.locks` | iné meno by dovolilo dve jadrá naraz (stará a nová verzia v dvoch záložkách) |
 | mená v úschove: `zariadenie` (koreň účtu a kľúče zariadenia v jednom zázname, aby sa ukladali naraz), `zachranny-kod`, `stary_ucet`, `rodina` (spoločné zariadenie) | implementácie `Uschova` | iné meno = účet sa po aktualizácii nenájde |
 | reťazce účelu `pn1-…`, predpona QR `PN1:` | 0003 §2.1, §5.2 | zmena znamená iné kľúče a Id; nový význam dostane nový reťazec (`pn2-…`) |

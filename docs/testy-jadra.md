@@ -182,6 +182,22 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | V17 | **Zbytočné čítanie:** rad 2 × 5 000 obálok a 300 náhrobkov; 50 náhrobkov, 20 okamžitých zmazaní, opakované prihlásenie, budík na 351 vecí; tri veci zmazané v jeden deň. | Náhrobky a prihlásenie neprechádzajú rad ani náhrobky, zmazanie prečíta rad raz pre všetky veci; veci z jedného dňa majú jeden budík najviac o deň po lehote. Test vypíše čísla. | kontrola kódu, čítanie | hotovy |
 | V18 | **Denný podiel čítania:** (a) plná rodina, 6 ľudí a 16 zariadení, dve úplné stiahnutia a bežný deň; plný súkromný rad na 4 nových zariadeniach; (b) zariadenie sťahuje rad dookola cez uspávanie aj nové spojenia; (c) vyčerpaný podiel: okamžité zmazanie, členstvo, kľúče; (d) `CITANIE_MAX` 30 000 a dva účty; (e) skutočné jadro: nové zariadenie po vyčerpaní podielu. | (a) nič sa neodmietne; (b) `preplnene` s polnocou UTC, zápis a krátky koniec radu idú ďalej, iný účet nič nezistí, po polnoci prejde všetko; (c) odložené, členstvo a kľúče až po rezerve; (d) veľké sťahovanie sa zastaví obom, zápis nie; (e) stav `pozastavene`, písať sa dá, po polnoci majú obe zariadenia rovnaký `stav`. | kontrola kódu, čítanie | hotovy |
 
+## A – Aktualizácia
+
+Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs/prevadzka/vydanie.md`). Celok v skutočnom prehliadači skúšajú `skusky/skusky.py` (j až j8) a `skusky/webkit.py verzia`.
+
+| # | Test | Prejde, keď | Nález | Stav |
+| --- | --- | --- | --- | --- |
+| A1 | Preruš prechod úložiska pred každým jeho úkonom, chybou aj zrušením. | Úložisko je do posledného bajtu rovnaké ako predtým a stará verzia v ňom ukáže všetko. | – | hotovy |
+| A2 | Úspešný prechod. | Všetky staré riadky ostali, pribudlo len nové. | – | hotovy |
+| A3 | Vydaný krok schémy proti jej opisu. | Zhodujú sa; zmena kroku test zhodí. | – | hotovy |
+| A4 | Stará verzia nad úložiskom, ktoré používala novšia: vyššia schéma, nový obchod, neznáme polia, iný výťah. | Otvorí sa, dá sa v ňom písať a synchronizovať, neznáme ostane; nová verzia potom vidí aj zmeny starej. | – | hotovy |
+| A5 | Úložisko, ktoré stará verzia nevie čítať. | Chyba `novsie_ulozisko`, úložisko nezmenené. | – | hotovy |
+| A6 | „Zmazať všetko“ v starej verzii nad novším úložiskom. | Neostane nič, ani v obchodoch novšej verzie. | – | hotovy |
+| A7 | Plné miesto pri prechode, potom nový pokus. | Najprv chyba bez zmeny, potom úplný prechod. | – | hotovy |
+| A8 | Kód aktualizácie. | Nikde nevolá mazanie úložiska ani úschovy. | – | hotovy |
+| A9 | Dnešný server nad tabuľkami, ktoré rozšírila novšia verzia. | Prijíma, posiela, mení rodinu aj blokuje zariadenie. | – | hotovy |
+
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 
 | # | Skúška | Zariadenia |

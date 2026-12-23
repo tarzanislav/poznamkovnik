@@ -9,7 +9,7 @@ Workflow **Kontroly** beží pri žiadosti do `main` a pri zmene vetvy `vyvoj`. 
 
 | Krok | Čo zastaví |
 | --- | --- |
-| `kontrola-pravidiel.mjs`, **pred inštaláciou a bez závislostí** | symbolické odkazy a podmoduly; skryté súbory, konfigurácie nástrojov, príkazy v `package.json`, workflowy, akcie a konfigurácie Workerov mimo bieleho zoznamu; `pnpmfile`, `.npmrc` a cudzie zámky; `pnpm-workspace.yaml` inde než v koreni alebo s inými pravidlami; v `.gitattributes` čokoľvek okrem koncov riadkov a binárnych súborov; balík bez odtlačku alebo mimo registra; workflow s `pull_request_target`, právom na zápis, akciou nepripnutou na celý odtlačok, tajomstvom mimo nasadenia alebo výrazom vloženým do príkazu; binárne a priveľké súbory; neviditeľné znaky; text podobný skutočnému kľúču; `console` v serveri |
+| `kontrola-pravidiel.mjs`, **pred inštaláciou a bez závislostí** | symbolické odkazy a podmoduly; skryté súbory, konfigurácie nástrojov, príkazy v `package.json`, workflowy, akcie a konfigurácie Workerov mimo bieleho zoznamu; `pnpmfile`, `.npmrc` a cudzie zámky; `pnpm-workspace.yaml` inde než v koreni alebo s inými pravidlami; v `.gitattributes` čokoľvek okrem koncov riadkov a binárnych súborov; balík bez odtlačku alebo mimo registra; workflow s `pull_request_target`, právom na zápis (jediná výnimka je nižšie), akciou nepripnutou na celý odtlačok, tajomstvom mimo nasadenia a vydania alebo výrazom vloženým do príkazu; binárne a priveľké súbory; neviditeľné znaky; text podobný skutočnému kľúču; `console` v serveri |
 | inštalácia | iné verzie než v zámku; balíky mladšie ako 7 dní, bez inštalačných skriptov (`pnpm-workspace.yaml`) |
 | `kontrola-licencii.mjs` | iná licencia než MIT, Apache-2.0, BSD, ISC, OFL, MPL-2.0; dve výnimky len pre vývojový simulátor sú v skripte |
 | typy, testy | chyba typov; test, ktorý neprešiel alebo je preskočený |
@@ -51,6 +51,10 @@ Workflow **Nasadenie** sa spustí po zmene `main` alebo ručne. Nenasadí nič, 
 Úloha `nasad` nespúšťa kód projektu. Zostavu dostane hotovú a porovná jej súčty. Inštaluje jediný balík s nástrojom Cloudflare podľa zámku (`packages/nasadenie`). Kľúč vidia len kroky, ktoré nahrávajú.
 
 Hranica tejto ochrany: súčty dokazujú, že sa zostava cestou nezmenila, nie že je dobrá. Vznikla z kódu a závislostí v `main`.
+
+## Vydanie pre Android
+
+Workflow **Android (ostré vydanie)** má rovnaké podmienky a navyše odtlačok podpisového kľúča v `src-tauri/podpis.json` (podrobne `android-bez-google-play.md` §7). Jeho úloha `vydaj` je jediná, ktorá smie zapisovať do repozitára, a len vydania na GitHube. Kontrola pozná odtlačok jej presného textu aj hlavičky workflowu: iná úloha, iný súbor, chýbajúce schválenie alebo krok navyše neprejdú. Keď sa úloha mení zámerne, nový odtlačok vypíše `node scripts/kontrola-pravidiel.mjs .` a zapíše sa do `SO_ZAPISOM`.
 
 ## Ako pridať niečo na biely zoznam
 

@@ -65,6 +65,9 @@ describe(`nemenné hodnoty`, () => {
     // Webová aplikácia.
     expect(json('app/public/manifest.webmanifest')).toMatchObject({ id: '/', start_url: '/', scope: '/' })
     vDokumente('`id` = `/`, `start_url` = `/`, `scope` = `/`', '`/sw.js`')
+    vDokumente('`prevezmi`, `vrat`, `stav`', '`poznamkovnik-pokoj`', '`poznamkovnik-okno`', '`uloziste-citatel-min`')
+    for (const s of ["'prevezmi'", "'vrat'", "'stav'", 'doplnit', "'aktivna'", "'predosla'", "'pouzi'"]) expect(text('app/zostavenie/sw.js'), s).toContain(s)
+    expect(text('packages/jadro/src/ulozisko/databaza.ts')).toContain("CITATEL_MIN = 'uloziste-citatel-min'")
     expect(text('app/src/platforma/web-verzia.ts')).toMatch(/\.register\('\/sw\.js', \{ scope: '\/'/)
 
     // Miestne úložisko.

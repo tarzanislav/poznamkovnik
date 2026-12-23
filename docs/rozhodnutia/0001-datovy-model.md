@@ -220,7 +220,17 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 5. **`meta.citatel_min`**: dokument s vyššou hodnotou, než klient pozná, sa otvorí len na čítanie. Vo vlne 1 sa nezvyšuje.
 6. **Nový význam = nové pole.**
 7. Miestna projekcia a index sa pri zmene verzie zahodia a postavia znova.
-8. Test S7 v CI: predošlá vydaná verzia proti aktuálnej.
+8. Test S7 v CI: vzorky dát každej vydanej verzie otvorí, zmení a zosynchronizuje aktuálna.
+
+**Miestne úložisko (IndexedDB)** mení schému len krokom na konci zoznamu `KROKY` (`packages/jadro/src/ulozisko/databaza.ts`):
+
+- Vydaný krok sa nikdy nemení. Krok smie len pridať obchod alebo index, nič nemaže ani nepremenuje.
+- Všetky kroky bežia v jednej transakcii: po páde, vybitej batérii alebo plnom mieste ostane úložisko presne také, aké bolo.
+- Údaje sa do nového tvaru prevádzajú až potom, po riadkoch a tak, že starý riadok ostane. Zmazať ho smie až verzia, ktorá príde po tej, na ktorú sa ešte dá vrátiť.
+- Staršia verzia novšie úložisko otvorí a pracuje v ňom (návrat po zlom vydaní). Keby ho nevedela bezpečne čítať, krok zapíše `uloziste-citatel-min`; stará verzia potom povie „Treba novšiu verziu“ a ničoho sa nedotkne.
+- Riadky sa menia po poliach (`{ ...riadok, pole }`), aby neznáme polia novšej verzie ostali.
+
+**Server** smie pridať len tabuľku alebo stĺpec, ktorý smie byť prázdny. Zápisy vždy menujú stĺpce, lebo po návrate na predošlú verziu ostanú tabuľky novšie.
 
 ## 8. Mazanie a kôš (Z12, B11)
 
