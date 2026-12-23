@@ -12,6 +12,11 @@ import { de as pde } from '../src/texty/pripomienky/de'
 import { en as pen } from '../src/texty/pripomienky/en'
 import { ru as pru } from '../src/texty/pripomienky/ru'
 import { sk as psk, type TextyPripomienok } from '../src/texty/pripomienky/sk'
+import { cs as hcs } from '../src/texty/prehlad/cs'
+import { de as hde } from '../src/texty/prehlad/de'
+import { en as hen } from '../src/texty/prehlad/en'
+import { ru as hru } from '../src/texty/prehlad/ru'
+import { sk as hsk, type TextyPrehladu } from '../src/texty/prehlad/sk'
 import { sk, type Texty } from '../src/texty/sk'
 import { ODDELENIA } from '../src/moduly/nakupy/slovnik'
 
@@ -30,7 +35,8 @@ function listy(strom: Strom, cesta = ''): Map<string, unknown> {
 const VSETKY: Readonly<Record<Jazyk, Texty>> = { sk, cs, en, de, ru }
 /** Texty, ktoré sa načítajú až s modulom; platia pre ne tie isté pravidlá. */
 const PRIPOMIENKY: Readonly<Record<Jazyk, TextyPripomienok>> = { sk: psk, cs: pcs, en: pen, de: pde, ru: pru }
-const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
+const PREHLAD: Readonly<Record<Jazyk, TextyPrehladu>> = { sk: hsk, cs: hcs, en: hen, de: hde, ru: hru }
+const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
 const PREKLADY = JAZYKY.filter((j) => j !== 'sk')
 const text = (h: unknown): string => {
   if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026', '1. 1. 2026'))
@@ -88,8 +94,8 @@ describe('preklady', () => {
     for (const [k, h] of L.sk) expect(text(h), k).not.toMatch(/[ěřůĚŘŮ]/)
     for (const [k, h] of L.en) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-Z]/u)
     for (const [k, h] of L.de) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-ZäöüßÄÖÜ]/u)
-    // V ruštine smie byť latinkou len meno zariadenia, súbor a značka jazyka.
-    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
+    // V ruštine smie byť latinkou len meno zariadenia alebo služby, súbor a značka jazyka.
+    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|Open-Meteo(\.com)?/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
   })
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
@@ -130,7 +136,7 @@ describe('preklady', () => {
   it('krátke miesta majú krátke texty', () => {
     /** Najviac znakov, ktoré sa na najužšom telefóne (360 px) zmestia do jedného riadku. */
     const miesta: readonly (readonly [number, (t: Texty) => readonly string[]])[] = [
-      [13, (t) => [t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.nastavenia]],
+      [13, (t) => [t.moduly.prehlad, t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.nastavenia]],
       // „Viac“ je na lište piate, navyše k štyrom častiam.
       [5, (t) => [t.moduly.viac]],
       [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.spolocne.vziatSpat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],
@@ -219,7 +225,7 @@ describe('nezlomiteľné medzery', () => {
     expect(vidno(t.sync.pozastavene('1:00'))).toContain('v~noci po 1:00')
     expect(vidno(t.nastavenia.naPlochuIphone[0]!)).toBe('Ťukni na „Zdieľať“ (štvorec so šípkou nahor). Ak ho nevidíš, najprv ťukni na tri bodky.')
     expect(t.rodina.kodDokument('X', 'Y')).toBe(sk.rodina.kodDokument('X', 'Y'))
-    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
+    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j], m15: PREHLAD[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
   })
 })
 

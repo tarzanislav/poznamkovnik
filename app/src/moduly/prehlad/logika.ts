@@ -3,7 +3,7 @@
 
 import { type Cas, casTerminu, type Datum, type IdClena, KRAJINY, type Krajina, oKolkoDni, pasmoZariadenia, type Pripomienka, type Sviatok, type Termin } from '@poznamkovnik/jadro'
 import { kedyPripomienky, skupina } from '../pripomienky/logika'
-import { jePripomienka, type Uloha } from '../pripomienky/ukony'
+import type { Uloha } from '../pripomienky/ukony'
 
 export const DNI_AGENDY = 7
 
@@ -15,6 +15,7 @@ export interface DenAgendy {
   readonly veci: readonly Uloha[]
 }
 
+const jePripomienka = (z: Uloha): z is Pripomienka => 'termin' in z
 const denVeci = (z: Uloha): Datum => (jePripomienka(z) ? kedyPripomienky(z).datum : z.do)
 /** Termín platí celý deň a je pred pripomienkami s hodinou. */
 const kedy = (z: Uloha): Cas => casTerminu(jePripomienka(z) ? kedyPripomienky(z) : { datum: z.do, cas: '00:00', pasmo: pasmoZariadenia() })
