@@ -17,6 +17,7 @@ export const ru: Texty = {
     zrusit: 'Отмена',
     hotovo: 'Готово',
     zavriet: 'Закрыть',
+    zavrietOznam: 'Закрыть сообщение',
     spat: 'Назад',
     vziatSpat: 'Вернуть',
     dalej: 'Продолжить',

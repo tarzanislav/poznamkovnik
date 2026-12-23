@@ -13,6 +13,7 @@ export const cs: Texty = {
     zrusit: 'Zrušit',
     hotovo: 'Hotovo',
     zavriet: 'Zavřít',
+    zavrietOznam: 'Zavřít oznámení',
     spat: 'Zpět',
     vziatSpat: 'Zpět',
     dalej: 'Pokračovat',

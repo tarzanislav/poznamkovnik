@@ -29,7 +29,7 @@
         }}>{t.akcia.text}</button
       >
     {/if}
-    <button class="zavri" aria-label={txt().spolocne.zavriet} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
+    <button class="zavri" aria-label={txt().spolocne.zavrietOznam} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
   </div>
 {/snippet}
 

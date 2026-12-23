@@ -264,7 +264,7 @@ class Zariadenie:
         self.s.get_by_role("menuitem", name=polozka).or_(self.s.get_by_role("menuitemradio", name=polozka)).or_(self.s.get_by_role("menuitemcheckbox", name=polozka)).first.click()
 
     def zavri_okno(self) -> None:
-        self.s.get_by_role("dialog").get_by_role("button", name="Zavrieť").click()
+        self.s.get_by_role("dialog").get_by_role("button", name="Zavrieť", exact=True).click()
         self.s.get_by_role("dialog").wait_for(state="detached")
 
     # ───────── Nákup ─────────
