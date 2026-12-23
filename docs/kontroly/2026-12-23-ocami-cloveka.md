@@ -75,7 +75,7 @@ Zoradené podľa toho, koho a ako často zabolia.
 
 1. **Zošit „Rodina“.** Je medzi štyrmi predvolenými a volá sa ako časť aplikácie, no poznámky v ňom nikto iný nevidí. Odporúčanie: novým ľuďom ho nezakladať, stačí Domov, Škola, Ja.
 2. **Dvakrát šesť čísel pri pripájaní.** Je to najdlhšia časť pridania člena. Chráni pred podvrhnutým zariadením, preto ostala.
-3. **Veľkosť písma v Nastaveniach** je až pod ôsmimi vzhľadmi. Staršiemu človeku by pomohla navrchu.
+3. **Veľkosť písma v Nastaveniach** bola až pod ôsmimi vzhľadmi. Koordinátor ju dal navrch, staršiemu človeku to pomôže.
 
 ## Neopravené a neoverené
 
