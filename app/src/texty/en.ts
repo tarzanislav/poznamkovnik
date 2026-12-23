@@ -48,6 +48,7 @@ export const en: Texty = {
     recepty: 'Recipes',
     rodina: 'Family',
     dni: 'Special days',
+    rozpocet: 'Budget',
     nastavenia: 'Settings',
     viac: 'More',
     caka: 'something is waiting',

@@ -47,6 +47,7 @@ export const sk = {
     recepty: 'Recepty',
     rodina: 'Rodina',
     dni: 'Dôležité dni',
+    rozpocet: 'Rozpočet',
     nastavenia: 'Nastavenia',
     /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */
     viac: 'Viac',

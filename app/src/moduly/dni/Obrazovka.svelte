@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Obrazovka jedného človeka alebo plánu: šípka späť, nadpis a obsah v stĺpci. -->
+<!-- Obrazovka jednej veci (človek, plán, kategória rozpočtu): šípka späť, nadpis a obsah v stĺpci. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { spat } from '../../lib/cesta.svelte'
@@ -7,14 +7,14 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
 
-  let { nadpis, podnadpis, menu, children }: { nadpis: string; podnadpis?: string; menu: readonly PolozkaMenu[]; children: Snippet } = $props()
+  let { nadpis, podnadpis, menu = [], dozadu = () => spat('dni'), children }: { nadpis: string; podnadpis?: string; menu?: readonly PolozkaMenu[]; dozadu?: () => void; children: Snippet } = $props()
 </script>
 
 <div class="posun">
   <header>
-    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('dni')}><Ikona meno="dozadu" /></button>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={dozadu}><Ikona meno="dozadu" /></button>
     <div class="nadpis"><h1>{nadpis}</h1>{#if podnadpis}<p class="male tlmene">{podnadpis}</p>{/if}</div>
-    <Menu popis={txt().spolocne.viac} polozky={menu} />
+    {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
   </header>
   {@render children()}
 </div>

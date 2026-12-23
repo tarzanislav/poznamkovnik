@@ -34,7 +34,9 @@ export interface Modul {
   readonly pokoj?: (casti: readonly string[]) => boolean
   /** Človek si ho smie vypnúť v Nastaveniach; zmizne z lišty, údaje ostanú. */
   readonly daSaVypnut?: true
-  /** Pracuje len so súkromnými údajmi, preto na spoločnom zariadení rodiny nie je. */
+  /** Dieťa v rodine ho nemá. */
+  readonly nieDetom?: true
+  /** Pracuje s údajmi, ktoré nemá vidieť každý, preto na spoločnom zariadení rodiny nie je. */
   readonly lenSukromne?: true
 }
 
@@ -56,6 +58,7 @@ export const MODULY: readonly Modul[] = [
   { id: 'prehlad', nazov: (t) => t.moduly.prehlad, ikona: 'prehlad', nacitaj: () => import('./prehlad/nacitaj').then((m) => m.nacitaj()), zapis: () => true, pokoj: () => true },
   { id: 'recepty', nazov: (t) => t.moduly.recepty, ikona: 'recepty', nacitaj: () => import('./recepty/nacitaj').then((m) => m.nacitaj()), zapis: () => false, celaObrazovka: (casti) => casti[1] === 'varit', pokoj: (casti) => casti[0] !== 'novy' && casti[1] === undefined || casti[0] === 'jedalnicek', daSaVypnut: true },
   { id: 'dni', nazov: (t) => t.moduly.dni, ikona: 'darcek', nacitaj: () => import('./dni/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true },
+  { id: 'rozpocet', nazov: (t) => t.moduly.rozpocet, ikona: 'rozpocet', nacitaj: () => import('./rozpocet/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true, nieDetom: true },
   { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', nacitaj: () => import('./nastavenia/Obrazovky.svelte').then((m) => m.default), zapis: () => false, pokoj: (casti) => casti[0] !== 'napis' },
 ]
 

@@ -50,6 +50,7 @@ export const ru: Texty = {
     recepty: 'Рецепты',
     rodina: 'Семья',
     dni: 'Важные дни',
+    rozpocet: 'Бюджет',
     nastavenia: 'Настройки',
     viac: 'Ещё',
     caka: 'что-то ждёт',

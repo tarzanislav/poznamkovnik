@@ -85,6 +85,14 @@ export function menoMesiaca(mesiac: number, t: Jazyk, kratko = false): string {
   return f.format(Date.UTC(2026, mesiac - 1, 15)).replace(/\.$/, '')
 }
 
+/** „december 2026“; `datum` je ľubovoľný deň toho mesiaca. */
+export function mesiacSRokom(datum: string, t: Jazyk): string {
+  const kluc = `${t.kod}|mesiac a rok`
+  let f = dlhe.get(kluc)
+  if (!f) dlhe.set(kluc, (f = new Intl.DateTimeFormat(t.kod, { timeZone: 'UTC', month: 'long', year: 'numeric' })))
+  return f.format(new Date(`${datum}T00:00:00Z`))
+}
+
 /** Dnešný dátum do názvu súboru, „2026-12-23“; podľa hodín zariadenia, nie UTC. */
 export function denSuboru(d: Date): string {
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')

@@ -24,7 +24,8 @@ export function sledujListu(): { readonly moduly: readonly Modul[]; readonly por
   const ulozene = sleduj(() => jadro().nastavenia.zariadenie<readonly string[] | null>(KLUC_LISTY, null))
   const ucet = sleduj(() => jadro().nastavenia.ucet)
   // Kto si poradie nezvolil, má Prehľad navrchu, len keď sa ním aplikácia otvára; inak nič nezmení miesto.
-  const mozne = MODULY.filter((m) => !m.lenSukromne || !jeSpolocne())
+  const ja = sleduj(() => jadro().rodina.ja)
+  const mozne = $derived(MODULY.filter((m) => (!m.lenSukromne || !jeSpolocne()) && (!m.nieDetom || ja.hodnota?.rola !== 'dieta' || ja.hodnota.odobrany !== undefined)))
   const vsetky = $derived(zoradModuly(mozne, ulozene.hodnota ?? (start.prehladom ? ['prehlad'] : [])))
   return {
     get moduly() {
