@@ -22,6 +22,12 @@ const PRIKAZY: &[&str] = &[
     "aktualizacia_nainstaluj",
     "aktualizacia_vysledok",
     "aktualizacia_povolenie",
+    "budiky_stav",
+    "budiky_povolenie",
+    "budiky_nastavenia",
+    "budiky_naplanuj",
+    "budiky_zaznelo",
+    "budiky_zmaz",
 ];
 
 fn main() {

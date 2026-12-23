@@ -9,6 +9,15 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Aktualizácia mimo Google Play; každú inštaláciu potvrdzuje človek v okne systému. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Pripomienky pri zavretej aplikácii (0009 B3). Na upozornenia sa systém opýta až ťuknutím pri prvej pripomienke. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Budík v presnom čase; Android 12 má na to iné povolenie než novšie. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <!-- Reštart telefónu budíky zruší, po ňom treba naplánovať najbližší. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-feature
         android:name="android.hardware.camera.any"
@@ -51,6 +60,21 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Budíky pripomienok. Zvonku ho smie zavolať len systém. -->
+        <receiver
+            android:name=".BudikyPrijimac"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+                <action android:name="android.app.action.APP_BLOCK_STATE_CHANGED" />
+                <action android:name="android.app.action.NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

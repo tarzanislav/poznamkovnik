@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vyrobil src-tauri/nastroje/ikona.py z app/zostavenie/ikona-android.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="46"
+    android:viewportHeight="46">
+    <group android:translateX="-31" android:translateY="-31">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M39 33h30a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H39a6 6 0 0 1-6-6V39a6 6 0 0 1 6-6Zm23.200 11.800L51.600 57.700l-5.400-5.700a2.600 2.600 0 0 0-3.800 3.600l7.400 7.800a2.600 2.600 0 0 0 3.900-.1L66.200 48.100a2.600 2.600 0 0 0-4-3.300Z" />
+    </group>
+</vector>
