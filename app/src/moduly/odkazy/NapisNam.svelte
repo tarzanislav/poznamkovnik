@@ -133,6 +133,7 @@
   }
   .text {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     flex: 1;
     gap: 4px;
     min-width: 0;
@@ -144,6 +145,7 @@
   }
   .odpoved {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     margin-top: 8px;
     padding: 10px 14px;

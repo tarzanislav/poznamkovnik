@@ -135,7 +135,7 @@
     </form>
   {:else if parovanie}
     {#key parovanie}
-      <Parovanie {parovanie} {ucel} kMomuUctu navod={kto === 'moje' ? txt().pripojenie.ukazZariadenie : kto === 'spolocne' ? txt().pripojenie.ukazSpolocne : txt().pripojenie.ukazClena} znova={() => (krok === 'ukaz' ? zacni('ukaz') : ((parovanie = undefined), (krok = 'snimaj')))} koniec={() => hotovo(vysledok)} />
+      <Parovanie {parovanie} {ucel} kMomuUctu nadpis={len ? 'h3' : 'h2'} navod={kto === 'moje' ? txt().pripojenie.ukazZariadenie : kto === 'spolocne' ? txt().pripojenie.ukazSpolocne : txt().pripojenie.ukazClena} znova={() => (krok === 'ukaz' ? zacni('ukaz') : ((parovanie = undefined), (krok = 'snimaj')))} koniec={() => hotovo(vysledok)} />
     {/key}
   {:else if krok === 'snimaj'}
     <Skener nacitane={(text) => zacni('snimaj', text)} />
@@ -175,7 +175,14 @@
     flex: 1;
     flex-direction: column;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  /* Najdlhšie názvy (ruština) sa pri dvojnásobnom písme zmestia celé. */
+  .text b {
+    font-size: min(1em, 6.2vw);
+  }
+  .text .male {
+    font-size: min(var(--p-2), 8vw);
   }
   .ikona {
     display: grid;

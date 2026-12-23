@@ -83,7 +83,7 @@
   .nazov {
     font-weight: 620;
     line-height: 1.3;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   @media (min-width: 900px) {
     .kos {

@@ -96,6 +96,7 @@
 <style>
   .chyba {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-4);
     justify-items: start;
     padding-bottom: var(--m-3);
