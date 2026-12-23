@@ -298,7 +298,7 @@ describe('suroviny do nákupu', () => {
       'Múka | 500 g', 'Mlieko | 750 ml', 'Vajcia | 5', 'Olej | 3 lyžice + 1 lyžička', 'Soľ',
     ])
     expect(strucne(spocitaj(recept('a', '600 g múky', 2)))).toEqual(['Múka | 1.2 kg'])
-    expect(strucne(spocitaj(recept('a', '800 g ryže\n1 l vody\n30 g masla\n3 vajcia', 7 / 6)))).toEqual(['Ryža | 940 g', 'Voda | 1.17 l', 'Maslo | 35 g', 'Vajcia | 4'])
+    expect(strucne(spocitaj(recept('a', '800 g ryže\n1 l mlieka\n100 ml vody\n30 g masla\n3 vajcia', 7 / 6)))).toEqual(['Ryža | 940 g', 'Mlieko | 1.17 l', 'Maslo | 35 g', 'Vajcia | 4'])
     expect(strucne(spocitaj(recept('a', '1/2 cibule\n2 - 3 papriky\n200 g cibule')))).toEqual(['Cibuľa | 1', 'Cibuľa | 200 g', 'Paprika | 3'])
     expect(strucne(spocitaj(recept('a', 'soľ, čierne korenie, rasca')))).toEqual(['Soľ', 'Čierne korenie', 'Rasca'])
   })

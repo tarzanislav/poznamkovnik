@@ -8,9 +8,13 @@ import { normalizuj } from '../src/lib/text'
 import { najdiHeslo } from '../src/moduly/nakupy/slovnik'
 import { useky } from '../src/moduly/recepty/cas'
 import { jazykTextu, vyberHlas } from '../src/moduly/recepty/hlas'
+import { scitajSuroviny } from '../src/moduly/recepty/nakup'
 import { surovinyKroku } from '../src/moduly/recepty/krok'
 import { maStitok, novyZoZbierky, type ReceptZbierky, STITKY, type UdajeReceptu, type ZnenieReceptu, zlozZbierku } from '../src/moduly/recepty/zbierka'
+import { cs } from '../src/texty/recepty/cs'
+import { sk } from '../src/texty/recepty/sk'
 
+const T = { sk, cs }
 const udaje = surove as Record<string, UdajeReceptu>
 const ZNENIA: Readonly<Record<'sk' | 'cs', Record<string, ZnenieReceptu>>> = { sk: skZnenie, cs: csZnenie }
 const zbierka = { sk: zlozZbierku(udaje, ZNENIA.sk, 'zdroj'), cs: zlozZbierku(udaje, ZNENIA.cs, 'zdroj') }
@@ -90,6 +94,12 @@ describe('zbierka receptov', () => {
     expect(chyby((r) => kroky(r).filter((k) => !/^\p{Lu}.*\.$/u.test(k) || /!| {2}|"|'/.test(k) || k.length > 260))).toEqual([])
     // Česká veta v slovenskom znení a naopak.
     expect(chyby((r, j) => (j === 'sk' ? /[řěů]/ : /[ľĺŕäô]/).exec(cele(r)) ?? [])).toEqual([])
+  })
+  it('na nákupný zoznam idú názvy tak, ako sa volajú v obchode, a voda nie', () => {
+    const mena = (j: 'sk' | 'cs') => [...new Set(scitajSuroviny(zbierka[j].map((r) => ({ id: r.id, suroviny: r.suroviny, krat: 1 })), j, T[j].jednotky, 'sk-SK').map((v) => v.nazov))].sort((a, b) => a.localeCompare(b, 'sk'))
+    const druhyPad = /(?:ého|ieho|ých|ích|(?<!ol)ej|ov|iek|ien|ů|ku|mu|[cč]e)(?= |$)|^(?:vod|celé)/iu
+    expect(mena('sk').filter((x) => druhyPad.test(x))).toEqual(['Celé čierne korenie', 'Polievkové rezance'])
+    expect(mena('cs').filter((x) => druhyPad.test(x))).toEqual(['Hořčice', 'Mletá skořice', 'Vejce'].sort((a, b) => a.localeCompare(b, 'sk')))
   })
   it('kópia je celý vlastný recept so zdrojom a licenciou', () => {
     const n = novyZoZbierky(zbierka.sk[0]!)

@@ -49,6 +49,7 @@
 | jedálniček | jídelníček | meal plan | Essensplan | меню |
 | **Varíme** (recept krok po kroku) | Vaříme | Cook | Kochen | Готовим |
 | časovač | časovač | timer | Timer | таймер |
+| zbierka (hotových receptov) | sbírka | – | – | – |
 | pripnúť (poznámku) | připnout | pin | anheften | закрепить |
 | obec (pri počasí) | obec | town | Ort | населённый пункт |
 | lišta (dole na telefóne) | lišta | bar | Leiste | панель |
@@ -89,4 +90,4 @@ Texty sú skontrolované, ale v týchto miestach rozhodne až človek, pre ktor�
 - **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode · „Deadlines“ pre veci s koncom platnosti (pas, poistka) · „I’ll do it“ ako tlačidlo · „No longer with us“ a „Day of remembrance“ pri človeku, ktorý už nežije · „Ingredients to the shopping list“ ako tlačidlo · „sorts itself out“ pri vloženom recepte
 - **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“ · „heiter“ pri počasí · „kein freier Tag“ pri štátnom sviatku, keď sa pracuje · „die Wecker streichen“ (telefón šetrí batériu) · „Nicht mehr unter uns“ a „Gedenktag“ · „überreicht“ pri darčeku · „Meiner“ pri vlastnom jedálničku · „Nachmittags“ pre olovrant
 - **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“ · „Страстная пятница“, „Духов день“ a „Вознесение Девы Марии“ pri sviatkoch · „принудительно остановить“ (nastavenia telefónu) · „Уже нет с нами“ a „День памяти“ · vzťahy pri zápise jedným riadkom („сестра“, „коллега“…) · „Продукты“ pre suroviny · „Меню“ pre jedálniček · „Продукты в покупки“
-- **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav) · „Svátek: Vlasta“ pri meninách vedľa štátnych sviatkov · „Svačina dopoledne“ a „Svačina odpoledne“ · „PL“ a „ČL“ pri lyžiciach
+- **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav) · „Svátek: Vlasta“ pri meninách vedľa štátnych sviatkov · „Svačina dopoledne“ a „Svačina odpoledne“ · „PL“ a „ČL“ pri lyžiciach · znenie receptov v `obsah/recepty/cs.json`
