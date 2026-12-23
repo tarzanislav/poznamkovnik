@@ -396,9 +396,18 @@ def skuska_c(s: Skuska) -> None:
     r = mama.priestory()["rodina"]
     riadky = server("sql", r, "SELECT hex(dok) d, hex(data) x FROM zmeny_1")
     s.over(len(riadky) >= 2, "na serveri je poznámka dospelých v ich vlastnom rade")
-    prislo = b"\n".join(x[2] for x in dcera.ramce)
-    spolocne = server("sql", r, "SELECT hex(dok) d FROM zmeny_0")
-    s.over(len(spolocne) > 3 and all(bytes.fromhex(x["d"]) in prislo for x in spolocne), "kontrola merania: zo spoločného radu dcére prišlo všetko")
+    # Čo je na serveri, môže byť k dcére ešte na ceste; keď to nepríde vôbec, výpis povie, čo chýba.
+    koniec = time.monotonic() + 10
+    while True:
+        spolocne = server("sql", r, "SELECT por, hex(dok) d FROM zmeny_0 ORDER BY por")
+        dcera.s.wait_for_timeout(50)
+        prislo = b"\n".join(x[2] for x in dcera.ramce)
+        chyba = [x["por"] for x in spolocne if bytes.fromhex(x["d"]) not in prislo]
+        if (len(spolocne) > 3 and not chyba) or time.monotonic() > koniec:
+            break
+        print(f"  · v spoločnom rade je {len(spolocne)} zmien, k dcére zatiaľ neprišli {chyba}", flush=True)
+        dcera.s.wait_for_timeout(500)
+    s.over(len(spolocne) > 3 and not chyba, f"kontrola merania: zo spoločného radu dcére prišlo všetko (zmien {len(spolocne)}, chýbajú {chyba})")
     s.over(not any(bytes.fromhex(x["d"]) in prislo or bytes.fromhex(x["x"])[40:] in prislo for x in riadky), "dcéra z radu dospelých nedostala zo siete nič, ani Id dokumentu")
     miestne = json.dumps([dcera.databaza(o) for o in ("dokumenty", "snimky", "zmeny", "odlozene", "clenstvo", "priestory")])
     s.over(not any(x["d"].lower() in miestne for x in riadky) and "TAJNE" not in miestne, "ani v úložisku dcérinho zariadenia po nej nie je stopa")
