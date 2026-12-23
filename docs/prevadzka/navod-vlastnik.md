@@ -8,7 +8,7 @@ Overené podľa dokumentácie Cloudflare a GitHubu 22. 12. 2026. Spolu asi 45 mi
 2. **Nikde nezadávajte platobnú kartu.** Ak ju stránka žiada, ste na zlom mieste; vráťte sa späť.
 3. Ak niečo vyzerá inak než tu, nič nepotvrdzujte a pošlite obrázok obrazovky (bez kľúča).
 
-Pomocníkovi na konci napíšete jedinú vec: **podadresu** z časti A, krok 2. Tá nie je tajná.
+Pomocníkovi na konci napíšete jedinú vec: **podadresu** z časti A, krok 2. Tá nie je tajná. Do aplikácie ju doplní až po skúške zámku (časť G).
 
 ## A. Druhý bezplatný účet Cloudflare (asi 10 minút)
 
@@ -121,11 +121,24 @@ Ak je tam ❌ pri „jurisdikcii EÚ“, nič sa nestalo, len treba upraviť ná
 2. Schvaľovateľom nech je účet, ku ktorému pomocníci nemajú prístup: človek z rodiny, ktorému veríte, s vlastným účtom na GitHube. **Settings** → **Collaborators** → **Add people** a potom v prostredí `release` v **Required reviewers** vymeňte seba za neho.
 3. Skúšku zámku zopakujte. Nový kľúč (časť C) vložte, až keď prejde.
 
-## G. Ako bude vyzerať bežné vydanie
+## G. Prvé ostré vydanie (asi 15 minút)
+
+Robí sa raz a spúšťate ho ručne. Začnite, až keď prešla skúška zámku (časť F, krok 4) a na skúšobnej stránke boli samé ✅.
+
+1. Napíšte pomocníkovi: „Skúška zámku prešla, doplň skutočné adresy.“ Pripraví žiadosť, v ktorej sa menia len adresy; číslo verzie ostáva `0.1.0`. **Skôr tam adresy byť nemajú.**
+2. Žiadosť zlúčte (**Merge pull request**, len ak je pri nej zelená značka). Beh **Nasadenie** sa spustí sám a napíše, že sa nič nenasadí a prvé vydanie sa spúšťa ručne. Je to správne.
+3. **Actions** → **Nasadenie** → **Run workflow**. **Branch** nechajte `main`, pri **Čo nasadiť** vyberte `vydanie` a potvrďte **Run workflow**.
+4. Keď beh čaká (**Waiting**), prečítajte si súhrn. Napíše „neviem povedať, či sa zmenil spôsob nasadenia“. Pri prvom vydaní je to správne, ešte nie je s čím porovnať.
+5. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia.
+6. Zelený beh má v súhrne „Hotovo“ a adresu aplikácie. Otvorte ju a prejdite [skúšku pre vlastníka](skuska-vlastnik.md), na iPhone aj [skúšku iPhonu](skuska-iphone.md). Rodine adresu pošlite, až keď obe prejdú.
+
+Keď beh skončí červeno, nič sa nikomu nestalo, aplikáciu ešte nikto nemá. Pošlite pomocníkovi obrázok chyby.
+
+## H. Ako bude vyzerať bežné vydanie
 
 1. Pomocník pripraví žiadosť, v ktorej je vyššie číslo verzie. Vy ju zlúčite.
 2. Beh **Nasadenie** pripraví všetko sám a počká na vás.
-3. V súhrne behu si prečítate, čo sa mení. Prvá veta musí byť „Spôsob kontroly, zostavenia a nasadenia sa … nemení“. **Keď sa začína slovom „Pozor“,** postupujte podľa [„Keď súhrn varuje“](vydanie.md#keď-súhrn-varuje). Ak ste nič nečakali, neschvaľujte.
+3. V súhrne behu si prečítate, čo sa mení. Prvá veta musí byť „Spôsob kontroly, zostavenia a nasadenia sa … nemení“. **Keď sa začína slovom „Pozor“,** postupujte podľa [„Keď súhrn varuje“](vydanie.md#keď-súhrn-varuje). Ak ste nič nečakali, neschvaľujte. Potom urobte [nezávislú kontrolu](vydanie.md#nezávislá-kontrola-pri-každom-vydaní), trvá pol minúty.
 4. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia.
 5. Aplikácia pre Android má vlastný beh **Android (ostré vydanie)** a schvaľuje sa rovnako, až po webe, v prostredí `release-android`. Najprv treba [podpisový kľúč](android-kluc.md).
 

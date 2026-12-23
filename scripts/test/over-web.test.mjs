@@ -11,10 +11,16 @@ import { overWeb } from '../nasadenie.mjs'
 const upratat = []
 afterEach(() => upratat.splice(0).forEach((f) => f()))
 const STRANKA = '<!doctype html><html><head><meta charset="utf-8" /></head><script src="/assets/app-1.js"></script></html>'
+const HLAVICKY = `/*
+  Content-Security-Policy: default-src 'none'; connect-src 'self' https://s.example wss://s.example
+  X-Frame-Options: DENY
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+`
 function zostava(navyse = {}) {
   const kde = mkdtempSync(join(tmpdir(), 'web-'))
   upratat.push(() => rmSync(kde, { recursive: true }))
-  const subory = { 'index.html': STRANKA, 'assets/app-1.js': 'kód', 'assets/text-cyrillic-1.woff2': 'азбука', 'zachrana.js': 'záchrana', 'verzia.json': '{"verzia":"0.2.0"}', _headers: '/*', ...navyse }
+  const subory = { 'index.html': STRANKA, 'assets/app-1.js': 'kód', 'assets/text-cyrillic-1.woff2': 'азбука', 'zachrana.js': 'záchrana', 'verzia.json': '{"verzia":"0.2.0"}', _headers: HLAVICKY, ...navyse }
   mkdirSync(join(kde, 'assets'))
   for (const [c, t] of Object.entries(subory)) writeFileSync(join(kde, c), t)
   oznacStranku(join(kde, 'index.html'))
@@ -22,11 +28,13 @@ function zostava(navyse = {}) {
   return kde
 }
 /** Server, ktorý podáva zostavu; `zmen` vráti iný obsah danej cesty. */
-async function podaj(kde, zmen = () => undefined) {
+async function podaj(kde, zmen = () => undefined, hlavicky = { 'content-security-policy': "default-src 'none'; connect-src 'self' https://s.example wss://s.example", 'x-frame-options': 'DENY' }) {
   const pocty = {}
   const server = createServer((p, o) => {
     pocty[p.url] = (pocty[p.url] ?? 0) + 1
     const iny = zmen(p.url, pocty[p.url])
+    for (const [k, h] of Object.entries(hlavicky)) o.setHeader(k, h)
+    if (p.url.startsWith('/assets/')) o.setHeader('cache-control', 'public, max-age=31536000, immutable')
     if (iny === 404) return void o.writeHead(404).end()
     try {
       o.end(iny ?? readFileSync(join(kde, p.url === '/' ? 'index.html' : p.url)))
@@ -58,6 +66,23 @@ it.each([
   const kde = zostava()
   const { adresa } = await podaj(kde, (c) => (c === cesta ? obsah : undefined))
   await expect(overWeb(adresa, kde, RYCHLO)).rejects.toThrow(`: ${cesta} (`)
+})
+
+// Posledná kontrola, V3: bez ochranných hlavičiek ostal beh zelený.
+it.each([
+  ['nie sú žiadne', {}, 'hlavička content-security-policy chýba'],
+  ['pravidlá sú voľnejšie', { 'content-security-policy': "default-src *", 'x-frame-options': 'DENY' }, 'hlavička content-security-policy je iná'],
+  ['jedna chýba', { 'content-security-policy': "default-src 'none'; connect-src 'self' https://s.example wss://s.example" }, 'hlavička x-frame-options chýba'],
+])('zlyhá, keď ochranné hlavičky nesedia: %s', async (_, hlavicky, preco) => {
+  const kde = zostava()
+  const { adresa } = await podaj(kde, undefined, hlavicky)
+  await expect(overWeb(adresa, kde, RYCHLO)).rejects.toThrow(preco)
+})
+
+it('zostavu bez ochranných hlavičiek odmietne', async () => {
+  const kde = zostava({ _headers: '/*\n  X-Frame-Options: DENY\n' })
+  const { adresa } = await podaj(kde)
+  await expect(overWeb(adresa, kde, RYCHLO)).rejects.toThrow('V zostave chýba ochranná hlavička')
 })
 
 it('počká, kým sa nová zostava rozíde po serveroch, a znova pýta len to, čo nesedelo', async () => {

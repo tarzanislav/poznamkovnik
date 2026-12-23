@@ -57,6 +57,7 @@ Pomocníci pracujú na GitHube pod účtom vlastníka, preto ich pravidlá vetie
 2. Zlúčenie, ktoré zvýšilo číslo verzie, spustí zostavu **bez tajomstiev**. Zostavu si úloha nasadenia len prevezme a overí jej kontrolné súčty.
 3. Úloha `nasad` čaká v prostredí `release`, kým vlastník neklikne „Approve and deploy“. Dovtedy sa nič nenasadí.
 4. `nasad` nespúšťa kód projektu a inštaluje jediný balík: nástroj Cloudflare podľa zámku (`packages/nasadenie`). Postupne nasadí `poznamkovnik-sync-skuska` a overí ho, potom `poznamkovnik-sync`, `poznamkovnik-app` a `poznamkovnik`. Server tak pozná nový protokol skôr než klient (0002 §7).
+   Po každom kroku sa overí, že odpovedá práve táto zostava: server povie na adrese `/verzia` commit, z ktorého vznikol, a pri webe sedí každý súbor aj ochranné hlavičky.
 5. Pri každom nasadení dostane vlastník súhrn, čo sa mení a či sa oproti poslednému schválenému nasadeniu zmenil spôsob kontroly, zostavenia alebo nasadenia (`docs/prevadzka/kontroly.md`). Čo sa zistiť nedá, hlási sa ako zmena.
 6. Neskôr, s Windows a Androidom: podpis inštalátora a APK, vydanie na GitHube zverejnené naraz aj s `verzia.json`.
 

@@ -16,6 +16,12 @@ export { Priestor, Schranka }
 /** Aplikácia vo Windows a Androide (docs/nemenne-hodnoty.md). */
 const POVOD_OBALU = 'https://tauri.localhost'
 const ID = /^[0-9a-f]{32}$/
+/**
+ * Commit, z ktorého sa server zostavil; dopĺňa ho workflow Nasadenie cez `--define`. Podľa neho sa po nasadení overí, že
+ * odpovedá naozaj nová verzia. V miestnej zostave chýba.
+ */
+declare const __ZOSTAVA__: string | undefined
+const ZOSTAVA = typeof __ZOSTAVA__ === 'string' ? __ZOSTAVA__ : 'miestna'
 const tempo = new Tempo(300)
 
 const HTTP_ZALOHY: Readonly<Record<OdpovedZalohy, number>> = {
@@ -37,6 +43,11 @@ export default {
     if (!tempo.smie(adresa, cas)) {
       if (cesta === CESTY.priestor && spojenie) return odmietnuteSpojenie('pomalsie', cas + 60_000)
       return odpoved(povod, 429, { 'retry-after': '60' })
+    }
+    // Bez dotyku objektu, bez zápisu a bez údajov o ľuďoch.
+    if (url.pathname === '/verzia') {
+      if (request.method !== 'GET') return odpoved(povod, 405)
+      return odpoved(povod, 200, { 'content-type': 'application/json' }, JSON.stringify({ zostava: ZOSTAVA }))
     }
     try {
       if (cesta === CESTY.priestor && ID.test(id)) {

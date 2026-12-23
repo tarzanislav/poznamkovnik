@@ -188,7 +188,7 @@ Vo vlne 1 server snapshoty nemá. Hodnota 2 v poli `druh`, správy `snimka`, `da
 
 | Časť | Čo robí |
 | --- | --- |
-| Worker `poznamkovnik-sync` (adresa synchronizácie, 0004) | `/s/<priestor>` → `Priestor`; `/k/<id>` → `Schranka`; `/p/<priestor>/<id>` → prílohy; `/o/<úkon>` → odkazy autorovi (0005). Väzby: `PRIESTOR`, `SCHRANKA`; voliteľne R2 pod menom **`SUBORY`** (nie `PRILOHY` – to je premenná prepínača). Chybnú požiadavku odmietne skôr, než sa dotkne objektu. |
+| Worker `poznamkovnik-sync` (adresa synchronizácie, 0004) | `/s/<priestor>` → `Priestor`; `/k/<id>` → `Schranka`; `/p/<priestor>/<id>` → prílohy; `/o/<úkon>` → odkazy autorovi (0005); `/verzia` → commit, z ktorého sa server zostavil (nič iné; overuje ním nasadenie, 0004). Väzby: `PRIESTOR`, `SCHRANKA`; voliteľne R2 pod menom **`SUBORY`** (nie `PRILOHY` – to je premenná prepínača). Chybnú požiadavku odmietne skôr, než sa dotkne objektu. |
 | Durable Object `Priestor` | jeden na priestor: rady obálok, reťaz členstva, kľúče, náhrobky; spojenia cez Hibernation API |
 | Durable Object `Schranka` | jeden na párovanie alebo záchrannú zálohu (`/k/z:<id>`, HTTP `GET` a `PUT`); objekt s menom `brana` drží počítadlá, objekt `odkazy` odkazy autorovi (0005) |
 | R2 `poznamkovnik-prilohy` (`eu`) | zašifrované prílohy; **voliteľné** (§8.4); bucket sa zakladá ručne vopred |

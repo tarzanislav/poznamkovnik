@@ -181,6 +181,18 @@ describe('vstup Workera', () => {
     expect((await server.stav()).instancie).toBe(pred)
   })
 
+  it('/verzia povie len commit zostavy, len povolenému pôvodu a bez dotyku objektu', async () => {
+    const pred = (await server.stav()).instancie
+    const o = await fetch(`${url}/verzia`, { headers: { origin: 'https://tauri.localhost' } })
+    expect(o.status).toBe(200)
+    // Skutočný commit dopĺňa workflow Nasadenie, ktorý ho potom aj porovná.
+    expect(await o.json()).toEqual({ zostava: 'miestna' })
+    expect(await stav('/verzia', { headers: { origin: 'https://zly.example' } })).toBe(403)
+    expect(await stav('/verzia', { method: 'POST' })).toBe(405)
+    expect(await stav('/verzia/viac')).toBe(404)
+    expect((await server.stav()).instancie).toBe(pred)
+  })
+
   it('V3 prílohy server neprijíma, ani malú', async () => {
     const posli = (velkost: number) => stav(`/p/${nahodneId()}/${nahodneId()}`, { method: 'PUT', body: new Uint8Array(velkost) })
     expect(await posli(10)).toBe(403)
