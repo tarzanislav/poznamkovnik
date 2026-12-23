@@ -220,7 +220,21 @@ class Zariadenie:
         """Názvy poznámok na obrazovke."""
         if "#/poznamky" not in self.s.url and "#/" in self.s.url:
             self.chod("poznamky")
+        self.cely_zoznam(".poznamky section.zoznam")
         return self.s.locator(".poznamky section.zoznam .harok li .nazov").all_inner_texts()
+
+    def cely_zoznam(self, kde: str) -> None:
+        """Dlhý zoznam sa dopĺňa pri posúvaní; človek by šiel na koniec tiež posúvaním."""
+        self.s.evaluate(
+            """async (kde) => {
+              const posun = document.querySelector(`${kde} .posun`)
+              if (!posun) return
+              const predtym = posun.scrollTop
+              for (let e; (e = posun.querySelector('.este')); ) { e.scrollIntoView(); await new Promise((s) => setTimeout(s, 20)) }
+              posun.scrollTop = predtym
+            }""",
+            kde,
+        )
 
     def ma_poznamku(self, nazov: str, cas: float = 30) -> None:
         cakaj(lambda: any(nazov in p for p in self.poznamky()), f"{self.meno}: poznámka „{nazov}“ v zozname", cas)
@@ -250,7 +264,7 @@ class Zariadenie:
         self.s.get_by_role("menuitem", name=polozka).or_(self.s.get_by_role("menuitemradio", name=polozka)).or_(self.s.get_by_role("menuitemcheckbox", name=polozka)).first.click()
 
     def zavri_okno(self) -> None:
-        self.s.get_by_role("dialog").get_by_role("button", name="Zavrieť").click()
+        self.s.get_by_role("dialog").get_by_role("button", name="Zavrieť", exact=True).click()
         self.s.get_by_role("dialog").wait_for(state="detached")
 
     # ───────── Nákup ─────────
@@ -265,6 +279,7 @@ class Zariadenie:
         return {n: k for n, k in self.vsetky_veci()}
 
     def vsetky_veci(self) -> list[tuple[str, bool]]:
+        self.cely_zoznam("#obsah")
         return [tuple(x) for x in self.s.evaluate(
             "[...document.querySelectorAll('.vec')].map(v => [v.querySelector('.nazov').textContent, v.querySelector('[role=checkbox]').getAttribute('aria-checked') === 'true'])"
         )]
@@ -317,8 +332,8 @@ class Zariadenie:
 
     # ───────── Kontrola vnútra ─────────
 
-    def vsetko_odoslane(self, cas: float = 40) -> None:
-        """Podľa toho, čo aplikácia sama hovorí človeku."""
+    def vsetko_odoslane(self, cas: float = 75) -> None:
+        """Podľa toho, čo aplikácia sama hovorí človeku. Poznámka jediného pripojeného zariadenia čaká na dávku až 45 s (0006)."""
         cakaj(lambda: self.s.get_by_text("Všetko odoslané").count() > 0 or self.s.get_by_label(re.compile("Všetko odoslané")).count() > 0, f"{self.meno}: „Všetko odoslané“", cas)
 
     def databaza(self, obchod: str) -> list:

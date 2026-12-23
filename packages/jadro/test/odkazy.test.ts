@@ -244,6 +244,8 @@ describe('odkazy autorovi', () => {
     expect(siet.pocet('Mama', 'odkaz')).toBe(pokusov)
     expect(moje(z).filter((x) => x.odoslane === undefined).map((x) => x.text)).toEqual(['štvrtý'])
     await server.sqlSchranky('odkazy', "DELETE FROM odkazy WHERE data = x'00'")
+    // Zapamätaný súčet plnej schránky ruší server sám, keď maže; tu sme mazali jemu za chrbtom.
+    await server.sqlSchranky('odkazy', "DELETE FROM pocitadla WHERE k = 'odkazy_plno'")
     await server.prerusSchranku('odkazy')
     await posun(7 * HODINA)
     z.jadro.synchronizacia.teraz()

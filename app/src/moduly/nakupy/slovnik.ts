@@ -20,35 +20,45 @@ interface Heslo extends Readonly<Record<Jazyk, string>> {
   readonly tvary: Readonly<Record<Jazyk, ReadonlySet<string>>>
 }
 
-/** Každý známy tvar (bez diakritiky) → heslo. V jednej rodine sa píše aj viacerými jazykmi, preto sú všetky spolu. */
-const TVARY = new Map<string, Heslo>()
-const HESLA: Heslo[] = []
-
-for (const [oddelenie, riadky] of Object.entries(udaje)) {
-  if (!jeOddelenie(oddelenie)) continue
-  for (const riadok of riadky as string[][]) {
-    const stlpce = riadok.map((s) => s.split('|'))
-    const holy = stlpce.map((s) => new Set(s.map(normalizuj)))
-    // Slovenské a české iné tvary sú spolu v prvom stĺpci.
-    const [skcs = new Set<string>(), cs = new Set<string>(), en = cs, de = cs, ru = cs] = holy
-    const spolu = new Set([...skcs, ...cs])
-    HESLA.push({
-      oddelenie,
-      ...(Object.fromEntries(JAZYKY.map((j, i) => [j, stlpce[i]?.[0] ?? ''])) as Record<Jazyk, string>),
-      tvary: { sk: spolu, cs: spolu, en, de, ru },
-    })
-  }
+interface Slovnik {
+  readonly hesla: readonly Heslo[]
+  /** Každý známy tvar (bez diakritiky) → heslo. V jednej rodine sa píše aj viacerými jazykmi, preto sú všetky spolu. */
+  readonly tvary: ReadonlyMap<string, Heslo>
+  /** Nemčina píše spojenia dokopy a podstatné je posledné slovo: Vollkornbrot je Brot. Najprv najdlhšie. */
+  readonly nemeckeKoncovky: readonly (readonly [string, Heslo])[]
 }
-// Rovnako napísané slovo môže v dvoch jazykoch znamenať iné; prednosť má poradie jazykov.
-for (const j of JAZYKY) for (const h of HESLA) for (const t of h.tvary[j]) if (!TVARY.has(t)) TVARY.set(t, h)
 
-/** Nemčina píše spojenia dokopy a podstatné je posledné slovo: Vollkornbrot je Brot. Najprv najdlhšie. */
-const NEMECKE_KONCOVKY = HESLA.flatMap((h) => [...h.tvary.de].filter((t) => t.length >= 4 && !t.includes(' ')).map((t) => [t, h] as const)).sort(
-  ([a], [b]) => b.length - a.length,
-)
+let pripraveny: Slovnik | undefined
+/** Pripraví sa až pri prvom použití, aby nezdržal otvorenie aplikácie tomu, kto ide do poznámok. */
+function slovnik(): Slovnik {
+  if (pripraveny) return pripraveny
+  const hesla: Heslo[] = []
+  const tvary = new Map<string, Heslo>()
+  for (const [oddelenie, riadky] of Object.entries(udaje)) {
+    if (!jeOddelenie(oddelenie)) continue
+    for (const riadok of riadky as string[][]) {
+      const stlpce = riadok.map((s) => s.split('|'))
+      const holy = stlpce.map((s) => new Set(s.map(normalizuj)))
+      // Slovenské a české iné tvary sú spolu v prvom stĺpci.
+      const [skcs = new Set<string>(), cs = new Set<string>(), en = cs, de = cs, ru = cs] = holy
+      const spolu = new Set([...skcs, ...cs])
+      hesla.push({
+        oddelenie,
+        ...(Object.fromEntries(JAZYKY.map((j, i) => [j, stlpce[i]?.[0] ?? ''])) as Record<Jazyk, string>),
+        tvary: { sk: spolu, cs: spolu, en, de, ru },
+      })
+    }
+  }
+  // Rovnako napísané slovo môže v dvoch jazykoch znamenať iné; prednosť má poradie jazykov.
+  for (const j of JAZYKY) for (const h of hesla) for (const t of h.tvary[j]) if (!tvary.has(t)) tvary.set(t, h)
+  const nemeckeKoncovky = hesla
+    .flatMap((h) => [...h.tvary.de].filter((t) => t.length >= 4 && !t.includes(' ')).map((t) => [t, h] as const))
+    .sort(([a], [b]) => b.length - a.length)
+  return (pripraveny = { hesla, tvary, nemeckeKoncovky })
+}
 
 export function najdiHeslo(nazov: string): Heslo | undefined {
-  return TVARY.get(normalizuj(nazov))
+  return slovnik().tvary.get(normalizuj(nazov))
 }
 
 /**
@@ -56,19 +66,31 @@ export function najdiHeslo(nazov: string): Heslo | undefined {
  * (pri rovnakej dĺžke posledné – „paradajkový džús“ je džús), nakoniec koncovka alebo začiatok slova.
  */
 export function oddeleniePodlaNazvu(nazov: string): Oddelenie {
+  const znama = zname.get(nazov)
+  if (znama) return znama
+  const v = hladajOddelenie(nazov)
+  // Zoznam sa triedi pri každom odškrtnutí; tie isté názvy sa v slovníku nehľadajú znova.
+  if (zname.size >= 1000) zname.clear()
+  zname.set(nazov, v)
+  return v
+}
+const zname = new Map<string, Oddelenie>()
+
+function hladajOddelenie(nazov: string): Oddelenie {
+  const { hesla, tvary, nemeckeKoncovky } = slovnik()
   const holy = normalizuj(nazov)
-  const presne = TVARY.get(holy)
+  const presne = tvary.get(holy)
   if (presne) return presne.oddelenie
   const slova = holy.split(/[^\p{L}\p{N}]+/u).filter(Boolean)
   for (let dlzka = Math.min(3, slova.length); dlzka > 0; dlzka--) {
     for (let od = slova.length - dlzka; od >= 0; od--) {
-      const heslo = TVARY.get(slova.slice(od, od + dlzka).join(' '))
+      const heslo = tvary.get(slova.slice(od, od + dlzka).join(' '))
       if (heslo) return heslo.oddelenie
     }
   }
   slova.reverse()
   for (const slovo of slova) {
-    const nemecke = NEMECKE_KONCOVKY.find(([t]) => slovo.length >= t.length + 3 && slovo.endsWith(t))
+    const nemecke = nemeckeKoncovky.find(([t]) => slovo.length >= t.length + 3 && slovo.endsWith(t))
     if (nemecke) return nemecke[1].oddelenie
   }
   // Rovnaký začiatok slova: v slovenčine a češtine stačí 5 písmen, medzi jazykmi treba viac istoty.
@@ -76,7 +98,7 @@ export function oddeleniePodlaNazvu(nazov: string): Oddelenie {
     for (const slovo of slova) {
       if (slovo.length < dlzka) continue
       const zaciatok = slovo.slice(0, dlzka)
-      for (const h of HESLA) for (const j of jazyky) for (const t of h.tvary[j]) if (!t.includes(' ') && t.startsWith(zaciatok)) return h.oddelenie
+      for (const h of hesla) for (const j of jazyky) for (const t of h.tvary[j]) if (!t.includes(' ') && t.startsWith(zaciatok)) return h.oddelenie
     }
   }
   return 'ostatne'
@@ -88,10 +110,10 @@ const ZAKLAD = ['chlieb', 'mlieko', 'maslo', 'vajcia', 'rozky', 'zemiaky', 'bana
 /** Návrhy zo slovníka v danom jazyku, ktorých niektoré slovo sa začína dotazom. */
 export function navrhyZoSlovnika(dotaz: string, jazyk: Jazyk): readonly string[] {
   const holy = normalizuj(dotaz)
-  if (!holy) return ZAKLAD.flatMap((z) => TVARY.get(z)?.[jazyk] ?? [])
+  if (!holy) return ZAKLAD.flatMap((z) => slovnik().tvary.get(z)?.[jazyk] ?? [])
   const zaciatok: string[] = []
   const inde: string[] = []
-  for (const h of HESLA) {
+  for (const h of slovnik().hesla) {
     const nazov = normalizuj(h[jazyk])
     if (nazov.startsWith(holy)) zaciatok.push(h[jazyk])
     else if (nazov.includes(' ' + holy)) inde.push(h[jazyk])

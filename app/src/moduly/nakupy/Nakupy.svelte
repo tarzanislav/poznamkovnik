@@ -2,14 +2,16 @@
 <!-- Nákupný zoznam. Bežné zobrazenie a „v obchode“: väčšie riadky, bez lišty, obrazovka nezhasína. -->
 <script lang="ts">
   import type { Id, NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, najdiClena, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
+  import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { strateny } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
@@ -66,6 +68,18 @@
   const rozdelene = $derived.by(() => {
     return zorad(spojene.polozky, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota, vzhlad.teraz.jazyk)
   })
+  /** Naraz sa vykreslí len začiatok dlhého zoznamu; poradie: oddelenia, potom kúpené. */
+  const riadky = postupne(40)
+  const vidno = $derived.by(() => {
+    let ostava = riadky.kolko
+    const vezmi = <T,>(v: readonly T[]) => {
+      const cast = v.slice(0, Math.max(0, ostava))
+      ostava -= v.length
+      return cast
+    }
+    const kupit = rozdelene.kupit.map((s) => ({ ...s, polozky: vezmi(s.polozky) })).filter((s) => s.polozky.length > 0)
+    return { kupit, kupitCele: ostava >= 0, kupene: vezmi(rozdelene.kupene), kupeneCele: ostava >= 0 }
+  })
   const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
   const ostava = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky.filter((p) => !p.odskrtnute).length)
   const naposledy = $derived.by(() => {
@@ -82,12 +96,20 @@
     return [id]
   }
 
+  /** Vec prejde medzi kúpené a fokus, ktorý bol na nej, pokračuje na ďalšej, aby sa dalo odškrtávať ďalej. */
+  function presun(id: string) {
+    const riadky = [...document.querySelectorAll<HTMLElement>('.vec [role=checkbox]')]
+    const i = riadky.indexOf(document.activeElement as HTMLElement)
+    drzane.delete(id)
+    if (i !== -1) void tick().then(() => strateny() && (riadky[i + 1]?.isConnected ? riadky[i + 1] : riadky[i - 1])?.focus({ preventScroll: true }))
+  }
+
   function prepni(p: Polozka) {
     const nove = !p.odskrtnute
     const ids = zastupuje(p.id)
     for (const id of ids) {
       clearTimeout(drzane.get(id))
-      if (nove) drzane.set(id, setTimeout(() => drzane.delete(id), 650))
+      if (nove) drzane.set(id, setTimeout(() => presun(id), 650))
       else drzane.delete(id)
     }
     if (nove && vObchode) navigator.vibrate?.(12)
@@ -173,7 +195,7 @@
 {/snippet}
 
 {#snippet skupiny()}
-  {#each rozdelene.kupit as s (s.oddelenie ?? '')}
+  {#each vidno.kupit as s (s.oddelenie ?? '')}
     <section aria-label={s.oddelenie ? txt().nakupy.kategorie[s.oddelenie as Oddelenie] : undefined}>
       {#if s.oddelenie}<h2 class="oddelenie">{txt().nakupy.kategorie[s.oddelenie as Oddelenie]}</h2>{/if}
       <ul>
@@ -184,6 +206,7 @@
       </ul>
     </section>
   {/each}
+  {#if !vidno.kupitCele}<div class="este" use:riadky.koniec></div>{/if}
 {/snippet}
 
 {#if vybrany && priestor}
@@ -247,16 +270,17 @@
         {/if}
         {#if (polozky.hodnota?.length ?? 0) > 0}
           {#if rozdelene.kupit.length > 0}<div class="harok">{@render skupiny()}</div>{/if}
-          {#if rozdelene.kupene.length > 0}
+          {#if rozdelene.kupene.length > 0 && vidno.kupitCele}
             <div class="kupene-hlava">
               <h2>{txt().nakupy.odskrtnute}</h2>
               <button class="tl tiche" onclick={vymazKupene}>{txt().nakupy.vyprazdnit}</button>
             </div>
             <ul class="harok">
-              {#each rozdelene.kupene as p (p.id)}
+              {#each vidno.kupene as p (p.id)}
                 <li><Vec polozka={p} clenovia={[]} prepni={() => prepni(p)} /></li>
               {/each}
             </ul>
+            {#if !vidno.kupeneCele}<div class="este" use:riadky.koniec></div>{/if}
           {/if}
         {:else if polozky.nacitane}
           <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText} />
@@ -310,7 +334,6 @@
   h1 {
     flex: 1;
     min-width: 0;
-    overflow-wrap: anywhere;
   }
   .zoznamy {
     display: flex;
@@ -347,17 +370,17 @@
   .stav-zoznamu,
   .kupene-hlava {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--m-3);
+    gap: 4px var(--m-3);
     margin-bottom: 10px;
   }
   .meskajuce {
     margin-bottom: var(--m-3);
   }
   .stav-zoznamu .tl {
-    flex: none;
-    white-space: nowrap;
+    max-width: 100%;
   }
   .stav-zoznamu .cisla {
     color: var(--text-2);
@@ -398,12 +421,13 @@
     --okraj: 76px;
   }
   .obchod header {
+    flex-wrap: wrap;
     gap: var(--m-3);
     margin: 0;
     padding: calc(var(--hore) + 12px) calc(16px + var(--vpravo)) 12px calc(16px + var(--vlavo));
   }
   .kde {
-    flex: 1;
+    flex: 1 1 9rem;
     min-width: 0;
   }
   .kde .cisla {
@@ -423,11 +447,15 @@
     background: var(--papier);
   }
   .posledne span {
+    display: -webkit-box;
     min-width: 0;
     overflow: hidden;
     font-weight: 550;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
   .posledne .tl {
     flex: none;

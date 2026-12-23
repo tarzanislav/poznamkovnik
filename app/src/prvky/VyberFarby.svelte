@@ -28,6 +28,11 @@
     grid-template-columns: repeat(8, minmax(0, 46px));
     margin: 0 -6px;
   }
+  @media (max-width: 400px) {
+    div {
+      grid-template-columns: repeat(4, minmax(0, 72px));
+    }
+  }
   label {
     position: relative;
     display: grid;

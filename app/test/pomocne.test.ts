@@ -102,7 +102,7 @@ describe('stav odosielania nikdy neklame', () => {
   })
   it('čakajúce zmeny a plný server povie ľudsky', () => {
     expect(popisStavu(stav({ caka: 3 }), 0, sk).kratko).toBe('3 zmeny čakajú na odoslanie')
-    expect(popisStavu(stav({ stav: 'pozastavene', caka: 3 }), 0, sk).dlho).toMatch(/^Dnes je server plný\. Zmeny sú v zariadení a odošlú sa v noci po \d+:00\. Ak tu niečo chýba, stiahne sa tiež vtedy\.$/)
+    expect(popisStavu(stav({ stav: 'pozastavene', caka: 3 }), 0, sk).dlho).toMatch(/^Na dnes je toho na server veľa\. Zmeny sú v zariadení a odošlú sa v noci po \d+:00\. Ak tu niečo chýba, stiahne sa tiež vtedy\.$/)
   })
 })
 

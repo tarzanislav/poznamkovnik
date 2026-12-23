@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 """Skúšky celku: aplikácia v skutočnom prehliadači, skutočný server v miestnom workerd a viac
-zariadení naraz, ovládaných cez obrazovku. Spúšťa sa len ručne a miestne, nie v CI:
+zariadení naraz, ovládaných cez obrazovku. Na GitHube ju spúšťa workflow Skúšobňa, miestne:
 
     python3 skusky/skusky.py            všetko (asi pol hodiny, najdlhšie trvá e2)
     python3 skusky/skusky.py a c f2     len vybrané časti
@@ -761,6 +761,8 @@ def dovez_tisic(s: Skuska, a: Zariadenie) -> None:
 
 def skuska_e2(s: Skuska) -> None:
     """Tisíc poznámok."""
+    # Nový účet má prvý týždeň na serveri menší denný podiel (0002 §8) a tisíc poznámok by posielal niekoľko nocí. Meria sa zabehnutý.
+    ovladaj("novy", nastavenia={"CERSTVE_DNI": "0"})
     a = ucet(s, "pocitac", telefon=False)
     dovez_tisic(s, a)
     a.chod("poznamky")
@@ -945,7 +947,7 @@ def skuska_f2(s: Skuska) -> None:
     server("dennyLimit", True)
     for i in range(3):
         a.rychly_zapis(f"Cez limit {i}")
-    stav = a.s.get_by_role("button", name=re.compile("Server je dnes plný")).first
+    stav = a.s.get_by_role("button", name=re.compile("Pokračuje v noci")).first
     stav.wait_for(timeout=60_000)
     stav.click()
     veta = a.s.locator(".vysvetlenie .hlavna").inner_text()
@@ -1358,7 +1360,8 @@ def skuska_j(s: Skuska) -> None:
     s.over(a.s.get_by_label("Názov", exact=True).input_value() == "Rozpísaná s novým názvom", "po prechode na novú verziu je tam celý text aj práve písaný názov")
     a.zavri_poznamku()
     a.chod("nastavenia")
-    s.over("Verzia 0.1.1" in a.text(), "beží nová verzia")
+    cakaj(lambda: "Verzia 0.1.1" in a.text(), "beží nová verzia")
+    s.ok("beží nová verzia")
     a.vsetko_odoslane() if a.s.get_by_label(re.compile("odoslané")).count() else None
     ovladaj("web", kam="/neexistuje")
     a.zatvor()
@@ -1653,6 +1656,16 @@ def skuska_p(s: Skuska) -> None:
     s.zmeraj("položka po strate zamerania okna", time.monotonic() - t)
     s.ok("strata zamerania okna pošle zoznam hneď")
 
+    # Odskok z aplikácie a hneď späť: spojenie nesmie zaspať človeku pred očami. Telefón už nič neposiela, len čaká.
+    tel.vsetko_odoslane() if tel.s.get_by_label(re.compile("odoslané")).count() else None
+    aktualizacia.odloz(tel, 0)
+    tel.s.wait_for_timeout(4_000)
+    pc.pridaj_vec("Kvasnice")
+    t = time.monotonic()
+    tel.s.get_by_text("Kvasnice").wait_for(timeout=8000)
+    s.zmeraj("položka po rýchlom odskoku a návrate", time.monotonic() - t)
+    s.ok("po rýchlom odskoku a návrate zmeny od ostatných chodia ďalej")
+
     # Počítač zmizne s rozpísanou poznámkou (0008): telefón to povie pri obláčiku, nad zoznamom nič.
     pc.chod("poznamky")
     pc.rychly_zapis("Rozpísané na počítači")
@@ -1811,6 +1824,14 @@ def skuska_n(s: Skuska) -> None:
     autor.tl("Pozrieť nové").click()
     autor.tl(re.compile("Aplikácia sa neotvorila"), presne=False).wait_for()
     s.ok("odkaz z chybovej obrazovky prišiel, hoci sa jadro neotvorilo")
+    # Zahltenie: celá skupina naraz, ostatné skupiny ostanú.
+    s.over(autor.tl("Zmazať všetky").count() == 1, "hromadné mazanie je len pri skupine s viacerými odkazmi")
+    autor.tl("Zmazať všetky").click()
+    okno(autor).get_by_role("heading", name="Zmazať naraz 2 odkazy?").wait_for()
+    autor.fot(str(s.priecinok / "n-zmazat-vsetky.png"))
+    okno(autor).get_by_role("button", name="Zmazať všetky").click()
+    autor.s.get_by_role("heading", name="Chyby").wait_for(state="detached")
+    s.over(autor.s.get_by_role("heading", name="Vybavené").count() == 1 and server("sqlSchranky", "odkazy", "SELECT id FROM odkazy") == [], "autor zmazal všetky chyby naraz aj zo servera, vybavená pochvala ostala")
     mama.tl("Skúsiť znova").click()
     mama.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
     mama.chod("nastavenia")

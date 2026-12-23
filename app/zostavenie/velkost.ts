@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: MPL-2.0
+// Strop veľkosti zostavy. Appka má ísť aj na lacnom telefóne s pomalým internetom; bez stropu by nenápadne rástla
+// po pár kilobajtoch. Kto ho prekročí, najprv hľadá, čo sa dá načítať neskôr (moduly/register.ts, lib/vopred.ts)
+// alebo vynechať. Strop sa zvyšuje až potom a vedome, s dôvodom v správe commitu.
+
+import { brotliCompressSync, constants } from 'node:zlib'
+
+export interface Cast {
+  readonly nazov: string
+  readonly patri: (subor: string, vstupne: ReadonlySet<string>) => boolean
+  /** Najviac toľkoto kB (1 kB = 1000 bajtov) po stlačení, spolu za všetky súbory časti. */
+  readonly strop: number
+}
+
+/** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-pristupnost-a-rychlost.md), strop je asi o desatinu vyššie. */
+export const CASTI: readonly Cast[] = [
+  // Bez tohto sa neukáže nič. Na „pomalom 3G“ je každých 40 kB sekunda čakania navyše.
+  { nazov: 'prvá obrazovka (kód a štýly)', patri: (s, vstupne) => vstupne.has(s), strop: 200 },
+  { nazov: 'ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 225 },
+  { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
+  { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
+  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s), strop: 560 },
+]
+
+/** Koľko bajtov naozaj príde: text a WebAssembly stlačí Cloudflare (brotli 4), písmo a obrázky už stlačené sú. */
+export function poSieti(subor: string, obsah: Uint8Array): number {
+  return /\.(woff2|webp|png|jpe?g|avif)$/.test(subor) ? obsah.length : brotliCompressSync(obsah, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }).length
+}
+
+export interface VelkostCasti {
+  readonly nazov: string
+  readonly kB: number
+  readonly strop: number
+}
+
+export function velkosti(subory: ReadonlyMap<string, number>, vstupne: ReadonlySet<string>, casti: readonly Cast[] = CASTI): readonly VelkostCasti[] {
+  return casti.map(({ nazov, patri, strop }) => ({
+    nazov,
+    kB: Math.round([...subory].reduce((n, [s, bajty]) => (patri(s, vstupne) ? n + bajty : n), 0) / 1000),
+    strop,
+  }))
+}
+
+/** Hláška pre toho, komu zostavenie padlo; `undefined` = zmestí sa. */
+export function prekroceneStropy(v: readonly VelkostCasti[]): string | undefined {
+  const cez = v.filter((c) => c.kB > c.strop)
+  if (cez.length === 0) return undefined
+  return `Zostava prerástla strop (app/zostavenie/velkost.ts): ${cez.map((c) => `${c.nazov} má ${c.kB} kB, strop je ${c.strop} kB`).join('; ')}. Načítaj novú časť až vtedy, keď ju treba, alebo strop vedome zvýš.`
+}

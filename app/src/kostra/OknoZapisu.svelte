@@ -6,8 +6,6 @@
   import { strazRozpisane } from '../lib/rozpisane'
   import { oznam, oznamSoSpat } from '../lib/toasty.svelte'
   import { txt, vzhlad } from '../lib/vzhlad.svelte'
-  import { rozober } from '../moduly/nakupy/logika'
-  import { predvolenyZoznam, pridajNaZoznam } from '../moduly/nakupy/pridanie'
   import { zRychlehoZapisu } from '../moduly/poznamky/logika'
   import Ikona from '../prvky/Ikona.svelte'
   import Okno from '../prvky/Okno.svelte'
@@ -50,7 +48,14 @@
     oznam(txt().zapis.ulozene, { akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', p.id) }, ms: 6000 })
   }
 
+  // Slovník vecí patrí k nákupom; zápis ho potrebuje až tu.
+  const nakupy = Promise.all([import('../moduly/nakupy/logika'), import('../moduly/nakupy/pridanie')])
+  nakupy.catch(() => {})
+
   async function doNakupu() {
+    const casti = await skus(() => nakupy)
+    if (!casti) return
+    const [{ rozober }, { predvolenyZoznam, pridajNaZoznam }] = casti
     const kam = predvolenyZoznam()
     const nove = rozober(text, vzhlad.teraz.jazyk)
     if (!kam || nove.length === 0) return

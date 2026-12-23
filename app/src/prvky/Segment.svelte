@@ -70,7 +70,9 @@
   .vybrane {
     background: var(--papier);
     color: var(--text);
-    box-shadow: var(--tien-1);
+    /* Vybranú možnosť spozná aj ten, kto rozdiel dvoch bledých plôch nevidí. */
+    box-shadow: inset 0 0 0 2px var(--pero);
+    font-weight: 640;
   }
   label:has(:focus-visible) {
     outline: 3px solid var(--pero);

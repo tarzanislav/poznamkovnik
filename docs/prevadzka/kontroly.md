@@ -19,6 +19,10 @@ Workflow **Kontroly** beží pri žiadosti do `main` a pri zmene vetvy `vyvoj` a
 
 To isté sa dá spustiť v počítači: `node scripts/kontrola-pravidiel.mjs .`, `pnpm run typy`, `pnpm run test`.
 
+## Skúšobňa
+
+Workflow **Skúšobňa** (`skusobna.yml`) prejde celú aplikáciu v skutočnom Chrome a v jadre Safari proti skutočnému Workeru v miestnom workerd. Beží po zmene aplikácie, jadra alebo servera na vetvách `vyvoj` a `praca/…`. Tajomstvá nemá. Nie je povinná, lebo závisí od prehliadača na strojoch GitHubu, ale **pred vydaním má byť zelená**.
+
 ## Odkiaľ sa berú kontrolné skripty
 
 Zo **základnej vetvy** (`main`), nie zo žiadosti. Žiadosť, ktorá by si kontrolu oslabila, sa tak kontroluje ešte starými pravidlami.

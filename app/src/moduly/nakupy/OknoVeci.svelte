@@ -92,9 +92,9 @@
     <div>
       <span class="popis-pola" id="mn">{txt().nakupy.mnozstvo}</span>
       <div class="kolko">
-        <button type="button" class="tl krok" aria-label="−" onclick={() => krok(-1)}>−</button>
+        <button type="button" class="tl krok" aria-label={txt().nakupy.menej} onclick={() => krok(-1)}>−</button>
         <input class="pole cislo" bind:value={mnozstvo} inputmode="decimal" aria-labelledby="mn" autocomplete="off" />
-        <button type="button" class="tl krok" aria-label="+" onclick={() => krok(1)}>+</button>
+        <button type="button" class="tl krok" aria-label={txt().nakupy.viac} onclick={() => krok(1)}>+</button>
         <select class="pole" bind:value={jednotka} aria-label={txt().nakupy.jednotka}>
           <option value="">{txt().nakupy.bezJednotky}</option>
           {#each JEDNOTKY as j (j)}<option value={j}>{txt().nakupy.jednotky[j]}</option>{/each}
@@ -123,10 +123,12 @@
 <style>
   form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-4);
   }
   .kolko {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
   .krok {
@@ -138,14 +140,20 @@
     line-height: 1;
   }
   .cislo {
+    flex: 1 1 3.5rem;
+    width: 3.5rem;
     min-width: 0;
     text-align: center;
   }
   .kolko select {
+    flex: 1 1 6rem;
+    width: 6rem;
     min-width: 0;
   }
   .tlacidla {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     justify-content: space-between;
     margin-top: var(--m-2);
   }

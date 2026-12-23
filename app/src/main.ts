@@ -2,11 +2,13 @@
 import './styl/tokeny.css'
 import './styl/zaklad.css'
 import './styl/kresba.css'
+import './styl/kontrast.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
 import { smieSamocinne, zapisSamocinne } from './lib/aktualizacia'
 import { coRobiaIneOkna, spustiPokoj } from './lib/pokoj'
 import { sledujChyby } from './lib/chyby'
+import { sledujPismoZariadenia } from './lib/pismo-zariadenia'
 import { sledujVysku } from './lib/vyska'
 import { spustiVzhlad } from './lib/vzhlad.svelte'
 import { platforma } from './platforma'
@@ -16,6 +18,7 @@ if (!ciel) throw new Error('Chýba prvok #app')
 
 sledujChyby()
 sledujVysku()
+sledujPismoZariadenia()
 spustiPokoj()
 
 /** Pri štarte človek ešte nič nerobí; stačí sa opýtať ostatných okien. Najviac raz za hodinu, nech nevznikne slučka. */
