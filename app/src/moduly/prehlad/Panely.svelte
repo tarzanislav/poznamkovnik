@@ -58,7 +58,7 @@
     overflow: hidden;
   }
   .stlpce :global(section > h2:first-child) {
-    padding: 14px var(--m-4) 4px max(var(--vnutro), var(--m-4));
+    padding: 14px var(--m-4) 4px var(--vnutro);
   }
   /* Riadok s ikonou (`.riadok`) má čiaru vlastnú. */
   .stlpce :global(section > ul > li:not(:last-child, :has(> .riadok))) {

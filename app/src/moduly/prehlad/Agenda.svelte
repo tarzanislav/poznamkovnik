@@ -47,7 +47,7 @@
 
 <style>
   h3 {
-    padding: 10px var(--m-4) 0 max(var(--vnutro), var(--m-4));
+    padding: 10px var(--m-4) 0 var(--vnutro);
     color: var(--text-2);
     font-size: var(--p-2);
   }
@@ -77,7 +77,7 @@
     color: var(--text-2);
   }
   .prazdna {
-    padding: 8px var(--m-4) var(--m-4) max(var(--vnutro), var(--m-4));
+    padding: 8px var(--m-4) var(--m-4) var(--vnutro);
     color: var(--text-2);
   }
 </style>

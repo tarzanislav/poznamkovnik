@@ -76,7 +76,7 @@
     gap: var(--m-3);
     align-content: start;
     min-height: 11.5rem;
-    padding: 4px var(--m-4) var(--m-4) max(var(--vnutro), var(--m-4));
+    padding: 4px var(--m-4) var(--m-4) var(--vnutro);
   }
   .dnes {
     display: flex;

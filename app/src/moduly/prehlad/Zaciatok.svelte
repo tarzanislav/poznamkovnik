@@ -33,7 +33,7 @@
 
 <style>
   p {
-    padding: 0 var(--m-4) 8px max(var(--vnutro), var(--m-4));
+    padding: 0 var(--m-4) 8px var(--vnutro);
     color: var(--text-2);
   }
   .riadok > :global(svg) {

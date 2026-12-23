@@ -45,7 +45,7 @@
     display: grid;
     gap: 2px;
     justify-items: start;
-    padding: var(--m-4) var(--m-4) var(--m-4) max(var(--vnutro), var(--m-4));
+    padding: var(--m-4) var(--m-4) var(--m-4) var(--vnutro);
   }
   .pozdrav,
   .zajtra {
