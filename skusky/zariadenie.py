@@ -167,6 +167,10 @@ class Zariadenie:
         ovladaj("siet", zariadenie=self.meno, stav="odpojena")
         self.ctx.set_offline(True)
 
+    def so_sietou_bez_okna(self) -> None:
+        """Internet sa vrátil, kým bola aplikácia zatvorená."""
+        ovladaj("siet", zariadenie=self.meno, stav="ide")
+
     def so_sietou(self) -> None:
         ovladaj("siet", zariadenie=self.meno, stav="ide")
         self.ctx.set_offline(False)

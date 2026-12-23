@@ -29,7 +29,8 @@
       <li>
         <a href={zloz(m.id)} aria-current={m.id === modul.id ? 'page' : undefined} onclick={(e) => prejdi(e, m.id)}>
           <span class="ikona"><Ikona meno={m.ikona} />{#if m.id === 'nastavenia' && novinky.hodnota}<span class="bodka"></span>{/if}</span>
-          <span class="nazov">{m.nazov(txt())}{#if m.id === 'nastavenia' && novinky.hodnota}<span class="len-citacka">, {txt().odkazy.novinka}</span>{/if}</span>
+          <span class="nazov">{m.nazov(txt())}</span>
+          {#if m.id === 'nastavenia' && novinky.hodnota}<span class="len-citacka">{txt().odkazy.novinka}</span>{/if}
         </a>
       </li>
     {/each}
@@ -52,6 +53,7 @@
     flex: 1;
   }
   a {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
