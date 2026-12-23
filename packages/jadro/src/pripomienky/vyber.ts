@@ -44,7 +44,7 @@ export interface Vyber {
 export function vyberNaServer(teraz: Cas, zaznamy: ZaznamyPlanu, z: ZariadenieVyberu): Vyber {
   const dnes = Math.floor(teraz / DEN)
   const koniec = Math.floor((dnes + BUDIKY.dopredu / DEN - 1) / TYZDEN) * TYZDEN * DEN
-  const plan = planUpozorneni(teraz, zaznamy, { ja: z.ja, pasmo: z.pasmo, tiche_hodiny: z.tiche_hodiny, zaznelo: z.odozvy, dopredu: BUDIKY.dopredu, lenBuduce: true }).filter((u) => u.kedy > teraz)
+  const plan = planUpozorneni(teraz, zaznamy, { ja: z.ja, pasmo: z.pasmo, tiche_hodiny: z.tiche_hodiny, zaznelo: z.odozvy, dopredu: BUDIKY.dopredu, lenBuduce: true }).filter((u) => u.kedy > teraz).map(zoradene)
 
   const zaDen = new Map([[dnes, z.dnes]])
   const vynechane: Upozornenie[] = []
@@ -66,6 +66,12 @@ export function vyberNaServer(teraz: Cas, zaznamy: ZaznamyPlanu, z: ZariadenieVy
   const rano = zMiestneho(z.pasmo, koniec / DEN, 10 * 60)
   const najneskor = koniecTichychHodin(rano, z.tiche_hodiny, z.pasmo) ?? rano
   return { upozornenia, vynechane, neskor, vyzva: Math.min(dalsie[0]?.kedy ?? Infinity, najneskor, teraz + BUDIKY.dopredu) }
+}
+
+/** Záznamy majú na každom zariadení iné poradie; v súhrne musia byť všade rovnako, inak by to boli dve rôzne upozornenia. */
+function zoradene(u: Upozornenie): Upozornenie {
+  if (u.polozky.length === 1) return u
+  return { ...u, polozky: [...u.polozky].sort((a, b) => casTerminu(a.vyskyt) - casTerminu(b.vyskyt) || (a.zaznam.id < b.zaznam.id ? -1 : 1)) }
 }
 
 function pocetDoHranice(vsetky: readonly Upozornenie[], dnes: number): number {

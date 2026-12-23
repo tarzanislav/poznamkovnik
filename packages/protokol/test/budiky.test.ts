@@ -23,7 +23,7 @@ const prejde = (s: SpravaBudiky): boolean => {
 }
 
 describe('budíky', () => {
-  it('U4 balík inej dĺžky, iný počet balíkov a priveľký zoznam sa odmietnu', () => {
+  it('V28 (časť) balík inej dĺžky, iný počet balíkov a priveľký zoznam sa odmietnu', () => {
     expect(DLZKA_BALIKA_UPOZORNENIA).toBe(1126)
     expect(prejde({ zoznamy: [zmena(2)], upozornenia: baliky(2) })).toBe(true)
     for (const dlzka of [0, 1, 1125, 1127, 4096]) expect(prejde({ zoznamy: [zmena(1)], upozornenia: baliky(1, dlzka) }), String(dlzka)).toBe(false)
@@ -38,7 +38,7 @@ describe('budíky', () => {
     expect(prejde({ zoznamy: [...plne, zmena(0)], upozornenia: baliky(BUDIKY.naZariadenie) })).toBe(false)
   })
 
-  it('zrušenie odberu nenesie nič ďalšie a zariadenie je v správe raz', () => {
+  it('V28 (časť) zrušenie odberu nenesie nič ďalšie a zariadenie je v správe raz', () => {
     const nic = { adresa: null, kluc: null }
     expect(prejde({ zoznamy: [zmena(0, nic)], upozornenia: [] })).toBe(true)
     expect(prejde({ zoznamy: [zmena(1, nic)], upozornenia: baliky(1) })).toBe(false)
@@ -49,7 +49,7 @@ describe('budíky', () => {
     expect(prejde({ zoznamy: [z, z], upozornenia: [] })).toBe(false)
   })
 
-  it('lístok a adresa nemôžu do požiadavky vložiť nič cudzie', () => {
+  it('V28 (časť) lístok a adresa nemôžu do požiadavky vložiť nič cudzie', () => {
     const sListkom = (listok: string) => prejde({ zoznamy: [zmena(0, { nove: [{ ...novy(), listok }] })], upozornenia: baliky(1) })
     expect(sListkom(LISTOK)).toBe(true)
     for (const zly of ['', 'a.b.c', `${LISTOK}\r\nx: y`, `${LISTOK}, k=abc`, `${LISTOK}a`, `a.${'b'.repeat(600)}.${'c'.repeat(86)}`]) expect(sListkom(zly), zly).toBe(false)
@@ -58,7 +58,7 @@ describe('budíky', () => {
     }
   })
 
-  it('U11 adresa odberu vedie len na známe služby', () => {
+  it('V28 adresa odberu vedie len na známe služby', () => {
     for (const dobra of [
       'https://fcm.googleapis.com/fcm/send/abc:def', 'https://updates.push.services.mozilla.com/wpush/v2/gAAAA', 'https://web.push.apple.com/QGk3',
       'https://wns2-db5p.notify.windows.com/w/?token=BQYAAAB', 'https://FCM.GOOGLEAPIS.COM/fcm/send/abc', 'https://fcm.googleapis.com:443/x',

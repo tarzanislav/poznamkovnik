@@ -73,7 +73,7 @@ const pockaj = async (co: () => boolean | Promise<boolean>) => {
 }
 
 describe('budíky', () => {
-  it('V23 (server) uloží, potvrdí všetkým zariadeniam a v pravý čas odovzdá službe presne to, čo dostal', async () => {
+  it('V23 uloží, potvrdí všetkým zariadeniam a v pravý čas odovzdá službe presne to, čo dostal', async () => {
     const { ucet, z, s, p, o } = await novyUcet()
     expect(await mam(s)).toEqual({ typ: 'budiky_mam', zapisov: 0, zariadenia: [] })
     const druhe = ucet.zariadenie()
@@ -111,7 +111,7 @@ describe('budíky', () => {
     expect(presne(o.adresa)).toHaveLength(1)
   })
 
-  it('V23 (server) zmena platí celá: čo v nej neostáva, neprejde, a nová adresa začína prázdna', async () => {
+  it('V23 zmena platí celá: čo v nej neostáva, neprejde, a nová adresa začína prázdna', async () => {
     const { s, o, p, z } = await novyUcet()
     const cas = Date.now() + HODINA
     const prva = o.zmena([cas, cas + 1, cas + 2])
@@ -136,7 +136,7 @@ describe('budíky', () => {
     expect(await ulozene(p)).not.toContain(o.adresa)
   })
 
-  it('V24 (server) stropy: počet, deň, dopredu, zariadenia, zápisy; nad strop sa neuloží nič', async () => {
+  it('V24 stropy: počet, deň, dopredu, zariadenia, zápisy; nad strop sa neuloží nič', async () => {
     const { ucet, s, o, p } = await novyUcet()
     const cas = Date.now()
     const poDnoch = (pocet: number, zaDen: number) => Array.from({ length: pocet }, (_, i) => cas + DEN * (1 + Math.floor(i / zaDen)) + i)
@@ -183,7 +183,7 @@ describe('budíky', () => {
     expect(await mam(s)).toMatchObject({ zapisov: 1 })
   }, 30_000)
 
-  it('V24 (server) najviac 20 doručení za deň a nové zoznamy to neobídu', async () => {
+  it('V24 najviac 20 doručení za deň a nové zoznamy to neobídu', async () => {
     const { s, o, p } = await novyUcet()
     // Poludnie UTC, aby sa všetko stalo v jeden deň.
     const den = (Math.floor(Date.now() / DEN) + 1) * DEN + DEN / 2
@@ -202,7 +202,7 @@ describe('budíky', () => {
     expect(await mam(s)).toMatchObject({ zariadenia: [{ dnes: BUDIKY.zaDen - 1, budiky: [expect.any(String), expect.any(String)] }] })
   })
 
-  it('V24 (server) budíky má len súkromný priestor vlastného účtu a rátajú sa do jeho denného podielu', async () => {
+  it('V24 budíky má len súkromný priestor vlastného účtu a rátajú sa do jeho denného podielu', async () => {
     const [H, D] = [new Ucet(), new Ucet()]
     const r = new Rodina(H)
     const zh = H.zariadenie()
@@ -221,7 +221,7 @@ describe('budíky', () => {
     expect(await chybaNaBudiky(s, sprava(o.zmena([Date.now() + 2 * HODINA])))).toBe('budiky:preplnene')
   }, 30_000)
 
-  it('V25 (server) výpadok služby: ešte o minútu a o päť, potom dosť; iný budík tým nemešká', async () => {
+  it('V25 výpadok služby: ešte o minútu a o päť, potom dosť; iný budík tým nemešká', async () => {
     const { s, o, p } = await novyUcet()
     const cas = Date.now()
     const zmena = o.zmena([cas + HODINA, cas + HODINA + 2 * MINUTA])
@@ -247,7 +247,7 @@ describe('budíky', () => {
     expect(await ulozene(p)).not.toContain(zmena.nove[0]!.listok)
   })
 
-  it('U11 (server) presmerovanie sa nenasleduje a nezmysel od služby nič nezruší', async () => {
+  it('V25 presmerovanie sa nenasleduje a nezmysel od služby nič nezruší', async () => {
     const { s, o, p } = await novyUcet()
     const cas = Date.now()
     s.posli(sprava(o.zmena([cas - 1])))
@@ -259,7 +259,7 @@ describe('budíky', () => {
     expect(await mam(s)).toMatchObject({ zariadenia: [{ zruseny: false, budiky: [] }] })
   })
 
-  it('V25 (server) 404 a 410: odber aj zoznam zmiznú, zariadenie sa to dozvie a s tou istou adresou sa nevráti', async () => {
+  it('V25 404 a 410: odber aj zoznam zmiznú, zariadenie sa to dozvie a s tou istou adresou sa nevráti', async () => {
     for (const stav of [404, 410, 403]) {
       const { ucet, z, s, o, p } = await novyUcet()
       const druhe = new Odber(ucet.zariadenie())
@@ -278,7 +278,7 @@ describe('budíky', () => {
     }
   })
 
-  it('U12 (server) pretrhnutá reťaz budíkov sa pri prihlásení obnoví; pád uprostred doručovania upozornenie nestratí', async () => {
+  it('V25 pretrhnutá reťaz budíkov sa pri prihlásení obnoví; pád uprostred doručovania upozornenie nestratí', async () => {
     const { z, s, o, p } = await novyUcet()
     const zmena = o.zmena([Date.now() + 2_000])
     s.posli(sprava(zmena))
@@ -305,7 +305,7 @@ describe('budíky', () => {
     expect(presne(o2.adresa)).toHaveLength(2)
   })
 
-  it('U12 (server) vyčerpaný denný limit budík nezhodí a pomalá služba nezdrží synchronizáciu', async () => {
+  it('V25 vyčerpaný denný limit budík nezhodí a pomalá služba nezdrží synchronizáciu', async () => {
     const { s, o, p } = await novyUcet()
     s.posli(sprava(o.zmena([Date.now() + HODINA])))
     await s.daj(0)
@@ -331,7 +331,7 @@ describe('budíky', () => {
     await budik
   }, 30_000)
 
-  it('V26 (server) odpojené zariadenie, zmazaný účet, vypnuté doručovanie a 60 dní ticha po sebe nenechajú adresu', async () => {
+  it('V26 odpojené zariadenie, zmazaný účet, vypnuté doručovanie a 60 dní ticha po sebe nenechajú adresu', async () => {
     const { ucet, s, o, p } = await novyUcet()
     const druhe = new Odber(ucet.zariadenie())
     await (await prihlas(server.url, druhe.z, p)).s.zavri()
@@ -364,7 +364,7 @@ describe('budíky', () => {
     expect(presne(u.o.adresa)).toEqual([])
   })
 
-  it('V26 (server) vypínač: vypnutý server nič neohlási, neprijme ani nedoručí a čo mal, zahodí', async () => {
+  it('V26 vypínač: vypnutý server nič neohlási, neprijme ani nedoručí a čo mal, zahodí', async () => {
     const vypnuty = await spustiSkusobnyServer({ nastavenia: { SKUSOBNA_SLUZBA: sluzba.url } })
     try {
       const { s, o, p } = await novyUcet(vypnuty)
@@ -382,7 +382,7 @@ describe('budíky', () => {
     }
   }, 30_000)
 
-  it('V27 (server) upozornenie a trvalé zmazanie sa o budík delia a jedno druhému neprekáža', async () => {
+  it('V27 upozornenie a trvalé zmazanie sa o budík delia a jedno druhému neprekáža', async () => {
     const { s, o, p } = await novyUcet()
     const cas = Date.now()
     const dok = nahodneId()
@@ -425,7 +425,7 @@ describe('budíky', () => {
 })
 
 describe('spotreba', () => {
-  it('E16 (server) riadky a požiadavky bežného a najhoršieho dňa jedného účtu', async () => {
+  it('E16 riadky a požiadavky bežného a najhoršieho dňa jedného účtu', async () => {
     /** Riadky podľa účtovania priestoru (aj `setAlarm`) a zvonenia budíka. */
     const den = async (zariadeni: number, casov: number, zmien: number, spolu: boolean) => {
       const u = await novyUcet()
@@ -466,11 +466,11 @@ describe('spotreba', () => {
     const bezny = await den(1, 3, 2, true)
     const vela = await den(2, 10, 6, true)
     const najhorsi = await den(5, 20, 58, false)
-    console.log('E16', JSON.stringify({ bezny, vela, najhorsi }))
-    // 300 účtov: bežný deň do 4 000 riadkov z 80 000; aj najhorší možný účet má strop.
-    expect(bezny.riadkov * 300).toBeLessThanOrEqual(4_000)
-    expect(vela.riadkov * 300).toBeLessThanOrEqual(12_000)
-    expect(najhorsi).toMatchObject({ budikov: 100, odchadzajucich: 100 })
-    expect(najhorsi.riadkov).toBeLessThanOrEqual(400)
+        // Tieto čísla sú v 0009 B2; kto ich zvýši, musí prepočítať rozpočet pre 300 účtov.
+    expect(bezny).toEqual({ riadkov: 8, budikov: 3, odchadzajucich: 3 })
+    expect(vela).toEqual({ riadkov: 26, budikov: 10, odchadzajucich: 20 })
+    expect(najhorsi.budikov).toBe(100)
+    expect(najhorsi.odchadzajucich).toBe(100)
+    expect(najhorsi.riadkov).toBeLessThanOrEqual(260)
   }, 120_000)
 })

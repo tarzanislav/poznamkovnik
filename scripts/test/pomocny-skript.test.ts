@@ -69,10 +69,15 @@ function verzia(meno: string, subory: Subory, naVyziadanie: Subory = {}) {
 function spusti(skript: string, caches: Zasobarne, server: Server) {
   const posluchaci: Record<string, (u: unknown) => void> = {}
   const stav = { preskocene: false }
+  /** Čo systém ukazuje podľa značky a čo sa stalo s oknami. */
+  const upozornenia: { title: string; tag?: string; silent?: boolean; body?: string; data: Record<string, unknown> }[] = []
+  const okna: { visibilityState: string; spravy: unknown[]; zamerane: number; postMessage(x: unknown): void; focus(): Promise<void> }[] = []
+  const otvorene: string[] = []
   const self = {
     addEventListener: (druh: string, f: (u: unknown) => void) => (posluchaci[druh] = f),
     skipWaiting: async () => void (stav.preskocene = true),
-    clients: { claim: async () => {} },
+    clients: { claim: async () => {}, matchAll: async () => okna, openWindow: async (a: string) => void otvorene.push(a) },
+    registration: { showNotification: async (title: string, m: object) => void upozornenia.push({ title, ...(m as { data: Record<string, unknown> }) }) },
     location: { origin: POVOD },
   }
   class Poziadavka {
@@ -99,7 +104,16 @@ function spusti(skript: string, caches: Zasobarne, server: Server) {
     return odpoved
   }
   return {
-    stav,
+    stav, upozornenia, okna, otvorene,
+    noveOkno: (visibilityState = 'visible') => {
+      const o = { visibilityState, spravy: [] as unknown[], zamerane: 0, postMessage: (x: unknown) => void o.spravy.push(x), focus: async () => void o.zamerane++ }
+      okna.push(o)
+      return o
+    },
+    push: (obsah: unknown, akoIphone = false) =>
+      udalost('push', akoIphone ? { notification: (obsah as { notification: unknown }).notification, data: null } : { data: { json: () => JSON.parse(typeof obsah === 'string' ? obsah : JSON.stringify(obsah)) } }),
+    ukon: (druh: 'notificationclick' | 'notificationclose', i = -1) => udalost(druh, { notification: { ...upozornenia.at(i)!, close: () => {} } }),
+    vymenaOdberu: () => udalost('pushsubscriptionchange'),
     nainstaluj: () => udalost('install'),
     aktivuj: () => udalost('activate'),
     sprava: async (data: unknown) => {
@@ -335,5 +349,74 @@ describe('pomocný skript', () => {
     const { a } = await sVerziouA()
     expect(await a.otvor('/sw.js')).toBeUndefined()
     expect(await a.otvor('/verzia.json')).toBeUndefined()
+  })
+})
+
+describe('upozornenia do zavretej aplikácie', () => {
+  const balik = (kluc: string, kedy: number, navyse: object = {}) => ({
+    web_push: 8030, mutable: true,
+    notification: { title: 'Zobrať lieky', body: 'Dnes 7:00', lang: 'sk', tag: kluc, navigate: `${POVOD}/#/pripomienky/abc`, data: { kluc, kedy, zmeskane: 'Zmeškané' }, ...navyse },
+  })
+
+  it('R43 každý prijatý balík sa ukáže; opakovaný pod tou istou značkou a bez zvuku, neskorý ako zmeškaný', async () => {
+    const { a } = await sVerziouA()
+    const teraz = Date.now()
+    await a.push(balik('k1', teraz))
+    await a.push(balik('k1', teraz))
+    await a.push(balik('k2', teraz - 2 * 3_600_000))
+    await a.push(balik('k3', teraz), true)
+    expect(a.upozornenia.map((n) => [n.title, n.tag, n.silent, n.body])).toEqual([
+      ['Zobrať lieky', 'k1', false, 'Dnes 7:00'], ['Zobrať lieky', 'k1', true, 'Dnes 7:00'], ['Zmeškané: Zobrať lieky', 'k2', false, 'Dnes 7:00'], ['Zobrať lieky', 'k3', false, 'Dnes 7:00'],
+    ])
+    // Nečitateľná správa nesmie prejsť mlčky: prehliadač by odber zrušil.
+    await a.sprava({ vyzva: { nadpis: 'Poznámkovník', text: 'Otvor ho' } })
+    await a.push('nie je to JSON')
+    expect(a.upozornenia.at(-1)).toMatchObject({ title: 'Poznámkovník', body: 'Otvor ho', tag: 'vyzva' })
+  })
+
+  it('R43 (časť) čo zaznelo, sa aplikácii ohlási raz; neskoršia odozva ešte raz a prežije to reštart skriptu aj aktualizáciu', async () => {
+    const { a, caches } = await sVerziouA()
+    const teraz = Date.now()
+    await Promise.all([a.push(balik('k1', teraz)), a.push(balik('k2', teraz)), a.push(balik('k3', teraz))])
+    await a.ukon('notificationclose', 0)
+    const znova = spusti(A.skript, caches, { subory: A.subory, pytane: [] })
+    const prve = (await znova.sprava('ukazane')) as { kluc: string }[]
+    expect(prve.sort((x, y) => (x.kluc < y.kluc ? -1 : 1))).toEqual([{ kluc: 'k1', kedy: teraz, odozva: true }, { kluc: 'k2', kedy: teraz, odozva: false }, { kluc: 'k3', kedy: teraz, odozva: false }])
+    expect(await znova.sprava('ukazane')).toEqual([])
+    znova.upozornenia.push(...a.upozornenia)
+    await znova.ukon('notificationclose', 1)
+    expect(await znova.sprava('ukazane')).toEqual([{ kluc: 'k2', kedy: teraz, odozva: true }])
+    const b = spusti(B.skript, caches, { subory: B.subory, pytane: [] })
+    await b.push(balik('k4', teraz))
+    await b.nainstaluj()
+    await b.aktivuj()
+    expect(await b.sprava('ukazane')).toEqual([{ kluc: 'k4', kedy: teraz, odozva: false }])
+  })
+
+  it('R43 (časť) ťuknutie otvorí pripomienku v okne, ktoré už beží, inak nové; cudzia adresa sa neotvorí', async () => {
+    const { a } = await sVerziouA()
+    await a.push(balik('k1', Date.now()))
+    await a.ukon('notificationclick')
+    expect(a.otvorene).toEqual([`${POVOD}/#/pripomienky/abc`])
+    const [skryte, vidno] = [a.noveOkno('hidden'), a.noveOkno()]
+    await a.push(balik('k2', Date.now()))
+    expect([skryte.spravy, vidno.spravy]).toEqual([['ukazane'], ['ukazane']])
+    await a.ukon('notificationclick')
+    expect(vidno.spravy.at(-1)).toEqual({ otvor: '#/pripomienky/abc' })
+    expect([skryte.zamerane, vidno.zamerane, a.otvorene.length]).toEqual([0, 1, 1])
+    await a.push(balik('k3', Date.now(), { navigate: 'https://zly.example/#/pripomienky/abc' }))
+    a.okna.splice(0)
+    await a.ukon('notificationclick')
+    expect(a.otvorene).toHaveLength(1)
+  })
+
+  it('R43 (časť) výmena odberu v prehliadači vyzve človeka, aby aplikáciu otvoril', async () => {
+    const { a } = await sVerziouA()
+    await a.sprava({ vyzva: { nadpis: 'Poznámkovník', text: 'Otvor ho, aby pripomienky chodili ďalej' } })
+    await a.vymenaOdberu()
+    expect(a.upozornenia).toMatchObject([{ title: 'Poznámkovník', body: 'Otvor ho, aby pripomienky chodili ďalej', data: { navigate: '/' } }])
+    await a.ukon('notificationclick')
+    expect(a.otvorene).toEqual([`${POVOD}/`])
+    expect(await a.sprava('ukazane')).toEqual([])
   })
 })

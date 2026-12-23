@@ -92,7 +92,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(zoznam(s, a)).toBeUndefined()
   })
 
-  test('R39 (časť) po otvorení sa nahlási, čo zaznelo, a otvorená aplikácia to neopakuje', async () => {
+  test('R39 po otvorení sa nahlási, čo zaznelo, a otvorená aplikácia to neopakuje', async () => {
     const { s, a, pa } = await dve()
     await pockaj(dorucovanie(a).zapni())
     await pockaj(a.jadro.nastavenia.upravUcet({ tiche_hodiny: [{ od: '22:00', do: '07:00', dni: [1, 2, 3, 4, 5, 6, 7] }] }))
@@ -140,7 +140,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(await stavVeci(a, id)).toBeUndefined()
   })
 
-  test('U1 (jadro) odchod do pozadia hneď po zápise zoznam ešte odošle', async () => {
+  test('R40 (časť) odchod do pozadia hneď po zápise zoznam ešte odošle', async () => {
     const { s, a } = await dve()
     await pockaj(dorucovanie(a).zapni())
     await posun(5000)
@@ -218,7 +218,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(pa.aktualny).toBeUndefined()
   })
 
-  test('U9 (jadro) vymenený alebo zrušený odber: nová adresa, nový kľúč a celý zoznam znova', async () => {
+  test('R42 (časť) vymenený alebo zrušený odber: nová adresa, nový kľúč a celý zoznam znova', async () => {
     const { s, a, b, pa } = await dve()
     await pockaj(dorucovanie(a).zapni())
     const { id } = await pridaj(sukromny(a), 'x', ZACIATOK + HODINA)
@@ -255,7 +255,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(dorucovanie(a).stav.hodnota()).toEqual({ stav: 'zapnute' })
   })
 
-  test('R40 (časť) po odpojení zariadenia si ostatné odber vymenia, lebo to odpojené pozná ich tajomstvá', async () => {
+  test('R42 (časť) po odpojení zariadenia si ostatné odber vymenia, lebo to odpojené pozná ich tajomstvá', async () => {
     const { s, a, b, pa, pb } = await dve()
     await pockaj(dorucovanie(a).zapni())
     await pockaj(dorucovanie(b).zapni())
@@ -279,7 +279,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(pa.odbery).toHaveLength(2)
   })
 
-  test('R40 (časť) spoločné zariadenie a šieste zariadenie odber nemajú; úloha od iného člena príde po otvorení', async () => {
+  test('R40 (časť) spoločné zariadenie odber nemá; úloha od iného člena príde po otvorení', async () => {
     const { s, a, t, b } = await rodina({ b: 'dospely', t: 'zariadenie' })
     s.dorucuje = true
     s.pretrhni()
@@ -303,7 +303,30 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(pa.odbery).toEqual([])
   })
 
-  test('R40 (časť) nad denný počet zmien aplikácia nesľubuje a po polnoci to dobehne', async () => {
+  test('R40 (časť) piatim zariadeniam server doručuje, šieste sa dozvie, že jemu nie', async () => {
+    const { s, a, b, pa } = await dve()
+    await pockaj(dorucovanie(b).zapni())
+    const odber = b.jadro.udaje.zariadenia().find((z) => z.odber !== undefined)!.odber!
+    const ine = Array.from({ length: BUDIKY.zariadeni - 1 }, (_, i) => naHex(new Uint8Array(16).fill(i + 1)))
+    for (const [i, id] of ine.entries()) {
+      priestorNaServeri(s, a).zariadenia.set(id, { clen: a.jadro.toto.ucet.idClena, naposledy: 0 })
+      await pockaj(b.jadro.udaje.zapisUpozornenia(id, { odber: { ...odber, adresa: `${odber.adresa}-${i}`, od: i } }))
+    }
+    await zosynchronizovane(a, b)
+    const { id } = await pridaj(sukromny(a), 'x', ZACIATOK + HODINA)
+    expect(await pockaj(dorucovanie(a).zapni())).toEqual({ stav: 'vypnute', preco: 'vela_zariadeni' })
+    expect(pa.aktualny).toBeDefined()
+    await posun(60_000)
+    expect(await stavVeci(a, id)).toBe('vela_zariadeni')
+    expect([...priestorNaServeri(s, a).budiky.keys()].sort()).toEqual([...ine, b.jadro.toto.kluce.id].sort())
+    // Jedno z piatich služba odhlásila; jeho miesto patrí ďalšiemu.
+    Object.assign(priestorNaServeri(s, a).budiky.get(ine[0]!)!, { zruseny: true, zoznam: [] })
+    priestorNaServeri(s, a).budiky.delete(ine[0]!)
+    await pockaj(b.jadro.udaje.zapisUpozornenia(ine[0]!, { odber: null }))
+    await kym(async () => (await stavVeci(a, id)) === 'pride', 'uvoľnené miesto', 120_000)
+  })
+
+  test('R40 nad denný počet zmien aplikácia nesľubuje a po polnoci to dobehne', async () => {
     const { s, a } = await dve()
     await pockaj(dorucovanie(a).zapni())
     await pridaj(sukromny(a), 'x', ZACIATOK + 10 * HODINA)
@@ -319,7 +342,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(await stavVeci(a, id)).toBe('pride')
   })
 
-  test('U6 (jadro) kto zapisuje celý večer, denný počet zmien neminie', async () => {
+  test('R42 (časť) kto zapisuje celý večer, denný počet zmien neminie', async () => {
     const { s, a } = await dve()
     await pockaj(dorucovanie(a).zapni())
     await posun(3000)
@@ -333,7 +356,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(zoznam(s, a)!.zoznam.length).toBeGreaterThan(30)
   })
 
-  test('U3 (jadro) dve otvorené zariadenia nerobia to isté a zoznam neprepisuje ten, kto má staré údaje', async () => {
+  test('R42 (časť) dve otvorené zariadenia nerobia to isté a zoznam neprepisuje ten, kto má staré údaje', async () => {
     const { s, a, b, pa, pb } = await dve()
     await pockaj(dorucovanie(a).zapni())
     await pockaj(dorucovanie(b).zapni())
@@ -358,7 +381,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(sprav(s, 'B')).toBe(pred[1]!)
   })
 
-  test('U3 (jadro) zariadenia s rôznou verziou si zoznam neprepisujú dookola', async () => {
+  test('R42 zariadenia s rôznou verziou si zoznam neprepisujú dookola', async () => {
     const { s, a, b } = await dve()
     await pockaj(dorucovanie(a).zapni())
     await zosynchronizovane(a, b)
@@ -406,6 +429,8 @@ describe('upozornenia do zavretej aplikácie', () => {
       await riadene(semienko, async () => {
         const n = new Nahoda(semienko)
         const { s, a, b, pa, pb } = await dve()
+        const ticho = semienko % 2 === 0 ? [] : [{ od: '20:00', do: '09:00', dni: [1, 2, 3, 4, 5, 6, 7] }]
+        await pockaj(a.jadro.nastavenia.upravUcet({ tiche_hodiny: ticho }))
         for (const z of [a, b]) await pockaj(dorucovanie(z).zapni())
         const zariadenia = [{ z: a, push: pa, zije: true }, { z: b, push: pb, zije: true }]
         for (let krok = 0; krok < 60; krok++) {
@@ -444,8 +469,9 @@ describe('upozornenia do zavretej aplikácie', () => {
         const pripomienky = await pockaj(sukromny(a).pripomienky.vsetky.pripravene())
         for (const { z, push } of zariadenia) {
           const { pasmo } = z.jadro.udaje.zariadenia().find((x) => x.id === z.jadro.toto.kluce.id)!.odber!
-          const v = vyberNaServer(Date.now(), { pripomienky, terminy: [] }, { ja: z.jadro.toto.ucet.idClena, pasmo, tiche_hodiny: [], odozvy: new Map(), dnes: zoznam(s, z)!.dnes })
-          const ma = [...v.upozornenia.map((u) => `${u.kedy} ${u.polozky[0]!.zaznam.nazov}`), ...(v.vyzva === undefined ? [] : [`${v.vyzva} Poznámkovník`])].sort()
+          const v = vyberNaServer(Date.now(), { pripomienky, terminy: [] }, { ja: z.jadro.toto.ucet.idClena, pasmo, tiche_hodiny: ticho, odozvy: new Map(), dnes: zoznam(s, z)!.dnes })
+          const nadpis = (t: string): string => (t.length > 120 ? `${t.slice(0, 119).trimEnd()}…` : t)
+          const ma = [...v.upozornenia.map((u) => `${u.kedy} ${nadpis(u.polozky.map((x) => x.zaznam.nazov).join(' + '))}`), ...(v.vyzva === undefined ? [] : [`${v.vyzva} Poznámkovník`])].sort()
           expect(await obsah(s, z, push), `semienko ${semienko}, ${z.meno}`).toEqual(ma)
           await pockaj(z.jadro.zatvor())
         }

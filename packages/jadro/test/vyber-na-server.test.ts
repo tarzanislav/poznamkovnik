@@ -94,6 +94,9 @@ describe('výber upozornení na server', () => {
       const v = vyber(z, teraz, { tiche_hodiny: ticho })
       expect(v.upozornenia.map((u) => [u.druh, new Date(u.kedy).toISOString(), u.polozky.length])).toEqual([['po_tichu', '2026-12-24T06:00:00.000Z', 2]])
     }
+    // Poradie záznamov má každé zariadenie iné, zoznam musí vyjsť rovnaký.
+    const naopak = vyber(len(...[...z.pripomienky].reverse()), TERAZ, { tiche_hodiny: ticho }).upozornenia
+    expect(naopak.map((u) => u.polozky)).toEqual(vyber(z, TERAZ, { tiche_hodiny: ticho }).upozornenia.map((u) => u.polozky))
     // Výzva v tichých hodinách neruší.
     const cely = [{ od: '09:00', do: '11:30', dni: [1, 2, 3, 4, 5, 6, 7] }]
     expect(new Date(vyber(len(prip('2027-06-01', '07:00')), TERAZ, { tiche_hodiny: cely }).vyzva!).toISOString()).toMatch(/T10:30/u)
