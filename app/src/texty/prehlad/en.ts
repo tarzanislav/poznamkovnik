@@ -60,7 +60,7 @@ export const en: TextyPrehladu = {
     caka: 'The forecast isn’t downloaded yet. It needs the internet.',
     zdroj: 'Weather data by Open-Meteo.com',
     druhy: {
-      jasno: 'clear', polojasno: 'partly cloudy', zamracene: 'cloudy', hmla: 'fog', mrholenie: 'drizzle', dazd: 'rain', sneh: 'snow', prehanky: 'showers', burka: 'thunderstorm',
+      jasno: 'clear', polojasno: 'partly cloudy', zamracene: 'cloudy', hmla: 'fog', mrholenie: 'drizzle', dazd: 'rain', mrznuci: 'freezing rain', sneh: 'snow', prehanky: 'showers', burka: 'thunderstorm',
     },
   },
 

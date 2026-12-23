@@ -6,7 +6,7 @@ import skMeniny from '../../obsah/meniny/sk.json'
 import { doStlpcov, dniAgendy, krajinaPodla, rozdelUlohy } from '../src/moduly/prehlad/logika'
 import { meniny } from '../src/moduly/prehlad/meniny'
 import register from '../src/moduly/prehlad/panely.ts?raw'
-import { druhPocasia, platna, type Predpoved, trebaStiahnut } from '../src/moduly/prehlad/pocasie'
+import { druhPocasia, obrazokPocasia, platna, type Predpoved, trebaStiahnut } from '../src/moduly/prehlad/pocasie'
 import { popisSviatku } from '../src/moduly/prehlad/popis'
 import { sk } from '../src/texty/prehlad/sk'
 
@@ -129,8 +129,14 @@ describe('počasie', () => {
     expect(platna(p, '2027-01-05', TERAZ + 300 * HODINA).dni).toEqual([])
   })
   it('každý kód WMO má svoje slovo', () => {
-    expect([0, 1, 2, 3, 45, 48, 51, 57, 61, 67, 71, 77, 80, 82, 85, 86, 95, 99].map(druhPocasia)).toEqual([
-      'jasno', 'polojasno', 'polojasno', 'zamracene', 'hmla', 'hmla', 'mrholenie', 'mrholenie', 'dazd', 'dazd', 'sneh', 'sneh', 'prehanky', 'prehanky', 'sneh', 'sneh', 'burka', 'burka',
+    expect([0, 1, 2, 3, 45, 48, 51, 57, 61, 66, 71, 77, 80, 82, 85, 86, 95, 99].map(druhPocasia)).toEqual([
+      'jasno', 'polojasno', 'polojasno', 'zamracene', 'hmla', 'hmla', 'mrholenie', 'mrznuci', 'dazd', 'mrznuci', 'sneh', 'sneh', 'prehanky', 'prehanky', 'sneh', 'sneh', 'burka', 'burka',
     ])
+  })
+  it('každý kód WMO má svoj obrázok, vo dne aj v noci, a žiadny nie je navyše', () => {
+    const subory = Object.keys(import.meta.glob('../src/obrazky/pocasie-*.webp')).map((s) => s.replace(/^.*pocasie-|\.webp$/g, ''))
+    const kody = [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99]
+    expect([...new Set([false, true].flatMap((noc) => kody.map((k) => obrazokPocasia(k, noc))))].sort()).toEqual(subory.sort())
+    expect([2, 57, 67, 81, 86, 99].map((k) => obrazokPocasia(k, true))).toEqual(['polojasno-noc', 'mrznuce-mrholenie', 'mrznuci-dazd', 'prehanky-noc', 'snehove-prehanky-noc', 'burka-s-krupobitim'])
   })
 })

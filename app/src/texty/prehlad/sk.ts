@@ -64,7 +64,7 @@ export const sk = {
     caka: 'Predpoveď ešte nie je stiahnutá. Potrebuje internet.',
     zdroj: 'Počasie: Open-Meteo.com',
     druhy: {
-      jasno: 'jasno', polojasno: 'polojasno', zamracene: 'zamračené', hmla: 'hmla', mrholenie: 'mrholenie', dazd: 'dážď', sneh: 'sneženie', prehanky: 'prehánky', burka: 'búrka',
+      jasno: 'jasno', polojasno: 'polojasno', zamracene: 'zamračené', hmla: 'hmla', mrholenie: 'mrholenie', dazd: 'dážď', mrznuci: 'mrznúci dážď', sneh: 'sneženie', prehanky: 'prehánky', burka: 'búrka',
     },
   },
 

@@ -6,6 +6,13 @@
     "de": ["Erinnerungen und Fristen in einer Zeile, etwa „morgen 7:00 Kostüm mitnehmen“, auch für andere in der Familie.", "Übersicht: heute, Erinnerungen, Einkauf, angeheftete Notizen, Feiertage und Namenstage auf einem Bildschirm.", "Wichtige Tage: Geburtstage, Namenstage und Geschenke. Nur du siehst sie."],
     "ru": ["Напоминания и сроки одной строкой, например «завтра 7:00 взять костюм», и для других в семье.", "Обзор: сегодняшний день, напоминания, покупки, закреплённые заметки, праздники и именины на одном экране.", "Важные дни: дни рождения, именины и подарки. Их видишь только ты."]
   },
+  "0.1.2": {
+    "sk": ["Prechod na novú verziu v prehliadači Chrome sa už nezasekne.", "Na Androide sa text zdieľaný do Poznámkovníka nestratí, ani keď telefón aplikáciu medzitým zavrel."],
+    "cs": ["Přechod na novou verzi v prohlížeči Chrome se už nezasekne.", "Na Androidu se text sdílený do Poznámkovníku neztratí, ani když telefon aplikaci mezitím zavřel."],
+    "en": ["Switching to a new version in Chrome no longer gets stuck.", "On Android, text shared to Poznámkovník is no longer lost if the phone has closed the app in the meantime."],
+    "de": ["Der Wechsel zu einer neuen Version bleibt in Chrome nicht mehr hängen.", "Auf Android geht geteilter Text nicht verloren, auch wenn das Handy die App inzwischen geschlossen hat."],
+    "ru": ["Переход на новую версию в Chrome больше не зависает.", "На Android текст, отправленный в Poznámkovník, больше не теряется, даже если телефон тем временем закрыл приложение."]
+  },
   "0.1.1": {
     "sk": ["Prvé otvorenie je rýchlejšie a písať môžeš, ešte kým sa zvyšok aplikácie sťahuje.", "Prvé hľadanie v poznámkach po otvorení je oveľa rýchlejšie.", "Rýchly zápis sa uloží medzi poznámky, aj keď okno len zavrieš."],
     "cs": ["První otevření je rychlejší a psát můžeš, ještě než se stáhne zbytek aplikace.", "První hledání v poznámkách po otevření je mnohem rychlejší.", "Rychlý zápis se uloží mezi poznámky, i když okno jen zavřeš."],

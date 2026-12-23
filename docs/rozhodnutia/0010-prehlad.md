@@ -91,6 +91,10 @@ Predvolene vypnuté. Zapne sa výberom obce podľa názvu; skôr, než sa čoko�
 - Najviac raz za 30 minút, po chybe najskôr o 10, len keď je Prehľad na obrazovke. Bez internetu ostáva posledná predpoveď s časom; po dvoch hodinách už netvrdí, koľko je „teraz“. Vypnutie obec aj predpoveď zo zariadenia zmaže.
 - **Pravidlá stránky (CSP)** pribudli o dve presné adresy tej istej služby: `api.open-meteo.com` a `geocoding-api.open-meteo.com` (hľadanie obce). Hviezdička by povolila viac. Rovnaké sú v `src-tauri/tauri.conf.json`.
 
+- **Obrázky počasia** (`app/src/obrazky/pocasie-*.webp`, 24 kusov, spolu 239 kB) navrhol vlastník projektu generátorom obrázkov 23. 12. 2026 a dovolil ich tu použiť. Zmenšené sú na 192 bodov. Každý kód WMO má svoj, jasno, polojasno a prehánky aj zvlášť pre noc. Zariadenie si stiahne a uloží len tie, ktoré sú práve v predpovedi, zvyčajne štyri alebo päť; potom sú aj bez internetu. Kým obrázok nie je po ruke, a pri vyššom kontraste, je na jeho mieste jednoduchá kresba.
+- **Panel počasia je plná modrá obloha** s bielym písmom vo všetkých vzhľadoch, v noci tmavšia: perlové obrázky by na bielom papieri zanikli. Písmo má na oblohe kontrast najmenej 4,5.
+- **Mrznúci dážď a mrholenie** (56, 57, 66, 67) majú vlastné slovo, lebo na nich ide o pošmyknutie.
+
 **Neoverené:** skutočná služba sa z tohto stroja volať nedala. Tvar odpovede je podľa jej dokumentácie, skúšky používajú náhradu. Pred vydaním treba na skutočnom telefóne vybrať obec a pozrieť predpoveď.
 
 ## Rýchlosť

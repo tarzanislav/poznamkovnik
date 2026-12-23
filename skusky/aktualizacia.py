@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Skúšky aktualizácie (časti j2 až j10): nikdy nezmazať dáta, nikdy neprerušiť činnosť
+"""Skúšky aktualizácie (časti j2 až j11): nikdy nezmazať dáta, nikdy neprerušiť činnosť
 (docs/prevadzka/vydanie.md). Beží v skutočnom Chrome nad skutočným serverom, spúšťa ich skusky.py."""
 
 from __future__ import annotations
 
 import re
 import subprocess
+import time
 from pathlib import Path
 
 from zariadenie import KOREN, SYNC, WEB, Zariadenie, cakaj, ovladaj
@@ -540,10 +541,9 @@ def skuska_j7(s) -> None:
     tablet.vsetko_odoslane()
     tablet.s.close()
     tablet.s = druhe
+    # Stránka sa po prevzatí obnoví ešte raz sama; ďalšie načítanie presne vtedy by v prehliadači, ktorý riadi skúška, viselo.
     druhe.reload()
-    druhe.wait_for_timeout(1_500)
-    druhe.reload()
-    druhe.get_by_role("heading", name="Poznámky", exact=True).wait_for(timeout=30_000)
+    cakaj(lambda: schema(tablet)[0] == 2 and druhe.get_by_role("heading", name="Poznámky", exact=True).count() == 1, "nová verzia v druhom okne", 30)
     tablet.ma_poznamku("Z tabletu v starej")
     s.over(schema(tablet)[0] == 2, "po zatvorení starého okna nové prevezme úložisko so všetkým")
 
@@ -683,4 +683,63 @@ def skuska_j10(s) -> None:
     s.ok("po ťuknutí beží nová verzia a poznámka ostala")
 
 
-CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6, skuska_j7, skuska_j8, skuska_j9, skuska_j10]
+# Požiadavky hneď po „prevezmi“. Chrome vtedy starý skript ukončuje; keď ho niektorá znova spustí, na výmenu zabudne,
+# kým starý skript nie je pol minúty bez práce (pri pripojenom ladení, teda aj tu, navždy).
+VYRUSUJ = """() => {
+  const posli = ServiceWorker.prototype.postMessage
+  ServiceWorker.prototype.postMessage = function (co, ...a) {
+    posli.call(this, co, ...a)
+    if (co === 'prevezmi') for (let ms = 0; ms < 60; ms++) setTimeout(() => void fetch(`/ikona.svg?${ms}`), ms)
+  }
+}"""
+
+
+def otvor_nanovo(z: Zariadenie, cesta: str = "/") -> None:
+    """Nová karta namiesto starej; prehliadač aj pomocný skript bežia ďalej."""
+    okno, z.s = z.s, z.ctx.new_page()
+    okno.close()
+    z.s.goto(WEB + cesta)
+
+
+def skuska_j11(s) -> None:
+    """Prevzatie, do ktorého v najhoršej chvíli prídu požiadavky; a prehliadač, ktorý na prevzatie zabudne: nikto neostane visieť."""
+    z = pripravene(s)
+    z.rychly_zapis("Pred aktualizáciou")
+    z.ctx.add_init_script(f"({VYRUSUJ})()")
+    for verzia in ("0.1.11", "0.1.12", "0.1.13"):
+        nasad(zostava(s, verzia))
+        stiahni_novu(z)
+        otvor_nanovo(z, "/#/nastavenia")
+        cakaj(lambda: f"Verzia {verzia}" in z.text(), f"pri otvorení sa prevezme {verzia}", 15)
+        s.ok(f"verzia {verzia} sa pri otvorení prevzala, hoci jej do toho stránka stále niečo pýtala")
+
+    # Prehliadač na výmenu zabudol: čakajúci skript sa neprebudí.
+    zabudnuta = zostava(s, "0.1.14")
+    skript = zabudnuta / "sw.js"
+    skript.write_text("self.skipWaiting = () => new Promise(() => {})\n" + skript.read_text())
+    nasad(zabudnuta)
+    stiahni_novu(z)
+    zaciatok = time.monotonic()
+    otvor_nanovo(z, "/#/nastavenia")
+    cakaj(lambda: "Verzia 0.1.13" in z.text(), "doterajšia verzia", 20, 0.05)
+    trvalo = time.monotonic() - zaciatok
+    s.zmeraj("otvorenie, keď sa nová verzia nedá prevziať", trvalo)
+    s.over(trvalo < 6, "aplikácia sa aj tak otvorí, v doterajšej verzii")
+    z.s.evaluate("window.__stare = 1")
+    z.chod("poznamky")
+    z.rychly_zapis("V doterajšej verzii")
+    z.s.get_by_text("Je tu nová verzia").first.wait_for(timeout=20_000)
+    z.tl("Použiť").click()
+    z.s.wait_for_timeout(7_000)
+    s.over(z.s.evaluate("window.__stare") == 1, "ani po ťuknutí na „Použiť“ sa neobnoví do ničoho polovičného")
+    z.rychly_zapis("Po nepodarenom prevzatí")
+    z.zatvor()
+    z.otvor("/#/nastavenia")
+    cakaj(lambda: "Verzia 0.1.14" in z.text(), "nová verzia pri ďalšom otvorení", 20)
+    for nazov in ("Pred aktualizáciou", "V doterajšej verzii", "Po nepodarenom prevzatí"):
+        z.ma_poznamku(nazov)
+    s.ok("pri ďalšom otvorení prehliadača beží nová verzia so všetkými poznámkami")
+    s.bez_chyb()
+
+
+CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6, skuska_j7, skuska_j8, skuska_j9, skuska_j10, skuska_j11]

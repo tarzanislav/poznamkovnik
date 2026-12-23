@@ -60,7 +60,7 @@ export const cs: TextyPrehladu = {
     caka: 'Předpověď ještě není stažená. Potřebuje internet.',
     zdroj: 'Počasí: Open-Meteo.com',
     druhy: {
-      jasno: 'jasno', polojasno: 'polojasno', zamracene: 'zataženo', hmla: 'mlha', mrholenie: 'mrholení', dazd: 'déšť', sneh: 'sněžení', prehanky: 'přeháňky', burka: 'bouřka',
+      jasno: 'jasno', polojasno: 'polojasno', zamracene: 'zataženo', hmla: 'mlha', mrholenie: 'mrholení', dazd: 'déšť', mrznuci: 'mrznoucí déšť', sneh: 'sněžení', prehanky: 'přeháňky', burka: 'bouřka',
     },
   },
 

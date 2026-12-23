@@ -11,9 +11,9 @@
   import { jadro } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { txt } from '../../lib/vzhlad.svelte'
-  import Ikona from '../../prvky/Ikona.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
-  import { druhPocasia, ikonaPocasia, KLUC_PREDPOVEDE, platna, stiahni, trebaStiahnut } from './pocasie'
+  import ObrazokPocasia from './ObrazokPocasia.svelte'
+  import { druhPocasia, KLUC_PREDPOVEDE, platna, stiahni, trebaStiahnut } from './pocasie'
   import { htxt } from './texty.svelte'
   import type { sledujPocasie, Spolocne } from './zdroje.svelte'
 
@@ -39,12 +39,12 @@
   })
 </script>
 
-<section class="harok" aria-label={nazov}>
+<section class="harok obloha" class:v-noci={p?.teraz?.noc} aria-label={nazov}>
   <h2>{nazov}: {zdroj.obec?.nazov}</h2>
   <div class="telo">
     {#if zdroj.predpoved && dnes}
       <div class="dnes">
-        <Ikona meno={p?.teraz ? ikonaPocasia(p.teraz.kod, p.teraz.noc) : ikonaPocasia(dnes.kod)} velkost={44} />
+        <ObrazokPocasia kod={p?.teraz?.kod ?? dnes.kod} noc={p?.teraz?.noc} velkost={84} />
         <p>
           <b>{#if p?.teraz}{stupne(p.teraz.teplota)} {t.teraz}, {t.druhy[druhPocasia(p.teraz.kod)]}{:else}{t.druhy[druhPocasia(dnes.kod)]}{/if}</b>
           <span>{t.rozsah(stupne(dnes.najviac), stupne(dnes.najmenej))}</span>
@@ -55,7 +55,7 @@
         {#each p!.dni.slice(1) as d (d.datum)}
           <li>
             <span>{denTyzdna(d.datum)}</span>
-            <Ikona meno={ikonaPocasia(d.kod)} velkost={28} />
+            <ObrazokPocasia kod={d.kod} velkost={46} />
             <span class="len-citacka">{t.druhy[druhPocasia(d.kod)]}</span>
             <span><b>{stupne(d.najviac)}</b> <span class="noc">{stupne(d.najmenej)}</span></span>
           </li>
@@ -69,6 +69,28 @@
 </section>
 
 <style>
+  /* Obrázky sú perlové, na bielom papieri by zanikli. Panel je preto plná modrá obloha s bielym písmom, vo dne aj v noci. */
+  @media not ((prefers-contrast: more) or (forced-colors: active)) {
+    .obloha {
+      --text: #fff;
+      --text-2: #e6effa;
+      --pero: #fff;
+      --hore: #1f4c88;
+      --dole: #2f629f;
+      /* Hárok bez vlastnej plochy (vzhľad Grafit) nemá okraj; obloha ho potrebuje vždy. */
+      --vnutro: var(--m-4);
+      background: linear-gradient(175deg, var(--hore), var(--dole));
+      color: var(--text);
+    }
+    :global([data-rezim='noc']) .obloha {
+      --hore: #17386a;
+      --dole: #244e84;
+    }
+    .obloha.v-noci {
+      --hore: #0b1630;
+      --dole: #1f3666;
+    }
+  }
   /* Miesto je pripravené aj skôr, než sa stiahne prvá predpoveď, aby panely pod ním neposkočili. */
   .telo {
     display: grid;
@@ -82,9 +104,6 @@
     display: flex;
     gap: var(--m-3);
     align-items: center;
-  }
-  .dnes > :global(svg) {
-    color: var(--pero);
   }
   .dnes p {
     display: grid;
