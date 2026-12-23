@@ -3,7 +3,7 @@
 <script lang="ts">
   import type { Clen, Zariadenie } from '@poznamkovnik/jadro'
   import { jadro, jeSpolocne, kodChyby, skus } from '../../lib/app.svelte'
-  import { kedy } from '../../lib/cas'
+  import { videneZariadenie } from '../../lib/cas'
   import { vymen } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznamChybu } from '../../lib/toasty.svelte'
@@ -153,7 +153,7 @@
               <span class="obsah">
                 <span class="text">
                   <span class="nazov">{z.nazov}</span>
-                  <span class="male tlmene">{z.zablokovane ? txt().rodina.odpojene : z.totoZariadenie ? txt().rodina.toto : z.naposledyVidene ? txt().rodina.videne(kedy(z.naposledyVidene, Date.now(), txt())) : ''}</span>
+                  <span class="male tlmene">{z.zablokovane ? txt().rodina.odpojene : z.totoZariadenie ? txt().rodina.toto : z.naposledyVidene ? videneZariadenie(z.naposledyVidene, Date.now(), txt()) : ''}</span>
                 </span>
                 {#if !z.zablokovane}<Ikona meno="dalej" velkost={20} />{/if}
               </span>

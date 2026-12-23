@@ -43,6 +43,14 @@ export function kedy(cas: number, teraz: number, t: Texty): string {
   return datum(cas, t)
 }
 
+/**
+ * Kedy bolo zariadenie naposledy aktívne. Server to zapisuje najviac raz za týždeň (0002 §4.1), preto presnejší údaj
+ * neexistuje a netvárime sa, že áno.
+ */
+export function videneZariadenie(cas: number, teraz: number, t: Texty): string {
+  return teraz - cas < 7 * DEN ? t.rodina.videneTyzden : t.rodina.videne(datum(cas, t))
+}
+
 export function datum(cas: number, t: Jazyk): string {
   return vDatume(cas, t, true)
 }
