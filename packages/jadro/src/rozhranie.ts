@@ -747,7 +747,10 @@ export interface Zariadenie {
   readonly pridane: Cas;
   readonly zablokovane?: Cas;
   readonly totoZariadenie: boolean;
-  /** Zo servera; `undefined`, kým nie je spojenie. */
+  /**
+   * Zo servera; `undefined`, kým nie je spojenie. Server čas obnovuje najviac raz za týždeň, zariadenie teda mohlo byť
+   * aktívne aj o týždeň neskôr.
+   */
   readonly naposledyVidene?: Cas;
 }
 
