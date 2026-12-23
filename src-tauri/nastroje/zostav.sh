@@ -12,6 +12,8 @@ trap 'rm -f "$zaznam" "$zrkadlo"' EXIT
 # Licencie súčastí, ktoré sú len v APK; web ich nemá a nesťahuje.
 cp "$(dirname "$0")/../licencie-android.txt" "$(dirname "$0")/../../app/dist/licencie-android.txt" || exit 1
 
+# LEN SKÚŠKA: záložná kópia hneď od prvého pokusu
+mkdir -p "$(dirname "$zrkadlo")" && cp "$(dirname "$0")/zrkadlo.init.gradle" "$zrkadlo"
 for cakanie in 10 300 0; do
   tauri android build "$@" 2>&1 | tee "$zaznam"
   stav=${PIPESTATUS[0]}
