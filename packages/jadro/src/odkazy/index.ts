@@ -14,11 +14,11 @@ export interface OdkazyVJadre extends Odkazy {
   vypni(): void
 }
 
-/** `ucet`: koreň a meno účtu; autorom môže byť len vlastný účet, nie spoločné zariadenie. */
-export function odkazyJadra(p: SietOdkazov & { readonly autor: string }, pamat: PamatOdkazov, ucet: { readonly koren: Uint8Array; readonly id: string } | undefined): OdkazyVJadre {
+/** `ucet`: koreň a meno účtu a či patrí autorovi; autorom môže byť len vlastný účet, nie spoločné zariadenie. */
+export function odkazyJadra(p: SietOdkazov & { readonly autor: string }, pamat: PamatOdkazov, ucet: { readonly koren: Uint8Array; readonly id: string; readonly jeAutor: boolean } | undefined): OdkazyVJadre {
   const moje = new MojeOdkazy(p, pamat, klucAutora(p.autor))
-  const kluce = ucet === undefined ? undefined : kluceAutora(ucet.koren)
-  const autor = kluce !== undefined && kluce.verejny === p.autor ? new AutorOdkazovJadra(p, pamat, kluce, `odkazy-autor:${ucet!.id}`) : undefined
+  const autor = ucet?.jeAutor ? new AutorOdkazovJadra(p, pamat, kluceAutora(ucet.koren), `odkazy-autor:${ucet.id}`) : undefined
+  let kluc: string | undefined
   const novinky = new Hodnota(false, true)
   const prepocitaj = (): void =>
     novinky.nastav(
@@ -33,7 +33,10 @@ export function odkazyJadra(p: SietOdkazov & { readonly autor: string }, pamat: 
     zmaz: (id) => moje.zmaz(id),
     oznacVidene: () => moje.oznacVidene(),
     novinky,
-    klucAutora: kluce?.verejny,
+    // Ukazuje sa len autorovi, keď si ho pýta; pri každom otvorení by zbytočne stál čas.
+    get klucAutora() {
+      return ucet === undefined ? undefined : (kluc ??= kluceAutora(ucet.koren).verejny)
+    },
     autor,
     teraz: () => {
       void moje.teraz()

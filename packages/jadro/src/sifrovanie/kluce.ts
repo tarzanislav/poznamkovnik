@@ -13,7 +13,7 @@ import {
   Zapisovac,
   textNaBajty,
 } from '@poznamkovnik/protokol'
-import { hkdf, hmac, nahodne, type ParKlucov, parDohody, parPodpisu, sha256 } from './primitiva'
+import { hkdf, hmac, nahodne, type ParKlucov, parDohody, parPodpisu, parZPrehliadaca, sha256 } from './primitiva'
 
 export const prvych16 = (bajty: Uint8Array): IdHex => naHex(bajty.subarray(0, 16))
 
@@ -35,13 +35,21 @@ export interface KluceUctu {
   }
 }
 
-export function kluceUctu(koren: Uint8Array): KluceUctu {
+const tajneUctu = (koren: Uint8Array): { readonly identita: Bajty; readonly kx: Bajty } => {
   if (koren.length !== 32) throw new RangeError('koreň má mať 32 bajtov')
-  const identita = parPodpisu(hkdf(koren, 'pn1-identita'))
+  return { identita: hkdf(koren, 'pn1-identita'), kx: hkdf(koren, 'pn1-kx') }
+}
+
+export function kluceUctu(koren: Uint8Array): KluceUctu {
+  const tajne = tajneUctu(koren)
+  return zlozKluceUctu(koren, parPodpisu(tajne.identita), parDohody(tajne.kx))
+}
+
+function zlozKluceUctu(koren: Uint8Array, identita: ParKlucov, kx: ParKlucov): KluceUctu {
   return {
     koren: Uint8Array.from(koren),
     identita,
-    kx: parDohody(hkdf(koren, 'pn1-kx')),
+    kx,
     idClena: idClena(identita.verejny),
     sukromny: {
       id: idSukromnehoPriestoru(identita.verejny),
@@ -60,6 +68,20 @@ export interface KluceZariadenia {
 export function kluceZariadenia(podpisTajny: Uint8Array, kxTajny: Uint8Array): KluceZariadenia {
   const podpis = parPodpisu(podpisTajny)
   return { podpis, kx: parDohody(kxTajny), id: idZariadenia(podpis.verejny) }
+}
+
+/**
+ * Kľúče účtu aj zariadenia, ktorých verejné časti spočítal prehliadač; `undefined`, ak to nevie. Kto ich použije,
+ * musí ich najprv porovnať s vlastnou kartou a osvedčením (`suVlastne`).
+ */
+export async function kluceZPrehliadaca(koren: Uint8Array, podpisTajny: Uint8Array, kxTajny: Uint8Array): Promise<{ readonly ucet: KluceUctu; readonly kluce: KluceZariadenia } | undefined> {
+  const tajne = tajneUctu(koren)
+  const [identita, ucetKx, podpis, kx] = await Promise.all([
+    parZPrehliadaca('Ed25519', tajne.identita), parZPrehliadaca('X25519', tajne.kx),
+    parZPrehliadaca('Ed25519', podpisTajny), parZPrehliadaca('X25519', kxTajny),
+  ])
+  if (identita === undefined || ucetKx === undefined || podpis === undefined || kx === undefined) return undefined
+  return { ucet: zlozKluceUctu(koren, identita, ucetKx), kluce: { podpis, kx, id: idZariadenia(podpis.verejny) } }
 }
 
 export const noveKluceZariadenia = (): KluceZariadenia => kluceZariadenia(nahodne(32), nahodne(32))

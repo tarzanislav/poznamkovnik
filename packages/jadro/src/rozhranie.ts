@@ -1273,11 +1273,32 @@ export interface MoznostiJadra {
   readonly autor?: string;
   /** Len testy: náhrada hodín. */
   readonly teraz?: () => Cas;
+  /** Knižnica dokumentov, ak sa sťahuje zvlášť. Bez nej jadro počíta s tým, že je pripravená. */
+  readonly kniznica?: Kniznica;
+}
+
+/** Knižnica dokumentov (Loro, WebAssembly). Treba ju na otvorenie dokumentu, nie na založenie účtu. */
+export interface Kniznica {
+  pripravena(): boolean;
+  /** Splní sa, keď sa dokumenty dajú otvárať. Po neúspechu (výpadok internetu) sa dá zavolať znova. */
+  priprav(): Promise<unknown>;
+}
+
+/** Účet v zariadení je a dá sa písať, ale knižnica dokumentov sa ešte len sťahuje. */
+export interface Rozbeh {
+  /** Nastavenia tohto zariadenia; sú to tie isté, ktoré potom ukáže jadro. */
+  readonly nastavenia: Pick<Nastavenia, 'zariadenie' | 'nastavZariadenie'>;
+  /** Stiahne, čo ešte chýba. Po neúspechu sa dá zavolať znova, účet ani nastavenia sa nemenia. */
+  pripravZvysok(): Promise<void>;
+  /** Otvorí jadro. Keď zlyhá, zariadenie je zatvorené a treba znova zavolať `OtvorJadro`. */
+  dokonci(): Promise<Jadro>;
 }
 
 export type StavZariadenia =
   /** Účet v zariadení je; jadro je pripravené. */
   | { readonly stav: 'pripravene'; readonly jadro: Jadro }
+  /** Účet v zariadení je, ale knižnica dokumentov (`MoznostiJadra.kniznica`) ešte nie je pripravená. */
+  | { readonly stav: 'rozbehnute'; readonly rozbeh: Rozbeh }
   /** Čisté zariadenie. Rozhranie rozhodne: nový účet, QR kód, alebo záchranný kód. */
   | { readonly stav: 'prazdne'; readonly zaciatok: Zaciatok }
   /** Jadro už beží v inom okne alebo záložke tohto zariadenia. */
@@ -1286,6 +1307,11 @@ export type StavZariadenia =
 export interface Zaciatok {
   /** Prvé spustenie bez otázok (0003 §5.1). Funguje aj offline. */
   novyUcet(): Promise<Jadro>;
+  /**
+   * To isté bez čakania na knižnicu dokumentov: splní sa, keď je účet trvalo uložený. Ďalšie volanie vráti ten istý účet.
+   * Pád pred splnením nechá čisté zariadenie, po splnení ho `OtvorJadro` nájde hotový.
+   */
+  rozbehni(): Promise<Rozbeh>;
   /** Toto zariadenie ukáže QR kód; po dokončení `dokoncene` vráti jadro. */
   ukazQr(kto: CieZariadenie): Promise<{ readonly parovanie: Parovanie; readonly dokoncene: Promise<Jadro> }>;
   /** Toto zariadenie nasnímalo QR kód iného. `ocakavanyUcel` určuje obrazovka (pozri `Ucet.prijmiQr`). */

@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 import { naHex } from '@poznamkovnik/protokol'
-import { IDBFactory } from 'fake-indexeddb'
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
+// Časť, ktorú jadro načíta až neskôr: v testoch má byť v pamäti hneď, aby na jej súbory nečakal simulovaný čas.
+import '../../src/cele'
 import type { JadroImpl } from '../../src/jadro'
 import { otvorSNapojenim } from '../../src/otvor'
-import type { Jadro, MoznostiJadra, Parovanie, Platforma, StavZariadenia, UdalostJadra, Uschova, Zaciatok } from '../../src/rozhranie'
+import type { Jadro, Kniznica, MoznostiJadra, Parovanie, Platforma, StavZariadenia, UdalostJadra, Uschova, Zaciatok } from '../../src/rozhranie'
 import { sha256 } from '../../src/sifrovanie/primitiva'
 import type { Soket } from '../../src/siet/spojenie'
 import { uschovaVPamati } from '../../src/ulozisko/uschova'
 import { dobehni, jeSkutocnyCas, kym, pockaj, posun } from './cas'
+
+// V prehliadači je rozsah kľúčov globálny.
+globalThis.IDBKeyRange = IDBKeyRange
 
 /** Sieť, cez ktorú zariadenia komunikujú: server v pamäti alebo skutočný Worker. */
 export interface Siet {
@@ -52,6 +57,8 @@ export class Zariadenie {
   readonly udalosti: UdalostJadra[] = []
   /** Kľúč autora z odkazy.json, s ktorým sa jadro najbližšie otvorí. */
   autor = ''
+  /** Knižnica dokumentov, ktorá sa sťahuje zvlášť; bez nej je pripravená hneď. */
+  kniznica: Kniznica | undefined
 
   constructor(
     readonly meno: string,
@@ -76,6 +83,7 @@ export class Zariadenie {
       uschova,
       autor: this.autor,
       ...(hodiny === undefined ? {} : { teraz: hodiny }),
+      ...(this.kniznica === undefined ? {} : { kniznica: this.kniznica }),
     }
   }
 

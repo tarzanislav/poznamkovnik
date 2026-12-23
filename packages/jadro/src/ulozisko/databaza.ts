@@ -23,6 +23,10 @@ export const KROKY: readonly KrokSchemy[] = [vytvorObchody]
 /** Najstaršia verzia schémy, ktorá smie toto úložisko otvoriť. Kým chýba, smie ho otvoriť každá. */
 export const CITATEL_MIN = 'uloziste-citatel-min'
 
+/** Kľúč holého textu dokumentu v `miestne` (moduly/ulozene-texty.ts). */
+export const PREDPONA_TEXTU = 'text:'
+export const klucTextu = (priestor: IdHex, dok: IdHex): string => `${PREDPONA_TEXTU}${priestor}|${dok}`
+
 export const OBCHODY = ['dokumenty', 'snimky', 'zmeny', 'odlozene', 'priestory', 'clenstvo', 'prilohy', 'miestne', 'kluce'] as const
 export type Obchod = (typeof OBCHODY)[number]
 
@@ -190,8 +194,8 @@ export class Transakcia {
   vsetky<O extends Obchod>(o: O, rozsah?: IDBKeyRange): Promise<TypyObchodov[O][]> {
     return slub(this.#o(o).getAll(rozsah) as IDBRequest<TypyObchodov[O][]>)
   }
-  kluce(o: Obchod): Promise<IDBValidKey[]> {
-    return slub(this.#o(o).getAllKeys())
+  kluce(o: Obchod, rozsah?: IDBKeyRange): Promise<IDBValidKey[]> {
+    return slub(this.#o(o).getAllKeys(rozsah))
   }
   zmenyDokumentu(priestor: IdHex, dok: IdHex): Promise<Required<RiadokZmeny>[]> {
     return slub(this.#o('zmeny').index('dokument').getAll([priestor, dok]) as IDBRequest<Required<RiadokZmeny>[]>)
@@ -220,6 +224,7 @@ export class Transakcia {
   /** Zmaže všetok miestny obsah dokumentu okrem jeho riadku v `dokumenty`. */
   async zmazObsah(priestor: IdHex, dok: IdHex): Promise<void> {
     this.zmaz('snimky', [priestor, dok])
+    this.zmaz('miestne', klucTextu(priestor, dok))
     const mazanie = async (o: 'zmeny' | 'odlozene' | 'prilohy'): Promise<void> => {
       for (const k of await slub(this.#o(o).index('dokument').getAllKeys([priestor, dok]))) this.zmaz(o, k)
     }

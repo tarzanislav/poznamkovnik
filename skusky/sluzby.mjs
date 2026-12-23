@@ -52,6 +52,10 @@ function hlavicky(cesta) {
   return von
 }
 
+/** Súbory s touto príponou web nepodá: `caka` ich drží, kým sa neuvoľnia, `zlyha` spojenie pretrhne. */
+let podrzane
+const cakajuce = []
+
 const web = httpServer((poziadavka, odpoved) => {
   // Priečinok, ktorý nie je, znamená výpadok webu s aplikáciou.
   if (!existsSync(priecinok)) return poziadavka.socket.destroy()
@@ -59,12 +63,20 @@ const web = httpServer((poziadavka, odpoved) => {
   const subor = join(priecinok, normalize(cesta === '/' ? '/index.html' : cesta))
   const h = hlavicky(cesta)
   if (cesta === '/_headers' || !subor.startsWith(priecinok) || !statSync(subor, { throwIfNoEntry: false })?.isFile()) return odpoved.writeHead(404, h).end()
+  if (podrzane && cesta.endsWith(podrzane.pripona)) {
+    if (podrzane.ako === 'zlyha') return poziadavka.socket.destroy()
+    return void cakajuce.push(() => podaj(poziadavka, odpoved, subor, h))
+  }
+  podaj(poziadavka, odpoved, subor, h)
+}).listen(WEB, '127.0.0.1')
+
+function podaj(poziadavka, odpoved, subor, h) {
   // Cloudflare text a WebAssembly posiela stlačené; bez toho by meranie na pomalej sieti klamalo.
   const stlac = !/\.(png|woff2)$/.test(subor) && /\bgzip\b/.test(poziadavka.headers['accept-encoding'] ?? '')
   odpoved
     .writeHead(200, { ...h, 'content-type': DRUHY[extname(subor)] ?? 'application/octet-stream', ...(stlac ? { 'content-encoding': 'gzip', vary: 'accept-encoding' } : {}) })
     .end(stlac ? gzipSync(readFileSync(subor)) : readFileSync(subor))
-}).listen(WEB, '127.0.0.1')
+}
 
 // ───────────── Server a sieť medzi ním a zariadeniami ─────────────
 
@@ -119,6 +131,10 @@ const prikazy = {
     if (stav === 'odpojena') for (const s of [...spojenia]) if (s.meno() === zariadenie) s.zavri()
   },
   web: ({ kam }) => void (priecinok = kam),
+  podrz: ({ pripona, ako }) => {
+    podrzane = pripona ? { pripona, ako } : undefined
+    if (!podrzane) for (const f of cakajuce.splice(0)) f()
+  },
   novy: async ({ nastavenia }) => {
     for (const s of [...spojenia]) s.zavri()
     siet.clear()

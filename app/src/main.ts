@@ -5,6 +5,7 @@ import './styl/kresba.css'
 import './styl/kontrast.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
+import { pripravVopred } from './jadro-zdroj'
 import { smieSamocinne, zapisSamocinne } from './lib/aktualizacia'
 import { coRobiaIneOkna, spustiPokoj } from './lib/pokoj'
 import { sledujChyby } from './lib/chyby'
@@ -16,6 +17,7 @@ import { platforma } from './platforma'
 const ciel = document.getElementById('app')
 if (!ciel) throw new Error('Chýba prvok #app')
 
+pripravVopred()
 sledujChyby()
 sledujVysku()
 sledujPismoZariadenia()

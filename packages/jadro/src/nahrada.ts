@@ -43,6 +43,7 @@ import {
   type Priestor,
   type Priloha,
   type Profil,
+  type Rozbeh,
   type StavParovania,
   type StavSynchronizacie,
   type StavZariadenia,
@@ -74,6 +75,8 @@ export interface MoznostiNahrady extends Partial<Pick<MoznostiJadra, 'platforma'
   readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene' | 'spolocne' | 'autor'
   /** Umelé oneskorenie načítania a zápisu v ms. Predvolene 120. */
   readonly oneskorenie?: number
+  /** Ako dlho sa akože sťahuje knižnica dokumentov, v ms. Predvolene nič. */
+  readonly kniznica?: number
 }
 
 /** Ovládanie náhrady z testov a z vývojárskeho panela: veci, ktoré inak robí server alebo druhý človek. */
@@ -113,6 +116,7 @@ export async function otvorNahradu(moznosti: MoznostiNahrady = {}): Promise<Stav
 class Prostredie {
   readonly teraz: () => Cas
   readonly oneskorenie: number
+  readonly kniznica: number
   readonly platforma: Platforma
   readonly nazovZariadenia: string
   chybaZapisu: 'plne' | 'len_na_citanie' | undefined
@@ -121,6 +125,7 @@ class Prostredie {
   constructor(m: MoznostiNahrady) {
     this.teraz = m.teraz ?? (() => Date.now())
     this.oneskorenie = m.oneskorenie ?? 120
+    this.kniznica = m.kniznica ?? 0
     this.platforma = m.platforma ?? 'web'
     this.nazovZariadenia = m.nazovZariadenia ?? 'Tento prehliadač'
   }
@@ -1223,10 +1228,18 @@ function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
     })
     return { parovanie, dokoncene }
   }
+  let rozbehnute: Rozbeh | undefined
   return {
     novyUcet: async () => {
       await p.pockaj()
       return vytvorJadro(p, { ukazka: false, rodina: false })
+    },
+    rozbehni: async () => {
+      await p.pockaj()
+      if (rozbehnute !== undefined) return rozbehnute
+      const jadro = vytvorJadro(p, { ukazka: false, rodina: false })
+      const { nastavenia } = jadro
+      return (rozbehnute = { nastavenia, pripravZvysok: () => p.pockaj(p.kniznica), dokonci: async () => jadro })
     },
     ukazQr: async (kto) => {
       await p.pockaj()

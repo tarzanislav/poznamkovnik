@@ -10,11 +10,13 @@ import { VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
 import { HladanieJadra } from './moduly/hladanie'
 import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
+import { NastaveniaZariadenia } from './moduly/nastavenia-zariadenia'
 import { PriestorJadra } from './moduly/priestor'
 import { PrilohyJadra } from './moduly/prilohy'
 import { ZalohaJadra } from './moduly/zaloha'
 import { odkazyJadra, type OdkazyVJadre } from './odkazy'
 import { pamatVDatabaze } from './odkazy/moje'
+import { jeUcetAutora } from './odkazy/obsah'
 import type { Prostredie } from './prostredie'
 import type {
   Cerstvost,
@@ -56,8 +58,9 @@ import type { ZaznamKlucenky } from './ucet/klucenka'
 import type { ParovanieUctu } from './ucet/pripojenie'
 import { StavRodiny } from './ucet/stav-rodiny'
 import { nahrajZalohu, stavZalohy, zmazZalohu } from './ucet/zachrana'
-import { nacitajRodinu, type NoveZariadenie, type TotoZariadenie, ulozRodinu, upracStaryUcet, USCHOVA, vyprazdniUschovu } from './ucet/zariadenie'
+import { nacitajRodinu, type NoveZariadenie, type TotoZariadenie, ulozRodinu, upracStaryUcet, vyprazdniUschovu } from './ucet/zariadenie'
 import type { Databaza, RiadokDokumentu, RiadokPriestoru } from './ulozisko/databaza'
+import { USCHOVA } from './ulozisko/uschova'
 
 const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200
@@ -86,6 +89,8 @@ export interface VstupJadra {
   /** Uvoľní zámok zariadenia. */
   readonly uvolni: () => void
   readonly parovanie: ParovanieUctu
+  /** Nastavenia zariadenia, ak s nimi už niekto pracuje (rozbeh bez knižnice dokumentov). */
+  readonly nastavenia?: NastaveniaZariadenia
 }
 
 export class JadroImpl implements Jadro {
@@ -115,7 +120,7 @@ export class JadroImpl implements Jadro {
   readonly #clenovia = new Hodnota<readonly Clen[]>([], true)
   readonly #priestorRodiny = new Hodnota<PriestorJadra | undefined>(undefined, true)
   readonly #stavSync: Hodnota<StavSynchronizacie>
-  readonly #nastaveniaZariadenia = new Map<string, Hodnota<unknown>>()
+  readonly #nastaveniaZariadenia: NastaveniaZariadenia
   readonly #prijemcovia = new Set<(u: UdalostJadra) => void>()
   /** Udalosti, ktoré prišli skôr, než sa ich rozhranie začalo pýtať. */
   #cakajuceUdalosti: UdalostJadra[] = []
@@ -126,8 +131,9 @@ export class JadroImpl implements Jadro {
   readonly #spojenia = new Map<IdHex, number[]>()
   #nepripajatDo = 0
 
-  private constructor(v: VstupJadra) {
+  private constructor(v: VstupJadra, jeAutor: boolean) {
     this.#v = v
+    this.#nastaveniaZariadenia = v.nastavenia ?? new NastaveniaZariadenia(v.db)
     this.spravca = new SpravcaDokumentov(v.db, {
       zmena: (d) => this.#zmena(d),
       riadok: (r) => this.#riadok(r),
@@ -155,11 +161,11 @@ export class JadroImpl implements Jadro {
     this.rodina = this.#vytvorRodinu()
     this.nastavenia = this.#vytvorNastavenia()
     this.synchronizacia = this.#vytvorSynchronizaciu()
-    this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena })
+    this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena, jeAutor })
   }
 
   static async otvor(v: VstupJadra): Promise<JadroImpl> {
-    const j = new JadroImpl(v)
+    const j = new JadroImpl(v, !v.z.spolocne && (await jeUcetAutora(v.z.ucet.koren, v.p.autor)))
     await j.#nacitaj()
     return j
   }
@@ -206,6 +212,7 @@ export class JadroImpl implements Jadro {
     this.#nepripajatDo = typeof miestne.odlozene === 'number' ? miestne.odlozene : 0
     for (const [id, casy] of (Array.isArray(miestne.spojenia) ? miestne.spojenia : []) as [IdHex, number[]][]) this.#spojenia.set(id, casy)
 
+    let kod = (this.#z as NoveZariadenie).kod
     if (this.#z.spolocne) {
       const doc = new LoroDoc()
       if (miestne.ucet instanceof Uint8Array) doc.import(miestne.ucet)
@@ -220,11 +227,16 @@ export class JadroImpl implements Jadro {
       const riadok = await this.#riadokPriestoru(sukromny.id, 'sukromny')
       const kontext = this.#kontext(sukromny.id, 'sukromny', () => undefined)
       const kam: Kam = { priestor: sukromny.id, dok: idDokumentu(sukromny.semienko, 'ucet'), okruh: 0, druh: 'ucet' }
+      // Účet vzniká skôr než jeho prvý dokument. Keby sa dokument po páde zabudol, účet by fungoval, ale záchranný kód by
+      // na serveri nemal zálohu a nič by to neohlásilo. Kód v úschove môže patriť aj staršiemu účtu, preto sa porovná.
+      if (kod === undefined && this.#z.novyKod !== undefined && this.spravca.riadok(kam.priestor, kam.dok) === undefined) {
+        const ulozeny = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
+        if (ulozeny !== undefined && kluceZachrany(ulozeny).id === this.#z.novyKod) kod = Uint8Array.from(ulozeny)
+      }
       this.#udaje = new UdajeUctu(await UlozenieVDokumente.otvor(this.spravca, kam), this.teraz)
       this.#sukromny = await this.#pridajZlozku(kontext, riadok, undefined, undefined)
     }
 
-    const kod = (this.#z as NoveZariadenie).kod
     if (kod !== undefined) await this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, this.#z.ucet.koren)
     const moje = this.#udaje.zariadenia().find((x) => x.id === this.#z.kluce.id)
     if (moje === undefined) {
@@ -756,7 +768,7 @@ export class JadroImpl implements Jadro {
     const riadky = [...(this.spravca.riadky.get(id)?.values() ?? [])]
     for (const r of riadky) this.spravca.zabudni(id, r.dok)
     this.spravca.riadky.delete(id)
-    await this.#db.zapis(['dokumenty', 'snimky', 'zmeny', 'odlozene', 'prilohy', 'priestory', 'clenstvo'], async (t) => {
+    await this.#db.zapis(['dokumenty', 'snimky', 'zmeny', 'odlozene', 'prilohy', 'priestory', 'clenstvo', 'miestne'], async (t) => {
       for (const r of riadky) {
         await t.zmazObsah(id, r.dok)
         t.zmaz('dokumenty', [id, r.dok])
@@ -929,30 +941,8 @@ export class JadroImpl implements Jadro {
       upravUcet: (zmena) => this.#udaje.upravNastavenia(zmena),
       nastavModul: (modul, zapnuty) => this.#udaje.nastavPriznak('moduly', modul, zapnuty),
       oznacUvod: (modul) => this.#udaje.nastavPriznak('uvody', modul, true),
-      zariadenie: <T>(kluc: string, predvolene: T) => {
-        let h = this.#nastaveniaZariadenia.get(kluc)
-        if (h === undefined) {
-          const nova: Hodnota<unknown> = new Hodnota<unknown>(predvolene, false, () => {
-            void this.#db
-              .citaj(['miestne'], (t) => t.daj('miestne', `n:${kluc}`))
-              .then(
-                (v) => {
-                  if (!nova.nacitane()) nova.nastav(v === undefined ? predvolene : JSON.parse(String(v)))
-                },
-                () => nova.nastav(predvolene),
-              )
-          })
-          h = nova
-          this.#nastaveniaZariadenia.set(kluc, h)
-        }
-        return h as Hodnota<T>
-      },
-      nastavZariadenie: async (kluc, hodnota) => {
-        const text = JSON.stringify(hodnota)
-        if (text === undefined) throw new Chyba('neplatne', 'Hodnota sa nedá zapísať do JSON')
-        await this.#db.zapis(['miestne'], (t) => t.uloz('miestne', text, `n:${kluc}`))
-        this.#nastaveniaZariadenia.get(kluc)?.nastav(JSON.parse(text))
-      },
+      zariadenie: (kluc, predvolene) => this.#nastaveniaZariadenia.zariadenie(kluc, predvolene),
+      nastavZariadenie: (kluc, hodnota) => this.#nastaveniaZariadenia.nastavZariadenie(kluc, hodnota),
     }
   }
 

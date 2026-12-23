@@ -46,6 +46,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | K8 | **Kanárik:** poznámka, zošit, zoznam, položka, pripomienka, meno člena, názov rodiny, alergén a príloha s textom `KANARIK-<druh>`. Synchronizuj. Prehľadaj tabuľky oboch tried objektov, R2, zachytené rámce a logy. | `KANARIK` sa nenájde nikde, ani v base64 a hex. | | caka |
 | K9 | 100 000 nonce a 10 000 Id. | Žiadna zhoda; kód nevolá `Math.random`. | | hotovy |
 | K10 | **Zámena účelu podpisu:** každý podpis zo zoznamu v 0003 §2.1 podstrč na miesto každého iného; záznam reťaze a balík kľúča z rodiny A do rodiny B toho istého zakladateľa. | Všetko odmietnuté. | B2 | hotovy |
+| K11 | **Vlastné kľúče pri štarte:** verejné kľúče spočíta prehliadač (WebCrypto). Prehliadač krivky pozná; nepozná; vráti cudzí kľúč; podpis neoverí. Záznam v úschove s vymeneným koreňom, kľúčom, kartou, osvedčením alebo podpisom. | Vo všetkých štyroch prehliadačoch ten istý účet ako z knižnice; každý poškodený záznam skončí chybou skôr, než sa jadro otvorí. | 0003 §2 | hotovy |
 
 ## S – Synchronizácia a zbiehanie
 
@@ -114,6 +115,10 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U18 | Text napísaný tesne pred zatvorením sa do zariadenia nezmestí, človek už nič nerobí a miesto sa uvoľní. | Uloží sa sám do minúty, prežije pád a na druhom zariadení zmizne kód 5. | S2, semienko 2068 | hotovy |
 | U19 | **Prijatá poznámka sa neuložila, úprava na nej postavená áno**, zariadenie potom ostane bez siete a reštartuje sa. | Kým sa základ nestiahne znova, otvorenie aj úprava skončia `offline` (nie prázdna poznámka); potom je na oboch zariadeniach pôvodný text aj úprava. | S2, semienko 2102 | hotovy |
 | U20 | **Úprava počas príjmu a pád:** kým sa prijatá dávka pripravuje (druhá poznámka sa z úložiska číta pomaly), človek upraví prvú; aplikácia spadne skôr, než sa dávka uloží, a potom nie je signál. | Poznámka je celá v stave pred príjmom aj s úpravou, dá sa otvoriť a meniť; po pripojení je na oboch zariadeniach všetko. | S2, semienka 2008, 2019, 2045 | hotovy |
+| U21 | **Pád pri prvom spustení:** účet vzniká bez čakania na knižnicu dokumentov; aplikácia spadne pred každým zápisom a po každom zápise (úschova aj databáza), potom sa otvorí znova. | Zariadenie je buď čisté, alebo má celý účet: dá sa písať, odosiela a záchranný kód ho vráti na inom zariadení. Nikdy účet, ktorého kód nemá na serveri zálohu. | 0003 §5.1 | hotovy |
+| U22 | **Knižnica sa nestiahla:** účet založený dvoma ťuknutiami za sebou, výpadok pri sťahovaní, rozpísaný text, pád, nové otvorenie bez knižnice a potom s ňou. | Jeden účet, text prežije, po výpadku sa pokračuje v tom istom účte a sťahovanie nič nezatvorí. | 0003 §5.1 | hotovy |
+| U23 | V úschove ostal kód z prvého spustenia, ktoré padlo pred uložením účtu; zariadenie potom dostane iný účet bez kódu a spadne pred prvým dokumentom. | Cudzí kód sa do účtu nezapíše; po spojení má účet svoj pôvodný. | U21 | hotovy |
+| U24 | **Uložené texty na hľadanie:** (a) reštart po príprave; (b) 25 kôl náhodných úprav poznámok a položiek z dvoch zariadení, bez siete aj s ňou, s pádmi, a do zariadenia sa medzitým vracajú texty zo skoršej chvíle ako po návrate na staršiu verziu; (c) trvalé zmazanie, odchod z priestoru, poškodené a novšie riadky, server potvrdil zmenu, ktorú zariadenie nemá. | (a) Prvé hľadanie neotvorí žiadny dokument a nájde to isté. (b) Výsledky sú po každom kole rovnaké ako bez uložených textov. (c) Text zmazanej poznámky nie je v žiadnom obchode, ani po staršej verzii. | návrhy na zrýchlenie, bod 3 | hotovy |
 
 ## P – Párovanie a záchrana
 
