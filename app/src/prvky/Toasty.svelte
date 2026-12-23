@@ -28,7 +28,7 @@
   .toasty {
     position: fixed;
     right: 0;
-    bottom: calc(var(--nad-listou, 0px) + var(--dole) + var(--m-3));
+    bottom: calc(var(--nad-listou, 0px) + var(--dole) + var(--m-3) + var(--klavesnica, 0px));
     left: 0;
     z-index: 50;
     display: flex;

@@ -11,5 +11,7 @@ const ciel = document.getElementById('app')
 if (!ciel) throw new Error('Chýba prvok #app')
 
 sledujVysku()
+// Safari na iPhone ukáže stlačenie tlačidla (:active), len ak stránka počúva dotyk.
+document.addEventListener('touchstart', () => {}, { passive: true })
 // Najprv texty zvoleného jazyka, potom prvé vykreslenie, aby obrazovka nepreblikla v inom jazyku.
 void spustiVzhlad().then(() => mount(App, { target: ciel }))

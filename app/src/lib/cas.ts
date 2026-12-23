@@ -47,6 +47,11 @@ export function datum(cas: number, t: Jazyk): string {
   return vDatume(cas, t, true)
 }
 
+/** Dnešný dátum do názvu súboru, „2026-12-23“; podľa hodín zariadenia, nie UTC. */
+export function denSuboru(d: Date): string {
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+}
+
 /** Najbližšia polnoc UTC v miestnom čase (vtedy sa obnoví denný limit servera), napr. „1:00“. */
 export function obnovaServera(teraz: number, t: Jazyk): string {
   return hodina(Math.floor(teraz / DEN) * DEN + DEN, t)
