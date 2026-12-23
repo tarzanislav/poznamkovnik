@@ -14,6 +14,7 @@
   import { cestaStranky } from '../../texty/jazyky'
   import SomAutor from '../odkazy/SomAutor.svelte'
   import ZachrannyKod from '../rodina/ZachrannyKod.svelte'
+  import { denSuboru } from '../../lib/cas'
   import { nazvyExportu } from './export'
   import Licencie from './Licencie.svelte'
   import NaPlochu from './NaPlochu.svelte'
@@ -58,9 +59,14 @@
     const subor = await skus(() => jadro().zaloha.exportuj({ nazvy: nazvyExportu(txt()) }))
     pripravuje = false
     if (!subor) return
-    const den = new Date().toISOString().slice(0, 10)
-    const v = await platforma.ulozSubor(`poznamkovnik-${den}.zip`, subor)
+    await ulozExport(`poznamkovnik-${denSuboru(new Date())}.zip`, subor)
+  }
+
+  async function ulozExport(nazov: string, subor: Blob) {
+    const v = await platforma.ulozSubor(nazov, subor)
     if (v === 'hotovo') oznam(txt().nastavenia.exportHotovo)
+    // iPhone otvorí okno na uloženie len krátko po ťuknutí; po dlhšej príprave treba ťuknúť ešte raz.
+    else if (v === 'treba_tuknut') oznam(txt().nastavenia.exportHotovo, { trvaly: true, akcia: { text: txt().spolocne.ulozit, spusti: () => void ulozExport(nazov, subor) } })
     else if (v === 'nejde') oznamChybu()
   }
 
@@ -179,6 +185,7 @@
       </li>
     </ul>
     <div class="male tlmene pata">
+      {#if instalacia === 'navod_iphone'}<p>{txt().nastavenia.uloziskoIphone}</p>{/if}
       {#await iste then ano}{#if ano || !spolocne}<p>{ano ? txt().nastavenia.uloziskoIste : txt().nastavenia.ulozisko}</p>{/if}{/await}
       <p>{txt().nastavenia.zadarmo} <button class="verzia" onclick={verzia}>{txt().nastavenia.verzia(platforma.verzia)}</button></p>
     </div>

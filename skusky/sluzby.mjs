@@ -28,7 +28,9 @@ registerHooks({
 })
 const { spustiSkusobnyServer } = await import('../server/test/skusobny.ts')
 
-const [WEB, SYNC, OVLADANIE] = [4873, 4874, 4875]
+// Iný prvý port dovolí skúšať vedľa bežiacej skúšobne (skusky/webkit.py).
+const WEB = Number(process.env.SKUSKY_PORT ?? 4873)
+const [SYNC, OVLADANIE] = [WEB + 1, WEB + 2]
 let priecinok = process.argv[2]
 if (!priecinok) throw new Error('Chýba priečinok zostavy')
 

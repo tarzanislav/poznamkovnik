@@ -11,14 +11,15 @@
     zavri,
     ano,
     nie,
-  }: { nadpis: string; text: string; tlacidlo: string; nie?: string; zavri: () => void; ano: () => void } = $props()
+    nebezpecna = true,
+  }: { nadpis: string; text: string; tlacidlo: string; nie?: string; nebezpecna?: boolean; zavri: () => void; ano: () => void } = $props()
 </script>
 
 <Okno {nadpis} {zavri}>
   <p>{text}</p>
   <div class="tlacidla">
     <button
-      class="tl nebezpecne"
+      class="tl {nebezpecna ? 'nebezpecne' : 'hlavne'}"
       onclick={() => {
         // Najprv úkon: po zatvorení už vec, na ktorú sa otázka pýta (člen, zariadenie, fotka), obrazovka nedrží.
         ano()

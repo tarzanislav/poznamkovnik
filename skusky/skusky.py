@@ -26,9 +26,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-from zariadenie import KOREN, OPIS_PRVE, Zariadenie, cakaj, ovladaj, server  # noqa: E402
+from zariadenie import KOREN, OPIS_PRVE, SYNC, WEB, Zariadenie, cakaj, ovladaj, server  # noqa: E402
 
-SYNC = "http://localhost:4874"
 MINUTA = 60_000
 DEN = 86_400_000
 
@@ -182,7 +181,7 @@ def skuska_a(s: Skuska) -> None:
     z.vsetko_odoslane()
     s.ok("čo sa napísalo bez internetu, je tu a odoslalo sa po pripojení")
     druhe = z.ctx.new_page()
-    druhe.goto("http://localhost:4873/")
+    druhe.goto(WEB + "/")
     druhe.get_by_role("heading", name="Poznámkovník už máš otvorený").wait_for()
     s.ok("druhá karta povie, že aplikácia je už otvorená")
     z.s.close()
@@ -1125,12 +1124,12 @@ def skuska_g2(s: Skuska) -> None:
         else:
             cesta.continue_()
 
-    mama.ctx.route(re.compile(":4874/"), prerus)
+    mama.ctx.route(re.compile(re.escape(SYNC + "/")), prerus)
     mama.tl("Vydať nový kód").click()
     mama.s.get_by_text("Toto je tvoj nový kód.").wait_for()
     treti = precitaj_kod(mama)
     s.over(len(zahodene) > 0, "zrušenie predošlého kódu sa podarilo prerušiť")
-    mama.ctx.unroute(re.compile(":4874/"))
+    mama.ctx.unroute(re.compile(re.escape(SYNC + "/")))
     mama.zavri_okno()
     mama.s.reload()
     mama.s.get_by_role("heading", name="Záchranný kód").wait_for()
@@ -1590,7 +1589,7 @@ def skuska_m(s: Skuska) -> None:
         cdp.send("Network.clearBrowserCache")
         cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": oneskorenie, "downloadThroughput": kbit * 125, "uploadThroughput": kbit * 60})
         t = time.monotonic()
-        z.s.goto("http://localhost:4873/", wait_until="commit")
+        z.s.goto(WEB + "/", wait_until="commit")
         z.tl("Začať písať").wait_for()
         s.zmeraj(f"{nazov}: prvá obrazovka", time.monotonic() - t)
         z.tl("Začať písať").click()
@@ -1734,7 +1733,7 @@ def skuska_n(s: Skuska) -> None:
     pokaz = "const o = IDBFactory.prototype.open; let n = 0; IDBFactory.prototype.open = function (...a) { if (n++ < 1) throw new DOMException('KANARIK', 'UnknownError'); return o.apply(this, a) }"
     mama.otvor("/licencie.txt")
     mama.ctx.add_init_script(pokaz)
-    mama.s.goto("http://localhost:4873/")
+    mama.s.goto(WEB)
     mama.s.get_by_text("Nepodarilo sa. Skús to znova.").first.wait_for()
     mama.tl("Napísať o tom").click()
     okno(mama).get_by_label("Čo sa stalo a čo sa malo stať?").fill("Aplikácia sa neotvorila.")
