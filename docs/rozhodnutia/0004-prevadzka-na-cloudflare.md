@@ -33,7 +33,7 @@
 
 | Vlastnosť | Následok | Čo s tým robíme |
 | --- | --- | --- |
-| Po dosiahnutí denného limitu (100 000 požiadaviek, 100 000 zapísaných riadkov) požiadavky zlyhajú do polnoci UTC. Nič sa neúčtuje. | Synchronizácia sa zastaví, aplikácia beží ďalej. | Klient prejde do stavu `pozastavene` a nič nestratí (0002 §5, §10). |
+| Po dosiahnutí denného limitu (100 000 požiadaviek, 100 000 zapísaných a 5 miliónov prečítaných riadkov) požiadavky zlyhajú do polnoci UTC. Nič sa neúčtuje. | Synchronizácia sa zastaví, aplikácia beží ďalej. | Klient prejde do stavu `pozastavene` a nič nestratí (0002 §5, §10). |
 | Adresa na `workers.dev` nemá zónu, teda ani pravidlá firewallu a obmedzenie požiadaviek. | Kto pošle 100 000 požiadaviek, vypne synchronizáciu do polnoci UTC. Dáta tým nezíska ani nepokazí. | Prijaté riziko. Worker odmieta chybné požiadavky skôr, než sa dotkne objektu. Obmedzenie podľa adresy vo Workeri chráni zapísané riadky, nie počet požiadaviek. |
 | Denný limit je spoločný s iným projektom na účte. | Jeden projekt môže zastaviť druhý do polnoci UTC. | Úsporná synchronizácia (posielajú sa len zmeny, v dávkach, bez pravidelného pýtania), strop zapísaných riadkov (0002 §9), strop spojení na zariadenie (0002 §9). Hranica 80 000 riadkov sa zníži, ak ju druhý projekt bude potrebovať. |
 | Kľúč na nasadenie platí pre všetky Workery účtu; na jeden Worker sa obmedziť nedá. | Kto získa kľúč druhého projektu, vie prepísať aj webovú aplikáciu, ktorej ľudia dôverujú svoje kľúče. | Oba kľúče sú len v prostrediach s povinným schválením. Ak to vlastník bude chcieť vylúčiť úplne, Poznámkovník dostane ešte jeden bezplatný účet; kód sa nemení. |
@@ -73,7 +73,7 @@ Návrat späť: vrátením nasadenia v Cloudflare. Nová, premenovaná alebo zma
 ## Pravidlá konfigurácie
 
 - `workers_dev: true`, `preview_urls: false`, `send_metrics: false`, žiadne `routes`, žiadna väzba okrem `PRIESTOR` a `SCHRANKA` (a `SKUSKA` v skúšobnom programe).
-- Limity (`UCTY_MAX`, `RIADKY_MAX`, `PRIESTORY_ADRESA_MAX`) sú premenné Workera. V núdzi sa dajú zmeniť v paneli Cloudflare hneď; ďalšie nasadenie ich vráti na hodnotu z repozitára.
+- Limity (`UCTY_MAX`, `RIADKY_MAX`, `CITANIE_MAX`, `PRIESTORY_ADRESA_MAX`) sú premenné Workera. V núdzi sa dajú zmeniť v paneli Cloudflare hneď; ďalšie nasadenie ich vráti na hodnotu z repozitára.
 - CI porovná každý `wrangler.jsonc` s bielym zoznamom mien, väzieb a tried; neznámy kľúč je chyba.
 - Závislosti sa inštalujú bez inštalačných skriptov a bez `pnpmfile`, s uzamknutými verziami, najskôr 7 dní po ich zverejnení. Nová závislosť potrebuje zdôvodnenie.
 - Kontroly bežia tak, aby ich žiadosť nevedela vypnúť ani obísť: konfigurácie nástrojov a skryté súbory sú len z bieleho zoznamu, `.gitattributes` smie určovať len konce riadkov a binárne súbory, `pnpm-workspace.yaml` je len v koreni.
