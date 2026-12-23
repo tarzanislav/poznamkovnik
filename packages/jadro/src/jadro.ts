@@ -4,7 +4,7 @@
 
 import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
-import { Chyba } from './chyby'
+import { Chyba, esteNieJe } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
 import { VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
@@ -181,6 +181,9 @@ export class JadroImpl implements Jadro {
   }
   get udaje(): UdajeUctu {
     return this.#udaje
+  }
+  get upozornenia(): never {
+    throw esteNieJe('Upozornenia')
   }
   /** Zložka rodiny pre párovanie: priestor, synchronizácia, stav. */
   get zlozkaRodiny(): Zlozka | undefined {

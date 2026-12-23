@@ -6,14 +6,18 @@
 
 import { LoroDoc } from 'loro-crdt'
 import { Chyba, esteNieJe } from './chyby'
+import { KolekciaNahrady, type Menitelne, type MoznostiProstredia, polia, PridelitelnaNahrada, Prostredie, Sklad } from './nahrada/zaklad'
 import { odkazyNahrady, type OvladanieOdkazov } from './odkazy/nahrada'
 import { noveId, normalizujNazov, poradieMedzi } from './pomocky'
+import { naplnPripomienky, naplnPripomienkyRodiny, ovladaniePripomienok, type OvladaniePripomienok, PripomienkyNahrady, TerminyNahrady } from './pripomienky/nahrada'
+import { UpozorneniaZariadenia } from './pripomienky/upozornenia'
 import { Hodnota, odvodene } from './sledovane'
 import {
   PREDVOLENE_ZOSITY,
   type Cas,
   type CielPresunu,
   type Clen,
+  type DruhVysledku,
   type FilterHladania,
   type Id,
   type IdClena,
@@ -23,23 +27,17 @@ import {
   type KamDoplnit,
   type KamUlozit,
   type Kategoria,
-  type Kolekcia,
-  type MoznostiJadra,
   type NastaveniaUctu,
   type NovaPolozka,
-  type Novy,
   type Obchod,
   type Okruh,
   type OtvorenaPoznamka,
   type PamatPolozky,
   type Parovanie,
-  type Platforma,
   type Polozka,
   type Poznamka,
   type Poznamky,
   type Predzvest,
-  type Pridelenie,
-  type PridelitelnaKolekcia,
   type Priestor,
   type Priloha,
   type Profil,
@@ -49,12 +47,10 @@ import {
   type Stitok,
   type UdalostJadra,
   type UcelParovania,
-  VRATIT_DO_MS,
   type Vratitelne,
   type VysledokHladania,
   type Zaciatok,
   type Zariadenie,
-  type Zaznam,
   type Zmena,
   type ZmenaPolozky,
   type Zosit,
@@ -69,11 +65,9 @@ export const KOD_NAHRADY = '123456'
 /** Záchranný kód, ktorý náhrada prijme pri obnove. */
 export const ZACHRANNY_KOD_NAHRADY = '7K3M-9QTX-2B4D-8WNA-5HRC-1VEP-6JZS-0GYF'
 
-export interface MoznostiNahrady extends Partial<Pick<MoznostiJadra, 'platforma' | 'nazovZariadenia' | 'teraz'>> {
+export interface MoznostiNahrady extends MoznostiProstredia {
   /** `ukazka` (predvolené): účet s dátami a rodinou; `prazdne`: čisté zariadenie; `uz_otvorene`: druhé okno; `spolocne`: tablet v kuchyni; `autor`: ukážka, v ktorej účet patrí autorovi aplikácie. */
   readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene' | 'spolocne' | 'autor'
-  /** Umelé oneskorenie načítania a zápisu v ms. Predvolene 120. */
-  readonly oneskorenie?: number
 }
 
 /** Ovládanie náhrady z testov a z vývojárskeho panela: veci, ktoré inak robí server alebo druhý človek. */
@@ -89,6 +83,7 @@ export interface OvladanieNahrady {
   /** Každý ďalší zápis zlyhá s týmto kódom; `undefined` to zruší. */
   pokazZapis(kod: 'plne' | 'len_na_citanie' | undefined): void
   readonly odkazy: OvladanieOdkazov
+  readonly pripomienky: OvladaniePripomienok
 }
 
 const OVLADANIA = new WeakMap<object, OvladanieNahrady>()
@@ -108,190 +103,6 @@ export async function otvorNahradu(moznosti: MoznostiNahrady = {}): Promise<Stav
   return { stav: 'pripravene', jadro: vytvorJadro(p, { ukazka: true, rodina: true, spolocne: moznosti.zaciatok === 'spolocne', autor: moznosti.zaciatok === 'autor' }) }
 }
 
-// ───────────────────────── Prostredie ─────────────────────────
-
-class Prostredie {
-  readonly teraz: () => Cas
-  readonly oneskorenie: number
-  readonly platforma: Platforma
-  readonly nazovZariadenia: string
-  chybaZapisu: 'plne' | 'len_na_citanie' | undefined
-  readonly udalosti = new Set<(u: UdalostJadra) => void>()
-
-  constructor(m: MoznostiNahrady) {
-    this.teraz = m.teraz ?? (() => Date.now())
-    this.oneskorenie = m.oneskorenie ?? 120
-    this.platforma = m.platforma ?? 'web'
-    this.nazovZariadenia = m.nazovZariadenia ?? 'Tento prehliadač'
-  }
-
-  pockaj(ms = this.oneskorenie): Promise<void> {
-    return ms <= 0 ? Promise.resolve() : new Promise((s) => setTimeout(s, ms))
-  }
-
-  /** Zápis je v rozhraní vidieť hneď; `Promise` sa splní až po „uložení“. */
-  async zapis<T>(urob: () => T): Promise<T> {
-    if (this.chybaZapisu !== undefined) {
-      await this.pockaj()
-      throw new Chyba(this.chybaZapisu)
-    }
-    const v = urob()
-    await this.pockaj()
-    return v
-  }
-
-  oznam(u: UdalostJadra): void {
-    for (const p of [...this.udalosti]) p(u)
-  }
-
-  vratitelne(vrat: () => void): Vratitelne {
-    const do_ = this.teraz() + VRATIT_DO_MS
-    let hotovo = false
-    return {
-      vrat: async () => {
-        if (hotovo) return
-        if (this.teraz() > do_) throw new Chyba('neskoro')
-        hotovo = true
-        await this.zapis(vrat)
-      },
-    }
-  }
-}
-
-type Menitelne<T> = { -readonly [K in keyof T]: T[K] }
-
-/** Záznamy jedného druhu; po každej zmene prepočíta sledované hodnoty. */
-class Sklad<T extends Zaznam> {
-  readonly mapa = new Map<Id, T>()
-  readonly vsetky: Hodnota<readonly T[]>
-  readonly kos: Hodnota<readonly T[]>
-  readonly #jednotlive = new Map<Id, Hodnota<T | undefined>>()
-  #nacitane = false
-
-  constructor(readonly p: Prostredie) {
-    const start = (): void => this.#nacitaj()
-    this.vsetky = new Hodnota<readonly T[]>([], false, start)
-    this.kos = new Hodnota<readonly T[]>([], false, start)
-  }
-
-  #nacitaj(): void {
-    void this.p.pockaj().then(() => {
-      this.#nacitane = true
-      this.oznam()
-    })
-  }
-
-  jeden(id: Id): Hodnota<T | undefined> {
-    let h = this.#jednotlive.get(id)
-    if (h === undefined) {
-      h = new Hodnota<T | undefined>(this.#nacitane ? this.mapa.get(id) : undefined, this.#nacitane, () => this.#nacitaj())
-      this.#jednotlive.set(id, h)
-    }
-    return h
-  }
-
-  najdi(id: Id): T {
-    const z = this.mapa.get(id)
-    if (z === undefined) throw new Chyba('nenajdene')
-    return z
-  }
-
-  uloz(z: T): void {
-    this.mapa.set(z.id, z)
-    this.oznam()
-  }
-
-  zmen(id: Id, zmena: Partial<Menitelne<T>>): void {
-    this.uloz({ ...this.najdi(id), ...zmena, upravene: this.p.teraz() })
-  }
-
-  oznam(): void {
-    if (!this.#nacitane) return
-    const hranica = this.p.teraz() - 30 * 86_400_000
-    const vsetky: T[] = []
-    const kos: T[] = []
-    for (const z of this.mapa.values()) {
-      if (z.zmazane === undefined) vsetky.push(z)
-      else if (z.zmazane > hranica) kos.push(z)
-    }
-    this.vsetky.nastav(vsetky)
-    this.kos.nastav(kos)
-    for (const [id, h] of this.#jednotlive) h.nastav(this.mapa.get(id))
-  }
-}
-
-/** Zmena s `null` pole vyprázdni; `undefined` ho nechá tak. */
-function polia<T>(zmena: Readonly<Record<string, unknown>>): Partial<T> {
-  const v: Record<string, unknown> = {}
-  for (const [k, h] of Object.entries(zmena)) if (h !== undefined) v[k] = h === null ? undefined : h
-  return v as Partial<T>
-}
-
-class KolekciaNahrady<T extends Zaznam> implements Kolekcia<T> {
-  constructor(
-    readonly sklad: Sklad<T>,
-    readonly priestor: PriestorNahrady,
-    readonly ciel: (p: PriestorNahrady) => KolekciaNahrady<T>,
-    readonly predvolene: Partial<T> = {},
-  ) {}
-
-  get vsetky() {
-    return this.sklad.vsetky
-  }
-  get kos() {
-    return this.sklad.kos
-  }
-  jeden(id: Id) {
-    return this.sklad.jeden(id)
-  }
-  novy(n: Novy<T>, okruh: Okruh = 'vsetci'): T {
-    const teraz = this.sklad.p.teraz()
-    this.priestor.overOkruh(okruh)
-    return {
-      ...this.predvolene,
-      ...n,
-      id: n.id ?? noveId(teraz),
-      vytvorene: teraz,
-      upravene: teraz,
-      vytvoril: this.priestor.ja,
-      priestor: this.priestor.id,
-      okruh,
-    } as unknown as T
-  }
-  pridaj(n: Novy<T>, kam?: KamUlozit): Promise<T> {
-    return this.sklad.p.zapis(() => {
-      const z = this.novy(n, kam?.okruh)
-      this.sklad.uloz(z)
-      return z
-    })
-  }
-  uprav(id: Id, zmena: Zmena<T>): Promise<void> {
-    return this.sklad.p.zapis(() => this.sklad.zmen(id, polia(zmena)))
-  }
-  zmaz(id: Id): Promise<Vratitelne> {
-    return this.sklad.p.zapis(() => {
-      this.sklad.zmen(id, { zmazane: this.sklad.p.teraz() } as Partial<Menitelne<T>>)
-      return this.sklad.p.vratitelne(() => this.sklad.zmen(id, { zmazane: undefined } as Partial<Menitelne<T>>))
-    })
-  }
-  obnov(id: Id): Promise<void> {
-    return this.sklad.p.zapis(() => this.sklad.zmen(id, { zmazane: undefined } as Partial<Menitelne<T>>))
-  }
-  presun(id: Id, ciel: CielPresunu): Promise<Id> {
-    return this.sklad.p.zapis(() => {
-      const povodny = this.sklad.najdi(id)
-      const kam = this.ciel(this.priestor.jadro.priestorNahrady(ciel.priestor))
-      const nove = noveId(this.sklad.p.teraz())
-      kam.priestor.overOkruh(ciel.okruh ?? 'vsetci')
-      this.priPresune(id, nove, kam)
-      kam.sklad.uloz({ ...povodny, id: nove, priestor: kam.priestor.id, okruh: ciel.okruh ?? 'vsetci' })
-      this.sklad.zmen(id, { zmazane: this.sklad.p.teraz() } as Partial<Menitelne<T>>)
-      return nove
-    })
-  }
-  protected priPresune(_id: Id, _nove: Id, _kam: KolekciaNahrady<T>): void {}
-}
-
 // ───────────────────────── Poznámky ─────────────────────────
 
 class PoznamkyNahrady implements Poznamky {
@@ -304,8 +115,8 @@ class PoznamkyNahrady implements Poznamky {
   constructor(readonly priestor: PriestorNahrady) {
     const p = priestor.p
     this.sklad = new Sklad(p)
-    this.zosity = new KolekciaNahrady<Zosit>(new Sklad(p), priestor, (c) => c.poznamky.zosity)
-    this.stitky = new KolekciaNahrady<Stitok>(new Sklad(p), priestor, (c) => c.poznamky.stitky)
+    this.zosity = new KolekciaNahrady<Zosit>(new Sklad(p), priestor, (id) => priestor.jadro.priestorNahrady(id).poznamky.zosity)
+    this.stitky = new KolekciaNahrady<Stitok>(new Sklad(p), priestor, (id) => priestor.jadro.priestorNahrady(id).poznamky.stitky)
     let poradie: string | undefined
     for (const id of PREDVOLENE_ZOSITY) {
       poradie = poradieMedzi(poradie)
@@ -475,44 +286,16 @@ class PoznamkyNahrady implements Poznamky {
 
 // ───────────────────────── Zoznamy ─────────────────────────
 
-class HlavickyNahrady extends KolekciaNahrady<Zoznam> implements PridelitelnaKolekcia<Zoznam> {
+class HlavickyNahrady extends PridelitelnaNahrada<Zoznam> {
+  constructor(readonly zoznamy: ZoznamyNahrady, p: Prostredie, priestor: PriestorNahrady) {
+    super(new Sklad(p), priestor, (id) => priestor.jadro.priestorNahrady(id).zoznamy.hlavicky, { pocetPoloziek: 0, pocetOdskrtnutych: 0 })
+  }
   override zmaz(id: Id): Promise<Vratitelne> {
-    if (id === this.priestor.zoznamy.predvoleny.nahliadni()) return Promise.reject(new Chyba('neplatne', 'Predvolený zoznam sa nemaže; zmazať sa dajú jeho položky'))
+    if (id === this.zoznamy.predvoleny.nahliadni()) return Promise.reject(new Chyba('neplatne', 'Predvolený zoznam sa nemaže; zmazať sa dajú jeho položky'))
     return super.zmaz(id)
   }
-  protected override priPresune(id: Id, nove: Id, kam: KolekciaNahrady<Zoznam>): void {
-    kam.priestor.zoznamy.polozkyZoznamu(nove).nastav(this.priestor.zoznamy.polozkyZoznamu(id).nahliadni())
-  }
-  override pridaj(n: Novy<Zoznam>, kam?: KamUlozit): Promise<Zoznam> {
-    return super.pridaj(n, kam)
-  }
-  pridel(id: Id, komu: IdClena | undefined): Promise<void> {
-    const teraz = this.sklad.p.teraz()
-    return this.sklad.p.zapis(() =>
-      this.sklad.zmen(id, {
-        komu,
-        pridelil: komu === undefined ? undefined : this.priestor.ja,
-        pridelene: komu === undefined ? undefined : teraz,
-        videne: undefined,
-      }),
-    )
-  }
-  async oznacVidene(id: Id): Promise<void> {
-    const z = this.sklad.najdi(id)
-    if (z.komu !== this.priestor.ja || z.videne !== undefined) return
-    await this.sklad.p.zapis(() => this.sklad.zmen(id, { videne: this.sklad.p.teraz() }))
-  }
-  hotovo(id: Id): Promise<Vratitelne> {
-    return this.sklad.p.zapis(() => {
-      this.sklad.zmen(id, { hotovo_kto: this.priestor.ja, hotovo_kedy: this.sklad.p.teraz() })
-      return this.sklad.p.vratitelne(() => this.#zrus(id))
-    })
-  }
-  zrusHotovo(id: Id): Promise<void> {
-    return this.sklad.p.zapis(() => this.#zrus(id))
-  }
-  #zrus(id: Id): void {
-    this.sklad.zmen(id, { hotovo_kto: undefined, hotovo_kedy: undefined } satisfies Pridelenie)
+  protected override priPresune(id: Id, nove: Id, kam: HlavickyNahrady): void {
+    kam.zoznamy.polozkyZoznamu(nove).nastav(this.zoznamy.polozkyZoznamu(id).nahliadni())
   }
 }
 
@@ -526,12 +309,9 @@ class ZoznamyNahrady implements Zoznamy {
 
   constructor(readonly priestor: PriestorNahrady) {
     const p = priestor.p
-    this.hlavicky = new HlavickyNahrady(new Sklad(p), priestor, (c) => c.zoznamy.hlavicky, {
-      pocetPoloziek: 0,
-      pocetOdskrtnutych: 0,
-    })
-    this.kategorie = new KolekciaNahrady<Kategoria>(new Sklad(p), priestor, (c) => c.zoznamy.kategorie)
-    this.obchody = new KolekciaNahrady<Obchod>(new Sklad(p), priestor, (c) => c.zoznamy.obchody)
+    this.hlavicky = new HlavickyNahrady(this, p, priestor)
+    this.kategorie = new KolekciaNahrady<Kategoria>(new Sklad(p), priestor, (id) => priestor.jadro.priestorNahrady(id).zoznamy.kategorie)
+    this.obchody = new KolekciaNahrady<Obchod>(new Sklad(p), priestor, (id) => priestor.jadro.priestorNahrady(id).zoznamy.obchody)
     const nakup = this.hlavicky.novy({ nazov: '', triedenie: 'kategoria' })
     this.hlavicky.sklad.uloz(nakup)
     this.predvoleny = new Hodnota<Id>(nakup.id, true)
@@ -649,6 +429,8 @@ class PriestorNahrady implements Priestor {
   readonly info: Hodnota<InfoPriestoru>
   readonly poznamky: PoznamkyNahrady
   readonly zoznamy: ZoznamyNahrady
+  readonly pripomienky: PripomienkyNahrady
+  readonly terminy: TerminyNahrady
   readonly id: IdPriestoru
 
   constructor(readonly jadro: JadroNahrady, readonly p: Prostredie, info: InfoPriestoru, readonly ja: IdClena) {
@@ -656,18 +438,14 @@ class PriestorNahrady implements Priestor {
     this.info = new Hodnota(info, true)
     this.poznamky = new PoznamkyNahrady(this)
     this.zoznamy = new ZoznamyNahrady(this)
+    this.pripomienky = new PripomienkyNahrady(p, this, (x) => jadro.priestorNahrady(x).pripomienky)
+    this.terminy = new TerminyNahrady(p, this, (x) => jadro.priestorNahrady(x).terminy)
   }
 
   overOkruh(okruh: Okruh): void {
     if (!this.info.nahliadni().okruhy.includes(okruh)) throw new Chyba('bez_prava')
   }
 
-  get pripomienky(): never {
-    throw esteNieJe('Pripomienky')
-  }
-  get terminy(): never {
-    throw esteNieJe('Termíny')
-  }
   get ludia(): never {
     throw esteNieJe('Dôležité dni')
   }
@@ -955,6 +733,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
           else h.nastav(hodnota)
         }),
     },
+    upozornenia: new UpozorneniaZariadenia({ teraz: p.teraz, ja: () => JA, priestory, nastavenia, nacitaj: async () => ({}), uloz: () => p.pockaj() }),
     zaloha: {
       exportuj: async () => {
         await p.pockaj(p.oneskorenie * 5)
@@ -1003,9 +782,15 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       { id: DRUHY, meno: 'Otec', farba: 5, rola: 'dospely', pridany: teraz - 29 * 24 * HODINA, somToJa: false },
       { id: 'clen-dieta', meno: 'Dieťa', farba: 7, rola: 'dieta', pridany: teraz - 20 * 24 * HODINA, somToJa: false },
     ])
-    if (s.ukazka) naplnRodinu(r, DRUHY, teraz)
+    if (s.ukazka) {
+      naplnRodinu(r, DRUHY, teraz)
+      naplnPripomienkyRodiny(r, JA, DRUHY, teraz)
+    }
   }
-  if (s.ukazka) naplnSukromny(sukromny, teraz)
+  if (s.ukazka) {
+    naplnSukromny(sukromny, teraz)
+    naplnPripomienky(sukromny, teraz)
+  }
   if (s.spolocne === true) {
     // Tablet v kuchyni: žiadny vlastný priestor a z rodiny len to, čo je pre všetkých.
     ;(jadro as { sukromny: Priestor | undefined }).sukromny = undefined
@@ -1036,6 +821,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       p.chybaZapisu = k
     },
     odkazy: odkazy.ovladanie,
+    pripomienky: ovladaniePripomienok(() => rodinny.nahliadni()!, p, DRUHY),
   })
   return jadro
 }
@@ -1107,7 +893,7 @@ function hladajVNahrade(priestory: readonly PriestorNahrady[], dotaz: string, fi
     const miesta = slova.map((x) => presnaZhoda(holy, x) ?? zhodaKorena(holy, x)).filter((x) => x !== undefined)
     if (miesta.length === slova.length) vysledky.push({ ...zaklad, ...uryvokOkolo(celok, miesta) })
   }
-  const chcem = (d: 'poznamka' | 'zoznam' | 'polozka'): boolean => filter.druhy === undefined || filter.druhy.includes(d)
+  const chcem = (d: DruhVysledku): boolean => filter.druhy === undefined || filter.druhy.includes(d)
   for (const x of priestory) {
     if (filter.priestor !== undefined && x.id !== filter.priestor) continue
     if (chcem('poznamka')) {
@@ -1128,6 +914,9 @@ function hladajVNahrade(priestory: readonly PriestorNahrady[], dotaz: string, fi
           skus({ druh: 'polozka', id: y.id, rodic: z.id, priestor: x.id, nazov: y.nazov, upravene: z.upravene }, y.nazov)
         }
       }
+    }
+    for (const [druh, k] of [['pripomienka', x.pripomienky], ['termin', x.terminy]] as const) {
+      if (chcem(druh)) for (const z of k.sklad.mapa.values()) if (z.zmazane === undefined) skus({ druh, id: z.id, priestor: x.id, nazov: z.nazov, upravene: z.upravene }, z.nazov)
     }
   }
   return vysledky.sort((a, b) => b.upravene - a.upravene).slice(0, filter.najviac ?? 50)
