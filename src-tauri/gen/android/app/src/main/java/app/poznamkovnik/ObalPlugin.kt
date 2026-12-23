@@ -93,7 +93,10 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     if (aktivita.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) prijmi(aktivita.intent)
   }
 
-  override fun onNewIntent(intent: Intent) = prijmi(intent)
+  /** Kým doplnok nie je pripravený, zámer si vezme `load`; inak by sa spracoval dva razy. */
+  override fun onNewIntent(intent: Intent) {
+    if (web != null) prijmi(intent)
+  }
 
   // ── zdieľanie do aplikácie ──
 

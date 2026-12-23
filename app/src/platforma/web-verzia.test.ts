@@ -201,4 +201,22 @@ describe('nová verzia webu', () => {
     await vi.advanceTimersByTimeAsync(10)
     expect(p.obnov).toHaveBeenCalledOnce()
   })
+
+  it('A10 verzia, ktorú prehliadač zabudol prevziať, pri štarte nezdrží dlhšie než tri sekundy; ostane ponuka', async () => {
+    const p = await priprava()
+    const s = p.najdi()
+    p.stiahni(s)
+    const start = expect(p.w.dokonciPriStarte(async () => true)).rejects.toThrow()
+    await vi.advanceTimersByTimeAsync(3_000)
+    await start
+    expect(p.nova).toHaveBeenCalled()
+    // Prevzatie sa spamätalo, keď už človek pracuje: stránka sa mu neobnoví, prejde na ňu sám.
+    p.prevezmi(s)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(p.obnov).not.toHaveBeenCalled()
+    const prechod = p.w.prejdi()
+    await vi.advanceTimersByTimeAsync(2_000)
+    await prechod
+    expect(p.obnov).toHaveBeenCalledOnce()
+  })
 })
