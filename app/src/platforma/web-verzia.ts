@@ -18,6 +18,12 @@ const STAHOVANIE = 120_000
 
 const pockaj = (ms: number) => new Promise<undefined>((h) => setTimeout(h, ms))
 
+/**
+ * Čaká nová verzia popri bežiacej? Na `navigator.serviceWorker.controller` sa spoľahnúť nedá: vo WebKite je pri úplne
+ * prvej inštalácii niekedy nastavený skôr, než sa skript spustí, a nový človek by hneď videl „Je tu nová verzia“.
+ */
+export const cakaNovaVerzia = (r: Pick<ServiceWorkerRegistration, 'waiting' | 'active'> | undefined): boolean => !!r?.waiting && !!r.active
+
 export interface StavSkriptu {
   /** Predošlá verzia je uložená a dá sa na ňu vrátiť. */
   readonly predosla: boolean
@@ -40,10 +46,10 @@ export class WebVerzia {
     const r = await this.kontajner.register('/sw.js', { scope: '/', updateViaCache: 'none' })
     this.#registracia = r
     this.#naposledy = this.okolie.teraz()
-    if (r.waiting) this.#ohlas()
+    if (cakaNovaVerzia(r)) this.#ohlas()
     r.addEventListener('updatefound', () => {
       const novy = r.installing
-      novy?.addEventListener('statechange', () => novy.state === 'installed' && this.#ohlas())
+      novy?.addEventListener('statechange', () => novy.state === 'installed' && cakaNovaVerzia(r) && this.#ohlas())
     })
     // Iné okno už novú verziu prevzalo; tu ešte beží stará a stačí ju obnoviť.
     const mal = this.kontajner.controller
@@ -51,8 +57,6 @@ export class WebVerzia {
   }
 
   #ohlas(): void {
-    // Bez riadiaceho skriptu ide o prvú inštaláciu, nie o novú verziu.
-    if (!this.kontajner.controller) return
     this.#caka = true
     this.#prijemcovia.forEach((f) => f())
   }
@@ -73,7 +77,7 @@ export class WebVerzia {
   /** Človek sa pýta sám; odpoveď musí byť pravda, preto sa čaká aj na dokončenie sťahovania. */
   async skontroluj(): Promise<VysledokKontroly['stav']> {
     const r = this.#registracia ?? (await this.kontajner.getRegistration().catch(() => undefined))
-    if (this.#caka || r?.waiting) return 'pripravena'
+    if (this.#caka || cakaNovaVerzia(r)) return 'pripravena'
     if (!r) return (await this.okolie.dostupny()) ? 'nezistene' : 'bez_internetu'
     try {
       await r.update()
@@ -88,10 +92,10 @@ export class WebVerzia {
         pockaj(STAHOVANIE),
       ])
       if (stav !== 'installed') return (await this.okolie.dostupny()) ? 'nezistene' : 'bez_internetu'
-      return 'pripravena'
+      return cakaNovaVerzia(r) ? 'pripravena' : 'najnovsia'
     }
     // Kto sa vrátil na predošlú verziu, môže novú skúsiť znova.
-    return r.waiting || (await this.stav()).vratena ? 'pripravena' : 'najnovsia'
+    return cakaNovaVerzia(r) || (await this.stav()).vratena ? 'pripravena' : 'najnovsia'
   }
 
   /** Prevezme čakajúcu verziu a obnoví stránku. Keď sa to nepodarí, stránka sa už sama neobnoví. */
@@ -121,9 +125,8 @@ export class WebVerzia {
 
   /** Pri štarte, ešte pred prvým vykreslením. `smie` rozhodne až vtedy, keď je čo prevziať. */
   async dokonciPriStarte(smie: () => Promise<boolean>): Promise<void> {
-    if (!this.kontajner.controller) return
     const r = await this.kontajner.getRegistration()
-    if (!r?.waiting || !(await smie())) return
+    if (!r || !cakaNovaVerzia(r) || !(await smie())) return
     this.#registracia = r
     await this.prejdi()
     // Stránka sa práve obnovuje; kým sa tak nestane, nemá zmysel nič kresliť.

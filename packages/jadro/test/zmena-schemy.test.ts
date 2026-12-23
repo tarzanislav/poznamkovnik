@@ -4,6 +4,7 @@
 // zastupuje pridaný krok schémy; skutočné staré verzie skúša test S7 (test/zlate).
 
 import { IDBFactory } from 'fake-indexeddb'
+import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { CITATEL_MIN, Databaza, KROKY, type KrokSchemy, OBCHODY } from '../src/ulozisko/databaza'
 import { dobehni, pockaj, simulovanyCas } from './pomocky/cas'
@@ -194,16 +195,13 @@ describe('A7 plné úložisko', () => {
   })
 })
 
-test('A8 aktualizácia nikde nemaže úložisko', async () => {
-  const { readFileSync } = await import('node:fs')
-  const { join } = await import('node:path')
-  const koren = join(import.meta.dirname, '../../..')
+test('A8 aktualizácia nikde nemaže úložisko', () => {
   const zdroje = [
     'app/src/lib/aktualizacia.ts', 'app/src/lib/miesto.ts', 'app/src/lib/pokoj.ts', 'app/src/platforma/web-verzia.ts', 'app/src/platforma/android-most.ts',
     'app/public/zachrana.js', 'app/zostavenie/sw.js', 'packages/jadro/src/otvor.ts',
     'src-tauri/gen/android/app/src/main/java/app/poznamkovnik/Aktualizacia.kt',
   ]
-  for (const z of zdroje) expect(readFileSync(join(koren, z), 'utf8'), z).not.toMatch(/deleteDatabase|deleteObjectStore|zmazVsetko|zmazMiestne|vyprazdniUschovu|localStorage\.clear|clearApplicationUserData|deleteSharedPreferences/)
+  for (const z of zdroje) expect(readFileSync(new URL(`../../../${z}`, import.meta.url), 'utf8'), z).not.toMatch(/deleteDatabase|deleteObjectStore|zmazVsetko|zmazMiestne|vyprazdniUschovu|localStorage\.clear|clearApplicationUserData|deleteSharedPreferences/)
   // Krok schémy smie len pridávať.
   expect(KROKY.map(String).join('\n')).not.toMatch(/delete/)
 })

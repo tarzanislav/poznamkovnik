@@ -67,8 +67,13 @@ describe('nová verzia webu', () => {
 
   it('prvá inštalácia nie je nová verzia', async () => {
     const p = await priprava({ prva: true })
-    p.stiahni(p.najdi())
+    // WebKit: riadiaci skript je niekedy nastavený skôr, než sa ohlási stiahnutie, hoci ešte žiadny nebeží.
+    const s = p.najdi()
+    p.k.controller = s
+    p.stiahni(s)
     expect(p.nova).not.toHaveBeenCalled()
+    await p.w.dokonciPriStarte(async () => true)
+    expect(p.obnov).not.toHaveBeenCalled()
   })
 
   it('ohlási sa až úplne stiahnutá; prerušené sťahovanie nič neohlási', async () => {
