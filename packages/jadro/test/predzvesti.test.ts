@@ -52,11 +52,11 @@ describe('predzvesť (0008)', () => {
     a.jadro.synchronizacia.odosli()
     await posun(S)
     // Oznam predbehol obsah; keby zariadenie teraz zmizlo, server to vie povedať.
-    expect([...s.priestor(sukromny(a).kontext.id).spojenia].find((x) => x.kto === 'A')?.caka).toMatchObject([{ pocet: 1, doky: [], kod: 0 }])
+    expect([...s.priestor(sukromny(a).kontext.id).spojenia].find((x) => x.kto === 'A')?.caka).toMatchObject([{ pocet: 1, kod: 0 }])
     await posun(8 * S)
     expect(kody(b)).toEqual([])
     await kym(() => kody(b).length > 0, 'predzvesť', 5 * S)
-    expect(vidi(b)).toMatchObject([{ kod: 0, moje: true, pocet: 1, zoznamy: [], nazov: 'A', ticha: false }])
+    expect(vidi(b)).toMatchObject([{ kod: 0, moje: true, pocet: 1, nazov: 'A', ticha: false }])
     expect(Math.abs(vidi(b)[0]!.od - od)).toBeLessThan(2 * S)
     expect(await nazvyPoznamok(b)).toEqual([])
     await kym(async () => (await nazvyPoznamok(b)).length === 1, 'obsah', 10 * MIN)
@@ -135,7 +135,7 @@ describe('predzvesť (0008)', () => {
     a.vypniSiet()
     b.zapniSiet()
     await kym(() => kody(b).length > 0, 'predzvesť', 15 * S)
-    expect(vidi(b)).toMatchObject([{ kod: 2, zoznamy: [] }])
+    expect(vidi(b)).toMatchObject([{ kod: 2, dokumenty: [p.id] }])
     a.zapniSiet()
     await a.restart()
     await zosynchronizovane(a, b)
@@ -229,7 +229,7 @@ describe('predzvesť (0008)', () => {
     await pockaj(rodinny(a).poznamky.dopln(id, nahodnyText(40_000), 'koniec'))
     a.jadro.synchronizacia.odosli()
     await kym(() => kody(b).length > 0, 'predzvesť u dospelého', 20 * S)
-    expect(vidi(b)).toMatchObject([{ kod: 0, moje: false, clen: a.jadro.toto.ucet.idClena, zoznamy: [] }])
+    expect(vidi(b)).toMatchObject([{ kod: 0, moje: false, clen: a.jadro.toto.ucet.idClena, dokumenty: [id] }])
     expect(vidi(b)[0]!.nazov).toBeUndefined()
     // Nejde len o obrazovku: k dieťaťu ani k spoločnému zariadeniu sa to vôbec nedostalo.
     expect(poslane('b')).toBeGreaterThan(pred[0]!)
@@ -245,7 +245,7 @@ describe('predzvesť (0008)', () => {
     await pockaj(sukromny(a).zoznamy.pridajPolozky(sukromny(a).zoznamy.predvoleny.hodnota(), [{ nazov: 'mlieko' }]))
     await kym(() => kody(b).join() === '3', 'plný server', MIN)
     // Výstraha patrí len k tomuto zoznamu.
-    expect(vidi(b)).toMatchObject([{ zoznamy: [sukromny(a).zoznamy.predvoleny.hodnota()] }])
+    expect(vidi(b)).toMatchObject([{ dokumenty: [sukromny(a).zoznamy.predvoleny.hodnota()] }])
     expect(a.stavSync).toMatchObject({ stav: 'pozastavene', kod: 3 })
     // Zariadenie odišlo: samo v noci nič nepošle, treba ho zapnúť.
     a.vypniSiet()

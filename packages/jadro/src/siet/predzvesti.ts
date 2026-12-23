@@ -45,7 +45,7 @@ export class PrijatePredzvesti {
         znova = Math.min(znova, p.do)
         continue
       }
-      von.push({ zariadenie: p.zariadenie, clen: p.clen, ...popis, zoznamy: p.doky, pocet: p.pocet, od: p.od, kod: p.kod, ticha: cas - p.od > TICHA_PO })
+      von.push({ zariadenie: p.zariadenie, clen: p.clen, ...popis, dokumenty: p.doky, pocet: p.pocet, od: p.od, kod: p.kod, ticha: cas - p.od > TICHA_PO })
     }
     if (znova !== Infinity) this.#casovac = setTimeout(() => this.prepocitaj(), Math.min(znova - cas + 1, 2_000_000_000))
     if (JSON.stringify(von) === JSON.stringify(this.#ukazane)) return
@@ -63,7 +63,7 @@ export function spojPredzvesti(vsetky: readonly Predzvest[]): readonly Predzvest
   const von = new Map<string, Predzvest>()
   for (const p of vsetky) {
     const q = von.get(p.zariadenie)
-    von.set(p.zariadenie, q === undefined ? p : { ...q, zoznamy: [...q.zoznamy, ...p.zoznamy], pocet: q.pocet + p.pocet, od: Math.min(q.od, p.od), kod: Math.max(q.kod, p.kod), ticha: q.ticha && p.ticha })
+    von.set(p.zariadenie, q === undefined ? p : { ...q, dokumenty: [...q.dokumenty, ...p.dokumenty], pocet: q.pocet + p.pocet, od: Math.min(q.od, p.od), kod: Math.max(q.kod, p.kod), ticha: q.ticha && p.ticha })
   }
   return [...von.values()].sort((a, b) => b.od - a.od)
 }

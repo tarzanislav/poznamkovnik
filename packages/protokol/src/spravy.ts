@@ -25,7 +25,10 @@ export const DLZKA_STOPY = 8
  */
 export interface Caka {
   readonly okruh: CisloOkruhu
-  /** Zoznamy, ktoré čakajú, aby sa výstraha ukázala len pri nich; server ich Id vidí aj na obálkach. */
+  /**
+   * Dokumenty, ktoré čakajú, bez ohľadu na druh: server sa z nich nesmie dozvedieť, čo je zoznam a čo poznámka. Id
+   * vidí aj na obálkach. Prijímateľ podľa nich výstrahu ukáže len pri zozname, ktorého sa týka.
+   */
   readonly doky: readonly IdHex[]
   readonly pocet: number
   /** Ako dlho už zmeny čakajú, v ms. */
@@ -280,7 +283,7 @@ const typyKlienta = [
   'zablokuj', 'zmaz_prilohu', 'zmaz_priestor', 'caka',
 ] as const satisfies readonly TypSpravyKlienta[]
 
-const caka = { okruh, doky: zoznam(id, LIMITY.zoznamovVPredzvesti), pocet: u32, kod: cislo(99) }
+const caka = { okruh, doky: zoznam(id, LIMITY.dokumentovVPredzvesti), pocet: u32, kod: cislo(99) }
 
 const KLIENT: Readonly<Record<TypSpravyKlienta, Popis>> = {
   ahoj: popis(1, objekt<SpravyKlienta['ahoj']>({

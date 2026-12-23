@@ -414,6 +414,29 @@ export const sk = {
   },
 
   sync: {
+    /** Predzvesť (0008): iné zariadenie má zmeny, ktoré sem ešte neprišli. Príčina sa povie, len keď je naozaj známa. */
+    ine: {
+      nadpis: 'Čo sem ešte neprišlo',
+      naZariadeni: (nazov: string) => `Na zariadení ${nazov} sú zmeny, ktoré sem ešte neprišli.`,
+      naInom: 'Na inom tvojom zariadení sú zmeny, ktoré sem ešte neprišli.',
+      uClena: (meno: string) => `${meno} má na svojom zariadení zmeny, ktoré sem ešte neprišli.`,
+      zoznam: 'Tento zoznam preto nemusí byť celý.',
+      odkedy: (kedy: string) => `Čakajú od ${kedy}.`,
+      pricina: {
+        1: 'To zariadenie má pomalé pripojenie. Stačí počkať a nechať na ňom aplikáciu otvorenú.',
+        2: 'Odpojilo sa skôr, než všetko odoslalo. Treba ho zapnúť, pripojiť na internet a otvoriť na ňom aplikáciu.',
+        3: 'Server je dnes plný. Zmeny odídu v noci alebo zajtra, keď bude na tom zariadení otvorená aplikácia.',
+        5: 'V tom zariadení došlo miesto. Treba ho uvoľniť.',
+        6: 'Čaká sa na zariadenie toho, kto rodinu spravuje. Treba na ňom otvoriť aplikáciu.',
+        7: 'Server ich odmietol. Napíš nám o tom.',
+      } as Readonly<Record<number, string>>,
+      kod: (n: number) => `kód ${n}`,
+      znacka: 'Niečo z iného zariadenia ešte neprišlo',
+      dlho: (kedy: string) => `má neodoslané zmeny od ${kedy}`,
+    },
+    pomale: 'Pripojenie je pomalé, zmeny sa ešte posielajú. Nechaj aplikáciu otvorenú.',
+    plneZariadenie: 'V zariadení došlo miesto a posledné zmeny sa neuložili. Uvoľni miesto a nechaj aplikáciu otvorenú.',
+    plneZariadenieKratko: 'V zariadení nie je miesto',
     /** Čerstvosť zoznamu (0006): nikdy netvrdí viac, než je overené. */
     aktualne: 'Aktuálne',
     overuje: 'Zisťujú sa novinky…',

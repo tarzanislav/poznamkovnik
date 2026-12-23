@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { Poznamka, StavSynchronizacie, Zosit } from '@poznamkovnik/jadro'
+import type { Clen, Poznamka, Predzvest, StavSynchronizacie, Zosit } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
 import { dniDozadu, kedy, naOkraj, obnovaServera, odpocet, videneZariadenie } from '../src/lib/cas'
 import { rozober, zloz } from '../src/lib/cesta.svelte'
+import { popisPredzvesti, preZoznam } from '../src/lib/predzvest'
 import { popisStavu } from '../src/lib/sync'
 import { iniciala, normalizuj, obsahuje, useky, zhody } from '../src/lib/text'
 import { overVzhlad } from '../src/lib/vzhlad.svelte'
@@ -162,5 +163,32 @@ describe('ostatné', () => {
     expect(menoProstredia('Mozilla/5.0 (Macintosh; Intel Mac OS X) Version/18 Safari/605', 5)).toBe('iPad')
     expect(menoProstredia('Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36 Edg/140.0')).toBe('Windows, Edge')
     expect(menoProstredia('Mozilla/5.0 (Linux; Android 15; SM-A546B) Chrome/140 Mobile Safari/537')).toBe('Android, Chrome')
+  })
+})
+
+describe('zmeny, ktoré ešte neprišli (0008)', () => {
+  const teraz = new Date(2026, 11, 23, 15, 0).getTime()
+  const od = new Date(2026, 11, 23, 14, 32).getTime()
+  const p = (z: Partial<Predzvest> = {}): Predzvest => ({ zariadenie: 'z1', nazov: 'Počítač', clen: 'ja', moje: true, dokumenty: ['nakup'], pocet: 2, od, kod: 2, ticha: false, ...z })
+  const clenovia = [{ id: 'mama', meno: 'Mama' }] as unknown as Clen[]
+
+  it('povie, čo sa deje, odkedy a čo s tým; číslo len pri známej príčine', () => {
+    expect(popisPredzvesti(p(), clenovia, teraz, sk)).toEqual({
+      veta: 'Na zariadení Počítač sú zmeny, ktoré sem ešte neprišli.',
+      dalej: 'Čakajú od 14:32. Odpojilo sa skôr, než všetko odoslalo. Treba ho zapnúť, pripojiť na internet a otvoriť na ňom aplikáciu.',
+      kod: 'kód 2',
+    })
+    expect(popisPredzvesti(p({ kod: 0 }), clenovia, teraz, sk)).toMatchObject({ dalej: 'Čakajú od 14:32.', kod: '' })
+    // Kód z novšej aplikácie: príčinu si nevymyslí, číslo povie.
+    expect(popisPredzvesti(p({ kod: 42 }), clenovia, teraz, sk)).toMatchObject({ dalej: 'Čakajú od 14:32.', kod: 'kód 42' })
+    expect(popisPredzvesti(p({ moje: false, clen: 'mama', nazov: undefined }), clenovia, teraz, sk).veta).toBe('Mama má na svojom zariadení zmeny, ktoré sem ešte neprišli.')
+  })
+  it('každý jazyk má vetu ku každému kódu, ktorý môže prísť', () => {
+    for (const t of [sk, cs, en, de, ru]) for (const kod of [1, 2, 3, 5, 6, 7]) expect(t.sync.ine.pricina[kod], String(kod)).toBeTruthy()
+  })
+  it('nad zoznamom je len výstraha, ktorá sa ho týka, a nie tá stará', () => {
+    const vsetky = [p(), p({ zariadenie: 'z2', dokumenty: [] }), p({ zariadenie: 'z3', ticha: true })]
+    expect(preZoznam(vsetky, 'nakup').map((x) => x.zariadenie)).toEqual(['z1'])
+    expect(preZoznam(vsetky, 'drogeria')).toEqual([])
   })
 })

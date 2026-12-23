@@ -414,6 +414,28 @@ export const de: Texty = {
   },
 
   sync: {
+    ine: {
+      nadpis: 'Was hier noch nicht angekommen ist',
+      naZariadeni: (nazov) => `Auf dem Gerät ${nazov} gibt es Änderungen, die hier noch nicht angekommen sind.`,
+      naInom: 'Auf einem anderen deiner Geräte gibt es Änderungen, die hier noch nicht angekommen sind.',
+      uClena: (meno) => `Bei ${meno} gibt es Änderungen, die hier noch nicht angekommen sind.`,
+      zoznam: 'Diese Liste ist deshalb vielleicht nicht vollständig.',
+      odkedy: (kedy) => `Sie warten seit ${kedy}.`,
+      pricina: {
+        1: 'Das Gerät hat eine langsame Verbindung. Einfach warten und die App dort offen lassen.',
+        2: 'Es wurde getrennt, bevor alles gesendet war. Schalte es ein, verbinde es mit dem Internet und öffne dort die App.',
+        3: 'Der Server ist heute voll. Die Änderungen gehen nachts oder morgen raus, sobald auf dem Gerät die App offen ist.',
+        5: 'Auf dem Gerät ist kein Platz mehr. Dort muss Platz geschaffen werden.',
+        6: 'Warten auf das Gerät der Person, die die Familie verwaltet. Dort muss die App geöffnet werden.',
+        7: 'Der Server hat sie abgelehnt. Schreib uns das.',
+      },
+      kod: (n) => `Code ${n}`,
+      znacka: 'Von einem anderen Gerät fehlt noch etwas',
+      dlho: (kedy) => `hat ungesendete Änderungen seit ${kedy}`,
+    },
+    pomale: 'Die Verbindung ist langsam, Änderungen werden noch gesendet. Lass die App offen.',
+    plneZariadenie: 'Auf dem Gerät ist kein Platz mehr, die letzten Änderungen wurden nicht gespeichert. Schaffe Platz und lass die App offen.',
+    plneZariadenieKratko: 'Kein Platz auf dem Gerät',
     aktualne: 'Aktuell',
     overuje: 'Neues wird abgerufen…',
     bezSignalu: (kedy) => `Kein Empfang, Stand ${kedy}`,

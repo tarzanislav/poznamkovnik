@@ -58,7 +58,7 @@ export const LIMITY = {
   clenovRodiny: 12,
   /** Najviac toľko predzvestí dostane jedno zariadenie (0008). */
   predzvesti: 100,
-  zoznamovVPredzvesti: 5,
+  dokumentovVPredzvesti: 10,
   /** Predzvestí jedného zariadenia za minútu; klient ich pošle nanajvýš niekoľko. */
   predzvestiZaMinutu: 30,
   spravaSchranky: 65_536,

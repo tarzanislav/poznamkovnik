@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Nákupný zoznam. Bežné zobrazenie a „v obchode“: väčšie riadky, bez lišty, obrazovka nezhasína. -->
 <script lang="ts">
-  import type { NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
+  import type { Id, NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
@@ -14,6 +14,8 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
+  import Predzvesti from '../../kostra/Predzvesti.svelte'
+  import { preZoznam } from '../../lib/predzvest'
   import Cerstvost from './Cerstvost.svelte'
   import { poradieOddeleni, spojDvojnikov, zorad, zoznamAkoText } from './logika'
   import OknoPoradia from './OknoPoradia.svelte'
@@ -29,6 +31,7 @@
   const priestory = sleduj(() => jadro().priestory)
   const rodina = sleduj(() => jadro().rodina.priestor)
   const clenovia = sleduj(() => jadro().rodina.clenovia)
+  const predzvesti = sleduj(() => jadro().synchronizacia.predzvesti)
   const hlavicky = sledujVsetky<Zoznam>(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.hlavicky.vsetky))
   const obchody = sledujVsetky<Obchod>(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.obchody.vsetky))
   const nastavenia = sleduj(() => jadro().nastavenia.ucet)
@@ -164,6 +167,11 @@
   })
 </script>
 
+{#snippet meskajuce(zoznam: Id)}
+  {@const tyka = preZoznam(predzvesti.hodnota ?? [], zoznam)}
+  {#if tyka.length > 0}<div class="meskajuce"><Predzvesti predzvesti={tyka} zoznam /></div>{/if}
+{/snippet}
+
 {#snippet skupiny()}
   {#each rozdelene.kupit as s (s.oddelenie ?? '')}
     <section aria-label={s.oddelenie ? txt().nakupy.kategorie[s.oddelenie as Oddelenie] : undefined}>
@@ -190,6 +198,7 @@
         <button class="tl hlavne" onclick={() => spat('nakupy', vybrany.id)}>{txt().nakupy.koniecNakupu}</button>
       </header>
       <div class="posun">
+        {@render meskajuce(vybrany.id)}
         {#if rozdelene.kupit.length > 0}
           <div class="harok">{@render skupiny()}</div>
         {:else}
@@ -226,6 +235,7 @@
 
         <div class="pridavanie siroke"><Pridavanie naPocitaci polozky={polozky.hodnota ?? []} {pridaj} /></div>
 
+        {@render meskajuce(vybrany.id)}
         {#if polozky.nacitane}
           <div class="stav-zoznamu">
             <div>
@@ -341,6 +351,9 @@
     justify-content: space-between;
     gap: var(--m-3);
     margin-bottom: 10px;
+  }
+  .meskajuce {
+    margin-bottom: var(--m-3);
   }
   .stav-zoznamu .tl {
     flex: none;

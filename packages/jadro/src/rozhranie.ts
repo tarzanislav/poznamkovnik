@@ -921,8 +921,8 @@ export interface Predzvest {
   readonly nazov?: string;
   readonly clen: IdClena;
   readonly moje: boolean;
-  /** Zoznamy, ktorých sa to týka; výstraha patrí len k nim. Prázdne: poznámky a podobné, stačí stav pri obláčiku. */
-  readonly zoznamy: readonly Id[];
+  /** Dokumenty, ktorých sa to týka (najviac desať na okruh); výstraha patrí len nad ne, inak stačí stav pri obláčiku. */
+  readonly dokumenty: readonly Id[];
   /** Koľko dokumentov čaká. */
   readonly pocet: number;
   readonly od: Cas;

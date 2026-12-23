@@ -24,7 +24,7 @@ export const KOD = { nezname: 0, pomale: 1, odpojene: 2, plnyServer: 3, staraVer
 
 export interface Neodoslane {
   readonly pocet: number
-  /** Zoznamy medzi nimi; ostatné dokumenty sa serveru nemenujú. */
+  /** Najviac `LIMITY.dokumentovVPredzvesti`, bez ohľadu na druh. */
   readonly doky: readonly IdHex[]
   /** Prekážka, o ktorej zariadenie vie; bez nej `nezname` alebo `pomale`. */
   readonly kod: number

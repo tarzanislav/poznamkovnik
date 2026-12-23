@@ -9,18 +9,21 @@
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from '../prvky/Ikona.svelte'
   import Okno from '../prvky/Okno.svelte'
+  import Predzvesti from './Predzvesti.svelte'
 
   let { textom = false }: { textom?: boolean } = $props()
 
   const stav = sleduj(() => jadro().synchronizacia.stav)
+  const predzvesti = sleduj(() => jadro().synchronizacia.predzvesti)
+  const ine = $derived((predzvesti.hodnota ?? []).filter((p) => !p.ticha))
   let otvorene = $state(false)
   const { najdi } = getContext<Aktualizovanie>(AKTUALIZUJ)
   const popis = $derived(stav.hodnota ? popisStavu(stav.hodnota, Date.now(), txt()) : undefined)
 </script>
 
 {#if popis && stav.hodnota}
-  <button class:textom class={popis.druh} aria-label="{txt().sync.nadpis}: {popis.kratko}" onclick={() => (otvorene = true)}>
-    <Ikona meno={popis.ikona} velkost={textom ? 20 : 24} />
+  <button class:textom class={popis.druh} aria-label="{txt().sync.nadpis}: {popis.kratko}{ine.length > 0 ? `. ${txt().sync.ine.znacka}` : ''}" onclick={() => (otvorene = true)}>
+    <span class="ikona" class:bodka={ine.length > 0}><Ikona meno={popis.ikona} velkost={textom ? 20 : 24} /></span>
     {#if textom || popis.druh === 'pozor' || stav.hodnota.stav === 'pozastavene'}<span>{popis.kratko}</span>
     {:else if stav.hodnota.caka > 0}<span class="cisla">{stav.hodnota.caka}</span>{/if}
   </button>
@@ -28,7 +31,11 @@
   {#if otvorene}
     <Okno nadpis={txt().sync.nadpis} zavri={() => (otvorene = false)}>
       <div class="vysvetlenie">
-        <p class="hlavna">{popis.dlho}</p>
+        <p class="hlavna">{popis.dlho}{#if stav.hodnota.kod}{' '}<small>({txt().sync.ine.kod(stav.hodnota.kod)})</small>{/if}</p>
+        {#if ine.length > 0}
+          <h3>{txt().sync.ine.nadpis}</h3>
+          <Predzvesti predzvesti={ine} />
+        {/if}
         {#if stav.hodnota.cakaNaKluc}<p>{txt().sync.cakaNaKluc}</p>{/if}
         {#if stav.hodnota.nezobrazitelneZmeny}<p>{txt().sync.nezobrazitelne}</p>{/if}
         <p class="tlmene">{txt().sync.vysvetlenie}</p>
@@ -71,6 +78,32 @@
   }
   .pozor:not(.tl) {
     color: var(--text);
+  }
+  .ikona {
+    position: relative;
+    display: grid;
+  }
+  /* Niečo z iného zariadenia ešte neprišlo; podrobnosti sú v okne. */
+  .bodka::after {
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--papier);
+    border-radius: 50%;
+    background: var(--text);
+    content: '';
+  }
+  h3 {
+    font-size: var(--p-3);
+    font-weight: 590;
+  }
+  small {
+    color: var(--text-2);
+    font-size: var(--p-2);
+    font-weight: 400;
+    white-space: nowrap;
   }
   .vysvetlenie {
     display: grid;

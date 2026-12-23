@@ -412,6 +412,28 @@ export const cs: Texty = {
   },
 
   sync: {
+    ine: {
+      nadpis: 'Co sem ještě nepřišlo',
+      naZariadeni: (nazov) => `Na zařízení ${nazov} jsou změny, které sem ještě nepřišly.`,
+      naInom: 'Na jiném tvém zařízení jsou změny, které sem ještě nepřišly.',
+      uClena: (meno) => `${meno} má na svém zařízení změny, které sem ještě nepřišly.`,
+      zoznam: 'Tento seznam proto nemusí být celý.',
+      odkedy: (kedy) => `Čekají od ${kedy}.`,
+      pricina: {
+        1: 'To zařízení má pomalé připojení. Stačí počkat a nechat na něm aplikaci otevřenou.',
+        2: 'Odpojilo se dřív, než všechno odeslalo. Je potřeba ho zapnout, připojit k internetu a otevřít na něm aplikaci.',
+        3: 'Server je dnes plný. Změny odejdou v noci nebo zítra, až bude na tom zařízení otevřená aplikace.',
+        5: 'V tom zařízení došlo místo. Je potřeba ho uvolnit.',
+        6: 'Čeká se na zařízení toho, kdo rodinu spravuje. Je potřeba na něm otevřít aplikaci.',
+        7: 'Server je odmítl. Napiš nám o tom.',
+      },
+      kod: (n) => `kód ${n}`,
+      znacka: 'Něco z jiného zařízení ještě nepřišlo',
+      dlho: (kedy) => `má neodeslané změny od ${kedy}`,
+    },
+    pomale: 'Připojení je pomalé, změny se ještě posílají. Nech aplikaci otevřenou.',
+    plneZariadenie: 'V zařízení došlo místo a poslední změny se neuložily. Uvolni místo a nech aplikaci otevřenou.',
+    plneZariadenieKratko: 'V zařízení není místo',
     aktualne: 'Aktuální',
     overuje: 'Zjišťují se novinky…',
     bezSignalu: (kedy) => `Bez signálu, stav z ${kedy}`,

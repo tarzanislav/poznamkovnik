@@ -1230,7 +1230,8 @@ export class SynchronizaciaPriestoru {
     for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) {
       if (r.okruh !== okruh || !(r.spinavy || r.overNahrobok === true || r.hned_caka === true)) continue
       pocet++
-      if (r.druh === 'zoznam' && doky.length < LIMITY.zoznamovVPredzvesti) doky.push(r.dok)
+      // Vyberať podľa druhu nesmie: server by sa dozvedel, ktoré obálky sú zoznamy.
+      if (doky.length < LIMITY.dokumentovVPredzvesti) doky.push(r.dok)
       odmietnute ||= this.#odmietnute.has(r.dok)
     }
     // Čo sa nepodarilo uložiť, sa ani neposiela; v riadku dokumentu o tom nič nie je.
