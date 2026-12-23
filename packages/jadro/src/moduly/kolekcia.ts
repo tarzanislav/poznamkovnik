@@ -249,7 +249,8 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
           if (koren.get(id) === undefined) kam.#zapisZaznam(koren, id, {})
           continue
         }
-        if (m.get('zmazane') === PRESUNUTE) continue
+        // Pokazený záznam (upravená aplikácia) nesmie zastaviť kopírovanie ostatných.
+        if (!(m instanceof LoroMap) || m.get('zmazane') === PRESUNUTE) continue
         const je = koren.get(id) as LoroMap | undefined
         // Rovnaké Id v cieli: predvolený zošit, alebo záznam už skopírovaný skôr. Cieľ má prednosť.
         if (je !== undefined && je.get('zmazane') === undefined && len === undefined) continue

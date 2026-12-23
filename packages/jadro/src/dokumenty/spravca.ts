@@ -456,7 +456,8 @@ export class SpravcaDokumentov {
     const r = d.riadok
     if (r.zmazaneTrvalo) return
     const druh = d.doc.getMap('meta').get('druh')
-    if (typeof druh === 'string') r.druh = druh
+    // Prázdny druh zapísala len pokazená aplikácia; čo o dokumente vieme, platí ďalej.
+    if (typeof druh === 'string' && druh !== '') r.druh = druh
     const h = projekcia(r.druh, d.doc)
     if (h === undefined) delete r.hlavicka
     else r.hlavicka = r.vKosiOd === undefined ? h : { ...h, zmazane: r.vKosiOd }

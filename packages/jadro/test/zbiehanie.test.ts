@@ -7,6 +7,9 @@
 import { describe, expect, test } from 'vitest'
 import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
+import { casTerminu } from '../src/pripomienky'
+import { casZMinut, datumZoDna } from '../src/pripomienky/cas'
+import type { MiestnyTermin, Pripomienka, Sledovane, Termin } from '../src/rozhranie'
 import type { Obchod, Transakcia } from '../src/ulozisko/databaza'
 import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
@@ -26,6 +29,8 @@ class Model {
   /** Čo niekto niekedy odškrtol, a zoznamy, z ktorých niekto odškrtnuté mazal. */
   readonly odskrtnute = new Set<string>()
   readonly vycistene = new Set<string>()
+  /** Koľkokrát sa potvrdilo „Vybavené“ na termíne; každé musí na konci v zázname byť. */
+  readonly vybavenia = new Map<string, number>()
   #n = 0
   meno(druh: string): string {
     return `${druh}#${this.#n++}#`
@@ -33,7 +38,7 @@ class Model {
 }
 
 /** Vykoná jednu náhodnú operáciu tak, ako by ju urobil človek na tomto zariadení. */
-async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dvaOkruhy: boolean): Promise<void> {
+async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dvaOkruhy: boolean, vykonaj: typeof vykonajBezne): Promise<void> {
   const priestor = p.kontext.id
   // Sľub platí až po splnení: čo aplikácia nestihla potvrdiť pred pádom, chýbať smie.
   const pridane: Parameters<typeof m.pridane.set>[] = []
@@ -42,7 +47,7 @@ async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dv
   for (const x of pridane) m.pridane.set(...x)
 }
 
-async function vykonaj(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dvaOkruhy: boolean, pridaj: (hladaj: string, v?: string, kluc?: string) => void): Promise<void> {
+async function vykonajBezne(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dvaOkruhy: boolean, pridaj: (hladaj: string, v?: string, kluc?: string) => void): Promise<void> {
   const priestor = p.kontext.id
   const okruh = dvaOkruhy && n.ano(0.3) ? ({ okruh: 'dospeli' } as const) : {}
   const poznamky = await p.poznamky.hlavicky.pripravene()
@@ -148,6 +153,82 @@ async function vykonaj(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dva
   }
 }
 
+const PRAVIDLA = ['FREQ=DAILY', 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH', 'FREQ=MONTHLY;BYMONTHDAY=-1', 'FREQ=WEEKLY;COUNT=4', undefined] as const
+
+/** To isté pre pripomienky a termíny: všetky zmeny, ktoré s nimi obrazovky robia. */
+const vykonajUlohy: typeof vykonajBezne = async (z, p, n, m, dvaOkruhy, pridaj) => {
+  const priestor = p.kontext.id
+  const okruh = dvaOkruhy && n.ano(0.3) ? ({ okruh: 'dospeli' } as const) : {}
+  const termin = (): MiestnyTermin => ({ datum: datumZoDna(20_800 + n.cele(40)), ...(n.ano(0.8) ? { cas: casZMinut(n.cele(1440)) } : {}), pasmo: 'Europe/Bratislava' })
+  const jePripomienka = n.ano(0.6)
+  const k = jePripomienka ? p.pripomienky : p.terminy
+  const vsetky = await (k.vsetky as Sledovane<readonly (Pripomienka | Termin)[]>).pripravene()
+  const co = n.cele(100)
+  if (co < 22 || vsetky.length === 0) {
+    const nazov = m.meno(jePripomienka ? 'pripomienka' : 'termin')
+    pridaj(nazov)
+    const opakovanie = n.vyber(PRAVIDLA)
+    if (jePripomienka) await p.pripomienky.pridaj({ nazov, termin: termin(), predstihy: [0], stupnovanie: 'vypnute', stav: 'aktivna', ...(opakovanie === undefined ? {} : { opakovanie }) }, okruh)
+    else await p.terminy.pridaj({ nazov, kategoria: n.vyber(['stk', 'poistka', 'zubar'] as const), do: termin().datum, ...(n.ano() ? { opakovat_po_mesiacoch: 12 } : {}) }, okruh)
+    return
+  }
+  const { id, nazov, okruh: je } = n.vyber(vsetky)
+  if (co < 34) await (jePripomienka ? p.pripomienky.uprav(id, n.vyber([{ termin: termin() }, { predstihy: [n.cele(90)] }, { opakovanie: n.vyber(PRAVIDLA) ?? null }])) : p.terminy.uprav(id, n.vyber([{ do: termin().datum }, { miesto: `miesto ${n.cele(9)}` }, { miesto: null }])))
+  else if (co < 54) {
+    const v = await k.hotovo(id)
+    const zmen = (o: number): void => void m.vybavenia.set(nazov, (m.vybavenia.get(nazov) ?? 0) + o)
+    if (!jePripomienka) zmen(1)
+    if (n.ano(0.25)) {
+      if (!jePripomienka) zmen(-1)
+      await v.vrat()
+    }
+  } else if (co < 58) {
+    // Zrušenie môže vziať aj vybavenie, o ktorom model nevie, komu patrí.
+    m.vybavenia.set(nazov, -Infinity)
+    await k.zrusHotovo(id)
+  } else if (co < 66 && jePripomienka) {
+    const x = vsetky.find((y) => y.id === id) as Pripomienka
+    if (x.stav === 'aktivna' || x.stav === 'odlozena') await p.pripomienky.odloz(id, n.ano(0.8) ? Math.max(Date.now(), casTerminu(x.termin)) + 60_000 * (1 + n.cele(600)) : undefined).catch(neplatne)
+  } else if (co < 74) await k.prijmi(id).catch(neplatne)
+  else if (co < 80) await k.pridel(id, n.ano(0.8) ? z.jadro.toto.ucet.idClena : undefined)
+  else if (co < 86) await k.oznacVidene(id)
+  else if (co < 92) {
+    m.odobrane.add(nazov)
+    const v = await k.zmaz(id)
+    if (n.ano(0.4)) await v.vrat()
+  } else if (co < 95) {
+    const kos = await (k.kos as Sledovane<readonly (Pripomienka | Termin)[]>).pripravene()
+    if (kos.length > 0) await k.obnov(n.vyber(kos).id)
+  } else if (dvaOkruhy) {
+    // Zmena, ktorú niekto súbežne urobí v pôvodnom okruhu, sa s presunutým záznamom neprenesie.
+    m.vybavenia.set(nazov, -Infinity)
+    m.odobrane.add(nazov)
+    await k.presun(id, { priestor, okruh: je === 'vsetci' ? 'dospeli' : 'vsetci' })
+  }
+}
+
+/** Obrazovka ukazuje chvíľu starý stav: vec medzitým prevzal alebo vybavil niekto iný. */
+const neplatne = (e: unknown): void => {
+  if (!(e instanceof Chyba && e.kod === 'neplatne')) throw e
+}
+
+/** Všetky zariadenia ukazujú z pripomienok a termínov presne to isté, každý záznam raz a so všetkými vybaveniami. */
+async function overUlohy(z: readonly Zariadenie[], m: Model): Promise<void> {
+  const vidno = new Map<string, string>()
+  for (const x of z) {
+    for (const p of x.jadro.priestory.hodnota()) {
+      const zaznamy = [...(await pockaj(p.pripomienky.vsetky.pripravene())), ...(await pockaj(p.terminy.vsetky.pripravene())), ...(await pockaj(p.pripomienky.kos.pripravene())), ...(await pockaj(p.terminy.kos.pripravene()))]
+      expect(new Set(zaznamy.map((y) => y.id)).size).toBe(zaznamy.length)
+      const text = JSON.stringify([...zaznamy].sort((a, b) => (a.id < b.id ? -1 : 1)))
+      const prvy = vidno.get(p.kontext.id)
+      if (prvy === undefined) vidno.set(p.kontext.id, text)
+      else expect(text, `pripomienky v zariadení ${x.meno}`).toBe(prvy)
+      for (const y of zaznamy) if ('vybavenia' in y && y.zmazane === undefined) expect(y.vybavenia.length, y.nazov).toBeGreaterThanOrEqual(m.vybavenia.get(y.nazov) ?? 0)
+    }
+    expect((await pockaj(x.jadro.upozornenia.plan.pripravene())).length).toBeGreaterThan(0)
+  }
+}
+
 /** Sieť, ktorá správy zdržiava, preusporiada, zdvojí a občas stratí. */
 function zlaSiet(s: ServerVPamati, n: Nahoda): void {
   s.filter = (r) => {
@@ -180,7 +261,7 @@ function kazUlozisko(z: Zariadenie, n: Nahoda, kaz: () => boolean): void {
     )) as typeof db.zapis
 }
 
-async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko = false): Promise<void> {
+async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko = false, vykonaj = vykonajBezne): Promise<void> {
   const n = new Nahoda(semienko * 10 + kolko)
   const m = new Model()
   let s: ServerVPamati
@@ -213,7 +294,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
     const { jadro } = x
     const beziaca = { jadro, cislo: i }
     bezia.add(beziaca)
-    void operacia(x, p, n, m, p !== x.jadro.sukromny)
+    void operacia(x, p, n, m, p !== x.jadro.sukromny, vykonaj)
       .catch((e: unknown) => {
         // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
         if (mrtve.has(jadro)) return
@@ -306,7 +387,8 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
     }
     overene++
   }
-  expect(overene).toBeGreaterThan(OPERACII * kolko * 0.2)
+  expect(overene).toBeGreaterThan(OPERACII * kolko * (vykonaj === vykonajBezne ? 0.2 : 0.1))
+  if (vykonaj === vykonajUlohy) await overUlohy(z, m)
   for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
@@ -316,9 +398,15 @@ describe('náhodné zbiehanie', () => {
   // Bežné spustenie berie prvé dve semienka, celok `SEMIENOK=50`. `PLAN` vyberie jediný spôsob behu.
   const pocet = Number(premenne['SEMIENOK'] ?? 2)
   const plan = premenne['PLAN']
+  const len = premenne['SERIA']
   for (let i = od; i < od + pocet; i++) {
     for (const kolko of [2, 4] as const) {
       const popis = `${kolko} zariadenia, semienko ${i}`
+      if (len !== 'bezna') {
+        if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), 900_000)
+        if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), 900_000)
+      }
+      if (len === 'pripomienky') continue
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
       if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
