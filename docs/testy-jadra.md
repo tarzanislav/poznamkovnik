@@ -20,6 +20,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A9; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
 | **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37; V5 (vypnuté prílohy), V8, V13 |
+| pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
 ## Ako testy bežia
@@ -47,6 +48,9 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | K9 | 100 000 nonce a 10 000 Id. | Žiadna zhoda; kód nevolá `Math.random`. | | hotovy |
 | K10 | **Zámena účelu podpisu:** každý podpis zo zoznamu v 0003 §2.1 podstrč na miesto každého iného; záznam reťaze a balík kľúča z rodiny A do rodiny B toho istého zakladateľa. | Všetko odmietnuté. | B2 | hotovy |
 | K11 | **Vlastné kľúče pri štarte:** verejné kľúče spočíta prehliadač (WebCrypto). Prehliadač krivky pozná; nepozná; vráti cudzí kľúč; podpis neoverí. Záznam v úschove s vymeneným koreňom, kľúčom, kartou, osvedčením alebo podpisom. | Vo všetkých štyroch prehliadačoch ten istý účet ako z knižnice; každý poškodený záznam skončí chybou skôr, než sa jadro otvorí. | 0003 §2 | hotovy |
+| K12 | **Šifrovanie upozornenia:** vzorka z prílohy A RFC 8291 (pevná soľ a jednorazový kľúč). | Balík vyjde bajt po bajte. | 0009 U5 | hotovy |
+| K13 | **Balík a lístok:** prázdny, krátky aj dlhý text; názov z dvesto znakov, ktoré v JSON-e narastú; iný odber, iné tajomstvo; lístok na čas o mesiac. | Balík má vždy 1 126 bajtov, dva rovnaké texty nemajú nič spoločné a otvorí ho len svoj prehliadač; dlhý názov sa skráti a nerozbije. Lístok patrí jednej službe a platí 12 hodín po upozornení. | 0009 U4, U7 | hotovy |
+| K14 | **Čo o upozorneniach vidí server:** všetky rámce, uložený zoznam, adresy, lístky a hlavičky odchádzajúcej požiadavky pri pripomienke a termíne s textom `KANARIK`. To isté proti skutočnému serveru. | Žiadny názov, miesto, kategória, jazyk, pásmo, `p256dh`, `auth` ani tajný kľúč, ani v base64 a hex. Id upozornení dvoch zariadení sa nezhodujú. Kontrola kontroly: adresa a verejný kľúč sa nájdu. | 0009 U5 | hotovy |
 
 ## S – Synchronizácia a zbiehanie
 
@@ -184,6 +188,12 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R35 | **Kalendár (.ics):** jednorazová, celodenná a opakovaná vec, koniec opakovania, pásma, dlhý názov s diakritikou, text, ktorý sa tvári ako riadok kalendára. | Presný obsah súboru; riadky do 75 bajtov, nič sa nerozdelí. 23. 12. 2026 ten istý výstup prečítala knižnica `icalendar` 6.3.2 a `python-dateutil` z neho vypočítala rovnaké výskyty siedmich opakovaných vecí v piatich pásmach. | – | hotovy |
 | R36 | **Rýchlosť:** plán 500 pripomienok, dve tretiny opakovaných, každá s tromi predstihmi. | Pod 50 ms na stroji, kde bežia testy. Namerané 23. 12. 2026 v Chromiu so šesťnásobne spomaleným procesorom (približne slabý telefón): bežných 500 pripomienok 13 až 24 ms, tento najťažší prípad s 2 400 upozorneniami 49 až 55 ms. Prvý výpočet po otvorení aplikácie k tomu raz pridá asi 100 ms, kým si prehliadač pripraví pásma. Na skutočnom telefóne ešte nemerané. | – | hotovy |
 | R37 | **Zápis a čo zaznelo:** neexistujúci dátum, neznáme pravidlo, polia a stav z novšej verzie; ohlásené upozornenie, reštart, druhé zariadenie, 32 dní. | Neplatné sa neuloží; neznáme ostane a „Hotovo“ ho nepokazí; čo zaznelo, sa na tom istom zariadení nezopakuje, na inom áno a po mesiaci sa zabudne. | 0001 §6, §7 | hotovy |
+| R38 | **Čo ide na server:** lieky trikrát denne, viac než 39 upozornení, viac než 19 za deň, vzdialený termín, zmeškané, cudzie, súhrn po tichých hodinách, dve zariadenia s iným poradím záznamov. | Najviac 39 a výzva, 19 a výzva za deň; výzva príde, len keď po zozname ešte niečo nasleduje; čo sa nezmestilo, sa vie povedať; rovnaké Id na oboch zariadeniach. | 0009 U2, U6 | hotovy |
+| R39 | **Cesta medzi zariadeniami:** pripomienka napísaná na počítači pri zavretom telefóne, vybavená, odozva na opakované upozornenie, po otvorení hlásenie, čo zaznelo; zariadenie, ktoré ešte nedočítalo rodinu, práve niečo zapísalo. Aj proti skutočnému serveru. | Telefón dostane práve to, čo má; vybavené nie. Čo ukázal systém, v aplikácii druhý raz nezaznie. Kto nemá všetko dočítané, cudzí ani vlastný zoznam neprepíše. | 0009 U3, U5 | hotovy |
+| R40 | **Pravda pre obrazovku:** bez internetu, odchod do pozadia hneď po zápise, vypnutý alebo starší server, odmietnuté povolenie, iPhone bez plochy, cudzia služba, spoločné zariadenie, šieste zariadenie, minutý denný počet, vypnutie, „neukazovať text“. | „Príde, aj keď je aplikácia zavretá“ len po potvrdení servera; inak správny dôvod. Vypnutému serveru sa nepošle nič a na povolenie sa nikto nepýta sám. | 0009 U1, U8 | hotovy |
+| R41 | **Náhodná séria** dvoch zariadení: 60 krokov zápisov, úprav, vybavení, mazaní, výpadkov, odchodov do pozadia a zabití. Celok: `SEMIENOK=60 pnpm exec vitest run packages/jadro/test/dorucovanie.test.ts -t R41`. | Zoznam na serveri pre obe zariadenia vždy skončí zhodný s plánom, aj po otvorení každého balíka jeho prehliadačom. | 0009 U9 | hotovy |
+| R42 | **Odber a kto nahráva:** odber zrušený prehliadačom, službou, odpojenie zariadenia; dve otvorené zariadenia, dve verzie s rôznymi Id, celý večer zapisovania. | Nová adresa, nový kľúč a celý zoznam znova; odpojenému sa nechystá nič; jedna zmena je jedna správa a nikto neprepisuje dookola; denný počet zmien sa neminie. | 0009 U3, U9 | hotovy |
+| R43 | **Pomocný skript:** dva rovnaké balíky, neskorý, nečitateľný, tvar iPhonu; zapamätané pri reštarte aj aktualizácii skriptu; ťuknutie s otvorenou aplikáciou, bez nej a s cudzou adresou; výmena odberu. | Každý balík je vidieť, druhý raz bez zvuku; čo zaznelo, sa ohlási raz; ťuknutie otvorí pripomienku, cudziu adresu nikdy; po výmene odberu výzva. | 0009 U1, U9 | hotovy |
 
 ## V – Server
 
@@ -211,6 +221,12 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | V20 | **Obnova rezervy náhrobkov:** plný priestor s minutou rezervou; náhrobok, zrušenie existujúceho a neexistujúceho náhrobku; to isté o deň. | V ten deň prejde len zrušenie existujúceho; na druhý deň stovky náhrobkov, nie neobmedzene. | kontrola kódu, 5 | hotovy |
 | V21 | **Naposledy videné:** zariadenie sa pripája osem dní po sebe; iné je pripojené desať dní bez prestávky. | Jediný zápis za týždeň, pri dlhom spojení aj na jeho konci; kto je pripojený, má vo `vitaj` čas presný. | | hotovy |
 | V22 | **Udržiavaný počet živých účtov a strop miesta:** založenie, zápis, zmazanie; pokazené číslo v bráne; `VELKOST_MAX_MB` pod a nad obsadeným miestom. | Počet sedí bez prechodu tabuľky, pokazený sa na druhý deň opraví; nový účet sa odmietne, len kým je plno. | | hotovy |
+| V23 | **Budíky:** uloženie, potvrdenie všetkým zariadeniam účtu, doručenie po uspaní objektu do miestnej náhrady služby, rozdiel oproti uloženému. | Služba dostane v pravý čas presne ten istý balík a len povolené hlavičky; opakované zvonenie nič nezopakuje; objekt do dvoch sekúnd zaspí. | 0009 B2 | hotovy |
+| V24 | **Stropy budíkov:** 41 balíkov, 21 za deň, 31 dní, šesť zariadení, 61 zmien, cudzie zariadenie, cudzia adresa, rodinný priestor, minutý podiel riadkov. | Odmietne sa celá správa správnym kódom a neuloží sa nič; odhlásiť sa dá vždy; riadky budíkov a poznámok sa rátajú do toho istého podielu. | 0009 U6 | hotovy |
+| V25 | **Výpadky:** 5xx, 429, ticho, 404, 410, 403, presmerovanie, vyčerpaný denný limit, stratený budík, objekt zabitý uprostred, dve zvonenia naraz. | Ešte dva pokusy; zrušený odber zmizne a zariadenie to vie; nič sa nestratí ani neodovzdá dvakrát naraz; presmerovanie sa nenasleduje; synchronizácia medzitým beží. | 0009 U12 | hotovy |
+| V26 | **Zabúdanie a vypínač:** odpojené zariadenie, zmazaný účet, 60 dní bez pripojenia, vypnutý server. | Adresa zmizne z úložiska; vypnutý server nič neohlási, neprijme ani nedoručí. | 0009 U10 | hotovy |
+| V27 | **Spoločný budík objektu:** upozornenia a trvalé zmazanie v rôznom poradí, 60 dní. | Každé príde v svojom čase a kvôli upozorneniu sa neprechádzajú náhrobky. | 0009 B2 | hotovy |
+| V28 | **Správy budíkov:** presné dĺžky a stropy pri rozbaľovaní, poškodené a neznáme polia; adresa odberu s menom, portom, `http`, IP adresou, podobným menom hostiteľa. | Zlá správa sa neprijme; platí len `https` služba z pevného zoznamu. | 0009 U4, U11 | hotovy |
 
 ## A – Aktualizácia
 
@@ -247,6 +263,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 | E13 | Trieda podľa druhu a účelu; čas odoslania poznámky pri prítomnosti iného člena, vlastného zariadenia a nikoho; server bez správy `pritomni`. | 5, 15 a 45 s; bez správy 5 s. Neznámy druh je „hneď“. | – | hotovy |
 | E14 | Server: prihlásenie a odchod členov, zariadenie s mŕtvym spojením. | Každý dostane správny počet, zariadenie sa ráta raz, nič sa nezapisuje. | – | hotovy |
 | E15 | **Obchod:** spojenie ticho umrie trikrát za sebou, po 5 minútach pokoja a hneď po pomalej epizóde s veľkou dávkou, zakaždým s odškrtnutím; potom trikrát pri návrate do aplikácie, keď niet čo poslať. | Druhý má položku vždy do 13 s, novinky prídu do 13 s; zariadenie netvrdí „pomalé pripojenie“. E7 (sieť 1 a 3 kB/s) platí ďalej. | D1 | hotovy |
+| E16 | **Spotreba upozornení:** bežný deň účtu, deň plný zmien a najhorší, aký stropy dovolia. | 8, 26 a najviac 260 riadkov; zvonení 3, 10 a 100. Čísla pre 300 účtov sú v 0009 B2. | 0009 U6 | hotovy |
 
 ## O – Odkazy autorovi (0005)
 

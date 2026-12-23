@@ -52,7 +52,7 @@ Kto je členom, s akou rolou a s akou kartou, **nie je v žiadnom dokumente Loro
 
 ### 2.4 Zariadenia
 
-Dokument `ucet`, kolekcia `zariadenia` (kľúč = Id zariadenia): `nazov`, `platforma`, `osvedcenie`, `pridane`. Blokovanie zariadenia je podpísaný výrok na serveri (0003 §7.3), nie pole v dokumente. Čas posledného spojenia pozná len server.
+Dokument `ucet`, kolekcia `zariadenia` (kľúč = Id zariadenia): `nazov`, `platforma`, `osvedcenie`, `pridane` a pre upozornenia do zavretej aplikácie `odber` a `odozvy` (0009 B1 a B7; každé je jedna nedeliteľná hodnota, chýbajúce = vypnuté). Blokovanie zariadenia je podpísaný výrok na serveri (0003 §7.3), nie pole v dokumente. Čas posledného spojenia pozná len server.
 
 ## 3. Dokumenty Loro
 

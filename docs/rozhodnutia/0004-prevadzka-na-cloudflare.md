@@ -76,6 +76,7 @@ Návrat späť: vrátením nasadenia v Cloudflare. Nová, premenovaná alebo zma
 ## Pravidlá konfigurácie
 
 - `workers_dev: true`, `preview_urls: false`, `send_metrics: false`, žiadne `routes`, žiadna väzba okrem `PRIESTOR` a `SCHRANKA` (a `SKUSKA` v skúšobnom programe).
+- Prepínače `PRILOHY` a `UPOZORNENIA` sú `zapnute` alebo `vypnute`, predvolene `vypnute`. Zapnutie upozornení má vlastný postup (0009 B6).
 - Limity (`UCTY_MAX`, `VELKOST_MAX_MB`, `RIADKY_MAX`, `CITANIE_MAX`, `PRIESTORY_ADRESA_MAX`, `CERSTVE_DNI`) sú premenné Workera. V núdzi sa dajú zmeniť v paneli Cloudflare hneď; ďalšie nasadenie ich vráti na hodnotu z repozitára.
 - CI porovná každý `wrangler.jsonc` s bielym zoznamom mien, väzieb a tried; neznámy kľúč je chyba.
 - Závislosti sa inštalujú bez inštalačných skriptov a bez `pnpmfile`, s uzamknutými verziami, najskôr 7 dní po ich zverejnení. Nová závislosť potrebuje zdôvodnenie.

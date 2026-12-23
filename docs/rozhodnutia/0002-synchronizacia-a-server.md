@@ -145,6 +145,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 | `zablokuj { vyrok }` | účet, ktorému zariadenie patrí (výrok podpísala identita spojenia) | uloží výrok pod dvojicou účet a zariadenie, zavrie spojenia zariadenia |
 | `zmaz_prilohu { id }` | člen | zmaže po 30 dňoch |
 | `zmaz_priestor { vyrok }` | vlastník; v rodine jediný zostávajúci člen | 0003 §7.5 |
+| `budiky { zoznamy, upozornenia }` | účet v súkromnom priestore, len pre vlastné neodpojené zariadenia | uloží hotové šifrované upozornenia a v ich čase ich odovzdá službe prehliadača (0009 B2); všetkým zariadeniam účtu pošle `budiky_mam` |
 | `caka { okruh, doky, pocet, vek, este, kod }` | člen s právom na okruh | len informácia pre ostatných, že zmeny ešte neprišli (0008); nezapisuje sa a nemá odpoveď |
 
 - **Obálky starej epochy server odmieta hneď** (`chyba epocha`). Obálka vzniká až pri odoslaní, takže klientovi stačí získať kľúč a odoslať znova. Ktorou epochou klient šifruje, určuje jeho najvyšší overený balík, nie server (§4.2, P1).
@@ -211,12 +212,12 @@ Veľkosť radov sa číta z `ctx.storage.sql.databaseSize`, nezapisuje sa pri ka
 ### 8.2 Hibernácia a alarmy
 
 - `ctx.acceptWebSocket()`; k spojeniu príloha (do 16 kB): Id zariadenia, identita, rola, verejný kľúč zariadenia.
-- Jeden alarm na objekt `Priestor`: najbližšie trvalé zmazanie. Párovacia schránka do úložiska nezapisuje nič (stav drží príloha spojení), preto nestojí zapísané riadky a nemá čo mazať; po 5 minútach nič neprijme ani neprepošle.
+- Jeden alarm na objekt `Priestor`: najbližšie trvalé zmazanie alebo upozornenie (§8.3), čo je skôr. Obsluha nikdy neskončí chybou a ďalší alarm nastaví skôr, než niečo pošle. Párovacia schránka do úložiska nezapisuje nič (stav drží príloha spojení), preto nestojí zapísané riadky a nemá čo mazať; po 5 minútach nič neprijme ani neprepošle.
 - Budík zvoní o polnoci UTC po uplynutí lehoty, teda najviac o deň neskôr. Všetko, čo sa zmazalo v jeden deň, sa zmaže naraz: `UPDATE zmeny_x SET data = <hlavička obálky> WHERE dok IN (…) AND druh = 1` prečíta celý rad, nech je vecí koľkokoľvek (§9). Riadky ostanú (kvôli `por`, `stopa` a hlavičke), náhrobky ostanú celé. Prílohy z `nahrobky.prilohy` sa zmažú z R2.
 
-### 8.3 Upozornenia pre iPhone (Z35) – odložené na 31. 12.
+### 8.3 Upozornenia do zavretej aplikácie (Z35)
 
-Tabuľky a správy pribudnú až vtedy. Vyhradené: správa `budiky { odber, casy[] }` a tabuľka `budiky(zariadenie PRIMARY KEY, odber, casy, najblizsi) WITHOUT ROWID` – **jeden riadok na zariadenie**, zapisuje sa len pri zmene zoznamu (O7). Alarm pošle Web Push bez obsahu; server pozná čas, nie text.
+Podrobne 0009 B. Správy `budiky` (klient, 14) a `budiky_mam` (server, 77). Celý stav účtu je jeden riadok v `meta` (kľúč `budiky`) jeho súkromného priestoru, zapisuje sa len pri zmene zoznamu a pri doručení (O7). Server pozná čas a adresu, balík neotvorí. Nastavenie servera `UPOZORNENIA` je predvolene `vypnute`; vypnutý server správu `budiky` odmietne a `budiky_mam` nepošle.
 
 ### 8.4 Prílohy a prepínač
 
