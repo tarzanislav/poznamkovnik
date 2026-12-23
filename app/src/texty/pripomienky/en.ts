@@ -209,5 +209,12 @@ export const en: TextyPripomienok = {
     prideAz: (cas) => `It doesn’t disturb you in quiet hours, so it will come at ${cas}.`,
   },
 
+  platba: { nadpis: 'Regular payment', po: (dni) => (dni === 1 ? 'was due yesterday' : `was due ${dni} days ago`) },
+  limit: { minute: (percent) => `${percent}% of the limit is spent`, vycerpany: 'The limit is used up' },
+  kategorieRozpoctu: {
+    potraviny: 'Groceries', byvanie: 'Housing', energie: 'Energy and services', doprava: 'Transport', deti: 'Children', zdravie: 'Health', oblecenie: 'Clothes', volny_cas: 'Leisure', darceky: 'Gifts',
+    skola: 'School', zvierata: 'Pets', sporenie: 'Savings', ostatne: 'Other', mzda: 'Salary', prispevky: 'Benefits', ine_prijmy: 'Other income',
+  },
+
   kategorie: { lekar: 'Doctor', zubar: 'Dentist', veterinar: 'Vet', zaruka: 'Warranty', licencia: 'Licence', poistka: 'Insurance', stk: 'Car inspection', ek: 'Emissions test', doklad: 'ID or document', ine: 'Other' },
 }

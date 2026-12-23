@@ -220,6 +220,14 @@ export const sk = {
     prideAz: (cas: string) => `V tichých hodinách neruší, príde o ${cas}.`,
   },
 
+  /** Rozpočet: v upozornení, v pruhu aj na obrazovke. Suma v upozornení nikdy nie je. */
+  platba: { nadpis: 'Pravidelná platba', po: (dni: number) => `splatná bola ${dni === 1 ? 'včera' : `pred ${dni} dňami`}` },
+  limit: { minute: (percent: number) => `Minutých je ${percent} % limitu`, vycerpany: 'Limit je vyčerpaný' },
+  kategorieRozpoctu: {
+    potraviny: 'Potraviny', byvanie: 'Bývanie', energie: 'Energie a služby', doprava: 'Doprava', deti: 'Deti', zdravie: 'Zdravie', oblecenie: 'Oblečenie', volny_cas: 'Voľný čas', darceky: 'Darčeky',
+    skola: 'Škola', zvierata: 'Zvieratá', sporenie: 'Sporenie', ostatne: 'Ostatné', mzda: 'Mzda', prispevky: 'Príspevky', ine_prijmy: 'Iné príjmy',
+  },
+
   kategorie: { lekar: 'Lekár', zubar: 'Zubár', veterinar: 'Veterinár', zaruka: 'Záruka', licencia: 'Licencia', poistka: 'Poistka', stk: 'STK', ek: 'Emisná kontrola', doklad: 'Doklad', ine: 'Iné' },
 }
 

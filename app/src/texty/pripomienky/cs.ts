@@ -210,5 +210,12 @@ export const cs: TextyPripomienok = {
     prideAz: (cas) => `V tichých hodinách neruší, přijde v ${cas}.`,
   },
 
+  platba: { nadpis: 'Pravidelná platba', po: (dni) => `splatná byla ${dni === 1 ? 'včera' : `před ${dni} dny`}` },
+  limit: { minute: (percent) => `Utraceno je ${percent} % limitu`, vycerpany: 'Limit je vyčerpaný' },
+  kategorieRozpoctu: {
+    potraviny: 'Potraviny', byvanie: 'Bydlení', energie: 'Energie a služby', doprava: 'Doprava', deti: 'Děti', zdravie: 'Zdraví', oblecenie: 'Oblečení', volny_cas: 'Volný čas', darceky: 'Dárky',
+    skola: 'Škola', zvierata: 'Zvířata', sporenie: 'Spoření', ostatne: 'Ostatní', mzda: 'Mzda', prispevky: 'Příspěvky', ine_prijmy: 'Jiné příjmy',
+  },
+
   kategorie: { lekar: 'Lékař', zubar: 'Zubař', veterinar: 'Veterinář', zaruka: 'Záruka', licencia: 'Licence', poistka: 'Pojistka', stk: 'STK', ek: 'Měření emisí', doklad: 'Doklad', ine: 'Jiné' },
 }

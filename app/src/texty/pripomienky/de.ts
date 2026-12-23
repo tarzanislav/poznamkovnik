@@ -207,5 +207,12 @@ export const de: TextyPripomienok = {
     prideAz: (cas) => `In der Ruhezeit bleibt es still, es kommt um ${cas}.`,
   },
 
+  platba: { nadpis: 'Regelmäßige Zahlung', po: (dni) => (dni === 1 ? 'war gestern fällig' : `war vor ${dni} Tagen fällig`) },
+  limit: { minute: (percent) => `${percent} % vom Limit sind ausgegeben`, vycerpany: 'Das Limit ist aufgebraucht' },
+  kategorieRozpoctu: {
+    potraviny: 'Lebensmittel', byvanie: 'Wohnen', energie: 'Energie und Dienste', doprava: 'Verkehr', deti: 'Kinder', zdravie: 'Gesundheit', oblecenie: 'Kleidung', volny_cas: 'Freizeit', darceky: 'Geschenke',
+    skola: 'Schule', zvierata: 'Haustiere', sporenie: 'Sparen', ostatne: 'Sonstiges', mzda: 'Gehalt', prispevky: 'Beihilfen', ine_prijmy: 'Andere Einnahmen',
+  },
+
   kategorie: { lekar: 'Arzt', zubar: 'Zahnarzt', veterinar: 'Tierarzt', zaruka: 'Garantie', licencia: 'Lizenz', poistka: 'Versicherung', stk: 'TÜV', ek: 'Abgastest', doklad: 'Ausweis', ine: 'Anderes' },
 }

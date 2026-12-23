@@ -213,5 +213,12 @@ export const ru: TextyPripomienok = {
     prideAz: (cas) => `В тихие часы будет тихо, напоминание придёт в ${cas}.`,
   },
 
+  platba: { nadpis: 'Регулярный платёж', po: (dni) => (dni === 1 ? 'срок был вчера' : `срок был ${dni} ${tvarRu(dni, 'день', 'дня', 'дней')} назад`) },
+  limit: { minute: (percent) => `Потрачено ${percent} % лимита`, vycerpany: 'Лимит исчерпан' },
+  kategorieRozpoctu: {
+    potraviny: 'Продукты', byvanie: 'Жильё', energie: 'Энергия и услуги', doprava: 'Транспорт', deti: 'Дети', zdravie: 'Здоровье', oblecenie: 'Одежда', volny_cas: 'Отдых', darceky: 'Подарки',
+    skola: 'Школа', zvierata: 'Животные', sporenie: 'Сбережения', ostatne: 'Прочее', mzda: 'Зарплата', prispevky: 'Пособия', ine_prijmy: 'Другие доходы',
+  },
+
   kategorie: { lekar: 'Врач', zubar: 'Стоматолог', veterinar: 'Ветеринар', zaruka: 'Гарантия', licencia: 'Лицензия', poistka: 'Страховка', stk: 'Техосмотр', ek: 'Проверка выбросов', doklad: 'Документ', ine: 'Другое' },
 }

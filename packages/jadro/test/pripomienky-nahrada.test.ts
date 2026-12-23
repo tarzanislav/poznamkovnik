@@ -78,8 +78,10 @@ describe('náhrada: pripomienky a termíny', () => {
     const u = plan.hodnota().find((x) => x.polozky.some((y) => y.zaznam.id === id))!
     expect(u.kedy).toBe(casTerminu(u.polozky[0]!.vyskyt))
     await j.nastavenia.nastavModul('pripomienky', false)
-    expect(new Set(plan.hodnota().map((x) => x.druh))).toEqual(new Set(['den']))
+    expect(new Set(plan.hodnota().map((x) => x.druh))).toEqual(new Set(['den', 'platba', 'limit']))
     await j.nastavenia.nastavModul('dni', false)
+    expect(new Set(plan.hodnota().map((x) => x.druh))).toEqual(new Set(['platba', 'limit']))
+    await j.nastavenia.nastavModul('rozpocet', false)
     expect(plan.hodnota()).toEqual([])
   })
 })
