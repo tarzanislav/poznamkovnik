@@ -8,8 +8,9 @@
 | Dáta verzie 0.1.0 (6 zariadení, server, export, záchranný kód) otvorí, zmení a zosynchronizuje dnešná verzia (S7) | testy jadra, skutočný Worker v miestnom workerd | prešlo; premenovaný obchod `snimky`, pole `archivovana` aj `mnozstvo` v kóde test zhodili a vypísal presne, čo človeku chýba |
 | Starší server nad tabuľkami, ktoré rozšírila novšia verzia (A9) | to isté | pred opravou neprijal nič (zápisy nemenovali stĺpce), po oprave prešlo |
 | Sťahovanie novej verzie s výpadkom, chybou, skrátením a cudzím obsahom pri každom súbore, plné miesto v každom kroku | test pomocného skriptu | bežiaca verzia ostala celá |
-| 20 činností, ktoré sa nesmú prerušiť, každá aj s protiskúškou po jej skončení (j2, j9) | skutočný Chrome | prešlo |
+| 22 stavov, ktoré sa nesmú prerušiť, s protiskúškami, že po ich skončení sa nová verzia použije (j2, j9) | skutočný Chrome | prešlo |
 | Samočinné použitie na tom istom mieste, pri štarte, dve okná, pokazená a poškodená verzia (j3 až j6) | skutočný Chrome | prešlo |
+| Tablet, ktorý ostáva otvorený: novú verziu nájde do štyroch hodín a len ju ponúkne (j10) | skutočný Chrome, posunuté hodiny | prešlo |
 | Skúška vydania: stará verzia s dátami → nová s novším úložiskom → dve verzie naraz → návrat → oprava (j7); `aplikacia_min` a nečitateľné úložisko (j8) | skutočný Chrome a Worker | prešlo |
 | Prvá inštalácia, samočinné použitie, štart, záchrana (`webkit.py verzia`) | WebKitGTK | prešlo |
 | Aktualizácia APK na novšiu s rovnakým kľúčom RSA 4096, poznámka ostala | emulátor, Android 15 | 12 z 12 |
