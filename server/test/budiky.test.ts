@@ -219,6 +219,16 @@ describe('budíky', () => {
       await server.posunHodiny(60_000 * (i + 1))
     }
     expect(await chybaNaBudiky(s, sprava(o.zmena([Date.now() + 2 * HODINA])))).toBe('budiky:preplnene')
+
+    // A naopak: čo stáli budíky, z toho istého podielu ubudne.
+    await server.posunHodiny(0)
+    const u = await novyUcet()
+    u.s.posli(sprava(u.o.zmena([Date.now() + 2 * HODINA])))
+    await u.s.daj(0)
+    await server.sql(u.p, "UPDATE meta SET v = json_set(v, '$.riadkov', 1000) WHERE k = 'budiky'")
+    await server.prerus(u.p)
+    const { s: znova } = await prihlas(server.url, u.z, u.p)
+    expect(await chybaNaBudiky(znova, sprava(u.o.zmena([Date.now() + 3 * HODINA])))).toBe('budiky:preplnene')
   }, 30_000)
 
   it('V25 výpadok služby: ešte o minútu a o päť, potom dosť; iný budík tým nemešká', async () => {

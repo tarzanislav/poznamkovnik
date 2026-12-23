@@ -277,6 +277,58 @@ describe('upozornenia do zavretej aplikácie', () => {
     pa.pripoj(a)
     await posun(60_000)
     expect(pa.odbery).toHaveLength(2)
+    // Odpojenému sa už nič nechystá; server by odmietol celú správu a s ňou aj zoznam tohto zariadenia.
+    const { id } = await pridaj(sukromny(a), 'y', ZACIATOK + 2 * HODINA)
+    await posun(5000)
+    expect(await stavVeci(a, id)).toBe('pride')
+  })
+
+  test('R39 (časť) na opakované upozornenie sa reaguje raz a vedia to aj ostatné moje zariadenia', async () => {
+    const { s, a, b } = await dve()
+    await pockaj(dorucovanie(a).zapni())
+    await zosynchronizovane(a, b)
+    const odozvy = () => b.jadro.udaje.zariadenia().find((z) => z.id === a.jadro.toto.kluce.id)!.odozvy
+    const obycajna = await pridaj(sukromny(a), 'obyčajná', ZACIATOK + 10 * MINUTA)
+    const dolezita = await pridaj(sukromny(a), 'dôležitá', ZACIATOK + 20 * MINUTA, { stupnovanie: 'bezne' })
+    await posun(5000)
+    const naServeri = zoznam(s, a)!.zoznam.length
+    expect(naServeri).toBeGreaterThan(2)
+    await posun(21 * MINUTA, 1000)
+    const kluce = (id: string) => [`${id}|2026-12-22T18:${id === obycajna.id ? 10 : 20}|0`]
+    await pockaj(a.jadro.upozornenia.odozva(kluce(obycajna.id)))
+    await posun(5000)
+    expect([Object.keys(odozvy() ?? {}), zoznam(s, a)!.zoznam.length]).toEqual([[], naServeri - 2])
+    await pockaj(a.jadro.upozornenia.odozva(kluce(dolezita.id)))
+    await posun(MINUTA)
+    expect([Object.keys(odozvy() ?? {}), zoznam(s, a)!.zoznam]).toEqual([kluce(dolezita.id), []])
+  })
+
+  test('R39 (časť) kto ešte nedočítal rodinu, zoznam neprepíše, ani keď práve niečo zapísal', async () => {
+    const { s, a, r } = await rodina({})
+    s.dorucuje = true
+    s.pretrhni()
+    const c = new Zariadenie('C', s)
+    await sparuj(a, c)
+    await vypniTicho(a)
+    await zosynchronizovane(a, c)
+    const [pa, pc] = [new SkusobnyPush().pripoj(a), new SkusobnyPush().pripoj(c)]
+    for (const z of [a, c]) await pockaj(dorucovanie(z).zapni())
+    await zosynchronizovane(a, c)
+    await posun(MINUTA)
+    a.vypniSiet()
+    const x = await pridaj(rodinny(c), 'od rodiny', ZACIATOK + 5 * HODINA)
+    await pockaj(rodinny(c).pripomienky.pridel(x.id, c.jadro.toto.ucet.idClena))
+    await kym(() => zoznam(s, a)?.zoznam.length === 1, 'zoznam od druhého zariadenia')
+    // Rodinný priestor je na pomalej sieti stále na ceste.
+    s.upravSpravu = (m, p, k) => (p.id === r && k.kto === 'A' && m.typ === 'zmeny' ? undefined : m)
+    a.zapniSiet()
+    await pridaj(sukromny(a), 'moja', ZACIATOK + 6 * HODINA)
+    await posun(10_000)
+    expect(await obsah(s, a, pa)).toEqual([`${ZACIATOK + 5 * HODINA} od rodiny`])
+    s.upravSpravu = undefined
+    s.pretrhni()
+    await posun(MINUTA)
+    for (const [z, push] of [[a, pa], [c, pc]] as const) expect(await obsah(s, z, push)).toEqual([`${ZACIATOK + 5 * HODINA} od rodiny`, `${ZACIATOK + 6 * HODINA} moja`])
   })
 
   test('R40 (časť) spoločné zariadenie odber nemá; úloha od iného člena príde po otvorení', async () => {
