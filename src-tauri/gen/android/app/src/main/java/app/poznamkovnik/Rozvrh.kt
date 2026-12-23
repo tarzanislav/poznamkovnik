@@ -106,7 +106,7 @@ internal data class Rozvrh(
     if (ine.size == 1) {
       return posledna.copy(nadpis = "${slova.zmeskane}: ${posledna.nadpis}", kluce = kluce, rusi = rusi, odlozit = false)
     }
-    val text = slova.zmeskaneText.ifEmpty { ine.joinToString("\n") { it.nadpis } }
+    val text = slova.zmeskaneText.ifEmpty { ine.joinToString(", ") { it.nadpis } }
     return Budik(ZMESKANE, posledna.kedy, slova.zmeskaneNadpis, text, "", kluce, rusi, false)
   }
 

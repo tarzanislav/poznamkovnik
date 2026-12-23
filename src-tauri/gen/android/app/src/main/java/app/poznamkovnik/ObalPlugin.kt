@@ -120,7 +120,10 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     if (aktivita.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) prijmi(aktivita.intent)
   }
 
-  override fun onNewIntent(intent: Intent) = prijmi(intent)
+  /** Kým doplnok nie je pripravený, zámer si vezme `load`; dva razy by ťuknutie na upozornenie zabudlo, čo má otvoriť. */
+  override fun onNewIntent(intent: Intent) {
+    if (web != null) prijmi(intent)
+  }
 
   override fun onRestart(activity: AppCompatActivity) = Budiky.popredie(aktivita, true)
 

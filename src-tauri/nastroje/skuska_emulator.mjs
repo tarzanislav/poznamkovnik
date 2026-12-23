@@ -434,10 +434,13 @@ console.log(`            popis obrazovky sa nevytvoril ${bezPopisu}-krát (kedys
 spusti()
 s = await pripoj()
 await maUcet()
+// Aplikácia po otvorení odovzdá vlastný plán; zmazať treba až ten.
+await pockaj(8000)
 await pripomienky.jedenBudik(undefined, 'pred zmazaním')
 over('ok' in (await s.volaj('plugin:obal|budiky_zmaz')), 'plán sa zmazal')
 await pripomienky.ziadnyBudik('po zmazaní niet budíka')
-over(pripomienky.oznamenia().length === 0 && !shell(`run-as ${ID} sh -c 'ls ${pripomienky.SUBOR} 2>/dev/null; true'`).trim(), 'ani upozornenia, ani súboru')
+const zvysok = [JSON.stringify(pripomienky.oznamenia()), shell(`run-as ${ID} sh -c 'ls ${pripomienky.SUBOR} 2>/dev/null; true'`).trim()]
+over(zvysok[0] === '[]' && zvysok[1] === '', `ani upozornenia, ani súboru ${zvysok}`)
 s.zavri()
 
 const zaznam = pripomienky.zaznam + adb('logcat', '-d')

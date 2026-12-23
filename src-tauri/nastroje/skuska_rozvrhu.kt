@@ -47,7 +47,7 @@ fun main() {
   val dlho = novy(b("a", T - 26 * HOD, vyskyt = "1"), b("a", T - 2 * HOD, vyskyt = "2"), b("b", T - HOD), b("c", T - MIN), b("d", T + HOD))
   val (poDlhom, naraz) = dlho.zazvon(T)
   over(naraz.map { it.nadpis } == listOf("Názov c", "Zmeškané pripomienky"), "po zapnutí telefónu príde čerstvé zvlášť a zmeškané v jednom súhrne")
-  over(naraz[1].text == "Názov a\nNázov b" && naraz[1].zaznam == "" && !naraz[1].odlozit, "opakovaná vec je v súhrne raz")
+  over(naraz[1].text == "Názov a, Názov b" && naraz[1].zaznam == "" && !naraz[1].odlozit, "opakovaná vec je v súhrne raz")
   over(poDlhom.budiky.map { it.zaznam } == listOf("d") && poDlhom.udalosti.single().kluce.size == 4, "zo zmeškaných nič neostane a jadro vie o všetkých")
   val jedna = novy(b("a", T - HOD)).zazvon(T).second.single()
   over(jedna.nadpis == "Zmeškané: Názov a" && jedna.zaznam == "a", "jediná zmeškaná príde sama a otvorí sa")

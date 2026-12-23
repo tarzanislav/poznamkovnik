@@ -37,7 +37,8 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
     return zoznam.split('NotificationRecord(').slice(1).filter((z) => z.includes(`pkg=${ID}`)).map((z) => ({
       nadpis: z.match(/android\.title=String \((.*)\)/)?.[1], text: z.match(/android\.text=String \((.*)\)/)?.[1] ?? '',
       verejne: z.match(/publicNotification[\s\S]*?android\.title=String \((.*)\)/)?.[1], viditelnost: z.match(/vis=(\w+)/)?.[1], akcie: [...z.matchAll(/\[\d+\] "([^"]*)"/g)].map((m) => m[1]),
-    }))
+      // Viac upozornení jednej aplikácie zbalí systém pod vlastné, prázdne.
+    })).filter((o) => o.nadpis)
   }
   const prideOznamenie = (podmienka, sekund) => skusaj(async () => {
     const o = oznamenia()
@@ -116,8 +117,9 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   over(prve.length === 1 && meskanie < 20, `upozornenie prišlo so zavretou aplikáciou, do ${meskanie} s ${JSON.stringify(prve)}`)
   over(prve[0]?.viditelnost === 'PRIVATE' && prve[0]?.verejne === 'Reminders', 'na uzamknutej obrazovke, ktorá skrýva citlivé, bude len „Reminders“')
   over(!shell('dumpsys notification').includes(pilulka), 'bežný výpis upozornení názov neprezradí')
-  const subory = shell(`run-as ${ID} sh -c 'grep -rlE "${TAJNE_NAZVY.join('|')}" . 2>/dev/null; true'`).trim()
-  over(subory === '', `názov pripomienky nie je nezašifrovaný v žiadnom súbore aplikácie ${subory}`)
+  // Databáza aplikácie (app_webview) má zápisky vždy čitateľné, chráni ju telefón (0002 §4.4). Mimo nej názov byť nesmie.
+  const subory = shell(`run-as ${ID} sh -c 'grep -rlE "${TAJNE_NAZVY.join('|')}" . 2>/dev/null; true'`).split('\n').filter((x) => x && !x.startsWith('./app_webview/'))
+  over(subory.length === 0, `plán pre telefón nikde neuložil názov pripomienky nezašifrovaný ${subory}`)
   over(shell(`run-as ${ID} ls ${SUBOR}`).includes('plan.bin'), 'plán je v úschove')
 
   // ── ťuknutie ──
@@ -128,6 +130,11 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   await pockaj(3000)
   over(oznamenia().length === 0 && !(await s.vyhodnot(`!!document.querySelector('.pruh')`)), 'upozornenie zmizlo a aplikácia ho neopakuje')
   snimka('p3-tuknutie')
+  // Rovnako ide do aplikácie, ktorú zavrel systém, aj zdieľaný text.
+  await zavri()
+  spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', 'Zdielane-po-zavreti')
+  s = await pripoj()
+  over(await skusaj(async () => { if (!(await s.vyhodnot(`[...document.querySelectorAll('textarea')].some((p) => p.value.includes('Zdielane-po-zavreti'))`))) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel do aplikácie, ktorú zavrel systém')
   await ziadnyBudik('po poslednej pripomienke budík nie je')
 
   // ── odloženie priamo z upozornenia ──
@@ -176,7 +183,7 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   await nastavCas(a + 60 * MINUTA)
   const suhrn = await prideOznamenie((o) => o.nadpis === 'Missed reminders', 60).catch((e) => (console.log(e.message), []))
   const jeho = suhrn.find((o) => o.nadpis === 'Missed reminders')
-  over(suhrn.filter((o) => o.nadpis !== kostym).length === 1 && [rura, vlak].every((n) => jeho?.text.includes(n) || shell('dumpsys notification --noredact').includes(n)), `zmeškané prišli v jednom súhrne ${JSON.stringify(suhrn)}`)
+  over(suhrn.filter((o) => o.nadpis !== kostym).length === 1 && jeho?.text === [zubar, rura, vlak].join(', '), `zmeškané prišli v jednom súhrne ${JSON.stringify(suhrn)}`)
   await otvor()
   over(oznamenia().every((o) => o.nadpis !== 'Missed reminders'), 'po otvorení aplikácie súhrn zmizne')
 
