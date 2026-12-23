@@ -43,8 +43,10 @@ export const de: Texty = {
   moduly: {
     poznamky: 'Notizen',
     nakupy: 'Einkauf',
+    pripomienky: 'Erinnerungen',
     rodina: 'Familie',
     nastavenia: 'Einstellungen',
+    viac: 'Mehr',
     navigacia: 'Hauptmenü',
   },
 
@@ -533,6 +535,15 @@ export const de: Texty = {
     farby: { salvia: 'Salbei', 'salvia-tmava': 'Salbei, dunklere Nacht', pastel: 'Abstrakt', vychod: 'Sonnenaufgang', 'vychod-kresba': 'Sonnenaufgang, gezeichnet', klasik: 'Schwarz-Weiß', grafit: 'Graphit', slivka: 'Pflaume' },
     pismo: 'Schriftgröße',
     pisma: { bezne: 'Normal', vacsie: 'Größer', najvacsie: 'Am größten' },
+    lista: {
+      nadpis: 'Was in der Leiste ist',
+      text: 'Die ersten vier sind unten in der Leiste, die übrigen findest du unter „Mehr“. Am Computer sind alle links.',
+      upravit: 'Leiste ändern',
+      naListe: 'In der Leiste',
+      podViac: 'Unter „Mehr“',
+      zapnute: 'Eingeschaltete Bereiche',
+      vypnuteText: 'Ein Bereich, den du ausschaltest, verschwindet von allen deinen Geräten und meldet sich nicht. Sein Inhalt bleibt.',
+    },
     jazyk: 'Sprache',
     naPlochu: 'Zum Startbildschirm',
     naPlochuText: 'Öffnet sich schneller, auf dem ganzen Bildschirm und auch ohne Internet.',

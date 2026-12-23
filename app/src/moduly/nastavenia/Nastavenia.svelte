@@ -19,6 +19,7 @@
   import { denSuboru } from '../../lib/cas'
   import { nazvyExportu } from './export'
   import Licencie from './Licencie.svelte'
+  import OknoListy from './OknoListy.svelte'
   import NaPlochu from './NaPlochu.svelte'
   import Skratky from './Skratky.svelte'
   import Verzia from './Verzia.svelte'
@@ -29,7 +30,7 @@
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
   const meno = $props.id()
 
-  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor'>()
+  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor' | 'lista'>()
   const { odkazy } = jadro()
   const novaOdpoved = sleduj(() => odkazy.moje)
   const odLudi = sleduj(() => odkazy.autor?.zoznam)
@@ -124,6 +125,10 @@
       </div>
     </fieldset>
     <VyberJazyka />
+    <div class="lista">
+      <h2>{txt().nastavenia.lista.nadpis}</h2>
+      <button class="tl" onclick={() => (okno = 'lista')}><Ikona meno="dalsie" velkost={22} />{txt().nastavenia.lista.upravit}</button>
+    </div>
   </section>
 
   {#if instalacia !== 'netreba'}
@@ -206,6 +211,7 @@
   <Skratky zavri={() => (okno = undefined)} />
 {:else if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'zmazanie'}<ZmazanieUctu {exportuj} zavri={() => (okno = undefined)} />{/if}
+{#if okno === 'lista'}<OknoListy zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'plocha'}<NaPlochu zavri={() => (okno = undefined)} />{/if}
 
 <style>

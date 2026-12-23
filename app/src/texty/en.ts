@@ -43,8 +43,10 @@ export const en: Texty = {
   moduly: {
     poznamky: 'Notes',
     nakupy: 'Shopping',
+    pripomienky: 'Reminders',
     rodina: 'Family',
     nastavenia: 'Settings',
+    viac: 'More',
     navigacia: 'Main menu',
   },
 
@@ -533,6 +535,15 @@ export const en: Texty = {
     farby: { salvia: 'Sage', 'salvia-tmava': 'Sage, darker night', pastel: 'Abstract', vychod: 'Sunrise', 'vychod-kresba': 'Sunrise, drawn', klasik: 'Black and white', grafit: 'Graphite', slivka: 'Plum' },
     pismo: 'Text size',
     pisma: { bezne: 'Normal', vacsie: 'Larger', najvacsie: 'Largest' },
+    lista: {
+      nadpis: 'What’s on the bar',
+      text: 'The first four are on the bar at the bottom, the rest are under “More”. On a computer they’re all on the left.',
+      upravit: 'Change the bar',
+      naListe: 'On the bar',
+      podViac: 'Under “More”',
+      zapnute: 'Sections turned on',
+      vypnuteText: 'A section you turn off disappears from all your devices and won’t alert you. What’s in it stays.',
+    },
     jazyk: 'Language',
     naPlochu: 'Add to Home Screen',
     naPlochuText: 'It opens faster, full screen and without internet too.',

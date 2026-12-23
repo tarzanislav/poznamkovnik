@@ -42,8 +42,11 @@ export const sk = {
   moduly: {
     poznamky: 'Poznámky',
     nakupy: 'Nákupy',
+    pripomienky: 'Pripomienky',
     rodina: 'Rodina',
     nastavenia: 'Nastavenia',
+    /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */
+    viac: 'Viac',
     navigacia: 'Hlavná ponuka',
   },
 
@@ -536,6 +539,15 @@ export const sk = {
     farby: { salvia: 'Šalvia', 'salvia-tmava': 'Šalvia, tmavšia noc', pastel: 'Abstrakcia', vychod: 'Východ slnka', 'vychod-kresba': 'Východ slnka, kreslený', klasik: 'Čiernobiela', grafit: 'Grafit', slivka: 'Slivka' },
     pismo: 'Veľkosť písma',
     pisma: { bezne: 'Bežné', vacsie: 'Väčšie', najvacsie: 'Najväčšie' },
+    lista: {
+      nadpis: 'Čo je na lište',
+      text: 'Prvé štyri sú dole na lište, ostatné nájdeš pod „Viac“. Na počítači sú všetky vľavo.',
+      upravit: 'Upraviť lištu',
+      naListe: 'Na lište',
+      podViac: 'Pod „Viac“',
+      zapnute: 'Zapnuté časti',
+      vypnuteText: 'Časť, ktorú vypneš, zmizne zo všetkých tvojich zariadení a neupozorní ťa. Čo v nej je, ostane.',
+    },
     jazyk: 'Jazyk',
     naPlochu: 'Pridať na plochu',
     naPlochuText: 'Otvorí sa rýchlejšie, na celú obrazovku a aj bez internetu.',

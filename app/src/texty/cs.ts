@@ -41,8 +41,10 @@ export const cs: Texty = {
   moduly: {
     poznamky: 'Poznámky',
     nakupy: 'Nákupy',
+    pripomienky: 'Připomínky',
     rodina: 'Rodina',
     nastavenia: 'Nastavení',
+    viac: 'Více',
     navigacia: 'Hlavní nabídka',
   },
 
@@ -531,6 +533,15 @@ export const cs: Texty = {
     farby: { salvia: 'Šalvěj', 'salvia-tmava': 'Šalvěj, tmavší noc', pastel: 'Abstrakce', vychod: 'Východ slunce', 'vychod-kresba': 'Východ slunce, kreslený', klasik: 'Černobílá', grafit: 'Grafit', slivka: 'Švestka' },
     pismo: 'Velikost písma',
     pisma: { bezne: 'Běžné', vacsie: 'Větší', najvacsie: 'Největší' },
+    lista: {
+      nadpis: 'Co je na liště',
+      text: 'První čtyři jsou dole na liště, ostatní najdeš pod „Více“. Na počítači jsou všechny vlevo.',
+      upravit: 'Upravit lištu',
+      naListe: 'Na liště',
+      podViac: 'Pod „Více“',
+      zapnute: 'Zapnuté části',
+      vypnuteText: 'Část, kterou vypneš, zmizí ze všech tvých zařízení a neupozorní tě. Co v ní je, zůstane.',
+    },
     jazyk: 'Jazyk',
     naPlochu: 'Přidat na plochu',
     naPlochuText: 'Otevře se rychleji, na celou obrazovku a i bez internetu.',
