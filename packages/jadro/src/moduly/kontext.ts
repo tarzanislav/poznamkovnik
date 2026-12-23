@@ -44,10 +44,10 @@ export function jedinyDokument(k: KontextPriestoru, okruh: 0 | 1, druh: string, 
   return { priestor: k.id, dok: idDokumentu(s, druh, rozlisenie), okruh, druh }
 }
 
-/** Existujúci dokument daného druhu; zmazaný natrvalo sa berie ako neexistujúci. */
+/** Existujúci dokument daného druhu; zmazaný natrvalo alebo bez obsahu (vznik sa nepodarilo uložiť) sa berie ako neexistujúci. */
 export function najdiDokument(k: KontextPriestoru, dok: IdHex, druh: string): Kam & { readonly riadok: RiadokDokumentu } {
   const r = k.spravca.riadok(k.id, dok)
-  if (r === undefined || r.druh !== druh || r.zmazaneTrvalo) throw new Chyba('nenajdene')
+  if (r === undefined || r.druh !== druh || r.hlavicka === undefined || r.zmazaneTrvalo) throw new Chyba('nenajdene')
   return { priestor: k.id, dok, okruh: r.okruh, druh, riadok: r }
 }
 
