@@ -63,6 +63,6 @@
     flex: 1;
     min-width: 0;
     font-weight: 550;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 </style>

@@ -97,6 +97,7 @@
   }
   ul {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-2);
     margin: var(--m-3) 0 0;
     padding-left: 1.2em;

@@ -24,6 +24,8 @@ body {
   background: var(--stol);
   color: var(--text);
   font: 400 var(--p-3) / 1.5 var(--pismo);
+  /* Slovo dlhšie než celý riadok sa zlomí, inak by pri veľkom písme bolo treba posúvať do strany. */
+  overflow-wrap: break-word;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -50,15 +52,15 @@ h1 {
   line-height: 1.25;
   letter-spacing: -0.014em;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 h2 {
-  font-size: var(--p-4);
+  font-size: min(var(--p-4), 10.4vw);
   font-weight: 620;
   line-height: 1.25;
   letter-spacing: -0.008em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 h3 {
@@ -171,7 +173,8 @@ strong {
   max-width: 100%;
   text-align: center;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  /* Nie `anywhere`: to by dovolilo stlačiť tlačidlo vedľa iného až na jedno písmeno. Takto prejde pod neho a zlomí sa len slovo, ktoré sa nezmestí ani samo. */
+  overflow-wrap: break-word;
   transition: background-color var(--rychlo);
 }
 
@@ -290,6 +293,7 @@ dialog,
 
 /* riadok na hárku: vľavo ikona alebo stav, vpravo obsah */
 .riadok {
+  font-size: min(var(--p-3), 9.6vw);
   display: grid;
   grid-template-columns: var(--okraj) minmax(0, 1fr);
   align-items: center;
@@ -308,7 +312,7 @@ dialog,
 
 .riadok > .obsah {
   display: flex;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   align-items: center;
   gap: var(--m-3);
   min-width: 0;

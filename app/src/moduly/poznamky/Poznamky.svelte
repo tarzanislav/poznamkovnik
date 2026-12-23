@@ -340,6 +340,7 @@
   }
   .cita {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-bottom: 14px;
     padding: 10px 14px 13px;

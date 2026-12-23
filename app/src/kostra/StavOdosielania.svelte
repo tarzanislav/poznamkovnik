@@ -108,6 +108,7 @@
   }
   .vysvetlenie {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-3);
     justify-items: start;
   }

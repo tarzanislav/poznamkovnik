@@ -1843,8 +1843,102 @@ def skuska_n(s: Skuska) -> None:
     s.ok("po odoslaní sa aplikácia dá otvoriť a odkaz je v „Moje odkazy“")
 
 
+# Slovo na dvoch riadkoch a čo trčí do strany. Názvy vecí a poznámok sú cudzí text, tie sa zlomiť smú.
+VELKE_PISMO = r"""() => {
+  const koren = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body
+  const v = []
+  if (document.documentElement.scrollWidth > innerWidth + 1) v.push('stránka trčí do strany')
+  for (const p of koren.querySelectorAll('.posun, .stranka, .telo, main'))
+    if (p.checkVisibility() && p.scrollWidth > p.clientWidth + 1) v.push(`treba posúvať do strany: ${p.className.split(' ')[0]}`)
+  for (const e of koren.querySelectorAll('button, a, h1, h2, h3, label, legend, b')) {
+    if (!e.checkVisibility() || e.closest('.len-citacka, .preskoc, [data-poznamka], .vec')) continue
+    const texty = document.createTreeWalker(e, NodeFilter.SHOW_TEXT)
+    for (let n; (n = texty.nextNode()); ) {
+      if (n.parentElement.closest('svg, .len-citacka, textarea, select')) continue
+      for (const m of n.data.matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+        const r = document.createRange()
+        r.setStart(n, m.index)
+        r.setEnd(n, m.index + m[0].length)
+        if (new Set([...r.getClientRects()].filter((q) => q.width > 0.5).map((q) => Math.round(q.top / 6))).size > 1) v.push(`zlomené slovo: ${m[0]}`)
+      }
+    }
+  }
+  return [...new Set(v)]
+}"""
+JAZYKY = {"sk": "Slovenčina", "cs": "Čeština", "en": "English", "de": "Deutsch", "ru": "Русский"}
+
+
+def skuska_r(s: Skuska) -> None:
+    """Dvojnásobné písmo na telefóne: v piatich jazykoch nič netrčí do strany a žiadne slovo sa neláme uprostred."""
+    z = s.nove("babka").otvor()
+    z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+    zle: list[str] = []
+    dialog = lambda: z.s.get_by_role("dialog")  # noqa: E731
+
+    def pozri(kde: str) -> None:
+        for sirka in (390, 320):
+            z.s.set_viewport_size({"width": sirka, "height": 844})
+            z.s.wait_for_timeout(120)
+            zle.extend(f"{kde}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+
+    def okno_a_spat(kde: str) -> None:
+        dialog().wait_for()
+        pozri(kde)
+        z.s.keyboard.press("Escape")
+        dialog().wait_for(state="detached")
+
+    for j in JAZYKY:
+        z.s.evaluate("(j) => localStorage.setItem('poznamkovnik-vzhlad', JSON.stringify({ jazyk: j }))", j)
+        z.s.reload()
+        z.s.locator(".tlacidla .velke").wait_for()
+        pozri(f"{j} prvé spustenie")
+        z.s.locator(".tlacidla .tiche").click()
+        z.s.locator(".volba").first.wait_for()
+        pozri(f"{j} čie je zariadenie")
+        z.s.locator(".volba").last.click()
+        z.s.locator("textarea").wait_for()
+        pozri(f"{j} obnova kódom")
+    s.over(zle == [], "prvé spustenie: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+
+    z.s.evaluate("localStorage.clear()")
+    z.s.reload()
+    z.zacni()
+    z.rychly_zapis("Recept na koláč\n2 vajcia")
+    z.chod("nakupy")
+    z.pridaj_vec("Mlieko 2 l", "Chlieb")
+    z.odskrtni("Chlieb")
+    for j, meno in JAZYKY.items():
+        z.s.evaluate("location.hash = '#/nastavenia'")
+        z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
+        cakaj(lambda: z.s.evaluate("document.documentElement.lang") == j, f"jazyk {j}")
+        pozri(f"{j} nastavenia")
+        z.s.locator("button.zmazat").click()
+        okno_a_spat(f"{j} zmazanie účtu")
+        z.s.evaluate("location.hash = '#/poznamky'")
+        z.s.locator("aside .neskor").wait_for()
+        pozri(f"{j} poznámky s pripomienkou kódu")
+        z.s.locator(".zapisat").click()
+        okno_a_spat(f"{j} rýchly zápis")
+        z.s.evaluate("location.hash = '#/nakupy'")
+        z.s.locator(".kupene-hlava").wait_for()
+        pozri(f"{j} nákup")
+        z.s.locator(".vec .tl-ikona").first.click()
+        okno_a_spat(f"{j} úprava veci")
+        z.s.locator(".stav-zoznamu .tl").click()
+        z.s.locator(".obchod .posledne").wait_for()
+        pozri(f"{j} v obchode")
+        z.s.evaluate("location.hash = '#/rodina'")
+        z.s.locator("#zachranny-kod").wait_for()
+        pozri(f"{j} rodina")
+        z.s.evaluate("location.hash = '#/rodina/kod'")
+        okno_a_spat(f"{j} záchranný kód")
+    z.fot(str(s.priecinok / "r-posledna.png"))
+    s.over(zle == [], "poznámky, nákup, rodina, nastavenia a okná: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r,
 )}
 ZOSTAVA = Path()
 

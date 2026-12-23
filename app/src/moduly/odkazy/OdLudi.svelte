@@ -126,9 +126,13 @@
   .riadok :global(> svg) {
     color: var(--text-2);
   }
+  .obsah.obsah {
+    flex-wrap: wrap;
+  }
   .text {
     display: grid;
-    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1 1 8rem;
     gap: 2px;
     min-width: 0;
   }
@@ -154,6 +158,7 @@
   }
   .karta {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-3);
     justify-items: start;
     padding: var(--m-4);
