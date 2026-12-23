@@ -59,22 +59,34 @@ export function zahodMiesto(): void {
   }
 }
 
+/** Zoznam, ktorý takto dlho nenarástol, už nenarastie. */
+const USTALENY = 700
+
 /** Posunie zoznamy na pôvodné miesto, len čo sú dosť dlhé. Keď človek začne posúvať sám, prestane. */
 export function obnovPosuny(): void {
-  let ostava = [...(predtym?.posuny ?? [])]
+  let ostava = (predtym?.posuny ?? []).map(([cesta, kam]) => ({ cesta, kam, vyska: -1, od: 0 }))
   if (ostava.length === 0) return
   const koniec = performance.now() + 5_000
   const zrus = () => (ostava = [])
   const UDALOSTI = ['pointerdown', 'wheel', 'touchstart', 'keydown']
   for (const u of UDALOSTI) addEventListener(u, zrus, { capture: true, passive: true, once: true })
   const krok = () => {
-    ostava = ostava.filter(([cesta, kam]) => {
-      const p = document.querySelector(cesta)
-      if (!p || p.scrollHeight - p.clientHeight < kam - 1) return true
-      p.scrollTop = kam
-      return Math.abs(p.scrollTop - kam) > 1
+    const teraz = performance.now()
+    ostava = ostava.filter((o) => {
+      const p = document.querySelector(o.cesta)
+      if (!p) return true
+      const najviac = p.scrollHeight - p.clientHeight
+      if (najviac < o.kam - 1) {
+        // Zoznam môže byť kratší než predtým: oznam o novej verzii mu dole pridával miesto. Vtedy patrí človek na koniec, nie na začiatok.
+        if (p.scrollHeight !== o.vyska) [o.vyska, o.od] = [p.scrollHeight, teraz]
+        if (najviac <= 0 || teraz - o.od < USTALENY) return true
+        p.scrollTop = najviac
+        return false
+      }
+      p.scrollTop = o.kam
+      return Math.abs(p.scrollTop - o.kam) > 1
     })
-    if (ostava.length > 0 && performance.now() < koniec) requestAnimationFrame(krok)
+    if (ostava.length > 0 && teraz < koniec) requestAnimationFrame(krok)
     else for (const u of UDALOSTI) removeEventListener(u, zrus, { capture: true })
   }
   krok()

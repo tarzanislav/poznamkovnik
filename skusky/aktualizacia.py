@@ -273,12 +273,17 @@ def skuska_j3(s) -> None:
     odloz(z, 5)
     z.s.wait_for_timeout(1_500)
     s.over(z.s.evaluate("!!window.__cas"), "krátky odchod stránku neobnoví")
+    z.s.evaluate("document.querySelector('.poznamky .posun').scrollTop = 1e6")
+    z.s.wait_for_timeout(300)
+    kde = z.s.evaluate(posun)
     nacitani = []
     z.s.on("load", lambda _: nacitani.append(1))
     odloz(z, 20)
     cakaj(lambda: z.s.evaluate("!window.__cas"), "stránka sa sama obnovila", 15)
     cakaj(lambda: len(z.poznamky()) == pocet, "zoznam po obnovení")
-    cakaj(lambda: abs(z.s.evaluate(posun) - kde) <= 2, f"zoznam je na tom istom mieste ({kde})")
+    # Oznam o novej verzii pridáva zoznamu dole miesto. Po obnovení nesvieti, takže kto bol celkom dole, je zase dole, nie na začiatku.
+    najviac = "(() => { const p = document.querySelector('.poznamky .posun'); return Math.round(p.scrollHeight - p.clientHeight) })()"
+    cakaj(lambda: abs(z.s.evaluate(posun) - min(kde, z.s.evaluate(najviac))) <= 2, f"zoznam je na tom istom mieste ({kde})")
     s.over(z.s.url == adresa and zosit.get_attribute("aria-pressed") == "true", "po dlhšom čase na pozadí sa použila sama; tá istá obrazovka, zošit aj miesto")
     z.s.wait_for_timeout(3_000)
     odloz(z, 20)
