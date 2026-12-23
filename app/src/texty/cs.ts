@@ -345,7 +345,8 @@ export const cs: Texty = {
     pridatZariadenie: 'Přidat moje zařízení',
     pridatZariadenieText: 'Na druhém zařízení otevři Poznámkovník, zvol „Už Poznámkovník používám“ a načti tento kód.',
     toto: 'toto zařízení',
-    videne: (kedy) => `naposledy ${kedy}`,
+    videneTyzden: 'aktivní v posledním týdnu',
+    videne: (den) => `naposledy aktivní v týdnu od ${den}`,
     odpojene: 'odpojené',
     odpojit: 'Odpojit zařízení',
     odpojitOtazka: (co) => `Odpojit ${co}?`,
@@ -414,6 +415,12 @@ export const cs: Texty = {
   },
 
   sync: {
+    aktualne: 'Aktuální',
+    overuje: 'Zjišťují se novinky…',
+    bezSignalu: (kedy) => `Bez signálu, stav z ${kedy}`,
+    stavZ: (kedy) => `Stav z ${kedy}`,
+    nestiahnute: 'Bez signálu, novinky se ještě nestáhly',
+    zoznamNeodisiel: 'Seznam ještě neodešel. Nech aplikaci chvíli otevřenou.',
     synchronizovane: 'Všechno odesláno',
     synchronizuje: 'Odesílá se…',
     offline: 'Bez internetu, všechno je v zařízení',

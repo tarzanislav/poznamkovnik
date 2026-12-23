@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import udaje from '../../obsah/nakup/slovnik.json'
 import { citajMnozstvo, navrhy, planPridania, poradieOddeleni, rozober, rozoberPolozku, spojDvojnikov, textMnozstva, zapamatajCaste, zorad } from '../src/moduly/nakupy/logika'
 import { oddeleniePodlaNazvu, ODDELENIA } from '../src/moduly/nakupy/slovnik'
+import { popisCerstvosti } from '../src/lib/sync'
 import { de } from '../src/texty/de'
 import { en } from '../src/texty/en'
 import { JAZYKY } from '../src/texty/jazyky'
@@ -209,5 +210,22 @@ describe('tá istá vec pridaná dvoma ľuďmi bez internetu', () => {
     const v = spojDvojnikov(veci)
     expect(v.polozky).toBe(veci)
     expect(v.dvojnici.size).toBe(0)
+  })
+})
+
+describe('čerstvosť zoznamu', () => {
+  const teraz = new Date(2026, 11, 23, 15, 0).getTime()
+  const ostatnyRaz = new Date(2026, 11, 23, 14, 32).getTime()
+  it('aktuálny je len overený stav; bez signálu povie, z kedy je', () => {
+    expect(popisCerstvosti({ aktualne: true, caka: [] }, 'z', 'synchronizovane', teraz, sk)).toEqual({ aktualne: true, ikona: 'odoslane', text: 'Aktuálne' })
+    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'offline', teraz, sk).text).toBe('Bez signálu, stav z 14:32')
+    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'pozastavene', teraz, sk).text).toBe('Stav z 14:32')
+    expect(popisCerstvosti({ aktualne: false, caka: [] }, 'z', 'offline', teraz, sk).text).toBe(sk.sync.nestiahnute)
+    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'synchronizuje', teraz, sk).text).toBe(sk.sync.overuje)
+  })
+  it('kto zoznam písal, vidí, že ešte neodišiel; cudzí zoznam ho netrápi', () => {
+    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: ['z'] }, 'z', 'offline', teraz, sk).neodisiel).toBe(sk.sync.zoznamNeodisiel)
+    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: ['iny'] }, 'z', 'offline', teraz, sk).neodisiel).toBeUndefined()
+    expect(popisCerstvosti({ aktualne: true, caka: ['z'] }, 'z', 'synchronizuje', teraz, sk)).toEqual({ aktualne: true, ikona: 'caka', text: sk.sync.synchronizuje })
   })
 })

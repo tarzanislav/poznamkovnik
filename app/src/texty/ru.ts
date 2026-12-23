@@ -349,7 +349,8 @@ export const ru: Texty = {
     pridatZariadenie: 'Добавить моё устройство',
     pridatZariadenieText: 'На другом устройстве открой Poznámkovník, выбери «Я уже пользуюсь Poznámkovník» и отсканируй этот код.',
     toto: 'это устройство',
-    videne: (kedy) => `последний раз: ${kedy}`,
+    videneTyzden: 'активно в последнюю неделю',
+    videne: (den) => `последняя активность: неделя с ${den}`,
     odpojene: 'отключено',
     odpojit: 'Отключить устройство',
     odpojitOtazka: (co) => `Отключить ${co}?`,
@@ -418,6 +419,12 @@ export const ru: Texty = {
   },
 
   sync: {
+    aktualne: 'Всё свежее',
+    overuje: 'Проверяем обновления…',
+    bezSignalu: (kedy) => `Нет связи, данные на ${kedy}`,
+    stavZ: (kedy) => `Данные на ${kedy}`,
+    nestiahnute: 'Нет связи, новое ещё не загружено',
+    zoznamNeodisiel: 'Список ещё не отправлен. Не закрывай приложение минутку.',
     synchronizovane: 'Всё отправлено',
     synchronizuje: 'Отправляется…',
     offline: 'Нет интернета, всё на устройстве',

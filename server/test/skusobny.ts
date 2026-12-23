@@ -7,8 +7,8 @@ import { novyMiniflare, zostavWorker } from './miniflare'
 import type { MoznostiServera, SkusobnyServer } from './skusobny-typy'
 
 const NASTAVENIA = {
-  PRILOHY: 'vypnute', APLIKACIA_MIN: '0.1.0', POVODY_NAVYSE: '', UCTY_MAX: '300', RIADKY_MAX: '80000', CITANIE_MAX: '4000000',
-  PRIESTORY_ADRESA_MAX: '20',
+  PRILOHY: 'vypnute', APLIKACIA_MIN: '0.1.0', POVODY_NAVYSE: '', UCTY_MAX: '300', VELKOST_MAX_MB: '4500', RIADKY_MAX: '80000', CITANIE_MAX: '4000000',
+  PRIESTORY_ADRESA_MAX: '20', CERSTVE_DNI: '7',
 }
 
 let zostava: Promise<string> | undefined

@@ -546,6 +546,7 @@ describe('párovanie a záchrana', () => {
     s.upravSpravu = (m, _p, komu) => (komu.kto === 'b' && m.typ === 'prijate' ? { ...m, stopa: null, vysledky: m.vysledky.map((v) => ({ dok: v.dok, kod: 'zmazany' as const })) } : m)
     for (const x of await pockaj(sukromny(b).poznamky.hlavicky.pripravene())) await pockaj(sukromny(b).poznamky.uprav(x.id, { farba: 2 }))
     const pred2 = await stav(b)
+    b.jadro.synchronizacia.odosli()
     await posun(30_000)
     expect(b.stavSync.stav).toBe('chyba')
     expect(b.udalost('podozrivy_server').length).toBeGreaterThan(0)

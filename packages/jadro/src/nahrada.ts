@@ -582,6 +582,9 @@ class ZoznamyNahrady implements Zoznamy {
     return this.#zmenJednu(zoznam, polozka, (x) => ({ ...x, ...polia<Polozka>(zmena) }))
   }
 
+  vObchode(): () => void {
+    return () => {}
+  }
   odskrtni(zoznam: Id, polozka: Id, odskrtnute: boolean): Promise<void> {
     return this.#zmenJednu(zoznam, polozka, (x) => ({
       ...x,
@@ -887,6 +890,9 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
         synchronizacia.nastav({ ...stav, stav: 'synchronizuje' })
         void p.pockaj(p.oneskorenie * 4).then(() => synchronizacia.nastav({ ...stav, stav: stav.stav === 'offline' ? 'offline' : 'synchronizovane', naposledy: p.teraz() }))
       },
+      odosli: () => {},
+      cerstvost: () => new Hodnota({ aktualne: true, caka: [] }, true),
+      dotiahni: async () => true,
       predPozadim: () => p.pockaj(),
       udalosti: (prijemca) => {
         p.udalosti.add(prijemca)

@@ -347,7 +347,8 @@ export const sk = {
     pridatZariadenie: 'Pridať moje zariadenie',
     pridatZariadenieText: 'Na druhom zariadení otvor Poznámkovník, zvoľ „Už Poznámkovník používam“ a nasnímaj tento kód.',
     toto: 'toto zariadenie',
-    videne: (kedy: string) => `naposledy ${kedy}`,
+    videneTyzden: 'aktívne v poslednom týždni',
+    videne: (den: string) => `naposledy aktívne v týždni od ${den}`,
     odpojene: 'odpojené',
     odpojit: 'Odpojiť zariadenie',
     odpojitOtazka: (co: string) => `Odpojiť ${co}?`,
@@ -416,6 +417,13 @@ export const sk = {
   },
 
   sync: {
+    /** Čerstvosť zoznamu (0006): nikdy netvrdí viac, než je overené. */
+    aktualne: 'Aktuálne',
+    overuje: 'Zisťujú sa novinky…',
+    bezSignalu: (kedy: string) => `Bez signálu, stav z ${kedy}`,
+    stavZ: (kedy: string) => `Stav z ${kedy}`,
+    nestiahnute: 'Bez signálu, novinky sa ešte nestiahli',
+    zoznamNeodisiel: 'Zoznam ešte neodišiel. Nechaj aplikáciu chvíľu otvorenú.',
     synchronizovane: 'Všetko odoslané',
     synchronizuje: 'Odosiela sa…',
     offline: 'Bez internetu, všetko je v zariadení',

@@ -16,6 +16,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
+  import Cerstvost from './Cerstvost.svelte'
   import { poradieOddeleni, spojDvojnikov, zorad, zoznamAkoText } from './logika'
   import OknoPoradia from './OknoPoradia.svelte'
   import OknoVeci from './OknoVeci.svelte'
@@ -142,6 +143,18 @@
     else oznamChybu()
   }
 
+  /** Zoznam sa ukáže hneď tak, ako je v zariadení; novinky sa dotiahnu popri tom a stav hore povie, či už sú. */
+  function doObchodu() {
+    void jadro().synchronizacia.dotiahni(vybrany!.priestor).catch(() => {})
+    chod('nakupy', vybrany!.id, 'obchod')
+  }
+
+  // Kým sa so zoznamom chodí po obchode a nikto iný sa naň nepozerá, odškrtnutia idú v spoločných dávkach.
+  $effect(() => {
+    if (!vObchode || !priestor || !idZoznamu) return
+    return priestor.zoznamy.vObchode(idZoznamu)
+  })
+
   const nastavTriedenie = (triedenie: Triedenie) => void skus(() => priestor!.zoznamy.hlavicky.uprav(vybrany!.id, { triedenie }))
 
   const menu = $derived.by((): readonly PolozkaMenu[] => {
@@ -195,6 +208,7 @@
         <div class="kde">
           <h1>{nazov(vybrany)}</h1>
           <p aria-live="polite" class="cisla">{txt().nakupy.ostava(ostava)}</p>
+          <Cerstvost zoznam={vybrany} vObchode />
         </div>
         <button class="tl hlavne" onclick={() => spat('nakupy', vybrany.id)}>{txt().nakupy.koniecNakupu}</button>
       </header>
@@ -235,11 +249,16 @@
 
         <div class="pridavanie siroke"><Pridavanie naPocitaci polozky={polozky.hodnota ?? []} {pridaj} /></div>
 
-        {#if (polozky.hodnota?.length ?? 0) > 0}
+        {#if polozky.nacitane}
           <div class="stav-zoznamu">
-            <p class="cisla" aria-live="polite">{txt().nakupy.ostava(ostava)}</p>
-            {#if ostava > 0}<button class="tl" onclick={() => chod('nakupy', vybrany.id, 'obchod')}><Ikona meno="nakupy" velkost={22} />{txt().nakupy.doObchodu}</button>{/if}
+            <div>
+              {#if (polozky.hodnota?.length ?? 0) > 0}<p class="cisla" aria-live="polite">{txt().nakupy.ostava(ostava)}</p>{/if}
+              <Cerstvost zoznam={vybrany} />
+            </div>
+            {#if ostava > 0}<button class="tl" onclick={doObchodu}><Ikona meno="nakupy" velkost={22} />{txt().nakupy.doObchodu}</button>{/if}
           </div>
+        {/if}
+        {#if (polozky.hodnota?.length ?? 0) > 0}
           {#if rozdelene.kupit.length > 0}<div class="harok">{@render skupiny()}</div>{/if}
           {#if rozdelene.kupene.length > 0 && vidno.kupitCele}
             <div class="kupene-hlava">
@@ -350,7 +369,7 @@
   .stav-zoznamu .tl {
     max-width: 100%;
   }
-  .stav-zoznamu p {
+  .stav-zoznamu .cisla {
     color: var(--text-2);
     font-weight: 550;
   }
@@ -398,7 +417,7 @@
     flex: 1 1 9rem;
     min-width: 0;
   }
-  .kde p {
+  .kde .cisla {
     color: var(--text-2);
     font-weight: 550;
   }

@@ -38,6 +38,7 @@ import { overZablokovanie, overZmazaniePriestoru } from '../sifrovanie/vyroky'
 import type { PrijateZaznamy, StavRodiny } from '../ucet/stav-rodiny'
 import type { RiadokDokumentu, RiadokPriestoru } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
+import { Planovac, type Trieda } from './planovac'
 import { novyNahrobok, type Prijimac } from './prijimac'
 import { type OtvorSoket, Spojenie } from './spojenie'
 
@@ -53,8 +54,10 @@ export interface OkolieSynchronizacie {
   readonly karta: Bajty
   readonly osvedcenie: Bajty
   teraz(): number
-  /** Smie sa otvoriť ďalšie spojenie? Vráti čas, odkedy áno (0002 §9). Povolené spojenie si zapíše. */
+  /** Smie sa otvoriť ďalšie spojenie? Vráti čas, odkedy áno (0002 §9). */
   smieSpojenie(): number | undefined
+  /** Server na spojení odpovedal, do stropu sa počíta. Pokus zo slabého signálu, ktorý nedošiel, nie. */
+  spojenieDoslo(): void
   /** Denný limit služby: žiadny priestor sa do `cas` nepripája, ani po reštarte (0002 §5). */
   odlozSpojenia(cas: number): void
   zmenaStavu(): void
@@ -74,8 +77,8 @@ export interface OkolieSynchronizacie {
 
 /** Pokusy o spojenie po neúspechu (0002 §5). */
 const ODSTUPY = [1, 2, 5, 15, 30, 60, 120, 300, 900].map((s) => s * 1000)
-const ZBER = 2000
-const ZBER_EDITORA = 15_000
+/** Kým sa človek na aplikáciu pozerá a niečo čaká, pokusy bez odpovede servera nie sú od seba ďalej. */
+const NAJVIAC_KED_CAKA = 30_000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
 /** Najskôr po akom čase sa server znova opýta, či už dokument z koša zmazal natrvalo. */
 const OVER_ZMAZANIE_PO = 86_400_000
@@ -151,8 +154,8 @@ export class SynchronizaciaPriestoru {
   readonly #overitZmazanie = new Set<IdHex>()
   readonly #overeneZmazanie = new Map<IdHex, number>()
 
-  /** Odkedy smie dokument odísť (zberný čas); čo tu nie je, ide hneď. */
-  readonly #splatne = new Map<IdHex, number>()
+  /** Čo tu nie je, ide hneď. */
+  readonly #planovac: Planovac
   #zaznam: CakajuciZaznam | undefined
   #vyrok: { readonly typ: 'zablokuj' | 'zmaz_priestor'; readonly vyrok: Bajty; readonly splnene: () => void; readonly zlyhalo: (e: unknown) => void; poslany: boolean } | undefined
   readonly #cakajuNaPokoj = new Set<() => void>()
@@ -162,7 +165,9 @@ export class SynchronizaciaPriestoru {
     readonly riadok: RiadokPriestoru,
     readonly prijimac: Prijimac,
     readonly rodina: StavRodiny | undefined,
-  ) {}
+  ) {
+    this.#planovac = new Planovac(riadok.druh)
+  }
 
   get id(): IdHex {
     return this.riadok.priestor
@@ -211,7 +216,10 @@ export class SynchronizaciaPriestoru {
 
   /** Používateľ alebo systém chce synchronizovať hneď (návrat do popredia, udalosť `online`). */
   teraz(): void {
-    this.#splatne.clear()
+    this.#planovac.uvolni()
+    this.#viditelna = true
+    const spala = this.#spi
+    this.#spi = false
     if (this.#spojenie !== undefined) {
       // Po prebudení telefónu môže byť spojenie mŕtve bez toho, aby to niekto oznámil. Otázka na nové
       // zmeny to do 10 s ukáže a zároveň doplní oznámenie, ktoré sa cestou stratilo.
@@ -221,10 +229,47 @@ export class SynchronizaciaPriestoru {
     }
     if (!this.#zapnuta) return
     this.#pokus = 0
+    // Spojenie zavrel odchod do pozadia, nie porucha; po návrate sa nečaká.
+    if (spala) return this.#pripoj()
     // Žiadosť sa nestratí: keď je od posledného pokusu primálo času, spojenie sa otvorí hneď, ako ubehne.
     const skor = this.#poslednyPokus + NAJMENSI_ODSTUP_RUCNE - this.o.teraz()
     if (skor <= 0) this.#pripoj()
     else if (this.#dalsiPokus === undefined || this.#dalsiPokus > this.o.teraz() + skor) this.#pripojO(skor)
+  }
+
+  /** Pozerá sa človek na aplikáciu? */
+  #viditelna = true
+  /** Aplikácia je v pozadí a spojenie je zámerne zavreté. */
+  #spi = false
+
+  odisielDoPozadia(): void {
+    this.#viditelna = false
+  }
+
+  /**
+   * Zavrie spojenie, kým sa človek nevráti (`teraz`) alebo kým nepribudne zmena. Prítomnosť na serveri potom
+   * znamená, že sa niekto naozaj pozerá, a po návrate sa nečaká na odpoveď mŕtveho spojenia.
+   */
+  uspi(): void {
+    if (this.#spi) return
+    this.#spi = true
+    clearTimeout(this.#casovac)
+    this.#dalsiPokus = undefined
+    this.#spojenie?.zavri()
+  }
+
+  /** Kedy bol rad naposledy overene celý prečítaný; `aktualne`: platí to aj teraz. */
+  get cerstvost(): { readonly aktualne: boolean; readonly k: number | undefined } {
+    const aktualne = this.#vitaj && !this.#citanieCaka() && this.#mojeOkruhy().every((o) => this.#docitane.has(o))
+    return { aktualne, k: aktualne ? this.o.teraz() : this.riadok.docitaneK }
+  }
+
+  /** Zapíše čas do riadku priestoru, aby sa po štarte bez signálu dalo povedať, z kedy zoznam je. */
+  async #zapisCerstvost(hned: boolean): Promise<void> {
+    const cas = this.o.teraz()
+    if (!hned && cas - (this.riadok.docitaneK ?? 0) < 60_000) return
+    this.riadok.docitaneK = cas
+    await this.#ulozRiadok().catch(() => {})
   }
 
   /** Kedy sa na otvorenom spojení naposledy výslovne pýtalo na nové zmeny. */
@@ -261,27 +306,27 @@ export class SynchronizaciaPriestoru {
   }
 
   /** V dokumente pribudla miestna zmena. */
-  spinavy(dok: IdHex, zEditora: boolean): void {
-    const po = this.o.teraz() + (zEditora ? ZBER_EDITORA : ZBER)
-    const je = this.#splatne.get(dok)
-    if (je === undefined || po < je) this.#splatne.set(dok, po)
+  spinavy(dok: IdHex, t: Trieda): void {
+    this.#planovac.zmena(dok, t, this.o.teraz())
     this.#prepocitajStav()
     if (this.#vitaj) this.#budik()
+    else if (this.#spi) {
+      this.#spi = false
+      if (this.#zapnuta) this.#pripoj()
+    }
   }
 
   /** Dokument sa má odoslať bez čakania (zatvorenie poznámky, odchod do pozadia). */
   hned(dok?: IdHex): void {
-    if (dok === undefined) this.#splatne.clear()
-    else this.#splatne.delete(dok)
+    this.#planovac.uvolni(dok)
     if (this.#vitaj) this.#naplanujKrok()
   }
 
   #zberny: ReturnType<typeof setTimeout> | undefined
   #budik(): void {
-    let najskor = Infinity
-    for (const cas of this.#splatne.values()) najskor = Math.min(najskor, cas)
+    const kedy = this.#planovac.kedy()
     clearTimeout(this.#zberny)
-    if (najskor !== Infinity) this.#zberny = setTimeout(() => this.#naplanujKrok(), Math.max(0, najskor - this.o.teraz()))
+    if (kedy !== undefined) this.#zberny = setTimeout(() => this.#naplanujKrok(), Math.max(0, kedy - this.o.teraz()))
   }
 
   /** Splní sa, keď je všetko odoslané a prečítané, alebo keď sa to teraz nedá. */
@@ -325,6 +370,7 @@ export class SynchronizaciaPriestoru {
       return
     }
     this.#spojenie = s
+    this.#odpovedal = false
     // Úloha predošlého spojenia môže ešte čakať na úložisko a až potom zapísať, že rad dočítala. Stav sa
     // preto nuluje v rade: za všetkým, čo robí staré spojenie, a pred prvou správou nového.
     void this.#rad.spusti(() => (this.#spojenie === s ? this.#vynulujSpojenie() : undefined))
@@ -369,7 +415,9 @@ export class SynchronizaciaPriestoru {
   #koniec(s: Spojenie): void {
     if (this.#spojenie !== s) return
     this.#spojenie = undefined
+    if (this.cerstvost.aktualne) void this.#zapisCerstvost(true)
     this.#vitaj = false
+    this.#planovac.pritomni = undefined
     clearTimeout(this.#zberny)
     clearTimeout(this.#overovac)
     this.#zrusCakajuce(new Chyba('offline'))
@@ -385,9 +433,14 @@ export class SynchronizaciaPriestoru {
     this.#vyrok = undefined
   }
 
+  /** Odpovedal server na poslednom spojení? */
+  #odpovedal = false
+
   #naplanujPokus(): void {
-    if (!this.#zapnuta) return
-    const zaklad = ODSTUPY[Math.min(this.#pokus++, ODSTUPY.length - 1)]!
+    if (!this.#zapnuta || this.#spi) return
+    const odstupy = ODSTUPY[Math.min(this.#pokus++, ODSTUPY.length - 1)]!
+    // Pokus, ktorý na server nedošiel, nič nestojí; v obchode so slabým signálom sa preto skúša častejšie.
+    const zaklad = this.#viditelna && !this.#odpovedal && !this.#planovac.prazdny ? Math.min(odstupy, NAJVIAC_KED_CAKA) : odstupy
     const odstup = zaklad * (0.8 + 0.4 * nahodnyZlomok())
     this.#pripojO(odstup)
   }
@@ -404,7 +457,7 @@ export class SynchronizaciaPriestoru {
     if (this.#chyba || this.#epochaPozadu() || this.#odmietnute.size > 0) this.#nastavStav('chyba')
     else if (this.#posielatOd > this.#casServera() && this.#stav === 'pozastavene') return
     else if (!this.#niecoVLete() && this.#citanieCaka()) this.#nastavStav('pozastavene')
-    else this.#nastavStav(this.#niecoVLete() || this.#splatne.size > 0 || this.#docitane.size < this.#mojeOkruhy().length ? 'synchronizuje' : 'synchronizovane')
+    else this.#nastavStav(this.#niecoVLete() || !this.#planovac.prazdny || this.#docitane.size < this.#mojeOkruhy().length ? 'synchronizuje' : 'synchronizovane')
   }
 
   #niecoVLete(): boolean {
@@ -428,6 +481,8 @@ export class SynchronizaciaPriestoru {
   async #sprava(s: Spojenie, m: SpravaServera): Promise<void> {
     switch (m.typ) {
       case 'vyzva':
+        this.#odpovedal = true
+        this.o.spojenieDoslo()
         this.#posunHodin = m.cas_servera - this.o.teraz()
         if (m.protokol_min > VERZIA_PROTOKOLU || VERZIA_PROTOKOLU > m.protokol_max) {
           this.#staraVerzia(s)
@@ -465,6 +520,9 @@ export class SynchronizaciaPriestoru {
         break
       case 'kluce':
         await this.#kluce(m)
+        break
+      case 'pritomni':
+        this.#planovac.pritomni = { moje: m.moje, ini: m.ini }
         break
       case 'nove_zariadenie':
         this.o.noveZariadenie(m.zariadenie)
@@ -559,7 +617,7 @@ export class SynchronizaciaPriestoru {
       t.uloz('priestory', this.riadok)
     })
     this.#docitane.clear()
-    this.#splatne.clear()
+    this.#planovac.uvolni()
   }
 
   #ulozRiadok(): Promise<void> {
@@ -972,6 +1030,7 @@ export class SynchronizaciaPriestoru {
     }
     if (!m.koniec || otazka !== this.#otazka || this.#docitane.has(m.okruh)) return
     this.#docitane.add(m.okruh)
+    if (this.cerstvost.aktualne) await this.#zapisCerstvost(false)
     await this.prijimac.poDocitani(m.okruh)
     this.#poLehoteVKosi(m.okruh)
     const overit = [...this.#hovoriZmazane]
@@ -1111,7 +1170,7 @@ export class SynchronizaciaPriestoru {
     }
 
     if (this.#vLete !== undefined) return
-    const cas = this.o.teraz()
+    this.#planovac.uvolniSplatne(this.o.teraz())
     if (!this.#chyba && this.#posielatOd <= this.#casServera()) {
       for (const okruh of this.#mojeOkruhy()) {
         const stavKluca = this.#stavKluca(okruh)
@@ -1133,13 +1192,12 @@ export class SynchronizaciaPriestoru {
     if (!this.#niecoVLete()) s.odpovedala()
     // Spojenie sa dostalo až do pokoja; pri trvalej chybe spracovania by sa inak pripájalo každú sekundu.
     if (!this.#chyba) this.#pokus = 0
-    // Čo už malo odísť a neodišlo, sa teraz poslať nedá alebo netreba (zmena odišla v dávke, ktorá sa
-    // práve pripravovala). Keby tu ostalo, budík by zvonil dookola.
-    for (const [dok, od] of [...this.#splatne]) {
+    // Čo netreba poslať (zmena odišla v dávke, ktorá sa práve pripravovala), nemá na čo čakať.
+    for (const dok of [...this.#planovac.cakajuce()]) {
       const r = this.o.spravca.riadok(this.id, dok)
-      if (od <= cas || r === undefined || (!r.spinavy && r.overNahrobok !== true && r.hned_caka !== true)) this.#splatne.delete(dok)
+      if (r === undefined || (!r.spinavy && r.overNahrobok !== true && r.hned_caka !== true)) this.#planovac.uvolni(dok)
     }
-    if (this.#splatne.size > 0) this.#budik()
+    if (!this.#planovac.prazdny) this.#budik()
     else if (!this.#citanieCaka()) this.#naposledy = this.o.teraz()
     this.#prepocitajStav()
     this.o.zmenaStavu()
@@ -1153,12 +1211,11 @@ export class SynchronizaciaPriestoru {
 
   /** Dokumenty, ktoré majú čo poslať. */
   #naOdoslanie(okruh: CisloOkruhu): RiadokDokumentu[] {
-    const cas = this.o.teraz()
     return [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])].filter((r) => {
       if (r.okruh !== okruh || this.#blokovane.has(r.dok)) return false
       if (r.zmazaneTrvalo) return r.hned_caka === true
       if (!r.spinavy && r.overNahrobok !== true && !this.#overitZmazanie.has(r.dok)) return false
-      return (this.#splatne.get(r.dok) ?? 0) <= cas
+      return !this.#planovac.caka(r.dok)
     })
   }
 
@@ -1182,7 +1239,7 @@ export class SynchronizaciaPriestoru {
     await this.o.spravca.vyprazdni()
     for (const r of this.#naOdoslanie(okruh)) {
       if (polozky.length >= LIMITY.obalokVSprave) break
-      this.#splatne.delete(r.dok)
+      this.#planovac.uvolni(r.dok)
       if (r.zmazaneTrvalo) {
         if (!pridaj({ dok: r.dok, nahrobok: 3, bajty: zabalDo(r.dok, 3, kodujNahrobok({ zmazane: this.o.teraz(), prilohy: [] }), true) })) break
         continue

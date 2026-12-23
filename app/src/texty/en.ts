@@ -347,7 +347,8 @@ export const en: Texty = {
     pridatZariadenie: 'Add my device',
     pridatZariadenieText: 'On your other device, open Poznámkovník, choose “I already use Poznámkovník” and scan this code.',
     toto: 'this device',
-    videne: (kedy) => `last seen ${kedy}`,
+    videneTyzden: 'active in the last week',
+    videne: (den) => `last active in the week of ${den}`,
     odpojene: 'disconnected',
     odpojit: 'Disconnect device',
     odpojitOtazka: (co) => `Disconnect ${co}?`,
@@ -416,6 +417,12 @@ export const en: Texty = {
   },
 
   sync: {
+    aktualne: 'Up to date',
+    overuje: 'Checking for changes…',
+    bezSignalu: (kedy) => `No signal, as of ${kedy}`,
+    stavZ: (kedy) => `As of ${kedy}`,
+    nestiahnute: 'No signal, changes not downloaded yet',
+    zoznamNeodisiel: 'The list hasn’t been sent yet. Keep the app open for a moment.',
     synchronizovane: 'Everything sent',
     synchronizuje: 'Sending…',
     offline: 'No internet, everything is on this device',
