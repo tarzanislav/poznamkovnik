@@ -1419,6 +1419,8 @@ export class SynchronizaciaPriestoru {
       }
       const cast = r.spinavy
         ? await this.o.spravca.pouzi({ priestor: this.id, dok: r.dok, okruh, druh: r.druh }, (d) => {
+            // Čo stojí na chýbajúcom základe, odíde, až keď ho server pošle znova; dovtedy to nie je odoslané.
+            if (d.neuplny) return undefined
             const od = zBajtov(r.odoslane)
             if (pokryva(od, d.verzia())) {
               r.spinavy = false

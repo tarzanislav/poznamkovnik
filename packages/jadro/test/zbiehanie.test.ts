@@ -218,7 +218,9 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
         // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
         if (mrtve.has(jadro)) return
         // Záznam mohlo medzitým zmazať iné zariadenie; človek by uvidel hlášku a nič by sa nestalo.
-        if (e instanceof Chyba && (e.kod === 'nenajdene' || (zleUlozisko && e.kod === 'plne'))) return
+        // Len pri zlyhávajúcom úložisku: `plne` je neuložená zmena, `offline` dokument, ktorého základ sa neuložil
+        // a treba ho stiahnuť znova. Že sa potom naozaj stiahne, overí porovnanie na konci.
+        if (e instanceof Chyba && (e.kod === 'nenajdene' || (zleUlozisko && (e.kod === 'plne' || e.kod === 'offline')))) return
         chyby.push(e)
       })
       .finally(() => bezia.delete(beziaca))
@@ -281,7 +283,11 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
     expect(x.jadro.zlozkaSukromneho!.prijimac.odlozenych('poskodena')).toBe(0)
   }
   // Všetko prišlo, tak ani jedno zariadenie nesmie tvrdiť, že ešte niečo chýba (0008). Text, ktorý sa nezmestil do
-  // zariadenia, sa ukladá znova každých 30 s, preto najneskôr do minúty.
+  // zariadenia, sa ukladá znova každých 30 s, preto najneskôr do minúty. Zlá sieť vyššie prehadzovala aj poradie na
+  // jednom spojení, čo skutočné nikdy neurobí; o predzvestiach preto rozhoduje stav po novom prihlásení.
+  for (const x of z) s.pretrhni(x.meno)
+  for (const x of z) x.jadro.synchronizacia.teraz()
+  await posun(5000)
   for (const x of z) await kym(() => x.jadro.synchronizacia.predzvesti.hodnota().length === 0, () => `prázdne predzvesti v zariadení ${x.meno}: ${JSON.stringify(x.jadro.synchronizacia.predzvesti.hodnota())}`)
   let overene = 0
   for (const [kluc, x] of m.pridane) {

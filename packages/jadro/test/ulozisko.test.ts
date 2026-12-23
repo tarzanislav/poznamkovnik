@@ -472,6 +472,46 @@ describe('miestne úložisko', () => {
     expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe('dôležité')
   })
 
+  test('U19 prijatá poznámka sa neuložila, ale úprava na nej postavená áno: poznámka je do nového stiahnutia nedostupná, nie prázdna, a nič sa nestratí', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const { db } = b.jadro.spravca
+    const povodny = db.zapis.bind(db)
+    // Uloženie prvých prijatých zmien sa zdrží a potom zlyhá; miestne zápisy medzitým prejdú.
+    let zlyhaj = (): void => {}
+    const brana = new Promise<void>((x) => (zlyhaj = x))
+    let prvy = true
+    db.zapis = (async (obchody: readonly Obchod[], f: never) => {
+      if (prvy && obchody.includes('odlozene') && obchody.includes('zmeny')) {
+        prvy = false
+        await brana
+        throw chybaUloziska(new DOMException('plno', 'QuotaExceededError'))
+      }
+      return povodny(obchody, f)
+    }) as typeof db.zapis
+    const p = await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'recept', text: 'pôvodné' }))
+    a.jadro.synchronizacia.odosli()
+    const { poznamky } = b.jadro.sukromny!
+    await kym(() => poznamky.hlavicky.hodnota().some((x) => x.id === p.id), 'poznámka na obrazovke')
+    await pockaj(poznamky.dopln(p.id, 'doplnené', 'koniec'))
+    // Zariadenie potom nemá sieť, takže chýbajúci základ si hneď stiahnuť nemôže.
+    b.vypniSiet()
+    zlyhaj()
+    await posun(2000)
+    await expect(pockaj(poznamky.otvor(p.id))).rejects.toMatchObject({ kod: 'offline' })
+    await expect(pockaj(poznamky.uprav(p.id, { nazov: 'iné' }))).rejects.toMatchObject({ kod: 'offline' })
+    await b.restart()
+    await expect(pockaj(b.jadro.sukromny!.poznamky.otvor(p.id))).rejects.toMatchObject({ kod: 'offline' })
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) expect(await pockaj(z.jadro.sukromny!.poznamky.text(p.id)), z.meno).toBe('pôvodné\ndoplnené')
+    const o = await pockaj(b.jadro.sukromny!.poznamky.otvor(p.id))
+    pis(o, '!')
+    await pockaj(o.zatvor())
+    await zosynchronizovane(a, b)
+    expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe('pôvodné\ndoplnené!')
+    expect(s.priestor(b.jadro.sukromny!.kontext.id).rady[0].length).toBeGreaterThan(0)
+  })
+
   test('U8 druhé okno nad tou istou databázou', async () => {
     const s = new ServerVPamati()
     s.offline.add('A')
