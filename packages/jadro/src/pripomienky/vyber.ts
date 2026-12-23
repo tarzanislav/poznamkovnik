@@ -85,7 +85,7 @@ function pocetDoHranice(vsetky: readonly Upozornenie[], dnes: number): number {
 }
 
 /** Moje veci, na ktoré sa má upozorniť aj po čase `od`. */
-function ozvuSaPo(zaznamy: ZaznamyPlanu, ja: IdClena, od: Cas): readonly Id[] {
+export function ozvuSaPo(zaznamy: ZaznamyPlanu, ja: IdClena, od: Cas): readonly Id[] {
   const pripomienka = (p: Pripomienka): boolean => {
     if (p.stav === 'hotova' || p.stav === 'zrusena') return false
     const posledne = casTerminu(p.termin) - (p.predstihy.length === 0 ? 0 : Math.min(...p.predstihy)) * MINUTA

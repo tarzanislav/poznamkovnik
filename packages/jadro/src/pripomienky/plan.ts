@@ -108,6 +108,18 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
 /** Pridelené mne, moje bez „Komu“ a spoločné bez „Komu“ (0009 A2). */
 export const jePreMna = (z: Pripomienka | Termin, ja: string): boolean => z.zmazane === undefined && (z.komu === undefined || z.komu === ja)
 
+/** Neskoršie opakovania tej istej veci, ktoré po odozve na toto upozornenie už netreba. */
+export function zrusiOdozva(u: Upozornenie): readonly string[] {
+  return u.kluce.flatMap((k) => {
+    const [id = '', vyskyt = '', krok = ''] = k.split('|')
+    const p = u.polozky.find((x) => x.zaznam.id === id)
+    if (p === undefined) return []
+    if (!('termin' in p.zaznam)) return krok === String(predstihTerminu(p.zaznam.kategoria)) ? [kluc(id, vyskyt, 'znova')] : []
+    const stupnuje = p.zaznam.stupnovanie === 'bezne' && Number(krok) <= Math.min(...p.zaznam.predstihy, ...(p.zaznam.predstihy.length === 0 ? [0] : []))
+    return stupnuje ? STUPNE.map(([x]) => kluc(id, vyskyt, x)) : []
+  })
+}
+
 /** V súhrne je každý záznam raz, s posledným výskytom. */
 function pridaj(s: Skupina, k: Krok): void {
   s.polozky.set(k.polozka.zaznam.id, k.polozka)
@@ -153,7 +165,7 @@ function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: N
   }
 }
 
-const menoVyskytu = ({ datum, cas }: MiestnyTermin): string => (cas === undefined ? datum : `${datum}T${cas}`)
+export const menoVyskytu = ({ datum, cas }: MiestnyTermin): string => (cas === undefined ? datum : `${datum}T${cas}`)
 
 /**
  * Čo malo zaznieť skôr, než záznam vznikol, nie je zmeškané. Predstih, ktorý prešiel pred poslednou úpravou veci, čo

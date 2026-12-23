@@ -388,7 +388,7 @@ describe('upozornenia do zavretej aplikácie', () => {
     await pridaj(sukromny(a), 'x', ZACIATOK + 5 * HODINA)
     await posun(5000)
     // Iná verzia: počíta iné Id, akoby rátala s údajom, ktorý druhá nepozná.
-    ;(b.jadro.upozornenia.dorucovanie.o as { kluc: Uint8Array }).kluc = new Uint8Array(32)
+    ;(b.jadro.upozornenia.server.o as { kluc: Uint8Array }).kluc = new Uint8Array(32)
     const pred = sprav(s)
     await posun(2 * HODINA, 1000)
     expect(sprav(s) - pred).toBeLessThanOrEqual(4)

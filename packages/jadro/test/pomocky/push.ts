@@ -9,6 +9,7 @@ export const texty = (jazyk: string): TextyUpozorneni => ({
   upozornenie: (u, { skryty }) => ({ nadpis: skryty ? `skryté ${jazyk}` : u.polozky.map((p) => p.zaznam.nazov).join(' + '), text: `${u.druh} ${u.polozky.map((p) => `${p.vyskyt.datum} ${p.vyskyt.cas ?? ''}`.trim()).join(', ')}` }),
   vyzva: { nadpis: 'Poznámkovník', text: `výzva ${jazyk}` },
   zmeskane: `zmeškané ${jazyk}`,
+  telefon: { kanal: `kanál ${jazyk}`, odlozit: 'o hodinu', zmeskaneNadpis: 'zmeškané', zmeskaneText: 'otvor' },
 })
 
 export class SkusobnyPush {
