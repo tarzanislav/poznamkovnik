@@ -37,7 +37,8 @@ export interface Kam {
 interface CakajuciZapis {
   readonly dok: Dok
   readonly bajty: Uint8Array
-  readonly zEditora: boolean
+  /** Účel zápisu; pri zmene z editora `EDITOR`. */
+  readonly ucel: string
   readonly splnene: () => void
   readonly zlyhalo: (e: unknown) => void
 }
@@ -92,9 +93,12 @@ export interface OdberatelZmien {
   zmena(dok: Dok): void
   /** Zmenil sa riadok dokumentu (projekcia, zmazanie). */
   riadok(riadok: RiadokDokumentu): void
-  /** Sú tu zmeny, ktoré treba odoslať. */
-  spinavy(riadok: RiadokDokumentu, zEditora: boolean): void
+  /** Sú tu zmeny, ktoré treba odoslať; `ucely` hovoria, čo sa v nich dialo. */
+  spinavy(riadok: RiadokDokumentu, ucely: ReadonlySet<string>): void
 }
+
+/** Účel zmeny, ktorú do dokumentu zapísal editor. */
+export const EDITOR = 'editor'
 
 const kluc = (priestor: IdHex, dok: IdHex): string => `${priestor}|${dok}`
 
@@ -197,7 +201,7 @@ export class SpravcaDokumentov {
       // Kópia: pamäť WASM sa pri raste presúva.
       const b = Uint8Array.from(bajty)
       if (d.zachytene !== undefined) d.zachytene.push(b)
-      else void this.#zarad(d, b, true).catch(() => {})
+      else void this.#zarad(d, b, EDITOR).catch(() => {})
     })
   }
 
@@ -270,7 +274,7 @@ export class SpravcaDokumentov {
         }
         throw chyba.e
       }
-      ulozene = Promise.all(zachytene.map((b) => this.#zarad(d, b, false)))
+      ulozene = Promise.all(zachytene.map((b) => this.#zarad(d, b, ucel)))
       // Chybu uloženia oznamuje `await` nižšie; tu len nesmie ostať neodchytená.
       ulozene.catch(() => {})
       if (chyba !== undefined) throw chyba.e
@@ -282,14 +286,14 @@ export class SpravcaDokumentov {
   }
 
   /** Zaradí miestnu zmenu na uloženie. */
-  #zarad(d: Dok, bajty: Uint8Array, zEditora: boolean): Promise<void> {
-    const vloz = (b: Uint8Array, editor: boolean): Promise<void> =>
+  #zarad(d: Dok, bajty: Uint8Array, ucelZmeny: string): Promise<void> {
+    const vloz = (b: Uint8Array, ucel: string): Promise<void> =>
       new Promise((splnene, zlyhalo) => {
         d.zapisujeSa++
-        this.#cakajuce.push({ dok: d, bajty: b, zEditora: editor, splnene, zlyhalo })
+        this.#cakajuce.push({ dok: d, bajty: b, ucel, splnene, zlyhalo })
       })
-    for (const b of d.neulozene.splice(0)) vloz(b, true).catch(() => {})
-    const v = vloz(bajty, zEditora)
+    for (const b of d.neulozene.splice(0)) vloz(b, EDITOR).catch(() => {})
+    const v = vloz(bajty, ucelZmeny)
     d.riadok.spinavy = true
     this.odberatel.zmena(d)
     this.#zapisuje ??= Promise.resolve().then(() => this.#zapisujDavky())
@@ -310,7 +314,7 @@ export class SpravcaDokumentov {
       if (b === undefined) return
       if (d.riadok.zmazaneTrvalo) throw new Chyba('nenajdene')
       // Ostatné neuložené zmeny pridá `#zarad` do tej istej transakcie.
-      await this.#zarad(d, b, true)
+      await this.#zarad(d, b, EDITOR)
     }
   }
 
@@ -345,7 +349,7 @@ export class SpravcaDokumentov {
         x.splnene()
       }
       for (const d of doky) {
-        this.odberatel.spinavy(d.riadok, davka.every((x) => x.dok !== d || x.zEditora))
+        this.odberatel.spinavy(d.riadok, new Set(davka.filter((x) => x.dok === d).map((x) => x.ucel)))
         if (d.riadkov >= SNIMKA_PO) void this.zhusti(d).catch(() => {})
       }
     }
@@ -358,7 +362,7 @@ export class SpravcaDokumentov {
     this.#cakajuce = this.#cakajuce.filter((x) => !doky.has(x.dok))
     for (const d of doky) {
       const zmeny = vsetky.filter((x) => x.dok === d)
-      if (d.editor || zmeny.some((x) => x.zEditora)) {
+      if (d.editor || zmeny.some((x) => x.ucel === EDITOR)) {
         // Rozpísanú poznámku nezahodíme ani po zatvorení editora: ostane v pamäti a uloženie sa skúsi znova.
         d.neulozene.push(...zmeny.map((x) => x.bajty))
       } else {

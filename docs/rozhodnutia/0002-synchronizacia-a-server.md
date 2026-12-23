@@ -88,7 +88,7 @@ Okrem zmien posiela klient aj náhrobky odvodené zo stavu dokumentu (0001 §8, 
 
 Platné obálky sa uložia vždy; odmietnutá je len konkrétna obálka (`zmazany`, `epocha`, `bez_prava`, `plny`, `preplnene`, `nespravne`). Po `epocha` a `preplnene` príde hneď za `prijate` aj `chyba` s podrobnosťou. Jedna správa má najviac 100 obálok; ak by prekročila limit za minútu, server ju odmietne celú (`pomalsie`) a klient ju pošle znova bez zmeny. Po `prijate` jadro uloží `odoslane` = verzia v čase exportu a zruší `spinavy`, ak medzitým nič nepribudlo. Ostatným spojeniam s právom na okruh server pošle `nove { okruh, od, stopa } + obálky`.
 
-**Zberný čas** (O8): otvorená poznámka 15 s (alebo zatvorenie poznámky); všetko ostatné 2 s; pri odchode do pozadia hneď.
+**Kedy zmena odíde** určuje 0006: zoznamy a správa rodiny do 1,5 s, poznámky po 5 až 45 s podľa toho, kto je práve pripojený; pri zatvorení, odchode do pozadia a návrate siete ide všetko. Počet pripojených posiela server správou `pritomni { moje, ini }` po prihlásení a pri každej zmene; nič pritom nezapisuje. Klient, ktorý ju nepozná, ju ignoruje; klient, ktorý ju nedostal, predpokladá, že niekto pripojený je.
 
 Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvakrát stojí riadok navyše, Loro ju druhý raz ignoruje. Bez `prijate` do 10 s (a pri veľkej dávke o 1 s dlhšie na každých 20 kB) klient spojenie zavrie a po novom spojení pošle znova, čo je stále špinavé. Zmeny dokumentu, ktoré sa nezmestia do jednej obálky (napr. pri obnove zdola), klient rozdelí na viac obálok v príčinnom poradí.
 
@@ -155,6 +155,9 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Aplikácia nikdy nečaká na server.
 - Pokusy o spojenie: 1, 2, 5, 15, 30, 60 s, potom 2, 5 a **15 minút** (±20 %); okamžite pri udalosti `online` a pri návrate do popredia (najviac raz za 10 s). Pri `preplnene { skus_po }` klient čaká do `skus_po` plus náhodných 0–30 minút (O8).
 - Návrat do popredia a udalosť `online` overia aj **otvorené** spojenie: klient pošle `daj` od svojho kurzora (najviac raz za 10 s, server nič nezapíše). Mŕtve spojenie sa tak pozná do 10 s, nie až po ďalšom `ping`.
+- **Pozadie (0006):** po odchode do pozadia a odoslaní klient spojenie zavrie, telefón hneď, počítač po 5 minútach. Návrat alebo nová zmena otvorí nové bez čakania.
+- **Strop spojení** (§9) počíta len spojenia, na ktorých server odpovedal. Kým sa človek na aplikáciu pozerá, niečo čaká a server neodpovedá, odstup pokusov je najviac 30 s.
+- **Čerstvosť** (`synchronizacia.cerstvost`): „aktuálne“ platí, len kým trvá spojenie a rad je overene celý prečítaný. Čas posledného takého stavu sa ukladá v riadku priestoru, aby sa bez signálu dalo povedať, z kedy zoznam je.
 - **`synchronizovane` smie zariadenie hlásiť len po odpovedi na najnovšiu otázku** `daj`, ktorú poslalo na tomto spojení. Úloha predošlého spojenia, ktorá ešte čaká na úložisko, stav nového spojenia nemení. Spojenie, na ktorom 15 minút nik nežiadal overenie, sa overí samo jedným `daj`.
 - **Jeden odmietnutý dokument nezastaví ostatné.** Dokument, ktorý server odmieta kódom `zmazany` bez dôkazu, sa na tom spojení neposiela, stav je `chyba` a ostatné idú ďalej; skúsi sa znova pri ďalšom overení radu.
 - **`preplnene` na `daj`, `daj_kluce` alebo `daj_clenstvo`** znamená, že podiel čítania minul len tento priestor. Klient odloží len čítanie (do `skus_po` a náhodných 0 až 30 minút), spojenie nechá, ďalej posiela a použije aj nové `nove`; kurzor počká na doplnenie medzery. Stav je `pozastavene`. Ostatných priestorov sa to netýka.

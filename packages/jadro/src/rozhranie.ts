@@ -352,6 +352,11 @@ export interface Zoznamy {
   pridajPolozky(zoznam: Id, polozky: readonly NovaPolozka[], zdroj?: string): Promise<Vratitelne>;
   upravPolozku(zoznam: Id, polozka: Id, zmena: ZmenaPolozky): Promise<void>;
   odskrtni(zoznam: Id, polozka: Id, odskrtnute: boolean): Promise<void>;
+  /**
+   * Človek so zoznamom práve chodí po obchode. Kým sa naň nikto iný nepozerá, odškrtnutia sa zbierajú do
+   * spoločných dávok. Vrátená funkcia režim ukončí a všetko odošle.
+   */
+  vObchode(zoznam: Id): Zrus;
   /** `beriem = false` zruší. */
   beriem(zoznam: Id, polozka: Id, beriem: boolean): Promise<void>;
   /** Presunie položku pred `pred`; bez `pred` na koniec. */
@@ -924,12 +929,34 @@ export type UdalostJadra =
    */
   | { readonly druh: 'priestor_zmazany'; readonly priestor: IdPriestoru };
 
+export interface Cerstvost {
+  /** Rad je overene celý prečítaný a spojenie trvá. */
+  readonly aktualne: boolean;
+  /** Keď aktuálne nie je: z kedy je to, čo v zariadení je. Chýba, ak sa ešte nikdy nedočítalo. */
+  readonly k?: Cas;
+  /** Dokumenty (poznámky, zoznamy) so zmenou, ktorá ešte neodišla. */
+  readonly caka: readonly Id[];
+}
+
 export interface Synchronizacia {
   readonly stav: Sledovane<StavSynchronizacie>;
   /** Skúsi sa pripojiť a odoslať hneď (návrat do popredia, tlačidlo). */
   teraz(): void;
-  /** Volá obal pred odchodom do pozadia; splní sa po zápise a pokuse o odoslanie (najviac 3 s). */
-  predPozadim(): Promise<void>;
+  /** Odošle, čo čaká na spoločnú dávku (okno na počítači stratilo zameranie). Nič nové neoveruje. */
+  odosli(): void;
+  /** Či zariadenie z priestoru naozaj má všetko, čo je na serveri. Obrazovka nesmie tvrdiť viac než toto. */
+  cerstvost(priestor: IdPriestoru): Sledovane<Cerstvost>;
+  /**
+   * „Ísť nakupovať“: dotiahne novinky. Splní sa `true`, len čo je priestor overene aktuálny, inak `false`
+   * najneskôr po `najviac` ms (predvolene 2 s); dovtedy sa ukazuje uložený stav.
+   */
+  dotiahni(priestor: IdPriestoru, najviac?: number): Promise<boolean>;
+  /**
+   * Volá obal pred odchodom do pozadia; splní sa po zápise a pokuse o odoslanie (najviac 3 s), chybou, ak sa
+   * niečo nepodarilo uložiť. Potom spojenie zavrie: `zavriPo` ms (predvolene 0 na telefóne, 5 minút inde).
+   * Návrat ohlási `teraz()`.
+   */
+  predPozadim(moznosti?: { readonly zavriPo?: number }): Promise<void>;
   /** Udalosti na jednorazové oznámenie v rozhraní. */
   udalosti(prijemca: (udalost: UdalostJadra) => void): Zrus;
 }

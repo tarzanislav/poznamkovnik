@@ -29,6 +29,8 @@ export interface KontextPriestoru {
   smiemPisat(okruh: 0 | 1): boolean
   /** Fotky dokumentu prejdú na jeho kópiu. */
   presunPrilohy(dok: IdHex, cielPriestor: IdHex, cielDok: IdHex): Promise<void>
+  /** Človek vec zavrel: čo v priestore čaká na spoločnú dávku, má odísť (0006). */
+  odosli(): void
   /** Vráti dokument z miestneho koša (0001 §8); pokračuje pod novým Id. */
   vratZMiestnehoKosa(dok: IdHex): Promise<void>
   /** Priestor, do ktorého sa presúva alebo kopíruje. */

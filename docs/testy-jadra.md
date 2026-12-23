@@ -204,6 +204,21 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 | A8 | Kód aktualizácie. | Nikde nevolá mazanie úložiska ani úschovy. | – | hotovy |
 | A9 | Dnešný server nad tabuľkami, ktoré rozšírila novšia verzia. | Prijíma, posiela, mení rodinu aj blokuje zariadenie. | – | hotovy |
 
+## E – Úsporné odosielanie (0006)
+
+| # | Vstup | Očakávaný výsledok | Nález | Stav |
+| --- | --- | --- | --- | --- |
+| E1 | 30 položiek za 4 minúty s našepkávačom, 3 s po poslednej sa počítač vypne. | Zoznam je na serveri celý; najviac 36 obálok. | – | hotovy |
+| E2 | Nákup sám v režime v obchode, 30 odškrtnutí za 25 minút; potom sa pripojí druhé zariadenie. | Najviac 12 obálok; druhé zariadenie má všetko hneď a ďalšie odškrtnutie do 3 s. | – | hotovy |
+| E3 | Dvaja v obchode, signál s oneskorením 200 ms. | Druhý vidí odškrtnutie do 3 s aspoň 29-krát z 30. | – | hotovy |
+| E4 | Vlastná poznámka písaná 20 minút, zatvorenie a vypnutie. | Najviac 10 obálok; text je na druhom zariadení celý. | – | hotovy |
+| E5 | Spoločná poznámka písaná 20 minút, druhý je pripojený. | Text vidí do 20 s, najviac 62 obálok. | – | hotovy |
+| E6 | Odchod do pozadia s čakajúcou zmenou, 20 minút v pozadí, návrat. | Zmena odišla, spojenie sa zavrelo a samo neotvára; po návrate sú novinky do 0,3 s. Počítač drží spojenie 5 minút. | – | hotovy |
+| E11 | „Ísť nakupovať“ bez signálu, po reštarte, na polozavretom spojení. | Do 2 s odpoveď; `aktualne` len po overení, inak čas posledného. | – | hotovy |
+| E12 | Dve hodiny bez signálu s čakajúcou položkou. | Pokusy sa do stropu nerátajú a do 40 s od návratu signálu položka odíde; živé spojenia strop majú. | – | hotovy |
+| E13 | Trieda podľa druhu a účelu; čas odoslania poznámky pri prítomnosti iného člena, vlastného zariadenia a nikoho; server bez správy `pritomni`. | 5, 15 a 45 s; bez správy 5 s. Neznámy druh je „hneď“. | – | hotovy |
+| E14 | Server: prihlásenie a odchod členov, zariadenie s mŕtvym spojením. | Každý dostane správny počet, zariadenie sa ráta raz, nič sa nezapisuje. | – | hotovy |
+
 ## O – Odkazy autorovi (0005)
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |

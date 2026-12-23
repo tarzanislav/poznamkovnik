@@ -1612,6 +1612,49 @@ def zostav(kam: Path, *volby: str) -> None:
     subprocess.run(["node", str(KOREN / "skusky/zostav.mjs"), str(kam), SYNC, *volby], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def skuska_p(s: Skuska) -> None:
+    """Zoznam načas (0006): na počítači sa píše, telefón je v obchode a nikdy netvrdí, že je aktuálny, keď nie je."""
+    pc = ucet(s, "pocitac", telefon=False)
+    tel = s.nove("telefon").otvor()
+    pripoj_zariadenie(pc, tel)
+    tel.s.evaluate("localStorage.setItem('vzhlad', JSON.stringify({ ...JSON.parse(localStorage.getItem('vzhlad') ?? '{}'), farba: 'vychod' }))")
+    for z in (pc, tel):
+        z.chod("nakupy")
+    t = time.monotonic()
+    pc.pridaj_vec("Mlieko", "Chlieb")
+    cakaj(lambda: len(tel.veci()) == 2, "položky v telefóne")
+    s.zmeraj("položka z počítača v telefóne", time.monotonic() - t)
+    tel.s.get_by_text("Aktuálne", exact=True).wait_for()
+    pc.s.get_by_text("Aktuálne", exact=True).wait_for()
+    s.over(time.monotonic() - t < 6, "zoznam z počítača je v telefóne do pár sekúnd a obe strany hovoria „Aktuálne“")
+    tel.fot(str(s.priecinok / "p-zoznam.png"))
+    pc.fot(str(s.priecinok / "p-pocitac.png"))
+
+    tel.tl("Ísť nakupovať").click()
+    tel.s.get_by_text("Aktuálne", exact=True).wait_for()
+    tel.bez_siete()
+    tel.s.get_by_text(re.compile("^Bez signálu, stav z ")).wait_for(timeout=90_000)
+    tel.fot(str(s.priecinok / "p-bez-signalu.png"))
+    pc.pridaj_vec("Maslo")
+    pc.vsetko_odoslane()
+    s.over(tel.s.get_by_text("Aktuálne", exact=True).count() == 0, "bez signálu telefón v obchode povie, z kedy zoznam je")
+    tel.odskrtni("Mlieko")
+    tel.so_sietou()
+    tel.s.get_by_text("Maslo").wait_for()
+    tel.s.get_by_text("Aktuálne", exact=True).wait_for()
+    cakaj(lambda: pc.veci().get("Mlieko") is not False, "odškrtnutie z obchodu na počítači", 15)
+    s.ok("po návrate signálu príde, čo pribudlo, a odíde, čo sa v obchode odškrtlo")
+
+    # Okno sa zatvára hneď po napísaní: zoznam odíde ešte pred odchodom.
+    pc.pridaj_vec("Vajcia")
+    pc.s.evaluate("window.dispatchEvent(new Event('blur'))")
+    t = time.monotonic()
+    tel.s.get_by_text("Vajcia").wait_for(timeout=5000)
+    s.zmeraj("položka po strate zamerania okna", time.monotonic() - t)
+    s.ok("strata zamerania okna pošle zoznam hneď")
+    s.bez_chyb()
+
+
 def skuska_n(s: Skuska) -> None:
     """Autor si v aplikácii vezme verejný kľúč, človek pošle chybu, autor odpíše a človek odpoveď uvidí."""
     okno = lambda z: z.s.get_by_role("dialog")  # noqa: E731
@@ -1755,7 +1798,7 @@ def skuska_n(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p,
 )}
 ZOSTAVA = Path()
 

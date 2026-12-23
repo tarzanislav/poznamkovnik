@@ -230,6 +230,9 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
       if (n.ano()) x.vypniSiet()
       else x.zapniSiet()
     }
+    // Odchod do pozadia zavrie spojenie, návrat otvorí nové; medzi tým môže zmena pribudnúť aj tak.
+    if (n.ano(0.004)) void x.jadro.synchronizacia.predPozadim({ zavriPo: n.cele(3) * 1000 }).catch(() => {})
+    if (n.ano(0.008)) x.jadro.synchronizacia.teraz()
     if (n.ano(0.001)) {
       // Otvorenie celej databázy by pri preťaženom úložisku trvalo minúty; skúša sa tu pád, nie štart.
       if (plan !== undefined) plan.ulozisko = RYCHLOSTI.bezne

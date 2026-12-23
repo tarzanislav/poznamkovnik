@@ -414,6 +414,12 @@ export const de: Texty = {
   },
 
   sync: {
+    aktualne: 'Aktuell',
+    overuje: 'Neues wird abgerufen…',
+    bezSignalu: (kedy) => `Kein Empfang, Stand ${kedy}`,
+    stavZ: (kedy) => `Stand ${kedy}`,
+    nestiahnute: 'Kein Empfang, Neues ist noch nicht geladen',
+    zoznamNeodisiel: 'Die Liste ist noch nicht verschickt. Lass die App kurz offen.',
     synchronizovane: 'Alles gesendet',
     synchronizuje: 'Wird gesendet…',
     offline: 'Kein Internet, alles ist auf dem Gerät',

@@ -412,6 +412,12 @@ export const cs: Texty = {
   },
 
   sync: {
+    aktualne: 'Aktuální',
+    overuje: 'Zjišťují se novinky…',
+    bezSignalu: (kedy) => `Bez signálu, stav z ${kedy}`,
+    stavZ: (kedy) => `Stav z ${kedy}`,
+    nestiahnute: 'Bez signálu, novinky se ještě nestáhly',
+    zoznamNeodisiel: 'Seznam ještě neodešel. Nech aplikaci chvíli otevřenou.',
     synchronizovane: 'Všechno odesláno',
     synchronizuje: 'Odesílá se…',
     offline: 'Bez internetu, všechno je v zařízení',

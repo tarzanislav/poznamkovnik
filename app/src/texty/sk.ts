@@ -414,6 +414,13 @@ export const sk = {
   },
 
   sync: {
+    /** Čerstvosť zoznamu (0006): nikdy netvrdí viac, než je overené. */
+    aktualne: 'Aktuálne',
+    overuje: 'Zisťujú sa novinky…',
+    bezSignalu: (kedy: string) => `Bez signálu, stav z ${kedy}`,
+    stavZ: (kedy: string) => `Stav z ${kedy}`,
+    nestiahnute: 'Bez signálu, novinky sa ešte nestiahli',
+    zoznamNeodisiel: 'Zoznam ešte neodišiel. Nechaj aplikáciu chvíľu otvorenú.',
     synchronizovane: 'Všetko odoslané',
     synchronizuje: 'Odosiela sa…',
     offline: 'Bez internetu, všetko je v zariadení',

@@ -104,8 +104,21 @@ export class PriestorNaServeri {
     for (const p of [...this.spojenia]) if (p.clen !== undefined && komu(p)) this.posli(p, m)
   }
   zavri(p: Prihlasene, kod: number): void {
-    this.spojenia.delete(p)
+    this.odisiel(p)
     p.zavri(kod)
+  }
+  odisiel(p: Prihlasene): void {
+    if (this.spojenia.delete(p) && p.clen !== undefined) this.#ohlasPritomnych()
+  }
+  /** Zariadenie, ktorému ostalo aj staré mŕtve spojenie, sa počíta raz. */
+  #ohlasPritomnych(): void {
+    const zariadenia = new Map([...this.spojenia].flatMap((p) => (p.clen === undefined ? [] : [[p.zariadenie!, p.clen] as const])))
+    for (const p of [...this.spojenia]) {
+      if (p.clen === undefined) continue
+      const ostatne = [...zariadenia].filter(([z]) => z !== p.zariadenie)
+      const moje = ostatne.filter(([, clen]) => clen === p.clen).length
+      this.posli(p, { typ: 'pritomni', moje, ini: ostatne.length - moje })
+    }
   }
 
   pripoj(p: Prihlasene): void {
@@ -217,6 +230,7 @@ export class PriestorNaServeri {
       }),
       ...(this.druh === 'rodina' && rola === 'hlavny' ? { chybaju_kluce: this.#chybajuKluce() } : {}),
     })
+    this.#ohlasPritomnych()
   }
 
   #chybajuKluce(): { clen: IdHex; okruh: CisloOkruhu }[] {
@@ -562,7 +576,7 @@ export class ServerVPamati {
           if (d === PING) strana.posli(PONG)
           else if (typeof d !== 'string') priestor.prijmi(p, d)
         }
-        odisiel = () => priestor.spojenia.delete(p)
+        odisiel = () => priestor.odisiel(p)
         priestor.pripoj(p)
       } else {
         ;[naServeri, odisiel] = this.#schranka(cesta[2]!, strana)

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 // Čo o odosielaní povedať človeku. Nikdy netvrdí, že je niečo odoslané alebo zálohované, ak nie je.
 
-import type { StavSynchronizacie } from '@poznamkovnik/jadro'
+import type { Cerstvost, Id, StavSynchronizacie } from '@poznamkovnik/jadro'
 import type { MenoIkony } from '../prvky/ikony'
 import type { Texty } from '../texty/sk'
-import { obnovaServera } from './cas'
+import { naOkraj, obnovaServera } from './cas'
 
 export interface PopisStavu {
   /** `vsetko` = nič nečaká a server to potvrdil; `caka` = je to len v zariadení; `pozor` = treba si všimnúť. */
@@ -14,6 +14,26 @@ export interface PopisStavu {
   readonly kratko: string
   /** Celá veta. */
   readonly dlho: string
+}
+
+export interface PopisCerstvosti {
+  readonly aktualne: boolean
+  readonly ikona: MenoIkony
+  readonly text: string
+  /** Zoznam, ktorý človek písal, ešte neodišiel a nemusí odísť, kým je aplikácia otvorená. */
+  readonly neodisiel?: string
+}
+
+/** Z kedy je to, na čo sa človek v zozname pozerá, a či už jeho zmeny odišli. */
+export function popisCerstvosti(c: Cerstvost, zoznam: Id, stav: StavSynchronizacie['stav'], teraz: number, t: Texty): PopisCerstvosti {
+  const y = t.sync
+  const caka = c.caka.includes(zoznam)
+  if (c.aktualne) return { aktualne: true, ikona: caka ? 'caka' : 'odoslane', text: caka ? y.synchronizuje : y.aktualne }
+  const neodisiel = caka ? { neodisiel: y.zoznamNeodisiel } : {}
+  if (stav === 'synchronizuje' || stav === 'synchronizovane') return { aktualne: false, ikona: 'caka', text: y.overuje, ...neodisiel }
+  const kedy = c.k === undefined ? undefined : naOkraj(c.k, teraz, t)
+  const text = kedy === undefined ? y.nestiahnute : stav === 'offline' ? y.bezSignalu(kedy) : y.stavZ(kedy)
+  return { aktualne: false, ikona: 'oblak', text, ...neodisiel }
 }
 
 export function popisStavu(s: StavSynchronizacie, teraz: number, t: Texty): PopisStavu {

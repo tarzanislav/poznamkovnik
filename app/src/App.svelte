@@ -179,19 +179,49 @@
     if (hotovo && celeZariadenie) void otvor()
   }
 
+  const naTelefone = () => matchMedia('(pointer: coarse)').matches
+  /** Čaká na odoslanie nákupný zoznam a server ho teraz vie prijať? */
+  function zoznamCaka(jadro: Jadro): boolean {
+    if (jadro.synchronizacia.stav.hodnota().stav !== 'synchronizuje') return false
+    return jadro.priestory.hodnota().some((p) => {
+      const { caka } = jadro.synchronizacia.cerstvost(p.info.hodnota().id).hodnota()
+      return caka.length > 0 && p.zoznamy.hlavicky.vsetky.hodnota().some((z) => caka.includes(z.id))
+    })
+  }
+
   void otvor()
 
   $effect(() =>
     platforma.priPozadi((vPozadi) => {
       if (stav.stav !== 'pripravene') return
       const { synchronizacia } = stav.jadro
-      if (vPozadi) void ulozRozpisane().then(() => synchronizacia.predPozadim()).catch(() => {})
+      if (vPozadi) void ulozRozpisane().then(() => synchronizacia.predPozadim(naTelefone() ? { zavriPo: 0 } : undefined)).catch(() => {})
       else {
         synchronizacia.teraz()
         void overUlozisko(true)
       }
     }),
   )
+
+  // Na počítači je strata zamerania najčastejšia predzvesť odchodu: čo čaká na spoločnú dávku, ide hneď.
+  $effect(() => {
+    const odosli = () => {
+      if (stav.stav === 'pripravene') stav.jadro.synchronizacia.odosli()
+    }
+    addEventListener('blur', odosli)
+    return () => removeEventListener('blur', odosli)
+  })
+
+  // Zoznam, ktorý práve odchádza, by zatvorením okna ostal len tu. Bez internetu sa nepýtame, nič by to nezmenilo.
+  $effect(() => {
+    const zatvara = (e: BeforeUnloadEvent) => {
+      if (stav.stav !== 'pripravene' || naTelefone() || !navigator.onLine || !zoznamCaka(stav.jadro)) return
+      e.preventDefault()
+      oznam(txt().sync.zoznamNeodisiel, { ms: 8000 })
+    }
+    addEventListener('beforeunload', zatvara)
+    return () => removeEventListener('beforeunload', zatvara)
+  })
 
   // ── nová verzia ── kedy sa smie použiť sama a kedy sa len ponúkne, rozhoduje lib/aktualizacia.ts
   $effect(() => ohlasObrazovku(() => {
