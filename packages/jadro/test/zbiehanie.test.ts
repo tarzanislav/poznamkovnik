@@ -280,6 +280,10 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
     expect(x.udalost('podozrivy_server')).toEqual([])
     expect(x.jadro.zlozkaSukromneho!.prijimac.odlozenych('poskodena')).toBe(0)
   }
+  // Všetko prišlo, tak ani jedno zariadenie nesmie tvrdiť, že ešte niečo chýba (0008).
+  for (const x of z) {
+    for (const id of x.jadro.spravca.riadky.keys()) expect(x.jadro.synchronizacia.predzvesti(id).hodnota(), `predzvesti v zariadení ${x.meno}`).toEqual([])
+  }
   let overene = 0
   for (const [kluc, x] of m.pridane) {
     if (m.odobrane.has(kluc) || (x.v !== undefined && (m.odobrane.has(x.v) || (m.vycistene.has(x.v) && m.odskrtnute.has(kluc))))) continue
