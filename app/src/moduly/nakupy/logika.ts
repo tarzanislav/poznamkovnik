@@ -121,10 +121,15 @@ export function rozober(text: string, jazyk: Jazyk = 'sk'): readonly NovaPolozka
 
 // ─────────── zobrazenie ───────────
 
+const cisla = new Map<string, Intl.NumberFormat>()
+
 /** Číslo z dát („1.5“) tak, ako sa píše v jazyku: 1,5 alebo 1.5. Čo nie je číslo, ostane. */
 export function cisloVJazyku(cislo: string, kod: string): string {
   const n = Number(cislo)
-  return Number.isFinite(n) ? new Intl.NumberFormat(kod, { useGrouping: false, maximumFractionDigits: 3 }).format(n) : cislo
+  if (!Number.isFinite(n)) return cislo
+  let f = cisla.get(kod)
+  if (!f) cisla.set(kod, (f = new Intl.NumberFormat(kod, { useGrouping: false, maximumFractionDigits: 3 })))
+  return f.format(n)
 }
 
 type TextyMnozstva = Pick<Texty, 'kod'> & { readonly nakupy: Pick<Texty['nakupy'], 'jednotky' | 'jednotkyPriJednom'> }

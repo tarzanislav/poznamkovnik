@@ -71,17 +71,19 @@
   .ikona {
     color: var(--text-3);
   }
+  .obsah {
+    flex-wrap: wrap;
+  }
   .text {
     display: flex;
-    flex: 1;
+    flex: 1 1 8rem;
     flex-direction: column;
     min-width: 0;
   }
   .nazov {
-    overflow: hidden;
     font-weight: 620;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
   @media (min-width: 900px) {
     .kos {

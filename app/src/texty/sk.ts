@@ -57,10 +57,11 @@ export const sk = {
   start: {
     nadpis: 'Tvoje poznámky sú len tvoje',
     text: 'Zašifrujú sa už v zariadení. Prečítaš ich ty a ľudia, ktorým ich ukážeš. Nikto iný, ani ten, kto aplikáciu prevádzkuje.',
-    kod: 'Keď prídeš o všetky zariadenia, poznámky ti vráti záchranný kód. Bez zariadenia aj bez kódu sa k súkromným poznámkam už nedostane nikto. Kód si môžeš uložiť hneď alebo neskôr.',
+    kod: 'Keď sa ti telefón stratí alebo pokazí, poznámky ti vráti iné tvoje zariadenie alebo záchranný kód. Bez oboch sa k súkromným poznámkam už nedostane nikto. Kód si môžeš uložiť hneď alebo neskôr.',
     zacat: 'Začať písať',
     uzMam: 'Už Poznámkovník používam',
     pripravujeSa: 'Pripravuje sa…',
+    stahujeSa: 'Prvý raz sa sťahuje celá aplikácia. Na pomalom internete to trvá aj minútu. Nabudúce sa otvorí hneď, aj bez internetu.',
     chyba: 'Aplikácia sa nespustila. Zavri ju a otvor znova. Tvoje poznámky ostali v zariadení.',
     skusitZnova: 'Skúsiť znova',
     ineOkno: 'Poznámkovník už máš otvorený',
@@ -273,6 +274,8 @@ export const sk = {
     vObchode: 'V obchode',
     kupene: (co: string) => `Kúpené: ${co}`,
     mnozstvo: 'Množstvo',
+    menej: 'Menej',
+    viac: 'Viac',
     jednotka: 'Jednotka',
     bezJednotky: 'žiadna',
     kategoria: 'Oddelenie',
@@ -410,7 +413,7 @@ export const sk = {
     kodSubor: 'poznamkovnik-zachranny-kod.txt',
     kodDokument: (kod: string, datum: string) =>
       `Poznámkovník – záchranný kód\n\n${kod}\n\nTýmto kódom sa dostaneš k svojim poznámkam, keď prídeš o všetky zariadenia.\nOtvor Poznámkovník, zvoľ „Už Poznámkovník používam“ a potom „Mám záchranný kód“.\nKto má tento kód, dostane sa k tvojim poznámkam. Nikomu ho neposielaj.\n\nVytvorené ${datum}\n`,
-    pripomienka: 'Odlož si záchranný kód. Vráti ti poznámky, keď prídeš o všetky zariadenia.',
+    pripomienka: 'Odlož si záchranný kód. Vráti ti poznámky, keď sa telefón stratí alebo pokazí.',
   },
 
   sync: {
@@ -426,8 +429,8 @@ export const sk = {
     offline: 'Bez internetu, všetko je v zariadení',
     caka: (n: number) =>
       `${sPoctom(n, 'zmena', 'zmeny', 'zmien')} ${tvar(n, 'čaká', 'čakajú', 'čaká')} na odoslanie`,
-    pozastavene: (cas: string) => `Dnes je server plný. Zmeny sú v zariadení a odošlú sa v noci po ${cas}. Ak tu niečo chýba, stiahne sa tiež vtedy.`,
-    pozastaveneKratko: 'Server je dnes plný',
+    pozastavene: (cas: string) => `Na dnes je toho na server veľa. Zmeny sú v zariadení a odošlú sa v noci po ${cas}. Ak tu niečo chýba, stiahne sa tiež vtedy.`,
+    pozastaveneKratko: 'Pokračuje v noci',
     staraVerzia: 'Aktualizuj aplikáciu, potom sa zmeny odošlú. Zatiaľ sú v zariadení.',
     staraVerziaKratko: 'Treba aktualizovať',
     chyba: 'Odosielanie sa zastavilo. Zmeny sú v zariadení, skúsime to znova.',
@@ -588,6 +591,17 @@ export const sk = {
       somText: 'Toto je tvoj verejný kľúč. Nie je tajný. Keď sa vloží do aplikácie, odkazy od ľudí prečíta len tvoj účet.',
       somPlati: 'Tento kľúč už v aplikácii je.',
     },
+  },
+
+  skratky: {
+    nadpis: 'Klávesové skratky',
+    vsade: 'Všade',
+    vPoznamke: 'Pri písaní poznámky',
+    naZaciatku: 'Na začiatku riadka, potom medzera',
+    vratZmazane: 'Vrátiť posledné zmazanie',
+    ulozZapis: 'Uložiť rýchly zápis',
+    zaskrtni: 'Zaškrtnúť riadok',
+    zavri: 'Zavrieť okno, z poznámky späť na zoznam',
   },
 
   cas: {

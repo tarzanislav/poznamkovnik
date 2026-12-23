@@ -3,6 +3,7 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
   import { otvorVrstvu } from '../lib/cesta.svelte'
+  import { pridajOkno } from '../lib/okna.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from './Ikona.svelte'
 
@@ -20,8 +21,10 @@
   $effect(() => {
     const pred = document.activeElement
     okno.showModal()
+    const zrusOkno = pridajOkno(okno)
     const zrusVrstvu = untrack(() => otvorVrstvu(() => zavri()))
     return () => {
+      zrusOkno()
       zrusVrstvu()
       okno.close()
       // Kto ovláda aplikáciu klávesnicou alebo čítačkou, pokračuje tam, odkiaľ okno otvoril. Polia sa vynechajú, aby na telefóne nevyskočila klávesnica.

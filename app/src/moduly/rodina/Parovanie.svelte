@@ -6,10 +6,12 @@
 -->
 <script lang="ts">
   import type { Parovanie, Rola } from '@poznamkovnik/jadro'
+  import { tick } from 'svelte'
   import { kodChyby } from '../../lib/app.svelte'
   import { odpocet } from '../../lib/cas'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
+  import { strateny, zameraj } from '../../lib/zameraj'
   import Ikona from '../../prvky/Ikona.svelte'
   import Segment from '../../prvky/Segment.svelte'
   import Qr from './Qr.svelte'
@@ -79,6 +81,18 @@
     }
   }
 
+  /**
+   * Kroky sa menia aj samy, podľa druhého zariadenia. Kto má fokus inde (na tlačidle Zavrieť), tomu ich čítačka povie;
+   * komu tlačidlo práve zmizlo, tomu sa fokus presunie na nový krok, a ten sa tým prečíta. Nikdy nie oboje.
+   */
+  let hlas = $state('')
+  function ohlasKrok(prvok: HTMLElement) {
+    void tick().then(() => {
+      if (strateny()) zameraj(prvok)
+      else hlas = prvok.ariaLabel ?? prvok.innerText
+    })
+  }
+
   const chyba = $derived.by(() => {
     if (s?.krok !== 'zlyhalo') return ''
     const c = txt().parovanie.chyby
@@ -89,24 +103,25 @@
 {#snippet cislice(co: string, sest: string)}
   <div class="kod">
     <p>{co}</p>
-    <p class="cislice cisla" aria-label={[...sest].join(' ')}><span>{sest.slice(0, 3)}</span><span>{sest.slice(3)}</span></p>
+    <p class="cislice cisla" role="img" aria-label={[...sest].join(' ')}><span>{sest.slice(0, 3)}</span><span>{sest.slice(3)}</span></p>
   </div>
 {/snippet}
 
+<div class="len-citacka" aria-live="polite">{hlas}</div>
 <div class="parovanie">
   {#if !s || s.krok === 'caka_na_druhu_stranu'}
     {#if parovanie.qr && ostava > 0}
-      <p>{navod}</p>
+      <p use:ohlasKrok>{navod}</p>
       <Qr text={parovanie.qr} popis={txt().parovanie.qrPopis} />
       <p class="male tlmene stred cisla">{txt().parovanie.platiEste(odpocet(ostava))}</p>
     {:else if parovanie.qr}
-      <p class="velke">{txt().parovanie.vyprsalo}</p>
+      <p class="velke" use:ohlasKrok>{txt().parovanie.vyprsalo}</p>
       <button class="tl hlavne" onclick={znova}>{txt().parovanie.novyKod}</button>
     {:else}
-      <p class="velke" aria-live="polite">{txt().parovanie.caka}</p>
+      <p class="velke" use:ohlasKrok>{txt().parovanie.caka}</p>
     {/if}
   {:else if s.krok === 'caka_na_potvrdenie'}
-    <h3>{kMomuUctu ? (ucel === 'clen' ? txt().parovanie.pripajasSaRodina(s.popis) : txt().parovanie.pripajasSaUcet(s.popis)) : txt().parovanie.pripajaSa(s.popis)}</h3>
+    <h3 use:ohlasKrok>{kMomuUctu ? (ucel === 'clen' ? txt().parovanie.pripajasSaRodina(s.popis) : txt().parovanie.pripajasSaUcet(s.popis)) : txt().parovanie.pripajaSa(s.popis)}</h3>
 
     {#if s.odovzdava}
       <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{s.odovzdava === 'cely_ucet' ? txt().parovanie.varovanieUcet : spolocne ? txt().parovanie.varovanieSpolocne : zvolenaRola === 'dieta' ? txt().parovanie.varovanieRodina : txt().parovanie.varovanieDospeli}</span></p>
@@ -144,19 +159,19 @@
     </form>
   {:else if s.krok === 'caka_na_opisanie'}
     <h3>{txt().parovanie.pripajaSa(s.popis)}</h3>
-    <div aria-live="polite">{@render cislice(txt().parovanie.ukazDruhyKod, s.kontrolnyKod)}</div>
+    <div role="group" aria-label="{txt().parovanie.ukazDruhyKod}: {[...s.kontrolnyKod].join(' ')}" use:ohlasKrok>{@render cislice(txt().parovanie.ukazDruhyKod, s.kontrolnyKod)}</div>
     <p class="tlmene stred">{txt().parovanie.dokonciSa}</p>
   {:else if s.krok === 'prenasa_sa'}
-    <p class="velke" aria-live="polite">{txt().parovanie.prenasaSa}</p>
+    <p class="velke" use:ohlasKrok>{txt().parovanie.prenasaSa}</p>
   {:else if s.krok === 'hotovo'}
     <div class="hotovo">
       <span><Ikona meno="fajka" velkost={44} /></span>
-      <h3>{txt().parovanie.hotovo}</h3>
+      <h3 use:ohlasKrok>{txt().parovanie.hotovo}</h3>
       <p>{txt().parovanie.hotovoText}</p>
       <button class="tl hlavne" onclick={koniec}>{txt().spolocne.hotovo}</button>
     </div>
   {:else}
-    <h3>{txt().parovanie.zlyhalo}</h3>
+    <h3 use:ohlasKrok>{txt().parovanie.zlyhalo}</h3>
     <p role="alert">{chyba}</p>
     <button class="tl hlavne" onclick={znova}>{txt().start.skusitZnova}</button>
   {/if}
@@ -167,6 +182,7 @@
   form,
   .hotovo {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-4);
   }
   h3 {
@@ -182,7 +198,7 @@
     text-align: center;
   }
   .kod {
-    padding: var(--m-4);
+    padding: var(--m-4) var(--m-2);
     border-radius: 12px;
     background: var(--papier-2);
     text-align: center;
@@ -191,19 +207,17 @@
     display: flex;
     justify-content: center;
     gap: 0.4em;
-    font-size: 2.9rem;
+    /* Šesť číslic ostane na jednom riadku aj pri najväčšom písme. */
+    font-size: min(2.9rem, 17vw);
     font-weight: 640;
     line-height: 1.25;
     letter-spacing: 0.06em;
   }
   .opis {
-    font-size: 1.7rem;
+    font-size: min(1.7rem, 9vw);
     font-weight: 620;
     letter-spacing: 0.22em;
     text-align: center;
-  }
-  .opis[aria-invalid='true'] {
-    border-color: var(--chyba);
   }
   .chybny {
     color: var(--chyba);

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
+  import { maKlavesnicu } from '../../lib/klavesy'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { pocas } from '../../lib/pokoj'
   import { ulozRozpisane } from '../../lib/rozpisane'
@@ -19,6 +20,7 @@
   import { nazvyExportu } from './export'
   import Licencie from './Licencie.svelte'
   import NaPlochu from './NaPlochu.svelte'
+  import Skratky from './Skratky.svelte'
   import Verzia from './Verzia.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
 
@@ -27,7 +29,7 @@
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
   const meno = $props.id()
 
-  let okno = $state<'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor'>()
+  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor'>()
   const { odkazy } = jadro()
   const novaOdpoved = sleduj(() => odkazy.moje)
   const odLudi = sleduj(() => odkazy.autor?.zoznam)
@@ -97,7 +99,7 @@
 
   <section class="harok karta" aria-label={txt().nastavenia.vzhlad}>
     <div>
-      <h3>{txt().nastavenia.rezim}</h3>
+      <h2>{txt().nastavenia.rezim}</h2>
       <Segment
         popis={txt().nastavenia.rezim}
         hodnota={vzhlad.teraz.rezim}
@@ -118,7 +120,7 @@
       </div>
     </fieldset>
     <div>
-      <h3>{txt().nastavenia.pismo}</h3>
+      <h2>{txt().nastavenia.pismo}</h2>
       <Segment popis={txt().nastavenia.pismo} hodnota={vzhlad.teraz.pismo} zmena={(pismo) => nastavVzhlad({ pismo })} moznosti={PISMA.map((id) => ({ id, text: txt().nastavenia.pisma[id] }))} />
     </div>
     <VyberJazyka />
@@ -126,7 +128,7 @@
 
   {#if instalacia !== 'netreba'}
     <section class="harok karta plocha">
-      <div><h3>{txt().nastavenia.naPlochu}</h3><p class="male tlmene">{txt().nastavenia.naPlochuText}</p></div>
+      <div><h2>{txt().nastavenia.naPlochu}</h2><p class="male tlmene">{txt().nastavenia.naPlochuText}</p></div>
       <button class="tl" onclick={naPlochu}><Ikona meno="telefon" velkost={22} />{txt().nastavenia.naPlochu}</button>
     </section>
   {/if}
@@ -183,6 +185,9 @@
       <li>
         <a class="riadok" href={__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk)} target="_blank" rel="noopener noreferrer"><Ikona meno="info" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
       </li>
+      {#if maKlavesnicu()}<li>
+        <button class="riadok" onclick={() => (okno = 'skratky')}><Ikona meno="pocitac" /><span class="obsah"><b>{txt().skratky.nadpis}</b></span></button>
+      </li>{/if}
       <li>
         <button class="riadok" onclick={() => (okno = 'licencie')}><Ikona meno="poznamky" /><span class="obsah"><b>{txt().nastavenia.licencie}</b></span></button>
       </li>
@@ -197,7 +202,9 @@
 
 {#if okno === 'kod'}<ZachrannyKod zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'autor' && odkazy.klucAutora}<SomAutor kluc={odkazy.klucAutora} zavri={() => (okno = undefined)} />{/if}
-{#if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
+{#if okno === 'skratky'}
+  <Skratky zavri={() => (okno = undefined)} />
+{:else if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'zmazanie'}<ZmazanieUctu {exportuj} zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'plocha'}<NaPlochu zavri={() => (okno = undefined)} />{/if}
 
@@ -208,7 +215,7 @@
     gap: var(--m-5);
     padding: var(--m-4);
   }
-  h3,
+  .karta h2,
   legend {
     margin-bottom: 8px;
     padding: 0;
@@ -297,7 +304,7 @@
     gap: var(--m-3);
     justify-items: start;
   }
-  .plocha h3 {
+  .plocha h2 {
     margin-bottom: 2px;
   }
   ul {

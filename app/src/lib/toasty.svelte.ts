@@ -16,6 +16,9 @@ export interface Toast {
 let poradie = 0
 let toasty = $state.raw<readonly Toast[]>([])
 const casovace = new Map<number, ReturnType<typeof setTimeout>>()
+/** Koľko ešte ostáva oznamu, nad ktorým človek práve je; čas mu vtedy nebeží. */
+const zastavene = new Map<number, number>()
+const konce = new Map<number, number>()
 /** Posledný krok, ktorý sa dá vrátiť aj klávesmi Ctrl + Z mimo editora. */
 let posledne: { id: number; vrat: () => void } | undefined
 
@@ -28,6 +31,8 @@ export const oznamy = {
 export function zavriToast(id: number): void {
   clearTimeout(casovace.get(id))
   casovace.delete(id)
+  zastavene.delete(id)
+  konce.delete(id)
   if (posledne?.id === id) posledne = undefined
   toasty = toasty.filter((t) => t.id !== id)
 }
@@ -41,12 +46,34 @@ export function oznam(
   const prebytok = toasty.filter((t) => !t.trvaly)
   if (prebytok.length >= 2 && prebytok[0]) zavriToast(prebytok[0].id)
   toasty = [...toasty, { id, text, druh: volby.druh ?? 'info', akcia: volby.akcia, trvaly: volby.trvaly ?? false }]
-  if (!volby.trvaly) casovace.set(id, setTimeout(() => zavriToast(id), volby.ms ?? (volby.akcia ? 8000 : 4000)))
+  if (!volby.trvaly) spusti(id, volby.ms ?? trvanie(text, volby.akcia !== undefined))
   return id
 }
 
+/** Dlhší text sa číta dlhšie; pomalý čitateľ potrebuje asi 90 ms na znak. */
+export const trvanie = (text: string, sTlacidlom: boolean): number => Math.min(15_000, Math.max(sTlacidlom ? 8000 : 5000, 2000 + text.length * 90))
+
+function spusti(id: number, ms: number): void {
+  konce.set(id, Date.now() + ms)
+  casovace.set(id, setTimeout(() => zavriToast(id), ms))
+}
+
+/** Kým je na ozname myš, prst alebo fokus, nezmizne. Oznam so Späť má pevný koniec, lebo dlhšie sa krok vrátiť nedá. */
+export function podrzToast(id: number): void {
+  if (!casovace.has(id) || posledne?.id === id) return
+  clearTimeout(casovace.get(id))
+  casovace.delete(id)
+  zastavene.set(id, Math.max(2000, (konce.get(id) ?? 0) - Date.now()))
+}
+export function pustToast(id: number): void {
+  const ms = zastavene.get(id)
+  if (ms === undefined) return
+  zastavene.delete(id)
+  spusti(id, ms)
+}
+
 export function oznamChybu(text = txt().spolocne.nepodariloSa): void {
-  oznam(text, { druh: 'chyba', ms: 6000 })
+  oznam(text, { druh: 'chyba', ms: Math.max(8000, trvanie(text, false)) })
 }
 
 /** Oznam s tlačidlom Späť. Jadro drží vrátenie 10 s, oznam zmizne o niečo skôr. */

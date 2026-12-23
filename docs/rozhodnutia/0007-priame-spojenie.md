@@ -1,9 +1,28 @@
 # 0007 – Priame spojenie zariadení doma (bez čakania na server)
 
-- Stav: NÁVRH, čaká na nezávislú kontrolu. Pokyn vlastníka 23. 12. 2026 o 01:05: „okamžitá synchronizácia v rámci vlastnej siete alebo Wi-Fi, Bluetooth alebo akoukoľvek formou sa to dá; na server sa môže odoslať neskôr, resp. nemusí byť odoslaná. Je možné, aby nemusela ísť všetka komunikácia cez Cloudflare, ak sa zariadenia zosynchronizujú inak?“
-- Stavia na 0006 (triedy odosielania). Robí sa až po ňom.
+- Stav: ODLOŽENÉ po nezávislej kontrole 23. 12. 2026; konečné slovo má vlastník. Jeho otázka z 01:05: „Je možné, aby nemusela ísť všetka komunikácia cez Cloudflare, ak sa zariadenia zosynchronizujú inak?“
+- Stavia na 0006 (triedy odosielania).
 
-## Čo zariadenia naozaj dovoľujú (overené 23. 12. 2026)
+## Odpoveď
+
+**Čiastočne áno, úplne nie, a teraz sa to neoplatí.**
+
+- Dve zariadenia s otvorenou aplikáciou v tej istej Wi-Fi si zmeny vedia poslať priamo. Prvú dohodu si však musia vymeniť cez server, lebo webová aplikácia druhé zariadenie sama nenájde. Zatvorený telefón sa priamo osloviť nedá vôbec.
+- Bez servera by sa stratilo to hlavné: zoznam pre telefón, ktorý bol vo vrecku, záloha pri strate telefónu, nové zariadenie, obnova záchranným kódom, odobratie člena a stratené zariadenie.
+- Úspora oproti samotnému 0006 je najviac 2 % denného limitu, reálne zlomok percenta (odhad z nameraných čísel). Pribudla by druhá cesta, ktorú treba zabezpečiť rovnako ako prvú.
+- Rýchlosť doma už dáva 0006: zoznam je v druhom telefóne do 2 sekúnd.
+
+**Kedy sa k tomu vrátiť:** keď sa niektorý limit servera čerpá nad polovicu, alebo keď budú ľudia chcieť synchronizáciu doma bez internetu.
+
+## Čo by sa muselo zmeniť oproti návrhu nižšie
+
+1. **Prijímateľ si musí odosielateľa overiť sám.** Podpis zariadenia, členstvo, zablokovanie a aktuálnosť kľúča dnes overuje len server; klient nie. Bez toho by priama cesta prijala zmenu aj od odobratého člena (zmerané).
+2. **Odobratý člen:** priame spojenie sa pri každej zmene členstva zavrie a bez čerstvého potvrdenia členstva zo servera sa ním nič neposiela.
+3. **Pravidlo 3 rozhodnutia vypustiť.** Priama cesta nemá mať vplyv na to, kedy zmena odíde na server; inak by zoznam meškal zariadeniu, o ktorom odosielateľ nevie.
+4. **Dohodu podpisuje kľúč zariadenia,** nie spoločný kľúč rodiny, ktorý má každý člen.
+5. **QR zoznam nesie len text položiek.** Po nasnímaní ukáže náhľad a pridá ich ako nové; nič nezlučuje podľa Id a nenesie žiadne kľúče.
+
+## Čo zariadenia naozaj dovoľujú (podľa dokumentácie 23. 12. 2026, na zariadeniach neoverené)
 
 | Cesta | Prehliadač a iPhone | APK Android | Záver |
 | --- | --- | --- | --- |
@@ -14,7 +33,7 @@
 
 Podmienka pre WebRTC: obe zariadenia majú aplikáciu otvorenú a sú v tej istej sieti. Zatvorený telefón vo vrecku sa priamo nedá osloviť.
 
-## Rozhodnutie
+## Pôvodný návrh
 
 1. Priame spojenie je **rýchla cesta navyše**, nie náhrada servera. Doma je zmena na druhom zariadení hneď, aj keď server spomalí, je preťažený alebo vypadne internet.
 2. Server ostáva pravdou o poradí a **zálohou**: vďaka nemu dostane zoznam telefón, ktorý bol zatvorený, nové zariadenie a človek so záchranným kódom. Úplne ho vynechať by znamenalo, že strata telefónu je strata poznámok.
@@ -29,10 +48,3 @@ Podmienka pre WebRTC: obe zariadenia majú aplikáciu otvorenú a sú v tej iste
 - **Kedy sa spája:** server oznámi prítomných (0006). Spája sa len keď sú v tom istom priestore aspoň dve zariadenia, najviac so štyrmi naraz, po 5 minútach ticha sa spojenie pustí. Neúspech sa na tej istej sieti skúša najviac raz za hodinu, aby nebral batériu.
 - **Povolenie v Chrome:** nepýtať sa pri prvom spustení. V Nastaveniach je „Rýchle spojenie doma“ s vysvetlením; kým ho človek nezapne tam, kde ho prehliadač vyžaduje, všetko ide cez server ako dnes.
 - **QR zoznam:** v menu zoznamu „Ukázať ako kód“. Druhý ho nasníma v aplikácii a zlúči do toho istého zoznamu (ak je člen) alebo uloží ako nový. Do jedného kódu sa zmestí asi 60 položiek; dlhší sa rozdelí.
-
-## Otázky pre kontrolu
-
-1. Je rozdelenie „rýchla cesta + server ako záloha“ správne, alebo sa dá bezpečne ísť ďalej (napr. jedna dávka denne, keď majú všetci všetko)? Čo by sa stratilo pri krádeži alebo rozbití telefónu?
-2. Vie priama cesta obísť niečo, čo dnes stráži server alebo poradie v rade (odobratý člen, staré epochy, náhrobky, okruh dospelých, kvóty)?
-3. Oplatí sa to? Koľko zápisov naozaj ušetrí oproti samotnému 0006, a koľko to pridá zložitosti a rizika?
-4. Je QR zoznam bezpečný a užitočný, alebo zbytočný?

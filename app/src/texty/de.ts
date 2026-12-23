@@ -58,10 +58,11 @@ export const de: Texty = {
   start: {
     nadpis: 'Deine Notizen gehören nur dir',
     text: 'Sie werden schon auf deinem Gerät verschlüsselt. Lesen kannst sie nur du und wem du sie zeigst. Sonst niemand, auch nicht, wer die App betreibt.',
-    kod: 'Wenn du alle Geräte verlierst, bringt dir der Rettungscode deine Notizen zurück. Ohne Gerät und ohne Code kommt niemand mehr an deine privaten Notizen. Du kannst den Code gleich oder später sichern.',
+    kod: 'Wenn dein Handy verloren oder kaputt geht, bringt dir ein anderes Gerät von dir oder der Rettungscode die Notizen zurück. Ohne beides kommt niemand mehr an deine privaten Notizen. Du kannst den Code gleich oder später sichern.',
     zacat: 'Losschreiben',
     uzMam: 'Ich nutze Poznámkovník schon',
     pripravujeSa: 'Wird vorbereitet…',
+    stahujeSa: 'Beim ersten Mal wird die ganze App geladen. Bei langsamem Internet kann das eine Minute dauern. Danach öffnet sie sich sofort, auch ohne Internet.',
     chyba: 'Die App ist nicht gestartet. Schließ sie und öffne sie wieder. Deine Notizen sind noch auf dem Gerät.',
     skusitZnova: 'Noch einmal',
     ineOkno: 'Poznámkovník ist schon offen',
@@ -274,6 +275,8 @@ export const de: Texty = {
     vObchode: 'Im Geschäft',
     kupene: (co) => `Gekauft: ${co}`,
     mnozstvo: 'Menge',
+    menej: 'Weniger',
+    viac: 'Mehr',
     jednotka: 'Einheit',
     bezJednotky: 'keine',
     kategoria: 'Abteilung',
@@ -410,7 +413,7 @@ export const de: Texty = {
     kodSubor: 'poznamkovnik-rettungscode.txt',
     kodDokument: (kod, datum) =>
       `Poznámkovník – Rettungscode\n\n${kod}\n\nMit diesem Code kommst du an deine Notizen, wenn du alle Geräte verlierst.\nÖffne Poznámkovník, wähle „Ich nutze Poznámkovník schon“ und dann „Ich habe einen Rettungscode“.\nWer diesen Code hat, kommt an deine Notizen. Schick ihn niemandem.\n\nErstellt: ${datum}\n`,
-    pripomienka: 'Sichere deinen Rettungscode. Er bringt dir die Notizen zurück, wenn du alle Geräte verlierst.',
+    pripomienka: 'Sichere deinen Rettungscode. Er bringt dir die Notizen zurück, wenn dein Handy verloren oder kaputt geht.',
   },
 
   sync: {
@@ -424,8 +427,8 @@ export const de: Texty = {
     synchronizuje: 'Wird gesendet…',
     offline: 'Kein Internet, alles ist auf dem Gerät',
     caka: (n) => `${poc(n, 'Änderung wartet', 'Änderungen warten')} auf das Senden`,
-    pozastavene: (cas) => `Der Server ist heute voll. Die Änderungen sind auf dem Gerät und werden nachts nach ${cas} gesendet. Was hier noch fehlt, kommt dann ebenfalls an.`,
-    pozastaveneKratko: 'Server ist heute voll',
+    pozastavene: (cas) => `Mehr schafft der Server heute nicht. Die Änderungen sind auf dem Gerät und werden nachts nach ${cas} gesendet. Was hier noch fehlt, kommt dann ebenfalls an.`,
+    pozastaveneKratko: 'Weiter in der Nacht',
     staraVerzia: 'Aktualisiere die App, dann werden die Änderungen gesendet. Bis dahin sind sie auf dem Gerät.',
     staraVerziaKratko: 'Bitte aktualisieren',
     chyba: 'Das Senden ist stehen geblieben. Die Änderungen sind auf dem Gerät, wir versuchen es noch einmal.',
@@ -584,6 +587,17 @@ export const de: Texty = {
       somText: 'Das ist dein öffentlicher Schlüssel. Er ist nicht geheim. Sobald er in der App steht, kann nur dein Konto die Nachrichten lesen.',
       somPlati: 'Dieser Schlüssel ist schon in der App.',
     },
+  },
+
+  skratky: {
+    nadpis: 'Tastenkürzel',
+    vsade: 'Überall',
+    vPoznamke: 'Beim Schreiben einer Notiz',
+    naZaciatku: 'Am Zeilenanfang, danach ein Leerzeichen',
+    vratZmazane: 'Letztes Löschen zurücknehmen',
+    ulozZapis: 'Schnelle Notiz speichern',
+    zaskrtni: 'Zeile abhaken',
+    zavri: 'Fenster schließen, von der Notiz zurück zur Liste',
   },
 
   cas: {

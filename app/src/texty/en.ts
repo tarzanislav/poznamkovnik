@@ -58,10 +58,11 @@ export const en: Texty = {
   start: {
     nadpis: 'Your notes are yours alone',
     text: 'They’re encrypted right on your device. Only you can read them, and the people you show them to. Nobody else can, not even whoever runs the app.',
-    kod: 'If you lose all your devices, your recovery code brings your notes back. Without a device and without the code, nobody can ever get to your private notes again. You can save the code now or later.',
+    kod: 'If your phone gets lost or breaks, another device of yours or your recovery code brings your notes back. Without either of them, nobody can ever get to your private notes again. You can save the code now or later.',
     zacat: 'Start writing',
     uzMam: 'I already use Poznámkovník',
     pripravujeSa: 'Getting ready…',
+    stahujeSa: 'The whole app downloads the first time. On a slow connection it can take a minute. Next time it opens right away, even without internet.',
     chyba: 'The app didn’t start. Close it and open it again. Your notes are still on your device.',
     skusitZnova: 'Try again',
     ineOkno: 'Poznámkovník is already open',
@@ -274,6 +275,8 @@ export const en: Texty = {
     vObchode: 'In the shop',
     kupene: (co) => `Bought: ${co}`,
     mnozstvo: 'Amount',
+    menej: 'Less',
+    viac: 'More',
     jednotka: 'Unit',
     bezJednotky: 'none',
     kategoria: 'Aisle',
@@ -410,7 +413,7 @@ export const en: Texty = {
     kodSubor: 'poznamkovnik-recovery-code.txt',
     kodDokument: (kod, datum) =>
       `Poznámkovník – recovery code\n\n${kod}\n\nThis code gets you back to your notes if you lose all your devices.\nOpen Poznámkovník, choose “I already use Poznámkovník” and then “I have a recovery code”.\nAnyone who has this code can get to your notes. Don’t send it to anybody.\n\nCreated ${datum}\n`,
-    pripomienka: 'Put your recovery code away safely. It brings your notes back if you lose all your devices.',
+    pripomienka: 'Put your recovery code away safely. It brings your notes back if your phone gets lost or breaks.',
   },
 
   sync: {
@@ -424,8 +427,8 @@ export const en: Texty = {
     synchronizuje: 'Sending…',
     offline: 'No internet, everything is on this device',
     caka: (n) => `${poc(n, 'change', 'changes')} waiting to be sent`,
-    pozastavene: (cas) => `The server is full for today. Your changes are on this device and will be sent tonight after ${cas}. Anything still missing here will arrive then too.`,
-    pozastaveneKratko: 'The server is full today',
+    pozastavene: (cas) => `That’s as much as the server can take today. Your changes are on this device and will be sent tonight after ${cas}. Anything still missing here will arrive then too.`,
+    pozastaveneKratko: 'Continues tonight',
     staraVerzia: 'Update the app and your changes will be sent. For now they’re on this device.',
     staraVerziaKratko: 'Update needed',
     chyba: 'Sending has stopped. Your changes are on this device, we’ll try again.',
@@ -584,6 +587,17 @@ export const en: Texty = {
       somText: 'This is your public key. It isn’t secret. Once it’s in the app, only your account can read messages from people.',
       somPlati: 'This key is already in the app.',
     },
+  },
+
+  skratky: {
+    nadpis: 'Keyboard shortcuts',
+    vsade: 'Everywhere',
+    vPoznamke: 'While writing a note',
+    naZaciatku: 'At the start of a line, then a space',
+    vratZmazane: 'Undo the last delete',
+    ulozZapis: 'Save the quick note',
+    zaskrtni: 'Tick the line',
+    zavri: 'Close a window, or go from a note back to the list',
   },
 
   cas: {

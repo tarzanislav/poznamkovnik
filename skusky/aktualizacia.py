@@ -654,6 +654,8 @@ def skuska_j10(s) -> None:
     """Tablet v kuchyni: aplikácia ostáva otvorená celé dni, nikto z nej neodchádza a predsa sa o novej verzii dozvie."""
     z = pripravene(s, "tablet", telefon=False, hodiny=True)
     z.rychly_zapis("Na tablete")
+    # Pri otvorení sa aplikácia aj prehliadač pozrú, či nie je nová verzia; na pomalšom stroji až po chvíli.
+    z.s.wait_for_timeout(5_000)
     nasad(zostava(s, "0.1.1"))
     z.ctx.clock.fast_forward(60 * MINUTA)
     z.s.wait_for_timeout(2_000)

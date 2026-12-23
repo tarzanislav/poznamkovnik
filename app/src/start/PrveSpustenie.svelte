@@ -5,12 +5,16 @@
   import { oznamChybu } from '../lib/toasty.svelte'
   import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
   import Kroky from '../moduly/nastavenia/Kroky.svelte'
+  import { nadpisKroku } from '../lib/zameraj'
   import { platforma } from '../platforma'
   import Ikona from '../prvky/Ikona.svelte'
   import Logo from '../prvky/Logo.svelte'
   import Menu from '../prvky/Menu.svelte'
   import { type Jazyk, JAZYKY, MENA_JAZYKOV } from '../texty/jazyky'
-  import Pripojenie from './Pripojenie.svelte'
+
+  // Tí, čo začínajú odznova, túto časť nikdy nepotrebujú; ostatným sa načíta, kým čítajú úvod.
+  const modulPripojenia = import('./Pripojenie.svelte')
+  modulPripojenia.catch(() => {})
 
   let { zaciatok, hotovo }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void } = $props()
 
@@ -18,6 +22,8 @@
   let ukazat = $state<'uvod' | 'plocha' | 'pripojenie'>(platforma.instalacia() === 'navod_iphone' ? 'plocha' : 'uvod')
   let bezi = $state(false)
   let chyba = $state(false)
+  /** Na pomalej sieti sa po ťuknutí ešte dlho sťahuje; človek má vedieť, že sa niečo deje a že je to len raz. */
+  let dlho = $state(false)
 
   async function zmenJazyk(jazyk: Jazyk) {
     if (!(await nastavVzhlad({ jazyk }))) oznamChybu()
@@ -26,11 +32,15 @@
   async function zacni() {
     bezi = true
     chyba = false
+    const casovac = setTimeout(() => (dlho = true), 3000)
     try {
       hotovo(await zaciatok.novyUcet())
     } catch {
       chyba = true
       bezi = false
+    } finally {
+      clearTimeout(casovac)
+      dlho = false
     }
   }
 </script>
@@ -43,7 +53,7 @@
       {:else}
         <Logo velkost={40} />
       {/if}
-      <span class="meno" class:mensie={ukazat === 'pripojenie'}>{ukazat === 'pripojenie' ? txt().pripojenie.nadpis : txt().aplikacia}</span>
+      {#if ukazat === 'pripojenie'}<h1 class="meno mensie">{txt().pripojenie.nadpis}</h1>{:else}<span class="meno">{txt().aplikacia}</span>{/if}
       <span class="jazyky">
         <Menu
           popis={txt().nastavenia.jazyk}
@@ -61,12 +71,19 @@
         <Kroky kroky={txt().nastavenia.naPlochuIphone} />
         <button class="tl tiche" onclick={() => (ukazat = 'uvod')}>{txt().start.pokracovatTu}</button>
       {:else if ukazat === 'pripojenie'}
-        <Pripojenie zaciatok={() => zaciatok} hotovo={(j) => j && hotovo(j)} />
+        {#await modulPripojenia}
+          <p class="tlmene" aria-live="polite">{txt().spolocne.nacitavaSa}…</p>
+        {:then { default: Pripojenie }}
+          <Pripojenie zaciatok={() => zaciatok} hotovo={(j) => j && hotovo(j)} />
+        {:catch}
+          <p role="alert" class="chyba">{txt().pripojenie.netrebaSiet}</p>
+        {/await}
       {:else}
-        <h1>{txt().start.nadpis}</h1>
+        <h1 use:nadpisKroku>{txt().start.nadpis}</h1>
         <p>{txt().start.text}</p>
         <p>{txt().start.kod}</p>
         {#if chyba}<p role="alert" class="chyba">{txt().start.chyba}</p>{/if}
+        <p class="stahuje" role="status">{dlho ? txt().start.stahujeSa : ''}</p>
         <div class="tlacidla">
           <button class="tl hlavne velke" disabled={bezi} onclick={zacni}>{bezi ? txt().start.pripravujeSa : txt().start.zacat}</button>
           <button class="tl tiche" disabled={bezi} onclick={() => (ukazat = 'pripojenie')}>{txt().start.uzMam}</button>
@@ -79,8 +96,9 @@
 <style>
   main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     height: var(--vyska, 100dvh);
-    place-items: center;
+    justify-items: center;
     overflow-y: auto;
   }
   .harok {
@@ -88,12 +106,14 @@
     flex-direction: column;
     width: 100%;
     min-height: 100%;
+    /* Na stred cez okraje: vyšší obsah než obrazovka sa potom začína hore a dá sa k nemu posunúť. */
+    margin: auto 0;
     padding: calc(var(--hore) + 20px) 0 calc(var(--dole) + 24px);
     border-radius: 0;
   }
   .hlava {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
     padding-left: var(--m-5);
     align-items: center;
     min-height: 48px;
@@ -102,8 +122,9 @@
     margin-left: -12px;
   }
   .meno {
+    flex: 1 1 auto;
     padding-left: var(--m-3);
-    font-size: var(--p-4);
+    font-size: min(var(--p-4), 7vw);
     font-weight: 640;
     letter-spacing: -0.01em;
   }
@@ -117,25 +138,36 @@
     gap: var(--m-4);
     padding: clamp(28px, 9vh, 88px) var(--m-5) 0 var(--m-5);
   }
-  .mensie {
-    font-size: var(--p-3);
+  .meno.mensie {
+    flex-basis: 0;
+    font-size: min(var(--p-3), 6vw);
   }
   .obsah.vyssie {
     padding-top: var(--m-5);
   }
-  h1 {
-    font-size: clamp(2.1rem, 9.5vw, 2.7rem);
+  .obsah h1 {
+    font-size: min(2.7rem, max(9.5vw, 1.25rem));
   }
   p {
     max-width: 46ch;
     color: var(--text-2);
     font-size: 1.125rem;
   }
+  .stahuje:empty {
+    display: none;
+  }
+  .stahuje {
+    padding: 12px 14px;
+    border-radius: var(--r-ovladac);
+    background: var(--pero-jemne);
+    color: var(--text);
+  }
   .chyba {
     color: var(--chyba);
   }
   .tlacidla {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-top: auto;
     padding-top: var(--m-4);
@@ -145,10 +177,12 @@
     font-size: 1.2rem;
   }
   @media (min-width: 700px) {
+    main {
+      padding: 40px 0;
+    }
     .harok {
       width: 600px;
       min-height: 600px;
-      margin: 40px 0;
       padding: 32px 0 40px;
       border-radius: var(--r-harok);
       box-shadow: var(--tien-2);

@@ -8,7 +8,7 @@
     readonly text: string
     readonly ikona?: MenoIkony
     readonly nebezpecne?: boolean
-    /** Prepínacia položka: `true` ukáže fajku. */
+    /** Jedna z možností, z ktorých platí práve jedna: `true` ukáže fajku. */
     readonly zaskrtnute?: boolean
     /** Jazyk textu, ak je iný než jazyk aplikácie (čítačka ho potom prečíta správne). */
     readonly lang?: string
@@ -81,12 +81,14 @@
     <div class="zoznam" role="menu" aria-label={popis} bind:this={zoznam}>
       {#each polozky as p (p.text)}
         <button
-          role={p.zaskrtnute === undefined ? 'menuitem' : 'menuitemcheckbox'}
+          role={p.zaskrtnute === undefined ? 'menuitem' : 'menuitemradio'}
           aria-checked={p.zaskrtnute}
           tabindex="-1"
           class:nebezpecne={p.nebezpecne}
           onclick={() => {
             otvorene = false
+            // Najprv späť na tlačidlo ponuky; ak položka otvorí okno, vráti sa fokus sem.
+            obal.querySelector('button')?.focus({ preventScroll: true })
             p.akcia()
           }}
         >

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
   import type { Jadro, StavZariadenia, UdalostJadra } from '@poznamkovnik/jadro'
-  import { flushSync, setContext } from 'svelte'
+  import { flushSync, setContext, tick } from 'svelte'
   import { otvorJadro, UKAZKA } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
@@ -10,14 +10,17 @@
   import { cesta, chod } from './lib/cesta.svelte'
   import { zaznamenajChybu } from './lib/chyby'
   import { pripravujHladanie } from './lib/hladanie'
+  import { pismenoSkratky } from './lib/klavesy'
   import { obnovPosuny, ulozMiesto, zahodMiesto } from './lib/miesto'
   import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, smiePonuknut, strazCinnost } from './lib/pokoj'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { nacitajVopred } from './lib/vopred'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
+  import { strateny, zameraj } from './lib/zameraj'
   import OChybe from './moduly/odkazy/OChybe.svelte'
-  import { najdiModul } from './moduly/register'
+  import { MODULY, najdiModul, obrazovka } from './moduly/register'
   import { platforma } from './platforma'
   import Ikona from './prvky/Ikona.svelte'
   import Motiv from './prvky/Motiv.svelte'
@@ -43,6 +46,22 @@
   const cela = $derived(modul.celaObrazovka?.(casti) ?? false)
   const bezListy = $derived(modul.bezListy?.(casti) ?? false)
   const sTlacidlom = $derived(modul.zapis(casti))
+
+  $effect(() => {
+    document.title = stav.stav === 'pripravene' ? `${modul.nazov(txt())} – ${txt().aplikacia}` : txt().aplikacia
+  })
+  // Prechod na inú obrazovku na telefóne skryje tlačidlo, na ktorom bol fokus; pokračuje sa od nadpisu novej.
+  $effect(() => {
+    void cesta.teraz
+    void tick().then(() => {
+      if (stav.stav !== 'pripravene' || document.querySelector('dialog[open]') || !strateny()) return
+      const kam = [...document.querySelectorAll<HTMLElement>('#obsah [data-zaciatok], #obsah h1')].find((p) => p.checkVisibility())
+      if (kam) zameraj(kam)
+    })
+  })
+
+  /** Ďalší pokus o načítanie obrazovky. */
+  let pokus = $state(0)
 
   let straz: StrazUloziska | undefined
   let odpojene = $state(false)
@@ -100,6 +119,7 @@
     stav = { stav: 'pripravene', jadro }
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
+    void nacitajVopred([...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte')])
     if (!UKAZKA && platforma.platforma === 'web') {
       const nova = await strazUloziska('poznamkovnik').catch(() => undefined)
       if (stav.stav === 'pripravene' && stav.jadro === jadro) {
@@ -315,8 +335,9 @@
     const ciel = e.target as HTMLElement
     const pise = ciel.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ciel.tagName)
     if (pise || stav.stav !== 'pripravene') return
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && vratPosledne()) e.preventDefault()
-    else if (e.key === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]')) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && pismenoSkratky(e) === 'z' && vratPosledne()) e.preventDefault()
+    // Samotné písmeno by sa stlačilo omylom a hlasové ovládanie by ním otváralo okná (WCAG 2.1.4).
+    else if (e.altKey && !e.ctrlKey && !e.metaKey && pismenoSkratky(e) === 'n' && !document.querySelector('dialog[open]')) {
       e.preventDefault()
       zapisat()
     }
@@ -336,7 +357,15 @@
       <main id="obsah" tabindex="-1">
         {#key modul.id}
           <svelte:boundary onerror={(chyba) => (console.error(chyba), zaznamenajChybu(chyba))}>
-            <modul.obrazovka {casti} />
+            {#key pokus}
+              {#await obrazovka(modul)}
+                <p class="nacitava tlmene" aria-live="polite">{txt().spolocne.nacitavaSa}…</p>
+              {:then Obrazovka}
+                <Obrazovka {casti} />
+              {:catch}
+                <div class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa}><button class="tl hlavne" onclick={() => pokus++}>{txt().start.skusitZnova}</button></Prazdne></div>
+              {/await}
+            {/key}
             {#snippet failed(_chyba, znova)}
               <div class="sam"><Prazdne nadpis={txt().odkazy.obrazovkaSpadla} text={txt().odkazy.obrazovkaSpadlaText}><button class="tl hlavne" onclick={znova}>{txt().start.skusitZnova}</button>{@render oTom()}</Prazdne></div>
             {/snippet}
@@ -404,13 +433,23 @@
     min-height: 0;
     outline: none;
   }
+  .nacitava {
+    margin: auto;
+    padding: var(--m-5);
+  }
   .sam {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
     height: var(--vyska, 100dvh);
-    place-items: center;
+    justify-items: center;
+  }
+  .sam > :global(*) {
+    margin: auto 0;
   }
   .ukazka {
     height: 26px;
+    overflow: hidden;
     background: var(--opak);
     color: var(--na-opaku);
     font-size: 0.8125rem;
@@ -448,7 +487,8 @@
     border-radius: 10px;
     background: var(--pero);
     color: var(--na-pere);
-    transform: translateY(-80px);
+    /* Podľa vlastnej výšky: pri veľkom písme je odkaz vyšší a pevné číslo by ho nechalo ležať na tlačidlách. */
+    transform: translateY(calc(-100% - 16px));
   }
   .preskoc:focus {
     transform: none;
