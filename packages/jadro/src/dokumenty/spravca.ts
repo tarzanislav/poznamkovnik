@@ -183,7 +183,13 @@ export class SpravcaDokumentov {
   }
 
   async pouzi<T>(kam: Kam, f: (d: Dok) => T | Promise<T>): Promise<T> {
-    const d = await this.otvor(kam)
+    let d = await this.otvor(kam)
+    // Kým sa čakalo, zápis pred nami mohol zlyhať: v dokumente je potom zmena, ktorá neplatí. Čítať ju ani
+    // poslať na server nesmie nikto.
+    while (d.pokazeny) {
+      this.pusti(d)
+      d = await this.otvor(kam)
+    }
     try {
       return await f(d)
     } finally {

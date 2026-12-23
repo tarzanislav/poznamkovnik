@@ -14,7 +14,7 @@ export interface VstupUdajov {
   readonly dotyk: number
   readonly vzhlad: Vzhlad
   /** Chýba, keď sa aplikácia nespustila. */
-  readonly sync?: Pick<StavSynchronizacie, 'stav' | 'caka' | 'plne' | 'cakaNaKluc' | 'nezobrazitelneZmeny'>
+  readonly sync?: Pick<StavSynchronizacie, 'stav' | 'caka' | 'plne' | 'cakaNaKluc' | 'nezobrazitelneZmeny' | 'kod'>
   readonly chyby: readonly string[]
 }
 
@@ -29,7 +29,7 @@ export function systemAPrehliadac(agent: string, dotyk: number): string {
 
 export function udajeOZariadeni(u: VstupUdajov, t: Texty): string {
   const n = t.odkazy.udajeNazvy
-  const sync = u.sync && [u.sync.stav, u.sync.caka > 0 && String(u.sync.caka), u.sync.plne && 'plne', u.sync.cakaNaKluc && 'kluc', u.sync.nezobrazitelneZmeny && 'verzia'].filter(Boolean).join(', ')
+  const sync = u.sync && [u.sync.stav, u.sync.caka > 0 && String(u.sync.caka), u.sync.plne && 'plne', u.sync.cakaNaKluc && 'kluc', u.sync.nezobrazitelneZmeny && 'verzia', u.sync.kod !== undefined && t.sync.ine.kod(u.sync.kod)].filter(Boolean).join(', ')
   const riadky: readonly (readonly [string, string])[] = [
     [n.verzia, `${u.verzia} (${u.platforma})`],
     [n.system, systemAPrehliadac(u.agent, u.dotyk)],

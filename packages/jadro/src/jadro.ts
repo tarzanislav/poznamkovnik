@@ -63,6 +63,8 @@ const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200
 /** Skrytá stránka na počítači drží spojenie ešte chvíľu; telefón ho zavrie hneď (0006). */
 const ZAVRI_PO = 300_000
+/** Ako často sa skúša uložiť text, ktorý sa do zariadenia nezmestil. */
+const ULOZ_ZNOVA_PO = 30_000
 const HODINA = 3_600_000
 const OVER_ZALOHU_PO = 7 * DEN
 
@@ -135,6 +137,11 @@ export class JadroImpl implements Jadro {
         this.#prepocitajStav()
       },
       neulozene: (r) => {
+        // Text je len v pamäti a človek už možno nič neurobí; uloženie sa skúša samo, kým sa nepodarí.
+        this.#uloz ??= setTimeout(() => {
+          this.#uloz = undefined
+          if (!this.#zatvorene) void this.spravca.ulozVsetko().catch(() => {})
+        }, ULOZ_ZNOVA_PO)
         this.#zlozky.get(r.priestor)?.sync.prehodnot()
         this.#prepocitajStav()
       },
@@ -1063,6 +1070,7 @@ export class JadroImpl implements Jadro {
   }
 
   #uspatie: ReturnType<typeof setTimeout> | undefined
+  #uloz: ReturnType<typeof setTimeout> | undefined
   /** Koľkokrát sa človek vrátil do aplikácie. */
   #navraty = 0
 
@@ -1142,6 +1150,7 @@ export class JadroImpl implements Jadro {
     if (this.#zatvorene) return
     if (typeof window !== 'undefined') window.removeEventListener('online', this.#online)
     this.odkazy.vypni()
+    clearTimeout(this.#uloz)
     try {
       await this.#v.parovanie.zrusVsetko()
       for (const x of this.#zlozky.values()) {

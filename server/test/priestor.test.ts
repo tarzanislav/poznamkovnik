@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { dekodujObalku, dekodujZablokuj, dekodujZmazPriestor, DLZKA_HLAVICKY, ZATVORENIE } from '@poznamkovnik/protokol'
+import { dekodujObalku, dekodujZablokuj, dekodujZmazPriestor, DLZKA_HLAVICKY, LIMITY, ZATVORENIE } from '@poznamkovnik/protokol'
 import { ahoj, chvilu, nahodneId, prihlas, Rodina, Spojenie, spravaZaloz, stopa, Ucet, zaloz } from './klient'
 import { spustiSkusobnyServer } from './skusobny'
 import type { SkusobnyServer } from './skusobny-typy'
@@ -95,7 +95,7 @@ describe('prihlásenie a založenie', () => {
       for (let i = 0; i < 100 && (await vidi(s))?.join() !== co.join(); i++) await chvilu(20)
       expect(await vidi(s)).toEqual(co)
     }
-    const caka = (kod: number, okruh: 0 | 1 = 0, pocet = 3) => ({ typ: 'caka', okruh, doky: [nahodneId()], pocet, vek: 1000, este: 60_000, kod }) as const
+    const caka = (kod: number, okruh: 0 | 1 = 0, pocet = 3) => ({ typ: 'caka', okruh, doky: Array.from({ length: LIMITY.dokumentovVPredzvesti }, nahodneId), pocet, vek: 1000, este: 60_000, kod }) as const
 
     it('E8 oznam nič nestojí; po odpojení ostane jeden riadok, po odoslaní žiadny', async () => {
       const { ucet, z, p, s } = await novyUcet()
