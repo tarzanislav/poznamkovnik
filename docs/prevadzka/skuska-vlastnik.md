@@ -55,7 +55,7 @@ Toto je najdôležitejšia časť skúšky. Ak sa zoznamy líšia aj po dvoch mi
 | # | Čo urobiť | Čo má byť vidieť | ✓ |
 | --- | --- | --- | --- |
 | 16 | Na počítači **Rodina** → **Založiť rodinu**. Napíšte, ako vás majú volať (stačí prezývka), a názov rodiny. | Rodina s jedným členom. | |
-| 17 | Druhý človek na svojom telefóne otvorí adresu, zvolí **Už Poznámkovník používam** → **Pridávam sa k rodine**, napíše prezývku a vyberie **Dieťa** (aj keď je dospelý, je to len skúška). Potom **Nasnímať kód**. | Obraz z fotoaparátu. | |
+| 17 | Druhý človek na svojom telefóne otvorí adresu, ťukne na **Pridávam sa k rodine**, napíše prezývku a vyberie **Dieťa** (aj keď je dospelý, je to len skúška). Potom **Nasnímať kód**. | Obraz z fotoaparátu. | |
 | 18 | Vy kliknete na **Pridať člena**, on kód nasníma. Čísla z jeho telefónu napíšete vy na počítači a čísla z počítača napíše on v telefóne. | Obaja vidíte dvoch členov. | |
 | 19 | Napíšte poznámku `Výlet`, otvorte ju a cez tri bodky zvoľte **Ukázať rodine**. | Druhý človek ju má na svojom telefóne. | |
 | 20 | Napíšte poznámku `Prekvapenie`, otvorte ju a cez tri bodky zvoľte **Ukázať len dospelým**. | Druhý človek ju **nevidí**. | |

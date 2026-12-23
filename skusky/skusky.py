@@ -363,7 +363,7 @@ def skuska_c(s: Skuska) -> None:
     mama.chod("poznamky")
     mama.otvor_poznamku("Prázdniny")
     mama.menu("Ukázať rodine")
-    mama.s.get_by_text("Vidí rodina.").wait_for()
+    mama.vidi("Vidí rodina")
     for z in (otec, dcera):
         z.ma_poznamku("Prázdniny")
         z.otvor_poznamku("Prázdniny")
@@ -375,7 +375,7 @@ def skuska_c(s: Skuska) -> None:
     mama.rychly_zapis("Darček pre dcéru\nmodrý bicykel TAJNE")
     mama.otvor_poznamku("Darček pre dcéru")
     mama.menu("Ukázať len dospelým")
-    mama.s.get_by_text("Vidia dospelí.").wait_for()
+    mama.vidi("Vidia dospelí")
     otec.ma_poznamku("Darček pre dcéru")
     otec.otvor_poznamku("Darček pre dcéru")
     cakaj(lambda: "TAJNE" in otec.telo(), "poznámka pre dospelých u otca")
@@ -411,7 +411,7 @@ def skuska_c(s: Skuska) -> None:
     mama.zavri_poznamku()
     mama.otvor_poznamku("Prázdniny")
     mama.menu("Ukázať len dospelým")
-    mama.s.get_by_text("Vidia dospelí.").wait_for()
+    mama.vidi("Vidia dospelí")
     dcera.zavri_poznamku()
     cakaj(lambda: not any("Prázdniny" in p for p in dcera.poznamky()), "poznámka zmizla dcére", 40)
     s.ok("keď mama spoločnú poznámku nechá len dospelým, dcére zmizne")
@@ -478,7 +478,7 @@ def skuska_c3(s: Skuska) -> None:
         mama.rychly_zapis(f"{nazov}\ntext")
         mama.otvor_poznamku(nazov)
         mama.menu(komu)
-        mama.s.get_by_text("Vidí rodina." if komu == "Ukázať rodine" else "Vidia dospelí.").first.wait_for()
+        mama.vidi("Vidí rodina" if komu == "Ukázať rodine" else "Vidia dospelí")
         mama.zavri_poznamku()
 
     tablet = s.nove("tablet").otvor()
@@ -542,7 +542,7 @@ def skuska_c3(s: Skuska) -> None:
     mama.rychly_zapis("Po odobratí\nx")
     mama.otvor_poznamku("Po odobratí")
     mama.menu("Ukázať rodine")
-    mama.s.get_by_text("Vidí rodina.").wait_for()
+    mama.vidi("Vidí rodina")
     mama.zavri_poznamku()
     time.sleep(3)
     tablet.nema_poznamku("Po odobratí")
@@ -671,7 +671,7 @@ def skuska_e(s: Skuska) -> None:
     mama.rychly_zapis("Chata\nprvý riadok\ndruhý riadok\ntretí riadok")
     mama.otvor_poznamku("Chata")
     mama.menu("Ukázať rodine")
-    mama.s.get_by_text("Vidí rodina.").wait_for()
+    mama.vidi("Vidí rodina")
     otec.ma_poznamku("Chata")
     otec.otvor_poznamku("Chata")
     cakaj(lambda: otec.telo().count("riadok") == 3, "tri riadky u otca")
@@ -726,7 +726,7 @@ def skuska_e(s: Skuska) -> None:
     s.zmeraj("napísanie 6 písmen na konci dlhej poznámky", time.monotonic() - t)
     t = time.monotonic()
     otec.menu("Ukázať rodine")
-    otec.s.get_by_text("Vidí rodina.").wait_for(timeout=60_000)
+    otec.vidi("Vidí rodina", 60)
     mama.ma_poznamku("Kronika", 90)
     s.zmeraj("ukázanie dlhej poznámky rodine po jej objavenie u mamy", time.monotonic() - t)
     t = time.monotonic()
@@ -947,10 +947,10 @@ def skuska_f2(s: Skuska) -> None:
     server("dennyLimit", True)
     for i in range(3):
         a.rychly_zapis(f"Cez limit {i}")
-    stav = a.s.get_by_role("button", name=re.compile("Pokračuje v noci")).first
+    stav = a.s.get_by_role("button", name=re.compile("Odíde v noci")).first
     stav.wait_for(timeout=60_000)
     stav.click()
-    veta = a.s.locator(".vysvetlenie .hlavna").inner_text()
+    veta = a.s.locator(".vysvetlenie .hlavna").inner_text().replace("\u00a0", " ")
     s.over(re.search(r"Zmeny sú v zariadení a odošlú sa v noci po \d{1,2}[:.]\d{2}", veta), f"aplikácia povie, čo sa deje: „{veta}“")
     a.zavri_okno()
     a.zatvor()
@@ -989,7 +989,7 @@ def skuska_g(s: Skuska) -> None:
     mama.rychly_zapis("Spoločné\nvšetci")
     mama.otvor_poznamku("Spoločné")
     mama.menu("Ukázať rodine")
-    mama.s.get_by_text("Vidí rodina.").wait_for()
+    mama.vidi("Vidí rodina")
     mama.zavri_poznamku()
     tablet = s.nove("tablet").otvor()
     pripoj_zariadenie(mama, tablet)
@@ -1024,7 +1024,7 @@ def skuska_g(s: Skuska) -> None:
     s.ok("kód malými písmenami a s medzerami vráti súkromné aj rodinné poznámky")
     nove.chod("rodina")
     cakaj(lambda: "Mama" in nove.text() and "Doma" in nove.text(), "rodina po obnove")
-    mama.s.get_by_text(re.compile("K účtu sa pripojilo zariadenie Linux")).wait_for(timeout=30_000)
+    mama.s.get_by_text(re.compile(r"K\súčtu sa pripojilo zariadenie Linux")).wait_for(timeout=30_000)
     s.ok("ostatné zariadenia dostali oznam o novom zariadení")
 
     # Tablet sa stratil. Mama ho odpojí.
@@ -1319,7 +1319,7 @@ def skuska_i(s: Skuska) -> None:
     s.ok("nákupný zoznam je späť aj s kúpenými vecami")
     a.chod("nastavenia")
     a.s.locator("input[type=file]").set_input_files(str(zaloha))
-    a.s.get_by_text("Pridaných 0 vecí").wait_for()
+    a.s.get_by_text("Všetko z tohto súboru tu už je").wait_for()
     a.chod("poznamky")
     s.over(len(a.poznamky()) == 2, "druhý dovoz toho istého súboru nič nezdvojí")
     zly = s.priecinok / "obrazok.zip"
@@ -1401,12 +1401,12 @@ def skuska_k(s: Skuska) -> None:
     mama.rychly_zapis(f"{K}-spolocna\n{K}-text2")
     mama.otvor_poznamku(f"{K}-spolocna")
     mama.menu("Ukázať rodine")
-    mama.s.get_by_text("Vidí rodina.").wait_for()
+    mama.vidi("Vidí rodina")
     mama.zavri_poznamku()
     mama.rychly_zapis(f"{K}-dospeli\n{K}-text3")
     mama.otvor_poznamku(f"{K}-dospeli")
     mama.menu("Ukázať len dospelým")
-    mama.s.get_by_text("Vidia dospelí.").wait_for()
+    mama.vidi("Vidia dospelí")
     mama.zavri_poznamku()
     mama.chod("nakupy")
     mama.tl("Nový zoznam").click()
@@ -1518,7 +1518,7 @@ def skuska_l(s: Skuska) -> None:
     mama.menu("Upraviť zošit")
     mama.tl("Zmazať zošit").click()
     cakaj(lambda: not zosity(), "zmazaný zošit")
-    mama.s.get_by_role("status").or_(mama.s.locator("body")).get_by_role("button", name="Späť").last.click()
+    mama.s.get_by_role("status").or_(mama.s.locator("body")).get_by_role("button", name="Vrátiť").last.click()
     cakaj(lambda: len(zosity()) == 1, "vrátený zošit")
     s.ok("zošit sa dá zmazať aj vrátiť")
 
@@ -1642,7 +1642,7 @@ def skuska_p(s: Skuska) -> None:
     tel.tl("Ísť nakupovať").click()
     tel.s.get_by_text("Aktuálne", exact=True).wait_for()
     tel.bez_siete()
-    tel.s.get_by_text(re.compile("^Bez signálu, stav z ")).wait_for(timeout=90_000)
+    tel.s.get_by_text(re.compile(r"^Bez internetu, stav z\s")).wait_for(timeout=90_000)
     tel.fot(str(s.priecinok / "p-bez-signalu.png"))
     pc.pridaj_vec("Maslo")
     pc.vsetko_odoslane()
@@ -1678,7 +1678,7 @@ def skuska_p(s: Skuska) -> None:
     pc.rychly_zapis("Rozpísané na počítači")
     pc.otvor_poznamku("Rozpísané na počítači")
     pc.editor().click()
-    znacka = tel.s.get_by_role("button", name=re.compile("Niečo z iného zariadenia ešte neprišlo"))
+    znacka = tel.s.get_by_role("button", name=re.compile(r"Niečo z\siného zariadenia ešte neprišlo"))
     t = time.monotonic()
     while time.monotonic() - t < 12:
         pc.s.keyboard.type("slovo ")
@@ -1757,7 +1757,7 @@ def skuska_n(s: Skuska) -> None:
     s.over(udaje.startswith("Verzia: 0.1.1 (web)\nSystém: Android 16, Chrome 158\n") and len(udaje.split("\n")) == 6, "pred odoslaním vidno presný text údajov o zariadení")
     mama.fot(str(s.priecinok / "n-chyba.png"))
     mama.tl("Odoslať").click()
-    mama.s.get_by_text("Odoslané. Ďakujeme!").wait_for()
+    mama.s.get_by_text("Odoslané. Ďakujeme.").wait_for()
     cakaj(lambda: mama.s.get_by_text(re.compile("^Odoslané (práve teraz|dnes)")).count() == 1, "odkaz v „Moje odkazy“")
     s.over(mama.s.get_by_label("Čo sa stalo a čo sa malo stať?").input_value() == "", "po odoslaní sa pole vyprázdni a odkaz je v „Moje odkazy“")
 
@@ -1829,7 +1829,7 @@ def skuska_n(s: Skuska) -> None:
     s.over("UnknownError" in chyby and "KANARIK" not in chyby, f"v údajoch je kód chyby bez jej textu ({chyby})")
     mama.fot(str(s.priecinok / "n-napisat-o-tom.png"))
     okno(mama).get_by_role("button", name="Odoslať").click()
-    mama.s.get_by_text("Odoslané. Ďakujeme!").wait_for()
+    mama.s.get_by_text("Odoslané. Ďakujeme.").wait_for()
     autor.tl("Pozrieť nové").click()
     autor.tl(re.compile("Aplikácia sa neotvorila"), presne=False).wait_for()
     s.ok("odkaz z chybovej obrazovky prišiel, hoci sa jadro neotvorilo")
@@ -1955,7 +1955,7 @@ def skuska_r(s: Skuska) -> None:
         z.pridaj_vec(*(f"vec {pismo} {i}" for i in range(12)))
         z.s.locator(".toast").first.wait_for()
         cakaj(lambda: z.s.evaluate(volne) >= 0, f"nákup, písmo {pismo}: posledná vec nad oznamom", 5)
-        z.s.get_by_role("button", name="Vymazať kúpené").click()
+        z.s.get_by_role("button", name="Zmazať kúpené").click()
         z.s.get_by_text(re.compile("^Zmazan")).wait_for()
         cakaj(lambda: z.s.evaluate(volne) >= 0, f"nákup, písmo {pismo}: posledná vec nad dvoma oznamami", 5)
         z.odskrtni("Mlieko" if pismo == 16 else "Vec 16 0")
@@ -2019,8 +2019,183 @@ def skuska_s(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# ───────── t) Očami človeka ─────────
+
+
+def skuska_t(s: Skuska) -> None:
+    """Celé príbehy tak, ako ich prejde rodina: napísané sa neschová, pozvaný trafí k spoločnému nákupu, v obchode sa vie, čo pribudlo."""
+    tukni = "addEventListener('click', (e) => e.isTrusted && (window.tuknuti = (window.tuknuti ?? 0) + 1), true)"
+
+    def pocitaj(z: Zariadenie) -> None:
+        z.s.evaluate(tukni)
+
+    def najviac(z: Zariadenie, kolko: int, co: str) -> None:
+        n = z.s.evaluate("window.tuknuti ?? 0")
+        s.over(n <= kolko, f"{co}: {n} ťuknutí (najviac {kolko})")
+        z.s.evaluate("window.tuknuti = 0")
+
+    # Rýchly zápis: okno sa dá zavrieť štyrmi spôsobmi a text vždy ostane medzi poznámkami, práve raz.
+    mama = s.nove("mama").otvor()
+    pocitaj(mama)
+    mama.zacni()
+    spat = lambda: mama.s.evaluate("history.back()")  # noqa: E731
+    vedla = lambda: mama.s.mouse.click(200, 60)  # noqa: E731
+    for i, zavri in enumerate((vedla, mama.zavri_okno, spat, lambda: mama.s.keyboard.press("Escape"))):
+        mama.s.locator(".zapisat").tap()
+        mama.s.keyboard.type(f"Kľúče visia na klinci {i}")
+        zavri()
+        mama.s.get_by_label("Čo si chceš zapísať?").wait_for(state="hidden")
+        cakaj(lambda: len(mama.poznamky()) == i + 1, f"poznámka po zavretí okna {i}", 5)
+        if i == 0:
+            najviac(mama, 3, "od prvého spustenia po prvú poznámku")
+    mama.s.locator(".zapisat").tap()
+    s.over(mama.s.get_by_label("Čo si chceš zapísať?").input_value() == "", "zavreté okno zápisu text uloží ako poznámku a ďalší zápis je prázdny")
+    mama.zavri_okno()
+    s.over(len(mama.poznamky()) == 4, "prázdne okno poznámku nezaloží")
+    mama.s.locator(".zapisat").tap()
+    mama.s.keyboard.type("Dvakrát ťuknuté")
+    mama.s.locator("dialog .kam .hlavne").evaluate("(t) => { t.click(); t.click() }")
+    mama.ma_poznamku("Dvakrát ťuknuté")
+    time.sleep(0.5)
+    s.over(len(mama.poznamky()) == 5, "dvojité ťuknutie na Uložiť nezaloží dve poznámky")
+
+    # Zmazaná poznámka: nad „je v koši“ nesvieti starší oznam a po návrate z koša oznam o koši zmizne.
+    mama.otvor_poznamku("Dvakrát ťuknuté")
+    mama.menu("Zmazať")
+    mama.s.locator(".toast").filter(has_text="v koši").wait_for()
+    s.over(mama.s.locator(".toast").count() == 1, "po zmazaní svieti jediný oznam, ten o koši")
+    mama.menu("Kôš")
+    mama.tl("Obnoviť: Dvakrát ťuknuté").click()
+    cakaj(lambda: mama.s.locator(".toast").all_inner_texts() and not any("v koši" in t for t in mama.s.locator(".toast").all_inner_texts()), "oznam o koši po obnovení", 5)
+    s.ok("po obnovení z koša už nič netvrdí, že poznámka je v koši")
+    mama.spat()
+
+    # Pozvaný člen: na úvode nájde vetu, ktorú mu povie mama, a skončí pri spoločnom nákupe.
+    mama.chod("nakupy")
+    mama.tl("Nakupovať s rodinou").click()
+    zaloz_rodinu(mama, "Mama", "Doma")
+    mama.chod("nakupy")
+    mama.pridaj_vec("mlieko", "chlieb", "jablká", "syr")
+    otec = s.nove("otec").otvor()
+    pocitaj(otec)
+    otec.tl("Pridávam sa k rodine").tap()
+    otec.s.get_by_label("Ako ťa má rodina vidieť?").fill("Otec")
+    otec.tl("Pokračovať").tap()
+    mama.ukaz_kod("clen")
+    veta = mama.s.get_by_role("dialog").inner_text().replace("\u00a0", " ")
+    s.over("„Pridávam sa k rodine“" in veta and mama.tl("Poslať adresu").count() == 1, "pokyn pre nového člena má presne meno tlačidla z úvodu a dá sa mu poslať adresa aplikácie")
+    mama.tl("Poslať adresu").click()
+    mama.s.get_by_text("Adresa je skopírovaná").wait_for()
+    s.over("http://localhost:1/" in mama.s.evaluate("navigator.clipboard.readText()"), "adresa vedie na stránku, z ktorej sa aplikácia inštaluje")
+    otec.nastav_kameru(mama)
+    otec.tl("Nasnímať kód").tap()
+    vymen_cisla(mama, otec)
+    cakaj(lambda: "#/nakupy" in otec.s.url and len(otec.veci()) == 4, "otec hneď pri spoločnom nákupe", 40)
+    najviac(otec, 5, "pridanie sa k rodine až po spoločný nákup, bez písania mena a čísel")
+
+    # Kto poznámku vidí, je napísané pri nej; dá sa to zmeniť aj vziať späť.
+    mama.chod("poznamky")
+    mama.otvor_poznamku("klinci 0")
+    komu = mama.s.locator("button.komu")
+    s.over(komu.inner_text().strip() == "Len ja", "pri vlastnej poznámke je napísané, že ju vidím len ja")
+    komu.click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Celá rodina").click()
+    cakaj(lambda: komu.inner_text().strip() == "Vidí rodina", "poznámku vidí rodina")
+    otec.ma_poznamku("klinci 0")
+    mama.s.locator(".toast").filter(has_text="vidí rodina").get_by_role("button").first.click()
+    cakaj(lambda: komu.inner_text().strip() == "Len ja", "poznámka znova len moja")
+    cakaj(lambda: not any("klinci 0" in p for p in otec.poznamky()), "poznámka u otca zmizla", 40)
+    mama.zavri_poznamku()
+    s.over(sum("klinci 0" in p for p in mama.poznamky()) == 1, "ukázanie rodine sa dá jedným ťuknutím vziať späť a poznámka je stále jedna")
+
+    # Fotka sa neposiela: kto ju nemá, vidí o tom jednu vetu, nie dve.
+    from PIL import Image
+
+    blok = s.priecinok / "blok.png"
+    Image.new("RGB", (800, 600), (80, 120, 90)).save(blok)
+    mama.otvor_poznamku("klinci 1")
+    mama.s.locator("input[type=file]").first.set_input_files(str(blok))
+    mama.s.locator(".fotky img").wait_for(timeout=30_000)
+    mama.menu("Ukázať rodine")
+    mama.vidi("Vidí rodina")
+    s.over(mama.s.get_by_text("Fotky sa nikam neposielajú").is_visible(), "pri fotke je napísané, že ostáva len tu")
+    mama.zavri_poznamku()
+    otec.ma_poznamku("klinci 1")
+    otec.otvor_poznamku("klinci 1")
+    otec.s.get_by_text("Fotka je uložená len v zariadení, kde vznikla").wait_for()
+    s.over(not otec.s.get_by_text("Fotky sa nikam neposielajú").is_visible(), "kto fotku nemá, má to napísané raz a na jej mieste")
+    otec.zavri_poznamku()
+
+    # Dve časti obchodu: „späť“ patrí tomu, kto odškrtol, a pribudnutá vec sa ohlási.
+    for z in (mama, otec):
+        z.chod("nakupy")
+        z.tl("Ísť nakupovať").click()
+    otec.odskrtni("Mlieko")
+    cakaj(lambda: "Mlieko" not in [v for v, k in mama.vsetky_veci() if not k], "mama vidí mlieko v košíku")
+    s.over(mama.s.locator(".posledne").count() == 0, "mame sa neponúka vrátiť to, čo vzal otec")
+    mama.odskrtni("Chlieb")
+    cakaj(lambda: "Chlieb" not in [v for v, k in otec.vsetky_veci() if not k], "otec vidí chlieb v košíku")
+    s.over(otec.s.locator(".posledne span").inner_text() == "Kúpené: Mlieko", "otcovi ostáva na vrátenie jeho vlastná vec")
+    mama.tl("Hotovo").click()
+    mama.pridaj_vec("banány")
+    otec.s.get_by_text("Pribudlo: Banány").wait_for()
+    s.over(mama.s.get_by_text("Pribudlo:").count() == 0, "kto je v obchode, dozvie sa, čo mu doma pripísali")
+    otec.s.locator(".posledne button").click()
+    cakaj(lambda: "Mlieko" in [v for v, k in mama.vsetky_veci() if not k], "mlieko vrátené na zoznam")
+    time.sleep(0.5)
+    s.over(otec.s.get_by_text("Pribudlo: Mlieko").count() == 0, "vlastné vrátenie sa ako novinka neohlási")
+
+    # Návrhy: čo kúpila mama, ponúkne aj otcovi, hoci to nikdy nenapísal a zo zoznamu to už zmizlo.
+    mama.pridaj_vec("kvasnice")
+    mama.odskrtni("Kvasnice")
+    otec.tl("Hotovo").click()
+    cakaj(lambda: otec.veci().get("Kvasnice") is True, "kúpené kvasnice u otca")
+    time.sleep(2.5)
+    mama.tl(re.compile("kúpené$")).click()
+    cakaj(lambda: "Kvasnice" not in otec.veci(), "vyčistený zoznam")
+    otec.s.get_by_role("textbox", name="Pridať na zoznam").locator("visible=true").first.click()
+    cakaj(lambda: "Kvasnice" in otec.s.locator(".navrhy button:visible").all_inner_texts(), "návrh z toho, čo kupuje rodina", 5)
+    s.ok("návrhy ponúkajú aj to, čo kupujú ostatní")
+
+    # Telefón aplikáciu vo vrecku ukončí: po otvorení je človek zase v obchode, po „Hotovo“ už nie.
+    otec.pridaj_vec("rožky")
+    otec.s.evaluate("document.activeElement.blur()")
+    otec.tl("Ísť nakupovať").click()
+    otec.s.locator(".obchod").wait_for()
+    otec.zatvor()
+    otec.otvor()
+    otec.s.locator(".obchod").wait_for()
+    s.over(otec.s.get_by_role("heading", level=1).inner_text() == "Nákup", "aplikácia ukončená uprostred nákupu sa otvorí zase v obchode")
+    otec.tl("Hotovo").click()
+    otec.s.locator(".nakupy").wait_for()
+    otec.zatvor()
+    otec.otvor()
+    otec.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
+    s.ok("po skončenom nákupe sa aplikácia otvára na poznámkach")
+
+    # Kto si z druhého zoznamu odskočí k poznámkam, vráti sa k nemu.
+    otec.chod("nakupy")
+    otec.tl("Nový zoznam").click()
+    otec.s.get_by_role("dialog").get_by_label("Názov", exact=True).fill("Drogéria")
+    otec.tl("Uložiť").click()
+    otec.s.get_by_role("heading", name="Drogéria", exact=True).wait_for()
+    otec.chod("poznamky")
+    otec.chod("nakupy")
+    s.over(otec.s.locator("h1:visible").inner_text() == "Drogéria", "Nákupy sa otvoria na zozname, ktorý bol naposledy otvorený")
+
+    # Odpisovanie záchranného kódu z papiera.
+    novy = s.nove("novy").otvor()
+    novy.tl("Už Poznámkovník používam").click()
+    novy.tl(re.compile("^Mám záchranný kód"), presne=False).click()
+    pole = novy.s.get_by_label("Záchranný kód")
+    pole.click()
+    novy.s.keyboard.type("abcd efgh1")
+    s.over(pole.input_value() == "abcd-efgh-1" and novy.s.get_by_text("Napísané: 9 z 32 znakov").count() == 1, "kód sa delí po štyroch a je vidieť, koľko ešte chýba")
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s, skuska_t,
 )}
 ZOSTAVA = Path()
 

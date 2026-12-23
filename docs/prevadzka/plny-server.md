@@ -6,7 +6,7 @@ Krátky postup pre vlastníka. Poznámky v zariadeniach sú vždy v poriadku; pl
 
 | Čo hlási aplikácia | Čo to znamená | Čo urobiť |
 | --- | --- | --- |
-| „Dnes je server plný“ | Minul sa denný rozpočet zápisov alebo čítania, celej služby alebo jedného účtu. Nový účet má prvý týždeň menší podiel, takže sa to môže ukázať tomu, kto si naraz prenesie viac než tisíc poznámok. | Nič. Zmeny odídu a chýbajúce sa stiahnu samy po polnoci svetového času (u nás v noci). Keď sa to opakuje viac dní, napíšte pomocníkovi. |
+| „Server dnes už nič viac neprijme“ | Minul sa denný rozpočet zápisov alebo čítania, celej služby alebo jedného účtu. Nový účet má prvý týždeň menší podiel, takže sa to môže ukázať tomu, kto si naraz prenesie viac než tisíc poznámok. | Nič. Zmeny odídu a chýbajúce sa stiahnu samy po polnoci svetového času (u nás v noci). Keď sa to opakuje viac dní, napíšte pomocníkovi. |
 | „Miesto na serveri je plné“ u **jedného** človeka alebo rodiny | Minuli svoje miesto. | Napíšte pomocníkovi. |
 | „Miesto na serveri je plné“ u **nových** ľudí | Naraz je živých 300 účtov alebo 300 rodín. | Zvýšte strop, postup nižšie. |
 

@@ -5,7 +5,7 @@
   import { jadro, skus } from '../../lib/app.svelte'
   import type { Sledovana } from '../../lib/sleduj.svelte'
   import { sledujVsetky } from '../../lib/sleduj.svelte'
-  import { oznam } from '../../lib/toasty.svelte'
+  import { oznam, zavriOznamO } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
@@ -27,7 +27,9 @@
       await (druh === 'poznamka' ? p.poznamky : p.zoznamy.hlavicky).obnov(z.id)
       return true
     })
-    if (vysledok) oznam(druh === 'poznamka' ? txt().poznamky.obnovena : txt().nakupy.zoznamObnoveny)
+    if (!vysledok) return
+    zavriOznamO(z.id)
+    oznam(druh === 'poznamka' ? txt().poznamky.obnovena : txt().nakupy.zoznamObnoveny)
   }
 </script>
 

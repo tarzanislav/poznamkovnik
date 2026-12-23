@@ -188,7 +188,7 @@ class Zariadenie:
         self.s.screenshot(path=kam)
 
     def text(self) -> str:
-        return self.s.locator("body").inner_text()
+        return self.s.locator("body").inner_text().replace("\u00a0", " ")
 
     def zacni(self) -> None:
         """Prvé spustenie bez otázok."""
@@ -251,6 +251,10 @@ class Zariadenie:
 
     def telo(self) -> str:
         return "\n".join(self.editor().locator("> *").all_inner_texts())
+
+    def vidi(self, kto: str, cas: float = 20) -> None:
+        """Veta pod názvom otvorenej poznámky: kto ju vidí."""
+        self.s.locator("button.komu").filter(has_text=kto).wait_for(timeout=cas * 1000)
 
     def zavri_poznamku(self) -> None:
         if self.uzke:

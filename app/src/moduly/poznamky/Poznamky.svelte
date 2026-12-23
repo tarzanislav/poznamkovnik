@@ -146,7 +146,7 @@
     const v = await skus(() => jadro().priestor(p.priestor)!.poznamky.zmaz(p.id))
     if (!v) return
     vymen('poznamky')
-    oznamSoSpat(txt().poznamky.presunutaDoKosa, v)
+    oznamSoSpat(txt().poznamky.presunutaDoKosa, v, 'zmazane', p.id)
   }
 
   const vybranyZosit = $derived(zosity.find((z) => z.id === zosit))

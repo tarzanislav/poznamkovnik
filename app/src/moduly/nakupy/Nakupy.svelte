@@ -1,15 +1,22 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Nákupný zoznam. Bežné zobrazenie a „v obchode“: väčšie riadky, bez lišty, obrazovka nezhasína. -->
+<script lang="ts" module>
+  /** Naposledy otvorený zoznam: kto si odskočí k poznámkam, vráti sa k nemu a nepripisuje na iný. */
+  let posledny: { readonly zoznam: string; readonly kedy: number } | undefined
+  const POSLEDNY_PLATI = 2 * 3_600_000
+</script>
+
 <script lang="ts">
   import type { Id, NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
   import { tick, untrack } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
-  import { jadro, najdiClena, skus } from '../../lib/app.svelte'
+  import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
+  import { skonciNakup, zapisNakup } from '../../lib/rozbehnuty-nakup'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { strateny } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
@@ -24,7 +31,7 @@
   import OknoVeci from './OknoVeci.svelte'
   import OknoZoznamu from './OknoZoznamu.svelte'
   import Pridavanie from './Pridavanie.svelte'
-  import { predvolenyZoznam, pridajNaZoznam } from './pridanie'
+  import { naucSaKupene, predvolenyZoznam, pridajNaZoznam } from './pridanie'
   import type { Oddelenie } from './slovnik'
   import Vec from './Vec.svelte'
 
@@ -49,7 +56,8 @@
     // Kým nie sú načítané zoznamy zo všetkých priestorov, nevyberá sa. Inak by na chvíľu naskočil môj
     // namiesto rodinného a rýchlo napísaná vec by skončila na nesprávnom.
     if (!hlavicky.nacitane) return zoznamy.find((z) => z.id === casti[0])
-    return zoznamy.find((z) => z.id === casti[0]) ?? zoznamy.find((z) => z.id === predvolenyZoznam()?.zoznam) ?? zoznamy[0]
+    const nedavny = posledny && Date.now() - posledny.kedy < POSLEDNY_PLATI ? posledny.zoznam : undefined
+    return zoznamy.find((z) => z.id === casti[0]) ?? zoznamy.find((z) => z.id === nedavny) ?? zoznamy.find((z) => z.id === predvolenyZoznam()?.zoznam) ?? zoznamy[0]
   })
   const idZoznamu = $derived(vybrany?.id)
   const priestor = $derived((priestory.hodnota ?? []).find((p) => p.info.hodnota().id === vybrany?.priestor))
@@ -82,8 +90,10 @@
   })
   const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
   const ostava = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky.filter((p) => !p.odskrtnute).length)
+  /** Len čo je odškrtnuté mnou: v dvoch častiach obchodu by som inak „vrátil“ vec, ktorú práve vzal niekto iný. */
   const naposledy = $derived.by(() => {
-    const kupene = (polozky.hodnota ?? []).filter((p) => p.odskrtnute)
+    const ja = priestor && jadro().ja(priestor.info.hodnota().id)
+    const kupene = (polozky.hodnota ?? []).filter((p) => p.odskrtnute && p.odskrtol === ja)
     return kupene.reduce<Polozka | undefined>((n, p) => ((p.odskrtnute_kedy ?? 0) > (n?.odskrtnute_kedy ?? 0) ? p : n), undefined)
   })
 
@@ -108,6 +118,7 @@
     const nove = !p.odskrtnute
     const ids = zastupuje(p.id)
     for (const id of ids) {
+      videne?.add(id)
       clearTimeout(drzane.get(id))
       if (nove) drzane.set(id, setTimeout(() => presun(id), 650))
       else drzane.delete(id)
@@ -132,10 +143,11 @@
   }
 
   async function zmazZoznam() {
-    const v = await skus(() => priestor!.zoznamy.hlavicky.zmaz(vybrany!.id))
+    const { id } = vybrany!
+    const v = await skus(() => priestor!.zoznamy.hlavicky.zmaz(id))
     if (!v) return
     vymen('nakupy')
-    oznamSoSpat(txt().nakupy.zoznamZmazany, v)
+    oznamSoSpat(txt().nakupy.zoznamZmazany, v, 'zmazane', id)
   }
 
   async function posli() {
@@ -152,10 +164,47 @@
     chod('nakupy', vybrany!.id, 'obchod')
   }
 
+  $effect(() => {
+    if (casti[0] && casti[0] === vybrany?.id) posledny = { zoznam: casti[0], kedy: Date.now() }
+    // Zoznam z rozbehnutého nákupu medzitým niekto zmazal.
+    else if (vObchode && hlavicky.nacitane && vybrany) vymen('nakupy')
+  })
+  $effect(() => {
+    if (!vObchode || !idZoznamu) return
+    const zoznam = idZoznamu
+    const zapis = () => zapisNakup(zoznam)
+    zapis()
+    document.addEventListener('visibilitychange', zapis)
+    return () => {
+      document.removeEventListener('visibilitychange', zapis)
+      skonciNakup()
+    }
+  })
+
   // Kým sa so zoznamom chodí po obchode a nikto iný sa naň nepozerá, odškrtnutia idú v spoločných dávkach.
   $effect(() => {
     if (!vObchode || !priestor || !idZoznamu) return
     return priestor.zoznamy.vObchode(idZoznamu)
+  })
+
+  // Kto chodí po obchode, má sa dozvedieť, že mu doma niekto ešte niečo pripísal; oddelenie už môže mať za sebou.
+  let videne: Set<string> | undefined
+  $effect(() => {
+    if (!vObchode || !polozky.nacitane) return void (videne = undefined)
+    const cakaju = (polozky.hodnota ?? []).filter((p) => !p.odskrtnute)
+    const nove = videne ? cakaju.filter((p) => !videne!.has(p.id)) : []
+    videne = new Set([...(videne ?? []), ...cakaju.map((p) => p.id)])
+    if (nove.length === 0) return
+    untrack(() => oznam(nove.length === 1 ? txt().nakupy.pribudlo(nove[0]!.nazov) : txt().nakupy.pribudloViac(nove.length), { ms: 10_000 }))
+    navigator.vibrate?.([30, 60, 30])
+  })
+
+  // Krátky odklad: odškrtáva sa po viac vecí za sebou.
+  $effect(() => {
+    const [zoznam, veci] = [idZoznamu, polozky.hodnota]
+    if (!zoznam || !veci?.length) return
+    const casovac = setTimeout(() => void naucSaKupene(zoznam, veci).catch(() => {}), 1500)
+    return () => clearTimeout(casovac)
   })
 
   const nastavTriedenie = (triedenie: Triedenie) => void skus(() => priestor!.zoznamy.hlavicky.uprav(vybrany!.id, { triedenie }))
@@ -176,7 +225,7 @@
     ]
   })
 
-  // V obchode nech telefón nezhasína a oznam s druhým tlačidlom Späť nech neprekáža.
+  // V obchode nech telefón nezhasína a oznam s druhým tlačidlom Vrátiť nech neprekáža.
   $effect(() => {
     if (!vObchode) return
     untrack(() => oznamy.vsetky.filter((t) => !t.trvaly).forEach((t) => zavriToast(t.id)))
@@ -284,7 +333,9 @@
             {#if !vidno.kupeneCele}<div class="este" use:riadky.koniec></div>{/if}
           {/if}
         {:else if polozky.nacitane}
-          <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText} />
+          <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText}>
+            {#if rodina.nacitane && !rodina.hodnota && !jeSpolocne()}<button class="tl tiche" onclick={() => chod('rodina')}><Ikona meno="rodina" velkost={22} />{txt().nakupy.sRodinou}</button>{/if}
+          </Prazdne>
         {/if}
       </div>
       <div class="pridavanie uzke"><Pridavanie polozky={polozky.hodnota ?? []} {pridaj} /></div>
