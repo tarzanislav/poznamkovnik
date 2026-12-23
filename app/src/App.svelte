@@ -6,7 +6,7 @@
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
   import { Aktualizacia } from './lib/aktualizacia'
-  import { AKTUALIZUJ, jeSpolocne, nastavJadro, skus } from './lib/app.svelte'
+  import { AKTUALIZUJ, jeSpolocne, kodChyby, nastavJadro, skus } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
   import { pripravujHladanie } from './lib/hladanie'
   import { obnovPosuny, ulozMiesto, zahodMiesto } from './lib/miesto'
@@ -25,7 +25,7 @@
   import Toasty from './prvky/Toasty.svelte'
   import PrveSpustenie from './start/PrveSpustenie.svelte'
 
-  let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' }>({ stav: 'otvara' })
+  let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' | 'novsie_ulozisko' }>({ stav: 'otvara' })
   let zapis = $state(false)
   let zdielane = $state('')
   /** Priestor, ktorý jeho vlastník zmazal na serveri; o miestnych dátach rozhodne človek. */
@@ -66,8 +66,16 @@
       else stav = novy
     } catch (chyba) {
       console.error(chyba)
-      stav = { stav: 'chyba' }
+      stav = { stav: kodChyby(chyba) === 'novsie_ulozisko' ? 'novsie_ulozisko' : 'chyba' }
     }
+  }
+
+  /** Úložisko už videla novšia verzia; keď je na serveri, prejde sa na ňu hneď. */
+  async function najdiNovsiu() {
+    const t = txt().verzia
+    const { stav: vysledok } = await platforma.skontrolujVerziu()
+    if (vysledok === 'pripravena') return void aktualizuj()
+    oznam(vysledok === 'bez_internetu' ? t.bezInternetu : vysledok === 'najnovsia' ? t.najnovsia : t.nezistene, { ms: 8000 })
   }
 
   async function pripravene(jadro: Jadro) {
@@ -143,7 +151,7 @@
   $effect(() => ohlasObrazovku(() => {
     if (stav.stav === 'pripravene') return !zapis && !zmazany && modul.pokoj?.(casti) === true
     // Tu sa nič písať nedá a nová verzia môže byť práve oprava.
-    return stav.stav === 'chyba' || stav.stav === 'uz_otvorene'
+    return stav.stav === 'chyba' || stav.stav === 'novsie_ulozisko' || stav.stav === 'uz_otvorene'
   }))
   $effect(() => strazCinnost(() => stav.stav === 'pripravene' && stav.jadro.synchronizacia.stav.hodnota().stav === 'synchronizuje' && 'odosielanie'))
 
@@ -262,6 +270,8 @@
   <main class="sam"><Prazdne nadpis={txt().start.ineOkno} text={txt().start.ineOknoText}><button class="tl hlavne" onclick={otvor}>{txt().start.otvoritTu}</button></Prazdne></main>
 {:else if stav.stav === 'zablokovane'}
   <main class="sam"><Prazdne nadpis={txt().udalosti.zablokovane} text={txt().udalosti.zablokovaneText}><button class="tl" onclick={otvor}>{txt().spolocne.dalej}</button></Prazdne></main>
+{:else if stav.stav === 'novsie_ulozisko'}
+  <main class="sam"><Prazdne nadpis={txt().start.novsieNadpis} text={txt().start.novsieText}><button class="tl hlavne" onclick={najdiNovsiu}>{txt().verzia.skontrolovat}</button></Prazdne></main>
 {:else if stav.stav === 'chyba'}
   <main class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button>{#await platforma.predosla?.je() then je}{#if je}<button class="tl" onclick={() => platforma.predosla?.vrat()}>{txt().verzia.predosla}</button>{/if}{/await}</Prazdne></main>
 {/if}

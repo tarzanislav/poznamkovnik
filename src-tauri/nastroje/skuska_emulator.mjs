@@ -89,11 +89,14 @@ function zavriCudzie() {
  * Ťukne na tlačidlo v okne systému. Popis obrazovky sa pred každým čítaním zmaže: keď ho uiautomator
  * nestihne vytvoriť (obrazovka sa hýbe), ostal by popis predošlého okna a ťuklo by sa do prázdna.
  */
+let bezPopisu = 0
 async function tukni(texty) {
   await skusaj(async () => {
     zavriCudzie()
     shell('rm -f /data/local/tmp/okno.xml; uiautomator dump /data/local/tmp/okno.xml')
-    const uzol = shell('cat /data/local/tmp/okno.xml').match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
+    const popis = shell('cat /data/local/tmp/okno.xml 2>/dev/null || true')
+    if (!popis.includes('<hierarchy')) bezPopisu++
+    const uzol = popis.match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
     if (!uzol) throw new Error(`v okne systému nie je ${texty}`)
     const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
     shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
@@ -329,6 +332,7 @@ for (let i = 0; i < OPAKOVANI; i++) {
   s.zavri()
 }
 over(uspesnych === OPAKOVANI, `opakovaná aktualizácia prešla ${uspesnych} z ${OPAKOVANI}`)
+console.log(`            popis obrazovky sa nevytvoril ${bezPopisu}-krát (kedysi sa vtedy ťuklo podľa predošlého okna)`)
 
 const zaznam = adb('logcat', '-d')
 writeFileSync(join(snimky, 'logcat.txt'), zaznam.split('\n').filter((r) => /poznamkovnik|Tauri|chromium|AndroidRuntime/i.test(r)).join('\n'))

@@ -3,7 +3,7 @@
 <script lang="ts">
   import type { Okruh, OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
-  import { jadro, skus } from '../../lib/app.svelte'
+  import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { vymen } from '../../lib/cesta.svelte'
   import { pocas, strazCinnost } from '../../lib/pokoj'
@@ -90,7 +90,8 @@
     return () => {
       plati = false
       otvorena = undefined
-      void moje?.zatvor().catch(() => {})
+      // Text, ktorý sa nedal zapísať, drží jadro v pamäti; človek o tom musí vedieť.
+      void moje?.zatvor().catch((chyba) => kodChyby(chyba) !== 'zrusene' && oznamChybu(txt().editor.neulozena))
     }
   })
 

@@ -214,6 +214,8 @@ jobs:
           adb shell 'input keyevent 82; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global hide_error_dialogs 1'
 
       - name: Skúška
+        env:
+          OPAKOVANI: 12
         run: |
           node src-tauri/nastroje/skuska_emulator.mjs "$RUNNER_TEMP/stara.apk" snimky "$RUNNER_TEMP/nova.apk" "$RUNNER_TEMP/cudzia.apk"
 
