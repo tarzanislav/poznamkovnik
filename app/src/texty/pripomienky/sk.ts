@@ -172,9 +172,11 @@ export const sk = {
       telefon_obmedzene: 'Telefón nedovolí Poznámkovníku pracovať na pozadí. Zmeníš to v jeho nastaveniach.',
     },
     /** Pri „Komu“, keď vec patrí niekomu inému alebo všetkým. */
-    inemu: 'Kto má Poznámkovník zavretý, dozvie sa o tom, až keď ho otvorí.',
+    inemu: 'Kto má Poznámkovník zavretý, dozvie sa o tom, až keď ho otvorí. Keď to medzitým niekto vybaví, ostatným môže telefón zazvoniť aj tak.',
     nastaveniaTelefonu: 'Otvoriť nastavenia telefónu',
     ineZariadenie: 'Pripomienku zapísanú na inom zariadení telefón oznámi, až keď na ňom Poznámkovník otvoríš.',
+    /** Zavreté zariadenie sa o tom nemá ako dozvedieť (0009 B1 bod 5); platí v telefóne aj v prehliadači. */
+    vybaveneInde: 'Keď pripomienku medzitým vybaví niekto iný alebo ty na inom zariadení, upozornenie môže prísť aj tak. Po otvorení uvidíš, či je hotová.',
     /** Návod pre telefóny, ktoré budíky rušia. Len to, čo platí všade; mená položiek má každý výrobca iné. */
     navod: {
       nadpis: 'Keď upozornenia nechodia',

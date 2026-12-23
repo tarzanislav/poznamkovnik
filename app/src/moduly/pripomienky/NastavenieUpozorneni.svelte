@@ -47,8 +47,10 @@
         {#if preco && preco !== 'nezapnute'}<p class="male" role="status">{ptxt().dorucenie.preco[preco]}</p>{/if}
       </div>
       {#if preco !== 'nezapnute' && daSaZapnut(preco)}<ZapnutUpozornenia {preco} />{/if}
+      {#if zapnute}
+        <p class="male tlmene">{#if platforma.telefon}{ptxt().dorucenie.ineZariadenie}{' '}{/if}{ptxt().dorucenie.vybaveneInde}</p>
+      {/if}
       {#if platforma.telefon && zapnute}
-        <p class="male tlmene">{ptxt().dorucenie.ineZariadenie}</p>
         <button class="tl tiche" onclick={() => (navod = true)}>{ptxt().dorucenie.navod.nadpis}</button>
       {/if}
       {#if ucet.hodnota}

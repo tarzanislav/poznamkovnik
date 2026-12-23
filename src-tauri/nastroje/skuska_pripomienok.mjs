@@ -208,7 +208,7 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   await skusaj(() => s.vyhodnot(`(() => { const p = [...document.querySelectorAll('button[role=switch]')].find((x) => x.innerText.includes('Don’t show what it’s about')); if (!p) throw new Error('prepínač nie je'); p.click(); return true })()`), 20)
   await pockaj(1000)
   snimka('p6-nastavenia')
-  over(await vidno('once you open Poznámkovník on it'), 'v Nastaveniach je veta o pripomienkach z iných zariadení')
+  over(await vidno('once you open Poznámkovník on it') && await vidno('the alert may still come'), 'v Nastaveniach je veta o pripomienkach zapísaných aj vybavených inde')
   kedy = minuta(60_000)
   await zapis(banka, kedy)
   await jedenBudik(kedy, 'so skrytým textom')
