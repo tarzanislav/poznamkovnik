@@ -605,6 +605,7 @@ export class Prijimac {
     const { spravca, priestor } = this.o
     spravca.zabudni(priestor, r.dok)
     delete r.hlavicka
+    delete r.pridelene
     delete r.odoslane
     delete r.overNahrobok
     delete r.vKosiOd

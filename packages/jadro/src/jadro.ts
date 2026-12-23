@@ -4,17 +4,19 @@
 
 import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
-import { Chyba, esteNieJe } from './chyby'
+import { Chyba } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
 import { VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
 import { HladanieJadra } from './moduly/hladanie'
 import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
+import { NovePridelenia } from './moduly/nove-pridelenia'
 import { PriestorJadra } from './moduly/priestor'
 import { PrilohyJadra } from './moduly/prilohy'
 import { ZalohaJadra } from './moduly/zaloha'
 import { odkazyJadra, type OdkazyVJadre } from './odkazy'
 import { pamatVDatabaze } from './odkazy/moje'
+import { type UlozeneZaznelo, UpozorneniaZariadenia } from './pripomienky/upozornenia'
 import type { Prostredie } from './prostredie'
 import type {
   Cerstvost,
@@ -67,6 +69,8 @@ const ZAVRI_PO = 300_000
 const ULOZ_ZNOVA_PO = 30_000
 const HODINA = 3_600_000
 const OVER_ZALOHU_PO = 7 * DEN
+/** Kľúč v `miestne`: upozornenia, ktoré na tomto zariadení už zazneli (0001 §6). */
+const ZAZNELO = 'zaznelo'
 
 /** Priestor, jeho synchronizácia a pri rodine aj členovia. */
 interface Zlozka {
@@ -99,6 +103,7 @@ export class JadroImpl implements Jadro {
   readonly nastavenia: Nastavenia
   readonly synchronizacia: Synchronizacia
   readonly odkazy: OdkazyVJadre
+  readonly upozornenia: UpozorneniaZariadenia
   readonly priestory = new Hodnota<readonly PriestorJadra[]>([], true)
 
   readonly #v: VstupJadra
@@ -122,7 +127,7 @@ export class JadroImpl implements Jadro {
   readonly #zServera = new Map<IdHex, { naposledy: number; zablokovane?: number }>()
   /** Zariadenia, ktoré už boli ohlásené; `undefined` do prvého spojenia (vtedy sa nehlási nič). */
   #zname: Set<IdHex> | undefined
-  readonly #komu = new Map<IdHex, string | undefined>()
+  readonly #novePridelenia = new NovePridelenia(() => this.#z.ucet.idClena, (u) => this.#udalost(u))
   readonly #spojenia = new Map<IdHex, number[]>()
   #nepripajatDo = 0
 
@@ -147,7 +152,7 @@ export class JadroImpl implements Jadro {
       },
     }, v.p.teraz)
     this.prilohy = new PrilohyJadra(this.spravca, (id) => this.#zlozky.get(id)?.priestor.kontext, v.z.kluce.id)
-    this.hladanie = new HladanieJadra(this.spravca, (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota())
+    this.hladanie = new HladanieJadra(this.spravca, (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota(), (r) => this.#zlozky.get(r.priestor)?.priestor.vidim(r) === true)
     this.zaloha = new ZalohaJadra(this)
     this.#nastaveniaUctu = new Hodnota<NastaveniaUctu>(new UdajeUctu({ citaj: () => ({}), zmen: async () => {} }, v.p.teraz).nastavenia(), true)
     this.#stavSync = new Hodnota<StavSynchronizacie>(this.#vypocitajStav(), true)
@@ -155,6 +160,14 @@ export class JadroImpl implements Jadro {
     this.rodina = this.#vytvorRodinu()
     this.nastavenia = this.#vytvorNastavenia()
     this.synchronizacia = this.#vytvorSynchronizaciu()
+    this.upozornenia = new UpozorneniaZariadenia({
+      teraz: v.p.teraz,
+      ja: () => this.#z.ucet.idClena,
+      priestory: this.priestory,
+      nastavenia: this.#nastaveniaUctu,
+      nacitaj: async () => objekt(await v.db.citaj(['miestne'], (t) => t.daj('miestne', ZAZNELO))) as UlozeneZaznelo,
+      uloz: (zaznelo) => v.db.zapis(['miestne'], (t) => t.uloz('miestne', zaznelo, ZAZNELO)),
+    })
     this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena })
   }
 
@@ -182,9 +195,6 @@ export class JadroImpl implements Jadro {
   get udaje(): UdajeUctu {
     return this.#udaje
   }
-  get upozornenia(): never {
-    throw esteNieJe('Upozornenia')
-  }
   /** Zložka rodiny pre párovanie: priestor, synchronizácia, stav. */
   get zlozkaRodiny(): Zlozka | undefined {
     return this.#rodina
@@ -197,7 +207,7 @@ export class JadroImpl implements Jadro {
 
   async #nacitaj(): Promise<void> {
     await this.spravca.nacitajRiadky()
-    for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.#komu.set(r.dok, komuPatri(r))
+    for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.#novePridelenia.zaciatok(r)
     await this.prilohy.nacitaj()
     const miestne = await this.#db.citaj(['miestne'], async (t) => ({
       zname: await t.daj('miestne', 'zname-zariadenia'),
@@ -418,12 +428,7 @@ export class JadroImpl implements Jadro {
     this.#zlozky.get(r.priestor)?.priestor.zmenaRiadku(r)
     this.prilohy.zmenaRiadku(r)
     this.hladanie.zmena(r.priestor, r.dok)
-    const komu = komuPatri(r)
-    if (komu !== this.#komu.get(r.dok)) {
-      this.#komu.set(r.dok, komu)
-      const pridelil = String(objekt(r.hlavicka)['pridelil'] ?? '')
-      if (komu === this.#z.ucet.idClena && pridelil !== '' && pridelil !== komu) this.#udalost({ druh: 'pridelene_mne', co: 'zoznam', id: r.dok, pridelil })
-    }
+    this.#novePridelenia.zmena(r)
   }
 
   readonly #planovane = new Set<string>()
@@ -1210,11 +1215,6 @@ export class JadroImpl implements Jadro {
   }
 }
 
-const komuPatri = (r: RiadokDokumentu): string | undefined => {
-  const k = objekt(r.hlavicka)['komu']
-  return typeof k === 'string' ? k : undefined
-}
-
 /**
  * Skopíruje obsah jedného okruhu do iného priestoru: dokumenty s náhodným Id ako nové, záznamy
  * dokumentov s odvodeným Id do dokumentov rovnakého druhu v cieli (0001 §3 zásada 5, P6).
@@ -1223,6 +1223,8 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   await zdroj.poznamky.zosity.kopirujDo(ciel.poznamky.zosity)
   await zdroj.poznamky.stitky.kopirujDo(ciel.poznamky.stitky)
   await zdroj.zoznamy.kopirujNakupDo(ciel.zoznamy)
+  await zdroj.pripomienky.kopirujDo(ciel.pripomienky)
+  await zdroj.terminy.kopirujDo(ciel.terminy)
   const { spravca, id } = zdroj.kontext
   const nove: Id[] = []
   const predvoleny = zdroj.zoznamy.hlavicky.predvolenyKam.dok

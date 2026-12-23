@@ -5,6 +5,7 @@
 
 import type { IdHex } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
+import type { PridelenaUloha } from '../dokumenty/projekcie'
 
 export const MENO_DATABAZY = 'poznamkovnik'
 export const MENO_ZAMKU = 'poznamkovnik-jadro'
@@ -46,6 +47,8 @@ export interface RiadokDokumentu {
   druh: string
   /** Kópia údajov na zoznamy; odvodená z obsahu, dá sa kedykoľvek postaviť znova. */
   hlavicka?: unknown
+  /** Pri pripomienkach a termínoch: komu ktorá patrí. Tiež len odpis z obsahu. */
+  pridelene?: Readonly<Record<string, PridelenaUloha>>
   verziaProjekcie?: number
   /** Verzia Loro (kódovaný VersionVector), o ktorej viem, že je na serveri. */
   odoslane?: Uint8Array

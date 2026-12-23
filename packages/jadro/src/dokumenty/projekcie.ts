@@ -39,6 +39,27 @@ export function projekcia(druh: string, doc: LoroDoc): Polia | undefined {
   }
 }
 
+export interface PridelenaUloha {
+  readonly komu: string
+  readonly pridelil: string
+  readonly kedy: number
+  readonly videne: boolean
+}
+
+/** Dokument, v ktorom sa záznamy prideľujú jednotlivo. */
+export const jeDokumentUloh = (druh: string): boolean => druh === 'pripomienky' || druh === 'terminy'
+
+/** Pridelené veci, ktoré ešte nikto nevybavil ani nezmazal. */
+export function prideleneHlavicky(zaznamy: Readonly<Record<string, unknown>>): Readonly<Record<string, PridelenaUloha>> {
+  const von: Record<string, PridelenaUloha> = {}
+  for (const [id, h] of Object.entries(zaznamy)) {
+    const { komu, pridelil, pridelene, videne, zmazane, hotovo_kedy } = (h ?? {}) as Record<string, unknown>
+    if (typeof komu !== 'string' || zmazane !== undefined || hotovo_kedy !== undefined) continue
+    von[id] = { komu, pridelil: typeof pridelil === 'string' ? pridelil : '', kedy: typeof pridelene === 'number' ? pridelene : 0, videne: videne !== undefined }
+  }
+  return von
+}
+
 /** Dokument, ktorý sa maže celý, s košom a náhrobkom (0001 §8). */
 export const jeCelyDokument = (druh: string): boolean => druh === 'poznamka' || druh === 'zoznam' || druh === 'recept' || druh === 'rozpocet-zaklad'
 

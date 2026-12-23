@@ -15,7 +15,7 @@ import { NAJDLHSI_TEXT } from '../sifrovanie/obalky'
 import { nastavZnacky } from '../telo'
 import type { Databaza, RiadokDokumentu, Transakcia } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
-import { jeCelyDokument, projekcia, VERZIA_PROJEKCIE, zmazaneOd } from './projekcie'
+import { jeCelyDokument, jeDokumentUloh, prideleneHlavicky, projekcia, VERZIA_PROJEKCIE, zmazaneOd } from './projekcie'
 import { doBajtov, pokryva, type RozsahZmeny, rozsahZmeny, spojRozsah, type Verzia, verziaDokumentu, zBajtov } from './verzie'
 
 /** Verzia schémy, ktorú píše táto verzia jadra, a najvyšší `citatel_min`, ktorý vie upravovať (0001 §7). */
@@ -460,6 +460,7 @@ export class SpravcaDokumentov {
     const h = projekcia(r.druh, d.doc)
     if (h === undefined) delete r.hlavicka
     else r.hlavicka = r.vKosiOd === undefined ? h : { ...h, zmazane: r.vKosiOd }
+    if (jeDokumentUloh(r.druh)) r.pridelene = prideleneHlavicky(d.doc.getMap(r.druh).toJSON() as Record<string, unknown>)
     r.verziaProjekcie = VERZIA_PROJEKCIE
     const zmazane = zmazaneOd(h)
     if (zmazane === undefined) delete r.videneZmazanie
