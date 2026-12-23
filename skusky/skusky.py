@@ -2108,6 +2108,24 @@ def skuska_t(s: Skuska) -> None:
     mama.zavri_poznamku()
     s.over(sum("klinci 0" in p for p in mama.poznamky()) == 1, "ukázanie rodine sa dá jedným ťuknutím vziať späť a poznámka je stále jedna")
 
+    # Fotka sa neposiela: kto ju nemá, vidí o tom jednu pravdivú vetu, nie dve proti sebe.
+    from PIL import Image
+
+    blok = s.priecinok / "blok.png"
+    Image.new("RGB", (800, 600), (80, 120, 90)).save(blok)
+    mama.otvor_poznamku("klinci 1")
+    mama.s.locator("input[type=file]").first.set_input_files(str(blok))
+    mama.s.locator(".fotky img").wait_for(timeout=30_000)
+    mama.menu("Ukázať rodine")
+    mama.vidi("Vidí rodina")
+    s.over(mama.s.get_by_text("Fotka je uložená len v tomto zariadení").is_visible(), "pri fotke je napísané, že ostáva len tu")
+    mama.zavri_poznamku()
+    otec.ma_poznamku("klinci 1")
+    otec.otvor_poznamku("klinci 1")
+    otec.s.get_by_text("Fotka je uložená len v zariadení, kde vznikla").wait_for()
+    s.over(not otec.s.get_by_text("Fotka je uložená len v tomto zariadení").is_visible(), "kto fotku nemá, tomu aplikácia netvrdí, že ju má")
+    otec.zavri_poznamku()
+
     # Dve časti obchodu: „späť“ patrí tomu, kto odškrtol, a pribudnutá vec sa ohlási.
     for z in (mama, otec):
         z.chod("nakupy")

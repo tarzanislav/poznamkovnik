@@ -286,7 +286,7 @@
         {#if poznamka.prilohy.length > 0}
           <div class="fotky">
             {#each poznamka.prilohy as f (f)}<Fotka id={f} mozeZmazat={!lenCitanie} zmaz={() => (fotkaNaZmazanie = f)} />{/each}
-            <p class="male tlmene"><Ikona meno="info" velkost={18} />{txt().editor.fotkaLenTu}</p>
+            <p class="male tlmene len-tu"><Ikona meno="info" velkost={18} />{txt().editor.fotkaLenTu}</p>
           </div>
         {/if}
 
@@ -464,6 +464,10 @@
     display: flex;
     gap: 6px;
     width: 100%;
+  }
+  /* Kto fotku na tomto zariadení nemá, tomu veta „len v tomto zariadení“ klame; svoju vetu má namiesto fotky. */
+  .fotky:not(:has(:global(.fotka))) > .len-tu {
+    display: none;
   }
   .oznam,
   .otvara {
