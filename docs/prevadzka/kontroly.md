@@ -41,7 +41,8 @@ Tu sa treba spoľahnúť na ľudí. Je lepšie to vedieť.
 4. **Vetva `vyvoj` chránená nie je.** Zelený beh na nej je informácia, nie brána.
 5. **Biely zoznam nevidí zmysel kódu.** Škodlivá zmena v bežnom zdrojovom súbore prejde, ak neporuší typy ani testy. Na to je nezávislé čítanie.
 6. **Závislosti:** zámok a odtlačky zaručia, že dostaneme to, čo sme schválili, nie že je to dobré. Sedemdňové oneskorenie dáva čas, aby na podvrhnutú verziu prišiel niekto iný.
-7. **Gradle:** odtlačok `gradle-wrapper.jar` v bielom zozname je z vetvy Android; so zoznamom na stránke Gradle ho odtiaľto porovnať nešlo (adresa je zakázaná).
+7. **Knižnice Androidu:** odtlačky v `src-tauri/gen/android/gradle/verification-metadata.xml` zaručia, že Gradle použije presne tie súbory, ktoré tu boli 23. 12. 2026. Prvé odtlačky sa vyrobili z toho, čo sklady vtedy podávali, nezávisle overené nie sú.
+8. **Gradle:** odtlačok `gradle-wrapper.jar` v bielom zozname je z vetvy Android; so zoznamom na stránke Gradle ho odtiaľto porovnať nešlo (adresa je zakázaná).
 
 ## Skúška zámku
 

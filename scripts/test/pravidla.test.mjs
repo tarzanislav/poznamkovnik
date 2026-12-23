@@ -20,6 +20,7 @@ function chybyPo(zmeny, rezim = '100644') {
   })
 }
 const WF = '.github/workflows/kontroly.yml'
+const GRADLE = 'src-tauri/gen/android/gradle/verification-metadata.xml'
 
 describe('kontrola pravidiel repozitára', () => {
   it('súčasný repozitár je v poriadku', () => {
@@ -80,6 +81,10 @@ describe('kontrola pravidiel repozitára', () => {
     ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "", "kluc": "${'A'.repeat(86)}"`)],
     ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, '"kluc": "", "adresa": "https://zly.example"')],
     ['odkazy.json', () => ''],
+    [GRADLE, (t) => t.replace('<verify-metadata>true<', '<verify-metadata>false<')],
+    [GRADLE, (t) => t.replace('<verify-signatures>', '<trusted-artifacts><trust group="zly"/></trusted-artifacts><verify-signatures>')],
+    [GRADLE, (t) => t.replace(/ *<sha256 [^>]*>\n/, '')],
+    [GRADLE, (t) => t.replace(/<sha256 value="[0-9a-f]{64}"/, '<sha1 value="0"')],
     ['server/src/index.ts', (t) => `${t}\nconsole.log(1)`],
     ['server/src/index.ts', (t) => `import { x } from '../test/klient'\n${t}`],
   ])('odmietne zmenu %s (%#)', (cesta, zmena) => {
@@ -88,7 +93,7 @@ describe('kontrola pravidiel repozitára', () => {
 
   it('odkazy.json: skutočný kľúč autora prejde a súbor so SECURITY.md nesmie zmiznúť', () => {
     expect(chybyPo({ 'odkazy.json': (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${'Ab-_'.repeat(21)}xQ"`) })).toEqual([])
-    for (const subor of ['odkazy.json', 'SECURITY.md']) expect(skontroluj(subory.filter((s) => s.cesta !== subor), citaj), subor).toEqual([`${subor}: súbor chýba`])
+    for (const subor of ['odkazy.json', 'SECURITY.md', GRADLE]) expect(skontroluj(subory.filter((s) => s.cesta !== subor), citaj), subor).toEqual([`${subor}: súbor chýba`])
   })
 
   it.each(Object.keys(WORKERY))('%s: neznámy kľúč, väzba, trieda ani adresa neprejdú', (cesta) => {

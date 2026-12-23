@@ -153,6 +153,8 @@ const BINARNE = { png: 300_000, ico: 300_000, webp: 300_000, woff2: 300_000 }
 const BINARNE_PRESNE = {
   'src-tauri/gen/android/gradle/wrapper/gradle-wrapper.jar': '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7',
 }
+/** Odtlačky knižníc Androidu. Kým súbor existuje, Gradle odmietne každú knižnicu, ktorá v ňom nie je alebo nesedí. */
+const ODTLACKY_GRADLE = 'src-tauri/gen/android/gradle/verification-metadata.xml'
 const SPUSTITELNE = new Set(['src-tauri/gen/android/gradlew'])
 const TEXT_NAJVIAC = 500_000
 
@@ -210,6 +212,7 @@ export function skontroluj(subory, citaj) {
     if (meno === 'package.json') skontrolujBalik(cesta, text, chyba)
     if (meno === 'Cargo.lock') skontrolujCargo(cesta, text, chyba)
     if (meno === 'gradle-wrapper.properties') skontrolujGradle(cesta, text, chyba)
+    if (meno === 'verification-metadata.xml') skontrolujOdtlackyGradle(cesta, text, chyba)
     if (Object.hasOwn(WORKERY, cesta)) skontrolujWorker(cesta, text, chyba)
     if (cesta.startsWith('.github/workflows/')) skontrolujWorkflow(cesta, text, chyba)
     if (cesta.startsWith('server/src/')) {
@@ -217,7 +220,7 @@ export function skontroluj(subory, citaj) {
       if (/from\s+['"][^'"]*\/test\//.test(text) || /import\s*\(\s*['"][^'"]*\/test\//.test(text)) chyba(cesta, 'server nesmie preberať kód z priečinka test')
     }
   }
-  for (const povinny of ['.gitattributes', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'package.json', 'docs/testy-jadra.md', ODKAZY, 'SECURITY.md']) {
+  for (const povinny of [ODTLACKY_GRADLE, '.gitattributes', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'package.json', 'docs/testy-jadra.md', ODKAZY, 'SECURITY.md']) {
     if (!cesty.has(povinny)) chyba(povinny, 'súbor chýba')
   }
   return chyby
@@ -315,6 +318,16 @@ function skontrolujCargo(cesta, text, chyba) {
 function skontrolujGradle(cesta, text, chyba) {
   if (!/^distributionUrl=https\\:\/\/services\.gradle\.org\/distributions\/gradle-[\d.]+-(bin|all)\.zip$/m.test(text)) chyba(cesta, 'Gradle sa musí sťahovať zo services.gradle.org')
   if (!/^distributionSha256Sum=[0-9a-f]{64}$/m.test(text)) chyba(cesta, 'chýba odtlačok Gradle')
+}
+
+/** Len odtlačky SHA-256; žiadna výnimka, ktorá by overenie knižnice vypla. */
+function skontrolujOdtlackyGradle(cesta, text, chyba) {
+  if (cesta !== ODTLACKY_GRADLE) return chyba(cesta, 'odtlačky knižníc smú byť len na jednom mieste')
+  if (!text.includes('<verify-metadata>true</verify-metadata>')) chyba(cesta, 'overovanie knižníc musí byť zapnuté')
+  if (/<(trusted-artifacts|ignored-keys|trusted-keys|also-trust|md5|sha1)\b/.test(text)) chyba(cesta, 'výnimka z overovania alebo slabý odtlačok nie je povolený')
+  const suborov = text.match(/<artifact /g)?.length ?? 0
+  const odtlackov = text.match(/<sha256 value="[0-9a-f]{64}"/g)?.length ?? 0
+  if (suborov === 0 || suborov !== odtlackov) chyba(cesta, `každý súbor musí mať práve jeden odtlačok SHA-256 (${suborov} súborov, ${odtlackov} odtlačkov)`)
 }
 
 function skontrolujWorker(cesta, text, chyba) {

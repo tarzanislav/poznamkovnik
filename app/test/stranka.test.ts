@@ -47,6 +47,8 @@ describe('stránka s návodmi', () => {
     }
   })
   it.each([...stranky])('%s: bez skriptov, štýlov v kóde a cudzích zdrojov', (_cesta, html) => {
+    // Prvá inštalácia má viesť na konkrétne schválené vydanie, nie na to, čo je práve posledné (android-bez-google-play.md §7).
+    expect(html).not.toContain('releases/latest')
     expect(html).not.toMatch(/<script|<style|\sstyle=|\son\w+=|<iframe|<form/i)
     for (const [, zdroj] of html.matchAll(/(?:src|href)="(https?:[^"]*)"/g)) {
       // Adresa aplikácie sa mení len v adresy.json; keď sa zmení, tento test povie, kde ju upraviť.

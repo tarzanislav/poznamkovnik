@@ -25,7 +25,7 @@ Súhrn porovnáva nové vydanie s posledným, ktoré ste schválili a ktoré sa 
 
 1. Prečítajte si zoznam a opýtajte sa pomocníka: „Prečo sa zmenil tento súbor a čo by sa stalo, keby som to neschválil?“ Odpoveď má sedieť s tým, čo ste od vydania čakali.
 2. Pri zmene v `.github`, `scripts`, `packages/nasadenie` alebo `src-tauri/nastroje` dajte znenie zmien (odkaz je v súhrne) prečítať ešte jednému pomocníkovi, ktorý na nich nepracoval.
-3. **„Neviem povedať“** je v poriadku len pri úplne prvom vydaní webu a pri úplne prvom vydaní pre Android.
+3. **„Neviem povedať“** je v poriadku len pri úplne prvom vydaní webu (a skúšobných behoch pred ním) a pri úplne prvom vydaní pre Android.
 4. Keď odpoveď nesedí, kliknite **Review deployments** → **Reject**. Ľuďom sa nič nestane, ostávajú na doterajšej verzii.
 
 **Nezávislá kontrola.** Súhrn píše skript, ktorý je sám súčasťou repozitára; kto by sa dostal do `main`, vie zmeniť aj jeho. Preto si pri vydaní, ktoré má hlásiť „nemení sa“, občas otvorte históriu priečinkov [.github](https://github.com/tarzanislav/poznamkovnik/commits/main/.github) a [scripts](https://github.com/tarzanislav/poznamkovnik/commits/main/scripts). Najnovší dátum tam nesmie byť novší než vaše posledné schválené vydanie.

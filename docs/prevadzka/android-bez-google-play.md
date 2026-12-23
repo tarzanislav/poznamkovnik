@@ -135,6 +135,7 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 
 - Číslo verzie pre Android je `major × 1 000 000 + minor × 1 000 + patch` z `package.json`. Nižšie alebo rovnaké číslo neprejde ani vtedy, keď sa schválenie oneskorí.
 - `vydaj` je jediná úloha v repozitári s právom na zápis. `scripts/kontrola-pravidiel.mjs` pozná jej presný text; každá zmena musí zmeniť aj odtlačok v kontrole.
+- Každá knižnica Androidu má odtlačok SHA-256 v `gen/android/gradle/verification-metadata.xml`; čo v ňom nie je alebo nesedí, zostavenie zastaví. Po zmene verzie knižnice alebo Gradle treba nové: `gh workflow run android.yml --ref <vetva> -f odtlacky=true`. Súbor je potom v prílohe behu `odtlacky-android` a aj vo výpise kroku „Nové odtlačky knižníc“. V žiadosti sa má zmeniť len to, čo sa zmeniť malo.
 - Neskôr, s Windows: `verzia.json` musí v každom vydaní obsahovať časť `android` aj časť pre Windows, lebo aplikácie čítajú vždy len posledné vydanie.
 - **Nemennosť vydaní** (Settings → General → Releases → **Enable release immutability**) zapína vlastník v návode, časť E. Zverejnené súbory sa potom nedajú vymeniť ani pridať. Vydania samotné za schválením nie sú: kto smie do repozitára zapisovať, vie pridať **nové** vydanie. Nainštalovaná aplikácia cudzí podpis odmietne, ale človek pri prvej inštalácii nemá s čím porovnať.
 - **Odkaz na prvú inštaláciu** preto na stránke vedie na konkrétne schválené vydanie (`…/releases/download/v<verzia>/Poznamkovnik-Android.apk`), nikdy nie na „latest“. Adresa sa mení v žiadosti, ktorou sa nasadzuje stránka, teda až po schválení.
@@ -148,7 +149,7 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 
 ## 9. Skúšobná APK
 
-- Zostavuje ju `.github/workflows/android.yml` pri každej zmene aplikácie na vetvách `vyvoj` a `praca/android`. Tlačidlo na ručné spustenie GitHub ukáže, až keď bude súbor aj vo vetve `main`.
+- Zostavuje ju `.github/workflows/android.yml` pri každej zmene aplikácie na vetve `vyvoj`. Tlačidlo na ručné spustenie GitHub ukáže, až keď bude súbor aj vo vetve `main`.
 - Kde ju nájdeš:
   1. Prihlás sa na GitHub a otvor [zoznam behov Androidu](https://github.com/tarzanislav/poznamkovnik/actions/workflows/android.yml).
   2. Otvor najnovší beh so zeleným krúžkom. Prečiarknuté behy nahradil novší, tie preskoč.
