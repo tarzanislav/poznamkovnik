@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
+import { poSieti, prekroceneStropy, velkosti } from './velkost.ts'
 
 const tu = import.meta.dirname
 
@@ -138,6 +139,11 @@ export function poznamkovnik(sync: string, verzia: string): Plugin {
           ...[...this.getModuleIds()].filter((m) => /\.(css|woff2|wasm)(\?|$)/.test(m)),
         ])
         if (nepriznane.length > 0) this.error(`V zozname licencií (BALIKY) chýba: ${nepriznane.join(', ')}`)
+        const vstupne = new Set(Object.values(zostava).flatMap((s) => (s.type === 'chunk' && s.isEntry ? [s.fileName, ...s.imports, ...(s.viteMetadata?.importedCss ?? [])] : [])))
+        const v = velkosti(new Map(Object.values(zostava).map((s) => [s.fileName, poSieti(s.fileName, Buffer.from(s.type === 'chunk' ? s.code : s.source))])), vstupne)
+        const prerastla = prekroceneStropy(v)
+        if (prerastla) this.error(prerastla)
+        this.info(`Po sieti: ${v.map((c) => `${c.nazov} ${c.kB}/${c.strop} kB`).join(', ')}`)
         const text = licencie()
         this.emitFile({ type: 'asset', fileName: 'licencie.txt', source: text })
         this.emitFile({ type: 'asset', fileName: '_headers', source: hlavicky(sync) })

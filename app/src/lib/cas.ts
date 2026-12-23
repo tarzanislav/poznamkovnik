@@ -16,14 +16,22 @@ export function dniDozadu(cas: number, teraz: number): number {
 
 type Jazyk = Pick<Texty, 'kod'>
 
-export function hodina(cas: number, t: Jazyk): string {
-  return new Date(cas).toLocaleTimeString(t.kod, { hour: 'numeric', minute: '2-digit' })
+/** Príprava formátu trvá na slabom telefóne okolo milisekundy a zoznam ho potrebuje v každom riadku, preto sa robí raz. */
+const formaty = new Map<string, Intl.DateTimeFormat>()
+function format(kod: string, druh: 'hodina' | 'den' | 'denRok'): Intl.DateTimeFormat {
+  const kluc = `${kod}|${druh}`
+  let f = formaty.get(kluc)
+  if (!f) {
+    // Deň a mesiac v poradí, na aké je človek zvyknutý. V angličtine slovom: 3/12 je pre jedného marec, pre iného december.
+    const den = { day: 'numeric', month: kod.startsWith('en') ? 'short' : 'numeric' } as const
+    f = new Intl.DateTimeFormat(kod, druh === 'hodina' ? { hour: 'numeric', minute: '2-digit' } : druh === 'den' ? den : { ...den, year: 'numeric' })
+    formaty.set(kluc, f)
+  }
+  return f
 }
 
-/** Deň a mesiac v poradí, na aké je človek zvyknutý. V angličtine slovom: 3/12 je pre jedného marec, pre iného december. */
-function vDatume(cas: number, t: Jazyk, rok: boolean): string {
-  const mesiac = t.kod.startsWith('en') ? 'short' : 'numeric'
-  return new Date(cas).toLocaleDateString(t.kod, { day: 'numeric', month: mesiac, ...(rok ? { year: 'numeric' } : {}) })
+export function hodina(cas: number, t: Jazyk): string {
+  return format(t.kod, 'hodina').format(cas)
 }
 
 /** Krátky údaj na okraj zošita: dnes čas, inak dátum „22. 12.“, starší rok „2025“. */
@@ -31,7 +39,7 @@ export function naOkraj(cas: number, teraz: number, t: Jazyk): string {
   if (dniDozadu(cas, teraz) <= 0) return hodina(cas, t)
   const d = new Date(cas)
   if (d.getFullYear() !== new Date(teraz).getFullYear() && dniDozadu(cas, teraz) > 180) return String(d.getFullYear())
-  return vDatume(cas, t, false)
+  return format(t.kod, 'den').format(cas)
 }
 
 /** Do vety: „práve teraz“, „dnes o 14:05“, „včera o 9:30“, „3. 12. 2026“. */
@@ -52,7 +60,7 @@ export function videneZariadenie(cas: number, teraz: number, t: Texty): string {
 }
 
 export function datum(cas: number, t: Jazyk): string {
-  return vDatume(cas, t, true)
+  return format(t.kod, 'denRok').format(cas)
 }
 
 /** Dnešný dátum do názvu súboru, „2026-12-23“; podľa hodín zariadenia, nie UTC. */

@@ -7,6 +7,7 @@
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
+  import { nadpisKroku } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
@@ -61,7 +62,7 @@
 <Okno nadpis={krok === 'otazka' || krok === 'vydava' ? txt().rodina.kodNovyOtazka : txt().rodina.kodNadpis} {zavri}>
   {#if krok === 'otazka' || krok === 'vydava'}
     <div class="obsah">
-      <p>{txt().rodina.kodNovyText}</p>
+      <p use:nadpisKroku>{txt().rodina.kodNovyText}</p>
       <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{txt().rodina.kodNovyPozor}</span></p>
       {#if chyba}<p class="chyba" role="alert">{chyba}</p>{/if}
       <div class="tlacidla">
@@ -72,11 +73,11 @@
   {:else}
     <div class="obsah">
       {#if krok === 'novy'}
-        <p class="novy" role="status"><Ikona meno="fajka" velkost={22} /><span>{txt().rodina.kodNovyHotovo}</span></p>
+        <p class="novy" use:nadpisKroku><Ikona meno="fajka" velkost={22} /><span>{txt().rodina.kodNovyHotovo}</span></p>
       {:else}
         <p>{txt().rodina.kodText}</p>
       {/if}
-      <div class="kod" aria-label={txt().rodina.kodNadpis}>
+      <div class="kod" role="group" aria-label={txt().rodina.kodNadpis}>
         {#each skupiny as s, i (i)}<span class="cisla">{s}</span>{/each}
       </div>
       <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{txt().rodina.kodPozor} {txt().rodina.kodKam}</span></p>
@@ -103,16 +104,17 @@
 <style>
   .obsah {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-4);
   }
   .kod {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(3.4em, 1fr));
     gap: 10px 4px;
     padding: var(--m-4) var(--m-2);
     border-radius: 12px;
     background: var(--papier-2);
-    font-size: 1.32rem;
+    font-size: min(1.32rem, 9vw);
     font-weight: 640;
     letter-spacing: 0.05em;
     text-align: center;

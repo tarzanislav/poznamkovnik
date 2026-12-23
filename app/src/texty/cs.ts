@@ -56,10 +56,11 @@ export const cs: Texty = {
   start: {
     nadpis: 'Tvoje poznámky jsou jen tvoje',
     text: 'Zašifrují se už v zařízení. Přečteš si je ty a lidé, kterým je ukážeš. Nikdo jiný, ani ten, kdo aplikaci provozuje.',
-    kod: 'Když přijdeš o všechna zařízení, poznámky ti vrátí záchranný kód. Bez zařízení i bez kódu se k soukromým poznámkám už nedostane nikdo. Kód si můžeš uložit hned, nebo později.',
+    kod: 'Když se ti telefon ztratí nebo rozbije, poznámky ti vrátí jiné tvoje zařízení nebo záchranný kód. Bez obojího se k soukromým poznámkám už nedostane nikdo. Kód si můžeš uložit hned, nebo později.',
     zacat: 'Začít psát',
     uzMam: 'Už Poznámkovník používám',
     pripravujeSa: 'Připravuje se…',
+    stahujeSa: 'Poprvé se stahuje celá aplikace. Na pomalém internetu to trvá i minutu. Příště se otevře hned, i bez internetu.',
     chyba: 'Aplikace se nespustila. Zavři ji a otevři znovu. Tvoje poznámky zůstaly v zařízení.',
     skusitZnova: 'Zkusit znovu',
     ineOkno: 'Poznámkovník už máš otevřený',
@@ -272,6 +273,8 @@ export const cs: Texty = {
     vObchode: 'V obchodě',
     kupene: (co) => `Koupené: ${co}`,
     mnozstvo: 'Množství',
+    menej: 'Méně',
+    viac: 'Více',
     jednotka: 'Jednotka',
     bezJednotky: 'žádná',
     kategoria: 'Oddělení',
@@ -408,7 +411,7 @@ export const cs: Texty = {
     kodSubor: 'poznamkovnik-zachranny-kod.txt',
     kodDokument: (kod, datum) =>
       `Poznámkovník – záchranný kód\n\n${kod}\n\nTímto kódem se dostaneš ke svým poznámkám, když přijdeš o všechna zařízení.\nOtevři Poznámkovník, zvol „Už Poznámkovník používám“ a potom „Mám záchranný kód“.\nKdo má tento kód, dostane se k tvým poznámkám. Nikomu ho neposílej.\n\nVytvořeno ${datum}\n`,
-    pripomienka: 'Odlož si záchranný kód. Vrátí ti poznámky, když přijdeš o všechna zařízení.',
+    pripomienka: 'Odlož si záchranný kód. Vrátí ti poznámky, když se telefon ztratí nebo rozbije.',
   },
 
   sync: {
@@ -582,6 +585,17 @@ export const cs: Texty = {
       somText: 'Tohle je tvůj veřejný klíč. Není tajný. Když se vloží do aplikace, vzkazy od lidí přečte jen tvůj účet.',
       somPlati: 'Tento klíč už v aplikaci je.',
     },
+  },
+
+  skratky: {
+    nadpis: 'Klávesové zkratky',
+    vsade: 'Všude',
+    vPoznamke: 'Při psaní poznámky',
+    naZaciatku: 'Na začátku řádku, potom mezera',
+    vratZmazane: 'Vrátit poslední smazání',
+    ulozZapis: 'Uložit rychlý zápis',
+    zaskrtni: 'Zaškrtnout řádek',
+    zavri: 'Zavřít okno, z poznámky zpět na seznam',
   },
 
   cas: {

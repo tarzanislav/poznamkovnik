@@ -1,30 +1,53 @@
 <!-- SPDX-License-Identifier: MPL-2.0
      Podľa projektu Kometa, © 2026 tarzanislav, licencia MIT (ui/src/components/Toasty.svelte). -->
 <script lang="ts">
-  import { oznamy, zavriToast } from '../lib/toasty.svelte'
+  import { vrchneOkno } from '../lib/okna.svelte'
+  import { oznamy, podrzToast, pustToast, type Toast, zavriToast } from '../lib/toasty.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from './Ikona.svelte'
+
+  let miesto: HTMLElement
+  let toasty: HTMLElement
+
+  // Pod otvoreným oknom by oznam nebolo vidieť, nedalo by sa naň ťuknúť a čítačka by ho neprečítala.
+  $effect(() => {
+    const kam = vrchneOkno() ?? miesto
+    if (toasty.parentElement !== kam) kam.append(toasty)
+  })
 </script>
 
-<div class="toasty netlacit" aria-live="polite">
-  {#each oznamy.vsetky as t (t.id)}
-    <div class="toast" class:chyba={t.druh === 'chyba'} role={t.druh === 'chyba' ? 'alert' : undefined}>
-      <p>{t.text}</p>
-      {#if t.akcia}
-        <button
-          class="akcia"
-          onclick={() => {
-            t.akcia?.spusti()
-            zavriToast(t.id)
-          }}>{t.akcia.text}</button
-        >
-      {/if}
-      <button class="zavri" aria-label={txt().spolocne.zavriet} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
-    </div>
-  {/each}
+{#snippet toast(t: Toast)}
+  <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id)} onpointerleave={() => pustToast(t.id)} onfocusin={() => podrzToast(t.id)} onfocusout={() => pustToast(t.id)}>
+    {#if t.druh === 'chyba'}<Ikona meno="pozor" velkost={22} />{/if}
+    <p>{t.text}</p>
+    {#if t.akcia}
+      <button
+        class="akcia"
+        onclick={() => {
+          t.akcia?.spusti()
+          zavriToast(t.id)
+        }}>{t.akcia.text}</button
+      >
+    {/if}
+    <button class="zavri" aria-label={txt().spolocne.zavriet} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
+  </div>
+{/snippet}
+
+<div class="miesto" bind:this={miesto}>
+  <div class="toasty netlacit" class:v-okne={vrchneOkno() !== undefined} bind:this={toasty}>
+    <!-- Čítačka ohlási, čo do oblasti pribudne: bežný oznam počká, chyba nie. Každý oznam je len v jednej z nich, takže ho prečíta raz. -->
+    <div aria-live="polite">{#each oznamy.vsetky.filter((t) => t.druh !== 'chyba') as t (t.id)}{@render toast(t)}{/each}</div>
+    <div aria-live="assertive">{#each oznamy.vsetky.filter((t) => t.druh === 'chyba') as t (t.id)}{@render toast(t)}{/each}</div>
+  </div>
 </div>
 
 <style>
+  .miesto {
+    display: contents;
+  }
+  .toasty > div {
+    display: contents;
+  }
   .toasty {
     position: fixed;
     right: 0;
@@ -37,6 +60,11 @@
     gap: var(--m-2);
     padding: 0 var(--m-3);
     pointer-events: none;
+  }
+  /* Okno na telefóne vychádza zdola a tlačidlá má dole, preto je v ňom oznam hore. */
+  .v-okne {
+    top: calc(var(--hore) + var(--m-3));
+    bottom: auto;
   }
   .toast {
     display: flex;
@@ -69,6 +97,10 @@
     border-radius: 10px;
     background: none;
     color: inherit;
+  }
+  .toast > :global(svg) {
+    flex: none;
+    margin-right: 10px;
   }
   .toast .akcia {
     padding: 0 var(--m-3);

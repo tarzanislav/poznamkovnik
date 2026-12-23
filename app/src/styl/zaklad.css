@@ -8,7 +8,7 @@
 }
 
 html {
-  font-size: calc(100% * var(--zvacsenie, 1));
+  font-size: calc(100% * var(--zvacsenie, 1) * var(--pismo-zariadenia, 1));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   height: 100%;
@@ -44,11 +44,13 @@ p {
 }
 
 h1 {
-  font-size: var(--p-6);
+  /* Pri veľkom písme nadpis nerastie nad šírku telefónu, inak by sa lámal uprostred slova. */
+  font-size: min(var(--p-6), max(11.5vw, 1.25rem));
   font-weight: 640;
   line-height: 1.25;
   letter-spacing: -0.014em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 h2 {
@@ -56,6 +58,7 @@ h2 {
   font-weight: 620;
   line-height: 1.25;
   letter-spacing: -0.008em;
+  overflow-wrap: anywhere;
 }
 
 h3 {
@@ -102,6 +105,11 @@ ol {
   outline-offset: 2px;
 }
 
+/* Nadpis, na ktorý sa fokus len presunul, nie je ovládací prvok. */
+[data-zamerane]:focus-visible {
+  outline: none;
+}
+
 ::selection {
   background: var(--zvyraznene);
   color: var(--text);
@@ -131,6 +139,11 @@ strong {
   line-height: 1.45;
 }
 
+/* Neviditeľný koniec vykreslenej časti dlhého zoznamu (lib/postupne.svelte.ts). */
+.este {
+  height: 1px;
+}
+
 .len-citacka {
   position: absolute;
   width: 1px;
@@ -155,8 +168,10 @@ strong {
   font-weight: 590;
   font-size: var(--p-3);
   line-height: 1.2;
+  max-width: 100%;
   text-align: center;
   text-decoration: none;
+  overflow-wrap: anywhere;
   transition: background-color var(--rychlo);
 }
 
@@ -236,12 +251,18 @@ strong {
   border-radius: var(--r-ovladac);
   background: var(--pole);
   color: var(--text);
+  /* Obrys poľa so silou 3 : 1; samotná plocha poľa je pre slabší zrak príliš bledá. */
+  box-shadow: inset 0 0 0 1px var(--obrys);
   font-size: var(--p-3); /* aspoň 16 px, inak iPhone pri písaní priblíži stránku */
 }
 
 .pole::placeholder {
   color: var(--text-3);
   opacity: 1;
+}
+
+.pole[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--chyba);
 }
 
 .pole:focus {
@@ -287,6 +308,7 @@ dialog,
 
 .riadok > .obsah {
   display: flex;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: var(--m-3);
   min-width: 0;

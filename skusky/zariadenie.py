@@ -220,7 +220,21 @@ class Zariadenie:
         """Názvy poznámok na obrazovke."""
         if "#/poznamky" not in self.s.url and "#/" in self.s.url:
             self.chod("poznamky")
+        self.cely_zoznam(".poznamky section.zoznam")
         return self.s.locator(".poznamky section.zoznam .harok li .nazov").all_inner_texts()
+
+    def cely_zoznam(self, kde: str) -> None:
+        """Dlhý zoznam sa dopĺňa pri posúvaní; človek by šiel na koniec tiež posúvaním."""
+        self.s.evaluate(
+            """async (kde) => {
+              const posun = document.querySelector(`${kde} .posun`)
+              if (!posun) return
+              const predtym = posun.scrollTop
+              for (let e; (e = posun.querySelector('.este')); ) { e.scrollIntoView(); await new Promise((s) => setTimeout(s, 20)) }
+              posun.scrollTop = predtym
+            }""",
+            kde,
+        )
 
     def ma_poznamku(self, nazov: str, cas: float = 30) -> None:
         cakaj(lambda: any(nazov in p for p in self.poznamky()), f"{self.meno}: poznámka „{nazov}“ v zozname", cas)
@@ -265,6 +279,7 @@ class Zariadenie:
         return {n: k for n, k in self.vsetky_veci()}
 
     def vsetky_veci(self) -> list[tuple[str, bool]]:
+        self.cely_zoznam("#obsah")
         return [tuple(x) for x in self.s.evaluate(
             "[...document.querySelectorAll('.vec')].map(v => [v.querySelector('.nazov').textContent, v.querySelector('[role=checkbox]').getAttribute('aria-checked') === 'true'])"
         )]

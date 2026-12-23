@@ -29,7 +29,7 @@
         <svg viewBox="0 0 26 34" aria-hidden="true"><path class="obalka" d="M3 1h18a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z" /><path class="chrbat" d="M3 1h3v32H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z" /><rect class="stitok" x="10" y="8" width="10" height="7" rx="1.5" /></svg>
         <span class="text">
           <span class="nazov">{nazovZosita(z, txt())}</span>
-          <span class="pocet cisla" aria-label={txt().poznamky.pocet(n)}>{n}</span>
+          <span class="pocet cisla"><span aria-hidden="true">{n}</span><span class="len-citacka">{txt().poznamky.pocet(n)}</span></span>
         </span>
       </button>
     </li>
@@ -90,6 +90,7 @@
     white-space: nowrap;
   }
   .pocet {
+    position: relative;
     color: var(--text-3);
     font-size: var(--p-1);
     line-height: 1.25;

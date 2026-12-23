@@ -7,6 +7,7 @@
   import type { CieZariadenie, Jadro, Parovanie as TypParovania, Zaciatok } from '@poznamkovnik/jadro'
   import { kodChyby } from '../lib/app.svelte'
   import { txt } from '../lib/vzhlad.svelte'
+  import { nadpisKroku } from '../lib/zameraj'
   import Parovanie from '../moduly/rodina/Parovanie.svelte'
   import Skener from '../moduly/rodina/Skener.svelte'
   import Ikona from '../prvky/Ikona.svelte'
@@ -97,7 +98,7 @@
     <p role="alert">{chyba}</p>
     <button class="tl" onclick={() => ((chyba = ''), (parovanie = undefined), (krok = 'sposob'))}>{txt().start.skusitZnova}</button>
   {:else if krok === 'cie'}
-    <h2>{txt().pripojenie.otazka}</h2>
+    <h2 use:nadpisKroku>{txt().pripojenie.otazka}</h2>
     <ul>
       {#each moznosti as m (m.nazov)}
         <li>
@@ -116,16 +117,16 @@
         if (meno.trim()) krok = 'sposob'
       }}
     >
-      <label><span class="popis-pola">{kto === 'spolocne' ? txt().pripojenie.menoZariadenia : txt().pripojenie.meno}</span><input class="pole" bind:value={meno} placeholder={kto === 'spolocne' ? txt().pripojenie.menoZariadeniaPriklad : txt().pripojenie.menoPriklad} maxlength="40" autocomplete="off" /></label>
+      <label><span class="popis-pola" use:nadpisKroku>{kto === 'spolocne' ? txt().pripojenie.menoZariadenia : txt().pripojenie.meno}</span><input class="pole" bind:value={meno} placeholder={kto === 'spolocne' ? txt().pripojenie.menoZariadeniaPriklad : txt().pripojenie.menoPriklad} maxlength="40" autocomplete="off" /></label>
       {#if kto === 'clen'}<Segment popis={txt().rodina.rolaNadpis} hodnota={rola} zmena={(r) => (rola = r)} moznosti={[{ id: 'dospely', text: txt().pripojenie.somDospely }, { id: 'dieta', text: txt().pripojenie.somDieta }]} />{/if}
       <button class="tl hlavne siroke" disabled={!meno.trim()}>{txt().spolocne.dalej}</button>
     </form>
   {:else if krok === 'sposob'}
-    <p>{kto === 'moje' ? txt().pripojenie.snimajZariadenie : kto === 'spolocne' ? txt().pripojenie.snimajSpolocne : txt().pripojenie.snimajClena}</p>
+    <p use:nadpisKroku>{kto === 'moje' ? txt().pripojenie.snimajZariadenie : kto === 'spolocne' ? txt().pripojenie.snimajSpolocne : txt().pripojenie.snimajClena}</p>
     <button class="tl hlavne siroke" onclick={() => ((parovanie = undefined), (krok = 'snimaj'))}><Ikona meno="fotka" velkost={22} />{txt().pripojenie.nasnimat}</button>
     <button class="tl siroke" onclick={() => zacni('ukaz')}><Ikona meno="qr" velkost={22} />{txt().pripojenie.ukazat}</button>
   {:else if krok === 'kod'}
-    <h2>{txt().pripojenie.obnovaNadpis}</h2>
+    <h2 use:nadpisKroku>{txt().pripojenie.obnovaNadpis}</h2>
     <p>{txt().pripojenie.obnovaText}</p>
     <form onsubmit={obnov}>
       <textarea class="pole kod" rows="3" bind:value={kod} aria-label={txt().pripojenie.obnovaPole} aria-invalid={!!chyba} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"></textarea>
@@ -148,6 +149,7 @@
   .pripojenie,
   form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-4);
   }
   ul {
@@ -172,9 +174,12 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .ikona {
     display: grid;
+    flex: none;
     place-items: center;
     width: 46px;
     height: 46px;
