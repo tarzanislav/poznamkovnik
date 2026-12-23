@@ -173,8 +173,12 @@ await pockaj(500)
 await naseOkno()
 const [sirka, vyska] = shell('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number)
 shell(`input tap ${sirka >> 1} ${Math.round(vyska * 0.3)}`)
-await pockaj(4000)
-const po = await s.vyhodnot(`({ vyska: innerHeight, pole: document.activeElement.id })`)
+// Na pomalom stroji klávesnica vychádza aj niekoľko sekúnd; čaká sa na výsledok, nie na čas.
+let po
+await skusaj(async () => {
+  po = await s.vyhodnot(`({ vyska: innerHeight, pole: document.activeElement.id })`)
+  if (po.vyska >= pred - 100) throw new Error('klávesnica ešte nie je celá')
+}, 20).catch(() => {})
 const klavesnica = shell('dumpsys input_method').match(/mInputShown=\w+/)?.[0]
 over(po.vyska < pred - 100, `stránka sa zmenší nad klávesnicu (${pred} → ${po.vyska}, ${po.pole}, ${klavesnica})`)
 snimka('1b-klavesnica')
