@@ -230,7 +230,7 @@ def skuska_j2(s) -> None:
     z.vsetko_odoslane() if z.s.get_by_label(re.compile("odoslané")).count() else None
     z.siet("hlucha")
     z.rychly_zapis("Odchádza")
-    cakaj(lambda: z.s.get_by_label(re.compile("Odosiela sa|Synchronizuje|1 zmena")).count() > 0, "práve sa odosiela")
+    cakaj(lambda: z.s.get_by_label(re.compile(r"Odosiela sa|Synchronizuje|1\szmena")).count() > 0, "práve sa odosiela")
     neprerusi(s, z, "odosielanie zmien")
     z.siet("ide")
     z.vsetko_odoslane()

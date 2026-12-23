@@ -269,7 +269,7 @@ def zapis(priecinok: Path) -> None:
         cakaj(lambda: zipfile.is_zipfile(zip_), "celý súbor")
         ok(any("Výlet" in n for n in zipfile.ZipFile(zip_).namelist()), "export")
         a.pis(a.js("return document.querySelector('input[accept*=zip]')"), zip_)
-        a.je("Pridaných 0 vecí")
+        a.je("Všetko z tohto súboru tu už je")
         ok(True, "dovoz toho istého súboru nič nezdvojí")
 
         cakaj(lambda: a.js("return !!navigator.serviceWorker.controller"), "pomocný skript", 40)

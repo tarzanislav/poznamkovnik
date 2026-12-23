@@ -1024,7 +1024,7 @@ def skuska_g(s: Skuska) -> None:
     s.ok("kód malými písmenami a s medzerami vráti súkromné aj rodinné poznámky")
     nove.chod("rodina")
     cakaj(lambda: "Mama" in nove.text() and "Doma" in nove.text(), "rodina po obnove")
-    mama.s.get_by_text(re.compile("K účtu sa pripojilo zariadenie Linux")).wait_for(timeout=30_000)
+    mama.s.get_by_text(re.compile(r"K\súčtu sa pripojilo zariadenie Linux")).wait_for(timeout=30_000)
     s.ok("ostatné zariadenia dostali oznam o novom zariadení")
 
     # Tablet sa stratil. Mama ho odpojí.
@@ -1642,7 +1642,7 @@ def skuska_p(s: Skuska) -> None:
     tel.tl("Ísť nakupovať").click()
     tel.s.get_by_text("Aktuálne", exact=True).wait_for()
     tel.bez_siete()
-    tel.s.get_by_text(re.compile("^Bez internetu, stav z ")).wait_for(timeout=90_000)
+    tel.s.get_by_text(re.compile(r"^Bez internetu, stav z\s")).wait_for(timeout=90_000)
     tel.fot(str(s.priecinok / "p-bez-signalu.png"))
     pc.pridaj_vec("Maslo")
     pc.vsetko_odoslane()
@@ -1678,7 +1678,7 @@ def skuska_p(s: Skuska) -> None:
     pc.rychly_zapis("Rozpísané na počítači")
     pc.otvor_poznamku("Rozpísané na počítači")
     pc.editor().click()
-    znacka = tel.s.get_by_role("button", name=re.compile("Niečo z iného zariadenia ešte neprišlo"))
+    znacka = tel.s.get_by_role("button", name=re.compile(r"Niečo z\siného zariadenia ešte neprišlo"))
     t = time.monotonic()
     while time.monotonic() - t < 12:
         pc.s.keyboard.type("slovo ")

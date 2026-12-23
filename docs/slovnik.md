@@ -47,3 +47,4 @@
 - **Počty** cez `mnozne.ts`; mysli aj na nulu. V ruštine sa 21 správa ako 1.
 - **Nezlomiteľné medzery** v textoch aplikácie nepíš, doplní ich `medzery.ts`. Na stránke `obsah/stranka` sa píšu ako `&nbsp;` za jednopísmenovým slovom (sk, cs, ru) a za číslom; keď chýbajú, test povie kde.
 - **Krátke miesta** (tlačidlá, lišta, stav v hlavičke) majú v teste najväčší počet znakov. Dvojnásobné písmo skúša časť `r` v `skusky/`.
+- **Skúšky v `skusky/`** hľadajú text s obyčajnou medzerou, Playwright si ho upraví sám. Len vo vzoroch `re.compile` pri `get_by_text` a `get_by_label` treba na takých miestach `\s`.
