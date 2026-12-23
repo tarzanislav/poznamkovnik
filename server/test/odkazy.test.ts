@@ -46,6 +46,7 @@ const riadky = (stlpce = 'id') => server.sqlSchranky<Record<string, unknown>>('o
 const vycisti = async () => {
   await odpovede(novyOdkaz())
   await server.sqlSchranky('odkazy', 'DELETE FROM odkazy')
+  await server.sqlSchranky('odkazy', "DELETE FROM pocitadla WHERE k = 'odkazy_plno'")
   // Súčet uložených drží objekt v pamäti; reštart ho prinúti spočítať znova.
   await server.prerusSchranku('odkazy')
 }
@@ -223,7 +224,7 @@ describe('stropy odkazov', () => {
     // Počet a objem.
     const napln = async (pocet: number, velkost: number) => {
       await server.sqlSchranky('odkazy', 'DELETE FROM odkazy')
-      await server.sqlSchranky('odkazy', "DELETE FROM pocitadla WHERE k = 'odkazy'")
+      await server.sqlSchranky('odkazy', "DELETE FROM pocitadla WHERE k IN ('odkazy', 'odkazy_plno')")
       await server.sqlSchranky(
         'odkazy',
         `WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < ?)
@@ -256,6 +257,31 @@ describe('stropy odkazov', () => {
     expect(await server.sqlSchranky('brana', "SELECT name FROM sqlite_master WHERE name = 'odkazy'")).toEqual([])
     expect(await server.sqlSchranky('brana', "SELECT k FROM pocitadla WHERE k = 'odkazy'")).toEqual([])
   }, 60_000)
+
+  it('plná schránka sa po uspaní objektu neprepočítava, kým sa v nej niečo naozaj nezmení', async () => {
+    await vycisti()
+    await server.sqlSchranky('odkazy', "DELETE FROM pocitadla WHERE k = 'odkazy'")
+    const cakajuci = novyOdkaz()
+    expect(await odosli(cakajuci)).toBe(204)
+    await server.sqlSchranky(
+      'odkazy',
+      `WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < ?)
+       INSERT INTO odkazy SELECT printf('%032x', x), 1, randomblob(1000), NULL, 0, ? FROM n`, LIMITY_ODKAZOV.pocet - 1, Date.now() + DEN,
+    )
+    await server.prerusSchranku('odkazy')
+    expect(await odosli(novyOdkaz())).toBe(507)
+    // Tabuľku vyprázdnime objektu za chrbtom. Keby ju po prebudení čítal celú, odkaz by prijal.
+    await server.sqlSchranky('odkazy', 'DELETE FROM odkazy WHERE id != ?', cakajuci.id)
+    await server.prerusSchranku('odkazy')
+    expect(await odosli(novyOdkaz())).toBe(507)
+    // Potvrdenie prevzatia vymysleného odkazu prepočet nevynúti.
+    expect(await prevezmi(novyOdkaz())).toBe(204)
+    expect(await odosli(novyOdkaz())).toBe(507)
+    // Keď autor niečo zmaže, počíta sa znova.
+    expect((await autor({ ukon: 'zmaz', ids: [cakajuci.id] })).status).toBe(204)
+    expect(await odosli(novyOdkaz())).toBe(204)
+    await vycisti()
+  })
 
   it('výzvu autora nevytlačí dvesto cudzích', async () => {
     const moja = await vyzva()
