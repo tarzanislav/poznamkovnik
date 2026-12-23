@@ -13,6 +13,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 /**
@@ -265,8 +266,9 @@ class BudikyPrijimac : BroadcastReceiver() {
         else -> Budiky.zazvon(k)
       }
     } catch (e: UschovaKlucov.Chyba) {
-      // Poškodený plán nahradí aplikácia novým, keď sa otvorí.
       if (e.kod != "uschova_poskodena") Budiky.skusNeskor(k, zamer.getIntExtra(Budiky.POKUS, 0))
+    } catch (e: JSONException) {
+      // Poškodený plán alebo plán v tvare, ktorému táto verzia nerozumie, nahradí aplikácia novým, keď sa otvorí.
     }
   }
 }
