@@ -45,6 +45,7 @@
 | nová verzia | nová verze | new version | neue Version | новая версия |
 | plocha | plocha | Home Screen | Startbildschirm, na iPhone Home-Bildschirm | главный экран, na iPhone экран «Домой» |
 | upozornenie (na zamknutej obrazovke, v pruhu) | upozornění | alert | Mitteilung | уведомление |
+| telefón (keď ide o jeho budík alebo nastavenia) | telefon | phone | Handy | телефон |
 | odkaz autorovi | vzkaz | message | Nachricht | сообщение |
 
 ## Ako písať
@@ -65,6 +66,6 @@
 Texty sú skontrolované, ale v týchto miestach rozhodne až človek, pre ktorého je to rodný jazyk. Slovensky netreba nič.
 
 - **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode · „Deadlines“ pre veci s koncom platnosti (pas, poistka) · „I’ll do it“ ako tlačidlo
-- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“
-- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“
+- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“ · „die Wecker streichen“ (telefón šetrí batériu)
+- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“ · „принудительно остановить“ (nastavenia telefónu)
 - **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav)

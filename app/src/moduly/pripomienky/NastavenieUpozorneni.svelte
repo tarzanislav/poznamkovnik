@@ -36,7 +36,7 @@
 </script>
 
 {#if stav.nacitane && preco !== 'server' && preco !== 'spolocne' && ucet.hodnota?.moduly.pripomienky !== false}
-  <section class="harok karta" aria-label={ptxt().dorucenie.nadpis}>
+  <section class="harok" aria-label={ptxt().dorucenie.nadpis}>
     {#if preco === 'plocha' || preco === 'nevie'}
       <h2>{ptxt().dorucenie.nadpis}</h2>
       <p class="tlmene">{ptxt().dorucenie.preco[preco]}</p>
@@ -65,5 +65,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--m-3);
     justify-items: start;
+    padding: var(--m-4);
+  }
+  h2 {
+    font-size: var(--p-3);
+    font-weight: 620;
   }
 </style>
