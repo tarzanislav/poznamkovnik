@@ -120,7 +120,8 @@
   }
   .druhy {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Pri veľkom písme prejdú možnosti pod seba, inak by sa slová lámali uprostred. */
+    grid-template-columns: repeat(auto-fit, minmax(min(5.2rem, 100%), 1fr));
     gap: 8px;
   }
   .druhy label {
@@ -140,7 +141,7 @@
     font-weight: 590;
     line-height: 1.2;
     text-align: center;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     hyphens: auto;
     cursor: pointer;
   }

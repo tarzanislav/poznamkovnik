@@ -177,6 +177,13 @@
     min-width: 0;
     overflow-wrap: break-word;
   }
+  /* Najdlhšie názvy (ruština) sa pri dvojnásobnom písme zmestia celé. */
+  .text b {
+    font-size: min(1em, 6.2vw);
+  }
+  .text .male {
+    font-size: min(var(--p-2), 8vw);
+  }
   .ikona {
     display: grid;
     flex: none;

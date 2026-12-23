@@ -86,6 +86,7 @@
   }
   form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-2);
     margin-top: var(--m-5);
   }
@@ -97,7 +98,7 @@
   }
   .tlacidla {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
     gap: var(--m-2);
     margin-top: var(--m-3);
   }

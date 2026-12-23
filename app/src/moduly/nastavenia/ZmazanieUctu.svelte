@@ -43,6 +43,7 @@
 <style>
   ul {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-bottom: var(--m-5);
     padding-left: 1.1em;
