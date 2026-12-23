@@ -4,6 +4,7 @@
 // nepamätá. Android, web aj otvorená aplikácia berú tento zoznam.
 
 import { dniVyskytov } from '../dni/dni'
+import { KROKY_PLATBY, splatnosti } from '../rozpocet/platby'
 import {
   type Cas,
   type DenRoka,
@@ -11,6 +12,7 @@ import {
   type KategoriaTerminu,
   type MiestnyTermin,
   type NastaveniaPlanu,
+  type PravidelnaPlatba,
   type PolozkaUpozornenia,
   PREDSTIH_TERMINU,
   type Pripomienka,
@@ -80,7 +82,7 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
     }
   }
 
-  /** Narodeniny nie sú úloha, ktorá mešká: platí vždy len posledný krok, a ten hovorí, ako je to teraz. */
+  /** Narodeniny ani splatnosť nie sú úloha, ktorá mešká: platí vždy len posledný krok, a ten hovorí, ako je to teraz. */
   const zaradDen = ({ do: do_, ...k }: KrokDna): void => {
     if (zaznelo.has(k.kluc) || k.kedy > teraz + dopredu) return
     let kedy = koniecOkna(ticho, k.kedy) ?? k.kedy
@@ -90,7 +92,7 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
       kedy = koniecOkna(ticho, teraz) ?? teraz
     }
     if (kedy >= do_) return
-    if (kedy === k.kedy || (meska && kedy === teraz)) return void plan.push({ kluc: k.kluc, kedy, druh: 'den', uroven: 1, polozky: [k.polozka], kluce: [k.kluc] })
+    if (kedy === k.kedy || (meska && kedy === teraz)) return void plan.push({ kluc: k.kluc, kedy, druh: k.polozka.co, uroven: 1, polozky: [k.polozka], kluce: [k.kluc] })
     let s = poTichu.get(kedy)
     if (s === undefined) poTichu.set(kedy, (s = { polozky: new Map(), kluce: [], uroven: 1 }))
     pridaj(s, k)
@@ -106,6 +108,15 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
   for (const t of zaznamy.terminy) if (moja(t)) for (const k of krokyTerminu(t, teraz, ja, pasmo, zaznelo)) zarad(k)
 
   for (const d of zaznamy.dni ?? []) for (const k of krokyDna(d, teraz, pasmo, dopredu)) zaradDen(k)
+  for (const p of zaznamy.platby ?? []) for (const k of krokyPlatby(p, teraz, pasmo, dopredu)) zaradDen(k)
+  if (nastavenia.lenBuduce !== true) {
+    for (const l of zaznamy.limity ?? []) {
+      const kluce = (l.percent === 100 ? ([80, 100] as const) : ([80] as const)).map((x) => kluc(l.id, l.mesiac, x))
+      const posledny = kluce.at(-1)!
+      if (zaznelo.has(posledny)) continue
+      plan.push({ kluc: posledny, kedy: koniecOkna(ticho, teraz) ?? teraz, druh: 'limit', uroven: 1, polozky: [{ co: 'limit', zaznam: l, vyskyt: { datum: l.mesiac, pasmo } }], kluce })
+    }
+  }
 
   if (zmeskane.kluce.length > 0) {
     const kedy = koniecOkna(ticho, teraz) ?? teraz
@@ -138,7 +149,7 @@ export function zrusiOdozva(u: Upozornenie): readonly string[] {
   return u.kluce.flatMap((k) => {
     const [id = '', vyskyt = '', krok = ''] = k.split('|')
     const p = u.polozky.find((x) => x.zaznam.id === id)
-    if (p === undefined || p.co === 'den') return []
+    if (p === undefined || (p.co !== 'pripomienka' && p.co !== 'termin')) return []
     if (!('termin' in p.zaznam)) return krok === String(predstihTerminu(p.zaznam.kategoria)) ? [kluc(id, vyskyt, 'znova')] : []
     const stupnuje = p.zaznam.stupnovanie === 'bezne' && Number(krok) <= Math.min(...p.zaznam.predstihy, ...(p.zaznam.predstihy.length === 0 ? [0] : []))
     return stupnuje ? STUPNE.map(([x]) => kluc(id, vyskyt, x)) : []
@@ -264,10 +275,38 @@ function* krokyDna(d: DenRoka, teraz: Cas, pasmo: string, dopredu: number): Gene
   }
 }
 
+/** Pravidelná platba: ráno toľko dní pred splatnosťou, koľko si človek zvolil. Ozve sa aj na ďalší mesiac, hoci „Zaplatené“ nikto neťukol. */
+function* krokyPlatby(p: PravidelnaPlatba, teraz: Cas, pasmo: string, dopredu: number): Generator<KrokDna> {
+  const kroky = [...new Set(p.kroky ?? KROKY_PLATBY)].sort((a, b) => b - a)
+  if (kroky.length === 0) return
+  const dnes = naMiestny(pasmo, teraz).den
+  for (const datum of splatnosti(p)) {
+    const den = denZDatumu(datum)!
+    if (den > dnes + Math.ceil(dopredu / DEN) + kroky[0]!) return
+    if (den < dnes - PO_DNI) continue
+    for (const [i, krok] of kroky.entries()) {
+      const kedy = zMiestneho(pasmo, den - krok, RANO)
+      const dalsi = kroky[i + 1]
+      // Kto si platbu práve zapísal, o jej splatnosti vie.
+      if (kedy < p.vytvorene || kedy < teraz - SPAT) continue
+      yield {
+        kluc: kluc(p.id, datum, krok),
+        kedy,
+        do: zMiestneho(pasmo, dalsi !== undefined ? den - dalsi : den + 1 + PO_DNI, dalsi !== undefined ? RANO : 0),
+        uroven: 1,
+        polozka: { co: 'platba', zaznam: p, vyskyt: { datum, pasmo } },
+      }
+    }
+  }
+}
+
 /** Kam vedie ťuknutie na upozornenie, časti adresy v aplikácii. */
 export function kamVedie(u: Upozornenie | undefined): readonly string[] {
   if (u === undefined) return []
   if (u.polozky.every((p) => p.co === 'den')) return ['dni', ...(u.polozky.length === 1 ? [cielDna(u.polozky[0]!.zaznam as DenRoka)] : [])]
+  // Limit je na hlavnej obrazovke rozpočtu, platba medzi platbami.
+  if (u.polozky.every((p) => p.co === 'limit')) return ['rozpocet']
+  if (u.polozky.every((p) => p.co === 'platba')) return ['rozpocet', 'platby', ...(u.polozky.length === 1 ? [u.polozky[0]!.zaznam.id] : [])]
   return ['pripomienky', ...(u.polozky.length === 1 ? [u.polozky[0]!.zaznam.id] : [])]
 }
 /** Deň človeka otvorí človeka, príležitosť bez neho sama seba. */

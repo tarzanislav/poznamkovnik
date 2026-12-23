@@ -10,6 +10,7 @@ import { DEN, denZDatumu, zMiestneho } from './cas'
 import { casTerminu, dalsiVyskyt } from './opakovanie'
 import { jePreMna, planUpozorneni, PO_TERMINE } from './plan'
 import { koniecTichychHodin } from './ticho'
+import { KROKY_PLATBY } from '../rozpocet/platby'
 
 const MINUTA = 60_000
 /** Posledný balík je výzva „Otvor Poznámkovník“, a keď netreba, ostane jeho miesto prázdne. */
@@ -93,7 +94,8 @@ export function ozvuSaPo(zaznamy: ZaznamyPlanu, ja: IdClena, od: Cas): readonly 
     return p.opakovanie !== undefined && dalsiVyskyt(p.termin, p.opakovanie, od) !== undefined
   }
   const termin = (t: Termin): boolean => t.hotovo_kedy === undefined && (denZDatumu(t.do) ?? 0) + PO_TERMINE >= od / DEN
-  // Narodeniny sú každý rok, takže po každom dni ešte nejaké prídu.
+  // Narodeniny sú každý rok a nájom každý mesiac, takže po každom dni ešte nejaké prídu.
   const dni = (zaznamy.dni ?? []).filter((d) => d.kroky.length > 0)
-  return [...zaznamy.pripomienky.filter((p) => jePreMna(p, ja) && pripomienka(p)), ...zaznamy.terminy.filter((t) => jePreMna(t, ja) && termin(t)), ...dni].map((x) => x.id)
+  const platby = (zaznamy.platby ?? []).filter((p) => (p.kroky ?? KROKY_PLATBY).length > 0)
+  return [...zaznamy.pripomienky.filter((p) => jePreMna(p, ja) && pripomienka(p)), ...zaznamy.terminy.filter((t) => jePreMna(t, ja) && termin(t)), ...dni, ...platby].map((x) => x.id)
 }

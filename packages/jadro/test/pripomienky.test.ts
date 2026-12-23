@@ -453,7 +453,7 @@ describe('práva a priestory', () => {
     expect(await jeden(sukromny(b), stk)).toEqual({ ...vRodine, priestor: sukromny(b).kontext.id })
     // V pláne je už len to, čo je moje.
     await posun(1000)
-    expect((await pockaj(b.jadro.upozornenia.plan.pripravene())).every((u) => u.polozky.every((x) => x.co !== 'den' && x.zaznam.priestor === sukromny(b).kontext.id))).toBe(true)
+    expect((await pockaj(b.jadro.upozornenia.plan.pripravene())).every((u) => u.polozky.every((x) => (x.co === 'pripomienka' || x.co === 'termin') && x.zaznam.priestor === sukromny(b).kontext.id))).toBe(true)
   })
 
   test('P16 spojenie účtov: jeden dokument pripomienok so záznamami oboch, moje ostane moje', async () => {

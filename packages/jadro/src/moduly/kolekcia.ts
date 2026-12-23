@@ -265,6 +265,17 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     await this.#zmen('presun', (koren) => this.#existujuci(koren, id).set('zmazane', kde))
   }
 
+  /** To isté pre všetky záznamy naraz, aj z koša. Čo `ostane`, sa len skopíruje. */
+  async presunVsetkyDo(kam: KolekciaLoro<T>, uprav?: (m: LoroMap) => void, ostane: (id: Id) => boolean = () => false): Promise<void> {
+    await this.kopirujDo(kam, undefined, uprav)
+    await this.#zmen('presun', (koren) => {
+      for (const id of koren.keys()) {
+        const m = koren.get(id)
+        if (m instanceof LoroMap && !ostane(id) && !jePresunuty(m.get('zmazane'))) m.set('zmazane', PRESUNUTE.do_ineho_priestoru)
+      }
+    })
+  }
+
   /** Vloží záznamy s pôvodnými Id do tej istej kolekcie iného priestoru; existujúce tam nemení. */
   async kopirujDo(kam: KolekciaLoro<T>, len?: readonly Id[], uprav?: (m: LoroMap) => void): Promise<void> {
     const zdroj = (await this.#otvor()).doc.getMap(this.popis.koren)

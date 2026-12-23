@@ -12,6 +12,7 @@ import { rozbalZip, type SuborZip, zbalZip } from '../zip'
 import type { KolekciaLoro } from './kolekcia'
 import type { PriestorJadra } from './priestor'
 import type { PrilohyJadra } from './prilohy'
+import type { RozpocetZalohy } from './rozpocty'
 
 const FORMAT = 1
 const UDAJE = 'poznamkovnik.json'
@@ -35,6 +36,8 @@ interface PriestorZalohy {
   readonly terminy: readonly Termin[]
   readonly recepty: readonly Recept[]
   readonly jedalnicek: readonly JedloVPlane[]
+  /** Môj, v rodine spoločný rozpočet dospelých; chýba, kým v ňom nič nie je. */
+  readonly rozpocet?: RozpocetZalohy
   /** Len môj priestor. */
   readonly osoby?: readonly Osoba[]
   readonly prilezitosti?: readonly Prilezitost[]
@@ -104,6 +107,7 @@ export class ZalohaJadra implements Zaloha {
     for (const n of await p.poznamky.hlavicky.pripravene()) poznamky.push({ ...n, telo: await p.poznamky.bloky(n.id) })
     const zoznamy: (Zoznam & { polozky: readonly Polozka[] })[] = []
     for (const n of await p.zoznamy.hlavicky.vsetky.pripravene()) zoznamy.push({ ...n, polozky: await p.zoznamy.polozky(n.id).pripravene() })
+    const rozpocet = await p.rozpocty.rozpocet?.doZalohy()
     return {
       id: info.id,
       druh: info.druh,
@@ -120,6 +124,7 @@ export class ZalohaJadra implements Zaloha {
       terminy: await p.terminy.vsetky.pripravene(),
       recepty: await p.recepty.vlastne.pripravene(),
       jedalnicek: await p.recepty.vsetkyJedla(),
+      ...(rozpocet === undefined ? {} : { rozpocet }),
       ...(p.mojiLudia === undefined
         ? {}
         : {
@@ -178,6 +183,7 @@ export class ZalohaJadra implements Zaloha {
       const recepty = new Map<Id, Id>()
       for (const r of pole(p['recepty'])) await skus(text(r['nazov'], 'recept'), () => this.#dovezRecept(ciel, r, recepty))
       for (const x of pole(p['jedalnicek'])) await skus(text(x['datum'], 'jedálniček'), () => ciel.recepty.dovezJedlo(x, recepty))
+      if (p['rozpocet'] !== undefined) await ciel.rozpocty.rozpocet!.dovez(objekt(p['rozpocet']), skus)
       const pamat = ciel.zoznamy.pamat
       await pamat.pripravene()
       for (const [k, h] of Object.entries(objekt(p['pamat']))) {

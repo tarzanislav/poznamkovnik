@@ -9,6 +9,7 @@ import { Chyba, esteNieJe } from './chyby'
 import { KolekciaNahrady, type Menitelne, type MoznostiProstredia, polia, PridelitelnaNahrada, Prostredie, Sklad } from './nahrada/zaklad'
 import { naplnRecepty, ReceptyNahrady } from './nahrada/recepty'
 import { LudiaNahrady, naplnLudi } from './dni/nahrada'
+import { naplnRozpocet, RozpoctyNahrady } from './rozpocet/nahrada'
 import { odkazyNahrady, type OvladanieOdkazov } from './odkazy/nahrada'
 import { noveId, normalizujNazov, poradieMedzi } from './pomocky'
 import { naplnPripomienky, naplnPripomienkyRodiny, ovladaniePripomienok, type OvladaniePripomienok, PripomienkyNahrady, TerminyNahrady } from './pripomienky/nahrada'
@@ -435,6 +436,7 @@ class PriestorNahrady implements Priestor {
   readonly pripomienky: PripomienkyNahrady
   readonly terminy: TerminyNahrady
   readonly recepty: ReceptyNahrady
+  readonly rozpocty: RozpoctyNahrady
   readonly mojiLudia: LudiaNahrady | undefined
   readonly id: IdPriestoru
 
@@ -446,6 +448,8 @@ class PriestorNahrady implements Priestor {
     this.pripomienky = new PripomienkyNahrady(p, this, (x) => jadro.priestorNahrady(x).pripomienky)
     this.terminy = new TerminyNahrady(p, this, (x) => jadro.priestorNahrady(x).terminy)
     this.recepty = new ReceptyNahrady(p, this, (x) => jadro.priestorNahrady(x).recepty)
+    const okruh = info.druh === 'sukromny' ? 'vsetci' : 'dospeli'
+    this.rozpocty = new RozpoctyNahrady(p, this, okruh, () => this.info.nahliadni().okruhy.includes(okruh), (x) => jadro.priestorNahrady(x).rozpocty)
     this.mojiLudia = info.druh === 'sukromny' ? new LudiaNahrady(p, this) : undefined
   }
 
@@ -459,9 +463,6 @@ class PriestorNahrady implements Priestor {
   }
   get napady(): never {
     throw esteNieJe('Nápady')
-  }
-  get rozpocty(): never {
-    throw esteNieJe('Rozpočet')
   }
   get zdravie(): never {
     throw esteNieJe('Zdravie')
@@ -796,6 +797,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       naplnRodinu(r, DRUHY, teraz)
       naplnPripomienkyRodiny(r, JA, DRUHY, teraz)
       naplnRecepty(r.recepty, DRUHY, teraz)
+      naplnRozpocet(r.rozpocty.rozpocet, teraz, [JA, DRUHY])
     }
   }
   if (s.ukazka) {

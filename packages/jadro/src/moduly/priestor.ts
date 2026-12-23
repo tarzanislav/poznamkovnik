@@ -9,6 +9,7 @@ import type { KontextPriestoru } from './kontext'
 import { LudiaJadra } from './ludia'
 import { type OdlozenePriPisani, PoznamkyJadra } from './poznamky'
 import { ReceptyJadra } from './recepty'
+import { RozpoctyJadra } from './rozpocty'
 import { PripomienkyJadra, TerminyJadra } from './ulohy'
 import { ZoznamyJadra } from './zoznamy'
 
@@ -20,6 +21,7 @@ export class PriestorJadra implements Priestor {
   readonly pripomienky: PripomienkyJadra
   readonly terminy: TerminyJadra
   readonly recepty: ReceptyJadra
+  readonly rozpocty: RozpoctyJadra
   /** Osoby a darčeky; len v súkromnom priestore, rodina ich nemá odkiaľ vidieť. */
   readonly mojiLudia: LudiaJadra | undefined
 
@@ -35,6 +37,7 @@ export class PriestorJadra implements Priestor {
     this.pripomienky = new PripomienkyJadra(kontext, (p) => iny(p)?.pripomienky)
     this.terminy = new TerminyJadra(kontext, (p) => iny(p)?.terminy)
     this.recepty = new ReceptyJadra(kontext)
+    this.rozpocty = new RozpoctyJadra(kontext, (p) => iny(p)?.rozpocty)
     this.mojiLudia = kontext.druh === 'sukromny' ? new LudiaJadra(kontext, (p) => iny(p)?.mojiLudia) : undefined
   }
 
@@ -53,6 +56,7 @@ export class PriestorJadra implements Priestor {
     this.pripomienky.zmena(d)
     this.terminy.zmena(d)
     this.recepty.zmena(d)
+    this.rozpocty.zmena(d)
     this.mojiLudia?.zmena(d)
   }
   zmenaRiadku(r: RiadokDokumentu): void {
@@ -67,6 +71,7 @@ export class PriestorJadra implements Priestor {
     this.pripomienky.obnovZoznam()
     this.terminy.obnovZoznam()
     this.recepty.dokumenty.obnovZoznam()
+    this.rozpocty.obnovZoznam()
   }
 
   get ludia(): LudiaJadra {
@@ -77,9 +82,6 @@ export class PriestorJadra implements Priestor {
   // Moduly, ktoré ešte nie sú; ich rozhranie ostáva (rozhranie.ts).
   get napady(): never {
     throw esteNieJe('Nápady')
-  }
-  get rozpocty(): never {
-    throw esteNieJe('Rozpočet')
   }
   get zdravie(): never {
     throw esteNieJe('Zdravie')

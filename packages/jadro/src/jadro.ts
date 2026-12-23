@@ -10,6 +10,7 @@ import { chybaVytah, VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
 import { HladanieJadra } from './moduly/hladanie'
 import { DOKUMENT_LUDI } from './moduly/ludia'
+import { DOKUMENT_ROZPOCTU } from './moduly/rozpocty'
 import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
 import { NastaveniaZariadenia } from './moduly/nastavenia-zariadenia'
 import { NovePridelenia } from './moduly/nove-pridelenia'
@@ -152,7 +153,7 @@ export class JadroImpl implements Jadro {
       spinavy: (r, ucely) => {
         const triedy = [...ucely].map((ucel) => trieda(r.druh, ucel))
         this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, triedy.includes('hned') ? 'hned' : triedy.includes('nakup') ? 'nakup' : 'pokojne')
-        if (r.druh === 'pripomienky' || r.druh === 'terminy' || r.druh === DOKUMENT_LUDI || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
+        if (r.druh === 'pripomienky' || r.druh === 'terminy' || r.druh === DOKUMENT_LUDI || r.druh === DOKUMENT_ROZPOCTU || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
         this.#prepocitajStav()
       },
       neulozene: (r) => {
@@ -1285,6 +1286,9 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   await zdroj.pripomienky.kopirujDo(ciel.pripomienky)
   await zdroj.terminy.kopirujDo(ciel.terminy)
   if (ciel.mojiLudia !== undefined) await zdroj.mojiLudia?.kopirujDo(ciel.mojiLudia)
+  // Rozpočet dospelých sa z rodiny neodnáša, ako ani ich poznámky.
+  const rozpocet = zdroj.rozpocty.rozpocet
+  if (rozpocet?.okruh === okruh && ciel.rozpocty.rozpocet !== undefined) await rozpocet.kopirujDo(ciel.rozpocty.rozpocet)
   const { spravca, id } = zdroj.kontext
   const nove: Id[] = []
   const recepty = new Map<Id, Id>()

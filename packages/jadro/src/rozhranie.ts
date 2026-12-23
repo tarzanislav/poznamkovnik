@@ -98,7 +98,7 @@ export type KodChyby =
   | 'zrusene'
   | 'offline' // operácia potrebuje server (párovanie, obnova)
   | 'vyprsane'
-  /** Modul alebo operácia ešte nie je v tejto verzii (recepty, rozpočet…). */
+  /** Modul alebo operácia ešte nie je v tejto verzii (nápady, zdravie…). */
   | 'este_nie_je'
   /** Úložisko neodpovedá: systém ho bežiacej aplikácii odpojil (iPhone, WebKit 277615). Pomôže nové načítanie. */
   | 'ulozisko_odpojene'
@@ -498,14 +498,18 @@ export type PolozkaUpozornenia =
       readonly vyskyt: MiestnyTermin;
     }
   /** Dôležitý deň (M8). */
-  | { readonly co: 'den'; readonly zaznam: DenRoka; readonly vyskyt: MiestnyTermin };
+  | { readonly co: 'den'; readonly zaznam: DenRoka; readonly vyskyt: MiestnyTermin }
+  /** Pravidelná platba (M14); `vyskyt` je deň splatnosti. */
+  | { readonly co: 'platba'; readonly zaznam: PravidelnaPlatba; readonly vyskyt: MiestnyTermin }
+  /** Limit kategórie (M14); `vyskyt` je začiatok mesiaca rozpočtu. Len v otvorenej aplikácii. */
+  | { readonly co: 'limit'; readonly zaznam: LimitRozpoctu; readonly vyskyt: MiestnyTermin };
 
 export interface Upozornenie {
   /** Ten istý, kým sa upozornenie nezmení; hodí sa ako Id systémového upozornenia. */
   readonly kluc: string;
   readonly kedy: Cas;
   /** `po_tichu`: viac vecí, ktoré vyšli do tichých hodín. `zmeskane`: čo malo zaznieť, kým zariadenie spalo. */
-  readonly druh: 'pripomienka' | 'termin' | 'den' | 'po_tichu' | 'zmeskane';
+  readonly druh: 'pripomienka' | 'termin' | 'den' | 'platba' | 'limit' | 'po_tichu' | 'zmeskane';
   /** 1 bežné, 2 výraznejšie, 3 naliehavé (dnes, po termíne, posledný pokus). */
   readonly uroven: 1 | 2 | 3;
   /** Aspoň jedna; v súhrne každý záznam raz. */
@@ -519,6 +523,9 @@ export interface ZaznamyPlanu {
   readonly terminy: readonly Termin[];
   /** Narodeniny, meniny a výročia (`dniRoka`). */
   readonly dni?: readonly DenRoka[];
+  readonly platby?: readonly PravidelnaPlatba[];
+  /** Limity, na ktoré sa má upozorniť hneď. Do zavretej aplikácie nejdú, preto ich plán pri `lenBuduce` vynechá. */
+  readonly limity?: readonly LimitRozpoctu[];
 }
 
 export interface Zaznelo {
@@ -544,7 +551,8 @@ export interface NastaveniaPlanu {
 export interface Upozornenia {
   /**
    * Plán na 14 dní, od najbližšieho. Prepočíta sa po každej zmene záznamov a nastavení. Obal si nastaví časovač na
-   * prvé `kedy`; keď uplynie, upozornenie ukáže a zavolá `zaznelo`. Vypnutý modul (`pripomienky`, `dni`) v ňom nič nemá.
+   * prvé `kedy`; keď uplynie, upozornenie ukáže a zavolá `zaznelo`. Vypnutý modul (`pripomienky`, `dni`,
+   * `rozpocet`) v ňom nič nemá.
    */
   readonly plan: Sledovane<readonly Upozornenie[]>;
   /** Prepočíta plán k tejto chvíli. Volá sa pri návrate do popredia; z toho, čo medzitým prešlo, bude súhrn „Zmeškané“. */
@@ -628,7 +636,7 @@ export interface BudikTelefonu {
   readonly kedy: Cas;
   readonly nadpis: string;
   readonly text: string;
-  /** Čo otvorí ťuknutie: Id pripomienky alebo termínu, `dni/<Id>` pri dôležitom dni; prázdne otvorí zoznam. */
+  /** Čo otvorí ťuknutie: Id pripomienky alebo termínu, celá cesta pri dôležitom dni (`dni/<Id>`) a platbe; prázdne otvorí zoznam. */
   readonly zaznam: string;
   readonly kluce: readonly string[];
   /** Neskoršie opakovania, ktoré telefón po odozve na toto zruší sám. */
@@ -1013,61 +1021,113 @@ export interface Zdravie {
 
 // ───────────────────────── M14 Rozpočet ─────────────────────────
 
+/**
+ * Rozpočet priestoru. Je v ňom práve jeden: v mojom priestore súkromný, v rodine spoločný pre dospelých (okruh `dospeli`).
+ * Nezakladá sa, existuje vždy; kým doň nikto nič nezapísal, je `vytvorene` 0.
+ */
 export interface Rozpocet extends Zaznam {
   readonly nazov: string;
+  /** Mena celého rozpočtu. Po zmene sa sumy neprepočítajú. */
   readonly mena: Mena;
   /** 1–28 */
   readonly zaciatok_mesiaca: number;
 }
 
 export interface KategoriaRozpoctu extends Zaznam {
+  /** Prázdny pri vstavanej kategórii (`KATEGORIE_ROZPOCTU`): obrazovka ukáže preložený názov podľa Id. */
   readonly nazov: string;
   readonly druh: 'prijem' | 'vydavok';
   readonly ikona?: string;
+  /** Mesačný limit; platí vždy pre celý mesiac. */
   readonly limit?: Suma;
   readonly prenasat_zostatok?: boolean;
 }
 
 export interface Transakcia extends Zaznam {
   readonly datum: Datum;
+  /** Vždy kladná; či pribudla alebo ubudla, hovorí `druh`. */
   readonly suma: Suma;
+  /** Len keď je iná než mena rozpočtu (spojenie dvoch účtov s rôznou menou). Do súčtov sa taká suma neráta. */
+  readonly mena?: Mena;
+  /** `vratka` znižuje, čo sa minulo v kategórii. */
   readonly druh: 'prijem' | 'vydavok' | 'vratka';
+  /** Chýba alebo už neexistuje = Ostatné. */
   readonly kategoria?: Id;
   readonly poznamka?: string;
   readonly platil?: IdClena;
+  /** Platba, z ktorej vznikla. */
   readonly pravidelna?: Id;
 }
 
 export interface PravidelnaPlatba extends Zaznam {
   readonly nazov: string;
   readonly suma: Suma;
+  readonly mena?: Mena;
   readonly kategoria?: Id;
+  /** Mesačne alebo ročne s jedným dňom v mesiaci (`opakovaniePlatby`). Deň, ktorý v mesiaci nie je, znamená posledný deň. */
   readonly opakovanie: Opakovanie;
+  /** Najbližšia nezaplatená splatnosť; posúva ju `zaplat()`. */
   readonly dalsia: Datum;
+  /** Koľko dní pred splatnosťou upozorniť; prázdne = vôbec, chýba = 3. */
+  readonly kroky?: readonly number[];
+  /** Nepoužíva sa: pripomienka sa odvodzuje z platby, záznam z nej nevzniká (0013). */
   readonly pripomienka?: Id;
   readonly vytvarat_same?: boolean;
 }
 
+/** Kategória, z ktorej limitu je tento mesiac minutých aspoň 80 %. Počíta sa, nikde sa neukladá. */
+export interface LimitRozpoctu {
+  /** `<Id rozpočtu>:<Id kategórie>` */
+  readonly id: string;
+  readonly kategoria: Id;
+  /** Vlastný názov kategórie; prázdny pri vstavanej. */
+  readonly nazov: string;
+  /** Začiatok mesiaca rozpočtu, ktorého sa to týka. */
+  readonly mesiac: Datum;
+  readonly percent: 80 | 100;
+}
+
 export interface OtvorenyRozpocet {
   readonly hlavicka: Sledovane<Rozpocet | undefined>;
+  /** Vstavané kategórie sú v nej vždy, kým ich niekto nezmaže. */
   readonly kategorie: Kolekcia<KategoriaRozpoctu>;
   readonly pravidelne: Kolekcia<PravidelnaPlatba>;
   /** Transakcie s dátumom v rozsahu vrátane okrajov. Načíta potrebné ročné dokumenty. */
   transakcie(od: Datum, po: Datum): Sledovane<readonly Transakcia[]>;
+  /** Transakcie v koši, zo všetkých rokov. */
+  readonly kosTransakcii: Sledovane<readonly Transakcia[]>;
   pridajTransakciu(nova: Novy<Transakcia>): Promise<Transakcia>;
+  /** Oprava dátumu do iného roka záznam presunie, `id` ostane (0001 §3 zásada 6). */
   upravTransakciu(id: Id, zmena: Zmena<Transakcia>): Promise<void>;
   zmazTransakciu(id: Id): Promise<Vratitelne>;
+  obnovTransakciu(id: Id): Promise<void>;
+  /** Presunie jednu transakciu do rozpočtu iného priestoru; `id` ostane. */
+  presunTransakciu(id: Id, priestor: IdPriestoru): Promise<void>;
+  /**
+   * „Zaplatené“: zapíše výdavok ku dňu splatnosti a posunie `dalsia`. Keď to isté urobia dvaja naraz, výdavok je jeden.
+   * Opakovanie z novšej verzie odmietne kódom `len_na_citanie`.
+   */
+  zaplat(platba: Id): Promise<Vratitelne>;
 }
 
 export interface Rozpocty {
+  /** Rozpočet tohto priestoru; prázdne v rodine, kým nemám kľúč okruhu `dospeli` (rola dieťa, spoločné zariadenie). */
   readonly vsetky: Sledovane<readonly Rozpocet[]>;
-  /** V rodine vzniká v okruhu `dospeli`, ak `kam` neurčí inak. */
+  /** Ďalší rozpočet v tom istom priestore ešte nie je (`este_nie_je`). */
   vytvor(novy: Novy<Rozpocet>, kam?: KamUlozit): Promise<Rozpocet>;
   uprav(id: Id, zmena: Zmena<Rozpocet>): Promise<void>;
   otvor(id: Id): OtvorenyRozpocet;
+  /** Presunie všetko do rozpočtu iného priestoru, k tomu, čo v ňom už je. Vráti Id cieľového rozpočtu. */
   presun(id: Id, ciel: CielPresunu): Promise<Id>;
+  /** Ešte nie je (`este_nie_je`). */
   zmaz(id: Id): Promise<Vratitelne>;
+  /** Pravidelné platby a dosiahnuté limity pre plán upozornení; prázdne, kým na rozpočet nemám právo. */
+  readonly platby: Sledovane<readonly PravidelnaPlatba[]>;
+  readonly limity: Sledovane<readonly LimitRozpoctu[]>;
 }
+
+// Funkcie nad nimi vyváža `@poznamkovnik/jadro`: mesiacRozpoctu, posunMesiac, prehladMesiaca, mesiaceGrafu, kategoriaTransakcie,
+// opakovaniePlatby, mesiacovPlatby, splatnosti, KATEGORIE_ROZPOCTU.
 
 // ───────────────────────── Prílohy (M3) ─────────────────────────
 
@@ -1122,8 +1182,8 @@ export interface InfoPriestoru {
 
 /**
  * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
- * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy`, `recepty` (bez hodnotenia a histórie varenia) a v súkromnom
- * priestore `ludia`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy`, `recepty` (bez hodnotenia a histórie varenia), `rozpocty`
+ * a v súkromnom priestore `ludia`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
  */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;

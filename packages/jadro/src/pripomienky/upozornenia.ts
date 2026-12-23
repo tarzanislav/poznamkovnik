@@ -3,7 +3,7 @@
 // Plán upozornení tohto zariadenia a čo na ňom už zaznelo. Zaznelo sa nesynchronizuje (0001 §6): telefón a počítač
 // upozornia každý raz, vybavené a odložené sa medzi nimi prenesie v samotnom zázname.
 
-import type { Cas, Dorucovanie, Id, IdClena, NastaveniaUctu, Pripomienka, Sledovane, Termin, Upozornenia, Upozornenie, Vratitelne, Zaznelo, ZaznamyPlanu, Zrus } from '../rozhranie'
+import type { Cas, Dorucovanie, Id, IdClena, LimitRozpoctu, NastaveniaUctu, PravidelnaPlatba, Pripomienka, Sledovane, Termin, Upozornenia, Upozornenie, Vratitelne, Zaznelo, ZaznamyPlanu, Zrus } from '../rozhranie'
 import { dniRoka, type ZaznamyDni } from '../dni/dni'
 import { Hodnota } from '../sledovane'
 import { DEN } from './cas'
@@ -12,7 +12,7 @@ import { planUpozorneni, SPAT } from './plan'
 import { DorucovanieTelefonu, type OkolieTelefonu } from './telefon'
 
 /** Moduly, ktorých vypnutie vypne aj ich upozornenia. */
-const [PRIPOMIENKY, DNI] = ['pripomienky', 'dni'] as const
+const [PRIPOMIENKY, DNI, ROZPOCET] = ['pripomienky', 'dni', 'rozpocet'] as const
 
 export type UlozeneZaznelo = Readonly<Record<string, Zaznelo>>
 
@@ -21,9 +21,15 @@ interface PriestorUpozorneni {
   readonly terminy: { readonly vsetky: Sledovane<readonly Termin[]> }
   /** Len môj priestor. */
   readonly mojiLudia?: { readonly [K in keyof ZaznamyDni]: { readonly vsetky: Sledovane<ZaznamyDni[K]> } } | undefined
+  readonly rozpocty: { readonly platby: Sledovane<readonly PravidelnaPlatba[]>; readonly limity: Sledovane<readonly LimitRozpoctu[]> }
 }
-const sledovane = ({ pripomienky, terminy, mojiLudia: l }: PriestorUpozorneni): readonly Sledovane<readonly unknown[]>[] =>
-  [pripomienky, terminy, ...(l === undefined ? [] : [l.osoby, l.prilezitosti, l.darceky])].map((k: { readonly vsetky: Sledovane<readonly unknown[]> }) => k.vsetky)
+/** Bez týchto by bol plán neúplný. */
+const potrebne = ({ pripomienky, terminy, mojiLudia: l, rozpocty }: PriestorUpozorneni): readonly Sledovane<readonly unknown[]>[] => [
+  ...[pripomienky, terminy, ...(l === undefined ? [] : [l.osoby, l.prilezitosti, l.darceky])].map((k: { readonly vsetky: Sledovane<readonly unknown[]> }) => k.vsetky),
+  rozpocty.platby,
+]
+/** Na súčet limitov treba prečítať výdavky; pripomienky naň nečakajú. */
+const sledovane = (p: PriestorUpozorneni): readonly Sledovane<readonly unknown[]>[] => [...potrebne(p), p.rozpocty.limity]
 
 export interface ZdrojUpozorneni {
   readonly teraz: () => Cas
@@ -121,18 +127,22 @@ export class UpozorneniaZariadenia implements Upozornenia {
     queueMicrotask(() => {
       this.#planovane = false
       const priestory = this.z.priestory.hodnota()
-      if (this.#zaznelo === undefined || priestory.some((p) => sledovane(p).some((s) => !s.nacitane()))) return
+      if (this.#zaznelo === undefined || priestory.some((p) => potrebne(p).some((s) => !s.nacitane()))) return
       const nastavenia = this.z.nastavenia.hodnota()
       const { moduly, tiche_hodiny } = nastavenia
-      const [ulohy, ludia] = [moduly[PRIPOMIENKY] === false ? [] : priestory, moduly[DNI] === false ? [] : priestory]
+      const vZapnutom = (modul: string) => (moduly[modul] === false ? [] : priestory)
+      const ulohy = vZapnutom(PRIPOMIENKY)
+      const rozpocty = vZapnutom(ROZPOCET)
       const zaznamy: ZaznamyPlanu = {
         pripomienky: ulohy.flatMap((p) => p.pripomienky.vsetky.hodnota()),
         terminy: ulohy.flatMap((p) => p.terminy.vsetky.hodnota()),
-        dni: ludia.flatMap(({ mojiLudia: l }) => (l === undefined ? [] : dniRoka({ osoby: l.osoby.vsetky.hodnota(), prilezitosti: l.prilezitosti.vsetky.hodnota(), darceky: l.darceky.vsetky.hodnota() }, nastavenia))),
+        dni: vZapnutom(DNI).flatMap(({ mojiLudia: l }) => (l === undefined ? [] : dniRoka({ osoby: l.osoby.vsetky.hodnota(), prilezitosti: l.prilezitosti.vsetky.hodnota(), darceky: l.darceky.vsetky.hodnota() }, nastavenia))),
+        platby: rozpocty.flatMap((p) => p.rozpocty.platby.hodnota()),
       }
       this.server.zmenaZaznamov(zaznamy)
       this.#telefon?.zmenaZaznamov(zaznamy, this.#zaznelo)
-      this.plan.nastav(planUpozorneni(this.z.teraz(), zaznamy, { ja: this.z.ja(), tiche_hodiny, zaznelo: this.#zaznelo }))
+      // Limit sa ohlási len v otvorenej aplikácii: na server ani do telefónu o peniazoch nejde nič navyše.
+      this.plan.nastav(planUpozorneni(this.z.teraz(), { ...zaznamy, limity: rozpocty.flatMap((p) => p.rozpocty.limity.hodnota()) }, { ja: this.z.ja(), tiche_hodiny, zaznelo: this.#zaznelo }))
     })
   }
 
