@@ -412,6 +412,39 @@ describe('miestne úložisko', () => {
     for (const z of [a, b]) expect(await pockaj(z.jadro.sukromny!.poznamky.hlavicky.pripravene())).toEqual([])
   })
 
+  test.each(['uprav', 'zmaz', 'hotovo'] as const)('U16 to isté pri zázname v kolekcii: pripomienka ani štítok, ktoré sa neuložili, nevzniknú prázdne (%s)', async (uprava) => {
+    const { a, b } = await dveZariadenia()
+    const { pripomienky, poznamky } = a.jadro.sukromny!
+    const { db } = a.jadro.spravca
+    const povodne = db.citaj.bind(db)
+    for (const [k, nova] of [
+      [pripomienky, { nazov: 'nevznikla', termin: { datum: '2027-01-04', cas: '18:00', pasmo: 'Europe/Bratislava' }, predstihy: [0], stupnovanie: 'vypnute', stav: 'aktivna' }],
+      [poznamky.stitky, { nazov: 'nevznikol' }],
+    ] as const) {
+      await pockaj(k.vsetky.pripravene() as Promise<unknown>)
+      let uvolni = (): void => {}
+      const brana = new Promise<void>((x) => (uvolni = x))
+      db.citaj = (async (obchody: readonly Obchod[], f: never) => {
+        if (obchody.length === 3) await brana
+        return povodne(obchody, f)
+      }) as typeof db.citaj
+      pokazZapisy(a, 0, 1)
+      const id = 'zaznam-1'
+      expect(await pockaj((k.pridaj as (n: object) => Promise<unknown>)({ ...nova, id }).then(() => 'uspech', () => 'chyba'))).toBe('chyba')
+      // Dokument sa číta znova a na obrazovke záznam ešte je; človek naň práve ťukne.
+      const zmena = (uprava === 'uprav' ? k.uprav(id, { nazov: 'iný' }) : uprava === 'hotovo' && 'hotovo' in k ? k.hotovo(id) : k.zmaz(id)).then(() => 'uspech', (e: { readonly kod: string }) => e.kod)
+      await dobehni(20)
+      uvolni()
+      expect(await pockaj(zmena)).toBe('nenajdene')
+    }
+    await posun(20_000)
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) {
+      const p = z.jadro.sukromny!
+      for (const k of [p.pripomienky.vsetky, p.pripomienky.kos, p.poznamky.stitky.vsetky, p.poznamky.stitky.kos]) expect(await pockaj(k.pripravene() as Promise<readonly unknown[]>)).toEqual([])
+    }
+  })
+
   test('U17 po každej zmene je zoznam rovnaký ako po úplnom prepočte a nezmenené záznamy ostávajú tým istým objektom', async () => {
     const { a, b } = await dveZariadenia()
     const n = new Nahoda(17)
