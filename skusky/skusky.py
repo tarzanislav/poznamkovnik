@@ -761,6 +761,8 @@ def dovez_tisic(s: Skuska, a: Zariadenie) -> None:
 
 def skuska_e2(s: Skuska) -> None:
     """Tisíc poznámok."""
+    # Nový účet má prvý týždeň na serveri menší denný podiel (0002 §8) a tisíc poznámok by posielal niekoľko nocí. Meria sa zabehnutý.
+    ovladaj("novy", nastavenia={"CERSTVE_DNI": "0"})
     a = ucet(s, "pocitac", telefon=False)
     dovez_tisic(s, a)
     a.chod("poznamky")
@@ -945,7 +947,7 @@ def skuska_f2(s: Skuska) -> None:
     server("dennyLimit", True)
     for i in range(3):
         a.rychly_zapis(f"Cez limit {i}")
-    stav = a.s.get_by_role("button", name=re.compile("Server je dnes plný")).first
+    stav = a.s.get_by_role("button", name=re.compile("Pokračuje v noci")).first
     stav.wait_for(timeout=60_000)
     stav.click()
     veta = a.s.locator(".vysvetlenie .hlavna").inner_text()

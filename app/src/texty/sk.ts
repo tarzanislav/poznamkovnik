@@ -426,8 +426,8 @@ export const sk = {
     offline: 'Bez internetu, všetko je v zariadení',
     caka: (n: number) =>
       `${sPoctom(n, 'zmena', 'zmeny', 'zmien')} ${tvar(n, 'čaká', 'čakajú', 'čaká')} na odoslanie`,
-    pozastavene: (cas: string) => `Dnes je server plný. Zmeny sú v zariadení a odošlú sa v noci po ${cas}. Ak tu niečo chýba, stiahne sa tiež vtedy.`,
-    pozastaveneKratko: 'Server je dnes plný',
+    pozastavene: (cas: string) => `Na dnes je toho na server veľa. Zmeny sú v zariadení a odošlú sa v noci po ${cas}. Ak tu niečo chýba, stiahne sa tiež vtedy.`,
+    pozastaveneKratko: 'Pokračuje v noci',
     staraVerzia: 'Aktualizuj aplikáciu, potom sa zmeny odošlú. Zatiaľ sú v zariadení.',
     staraVerziaKratko: 'Treba aktualizovať',
     chyba: 'Odosielanie sa zastavilo. Zmeny sú v zariadení, skúsime to znova.',
