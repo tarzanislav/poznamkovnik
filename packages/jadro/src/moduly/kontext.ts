@@ -2,7 +2,7 @@
 import type { IdHex } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Kam, SpravcaDokumentov } from '../dokumenty/spravca'
-import type { Okruh, Rola, Vratitelne } from '../rozhranie'
+import { type Okruh, type Rola, VRATIT_DO_MS, type Vratitelne } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
 
@@ -10,7 +10,6 @@ export const OKRUHY: readonly Okruh[] = ['vsetci', 'dospeli']
 export const cisloOkruhu = (o: Okruh): 0 | 1 => (o === 'dospeli' ? 1 : 0)
 export const KOS_DNI = 30
 export const DEN = 86_400_000
-const VRATIT_DO = 10_000
 
 /** Čo moduly jedného priestoru potrebujú od jadra. */
 export interface KontextPriestoru {
@@ -56,11 +55,12 @@ export function najdiDokument(k: KontextPriestoru, dok: IdHex, druh: string): Ka
 }
 
 export function vratitelne(k: Pick<KontextPriestoru, 'teraz'>, vrat: () => Promise<unknown>): Vratitelne {
-  const do_ = k.teraz() + VRATIT_DO
+  const do_ = k.teraz() + VRATIT_DO_MS
   let pouzite = false
   return {
     vrat: async () => {
-      if (pouzite || k.teraz() > do_) return
+      if (pouzite) return
+      if (k.teraz() > do_) throw new Chyba('neskoro')
       pouzite = true
       await vrat()
     },

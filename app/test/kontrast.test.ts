@@ -2,6 +2,7 @@
 // Farby číta priamo z tokeny.css a prepočíta ich, takže sa nedajú pokaziť nenápadnou úpravou.
 import { describe, expect, it } from 'vitest'
 import css from '../src/styl/tokeny.css?raw'
+import zaklad from '../src/styl/zaklad.css?raw'
 
 function blok(vyber: string): Map<string, string> {
   const od = css.indexOf(vyber)
@@ -43,6 +44,7 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
   ['--na-pere', '--pero', 4.5],
   ['--na-pere', '--pero-silne', 4.5],
   ['--text', '--zvyraznene', 4.5],
+  ['--obrys', '--papier-2', 3],
   ['--chyba', '--papier', 4.5],
   ['--chyba', '--stol', 4.5],
   ['--chyba', '--chyba-jemne', 4.5],
@@ -51,6 +53,10 @@ const DVOJICE: readonly (readonly [string, string, number])[] = [
   ['--obrys', '--papier', 3],
   ['--obrys', '--stol', 3],
 ]
+
+it('nájdené slovo má hlavnú farbu textu; vedľajšia by na zvýraznení mala v troch vzhľadoch pod 4,5 : 1', () => {
+  expect(/\nmark \{([^}]*)\}/.exec(zaklad)?.[1]).toContain('color: var(--text);')
+})
 
 describe.each(['salvia', 'salvia-tmava', 'pastel', 'vychod', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {

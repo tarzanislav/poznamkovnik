@@ -3,7 +3,18 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  let { nadpis, text, children }: { nadpis: string; text?: string; children?: Snippet } = $props()
+  let {
+    nadpis,
+    text,
+    uroven = 'h2',
+    children,
+  }: {
+    nadpis: string
+    text?: string
+    /** Samostatná obrazovka nemá iný nadpis, tam je to `h1`. */
+    uroven?: 'h1' | 'h2'
+    children?: Snippet
+  } = $props()
 </script>
 
 <div class="prazdne">
@@ -13,7 +24,7 @@
     <path class="linky" d="M40 32c12-.6 23 .9 32 4M40 46c12-.6 23 .9 32 4M40 60c12-.6 23 .9 32 4M104 33c12-3 22-3.800 34-3.300M104 47c12-3 22-3.800 34-3.300" />
     <path class="zapis" d="M103 66c4-7 8-7 7 0-.8 5 3 5 6-1 3-6 7-5 6 0-.7 4 3 4 6 0s6-4 10-3" />
   </svg>
-  <h2>{nadpis}</h2>
+  <svelte:element this={uroven} class="nadpis">{nadpis}</svelte:element>
   {#if text}<p>{text}</p>{/if}
   {@render children?.()}
 </div>
@@ -28,6 +39,12 @@
     margin: 0 auto;
     padding: var(--m-6) var(--m-4);
     text-align: center;
+  }
+  .nadpis {
+    font-size: min(var(--p-4), 10.4vw);
+    font-weight: 620;
+    letter-spacing: -0.008em;
+    text-wrap: wrap;
   }
   svg {
     width: 168px;

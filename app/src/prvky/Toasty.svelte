@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: MPL-2.0
      Podľa projektu Kometa, © 2026 tarzanislav, licencia MIT (ui/src/components/Toasty.svelte). -->
 <script lang="ts">
+  import { untrack } from 'svelte'
+  import { cesta } from '../lib/cesta.svelte'
   import { vrchneOkno } from '../lib/okna.svelte'
-  import { oznamy, podrzToast, pustToast, type Toast, zavriToast } from '../lib/toasty.svelte'
+  import { oznamy, podrzToast, pustToast, type Toast, upracOznamy, zavriToast } from '../lib/toasty.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from './Ikona.svelte'
 
@@ -14,10 +16,37 @@
     const kam = vrchneOkno() ?? miesto
     if (toasty.parentElement !== kam) kam.append(toasty)
   })
+
+  // Oznam leží nad koncom zoznamu. Zoznam preto dostane dole toľko miesta (--pod-oznamom), aby sa jeho posledný
+  // riadok dal vysunúť nad oznam. Miesto len pribúda a zmizne až na ďalšej obrazovke, aby sa zoznam nepohol pod prstom.
+  let miesta = 0
+  $effect(() => {
+    if (oznamy.vsetky.length === 0 || vrchneOkno()) return
+    const zmeraj = new ResizeObserver(() => {
+      const { top, height } = toasty.getBoundingClientRect()
+      const lista = document.querySelector('nav')?.getBoundingClientRect()
+      // Na počítači je lišta vľavo, nie dole.
+      const spodok = lista && lista.height > 0 && lista.width > innerWidth / 2 ? lista.top : innerHeight
+      const treba = Math.ceil(spodok - top) + 12
+      if (height === 0 || treba <= miesta) return
+      miesta = treba
+      document.documentElement.style.setProperty('--pod-oznamom', `${treba}px`)
+    })
+    zmeraj.observe(toasty)
+    return () => zmeraj.disconnect()
+  })
+  $effect(() => {
+    void cesta.teraz
+    if (untrack(() => oznamy.vsetky.length) > 0) return
+    miesta = 0
+    document.documentElement.style.removeProperty('--pod-oznamom')
+  })
 </script>
 
+<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} />
+
 {#snippet toast(t: Toast)}
-  <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id)} onpointerleave={() => pustToast(t.id)} onfocusin={() => podrzToast(t.id)} onfocusout={() => pustToast(t.id)}>
+  <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>
     {#if t.druh === 'chyba'}<Ikona meno="pozor" velkost={22} />{/if}
     <!-- Percentá len pre oči: čítačka by inak čítala každú zmenu. Text povie, čo sa deje. -->
     <p>{t.text}{#if t.podiel !== undefined}&nbsp;<span class="podiel" aria-hidden="true">{Math.floor(t.podiel * 100)} %</span>{/if}</p>

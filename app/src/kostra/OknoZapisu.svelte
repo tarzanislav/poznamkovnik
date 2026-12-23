@@ -63,7 +63,7 @@
     if (!v) return
     await skonci()
     if (v.pridane === 0 && v.uzBoli[0]) oznam(txt().nakupy.uzJe(v.uzBoli[0]))
-    else oznamSoSpat(txt().nakupy.pridane(v.pridane), v)
+    else oznamSoSpat(txt().nakupy.pridane(v.pridane), v, 'pridane')
   }
 </script>
 

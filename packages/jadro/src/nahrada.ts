@@ -49,6 +49,7 @@ import {
   type Stitok,
   type UdalostJadra,
   type UcelParovania,
+  VRATIT_DO_MS,
   type Vratitelne,
   type VysledokHladania,
   type Zaciatok,
@@ -144,11 +145,12 @@ class Prostredie {
   }
 
   vratitelne(vrat: () => void): Vratitelne {
-    const do_ = this.teraz() + 10_000
+    const do_ = this.teraz() + VRATIT_DO_MS
     let hotovo = false
     return {
       vrat: async () => {
-        if (hotovo || this.teraz() > do_) return
+        if (hotovo) return
+        if (this.teraz() > do_) throw new Chyba('neskoro')
         hotovo = true
         await this.zapis(vrat)
       },

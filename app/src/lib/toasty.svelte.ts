@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Krátke oznamy dole. Podľa projektu Kometa, © 2026 tarzanislav, MIT (ui/src/lib/app.svelte.ts).
 
-import type { Vratitelne } from '@poznamkovnik/jadro'
+import { VRATIT_DO_MS, type Vratitelne } from '@poznamkovnik/jadro'
 import { txt } from './vzhlad.svelte'
 
 export interface Toast {
@@ -18,9 +18,22 @@ export interface Toast {
 let poradie = 0
 let toasty = $state.raw<readonly Toast[]>([])
 const casovace = new Map<number, ReturnType<typeof setTimeout>>()
-/** Koľko ešte ostáva oznamu, nad ktorým človek práve je; čas mu vtedy nebeží. */
-const zastavene = new Map<number, number>()
+/** Kedy má oznam zmiznúť (podľa hodín, nie časovača: ten v uspanom telefóne stojí). */
 const konce = new Map<number, number>()
+/** Oznamy, na ktorých je myš, prst alebo fokus: čas im nebeží. `ostava` je, koľko im ešte ostáva. */
+const drzane = new Map<number, { readonly kym: Set<Drzi>; readonly ostava: number }>()
+/** Oznam so Späť zmizne skôr, než jadro krok zabudne, aj keby na ňom človek stále bol. */
+const najneskor = new Map<number, number>()
+
+export type Drzi = 'ukazovatel' | 'fokus'
+/**
+ * Ako dlho svieti „Späť“, keď si ho človek nevšíma. Po zmazaní dlho: vec ani zoznam už inak naspäť nedostane.
+ * Pridané veci vidno na zozname a dajú sa zmazať, tam by dlhý oznam len zavadzal.
+ */
+export const SPAT_MS = { zmazane: 30_000, pridane: 9_000 } as const
+/** O toľko skôr než jadro, aby sa ťuknutie v poslednej chvíli ešte stihlo. */
+const REZERVA = 5_000
+
 /** Posledný krok, ktorý sa dá vrátiť aj klávesmi Ctrl + Z mimo editora. */
 let posledne: { id: number; vrat: () => void } | undefined
 
@@ -33,8 +46,9 @@ export const oznamy = {
 export function zavriToast(id: number): void {
   clearTimeout(casovace.get(id))
   casovace.delete(id)
-  zastavene.delete(id)
+  drzane.delete(id)
   konce.delete(id)
+  najneskor.delete(id)
   if (posledne?.id === id) posledne = undefined
   toasty = toasty.filter((t) => t.id !== id)
 }
@@ -64,36 +78,52 @@ function spusti(id: number, ms: number): void {
   casovace.set(id, setTimeout(() => zavriToast(id), ms))
 }
 
-/** Kým je na ozname myš, prst alebo fokus, nezmizne. Oznam so Späť má pevný koniec, lebo dlhšie sa krok vrátiť nedá. */
-export function podrzToast(id: number): void {
-  if (!casovace.has(id) || posledne?.id === id) return
+/** Kým je na ozname myš, prst alebo fokus, nezmizne. */
+export function podrzToast(id: number, kym: Drzi): void {
+  const uz = drzane.get(id)
+  if (uz) return void uz.kym.add(kym)
+  if (!casovace.has(id)) return
   clearTimeout(casovace.get(id))
   casovace.delete(id)
-  zastavene.set(id, Math.max(2000, (konce.get(id) ?? 0) - Date.now()))
+  drzane.set(id, { kym: new Set([kym]), ostava: Math.max(2000, konce.get(id)! - Date.now()) })
+  const hranica = najneskor.get(id)
+  if (hranica !== undefined) spusti(id, hranica - Date.now())
 }
-export function pustToast(id: number): void {
-  const ms = zastavene.get(id)
-  if (ms === undefined) return
-  zastavene.delete(id)
-  spusti(id, ms)
+export function pustToast(id: number, kym: Drzi): void {
+  const d = drzane.get(id)
+  if (!d) return
+  d.kym.delete(kym)
+  if (d.kym.size > 0) return
+  drzane.delete(id)
+  clearTimeout(casovace.get(id))
+  spusti(id, Math.min(d.ostava, (najneskor.get(id) ?? Infinity) - Date.now()))
+}
+
+/** Po návrate do aplikácie: čo malo zmiznúť, kým telefón spal, zmizne hneď. */
+export function upracOznamy(): void {
+  for (const [id, koniec] of [...konce]) if (casovace.has(id) && koniec <= Date.now()) zavriToast(id)
 }
 
 export function oznamChybu(text = txt().spolocne.nepodariloSa): void {
   oznam(text, { druh: 'chyba', ms: Math.max(8000, trvanie(text, false)) })
 }
 
-/** Oznam s tlačidlom Späť. Jadro drží vrátenie 10 s, oznam zmizne o niečo skôr. */
-export function oznamSoSpat(text: string, vratitelne: Vratitelne): void {
+/** Oznam s tlačidlom Späť. */
+export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane'): void {
   let pouzite = false
   const vrat = () => {
     if (pouzite) return
     pouzite = true
     zavriToast(id)
-    vratitelne.vrat().catch(() => oznamChybu())
+    vratitelne.vrat().catch((chyba: { kod?: string }) => oznamChybu(chyba?.kod === 'neskoro' ? txt().spolocne.neskoroVratit : undefined))
   }
-  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ms: 9000 })
+  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ms: SPAT_MS[co] })
+  najneskor.set(id, Date.now() + VRATIT_DO_MS - REZERVA)
   posledne = { id, vrat }
 }
+
+/** Svieti „Späť“; obnovenie stránky na novú verziu by ho človeku vzalo. */
+export const daSaVratit = (): boolean => najneskor.size > 0
 
 export function vratPosledne(): boolean {
   if (!posledne) return false

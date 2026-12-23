@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
+import { VRATIT_DO_MS } from '@poznamkovnik/jadro'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { datum, hodina } from '../src/lib/cas'
 import { pismenoSkratky } from '../src/lib/klavesy'
 import { zvacsenieZariadenia } from '../src/lib/pismo-zariadenia'
-import { oznam, oznamChybu, oznamSoSpat, oznamy, podrzToast, pustToast, trvanie, zavriToast } from '../src/lib/toasty.svelte'
+import { daSaVratit, oznam, oznamChybu, oznamSoSpat, oznamy, podrzToast, pustToast, trvanie, upracOznamy, vratPosledne, zavriToast } from '../src/lib/toasty.svelte'
+import { sk } from '../src/texty/sk'
 
 const komponenty = import.meta.glob<string>('../src/**/*.svelte', { query: '?raw', import: 'default', eager: true })
 const styly = import.meta.glob<string>('../src/styl/*.css', { query: '?raw', import: 'default', eager: true })
@@ -23,23 +25,56 @@ describe('oznamy', () => {
     vi.advanceTimersByTime(200)
     expect(oznamy.vsetky).toHaveLength(0)
   })
-  it('kým je na ozname prst alebo fokus, nezmizne', () => {
+  it('kým je na ozname prst alebo fokus, nezmizne; oboje musí odísť', () => {
     const id = oznam('Skopírované')
     vi.advanceTimersByTime(4000)
-    podrzToast(id)
+    podrzToast(id, 'ukazovatel')
+    podrzToast(id, 'fokus')
+    vi.advanceTimersByTime(60_000)
+    pustToast(id, 'ukazovatel')
     vi.advanceTimersByTime(60_000)
     expect(oznamy.vsetky).toHaveLength(1)
-    pustToast(id)
+    pustToast(id, 'fokus')
     vi.advanceTimersByTime(1900)
     expect(oznamy.vsetky).toHaveLength(1)
     vi.advanceTimersByTime(200)
     expect(oznamy.vsetky).toHaveLength(0)
   })
-  it('oznam so Späť nesľubuje vrátenie dlhšie, než ho jadro vie', () => {
+  it('Späť svieti 30 sekúnd', () => {
     oznamSoSpat('Zmazané', { vrat: async () => {} })
-    podrzToast(oznamy.vsetky[0]!.id)
-    vi.advanceTimersByTime(9100)
+    expect(daSaVratit()).toBe(true)
+    vi.advanceTimersByTime(29_900)
+    expect(oznamy.vsetky).toHaveLength(1)
+    vi.advanceTimersByTime(200)
     expect(oznamy.vsetky).toHaveLength(0)
+    expect(daSaVratit()).toBe(false)
+  })
+  it('pri pridaní, ktoré vidno na zozname, Späť dlho nezavadzia', () => {
+    oznamSoSpat('Pridané 2 veci', { vrat: async () => {} }, 'pridane')
+    vi.advanceTimersByTime(9_100)
+    expect(oznamy.vsetky).toHaveLength(0)
+  })
+  it('Späť pod prstom čaká, ale zmizne skôr, než jadro krok zabudne', () => {
+    oznamSoSpat('Zmazané', { vrat: async () => {} })
+    podrzToast(oznamy.vsetky[0]!.id, 'fokus')
+    vi.advanceTimersByTime(VRATIT_DO_MS - 10_000)
+    expect(oznamy.vsetky).toHaveLength(1)
+    vi.advanceTimersByTime(9_000)
+    expect(oznamy.vsetky).toHaveLength(0)
+  })
+  it('oznam, ktorý mal zmiznúť, kým telefón spal, po návrate nesvieti', () => {
+    oznamSoSpat('Zmazané', { vrat: async () => {} })
+    // Uspaný telefón: hodiny idú ďalej, časovač stojí.
+    vi.setSystemTime(Date.now() + 10 * 60_000)
+    expect(oznamy.vsetky).toHaveLength(1)
+    upracOznamy()
+    expect(oznamy.vsetky).toHaveLength(0)
+  })
+  it('keď je na vrátenie neskoro, povie to a neradí skúšať znova', async () => {
+    oznamSoSpat('Zmazané', { vrat: () => Promise.reject(Object.assign(new Error('x'), { kod: 'neskoro' })) })
+    vratPosledne()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(oznamy.vsetky.map((t) => t.text)).toEqual([sk.spolocne.neskoroVratit])
   })
 })
 

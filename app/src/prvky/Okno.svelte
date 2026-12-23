@@ -15,9 +15,20 @@
   }: { nadpis: string; zavri: () => void; children: Snippet; siroke?: boolean } = $props()
 
   let okno: HTMLDialogElement
+  let telo: HTMLDivElement
   let zacaloVedla = false
+  /** Dlhý text bez tlačidiel sa v Safari dá klávesmi posúvať, len keď sa naň dostane fokus. */
+  let posuvne = $state(false)
   const id = $props.id()
 
+  $effect(() => {
+    const zmeraj = new ResizeObserver(() => {
+      posuvne = telo.scrollHeight > telo.clientHeight + 1 && !telo.querySelector('button, a, input, select, textarea, [tabindex]')
+    })
+    zmeraj.observe(telo)
+    for (const p of telo.children) zmeraj.observe(p)
+    return () => zmeraj.disconnect()
+  })
   $effect(() => {
     const pred = document.activeElement
     okno.showModal()
@@ -52,7 +63,8 @@
       <h2 id="{id}-nadpis">{nadpis}</h2>
       <button class="tl-ikona" aria-label={txt().spolocne.zavriet} onclick={zavri}><Ikona meno="zavriet" /></button>
     </header>
-    <div class="telo">{@render children()}</div>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="telo" bind:this={telo} role={posuvne ? 'group' : undefined} aria-labelledby={posuvne ? `${id}-nadpis` : undefined} tabindex={posuvne ? 0 : undefined}>{@render children()}</div>
   </div>
 </dialog>
 
@@ -98,6 +110,9 @@
     overflow-y: auto;
     padding: var(--m-2) var(--m-5) var(--m-5);
     overscroll-behavior: contain;
+  }
+  .telo:focus-visible {
+    outline-offset: -3px;
   }
   @media (max-width: 720px) {
     dialog,

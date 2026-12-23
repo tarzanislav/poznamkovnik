@@ -76,9 +76,15 @@ export interface Sledovane<T> {
   subscribe(prijemca: (hodnota: T) => void): Zrus;
 }
 
-/** Výsledok zápisu, ktorý sa dá do 10 s vrátiť tlačidlom Späť. */
+/**
+ * Dokedy sa dá posledný krok vrátiť. Oznam s tlačidlom Späť svieti 30 s, ale kým je na ňom prst alebo fokus, čaká
+ * (starší ľudia, čítačka; WCAG 2.2.1 žiada desaťnásobok). Tlačidlo nesmie sľubovať, čo už nejde, preto je tu viac.
+ */
+export const VRATIT_DO_MS = 5 * 60_000
+
+/** Výsledok zápisu, ktorý sa dá do `VRATIT_DO_MS` vrátiť tlačidlom Späť. */
 export interface Vratitelne {
-  /** Vráti zmenu. Po 10 s alebo po druhom zavolaní nerobí nič. */
+  /** Vráti zmenu. Druhé zavolanie nerobí nič, po uplynutí času hodí `neskoro`. */
   vrat(): Promise<void>;
 }
 
@@ -88,6 +94,7 @@ export type KodChyby =
   | 'bez_prava' // rola nemá kľúč alebo právo
   | 'plne' // kvóta priestoru alebo zariadenia
   | 'neplatne' // neplatný vstup
+  | 'neskoro' // čas na vrátenie kroku uplynul
   | 'zrusene'
   | 'offline' // operácia potrebuje server (párovanie, obnova)
   | 'vyprsane'

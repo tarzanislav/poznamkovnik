@@ -292,7 +292,7 @@
     --kraj: 16px;
     flex: 1;
     min-height: 0;
-    padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) 104px calc(var(--kraj) + var(--vlavo));
+    padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) max(104px, var(--pod-oznamom, 0px)) calc(var(--kraj) + var(--vlavo));
     overflow-y: auto;
   }
   header {
@@ -417,7 +417,7 @@
       flex: 0 0 clamp(330px, 32vw, 420px);
     }
     .posun {
-      padding: 18px var(--kraj) var(--m-5);
+      padding: 18px var(--kraj) max(var(--m-5), var(--pod-oznamom, 0px));
       scrollbar-width: thin;
     }
     .obsah {

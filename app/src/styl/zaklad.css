@@ -119,7 +119,7 @@ ol {
 
 mark {
   background: var(--zvyraznene);
-  color: inherit;
+  color: var(--text);
   border-radius: 2px;
 }
 
@@ -364,7 +364,7 @@ button.riadok:active {
   gap: var(--m-5);
   min-width: 0;
   min-height: 0;
-  padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(16px + var(--vpravo)) var(--m-6) calc(16px + var(--vlavo));
+  padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(16px + var(--vpravo)) max(var(--m-6), var(--pod-oznamom, 0px)) calc(16px + var(--vlavo));
   overflow-y: auto;
 }
 
@@ -381,7 +381,7 @@ button.riadok:active {
 
 @media (min-width: 900px) {
   .stranka {
-    padding: 18px 28px var(--m-7) 8px;
+    padding: 18px 28px max(var(--m-7), var(--pod-oznamom, 0px)) 8px;
   }
   .stranka > * {
     width: 100%;

@@ -14,7 +14,7 @@
   import { obnovPosuny, ulozMiesto, zahodMiesto } from './lib/miesto'
   import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, smiePonuknut, strazCinnost } from './lib/pokoj'
   import { ulozRozpisane } from './lib/rozpisane'
-  import { nastavPodiel, oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { daSaVratit, nastavPodiel, oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { nacitajVopred } from './lib/vopred'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
@@ -274,6 +274,8 @@
     return s.stav === 'synchronizuje' && s.caka > 0 && 'odosielanie'
   }))
 
+  $effect(() => strazCinnost(() => daSaVratit() && 'vratenie'))
+
   let ponuka: number | undefined
   /** Koľko z novej verzie sa už stiahlo (0 až 1); `undefined` = nesťahuje sa. */
   let stahovanie = $state<number>()
@@ -448,13 +450,13 @@
 {:else if stav.stav === 'prazdne'}
   <PrveSpustenie zaciatok={stav.zaciatok} hotovo={pripravene} />
 {:else if stav.stav === 'uz_otvorene'}
-  <main class="sam"><Prazdne nadpis={txt().start.ineOkno} text={txt().start.ineOknoText}><button class="tl hlavne" onclick={otvor}>{txt().start.otvoritTu}</button></Prazdne></main>
+  <main class="sam"><Prazdne uroven="h1" nadpis={txt().start.ineOkno} text={txt().start.ineOknoText}><button class="tl hlavne" onclick={otvor}>{txt().start.otvoritTu}</button></Prazdne></main>
 {:else if stav.stav === 'zablokovane'}
-  <main class="sam"><Prazdne nadpis={txt().udalosti.zablokovane} text={txt().udalosti.zablokovaneText}><button class="tl" onclick={otvor}>{txt().spolocne.dalej}</button></Prazdne></main>
+  <main class="sam"><Prazdne uroven="h1" nadpis={txt().udalosti.zablokovane} text={txt().udalosti.zablokovaneText}><button class="tl" onclick={otvor}>{txt().spolocne.dalej}</button></Prazdne></main>
 {:else if stav.stav === 'novsie_ulozisko'}
-  <main class="sam"><Prazdne nadpis={txt().start.novsieNadpis} text={txt().start.novsieText}><button class="tl hlavne" onclick={najdiNovsiu}>{txt().verzia.skontrolovat}</button></Prazdne></main>
+  <main class="sam"><Prazdne uroven="h1" nadpis={txt().start.novsieNadpis} text={txt().start.novsieText}><button class="tl hlavne" onclick={najdiNovsiu}>{txt().verzia.skontrolovat}</button></Prazdne></main>
 {:else if stav.stav === 'chyba'}
-  <main class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button>{#await platforma.predosla?.je() then je}{#if je}<button class="tl" onclick={() => platforma.predosla?.vrat()}>{txt().verzia.predosla}</button>{/if}{/await}{@render oTom()}</Prazdne></main>
+  <main class="sam"><Prazdne uroven="h1" nadpis={txt().spolocne.nepodariloSa} text={txt().start.chyba}><button class="tl hlavne" onclick={otvor}>{txt().start.skusitZnova}</button>{#await platforma.predosla?.je() then je}{#if je}<button class="tl" onclick={() => platforma.predosla?.vrat()}>{txt().verzia.predosla}</button>{/if}{/await}{@render oTom()}</Prazdne></main>
 {/if}
 
 {#snippet oTom()}
