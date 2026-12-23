@@ -130,7 +130,7 @@ export class JadroImpl implements Jadro {
         this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, triedy.includes('hned') ? 'hned' : triedy.includes('nakup') ? 'nakup' : 'pokojne')
         this.#prepocitajStav()
       },
-    })
+    }, v.p.teraz)
     this.prilohy = new PrilohyJadra(this.spravca, (id) => this.#zlozky.get(id)?.priestor.kontext, v.z.kluce.id)
     this.hladanie = new HladanieJadra(this.spravca, (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota())
     this.zaloha = new ZalohaJadra(this)

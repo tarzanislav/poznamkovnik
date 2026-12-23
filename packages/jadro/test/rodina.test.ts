@@ -60,7 +60,7 @@ async function odoberNaraz(s: ServerVPamati, a: Zariadenie, koho: readonly Zaria
 }
 
 describe('rodina, roly a kľúče', () => {
-  describe('R26 úkon, ktorý potrebuje server, si spojenie vyžiada a počká naň', () => {
+  describe('úkon, ktorý potrebuje server, si spojenie vyžiada a počká naň', () => {
     /** Rodina sa práve založila a server odpovedá pomaly: prihlásenie trvá asi 2 s. */
     const hnedPoZalozeni = async () => {
       const s = new ServerVPamati()
@@ -78,7 +78,7 @@ describe('rodina, roly a kľúče', () => {
       return { kod, ms: Date.now() - od }
     }
 
-    test('pridanie člena hneď po založení rodiny', async () => {
+    test('R26 pridanie člena hneď po založení rodiny', async () => {
       const { s, a } = await hnedPoZalozeni()
       const v = await pokus(a.jadro.ucet.ukazQr('clen'))
       expect(v.kod).toBe('ok')
@@ -88,7 +88,7 @@ describe('rodina, roly a kľúče', () => {
       await zosynchronizovane(a, b)
     })
 
-    test('po návrate z pozadia, keď spojenie spí, a pri odstupe po neúspešnom pokuse', async () => {
+    test('R26 po návrate z pozadia, keď spojenie spí, a pri odstupe po neúspešnom pokuse', async () => {
       const { a, b } = await rodina({ b: 'dospely' })
       await pockaj(a.jadro.synchronizacia.predPozadim({ zavriPo: 0 }))
       await posun(60_000)
@@ -103,7 +103,7 @@ describe('rodina, roly a kľúče', () => {
       expect(v.ms).toBeLessThan(2000)
     })
 
-    test('bez siete chyba hneď; server, ktorý mlčí, chyba do 8 s a nič nevisí', async () => {
+    test('R26 bez siete chyba hneď; server, ktorý mlčí, chyba do 8 s a nič nevisí', async () => {
       const { s, a } = await hnedPoZalozeni()
       await zosynchronizovane(a)
       a.vypniSiet()
@@ -123,7 +123,7 @@ describe('rodina, roly a kľúče', () => {
       expect((await pokus(a.jadro.ucet.ukazQr('clen'))).kod).toBe('ok')
     })
 
-    test('kým sa čakalo, prestal som byť hlavným účtom: pridanie člena sa odmietne', async () => {
+    test('R26 kým sa čakalo, prestal som byť hlavným účtom: pridanie člena sa odmietne', async () => {
       const { s, a, b } = await rodina({ b: 'dospely' })
       await pockaj(a.jadro.rodina.zmenRolu(b.jadro.toto.ucet.idClena, 'hlavny'))
       await zosynchronizovane(a, b)

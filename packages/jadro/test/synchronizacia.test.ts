@@ -11,7 +11,7 @@ import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
 import { dveZariadenia, nazvy, pis, podvrhnuta, polozky, rodina, rodinny, sukromny, zmenaHlavicky } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
-import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
+import { type Siet, sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
 
 simulovanyCas()
 
@@ -982,6 +982,114 @@ describe('synchronizácia', () => {
     for (const z of [a, b, d]) {
       expect(z.jadro.spravca.riadok(p.priestor, p.id)).toMatchObject({ zmazaneTrvalo: true, spinavy: false })
       expect(z.udalost('podozrivy_server')).toEqual([])
+    }
+  })
+
+  const vKosi = async (z: Zariadenie): Promise<string[]> => (await pockaj(sukromny(z).poznamky.kos.pripravene())).map((x) => x.nazov)
+  const zmazanaTrvalo = (z: Zariadenie, p: { readonly priestor: string; readonly id: string }): boolean => z.jadro.spravca.riadok(p.priestor, p.id)?.zmazaneTrvalo === true
+
+  test.each([
+    ['obnovenie videli obe', false],
+    ['B sa o obnovení aj druhom zmazaní dozvie naraz', true],
+  ] as const)('S17 druhé zmazanie po mesiaci má vlastných 30 dní, aj keď server zopakuje prvý náhrobok: %s', async (_, naraz) => {
+    const { s, a, b } = await dveZariadenia()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'druhýkrát v koši', text: 'obsah' }))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await zosynchronizovane(a, b)
+    if (naraz) b.vypniSiet()
+    const pr = s.priestor(p.priestor)
+    const prvy = pr.rady[0].find((x) => x.dok === p.id && x.druh === 3)!.bajty
+    const zmena = pr.rady[0].find((x) => x.dok === p.id && x.druh === 1)!.bajty
+    await pockaj(sukromny(a).poznamky.obnov(p.id))
+    await zosynchronizovane(...(naraz ? [a] : [a, b]))
+    await uplynie(s, 35, [a, b])
+    await zosynchronizovane(...(naraz ? [a] : [a, b]))
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await zosynchronizovane(...(naraz ? [a] : [a, b]))
+    a.vypniSiet()
+    b.vypniSiet()
+    await posun(60_000)
+    pr.vloz(0, prvy)
+    pr.vloz(0, zmena.slice(0, DLZKA_HLAVICKY))
+    a.zapniSiet()
+    b.zapniSiet()
+    await posun(120_000)
+    for (const z of [a, b]) {
+      expect(await vKosi(z)).toEqual(['druhýkrát v koši'])
+      expect(await obsah(z, p.id)).toBe('obsah')
+      expect(z.udalost('podozrivy_server')).toHaveLength(1)
+    }
+    await uplynie(s, 31, [a, b])
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) expect(zmazanaTrvalo(z, p)).toBe(true)
+  })
+
+  test('S17 vec z koša obnovená a hneď znova zmazaná: 30 dní sa ráta od druhého zmazania aj na serveri', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'rozmyslel som si to', text: 'obsah' }))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await zosynchronizovane(a, b)
+    await uplynie(s, 20, [a, b])
+    await zosynchronizovane(a, b)
+    // Obnovenie nestihlo odísť, na server príde až výsledok.
+    a.vypniSiet()
+    await pockaj(sukromny(a).poznamky.obnov(p.id))
+    await posun(1000)
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    a.zapniSiet()
+    await zosynchronizovane(a, b)
+    await uplynie(s, 15, [a, b])
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) {
+      expect(await vKosi(z)).toEqual(['rozmyslel som si to'])
+      expect(z.udalost('podozrivy_server')).toEqual([])
+    }
+    const c = new Zariadenie('C', s)
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c)
+    expect(await obsah(c, p.id)).toBe('obsah')
+    await uplynie(s, 16, [a, b, c])
+    await zosynchronizovane(a, b, c)
+    expect([a, b].map((z) => zmazanaTrvalo(z, p))).toEqual([true, true])
+    // C o zmazaní vie len 16 dní, na lehotu sa servera opýta neskôr.
+    await uplynie(s, 15, [a, b, c])
+    await zosynchronizovane(a, b, c)
+    for (const z of [a, b, c]) {
+      expect(zmazanaTrvalo(z, p)).toBe(true)
+      expect(z.udalost('podozrivy_server')).toEqual([])
+    }
+  })
+
+  test.each([
+    ['mažúce zariadenie má hodiny o 5 dní popredu', 5, 0],
+    ['čítajúce zariadenie má hodiny o 5 dní pozadu', 0, -5],
+  ] as const)('S17 rozdielne hodiny, poctivý server: po 30 dňoch zmizne všade a bez podozrenia: %s', async (_, dniA, dniB) => {
+    const s = new ServerVPamati()
+    const sHodinami = (dni: number): Siet => ({
+      soket: (k, u) => s.soket(k, u),
+      fetch: (k, u, m) => s.fetch(k, u, m),
+      hodiny: () => Date.now() + dni * 86_400_000,
+      pretrhni: (k) => s.pretrhni(k),
+      vypni: (k) => s.vypni(k),
+      zapni: (k) => s.zapni(k),
+    })
+    const a = new Zariadenie('A', sHodinami(dniA))
+    const b = new Zariadenie('B', sHodinami(dniB))
+    await a.novyUcet('Mama')
+    await zosynchronizovane(a)
+    await sparuj(a, b)
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'do koša', text: 'obsah' }))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(a).poznamky.zmaz(p.id))
+    await zosynchronizovane(a, b)
+    await uplynie(s, 31, [a, b])
+    await zosynchronizovane(a, b)
+    await posun(120_000, 1000)
+    for (const z of [a, b]) {
+      expect(z.udalost('podozrivy_server')).toEqual([])
+      expect(zmazanaTrvalo(z, p)).toBe(true)
     }
   })
 

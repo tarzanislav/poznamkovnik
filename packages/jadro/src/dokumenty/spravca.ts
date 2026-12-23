@@ -113,6 +113,7 @@ export class SpravcaDokumentov {
   constructor(
     readonly db: Databaza,
     readonly odberatel: OdberatelZmien,
+    readonly teraz: () => number,
   ) {}
 
   async nacitajRiadky(): Promise<void> {
@@ -428,6 +429,9 @@ export class SpravcaDokumentov {
     if (h === undefined) delete r.hlavicka
     else r.hlavicka = r.vKosiOd === undefined ? h : { ...h, zmazane: r.vKosiOd }
     r.verziaProjekcie = VERZIA_PROJEKCIE
+    const zmazane = zmazaneOd(h)
+    if (zmazane === undefined) delete r.videneZmazanie
+    else if (r.videneZmazanie?.zmazane !== zmazane) r.videneZmazanie = { zmazane, od: this.teraz() }
     if (miestna && nahrobokNesedi(r)) r.overNahrobok = true
     this.odberatel.riadok(r)
   }

@@ -26,7 +26,7 @@ import {
   type VysledokObalky,
 } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
-import { zmazaneOd } from '../dokumenty/projekcie'
+import { platneZmazania, zmazaneOd } from '../dokumenty/projekcie'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
 import { nahrobokNesedi } from '../dokumenty/spravca'
 import { exportPoCastiach, pokryva, type RozsahZmeny, rozsahZmeny, zBajtov } from '../dokumenty/verzie'
@@ -1306,11 +1306,17 @@ export class SynchronizaciaPriestoru {
       const overit = this.#overitZmazanie.delete(r.dok) && r.nahrobok?.druh === 3
       if (overit) this.#overeneZmazanie.set(r.dok, this.o.teraz())
       if (r.overNahrobok || overit) {
-        if (!nahrobokNesedi(r)) {
-          delete r.overNahrobok
-          if (!overit) continue
-        }
         const zmazane = zmazaneOd(r.hlavicka)
+        if (!nahrobokNesedi(r)) {
+          // Obnovený a hneď znova zmazaný, skôr než obnovenie odišlo: server by lehotu rátal od prvého zmazania.
+          const { druh: posledny, zmazane: stare } = r.nahrobok ?? {}
+          const zrusit = r.overNahrobok === true && posledny === 3 && stare !== undefined && zmazane !== undefined && stare !== zmazane && !(await this.o.spravca.pouzi({ priestor: this.id, dok: r.dok, okruh, druh: r.druh }, (d) => platneZmazania(d.doc).has(stare)))
+          if (zrusit && !pridaj({ dok: r.dok, nahrobok: 4, bajty: zabalDo(r.dok, 4, new Uint8Array()) })) break
+          if (!zrusit) {
+            delete r.overNahrobok
+            if (!overit) continue
+          }
+        }
         const druh = zmazane === undefined ? 4 : 3
         const text = zmazane === undefined ? new Uint8Array() : kodujNahrobok({ zmazane, prilohy: this.#prilohy(r.dok) })
         // Náhrobok ide až za zmenami dokumentu, aby `zmazane` v obsahu prišlo pred ním.
