@@ -14,7 +14,8 @@ export const RANO = 8 * 60
 
 // ───────── Text pravidla ─────────
 
-const zoradene = (x: readonly number[]): readonly number[] => [...new Set(x)].sort((a, b) => a - b)
+/** Vzostupne a bez opakovania; „posledný“ (-1) je na konci. */
+const zoradene = (x: readonly number[]): readonly number[] => [...new Set(x)].sort((a, b) => (a < 0 ? 99 : a) - (b < 0 ? 99 : b))
 
 /**
  * Prečíta pravidlo. `undefined`: text nie je pravidlo, alebo je z novšej verzie, ktorá vie viac. Taká pripomienka
@@ -148,7 +149,7 @@ function* dniPravidla(p: PravidloOpakovania, zaciatok: number, od: number): Gene
   }
 }
 
-/** Výskyt opakovanej veci: deň a koľkátym je v poradí (len pri konci po počte). */
+/** Deň výskytu a koľký je v poradí; poradie platí len pri konci po počte. */
 interface Vyskyt {
   readonly den: number
   readonly poradie: number
@@ -180,23 +181,17 @@ export function* vyskyty(termin: MiestnyTermin, pravidlo: PravidloOpakovania | u
 
 export const terminVDen = (termin: MiestnyTermin, den: number): MiestnyTermin => ({ ...termin, datum: datumZoDna(den) })
 
-/**
- * Najbližší výskyt po chvíli `po`; pri celodennej veci sa ráta aj dnešok (podľa pásma zariadenia `pasmo`). Keď sa už
- * neopakuje, `undefined`.
- */
+/** Najbližší výskyt, ktorého čas (`casTerminu`) je po chvíli `po`. Keď sa už neopakuje, `undefined`. */
 export function dalsiVyskyt(termin: MiestnyTermin, opakovanie: Opakovanie | undefined, po: Cas, pasmo = termin.pasmo): MiestnyTermin | undefined {
-  const v = najdiVyskyt(termin, opakovanie === undefined ? undefined : pravidloZTextu(opakovanie), po, pasmo, -Infinity)
-  return v === undefined ? undefined : terminVDen(termin, v.den)
-}
-
-function najdiVyskyt(termin: MiestnyTermin, pravidlo: PravidloOpakovania | undefined, po: Cas, pasmo: string, zaDnom: number): Vyskyt | undefined {
-  const minuty = minutyZCasu(termin.cas)
-  const dnes = naMiestny(minuty === undefined ? pasmo : termin.pasmo, po).den
-  for (const v of vyskyty(termin, pravidlo, Math.max(dnes, zaDnom + 1))) {
-    if (minuty === undefined || zMiestneho(termin.pasmo, v.den, minuty) > po) return v
+  const pravidlo = opakovanie === undefined ? undefined : pravidloZTextu(opakovanie)
+  for (const v of vyskyty(termin, pravidlo, denChvile(termin, po, pasmo))) {
+    const vyskyt = terminVDen(termin, v.den)
+    if (casTerminu(vyskyt, pasmo) > po) return vyskyt
   }
   return undefined
 }
+
+const denChvile = (termin: MiestnyTermin, cas: Cas, pasmo: string): number => naMiestny(termin.cas === undefined ? pasmo : termin.pasmo, cas).den
 
 /**
  * Kam sa posunie vybavená opakovaná vec: na prvý výskyt, ktorý je po termíne aj po tejto chvíli, takže po dovolenke
@@ -205,13 +200,16 @@ function najdiVyskyt(termin: MiestnyTermin, pravidlo: PravidloOpakovania | undef
  */
 export function posunPoVybaveni(termin: MiestnyTermin, opakovanie: Opakovanie, teraz: Cas, pasmo: string): { readonly termin: MiestnyTermin; readonly opakovanie: Opakovanie } | undefined {
   const pravidlo = pravidloZTextu(opakovanie)
-  const v = najdiVyskyt(termin, pravidlo, teraz, pasmo, denZDatumu(termin.datum) ?? Infinity)
-  if (pravidlo === undefined || v === undefined) return undefined
+  const zaciatok = denZDatumu(termin.datum)
+  if (pravidlo === undefined || zaciatok === undefined) return undefined
   const k = pravidlo.koniec
-  return {
-    termin: terminVDen(termin, v.den),
-    opakovanie: k !== undefined && 'pocet' in k ? pravidloNaText({ ...pravidlo, koniec: { pocet: k.pocet - v.poradie + 1 } }) : opakovanie,
+  for (const v of vyskyty(termin, pravidlo, Math.max(zaciatok + 1, denChvile(termin, teraz, pasmo)))) {
+    const posunuty = terminVDen(termin, v.den)
+    // Dnešná celodenná vec ešte trvá, aj keď ranné upozornenie už bolo.
+    if (termin.cas !== undefined && casTerminu(posunuty) <= teraz) continue
+    return { termin: posunuty, opakovanie: k !== undefined && 'pocet' in k ? pravidloNaText({ ...pravidlo, koniec: { pocet: k.pocet - v.poradie + 1 } }) : opakovanie }
   }
+  return undefined
 }
 
 /** Okamih termínu; celodenný je ráno (8:00) v pásme zariadenia. */
