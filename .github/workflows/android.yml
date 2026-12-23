@@ -115,6 +115,10 @@ jobs:
           bash ./gradlew --no-daemon --no-configuration-cache -M sha256 \
             assembleUniversalRelease assembleUniversalDebug -x rustBuildUniversalRelease -x rustBuildUniversalDebug
           wc gradle/verification-metadata.xml
+          # Prílohu behu si pomocníci stiahnuť nevedia, výpis áno: base64 --decode | xz --decompress
+          echo '::group::Odtlačky na skopírovanie'
+          xz -9e --stdout gradle/verification-metadata.xml | base64
+          echo '::endgroup::'
       - if: inputs.odtlacky
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
