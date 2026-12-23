@@ -41,6 +41,7 @@ export const en: Texty = {
   },
 
   moduly: {
+    prehlad: 'Overview',
     poznamky: 'Notes',
     nakupy: 'Shopping',
     pripomienky: 'Reminders',
@@ -49,6 +50,12 @@ export const en: Texty = {
     viac: 'More',
     caka: 'something is waiting',
     navigacia: 'Main menu',
+  },
+
+  novyPrehlad: {
+    nadpis: 'New: Overview',
+    text: 'What matters today is in one place: reminders, shopping, pinned notes and holidays.',
+    ukazat: 'Show the Overview',
   },
 
   zapis: {
@@ -543,6 +550,7 @@ export const en: Texty = {
       nadpis: 'What’s on the bar',
       text: 'The first four are on the bar at the bottom, the rest are under “More”. On a computer they’re all on the left.',
       upravit: 'Change the bar',
+      prehlad: 'Change the Overview',
       naListe: 'On the bar',
       podViac: 'Under “More”',
       zapnute: 'Sections turned on',

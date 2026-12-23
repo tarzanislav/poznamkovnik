@@ -4,6 +4,7 @@
 import { type Modul, MODULY } from '../moduly/register'
 import { jadro } from './app.svelte'
 import { sleduj } from './sleduj.svelte'
+import { start } from './start.svelte'
 
 /** Najviac toľko častí má lišta vedľa „Viac“; piata by sa pri veľkom písme na úzky telefón nezmestila. */
 export const NA_LISTE = 4
@@ -20,9 +21,10 @@ export function zoradModuly<T extends Pick<Modul, 'id'>>(moduly: readonly T[], p
 
 /** Zapnuté moduly v zvolenom poradí. Volať len pri vzniku komponentu. */
 export function sledujListu(): { readonly moduly: readonly Modul[]; readonly poradie: readonly string[]; /** Vypnutý modul sa neponúka ani z iných obrazoviek. */ readonly zapnuty: (id: string) => boolean } {
-  const ulozene = sleduj(() => jadro().nastavenia.zariadenie<readonly string[]>(KLUC_LISTY, []))
+  const ulozene = sleduj(() => jadro().nastavenia.zariadenie<readonly string[] | null>(KLUC_LISTY, null))
   const ucet = sleduj(() => jadro().nastavenia.ucet)
-  const vsetky = $derived(zoradModuly(MODULY, ulozene.hodnota ?? []))
+  // Kto si poradie nezvolil, má Prehľad navrchu, len keď sa ním aplikácia otvára; inak nič nezmení miesto.
+  const vsetky = $derived(zoradModuly(MODULY, ulozene.hodnota ?? (start.prehladom ? ['prehlad'] : [])))
   return {
     get moduly() {
       return vsetky.filter((m) => !jeVypnuty(m, ucet.hodnota?.moduly))

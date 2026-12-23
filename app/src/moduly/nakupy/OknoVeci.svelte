@@ -9,8 +9,9 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
-  import { cisloVJazyku, citajMnozstvo, JEDNOTKY, oddeleniePolozky } from './logika'
+  import { citajMnozstvo, JEDNOTKY, oddeleniePolozky } from './logika'
   import { ODDELENIA, type Oddelenie } from './slovnik'
+  import { cisloVJazyku } from './veci'
 
   let {
     polozka,

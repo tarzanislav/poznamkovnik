@@ -7,7 +7,7 @@
   import OknoZapisu from './kostra/OknoZapisu.svelte'
   import { Aktualizacia } from './lib/aktualizacia'
   import { AKTUALIZUJ, type Aktualizovanie, jeSpolocne, kodChyby, nastavJadro, priChybeZapisu, skus } from './lib/app.svelte'
-  import { cesta, chod, nacitajStranku } from './lib/cesta.svelte'
+  import { cesta, chod, nacitajStranku, vymen } from './lib/cesta.svelte'
   import { zaznamenajChybu } from './lib/chyby'
   import { pripravujHladanie } from './lib/hladanie'
   import { pismenoSkratky } from './lib/klavesy'
@@ -16,6 +16,7 @@
   import { presunDoZapisu } from './lib/prvy-zapis'
   import { ulozRozpisane } from './lib/rozpisane'
   import { daSaVratit, nastavPodiel, oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { start } from './lib/start.svelte'
   import { nacitajVopred } from './lib/vopred'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
@@ -103,6 +104,11 @@
       for (let i = 0; i < 5 && novy.stav === 'uz_otvorene'; i++) {
         await new Promise((s) => setTimeout(s, 200))
         novy = await otvorJadro(moznosti)
+      }
+      if (novy.stav === 'prazdne' || novy.stav === 'rozbehnute') {
+        // Nové zariadenie: najprv sa píše, Prehľadom sa otvorí až nabudúce, keď má čo ukázať.
+        start.nastav(true)
+        if (['', 'prehlad'].includes(cesta.teraz.modul)) vymen('poznamky')
       }
       if (novy.stav === 'pripravene') await pripravene(novy.jadro)
       // Zvyčajne je zvyšok aplikácie v zariadení a trvá to chvíľku; pri nedokončenom prvom otvorení sa zatiaľ dá písať.

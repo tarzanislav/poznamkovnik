@@ -1,0 +1,83 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Sedem dní dopredu: pripomienky, termíny a sviatky po dňoch. Deň, v ktorom nič nie je, sa vynechá. -->
+<script lang="ts">
+  import { chod } from '../../lib/cesta.svelte'
+  import { velkeZaciatocne } from '../../lib/text'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import { denSlovom } from '../pripomienky/logika'
+  import { ptxt } from '../pripomienky/texty.svelte'
+  import { popisSviatku } from './popis'
+  import { htxt } from './texty.svelte'
+  import Uloha from './Uloha.svelte'
+  import type { Spolocne } from './zdroje.svelte'
+
+  let { spolocne, nazov }: { spolocne: Spolocne; nazov: string } = $props()
+
+  /** Toľko vecí; sviatky sa nerátajú. */
+  const NAJVIAC = 12
+  const dni = $derived.by(() => {
+    let ostava = NAJVIAC
+    return spolocne.dni
+      .map((d) => {
+        const veci = d.veci.slice(0, Math.max(0, ostava))
+        ostava -= d.veci.length
+        return { ...d, veci }
+      })
+      .filter((d) => d.veci.length > 0 || d.sviatky.length > 0)
+  })
+  const zvysok = $derived(spolocne.rozdelene.tyzden.length - NAJVIAC)
+</script>
+
+<section class="harok" aria-label={nazov}>
+  <h2>{nazov}</h2>
+  {#each dni as d (d.datum)}
+    <h3 class:dnes={d.datum === spolocne.dnes}>{velkeZaciatocne(denSlovom(d.datum, spolocne.cas.teraz, txt().kod, ptxt()))}</h3>
+    <ul>
+      {#each d.sviatky as s (s.id)}
+        <li class="sviatok"><Ikona meno="hviezda" velkost={22} /><span><b>{htxt().sviatky[s.id]}</b><span class="male">{popisSviatku(s, htxt())}</span></span></li>
+      {/each}
+      {#each d.veci as u (u.id)}<li><Uloha uloha={u} {spolocne} vDni /></li>{/each}
+    </ul>
+  {:else}
+    <p class="prazdna">{htxt().prazdnaAgenda}</p>
+  {/each}
+  {#if zvysok > 0}<button class="tl tiche siroke" onclick={() => chod('pripomienky')}>{htxt().este(zvysok)}</button>{/if}
+</section>
+
+<style>
+  h3 {
+    padding: 10px var(--m-4) 0 max(var(--vnutro), var(--m-4));
+    color: var(--text-2);
+    font-size: var(--p-2);
+  }
+  .dnes {
+    color: var(--pero);
+    font-size: var(--p-3);
+  }
+  ul:not(:last-child) {
+    border-bottom: 1px solid var(--linka);
+  }
+  .sviatok {
+    display: grid;
+    grid-template-columns: var(--okraj) minmax(0, 1fr);
+    align-items: center;
+    min-height: 52px;
+    padding: 6px 8px 8px 0;
+  }
+  .sviatok > :global(svg) {
+    margin-left: calc(var(--vnutro) + 3px);
+    color: var(--pero);
+  }
+  .sviatok span {
+    display: grid;
+    line-height: 1.3;
+  }
+  .sviatok .male {
+    color: var(--text-2);
+  }
+  .prazdna {
+    padding: 8px var(--m-4) var(--m-4) max(var(--vnutro), var(--m-4));
+    color: var(--text-2);
+  }
+</style>

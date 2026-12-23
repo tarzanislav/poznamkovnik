@@ -39,6 +39,7 @@ export const cs: Texty = {
   },
 
   moduly: {
+    prehlad: 'Přehled',
     poznamky: 'Poznámky',
     nakupy: 'Nákupy',
     pripomienky: 'Připomínky',
@@ -47,6 +48,12 @@ export const cs: Texty = {
     viac: 'Více',
     caka: 'něco čeká',
     navigacia: 'Hlavní nabídka',
+  },
+
+  novyPrehlad: {
+    nadpis: 'Nové: Přehled',
+    text: 'Co je dnes důležité, máš na jednom místě: připomínky, nákup, připnuté poznámky i svátky.',
+    ukazat: 'Ukázat Přehled',
   },
 
   zapis: {
@@ -541,6 +548,7 @@ export const cs: Texty = {
       nadpis: 'Co je na liště',
       text: 'První čtyři jsou dole na liště, ostatní najdeš pod „Více“. Na počítači jsou všechny vlevo.',
       upravit: 'Upravit lištu',
+      prehlad: 'Upravit Přehled',
       naListe: 'Na liště',
       podViac: 'Pod „Více“',
       zapnute: 'Zapnuté části',
