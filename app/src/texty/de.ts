@@ -41,6 +41,7 @@ export const de: Texty = {
   },
 
   moduly: {
+    prehlad: 'Übersicht',
     poznamky: 'Notizen',
     nakupy: 'Einkauf',
     pripomienky: 'Erinnerungen',
@@ -49,6 +50,12 @@ export const de: Texty = {
     viac: 'Mehr',
     caka: 'etwas wartet',
     navigacia: 'Hauptmenü',
+  },
+
+  novyPrehlad: {
+    nadpis: 'Neu: Übersicht',
+    text: 'Was heute wichtig ist, steht an einem Ort: Erinnerungen, Einkauf, angeheftete Notizen und Feiertage.',
+    ukazat: 'Übersicht zeigen',
   },
 
   zapis: {
@@ -539,10 +546,12 @@ export const de: Texty = {
     farby: { salvia: 'Salbei', 'salvia-tmava': 'Salbei, dunklere Nacht', pastel: 'Abstrakt', vychod: 'Sonnenaufgang', 'vychod-kresba': 'Sonnenaufgang, gezeichnet', klasik: 'Schwarz-Weiß', grafit: 'Graphit', slivka: 'Pflaume' },
     pismo: 'Schriftgröße',
     pisma: { bezne: 'Normal', vacsie: 'Größer', najvacsie: 'Am größten' },
+    hodiny: 'Uhrzeit',
     lista: {
       nadpis: 'Was in der Leiste ist',
       text: 'Die ersten vier sind unten in der Leiste, die übrigen findest du unter „Mehr“. Am Computer sind alle links.',
       upravit: 'Leiste ändern',
+      prehlad: 'Übersicht ändern',
       naListe: 'In der Leiste',
       podViac: 'Unter „Mehr“',
       zapnute: 'Eingeschaltete Bereiche',

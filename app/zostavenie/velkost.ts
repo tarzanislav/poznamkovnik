@@ -16,8 +16,9 @@ export interface Cast {
 export const CASTI: readonly Cast[] = [
   // Bez tohto sa neukáže nič. Na „pomalom 3G“ je každých 40 kB sekunda čakania navyše.
   { nazov: 'prvá obrazovka (kód a štýly)', patri: (s, vstupne) => vstupne.has(s), strop: 95 },
-  // Pripomienky s jazykovými pravidlami pridali asi 60 kB; načítajú sa až po prvej obrazovke.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 420 },
+  // Pripomienky s jazykovými pravidlami pridali asi 60 kB, Prehľad s textami, kalendármi menín a počasím 30 kB; prvá
+  // obrazovka na ne nečaká.
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 450 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s), strop: 560 },

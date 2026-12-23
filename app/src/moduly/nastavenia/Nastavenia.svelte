@@ -8,9 +8,10 @@
   import { pocas } from '../../lib/pokoj'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
-  import { FARBY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { FARBY, HODINY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Lenivo from '../../prvky/Lenivo.svelte'
   import type { MenoIkony } from '../../prvky/ikony'
   import Segment from '../../prvky/Segment.svelte'
   import VyberJazyka from '../../prvky/VyberJazyka.svelte'
@@ -35,7 +36,7 @@
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
   const meno = $props.id()
 
-  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor' | 'lista'>()
+  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor' | 'lista' | 'prehlad'>()
   const { odkazy } = jadro()
   const novaOdpoved = sleduj(() => odkazy.moje)
   const odLudi = sleduj(() => odkazy.autor?.zoznam)
@@ -129,10 +130,17 @@
         {/each}
       </div>
     </fieldset>
+    <div>
+      <h2>{txt().nastavenia.hodiny}</h2>
+      <Segment popis={txt().nastavenia.hodiny} hodnota={vzhlad.teraz.hodiny} zmena={(hodiny) => nastavVzhlad({ hodiny })} moznosti={HODINY.map((id) => ({ id, text: id === '24' ? '17:00' : '5:00 PM' }))} />
+    </div>
     <VyberJazyka />
     <div class="lista">
       <h2>{txt().nastavenia.lista.nadpis}</h2>
-      <button class="tl" onclick={() => (okno = 'lista')}><Ikona meno="dalsie" velkost={22} />{txt().nastavenia.lista.upravit}</button>
+      <div class="casti">
+        <button class="tl" onclick={() => (okno = 'lista')}><Ikona meno="dalsie" velkost={22} />{txt().nastavenia.lista.upravit}</button>
+        <button class="tl" onclick={() => (okno = 'prehlad')}><Ikona meno="prehlad" velkost={22} />{txt().nastavenia.lista.prehlad}</button>
+      </div>
     </div>
   </section>
 
@@ -219,6 +227,7 @@
 {:else if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'zmazanie'}<ZmazanieUctu {exportuj} zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'lista'}<OknoListy zavri={() => (okno = undefined)} />{/if}
+{#if okno === 'prehlad'}<Lenivo nacitaj={() => import('../prehlad/nacitaj').then((m) => m.nacitajUpravu())} vlastnosti={{ zavri: () => (okno = undefined) }} />{/if}
 {#if okno === 'plocha'}<NaPlochu zavri={() => (okno = undefined)} />{/if}
 
 <style>
@@ -312,6 +321,11 @@
       radial-gradient(ellipse at 78% 124%, var(--k2) 34px, transparent 34.5px),
       radial-gradient(circle at 60% 68%, var(--slnko) 11px, transparent 11.5px),
       linear-gradient(var(--n1), var(--n2) 45%, var(--n3));
+  }
+  .casti {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .plocha {
     gap: var(--m-3);

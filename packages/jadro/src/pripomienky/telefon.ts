@@ -1,0 +1,217 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Upozornenia do zavretej aplikácie v telefóne s Androidom (0009 B3). Telefón má celý plán uložený u seba a zvoní podľa
+// neho aj bez internetu a bez tohto jadra. Po každej zmene dostane nový celý plán; čo zatiaľ zaznelo alebo odložil, povie
+// pri otvorení aplikácie.
+
+import type {
+  BudikTelefonu, BudikyTelefonu, Cas, Dorucenie, Dorucovanie, Id, IdClena, NastaveniaUctu, ObalUpozorneni, PlanTelefonu, Sledovane,
+  StavDorucovania, StavTelefonu, TextyUpozorneni, Upozornenie, Zaznelo, ZaznamyPlanu,
+} from '../rozhranie'
+import { Hodnota } from '../sledovane'
+import { Rad } from '../zamok'
+import { DEN, naMiestny, pasmoZariadenia, zMiestneho } from './cas'
+import { VYZVA } from './obsah'
+import { casTerminu } from './opakovanie'
+import { jePreMna, menoVyskytu, planUpozorneni, zrusiOdozva } from './plan'
+import { koniecTichychHodin, oknaTicha } from './ticho'
+import { ozvuSaPo } from './vyber'
+
+/** Na koľko dní dopredu a koľko upozornení telefón dostane. Potom príde výzva „Otvor Poznámkovník“. */
+const DOPREDU = 30 * DEN
+const NAJVIAC = 150
+/** Zmeny, ktoré prišli naraz, sa odovzdajú raz. */
+const ODSTUP = 200
+/** Dlhší názov by sa v upozornení aj tak neukázal celý. */
+const [NADPIS, TEXT] = [120, 240]
+
+export interface VstupTelefonu {
+  readonly teraz: Cas
+  readonly ja: IdClena
+  readonly pasmo: string
+  readonly nastavenia: Pick<NastaveniaUctu, 'tiche_hodiny' | 'skryt_text_upozorneni'>
+  readonly zaznelo: ReadonlyMap<string, Zaznelo>
+}
+
+/** Čo odovzdať telefónu a ktoré veci sa ozvú, až keď sa plán predĺži. Čistá funkcia. */
+export function planDoTelefonu(zaznamy: ZaznamyPlanu, v: VstupTelefonu, texty: TextyUpozorneni): { readonly plan: PlanTelefonu; readonly naplanovane: ReadonlySet<Id>; readonly neskor: ReadonlySet<Id> } {
+  const { teraz, ja, pasmo, zaznelo } = v
+  const { tiche_hodiny, skryt_text_upozorneni: skryty } = v.nastavenia
+  const vsetky = planUpozorneni(teraz, zaznamy, { ja, pasmo, tiche_hodiny, zaznelo, dopredu: DOPREDU, lenBuduce: true })
+  const vybrane = vsetky.slice(0, NAJVIAC)
+  const veci = (u: readonly Upozornenie[]): readonly Id[] => u.flatMap((x) => x.polozky.map((p) => p.zaznam.id))
+  const neskor = new Set([...veci(vsetky.slice(NAJVIAC)), ...ozvuSaPo(zaznamy, ja, teraz + DOPREDU)])
+
+  const budiky = vybrane.map((u): BudikTelefonu => {
+    const { nadpis, text } = texty.upozornenie(u, { pasmo, skryty })
+    const [p] = u.polozky
+    const jedna = u.polozky.length === 1
+    return { kluc: u.kluc, kedy: u.kedy, nadpis: nadpis.slice(0, NADPIS), text: text.slice(0, TEXT), zaznam: jedna ? p!.zaznam.id : '', kluce: u.kluce, rusi: zrusiOdozva(u), odlozit: jedna && p!.co === 'pripomienka' }
+  })
+  if (neskor.size > 0) {
+    // Ráno posledného dňa, aby sa plán nemenil s každou minútou, ale raz za deň.
+    const rano = zMiestneho(pasmo, naMiestny(pasmo, teraz + DOPREDU).den - 1, 10 * 60)
+    const kedy = Math.min(vsetky[NAJVIAC]?.kedy ?? Infinity, koniecTichychHodin(rano, tiche_hodiny, pasmo) ?? rano)
+    const { nadpis, text } = texty.vyzva
+    budiky.push({ kluc: VYZVA, kedy, nadpis, text, zaznam: '', kluce: [VYZVA], rusi: [], odlozit: false })
+  }
+  const ticho = oknaTicha(tiche_hodiny, pasmo, teraz, DOPREDU / DEN + 1).filter((o) => o.do > teraz)
+  const { kanal, odlozit, zmeskaneNadpis, zmeskaneText } = texty.telefon
+  const plan = { budiky, ticho, slova: { kanal, odlozit, zmeskane: texty.zmeskane, zmeskaneNadpis, zmeskaneText: skryty ? zmeskaneText : '' } }
+  return { plan, naplanovane: new Set(veci(vybrane)), neskor }
+}
+
+/** Ukázané upozornenie, ktoré už neplatí: vec je vybavená, odložená alebo zmazaná, a súhrn či výzvu nahradila otvorená aplikácia. */
+export function neplati(kluc: string, { pripomienky, terminy }: ZaznamyPlanu, ja: IdClena, teraz: Cas): boolean {
+  const [id, vyskyt = ''] = kluc.split('|')
+  const p = pripomienky.find((x) => x.id === id)
+  if (p !== undefined) return !jePreMna(p, ja) || p.stav === 'hotova' || p.stav === 'zrusena' || (p.odlozene_do ?? 0) > teraz || (menoVyskytu(p.termin) !== vyskyt && casTerminu(p.termin) > teraz)
+  const t = terminy.find((x) => x.id === id)
+  return t === undefined || !jePreMna(t, ja) || t.hotovo_kedy !== undefined || t.do !== vyskyt
+}
+
+export interface OkolieTelefonu {
+  readonly telefon: BudikyTelefonu
+  /** Aj telefón chystá balíky pre ostatné moje zariadenia. */
+  readonly server: Pick<Dorucovanie, 'pripoj'>
+  readonly spolocne: boolean
+  teraz(): Cas
+  ja(): IdClena
+  nastavenia(): NastaveniaUctu
+  zaznelo(kluce: readonly string[], kedy: Cas): Promise<void>
+  odozva(kluce: readonly string[], kedy: Cas): Promise<void>
+  odloz(id: Id, dokedy: Cas): Promise<void>
+  /** Vypol človek upozornenia v aplikácii? Platí pre toto zariadenie. */
+  nacitajVypnute(): Promise<boolean>
+  ulozVypnute(vypnute: boolean): Promise<void>
+}
+
+export class DorucovanieTelefonu implements Dorucovanie {
+  readonly stav = new Hodnota<StavDorucovania>({ stav: 'vypnute', preco: 'nezapnute' }, false)
+  readonly #vece = new Map<Id, Hodnota<Dorucenie | undefined>>()
+  readonly #rad = new Rad()
+  #obal: ObalUpozorneni | undefined
+  #vstup: { readonly zaznamy: ZaznamyPlanu; readonly zaznelo: ReadonlyMap<string, Zaznelo> } | undefined
+  #vypnute: Promise<boolean> | undefined
+  /** Upozornenia, ktoré v telefóne visia. */
+  #ukazane: readonly string[] = []
+  #potvrdene = 0
+  /** Posledný odovzdaný plán; ten istý sa druhý raz neposiela. */
+  #odovzdane = ''
+  #casovac: ReturnType<typeof setTimeout> | undefined
+  #koniec = false
+
+  constructor(readonly o: OkolieTelefonu) {}
+
+  pripoj(obal: ObalUpozorneni): void {
+    this.#obal = obal
+    this.o.server.pripoj(obal)
+    this.prehodnot()
+  }
+
+  zmenaZaznamov(zaznamy: ZaznamyPlanu, zaznelo: ReadonlyMap<string, Zaznelo>): void {
+    this.#vstup = { zaznamy, zaznelo }
+    this.prehodnot()
+  }
+
+  prehodnot(): void {
+    clearTimeout(this.#casovac)
+    if (!this.#koniec) this.#casovac = setTimeout(() => void this.#hned().catch(() => {}), ODSTUP)
+  }
+
+  #hned(): Promise<void> {
+    clearTimeout(this.#casovac)
+    return this.#rad.spusti(() => this.#odovzdaj())
+  }
+
+  /** Človek odchádza z aplikácie; od tejto chvíle upozorňuje telefón, a to podľa posledného plánu. */
+  predPozadim(): Promise<void> {
+    return this.#hned().catch(() => {})
+  }
+
+  zatvor(): void {
+    this.#koniec = true
+    clearTimeout(this.#casovac)
+  }
+
+  /** Účet z tohto zariadenia odchádza: plán aj ukázané upozornenia z telefónu zmiznú. */
+  async odhlas(): Promise<void> {
+    this.zatvor()
+    await this.#rad.spusti(() => this.o.telefon.zmaz()).catch(() => {})
+  }
+
+  async zapni(): Promise<StavDorucovania> {
+    if ((await this.o.telefon.stav()).povolenie === 'mozno') await this.o.telefon.opytajSa()
+    await this.#prepni(false)
+    return this.stav.nahliadni()
+  }
+  vypni(): Promise<void> {
+    return this.#prepni(true)
+  }
+  async #prepni(vypnute: boolean): Promise<void> {
+    await this.o.ulozVypnute(vypnute)
+    this.#vypnute = Promise.resolve(vypnute)
+    await this.#hned()
+  }
+
+  /** Čo zaznelo alebo odložil človek bez aplikácie; pýta sa telefónu, `co` nepotrebuje. */
+  async ukazane(): Promise<void> {
+    await this.#rad.spusti(async () => {
+      const { udalosti, ukazane } = await this.o.telefon.zaznelo()
+      this.#ukazane = ukazane
+      for (const u of udalosti) {
+        if (u.cislo <= this.#potvrdene) continue
+        const kluce = u.kluce.filter((k) => k !== VYZVA)
+        await (u.druh === 'zaznelo' ? this.o.zaznelo(kluce, u.kedy) : this.o.odozva(kluce, u.kedy))
+        // Vec medzitým mohol niekto vybaviť alebo zmazať; vtedy odložiť niet čo.
+        if (u.druh === 'odlozene' && u.dokedy > this.o.teraz()) await this.o.odloz(u.zaznam, u.dokedy).catch(() => {})
+        this.#potvrdene = u.cislo
+      }
+    })
+    this.prehodnot()
+  }
+
+  pre(id: Id): Sledovane<Dorucenie | undefined> {
+    let v = this.#vece.get(id)
+    if (v === undefined) {
+      this.#vece.set(id, (v = new Hodnota<Dorucenie | undefined>(undefined, false)))
+      this.prehodnot()
+    }
+    return v
+  }
+
+  async #odovzdaj(): Promise<void> {
+    if (this.#koniec || this.#obal === undefined || this.#vstup === undefined) return
+    const { zaznamy, zaznelo } = this.#vstup
+    const [telefon, vypnute, texty] = await Promise.all([this.o.telefon.stav(), (this.#vypnute ??= this.o.nacitajVypnute()), this.#obal.texty(this.#obal.jazyk())])
+    const stav = zistiStav(telefon, vypnute, this.o.spolocne)
+    const [teraz, ja] = [this.o.teraz(), this.o.ja()]
+    const { plan, naplanovane, neskor } = planDoTelefonu(zaznamy, { teraz, ja, pasmo: pasmoZariadenia(), nastavenia: this.o.nastavenia(), zaznelo }, texty)
+    // Aj telefón, ktorý má aplikáciu na pozadí obmedzenú, plán dostane; budík možno pustí, len to nesľubujeme.
+    const smie = stav.stav === 'zapnute' || stav.preco === 'telefon_obmedzene'
+    const poslat = smie ? plan : { ...plan, budiky: [] }
+    const zhasni = this.#ukazane.filter((k) => neplati(k, zaznamy, ja, teraz))
+    const odovzdane = JSON.stringify([poslat, zhasni, this.#potvrdene])
+    if (odovzdane !== this.#odovzdane) {
+      await this.o.telefon.naplanuj(poslat, this.#potvrdene, zhasni)
+      this.#odovzdane = odovzdane
+      this.#ukazane = this.#ukazane.filter((k) => !zhasni.includes(k))
+    }
+    nastavZmenene(this.stav, stav)
+    for (const [id, h] of this.#vece) {
+      const dorucenie: Dorucenie | undefined = !naplanovane.has(id) && !neskor.has(id) ? undefined : stav.stav === 'vypnute' ? { stav: 'len_otvorena', preco: stav.preco } : naplanovane.has(id) ? { stav: 'v_telefone', presne: telefon.presne } : { stav: 'neskor' }
+      nastavZmenene(h, dorucenie)
+    }
+  }
+}
+
+function zistiStav({ povolenie, obmedzene }: StavTelefonu, vypnute: boolean, spolocne: boolean): StavDorucovania {
+  if (spolocne) return { stav: 'vypnute', preco: 'spolocne' }
+  if (vypnute || povolenie === 'mozno') return { stav: 'vypnute', preco: 'nezapnute' }
+  if (povolenie === 'odmietnute') return { stav: 'vypnute', preco: 'telefon_odmietnute' }
+  return obmedzene ? { stav: 'vypnute', preco: 'telefon_obmedzene' } : { stav: 'zapnute' }
+}
+
+function nastavZmenene<T>(h: Hodnota<T>, nove: T): void {
+  if (!h.nacitane() || JSON.stringify(nove) !== JSON.stringify(h.nahliadni())) h.nastav(nove)
+}

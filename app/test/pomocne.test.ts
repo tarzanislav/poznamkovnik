@@ -81,7 +81,7 @@ describe('čas', () => {
     expect([0, 6.9 * den].map((d) => videneZariadenie(teraz - d, teraz, sk))).toEqual(['aktívne v poslednom týždni', 'aktívne v poslednom týždni'])
     expect([sk, cs, en].map((t) => videneZariadenie(davno, teraz, t))).toEqual(['naposledy aktívne v týždni od 3. 12. 2026', 'naposledy aktivní v týdnu od 3. 12. 2026', 'last active in the week of 3 Dec 2026'])
     expect([en, { kod: 'en-US' }, de, ru].map((t) => naOkraj(davno, teraz, t))).toEqual(['3 Dec', 'Dec 3', '3.12.', '03.12'])
-    expect(naOkraj(teraz, teraz, { kod: 'en-US' })).toMatch(/^6:00\sPM$/)
+    expect(naOkraj(teraz, teraz, { kod: 'en-US' })).toBe('18:00')
   })
   it('denný limit servera sa obnoví o polnoci UTC, nie o miestnej', () => {
     const polnoc = Date.UTC(2026, 11, 23)
@@ -166,7 +166,7 @@ describe('ostatné', () => {
     expect(rozober(zloz('nakupy', 'ž/1')).casti).toEqual(['ž/1'])
   })
   it('vzhľad z neznámych údajov', () => {
-    expect(overVzhlad({ rezim: 'zlý', farba: 'slivka', pismo: 5 }, 'cs')).toEqual({ jazyk: 'cs', rezim: 'auto', farba: 'slivka', pismo: 'bezne' })
+    expect(overVzhlad({ rezim: 'zlý', farba: 'slivka', pismo: 5 }, 'cs')).toEqual({ jazyk: 'cs', rezim: 'auto', farba: 'slivka', pismo: 'bezne', hodiny: '24' })
     expect(overVzhlad(null, 'sk').rezim).toBe('auto')
     expect(overVzhlad({ jazyk: 'ru' }, 'sk').jazyk).toBe('ru')
     expect(overVzhlad({ jazyk: 'fr' }, 'de').jazyk).toBe('de')

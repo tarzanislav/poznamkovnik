@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Zápis jedným riadkom: na telefóne dole pri palci, na počítači nad zoznamom. Čo sa z vety rozpoznalo, svieti ako
-     štítky ešte pred uložením; ťuknutím sa dajú zmeniť. Čo nie je jasné, sa neuhádne, vyberie to človek. -->
+     štítky ešte pred uložením; ťuknutím sa dajú zmeniť. -->
 <script lang="ts">
   import { casTerminu, type Clen, koniecTichychHodin, pasmoZariadenia } from '@poznamkovnik/jadro'
   import { jadro } from '../../lib/app.svelte'
@@ -11,7 +11,8 @@
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import type { MenoIkony } from '../../prvky/ikony'
-  import { denSlovom, hodinaSlovom, kategoriaPodlaNazvu, type Komu, opakovanieSlovom, type Udaj, uzBolo, type Volby, zostavNavrh } from './logika'
+  import { denSlovom, hodinaSlovom, kategoriaPodlaNazvu, type Komu, opakovanieSlovom, uzBolo } from './logika'
+  import { zostavNavrh } from './navrh'
   import OknoPripomienky, { type Predloha } from './OknoPripomienky.svelte'
   import OknoTerminu from './OknoTerminu.svelte'
   import { rozpoznaj } from './rozpoznaj'
@@ -29,26 +30,19 @@
   } = $props()
 
   let text = $state('')
-  let volby = $state.raw<Volby>({})
   let hlaska = $state('')
   let okno = $state.raw<Predloha>()
   let pole: HTMLTextAreaElement
   const nastavenia = sleduj(() => jadro().nastavenia.ucet)
 
-  const rozpoznane = $derived(rozpoznaj(text, vzhlad.teraz.jazyk, new Date()))
-  const n = $derived(zostavNavrh(text, rozpoznane, volby, vzhlad.teraz.jazyk, Date.now(), druh === 'termin'))
+  const n = $derived(zostavNavrh(text, rozpoznaj(text, vzhlad.teraz.jazyk, new Date()), vzhlad.teraz.jazyk, Date.now(), druh === 'termin'))
   const kategoria = $derived(druh === 'termin' ? kategoriaPodlaNazvu(n.nazov) : undefined)
   const termin = $derived(n.datum ? { datum: n.datum, cas: n.cas, pasmo: pasmoZariadenia() } : undefined)
   const tichoDo = $derived(druh === 'pripomienka' && termin?.cas && nastavenia.hodnota ? koniecTichychHodin(casTerminu(termin), nastavenia.hodnota.tiche_hodiny, pasmoZariadenia()) : undefined)
 
-  const OTAZKY: Readonly<Record<Udaj, () => string>> = { datum: () => ptxt().zapis.ktoryDen, cas: () => ptxt().zapis.ktoryCas, opakovanie: () => ptxt().zapis.akoCasto }
-  const nejasne = $derived((['datum', 'cas', 'opakovanie'] as const).filter((co) => n.nejasne[co]))
-  const moznost = (co: Udaj, h: string) =>
-    co === 'datum' ? denSlovom(h, Date.now(), txt().kod, ptxt()) : co === 'cas' ? hodinaSlovom(h, txt().kod) : opakovanieSlovom({ datum: '2026-01-01', pasmo: 'UTC' }, h, ptxt())
-
   const stitky = $derived.by((): readonly { ikona: MenoIkony; text: string }[] => [
     ...(n.datum ? [{ ikona: 'kalendar' as const, text: denSlovom(n.datum, Date.now(), txt().kod, ptxt()) }] : []),
-    ...(druh === 'pripomienka' && !n.nejasne.cas && (n.datum || n.cas) ? [{ ikona: 'hodiny' as const, text: n.cas ? hodinaSlovom(n.cas, txt().kod) : ptxt().cas.celyDen }] : []),
+    ...(druh === 'pripomienka' && (n.datum || n.cas) ? [{ ikona: 'hodiny' as const, text: n.cas ? hodinaSlovom(n.cas, txt().kod) : ptxt().cas.celyDen }] : []),
     ...(n.opakovanie ? [{ ikona: 'opakovat' as const, text: opakovanieSlovom(termin ?? { datum: '2026-01-01', pasmo: 'UTC' }, n.opakovanie, ptxt()) }] : []),
     ...(kategoria ? [{ ikona: 'stitok' as const, text: ptxt().kategorie[kategoria] }] : []),
   ])
@@ -56,13 +50,11 @@
   const uprav = () => (okno = { nazov: n.nazov, datum: n.datum, cas: n.cas, opakovanie: n.opakovanie })
   function vycisti() {
     text = hlaska = ''
-    volby = {}
   }
 
   async function odosli(e?: Event) {
     e?.preventDefault()
     if (!text.trim()) return
-    if (nejasne.length > 0) return void (hlaska = ptxt().zapis.vyber)
     if (!n.nazov) return void (hlaska = ptxt().zapis.chybaNazov)
     // Bez dňa sa nič neuloží; okno sa naň opýta.
     if (!n.datum) return void uprav()
@@ -84,15 +76,9 @@
 <form class="netlacit" class:naPocitaci onsubmit={odosli}>
   {#if text.trim()}
     <div class="stitky" aria-live="polite">
-      {#each nejasne as co (co)}
-        <div class="vyber" role="group" aria-label={OTAZKY[co]()}>
-          <b>{OTAZKY[co]()}</b>
-          {#each n.nejasne[co]! as h (h)}<button type="button" class="moznost" onclick={() => ((volby = { ...volby, [co]: h }), (hlaska = ''), pole.focus())}>{moznost(co, h)}</button>{/each}
-        </div>
-      {/each}
       <div class="rad">
         {#each stitky as s (s.ikona)}<button type="button" aria-label={ptxt().zapis.zmenit(s.text)} onclick={uprav}><Ikona meno={s.ikona} velkost={18} />{s.text}</button>{/each}
-        {#if !n.datum && nejasne.length === 0}<button type="button" class="chyba" onclick={uprav}><Ikona meno="kalendar" velkost={18} />{ptxt().zapis.kedy}</button>{/if}
+        {#if !n.datum}<button type="button" class="chyba" onclick={uprav}><Ikona meno="kalendar" velkost={18} />{ptxt().zapis.kedy}</button>{/if}
         {#if clenovia.length > 0 && n.datum}<button type="button" onclick={uprav}><Ikona meno="rodina" velkost={18} />{ptxt().komu.nadpis}: {predvolenyKomu() === 'ja' ? ptxt().komu.lenJa : ptxt().komu.rodina}</button>{/if}
       </div>
       {#if tichoDo}<p class="male">{ptxt().ticho.prideAz(hodina(tichoDo, txt()))}</p>{/if}
@@ -110,7 +96,7 @@
       enterkeyhint="done"
       autocomplete="off"
       maxlength="300"
-      oninput={() => ((hlaska = ''), (volby = {}))}
+      oninput={() => (hlaska = '')}
       onkeydown={(e) => {
         if (e.key === 'Enter' && !e.isComposing) void odosli(e)
       }}></textarea>
@@ -144,8 +130,7 @@
     background: var(--papier);
     overflow-y: auto;
   }
-  .rad,
-  .vyber {
+  .rad {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -166,7 +151,6 @@
     font-weight: 590;
     text-align: left;
   }
-  .stitky .moznost,
   .stitky .chyba {
     border-color: var(--pero);
     background: none;

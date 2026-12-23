@@ -7,7 +7,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Stvorcek from '../../prvky/Stvorcek.svelte'
   import Znak from '../../prvky/Znak.svelte'
-  import { textMnozstva } from './logika'
+  import { textMnozstva } from './veci'
 
   let {
     polozka,

@@ -43,6 +43,7 @@ export const ru: Texty = {
   },
 
   moduly: {
+    prehlad: 'Обзор',
     poznamky: 'Заметки',
     nakupy: 'Покупки',
     pripomienky: 'Напоминания',
@@ -51,6 +52,12 @@ export const ru: Texty = {
     viac: 'Ещё',
     caka: 'что-то ждёт',
     navigacia: 'Главное меню',
+  },
+
+  novyPrehlad: {
+    nadpis: 'Новое: Обзор',
+    text: 'Всё важное на сегодня в одном месте: напоминания, покупки, закреплённые заметки и праздники.',
+    ukazat: 'Показать обзор',
   },
 
   zapis: {
@@ -541,10 +548,12 @@ export const ru: Texty = {
     farby: { salvia: 'Шалфей', 'salvia-tmava': 'Шалфей, ночь темнее', pastel: 'Абстракция', vychod: 'Рассвет', 'vychod-kresba': 'Рассвет, рисунок', klasik: 'Чёрно-белый', grafit: 'Графит', slivka: 'Слива' },
     pismo: 'Размер текста',
     pisma: { bezne: 'Обычный', vacsie: 'Крупнее', najvacsie: 'Самый крупный' },
+    hodiny: 'Формат времени',
     lista: {
       nadpis: 'Что на панели',
       text: 'Первые четыре раздела внизу на панели, остальные под «Ещё». На компьютере все слева.',
       upravit: 'Изменить панель',
+      prehlad: 'Изменить обзор',
       naListe: 'На панели',
       podViac: 'Под «Ещё»',
       zapnute: 'Включённые разделы',

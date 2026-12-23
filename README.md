@@ -7,6 +7,7 @@ Bezplatná aplikácia na poznámky a nákupné zoznamy pre rodinu, bez reklám. 
 ## Čo vie
 
 - poznámky so zošitmi, štítkami, hľadaním a košom, nákupné zoznamy s režimom v obchode
+- Prehľad: čo je dnes dôležité, sviatky a meniny; na požiadanie počasie
 - rodina: spoločné zoznamy a poznámky, veci len pre dospelých, spoločné zariadenie (napríklad tablet v kuchyni)
 - bez e-mailu a hesla; ďalšie zariadenie sa pripojí QR kódom, stratené poznámky vráti záchranný kód
 - funguje bez internetu, v slovenčine, češtine, angličtine, nemčine a ruštine
@@ -41,5 +42,5 @@ Potom otvorte `http://localhost:5173/?ukazka`. Ukážka nič neukladá. Kontrola
 
 - aplikácia a spoločné balíky: MPL-2.0 (`LICENSE`)
 - server (`server/`): AGPL-3.0 (`server/LICENSE`)
-- obsah a texty (`obsah/`): CC BY-SA 4.0 (`obsah/LICENSE`)
+- obsah a texty (`obsah/`): CC BY-SA 4.0 (`obsah/LICENSE`); kalendár menín (`obsah/meniny/`): MIT (`obsah/meniny/LICENSE`)
 - použité knižnice a písma: v aplikácii v časti „O aplikácii“, „Licencie“; pre Android aj `src-tauri/licencie-android.txt`

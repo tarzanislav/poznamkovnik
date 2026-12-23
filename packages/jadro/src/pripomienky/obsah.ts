@@ -32,7 +32,7 @@ export function budik(kluc: Uint8Array, zariadenie: IdHex, odber: Pick<Odber, 'a
 }
 
 /** Text balíka; dlhý názov sa skráti tak, aby sa balík zmestil do pevnej dĺžky. */
-export function obsahBalika(b: Budik, odber: Pick<Odber, 'povod' | 'jazyk' | 'pasmo'>, skryty: boolean, texty: TextyUpozorneni): Bajty {
+export function obsahBalika(b: Budik, odber: Pick<Odber, 'povod' | 'jazyk' | 'pasmo'>, skryty: boolean, texty: Omit<TextyUpozorneni, 'telefon'>): Bajty {
   const { nadpis, text } = b.u === undefined ? texty.vyzva : texty.upozornenie(b.u, { pasmo: odber.pasmo, skryty })
   const jedna = b.u?.polozky.length === 1 ? b.u.polozky[0]!.zaznam.id : undefined
   const kam = b.u === undefined ? '' : `#/pripomienky${jedna === undefined ? '' : `/${jedna}`}`

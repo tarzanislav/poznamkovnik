@@ -40,6 +40,7 @@ export const sk = {
   },
 
   moduly: {
+    prehlad: 'Prehľad',
     poznamky: 'Poznámky',
     nakupy: 'Nákupy',
     pripomienky: 'Pripomienky',
@@ -50,6 +51,13 @@ export const sk = {
     /** Pre čítačku, keď pri Pripomienkach svieti bodka. */
     caka: 'niečo čaká',
     navigacia: 'Hlavná ponuka',
+  },
+
+  /** Karta, ktorú raz uvidí človek, čo Poznámkovník používal už bez Prehľadu. */
+  novyPrehlad: {
+    nadpis: 'Nové: Prehľad',
+    text: 'Čo je dnes dôležité, máš na jednom mieste: pripomienky, nákup, pripnuté poznámky aj sviatky.',
+    ukazat: 'Ukázať Prehľad',
   },
 
   zapis: {
@@ -544,10 +552,12 @@ export const sk = {
     farby: { salvia: 'Šalvia', 'salvia-tmava': 'Šalvia, tmavšia noc', pastel: 'Abstrakcia', vychod: 'Východ slnka', 'vychod-kresba': 'Východ slnka, kreslený', klasik: 'Čiernobiela', grafit: 'Grafit', slivka: 'Slivka' },
     pismo: 'Veľkosť písma',
     pisma: { bezne: 'Bežné', vacsie: 'Väčšie', najvacsie: 'Najväčšie' },
+    hodiny: 'Zápis času',
     lista: {
       nadpis: 'Čo je na lište',
       text: 'Prvé štyri sú dole na lište, ostatné nájdeš pod „Viac“. Na počítači sú všetky vľavo.',
       upravit: 'Upraviť lištu',
+      prehlad: 'Upraviť Prehľad',
       naListe: 'Na lište',
       podViac: 'Pod „Viac“',
       zapnute: 'Zapnuté časti',

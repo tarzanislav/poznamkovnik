@@ -5,7 +5,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import '../../src/cele'
 import type { JadroImpl } from '../../src/jadro'
 import { otvorSNapojenim } from '../../src/otvor'
-import type { Jadro, Kniznica, MoznostiJadra, Parovanie, Platforma, StavZariadenia, UdalostJadra, Uschova, Zaciatok } from '../../src/rozhranie'
+import type { BudikyTelefonu, Jadro, Kniznica, MoznostiJadra, Parovanie, Platforma, StavZariadenia, UdalostJadra, Uschova, Zaciatok } from '../../src/rozhranie'
 import { sha256 } from '../../src/sifrovanie/primitiva'
 import type { Soket } from '../../src/siet/spojenie'
 import { uschovaVPamati } from '../../src/ulozisko/uschova'
@@ -59,6 +59,8 @@ export class Zariadenie {
   autor = ''
   /** Knižnica dokumentov, ktorá sa sťahuje zvlášť; bez nej je pripravená hneď. */
   kniznica: Kniznica | undefined
+  /** Budíky telefónu s Androidom. */
+  telefon: BudikyTelefonu | undefined
 
   constructor(
     readonly meno: string,
@@ -84,6 +86,7 @@ export class Zariadenie {
       autor: this.autor,
       ...(hodiny === undefined ? {} : { teraz: hodiny }),
       ...(this.kniznica === undefined ? {} : { kniznica: this.kniznica }),
+      ...(this.telefon === undefined ? {} : { telefon: this.telefon }),
     }
   }
 
@@ -146,7 +149,7 @@ export class Zariadenie {
     j?.spravca.db.prerus()
     // Mŕtva aplikácia nemá ani časovače.
     j?.odkazy.vypni()
-    j?.upozornenia.dorucovanie.zatvor()
+    j?.upozornenia.zatvor()
     for (const z of [j?.zlozkaSukromneho, j?.zlozkaRodiny]) void z?.sync.vypni()
     this.#zamky.uvolniVsetko()
     this.#zamky = new Zamky()

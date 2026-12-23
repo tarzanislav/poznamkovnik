@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { Pripomienka, Termin, Upozornenie } from '@poznamkovnik/jadro'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { hodina } from '../src/lib/cas'
 import { slovaUpozorneni } from '../src/moduly/pripomienky/upozornenie'
 import { webPush } from '../src/platforma/web-push'
 import { cs } from '../src/texty/pripomienky/cs'
@@ -29,6 +30,10 @@ describe('upozornenie na zamknutej obrazovke', () => {
     // Hodinu po polnoci v Bratislave je v New Yorku ešte predošlý deň večer.
     expect(v(upozornenie('2027-01-05T00:00:00Z', prip('2027-01-05', '01:00')), 'America/New_York')).toEqual(['Zobrať lieky', 'Dnes 19:00'])
     expect(v(upozornenie('2027-01-05T07:00:00Z', prip('2027-01-05', undefined)))).toEqual(['Zobrať lieky', 'Dnes'])
+  })
+  it('čas je zapísaný presne tak ako v aplikácii', () => {
+    const { text } = skSlova.upozornenie(upozornenie('2027-01-05T16:00:00Z', prip('2027-01-05', '17:00')), kde)
+    expect(text).toBe(`Dnes ${hodina(new Date(2027, 0, 5, 17).getTime(), { kod: 'sk-SK' })}`)
   })
   it('termín hovorí, koľko ostáva; viac vecí je v jednom upozornení a skryté neprezradí nič', () => {
     const stk = { co: 'termin', zaznam: { nazov: 'Škodovka', kategoria: 'stk' } as Termin, vyskyt: { datum: '2027-02-10', pasmo: PASMO } } as const

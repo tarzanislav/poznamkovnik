@@ -23,10 +23,6 @@ export const en: TextyPripomienok = {
     prikladPripomienky: 'tomorrow 7:00 bring the costume',
     prikladTerminu: 'passport 15 March 2027',
     kedy: 'When?',
-    ktoryDen: 'Which day?',
-    ktoryCas: 'What time?',
-    akoCasto: 'How often?',
-    vyber: 'Tap the one that’s right.',
     chybaNazov: 'Write what you want to be reminded of too.',
     uzBolo: 'This time has already passed. Change it.',
     zmenit: (co) => `Change: ${co}`,
@@ -152,6 +148,8 @@ export const en: TextyPripomienok = {
     nepodariloSa: 'Couldn’t turn on alerts. Try again when you’re connected to the internet.',
     pride: 'You’ll get it even when the app is closed.',
     posielaSa: 'Keep the app open for a moment while the alert is being set up.',
+    vTelefone: 'Your phone will alert you even when the app is closed. It sometimes might not, when it’s saving battery.',
+    vTelefoneNepresne: 'Your phone will alert you even when the app is closed, but it may be late. When it’s saving battery, it might not alert you at all.',
     neskor: 'You’ll get it if you open the app at least once before then. We’ll remind you in time.',
     lenOtvorena: 'You’ll only get it while the app is open.',
     preco: {
@@ -165,8 +163,20 @@ export const en: TextyPripomienok = {
       sluzba: 'The browser has repeatedly rejected alerts. We’ll try again each time you open the app.',
       vela: 'There are too many alerts for that day.',
       dnes_dost: 'There have been too many changes today. Open the app tomorrow and the alert will be set up.',
+      telefon_odmietnute: 'Alerts from Poznámkovník are turned off on this phone. You can turn them on in the phone’s settings.',
+      telefon_obmedzene: 'This phone doesn’t let Poznámkovník run in the background. You can change that in the phone’s settings.',
     },
     inemu: 'Anyone who has Poznámkovník closed will find out when they open it.',
+    nastaveniaTelefonu: 'Open phone settings',
+    ineZariadenie: 'The phone will only tell you about a reminder written on another device once you open Poznámkovník on it.',
+    navod: {
+      nadpis: 'When alerts don’t arrive',
+      uvod: 'Some phones save battery by cancelling the alarms of closed apps. Poznámkovník can’t change that by itself, but you can.',
+      bateria: 'Tap “Open phone settings”. On the page for Poznámkovník, find the battery and allow it to run in the background without restrictions.',
+      samsung: 'Samsung also keeps a list of sleeping apps. Poznámkovník shouldn’t be on it.',
+      zastavenie: 'If you force Poznámkovník to stop in the phone’s settings, it will stay silent until you open it again.',
+      zapnutie: 'After turning the phone on, unlock it first. Anything missed in the meantime will arrive right after that.',
+    },
   },
 
   balik: {
@@ -174,6 +184,9 @@ export const en: TextyPripomienok = {
     viac: (n: number) => `${n} ${tvarDvoch(n, 'reminder', 'reminders')}`,
     vyzva: 'Open Poznámkovník to keep your reminders coming.',
     zmeskane: 'Missed',
+    odlozit: 'Remind me in an hour',
+    zmeskaneViac: 'Missed reminders',
+    zmeskaneSkryte: 'Open Poznámkovník to see them.',
   },
 
   ticho: {

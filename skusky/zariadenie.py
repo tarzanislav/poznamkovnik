@@ -69,7 +69,7 @@ OPIS_PRVE = "Napíš sem 6 čísel z druhého zariadenia"
 
 
 class Zariadenie:
-    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool = False, push: bool = False):
+    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool | str = False, push: bool = False):
         self.pw, self.meno, self.telefon, self.hodiny = pw, meno, telefon, hodiny
         self.odber = ovladaj("odber") if push else None
         self.profil = priecinok / f"profil-{meno}"
@@ -88,7 +88,8 @@ class Zariadenie:
 
     # ───────── Život prehliadača ─────────
 
-    def otvor(self, cesta: str = "/") -> "Zariadenie":
+    def otvor(self, cesta: str = "/#/poznamky") -> "Zariadenie":
+        """Bez cesty na poznámkach. Čím sa aplikácia otvorí sama od seba (`/`), skúša časť z a obchod v časti t."""
         agent = "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36" if self.telefon else "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
         self.ctx = self.pw.chromium.launch_persistent_context(
             str(self.profil),
@@ -117,7 +118,7 @@ class Zariadenie:
             self.ctx.grant_permissions(["notifications"], origin=WEB)
             self.ctx.add_init_script(f"({PUSH})({json.dumps(self.odber)})")
         if self.hodiny:
-            self.ctx.clock.install()
+            self.ctx.clock.install(**({} if self.hodiny is True else {"time": self.hodiny}))
         self.s = self.ctx.pages[0] if self.ctx.pages else self.ctx.new_page()
         self._sleduj(self.s)
         self.s.goto(WEB + cesta)
@@ -211,7 +212,7 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "rodina": "Rodina", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "rodina": "Rodina", "nastavenia": "Nastavenia"}[modul]
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
@@ -322,7 +323,7 @@ class Zariadenie:
     # ───────── Pripomienky ─────────
 
     def pripomen(self, veta: str) -> None:
-        """Zápis jedným riadkom; uloží sa, len čo je jasné kedy."""
+        """Zápis jedným riadkom."""
         self.s.get_by_label("Nová pripomienka").locator("visible=true").fill(veta)
         self.s.locator(".pripomienky .pridat").locator("visible=true").click()
 

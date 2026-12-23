@@ -2,7 +2,8 @@
 //
 // Register modulov. Nový modul = priečinok v moduly/, jeho názov v textoch a jeden riadok tu.
 // Lišta, bočný panel aj adresy sa z registra poskladajú samy. Prvé štyri sú na telefóne na lište, ostatné pod „Viac“;
-// človek si poradie zmení v Nastaveniach (lib/lista.svelte.ts).
+// človek si poradie zmení v Nastaveniach a Prehľad je prvý, keď sa ním aplikácia otvára (lib/lista.svelte.ts).
+// Panel na Prehľade má modul v prehlad/panely.ts.
 
 import type { Component } from 'svelte'
 import type { MenoIkony } from '../prvky/ikony'
@@ -50,6 +51,7 @@ export const MODULY: readonly Modul[] = [
   { id: 'nakupy', nazov: (t) => t.moduly.nakupy, ikona: 'nakupy', nacitaj: () => import('./nakupy/Nakupy.svelte').then((m) => m.default), zapis: () => false, celaObrazovka: (casti) => casti[1] === 'obchod', pokoj: (casti) => casti[1] !== 'obchod', daSaVypnut: true },
   { id: 'pripomienky', nazov: (t) => t.moduly.pripomienky, ikona: 'pripomienky', nacitaj: () => import('./pripomienky/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true },
   { id: 'rodina', nazov: (t) => t.moduly.rodina, ikona: 'rodina', nacitaj: () => import('./rodina/Rodina.svelte').then((m) => m.default), zapis: () => false, pokoj: () => true },
+  { id: 'prehlad', nazov: (t) => t.moduly.prehlad, ikona: 'prehlad', nacitaj: () => import('./prehlad/nacitaj').then((m) => m.nacitaj()), zapis: () => true, pokoj: () => true },
   { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', nacitaj: () => import('./nastavenia/Obrazovky.svelte').then((m) => m.default), zapis: () => false, pokoj: (casti) => casti[0] !== 'napis' },
 ]
 

@@ -3,6 +3,7 @@
 <script lang="ts">
   import type { Poznamka, Stitok, VysledokHladania } from '@poznamkovnik/jadro'
   import { tick } from 'svelte'
+  import NovyPrehlad from '../../kostra/NovyPrehlad.svelte'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, otvorenyZosit, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
@@ -10,6 +11,7 @@
   import { pamatajMiesto } from '../../lib/miesto'
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
+  import { start } from '../../lib/start.svelte'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import { strateny, zameraj } from '../../lib/zameraj'
@@ -201,7 +203,7 @@
         {/if}
       {/if}
 
-      {#if !dotaz && poznamky.hodnota.length > 0}<PripomienkaKodu />{/if}
+      {#if !dotaz && start.nove}<NovyPrehlad />{:else if !dotaz && poznamky.hodnota.length > 0}<PripomienkaKodu />{/if}
 
       {#if cita}
         <div class="cita">

@@ -556,7 +556,11 @@ export type DovodNedorucenia =
   /** Účet už má upozornenia zapnuté na piatich zariadeniach. */
   | 'vela_zariadeni'
   /** Služba prehliadača upozornenia opakovane odmietla. */
-  | 'sluzba';
+  | 'sluzba'
+  /** Android: upozornenia aplikácie sú v telefóne vypnuté; zapnúť sa dajú len v jeho nastaveniach. */
+  | 'telefon_odmietnute'
+  /** Android: telefón má aplikácii zakázanú prácu na pozadí a budíky jej nespustí. */
+  | 'telefon_obmedzene';
 
 /** Ako je na tom toto zariadenie. */
 export type StavDorucovania = { readonly stav: 'zapnute' } | { readonly stav: 'vypnute'; readonly preco: DovodNedorucenia };
@@ -565,6 +569,8 @@ export type StavDorucovania = { readonly stav: 'zapnute' } | { readonly stav: 'v
 export type Dorucenie =
   /** Server ho má. Zavretie aplikácie ani vypnutie telefónu mu nevadí. */
   | { readonly stav: 'pride' }
+  /** Android: budík je v tomto telefóne. Internet netreba, ale niektoré telefóny ho kvôli batérii zrušia. `presne`: na minútu. */
+  | { readonly stav: 'v_telefone'; readonly presne: boolean }
   /** Na server ešte neprišlo: „Nechaj aplikáciu chvíľu otvorenú.“ */
   | { readonly stav: 'posiela_sa' }
   /** Je ďalej, než zoznam na serveri siaha; príde, keď sa dovtedy niektoré moje zariadenie otvorí. */
@@ -584,6 +590,66 @@ export interface TextyUpozorneni {
   readonly vyzva: TextUpozornenia;
   /** Pred nadpis upozornenia, ktoré prišlo neskoro. */
   readonly zmeskane: string;
+  /** Slová, ktoré telefón s Androidom ukáže bez aplikácie. Skloňovať podľa počtu nevie. */
+  readonly telefon: {
+    /** Ako sa volá druh upozornení v nastaveniach telefónu. */
+    readonly kanal: string;
+    /** „Odložiť o hodinu“ */
+    readonly odlozit: string;
+    /** Nadpis súhrnu; pod ním sú názvy, pri skrytom texte `zmeskaneText`. */
+    readonly zmeskaneNadpis: string;
+    readonly zmeskaneText: string;
+  };
+}
+
+/** Jedno upozornenie, ktoré ukáže telefón sám. */
+export interface BudikTelefonu {
+  readonly kluc: string;
+  readonly kedy: Cas;
+  readonly nadpis: string;
+  readonly text: string;
+  /** Čo otvorí ťuknutie; prázdne otvorí zoznam. */
+  readonly zaznam: Id | '';
+  readonly kluce: readonly string[];
+  /** Neskoršie opakovania, ktoré telefón po odozve na toto zruší sám. */
+  readonly rusi: readonly string[];
+  readonly odlozit: boolean;
+}
+export interface PlanTelefonu {
+  readonly budiky: readonly BudikTelefonu[];
+  /** Zmeškané po zapnutí telefónu v tichých hodinách počká na ich koniec. */
+  readonly ticho: readonly { readonly od: Cas; readonly do: Cas }[];
+  readonly slova: TextyUpozorneni['telefon'] & { readonly zmeskane: string };
+}
+/** Čo sa v telefóne stalo bez jadra. */
+export interface UdalostTelefonu {
+  readonly cislo: number;
+  readonly druh: 'zaznelo' | 'odozva' | 'odlozene';
+  readonly kedy: Cas;
+  readonly kluce: readonly string[];
+  /** Len pri `odlozene`. */
+  readonly zaznam: Id;
+  readonly dokedy: Cas;
+}
+export interface StavTelefonu {
+  /** `mozno`: na povolenie sa treba opýtať, a to len ťuknutím. */
+  readonly povolenie: 'povolene' | 'mozno' | 'odmietnute';
+  readonly presne: boolean;
+  readonly obmedzene: boolean;
+}
+/** Budíky v telefóne s Androidom: plán je uložený v ňom, zašifrovaný, a zvoní bez internetu aj bez bežiacej aplikácie. */
+export interface BudikyTelefonu {
+  stav(): Promise<StavTelefonu>;
+  /** Ukáže otázku systému. */
+  opytajSa(): Promise<unknown>;
+  /**
+   * Nahradí celý plán naraz. `potvrdene` je číslo poslednej udalosti, ktorú už jadro zapísalo; čo sa stalo po nej, si
+   * telefón v novom pláne zohľadní sám. `zhasni` sú ukázané upozornenia, ktoré už neplatia.
+   */
+  naplanuj(plan: PlanTelefonu, potvrdene: number, zhasni: readonly string[]): Promise<void>;
+  /** Nepotvrdené udalosti od najstaršej a kľúče upozornení, ktoré v telefóne visia. */
+  zaznelo(): Promise<{ readonly udalosti: readonly UdalostTelefonu[]; readonly ukazane: readonly string[] }>;
+  zmaz(): Promise<void>;
 }
 
 /** Odber Web Push z prehliadača. */
@@ -633,7 +699,7 @@ export interface Dorucovanie {
   /** Len z ťuknutia človeka: prehliadač sa inak na povolenie neopýta. */
   zapni(): Promise<StavDorucovania>;
   vypni(): Promise<void>;
-  /** Ohlási, čo na tomto zariadení ukázal pomocný skript; v otvorenej aplikácii už nezaznie. */
+  /** Ohlási, čo na tomto zariadení ukázal pomocný skript (telefónu sa jadro opýta samo); v otvorenej aplikácii už nezaznie. */
   ukazane(co: readonly UkazaneUpozornenie[]): Promise<void>;
 }
 
@@ -1498,6 +1564,8 @@ export interface MoznostiJadra {
   /** Názov zariadenia na zobrazenie ostatným, napr. "Samsung A54". */
   readonly nazovZariadenia: string;
   readonly uschova: Uschova;
+  /** Len Android. */
+  readonly telefon?: BudikyTelefonu;
   /** Verejný kľúč autora z odkazy.json; prázdny alebo chýbajúci = odkazy sa neposielajú. */
   readonly autor?: string;
   /** Len testy: náhrada hodín. */

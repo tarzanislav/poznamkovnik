@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.poznamkovnik
 
+import android.Manifest
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.print.PrintAttributes
 import android.print.PrintManager
@@ -15,9 +17,13 @@ import android.util.Base64
 import android.view.WindowManager
 import android.webkit.WebView
 import androidx.activity.result.ActivityResult
+import androidx.appcompat.app.AppCompatActivity
+import app.tauri.PermissionState
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.Permission
+import app.tauri.annotation.PermissionCallback
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
@@ -26,6 +32,8 @@ import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import org.json.JSONArray
+import org.json.JSONObject
 
 @InvokeArg
 internal class NazovArg {
@@ -63,11 +71,26 @@ internal class VzhladArg {
   lateinit var farba: String
 }
 
+@InvokeArg
+internal class PlanArg {
+  /** Celý plán ako JSON; jeho tvar pozná `Budiky`. */
+  lateinit var plan: String
+  /** Číslo poslednej udalosti, ktorú už jadro zapísalo. */
+  var potvrdene: Long = 0
+  var zhasni: List<String> = emptyList()
+}
+
+@InvokeArg
+internal class NastaveniaArg {
+  /** Nastavenia celej aplikácie (batéria), nie jej upozornení. */
+  var aplikacia: Boolean = false
+}
+
 /**
  * Jediné miesto, cez ktoré webová časť volá Android (`app/src/platforma/android.ts`).
  * Chyby majú len krátky kód; obsah poznámok ani kľúče sa do záznamov ani do chýb nedostanú.
  */
-@TauriPlugin
+@TauriPlugin(permissions = [Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "upozornenia")])
 class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   // Úschova beží v poradí, v akom prišla. Ostatné majú vlastné vlákna: uloženie súboru nesmie čakať na sieť
   // a otázka na novú verziu na jej sťahovanie, ktoré vie trvať aj minúty.
@@ -75,11 +98,14 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   private val vlaknoSuborov = Executors.newSingleThreadExecutor()
   private val vlaknoVerzie = Executors.newSingleThreadExecutor()
   private val vlaknoStahovania = Executors.newSingleThreadExecutor()
+  private val vlaknoBudikov = Executors.newSingleThreadExecutor()
   private val uschova = UschovaKlucov(aktivita.applicationContext)
   private val aktualizacia = Aktualizacia(aktivita)
 
   private var web: WebView? = null
   private var zdielane: JSObject? = null
+  /** Pripomienka z upozornenia, na ktoré človek ťukol; prázdna je zoznam. */
+  @Volatile private var otvorit: String? = null
   @Volatile private var ponuka: Aktualizacia.Ponuka? = null
 
   /** Ako sa človek rozhodol v okne systému; kód chyby alebo `null`. Obe sa menia len na hlavnom vlákne. */
@@ -89,15 +115,24 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
 
   override fun load(webView: WebView) {
     web = webView
+    Budiky.popredie(aktivita, true)
     // Otvorenie zo zoznamu posledných aplikácií by ten istý text prinieslo druhý raz.
     if (aktivita.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) prijmi(aktivita.intent)
   }
 
-  override fun onNewIntent(intent: Intent) = prijmi(intent)
+  /** Kým doplnok nie je pripravený, zámer si vezme `load`; dva razy by ťuknutie na upozornenie zabudlo, čo má otvoriť. */
+  override fun onNewIntent(intent: Intent) {
+    if (web != null) prijmi(intent)
+  }
+
+  override fun onRestart(activity: AppCompatActivity) = Budiky.popredie(aktivita, true)
+
+  override fun onStop(activity: AppCompatActivity) = Budiky.popredie(aktivita, false)
 
   // ── zdieľanie do aplikácie ──
 
   private fun prijmi(zamer: Intent) {
+    if (zamer.action == Budiky.OTVOR) return prijmiUpozornenie(zamer.data?.schemeSpecificPart ?: "")
     if (zamer.action != Intent.ACTION_SEND || zamer.type?.startsWith("text/") != true) return
     val text = zamer.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()
     if (text.isNullOrEmpty()) return
@@ -346,6 +381,73 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
 
   private fun odpovedz(invoke: Invoke, kod: String?) {
     if (kod == null) invoke.resolve(JSObject()) else invoke.reject(kod, kod)
+  }
+
+  // ── pripomienky pri zavretej aplikácii ──
+
+  /** Beží pred každou otázkou aplikácie na to, čo zaznelo, lebo majú spoločné vlákno. */
+  private fun prijmiUpozornenie(kluc: String) = vlaknoBudikov.execute {
+    otvorit = runCatching { Budiky.otvorene(aktivita, kluc) }.getOrDefault("")
+    trigger("upozornenie", JSObject())
+  }
+
+  @Command
+  fun budikyStav(invoke: Invoke) = invoke.resolve(stavBudikov())
+
+  /** Opýta sa len raz a len po ťuknutí človeka. Kto odmietol, zapne ich v nastaveniach telefónu. */
+  @Command
+  fun budikyPovolenie(invoke: Invoke) {
+    if (daSaOpytat()) requestPermissionForAlias("upozornenia", invoke, "povolenieVybrane") else invoke.resolve(stavBudikov())
+  }
+
+  @PermissionCallback
+  fun povolenieVybrane(invoke: Invoke) = invoke.resolve(stavBudikov())
+
+  private fun daSaOpytat() =
+    Build.VERSION.SDK_INT >= 33 && !Budiky.suPovolene(aktivita) && getPermissionState("upozornenia") == PermissionState.PROMPT
+
+  private fun stavBudikov() = JSObject().apply {
+    put("povolenie", if (Budiky.suPovolene(aktivita)) "povolene" else if (daSaOpytat()) "mozno" else "odmietnute")
+    put("presne", Budiky.smiePresne(aktivita))
+    put("obmedzene", Budiky.suObmedzene(aktivita))
+    put("vyrobca", Build.MANUFACTURER.lowercase())
+  }
+
+  @Command
+  fun budikyNastavenia(invoke: Invoke) {
+    val a = argumenty(invoke, NastaveniaArg::class.java) ?: return
+    praca(invoke, null) {
+      aktivita.startActivity(
+        if (a.aplikacia) Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${aktivita.packageName}"))
+        else Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, aktivita.packageName)
+      )
+      JSObject()
+    }
+  }
+
+  @Command
+  fun budikyNaplanuj(invoke: Invoke) {
+    val a = argumenty(invoke, PlanArg::class.java) ?: return
+    praca(invoke, vlaknoBudikov) {
+      JSObject().apply { put("presne", Budiky.naplanuj(aktivita, JSONObject(a.plan), a.potvrdene, a.zhasni.toSet())) }
+    }
+  }
+
+  @Command
+  fun budikyZaznelo(invoke: Invoke) = praca(invoke, vlaknoBudikov) {
+    val (udalosti, ukazane) = Budiky.zaznelo(aktivita)
+    JSObject().apply {
+      put("udalosti", JSONArray(udalosti.map(Budiky::naJson)))
+      put("ukazane", JSONArray(ukazane))
+      otvorit?.let { put("otvorit", it) }
+      otvorit = null
+    }
+  }
+
+  @Command
+  fun budikyZmaz(invoke: Invoke) = praca(invoke, vlaknoBudikov) {
+    Budiky.zmaz(aktivita)
+    JSObject()
   }
 
   // ── spoločné ──

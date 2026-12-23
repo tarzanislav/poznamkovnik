@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { Aktualizacie, ChybaObalu, KONTROLA, naBase64, naChybu, NAVRAT, ODSTUPY, PONUKA, ukon, uschovaAndroid, vzhladPozadia, zBase64, type Volaj } from './android-most'
+import { Aktualizacie, ChybaObalu, KONTROLA, naBase64, naChybu, NAVRAT, ODSTUPY, PONUKA, ukon, telefonAndroid, uschovaAndroid, vzhladPozadia, zBase64, type Volaj } from './android-most'
 
 function falosny(odpovede: Record<string, (a: Record<string, unknown>) => unknown>) {
   const volania: string[] = []
@@ -313,4 +313,56 @@ describe('aktualizácie', () => {
 it('ikony v lištách podľa jasu pozadia', () => {
   expect(vzhladPozadia(255, 255, 255)).toEqual({ tmavy: false, farba: '#ffffff' })
   expect(vzhladPozadia(18, 20, 23)).toEqual({ tmavy: true, farba: '#121417' })
+})
+
+describe('budíky v telefóne', () => {
+  const plan = { budiky: [], ticho: [], slova: { kanal: 'Pripomienky', odlozit: '', zmeskane: '', zmeskaneNadpis: '', zmeskaneText: '' } }
+  function telefon(odpovede: Record<string, unknown> = {}) {
+    const volania: [string, unknown][] = []
+    let tuknutie: (() => void) | undefined
+    const volaj = (async (prikaz: string, argumenty?: unknown) => {
+      volania.push([prikaz, argumenty])
+      return odpovede[prikaz] ?? {}
+    }) as Volaj
+    const t = telefonAndroid(volaj, (prijemca) => ((tuknutie = prijemca), () => void (tuknutie = undefined)))
+    return { t, volania, tukni: () => tuknutie?.(), pocuva: () => tuknutie !== undefined }
+  }
+
+  it('plán ide ako text spolu s tým, čo jadro už vie a čo má zhasnúť', async () => {
+    const { t, volania } = telefon()
+    await t.budiky.naplanuj(plan, 7, ['a|d|0'])
+    expect(volania).toEqual([['budiky_naplanuj', { plan: JSON.stringify(plan), potvrdene: 7, zhasni: ['a|d|0'] }]])
+  })
+  it('chyba telefónu sa dostane k jadru, aby nič nesľúbilo', async () => {
+    const t = telefonAndroid(async () => { throw new ChybaObalu('uschova_nedostupna') }, () => () => {})
+    await expect(t.budiky.naplanuj(plan, 0, [])).rejects.toMatchObject({ kod: 'uschova_nedostupna' })
+    expect(await t.nastavenia('aplikacia')).toBe('nejde')
+  })
+  it('ťuknutie, ktorým sa aplikácia otvorila, počká na obrazovku a otvorí sa raz', async () => {
+    const udalosti = [{ cislo: 1, druh: 'zaznelo', kedy: 5, kluce: ['a|d|0'], zaznam: '', dokedy: 0 }]
+    const odpovede: Record<string, unknown> = { budiky_zaznelo: { udalosti, ukazane: ['b|d|0'], otvorit: 'a' } }
+    const { t, tukni, pocuva } = telefon(odpovede)
+    expect(await t.budiky.zaznelo()).toEqual({ udalosti, ukazane: ['b|d|0'] })
+    const otvorene: string[] = []
+    let otazok = 0
+    const zrus = t.pocuvaj({ ukazane: () => otazok++, otvor: (id) => otvorene.push(id) })
+    expect([otvorene, otazok]).toEqual([['a'], 1])
+    // Ďalšie ťuknutie pri bežiacej aplikácii: najprv sa ohlási, potom sa povie, čo otvoriť; prázdne je zoznam.
+    tukni()
+    expect([otvorene, otazok]).toEqual([['a'], 2])
+    odpovede.budiky_zaznelo = { udalosti: [], ukazane: [], otvorit: '' }
+    await t.budiky.zaznelo()
+    odpovede.budiky_zaznelo = { udalosti: [], ukazane: [] }
+    await t.budiky.zaznelo()
+    expect(otvorene).toEqual(['a', ''])
+    zrus()
+    expect(pocuva()).toBe(false)
+  })
+  it('nastavenia telefónu: upozornenia, alebo celá stránka aplikácie s batériou', async () => {
+    const { t, volania } = telefon({ budiky_stav: { vyrobca: 'samsung' } })
+    await t.nastavenia('upozornenia')
+    await t.nastavenia('aplikacia')
+    expect(volania.map(([, a]) => a)).toEqual([{ aplikacia: false }, { aplikacia: true }])
+    expect(await t.jeSamsung()).toBe(true)
+  })
 })

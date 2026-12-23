@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 // Zápis jedným riadkom: „zajtra 7:00 zobrať kostým“ → deň, čas, opakovanie a názov. Len v zariadení, nič sa neposiela.
 //
-// Zásada: čo nie je jasné, to sa neuhádne. „O piatej“ môže byť ráno aj poobede, „budúci piatok“ tento aj ďalší týždeň;
-// vtedy sú možnosti dve a vyberie človek. Pravidlá jazykov sú v pravidla.ts.
+// Zásada (vlastník 23. 12. 2026): aplikácia sa na nič nepýta. „17:00“ aj „5:00“ platí tak, ako je napísané, pri „o piatej“
+// sa berie bežný význam. Čo sa rozpoznalo, svieti na štítku skôr, než sa čokoľvek uloží, a ťuknutím sa dá zmeniť.
+// Pravidlá jazykov sú v pravidla.ts.
 
 import type { CasDna, Datum, Opakovanie } from '@poznamkovnik/jadro'
 import type { Jazyk } from '../../texty/jazyky'
+import { CASY, datumZ } from './dni'
 import { type CastDna, type Nalez, type Pravidlo, SLOVA, type Slova } from './pravidla'
 
 type Usek = readonly [od: number, po: number]
@@ -16,17 +18,16 @@ export interface Moznost<T> {
   readonly useky: readonly Usek[]
 }
 
-/** Pri každom údaji: žiadna možnosť = v texte nie je, jedna = jasné, viac = vyberie človek. */
+/** Čo v texte nie je, chýba. */
 export interface Rozpoznane {
-  readonly datum: readonly Moznost<Datum>[]
-  readonly cas: readonly Moznost<CasDna>[]
-  readonly opakovanie: readonly Moznost<Opakovanie>[]
+  readonly datum?: Moznost<Datum>
+  readonly cas?: Moznost<CasDna>
+  readonly opakovanie?: Moznost<Opakovanie>
 }
 
 // ─────────── dni ───────────
 
 const dve = (n: number) => String(n).padStart(2, '0')
-export const datumZ = (d: Date): Datum => `${d.getFullYear()}-${dve(d.getMonth() + 1)}-${dve(d.getDate())}`
 const casZ = (h: number, m: number): CasDna => `${dve(h)}:${dve(m)}`
 /** Pondelok = 0. */
 const denTyzdna = (d: Date) => (d.getDay() + 6) % 7
@@ -48,44 +49,36 @@ function najblizsi(den: number, mesiac: number | undefined, rok: number | undefi
   return undefined
 }
 
-function dniNalezu(n: Nalez, dnes: Date): readonly Date[] {
+/** `uzBolo`: hodina z textu dnes už bola. */
+function denNalezu(n: Nalez, dnes: Date, uzBolo: boolean): Date | undefined {
   if (n.posun) {
     const [kolko, co] = n.posun
-    return [co === 'D' ? oDni(dnes, kolko) : co === 'W' ? oDni(dnes, kolko * 7) : oMesiace(dnes, co === 'M' ? kolko : kolko * 12)]
+    return co === 'D' ? oDni(dnes, kolko) : co === 'W' ? oDni(dnes, kolko * 7) : oMesiace(dnes, co === 'M' ? kolko : kolko * 12)
   }
   if (n.den !== undefined) {
     const o = (n.den - denTyzdna(dnes) + 7) % 7
-    // „V stredu“ povedané v stredu: dnes, alebo o týždeň?
-    return o === 0 ? [dnes, oDni(dnes, 7)] : [oDni(dnes, o)]
+    // „V stredu“ povedané v stredu je dnes, kým tá hodina ešte len bude.
+    return oDni(dnes, o === 0 && uzBolo ? 7 : o)
   }
-  if (n.buduci !== undefined) {
-    const o = (n.buduci - denTyzdna(dnes) + 7) % 7 || 7
-    const dalsi = 7 - denTyzdna(dnes) + n.buduci
-    return o === dalsi ? [oDni(dnes, o)] : [oDni(dnes, o), oDni(dnes, dalsi)]
-  }
-  if (n.vikend) return [5, 6].map((d) => oDni(dnes, d - denTyzdna(dnes))).filter((d) => d >= dnes)
+  // „Budúci piatok“ je piatok budúceho týždňa.
+  if (n.buduci !== undefined) return oDni(dnes, 7 - denTyzdna(dnes) + n.buduci)
+  if (n.vikend) return oDni(dnes, Math.max(0, 5 - denTyzdna(dnes)))
   if (n.lomka) {
     const [a, b, rok] = n.lomka
-    const oba = [b <= 12 ? najblizsi(a, b, rok, dnes) : undefined, a <= 12 && a !== b ? najblizsi(b, a, rok, dnes) : undefined]
-    return oba.filter((d) => d !== undefined)
+    return (b <= 12 ? najblizsi(a, b, rok, dnes) : undefined) ?? (a <= 12 ? najblizsi(b, a, rok, dnes) : undefined)
   }
-  const d = n.datum && najblizsi(n.datum[0], n.datum[1] || undefined, n.datum[2] || undefined, dnes)
-  return d ? [d] : []
+  return n.datum && najblizsi(n.datum[0], n.datum[1] || undefined, n.datum[2] || undefined, dnes)
 }
 
 // ─────────── hodiny ───────────
 
-/** Bez hodiny znamená „večer“ toto; človek to vidí na štítku a môže zmeniť. V noci sa nepripomína samo od seba. */
-export const CASY: Readonly<Partial<Record<CastDna, CasDna>>> = { rano: '08:00', doobeda: '10:00', obed: '12:00', poobede: '15:00', vecer: '18:00' }
-
-function hodiny({ h, m, presny }: NonNullable<Nalez['cas']>, cast: CastDna | undefined): readonly CasDna[] {
-  const v = (x: number) => casZ(x, m)
-  if (h > 12 || h === 0) return [v(h)]
-  if (h === 12) return [cast === 'noc' ? v(0) : v(12)]
-  if (cast === 'rano' || cast === 'doobeda') return [v(h)]
-  if (cast === 'poobede' || (cast === 'obed' && h < 4) || (cast === 'vecer' && h >= 4) || (cast === 'noc' && h >= 9)) return [v(h + 12)]
-  if (cast === 'noc' || presny || h >= 7) return [v(h)]
-  return [v(h), v(h + 12)]
+function hodinaNalezu({ h, m, presny }: NonNullable<Nalez['cas']>, cast: CastDna | undefined): CasDna {
+  if (h > 12 || h === 0) return casZ(h, m)
+  if (h === 12) return casZ(cast === 'noc' ? 0 : 12, m)
+  if (cast === 'rano' || cast === 'doobeda') return casZ(h, m)
+  if (cast === 'poobede' || (cast === 'obed' && h < 4) || (cast === 'vecer' && h >= 4) || (cast === 'noc' && h >= 9)) return casZ(h + 12, m)
+  // „Zubár o piatej“ je poobede, „o siedmej“ ráno. Napísané „5:00“ platí presne.
+  return casZ(cast === 'noc' || presny || h >= 7 ? h : h + 12, m)
 }
 
 // ─────────── vzory ───────────
@@ -149,6 +142,8 @@ function zostav(j: Slova, jazyk: Jazyk): readonly Vzor[] {
   const sBodkou = jazyk !== 'en'
   const pravidla: readonly Pravidlo[] = [
     ['{Y}-{M}-{D}', ([y, m, d]) => ({ datum: [d!, m!, y!] })],
+    // AM a PM si kto-kto napíše v každom jazyku.
+    ...(sBodkou ? [[`${casom}{H}(?:[:.]{T})?~{=(am|pm)}`, ([h, t], [cast]) => (h! > 12 ? undefined : { cas: { h: (h! % 12) + (cast === 'pm' ? 12 : 0), m: t || 0, presny: true } })] satisfies Pravidlo] : []),
     [casom + (sBodkou ? '{H}:{T}(?:~(?:hod(?:in)?\\.?|h|uhr|ч))?' : '(?=0){H}:{T}'), ([h, t]) => ({ cas: { h: h!, m: t!, presny: true } })],
     ...(sBodkou ? [
       // „14. – 16. 1.“ a „3. bis 5. März“: platí prvý deň a obdobie ostane v názve.
@@ -219,12 +214,6 @@ function najdi(holy: string, jazyk: Jazyk): Miesto[] {
   return najdene.sort((a, b) => a.od - b.od)
 }
 
-const spoj = <T>(moznosti: readonly Moznost<T>[]): readonly Moznost<T>[] => {
-  const v = new Map<T, Moznost<T>>()
-  for (const m of moznosti) v.set(m.hodnota, { hodnota: m.hodnota, useky: [...(v.get(m.hodnota)?.useky ?? []), ...m.useky] })
-  return [...v.values()]
-}
-
 export function rozpoznaj(text: string, jazyk: Jazyk, teraz: Date): Rozpoznane {
   const { holy, miesta } = holyText(text)
   const dnes = oDni(teraz, 0)
@@ -244,7 +233,8 @@ export function rozpoznaj(text: string, jazyk: Jazyk, teraz: Date): Rozpoznane {
   })
 
   const usek = (n: Miesto): readonly Usek[] => (n.nechaj || n.koniec ? [] : [[miesta[n.od]!, miesta[n.po]!]])
-  const opakovanie = spoj(najdene.flatMap((n) => (n.opakovanie ?? []).map((hodnota) => ({ hodnota, useky: usek(n) }))))
+  const opakovane = najdene.find((n) => n.opakovanie)
+  const opakovanie = opakovane && { hodnota: opakovane.opakovanie!, useky: usek(opakovane) }
 
   /** „8:00 – 9:30“, „od 14. 1. do 16. 1.“: platí začiatok a v názve ostane celé obdobie. */
   const obdobie = (v: readonly Miesto[]): readonly Miesto[] => {
@@ -253,48 +243,42 @@ export function rozpoznaj(text: string, jazyk: Jazyk, teraz: Date): Rozpoznane {
     return b.koniec || /^\s*[–—-]\s*$/.test(holy.slice(a.po, b.od)) ? [{ ...a, nechaj: true }] : v
   }
 
-  // Dni. „O dva týždne v pondelok“ je pondelok toho týždňa; „pondelok 28. 12.“ je jeden deň povedaný dvakrát.
-  let dni: readonly Miesto[] = najdene.filter(jeDatum)
-  // „Každý deň do piatku“: koniec opakovania aplikácia nepozná, preto ho nechá v názve a nič si nedomyslí.
-  if (opakovanie.length > 0) dni = dni.filter((n) => !n.koniec)
-  dni = obdobie(dni)
-  const [tyzden, vDen] = [dni.find((n) => n.posun?.[1] === 'W'), dni.find((n) => n.den !== undefined)]
-  let datum: readonly Moznost<Datum>[]
-  if (tyzden && vDen && dni.length === 2) {
-    const d = oDni(dnes, tyzden.posun![0] * 7)
-    datum = [{ hodnota: datumZ(oDni(d, vDen.den! - denTyzdna(d))), useky: [...usek(tyzden), ...usek(vDen)] }]
-  } else {
-    const presne = dni.filter((n) => n.den === undefined).flatMap((n) => dniNalezu(n, dnes))
-    // Keď „v pondelok 29. 12.“ nesedí, rozhodne človek; z názvu však idú preč obe slová.
-    const spolu = dni.length === 2 && (dni[0]!.den === undefined) !== (dni[1]!.den === undefined) && /^\s*$/.test(holy.slice(dni[0]!.po, dni[1]!.od))
-    // „V pondelok a v stredu cvičiť“: bez jedného z dní by názov klamal, preto ostane celý.
-    const vymenovane = dni.some((n, i) => i > 0 && !spolu && /^[\s,]*(?:a|i|and|und|и|&)?[\s,]*$/.test(holy.slice(dni[i - 1]!.po, n.od)))
-    datum = spoj(dni.flatMap((n) => {
-      const zhodny = n.den === undefined ? undefined : presne.find((d) => denTyzdna(d) === n.den)
-      return (zhodny ? [zhodny] : dniNalezu(n, dnes)).map((d) => ({ hodnota: datumZ(d), useky: spolu ? dni.flatMap(usek) : vymenovane ? [] : usek(n) }))
-    }))
-  }
-
   // Hodiny.
   const casti = najdene.filter((n) => n.cast !== undefined)
   const cast = casti.length === 1 ? casti[0] : undefined
-  const useky = casti.filter(lenCast).flatMap(usek)
-  const casove = obdobie(najdene.filter((n) => n.cas))
-  let cas = spoj(casove.flatMap((n) => hodiny(n.cas!, cast?.cast).map((hodnota) => ({ hodnota, useky: [...usek(n), ...(cast ? useky : [])] }))))
-  if (casove.length === 0) cas = spoj(casti.flatMap((n) => (CASY[n.cast!] ? [{ hodnota: CASY[n.cast!]!, useky: lenCast(n) ? usek(n) : [] }] : [])))
+  const casove = obdobie(najdene.filter((n) => n.cas))[0]
+  const sCasom = casti.find((n) => CASY[n.cast!])
+  let cas: Moznost<CasDna> | undefined
+  if (casove) cas = { hodnota: hodinaNalezu(casove.cas!, cast?.cast), useky: [...usek(casove), ...(cast ? casti.filter(lenCast).flatMap(usek) : [])] }
+  else if (sCasom) cas = { hodnota: CASY[sCasom.cast!]!, useky: lenCast(sCasom) ? usek(sCasom) : [] }
 
-  // „O dve hodiny“ určuje deň aj čas.
-  const oMinuty = najdene.filter((n) => n.minut !== undefined)
-  if (oMinuty.length > 0) {
-    const kedy = oMinuty.map((n) => ({ d: new Date(teraz.getTime() + n.minut! * 60_000), useky: usek(n) }))
-    datum = spoj([...datum, ...kedy.map(({ d, useky }) => ({ hodnota: datumZ(d), useky }))])
-    cas = spoj([...cas, ...kedy.map(({ d, useky }) => ({ hodnota: casZ(d.getHours(), d.getMinutes()), useky }))])
+  // Dni. „O dva týždne v pondelok“ je pondelok toho týždňa; „pondelok 28. 12.“ je jeden deň povedaný dvakrát.
+  const den = (n: Miesto) => denNalezu(n, dnes, cas !== undefined && cas.hodnota <= casZ(teraz.getHours(), teraz.getMinutes()))
+  let dni: readonly Miesto[] = najdene.filter(jeDatum)
+  // „Každý deň do piatku“: koniec opakovania aplikácia nepozná, preto ho nechá v názve a nič si nedomyslí.
+  if (opakovanie) dni = dni.filter((n) => !n.koniec)
+  dni = obdobie(dni)
+  const [tyzden, vDen] = [dni.find((n) => n.posun?.[1] === 'W'), dni.find((n) => n.den !== undefined)]
+  let datum: Moznost<Datum> | undefined
+  if (tyzden && vDen && dni.length === 2) {
+    const d = oDni(dnes, tyzden.posun![0] * 7)
+    datum = { hodnota: datumZ(oDni(d, vDen.den! - denTyzdna(d))), useky: [...usek(tyzden), ...usek(vDen)] }
+  } else {
+    // Deň v týždni a dátum vedľa seba hovoria o tom istom; keby nesedeli, platí dátum.
+    const spolu = dni.length === 2 && (dni[0]!.den === undefined) !== (dni[1]!.den === undefined) && /^\s*$/.test(holy.slice(dni[0]!.po, dni[1]!.od))
+    // „V pondelok a v stredu cvičiť“: bez jedného z dní by názov klamal, preto ostane celý.
+    const vymenovane = dni.some((n, i) => i > 0 && !spolu && /^[\s,]*(?:a|i|and|und|и|&)?[\s,]*$/.test(holy.slice(dni[i - 1]!.po, n.od)))
+    const prvy = (spolu && dni.find((n) => n.den === undefined)) || dni.find((n) => den(n))
+    const d = prvy && den(prvy)
+    if (d) datum = { hodnota: datumZ(d), useky: spolu ? dni.flatMap(usek) : vymenovane ? [] : usek(prvy) }
   }
 
-  // V stredu poobede znamená „v stredu 9:00“ už len ďalšiu stredu.
-  if (datum.length > 1 && cas.length === 1) {
-    const buduce = datum.filter((d) => d.hodnota !== datumZ(dnes) || cas[0]!.hodnota > casZ(teraz.getHours(), teraz.getMinutes()))
-    if (buduce.length > 0) datum = buduce
+  // „O dve hodiny“ určuje deň aj čas.
+  const oMinuty = najdene.find((n) => n.minut !== undefined)
+  if (oMinuty) {
+    const [d, useky] = [new Date(teraz.getTime() + oMinuty.minut! * 60_000), usek(oMinuty)]
+    datum ??= { hodnota: datumZ(d), useky }
+    cas ??= { hodnota: casZ(d.getHours(), d.getMinutes()), useky }
   }
   return { datum, cas, opakovanie }
 }

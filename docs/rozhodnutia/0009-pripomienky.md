@@ -66,15 +66,34 @@ Najhorší deň všetkých naraz by rozpočet minul, preto ho stráži denný po
 
 ### B3. Android
 
-- Plán (čas, text alebo len „Máš pripomienku“) sa uloží v telefóne zašifrovaný ako úschova; zvoní bez internetu aj bez spusteného WebView (U8). Prijímače na reštart, aktualizáciu aplikácie a zmenu času.
-- `USE_EXACT_ALARM` (mimo Google Play sa udelí samo) a `setExactAndAllowWhileIdle`; keď presný budík nejde, nepresný a veta „môže meškať“. Povolenie na upozornenia (`POST_NOTIFICATIONS`) sa pýta pri prvej pripomienke, odmietnutie sa rešpektuje a povie sa, čo to znamená.
-- V rovnakom čase jeden budík. „Zmeškané“ po zapnutí telefónu.
-- Niektorí výrobcovia budíky úsporou rušia, preto aplikácia píše „nemusí prísť“ a ukáže krátky návod pre daný telefón.
-- **Čo ešte nevie:** pripomienku zapísanú na inom zariadení oznámi, až keď sa na ňom aplikácia otvorí. Ďalší krok (B4, po skúsenosti s B1): telefón si štyrikrát denne sám vyzdvihne balíky, ktoré preňho pripravilo iné moje zariadenie, tou istou správou `budiky` bez adresy. Aplikácia to dovtedy pri pripomienke povie.
+Hotové 23. 12. 2026, overené v emulátore s Androidom 15. Na skutočných telefónoch zatiaľ nie (B6).
+
+- **Plán je v telefóne.** Po každej zmene dostane natívna časť celý nový plán naraz: čas, text alebo len „Máš pripomienku“, čo sa má otvoriť, tiché hodiny a slová v jazyku aplikácie. Uloží ho zašifrovaný ako kľúče účtu, ale vlastným kľúčom, aby sa jeho chyba účtu nedotkla. Zvoní bez internetu aj bez bežiacej aplikácie (U8). Po odhlásení a zmazaní všetkého zmizne.
+- **Budík je v systéme vždy jeden,** najbližší; keď zazvoní, nastaví sa ďalší. `USE_EXACT_ALARM` (mimo Google Play sa udelí samo) a `setExactAndAllowWhileIdle`; keď presný budík nejde, nepresný a veta „môže meškať“. Po reštarte, aktualizácii, zmene hodín, pásma alebo povolenia sa určí znova.
+- **Povolenie** sa pýta až ťuknutím na „Zapnúť upozornenia“ pri prvej pripomienke, a len raz. Kto odmietol, dostane jednu vetu a tlačidlo do nastavení telefónu.
+- **Odložiť o hodinu** ide priamo z upozornenia. Telefón si to pamätá sám a jadro sa to dozvie pri otvorení, skôr než odovzdá nový plán.
+- **Čo ešte nevie:** pripomienku zapísanú na inom zariadení oznámi, až keď sa na ňom aplikácia otvorí; veta o tom je v Nastaveniach. Ďalší krok (B4, po skúsenosti s B1): telefón si štyrikrát denne sám vyzdvihne balíky, ktoré preňho pripravilo iné moje zariadenie, tou istou správou `budiky` bez adresy.
+
+| Vec | Rozhodnutie |
+| --- | --- |
+| dosah | 30 dní a najviac 150 upozornení; potom výzva „Otvor Poznámkovník“ (lieky trikrát denne vystačia celý mesiac) |
+| otvorená aplikácia | upozorňuje pruhom ona a telefón mlčí; čo pruh nestihol, kým človek písal, ukáže telefón pár sekúnd po odchode z aplikácie |
+| zmeškané | čo mešká viac než desať minút, príde v jednom súhrne; po reštarte v tichých hodinách až po nich. Jediná zmeškaná príde sama. |
+| viac vecí v tej istej minúte | samostatné upozornenia, ale zazvoní len prvé |
+| odozva | ťuknutie aj odsunutie; telefón potom sám zruší opakovania o 15 minút a o hodinu a pri termíne to po troch dňoch |
+| odloženie | na celú minútu; keď by hodina skončila v tichých hodinách, tlačidlo sa neponúkne. Odložené má len názov, lebo „dnes“ by o hodinu nemuselo platiť. |
+| jazyk a zápis času | „Dnes 17:00“ aj „Dnes 5:00 PM“ skladá aplikácia tou istou funkciou ako inde, telefón text len ukáže. Po zmene jazyka alebo zápisu času dostane nové texty najneskôr pri odchode z aplikácie. Malý čas v hlavičke upozornenia píše Android podľa nastavenia telefónu, ten meniť nevieme. |
+| zhasnutie | vybavená, odložená alebo zmazaná vec zmizne aj z telefónu, len čo sa o tom aplikácia dozvie; súhrn a výzva po otvorení aplikácie |
+| uzamknutá obrazovka | kto v telefóne skrýva citlivý obsah, vidí len „Pripomienky“; kto v aplikácii zapol „Neukazovať, o čo ide“, toho text sa do telefónu ani neuloží |
+| obmedzená práca na pozadí | aplikácia to vie zistiť a povie to; plán odovzdá aj tak |
+| vynútené zastavenie | Android budíky zruší a vráti ich až otvorenie aplikácie; povie to návod |
+| po zapnutí telefónu | upozornenia prídu až po prvom odomknutí, dovtedy sú údaje zamknuté aj pre nás. Úložisko bez zámku sa preto nepoužije. |
+| iné časové pásmo | pripomienka s časom zvoní správne hneď; celodenné veci a tiché hodiny podľa nového pásma až po otvorení aplikácie |
+| návod podľa výrobcu | cesty v nastaveniach sa bez telefónov overiť nedali, preto v ňom nie sú. Tlačidlo otvorí priamo stránku aplikácie, kde batéria je; navyše je len veta o uspávaných aplikáciách na telefónoch Samsung. |
 
 ### B5. Čo sa kto dozvie (do zásad súkromia, U10)
 
-Server: „kedy v najbližších 30 dňoch má ktoré zariadenie dostať upozornenie, koľko ich je a adresu, na ktorú ho poslať. Čo v ňom je, nevidí.“ Google, Apple, Mozilla alebo Microsoft, podľa prehliadača: že z Poznámkovníka prišlo upozornenie a kedy. Obsah nevidia.
+Server: „kedy v najbližších 30 dňoch má ktoré zariadenie dostať upozornenie, koľko ich je a adresu, na ktorú ho poslať. Čo v ňom je, nevidí.“ Google, Apple, Mozilla alebo Microsoft, podľa prehliadača: že z Poznámkovníka prišlo upozornenie a kedy. Obsah nevidia. Pri Androide (B3) sa o pripomienkach nedozvie nikto, zvoní sám telefón.
 
 Vety pre stránku Súkromie sú hotové, **na stránku sa dajú až pri zapnutí** (dovtedy by sľubovali niečo, čo nie je):
 
@@ -118,7 +137,7 @@ Vlastná doména musí byť rozhodnutá skôr, než upozornenia dostane rodina: 
 1. **Lišta.** S ďalšími modulmi by sa na telefón nezmestila. Ukáže najviac štyri časti a **Viac**. Predvolene Poznámky, Nákupy, Pripomienky, Rodina; vo Viac je všetko ostatné vrátane Nastavení. Poradie si človek mení v Nastaveniach, platí pre zariadenie. Na počítači ostáva bočný panel so všetkým.
 2. **Modul sa dá vypnúť** (`nastavModul`). Vypnutý nezmizne z údajov, len z lišty, a neupozorňuje.
 3. **Jedna obrazovka Pripomienky**, dve časti: *Pripomienky* (Zmeškané, Dnes, Zajtra, Neskôr) a *Termíny* (Do 30 dní, Neskôr). Vybavené sú pod čiarou.
-4. **Zápis jedným riadkom:** „zajtra 7:00 zobrať kostým“, „každý prvý pondelok 18:00 krúžok“. Rozpozná sa v piatich jazykoch v zariadení, nikam sa neposiela. Čo sa rozpoznalo, ukáže sa ako štítky, ktoré sa dajú ťuknutím zmeniť; nikdy sa neuloží niečo, čo človek nevidel.
+4. **Zápis jedným riadkom:** „zajtra 7:00 zobrať kostým“, „každý prvý pondelok 18:00 krúžok“. Rozpozná sa v piatich jazykoch v zariadení, nikam sa neposiela. Čo sa rozpoznalo, ukáže sa ako štítky, ktoré sa dajú ťuknutím zmeniť; nikdy sa neuloží niečo, čo človek nevidel. **Na nič sa nepýta** (vlastník 23. 12. 2026): „17:00“ aj „5:00“ platí presne, pri „o piatej“ bez minút sa hodiny 1 až 6 berú ako poobede, „v stredu“ povedané v stredu je dnes, „budúci piatok“ je v ďalšom týždni, „každý druhý pondelok“ raz za dva týždne. Zápis času sa volí v Nastaveniach: 17:00 (predvolene) alebo 5:00 PM.
 5. **Komu:** ten, komu to patrí, vidí „Beriem“ a „Hotovo“; kto pridelil, vidí, či to druhý videl.
 6. Pripomienka sa dá pridať aj z poznámky a zo zoznamu a otvorí ich.
 

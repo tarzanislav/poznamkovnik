@@ -76,6 +76,8 @@ const OVER_ZALOHU_PO = 7 * DEN
 const ZAZNELO = 'zaznelo'
 /** Kľúč v `miestne`: čo o upozorneniach do zavretej aplikácie potvrdil server (0009 B1). */
 const DORUCOVANIE = 'dorucovanie'
+/** Kľúč v `miestne`: vypol človek na tomto telefóne upozornenia do zavretej aplikácie? */
+const TELEFON_VYPNUTY = 'telefon-vypnuty'
 
 /** Priestor, jeho synchronizácia a pri rodine aj členovia. */
 interface Zlozka {
@@ -149,7 +151,7 @@ export class JadroImpl implements Jadro {
       spinavy: (r, ucely) => {
         const triedy = [...ucely].map((ucel) => trieda(r.druh, ucel))
         this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, triedy.includes('hned') ? 'hned' : triedy.includes('nakup') ? 'nakup' : 'pokojne')
-        if (r.druh === 'pripomienky' || r.druh === 'terminy' || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.dorucovanie.mojaZmena()
+        if (r.druh === 'pripomienky' || r.druh === 'terminy' || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
         this.#prepocitajStav()
       },
       neulozene: (r) => {
@@ -189,6 +191,13 @@ export class JadroImpl implements Jadro {
         nacitaj: () => v.db.citaj(['miestne'], (t) => t.daj('miestne', DORUCOVANIE)),
         uloz: (stav) => v.db.zapis(['miestne'], (t) => t.uloz('miestne', stav, DORUCOVANIE)),
       },
+      ...(v.p.telefon === undefined ? {} : {
+        telefon: {
+          telefon: v.p.telefon,
+          nacitajVypnute: async () => (await v.db.citaj(['miestne'], (t) => t.daj('miestne', TELEFON_VYPNUTY))) === true,
+          ulozVypnute: (vypnute) => v.db.zapis(['miestne'], (t) => t.uloz('miestne', vypnute, TELEFON_VYPNUTY)),
+        },
+      }),
     })
     this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena, jeAutor })
   }
@@ -423,8 +432,8 @@ export class JadroImpl implements Jadro {
         },
         podozrenie: (dovod) => this.#udalost({ druh: 'podozrivy_server', dovod }),
         neulozenych: (okruh) => this.spravca.neulozenych(id, okruh),
-        budikyMam: (m) => this.upozornenia.dorucovanie.budikyMam(m),
-        chybaBudikov: (kod, skusPo) => this.upozornenia.dorucovanie.chyba(kod, skusPo),
+        budikyMam: (m) => this.upozornenia.server.budikyMam(m),
+        chybaBudikov: (kod, skusPo) => this.upozornenia.server.chyba(kod, skusPo),
         predzvesti: (p) => predzvesti.prijmi(p),
         ulozKluce: (r) => this.#ulozKluce(r),
         zmenaClenstva: (r, nove) => this.#zmenaClenstva(r, nove),
@@ -485,7 +494,7 @@ export class JadroImpl implements Jadro {
   }
 
   #prepocitajZariadenia(): void {
-    this.upozornenia.dorucovanie.prehodnot()
+    this.upozornenia.server.prehodnot()
     this.#zariadenia.nastav(
       this.#udaje.zariadenia().map((z): Zariadenie => {
         const s = this.#zServera.get(z.id)
@@ -978,7 +987,7 @@ export class JadroImpl implements Jadro {
 
   async #zmazVsetko(u: UdalostJadra | undefined): Promise<void> {
     this.odkazy.vypni()
-    await this.upozornenia.dorucovanie.odhlasPrehliadac()
+    await this.upozornenia.odhlas()
     for (const x of this.#zlozky.values()) await x.sync.vypni()
     await this.spravca.vyprazdni().catch(() => {})
     for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.spravca.zabudni(r.priestor, r.dok)
@@ -1013,7 +1022,7 @@ export class JadroImpl implements Jadro {
         this.#navraty++
         for (const x of this.#zlozky.values()) x.sync.teraz()
         this.odkazy.teraz()
-        this.upozornenia.dorucovanie.over()
+        this.upozornenia.server.over()
       },
       odosli: () => {
         for (const x of this.#zlozky.values()) x.sync.hned()
@@ -1054,7 +1063,7 @@ export class JadroImpl implements Jadro {
           x.sync.hned()
           return x.sync.pokoj()
         })
-        await Promise.race([Promise.all([...vsetky, this.upozornenia.dorucovanie.predPozadim()]), new Promise((s) => setTimeout(s, 3000))])
+        await Promise.race([Promise.all([...vsetky, this.upozornenia.predPozadim()]), new Promise((s) => setTimeout(s, 3000))])
         // Človek sa mohol vrátiť, kým sa odosielalo; vtedy sa už nezaspáva. Neskorší návrat uspatie zruší.
         if (navraty === this.#navraty) {
           clearTimeout(this.#uspatie)
@@ -1153,7 +1162,7 @@ export class JadroImpl implements Jadro {
   #ohlasSpojenieDorucovaniu(): void {
     const s = this.#sukromny?.sync
     const zive = [...this.#zlozky.values()].filter((x) => !x.sync.ukoncena)
-    this.upozornenia.dorucovanie.spojenie({ pripojene: s?.pripojena === true, sukromny: s?.cerstvost.aktualne === true, vsetky: zive.every((x) => x.sync.cerstvost.aktualne) })
+    this.upozornenia.server.spojenie({ pripojene: s?.pripojena === true, sukromny: s?.cerstvost.aktualne === true, vsetky: zive.every((x) => x.sync.cerstvost.aktualne) })
   }
 
   /** Strop nových spojení jedného zariadenia s jedným priestorom (0002 §9). */
@@ -1205,7 +1214,7 @@ export class JadroImpl implements Jadro {
     if (this.#zatvorene) return
     if (typeof window !== 'undefined') window.removeEventListener('online', this.#online)
     this.odkazy.vypni()
-    this.upozornenia.dorucovanie.zatvor()
+    this.upozornenia.zatvor()
     clearTimeout(this.#uloz)
     try {
       await this.#v.parovanie.zrusVsetko()
@@ -1250,7 +1259,7 @@ export class JadroImpl implements Jadro {
 
   /** Po pripojení k inému účtu: toto jadro končí, obal otvorí nové. */
   async ukonciPoZmeneUctu(): Promise<void> {
-    await this.upozornenia.dorucovanie.odhlasPrehliadac()
+    await this.upozornenia.odhlas()
     await this.zatvor()
     this.#udalost({ druh: 'ucet_zmeneny' })
   }

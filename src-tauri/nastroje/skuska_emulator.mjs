@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { skuskaPripomienok, TAJNE_NAZVY } from './skuska_pripomienok.mjs'
 import { cisloVerzie as cisloZVerzie } from '../../scripts/vydanie-android.mjs'
 
 const [apk, snimky, novaApk, cudziaApk] = process.argv.slice(2)
@@ -107,6 +108,13 @@ async function tukni(texty) {
     shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
   }, 40)
 }
+/** Ťukne na tlačidlo v aplikácii. */
+const klikni = (text) => skusaj(() => s.vyhodnot(`(() => {
+  const t = [...document.querySelectorAll('button')].find((b) => /${text}/.test(b.textContent.trim()) && b.checkVisibility())
+  if (!t) throw new Error(${JSON.stringify(`na obrazovke nie je tlačidlo ${text}`)})
+  t.click()
+  return true
+})()`), 30)
 const spusti = (...navyse) => adb('shell', 'am', 'start', '-W', '-n', OKNO, ...navyse)
 
 // ── prvé spustenie ──
@@ -150,7 +158,7 @@ await s.vyhodnot(`new Promise((h, z) => { const o = indexedDB.open('skuska-obalu
   o.onsuccess = () => { const t = o.result.transaction('x', 'readwrite'); t.objectStore('x').put('drzi', 1); t.oncomplete = () => h(true) }; o.onerror = z })`)
 
 // ── povolené je len to, čo má byť ──
-for (const prikaz of ['plugin:app|app_hide', 'plugin:event|emit', 'plugin:webview|webview_close', 'plugin:obal|nic']) {
+for (const prikaz of ['plugin:app|app_hide', 'plugin:event|emit', 'plugin:webview|webview_close', 'plugin:obal|nic', 'plugin:obal|request_permissions']) {
   over('kod' in (await s.volaj(prikaz)), `odmietnuté ${prikaz}`)
 }
 const info = (await s.volaj('plugin:obal|informacie')).ok
@@ -236,6 +244,21 @@ over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.baj
 over((await s.vyhodnot(`new Promise((h) => { const o = indexedDB.open('skuska-obalu', 1)
   o.onsuccess = () => { const p = o.result.transaction('x').objectStore('x').get(1); p.onsuccess = () => h(p.result) } })`)) === 'drzi', 'IndexedDB prežila reštart')
 
+// ── zdieľanie do aplikácie, ktorú medzitým zavrel systém ──
+// `am kill` ju zavrie tak ako systém, keď potrebuje pamäť: ostáva medzi poslednými aplikáciami a zámer príde inou cestou
+// než po `am force-stop`. Text je iný než vyššie, lebo ten môže byť ešte rozpísaný.
+const PO_ZAVRETI = 'Kúpiť-chlieb-po-zavretí'
+s.zavri()
+shell('input keyevent 3')
+await pockaj(3000)
+shell(`am kill ${ID}`)
+over(await skusaj(async () => { if (shell(`pidof ${ID} || true`).trim()) throw new Error('ešte beží') }, 15).then(() => true, () => false), 'systém zavrel aplikáciu na pozadí')
+spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', PO_ZAVRETI)
+s = await pripoj()
+const vPoli = () => s.vyhodnot(`[...document.querySelectorAll('textarea')].map((p) => p.value).find((x) => x.includes(${JSON.stringify(PO_ZAVRETI)})) ?? ''`)
+over(await skusaj(async () => { if (!(await vPoli())) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel aj do nej')
+over((await vPoli()).split(PO_ZAVRETI).length === 2, 'a je v nej raz')
+
 // ── poškodená úschova nesmie vyzerať ako prázdna ──
 const subor = 'no_backup/uschova/skuska.bin'
 over(!adb('exec-out', 'run-as', ID, 'cat', subor).includes('Tajne-udaje'), 'súbor úschovy je zašifrovaný')
@@ -243,6 +266,11 @@ shell(`run-as ${ID} sh -c 'printf X >> ${subor}'`)
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).kod === 'uschova_poskodena', 'poškodený súbor ohlási chybu')
 over('ok' in (await s.volaj('plugin:obal|uschova_zmaz', { nazov: 'skuska' })), 'úschova zmazala')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === undefined, 'po zmazaní je prázdno')
+s.zavri()
+
+// ── pripomienky pri zavretej aplikácii ──
+const pripomienky = await skuskaPripomienok({ adb, shell, over, skusaj, pockaj, pripoj: async () => (s = await pripoj()), spusti, tukni, snimka, maUcet, klikni, okno, naseOkno }, s)
+s = pripomienky.s
 s.zavri()
 
 // ── aktualizácia ──
@@ -298,12 +326,6 @@ const data = await zistene()
 over(data?.merane === true, `bez Wi-Fi je pripojenie merané ${JSON.stringify(data)}`)
 
 // ── nová verzia tak, ako ju zažije človek: cez obrazovku a mobilné dáta ──
-const klikni = (text) => skusaj(() => s.vyhodnot(`(() => {
-  const t = [...document.querySelectorAll('button')].find((b) => /${text}/.test(b.textContent.trim()) && b.checkVisibility())
-  if (!t) throw new Error(${JSON.stringify(`na obrazovke nie je tlačidlo ${text}`)})
-  t.click()
-  return true
-})()`), 30)
 const obrazovka = () => s.vyhodnot(`({ zmrazena: document.getElementById('app').inert, percenta: document.querySelector('.toast .podiel')?.textContent,
   oznamy: [...document.querySelectorAll('.toast')].map((t) => t.innerText.replace(/\\s+/g, ' ').trim()) })`)
 const oknoInstalacie = () => skusaj(async () => { zavriCudzie(); if (!/packageinstaller/i.test(okno())) throw new Error(`navrchu je ${okno()}`) }, 40).then(() => true, () => false)
@@ -402,6 +424,8 @@ const potvrd = async () => {
 }
 over((await potvrd()) === NOVA, `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
 s.zavri()
+// Aktualizácia budíky zruší; obnoviť sa majú samé, skôr než človek aplikáciu otvorí.
+await pripomienky.jedenBudik(pripomienky.zaHodinu, 'po aktualizácii bez otvorenia aplikácie')
 // Skutočná poznámka z predošlej verzie je v novej na svojom mieste.
 spusti()
 s = await pripoj()
@@ -426,8 +450,22 @@ for (let i = 0; i < OPAKOVANI; i++) {
 over(uspesnych === OPAKOVANI, `opakovaná aktualizácia prešla ${uspesnych} z ${OPAKOVANI}`)
 console.log(`            popis obrazovky sa nevytvoril ${bezPopisu}-krát (kedysi sa vtedy ťuklo podľa predošlého okna)`)
 
-const zaznam = adb('logcat', '-d')
+// ── zmazanie plánu ── (že si ho jadro pri odhlásení a zmazaní všetkého vypýta, skúša R47)
+spusti()
+s = await pripoj()
+await maUcet()
+// Aplikácia po otvorení odovzdá vlastný plán; zmazať treba až ten.
+await pockaj(8000)
+await pripomienky.jedenBudik(undefined, 'pred zmazaním')
+over('ok' in (await s.volaj('plugin:obal|budiky_zmaz')), 'plán sa zmazal')
+await pripomienky.ziadnyBudik('po zmazaní niet budíka')
+const zvysok = [JSON.stringify(pripomienky.oznamenia()), shell(`run-as ${ID} sh -c 'ls ${pripomienky.SUBOR} 2>/dev/null; true'`).trim()]
+over(zvysok[0] === '[]' && zvysok[1] === '', `ani upozornenia, ani súboru ${zvysok}`)
+s.zavri()
+
+const zaznam = pripomienky.zaznam + adb('logcat', '-d')
 writeFileSync(join(snimky, 'logcat.txt'), zaznam.split('\n').filter((r) => /poznamkovnik|Tauri|chromium|AndroidRuntime/i.test(r)).join('\n'))
+over(!TAJNE_NAZVY.some((n) => zaznam.includes(n)), 'názov pripomienky nie je v záznamoch telefónu')
 over(!zaznam.includes(TAJNE.slice(0, 20)) && !zaznam.includes('Tajne-udaje'), 'tajomstvo nie je v záznamoch telefónu')
 // Emulátor občas zhodí vlastnú súčasť systému. Tú len vypíšeme, chybou je pád Poznámkovníka.
 const pady = zaznam.split(/(?=^.*FATAL EXCEPTION)/m).slice(1).map((p) => p.split('\n').slice(0, 14).join('\n'))

@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A9; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R47; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -198,6 +198,10 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R41 | **Náhodná séria** dvoch zariadení: 60 krokov zápisov, úprav, vybavení, mazaní, výpadkov, odchodov do pozadia a zabití. Celok: `SEMIENOK=60 pnpm exec vitest run packages/jadro/test/dorucovanie.test.ts -t R41`. | Zoznam na serveri pre obe zariadenia vždy skončí zhodný s plánom, aj po otvorení každého balíka jeho prehliadačom. | 0009 U9 | hotovy |
 | R42 | **Odber a kto nahráva:** odber zrušený prehliadačom, službou, odpojenie zariadenia; dve otvorené zariadenia, dve verzie s rôznymi Id, celý večer zapisovania. | Nová adresa, nový kľúč a celý zoznam znova; odpojenému sa nechystá nič; jedna zmena je jedna správa a nikto neprepisuje dookola; denný počet zmien sa neminie. | 0009 U3, U9 | hotovy |
 | R43 | **Pomocný skript:** dva rovnaké balíky, neskorý, nečitateľný, tvar iPhonu; zapamätané pri reštarte aj aktualizácii skriptu; ťuknutie s otvorenou aplikáciou, bez nej a s cudzou adresou; výmena odberu. | Každý balík je vidieť, druhý raz bez zvuku; čo zaznelo, sa ohlási raz; ťuknutie otvorí pripomienku, cudziu adresu nikdy; po výmene odberu výzva. | 0009 U1, U9 | hotovy |
+| R44 | **Plán do telefónu s Androidom:** pripomienky, termín, dve veci v tichých hodinách, lieky trikrát denne, 300 upozornení za mesiac, vec o 200 dní; to isté so skrytým textom. | Čas, text a kam otvoriť; najviac 150 upozornení na 30 dní; posledná je výzva otvoriť aplikáciu, len keď po pláne ešte niečo nasleduje. Pri skrytom texte v pláne názov nikde nie je. | U8 | hotovy |
+| R45 | **Odozva bez aplikácie:** 200 náhodných plánov, na jedno upozornenie človek reaguje v telefóne; ukázané upozornenie na vec, ktorá je vybavená, odložená, presunutá, zmazaná alebo pridelená inému. | Telefón zruší presne tie opakovania, ktoré by zrušilo jadro; neplatné upozornenie zhasne. | | hotovy |
+| R46 | **Povolenie a zmeny:** odmietnuté povolenie, povolené v nastaveniach telefónu, obmedzená práca na pozadí, vypnuté v aplikácii a reštart; vybavenie, vypnutý modul, zápis tesne pred zamknutím telefónu. | Pýta sa raz a len ťuknutím; stav pri veci je pravdivý; bez povolenia telefón nedostane nič; každá zmena vymení celý plán, nezmenený sa neposiela. | U1 | hotovy |
+| R47 | **Čo sa stalo so zavretou aplikáciou:** upozornenia zazneli, na jedno človek ťukol, tri odložil (jedno odloženie uplynulo, jednu vec medzitým vybavil počítač); potom sa aplikácia otvorí. Zmazanie účtu. | Nič nezaznie druhý raz; platné odloženie sa prenesie aj na počítač; po zmazaní v telefóne neostane plán ani upozornenie. | | hotovy |
 
 ## V – Server
 

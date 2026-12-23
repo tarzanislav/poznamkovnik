@@ -28,7 +28,7 @@
   import Predzvesti from '../../kostra/Predzvesti.svelte'
   import { preZoznam } from '../../lib/predzvest'
   import Cerstvost from './Cerstvost.svelte'
-  import { poradieOddeleni, spojDvojnikov, zorad, zoznamAkoText } from './logika'
+  import { poradieOddeleni, zorad, zoznamAkoText } from './logika'
   import OknoPoradia from './OknoPoradia.svelte'
   import OknoVeci from './OknoVeci.svelte'
   import OknoZoznamu from './OknoZoznamu.svelte'
@@ -36,6 +36,7 @@
   import { naucSaKupene, predvolenyZoznam, pridajNaZoznam } from './pridanie'
   import type { Oddelenie } from './slovnik'
   import Vec from './Vec.svelte'
+  import { nazovZoznamu, spojDvojnikov, zoradZoznamy } from './veci'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -47,12 +48,7 @@
   const obchody = sledujVsetky<Obchod>(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.obchody.vsetky))
   const nastavenia = sleduj(() => jadro().nastavenia.ucet)
 
-  const zoznamy = $derived.by(() => {
-    const predvolene = new Set((priestory.hodnota ?? []).map((p) => p.zoznamy.predvoleny.hodnota()))
-    const idRodiny = rodina.hodnota?.info.hodnota().id
-    const vaha = (z: Zoznam) => (predvolene.has(z.id) ? 0 : 2) + (z.priestor === idRodiny || !idRodiny ? 0 : 1)
-    return [...hlavicky.hodnota].sort((a, b) => vaha(a) - vaha(b) || a.vytvorene - b.vytvorene)
-  })
+  const zoznamy = $derived(zoradZoznamy(hlavicky.hodnota, priestory.hodnota ?? [], rodina.hodnota))
   const vybrany = $derived.by(() => {
     void nastavenia.hodnota
     // Kým nie sú načítané zoznamy zo všetkých priestorov, nevyberá sa. Inak by na chvíľu naskočil môj
@@ -69,8 +65,7 @@
   const spolocny = $derived(priestor !== undefined && priestor === rodina.hodnota)
   const vObchode = $derived(casti[1] === 'obchod')
 
-  /** Predvolený zoznam nemá uložený názov; v rodine sa môj a spoločný musia dať rozoznať. */
-  const nazov = (z: Zoznam) => z.nazov || (rodina.hodnota && z.priestor !== rodina.hodnota.info.hodnota().id ? txt().nakupy.mojNazov : txt().nakupy.predvolenyNazov)
+  const nazov = (z: Zoznam) => nazovZoznamu(z, rodina.hodnota, txt())
 
   /** Práve odškrtnutá vec chvíľu ostane na mieste, aby bolo vidno fajku a dal sa opraviť preklik. */
   const drzane = new SvelteMap<string, ReturnType<typeof setTimeout>>()

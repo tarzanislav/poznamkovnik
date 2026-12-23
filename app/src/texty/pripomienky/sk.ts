@@ -22,10 +22,6 @@ export const sk = {
     prikladPripomienky: 'zajtra 7:00 zobrať kostým',
     prikladTerminu: 'STK 15. 3. 2027',
     kedy: 'Kedy?',
-    ktoryDen: 'Ktorý deň?',
-    ktoryCas: 'O koľkej?',
-    akoCasto: 'Ako často?',
-    vyber: 'Ťukni na to, čo platí.',
     chybaNazov: 'Napíš ešte, čo treba pripomenúť.',
     uzBolo: 'Tento čas už bol. Zmeň ho.',
     zmenit: (co: string) => `Zmeniť: ${co}`,
@@ -156,6 +152,9 @@ export const sk = {
     nepodariloSa: 'Upozornenia sa nepodarilo zapnúť. Skús to znova, keď bude internet.',
     pride: 'Príde, aj keď je aplikácia zavretá.',
     posielaSa: 'Nechaj aplikáciu chvíľu otvorenú, kým sa upozornenie pripraví.',
+    /** Android: budík je v telefóne. Nesľubovať viac, telefón ho môže zrušiť. */
+    vTelefone: 'Telefón sa ozve, aj keď je aplikácia zavretá. Niekedy však nemusí, keď šetrí batériu.',
+    vTelefoneNepresne: 'Telefón sa ozve, aj keď je aplikácia zavretá, ale môže meškať. Keď šetrí batériu, nemusí sa ozvať vôbec.',
     neskor: 'Príde, ak aplikáciu dovtedy aspoň raz otvoríš. Včas ti to pripomenieme.',
     lenOtvorena: 'Príde, len keď je aplikácia otvorená.',
     preco: {
@@ -169,9 +168,22 @@ export const sk = {
       sluzba: 'Prehliadač upozornenia opakovane odmietol. Skúsime to znova pri každom otvorení.',
       vela: 'Na ten deň je upozornení priveľa.',
       dnes_dost: 'Dnes už bolo zmien priveľa. Zajtra aplikáciu otvor a upozornenie sa pripraví.',
+      telefon_odmietnute: 'Upozornenia z Poznámkovníka sú v telefóne vypnuté. Zapneš ich v jeho nastaveniach.',
+      telefon_obmedzene: 'Telefón nedovolí Poznámkovníku pracovať na pozadí. Zmeníš to v jeho nastaveniach.',
     },
     /** Pri „Komu“, keď vec patrí niekomu inému alebo všetkým. */
     inemu: 'Kto má Poznámkovník zavretý, dozvie sa o tom, až keď ho otvorí.',
+    nastaveniaTelefonu: 'Otvoriť nastavenia telefónu',
+    ineZariadenie: 'Pripomienku zapísanú na inom zariadení telefón oznámi, až keď na ňom Poznámkovník otvoríš.',
+    /** Návod pre telefóny, ktoré budíky rušia. Len to, čo platí všade; mená položiek má každý výrobca iné. */
+    navod: {
+      nadpis: 'Keď upozornenia nechodia',
+      uvod: 'Niektoré telefóny šetria batériu tak, že zavretým aplikáciám zrušia budíky. Poznámkovník to sám nezmení, ty áno.',
+      bateria: 'Ťukni na „Otvoriť nastavenia telefónu“. Na stránke Poznámkovníka nájdi batériu a povoľ mu prácu na pozadí bez obmedzenia.',
+      samsung: 'Samsung má aj zoznam uspávaných aplikácií. Poznámkovník v ňom nemá byť.',
+      zastavenie: 'Keď Poznámkovník v nastaveniach telefónu nasilu zastavíš, neozve sa, kým ho znova neotvoríš.',
+      zapnutie: 'Po zapnutí telefónu ho najprv odomkni. Čo sa zatiaľ zmeškalo, príde hneď potom.',
+    },
   },
 
   /** Upozornenie na zamknutej obrazovke. */
@@ -180,6 +192,9 @@ export const sk = {
     viac: (n: number) => sPoctom(n, 'pripomienka', 'pripomienky', 'pripomienok'),
     vyzva: 'Otvor Poznámkovník, aby pripomienky chodili ďalej.',
     zmeskane: 'Zmeškané',
+    odlozit: 'Odložiť o hodinu',
+    zmeskaneViac: 'Zmeškané pripomienky',
+    zmeskaneSkryte: 'Otvor Poznámkovník a pozri si ich.',
   },
 
   ticho: {

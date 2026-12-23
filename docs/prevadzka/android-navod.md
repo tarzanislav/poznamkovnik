@@ -48,8 +48,13 @@ Poznámky pri aktualizácii ostanú.
 - **Internet:** posielanie zmien medzi zariadeniami a nová verzia, ktorú hľadá na GitHube (ten pri tom vidí internetovú adresu telefónu, nič viac); aplikácia pritom rozozná Wi-Fi od mobilných dát.
 - **Fotoaparát:** opýta sa až vtedy, keď snímaš QR kód alebo fotíš.
 - **Inštalácia aplikácií:** len vlastná nová verzia, vždy po tvojom potvrdení.
+- **Upozornenia a budíky:** aby pripomienka zazvonila aj so zavretou aplikáciou. Opýta sa, až keď ťukneš na „Zapnúť upozornenia“. Pripomienky zvonia priamo z telefónu, bez internetu, a po jeho reštarte sa obnovia samé.
 
-Nečíta SMS, kontakty, polohu ani oznámenia.
+Nečíta SMS, kontakty, polohu ani oznámenia iných aplikácií.
+
+### Keď pripomienka nezazvoní
+
+Niektoré telefóny šetria batériu tak, že zavretým aplikáciám budíky zrušia. V Poznámkovníku otvor Nastavenia, ťukni na „Keď upozornenia nechodia“ a potom na „Otvoriť nastavenia telefónu“. Tam nájdi batériu a povoľ prácu na pozadí bez obmedzenia. Pripomienku, ktorú zapíšeš na počítači, telefón oznámi, až keď na ňom Poznámkovník otvoríš.
 
 ---
 
@@ -98,5 +103,10 @@ Poznámky při aktualizaci zůstanou.
 - **Internet:** posílání změn mezi zařízeními a nová verze, kterou hledá na GitHubu (ten při tom vidí internetovou adresu telefonu, nic víc); aplikace přitom pozná Wi-Fi od mobilních dat.
 - **Fotoaparát:** zeptá se až ve chvíli, kdy snímáš QR kód nebo fotíš.
 - **Instalace aplikací:** jen vlastní nová verze, vždy po tvém potvrzení.
+- **Upozornění a budíky:** aby připomínka zazvonila i se zavřenou aplikací. Zeptá se, až když klepneš na „Zapnout upozornění“. Připomínky zvoní přímo z telefonu, bez internetu, a po jeho restartu se obnoví samy.
 
-Nečte SMS, kontakty, polohu ani oznámení.
+Nečte SMS, kontakty, polohu ani oznámení jiných aplikací.
+
+#### Když připomínka nezazvoní
+
+Některé telefony šetří baterii tak, že zavřeným aplikacím budíky zruší. V Poznámkovníku otevři Nastavení, klepni na „Když upozornění nechodí“ a potom na „Otevřít nastavení telefonu“. Tam najdi baterii a povol práci na pozadí bez omezení. Připomínku, kterou zapíšeš na počítači, telefon oznámí, až když na něm Poznámkovník otevřeš.

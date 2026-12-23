@@ -7,7 +7,7 @@ import { menoSuboru } from '../../lib/text'
 import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
 import { txt } from '../../lib/vzhlad.svelte'
 import { platforma } from '../../platforma'
-import { datumZ, CASY } from './rozpoznaj'
+import { datumZ, CASY } from './dni'
 import { kedySlovom, type Komu } from './logika'
 import { ptxt } from './texty.svelte'
 
