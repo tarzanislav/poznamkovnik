@@ -73,7 +73,7 @@ Zoradené podľa toho, koho a ako často zabolia.
 
 ## Na rozhodnutie vlastníkovi
 
-1. **Zošit „Rodina“.** Je medzi štyrmi predvolenými a volá sa ako časť aplikácie, no poznámky v ňom nikto iný nevidí. Odporúčanie: novým ľuďom ho nezakladať, stačí Domov, Škola, Ja.
+1. **Zošit „Rodina“.** Je medzi štyrmi predvolenými a volá sa ako časť aplikácie, no poznámky v ňom nikto iný nevidí. Odporúčanie: novým ľuďom ho nezakladať. **Vlastník 23. 12. rozhodol: ostáva len Domov.**
 2. **Dvakrát šesť čísel pri pripájaní.** Je to najdlhšia časť pridania člena. Chráni pred podvrhnutým zariadením, preto ostala.
 3. **Veľkosť písma v Nastaveniach** bola až pod ôsmimi vzhľadmi. Koordinátor ju dal navrch, staršiemu človeku to pomôže.
 

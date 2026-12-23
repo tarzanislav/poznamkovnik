@@ -16,7 +16,7 @@ import { kym, pockaj } from '../pomocky/cas'
 import { nazvy, pis, rodinny, sukromny } from '../pomocky/scenare'
 import { SkutocnaSiet } from '../pomocky/skutocny'
 import { pridajClena, sparuj, Zariadenie, zosynchronizovane } from '../pomocky/zariadenie'
-import { pohlad, type Pohlad, rozdiely } from './pohlad'
+import { bezZrusenychZositov, type Pohlad, pohlad, rozdiely } from './pohlad'
 import { obnovServer, vypisServer, type VypisServera } from './server'
 import { obnovDatabazu, vypisDatabazu, type VypisDatabazy } from './vypis'
 
@@ -249,7 +249,7 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
       siet.vypni(meno)
       await y.znova()
       // Bez siete, hneď po otvorení: presne to, čo človek videl pred aktualizáciou.
-      expect(rozdiely(x.vidno, await pohlad(y.jadro)), `${meno}: čo bolo vidieť pred aktualizáciou`).toEqual([])
+      expect(rozdiely(bezZrusenychZositov(x.vidno), await pohlad(y.jadro)), `${meno}: čo bolo vidieť pred aktualizáciou`).toEqual([])
     }
     const { telefon, notebook, otec, dieta, kuchyna, autor } = z as Record<'telefon' | 'notebook' | 'otec' | 'dieta' | 'kuchyna' | 'autor', Zariadenie>
     const vRodine = { telefon, notebook, otec, dieta, kuchyna }

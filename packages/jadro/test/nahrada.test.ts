@@ -12,15 +12,10 @@ async function ukazka(): Promise<Jadro> {
 }
 
 describe('náhrada jadra', () => {
-  test('ukážka má súkromný priestor, rodinu s tromi členmi a predvolené zošity', async () => {
+  test('ukážka má súkromný priestor, rodinu s tromi členmi a predvolený zošit', async () => {
     const j = await ukazka()
     expect(j.rodina.clenovia.hodnota()).toHaveLength(3)
-    expect((await j.sukromny!.poznamky.zosity.vsetky.pripravene()).map((z) => z.id)).toEqual([
-      'zosit-domov',
-      'zosit-rodina',
-      'zosit-skola',
-      'zosit-ja',
-    ])
+    expect((await j.sukromny!.poznamky.zosity.vsetky.pripravene()).map((z) => z.id)).toEqual(['zosit-domov'])
     const rodina = j.rodina.priestor.hodnota()!
     const nakup = rodina.zoznamy.predvoleny.hodnota()
     expect(rodina.zoznamy.polozky(nakup).hodnota().length).toBeGreaterThan(3)
@@ -39,7 +34,7 @@ describe('náhrada jadra', () => {
     const j = await ukazka()
     const p = j.sukromny!.poznamky
     const z = await p.vytvor({ nazov: 'A', text: 'jeden' })
-    await p.uprav(z.id, { farba: 3, zosit: 'zosit-ja' })
+    await p.uprav(z.id, { farba: 3, zosit: 'zosit-domov' })
     await p.uprav(z.id, { farba: null })
     expect((await p.jedna(z.id).pripravene())!.farba).toBeUndefined()
     const o = await p.otvor(z.id)

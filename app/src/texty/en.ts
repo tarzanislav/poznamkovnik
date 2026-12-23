@@ -195,12 +195,7 @@ export const en: Texty = {
     novyStitok: 'New tag',
     stitokPriklad: 'For example recipe',
     zositPriklad: 'For example Holiday',
-    predvolene: {
-      'zosit-domov': 'Home',
-      'zosit-rodina': 'Family',
-      'zosit-skola': 'School',
-      'zosit-ja': 'Me',
-    },
+    predvolene: { 'zosit-domov': 'Home' },
     kos: 'Trash',
     kosText: 'Deleted notes, shopping lists, reminders and deadlines stay here for 30 days.',
     kosPrazdny: 'The trash is empty',
@@ -337,7 +332,7 @@ export const en: Texty = {
 
   rodina: {
     uvodNadpis: 'Shop and write together',
-    uvodText: 'The whole family sees the shopping list, and everyone sees the changes. Your own notes stay yours alone.',
+    uvodText: 'The whole family sees the shopping list, and everyone sees the changes. Your own notes stay yours alone. Who you invite is up to you. Friends are welcome too.',
     zalozit: 'Create a family',
     pripojitSa: 'Join a family',
     nazov: 'What will you call it?',

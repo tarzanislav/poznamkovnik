@@ -193,12 +193,7 @@ export const cs: Texty = {
     novyStitok: 'Nový štítek',
     stitokPriklad: 'Například recept',
     zositPriklad: 'Například Dovolená',
-    predvolene: {
-      'zosit-domov': 'Domov',
-      'zosit-rodina': 'Rodina',
-      'zosit-skola': 'Škola',
-      'zosit-ja': 'Já',
-    },
+    predvolene: { 'zosit-domov': 'Domov' },
     kos: 'Koš',
     kosText: 'Smazané poznámky, nákupní seznamy, připomínky a termíny tu zůstanou 30 dní.',
     kosPrazdny: 'Koš je prázdný',
@@ -335,7 +330,7 @@ export const cs: Texty = {
 
   rodina: {
     uvodNadpis: 'Nakupujte a pište spolu',
-    uvodText: 'Nákupní seznam uvidí celá rodina a změny se ukážou všem. Tvoje vlastní poznámky zůstanou jen tvoje.',
+    uvodText: 'Nákupní seznam uvidí celá rodina a změny se ukážou všem. Tvoje vlastní poznámky zůstanou jen tvoje. Koho do ní pozveš, je na tobě. Klidně i kamaráda.',
     zalozit: 'Založit rodinu',
     pripojitSa: 'Přidat se k rodině',
     nazov: 'Jak se bude jmenovat?',

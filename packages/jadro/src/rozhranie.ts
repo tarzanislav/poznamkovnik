@@ -210,11 +210,11 @@ export interface KolekciaUloh<T extends Zaznam & Pridelenie> extends Prideliteln
 // ───────────────────────── M2 Poznámky ─────────────────────────
 
 /**
- * Predvolené zošity zakladá jadro samo, s pevnými Id (rovnaké v každom účte), aby po spojení
- * účtov neboli dvakrát. Modul ich nezakladá. Prázdny `nazov` znamená „zobraz preložený
+ * Predvolený zošit Domov zakladá jadro samo, s pevným Id (rovnaké v každom účte), aby po spojení
+ * účtov nebol dvakrát. Modul ho nezakladá. Prázdny `nazov` znamená „zobraz preložený
  * predvolený názov podľa Id“; po premenovaní používateľom nesie jeho text.
  */
-export const PREDVOLENE_ZOSITY = ['zosit-domov', 'zosit-rodina', 'zosit-skola', 'zosit-ja'] as const;
+export const PREDVOLENE_ZOSITY = ['zosit-domov'] as const;
 
 export interface Zosit extends Zaznam {
   readonly nazov: string;

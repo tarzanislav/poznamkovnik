@@ -43,23 +43,19 @@ export function vyber(poznamky: readonly Poznamka[], filter: Filter): readonly P
     .sort((a, b) => Number(b.pripnuta ?? false) - Number(a.pripnuta ?? false) || b.upravene - a.upravene || (a.id < b.id ? 1 : -1))
 }
 
-const POVODNE_FARBY: Readonly<Record<string, number>> = { 'zosit-domov': 0, 'zosit-rodina': 1, 'zosit-skola': 2, 'zosit-ja': 3 }
+const jePredvoleny = (z: Pick<Zosit, 'id'>): boolean => (PREDVOLENE_ZOSITY as readonly string[]).includes(z.id)
 
-export const farbaZosita = (z: Pick<Zosit, 'id' | 'farba'>): number => (((z.farba ?? POVODNE_FARBY[z.id] ?? 7) % 8) + 8) % 8
+export const farbaZosita = (z: Pick<Zosit, 'id' | 'farba'>): number => (((z.farba ?? (jePredvoleny(z) ? 0 : 7)) % 8) + 8) % 8
 
 export function nazovZosita(z: Pick<Zosit, 'id' | 'nazov'>, t: Texty): string {
   return z.nazov || t.poznamky.predvolene[z.id] || t.poznamky.bezNazvu
 }
 
-/** Zošity z môjho priestoru aj z rodiny; predvolené majú všade rovnaké Id, preto sa ukážu raz. */
+/** Zošity z môjho priestoru aj z rodiny; predvolený má všade rovnaké Id, preto sa ukáže raz. */
 export function zlucZosity(zosity: readonly Zosit[]): readonly Zosit[] {
   const v = new Map<string, Zosit>()
   for (const z of zosity) if (!z.archivovany && !v.has(z.id)) v.set(z.id, z)
-  const predvolene = (z: Zosit) => {
-    const i = (PREDVOLENE_ZOSITY as readonly string[]).indexOf(z.id)
-    return i === -1 ? PREDVOLENE_ZOSITY.length : i
-  }
-  return [...v.values()].sort((a, b) => predvolene(a) - predvolene(b) || (a.poradie < b.poradie ? -1 : a.poradie > b.poradie ? 1 : 0))
+  return [...v.values()].sort((a, b) => Number(jePredvoleny(b)) - Number(jePredvoleny(a)) || (a.poradie < b.poradie ? -1 : a.poradie > b.poradie ? 1 : 0))
 }
 
 /** Rýchly zápis: krátky prvý riadok viacriadkového textu je názov, jediný riadok je text. */
