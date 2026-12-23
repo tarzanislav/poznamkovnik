@@ -50,6 +50,7 @@ describe('pokoj', () => {
     expect(p.coRobi()).toBeUndefined()
     const zrus = p.strazCinnost(() => 'odosielanie')
     expect(p.coRobi()).toBe('odosielanie')
+    expect(p.coRobi(['odosielanie'])).toBeUndefined()
     zrus()
     expect(p.coRobi()).toBeUndefined()
   })

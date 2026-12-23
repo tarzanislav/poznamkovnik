@@ -107,7 +107,7 @@
   async function overUlozisko(poNavrate = false) {
     if (odpojene || !straz || (await straz.ide()) || odpojene) return
     // Samo len vtedy, keď človek nič nerobí (lib/pokoj.ts); inak sa spýta.
-    if (poNavrate && !coRobi() && (await ulozRozpisane()) && smieNacitatZnova()) {
+    if (poNavrate && !coRobi(['ukladanie', 'odosielanie']) && (await ulozRozpisane()) && smieNacitatZnova()) {
       ulozMiesto()
       return location.reload()
     }

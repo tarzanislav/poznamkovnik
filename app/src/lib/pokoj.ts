@@ -47,8 +47,11 @@ export function ohlasObrazovku(smie: () => boolean): () => void {
 
 const TEXTOVE = 'input:not([type=checkbox], [type=radio], [type=file], [type=button], [type=range], [type=color]), textarea, [contenteditable=""], [contenteditable=true]'
 
-/** Názov činnosti v tomto okne; `undefined` = pokoj. */
-export function coRobi(): string | undefined {
+/**
+ * Názov činnosti v tomto okne; `undefined` = pokoj. `okrem` vynechá stráže, na ktoré sa pýtajúci nemá ohliadať:
+ * keď prehliadač odpojil databázu, ukladanie ani odosielanie už nedobehne a pomôže práve len nové načítanie.
+ */
+export function coRobi(okrem: readonly string[] = []): string | undefined {
   for (const nazov of prebieha.values()) return nazov
   if (jeVrstva() || document.querySelector('dialog[open]')) return 'okno'
   const { activeElement } = document
@@ -60,7 +63,7 @@ export function coRobi(): string | undefined {
   }
   for (const zisti of straze) {
     const nazov = zisti()
-    if (nazov) return nazov
+    if (nazov && !okrem.includes(nazov)) return nazov
   }
   return obrazovkaSmie() ? undefined : 'obrazovka'
 }
