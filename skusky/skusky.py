@@ -3222,6 +3222,8 @@ def skuska_o2(s: Skuska) -> None:
 
     pocitac = s.nove("pocitac", telefon=False).otvor()
     pripoj_zariadenie(mama, pocitac)
+    # Obrazovka párovania sa ešte zatvára a má vlastné „Späť“.
+    pocitac.s.get_by_role("navigation").get_by_role("link").first.wait_for()
     pocitac.chod("dni")
     cakaj(lambda: "Kvetoslava Skúšobná" in pocitac.text(), "človek na druhom zariadení", 60)
     pocitac.clovek("Kvetoslava Skúšobná")
