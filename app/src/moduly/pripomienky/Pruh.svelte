@@ -6,7 +6,7 @@
   import { untrack } from 'svelte'
   import { jadro } from '../../lib/app.svelte'
   import { cesta, chod } from '../../lib/cesta.svelte'
-  import { smiePonuknut } from '../../lib/pokoj'
+  import { smieUpozornit } from '../../lib/pokoj'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam } from '../../lib/toasty.svelte'
   import { caka } from '../../lib/upozornenia.svelte'
@@ -40,7 +40,7 @@
       // Rozpísaný text ani otvorené okno sa nikomu nepohne; skúsi sa to o chvíľu.
       // Telefón spal: z toho, čo medzitým prešlo, urobí plán jeden súhrn.
       if (o < -MESKA && dalsie.druh !== 'zmeskane') upozornenia.prepocitaj()
-      else if (o > 0 || !smiePonuknut() || document.visibilityState !== 'visible') casovac = setTimeout(skus, o > 0 ? Math.min(o, 60_000) : 2000)
+      else if (o > 0 || !smieUpozornit() || document.visibilityState !== 'visible') casovac = setTimeout(skus, o > 0 ? Math.min(o, 60_000) : 2000)
       else {
         ukazane = [dalsie, ...untrack(() => ukazane)]
         void upozornenia.zaznelo(dalsie.kluce).catch(() => {})

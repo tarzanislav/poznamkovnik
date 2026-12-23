@@ -2461,6 +2461,20 @@ def skuska_x(s: Skuska) -> None:
     pruh.get_by_role("button", name="Ukázať").click()
     cakaj(lambda: z.ulohy().get("Zmeškané") == ["Zaliať kvety", "Vyvetrať"], "zmeškané navrchu", 10)
     s.over(pruh.count() == 0, "po návrate jeden súhrn „Zmeškané“, ukáže ich na zozname a zmizne")
+
+    # Aj v obchode, kde ponuka novej verzie čaká.
+    z.pripomen("o 5 minút ísť po deti")
+    cakaj(lambda: z.uloha("Ísť po deti").count() == 1, "pripomienka pred nákupom", 5)
+    z.chod("nakupy")
+    z.tl("Ísť nakupovať").click()
+    z.s.locator(".obchod").wait_for()
+    z.ctx.clock.fast_forward(5 * MINUTA)
+    z.ctx.clock.run_for(3000)
+    pruh.filter(has_text="Ísť po deti").wait_for(timeout=20_000)
+    z.fot(str(s.priecinok / "x-obchod.png"))
+    pruh.get_by_role("button", name="Hotovo").click()
+    pruh.wait_for(state="detached")
+    s.ok("pripomienka zaznie aj v obchode a dá sa tam vybaviť")
     s.bez_chyb()
 
 

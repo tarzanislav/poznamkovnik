@@ -19,7 +19,6 @@
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
   import { strateny, zameraj } from './lib/zameraj'
-  import OChybe from './moduly/odkazy/OChybe.svelte'
   import { MODULY, najdiModul, obrazovka } from './moduly/register'
   import { platforma } from './platforma'
   import Ikona from './prvky/Ikona.svelte'
@@ -134,7 +133,7 @@
     stav = { stav: 'pripravene', jadro }
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
-    void nacitajVopred([nacitajPruh, ...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte')])
+    void nacitajVopred([nacitajPruh, ...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte'), () => import('./moduly/pripomienky/nacitaj').then((m) => m.pripravRozpoznanie())])
     if (!UKAZKA && platforma.platforma === 'web') {
       const nova = await strazUloziska('poznamkovnik').catch(() => undefined)
       if (stav.stav === 'pripravene' && stav.jadro === jadro) {
@@ -467,7 +466,11 @@
 {#snippet oTom()}
   {#if UKAZKA || __AUTOR__}<button class="tl tiche" onclick={() => (pise = true)}>{txt().odkazy.napisatOTom}</button>{/if}
 {/snippet}
-{#if pise}<OChybe jadro={stav.stav === 'pripravene' ? stav.jadro : undefined} zavri={() => (pise = false)} />{/if}
+{#if pise}
+  {#await import('./moduly/odkazy/OChybe.svelte') then { default: OChybe }}
+    <OChybe jadro={stav.stav === 'pripravene' ? stav.jadro : undefined} zavri={() => (pise = false)} />
+  {/await}
+{/if}
 
 {#if odpojene}
   <Otazka nadpis={txt().udalosti.odpojene} text={txt().udalosti.odpojeneText} tlacidlo={txt().udalosti.nacitatZnova} nie={txt().spolocne.neskor} nebezpecna={false} zavri={nacitajNeskor} ano={nacitajZnova} />
