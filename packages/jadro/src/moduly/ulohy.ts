@@ -263,7 +263,7 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
   }
 
   async uprav(id: Id, zmena: Zmena<T>): Promise<void> {
-    this.popis.over?.(zmena)
+    this.popis.over?.(zmena, false)
     await (await this.#najdi(id)).uprav(id, this.dopis(zmena as Zapis) as Zmena<T>)
   }
 

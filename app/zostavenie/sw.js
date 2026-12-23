@@ -193,7 +193,9 @@ self.addEventListener('push', (udalost) => {
       }
       const { title, body, lang, tag, navigate, data } = n
       const uzZaznelo = await zapamataj(data, false).catch(() => false)
-      await ukaz(Date.now() - data.kedy > NESKORO ? `${data.zmeskane}: ${title}` : title, { body, lang, tag, timestamp: data.kedy, silent: uzZaznelo, data: { ...data, navigate } })
+      // Pamätný deň je bez zvuku a nikdy nie je „zmeškaný“.
+      const ticho = n.silent === true
+      await ukaz(!ticho && Date.now() - data.kedy > NESKORO ? `${data.zmeskane}: ${title}` : title, { body, lang, tag, timestamp: data.kedy, silent: ticho || uzZaznelo, data: { ...data, navigate } })
       for (const okno of await okna()) okno.postMessage('ukazane')
     })(),
   )

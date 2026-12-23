@@ -8,12 +8,13 @@ import type {
   BudikTelefonu, BudikyTelefonu, Cas, Dorucenie, Dorucovanie, Id, IdClena, NastaveniaUctu, ObalUpozorneni, PlanTelefonu, Sledovane,
   StavDorucovania, StavTelefonu, TextyUpozorneni, Upozornenie, Zaznelo, ZaznamyPlanu,
 } from '../rozhranie'
+import { datumVRoku } from '../dni/dni'
 import { Hodnota } from '../sledovane'
 import { Rad } from '../zamok'
 import { DEN, naMiestny, pasmoZariadenia, zMiestneho } from './cas'
 import { VYZVA } from './obsah'
 import { casTerminu } from './opakovanie'
-import { jePreMna, menoVyskytu, planUpozorneni, zrusiOdozva } from './plan'
+import { jePreMna, jeTiche, kamVedie, menoVyskytu, planUpozorneni, zrusiOdozva } from './plan'
 import { koniecTichychHodin, oknaTicha } from './ticho'
 import { ozvuSaPo } from './vyber'
 
@@ -46,7 +47,7 @@ export function planDoTelefonu(zaznamy: ZaznamyPlanu, v: VstupTelefonu, texty: T
     const { nadpis, text } = texty.upozornenie(u, { pasmo, skryty })
     const [p] = u.polozky
     const jedna = u.polozky.length === 1
-    return { kluc: u.kluc, kedy: u.kedy, nadpis: nadpis.slice(0, NADPIS), text: text.slice(0, TEXT), zaznam: jedna ? p!.zaznam.id : '', kluce: u.kluce, rusi: zrusiOdozva(u), odlozit: jedna && p!.co === 'pripomienka' }
+    return { kluc: u.kluc, kedy: u.kedy, nadpis: nadpis.slice(0, NADPIS), text: text.slice(0, TEXT), zaznam: cielTelefonu(u), kluce: u.kluce, rusi: zrusiOdozva(u), odlozit: jedna && p!.co === 'pripomienka', ...(jeTiche(u) ? { ticho: true } : {}) }
   })
   if (neskor.size > 0) {
     // Ráno posledného dňa, aby sa plán nemenil s každou minútou, ale raz za deň.
@@ -61,11 +62,19 @@ export function planDoTelefonu(zaznamy: ZaznamyPlanu, v: VstupTelefonu, texty: T
   return { plan, naplanovane: new Set(veci(vybrane)), neskor }
 }
 
+/** Telefón si pamätá jeden text: Id pripomienky, alebo celú cestu, keď upozornenie nie je pripomienka. */
+function cielTelefonu(u: Upozornenie): string {
+  const casti = kamVedie(u)
+  return casti[0] === 'pripomienky' ? (casti[1] ?? '') : casti.join('/')
+}
+
 /** Ukázané upozornenie, ktoré už neplatí: vec je vybavená, odložená alebo zmazaná, a súhrn či výzvu nahradila otvorená aplikácia. */
-export function neplati(kluc: string, { pripomienky, terminy }: ZaznamyPlanu, ja: IdClena, teraz: Cas): boolean {
+export function neplati(kluc: string, { pripomienky, terminy, dni }: ZaznamyPlanu, ja: IdClena, teraz: Cas): boolean {
   const [id, vyskyt = ''] = kluc.split('|')
   const p = pripomienky.find((x) => x.id === id)
   if (p !== undefined) return !jePreMna(p, ja) || p.stav === 'hotova' || p.stav === 'zrusena' || (p.odlozene_do ?? 0) > teraz || (menoVyskytu(p.termin) !== vyskyt && casTerminu(p.termin) > teraz)
+  const d = dni?.find((x) => x.id === id)
+  if (d !== undefined) return datumVRoku(d.den, Number(vyskyt.slice(0, 4))) !== vyskyt
   const t = terminy.find((x) => x.id === id)
   return t === undefined || !jePreMna(t, ja) || t.hotovo_kedy !== undefined || t.do !== vyskyt
 }

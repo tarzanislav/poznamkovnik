@@ -93,5 +93,7 @@ export function ozvuSaPo(zaznamy: ZaznamyPlanu, ja: IdClena, od: Cas): readonly 
     return p.opakovanie !== undefined && dalsiVyskyt(p.termin, p.opakovanie, od) !== undefined
   }
   const termin = (t: Termin): boolean => t.hotovo_kedy === undefined && (denZDatumu(t.do) ?? 0) + PO_TERMINE >= od / DEN
-  return [...zaznamy.pripomienky.filter((p) => jePreMna(p, ja) && pripomienka(p)), ...zaznamy.terminy.filter((t) => jePreMna(t, ja) && termin(t))].map((x) => x.id)
+  // Narodeniny sú každý rok, takže po každom dni ešte nejaké prídu.
+  const dni = (zaznamy.dni ?? []).filter((d) => d.kroky.length > 0)
+  return [...zaznamy.pripomienky.filter((p) => jePreMna(p, ja) && pripomienka(p)), ...zaznamy.terminy.filter((t) => jePreMna(t, ja) && termin(t)), ...dni].map((x) => x.id)
 }

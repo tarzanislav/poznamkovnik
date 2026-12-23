@@ -4,7 +4,7 @@
 
 import { type LoroDoc, LoroMap } from 'loro-crdt'
 import { Chyba } from '../chyby'
-import { cislo, cisloAleboNic, kopirujMapu, nastavPole, objekt, overVelkost, text, vyprazdniMapu } from '../dokumenty/polia'
+import { cislo, cisloAleboNic, kopirujMapu, nastavMnozinu, nastavPole, objekt, overVelkost, text, vyprazdniMapu, zmenZaznamy } from '../dokumenty/polia'
 import type { Dok, Kam } from '../dokumenty/spravca'
 import { noveId } from '../pomocky'
 import type { CielPresunu, Id, KamUlozit, Kolekcia, Novy, Okruh, Sledovane, Vratitelne, Zaznam, Zmena } from '../rozhranie'
@@ -19,13 +19,20 @@ export interface PopisKolekcie<T extends Zaznam> {
   readonly koren: string
   /** Vlastné polia záznamu; pri novom založení pod starým Id sa zapíšu všetky. */
   readonly polia: readonly string[]
+  /** Polia, ktoré sú množinou (0001 §3 zásada 7.2); rozhranie ich berie aj vracia ako zoznam. */
+  readonly mnoziny?: readonly string[]
+  /** Polia, ktoré sú mapou záznamov s cudzím Id (zásada 7.4 a 7.5). Zapíšu sa pri založení, potom ich mení len vlastná metóda po kľúčoch. */
+  readonly mapy?: readonly string[]
+  /** Polia, ktoré sú v dátach jedna nedeliteľná hodnota, hoci ich modul posiela zvlášť; `s` je, čo tam práve je. */
+  readonly doDat?: (zmena: Surovy, s: Surovy) => Surovy
   /** Polia, ktoré modul nemení priamo (pridelenie, vybavenia); pri novom založení sa vyprázdnia. */
   readonly lenMetodou?: readonly string[]
   /** Vlastné polia pre rozhranie, s predvolenými hodnotami. */
   readonly zoSurovych: (s: Surovy, id: Id) => Omit<T, keyof Zaznam>
   /** Záznamy, ktoré existujú vždy, aj keď ich v dokumente niet (predvolené zošity). */
   readonly vzdy?: readonly Id[]
-  readonly over?: (zmena: Readonly<Record<string, unknown>>) => void
+  /** `nova`: zakladá sa nový záznam, preto v ňom musí byť všetko povinné. */
+  readonly over?: (zmena: Readonly<Record<string, unknown>>, nova: boolean) => void
 }
 
 /** Polia s Id člena. Pri spojení účtov moje staré Id prestáva platiť. */
@@ -160,10 +167,21 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     })
   }
 
-  #zapisZaznam(koren: LoroMap, id: Id, hodnoty: Surovy): void {
+  /** Zapíše jedno pole tak, ako je uložené; `null` a `undefined` ho vyprázdnia. */
+  #zapisPole(m: LoroMap, p: string, h: unknown): void {
+    if (this.popis.mnoziny?.includes(p) === true) nastavMnozinu(m, p, (h ?? []) as readonly string[])
+    else nastavPole(m, p, h)
+  }
+
+  #zapisZaznam(koren: LoroMap, id: Id, nove: Surovy): void {
     const m = koren.ensureMergeableMap(id)
     const teraz = this.k.teraz()
-    for (const p of this.popis.polia) nastavPole(m, p, hodnoty[p])
+    const hodnoty = this.popis.doDat?.(nove, {}) ?? nove
+    for (const p of this.popis.polia) this.#zapisPole(m, p, hodnoty[p])
+    for (const p of this.popis.mapy ?? []) {
+      const stare = Object.fromEntries(Object.keys(objekt((m.toJSON() as Surovy)[p])).map((k) => [k, null]))
+      zmenZaznamy(m, p, { ...stare, ...(objekt(hodnoty[p]) as Record<string, string>) }, teraz)
+    }
     for (const p of this.popis.lenMetodou ?? []) {
       const h = m.get(p)
       if (h instanceof LoroMap) vyprazdniMapu(h)
@@ -182,7 +200,7 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
   async pridaj(novy: Novy<T>, kam?: KamUlozit): Promise<T> {
     this.#overOkruh(kam?.okruh)
     const hodnoty = novy as unknown as Surovy
-    this.popis.over?.(hodnoty)
+    this.popis.over?.(hodnoty, true)
     overVelkost(novy)
     const id = novy.id ?? noveId(this.k.teraz())
     if (id === '' || id.length > 100) throw new Chyba('neplatne', 'Id')
@@ -198,16 +216,14 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
   }
 
   async uprav(id: Id, zmena: Zmena<T>): Promise<void> {
-    this.popis.over?.(zmena)
+    this.popis.over?.(zmena, false)
     overVelkost(zmena)
     await this.#overZaznam(id)
     await this.#zmen('uprav', (koren) => {
       const m = this.#existujuci(koren, id)
       // Zapíšu sa len poslané polia, ktoré kolekcia pozná; ostatné v dátach ostávajú (0001 §7).
-      for (const p of this.popis.polia) {
-        const h = (zmena as Surovy)[p]
-        if (h !== undefined) nastavPole(m, p, h)
-      }
+      const hodnoty = this.popis.doDat?.(zmena, m.toJSON() as Surovy) ?? (zmena as Surovy)
+      for (const p of this.popis.polia) if (hodnoty[p] !== undefined) this.#zapisPole(m, p, hodnoty[p])
       m.set('upravene', this.k.teraz())
     })
   }

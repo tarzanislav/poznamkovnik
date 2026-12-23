@@ -21,6 +21,8 @@ export const PREDVOLENE_NASTAVENIA: NastaveniaUctu = {
   rezim_fotiek: 'vyvazene',
   tyzdenny_prehlad: { den: 7, cas: '18:00' },
   skryt_text_upozorneni: false,
+  kroky_narodenin: [14, 1, 0],
+  kroky_menin: [0],
   moduly: {},
   uvody: {},
 }

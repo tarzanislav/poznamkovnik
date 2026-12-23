@@ -86,7 +86,8 @@ internal object Budiky {
     // Najprv zapísať: po páde medzi týmito krokmi je lepšie „Zmeškané“ v aplikácii než zvonenie dookola.
     if (ukaz.isNotEmpty()) uloz(k, po)
     nastavBudik(k, po)
-    ukaz.forEachIndexed { i, b -> ukaz(k, b, r.slova, prve = i == 0, odlozit = r.daSaOdlozit(b, teraz)) }
+    val zvoni = ukaz.indexOfFirst { !it.ticho }
+    ukaz.forEachIndexed { i, b -> ukaz(k, b, r.slova, prve = i == zvoni, odlozit = r.daSaOdlozit(b, teraz)) }
   }
 
   /** Aplikácia prišla na obrazovku alebo z nej odišla. Čo nestihla ukázať, ukáže o chvíľu telefón. */
@@ -176,7 +177,7 @@ internal object Budiky {
       val zamer = vysielanie(k, prijimac(k, ODLOZ).setData(adresa))
       oznamenie.addAction(Notification.Action.Builder(null, slova.odlozit, zamer).build())
     }
-    // Viac vecí v tej istej minúte zazvoní raz.
+    // Viac vecí v tej istej minúte zazvoní raz, pamätný deň vôbec.
     if (!prve) oznamenie.setGroup("spolu").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
     oznamenia(k).notify(b.kluc, CISLO, oznamenie.build())
   }
@@ -212,7 +213,7 @@ internal object Budiky {
 
   private fun budikZ(o: JSONObject) = Budik(
     o.getString("kluc"), o.getLong("kedy"), o.getString("nadpis"), o.getString("text"), o.getString("zaznam"),
-    o.getJSONArray("kluce").texty(), o.getJSONArray("rusi").texty(), o.getBoolean("odlozit")
+    o.getJSONArray("kluce").texty(), o.getJSONArray("rusi").texty(), o.getBoolean("odlozit"), o.optBoolean("ticho")
   )
 
   private fun naJson(r: Rozvrh) = JSONObject()
@@ -228,7 +229,7 @@ internal object Budiky {
 
   private fun naJson(b: Budik) = JSONObject()
     .put("kluc", b.kluc).put("kedy", b.kedy).put("nadpis", b.nadpis).put("text", b.text).put("zaznam", b.zaznam)
-    .put("kluce", JSONArray(b.kluce)).put("rusi", JSONArray(b.rusi)).put("odlozit", b.odlozit)
+    .put("kluce", JSONArray(b.kluce)).put("rusi", JSONArray(b.rusi)).put("odlozit", b.odlozit).put("ticho", b.ticho)
 
   fun naJson(u: Udalost): JSONObject = JSONObject()
     .put("cislo", u.cislo).put("druh", u.druh).put("kedy", u.kedy).put("kluce", JSONArray(u.kluce)).put("rusi", JSONArray(u.rusi))

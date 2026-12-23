@@ -9,6 +9,7 @@ import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
 import { VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
 import { HladanieJadra } from './moduly/hladanie'
+import { DOKUMENT_LUDI } from './moduly/ludia'
 import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
 import { NastaveniaZariadenia } from './moduly/nastavenia-zariadenia'
 import { NovePridelenia } from './moduly/nove-pridelenia'
@@ -151,7 +152,7 @@ export class JadroImpl implements Jadro {
       spinavy: (r, ucely) => {
         const triedy = [...ucely].map((ucel) => trieda(r.druh, ucel))
         this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, triedy.includes('hned') ? 'hned' : triedy.includes('nakup') ? 'nakup' : 'pokojne')
-        if (r.druh === 'pripomienky' || r.druh === 'terminy' || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
+        if (r.druh === 'pripomienky' || r.druh === 'terminy' || r.druh === DOKUMENT_LUDI || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
         this.#prepocitajStav()
       },
       neulozene: (r) => {
@@ -1283,6 +1284,7 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   await zdroj.zoznamy.kopirujNakupDo(ciel.zoznamy)
   await zdroj.pripomienky.kopirujDo(ciel.pripomienky)
   await zdroj.terminy.kopirujDo(ciel.terminy)
+  if (ciel.mojiLudia !== undefined) await zdroj.mojiLudia?.kopirujDo(ciel.mojiLudia)
   const { spravca, id } = zdroj.kontext
   const nove: Id[] = []
   const predvoleny = zdroj.zoznamy.hlavicky.predvolenyKam.dok
