@@ -153,7 +153,11 @@ export class JadroImpl implements Jadro {
       },
     }, v.p.teraz)
     this.prilohy = new PrilohyJadra(this.spravca, (id) => this.#zlozky.get(id)?.priestor.kontext, v.z.kluce.id)
-    this.hladanie = new HladanieJadra(this.spravca, (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota())
+    this.hladanie = new HladanieJadra(
+      this.spravca,
+      (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota(),
+      (r) => this.#zlozky.get(r.priestor)?.priestor.kontext.vidim(r.okruh) ?? false,
+    )
     this.zaloha = new ZalohaJadra(this)
     this.#nastaveniaUctu = new Hodnota<NastaveniaUctu>(new UdajeUctu({ citaj: () => ({}), zmen: async () => {} }, v.p.teraz).nastavenia(), true)
     this.#stavSync = new Hodnota<StavSynchronizacie>(this.#vypocitajStav(), true)
