@@ -44,7 +44,11 @@ describe('nasadenie', () => {
     expect(rozhodni({ ...zaklad, udalost: 'schedule' }).co).toBe('nic')
     expect(rozhodni({ ...zaklad, maVzorku: false })).toMatchObject({ co: 'nic', dovod: expect.stringContaining('nova-vzorka') })
     expect(rozhodni({ ...zaklad, adresy: { web: 'https://x.podadresa.invalid' } }).co).toBe('nic')
+    // Prvé ostré vydanie sa samo nepripraví, ani keď sú adresy hotové už v prvej žiadosti (posledná kontrola, V1).
+    for (const novaVerzia of ['0.1.0', '0.2.0']) expect(rozhodni({ ...zaklad, novaVerzia, prve: true })).toMatchObject({ co: 'nic', dovod: expect.stringContaining('Run workflow → vydanie') })
+    expect(rozhodni({ ...zaklad, novaVerzia: '0.1.0' }).dovod).not.toContain('Run workflow')
     const rucne = { ...zaklad, udalost: 'workflow_dispatch', novaVerzia: '0.1.0' }
+    expect(rozhodni({ ...rucne, ziadane: 'vydanie', prve: true }).co).toBe('vydanie')
     expect(rozhodni({ ...rucne, ziadane: 'vydanie' }).co).toBe('vydanie')
     expect(rozhodni({ ...rucne, ziadane: 'skuska', adresy: { web: 'https://x.invalid' } }).co).toBe('skuska')
     expect(rozhodni({ ...rucne, ziadane: 'ine' }).co).toBe('nic')
@@ -52,11 +56,13 @@ describe('nasadenie', () => {
   it('overenie nasadeného servera prejde na skutočnom Workeri a zlyhá, keď odpovedá niečo iné', async () => {
     const server = await spustiSkusobnyServer()
     try {
-      expect(await overServer(server.url, 'https://tauri.localhost', 1)).toMatch(/^protokol 1 až 1/)
-      await expect(overServer(server.url, 'https://iny.example', 1)).rejects.toThrow('403')
+      expect(await overServer(server.url, 'https://tauri.localhost', 'miestna', 1)).toMatch(/^protokol 1 až 1/)
+      // Predošlá verzia odpovedá rovnako, len z iného commitu (posledná kontrola, V3).
+      await expect(overServer(server.url, 'https://tauri.localhost', 'c'.repeat(40), 1)).rejects.toThrow('ešte nebeží nová verzia servera')
+      await expect(overServer(server.url, 'https://iny.example', 'miestna', 1)).rejects.toThrow('403')
     } finally {
       await server.zastav()
     }
-    await expect(overServer(server.url, 'https://tauri.localhost', 1)).rejects.toThrow()
+    await expect(overServer(server.url, 'https://tauri.localhost', 'miestna', 1)).rejects.toThrow()
   })
 })
