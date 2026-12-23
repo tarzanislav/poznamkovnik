@@ -2037,6 +2037,9 @@ def skuska_u(s: Skuska) -> None:
     pusti()
     c.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
     s.over(c.s.get_by_role("dialog").count() == 0, "kto nič nenapísal, sa do aplikácie dostane sám")
+    s.bez_chyb()
+
+
 # ───────── s) Zaškrtávací zoznam písaný na telefóne ─────────
 
 
