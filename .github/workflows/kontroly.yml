@@ -53,15 +53,16 @@ jobs:
             exit
           fi
           cp zaklad/scripts/kontrola-*.mjs "$RUNNER_TEMP/kontroly/"
+          # Zmenil sa postup? Patrí k nemu všetko, čo beží v úlohách s kľúčmi (scripts/kontrola-zmien.mjs).
           zmenene=nie
-          for c in scripts .github; do diff -r "zaklad/$c" "obsah/$c" > /dev/null || zmenene=ano; done
+          node "$RUNNER_TEMP/kontroly/kontrola-zmien.mjs" obsah "$(git -C zaklad rev-parse HEAD)" --postup || zmenene=ano
           node "$RUNNER_TEMP/kontroly/kontrola-pravidiel.mjs" obsah && sedi=ano || sedi=nie
           if [ "$zmenene$sedi" = nieano ]; then exit; fi
           if [ "$SMIE_MENIT" != true ]; then
             echo '::error::Zmena nesedí s pravidlami základnej vetvy alebo mení samotné kontroly. Ak je to zámer, žiadosť musí mať štítok meni-pravidla.'
             exit 1
           fi
-          echo '::warning::POZOR: mení sa samotná kontrola alebo pravidlá. Prečítajte zmeny v .github a scripts.'
+          echo '::warning::POZOR: mení sa samotná kontrola, pravidlá alebo nástroje, ktoré bežia s kľúčmi. Zoznam je v súhrne behu.'
           node obsah/scripts/kontrola-pravidiel.mjs obsah
 
       - name: Vzorky vydaných verzií sa nemenia
@@ -76,7 +77,10 @@ jobs:
           cd obsah
           zaklad="$(git -C ../zaklad rev-parse HEAD)"
           {
-            echo '### Zmenené kontroly, nasadenie, závislosti a šifrovanie'
+            echo '### Čo treba pozorne prečítať'
+            echo
+            node "$RUNNER_TEMP/kontroly/kontrola-zmien.mjs" . "$zaklad"
+            echo
             git diff --stat "$zaklad"...HEAD -- .github scripts packages/nasadenie 'server/**/wrangler*.jsonc' 'server/wrangler*.jsonc' '**/package.json' package.json pnpm-lock.yaml pnpm-workspace.yaml '**/*.config.*' packages/protokol/src docs/testy-jadra.md | sed 's/^/    /'
           } >> "$GITHUB_STEP_SUMMARY"
 

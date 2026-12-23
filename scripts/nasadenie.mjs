@@ -3,10 +3,14 @@
 // Pomocné kroky pracovného toku nasadenia (0004, Nasadenie). Bez závislostí.
 //   node scripts/nasadenie.mjs rozhodni        čo sa má nasadiť a či je všetko pripravené
 //   node scripts/nasadenie.mjs over <adresa> <povolený pôvod>    odpovedá nasadený server?
+//   node scripts/nasadenie.mjs over-web <adresa> <zostava>       dostane zariadenie presne to, čo sa zostavilo?
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { VZORKY } from './kontrola-vzoriek.mjs'
+import { vypisSkupin, zmenySposobu } from './kontrola-zmien.mjs'
 
 const cislaVerzie = (v) => {
   const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v ?? '')
@@ -21,18 +25,18 @@ export function zvysilaSa(stara, nova) {
 }
 
 /**
- * Prostredie `release` musí mať povinného schvaľovateľa a pustiť len vetvu main. Chýbajúce prostredie
+ * Prostredie s kľúčom musí mať povinného schvaľovateľa a pustiť len vetvu main. Chýbajúce prostredie
  * by si GitHub pri behu založil sám a bez ochrany, preto sa overuje skôr, než sa naň niečo odvolá.
  * @returns {string | undefined} čo chýba
  */
-export function chybaProstredia(prostredie, vetvy) {
-  if (!prostredie) return 'prostredie release ešte neexistuje'
+export function chybaProstredia(prostredie, vetvy, meno = 'release') {
+  if (!prostredie) return `prostredie ${meno} ešte neexistuje`
   const schvalovatelia = prostredie.protection_rules?.find((p) => p.type === 'required_reviewers')?.reviewers ?? []
-  if (schvalovatelia.length === 0) return 'prostredie release nemá povinného schvaľovateľa'
-  if (!prostredie.deployment_branch_policy?.custom_branch_policies) return 'prostredie release nie je obmedzené na vetvu main'
-  if (vetvy?.length !== 1 || vetvy[0].name !== 'main' || (vetvy[0].type ?? 'branch') !== 'branch') return 'prostredie release smie povoliť len vetvu main'
+  if (schvalovatelia.length === 0) return `prostredie ${meno} nemá povinného schvaľovateľa`
+  if (!prostredie.deployment_branch_policy?.custom_branch_policies) return `prostredie ${meno} nie je obmedzené na vetvu main`
+  if (vetvy?.length !== 1 || vetvy[0].name !== 'main' || (vetvy[0].type ?? 'branch') !== 'branch') return `prostredie ${meno} smie povoliť len vetvu main`
   // Dokumentácia toto pole v odpovedi neuvádza; ak ho GitHub nepošle, súhrn behu na to upozorní.
-  if (prostredie.can_admins_bypass === true) return 'prostredie release dovoľuje správcovi schválenie obísť'
+  if (prostredie.can_admins_bypass === true) return `prostredie ${meno} dovoľuje správcovi schválenie obísť`
   return undefined
 }
 
@@ -54,8 +58,8 @@ export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adr
   return { co: 'vydanie', dovod: `Verzia ${novaVerzia}.` }
 }
 
-/** Čítanie z API GitHubu a stav prostredia `release`; spoločné pre nasadenie aj vydanie pre Android. */
-export async function spytajSaGithubu(env) {
+/** Čítanie z API GitHubu a stav prostredia s kľúčom; spoločné pre nasadenie aj vydanie pre Android. */
+export async function spytajSaGithubu(env, meno = 'release') {
   const api = async (cesta) => {
     const o = await fetch(`${env.GITHUB_API_URL}/repos/${env.GITHUB_REPOSITORY}/${cesta}`, {
       headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' },
@@ -64,42 +68,101 @@ export async function spytajSaGithubu(env) {
     if (!o.ok) throw new Error(`GitHub odpovedal ${o.status} na ${cesta}`)
     return o.json()
   }
-  const prostredie = await api('environments/release')
-  const vetvy = prostredie && (await api('environments/release/deployment-branch-policies'))?.branch_policies
-  return { api, prostredie, chyba: chybaProstredia(prostredie, vetvy) }
+  const prostredie = await api(`environments/${meno}`)
+  const vetvy = prostredie && (await api(`environments/${meno}/deployment-branch-policies`))?.branch_policies
+  return { api, prostredie, chyba: chybaProstredia(prostredie, vetvy, meno) }
 }
 
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
+const git = (koren, ...a) => execFileSync('git', ['-C', koren, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 
-/** Verzia pred poslednou zmenou vetvy a po nej. */
-export function verzieZmeny() {
-  const nova = JSON.parse(readFileSync('package.json', 'utf8')).version
+/** Verzia pred poslednou zmenou vetvy a po nej; podľa nej sa beh spustí. Na to, čo je vonku, odpovie `posledneNasadenie`. */
+export function verzieZmeny(koren = '.') {
+  const nova = JSON.parse(readFileSync(`${koren}/package.json`, 'utf8')).version
   let stara
-  let pred
   try {
-    pred = git('rev-parse', '--verify', 'HEAD^1')
-    stara = JSON.parse(git('show', `${pred}:package.json`)).version
+    stara = JSON.parse(git(koren, 'show', 'HEAD^1:package.json')).version
   } catch {
     // Prvý commit alebo repozitár, ktorý ešte package.json nemal.
     stara = '0.0.0'
   }
-  return { stara, nova, pred }
+  return { stara, nova }
 }
 
-/** Riadky súhrnu, podľa ktorých sa vlastník rozhoduje. */
-export function suhrnZmien(pred, prostredie) {
-  if (prostredie && prostredie.can_admins_bypass === undefined) console.log('::notice::GitHub neprezradil, či správca smie schválenie obísť. Skontrolujte to v nastavení prostredia release (návod, časť B, krok 6).')
-  if (!pred) return []
-  const citlive = git('diff', '--name-only', pred, 'HEAD', '--', '.github', 'scripts', 'packages/nasadenie').split('\n').filter(Boolean)
+/** Kroky, po ktorých je nová verzia naozaj vonku. Ich mená vo workflowoch stráži test. */
+export const NASADENIE_WEBU = { workflow: 'nasadenie.yml', prostredie: 'release', krok: '3. Webová aplikácia' }
+
+/**
+ * Čo je naozaj vonku: commit posledného behu z vetvy main, ktorý vlastník schválil a v ktorom prešiel krok nasadenia.
+ * Beh bez schválenia, len skúšobný ani nedokončený sa neráta. Predošlý commit vetvy o tom nehovorí nič: medzi dvoma
+ * vydaniami môže byť viac žiadostí.
+ * @returns {Promise<{ commit: string, kedy: string } | undefined>} `undefined` = žiadny taký beh
+ */
+export async function posledneNasadenie(api, { workflow, prostredie, krok }, { GITHUB_REPOSITORY, GITHUB_RUN_ID }) {
+  for (let strana = 1; strana <= 5; strana++) {
+    const behy = (await api(`actions/workflows/${workflow}/runs?branch=main&status=success&per_page=100&page=${strana}`))?.workflow_runs ?? []
+    for (const b of behy) {
+      // Vetvu „main“ má aj cudzia kópia repozitára, preto sa pozerá aj na repozitár a spôsob spustenia.
+      if (String(b.id) === String(GITHUB_RUN_ID) || b.head_branch !== 'main' || b.head_repository?.full_name !== GITHUB_REPOSITORY) continue
+      if (b.event !== 'push' && b.event !== 'workflow_dispatch') continue
+      const ulohy = (await api(`actions/runs/${b.id}/jobs?per_page=100`))?.jobs ?? []
+      if (!ulohy.some((u) => u.conclusion === 'success' && u.steps?.some((k) => k.name === krok && k.conclusion === 'success'))) continue
+      const schvalenia = (await api(`actions/runs/${b.id}/approvals`)) ?? []
+      if (schvalenia.some((s) => s.state === 'approved' && s.environments?.some((p) => p.name === prostredie))) return { commit: b.head_sha, kedy: b.created_at }
+    }
+    if (behy.length < 100) return undefined
+  }
+  return undefined
+}
+
+/** Správa commitu je cudzí text; v súhrne nesmie vyzerať ako jeho vlastná veta. */
+const obycajne = (text) => text.replace(/[\\`*_{}[\]<>#|~]/g, '\\$&')
+
+/**
+ * Riadky súhrnu, podľa ktorých sa vlastník rozhoduje. „Nemení sa“ smie napísať, len keď to porovnal so stavom, ktorý
+ * je naozaj vonku. Čo sa zistiť nedá, je zmena.
+ * @param zisti vráti posledné nasadenie; chyba aj nič znamenajú „neviem“
+ * @param volby `mimo` = cesty, ktorých sa tento beh netýka; `repo` = adresa repozitára na odkaz s porovnaním
+ */
+export async function suhrnZmien(zisti, { koren = '.', prostredie, mimo, repo } = {}) {
+  const coStym = `Čo s tým: [„Keď súhrn varuje“](${repo ?? ''}/blob/main/docs/prevadzka/vydanie.md#keď-súhrn-varuje).`
+  if (prostredie && prostredie.can_admins_bypass === undefined) console.log('::notice::GitHub neprezradil, či správca smie schválenie obísť. Skontrolujte to v nastavení prostredia (návod, časť B, krok 6).')
+  const neviem = (preco) => {
+    console.log(`::warning::Nedá sa povedať, či sa zmenil spôsob nasadenia: ${preco}`)
+    return ['', `**Pozor, neviem povedať, či sa zmenil spôsob kontroly alebo nasadenia.** ${preco} Berte to, akoby sa zmenil. Pri úplne prvom vydaní je to v poriadku. ${coStym}`]
+  }
+  let vonku
+  try {
+    vonku = await zisti()
+  } catch (e) {
+    return neviem(`Posledné nasadenie sa nedalo zistiť (${obycajne(e.message)}).`)
+  }
+  if (!vonku) return neviem('Nenašlo sa žiadne schválené a dokončené nasadenie, s ktorým by sa dalo porovnať.')
+  let sposob
+  let zmeny
+  let verzia
+  try {
+    if (!/^[0-9a-f]{40}$/.test(vonku.commit)) throw new Error('zlý commit')
+    sposob = zmenySposobu(koren, vonku.commit).filter((c) => !mimo?.test(c))
+    zmeny = git(koren, 'log', '--no-merges', '--format=%s', '-n', '31', `${vonku.commit}..HEAD`).split('\n').filter(Boolean)
+    verzia = JSON.parse(git(koren, 'show', `${vonku.commit}:package.json`)).version
+  } catch {
+    return neviem(`Stav, ktorý je teraz vonku (${obycajne(String(vonku.commit).slice(0, 12))}), v repozitári chýba.`)
+  }
+  const odkedy = `od poslednej schválenej verzie ${verzia} (\`${vonku.commit.slice(0, 12)}\`, ${new Date(vonku.kedy).toLocaleDateString('sk', { timeZone: 'Europe/Bratislava' })})`
+  if (sposob.length) console.log(`::warning::Zmenil sa spôsob kontroly alebo nasadenia ${odkedy.replaceAll('`', '')}. Prečítajte si súhrn behu.`)
   return [
-    '', citlive.length ? `**Pozor, mení sa aj spôsob kontroly alebo nasadenia:** ${citlive.map((c) => `\`${c}\``).join(', ')}` : 'Spôsob kontroly a nasadenia sa nemení.',
-    '', 'Zmeny:', ...git('log', '--no-merges', '--format=- %s', '-n', '30', `${pred}..HEAD`).split('\n'),
+    '', ...(sposob.length
+      ? [`**Pozor, ${odkedy} sa zmenil aj spôsob kontroly, zostavenia alebo nasadenia:**`, '', ...vypisSkupin(sposob), '', `[Presné znenie zmien](${repo ?? ''}/compare/${vonku.commit}...${git(koren, 'rev-parse', 'HEAD')}). ${coStym}`]
+      : [`Spôsob kontroly, zostavenia a nasadenia sa ${odkedy} nemení.`]),
+    '', 'Zmeny:', '', ...zmeny.slice(0, 30).map((z) => `- ${obycajne(z)}`), ...(zmeny.length > 30 ? ['- a ďalšie, spolu ich je viac než 30'] : []),
   ]
 }
 
+export const adresaRepozitara = (env) => `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}`
+
 async function spustiRozhodnutie(env) {
-  const { chyba, prostredie } = await spytajSaGithubu(env)
-  const { stara, nova, pred } = verzieZmeny()
+  const { api, chyba, prostredie } = await spytajSaGithubu(env)
+  const { stara, nova } = verzieZmeny()
   const vysledok = rozhodni({
     udalost: env.GITHUB_EVENT_NAME, vetva: env.GITHUB_REF, ziadane: env.ZIADANE, staraVerzia: stara, novaVerzia: nova,
     adresy: JSON.parse(readFileSync('adresy.json', 'utf8')), chyba, maVzorku: existsSync(`${VZORKY}${nova}/zaklad.json`),
@@ -107,7 +170,7 @@ async function spustiRozhodnutie(env) {
   appendFileSync(env.GITHUB_OUTPUT, `co=${vysledok.co}\nstranka=${existsSync('obsah/stranka/index.html') ? 'ano' : 'nie'}\n`)
   console.log(vysledok.co === 'nic' ? `::notice::${vysledok.dovod}` : vysledok.dovod)
   const suhrn = [`### ${vysledok.co === 'nic' ? 'Nič sa nenasadí' : 'Čaká na schválenie'}`, '', vysledok.dovod]
-  if (vysledok.co !== 'nic') suhrn.push(...suhrnZmien(pred, prostredie))
+  if (vysledok.co !== 'nic') suhrn.push(...(await suhrnZmien(() => posledneNasadenie(api, NASADENIE_WEBU, env), { prostredie, mimo: /^src-tauri\//, repo: adresaRepozitara(env) })))
   appendFileSync(env.GITHUB_STEP_SUMMARY, `${suhrn.join('\n')}\n`)
 }
 
@@ -148,9 +211,56 @@ function vyzva(adresa, povod) {
   })
 }
 
+const sha256 = (bajty) => createHash('sha256').update(bajty).digest('hex')
+
+/**
+ * Podáva server presne to, čo sa zostavilo? Zariadenia si novú verziu vezmú len vtedy, keď každý súbor sedí s odtlačkom
+ * v pomocnom skripte (app/zostavenie/sw.js). Keby nesedel, nikto by sa neaktualizoval a nikto by sa to nedozvedel.
+ */
+export async function overWeb(adresa, zostava, { pokusov = 20, odstup = 3_000 } = {}) {
+  const subory = readdirSync(zostava, { recursive: true, withFileTypes: true }).filter((s) => s.isFile())
+    .map((s) => `/${relative(zostava, join(s.parentPath, s.name)).replaceAll('\\', '/')}`).filter((c) => c !== '/_headers')
+  const obsah = (cesta) => readFileSync(join(zostava, cesta))
+  const maByt = new Map(subory.map((c) => [c.replace(/\/index\.html$/, '/'), sha256(obsah(c))]))
+  if (subory.includes('/sw.js')) {
+    // To isté, čo si pri sťahovaní overí zariadenie. „/“ sa posudzuje rovnako ako tam, podľa textov, ktoré musí mať.
+    const skript = obsah('/sw.js').toString()
+    const [stale, naVyziadanie] = ['SUBORY', 'NA_VYZIADANIE'].map((m) => JSON.parse(new RegExp(`^const ${m} = (\\{.*\\})$`, 'm').exec(skript)[1]))
+    for (const [cesta, ma] of Object.entries({ ...stale, ...naVyziadanie })) {
+      if (cesta !== '/' && maByt.get(cesta) !== ma) throw new Error(`Pomocný skript čaká pri ${cesta} iný obsah, než je v zostave.`)
+    }
+    maByt.set('/', stale['/'])
+  }
+  const sedi = async (cesta, ma) => {
+    const o = await fetch(adresa + encodeURI(cesta), { cache: 'no-store' })
+    if (!o.ok) return `odpoveď ${o.status}`
+    const prislo = Buffer.from(await o.arrayBuffer())
+    return (Array.isArray(ma) ? ma.every((t) => prislo.includes(t)) : sha256(prislo) === ma) ? undefined : 'iný obsah'
+  }
+  let zle = [...maByt.keys()].map((c) => [c, ''])
+  for (let i = 0; i < pokusov && zle.length > 0; i++) {
+    // Nová zostava sa po serveroch Cloudflare rozchádza niekoľko sekúnd.
+    if (i > 0) await new Promise((ok) => setTimeout(ok, odstup))
+    const rad = zle.map(([c]) => c)
+    zle = []
+    const robotnik = async () => {
+      for (let c = rad.shift(); c; c = rad.shift()) {
+        const preco = await sedi(c, maByt.get(c)).catch((e) => e.message)
+        if (preco) zle.push([c, preco])
+      }
+    }
+    await Promise.all(Array.from({ length: 8 }, robotnik))
+  }
+  if (zle.length > 0) {
+    throw new Error(`${zle.length} súborov z ${maByt.size} na ${adresa} nesedí so zostavou: ${zle.slice(0, 5).map(([c, p]) => `${c} (${p})`).join(', ')}. Ľudia ostávajú na doterajšej verzii.`)
+  }
+  return maByt.size
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [co, adresa, povod] = process.argv.slice(2)
   if (co === 'rozhodni') await spustiRozhodnutie(process.env)
   else if (co === 'over') console.log(`✓ ${adresa}: ${await overServer(adresa, povod)}`)
+  else if (co === 'over-web') console.log(`✓ ${adresa}: ${await overWeb(adresa, povod)} súborov sedí so zostavou`)
   else throw new Error('neznámy krok')
 }

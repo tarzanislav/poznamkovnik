@@ -5,6 +5,7 @@ name: Android (ostré vydanie)
 #  - zostav:   bez tajomstiev; typy, testy a nepodpísaná APK s kontrolným súčtom
 #  - vydaj:    čaká na schválenie vlastníkom; nespúšťa kód aplikácie ani neinštaluje závislosti
 # Úloha „vydaj“ je jediná v repozitári s právom na zápis. Jej presný text stráži scripts/kontrola-pravidiel.mjs.
+# Podpisový kľúč má vlastné prostredie release-android, aby sa k nemu schválením webu nedostal nikto.
 on:
   push:
     branches: [main]
@@ -108,7 +109,7 @@ jobs:
     if: needs.rozhodni.outputs.co == 'vydanie' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    environment: release
+    environment: release-android
     permissions:
       contents: write
     steps:
@@ -119,7 +120,7 @@ jobs:
         run: |
           echo "ma=$MA_KLUC" >> "$GITHUB_OUTPUT"
           if [ "$MA_KLUC" != true ]; then
-            echo '::warning::V prostredí release chýba ANDROID_KLUC_BASE64 alebo ANDROID_KLUC_HESLO. Nič sa nevydalo. Postup: docs/prevadzka/android-kluc.md'
+            echo '::warning::V prostredí release-android chýba ANDROID_KLUC_BASE64 alebo ANDROID_KLUC_HESLO. Nič sa nevydalo. Postup: docs/prevadzka/android-kluc.md'
           fi
       - if: steps.kluc.outputs.ma == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

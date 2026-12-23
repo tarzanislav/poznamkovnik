@@ -87,16 +87,26 @@ const WORKSPACE = {
 
 /** Akcie GitHubu, ktoré workflowy smú použiť. Verziu určuje celý odtlačok, nie značka. */
 const AKCIE = new Set(['actions/checkout', 'actions/setup-node', 'actions/upload-artifact', 'actions/download-artifact'])
-/** Jediný workflow, ktorý smie čítať tajomstvá, a len v prostredí `release`. */
-const S_TAJOMSTVAMI = '.github/workflows/nasadenie.yml'
 /**
- * Jediná úloha s právom na zápis (vydanie na GitHube). Povolený je presne jej text a hlavička workflowu:
- * každá zmena v nej musí zmeniť aj tento odtlačok, takže ju v žiadosti vidno. Nový odtlačok vypíše sama kontrola.
+ * Jediné dve úlohy s kľúčom. Každá má vlastné prostredie a smie čítať len svoje tajomstvá, takže schválením webu sa
+ * nikto nedostane k podpisovému kľúču Androidu. Povolený je presne ich text a hlavička workflowu: každá zmena v nich
+ * musí zmeniť aj odtlačok tu, takže ju v žiadosti vidno. Nový odtlačok vypíše sama kontrola.
  */
-const SO_ZAPISOM = {
-  cesta: '.github/workflows/android-vydanie.yml',
-  uloha: 'vydaj',
-  odtlacok: '40cbbfb684cd72f4f69d486dcf772d16662d981eebcb074f82fb7fa3375e1486',
+const ULOHY_S_KLUCOM = {
+  '.github/workflows/nasadenie.yml': {
+    uloha: 'nasad',
+    prostredie: 'release',
+    tajomstva: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'],
+    odtlacok: 'a07c1fbaa20de75261896e43c037057add726bce5c63371ff633b677e9d4bf47',
+  },
+  '.github/workflows/android-vydanie.yml': {
+    uloha: 'vydaj',
+    prostredie: 'release-android',
+    tajomstva: ['ANDROID_KLUC_BASE64', 'ANDROID_KLUC_HESLO'],
+    // Jediné právo na zápis v repozitári: vydanie na GitHube.
+    zapis: 'contents: write',
+    odtlacok: '5cef5d01445845152cc6a70178122320672d3f5370abf4a72fe87c74df9809ae',
+  },
 }
 
 const ZAKLAD_WORKERA = {
@@ -343,10 +353,10 @@ function skontrolujWorkflow(cesta, text, chyba) {
   }
   if (!/^permissions:\n {2}contents: read\n(?! {2}\S)/m.test(text)) chyba(cesta, 'na začiatku musí byť len „permissions: contents: read“')
   // Presne povolená úloha sa z ďalších troch zákazov vynechá; zvyšok jej workflowu platí ako pre každý iný.
-  const zvysok = cesta === SO_ZAPISOM.cesta ? bezUlohySoZapisom(cesta, text, chyba) : text
+  const zvysok = Object.hasOwn(ULOHY_S_KLUCOM, cesta) ? bezUlohySKlucom(cesta, text, chyba) : text
   if (/\bwrite\b/.test(zvysok)) chyba(cesta, 'právo na zápis nie je povolené')
-  if (cesta !== S_TAJOMSTVAMI && /\bsecrets\b/.test(zvysok)) chyba(cesta, 'tajomstvá smie čítať len nasadenie.yml')
-  if (cesta !== S_TAJOMSTVAMI && /\benvironment\b['"]?\s*:/.test(zvysok)) chyba(cesta, 'prostredie smie použiť len nasadenie.yml')
+  if (/\bsecrets\b/i.test(zvysok)) chyba(cesta, 'tajomstvá smie čítať len úloha, ktorá ich má v ULOHY_S_KLUCOM')
+  if (/\benvironment\b['"]?\s*:/.test(zvysok)) chyba(cesta, 'prostredie smie použiť len úloha, ktorá ho má v ULOHY_S_KLUCOM')
 
   let odsadenieRun = -1
   for (const [i, r] of text.split('\n').entries()) {
@@ -367,14 +377,24 @@ function skontrolujWorkflow(cesta, text, chyba) {
 }
 
 /** Vráti workflow bez povolenej úlohy. Keď je v nej čokoľvek inak, ohlási to a nevynechá nič. */
-function bezUlohySoZapisom(cesta, text, chyba) {
+function bezUlohySKlucom(cesta, text, chyba) {
+  const povolene = ULOHY_S_KLUCOM[cesta]
   // Hlavička (spúšťanie, práva, premenné, predvolený shell) platí aj pre túto úlohu, preto patrí do odtlačku.
   const hlavicka = text.slice(0, text.indexOf('\njobs:\n'))
   // Úloha sa začína svojím menom odsadeným o dve medzery a končí sa ďalšou úlohou alebo koncom súboru.
-  const uloha = new RegExp(`^ {2}${SO_ZAPISOM.uloha}:\\n(?:(?: {3}.*)?\\n)+`, 'm').exec(text)?.[0] ?? ''
+  const uloha = new RegExp(`^ {2}${povolene.uloha}:\\n(?:(?: {3}.*)?\\n)+`, 'm').exec(text)?.[0] ?? ''
+  // Platí aj vtedy, keď niekto so zmenou úlohy zmenil aj jej odtlačok.
+  for (const [cele, meno] of uloha.matchAll(/\bsecrets\b(?:\.(\w+))?/gi)) {
+    if (!povolene.tajomstva.includes(meno)) chyba(cesta, `úloha ${povolene.uloha} smie čítať len ${povolene.tajomstva.join(' a ')}, nie ${cele}`)
+  }
+  const prostredia = [...uloha.matchAll(/\benvironment\b.*/g)].map(([r]) => r)
+  if (prostredia.join() !== `environment: ${povolene.prostredie}`) chyba(cesta, `úloha ${povolene.uloha} musí mať práve prostredie ${povolene.prostredie}`)
+  const zapisy = [...uloha.matchAll(/.*\bwrite\b.*/g)].map(([r]) => r.trim())
+  if (zapisy.join() !== (povolene.zapis ?? '')) chyba(cesta, `úloha ${povolene.uloha} má iné právo na zápis, než je povolené`)
+
   const odtlacok = createHash('sha256').update(hlavicka).update(uloha).digest('hex')
-  if (odtlacok === SO_ZAPISOM.odtlacok) return text.replace(uloha, '')
-  chyba(cesta, `úloha ${SO_ZAPISOM.uloha} s právom na zápis alebo hlavička workflowu nie je presne tá povolená (nový odtlačok ${odtlacok})`)
+  if (odtlacok === povolene.odtlacok) return text.replace(uloha, '')
+  chyba(cesta, `úloha ${povolene.uloha} s kľúčom alebo hlavička workflowu nie je presne tá povolená (nový odtlačok ${odtlacok})`)
   return text
 }
 
