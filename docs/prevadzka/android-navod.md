@@ -56,6 +56,10 @@ Nečíta SMS, kontakty, polohu ani oznámenia iných aplikácií.
 
 Niektoré telefóny šetria batériu tak, že zavretým aplikáciám budíky zrušia. V Poznámkovníku otvor Nastavenia, ťukni na „Keď upozornenia nechodia“ a potom na „Otvoriť nastavenia telefónu“. Tam nájdi batériu a povoľ prácu na pozadí bez obmedzenia. Pripomienku, ktorú zapíšeš na počítači, telefón oznámi, až keď na ňom Poznámkovník otvoríš.
 
+### Keď zazvoní pripomienka, ktorá je už hotová
+
+Kým je Poznámkovník v telefóne zavretý, nedozvie sa, že pripomienku medzitým vybavil niekto iný alebo ty na inom zariadení. Zazvoní preto aj tak. Po otvorení uvidíš, či je hotová.
+
 ---
 
 ## Česky
@@ -110,3 +114,7 @@ Nečte SMS, kontakty, polohu ani oznámení jiných aplikací.
 #### Když připomínka nezazvoní
 
 Některé telefony šetří baterii tak, že zavřeným aplikacím budíky zruší. V Poznámkovníku otevři Nastavení, klepni na „Když upozornění nechodí“ a potom na „Otevřít nastavení telefonu“. Tam najdi baterii a povol práci na pozadí bez omezení. Připomínku, kterou zapíšeš na počítači, telefon oznámí, až když na něm Poznámkovník otevřeš.
+
+#### Když zazvoní připomínka, která už je hotová
+
+Dokud je Poznámkovník v telefonu zavřený, nedozví se, že připomínku mezitím vyřídil někdo jiný nebo ty na jiném zařízení. Zazvoní proto i tak. Po otevření uvidíš, jestli je hotová.

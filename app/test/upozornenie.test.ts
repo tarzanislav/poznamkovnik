@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { DenRoka, Pripomienka, Termin, Upozornenie } from '@poznamkovnik/jadro'
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { hodina } from '../src/lib/cas'
 import { slovaUpozorneni } from '../src/moduly/pripomienky/upozornenie'
@@ -19,6 +20,12 @@ const skSlova = slovaUpozorneni(sk, 'sk-SK')
 const kde = { pasmo: PASMO, skryty: false }
 
 describe('upozornenie na zamknutej obrazovke', () => {
+  it('Android s nečitateľným plánom povie tú istú vetu ako aplikácia; v inom jazyku telefónu po anglicky', () => {
+    for (const [priecinok, t] of [['values', en], ['values-sk', sk], ['values-cs', cs], ['values-de', de], ['values-ru', ru]] as const) {
+      const xml = readFileSync(new URL(`../../src-tauri/gen/android/app/src/main/res/${priecinok}/strings.xml`, import.meta.url), 'utf8')
+      expect(/name="plan_necitatelny">([^<]*)</.exec(xml)?.[1], priecinok).toBe(t.balik.vyzva)
+    }
+  })
   it('dnes a zajtra sa rátajú k chvíli, keď zaznie, a v pásme zariadenia, ktorému patrí', () => {
     const v = (u: Upozornenie, pasmo = PASMO) => {
       const t = skSlova.upozornenie(u, { pasmo, skryty: false })

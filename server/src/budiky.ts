@@ -27,9 +27,11 @@ interface Zariadenie {
   readonly budiky: readonly Budik[]
 }
 export interface StavUctu {
-  /** Deň UTC, ktorému patria počítadlá `zapisov` a `dnes`. */
+  /** Deň UTC, ktorému patria počítadlá `zapisov`, `dorucenych` a `dnes`. */
   readonly den: number
   readonly zapisov: number
+  /** Koľko upozornení dnes odišlo celému účtu. Zariadenie sa dá odhlásiť a prihlásiť znova, účet nie. */
+  readonly dorucenych: number
   /** Riadky, ktoré budíky kedy stáli; rátajú sa do rozpočtu priestoru (0002 §9). */
   readonly riadkov: number
   /** Kedy treba trvalo zmazať náhrobky; `null` = žiadne nečakajú. Kvôli upozorneniu sa tak neprechádzajú všetky. */
@@ -51,16 +53,18 @@ export type VysledokDorucenia = 'dorucene' | 'odmietnute' | 'zruseny_odber' | 'z
 const ZNOVA_PO = [60_000, 300_000] as const
 /** Bezplatný plán dovolí jednému prebudeniu 50 odchádzajúcich požiadaviek; zvyšok ide v ďalšom. */
 const NARAZ = 40
+/** Toľko upozornení dostane účet za deň UTC. */
+const ZA_DEN_UCTU = BUDIKY.zaDen * BUDIKY.zariadeni
 /** Hodiny zariadenia smú byť o toľko inde. */
 const ODCHYLKA = HODINA
 
-const prazdny = (cas: number, zmazat: number | null): StavUctu => ({ den: denUtc(cas), zapisov: 0, riadkov: 0, zmazat, zariadenia: {} })
+const prazdny = (cas: number, zmazat: number | null): StavUctu => ({ den: denUtc(cas), zapisov: 0, dorucenych: 0, riadkov: 0, zmazat, zariadenia: {} })
 
 /** Stav s počítadlami dnešného dňa. */
 function dnesny(b: StavUctu, cas: number): StavUctu {
   const den = denUtc(cas)
   if (b.den === den) return b
-  return { ...b, den, zapisov: 0, zariadenia: Object.fromEntries(Object.entries(b.zariadenia).map(([id, z]) => [id, { ...z, dnes: 0 }])) }
+  return { ...b, den, zapisov: 0, dorucenych: 0, zariadenia: Object.fromEntries(Object.entries(b.zariadenia).map(([id, z]) => [id, { ...z, dnes: 0 }])) }
 }
 
 export const odtlacokAdresy = async (adresa: string): Promise<string> => naHex((await sha256(textNaBajty(adresa))).subarray(0, DLZKA_ODTLACKU_ADRESY))
@@ -88,13 +92,14 @@ export function prehlad(b: StavUctu | undefined, cas: number): SpravaBudikyMam {
 }
 
 /**
- * Nový stav po správe `budiky`, alebo prečo sa neprijme. Správa sa prijme celá alebo vôbec; keď nič nemení, vráti sa
- * pôvodný stav a nič sa nezapíše. `odtlacky` sú odtlačky adries v poradí `s.zoznamy`, `smie` povie, či zariadenie
- * patrí účtu a nie je odpojené.
+ * Nový stav po správe `budiky`, alebo prečo sa neprijme. Čo je nad strop alebo pokazené, zhodí celú správu. Zoznam
+ * zariadenia, ktoré účet nemá alebo ktorému odber zrušila služba, sa len preskočí: ten, kto ho poslal, o tom ešte
+ * nevie a jeho vlastné pripomienky za to nemôžu. Keď správa nič nemení, vráti sa pôvodný stav a nič sa nezapíše.
+ * `odtlacky` sú odtlačky adries v poradí `s.zoznamy`, `smie` povie, či zariadenie patrí účtu a nie je odpojené.
  */
 export function prijmi(
   doteraz: StavUctu | undefined, s: SpravaBudiky, odtlacky: readonly string[], smie: (zariadenie: IdHex) => boolean, cas: number, zmazat: () => number | null,
-): StavUctu | 'nespravne' | 'bez_prava' | 'plny' | 'preplnene' {
+): StavUctu | 'nespravne' | 'plny' | 'preplnene' {
   const b = dnesny(doteraz ?? prazdny(cas, zmazat()), cas)
   const dnes = denUtc(cas)
   const zariadenia: Record<IdHex, Zariadenie> = { ...b.zariadenia }
@@ -108,13 +113,15 @@ export function prijmi(
       delete zariadenia[z.zariadenie]
       continue
     }
-    lenRusi = false
-    if (!smie(z.zariadenie)) return 'bez_prava'
-    if (!adresaSluzby(z.adresa)) return 'nespravne'
     const odtlacok = odtlacky[i]!
     const ten = mal?.odtlacok === odtlacok ? mal : undefined
-    // Túto adresu služba odmietla; zariadenie si musí vypýtať novú.
-    if (ten && !ten.odber) return 'bez_prava'
+    // Adresu bez odberu služba odmietla; zariadenie si musí vypýtať novú.
+    if (!smie(z.zariadenie) || (ten && !ten.odber)) {
+      balikov += z.nove.length
+      continue
+    }
+    lenRusi = false
+    if (!adresaSluzby(z.adresa)) return 'nespravne'
     const kluc = naB64(z.kluc)
     const ostavaju = new Set(z.ostavaju)
     const budiky = (ten?.budiky ?? []).filter((x) => ostavaju.has(x.id))
@@ -125,7 +132,11 @@ export function prijmi(
     }
     if (new Set(budiky.map((x) => x.id)).size !== budiky.length) return 'nespravne'
     const poDnoch = new Map<number, number>([[dnes, mal?.dnes ?? 0]])
-    for (const x of budiky) poDnoch.set(denUtc(x.kedy), (poDnoch.get(denUtc(x.kedy)) ?? 0) + 1)
+    // Čo malo zaznieť včera, odíde dnes.
+    for (const { kedy } of budiky) {
+      const den = Math.max(dnes, denUtc(kedy))
+      poDnoch.set(den, (poDnoch.get(den) ?? 0) + 1)
+    }
     if (budiky.length > BUDIKY.naZariadenie || Math.max(...poDnoch.values()) > BUDIKY.zaDen) return 'plny'
     zariadenia[z.zariadenie] = { odtlacok, odber: { adresa: z.adresa, kluc }, dnes: mal?.dnes ?? 0, budiky }
   }
@@ -133,8 +144,9 @@ export function prijmi(
   for (const [id, z] of Object.entries(zariadenia)) if (!z.odber && Object.keys(zariadenia).length > BUDIKY.zariadeni) delete zariadenia[id]
   if (Object.keys(zariadenia).length > BUDIKY.zariadeni) return 'plny'
   if (!zmena) return doteraz ?? b
+  const este = Object.values(zariadenia).flatMap((z) => z.budiky).filter((x) => denUtc(x.kedy) <= dnes).length
   // Odhlásiť sa dá vždy; bez prihlásenia ho niet čo rušiť, takže to strop neobíde.
-  if (b.zapisov >= BUDIKY.zapisovZaDen && !lenRusi) return 'preplnene'
+  if (!lenRusi && (b.zapisov >= BUDIKY.zapisovZaDen || (este > 0 && b.dorucenych + este > ZA_DEN_UCTU))) return 'preplnene'
   return { ...b, zapisov: b.zapisov + 1, zariadenia }
 }
 
@@ -179,8 +191,11 @@ export function vysledok(stav: number): VysledokDorucenia {
 export function poDoruceni(doteraz: StavUctu, vysledky: readonly (Dorucenie & { readonly vysledok: VysledokDorucenia })[], cas: number): StavUctu {
   const b = dnesny(doteraz, cas)
   const zariadenia: Record<IdHex, Zariadenie> = { ...b.zariadenia }
+  let { dorucenych } = b
   for (const v of vysledky) {
     const z = zariadenia[v.zariadenie]
+    // Ráta sa aj to, čo odišlo zariadeniu, ktoré sa medzitým odhlásilo.
+    if (!z?.budiky.find((x) => x.id === v.id)?.pokusov) dorucenych++
     if (!z || z.odtlacok !== v.odtlacok) continue
     if (v.vysledok === 'zruseny_odber') {
       zariadenia[v.zariadenie] = { odtlacok: z.odtlacok, dnes: z.dnes, budiky: [] }
@@ -195,12 +210,21 @@ export function poDoruceni(doteraz: StavUctu, vysledky: readonly (Dorucenie & { 
       budiky: z.budiky.flatMap((y) => (y.id !== v.id ? [y] : dalsi === undefined ? [] : [{ ...y, pokusov, znova: cas + dalsi }])),
     }
   }
-  return { ...b, zariadenia }
+  return { ...b, dorucenych, zariadenia }
 }
 
-/** Bez toho, čo sa nepodarilo doručiť do konca platnosti (server stál, denný limit). */
+/**
+ * Bez toho, čo sa už odovzdať nedá: nepodarilo sa to do konca platnosti (server stál, denný limit), alebo server službu
+ * odberu nepozná. Takému zariadeniu ostane len odtlačok, aby si vypýtalo nový odber.
+ */
 export function bezStarych(b: StavUctu, cas: number): StavUctu {
-  const stary = (x: Budik): boolean => x.kedy + BUDIKY.platnost <= cas
-  if (!Object.values(b.zariadenia).some((z) => z.budiky.some(stary))) return b
-  return { ...b, zariadenia: Object.fromEntries(Object.entries(b.zariadenia).map(([id, z]) => [id, { ...z, budiky: z.budiky.filter((x) => !stary(x)) }])) }
+  let zmena = false
+  const zariadenia = Object.entries(b.zariadenia).map(([id, z]): [IdHex, Zariadenie] => {
+    const nepozna = z.odber !== undefined && !adresaSluzby(z.odber.adresa)
+    const budiky = nepozna ? [] : z.budiky.filter((x) => x.kedy + BUDIKY.platnost > cas)
+    if (!nepozna && budiky.length === z.budiky.length) return [id, z]
+    zmena = true
+    return [id, nepozna ? { odtlacok: z.odtlacok, dnes: z.dnes, budiky } : { ...z, budiky }]
+  })
+  return zmena ? { ...b, zariadenia: Object.fromEntries(zariadenia) } : b
 }

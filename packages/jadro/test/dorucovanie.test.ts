@@ -275,7 +275,6 @@ describe('upozornenia do zavretej aplikácie', () => {
     const [stary, idB] = [zoznam(s, a)!.adresa, b.jadro.toto.kluce.id]
     expect(priestorNaServeri(s, a).budiky.size).toBe(2)
     await pockaj(a.jadro.ucet.zablokujZariadenie(idB))
-    priestorNaServeri(s, a).budiky.delete(idB) // to robí skutočný server, V26
     await kym(() => zoznam(s, a)?.adresa !== stary && zoznam(s, a)?.zoznam.length === 1, 'nový odber')
     await posun(60_000)
     expect(priestorNaServeri(s, a).budiky.has(idB)).toBe(false)
@@ -287,10 +286,102 @@ describe('upozornenia do zavretej aplikácie', () => {
     pa.pripoj(a)
     await posun(60_000)
     expect(pa.odbery).toHaveLength(2)
-    // Odpojenému sa už nič nechystá; server by odmietol celú správu a s ňou aj zoznam tohto zariadenia.
+    // Odpojenému sa už nič nechystá.
     const { id } = await pridaj(sukromny(a), 'y', ZACIATOK + 2 * HODINA)
     await posun(5000)
     expect(await stavVeci(a, id)).toBe('pride')
+  })
+
+  /** Tri zariadenia jedného účtu so zapnutými upozorneniami a jednou pripomienkou o päť hodín. */
+  async function tri() {
+    const { s, a, b } = await dve()
+    const c = new Zariadenie('C', s)
+    await sparuj(a, c)
+    new SkusobnyPush().pripoj(c)
+    await zosynchronizovane(a, b, c)
+    for (const z of [a, b, c]) await pockaj(dorucovanie(z).zapni())
+    await zosynchronizovane(a, b, c)
+    const x = await pridaj(sukromny(a), 'x', ZACIATOK + 5 * HODINA)
+    await kym(async () => (await stavVeci(a, x.id)) === 'pride' && priestorNaServeri(s, a).budiky.size === 3, 'tri zoznamy', 120_000)
+    return { s, a, b, c, x }
+  }
+
+  test('R42 (časť) tretie zariadenie odpojí druhé: prvé, stále otvorené, nahráva ďalej', async () => {
+    const { s, a, b, c, x } = await tri()
+    const idB = b.jadro.toto.kluce.id
+    await pockaj(c.jadro.ucet.zablokujZariadenie(idB))
+    await posun(90_000)
+    const y = await pridaj(sukromny(a), 'y', ZACIATOK + 2 * HODINA)
+    await pockaj(sukromny(a).pripomienky.hotovo(x.id))
+    await posun(5000)
+    expect(await stavVeci(a, y.id)).toBe('pride')
+    expect(dorucovanie(a).stav.hodnota()).toEqual({ stav: 'zapnute' })
+    for (const z of [a, c]) expect(zoznam(s, z)!.zoznam.map((n) => n.kedy)).toEqual([ZACIATOK + 2 * HODINA])
+    expect(priestorNaServeri(s, a).budiky.has(idB)).toBe(false)
+    // Zoznam pre odpojené sa neposiela dookola.
+    const pred = sprav(s)
+    await posun(HODINA, 1000)
+    expect(sprav(s) - pred).toBeLessThanOrEqual(1)
+  })
+
+  test('R42 (časť) po strate servera dostane svoj zoznam hneď každý, kto sa pripojí', async () => {
+    const { s, a, b, c } = await tri()
+    const idB = b.jadro.toto.kluce.id
+    b.zabi()
+    await pockaj(c.jadro.zatvor())
+    a.vypniSiet()
+    s.priestory = new Map()
+    a.zapniSiet()
+    await zosynchronizovane(a)
+    const z = await pridaj(sukromny(a), 'z', ZACIATOK + 3 * HODINA)
+    await kym(async () => (await stavVeci(a, z.id)) === 'pride', 'nový server', 60_000)
+    expect([...priestorNaServeri(s, a).budiky.keys()]).toEqual([a.jadro.toto.kluce.id])
+    // Telefón sa k novému serveru pripojil len na chvíľu a nič nenahral; urobí to zaň počítač, len čo sa pripojí znova.
+    priestorNaServeri(s, a).zariadenia.set(idB, { clen: a.jadro.toto.ucet.idClena, naposledy: 0 })
+    a.vypniSiet()
+    await posun(2000)
+    a.zapniSiet()
+    await kym(() => zoznam(s, b)?.zoznam.length === 2, 'zoznam telefónu', 120_000)
+  })
+
+  test('R42 (časť) keď server odmietne zoznam iného zariadenia, vlastný prejde a neskúša sa dookola', async () => {
+    const { s, a, b } = await tri()
+    const idB = b.jadro.toto.kluce.id
+    b.zabi()
+    s.odmietniBudiky = (m) => (m.zoznamy.some((z) => z.zariadenie === idB) ? 'plny' : undefined)
+    const y = await pridaj(sukromny(a), 'y', ZACIATOK + 2 * HODINA)
+    await kym(async () => (await stavVeci(a, y.id)) === 'pride', 'vlastný zoznam')
+    expect(dorucovanie(a).stav.hodnota()).toEqual({ stav: 'zapnute' })
+    const pred = sprav(s, 'A')
+    await posun(HODINA, 1000)
+    expect(sprav(s, 'A') - pred).toBeLessThanOrEqual(3)
+    // Len čo prekážka pominie, prejde s ďalšou zmenou aj cudzí.
+    s.odmietniBudiky = undefined
+    await pridaj(sukromny(a), 'w', ZACIATOK + 4 * HODINA)
+    await posun(60_000)
+    expect(zoznam(s, b)!.zoznam.map((n) => n.kedy)).toEqual(zoznam(s, a)!.zoznam.map((n) => n.kedy))
+  })
+
+  test('R42 (časť) keď server odmietne všetko, aplikácia nesľubuje a sama to skúsi znova', async () => {
+    const { s, a } = await dve()
+    await pockaj(dorucovanie(a).zapni())
+    s.odmietniBudiky = () => 'nespravne'
+    const { id } = await pridaj(sukromny(a), 'x', ZACIATOK + 5 * HODINA)
+    await posun(60_000)
+    expect(dorucovanie(a).stav.hodnota()).toEqual({ stav: 'vypnute', preco: 'server' })
+    expect(await stavVeci(a, id)).toBe('server')
+    // Keď človek to, čo prekážalo, vráti, netreba čakať.
+    await pockaj(sukromny(a).pripomienky.zmaz(id))
+    await posun(1000)
+    expect(dorucovanie(a).stav.hodnota()).toEqual({ stav: 'zapnute' })
+    await pockaj(sukromny(a).pripomienky.obnov(id))
+    await posun(2 * HODINA, 1000)
+    expect(sprav(s, 'A')).toBeLessThanOrEqual(5)
+    expect(await stavVeci(a, id)).toBe('server')
+    s.odmietniBudiky = undefined
+    await posun(HODINA, 1000)
+    expect(await stavVeci(a, id)).toBe('pride')
+    expect(dorucovanie(a).stav.hodnota()).toEqual({ stav: 'zapnute' })
   })
 
   test('R39 (časť) na opakované upozornenie sa reaguje raz a vedia to aj ostatné moje zariadenia', async () => {

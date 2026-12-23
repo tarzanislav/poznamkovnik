@@ -5,7 +5,7 @@ import { KolekciaNahrady, polia, PridelitelnaNahrada, type Prostredie, type Prie
 import type { Cas, CielPresunu, Id, IdClena, IdPriestoru, KamUlozit, KolekciaUloh, Novy, Pridelenie, Pripomienka, Pripomienky, Termin, Vratitelne, Vybavenie, Zaznam, Zmena } from '../rozhranie'
 import { DEN, datumZoDna, naMiestny, pasmoZariadenia } from './cas'
 import { terminZCasu } from './opakovanie'
-import { dopisPripomienku, odlozenie, overPripomienku, overTermin, pridelenie, prijatie, stavPripomienky, vybaveniePripomienky, vybavenieTerminu, type Zapis, zobrazenie, zrusenieVybavenia } from './zaznamy'
+import { dopisPripomienku, odlozenie, overPripomienku, overTermin, pridelenie, prijatie, stavPripomienky, vybaveniePripomienky, vybavenieTerminu, type Zapis, zmenaDatumu, zobrazenie, zrusenieVybavenia } from './zaznamy'
 
 abstract class UlohyNahrady<T extends Zaznam & Pridelenie> extends PridelitelnaNahrada<T> implements KolekciaUloh<T> {
   protected abstract over(z: Zapis, nova: boolean): void
@@ -26,7 +26,7 @@ abstract class UlohyNahrady<T extends Zaznam & Pridelenie> extends PridelitelnaN
   }
   override async uprav(id: Id, zmena: Zmena<T>): Promise<void> {
     this.over(zmena as Zapis, false)
-    await this.sklad.p.zapis(() => this.zapis(id, polia(this.dopis(zmena as Zapis))))
+    await this.sklad.p.zapis(() => this.zapis(id, { ...polia(this.dopis(zmena as Zapis)), ...zmenaDatumu(this.sklad.najdi(id) as unknown as Zapis, zmena as Zapis, this.priestor.ja, this.teraz) }))
   }
   override pridel(id: Id, komu: IdClena | undefined): Promise<void> {
     return this.sklad.p.zapis(() => this.zapis(id, pridelenie(komu, this.priestor.ja, this.teraz)))

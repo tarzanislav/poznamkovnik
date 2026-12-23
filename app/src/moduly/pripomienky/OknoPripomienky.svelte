@@ -27,7 +27,7 @@
   import Okno from '../../prvky/Okno.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
   import Dorucenie from './Dorucenie.svelte'
-  import { opakovanieSlovom, PREDSTIHY, predstihSlovom, prvyVyskyt, uzBolo, volbyOpakovania } from './logika'
+  import { ajNepriestupne, opakovanieSlovom, PREDSTIHY, predstihSlovom, pravidloPreDen, prvyVyskyt, uzBolo, volbyOpakovania } from './logika'
   import Prepojenie from './Prepojenie.svelte'
   import { CASY, datumZ } from './dni'
   import StavPridelenia from './StavPridelenia.svelte'
@@ -86,12 +86,10 @@
     { text: ptxt().detail.oTyzden, datum: oDni(7) },
   ])
 
-  /** Pravidlo ako „každý pondelok“ sa so zmenou dňa posunie s ním, inak by deň a opakovanie hovorili každý niečo iné. */
   function zmenDen(novy: string) {
-    const i = datum && opakovanie ? volbyOpakovania(datum, undefined).indexOf(opakovanie) : -1
+    if (novy) opakovanie = datum ? pravidloPreDen(opakovanie, datum, novy) : ajNepriestupne(opakovanie, novy)
     datum = novy
     hlaska = ''
-    if (i > 0 && novy) opakovanie = volbyOpakovania(novy, undefined)[i] ?? ''
   }
   function prepniPredstih(p: number) {
     const v = predstihy.includes(p) ? predstihy.filter((x) => x !== p) : [...predstihy, p]

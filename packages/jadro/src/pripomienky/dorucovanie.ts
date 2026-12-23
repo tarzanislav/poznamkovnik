@@ -32,6 +32,8 @@ const BEZ_VSETKYCH = { vlastna: 20_000, cudzia: 300_000 }
 const ODPOVED = 30_000
 /** Služba prehliadača práve neodpovedá alebo zlyhalo úložisko. */
 const PO_CHYBE = 300_000
+/** Keď server odmietol aj vlastný zoznam (iné hodiny, iná verzia), skúsi sa to znova, aj keď spojenie trvá celý deň. */
+const PO_ODMIETNUTI = 3_600_000
 /** Koľko odberov po sebe služba zrušila bez jediného doručenia, kým to aplikácia prizná. */
 const ODMIETNUTI = 2
 const ODOZVY_PO = 40 * DEN
@@ -109,8 +111,13 @@ export class DorucovanieZariadenia implements Dorucovanie {
   #vlastna: { readonly prva: Cas; readonly posledna: Cas } | undefined
   #cudzia: { readonly podpis: string; readonly od: Cas } | undefined
   #pauzaDo = 0
-  /** Server poslednú zmenu odmietol; do ďalšieho spojenia sa neskúša znova. */
-  #odmietol = false
+  /**
+   * Server poslednú zmenu odmietol. `ine`: boli v nej aj zoznamy iných zariadení, kým nič neprijme, ide len vlastný.
+   * `vsetko`: neprešiel ani ten, znova sa skúsi po `#skusPo`.
+   */
+  #odmietol: 'ine' | 'vsetko' | undefined
+  #skusPo = 0
+  #poslalIne = false
   #zapina = false
   #zatvorene = false
   #nacitane!: () => void
@@ -155,9 +162,12 @@ export class DorucovanieZariadenia implements Dorucovanie {
     if (pred.pripojene === s.pripojene && pred.sukromny === s.sukromny && pred.vsetky === s.vsetky) return
     this.#spojenie = s
     if (!s.pripojene) {
+      const serverMal = this.#server
       this.#server = undefined
       this.#vLete = undefined
-      this.#odmietol = false
+      this.#odmietol = undefined
+      // Čo server preskočil, lebo zariadenie nepoznal, sa po novom spojení pošle znova; medzitým sa mohlo pripojiť.
+      for (const id of this.#potvrdene.keys()) if (serverMal?.has(id) !== true) this.#potvrdene.delete(id)
       this.#hotovo()
     }
     if (s.sukromny && !pred.sukromny) {
@@ -173,6 +183,7 @@ export class DorucovanieZariadenia implements Dorucovanie {
     this.#zapisov = m.zapisov
     if (this.#vLete !== undefined) for (const [id, podpis] of this.#vLete.plany) this.#potvrdene.set(id, podpis)
     this.#vLete = undefined
+    this.#odmietol = undefined
     const moje = this.#server.get(this.o.toto)
     this.#zapamataj({ server: true, odtlacok: moje?.odtlacok ?? '', budiky: moje?.budiky ?? [] })
     this.#hotovo()
@@ -181,8 +192,16 @@ export class DorucovanieZariadenia implements Dorucovanie {
 
   chyba(kod: string, skusPo: Cas | undefined): void {
     this.#vLete = undefined
+    // Neprijalo sa nič, aj keď medzitým prišla správa o zmene od iného zariadenia.
+    this.#potvrdene.clear()
     if (kod === 'preplnene') this.#pauzaDo = skusPo ?? this.o.teraz() + 3_600_000
-    else this.#odmietol = true
+    else if (this.#poslalIne && this.#odmietol === undefined) {
+      this.#odmietol = 'ine'
+      this.mojaZmena()
+    } else {
+      this.#odmietol = 'vsetko'
+      this.#skusPo = this.o.teraz() + PO_ODMIETNUTI
+    }
     this.#hotovo()
     this.prehodnot()
   }
@@ -381,15 +400,20 @@ export class DorucovanieZariadenia implements Dorucovanie {
       this.#vLete = undefined
       this.#hotovo()
     }
-    const zmeny = this.#rozdiel(ciele)
+    const zmeny = this.#rozdiel(this.#odmietol === undefined ? ciele : ciele.filter((c) => c.z.id === this.o.toto))
     if (zmeny.length === 0) {
+      if (this.#odmietol === 'vsetko') {
+        // Čo prekážalo, človek medzitým zmenil; server má pre toto zariadenie presne to, čo má mať.
+        this.#odmietol = 'ine'
+        this.#prepocitajStav(ciele)
+      }
       if (this.#server !== undefined) this.#vlastna = undefined
       this.#cudzia = undefined
       // Prvé upozornenie o chvíľu zaznie a zoznam sa skráti; vtedy treba stav pre obrazovku povedať znova.
       return this.#znovaO(Math.min(...ciele.flatMap((c) => c.budiky.slice(0, 1).map((b) => b.kedy - cas + 1000)), 3_600_000))
     }
-    if (this.#server === undefined || this.#odmietol) return
-    const kedy = Math.max(this.#pauzaDo, hned && (this.#vlastna !== undefined || this.#spojenie.vsetky) ? 0 : this.#kedySmie(zmeny))
+    if (this.#server === undefined) return
+    const kedy = Math.max(this.#pauzaDo, this.#odmietol === 'vsetko' ? this.#skusPo : 0, hned && (this.#vlastna !== undefined || this.#spojenie.vsetky) ? 0 : this.#kedySmie(zmeny))
     if (kedy > cas) return this.#znovaO(kedy - cas)
     await this.#posli(zmeny)
   }
@@ -447,6 +471,7 @@ export class DorucovanieZariadenia implements Dorucovanie {
     }
     if (this.#server === undefined || !this.o.posli({ zoznamy, upozornenia })) return
     this.#vlastna = undefined
+    this.#poslalIne = zmeny.some((z) => z.ciel !== undefined && z.ciel.z.id !== this.o.toto)
     this.#vLete = { koniec: this.o.teraz() + ODPOVED, plany: new Map(zmeny.flatMap(({ ciel, podpis }) => (ciel === undefined ? [] : [[ciel.z.id, podpis]]))) }
     this.#znovaO(ODPOVED)
   }
@@ -477,7 +502,7 @@ export class DorucovanieZariadenia implements Dorucovanie {
     if (this.o.spolocne) return vypnute('spolocne')
     const push = this.#push
     if (push === undefined || this.#neznamaSluzba) return vypnute('nevie')
-    if (!this.#ulozene.server || this.#odmietol) return vypnute('server')
+    if (!this.#ulozene.server || this.#odmietol === 'vsetko') return vypnute('server')
     const povolenie = push.povolenie()
     if (povolenie === 'odmietnute' || povolenie === 'plocha' || povolenie === 'nevie') return vypnute(povolenie)
     if (povolenie === 'mozno' || this.#mojOdber() === undefined) return vypnute('nezapnute')

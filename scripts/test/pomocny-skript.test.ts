@@ -388,6 +388,18 @@ describe('upozornenia do zavretej aplikácie', () => {
     expect(a.upozornenia.at(-1)).toMatchObject({ title: 'Poznámkovník', body: 'Otvor ho', tag: 'vyzva' })
   })
 
+  it.each([
+    ['prázdny objekt', {}], ['nič', null], ['bez údajov', { notification: { title: 'x', body: 'y' } }], ['bez nadpisu', { notification: { data: { kluc: 'k', kedy: 1 } } }],
+    ['iný tvar', { notification: 'text' }], ['pole', [1, 2]],
+  ])('R43 (časť) balík nečakaného tvaru (%s) ukáže aspoň výzvu', async (_, obsah) => {
+    const { a } = await sVerziouA()
+    await a.sprava({ vyzva: { nadpis: 'Poznámkovník', text: 'Otvor ho' } })
+    await a.push(obsah)
+    expect(a.upozornenia).toMatchObject([{ title: 'Poznámkovník', body: 'Otvor ho', tag: 'vyzva' }])
+    await a.ukon('notificationclick')
+    expect(a.otvorene).toEqual([`${POVOD}/`])
+  })
+
   it('R43 (časť) čo zaznelo, sa aplikácii ohlási raz; neskoršia odozva ešte raz a prežije to reštart skriptu aj aktualizáciu', async () => {
     const { a, caches } = await sVerziouA()
     const teraz = Date.now()

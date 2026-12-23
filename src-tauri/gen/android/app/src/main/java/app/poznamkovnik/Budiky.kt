@@ -30,11 +30,12 @@ internal object Budiky {
   @Synchronized
   fun naplanuj(k: Context, plan: JSONObject, potvrdene: Long, zhasni: Set<String>): Boolean {
     val novy = zJson(plan)
-    // Nečitateľný starý plán sa nedá zachrániť a nový ho aj tak celý nahrádza.
-    val rozvrh = (runCatching { nacitaj(k) }.getOrNull() ?: Rozvrh(novy.slova)).nahrad(novy, potvrdene, zhasni)
+    // Nečitateľný starý plán sa nedá zachrániť a nový ho aj tak celý nahrádza; čo z neho visí, už nemá kto zhasnúť.
+    val stary = runCatching { nacitaj(k) }.onFailure { oznamenia(k).cancelAll() }.getOrNull()
+    val rozvrh = (stary ?: Rozvrh(novy.slova)).nahrad(novy, potvrdene, zhasni)
     pripravKanal(k, rozvrh.slova)
     uloz(k, rozvrh)
-    zhasni.forEach { oznamenia(k).cancel(it, CISLO) }
+    (zhasni + NECITATELNY).forEach { oznamenia(k).cancel(it, CISLO) }
     nastavBudik(k, rozvrh)
     return smiePresne(k)
   }
@@ -90,6 +91,23 @@ internal object Budiky {
     ukaz.forEachIndexed { i, b -> ukaz(k, b, r.slova, prve = i == zvoni, odlozit = r.daSaOdlozit(b, teraz)) }
   }
 
+  /**
+   * Plán sa nedá prečítať, takže nevedno, čo a kedy malo zaznieť. Mlčať by bolo horšie: človek sa na telefón spolieha.
+   * Text je pevný, v jazyku telefónu; nový plán dostane telefón, len čo sa aplikácia otvorí.
+   */
+  fun vyzvi(k: Context) {
+    if (vPopredi) return
+    val otvor = Intent(k, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val oznamenie = stavba(k)
+      .setContentTitle("Poznámkovník")
+      .setContentText(k.getString(R.string.plan_necitatelny))
+      .setStyle(Notification.BigTextStyle().bigText(k.getString(R.string.plan_necitatelny)))
+      .setAutoCancel(true)
+      .setOnlyAlertOnce(true)
+      .setContentIntent(PendingIntent.getActivity(k, 0, otvor, PRIZNAKY))
+    oznamenia(k).notify(NECITATELNY, CISLO, oznamenie.build())
+  }
+
   /** Aplikácia prišla na obrazovku alebo z nej odišla. Čo nestihla ukázať, ukáže o chvíľu telefón. */
   fun popredie(k: Context, ano: Boolean) {
     if (vPopredi == ano) return
@@ -131,9 +149,9 @@ internal object Budiky {
     budiky(k).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, kedy, zamer)
   }
 
-  /** Úschova systému na chvíľu zlyhala; plán je celý, skúsi sa to o pár minút. */
+  /** Úschova systému zlyhala; plán je celý, skúsi sa to o pár minút. Keď nepomôže ani to, treba to povedať človeku. */
   fun skusNeskor(k: Context, pokus: Int) {
-    if (pokus < POKUSOV) nastav(k, System.currentTimeMillis() + PO_CHYBE, zvonenie(k, pokus + 1))
+    if (pokus < POKUSOV) nastav(k, System.currentTimeMillis() + PO_CHYBE, zvonenie(k, pokus + 1)) else vyzvi(k)
   }
 
   private fun zvonenie(k: Context, pokus: Int = 0) = vysielanie(k, prijimac(k, ZVONI).putExtra(POKUS, pokus))
@@ -153,12 +171,13 @@ internal object Budiky {
     oznamenia(k).createNotificationChannel(kanal)
   }
 
+  private fun stavba(k: Context) = Notification.Builder(k, KANAL)
+    .setSmallIcon(R.drawable.ikona_upozornenia)
+    .setColor(k.getColor(R.color.ikona_pozadie))
+    .setShowWhen(true)
+
   private fun ukaz(k: Context, b: Budik, slova: Slova, prve: Boolean, odlozit: Boolean) {
-    fun stavba() = Notification.Builder(k, KANAL)
-      .setSmallIcon(R.drawable.ikona_upozornenia)
-      .setColor(k.getColor(R.color.ikona_pozadie))
-      .setWhen(b.kedy)
-      .setShowWhen(true)
+    fun stavba() = stavba(k).setWhen(b.kedy)
     // Kľúč v adrese rozlišuje zámery navzájom; je v ňom len náhodné Id a čas.
     val adresa = Uri.fromParts("pripomienka", b.kluc, null)
     val otvor = Intent(k, MainActivity::class.java).setAction(OTVOR).setData(adresa).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -246,6 +265,7 @@ internal object Budiky {
   const val POKUS = "pokus"
   private const val KANAL = "pripomienky"
   private const val PLAN = "plan"
+  private const val NECITATELNY = "plan_necitatelny"
   private const val CISLO = 1
   private const val PO_ODCHODE = 3_000L
   private const val PO_CHYBE = 10 * 60_000L
@@ -267,9 +287,10 @@ class BudikyPrijimac : BroadcastReceiver() {
         else -> Budiky.zazvon(k)
       }
     } catch (e: UschovaKlucov.Chyba) {
-      if (e.kod != "uschova_poskodena") Budiky.skusNeskor(k, zamer.getIntExtra(Budiky.POKUS, 0))
+      if (e.kod == "uschova_poskodena") Budiky.vyzvi(k) else Budiky.skusNeskor(k, zamer.getIntExtra(Budiky.POKUS, 0))
     } catch (e: JSONException) {
-      // Poškodený plán alebo plán v tvare, ktorému táto verzia nerozumie, nahradí aplikácia novým, keď sa otvorí.
+      // Tvar, ktorému táto verzia nerozumie.
+      Budiky.vyzvi(k)
     }
   }
 }

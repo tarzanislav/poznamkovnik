@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { Pripomienka, Termin } from '@poznamkovnik/jadro'
+import { casTerminu, dalsiVyskyt, type MiestnyTermin, type Pripomienka, type Termin } from '@poznamkovnik/jadro'
 import { describe, expect, it, vi } from 'vitest'
 import { zoradModuly } from '../src/lib/lista.svelte'
-import { kategoriaPodlaNazvu, kedySlovom, opakovanieSlovom, prvyVyskyt, rozdelPripomienky, rozdelTerminy, volbyOpakovania } from '../src/moduly/pripomienky/logika'
+import { kategoriaPodlaNazvu, kedySlovom, opakovanieSlovom, pravidloPreDen, prvyVyskyt, rozdelPripomienky, rozdelTerminy, volbyOpakovania } from '../src/moduly/pripomienky/logika'
 import { najblizsiDen, zostavNavrh } from '../src/moduly/pripomienky/navrh'
 import { rozpoznaj } from '../src/moduly/pripomienky/rozpoznaj'
 import { MODULY } from '../src/moduly/register'
@@ -80,6 +80,47 @@ describe('opakovanie', () => {
     expect(volbyOpakovania('2026-12-31', undefined)).toContain('FREQ=MONTHLY;BYMONTHDAY=-1')
     expect(volbyOpakovania('2026-12-07', 'FREQ=DAILY;INTERVAL=3').at(-1)).toBe('FREQ=DAILY;INTERVAL=3')
     expect(new Set(volbyOpakovania('2026-12-31', 'FREQ=DAILY')).size).toBe(volbyOpakovania('2026-12-31', undefined).length)
+  })
+})
+
+describe('29. február', () => {
+  const POSLEDNY = 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1'
+  const roky = (r: string, datum: string, kolko: number) => {
+    const von = [datum]
+    for (let t: MiestnyTermin = termin(datum); von.length < kolko; von.push(t.datum)) t = dalsiVyskyt(t, r, casTerminu(t))!
+    return von
+  }
+  it('„každý rok“ je v nepriestupnom roku 28. 2.; platí to v okne aj v zápise jedným riadkom', () => {
+    const v = volbyOpakovania('2028-02-29', undefined)
+    expect(v.at(-1)).toBe(POSLEDNY)
+    expect(v).not.toContain('FREQ=YEARLY')
+    expect(roky(POSLEDNY, '2028-02-29', 6)).toEqual(['2028-02-29', '2029-02-28', '2030-02-28', '2031-02-28', '2032-02-29', '2033-02-28'])
+    const navrh = (text: string) => zostavNavrh(text, rozpoznaj(text, 'sk', new Date(TERAZ)), 'sk', TERAZ)
+    expect(navrh('29. 2. narodeniny každý rok')).toEqual({ nazov: 'Narodeniny', datum: '2028-02-29', cas: undefined, opakovanie: POSLEDNY })
+    expect(navrh('28. 2. narodeniny každý rok')).toMatchObject({ datum: '2027-02-28', opakovanie: 'FREQ=YEARLY' })
+    expect(navrh('29. 2. kontrola každé 2 roky').opakovanie).toBe('FREQ=YEARLY;INTERVAL=2;BYMONTH=2;BYMONTHDAY=-1')
+  })
+  it('po „Hotovo“ je vec na 28. 2. a v ponuke ostane jediné „každý rok“', () => {
+    const v = volbyOpakovania('2029-02-28', POSLEDNY)
+    expect(v.filter((r) => r && opakovanieSlovom(termin('2029-02-28'), r, sk) === 'každý rok')).toEqual([POSLEDNY])
+    expect(pravidloPreDen(POSLEDNY, '2029-02-28', '2029-03-05')).toBe('FREQ=YEARLY')
+    expect(pravidloPreDen('FREQ=YEARLY', '2027-03-05', '2028-02-29')).toBe(POSLEDNY)
+  })
+})
+
+describe('zmena dňa opakovanej veci', () => {
+  it('pravidlo sa posunie s dňom a ostane toho istého druhu', () => {
+    // 14. je druhý štvrtok, 31. posledný deň aj posledná nedeľa: ponuka má na každý deň iný počet riadkov.
+    expect(pravidloPreDen('FREQ=YEARLY', '2027-01-14', '2027-01-31')).toBe('FREQ=YEARLY')
+    expect(pravidloPreDen('FREQ=WEEKLY;BYDAY=TH', '2027-01-14', '2027-01-31')).toBe('FREQ=WEEKLY;BYDAY=SU')
+    expect(pravidloPreDen('FREQ=MONTHLY;BYDAY=2TH', '2027-01-14', '2027-01-04')).toBe('FREQ=MONTHLY;BYDAY=1MO')
+    expect(pravidloPreDen('FREQ=MONTHLY;BYMONTHDAY=-1', '2027-01-31', '2027-02-28')).toBe('FREQ=MONTHLY;BYMONTHDAY=-1')
+    // Čo nový deň nemá, ostane aspoň mesačné.
+    expect(pravidloPreDen('FREQ=MONTHLY;BYMONTHDAY=-1', '2027-01-31', '2027-01-14')).toBe('FREQ=MONTHLY;BYMONTHDAY=14')
+    expect(pravidloPreDen('FREQ=YEARLY;INTERVAL=2', '2027-03-05', '2028-02-29')).toBe('FREQ=YEARLY;INTERVAL=2;BYMONTH=2;BYMONTHDAY=-1')
+    // Vlastné pravidlo a „neopakovať“ sa nemenia.
+    expect(pravidloPreDen('FREQ=DAILY;INTERVAL=3', '2027-01-14', '2027-01-31')).toBe('FREQ=DAILY;INTERVAL=3')
+    expect(pravidloPreDen('', '2027-01-14', '2027-01-31')).toBe('')
   })
 })
 
