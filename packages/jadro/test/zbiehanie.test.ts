@@ -7,8 +7,10 @@
 import { describe, expect, test } from 'vitest'
 import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
-import { dobehni, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import type { Obchod, Transakcia } from '../src/ulozisko/databaza'
+import { dobehni, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
+import { type Plan, RYCHLOSTI } from './pomocky/plan'
 import { dveZariadenia, pis, rodina, rodinny, sukromny } from './pomocky/scenare'
 import type { ServerVPamati } from './pomocky/server'
 import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
@@ -158,7 +160,27 @@ function zlaSiet(s: ServerVPamati, n: Nahoda): void {
   }
 }
 
-async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
+/** Podiel transakcií, ktoré zlyhajú až pri potvrdení (plné úložisko, prehliadač stratil databázu). */
+const PODIEL_ZLYHANI = 0.02
+
+/** Náhodne vybrané zápisy zariadenia zlyhajú; vráti prepínač. Volá sa po každom otvorení jadra. */
+function kazUlozisko(z: Zariadenie, n: Nahoda, kaz: () => boolean): void {
+  const { db } = z.jadro.spravca
+  const povodny = db.zapis.bind(db)
+  db.zapis = ((obchody: readonly Obchod[], f: (t: Transakcia) => unknown) =>
+    povodny(
+      obchody,
+      kaz() && n.ano(PODIEL_ZLYHANI)
+        ? async (t: Transakcia) => {
+            await f(t)
+            await t.kluce(obchody[0]!)
+            throw new DOMException('umelé zlyhanie', 'QuotaExceededError')
+          }
+        : f,
+    )) as typeof db.zapis
+}
+
+async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko = false): Promise<void> {
   const n = new Nahoda(semienko * 10 + kolko)
   const m = new Model()
   let s: ServerVPamati
@@ -178,19 +200,30 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
   await zosynchronizovane(...z)
   s.limitZaMinutu = Infinity
   zlaSiet(s, n)
+  let kaz = zleUlozisko
+  if (zleUlozisko) for (const x of z) kazUlozisko(x, n, () => kaz)
   const chyby: unknown[] = []
   const mrtve = new WeakSet<object>()
+  /** Operácie, ktoré sa ešte neskončili úspechom ani chybou. */
+  const bezia = new Set<{ readonly jadro: object; readonly cislo: number }>()
   for (let i = 0; i < OPERACII * kolko; i++) {
     const x = z[i % kolko]!
     const p = kolko === 4 && n.ano(0.8) ? rodinny(x) : sukromny(x)
     // Bez čakania na koniec: operácie sa prekrývajú medzi sebou aj s príjmom, ako v skutočnom používaní.
     const { jadro } = x
-    void operacia(x, p, n, m, p !== x.jadro.sukromny).catch((e: unknown) => {
-      // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
-      if (mrtve.has(jadro)) return
-      // Záznam mohlo medzitým zmazať iné zariadenie; človek by uvidel hlášku a nič by sa nestalo.
-      if (!(e instanceof Chyba && e.kod === 'nenajdene')) chyby.push(e)
-    })
+    const beziaca = { jadro, cislo: i }
+    bezia.add(beziaca)
+    void operacia(x, p, n, m, p !== x.jadro.sukromny)
+      .catch((e: unknown) => {
+        // Aplikácia medzitým spadla; jej odpovede už nikto nečíta.
+        if (mrtve.has(jadro)) return
+        // Záznam mohlo medzitým zmazať iné zariadenie; človek by uvidel hlášku a nič by sa nestalo.
+        if (e instanceof Chyba && (e.kod === 'nenajdene' || (zleUlozisko && e.kod === 'plne'))) return
+        chyby.push(e)
+      })
+      .finally(() => bezia.delete(beziaca))
+    // Pri riadenom pláne sa mení aj rýchlosť úložiska; náhoda operácií ostáva tá istá.
+    if (plan?.nahoda.ano(0.01)) plan.ulozisko = RYCHLOSTI[plan.nahoda.vyber(['bezne', 'bezne', 'pomale', 'pretazene'] as const)]
     if (n.ano(0.5)) await dobehni(1 + n.cele(4))
     if (n.ano(0.04)) await posun(n.cele(4000))
     if (n.ano(0.01)) {
@@ -198,30 +231,45 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
       else x.zapniSiet()
     }
     if (n.ano(0.001)) {
-      await pockaj(x.jadro.spravca.vyprazdni())
-      await dobehni()
+      // Otvorenie celej databázy by pri preťaženom úložisku trvalo minúty; skúša sa tu pád, nie štart.
+      if (plan !== undefined) plan.ulozisko = RYCHLOSTI.bezne
+      // Raz spadne v pokoji, raz uprostred rozrobených zápisov.
+      if (n.ano()) {
+        await pockaj(x.jadro.spravca.vyprazdni())
+        await dobehni()
+      }
       mrtve.add(x.jadro)
       x.zabi()
       await x.znova()
+      if (zleUlozisko) kazUlozisko(x, n, () => kaz)
     }
     if (chyby.length > 0) throw chyby[0]
   }
   s.filter = undefined
+  kaz = false
+  // Dobiehanie na preťaženom zariadení: spojenie vyprší skôr, než sa dávka uloží.
+  if (plan !== undefined) plan.ulozisko = RYCHLOSTI[plan.nahoda.vyber(['pomale', 'pretazene'] as const)]
   for (const x of z) x.zapniSiet()
-  // Sieť vyššie správy aj ticho strácala; čo sa stratilo ako posledné, zistí až návrat aplikácie do popredia.
-  await posun(11_000)
-  for (const x of z) x.jadro.synchronizacia.teraz()
-  await posun(5000)
+  // Sieť vyššie správy aj ticho strácala. Čo sa stratilo ako posledné, zistí návrat aplikácie do popredia,
+  // a keď sa jej nikto nedotkne, do štvrťhodiny ona sama.
+  if (semienko % 2 === 0) {
+    await posun(11_000)
+    for (const x of z) x.jadro.synchronizacia.teraz()
+    await posun(5000)
+  } else await posun(16 * 60_000, 1000)
   // Po toľkých výpadkoch mohol zasiahnuť strop spojení za hodinu. Krok musí byť oveľa kratší než čas
   // na odpoveď servera, inak by vypršal skôr, než dobehne úložisko.
   for (let i = 0; i < 40 && z.some((x) => x.stavSync.stav !== 'synchronizovane' || x.stavSync.caka > 0); i++) await posun(100_000, 1000)
+  if (plan !== undefined) plan.ulozisko = RYCHLOSTI.bezne
   await zosynchronizovane(...z)
   if (chyby.length > 0) throw chyby[0]
+  // Keby volanie nikdy neskončilo, človek by čakal na uloženie donekonečna; o neúspechu sa musí dozvedieť.
+  expect([...bezia].filter((x) => !mrtve.has(x.jadro)).map((x) => x.cislo)).toEqual([])
 
   const texty = new Map<string, string>()
   for (const x of z) {
     for (const id of x.jadro.spravca.riadky.keys()) {
-      const { text } = await stav(x, { priestor: id })
+      const { text } = await pockaj(stav(x, { priestor: id }))
       const prvy = texty.get(id)
       if (prvy === undefined) texty.set(id, text)
       else expect(text === prvy, `rovnaký stav priestoru ${id} v zariadení ${x.meno}`).toBe(true)
@@ -239,7 +287,7 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
       const historia: string[] = []
       for (const y of z) {
         const riadok = x.v === undefined ? undefined : y.jadro.spravca.riadok(x.priestor, x.v)
-        const bolo = riadok === undefined ? 'neviem' : await y.jadro.spravca.pouzi({ priestor: x.priestor, dok: riadok.dok, okruh: riadok.okruh, druh: riadok.druh }, (d) => String(JSON.stringify(d.doc.exportJsonUpdates()).includes(x.hladaj)))
+        const bolo = riadok === undefined ? 'neviem' : await pockaj(y.jadro.spravca.pouzi({ priestor: x.priestor, dok: riadok.dok, okruh: riadok.okruh, druh: riadok.druh }, (d) => String(JSON.stringify(d.doc.exportJsonUpdates()).includes(x.hladaj))))
         historia.push(`${y.meno}: ${bolo}`)
       }
       throw new Error(`chýba ${kluc}${x.v === undefined ? '' : ` v ${x.v}`}; v histórii: ${historia.join(', ')}`)
@@ -247,15 +295,23 @@ async function skuska(semienko: number, kolko: 2 | 4): Promise<void> {
     overene++
   }
   expect(overene).toBeGreaterThan(OPERACII * kolko * 0.2)
-  for (const x of z) await x.jadro.zatvor()
+  for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
 describe('náhodné zbiehanie', () => {
   const premenne = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
   const od = Number(premenne['SEMIENKO'] ?? 1)
-  // Všetkých 50 semienok trvá asi štvrť hodiny; bežné spustenie berie prvé dve, celok `SEMIENOK=50`.
+  // Bežné spustenie berie prvé dve semienka, celok `SEMIENOK=50`. `PLAN` vyberie jediný spôsob behu.
   const pocet = Number(premenne['SEMIENOK'] ?? 2)
+  const plan = premenne['PLAN']
   for (let i = od; i < od + pocet; i++) {
-    for (const kolko of [2, 4] as const) test(`S2 náhodné zbiehanie: ${kolko} zariadenia, semienko ${i}`, () => skuska(i, kolko), 900_000)
+    for (const kolko of [2, 4] as const) {
+      const popis = `${kolko} zariadenia, semienko ${i}`
+      // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
+      if (plan === undefined || plan === 'povodny') test(`S2 náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
+      // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
+      if (plan === undefined || plan === 'riadeny') test(`S2 náhodné zbiehanie, riadené plánovanie: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p)), 900_000)
+      if (plan === undefined || plan === 'zlyhania') test(`S2 náhodné zbiehanie, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true)), 900_000)
+    }
   }
 })

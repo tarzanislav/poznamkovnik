@@ -903,12 +903,15 @@ export class JadroImpl implements Jadro {
         for (const x of this.#zlozky.values()) x.sync.teraz()
       },
       predPozadim: async () => {
-        await this.spravca.vyprazdni()
+        // Aj keď sa niečo nepodarilo uložiť, zvyšok má odísť; chyba sa vráti až na konci.
+        const ulozene = this.spravca.ulozVsetko()
+        await ulozene.catch(() => {})
         const vsetky = [...this.#zlozky.values()].map((x) => {
           x.sync.hned()
           return x.sync.pokoj()
         })
         await Promise.race([Promise.all(vsetky), new Promise((s) => setTimeout(s, 3000))])
+        await ulozene
       },
       udalosti: (prijemca) => {
         this.#prijemcovia.add(prijemca)
@@ -1000,7 +1003,7 @@ export class JadroImpl implements Jadro {
       await this.#v.parovanie.zrusVsetko()
       for (const x of this.#zlozky.values()) await x.sync.vypni()
       this.#zatvorene = true
-      if (!this.#db.zatvorena) await this.spravca.zatvorVsetko()
+      await this.spravca.zatvorVsetko()
     } finally {
       this.#zatvorene = true
       this.#db.zatvor()

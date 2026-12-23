@@ -3,9 +3,12 @@
 // Celé jadro proti skutočnému Workeru v miestnom workerd. Podrobné prípady skúšajú testy so serverom
 // v pamäti; tu ide o to, či sa obe strany zhodnú na protokole aj po výpadku, strate dát a limite.
 
-import { dekodujObalku, naHex, textNaBajty, zHex } from '@poznamkovnik/protokol'
+import { dekodujObalku, dekodujSpravuServera, kodujSpravuKlienta, naHex, textNaBajty, textZaloz, VERZIA_PROTOKOLU, zHex } from '@poznamkovnik/protokol'
 import { type SkusobnyServer, spustiSkusobnyServer } from '@poznamkovnik/server/skusobny'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { overKartu } from '../src/sifrovanie/karta'
+import { podpis } from '../src/sifrovanie/primitiva'
+import { Retaz } from '../src/sifrovanie/retaz'
 import { kym, pockaj, posun, skutocnyCas } from './pomocky/cas'
 import { nazvy, pis, rodinny, sukromny } from './pomocky/scenare'
 import { SkutocnaSiet } from './pomocky/skutocny'
@@ -386,5 +389,36 @@ describe('jadro a skutočný Worker', () => {
     // Server vidí len hlavičky obálok, ktoré dokument 0003 povoľuje.
     const [prva] = await server.sql<{ data: { hex: string } }>(r, 'SELECT data FROM zmeny_1 ORDER BY por LIMIT 1')
     expect(dekodujObalku(zHex(prva!.data.hex)).okruh).toBe(1)
+  })
+
+  test('S14 súkromný priestor, ktorý si skôr obsadil niekto iný podvrhnutou rodinou, dostane jeho vlastník', async () => {
+    novaSiet()
+    const a = zariadenie('A')
+    // Účet vznikne bez siete (lietadlo, plný strop účtov, limit adresy), priestor na serveri teda ešte nie je.
+    a.vypniSiet()
+    await a.novyUcet('Mama')
+    const { id } = sukromny(a).kontext
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'prvá poznámka' }))
+    // Člen rodiny pozná identitu obete z jej karty, teda aj Id jej súkromného priestoru.
+    const u = zariadenie('U')
+    const { ucet, kluce, karta, osvedcenie } = (await u.novyUcet('Útočník')).toto
+    const retaz = new Retaz(id, ucet.identita.verejny)
+    retaz.pridaj(retaz.vyrob({ ukon: 'pridaj', karta: overKartu(karta), rola: 'hlavny' }, ucet.identita))
+    const obsadene = await new Promise<string>((hotovo) => {
+      const s = siet.soket('U', `${server.url.replace('http', 'ws')}/s/${id}`)
+      s.binaryType = 'arraybuffer'
+      s.onmessage = (e) => {
+        const m = dekodujSpravuServera(new Uint8Array(e.data as ArrayBuffer))
+        if (m.typ !== 'vyzva') return hotovo(m.typ)
+        const podpisane = podpis(kluce.podpis.tajny, textZaloz(id, m.nonce, 'rodina', karta, retaz.hlava))
+        s.send(kodujSpravuKlienta({ typ: 'zaloz', protokol: VERZIA_PROTOKOLU, aplikacia: '1.0.0', osvedcenie, druh: 'rodina', karta, podpis: podpisane, zaznamy: retaz.zaznamy }))
+      }
+    })
+    expect(obsadene).toBe('vitaj')
+    a.zapniSiet()
+    await zosynchronizovane(a)
+    expect(await server.sql(id, "SELECT v FROM meta WHERE k = 'druh'")).toEqual([{ v: 'sukromny' }])
+    expect((await server.sql<{ n: number }>(id, 'SELECT count(*) n FROM zmeny_0'))[0]!.n).toBeGreaterThan(0)
+    expect(a.udalost('podozrivy_server')).toEqual([])
   })
 })

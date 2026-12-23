@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { afterEach, beforeAll, beforeEach, vi } from 'vitest'
+import { type Oneskorenia, Plan } from './plan'
 
 /** 22. 12. 2026, 17:00 UTC */
 export const ZACIATOK = Date.UTC(2026, 11, 22, 17)
@@ -27,14 +28,30 @@ export function skutocnyCas(): void {
 }
 const pocka = (ms: number): Promise<void> => new Promise((s) => setTimeout(s, ms))
 
-/** Nechá dobehnúť úložisko a mikroúlohy bez posunu času. */
+let plan: Plan | undefined
+/** Vykoná test na jedinej časovej osi, ktorú určuje semienko (`plan.ts`); ostatné pomôcky sa jej prispôsobia. */
+export async function riadene<T>(semienko: number, f: (p: Plan) => Promise<T>, ulozisko?: Oneskorenia): Promise<T> {
+  const p = new Plan(semienko, ZACIATOK, ulozisko)
+  const vrat = p.nasad()
+  plan = p
+  try {
+    return await f(p)
+  } finally {
+    plan = undefined
+    vrat()
+  }
+}
+
+/** Nechá dobehnúť úložisko a mikroúlohy bez posunu času. Pri riadenom pláne je to `kol` milisekúnd. */
 export async function dobehni(kol = 12): Promise<void> {
+  if (plan !== undefined) return plan.posun(kol)
   for (let i = 0; i < kol; i++) await new Promise<void>((s) => setImmediate(s))
 }
 
 /** Posunie čas po malých krokoch a medzi nimi nechá dobehnúť úložisko. */
 export async function posun(ms: number, krok = 100): Promise<void> {
   if (skutocny) return pocka(ms)
+  if (plan !== undefined) return plan.posun(ms)
   await dobehni()
   let zostava = ms
   while (zostava > 0) {
