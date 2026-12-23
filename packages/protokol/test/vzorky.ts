@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { naHex, type SpravaKlienta, type SpravaServera, DLZKA_KARTY, DLZKA_OSVEDCENIA } from '../src/index'
+import { DLZKA_BALIKA_UPOZORNENIA, DLZKA_KARTY, DLZKA_OSVEDCENIA, naHex, type SpravaKlienta, type SpravaServera } from '../src/index'
 import type { Nahoda } from './pomocky'
 
 export function spravyKlienta(n: Nahoda): SpravaKlienta[] {
@@ -25,6 +25,14 @@ export function spravyKlienta(n: Nahoda): SpravaKlienta[] {
     { typ: 'posli', cislo: 8, okruh: 0, zostava: true, obalky: [n.bajty(3)] },
     { typ: 'daj', okruh: 0, od: 5, stopa: naHex(n.bajty(8)), najviac: 20_000 },
     { typ: 'caka', okruh: 1, doky: [id()], pocet: 3, vek: 5_000, este: 60_000, kod: 1 },
+    {
+      typ: 'budiky',
+      zoznamy: [
+        { zariadenie: id(), adresa: 'https://web.push.apple.com/QGk3', kluc: n.bajty(65), ostavaju: [naHex(n.bajty(8))], nove: [{ id: naHex(n.bajty(8)), kedy: 1_800_000_000_000, listok: `${'a'.repeat(36)}.${'b'.repeat(150)}.${'c'.repeat(86)}` }] },
+        { zariadenie: id(), adresa: null, kluc: null, ostavaju: [], nove: [] },
+      ],
+      upozornenia: [n.bajty(DLZKA_BALIKA_UPOZORNENIA)],
+    },
   ]
 }
 
@@ -52,6 +60,7 @@ export function spravyServera(n: Nahoda): SpravaServera[] {
     { typ: 'pritomni', moje: 1, ini: 2 },
     { typ: 'predzvesti', zoznam: [] },
     { typ: 'predzvesti', zoznam: [{ zariadenie: id(), clen: id(), okruh: 0, doky: [], pocet: 1, od: 1_800_000_000_000, do: 1_800_000_010_000, kod: 42 }] },
+    { typ: 'budiky_mam', zapisov: 3, zariadenia: [{ zariadenie: id(), odtlacok: stopa(), zruseny: false, dnes: 2, budiky: [stopa(), stopa()] }] },
     { typ: 'chyba', kod: 'epocha', na: 'posli', cislo: 7, okruh: 0, aktualna: null },
     { typ: 'chyba', kod: 'zablokovane', vyrok: n.bajty(132) },
     { typ: 'chyba', kod: 'preplnene', na: 'posli', cislo: 1, skus_po: 1_800_000_000_000 },

@@ -146,6 +146,7 @@ export class Zariadenie {
     j?.spravca.db.prerus()
     // Mŕtva aplikácia nemá ani časovače.
     j?.odkazy.vypni()
+    j?.upozornenia.dorucovanie.zatvor()
     for (const z of [j?.zlozkaSukromneho, j?.zlozkaRodiny]) void z?.sync.vypni()
     this.#zamky.uvolniVsetko()
     this.#zamky = new Zamky()

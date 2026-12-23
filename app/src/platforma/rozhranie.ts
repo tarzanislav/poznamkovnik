@@ -4,7 +4,7 @@
 // Obrazovky nikdy nevolajú prehliadač ani Tauri priamo, vždy len toto rozhranie.
 // Implementácie: web.ts (prehliadač a iPhone), neskôr tauri.ts (Android, Windows). Výber: index.ts.
 
-import type { Platforma, Uschova } from '@poznamkovnik/jadro'
+import type { Platforma, PushPrehliadaca, TextUpozornenia, UkazaneUpozornenie, Uschova } from '@poznamkovnik/jadro'
 
 export type VysledokUkonu = 'hotovo' | 'zrusene' | 'nejde'
 /** `treba_tuknut`: systém okno otvorí, len ak oň človek požiada novým ťuknutím. */
@@ -34,6 +34,18 @@ export interface VysledokKontroly {
   readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene'
   /** Pri „pripravena“: koľko bajtov sa ešte musí stiahnuť. */
   readonly stiahnut?: number
+}
+
+/** Upozornenia, ktoré prehliadač ukáže, aj keď je aplikácia zavretá (docs/rozhodnutia/0009 B1). */
+export interface WebPush {
+  readonly push: PushPrehliadaca & { readonly povod: string }
+  /**
+   * `ukazane` sa zavolá, keď prehliadač nejaké ukázal; `otvor` dostane adresu za mriežkou z upozornenia, na ktoré
+   * človek ťukol. Vracia zrušenie.
+   */
+  pocuvaj(volaj: { ukazane(): void; otvor(kam: string): void }): () => void
+  /** Slová, ktorými pomocný skript vyzve na otvorenie aplikácie, keď prehliadač odber zruší. */
+  ulozVyzvu(text: TextUpozornenia): Promise<void>
 }
 
 export interface ObalPlatformy {
@@ -93,6 +105,11 @@ export interface ObalPlatformy {
    * Ako sa v ňom človek rozhodol, povie `vysledok`; keď z okna odíde, nemusí prísť nikdy.
    */
   prejdiNaNovuVerziu(): Promise<{ readonly vysledok: Promise<void> } | void>
+
+  /** Chýba tam, kde upozornenia nejdú cez prehliadač. */
+  readonly webPush?: WebPush
+  /** Ktoré upozornenia ukázal systém sám, bez otvorenej aplikácie; každé vráti raz. Chýba, kde to nevie. */
+  ukazane?(): Promise<readonly UkazaneUpozornenie[]>
 
   /** Text, ktorý človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
   priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string }) => void): () => void

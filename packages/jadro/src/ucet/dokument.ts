@@ -4,7 +4,7 @@
 // Bežný účet ich má v dokumente `ucet` súkromného priestoru, takže ich dostanú všetky jeho
 // zariadenia. Spoločné zariadenie rodiny súkromný priestor nemá a drží si ich miestne.
 
-import { type Bajty, type IdHex, naB64, spoj, textNaBajty, zB64 } from '@poznamkovnik/protokol'
+import { adresaSluzby, type Bajty, type IdHex, naB64, spoj, textNaBajty, zB64 } from '@poznamkovnik/protokol'
 import { LoroDoc, type LoroMap } from 'loro-crdt'
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cislo, cisloAleboNic, nastavPole, objekt, overVelkost, text, textAleboNic } from '../dokumenty/polia'
@@ -31,6 +31,38 @@ export interface ZaznamZariadenia {
   readonly platforma: Platforma
   readonly pridane: number
   readonly osvedcenie?: string
+  readonly odber?: Odber
+  /** Upozornenia, na ktoré človek na tom zariadení reagoval a od ktorých závisí ďalšie: kľúč → kedy. */
+  readonly odozvy?: Readonly<Record<string, number>>
+}
+
+/**
+ * Odber Web Push zariadenia (0009 B1). Vďaka nemu balík pre zavretý telefón vyrobí aj počítač. Server z neho pozná len
+ * adresu a verejný kľúč lístkov; `p256dh`, `auth` a `tajny` účet nikdy neopustia.
+ */
+export interface Odber {
+  readonly adresa: string
+  readonly p256dh: string
+  readonly auth: string
+  /** Pár kľúčov na lístky (P-256). */
+  readonly kluc: string
+  readonly tajny: string
+  /** Adresa aplikácie v tom prehliadači. */
+  readonly povod: string
+  readonly jazyk: string
+  readonly pasmo: string
+  readonly od: number
+}
+
+/** Odber, ktorému táto verzia nerozumie, akoby nebol; v dokumente ostáva. */
+function citajOdber(h: unknown): Odber | undefined {
+  const o = objekt(h)
+  const v = { od: cislo(o['od']) } as Record<string, unknown>
+  for (const k of ['adresa', 'p256dh', 'auth', 'kluc', 'tajny', 'povod', 'jazyk', 'pasmo']) v[k] = text(o[k])
+  const odber = v as unknown as Odber
+  const kluce = [[odber.p256dh, 87], [odber.kluc, 87], [odber.auth, 22], [odber.tajny, 43]] as const
+  if (kluce.some(([k, dlzka]) => k.length !== dlzka || !/^[\w-]+$/u.test(k)) || adresaSluzby(odber.adresa) === undefined || !/^https?:\/\/[^/]+$/u.test(odber.povod)) return undefined
+  return odber
 }
 
 /** Kde údaje účtu bývajú. */
@@ -130,7 +162,17 @@ export class UdajeUctu {
       const z = objekt(h)
       if (z['zmazane'] !== undefined) return []
       const platforma = text(z['platforma'], 'web') as Platforma
-      return [bezPrazdnych({ id, nazov: text(z['nazov']), platforma, pridane: cislo(z['pridane']), osvedcenie: textAleboNic(z['osvedcenie']) })]
+      const odozvy = Object.fromEntries(Object.entries(objekt(z['odozvy'])).filter((x): x is [string, number] => typeof x[1] === 'number'))
+      return [bezPrazdnych({ id, nazov: text(z['nazov']), platforma, pridane: cislo(z['pridane']), osvedcenie: textAleboNic(z['osvedcenie']), odber: citajOdber(z['odber']), odozvy })]
+    })
+  }
+
+  /** Každé zariadenie píše len svoje. Hodnota je jedna, aby sa z dvoch odberov nikdy nezložil tretí. */
+  zapisUpozornenia(id: IdHex, zmena: { readonly odber?: Odber | null; readonly odozvy?: Readonly<Record<string, number>> }): Promise<void> {
+    return this.u.zmen('upozornenia', (doc) => {
+      const m = doc.getMap('zariadenia').ensureMergeableMap(id)
+      if (zmena.odber !== undefined) nastavPole(m, 'odber', zmena.odber)
+      if (zmena.odozvy !== undefined) nastavPole(m, 'odozvy', zmena.odozvy)
     })
   }
 

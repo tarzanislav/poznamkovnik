@@ -30,4 +30,4 @@ function soStrazou(p: ObalPlatformy): ObalPlatformy {
 
 export const platforma: ObalPlatformy = soStrazou(jeObalAndroid() ? androidPlatforma() : webovaPlatforma())
 
-export type { Instalacia, NovaVerzia, ObalPlatformy, VysledokKontroly, VysledokUkonu } from './rozhranie'
+export type { Instalacia, NovaVerzia, ObalPlatformy, VysledokKontroly, VysledokUkonu, WebPush } from './rozhranie'

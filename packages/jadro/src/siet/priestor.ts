@@ -20,6 +20,7 @@ import {
   naHex,
   NULOVA_HLAVA,
   type PredzvestServera,
+  type SpravaBudiky,
   type SpravaServera,
   type SpravyServera,
   textAhoj,
@@ -68,6 +69,9 @@ export interface OkolieSynchronizacie {
   zmenaStavu(): void
   /** Koľko dokumentov okruhu má zmeny, ktoré sa v zariadení nepodarilo uložiť. */
   neulozenych(okruh: CisloOkruhu): number
+  /** Upozornenia, ktoré má server doručiť mojim zariadeniam (0009), a prečo ich zmenu neprijal. */
+  budikyMam(m: SpravyServera['budiky_mam']): void
+  chybaBudikov(kod: KodChybyServera, skusPo: number | undefined): void
   /** Čo server hovorí o neodoslaných zmenách iných zariadení (0008); časy sú v hodinách tohto zariadenia. */
   predzvesti(p: readonly PredzvestServera[]): void
   podozrenie(dovod: string): void
@@ -220,6 +224,16 @@ export class SynchronizaciaPriestoru {
   }
   get pripojena(): boolean {
     return this.#vitaj
+  }
+  /** O koľko ms sú hodiny servera pred hodinami zariadenia. */
+  get posunHodin(): number {
+    return this.#posunHodin
+  }
+  /** Zmena zoznamu upozornení (0009). Odosielanie zmien na ňu nečaká; keď sa stratí, zistí sa to po ďalšom spojení. */
+  posliBudiky(s: SpravaBudiky): boolean {
+    if (!this.#vitaj || this.#spojenie === undefined) return false
+    this.#spojenie.posli({ typ: 'budiky', ...s }, false)
+    return true
   }
   /** Pripojenie je, ale dávky idú celé sekundy. */
   get pomala(): boolean {
@@ -665,6 +679,9 @@ export class SynchronizaciaPriestoru {
         this.o.predzvesti(m.zoznam.filter((p) => p.zariadenie !== ja).map((p) => ({ ...p, od: Math.min(p.od - this.#posunHodin, this.o.teraz()), do: p.do - this.#posunHodin })))
         break
       }
+      case 'budiky_mam':
+        this.o.budikyMam(m)
+        break
       case 'nove_zariadenie':
         this.#mojeIne = true
         this.o.noveZariadenie(m.zariadenie)
@@ -785,6 +802,10 @@ export class SynchronizaciaPriestoru {
     if (m.na === 'daj_kluce') this.#kluceVLete.clear()
     // Predzvesť je len informácia; čo na ňu server povie, nesmie zastaviť odosielanie.
     if (m.na === 'caka') return true
+    if (m.na === 'budiky') {
+      this.o.chybaBudikov(m.kod, m.skus_po)
+      return true
+    }
     const kod: KodChybyServera = m.kod
     switch (kod) {
       case 'zablokovane':

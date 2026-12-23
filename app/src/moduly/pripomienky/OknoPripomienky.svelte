@@ -26,6 +26,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
+  import Dorucenie from './Dorucenie.svelte'
   import { opakovanieSlovom, PREDSTIHY, predstihSlovom, prvyVyskyt, uzBolo, volbyOpakovania } from './logika'
   import Prepojenie from './Prepojenie.svelte'
   import { CASY, datumZ } from './rozpoznaj'
@@ -150,7 +151,7 @@
 
 <Okno nadpis={povodna ? ptxt().detail.pripomienka : ptxt().zapis.pripomienka} {zavri}>
   <form onsubmit={uloz} novalidate>
-    {#if povodna}<div class="stav"><StavPridelenia uloha={povodna} {clenovia} /></div>{/if}
+    {#if povodna}<div class="stav"><StavPridelenia uloha={povodna} {clenovia} /></div><Dorucenie id={povodna.id} />{/if}
 
     <label><span class="popis-pola">{ptxt().detail.co}</span><input class="pole" bind:this={polePola} bind:value={nazov} maxlength="200" autocomplete="off" oninput={() => (hlaska = '')} /></label>
 

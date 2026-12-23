@@ -138,6 +138,44 @@ export const en: TextyPripomienok = {
     rozumiem: 'Got it',
   },
 
+  /** What happens while the app is closed (see sk.ts). */
+  dorucenie: {
+    nadpis: 'Alerts',
+    prepinac: 'Alert me even when the app is closed',
+    prepinacPopis: 'Applies to this device.',
+    skryt: 'Don’t show what it’s about',
+    skrytPopis: 'The lock screen will only say “You have a reminder”. Applies to all your devices.',
+    ponuka: 'Poznámkovník can alert you even when it’s closed. You just need to allow it once on this device.',
+    zapnut: 'Turn on alerts',
+    terazNie: 'Not now',
+    akoNaTo: 'Show me how',
+    nepodariloSa: 'Couldn’t turn on alerts. Try again when you’re connected to the internet.',
+    pride: 'You’ll get it even when the app is closed.',
+    posielaSa: 'Keep the app open for a moment while the alert is being set up.',
+    neskor: 'You’ll get it if you open the app at least once before then. We’ll remind you in time.',
+    lenOtvorena: 'You’ll only get it while the app is open.',
+    preco: {
+      nezapnute: 'Alerts aren’t turned on for this device.',
+      odmietnute: 'Your browser is blocking alerts from Poznámkovník. You can allow them in the browser’s settings.',
+      plocha: 'On iPhone and iPad this works once you add Poznámkovník to your Home Screen.',
+      nevie: 'This browser can’t alert you while the app is closed.',
+      spolocne: 'A shared device only alerts while the app is open.',
+      server: 'We don’t send alerts to a closed app yet.',
+      vela_zariadeni: 'You already have alerts turned on for five devices. Turn them off where you don’t need them.',
+      sluzba: 'The browser has repeatedly rejected alerts. We’ll try again each time you open the app.',
+      vela: 'There are too many alerts for that day.',
+      dnes_dost: 'There have been too many changes today. Open the app tomorrow and the alert will be set up.',
+    },
+    inemu: 'Anyone who has Poznámkovník closed will find out when they open it.',
+  },
+
+  balik: {
+    skryte: 'You have a reminder',
+    viac: (n: number) => `${n} ${tvarDvoch(n, 'reminder', 'reminders')}`,
+    vyzva: 'Open Poznámkovník to keep your reminders coming.',
+    zmeskane: 'Missed',
+  },
+
   ticho: {
     nadpis: 'Quiet hours',
     text: 'Poznámkovník doesn’t disturb you during this time. Anything due then comes all at once afterwards.',

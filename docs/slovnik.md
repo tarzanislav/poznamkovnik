@@ -44,6 +44,7 @@
 | miesto (v zariadení, na serveri) | místo | space | Speicherplatz | место |
 | nová verzia | nová verze | new version | neue Version | новая версия |
 | plocha | plocha | Home Screen | Startbildschirm, na iPhone Home-Bildschirm | главный экран, na iPhone экран «Домой» |
+| upozornenie (na zamknutej obrazovke, v pruhu) | upozornění | alert | Mitteilung | уведомление |
 | odkaz autorovi | vzkaz | message | Nachricht | сообщение |
 
 ## Ako písať

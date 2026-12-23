@@ -30,6 +30,7 @@
     {@render volba('rodina', ptxt().komu.rodina)}
     {#each ludia as c (c.id)}{@render volba(c.id, c.somToJa ? `${c.meno}, ${txt().spolocne.ja}` : c.meno, c)}{/each}
   </div>
+  {#if komu !== 'ja' && !clenovia.some((c) => c.somToJa && c.id === komu)}<p class="male tlmene">{ptxt().dorucenie.inemu}</p>{/if}
 </fieldset>
 
 <style>
@@ -38,6 +39,9 @@
     margin: 0;
     padding: 0;
     border: 0;
+  }
+  p {
+    margin-top: 8px;
   }
   div {
     display: flex;

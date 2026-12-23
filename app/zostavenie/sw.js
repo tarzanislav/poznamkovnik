@@ -6,6 +6,7 @@
 //  - Nedokončené alebo poškodené stiahnutie skončí chybou inštalácie; bežiaca verzia sa tým nezmení.
 //  - Predošlá verzia ostáva uložená: pre okná, ktoré ešte bežia, a ako záchrana, keby sa nová nespustila („vrat“).
 //  - Drží len súbory aplikácie. Poznámky a kľúče sú v inom úložisku a tento skript sa ich nedotýka.
+//  - Ukáže upozornenie, ktoré príde do zavretej aplikácie, a zapamätá si, čo zaznelo (docs/rozhodnutia/0009 B1).
 // Zoznam súborov a VERZIA sa dopĺňajú pri zostavení (zostavenie/zasuvka.ts).
 
 const VERZIA = '__VERZIA_SW__'
@@ -107,6 +108,8 @@ self.addEventListener('message', (udalost) => {
   // Človek sa môže vrátiť na predošlú verziu a ďalšia vydaná verzia to sama zruší.
   if (sprava === 'vrat') odpovedz(predosla().then(async (m) => (await zapisStav('pouzi', m), !!m)))
   if (sprava === 'stav') odpovedz(Promise.all([predosla(), pouzivana()]).then(([p, u]) => ({ predosla: !!p, vratena: u !== ZASOBAREN })))
+  if (sprava === 'ukazane') odpovedz(ohlasUkazane())
+  if (data?.vyzva) udalost.waitUntil(zapisStav('vyzva', JSON.stringify(data.vyzva)))
   const subor = data?.doplnit
   if (Object.hasOwn(NA_VYZIADANIE, subor ?? '')) {
     udalost.waitUntil(
@@ -135,3 +138,89 @@ self.addEventListener('fetch', (udalost) => {
     })(),
   )
 })
+
+// ── Upozornenia ──
+
+/** Po takom čase je upozornenie zmeškané; prišlo neskoro, lebo zariadenie bolo vypnuté alebo bez internetu. */
+const NESKORO = 60 * 60_000
+/** Dlhšie si netreba pamätať, čo zaznelo: server ani služba nič staršie neposielajú. */
+const PAMATAJ = 3 * 24 * 60 * 60_000
+
+/** Zmeny zoznamu idú po jednej, aby sa z dvoch upozornení naraz jedno nestratilo. */
+let rad = Promise.resolve()
+function zmenUkazane(zmen) {
+  const beh = rad.then(async () => {
+    const zoznam = JSON.parse((await citajStav('ukazane')) ?? '[]')
+    const { nove, vysledok } = zmen(zoznam.filter((x) => x.kedy > Date.now() - PAMATAJ))
+    await zapisStav('ukazane', JSON.stringify(nove))
+    return vysledok
+  })
+  rad = beh.catch(() => {})
+  return beh
+}
+/** Zapíše, že upozornenie zaznelo alebo že naň človek zareagoval. Vráti, či už raz zaznelo. */
+const zapamataj = ({ kluc, kedy }, odozva) =>
+  zmenUkazane((zoznam) => {
+    const je = zoznam.find((x) => x.kluc === kluc && x.kedy === kedy)
+    const ostatne = zoznam.filter((x) => x !== je)
+    return { nove: [...ostatne, { kluc, kedy, odozva: odozva || (je?.odozva ?? false), ohlasene: false }], vysledok: je !== undefined }
+  })
+/** Čo zaznelo a aplikácia o tom ešte nevie. */
+const ohlasUkazane = () =>
+  zmenUkazane((zoznam) => ({ nove: zoznam.map((x) => ({ ...x, ohlasene: true })), vysledok: zoznam.filter((x) => !x.ohlasene).map(({ kluc, kedy, odozva }) => ({ kluc, kedy, odozva })) }))
+
+const okna = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+
+async function ukaz(nadpis, moznosti) {
+  await self.registration.showNotification(nadpis, { icon: '/ikony/ikona-192.png', badge: '/ikony/znacka-96.png', ...moznosti })
+}
+/** Slová tejto výzvy sem aplikácia uloží, keď sa upozornenia zapnú. */
+async function vyzvi() {
+  const { nadpis, text } = JSON.parse((await citajStav('vyzva')) ?? '{}')
+  await ukaz(nadpis ?? 'Poznámkovník', { body: text ?? '', tag: 'vyzva', data: { navigate: '/' } })
+}
+
+self.addEventListener('push', (udalost) => {
+  udalost.waitUntil(
+    (async () => {
+      let n
+      try {
+        // iPhone rozobral správu sám (deklaratívne upozornenie), ostatné prehliadače ju dajú celú.
+        n = udalost.notification ?? udalost.data.json().notification
+      } catch {
+        // Nečitateľná správa: aj tá musí niečo ukázať, inak prehliadač upozornenia zakáže.
+        return vyzvi()
+      }
+      const { title, body, lang, tag, navigate, data } = n
+      const uzZaznelo = await zapamataj(data, false).catch(() => false)
+      await ukaz(Date.now() - data.kedy > NESKORO ? `${data.zmeskane}: ${title}` : title, { body, lang, tag, timestamp: data.kedy, silent: uzZaznelo, data: { ...data, navigate } })
+      for (const okno of await okna()) okno.postMessage('ukazane')
+    })(),
+  )
+})
+
+self.addEventListener('notificationclick', (udalost) => {
+  const { notification: n } = udalost
+  n.close()
+  udalost.waitUntil(
+    (async () => {
+      if (n.data.kluc) await zapamataj(n.data, true).catch(() => {})
+      const kam = new URL(n.data.navigate, self.location.origin)
+      if (kam.origin !== self.location.origin) return
+      const otvorene = await okna()
+      const okno = otvorene.find((o) => o.visibilityState === 'visible') ?? otvorene[0]
+      if (!okno) return self.clients.openWindow(kam.href)
+      okno.postMessage({ otvor: kam.hash })
+      await okno.focus()
+    })(),
+  )
+})
+
+self.addEventListener('notificationclose', (udalost) => {
+  const { data } = udalost.notification
+  if (data?.kluc) udalost.waitUntil(zapamataj(data, true))
+})
+
+// Prehliadač odber vymenil alebo zrušil. Nový vie založiť len aplikácia, preto sa to človek dozvie hneď, a nie až tým, že
+// pripomienky prestanú chodiť.
+self.addEventListener('pushsubscriptionchange', (udalost) => udalost.waitUntil(vyzvi()))

@@ -139,6 +139,44 @@ export const cs: TextyPripomienok = {
     rozumiem: 'Rozumím',
   },
 
+  /** Co se stane, když je aplikace zavřená (viz sk.ts). */
+  dorucenie: {
+    nadpis: 'Upozornění',
+    prepinac: 'Upozornit, i když je aplikace zavřená',
+    prepinacPopis: 'Platí pro toto zařízení.',
+    skryt: 'Neukazovat, o co jde',
+    skrytPopis: 'Na zamčené obrazovce bude jen „Máš připomínku“. Platí na všech tvých zařízeních.',
+    ponuka: 'Poznámkovník tě umí upozornit, i když je zavřený. Stačí to na tomto zařízení jednou povolit.',
+    zapnut: 'Zapnout upozornění',
+    terazNie: 'Teď ne',
+    akoNaTo: 'Jak na to',
+    nepodariloSa: 'Upozornění se nepodařilo zapnout. Zkus to znovu, až bude internet.',
+    pride: 'Přijde, i když je aplikace zavřená.',
+    posielaSa: 'Nech aplikaci chvíli otevřenou, než se upozornění připraví.',
+    neskor: 'Přijde, pokud aplikaci do té doby aspoň jednou otevřeš. Včas ti to připomeneme.',
+    lenOtvorena: 'Přijde, jen když je aplikace otevřená.',
+    preco: {
+      nezapnute: 'Upozornění na tomto zařízení nejsou zapnutá.',
+      odmietnute: 'Prohlížeč má upozornění z Poznámkovníku zakázaná. Povolíš je v jeho nastavení.',
+      plocha: 'Na iPhonu a iPadu to jde, až když si Poznámkovník přidáš na plochu.',
+      nevie: 'Tento prohlížeč upozornění do zavřené aplikace neumí.',
+      spolocne: 'Společné zařízení upozorní, jen když je aplikace otevřená.',
+      server: 'Upozornění do zavřené aplikace zatím neposíláme.',
+      vela_zariadeni: 'Upozornění máš zapnutá už na pěti zařízeních. Vypni je tam, kde je nepotřebuješ.',
+      sluzba: 'Prohlížeč upozornění opakovaně odmítl. Zkusíme to znovu při každém otevření.',
+      vela: 'Na ten den je upozornění příliš mnoho.',
+      dnes_dost: 'Dnes už bylo změn příliš mnoho. Zítra aplikaci otevři a upozornění se připraví.',
+    },
+    inemu: 'Kdo má Poznámkovník zavřený, dozví se o tom, až ho otevře.',
+  },
+
+  balik: {
+    skryte: 'Máš připomínku',
+    viac: (n: number) => sPoctom(n, 'připomínka', 'připomínky', 'připomínek'),
+    vyzva: 'Otevři Poznámkovník, aby připomínky chodily dál.',
+    zmeskane: 'Zmeškané',
+  },
+
   ticho: {
     nadpis: 'Tiché hodiny',
     text: 'V téhle době tě Poznámkovník neruší. Co v ní vyjde, přijde najednou po ní.',

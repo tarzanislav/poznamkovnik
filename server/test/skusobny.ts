@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url'
 import { novyMiniflare, zostavWorker } from './miniflare'
 import type { MoznostiServera, SkusobnyServer } from './skusobny-typy'
 
+export { spustiSkusobnuSluzbu } from './sluzba'
+
 const NASTAVENIA = {
-  PRILOHY: 'vypnute', APLIKACIA_MIN: '0.1.0', POVODY_NAVYSE: '', UCTY_MAX: '300', VELKOST_MAX_MB: '4500', RIADKY_MAX: '80000', CITANIE_MAX: '4000000',
+  PRILOHY: 'vypnute', UPOZORNENIA: 'vypnute', APLIKACIA_MIN: '0.1.0', POVODY_NAVYSE: '', UCTY_MAX: '300', VELKOST_MAX_MB: '4500', RIADKY_MAX: '80000', CITANIE_MAX: '4000000',
   PRIESTORY_ADRESA_MAX: '20', CERSTVE_DNI: '7',
 }
 
@@ -37,6 +39,7 @@ export async function spustiSkusobnyServer(moznosti: MoznostiServera = {}): Prom
     url,
     posunHodiny: (posun) => ovladaj('hodiny', { posun: posunBehu + posun }),
     budik: (meno) => ovladaj('budik', { meno }),
+    zrusBudik: (meno) => ovladaj('zrus_budik', { meno }),
     budikSchranky: (meno) => ovladaj('budik', { trieda: 'Schranka', meno }),
     uspi: async (meno) => mf.unsafeEvictDurableObject('server', 'Priestor', { id: await ovladaj<string>('id', { meno }), webSockets: 'hibernate' }),
     prerus: (meno) => ovladaj('prerus', { meno }),

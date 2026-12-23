@@ -6,6 +6,7 @@
 import type { Cas, IdClena, NastaveniaUctu, Pripomienka, Sledovane, Termin, Upozornenia, Upozornenie, Zaznelo, Zrus } from '../rozhranie'
 import { Hodnota } from '../sledovane'
 import { DEN } from './cas'
+import { DorucovanieZariadenia, type OkolieDorucovania } from './dorucovanie'
 import { planUpozorneni, SPAT } from './plan'
 
 /** Modul, ktorého vypnutie vypne aj upozornenia. */
@@ -25,6 +26,8 @@ export interface ZdrojUpozorneni {
   readonly nastavenia: Sledovane<NastaveniaUctu>
   nacitaj(): Promise<UlozeneZaznelo>
   uloz(zaznelo: UlozeneZaznelo): Promise<void>
+  /** Ostatné si doručovanie vypýta odtiaľto. */
+  readonly dorucovanie: Omit<OkolieDorucovania, 'zacni' | 'ja' | 'nastavenia' | 'zaznelo' | 'odozva'>
 }
 
 export class UpozorneniaZariadenia implements Upozornenia {
@@ -34,7 +37,18 @@ export class UpozorneniaZariadenia implements Upozornenia {
   readonly #odbery = new Map<PriestorUpozorneni, readonly Zrus[]>()
   #planovane = false
 
-  constructor(readonly z: ZdrojUpozorneni) {}
+  readonly dorucovanie: DorucovanieZariadenia
+
+  constructor(readonly z: ZdrojUpozorneni) {
+    this.dorucovanie = new DorucovanieZariadenia({
+      ...z.dorucovanie,
+      zacni: () => void this.plan.hodnota(),
+      ja: z.ja,
+      nastavenia: () => z.nastavenia.hodnota(),
+      zaznelo: (kluce) => this.zaznelo(kluce),
+      odozva: (kluce) => this.odozva(kluce),
+    })
+  }
 
   async #zacni(): Promise<void> {
     await this.#nacitajZaznelo()
@@ -67,8 +81,9 @@ export class UpozorneniaZariadenia implements Upozornenia {
       const priestory = this.z.priestory.hodnota()
       if (this.#zaznelo === undefined || priestory.some((p) => !p.pripomienky.vsetky.nacitane() || !p.terminy.vsetky.nacitane())) return
       const { moduly, tiche_hodiny } = this.z.nastavenia.hodnota()
-      if (moduly[MODUL] === false) return this.plan.nastav([])
-      const zaznamy = { pripomienky: priestory.flatMap((p) => p.pripomienky.vsetky.hodnota()), terminy: priestory.flatMap((p) => p.terminy.vsetky.hodnota()) }
+      const vypnute = moduly[MODUL] === false
+      const zaznamy = vypnute ? { pripomienky: [], terminy: [] } : { pripomienky: priestory.flatMap((p) => p.pripomienky.vsetky.hodnota()), terminy: priestory.flatMap((p) => p.terminy.vsetky.hodnota()) }
+      this.dorucovanie.zmenaZaznamov(zaznamy)
       this.plan.nastav(planUpozorneni(this.z.teraz(), zaznamy, { ja: this.z.ja(), tiche_hodiny, zaznelo: this.#zaznelo }))
     })
   }
@@ -77,8 +92,9 @@ export class UpozorneniaZariadenia implements Upozornenia {
     return this.#zapis(kluce, (z, teraz) => z ?? { kedy: teraz })
   }
 
-  odozva(kluce: readonly string[]): Promise<void> {
-    return this.#zapis(kluce, (z, teraz) => ({ kedy: z?.kedy ?? teraz, odozva: z?.odozva ?? teraz }))
+  async odozva(kluce: readonly string[]): Promise<void> {
+    await this.#zapis(kluce, (z, teraz) => ({ kedy: z?.kedy ?? teraz, odozva: z?.odozva ?? teraz }))
+    await this.dorucovanie.odozva(kluce)
   }
 
   async #zapis(kluce: readonly string[], f: (z: Zaznelo | undefined, teraz: Cas) => Zaznelo): Promise<void> {
