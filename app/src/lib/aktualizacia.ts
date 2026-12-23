@@ -145,7 +145,12 @@ export class Aktualizacia {
     const dotyk = o.dotyk()
     const zrusenie = (this.#zrusenie = new AbortController())
     let ukazane = false
-    const ukaz = (podiel: number) => ((ukazane = true), o.stahuje(podiel))
+    // Hlásenie o postupe vie prísť ešte po zrušení (odhlásenie v telefóne chvíľu trvá). Vrátilo by oznam, ktorý už nič neskryje.
+    const ukaz = (podiel: number) => {
+      if (this.#zrusenie !== zrusenie || zrusenie.signal.aborted) return
+      ukazane = true
+      o.stahuje(podiel)
+    }
     const casovac = setTimeout(() => ukazane || ukaz(0), UKAZ_PRIEBEH)
     try {
       await o.platforma.pripravNovuVerziu!(ukaz, zrusenie.signal)
