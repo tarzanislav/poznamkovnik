@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | K6, K8–K10; S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13, P17; R1–R6, R8, R9, R20, R21, R23, R24; V3, V6, V7, V9–V12, V14–V18 |
-| **D** (pred odovzdaním rodine) | S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22; V5 (vypnuté prílohy), V8, V13 |
 | neskôr | S7 (od druhého vydania); V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
 ## Ako testy bežia
@@ -176,6 +176,18 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | V16 | **Strop účtov:** priestory bez zápisu, priestory so zápismi, zmazaný účet, 100 dní ticha (strop 5). | Prázdne uvoľnia miesto po dvoch dňoch, píšuce ho držia, zmazaný ho uvoľní hneď, opustené po 90 dňoch; ich obálky na serveri ostanú. | kontrola kódu, 7 | hotovy |
 | V17 | **Zbytočné čítanie:** rad 2 × 5 000 obálok a 300 náhrobkov; 50 náhrobkov, 20 okamžitých zmazaní, opakované prihlásenie, budík na 351 vecí; tri veci zmazané v jeden deň. | Náhrobky a prihlásenie neprechádzajú rad ani náhrobky, zmazanie prečíta rad raz pre všetky veci; veci z jedného dňa majú jeden budík najviac o deň po lehote. Test vypíše čísla. | kontrola kódu, čítanie | hotovy |
 | V18 | **Denný podiel čítania:** (a) plná rodina, 6 ľudí a 16 zariadení, dve úplné stiahnutia a bežný deň; plný súkromný rad na 4 nových zariadeniach; (b) zariadenie sťahuje rad dookola cez uspávanie aj nové spojenia; (c) vyčerpaný podiel: okamžité zmazanie, členstvo, kľúče; (d) `CITANIE_MAX` 30 000 a dva účty; (e) skutočné jadro: nové zariadenie po vyčerpaní podielu. | (a) nič sa neodmietne; (b) `preplnene` s polnocou UTC, zápis a krátky koniec radu idú ďalej, iný účet nič nezistí, po polnoci prejde všetko; (c) odložené, členstvo a kľúče až po rezerve; (d) veľké sťahovanie sa zastaví obom, zápis nie; (e) stav `pozastavene`, písať sa dá, po polnoci majú obe zariadenia rovnaký `stav`. | kontrola kódu, čítanie | hotovy |
+
+## O – Odkazy autorovi (0005)
+
+| # | Vstup | Očakávaný výsledok | Nález | Stav |
+| --- | --- | --- | --- | --- |
+| O1 | Tri rôzne dlhé odkazy s textom `KANARIK`; zachytené požiadavky, uložené riadky servera, kľúč iného účtu, balík presunutý k inému odkazu. | Otvorí ho len kľúč autora. V požiadavke ani na serveri nie je text, číslo účtu, priestoru, zariadenia, karta ani tajomstvo; krátke odkazy majú rovnakú veľkosť. | – | hotovy |
+| O2 | Výber, odpoveď a zmazanie s cudzím podpisom, so zmeneným bajtom, s výzvou, ktorú server nevydal, po dvoch minútach a zopakovaná platná požiadavka. | Všetko odmietnuté, uložené sa nezmenilo. | – | hotovy |
+| O3 | Autor odpovie; pýta sa odosielateľ, iný človek a niekto, kto pozná len Id; server podvrhne vlastnú odpoveď; aplikácia sa otvára stále znova. | Odpoveď uvidí len odosielateľ, server ju zmaže až po potvrdení, podvrh sa neukáže, otázka ide najviac raz za deň a po vybavení prestane. | – | hotovy |
+| O4 | Odoslanie bez internetu a násilné ukončenie; stratené potvrdenie a ukončenie; autor odkaz medzitým zmazal; plná schránka a reštart. | Každý odkaz príde práve raz, žiadny sa nestratí a plný server sa nezahlcuje. | – | hotovy |
+| O5 | 21. odkaz z jednej adresy, minutý denný podiel, 501. odkaz, plných 5 MB; popri tom synchronizácia, nový účet a záchranná záloha. | Každé odmietnuté správnym stavom, `brana` nedotknutá, synchronizácia aj autor pracujú ďalej. | – | hotovy |
+| O6 | Údaje o zariadení pri účte, v ktorom je `KANARIK` v poznámke, mene, názve rodiny, zariadenia aj v texte chyby; porovnanie poslaného s tým, čo bolo na obrazovke. | Len šesť vymenovaných riadkov, bez `KANARIK`, Id a modelu telefónu; odíde presne to isté. | – | hotovy |
+| O7 | Prázdny kľúč v `odkazy.json`. | Aplikácia časť neponúkne a nič nepošle, server na `/o/` odpovie 404 a objektu sa nedotkne. | – | hotovy |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 

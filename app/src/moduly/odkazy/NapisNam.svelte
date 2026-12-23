@@ -66,18 +66,7 @@
   const stavOdkazu = (x: MojOdkaz) => (x.odoslane === undefined ? txt().odkazy.cakaNaOdoslanie : txt().odkazy.odoslaneKedy(kedy(x.odoslane, Date.now(), txt())))
 </script>
 
-<div class="stranka">
-  <header>
-    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('nastavenia')}><Ikona meno="dozadu" /></button>
-    <h1>{txt().odkazy.nadpis}</h1>
-  </header>
-
-  <section class="harok karta" aria-label={txt().odkazy.nadpis}>
-    {#await nacitane then r}
-      <Formular druh={druh ?? r.druh} text={r.text} {udaje} {posli} {zmena} />
-    {/await}
-  </section>
-
+{#snippet zoznam()}
   {#if moje.hodnota?.length}
     <section aria-labelledby="moje-odkazy">
       <h2 id="moje-odkazy">{txt().odkazy.moje}</h2>
@@ -104,6 +93,23 @@
       <p class="pod male tlmene">{txt().odkazy.mojeText}</p>
     </section>
   {/if}
+{/snippet}
+
+<div class="stranka">
+  <header>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('nastavenia')}><Ikona meno="dozadu" /></button>
+    <h1>{txt().odkazy.nadpis}</h1>
+  </header>
+
+  <!-- Kto prišiel za novou odpoveďou, má ju vidieť hneď. -->
+  {#if nove.size > 0}{@render zoznam()}{/if}
+  <section class="harok karta" aria-label={txt().odkazy.nadpis}>
+    {#await nacitane then r}
+      <Formular druh={druh ?? r.druh} text={r.text} {udaje} {posli} {zmena} />
+    {/await}
+  </section>
+
+  {#if nove.size === 0}{@render zoznam()}{/if}
 </div>
 
 <style>

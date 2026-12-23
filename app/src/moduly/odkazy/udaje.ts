@@ -29,7 +29,7 @@ export function systemAPrehliadac(agent: string, dotyk: number): string {
 
 export function udajeOZariadeni(u: VstupUdajov, t: Texty): string {
   const n = t.odkazy.udajeNazvy
-  const sync = u.sync && [u.sync.stav, String(u.sync.caka), u.sync.plne && 'plne', u.sync.cakaNaKluc && 'kluc', u.sync.nezobrazitelneZmeny && 'verzia'].filter(Boolean).join(', ')
+  const sync = u.sync && [u.sync.stav, u.sync.caka > 0 && String(u.sync.caka), u.sync.plne && 'plne', u.sync.cakaNaKluc && 'kluc', u.sync.nezobrazitelneZmeny && 'verzia'].filter(Boolean).join(', ')
   const riadky: readonly (readonly [string, string])[] = [
     [n.verzia, `${u.verzia} (${u.platforma})`],
     [n.system, systemAPrehliadac(u.agent, u.dotyk)],
