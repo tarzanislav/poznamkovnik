@@ -40,10 +40,10 @@ export interface VysledokKontroly {
 export interface WebPush {
   readonly push: PushPrehliadaca & { readonly povod: string }
   /**
-   * `ukazane` dostane, čo zaznelo, kým aplikácia nepočúvala, a potom každé ďalšie; `otvor` adresu za mriežkou
-   * z upozornenia, na ktoré človek ťukol. Vracia zrušenie.
+   * `ukazane` sa zavolá, keď prehliadač nejaké ukázal; `otvor` dostane adresu za mriežkou z upozornenia, na ktoré
+   * človek ťukol. Vracia zrušenie.
    */
-  pocuvaj(volaj: { ukazane(co: readonly UkazaneUpozornenie[]): void; otvor(kam: string): void }): () => void
+  pocuvaj(volaj: { ukazane(): void; otvor(kam: string): void }): () => void
   /** Slová, ktorými pomocný skript vyzve na otvorenie aplikácie, keď prehliadač odber zruší. */
   ulozVyzvu(text: TextUpozornenia): Promise<void>
 }
@@ -108,6 +108,8 @@ export interface ObalPlatformy {
 
   /** Chýba tam, kde upozornenia nejdú cez prehliadač. */
   readonly webPush?: WebPush
+  /** Ktoré upozornenia ukázal systém sám, bez otvorenej aplikácie; každé vráti raz. Chýba, kde to nevie. */
+  ukazane?(): Promise<readonly UkazaneUpozornenie[]>
 
   /** Text, ktorý človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
   priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string }) => void): () => void

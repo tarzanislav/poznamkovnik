@@ -68,7 +68,7 @@ describe('Web Push v prehliadači', () => {
 
   it('povolenie len prečíta; opýta sa, až keď ho o to jadro požiada po ťuknutí', async () => {
     const p = prehliadac('default')
-    const { push } = webPush(p.kontajner, { iphoneBezPlochy: () => false, povod: 'https://app.example' })
+    const { push } = webPush(p.kontajner, { iphoneBezPlochy: () => false, povod: 'https://app.example' }).webPush
     expect(push.povolenie()).toBe('mozno')
     expect(await push.odber()).toBeUndefined()
     await push.zrus()
@@ -80,7 +80,7 @@ describe('Web Push v prehliadači', () => {
   })
   it('nový odber je vždy viditeľný, má kľúč zariadenia a starý predtým zruší', async () => {
     const p = prehliadac('granted')
-    const { push } = webPush(p.kontajner, { iphoneBezPlochy: () => false, povod: 'https://app.example' })
+    const { push } = webPush(p.kontajner, { iphoneBezPlochy: () => false, povod: 'https://app.example' }).webPush
     expect(await push.prihlas(new Uint8Array(65))).toEqual({ adresa: 'https://web.push.apple.com/1', p256dh: Uint8Array.of(1), auth: Uint8Array.of(2) })
     const prvy = p.predosly()!
     await push.prihlas(new Uint8Array(65).fill(7))
@@ -89,7 +89,7 @@ describe('Web Push v prehliadači', () => {
   })
   it('prehliadač bez Web Push: na iPhone mimo plochy poradí plochu, inde povie, že to nevie', () => {
     const kontajner = {} as ServiceWorkerContainer
-    expect(webPush(kontajner, { iphoneBezPlochy: () => true, povod: '' }).push.povolenie()).toBe('plocha')
-    expect(webPush(kontajner, { iphoneBezPlochy: () => false, povod: '' }).push.povolenie()).toBe('nevie')
+    expect(webPush(kontajner, { iphoneBezPlochy: () => true, povod: '' }).webPush.push.povolenie()).toBe('plocha')
+    expect(webPush(kontajner, { iphoneBezPlochy: () => false, povod: '' }).webPush.push.povolenie()).toBe('nevie')
   })
 })

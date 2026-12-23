@@ -238,7 +238,7 @@ export function webovaPlatforma(): ObalPlatformy {
     },
 
     // Bez pomocného skriptu (vývojový server) niet kto by upozornenie ukázal.
-    ...(verzia ? { webPush: webPush(navigator.serviceWorker, { iphoneBezPlochy: () => jeIphone() && !beziAkoAplikacia(), povod: location.origin }) } : {}),
+    ...(verzia ? webPush(navigator.serviceWorker, { iphoneBezPlochy: () => jeIphone() && !beziAkoAplikacia(), povod: location.origin }) : {}),
 
     priNovejVerzii: (volaj) => verzia?.priNovej(() => volaj({ sama: true })) ?? (() => {}),
     skontrolujVerziu: async () => ({ stav: (await verzia?.skontroluj()) ?? 'nezistene' }),

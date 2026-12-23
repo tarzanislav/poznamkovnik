@@ -19,6 +19,14 @@ async function slova(jazyk: string) {
   return slovaUpozorneni(await textyV(znamy), znamy === vzhlad.teraz.jazyk ? txt().kod : KODY[znamy])
 }
 
+let ohlasovanie = Promise.resolve()
+/** Povie jadru, čo ukázal systém bez aplikácie, aby to nezaznelo druhý raz. Kto sa opýta uprostred, počká. */
+export const ohlasUkazane = (jadro: Jadro): Promise<void> =>
+  (ohlasovanie = ohlasovanie
+    .then(() => platforma.ukazane?.())
+    .then((co) => jadro.upozornenia.dorucovanie.ukazane(co ?? []))
+    .catch(() => {}))
+
 /** Vracia odpojenie. */
 export function pripojDorucovanie(jadro: Jadro): () => void {
   const { dorucovanie } = jadro.upozornenia
@@ -27,7 +35,7 @@ export function pripojDorucovanie(jadro: Jadro): () => void {
   if (!webPush) return () => {}
   const zrus = [
     webPush.pocuvaj({
-      ukazane: (co) => void dorucovanie.ukazane(co).catch(() => {}),
+      ukazane: () => void ohlasUkazane(jadro),
       otvor: (kam) => {
         // Výzva „Otvor Poznámkovník“ nikam nevedie, stačí, že je okno vpredu.
         if (!kam) return

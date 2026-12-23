@@ -13,6 +13,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { kedyPripomienky, meno, skupina } from './logika'
+  import { ohlasUkazane } from './dorucovanie'
   import OknoOdlozenia from './OknoOdlozenia.svelte'
   import { ptxt } from './texty.svelte'
   import { jePripomienka, slovom, type Uloha, vybav } from './ukony'
@@ -29,6 +30,8 @@
   /** Čo už zaznelo a človek na to ešte nereagoval; najnovšie prvé. */
   let ukazane = $state.raw<readonly Upozornenie[]>([])
   let odklada = $state.raw<Pripomienka>()
+  /** Najprv sa treba dozvedieť, čo zatiaľ ukázal telefón sám; inak by to človek po otvorení videl druhý raz. */
+  let vieOstatne = $state(false)
 
   // Plán sa po každom `zaznelo` prepočíta a prvé v ňom je vždy to najbližšie.
   $effect(() => {
@@ -40,7 +43,7 @@
       // Rozpísaný text ani otvorené okno sa nikomu nepohne; skúsi sa to o chvíľu.
       // Telefón spal: z toho, čo medzitým prešlo, urobí plán jeden súhrn.
       if (o < -MESKA && dalsie.druh !== 'zmeskane') upozornenia.prepocitaj()
-      else if (o > 0 || !smieUpozornit() || document.visibilityState !== 'visible') casovac = setTimeout(skus, o > 0 ? Math.min(o, 60_000) : 2000)
+      else if (o > 0 || !vieOstatne || !smieUpozornit() || document.visibilityState !== 'visible') casovac = setTimeout(skus, o > 0 ? Math.min(o, 60_000) : 2000)
       else {
         ukazane = [dalsie, ...untrack(() => ukazane)]
         void upozornenia.zaznelo(dalsie.kluce).catch(() => {})
@@ -50,7 +53,15 @@
     return () => clearTimeout(casovac)
   })
   $effect(() => {
-    const vratil = () => document.visibilityState === 'visible' && upozornenia.prepocitaj()
+    const vratil = () => {
+      if (document.visibilityState !== 'visible') return
+      vieOstatne = false
+      void ohlasUkazane(jadro()).then(() => {
+        upozornenia.prepocitaj()
+        vieOstatne = true
+      })
+    }
+    vratil()
     document.addEventListener('visibilitychange', vratil)
     return () => document.removeEventListener('visibilitychange', vratil)
   })
