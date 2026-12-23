@@ -8,7 +8,7 @@
 
 **Na Androide sa strácal text.** V zaškrtávacom zozname v poznámke sa po prvom Enter všetko písalo mimo poznámky. Na obrazovke to bolo, po zatvorení poznámky zmizlo. Na iPhone tá istá príčina pridávala medzi riadky prázdne miesta. Obyčajný text, odrážky, číslovanie a počítač boli v poriadku.
 
-Príčina: na telefóne robí Enter najprv prehliadač a editor zmenu spozná až potom. Vlastný riadok so štvorčekom editoru povedal, že si ju nemá všímať (`ignoreMutation` v `Editor.svelte`). Skúšky písali do zoznamu len na počítači. Oprava porovnala 9 náhodných postupností písania, mazania a skladania slov na Androide, iPhone a počítači: poznámka je po otvorení rovnaká ako pred zatvorením a na všetkých troch zhodná.
+Príčina: na telefóne robí Enter najprv prehliadač a editor zmenu spozná až potom. Vlastný riadok so štvorčekom editoru povedal, že si ju nemá všímať (`ignoreMutation` v `Editor.svelte`). Skúšky písali do zoznamu len na počítači. Po oprave sa porovnalo 6 náhodných postupností písania, mazania a skladania slov v podobe Androidu, iPhonu a počítača: poznámka je po otvorení rovnaká ako pred zatvorením a na všetkých troch zhodná.
 
 ## Čo prvá verzia sľubuje a čo naozaj má
 
@@ -38,8 +38,8 @@ Písmená a číslice sa nerátajú, ťuknutie do poľa áno.
 | Mama pridá otca | 4 | 4 | otec aplikáciu ešte nemá a nikde nie je, odkiaľ ju vziať |
 | Osem vecí na nákup | 1 | 1 | nezaváha |
 | Ukázať poznámku rodine | 3 | 3 | voľba bola len v ponuke pod tromi bodkami |
-| Vziať ukázanie späť | 3 | 1 | – |
-| Tablet v kuchyni: tablet, mama | 7 a 4 | 7 a 4 | nezaváha; otvorí sa už pri nákupe |
+| Vziať ukázanie späť | 2 | 1 | – |
+| Tablet v kuchyni po spoločný nákup: tablet, mama | 9 a 5 | 8 a 5 | nezaváha; po pripojení sa otvorí nákup |
 | Nájsť poznámku spred mesiaca | 2 | 2 | nezaváha, hľadá aj bez dĺžňov v texte |
 | Zmazať a vrátiť | 3 a 1 | 3 a 1 | nad „je v koši · Späť“ svietilo staršie „je uložená · Otvoriť“ |
 | Vrátiť z koša | 3 | 3 | po vrátení oznam ďalej tvrdil, že poznámka je v koši |
@@ -48,7 +48,7 @@ Písmená a číslice sa nerátajú, ťuknutie do poľa áno.
 | Späť do obchodu, keď telefón aplikáciu ukončil | 2 | 0 | otvorila sa na poznámkach |
 | Späť na druhý zoznam po odskočení k poznámkam | 2 | 1 | otvoril sa hlavný zoznam a vec sa ľahko pripísala inam |
 
-Slabý a žiadny signál: zoznam povie, z kedy je a že ešte neodišiel, nič sa nestratí. Tisíc poznámok: zoznam aj hľadanie idú plynule. Prázdne obrazovky majú vždy vetu, čo urobiť.
+Slabý a žiadny signál: zoznam povie, z kedy je a že ešte neodišiel, nič sa nestratí. Tisíc poznámok: zoznam sa dá posúvať a hľadanie nájde slovo aj v texte (časy sú v správe o rýchlosti). Prázdne obrazovky majú vždy vetu, čo urobiť.
 
 ## Nálezy
 

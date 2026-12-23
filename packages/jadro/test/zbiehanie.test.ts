@@ -320,10 +320,10 @@ describe('náhodné zbiehanie', () => {
     for (const kolko of [2, 4] as const) {
       const popis = `${kolko} zariadenia, semienko ${i}`
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
-      if (plan === undefined || plan === 'povodny') test(`S2 náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
+      if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
-      if (plan === undefined || plan === 'riadeny') test(`S2 náhodné zbiehanie, riadené plánovanie: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p)), 900_000)
-      if (plan === undefined || plan === 'zlyhania') test(`S2 náhodné zbiehanie, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true)), 900_000)
+      if (plan === undefined || plan === 'riadeny') test(`S2 (časť) náhodné zbiehanie, riadené plánovanie: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p)), 900_000)
+      if (plan === undefined || plan === 'zlyhania') test(`S2 (časť) náhodné zbiehanie, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true)), 900_000)
     }
   }
 })
