@@ -15,15 +15,16 @@
 | Dnes varíme | čo je dnes v jedálničku, kto varí; ťuknutie otvorí recept (0012) | na dnes nie je nič napísané |
 | Nákupy | zoznamy, na ktorých niečo ostáva; prvých šesť vecí z prvého sa dá odškrtnúť | všetko je kúpené |
 | Pripnuté poznámky | názov a začiatok textu | nič nie je pripnuté |
+| Rozpočet | koľko tento mesiac ostáva; kto príjmy nezapisuje, vidí, koľko sa minulo (0013) | **kým si ho človek nezapne**: na obrazovku sa pozerajú aj iní |
 
 - **Každá vec je na Prehľade raz.** Čo mešká, je hore; čo mi pridelili, v „Pre mňa“; zvyšok v agende. Vypnutý panel svoje veci pustí ďalej. Čo je pridelené niekomu inému, tu nie je (0009 A2).
 - **Opakovaná pripomienka** je tu raz, najbližším výskytom. Lieky trikrát denne by inak z týždňa urobili dvadsať riadkov.
 - **Nový človek** uvidí dnešok a jednu kartu, čím začať. Prázdne panely nie sú.
 - **Nič neposkočí:** kým nie sú načítané všetky panely, vidno len „Dnes“; ostatné sa ukážu naraz pod ním.
 - **Stĺpce** sa rátajú zo šírky v písme: telefón jeden, tablet dva, počítač tri, pri dvojnásobnom písme menej.
-- Vypnutý modul (Nákupy, Pripomienky, Recepty) berie so sebou aj svoje panely.
+- Vypnutý modul (Nákupy, Pripomienky, Recepty, Rozpočet) berie so sebou aj svoje panely.
 
-**Nový panel** má komponent, funkciu, čo sleduje, a jeden riadok v `app/src/moduly/prehlad/panely.ts`. Kto si už poradie zmenil, má ho na konci.
+**Nový panel** má komponent, funkciu, čo sleduje, a jeden riadok v `app/src/moduly/prehlad/panely.ts`. Kto si už poradie zmenil, má ho na konci. Panel, ktorý má byť najprv vypnutý, dostane `predvoleneVypnuty`; zapnutie sa uloží do poľa `zapnute` v `m15.rozlozenie`.
 
 ## Lišta a otvorenie
 

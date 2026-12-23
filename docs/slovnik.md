@@ -50,6 +50,13 @@
 | **Varíme** (recept krok po kroku) | Vaříme | Cook | Kochen | Готовим |
 | časovač | časovač | timer | Timer | таймер |
 | zbierka (hotových receptov) | sbírka | – | – | – |
+| Rozpočet (časť aplikácie) | Rozpočet | Budget | Budget | Бюджет |
+| výdavok, príjem | výdaj, příjem | expense, income | Ausgabe, Einnahme | расход, доход |
+| vratka | vratka | refund | Erstattung | возврат |
+| zápis (v rozpočte) | zápis | entry | Eintrag | запись |
+| prijaté, minuté, ostáva | přijato, utraceno, zbývá | received, spent, left | eingenommen, ausgegeben, übrig | получено, потрачено, осталось |
+| limit (na mesiac) | limit | limit | Limit | лимит |
+| pravidelná platba | pravidelná platba | regular payment | regelmäßige Zahlung | регулярный платёж |
 | pripnúť (poznámku) | připnout | pin | anheften | закрепить |
 | obec (pri počasí) | obec | town | Ort | населённый пункт |
 | lišta (dole na telefóne) | lišta | bar | Leiste | панель |

@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R57; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R63; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -78,7 +78,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | S20 | **Dieťa a náhrobok:** dieťa (upravený klient) pošle náhrobok okruhu `vsetci` s Id dokumentu z okruhu `dospeli`; a náhrobok s príznakom `hned` v okruhu `vsetci`. | Dokument dospelých je nedotknutý (náhrobok pôsobí len vo vlastnom okruhu). `hned` v okruhu `vsetci` server odmietne. | B11, O5 | hotovy |
 | S21 | **Súbežné vnorené údaje:** dve zariadenia offline: (a) každé zapíše iné jedlo do toho istého týždňa; (b) každé pridá dieťaťu iný **alergén**; (c) každé pridá fotku do tej istej poznámky; (d) každé upraví inú surovinu toho istého receptu a jedno pridá novú; (e) každé zapíše inú položku do `nakup.pamat` a `kuchyna.recepty`. | (a) obe jedlá; (b) **oba alergény**; (c) obe fotky; (d) každá surovina raz, s oboma úpravami a novou surovinou; (e) oba záznamy. Lint zlyhá, ak kód volá `setContainer` alebo `getOrCreateContainer`. | B4 | caka |
 | S22 | **Jediný dokument na okruh:** telefón a počítač offline založia každý prvú pripomienku (hotové 23. 12. 2026 aj s termínmi, zvyšok s modulmi); manželia offline zapíšu 1. 1. 2027 každý prvý výdavok; jedlo na týždeň od 28. 12. 2026 a od 4. 1. 2027. | Po spojení sú obe pripomienky v jednom dokumente a obe zariadenia ich ukazujú; oba výdavky sú v prehľade januára; týždeň od 28. 12. je v dokumente roku 2026. | B5 | caka |
-| S23 | Oprava dátumu výdavku z 31. 12. 2026 na 1. 1. 2027. | Výdavok je v prehľade januára 2027 a nie je v decembri; `id` sa nezmenilo. | O14 | caka |
+| S23 | Oprava dátumu výdavku z 31. 12. 2026 na 1. 1. 2027. | Výdavok je v prehľade januára 2027 a nie je v decembri; `id` sa nezmenilo. | O14 | hotovy |
 | S24 | **Ukončenie do 2 s:** A pridá položku a hneď (bez `zatvor`, bez spojenia) sa zahodí. Nová inštancia sa pripojí. | Položka dorazí na B. | B8 | hotovy |
 | S25 | **Neposielam cudzie:** B prijme 500 zmien od A, potom zmení jedno pole. | Obálka B má menej ako 1 kB. | B8 | hotovy |
 | S26 | **Otvorená poznámka:** A píše 150 zmien bez prestávky (`oznamPisanie`), prejde miestny snapshot; B pošle 5 zmien; A sa **násilne ukončí** a spustí. | Pred ukončením `cakajuceZmeny = 5`. Po štarte má A všetkých 5 zmien B aj svojich 150; rovnaký `stav` ako B. | B7 | hotovy |
@@ -213,6 +213,12 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R55 | **Jedálniček:** týždeň cez Nový rok, viac jedál v jeden deň, neplatný dátum, neznáme jedlo dňa, jedlo bez receptu aj bez textu. | Týždeň je v dokumente roka svojho pondelka a zo všetkých jeho dní sa číta to isté; dni a jedlá idú za sebou; zlý vstup `neplatne` a nič sa nezapíše. | 0012 | hotovy |
 | R56 | **Kópia receptov:** odchod z rodiny s kópiou, export, dovoz na inom účte a ten istý dovoz druhý raz. | Recept prejde celý, jedálniček odkazuje na jeho kópiu, vlastné jedlo na ten istý deň má prednosť; druhý dovoz nepridá nič. | 0012 | hotovy |
 | R57 | **Náhodné zmeny receptov a jedálnička** v režimoch S2 (riadené plánovanie, zlyhávajúce úložisko). | Všetky zariadenia ukazujú to isté, žiadny nezmazaný recept nechýba a každá surovina a krok má vlastné Id. | 0012 | hotovy |
+| R58 | **Súčty rozpočtu:** 10 000 náhodných zápisov, vratka, limit, iná mena, mesiac od 1. po 28. deň vrátane februára a prelomu roka, zmazaná kategória; 5 000 zápisov na čas. | Každý súčet je na cent rovnaký ako súčet po jednom; „ostáva“ chýba, kým nič neprišlo; mesiace na seba nadväzujú bez medzery. | 0013 | hotovy |
+| R59 | **Pravidelné platby:** 31. v kratšom mesiaci, každé 3, 6 a 12 mesiacov, pravidlo z novšej verzie; plán upozornení, telefón a server; vypnutý modul. | Deň, ktorý v mesiaci nie je, je posledný deň, a ďalší mesiac znova 31.; upozornenie 3 dni vopred o 8:00, bez sumy; limit len v otvorenej aplikácii, 80 a 100 % raz za mesiac. | 0013 | hotovy |
+| R60 | **Kto rozpočet vidí:** súkromný, spoločný, rola dieťa, spoločné zariadenie; dvaja dospelí začnú naraz bez internetu. | Je to ten istý rozpočet; dieťa a spoločné zariadenie nemajú dokument ani kľúč a zápis im skončí `bez_prava`. | 0013 | hotovy |
+| R61 | **„Zaplatené“ naraz na dvoch zariadeniach**, vrátenie, zmena dátumu platby, súbežná oprava dátumu výdavku do dvoch rôznych rokov. | Výdavok je jeden a platba sa posunie raz; zápis je vidno práve raz a na všetkých zariadeniach rovnako. | O14, 0013 | hotovy |
+| R62 | **Presun a kópie:** jeden zápis a celý rozpočet medzi dospelých, vlastná kategória, iná mena, spojenie účtov, export a dovoz druhý raz. | Nič sa nestratí ani nezdvojí; suma si nesie svoju menu; menu a začiatok mesiaca, ktoré si niekto zvolil, spojenie účtov neprepíše; druhý dovoz nepridá nič. | 0013 | hotovy |
+| R63 | **Náhodné série** ako R33 nad zápismi (aj opravy dátumu cez rok), kategóriami, limitmi a platbami. Celok: `SERIA=rozpocet SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | Rovnaký `stav` aj to, čo vidno; každý zápis raz, nezmazaný nechýba a súčet mesiacov je súčet všetkých zápisov. | 0013 | hotovy |
 
 ## V – Server
 

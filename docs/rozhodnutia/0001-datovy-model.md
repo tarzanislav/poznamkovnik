@@ -76,8 +76,8 @@ Každý dokument má koreňovú mapu `meta`: `druh`, `schema` (klient ju nikdy n
 | `kuchyna` | odvodené | hodnotenia, história varenia | vsetci | M13 |
 | `jedalnicek` | odvodené, rozlíšenie = rok | týždne a jedlá | vsetci | M13 |
 | `zdravie` | odvodené, s číslom vydania | obmedzenia členov (§10) | dospeli | M13 |
-| `rozpocet-zaklad` | náhodné (= Id rozpočtu) | názov, mena, kategórie, pravidelné platby | dospeli (alebo súkromný) | M14 |
-| `rozpocet` | odvodené, rozlíšenie = Id rozpočtu a rok | transakcie roka | ako základ | M14 |
+| `rozpocet-zaklad` | odvodené (= Id rozpočtu); v priestore je jeden (0013) | mena, začiatok mesiaca, kategórie, pravidelné platby | dospeli (alebo súkromný) | M14 |
+| `rozpocet` | odvodené, rozlíšenie = `<Id rozpočtu>\|<rok>` | transakcie roka | ako základ | M14 |
 
 ### Zásady
 
@@ -198,8 +198,13 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 
 ### M14 Rozpočet
 
-- `rozpocet-zaklad`: `hlavicka` { `nazov`, `mena`, `zaciatok_mesiaca`, `zmazane` }, `kategorie` (`nazov`, `druh`, `ikona`, `limit`, `prenasat_zostatok`), `pravidelne` (`nazov`, `suma`, `kategoria`, `opakovanie`, `dalsia`, `pripomienka`, `vytvarat_same`)
-- `rozpocet.transakcie`: `datum`, `suma`, `druh`, `kategoria`, `poznamka`, `platil`, `pravidelna`. Mena je mena rozpočtu.
+- `rozpocet-zaklad`: `hlavicka` { `nazov`, `mena`, `zaciatok_mesiaca`, `prevzate` (nedeliteľné `{ mena, zaciatok_mesiaca }` z účtu, ktorý sa pripojil; platí, len keď si ich v tomto nikto nezvolil) }, `kategorie` (`nazov`, `druh`, `ikona`, `limit`, `prenasat_zostatok`), `pravidelne` (`nazov`, `suma`, `mena`, `kategoria`, `opakovanie`, `dalsia`, `posunute_na` {dátumy}, `kroky`, `pripomienka`, `vytvarat_same`)
+- `rozpocet.transakcie`: `datum`, `suma`, `mena`, `druh`, `kategoria`, `poznamka`, `platil`, `pravidelna`, `z_ineho_roka`
+- **Mena je mena rozpočtu.** Pole `mena` pri zázname je len vtedy, keď je iná; do súčtov sa taká suma neráta.
+- **Vstavané kategórie** (`KATEGORIE_ROZPOCTU`) existujú vždy pod pevným Id; v dokumente je z nich len to, čo na nich človek zmenil. Chýbajúca alebo zmazaná kategória sa ukáže ako Ostatné, záznam sa nemení.
+- **`Zaplatené`** zapíše výdavok s Id `<Id platby>:<deň splatnosti>`, takže dvaja naraz vyrobia ten istý, a nový termín pridá do množiny `posunute_na`; platí najneskorší z nej a z `dalsia`. Kto dátum zmení ručne, množinu vyprázdni.
+- **Oprava dátumu do iného roka** (zásada 6): v novom roku má záznam `z_ineho_roka`, v pôvodnom ostane stopa `zmazane = 1`. Keď dvaja naraz opravia dátum do dvoch rôznych rokov, čitateľ ukáže záznam raz: živý pred zmazaným a z rovnakých naposledy upravený.
+- `prenasat_zostatok`, `pripomienka` a `vytvarat_same` sa zatiaľ nepoužívajú (0013).
 
 ### M10 Nastavenia účtu (dokument `ucet`)
 
@@ -218,6 +223,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | „upozorňovať na tomto zariadení“, skratky, spúšťanie s Windows | to isté |
 | stav upozornení (ktoré výskyty zazneli a na ktoré človek zareagoval) | mení sa samo; `miestne`, kľúč `zaznelo`, staršie než mesiac sa zabudne |
 | odškrtnuté suroviny, porcie a krok pri varení (`m13.varenie`, 12 hodín), bežiace časovače | každý varí na svojom zariadení (0012) |
+| ktorý rozpočet je otvorený (`m14.rozpocet`) | na spoločne používanom počítači môže byť iný než v telefóne (0013) |
 | lístky na ploche (poloha, veľkosť, režim) | viazané na monitor; lístky jadro neotvárajú, údaje im posiela hlavné okno (0002 §4.4) |
 | koncept spätnej väzby | neopúšťa zariadenie |
 | projekcia na čítanie, index hľadania a uložené holé texty na hľadanie | dajú sa postaviť znova |
