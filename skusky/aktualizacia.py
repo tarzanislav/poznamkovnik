@@ -237,16 +237,16 @@ def skuska_j2(s) -> None:
     v_pokoji(z, "odosielanie")
 
     # 7. iné okno toho istého prehliadača
+    z.chod("poznamky")
+    z.otvor_poznamku("Prvá")
+    z.editor().click()
     druhe = z.ctx.new_page()
     druhe.goto(f"{WEB}/")
     druhe.get_by_role("button", name="Otvoriť tu").wait_for()
     druhe.evaluate(ZAZNAMENAJ)
-    s.over(pokus(z, druhe) == 1, "druhé okno v pokoji sa smie obnoviť, keď je pokoj aj v prvom")
-    druhe.wait_for_timeout(5_500)
-    z.otvor_poznamku("Prvá")
-    z.editor().click()
-    neprerusi(s, z, "písanie v inom okne", druhe)
+    neprerusi(s, z, "kurzor v poznámke v inom okne", druhe)
     z.s.evaluate("document.activeElement.blur()")
+    s.over(pokus(z, druhe) == 1, "keď je pokoj vo všetkých oknách, nová verzia sa smie použiť")
     druhe.close()
     s.bez_chyb()
 
@@ -334,6 +334,8 @@ def skuska_j4(s) -> None:
     # Prvé okno je v pokoji: druhé pri otvorení prevezme novú verziu a prvé beží ďalej aj so svojimi súbormi.
     z.zavri_poznamku()
     z.s.evaluate("window.__stare = 1")
+    # Ešte minútu po poslednom písmene sa berie, že človek píše.
+    odloz(z, 3)
     z.s.wait_for_timeout(500)
     druhe = z.ctx.new_page()
     druhe.goto(f"{WEB}/")

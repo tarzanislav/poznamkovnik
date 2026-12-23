@@ -9,7 +9,7 @@
   import { AKTUALIZUJ, jeSpolocne, nastavJadro, skus } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
   import { pripravujHladanie } from './lib/hladanie'
-  import { obnovPosuny, ulozMiesto } from './lib/miesto'
+  import { obnovPosuny, ulozMiesto, zahodMiesto } from './lib/miesto'
   import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, smiePonuknut, strazCinnost } from './lib/pokoj'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
@@ -157,6 +157,7 @@
     coRobiaIneOkna,
     dotyk: naposledyDotyk,
     ulozMiesto,
+    zahodMiesto,
     zmraz: (ano) => (document.getElementById('app')!.inert = ano),
     async uloz() {
       if (!(await ulozRozpisane())) return false

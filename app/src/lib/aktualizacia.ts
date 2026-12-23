@@ -47,6 +47,7 @@ export interface OkolieAktualizacie {
   /** Uloží rozpísané a počká, kým je všetko trvalo zapísané. `false` alebo chyba = ostáva stará verzia. */
   readonly uloz: () => Promise<boolean>
   readonly ulozMiesto: () => void
+  readonly zahodMiesto: () => void
   /** Na zlomok sekundy medzi uložením a obnovením sa obrazovka prestane dať ovládať, aby sa nič nové nestratilo. */
   readonly zmraz: (ano: boolean) => void
   readonly ponukni: (nova: NovaVerzia) => void
@@ -112,6 +113,9 @@ export class Aktualizacia {
       if (!(await this.o.uloz())) throw new Error('Rozpísané sa neuložilo')
       this.o.ulozMiesto()
       await this.o.platforma.prejdiNaNovuVerziu()
+    } catch (chyba) {
+      this.o.zahodMiesto()
+      throw chyba
     } finally {
       this.o.zmraz(false)
       this.#prechadza = false

@@ -27,6 +27,7 @@ function priprava(navyse: { robi?: string; ineOkna?: string; uloz?: () => Promis
     dotyk: () => s.dotyk,
     uloz: async () => (kroky.push('uloz'), (await navyse.uloz?.()) ?? true),
     ulozMiesto: () => kroky.push('miesto'),
+    zahodMiesto: () => kroky.push('zahod'),
     zmraz: (ano) => kroky.push(ano ? 'zmraz' : 'pusti'),
     ponukni: () => kroky.push('ponuka'),
   })
@@ -120,7 +121,7 @@ describe('inteligentná aktualizácia', () => {
       const p = priprava({ uloz })
       p.nova()
       await p.odisiel(DLHO)
-      expect(p.kroky).toEqual(['ponuka', 'zmraz', 'uloz', 'pusti'])
+      expect(p.kroky).toEqual(['ponuka', 'zmraz', 'uloz', 'zahod', 'pusti'])
       await expect(p.a.prejdi()).rejects.toThrow()
     }
   })

@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 // Kde človek práve je: po aktualizácii má byť na tej istej obrazovke a na tom istom mieste zoznamu.
-// Drží sa len v tomto okne (sessionStorage), len minútu a bez textov, iba Id a vzdialenosti.
+// Drží sa len v tomto okne (sessionStorage), len do najbližšieho načítania a bez textov, iba Id a vzdialenosti.
 
 const KLUC = 'poznamkovnik-miesto'
-const PLATI = 60_000
 
 interface Miesto {
   readonly adresa: string
-  readonly cas: number
   readonly posuny: readonly (readonly [string, number])[]
   readonly stavy: Readonly<Record<string, unknown>>
 }
@@ -19,7 +17,7 @@ function precitaj(): Miesto | undefined {
     const text = sessionStorage.getItem(KLUC)
     sessionStorage.removeItem(KLUC)
     const m = JSON.parse(text ?? 'null') as Miesto | null
-    return m && Math.abs(Date.now() - m.cas) < PLATI && m.adresa === location.hash ? m : undefined
+    return m?.adresa === location.hash ? m : undefined
   } catch {
     return undefined
   }
@@ -45,10 +43,19 @@ function cestaPrvku(prvok: Element): string {
 export function ulozMiesto(): void {
   try {
     const posuny = [...document.querySelectorAll('#app *')].filter((p) => p.scrollTop > 0).map((p) => [cestaPrvku(p), p.scrollTop] as const)
-    const m: Miesto = { adresa: location.hash, cas: Date.now(), posuny, stavy: Object.fromEntries([...zdroje].map(([k, f]) => [k, f()])) }
+    const m: Miesto = { adresa: location.hash, posuny, stavy: Object.fromEntries([...zdroje].map(([k, f]) => [k, f()])) }
     sessionStorage.setItem(KLUC, JSON.stringify(m))
   } catch {
     // Bez úložiska okna sa zoznam len otvorí od začiatku.
+  }
+}
+
+/** Prechod sa nepodaril; pri inom načítaní by staré miesto len mýlilo. */
+export function zahodMiesto(): void {
+  try {
+    sessionStorage.removeItem(KLUC)
+  } catch {
+    // nebolo kam uložiť
   }
 }
 
