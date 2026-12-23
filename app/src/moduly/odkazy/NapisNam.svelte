@@ -25,7 +25,8 @@
 
   /** Rozpísaný text ostane v zariadení, kým ho človek neodošle alebo nezmaže. */
   const nacitane = nastavenia.zariadenie<{ druh?: unknown; text?: unknown }>(ROZPISANE, {}).pripravene().then(
-    (r) => ({ druh: DRUHY.find((d) => d === r.druh), text: typeof r.text === 'string' ? r.text : '' }),
+    // Voľba patrí k rozpísanému textu; bez neho sa začína odznova.
+    (r) => (typeof r.text === 'string' && r.text !== '' ? { druh: DRUHY.find((d) => d === r.druh), text: r.text } : { druh: undefined, text: '' }),
     () => ({ druh: undefined, text: '' }),
   )
   let neulozene: { druh: DruhOdkazu; text: string } | undefined
@@ -58,6 +59,8 @@
     void odkazy.oznacVidene().catch(() => {})
   })
 
+  const zoradene = $derived([...(moje.hodnota ?? [])].sort((a, b) => Number(nove.has(b.id)) - Number(nove.has(a.id))))
+
   async function posli(odkaz: NovyOdkaz): Promise<boolean> {
     const v = await skus(() => odkazy.posli(odkaz))
     if (v === undefined) return false
@@ -68,11 +71,11 @@
 </script>
 
 {#snippet zoznam()}
-  {#if moje.hodnota?.length}
+  {#if zoradene.length > 0}
     <section aria-labelledby="moje-odkazy">
       <h2 id="moje-odkazy">{txt().odkazy.moje}</h2>
       <ul class="harok">
-        {#each moje.hodnota as x (x.id)}
+        {#each zoradene as x (x.id)}
           <li class="riadok">
             <span class="ikona"><Ikona meno={IKONY_DRUHOV[x.druh]} /></span>
             <div class="obsah">
@@ -81,7 +84,7 @@
                 <p class="male tlmene">{stavOdkazu(x)}</p>
                 {#if x.odpoved}
                   <div class="odpoved">
-                    <p class="male"><b>{txt().odkazy.odpoved}</b>{#if nove.has(x.id)}<span class="nove">{txt().odkazy.nove}</span>{/if}</p>
+                    <p class="male"><b>{txt().odkazy.odpoved}</b>{#if nove.has(x.id)}{' '}<span class="nove">{txt().odkazy.nove}</span>{/if}</p>
                     <p class="cudzi">{x.odpoved.text}</p>
                   </div>
                 {/if}

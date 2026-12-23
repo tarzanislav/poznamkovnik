@@ -1722,7 +1722,7 @@ def skuska_n(s: Skuska) -> None:
     mama.tl(re.compile("^Napíš nám Máš novú odpoveď"), presne=False).click()
     mama.s.get_by_text("Ďakujem, opravím to vo verzii 0.1.2.").wait_for()
     mama.fot(str(s.priecinok / "n-moje-odkazy.png"))
-    s.over(mama.s.get_by_role("heading", level=2).first.inner_text() == "Moje odkazy", "na druhý deň svieti bodka a nová odpoveď je hneď hore")
+    s.over(mama.s.get_by_role("heading", level=2).first.inner_text() == "Moje odkazy" and "Ďakujem" in mama.s.locator(".stranka li").first.inner_text(), "na druhý deň svieti bodka a nová odpoveď je hneď hore")
     cakaj(lambda: mama.s.locator("nav .bodka").count() == 0, "bodka po prečítaní zmizne")
     cakaj(lambda: server("sqlSchranky", "odkazy", "SELECT id FROM odkazy WHERE odpoved IS NOT NULL") == [], "prevzatá odpoveď zmizne zo servera")
     s.ok("po prečítaní bodka zhasne a odpoveď na serveri už nie je")
