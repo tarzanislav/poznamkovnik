@@ -4,6 +4,7 @@
 
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { Kniznica, Rozbeh } from '../src/rozhranie'
+import { kodNaText, novyKod } from '../src/sifrovanie/zachrana'
 import { Databaza } from '../src/ulozisko/databaza'
 import { kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
 import { sukromny } from './pomocky/scenare'
@@ -154,9 +155,71 @@ describe('účet bez čakania na knižnicu dokumentov', () => {
     s.offline.add('B')
     await b.znova()
     expect(b.jadro.udaje.zachrana().id).toBeUndefined()
+    await expect(pockaj(b.jadro.ucet.zachrannyKod()), 'cudzí kód sa ani neukáže').rejects.toMatchObject({ kod: 'offline' })
     s.offline.delete('B')
     b.zapniSiet()
     await zosynchronizovane(b)
     expect(b.jadro.udaje.zachrana().id).toBe(zaloha)
+  })
+
+  test('U25 účet sa uložil, zlyhalo len čítanie späť: druhé ťuknutie pokračuje s ním a jeho kódom', async () => {
+    const s = new ServerVPamati()
+    const a = new Zariadenie('A', s)
+    const z = await a.zaciatok()
+    const { nacitaj } = a.uschova
+    vi.spyOn(a.uschova, 'nacitaj').mockImplementation((n) => (a.uschova.obsah.has(n) ? Promise.reject(new Error('čítanie zlyhalo')) : nacitaj(n)))
+    await expect(pockaj(z.rozbehni())).rejects.toThrow('čítanie zlyhalo')
+    const ulozene = new Map(a.uschova.obsah)
+    expect([...ulozene.keys()].sort()).toEqual(['zachranny-kod', 'zariadenie'])
+    // Kým sa nedá prečítať, nesmie sa ani nič založiť.
+    await expect(pockaj(z.rozbehni())).rejects.toThrow('čítanie zlyhalo')
+    vi.restoreAllMocks()
+    a.prevezmi(await pockaj((await pockaj(z.rozbehni())).dokonci()))
+    expect(a.uschova.obsah).toEqual(ulozene)
+    await overUcet(s, a, 'po neúspešnom čítaní')
+  })
+
+  test('U25 kód v úschove k účtu nepatrí: neukáže sa, účet dostane nový a ten ho vráti', async () => {
+    const s = new ServerVPamati()
+    const a = new Zariadenie('A', s)
+    await pockaj((await a.zaciatok()).rozbehni())
+    // Toto po dvoch chybách úložiska za sebou nechala staršia verzia: zapísala druhý kód, druhý účet už nie.
+    const cudzi = novyKod()
+    a.uschova.obsah.set('zachranny-kod', cudzi)
+    a.zabi()
+    s.offline.add('A')
+    await a.znova()
+    await posun(5000)
+    await expect(pockaj(a.jadro.ucet.zachrannyKod())).rejects.toMatchObject({ kod: 'offline' })
+    // Záloha sa nepodarí nahrať: kód, ku ktorému nie je, sa stále neukáže.
+    const { fetch } = s
+    s.fetch = (kto, url, m) => (m?.method === 'PUT' ? Promise.reject(new TypeError('sieť')) : fetch(kto, url, m))
+    s.offline.delete('A')
+    a.zapniSiet()
+    await zosynchronizovane(a)
+    await posun(5000)
+    await expect(pockaj(a.jadro.ucet.zachrannyKod())).rejects.toMatchObject({ kod: 'offline' })
+    s.fetch = fetch
+    s.pretrhni('A')
+    await kym(() => a.jadro.udaje.zachrana().id !== undefined, 'nový kód')
+    expect(await pockaj(a.jadro.ucet.zachrannyKod())).not.toBe(kodNaText(cudzi))
+    expect([...s.zalohy.keys()]).toEqual([a.jadro.udaje.zachrana().id])
+    await overUcet(s, a, 'po cudzom kóde')
+  })
+
+  test('U25 účet obnovený kódom, ktorého dokument na serveri nie je, si zadaný kód nechá', async () => {
+    const s = new ServerVPamati()
+    const a = new Zariadenie('A', s)
+    await a.novyUcet()
+    await zosynchronizovane(a)
+    await kym(() => s.zalohy.size === 1, 'záloha')
+    const kod = await pockaj(a.jadro.ucet.zachrannyKod())
+    a.zabi()
+    s.priestory.clear()
+    const b = new Zariadenie('B', s)
+    b.prevezmi(await pockaj((await b.zaciatok()).obnovZKodu(kod)))
+    await kym(() => b.jadro.udaje.zachrana().id !== undefined, 'kód v dokumente')
+    expect(await pockaj(b.jadro.ucet.zachrannyKod())).toBe(kod)
+    await overUcet(s, b, 'bez dokumentu')
   })
 })

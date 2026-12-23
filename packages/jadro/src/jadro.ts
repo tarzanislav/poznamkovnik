@@ -2,7 +2,7 @@
 //
 // Zloženie jadra: úložisko, dokumenty, priestory, synchronizácia a účet za rozhraním `Jadro`.
 
-import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh } from '@poznamkovnik/protokol'
+import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, rovnakeBajty } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { Chyba } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
@@ -57,7 +57,7 @@ import { UdajeUctu, UlozenieMiestne, UlozenieVDokumente } from './ucet/dokument'
 import type { ZaznamKlucenky } from './ucet/klucenka'
 import type { ParovanieUctu } from './ucet/pripojenie'
 import { StavRodiny } from './ucet/stav-rodiny'
-import { nahrajZalohu, stavZalohy, zmazZalohu } from './ucet/zachrana'
+import { korenZKodu, nahrajZalohu, stavZalohy, zmazZalohu } from './ucet/zachrana'
 import { nacitajRodinu, type NoveZariadenie, type TotoZariadenie, ulozRodinu, upracStaryUcet, vyprazdniUschovu } from './ucet/zariadenie'
 import type { Databaza, RiadokDokumentu, RiadokPriestoru } from './ulozisko/databaza'
 import { USCHOVA } from './ulozisko/uschova'
@@ -228,7 +228,8 @@ export class JadroImpl implements Jadro {
       const kontext = this.#kontext(sukromny.id, 'sukromny', () => undefined)
       const kam: Kam = { priestor: sukromny.id, dok: idDokumentu(sukromny.semienko, 'ucet'), okruh: 0, druh: 'ucet' }
       // Účet vzniká skôr než jeho prvý dokument. Keby sa dokument po páde zabudol, účet by fungoval, ale záchranný kód by
-      // na serveri nemal zálohu a nič by to neohlásilo. Kód v úschove môže patriť aj staršiemu účtu, preto sa porovná.
+      // na serveri nemal zálohu a nič by to neohlásilo. Kód v úschove môže patriť aj inému účtu, preto sa porovná; keď
+      // nesedí, vydá sa nový po prvom spojení (`#doplnKod`).
       if (kod === undefined && this.#z.novyKod !== undefined && this.spravca.riadok(kam.priestor, kam.dok) === undefined) {
         const ulozeny = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
         if (ulozeny !== undefined && kluceZachrany(ulozeny).id === this.#z.novyKod) kod = Uint8Array.from(ulozeny)
@@ -815,8 +816,10 @@ export class JadroImpl implements Jadro {
       zachrannyKod: async () => {
         if (this.#z.spolocne) throw new Chyba('bez_prava', 'Spoločné zariadenie záchranný kód nemá')
         const { id } = this.#udaje.zachrana()
+        // Kód v úschove môže byť po inom účte a zálohu na serveri nikdy nemusí mať. Neoverený sa neukáže.
+        if (id === undefined) throw new Chyba('offline', 'záchranný kód účtu ešte neprišiel zo servera')
         const ulozeny = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
-        if (ulozeny !== undefined && (id === undefined || kluceZachrany(ulozeny).id === id)) return kodNaText(ulozeny)
+        if (ulozeny !== undefined && kluceZachrany(ulozeny).id === id) return kodNaText(ulozeny)
         // Kód vymenilo iné zariadenie účtu.
         const novy = this.#udaje.rozbalKod(this.#z.ucet.koren)
         if (novy === undefined) throw new Chyba('nenajdene')
@@ -872,6 +875,23 @@ export class JadroImpl implements Jadro {
     }
   }
 
+  /** Účet je celý dočítaný a záchranný kód v ňom nie je (pád pri zakladaní alebo dokument, ktorý na server neprišiel). */
+  async #doplnKod(): Promise<void> {
+    const { koren } = this.#z.ucet
+    const kod = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
+    // Kód v úschove môže byť po inom účte. Platí len ten, ktorého záloha na serveri otvorí tento účet.
+    const plati = kod !== undefined && (await korenZKodu(this.#v.p, kodNaText(kod)).then(
+      (z) => rovnakeBajty(z.koren, koren),
+      (e: unknown) => {
+        if (e instanceof Chyba && e.kod === 'neplatne') return false
+        throw e
+      },
+    ))
+    if (plati) await this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, koren)
+    // Iné zariadenie by mohlo predbehnúť to, v ktorom účet vznikol a svoj kód ešte neodoslalo.
+    else if (this.#z.novyKod !== undefined) await this.#vymenKod()
+  }
+
   #overujeZalohu = false
   /** Je záchranná záloha na serveri? Overí sa raz týždenne; ak chýba, nahrá sa (0003 §5.1). */
   async #overZalohu(): Promise<void> {
@@ -880,7 +900,7 @@ export class JadroImpl implements Jadro {
     try {
       await this.#zrusStareZalohy().catch(() => {})
       const { id } = this.#udaje.zachrana()
-      if (id === undefined) return
+      if (id === undefined) return await this.#doplnKod()
       const posledne = objekt(await this.#db.citaj(['miestne'], (t) => t.daj('miestne', 'zaloha')))
       if (posledne['id'] === id && this.teraz() - Number(posledne['cas']) < OVER_ZALOHU_PO) return
       const stav = await stavZalohy(this.#v.p, id)

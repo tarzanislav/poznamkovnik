@@ -850,7 +850,7 @@ export interface Ucet {
    */
   pripojInam(): Zaciatok;
 
-  /** 32 znakov v skupinách po štyroch. */
+  /** 32 znakov v skupinách po štyroch. `offline`, kým účet v tomto zariadení overený kód nemá; po spojení ho dostane. */
   zachrannyKod(): Promise<string>;
   readonly kodJeOdlozeny: Sledovane<boolean>;
   potvrdOdlozenieKodu(): Promise<void>;
