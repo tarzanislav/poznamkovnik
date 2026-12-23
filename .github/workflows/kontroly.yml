@@ -97,7 +97,13 @@ jobs:
 
       - name: Testy
         working-directory: obsah
-        run: pnpm exec vitest run --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/testy.json"
+        env:
+          ZIADOST: ${{ github.event_name == 'pull_request' }}
+        run: |
+          # Vzorka dát vydávanej verzie musí byť z vydávaného kódu. Už vydaná sa nemení, tam sa to nepýta.
+          vzorka="../zaklad/packages/jadro/test/zlate/vzorky/$(jq -r .version package.json)"
+          if [ "$ZIADOST" = true ] && [ ! -d "$vzorka" ]; then export VZORKA_PRESNE=ano; fi
+          pnpm exec vitest run --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/testy.json"
 
       - name: Stavy povinných testov
         run: node "$RUNNER_TEMP/kontroly/kontrola-testov.mjs" "$RUNNER_TEMP/testy.json" obsah/docs/testy-jadra.md zaklad/docs/testy-jadra.md

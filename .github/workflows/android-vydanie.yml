@@ -66,6 +66,8 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - name: Pravidlá, typy, testy a webová časť
+        env:
+          VZORKA_PRESNE: ano
         run: |
           node scripts/kontrola-pravidiel.mjs .
           corepack enable

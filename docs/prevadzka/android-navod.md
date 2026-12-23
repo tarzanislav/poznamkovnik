@@ -34,16 +34,18 @@ Poznámkovník nie je v obchode Google Play. Telefón sa preto pri inštalácii 
 
 ## Nová verzia
 
-1. Cez Wi-Fi sa nová verzia stiahne sama a Poznámkovník ti dá vedieť, keď práve nič nerobíš. Cez mobilné dáta sa najprv opýta a povie, koľko megabajtov to bude.
+1. Cez Wi-Fi sa nová verzia stiahne sama a Poznámkovník ti dá vedieť, keď práve nič nerobíš. Cez mobilné dáta sa najprv opýta a povie, koľko megabajtov to bude. Kým sa sťahuje, píš ďalej; sťahovanie vidíš dole a môžeš ho zrušiť.
 2. Ťukni na „Použiť“, keď sa ti to hodí. V Nastaveniach je aj „Skontrolovať novú verziu“.
 3. Prvýkrát telefón požiada, aby si Poznámkovníku povolil inštalovať aplikácie. Povoľ to, vráť sa a potvrď **Aktualizovať**.
 4. Povolenie môžeš potom vypnúť rovnako ako pri prehliadači. Pri ďalšej verzii si ho aplikácia vypýta znova.
 
 Poznámky pri aktualizácii ostanú.
 
+**Keď sa aplikácia po aktualizácii nespustí:** neodinštaluj ju a nemaž jej údaje, prišiel by si o poznámky, ktoré sú len v telefóne. Napíš tomu, kto ti poslal odkaz. Pošle ti opravenú aplikáciu a tú nainštaluješ **cez** starú.
+
 ## Čo aplikácia smie
 
-- **Internet:** synchronizácia medzi zariadeniami a nová verzia; aplikácia pritom rozozná Wi-Fi od mobilných dát.
+- **Internet:** synchronizácia medzi zariadeniami a nová verzia, ktorú hľadá na GitHube (ten pri tom vidí internetovú adresu telefónu, nič viac); aplikácia pritom rozozná Wi-Fi od mobilných dát.
 - **Fotoaparát:** opýta sa až vtedy, keď snímaš QR kód alebo fotíš.
 - **Inštalácia aplikácií:** len vlastná nová verzia, vždy po tvojom potvrdení.
 
@@ -82,16 +84,18 @@ Poznámkovník není v obchodě Google Play. Telefon se proto při instalaci pt�
 
 ### Nová verze
 
-1. Přes Wi-Fi se nová verze stáhne sama a Poznámkovník ti dá vědět, když zrovna nic neděláš. Přes mobilní data se nejdřív zeptá a řekne, kolik megabajtů to bude.
+1. Přes Wi-Fi se nová verze stáhne sama a Poznámkovník ti dá vědět, když zrovna nic neděláš. Přes mobilní data se nejdřív zeptá a řekne, kolik megabajtů to bude. Než se stáhne, piš dál; stahování vidíš dole a můžeš ho zrušit.
 2. Klepni na „Použít“, až se ti to bude hodit. V Nastavení je i „Zkontrolovat novou verzi“.
 3. Poprvé telefon požádá, abys Poznámkovníku povolil instalovat aplikace. Povol to, vrať se a potvrď **Aktualizovat**.
 4. Povolení pak můžeš vypnout stejně jako u prohlížeče. U další verze si ho aplikace vyžádá znovu.
 
 Poznámky při aktualizaci zůstanou.
 
+**Když se aplikace po aktualizaci nespustí:** neodinstaluj ji a nemaž její data, přišel bys o poznámky, které jsou jen v telefonu. Napiš tomu, kdo ti poslal odkaz. Pošle ti opravenou aplikaci a tu nainstaluješ **přes** starou.
+
 ### Co aplikace smí
 
-- **Internet:** synchronizace mezi zařízeními a nová verze; aplikace přitom pozná Wi-Fi od mobilních dat.
+- **Internet:** synchronizace mezi zařízeními a nová verze, kterou hledá na GitHubu (ten při tom vidí internetovou adresu telefonu, nic víc); aplikace přitom pozná Wi-Fi od mobilních dat.
 - **Fotoaparát:** zeptá se až ve chvíli, kdy snímáš QR kód nebo fotíš.
 - **Instalace aplikací:** jen vlastní nová verze, vždy po tvém potvrzení.
 

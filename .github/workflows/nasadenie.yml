@@ -66,6 +66,9 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - name: Pravidlá, typy a testy
+        env:
+          # Vzorka dát tejto verzie musí byť z kódu, ktorý sa práve vydáva (test S7).
+          VZORKA_PRESNE: ${{ needs.rozhodni.outputs.co == 'vydanie' && 'ano' || 'nie' }}
         run: |
           node scripts/kontrola-pravidiel.mjs .
           corepack enable

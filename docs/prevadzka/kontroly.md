@@ -82,9 +82,9 @@ Workflow **Android (ostré vydanie)** má rovnaké podmienky, **vlastné prostre
 ## Pred každým vydaním (robí pomocník)
 
 1. Zvýšiť číslo verzie vo všetkých `package.json` a doplniť „Čo je nové“ do `app/src/texty/novinky.json` v piatich jazykoch.
-2. `node scripts/nova-vzorka.mjs` uloží vzorku dát tejto verzie do `packages/jadro/test/zlate/vzorky/`. Každá ďalšia verzia ju musí otvoriť, zmeniť a zosynchronizovať (S7). Bez vzorky sa vydanie preskočí. Vzorky z `main` sa nikdy nemenia ani nemažú, stráži to `kontrola-vzoriek.mjs`.
-3. Ak verzia mení úložisko alebo tabuľky servera, platia pravidlá v 0001 §7 a treba prejsť `python3 skusky/skusky.py j7 j8`.
-4. `python3 skusky/skusky.py`, `python3 skusky/webkit.py` a `SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`.
+2. Ak verzia mení úložisko alebo tabuľky servera, platia pravidlá v 0001 §7 a treba prejsť `python3 skusky/skusky.py j7 j8`.
+3. `python3 skusky/skusky.py`, `python3 skusky/webkit.py` a `SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`.
+4. **Posledný commit pred žiadosťou:** `node scripts/nova-vzorka.mjs` uloží vzorku dát tejto verzie do `packages/jadro/test/zlate/vzorky/`. Každá ďalšia verzia ju musí otvoriť, zmeniť a zosynchronizovať (S7). Bez vzorky sa vydanie preskočí. Žiadosť aj zostavenie vydania ju porovnajú s tým, čo vyrába vydávaný kód (obchody, tabuľky, mená polí), a pri rozdiele zlyhajú; na pracovných vetvách sa rozdiel len vypíše. Vzorky z `main` sa nikdy nemenia ani nemažú, stráži to `kontrola-vzoriek.mjs`.
 5. Žiadosť do `main`. Ďalej pokračuje vlastník podľa [vydanie.md](vydanie.md).
 
 ## Ako pridať niečo na biely zoznam
