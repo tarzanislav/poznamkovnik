@@ -308,6 +308,8 @@ rychlost(90)
 shell(`run-as ${ID} rm -rf cache/aktualizacia`)
 // Ponuku tejto verzie už skúšky vyššie minuli; človek ju vidí prvý raz.
 await s.vyhodnot(`(['poznamkovnik-ponuka', 'poznamkovnik-stahovanie'].forEach((k) => localStorage.removeItem(k)), true)`)
+// WebView zapisuje localStorage na disk až po niekoľkých sekundách; skoršie ukončenie by zmenu zahodilo.
+await pockaj(8000)
 s.zavri()
 shell(`am force-stop ${ID}`)
 spusti()

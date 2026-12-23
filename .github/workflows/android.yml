@@ -28,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.ref }}${{ inputs.odtlacky && '-odtlacky' || '' }}
   cancel-in-progress: true
 
 env:
