@@ -29,6 +29,8 @@ import { Hodnota } from '../sledovane'
 export interface MoznostiProstredia extends Partial<Pick<MoznostiJadra, 'platforma' | 'nazovZariadenia' | 'teraz'>> {
   /** Umelé oneskorenie načítania a zápisu v ms. Predvolene 120. */
   readonly oneskorenie?: number
+  /** Ako dlho sa akože sťahuje knižnica dokumentov, v ms. Predvolene nič. */
+  readonly kniznica?: number
 }
 
 /** Čo kolekcia potrebuje od svojho priestoru. */
@@ -41,6 +43,7 @@ export interface PriestorKolekcie {
 export class Prostredie {
   readonly teraz: () => Cas
   readonly oneskorenie: number
+  readonly kniznica: number
   readonly platforma: Platforma
   readonly nazovZariadenia: string
   chybaZapisu: 'plne' | 'len_na_citanie' | undefined
@@ -49,6 +52,7 @@ export class Prostredie {
   constructor(m: MoznostiProstredia) {
     this.teraz = m.teraz ?? (() => Date.now())
     this.oneskorenie = m.oneskorenie ?? 120
+    this.kniznica = m.kniznica ?? 0
     this.platforma = m.platforma ?? 'web'
     this.nazovZariadenia = m.nazovZariadenia ?? 'Tento prehliadač'
   }

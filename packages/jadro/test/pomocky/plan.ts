@@ -9,6 +9,7 @@
 // Náhodné bajty (kľúče, Id, PeerID) idú z toho istého semienka, takže beh sa dá presne zopakovať.
 
 import { Nahoda } from './nahoda'
+import { dobehniPracu } from './skutocna-praca'
 
 interface Uloha {
   readonly cas: number
@@ -109,6 +110,7 @@ export class Plan {
     u.f()
     // Skutočný `setImmediate` príde až po všetkých mikroúlohách, ktoré úloha spustila.
     await new Promise<void>((s) => skutocnyImmediate(s))
+    await dobehniPracu()
     return true
   }
 
@@ -116,6 +118,7 @@ export class Plan {
     const koniec = this.teraz + ms
     // Volanie, ktoré test práve urobil, sa ešte len rozbieha; čas nesmie preskočiť, kým nič nezadalo.
     await new Promise<void>((s) => skutocnyImmediate(s))
+    await dobehniPracu()
     while (await this.krok(koniec));
     this.teraz = koniec
   }

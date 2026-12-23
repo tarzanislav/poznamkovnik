@@ -76,6 +76,12 @@ export const en: Texty = {
     iphoneNadpis: 'Add it to your Home Screen first',
     iphoneText: 'On iPhone, the app on your Home Screen keeps notes in its own place. If you start here in the browser, you won’t see them there. And if you don’t open it here for a week, the browser may delete them.',
     pokracovatTu: 'Continue here anyway',
+    pisNadpis: 'You can start writing',
+    pisText: 'The rest of the app is still downloading. On a slow connection it can take a minute, but only this once.',
+    pisUlozene: 'Your text is saved on this device',
+    pisCaka: 'It’ll become a note as soon as the rest has downloaded. Until then you can still add to it.',
+    pisHotovo: 'Everything has downloaded. Finish writing and save your note.',
+    pisPrerusene: 'The download was interrupted. It’ll carry on once you’re back online.',
   },
 
   pripojenie: {

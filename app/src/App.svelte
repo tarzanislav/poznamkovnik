@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
-  import type { Jadro, StavZariadenia, UdalostJadra } from '@poznamkovnik/jadro'
+  import type { Jadro, Rozbeh, StavZariadenia, UdalostJadra } from '@poznamkovnik/jadro'
   import { flushSync, setContext, tick } from 'svelte'
-  import { otvorJadro, UKAZKA } from './jadro-zdroj'
+  import { otvorJadro, UKAZKA, uvodnaObrazovka } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
   import { Aktualizacia } from './lib/aktualizacia'
@@ -13,13 +13,13 @@
   import { pismenoSkratky } from './lib/klavesy'
   import { obnovPosuny, ulozMiesto, zahodMiesto } from './lib/miesto'
   import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, smiePonuknut, strazCinnost } from './lib/pokoj'
+  import { presunDoZapisu } from './lib/prvy-zapis'
   import { ulozRozpisane } from './lib/rozpisane'
   import { daSaVratit, nastavPodiel, oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { nacitajVopred } from './lib/vopred'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
   import { strateny, zameraj } from './lib/zameraj'
-  import OChybe from './moduly/odkazy/OChybe.svelte'
   import { MODULY, najdiModul, obrazovka } from './moduly/register'
   import { platforma } from './platforma'
   import Ikona from './prvky/Ikona.svelte'
@@ -30,6 +30,7 @@
   import Prazdne from './prvky/Prazdne.svelte'
   import Toasty from './prvky/Toasty.svelte'
   import PrveSpustenie from './start/PrveSpustenie.svelte'
+  import PrvyZapis from './start/PrvyZapis.svelte'
 
   let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' | 'novsie_ulozisko' }>({ stav: 'otvara' })
   let zapis = $state(false)
@@ -104,12 +105,25 @@
         novy = await otvorJadro(moznosti)
       }
       if (novy.stav === 'pripravene') await pripravene(novy.jadro)
+      // Zvyčajne je zvyšok aplikácie v zariadení a trvá to chvíľku; pri nedokončenom prvom otvorení sa zatiaľ dá písať.
+      else if (novy.stav === 'rozbehnute') await pokracuj(novy.rozbeh, 3000)
       else stav = novy
     } catch (chyba) {
       console.error(chyba)
       zaznamenajChybu(chyba)
       stav = { stav: kodChyby(chyba) === 'novsie_ulozisko' ? 'novsie_ulozisko' : 'chyba' }
     }
+  }
+
+  /** Účet v zariadení je. Keď sa zvyšok aplikácie nestiahne do `cakaj` ms, človek zatiaľ môže písať. */
+  async function pokracuj(rozbeh: Rozbeh, cakaj: number) {
+    const stiahnute = await Promise.race([
+      rozbeh.pripravZvysok().then(() => true, () => false),
+      new Promise<boolean>((s) => setTimeout(() => s(false), cakaj)),
+    ])
+    if (stiahnute) return pripravene(await rozbeh.dokonci())
+    void platforma.chranUlozisko()
+    stav = { stav: 'rozbehnute', rozbeh }
   }
 
   /** Úložisko už videla novšia verzia; keď je na serveri, prejde sa na ňu hneď. */
@@ -126,8 +140,11 @@
     nastavJadro(jadro)
     await pripojVzhlad(jadro).catch(() => {})
     void platforma.chranUlozisko()
+    // Bez toho by namiesto poznámok na okamih preblikla hláška o načítavaní; keď sa nepodarí, ponúkne ju znova obrazovka.
+    await uvodnaObrazovka().catch(() => {})
     vydanie++
     stav = { stav: 'pripravene', jadro }
+    void presunDoZapisu(jadro).then((bol) => bol && stav.stav === 'pripravene' && stav.jadro === jadro && (zapis = true), () => {})
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
     void nacitajVopred([...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte')])
@@ -226,6 +243,7 @@
   $effect(() =>
     platforma.priPozadi((vPozadi) => {
       const odchod = ++odchody
+      if (stav.stav === 'rozbehnute' && vPozadi) void ulozRozpisane()
       if (stav.stav !== 'pripravene') return
       const { synchronizacia } = stav.jadro
       if (vPozadi) {
@@ -448,7 +466,10 @@
     {/if}
   {/key}
 {:else if stav.stav === 'prazdne'}
-  <PrveSpustenie zaciatok={stav.zaciatok} hotovo={pripravene} />
+  <!-- Keď sa jadro neotvorí, účet už v zariadení je; druhý pokus ho otvorí, nezaloží ďalší. -->
+  <PrveSpustenie zaciatok={stav.zaciatok} hotovo={pripravene} rozbehnute={(r) => pokracuj(r, 600).catch(otvor)} />
+{:else if stav.stav === 'rozbehnute'}
+  <PrvyZapis rozbeh={stav.rozbeh} hotovo={pripravene} zlyhalo={otvor} />
 {:else if stav.stav === 'uz_otvorene'}
   <main class="sam"><Prazdne uroven="h1" nadpis={txt().start.ineOkno} text={txt().start.ineOknoText}><button class="tl hlavne" onclick={otvor}>{txt().start.otvoritTu}</button></Prazdne></main>
 {:else if stav.stav === 'zablokovane'}
@@ -462,7 +483,11 @@
 {#snippet oTom()}
   {#if UKAZKA || __AUTOR__}<button class="tl tiche" onclick={() => (pise = true)}>{txt().odkazy.napisatOTom}</button>{/if}
 {/snippet}
-{#if pise}<OChybe jadro={stav.stav === 'pripravene' ? stav.jadro : undefined} zavri={() => (pise = false)} />{/if}
+{#if pise}
+  {#await import('./moduly/odkazy/OChybe.svelte') then { default: OChybe }}
+    <OChybe jadro={stav.stav === 'pripravene' ? stav.jadro : undefined} zavri={() => (pise = false)} />
+  {/await}
+{/if}
 
 {#if odpojene}
   <Otazka nadpis={txt().udalosti.odpojene} text={txt().udalosti.odpojeneText} tlacidlo={txt().udalosti.nacitatZnova} nie={txt().spolocne.neskor} nebezpecna={false} zavri={nacitajNeskor} ano={nacitajZnova} />

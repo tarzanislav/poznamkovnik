@@ -8,7 +8,7 @@ import { ed25519, x25519 } from '@noble/curves/ed25519.js'
 import { hkdf as hkdfNoble } from '@noble/hashes/hkdf.js'
 import { hmac as hmacNoble } from '@noble/hashes/hmac.js'
 import { sha256 as sha256Noble } from '@noble/hashes/sha2.js'
-import { type Bajty, spoj, textNaBajty } from '@poznamkovnik/protokol'
+import { type Bajty, spoj, textNaBajty, zB64, zHex } from '@poznamkovnik/protokol'
 
 export const DLZKA_KLUCA = 32
 export const DLZKA_NONCE = 24
@@ -77,6 +77,33 @@ export const parDohody = (tajny: Uint8Array): ParKlucov => ({
   tajny: Uint8Array.from(tajny),
   verejny: x25519.getPublicKey(tajny) as Bajty,
 })
+
+/** PKCS #8 (RFC 8410) pred 32 bajtmi tajného kľúča. */
+const PKCS8 = { Ed25519: zHex('302e020100300506032b657004220420'), X25519: zHex('302e020100300506032b656e04220420') } as const
+
+/**
+ * To isté čo `parPodpisu` a `parDohody`, ale verejný kľúč spočíta prehliadač; na slabom telefóne je to stokrát
+ * rýchlejšie. Starší prehliadač tieto krivky nepozná, potom vráti `undefined`. Volajúci výsledok s niečím porovná.
+ */
+export async function parZPrehliadaca(krivka: keyof typeof PKCS8, tajny: Uint8Array): Promise<ParKlucov | undefined> {
+  try {
+    const kluc = await crypto.subtle.importKey('pkcs8', spoj(PKCS8[krivka], tajny), krivka, true, krivka === 'Ed25519' ? ['sign'] : ['deriveBits'])
+    const { x } = await crypto.subtle.exportKey('jwk', kluc)
+    return x === undefined ? undefined : { tajny: Uint8Array.from(tajny), verejny: zB64(x, 32) }
+  } catch {
+    return undefined
+  }
+}
+
+/** Overenie podpisu prehliadačom. `false` znamená aj „nevie“, preto o neplatnosti rozhoduje až `overPodpis`. */
+export async function overilPrehliadac(verejny: Uint8Array, text: Uint8Array, podpisBajty: Uint8Array): Promise<boolean> {
+  try {
+    const kluc = await crypto.subtle.importKey('raw', Uint8Array.from(verejny), 'Ed25519', false, ['verify'])
+    return await crypto.subtle.verify('Ed25519', kluc, Uint8Array.from(podpisBajty), Uint8Array.from(text))
+  } catch {
+    return false
+  }
+}
 
 /** Spoločné tajomstvo X25519; odmietne kľúče malého rádu (výsledok samé nuly). */
 export function dohoda(tajny: Uint8Array, verejny: Uint8Array): Bajty {

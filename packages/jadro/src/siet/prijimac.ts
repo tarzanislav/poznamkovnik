@@ -613,7 +613,7 @@ export class Prijimac {
     r.spinavy = false
     r.zmazaneTrvalo = true
     if (hnedCaka) r.hned_caka = true
-    await spravca.db.zapis(['snimky', 'zmeny', 'odlozene', 'prilohy', 'dokumenty'], async (t) => {
+    await spravca.db.zapis(['snimky', 'zmeny', 'odlozene', 'prilohy', 'dokumenty', 'miestne'], async (t) => {
       await t.zmazObsah(priestor, r.dok)
       t.uloz('dokumenty', r)
     })

@@ -382,8 +382,8 @@ describe('práva a priestory', () => {
   })
 
   test('R34 kôš, hľadanie a záloha pripomienky a termíny poznajú', async () => {
-    const { a } = await dveZariadenia()
-    const p = sukromny(a)
+    const { a, b } = await dveZariadenia()
+    let p = sukromny(a)
     const { id } = await pockaj(p.pripomienky.pridaj(nova('Zavolať opravárovi', { opakovanie: 'FREQ=MONTHLY;BYDAY=1MO', predstihy: [60, 0] })))
     const stk = (await pockaj(p.terminy.pridaj(termin('Kontrola auta', { miesto: 'stanica Žilina', opakovat_po_mesiacoch: 24 })))).id
     await pockaj(p.terminy.hotovo(stk))
@@ -393,6 +393,19 @@ describe('práva a priestory', () => {
     expect(await pockaj(a.jadro.hladanie.hladaj('zilina'))).toMatchObject([{ druh: 'termin', id: stk }])
     expect(await pockaj(a.jadro.hladanie.hladaj('zilina', { druhy: ['pripomienka'] }))).toEqual([])
     expect(await pockaj(a.jadro.hladanie.hladaj('opravar', { od: Date.now() + 1 }))).toEqual([])
+
+    // Aj z textov uložených pre rýchle prvé hľadanie; po úprave sa starý text nenájde.
+    await zosynchronizovane(a, b)
+    await pockaj(a.jadro.hladanie.priprav(async () => true))
+    await a.restart()
+    const od = Date.now()
+    expect(await pockaj(a.jadro.hladanie.hladaj('opravar'))).toMatchObject([{ druh: 'pripomienka', id }])
+    expect(await pockaj(a.jadro.hladanie.hladaj('opravar', { od }))).toEqual([])
+    p = sukromny(a)
+    await pockaj(p.pripomienky.uprav(id, { nazov: 'Zavolať inštalatérovi' }))
+    expect(await pockaj(a.jadro.hladanie.hladaj('opravar'))).toEqual([])
+    expect(await pockaj(a.jadro.hladanie.hladaj('instalater', { od }))).toHaveLength(1)
+    await pockaj(p.pripomienky.uprav(id, { nazov: 'Zavolať opravárovi' }))
 
     const zip = await pockaj(a.jadro.zaloha.exportuj())
     const druhe = new Zariadenie('C', a.server)

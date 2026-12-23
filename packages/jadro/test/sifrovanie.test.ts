@@ -7,6 +7,7 @@ import {
   dekodujPrepisZachrany,
   type HlavickaObalky,
   LIMITY,
+  naB64,
   naHex,
   type PlnaObalka,
   rovnakeBajty,
@@ -27,11 +28,11 @@ import {
   zHex,
 } from '@poznamkovnik/protokol'
 import { readdirSync, readFileSync } from 'node:fs'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { noveId } from '../src/pomocky'
 import { otvorBalik, posudBalik, vyrobBalik } from '../src/sifrovanie/balik'
 import { overKartu, overOsvedcenie, vyrobKartu, vyrobOsvedcenie } from '../src/sifrovanie/karta'
-import { idDokumentu, kluceUctu, kluceZariadenia, nahodneIdDokumentu, noveKluceZariadenia } from '../src/sifrovanie/kluce'
+import { idDokumentu, kluceUctu, kluceZariadenia, kluceZPrehliadaca, nahodneIdDokumentu, noveKluceZariadenia } from '../src/sifrovanie/kluce'
 import { dekodujNahrobok, kodujNahrobok, NAJDLHSI_TEXT, otvor, overPodpisObalky, zabal } from '../src/sifrovanie/obalky'
 import { dekodujQr, KanalParovania, kodujQr, kontrolneKody, odtlacokUvodu } from '../src/sifrovanie/parovanie'
 import { desifruj, dohoda, hkdf, hmac, nahodne, overPodpis, parDohody, parPodpisu, podpis, sha256, sifruj } from '../src/sifrovanie/primitiva'
@@ -39,6 +40,8 @@ import { Retaz } from '../src/sifrovanie/retaz'
 import { overZablokovanie, overZmazaniePriestoru, vyrokZablokuj, vyrokZmazPriestor } from '../src/sifrovanie/vyroky'
 import { kluceZachrany, kodNaText, novyKod, otvorZalohu, podpisanyPrepis, textNaKod, vyrobZalohu } from '../src/sifrovanie/zachrana'
 import { odpecat, zapecat } from '../src/sifrovanie/zapecat'
+import { citajZariadenie, novyUcet, ulozZariadenie } from '../src/ucet/zariadenie'
+import { uschovaVPamati } from '../src/ulozisko/uschova'
 import { Nahoda } from './pomocky/nahoda'
 import vektory from './vektory/sifrovanie-v1.json'
 
@@ -426,3 +429,50 @@ describe('šifrovanie', () => {
 })
 
 const dekodujBezPodpisu = (o: Uint8Array): Uint8Array => o.subarray(0, o.length - 64)
+
+describe('K11 vlastné kľúče pri štarte', () => {
+  afterEach(() => void vi.restoreAllMocks())
+
+  /** Záznam `zariadenie` v úschove; `zmen` v ňom niečo vymení. */
+  const zaznam = async (z = novyUcet('web', 1), zmen: Record<string, unknown> = {}): Promise<Uint8Array> => {
+    const u = uschovaVPamati()
+    await ulozZariadenie(u, z)
+    return textNaBajty(JSON.stringify({ ...(JSON.parse(new TextDecoder().decode(u.obsah.get('zariadenie'))) as object), ...zmen }))
+  }
+  const PREHLIADACE: Readonly<Record<string, () => void>> = {
+    'krivky pozná': () => {},
+    'krivky nepozná': () => void vi.spyOn(crypto.subtle, 'importKey').mockRejectedValue(new DOMException('', 'NotSupportedError')),
+    'vráti cudzí verejný kľúč': () => {
+      const vyvez = crypto.subtle.exportKey.bind(crypto.subtle)
+      vi.spyOn(crypto.subtle, 'exportKey').mockImplementation((async (f: 'jwk', k: CryptoKey) => ({ ...(await vyvez(f, k)), x: naB64(nahodne(32)) })) as never)
+    },
+    'podpis neoverí': () => void vi.spyOn(crypto.subtle, 'verify').mockResolvedValue(false),
+  }
+
+  test('K11 prehliadač spočíta presne tie isté kľúče ako knižnica', async () => {
+    for (let i = 0; i < 20; i++) {
+      const [koren, podpisTajny, kx] = [nahodne(32), nahodne(32), nahodne(32)]
+      expect(await kluceZPrehliadaca(koren, podpisTajny, kx)).toEqual({ ucet: kluceUctu(koren), kluce: kluceZariadenia(podpisTajny, kx) })
+    }
+  })
+
+  test.each(Object.entries(PREHLIADACE))('K11 prehliadač, ktorý %s: rovnaký účet, a poškodený záznam vždy skončí chybou', async (_, nastav) => {
+    const [z, iny] = [novyUcet('web', 1), novyUcet('web', 2)]
+    const dobry = await zaznam(z)
+    const zle = await Promise.all([
+      zaznam(z, { koren: naB64(nahodne(32)) }),
+      zaznam(z, { podpis: naB64(nahodne(32)) }),
+      zaznam(z, { kx: naB64(nahodne(32)) }),
+      zaznam(z, { karta: naB64(iny.karta) }),
+      zaznam(z, { osvedcenie: naB64(iny.osvedcenie) }),
+      zaznam(z, { karta: naB64(preklop(z.karta, z.karta.length - 1)) }),
+      zaznam(z, { osvedcenie: naB64(preklop(z.osvedcenie, z.osvedcenie.length - 1)) }),
+      // Celý cudzí záznam okrem koreňa: kľúče zariadenia sedia navzájom, k účtu nepatria.
+      zaznam(iny, { koren: naB64(z.ucet.koren) }),
+    ])
+    nastav()
+    const { ucet, kluce } = await citajZariadenie(dobry)
+    expect({ ucet, kluce }).toEqual({ ucet: z.ucet, kluce: z.kluce })
+    for (const [i, zly] of zle.entries()) await expect(citajZariadenie(zly), `poškodený záznam ${i}`).rejects.toThrow()
+  })
+})
