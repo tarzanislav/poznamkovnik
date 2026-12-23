@@ -20,6 +20,7 @@
     parovanie,
     navod,
     kMomuUctu = false,
+    nadpis = 'h3',
     ucel,
     znova,
     koniec,
@@ -29,6 +30,8 @@
     navod: string
     /** Toto zariadenie sa pripája (prijíma), nie odovzdáva. */
     kMomuUctu?: boolean
+    /** Úroveň nadpisu kroku: v okne je nad ním nadpis okna (h2), na prvom spustení nadpis stránky (h1). */
+    nadpis?: 'h2' | 'h3'
     ucel: 'zariadenie' | 'clen'
     znova: () => void
     koniec: () => void
@@ -121,7 +124,7 @@
       <p class="velke" use:ohlasKrok>{txt().parovanie.caka}</p>
     {/if}
   {:else if s.krok === 'caka_na_potvrdenie'}
-    <h3 use:ohlasKrok>{kMomuUctu ? (ucel === 'clen' ? txt().parovanie.pripajasSaRodina(s.popis) : txt().parovanie.pripajasSaUcet(s.popis)) : txt().parovanie.pripajaSa(s.popis)}</h3>
+    <svelte:element this={nadpis} class="krok" use:ohlasKrok>{kMomuUctu ? (ucel === 'clen' ? txt().parovanie.pripajasSaRodina(s.popis) : txt().parovanie.pripajasSaUcet(s.popis)) : txt().parovanie.pripajaSa(s.popis)}</svelte:element>
 
     {#if s.odovzdava}
       <p class="pozor"><Ikona meno="pozor" velkost={22} /><span>{s.odovzdava === 'cely_ucet' ? txt().parovanie.varovanieUcet : spolocne ? txt().parovanie.varovanieSpolocne : zvolenaRola === 'dieta' ? txt().parovanie.varovanieRodina : txt().parovanie.varovanieDospeli}</span></p>
@@ -158,7 +161,7 @@
       {#if s.zluciDoterajsiUcet}<button type="button" class="tl tiche siroke" disabled={posiela || cista.length !== 6} onclick={() => potvrd(true)}>{txt().parovanie.bezZlucenia}</button>{/if}
     </form>
   {:else if s.krok === 'caka_na_opisanie'}
-    <h3>{txt().parovanie.pripajaSa(s.popis)}</h3>
+    <svelte:element this={nadpis} class="krok">{txt().parovanie.pripajaSa(s.popis)}</svelte:element>
     <div role="group" aria-label="{txt().parovanie.ukazDruhyKod}: {[...s.kontrolnyKod].join(' ')}" use:ohlasKrok>{@render cislice(txt().parovanie.ukazDruhyKod, s.kontrolnyKod)}</div>
     <p class="tlmene stred">{txt().parovanie.dokonciSa}</p>
   {:else if s.krok === 'prenasa_sa'}
@@ -166,12 +169,12 @@
   {:else if s.krok === 'hotovo'}
     <div class="hotovo">
       <span><Ikona meno="fajka" velkost={44} /></span>
-      <h3 use:ohlasKrok>{txt().parovanie.hotovo}</h3>
+      <svelte:element this={nadpis} class="krok" use:ohlasKrok>{txt().parovanie.hotovo}</svelte:element>
       <p>{txt().parovanie.hotovoText}</p>
       <button class="tl hlavne" onclick={koniec}>{txt().spolocne.hotovo}</button>
     </div>
   {:else}
-    <h3 use:ohlasKrok>{txt().parovanie.zlyhalo}</h3>
+    <svelte:element this={nadpis} class="krok" use:ohlasKrok>{txt().parovanie.zlyhalo}</svelte:element>
     <p role="alert">{chyba}</p>
     <button class="tl hlavne" onclick={znova}>{txt().start.skusitZnova}</button>
   {/if}
@@ -185,7 +188,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--m-4);
   }
-  h3 {
+  .krok {
     font-size: var(--p-4);
   }
   .stred {

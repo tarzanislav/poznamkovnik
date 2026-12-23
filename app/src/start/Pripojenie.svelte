@@ -135,7 +135,7 @@
     </form>
   {:else if parovanie}
     {#key parovanie}
-      <Parovanie {parovanie} {ucel} kMomuUctu navod={kto === 'moje' ? txt().pripojenie.ukazZariadenie : kto === 'spolocne' ? txt().pripojenie.ukazSpolocne : txt().pripojenie.ukazClena} znova={() => (krok === 'ukaz' ? zacni('ukaz') : ((parovanie = undefined), (krok = 'snimaj')))} koniec={() => hotovo(vysledok)} />
+      <Parovanie {parovanie} {ucel} kMomuUctu nadpis={len ? 'h3' : 'h2'} navod={kto === 'moje' ? txt().pripojenie.ukazZariadenie : kto === 'spolocne' ? txt().pripojenie.ukazSpolocne : txt().pripojenie.ukazClena} znova={() => (krok === 'ukaz' ? zacni('ukaz') : ((parovanie = undefined), (krok = 'snimaj')))} koniec={() => hotovo(vysledok)} />
     {/key}
   {:else if krok === 'snimaj'}
     <Skener nacitane={(text) => zacni('snimaj', text)} />

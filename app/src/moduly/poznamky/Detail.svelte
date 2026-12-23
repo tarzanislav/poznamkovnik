@@ -223,6 +223,8 @@
 </script>
 
 <div class="detail" role="region" aria-label={nazov.trim() || (poznamka ? nahlad(poznamka, txt()).nazov : txt().poznamky.bezNazvu)} data-zaciatok>
+  <!-- Na telefóne je zoznam aj s nadpisom stránky skrytý; čítačka sa podľa nadpisu dozvie, kde je. -->
+  <h1 class="len-citacka len-telefon">{nazov.trim() || (poznamka ? nahlad(poznamka, txt()).nazov : txt().poznamky.bezNazvu)}</h1>
   <header class="horna">
     <button class="tl-ikona dozadu" aria-label={txt().spolocne.spat} onclick={dozadu}><Ikona meno="dozadu" /></button>
     {#if poznamka}
@@ -479,6 +481,9 @@
     }
   }
   @media (min-width: 900px) {
+    .len-telefon {
+      display: none;
+    }
     .detail {
       overflow: hidden;
       border-radius: var(--r-harok);
