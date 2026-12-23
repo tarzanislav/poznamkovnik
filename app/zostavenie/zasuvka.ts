@@ -2,12 +2,11 @@
 // Čo zostavenie pridá k aplikácii: pomocný skript so zoznamom súborov, pravidlá bezpečnosti a licencie.
 
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 
 const tu = import.meta.dirname
-const verejne = join(tu, '../public')
 
 /** Adresa synchronizácie sa v kóde nepíše, číta sa z adresy.json (0004). */
 export function politika(sync: string): string {
@@ -42,6 +41,8 @@ export function hlavicky(sync: string): string {
   Cache-Control: public, max-age=31536000, immutable
 /sw.js
   Cache-Control: no-cache
+/verzia.json
+  Cache-Control: no-cache
 `
 }
 
@@ -49,9 +50,14 @@ export function hlavicky(sync: string): string {
 const BALIKY = [
   '@fontsource-variable/atkinson-hyperlegible-next', '@fontsource-variable/onest', 'svelte', 'loro-crdt', 'loro-prosemirror', 'lib0',
   'prosemirror-commands', 'prosemirror-inputrules', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-state',
-  'prosemirror-transform', 'prosemirror-view', 'orderedmap', 'w3c-keyname', 'rope-sequence', 'qr',
-  '@noble/ciphers', '@noble/curves', '@noble/hashes', 'esm-env', 'clsx',
+  'prosemirror-transform', 'prosemirror-view', 'orderedmap', 'w3c-keyname', 'qr',
+  '@noble/ciphers', '@noble/curves', '@noble/hashes', '@tauri-apps/api', 'esm-env', 'clsx',
 ]
+
+/** Balíky pod licenciou MIT, ktoré znenie neprikladajú: ich riadok s autorom podľa zdrojového repozitára. */
+const AUTORI_MIT: Readonly<Record<string, string>> = {
+  '@tauri-apps/api': 'Copyright (c) 2017 - Present Tauri Apps Contributors',
+}
 
 /** Nájde priečinok balíka aj medzi nepriamymi závislosťami (pnpm ich drží vedľa toho, kto ich používa). */
 function najdiBalik(meno: string): string | undefined {
@@ -64,6 +70,16 @@ function najdiBalik(meno: string): string | undefined {
   return mozne.find((c) => existsSync(join(c, 'package.json')))
 }
 
+/** Balíky, z ktorých je v zostave kód, písmo alebo iný súbor, a v zozname licencií chýbajú. */
+export function chybajuceLicencie(moduly: Iterable<string>): string[] {
+  const mena = new Set<string>()
+  for (const m of moduly) {
+    const meno = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(m.replaceAll('\\', '/'))?.[1]
+    if (meno !== undefined && !meno.startsWith('.')) mena.add(meno)
+  }
+  return [...mena].filter((m) => !BALIKY.includes(m)).sort()
+}
+
 export function licencie(): string {
   const casti = [
     'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/',
@@ -71,10 +87,13 @@ export function licencie(): string {
   ]
   for (const meno of BALIKY) {
     const kde = najdiBalik(meno)
-    if (!kde) continue
+    if (!kde) throw new Error(`Balík ${meno} zo zoznamu licencií sa nenašiel.`)
     const { version, license } = JSON.parse(readFileSync(join(kde, 'package.json'), 'utf8')) as { version: string; license?: string }
     const subor = readdirSync(kde).find((s) => /^licen[cs]e(\.(md|txt))?$/i.test(s))
-    casti.push(`${meno} ${version} (${license ?? 'pozri text'})${subor ? `\n\n${readFileSync(join(kde, subor), 'utf8').trim()}` : ''}`)
+    const autor = AUTORI_MIT[meno]
+    if (!subor && !autor) throw new Error(`Balík ${meno} nemá priložené znenie licencie.`)
+    const znenie = subor ? readFileSync(join(kde, subor), 'utf8').trim() : LICENCIA_KOMETA.replace(/^Copyright.*$/m, autor!)
+    casti.push(`${meno} ${version} (${license ?? 'pozri text'})\n\n${znenie}`)
   }
   return casti.join(`\n\n${'─'.repeat(40)}\n\n`) + '\n'
 }
@@ -92,11 +111,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
 const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia)-.*\.webp$/
 
-function verejneSubory(kde = verejne, pred = ''): string[] {
-  return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? verejneSubory(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
+function suboryPriecinka(kde: string, pred = ''): string[] {
+  return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
 }
 
-export function poznamkovnik(sync: string): Plugin {
+export function poznamkovnik(sync: string, verzia: string): Plugin {
   return {
     name: 'poznamkovnik',
     transformIndexHtml: {
@@ -114,37 +133,50 @@ export function poznamkovnik(sync: string): Plugin {
     generateBundle: {
       order: 'post',
       handler(_volby, zostava) {
+        const nepriznane = chybajuceLicencie([
+          ...Object.values(zostava).flatMap((s) => (s.type === 'chunk' ? s.moduleIds : [])),
+          ...[...this.getModuleIds()].filter((m) => /\.(css|woff2|wasm)(\?|$)/.test(m)),
+        ])
+        if (nepriznane.length > 0) this.error(`V zozname licencií (BALIKY) chýba: ${nepriznane.join(', ')}`)
         const text = licencie()
         this.emitFile({ type: 'asset', fileName: 'licencie.txt', source: text })
         this.emitFile({ type: 'asset', fileName: '_headers', source: hlavicky(sync) })
-
-        // Verzia je odtlačok obsahu všetkých súborov: zmení sa vtedy a len vtedy, keď sa zmení aplikácia.
-        const odtlacok = createHash('sha256').update(text)
-        const subory = ['/', '/licencie.txt']
-        const naVyziadanie: string[] = []
-        for (const [meno, s] of Object.entries(zostava).sort(([a], [b]) => (a < b ? -1 : 1))) {
-          if (meno === 'licencie.txt' || meno === '_headers' || meno.endsWith('.map')) continue
-          odtlacok.update(meno).update(s.type === 'chunk' ? s.code : s.source)
-          if (NA_VYZIADANIE.test(meno)) naVyziadanie.push(`/${meno}`)
-          else if (meno !== 'index.html') subory.push(`/${meno}`)
-        }
-        for (const s of verejneSubory().sort()) {
-          odtlacok.update(s).update(readFileSync(join(verejne, s)))
-          subory.push(s)
-        }
-        const sw = readFileSync(join(tu, 'sw.js'), 'utf8')
-        odtlacok.update(sw)
-        this.emitFile({
-          type: 'asset',
-          fileName: 'sw.js',
-          source: sw
-            .replace('__VERZIA_SW__', odtlacok.digest('hex').slice(0, 16))
-            .replace('__SUBORY_SW__', JSON.stringify(subory))
-            .replace('__NA_VYZIADANIE_SW__', JSON.stringify(naVyziadanie)),
-        })
+        // Podľa nej vydanie pre Android vie, že web a server už bežia v tej istej verzii (scripts/vydanie-android.mjs).
+        this.emitFile({ type: 'asset', fileName: 'verzia.json', source: `${JSON.stringify({ verzia })}\n` })
+      },
+    },
+    // Až z hotových súborov na disku: odtlačok musí sedieť s tým, čo server naozaj pošle.
+    writeBundle: {
+      order: 'post',
+      handler({ dir }) {
+        writeFileSync(join(dir!, 'sw.js'), pomocnySkript(dir!))
       },
     },
   }
+}
+
+/** Súbory, ktoré pomocný skript neukladá: riadia server alebo sa vždy čítajú zo siete. */
+const MIMO = /^\/(_headers|verzia\.json|sw\.js|.*\.map)$/
+
+/** Doplní do pomocného skriptu zoznam súborov hotovej zostavy, ich odtlačky a verziu. */
+export function pomocnySkript(dist: string): string {
+  const sucet = (...co: (string | Buffer)[]) => co.reduce((h, x) => h.update(x), createHash('sha256')).digest('hex')
+  const subory: Record<string, string | string[]> = {}
+  const naVyziadanie: Record<string, string> = {}
+  for (const cesta of suboryPriecinka(dist).sort()) {
+    if (MIMO.test(cesta)) continue
+    const obsah = readFileSync(join(dist, cesta))
+    if (cesta === '/index.html') subory['/'] = [...[...obsah.toString().matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]!), '</html>']
+    else if (NA_VYZIADANIE.test(cesta)) naVyziadanie[cesta] = sucet(obsah)
+    else subory[cesta] = sucet(obsah)
+  }
+  const sw = readFileSync(join(tu, 'sw.js'), 'utf8')
+  // Verzia je odtlačok obsahu všetkých súborov: zmení sa vtedy a len vtedy, keď sa zmení aplikácia.
+  const verzia = sucet(sw, readFileSync(join(dist, 'index.html')), JSON.stringify([subory, naVyziadanie])).slice(0, 16)
+  return sw
+    .replace('__VERZIA_SW__', verzia)
+    .replace('__SUBORY_SW__', JSON.stringify(subory))
+    .replace('__NA_VYZIADANIE_SW__', JSON.stringify(naVyziadanie))
 }
 
 export const korenRepozitara = dirname(dirname(tu))

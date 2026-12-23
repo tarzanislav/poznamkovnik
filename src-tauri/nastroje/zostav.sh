@@ -8,6 +8,9 @@ set -uo pipefail
 zaznam="$(mktemp)"
 trap 'rm -f "$zaznam"' EXIT
 
+# Licencie súčastí, ktoré sú len v APK; web ich nemá a nesťahuje.
+cp "$(dirname "$0")/../licencie-android.txt" "$(dirname "$0")/../../app/dist/licencie-android.txt" || exit 1
+
 for cakanie in 120 300 0; do
   tauri android build "$@" 2>&1 | tee "$zaznam"
   stav=${PIPESTATUS[0]}

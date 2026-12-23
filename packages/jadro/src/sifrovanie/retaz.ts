@@ -6,6 +6,7 @@
 
 import {
   type Bajty,
+  type CisloOkruhu,
   type ClenRetaze,
   type DovodRetaze,
   dekodujZaznam,
@@ -59,6 +60,13 @@ export class Retaz {
   /** Stav tesne po zázname `n`; `undefined`, ak záznam nepoznám. */
   stavPo(n: number): StavRetaze | undefined {
     return this.#clanky[n]?.stav
+  }
+  /**
+   * Koľkokrát bolo po záznam `n` (vrátane) treba vymeniť kľúč okruhu. Nová epocha vznikne len po takom
+   * zázname a po viacerých naraz stačí jedna, preto vyššia epocha než toto číslo do `n` vzniknúť nemohla.
+   */
+  vymen(okruh: CisloOkruhu, n = this.n): number {
+    return this.#clanky.slice(0, n + 1).filter((c, i) => c.stav.vymena[okruh] === i).length
   }
   clen(id: IdHex): ClenRetaze | undefined {
     return this.stav.clenovia.get(id)

@@ -10,6 +10,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -75,6 +76,12 @@ internal class Aktualizacia(private val aktivita: Activity) {
   } catch (e: JSONException) {
     throw Chyba("neplatna_verzia")
   }
+
+  fun jeStiahnuta(ponuka: Ponuka): Boolean = subor(ponuka).let { it.isFile && it.length() == ponuka.velkost }
+
+  /** Mobilné dáta alebo iné pripojenie, za ktoré sa môže platiť podľa objemu. Keď sa to nevie, tiež áno. */
+  fun meranePripojenie(): Boolean =
+    aktivita.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true
 
   /** Stiahne a overí. Hotový súbor z minula použije znova. */
   fun stiahni(ponuka: Ponuka, postup: (Long) -> Unit) {

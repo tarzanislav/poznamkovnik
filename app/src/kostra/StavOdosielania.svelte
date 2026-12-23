@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Nenápadný údaj o odosielaní. Ťuknutím sa rozbalí vysvetlenie jednou-dvoma vetami. -->
 <script lang="ts">
-  import { jadro } from '../lib/app.svelte'
+  import { getContext } from 'svelte'
+  import { AKTUALIZUJ, type Aktualizovanie, jadro } from '../lib/app.svelte'
   import { kedy } from '../lib/cas'
   import { sleduj } from '../lib/sleduj.svelte'
   import { popisStavu } from '../lib/sync'
@@ -13,6 +14,7 @@
 
   const stav = sleduj(() => jadro().synchronizacia.stav)
   let otvorene = $state(false)
+  const { najdi } = getContext<Aktualizovanie>(AKTUALIZUJ)
   const popis = $derived(stav.hodnota ? popisStavu(stav.hodnota, Date.now(), txt()) : undefined)
 </script>
 
@@ -32,7 +34,9 @@
         <p class="tlmene">{txt().sync.vysvetlenie}</p>
         {#if !stav.hodnota.prilohyNaServeri}<p class="tlmene">{txt().sync.fotky}</p>{/if}
         {#if stav.hodnota.naposledy}<p class="male tlmene">{txt().sync.naposledy(kedy(stav.hodnota.naposledy, Date.now(), txt()))}</p>{/if}
-        {#if popis.druh !== 'vsetko'}
+        {#if stav.hodnota.stav === 'stara_verzia'}
+          <button class="tl hlavne" onclick={() => ((otvorene = false), void najdi())}><Ikona meno="obnovit" velkost={20} />{txt().verzia.skontrolovat}</button>
+        {:else if popis.druh !== 'vsetko'}
           <button class="tl" onclick={() => jadro().synchronizacia.teraz()}><Ikona meno="obnovit" velkost={20} />{txt().sync.teraz}</button>
         {/if}
       </div>

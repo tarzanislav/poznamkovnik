@@ -93,6 +93,11 @@ export function zapisDoDokumentu(m: LoroMap, z: ZaznamKlucenky): void {
       const je = objekt(kluce.get(String(k.epocha)))['n']
       if (typeof je !== 'number' || je < k.n) kluce.set(String(k.epocha), { kluc: naB64(k.kluc), n: k.n })
     }
+    // Podstrčený kľúč, ktorý toto zariadenie už vyhodilo (`jePodstrceny`): vyššia epocha, a predsa starší.
+    for (const e of kluce.keys()) {
+      const n = objekt(kluce.get(e))['n']
+      if (o.kluce.every((k) => String(k.epocha) !== e) && o.kluce.some((k) => k.epocha < Number(e) && typeof n === 'number' && k.n > n)) kluce.delete(e)
+    }
     const hlava = objekt(v.get('hlava'))
     if (typeof hlava['n'] !== 'number' || hlava['n'] < z.hlava.n) v.set('hlava', { n: z.hlava.n, odtlacok: naB64(z.hlava.odtlacok) })
     if (v.get('zmazane') !== undefined) v.delete('zmazane')

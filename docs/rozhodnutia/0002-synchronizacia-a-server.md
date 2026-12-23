@@ -102,7 +102,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Nové zariadenie alebo novo získaný okruh začína s kurzorom 0 a pri prvom načítaní používa `importBatch`.
 - Okruh dokumentu je pevný; obálku známeho dokumentu z iného okruhu klient zahodí (O1).
 - **Epocha v rade okruhu nikdy neklesá** (P1): obálku s nižšou epochou, než mala niektorá predošlá obálka v tom istom rade, klient nepoužije (ide do `odlozene` s dôvodom `poskodena`). Odobratý člen spojený so serverom tak nevloží obsah ani náhrobok klientom, ktorí novšiu epochu videli.
-  - Hranica platí už od správy `nova_epocha`, ktorú klient dostal na dočítanom rade, hneď ako má overený kľúč novej epochy; nečaká sa na prvú obálku novej epochy. Samotné tvrdenie servera bez kľúča nič nemení.
+  - Hranica platí už od správy `nova_epocha`, ktorú klient dostal na dočítanom rade, hneď ako má overený kľúč novej epochy; nečaká sa na prvú obálku novej epochy. Samotné tvrdenie servera bez kľúča nič nemení. Začiatok každej epochy sa pamätá zvlášť aj so značkou kľúča, ktorým sa zistil; keď sa kľúč ukáže ako podstrčený, zabudne sa len ten jeho (0003 §7.1).
   - Výnimka: obálka staršej epochy, ktorá neobsahuje **nič, čo klient ešte nemá** (opakovanie po strate servera, §11), sa ticho použije.
   - Odložené obálky (`kluc`) sa posudzujú podľa svojho miesta v rade, nie podľa času, keď prišiel kľúč.
   - Správy `nove`, ktoré prídu skôr, než klient okruh dočíta, sa ignorujú; to isté príde v odpovedi na `daj`.
@@ -156,6 +156,8 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Pokusy o spojenie: 1, 2, 5, 15, 30, 60 s, potom 2, 5 a **15 minút** (±20 %); okamžite pri udalosti `online` a pri návrate do popredia (najviac raz za 10 s). Pri `preplnene { skus_po }` klient čaká do `skus_po` plus náhodných 0–30 minút (O8).
 - Návrat do popredia a udalosť `online` overia aj **otvorené** spojenie: klient pošle `daj` od svojho kurzora (najviac raz za 10 s, server nič nezapíše). Mŕtve spojenie sa tak pozná do 10 s, nie až po ďalšom `ping`.
 - **`synchronizovane` smie zariadenie hlásiť len po odpovedi na najnovšiu otázku** `daj`, ktorú poslalo na tomto spojení. Úloha predošlého spojenia, ktorá ešte čaká na úložisko, stav nového spojenia nemení. Spojenie, na ktorom 15 minút nik nežiadal overenie, sa overí samo jedným `daj`.
+- **Jeden odmietnutý dokument nezastaví ostatné.** Dokument, ktorý server odmieta kódom `zmazany` bez dôkazu, sa na tom spojení neposiela, stav je `chyba` a ostatné idú ďalej; skúsi sa znova pri ďalšom overení radu.
+- **`preplnene` na `daj`, `daj_kluce` alebo `daj_clenstvo`** znamená, že podiel čítania minul len tento priestor. Klient odloží len čítanie (do `skus_po` a náhodných 0 až 30 minút), spojenie nechá, ďalej posiela a použije aj nové `nove`; kurzor počká na doplnenie medzery. Stav je `pozastavene`. Ostatných priestorov sa to netýka.
 - Vlastné obálky kurzor preskočí, len ak je ich obsah v zariadení naozaj uložený; inak si ich zariadenie prečíta späť.
 - Počítadlo pokusov sa vynuluje až vtedy, keď spojenie naozaj niečo prinieslo (prečítaná dávka alebo pokoj). Pri trvalej chybe spracovania (napr. plné úložisko) sa preto odstupy predlžujú, hoci sa spojenie zakaždým podarí.
 - Čakanie do `skus_po` pri `preplnene` sa pamätá aj po reštarte a platí pre všetky priestory. Strop spojení z §9 sa počíta pre každý priestor zvlášť.
@@ -172,7 +174,8 @@ Vo vlne 1 server snapshoty nemá. Hodnota 2 v poli `druh`, správy `snimka`, `da
 - Server podporuje aktuálny a predošlý `protokol`.
 - Neznámy typ správy sa ignoruje (`chyba nespravne` bez zatvorenia).
 - Obálka s neznámou `verzia` alebo `druh` ide do `odlozene` (`verzia`), kurzor sa posunie, rozhranie ukáže „Aktualizujte aplikáciu“.
-- `aplikacia_min` je núdzová brzda; klient pod ňou funguje offline a nič nemaže.
+- `aplikacia_min` je núdzová brzda; klient pod ňou funguje offline, nič nemaže a ponúkne „Skontrolovať novú verziu“.
+- Webová aplikácia sa v dvoch oknách s rôznou verziou nebije: úložisko otvára len okno so zámkom `poznamkovnik-jadro`, takže schému zmení, až keď staré okno skončí. Návrat na predošlú verziu a zmenu schémy opisuje 0001 §7.
 
 ## 8. Server na Cloudflare (Z60)
 
