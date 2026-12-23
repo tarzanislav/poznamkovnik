@@ -55,6 +55,12 @@ function beziAkoAplikacia(): boolean {
   )
 }
 
+/**
+ * Nová verzia čaká, len ak popri nej ešte beží stará; inak ide o prvú inštaláciu. `navigator.serviceWorker.controller`
+ * na to nestačí: WebKit ho pri prvej inštalácii vie nastaviť skôr, než stránke oznámi stav `installed`.
+ */
+export const cakaNovaVerzia = (r: Pick<ServiceWorkerRegistration, 'waiting' | 'active'>): boolean => r.waiting !== null && r.active !== null
+
 const jeZrusenie = (chyba: unknown) => chyba instanceof DOMException && chyba.name === 'AbortError'
 
 export function webovaPlatforma(): ObalPlatformy {
@@ -85,12 +91,11 @@ export function webovaPlatforma(): ObalPlatformy {
       .then(() => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }))
       .then((r) => {
         registracia = r
-        if (r.waiting && navigator.serviceWorker.controller) ohlasNovu()
+        if (cakaNovaVerzia(r)) ohlasNovu()
         r.addEventListener('updatefound', () => {
           const novy = r.installing
           novy?.addEventListener('statechange', () => {
-            // Bez riadiaceho skriptu ide o prvú inštaláciu, nie o novú verziu.
-            if (novy.state === 'installed' && navigator.serviceWorker.controller) ohlasNovu()
+            if (novy.state === 'installed' && cakaNovaVerzia(r)) ohlasNovu()
           })
         })
         // Aplikácia na ploche môže byť otvorená celé dni; pri návrate sa pozrieme po novej verzii.

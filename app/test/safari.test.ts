@@ -4,7 +4,7 @@ import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { denSuboru } from '../src/lib/cas'
 import { smieNacitatZnova, strazUloziska } from '../src/lib/ulozisko'
-import { webovaPlatforma } from '../src/platforma/web'
+import { cakaNovaVerzia, webovaPlatforma } from '../src/platforma/web'
 
 const zaloz = (idb: IDBFactory) =>
   new Promise<IDBDatabase>((hotovo, zle) => {
@@ -71,6 +71,13 @@ describe('uloženie súboru na iPhone', () => {
   it('zrušenie nie je chyba', async () => expect(await uloz(() => Promise.reject(new DOMException('', 'AbortError')))).toBe('zrusene'))
   it('po dlhej príprave si vyžiada nové ťuknutie a netvrdí, že je uložené', async () =>
     expect(await uloz(() => Promise.reject(new DOMException('', 'NotAllowedError')))).toBe('treba_tuknut'))
+})
+
+it('prvá inštalácia pomocného skriptu nie je nová verzia', () => {
+  const skript = {} as ServiceWorker
+  expect(cakaNovaVerzia({ waiting: skript, active: null }), 'práve sa nainštaloval prvý').toBe(false)
+  expect(cakaNovaVerzia({ waiting: null, active: skript }), 'beží a nič nečaká').toBe(false)
+  expect(cakaNovaVerzia({ waiting: skript, active: {} as ServiceWorker }), 'popri starom čaká nový').toBe(true)
 })
 
 it('dátum v názve súboru je podľa hodín zariadenia', () => {

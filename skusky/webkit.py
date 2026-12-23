@@ -322,6 +322,9 @@ def dve(priecinok: Path) -> None:
         for z in (b, c):
             z.je("Pripojené", 40)
             z.tl("Hotovo")
+        for z in (b, c):
+            cakaj(lambda: z.js("return !!navigator.serviceWorker.controller"), "pomocný skript", 40)  # noqa: B023
+        ok(not any("Je tu nová verzia" in z.text() for z in (b, c)), "prvá inštalácia sa nehlási ako nová verzia")
         cakaj(lambda: "Zo starého" in c.nazvy(), "poznámka prišla", 40)
         c.zapis("Z nového")
         b.chod("poznamky")
