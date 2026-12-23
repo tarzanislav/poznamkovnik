@@ -55,9 +55,8 @@ export const cs: TextyPripomienok = {
     roky: (n) => (n === 1 ? 'každý rok' : n < 5 ? `každé ${n} roky` : `každých ${n} let`),
     pracovne: 'každý všední den',
     poradie: (poradie, den, meno) => `${poradove(poradie, den)} ${meno}`,
-    vMesiaci: (kedy) => `každý měsíc, ${kedy}`,
     denVMesiaci: (den) => (den === -1 ? 'poslední den' : `${den}. den`),
-    vTyzdni: (kedy, ako) => `${ako}: ${kedy}`,
+    ine: 'opakuje se',
   },
 
   predstih: {
@@ -138,6 +137,15 @@ export const cs: TextyPripomienok = {
     lenOtvorena: 'Poznámkovník tě zatím upozorní, jen když je otevřený. Co se zmešká, uvidíš hned po otevření.',
     kalendar: 'Pokud se má telefon ozvat i jindy, otevři připomínku a klepni na „Přidat do kalendáře“.',
     rozumiem: 'Rozumím',
+  },
+
+  ticho: {
+    nadpis: 'Tiché hodiny',
+    text: 'V téhle době tě Poznámkovník neruší. Co v ní vyjde, přijde najednou po ní.',
+    zapnute: 'Nerušit v noci',
+    od: 'Od',
+    do: 'Do',
+    prideAz: (cas) => `V tichých hodinách neruší, přijde v ${cas}.`,
   },
 
   kategorie: { lekar: 'Lékař', zubar: 'Zubař', veterinar: 'Veterinář', zaruka: 'Záruka', licencia: 'Licence', poistka: 'Pojistka', stk: 'STK', ek: 'Měření emisí', doklad: 'Doklad', ine: 'Jiné' },

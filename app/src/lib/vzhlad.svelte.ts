@@ -40,8 +40,18 @@ const nacitane = new Map<Jazyk, Texty>()
 
 const jazykyZariadenia = (): readonly string[] => (typeof navigator === 'undefined' ? [] : (navigator.languages ?? []))
 
+/** Texty modulov, ktoré sa načítali až pri otvorení; po zmene jazyka sa vymenia spolu s ostatnými. */
+const textyModulov: ((jazyk: Jazyk) => Promise<unknown>)[] = []
+
+/** Modul s vlastnými textami ich pred prvým zobrazením takto prihlási. */
+export async function pripojTexty(nacitajModul: (jazyk: Jazyk) => Promise<unknown>): Promise<void> {
+  textyModulov.push(nacitajModul)
+  await Promise.all([...nacitane.keys()].map(nacitajModul))
+}
+
 async function nacitaj(jazyk: Jazyk): Promise<void> {
   if (nacitane.has(jazyk)) return
+  await Promise.all(textyModulov.map((f) => f(jazyk)))
   const texty: Texty = jazyk === 'sk' ? sk : await NACITANIE[jazyk]()
   nacitane.set(jazyk, { ...sNezlomitelnymi(texty, jazyk), kod: kodPreZariadenie(jazyk, texty.kod, jazykyZariadenia()) })
 }

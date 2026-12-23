@@ -52,9 +52,8 @@ export const de: TextyPripomienok = {
     roky: (n) => (n === 1 ? 'jedes Jahr' : `alle ${n} Jahre`),
     pracovne: 'jeden Werktag',
     poradie: (poradie, _den, meno) => `${PORADIE[poradie] ?? 'letzter'} ${meno}`,
-    vMesiaci: (kedy) => `jeden Monat, ${kedy}`,
     denVMesiaci: (den) => (den === -1 ? 'letzter Tag' : `am ${den}.`),
-    vTyzdni: (kedy, ako) => `${ako}: ${kedy}`,
+    ine: 'wiederholt sich',
   },
 
   predstih: {
@@ -135,6 +134,15 @@ export const de: TextyPripomienok = {
     lenOtvorena: 'Poznámkovník erinnert dich vorerst nur, wenn es geöffnet ist. Was du verpasst, siehst du gleich beim Öffnen.',
     kalendar: 'Soll sich das Handy auch sonst melden, öffne die Erinnerung und tippe auf „In den Kalender“.',
     rozumiem: 'Verstanden',
+  },
+
+  ticho: {
+    nadpis: 'Ruhezeit',
+    text: 'In dieser Zeit stört dich Poznámkovník nicht. Was hineinfällt, kommt danach auf einmal.',
+    zapnute: 'Nachts nicht stören',
+    od: 'Ab',
+    do: 'Bis',
+    prideAz: (cas) => `In der Ruhezeit bleibt es still, es kommt um ${cas}.`,
   },
 
   kategorie: { lekar: 'Arzt', zubar: 'Zahnarzt', veterinar: 'Tierarzt', zaruka: 'Garantie', licencia: 'Lizenz', poistka: 'Versicherung', stk: 'TÜV', ek: 'Abgastest', doklad: 'Ausweis', ine: 'Anderes' },

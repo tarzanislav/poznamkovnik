@@ -54,9 +54,8 @@ export const en: TextyPripomienok = {
     roky: (n) => (n === 1 ? 'every year' : `every ${n} years`),
     pracovne: 'every weekday',
     poradie: (poradie, _den, meno) => `${PORADIE[poradie] ?? 'last'} ${meno}`,
-    vMesiaci: (kedy) => `every month, ${kedy}`,
     denVMesiaci: (den) => (den === -1 ? 'last day' : `on the ${radova(den)}`),
-    vTyzdni: (kedy, ako) => `${ako}: ${kedy}`,
+    ine: 'repeats',
   },
 
   predstih: {
@@ -137,6 +136,15 @@ export const en: TextyPripomienok = {
     lenOtvorena: 'For now, Poznámkovník can only alert you while it’s open. Anything you miss will be here as soon as you open it.',
     kalendar: 'If you want your phone to alert you at other times too, open the reminder and tap “Add to calendar”.',
     rozumiem: 'Got it',
+  },
+
+  ticho: {
+    nadpis: 'Quiet hours',
+    text: 'Poznámkovník doesn’t disturb you during this time. Anything due then comes all at once afterwards.',
+    zapnute: 'Don’t disturb me at night',
+    od: 'From',
+    do: 'To',
+    prideAz: (cas) => `It doesn’t disturb you in quiet hours, so it will come at ${cas}.`,
   },
 
   kategorie: { lekar: 'Doctor', zubar: 'Dentist', veterinar: 'Vet', zaruka: 'Warranty', licencia: 'Licence', poistka: 'Insurance', stk: 'Car inspection', ek: 'Emissions test', doklad: 'ID or document', ine: 'Other' },

@@ -58,9 +58,8 @@ export const ru: TextyPripomienok = {
     roky: (n) => (n === 1 ? 'каждый год' : `раз в ${s(n, 'год', 'года', 'лет')}`),
     pracovne: 'по будням',
     poradie: (poradie, den, meno) => `${poradove(poradie, den)} ${meno}`,
-    vMesiaci: (kedy) => `каждый месяц, ${kedy}`,
     denVMesiaci: (den) => (den === -1 ? 'последний день' : `${den}-го числа`),
-    vTyzdni: (kedy, ako) => `${ako}: ${kedy}`,
+    ine: 'повторяется',
   },
 
   predstih: {
@@ -141,6 +140,15 @@ export const ru: TextyPripomienok = {
     lenOtvorena: 'Пока Poznámkovník напоминает, только когда он открыт. Что пропустишь, увидишь сразу после открытия.',
     kalendar: 'Если телефон должен напомнить и в другое время, открой напоминание и нажми «Добавить в календарь».',
     rozumiem: 'Понятно',
+  },
+
+  ticho: {
+    nadpis: 'Тихие часы',
+    text: 'В это время Poznámkovník тебя не беспокоит. Что на него придётся, придёт сразу после.',
+    zapnute: 'Не беспокоить ночью',
+    od: 'С',
+    do: 'До',
+    prideAz: (cas) => `В тихие часы будет тихо, напоминание придёт в ${cas}.`,
   },
 
   kategorie: { lekar: 'Врач', zubar: 'Стоматолог', veterinar: 'Ветеринар', zaruka: 'Гарантия', licencia: 'Лицензия', poistka: 'Страховка', stk: 'Техосмотр', ek: 'Проверка выбросов', doklad: 'Документ', ine: 'Другое' },

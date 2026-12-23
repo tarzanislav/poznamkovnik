@@ -55,9 +55,9 @@ export const sk = {
     pracovne: 'každý pracovný deň',
     /** Deň v mesiaci podľa poradia: prvý pondelok, posledná streda. */
     poradie: (poradie: number, den: number, meno: string) => `${zensky(den) ? { 1: 'prvá', 2: 'druhá', 3: 'tretia', 4: 'štvrtá' }[poradie] ?? 'posledná' : { 1: 'prvý', 2: 'druhý', 3: 'tretí', 4: 'štvrtý' }[poradie] ?? 'posledný'} ${meno}`,
-    vMesiaci: (kedy: string) => `každý mesiac, ${kedy}`,
     denVMesiaci: (den: number) => (den === -1 ? 'posledný deň' : `${den}. deň`),
-    vTyzdni: (kedy: string, ako: string) => `${ako}: ${kedy}`,
+    /** Pravidlo z novšej verzie, ktoré táto nevie povedať slovami. */
+    ine: 'opakuje sa',
   },
 
   predstih: {
@@ -139,6 +139,15 @@ export const sk = {
     lenOtvorena: 'Poznámkovník ťa zatiaľ upozorní, len keď je otvorený. Čo sa zmešká, uvidíš hneď po otvorení.',
     kalendar: 'Ak sa má telefón ozvať aj inokedy, otvor pripomienku a ťukni na „Pridať do kalendára“.',
     rozumiem: 'Rozumiem',
+  },
+
+  ticho: {
+    nadpis: 'Tiché hodiny',
+    text: 'V tomto čase ťa Poznámkovník neruší. Čo v ňom vyjde, príde naraz po ňom.',
+    zapnute: 'Neruší ma v noci',
+    od: 'Od',
+    do: 'Do',
+    prideAz: (cas: string) => `V tichých hodinách neruší, príde o ${cas}.`,
   },
 
   kategorie: { lekar: 'Lekár', zubar: 'Zubár', veterinar: 'Veterinár', zaruka: 'Záruka', licencia: 'Licencia', poistka: 'Poistka', stk: 'STK', ek: 'Emisná kontrola', doklad: 'Doklad', ine: 'Iné' },
