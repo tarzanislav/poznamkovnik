@@ -436,4 +436,167 @@ def skuska_j6(s) -> None:
     s.bez_chyb()
 
 
-CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6]
+def schema(z: Zariadenie) -> tuple[int, list[str]]:
+    """Číslo schémy úložiska a jeho obchody, prečítané mimo aplikácie."""
+    v = z.s.evaluate("""async () => {
+      const db = await new Promise((s, z) => { const r = indexedDB.open('poznamkovnik'); r.onsuccess = () => s(r.result); r.onerror = () => z(r.error) })
+      const von = [db.version, [...db.objectStoreNames]]
+      db.close()
+      return von
+    }""")
+    return v[0], v[1]
+
+
+def otvor_vo_verzii(z: Zariadenie, verzia: str) -> None:
+    z.zatvor()
+    z.otvor("/#/nastavenia")
+    cakaj(lambda: f"Verzia {verzia}" in z.text(), f"{z.meno}: beží {verzia}", 30)
+    z.chod("poznamky")
+
+
+def pripoj(stare: Zariadenie, nove: Zariadenie) -> None:
+    nove.tl("Už Poznámkovník používam").click()
+    nove.tl(re.compile("^Moje"), presne=False).click()
+    stare.ukaz_kod("zariadenie")
+    nove.nastav_kameru(stare)
+    nove.tl("Nasnímať kód").click()
+    stare.opis_kod(nove.kontrolny_kod())
+    nove.opis_druhy_kod(stare.druhy_kod())
+    stare.pripojene()
+    nove.pripojene()
+
+
+def skuska_j7(s) -> None:
+    """Skúška vydania: stará verzia s dátami, nová s novším úložiskom na tej istej adrese, dve verzie naraz a návrat späť."""
+    telefon = pripravene(s)
+    telefon.rychly_zapis("Zo starej verzie\nText zo starej.")
+    telefon.chod("nakupy")
+    telefon.pridaj_vec("mlieko")
+    tablet = s.nove("tablet", telefon=False).otvor()
+    pripoj(telefon, tablet)
+    tablet.ma_poznamku("Zo starej verzie")
+    tablet.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+    s.over(schema(telefon)[0] == 1, "stará verzia má prvú schému úložiska")
+
+    # Telefón prejde na novú verziu, tablet ostáva v starej.
+    nasad(zostava(s, "0.2.0", "schema"))
+    telefon.chod("poznamky")
+    stiahni_novu(telefon)
+    otvor_vo_verzii(telefon, "0.2.0")
+    cislo, obchody = schema(telefon)
+    s.over(cislo == 2 and "novinka" in obchody, "nová verzia posunula úložisko")
+    telefon.ma_poznamku("Zo starej verzie")
+    telefon.otvor_poznamku("Zo starej verzie")
+    telefon.editor().click()
+    telefon.s.keyboard.press("Control+End")
+    telefon.s.keyboard.type(" Doplnené v novej.")
+    telefon.zavri_poznamku()
+    telefon.rychly_zapis("Z novej verzie")
+    tablet.ma_poznamku("Z novej verzie")
+    tablet.rychly_zapis("Z tabletu v starej")
+    telefon.ma_poznamku("Z tabletu v starej")
+    tablet.otvor_poznamku("Zo starej verzie")
+    cakaj(lambda: tablet.telo().endswith("Doplnené v novej."), "úprava z novej verzie v starej")
+    tablet.zavri_poznamku()
+    s.ok("dve zariadenia s rôznou verziou si vymenili poznámky oboma smermi")
+
+    # Dve okná: staré drží aplikáciu otvorenú, nové s novším úložiskom ho nesmie prepnúť pod rukami.
+    tablet.s.reload()
+    tablet.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
+    tablet.otvor_poznamku("Z tabletu v starej")
+    tablet.editor().click()
+    tablet.s.keyboard.type("Píšem v starom okne")
+    stiahni_novu(tablet)
+    druhe = tablet.ctx.new_page()
+    druhe.goto(f"{WEB}/")
+    druhe.get_by_role("button", name="Otvoriť tu").wait_for()
+    tablet.s.keyboard.type(" a ďalej")
+    cakaj(lambda: "Píšem v starom okne a ďalej" in tablet.telo(), "text v starom okne")
+    s.over(schema(tablet)[0] == 1, "kým je staré okno otvorené, úložisko ostáva v starej schéme a písanie ide ďalej")
+    tablet.s.evaluate("document.activeElement.blur()")
+    tablet.vsetko_odoslane()
+    tablet.s.close()
+    tablet.s = druhe
+    druhe.reload()
+    druhe.wait_for_timeout(1_500)
+    druhe.reload()
+    druhe.get_by_role("heading", name="Poznámky", exact=True).wait_for(timeout=30_000)
+    tablet.ma_poznamku("Z tabletu v starej")
+    s.over(schema(tablet)[0] == 2, "po zatvorení starého okna nové prevezme úložisko so všetkým")
+
+    # Bez internetu v novej verzii a návrat na predošlú verziu webu (v Cloudflare „Rollback“).
+    telefon.bez_siete()
+    telefon.rychly_zapis("Bez internetu v novej")
+    nasad(zostava(s, "0.1.0"))
+    telefon.so_sietou()
+    stiahni_novu(telefon)
+    otvor_vo_verzii(telefon, "0.1.0")
+    s.over(schema(telefon)[0] == 2, "po návrate beží stará verzia nad novším úložiskom")
+    for nazov in ("Zo starej verzie", "Z novej verzie", "Z tabletu v starej", "Bez internetu v novej"):
+        telefon.ma_poznamku(nazov)
+    telefon.otvor_poznamku("Zo starej verzie")
+    s.over(telefon.telo().endswith("Doplnené v novej."), "stará verzia ukáže celý text")
+    telefon.zavri_poznamku()
+    telefon.rychly_zapis("Po návrate")
+    tablet.ma_poznamku("Po návrate")
+    tablet.ma_poznamku("Bez internetu v novej")
+    s.over(telefon.databaza("novinka") == [{"kluc": 1, "hodnota": {"id": 1, "text": "údaj novej verzie"}}], "čo pridala novšia verzia, ostalo")
+
+    # Opravené vydanie.
+    nasad(zostava(s, "0.2.1", "schema"))
+    stiahni_novu(telefon)
+    otvor_vo_verzii(telefon, "0.2.1")
+    for nazov in ("Zo starej verzie", "Z novej verzie", "Bez internetu v novej", "Po návrate"):
+        telefon.ma_poznamku(nazov)
+    telefon.chod("nakupy")
+    s.over("mlieko" in telefon.veci(), "po opravenom vydaní je všetko na mieste")
+    s.bez_chyb()
+
+
+def skuska_j8(s) -> None:
+    """Úložisko, ktoré stará verzia nevie čítať, a núdzová brzda `aplikacia_min`."""
+    z = pripravene(s)
+    z.rychly_zapis("Dôležitá\nText.")
+    z.vsetko_odoslane()
+    nasad(zostava(s, "0.3.0", "citatel"))
+    stiahni_novu(z)
+    otvor_vo_verzii(z, "0.3.0")
+    z.rychly_zapis("Z verzie 0.3")
+    nasad(zostava(s, "0.1.0"))
+    stiahni_novu(z)
+    z.zatvor()
+    z.otvor()
+    z.s.get_by_role("heading", name="Treba novšiu verziu").wait_for(timeout=30_000)
+    s.over("Nič sa nezmazalo" in z.text(), "stará verzia povie, že úložisko nevie čítať, a že sa nič nezmazalo")
+    z.tl("Skontrolovať novú verziu").click()
+    z.s.get_by_text("Máš najnovšiu verziu.").wait_for()
+    z.fot(str(s.priecinok / "treba-novsiu.png"))
+    s.over(schema(z)[0] == 2 and len(z.databaza("dokumenty")) > 1, "úložisko ostalo nedotknuté")
+    nasad(zostava(s, "0.3.1", "citatel"))
+    z.tl("Skontrolovať novú verziu").click()
+    z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for(timeout=40_000)
+    z.ma_poznamku("Dôležitá")
+    z.ma_poznamku("Z verzie 0.3")
+    s.ok("tlačidlom sa prešlo na novšiu verziu a obe poznámky sú tam")
+
+    # Núdzová brzda: server odmietne staršiu aplikáciu, tá píše ďalej do zariadenia a po aktualizácii všetko odošle.
+    ovladaj("novy", nastavenia={"APLIKACIA_MIN": "0.4.0"})
+    z.s.reload()
+    z.s.get_by_text("Treba aktualizovať").first.wait_for(timeout=30_000)
+    z.rychly_zapis("Pod brzdou")
+    z.ma_poznamku("Pod brzdou")
+    s.ok("pod núdzovou brzdou sa dá písať ďalej")
+    z.s.get_by_label(re.compile("Treba aktualizovať")).first.click()
+    z.s.get_by_text("Aktualizuj aplikáciu, potom sa zmeny odošlú. Zatiaľ sú v zariadení.").wait_for()
+    z.fot(str(s.priecinok / "brzda.png"))
+    nasad(zostava(s, "0.4.0", "citatel"))
+    z.s.get_by_role("dialog").get_by_role("button", name="Skontrolovať novú verziu").click()
+    cakaj(lambda: z.s.get_by_text("Treba aktualizovať").count() == 0 and "Poznámky" in z.text(), "po aktualizácii brzda neplatí", 60)
+    z.vsetko_odoslane()
+    for nazov in ("Dôležitá", "Z verzie 0.3", "Pod brzdou"):
+        z.ma_poznamku(nazov)
+    s.ok("tlačidlom v okne sa aplikácia aktualizovala a všetko odoslala")
+    s.bez_chyb()
+
+
+CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6, skuska_j7, skuska_j8]

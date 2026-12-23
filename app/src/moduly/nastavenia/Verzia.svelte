@@ -2,7 +2,7 @@
 <!-- „O aplikácii“: číslo verzie, kontrola novej verzie s jasnou odpoveďou a čo je nové. Dva riadky zoznamu. -->
 <script lang="ts">
   import { getContext } from 'svelte'
-  import { AKTUALIZUJ } from '../../lib/app.svelte'
+  import { AKTUALIZUJ, type Aktualizovanie } from '../../lib/app.svelte'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import type { VysledokKontroly } from '../../platforma'
@@ -10,7 +10,7 @@
   import Okno from '../../prvky/Okno.svelte'
   import novinky from '../../texty/novinky.json'
 
-  const aktualizuj = getContext<() => void>(AKTUALIZUJ)
+  const { pouzi } = getContext<Aktualizovanie>(AKTUALIZUJ)
   const nove = (novinky as Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>)[platforma.verzia]
 
   let zistuje = $state(false)
@@ -49,7 +49,7 @@
     </span>
   </button>
   {#if vysledok?.stav === 'pripravena' && !zistuje}
-    <div class="pouzit"><button class="tl hlavne" onclick={aktualizuj}>{vysledok.stiahnut ? txt().verzia.stiahnut : txt().verzia.obnovit}</button></div>
+    <div class="pouzit"><button class="tl hlavne" onclick={pouzi}>{vysledok.stiahnut ? txt().verzia.stiahnut : txt().verzia.obnovit}</button></div>
   {/if}
 </li>
 {#if nove}

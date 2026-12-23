@@ -6,7 +6,7 @@
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
   import { Aktualizacia } from './lib/aktualizacia'
-  import { AKTUALIZUJ, jeSpolocne, kodChyby, nastavJadro, skus } from './lib/app.svelte'
+  import { AKTUALIZUJ, type Aktualizovanie, jeSpolocne, kodChyby, nastavJadro, skus } from './lib/app.svelte'
   import { cesta, chod } from './lib/cesta.svelte'
   import { pripravujHladanie } from './lib/hladanie'
   import { obnovPosuny, ulozMiesto, zahodMiesto } from './lib/miesto'
@@ -197,7 +197,7 @@
       zavriToast(cakanie)
     }
   }
-  setContext(AKTUALIZUJ, aktualizuj)
+  setContext<Aktualizovanie>(AKTUALIZUJ, { pouzi: () => void aktualizuj(), najdi: najdiNovsiu })
 
   // Záchranná stránka (public/zachrana.js) sa už neukáže; zoznam sa vráti tam, kde bol pred aktualizáciou.
   $effect(() => {
