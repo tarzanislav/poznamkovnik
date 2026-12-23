@@ -893,7 +893,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       },
       odosli: () => {},
       cerstvost: () => new Hodnota({ aktualne: true, caka: [] }, true),
-      predzvesti: () => new Hodnota<readonly Predzvest[]>([], true),
+      predzvesti: new Hodnota<readonly Predzvest[]>([], true),
       dotiahni: async () => true,
       predPozadim: () => p.pockaj(),
       udalosti: (prijemca) => {

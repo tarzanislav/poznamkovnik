@@ -24,13 +24,13 @@ const nahodnyText = (znakov: number): string => {
   }
   return von
 }
-const vidi = (z: Zariadenie, p = sukromny(z)): readonly Predzvest[] => z.jadro.synchronizacia.predzvesti(p.kontext.id).hodnota()
-const kody = (z: Zariadenie, p = sukromny(z)): number[] => vidi(z, p).map((x) => x.kod)
+const vidi = (z: Zariadenie): readonly Predzvest[] => z.jadro.synchronizacia.predzvesti.hodnota()
+const kody = (z: Zariadenie): number[] => vidi(z).map((x) => x.kod)
 const nazvyPoznamok = async (z: Zariadenie, p = sukromny(z)): Promise<string[]> => (await pockaj(p.poznamky.hlavicky.pripravene())).map((x) => x.nazov)
 /** Všetko, čo obrazovka zariadenia o predzvestiach počas behu ukázala. */
-function zaznam(z: Zariadenie, p = sukromny(z)): Set<number> {
+function zaznam(z: Zariadenie): Set<number> {
   const von = new Set<number>()
-  z.jadro.synchronizacia.predzvesti(p.kontext.id).subscribe((x) => x.forEach((y) => von.add(y.kod)))
+  z.jadro.synchronizacia.predzvesti.subscribe((x) => x.forEach((y) => von.add(y.kod)))
   return von
 }
 /** Od zavolania každý zápis do úložiska zlyhá ako pri plnom zariadení; vráti funkciu, ktorá miesto uvoľní. */
@@ -202,7 +202,7 @@ describe('predzvesť (0008)', () => {
     await pockaj(rodinny(b).zoznamy.pridajPolozky(zoznam, Array.from({ length: 40 }, (_, i) => ({ nazov: `vec ${i}` }))))
     await zosynchronizovane(a, b)
     const veci = await pockaj(rodinny(b).zoznamy.polozky(zoznam).pripravene())
-    const ukazane = zaznam(a, rodinny(a))
+    const ukazane = zaznam(a)
     // Systém aplikáciu zmrazí v rôznych chvíľach po poslednom odškrtnutí.
     for (const [i, zmrazi] of [50, 300, 1000, 1600, 1900, 2500, 5000].entries()) {
       for (const v of veci.slice(i * 3, i * 3 + 3)) await pockaj(rodinny(b).zoznamy.odskrtni(zoznam, v.id, true))
@@ -210,7 +210,7 @@ describe('predzvesť (0008)', () => {
       await posun(zmrazi, 50)
       b.zabi()
       await posun(10 * MIN, S)
-      expect(kody(a, rodinny(a))).toEqual([])
+      expect(kody(a)).toEqual([])
       await b.restart()
       await zosynchronizovane(a, b)
     }
@@ -228,15 +228,15 @@ describe('predzvesť (0008)', () => {
     const pred = ['b', 'c', 'd'].map(poslane)
     await pockaj(rodinny(a).poznamky.dopln(id, nahodnyText(40_000), 'koniec'))
     a.jadro.synchronizacia.odosli()
-    await kym(() => kody(b, rodinny(b)).length > 0, 'predzvesť u dospelého', 20 * S)
-    expect(vidi(b, rodinny(b))).toMatchObject([{ kod: 0, moje: false, clen: a.jadro.toto.ucet.idClena, zoznamy: [] }])
-    expect(vidi(b, rodinny(b))[0]!.nazov).toBeUndefined()
+    await kym(() => kody(b).length > 0, 'predzvesť u dospelého', 20 * S)
+    expect(vidi(b)).toMatchObject([{ kod: 0, moje: false, clen: a.jadro.toto.ucet.idClena, zoznamy: [] }])
+    expect(vidi(b)[0]!.nazov).toBeUndefined()
     // Nejde len o obrazovku: k dieťaťu ani k spoločnému zariadeniu sa to vôbec nedostalo.
     expect(poslane('b')).toBeGreaterThan(pred[0]!)
     expect([poslane('c'), poslane('d')]).toEqual([pred[1], pred[2]])
     await kym(async () => (await pockaj(rodinny(b).poznamky.text(id))).length > 1000, 'obsah', 10 * MIN)
     await posun(S)
-    expect(kody(b, rodinny(b))).toEqual([])
+    expect(kody(b)).toEqual([])
   })
 
   test('E10 kód hovorí, prečo zmeny neodišli: plný server, odmietnuté, plné zariadenie', async () => {

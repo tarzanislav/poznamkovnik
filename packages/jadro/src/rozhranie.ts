@@ -972,8 +972,11 @@ export interface Synchronizacia {
   odosli(): void;
   /** Či zariadenie z priestoru naozaj má všetko, čo je na serveri. Obrazovka nesmie tvrdiť viac než toto. */
   cerstvost(priestor: IdPriestoru): Sledovane<Cerstvost>;
-  /** Zariadenia, ktoré majú zmeny, čo sem ešte neprišli; najnovšie prvé, bez tohto zariadenia. */
-  predzvesti(priestor: IdPriestoru): Sledovane<readonly Predzvest[]>;
+  /**
+   * Iné zariadenia, ktoré majú zmeny, čo sem ešte neprišli a už meškajú (0008); každé raz. Prázdny zoznam neznamená,
+   * že je všetko zosynchronizované: zariadenie bez internetu o sebe povedať nevie nič.
+   */
+  readonly predzvesti: Sledovane<readonly Predzvest[]>;
   /**
    * „Ísť nakupovať“: dotiahne novinky. Splní sa `true`, len čo je priestor overene aktuálny, inak `false`
    * najneskôr po `najviac` ms (predvolene 2 s); dovtedy sa ukazuje uložený stav.

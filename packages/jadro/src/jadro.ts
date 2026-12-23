@@ -18,6 +18,7 @@ import { pamatVDatabaze } from './odkazy/moje'
 import type { Prostredie } from './prostredie'
 import type {
   Cerstvost,
+  Predzvest,
   Clen,
   Id,
   IdClena,
@@ -45,7 +46,7 @@ import { vyrokZablokuj, vyrokZmazPriestor } from './sifrovanie/vyroky'
 import { kluceZachrany, kodNaText, novyKod } from './sifrovanie/zachrana'
 import { KOD } from './siet/ohlasovanie'
 import { trieda } from './siet/planovac'
-import { PrijatePredzvesti } from './siet/predzvesti'
+import { PrijatePredzvesti, spojPredzvesti } from './siet/predzvesti'
 import { SynchronizaciaPriestoru } from './siet/priestor'
 import { Prijimac } from './siet/prijimac'
 import { Hodnota, odvodene } from './sledovane'
@@ -350,7 +351,7 @@ export class JadroImpl implements Jadro {
       if (p.clen !== mojId) return stav?.retaz.clen(p.clen) === undefined ? undefined : { moje: false }
       const zariadenie = this.#udaje.zariadenia().find((z) => z.id === p.zariadenie)
       return { moje: true, ...(zariadenie === undefined || zariadenie.nazov === '' ? {} : { nazov: zariadenie.nazov }) }
-    })
+    }, () => this.#prepocitajPredzvesti())
     const sync: SynchronizaciaPriestoru = new SynchronizaciaPriestoru(
       {
         server: this.#v.p.server,
@@ -967,11 +968,7 @@ export class JadroImpl implements Jadro {
         if (z === undefined) throw new Chyba('nenajdene')
         return z.cerstvost
       },
-      predzvesti: (priestor) => {
-        const z = this.#zlozky.get(priestor)
-        if (z === undefined) throw new Chyba('nenajdene')
-        return z.predzvesti.hodnota
-      },
+      predzvesti: this.#predzvesti,
       dotiahni: async (priestor, najviac = 2000) => {
         const z = this.#zlozky.get(priestor)
         if (z === undefined) throw new Chyba('nenajdene')
@@ -1078,12 +1075,19 @@ export class JadroImpl implements Jadro {
     if (JSON.stringify(nova) !== JSON.stringify(z.cerstvost.nahliadni())) z.cerstvost.nastav(nova)
   }
 
+  readonly #predzvesti = new Hodnota<readonly Predzvest[]>([], true)
+  #prepocitajPredzvesti(): void {
+    const nove = spojPredzvesti([...this.#zlozky.values()].flatMap((z) => z.predzvesti.ukazane))
+    if (JSON.stringify(nove) !== JSON.stringify(this.#predzvesti.nahliadni())) this.#predzvesti.nastav(nove)
+  }
+
   #prepocitajStav(): void {
     this.#naplanuj('stav', () => {
       for (const z of this.#zlozky.values()) {
         this.#prepocitajCerstvost(z)
         z.predzvesti.prepocitaj()
       }
+      this.#prepocitajPredzvesti()
       const novy = this.#vypocitajStav()
       if (JSON.stringify(novy) !== JSON.stringify(this.#stavSync.nahliadni())) this.#stavSync.nastav(novy)
     })

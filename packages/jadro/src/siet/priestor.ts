@@ -1233,8 +1233,10 @@ export class SynchronizaciaPriestoru {
       if (r.druh === 'zoznam' && doky.length < LIMITY.zoznamovVPredzvesti) doky.push(r.dok)
       odmietnute ||= this.#odmietnute.has(r.dok)
     }
+    // Čo sa nepodarilo uložiť, sa ani neposiela; v riadku dokumentu o tom nič nie je.
+    const neulozenych = this.o.neulozenych(okruh)
     const kod =
-      this.o.neulozenych(okruh) > 0
+      neulozenych > 0
         ? KOD.plneZariadenie
         : odmietnute
           ? KOD.odmietnute
@@ -1245,7 +1247,7 @@ export class SynchronizaciaPriestoru {
               : this.#pomale
                 ? KOD.pomale
                 : KOD.nezname
-    return { pocet, doky, kod, dokedy: this.#planovac.dokedy(), vLete: this.#vLete?.okruh === okruh }
+    return { pocet: Math.max(pocet, neulozenych), doky, kod, dokedy: this.#planovac.dokedy(), vLete: this.#vLete?.okruh === okruh }
   }
 
   /** Povie serveru, že niečo ešte neodišlo, alebo že už odišlo (0008). Nečaká na odpoveď a nič neblokuje. */
