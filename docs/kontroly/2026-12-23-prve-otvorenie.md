@@ -50,10 +50,10 @@ Otvorenie je rýchlejšie asi o osminu, nie viac; rozsahy sa prekrývajú. Prvé
 
 - **U14:** WebCrypto počíta v skutočnom čase a riadený čas skúšky medzitým prebehol o minútu. Zakladanie účtu padalo 3-krát zo 60 v pokoji a 21-krát zo 60 pod záťažou. Čas teraz počas výpočtu stojí (`test/pomocky/skutocna-praca.ts`); po oprave 0 zo 150 na každej z troch úrovní záťaže.
 - **U24:** skúška reštartovala zariadenie tak často, že narazilo na 30 spojení za hodinu (0002 §9).
-- Obe potom prešli 20 z 20 v pokoji aj pri ôsmich procesoch zaťažujúcich dve jadrá.
+- U14 aj U24 potom prešli 20 z 20 v pokoji aj pri ôsmich procesoch zaťažujúcich dve jadrá.
+- **Časť `u` skúšobne** padla na GitHube v dvoch zo štyroch behov: obnovenie stránky hneď po uložení poznámky sa nikdy nezačalo. Zatvorené okno sa v aplikácii vracia o krok v histórii (`cesta.svelte.ts`) a keď ten krok príde do práve začatého obnovenia, prehliadač obnovenie zruší. Miestne sa to zopakovalo pri kroku oneskorenom o 64 až 96 ms (4 z 25 oneskorení); keď skúška na ten krok počká, 0 z 25. Aplikácia sa tak správala aj predtým a nič sa tým nestratí: kto obnoví stránku do desatiny sekundy po zatvorení okna, musí to urobiť znova.
 
 ## Neoverené a otvorené
 
-- **Raz sa na GitHube zaseklo obnovenie stránky** v časti `u` skúšobne (beh 51323313900): `reload()` hneď po uložení poznámky sa do 20 s nedokončil. Príčina sa nenašla. Miestne sa to pod záťažou nezopakovalo (23 celých častí a 56 opakovaní samotného úseku) a ďalšie dva behy na GitHube prešli. Dialóg „Opustiť stránku?“ to nebol. Keď sa to zopakuje, treba zistiť, ktorá požiadavka visí; podozrivá je inštalácia pomocného skriptu v tej istej chvíli.
 - Safari a starší prehliadač bez kriviek Ed25519 a X25519: cesta cez `@noble` má test, v skutočnom starom telefóne ju nikto neskúšal.
 - Obrazovka prvého zápisu na iPhone s klávesnicou a so skutočnou čítačkou.

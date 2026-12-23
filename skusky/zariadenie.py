@@ -267,6 +267,11 @@ class Zariadenie:
         self.s.get_by_role("dialog").get_by_role("button", name="Zavrieť", exact=True).click()
         self.s.get_by_role("dialog").wait_for(state="detached")
 
+    def obnov_stranku(self) -> None:
+        """Človek obnoví stránku. Zatvorené okno sa ešte vracia o krok v histórii a ten by práve začaté obnovenie zrušil."""
+        cakaj(lambda: self.s.get_by_role("dialog").count() == 0 and self.s.evaluate("history.state?.vrstva === undefined"), "okno zatvorené aj v histórii", 10, 0.05)
+        self.s.reload()
+
     # ───────── Nákup ─────────
 
     def pridaj_vec(self, *veci: str) -> None:

@@ -2026,7 +2026,7 @@ def skuska_u(s: Skuska) -> None:
     cakaj(lambda: okno.count() == 1 and okno.input_value() == "Lístky na vlak", "text v rýchlom zápise")
     b.tl("Uložiť ako poznámku").click()
     b.ma_poznamku("Lístky na vlak")
-    b.s.reload()
+    b.obnov_stranku()
     b.ma_poznamku("Lístky na vlak")
     s.over(b.s.get_by_role("dialog").count() == 0, "po výpadku a zavretí text pokračuje v rýchlom zápise a uloží sa raz")
 
