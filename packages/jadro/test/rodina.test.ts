@@ -733,6 +733,17 @@ describe('rodina, roly a kľúče', () => {
     await zosynchronizovane(a, c)
     expect(stavR(c).kluc(0, 3)).toBeUndefined()
     expect(JSON.stringify(c.jadro.udaje.klucenka()[0]!.okruhy[0]!.kluce.map((k) => k.epocha))).toBe('[0,1,2]')
+    // Ani keď ho do dokumentu medzitým vráti iné zariadenie a toto sa o tom dozvie až pri štarte.
+    const { okruhy } = stavR(c).kluce
+    await pockaj(c.jadro.udaje.ulozKluce({ ...stavR(c).kluce, okruhy: { ...okruhy, 0: { ...okruhy[0]!, kluce: [...okruhy[0]!.kluce, { epocha: 3, kluc: podstrceny, n: 5 }] } } }))
+    expect(c.jadro.udaje.klucenka()[0]!.okruhy[0]!.kluce).toHaveLength(4)
+    expect(stavR(c).kluc(0, 3)).toBeUndefined()
+    s.vypni('c')
+    await c.restart()
+    expect(stavR(c).kluc(0, 3)).toBeUndefined()
+    expect(c.jadro.udaje.klucenka()[0]!.okruhy[0]!.kluce).toHaveLength(3)
+    c.zapniSiet()
+    await zosynchronizovane(a, c)
     // C svoje veci poslal znova, takže podvrh vidia aj ostatní a zariadenia sa nerozišli.
     expect(await stav(c, { priestor: r })).toEqual(await stav(a, { priestor: r }))
   })
