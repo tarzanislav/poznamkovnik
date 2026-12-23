@@ -11,9 +11,11 @@
 //    a bez platného náhrobku nič nemaže (B3, B11).
 
 import { ChybaProtokolu, dekodujObalku, type IdHex, naHex, type Obalka, type PlnaObalka, textNaBajty } from '@poznamkovnik/protokol'
+import { Chyba } from '../chyby'
 import type { Dok, SpravcaDokumentov, StavImportu } from '../dokumenty/spravca'
+import { casyZmazani, zmazaneOd } from '../dokumenty/projekcie'
 import { nahrobokNesedi } from '../dokumenty/spravca'
-import { pokryva, rozsahZmeny } from '../dokumenty/verzie'
+import { pokryva, rozsahZmeny, vPotvrdenejVerzii } from '../dokumenty/verzie'
 import type { Id, Sledovane } from '../rozhranie'
 import { dekodujNahrobok, otvor } from '../sifrovanie/obalky'
 import { sha256 } from '../sifrovanie/primitiva'
@@ -165,9 +167,10 @@ export class Prijimac {
         else z.push({ por, bajty, text, stara })
         continue
       }
+      let zmazane: number | undefined
       if (o.druh === 3) {
         try {
-          dekodujNahrobok(text)
+          zmazane = dekodujNahrobok(text).zmazane
         } catch {
           zapis('poskodena', o.dok)
           continue
@@ -179,14 +182,14 @@ export class Prijimac {
         continue
       }
       const r = riadokPre(o.dok)
-      if (r.nahrobok === undefined || por > r.nahrobok.por) r.nahrobok = { ...novyNahrobok(r.nahrobok, o.druh, por, this.o.teraz()), ...(o.hned ? { hned: true } : {}) }
+      if (r.nahrobok === undefined || por > r.nahrobok.por) r.nahrobok = { ...novyNahrobok(r.nahrobok, o.druh, por, this.o.teraz(), zmazane), ...(o.hned ? { hned: true } : {}) }
       if (o.hned) hned.push(r)
     }
 
     if (nemozna && znova.size === 0) this.o.podozrenie('obálka epochy, ktorá podľa reťaze členstva nevznikla')
 
     // Import do dokumentov v pamäti; ukladá sa nižšie naraz.
-    const ulozit: { readonly d: Dok; readonly texty: readonly Uint8Array[] }[] = []
+    const ulozit: { readonly d: Dok; readonly doc: Dok['doc']; readonly texty: readonly Uint8Array[] }[] = []
     const otvorene: Dok[] = []
     try {
       for (const [dok, polozky] of zmeny) {
@@ -209,10 +212,14 @@ export class Prijimac {
           if (s === 'prijata') texty.push(p.text)
           else odloz.push({ priestor, okruh, por: p.por, dovod: s, obalka: p.bajty, dok })
         })
-        ulozit.push({ d, texty })
+        ulozit.push({ d, doc: d.doc, texty })
         // Zmena, na ktorú čakala iná odložená zmena toho istého dokumentu.
         texty.push(...this.#dobehnuteZavislosti(d, okruh, odloz, znova))
       }
+
+      // Kým sa pripravovali ďalšie dokumenty, mohol zlyhať miestny zápis a dokument sa načítava znova bez
+      // týchto zmien. Nič sa nepotvrdí a rad sa prečíta ešte raz.
+      if (ulozit.some(({ d, doc }) => d.pokazeny || d.doc !== doc)) throw new Chyba('ine', 'dokument sa medzitým načítal znova')
 
       // Bez `kurzor` sa mení len zoznam epoch; kurzor mohlo medzitým posunúť potvrdenie odoslaných obálok.
       const zmenaStavu: Partial<StavOkruhuMiestny> = { epochy, ...(kurzor ?? {}) }
@@ -405,8 +412,14 @@ export class Prijimac {
       const riadky = [...(this.o.spravca.riadky.get(this.o.priestor)?.values() ?? [])].filter((r) => r.okruh === okruh && !r.zmazaneTrvalo)
       let bezDokazu = false
       for (const r of riadky) {
-        if (r.vyprazdnene === true && r.nahrobok?.druh === 3) await this.#natrvalo(r)
-        else if (r.vyprazdnene === true) bezDokazu = true
+        if (r.vyprazdnene === true && r.nahrobok !== undefined) {
+          // Vyprázdniť dokument, ktorého zmazanie je zrušené, poctivý server nemôže.
+          if (r.nahrobok.druh === 3 && (await this.#nahrobokPlati(r))) await this.#natrvalo(r)
+          else {
+            await this.#zrusZopakovany(r, true)
+            bezDokazu = true
+          }
+        } else if (r.vyprazdnene === true) bezDokazu = true
         else if (nahrobokNesedi(r)) r.overNahrobok = true
       }
       if (bezDokazu) this.o.podozrenie('vyprázdnené obálky bez náhrobku')
@@ -419,9 +432,45 @@ export class Prijimac {
       const r = this.o.spravca.riadok(this.o.priestor, dok)
       if (r === undefined || r.zmazaneTrvalo) return true
       if (r.nahrobok?.druh !== 3) return false
+      if (!(await this.#nahrobokPlati(r))) {
+        await this.#zrusZopakovany(r, false)
+        return false
+      }
       await this.#natrvalo(r)
       return true
     })
+  }
+
+  /**
+   * Je posledný náhrobok dôkazom, že dokument má zmiznúť? Vyrobiť ho vie len člen, ale server ho môže
+   * zaradiť znova aj po tom, čo ho niekto zrušil. Rozhoduje preto dokument sám:
+   *  - hovorí, že je zmazaný: platí (pri súbežnom zmazaní môže náhrobok niesť čas toho druhého);
+   *  - je živý a o zmazaní z náhrobku nikdy nevedel: platí. Zariadenie bolo offline a zmenu, ktorá zmazanie
+   *    opisuje, už nemá odkiaľ dostať, lebo ju server vyprázdnil;
+   *  - je živý, hoci to zmazanie v histórii má: niekto ho obnovil a server o tom vie. Neplatí.
+   */
+  async #nahrobokPlati(r: RiadokDokumentu): Promise<boolean> {
+    if (r.hlavicka === undefined || zmazaneOd(r.hlavicka) !== undefined) return true
+    return this.o.spravca.pouzi({ priestor: this.o.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => {
+      // Obnovenie, ktoré server ešte nepotvrdil, mohlo prísť po lehote; vtedy je zmazanie poctivé a obsah
+      // prejde do kópie. Posudzuje sa preto stav, o ktorom server vie.
+      const potvrdeny = r.spinavy && r.odoslane !== undefined ? vPotvrdenejVerzii(d.doc, r.odoslane) : d.doc
+      if (zmazaneOd(potvrdeny.getMap('hlavicka').toJSON()) !== undefined) return true
+      const casy = casyZmazani(potvrdeny)
+      const { zmazane } = r.nahrobok!
+      return zmazane === undefined ? casy.size === 0 : !casy.has(zmazane)
+    })
+  }
+
+  /** Obnovený dokument ostáva: náhrobok sa znova zruší a obsah, ktorý server vyprázdnil, sa mu vráti. */
+  async #zrusZopakovany(r: RiadokDokumentu, vyprazdnene: boolean): Promise<void> {
+    r.overNahrobok = true
+    if (vyprazdnene) {
+      delete r.vyprazdnene
+      delete r.odoslane
+      r.spinavy = true
+    }
+    await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
   }
 
   async #natrvalo(r: RiadokDokumentu): Promise<void> {
@@ -458,10 +507,11 @@ export class Prijimac {
 }
 
 /** Opakovaný náhrobok nechá čas prvého: podľa neho sa pozná, že lehota v koši uplynula. */
-export const novyNahrobok = (stary: StavNahrobku | undefined, druh: 3 | 4, por: number, cas: number): StavNahrobku => ({
+export const novyNahrobok = (stary: StavNahrobku | undefined, druh: 3 | 4, por: number, cas: number, zmazane?: number): StavNahrobku => ({
   druh,
   por,
   cas: stary?.druh === druh ? (stary.cas ?? cas) : cas,
+  ...(zmazane === undefined ? {} : { zmazane }),
 })
 
 const klucOdlozenej = (priestor: IdHex, k: string): IDBValidKey => {

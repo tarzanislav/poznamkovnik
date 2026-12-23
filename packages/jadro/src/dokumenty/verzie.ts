@@ -26,6 +26,14 @@ export function naVektor(v: Verzia): VersionVector {
   return new VersionVector(new Map(v))
 }
 
+/** Kópia dokumentu v stave, ktorý mal pri verzii `odoslane` (čo z neho server potvrdil). */
+export function vPotvrdenejVerzii(doc: LoroDoc, odoslane: Uint8Array): LoroDoc {
+  const vv = naVektor(zBajtov(odoslane))
+  const kopia = doc.forkAt(doc.vvToFrontiers(vv))
+  vv.free()
+  return kopia
+}
+
 /** Pozná `a` všetko, čo `b`? */
 export function pokryva(a: Verzia, b: Verzia): boolean {
   for (const [p, n] of b) if ((a.get(p) ?? 0) < n) return false

@@ -63,6 +63,8 @@ Chyby (`chyba { kod, … }`): `neznamy_clen`, `zablokovane` (nesie podpísaný v
 
 Vo `vitaj` dostane hlavný účet navyše `chybaju_kluce: [{ clen, okruh }]` – členovia, ktorým podľa reťaze patrí okruh, ale na serveri nemajú balík niektorej epochy (P7; 0003 §7.1).
 
+Keď `neznamy_clen` príde na `ahoj` do **vlastného súkromného** priestoru, niekto ho obsadil podvrhnutou rodinou skôr, než ho majiteľ stihol založiť (Id sa počíta z verejnej identity). Klient vtedy raz pošle `zaloz` druhu `sukromny`; server dá vlastníkovi prednosť.
+
 **Bez platného dôkazu klient pri žiadnej chybe nič nemaže** (B3): stav synchronizácie je `chyba` a zariadenie sa správa ako offline.
 
 Keď sa pripojí zariadenie s novým Id, server pošle ostatným spojeniam tej istej identity `nove_zariadenie { zariadenie }`. Zariadenia, ktoré boli offline, ho spoznajú z poľa `vitaj.zariadenia`: je to zoznam všetkých zariadení účtu s dňom posledného spojenia a klient ho porovná so svojím.
@@ -153,6 +155,8 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Aplikácia nikdy nečaká na server.
 - Pokusy o spojenie: 1, 2, 5, 15, 30, 60 s, potom 2, 5 a **15 minút** (±20 %); okamžite pri udalosti `online` a pri návrate do popredia (najviac raz za 10 s). Pri `preplnene { skus_po }` klient čaká do `skus_po` plus náhodných 0–30 minút (O8).
 - Návrat do popredia a udalosť `online` overia aj **otvorené** spojenie: klient pošle `daj` od svojho kurzora (najviac raz za 10 s, server nič nezapíše). Mŕtve spojenie sa tak pozná do 10 s, nie až po ďalšom `ping`.
+- **`synchronizovane` smie zariadenie hlásiť len po odpovedi na najnovšiu otázku** `daj`, ktorú poslalo na tomto spojení. Úloha predošlého spojenia, ktorá ešte čaká na úložisko, stav nového spojenia nemení. Spojenie, na ktorom 15 minút nik nežiadal overenie, sa overí samo jedným `daj`.
+- Vlastné obálky kurzor preskočí, len ak je ich obsah v zariadení naozaj uložený; inak si ich zariadenie prečíta späť.
 - Počítadlo pokusov sa vynuluje až vtedy, keď spojenie naozaj niečo prinieslo (prečítaná dávka alebo pokoj). Pri trvalej chybe spracovania (napr. plné úložisko) sa preto odstupy predlžujú, hoci sa spojenie zakaždým podarí.
 - Čakanie do `skus_po` pri `preplnene` sa pamätá aj po reštarte a platí pre všetky priestory. Strop spojení z §9 sa počíta pre každý priestor zvlášť.
 - Zatvorenie spojenia serverom sa spracuje až po všetkých správach, ktoré prišli pred ním (napr. záznam o odobratí alebo potvrdenie vlastného odchodu).

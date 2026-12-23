@@ -2,15 +2,16 @@
 //
 // Skupina U z docs/testy-jadra.md: miestne úložisko.
 
+import { dekodujSpravuServera } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { IDBFactory } from 'fake-indexeddb'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test, vi } from 'vitest'
 import type { Dok } from '../src/dokumenty/spravca'
-import { Databaza } from '../src/ulozisko/databaza'
+import { Databaza, type Obchod, type Transakcia } from '../src/ulozisko/databaza'
 import { uschovaWeb } from '../src/ulozisko/uschova'
 import { crc32, rozbalZip } from '../src/zip'
-import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
 import { pis } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
@@ -213,6 +214,136 @@ describe('miestne úložisko', () => {
     expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe('rozpísané')
     await pockaj(a.jadro.sukromny!.poznamky.uprav(p.id, { nazov: 'po' }))
     expect((await pockaj(a.jadro.sukromny!.poznamky.jedna(p.id).pripravene()))!.nazov).toBe('po')
+  })
+
+  /**
+   * Zápisy do úložiska v poradí `od` až `po` (počítané od tohto volania) sa začnú, ale transakcia zlyhá,
+   * ako keď sa minie miesto alebo prehliadač stratí spojenie s databázou. Zlyhanie príde až pri konci
+   * transakcie, preto sa pred ním ešte čaká na jednu jej požiadavku.
+   */
+  const pokazZapisy = (z: Zariadenie, od: number, po: number): void => {
+    const { db } = z.jadro.spravca
+    const povodny = db.zapis.bind(db)
+    let n = 0
+    db.zapis = ((obchody: readonly Obchod[], f: (t: never) => unknown) => {
+      const zly = n >= od && n < po
+      n++
+      return povodny(obchody, (zly ? async (t: Transakcia) => { await f(t as never); await t.kluce(obchody[0]!); throw new DOMException('plno', 'QuotaExceededError') } : f) as never)
+    }) as typeof db.zapis
+  }
+
+  test('U12 zatvorenie editora uspeje, len ak je text naozaj uložený', async () => {
+    const stratene: string[] = []
+    let uspech = 0
+    let chyba = 0
+    // Zlyhá prvý, druhý, prvé dva alebo všetky zápisy; poznámka sa zatvorí 0 až 5 ms po napísaní.
+    for (const [od, po] of [[0, 1], [1, 2], [0, 2], [0, Infinity]] as const) {
+      for (let kedy = 0; kedy < 6; kedy++) {
+        for (const pad of [false, true]) {
+          await riadene(1000 + kedy, async () => {
+            const s = new ServerVPamati()
+            s.offline.add('A')
+            const a = new Zariadenie('A', s)
+            const j = await a.novyUcet()
+            const p = await pockaj(j.sukromny!.poznamky.vytvor({ nazov: 'nákup' }))
+            const o = await pockaj(j.sukromny!.poznamky.otvor(p.id))
+            // Každý zápis trvá aspoň 3 ms, aby sa zatvorenie naozaj stretlo s bežiacim.
+            if (!pad) pokazZapisy(a, od, po)
+            pis(o, 'rozpísané')
+            await dobehni(kedy)
+            const zatvorenie = o.zatvor().then(() => 'uspech' as const, () => 'chyba' as const)
+            // Aplikácia, ktorá medzitým spadla, nesmie ohlásiť úspech, ak text nestihla uložiť.
+            if (pad) {
+              await dobehni(od === 0 ? 1 : 2)
+              a.zabi()
+            }
+            const v = await pockaj(zatvorenie)
+            if (!pad) a.zabi()
+            await a.znova()
+            const text = await pockaj(a.jadro.sukromny!.poznamky.text(p.id))
+            if (v === 'uspech') {
+              uspech++
+              if (text !== 'rozpísané') stratene.push(pad ? `pád, zatvorené po ${kedy} ms` : `zlyhal zápis ${od} až ${po}, zatvorené po ${kedy} ms`)
+            } else chyba++
+          }, [{ cast: 1, najviac: 3 }])
+        }
+      }
+    }
+    expect(stratene).toEqual([])
+    expect(uspech).toBeGreaterThan(10)
+    expect(chyba).toBeGreaterThan(5)
+  })
+
+  test('U13 poznámka otvorená tesne po zlyhanom zápise: čo sa do nej napíše, sa uloží', async () => {
+    const stratene: number[] = []
+    let otvorene = 0
+    for (let kedy = 0; kedy < 25; kedy++) {
+      await riadene(1300 + kedy, async () => {
+        const s = new ServerVPamati()
+        s.offline.add('A')
+        const a = new Zariadenie('A', s)
+        const j = await a.novyUcet()
+        const { poznamky } = j.sukromny!
+        const p = await pockaj(poznamky.vytvor({ nazov: 'nákup' }))
+        await dobehni(50)
+        pokazZapisy(a, 0, 1)
+        const uprava = poznamky.uprav(p.id, { farba: 3 }).then(() => 'uspech', () => 'chyba')
+        await dobehni(kedy)
+        const o = await pockaj(poznamky.otvor(p.id))
+        otvorene++
+        pis(o, 'rozpísané')
+        const zatvorenie = await pockaj(o.zatvor().then(() => 'uspech', () => 'chyba'))
+        await pockaj(uprava)
+        a.zabi()
+        await a.znova()
+        if (zatvorenie === 'uspech' && (await pockaj(a.jadro.sukromny!.poznamky.text(p.id))) !== 'rozpísané') stratene.push(kedy)
+      }, [{ cast: 1, najviac: 3 }])
+    }
+    expect(stratene).toEqual([])
+    expect(otvorene).toBe(25)
+  })
+
+  test('U14 zmena odišla na server, ale jej miestny zápis zlyhal: zariadenie si ju prečíta späť', async () => {
+    const rozdielne: number[] = []
+    let odisli = 0
+    for (let kedy = 0; kedy < 40; kedy++) {
+      await riadene(1400, async () => {
+        const s = new ServerVPamati()
+        const a = new Zariadenie('A', s)
+        const b = new Zariadenie('B', s)
+        await a.novyUcet()
+        await zosynchronizovane(a)
+        await sparuj(a, b)
+        const { id } = await pockaj(a.jadro.sukromny!.zoznamy.hlavicky.pridaj({ nazov: 'zoznam', triedenie: 'rucne' }))
+        await zosynchronizovane(a, b)
+        a.vypniSiet()
+        // Tri dokumenty čakajú na odoslanie a po štarte sa musia najprv načítať z úložiska.
+        for (let i = 0; i < 3; i++) await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: `p${i}` }))
+        await pockaj(a.jadro.sukromny!.zoznamy.pridajPolozky(id, [{ nazov: 'mlieko' }]))
+        await a.restart()
+        const { zoznamy } = a.jadro.sukromny!
+        await pockaj(zoznamy.polozky(id).pripravene())
+        await posun(11_000)
+        let odchadza = false
+        s.filter = (r) => {
+          if (r.kto === 'A' && r.smer === 'od_servera' && typeof r.data !== 'string' && dekodujSpravuServera(r.data).typ === 'vitaj') odchadza = true
+          return undefined
+        }
+        a.zapniSiet()
+        for (let i = 0; i < 20_000 && !odchadza; i++) await dobehni(1)
+        await dobehni(kedy)
+        pokazZapisy(a, 0, 1)
+        const zapis = zoznamy.pridajPolozky(id, [{ nazov: 'chlieb' }]).then(() => 'uspech', () => 'chyba')
+        await pockaj(zapis)
+        await posun(20_000)
+        await zosynchronizovane(a, b)
+        const [uA, uB] = [await pockaj(stav(a)), await pockaj(stav(b))]
+        if (uB.text.includes('chlieb')) odisli++
+        if (uA.odtlacok !== uB.odtlacok) rozdielne.push(kedy)
+      }, [{ cast: 1, najviac: 3 }])
+    }
+    expect(rozdielne).toEqual([])
+    expect(odisli).toBeGreaterThan(0)
   })
 
   test('U8 druhé okno nad tou istou databázou', async () => {

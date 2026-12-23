@@ -20,6 +20,8 @@ export interface StavNahrobku {
   readonly hned?: boolean
   /** Hodiny zariadenia, keď sa o zmazaní (alebo obnovení) dozvedelo prvý raz. */
   readonly cas?: number
+  /** Čas `hlavicka.zmazane`, o ktorom náhrobok hovorí; je zašifrovaný v obálke, server ho nepozná ani nezmení. */
+  readonly zmazane?: number
 }
 
 /** Riadok dokumentu bez obsahu; všetky riadky sú po štarte v pamäti a slúžia na zoznamy. */
