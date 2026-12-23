@@ -18,7 +18,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | Brána | Testy |
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
-| **C** (aktualizácia a začiatok skúšky v rodine) | A1–A9; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
+| **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
 | **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R47; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
@@ -251,6 +251,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 | A7 | Plné miesto pri prechode, potom nový pokus. | Najprv chyba bez zmeny, potom úplný prechod. | – | hotovy |
 | A8 | Kód aktualizácie. | Nikde nevolá mazanie úložiska ani úschovy. | – | hotovy |
 | A9 | Dnešný server nad tabuľkami, ktoré rozšírila novšia verzia. | Prijíma, posiela, mení rodinu aj blokuje zariadenie. | – | hotovy |
+| A10 | **Prevzatie novej verzie webu:** požiadavky stránky v tej istej chvíli ako prevzatie; prehliadač, ktorý na prevzatie zabudne. V skutočnom Chrome skúška `j11`. | Prevzatie počká, kým stránka utíchne; pri štarte zdrží najviac 3 s a aplikácia beží v doterajšej verzii, sama sa neobnoví a nová príde pri ďalšom otvorení. | – | hotovy |
 
 ## E – Úsporné odosielanie (0006) a predzvesť (0008)
 

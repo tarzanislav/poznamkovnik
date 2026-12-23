@@ -12,8 +12,10 @@ import type { VysledokKontroly } from './rozhranie'
 export const PRAVIDELNE = 4 * 60 * 60_000
 /** Pri návrate do aplikácie najviac raz za tento čas. */
 export const PRI_NAVRATE = 15 * 60_000
-/** Prevzatie trvá zlomok sekundy; keď sa dovtedy neohlási, ostáva stará verzia. */
+/** Prevzatie trvá asi sekundu; keď sa dovtedy neohlási, ostáva stará verzia. */
 const PREVZATIE = 5_000
+/** Pri štarte človek zatiaľ nič nevidí. Verzia, ktorá sa nestihne prevziať, sa mu len ponúkne, alebo príde pri ďalšom otvorení. */
+const PREVZATIE_PRI_STARTE = 3_000
 const STAHOVANIE = 120_000
 
 const pockaj = (ms: number) => new Promise<undefined>((h) => setTimeout(h, ms))
@@ -99,7 +101,7 @@ export class WebVerzia {
   }
 
   /** Prevezme čakajúcu verziu a obnoví stránku. Keď sa to nepodarí, stránka sa už sama neobnoví. */
-  async prejdi(): Promise<void> {
+  async prejdi(najviac = PREVZATIE): Promise<void> {
     const r = this.#registracia ?? (await this.kontajner.getRegistration())
     const cakajuci = r?.waiting
     if (!cakajuci) {
@@ -118,7 +120,7 @@ export class WebVerzia {
       const prevzata = () => koniec(true)
       // Obnoví sa až vtedy, keď novú verziu naozaj riadi nový skript.
       this.kontajner.addEventListener('controllerchange', prevzata)
-      const casovac = setTimeout(() => koniec(r.active === cakajuci), PREVZATIE)
+      const casovac = setTimeout(() => koniec(r.active === cakajuci), najviac)
       cakajuci.postMessage('prevezmi')
     })
   }
@@ -128,7 +130,7 @@ export class WebVerzia {
     const r = await this.kontajner.getRegistration()
     if (!r || !cakaNovaVerzia(r) || !(await smie())) return
     this.#registracia = r
-    await this.prejdi()
+    await this.prejdi(PREVZATIE_PRI_STARTE)
     // Stránka sa práve obnovuje; kým sa tak nestane, nemá zmysel nič kresliť.
     await pockaj(PREVZATIE)
   }
