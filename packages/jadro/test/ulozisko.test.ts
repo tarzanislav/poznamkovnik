@@ -412,6 +412,37 @@ describe('miestne úložisko', () => {
     for (const z of [a, b]) expect(await pockaj(z.jadro.sukromny!.poznamky.hlavicky.pripravene())).toEqual([])
   })
 
+  test.each(['uprav', 'zmaz'] as const)('U16 to isté pri zázname v kolekcii: štítok ani zošit, ktoré sa neuložili, nevzniknú prázdne (%s)', async (uprava) => {
+    const { a, b } = await dveZariadenia()
+    const { stitky, zosity } = a.jadro.sukromny!.poznamky
+    const { db } = a.jadro.spravca
+    const povodne = db.citaj.bind(db)
+    for (const k of [stitky, zosity]) {
+      await pockaj(k.vsetky.pripravene() as Promise<unknown>)
+      let uvolni = (): void => {}
+      const brana = new Promise<void>((x) => (uvolni = x))
+      db.citaj = (async (obchody: readonly Obchod[], f: never) => {
+        if (obchody.length === 3) await brana
+        return povodne(obchody, f)
+      }) as typeof db.citaj
+      pokazZapisy(a, 0, 1)
+      const id = 'zaznam-1'
+      expect(await pockaj((k.pridaj as (n: object) => Promise<unknown>)({ nazov: 'nevznikol', poradie: 'z', id }).then(() => 'uspech', () => 'chyba'))).toBe('chyba')
+      // Dokument sa číta znova a na obrazovke záznam ešte je; človek naň práve ťukne.
+      const zmena = (uprava === 'uprav' ? k.uprav(id, { nazov: 'iný' }) : k.zmaz(id)).then(() => 'uspech', (e: { readonly kod: string }) => e.kod)
+      await dobehni(20)
+      uvolni()
+      expect(await pockaj(zmena)).toBe('nenajdene')
+    }
+    await posun(20_000)
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) {
+      const p = z.jadro.sukromny!.poznamky
+      expect((await pockaj(p.stitky.vsetky.pripravene())).concat(await pockaj(p.stitky.kos.pripravene()))).toEqual([])
+      expect((await pockaj(p.zosity.vsetky.pripravene())).map((x) => x.id)).toEqual(['zosit-domov'])
+    }
+  })
+
   test('U17 po každej zmene je zoznam rovnaký ako po úplnom prepočte a nezmenené záznamy ostávajú tým istým objektom', async () => {
     const { a, b } = await dveZariadenia()
     const n = new Nahoda(17)
