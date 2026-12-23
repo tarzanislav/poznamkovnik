@@ -93,8 +93,8 @@ export class UlozisteOdkazov {
     const medzitym = this.prekazka(o)
     if (medzitym) return medzitym
     const cas = teraz()
-    this.sql.exec('INSERT INTO odkazy VALUES(?, ?, ?, NULL, 0, ?)', o.id, cas, o.zapecatene, cas + LIMITY_ODKAZOV.drzi)
-    this.sql.exec("INSERT OR REPLACE INTO pocitadla VALUES('odkazy', ?, ?)", denUtc(cas), this.dnes() + RIADKOV_NA_ODKAZ)
+    this.sql.exec('INSERT INTO odkazy(id, prislo, data, odpovedane, maze) VALUES(?, ?, ?, 0, ?)', o.id, cas, o.zapecatene, cas + LIMITY_ODKAZOV.drzi)
+    this.sql.exec("INSERT OR REPLACE INTO pocitadla(k, den, hodnota) VALUES('odkazy', ?, ?)", denUtc(cas), this.dnes() + RIADKOV_NA_ODKAZ)
     this.sucet = undefined
     await this.nastavBudik()
     return { stav: 204 }
