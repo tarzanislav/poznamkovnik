@@ -55,7 +55,7 @@
 | zapečatený odkaz a odpoveď (`pn1-odkaz-id`, `pn1-odkaz`, `pn1-odpoved`, veľkosti 1 000, 4 000 a 12 000 bajtov) | `packages/protokol/src/odkazy.ts` | staršia aplikácia by odpoveď neprečítala; nový tvar dostane nové číslo verzie |
 | pevné Id: `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja`; rozlíšenie `predvoleny` pre predvolený zoznam | 0001 §5 | zmena by predvolené zošity a zoznam zdvojila |
 | kľúč `zaznelo` v obchode `miestne` a tvar kľúča upozornenia `<id>|<výskyt>|<krok>` (výskyt `RRRR-MM-DD` alebo `RRRR-MM-DDTHH:MM`; krok sú minúty pred termínom, záporné po ňom, `o<čas>` pri odložení, pri termíne počet dní alebo `znova`) | jadro (`pripomienky/plan.ts`), 0009 | po zmene by po aktualizácii všetko, čo už zaznelo, zaznelo ešte raz |
-| pripomienky a termíny: druhy dokumentov `pripomienky` a `terminy`, rovnomenné koreňové mapy, mená polí, časti RRULE a `zmazane = 1` pri presunutom zázname | 0001 §4.2, §4.3 a §5 (M7) | staršie zariadenia v rodine by záznamy nečítali alebo pokazili; nový význam dostane nové pole |
+| pripomienky a termíny: druhy dokumentov `pripomienky` a `terminy`, rovnomenné koreňové mapy, mená polí, časti RRULE a `zmazane = 1` a `2` pri presunutom zázname | 0001 §4.2, §4.3 a §5 (M7) | staršie zariadenia v rodine by záznamy nečítali alebo pokazili; nový význam dostane nové pole |
 | `UID` v súbore .ics: `<id>@poznamkovnik` | jadro (`pripomienky/ics.ts`) | pri ďalšom vývoze by sa veci v kalendári človeka zdvojili |
 | triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 

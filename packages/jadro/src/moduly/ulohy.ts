@@ -219,10 +219,11 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
     // Dvaja naraz presúvali tam a späť a každý okruh tvrdí, že je v tom druhom. Ukáže sa dospelým, aby sa nestratil.
     const odisli = new Set(vsetci!.presunute().map((z) => z.id))
     for (const { zmazane: _, ...z } of dospeli?.presunute() ?? []) if (odisli.has(z.id)) zive.set(z.id, z as T)
-    const kos = casti.flatMap((c) => c.kos.hodnota()).filter((z) => !zive.has(z.id))
-    this.#mapa = new Map([...kos.map((z) => [z.id, z] as const), ...zive])
+    // Aj v koši raz, hoci ho jeden zmazal pred presunom a druhý po ňom.
+    const kos = new Map([dospeli, vsetci].flatMap((c) => c?.kos.hodnota() ?? []).filter((z) => !zive.has(z.id)).map((z) => [z.id, z]))
+    this.#mapa = new Map([...kos, ...zive])
     this.#vsetky.nastav([...zive.values()])
-    this.#kos.nastav(kos)
+    this.#kos.nastav([...kos.values()])
     for (const [id, h] of this.#jednotlive) h.nastav(this.#mapa.get(id))
   }
 

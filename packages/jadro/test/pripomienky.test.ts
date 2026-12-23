@@ -293,6 +293,20 @@ describe('práva a priestory', () => {
     await pockaj(rodinny(b).pripomienky.uprav(id, { nazov: 'darček pre mamu' }))
     await zosynchronizovane(a, b, c)
     expect(await nazvy(rodinny(a))).toEqual(['darček pre mamu'])
+    // Jeden ju zmaže k dospelým presunutú, druhý ešte v pôvodnom okruhu: v koši je raz a dá sa vrátiť.
+    await pockaj(rodinny(a).pripomienky.presun(id, { priestor, okruh: 'vsetci' }))
+    await zosynchronizovane(a, b, c)
+    await naraz(a, b, async () => {
+      await rodinny(a).pripomienky.presun(id, { priestor, okruh: 'dospeli' })
+      await rodinny(a).pripomienky.zmaz(id)
+      await predbehni(rodinny(b), 'pripomienky', id)
+      await rodinny(b).pripomienky.uprav(id, { nazov: 'darček pre mamu' })
+      await rodinny(b).pripomienky.zmaz(id)
+    })
+    expect(await nazvy(rodinny(a), 'kos')).toEqual(['darček pre mamu'])
+    await pockaj(rodinny(a).pripomienky.obnov(id))
+    await zosynchronizovane(a, b, c)
+    expect(await nazvy(rodinny(b))).toEqual(['darček pre mamu'])
     // Presunutá do môjho priestoru z rodiny naozaj odíde.
     await pockaj(rodinny(b).pripomienky.presun(id, { priestor: sukromny(b).kontext.id }))
     await zosynchronizovane(a, b, c)
