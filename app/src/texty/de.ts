@@ -58,7 +58,7 @@ export const de: Texty = {
   start: {
     nadpis: 'Deine Notizen gehören nur dir',
     text: 'Sie werden schon auf deinem Gerät verschlüsselt. Lesen kannst sie nur du und wem du sie zeigst. Sonst niemand, auch nicht, wer die App betreibt.',
-    kod: 'Wenn du alle Geräte verlierst, bringt dir der Rettungscode deine Notizen zurück. Ohne Gerät und ohne Code kommt niemand mehr an deine privaten Notizen. Du kannst den Code gleich oder später sichern.',
+    kod: 'Wenn dein Handy verloren oder kaputt geht, bringt dir ein anderes Gerät von dir oder der Rettungscode die Notizen zurück. Ohne beides kommt niemand mehr an deine privaten Notizen. Du kannst den Code gleich oder später sichern.',
     zacat: 'Losschreiben',
     uzMam: 'Ich nutze Poznámkovník schon',
     pripravujeSa: 'Wird vorbereitet…',
@@ -413,7 +413,7 @@ export const de: Texty = {
     kodSubor: 'poznamkovnik-rettungscode.txt',
     kodDokument: (kod, datum) =>
       `Poznámkovník – Rettungscode\n\n${kod}\n\nMit diesem Code kommst du an deine Notizen, wenn du alle Geräte verlierst.\nÖffne Poznámkovník, wähle „Ich nutze Poznámkovník schon“ und dann „Ich habe einen Rettungscode“.\nWer diesen Code hat, kommt an deine Notizen. Schick ihn niemandem.\n\nErstellt: ${datum}\n`,
-    pripomienka: 'Sichere deinen Rettungscode. Er bringt dir die Notizen zurück, wenn du alle Geräte verlierst.',
+    pripomienka: 'Sichere deinen Rettungscode. Er bringt dir die Notizen zurück, wenn dein Handy verloren oder kaputt geht.',
   },
 
   sync: {

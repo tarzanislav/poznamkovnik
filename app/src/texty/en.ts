@@ -58,7 +58,7 @@ export const en: Texty = {
   start: {
     nadpis: 'Your notes are yours alone',
     text: 'They’re encrypted right on your device. Only you can read them, and the people you show them to. Nobody else can, not even whoever runs the app.',
-    kod: 'If you lose all your devices, your recovery code brings your notes back. Without a device and without the code, nobody can ever get to your private notes again. You can save the code now or later.',
+    kod: 'If your phone gets lost or breaks, another device of yours or your recovery code brings your notes back. Without either of them, nobody can ever get to your private notes again. You can save the code now or later.',
     zacat: 'Start writing',
     uzMam: 'I already use Poznámkovník',
     pripravujeSa: 'Getting ready…',
@@ -413,7 +413,7 @@ export const en: Texty = {
     kodSubor: 'poznamkovnik-recovery-code.txt',
     kodDokument: (kod, datum) =>
       `Poznámkovník – recovery code\n\n${kod}\n\nThis code gets you back to your notes if you lose all your devices.\nOpen Poznámkovník, choose “I already use Poznámkovník” and then “I have a recovery code”.\nAnyone who has this code can get to your notes. Don’t send it to anybody.\n\nCreated ${datum}\n`,
-    pripomienka: 'Put your recovery code away safely. It brings your notes back if you lose all your devices.',
+    pripomienka: 'Put your recovery code away safely. It brings your notes back if your phone gets lost or breaks.',
   },
 
   sync: {
@@ -495,9 +495,9 @@ export const en: Texty = {
     jazyk: 'Language',
     naPlochu: 'Add to Home Screen',
     naPlochuText: 'It opens faster, full screen and without internet too.',
-    naPlochuIphone: ['Tap Share (a square with an arrow pointing up). If you can’t see it, tap the three dots first.', 'Choose Add to Home Screen.', 'Confirm with Add.'],
+    naPlochuIphone: ['Tap “Share” (a square with an arrow pointing up). If you can’t see it, tap the three dots first.', 'Choose “Add to Home Screen”.', 'Confirm with “Add”.'],
     naPlochuPrazdna: 'The app on your Home Screen starts empty, because iPhone gives it its own place. To bring your notes over, open “Recovery code” here and copy it. Then, in the app on your Home Screen, choose “I already use Poznámkovník” and “I have a recovery code”.',
-    naPlochuAndroid: ['Open the browser menu (three dots).', 'Choose Add to Home screen or Install app.', 'Confirm.'],
+    naPlochuAndroid: ['Open the browser menu (three dots).', 'Choose “Add to Home screen” or “Install app”.', 'Confirm.'],
     data: 'My notes',
     export: 'Download all notes',
     exportText: 'You’ll get a file with all your notes and lists. It isn’t encrypted, so keep it somewhere safe.',

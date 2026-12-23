@@ -56,7 +56,7 @@ export const cs: Texty = {
   start: {
     nadpis: 'Tvoje poznámky jsou jen tvoje',
     text: 'Zašifrují se už v zařízení. Přečteš si je ty a lidé, kterým je ukážeš. Nikdo jiný, ani ten, kdo aplikaci provozuje.',
-    kod: 'Když přijdeš o všechna zařízení, poznámky ti vrátí záchranný kód. Bez zařízení i bez kódu se k soukromým poznámkám už nedostane nikdo. Kód si můžeš uložit hned, nebo později.',
+    kod: 'Když se ti telefon ztratí nebo rozbije, poznámky ti vrátí jiné tvoje zařízení nebo záchranný kód. Bez obojího se k soukromým poznámkám už nedostane nikdo. Kód si můžeš uložit hned, nebo později.',
     zacat: 'Začít psát',
     uzMam: 'Už Poznámkovník používám',
     pripravujeSa: 'Připravuje se…',
@@ -411,7 +411,7 @@ export const cs: Texty = {
     kodSubor: 'poznamkovnik-zachranny-kod.txt',
     kodDokument: (kod, datum) =>
       `Poznámkovník – záchranný kód\n\n${kod}\n\nTímto kódem se dostaneš ke svým poznámkám, když přijdeš o všechna zařízení.\nOtevři Poznámkovník, zvol „Už Poznámkovník používám“ a potom „Mám záchranný kód“.\nKdo má tento kód, dostane se k tvým poznámkám. Nikomu ho neposílej.\n\nVytvořeno ${datum}\n`,
-    pripomienka: 'Odlož si záchranný kód. Vrátí ti poznámky, když přijdeš o všechna zařízení.',
+    pripomienka: 'Odlož si záchranný kód. Vrátí ti poznámky, když se telefon ztratí nebo rozbije.',
   },
 
   sync: {
@@ -493,9 +493,9 @@ export const cs: Texty = {
     jazyk: 'Jazyk',
     naPlochu: 'Přidat na plochu',
     naPlochuText: 'Otevře se rychleji, na celou obrazovku a i bez internetu.',
-    naPlochuIphone: ['Klepni na Sdílet (čtverec se šipkou nahoru). Když ho nevidíš, nejdřív klepni na tři tečky.', 'Vyber Přidat na plochu.', 'Potvrď Přidat.'],
+    naPlochuIphone: ['Klepni na „Sdílet“ (čtverec se šipkou nahoru). Když ho nevidíš, nejdřív klepni na tři tečky.', 'Vyber „Přidat na plochu“.', 'Potvrď „Přidat“.'],
     naPlochuPrazdna: 'Aplikace na ploše začne prázdná, protože jí iPhone dá vlastní místo. Poznámky odtud do ní dostaneš takhle: otevři si tady „Záchranný kód“ a zkopíruj ho, v aplikaci na ploše pak vyber „Už Poznámkovník používám“ a „Mám záchranný kód“.',
-    naPlochuAndroid: ['Otevři nabídku prohlížeče (tři tečky).', 'Vyber Přidat na plochu nebo Nainstalovat aplikaci.', 'Potvrď.'],
+    naPlochuAndroid: ['Otevři nabídku prohlížeče (tři tečky).', 'Vyber „Přidat na plochu“ nebo „Nainstalovat aplikaci“.', 'Potvrď.'],
     data: 'Moje poznámky',
     export: 'Stáhnout všechny poznámky',
     exportText: 'Dostaneš soubor se všemi poznámkami a seznamy. Není zašifrovaný, proto si ho ulož na bezpečné místo.',
