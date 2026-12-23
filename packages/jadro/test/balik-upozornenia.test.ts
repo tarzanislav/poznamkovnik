@@ -4,6 +4,8 @@
 import { DLZKA_BALIKA_UPOZORNENIA, naB64, textNaBajty, zB64 } from '@poznamkovnik/protokol'
 import { describe, expect, test } from 'vitest'
 import { novyKlucListkov, podpisovacListkov, zasifrujUpozornenie } from '../src/pripomienky/balik'
+import { obsahBalika } from '../src/pripomienky/obsah'
+import type { TextyUpozorneni, Upozornenie } from '../src/rozhranie'
 import { novyOdber, overListok } from './pomocky/prehliadac'
 
 const P256 = { name: 'ECDH', namedCurve: 'P-256' } as const
@@ -39,6 +41,20 @@ describe('balík upozornenia', () => {
     // Bez tajomstva odberu (server, služba) balík nevznikne a iný prehliadač ho neotvorí.
     await expect(p.otvor(await zasifrujUpozornenie({ p256dh: p.p256dh, auth: new Uint8Array(16) }, textNaBajty('podvrh')))).rejects.toThrow()
     await expect((await novyOdber()).otvor(baliky[0]!)).rejects.toThrow()
+  })
+
+  test('K13 (časť) dlhý názov sa skráti tak, aby sa balík zmestil, a nikdy sa nerozbije', () => {
+    const odber = { povod: 'https://aplikacia.example', jazyk: 'ru', pasmo: 'Europe/Bratislava' }
+    for (const znak of ['a', 'ж', '\u20ac', '👩‍👧', '"', '\\', '\u0001']) {
+      const u = { kluc: `${'0'.repeat(36)}|2027-01-20T07:00|0`, druh: 'pripomienka', kedy: 0, uroven: 1, kluce: [], polozky: [{ zaznam: { id: '0'.repeat(36) } }] } as unknown as Upozornenie
+      const texty = { upozornenie: () => ({ nadpis: znak.repeat(200), text: znak.repeat(300) }), vyzva: { nadpis: '', text: '' }, zmeskane: 'Пропущено' } satisfies TextyUpozorneni
+      const bajty = obsahBalika({ id: '0'.repeat(16), kedy: 0, u }, odber, false, texty)
+      expect(bajty.length, znak).toBeLessThan(1024)
+      const { title, navigate } = (JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bajty)) as { notification: { title: string; navigate: string } }).notification
+      expect(title.length, znak).toBeGreaterThan(20)
+      expect(title.endsWith('…')).toBe(true)
+      expect(navigate).toBe(`https://aplikacia.example/#/pripomienky/${'0'.repeat(36)}`)
+    }
   })
 
   test('K13 lístok podpísaný dopredu platí v čase upozornenia a patrí jednej službe', async () => {

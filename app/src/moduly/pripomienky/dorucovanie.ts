@@ -5,6 +5,7 @@
 
 import type { Jadro } from '@poznamkovnik/jadro'
 import { chod, rozober } from '../../lib/cesta.svelte'
+import { jeOkno } from '../../lib/pokoj'
 import { txt, vzhlad } from '../../lib/vzhlad.svelte'
 import { platforma } from '../../platforma'
 import { type Jazyk, JAZYKY } from '../../texty/jazyky'
@@ -38,10 +39,13 @@ export function pripojDorucovanie(jadro: Jadro): () => void {
     webPush.pocuvaj({
       ukazane: () => void ohlasUkazane(jadro),
       otvor: (kam) => {
-        // Výzva „Otvor Poznámkovník“ nikam nevedie, stačí, že je okno vpredu.
-        if (!kam) return
         const { modul, casti } = rozober(kam)
-        chod(modul, ...casti)
+        const prejdi = () => {
+          if (jeOkno()) setTimeout(prejdi, 500)
+          else chod(modul, ...casti)
+        }
+        // Výzva „Otvor Poznámkovník“ nikam nevedie, stačí, že je aplikácia vpredu.
+        if (modul) prejdi()
       },
     }),
     dorucovanie.stav.subscribe((s) => {

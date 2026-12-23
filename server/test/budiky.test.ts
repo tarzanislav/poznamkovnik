@@ -219,6 +219,16 @@ describe('budíky', () => {
       await server.posunHodiny(60_000 * (i + 1))
     }
     expect(await chybaNaBudiky(s, sprava(o.zmena([Date.now() + 2 * HODINA])))).toBe('budiky:preplnene')
+
+    // A naopak: čo stáli budíky, z toho istého podielu ubudne.
+    await server.posunHodiny(0)
+    const u = await novyUcet()
+    u.s.posli(sprava(u.o.zmena([Date.now() + 2 * HODINA])))
+    await u.s.daj(0)
+    await server.sql(u.p, "UPDATE meta SET v = json_set(v, '$.riadkov', 1000) WHERE k = 'budiky'")
+    await server.prerus(u.p)
+    const { s: znova } = await prihlas(server.url, u.z, u.p)
+    expect(await chybaNaBudiky(znova, sprava(u.o.zmena([Date.now() + 3 * HODINA])))).toBe('budiky:preplnene')
   }, 30_000)
 
   it('V25 výpadok služby: ešte o minútu a o päť, potom dosť; iný budík tým nemešká', async () => {
@@ -250,9 +260,10 @@ describe('budíky', () => {
   it('V25 presmerovanie sa nenasleduje a nezmysel od služby nič nezruší', async () => {
     const { s, o, p } = await novyUcet()
     const cas = Date.now()
-    s.posli(sprava(o.zmena([cas - 1])))
+    s.posli(sprava(o.zmena([cas + HODINA])))
     sluzba.odpovedaj(() => 307)
     await s.daj(0)
+    await server.posunHodiny(HODINA + 1)
     await server.budik(p)
     expect(presne(o.adresa)).toHaveLength(1)
     expect(sluzba.prijate.some((x) => x.adresa === '')).toBe(false)
@@ -261,13 +272,15 @@ describe('budíky', () => {
 
   it('V25 404 a 410: odber aj zoznam zmiznú, zariadenie sa to dozvie a s tou istou adresou sa nevráti', async () => {
     for (const stav of [404, 410, 403]) {
+      await server.posunHodiny(0)
       const { ucet, z, s, o, p } = await novyUcet()
       const druhe = new Odber(ucet.zariadenie())
       await (await prihlas(server.url, druhe.z, p)).s.zavri()
       const cas = Date.now()
-      s.posli(sprava(o.zmena([cas - 1, cas + DEN]), druhe.zmena([cas + DEN])))
+      s.posli(sprava(o.zmena([cas + HODINA, cas + DEN]), druhe.zmena([cas + DEN])))
       sluzba.odpovedaj((a) => (a === o.adresa ? stav : 201))
       await s.daj(0)
+      await server.posunHodiny(HODINA + 1)
       await server.budik(p)
       expect(await mam(s)).toMatchObject({ zariadenia: [{ zariadenie: z.id, odtlacok: o.odtlacok, zruseny: true, budiky: [] }, { zruseny: false, budiky: [expect.any(String)] }] })
       expect(await ulozene(p)).not.toContain(o.adresa)
@@ -323,12 +336,16 @@ describe('budíky', () => {
     s.posli(sprava(o.zmena([Date.now() + HODINA + 2_000])))
     await s.daj(0)
     await server.posunHodiny(HODINA + 3 * MINUTA)
+    const doteraz = presne(o.adresa).length
     const budik = server.budik(p)
     await chvilu(300)
+    // Čo sa práve odovzdáva, ďalšie zvonenie neodovzdá druhý raz.
+    await server.budik(p)
     const od = Date.now()
     expect((await s.posliObalky(0, o.z.obalka(p))).vysledky).toHaveLength(1)
     expect(Date.now() - od).toBeLessThan(2_000)
     await budik
+    expect(presne(o.adresa)).toHaveLength(doteraz + 1)
   }, 30_000)
 
   it('V26 odpojené zariadenie, zmazaný účet, vypnuté doručovanie a 60 dní ticha po sebe nenechajú adresu', async () => {

@@ -54,12 +54,24 @@ def cakaj(podmienka, popis: str, cas: float = 30, krok: float = 0.25):
             raise AssertionError(f"Nedočkal som sa: {popis} (naposledy {posledna!r})")
         time.sleep(krok)
 
+# Odber upozornení namiesto služby prehliadača: Chrome by si ho pýtal od Googlu. Povolenie sa pamätá ako v prehliadači
+# a ráta sa, koľkokrát sa naň stránka opýtala.
+PUSH = """({ adresa, p256dh, auth }) => {
+  const u = localStorage, bajty = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)).buffer
+  const odber = { endpoint: adresa, getKey: (co) => bajty(co === 'auth' ? auth : p256dh), unsubscribe: async () => (u.removeItem('skuska-odber'), true) }
+  PushManager.prototype.getSubscription = async () => (u.getItem('skuska-odber') ? odber : null)
+  PushManager.prototype.subscribe = async () => (u.setItem('skuska-odber', '1'), odber)
+  Object.defineProperty(Notification, 'permission', { get: () => u.getItem('skuska-povolenie') ?? 'default' })
+  Notification.requestPermission = async () => (u.setItem('skuska-otazok', Number(u.getItem('skuska-otazok')) + 1), u.setItem('skuska-povolenie', 'granted'), 'granted')
+}"""
+
 OPIS_PRVE = "Napíš sem 6 čísel z druhého zariadenia"
 
 
 class Zariadenie:
-    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool = False):
+    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool = False, push: bool = False):
         self.pw, self.meno, self.telefon, self.hodiny = pw, meno, telefon, hodiny
+        self.odber = ovladaj("odber") if push else None
         self.profil = priecinok / f"profil-{meno}"
         self.kamera = priecinok / f"kamera-{meno}.y4m"
         self.stiahnute = priecinok / f"stiahnute-{meno}"
@@ -101,6 +113,9 @@ class Zariadenie:
         )
         self.ctx.set_default_timeout(20_000)
         self.ctx.grant_permissions(["clipboard-read", "clipboard-write", "camera"], origin=WEB)
+        if self.odber:
+            self.ctx.grant_permissions(["notifications"], origin=WEB)
+            self.ctx.add_init_script(f"({PUSH})({json.dumps(self.odber)})")
         if self.hodiny:
             self.ctx.clock.install()
         self.s = self.ctx.pages[0] if self.ctx.pages else self.ctx.new_page()
@@ -317,6 +332,47 @@ class Zariadenie:
     def ulohy(self) -> dict[str, list[str]]:
         """Nadpis skupiny → názvy v nej."""
         return dict(self.s.evaluate("[...document.querySelectorAll('.pripomienky section')].map((s) => [s.querySelector('h2').innerText.replaceAll('\\u00a0', ' '), [...s.querySelectorAll('.uloha .nazov')].map((n) => n.innerText.replaceAll('\\u00a0', ' '))])"))
+
+    # ───────── Upozornenia do zavretej aplikácie ─────────
+
+    def odloz(self) -> None:
+        """Zavrie okno aplikácie; prehliadač ostane, ako v telefóne vo vrecku."""
+        okno, self.s = self.s, self.ctx.new_page()
+        okno.close()
+
+    def vytiahni(self, cesta: str = "/") -> None:
+        self._sleduj(self.s)
+        self.s.goto(WEB + cesta)
+
+    def dostane(self, text: str) -> None:
+        """Prehliadač odovzdá pomocnému skriptu, čo prišlo od služby."""
+        cdp = self.ctx.new_cdp_session(self.s)
+        registracie: list[str] = []
+        cdp.on("ServiceWorker.workerRegistrationUpdated", lambda u: registracie.extend(r["registrationId"] for r in u["registrations"] if r["scopeURL"].startswith(WEB)))
+        cdp.send("ServiceWorker.enable")
+        for _ in range(50):
+            if registracie:
+                break
+            self.s.wait_for_timeout(100)
+        cdp.send("ServiceWorker.deliverPushMessage", {"origin": WEB, "registrationId": registracie[0], "data": text})
+        cdp.detach()
+
+    def skript(self, kod: str, udaj=None):
+        """Spustí kód v pomocnom skripte."""
+        return cakaj(lambda: [w for w in self.ctx.service_workers if w.url.startswith(WEB)], "pomocný skript", 20)[-1].evaluate(kod, udaj)
+
+    def upozornenia(self) -> list[dict]:
+        """Čo svieti medzi upozorneniami telefónu."""
+        return self.skript("async () => (await registration.getNotifications()).map(({ title, body, tag, silent, data }) => ({ title, body, tag, silent, data }))")
+
+    def dorucenie(self, nazov: str) -> str | None:
+        """Čo aplikácia tvrdí o upozornení na jednu vec: `pride`, `posiela_sa`, `server`, `nezapnute`…"""
+        self.uloha(nazov).locator(".otvor").click()
+        stav = self.s.get_by_role("dialog").locator("[data-dorucenie]")
+        stav.wait_for()
+        v = stav.get_attribute("data-dorucenie")
+        self.zavri_okno()
+        return v
 
     # ───────── Párovanie ─────────
 

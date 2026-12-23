@@ -26,7 +26,8 @@ registerHooks({
     }
   },
 })
-const { spustiSkusobnyServer } = await import('../server/test/skusobny.ts')
+const { spustiSkusobnyServer, spustiSkusobnuSluzbu } = await import('../server/test/skusobny.ts')
+const { novyOdber } = await import('../packages/jadro/test/pomocky/prehliadac.ts')
 
 // Iný prvý port dovolí skúšať vedľa bežiacej skúšobne (skusky/webkit.py).
 const WEB = Number(process.env.SKUSKY_PORT ?? 4873)
@@ -80,7 +81,10 @@ function podaj(poziadavka, odpoved, subor, h) {
 
 // ───────────── Server a sieť medzi ním a zariadeniami ─────────────
 
-const spusti = (nastavenia = {}) => spustiSkusobnyServer({ nastavenia: { POVODY_NAVYSE: `http://localhost:${WEB}`, ...nastavenia } })
+// Upozornenia idú miestnej náhrade služby prehliadača, nikdy skutočnej.
+const sluzba = await spustiSkusobnuSluzbu()
+const odbery = []
+const spusti = (nastavenia = {}) => spustiSkusobnyServer({ nastavenia: { POVODY_NAVYSE: `http://localhost:${WEB}`, SKUSOBNA_SLUZBA: sluzba.url, ...nastavenia } })
 let server = await spusti()
 
 /** Stav siete zariadenia: `ide`, `odpojena` (spojenie sa nenadviaže), `hlucha` (nadviaže sa, ale nič neprejde). */
@@ -142,6 +146,14 @@ const prikazy = {
     server = await spusti(nastavenia)
   },
   server: ({ co, udaje }) => server[co](...udaje),
+  odber: async () => {
+    const o = await novyOdber()
+    odbery.push(o)
+    return { adresa: o.adresa, p256dh: Buffer.from(o.p256dh).toString('base64'), auth: Buffer.from(o.auth).toString('base64') }
+  },
+  /** Čo služba dostala pre jeden odber; `text` je to, čo by prehliadač po rozšifrovaní odovzdal pomocnému skriptu. */
+  prijate: ({ adresa }) =>
+    Promise.all(sluzba.prijate.filter((p) => p.adresa === adresa).map(async ({ hlavicky, balik }) => ({ hlavicky, dlzka: balik.length, text: await odbery.find((o) => o.adresa === adresa).otvor(balik) }))),
 }
 const ovladanie = httpServer((poziadavka, odpoved) => {
   let telo = ''
@@ -159,6 +171,7 @@ console.log('pripravené')
 const koniec = async () => {
   for (const s of [web, prostrednik, ovladanie]) s.close()
   await server.zastav()
+  await sluzba.zavri()
   process.exit(0)
 }
 process.on('SIGTERM', koniec).on('SIGINT', koniec)

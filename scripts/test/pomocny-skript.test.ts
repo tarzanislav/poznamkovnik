@@ -398,6 +398,8 @@ describe('upozornenia do zavretej aplikácie', () => {
     await a.push(balik('k1', Date.now()))
     await a.ukon('notificationclick')
     expect(a.otvorene).toEqual([`${POVOD}/#/pripomienky/abc`])
+    // Kto ťukol, reagoval; ďalšie opakovanie tej istej pripomienky už netreba.
+    expect(await a.sprava('ukazane')).toEqual([{ kluc: 'k1', kedy: expect.any(Number), odozva: true }])
     const [skryte, vidno] = [a.noveOkno('hidden'), a.noveOkno()]
     await a.push(balik('k2', Date.now()))
     expect([skryte.spravy, vidno.spravy]).toEqual([['ukazane'], ['ukazane']])
