@@ -38,6 +38,7 @@ import type {
   ZmenaPolozky,
   Zoznam,
   Zoznamy,
+  Zrus,
 } from '../rozhranie'
 import { nahodneIdDokumentu } from '../sifrovanie/kluce'
 import { Hodnota } from '../sledovane'
@@ -397,8 +398,23 @@ export class ZoznamyJadra implements Zoznamy {
     })
   }
 
+  /** Zoznamy, s ktorými človek práve chodí po obchode, a koľko obrazoviek to hovorí. */
+  readonly #vObchode = new Map<Id, number>()
+  vObchode(zoznam: Id): Zrus {
+    this.#vObchode.set(zoznam, (this.#vObchode.get(zoznam) ?? 0) + 1)
+    let plati = true
+    return () => {
+      if (!plati) return
+      plati = false
+      const n = this.#vObchode.get(zoznam)! - 1
+      if (n > 0) this.#vObchode.set(zoznam, n)
+      else this.#vObchode.delete(zoznam)
+      this.k.odosli()
+    }
+  }
+
   odskrtni(zoznam: Id, polozka: Id, odskrtnute: boolean): Promise<void> {
-    return this.#zmenPolozku(zoznam, polozka, 'odskrtni', (m) => {
+    return this.#zmenPolozku(zoznam, polozka, this.#vObchode.has(zoznam) ? 'odskrtni_v_obchode' : 'odskrtni', (m) => {
       m.set('odskrtnute', odskrtnute)
       nastavPole(m, 'odskrtol', odskrtnute ? this.k.ja : undefined)
       nastavPole(m, 'odskrtnute_kedy', odskrtnute ? this.k.teraz() : undefined)

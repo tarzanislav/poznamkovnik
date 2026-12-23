@@ -17,6 +17,7 @@ import { odkazyJadra, type OdkazyVJadre } from './odkazy'
 import { pamatVDatabaze } from './odkazy/moje'
 import type { Prostredie } from './prostredie'
 import type {
+  Cerstvost,
   Clen,
   Id,
   IdClena,
@@ -42,6 +43,7 @@ import { nahodne } from './sifrovanie/primitiva'
 import { Retaz } from './sifrovanie/retaz'
 import { vyrokZablokuj, vyrokZmazPriestor } from './sifrovanie/vyroky'
 import { kluceZachrany, kodNaText, novyKod } from './sifrovanie/zachrana'
+import { trieda } from './siet/planovac'
 import { SynchronizaciaPriestoru } from './siet/priestor'
 import { Prijimac } from './siet/prijimac'
 import { Hodnota, odvodene } from './sledovane'
@@ -56,6 +58,8 @@ import type { Databaza, RiadokDokumentu, RiadokPriestoru } from './ulozisko/data
 
 const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200
+/** Skrytá stránka na počítači drží spojenie ešte chvíľu; telefón ho zavrie hneď (0006). */
+const ZAVRI_PO = 300_000
 const HODINA = 3_600_000
 const OVER_ZALOHU_PO = 7 * DEN
 
@@ -66,6 +70,7 @@ interface Zlozka {
   readonly prijimac: Prijimac
   readonly stav?: StavRodiny
   readonly clenovia?: ClenoviaRodiny
+  readonly cerstvost: Hodnota<Cerstvost>
 }
 
 export interface VstupJadra {
@@ -120,8 +125,9 @@ export class JadroImpl implements Jadro {
     this.spravca = new SpravcaDokumentov(v.db, {
       zmena: (d) => this.#zmena(d),
       riadok: (r) => this.#riadok(r),
-      spinavy: (r, zEditora) => {
-        this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, zEditora)
+      spinavy: (r, ucely) => {
+        const triedy = [...ucely].map((ucel) => trieda(r.druh, ucel))
+        this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, triedy.includes('hned') ? 'hned' : triedy.includes('nakup') ? 'nakup' : 'pokojne')
         this.#prepocitajStav()
       },
     })
@@ -282,6 +288,7 @@ export class JadroImpl implements Jadro {
       vidim: (okruh) => (druh === 'sukromny' ? okruh === 0 : pravo(okruh)),
       smiemPisat: (okruh) => (druh === 'sukromny' ? okruh === 0 : !odobraty() && pravo(okruh) && stav()?.okruh(okruh) !== undefined),
       presunPrilohy: (dok, cielPriestor, cielDok) => this.prilohy.presunDo(id, dok, cielPriestor, cielDok),
+      odosli: () => this.#zlozky.get(id)?.sync.hned(),
       vratZMiestnehoKosa: async (dok) => {
         const z = this.#zlozky.get(id)
         if (z === undefined) throw new Chyba('nenajdene')
@@ -304,10 +311,8 @@ export class JadroImpl implements Jadro {
     const { id } = kontext
     const priestor: PriestorJadra = new PriestorJadra(kontext, this.#info(kontext, stav, clenovia?.nazov() ?? ''), (p) => this.#najdiPriestor(p), {
       pocet: (_, dok) => prijimac.cakajuce(dok),
-      pouzi: async (_, dok) => {
-        await prijimac.skusOdlozene('pisanie', { dok })
-        sync.hned(dok)
-      },
+      // Prestávka v písaní pustí do editora cudzie zmeny; moje kvôli nej neodchádzajú (0006).
+      pouzi: (_, dok) => prijimac.skusOdlozene('pisanie', { dok }),
     })
     const prijimac: Prijimac = new Prijimac({
       priestor: id,
@@ -345,6 +350,7 @@ export class JadroImpl implements Jadro {
         osvedcenie: this.#z.osvedcenie,
         teraz: this.teraz,
         smieSpojenie: () => this.#smieSpojenie(id),
+        spojenieDoslo: () => this.#spojenieDoslo(id),
         odlozSpojenia: (cas) => this.#odlozSpojenia(cas),
         zmenaStavu: () => {
           this.#prepocitajStav()
@@ -364,7 +370,7 @@ export class JadroImpl implements Jadro {
       stav,
     )
     if (vyhodene.length > 0) await sync.kluceZmenene(vyhodene)
-    const zlozka: Zlozka = { priestor, sync, prijimac, ...(stav === undefined ? {} : { stav }), ...(clenovia === undefined ? {} : { clenovia }) }
+    const zlozka: Zlozka = { priestor, sync, prijimac, cerstvost: new Hodnota<Cerstvost>({ aktualne: false, caka: [], ...(riadok.docitaneK === undefined ? {} : { k: riadok.docitaneK }) }, true), ...(stav === undefined ? {} : { stav }), ...(clenovia === undefined ? {} : { clenovia }) }
     this.#zlozky.set(id, zlozka)
     this.priestory.nastav([...this.#zlozky.values()].map((x) => x.priestor))
     return zlozka
@@ -917,10 +923,41 @@ export class JadroImpl implements Jadro {
     return {
       stav: this.#stavSync,
       teraz: () => {
+        clearTimeout(this.#uspatie)
+        this.#uspatie = undefined
         for (const x of this.#zlozky.values()) x.sync.teraz()
         this.odkazy.teraz()
       },
-      predPozadim: async () => {
+      odosli: () => {
+        for (const x of this.#zlozky.values()) x.sync.hned()
+      },
+      cerstvost: (priestor) => {
+        const z = this.#zlozky.get(priestor)
+        if (z === undefined) throw new Chyba('nenajdene')
+        return z.cerstvost
+      },
+      dotiahni: async (priestor, najviac = 2000) => {
+        const z = this.#zlozky.get(priestor)
+        if (z === undefined) throw new Chyba('nenajdene')
+        z.sync.teraz()
+        this.#prepocitajCerstvost(z)
+        const { cerstvost } = z
+        if (cerstvost.nahliadni().aktualne) return true
+        return new Promise((s) => {
+          let zrus = (): void => {}
+          const koniec = (v: boolean): void => {
+            clearTimeout(casovac)
+            zrus()
+            s(v)
+          }
+          const casovac = setTimeout(() => koniec(false), najviac)
+          zrus = cerstvost.subscribe((c) => void (c.aktualne && queueMicrotask(() => koniec(true))))
+        })
+      },
+      predPozadim: async (moznosti) => {
+        const zavriPo = moznosti?.zavriPo ?? (this.#v.p.platforma === 'web' || this.#v.p.platforma === 'windows' ? ZAVRI_PO : 0)
+        for (const x of this.#zlozky.values()) x.sync.odisielDoPozadia()
+
         // Aj keď sa niečo nepodarilo uložiť, zvyšok má odísť; chyba sa vráti až na konci.
         const ulozene = this.spravca.ulozVsetko()
         await ulozene.catch(() => {})
@@ -929,6 +966,11 @@ export class JadroImpl implements Jadro {
           return x.sync.pokoj()
         })
         await Promise.race([Promise.all(vsetky), new Promise((s) => setTimeout(s, 3000))])
+        // Návrat (`teraz`) uspatie zruší; druhé volanie ho len posunie.
+        clearTimeout(this.#uspatie)
+        this.#uspatie = setTimeout(() => {
+          for (const x of this.#zlozky.values()) x.sync.uspi()
+        }, zavriPo)
         await ulozene
       },
       udalosti: (prijemca) => {
@@ -966,8 +1008,20 @@ export class JadroImpl implements Jadro {
     }
   }
 
+  #uspatie: ReturnType<typeof setTimeout> | undefined
+
+  #prepocitajCerstvost(z: Zlozka): void {
+    const { aktualne, k } = z.sync.cerstvost
+    const caka: string[] = []
+    for (const r of this.spravca.riadky.get(z.priestor.kontext.id)?.values() ?? []) if (r.spinavy || r.overNahrobok || r.hned_caka) caka.push(r.dok)
+    // Kým je stav aktuálny, čas by sa menil stále; ukazuje sa až vtedy, keď aktuálny nie je.
+    const nova: Cerstvost = { aktualne, ...(aktualne || k === undefined ? {} : { k }), caka }
+    if (JSON.stringify(nova) !== JSON.stringify(z.cerstvost.nahliadni())) z.cerstvost.nastav(nova)
+  }
+
   #prepocitajStav(): void {
     this.#naplanuj('stav', () => {
+      for (const z of this.#zlozky.values()) this.#prepocitajCerstvost(z)
       const novy = this.#vypocitajStav()
       if (JSON.stringify(novy) !== JSON.stringify(this.#stavSync.nahliadni())) this.#stavSync.nastav(novy)
     })
@@ -981,11 +1035,15 @@ export class JadroImpl implements Jadro {
     const zaHodinu = casy.filter((c) => c > cas - HODINA)
     if (casy.length >= SPOJENI_ZA_DEN) return casy[0]! + DEN
     if (zaHodinu.length >= SPOJENI_ZA_HODINU) return zaHodinu[0]! + HODINA
-    this.#spojenia.set(id, [...casy, cas])
+    return undefined
+  }
+
+  #spojenieDoslo(id: IdHex): void {
+    const cas = this.teraz()
+    this.#spojenia.set(id, [...(this.#spojenia.get(id) ?? []).filter((c) => c > cas - DEN && c <= cas), cas])
     // Počítadlo prežije reštart; zlyhanie zápisu spojeniu nebráni.
     const ulozit = [...this.#spojenia]
     void this.#db.zapis(['miestne'], (t) => t.uloz('miestne', ulozit, 'spojenia')).catch(() => {})
-    return undefined
   }
 
   #odlozSpojenia(cas: number): void {

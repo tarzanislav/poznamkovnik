@@ -105,6 +105,8 @@ export interface RiadokPriestoru {
   readonly druh: 'sukromny' | 'rodina'
   generacia: IdHex | null
   readonly okruhy: Partial<Record<0 | 1, StavOkruhuMiestny>>
+  /** Kedy bol rad naposledy overene celý prečítaný (hodiny zariadenia). */
+  docitaneK?: number
   /** Overený výrok o zmazaní priestoru; synchronizácia je natrvalo zastavená. */
   zmazany?: number
 }

@@ -199,6 +199,7 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
         } finally {
           d.editorov--
           this.k.spravca.pusti(d)
+          this.k.odosli()
         }
       },
     }

@@ -199,7 +199,10 @@ export class Priestor extends DurableObject<Prostredie> {
     this.zavri(ws, ZATVORENIE.odchod)
     return this.vRade(() => {
       // Cudzie spojenia nesmú vedieť vynútiť zápis každú chvíľu.
-      if (clen) this.odlozCitanie(undefined, CITANI_PRI_ODCHODE)
+      if (clen) {
+        this.odlozCitanie(undefined, CITANI_PRI_ODCHODE)
+        this.ohlasPritomnych()
+      }
       return this.poslednyOdisiel()
     })
   }
@@ -407,6 +410,23 @@ export class Priestor extends DurableObject<Prostredie> {
       zariadenia: this.zariadeniaUctu(ja.clen),
       ...(rodina && ja.rola === 'hlavny' ? { chybaju_kluce: this.chybajuKluce() } : {}),
     })
+    this.ohlasPritomnych()
+  }
+
+  /**
+   * Klient podľa počtu pripojených volí, ako dlho zbierať zmeny (0006). Nič sa nečíta ani nezapisuje, objekt je
+   * pri prihlásení a odchode hore tak či tak a odoslané správy sa nepočítajú. Zariadenie, ktorému ostalo aj
+   * staré mŕtve spojenie, sa počíta raz.
+   */
+  private ohlasPritomnych(): void {
+    const spojenia = this.prihlasene()
+    const zariadenia = new Map(spojenia.map(([, s]) => [s.zariadenie, s.clen]))
+    for (const [ws, s] of spojenia) {
+      let moje = 0
+      let ini = 0
+      for (const [zariadenie, clen] of zariadenia) if (zariadenie !== s.zariadenie) clen === s.clen ? moje++ : ini++
+      posliSpravu(ws, { typ: 'pritomni', moje, ini })
+    }
   }
 
   /** Zapíše zariadenie najviac raz za deň; nové ohlási ostatným spojeniam účtu (0002 §4.1). */

@@ -170,6 +170,11 @@ export interface SpravyServera {
   kluce: { readonly okruh: CisloOkruhu; readonly epocha: number | null; readonly baliky: readonly Uint8Array[] }
   /** K účtu sa prvý raz pripojilo zariadenie; posiela sa ostatným spojeniam tej istej identity. */
   nove_zariadenie: { readonly zariadenie: IdHex }
+  /**
+   * Koľko ďalších zariadení je práve pripojených: moje a ostatných členov. Príde po prihlásení a pri každej
+   * zmene. Podľa nej klient volí, ako dlho zbierať zmeny; starší klient ju ako neznámu ignoruje (0006).
+   */
+  pritomni: { readonly moje: number; readonly ini: number }
   /** Riadiaca správa bola vykonaná. */
   hotovo: { readonly na: 'odovzdaj_okruh' | 'zablokuj' }
   chyba: {
@@ -295,6 +300,7 @@ const SERVER: Readonly<Record<TypSpravyServera, Popis>> = {
   nova_epocha: popis(71, objekt<SpravyServera['nova_epocha']>({ okruh, epocha: u32 })),
   kluce: popis(72, objekt<Hlavicka<SpravyServera['kluce']>>({ okruh, epocha: aleboNic(u32) }), 'baliky'),
   nove_zariadenie: popis(73, objekt<SpravyServera['nove_zariadenie']>({ zariadenie: id })),
+  pritomni: popis(75, objekt<SpravyServera['pritomni']>({ moje: u32, ini: u32 })),
   hotovo: popis(74, objekt<SpravyServera['hotovo']>({ na: jedno('odovzdaj_okruh', 'zablokuj') })),
   chyba: popis(127, objekt<SpravyServera['chyba']>({
     kod: jedno(

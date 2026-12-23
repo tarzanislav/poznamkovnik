@@ -283,7 +283,7 @@ describe('synchronizácia', () => {
     const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x' }))
     await zosynchronizovane(a, b)
     // Zmena, ktorú stihla vziať práve pripravovaná dávka: zberný čas ostal, ale poslať už netreba nič.
-    a.jadro.zlozkaSukromneho!.sync.spinavy(p.id, false)
+    a.jadro.zlozkaSukromneho!.sync.spinavy(p.id, 'hned')
     expect(a.jadro.zlozkaSukromneho!.sync.stav).toBe('synchronizuje')
     let kroky = 0
     const povodna = a.jadro.spravca.vyprazdni.bind(a.jadro.spravca)
