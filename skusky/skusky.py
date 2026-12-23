@@ -1360,7 +1360,8 @@ def skuska_j(s: Skuska) -> None:
     s.over(a.s.get_by_label("Názov", exact=True).input_value() == "Rozpísaná s novým názvom", "po prechode na novú verziu je tam celý text aj práve písaný názov")
     a.zavri_poznamku()
     a.chod("nastavenia")
-    s.over("Verzia 0.1.1" in a.text(), "beží nová verzia")
+    cakaj(lambda: "Verzia 0.1.1" in a.text(), "beží nová verzia")
+    s.ok("beží nová verzia")
     a.vsetko_odoslane() if a.s.get_by_label(re.compile("odoslané")).count() else None
     ovladaj("web", kam="/neexistuje")
     a.zatvor()

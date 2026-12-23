@@ -31,7 +31,7 @@
       >
     {/if}
     {#if t.podiel !== undefined}<i class="ciara" aria-hidden="true" style:width="{t.podiel * 100}%"></i>{/if}
-    <button class="zavri" aria-label={txt().spolocne.zavriet} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
+    <button class="zavri" aria-label={txt().spolocne.zavrietOznam} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
   </div>
 {/snippet}
 

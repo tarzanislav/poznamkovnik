@@ -15,6 +15,7 @@ export const de: Texty = {
     zrusit: 'Abbrechen',
     hotovo: 'Fertig',
     zavriet: 'Schließen',
+    zavrietOznam: 'Meldung schließen',
     spat: 'Zurück',
     vziatSpat: 'Rückgängig',
     dalej: 'Weiter',
