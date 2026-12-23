@@ -59,7 +59,7 @@ export const de: TextyPrehladu = {
     caka: 'Die Vorhersage ist noch nicht geladen. Sie braucht Internet.',
     zdroj: 'Wetter: Open-Meteo.com',
     druhy: {
-      jasno: 'klar', polojasno: 'heiter', zamracene: 'bedeckt', hmla: 'Nebel', mrholenie: 'Nieselregen', dazd: 'Regen', sneh: 'Schnee', prehanky: 'Schauer', burka: 'Gewitter',
+      jasno: 'klar', polojasno: 'heiter', zamracene: 'bedeckt', hmla: 'Nebel', mrholenie: 'Nieselregen', dazd: 'Regen', mrznuci: 'gefrierender Regen', sneh: 'Schnee', prehanky: 'Schauer', burka: 'Gewitter',
     },
   },
 

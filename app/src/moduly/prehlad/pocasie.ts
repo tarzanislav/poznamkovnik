@@ -40,6 +40,8 @@ export function druhPocasia(kod: number): Pocasie {
   if (kod <= 2) return 'polojasno'
   if (kod === 3) return 'zamracene'
   if (kod <= 48) return 'hmla'
+  // Na mrznúcom daždi sa ľudia šmýkajú, preto má vlastné slovo.
+  if (kod === 56 || kod === 57 || kod === 66 || kod === 67) return 'mrznuci'
   if (kod <= 57) return 'mrholenie'
   if (kod <= 67) return 'dazd'
   if (kod <= 77) return 'sneh'
@@ -49,9 +51,17 @@ export function druhPocasia(kod: number): Pocasie {
 }
 
 const IKONY: Readonly<Record<Pocasie, MenoIkony>> = {
-  jasno: 'slnko', polojasno: 'polojasno', zamracene: 'oblak', hmla: 'hmla', mrholenie: 'dazd', dazd: 'dazd', sneh: 'sneh', prehanky: 'dazd', burka: 'burka',
+  jasno: 'slnko', polojasno: 'polojasno', zamracene: 'oblak', hmla: 'hmla', mrholenie: 'dazd', dazd: 'dazd', mrznuci: 'sneh', sneh: 'sneh', prehanky: 'dazd', burka: 'burka',
 }
 export const ikonaPocasia = (kod: number, noc = false): MenoIkony => (noc && kod === 0 ? 'mesiac' : noc && kod <= 2 ? 'oblak' : IKONY[druhPocasia(kod)])
+
+/** Od ktorého kódu WMO platí ktorý obrázok (obrazky/pocasie-*.webp); „*“ sa vo dne a v noci líši. */
+const OBRAZKY: readonly (readonly [number, string])[] = [
+  [96, 'burka-s-krupobitim'], [95, 'burka'], [85, 'snehove-prehanky*'], [82, 'silne-prehanky'], [80, 'prehanky*'], [77, 'snehove-zrnka'],
+  [75, 'silne-snezenie'], [71, 'sneh'], [66, 'mrznuci-dazd'], [65, 'silny-dazd'], [61, 'dazd'], [56, 'mrznuce-mrholenie'], [51, 'mrholenie'],
+  [48, 'namraza-hmla'], [45, 'hmla'], [3, 'zamracene'], [2, 'polojasno*'], [1, 'takmer-jasno*'], [0, 'jasno*'],
+]
+export const obrazokPocasia = (kod: number, noc = false): string => (OBRAZKY.find(([od]) => kod >= od)?.[1] ?? 'zamracene').replace('*', noc ? '-noc' : '-den')
 
 const HODINA = 3_600_000
 const OBNOVA = 30 * 60_000

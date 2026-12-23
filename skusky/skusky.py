@@ -2896,7 +2896,16 @@ def skuska_z(s: Skuska) -> None:
     s.over("Open-Meteo.com" in text("Počasie") and "Cez deň 0°, v noci −6°" in text("Počasie") and "Zrážky 80 %" in text("Počasie") and "Lesná" in text("Počasie"), "počasie v zvolenej obci aj so zdrojom")
     s.over([re.search(r"latitude=([\d.]+)&longitude=([\d.]+)", u).groups() for u in volania if "forecast" in u] == [("48.97", "21.7")], "služba dostala len zaokrúhlené miesto obce, a raz")
     panel("Počasie").scroll_into_view_if_needed()
+    obrazky = "[...document.querySelectorAll('section[aria-label=\"Počasie\"] img')].filter((o) => o.complete && o.naturalWidth > 0).length"
+    cakaj(lambda: z.s.evaluate(obrazky) == 5, "obrázky počasia", 10)
     z.fot(str(s.priecinok / "z-pocasie.png"))
+    # Obrázky si zariadenie uloží, až keď ich naozaj ukázalo; potom sú tam aj bez internetu.
+    cakaj(lambda: z.s.evaluate("caches.keys().then(async (m) => (await Promise.all(m.map(async (k) => (await (await caches.open(k)).keys()).filter((r) => /pocasie-.*webp$/.test(r.url)).length))).reduce((a, b) => a + b, 0))") == 5, "uložených päť obrázkov, nie všetky", 10)
+    z.bez_siete()
+    z.obnov_stranku()
+    cakaj(lambda: z.s.evaluate(obrazky) == 5, "obrázky počasia bez internetu", 15)
+    z.so_sietou()
+    s.ok("počasie má obrázky aj bez internetu a stiahli sa len tie, ktoré treba")
     pokazene[0] = True
     z.ctx.clock.run_for(35 * MINUTA)
     cakaj(lambda: len([u for u in volania if "forecast" in u]) >= 2, "ďalší pokus po polhodine", 10)
