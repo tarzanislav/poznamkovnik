@@ -1667,6 +1667,7 @@ def skuska_p(s: Skuska) -> None:
     s.ok("po rýchlom odskoku a návrate zmeny od ostatných chodia ďalej")
 
     # Počítač zmizne s rozpísanou poznámkou (0008): telefón to povie pri obláčiku, nad zoznamom nič.
+    tel.tl("Hotovo").click()
     pc.chod("poznamky")
     pc.rychly_zapis("Rozpísané na počítači")
     pc.otvor_poznamku("Rozpísané na počítači")
