@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A9; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R47; V5 (vypnuté prílohy), V8, V13 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
 ## Ako testy bežia
@@ -184,6 +184,10 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R35 | **Kalendár (.ics):** jednorazová, celodenná a opakovaná vec, koniec opakovania, pásma, dlhý názov s diakritikou, text, ktorý sa tvári ako riadok kalendára. | Presný obsah súboru; riadky do 75 bajtov, nič sa nerozdelí. 23. 12. 2026 ten istý výstup prečítala knižnica `icalendar` 6.3.2 a `python-dateutil` z neho vypočítala rovnaké výskyty siedmich opakovaných vecí v piatich pásmach. | – | hotovy |
 | R36 | **Rýchlosť:** plán 500 pripomienok, dve tretiny opakovaných, každá s tromi predstihmi. | Pod 50 ms na stroji, kde bežia testy. Namerané 23. 12. 2026 v Chromiu so šesťnásobne spomaleným procesorom (približne slabý telefón): bežných 500 pripomienok 13 až 24 ms, tento najťažší prípad s 2 400 upozorneniami 49 až 55 ms. Prvý výpočet po otvorení aplikácie k tomu raz pridá asi 100 ms, kým si prehliadač pripraví pásma. Na skutočnom telefóne ešte nemerané. | – | hotovy |
 | R37 | **Zápis a čo zaznelo:** neexistujúci dátum, neznáme pravidlo, polia a stav z novšej verzie; ohlásené upozornenie, reštart, druhé zariadenie, 32 dní. | Neplatné sa neuloží; neznáme ostane a „Hotovo“ ho nepokazí; čo zaznelo, sa na tom istom zariadení nezopakuje, na inom áno a po mesiaci sa zabudne. | 0001 §6, §7 | hotovy |
+| R44 | **Plán do telefónu s Androidom:** pripomienky, termín, dve veci v tichých hodinách, lieky trikrát denne, 300 upozornení za mesiac, vec o 200 dní; to isté so skrytým textom. | Čas, text a kam otvoriť; najviac 150 upozornení na 30 dní; posledná je výzva otvoriť aplikáciu, len keď po pláne ešte niečo nasleduje. Pri skrytom texte v pláne názov nikde nie je. | U8 | hotovy |
+| R45 | **Odozva bez aplikácie:** 200 náhodných plánov, na jedno upozornenie človek reaguje v telefóne; ukázané upozornenie na vec, ktorá je vybavená, odložená, presunutá, zmazaná alebo pridelená inému. | Telefón zruší presne tie opakovania, ktoré by zrušilo jadro; neplatné upozornenie zhasne. | | hotovy |
+| R46 | **Povolenie a zmeny:** odmietnuté povolenie, povolené v nastaveniach telefónu, obmedzená práca na pozadí, vypnuté v aplikácii a reštart; vybavenie, vypnutý modul, zápis tesne pred zamknutím telefónu. | Pýta sa raz a len ťuknutím; stav pri veci je pravdivý; bez povolenia telefón nedostane nič; každá zmena vymení celý plán, nezmenený sa neposiela. | U1 | hotovy |
+| R47 | **Čo sa stalo so zavretou aplikáciou:** upozornenia zazneli, na jedno človek ťukol, tri odložil (jedno odloženie uplynulo, jednu vec medzitým vybavil počítač); potom sa aplikácia otvorí. Zmazanie účtu. | Nič nezaznie druhý raz; platné odloženie sa prenesie aj na počítač; po zmazaní v telefóne neostane plán ani upozornenie. | | hotovy |
 
 ## V – Server
 
