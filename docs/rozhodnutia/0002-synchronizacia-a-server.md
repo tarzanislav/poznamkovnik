@@ -182,9 +182,9 @@ Vo vlne 1 server snapshoty nemá. Hodnota 2 v poli `druh`, správy `snimka`, `da
 
 | Časť | Čo robí |
 | --- | --- |
-| Worker `poznamkovnik-sync` (adresa synchronizácie, 0004) | `/s/<priestor>` → `Priestor`; `/k/<id>` → `Schranka`; `/p/<priestor>/<id>` → prílohy. Väzby: `PRIESTOR`, `SCHRANKA`; voliteľne R2 pod menom **`SUBORY`** (nie `PRILOHY` – to je premenná prepínača). Chybnú požiadavku odmietne skôr, než sa dotkne objektu. |
+| Worker `poznamkovnik-sync` (adresa synchronizácie, 0004) | `/s/<priestor>` → `Priestor`; `/k/<id>` → `Schranka`; `/p/<priestor>/<id>` → prílohy; `/o/<úkon>` → odkazy autorovi (0005). Väzby: `PRIESTOR`, `SCHRANKA`; voliteľne R2 pod menom **`SUBORY`** (nie `PRILOHY` – to je premenná prepínača). Chybnú požiadavku odmietne skôr, než sa dotkne objektu. |
 | Durable Object `Priestor` | jeden na priestor: rady obálok, reťaz členstva, kľúče, náhrobky; spojenia cez Hibernation API |
-| Durable Object `Schranka` | jeden na párovanie alebo záchrannú zálohu (`/k/z:<id>`, HTTP `GET` a `PUT`); objekt s menom `brana` drží počítadlá |
+| Durable Object `Schranka` | jeden na párovanie alebo záchrannú zálohu (`/k/z:<id>`, HTTP `GET` a `PUT`); objekt s menom `brana` drží počítadlá, objekt `odkazy` odkazy autorovi (0005) |
 | R2 `poznamkovnik-prilohy` (`eu`) | zašifrované prílohy; **voliteľné** (§8.4); bucket sa zakladá ručne vopred |
 | Worker `poznamkovnik-app` (adresa webovej aplikácie) | len statické súbory aplikácie; na tomto pôvode nie je nič iné |
 | Worker `poznamkovnik` (stránka s odkazmi) | stránka s odkazmi a zásady súkromia; len statické súbory |
@@ -245,6 +245,7 @@ Strop: **300 účtov** (ľudí). Jednotka všetkých kvót je účet.
 | členovia rodiny | 12 | | `Priestor` |
 | živé účty | 300; rovnaký strop platí zvlášť pre rodiny (premenná `UCTY_MAX`). Ráta sa priestor, ktorý za posledných 90 dní ohlásil zápisy, a čerstvo založený dva dni. | Účet vzniká pri prvom spustení na každom zariadení, aj keď sa hneď potom spáruje s iným; 300 účtov je preto asi 100 až 150 ľudí. | `brana` |
 | nové priestory z jednej adresy | 20 za deň (IPv6 podľa predpony /64; premenná `PRIESTORY_ADRESA_MAX`) | Pôvodných 5 by zastavilo rodinu, ktorá si aplikáciu nastaví v jeden večer: štyria ľudia s telefónom a počítačom založia 8 účtov a rodinu. Adresa sa neukladá, len jej odtlačok so soľou, ktorá sa denne mení. | `brana` |
+| odkazy autorovi (0005) | 20 za deň z jednej adresy, 500 uložených, 5 MB, 2 000 zapísaných riadkov za deň | vlastný objekt a vlastný podiel; zmestí sa do rezervy nad `RIADKY_MAX` | objekt `odkazy` |
 | požiadavky z jednej adresy | približne 300 za minútu | nepresné, počíta sa v každom mieste zvlášť; chráni zapísané riadky, nie počet požiadaviek | väzba Rate Limiting vo Workeri, ak je v bezplatnom pláne; inak počítadlo v pamäti Workera |
 | **zapísané riadky za deň** | 80 000 zo 100 000 | po dosiahnutí server do polnoci UTC odmieta zmeny kódom `preplnene`; náhrobky a správa rodiny majú malú rezervu | `brana` + `Priestor` (nižšie) |
 

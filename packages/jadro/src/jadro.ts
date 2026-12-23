@@ -13,6 +13,8 @@ import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
 import { PriestorJadra } from './moduly/priestor'
 import { PrilohyJadra } from './moduly/prilohy'
 import { ZalohaJadra } from './moduly/zaloha'
+import { odkazyJadra, type OdkazyVJadre } from './odkazy'
+import { pamatVDatabaze } from './odkazy/moje'
 import type { Prostredie } from './prostredie'
 import type {
   Clen,
@@ -85,6 +87,7 @@ export class JadroImpl implements Jadro {
   readonly rodina: Rodina
   readonly nastavenia: Nastavenia
   readonly synchronizacia: Synchronizacia
+  readonly odkazy: OdkazyVJadre
   readonly priestory = new Hodnota<readonly PriestorJadra[]>([], true)
 
   readonly #v: VstupJadra
@@ -131,6 +134,7 @@ export class JadroImpl implements Jadro {
     this.rodina = this.#vytvorRodinu()
     this.nastavenia = this.#vytvorNastavenia()
     this.synchronizacia = this.#vytvorSynchronizaciu()
+    this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena })
   }
 
   static async otvor(v: VstupJadra): Promise<JadroImpl> {
@@ -854,6 +858,7 @@ export class JadroImpl implements Jadro {
 
   /** Zmaže zo zariadenia všetko. Len po overenom výroku o zablokovaní alebo na pokyn používateľa. */
   async #zmazZariadenie(u: UdalostJadra | undefined): Promise<void> {
+    this.odkazy.vypni()
     for (const x of this.#zlozky.values()) await x.sync.vypni()
     await this.spravca.vyprazdni().catch(() => {})
     for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.spravca.zabudni(r.priestor, r.dok)
@@ -907,6 +912,7 @@ export class JadroImpl implements Jadro {
       stav: this.#stavSync,
       teraz: () => {
         for (const x of this.#zlozky.values()) x.sync.teraz()
+        this.odkazy.teraz()
       },
       predPozadim: async () => {
         // Aj keď sa niečo nepodarilo uložiť, zvyšok má odísť; chyba sa vráti až na konci.
@@ -1005,6 +1011,7 @@ export class JadroImpl implements Jadro {
   async zatvor(): Promise<void> {
     if (this.#zatvorene) return
     if (typeof window !== 'undefined') window.removeEventListener('online', this.#online)
+    this.odkazy.vypni()
     try {
       await this.#v.parovanie.zrusVsetko()
       for (const x of this.#zlozky.values()) await x.sync.vypni()
@@ -1052,6 +1059,7 @@ export class JadroImpl implements Jadro {
   spusti(): this {
     this.#sietZapnuta = true
     this.zapniSiet()
+    this.odkazy.teraz()
     for (const [priestor, x] of this.#zlozky) if (x.sync.riadok.zmazany !== undefined) this.#udalost({ druh: 'priestor_zmazany', priestor })
     return this
   }

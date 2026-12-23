@@ -36,6 +36,7 @@ export const UCEL = {
   zmazPriestor: 'pn1-zmaz-priestor',
   priloha: 'pn1-priloha',
   zachranaPrepis: 'pn1-zachrana-prepis',
+  autor: 'pn1-autor',
 } as const
 
 /** Účely odtlačkov, z ktorých vzniká Id (prvých 16 bajtov SHA-256). */

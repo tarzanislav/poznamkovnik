@@ -332,6 +332,8 @@ button.riadok:active {
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr);
+  /* Inak by sa nadpis na dva riadky pri dlhom obsahu stlačil na svoju najmenšiu výšku. */
+  grid-auto-rows: max-content;
   align-content: start;
   gap: var(--m-5);
   min-width: 0;

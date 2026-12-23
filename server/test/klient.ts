@@ -16,7 +16,7 @@ export const sha = (x: Uint8Array): Bajty => b(createHash('sha256').update(x).di
 const id16 = (x: Uint8Array): string => naHex(sha(x).subarray(0, 16))
 export const nahodneId = (): string => naHex(b(randomBytes(16)))
 
-class Kluc {
+export class Kluc {
   readonly pk: Bajty
   private readonly tajny: KeyObject
   constructor() {
