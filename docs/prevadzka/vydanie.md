@@ -8,8 +8,9 @@
 ## Bežné vydanie
 
 1. Pomocník pripraví žiadosť s vyšším číslom verzie. **Vy ju zlúčite.**
-2. V **Actions** pri behu **Nasadenie** kliknite **Review deployments** → `release` → **Approve and deploy**. Najprv sa nasadí server, potom web.
-3. To isté pri behu **Android (ostré vydanie)**. Ak web ešte nie je hotový, beh naň počká.
+2. V **Actions** otvorte beh **Nasadenie** a prečítajte si súhrn. Prvá veta musí byť „Spôsob kontroly, zostavenia a nasadenia sa … nemení“; keď je tam „Pozor“, pokračujte časťou nižšie.
+3. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia. Najprv sa nasadí server, potom web. Beh nakoniec overí, že server podáva každý súbor presne tak, ako sa zostavil.
+4. To isté pri behu **Android (ostré vydanie)**, prostredie sa volá `release-android`. Ak web ešte nie je hotový, beh naň počká.
 
 | Kde | Kedy to človek dostane | Čo urobí |
 | --- | --- | --- |
@@ -18,14 +19,26 @@
 
 V Nastaveniach je „Skontrolovať novú verziu“ a „Čo je nové“.
 
+## Keď súhrn varuje
+
+Súhrn porovnáva nové vydanie s posledným, ktoré ste schválili a ktoré sa naozaj nasadilo. „Pozor“ znamená, že sa zmenilo aj niečo z toho, čo aplikáciu kontroluje, zostavuje alebo má pri sebe kľúče. Často je to v poriadku (nová knižnica, lepšia kontrola), ale musíte vedieť prečo.
+
+1. Prečítajte si zoznam a opýtajte sa pomocníka: „Prečo sa zmenil tento súbor a čo by sa stalo, keby som to neschválil?“ Odpoveď má sedieť s tým, čo ste od vydania čakali.
+2. Pri zmene v `.github`, `scripts`, `packages/nasadenie` alebo `src-tauri/nastroje` dajte znenie zmien (odkaz je v súhrne) prečítať ešte jednému pomocníkovi, ktorý na nich nepracoval.
+3. **„Neviem povedať“** je v poriadku len pri úplne prvom vydaní webu a pri úplne prvom vydaní pre Android.
+4. Keď odpoveď nesedí, kliknite **Review deployments** → **Reject**. Ľuďom sa nič nestane, ostávajú na doterajšej verzii.
+
+**Nezávislá kontrola.** Súhrn píše skript, ktorý je sám súčasťou repozitára; kto by sa dostal do `main`, vie zmeniť aj jeho. Preto si pri vydaní, ktoré má hlásiť „nemení sa“, občas otvorte históriu priečinkov [.github](https://github.com/tarzanislav/poznamkovnik/commits/main/.github) a [scripts](https://github.com/tarzanislav/poznamkovnik/commits/main/scripts). Najnovší dátum tam nesmie byť novší než vaše posledné schválené vydanie.
+
 ## Keď je vydanie zlé
 
 **Najprv ho zastavte, potom píšte pomocníkovi.** Poznámky sa týmto nikomu nezmažú.
 
 - **Web:** Cloudflare → **Workers & Pages** → `poznamkovnik-app` → **Deployments** → tri bodky pri predošlej verzii → **Rollback**. Kto novú verziu ešte nemá, ten ju nedostane; ostatní sa pri ďalšom otvorení vrátia na predošlú.
 - **Server:** to isté pri `poznamkovnik-sync`. Aplikácie zatiaľ píšu do zariadenia a všetko odošlú neskôr.
-- **Android:** na GitHube otvorte **Releases** → predošlé vydanie → ceruzka → zaškrtnite **Set as latest release** → **Update release**. Nová verzia sa prestane ponúkať. Kto ju už má, počká na opravu s vyšším číslom; nižšiu verziu telefón nepovolí. **Vydanie ani jeho súbory nemažte.**
+- **Android:** na GitHube otvorte **Releases** → predošlé vydanie → ceruzka → zaškrtnite **Set as latest release** → **Update release**. Nová verzia sa prestane ponúkať. Kto ju už má, počká na opravu s vyšším číslom; nižšiu verziu telefón nepovolí. **Vydanie ani jeho súbory nemažte.** Pri zapnutej nemennosti vydaní nie je overené, či GitHub túto zmenu dovolí. Keď voľba chýba alebo ju GitHub odmietne, napíšte pomocníkovi „treba hneď vydať opravu“: novšie číslo zlú verziu nahradí rovnako.
 - **Aplikácia sa niekomu nespustí:** ukáže sa mu „Skúsiť znova“ a na webe aj „Použiť predošlú verziu“. **Nesmie ju odinštalovať ani mazať jej údaje.**
+- **Aplikácia pre Android sa po aktualizácii nespustí vôbec** (hneď sa zavrie, neukáže sa ani „Skúsiť znova“): poznámky sú v telefóne ďalej. Vydajte opravu s vyšším číslom a pošlite človeku odkaz na jej súbor `Poznamkovnik-Android.apk`. Nainštaluje ju **cez starú**, telefón sa opýta „Aktualizovať?“. **Nič predtým neodinštaluje**, prišiel by o poznámky, ktoré sú len v telefóne. Kým oprava nie je, môže si otvoriť webovú verziu a pripojiť ju z iného svojho zariadenia alebo záchranným kódom.
 - **Staršia aplikácia by škodila serveru** (stane sa zriedka): pomocník zvýši `APLIKACIA_MIN`. Staršie verzie potom píšu len do zariadenia a ponúknu „Skontrolovať novú verziu“; po aktualizácii sa všetko odošle.
 
 Vyskúšané pred vydaním: `python3 skusky/skusky.py j j2 j3 j4 j5 j6 j7 j8 j9 j10` a `python3 skusky/webkit.py verzia`. Nevyskúšané naostro: samotné tlačidlá v Cloudflare a na GitHube, skutočný iPhone.

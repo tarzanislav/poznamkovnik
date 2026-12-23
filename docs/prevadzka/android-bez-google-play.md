@@ -115,16 +115,16 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 2. Heslo z generátora hesiel, uložené v správcovi hesiel.
 3. Dve kópie mimo počítača: šifrovaný USB kľúč a núdzová obálka s heslom oddelene od súboru.
 4. Obnovu vyskúšať: skript s voľbou `-Over` otvorí kópiu, skúsi ňou podpísať a ukáže odtlačok.
-5. Kópiu pre zostavovanie vloží vlastník do tajomstiev prostredia `release` na GitHube. Tajomstvo sa odtiaľ nedá prečítať späť, takže **nie je zálohou**.
+5. Kópiu pre zostavovanie vloží vlastník do tajomstiev prostredia `release-android` na GitHube, nie k nasadeniu webu. Tajomstvo sa odtiaľ nedá prečítať späť, takže **nie je zálohou**.
 6. Odtlačok SHA-256 (je verejný) zapíše pomocník do `src-tauri/podpis.json` a `docs/nemenne-hodnoty.md`, vlastník do konzoly Googlu.
 
 ## 7. Ostré vydanie v GitHub Actions
 
-`.github/workflows/android-vydanie.yml`. Spustí sa po zlúčení do `main`, ktoré zvýšilo číslo verzie, alebo ručne (**Run workflow**). Kým chýba odtlačok, prostredie `release`, adresy alebo kľúč, zrozumiteľne sa preskočí.
+`.github/workflows/android-vydanie.yml`. Spustí sa po zlúčení do `main`, ktoré zvýšilo číslo verzie, alebo ručne (**Run workflow**). Kým chýba odtlačok, prostredie `release-android`, adresy alebo kľúč, zrozumiteľne sa preskočí.
 
 1. `rozhodni` (bez tajomstiev): vyššia verzia než v každom doterajšom vydaní, odtlačok v `src-tauri/podpis.json`, chránené prostredie, skutočné adresy.
 2. `zostav` (bez tajomstiev): pravidlá, typy, testy a nepodpísaná ostrá APK s Id `app.poznamkovnik` a kontrolným súčtom.
-3. `vydaj` čaká v prostredí `release` na schválenie vlastníkom. Potom:
+3. `vydaj` čaká v prostredí `release-android` na schválenie vlastníkom. Potom:
    - porovná súčet a počká, kým web, a teda aj server, beží v tej istej verzii;
    - podpíše APK nástrojmi `zipalign` a `apksigner` zo sady Androidu. **Nespúšťa kód aplikácie ani neinštaluje závislosti.** Kľúč je len v dočasnom súbore jediného kroku, heslo v premennej prostredia;
    - skontroluje Id, povolenia, číslo verzie a či odtlačok podpisu sedí s `src-tauri/podpis.json`;
@@ -133,7 +133,8 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 - Číslo verzie pre Android je `major × 1 000 000 + minor × 1 000 + patch` z `package.json`. Nižšie alebo rovnaké číslo neprejde ani vtedy, keď sa schválenie oneskorí.
 - `vydaj` je jediná úloha v repozitári s právom na zápis. `scripts/kontrola-pravidiel.mjs` pozná jej presný text; každá zmena musí zmeniť aj odtlačok v kontrole.
 - Neskôr, s Windows: `verzia.json` musí v každom vydaní obsahovať časť `android` aj časť pre Windows, lebo aplikácie čítajú vždy len posledné vydanie.
-- Odporúčame zapnúť **Settings** → časť **Releases** → **Enable release immutability**: zverejnené súbory sa potom nedajú vymeniť ani zmazať.
+- **Nemennosť vydaní** (Settings → General → Releases → **Enable release immutability**) zapína vlastník v návode, časť E. Zverejnené súbory sa potom nedajú vymeniť ani pridať. Vydania samotné za schválením nie sú: kto smie do repozitára zapisovať, vie pridať **nové** vydanie. Nainštalovaná aplikácia cudzí podpis odmietne, ale človek pri prvej inštalácii nemá s čím porovnať.
+- **Odkaz na prvú inštaláciu** preto na stránke vedie na konkrétne schválené vydanie (`…/releases/download/v<verzia>/Poznamkovnik-Android.apk`), nikdy nie na „latest“. Adresa sa mení v žiadosti, ktorou sa nasadzuje stránka, teda až po schválení.
 - Vyskúšané: celý postup okrem skutočného zverejnenia. Podpis a kontrola ostrej APK bežia v `android.yml` nanečisto, zverejnenie proti náhrade GitHubu (`scripts/test/vydanie-android.test.mjs`). Prvé vydanie treba sledovať.
 
 ## 8. Čo má vlastník rozhodnúť

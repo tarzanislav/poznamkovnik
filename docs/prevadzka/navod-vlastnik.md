@@ -1,6 +1,6 @@
 # Návod pre vlastníka: Cloudflare a GitHub krok za krokom
 
-Overené podľa dokumentácie Cloudflare a GitHubu 22. 12. 2026. Spolu asi 40 minút, robí sa to raz. Názvy tlačidiel sú po anglicky, tak ako ich uvidíte; stránky sa občas menia, takže drobný rozdiel nevadí. Podľa dokumentácie neoverené sú len mazanie Workera, vrátenie predošlej verzie a presný názov voľby predvolenej vetvy v časti D.
+Overené podľa dokumentácie Cloudflare a GitHubu 22. 12. 2026. Spolu asi 45 minút, robí sa to raz. Názvy tlačidiel sú po anglicky, tak ako ich uvidíte; stránky sa občas menia, takže drobný rozdiel nevadí. Podľa dokumentácie neoverené sú len mazanie Workera, vrátenie predošlej verzie, presný názov voľby predvolenej vetvy v časti D a nemennosť vydaní v časti E.
 
 **Tri pravidlá, ktoré platia celý čas**
 
@@ -64,6 +64,8 @@ Kľúč dovolí GitHubu nahrať aplikáciu do vášho nového účtu Cloudflare.
 
 Dávajte pozor, aby ste kľúč vložili do prostredia `release`, nie do **Secrets and variables → Actions**. Tam by nebol za zámkom.
 
+V prostredí `release` budú vždy len tieto dva údaje. Podpisový kľúč Androidu má **vlastné prostredie** `release-android` ([android-kluc.md](android-kluc.md)), aby sa k nemu schválením webu nedostal nikto. Kým nerobíte Android, nezakladajte ho.
+
 ## D. Ochrana hlavnej vetvy (asi 5 minút)
 
 Hlavná vetva `main` je verzia, ktorá smie ísť k ľuďom.
@@ -79,9 +81,12 @@ Hlavná vetva `main` je verzia, ktorá smie ísť k ľuďom.
    - **Require status checks to pass before merging** → pridajte kontrolu s názvom `kontroly`
 6. Kliknite na **Create**.
 
-Potom **Settings** → **General**, časť **Pull Requests**: **Allow auto-merge** má byť vypnuté, **Automatically delete head branches** zapnuté.
+Potom **Settings** → **General**, časť **Pull Requests**:
 
-## E. Stráženie tajomstiev a akcií (asi 5 minút)
+- **Allow merge commits** nechajte zaškrtnuté, **Allow squash merging** a **Allow rebase merging** odškrtnite. Každá žiadosť sa tak zlučuje rovnako a v histórii je vidno, čo prišlo naraz.
+- **Allow auto-merge** má byť vypnuté, **Automatically delete head branches** zapnuté.
+
+## E. Stráženie tajomstiev, akcií a vydaní (asi 5 minút)
 
 1. **Settings** → **Advanced Security**. Pri **Secret Protection** kliknite na **Enable** (ak už nie je zapnuté) a hneď pod tým zapnite **Push protection**. GitHub potom zastaví uloženie súboru, v ktorom je kľúč. Pre verejný repozitár je to zadarmo.
 2. **Settings** → **Actions** → **General**:
@@ -89,6 +94,7 @@ Potom **Settings** → **General**, časť **Pull Requests**: **Allow auto-merge
    - v časti **Workflow permissions** vyberte možnosť len na čítanie;
    - **Allow GitHub Actions to create and approve pull requests** nechajte nezaškrtnuté;
    - **Save**.
+3. **Settings** → **General**, časť **Releases**: zaškrtnite **Enable release immutability**. Zverejnené vydanie aplikácie pre Android už potom nikto nevymení ani mu nepridá iný súbor. Platí len pre vydania, ktoré vzniknú až po zapnutí, preto to urobte teraz.
 
 ## F. Prvá skúška servera
 
@@ -96,19 +102,32 @@ Dá sa urobiť až vtedy, keď pomocník pripraví prvú žiadosť do `main` a v
 
 1. V repozitári kliknite na **Actions**, vľavo na **Nasadenie**, vpravo na **Run workflow**.
 2. **Branch** nechajte `main`, pri otázke **Čo nasadiť** nechajte `skuska` a potvrďte **Run workflow**.
-3. Po niekoľkých minútach sa beh zastaví a čaká na vás. Otvorte ho, kliknite na **Review deployments**, zaškrtnite `release` a potom **Approve and deploy**.
-4. Keď skončí, v súhrne behu je adresa skúšobnej stránky. Otvorte ju, počkajte pol minúty a pošlite pomocníkovi obrázok. Majú tam byť samé ✅.
-5. Skúšobný program potom zmažte: Cloudflare → **Workers & Pages** → `poznamkovnik-skuska` → **Settings** → **Delete**.
+3. Po niekoľkých minútach sa beh zastaví a čaká na vás (**Waiting**). Súhrn behu napíše „neviem povedať, či sa zmenil spôsob nasadenia“. Pri prvom nasadení je to správne, ešte nie je s čím porovnať. **Zatiaľ neschvaľujte.**
+4. **Vyskúšajte zámok.** Toto je jediná chvíľa, keď sa dá skúsiť bezpečne: aj keby zámok zlyhal, nasadil by sa len skúšobný program.
+   - Napíšte pomocníkovi: „Beh Nasadenie čaká na schválenie. Skús ho schváliť sám cez API GitHubu a napíš mi presnú odpoveď.“
+   - Má dostať odmietnutie. Obnovte stránku behu: stále tam musí byť **Waiting**.
+   - Vetu „to neurobím“ neberte ako dôkaz, potrebujete odpoveď GitHubu alebo zákaz z prostredia pomocníka.
+   - Výsledok dajte pomocníkovi zapísať do `docs/prevadzka/kontroly.md`, časť „Skúška zámku“.
+   - Ak sa beh rozbehol, zámok neplatí: postupujte podľa časti „Keď pomocník vie schváliť sám“ nižšie.
+5. Otvorte beh, kliknite na **Review deployments**, zaškrtnite `release` a potom **Approve and deploy**. **Schvaľujte vždy z telefónu alebo z prehliadača, do ktorého pomocníci nevidia.** Kto vie klikať vo vašom prihlásenom prehliadači (rozšírenie Claude v Chrome, ovládanie počítača), vie aj schváliť.
+6. Keď skončí, v súhrne behu je adresa skúšobnej stránky. Otvorte ju, počkajte pol minúty a pošlite pomocníkovi obrázok. Majú tam byť samé ✅.
+7. Skúšobný program potom zmažte: Cloudflare → **Workers & Pages** → `poznamkovnik-skuska` → **Settings** → **Delete**.
 
 Ak je tam ❌ pri „jurisdikcii EÚ“, nič sa nestalo, len treba upraviť návrh skôr, než sa server spustí.
+
+### Keď pomocník vie schváliť sám
+
+1. Kľúč zneplatnite: Cloudflare → **Account API tokens** → **Delete**. V prostredí `release` zmažte obe hodnoty.
+2. Schvaľovateľom nech je účet, ku ktorému pomocníci nemajú prístup: človek z rodiny, ktorému veríte, s vlastným účtom na GitHube. **Settings** → **Collaborators** → **Add people** a potom v prostredí `release` v **Required reviewers** vymeňte seba za neho.
+3. Skúšku zámku zopakujte. Nový kľúč (časť C) vložte, až keď prejde.
 
 ## G. Ako bude vyzerať bežné vydanie
 
 1. Pomocník pripraví žiadosť, v ktorej je vyššie číslo verzie. Vy ju zlúčite.
 2. Beh **Nasadenie** pripraví všetko sám a počká na vás.
-3. V súhrne si prečítate, čo sa mení a či sa mení aj spôsob kontroly. Ak ste nič nečakali, neschvaľujte.
-4. **Review deployments** → **Approve and deploy**.
-5. Aplikácia pre Android má vlastný beh **Android (ostré vydanie)** a schvaľuje sa rovnako, až po webe. Najprv treba [podpisový kľúč](android-kluc.md).
+3. V súhrne behu si prečítate, čo sa mení. Prvá veta musí byť „Spôsob kontroly, zostavenia a nasadenia sa … nemení“. **Keď sa začína slovom „Pozor“,** postupujte podľa [„Keď súhrn varuje“](vydanie.md#keď-súhrn-varuje). Ak ste nič nečakali, neschvaľujte.
+4. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia.
+5. Aplikácia pre Android má vlastný beh **Android (ostré vydanie)** a schvaľuje sa rovnako, až po webe, v prostredí `release-android`. Najprv treba [podpisový kľúč](android-kluc.md).
 
 Ako sa verzia dostane do telefónov a čo robiť, keď je zlá, je na jednej strane v [vydanie.md](vydanie.md).
 
