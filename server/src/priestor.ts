@@ -131,7 +131,7 @@ const CAKANIE_NA_AHOJ = 60_000
 const BUDIKY_UCTU = 'budiky'
 /** Služba, ktorá dovtedy neodpovie, sa berie ako nedostupná. */
 const CAKANIE_NA_SLUZBU = 10_000
-/** Kým objekt čaká na služby, budík je nastavený o toľko: keby medzitým skončil, doručí to po ňom. */
+/** Keď po odovzdávanom upozornení žiadne ďalšie nečaká, budík zazvoní o toľko: keby objekt medzitým skončil, doručí ho. */
 const POISTKA_DORUCENIA = 60_000
 /** Obsluha budíka po chybe. */
 const PO_CHYBE_BUDIKA = 900_000
@@ -959,9 +959,11 @@ export class Priestor extends DurableObject<Prostredie> {
     const b = bezStarych(ulozene, cas)
     if (b !== ulozene) this.ulozBudiky(b)
     const komu = splatne(b, cas).filter((d) => !this.dorucujem.has(d.id))
-    if (komu.length === 0) this.nastavDalsi(b)
-    else this.nastavBudik(cas + POISTKA_DORUCENIA)
     for (const d of komu) this.dorucujem.add(d.id)
+    // Ďalší budík skôr, než sa zavolá služba (U12): kým sa upozornenie neodpíše zo zoznamu, doručí ho aj ten nasledujúci.
+    const zvysok = poDoruceni(b, komu.map((d) => ({ ...d, vysledok: 'dorucene' })), cas)
+    if (komu.length > 0 && najblizsi(zvysok) === null) this.nastavBudik(cas + POISTKA_DORUCENIA)
+    this.nastavDalsi(zvysok)
     return komu
   }
 
@@ -1003,11 +1005,10 @@ export class Priestor extends DurableObject<Prostredie> {
     const po = poDoruceni(b, vysledky, teraz())
     this.ctx.storage.transactionSync(() => {
       this.zacniDen()
-      this.budik = undefined
-      this.nastavDalsi(po)
+      // Ďalší je už nastavený; skôr môže byť len opakovaný pokus.
+      this.nastavBudik(najblizsi(po))
       this.ulozBudiky(po)
     })
-    // Bez ďalšieho budíka ostáva poistka; keď zazvoní, nenájde nič.
     this.ohlasBudiky()
   }
 

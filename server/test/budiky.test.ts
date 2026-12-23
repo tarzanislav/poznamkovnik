@@ -301,7 +301,7 @@ describe('budíky', () => {
     expect(await ulozene(p2)).toContain(o2.adresa)
     sluzba.odpovedaj(() => 201)
     await server.posunHodiny(MINUTA)
-    expect(await server.budik(p2)).toBeGreaterThan(Date.now() + 30_000)
+    expect(Math.abs((await server.budik(p2))! - Date.now() - MINUTA)).toBeLessThan(10_000)
     expect(presne(o2.adresa)).toHaveLength(2)
   })
 
@@ -398,8 +398,9 @@ describe('budíky', () => {
       expect(await zmazane()).toEqual({ hotovo: 0 })
       expect((await server.stav()).precitane - precitane).toBeLessThan(40)
     }
-    // Po poslednom upozornení je budík nastavený na zmazanie.
+    // Po poslednom upozornení zazvoní raz poistka a potom až zmazanie.
     await server.uspi(p)
+    expect(await server.budik(p)).toBeLessThan(cas + 3 * DEN + 5 * MINUTA)
     const zmazat = (Math.floor((cas + 30 * DEN) / DEN) + 1) * DEN
     expect(await server.budik(p)).toBe(zmazat)
     await server.posunHodiny(31 * DEN + MINUTA)
@@ -417,7 +418,59 @@ describe('budíky', () => {
     await server.posunHodiny(31 * DEN + 2 * HODINA)
     await server.budik(u.p)
     expect(presne(u.o.adresa)).toHaveLength(1)
+    await server.budik(u.p)
     await server.uspi(u.p)
     expect(await server.budik(u.p)).toBe(kedyZmazat)
   })
+})
+
+describe('spotreba', () => {
+  it('E16 (server) riadky a požiadavky bežného a najhoršieho dňa jedného účtu', async () => {
+    /** Riadky podľa účtovania priestoru (aj `setAlarm`) a zvonenia budíka. */
+    const den = async (zariadeni: number, casov: number, zmien: number, spolu: boolean) => {
+      const u = await novyUcet()
+      const odbery = [u.o]
+      for (let i = 1; i < zariadeni; i++) {
+        const z = u.ucet.zariadenie()
+        await (await prihlas(server.url, z, u.p)).s.zavri()
+        odbery.push(new Odber(z))
+      }
+      // Celý beh v jednom dni UTC.
+      const zaciatok = (Math.floor(Date.now() / DEN) + 1) * DEN
+      await server.posunHodiny(zaciatok - Date.now())
+      const casy = odbery.map((_, k) => Array.from({ length: casov }, (__, i) => zaciatok + HODINA + i * HODINA + (spolu ? 0 : k * 7 * MINUTA)))
+      u.s.posli(sprava(...odbery.map((o, k) => o.zmena(casy[k]!.slice(0, 40 / zariadeni)))))
+      await u.s.daj(0)
+      const stav = async () => JSON.parse(await ulozene(u.p)) as { riadkov: number; zariadenia: Record<string, { budiky: { id: string; kedy: number }[] }> }
+      // Zvyšok po častiach, lebo v jednej správe je najviac 40 balíkov; do dňa sa neráta.
+      for (let i = 40 / zariadeni; i < casov; i += 40 / zariadeni) {
+        const mamich = (await stav()).zariadenia
+        u.s.posli(sprava(...odbery.map((o, k) => o.zmena(casy[k]!.slice(i, i + 40 / zariadeni), mamich[o.z.id]!.budiky.map((x) => x.id)))))
+        await u.s.daj(0)
+      }
+      const pred = (await stav()).riadkov
+      const { budiky } = await server.stav()
+      const dorucenych = sluzba.prijate.length
+      for (let i = 0; i < zmien; i++) {
+        const { zariadenia } = await stav()
+        const o = odbery[0]!
+        u.s.posli(sprava(o.zmena([zaciatok + 5 * DEN + i], zariadenia[o.z.id]!.budiky.filter((x) => x.kedy < zaciatok + 5 * DEN).map((x) => x.id))))
+        await u.s.daj(0)
+      }
+      for (const cas of [...new Set(casy.flat())].sort((x, y) => x - y)) {
+        await server.posunHodiny(cas + 1000 - Date.now())
+        await server.budik(u.p)
+      }
+      return { riadkov: (await stav()).riadkov - pred, budikov: (await server.stav()).budiky - budiky, odchadzajucich: sluzba.prijate.length - dorucenych }
+    }
+    const bezny = await den(1, 3, 2, true)
+    const vela = await den(2, 10, 6, true)
+    const najhorsi = await den(5, 20, 58, false)
+    console.log('E16', JSON.stringify({ bezny, vela, najhorsi }))
+    // 300 účtov: bežný deň do 4 000 riadkov z 80 000; aj najhorší možný účet má strop.
+    expect(bezny.riadkov * 300).toBeLessThanOrEqual(4_000)
+    expect(vela.riadkov * 300).toBeLessThanOrEqual(12_000)
+    expect(najhorsi).toMatchObject({ budikov: 100, odchadzajucich: 100 })
+    expect(najhorsi.riadkov).toBeLessThanOrEqual(400)
+  }, 120_000)
 })
