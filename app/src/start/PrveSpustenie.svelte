@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Jediná obrazovka pred písaním. Nič nevyžaduje, len povie to dôležité. -->
 <script lang="ts">
-  import type { Jadro, Zaciatok } from '@poznamkovnik/jadro'
+  import type { Jadro, Rozbeh, Zaciatok } from '@poznamkovnik/jadro'
   import { oznamChybu } from '../lib/toasty.svelte'
   import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
   import Kroky from '../moduly/nastavenia/Kroky.svelte'
@@ -16,7 +16,7 @@
   const modulPripojenia = import('./Pripojenie.svelte')
   modulPripojenia.catch(() => {})
 
-  let { zaciatok, hotovo }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void } = $props()
+  let { zaciatok, hotovo, rozbehnute }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void; rozbehnute: (r: Rozbeh) => Promise<void> } = $props()
 
   /** Na iPhone má aplikácia na ploche iné úložisko než Safari, preto treba začať až v nej. */
   let ukazat = $state<'uvod' | 'plocha' | 'pripojenie'>(platforma.instalacia() === 'navod_iphone' ? 'plocha' : 'uvod')
@@ -34,7 +34,7 @@
     chyba = false
     const casovac = setTimeout(() => (dlho = true), 3000)
     try {
-      hotovo(await zaciatok.novyUcet())
+      await rozbehnute(await zaciatok.rozbehni())
     } catch {
       chyba = true
       bezi = false

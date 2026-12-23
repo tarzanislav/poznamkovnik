@@ -17,7 +17,7 @@ import {
   zB64,
   Zapisovac,
 } from '@poznamkovnik/protokol'
-import { objekt, textAleboNic } from '../dokumenty/polia'
+import { objekt, textAleboNic } from '../dokumenty/hodnoty'
 import { type DruhOdkazu, NAJDLHSI_ODKAZ, NAJDLHSIE_UDAJE } from '../rozhranie'
 import { prvych16 } from '../sifrovanie/kluce'
 import { ChybaSifry, hkdf, type ParKlucov, parDohody, parPodpisu, sha256 } from '../sifrovanie/primitiva'

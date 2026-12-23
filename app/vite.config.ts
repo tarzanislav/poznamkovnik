@@ -40,6 +40,11 @@ export const zostava = ({ stranka, sync, autor }: Adresy, verzia: string): UserC
     // Bez vkladania malých súborov do kódu, aby stačili prísne pravidlá pre obrázky a písmo.
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
+    rolldownOptions: {
+      // Naše balíky pri načítaní nič nerobia, len niečo vyvážajú. Bez tejto vety by stačilo použiť z jadra jednu funkciu a
+      // prvá obrazovka by so sebou ťahala celé jadro aj Loro.
+      treeshake: { moduleSideEffects: [{ test: /\/packages\/(jadro|protokol)\/src\//, sideEffects: false }] },
+    },
   },
 })
 

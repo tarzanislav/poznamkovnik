@@ -73,6 +73,12 @@ export const cs: Texty = {
     iphoneNadpis: 'Nejdřív si ho přidej na plochu',
     iphoneText: 'Na iPhonu má aplikace na ploše vlastní místo na poznámky. Když začneš tady v prohlížeči, na ploše je neuvidíš. A když ho tady týden neotevřeš, prohlížeč ti je může smazat.',
     pokracovatTu: 'Přesto pokračovat tady',
+    pisNadpis: 'Už můžeš psát',
+    pisText: 'Zbytek aplikace se ještě stahuje. Na pomalém internetu to trvá i minutu, ale jen tentokrát.',
+    pisUlozene: 'Text je uložený v tomto zařízení',
+    pisCaka: 'Poznámka z něj bude, jakmile se stáhne zbytek. Do té doby ho můžeš ještě doplnit.',
+    pisHotovo: 'Všechno je stažené. Dopiš a ulož si poznámku.',
+    pisPrerusene: 'Stahování se přerušilo. Až bude internet, bude pokračovat.',
   },
 
   pripojenie: {

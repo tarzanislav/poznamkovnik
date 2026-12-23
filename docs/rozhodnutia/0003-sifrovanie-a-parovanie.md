@@ -122,8 +122,8 @@ Záznam `n`:
 
 | # | Krok | Útočník na serveri |
 | --- | --- | --- |
-| 1 | Zariadenie vygeneruje `koren`, kľúče zariadenia, kartu, osvedčenie a uloží ich do úschovy (§8). | nezúčastňuje sa |
-| 2 | Vygeneruje záchranný kód a nahrá záchrannú zálohu (§6). Či záloha na serveri je, overuje raz týždenne. | môže zálohu zahodiť alebo vrátiť starú; neprečíta ju |
+| 1 | Zariadenie vygeneruje `koren`, kľúče zariadenia, kartu, osvedčenie a záchranný kód a uloží ich do úschovy (§8): najprv kód, ako posledný záznam `zariadenie`. Od tej chvíle účet je; knižnica dokumentov (Loro) na to netreba, na pomalom internete sa ešte len sťahuje. | nezúčastňuje sa |
+| 2 | Keď sa dajú otvárať dokumenty, zapíše kód do dokumentu `ucet` a nahrá záchrannú zálohu (§6). Ak aplikácia medzitým spadla, urobí to pri ďalšom otvorení: pole `novy_kod` v zázname `zariadenie` hovorí, ktorý kód v úschove k novému účtu patrí (testy U21 a U23). Či záloha na serveri je, overuje raz týždenne. | môže zálohu zahodiť alebo vrátiť starú; neprečíta ju |
 | 3 | `zaloz { druh: sukromny, karta, podpis }` do priestoru s odvodeným Id. | môže odmietnuť (aplikácia beží offline); nemôže priestor prideliť inému |
 | 4 | Na iPhone toto prebehne až v aplikácii pridanej na plochu (Z21). | – |
 

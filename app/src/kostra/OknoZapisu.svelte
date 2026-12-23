@@ -3,6 +3,7 @@
 <script lang="ts">
   import { jadro, otvorenyZosit, skus } from '../lib/app.svelte'
   import { chod } from '../lib/cesta.svelte'
+  import { KLUC_ZAPISU as KLUC } from '../lib/prvy-zapis'
   import { strazRozpisane } from '../lib/rozpisane'
   import { oznam, oznamSoSpat } from '../lib/toasty.svelte'
   import { txt, vzhlad } from '../lib/vzhlad.svelte'
@@ -12,7 +13,6 @@
 
   let { zavri, zdielane = '' }: { zavri: () => void; zdielane?: string } = $props()
 
-  const KLUC = 'm0.rozpisane'
   let text = $state('')
   let pole: HTMLTextAreaElement
   const uloz = () => jadro().nastavenia.nastavZariadenie(KLUC, text)

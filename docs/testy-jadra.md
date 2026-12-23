@@ -113,6 +113,9 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U18 | Text napísaný tesne pred zatvorením sa do zariadenia nezmestí, človek už nič nerobí a miesto sa uvoľní. | Uloží sa sám do minúty, prežije pád a na druhom zariadení zmizne kód 5. | S2, semienko 2068 | hotovy |
 | U19 | **Prijatá poznámka sa neuložila, úprava na nej postavená áno**, zariadenie potom ostane bez siete a reštartuje sa. | Kým sa základ nestiahne znova, otvorenie aj úprava skončia `offline` (nie prázdna poznámka); potom je na oboch zariadeniach pôvodný text aj úprava. | S2, semienko 2102 | hotovy |
 | U20 | **Úprava počas príjmu a pád:** kým sa prijatá dávka pripravuje (druhá poznámka sa z úložiska číta pomaly), človek upraví prvú; aplikácia spadne skôr, než sa dávka uloží, a potom nie je signál. | Poznámka je celá v stave pred príjmom aj s úpravou, dá sa otvoriť a meniť; po pripojení je na oboch zariadeniach všetko. | S2, semienka 2008, 2019, 2045 | hotovy |
+| U21 | **Pád pri prvom spustení:** účet vzniká bez čakania na knižnicu dokumentov; aplikácia spadne pred každým zápisom a po každom zápise (úschova aj databáza), potom sa otvorí znova. | Zariadenie je buď čisté, alebo má celý účet: dá sa písať, odosiela a záchranný kód ho vráti na inom zariadení. Nikdy účet, ktorého kód nemá na serveri zálohu. | 0003 §5.1 | hotovy |
+| U22 | **Knižnica sa nestiahla:** účet založený dvoma ťuknutiami za sebou, výpadok pri sťahovaní, rozpísaný text, pád, nové otvorenie bez knižnice a potom s ňou. | Jeden účet, text prežije, po výpadku sa pokračuje v tom istom účte a sťahovanie nič nezatvorí. | 0003 §5.1 | hotovy |
+| U23 | V úschove ostal kód z prvého spustenia, ktoré padlo pred uložením účtu; zariadenie potom dostane iný účet bez kódu a spadne pred prvým dokumentom. | Cudzí kód sa do účtu nezapíše; po spojení má účet svoj pôvodný. | U21 | hotovy |
 
 ## P – Párovanie a záchrana
 

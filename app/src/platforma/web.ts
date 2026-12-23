@@ -2,7 +2,7 @@
 // Platforma: prehliadač a webová aplikácia na ploche iPhonu alebo Androidu.
 
 import { uschovaWeb } from '@poznamkovnik/jadro'
-import { pripravLoro } from '../lib/loro'
+import { loroPripravene } from '../lib/loro'
 import type { Instalacia, ObalPlatformy, VysledokUkonu } from './rozhranie'
 import { PRAVIDELNE, PRI_NAVRATE, WebVerzia } from './web-verzia'
 
@@ -82,8 +82,7 @@ export function webovaPlatforma(): ObalPlatformy {
       : undefined
   if (verzia) {
     // Pri prvom otvorení má prednosť to, na čo človek čaká; kópia na použitie bez internetu až potom.
-    Promise.race([pripravLoro(), new Promise((s) => setTimeout(s, 60_000))])
-      .catch(() => {})
+    Promise.race([loroPripravene, new Promise((s) => setTimeout(s, 60_000))])
       .then(() => verzia.spusti())
       .catch(() => {
         // Bez pomocného skriptu aplikácia beží ďalej, len nie bez internetu.

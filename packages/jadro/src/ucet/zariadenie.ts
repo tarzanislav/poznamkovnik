@@ -4,7 +4,7 @@
 // Mená tajomstiev sú v ulozisko/uschova.ts.
 
 import { type Bajty, bajtyNaText, type IdHex, naB64, textNaBajty, zB64 } from '@poznamkovnik/protokol'
-import { objekt, textAleboNic } from '../dokumenty/polia'
+import { objekt, textAleboNic } from '../dokumenty/hodnoty'
 import type { Platforma, Uschova } from '../rozhranie'
 import { jeMojeOsvedcenie, overKartu, overOsvedcenie, vyrobKartu, vyrobOsvedcenie } from '../sifrovanie/karta'
 import { kluceUctu, type KluceUctu, kluceZariadenia, type KluceZariadenia, noveKluceZariadenia } from '../sifrovanie/kluce'

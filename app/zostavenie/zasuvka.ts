@@ -109,6 +109,15 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`
 
+/**
+ * Kód a štýly aplikácie sa pýtajú hneď na začiatku stránky. Inak ich prehliadač objaví až za oboma malými skriptmi v nej a
+ * na pomalej sieti sa takmer sekundu nesťahuje nič podstatné. Poradie, v akom sa vykonajú, sa tým nemení.
+ */
+export function pytajHned(html: string): string {
+  const subory = [...html.matchAll(/<(?:script type="module" crossorigin src|link rel="(stylesheet|modulepreload)" crossorigin href)="(\/assets\/[^"]+)"/g)]
+  return subory.map(([, druh, adresa]) => `\n    <link rel="${druh === 'stylesheet' ? 'preload" as="style' : 'modulepreload'}" crossorigin href="${adresa}" />`).join('')
+}
+
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
 const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia)-.*\.webp$/
 
@@ -123,7 +132,7 @@ export function poznamkovnik(sync: string, verzia: string): Plugin {
       order: 'post',
       handler: (html, { bundle }) =>
         // Vo vývoji Vite vkladá štýly priamo do stránky, preto prísne pravidlá platia len v zostave.
-        bundle ? html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${politika(sync)}" />`) : html,
+        bundle ? html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${politika(sync)}" />${pytajHned(html)}`) : html,
     },
     configureServer(server) {
       server.middlewares.use('/licencie.txt', (_p, odpoved) => {

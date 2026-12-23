@@ -1968,8 +1968,80 @@ def skuska_r(s: Skuska) -> None:
     s.bez_chyb()
 
 
+def skuska_u(s: Skuska) -> None:
+    """Prvé otvorenie na pomalom internete: účet a písanie nečakajú na celú knižnicu a pád uprostred nič nestratí."""
+    zdrz = lambda: ovladaj("podrz", pripona=".wasm", ako="caka")  # noqa: E731
+    pusti = lambda: ovladaj("podrz")  # noqa: E731
+    pisanie = lambda z: z.s.get_by_role("textbox", name="Čo si chceš zapísať?")  # noqa: E731
+    ulozene = lambda z: z.s.get_by_text("Text je uložený v tomto zariadení")  # noqa: E731
+
+    zdrz()
+    a = s.nove("pomaly").otvor()
+    a.tl("Začať písať").click()
+    a.s.get_by_role("heading", name="Môžeš už písať").wait_for()
+    s.ok("uvítanie aj písanie sú na obrazovke, kým sa knižnica ešte len sťahuje")
+    tajomstva = a.tajomstva()
+    s.over("zariadenie./koren" in tajomstva and "zachranny-kod" in tajomstva, "účet je v zariadení celý, aj so záchranným kódom")
+    s.over(a.databaza("dokumenty") == [], "a žiadny dokument ešte nevznikol")
+
+    # Zápis do úložiska sa zdrží: obrazovka nesmie tvrdiť, že je uložené.
+    a.s.evaluate("() => { const p = IDBObjectStore.prototype; window.__put = p.put; p.put = function () { throw new DOMException('plné', 'QuotaExceededError') } }")
+    pisanie(a).fill("Doktor v utorok o 9")
+    a.s.get_by_text("Poznámku sa nepodarilo uložiť").wait_for()
+    s.over(ulozene(a).count() == 0, "keď zápis zlyhá, obrazovka to povie a netvrdí, že je uložené")
+    a.s.evaluate("() => { IDBObjectStore.prototype.put = window.__put }")
+    pisanie(a).fill("Doktor v utorok o 9\nvziať kartičku")
+    ulozene(a).wait_for()
+    a.zabi()
+    s.ok("vybitá batéria hneď po „Text je uložený“, kým sa ešte sťahuje")
+
+    a.otvor()
+    cakaj(lambda: pisanie(a).count() == 1 and pisanie(a).input_value() == "Doktor v utorok o 9\nvziať kartičku", "rozpísaný text po páde")
+    s.over({k: v for k, v in a.tajomstva().items() if v == tajomstva.get(k)} == tajomstva, "po páde je tu ten istý účet aj text")
+    pusti()
+    a.s.get_by_text("Všetko je stiahnuté").wait_for()
+    a.tl("Uložiť ako poznámku").click()
+    a.ma_poznamku("Doktor v utorok o 9")
+    s.over(len(a.poznamky()) == 1, "po stiahnutí je z textu jedna poznámka")
+    a.vsetko_odoslane()
+    a.chod("rodina")
+    a.tl("Ukázať kód").click()
+    kod = precitaj_kod(a)
+    novy = s.nove("novy").otvor()
+    obnov(novy, kod)
+    novy.ma_poznamku("Doktor v utorok o 9")
+    s.ok("záchranný kód takto založeného účtu platí na inom zariadení")
+
+    # Výpadok uprostred sťahovania, zavretie bez uloženia, a človek, ktorý nič nenapíše.
+    ovladaj("podrz", pripona=".wasm", ako="zlyha")
+    b = s.nove("vypadok").otvor()
+    b.tl("Začať písať").click()
+    b.s.get_by_text("Sťahovanie sa prerušilo").wait_for()
+    pisanie(b).fill("Lístky na vlak")
+    ulozene(b).wait_for()
+    b.zatvor()
+    pusti()
+    b.otvor()
+    okno = b.s.get_by_role("dialog").get_by_label("Čo si chceš zapísať?")
+    cakaj(lambda: okno.count() == 1 and okno.input_value() == "Lístky na vlak", "text v rýchlom zápise")
+    b.tl("Uložiť ako poznámku").click()
+    b.ma_poznamku("Lístky na vlak")
+    b.s.reload()
+    b.ma_poznamku("Lístky na vlak")
+    s.over(b.s.get_by_role("dialog").count() == 0, "po výpadku a zavretí text pokračuje v rýchlom zápise a uloží sa raz")
+
+    zdrz()
+    c = s.nove("prazdny").otvor()
+    c.tl("Začať písať").click()
+    pisanie(c).wait_for()
+    pusti()
+    c.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
+    s.over(c.s.get_by_role("dialog").count() == 0, "kto nič nenapísal, sa do aplikácie dostane sám")
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_u,
 )}
 ZOSTAVA = Path()
 
@@ -1990,6 +2062,7 @@ def main() -> int:
                 print(f"── {meno}: {(f.__doc__ or '').strip()}", flush=True)
                 ovladaj("novy", nastavenia={})
                 ovladaj("web", kam=str(ZOSTAVA))
+                ovladaj("podrz")
                 s = Skuska(pw, meno, praca)
                 zaciatok = time.monotonic()
                 try:

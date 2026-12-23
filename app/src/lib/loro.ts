@@ -1,17 +1,32 @@
 // SPDX-License-Identifier: MPL-2.0
-// Prípravu Loro (WebAssembly) treba dokončiť skôr, než jadro založí prvý dokument.
+// Knižnica dokumentov Loro (WebAssembly). Na pomalom internete je to väčšina čakania, preto sa sťahuje na pozadí a jadro
+// na ňu čaká až vtedy, keď má otvoriť dokument.
 
-import pripravModul from 'loro-crdt/web/loro_wasm.js'
+import type { Kniznica } from '@poznamkovnik/jadro'
 import adresa from 'loro-crdt/web/loro_wasm_bg.wasm?url'
 
-let priprava: Promise<unknown> | undefined
+let priprava: Promise<void> | undefined
+let hotova = false
+let ohlas: () => void
+/** Splní sa, keď je knižnica pripravená; samo ju sťahovať nezačne. */
+export const loroPripravene = new Promise<void>((s) => (ohlas = s))
 
-export function pripravLoro(): Promise<unknown> {
-  // Po neúspechu (napr. výpadok pri prvom otvorení) sa dá skúsiť znova.
-  const tato = priprava ?? pripravModul({ module_or_path: adresa }).catch((chyba: unknown) => {
-    priprava = undefined
-    throw chyba
-  })
-  priprava = tato
-  return tato
+async function priprav(): Promise<void> {
+  // Súbor sa pýta hneď, nečaká na kód, ktorý ho spustí.
+  const subor = fetch(adresa)
+  subor.catch(() => {})
+  const { default: spusti } = await import('loro-crdt/web/loro_wasm.js')
+  await spusti({ module_or_path: subor })
+  hotova = true
+  ohlas()
+}
+
+export const kniznica: Kniznica = {
+  pripravena: () => hotova,
+  priprav: () =>
+    // Po neúspechu (napr. výpadok pri prvom otvorení) sa dá skúsiť znova.
+    (priprava ??= priprav().catch((chyba: unknown) => {
+      priprava = undefined
+      throw chyba
+    })),
 }
