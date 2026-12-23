@@ -388,6 +388,7 @@ shell('svc wifi enable')
 
 // Poznámka zapísaná tak, ako ju píše človek: tlačidlo Zapísať, text, do poznámok.
 const POZNAMKA = 'Poznámka zo staršej verzie'
+const TELO = 'telo poznámky musí po aktualizácii ostať celé'
 over(await maUcet(), 'účet je pred aktualizáciou otvorený')
 await s.vyhodnot(`(async () => {
   const pockaj = async (co) => { for (let i = 0; i < 50; i++) { const v = co(); if (v) return v; await new Promise((h) => setTimeout(h, 200)) } throw new Error(String(co)) }
@@ -396,7 +397,7 @@ await s.vyhodnot(`(async () => {
   ;(await pockaj(() => document.querySelector('button.zapisat'))).click()
   const pole = await pockaj(() => document.querySelector('dialog[open] textarea'))
   await new Promise((h) => setTimeout(h, 500))
-  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, ${JSON.stringify(POZNAMKA)})
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, ${JSON.stringify(`${POZNAMKA}\n${TELO}`)})
   pole.dispatchEvent(new Event('input', { bubbles: true }))
   ;(await pockaj(() => document.querySelector('dialog[open] .kam .hlavne:not(:disabled)'))).click()
   await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(POZNAMKA)}))
@@ -430,9 +431,16 @@ await pripomienky.jedenBudik(pripomienky.zaHodinu, 'po aktualizácii bez otvoren
 spusti()
 s = await pripoj()
 over(await maUcet(), 'účet sa po aktualizácii otvoril')
-// Aplikácia sa od 0.2.0 otvára Prehľadom, poznámky sú o obrazovku ďalej.
+// Aplikácia sa od 0.2.0 otvára Prehľadom, poznámky sú o obrazovku ďalej. Zoznam sa kreslí z odpisu v riadku dokumentu, takže
+// názov by v ňom svietil, aj keby sa obsah stratil; preto sa poznámka otvorí a číta sa jej telo.
 await s.vyhodnot(`(location.hash = '#/poznamky', true)`)
-over(await skusaj(async () => { if (!(await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(POZNAMKA)})`))) throw new Error('poznámku nevidno') }, 20).then(() => true, () => false), 'poznámka zo staršej verzie ostala')
+const teloPoznamky = () => s.vyhodnot(`(() => {
+  const telo = document.querySelector('.telo-poznamky')
+  if (telo) return telo.innerText
+  ;[...document.querySelectorAll('.zoznam li .nazov')].find((n) => n.innerText.includes(${JSON.stringify(POZNAMKA)}))?.click()
+  return null
+})()`)
+over(await skusaj(async () => { if (!(await teloPoznamky())?.includes(TELO)) throw new Error('telo poznámky nevidno') }, 40).then(() => true, () => false), 'poznámka zo staršej verzie ostala celá')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo aktualizáciu')
 over((await s.vyhodnot('location.origin')) === 'https://tauri.localhost' && (await s.vyhodnot(`indexedDB.databases().then((d) => d.some((x) => x.name === 'skuska-obalu'))`)), 'dáta prežili aktualizáciu')
 s.zavri()
