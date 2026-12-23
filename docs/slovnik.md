@@ -48,3 +48,12 @@
 - **Nezlomiteľné medzery** v textoch aplikácie nepíš, doplní ich `medzery.ts`. Na stránke `obsah/stranka` sa píšu ako `&nbsp;` za jednopísmenovým slovom (sk, cs, ru) a za číslom; keď chýbajú, test povie kde.
 - **Krátke miesta** (tlačidlá, lišta, stav v hlavičke) majú v teste najväčší počet znakov. Dvojnásobné písmo skúša časť `r` v `skusky/`.
 - **Skúšky v `skusky/`** hľadajú text s obyčajnou medzerou, Playwright si ho upraví sám. Len vo vzoroch `re.compile` pri `get_by_text` a `get_by_label` treba na takých miestach `\s`.
+
+## Na pohľad rodeného hovoriaceho
+
+Texty sú skontrolované, ale v týchto miestach rozhodne až človek, pre ktorého je to rodný jazyk. Slovensky netreba nič.
+
+- **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode
+- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii
+- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“
+- **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav)
