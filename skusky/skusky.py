@@ -2543,7 +2543,8 @@ KLAVESNICA = "(h) => { Object.defineProperty(visualViewport, 'height', { configu
 
 def skuska_x(s: Skuska) -> None:
     """Lišta s najviac štyrmi časťami a „Viac“, zápis jedným riadkom, pripomienka z poznámky a zo zoznamu, zmeškané po návrate."""
-    z = ucet(s, "babka", hodiny=True)
+    # Pevná hodina: v noci by „o 5 minút“ prešlo cez polnoc a „každý deň 9:00“ by bolo ešte dnes.
+    z = ucet(s, "babka", hodiny=f"{time.strftime('%Y-%m-%d')}T14:00:00+01:00")
     lista = lambda: z.s.evaluate("[...document.querySelectorAll('nav .polozka')].filter((p) => p.checkVisibility()).map((p) => p.querySelector('.nazov').innerText)")  # noqa: E731
     s.over(lista() == ["Prehľad", "Poznámky", "Nákupy", "Pripomienky", "Viac"], "na telefóne sú štyri časti a Viac")
     z.chod("nastavenia")
