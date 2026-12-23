@@ -142,11 +142,17 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     if (d.doc.getMap(this.popis.koren).get(id) === undefined) throw new Chyba('nenajdene')
   }
 
+  /** Mapa záznamu pri zápise. Kým zápis čakal, mohlo sa zistiť, že sa vznik záznamu neuložil; prázdny z neho nesmie vzniknúť. */
+  #existujuci(koren: LoroMap, id: Id): LoroMap {
+    if (koren.get(id) === undefined && this.popis.vzdy?.includes(id) !== true) throw new Chyba('nenajdene')
+    return koren.ensureMergeableMap(id)
+  }
+
   /** Zmena jedného existujúceho záznamu; `f` dostane jeho mapu a to, čo práve platí. */
   async zmenZaznam<R>(id: Id, ucel: string, f: (m: LoroMap, zaznam: T) => R): Promise<R> {
     await this.#overZaznam(id)
     return this.#zmen(ucel, (koren) => {
-      const m = koren.ensureMergeableMap(id)
+      const m = this.#existujuci(koren, id)
       const v = f(m, this.#zaznam(id, m.toJSON() as Surovy)!)
       // Zobrazenie nie je úprava.
       if (ucel !== 'videne') m.set('upravene', this.k.teraz())
@@ -196,7 +202,7 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     overVelkost(zmena)
     await this.#overZaznam(id)
     await this.#zmen('uprav', (koren) => {
-      const m = koren.ensureMergeableMap(id)
+      const m = this.#existujuci(koren, id)
       // Zapíšu sa len poslané polia, ktoré kolekcia pozná; ostatné v dátach ostávajú (0001 §7).
       for (const p of this.popis.polia) {
         const h = (zmena as Surovy)[p]
@@ -208,13 +214,13 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
 
   async zmaz(id: Id): Promise<Vratitelne> {
     await this.#overZaznam(id)
-    await this.#zmen('zmaz', (koren) => koren.ensureMergeableMap(id).set('zmazane', this.k.teraz()))
+    await this.#zmen('zmaz', (koren) => this.#existujuci(koren, id).set('zmazane', this.k.teraz()))
     return vratitelne(this.k, () => this.obnov(id))
   }
 
   async obnov(id: Id): Promise<void> {
     await this.#overZaznam(id)
-    await this.#zmen('obnov', (koren) => nastavPole(koren.ensureMergeableMap(id), 'zmazane', undefined))
+    await this.#zmen('obnov', (koren) => nastavPole(this.#existujuci(koren, id), 'zmazane', undefined))
   }
 
   async presun(id: Id, ciel: CielPresunu): Promise<Id> {
@@ -237,7 +243,7 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     await this.#overZaznam(id)
     await this.kopirujDo(kam, [id], uprav)
     const kde = kam.k.id === this.k.id ? PRESUNUTE.do_ineho_okruhu : PRESUNUTE.do_ineho_priestoru
-    await this.#zmen('presun', (koren) => koren.ensureMergeableMap(id).set('zmazane', kde))
+    await this.#zmen('presun', (koren) => this.#existujuci(koren, id).set('zmazane', kde))
   }
 
   /** Vloží záznamy s pôvodnými Id do tej istej kolekcie iného priestoru; existujúce tam nemení. */
