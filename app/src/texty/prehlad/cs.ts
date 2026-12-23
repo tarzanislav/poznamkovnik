@@ -17,6 +17,7 @@ export const cs: TextyPrehladu = {
     moje: 'Pro mě',
     agenda: 'Nejbližších 7 dní',
     nakupy: 'Nákupy',
+    varime: 'Dnes vaříme',
     pripnute: 'Připnuté poznámky',
   },
   prazdnaAgenda: 'Na nejbližších 7 dní nic nemáš.',

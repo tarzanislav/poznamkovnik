@@ -17,6 +17,7 @@ export const de: TextyPrehladu = {
     moje: 'Für mich',
     agenda: 'Die nächsten 7 Tage',
     nakupy: 'Einkauf',
+    varime: 'Heute kochen wir',
     pripnute: 'Angeheftete Notizen',
   },
   prazdnaAgenda: 'In den nächsten 7 Tagen hast du nichts.',

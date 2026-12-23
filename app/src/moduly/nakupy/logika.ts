@@ -98,7 +98,7 @@ function vysledok(nazov: string, kolko: string, j: Jednotka | undefined, jazyk: 
 }
 
 /** „6 vajec“ → Vajcia, „10 rožkov“ → Rožky. Iné slovo (krumple) ostane, ako ho človek napísal. */
-function spravnyTvar(nazov: string, jazyk: Jazyk): string {
+export function spravnyTvar(nazov: string, jazyk: Jazyk): string {
   const heslo = najdiHeslo(nazov)
   // Slovo v inom jazyku, než má aplikácia, sa neprekladá.
   if (heslo?.tvary[jazyk].has(normalizuj(nazov))) {

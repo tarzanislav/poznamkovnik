@@ -6,6 +6,7 @@ import type { Texty } from '../../texty/sk'
 export const nazvyExportu = (t: Texty): NazvyExportu => ({
   poznamky: t.moduly.poznamky,
   zoznamy: t.moduly.nakupy,
+  recepty: t.moduly.recepty,
   moje: t.nastavenia.exportMoje,
   rodina: t.moduly.rodina,
   nakup: t.nakupy.predvolenyNazov,

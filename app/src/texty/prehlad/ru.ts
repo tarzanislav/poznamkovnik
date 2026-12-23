@@ -17,6 +17,7 @@ export const ru: TextyPrehladu = {
     moje: 'Для меня',
     agenda: 'Ближайшие 7 дней',
     nakupy: 'Покупки',
+    varime: 'Сегодня готовим',
     pripnute: 'Закреплённые заметки',
   },
   prazdnaAgenda: 'На ближайшие 7 дней ничего нет.',

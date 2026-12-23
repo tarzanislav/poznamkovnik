@@ -1,0 +1,208 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Varíme: jeden krok na obrazovke, veľké písmo, displej nezhasína. -->
+<script lang="ts">
+  import type { Recept } from '@poznamkovnik/jadro'
+  import { tick } from 'svelte'
+  import { spat } from '../../lib/cesta.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import { zameraj } from '../../lib/zameraj'
+  import { platforma } from '../../platforma'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import Okno from '../../prvky/Okno.svelte'
+  import Casovace from './Casovace.svelte'
+  import { casovace } from './casovace.svelte'
+  import { textMiery } from './jednotky'
+  import { surovinyKroku } from './krok'
+  import Krok from './Krok.svelte'
+  import { prepocitaj } from './porcie'
+  import Suroviny from './Suroviny.svelte'
+  import { rtxt } from './texty.svelte'
+  import { stavVarenia, zmenVarenie } from './varenie.svelte'
+
+  let { recept }: { recept: Recept } = $props()
+
+  const stav = $derived(stavVarenia(recept.id))
+  const porcie = $derived(stav?.porcie ?? recept.porcie)
+  const spolu = $derived(recept.kroky.length)
+  /** Recept medzitým mohol niekto skrátiť. */
+  const krok = $derived(Math.min(stav?.krok ?? 0, spolu - 1))
+  const text = $derived(recept.kroky[krok]!.text)
+  const kKroku = $derived(surovinyKroku(text, recept.suroviny).map((s) => prepocitaj(s, recept.porcie, porcie)))
+  let zoznam = $state(false)
+  let nadpis: HTMLElement
+  let obsah: HTMLElement
+
+  function chodNa(n: number) {
+    if (n < 0 || n > spolu) return
+    if (n === spolu) return skonci()
+    zmenVarenie(recept.id, { krok: n })
+    void tick().then(() => {
+      obsah.scrollTop = 0
+      zameraj(nadpis)
+    })
+  }
+  /** Dovarené: nabudúce sa začne od prvého kroku a bez odškrtnutých surovín. */
+  function skonci() {
+    zmenVarenie(recept.id, { krok: 0, odskrtnute: [] })
+    spat('recepty', recept.id)
+  }
+  function klaves(e: KeyboardEvent) {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return
+    if (e.key === 'ArrowRight') chodNa(Math.min(krok + 1, spolu - 1))
+    else if (e.key === 'ArrowLeft') chodNa(krok - 1)
+  }
+
+  $effect(() => {
+    let koniec = false
+    let zrus: (() => void) | undefined
+    void platforma.nechajSvietit().then((z) => (koniec ? z() : (zrus = z)))
+    return () => {
+      koniec = true
+      zrus?.()
+    }
+  })
+</script>
+
+<svelte:window onkeydown={klaves} />
+
+<div class="varenie">
+  <header>
+    <div class="kde">
+      <p class="male">{recept.nazov}</p>
+      <h1 bind:this={nadpis}>{rtxt().varenie.krok(krok + 1, spolu)}</h1>
+    </div>
+    <button class="tl" onclick={() => (zoznam = true)}>{rtxt().zapis.suroviny}</button>
+    <button class="tl-ikona" aria-label={rtxt().varenie.zavriet} onclick={() => spat('recepty', recept.id)}><Ikona meno="zavriet" /></button>
+  </header>
+  <div class="pas" aria-hidden="true"><span style:--podiel={(krok + 1) / spolu}></span></div>
+  <div class="text" bind:this={obsah}>
+    <p><Krok {text} {recept} cislo={krok} /></p>
+    {#if kKroku.length > 0}
+      <ul aria-label={rtxt().zapis.suroviny}>
+        {#each kKroku as s (s.id)}
+          {@const miera = textMiery(s, rtxt().jednotky, txt().kod)}
+          <li>{#if miera}<b class="cisla">{miera}</b>{' '}{/if}{s.nazov}</li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
+  <footer>
+    <Casovace />
+    {#if casovace.vsetky.length > 0}<p class="male">{rtxt().varenie.pravda}</p>{/if}
+    <div class="kroky">
+      <button class="tl" disabled={krok === 0} onclick={() => chodNa(krok - 1)}><Ikona meno="dozadu" />{rtxt().varenie.spat}</button>
+      <button class="tl hlavne" onclick={() => chodNa(krok + 1)}>{krok + 1 === spolu ? rtxt().varenie.koniec : rtxt().varenie.dalej}<Ikona meno={krok + 1 === spolu ? 'fajka' : 'dalej'} /></button>
+    </div>
+  </footer>
+</div>
+
+{#if zoznam}
+  <Okno nadpis="{rtxt().zapis.suroviny}, {rtxt().porcie(porcie)}" zavri={() => (zoznam = false)}>
+    <div class="v-okne"><Suroviny {recept} {porcie} /></div>
+  </Okno>
+{/if}
+
+<style>
+  .varenie {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: calc(var(--hore) + 10px) calc(8px + var(--vpravo)) 10px calc(16px + var(--vlavo));
+  }
+  .kde {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+  .kde .male {
+    overflow: hidden;
+    color: var(--text-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  h1 {
+    font-size: min(var(--p-5), 8vw);
+  }
+  .pas {
+    height: 4px;
+    background: var(--linka);
+  }
+  .pas span {
+    display: block;
+    height: 100%;
+    background: var(--pero);
+    transform: scaleX(var(--podiel));
+    transform-origin: left;
+    transition: transform var(--pohyb) var(--krivka);
+  }
+  .text {
+    flex: 1;
+    min-height: 0;
+    padding: var(--m-5) calc(20px + var(--vpravo)) var(--m-5) calc(20px + var(--vlavo));
+    overflow-y: auto;
+    background: var(--papier);
+  }
+  .text p {
+    max-width: 34em;
+    font-size: min(1.7rem, max(8vw, 1.2rem));
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .text ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: var(--m-5);
+  }
+  .text li {
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--papier-2);
+    font-size: var(--p-4);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  footer {
+    display: grid;
+    gap: 10px;
+    /* Časovače nesmú z nízkej obrazovky vytlačiť text kroku. */
+    max-height: 60%;
+    padding: 10px calc(12px + var(--vpravo)) calc(12px + var(--dole)) calc(12px + var(--vlavo));
+    overflow-y: auto;
+  }
+  footer .male {
+    color: var(--text-2);
+  }
+  .kroky {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+  }
+  .kroky .tl {
+    min-height: 60px;
+    padding: 8px 10px;
+    font-size: min(var(--p-4), 6vw);
+    font-weight: 640;
+  }
+  .v-okne {
+    --okraj: 40px;
+    --vnutro: 0px;
+  }
+  @media (min-width: 900px) {
+    header,
+    .text,
+    footer {
+      padding-right: max(28px, calc((100% - 860px) / 2));
+      padding-left: max(28px, calc((100% - 860px) / 2));
+    }
+    .text {
+      padding-top: var(--m-7);
+    }
+  }
+</style>

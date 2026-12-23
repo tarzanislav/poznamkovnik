@@ -8,6 +8,7 @@ import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
 import { vzhlad } from '../../lib/vzhlad.svelte'
 import { spojDvojnikov, zoradZoznamy } from '../nakupy/veci'
 import { sledujCas, sledujClenov, sledujUlohy } from '../pripomienky/zdroje.svelte'
+import { sledujDen } from '../recepty/zdroje.svelte'
 import { KLUC_OBCE, KLUC_PREDPOVEDE, type Obec, type Predpoved } from './pocasie'
 import { DNI_AGENDY, dniAgendy, KLUC_KRAJINY, krajinaPodla, rozdelUlohy } from './logika'
 
@@ -122,6 +123,25 @@ export function sledujNakupy() {
     },
     get svoje() {
       return plne.length > 0
+    },
+  }
+}
+
+/** Čo je na dnes v spoločnom aj v mojom jedálničku. */
+export function sledujVarime(spolocne: Spolocne) {
+  const den = sledujDen(() => spolocne.dnes)
+  return {
+    get jedla() {
+      return den.jedla
+    },
+    get nacitane() {
+      return den.nacitane
+    },
+    get prazdny() {
+      return den.jedla.length === 0
+    },
+    get svoje() {
+      return den.jedla.length > 0
     },
   }
 }

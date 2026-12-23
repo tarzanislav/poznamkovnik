@@ -17,6 +17,11 @@ import { de as hde } from '../src/texty/prehlad/de'
 import { en as hen } from '../src/texty/prehlad/en'
 import { ru as hru } from '../src/texty/prehlad/ru'
 import { sk as hsk, type TextyPrehladu } from '../src/texty/prehlad/sk'
+import { cs as rcs } from '../src/texty/recepty/cs'
+import { de as rde } from '../src/texty/recepty/de'
+import { en as ren } from '../src/texty/recepty/en'
+import { ru as rru } from '../src/texty/recepty/ru'
+import { sk as rsk, type TextyReceptov } from '../src/texty/recepty/sk'
 import { sk, type Texty } from '../src/texty/sk'
 import { ODDELENIA } from '../src/moduly/nakupy/slovnik'
 
@@ -36,7 +41,8 @@ const VSETKY: Readonly<Record<Jazyk, Texty>> = { sk, cs, en, de, ru }
 /** Texty, ktoré sa načítajú až s modulom; platia pre ne tie isté pravidlá. */
 const PRIPOMIENKY: Readonly<Record<Jazyk, TextyPripomienok>> = { sk: psk, cs: pcs, en: pen, de: pde, ru: pru }
 const PREHLAD: Readonly<Record<Jazyk, TextyPrehladu>> = { sk: hsk, cs: hcs, en: hen, de: hde, ru: hru }
-const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
+const RECEPTY: Readonly<Record<Jazyk, TextyReceptov>> = { sk: rsk, cs: rcs, en: ren, de: rde, ru: rru }
+const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j], m15: PREHLAD[j], m13: RECEPTY[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
 const PREKLADY = JAZYKY.filter((j) => j !== 'sk')
 const text = (h: unknown): string => {
   if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026', '1. 1. 2026'))
@@ -102,8 +108,8 @@ describe('preklady', () => {
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
     const VEDOME: Readonly<Record<'en' | 'de' | 'ru', readonly string[]>> = {
-      en: ['aplikacia', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
-      de: ['aplikacia', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      en: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      de: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
       ru: ['aplikacia'],
     }
     for (const j of ['en', 'de', 'ru'] as const) {
@@ -138,7 +144,7 @@ describe('preklady', () => {
   it('krátke miesta majú krátke texty', () => {
     /** Najviac znakov, ktoré sa na najužšom telefóne (360 px) zmestia do jedného riadku. */
     const miesta: readonly (readonly [number, (t: Texty) => readonly string[]])[] = [
-      [13, (t) => [t.moduly.prehlad, t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.nastavenia]],
+      [13, (t) => [t.moduly.prehlad, t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.recepty, t.moduly.nastavenia]],
       // „Viac“ je na lište piate, navyše k štyrom častiam.
       [5, (t) => [t.moduly.viac]],
       [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.spolocne.vziatSpat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],
@@ -227,7 +233,7 @@ describe('nezlomiteľné medzery', () => {
     expect(vidno(t.sync.pozastavene('1:00'))).toContain('v~noci po 1:00')
     expect(vidno(t.nastavenia.naPlochuIphone[0]!)).toBe('Ťukni na „Zdieľať“ (štvorec so šípkou nahor). Ak ho nevidíš, najprv ťukni na tri bodky.')
     expect(t.rodina.kodDokument('X', 'Y')).toBe(sk.rodina.kodDokument('X', 'Y'))
-    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j], m15: PREHLAD[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
+    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j], m15: PREHLAD[j], m13: RECEPTY[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
   })
 })
 

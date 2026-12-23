@@ -52,6 +52,7 @@ export const MODULY: readonly Modul[] = [
   { id: 'pripomienky', nazov: (t) => t.moduly.pripomienky, ikona: 'pripomienky', nacitaj: () => import('./pripomienky/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true },
   { id: 'rodina', nazov: (t) => t.moduly.rodina, ikona: 'rodina', nacitaj: () => import('./rodina/Rodina.svelte').then((m) => m.default), zapis: () => false, pokoj: () => true },
   { id: 'prehlad', nazov: (t) => t.moduly.prehlad, ikona: 'prehlad', nacitaj: () => import('./prehlad/nacitaj').then((m) => m.nacitaj()), zapis: () => true, pokoj: () => true },
+  { id: 'recepty', nazov: (t) => t.moduly.recepty, ikona: 'recepty', nacitaj: () => import('./recepty/nacitaj').then((m) => m.nacitaj()), zapis: () => false, celaObrazovka: (casti) => casti[1] === 'varit', pokoj: (casti) => casti[0] !== 'novy' && casti[1] === undefined || casti[0] === 'jedalnicek', daSaVypnut: true },
   { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', nacitaj: () => import('./nastavenia/Obrazovky.svelte').then((m) => m.default), zapis: () => false, pokoj: (casti) => casti[0] !== 'napis' },
 ]
 

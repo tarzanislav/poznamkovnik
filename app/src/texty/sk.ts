@@ -44,6 +44,7 @@ export const sk = {
     poznamky: 'Poznámky',
     nakupy: 'Nákupy',
     pripomienky: 'Pripomienky',
+    recepty: 'Recepty',
     rodina: 'Rodina',
     nastavenia: 'Nastavenia',
     /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */
@@ -216,6 +217,7 @@ export const sk = {
     kosPrazdny: 'Kôš je prázdny',
     zmazane: (dni: number) => `${tvar(dni, 'Ostáva', 'Ostávajú', 'Ostáva')} ${sPoctom(dni, 'deň', 'dni', 'dní')}`,
     obnovena: 'Poznámka je späť',
+    obnovene: (co: string) => `Späť na mieste: ${co}`,
     obnovenaPripomienka: 'Pripomienka je späť',
     presunutaDoKosa: 'Poznámka je v koši',
   },

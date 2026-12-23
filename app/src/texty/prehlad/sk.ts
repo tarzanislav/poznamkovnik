@@ -20,6 +20,7 @@ export const sk = {
     moje: 'Pre mňa',
     agenda: 'Najbližších 7 dní',
     nakupy: 'Nákupy',
+    varime: 'Dnes varíme',
     pripnute: 'Pripnuté poznámky',
   },
   prazdnaAgenda: 'Na najbližších 7 dní nič nemáš.',

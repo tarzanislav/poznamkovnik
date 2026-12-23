@@ -11,7 +11,8 @@ import Nakupy from './Nakupy.svelte'
 import Pocasie from './Pocasie.svelte'
 import Pripnute from './Pripnute.svelte'
 import Ulohy from './Ulohy.svelte'
-import { sledujNakupy, sledujPocasie, sledujPripnute, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
+import Varime from './Varime.svelte'
+import { sledujNakupy, sledujPocasie, sledujPripnute, sledujVarime, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
 
 export interface Panel<T extends ZdrojPanelu = ZdrojPanelu> {
   /** Ukladá sa v nastaveniach zariadenia, po vydaní sa nemení. */
@@ -59,6 +60,7 @@ export const PANELY: readonly Panel[] = [
     }),
     Obsah: Agenda,
   }),
+  panel({ id: 'varime', nazov: (t) => t.panely.varime, modul: 'recepty', sleduj: sledujVarime, Obsah: Varime }),
   panel({ id: 'nakupy', nazov: (t) => t.panely.nakupy, modul: 'nakupy', sleduj: sledujNakupy, Obsah: Nakupy }),
   panel({ id: 'pripnute', nazov: (t) => t.panely.pripnute, sleduj: sledujPripnute, Obsah: Pripnute }),
 ]

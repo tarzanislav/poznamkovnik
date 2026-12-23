@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Kôš: poznámky, nákupné zoznamy, pripomienky a termíny zmazané za posledných 30 dní, s jedným ťuknutím na obnovu. -->
+<!-- Kôš: poznámky, nákupné zoznamy, pripomienky, termíny a recepty zmazané za posledných 30 dní, s jedným ťuknutím na obnovu. -->
 <script lang="ts">
-  import type { Poznamka, Priestor, Pripomienka, Termin, Zoznam } from '@poznamkovnik/jadro'
+  import type { Poznamka, Priestor, Pripomienka, Recept, Termin, Zoznam } from '@poznamkovnik/jadro'
   import { jadro, skus } from '../../lib/app.svelte'
   import type { Sledovana } from '../../lib/sleduj.svelte'
   import { sledujVsetky } from '../../lib/sleduj.svelte'
@@ -16,22 +16,23 @@
   const kos = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.kos))
   const zoznamy = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.hlavicky.kos))
   const pripomienky = sledujVsetky<Pripomienka | Termin>(() => (priestory.hodnota ?? []).flatMap((p) => [p.pripomienky.kos, p.terminy.kos]))
-  type Vec = { readonly druh: 'poznamka'; readonly z: Poznamka } | { readonly druh: 'zoznam'; readonly z: Zoznam } | { readonly druh: 'pripomienka'; readonly z: Pripomienka | Termin }
-  const IKONY = { poznamka: 'poznamky', zoznam: 'nakupy', pripomienka: 'pripomienky' } as const
+  const recepty = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.recepty.kos))
+  type Vec = { readonly druh: 'poznamka'; readonly z: Poznamka } | { readonly druh: 'zoznam'; readonly z: Zoznam } | { readonly druh: 'pripomienka'; readonly z: Pripomienka | Termin } | { readonly druh: 'recept'; readonly z: Recept }
+  const IKONY = { poznamka: 'poznamky', zoznam: 'nakupy', pripomienka: 'pripomienky', recept: 'recepty' } as const
   const zoradene = $derived(
-    [...kos.hodnota.map((z): Vec => ({ druh: 'poznamka', z })), ...zoznamy.hodnota.map((z): Vec => ({ druh: 'zoznam', z })), ...pripomienky.hodnota.map((z): Vec => ({ druh: 'pripomienka', z }))].sort((a, b) => (b.z.zmazane ?? 0) - (a.z.zmazane ?? 0)),
+    [...kos.hodnota.map((z): Vec => ({ druh: 'poznamka', z })), ...zoznamy.hodnota.map((z): Vec => ({ druh: 'zoznam', z })), ...pripomienky.hodnota.map((z): Vec => ({ druh: 'pripomienka', z })), ...recepty.hodnota.map((z): Vec => ({ druh: 'recept', z }))].sort((a, b) => (b.z.zmazane ?? 0) - (a.z.zmazane ?? 0)),
   )
   const nazov = (v: Vec): string => (v.druh === 'poznamka' ? nahlad(v.z, txt()).nazov : v.z.nazov || txt().nakupy.predvolenyNazov)
 
   async function obnov({ druh, z }: Vec) {
     const vysledok = await skus(async () => {
       const p = jadro().priestor(z.priestor)!
-      await (druh === 'poznamka' ? p.poznamky : druh === 'zoznam' ? p.zoznamy.hlavicky : 'termin' in z ? p.pripomienky : p.terminy).obnov(z.id)
+      await (druh === 'poznamka' ? p.poznamky : druh === 'zoznam' ? p.zoznamy.hlavicky : druh === 'recept' ? p.recepty : 'termin' in z ? p.pripomienky : p.terminy).obnov(z.id)
       return true
     })
     if (!vysledok) return
     zavriOznamO(z.id)
-    oznam(druh === 'poznamka' ? txt().poznamky.obnovena : druh === 'zoznam' ? txt().nakupy.zoznamObnoveny : txt().poznamky.obnovenaPripomienka)
+    oznam(druh === 'poznamka' ? txt().poznamky.obnovena : druh === 'zoznam' ? txt().nakupy.zoznamObnoveny : druh === 'recept' ? txt().poznamky.obnovene(z.nazov) : txt().poznamky.obnovenaPripomienka)
   }
 </script>
 
@@ -56,7 +57,7 @@
         </li>
       {/each}
     </ul>
-  {:else if kos.nacitane && zoznamy.nacitane && pripomienky.nacitane}
+  {:else if kos.nacitane && zoznamy.nacitane && pripomienky.nacitane && recepty.nacitane}
     <Prazdne nadpis={txt().poznamky.kosPrazdny} text={txt().poznamky.kosText} />
   {/if}
 </div>

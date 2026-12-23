@@ -1,0 +1,272 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Týždeň po dňoch. Ku dňu sa pridá recept alebo sa len napíše „pizza“; nič sa samo nenavrhuje. -->
+<script lang="ts" module>
+  /** Ktorý jedálniček mal človek naposledy pred sebou, kým je aplikácia otvorená. */
+  let posledny: 'rodina' | 'ja' = 'rodina'
+</script>
+
+<script lang="ts">
+  import type { Datum, JedloVPlane } from '@poznamkovnik/jadro'
+  import StavOdosielania from '../../kostra/StavOdosielania.svelte'
+  import { jadro, najdiClena } from '../../lib/app.svelte'
+  import { chod, vymen } from '../../lib/cesta.svelte'
+  import { sledujListu } from '../../lib/lista.svelte'
+  import { sleduj } from '../../lib/sleduj.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import { platforma } from '../../platforma'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import Menu from '../../prvky/Menu.svelte'
+  import { sledujDnes } from './dnes.svelte'
+  import Casovace from './Casovace.svelte'
+  import Casti from './Casti.svelte'
+  import OknoJedla from './OknoJedla.svelte'
+  import OknoNakupu from './OknoNakupu.svelte'
+  import { rtxt } from './texty.svelte'
+  import { naTlac } from './tlac'
+  import TlacPlanu from './TlacPlanu.svelte'
+  import { dniTyzdna, jeDatum, kratkyDatum, menoDna, nazovJedla, pondelok, posun, poznamkaJedla, rozsahTyzdna } from './tyzden'
+  import type { ZdrojReceptov } from './zdroje.svelte'
+
+  let { zdroj, tyzden }: { zdroj: ZdrojReceptov; /** Pondelok z adresy; chýba = tento týždeň. */ tyzden: string | undefined } = $props()
+
+  const lista = sledujListu()
+  const cas = sledujDnes()
+  const clenovia = sleduj(() => jadro().rodina.clenovia)
+  const tento = $derived(pondelok(cas.dnes))
+  const prvy = $derived(pondelok(jeDatum(tyzden) ? tyzden : cas.dnes))
+  const dni = $derived(dniTyzdna(prvy))
+  const oKolko = $derived((Date.parse(prvy) - Date.parse(tento)) / 604_800_000)
+  const nazovTyzdna = $derived(oKolko === 0 ? rtxt().plan.tyzden : oKolko === 1 ? rtxt().plan.buduci : oKolko === -1 ? rtxt().plan.minuly : '')
+
+  let ktory = $state(posledny)
+  $effect(() => void (posledny = ktory))
+  const naVyber = $derived(zdroj.rodina !== undefined && zdroj.priestory.length > 1)
+  const priestor = $derived((ktory === 'rodina' ? zdroj.rodina : undefined) ?? zdroj.priestory.find((p) => p !== zdroj.rodina) ?? zdroj.rodina)
+  const jedla = sleduj(() => priestor?.recepty.tyzden(prvy))
+  const vDen = (d: Datum) => (jedla.hodnota ?? []).filter((j) => j.datum === d)
+  /** Recept dvakrát za týždeň je dvojnásobok surovín. */
+  const naNakup = $derived.by(() => {
+    const krat = new Map<string, number>()
+    for (const j of jedla.hodnota ?? []) if (j.recept !== undefined && zdroj.recept(j.recept)?.suroviny.length) krat.set(j.recept, (krat.get(j.recept) ?? 0) + 1)
+    return [...krat].map(([id, n]) => ({ id, krat: n, suroviny: zdroj.recept(id)!.suroviny }))
+  })
+
+  let okno = $state.raw<{ druh: 'jedlo'; datum: Datum; jedlo?: JedloVPlane } | { druh: 'nakup' }>()
+  const kam = (o: number) => vymen('recepty', 'jedalnicek', ...(posun(prvy, o * 7) === tento ? [] : [posun(prvy, o * 7)]))
+</script>
+
+<div class="posun">
+  <header>
+    <h1>{rtxt().jedalnicek}</h1>
+    <span class="len-telefon"><StavOdosielania /></span>
+    {#if naTlac()}<Menu popis={txt().spolocne.viac} polozky={[{ text: rtxt().plan.vytlacit, ikona: 'tlacit', akcia: () => void platforma.vytlac() }]} />{/if}
+  </header>
+  <Casti teraz="jedalnicek" />
+  <Casovace />
+  {#if naVyber}
+    <div class="ktory" role="group" aria-label={rtxt().jedalnicek}>
+      {#each [{ id: 'rodina', ikona: 'rodina', text: rtxt().plan.spolocny }, { id: 'ja', ikona: 'clovek', text: rtxt().plan.moj }] as const as k (k.id)}
+        <button aria-pressed={ktory === k.id} onclick={() => (ktory = k.id)}><Ikona meno={k.ikona} velkost={18} />{k.text}</button>
+      {/each}
+    </div>
+  {/if}
+  <div class="tyzden">
+    <button class="tl-ikona" aria-label={rtxt().plan.predosly} onclick={() => kam(-1)}><Ikona meno="dozadu" /></button>
+    <h2 aria-live="polite">{#if nazovTyzdna}{nazovTyzdna}{' '}{/if}<span class="cisla">{rozsahTyzdna(prvy, txt().kod)}</span></h2>
+    <button class="tl-ikona" aria-label={rtxt().plan.dalsi} onclick={() => kam(1)}><Ikona meno="dalej" /></button>
+  </div>
+  {#if jedla.nacitane && zdroj.nacitane && jedla.hodnota?.length === 0}<p class="tlmene rada">{rtxt().plan.prazdny}</p>{/if}
+
+  <ul class="dni">
+    {#each dni as d (d)}
+      <li class="harok" class:dnes={d === cas.dnes}>
+        <div class="den">
+          <h3>{menoDna(d, txt().kod)}</h3>
+          {#if d === cas.dnes}<span class="stitok">{rtxt().plan.dnes}</span>{/if}
+          <span class="male cisla">{kratkyDatum(d, txt().kod)}</span>
+          <button class="tl-ikona" aria-label="{rtxt().plan.pridat}: {menoDna(d, txt().kod)}" onclick={() => (okno = { druh: 'jedlo', datum: d })}><Ikona meno="plus" /></button>
+        </div>
+        {#if vDen(d).length > 0}
+          <ul>
+            {#each vDen(d) as j (j.jedlo)}
+              {@const recept = zdroj.recept(j.recept)}
+              {@const nazov = nazovJedla(j, recept)}
+              {@const vari = najdiClena(priestor === zdroj.rodina ? clenovia.hodnota : undefined, j.komu)}
+              <li>
+                <button class="jedlo" onclick={() => (recept ? chod('recepty', recept.id) : (okno = { druh: 'jedlo', datum: d, jedlo: j }))}>
+                  <span class="nazov">{nazov}</span>
+                  <span class="male">{[rtxt().jedla[j.jedlo], vari && rtxt().plan.vari(vari.meno), poznamkaJedla(j)].filter(Boolean).join(' · ')}</span>
+                </button>
+                <button class="tl-ikona" aria-label={rtxt().plan.upravit(nazov)} onclick={() => (okno = { druh: 'jedlo', datum: d, jedlo: j })}><Ikona meno="viac" velkost={20} /></button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </li>
+    {/each}
+  </ul>
+  {#if naNakup.length > 0 && lista.zapnuty('nakupy')}
+    <button class="tl nakup" onclick={() => (okno = { druh: 'nakup' })}><Ikona meno="nakupy" velkost={22} />{rtxt().plan.doNakupu}</button>
+  {/if}
+</div>
+
+{#if okno?.druh === 'nakup'}
+  <OknoNakupu recepty={naNakup} zavri={() => (okno = undefined)} />
+{:else if okno && priestor}
+  <OknoJedla {zdroj} {priestor} datum={okno.datum} bolo={okno.jedlo} zavri={() => (okno = undefined)} />
+{/if}
+<TlacPlanu {dni} jedla={jedla.hodnota ?? []} recept={zdroj.recept} clenovia={priestor === zdroj.rodina ? (clenovia.hodnota ?? []) : []} />
+
+<style>
+  .posun {
+    --kraj: 16px;
+    flex: 1;
+    min-height: 0;
+    padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) max(var(--m-5), var(--pod-oznamom, 0px)) calc(var(--kraj) + var(--vlavo));
+    overflow-y: auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    min-height: var(--dotyk);
+    padding-bottom: 8px;
+  }
+  h1 {
+    flex: 1;
+    min-width: 0;
+  }
+  .ktory {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ktory button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: var(--dotyk);
+    padding: 0 14px 0 11px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--pole);
+    color: var(--text-2);
+    font-size: var(--p-2);
+    font-weight: 550;
+  }
+  .ktory button[aria-pressed='true'] {
+    background: var(--pero);
+    color: var(--na-pere);
+  }
+  .tyzden {
+    display: flex;
+    align-items: center;
+    margin: 0 -8px 8px;
+  }
+  .tyzden h2 {
+    flex: 1;
+    font-size: min(var(--p-3), 7vw);
+    text-align: center;
+  }
+  .tyzden .cisla {
+    display: inline-block;
+    color: var(--text-2);
+    font-weight: 500;
+  }
+  .rada {
+    margin-bottom: var(--m-3);
+    text-align: center;
+  }
+  .dni {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: 8px;
+  }
+  .dni > li {
+    align-content: start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dnes {
+    box-shadow: inset 0 0 0 2px var(--pero);
+  }
+  .den {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: center;
+    min-height: 52px;
+    padding: 4px 6px 4px var(--m-4);
+  }
+  .den h3::first-letter {
+    text-transform: uppercase;
+  }
+  .den .male {
+    flex: 1;
+    color: var(--text-3);
+  }
+  .den .tl-ikona {
+    color: var(--pero);
+  }
+  .stitok {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--pero-jemne);
+    color: var(--pero);
+    font-size: var(--p-1);
+    font-weight: 640;
+  }
+  .den + ul {
+    padding-bottom: 6px;
+  }
+  .den + ul li {
+    display: flex;
+    align-items: center;
+    padding-right: 6px;
+    border-top: 1px solid var(--linka);
+  }
+  .jedlo {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    min-width: 0;
+    min-height: 54px;
+    padding: 7px 4px 7px var(--m-4);
+    border: 0;
+    background: none;
+    line-height: 1.3;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .nazov {
+    font-size: 1.125rem;
+    font-weight: 590;
+  }
+  .jedlo .male {
+    color: var(--text-2);
+  }
+  .nakup {
+    width: 100%;
+    margin-top: var(--m-4);
+  }
+  @media (min-width: 900px) {
+    .len-telefon {
+      display: none;
+    }
+    .posun {
+      padding: 18px 28px max(var(--m-6), var(--pod-oznamom, 0px)) 8px;
+    }
+    .posun > :global(*) {
+      max-width: 1080px;
+    }
+    .tyzden {
+      max-width: 26rem;
+    }
+    .rada {
+      text-align: left;
+    }
+    .nakup {
+      width: auto;
+    }
+  }
+</style>
