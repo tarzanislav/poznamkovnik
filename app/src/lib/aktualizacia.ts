@@ -46,6 +46,8 @@ export interface OkolieAktualizacie {
   readonly dotyk: () => number
   /** Uloží rozpísané a počká, kým je všetko trvalo zapísané. `false` alebo chyba = ostáva stará verzia. */
   readonly uloz: () => Promise<boolean>
+  /** Prechod sa nepodaril, človek pokračuje v starej verzii. */
+  readonly ostalaStara: () => void
   readonly ulozMiesto: () => void
   readonly zahodMiesto: () => void
   /** Na zlomok sekundy medzi uložením a obnovením sa obrazovka prestane dať ovládať, aby sa nič nové nestratilo. */
@@ -115,6 +117,7 @@ export class Aktualizacia {
       await this.o.platforma.prejdiNaNovuVerziu()
     } catch (chyba) {
       this.o.zahodMiesto()
+      this.o.ostalaStara()
       throw chyba
     } finally {
       this.o.zmraz(false)

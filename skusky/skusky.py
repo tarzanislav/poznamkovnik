@@ -1652,6 +1652,16 @@ def skuska_p(s: Skuska) -> None:
     tel.s.get_by_text("Vajcia").wait_for(timeout=5000)
     s.zmeraj("položka po strate zamerania okna", time.monotonic() - t)
     s.ok("strata zamerania okna pošle zoznam hneď")
+
+    # Odskok z aplikácie a hneď späť: spojenie nesmie zaspať človeku pred očami. Telefón už nič neposiela, len čaká.
+    tel.vsetko_odoslane() if tel.s.get_by_label(re.compile("odoslané")).count() else None
+    aktualizacia.odloz(tel, 0)
+    tel.s.wait_for_timeout(4_000)
+    pc.pridaj_vec("Kvasnice")
+    t = time.monotonic()
+    tel.s.get_by_text("Kvasnice").wait_for(timeout=8000)
+    s.zmeraj("položka po rýchlom odskoku a návrate", time.monotonic() - t)
+    s.ok("po rýchlom odskoku a návrate zmeny od ostatných chodia ďalej")
     s.bez_chyb()
 
 
