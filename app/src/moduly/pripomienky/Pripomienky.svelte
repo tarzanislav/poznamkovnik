@@ -7,7 +7,6 @@
   import { chod, vymen } from '../../lib/cesta.svelte'
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
-  import { vetaOUpozorneni } from '../../lib/upozornenia.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu from '../../prvky/Menu.svelte'
@@ -18,6 +17,7 @@
   import OknoPripomienky from './OknoPripomienky.svelte'
   import OknoTerminu from './OknoTerminu.svelte'
   import OknoTicha from './OknoTicha.svelte'
+  import OUpozorneniach from './OUpozorneniach.svelte'
   import Riadok from './Riadok.svelte'
   import { ptxt } from './texty.svelte'
   import { jePripomienka, type Uloha } from './ukony'
@@ -54,9 +54,6 @@
     if (u) okno = { druh: 'uloha', id }
     vymen('pripomienky', ...(u && !jePripomienka(u) ? ['terminy'] : []))
   })
-
-  const videnaVeta = sleduj(() => jadro().nastavenia.zariadenie(vetaOUpozorneni.kluc, false))
-  const ukazVetu = $derived(ulohy.pripomienky.length > 0 && videnaVeta.nacitane && videnaVeta.hodnota === false)
 </script>
 
 <div class="pripomienky">
@@ -76,16 +73,7 @@
     </div>
     {#key cast}<div class="pridavanie siroke"><Zapis druh={cast} clenovia={clenovia.hodnota} naPocitaci /></div>{/key}
 
-    {#if cast === 'pripomienka' && ukazVetu}
-      <div class="harok veta">
-        <Ikona meno="info" />
-        <div>
-          <p>{ptxt().upozornenie[vetaOUpozorneni.text]}</p>
-          <p class="male tlmene">{ptxt().upozornenie.kalendar}</p>
-          <button class="tl" onclick={() => void jadro().nastavenia.nastavZariadenie(vetaOUpozorneni.kluc, true)}>{ptxt().upozornenie.rozumiem}</button>
-        </div>
-      </div>
-    {/if}
+    {#if cast === 'pripomienka' && ulohy.pripomienky.length > 0}<OUpozorneniach />{/if}
 
     {#each skupiny as s (s.id)}
       <section class="harok" aria-label={ptxt().skupiny[s.id]}>
@@ -190,18 +178,6 @@
   }
   .vybavene {
     margin-top: var(--m-5);
-  }
-  .veta {
-    display: flex;
-    gap: var(--m-3);
-    margin-bottom: var(--m-3);
-    padding: var(--m-4);
-  }
-  .veta > div {
-    display: grid;
-    gap: var(--m-2);
-    justify-items: start;
-    min-width: 0;
   }
   .siroke {
     display: none;

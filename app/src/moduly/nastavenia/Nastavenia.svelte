@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
+  import type { Component } from 'svelte'
   import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
   import { maKlavesnicu } from '../../lib/klavesy'
@@ -24,6 +25,10 @@
   import Skratky from './Skratky.svelte'
   import Verzia from './Verzia.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
+
+  /** Slová aj logika patria k Pripomienkam a načítajú sa s nimi. */
+  let Upozornenia = $state.raw<Component>()
+  void import('../pripomienky/nacitaj').then((m) => m.nacitajNastavenie()).then((o) => (Upozornenia = o), () => {})
 
   let { casti: _casti }: { casti: readonly string[] } = $props()
 
@@ -130,6 +135,8 @@
       <button class="tl" onclick={() => (okno = 'lista')}><Ikona meno="dalsie" velkost={22} />{txt().nastavenia.lista.upravit}</button>
     </div>
   </section>
+
+  {#if Upozornenia}<Upozornenia />{/if}
 
   {#if instalacia !== 'netreba'}
     <section class="harok karta plocha">

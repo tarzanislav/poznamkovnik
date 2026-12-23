@@ -142,6 +142,46 @@ export const sk = {
     rozumiem: 'Rozumiem',
   },
 
+  /** Čo sa stane, keď je aplikácia zavretá. Nikdy nie viac, než potvrdil server (0009 B). */
+  dorucenie: {
+    nadpis: 'Upozornenia',
+    prepinac: 'Upozorniť, aj keď je aplikácia zavretá',
+    prepinacPopis: 'Platí pre toto zariadenie.',
+    skryt: 'Neukazovať, o čo ide',
+    skrytPopis: 'Na zamknutej obrazovke bude len „Máš pripomienku“. Platí na všetkých tvojich zariadeniach.',
+    ponuka: 'Poznámkovník ťa vie upozorniť, aj keď je zavretý. Stačí to na tomto zariadení raz povoliť.',
+    zapnut: 'Zapnúť upozornenia',
+    terazNie: 'Teraz nie',
+    akoNaTo: 'Ako na to',
+    nepodariloSa: 'Upozornenia sa nepodarilo zapnúť. Skús to znova, keď bude internet.',
+    pride: 'Príde, aj keď je aplikácia zavretá.',
+    posielaSa: 'Nechaj aplikáciu chvíľu otvorenú, kým sa upozornenie pripraví.',
+    neskor: 'Príde, ak aplikáciu dovtedy aspoň raz otvoríš. Včas ti to pripomenieme.',
+    lenOtvorena: 'Príde, len keď je aplikácia otvorená.',
+    preco: {
+      nezapnute: 'Upozornenia na tomto zariadení nie sú zapnuté.',
+      odmietnute: 'Prehliadač má upozornenia z Poznámkovníka zakázané. Povolíš ich v jeho nastaveniach.',
+      plocha: 'Na iPhone a iPade to ide, až keď si Poznámkovník pridáš na plochu.',
+      nevie: 'Tento prehliadač upozornenia do zavretej aplikácie nevie.',
+      spolocne: 'Spoločné zariadenie upozorní, len keď je aplikácia otvorená.',
+      server: 'Upozornenia do zavretej aplikácie zatiaľ neposielame.',
+      vela_zariadeni: 'Upozornenia máš zapnuté už na piatich zariadeniach. Vypni ich tam, kde ich netreba.',
+      sluzba: 'Prehliadač upozornenia opakovane odmietol. Skúsime to znova pri každom otvorení.',
+      vela: 'Na ten deň je upozornení priveľa.',
+      dnes_dost: 'Dnes už bolo zmien priveľa. Zajtra aplikáciu otvor a upozornenie sa pripraví.',
+    },
+    /** Pri „Komu“, keď vec patrí niekomu inému alebo všetkým. */
+    inemu: 'Kto má Poznámkovník zavretý, dozvie sa o tom, až keď ho otvorí.',
+  },
+
+  /** Upozornenie na zamknutej obrazovke. */
+  balik: {
+    skryte: 'Máš pripomienku',
+    viac: (n: number) => sPoctom(n, 'pripomienka', 'pripomienky', 'pripomienok'),
+    vyzva: 'Otvor Poznámkovník, aby pripomienky chodili ďalej.',
+    zmeskane: 'Zmeškané',
+  },
+
   ticho: {
     nadpis: 'Tiché hodiny',
     text: 'V tomto čase ťa Poznámkovník neruší. Čo v ňom vyjde, príde naraz po ňom.',

@@ -136,6 +136,44 @@ export const de: TextyPripomienok = {
     rozumiem: 'Verstanden',
   },
 
+  /** Was passiert, wenn die App geschlossen ist (siehe sk.ts). */
+  dorucenie: {
+    nadpis: 'Mitteilungen',
+    prepinac: 'Auch melden, wenn die App geschlossen ist',
+    prepinacPopis: 'Gilt für dieses Gerät.',
+    skryt: 'Nicht zeigen, worum es geht',
+    skrytPopis: 'Auf dem Sperrbildschirm steht dann nur „Du hast eine Erinnerung“. Gilt auf allen deinen Geräten.',
+    ponuka: 'Poznámkovník kann sich auch melden, wenn es geschlossen ist. Du musst es auf diesem Gerät nur einmal erlauben.',
+    zapnut: 'Mitteilungen einschalten',
+    terazNie: 'Jetzt nicht',
+    akoNaTo: 'So geht’s',
+    nepodariloSa: 'Die Mitteilungen ließen sich nicht einschalten. Versuch es noch einmal, sobald du Internet hast.',
+    pride: 'Kommt auch, wenn die App geschlossen ist.',
+    posielaSa: 'Lass die App noch kurz offen, bis die Mitteilung vorbereitet ist.',
+    neskor: 'Kommt, wenn du die App bis dahin mindestens einmal öffnest. Wir erinnern dich rechtzeitig daran.',
+    lenOtvorena: 'Kommt nur, wenn die App geöffnet ist.',
+    preco: {
+      nezapnute: 'Auf diesem Gerät sind die Mitteilungen nicht eingeschaltet.',
+      odmietnute: 'Der Browser blockiert Mitteilungen von Poznámkovník. Erlauben kannst du sie in seinen Einstellungen.',
+      plocha: 'Auf iPhone und iPad geht das erst, wenn du Poznámkovník zum Home-Bildschirm hinzufügst.',
+      nevie: 'Dieser Browser kann sich bei geschlossener App nicht melden.',
+      spolocne: 'Ein gemeinsames Gerät meldet sich nur, wenn die App geöffnet ist.',
+      server: 'Mitteilungen an die geschlossene App verschicken wir noch nicht.',
+      vela_zariadeni: 'Du hast die Mitteilungen schon auf fünf Geräten eingeschaltet. Schalte sie dort aus, wo du sie nicht brauchst.',
+      sluzba: 'Der Browser hat die Mitteilungen mehrmals abgelehnt. Wir versuchen es bei jedem Öffnen noch einmal.',
+      vela: 'Für diesen Tag sind es zu viele Mitteilungen.',
+      dnes_dost: 'Heute gab es schon zu viele Änderungen. Öffne die App morgen, dann wird die Mitteilung vorbereitet.',
+    },
+    inemu: 'Wer Poznámkovník geschlossen hat, erfährt davon erst beim Öffnen.',
+  },
+
+  balik: {
+    skryte: 'Du hast eine Erinnerung',
+    viac: (n: number) => `${n} ${tvarDvoch(n, 'Erinnerung', 'Erinnerungen')}`,
+    vyzva: 'Öffne Poznámkovník, damit deine Erinnerungen weiter ankommen.',
+    zmeskane: 'Verpasst',
+  },
+
   ticho: {
     nadpis: 'Ruhezeit',
     text: 'In dieser Zeit stört dich Poznámkovník nicht. Was hineinfällt, kommt danach auf einmal.',

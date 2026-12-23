@@ -4,6 +4,7 @@
 import { uschovaWeb } from '@poznamkovnik/jadro'
 import { loroPripravene } from '../lib/loro'
 import type { Instalacia, ObalPlatformy, VysledokUkonu } from './rozhranie'
+import { webPush } from './web-push'
 import { PRAVIDELNE, PRI_NAVRATE, WebVerzia } from './web-verzia'
 
 /** Okno Chromu s ponukou inštalácie; v typoch prehliadača chýba. */
@@ -235,6 +236,9 @@ export function webovaPlatforma(): ObalPlatformy {
         return false
       }
     },
+
+    // Bez pomocného skriptu (vývojový server) niet kto by upozornenie ukázal.
+    ...(verzia ? { webPush: webPush(navigator.serviceWorker, { iphoneBezPlochy: () => jeIphone() && !beziAkoAplikacia(), povod: location.origin }) } : {}),
 
     priNovejVerzii: (volaj) => verzia?.priNovej(() => volaj({ sama: true })) ?? (() => {}),
     skontrolujVerziu: async () => ({ stav: (await verzia?.skontroluj()) ?? 'nezistene' }),

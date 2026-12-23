@@ -25,4 +25,9 @@ export const pripravTexty = (): Promise<void> =>
     throw chyba
   }))
 
+/** Texty v jazyku iného môjho zariadenia; upozornenie preň sa chystá v jeho jazyku. */
+export async function textyV(jazyk: Jazyk): Promise<TextyPripomienok> {
+  return nacitane.get(jazyk) ?? sNezlomitelnymi(await NACITANIE[jazyk](), jazyk)
+}
+
 export const ptxt = (): TextyPripomienok => nacitane.get(vzhlad.teraz.jazyk) ?? nacitane.values().next().value!

@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Spojí jadro s prehliadačom: slová upozornení, povolenie a čo zaznelo, kým bola aplikácia zavretá. Načíta sa hneď po
+// otvorení aplikácie; na nič sa nepýta a bez zapnutia na tomto zariadení len chystá upozornenia pre ostatné moje.
+
+import type { Jadro } from '@poznamkovnik/jadro'
+import { chod, rozober } from '../../lib/cesta.svelte'
+import { txt, vzhlad } from '../../lib/vzhlad.svelte'
+import { platforma } from '../../platforma'
+import { type Jazyk, JAZYKY } from '../../texty/jazyky'
+import { textyV } from './texty.svelte'
+import { slovaUpozorneni } from './upozornenie'
+
+const KODY: Readonly<Record<Jazyk, string>> = { sk: 'sk-SK', cs: 'cs-CZ', en: 'en-GB', de: 'de-DE', ru: 'ru-RU' }
+
+/** Jazyk, ktorý táto verzia nepozná, má zariadenie s novšou; lepšie po anglicky než nič. */
+async function slova(jazyk: string) {
+  const znamy = JAZYKY.find((j) => j === jazyk) ?? 'en'
+  return slovaUpozorneni(await textyV(znamy), znamy === vzhlad.teraz.jazyk ? txt().kod : KODY[znamy])
+}
+
+/** Vracia odpojenie. */
+export function pripojDorucovanie(jadro: Jadro): () => void {
+  const { dorucovanie } = jadro.upozornenia
+  const { webPush } = platforma
+  dorucovanie.pripoj({ texty: slova, jazyk: () => vzhlad.teraz.jazyk, ...(webPush ? { push: webPush.push } : {}) })
+  if (!webPush) return () => {}
+  const zrus = [
+    webPush.pocuvaj({
+      ukazane: (co) => void dorucovanie.ukazane(co).catch(() => {}),
+      otvor: (kam) => {
+        // Výzva „Otvor Poznámkovník“ nikam nevedie, stačí, že je okno vpredu.
+        if (!kam) return
+        const { modul, casti } = rozober(kam)
+        chod(modul, ...casti)
+      },
+    }),
+    dorucovanie.stav.subscribe((s) => {
+      if (s.stav === 'zapnute') void slova(vzhlad.teraz.jazyk).then((t) => webPush.ulozVyzvu(t.vyzva)).catch(() => {})
+    }),
+  ]
+  return () => zrus.forEach((f) => f())
+}
