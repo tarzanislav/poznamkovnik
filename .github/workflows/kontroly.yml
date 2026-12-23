@@ -7,15 +7,15 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
-    branches: [vyvoj]
+    branches: [vyvoj, 'praca/**']
 
 permissions:
   contents: read
 
 concurrency:
   group: kontroly-${{ github.ref }}
-  # Na vetve vyvoj sa bežiaca kontrola dokončí; čakajúcu nahradí novšia.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Na vetve vyvoj sa bežiaca kontrola dokončí; čakajúcu nahradí novšia. Inde stačí najnovší stav.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/vyvoj' }}
 
 jobs:
   kontroly:

@@ -5,7 +5,7 @@
 
 ## Čo sa kontroluje
 
-Workflow **Kontroly** beží pri žiadosti do `main` a pri zmene vetvy `vyvoj`. Nemá tajomstvá ani právo na zápis.
+Workflow **Kontroly** beží pri žiadosti do `main` a pri zmene vetvy `vyvoj` alebo pracovnej vetvy `praca/…`. Nemá tajomstvá ani právo na zápis.
 
 | Krok | Čo zastaví |
 | --- | --- |
