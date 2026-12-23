@@ -50,7 +50,7 @@ h1 {
   line-height: 1.25;
   letter-spacing: -0.014em;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 h2 {
@@ -58,7 +58,7 @@ h2 {
   font-weight: 620;
   line-height: 1.25;
   letter-spacing: -0.008em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 h3 {
@@ -171,7 +171,8 @@ strong {
   max-width: 100%;
   text-align: center;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  /* Nie `anywhere`: to by dovolilo stlačiť tlačidlo vedľa iného až na jedno písmeno. Takto prejde pod neho a zlomí sa len slovo, ktoré sa nezmestí ani samo. */
+  overflow-wrap: break-word;
   transition: background-color var(--rychlo);
 }
 
@@ -308,7 +309,7 @@ dialog,
 
 .riadok > .obsah {
   display: flex;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   align-items: center;
   gap: var(--m-3);
   min-width: 0;

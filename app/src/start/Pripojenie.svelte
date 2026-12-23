@@ -175,7 +175,7 @@
     flex: 1;
     flex-direction: column;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .ikona {
     display: grid;

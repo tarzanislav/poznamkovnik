@@ -13,6 +13,7 @@ export const sk = {
     zrusit: 'Zrušiť',
     hotovo: 'Hotovo',
     zavriet: 'Zavrieť',
+    zavrietOznam: 'Zavrieť oznam',
     spat: 'Späť',
     /** Zruší posledný krok (zmazanie, odškrtnutie). Iný význam než `spat`, ktoré vedie na predošlú obrazovku. */
     vziatSpat: 'Späť',

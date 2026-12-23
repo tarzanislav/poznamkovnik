@@ -53,6 +53,7 @@
   }
   div {
     display: flex;
+    flex-wrap: wrap;
     grid-column: 2;
     gap: 4px;
     margin-left: -12px;

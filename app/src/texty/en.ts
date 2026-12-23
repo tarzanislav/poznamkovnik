@@ -15,6 +15,7 @@ export const en: Texty = {
     zrusit: 'Cancel',
     hotovo: 'Done',
     zavriet: 'Close',
+    zavrietOznam: 'Close message',
     spat: 'Back',
     vziatSpat: 'Undo',
     dalej: 'Continue',
