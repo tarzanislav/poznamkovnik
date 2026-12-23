@@ -514,6 +514,10 @@ export interface NastaveniaPlanu {
   readonly tiche_hodiny: readonly TichyInterval[];
   /** Čo už na tomto zariadení zaznelo; druhý raz sa neukáže. */
   readonly zaznelo: ReadonlyMap<string, Zaznelo>;
+  /** Koľko ms dopredu; predvolene 14 dní. */
+  readonly dopredu?: number;
+  /** Bez „Zmeškaných“: doručiť do zavretej aplikácie sa dá len to, čo ešte len bude. */
+  readonly lenBuduce?: boolean;
 }
 
 /** Upozornenia tohto zariadenia zo všetkých priestorov. Stav „zaznelo“ sa nesynchronizuje (0001 §6). */
@@ -529,6 +533,108 @@ export interface Upozornenia {
   zaznelo(kluce: readonly string[]): Promise<void>;
   /** Človek upozornenie otvoril alebo zavrel; výraznejšie opakovanie už netreba. */
   odozva(kluce: readonly string[]): Promise<void>;
+  /** Upozornenia do zavretej aplikácie. */
+  readonly dorucovanie: Dorucovanie;
+}
+
+// Upozornenia do zavretej aplikácie (0009 B).
+
+/** Prečo upozornenie príde len v otvorenej aplikácii. */
+export type DovodNedorucenia =
+  /** Dá sa zapnúť ťuknutím (`Dorucovanie.zapni`). */
+  | 'nezapnute'
+  /** Povolenie človek v prehliadači odmietol; vrátiť sa dá len v jeho nastaveniach. */
+  | 'odmietnute'
+  /** iPhone a iPad: najprv treba aplikáciu pridať na plochu. */
+  | 'plocha'
+  /** Prehliadač alebo jeho služba to nevie. */
+  | 'nevie'
+  /** Spoločné zariadenie rodiny nepatrí nikomu. */
+  | 'spolocne'
+  /** Server upozornenia nedoručuje, alebo to ešte nevieme. */
+  | 'server'
+  /** Účet už má upozornenia zapnuté na piatich zariadeniach. */
+  | 'vela_zariadeni'
+  /** Služba prehliadača upozornenia opakovane odmietla. */
+  | 'sluzba';
+
+/** Ako je na tom toto zariadenie. */
+export type StavDorucovania = { readonly stav: 'zapnute' } | { readonly stav: 'vypnute'; readonly preco: DovodNedorucenia };
+
+/** Čo sa stane s najbližším upozornením na jednu vec, keď človek aplikáciu zavrie. Nikdy nesľubuje, čo server nepotvrdil. */
+export type Dorucenie =
+  /** Server ho má. Zavretie aplikácie ani vypnutie telefónu mu nevadí. */
+  | { readonly stav: 'pride' }
+  /** Na server ešte neprišlo: „Nechaj aplikáciu chvíľu otvorenú.“ */
+  | { readonly stav: 'posiela_sa' }
+  /** Je ďalej, než zoznam na serveri siaha; príde, keď sa dovtedy niektoré moje zariadenie otvorí. */
+  | { readonly stav: 'neskor' }
+  /** `vela`: na ten deň je upozornení viac, než sa dá doručiť. `dnes_dost`: dnes sa už zoznam na serveri zmeniť nedá. */
+  | { readonly stav: 'len_otvorena'; readonly preco: DovodNedorucenia | 'vela' | 'dnes_dost' };
+
+export interface TextUpozornenia {
+  readonly nadpis: string;
+  readonly text: string;
+}
+/** Slová upozornení v jednom jazyku. Dni počíta k `Upozornenie.kedy`, lebo vtedy ich človek číta. */
+export interface TextyUpozorneni {
+  /** `skryty`: človek nechce, aby bolo na zamknutej obrazovke vidieť, o čo ide. */
+  upozornenie(u: Upozornenie, kde: { readonly pasmo: string; readonly skryty: boolean }): TextUpozornenia;
+  /** „Otvor Poznámkovník, aby pripomienky chodili ďalej.“ */
+  readonly vyzva: TextUpozornenia;
+  /** Pred nadpis upozornenia, ktoré prišlo neskoro. */
+  readonly zmeskane: string;
+}
+
+/** Odber Web Push z prehliadača. */
+export interface OdberPrehliadaca {
+  readonly adresa: string;
+  readonly p256dh: Uint8Array;
+  readonly auth: Uint8Array;
+}
+/** Web Push tohto prehliadača; nič z toho nepoužíva jadro bez súhlasu človeka. */
+export interface PushPrehliadaca {
+  /** `mozno`: na povolenie sa treba opýtať, a to len ťuknutím. */
+  povolenie(): 'povolene' | 'mozno' | 'odmietnute' | 'plocha' | 'nevie';
+  /** Ukáže otázku prehliadača. */
+  opytajSa(): Promise<void>;
+  odber(): Promise<OdberPrehliadaca | undefined>;
+  /** Nový odber s verejným kľúčom `kluc`; starý sa zruší. */
+  prihlas(kluc: Uint8Array): Promise<OdberPrehliadaca>;
+  zrus(): Promise<void>;
+}
+
+/** Čo jadro o upozorneniach nevie samo. */
+export interface ObalUpozorneni {
+  /** Texty v jazyku zariadenia, ktorému sa upozornenie chystá; nemusí to byť jazyk tohto. */
+  texty(jazyk: string): Promise<TextyUpozorneni>;
+  jazyk(): string;
+  /** Chýba tam, kde Web Push nie je (Android a Windows ako aplikácia). */
+  readonly push?: PushPrehliadaca & {
+    /** Adresa aplikácie, napr. „https://app.example“; otvorí ju ťuknutie na upozornenie. */
+    readonly povod: string;
+  };
+}
+
+/** Čo ukázal pomocný skript, kým bola aplikácia zavretá. */
+export interface UkazaneUpozornenie {
+  readonly kluc: string;
+  readonly kedy: Cas;
+  /** Človek ho otvoril alebo zavrel. */
+  readonly odozva: boolean;
+}
+
+export interface Dorucovanie {
+  readonly stav: Sledovane<StavDorucovania>;
+  /** Čo platí pre jednu pripomienku alebo termín; `undefined` = na túto vec toto zariadenie neupozorní. */
+  pre(id: Id): Sledovane<Dorucenie | undefined>;
+  /** Volá sa raz po otvorení jadra. Bez neho jadro nič nedoručuje. */
+  pripoj(obal: ObalUpozorneni): void;
+  /** Len z ťuknutia človeka: prehliadač sa inak na povolenie neopýta. */
+  zapni(): Promise<StavDorucovania>;
+  vypni(): Promise<void>;
+  /** Ohlási, čo na tomto zariadení ukázal pomocný skript; v otvorenej aplikácii už nezaznie. */
+  ukazane(co: readonly UkazaneUpozornenie[]): Promise<void>;
 }
 
 export interface MoznostiKalendara {

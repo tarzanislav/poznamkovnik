@@ -6,6 +6,7 @@
 import {
   type Bajty,
   balikPlati,
+  BUDIKY,
   type CisloOkruhu,
   CASY,
   dekodujBalik,
@@ -32,6 +33,7 @@ import {
   STAV_ZALOHY,
   type SpravaKlienta,
   type SpravaServera,
+  textNaBajty,
   textAhoj,
   textBalika,
   textPrijatejObalky,
@@ -81,6 +83,15 @@ interface Prihlasene extends Strana {
   caka?: Cakajuce[]
 }
 
+interface ZoznamBudikov {
+  readonly adresa: string
+  readonly odtlacok: string
+  readonly kluc: Uint8Array
+  readonly zruseny: boolean
+  dnes: number
+  zoznam: { readonly id: string; readonly kedy: number; readonly listok: string; readonly balik: Uint8Array }[]
+}
+
 export class PriestorNaServeri {
   generacia: string | null = null
   druh: 'sukromny' | 'rodina' = 'sukromny'
@@ -93,6 +104,10 @@ export class PriestorNaServeri {
   zariadenia = new Map<string, { clen: IdHex; naposledy: number }>()
   vyrok: Bajty | undefined
   spojenia = new Set<Prihlasene>()
+  /** Upozornenia do zavretej aplikácie (0009): to isté pravidlo ako na skutočnom serveri, len bez opakovania pri chybe. */
+  budiky = new Map<IdHex, ZoznamBudikov>()
+  zapisovBudikov = 0
+  #zvoni: ReturnType<typeof setTimeout> | undefined
   /** Predzvesti zariadení, ktoré odišli (0008). */
   zanechane = new Map<string, PredzvestServera>()
 
@@ -147,6 +162,59 @@ export class PriestorNaServeri {
     else p.caka.push({ ...nova, od })
     this.#ohlasPredzvesti()
   }
+  ohlasBudiky(komu = [...this.spojenia]): void {
+    const cas = this.s.teraz()
+    const zariadenia = [...this.budiky].map(([zariadenie, z]) => ({ zariadenie, odtlacok: z.odtlacok, zruseny: z.zruseny, dnes: z.dnes, budiky: z.zoznam.filter((b) => b.kedy > cas).map((b) => b.id) }))
+    for (const p of komu) if (p.clen !== undefined) this.posli(p, { typ: 'budiky_mam', zapisov: this.zapisovBudikov, zariadenia })
+  }
+  /** Vráti kód chyby, alebo nič. */
+  #budiky(m: Extract<SpravaKlienta, { typ: 'budiky' }>): 'bez_prava' | 'plny' | 'nespravne' | 'preplnene' | undefined {
+    if (this.druh !== 'sukromny' || !this.s.dorucuje) return 'bez_prava'
+    if (this.zapisovBudikov >= BUDIKY.zapisovZaDen) return 'preplnene'
+    const po = new Map(this.budiky)
+    let i = 0
+    for (const z of m.zoznamy) {
+      if (z.adresa === null) {
+        po.delete(z.zariadenie)
+        continue
+      }
+      const odtlacok = naHex(sha256(textNaBajty(z.adresa)).subarray(0, 8))
+      const mam = po.get(z.zariadenie)
+      const ten = mam?.odtlacok === odtlacok ? mam : undefined
+      if (!this.zariadenia.has(z.zariadenie) || this.zablokovane.has(z.zariadenie) || ten?.zruseny === true) return 'bez_prava'
+      const zoznam = [...(ten?.zoznam ?? []).filter((b) => z.ostavaju.includes(b.id)), ...z.nove.map((n) => ({ ...n, balik: m.upozornenia[i++]! }))]
+      if (new Set(zoznam.map((b) => b.id)).size !== zoznam.length || zoznam.some((b) => b.kedy < this.s.teraz() - 3_600_000 || b.kedy > this.s.teraz() + BUDIKY.dopredu + 3_600_000)) return 'nespravne'
+      const dni = zoznam.map((b) => Math.floor(b.kedy / 86_400_000))
+      if (zoznam.length > BUDIKY.naZariadenie || dni.some((d) => dni.filter((x) => x === d).length > BUDIKY.zaDen)) return 'plny'
+      po.set(z.zariadenie, { adresa: z.adresa, odtlacok, kluc: z.kluc!, zruseny: false, dnes: mam?.dnes ?? 0, zoznam })
+    }
+    if (po.size > BUDIKY.zariadeni) return 'plny'
+    this.budiky = po
+    this.zapisovBudikov++
+    this.#nastavZvonenie()
+    this.ohlasBudiky()
+    return undefined
+  }
+  #nastavZvonenie(): void {
+    clearTimeout(this.#zvoni)
+    const najblizsi = Math.min(...[...this.budiky.values()].flatMap((z) => z.zoznam.map((b) => b.kedy)))
+    if (najblizsi === Infinity) return
+    this.#zvoni = setTimeout(() => {
+      const cas = this.s.teraz()
+      for (const z of this.budiky.values()) {
+        const splatne = z.zoznam.filter((b) => b.kedy <= cas)
+        z.zoznam = z.zoznam.filter((b) => b.kedy > cas)
+        for (const b of splatne) {
+          z.dnes++
+          this.s.dorucene.push({ adresa: z.adresa, kluc: z.kluc, ...b })
+          if (this.s.zruseneAdresy.has(z.adresa)) Object.assign(z, { zruseny: true, adresa: '', zoznam: [] })
+        }
+      }
+      this.#nastavZvonenie()
+      this.ohlasBudiky()
+    }, Math.min(2_000_000_000, Math.max(0, najblizsi - this.s.teraz())))
+  }
+
   /** Zariadenie, ktorému ostalo aj staré mŕtve spojenie, sa počíta raz. */
   #ohlasPritomnych(): void {
     const zariadenia = new Map([...this.spojenia].flatMap((p) => (p.clen === undefined ? [] : [[p.zariadenie!, p.clen] as const])))
@@ -270,6 +338,7 @@ export class PriestorNaServeri {
     this.#ohlasPritomnych()
     for (const [k, z] of this.zanechane) if (z.od + CASY.predzvest < this.s.teraz()) this.zanechane.delete(k)
     this.#ohlasPredzvesti()
+    if (this.druh === 'sukromny' && this.s.dorucuje) this.ohlasBudiky([p])
   }
 
   #chybajuKluce(): { clen: IdHex; okruh: CisloOkruhu }[] {
@@ -306,6 +375,10 @@ export class PriestorNaServeri {
         const { okruh, doky, pocet, vek, este, kod } = m
         const cas = this.s.teraz()
         return this.#nastavPredzvest(p, okruh, pocet === 0 ? undefined : { okruh, doky, pocet, od: cas - vek, do: cas + este, kod })
+      }
+      case 'budiky': {
+        const kod = this.#budiky(m)
+        return kod === undefined ? undefined : chyba(kod, kod === 'preplnene' ? { skus_po: (Math.floor(this.s.teraz() / 86_400_000) + 1) * 86_400_000 } : {})
       }
       case 'daj': {
         if (!smie(m.okruh)) return chyba('bez_prava', { okruh: m.okruh })
@@ -515,6 +588,12 @@ export class ServerVPamati {
   ignorujPlatnostSchranky = false
   posunHodin = 0
   oneskorenie = 5
+  /** Server doručuje upozornenia (0009 B6); inak sa správa ako starší. */
+  dorucuje = false
+  /** Čo server odovzdal službám prehliadačov. */
+  readonly dorucene: { readonly adresa: string; readonly kluc: Uint8Array; readonly kedy: number; readonly listok: string; readonly balik: Uint8Array }[] = []
+  /** Odbery, ktoré služba už nepozná. */
+  readonly zruseneAdresy = new Set<string>()
   /** Starší server, ktorý o predzvestiach nevie. */
   bezPredzvesti = false
   /** Priepustnosť spojenia v bajtoch za ms v každom smere; 0 = bez obmedzenia. */
