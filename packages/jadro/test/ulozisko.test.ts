@@ -304,10 +304,13 @@ describe('miestne úložisko', () => {
   })
 
   test('U14 zmena odišla na server, ale jej miestny zápis zlyhal: zariadenie si ju prečíta späť', async () => {
-    const rozdielne: number[] = []
+    const rozdielne: string[] = []
     let odisli = 0
-    for (let kedy = 0; kedy < 40; kedy++) {
-      await riadene(1400, async () => {
+    // Okamih, v ktorom zmena stihne odísť a jej zápis potom zlyhá, má pri jednom semienku len pár milisekúnd
+    // a s každou zmenou poradia úloh sa posunie; preto viac semienok.
+    for (let i = 0; i < 75; i++) {
+      const [semienko, kedy] = [[1400, 1402, 1403][i % 3]!, 8 + Math.floor(i / 3)]
+      await riadene(semienko, async () => {
         const s = new ServerVPamati()
         const a = new Zariadenie('A', s)
         const b = new Zariadenie('B', s)
@@ -339,7 +342,7 @@ describe('miestne úložisko', () => {
         await zosynchronizovane(a, b)
         const [uA, uB] = [await pockaj(stav(a)), await pockaj(stav(b))]
         if (uB.text.includes('chlieb')) odisli++
-        if (uA.odtlacok !== uB.odtlacok) rozdielne.push(kedy)
+        if (uA.odtlacok !== uB.odtlacok) rozdielne.push(`semienko ${semienko}, ${kedy} ms`)
       }, [{ cast: 1, najviac: 3 }])
     }
     expect(rozdielne).toEqual([])
