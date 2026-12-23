@@ -8,6 +8,14 @@ import { bajtyNaText, textNaBajty } from '@poznamkovnik/protokol'
 import type { Uschova } from '../rozhranie'
 import { Databaza } from './databaza'
 
+/** Mená tajomstiev; sú nemenné (docs/nemenne-hodnoty.md). */
+export const USCHOVA = {
+  zariadenie: 'zariadenie',
+  zachrannyKod: 'zachranny-kod',
+  staryUcet: 'stary_ucet',
+  rodina: 'rodina',
+} as const
+
 const KLUC_OBALU = 'obal-v1'
 
 interface Zabalene {
