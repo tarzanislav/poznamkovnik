@@ -22,7 +22,7 @@ Asi pol hodiny. Robí sa až vtedy, keď pomocník pošle **adresu aplikácie**.
 | 2 | Kliknite na **Začať písať**. | Prázdne poznámky. Nikto nepýta meno, e-mail ani heslo. | |
 | 3 | Kliknite na **Zapísať**, napíšte dva riadky, napríklad `Zalievanie` a pod to `fikus raz za týždeň`. Potom **Uložiť ako poznámku**. | Poznámka „Zalievanie“ v zozname. | |
 | 4 | Počkajte asi pol minúty a pozrite sa vľavo dole. | „Všetko odoslané“. | |
-| 5 | Zavrite celý prehliadač a otvorte adresu znova. | Poznámka tam stále je. | |
+| 5 | Zavrite celý prehliadač a otvorte adresu znova. | Otvorí sa **Prehľad** s dnešným dátumom a meninami. Pod **Poznámky** je poznámka stále tam. | |
 
 ## 2. Telefón ako vaše druhé zariadenie (7 minút)
 

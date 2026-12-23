@@ -112,5 +112,6 @@ Predvolene vypnuté. Zapne sa výberom obce podľa názvu; skôr, než sa čoko�
 2. Prehľad sa nedá vypnúť ako Nákupy; kto ho nechce, má ho pod „Viac“.
 3. Hlavička je „Prehľad“, pozdrav je v paneli Dnes, aby sa dal vypnúť a presunúť.
 4. „Prehľad dňa“, príslovia, odpočítavanie, nápad na dnes a zápis jedným riadkom z plánu tu nie sú; zapisuje sa tlačidlom „Zapísať“ ako inde.
+5. Poradie panelov sa mení šípkami rovnako ako lišta; ťahanie prstom z plánu nie je, šípky fungujú aj s čítačkou a klávesnicou.
 
 Stráži to časť `z` v `skusky/skusky.py`, `app/test/prehlad.test.ts` a `packages/jadro/test/sviatky.test.ts`.
