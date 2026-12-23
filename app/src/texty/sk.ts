@@ -196,12 +196,7 @@ export const sk = {
     novyStitok: 'Nový štítok',
     stitokPriklad: 'Napríklad recept',
     zositPriklad: 'Napríklad Dovolenka',
-    predvolene: {
-      'zosit-domov': 'Domov',
-      'zosit-rodina': 'Rodina',
-      'zosit-skola': 'Škola',
-      'zosit-ja': 'Ja',
-    } as Record<string, string>,
+    predvolene: { 'zosit-domov': 'Domov' } as Record<string, string>,
     kos: 'Kôš',
     kosText: 'Zmazané poznámky a nákupné zoznamy tu ostanú 30 dní.',
     kosPrazdny: 'Kôš je prázdny',
@@ -338,7 +333,7 @@ export const sk = {
 
   rodina: {
     uvodNadpis: 'Nakupujte a píšte spolu',
-    uvodText: 'Zoznam na nákup uvidí celá rodina a zmeny sa ukážu všetkým. Tvoje vlastné poznámky ostanú len tvoje.',
+    uvodText: 'Zoznam na nákup uvidí celá rodina a zmeny sa ukážu všetkým. Tvoje vlastné poznámky ostanú len tvoje. Koho do nej pozveš, je na tebe. Pokojne aj kamaráta.',
     zalozit: 'Založiť rodinu',
     pripojitSa: 'Pridať sa k rodine',
     nazov: 'Ako sa bude volať?',

@@ -1134,7 +1134,7 @@ describe('párovanie a záchrana', () => {
       const j = z.jadro
       await pockaj(sukromny(z).poznamky.zosity.pridaj({ nazov: `zošit ${m}`, poradie: 'z' }))
       const stitok = await pockaj(sukromny(z).poznamky.stitky.pridaj({ nazov: `štítok ${m}` }))
-      await pockaj(sukromny(z).poznamky.vytvor({ nazov: `v zošite ${m}`, zosit: 'zosit-skola', stitky: [stitok.id] }))
+      await pockaj(sukromny(z).poznamky.vytvor({ nazov: `v zošite ${m}`, zosit: 'zosit-domov', stitky: [stitok.id] }))
       await pockaj(sukromny(z).zoznamy.pridajPolozky(sukromny(z).zoznamy.predvoleny.hodnota(), [{ nazov: `vec ${m}` }]))
       await pockaj(sukromny(z).zoznamy.zapamataj(`vec ${m}`, { kategoria: m }))
       await pockaj(j.nastavenia.upravUcet({ mena: m === 'a' ? 'EUR' : 'CZK' }))
@@ -1149,7 +1149,7 @@ describe('párovanie a záchrana', () => {
     await zosynchronizovane(a, pc)
     for (const z of [a, pc]) {
       const zosity = await pockaj(sukromny(z).poznamky.zosity.vsetky.pripravene())
-      expect(zosity.map((x) => x.nazov).sort()).toEqual(['', '', '', 'Dom', 'zošit a', 'zošit pc'])
+      expect(zosity.map((x) => x.nazov).sort()).toEqual(['Dom', 'zošit a', 'zošit pc'])
       const zoznamy = await pockaj(sukromny(z).zoznamy.hlavicky.vsetky.pripravene())
       expect(zoznamy).toHaveLength(1)
       expect((await nazvy(sukromny(z))).sort()).toEqual(['vec a', 'vec pc'])
@@ -1158,7 +1158,7 @@ describe('párovanie a záchrana', () => {
       expect(z.jadro.ucet.profil.hodnota().meno).toBe('Mama')
       const zaznam = (await pockaj(sukromny(z).poznamky.hlavicky.pripravene())).find((x) => x.nazov === 'v zošite pc')!
       const stitky = await pockaj(sukromny(z).poznamky.stitky.vsetky.pripravene())
-      expect(zaznam.zosit).toBe('zosit-skola')
+      expect(zaznam.zosit).toBe('zosit-domov')
       expect(stitky.find((x) => x.id === zaznam.stitky[0])!.nazov).toBe('štítok pc')
       const druhy = [...z.jadro.spravca.riadky.get(sukromny(a).kontext.id)!.values()].map((r) => r.druh)
       for (const d of ['ucet', 'zosity', 'nakup', 'zoznam']) expect(druhy.filter((x) => x === d)).toHaveLength(1)
