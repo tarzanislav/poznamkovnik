@@ -104,7 +104,9 @@ Predvolene vypnuté. Zapne sa výberom obce podľa názvu; skôr, než sa čoko�
 | otvorenie Prehľadom | 1 719 | 1 453–2 116 |
 | prechod na Prehľad v bežiacej aplikácii (sedem ťuknutí) | 105 | 62–358 |
 
-**Prehľad samotný je na obrazovke hlboko pod sekundu.** Studené otvorenie celej aplikácie na tak spomalenom procesore pod sekundu nie je a nebolo ani s poznámkami; Prehľad k nemu pridáva menej, než je rozdiel medzi behmi. Prvá obrazovka má 90 kB z 95, ostatné časti 413 kB (strop zvýšený zo 420 na 450).
+Po zlúčení s upozorneniami a `praca/cas` (päť behov, striedavo, záťaž 4,8): poznámky pred Prehľadom 1 906 (1 303–2 201), poznámkami teraz 1 287 (1 119–2 865), Prehľadom 1 417 (1 297–2 085). Rozsahy sa prekrývajú, takže to znamená len „nespomalilo sa“. Pri záťaži 6,9 trvalo jedno otvorenie Prehľadom v Skúšobni 4,7 s; tá preto čas otvorenia len vypisuje a stráži prechod na Prehľad (do 1 s).
+
+**Prehľad samotný je na obrazovke hlboko pod sekundu.** Studené otvorenie celej aplikácie na tak spomalenom procesore pod sekundu nie je a nebolo ani s poznámkami; Prehľad k nemu pridáva menej, než je rozdiel medzi behmi. Prvá obrazovka má 92 kB z 95, ostatné časti aj s upozorneniami 434 kB (strop zvýšený zo 420 na 450).
 
 ## Rozhodnuté bez vlastníka
 
