@@ -7,10 +7,15 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { skuskaPripomienok, TAJNE_NAZVY } from './skuska_pripomienok.mjs'
+import { cisloVerzie as cisloZVerzie } from '../../scripts/vydanie-android.mjs'
 
 const [apk, snimky, novaApk, cudziaApk] = process.argv.slice(2)
 const ID = 'app.poznamkovnik.skuska'
 const OKNO = `${ID}/app.poznamkovnik.MainActivity`
+const STARA = String(cisloZVerzie(JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version))
+/** Rovnaká ako v kroku „Zostavenie“ v android.yml; vyššia než každá skutočná. */
+const VERZIA_NOVEJ = '99.0.0'
+const NOVA = String(cisloZVerzie(VERZIA_NOVEJ))
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64 << 20 })
 const shell = (prikaz) => adb('shell', prikaz)
 const pockaj = (ms) => new Promise((h) => setTimeout(h, ms))
@@ -258,7 +263,7 @@ const cisloVerzie = () => shell(`dumpsys package ${ID}`).match(/versionCode=(\d+
 /** Pripraví vydanie v priečinku ladiacej zostavy a aplikáciu spustí odznova. */
 async function vydanie(cesta, zmena = {}) {
   const obsah = readFileSync(cesta)
-  const android = { verzia: '0.2.0', cislo: 2000, velkost: obsah.length, sha256: createHash('sha256').update(obsah).digest('hex'), minSdk: 26, ...zmena }
+  const android = { verzia: VERZIA_NOVEJ, cislo: Number(NOVA), velkost: obsah.length, sha256: createHash('sha256').update(obsah).digest('hex'), minSdk: 26, ...zmena }
   writeFileSync('/tmp/verzia.json', JSON.stringify({ android }))
   adb('push', cesta, '/data/local/tmp/nova.apk')
   adb('push', '/tmp/verzia.json', '/data/local/tmp/verzia.json')
@@ -268,10 +273,10 @@ async function vydanie(cesta, zmena = {}) {
   spusti()
   return pripoj()
 }
-over(cisloVerzie() === '1000', `nainštalovaná verzia ${cisloVerzie()}`)
+over(cisloVerzie() === STARA, `nainštalovaná verzia ${cisloVerzie()}`)
 
 s = await vydanie(novaApk, { sha256: '0'.repeat(64) })
-over((await s.volaj('plugin:obal|aktualizacia_zisti')).ok?.verzia === '0.2.0', 'nová verzia sa nájde')
+over((await s.volaj('plugin:obal|aktualizacia_zisti')).ok?.verzia === VERZIA_NOVEJ, 'nová verzia sa nájde')
 over((await s.volaj('plugin:obal|aktualizacia_stiahni')).kod === 'nesedi_sucet', 'zlý kontrolný súčet sa odmietne')
 s.zavri()
 
@@ -280,7 +285,7 @@ await s.volaj('plugin:obal|aktualizacia_zisti')
 over((await s.volaj('plugin:obal|aktualizacia_stiahni')).kod === 'iny_podpis', 'APK s cudzím podpisom sa odmietne')
 s.zavri()
 
-s = await vydanie(novaApk, { cislo: 1000 })
+s = await vydanie(novaApk, { cislo: Number(STARA) })
 over(JSON.stringify((await s.volaj('plugin:obal|aktualizacia_zisti')).ok) === '{}', 'rovnaká verzia sa neponúkne')
 s.zavri()
 
@@ -363,7 +368,7 @@ await klikni('^(Použiť|Use it)$')
 over(await oknoInstalacie(), `ďalšie ťuknutie okno otvorí znova (${okno()})`)
 await tukni('Cancel')
 await naseOkno()
-over(cisloVerzie() === '1000' && !(await obrazovka()).zmrazena, 'po zrušení beží stará verzia ďalej')
+over(cisloVerzie() === STARA && !(await obrazovka()).zmrazena, 'po zrušení beží stará verzia ďalej')
 shell('svc wifi enable')
 
 // Poznámka zapísaná tak, ako ju píše človek: tlačidlo Zapísať, text, do poznámok.
@@ -388,13 +393,13 @@ const vysledok = s.volaj('plugin:obal|aktualizacia_vysledok')
 await pockaj(3000)
 snimka('4-okno-systemu')
 await tukni('Cancel')
-over((await vysledok).kod === 'zrusene' && cisloVerzie() === '1000', 'zrušenie v okne systému nič nezmení')
+over((await vysledok).kod === 'zrusene' && cisloVerzie() === STARA, 'zrušenie v okne systému nič nezmení')
 
 const potvrd = async () => {
   void s.volaj('plugin:obal|aktualizacia_nainstaluj').catch(() => {})
   await tukni('Update')
   await skusaj(async () => {
-    if (cisloVerzie() !== '2000') throw new Error('ešte nie')
+    if (cisloVerzie() !== NOVA) throw new Error('ešte nie')
   }, 40).catch(() => {
     snimka(`5-ostala-stara-${Date.now()}`)
     console.log(`            stará verzia ostala; ${okno()}`)
@@ -402,7 +407,7 @@ const potvrd = async () => {
   })
   return cisloVerzie()
 }
-over((await potvrd()) === '2000', `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
+over((await potvrd()) === NOVA, `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
 s.zavri()
 // Aktualizácia budíky zruší; obnoviť sa majú samé, skôr než človek aplikáciu otvorí.
 await pripomienky.jedenBudik(pripomienky.zaHodinu, 'po aktualizácii bez otvorenia aplikácie')
@@ -424,7 +429,7 @@ for (let i = 0; i < OPAKOVANI; i++) {
   s = await vydanie(novaApk)
   await s.volaj('plugin:obal|aktualizacia_zisti')
   await s.volaj('plugin:obal|aktualizacia_stiahni')
-  if ((await potvrd()) === '2000') uspesnych++
+  if ((await potvrd()) === NOVA) uspesnych++
   s.zavri()
 }
 over(uspesnych === OPAKOVANI, `opakovaná aktualizácia prešla ${uspesnych} z ${OPAKOVANI}`)

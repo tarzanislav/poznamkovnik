@@ -1144,7 +1144,7 @@ export interface Ucet {
    */
   pripojInam(): Zaciatok;
 
-  /** 32 znakov v skupinách po štyroch. */
+  /** 32 znakov v skupinách po štyroch. `offline`, keď sa kód musí najprv overiť na serveri. */
   zachrannyKod(): Promise<string>;
   readonly kodJeOdlozeny: Sledovane<boolean>;
   potvrdOdlozenieKodu(): Promise<void>;

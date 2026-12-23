@@ -95,10 +95,13 @@ export class HladanieJadra implements Hladanie {
   constructor(
     readonly spravca: SpravcaDokumentov,
     readonly poznamka: (priestor: IdHex, id: Id) => Poznamka | undefined,
-    /** Čo človek nevidí na obrazovkách (napríklad po zmene roly), nesmie ani nájsť. */
+    /**
+     * Je priestor dokumentu otvorený a jeho okruh vidím? V zariadení sú aj riadky, ktoré človek vidieť nemá: odložený
+     * účet, opustená rodina, okruh dospelých po zmene roly.
+     */
     readonly vidim: (r: RiadokDokumentu) => boolean,
   ) {
-    this.#ulozene = new UlozeneTexty(spravca)
+    this.#ulozene = new UlozeneTexty(spravca, vidim)
   }
 
   /** Raz po otvorení vezme texty, ktoré sa od minula nezmenili. Keď sa nedajú prečítať, postavia sa z dokumentov. */
@@ -151,6 +154,7 @@ export class HladanieJadra implements Hladanie {
     return v
   }
 
+  /** Dokumenty, v ktorých sa smie hľadať. */
   *#zive(priestor?: IdHex): Iterable<{ readonly r: RiadokDokumentu; readonly h: Record<string, unknown> }> {
     for (const [p, m] of this.spravca.riadky) {
       if (priestor !== undefined && p !== priestor) continue

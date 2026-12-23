@@ -175,3 +175,15 @@ Keď je aplikácia zavretá, systém budí jediný prijímač `BudikyPrijimac`, 
 - Úloha „Skúška v emulátore“ (Android 15) overuje pôvod stránky, úschovu kľúčov aj po reštarte a poškodení, tlačidlo späť, klávesnicu, zdieľanie, uloženie súboru, fotoaparát, pripomienky pri zavretej aplikácii (0009 B3, `skuska_pripomienok.mjs`) a celú aktualizáciu vrátane odmietnutia cudzieho podpisu. V ladiacej zostave sa vydanie číta zo súboru v zariadení; stiahnutie z GitHub Releases sa dá overiť až s prvým vydaním.
 
 Skutočný telefón emulátor nenahradí. Pred rozdaním treba vyskúšať aspoň jeden starší telefón (Android 8 až 10, aktualizovaný Android System WebView 111 alebo novší), jeden nový a jeden Samsung.
+
+### Pripomienky na skutočnom telefóne
+
+Emulátor nevie, čo s budíkmi robí úspora batérie jednotlivých výrobcov. Na každom telefóne, najmä Samsung a Xiaomi, stojí za to prejsť toto (spolu asi 15 minút, z toho väčšina čakanie):
+
+1. V **Pripomienkach** zapíš „o 5 minút skúška“ a ťukni na **Zapnúť upozornenia** → **Povoliť**. Keď otvoríš pripomienku, má v nej byť veta „Telefón sa ozve, aj keď je aplikácia zavretá“.
+2. Zavri aplikáciu potiahnutím zo zoznamu posledných aplikácií a telefón zamkni. Má zazvoniť do minúty od zapísaného času.
+3. Na ďalšej pripomienke skús **Odložiť o hodinu** priamo z upozornenia a potom upozornenie inej ťuknutím otvor: má sa ukázať tá pripomienka.
+4. Zapíš pripomienku o 10 minút, telefón **reštartuj**, odomkni ho a aplikáciu neotváraj. Má zazvoniť.
+5. Zapíš pripomienku na zajtra ráno a nechaj telefón cez noc ležať bez nabíjačky.
+
+Keď niektorý krok nezazvoní, v **Nastaveniach** otvor **Keď upozornenia nechodia**, urob, čo tam je, a krok zopakuj. Zapíš si značku, model, verziu Androidu a číslo kroku.

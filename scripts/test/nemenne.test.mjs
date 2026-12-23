@@ -67,9 +67,17 @@ describe(`nemenné hodnoty`, () => {
     expect(json('app/public/manifest.webmanifest')).toMatchObject({ id: '/', start_url: '/', scope: '/' })
     vDokumente('`id` = `/`, `start_url` = `/`, `scope` = `/`', '`/sw.js`')
     vDokumente('`prevezmi`, `vrat`, `stav`', '`poznamkovnik-pokoj`', '`poznamkovnik-okno`', '`uloziste-citatel-min`')
-    for (const s of ["'prevezmi'", "'vrat'", "'stav'", 'doplnit', "'aktivna'", "'predosla'", "'pouzi'"]) expect(text('app/zostavenie/sw.js'), s).toContain(s)
+    for (const s of ["'prevezmi'", "'vrat'", "'stav'", 'doplnit', "'aktivna'", "'predosla'", "'pouzi'", "'ukazane'", "'vyzva'", 'otvor:']) expect(text('app/zostavenie/sw.js'), s).toContain(s)
     expect(text('packages/jadro/src/ulozisko/databaza.ts')).toContain("CITATEL_MIN = 'uloziste-citatel-min'")
     expect(text('app/src/platforma/web-verzia.ts')).toMatch(/\.register\('\/sw\.js', \{ scope: '\/'/)
+
+    // Upozornenia do zavretej aplikácie: zariadenia a server s rôznou verziou si ich posielajú navzájom.
+    vDokumente('`ukazane`, `{ vyzva }`', '`{ otvor }`', '`dorucovanie`', '`odber` a `odozvy`', '`pn1-budik`', '`budiky` (14) a `budiky_mam` (77)', 'balík 1 126 bajtov, text doplnený na 1 024')
+    expect(text('packages/protokol/src/budiky.ts')).toContain('DLZKA_TEXTU_UPOZORNENIA = 1024\nexport const DLZKA_BALIKA_UPOZORNENIA = 86 + DLZKA_TEXTU_UPOZORNENIA + 16\n')
+    expect(text('packages/protokol/src/spravy.ts')).toMatch(/budiky: popis\(14, [^]*budiky_mam: popis\(77, /)
+    expect(text('packages/jadro/src/jadro.ts')).toContain("'pn1-budik'")
+    expect(text('packages/jadro/src/jadro.ts')).toContain("DORUCOVANIE = 'dorucovanie'")
+    expect(text('server/src/priestor.ts')).toContain("BUDIKY_UCTU = 'budiky'")
 
     // Miestne úložisko.
     vDokumente('**`poznamkovnik`**', '`poznamkovnik-jadro`', ...OBCHODY.map((o) => `\`${o}\``))

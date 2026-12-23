@@ -76,6 +76,7 @@ zariadenie:  zar_podpis (Ed25519)   zar_kx (X25519)        vzniknú v zariadení
                ├─ ucet_kx         = X25519 z HKDF(koren, "pn1-kx")
                ├─ kľúč súkromného priestoru = HKDF(koren, "pn1-sukromny-0")   (epocha 0, nemení sa)
                ├─ semienko súkromného priestoru = HKDF(koren, "pn1-semienko")
+               ├─ kľúč pre Id budíkov = HKDF(koren, "pn1-budik")   (0009 B1; HMAC, nič sa ním nešifruje)
                └─ kľúče autora odkazov = X25519 z HKDF(koren, "pn1-autor-kx"), Ed25519 z HKDF(koren, "pn1-autor-podpis")   (0005; používa ich len účet autora)
 
 rodina:      pre každý okruh: kluc[epocha] (32 náhodných bajtov) a semienko (32 náhodných bajtov, nemenné)
@@ -318,7 +319,7 @@ Miestne dokumenty nie sú šifrované vlastným kľúčom; chráni ich zariadeni
 | okruh, epochu, dokument a druh každej obálky (zmena, náhrobok) | čo ktorý dokument je |
 | kto kedy píše, koľko bajtov; adresy IP, verziu aplikácie | záchranný kód, `koren`, kľúče a semienka |
 | Id a veľkosti príloh; zoznam príloh v náhrobku | obsah príloh |
-| (od 31. 12.) odbery Web Push a časy budíkov | text upozornení |
+| po zapnutí upozornení (0009): adresu odberu každého zariadenia, časy a počet upozornení, lístky VAPID a ich verejný kľúč | text upozornení, kľúče odberu `p256dh` a `auth`, tajný kľúč lístkov |
 
 ## 10. Miesto pre neskoršie veci – bez implementácie
 

@@ -18,7 +18,7 @@
 
 ## B. Ako sa upozornenie doručí
 
-Prepracované 23. 12. 2026 podľa nezávislej kontroly (docs/kontroly/2026-12-23-start-a-upozornenia.md); v zátvorke je číslo nálezu, ktorý bod zatvára.
+Prepracované 23. 12. 2026 podľa nezávislej kontroly (docs/kontroly/2026-12-23-start-a-upozornenia.md); v zátvorke je číslo nálezu, ktorý bod zatvára. Web a server sú hotové (vetva `praca/upozornenia-web`), **server ich doručuje, až keď sa zapne** (B6). Čo sa pri stavbe spresnilo, je priamo v bodoch; prečo, je v B7.
 
 | Kde | Ako | Bez internetu | Zavretá aplikácia |
 | --- | --- | --- | --- |
@@ -32,25 +32,37 @@ Prepracované 23. 12. 2026 podľa nezávislej kontroly (docs/kontroly/2026-12-23
 1. **Balík vyrobí a zašifruje zariadenie samo** (RFC 8291 cez WebCrypto), dopredu, pre každý výskyt zvlášť, s vlastnou soľou a jednorazovým kľúčom. Čistý text je vždy doplnený na 1 024 B, balík má vždy 1 126 B; inú dĺžku server odmietne (U4). Obsah je v tvare deklaratívneho Web Push (`"web_push": 8030`), takže ho iPhone ukáže, aj keď pomocný skript zlyhá.
 2. **Server nemá žiadny kľúč** (U7). Každé zariadenie má vlastný kľúč VAPID a ku každému balíku priloží vopred podpísaný lístok (`exp` = čas + 12 h, kontakt = adresa stránky). Strata ani sťahovanie servera odbery nezruší.
 3. **Server dostane len adresu odberu, čas, balík a lístok.** Kľúč `p256dh` a tajomstvo `auth` nikdy (U5): bez nich server ani cudzí človek upozornenie nevyrobí.
-4. **Balík vie vyrobiť ktorékoľvek moje zariadenie** (U3). Odber, jeho tajomstvo a kľúč VAPID sú v šifrovanom dokumente účtu pri zázname zariadenia (`odber`: adresa, kľúče, jazyk, „neukazovať text“, od kedy). Pripomienka napísaná na počítači tak zazvoní na zavretom telefóne a vybavená prestane. Keď zo svojho účtu odpojím zariadenie, ostatné si pri najbližšom otvorení odber vymenia, lebo to odpojené ich tajomstvá pozná.
+4. **Balík vie vyrobiť ktorékoľvek moje zariadenie** (U3). Odber, jeho tajomstvo a kľúč VAPID sú v šifrovanom dokumente účtu pri zázname zariadenia (`odber`: adresa, `p256dh`, `auth`, verejný a tajný kľúč lístkov, jazyk, pásmo, adresa aplikácie, od kedy). „Neukazovať text“ je nastavenie účtu `skryt_text_upozorneni`, platí pre všetky jeho zariadenia. Pripomienka napísaná na počítači tak zazvoní na zavretom telefóne a vybavená prestane. Keď zo svojho účtu odpojím zariadenie, ostatné si pri najbližšom otvorení odber vymenia, lebo to odpojené ich tajomstvá pozná.
 5. **Úloha od iného člena** na zavretom telefóne zazvoní, až keď ho jeho majiteľ otvorí. Zdieľať odbery v rodine by to vyriešilo, ale každý by mohol zvoniť každému. Neurobí sa to bez rozhodnutia vlastníka; aplikácia to pri „Komu“ povie jednou vetou.
 
-**Kedy a čo sa posiela.** `budiky { zariadenie, adresa, ostavaju: [id…], nove: [{ id, kedy, balik, listok }…] }`, server potvrdí `budiky_mam { zariadenie, adresa_odtlacok, id… }`; to isté pošle po prihlásení. `id` je 8 bajtov HMAC z obsahu výskytu kľúčom účtu, serveru nič nehovorí. Zariadenie pošle len rozdiel, zvyčajne jeden balík (1,4 kB). Kto zmenu urobil, pošle hneď (trieda „hneď“ a pri odchode do pozadia, U1); ostatné porovnajú `id` až po synchronizácii a po 20 s, takže dve otvorené zariadenia nerobia to isté. Rovnako sa zistí vymenený alebo zrušený odber (U9).
+**Kedy a čo sa posiela.** Jedna správa nesie zmeny všetkých mojich zariadení, najviac 40 nových balíkov: `budiky { zoznamy: [{ zariadenie, adresa, kluc, ostavaju: [id…], nove: [{ id, kedy, listok }…] }…], upozornenia: [balík…] }`; `adresa: null` zariadenie odhlási. Server potvrdí `budiky_mam { zapisov, zariadenia: [{ zariadenie, odtlacok, zruseny, dnes, budiky: [id…] }…] }`; to isté pošle po prihlásení, po každej zmene a po doručení. Server, ktorý upozornenia nedoručuje, ju nepošle nikdy, a podľa toho to aplikácia spozná. `id` je 8 bajtov HMAC z významu upozornenia (zariadenie a jeho odber, vec a jej názov, výskyt, jazyk) kľúčom účtu, serveru nič nehovorí.
 
-**Čo aplikácia povie.** „Príde aj so zavretou aplikáciou“ sa pri pripomienke ukáže až po potvrdení servera, dovtedy „Nechaj aplikáciu chvíľu otvorenú“ (U1).
+Zariadenie pošle len rozdiel, zvyčajne jeden balík (1,4 kB). Kto zmenu urobil, pošle ju 1,5 s po poslednej úprave a hneď pri odchode do pozadia (U1); od dvadsiatej zmeny za deň čaká 20 s. Ostatné porovnajú `id` až po dočítaní všetkých priestorov a po 20 až 30 s, takže dve otvorené zariadenia nerobia to isté. Rovnako sa zistí vymenený alebo zrušený odber (U9).
 
-**Dosah.** Najviac 40 balíkov na zariadenie a 30 dní dopredu. Keď je toho viac, posledný je „Otvor Poznámkovník, aby pripomienky chodili ďalej“ (U2). Zoznam doplní ktorékoľvek moje zariadenie pri otvorení. Lieky trikrát denne vystačia 13 dní bez jediného otvorenia na všetkých zariadeniach.
+**Čo aplikácia povie.** „Príde, aj keď je aplikácia zavretá“ sa pri pripomienke ukáže až po potvrdení servera, dovtedy „Nechaj aplikáciu chvíľu otvorenú“ (U1). Inak povie, že príde len v otvorenej aplikácii, a prečo: nezapnuté, zakázané v prehliadači, iPhone bez plochy, prehliadač to nevie, spoločné zariadenie, server nedoručuje, šieste zariadenie, služba prehliadača odmieta, priveľa na jeden deň, priveľa zmien dnes. Na povolenie sa prehliadač opýta až po ťuknutí na „Zapnúť upozornenia“; ponúkne sa pri prvej pripomienke a dá sa odmietnuť.
 
-**Pomocný skript** ukáže každý prijatý balík, vždy viditeľne; opakovaný pod tou istou značkou a bez zvuku, starší než hodina ako zmeškaný. `TTL` 12 h, `Urgency: high`, `Topic` sa nepoužíva.
+**Dosah.** Najviac 39 upozornení a výzva na zariadenie, najviac 19 a výzva na deň a 23 až 29 dní dopredu. Keď je toho viac, posledný je „Otvor Poznámkovník, aby pripomienky chodili ďalej“ (U2). Koniec zoznamu je zaokrúhlený na tri dni (pri počte) alebo na týždeň (pri dĺžke), aby sa zoznam nemusel každý deň nahrávať znova. Zoznam doplní ktorékoľvek moje zariadenie pri otvorení. Lieky trikrát denne vystačia 10 až 13 dní bez jediného otvorenia na všetkých zariadeniach.
+
+**Pomocný skript** ukáže každý prijatý balík, vždy viditeľne; opakovaný pod tou istou značkou a bez zvuku, starší než hodina ako zmeškaný. `TTL` 12 h, `Urgency: high`, `Topic` sa nepoužíva. Zapíše si, čo ukázal a na čo človek ťukol; aplikácia sa na to opýta pri otvorení aj pri návrate skôr, než čokoľvek ukáže sama, takže nič nezaznie druhý raz. Ťuknutie otvorí rovno pripomienku; keď ešte len ide zo servera, počká na ňu 15 s, a rozpísané okno nikdy nezahodí. Keď prehliadač odber sám vymení, skript človeka vyzve, aby aplikáciu otvoril; nový odber založí až jadro.
 
 ### B2. Server
 
-- **Žiadny nový objekt ani väzba.** Budíky sú v súkromnom priestore účtu, kam sa zapisuje len po prihlásení: jeden riadok na zariadenie. Zápisy sa tak samy rátajú do dennej hranice priestoru aj do `RIADKY_MAX` (U6). Budík objektu sa delí s tým, ktorý priestor už má.
+- **Žiadny nový objekt ani väzba.** Budíky sú v súkromnom priestore účtu, kam sa zapisuje len po prihlásení: **jeden riadok na účet** (`meta`, kľúč `budiky`), nech má zariadení koľkokoľvek. Zápisy sa tak samy rátajú do dennej hranice priestoru aj do `RIADKY_MAX` (U6). Budík objektu sa delí s tým, ktorý priestor už má.
 - **Stropy stráži server** (U6): 5 zariadení s budíkmi na účet, 40 balíkov, 30 dní, presné dĺžky, 60 zápisov budíkov za deň na účet a 20 doručení za deň na zariadenie. Nad strop odpovie kódom a aplikácia pri pripomienke povie pravdu.
 - **Adresa odberu** (U11): rozobrať, žiadať `https` bez mena, hesla a portu, hostiteľ presne alebo s príponou z pevného zoznamu (Google, Mozilla, Apple, Microsoft). Volá sa rozobratá adresa, presmerovania sa nenasledujú, odpoveď služby sa klientovi nepošle.
-- **Obsluha budíka** (U12) nikdy nevyhodí chybu, ďalší budík nastaví skôr, než volá službu, a pri každom prihlásení sa skontroluje. Chyba siete alebo 5xx: ešte dva pokusy po 1 a 5 minútach. 404, 410: odber a zoznam sa zmažú a zariadenie to dostane v `budiky_mam`.
+- **Obsluha budíka** (U12) nikdy nevyhodí chybu, ďalší budík nastaví skôr, než volá službu, a pri každom prihlásení sa skontroluje. Chyba siete alebo 5xx: ešte dva pokusy po 1 a 5 minútach. 401, 403, 404, 410: odber a zoznam sa zmažú, ostane len odtlačok adresy a zariadenie si vypýta nový odber (dostane to v `budiky_mam`). Na službu sa čaká najviac 10 s a mimo radu, takže synchronizáciu nezdrží. Jedno zvonenie odovzdá najviac 40 upozornení (bezplatný plán dovolí 50 odchádzajúcich požiadaviek), zvyšok ďalšie.
 - Po odpojení zariadenia a po zmazaní účtu zmiznú hneď; po 60 dňoch bez pripojenia ktoréhokoľvek zariadenia účtu tiež.
-- **Rozpočet:** bežný deň 300 účtov (3 budíky, 2 zmeny) je asi 3 000 riadkov z 80 000. Zmeria sa skúškou E16 skôr, než sa to zapne.
+- **Vypínač:** premenná servera `UPOZORNENIA` (`zapnute`, inak vypnuté; predvolene `vypnute`). Vypnutý server budíky neohlási, neprijme, nedoručí a čo mal, zahodí. Po zapnutí si zariadenia zoznamy nahrajú samy.
+
+**Rozpočet, namerané 23. 12. 2026** skúškou E16 v miestnom workerd (na účet a deň, aj so zápisom budíka objektu):
+
+| Deň jedného účtu | Riadkov | Zvonení | Odchádzajúcich | 300 takých účtov |
+| --- | --- | --- | --- | --- |
+| bežný: 1 zariadenie, 3 upozornenia, 2 zmeny | 8 | 3 | 3 | 2 400 riadkov (3 % z 80 000), 900 zvonení |
+| veľa: 2 zariadenia, 10 rôznych časov, 6 zmien | 26 | 10 | 20 | 7 800 riadkov (10 %), 3 000 zvonení |
+| najhorší, aký stropy dovolia: 5 zariadení, 100 rôznych časov, 58 zmien | 257 | 100 | 100 | 77 100 riadkov, 30 000 zvonení |
+
+Najhorší deň všetkých naraz by rozpočet minul, preto ho stráži denný podiel priestoru a `RIADKY_MAX` ako pri poznámkach; nad ním server odpovie `preplnene` a aplikácia povie pravdu. Každé zvonenie stojí dva riadky: nový stav účtu a ďalší budík.
 
 ### B3. Android
 
@@ -82,9 +94,42 @@ Hotové 23. 12. 2026, overené v emulátore s Androidom 15. Na skutočných tele
 
 Server: „kedy v najbližších 30 dňoch má ktoré zariadenie dostať upozornenie, koľko ich je a adresu, na ktorú ho poslať. Čo v ňom je, nevidí.“ Google, Apple, Mozilla alebo Microsoft, podľa prehliadača: že z Poznámkovníka prišlo upozornenie a kedy. Obsah nevidia. Pri Androide (B3) sa o pripomienkach nedozvie nikto, zvoní sám telefón.
 
+Vety pre stránku Súkromie sú hotové, **na stránku sa dajú až pri zapnutí** (dovtedy by sľubovali niečo, čo nie je):
+
+| | „Server vidí“ (nový bod) | „Kde to je“ (na koniec odseku) | „Ako dlho“ (nový bod) |
+| --- | --- | --- | --- |
+| sk | keď si zapneš upozornenia do zavretej aplikácie: kedy v najbližších 30 dňoch má ktoré tvoje zariadenie upozorniť, koľko tých upozornení je a adresu, na ktorú ich poslať. Čo v nich je, nevidí, | Upozornenie do zavretej aplikácie doručí výrobca tvojho prehliadača: Google, Apple, Mozilla alebo Microsoft. Vidí, že z Poznámkovníka prišlo a kedy. Text je zašifrovaný a otvorí ho len tvoje zariadenie. | Pripravené upozornenie je na serveri, kým sa nedoručí alebo kým pripomienku nevybavíš. Keď upozornenia vypneš, zariadenie odpojíš alebo účet zmažeš, server adresu hneď zabudne. Ak sa 60 dní nepripojí žiadne tvoje zariadenie, zabudne ju tiež. |
+| cs | když si zapneš upozornění do zavřené aplikace: kdy v nejbližších 30 dnech má které tvoje zařízení upozornit, kolik těch upozornění je a adresu, na kterou je poslat. Co v nich je, nevidí, | Upozornění do zavřené aplikace doručí výrobce tvého prohlížeče: Google, Apple, Mozilla nebo Microsoft. Vidí, že z Poznámkovníku přišlo a kdy. Text je zašifrovaný a otevře ho jen tvoje zařízení. | Připravené upozornění je na serveru, dokud se nedoručí nebo dokud připomínku nevyřídíš. Když upozornění vypneš, zařízení odpojíš nebo účet smažeš, server adresu hned zapomene. Pokud se 60 dní nepřipojí žádné tvoje zařízení, zapomene ji taky. |
+| en | if you turn on alerts for when the app is closed: when in the next 30 days each of your devices should alert you, how many alerts there are and the address to send them to. It can’t see what they say, | An alert to the closed app is delivered by the maker of your browser: Google, Apple, Mozilla or Microsoft. They see that something came from Poznámkovník and when. The text is encrypted and only your device can open it. | A prepared alert stays on the server until it is delivered or until you complete the reminder. When you turn alerts off, disconnect the device or delete your account, the server forgets the address right away. If none of your devices connects for 60 days, it forgets it too. |
+| de | wenn du Mitteilungen für die geschlossene App einschaltest: wann in den nächsten 30 Tagen welches deiner Geräte dich erinnern soll, wie viele Mitteilungen das sind und die Adresse, an die sie gehen. Was darin steht, sieht er nicht, | Eine Mitteilung an die geschlossene App stellt der Hersteller deines Browsers zu: Google, Apple, Mozilla oder Microsoft. Er sieht, dass etwas von Poznámkovník kam und wann. Der Text ist verschlüsselt und nur dein Gerät kann ihn öffnen. | Eine vorbereitete Mitteilung bleibt auf dem Server, bis sie zugestellt ist oder bis du die Erinnerung erledigst. Wenn du Mitteilungen ausschaltest, das Gerät trennst oder das Konto löschst, vergisst der Server die Adresse sofort. Verbindet sich 60 Tage lang keines deiner Geräte, vergisst er sie auch. |
+| ru | если ты включишь уведомления для закрытого приложения: когда в ближайшие 30 дней какое твоё устройство должно напомнить, сколько таких уведомлений и адрес, на который их отправить. Что в них написано, он не видит, | Уведомление в закрытое приложение доставляет производитель твоего браузера: Google, Apple, Mozilla или Microsoft. Он видит, что из Poznámkovník что-то пришло и когда. Текст зашифрован, и открыть его может только твоё устройство. | Подготовленное уведомление лежит на сервере, пока его не доставят или пока ты не выполнишь напоминание. Если ты выключишь уведомления, отключишь устройство или удалишь аккаунт, сервер сразу забудет адрес. Если 60 дней не подключится ни одно твоё устройство, он тоже его забудет. |
+
 ### B6. Skôr než sa to zapne
 
-Vlastná doména musí byť rozhodnutá skôr, než upozornenia dostane rodina: odber patrí adrese stránky a po jej zmene zanikne. Na skúšobnom serveri treba overiť: prijatie vopred podpísaného lístka štyrmi službami, opakované upozornenie na iPhone, budík objektu pri vyčerpanom dennom limite, Android po reštarte aspoň na dvoch značkách telefónov.
+Vlastná doména musí byť rozhodnutá skôr, než upozornenia dostane rodina: odber patrí adrese stránky a po jej zmene zanikne. Na skúšobnom serveri treba overiť (miestne to skúša len náhrada služby, skutočnej sa nič neposlalo):
+
+1. Vopred podpísaný lístok prijme Google, Mozilla, Apple aj Microsoft: hneď, po troch týždňoch a s platnosťou do 12 h po upozornení. Podľa RFC 8292 smie platiť najviac 24 hodín od požiadavky; táto podmienka splnená je.
+2. iPhone z plochy: upozornenie príde do zavretej aplikácie, opakované nezazvoní druhý raz, `mutable` dovolí pomocnému skriptu doplniť „Zmeškané“ a ťuknutie otvorí pripomienku.
+3. Prehliadače naozaj dávajú adresy len z pevného zoznamu; `jmt17.google.com` je v zozname navyše, nevideli sme ho ani overiť nevedeli.
+4. Budík objektu pri vyčerpanom dennom limite: zazvoní po polnoci alebo pri najbližšom prihlásení.
+5. Cloudflare pridáva k odchádzajúcej požiadavke hlavičku `cf-worker` s doménou účtu. Služba prehliadača tak vidí, z ktorého servera to prišlo, nič viac.
+6. Android po reštarte aspoň na dvoch značkách telefónov (B3).
+
+**Ako sa to zapne:** `UPOZORNENIA` na `zapnute` vo `server/wrangler.skuska.jsonc`, po overení vo `server/wrangler.jsonc`; v tom istom vydaní vety z B5 na stránku. **Vypnúť** sa dá hneď aj v paneli Cloudflare (Variables), aplikácia to do minúty po najbližšom pripojení povie.
+
+### B7. Prečo sa niečo urobilo inak, než bolo v návrhu
+
+| Vec | Dôvod |
+| --- | --- |
+| jeden riadok na účet, nie na zariadenie | doručenie na päť zariadení naraz stojí jeden zápis; celý stav má najviac asi 370 kB |
+| správa nesie aj verejný kľúč lístkov | služba ho žiada v hlavičke `k=`, server ho inak nemá odkiaľ vziať |
+| pole `odozvy` pri zariadení v dokumente účtu | keď človek zareaguje na telefóne, počítač mu nesmie znova nachystať „ešte raz“ (stupňovanie, Strážca). Zapisuje sa len odozva, od ktorej ďalšie upozornenie závisí, bežná pripomienka nič nestojí |
+| `id` z významu, nie z hotového textu | dve zariadenia s rôznou verziou aplikácie by si zoznam prepisovali dookola. Navyše platí: cudzí zoznam, ktorý som už raz nahral a u mňa sa nič nezmenilo, neprepíšem; posledné slovo má zariadenie, ktorému patrí |
+| 401 a 403 sa berú ako zrušený odber | lístok, ktorý služba odmietla raz, neprijme ani nabudúce; nový odber má nový kľúč. Po dvoch zrušeniach bez jediného doručenia to aplikácia prizná |
+| nedočítaný priestor zastaví vlastnú zmenu na 20 s a cudziu na 5 min | priestor bez kľúča by inak navždy zastavil pripomienky zo všetkých ostatných |
+| server neruší, čo nesie iná verzia | neznáme pole v zázname zariadenia ostáva, staršia aplikácia aj server neznámu správu preskočia (0002 §7) |
+| zrušenie odberu pri odchode účtu zo zariadenia robí prehliadač | zariadenie sa už pripojiť nemusí; server adresu zabudne, keď služba odpovie 404 alebo 410 |
+| ďalší budík sa nastaví pred volaním služby | keď objekt uprostred skončí, upozornenie doručí ten nasledujúci. Dvojité doručenie je neškodné: tá istá značka, bez zvuku |
 
 ## C. Ako modul vojde do aplikácie
 
