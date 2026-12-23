@@ -2590,6 +2590,10 @@ def skuska_y(s: Skuska) -> None:
     zapnut.click()
     zapnut.wait_for(state="detached")
     cakaj(lambda: telefon.dorucenie("Zobrať kostým") == "pride", "server má pripomienku pripravenú", 30, 1)
+    telefon.uloha("Zobrať kostým").locator(".otvor").click()
+    telefon.s.get_by_text("Príde, aj keď je aplikácia zavretá.").wait_for()
+    telefon.fot(str(s.priecinok / "y-pride.png"))
+    telefon.zavri_okno()
     s.over(otazok() == 1, "po ťuknutí sa opýta raz a pri pripomienke je pravda: príde, aj keď je aplikácia zavretá")
 
     pocitac = s.nove("pocitac", telefon=False).otvor()
@@ -2634,7 +2638,10 @@ def skuska_y(s: Skuska) -> None:
     telefon.zavri_okno()
 
     telefon.chod("nastavenia")
-    telefon.s.get_by_role("switch", name="Upozorniť, aj keď je aplikácia zavretá").click()
+    prepinac = telefon.s.get_by_role("switch", name="Upozorniť, aj keď je aplikácia zavretá")
+    prepinac.scroll_into_view_if_needed()
+    telefon.fot(str(s.priecinok / "y-nastavenia.png"))
+    prepinac.click()
     cakaj(lambda: adresa not in json.dumps(na_serveri()), "server na telefón zabudol", 30, 1)
     telefon.chod("pripomienky")
     s.over(telefon.dorucenie("Zobrať kostým") == "nezapnute" and telefon.s.evaluate("localStorage.getItem('skuska-odber')") is None, "po vypnutí v Nastaveniach server aj prehliadač na telefón zabudnú a aplikácia to povie")
