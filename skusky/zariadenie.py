@@ -332,8 +332,8 @@ class Zariadenie:
 
     # ───────── Kontrola vnútra ─────────
 
-    def vsetko_odoslane(self, cas: float = 40) -> None:
-        """Podľa toho, čo aplikácia sama hovorí človeku."""
+    def vsetko_odoslane(self, cas: float = 75) -> None:
+        """Podľa toho, čo aplikácia sama hovorí človeku. Poznámka jediného pripojeného zariadenia čaká na dávku až 45 s (0006)."""
         cakaj(lambda: self.s.get_by_text("Všetko odoslané").count() > 0 or self.s.get_by_label(re.compile("Všetko odoslané")).count() > 0, f"{self.meno}: „Všetko odoslané“", cas)
 
     def databaza(self, obchod: str) -> list:

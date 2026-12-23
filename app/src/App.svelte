@@ -211,12 +211,19 @@
 
   void otvor()
 
+  let odchody = 0
   $effect(() =>
     platforma.priPozadi((vPozadi) => {
+      const odchod = ++odchody
       if (stav.stav !== 'pripravene') return
       const { synchronizacia } = stav.jadro
-      if (vPozadi) void ulozRozpisane().then(() => synchronizacia.predPozadim(naTelefone() ? { zavriPo: 0 } : undefined)).catch(() => {})
-      else {
+      if (vPozadi) {
+        void ulozRozpisane()
+          // Kým sa ukladalo, človek sa mohol vrátiť (telefón stránku uspí aj uprostred ukladania). Uspať spojenie by mu
+          // vtedy zastavilo zmeny od ostatných, hoci sa na zoznam pozerá.
+          .then(() => (odchod === odchody ? synchronizacia.predPozadim(naTelefone() ? { zavriPo: 0 } : undefined) : synchronizacia.odosli()))
+          .catch(() => {})
+      } else {
         synchronizacia.teraz()
         void overUlozisko(true)
       }
@@ -235,7 +242,7 @@
   // Zoznam, ktorý práve odchádza, by zatvorením okna ostal len tu. Bez internetu sa nepýtame, nič by to nezmenilo.
   $effect(() => {
     const zatvara = (e: BeforeUnloadEvent) => {
-      if (stav.stav !== 'pripravene' || naTelefone() || !navigator.onLine || !zoznamCaka(stav.jadro)) return
+      if (stav.stav !== 'pripravene' || naTelefone() || prechadza || !navigator.onLine || !zoznamCaka(stav.jadro)) return
       e.preventDefault()
       oznam(txt().sync.zoznamNeodisiel, { ms: 8000 })
     }
@@ -249,9 +256,16 @@
     // Tu sa nič písať nedá a nová verzia môže byť práve oprava.
     return stav.stav === 'chyba' || stav.stav === 'novsie_ulozisko' || stav.stav === 'uz_otvorene'
   }))
-  $effect(() => strazCinnost(() => stav.stav === 'pripravene' && stav.jadro.synchronizacia.stav.hodnota().stav === 'synchronizuje' && 'odosielanie'))
+  // Len keď niečo naozaj odchádza. Samotné pripájanie po návrate do telefónu nie je činnosť človeka a nová verzia by sa pre ňu nikdy nepoužila sama.
+  $effect(() => strazCinnost(() => {
+    if (stav.stav !== 'pripravene') return false
+    const s = stav.jadro.synchronizacia.stav.hodnota()
+    return s.stav === 'synchronizuje' && s.caka > 0 && 'odosielanie'
+  }))
 
   let ponuka: number | undefined
+  /** Stránka sa obnovuje na novú verziu: všetko je uložené v zariadení, otázka prehliadača „Opustiť stránku?“ by len mýlila. */
+  let prechadza = false
   const aktualizacia = new Aktualizacia({
     platforma,
     teraz: () => Date.now(),
@@ -262,12 +276,16 @@
     dotyk: naposledyDotyk,
     ulozMiesto,
     zahodMiesto,
-    zmraz: (ano) => (document.getElementById('app')!.inert = ano),
+    zmraz: (ano) => (document.getElementById('app')!.inert = prechadza = ano),
     async uloz() {
       if (!(await ulozRozpisane())) return false
       // Jadro zapisuje priebežne; toto počká na posledný zápis a pošle, čo sa stihne. Bez internetu sa nečaká.
       if (stav.stav === 'pripravene') await stav.jadro.synchronizacia.predPozadim()
       return true
+    },
+    // Uloženie pred prechodom spojenie uspáva. Keď sa prechod nepodaril, človek tu ostal a zmeny od ostatných majú chodiť ďalej.
+    ostalaStara() {
+      if (stav.stav === 'pripravene') stav.jadro.synchronizacia.teraz()
     },
     ponukni(nova) {
       if (ponuka !== undefined) zavriToast(ponuka)

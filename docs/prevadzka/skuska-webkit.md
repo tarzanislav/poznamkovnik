@@ -5,7 +5,7 @@ apt install webkit2gtk-driver xvfb      # raz; Python potrebuje balík pillow
 python3 skusky/webkit.py                # asi 2 minúty; časti: zapis, dve, strata
 ```
 
-Zostaví aplikáciu, spustí skutočný Worker a prejde ju v okne širokom 390 px. Do projektu nepridáva závislosť a v CI nebeží. Používa porty 4883 až 4887 (prvý sa mení premennou `SKUSKY_PORT`), takže môže bežať vedľa `skusky/skusky.py`.
+Zostaví aplikáciu, spustí skutočný Worker a prejde ju v okne širokom 390 px. Do projektu nepridáva závislosť. Na GitHube ju spúšťa workflow Skúšobňa. Používa porty 4883 až 4887 (prvý sa mení premennou `SKUSKY_PORT`), takže môže bežať vedľa `skusky/skusky.py`.
 
 - **zapis**: prvé spustenie, editor, fotka, kôš, hľadanie, nákup, dve okná, nové spustenie, export a dovoz, práca bez internetu.
 - **dve**: párovanie QR kódom, výmena poznámok, obnova záchranným kódom. Obraz z fotoaparátu je nahradený.
