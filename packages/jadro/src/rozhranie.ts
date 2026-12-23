@@ -98,7 +98,7 @@ export type KodChyby =
   | 'zrusene'
   | 'offline' // operácia potrebuje server (párovanie, obnova)
   | 'vyprsane'
-  /** Modul alebo operácia ešte nie je v tejto verzii (pripomienky, recepty, rozpočet…). */
+  /** Modul alebo operácia ešte nie je v tejto verzii (recepty, rozpočet…). */
   | 'este_nie_je'
   /** Úložisko neodpovedá: systém ho bežiacej aplikácii odpojil (iPhone, WebKit 277615). Pomôže nové načítanie. */
   | 'ulozisko_odpojene'
@@ -131,6 +131,8 @@ export interface Pridelenie {
   readonly pridelil?: IdClena;
   readonly pridelene?: Cas;
   readonly videne?: Cas;
+  /** Kedy ten, komu vec patrí, ťukol „Beriem“ (`KolekciaUloh.prijmi`). Po zmene `komu` neplatí. */
+  readonly prijate?: Cas;
   readonly hotovo_kto?: IdClena;
   readonly hotovo_kedy?: Cas;
 }
@@ -187,12 +189,22 @@ export interface PridelitelnaKolekcia<T extends Zaznam & Pridelenie> extends Kol
   /** Zapíše `videne`, ak je vec pridelená mne a ešte nie je videná. Inak nerobí nič. */
   oznacVidene(id: Id): Promise<void>;
   /**
-   * Pri opakovanej veci posunie termín na ďalší výskyt (0001 §5, M7).
+   * Pri opakovanej veci posunie termín na ďalší výskyt (0001 §5, M7), ktorý ešte len bude: po dovolenke netreba
+   * vybaviť každý zmeškaný deň zvlášť. Druhé ťuknutie by posunulo ešte raz, obrazovka mu má zabrániť.
    * Pri termíne Strážcu je to JEDINÝ spôsob, ako pridať vybavenie: zapíše `{ kedy, kto }`
    * do `vybavenia` a pri `opakovat_po_mesiacoch` posunie `do`. Dve súbežné „Vybavené“ ostanú obe.
    */
   hotovo(id: Id): Promise<Vratitelne>;
   zrusHotovo(id: Id): Promise<void>;
+}
+
+/** Pripomienky a termíny: vec sa dá aj prevziať. */
+export interface KolekciaUloh<T extends Zaznam & Pridelenie> extends PridelitelnaKolekcia<T> {
+  /**
+   * „Beriem“. Vec bez „Komu“ pridelí mne, mne pridelenú potvrdí (`prijate`). Čo má niekto iný, odmietne (`neplatne`);
+   * na to je `pridel`. Keď ťuknú dvaja naraz, na všetkých zariadeniach ostane ten istý jeden.
+   */
+  prijmi(id: Id): Promise<void>;
 }
 
 // ───────────────────────── M2 Poznámky ─────────────────────────
@@ -386,13 +398,19 @@ export type DruhCiela = 'poznamka' | 'zoznam' | 'osoba' | 'napad' | 'termin' | '
 
 export interface Pripomienka extends Zaznam, Pridelenie {
   readonly nazov: string;
+  /** Pri opakovaní prvý nevybavený výskyt; `hotovo()` ho posunie. Bez `cas` je celodenná a ozve sa ráno o 8:00. */
   readonly termin: MiestnyTermin;
+  /** Odpis toho, že `termin` nemá `cas`; dopĺňa ho jadro. */
   readonly cely_den?: boolean;
+  /** Skladá a číta sa cez `pravidloNaText` a `opisOpakovania`; iný text `pridaj` a `uprav` odmietnu (`neplatne`). */
   readonly opakovanie?: Opakovanie;
-  /** Minúty pred termínom. */
+  /** Minúty pred termínom, koľkokrát sa má ozvať; `[1440, 0]` = deň vopred a v čase termínu. Prázdne je to isté ako `[0]`. */
   readonly predstihy: readonly number[];
+  /** `bezne`: kým ju niekto nevybaví alebo na ňu na tomto zariadení nezareaguje, ozve sa znova o 15 minút a o hodinu. */
   readonly stupnovanie: 'vypnute' | 'bezne';
+  /** Počíta ho jadro tak, aby po súbežných zmenách platilo jedno: hotová má prednosť pred odloženou. */
   readonly stav: StavPripomienky;
+  /** Len pri stave `odlozena`; nastavuje ho `odloz()`. */
   readonly odlozene_do?: Cas;
   /** Na čo pripomienka odkazuje; mení sa vždy celé. */
   readonly ciel?: { readonly druh: DruhCiela; readonly id: Id };
@@ -416,7 +434,111 @@ export interface Termin extends Zaznam, Pridelenie {
   readonly preco?: string;
   readonly opakovat_po_mesiacoch?: number;
   readonly poznamka_id?: Id;
+  /** Od najstaršieho. */
   readonly vybavenia: readonly Vybavenie[];
+}
+
+/** Koľko dní pred termínom sa Strážca ozve prvý raz; potom od troch dní pred ním denne a týždeň po ňom. */
+export const PREDSTIH_TERMINU: Readonly<Record<KategoriaTerminu, number>> = {
+  lekar: 30, zubar: 30, veterinar: 14, zaruka: 30, licencia: 14,
+  // Poistku treba vypovedať najneskôr šesť týždňov vopred, vybavenie dokladov trvá aj mesiac.
+  poistka: 60, stk: 30, ek: 30, doklad: 60, ine: 14,
+};
+
+export interface Pripomienky extends KolekciaUloh<Pripomienka> {
+  /**
+   * Do chvíle `dokedy` sa pripomienka neozve a potom raz áno; `undefined` odloženie zruší. Odložiť sa dá len na neskôr
+   * než teraz a než prvé upozornenie na termín, inak `neplatne` (vtedy treba zmeniť termín).
+   */
+  odloz(id: Id, dokedy: Cas | undefined): Promise<Vratitelne>;
+}
+
+// Opakovanie. Funkcie vyváža `@poznamkovnik/jadro`: pravidloNaText, pravidloZTextu, opisOpakovania, dalsiVyskyt,
+// casTerminu, terminZCasu, oKolkoDni, pasmoZariadenia, koniecTichychHodin, planUpozorneni, doKalendara.
+
+/** Pravidlo opakovania rozložené na časti; vetu z neho skladá obrazovka. */
+export interface PravidloOpakovania {
+  readonly kazde: 'den' | 'tyzden' | 'mesiac' | 'rok';
+  /** 2 = každý druhý; 1–999. */
+  readonly interval: number;
+  /** Len `tyzden`: dni 1 = pondelok … 7 = nedeľa. */
+  readonly dni?: readonly number[];
+  /** Len `mesiac` a `rok`: 1–31, -1 = posledný deň. Mesiac, ktorý taký deň nemá, sa vynechá. */
+  readonly dniMesiaca?: readonly number[];
+  /** Len `mesiac` a `rok`, namiesto `dniMesiaca`: `{ kolky: 1, den: 1 }` = prvý pondelok, `kolky: -1` = posledný. */
+  readonly poradia?: readonly { readonly kolky: number; readonly den: number }[];
+  /** Len `rok`: 1–12. Pri `poradia` musí byť uvedený. */
+  readonly mesiace?: readonly number[];
+  /** `do` je posledný deň vrátane; `pocet` ráta aj samotný termín. */
+  readonly koniec?: { readonly do: Datum; readonly cas?: Cas } | { readonly pocet: number };
+}
+
+// Upozornenia (0009 A).
+
+export interface PolozkaUpozornenia {
+  readonly co: 'pripomienka' | 'termin';
+  readonly zaznam: Pripomienka | Termin;
+  /** Výskyt, na ktorý sa upozorňuje; pri opakovanej veci môže byť neskorší než `zaznam.termin`. */
+  readonly vyskyt: MiestnyTermin;
+}
+
+export interface Upozornenie {
+  /** Ten istý, kým sa upozornenie nezmení; hodí sa ako Id systémového upozornenia. */
+  readonly kluc: string;
+  readonly kedy: Cas;
+  /** `po_tichu`: viac vecí, ktoré vyšli do tichých hodín. `zmeskane`: čo malo zaznieť, kým zariadenie spalo. */
+  readonly druh: 'pripomienka' | 'termin' | 'po_tichu' | 'zmeskane';
+  /** 1 bežné, 2 výraznejšie, 3 naliehavé (dnes, po termíne, posledný pokus). */
+  readonly uroven: 1 | 2 | 3;
+  /** Aspoň jedna; v súhrne každý záznam raz. */
+  readonly polozky: readonly PolozkaUpozornenia[];
+  /** Čo sa ohlási cez `Upozornenia.zaznelo`, keď sa upozornenie ukáže. */
+  readonly kluce: readonly string[];
+}
+
+export interface ZaznamyPlanu {
+  readonly pripomienky: readonly Pripomienka[];
+  readonly terminy: readonly Termin[];
+}
+
+export interface Zaznelo {
+  readonly kedy: Cas;
+  /** Kedy človek na tomto zariadení zareagoval (otvoril alebo zavrel upozornenie). */
+  readonly odozva?: Cas;
+}
+
+export interface NastaveniaPlanu {
+  readonly ja: IdClena;
+  /** Predvolene pásmo zariadenia. */
+  readonly pasmo?: string;
+  readonly tiche_hodiny: readonly TichyInterval[];
+  /** Čo už na tomto zariadení zaznelo; druhý raz sa neukáže. */
+  readonly zaznelo: ReadonlyMap<string, Zaznelo>;
+}
+
+/** Upozornenia tohto zariadenia zo všetkých priestorov. Stav „zaznelo“ sa nesynchronizuje (0001 §6). */
+export interface Upozornenia {
+  /**
+   * Plán na 14 dní, od najbližšieho. Prepočíta sa po každej zmene záznamov a nastavení. Obal si nastaví časovač na
+   * prvé `kedy`; keď uplynie, upozornenie ukáže a zavolá `zaznelo`. Pri vypnutom module `pripomienky` je prázdny.
+   */
+  readonly plan: Sledovane<readonly Upozornenie[]>;
+  /** Prepočíta plán k tejto chvíli. Volá sa pri návrate do popredia; z toho, čo medzitým prešlo, bude súhrn „Zmeškané“. */
+  prepocitaj(): void;
+  /** Upozornenie sa ukázalo (`Upozornenie.kluce`); na tomto zariadení už nepríde. */
+  zaznelo(kluce: readonly string[]): Promise<void>;
+  /** Človek upozornenie otvoril alebo zavrel; výraznejšie opakovanie už netreba. */
+  odozva(kluce: readonly string[]): Promise<void>;
+}
+
+export interface MoznostiKalendara {
+  readonly teraz: Cas;
+  /** Predvolene pásmo zariadenia. */
+  readonly pasmo?: string;
+  /** Meno kalendára, keď sa vyváža viac vecí. */
+  readonly nazov?: string;
+  /** Text pod udalosťou; predvolene pri termíne `preco` a `vziat`, pri pripomienke nič. */
+  readonly popis?: (zaznam: Pripomienka | Termin) => string;
 }
 
 // ───────────────────────── M8 Dôležité dni a darčeky ─────────────────────────
@@ -723,7 +845,7 @@ export interface InfoPriestoru {
 
 /**
  * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
- * PRVÁ VERZIA má `poznamky` a `zoznamy`. Prístup k ostatným modulom vyhodí chybu
+ * Táto verzia má `poznamky`, `zoznamy`, `pripomienky` a `terminy`. Prístup k ostatným modulom vyhodí chybu
  * s kódom `este_nie_je`; tvar ich rozhrania ostáva.
  */
 export interface Priestor {
@@ -731,8 +853,8 @@ export interface Priestor {
   readonly poznamky: Poznamky;
   readonly zoznamy: Zoznamy;
   /** V rodine spája okruhy `vsetci` a `dospeli`; kam záznam patrí, hovorí jeho `okruh`. */
-  readonly pripomienky: PridelitelnaKolekcia<Pripomienka>;
-  readonly terminy: PridelitelnaKolekcia<Termin>;
+  readonly pripomienky: Pripomienky;
+  readonly terminy: KolekciaUloh<Termin>;
   readonly ludia: Ludia;
   readonly napady: Kolekcia<Napad>;
   readonly recepty: Recepty;
@@ -1238,6 +1360,7 @@ export interface Jadro {
   readonly synchronizacia: Synchronizacia;
   readonly hladanie: Hladanie;
   readonly nastavenia: Nastavenia;
+  readonly upozornenia: Upozornenia;
   readonly zaloha: Zaloha;
   readonly odkazy: Odkazy;
   /**
