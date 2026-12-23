@@ -188,7 +188,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .dnes {
-    box-shadow: inset 0 0 0 2px var(--pero);
+    /* Obrys je nad čiarami medzi jedlami, tieň by prerušili. */
+    outline: 2px solid var(--pero);
+    outline-offset: -2px;
   }
   .den {
     display: flex;
