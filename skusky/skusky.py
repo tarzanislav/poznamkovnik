@@ -2548,13 +2548,13 @@ def skuska_x(s: Skuska) -> None:
     z.chod("nastavenia")
     s.over(z.s.locator("nav [aria-current]").locator("visible=true").inner_text().strip() == "Viac", "na obrazovke spod „Viac“ je na lište vyznačené Viac")
     z.tl("Upraviť lištu").click()
-    for _ in range(5):
+    for _ in range(6):
         z.tl("Nastavenia vyššie").click()
-    for modul in ("Nákupy", "Pripomienky"):
+    for modul in ("Nákupy", "Pripomienky", "Dôležité dni"):
         z.s.get_by_role("switch", name=modul).click()
     z.fot(str(s.priecinok / "x-lista.png"))
     z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
-    cakaj(lambda: lista() == ["Nastavenia", "Prehľad", "Poznámky", "Rodina"], "nové poradie bez Nákupov a Pripomienok", 5)
+    cakaj(lambda: lista() == ["Nastavenia", "Prehľad", "Poznámky", "Rodina"], "nové poradie bez vypnutých", 5)
     z.s.reload()
     z.s.locator("nav").wait_for()
     cakaj(lambda: lista() == ["Nastavenia", "Prehľad", "Poznámky", "Rodina"], "poradie po obnovení", 10)
@@ -2564,7 +2564,7 @@ def skuska_x(s: Skuska) -> None:
     z.s.set_viewport_size({"width": 390, "height": 844})
     z.chod("nastavenia")
     z.tl("Upraviť lištu").click()
-    for modul in ("Nákupy", "Pripomienky"):
+    for modul in ("Nákupy", "Pripomienky", "Dôležité dni"):
         z.s.get_by_role("switch", name=modul).click()
     z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
 
@@ -2883,7 +2883,7 @@ def skuska_z(s: Skuska) -> None:
     z.chod("prehlad")
     z.tl("Upraviť Prehľad").click()
     okno = z.s.get_by_role("dialog")
-    for _ in range(4):
+    for _ in range(5):
         okno.get_by_role("button", name="Nákupy vyššie").click()
     okno.get_by_role("switch", name="Pripnuté poznámky").click()
     z.fot(str(s.priecinok / "z-uprava.png"))
