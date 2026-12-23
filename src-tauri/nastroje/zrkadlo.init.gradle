@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: MPL-2.0
+// Záloha, keď Maven Central odmieta priveľa požiadaviek: tie isté súbory najprv z kópie, ktorú vedie Google.
+// Pravosť stráži gradle/verification-metadata.xml: súbor s iným odtlačkom Gradle nepoužije, odkiaľkoľvek príde.
+def zrkadlo = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+beforeSettings { nastavenia ->
+  nastavenia.pluginManagement.repositories {
+    maven { url = uri(zrkadlo) }
+    gradlePluginPortal()
+  }
+}
+allprojects { projekt ->
+  projekt.buildscript.repositories.maven { url = projekt.uri(zrkadlo) }
+  projekt.repositories.maven { url = projekt.uri(zrkadlo) }
+}
