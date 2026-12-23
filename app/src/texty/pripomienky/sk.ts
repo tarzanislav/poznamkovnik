@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: MPL-2.0
+// Texty modulu Pripomienky. Sú zvlášť, aby sa načítali až s modulom; pravidlá sú rovnaké ako v ../sk.ts.
+
+import { sPoctom, tvar } from '../mnozne'
+
+/** Streda, sobota a nedeľa sú ženského rodu. */
+const zensky = (den: number) => den === 2 || den === 5 || den === 6
+
+export const sk = {
+  pripomienky: 'Pripomienky',
+  terminy: 'Termíny',
+  prazdneNadpis: 'Zatiaľ tu nič nie je',
+  prazdneText: 'Napíš, čo a kedy, napríklad „zajtra 7:00 zobrať kostým“.',
+  prazdneTerminyNadpis: 'Zatiaľ tu nič nie je',
+  prazdneTerminyText: 'Sem patrí, čo má koniec platnosti: STK, poistka, pas, záruka. Napíš napríklad „STK 15. 3.“.',
+  vsetkoVybavene: 'Všetko je vybavené',
+  skupiny: { zmeskane: 'Zmeškané', dnes: 'Dnes', zajtra: 'Zajtra', neskor: 'Neskôr', vybavene: 'Vybavené', do30: 'Do 30 dní' },
+
+  zapis: {
+    pripomienka: 'Nová pripomienka',
+    termin: 'Nový termín',
+    prikladPripomienky: 'zajtra 7:00 zobrať kostým',
+    prikladTerminu: 'STK 15. 3. 2027',
+    kedy: 'Kedy?',
+    ktoryDen: 'Ktorý deň?',
+    ktoryCas: 'O koľkej?',
+    akoCasto: 'Ako často?',
+    vyber: 'Ťukni na to, čo platí.',
+    chybaNazov: 'Napíš ešte, čo treba pripomenúť.',
+    uzBolo: 'Tento čas už bol. Zmeň ho.',
+    zmenit: (co: string) => `Zmeniť: ${co}`,
+    ulozene: (kedy: string) => `Pripomenie sa: ${kedy}`,
+    terminUlozeny: (kedy: string) => `Termín: ${kedy}`,
+  },
+
+  cas: {
+    dnes: 'dnes',
+    zajtra: 'zajtra',
+    celyDen: 'celý deň',
+    dni: ['pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota', 'nedeľa'],
+    dniSkratky: ['po', 'ut', 'st', 'št', 'pi', 'so', 'ne'],
+    /** Do konca termínu. */
+    ostava: (dni: number) => (dni === 0 ? 'dnes' : dni === 1 ? 'zajtra' : `o ${sPoctom(dni, 'deň', 'dni', 'dní')}`),
+    po: (dni: number) => `${sPoctom(dni, 'deň', 'dni', 'dní')} po termíne`,
+  },
+
+  opakovanie: {
+    nadpis: 'Opakovať',
+    nie: 'Neopakovať',
+    dni: (n: number) => (n === 1 ? 'každý deň' : `každé ${sPoctom(n, 'deň', 'dni', 'dní')}`),
+    tyzdne: (n: number) => (n === 1 ? 'každý týždeň' : `každé ${sPoctom(n, 'týždeň', 'týždne', 'týždňov')}`),
+    mesiace: (n: number) => (n === 1 ? 'každý mesiac' : `každé ${sPoctom(n, 'mesiac', 'mesiace', 'mesiacov')}`),
+    roky: (n: number) => (n === 1 ? 'každý rok' : `každé ${sPoctom(n, 'rok', 'roky', 'rokov')}`),
+    pracovne: 'každý pracovný deň',
+    /** Deň v mesiaci podľa poradia: prvý pondelok, posledná streda. */
+    poradie: (poradie: number, den: number, meno: string) => `${zensky(den) ? { 1: 'prvá', 2: 'druhá', 3: 'tretia', 4: 'štvrtá' }[poradie] ?? 'posledná' : { 1: 'prvý', 2: 'druhý', 3: 'tretí', 4: 'štvrtý' }[poradie] ?? 'posledný'} ${meno}`,
+    denVMesiaci: (den: number) => (den === -1 ? 'posledný deň' : `${den}. deň`),
+    /** Pravidlo z novšej verzie, ktoré táto nevie povedať slovami. */
+    ine: 'opakuje sa',
+  },
+
+  predstih: {
+    nadpis: 'Upozorniť',
+    vcas: 'V ten čas',
+    /** Celodenná vec. */
+    rano: 'Ráno o 8:00',
+    minut: (n: number) => `${sPoctom(n, 'minútu', 'minúty', 'minút')} predtým`,
+    hodin: (n: number) => (n === 1 ? 'hodinu predtým' : `${sPoctom(n, 'hodinu', 'hodiny', 'hodín')} predtým`),
+    dni: (n: number) => (n === 1 ? 'deň predtým' : `${sPoctom(n, 'deň', 'dni', 'dní')} predtým`),
+    tyzden: 'týždeň predtým',
+  },
+
+  detail: {
+    pripomienka: 'Pripomienka',
+    termin: 'Termín',
+    co: 'Čo treba pripomenúť',
+    coTermin: 'Názov',
+    den: 'Deň',
+    cas: 'Čas',
+    celyDen: 'Celý deň',
+    celyDenPopis: 'Bez presnej hodiny',
+    rano: 'Ráno',
+    vecer: 'Večer',
+    oTyzden: 'O týždeň',
+    kategoria: 'Druh',
+    miesto: 'Miesto',
+    miestoPriklad: 'Napríklad Lesná 4',
+    vziat: 'Čo si vziať',
+    vziatPriklad: 'Napríklad preukaz poistenca',
+    poVybaveni: 'Po vybavení',
+    znova: (mesiacov: number) => (mesiacov % 12 === 0 ? `Znova o ${sPoctom(mesiacov / 12, 'rok', 'roky', 'rokov')}` : `Znova o ${sPoctom(mesiacov, 'mesiac', 'mesiace', 'mesiacov')}`),
+    raz: 'Už sa neopakuje',
+    poznamka: 'Poznámka',
+    zoznam: 'Nákupný zoznam',
+    pridatPoznamku: 'Pridať poznámku',
+    odpojit: (co: string) => `Odpojiť: ${co}`,
+    kalendar: 'Pridať do kalendára',
+    kalendarHotovo: 'Súbor je pripravený. Otvor ho a kalendár si ho uloží.',
+    naposledyVybavene: (kedy: string) => `Naposledy vybavené ${kedy}`,
+  },
+
+  komu: {
+    nadpis: 'Komu',
+    lenJa: 'Len mne',
+    rodina: 'Celej rodine',
+    pre: (kto: string) => `Komu: ${kto}`,
+    od: (kto: string) => `Od: ${kto}`,
+    nevidene: (kto: string) => `${kto}: zatiaľ nevidené`,
+    videne: (kto: string, kedy: string) => `${kto}: videné ${kedy}`,
+    beriem: 'Beriem',
+    beriesTo: 'Berieš to ty',
+    berie: (kto: string) => `Berie to ${kto}`,
+    hotovo: 'Hotovo',
+    vybavene: (kto: string, kedy: string) => `Vybavené: ${kto}, ${kedy}`,
+  },
+
+  ukony: {
+    vybavit: (co: string) => `Vybavené: ${co}`,
+    vratit: (co: string) => `Vrátiť medzi nevybavené: ${co}`,
+    vybavena: (co: string) => `Vybavené: ${co}`,
+    najblizsie: (co: string, kedy: string) => `Vybavené: ${co}. Najbližšie ${kedy}`,
+    odlozit: 'Odložiť',
+    odlozitCo: (co: string) => `Odložiť: ${co}`,
+    oHodinu: 'O hodinu',
+    naVecer: 'Na večer',
+    naZajtra: 'Na zajtra ráno',
+    vlastny: 'Iný čas',
+    odlozena: (kedy: string) => `Odložené na: ${kedy}`,
+    zmazana: (co: string) => `Zmazané: ${co}`,
+    pripomenut: 'Pripomenúť',
+    otvorit: 'Otvoriť',
+  },
+
+  upozornenie: {
+    teraz: 'Pripomienka',
+    zmeskane: (n: number) => `${tvar(n, 'Zmeškaná', 'Zmeškané', 'Zmeškaných')} ${sPoctom(n, 'pripomienka', 'pripomienky', 'pripomienok')}`,
+    este: (n: number) => `a ešte ${n}`,
+    ukazat: 'Ukázať',
+    /** Pravdivé pre dnešný stav: pri zavretej aplikácii ešte nepríde nič (lib/upozornenia.ts). */
+    lenOtvorena: 'Poznámkovník ťa zatiaľ upozorní, len keď je otvorený. Čo sa zmešká, uvidíš hneď po otvorení.',
+    kalendar: 'Ak sa má telefón ozvať aj inokedy, otvor pripomienku a ťukni na „Pridať do kalendára“.',
+    rozumiem: 'Rozumiem',
+  },
+
+  ticho: {
+    nadpis: 'Tiché hodiny',
+    text: 'V tomto čase ťa Poznámkovník neruší. Čo v ňom vyjde, príde naraz po ňom.',
+    zapnute: 'Neruší ma v noci',
+    od: 'Od',
+    do: 'Do',
+    prideAz: (cas: string) => `V tichých hodinách neruší, príde o ${cas}.`,
+  },
+
+  kategorie: { lekar: 'Lekár', zubar: 'Zubár', veterinar: 'Veterinár', zaruka: 'Záruka', licencia: 'Licencia', poistka: 'Poistka', stk: 'STK', ek: 'Emisná kontrola', doklad: 'Doklad', ine: 'Iné' },
+}
+
+type Tvar<T> = T extends (...a: infer A) => string ? (...a: A) => string : T extends string ? string : T extends readonly string[] ? readonly string[] : { readonly [K in keyof T]: Tvar<T[K]> }
+export type TextyPripomienok = Tvar<typeof sk>

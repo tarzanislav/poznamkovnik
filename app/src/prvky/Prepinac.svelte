@@ -42,6 +42,8 @@
     min-width: 0;
   }
   .nazov {
+    /* Vedľa prepínača sa aj pri dvojnásobnom písme na úzkom telefóne musí zmestiť celé slovo. */
+    font-size: min(1em, 8.2vw);
     font-weight: 590;
   }
   .draha {

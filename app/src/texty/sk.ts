@@ -17,7 +17,7 @@ export const sk = {
     spat: 'Späť',
     /** Zruší posledný krok (zmazanie, odškrtnutie). `spat` je šípka na predošlú obrazovku; nikdy sa nesmú volať rovnako. */
     vziatSpat: 'Vrátiť',
-    neskoroVratit: 'Vrátiť to už nejde. Poznámky a zoznamy nájdeš v koši, ostatné treba zapísať znova.',
+    neskoroVratit: 'Vrátiť to už nejde. Zmazané nájdeš v koši, ostatné treba zapísať znova.',
     dalej: 'Pokračovať',
     pridat: 'Pridať',
     zmazat: 'Zmazať',
@@ -42,8 +42,13 @@ export const sk = {
   moduly: {
     poznamky: 'Poznámky',
     nakupy: 'Nákupy',
+    pripomienky: 'Pripomienky',
     rodina: 'Rodina',
     nastavenia: 'Nastavenia',
+    /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */
+    viac: 'Viac',
+    /** Pre čítačku, keď pri Pripomienkach svieti bodka. */
+    caka: 'niečo čaká',
     navigacia: 'Hlavná ponuka',
   },
 
@@ -53,6 +58,7 @@ export const sk = {
     pole: 'Čo si chceš zapísať?',
     doPoznamok: 'Uložiť ako poznámku',
     doNakupu: 'Pridať do nákupu',
+    pripomenut: 'Pripomenúť',
     ulozene: 'Poznámka je uložená',
     otvorit: 'Otvoriť',
   },
@@ -198,10 +204,11 @@ export const sk = {
     zositPriklad: 'Napríklad Dovolenka',
     predvolene: { 'zosit-domov': 'Domov' } as Record<string, string>,
     kos: 'Kôš',
-    kosText: 'Zmazané poznámky a nákupné zoznamy tu ostanú 30 dní.',
+    kosText: 'Zmazané poznámky, nákupné zoznamy, pripomienky a termíny tu ostanú 30 dní.',
     kosPrazdny: 'Kôš je prázdny',
     zmazane: (dni: number) => `${tvar(dni, 'Ostáva', 'Ostávajú', 'Ostáva')} ${sPoctom(dni, 'deň', 'dni', 'dní')}`,
     obnovena: 'Poznámka je späť',
+    obnovenaPripomienka: 'Pripomienka je späť',
     presunutaDoKosa: 'Poznámka je v koši',
   },
 
@@ -537,6 +544,15 @@ export const sk = {
     farby: { salvia: 'Šalvia', 'salvia-tmava': 'Šalvia, tmavšia noc', pastel: 'Abstrakcia', vychod: 'Východ slnka', 'vychod-kresba': 'Východ slnka, kreslený', klasik: 'Čiernobiela', grafit: 'Grafit', slivka: 'Slivka' },
     pismo: 'Veľkosť písma',
     pisma: { bezne: 'Bežné', vacsie: 'Väčšie', najvacsie: 'Najväčšie' },
+    lista: {
+      nadpis: 'Čo je na lište',
+      text: 'Prvé štyri sú dole na lište, ostatné nájdeš pod „Viac“. Na počítači sú všetky vľavo.',
+      upravit: 'Upraviť lištu',
+      naListe: 'Na lište',
+      podViac: 'Pod „Viac“',
+      zapnute: 'Zapnuté časti',
+      vypnuteText: 'Časť, ktorú vypneš, zmizne zo všetkých tvojich zariadení a neupozorní ťa. Čo v nej je, ostane.',
+    },
     jazyk: 'Jazyk',
     naPlochu: 'Pridať na plochu',
     naPlochuText: 'Otvorí sa rýchlejšie, na celú obrazovku a aj bez internetu.',

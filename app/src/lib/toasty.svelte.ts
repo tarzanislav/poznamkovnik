@@ -50,6 +50,7 @@ export function zavriToast(id: number): void {
   konce.delete(id)
   najneskor.delete(id)
   oCom.delete(id)
+  pridane.delete(id)
   if (posledne?.id === id) posledne = undefined
   toasty = toasty.filter((t) => t.id !== id)
 }
@@ -111,6 +112,9 @@ export function oznamChybu(text = txt().spolocne.nepodariloSa): void {
   oznam(text, { druh: 'chyba', ms: Math.max(8000, trvanie(text, false)) })
 }
 
+/** Oznamy s Vrátiť, ktoré len potvrdzujú, že niečo pribudlo alebo sa vybavilo. */
+const pridane = new Set<number>()
+
 /** Oznam o zmazaní → Id zmazanej veci. */
 const oCom = new Map<number, string>()
 
@@ -128,7 +132,10 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
     zavriToast(id)
     vratitelne.vrat().catch((chyba: { kod?: string }) => oznamChybu(chyba?.kod === 'neskoro' ? txt().spolocne.neskoroVratit : undefined))
   }
+  // Pridané veci vidno na zozname; dva také oznamy nad sebou by na malom telefóne len zavadzali.
+  if (co === 'pridane') for (const stary of [...pridane]) zavriToast(stary)
   const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ms: SPAT_MS[co] })
+  if (co === 'pridane') pridane.add(id)
   najneskor.set(id, Date.now() + VRATIT_DO_MS - REZERVA)
   posledne = { id, vrat }
   if (vec) oCom.set(id, vec)

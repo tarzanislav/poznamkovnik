@@ -102,7 +102,7 @@ describe('veľké písmo', () => {
 describe('komponenty', () => {
   it('stav nikdy nevypne viditeľný fokus bez náhrady', () => {
     // Pole na písanie ukazuje kurzor alebo ho orámuje obal; inde sa obrys rušiť nesmie.
-    const smu = new Set(['Toasty', 'Menu', 'Poznamky', 'Pridavanie', 'Detail', 'Editor', 'App'])
+    const smu = new Set(['Toasty', 'Menu', 'Poznamky', 'Pridavanie', 'Zapis', 'Detail', 'Editor', 'App'])
     for (const [f, t] of Object.entries(komponenty)) {
       const meno = f.split('/').at(-1)!.replace('.svelte', '')
       if (!smu.has(meno)) expect(t, meno).not.toMatch(/outline:\s*(none|0)/)

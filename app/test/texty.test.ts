@@ -7,6 +7,11 @@ import { en } from '../src/texty/en'
 import { cestaStranky, type Jazyk, JAZYKY, jazykZariadenia, kodPreZariadenie, MENA_JAZYKOV } from '../src/texty/jazyky'
 import { nezlom, sNezlomitelnymi } from '../src/texty/medzery'
 import { ru } from '../src/texty/ru'
+import { cs as pcs } from '../src/texty/pripomienky/cs'
+import { de as pde } from '../src/texty/pripomienky/de'
+import { en as pen } from '../src/texty/pripomienky/en'
+import { ru as pru } from '../src/texty/pripomienky/ru'
+import { sk as psk, type TextyPripomienok } from '../src/texty/pripomienky/sk'
 import { sk, type Texty } from '../src/texty/sk'
 import { ODDELENIA } from '../src/moduly/nakupy/slovnik'
 
@@ -23,10 +28,12 @@ function listy(strom: Strom, cesta = ''): Map<string, unknown> {
 }
 
 const VSETKY: Readonly<Record<Jazyk, Texty>> = { sk, cs, en, de, ru }
-const L = Object.fromEntries(JAZYKY.map((j) => [j, listy(VSETKY[j] as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
+/** Texty, ktoré sa načítajú až s modulom; platia pre ne tie isté pravidlá. */
+const PRIPOMIENKY: Readonly<Record<Jazyk, TextyPripomienok>> = { sk: psk, cs: pcs, en: pen, de: pde, ru: pru }
+const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
 const PREKLADY = JAZYKY.filter((j) => j !== 'sk')
 const text = (h: unknown): string => {
-  if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026'))
+  if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026', '1. 1. 2026'))
   return Array.isArray(h) ? h.join('\n') : String(h)
 }
 /** Text bez mena aplikácie, ktoré je vo všetkých jazykoch rovnaké. */
@@ -68,6 +75,9 @@ describe('preklady', () => {
       [t.poznamky.prazdneText, [t.zapis.tlacidlo]],
       [t.nastavenia.naPlochuPrazdna, [t.rodina.kodNadpis, t.start.uzMam, t.pripojenie.kod]],
     ]
+    const p = PRIPOMIENKY[j]
+    expect(p.upozornenie.kalendar).toContain(p.detail.kalendar)
+    for (const x of [t.nastavenia.lista.text, t.nastavenia.lista.podViac]) expect(x).toContain(t.moduly.viac)
     for (const [veta, mena] of dvojice) for (const m of mena) expect(veta).toContain(m)
   })
   it('šípka na predošlú obrazovku a vrátenie zmazaného sa volajú inak', () => {
@@ -120,14 +130,16 @@ describe('preklady', () => {
   it('krátke miesta majú krátke texty', () => {
     /** Najviac znakov, ktoré sa na najužšom telefóne (360 px) zmestia do jedného riadku. */
     const miesta: readonly (readonly [number, (t: Texty) => readonly string[]])[] = [
-      [13, (t) => [t.moduly.poznamky, t.moduly.nakupy, t.moduly.rodina, t.moduly.nastavenia]],
+      [13, (t) => [t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.nastavenia]],
+      // „Viac“ je na lište piate, navyše k štyrom častiam.
+      [5, (t) => [t.moduly.viac]],
       [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.spolocne.vziatSpat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],
       // Stav odosielania v hlavičke vedľa nadpisu a troch bodiek.
       [15, (t) => [t.sync.pozastaveneKratko, t.sync.staraVerziaKratko, t.sync.chybaKratko, t.sync.plneKratko, t.sync.plneZariadenieKratko]],
       [17, (t) => [t.nakupy.doObchodu, t.nakupy.vyprazdnit, t.spolocne.ulozit, t.spolocne.zmazat, t.spolocne.zrusit]],
       [15, (t) => [...Object.values(t.nastavenia.pisma), ...Object.values(t.nastavenia.rezimy)].filter((x) => x !== t.nastavenia.rezimy.auto)],
       [17, (t) => [t.nastavenia.rezimy.auto, t.nakupy.vidiRodina, t.nakupy.lenJa]],
-      [20, (t) => [t.zapis.doPoznamok, t.zapis.doNakupu]],
+      [20, (t) => [t.zapis.doPoznamok, t.zapis.doNakupu, t.zapis.pripomenut]],
       [
         31,
         (t) => [
@@ -175,6 +187,24 @@ describe('množné čísla', () => {
   })
 })
 
+describe('pripomienky slovom', () => {
+  it('ostávajúce dni a opakovanie v každom jazyku', () => {
+    expect([0, 1, 2, 5].map(psk.cas.ostava)).toEqual(['dnes', 'zajtra', 'o 2 dni', 'o 5 dní'])
+    expect([1, 2, 5, 21].map(pru.cas.ostava)).toEqual(['завтра', 'через 2 дня', 'через 5 дней', 'через 21 день'])
+    expect([1, 2, 5].map(psk.cas.po)).toEqual(['1 deň po termíne', '2 dni po termíne', '5 dní po termíne'])
+    expect([1, 2, 5].map(pcs.opakovanie.tyzdne)).toEqual(['každý týden', 'každé 2 týdny', 'každých 5 týdnů'])
+    expect([1, 2, 3, 11, 21, 31].map(pen.opakovanie.denVMesiaci)).toEqual(['on the 1st', 'on the 2nd', 'on the 3rd', 'on the 11th', 'on the 21st', 'on the 31st'])
+  })
+  it('poradie v mesiaci má rod podľa dňa', () => {
+    const dni = (p: TextyPripomienok, n: number) => p.cas.dni.map((meno, d) => p.opakovanie.poradie(n, d, meno))
+    expect(dni(psk, 2)).toEqual(['druhý pondelok', 'druhý utorok', 'druhá streda', 'druhý štvrtok', 'druhý piatok', 'druhá sobota', 'druhá nedeľa'])
+    expect(dni(psk, -1)[2]).toBe('posledná streda')
+    expect(dni(pcs, 2)).toEqual(['druhé pondělí', 'druhé úterý', 'druhá středa', 'druhý čtvrtek', 'druhý pátek', 'druhá sobota', 'druhá neděle'])
+    expect(dni(pru, 1)).toEqual(['первый понедельник', 'первый вторник', 'первая среда', 'первый четверг', 'первая пятница', 'первая суббота', 'первое воскресенье'])
+    expect(dni(pde, -1)[0]).toBe('letzter Montag')
+  })
+})
+
 describe('nezlomiteľné medzery', () => {
   const vidno = (t: string) => t.replaceAll('\u00a0', '~')
   it('jednopísmenové slová, čísla a pomlčka', () => {
@@ -189,7 +219,7 @@ describe('nezlomiteľné medzery', () => {
     expect(vidno(t.sync.pozastavene('1:00'))).toContain('v~noci po 1:00')
     expect(vidno(t.nastavenia.naPlochuIphone[0]!)).toBe('Ťukni na „Zdieľať“ (štvorec so šípkou nahor). Ak ho nevidíš, najprv ťukni na tri bodky.')
     expect(t.rodina.kodDokument('X', 'Y')).toBe(sk.rodina.kodDokument('X', 'Y'))
-    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi(VSETKY[j], j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
+    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
   })
 })
 

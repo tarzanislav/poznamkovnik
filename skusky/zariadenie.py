@@ -196,12 +196,18 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"poznamky": "Poznámky", "nakupy": "Nákupy", "rodina": "Rodina", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "rodina": "Rodina", "nastavenia": "Nastavenia"}[modul]
+        lista = self.s.get_by_role("navigation")
+        priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
-        nav = self.s.get_by_role("navigation").get_by_text(nazov, exact=True)
-        if not nav.first.is_visible():
+        if not priamo.first.is_visible() and not viac.is_visible():
             self.tl("Späť").first.click()
-        nav.first.click()
+            lista.get_by_role("link").first.wait_for()
+        if priamo.first.is_visible():
+            priamo.first.click()
+        else:
+            viac.click()
+            self.s.get_by_role("dialog").get_by_role("link", name=re.compile(f"^{nazov}")).click()
         cakaj(lambda: f"#/{modul}" in self.s.url, f"obrazovka {modul}")
 
     def spat(self) -> None:
@@ -297,6 +303,20 @@ class Zariadenie:
         riadok = self.s.locator(".vec").filter(has=self.s.locator(".nazov", has_text=re.compile(f"^{re.escape(vec)}$"))).get_by_role("checkbox")
         # Na telefóne prstom, na počítači myšou: pri zmene rozloženia sa správajú inak.
         riadok.tap() if self.telefon else riadok.click()
+
+    # ───────── Pripomienky ─────────
+
+    def pripomen(self, veta: str) -> None:
+        """Zápis jedným riadkom; uloží sa, len čo je jasné kedy."""
+        self.s.get_by_label("Nová pripomienka").locator("visible=true").fill(veta)
+        self.s.locator(".pripomienky .pridat").locator("visible=true").click()
+
+    def uloha(self, nazov: str):
+        return self.s.locator(".uloha").filter(has=self.s.locator(".nazov", has_text=re.compile(f"^{re.escape(nazov)}$")))
+
+    def ulohy(self) -> dict[str, list[str]]:
+        """Nadpis skupiny → názvy v nej."""
+        return dict(self.s.evaluate("[...document.querySelectorAll('.pripomienky section')].map((s) => [s.querySelector('h2').innerText.replaceAll('\\u00a0', ' '), [...s.querySelectorAll('.uloha .nazov')].map((n) => n.innerText.replaceAll('\\u00a0', ' '))])"))
 
     # ───────── Párovanie ─────────
 
