@@ -1068,6 +1068,88 @@ export interface Zaloha {
   importuj(zip: Blob): Promise<VysledokImportu>;
 }
 
+// ───────────────────────── Odkazy autorovi (0005) ─────────────────────────
+
+export type DruhOdkazu = 'napad' | 'chyba' | 'pochvala';
+
+/** Najviac znakov odkazu aj odpovede. */
+export const NAJDLHSI_ODKAZ = 2_000;
+export const NAJDLHSIE_UDAJE = 1_000;
+
+export interface NovyOdkaz {
+  readonly druh: DruhOdkazu;
+  /** Prázdny smie byť len pri pochvale. */
+  readonly text: string;
+  /** Presne ten text o zariadení, ktorý človek vidí pred odoslaním. */
+  readonly udaje?: string;
+}
+
+/** Odkaz poslaný z tohto zariadenia. */
+export interface MojOdkaz extends NovyOdkaz {
+  readonly id: string;
+  readonly vytvorene: Cas;
+  /** Chýba, kým odkaz čaká na odoslanie. */
+  readonly odoslane?: Cas;
+  readonly odpoved?: { readonly text: string; readonly prislo: Cas; readonly videna: boolean };
+}
+
+/** Odkaz v účte autora. Text je cudzí vstup: zobrazuje sa len ako obyčajný text. */
+export interface OdkazOdCloveka {
+  readonly id: string;
+  readonly prislo: Cas;
+  /** Chýba spolu s textom, ak sa odkaz nedá otvoriť (poškodený alebo z novšej verzie). */
+  readonly druh?: DruhOdkazu;
+  readonly text?: string;
+  readonly udaje?: string;
+  readonly precitane: boolean;
+  readonly odpovedane: boolean;
+  /** Čo som odpovedal z tohto zariadenia. */
+  readonly odpoved?: string;
+  /** Na serveri už nie je: vybavil som ho, alebo uplynulo 90 dní. */
+  readonly vybavene: boolean;
+}
+
+export interface AutorOdkazov {
+  /** Najnovšie prvé. */
+  readonly zoznam: Sledovane<readonly OdkazOdCloveka[]>;
+  /** Opýta sa servera hneď. Bez internetu `offline`. */
+  obnov(): Promise<void>;
+  precitaj(id: string): Promise<void>;
+  /** Človek dostane jednu odpoveď; kým si ju neprevzal, dá sa opraviť, potom `neplatne`. */
+  odpovedz(id: string, text: string): Promise<void>;
+  /** Zmizne zo servera, v zariadení ostane medzi vybavenými. */
+  vybav(id: string): Promise<void>;
+  /** Zmizne zo servera aj zo zariadenia. */
+  zmaz(ids: readonly string[]): Promise<void>;
+}
+
+export interface Odkazy {
+  /** `false`, kým autor nemá kľúč v odkazy.json; rozhranie vtedy „Napíš nám“ neukáže. */
+  readonly dostupne: boolean;
+  /** Najnovšie prvé. Ostávajú len v tomto zariadení. */
+  readonly moje: Sledovane<readonly MojOdkaz[]>;
+  /** Splní sa po uložení a prvom pokuse o odoslanie; `caka` = odíde samo neskôr. */
+  posli(odkaz: NovyOdkaz): Promise<'odoslane' | 'caka'>;
+  /** Zmaže odkaz zo zoznamu v zariadení; ak ešte neodišiel, už neodíde. */
+  zmaz(id: string): Promise<void>;
+  /** Človek otvoril zoznam s odpoveďami. */
+  oznacVidene(): Promise<void>;
+  /** Je tu odpoveď alebo (u autora) odkaz, ktorý ešte nikto nevidel. */
+  readonly novinky: Sledovane<boolean>;
+  /** Verejný kľúč tohto účtu pre odkazy.json; na spoločnom zariadení chýba. */
+  readonly klucAutora: string | undefined;
+  /** Len v účte, ktorého kľúč je v odkazy.json. */
+  readonly autor: AutorOdkazov | undefined;
+}
+
+/** Odoslanie z chybovej obrazovky, keď sa jadro neotvorilo. Pred novým pokusom o otvorenie treba zavolať `zatvor`. */
+export interface OdkazyBezJadra {
+  /** `false`: odkaz, ktorý hneď neodíde, sa so zatvorením stránky stratí. */
+  readonly ulozi: boolean;
+  posli(odkaz: NovyOdkaz): Promise<'odoslane' | 'caka'>;
+  zatvor(): void;
+}
+
 // ───────────────────────── Jadro ─────────────────────────
 
 export interface Jadro {
@@ -1087,6 +1169,7 @@ export interface Jadro {
   readonly hladanie: Hladanie;
   readonly nastavenia: Nastavenia;
   readonly zaloha: Zaloha;
+  readonly odkazy: Odkazy;
   /**
    * Po udalosti `priestor_zmazany`, keď používateľ súhlasí: zmaže zo zariadenia miestne dáta priestoru,
    * ktorý jeho vlastník zmazal na serveri. Pri rodine zmizne rodina; pri súkromnom priestore (zmazaný účet)
@@ -1116,6 +1199,8 @@ export interface MoznostiJadra {
   /** Názov zariadenia na zobrazenie ostatným, napr. "Samsung A54". */
   readonly nazovZariadenia: string;
   readonly uschova: Uschova;
+  /** Verejný kľúč autora z odkazy.json; prázdny alebo chýbajúci = odkazy sa neposielajú. */
+  readonly autor?: string;
   /** Len testy: náhrada hodín. */
   readonly teraz?: () => Cas;
 }

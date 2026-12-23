@@ -43,7 +43,7 @@ describe('stránka s návodmi', () => {
   it('návody menujú tlačidlá tak, ako sa volajú v aplikácii', () => {
     for (const [i, t] of [sk, cs, en, de, ru].entries()) {
       const html = stranky.get(STRANY[1]![i]!)!
-      for (const m of [t.moduly.rodina, t.rodina.zalozit, t.rodina.pridatClena, t.start.uzMam, t.pripojenie.clen, t.pripojenie.moje, t.rodina.pridatZariadenie, t.nastavenia.export, t.editor.doRodiny, t.editor.doDospelych, t.pripojenie.pripojInam]) expect(html, m).toContain(m)
+      for (const m of [t.moduly.rodina, t.rodina.zalozit, t.rodina.pridatClena, t.start.uzMam, t.pripojenie.clen, t.pripojenie.moje, t.rodina.pridatZariadenie, t.nastavenia.export, t.editor.doRodiny, t.editor.doDospelych, t.pripojenie.pripojInam, t.odkazy.nadpis, t.odkazy.odoslat, t.odkazy.moje]) expect(html, m).toContain(m)
     }
   })
   it.each([...stranky])('%s: bez skriptov, štýlov v kóde a cudzích zdrojov', (_cesta, html) => {
@@ -69,6 +69,6 @@ describe('stránka s návodmi', () => {
   })
   it('zásady súkromia povedia aj to nepríjemné', () => {
     const dni = ['30 dn', '30 dn', '30 days', '30 Tage', '30 дней']
-    for (const [i, cesta] of STRANY[2]!.entries()) for (const slovo of ['Cloudflare', '(IP)', dni[i]!]) expect(stranky.get(cesta), cesta).toContain(slovo)
+    for (const [i, cesta] of STRANY[2]!.entries()) for (const slovo of ['Cloudflare', '(IP)', dni[i]!, dni[i]!.replace('30', '90'), [sk, cs, en, de, ru][i]!.odkazy.nadpis]) expect(stranky.get(cesta), cesta).toContain(slovo)
   })
 })

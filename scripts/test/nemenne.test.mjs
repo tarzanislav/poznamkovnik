@@ -48,8 +48,8 @@ describe(`nemenné hodnoty`, () => {
       vDokumente(`https://${meno}.<podadresa>.workers.dev`)
     }
     expect(konce.size).toBe(1)
-    vDokumente('`/s/`, `/k/`, `/p/`')
-    expect(text('packages/protokol/src/konstanty.ts')).toContain("CESTY = { priestor: '/s/', schranka: '/k/', priloha: '/p/' }")
+    vDokumente('`/s/`, `/k/`, `/p/`, `/o/`')
+    expect(text('packages/protokol/src/konstanty.ts')).toContain("CESTY = { priestor: '/s/', schranka: '/k/', priloha: '/p/', odkazy: '/o/' }")
 
     // Server: triedy, mená objektov, žiadna väzba s menom prepínača príloh.
     for (const c of ['server/wrangler.jsonc', 'server/wrangler.skuska.jsonc']) {
@@ -57,8 +57,9 @@ describe(`nemenné hodnoty`, () => {
       expect(w.durable_objects.bindings.map((b) => b.class_name)).toEqual(['Priestor', 'Schranka'])
       expect(w.r2_buckets?.map((b) => b.binding) ?? []).not.toContain('PRILOHY')
     }
-    vDokumente('triedy Durable Objects `Priestor`, `Schranka`; objekt `brana`', '`z:<id>`')
+    vDokumente('triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`', '`z:<id>`')
     expect(text('server/src/prostredie.ts')).toContain("objektSchranky(env, 'brana')")
+    expect(text('server/src/prostredie.ts')).toContain("objektSchranky(env, 'odkazy')")
     expect(text('server/src/index.ts')).toContain("POVOD_OBALU = 'https://tauri.localhost'")
     vDokumente('`https://tauri.localhost`')
 

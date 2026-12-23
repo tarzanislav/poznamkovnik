@@ -75,10 +75,20 @@ describe('kontrola pravidiel repozitára', () => {
     ['app/package.json', (t) => t.replace(/"svelte": "[^"]+"/, '"svelte": "github:zly/svelte"')],
     ['app/src/main.ts', (t) => `${t}\n// \u202e skryté`],
     ['app/src/main.ts', (t) => `${t}\nconst k = 'gh${'p_'}${'a'.repeat(36)}'`],
+    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, '"kluc": "abc"')],
+    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${'A'.repeat(85)}B"`)],
+    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "", "kluc": "${'A'.repeat(86)}"`)],
+    ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, '"kluc": "", "adresa": "https://zly.example"')],
+    ['odkazy.json', () => ''],
     ['server/src/index.ts', (t) => `${t}\nconsole.log(1)`],
     ['server/src/index.ts', (t) => `import { x } from '../test/klient'\n${t}`],
   ])('odmietne zmenu %s (%#)', (cesta, zmena) => {
     expect(chybyPo({ [cesta]: zmena }).length).toBeGreaterThan(0)
+  })
+
+  it('odkazy.json: skutočný kľúč autora prejde a súbor so SECURITY.md nesmie zmiznúť', () => {
+    expect(chybyPo({ 'odkazy.json': (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${'Ab-_'.repeat(21)}xQ"`) })).toEqual([])
+    for (const subor of ['odkazy.json', 'SECURITY.md']) expect(skontroluj(subory.filter((s) => s.cesta !== subor), citaj), subor).toEqual([`${subor}: súbor chýba`])
   })
 
   it.each(Object.keys(WORKERY))('%s: neznámy kľúč, väzba, trieda ani adresa neprejdú', (cesta) => {

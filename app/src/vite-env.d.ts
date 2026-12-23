@@ -5,6 +5,8 @@
 declare const __VERZIA__: string
 /** Adresa synchronizácie z adresy.json (vite.config.ts). */
 declare const __SYNC__: string
+/** Verejný kľúč autora z odkazy.json; prázdny, kým ho autor nemá (vite.config.ts). */
+declare const __AUTOR__: string
 /** Adresa stránky s návodmi z adresy.json (vite.config.ts). */
 declare const __STRANKA__: string
 

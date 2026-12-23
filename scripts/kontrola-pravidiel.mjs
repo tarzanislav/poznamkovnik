@@ -129,6 +129,13 @@ export const WORKERY = {
   },
 }
 
+/**
+ * Verejný kľúč autora odkazov (0005): prázdny, alebo presne 64 bajtov v base64url. Kto ho vymení, číta
+ * odkazy od ľudí, preto tu nesmie byť nič navyše, v čom by sa zmena stratila.
+ */
+const ODKAZY = 'odkazy.json'
+const ODKAZY_KLUC = /^([A-Za-z0-9_-]{85}[AQgw])?$/
+
 /** Binárne súbory: prípona a najväčšia veľkosť; spustiteľný kód len s presným odtlačkom. */
 const BINARNE = { png: 300_000, ico: 300_000, webp: 300_000, woff2: 300_000 }
 const BINARNE_PRESNE = {
@@ -185,6 +192,7 @@ export function skontroluj(subory, citaj) {
 
     const meno = cesta.split('/').at(-1)
     if (cesta === '.gitattributes') skontrolujGitattributes(cesta, text, chyba)
+    if (cesta === ODKAZY) skontrolujOdkazy(cesta, text, chyba)
     if (cesta === 'pnpm-workspace.yaml') skontrolujWorkspace(cesta, text, chyba)
     if (cesta === 'pnpm-lock.yaml') skontrolujZamok(cesta, text, chyba)
     if (meno === 'package.json') skontrolujBalik(cesta, text, chyba)
@@ -197,10 +205,21 @@ export function skontroluj(subory, citaj) {
       if (/from\s+['"][^'"]*\/test\//.test(text) || /import\s*\(\s*['"][^'"]*\/test\//.test(text)) chyba(cesta, 'server nesmie preberať kód z priečinka test')
     }
   }
-  for (const povinny of ['.gitattributes', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'package.json', 'docs/testy-jadra.md']) {
+  for (const povinny of ['.gitattributes', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'package.json', 'docs/testy-jadra.md', ODKAZY, 'SECURITY.md']) {
     if (!cesty.has(povinny)) chyba(povinny, 'súbor chýba')
   }
   return chyby
+}
+
+function skontrolujOdkazy(cesta, text, chyba) {
+  let o
+  try {
+    o = JSON.parse(text)
+  } catch {
+    return chyba(cesta, 'nie je platný JSON')
+  }
+  if (`${JSON.stringify(o, null, 2)}\n` !== text || Object.keys(o).join() !== '_poznamka,kluc') chyba(cesta, 'smie mať len polia _poznamka a kluc v základnom tvare')
+  if (typeof o.kluc !== 'string' || !ODKAZY_KLUC.test(o.kluc)) chyba(cesta, 'kľúč má byť prázdny alebo presne to, čo ukáže „Som autor aplikácie“ (86 znakov)')
 }
 
 function skontrolujBinarny(cesta, obsah, chyba) {

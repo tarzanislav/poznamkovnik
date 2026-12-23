@@ -13,11 +13,11 @@ from zariadenie import KOREN, SYNC, WEB, Zariadenie, cakaj, ovladaj
 MINUTA = 60_000
 
 
-def zostava(s, verzia: str, druh: str = "") -> Path:
+def zostava(s, verzia: str, druh: str = "", kluc: str = "") -> Path:
     """Zostava inej verzie; v jednom behu sa každá stavia len raz."""
-    kam = s.priecinok / f"zostava-{verzia}{druh}"
+    kam = s.priecinok / f"zostava-{verzia}{druh}{'-odkazy' if kluc else ''}"
     if not kam.exists():
-        subprocess.run(["node", str(KOREN / "skusky/zostav.mjs"), str(kam), SYNC, verzia, *([druh] if druh else [])], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["node", str(KOREN / "skusky/zostav.mjs"), str(kam), SYNC, verzia, kluc, *([druh] if druh else [])], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return kam
 
 

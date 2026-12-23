@@ -3,6 +3,7 @@
 // Skutočný Worker obalený ovládaním pre testy. Do vydania nejde: zostava servera sa začína
 // v `src/index.ts`, ktorý z priečinka `test/` nič nepreberá (stráži to kontrola repozitára).
 import worker, { Priestor as SkutocnyPriestor, Schranka as SkutocnaSchranka } from '../src/index'
+import { nastavAutora } from '../src/autor'
 import { nastavHodiny } from '../src/hodiny'
 import type { Prostredie } from '../src/prostredie'
 
@@ -21,7 +22,10 @@ const lenEu = <T extends Rpc.DurableObjectBranded>(ns: DurableObjectNamespace<T>
       return ns
     },
   }) as unknown as DurableObjectNamespace<T>
-const prostredie = (env: Prostredie): Prostredie => ({ ...env, PRIESTOR: lenEu(env.PRIESTOR), SCHRANKA: lenEu(env.SCHRANKA) })
+const prostredie = (env: Prostredie & { readonly ODKAZY_KLUC?: string }): Prostredie => {
+  nastavAutora(env.ODKAZY_KLUC ?? '')
+  return { ...env, PRIESTOR: lenEu(env.PRIESTOR), SCHRANKA: lenEu(env.SCHRANKA) }
+}
 
 type Riadky = Record<string, SqlStorageValue>[]
 const doJson = (r: Riadky): unknown =>
@@ -70,6 +74,12 @@ export class Schranka extends SkutocnaSchranka {
   skuskaSql(prikaz: string, hodnoty: SqlStorageValue[]): unknown {
     return doJson(this.ctx.storage.sql.exec(prikaz, ...hodnoty).toArray())
   }
+  async skuskaBudik(): Promise<number | null> {
+    const cas = await this.ctx.storage.getAlarm()
+    await this.ctx.storage.deleteAlarm()
+    await this.alarm()
+    return cas
+  }
   skuskaId(): string {
     return this.ctx.id.toString()
   }
@@ -77,6 +87,9 @@ export class Schranka extends SkutocnaSchranka {
     await this.ctx.storage.deleteAll()
     await this.ctx.storage.sync()
     this.ctx.abort('strata úložiska')
+  }
+  skuskaPrerus(): void {
+    this.ctx.abort('výpadok')
   }
 }
 
@@ -106,11 +119,11 @@ async function ovladaj(p: Prikaz, env: Prostredie): Promise<unknown> {
     case 'limit': stav.limit = p.zapnute ?? false; stav.limitPo = p.po ?? 0; return null
     case 'stav': return stav
     case 'sql': return objekt().skuskaSql(p.prikaz ?? '', p.hodnoty ?? [])
-    case 'budik': return priestor().skuskaBudik()
+    case 'budik': return objekt().skuskaBudik()
     case 'id': return objekt().skuskaId()
     // `abort` ukončí aj toto volanie, preto chybu nečakáme ako výsledok.
     case 'zabudni': return objekt().skuskaZabudni().catch(() => null)
-    case 'prerus': return (priestor().skuskaPrerus() as unknown as Promise<void>).catch(() => null)
+    case 'prerus': return (objekt().skuskaPrerus() as unknown as Promise<void>).catch(() => null)
   }
 }
 

@@ -6,6 +6,7 @@ import { mount } from 'svelte'
 import App from './App.svelte'
 import { smieSamocinne, zapisSamocinne } from './lib/aktualizacia'
 import { coRobiaIneOkna, spustiPokoj } from './lib/pokoj'
+import { sledujChyby } from './lib/chyby'
 import { sledujVysku } from './lib/vyska'
 import { spustiVzhlad } from './lib/vzhlad.svelte'
 import { platforma } from './platforma'
@@ -13,6 +14,7 @@ import { platforma } from './platforma'
 const ciel = document.getElementById('app')
 if (!ciel) throw new Error('Chýba prvok #app')
 
+sledujChyby()
 sledujVysku()
 spustiPokoj()
 

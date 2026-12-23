@@ -2,6 +2,7 @@
 // Otvorené jadro a veci, ktoré potrebujú všetky moduly.
 
 import type { ChybaJadra, Clen, Jadro, Priestor } from '@poznamkovnik/jadro'
+import { zaznamenajChybu } from './chyby'
 import { oznamChybu } from './toasty.svelte'
 import { txt } from './vzhlad.svelte'
 
@@ -45,6 +46,7 @@ export async function skus<T>(uloha: () => Promise<T>): Promise<T | undefined> {
   try {
     return await uloha()
   } catch (chyba) {
+    zaznamenajChybu(chyba)
     const kod = kodChyby(chyba)
     const t = txt()
     oznamChybu(kod === 'plne' ? t.sync.plne : kod === 'len_na_citanie' ? t.editor.lenNaCitanie : kod === 'offline' ? t.pripojenie.netrebaSiet : kod === 'bez_prava' ? t.spolocne.bezPrava : t.spolocne.nepodariloSa)

@@ -45,7 +45,8 @@
     <Ikona meno="obnovit" />
     <span class="obsah">
       <b>{txt().verzia.skontrolovat}</b>
-      <span class="male tlmene" role="status">{[txt().nastavenia.verzia(platforma.verzia), odpoved].filter(Boolean).join(' · ')}</span>
+      <!-- Číslo verzie je hneď pod zoznamom. -->
+      <span class="male tlmene" role="status">{odpoved ?? ''}</span>
     </span>
   </button>
   {#if vysledok?.stav === 'pripravena' && !zistuje}

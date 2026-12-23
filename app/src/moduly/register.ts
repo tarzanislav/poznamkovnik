@@ -7,7 +7,7 @@ import type { Component } from 'svelte'
 import type { MenoIkony } from '../prvky/ikony'
 import type { Texty } from '../texty/sk'
 import Nakupy from './nakupy/Nakupy.svelte'
-import Nastavenia from './nastavenia/Nastavenia.svelte'
+import Nastavenia from './nastavenia/Obrazovky.svelte'
 import Poznamky from './poznamky/Poznamky.svelte'
 import Rodina from './rodina/Rodina.svelte'
 
@@ -44,7 +44,7 @@ export const MODULY: readonly Modul[] = [
   // Nákupy majú vlastné pole na zápis stále na obrazovke.
   { id: 'nakupy', nazov: (t) => t.moduly.nakupy, ikona: 'nakupy', obrazovka: Nakupy, zapis: () => false, celaObrazovka: (casti) => casti[1] === 'obchod', pokoj: (casti) => casti[1] !== 'obchod' },
   { id: 'rodina', nazov: (t) => t.moduly.rodina, ikona: 'rodina', obrazovka: Rodina, zapis: () => false, pokoj: () => true },
-  { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', obrazovka: Nastavenia, zapis: () => false, pokoj: () => true },
+  { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', obrazovka: Nastavenia, zapis: () => false, pokoj: (casti) => casti[0] !== 'napis' },
 ]
 
 export function najdiModul(id: string): Modul {

@@ -407,7 +407,7 @@ def verzia(priecinok: Path) -> None:
     """Nová verzia: prvá inštalácia, samočinné použitie po dlhšom čase na pozadí, pri štarte a záchrana."""
     def nasad(cislo: str, *druh: str) -> None:
         kam = priecinok / f"zostava-{cislo}"
-        subprocess.run(["node", "skusky/zostav.mjs", str(kam), SYNC, cislo, *druh], cwd=KOREN, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["node", "skusky/zostav.mjs", str(kam), SYNC, cislo, "", *druh], cwd=KOREN, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ovladaj("web", kam=str(kam))
 
     stiahni = "navigator.serviceWorker.getRegistration().then((r) => r.update()).catch(() => {})"
