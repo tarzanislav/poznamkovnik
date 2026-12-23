@@ -2,6 +2,7 @@
 //
 // Prvé spustenie, kým sa knižnica dokumentov ešte len sťahuje: účet vzniká skôr než jeho prvý dokument.
 
+import { bajtyNaText, textNaBajty } from '@poznamkovnik/protokol'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { Kniznica, Rozbeh } from '../src/rozhranie'
 import { kodNaText, novyKod } from '../src/sifrovanie/zachrana'
@@ -179,19 +180,19 @@ describe('účet bez čakania na knižnicu dokumentov', () => {
     await overUcet(s, a, 'po neúspešnom čítaní')
   })
 
-  test('U25 kód v úschove k účtu nepatrí: neukáže sa, účet dostane nový a ten ho vráti', async () => {
+  test('U25 kód v úschove bez zálohy (dve chyby úložiska v staršej verzii): neukáže sa, kým nezačne platiť', async () => {
     const s = new ServerVPamati()
     const a = new Zariadenie('A', s)
     await pockaj((await a.zaciatok()).rozbehni())
-    // Toto po dvoch chybách úložiska za sebou nechala staršia verzia: zapísala druhý kód, druhý účet už nie.
-    const cudzi = novyKod()
-    a.uschova.obsah.set('zachranny-kod', cudzi)
+    // Druhé ťuknutie zapísalo nový kód, ale druhý účet už nie.
+    const kod = novyKod()
+    a.uschova.obsah.set('zachranny-kod', kod)
     a.zabi()
     s.offline.add('A')
     await a.znova()
     await posun(5000)
     await expect(pockaj(a.jadro.ucet.zachrannyKod())).rejects.toMatchObject({ kod: 'offline' })
-    // Záloha sa nepodarí nahrať: kód, ku ktorému nie je, sa stále neukáže.
+    // Zálohu sa nepodarí nahrať.
     const { fetch } = s
     s.fetch = (kto, url, m) => (m?.method === 'PUT' ? Promise.reject(new TypeError('sieť')) : fetch(kto, url, m))
     s.offline.delete('A')
@@ -201,25 +202,40 @@ describe('účet bez čakania na knižnicu dokumentov', () => {
     await expect(pockaj(a.jadro.ucet.zachrannyKod())).rejects.toMatchObject({ kod: 'offline' })
     s.fetch = fetch
     s.pretrhni('A')
-    await kym(() => a.jadro.udaje.zachrana().id !== undefined, 'nový kód')
-    expect(await pockaj(a.jadro.ucet.zachrannyKod())).not.toBe(kodNaText(cudzi))
-    expect([...s.zalohy.keys()]).toEqual([a.jadro.udaje.zachrana().id])
-    await overUcet(s, a, 'po cudzom kóde')
+    await kym(() => a.jadro.udaje.zachrana().id !== undefined, 'overený kód')
+    // Človek si ho v staršej verzii mohol odpísať, preto platí práve ten.
+    expect(await pockaj(a.jadro.ucet.zachrannyKod())).toBe(kodNaText(kod))
+    await overUcet(s, a, 'kód bez zálohy')
   })
 
-  test('U25 účet obnovený kódom, ktorého dokument na serveri nie je, si zadaný kód nechá', async () => {
+  test('U25 kód v úschove patrí inému účtu: neukáže sa a účet dostane vlastný', async () => {
+    const s = new ServerVPamati()
+    const iny = new Zariadenie('I', s)
+    await iny.novyUcet()
+    await zosynchronizovane(iny)
+    await kym(() => s.zalohy.size === 1, 'záloha iného účtu')
+    const a = new Zariadenie('A', s)
+    await pockaj((await a.zaciatok()).rozbehni())
+    a.uschova.obsah.set('zachranny-kod', iny.uschova.obsah.get('zachranny-kod')!)
+    a.zabi()
+    await a.znova()
+    await kym(() => a.jadro.udaje.zachrana().id !== undefined, 'nový kód')
+    expect(a.jadro.udaje.zachrana().id).not.toBe(iny.jadro.udaje.zachrana().id)
+    await overUcet(s, a, 'po cudzom kóde')
+    await overUcet(s, iny, 'iný účet')
+  })
+
+  test('U25 účet z verzie 0.1.0, ktorej pád nechal kód mimo dokumentu: ukázaný kód dostane zálohu', async () => {
     const s = new ServerVPamati()
     const a = new Zariadenie('A', s)
-    await a.novyUcet()
-    await zosynchronizovane(a)
-    await kym(() => s.zalohy.size === 1, 'záloha')
-    const kod = await pockaj(a.jadro.ucet.zachrannyKod())
+    await pockaj((await a.zaciatok()).rozbehni())
+    const { novy_kod: _, ...zaznam } = JSON.parse(bajtyNaText(a.uschova.obsah.get('zariadenie')!)) as Record<string, unknown>
+    a.uschova.obsah.set('zariadenie', textNaBajty(JSON.stringify(zaznam)))
     a.zabi()
-    s.priestory.clear()
-    const b = new Zariadenie('B', s)
-    b.prevezmi(await pockaj((await b.zaciatok()).obnovZKodu(kod)))
-    await kym(() => b.jadro.udaje.zachrana().id !== undefined, 'kód v dokumente')
-    expect(await pockaj(b.jadro.ucet.zachrannyKod())).toBe(kod)
-    await overUcet(s, b, 'bez dokumentu')
+    await a.znova()
+    const kod = await pockaj(a.jadro.ucet.zachrannyKod())
+    await kym(() => a.jadro.udaje.zachrana().id !== undefined, 'kód v dokumente')
+    expect(await pockaj(a.jadro.ucet.zachrannyKod())).toBe(kod)
+    await overUcet(s, a, 'z verzie 0.1.0')
   })
 })
