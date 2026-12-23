@@ -2,24 +2,25 @@
 //
 // Kolekcia záznamov v jednom dokumente: mapa Id → mergeable mapa polí (0001 §3 zásady 2 a 7).
 
-import type { LoroDoc, LoroMap } from 'loro-crdt'
+import { type LoroDoc, LoroMap } from 'loro-crdt'
 import { Chyba } from '../chyby'
-import { cislo, cisloAleboNic, kopirujMapu, nastavPole, objekt, overVelkost, text } from '../dokumenty/polia'
+import { cislo, cisloAleboNic, kopirujMapu, nastavPole, objekt, overVelkost, text, vyprazdniMapu } from '../dokumenty/polia'
 import type { Dok, Kam } from '../dokumenty/spravca'
 import { noveId } from '../pomocky'
-import type { CielPresunu, Id, KamUlozit, Kolekcia, Novy, Sledovane, Vratitelne, Zaznam, Zmena } from '../rozhranie'
+import type { CielPresunu, Id, KamUlozit, Kolekcia, Novy, Okruh, Sledovane, Vratitelne, Zaznam, Zmena } from '../rozhranie'
 import { Hodnota } from '../sledovane'
-import { cisloOkruhu, jeVKosi, type KontextPriestoru, overPisanie, vratitelne } from './kontext'
+import { cisloOkruhu, jeVKosi, type KontextPriestoru, OKRUHY, overPisanie, vratitelne } from './kontext'
 
 type Surovy = Readonly<Record<string, unknown>>
 
 export interface PopisKolekcie<T extends Zaznam> {
-  /** Druh dokumentu; kolekcie sú v okruhu `vsetci`. */
   readonly dokument: string
   /** Koreňová mapa v dokumente. */
   readonly koren: string
   /** Vlastné polia záznamu; pri novom založení pod starým Id sa zapíšu všetky. */
   readonly polia: readonly string[]
+  /** Polia, ktoré modul nemení priamo (pridelenie, vybavenia); pri novom založení sa vyprázdnia. */
+  readonly lenMetodou?: readonly string[]
   /** Vlastné polia pre rozhranie, s predvolenými hodnotami. */
   readonly zoSurovych: (s: Surovy, id: Id) => Omit<T, keyof Zaznam>
   /** Záznamy, ktoré existujú vždy, aj keď ich v dokumente niet (predvolené zošity). */
@@ -27,7 +28,10 @@ export interface PopisKolekcie<T extends Zaznam> {
   readonly over?: (zmena: Readonly<Record<string, unknown>>) => void
 }
 
-const SPOLOCNE = ['id', 'vytvorene', 'upravene', 'vytvoril', 'zmazane'] as const
+/** Polia s Id člena. Pri spojení účtov moje staré Id prestáva platiť. */
+const CLENSKE = ['vytvoril', 'komu', 'pridelil', 'hotovo_kto'] as const
+/** Presunutý záznam v pôvodnom dokumente: zmazaný tak dávno, že nie je ani v koši. */
+const PRESUNUTE = 1
 
 export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
   readonly #vsetky = new Hodnota<readonly T[]>([], false, () => this.#zacni())
@@ -109,7 +113,7 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
       vytvoril: text(s['vytvoril'], this.k.ja),
       ...(zmazane === undefined ? {} : { zmazane }),
       priestor: this.k.id,
-      okruh: 'vsetci',
+      okruh: OKRUHY[this.kam.okruh]!,
     } as unknown as T
   }
 
@@ -134,18 +138,39 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     if (d.doc.getMap(this.popis.koren).get(id) === undefined) throw new Chyba('nenajdene')
   }
 
+  /** Zmena jedného existujúceho záznamu; `f` dostane jeho mapu a to, čo práve platí. */
+  async zmenZaznam<R>(id: Id, ucel: string, f: (m: LoroMap, zaznam: T) => R): Promise<R> {
+    await this.#overZaznam(id)
+    return this.#zmen(ucel, (koren) => {
+      const m = koren.ensureMergeableMap(id)
+      const v = f(m, this.#zaznam(id, m.toJSON() as Surovy)!)
+      // Zobrazenie nie je úprava.
+      if (ucel !== 'videne') m.set('upravene', this.k.teraz())
+      return v
+    })
+  }
+
   #zapisZaznam(koren: LoroMap, id: Id, hodnoty: Surovy): void {
     const m = koren.ensureMergeableMap(id)
     const teraz = this.k.teraz()
     for (const p of this.popis.polia) nastavPole(m, p, hodnoty[p])
+    for (const p of this.popis.lenMetodou ?? []) {
+      const h = m.get(p)
+      if (h instanceof LoroMap) vyprazdniMapu(h)
+      else nastavPole(m, p, undefined)
+    }
     m.set('vytvorene', teraz)
     m.set('upravene', teraz)
     m.set('vytvoril', this.k.ja)
     nastavPole(m, 'zmazane', undefined)
   }
 
+  #overOkruh(okruh: Okruh | undefined): void {
+    if (cisloOkruhu(okruh ?? 'vsetci') !== this.kam.okruh) throw new Chyba('neplatne', 'Táto kolekcia je len v jednom okruhu')
+  }
+
   async pridaj(novy: Novy<T>, kam?: KamUlozit): Promise<T> {
-    if (kam?.okruh === 'dospeli') throw new Chyba('neplatne', 'Táto kolekcia je len v okruhu vsetci')
+    this.#overOkruh(kam?.okruh)
     const hodnoty = novy as unknown as Surovy
     this.popis.over?.(hodnoty)
     overVelkost(novy)
@@ -189,7 +214,7 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
   }
 
   async presun(id: Id, ciel: CielPresunu): Promise<Id> {
-    if (cisloOkruhu(ciel.okruh ?? 'vsetci') !== 0) throw new Chyba('neplatne', 'Táto kolekcia je len v okruhu vsetci')
+    this.#overOkruh(ciel.okruh)
     const kam = this.vCieli(ciel.priestor)
     if (kam === undefined) throw new Chyba('nenajdene')
     if (kam === this) return id
@@ -200,8 +225,22 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     return id
   }
 
+  /**
+   * Presun, po ktorom v pôvodnom dokumente nič neostane, ani v koši: vec pre dospelých tam nesmú vidieť deti.
+   * Najprv sa uloží kópia, takže pád uprostred nechá záznam na oboch miestach, nie na žiadnom.
+   */
+  async presunDo(kam: KolekciaLoro<T>, id: Id, uprav?: (m: LoroMap) => void): Promise<void> {
+    await this.#overZaznam(id)
+    await this.kopirujDo(kam, [id], uprav)
+    await this.#zmen('presun', (koren) => {
+      const m = koren.ensureMergeableMap(id)
+      vyprazdniMapu(m)
+      m.set('zmazane', PRESUNUTE)
+    })
+  }
+
   /** Vloží záznamy s pôvodnými Id do tej istej kolekcie iného priestoru; existujúce tam nemení. */
-  async kopirujDo(kam: KolekciaLoro<T>, len?: readonly Id[]): Promise<void> {
+  async kopirujDo(kam: KolekciaLoro<T>, len?: readonly Id[], uprav?: (m: LoroMap) => void): Promise<void> {
     const zdroj = (await this.#otvor()).doc.getMap(this.popis.koren)
     await kam.#zmen('presun', (koren) => {
       for (const id of len ?? zdroj.keys()) {
@@ -210,14 +249,15 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
           if (koren.get(id) === undefined) kam.#zapisZaznam(koren, id, {})
           continue
         }
+        if (m.get('zmazane') === PRESUNUTE) continue
         const je = koren.get(id) as LoroMap | undefined
         // Rovnaké Id v cieli: predvolený zošit, alebo záznam už skopírovaný skôr. Cieľ má prednosť.
         if (je !== undefined && je.get('zmazane') === undefined && len === undefined) continue
         if (je !== undefined) kam.#zapisZaznam(koren, id, {})
         const novy = koren.ensureMergeableMap(id)
         kopirujMapu(m, novy)
-        // Pri spojení účtov moje staré Id člena prestáva platiť.
-        if (m.get('vytvoril') === this.k.ja) novy.set('vytvoril', kam.k.ja)
+        for (const p of CLENSKE) if (m.get(p) === this.k.ja) novy.set(p, kam.k.ja)
+        uprav?.(novy)
       }
     })
   }
@@ -225,6 +265,14 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
   /** Je záznam v dokumente, hoci aj v koši? */
   async maVDokumente(id: Id): Promise<boolean> {
     return (await this.#otvor()).doc.getMap(this.popis.koren).get(id) !== undefined
+  }
+
+  /** `undefined`: záznam v dokumente nie je, alebo sa odtiaľ presunul inam. */
+  async stavZaznamu(id: Id): Promise<'zivy' | 'zmazany' | undefined> {
+    const m = (await this.#otvor()).doc.getMap(this.popis.koren).get(id)
+    if (!(m instanceof LoroMap)) return undefined
+    const zmazane = m.get('zmazane')
+    return zmazane === undefined ? 'zivy' : zmazane === PRESUNUTE ? undefined : 'zmazany'
   }
 
   /** Je v načítanej kolekcii nezmazaný záznam? */

@@ -5,7 +5,7 @@
 
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Zaznam } from '../rozhranie'
+import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -31,6 +31,8 @@ interface PriestorZalohy {
   readonly kategorie: readonly Kategoria[]
   readonly obchody: readonly Obchod[]
   readonly pamat: Readonly<Record<string, PamatPolozky>>
+  readonly pripomienky: readonly Pripomienka[]
+  readonly terminy: readonly Termin[]
 }
 
 export interface ZdrojZalohy {
@@ -101,6 +103,8 @@ export class ZalohaJadra implements Zaloha {
       kategorie: await p.zoznamy.kategorie.vsetky.pripravene(),
       obchody: await p.zoznamy.obchody.vsetky.pripravene(),
       pamat: Object.fromEntries(await p.zoznamy.pamat.pripravene()),
+      pripomienky: await p.pripomienky.vsetky.pripravene(),
+      terminy: await p.terminy.vsetky.pripravene(),
     }
   }
 
@@ -142,6 +146,8 @@ export class ZalohaJadra implements Zaloha {
       }
       for (const n of pole(p['poznamky'])) await skus(text(n['nazov'], 'poznámka'), () => this.#dovezPoznamku(ciel, n, subory))
       for (const n of pole(p['zoznamy'])) await skus(text(n['nazov'], 'zoznam'), () => this.#dovezZoznam(ciel, n, text(p['predvolenyZoznam'])))
+      for (const z of pole(p['pripomienky'])) await skus(text(z['nazov']), () => ciel.pripomienky.dovez(z))
+      for (const z of pole(p['terminy'])) await skus(text(z['nazov']), () => ciel.terminy.dovez(z))
       const pamat = ciel.zoznamy.pamat
       await pamat.pripravene()
       for (const [k, h] of Object.entries(objekt(p['pamat']))) {

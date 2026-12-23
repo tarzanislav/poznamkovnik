@@ -25,6 +25,15 @@ export function nastavMnozinu(m: LoroMap, kluc: string, prvky: readonly string[]
   for (const p of maju) if (v.get(p) !== true) v.set(p, true)
 }
 
+/** Vymaže hodnoty mapy. Vnorené mapy ostanú prázdne: ich kľúč sa mazať nesmie (0001 §3 zásada 7.5). */
+export function vyprazdniMapu(m: LoroMap): void {
+  for (const k of m.keys()) {
+    const h = m.get(k)
+    if (h instanceof LoroMap) vyprazdniMapu(h)
+    else m.delete(k)
+  }
+}
+
 /** Skopíruje aktuálny stav mapy (bez histórie) do inej mapy, aj polia, ktoré táto verzia nepozná. */
 export function kopirujMapu(z: LoroMap, do_: LoroMap, bez: ReadonlySet<string> = new Set()): void {
   for (const k of z.keys()) {

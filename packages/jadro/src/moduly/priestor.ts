@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 import { esteNieJe } from '../chyby'
+import { jeDokumentUloh } from '../dokumenty/projekcie'
 import type { Dok } from '../dokumenty/spravca'
 import type { InfoPriestoru, Priestor } from '../rozhranie'
 import { Hodnota } from '../sledovane'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
 import type { KontextPriestoru } from './kontext'
 import { type OdlozenePriPisani, PoznamkyJadra } from './poznamky'
+import { PripomienkyJadra, TerminyJadra } from './ulohy'
 import { ZoznamyJadra } from './zoznamy'
 
 /** Údaje jedného priestoru pre rozhranie. */
@@ -13,6 +15,8 @@ export class PriestorJadra implements Priestor {
   readonly info: Hodnota<InfoPriestoru>
   readonly poznamky: PoznamkyJadra
   readonly zoznamy: ZoznamyJadra
+  readonly pripomienky: PripomienkyJadra
+  readonly terminy: TerminyJadra
 
   constructor(
     readonly kontext: KontextPriestoru,
@@ -23,6 +27,14 @@ export class PriestorJadra implements Priestor {
     this.info = new Hodnota(info, true)
     this.poznamky = new PoznamkyJadra(kontext, (p) => iny(p)?.poznamky, odlozene)
     this.zoznamy = new ZoznamyJadra(kontext, (p) => iny(p)?.zoznamy)
+    this.pripomienky = new PripomienkyJadra(kontext, (p) => iny(p)?.pripomienky)
+    this.terminy = new TerminyJadra(kontext, (p) => iny(p)?.terminy)
+  }
+
+  /** Je dokument na niektorej obrazovke? Dokument úloh s cudzím Id nie je, aj keby ho niekto podstrčil. */
+  vidim(r: RiadokDokumentu): boolean {
+    if (!this.kontext.vidim(r.okruh)) return false
+    return !jeDokumentUloh(r.druh) || (r.druh === 'terminy' ? this.terminy : this.pripomienky).cast(r.okruh)?.kam.dok === r.dok
   }
 
   zmena(d: Dok): void {
@@ -31,6 +43,8 @@ export class PriestorJadra implements Priestor {
       this.poznamky.stitky.zmena(d)
     }
     this.zoznamy.zmena(d)
+    this.pripomienky.zmena(d)
+    this.terminy.zmena(d)
   }
   zmenaRiadku(r: RiadokDokumentu): void {
     this.poznamky.zmenaRiadku(r)
@@ -40,15 +54,11 @@ export class PriestorJadra implements Priestor {
   obnovZoznamy(): void {
     this.poznamky.obnovZoznam()
     this.zoznamy.hlavicky.obnovZoznam()
+    this.pripomienky.obnovZoznam()
+    this.terminy.obnovZoznam()
   }
 
-  // Moduly mimo prvej verzie; ich rozhranie ostáva (rozhranie.ts).
-  get pripomienky(): never {
-    throw esteNieJe('Pripomienky')
-  }
-  get terminy(): never {
-    throw esteNieJe('Termíny')
-  }
+  // Moduly, ktoré ešte nie sú; ich rozhranie ostáva (rozhranie.ts).
   get ludia(): never {
     throw esteNieJe('Dôležité dni')
   }

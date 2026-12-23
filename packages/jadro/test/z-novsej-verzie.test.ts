@@ -15,8 +15,8 @@ const nahodneId = (): IdHex => [...crypto.getRandomValues(new Uint8Array(16))].m
 
 test('S38 druhy záznamov z novšej verzie: staršia ich prenesie, nič neukáže, nespadne a po aktualizácii sú celé', async () => {
   const { s, a, r, b } = await rodina({ b: 'dospely' })
-  // Kolekcia (pripomienky), celý dokument, ktorý má kôš (recept), a druh, o ktorom dnes ešte nikto nevie.
-  const veci = (['pripomienky', 'recept', 'este-nikto-nepozna'] as const).map((druh) => ({ priestor: r, dok: nahodneId(), okruh: 0 as const, druh }))
+  // Kolekcia (dôležité dni), celý dokument, ktorý má kôš (recept), a druh, o ktorom dnes ešte nikto nevie.
+  const veci = (['ludia', 'recept', 'este-nikto-nepozna'] as const).map((druh) => ({ priestor: r, dok: nahodneId(), okruh: 0 as const, druh }))
   const zmen = (z: Zariadenie, i: number, polia: Record<string, unknown>): Promise<void> =>
     pockaj(
       z.jadro.spravca.pouzi(veci[i]!, (d) =>
