@@ -47,7 +47,7 @@ describe('balík upozornenia', () => {
     const odber = { povod: 'https://aplikacia.example', jazyk: 'ru', pasmo: 'Europe/Bratislava' }
     for (const znak of ['a', 'ж', '\u20ac', '👩‍👧', '"', '\\', '\u0001']) {
       const u = { kluc: `${'0'.repeat(36)}|2027-01-20T07:00|0`, druh: 'pripomienka', kedy: 0, uroven: 1, kluce: [], polozky: [{ zaznam: { id: '0'.repeat(36) } }] } as unknown as Upozornenie
-      const texty = { upozornenie: () => ({ nadpis: znak.repeat(200), text: znak.repeat(300) }), vyzva: { nadpis: '', text: '' }, zmeskane: 'Пропущено' } satisfies TextyUpozorneni
+      const texty = { upozornenie: () => ({ nadpis: znak.repeat(200), text: znak.repeat(300) }), vyzva: { nadpis: '', text: '' }, zmeskane: 'Пропущено' } satisfies Omit<TextyUpozorneni, 'telefon'>
       const bajty = obsahBalika({ id: '0'.repeat(16), kedy: 0, u }, odber, false, texty)
       expect(bajty.length, znak).toBeLessThan(1024)
       const { title, navigate } = (JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bajty)) as { notification: { title: string; navigate: string } }).notification
