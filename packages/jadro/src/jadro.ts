@@ -124,6 +124,8 @@ export class JadroImpl implements Jadro {
   readonly #prijemcovia = new Set<(u: UdalostJadra) => void>()
   /** Udalosti, ktoré prišli skôr, než sa ich rozhranie začalo pýtať. */
   #cakajuceUdalosti: UdalostJadra[] = []
+  /** Prebiehajúce mazanie zariadenia. */
+  #mazanie: Promise<void> | undefined
   readonly #zServera = new Map<IdHex, { naposledy: number; zablokovane?: number }>()
   /** Zariadenia, ktoré už boli ohlásené; `undefined` do prvého spojenia (vtedy sa nehlási nič). */
   #zname: Set<IdHex> | undefined
@@ -942,8 +944,18 @@ export class JadroImpl implements Jadro {
     await this.#zmazZariadenie(undefined)
   }
 
-  /** Zmaže zo zariadenia všetko. Len po overenom výroku o zablokovaní alebo na pokyn používateľa. */
-  async #zmazZariadenie(u: UdalostJadra | undefined): Promise<void> {
+  /**
+   * Zmaže zo zariadenia všetko. Len po overenom výroku o zablokovaní alebo na pokyn používateľa. Výrok príde vo vlastnom
+   * priestore aj v rodine, preto sa druhé volanie pridá k prvému; po neúspechu sa dá skúsiť znova.
+   */
+  #zmazZariadenie(u: UdalostJadra | undefined): Promise<void> {
+    return (this.#mazanie ??= this.#zmazVsetko(u).catch((e: unknown) => {
+      this.#mazanie = undefined
+      throw e
+    }))
+  }
+
+  async #zmazVsetko(u: UdalostJadra | undefined): Promise<void> {
     this.odkazy.vypni()
     for (const x of this.#zlozky.values()) await x.sync.vypni()
     await this.spravca.vyprazdni().catch(() => {})

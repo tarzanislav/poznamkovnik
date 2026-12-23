@@ -138,7 +138,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | P8 | Nesprávny kód (iný platný; s preklepom). Server vráti cudziu, zmenenú alebo žiadnu zálohu. | `neplatne` alebo chyba; nikdy cudzí účet; v zariadení nevznikne účet. | | hotovy |
 | P9 | `novyZachrannyKod`; prepis zálohy bez podpisu identity. | Starý kód neobnoví, nový áno; nepodpísaný prepis server odmietne. | | hotovy |
 | P10 | Prvé spustenie offline, 10 zmien, potom online. | Účet vznikne bez siete; po pripojení všetko odíde. | | hotovy |
-| P11 | **Zablokovanie s dôkazom:** A zablokuje B. B sa pripojí. | B overí výrok, zmaže databázu aj úschovu, udalosť `zablokovane`. | B3 | hotovy |
+| P11 | **Zablokovanie s dôkazom:** A zablokuje B. B sa pripojí. | B overí výrok, zmaže databázu aj úschovu, udalosť `zablokovane`. Výrok z vlastného priestoru aj z rodiny naraz maže raz. | B3 | hotovy |
 | P12 | **Zablokovanie bez dôkazu:** útočník na serveri pošle všetkým `zablokovane` (a) bez výroku; (b) s výrokom podpísaným inou identitou; (c) s platným výrokom pre **iné** zariadenie. To isté `zmazany` pre každý dokument a `zmazany_priestor` bez platného výroku. | Žiadne zariadenie nič nezmaže; `stav` sa nezmenil; úschova je neporušená; stav synchronizácie `chyba`; udalosť `podozrivy_server`. | B3 | hotovy |
 | P13 | Klient s inou identitou skúsi `zaloz` súkromného priestoru s cudzím Id. | Server odmietne. | | hotovy |
 | P14 | **Zariadenie s existujúcim účtom:** počítač má účet s 5 poznámkami (nie je v rodine) a nasníma QR telefónu ako „moje“. Druhý prípad: účet je v rodine. | Prvý: po spárovaní je 5 poznámok v cieľovom účte na oboch zariadeniach; udalosť `ucet_zmeneny`; starý `koren` je v úschove ako `stary_ucet`. Druhý: `bez_prava`, nič sa nezmenilo. | O2 | hotovy |
