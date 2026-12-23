@@ -344,6 +344,9 @@ describe('jadro a skutočný Worker', () => {
       const l = await pockaj(p.zoznamy.hlavicky.pridaj({ nazov: K('zoznam'), triedenie: 'rucne' }))
       await pockaj(p.zoznamy.pridajPolozky(l.id, [{ nazov: K('polozka') }]))
       await pockaj(p.zoznamy.zapamataj(K('pamat'), { kategoria: 'x' }))
+      const pr = await pockaj(p.pripomienky.pridaj({ nazov: K('pripomienka'), termin: { datum: '2031-05-05', cas: '07:00', pasmo: K('pasmo') }, predstihy: [0], stupnovanie: 'vypnute', stav: 'aktivna' }))
+      await pockaj(p.pripomienky.pridel(pr.id, idClena(b)))
+      await pockaj(p.terminy.pridaj({ kategoria: 'stk', nazov: K('termin'), do: '2031-05-05', miesto: K('miesto'), vziat: K('vziat'), preco: K('preco') }))
       const f = new Blob([K('priloha')], { type: 'image/webp' })
       await pockaj(a.jadro.prilohy.uloz(f, f, { priestor: p.kontext.id, druh: 'poznamka', id: n.id }))
     }
@@ -353,7 +356,7 @@ describe('jadro a skutočný Worker', () => {
     await zosynchronizovane(a, b, c, d)
     await kym(async () => (await stav(b, { priestor: r })).text.includes(K('dospeli')), 'dospelí')
     // Skúška skúšky: v zariadeniach kanárik je.
-    for (const co of ['telo', 'polozka', 'rodina', 'clen', 'pamat', 'zosit', 'stitok']) expect((await stav(b, { priestor: r })).text).toContain(K(co))
+    for (const co of ['telo', 'polozka', 'rodina', 'clen', 'pamat', 'zosit', 'stitok', 'pripomienka', 'termin', 'miesto', 'pasmo']) expect((await stav(b, { priestor: r })).text).toContain(K(co))
 
     const hexTextu = (h: string): string => naHex(textNaBajty(h))
     const kopa: { odkial: string; hex: string }[] = []

@@ -9,7 +9,7 @@ import type { SkusobnyServer } from '@poznamkovnik/server/skusobny'
 import { IDBFactory } from 'fake-indexeddb'
 import { expect } from 'vitest'
 import { kluceAutora } from '../../src/odkazy/obsah'
-import type { MojOdkaz, Platforma } from '../../src/rozhranie'
+import type { MojOdkaz, Novy, Platforma, Pripomienka } from '../../src/rozhranie'
 import { novyUcet, ulozZariadenie } from '../../src/ucet/zariadenie'
 import { uschovaWeb } from '../../src/ulozisko/uschova'
 import { kym, pockaj } from '../pomocky/cas'
@@ -103,7 +103,21 @@ export async function vyrobVzorku(novyServer: NovyServer, verzia: string): Promi
     await pockaj(p.zoznamy.kategorie.pridaj({ nazov: 'Pre psa', poradie: 'z' }))
     await pockaj(p.zoznamy.obchody.pridaj({ nazov: 'Trh', poradie_kategorii: ['ovocie', 'mliecne'] }))
     await pockaj(p.zoznamy.zapamataj('mlieko', { kategoria: 'mliecne' }))
+
+    const zajtra = new Date(Date.now() + DEN).toISOString().slice(0, 10)
+    const nova = (nazov: string): Novy<Pripomienka> => ({ nazov, termin: { datum: zajtra, cas: '18:00', pasmo: 'Europe/Bratislava' }, predstihy: [60, 0], stupnovanie: 'bezne', stav: 'aktivna' })
+    const kruzok = await pockaj(p.pripomienky.pridaj({ ...nova('Krúžok'), opakovanie: 'FREQ=WEEKLY;INTERVAL=2;COUNT=9', ciel: { druh: 'poznamka', id: n.id } }))
+    await pockaj(p.pripomienky.hotovo(kruzok.id))
+    await pockaj(p.pripomienky.prijmi(kruzok.id))
+    await pockaj(p.pripomienky.odloz((await pockaj(p.pripomienky.pridaj(nova('Odložená')))).id, Date.now() + 3 * DEN))
+    await pockaj(p.pripomienky.hotovo((await pockaj(p.pripomienky.pridaj({ ...nova('Vybavená'), termin: { datum: zajtra, pasmo: 'Europe/Bratislava' } }))).id))
+    await pockaj(p.pripomienky.zmaz((await pockaj(p.pripomienky.pridaj(nova('Zmazaná pripomienka')))).id))
+    const stk = await pockaj(p.terminy.pridaj({ kategoria: 'stk', nazov: 'STK', do: zajtra, miesto: 'stanica', vziat: 'techničák', preco: 'končí platnosť', opakovat_po_mesiacoch: 24, poznamka_id: n.id }))
+    await pockaj(p.terminy.hotovo(stk.id))
   }
+  await pockaj(rodinny(mama).pripomienky.pridel((await pockaj(rodinny(mama).pripomienky.vsetky.pripravene())).find((x) => x.nazov === 'Odložená')!.id, otec.jadro.toto.ucet.idClena))
+  await pockaj(rodinny(mama).terminy.pridaj({ kategoria: 'doklad', nazov: 'Pas pre dospelých', do: '2030-01-01' }, { okruh: 'dospeli' }))
+  await pockaj(mama.jadro.upozornenia.zaznelo(['vzorka|2027-01-01|0']))
   await pockaj(rodinny(mama).poznamky.vytvor({ nazov: 'Len dospelí', text: 'prekvapenie' }, { okruh: 'dospeli' }))
   await zosynchronizovane(mama, notebook, stratene, otec, dieta, teta, kuchyna)
 
@@ -255,6 +269,8 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
       await pockaj(p.zoznamy.odskrtni(l.id, podlaNazvu(l['polozky'] as Objekt, 'hlina').id, true))
       await pockaj(p.poznamky.zosity.uprav(podlaNazvu(cast(stare, kde, 'zosity'), 'Výlety').id, { nazov: 'Výlety a hory' }))
       await pockaj(p.poznamky.vytvor({ nazov: 'Po aktualizácii', text: 'nová' }))
+      await pockaj(p.pripomienky.pridaj({ nazov: 'Po aktualizácii', termin: { datum: '2031-05-05', cas: '07:00', pasmo: 'Europe/Bratislava' }, predstihy: [0], stupnovanie: 'vypnute', stav: 'aktivna' }))
+      await pockaj(p.terminy.pridaj({ kategoria: 'ek', nazov: 'Po aktualizácii', do: '2031-05-05' }))
     }
     // Notebook príde prvý: v telefóne sú zmeny, ktoré ešte neodišli, a vzorka o tom vie.
     const moj = sukromny(telefon).kontext.id
@@ -276,9 +292,11 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
       expect(mena(poznamky).includes('Len dospelí'), `${m}: okruh dospelých`).toBe(['telefon', 'notebook', 'otec'].includes(m))
       expect(podlaNazvu(poznamky, 'Písaná')['text'], m).toBe('prvá veta a druhá a tretia po aktualizácii')
       podlaNazvu(cast(potom[m]!, 'rodina', 'zosity'), 'Výlety a hory')
+      podlaNazvu(cast(potom[m]!, 'rodina', 'pripomienky'), 'Po aktualizácii')
+      podlaNazvu(cast(potom[m]!, 'rodina', 'terminy'), 'Po aktualizácii')
       expect((await nazvy(rodinny(z[m]!))).sort(), m).toEqual(['chlieb', 'maslo od otca', 'mlieko', 'neodoslaný cukor', 'soľ'])
       // Čo sa nemenilo, je do posledného poľa rovnaké.
-      const orez = (p: unknown): unknown => p && Object.fromEntries(['info', 'predvoleny', 'stitky', 'kategorie', 'obchody', 'pamat'].map((k) => [k, (p as Objekt)[k]]))
+      const orez = (p: unknown): unknown => p && Object.fromEntries(['info', 'predvoleny', 'stitky', 'kategorie', 'obchody', 'pamat', 'pripomienky', 'terminy'].flatMap((k) => (k in (p as Objekt) ? [[k, (p as Objekt)[k]]] : [])))
       const { vidno } = v.zariadenia[m]!
       expect(rozdiely({ ...vidno, sukromny: orez(vidno['sukromny']), rodina: orez(vidno['rodina']) }, potom[m]), m).toEqual([])
     }

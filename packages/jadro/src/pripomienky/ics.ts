@@ -4,7 +4,7 @@
 // (VTIMEZONE), aby opakovaná vec ostala po zmene času o tej istej hodine v každom kalendári.
 
 import type { Cas, MiestnyTermin, MoznostiKalendara, Pripomienka, Termin, ZaznamyPlanu } from '../rozhranie'
-import { casZMinut, datumZoDna, DEN, denVTyzdni, denZDatumu, dniMesiaca, minutyZCasu, pasmoZariadenia, posunPasma, rozlozDen, zMiestneho } from './cas'
+import { casZMinut, datumZoDna, DEN, denVTyzdni, denZDatumu, dniMesiaca, minutyZCasu, pasmoZariadenia, posunPasma, rozlozDen, zMiestneho, zmenaPosunu } from './cas'
 import { opisOpakovania, pravidloNaText, RANO } from './opakovanie'
 import { predstihTerminu } from './plan'
 
@@ -21,7 +21,7 @@ export function doKalendara(zaznamy: ZaznamyPlanu, moznosti: MoznostiKalendara):
   const pasma = [...new Set(sCasom.map((p) => p.termin.pasmo))].flatMap((x) =>
     opisPasma(x, Math.min(...sCasom.filter((p) => p.termin.pasmo === x).map((p) => rozlozDen(denZDatumu(p.termin.datum)!).rok))),
   )
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Poznamkovnik//Pripomienky//SK', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...(moznosti.nazov === undefined ? [] : [`X-WR-CALNAME:${text(moznosti.nazov)}`]), `X-WR-TIMEZONE:${pasmo}`, ...pasma, ...udalosti, 'END:VCALENDAR']
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Poznamkovnik//Pripomienky//SK', 'CALSCALE:GREGORIAN', ...(moznosti.nazov === undefined ? [] : [`X-WR-CALNAME:${text(moznosti.nazov)}`]), `X-WR-TIMEZONE:${pasmo}`, ...pasma, ...udalosti, 'END:VCALENDAR']
     .map(zalom)
     .join('')
 }
@@ -124,15 +124,8 @@ const ROKOV = 5
 function prechody(pasmo: string, rok: number): Prechod[] {
   const von: Prechod[] = []
   for (let den = Date.UTC(rok, 0, 1); den < Date.UTC(rok + 1, 0, 1); den += DEN) {
-    const [pred, po] = [posunPasma(pasmo, den), posunPasma(pasmo, den + DEN)]
-    if (pred === po) continue
-    let [od, do_] = [den, den + DEN]
-    while (do_ - od > MINUTA) {
-      const stred = Math.floor((od + do_) / 2 / MINUTA) * MINUTA
-      if (posunPasma(pasmo, stred) === pred) od = stred
-      else do_ = stred
-    }
-    von.push({ cas: do_, pred, po })
+    const zmena = zmenaPosunu(pasmo, den, den + DEN)
+    if (zmena !== undefined) von.push({ cas: zmena, pred: posunPasma(pasmo, zmena - MINUTA), po: posunPasma(pasmo, zmena) })
   }
   return von
 }
