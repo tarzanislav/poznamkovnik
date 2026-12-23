@@ -1649,7 +1649,7 @@ def skuska_p(s: Skuska) -> None:
     s.over(tel.s.get_by_text("Aktuálne", exact=True).count() == 0, "bez signálu telefón v obchode povie, z kedy zoznam je")
     tel.odskrtni("Mlieko")
     tel.so_sietou()
-    tel.s.get_by_text("Maslo").wait_for()
+    tel.s.locator(".vec .nazov", has_text="Maslo").wait_for()
     tel.s.get_by_text("Aktuálne", exact=True).wait_for()
     cakaj(lambda: pc.veci().get("Mlieko") is not False, "odškrtnutie z obchodu na počítači", 15)
     s.ok("po návrate signálu príde, čo pribudlo, a odíde, čo sa v obchode odškrtlo")
@@ -1658,7 +1658,7 @@ def skuska_p(s: Skuska) -> None:
     pc.pridaj_vec("Vajcia")
     pc.s.evaluate("window.dispatchEvent(new Event('blur'))")
     t = time.monotonic()
-    tel.s.get_by_text("Vajcia").wait_for(timeout=5000)
+    tel.s.locator(".vec .nazov", has_text="Vajcia").wait_for(timeout=5000)
     s.zmeraj("položka po strate zamerania okna", time.monotonic() - t)
     s.ok("strata zamerania okna pošle zoznam hneď")
 
@@ -1668,7 +1668,7 @@ def skuska_p(s: Skuska) -> None:
     tel.s.wait_for_timeout(4_000)
     pc.pridaj_vec("Kvasnice")
     t = time.monotonic()
-    tel.s.get_by_text("Kvasnice").wait_for(timeout=8000)
+    tel.s.locator(".vec .nazov", has_text="Kvasnice").wait_for(timeout=8000)
     s.zmeraj("položka po rýchlom odskoku a návrate", time.monotonic() - t)
     s.ok("po rýchlom odskoku a návrate zmeny od ostatných chodia ďalej")
 
