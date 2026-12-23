@@ -2844,7 +2844,7 @@ def skuska_z(s: Skuska) -> None:
     z.chod("prehlad")
     z.tl("Upraviť Prehľad").click()
     okno = z.s.get_by_role("dialog")
-    for _ in range(4):
+    for _ in range(5):
         okno.get_by_role("button", name="Nákupy vyššie").click()
     okno.get_by_role("switch", name="Pripnuté poznámky").click()
     z.fot(str(s.priecinok / "z-uprava.png"))
