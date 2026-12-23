@@ -4,6 +4,7 @@
 // Id aj časy, ale rovnaký tvar. Keď sa líši, vzorku vyrobil iný kód než ten, ktorý sa vydáva (S7).
 
 import { zB64 } from '@poznamkovnik/protokol'
+import type { VypisObjektu } from './server'
 import type { Vzorka } from './vzorka'
 
 /** Id, odtlačok alebo poradové číslo v úlohe kľúča. */
@@ -56,16 +57,15 @@ export function tvar(v: Vzorka): string[] {
       polia(textZBajtov(h), `úschova ${meno(k)}`, von)
     }
   }
-  for (const [druh, objekty] of Object.entries(v.server)) {
-    for (const [id, { schema, tabulky }] of Object.entries(objekty)) {
-      const kde = `server ${druh === 'priestory' ? 'priestor' : meno(id)}`
-      for (const s of schema) von.add(`${kde} ${s.replace(/\s+/g, ' ')}`)
-      for (const [t, riadky] of Object.entries(tabulky)) {
-        for (const r of riadky) {
-          for (const [stlpec, h] of Object.entries(r)) polia(h, `${kde} ${t}.${stlpec}`, von)
-          // Tabuľky typu kľúč a hodnota: menom je kľúč.
-          if ('k' in r) von.add(`${kde} ${t}[${meno(r['k'])}]`)
-        }
+  const objekty: (readonly [string, VypisObjektu])[] = [...Object.values(v.server.priestory).map((o) => ['priestor', o] as const), ...Object.entries(v.server.schranky)]
+  for (const [id, { schema, tabulky }] of objekty) {
+    const kde = `server ${meno(id)}`
+    for (const s of schema) von.add(`${kde} ${s.replace(/\s+/g, ' ')}`)
+    for (const [t, riadky] of Object.entries(tabulky)) {
+      for (const r of riadky) {
+        for (const [stlpec, h] of Object.entries(r)) polia(h, `${kde} ${t}.${stlpec}`, von)
+        // Tabuľky typu kľúč a hodnota: menom je kľúč.
+        if ('k' in r) von.add(`${kde} ${t}[${meno(r['k'])}]`)
       }
     }
   }
