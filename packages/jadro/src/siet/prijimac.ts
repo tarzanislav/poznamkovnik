@@ -10,7 +10,7 @@
 //  - Nič z hlavičky, čo sa neoverilo kľúčom, nemení dokumenty; vyprázdnený riadok je len značka
 //    a bez platného náhrobku nič nemaže (B3, B11).
 
-import { ChybaProtokolu, dekodujObalku, type IdHex, type Obalka, type PlnaObalka } from '@poznamkovnik/protokol'
+import { ChybaProtokolu, dekodujObalku, type IdHex, naHex, type Obalka, type PlnaObalka, textNaBajty } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Dok, SpravcaDokumentov, StavImportu } from '../dokumenty/spravca'
 import { casyZmazani, zmazaneOd } from '../dokumenty/projekcie'
@@ -18,8 +18,9 @@ import { nahrobokNesedi } from '../dokumenty/spravca'
 import { pokryva, rozsahZmeny, vPotvrdenejVerzii } from '../dokumenty/verzie'
 import type { Id, Sledovane } from '../rozhranie'
 import { dekodujNahrobok, otvor } from '../sifrovanie/obalky'
+import { sha256 } from '../sifrovanie/primitiva'
 import { Hodnota } from '../sledovane'
-import type { DovodOdlozenia, RiadokDokumentu, RiadokOdlozeny, RiadokPriestoru, StavNahrobku, StavOkruhuMiestny } from '../ulozisko/databaza'
+import type { DovodOdlozenia, RiadokDokumentu, RiadokOdlozeny, RiadokPriestoru, StavNahrobku, StavOkruhuMiestny, ZaciatokEpochy } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
 
 export interface OkoliePrijimaca {
@@ -29,6 +30,8 @@ export interface OkoliePrijimaca {
   readonly riadok: RiadokPriestoru
   teraz(): number
   kluc(okruh: 0 | 1, epocha: number): Uint8Array | undefined
+  /** Najvyššia epocha, ktorá v okruhu podľa reťaze členstva mohla vzniknúť. */
+  moznaEpocha(okruh: 0 | 1): number
   /** Dokument je natrvalo zmazaný, ale mám k nemu neodoslané zmeny: uloží ich ako nový dokument. */
   zachranKopiu(r: RiadokDokumentu): Promise<Id | undefined>
   poZachrane(novaKopia: Id): void
@@ -69,9 +72,13 @@ export class Prijimac {
     return (this.o.riadok.okruhy[okruh] ??= { kurzor: 0, stopa: null, epochy: [] })
   }
 
+  /** Na kľúč epochy, ktorá podľa reťaze nevznikla, sa nečaká, preto sa taká obálka do `kluc` neráta. */
   odlozenych(dovod: DovodOdlozenia, okruh?: 0 | 1): number {
     let n = 0
-    for (const r of this.#odlozene.values()) if (r.dovod === dovod && (okruh === undefined || r.okruh === okruh)) n++
+    for (const r of this.#odlozene.values()) {
+      if (r.dovod !== dovod || (okruh !== undefined && r.okruh !== okruh)) continue
+      if (dovod !== 'kluc' || epochaHlavicky(r.obalka) <= this.o.moznaEpocha(r.okruh)) n++
+    }
     return n
   }
 
@@ -104,9 +111,16 @@ export class Prijimac {
     }
     // Obálky novšej epochy, ku ktorej ešte nemám kľúč. Čo je v rade za nimi so staršou epochou, počká
     // s nimi: ak sa potvrdia, je to podvrh bývalého člena; ak nie, použije sa.
-    let cakajuceEpochy: { readonly epocha: number; readonly od: number }[] = []
+    // Na epochu, ktorá podľa reťaze ani nemohla vzniknúť, sa nečaká: hlavička nič nedokazuje a server by ňou
+    // zastavil čítanie všetkého ďalšieho.
+    const mozna = this.o.moznaEpocha(okruh)
+    let nemozna = false
+    let cakajuceEpochy: Epochy = []
+    const cakajNa = (epocha: number, por: number): void => {
+      if (epocha <= mozna) cakajuceEpochy = pridajEpochu(cakajuceEpochy, { epocha, od: por, znacka: '' })
+    }
     for (const r of this.#odlozene.values()) {
-      if (r.dovod === 'kluc' && r.okruh === okruh && !znova.has(`${okruh}|${r.por}`)) cakajuceEpochy = pridajEpochu(cakajuceEpochy, epochaHlavicky(r.obalka), r.por)
+      if (r.dovod === 'kluc' && r.okruh === okruh && !znova.has(`${okruh}|${r.por}`)) cakajNa(epochaHlavicky(r.obalka), r.por)
     }
 
     for (const { por, bajty } of vstup) {
@@ -133,7 +147,8 @@ export class Prijimac {
       }
       const kluc = this.o.kluc(okruh, o.epocha)
       if (kluc === undefined || epochaPred(cakajuceEpochy, por) > o.epocha) {
-        cakajuceEpochy = pridajEpochu(cakajuceEpochy, o.epocha, por)
+        cakajNa(o.epocha, por)
+        if (o.epocha > mozna) nemozna = true
         zapis('kluc', o.dok)
         continue
       }
@@ -145,7 +160,7 @@ export class Prijimac {
         continue
       }
       const stara = o.epocha < epochaPred(epochy, por)
-      epochy = pridajEpochu(epochy, o.epocha, por)
+      epochy = pridajEpochu(epochy, { epocha: o.epocha, od: por, znacka: znackaKluca(kluc) })
       if (o.druh === 1) {
         const z = zmeny.get(o.dok)
         if (z === undefined) zmeny.set(o.dok, [{ por, bajty, text, stara }])
@@ -170,6 +185,8 @@ export class Prijimac {
       if (r.nahrobok === undefined || por > r.nahrobok.por) r.nahrobok = { ...novyNahrobok(r.nahrobok, o.druh, por, this.o.teraz(), zmazane), ...(o.hned ? { hned: true } : {}) }
       if (o.hned) hned.push(r)
     }
+
+    if (nemozna && znova.size === 0) this.o.podozrenie('obálka epochy, ktorá podľa reťaze členstva nevznikla')
 
     // Import do dokumentov v pamäti; ukladá sa nižšie naraz.
     const ulozit: { readonly d: Dok; readonly doc: Dok['doc']; readonly texty: readonly Uint8Array[] }[] = []
@@ -282,8 +299,7 @@ export class Prijimac {
         for (const okruh of [0, 1] as const) {
           const st = okruhy[okruh]
           if (st === undefined) continue
-          const najvyssia = epochaPred(st.epochy, Infinity)
-          okruhy[okruh] = { kurzor: 0, stopa: null, epochy: najvyssia < 0 ? [] : [{ epocha: najvyssia, od: 0 }] }
+          okruhy[okruh] = { kurzor: 0, stopa: null, epochy: st.epochy.map((x) => ({ ...x, od: 0 })) }
         }
         // Poradia v novom rade znamenajú iné obálky; čo z odložených treba, príde znova.
         const stare = [...this.#odlozene.keys()]
@@ -304,20 +320,54 @@ export class Prijimac {
   zacniEpochu(okruh: 0 | 1, epocha: number, od: number): Promise<void> {
     return this.rad.spusti(async () => {
       const st = this.stavOkruhu(okruh)
-      const epochy = pridajEpochu(st.epochy, epocha, od)
+      const kluc = this.o.kluc(okruh, epocha)
+      if (kluc === undefined) return
+      const epochy = pridajEpochu(st.epochy, { epocha, od, znacka: znackaKluca(kluc) })
       if (epochy === st.epochy) return
-      await this.o.spravca.db.zapis(['priestory'], (t) => t.uloz('priestory', { ...this.o.riadok, okruhy: { ...this.o.riadok.okruhy, [okruh]: { ...st, epochy } } }))
-      st.epochy = epochy
+      await this.#ulozEpochy(okruh, epochy, [])
+    })
+  }
+
+  #ulozEpochy(okruh: 0 | 1, epochy: Epochy, odlozene: readonly RiadokOdlozeny[]): Promise<void> {
+    const st = this.stavOkruhu(okruh)
+    return this.o.spravca.db
+      .zapis(['odlozene', 'priestory'], (t) => {
+        for (const r of odlozene) t.uloz('odlozene', r)
+        t.uloz('priestory', { ...this.o.riadok, okruhy: { ...this.o.riadok.okruhy, [okruh]: { ...st, epochy } } })
+      })
+      .then(() => {
+        st.epochy = epochy
+        for (const r of odlozene) this.#odlozene.set(`${r.okruh}|${r.por}`, r)
+      })
+  }
+
+  /**
+   * Kľúč niektorej epochy sa zmenil alebo ho mám už len ako podstrčený. Čo sa zistilo jeho pomocou, neplatí:
+   * začiatky epoch sa zabudnú a obálky, ktoré sa preto alebo jeho pričinením neotvorili, sa odteraz tvária,
+   * akoby na kľúč čakali. Volá sa skôr, než sa nové kľúče uložia, a znova po štarte, takže pád nič nepokazí.
+   * `nahradene`: okruhy, v ktorých sa kľúč určite zmenil, aj keď sa ním žiadna epocha nezačala.
+   */
+  zosuladEpochy(nahradene: readonly (0 | 1)[] = []): Promise<void> {
+    return this.rad.spusti(async () => {
+      for (const okruh of [0, 1] as const) {
+        const st = this.o.riadok.okruhy[okruh]
+        if (st === undefined) continue
+        const epochy = st.epochy.filter((x) => {
+          const kluc = this.o.kluc(okruh, x.epocha)
+          return kluc !== undefined && znackaKluca(kluc) === x.znacka
+        })
+        const zmena = epochy.length < st.epochy.length
+        const znova = zmena || nahradene.includes(okruh) ? [...this.#odlozene.values()].filter((r) => r.okruh === okruh && r.dovod === 'poskodena') : []
+        if (!zmena && znova.length === 0) continue
+        await this.#ulozEpochy(okruh, epochy, znova.map((r) => ({ ...r, dovod: 'kluc' as const })))
+      }
     })
   }
 
   // ───────── Odložené obálky ─────────
 
-  /**
-   * Skúsi znova odložené obálky s daným dôvodom (po príchode kľúča, po aktualizácii, po prestávke).
-   * `poskodena` má zmysel len vtedy, keď sa zmenil kľúč epochy, ktorú som už mal.
-   */
-  skusOdlozene(dovod: 'kluc' | 'verzia' | 'pisanie' | 'poskodena', len?: { readonly okruh?: 0 | 1; readonly dok?: IdHex }): Promise<void> {
+  /** Skúsi znova odložené obálky s daným dôvodom (po príchode kľúča, po aktualizácii, po prestávke). */
+  skusOdlozene(dovod: 'kluc' | 'verzia' | 'pisanie', len?: { readonly okruh?: 0 | 1; readonly dok?: IdHex }): Promise<void> {
     return this.rad.spusti(async () => {
       for (const okruh of [0, 1] as const) {
         if (len?.okruh !== undefined && len.okruh !== okruh) continue
@@ -478,10 +528,18 @@ function epochaPred(epochy: Epochy, por: number): number {
   return v
 }
 
-function pridajEpochu(epochy: Epochy, epocha: number, od: number): { readonly epocha: number; readonly od: number }[] {
-  if (epochy.some((x) => x.epocha >= epocha && x.od <= od)) return epochy as { epocha: number; od: number }[]
-  return [...epochy.filter((x) => !(x.epocha <= epocha && x.od >= od)), { epocha, od }].sort((a, b) => a.epocha - b.epocha)
+/**
+ * Každá epocha má vlastný začiatok, aj keď ho vyššia prekrýva: keby sa vyššia ukázala ako podstrčená, nižšie
+ * musia platiť ďalej.
+ */
+function pridajEpochu(epochy: Epochy, nova: ZaciatokEpochy): Epochy {
+  const je = epochy.find((x) => x.epocha === nova.epocha)
+  if (je !== undefined && je.znacka === nova.znacka && je.od <= nova.od) return epochy
+  return [...epochy.filter((x) => x !== je), nova].sort((a, b) => a.epocha - b.epocha)
 }
+
+/** Odtlačok kľúča, z ktorého sa kľúč zistiť nedá; ostáva len v tomto zariadení. */
+const znackaKluca = (kluc: Uint8Array): string => naHex(sha256(textNaBajty('pn1-znacka-kluca'), kluc).subarray(0, 8))
 
 /** Epocha z hlavičky, ktorú ešte neviem overiť; používa sa len na odloženie, nikdy na zahodenie. */
 function epochaHlavicky(obalka: Uint8Array): number {

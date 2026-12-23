@@ -12,7 +12,7 @@ import {
   rovnakeBajty,
   type ZaznamClenstva,
 } from '@poznamkovnik/protokol'
-import { type KlucOkruhu, otvorBalik, posudBalik, vyrobBalik } from '../sifrovanie/balik'
+import { jePodstrceny, type KlucOkruhu, otvorBalik, posudBalik, vyrobBalik } from '../sifrovanie/balik'
 import { overKartu } from '../sifrovanie/karta'
 import type { KluceUctu } from '../sifrovanie/kluce'
 import { Retaz } from '../sifrovanie/retaz'
@@ -90,6 +90,33 @@ export class StavRodiny {
     return this.#najvyssi(o)?.epocha
   }
   /**
+   * Najvyššia epocha, ktorej obálky podľa toho, čo mám overené, môžu existovať. Kým mám kľúč, ktorý vznikol po
+   * poslednom odobratí, ďalší nevznikne; inak ju ohraničuje počet odobratí v reťazi.
+   */
+  moznaEpocha(o: CisloOkruhu): number {
+    return this.klucNaSifrovanie(o)?.epocha ?? this.#retaz.vymen(o)
+  }
+
+  /**
+   * Vyhodí podstrčené kľúče (`jePodstrceny`), aby sa nimi neotvárali ani obálky. Vráti okruhy, v ktorých taký bol:
+   * treba v nich zabudnúť, čo sa zistilo jeho pomocou. Volá sa po každej zmene kľúčov aj reťaze a po štarte.
+   */
+  uprac(): readonly CisloOkruhu[] {
+    const von: CisloOkruhu[] = []
+    for (const o of [0, 1] as const) {
+      const je = this.#kluce.okruhy[o]
+      const kluce = je?.kluce.filter((k) => !this.#podstrceny(o, k))
+      if (je === undefined || kluce === undefined || kluce.length === je.kluce.length) continue
+      this.#kluce = { ...this.#kluce, okruhy: { ...this.#kluce.okruhy, [o]: { ...je, kluce } } }
+      von.push(o)
+    }
+    return von
+  }
+  #podstrceny(o: CisloOkruhu, k: KlucOkruhu, kluce = this.#kluce.okruhy[o]?.kluce ?? []): boolean {
+    return jePodstrceny(kluce, k, this.#retaz.stav.vymena[o])
+  }
+
+  /**
    * Kľúč najvyššej epochy. Prednosť majú kľúče, ktoré vznikli až po poslednom odobratí: vyššia epocha od
    * niekoho, kto medzitým odišiel, nesmie zatieniť ten, ktorý platí.
    */
@@ -114,7 +141,7 @@ export class StavRodiny {
 
   /**
    * Prevezme kľúče, ktoré uložilo iné zariadenie účtu do spoločnej kľúčenky. `nahradene`: okruhy, v ktorých
-   * sa zmenil kľúč epochy, ktorú som už mal.
+   * sa zmenil kľúč epochy, ktorú som už mal, alebo sa ukázalo, že bol podstrčený.
    */
   prevezmi(z: ZaznamKlucenky): { readonly zmena: boolean; readonly nahradene: readonly CisloOkruhu[] } {
     let zmena = false
@@ -129,6 +156,7 @@ export class StavRodiny {
         // Pri rozdielnom kľúči tej istej epochy platí neskorší, pri rovnakom veku ten v dokumente `ucet`:
         // vidia ho všetky moje zariadenia.
         if (moj !== undefined && (rovnaky ? k.n <= moj.n : k.n < moj.n)) continue
+        if (this.#podstrceny(o, k, okruhy[o]?.kluce)) continue
         try {
           okruhy = { ...okruhy, [o]: pridajKluc(okruhy[o], ich.semienko, k) }
           zmena = true
@@ -140,6 +168,9 @@ export class StavRodiny {
     }
     const hlava = z.hlava.n > this.#kluce.hlava.n ? z.hlava : this.#kluce.hlava
     if (zmena || hlava !== this.#kluce.hlava) this.#kluce = { ...this.#kluce, okruhy, hlava }
+    const vyhodene = this.uprac()
+    if (vyhodene.length > 0) zmena = true
+    nahradene.push(...vyhodene)
     return { zmena, nahradene: [...new Set(nahradene)] }
   }
 
@@ -193,8 +224,10 @@ export class StavRodiny {
    * Prevezme aj kľúče epoch, ktoré medzitým prestali platiť: kto bol offline počas viacerých výmen, bez nich
    * neprečíta, čo vzniklo medzi nimi. Šifrovať sa nimi nedá (`klucNaSifrovanie`).
    *
-   * `nahradene`: zmenil sa kľúč epochy, ktorú som už mal. Stane sa to len vtedy, keď môj vznikol pred
-   * posledným odobratím a nový je neskorší; môj mi teda mohol podstrčiť ten, kto už odišiel.
+   * Balík epochy, ktorá podľa reťaze ešte vzniknúť nemohla, je zlý, nech ho podpísal ktokoľvek.
+   *
+   * `nahradene`: zmenil sa kľúč epochy, ktorú som už mal, alebo sa niektorý ukázal ako podstrčený. Stane sa to
+   * len vtedy, keď môj vznikol pred posledným odobratím a nový je neskorší; môj mi teda mohol dať ten, kto už odišiel.
    */
   prijmiBaliky(
     okruh: CisloOkruhu,
@@ -219,7 +252,12 @@ export class StavRodiny {
       const posudok = b.okruh === okruh ? posudBalik(this.#retaz, b) : 'zly'
       if (posudok === 'treba_retaz') {
         trebaRetaz = true
-      } else if (posudok === 'zly' || (mam !== undefined && !rovnakeBajty(mam.semienko, b.semienko))) {
+      } else if (
+        posudok === 'zly' ||
+        b.epocha > this.#retaz.vymen(okruh, b.vznik) ||
+        this.#podstrceny(okruh, { epocha: b.epocha, kluc: b.kluc, n: b.vznik }) ||
+        (mam !== undefined && !rovnakeBajty(mam.semienko, b.semienko))
+      ) {
         zle++
       } else {
         this.#prijmi(okruh, b.semienko, { epocha: b.epocha, kluc: b.kluc, n: b.vznik })
@@ -227,6 +265,7 @@ export class StavRodiny {
         if (moj !== undefined && !rovnaky) nahradene = true
       }
     }
+    if (this.uprac().length > 0) zmena = nahradene = true
     return { zmena, nahradene, trebaRetaz, zle }
   }
 
