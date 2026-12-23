@@ -546,6 +546,7 @@ export const de: Texty = {
     farby: { salvia: 'Salbei', 'salvia-tmava': 'Salbei, dunklere Nacht', pastel: 'Abstrakt', vychod: 'Sonnenaufgang', 'vychod-kresba': 'Sonnenaufgang, gezeichnet', klasik: 'Schwarz-Weiß', grafit: 'Graphit', slivka: 'Pflaume' },
     pismo: 'Schriftgröße',
     pisma: { bezne: 'Normal', vacsie: 'Größer', najvacsie: 'Am größten' },
+    hodiny: 'Uhrzeit',
     lista: {
       nadpis: 'Was in der Leiste ist',
       text: 'Die ersten vier sind unten in der Leiste, die übrigen findest du unter „Mehr“. Am Computer sind alle links.',

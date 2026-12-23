@@ -85,7 +85,7 @@
     const najdi = rozpoznaj
     return text.split('\n').slice(0, 20).find((r) => {
       const v = najdi(r.slice(0, 300), vzhlad.teraz.jazyk, new Date())
-      return v.datum.length > 0 || v.cas.length > 0 || v.opakovanie.length > 0
+      return Boolean(v.datum || v.cas || v.opakovanie)
     })
   })
   let pripomina = $state<string>()

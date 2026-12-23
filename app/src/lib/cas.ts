@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import type { Texty } from '../texty/sk'
+import { vzhlad } from './vzhlad.svelte'
 
 const DEN = 86_400_000
 
@@ -16,15 +17,19 @@ export function dniDozadu(cas: number, teraz: number): number {
 
 type Jazyk = Pick<Texty, 'kod'>
 
+/** „5:00 PM“ sa píše vo všetkých jazykoch rovnako. */
+const DVANAST = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hourCycle: 'h12' })
+
 /** Príprava formátu trvá na slabom telefóne okolo milisekundy a zoznam ho potrebuje v každom riadku, preto sa robí raz. */
 const formaty = new Map<string, Intl.DateTimeFormat>()
 function format(kod: string, druh: 'hodina' | 'den' | 'denRok'): Intl.DateTimeFormat {
+  if (druh === 'hodina' && vzhlad.teraz.hodiny === '12') return DVANAST
   const kluc = `${kod}|${druh}`
   let f = formaty.get(kluc)
   if (!f) {
     // Deň a mesiac v poradí, na aké je človek zvyknutý. V angličtine slovom: 3/12 je pre jedného marec, pre iného december.
     const den = { day: 'numeric', month: kod.startsWith('en') ? 'short' : 'numeric' } as const
-    f = new Intl.DateTimeFormat(kod, druh === 'hodina' ? { hour: 'numeric', minute: '2-digit' } : druh === 'den' ? den : { ...den, year: 'numeric' })
+    f = new Intl.DateTimeFormat(kod, druh === 'hodina' ? { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' } : druh === 'den' ? den : { ...den, year: 'numeric' })
     formaty.set(kluc, f)
   }
   return f

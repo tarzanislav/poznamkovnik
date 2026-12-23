@@ -22,17 +22,16 @@ export interface Nalez {
   readonly minut?: number
   /** Najbližší taký deň v týždni, 0 = pondelok. */
   readonly den?: number
-  /** „Budúci pondelok“: jeden povie ten najbližší, druhý ten v ďalšom týždni. */
+  /** „Budúci pondelok“: ten v ďalšom týždni. */
   readonly buduci?: number
   readonly vikend?: true
   /** Deň, mesiac a rok; bez mesiaca najbližší taký deň, bez roka najbližší rok. */
   readonly datum?: readonly [number, number?, number?]
-  /** „3/4“ v angličtine: deň a mesiac v oboch poradiach. */
+  /** „3/4“ v angličtine: deň a mesiac; keď taký deň nie je, naopak. */
   readonly lomka?: readonly [number, number, number?]
   readonly cas?: { readonly h: number; readonly m: number; /** 24-hodinový údaj, nie je čo domýšľať. */ readonly presny?: boolean }
   readonly cast?: CastDna
-  /** Viac pravidiel = nejasné, vyberie človek. */
-  readonly opakovanie?: readonly string[]
+  readonly opakovanie?: string
   /**
    * Samo osebe nestačí. „O siedmej“ alebo „v 7“ platí, len keď je v texte aj deň alebo keď stojí na kraji vety;
    * „evening“ len hneď pri dni alebo hodine, inak je to napríklad „evening dress“.
@@ -82,15 +81,15 @@ const slabo = (n: Nalez): Nalez => ({ ...n, slabe: true })
 
 export const kazde = (n: number, co: Obdobie, by = ''): string => `FREQ=${FREQ[co]}${n > 1 ? `;INTERVAL=${n}` : ''}${by && `;${by}`}`
 export const dniTyzdna = (dni: readonly number[]): string => `BYDAY=${[...new Set(dni)].sort().map((d) => DNI[d]).join(',')}`
-const opakuj = (...opakovanie: readonly string[]): Nalez => ({ opakovanie })
+const opakuj = (opakovanie: string): Nalez => ({ opakovanie })
 const kazdy = (n: number, co: Obdobie): Nalez => opakuj(kazde(n, co))
 const vDni = (n: readonly number[]): Nalez => opakuj(kazde(1, 'W', dniTyzdna(n.filter((d) => !Number.isNaN(d)))))
 const pracovne = (): Nalez => vDni([0, 1, 2, 3, 4])
 const kazdyVMesiaci = (d: number): Nalez => opakuj(kazde(1, 'M', `BYMONTHDAY=${d}`))
 const poradim = (p: number, d: number): string => kazde(1, 'M', `BYDAY=${p}${DNI[d]}`)
 const tyVMesiaci = (p: number, d: number): Nalez => opakuj(poradim(p, d))
-/** „Každý druhý pondelok“ môže byť raz za dva týždne aj druhý pondelok v mesiaci; prvý a posledný len v mesiaci. */
-const kazdyNty = (p: number, d: number): Nalez => (p === 1 || p === -1 ? tyVMesiaci(p, d) : opakuj(kazde(p, 'W', dniTyzdna([d])), poradim(p, d)))
+/** „Každý druhý pondelok“ je raz za dva týždne; prvý a posledný pondelok sú v mesiaci. */
+const kazdyNty = (p: number, d: number): Nalez => (p === 1 || p === -1 ? tyVMesiaci(p, d) : opakuj(kazde(p, 'W', dniTyzdna([d]))))
 const denne = (cast: CastDna): Nalez => ({ ...kazdy(1, 'D'), cast })
 
 const slovnik = (zapis: string): Readonly<Record<string, number>> =>

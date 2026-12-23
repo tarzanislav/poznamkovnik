@@ -308,7 +308,7 @@ class Zariadenie:
     # ───────── Pripomienky ─────────
 
     def pripomen(self, veta: str) -> None:
-        """Zápis jedným riadkom; uloží sa, len čo je jasné kedy."""
+        """Zápis jedným riadkom."""
         self.s.get_by_label("Nová pripomienka").locator("visible=true").fill(veta)
         self.s.locator(".pripomienky .pridat").locator("visible=true").click()
 

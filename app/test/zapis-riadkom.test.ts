@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Zápis jedným riadkom: veľká tabuľka viet v piatich jazykoch. Je streda 23. 12. 2026, 14:19.
 //
-// Riadok je „veta | deň | čas | opakovanie | názov“. Viac možností oddeľuje /, prázdne = v texte nie je.
+// Riadok je „veta | deň | čas | opakovanie | názov“. Prázdne = v texte nie je.
 // Opakovanie je skrátené: D, W, M, Y a interval, potom dni (MO,WE), poradie v mesiaci (1MO, -1FR) alebo deň v mesiaci (#15).
 // Vety bez údajov sú rovnako dôležité ako tie s nimi: aplikácia si nesmie domýšľať.
 import { describe, expect, it } from 'vitest'
@@ -32,12 +32,12 @@ zajtra ráno odniesť papier | 2026-12-24 | 08:00 | | Odniesť papier
 večer o siedmej kino | | 19:00 | | Kino
 o siedmej večer kino | | 19:00 | | Kino
 zajtra o piatej poobede kaderníčka | 2026-12-24 | 17:00 | | Kaderníčka
-stretnutie zajtra o piatej | 2026-12-24 | 05:00/17:00 | | Stretnutie
+stretnutie zajtra o piatej | 2026-12-24 | 17:00 | | Stretnutie
 stretnutie o 7 | | 07:00 | | Stretnutie
 o trištvrte na deväť autobus | | 08:45 | | Autobus
 zajtra o štvrť na desať lekár | 2026-12-24 | 09:15 | | Lekár
 o pol jednej obed s Janou | | 12:30 | | Obed s Janou
-o pol druhej porada | | 01:30/13:30 | | Porada
+o pol druhej porada | | 13:30 | | Porada
 o 5 minút vypnúť rúru | 2026-12-23 | 14:24 | | Vypnúť rúru
 o hodinu vyvesiť prádlo | 2026-12-23 | 15:19 | | Vyvesiť prádlo
 o pol hodiny vybrať koláč | 2026-12-23 | 14:49 | | Vybrať koláč
@@ -46,13 +46,13 @@ o mesiac výmena oleja | 2027-01-23 | | | Výmena oleja
 o rok obnoviť pas | 2027-12-23 | | | Obnoviť pas
 v piatok 15:30 kominár | 2026-12-25 | 15:30 | | Kominár
 vo štvrtok lekár | 2026-12-24 | | | Lekár
-v stredu plávanie | 2026-12-23/2026-12-30 | | | Plávanie
+v stredu plávanie | 2026-12-23 | | | Plávanie
 v stredu 9:00 plávanie | 2026-12-30 | 09:00 | | Plávanie
 v pondelok 28. 12. odovzdať kľúče | 2026-12-28 | | | Odovzdať kľúče
-v pondelok 29. 12. odovzdať kľúče | 2026-12-28/2026-12-29 | | | Odovzdať kľúče
-budúci piatok návšteva | 2026-12-25/2027-01-01 | | | Návšteva
+v pondelok 29. 12. odovzdať kľúče | 2026-12-29 | | | Odovzdať kľúče
+budúci piatok návšteva | 2027-01-01 | | | Návšteva
 budúci pondelok návšteva | 2026-12-28 | | | Návšteva
-cez víkend upratať pivnicu | 2026-12-26/2026-12-27 | | | Upratať pivnicu
+cez víkend upratať pivnicu | 2026-12-26 | | | Upratať pivnicu
 o dva týždne v pondelok kontrola | 2027-01-04 | | | Kontrola
 odovzdať projekt do piatku | 2026-12-25 | | | Odovzdať projekt do piatku
 byť doma pred 17:00 | | 17:00 | | Byť doma pred 17:00
@@ -63,7 +63,7 @@ každé ráno tabletka | | 08:00 | D | Tabletka
 lieky denne 8:00 | | 08:00 | D | Lieky
 každý pondelok a stredu 16:00 tréning | | 16:00 | W MO,WE | Tréning
 každý utorok, štvrtok a sobotu cvičiť | | | W TU,TH,SA | Cvičiť
-každý druhý pondelok smeti | | | W2 MO/M 2MO | Smeti
+každý druhý pondelok smeti | | | W2 MO | Smeti
 každý druhý pondelok v mesiaci schôdza | | | M 2MO | Schôdza
 každý druhý deň zaliať | | | D2 | Zaliať
 každé dva týždne smeti | | | W2 | Smeti
@@ -75,7 +75,7 @@ posledný deň v mesiaci nájom | | | M #-1 | Nájom
 každý pracovný deň 6:30 vstať | | 06:30 | W MO,TU,WE,TH,FR | Vstať
 každý rok 14. 1. výročie | 2027-01-14 | | Y | Výročie
 pripomeň mi zajtra zaplatiť škôlku | 2026-12-24 | | | Zaplatiť škôlku
-zajtra zavolať, že v piatok neprídem | 2026-12-24/2026-12-25 | | | Zavolať, že v piatok neprídem
+zajtra zavolať, že v piatok neprídem | 2026-12-24 | | | Zavolať, že v piatok neprídem
 kúpiť mlieko 1.5 l | | | | Kúpiť mlieko 1.5 l
 kúpiť 6 vajec | | | | Kúpiť 6 vajec
 kniha o druhej svetovej vojne | | | | Kniha o druhej svetovej vojne
@@ -90,14 +90,19 @@ spýtať sa na dnešný obed | | | | Spýtať sa na dnešný obed
 lístky do divadla na 14. 1. | 2027-01-14 | | | Lístky do divadla na 14. 1.
 úloha na zajtra | 2026-12-24 | | | Úloha na zajtra
 14. – 16. 1. lyžovačka | 2027-01-14 | | | 14. – 16. 1. lyžovačka
-v pondelok a v stredu cvičiť o 9:00 | 2026-12-28/2026-12-30 | 09:00 | | V pondelok a v stredu cvičiť
+v pondelok a v stredu cvičiť o 9:00 | 2026-12-28 | 09:00 | | V pondelok a v stredu cvičiť
 26.12. o 10tej omša | 2026-12-26 | 10:00 | | Omša
 silvester o 24:00 | | | | Silvester o 24:00
 o 5 minút osem autobus | | | | O 5 minút osem autobus
 večerné šaty do čistiarne | | | | Večerné šaty do čistiarne
 prečítať 14. kapitolu | | | | Prečítať 14. kapitolu
 kúpiť zošit 524 | | | | Kúpiť zošit 524
-verzia 2.1.3 nefunguje | | | | Verzia 2.1.3 nefunguje`,
+verzia 2.1.3 nefunguje | | | | Verzia 2.1.3 nefunguje
+zajtra 5 PM kaderníčka | 2026-12-24 | 17:00 | | Kaderníčka
+zajtra 7:30 pm divadlo | 2026-12-24 | 19:30 | | Divadlo
+zajtra 5:00 na letisko | 2026-12-24 | 05:00 | | Na letisko
+v stredu 18:00 plávanie | 2026-12-23 | 18:00 | | Plávanie
+cez víkend o šiestej večera | 2026-12-26 | 18:00 | | Večera`,
   cs: `
 zítra 7:00 vzít kostým | 2026-12-24 | 07:00 | | Vzít kostým
 zitra v 7:00 vzit kostym | 2026-12-24 | 07:00 | | Vzit kostym
@@ -113,7 +118,7 @@ pozítří zaplatit nájem | 2026-12-25 | | | Zaplatit nájem
 dnes večer zavolat mámě | 2026-12-23 | 18:00 | | Zavolat mámě
 dneska ve čtvrt na devět večer film | 2026-12-23 | 20:15 | | Film
 zítra odpoledne kadeřnice | 2026-12-24 | 15:00 | | Kadeřnice
-schůzka zítra v pět | 2026-12-24 | 05:00/17:00 | | Schůzka
+schůzka zítra v pět | 2026-12-24 | 17:00 | | Schůzka
 ve tři čtvrtě na devět autobus | | 08:45 | | Autobus
 v 19 hodin koncert | | 19:00 | | Koncert
 za 5 minut vypnout troubu | 2026-12-23 | 14:24 | | Vypnout troubu
@@ -124,15 +129,15 @@ za týden kontrola | 2026-12-30 | | | Kontrola
 za měsíc výměna oleje | 2027-01-23 | | | Výměna oleje
 v pátek 15:30 kominík | 2026-12-25 | 15:30 | | Kominík
 ve čtvrtek doktor | 2026-12-24 | | | Doktor
-ve středu plavání | 2026-12-23/2026-12-30 | | | Plavání
-příští pátek návštěva | 2026-12-25/2027-01-01 | | | Návštěva
-o víkendu uklidit sklep | 2026-12-26/2026-12-27 | | | Uklidit sklep
+ve středu plavání | 2026-12-23 | | | Plavání
+příští pátek návštěva | 2027-01-01 | | | Návštěva
+o víkendu uklidit sklep | 2026-12-26 | | | Uklidit sklep
 odevzdat projekt do pátku | 2026-12-25 | | | Odevzdat projekt do pátku
 každý den v 7:00 léky | | 07:00 | D | Léky
 každé ráno prášek | | 08:00 | D | Prášek
 každé pondělí a středu 16:00 trénink | | 16:00 | W MO,WE | Trénink
 každou středu 17:00 zpěv | | 17:00 | W WE | Zpěv
-každé druhé pondělí popelnice | | | W2 MO/M 2MO | Popelnice
+každé druhé pondělí popelnice | | | W2 MO | Popelnice
 každý druhý den zalít | | | D2 | Zalít
 obden zalít | | | D2 | Zalít
 každých 14 dní popelnice | | | D14 | Popelnice
@@ -163,14 +168,14 @@ January 14 at 8:30 dentist | 2027-01-14 | 08:30 | | Dentist
 Jan 14th, 2028 passport | 2028-01-14 | | | Passport
 on the 14th pay the rent | 2027-01-14 | | | Pay the rent
 14/1 dentist | 2027-01-14 | | | Dentist
-5/4 dentist | 2027-04-05/2027-05-04 | | | Dentist
+5/4 dentist | 2027-04-05 | | | Dentist
 day after tomorrow pay rent | 2026-12-25 | | | Pay rent
 tonight call mum | 2026-12-23 | 18:00 | | Call mum
 call mum this evening at 8 | 2026-12-23 | 20:00 | | Call mum
 tomorrow morning take out the paper | 2026-12-24 | 08:00 | | Take out the paper
-dentist tomorrow at 2:30 | 2026-12-24 | 02:30/14:30 | | Dentist
+dentist tomorrow at 2:30 | 2026-12-24 | 14:30 | | Dentist
 dentist tomorrow 2:30 pm | 2026-12-24 | 14:30 | | Dentist
-meeting at 5 | | 05:00/17:00 | | Meeting
+meeting at 5 | | 17:00 | | Meeting
 bus at quarter to nine | | 08:45 | | Bus
 lunch with Anna at noon | | 12:00 | | Lunch with Anna
 in 5 minutes turn off the oven | 2026-12-23 | 14:24 | | Turn off the oven
@@ -181,16 +186,16 @@ in a week check-up | 2026-12-30 | | | Check-up
 in a month oil change | 2027-01-23 | | | Oil change
 on Friday 3:30pm chimney sweep | 2026-12-25 | 15:30 | | Chimney sweep
 Thursday doctor | 2026-12-24 | | | Doctor
-swimming on Wednesday | 2026-12-23/2026-12-30 | | | Swimming
-next Friday 5pm party | 2026-12-25/2027-01-01 | 17:00 | | Party
+swimming on Wednesday | 2026-12-23 | | | Swimming
+next Friday 5pm party | 2027-01-01 | 17:00 | | Party
 next Monday visit | 2026-12-28 | | | Visit
-at the weekend tidy the cellar | 2026-12-26/2026-12-27 | | | Tidy the cellar
+at the weekend tidy the cellar | 2026-12-26 | | | Tidy the cellar
 hand in the project by Friday | 2026-12-25 | | | Hand in the project by Friday
 every day at 7:00 pills | | 07:00 | D | Pills
 every morning vitamins | | 08:00 | D | Vitamins
 every Monday and Wednesday 4pm training | | 16:00 | W MO,WE | Training
 every other Monday bins | | | W2 MO | Bins
-every second Monday bins | | | W2 MO/M 2MO | Bins
+every second Monday bins | | | W2 MO | Bins
 every 2 weeks bins | | | W2 | Bins
 last Friday of the month report | | | M -1FR | Report
 every 15th pay the internet | | | M #15 | Pay the internet
@@ -228,7 +233,7 @@ heute Abend Mama anrufen | 2026-12-23 | 18:00 | | Mama anrufen
 heute Abend um acht Mama anrufen | 2026-12-23 | 20:00 | | Mama anrufen
 morgen früh Altpapier | 2026-12-24 | 08:00 | | Altpapier
 Montagabend Chor | 2026-12-28 | 18:00 | | Chor
-Treffen morgen um fünf | 2026-12-24 | 05:00/17:00 | | Treffen
+Treffen morgen um fünf | 2026-12-24 | 17:00 | | Treffen
 Bus um Viertel vor neun | | 08:45 | | Bus
 um Viertel nach neun Arzt | | 09:15 | | Arzt
 Konzert 19 Uhr | | 19:00 | | Konzert
@@ -241,15 +246,15 @@ in einer Woche Kontrolle | 2026-12-30 | | | Kontrolle
 in einem Monat Ölwechsel | 2027-01-23 | | | Ölwechsel
 am Freitag 15:30 Kaminkehrer | 2026-12-25 | 15:30 | | Kaminkehrer
 Donnerstag Arzt | 2026-12-24 | | | Arzt
-am Mittwoch schwimmen | 2026-12-23/2026-12-30 | | | Schwimmen
-nächsten Freitag Besuch | 2026-12-25/2027-01-01 | | | Besuch
-am Wochenende Keller aufräumen | 2026-12-26/2026-12-27 | | | Keller aufräumen
+am Mittwoch schwimmen | 2026-12-23 | | | Schwimmen
+nächsten Freitag Besuch | 2027-01-01 | | | Besuch
+am Wochenende Keller aufräumen | 2026-12-26 | | | Keller aufräumen
 Projekt bis Freitag abgeben | 2026-12-25 | | | Projekt bis Freitag abgeben
 jeden Tag 7:00 Tabletten | | 07:00 | D | Tabletten
 jeden Morgen Vitamine | | 08:00 | D | Vitamine
 jeden Montag und Mittwoch 16:00 Training | | 16:00 | W MO,WE | Training
 montags 16 Uhr Training | | 16:00 | W MO | Training
-jeden zweiten Montag Müll | | | W2 MO/M 2MO | Müll
+jeden zweiten Montag Müll | | | W2 MO | Müll
 alle zwei Wochen Müll | | | W2 | Müll
 am letzten Freitag im Monat Bericht | | | M -1FR | Bericht
 jeden 15. Internet zahlen | | | M #15 | Internet zahlen
@@ -286,7 +291,7 @@ ein Kuchen für vier Leute | | | | Ein Kuchen für vier Leute`,
 в 7 вечера позвонить маме | | 19:00 | | Позвонить маме
 завтра утром вынести бумагу | 2026-12-24 | 08:00 | | Вынести бумагу
 завтра днём парикмахер | 2026-12-24 | 15:00 | | Парикмахер
-встреча завтра в пять | 2026-12-24 | 05:00/17:00 | | Встреча
+встреча завтра в пять | 2026-12-24 | 17:00 | | Встреча
 автобус без четверти девять | | 08:45 | | Автобус
 концерт в 19 часов | | 19:00 | | Концерт
 обед с Анной в час дня | | 13:00 | | Обед с Анной
@@ -298,16 +303,16 @@ ein Kuchen für vier Leute | | | | Ein Kuchen für vier Leute`,
 через месяц замена масла | 2027-01-23 | | | Замена масла
 в пятницу 15:30 мастер | 2026-12-25 | 15:30 | | Мастер
 в четверг врач | 2026-12-24 | | | Врач
-в среду плавание | 2026-12-23/2026-12-30 | | | Плавание
-в следующую пятницу гости | 2026-12-25/2027-01-01 | | | Гости
-на выходных убрать подвал | 2026-12-26/2026-12-27 | | | Убрать подвал
+в среду плавание | 2026-12-23 | | | Плавание
+в следующую пятницу гости | 2027-01-01 | | | Гости
+на выходных убрать подвал | 2026-12-26 | | | Убрать подвал
 сдать проект до пятницы | 2026-12-25 | | | Сдать проект до пятницы
 сдать проект к пятнице | 2026-12-25 | | | Сдать проект к пятнице
 каждый день в 7:00 таблетки | | 07:00 | D | Таблетки
 каждое утро витамины | | 08:00 | D | Витамины
 каждый понедельник и среду 16:00 тренировка | | 16:00 | W MO,WE | Тренировка
 по вторникам и четвергам бассейн | | | W TU,TH | Бассейн
-каждый второй понедельник мусор | | | W2 MO/M 2MO | Мусор
+каждый второй понедельник мусор | | | W2 MO | Мусор
 каждые две недели мусор | | | W2 | Мусор
 последняя пятница месяца отчёт | | | M -1FR | Отчёт
 15 числа каждого месяца интернет | | | M #15 | Интернет
@@ -339,13 +344,12 @@ const riadky = (jazyk: Jazyk) => VETY[jazyk].trim().split('\n').map((r) => r.spl
 describe.each(Object.keys(VETY) as Jazyk[])('zápis jedným riadkom: %s', (jazyk) => {
   it.each(riadky(jazyk))('%s', (veta, datum, cas, opakovanie, nazov) => {
     const r = rozpoznaj(veta, jazyk, TERAZ)
-    const moznosti = (v: readonly { readonly hodnota: string }[]) => v.map((x) => x.hodnota).join('/')
     expect({
-      datum: moznosti(r.datum),
-      cas: moznosti(r.cas),
-      opakovanie: moznosti(r.opakovanie),
-      nazov: nazovBez(veta, [r.datum[0], r.cas[0], r.opakovanie[0]].filter((x) => x !== undefined), jazyk),
-    }).toEqual({ datum, cas, opakovanie: opakovanie.split('/').filter(Boolean).map(pravidlo).join('/'), nazov })
+      datum: r.datum?.hodnota ?? '',
+      cas: r.cas?.hodnota ?? '',
+      opakovanie: r.opakovanie?.hodnota ?? '',
+      nazov: nazovBez(veta, [r.datum, r.cas, r.opakovanie].filter((x) => x !== undefined), jazyk),
+    }).toEqual({ datum, cas, opakovanie: opakovanie && pravidlo(opakovanie), nazov })
   })
   it('viet je aspoň 40 a aspoň osem z nich nič neobsahuje', () => {
     const vsetky = riadky(jazyk)

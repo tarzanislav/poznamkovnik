@@ -7,7 +7,7 @@
   import { pocas } from '../../lib/pokoj'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
-  import { FARBY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { FARBY, HODINY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Lenivo from '../../prvky/Lenivo.svelte'
@@ -125,6 +125,10 @@
         {/each}
       </div>
     </fieldset>
+    <div>
+      <h2>{txt().nastavenia.hodiny}</h2>
+      <Segment popis={txt().nastavenia.hodiny} hodnota={vzhlad.teraz.hodiny} zmena={(hodiny) => nastavVzhlad({ hodiny })} moznosti={HODINY.map((id) => ({ id, text: id === '24' ? '17:00' : '5:00 PM' }))} />
+    </div>
     <VyberJazyka />
     <div class="lista">
       <h2>{txt().nastavenia.lista.nadpis}</h2>

@@ -3,7 +3,7 @@ import type { Pripomienka, Termin } from '@poznamkovnik/jadro'
 import { describe, expect, it, vi } from 'vitest'
 import { zoradModuly } from '../src/lib/lista.svelte'
 import { kategoriaPodlaNazvu, kedySlovom, opakovanieSlovom, prvyVyskyt, rozdelPripomienky, rozdelTerminy, volbyOpakovania } from '../src/moduly/pripomienky/logika'
-import { najblizsiDen, type Volby, zostavNavrh } from '../src/moduly/pripomienky/navrh'
+import { najblizsiDen, zostavNavrh } from '../src/moduly/pripomienky/navrh'
 import { rozpoznaj } from '../src/moduly/pripomienky/rozpoznaj'
 import { MODULY } from '../src/moduly/register'
 import { sk } from '../src/texty/pripomienky/sk'
@@ -84,10 +84,10 @@ describe('opakovanie', () => {
 })
 
 describe('návrh z jedného riadka', () => {
-  const navrh = (text: string, volby: Volby = {}, lenDatum = false) => zostavNavrh(text, rozpoznaj(text, 'sk', new Date(TERAZ)), volby, 'sk', TERAZ, lenDatum)
-  it('kým je niečo nejasné, nemá hodnotu; po výbere áno', () => {
-    expect(navrh('zajtra o piatej zubár')).toMatchObject({ nazov: 'O piatej zubár', datum: '2026-12-24', cas: undefined, nejasne: { cas: ['05:00', '17:00'] } })
-    expect(navrh('zajtra o piatej zubár', { cas: '17:00' })).toMatchObject({ nazov: 'Zubár', datum: '2026-12-24', cas: '17:00', nejasne: {} })
+  const navrh = (text: string, lenDatum = false) => zostavNavrh(text, rozpoznaj(text, 'sk', new Date(TERAZ)), 'sk', TERAZ, lenDatum)
+  it('na nič sa nepýta: „o piatej“ je poobede, napísané „5:00“ platí presne', () => {
+    expect(navrh('zajtra o piatej zubár')).toEqual({ nazov: 'Zubár', datum: '2026-12-24', cas: '17:00', opakovanie: undefined })
+    expect(navrh('zajtra 5:00 na letisko')).toMatchObject({ nazov: 'Na letisko', cas: '05:00' })
   })
   it('samotná hodina je dnes, ak ešte len bude, inak zajtra', () => {
     expect(navrh('18:00 kino').datum).toBe('2026-12-23')
@@ -95,10 +95,10 @@ describe('návrh z jedného riadka', () => {
     expect(najblizsiDen('14:19', TERAZ)).toBe('2026-12-24')
   })
   it('bez dňa a času nevznikne nič', () => {
-    expect(navrh('kúpiť mlieko')).toEqual({ nazov: 'Kúpiť mlieko', datum: undefined, cas: undefined, opakovanie: undefined, nejasne: {} })
+    expect(navrh('kúpiť mlieko')).toEqual({ nazov: 'Kúpiť mlieko', datum: undefined, cas: undefined, opakovanie: undefined })
   })
   it('pri termíne sa berie len deň, zvyšok ostane v názve', () => {
-    expect(navrh('STK 15. 3. 2027 o 8:00', {}, true)).toMatchObject({ nazov: 'STK o 8:00', datum: '2027-03-15', cas: undefined })
+    expect(navrh('STK 15. 3. 2027 o 8:00', true)).toMatchObject({ nazov: 'STK o 8:00', datum: '2027-03-15', cas: undefined })
   })
   it('druh termínu podľa názvu, inak „iné“', () => {
     expect(['STK auto', 'Pas dieťa', 'Pasta', 'Poistenie domu', 'Zubárka', 'TÜV', 'техосмотр', 'Mäsiarstvo'].map(kategoriaPodlaNazvu)).toEqual(['stk', 'doklad', 'ine', 'poistka', 'zubar', 'stk', 'stk', 'ine'])
