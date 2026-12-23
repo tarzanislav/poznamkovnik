@@ -1,4 +1,11 @@
 {
+  "0.2.0": {
+    "sk": ["Pripomienky a termíny: stačí napísať „zajtra 7:00 zobrať kostým“.", "Pripomienku môžeš dať komukoľvek z rodiny a vidíš, či ju berie.", "Poradie častí v lište si upravíš v Nastaveniach."],
+    "cs": ["Připomínky a termíny: stačí napsat „zítra 7:00 vzít kostým“.", "Připomínku můžeš dát komukoli z rodiny a vidíš, jestli ji bere.", "Pořadí částí v liště si upravíš v Nastavení."],
+    "en": ["Reminders and deadlines: just write “tomorrow 7:00 bring the costume”.", "You can give a reminder to anyone in the family and see whether they’ve taken it.", "Change the order of the bar in Settings."],
+    "de": ["Erinnerungen und Fristen: Schreib einfach „morgen 7:00 Kostüm mitnehmen“.", "Du kannst jedem in der Familie eine Erinnerung geben und siehst, ob er sie übernimmt.", "Die Reihenfolge der Leiste änderst du in den Einstellungen."],
+    "ru": ["Напоминания и сроки: просто напиши «завтра 7:00 взять костюм».", "Напоминание можно дать любому в семье и видеть, взял ли он его.", "Порядок разделов на панели меняется в настройках."]
+  },
   "0.1.1": {
     "sk": ["Prvé otvorenie je rýchlejšie a písať môžeš, ešte kým sa zvyšok aplikácie sťahuje.", "Prvé hľadanie v poznámkach po otvorení je oveľa rýchlejšie.", "Rýchly zápis sa uloží medzi poznámky, aj keď okno len zavrieš."],
     "cs": ["První otevření je rychlejší a psát můžeš, ještě než se stáhne zbytek aplikace.", "První hledání v poznámkách po otevření je mnohem rychlejší.", "Rychlý zápis se uloží mezi poznámky, i když okno jen zavřeš."],
