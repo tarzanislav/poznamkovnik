@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { casTerminu, dalsiVyskyt, type Pripomienka, type Termin } from '@poznamkovnik/jadro'
+import { casTerminu, dalsiVyskyt, type MiestnyTermin, type Pripomienka, type Termin } from '@poznamkovnik/jadro'
 import { describe, expect, it, vi } from 'vitest'
 import { zoradModuly } from '../src/lib/lista.svelte'
 import { kategoriaPodlaNazvu, kedySlovom, opakovanieSlovom, pravidloPreDen, prvyVyskyt, rozdelPripomienky, rozdelTerminy, volbyOpakovania } from '../src/moduly/pripomienky/logika'
@@ -87,7 +87,7 @@ describe('29. február', () => {
   const POSLEDNY = 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1'
   const roky = (r: string, datum: string, kolko: number) => {
     const von = [datum]
-    for (let t = termin(datum); von.length < kolko; von.push(t.datum)) t = dalsiVyskyt(t, r, casTerminu(t))!
+    for (let t: MiestnyTermin = termin(datum); von.length < kolko; von.push(t.datum)) t = dalsiVyskyt(t, r, casTerminu(t))!
     return von
   }
   it('„každý rok“ je v nepriestupnom roku 28. 2.; platí to v okne aj v zápise jedným riadkom', () => {

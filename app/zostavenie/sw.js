@@ -183,17 +183,16 @@ async function vyzvi() {
 self.addEventListener('push', (udalost) => {
   udalost.waitUntil(
     (async () => {
-      let n
       try {
         // iPhone rozobral správu sám (deklaratívne upozornenie), ostatné prehliadače ju dajú celú.
-        n = udalost.notification ?? udalost.data.json().notification
+        const { title, body, lang, tag, navigate, data } = udalost.notification ?? udalost.data.json().notification
+        if (!title || !data) throw new Error('iný tvar')
+        const uzZaznelo = await zapamataj(data, false).catch(() => false)
+        await ukaz(Date.now() - data.kedy > NESKORO ? `${data.zmeskane}: ${title}` : title, { body, lang, tag, timestamp: data.kedy, silent: uzZaznelo, data: { ...data, navigate } })
       } catch {
-        // Nečitateľná správa: aj tá musí niečo ukázať, inak prehliadač upozornenia zakáže.
+        // Nečitateľná správa alebo tvar z inej verzie: aj tá musí niečo ukázať, inak prehliadač upozornenia zakáže.
         return vyzvi()
       }
-      const { title, body, lang, tag, navigate, data } = n
-      const uzZaznelo = await zapamataj(data, false).catch(() => false)
-      await ukaz(Date.now() - data.kedy > NESKORO ? `${data.zmeskane}: ${title}` : title, { body, lang, tag, timestamp: data.kedy, silent: uzZaznelo, data: { ...data, navigate } })
       for (const okno of await okna()) okno.postMessage('ukazane')
     })(),
   )
