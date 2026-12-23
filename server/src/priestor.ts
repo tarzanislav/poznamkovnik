@@ -11,7 +11,7 @@
 //  4. Do záznamov (logov) sa nezapisuje nič.
 import { DurableObject } from 'cloudflare:workers'
 import {
-  type Bajty, type BalikKluca, balikPlati, type Caka, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
+  type Bajty, type BalikKluca, balikPlati, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
   dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, type IdHex, kodujSpravuServera,
   LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type PlnaObalka, PING, PONG, PRAZDNA_RETAZ, type PredzvestServera, rovnakeBajty, type RolaClena,
   type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
@@ -36,16 +36,18 @@ interface Prihlasene {
   /** Riadky prečítané cez toto spojenie, ktoré ešte nie sú v `meta`. Uspatie prežijú a nestoja zápis (0002 §9). */
   readonly citane?: number
   /** Predzvesti zariadenia, najviac jedna na okruh. Zapíšu sa, až keď sa spojenie zavrie skôr, než zmeny odišli (0008). */
-  readonly caka?: readonly Caka[]
+  readonly caka?: readonly Cakajuce[]
 }
+type Cakajuce = Omit<PredzvestServera, 'zariadenie' | 'clen'>
 /** Predzvesť zariadenia, ktoré odišlo; riadok `caka:<zariadenie>:<okruh>` v `meta`. */
-interface Zanechana extends Caka {
+interface Zanechana extends Cakajuce {
   readonly clen: IdHex
 }
 const ZANECHANA = 'caka:'
 /** Zariadenie sa odpojilo skôr, než odoslalo všetko. */
 const KOD_ODPOJENE = 2
-const KOD_POMALE = 1
+/** Od tohto kódu je príčinou niečo, čo zapnutie zariadenia nevyrieši. */
+const KOD_PREKAZKA = 5
 
 type Sprava<T extends SpravaKlienta['typ']> = Extract<SpravaKlienta, { typ: T }>
 type Chyba = Omit<Extract<SpravaServera, { typ: 'chyba' }>, 'typ'>
@@ -150,7 +152,7 @@ export class Priestor extends DurableObject<Prostredie> {
   private readonly minuta = new Map<string, { od: number; pocet: number }>()
   private readonly spojenia = new Map<IdHex, number[]>()
   /** Predzvesti spojení, ktoré sa už zavreli, ale ich posledné správy sa ešte spracúvajú. */
-  private readonly odchadzajuce = new Map<WebSocket, readonly Caka[]>()
+  private readonly odchadzajuce = new Map<WebSocket, readonly Cakajuce[]>()
 
   constructor(ctx: DurableObjectState, env: Prostredie) {
     super(ctx, env)
@@ -446,6 +448,8 @@ export class Priestor extends DurableObject<Prostredie> {
       ...(rodina && ja.rola === 'hlavny' ? { chybaju_kluce: this.chybajuKluce() } : {}),
     })
     this.ohlasPritomnych()
+    // Zariadenie, ktoré sa neozvalo mesiac, už nikomu nič nesľubuje.
+    this.zabudniPredzvesti((z) => z.od + CASY.predzvest < teraz())
     posliSpravu(ws, { typ: 'predzvesti', zoznam: this.predzvestiPre(ja) })
     // Kto po sebe niečo nechal a vrátil sa, u ostatných už nie je odpojený.
     if (this.zanechane().some(([, z]) => z.zariadenie === ja.zariadenie)) this.ohlasPredzvesti(ws)
@@ -458,18 +462,18 @@ export class Priestor extends DurableObject<Prostredie> {
       k.startsWith(ZANECHANA) ? [[k, { ...(JSON.parse(String(v)) as Zanechana), zariadenie: k.split(':')[1]! }] as [string, Zanechana & { readonly zariadenie: IdHex }]] : [])
   }
 
-  /** Všetko, čo sa dá povedať ostatným. Pripojené zariadenie, ktoré len zbiera dávku, medzi nimi nie je. */
+  /** Všetko, čo zariadenia povedali; o tom, kedy to ukázať, rozhoduje podľa `do` a kódu klient. */
   private predzvesti(): PredzvestServera[] {
     const von = new Map<string, PredzvestServera>()
     const pripojene = new Set<IdHex>()
     for (const [, s] of this.prihlasene()) {
       pripojene.add(s.zariadenie)
-      for (const c of s.caka ?? []) if (c.kod > 0) von.set(`${s.zariadenie}:${c.okruh}`, { ...c, zariadenie: s.zariadenie, clen: s.clen })
+      for (const c of s.caka ?? []) von.set(`${s.zariadenie}:${c.okruh}`, { ...c, zariadenie: s.zariadenie, clen: s.clen })
     }
     for (const [, z] of this.zanechane()) {
       const k = `${z.zariadenie}:${z.okruh}`
-      // Zariadenie je späť, ale zmeny ešte neposlalo.
-      if (!von.has(k)) von.set(k, pripojene.has(z.zariadenie) && z.kod === KOD_ODPOJENE ? { ...z, kod: KOD_POMALE } : z)
+      // Zariadenie je späť, ale zmeny ešte neposlalo; že je odpojené, už neplatí.
+      if (!von.has(k)) von.set(k, pripojene.has(z.zariadenie) && z.kod === KOD_ODPOJENE ? { ...z, kod: 0 } : z)
     }
     return [...von.values()].sort((a, b) => b.od - a.od)
   }
@@ -484,16 +488,16 @@ export class Priestor extends DurableObject<Prostredie> {
   private caka(ws: WebSocket, ja: Prihlasene, s: Sprava<'caka'>): Chyba | undefined {
     if (!this.smieOkruh(ja, s.okruh)) return { kod: 'bez_prava', okruh: s.okruh }
     if (this.zaMinutu(`c|${ja.zariadenie}`, 1, LIMITY.predzvestiZaMinutu)) return undefined
-    const { typ: _, ...nova } = s
-    this.nastavPredzvest(ws, ja, s.okruh, nova.pocet === 0 ? undefined : nova)
+    const { okruh, doky, pocet, vek, este, kod } = s
+    const cas = teraz()
+    this.nastavPredzvest(ws, ja, okruh, pocet === 0 ? undefined : { okruh, doky, pocet, od: Math.max(0, cas - vek), do: cas + este, kod })
     return undefined
   }
 
   /**
-   * Predzvesť je v prílohe spojenia, kde prežije uspatie a nestojí zápis. Ostatným sa ohlási, len keď sa zmenilo
-   * niečo, čo vidia.
+   * Predzvesť je v prílohe spojenia, kde prežije uspatie a nestojí zápis.
    */
-  private nastavPredzvest(ws: WebSocket, ja: Prihlasene, okruh: CisloOkruhu, nova: Caka | undefined): void {
+  private nastavPredzvest(ws: WebSocket, ja: Prihlasene, okruh: CisloOkruhu, nova: Cakajuce | undefined): void {
     const s = priloha(ws)
     const pripojene = s?.stav === 'prihlasene' ? s : undefined
     const doteraz = pripojene?.caka ?? this.odchadzajuce.get(ws) ?? []
@@ -510,18 +514,18 @@ export class Priestor extends DurableObject<Prostredie> {
       ws.serializeAttachment((caka.length > 0 ? { ...ostatne, caka } : ostatne) satisfies Spojenie)
     } else this.odchadzajuce.set(ws, caka)
     if (!nova && zanechana) this.vymaz(kluc)
-    if (zanechana || (stara?.kod ?? 0) > 0 || (nova?.kod ?? 0) > 0) this.ohlasPredzvesti(ws)
+    this.ohlasPredzvesti(ws)
   }
 
   /** Spojenie sa zavrelo skôr, než zmeny odišli: jeden riadok, aby sa to dozvedel aj ten, kto príde neskôr. */
-  private zanechajPredzvest(ja: Prihlasene, caka: readonly Caka[] = []): void {
+  private zanechajPredzvest(ja: Prihlasene, caka: readonly Cakajuce[] = []): void {
     if (!this.druh()) return
     const moje = this.zanechane().filter(([, z]) => z.zariadenie === ja.zariadenie)
     if (caka.length === 0 && moje.length === 0) return
     // To isté zariadenie sa medzitým pripojilo znova a o svojich zmenách povie samo.
     if (!this.prihlasene().some(([, s]) => s.zariadenie === ja.zariadenie)) {
       for (const c of caka) {
-        const riadok = JSON.stringify({ ...c, kod: Math.max(c.kod, KOD_ODPOJENE), clen: ja.clen } satisfies Zanechana)
+        const riadok = JSON.stringify({ ...c, kod: c.kod >= KOD_PREKAZKA ? c.kod : KOD_ODPOJENE, clen: ja.clen } satisfies Zanechana)
         const kluc = `${ZANECHANA}${ja.zariadenie}:${c.okruh}`
         if (this.meta.get(kluc) !== riadok && this.zostavaRiadkov('nahrobok') > 0) this.nastav(kluc, riadok)
       }
@@ -715,12 +719,13 @@ export class Priestor extends DurableObject<Prostredie> {
     if (zvysok > 0 && this.zostavaCitania(zvysok <= KONIEC_RADU) < Math.min(zvysok, LIMITY.obalokVDavke)) return { ...this.citaniaDost(), okruh: s.okruh }
 
     const obalky: Bajty[] = []
+    const najviac = Math.min(s.najviac ?? LIMITY.davka, LIMITY.davka)
     let stopa: Stopa | null = s.stopa
     let bajtov = 0
     const prikaz = `SELECT stopa, data FROM zmeny_${s.okruh} WHERE por > ? ORDER BY por LIMIT ?`
     const riadky = this.ctx.storage.sql.exec<{ stopa: ArrayBuffer; data: ArrayBuffer }>(prikaz, s.od, LIMITY.obalokVDavke)
     for (const r of riadky) {
-      if (obalky.length > 0 && bajtov + r.data.byteLength > LIMITY.davka) break
+      if (obalky.length > 0 && bajtov + r.data.byteLength > najviac) break
       obalky.push(new Uint8Array(r.data))
       stopa = naHex(new Uint8Array(r.stopa))
       bajtov += r.data.byteLength

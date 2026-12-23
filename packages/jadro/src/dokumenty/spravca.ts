@@ -95,6 +95,8 @@ export interface OdberatelZmien {
   riadok(riadok: RiadokDokumentu): void
   /** Sú tu zmeny, ktoré treba odoslať; `ucely` hovoria, čo sa v nich dialo. */
   spinavy(riadok: RiadokDokumentu, ucely: ReadonlySet<string>): void
+  /** Rozpísaný text sa nepodarilo uložiť; ostáva v pamäti a skúsi sa znova. */
+  neulozene(riadok: RiadokDokumentu): void
 }
 
 /** Účel zmeny, ktorú do dokumentu zapísal editor. */
@@ -366,6 +368,7 @@ export class SpravcaDokumentov {
       if (d.editor || zmeny.some((x) => x.ucel === EDITOR)) {
         // Rozpísanú poznámku nezahodíme ani po zatvorení editora: ostane v pamäti a uloženie sa skúsi znova.
         d.neulozene.push(...zmeny.map((x) => x.bajty))
+        this.odberatel.neulozene(d.riadok)
       } else {
         this.pokaz(d)
       }
@@ -406,6 +409,13 @@ export class SpravcaDokumentov {
     this.#pripoj(d)
     this.odberatel.zmena(d)
     this.odberatel.riadok(d.riadok)
+  }
+
+  /** Koľko dokumentov okruhu má text, ktorý je zatiaľ len v pamäti. */
+  neulozenych(priestor: IdHex, okruh: 0 | 1): number {
+    let n = 0
+    for (const d of this.#hotove.values()) if (d.neulozene.length > 0 && d.kam.priestor === priestor && d.kam.okruh === okruh) n++
+    return n
   }
 
   /**

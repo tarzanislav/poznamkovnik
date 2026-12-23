@@ -903,6 +903,32 @@ export interface StavSynchronizacie {
   readonly prilohyNaServeri: boolean;
   /** Niektorému priestoru chýba kľúč (čaká sa na hlavný účet). */
   readonly cakaNaKluc: boolean;
+  /** Prečo zmeny z tohto zariadenia neodchádzajú; chýba, keď odísť môžu alebo keď niet čo poslať (0008). */
+  readonly kod?: KodPredzvesti;
+}
+
+/**
+ * Prečo zmeny ešte neprišli (0008): 0 zariadenie príčinu nepozná (povie sa len, že neprišli), 1 pomalé pripojenie, 2 zariadenie sa odpojilo skôr, než všetko odoslalo,
+ * 3 server je dnes plný, 4 stará verzia aplikácie, 5 v zariadení došlo miesto, 6 čaká sa na kľúč rodiny,
+ * 7 server zmeny odmietol. Novšia aplikácia môže poslať aj číslo, ktoré tu nie je.
+ */
+export type KodPredzvesti = number;
+
+/** Iné zariadenie má zmeny, ktoré sem ešte neprišli. Je to len informácia od servera, nič sa podľa nej nemení. */
+export interface Predzvest {
+  readonly zariadenie: Id;
+  /** Názov môjho zariadenia; pri zariadení iného člena chýba, jeho názov nepoznám. */
+  readonly nazov?: string;
+  readonly clen: IdClena;
+  readonly moje: boolean;
+  /** Zoznamy, ktorých sa to týka; výstraha patrí len k nim. Prázdne: poznámky a podobné, stačí stav pri obláčiku. */
+  readonly zoznamy: readonly Id[];
+  /** Koľko dokumentov čaká. */
+  readonly pocet: number;
+  readonly od: Cas;
+  readonly kod: KodPredzvesti;
+  /** Zariadenie sa neozvalo už 14 dní; stačí jeden riadok v časti Rodina. */
+  readonly ticha: boolean;
 }
 
 export type UdalostJadra =
@@ -946,6 +972,8 @@ export interface Synchronizacia {
   odosli(): void;
   /** Či zariadenie z priestoru naozaj má všetko, čo je na serveri. Obrazovka nesmie tvrdiť viac než toto. */
   cerstvost(priestor: IdPriestoru): Sledovane<Cerstvost>;
+  /** Zariadenia, ktoré majú zmeny, čo sem ešte neprišli; najnovšie prvé, bez tohto zariadenia. */
+  predzvesti(priestor: IdPriestoru): Sledovane<readonly Predzvest[]>;
   /**
    * „Ísť nakupovať“: dotiahne novinky. Splní sa `true`, len čo je priestor overene aktuálny, inak `false`
    * najneskôr po `najviac` ms (predvolene 2 s); dovtedy sa ukazuje uložený stav.

@@ -19,7 +19,7 @@ export const otvorWebSocket: OtvorSoket = (url) => new WebSocket(url) as unknown
 const ODPOVED_NA_PING = CASY.odpoved - 1500
 
 /** Najpomalšie spojenie, s ktorým počítame pri čakaní na potvrdenie: 20 kB za sekundu. */
-const BAJTOV_ZA_MS = 20
+export const BAJTOV_ZA_MS = 20
 
 export interface UdalostiSpojenia {
   sprava(s: SpravaServera): void
@@ -51,11 +51,16 @@ export class Spojenie {
     return this.#skoncene
   }
 
+  /** Koľkokrát dlhšie než bežne sa čaká na odpoveď; na pomalej sieti by sa inak dávka posielala dookola. */
+  trpezlivost = 1
+  /** Spojenie sa zavrelo, lebo odpoveď neprišla včas. */
+  vyprsalo = false
+
   /** Pošle správu. Ak na ňu server odpovedá, treba po odpovedi zavolať `odpovedala`. */
   posli(s: SpravaKlienta, cakaOdpoved = true): void {
     if (this.#skoncene) return
     const ramec = kodujSpravuKlienta(s)
-    if (cakaOdpoved) this.#cakajOdpoved(CASY.odpoved + ramec.length / BAJTOV_ZA_MS)
+    if (cakaOdpoved) this.#cakajOdpoved((CASY.odpoved + ramec.length / BAJTOV_ZA_MS) * this.trpezlivost)
     try {
       this.#soket.send(ramec)
     } catch {
@@ -102,7 +107,10 @@ export class Spojenie {
   #cakajOdpoved(ms: number): void {
     clearTimeout(this.#odpoved)
     clearTimeout(this.#ping)
-    this.#odpoved = setTimeout(() => this.zavri(), ms)
+    this.#odpoved = setTimeout(() => {
+      this.vyprsalo = true
+      this.zavri()
+    }, ms)
   }
 
   #naplanujPing(): void {

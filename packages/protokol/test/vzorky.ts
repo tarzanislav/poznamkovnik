@@ -23,7 +23,8 @@ export function spravyKlienta(n: Nahoda): SpravaKlienta[] {
     { typ: 'zmaz_prilohu', id: id() },
     { typ: 'zmaz_priestor', vyrok: n.bajty(137) },
     { typ: 'posli', cislo: 8, okruh: 0, zostava: true, obalky: [n.bajty(3)] },
-    { typ: 'caka', okruh: 1, hned: true, pocet: 3, od: 1_800_000_000_000, kod: 1 },
+    { typ: 'daj', okruh: 0, od: 5, stopa: naHex(n.bajty(8)), najviac: 20_000 },
+    { typ: 'caka', okruh: 1, doky: [id()], pocet: 3, vek: 5_000, este: 60_000, kod: 1 },
   ]
 }
 
@@ -50,7 +51,7 @@ export function spravyServera(n: Nahoda): SpravaServera[] {
     { typ: 'hotovo', na: 'zablokuj' },
     { typ: 'pritomni', moje: 1, ini: 2 },
     { typ: 'predzvesti', zoznam: [] },
-    { typ: 'predzvesti', zoznam: [{ zariadenie: id(), clen: id(), okruh: 0, hned: false, pocet: 1, od: 1_800_000_000_000, kod: 42 }] },
+    { typ: 'predzvesti', zoznam: [{ zariadenie: id(), clen: id(), okruh: 0, doky: [], pocet: 1, od: 1_800_000_000_000, do: 1_800_000_010_000, kod: 42 }] },
     { typ: 'chyba', kod: 'epocha', na: 'posli', cislo: 7, okruh: 0, aktualna: null },
     { typ: 'chyba', kod: 'zablokovane', vyrok: n.bajty(132) },
     { typ: 'chyba', kod: 'preplnene', na: 'posli', cislo: 1, skus_po: 1_800_000_000_000 },

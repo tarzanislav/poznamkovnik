@@ -95,9 +95,9 @@ describe('prihlásenie a založenie', () => {
       for (let i = 0; i < 100 && (await vidi(s))?.join() !== co.join(); i++) await chvilu(20)
       expect(await vidi(s)).toEqual(co)
     }
-    const caka = (kod: number, okruh: 0 | 1 = 0, pocet = 3) => ({ typ: 'caka', okruh, hned: true, pocet, od: Date.now() - 1000, kod }) as const
+    const caka = (kod: number, okruh: 0 | 1 = 0, pocet = 3) => ({ typ: 'caka', okruh, doky: [nahodneId()], pocet, vek: 1000, este: 60_000, kod }) as const
 
-    it('E8 bežné čakanie nikto nevidí a nič nestojí; po odpojení ostane jeden riadok, po odoslaní žiadny', async () => {
+    it('E8 oznam nič nestojí; po odpojení ostane jeden riadok, po odoslaní žiadny', async () => {
       const { ucet, z, p, s } = await novyUcet()
       const druhe = ucet.zariadenie()
       const { s: t } = await prihlas(url, druhe, p)
@@ -107,9 +107,11 @@ describe('prihlásenie a založenie', () => {
       s.posli(caka(1))
       await spracovane(s)
       await uvidi(t, [`${z.id}:0:1:3`])
-      s.posli(caka(0))
+      s.posli({ ...caka(0), pocet: 0 })
       await spracovane(s)
       await uvidi(t, [])
+      s.posli(caka(0))
+      await uvidi(t, [`${z.id}:0:0:3`])
       // Predzvesť prežije uspatie objektu a do tejto chvíle sa nič nezapísalo.
       await server.uspi(p)
       expect((await server.stav()).zapisane).toBe(zapisane)
@@ -123,11 +125,11 @@ describe('prihlásenie a založenie', () => {
       expect(await vidi(t2)).toEqual([`${z.id}:0:2:3`])
       // Zariadenie je späť, ale zmeny ešte neposlalo; sám sa o svojej predzvesti dozvie tiež.
       const { s: s2 } = await prihlas(url, z, p)
-      expect(await vidi(s2)).toEqual([`${z.id}:0:1:3`])
-      await uvidi(t2, [`${z.id}:0:1:3`])
+      expect(await vidi(s2)).toEqual([`${z.id}:0:0:3`])
+      await uvidi(t2, [`${z.id}:0:0:3`])
       s2.posli({ typ: 'posli', cislo: 1, okruh: 0, zostava: true, obalky: [z.obalka(p)] })
       await s2.cakaj('prijate')
-      expect(await vidi(t2)).toEqual([`${z.id}:0:1:3`])
+      expect(await vidi(t2)).toEqual([`${z.id}:0:0:3`])
       s2.posli({ typ: 'posli', cislo: 2, okruh: 0, obalky: [z.obalka(p)] })
       await s2.cakaj('prijate')
       await uvidi(t2, [])
@@ -144,9 +146,9 @@ describe('prihlásenie a založenie', () => {
       await spracovane(s)
       const { s: s2 } = await prihlas(url, z, p)
       await s.zavri()
+      await uvidi(t, [])
       await spracovane(s2)
-      await chvilu(100)
-      expect(await vidi(t)).toEqual([])
+      expect(await server.sql(p, "SELECT count(*) AS n FROM meta WHERE k LIKE 'caka:%'")).toEqual([{ n: 0 }])
     })
 
     it('E10 dieťa predzvesť okruhu dospelých nedostane; odobraté ani zablokované zariadenie nestraší', async () => {
@@ -160,7 +162,8 @@ describe('prihlásenie a založenie', () => {
       await sd.zavri()
       const druhe = D.zariadenie()
       const { s: d2 } = await prihlas(url, druhe, r.id)
-      expect((await vidi(d2))?.length).toBe(2)
+      // Plný server už nie je to podstatné: zariadenie treba zapnúť. Plné zariadenie tým nevyriešiš, kód ostáva.
+      await uvidi(d2, [`${zd.id}:0:5:3`, `${zd.id}:1:2:3`])
       d2.posli({ typ: 'zablokuj', vyrok: D.vyrokZablokuj(zd.id) })
       await d2.cakaj('hotovo')
       await uvidi(sh, [])

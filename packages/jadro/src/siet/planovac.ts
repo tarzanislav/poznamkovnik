@@ -113,6 +113,13 @@ export class Planovac {
     return najskor
   }
 
+  /** Dokedy najneskôr odíde posledné z toho, čo sa teraz zbiera, aj keď človek píše bez prestávky. */
+  dokedy(): number | undefined {
+    let von: number | undefined
+    for (const x of this.#caka.values()) von = Math.max(von ?? 0, x.prva + this.#casy(x.trieda).najneskor)
+    return von
+  }
+
   /**
    * Uvoľní, čomu čas uplynul. Keď niečo odchádza, vezme so sebou aj ostatné, čo už človek dopísal: dávka má
    * miesto a neskôr by to stálo ďalšiu. Rozpísané ostáva, inak by jeden dokument odišiel dvakrát.

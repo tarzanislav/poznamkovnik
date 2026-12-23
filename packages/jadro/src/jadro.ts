@@ -43,7 +43,9 @@ import { nahodne } from './sifrovanie/primitiva'
 import { Retaz } from './sifrovanie/retaz'
 import { vyrokZablokuj, vyrokZmazPriestor } from './sifrovanie/vyroky'
 import { kluceZachrany, kodNaText, novyKod } from './sifrovanie/zachrana'
+import { KOD } from './siet/ohlasovanie'
 import { trieda } from './siet/planovac'
+import { PrijatePredzvesti } from './siet/predzvesti'
 import { SynchronizaciaPriestoru } from './siet/priestor'
 import { Prijimac } from './siet/prijimac'
 import { Hodnota, odvodene } from './sledovane'
@@ -71,6 +73,7 @@ interface Zlozka {
   readonly stav?: StavRodiny
   readonly clenovia?: ClenoviaRodiny
   readonly cerstvost: Hodnota<Cerstvost>
+  readonly predzvesti: PrijatePredzvesti
 }
 
 export interface VstupJadra {
@@ -128,6 +131,10 @@ export class JadroImpl implements Jadro {
       spinavy: (r, ucely) => {
         const triedy = [...ucely].map((ucel) => trieda(r.druh, ucel))
         this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, triedy.includes('hned') ? 'hned' : triedy.includes('nakup') ? 'nakup' : 'pokojne')
+        this.#prepocitajStav()
+      },
+      neulozene: (r) => {
+        this.#zlozky.get(r.priestor)?.sync.prehodnot()
         this.#prepocitajStav()
       },
     }, v.p.teraz)
@@ -338,6 +345,12 @@ export class JadroImpl implements Jadro {
     await prijimac.skusOdlozene('pisanie')
     await prijimac.skusOdlozene('verzia')
     await prijimac.skusOdlozene('kluc')
+    const predzvesti = new PrijatePredzvesti(this.teraz, (p) => {
+      const mojId = this.#z.ucet.idClena
+      if (p.clen !== mojId) return stav?.retaz.clen(p.clen) === undefined ? undefined : { moje: false }
+      const zariadenie = this.#udaje.zariadenia().find((z) => z.id === p.zariadenie)
+      return { moje: true, ...(zariadenie === undefined || zariadenie.nazov === '' ? {} : { nazov: zariadenie.nazov }) }
+    })
     const sync: SynchronizaciaPriestoru = new SynchronizaciaPriestoru(
       {
         server: this.#v.p.server,
@@ -359,6 +372,8 @@ export class JadroImpl implements Jadro {
           if (stav === undefined && sync.stav === 'synchronizovane') void this.#overZalohu().catch(() => {})
         },
         podozrenie: (dovod) => this.#udalost({ druh: 'podozrivy_server', dovod }),
+        neulozenych: (okruh) => this.spravca.neulozenych(id, okruh),
+        predzvesti: (p) => predzvesti.prijmi(p),
         ulozKluce: (r) => this.#ulozKluce(r),
         zmenaClenstva: (r, nove) => this.#zmenaClenstva(r, nove),
         zariadenia: (z) => void this.#zariadeniaZoServera(z).catch(() => {}),
@@ -371,7 +386,7 @@ export class JadroImpl implements Jadro {
       stav,
     )
     if (vyhodene.length > 0) await sync.kluceZmenene(vyhodene)
-    const zlozka: Zlozka = { priestor, sync, prijimac, cerstvost: new Hodnota<Cerstvost>({ aktualne: false, caka: [], ...(riadok.docitaneK === undefined ? {} : { k: riadok.docitaneK }) }, true), ...(stav === undefined ? {} : { stav }), ...(clenovia === undefined ? {} : { clenovia }) }
+    const zlozka: Zlozka = { priestor, sync, prijimac, predzvesti, cerstvost: new Hodnota<Cerstvost>({ aktualne: false, caka: [], ...(riadok.docitaneK === undefined ? {} : { k: riadok.docitaneK }) }, true), ...(stav === undefined ? {} : { stav }), ...(clenovia === undefined ? {} : { clenovia }) }
     this.#zlozky.set(id, zlozka)
     this.priestory.nastav([...this.#zlozky.values()].map((x) => x.priestor))
     return zlozka
@@ -526,6 +541,7 @@ export class JadroImpl implements Jadro {
 
   /** Priestor zmizne z rozhrania; jeho údaje v zariadení ostanú, kým ich niekto výslovne nezmaže. */
   async #zavriRodinu(z: Zlozka): Promise<void> {
+    z.predzvesti.zatvor()
     await z.sync.vypni()
     this.#zlozky.delete(z.priestor.kontext.id)
     if (this.#rodina === z) this.#rodina = undefined
@@ -951,6 +967,11 @@ export class JadroImpl implements Jadro {
         if (z === undefined) throw new Chyba('nenajdene')
         return z.cerstvost
       },
+      predzvesti: (priestor) => {
+        const z = this.#zlozky.get(priestor)
+        if (z === undefined) throw new Chyba('nenajdene')
+        return z.predzvesti.hodnota
+      },
       dotiahni: async (priestor, najviac = 2000) => {
         const z = this.#zlozky.get(priestor)
         if (z === undefined) throw new Chyba('nenajdene')
@@ -1014,15 +1035,33 @@ export class JadroImpl implements Jadro {
       for (const r of this.spravca.riadky.get(x.priestor.kontext.id)?.values() ?? []) if (r.spinavy || r.overNahrobok || r.hned_caka) caka++
     }
     const naposledy = zlozky.map((x) => x.sync.naposledy).filter((x) => x !== undefined)
+    const plne = zlozky.some((x) => x.sync.plne)
+    const cakaNaKluc = zlozky.some((x) => x.sync.cakaNaKluc)
+    const kod = zlozky.some((x) => ([0, 1] as const).some((o) => this.spravca.neulozenych(x.priestor.kontext.id, o) > 0))
+      ? KOD.plneZariadenie
+      : caka === 0
+        ? undefined
+        : stavy.has('stara_verzia')
+          ? KOD.staraVerzia
+          : plne || stavy.has('chyba')
+            ? KOD.odmietnute
+            : cakaNaKluc
+              ? KOD.cakaNaKluc
+              : stavy.has('pozastavene')
+                ? KOD.plnyServer
+                : zlozky.some((x) => x.sync.pomala)
+                  ? KOD.pomale
+                  : undefined
     return {
+      ...(kod === undefined ? {} : { kod }),
       stav: niktoNeposiela ? 'chyba' : zlozky.length === 0 ? 'offline' : (poradie.find((s) => stavy.has(s)) ?? 'synchronizovane'),
       caka,
       cakajucePrilohy: 0,
       ...(naposledy.length === zlozky.length && naposledy.length > 0 ? { naposledy: Math.min(...naposledy) } : {}),
       nezobrazitelneZmeny: zlozky.some((x) => x.prijimac.odlozenych('verzia') > 0),
-      plne: zlozky.some((x) => x.sync.plne),
+      plne,
       prilohyNaServeri: false,
-      cakaNaKluc: zlozky.some((x) => x.sync.cakaNaKluc),
+      cakaNaKluc,
     }
   }
 
@@ -1041,7 +1080,10 @@ export class JadroImpl implements Jadro {
 
   #prepocitajStav(): void {
     this.#naplanuj('stav', () => {
-      for (const z of this.#zlozky.values()) this.#prepocitajCerstvost(z)
+      for (const z of this.#zlozky.values()) {
+        this.#prepocitajCerstvost(z)
+        z.predzvesti.prepocitaj()
+      }
       const novy = this.#vypocitajStav()
       if (JSON.stringify(novy) !== JSON.stringify(this.#stavSync.nahliadni())) this.#stavSync.nastav(novy)
     })
@@ -1098,7 +1140,10 @@ export class JadroImpl implements Jadro {
     this.odkazy.vypni()
     try {
       await this.#v.parovanie.zrusVsetko()
-      for (const x of this.#zlozky.values()) await x.sync.vypni()
+      for (const x of this.#zlozky.values()) {
+        x.predzvesti.zatvor()
+        await x.sync.vypni()
+      }
       this.#zatvorene = true
       await this.spravca.zatvorVsetko()
     } finally {

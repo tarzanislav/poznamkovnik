@@ -8,7 +8,7 @@
 
 import { bajtyNaText, type Bajty, Citac, dekodujZoznam, kodujZoznam, spoj, textNaBajty, Zapisovac } from './bajty'
 import { ChybaProtokolu, poskodene, velke } from './chyba'
-import { LIMITY } from './konstanty'
+import { DEN, LIMITY } from './konstanty'
 import { aleboNic, anoNie, bajty, cislo, hex, id, jedno, mapaId, nepovinne, objekt, type Pole, u32, vzor, zoznam } from './polia'
 import { DLZKA_KARTY, DLZKA_NONCE_VYZVY, DLZKA_OSVEDCENIA, DLZKA_PODPISU } from './podpisy'
 import type { CisloOkruhu, DruhPriestoruNaSieti, IdHex, RolaClena } from './typy'
@@ -18,23 +18,28 @@ export type Stopa = string
 export const DLZKA_STOPY = 8
 
 /**
- * Čo o svojich neodoslaných zmenách hovorí zariadenie (0008). Kód: 0 bežné čakanie na dávku, 1 pomalé pripojenie,
- * 2 zariadenie sa odpojilo skôr, než odoslalo (dáva ho len server), 3 server je dnes plný, 4 stará verzia aplikácie,
- * 5 v zariadení došlo miesto, 6 čaká na kľúč, 7 server zmeny odmietol. Neznámy kód z novšej aplikácie nie je chyba.
+ * Čo o svojich neodoslaných zmenách hovorí zariadenie (0008). Časy sú trvania, takže nezáležia od jeho hodín.
+ * Kód je príčina, ak ju zariadenie vie: 0 nevie, 1 pomalé pripojenie, 3 server je dnes plný, 5 v zariadení došlo
+ * miesto, 6 čaká na kľúč, 7 server zmeny odmietol. Kód 2 (odpojilo sa skôr, než odoslalo) dáva len server a 4
+ * (stará verzia) sa neposiela, lebo také zariadenie server nepustí. Neznámy kód z novšej aplikácie nie je chyba.
  */
 export interface Caka {
   readonly okruh: CisloOkruhu
-  /** Je medzi zmenami niečo, na čo druhý čaká (zoznam)? O druhu ani obsahu server nevie nič viac. */
-  readonly hned: boolean
+  /** Zoznamy, ktoré čakajú, aby sa výstraha ukázala len pri nich; server ich Id vidí aj na obálkach. */
+  readonly doky: readonly IdHex[]
   readonly pocet: number
-  /** Čas servera v ms, odkedy zmeny čakajú. */
-  readonly od: number
+  /** Ako dlho už zmeny čakajú, v ms. */
+  readonly vek: number
+  /** Za koľko ms majú prísť, ak je všetko v poriadku. Dovtedy sa nikomu nič neukáže. */
+  readonly este: number
   readonly kod: number
 }
-/** Predzvesť iného zariadenia. */
-export interface PredzvestServera extends Caka {
+/** Predzvesť iného zariadenia; `od` a `do` sú v hodinách servera. */
+export interface PredzvestServera extends Omit<Caka, 'vek' | 'este'> {
   readonly zariadenie: IdHex
   readonly clen: IdHex
+  readonly od: number
+  readonly do: number
 }
 
 // ───────────── Klient → server ─────────────
@@ -68,7 +73,13 @@ export interface SpravyKlienta {
     readonly obalky: readonly Uint8Array[]
   }
   /** `od` = kurzor (posledné por, ktoré klient má; 0 = nič), `stopa` riadku `od`, pri `od = 0` `null`. Odpoveď: jedna `zmeny`. */
-  daj: { readonly okruh: CisloOkruhu; readonly od: number; readonly stopa: Stopa | null }
+  daj: {
+    readonly okruh: CisloOkruhu
+    readonly od: number
+    readonly stopa: Stopa | null
+    /** Najviac toľko bajtov v odpovedi (jedna obálka príde vždy); žiada si to zariadenie na veľmi pomalej sieti. */
+    readonly najviac?: number | undefined
+  }
   /** Jeden nový záznam reťaze. Odpoveď: `zaznamy` s tým istým záznamom, dostanú ho všetky spojenia. */
   clenstvo: { readonly n: number; readonly zaznam: Uint8Array }
   /** Záznamy od `n = od` vrátane. Odpoveď: `zaznamy`. */
@@ -206,7 +217,8 @@ export interface SpravyServera {
   pritomni: { readonly moje: number; readonly ini: number }
   /**
    * Všetky predzvesti, ktoré sa zariadenia týkajú, vrátane jeho vlastných po predošlom spojení. Príde po každom
-   * prihlásení, aj prázdna, a pri každej zmene; vždy nahrádza predošlú. Bežné čakanie (kód 0) v nej nie je.
+   * prihlásení, aj prázdna, a pri každej zmene; vždy nahrádza predošlú. Ukázať sa má, až keď je kód aspoň 2 alebo
+   * keď uplynie `do`.
    */
   predzvesti: { readonly zoznam: readonly PredzvestServera[] }
   /** Riadiaca správa bola vykonaná. */
@@ -268,7 +280,7 @@ const typyKlienta = [
   'zablokuj', 'zmaz_prilohu', 'zmaz_priestor', 'caka',
 ] as const satisfies readonly TypSpravyKlienta[]
 
-const caka = { okruh, hned: anoNie, pocet: u32, od: cislo(), kod: cislo(99) }
+const caka = { okruh, doky: zoznam(id, LIMITY.zoznamovVPredzvesti), pocet: u32, kod: cislo(99) }
 
 const KLIENT: Readonly<Record<TypSpravyKlienta, Popis>> = {
   ahoj: popis(1, objekt<SpravyKlienta['ahoj']>({
@@ -281,7 +293,7 @@ const KLIENT: Readonly<Record<TypSpravyKlienta, Popis>> = {
   posli: popis(3, objekt<Hlavicka<SpravyKlienta['posli']>>({
     cislo: u32, okruh, zostava: nepovinne(anoNie), prilohy: nepovinne(mapaId(zoznam(id, LIMITY.prilohNaDokument), LIMITY.obalokVSprave)),
   }), 'obalky'),
-  daj: popis(4, objekt<SpravyKlienta['daj']>({ okruh, od: cislo(), stopa: aleboNic(stopa) })),
+  daj: popis(4, objekt<SpravyKlienta['daj']>({ okruh, od: cislo(), stopa: aleboNic(stopa), najviac: nepovinne(u32) })),
   clenstvo: popis(5, objekt<Hlavicka<SpravyKlienta['clenstvo']>>({ n: u32 }), 'zaznam'),
   daj_clenstvo: popis(6, objekt<SpravyKlienta['daj_clenstvo']>({ od: u32 })),
   epocha: popis(7, objekt<Hlavicka<SpravyKlienta['epocha']>>({ okruh, nova: u32, n: u32 }), 'baliky'),
@@ -290,7 +302,7 @@ const KLIENT: Readonly<Record<TypSpravyKlienta, Popis>> = {
   zablokuj: popis(10, objekt<Hlavicka<SpravyKlienta['zablokuj']>>({}), 'vyrok'),
   zmaz_prilohu: popis(11, objekt<SpravyKlienta['zmaz_prilohu']>({ id })),
   zmaz_priestor: popis(12, objekt<Hlavicka<SpravyKlienta['zmaz_priestor']>>({}), 'vyrok'),
-  caka: popis(13, objekt<Caka>(caka)),
+  caka: popis(13, objekt<Caka>({ ...caka, vek: cislo(), este: cislo(DEN) })),
 }
 
 const vysledok: Pole<VysledokObalky> = (() => {
@@ -339,7 +351,7 @@ const SERVER: Readonly<Record<TypSpravyServera, Popis>> = {
   nove_zariadenie: popis(73, objekt<SpravyServera['nove_zariadenie']>({ zariadenie: id })),
   pritomni: popis(75, objekt<SpravyServera['pritomni']>({ moje: u32, ini: u32 })),
   predzvesti: popis(76, objekt<SpravyServera['predzvesti']>({
-    zoznam: zoznam(objekt<PredzvestServera>({ ...caka, zariadenie: id, clen: id }), LIMITY.predzvesti),
+    zoznam: zoznam(objekt<PredzvestServera>({ ...caka, od: cislo(), do: cislo(), zariadenie: id, clen: id }), LIMITY.predzvesti),
   })),
   hotovo: popis(74, objekt<SpravyServera['hotovo']>({ na: jedno('odovzdaj_okruh', 'zablokuj') })),
   chyba: popis(127, objekt<SpravyServera['chyba']>({
