@@ -170,6 +170,8 @@ export class PriestorNaServeri {
   /** Vráti kód chyby, alebo nič. */
   #budiky(m: Extract<SpravaKlienta, { typ: 'budiky' }>): 'bez_prava' | 'plny' | 'nespravne' | 'preplnene' | undefined {
     if (this.druh !== 'sukromny' || !this.s.dorucuje) return 'bez_prava'
+    const odmietnute = this.s.odmietniBudiky?.(m)
+    if (odmietnute !== undefined) return odmietnute
     if (this.zapisovBudikov >= BUDIKY.zapisovZaDen) return 'preplnene'
     const po = new Map(this.budiky)
     let i = 0
@@ -181,7 +183,10 @@ export class PriestorNaServeri {
       const odtlacok = naHex(sha256(textNaBajty(z.adresa)).subarray(0, 8))
       const mam = po.get(z.zariadenie)
       const ten = mam?.odtlacok === odtlacok ? mam : undefined
-      if (!this.zariadenia.has(z.zariadenie) || this.zablokovane.has(z.zariadenie) || ten?.zruseny === true) return 'bez_prava'
+      if (!this.zariadenia.has(z.zariadenie) || this.zablokovane.has(z.zariadenie) || ten?.zruseny === true) {
+        i += z.nove.length
+        continue
+      }
       const zoznam = [...(ten?.zoznam ?? []).filter((b) => z.ostavaju.includes(b.id)), ...z.nove.map((n) => ({ ...n, balik: m.upozornenia[i++]! }))]
       if (new Set(zoznam.map((b) => b.id)).size !== zoznam.length || zoznam.some((b) => b.kedy < this.s.teraz() - 3_600_000 || b.kedy > this.s.teraz() + BUDIKY.dopredu + 3_600_000)) return 'nespravne'
       const dni = zoznam.map((b) => Math.floor(b.kedy / 86_400_000))
@@ -444,6 +449,7 @@ export class PriestorNaServeri {
         if (naHex(v.identitaPk) !== naHex(p.identitaPk!) || !overPodpis(v.identitaPk, v.text, v.podpis)) return chyba('bez_prava')
         this.zablokovane.set(v.zariadenie, Uint8Array.from(m.vyrok))
         this.posli(p, { typ: 'hotovo', na: 'zablokuj' })
+        if (this.budiky.delete(v.zariadenie)) this.ohlasBudiky()
         for (const x of [...this.spojenia]) {
           if (x.zariadenie !== v.zariadenie) continue
           this.posli(x, { typ: 'chyba', kod: 'zablokovane', vyrok: m.vyrok })
@@ -590,6 +596,8 @@ export class ServerVPamati {
   oneskorenie = 5
   /** Server doručuje upozornenia (0009 B6); inak sa správa ako starší. */
   dorucuje = false
+  /** Prečo server správu s budíkmi odmietne; bez neho platia bežné pravidlá. */
+  odmietniBudiky: ((m: Extract<SpravaKlienta, { typ: 'budiky' }>) => 'bez_prava' | 'plny' | 'nespravne' | undefined) | undefined
   /** Čo server odovzdal službám prehliadačov. */
   readonly dorucene: { readonly adresa: string; readonly kluc: Uint8Array; readonly kedy: number; readonly listok: string; readonly balik: Uint8Array }[] = []
   /** Odbery, ktoré služba už nepozná. */
