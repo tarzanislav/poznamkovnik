@@ -8,7 +8,7 @@
   let { teraz }: { teraz: 'recepty' | 'jedalnicek' } = $props()
 </script>
 
-<div>
+<div class="casti"><div>
   <Segment
     popis={rtxt().recepty}
     hodnota={teraz}
@@ -18,14 +18,14 @@
       { id: 'jedalnicek', text: rtxt().jedalnicek, ikona: 'kalendar' },
     ]}
   />
-</div>
+</div></div>
 
 <style>
-  div {
+  .casti {
     margin-bottom: var(--m-3);
   }
   @media (min-width: 900px) {
-    div {
+    .casti > div {
       max-width: 26rem;
     }
   }

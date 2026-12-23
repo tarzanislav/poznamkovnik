@@ -15,10 +15,12 @@ function kmene(nazov: string): readonly string[] {
   const podstatne = hlavne.filter((x) => !PRIDAVNE.test(x))
   return (podstatne.length > 0 ? podstatne : hlavne).map(normalizuj)
 }
-/** „múky“ a „múku“ majú spoločné „muk“, „vajcia“ a „vajciami“ „vajc“. */
-const zaciatok = (slovo: string): string => slovo.slice(0, slovo.length < 6 ? Math.max(3, slovo.length - 1) : slovo.length - 2)
+/** Slovo bez pádovej koncovky: „múky“ aj „múku“ je „muk“, „vajcia“ aj „vajciami“ „vajc“. */
+const kmen = (slovo: string): string => slovo.replace(/(?<=\p{L}{2})[aeiouyаеёиоуыэюяй]{1,2}$/u, '')
+/** Za kmeňom smie byť len koncovka, inak by „mäsa“ našlo „masti“ a „maslo“. */
+const KONCOVKA = /^(?:[aeiouyаеёиоуыэюя]\p{L}{0,3}|s|n)?$/u
 
 export function surovinyKroku<T extends { readonly nazov: string }>(text: string, suroviny: readonly T[]): readonly T[] {
   const slova = normalizuj(text).split(/[^\p{L}]+/u)
-  return suroviny.filter((s) => kmene(s.nazov).some((k) => slova.some((x) => x.startsWith(zaciatok(k)) && x.length <= k.length + 3)))
+  return suroviny.filter((s) => kmene(s.nazov).some((k) => slova.some((x) => x.startsWith(kmen(k)) && KONCOVKA.test(x.slice(kmen(k).length)))))
 }

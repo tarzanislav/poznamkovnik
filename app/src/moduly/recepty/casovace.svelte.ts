@@ -19,6 +19,8 @@ export interface Casovac {
   readonly co: string
   readonly recept: string
   readonly krok: number
+  /** Text, z ktorého sa spustil: „15 minút“. */
+  readonly cas: string
   readonly koniec: number
 }
 
@@ -52,6 +54,8 @@ export const casovace = {
     return bezia
   },
   ostava: (c: Casovac): number => c.koniec - teraz,
+  /** Beží už časovač z tohto miesta receptu? */
+  bezi: (recept: string, krok: number, cas: string): Casovac | undefined => bezia.find((c) => c.recept === recept && c.krok === krok && c.cas === cas),
 }
 
 function uloz(nove: readonly Casovac[]): void {
@@ -65,7 +69,9 @@ function uloz(nove: readonly Casovac[]): void {
   bez()
 }
 
+/** Druhé ťuknutie na ten istý čas nespustí druhý časovač. */
 export function spusti(c: Omit<Casovac, 'id' | 'koniec'>, sekund: number): void {
+  if (casovace.bezi(c.recept, c.krok, c.cas)) return
   try {
     zvuk ??= new AudioContext()
     void zvuk.resume()

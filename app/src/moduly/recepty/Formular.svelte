@@ -7,7 +7,7 @@
   import { spat, vymen } from '../../lib/cesta.svelte'
   import { rastie } from '../../lib/rastie'
   import { strazRozpisane } from '../../lib/rozpisane'
-  import { oznam, oznamSoSpat } from '../../lib/toasty.svelte'
+  import { oznam, oznamSoSpat, zavriToast } from '../../lib/toasty.svelte'
   import { normalizuj } from '../../lib/text'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -90,6 +90,7 @@
   /** Uloží a pri úprave ponúkne vrátenie. */
   async function ukonci(): Promise<string | undefined> {
     odisiel = true
+    if (oRozdeleni !== undefined) zavriToast(oRozdeleni)
     if ((await skus(() => uloz().then(() => true))) === undefined) return undefined
     if (zmenene && pred) {
       const { recepty } = jadro().priestor(pred.priestor)!
@@ -106,6 +107,7 @@
     else odisiel = false
   }
 
+  let oRozdeleni: number | undefined
   function rozdel(text: string) {
     const r = rozdelText(text)
     vklada = false
@@ -114,7 +116,7 @@
     postup = r.kroky.join('\n\n')
     if (r.porcie) porcie = r.porcie
     if (r.odkaz) odkaz = r.odkaz
-    oznam(rtxt().zapis.rozdelene, { ms: 6000 })
+    oRozdeleni = oznam(rtxt().zapis.rozdelene, { ms: 6000 })
   }
   /** Celý recept vložený do ktoréhokoľvek poľa prázdneho formulára sa rozdelí sám. */
   function vlozene(e: ClipboardEvent) {
@@ -132,7 +134,7 @@
     <button class="tl hlavne" onclick={hotovo}>{txt().spolocne.hotovo}</button>
   </header>
   <form data-uklada-sa onsubmit={(e) => e.preventDefault()} onpaste={vlozene}>
-    {#if !recept && prazdny}<button type="button" class="tl vlozit" onclick={() => (vklada = true)}><Ikona meno="sprava" velkost={22} />{rtxt().zapis.vlozit}</button>{/if}
+    {#if !recept && prazdny}<button type="button" class="tl vlozit" onclick={() => (vklada = true)}><Ikona meno="poznamky" velkost={22} />{rtxt().zapis.vlozit}</button>{/if}
     <label><span class="popis-pola">{txt().spolocne.nazov}</span><input class="pole nazov" bind:this={pole} bind:value={nazov} maxlength="120" autocomplete="off" enterkeyhint="next" /></label>
     <div>
       <span class="popis-pola">{rtxt().zapis.porcie}</span>

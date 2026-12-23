@@ -31,13 +31,14 @@
   let zoznam = $state(false)
   let nadpis: HTMLElement
   let obsah: HTMLElement
+  let cele: HTMLElement
 
   function chodNa(n: number) {
     if (n < 0 || n > spolu) return
     if (n === spolu) return skonci()
     zmenVarenie(recept.id, { krok: n })
     void tick().then(() => {
-      obsah.scrollTop = 0
+      obsah.scrollTop = cele.scrollTop = 0
       zameraj(nadpis)
     })
   }
@@ -65,7 +66,7 @@
 
 <svelte:window onkeydown={klaves} />
 
-<div class="varenie">
+<div class="obal"><div class="varenie" bind:this={cele}>
   <header>
     <div class="kde">
       <p class="male">{recept.nazov}</p>
@@ -94,7 +95,7 @@
       <button class="tl hlavne" onclick={() => chodNa(krok + 1)}>{krok + 1 === spolu ? rtxt().varenie.koniec : rtxt().varenie.dalej}<Ikona meno={krok + 1 === spolu ? 'fajka' : 'dalej'} /></button>
     </div>
   </footer>
-</div>
+</div></div>
 
 {#if zoznam}
   <Okno nadpis="{rtxt().zapis.suroviny}, {rtxt().porcie(porcie)}" zavri={() => (zoznam = false)}>
@@ -103,11 +104,15 @@
 {/if}
 
 <style>
+  .obal {
+    container: varenie / size;
+    flex: 1;
+    min-height: 0;
+  }
   .varenie {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    min-height: 0;
+    height: 100%;
   }
   header {
     display: flex;
@@ -169,12 +174,10 @@
     overflow-wrap: anywhere;
   }
   footer {
+    --pod-casovacmi: 0px;
     display: grid;
     gap: 10px;
-    /* Časovače nesmú z nízkej obrazovky vytlačiť text kroku. */
-    max-height: 60%;
     padding: 10px calc(12px + var(--vpravo)) calc(12px + var(--dole)) calc(12px + var(--vlavo));
-    overflow-y: auto;
   }
   footer .male {
     color: var(--text-2);
@@ -189,6 +192,35 @@
     padding: 8px 10px;
     font-size: min(var(--p-4), 6vw);
     font-weight: 640;
+  }
+  /* Na nízkej obrazovke a pri veľkom písme by časovače text kroku vytlačili; posúva sa potom všetko a tlačidlá ostanú dole. */
+  @container varenie (max-height: 32rem) {
+    .varenie {
+      overflow-y: auto;
+    }
+    header,
+    .pas,
+    .text,
+    footer {
+      flex: none;
+    }
+    .text {
+      flex: 1 0 auto;
+      overflow: visible;
+    }
+    footer {
+      display: contents;
+    }
+    footer > :global(:not(.kroky)) {
+      margin: 10px 12px 0;
+    }
+    .kroky {
+      position: sticky;
+      bottom: 0;
+      margin-top: 10px;
+      padding: 8px calc(12px + var(--vpravo)) calc(8px + var(--dole)) calc(12px + var(--vlavo));
+      background: var(--stol);
+    }
   }
   .v-okne {
     --okraj: 40px;

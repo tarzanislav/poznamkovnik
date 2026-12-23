@@ -94,7 +94,9 @@ export function scitajSuroviny(recepty: readonly VarenyRecept[], jazyk: Jazyk, n
     const poznamka = [...v.kuchynske].map(([jednotka, n]) => textMiery({ mnozstvo: naText(Math.ceil(n * 2 - 1e-6) / 2), jednotka: jednotka as JednotkaReceptu }, nazvy, kod)).join(' + ')
     if (v.miery.size === 0) return [{ kluc, nazov: v.nazov, z: {}, ...(poznamka ? { poznamka } : {}) }]
     // „200 g“ a „2 kusy“ tej istej veci sa sčítať nedajú; sú to dva riadky, ako keď ich niekto napíše rukou.
-    return [...v.miery].map(([miera, zReceptov], i) => {
+    return [...v.miery].map(([miera, presneZ], i) => {
+      // Zaokrúhľuje sa pre každý recept zvlášť, aby súčet vždy sedel s tým, čo poslali; kusy až spolu, lebo dve polky sú jeden.
+      const zReceptov = miera === 'ks' ? presneZ : new Map([...presneZ].map(([id, n]) => [id, n > 100 ? Math.ceil(n / 10 - 1e-6) * 10 : Math.ceil(n - 1e-6)]))
       const presne = [...zReceptov.values()].reduce((a, b) => a + b, 0)
       const velke = miera !== 'ks' && presne >= 1000
       const jednotka = ({ g: 'kg', ml: 'l', ks: 'ks' } as const)[miera]
@@ -125,6 +127,8 @@ export interface PlanVeci {
   readonly polozka?: Polozka
 }
 
+/** Koľko pre recepty treba teraz, v základnej jednotke. */
+const potreba = (vec: VecNaNakup): number => Object.values(vec.z).reduce((n, x) => n + cislo(x), 0) * (zakladna(vec.jednotka)?.[1] ?? 1)
 /** Koľko z veci na zozname poslali tieto isté recepty minule, v základnej jednotke. */
 const minule = (p: Polozka, vec: VecNaNakup): number => Object.keys(vec.z).reduce((n, id) => n + cislo(p.z_receptov?.[id]) * (zakladna(p.jednotka)?.[1] ?? 1), 0)
 const rovnakaMiera = (p: Pick<Polozka, 'mnozstvo' | 'jednotka'>, vec: VecNaNakup): boolean => p.mnozstvo === undefined || vec.mnozstvo === undefined || zakladna(p.jednotka)?.[0] === zakladna(vec.jednotka)?.[0]
@@ -135,7 +139,7 @@ export function planReceptov(naZozname: readonly Polozka[], veci: readonly VecNa
     const rovnake = naZozname.filter((p) => normalizuj(p.nazov) === normalizuj(vec.nazov) && rovnakaMiera(p, vec))
     const caka = rovnake.find((p) => !p.odskrtnute)
     if (caka) {
-      const treba = vec.mnozstvo !== undefined && (caka.mnozstvo === undefined || Math.abs(vZakladnej(vec) - minule(caka, vec)) > 0.5)
+      const treba = vec.mnozstvo !== undefined && (caka.mnozstvo === undefined || Math.abs(potreba(vec) - minule(caka, vec)) > 0.01)
       return { vec, stav: treba ? 'zmena' : 'uz_je', polozka: caka }
     }
     const kupena = rovnake.reduce<Polozka | undefined>((n, p) => ((p.odskrtnute_kedy ?? 0) >= (n?.odskrtnute_kedy ?? 0) ? p : n), undefined)
@@ -158,10 +162,10 @@ export function dopln(p: Polozka, vec: VecNaNakup): ZmenaPolozky {
   const jednotka = p.mnozstvo === undefined ? vec.jednotka : p.jednotka
   const nasobok = zakladna(jednotka)?.[1] ?? 1
   const nasobokVeci = zakladna(vec.jednotka)?.[1] ?? 1
-  const spolu = Math.max(vZakladnej(p) - minule(p, vec), 0) + vZakladnej(vec)
+  const spolu = Math.max(vZakladnej(p) - minule(p, vec), 0) + potreba(vec)
   const ostatne = Object.entries(p.mnozstvo === undefined ? {} : (p.z_receptov ?? {})).filter(([id]) => !(id in vec.z))
   return {
-    mnozstvo: naText(spolu / nasobok),
+    mnozstvo: naText(zakladna(jednotka)?.[0] === 'ks' ? Math.ceil(spolu - 1e-6) : spolu / nasobok),
     jednotka: jednotka ?? null,
     z_receptov: Object.fromEntries([...ostatne, ...Object.entries(vec.z).map(([id, n]) => [id, naText((cislo(n) * nasobokVeci) / nasobok)] as const)]),
   }

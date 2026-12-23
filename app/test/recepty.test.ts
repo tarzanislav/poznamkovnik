@@ -298,6 +298,7 @@ describe('suroviny do nákupu', () => {
       'Múka | 500 g', 'Mlieko | 750 ml', 'Vajcia | 5', 'Olej | 3 lyžice + 1 lyžička', 'Soľ',
     ])
     expect(strucne(spocitaj(recept('a', '600 g múky', 2)))).toEqual(['Múka | 1.2 kg'])
+    expect(strucne(spocitaj(recept('a', '800 g ryže\n1 l vody\n30 g masla\n3 vajcia', 7 / 6)))).toEqual(['Ryža | 940 g', 'Voda | 1.17 l', 'Maslo | 35 g', 'Vajcia | 4'])
     expect(strucne(spocitaj(recept('a', '1/2 cibule\n2 - 3 papriky\n200 g cibule')))).toEqual(['Cibuľa | 1', 'Cibuľa | 200 g', 'Paprika | 3'])
     expect(strucne(spocitaj(recept('a', 'soľ, čierne korenie, rasca')))).toEqual(['Soľ', 'Čierne korenie', 'Rasca'])
   })
@@ -316,6 +317,8 @@ describe('suroviny do nákupu', () => {
     let z = posli([naZozname({ nazov: 'Múka', mnozstvo: '1', jednotka: 'kg' })], a)
     expect(strucne(z)).toEqual(['Múka | 1.2 kg', 'Vajcia | 2', 'Soľ'])
     expect(planReceptov(z, spocitaj(a), TERAZ).map((p) => p.stav)).toEqual(['uz_je', 'uz_je', 'uz_je'])
+    const siedmi = { ...a, krat: 7 / 6 }
+    expect(planReceptov(posli([], siedmi), spocitaj(siedmi), TERAZ).every((p) => p.stav === 'uz_je')).toBe(true)
     z = posli(z, recept('b', '300 g múky'))
     expect(strucne(z)[0]).toBe('Múka | 1.5 kg')
     z = posli(z, { ...a, krat: 2 })
@@ -365,6 +368,8 @@ describe('úprava receptu', () => {
     expect(mena('Múku zmiešaj s práškom do pečiva.')).toEqual(['hladkej múky', 'prášku do pečiva'])
     expect(mena('Pridaj vajcia a rozpustené maslo.')).toEqual(['vajcia', 'masla'])
     expect(mena('Vymiešaj hladké cesto.')).toEqual([])
+    const gulas = rozoberSuroviny('800 g hovädzieho mäsa\n3 cibule\n3 lyžice masti')
+    expect(surovinyKroku('Cibuľu nakrájaj a na masti ju restuj.', gulas).map((x) => x.nazov)).toEqual(['cibule', 'masti'])
   })
 })
 

@@ -31,6 +31,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 6px;
+    margin-bottom: var(--pod-casovacmi, var(--m-3));
   }
   li {
     display: flex;

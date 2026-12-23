@@ -17,22 +17,24 @@
   const prepni = (id: string) => zmenVarenie(recept.id, { odskrtnute: odskrtnute.includes(id) ? odskrtnute.filter((x) => x !== id) : [...odskrtnute, id] })
 </script>
 
-{#each casti as c, i (i)}
-  {#if c.nadpis}<h3>{c.nadpis}</h3>{/if}
-  <ul aria-label={c.nadpis}>
-    {#each c.suroviny as s (s.id)}
-      {@const miera = textMiery(s, rtxt().jednotky, txt().kod)}
-      {@const hotovo = odskrtnute.includes(s.id)}
-      <li>
-        <button role="checkbox" aria-checked={hotovo} class:hotovo onclick={() => prepni(s.id)}>
-          <Stvorcek zaskrtnuty={hotovo} />
-          <span class="miera cisla">{miera}</span>
-          <span class="co">{s.nazov}{#if s.poznamka}<span class="poznamka">, {s.poznamka}</span>{/if}</span>
-        </button>
-      </li>
-    {/each}
-  </ul>
-{/each}
+<div class="vsetky">
+  {#each casti as c, i (i)}
+    {#if c.nadpis}<h3>{c.nadpis}</h3>{/if}
+    <ul aria-label={c.nadpis}>
+      {#each c.suroviny as s (s.id)}
+        {@const miera = textMiery(s, rtxt().jednotky, txt().kod)}
+        {@const hotovo = odskrtnute.includes(s.id)}
+        <li>
+          <button role="checkbox" aria-checked={hotovo} class:hotovo onclick={() => prepni(s.id)}>
+            <Stvorcek zaskrtnuty={hotovo} />
+            <span class="miera cisla">{miera}</span>
+            <span class="co">{s.nazov}{#if s.poznamka}<span class="poznamka">, {s.poznamka}</span>{/if}</span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+  {/each}
+</div>
 
 <style>
   h3 {
@@ -78,8 +80,33 @@
   .hotovo .miera {
     font-weight: 500;
   }
+  /* Názvy pod sebou, nech je množstvo akokoľvek dlhé. */
+  @supports (grid-template-columns: subgrid) {
+    .vsetky {
+      display: grid;
+      grid-template-columns: var(--okraj) fit-content(46%) minmax(0, 1fr);
+      column-gap: 10px;
+    }
+    h3 {
+      grid-column: 1 / -1;
+    }
+    ul,
+    li,
+    button {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+    }
+  }
   /* Pri veľkom písme na úzkom telefóne ide názov pod množstvo. */
   @container suroviny (max-width: 17rem) {
+    .vsetky {
+      display: block;
+    }
+    ul,
+    li {
+      display: block;
+    }
     button {
       grid-template-columns: var(--okraj) minmax(0, 1fr);
     }
