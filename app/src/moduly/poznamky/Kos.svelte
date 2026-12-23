@@ -55,7 +55,7 @@
   .kos {
     flex: 1;
     min-height: 0;
-    padding: calc(var(--hore) + 10px) 16px var(--m-6);
+    padding: calc(var(--hore) + 10px) calc(16px + var(--vpravo)) var(--m-6) calc(16px + var(--vlavo));
     overflow-y: auto;
   }
   header {

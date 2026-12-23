@@ -4,6 +4,7 @@
   import type { NovaPolozka, Polozka } from '@poznamkovnik/jadro'
   import { jadro } from '../../lib/app.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
+  import { rastie } from '../../lib/rastie'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { navrhy, rozober, rozpisane, type CasteVeci } from './logika'
@@ -64,7 +65,7 @@
   {#if ukazNavrhy}
     <div class="navrhy" role="group" aria-label={txt().nakupy.navrhy}>
       {#each ponuka as n (n)}
-        <button type="button" onpointerdown={(e) => e.preventDefault()} onclick={() => pouzi(n)}><Ikona meno="plus" velkost={16} />{n}</button>
+        <button type="button" onpointerdown={(e) => e.preventDefault()} onmousedown={(e) => e.preventDefault()} onclick={() => pouzi(n)}><Ikona meno="plus" velkost={16} />{n}</button>
       {/each}
     </div>
   {/if}
@@ -73,6 +74,7 @@
       rows="1"
       bind:this={pole}
       bind:value={text}
+      use:rastie={text}
       placeholder={txt().nakupy.priklad}
       aria-label={txt().nakupy.pridat}
       enterkeyhint="done"

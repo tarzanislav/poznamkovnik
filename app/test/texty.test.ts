@@ -62,6 +62,7 @@ describe('preklady', () => {
       [t.pripojenie.ukazSpolocne, [t.moduly.rodina, t.rodina.pridatSpolocne]],
       [t.rodina.pridatSpolocneText, [t.start.uzMam, t.pripojenie.spolocne]],
       [t.poznamky.prazdneText, [t.zapis.tlacidlo]],
+      [t.nastavenia.naPlochuPrazdna, [t.rodina.kodNadpis, t.start.uzMam, t.pripojenie.kod]],
     ]
     for (const [veta, mena] of dvojice) for (const m of mena) expect(veta).toContain(m)
   })

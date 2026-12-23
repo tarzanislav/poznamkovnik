@@ -14,6 +14,7 @@
   }: { nadpis: string; zavri: () => void; children: Snippet; siroke?: boolean } = $props()
 
   let okno: HTMLDialogElement
+  let zacaloVedla = false
   const id = $props.id()
 
   $effect(() => {
@@ -34,7 +35,11 @@
     e.preventDefault()
     zavri()
   }}
-  onpointerdown={(e) => e.target === okno && zavri()}
+  onpointerdown={(e) => (zacaloVedla = e.target === okno)}
+  onclick={(e) => {
+    // Zavrieť až po celom ťuknutí. Keby okno zmizlo už pri dotyku, ťuknutie by na telefóne dostalo to, čo je pod ním.
+    if (zacaloVedla && e.target === okno) zavri()
+  }}
 >
   <div class="vnutro">
     <header>
@@ -93,7 +98,7 @@
     dialog.siroke {
       width: 100%;
       max-height: min(92dvh, var(--vyska, 92dvh));
-      margin: auto 0 0;
+      margin: auto 0 var(--klavesnica, 0px);
       border-radius: var(--r-okno) var(--r-okno) 0 0;
     }
     .telo {

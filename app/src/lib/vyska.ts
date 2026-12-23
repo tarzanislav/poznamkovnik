@@ -2,7 +2,7 @@
 
 /**
  * iPhone pri otvorenej klávesnici nezmenší stránku, len ju odsunie. Skutočnú viditeľnú výšku
- * dávame do --vyska, aby pole na písanie a lišta ostali nad klávesnicou.
+ * dávame do --vyska a výšku klávesnice do --klavesnica, aby pole na písanie, lišta, okná a oznamy ostali nad ňou.
  */
 export function sledujVysku(): void {
   const okno = window.visualViewport
@@ -13,6 +13,7 @@ export function sledujVysku(): void {
     if (okno.scale > 1.05) return
     const klavesnica = window.innerHeight - okno.height > 140
     koren.style.setProperty('--vyska', `${Math.round(okno.height)}px`)
+    koren.style.setProperty('--klavesnica', klavesnica ? `${Math.round(window.innerHeight - okno.height)}px` : '0px')
     koren.toggleAttribute('data-klavesnica', klavesnica)
     if (klavesnica) window.scrollTo(0, 0)
   }
