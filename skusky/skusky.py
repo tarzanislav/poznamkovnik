@@ -2807,6 +2807,15 @@ def skuska_z(s: Skuska) -> None:
     s.over(tyzden.index("Dnes") < tyzden.index("Zavolať Eve") < tyzden.index("Zajtra") < tyzden.index("Upiecť koláč") and "Kontrola kotla" not in tyzden, "agenda je po dňoch a siaha sedem dní")
     s.over("Ostávajú 2 veci" in text("Nákupy") and "fikus raz za týždeň" in text("Pripnuté poznámky"), "nákup s počtom a pripnutá poznámka")
     z.fot(str(s.priecinok / "z-telefon.png"))
+    z.chod("nastavenia")
+    z.s.get_by_role("radio", name="5:00 PM").check(force=True)
+    z.chod("prehlad")
+    cakaj(lambda: "8:00 PM" in text("Najbližších 7 dní") and "dnes 4:01 PM" in text("Zmeškané a po termíne"), "čas v zvolenom zápise", 5)
+    z.chod("nastavenia")
+    z.s.get_by_role("radio", name="17:00").check(force=True)
+    z.chod("prehlad")
+    cakaj(lambda: "20:00" in text("Najbližších 7 dní"), "čas naspäť", 5)
+    s.ok("hodiny sú napísané tak, ako si ich človek zvolil v Nastaveniach")
 
     # Odškrtnutie priamo tu.
     z.odskrtni("Mlieko")
