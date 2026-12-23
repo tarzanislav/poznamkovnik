@@ -91,6 +91,7 @@ describe('súhrn pred schválením', () => {
     ]) {
       const s = (await suhrnZmien(zisti, { koren })).join('\n')
       expect(s).toContain('**Pozor, neviem povedať')
+      expect(s).toContain('- Verzia 0.2.0')
       expect(s).not.toMatch(NEMENI)
     }
   })

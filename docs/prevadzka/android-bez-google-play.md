@@ -94,10 +94,13 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 ## 5. Ako sa APK aktualizuje sama
 
 1. Aplikácia si stiahne `verzia.json` z posledného vydania na GitHube, po spustení a potom raz za 6 hodín, aj keď ostáva otvorená.
-2. Ak je tam vyššia verzia, cez Wi-Fi (pripojenie bez merania) stiahne APK potichu. Cez mobilné dáta nestiahne nič, len ponúkne stiahnutie a povie veľkosť.
+2. Ak je tam vyššia verzia, cez Wi-Fi (pripojenie bez merania) stiahne APK potichu. Cez mobilné dáta nestiahne nič, len ponúkne stiahnutie a povie veľkosť. Po ťuknutí na „Stiahnuť“ sa aplikácia dá ďalej používať, priebeh vidno a dá sa zrušiť.
+   - Prerušené sťahovanie pokračuje tam, kde skončilo. Najprv sa overí, či je v telefóne dosť miesta (dvojnásobok APK, kópiu si pri inštalácii robí aj systém).
+   - Po výpadku alebo pri plnom mieste skúša potichu znova po 15 minútach, 1, 4 a potom vždy po 24 hodinách. Súbor so zlým odtlačkom alebo podpisom potichu nesťahuje druhý raz, kým sa `verzia.json` nezmení.
 3. Overí SHA-256 z `verzia.json`, názov balíka, vyššie číslo verzie a zhodu podpisu s nainštalovanou aplikáciou. Čo nesedí, sa zahodí a neponúkne.
 4. Ponuku ukáže, keď človek nič nerobí, a tú istú verziu najskôr znova po troch dňoch. V „O aplikácii“ sa dá skontrolovať kedykoľvek.
-5. Po ťuknutí ju odovzdá systému. **Potvrdenie vždy ukáže Android.** Prvýkrát požiada aj o povolenie, aby Poznámkovník smel inštalovať aplikácie.
+5. Po ťuknutí uloží rozpísané a odovzdá ju systému. Obrazovka je zmrazená len na túto chvíľu; na povolenie ani na odpoveď v okne systému nečaká. **Potvrdenie vždy ukáže Android.** Prvýkrát požiada aj o povolenie, aby Poznámkovník smel inštalovať aplikácie.
+6. Keď človek z okna systému odíde, beží stará verzia ďalej, ponuka sa vráti a ďalšie ťuknutie okno otvorí znova. Keď sa sťahovanie skončí, kým človek píše alebo je inde, okno sa samo neotvorí, len sa ponúkne.
 
 - Potrebné povolenia: `REQUEST_INSTALL_PACKAGES` a `ACCESS_NETWORK_STATE` (rozozná Wi-Fi od mobilných dát; systém ho človeku neukazuje). Android sám odmietne aktualizáciu s iným podpisom; naša kontrola to povie skôr a zrozumiteľne.
 - **Aktualizácia bez potvrdenia** je od Androidu 12 možná, ak aplikácia aktualizuje samu seba, má povolenie `UPDATE_PACKAGES_WITHOUT_USER_ACTION` a dostatočne nový `targetSdk` (na Androide 16 aspoň 34, na Androide 17 aspoň 35) ([dokumentácia](https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams)). **Nepoužívame ju:** podľa zadania sa nič neinštaluje bez súhlasu a ubudne jedno povolenie.

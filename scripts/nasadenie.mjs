@@ -126,9 +126,11 @@ const obycajne = (text) => text.replace(/[\\`*_{}[\]<>#|~]/g, '\\$&')
 export async function suhrnZmien(zisti, { koren = '.', prostredie, mimo, repo } = {}) {
   const coStym = `Čo s tým: [„Keď súhrn varuje“](${repo ?? ''}/blob/main/docs/prevadzka/vydanie.md#keď-súhrn-varuje).`
   if (prostredie && prostredie.can_admins_bypass === undefined) console.log('::notice::GitHub neprezradil, či správca smie schválenie obísť. Skontrolujte to v nastavení prostredia (návod, časť B, krok 6).')
+  const popisy = (rozsah) => git(koren, 'log', '--no-merges', '--format=%s', '-n', '31', rozsah).split('\n').filter(Boolean).map((z) => `- ${obycajne(z)}`)
   const neviem = (preco) => {
     console.log(`::warning::Nedá sa povedať, či sa zmenil spôsob nasadenia: ${preco}`)
-    return ['', `**Pozor, neviem povedať, či sa zmenil spôsob kontroly alebo nasadenia.** ${preco} Berte to, akoby sa zmenil. Pri úplne prvom vydaní je to v poriadku. ${coStym}`]
+    return ['', `**Pozor, neviem povedať, či sa zmenil spôsob kontroly alebo nasadenia.** ${preco} Berte to, akoby sa zmenil. Pri úplne prvom vydaní je to v poriadku. ${coStym}`,
+      '', 'Posledné zmeny vo vetve (nemusia byť všetky, ktoré sa nasadia):', '', ...popisy('HEAD').slice(0, 30)]
   }
   let vonku
   try {
@@ -143,7 +145,7 @@ export async function suhrnZmien(zisti, { koren = '.', prostredie, mimo, repo } 
   try {
     if (!/^[0-9a-f]{40}$/.test(vonku.commit)) throw new Error('zlý commit')
     sposob = zmenySposobu(koren, vonku.commit).filter((c) => !mimo?.test(c))
-    zmeny = git(koren, 'log', '--no-merges', '--format=%s', '-n', '31', `${vonku.commit}..HEAD`).split('\n').filter(Boolean)
+    zmeny = popisy(`${vonku.commit}..HEAD`)
     verzia = JSON.parse(git(koren, 'show', `${vonku.commit}:package.json`)).version
   } catch {
     return neviem(`Stav, ktorý je teraz vonku (${obycajne(String(vonku.commit).slice(0, 12))}), v repozitári chýba.`)
@@ -154,7 +156,7 @@ export async function suhrnZmien(zisti, { koren = '.', prostredie, mimo, repo } 
     '', ...(sposob.length
       ? [`**Pozor, ${odkedy} sa zmenil aj spôsob kontroly, zostavenia alebo nasadenia:**`, '', ...vypisSkupin(sposob), '', `[Presné znenie zmien](${repo ?? ''}/compare/${vonku.commit}...${git(koren, 'rev-parse', 'HEAD')}). ${coStym}`]
       : [`Spôsob kontroly, zostavenia a nasadenia sa ${odkedy} nemení.`]),
-    '', 'Zmeny:', '', ...zmeny.slice(0, 30).map((z) => `- ${obycajne(z)}`), ...(zmeny.length > 30 ? ['- a ďalšie, spolu ich je viac než 30'] : []),
+    '', 'Zmeny:', '', ...zmeny.slice(0, 30), ...(zmeny.length > 30 ? ['- a ďalšie, spolu ich je viac než 30'] : []),
   ]
 }
 
