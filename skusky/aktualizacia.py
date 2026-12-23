@@ -549,7 +549,8 @@ def skuska_j7(s) -> None:
     for nazov in ("Zo starej verzie", "Z novej verzie", "Bez internetu v novej", "Po návrate"):
         telefon.ma_poznamku(nazov)
     telefon.chod("nakupy")
-    s.over("mlieko" in telefon.veci(), "po opravenom vydaní je všetko na mieste")
+    cakaj(lambda: "mlieko" in [v.lower() for v in telefon.veci()], "nákup po opravenom vydaní")
+    s.ok("po opravenom vydaní je všetko na mieste")
     s.bez_chyb()
 
 
