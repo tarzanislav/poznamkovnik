@@ -28,7 +28,7 @@ registerHooks({
 })
 const { spustiSkusobnyServer } = await import('../server/test/skusobny.ts')
 
-// Iný základ portov (SKUSKY_PORT) dovolí dvom pomocníkom skúšať naraz.
+// Iný prvý port dovolí skúšať vedľa bežiacej skúšobne (skusky/webkit.py).
 const WEB = Number(process.env.SKUSKY_PORT ?? 4873)
 const [SYNC, OVLADANIE] = [WEB + 1, WEB + 2]
 let priecinok = process.argv[2]

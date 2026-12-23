@@ -18,10 +18,9 @@ from pathlib import Path
 
 from playwright.sync_api import Browser, BrowserContext, Page, Playwright, expect
 
-PORT = int(os.environ.get("SKUSKY_PORT", "4873"))
-WEB = f"http://localhost:{PORT}"
-SYNC = f"http://localhost:{PORT + 1}"
-OVLADANIE = f"http://localhost:{PORT + 2}"
+# Tri porty za sebou, tie isté ako v sluzby.mjs. Iný prvý port dovolí dve skúšobne naraz.
+PORT = int(os.environ.get("SKUSKY_PORT", 4873))
+WEB, SYNC, OVLADANIE = (f"http://localhost:{PORT + i}" for i in range(3))
 KOREN = Path(__file__).resolve().parent.parent
 CHROME = "/usr/bin/google-chrome"
 

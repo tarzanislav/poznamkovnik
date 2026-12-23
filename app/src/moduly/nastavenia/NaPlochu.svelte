@@ -7,7 +7,14 @@
   import Kroky from './Kroky.svelte'
 
   let { zavri }: { zavri: () => void } = $props()
-  const kroky = $derived(platforma.instalacia() === 'navod_iphone' ? txt().nastavenia.naPlochuIphone : txt().nastavenia.naPlochuAndroid)
+  const iphone = platforma.instalacia() === 'navod_iphone'
+  const kroky = $derived(iphone ? txt().nastavenia.naPlochuIphone : txt().nastavenia.naPlochuAndroid)
 </script>
 
-<Okno nadpis={txt().nastavenia.naPlochu} {zavri}><Kroky {kroky} /></Okno>
+<Okno nadpis={txt().nastavenia.naPlochu} {zavri}><Kroky {kroky} />{#if iphone}<p>{txt().nastavenia.naPlochuPrazdna}</p>{/if}</Okno>
+
+<style>
+  p {
+    margin-top: var(--m-4);
+  }
+</style>

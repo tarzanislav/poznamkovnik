@@ -7,6 +7,8 @@
 import type { Platforma, Uschova } from '@poznamkovnik/jadro'
 
 export type VysledokUkonu = 'hotovo' | 'zrusene' | 'nejde'
+/** `treba_tuknut`: systém okno otvorí, len ak oň človek požiada novým ťuknutím. */
+export type VysledokUlozenia = VysledokUkonu | 'treba_tuknut'
 
 /** Ako sa dá aplikácia pridať na plochu. */
 export type Instalacia =
@@ -48,7 +50,7 @@ export interface ObalPlatformy {
   readonly vieZdielat: boolean
   zdielaj(co: { readonly nazov: string; readonly text: string }): Promise<VysledokUkonu>
   /** Uloží súbor tam, kde ho človek nájde (Stiahnuté, výber priečinka, okno zdieľania). */
-  ulozSubor(nazov: string, obsah: Blob): Promise<VysledokUkonu>
+  ulozSubor(nazov: string, obsah: Blob): Promise<VysledokUlozenia>
   /** Vytlačí to, čo je práve určené na tlač (`@media print`). */
   vytlac(): Promise<VysledokUkonu>
   skopiruj(text: string): Promise<VysledokUkonu>

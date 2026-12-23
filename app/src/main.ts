@@ -20,6 +20,8 @@ spustiPokoj()
 const smiePrevziat = async () =>
   smieSamocinne(sessionStorage, Date.now()) && !(await coRobiaIneOkna()) && zapisSamocinne(sessionStorage, Date.now())
 
+// Safari na iPhone ukáže stlačenie tlačidla (:active), len ak stránka počúva dotyk.
+document.addEventListener('touchstart', () => {}, { passive: true })
 // Najprv texty zvoleného jazyka, potom prvé vykreslenie, aby obrazovka nepreblikla v inom jazyku.
 void Promise.all([
   spustiVzhlad(),

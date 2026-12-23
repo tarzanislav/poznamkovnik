@@ -12,6 +12,7 @@
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
+  import { rastie } from '../../lib/rastie'
   import Ikona from '../../prvky/Ikona.svelte'
   import type { MenoIkony } from '../../prvky/ikony'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
@@ -65,7 +66,6 @@
   let oknoStitkov = $state(false)
   let fotkaNaZmazanie = $state<string>()
   let vyberFotky: HTMLInputElement
-  let poleNazvu = $state<HTMLTextAreaElement>()
 
   const cakajuce = sleduj(() => otvorena?.cakajuceZmeny)
   // Editor je najväčšia časť aplikácie, preto sa sťahuje až pri prvej poznámke.
@@ -248,8 +248,8 @@
           class="nazov"
           rows="1"
           data-uklada-sa
-          bind:this={poleNazvu}
           bind:value={nazov}
+          use:rastie={nazov}
           placeholder={txt().editor.nazov}
           aria-label={txt().editor.nazov}
           readonly={lenCitanie}
@@ -303,6 +303,7 @@
             aria-pressed={n.zapnute}
             disabled={n.vypnute}
             onpointerdown={(e) => e.preventDefault()}
+            onmousedown={(e) => e.preventDefault()}
             onclick={() => editor?.pouzi(n.id)}><Ikona meno={n.ikona} /></button
           >
         {/each}
@@ -375,6 +376,7 @@
   .papier {
     flex: 1;
     min-height: 0;
+    padding: 0 var(--vpravo) 0 var(--vlavo);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -459,7 +461,7 @@
   .nastroje {
     display: flex;
     gap: 2px;
-    padding: 4px 8px calc(4px + var(--dole));
+    padding: 4px calc(8px + var(--vpravo)) calc(4px + var(--dole)) calc(8px + var(--vlavo));
     overflow-x: auto;
     border-top: 1px solid var(--linka);
     scrollbar-width: none;
@@ -482,6 +484,9 @@
     }
     .dozadu {
       display: none;
+    }
+    .papier {
+      padding: 0;
     }
     .horna {
       padding: 6px 10px 6px calc(var(--okraj) + 2px);
