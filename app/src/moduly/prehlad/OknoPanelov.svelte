@@ -5,12 +5,15 @@
   import { KRAJINY } from '@poznamkovnik/jadro'
   import { jadro, skus } from '../../lib/app.svelte'
   import { sledujListu } from '../../lib/lista.svelte'
+  import { sleduj } from '../../lib/sleduj.svelte'
   import { start } from '../../lib/start.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
   import { KLUC_KRAJINY } from './logika'
+  import OknoObce from './OknoObce.svelte'
+  import { KLUC_OBCE, KLUC_PREDPOVEDE, type Obec } from './pocasie'
   import { sledujRozlozenie } from './rozlozenie.svelte'
   import { htxt } from './texty.svelte'
   import { sledujKrajinu } from './zdroje.svelte'
@@ -22,8 +25,10 @@
   const krajina = sledujKrajinu()
   const t = $derived(htxt().uprava)
   const id = $props.id()
-  /** Panel vypnutého modulu by sa neukázal ani zapnutý. */
-  const mozne = $derived(rozlozenie.panely.filter((p) => p.modul === undefined || lista.zapnuty(p.modul)))
+  const obec = sleduj(() => jadro().nastavenia.zariadenie<Obec | null>(KLUC_OBCE, null))
+  let vybera = $state(false)
+  /** Panel vypnutého modulu by sa neukázal ani zapnutý; počasie má namiesto prepínača výber obce. */
+  const mozne = $derived(rozlozenie.panely.filter((p) => (p.modul === undefined || lista.zapnuty(p.modul)) && (p.id !== 'pocasie' || obec.hodnota)))
   const zapnute = $derived(mozne.filter((p) => rozlozenie.zapnuty(p.id)))
 
   /** Vymení panel so susedom, ktorého človek vidí; vypnuté medzi nimi sa preskočia. */
@@ -31,6 +36,9 @@
     const [a, b] = [zapnute[i]!.id, zapnute[i + o]!.id]
     rozlozenie.zorad(rozlozenie.panely.map(({ id }) => (id === a ? b : id === b ? a : id)))
   }
+
+  /** Obec ani predpoveď po vypnutí v zariadení neostanú. */
+  const vypniPocasie = () => void skus(() => Promise.all([KLUC_OBCE, KLUC_PREDPOVEDE].map((k) => jadro().nastavenia.nastavZariadenie(k, null))))
 </script>
 
 <Okno nadpis={txt().nastavenia.lista.prehlad} {zavri}>
@@ -47,9 +55,14 @@
     {/each}
   </ol>
   <h3>{t.ukazat}</h3>
-  {#each mozne as p (p.id)}
+  {#each mozne.filter((p) => p.id !== 'pocasie') as p (p.id)}
     <Prepinac nazov={p.nazov(htxt())} zapnute={rozlozenie.zapnuty(p.id)} zmena={(ano) => rozlozenie.zapni(p.id, ano)} />
   {/each}
+  <h3>{htxt().panely.pocasie}{#if obec.hodnota}: {obec.hodnota.nazov}{/if}</h3>
+  <div class="tlacidla">
+    <button class="tl" onclick={() => (vybera = true)}><Ikona meno="polojasno" velkost={22} />{obec.hodnota ? htxt().pocasie.zmenit : htxt().pocasie.zapnut}</button>
+    {#if obec.hodnota}<button class="tl tiche" onclick={vypniPocasie}>{htxt().pocasie.vypnut}</button>{/if}
+  </div>
   <label class="popis-pola krajina" for="{id}-krajina">{t.krajina}</label>
   <select class="pole" id="{id}-krajina" value={krajina.krajina ?? ''} onchange={(e) => void skus(() => jadro().nastavenia.nastavZariadenie(KLUC_KRAJINY, e.currentTarget.value))}>
     {#each KRAJINY as k (k)}<option value={k}>{htxt().krajiny[k]}</option>{/each}
@@ -59,6 +72,8 @@
   <div class="start"><Prepinac nazov={t.start} popis={t.startPopis} zapnute={start.prehladom} zmena={(ano) => start.nastav(ano)} /></div>
   <button class="tl hlavne siroke" onclick={zavri}>{txt().spolocne.hotovo}</button>
 </Okno>
+
+{#if vybera}<OknoObce zavri={() => (vybera = false)} />{/if}
 
 <style>
   h3 {
@@ -79,6 +94,12 @@
     max-width: 100%;
     font-size: min(var(--p-3), 9vw);
     font-weight: 550;
+  }
+  .tlacidla {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
   }
   .krajina,
   .start,

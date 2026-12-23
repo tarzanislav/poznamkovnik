@@ -15,6 +15,7 @@ export const sk = {
 
   panely: {
     dnes: 'Dnes',
+    pocasie: 'Počasie',
     po_termine: 'Zmeškané a po termíne',
     moje: 'Pre mňa',
     agenda: 'Najbližších 7 dní',
@@ -44,6 +45,26 @@ export const sk = {
     krajinaPopis: 'Meniny máme pre Slovensko a Česko. Pri Nemecku sú len dni voľna, ktoré platia v celej krajine.',
   },
   krajiny: { SK: 'Slovensko', CZ: 'Česko', DE: 'Nemecko', AT: 'Rakúsko' } satisfies Record<Krajina, string>,
+
+  pocasie: {
+    zapnut: 'Zapnúť počasie',
+    /** Pred zapnutím; hovorí presne to, čo služba uvidí. */
+    sukromie: 'Predpoveď dáva služba Open-Meteo. Uvidí, ktorú obec si zvolíš, a adresu tvojho internetového pripojenia. Nič iné jej aplikácia nepošle.',
+    obec: 'Názov obce',
+    hladat: 'Hľadať',
+    nic: 'Takú obec sme nenašli. Skontroluj názov.',
+    nejde: 'Teraz sa to nedá zistiť. Skontroluj internet a skús to znova.',
+    zmenit: 'Zmeniť obec',
+    vypnut: 'Vypnúť počasie',
+    teraz: 'teraz',
+    zrazky: (percent: number) => `zrážky ${percent} %`,
+    stiahnute: (kedy: string) => `Predpoveď: ${kedy}`,
+    caka: 'Predpoveď ešte nie je stiahnutá. Potrebuje internet.',
+    zdroj: 'Počasie: Open-Meteo.com',
+    druhy: {
+      jasno: 'jasno', polojasno: 'polojasno', zamracene: 'zamračené', hmla: 'hmla', mrholenie: 'mrholenie', dazd: 'dážď', sneh: 'sneženie', prehanky: 'prehánky', burka: 'búrka',
+    },
+  },
 
   sviatky: {
     novy_rok: 'Nový rok',

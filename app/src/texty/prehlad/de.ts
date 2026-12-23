@@ -12,6 +12,7 @@ export const de: TextyPrehladu = {
 
   panely: {
     dnes: 'Heute',
+    pocasie: 'Wetter',
     po_termine: 'Verpasst und überfällig',
     moje: 'Für mich',
     agenda: 'Die nächsten 7 Tage',
@@ -41,6 +42,25 @@ export const de: TextyPrehladu = {
     krajinaPopis: 'Namenstage haben wir für die Slowakei und Tschechien. Bei Deutschland sind nur die freien Tage dabei, die im ganzen Land gelten.',
   },
   krajiny: { SK: 'Slowakei', CZ: 'Tschechien', DE: 'Deutschland', AT: 'Österreich' },
+
+  pocasie: {
+    zapnut: 'Wetter einschalten',
+    sukromie: 'Die Vorhersage kommt vom Dienst Open-Meteo. Er sieht, welchen Ort du wählst, und die Adresse deiner Internetverbindung. Sonst schickt ihm die App nichts.',
+    obec: 'Name des Ortes',
+    hladat: 'Suchen',
+    nic: 'Diesen Ort haben wir nicht gefunden. Prüf den Namen.',
+    nejde: 'Das lässt sich gerade nicht feststellen. Prüf das Internet und versuch es noch einmal.',
+    zmenit: 'Ort ändern',
+    vypnut: 'Wetter ausschalten',
+    teraz: 'jetzt',
+    zrazky: (percent) => `Niederschlag ${percent} %`,
+    stiahnute: (kedy) => `Vorhersage: ${kedy}`,
+    caka: 'Die Vorhersage ist noch nicht geladen. Sie braucht Internet.',
+    zdroj: 'Wetter: Open-Meteo.com',
+    druhy: {
+      jasno: 'klar', polojasno: 'heiter', zamracene: 'bedeckt', hmla: 'Nebel', mrholenie: 'Nieselregen', dazd: 'Regen', sneh: 'Schnee', prehanky: 'Schauer', burka: 'Gewitter',
+    },
+  },
 
   sviatky: {
     novy_rok: 'Neujahr',

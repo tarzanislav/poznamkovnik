@@ -8,9 +8,10 @@ import type { TextyPrehladu } from '../../texty/prehlad/sk'
 import Agenda from './Agenda.svelte'
 import Dnes from './Dnes.svelte'
 import Nakupy from './Nakupy.svelte'
+import Pocasie from './Pocasie.svelte'
 import Pripnute from './Pripnute.svelte'
 import Ulohy from './Ulohy.svelte'
-import { sledujNakupy, sledujPripnute, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
+import { sledujNakupy, sledujPocasie, sledujPripnute, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
 
 export interface Panel<T extends ZdrojPanelu = ZdrojPanelu> {
   /** Ukladá sa v nastaveniach zariadenia, po vydaní sa nemení. */
@@ -37,6 +38,8 @@ export const PANELY: readonly Panel[] = [
     }),
     Obsah: Dnes,
   }),
+  // Zapína sa výberom obce, dovtedy je prázdny a v poradí sa neukazuje (OknoPanelov.svelte).
+  panel({ id: 'pocasie', nazov: (t) => t.panely.pocasie, sleduj: sledujPocasie, Obsah: Pocasie }),
   panel({ id: 'po_termine', nazov: (t) => t.panely.po_termine, modul: 'pripomienky', sleduj: (s) => ulohy(s, () => s.rozdelene.poTermine), Obsah: Ulohy }),
   panel({ id: 'moje', nazov: (t) => t.panely.moje, modul: 'pripomienky', sleduj: (s) => ulohy(s, () => s.rozdelene.moje), Obsah: Ulohy }),
   panel({

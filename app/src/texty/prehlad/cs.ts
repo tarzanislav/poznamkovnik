@@ -12,6 +12,7 @@ export const cs: TextyPrehladu = {
 
   panely: {
     dnes: 'Dnes',
+    pocasie: 'Počasí',
     po_termine: 'Zmeškané a po termínu',
     moje: 'Pro mě',
     agenda: 'Nejbližších 7 dní',
@@ -41,6 +42,25 @@ export const cs: TextyPrehladu = {
     krajinaPopis: 'Jmeniny máme pro Slovensko a Česko. U Německa jsou jen dny volna, které platí v celé zemi.',
   },
   krajiny: { SK: 'Slovensko', CZ: 'Česko', DE: 'Německo', AT: 'Rakousko' },
+
+  pocasie: {
+    zapnut: 'Zapnout počasí',
+    sukromie: 'Předpověď dává služba Open-Meteo. Uvidí, kterou obec si zvolíš, a adresu tvého internetového připojení. Nic jiného jí aplikace nepošle.',
+    obec: 'Název obce',
+    hladat: 'Hledat',
+    nic: 'Takovou obec jsme nenašli. Zkontroluj název.',
+    nejde: 'Teď se to nedá zjistit. Zkontroluj internet a zkus to znovu.',
+    zmenit: 'Změnit obec',
+    vypnut: 'Vypnout počasí',
+    teraz: 'teď',
+    zrazky: (percent) => `srážky ${percent} %`,
+    stiahnute: (kedy) => `Předpověď: ${kedy}`,
+    caka: 'Předpověď ještě není stažená. Potřebuje internet.',
+    zdroj: 'Počasí: Open-Meteo.com',
+    druhy: {
+      jasno: 'jasno', polojasno: 'polojasno', zamracene: 'zataženo', hmla: 'mlha', mrholenie: 'mrholení', dazd: 'déšť', sneh: 'sněžení', prehanky: 'přeháňky', burka: 'bouřka',
+    },
+  },
 
   sviatky: {
     novy_rok: 'Nový rok',

@@ -9,6 +9,12 @@ import { poSieti, prekroceneStropy, velkosti } from './velkost.ts'
 
 const tu = import.meta.dirname
 
+/**
+ * Jediná cudzia služba: predpoveď počasia. Ozve sa jej len zariadenie toho, kto si počasie zapol a vybral obec
+ * (docs/rozhodnutia/0010-prehlad.md). Rovnaké dve adresy má aj Android v src-tauri/tauri.conf.json.
+ */
+export const POCASIE = 'https://api.open-meteo.com https://geocoding-api.open-meteo.com'
+
 /** Adresa synchronizácie sa v kóde nepíše, číta sa z adresy.json (0004). */
 export function politika(sync: string): string {
   const wss = sync.replace(/^http/, 'ws')
@@ -20,7 +26,7 @@ export function politika(sync: string): string {
     "font-src 'self'",
     "img-src 'self' blob: data:",
     "media-src 'self' blob:",
-    `connect-src 'self' ${sync} ${wss}`,
+    `connect-src 'self' ${sync} ${wss} ${POCASIE}`,
     "manifest-src 'self'",
     "worker-src 'self'",
     "base-uri 'none'",
@@ -121,13 +127,16 @@ export function pytajHned(html: string): string {
 
 /**
  * Čo spolu patrí do jedného súboru: založenie účtu (čaká sa naň po prvom ťuknutí), zvyšok jadra s kódom Loro, obrazovka
- * poznámok a všetko ostatné, čo treba na prvú obrazovku. Bez zoskupenia sa pri každom otvorení číta trinásť súborov a na
+ * poznámok, Prehľad a všetko ostatné, čo treba na prvú obrazovku. Bez zoskupenia sa pri každom otvorení číta trinásť súborov a na
  * slabom telefóne každý stojí čas. Že sa do prvej obrazovky nedostalo jadro, stráži strop veľkosti.
  */
 export const SKUPINY = [
   { name: 'ucet', test: /\/node_modules\/@noble\/|\/jadro\/src\/(sifrovanie\/(primitiva|kluce|karta|zachrana)|ucet\/(zariadenie|klucenka)|dokumenty\/hodnoty)\.ts$/ },
   { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!spojenie)[\w-]+)\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy)\.ts$/ },
   { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|prvky\/VyberFarby|lib\/(rastie|postupne\.svelte))\.(svelte|ts)(\?|$)/ },
+  // Prehľad je u nových ľudí prvá obrazovka; riadky pripomienok potrebuje o chvíľu aj pruh s upozornením.
+  { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)\.ts$/ },
+  { name: 'prehlad', test: /\/app\/src\/moduly\/prehlad\/(?!OknoPanelov|OknoObce|nacitaj)|\/obsah\/meniny\/|\/jadro\/src\/sviatky\.ts$/ },
 ].map((s) => ({ ...s, priority: 1, includeDependenciesRecursively: false })).concat({ name: 'prva', tags: ['$initial'] } as never)
 
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */

@@ -8,6 +8,7 @@ import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
 import { vzhlad } from '../../lib/vzhlad.svelte'
 import { spojDvojnikov, zoradZoznamy } from '../nakupy/veci'
 import { sledujCas, sledujClenov, sledujUlohy } from '../pripomienky/zdroje.svelte'
+import { KLUC_OBCE, KLUC_PREDPOVEDE, type Obec, type Predpoved } from './pocasie'
 import { DNI_AGENDY, dniAgendy, KLUC_KRAJINY, krajinaPodla, rozdelUlohy } from './logika'
 
 /** Čo o svojom obsahu povie každý panel. */
@@ -61,6 +62,27 @@ export function sledujSpolocne(zapnuty: (panel: string) => boolean, sPripomienka
   }
 }
 export type Spolocne = ReturnType<typeof sledujSpolocne>
+
+/** Zvolená obec a posledná stiahnutá predpoveď; bez obce je počasie vypnuté. */
+export function sledujPocasie() {
+  const obec = sleduj(() => jadro().nastavenia.zariadenie<Obec | null>(KLUC_OBCE, null))
+  const predpoved = sleduj(() => jadro().nastavenia.zariadenie<Predpoved | null>(KLUC_PREDPOVEDE, null))
+  return {
+    get obec() {
+      return obec.hodnota ?? undefined
+    },
+    get predpoved() {
+      return predpoved.hodnota ?? undefined
+    },
+    get nacitane() {
+      return obec.nacitane && predpoved.nacitane
+    },
+    get prazdny() {
+      return !obec.hodnota
+    },
+    svoje: false,
+  }
+}
 
 /** Nákupné zoznamy, na ktorých ešte niečo je, a veci z prvého z nich. */
 export function sledujNakupy() {

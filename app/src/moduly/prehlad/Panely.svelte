@@ -2,7 +2,7 @@
 <!-- Panely v stĺpcoch: telefón jeden, tablet dva, počítač tri. Kým nie sú načítané všetky, vidno len „Dnes“; ostatné sa
      ukážu naraz pod ním, aby pod prstom nič neposkočilo. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { type Snippet, untrack } from 'svelte'
   import { sledujListu } from '../../lib/lista.svelte'
   import { doStlpcov } from './logika'
   import type { Panel } from './panely'
@@ -10,7 +10,7 @@
   import Zaciatok from './Zaciatok.svelte'
   import { sledujSpolocne } from './zdroje.svelte'
 
-  let { panely }: { panely: readonly Panel[] } = $props()
+  let { panely, children }: { panely: readonly Panel[]; /** Pod panelmi; ukáže sa až s nimi. */ children: Snippet } = $props()
 
   const lista = sledujListu()
   const spolocne = untrack(() => sledujSpolocne((id) => panely.some((p) => p.id === id), lista.zapnuty('pripomienky')))
@@ -39,6 +39,7 @@
     </div>
   {/each}
 </div>
+{#if ukazane}{@render children()}{/if}
 
 <style>
   .stlpce {
