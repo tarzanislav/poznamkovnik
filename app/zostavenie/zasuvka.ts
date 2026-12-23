@@ -84,6 +84,7 @@ export function chybajuceLicencie(moduly: Iterable<string>): string[] {
 export function licencie(): string {
   const casti = [
     'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/',
+    readFileSync(join(korenRepozitara, 'obsah/meniny/LICENSE'), 'utf8').trim(),
     `Kometa (niektoré ovládacie prvky a spôsob skladania farieb)\n\n${LICENCIA_KOMETA}`,
   ]
   for (const meno of BALIKY) {
