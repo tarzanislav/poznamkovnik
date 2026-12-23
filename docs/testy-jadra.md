@@ -57,7 +57,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | S4 | A zmaže položku, B ju súčasne odškrtne. | Položka neexistuje; `vrat()` na A ju vráti aj s odškrtnutím. | | hotovy |
 | S5 | Súbežný presun tej istej položky na dve miesta; súbežný presun dvoch rôznych. | Rovnaké poradie, nič dvakrát, nič nechýba. | | hotovy |
 | S6 | **Dlho offline:** B urobí 3 000 zmien v 40 dokumentoch, A 200 zmien offline. | Rovnaký `stav`, zmeny A sú na B. | | hotovy |
-| S7 | **Dve verzie:** predošlá vydaná verzia jadra a aktuálna. Aktuálna pridá neznáme pole, kolekciu a hodnotu výčtu; stará zmení iné pole. | Neznáme ostalo nezmenené; stará verzia nespadla. (Prvé vydanie test preskočí s výpisom.) | | caka |
+| S7 | **Dve verzie:** predošlá vydaná verzia jadra a aktuálna. Aktuálna pridá neznáme pole, kolekciu a hodnotu výčtu; stará zmení iné pole. | Neznáme ostalo nezmenené; stará verzia nespadla. Skúša sa nad vzorkou dát každej vydanej verzie (`packages/jadro/test/zlate`): zariadenia, server, export aj záchranný kód; premenované pole alebo obchod test zhodí. | | caka |
 | S8 | Dokument s vyšším `meta.citatel_min`. | Čítanie funguje, zápis → `len_na_citanie`. | | hotovy |
 | S9 | Obálka s neznámou `verzia` alebo `druh`. | Je v `odlozene` s dôvodom `verzia`, kurzor posunutý, `nezobrazitelneZmeny = true`. Po „aktualizácii“ (jadro, ktoré ju pozná) sa použije. | B7 | hotovy |
 | S10 | **Opakovanie:** spojenie spadne pred `prijate` v 30 náhodných bodoch. | Správny `stav`; duplicitný riadok je povolený. | | hotovy |
@@ -187,6 +187,22 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | V20 | **Obnova rezervy náhrobkov:** plný priestor s minutou rezervou; náhrobok, zrušenie existujúceho a neexistujúceho náhrobku; to isté o deň. | V ten deň prejde len zrušenie existujúceho; na druhý deň stovky náhrobkov, nie neobmedzene. | kontrola kódu, 5 | hotovy |
 | V21 | **Naposledy videné:** zariadenie sa pripája osem dní po sebe; iné je pripojené desať dní bez prestávky. | Jediný zápis za týždeň, pri dlhom spojení aj na jeho konci; kto je pripojený, má vo `vitaj` čas presný. | | hotovy |
 | V22 | **Udržiavaný počet živých účtov a strop miesta:** založenie, zápis, zmazanie; pokazené číslo v bráne; `VELKOST_MAX_MB` pod a nad obsadeným miestom. | Počet sedí bez prechodu tabuľky, pokazený sa na druhý deň opraví; nový účet sa odmietne, len kým je plno. | | hotovy |
+
+## A – Aktualizácia
+
+Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs/prevadzka/vydanie.md`). Celok v skutočnom prehliadači skúšajú `skusky/skusky.py` (j až j9) a `skusky/webkit.py verzia`.
+
+| # | Test | Prejde, keď | Nález | Stav |
+| --- | --- | --- | --- | --- |
+| A1 | Preruš prechod úložiska pred každým jeho úkonom, chybou aj zrušením. | Úložisko je do posledného bajtu rovnaké ako predtým a stará verzia v ňom ukáže všetko. | – | hotovy |
+| A2 | Úspešný prechod. | Všetky staré riadky ostali, pribudlo len nové. | – | hotovy |
+| A3 | Vydaný krok schémy proti jej opisu. | Zhodujú sa; zmena kroku test zhodí. | – | hotovy |
+| A4 | Stará verzia nad úložiskom, ktoré používala novšia: vyššia schéma, nový obchod, neznáme polia, iný výťah. | Otvorí sa, dá sa v ňom písať a synchronizovať, neznáme ostane; nová verzia potom vidí aj zmeny starej. | – | hotovy |
+| A5 | Úložisko, ktoré stará verzia nevie čítať. | Chyba `novsie_ulozisko`, úložisko nezmenené. | – | hotovy |
+| A6 | „Zmazať všetko“ v starej verzii nad novším úložiskom. | Neostane nič, ani v obchodoch novšej verzie. | – | hotovy |
+| A7 | Plné miesto pri prechode, potom nový pokus. | Najprv chyba bez zmeny, potom úplný prechod. | – | hotovy |
+| A8 | Kód aktualizácie. | Nikde nevolá mazanie úložiska ani úschovy. | – | hotovy |
+| A9 | Dnešný server nad tabuľkami, ktoré rozšírila novšia verzia. | Prijíma, posiela, mení rodinu aj blokuje zariadenie. | – | hotovy |
 
 ## O – Odkazy autorovi (0005)
 

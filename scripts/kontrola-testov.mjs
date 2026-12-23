@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export function stavyTestov(dokument) {
   const von = new Map()
   for (const r of dokument.split('\n')) {
-    const cislo = /^\| ([KSUPRVO]\d+) \|/.exec(r)?.[1]
+    const cislo = /^\| ([AKSUPRVO]\d+) \|/.exec(r)?.[1]
     if (!cislo) continue
     const stav = /\| (\S*) \|\s*$/.exec(r)?.[1]
     if (stav !== 'caka' && stav !== 'hotovy') throw new Error(`${cislo}: neznámy stav „${stav}“`)
@@ -30,7 +30,7 @@ export function porovnajStavy(vysledky, teraz, zaklad) {
 
   const presli = new Set()
   for (const t of testy) {
-    const m = /^([KSUPRVO]\d+)(?=\s)( \(server\))?/.exec(t.nazov)
+    const m = /^([AKSUPRVO]\d+)(?=\s)( \(server\))?/.exec(t.nazov)
     // Test len serverovej časti na stav `hotovy` nestačí.
     if (m && !m[2] && t.stav === 'passed') presli.add(m[1])
   }

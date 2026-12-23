@@ -76,15 +76,31 @@ async function pripoj() {
       .then((ok) => ({ ok }), (e) => ({ kod: e?.code ?? String(e) }))`)
   return { vyhodnot, volaj, konzola, zavri: () => ws.close() }
 }
-/** Ťukne na tlačidlo v okne systému. */
+const okno = () => shell('dumpsys window').match(/mCurrentFocus=.*/)?.[0] ?? ''
+/** Pomalý emulátor vie ukázať „Aplikácia neodpovedá“ pri cudzej aplikácii (plocha); jej okno by zachytilo naše ťuknutia. */
+function zavriCudzie() {
+  const cudzia = okno().match(/Application Not Responding: ([\w.]+)/)?.[1]
+  if (!cudzia || cudzia === ID) return
+  console.log(`            neodpovedá ${cudzia}, zatváram ju`)
+  shell(`am force-stop ${cudzia}`)
+}
+
+/**
+ * Ťukne na tlačidlo v okne systému. Popis obrazovky sa pred každým čítaním zmaže: keď ho uiautomator
+ * nestihne vytvoriť (obrazovka sa hýbe), ostal by popis predošlého okna a ťuklo by sa do prázdna.
+ */
+let bezPopisu = 0
 async function tukni(texty) {
   await skusaj(async () => {
-    shell('uiautomator dump /data/local/tmp/okno.xml')
-    const uzol = shell('cat /data/local/tmp/okno.xml').match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
+    zavriCudzie()
+    shell('rm -f /data/local/tmp/okno.xml; uiautomator dump /data/local/tmp/okno.xml')
+    const popis = shell('cat /data/local/tmp/okno.xml 2>/dev/null || true')
+    if (!popis.includes('<hierarchy')) bezPopisu++
+    const uzol = popis.match(new RegExp(`text="(?:${texty})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
     if (!uzol) throw new Error(`v okne systému nie je ${texty}`)
     const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
     shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
-  }, 20)
+  }, 40)
 }
 const spusti = (...navyse) => adb('shell', 'am', 'start', '-W', '-n', OKNO, ...navyse)
 
@@ -138,8 +154,7 @@ over(JSON.stringify((await s.volaj('plugin:obal|aktualizacia_zisti')).ok) === '{
 
 // ── tlačidlo späť ──
 // Čerstvo spustený emulátor vie ukázať cez aplikáciu vlastné okno („Systém neodpovedá“); čakáme na svoje.
-const okno = () => shell('dumpsys window').match(/mCurrentFocus=.*/)?.[0] ?? ''
-const naseOkno = () => skusaj(async () => { if (!okno().includes(ID)) throw new Error(`navrchu je ${okno()}`) }, 60)
+const naseOkno = () => skusaj(async () => { zavriCudzie(); if (!okno().includes(ID)) throw new Error(`navrchu je ${okno()}`) }, 60)
 await naseOkno()
 // WebView preskakuje kroky histórie, ktoré vznikli bez dotyku človeka; vyhodnot() preto dotyk hlási.
 await s.vyhodnot(`(history.pushState({ skuska: 1 }, ''), true)`)
@@ -158,8 +173,12 @@ await pockaj(500)
 await naseOkno()
 const [sirka, vyska] = shell('wm size').match(/(\d+)x(\d+)/).slice(1).map(Number)
 shell(`input tap ${sirka >> 1} ${Math.round(vyska * 0.3)}`)
-await pockaj(4000)
-const po = await s.vyhodnot(`({ vyska: innerHeight, pole: document.activeElement.id })`)
+// Na pomalom stroji klávesnica vychádza aj niekoľko sekúnd; čaká sa na výsledok, nie na čas.
+let po
+await skusaj(async () => {
+  po = await s.vyhodnot(`({ vyska: innerHeight, pole: document.activeElement.id })`)
+  if (po.vyska >= pred - 100) throw new Error('klávesnica ešte nie je celá')
+}, 20).catch(() => {})
 const klavesnica = shell('dumpsys input_method').match(/mInputShown=\w+/)?.[0]
 over(po.vyska < pred - 100, `stránka sa zmenší nad klávesnicu (${pred} → ${po.vyska}, ${po.pole}, ${klavesnica})`)
 snimka('1b-klavesnica')
@@ -265,23 +284,60 @@ s = await pripoj()
 await s.volaj('plugin:obal|aktualizacia_zisti')
 over((await s.volaj('plugin:obal|aktualizacia_stiahni')).ok?.povolenie === true, 'povolenie je udelené')
 
+// Poznámka zapísaná tak, ako ju píše človek: tlačidlo Zapísať, text, do poznámok.
+const POZNAMKA = 'Poznámka zo staršej verzie'
+over(await maUcet(), 'účet je pred aktualizáciou otvorený')
+await s.vyhodnot(`(async () => {
+  const pockaj = async (co) => { for (let i = 0; i < 50; i++) { const v = co(); if (v) return v; await new Promise((h) => setTimeout(h, 200)) } throw new Error(String(co)) }
+  document.querySelectorAll('dialog[open]').forEach((d) => d.dispatchEvent(new Event('cancel', { cancelable: true })))
+  location.hash = '#/poznamky'
+  ;(await pockaj(() => document.querySelector('button.zapisat'))).click()
+  const pole = await pockaj(() => document.querySelector('dialog[open] textarea'))
+  await new Promise((h) => setTimeout(h, 500))
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, ${JSON.stringify(POZNAMKA)})
+  pole.dispatchEvent(new Event('input', { bubbles: true }))
+  ;(await pockaj(() => document.querySelector('dialog[open] .kam .hlavne:not(:disabled)'))).click()
+  await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(POZNAMKA)}))
+  return true
+})()`).then(() => over(true, 'poznámka je zapísaná'), (e) => over(false, `poznámka sa nezapísala ${e.message}`))
+
 const zrusene = s.volaj('plugin:obal|aktualizacia_nainstaluj')
 await pockaj(3000)
 snimka('4-okno-systemu')
 await tukni('Cancel')
 over((await zrusene).kod === 'zrusene' && cisloVerzie() === '1000', 'zrušenie v okne systému nič nezmení')
 
-void s.volaj('plugin:obal|aktualizacia_nainstaluj')
-await tukni('Update')
-await skusaj(async () => { if (cisloVerzie() !== '2000') throw new Error('ešte nie') }, 40).catch(() => {})
-over(cisloVerzie() === '2000', `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
+const potvrd = async () => {
+  void s.volaj('plugin:obal|aktualizacia_nainstaluj').catch(() => {})
+  await tukni('Update')
+  await skusaj(async () => { if (cisloVerzie() !== '2000') throw new Error('ešte nie') }, 40).catch(() => snimka(`5-ostala-stara-${Date.now()}`))
+  return cisloVerzie()
+}
+over((await potvrd()) === '2000', `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
 s.zavri()
+// Skutočná poznámka z predošlej verzie je v novej na svojom mieste.
 spusti()
 s = await pripoj()
+over(await maUcet(), 'účet sa po aktualizácii otvoril')
+over(await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(POZNAMKA)})`), 'poznámka zo staršej verzie ostala')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo aktualizáciu')
 over((await s.vyhodnot('location.origin')) === 'https://tauri.localhost' && (await s.vyhodnot(`indexedDB.databases().then((d) => d.some((x) => x.name === 'skuska-obalu'))`)), 'dáta prežili aktualizáciu')
-over(await maUcet(), 'účet sa po aktualizácii otvoril')
 s.zavri()
+
+// Potvrdenie sa skúša viackrát. Raz z 14 behov kedysi ostala stará verzia: skúška vtedy čítala popis predošlého okna
+// a ťukla skôr, než sa nové ukázalo. Po oprave prešlo 12 z 12, hoci sa popis dvakrát nevytvoril.
+const OPAKOVANI = Number(process.env.OPAKOVANI ?? 3)
+let uspesnych = 0
+for (let i = 0; i < OPAKOVANI; i++) {
+  adb('install', '-r', '-d', apk)
+  s = await vydanie(novaApk)
+  await s.volaj('plugin:obal|aktualizacia_zisti')
+  await s.volaj('plugin:obal|aktualizacia_stiahni')
+  if ((await potvrd()) === '2000') uspesnych++
+  s.zavri()
+}
+over(uspesnych === OPAKOVANI, `opakovaná aktualizácia prešla ${uspesnych} z ${OPAKOVANI}`)
+console.log(`            popis obrazovky sa nevytvoril ${bezPopisu}-krát (kedysi sa vtedy ťuklo podľa predošlého okna)`)
 
 const zaznam = adb('logcat', '-d')
 writeFileSync(join(snimky, 'logcat.txt'), zaznam.split('\n').filter((r) => /poznamkovnik|Tauri|chromium|AndroidRuntime/i.test(r)).join('\n'))
@@ -290,7 +346,12 @@ over(!zaznam.includes(TAJNE.slice(0, 20)) && !zaznam.includes('Tajne-udaje'), 't
 const pady = zaznam.split(/(?=^.*FATAL EXCEPTION)/m).slice(1).map((p) => p.split('\n').slice(0, 14).join('\n'))
 const cudzie = pady.filter((p) => !p.includes(`Process: ${ID}`))
 if (cudzie.length) console.log(`            pád inej aplikácie: ${cudzie.map((p) => p.match(/Process: (\S+)/)?.[1] ?? p).join(', ')}`)
-const nase = pady.filter((p) => p.includes(`Process: ${ID}`))
+// Keď sa aplikácia spustí presne vo chvíli, keď systém vymieňa jej balík, spadne samotný Android skôr, než sa dostane
+// k nášmu kódu, a spustí ju znova (videné raz z 12 aktualizácií). Skúšky vyššie potvrdili, že potom beží.
+const priVymene = (p) => /handleBindApplication/.test(p) && /Resources\.getConfiguration\(\)' on a null object/.test(p) && !/at app\.poznamkovnik\./.test(p)
+const nase = pady.filter((p) => p.includes(`Process: ${ID}`) && !priVymene(p))
+const vymen = pady.filter(priVymene).length
+if (vymen) console.log(`            systém spadol pri spustení počas výmeny balíka: ${vymen}-krát`)
 over(nase.length === 0 && !/Fatal signal .*kovnik\.skuska\)|>>> app\.poznamkovnik\.skuska <<</.test(zaznam), `bez pádu ${nase.join('\n')}`)
 
 console.log(chyby ? `\n${chyby} chýb` : '\nVšetko prešlo')

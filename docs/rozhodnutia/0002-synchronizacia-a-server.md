@@ -174,7 +174,8 @@ Vo vlne 1 server snapshoty nemá. Hodnota 2 v poli `druh`, správy `snimka`, `da
 - Server podporuje aktuálny a predošlý `protokol`.
 - Neznámy typ správy sa ignoruje (`chyba nespravne` bez zatvorenia).
 - Obálka s neznámou `verzia` alebo `druh` ide do `odlozene` (`verzia`), kurzor sa posunie, rozhranie ukáže „Aktualizujte aplikáciu“.
-- `aplikacia_min` je núdzová brzda; klient pod ňou funguje offline a nič nemaže.
+- `aplikacia_min` je núdzová brzda; klient pod ňou funguje offline, nič nemaže a ponúkne „Skontrolovať novú verziu“.
+- Webová aplikácia sa v dvoch oknách s rôznou verziou nebije: úložisko otvára len okno so zámkom `poznamkovnik-jadro`, takže schému zmení, až keď staré okno skončí. Návrat na predošlú verziu a zmenu schémy opisuje 0001 §7.
 
 ## 8. Server na Cloudflare (Z60)
 

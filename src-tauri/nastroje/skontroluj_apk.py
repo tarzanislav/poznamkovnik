@@ -2,15 +2,18 @@
 # SPDX-License-Identifier: MPL-2.0
 """Skontroluje hotovú APK proti docs/nemenne-hodnoty.md: Id, povolenia, zálohu, podpis.
 
-    skontroluj_apk.py <priečinok build-tools> <súbor.apk> <očakávané Id>
+    skontroluj_apk.py <priečinok build-tools> <súbor.apk> <očakávané Id> [<verzia> <odtlačok certifikátu>]
+
+Verziu a odtlačok má len ostré vydanie; skúšobnú APK podpisuje kľúč, ktorý s behom zanikne.
 """
 import re
 import subprocess
 import sys
 
-nastroje, apk, ocakavane_id = sys.argv[1:]
+nastroje, apk, ocakavane_id, *ostre = sys.argv[1:]
 POVOLENIA = {
     "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.CAMERA",
     "android.permission.REQUEST_INSTALL_PACKAGES",
     # Vnútorné povolenie knižnice AndroidX, chráni prijímač aktualizácie; systém ho nikomu neukazuje.
@@ -49,5 +52,13 @@ over(":dataExtractionRules(" in manifest and ":fullBackupContent(" in manifest, 
 podpis = spusti("apksigner", "verify", "--verbose", "--print-certs", apk)
 over(re.search(r"v2 scheme \(APK Signature Scheme v2\): true", podpis), "podpis v2")
 print(*re.findall(r"^.*certificate (?:DN|SHA-256).*$", podpis, re.M), sep="\n")
+if ostre:
+    verzia, odtlacok = ostre
+    hlavna, vedlajsia, oprava = map(int, verzia.split("."))
+    cislo = hlavna * 1_000_000 + vedlajsia * 1_000 + oprava
+    over(balik and balik[3] == verzia and int(balik[2]) == cislo, f"verzia je {verzia} ({cislo})")
+    # Každý podpisujúci, nielen prvý: druhý certifikát by do telefónov pustil aj cudzí kľúč.
+    odtlacky = re.findall(r"^.*\bSigner\b.*certificate SHA-256 digest: ([0-9a-f]{64})$", podpis, re.M)
+    over(len(set(odtlacky)) == 1 and odtlacky[0] == odtlacok, "podpísal ju kľúč Poznámkovníka (src-tauri/podpis.json)")
 
 sys.exit(1 if chyby else 0)

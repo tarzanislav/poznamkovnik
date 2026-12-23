@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { VZORKY } from './kontrola-vzoriek.mjs'
 
 const cislaVerzie = (v) => {
   const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v ?? '')
@@ -36,7 +37,7 @@ export function chybaProstredia(prostredie, vetvy) {
 }
 
 /** @returns {{ co: 'nic' | 'skuska' | 'vydanie', dovod: string }} */
-export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adresy, chyba }) {
+export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adresy, chyba, maVzorku = true }) {
   const nic = (dovod) => ({ co: 'nic', dovod })
   if (vetva !== 'refs/heads/main') return nic('Nasadzuje sa len z vetvy main.')
   if (udalost === 'push') {
@@ -48,10 +49,13 @@ export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adr
   if (Object.values(adresy).some((a) => String(a).startsWith('https://') && String(a).endsWith('.invalid'))) {
     return nic('Adresy služby ešte nie sú určené (adresy.json). Najprv treba podadresu účtu Cloudflare.')
   }
+  // Bez vzorky by ďalšia verzia nevedela overiť, že dáta tejto otvorí (docs/testy-jadra.md, S7).
+  if (!maVzorku) return nic(`Chýba vzorka dát verzie ${novaVerzia}. Vyrobí ju node scripts/nova-vzorka.mjs.`)
   return { co: 'vydanie', dovod: `Verzia ${novaVerzia}.` }
 }
 
-async function spustiRozhodnutie(env) {
+/** Čítanie z API GitHubu a stav prostredia `release`; spoločné pre nasadenie aj vydanie pre Android. */
+export async function spytajSaGithubu(env) {
   const api = async (cesta) => {
     const o = await fetch(`${env.GITHUB_API_URL}/repos/${env.GITHUB_REPOSITORY}/${cesta}`, {
       headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' },
@@ -60,9 +64,15 @@ async function spustiRozhodnutie(env) {
     if (!o.ok) throw new Error(`GitHub odpovedal ${o.status} na ${cesta}`)
     return o.json()
   }
-  const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
   const prostredie = await api('environments/release')
   const vetvy = prostredie && (await api('environments/release/deployment-branch-policies'))?.branch_policies
+  return { api, prostredie, chyba: chybaProstredia(prostredie, vetvy) }
+}
+
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
+
+/** Verzia pred poslednou zmenou vetvy a po nej. */
+export function verzieZmeny() {
   const nova = JSON.parse(readFileSync('package.json', 'utf8')).version
   let stara
   let pred
@@ -73,20 +83,31 @@ async function spustiRozhodnutie(env) {
     // Prvý commit alebo repozitár, ktorý ešte package.json nemal.
     stara = '0.0.0'
   }
+  return { stara, nova, pred }
+}
+
+/** Riadky súhrnu, podľa ktorých sa vlastník rozhoduje. */
+export function suhrnZmien(pred, prostredie) {
+  if (prostredie && prostredie.can_admins_bypass === undefined) console.log('::notice::GitHub neprezradil, či správca smie schválenie obísť. Skontrolujte to v nastavení prostredia release (návod, časť B, krok 6).')
+  if (!pred) return []
+  const citlive = git('diff', '--name-only', pred, 'HEAD', '--', '.github', 'scripts', 'packages/nasadenie').split('\n').filter(Boolean)
+  return [
+    '', citlive.length ? `**Pozor, mení sa aj spôsob kontroly alebo nasadenia:** ${citlive.map((c) => `\`${c}\``).join(', ')}` : 'Spôsob kontroly a nasadenia sa nemení.',
+    '', 'Zmeny:', ...git('log', '--no-merges', '--format=- %s', '-n', '30', `${pred}..HEAD`).split('\n'),
+  ]
+}
+
+async function spustiRozhodnutie(env) {
+  const { chyba, prostredie } = await spytajSaGithubu(env)
+  const { stara, nova, pred } = verzieZmeny()
   const vysledok = rozhodni({
     udalost: env.GITHUB_EVENT_NAME, vetva: env.GITHUB_REF, ziadane: env.ZIADANE, staraVerzia: stara, novaVerzia: nova,
-    adresy: JSON.parse(readFileSync('adresy.json', 'utf8')), chyba: chybaProstredia(prostredie, vetvy),
+    adresy: JSON.parse(readFileSync('adresy.json', 'utf8')), chyba, maVzorku: existsSync(`${VZORKY}${nova}/zaklad.json`),
   })
   appendFileSync(env.GITHUB_OUTPUT, `co=${vysledok.co}\nstranka=${existsSync('obsah/stranka/index.html') ? 'ano' : 'nie'}\n`)
   console.log(vysledok.co === 'nic' ? `::notice::${vysledok.dovod}` : vysledok.dovod)
-
-  if (prostredie && prostredie.can_admins_bypass === undefined) console.log('::notice::GitHub neprezradil, či správca smie schválenie obísť. Skontrolujte to v nastavení prostredia release (návod, časť B, krok 6).')
   const suhrn = [`### ${vysledok.co === 'nic' ? 'Nič sa nenasadí' : 'Čaká na schválenie'}`, '', vysledok.dovod]
-  if (vysledok.co !== 'nic' && pred) {
-    const citlive = git('diff', '--name-only', pred, 'HEAD', '--', '.github', 'scripts', 'packages/nasadenie').split('\n').filter(Boolean)
-    suhrn.push('', citlive.length ? `**Pozor, mení sa aj spôsob kontroly alebo nasadenia:** ${citlive.map((c) => `\`${c}\``).join(', ')}` : 'Spôsob kontroly a nasadenia sa nemení.')
-    suhrn.push('', 'Zmeny:', ...git('log', '--no-merges', '--format=- %s', '-n', '30', `${pred}..HEAD`).split('\n'))
-  }
+  if (vysledok.co !== 'nic') suhrn.push(...suhrnZmien(pred, prostredie))
   appendFileSync(env.GITHUB_STEP_SUMMARY, `${suhrn.join('\n')}\n`)
 }
 

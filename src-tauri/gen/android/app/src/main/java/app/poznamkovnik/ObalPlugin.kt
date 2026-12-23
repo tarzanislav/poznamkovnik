@@ -253,6 +253,8 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
       if (nova != null) {
         put("verzia", nova.verzia)
         put("velkost", nova.velkost)
+        put("stiahnute", aktualizacia.jeStiahnuta(nova))
+        put("merane", aktualizacia.meranePripojenie())
       }
     }
   }

@@ -109,6 +109,9 @@ export function otvorVrstvu(zavri: () => void): () => void {
   }
 }
 
+/** Je nad obrazovkou otvorené okno alebo ponuka? */
+export const jeVrstva = (): boolean => vrstvy.length > 0
+
 export function chod(...casti: readonly string[]): void {
   potom(() => {
     const ciel = zloz(...casti)

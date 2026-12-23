@@ -113,6 +113,10 @@ const VIDENE_PO = 7 * DEN
 /** Ako dlho smie spojenie mlčať medzi výzvou a prihlásením. */
 const CAKANIE_NA_AHOJ = 60_000
 
+/**
+ * Tabuľky prvej verzie. Po vydaní sa nemenia; ďalšia verzia smie len pridať tabuľku alebo stĺpec, ktorý smie byť
+ * prázdny. Zápisy preto vždy menujú stĺpce: po návrate na predošlú verziu servera tabuľky ostanú novšie.
+ */
 const TABULKY = [
   'CREATE TABLE meta(k TEXT PRIMARY KEY, v) WITHOUT ROWID',
   'CREATE TABLE zmeny_0(por INTEGER PRIMARY KEY, dok BLOB NOT NULL, druh INTEGER NOT NULL, stopa BLOB NOT NULL, data BLOB NOT NULL)',
@@ -357,7 +361,7 @@ export class Priestor extends DurableObject<Prostredie> {
       this.nastav('zalozeny', denUtc(teraz()))
       // Reťaz s viacerými záznamami znamená obnovu po strate servera: epochu nastaví až hlavný účet (0002 §11).
       if (epocha !== null) for (const okruh of okruhyDruhu(s.druh)) this.nastav(`epocha_${okruh}`, epocha)
-      zaznamy.forEach((z, n) => this.sql('INSERT INTO clenstvo VALUES(?, ?)', n, z))
+      zaznamy.forEach((z, n) => this.sql('INSERT INTO clenstvo(n, data) VALUES(?, ?)', n, z))
       this.zacniDen()
       this.ulozIne()
     })
@@ -436,7 +440,7 @@ export class Priestor extends DurableObject<Prostredie> {
       const najstarsie = zname.reduce((a, b) => (b.naposledy < a.naposledy ? b : a))
       this.sql('DELETE FROM zariadenia WHERE clen = ? AND zariadenie = ?', ja.clen, najstarsie.zariadenie)
     }
-    this.sql('INSERT OR REPLACE INTO zariadenia VALUES(?, ?, ?)', ja.clen, ja.zariadenie, cas)
+    this.sql('INSERT OR REPLACE INTO zariadenia(clen, zariadenie, naposledy) VALUES(?, ?, ?)', ja.clen, ja.zariadenie, cas)
     this.zabezpecZmazanie()
     if (!moje) {
       this.rozposli({ typ: 'nove_zariadenie', zariadenie: ja.zariadenie }, (s, w) => w !== ws && s.clen === ja.clen)
@@ -563,7 +567,7 @@ export class Priestor extends DurableObject<Prostredie> {
       if (prijate.length === 0) this.zacniDen()
       if (plna && doRezervy) nadKvotu += p.bajty.length
       por += 1
-      this.sql(`INSERT INTO zmeny_${s.okruh} VALUES(?, ?, ?, ?, ?)`, por, dokBajty, druh, p.stopa, p.bajty)
+      this.sql(`INSERT INTO zmeny_${s.okruh}(por, dok, druh, stopa, data) VALUES(?, ?, ?, ?, ?)`, por, dokBajty, druh, p.stopa, p.bajty)
       if (druh === 3) this.zapisNahrobok(s.okruh, dokBajty, hned, s.prilohy?.[dok] ?? [])
       if (hned) vyprazdnit.push(dok)
       if (druh === 4) this.sql('DELETE FROM nahrobky WHERE okruh = ? AND dok = ?', s.okruh, dokBajty)
@@ -627,7 +631,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const spolu = new Set([...(stary ? (JSON.parse(stary.prilohy) as string[]) : []), ...prilohy])
     // Lehota beží od prvého prijatého náhrobku.
     const zmazatPo = hned ? teraz() : (stary?.zmazat_po ?? teraz() + CASY.trvaleZmazanie)
-    this.sql('INSERT OR REPLACE INTO nahrobky VALUES(?, ?, ?, ?, ?)', okruh, dok, zmazatPo, hned ? 1 : 0, JSON.stringify([...spolu]))
+    this.sql('INSERT OR REPLACE INTO nahrobky(okruh, dok, zmazat_po, hotovo, prilohy) VALUES(?, ?, ?, ?, ?)', okruh, dok, zmazatPo, hned ? 1 : 0, JSON.stringify([...spolu]))
     if (!hned) this.nastavBudik(zmazatPo)
   }
 
@@ -725,7 +729,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const dotknuti = [...stara.clenovia].filter(([id, c]) => v.stav.clenovia.get(id)?.rola !== c.rola).map(([id]) => id)
     this.ctx.storage.transactionSync(() => {
       this.zacniDen()
-      this.sql('INSERT INTO clenstvo VALUES(?, ?)', v.stav.n, zaznam)
+      this.sql('INSERT INTO clenstvo(n, data) VALUES(?, ?)', v.stav.n, zaznam)
       for (const id of dotknuti) {
         const rola = v.stav.clenovia.get(id)?.rola
         for (const okruh of okruhyDruhu('rodina')) {
@@ -824,7 +828,7 @@ export class Priestor extends DurableObject<Prostredie> {
     return r !== undefined && balikPlati(retaz, dekodujBalik(new Uint8Array(r.data)))
   }
   private ulozBalik(b: BalikKluca, bajty: Bajty): void {
-    this.sql('INSERT OR REPLACE INTO kluce VALUES(?, ?, ?, ?)', b.okruh, b.epocha, b.prijemca, bajty)
+    this.sql('INSERT OR REPLACE INTO kluce(okruh, epocha, pre, data) VALUES(?, ?, ?, ?)', b.okruh, b.epocha, b.prijemca, bajty)
   }
 
   private dajKluce(ws: WebSocket, ja: Prihlasene, s: Sprava<'daj_kluce'>): Chyba | undefined {
@@ -879,7 +883,7 @@ export class Priestor extends DurableObject<Prostredie> {
     if (!rovnakeBajty(v.identitaPk, ja.identitaPk) || !(await overPodpis(v.identitaPk, v.text, v.podpis))) return { kod: 'bez_prava' }
     const pocet = this.sql<{ pocet: number }>('SELECT count(*) AS pocet FROM zablokovane WHERE clen = ?', ja.clen)[0]?.pocet ?? 0
     if (pocet >= ZARIADENI_NA_UCET) return { kod: 'plny' }
-    this.sql('INSERT OR IGNORE INTO zablokovane VALUES(?, ?, ?)', ja.clen, v.zariadenie, bajty)
+    this.sql('INSERT OR IGNORE INTO zablokovane(clen, zariadenie, vyrok) VALUES(?, ?, ?)', ja.clen, v.zariadenie, bajty)
     posliSpravu(ws, { typ: 'hotovo', na: 'zablokuj' })
     for (const [druhe, kto] of this.prihlasene()) {
       if (kto.clen === ja.clen && kto.zariadenie === v.zariadenie) this.odmietni(druhe, { kod: 'zablokovane', vyrok: bajty }, ZATVORENIE.zablokovane)
@@ -1093,7 +1097,7 @@ export class Priestor extends DurableObject<Prostredie> {
     this.precitane += precitanych
   }
   private nastav(k: string, v: Hodnota): void {
-    this.sql('INSERT OR REPLACE INTO meta VALUES(?, ?)', k, v)
+    this.sql('INSERT OR REPLACE INTO meta(k, v) VALUES(?, ?)', k, v)
     this.meta.set(k, v)
   }
 

@@ -3,6 +3,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Rozozná Wi-Fi od mobilných dát, aby sa nová verzia cez mobilné dáta nesťahovala bez súhlasu. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Len pri čítaní QR kódu a fotení; systém sa opýta až vtedy. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Aktualizácia mimo Google Play; každú inštaláciu potvrdzuje človek v okne systému. -->

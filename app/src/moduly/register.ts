@@ -23,6 +23,11 @@ export interface Modul {
   readonly celaObrazovka?: (casti: readonly string[]) => boolean
   /** Na telefóne bez spodnej lišty (otvorená poznámka má dole vlastné nástroje). */
   readonly bezListy?: (casti: readonly string[]) => boolean
+  /**
+   * Smie sa táto obrazovka v pokoji sama obnoviť na novú verziu? Rozpísaný text, okná, fotoaparát a podobne stráži
+   * lib/pokoj.ts; tu ide o to, či po obnovení bude človek presne tam, kde bol. Kto to nepovie, neprerušuje sa.
+   */
+  readonly pokoj?: (casti: readonly string[]) => boolean
 }
 
 export const MODULY: readonly Modul[] = [
@@ -34,11 +39,12 @@ export const MODULY: readonly Modul[] = [
     // V otvorenej poznámke a v koši by tlačidlo zavadzalo.
     zapis: (casti) => casti.length === 0,
     bezListy: (casti) => casti.length > 0 && casti[0] !== 'kos',
+    pokoj: () => true,
   },
   // Nákupy majú vlastné pole na zápis stále na obrazovke.
-  { id: 'nakupy', nazov: (t) => t.moduly.nakupy, ikona: 'nakupy', obrazovka: Nakupy, zapis: () => false, celaObrazovka: (casti) => casti[1] === 'obchod' },
-  { id: 'rodina', nazov: (t) => t.moduly.rodina, ikona: 'rodina', obrazovka: Rodina, zapis: () => false },
-  { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', obrazovka: Nastavenia, zapis: () => false },
+  { id: 'nakupy', nazov: (t) => t.moduly.nakupy, ikona: 'nakupy', obrazovka: Nakupy, zapis: () => false, celaObrazovka: (casti) => casti[1] === 'obchod', pokoj: (casti) => casti[1] !== 'obchod' },
+  { id: 'rodina', nazov: (t) => t.moduly.rodina, ikona: 'rodina', obrazovka: Rodina, zapis: () => false, pokoj: () => true },
+  { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', obrazovka: Nastavenia, zapis: () => false, pokoj: (casti) => casti[0] !== 'napis' },
 ]
 
 export function najdiModul(id: string): Modul {

@@ -5,6 +5,7 @@
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, otvorenyZosit, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
+  import { pamatajMiesto } from '../../lib/miesto'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -27,8 +28,11 @@
   const stitky = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.stitky.vsetky))
   const rodina = sleduj(() => jadro().rodina.priestor)
 
-  let zosit = $state<string>()
-  let stitok = $state<string>()
+  // Vybraný zošit a štítok nie sú v adrese, po aktualizácii by sa stratili.
+  const miesto = pamatajMiesto('poznamky', (): { zosit?: string; stitok?: string } => ({ zosit, stitok }))
+  $effect(() => miesto.zabudni)
+  let zosit = $state<string | undefined>(miesto.predtym?.zosit)
+  let stitok = $state<string | undefined>(miesto.predtym?.stitok)
   let dotaz = $state('')
   let najdene = $state.raw<readonly VysledokHladania[]>()
   /** Texty sa ešte čítajú zo zariadenia (prvé hľadanie po otvorení); výsledky zatiaľ nie sú úplné. */
