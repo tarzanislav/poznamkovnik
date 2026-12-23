@@ -294,6 +294,25 @@ export function zapamatajCaste(caste: CasteVeci, nazvy: readonly string[], teraz
   return Object.fromEntries(vsetky.sort(([, a], [, b]) => b.naposledy - a.naposledy).slice(0, NAJVIAC_CASTYCH))
 }
 
+/** Kúpené veci, ktoré už pamäť častých vecí započítala: zoznam → Id veci → kedy sa kúpila. */
+export interface Naucene {
+  readonly [zoznam: string]: { readonly [vec: string]: number }
+}
+
+/**
+ * Čo rodina kúpila odvtedy, čo sa toto zariadenie na zoznam pozeralo naposledy. Vďaka tomu ponúka aj veci,
+ * ktoré píše niekto iný. Každý nákup sa počíta raz; vec kúpená znova o týždeň sa počíta znova.
+ */
+export function novoKupene(naucene: Naucene, zoznam: string, polozky: readonly Polozka[]): { readonly nazvy: readonly string[]; readonly naucene: Naucene } {
+  const kupene = polozky.filter((p) => p.odskrtnute && p.odskrtnute_kedy !== undefined)
+  const doteraz = naucene[zoznam] ?? {}
+  return {
+    nazvy: kupene.filter((p) => doteraz[p.id] !== p.odskrtnute_kedy).map((p) => p.nazov),
+    // Veci, ktoré na zozname už nie sú, si netreba pamätať.
+    naucene: { ...naucene, [zoznam]: Object.fromEntries(kupene.map((p) => [p.id, p.odskrtnute_kedy!])) },
+  }
+}
+
 /** Časť textu, ktorú človek práve píše (za poslednou čiarkou), a text pred ňou. */
 export function rozpisane(text: string): { readonly pred: string; readonly teraz: string } {
   const kde = Math.max(text.lastIndexOf(','), text.lastIndexOf(';'), text.lastIndexOf('\n')) + 1

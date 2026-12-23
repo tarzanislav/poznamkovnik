@@ -114,7 +114,7 @@ class Telefon:
         return self.v("POST", "/execute/sync", {"script": kod, "args": list(a)})
 
     def text(self) -> str:
-        return self.js("return document.body.innerText")
+        return self.js("return document.body.innerText").replace("\u00a0", " ")
 
     def je(self, text: str, cas: float = 20) -> None:
         cakaj(lambda: text in self.text(), f"{self.meno}: „{text}“", cas)
@@ -132,7 +132,7 @@ class Telefon:
     def tl(self, nazov: str) -> None:
         """Ťukne na tlačidlo podľa viditeľného alebo čítaného mena; pri zhode na posledné."""
         self.klik(cakaj(lambda: self.js(
-            "const n = arguments[0]; return [...document.querySelectorAll('button, a')].filter((x) => x.checkVisibility() && [x.ariaLabel, x.innerText.trim(), x.innerText.trim().split('\\n')[0]].includes(n)).at(-1) ?? null",
+            "const n = arguments[0], m = (t) => t?.replaceAll('\\u00a0', ' ').trim(); return [...document.querySelectorAll('button, a')].filter((x) => x.checkVisibility() && [m(x.ariaLabel), m(x.innerText), m(x.innerText).split('\\n')[0]].includes(n)).at(-1) ?? null",
             nazov), f"{self.meno}: tlačidlo „{nazov}“"))
 
     def klavesy(self, *k: str | tuple[str, ...]) -> None:
@@ -269,7 +269,7 @@ def zapis(priecinok: Path) -> None:
         cakaj(lambda: zipfile.is_zipfile(zip_), "celý súbor")
         ok(any("Výlet" in n for n in zipfile.ZipFile(zip_).namelist()), "export")
         a.pis(a.js("return document.querySelector('input[accept*=zip]')"), zip_)
-        a.je("Pridaných 0 vecí")
+        a.je("Všetko z tohto súboru tu už je")
         ok(True, "dovoz toho istého súboru nič nezdvojí")
 
         cakaj(lambda: a.js("return !!navigator.serviceWorker.controller"), "pomocný skript", 40)
@@ -390,8 +390,9 @@ def strata(priecinok: Path) -> None:
         ok(True, "po návrate z pozadia sa aplikácia načíta sama a zase ukladá")
         odpoj()
         cakaj(lambda: js("return document.querySelector('dialog h2')?.innerText === 'Zmeny sa teraz neukladajú'"), "otázka", 30)
+        js("window.stara = true")
         ok(tl("Načítať znova"), "pri písaní sa najprv opýta")
-        cakaj(lambda: {"Pred stratou", "Po strate"} <= set(nazvy()), "poznámky po načítaní")
+        cakaj(lambda: js("return !window.stara") and {"Pred stratou", "Po strate"} <= set(nazvy()), "stránka načítaná odznova aj s poznámkami")
         ok(True, "po načítaní sú všetky poznámky")
     finally:
         zavri_skupinu(p)

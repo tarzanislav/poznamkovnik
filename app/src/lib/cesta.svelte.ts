@@ -2,6 +2,8 @@
 // Adresa obrazovky je za mriežkou (#/poznamky/…), takže sa nikdy neposiela na server
 // a tlačidlo Späť v telefóne funguje samo.
 
+import { rozbehnutyNakup } from './rozbehnuty-nakup'
+
 export interface Cesta {
   readonly modul: string
   readonly casti: readonly string[]
@@ -24,6 +26,12 @@ export function rozober(adresa: string): Cesta {
 
 export function zloz(...casti: readonly string[]): string {
   return '#/' + casti.map(encodeURIComponent).join('/')
+}
+
+// Aplikácia otvorená odznova uprostred nákupu pokračuje v obchode.
+if (typeof location !== 'undefined' && !location.hash) {
+  const zoznam = rozbehnutyNakup()
+  if (zoznam) history.replaceState(null, '', zloz('nakupy', zoznam, 'obchod'))
 }
 
 let aktualna = $state.raw<Cesta>(rozober(typeof location === 'undefined' ? '' : location.hash))
@@ -54,6 +62,14 @@ function potom(krok: () => void): void {
 function vratSa(): void {
   dokoncuje = true
   history.back()
+}
+
+/**
+ * Načíta stránku odznova. Ťuknutie na tlačidlo zvyčajne zatvorí aj okno a jeho krok späť by práve začaté načítanie
+ * zrušil, preto sa naň počká.
+ */
+export function nacitajStranku(): void {
+  setTimeout(() => potom(() => location.reload()))
 }
 
 function poPohybe(): void {

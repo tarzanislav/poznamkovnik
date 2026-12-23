@@ -167,6 +167,40 @@ describe('inteligentná aktualizácia', () => {
     expect(p.kroky).toEqual(['ponuka'])
   })
 
+  it('oneskorené hlásenie o postupe po zrušení oznam nevráti', async () => {
+    const stahuje: (number | undefined)[] = []
+    let postup!: (podiel: number) => void
+    const a = new Aktualizacia({
+      platforma: {
+        priNovejVerzii: () => () => {},
+        priPozadi: () => () => {},
+        prejdiNaNovuVerziu: async () => {},
+        pripravNovuVerziu: (p, zrus) => ((postup = p), new Promise((_, zle) => zrus.addEventListener('abort', () => zle(new Error('zrusene'))))),
+      },
+      teraz: () => Date.now(),
+      pamat: pamatOkna(),
+      coRobi: () => undefined,
+      smiePonuknut: () => true,
+      coRobiaIneOkna: async () => undefined,
+      dotyk: () => 0,
+      uloz: async () => true,
+      ulozMiesto: () => {},
+      zahodMiesto: () => {},
+      ostalaStara: () => {},
+      zmraz: () => {},
+      ponukni: () => {},
+      stahuje: (podiel) => stahuje.push(podiel),
+      nepodarilaSa: () => {},
+    })
+    const prechod = a.prejdi().catch(() => {})
+    postup(0.07)
+    a.zrusStahovanie()
+    postup(0.08)
+    await prechod
+    postup(0.09)
+    expect(stahuje).toEqual([0.07, undefined])
+  })
+
   it('Android sa sám nikdy nepoužije, len ponúkne', async () => {
     const p = priprava()
     p.nova({ sama: false })

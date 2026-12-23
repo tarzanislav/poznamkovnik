@@ -138,7 +138,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 ### M2 Poznámky
 
 - `zosity.zosity`: `nazov`, `farba`, `ikona`, `poradie` (zlomkový index), `archivovany`
-- **Predvolené zošity** (Domov, Rodina, Škola, Ja) zakladá jadro samo s **pevnými Id** `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja` (mergeable mapy, zásada 7.5). Prázdny `nazov` znamená preložený predvolený názov podľa Id, takže slovenské a české zariadenie si neprepisujú text. Po spojení účtov sú preto len raz (R3).
+- **Predvolený zošit** je jediný, Domov (rozhodol vlastník 23. 12. 2026; zošit „Rodina“ zvádzal k tomu, že ho rodina vidí). Zakladá ho jadro samo s **pevným Id** `zosit-domov` (mergeable mapa, zásada 7.5). Ďalšie si človek pridá sám. Prázdny `nazov` znamená preložený predvolený názov podľa Id, takže slovenské a české zariadenie si neprepisujú text. Po spojení účtov je preto len raz (R3).
 - `zosity.stitky`: `nazov`, `farba`
 - dokument `poznamka`: mapa `hlavicka` { `nazov`, `zosit`, `stitky` {…}, `pripnuta`, `farba`, `zdroj`, `archivovana`, `prilohy` {…}, `zmazane`, `presunute_do` }, mapa `prilohy_info` (§9) a mapa `telo`
 - **Telo poznámky** (trvalý formát; tvar určuje väzba editora `loro-prosemirror`, overené 22. 12. 2026 v prehliadači): uzol je `LoroMap { nodeName, attributes: LoroMap, children: LoroList }`. Koreň má `nodeName` `telo` a jeho `children` je **plochý** zoznam blokov, bez vnárania:
@@ -206,7 +206,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | stav upozornení (ktoré výskyty zazneli, úroveň stupňovania) | mení sa samo |
 | lístky na ploche (poloha, veľkosť, režim) | viazané na monitor; lístky jadro neotvárajú, údaje im posiela hlavné okno (0002 §4.4) |
 | koncept spätnej väzby | neopúšťa zariadenie |
-| projekcia na čítanie a index hľadania | dajú sa postaviť znova |
+| projekcia na čítanie, index hľadania a uložené holé texty na hľadanie | dajú sa postaviť znova |
 | stav synchronizácie, odložené obálky, reťaz členstva | technický stav |
 | originál prílohy, kým server prílohy neprijíma | 0002 §8.4 |
 | kľúče | 0003 §8 |
@@ -229,13 +229,14 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 - Údaje sa do nového tvaru prevádzajú až potom, po riadkoch a tak, že starý riadok ostane. Zmazať ho smie až verzia, ktorá príde po tej, na ktorú sa ešte dá vrátiť.
 - Staršia verzia novšie úložisko otvorí a pracuje v ňom (návrat po zlom vydaní). Keby ho nevedela bezpečne čítať, krok zapíše `uloziste-citatel-min`; stará verzia potom povie „Treba novšiu verziu“ a ničoho sa nedotkne.
 - Riadky sa menia po poliach (`{ ...riadok, pole }`), aby neznáme polia novšej verzie ostali.
+- **Holé texty na hľadanie** sú v obchode `miestne` pod kľúčmi `text:<priestor>|<dokument>`, preto na ne nebol treba krok schémy ani prevod: chýbajúci text sa postaví z dokumentu. Platia len k verzii dokumentu, ktorú potvrdil server (`stopa` = `odoslane`), a len kým dokument nemá neodoslané zmeny. Staršia verzia aplikácie o nich nevie, ale každou zmenou obsahu zmení jedno z toho dvoch, takže starý text novšia verzia po návrate nepoužije. Mažú sa s obsahom dokumentu; čo by po staršej verzii ostalo navyše, zmaže prvé čítanie (test U24).
 
 **Server** smie pridať len tabuľku alebo stĺpec, ktorý smie byť prázdny. Zápisy vždy menujú stĺpce, lebo po návrate na predošlú verziu ostanú tabuľky novšie.
 
 ## 8. Mazanie a kôš (Z12, B11)
 
 - **Záznam v kolekcii:** `zmazane = čas`; 30 dní v koši, dá sa obnoviť.
-- **Položka zoznamu:** odstráni sa hneď; `vrat()` ju do 5 minút vráti (`VRATIT_DO_MS`), potom hodí `neskoro`. Aplikácia ponúka „Späť“ 30 s a dlhšie len vtedy, keď je na ozname prst alebo fokus.
+- **Položka zoznamu:** odstráni sa hneď; `vrat()` ju do 5 minút vráti (`VRATIT_DO_MS`), potom hodí `neskoro`. Aplikácia ponúka „Vrátiť“ 30 s a dlhšie len vtedy, keď je na ozname prst alebo fokus.
 - **Celý dokument** (poznámka, zoznam, recept, rozpočet): `hlavicka.zmazane = čas` **a zároveň** jadro pošle **náhrobok** – obálku druhu 3 (0002 §3). Obnovenie z koša zruší `zmazane` a pošle obálku druhu 4.
 - Náhrobok ide bežným radom zmien, má poradie a **server ho nikdy nemaže**. Dostane ho preto aj zariadenie, ktoré bolo offline ľubovoľne dlho, a keďže je zašifrovaný kľúčom okruhu, je dôkazom, že zmazanie chcel člen, nie server (0003 §1).
 - **Trvalé zmazanie** robí server 30 dní po tom, čo náhrobok **prijal** (hodiny servera): vyprázdni obsah všetkých obálok dokumentu v danom okruhu okrem náhrobkov a zmaže jeho prílohy. Náhrobok je potom trvalý.

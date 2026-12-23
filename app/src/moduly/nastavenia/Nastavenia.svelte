@@ -99,6 +99,10 @@
 
   <section class="harok karta" aria-label={txt().nastavenia.vzhlad}>
     <div>
+      <h2>{txt().nastavenia.pismo}</h2>
+      <Segment popis={txt().nastavenia.pismo} hodnota={vzhlad.teraz.pismo} zmena={(pismo) => nastavVzhlad({ pismo })} moznosti={PISMA.map((id) => ({ id, text: txt().nastavenia.pisma[id] }))} />
+    </div>
+    <div>
       <h2>{txt().nastavenia.rezim}</h2>
       <Segment
         popis={txt().nastavenia.rezim}
@@ -119,10 +123,6 @@
         {/each}
       </div>
     </fieldset>
-    <div>
-      <h2>{txt().nastavenia.pismo}</h2>
-      <Segment popis={txt().nastavenia.pismo} hodnota={vzhlad.teraz.pismo} zmena={(pismo) => nastavVzhlad({ pismo })} moznosti={PISMA.map((id) => ({ id, text: txt().nastavenia.pisma[id] }))} />
-    </div>
     <VyberJazyka />
   </section>
 

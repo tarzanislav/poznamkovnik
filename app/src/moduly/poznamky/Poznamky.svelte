@@ -64,7 +64,7 @@
     })
   })
 
-  const riadky = postupne(40, miesto.predtym?.riadkov)
+  const riadky = postupne(16, miesto.predtym?.riadkov)
   // Iný zošit, štítok alebo hľadanie je iný zoznam, ten sa číta od začiatku.
   let filter = `${miesto.predtym?.zosit}|${miesto.predtym?.stitok}|false`
   $effect.pre(() => {
@@ -146,7 +146,7 @@
     const v = await skus(() => jadro().priestor(p.priestor)!.poznamky.zmaz(p.id))
     if (!v) return
     vymen('poznamky')
-    oznamSoSpat(txt().poznamky.presunutaDoKosa, v)
+    oznamSoSpat(txt().poznamky.presunutaDoKosa, v, 'zmazane', p.id)
   }
 
   const vybranyZosit = $derived(zosity.find((z) => z.id === zosit))

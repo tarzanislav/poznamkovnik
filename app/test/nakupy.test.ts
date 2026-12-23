@@ -2,7 +2,7 @@
 import type { Polozka } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
 import udaje from '../../obsah/nakup/slovnik.json'
-import { citajMnozstvo, navrhy, planPridania, poradieOddeleni, rozober, rozoberPolozku, spojDvojnikov, textMnozstva, zapamatajCaste, zorad } from '../src/moduly/nakupy/logika'
+import { citajMnozstvo, navrhy, novoKupene, planPridania, poradieOddeleni, rozober, rozoberPolozku, spojDvojnikov, textMnozstva, zapamatajCaste, zorad } from '../src/moduly/nakupy/logika'
 import { oddeleniePodlaNazvu, ODDELENIA } from '../src/moduly/nakupy/slovnik'
 import { popisCerstvosti } from '../src/lib/sync'
 import { de } from '../src/texty/de'
@@ -162,6 +162,14 @@ describe('návrhy', () => {
     expect(v[0]).toBe('Müsli s orechmi')
     expect(v).not.toContain('Múka')
   })
+  it('učia sa z toho, čo kúpil ktokoľvek z rodiny, každý nákup raz', () => {
+    const vec = (id: string, kedy?: number) => polozka(id, { odskrtnute: kedy !== undefined, odskrtnute_kedy: kedy })
+    const prvy = novoKupene({ iny: { Soľ: 1 } }, 'z', [vec('Kvasnice', 5), vec('Mlieko')])
+    expect(prvy).toEqual({ nazvy: ['Kvasnice'], naucene: { iny: { Soľ: 1 }, z: { Kvasnice: 5 } } })
+    expect(novoKupene(prvy.naucene, 'z', [vec('Kvasnice', 5), vec('Mlieko')]).nazvy).toEqual([])
+    expect(novoKupene(prvy.naucene, 'z', [vec('Kvasnice', 9)]).nazvy).toEqual(['Kvasnice'])
+    expect(novoKupene(prvy.naucene, 'z', [vec('Mlieko', 7)]).naucene).toEqual({ iny: { Soľ: 1 }, z: { Mlieko: 7 } })
+  })
   it('pamäť nerastie donekonečna', () => {
     const vela = zapamatajCaste({}, Array.from({ length: 400 }, (_, i) => `vec ${i}`), 1)
     expect(Object.keys(vela)).toHaveLength(300)
@@ -216,9 +224,9 @@ describe('tá istá vec pridaná dvoma ľuďmi bez internetu', () => {
 describe('čerstvosť zoznamu', () => {
   const teraz = new Date(2026, 11, 23, 15, 0).getTime()
   const ostatnyRaz = new Date(2026, 11, 23, 14, 32).getTime()
-  it('aktuálny je len overený stav; bez signálu povie, z kedy je', () => {
+  it('aktuálny je len overený stav; bez internetu povie, z kedy je', () => {
     expect(popisCerstvosti({ aktualne: true, caka: [] }, 'z', 'synchronizovane', teraz, sk)).toEqual({ aktualne: true, ikona: 'odoslane', text: 'Aktuálne' })
-    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'offline', teraz, sk).text).toBe('Bez signálu, stav z 14:32')
+    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'offline', teraz, sk).text).toBe('Bez internetu, stav z 14:32')
     expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'pozastavene', teraz, sk).text).toBe('Stav z 14:32')
     expect(popisCerstvosti({ aktualne: false, caka: [] }, 'z', 'offline', teraz, sk).text).toBe(sk.sync.nestiahnute)
     expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'synchronizuje', teraz, sk).text).toBe(sk.sync.overuje)

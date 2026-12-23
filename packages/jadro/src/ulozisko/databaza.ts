@@ -23,6 +23,10 @@ export const KROKY: readonly KrokSchemy[] = [vytvorObchody]
 /** Najstaršia verzia schémy, ktorá smie toto úložisko otvoriť. Kým chýba, smie ho otvoriť každá. */
 export const CITATEL_MIN = 'uloziste-citatel-min'
 
+/** Kľúč holého textu dokumentu v `miestne` (moduly/ulozene-texty.ts). */
+export const PREDPONA_TEXTU = 'text:'
+export const klucTextu = (priestor: IdHex, dok: IdHex): string => `${PREDPONA_TEXTU}${priestor}|${dok}`
+
 export const OBCHODY = ['dokumenty', 'snimky', 'zmeny', 'odlozene', 'priestory', 'clenstvo', 'prilohy', 'miestne', 'kluce'] as const
 export type Obchod = (typeof OBCHODY)[number]
 
@@ -190,8 +194,8 @@ export class Transakcia {
   vsetky<O extends Obchod>(o: O, rozsah?: IDBKeyRange): Promise<TypyObchodov[O][]> {
     return slub(this.#o(o).getAll(rozsah) as IDBRequest<TypyObchodov[O][]>)
   }
-  kluce(o: Obchod): Promise<IDBValidKey[]> {
-    return slub(this.#o(o).getAllKeys())
+  kluce(o: Obchod, rozsah?: IDBKeyRange): Promise<IDBValidKey[]> {
+    return slub(this.#o(o).getAllKeys(rozsah))
   }
   zmenyDokumentu(priestor: IdHex, dok: IdHex): Promise<Required<RiadokZmeny>[]> {
     return slub(this.#o('zmeny').index('dokument').getAll([priestor, dok]) as IDBRequest<Required<RiadokZmeny>[]>)
@@ -220,6 +224,7 @@ export class Transakcia {
   /** Zmaže všetok miestny obsah dokumentu okrem jeho riadku v `dokumenty`. */
   async zmazObsah(priestor: IdHex, dok: IdHex): Promise<void> {
     this.zmaz('snimky', [priestor, dok])
+    this.zmaz('miestne', klucTextu(priestor, dok))
     const mazanie = async (o: 'zmeny' | 'odlozene' | 'prilohy'): Promise<void> => {
       for (const k of await slub(this.#o(o).index('dokument').getAllKeys([priestor, dok]))) this.zmaz(o, k)
     }
@@ -230,6 +235,7 @@ export class Transakcia {
 export class Databaza {
   readonly #db: IDBDatabase
   #zatvorena = false
+  #vymazana = false
   readonly #aktivne = new Set<IDBTransaction>()
 
   private constructor(db: IDBDatabase) {
@@ -269,7 +275,7 @@ export class Databaza {
    * `durability: strict` = prehliadač potvrdí zápis až po uložení na disk.
    */
   async zapis<T>(obchody: readonly Obchod[], f: (t: Transakcia) => T | Promise<T>): Promise<T> {
-    if (this.#zatvorena) throw new Chyba('zrusene', 'úložisko je zatvorené')
+    if (this.#zatvorena || this.#vymazana) throw new Chyba('zrusene', 'úložisko je zatvorené')
     let t: IDBTransaction
     try {
       t = this.#db.transaction([...obchody], 'readwrite', { durability: 'strict' })
@@ -316,15 +322,25 @@ export class Databaza {
     }
   }
 
-  /** Zmaže všetko, čo aplikácia v zariadení má. Len po overenom dôkaze alebo na pokyn používateľa. */
-  zmazVsetko(): Promise<void> {
+  /**
+   * Zmaže všetko, čo aplikácia v zariadení má. Len po overenom dôkaze alebo na pokyn používateľa. Zápis, ktorý by
+   * začal až potom (napr. príprava hľadania), sa odmietne: vrátil by do zariadenia zmazané texty.
+   */
+  async zmazVsetko(): Promise<void> {
     // Aj obchody, ktoré pridala novšia verzia: „zmazať všetko“ nesmie nechať nič.
     const vsetky = [...this.#db.objectStoreNames] as Obchod[]
-    return this.zapis(vsetky, async (t) => {
+    const mazanie = this.zapis(vsetky, async (t) => {
       const min = await t.daj('miestne', CITATEL_MIN)
       for (const o of vsetky) t.vyprazdni(o)
       if (min !== undefined) t.uloz('miestne', min, CITATEL_MIN)
     })
+    this.#vymazana = true
+    try {
+      await mazanie
+    } catch (e) {
+      this.#vymazana = false
+      throw e
+    }
   }
 
   zatvor(): void {

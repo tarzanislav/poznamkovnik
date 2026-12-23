@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Jediná obrazovka pred písaním. Nič nevyžaduje, len povie to dôležité. -->
 <script lang="ts">
-  import type { Jadro, Zaciatok } from '@poznamkovnik/jadro'
+  import type { Jadro, Rozbeh, Zaciatok } from '@poznamkovnik/jadro'
   import { oznamChybu } from '../lib/toasty.svelte'
+  import { vymen } from '../lib/cesta.svelte'
   import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
   import Kroky from '../moduly/nastavenia/Kroky.svelte'
   import { nadpisKroku } from '../lib/zameraj'
@@ -16,10 +17,12 @@
   const modulPripojenia = import('./Pripojenie.svelte')
   modulPripojenia.catch(() => {})
 
-  let { zaciatok, hotovo }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void } = $props()
+  let { zaciatok, hotovo, rozbehnute }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void; rozbehnute: (r: Rozbeh) => Promise<void> } = $props()
 
   /** Na iPhone má aplikácia na ploche iné úložisko než Safari, preto treba začať až v nej. */
   let ukazat = $state<'uvod' | 'plocha' | 'pripojenie'>(platforma.instalacia() === 'navod_iphone' ? 'plocha' : 'uvod')
+  /** Pozvaný do rodiny ide rovno na svoje meno, na otázku „Čie je toto zariadenie?“ už odpovedal. */
+  let rovnoClen = $state(false)
   let bezi = $state(false)
   let chyba = $state(false)
   /** Na pomalej sieti sa po ťuknutí ešte dlho sťahuje; človek má vedieť, že sa niečo deje a že je to len raz. */
@@ -34,7 +37,7 @@
     chyba = false
     const casovac = setTimeout(() => (dlho = true), 3000)
     try {
-      hotovo(await zaciatok.novyUcet())
+      await rozbehnute(await zaciatok.rozbehni())
     } catch {
       chyba = true
       bezi = false
@@ -74,7 +77,16 @@
         {#await modulPripojenia}
           <p class="tlmene" aria-live="polite">{txt().spolocne.nacitavaSa}…</p>
         {:then { default: Pripojenie }}
-          <Pripojenie zaciatok={() => zaciatok} hotovo={(j) => j && hotovo(j)} />
+          <Pripojenie
+            zaciatok={() => zaciatok}
+            {rovnoClen}
+            hotovo={(j, kto) => {
+              if (!j) return
+              // Kto sa pridal k rodine, prišiel za spoločným nákupom; medzi poznámkami by videl prázdno.
+              if (kto !== 'moje') vymen('nakupy')
+              hotovo(j)
+            }}
+          />
         {:catch}
           <p role="alert" class="chyba">{txt().pripojenie.netrebaSiet}</p>
         {/await}
@@ -86,7 +98,8 @@
         <p class="stahuje" role="status">{dlho ? txt().start.stahujeSa : ''}</p>
         <div class="tlacidla">
           <button class="tl hlavne velke" disabled={bezi} onclick={zacni}>{bezi ? txt().start.pripravujeSa : txt().start.zacat}</button>
-          <button class="tl tiche" disabled={bezi} onclick={() => (ukazat = 'pripojenie')}>{txt().start.uzMam}</button>
+          <button class="tl" disabled={bezi} onclick={() => ((rovnoClen = true), (ukazat = 'pripojenie'))}><Ikona meno="rodina" velkost={22} />{txt().pripojenie.clen}</button>
+          <button class="tl tiche" disabled={bezi} onclick={() => ((rovnoClen = false), (ukazat = 'pripojenie'))}>{txt().start.uzMam}</button>
         </div>
       {/if}
     </div>
@@ -194,8 +207,11 @@
       padding: 48px 48px 0;
     }
     .tlacidla {
-      grid-template-columns: auto auto;
-      justify-content: start;
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .tlacidla .tl {
+      min-height: 58px;
     }
   }
 </style>

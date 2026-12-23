@@ -1,30 +1,43 @@
 // SPDX-License-Identifier: MPL-2.0
 //
 // Hľadanie v poznámkach, zoznamoch a položkách. Index je len v pamäti: text dokumentu sa načíta
-// pri prvom hľadaní (alebo vopred, keď zariadenie nič nerobí) a po zmene dokumentu sa zahodí.
-// Nič z neho neopúšťa zariadenie.
+// pri prvom hľadaní (alebo vopred, keď zariadenie nič nerobí) a po zmene dokumentu sa zahodí. Texty
+// dokumentov, ktoré sa od minula nezmenili, sú uložené (ulozene-texty.ts). Nič z neho neopúšťa zariadenie.
 
 import type { IdHex } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import { objekt, text, zoznamTextov } from '../dokumenty/polia'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
+import type { Verzia } from '../dokumenty/verzie'
 import { holyText, koren, type Miesto, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from '../hladany-text'
 import type { DruhVysledku, FilterHladania, Hladanie, Id, Poznamka, PriebehHladania, VysledokHladania } from '../rozhranie'
 import { blokyTela, textBlokov } from '../telo'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
+import { type HolyObsah, UlozeneTexty } from './ulozene-texty'
 import { polozkyDokumentu } from './zoznamy'
 
-/** Text a jeho holý tvar; holý sa počíta raz, nie pri každom hľadaní. */
-interface HladanyText {
-  readonly text: string
-  readonly holy: string
+/** Text a jeho holý tvar; holý sa počíta raz, pri prvom použití. */
+class HladanyText {
+  #holy: string | undefined
+  constructor(readonly text: string) {}
+  get holy(): string {
+    return (this.#holy ??= holyText(this.text))
+  }
 }
-interface ObsahDokumentu extends HladanyText {
-  readonly polozky: readonly (HladanyText & { readonly id: Id; readonly nazov: string })[]
+interface ObsahDokumentu {
+  readonly telo: HladanyText
+  readonly polozky: readonly { readonly id: Id; readonly nazov: string; readonly obsah: HladanyText }[]
 }
+const doHladania = (o: HolyObsah): ObsahDokumentu => ({
+  telo: new HladanyText(o.text),
+  polozky: o.polozky.map((p) => ({ id: p.id, nazov: p.nazov, obsah: new HladanyText(p.text) })),
+})
+const naUlozenie = (o: ObsahDokumentu) => (): HolyObsah => ({ text: o.telo.text, polozky: o.polozky.map((p) => ({ id: p.id, nazov: p.nazov, text: p.obsah.text })) })
 interface Zaznam {
   readonly nacitanie: Promise<ObsahDokumentu>
   obsah?: ObsahDokumentu
+  /** Verzia dokumentu, z ktorej text je a ktorá sa ešte neuložila; čaká, kým ju potvrdí server. */
+  neulozene?: Verzia
 }
 type Zaklad = Omit<VysledokHladania, 'uryvok' | 'zhody'>
 interface Najdene {
@@ -36,10 +49,12 @@ interface Najdene {
 
 /** Koľko dokumentov sa číta naraz: viac už nezrýchli, len by brzdilo písanie. */
 const NARAZ = 6
+/** Koľko uložených textov sa pripraví medzi dvoma otázkami, či človek nič nerobí. */
+const HOLYCH_NARAZ = 25
 /** Ako často sa pri čítaní ukážu priebežné výsledky. */
 const UKAZ_PO = 250
 
-const hladany = (t: string): HladanyText => ({ text: t, holy: holyText(t) })
+const hladany = (t: string): HladanyText => new HladanyText(t)
 const PRAZDNY = hladany('')
 
 function najdi(zaklad: Zaklad, slova: readonly string[], nazov: HladanyText, obsah: HladanyText): Najdene | undefined {
@@ -61,13 +76,34 @@ function najdi(zaklad: Zaklad, slova: readonly string[], nazov: HladanyText, obs
 
 export class HladanieJadra implements Hladanie {
   readonly #obsah = new Map<string, Zaznam>()
+  readonly #ulozene: UlozeneTexty
+  #nacitanieUlozenych: Promise<void> | undefined
   /** Názov a začiatok textu z výťahu dokumentu; pri zmene dokumentu vznikne nový výťah. */
   readonly #hlavy = new WeakMap<object, { readonly nazov: HladanyText; readonly uryvok: HladanyText }>()
 
   constructor(
     readonly spravca: SpravcaDokumentov,
     readonly poznamka: (priestor: IdHex, id: Id) => Poznamka | undefined,
-  ) {}
+    /**
+     * Je priestor dokumentu otvorený a jeho okruh vidím? V zariadení sú aj riadky, ktoré človek vidieť nemá: odložený
+     * účet, opustená rodina, okruh dospelých po zmene roly.
+     */
+    readonly vidim: (r: RiadokDokumentu) => boolean,
+  ) {
+    this.#ulozene = new UlozeneTexty(spravca, vidim)
+  }
+
+  /** Raz po otvorení vezme texty, ktoré sa od minula nezmenili. Keď sa nedajú prečítať, postavia sa z dokumentov. */
+  #nacitajUlozene(): Promise<void> {
+    return (this.#nacitanieUlozenych ??= this.#ulozene
+      .nacitaj((r, o) => {
+        const k = `${r.priestor}|${r.dok}`
+        if (this.#obsah.has(k)) return
+        const obsah = doHladania(o)
+        this.#obsah.set(k, { nacitanie: Promise.resolve(obsah), obsah })
+      })
+      .catch(() => {}))
+  }
 
   zmena(priestor: IdHex, dok: IdHex): void {
     this.#obsah.delete(`${priestor}|${dok}`)
@@ -83,12 +119,14 @@ export class HladanieJadra implements Hladanie {
     if (uz !== undefined) return uz.nacitanie
     const z: Zaznam = {
       nacitanie: this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => {
-        const v: ObsahDokumentu =
+        const o: HolyObsah =
           r.druh === 'poznamka'
-            ? { ...hladany(textBlokov(blokyTela(d.doc))), polozky: [] }
-            : { ...PRAZDNY, polozky: polozkyDokumentu(d.doc).map((p) => ({ id: p.id, nazov: p.nazov, ...hladany(p.poznamka === undefined ? p.nazov : `${p.nazov}\n${p.poznamka}`) })) }
-        z.obsah = v
-        return v
+            ? { text: textBlokov(blokyTela(d.doc)), polozky: [] }
+            : { text: '', polozky: polozkyDokumentu(d.doc).map((p) => ({ id: p.id, nazov: p.nazov, text: p.poznamka === undefined ? p.nazov : `${p.nazov}\n${p.poznamka}` })) }
+        z.neulozene = d.verzia()
+        z.obsah = doHladania(o)
+        this.#skusUlozit(r, z)
+        return z.obsah
       }),
     }
     this.#obsah.set(k, z)
@@ -98,18 +136,24 @@ export class HladanieJadra implements Hladanie {
     return z.nacitanie
   }
 
+  /** Text sa uloží, až keď všetko v ňom potvrdil server; dovtedy sa to skúša pri každej príprave. */
+  #skusUlozit(r: RiadokDokumentu, z: Zaznam): void {
+    if (z.obsah !== undefined && z.neulozene !== undefined && this.#ulozene.odloz(r, z.neulozene, naUlozenie(z.obsah))) delete z.neulozene
+  }
+
   #hlava(h: Record<string, unknown>): { readonly nazov: HladanyText; readonly uryvok: HladanyText } {
     let v = this.#hlavy.get(h)
     if (v === undefined) this.#hlavy.set(h, (v = { nazov: hladany(text(h['nazov'])), uryvok: hladany(text(h['uryvok'])) }))
     return v
   }
 
+  /** Dokumenty, v ktorých sa smie hľadať. */
   *#zive(priestor?: IdHex): Iterable<{ readonly r: RiadokDokumentu; readonly h: Record<string, unknown> }> {
     for (const [p, m] of this.spravca.riadky) {
       if (priestor !== undefined && p !== priestor) continue
       for (const r of m.values()) {
         const h = objekt(r.hlavicka)
-        if ((r.druh === 'poznamka' || r.druh === 'zoznam') && r.hlavicka !== undefined && !r.zmazaneTrvalo && h['zmazane'] === undefined) yield { r, h }
+        if ((r.druh === 'poznamka' || r.druh === 'zoznam') && r.hlavicka !== undefined && !r.zmazaneTrvalo && h['zmazane'] === undefined && this.vidim(r)) yield { r, h }
       }
     }
   }
@@ -131,10 +175,10 @@ export class HladanieJadra implements Hladanie {
       const dokument = { ...zaklad, id: r.dok, nazov: hlava.nazov.text }
       const v =
         r.druh === 'poznamka'
-          ? [najdi({ ...dokument, druh: 'poznamka' }, slova, hlava.nazov, obsah ?? hlava.uryvok)]
+          ? [najdi({ ...dokument, druh: 'poznamka' }, slova, hlava.nazov, obsah?.telo ?? hlava.uryvok)]
           : [
               chcem('zoznam') ? najdi({ ...dokument, druh: 'zoznam' }, slova, hlava.nazov, PRAZDNY) : undefined,
-              ...(chcem('polozka') ? (obsah?.polozky ?? []) : []).map((p) => najdi({ ...zaklad, druh: 'polozka', id: p.id, rodic: r.dok, nazov: p.nazov.split('\n')[0]! }, slova, p, PRAZDNY)),
+              ...(chcem('polozka') ? (obsah?.polozky ?? []) : []).map((p) => najdi({ ...zaklad, druh: 'polozka', id: p.id, rodic: r.dok, nazov: p.nazov.split('\n')[0]! }, slova, p.obsah, PRAZDNY)),
             ]
       const zhodne = v.filter((x) => x !== undefined)
       if (zhodne.length > 0) najdene.set(r, zhodne)
@@ -148,7 +192,7 @@ export class HladanieJadra implements Hladanie {
         .map((x) => ({ ...x.zaklad, ...uryvokOkolo(x.cely, x.miesta) }))
 
     // Názvy a začiatky textov sú stále v pamäti, preto idú prvé; celé texty sa dočítajú potom.
-    const chybaju: { readonly r: RiadokDokumentu; readonly h: Record<string, unknown> }[] = []
+    let chybaju: { readonly r: RiadokDokumentu; readonly h: Record<string, unknown> }[] = []
     let spolu = 0
     for (const { r, h } of this.#zive(filter.priestor)) {
       if (filter.od !== undefined && Number(h['upravene'] ?? 0) < filter.od) continue
@@ -168,6 +212,14 @@ export class HladanieJadra implements Hladanie {
       let ostava = chybaju.length
       let ukazane = Date.now()
       ukaz()
+      await this.#nacitajUlozene()
+      over()
+      chybaju = chybaju.filter(({ r, h }) => {
+        const obsah = this.#hotovy(r)
+        if (obsah !== undefined) posud(r, h, obsah)
+        return obsah === undefined
+      })
+      ostava = chybaju.length
       await poCastiach(chybaju, async ({ r, h }) => {
         over()
         const obsah = await this.#daj(r)
@@ -179,17 +231,36 @@ export class HladanieJadra implements Hladanie {
           ukazane = Date.now()
         }
       })
+      void this.#ulozene.uloz(true)
     }
     return vysledky()
   }
 
   async priprav(pokracuj: () => Promise<boolean>): Promise<void> {
+    // Uložené texty sú jedno čítanie; prvé povolenie platí aj na prvý dokument za ním.
+    let mam = this.#nacitanieUlozenych === undefined && (await pokracuj())
+    if (this.#nacitanieUlozenych === undefined && !mam) return
+    const smiem = (): boolean | Promise<boolean> => (mam ? !(mam = false) : pokracuj())
+    await this.#nacitajUlozene()
+    // Aj holý tvar uložených textov sa pripraví vopred, po kúskoch, aby ním človek nič nezdržal.
+    let pripravene = 0
     for (const { r } of [...this.#zive()]) {
-      if (this.#obsah.has(`${r.priestor}|${r.dok}`)) continue
-      if (!(await pokracuj())) return
+      const uz = this.#obsah.get(`${r.priestor}|${r.dok}`)
+      const obsah = uz?.obsah
+      if (obsah !== undefined) {
+        this.#skusUlozit(r, uz!)
+        if (++pripravene % HOLYCH_NARAZ === 0 && !(await smiem())) return
+        void obsah.telo.holy
+        for (const p of obsah.polozky) void p.obsah.holy
+        continue
+      }
+      if (uz !== undefined) continue
+      if (!(await smiem())) return
       // Jeden nečitateľný dokument nesmie zastaviť ostatné; pri hľadaní sa skúsi znova.
       await this.#daj(r).catch(() => {})
+      await this.#ulozene.uloz(false)
     }
+    await this.#ulozene.uloz(true)
   }
 
   async podobnePoznamky(vzor: string, najviac: number): Promise<readonly Poznamka[]> {
@@ -197,7 +268,7 @@ export class HladanieJadra implements Hladanie {
     const skore: { readonly p: Poznamka; readonly s: number }[] = []
     for (const { r, h } of [...this.#zive()]) {
       if (r.druh !== 'poznamka') continue
-      const ma = new Set(slovaTextu(`${text(h['nazov'])} ${(await this.#daj(r)).text}`).map(koren))
+      const ma = new Set(slovaTextu(`${text(h['nazov'])} ${(await this.#daj(r)).telo.text}`).map(koren))
       let s = 0
       for (const k of chcem) if (ma.has(k)) s++
       const p = s === 0 ? undefined : this.poznamka(r.priestor, r.dok)

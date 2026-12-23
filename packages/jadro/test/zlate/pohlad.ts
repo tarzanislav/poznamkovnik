@@ -70,3 +70,14 @@ export function rozdiely(ocakavane: unknown, je: unknown, kde = ''): string[] {
   }
   return JSON.stringify(ocakavane) === JSON.stringify(je) ? [] : [`${kde}: má byť ${JSON.stringify(ocakavane)}, je ${JSON.stringify(je)}`]
 }
+
+/**
+ * Zošity Rodina, Škola a Ja zakladalo jadro samo do 23. 12. 2026, pred prvým nasadením; odvtedy len Domov (rozhodol
+ * vlastník). Prázdne a nepremenované smú zmiznúť. Poznámka v nich ostane a je bez zošita.
+ */
+export function bezZrusenychZositov(vidno: Pohlad): Pohlad {
+  const v = structuredClone(vidno) as Record<string, { zosity: Record<string, { nazov: string }> } | null>
+  for (const kde of ['sukromny', 'rodina'])
+    for (const id of ['zosit-rodina', 'zosit-skola', 'zosit-ja']) if (v[kde]?.zosity[id]?.nazov === '') delete v[kde].zosity[id]
+  return v
+}

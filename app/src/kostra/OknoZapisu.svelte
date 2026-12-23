@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Rýchly zápis: najprv píš, až potom povedz, kam to patrí. Rozpísané prežije aj zavretie okna. -->
+<!-- Rýchly zápis: najprv píš, až potom povedz, kam to patrí. Kto okno len zavrie, má z textu poznámku. -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { jadro, otvorenyZosit, skus } from '../lib/app.svelte'
   import { chod } from '../lib/cesta.svelte'
+  import { KLUC_ZAPISU as KLUC } from '../lib/prvy-zapis'
   import { strazRozpisane } from '../lib/rozpisane'
   import { oznam, oznamSoSpat } from '../lib/toasty.svelte'
   import { txt, vzhlad } from '../lib/vzhlad.svelte'
@@ -12,17 +14,24 @@
 
   let { zavri, zdielane = '' }: { zavri: () => void; zdielane?: string } = $props()
 
-  const KLUC = 'm0.rozpisane'
   let text = $state('')
+  let nacitane = $state(false)
   let pole: HTMLTextAreaElement
-  const uloz = () => jadro().nastavenia.nastavZariadenie(KLUC, text)
+  const pridaj = (...casti: string[]) => (text = casti.filter(Boolean).join('\n'))
+  const rozpisane = jadro().nastavenia.zariadenie(KLUC, '').pripravene().then((t) => {
+    pridaj(t, text)
+    nacitane = true
+  })
+  // Kým sa rozpísané neprečíta, nič sa nezapisuje: prázdne pole by ho prepísalo.
+  const uloz = () => rozpisane.then(() => jadro().nastavenia.nastavZariadenie(KLUC, text))
 
   $effect(() => {
     pole.focus()
-    void jadro().nastavenia.zariadenie(KLUC, '').pripravene().then((t) => {
-      if (!text) text = zdielane ? [t, zdielane].filter(Boolean).join('\n') : t
-    })
     return strazRozpisane(uloz)
+  })
+  // Zdieľaný text môže prísť aj vtedy, keď je okno už otvorené a niečo v ňom je.
+  $effect(() => {
+    if (nacitane && zdielane) pridaj(untrack(() => text), zdielane)
   })
   $effect(() => {
     void text
@@ -35,36 +44,49 @@
     zavri()
     await uloz().catch(() => {})
   }
-  function odloz() {
+  /** Krížik, ťuknutie vedľa aj Späť: napísané sa nesmie potichu schovať, človek by ho hľadal medzi poznámkami. */
+  async function odloz() {
+    if (text.trim() && (await doPoznamok())) return
+    // Uložiť sa nedalo (napr. plné zariadenie): text ostane rozpísaný v tomto okne.
     void uloz().catch(() => {})
     zavri()
   }
 
-  async function doPoznamok() {
+  /** Druhé rýchle ťuknutie nesmie uložiť to isté znova. */
+  let uklada = false
+  async function raz(praca: () => Promise<boolean>): Promise<boolean> {
+    if (uklada) return true
+    uklada = true
+    return praca().finally(() => (uklada = false))
+  }
+
+  const doPoznamok = () => raz(async () => {
     const kam = jadro().sukromny ?? jadro().rodina.priestor.hodnota()
     const p = await skus(() => kam!.poznamky.vytvor({ ...zRychlehoZapisu(text), zosit: otvorenyZosit.id, zdroj: zdielane ? 'zdielanie' : 'rucne' }))
-    if (!p) return
+    if (!p) return false
     await skonci()
     oznam(txt().zapis.ulozene, { akcia: { text: txt().zapis.otvorit, spusti: () => chod('poznamky', p.id) }, ms: 6000 })
-  }
+    return true
+  })
 
   // Slovník vecí patrí k nákupom; zápis ho potrebuje až tu.
   const nakupy = Promise.all([import('../moduly/nakupy/logika'), import('../moduly/nakupy/pridanie')])
   nakupy.catch(() => {})
 
-  async function doNakupu() {
+  const doNakupu = () => raz(async () => {
     const casti = await skus(() => nakupy)
-    if (!casti) return
+    if (!casti) return false
     const [{ rozober }, { predvolenyZoznam, pridajNaZoznam }] = casti
     const kam = predvolenyZoznam()
     const nove = rozober(text, vzhlad.teraz.jazyk)
-    if (!kam || nove.length === 0) return
+    if (!kam || nove.length === 0) return false
     const v = await skus(() => pridajNaZoznam(kam.priestor, kam.zoznam, nove, 'zachytenie'))
-    if (!v) return
+    if (!v) return false
     await skonci()
     if (v.pridane === 0 && v.uzBoli[0]) oznam(txt().nakupy.uzJe(v.uzBoli[0]))
     else oznamSoSpat(txt().nakupy.pridane(v.pridane), v, 'pridane')
-  }
+    return true
+  })
 </script>
 
 <Okno nadpis={txt().zapis.nadpis} zavri={odloz}>

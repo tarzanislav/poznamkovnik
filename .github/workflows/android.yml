@@ -230,7 +230,7 @@ jobs:
           }
           postav stara
           # Vyššia verzia na skúšku aktualizácie; raz s rovnakým a raz s cudzím podpisom.
-          postav nova --config '{"version":"0.2.0"}'
+          postav nova --config '{"version":"99.0.0"}'
           export HESLO="$(openssl rand -hex 24)"
           keytool -genkeypair -keystore "$RUNNER_TEMP/cudzi.p12" -storetype PKCS12 -alias cudzi -storepass:env HESLO \
             -keyalg RSA -keysize 3072 -validity 1 -dname 'CN=Cudzi'

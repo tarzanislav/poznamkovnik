@@ -188,7 +188,7 @@ class Zariadenie:
         self.s.screenshot(path=kam)
 
     def text(self) -> str:
-        return self.s.locator("body").inner_text()
+        return self.s.locator("body").inner_text().replace("\u00a0", " ")
 
     def zacni(self) -> None:
         """Prvé spustenie bez otázok."""
@@ -252,6 +252,10 @@ class Zariadenie:
     def telo(self) -> str:
         return "\n".join(self.editor().locator("> *").all_inner_texts())
 
+    def vidi(self, kto: str, cas: float = 20) -> None:
+        """Veta pod názvom otvorenej poznámky: kto ju vidí."""
+        self.s.locator("button.komu").filter(has_text=kto).wait_for(timeout=cas * 1000)
+
     def zavri_poznamku(self) -> None:
         if self.uzke:
             self.spat()
@@ -266,6 +270,11 @@ class Zariadenie:
     def zavri_okno(self) -> None:
         self.s.get_by_role("dialog").get_by_role("button", name="Zavrieť", exact=True).click()
         self.s.get_by_role("dialog").wait_for(state="detached")
+
+    def obnov_stranku(self) -> None:
+        """Človek obnoví stránku. Zatvorené okno sa ešte vracia o krok v histórii a ten by práve začaté obnovenie zrušil."""
+        cakaj(lambda: self.s.get_by_role("dialog").count() == 0 and self.s.evaluate("history.state?.vrstva === undefined"), "okno zatvorené aj v histórii", 10, 0.05)
+        self.s.reload()
 
     # ───────── Nákup ─────────
 

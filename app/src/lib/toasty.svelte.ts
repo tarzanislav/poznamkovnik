@@ -49,6 +49,7 @@ export function zavriToast(id: number): void {
   drzane.delete(id)
   konce.delete(id)
   najneskor.delete(id)
+  oCom.delete(id)
   if (posledne?.id === id) posledne = undefined
   toasty = toasty.filter((t) => t.id !== id)
 }
@@ -58,6 +59,8 @@ export function oznam(
   volby: { druh?: Toast['druh']; akcia?: Toast['akcia']; trvaly?: boolean; ms?: number; podiel?: number } = {},
 ): number {
   const id = ++poradie
+  // Nová správa nahradí starú, ktorá už len informuje: „Poznámka je uložená · Otvoriť“ nemá svietiť nad „Poznámka je v koši“.
+  toasty.filter((t) => !t.trvaly && t.druh === 'info' && !najneskor.has(t.id)).forEach((t) => zavriToast(t.id))
   // Naraz najviac dva, aby nezakryli to, s čím človek pracuje; trvalé ostávajú.
   const prebytok = toasty.filter((t) => !t.trvaly)
   if (prebytok.length >= 2 && prebytok[0]) zavriToast(prebytok[0].id)
@@ -108,8 +111,16 @@ export function oznamChybu(text = txt().spolocne.nepodariloSa): void {
   oznam(text, { druh: 'chyba', ms: Math.max(8000, trvanie(text, false)) })
 }
 
-/** Oznam s tlačidlom Späť. */
-export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane'): void {
+/** Oznam o zmazaní → Id zmazanej veci. */
+const oCom = new Map<number, string>()
+
+/** Vec sa vrátila inou cestou (z koša); oznam, že je v koši, by už klamal. */
+export function zavriOznamO(vec: string): void {
+  for (const [id, co] of [...oCom]) if (co === vec) zavriToast(id)
+}
+
+/** Oznam s tlačidlom Vrátiť. `vec` je Id zmazanej veci, ak sa dá vrátiť aj inak. */
+export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane', vec?: string): void {
   let pouzite = false
   const vrat = () => {
     if (pouzite) return
@@ -120,9 +131,10 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
   const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ms: SPAT_MS[co] })
   najneskor.set(id, Date.now() + VRATIT_DO_MS - REZERVA)
   posledne = { id, vrat }
+  if (vec) oCom.set(id, vec)
 }
 
-/** Svieti „Späť“; obnovenie stránky na novú verziu by ho človeku vzalo. */
+/** Svieti „Vrátiť“; obnovenie stránky na novú verziu by ho človeku vzalo. */
 export const daSaVratit = (): boolean => najneskor.size > 0
 
 export function vratPosledne(): boolean {

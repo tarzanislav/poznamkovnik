@@ -43,6 +43,7 @@ import {
   type Priestor,
   type Priloha,
   type Profil,
+  type Rozbeh,
   type StavParovania,
   type StavSynchronizacie,
   type StavZariadenia,
@@ -74,6 +75,8 @@ export interface MoznostiNahrady extends Partial<Pick<MoznostiJadra, 'platforma'
   readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene' | 'spolocne' | 'autor'
   /** Umelé oneskorenie načítania a zápisu v ms. Predvolene 120. */
   readonly oneskorenie?: number
+  /** Ako dlho sa akože sťahuje knižnica dokumentov, v ms. Predvolene nič. */
+  readonly kniznica?: number
 }
 
 /** Ovládanie náhrady z testov a z vývojárskeho panela: veci, ktoré inak robí server alebo druhý človek. */
@@ -113,6 +116,7 @@ export async function otvorNahradu(moznosti: MoznostiNahrady = {}): Promise<Stav
 class Prostredie {
   readonly teraz: () => Cas
   readonly oneskorenie: number
+  readonly kniznica: number
   readonly platforma: Platforma
   readonly nazovZariadenia: string
   chybaZapisu: 'plne' | 'len_na_citanie' | undefined
@@ -121,6 +125,7 @@ class Prostredie {
   constructor(m: MoznostiNahrady) {
     this.teraz = m.teraz ?? (() => Date.now())
     this.oneskorenie = m.oneskorenie ?? 120
+    this.kniznica = m.kniznica ?? 0
     this.platforma = m.platforma ?? 'web'
     this.nazovZariadenia = m.nazovZariadenia ?? 'Tento prehliadač'
   }
@@ -1054,14 +1059,13 @@ function naplnSukromny(x: PriestorNahrady, teraz: Cas): void {
     {
       nazov: 'Triedna schôdzka',
       text: '# Program\n- výlet v máji\n- triedny fond\n\n# Zobrať\n- [ ] prezenčku\n- [x] pozvánky\n- [ ] kľúč od učebne',
-      zosit: 'zosit-skola',
       stitky: [skola.id],
       farba: 3,
     },
     'vsetci',
     teraz - 26 * HODINA,
   )
-  p.vloz({ nazov: '', text: 'Opýtať sa v knižnici na nové detektívky', zosit: 'zosit-ja', zdroj: 'hlas' }, 'vsetci', teraz - 3 * HODINA)
+  p.vloz({ nazov: '', text: 'Opýtať sa v knižnici na nové detektívky', zdroj: 'hlas' }, 'vsetci', teraz - 3 * HODINA)
   p.vloz({ nazov: 'Dlhá poznámka na skúšku posúvania', text: Array.from({ length: 80 }, (_, i) => `${i + 1}. riadok s textom, na ktorom sa dá skúsiť posúvanie a hľadanie.`).join('\n') }, 'vsetci', teraz - 9 * 24 * HODINA)
   const stara = p.vloz({ nazov: 'Starý zoznam vecí na výlet', text: 'spacák\nbaterka\nplášť do dažďa' }, 'vsetci', teraz - 15 * 24 * HODINA)
   p.sklad.mapa.set(stara.id, { ...stara, zmazane: teraz - 2 * 24 * HODINA })
@@ -1092,8 +1096,8 @@ function naplnRodinu(x: PriestorNahrady, druhy: IdClena, teraz: Cas): void {
   z.obchody.sklad.uloz(z.obchody.novy({ nazov: 'Potraviny na rohu', poradie_kategorii: [] }))
 
   const p = x.poznamky
-  p.vloz({ nazov: 'Kto kedy odváža deti', text: 'pondelok: mama\nutorok: otec\nstreda: mama', zosit: 'zosit-rodina' }, 'vsetci', teraz - 4 * 24 * HODINA)
-  p.vloz({ nazov: 'Darčeky pre deti', text: 'Len pre dospelých – deti túto poznámku nevidia.', zosit: 'zosit-rodina' }, 'dospeli', teraz - 6 * 24 * HODINA)
+  p.vloz({ nazov: 'Kto kedy odváža deti', text: 'pondelok: mama\nutorok: otec\nstreda: mama', zosit: 'zosit-domov' }, 'vsetci', teraz - 4 * 24 * HODINA)
+  p.vloz({ nazov: 'Darčeky pre deti', text: 'Len pre dospelých – deti túto poznámku nevidia.', zosit: 'zosit-domov' }, 'dospeli', teraz - 6 * 24 * HODINA)
 }
 
 // ───────────────────────── Hľadanie ─────────────────────────
@@ -1223,10 +1227,18 @@ function zaciatokNahrady(p: Prostredie, maUcet = false): Zaciatok {
     })
     return { parovanie, dokoncene }
   }
+  let rozbehnute: Rozbeh | undefined
   return {
     novyUcet: async () => {
       await p.pockaj()
       return vytvorJadro(p, { ukazka: false, rodina: false })
+    },
+    rozbehni: async () => {
+      await p.pockaj()
+      if (rozbehnute !== undefined) return rozbehnute
+      const jadro = vytvorJadro(p, { ukazka: false, rodina: false })
+      const { nastavenia } = jadro
+      return (rozbehnute = { nastavenia, pripravZvysok: () => p.pockaj(p.kniznica), dokonci: async () => jadro })
     },
     ukazQr: async (kto) => {
       await p.pockaj()

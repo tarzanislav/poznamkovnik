@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { dniDozadu, kedy, naOkraj, obnovaServera, odpocet, videneZariadenie } from '../src/lib/cas'
 import { rozober, zloz } from '../src/lib/cesta.svelte'
 import { popisPredzvesti, preZoznam } from '../src/lib/predzvest'
+import { rozbehnutyNakup, skonciNakup, zapisNakup } from '../src/lib/rozbehnuty-nakup'
 import { popisStavu } from '../src/lib/sync'
 import { iniciala, normalizuj, obsahuje, useky, zhody } from '../src/lib/text'
 import { overVzhlad } from '../src/lib/vzhlad.svelte'
@@ -102,7 +103,7 @@ describe('stav odosielania nikdy neklame', () => {
   })
   it('čakajúce zmeny a plný server povie ľudsky', () => {
     expect(popisStavu(stav({ caka: 3 }), 0, sk).kratko).toBe('3 zmeny čakajú na odoslanie')
-    expect(popisStavu(stav({ stav: 'pozastavene', caka: 3 }), 0, sk).dlho).toMatch(/^Na dnes je toho na server veľa\. Zmeny sú v zariadení a odošlú sa v noci po \d+:00\. Ak tu niečo chýba, stiahne sa tiež vtedy\.$/)
+    expect(popisStavu(stav({ stav: 'pozastavene', caka: 3 }), 0, sk).dlho).toMatch(/^Server dnes už nič viac neprijme\. Zmeny sú v zariadení a odošlú sa v noci po \d+:00, alebo keď aplikáciu potom otvoríš\. Čo tu chýba, príde tiež vtedy\.$/)
   })
 })
 
@@ -129,15 +130,32 @@ describe('zoznam poznámok', () => {
     const dlhy = 'x'.repeat(90) + '\ny'
     expect(zRychlehoZapisu(dlhy)).toEqual({ text: dlhy })
   })
-  it('predvolené zošity raz, preložené a na začiatku', () => {
+  it('predvolený zošit raz, preložený a na začiatku', () => {
     const z = (id: string, x: Partial<Zosit> = {}): Zosit => ({ id, vytvorene: 0, upravene: 0, vytvoril: 'm', priestor: 'x', okruh: 'vsetci', nazov: '', poradie: 'a', ...x })
-    const v = zlucZosity([z('vlastny', { nazov: 'Chata', poradie: '0' }), z('zosit-ja'), z('zosit-domov'), z('zosit-domov', { priestor: 'r' }), z('stary', { archivovany: true })])
-    expect(v.map((x) => nazovZosita(x, cs))).toEqual(['Domov', 'Já', 'Chata'])
+    const v = zlucZosity([z('vlastny', { nazov: 'Chata', poradie: '0' }), z('zosit-domov'), z('zosit-domov', { priestor: 'r' }), z('stary', { archivovany: true })])
+    expect(v.map((x) => nazovZosita(x, cs))).toEqual(['Domov', 'Chata'])
     expect(poradieNaKoniec(v) > 'a').toBe(true)
   })
   it('kôš', () => {
     const den = 86_400_000
     expect([0, 1, 29.5, 31].map((d) => dniVKosi(0, d * den))).toEqual([30, 29, 1, 0])
+  })
+})
+
+describe('rozbehnutý nákup po otvorení aplikácie odznova', () => {
+  const uloz = (v = new Map<string, string>()) => ({ getItem: (k: string) => v.get(k) ?? null, setItem: (k: string, h: string) => void v.set(k, h), removeItem: (k: string) => void v.delete(k) })
+  it('platí hodinu a po „Hotovo“ zmizne', () => {
+    const u = uloz()
+    expect(rozbehnutyNakup(u, 0)).toBeUndefined()
+    zapisNakup('z1', u, 1000)
+    expect(rozbehnutyNakup(u, 1000 + 59 * 60_000)).toBe('z1')
+    expect(rozbehnutyNakup(u, 1000 + 61 * 60_000)).toBeUndefined()
+    expect(rozbehnutyNakup(u, 0)).toBeUndefined()
+    skonciNakup(u)
+    expect(rozbehnutyNakup(u, 1000)).toBeUndefined()
+  })
+  it('poškodený záznam aplikáciu nezastaví', () => {
+    for (const h of ['', 'x', '3', '{"zoznam":1,"kedy":2}']) expect(rozbehnutyNakup(uloz(new Map([['poznamkovnik-obchod', h]])), 5)).toBeUndefined()
   })
 })
 

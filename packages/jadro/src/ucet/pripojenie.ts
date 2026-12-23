@@ -13,16 +13,20 @@ import { jeMojeOsvedcenie, overKartu, overOsvedcenie, vyrobOsvedcenie } from '..
 import { kluceUctu, noveKluceZariadenia } from '../sifrovanie/kluce'
 import { aadUctu, aadVstupu, dekodujQr, novyObsahQr, type ObsahQr, type StranaQr } from '../sifrovanie/parovanie'
 import { odpecat, zapecat } from '../sifrovanie/zapecat'
+import { USCHOVA } from '../ulozisko/uschova'
 import { doJson, type ZaznamKlucenky, zJson } from './klucenka'
 import { RelaciaParovania, type RolaParovania, type UlohyParovania } from './relacia'
 import type { StavRodiny } from './stav-rodiny'
 import { korenZKodu } from './zachrana'
-import { type NoveZariadenie, novyUcet, odlozStaryUcet, type TotoZariadenie, ulozZariadenie, upracStaryUcet, USCHOVA, zariadenieUctu } from './zariadenie'
+import { type NoveZariadenie, novyUcet, odlozStaryUcet, type TotoZariadenie, ulozZariadenie, upracStaryUcet, zariadenieUctu } from './zariadenie'
 
 interface PripojenaRelacia {
   readonly parovanie: Parovanie
   readonly dokoncene: Promise<Jadro>
 }
+
+/** Začiatok, pri ktorom účet už niekde je. */
+export type Pripojenie = Omit<Zaciatok, 'novyUcet' | 'rozbehni'>
 
 export class ParovanieUctu {
   readonly #relacie = new Set<Parovanie>()
@@ -152,14 +156,9 @@ export class ParovanieUctu {
 
   // ───────── Prijímajúca strana ─────────
 
-  /** Čisté zariadenie. */
-  zaciatok(): Zaciatok {
+  /** Čisté zariadenie. Nový účet sa zakladá bez knižnice dokumentov (otvor.ts). */
+  zaciatok(): Pripojenie {
     return {
-      novyUcet: async () => {
-        const z = novyUcet(this.p.platforma, this.p.teraz())
-        await ulozZariadenie(this.p.uschova, z)
-        return (await this.otvor(z)).spusti()
-      },
       ukazQr: async (kto) => this.#pripoj(novyObsahQr(kto.kto === 'moje' ? 'zariadenie' : 'clen'), 'ukazuje', kto, undefined),
       prijmiQr: async (t, ucel, kto) => {
         const q = this.#nacitajQr(t, ucel)
@@ -179,6 +178,7 @@ export class ParovanieUctu {
   pripojInam(j: JadroImpl): Zaciatok {
     return {
       novyUcet: () => Promise.reject(new Chyba('neplatne', 'Účet v zariadení už je')),
+      rozbehni: () => Promise.reject(new Chyba('neplatne', 'Účet v zariadení už je')),
       ukazQr: async (kto) => this.#pripoj(novyObsahQr(kto.kto === 'moje' ? 'zariadenie' : 'clen'), 'ukazuje', kto, j),
       prijmiQr: async (t, ucel, kto) => {
         const q = this.#nacitajQr(t, ucel)

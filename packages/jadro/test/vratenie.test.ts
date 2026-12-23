@@ -8,7 +8,7 @@ import { zosynchronizovane } from './pomocky/zariadenie'
 
 simulovanyCas()
 
-describe('Späť', () => {
+describe('Vrátiť', () => {
   const krok = () => {
     let teraz = 1_000_000
     let vratene = 0
