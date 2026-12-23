@@ -84,6 +84,98 @@ describe('prihlásenie a založenie', () => {
     expect((await server.stav()).zapisane - zapisane).toBeLessThanOrEqual(3)
   })
 
+  describe('predzvesti (0008)', () => {
+    /** Posledná predzvesť, ktorú spojenie dostalo: zariadenie, okruh a kód. */
+    const vidi = async (s: Spojenie): Promise<string[] | undefined> => {
+      await spracovane(s)
+      const m = s.prijate.filter((x) => x.typ === 'predzvesti').at(-1)
+      return m?.typ === 'predzvesti' ? m.zoznam.map((p) => `${p.zariadenie}:${p.okruh}:${p.kod}:${p.pocet}`).sort() : undefined
+    }
+    const uvidi = async (s: Spojenie, co: string[]): Promise<void> => {
+      for (let i = 0; i < 100 && (await vidi(s))?.join() !== co.join(); i++) await chvilu(20)
+      expect(await vidi(s)).toEqual(co)
+    }
+    const caka = (kod: number, okruh: 0 | 1 = 0, pocet = 3) => ({ typ: 'caka', okruh, hned: true, pocet, od: Date.now() - 1000, kod }) as const
+
+    it('E8 bežné čakanie nikto nevidí a nič nestojí; po odpojení ostane jeden riadok, po odoslaní žiadny', async () => {
+      const { ucet, z, p, s } = await novyUcet()
+      const druhe = ucet.zariadenie()
+      const { s: t } = await prihlas(url, druhe, p)
+      expect(await vidi(t)).toEqual([])
+      const { zapisane } = await server.stav()
+      s.posli(caka(0))
+      s.posli(caka(1))
+      await spracovane(s)
+      await uvidi(t, [`${z.id}:0:1:3`])
+      s.posli(caka(0))
+      await spracovane(s)
+      await uvidi(t, [])
+      // Predzvesť prežije uspatie objektu a do tejto chvíle sa nič nezapísalo.
+      await server.uspi(p)
+      expect((await server.stav()).zapisane).toBe(zapisane)
+      await s.zavri()
+      await uvidi(t, [`${z.id}:0:2:3`])
+      expect(await server.sql(p, "SELECT count(*) AS n FROM meta WHERE k LIKE 'caka:%'")).toEqual([{ n: 1 }])
+      await t.zavri()
+      await server.uspi(p)
+
+      const { s: t2 } = await prihlas(url, druhe, p)
+      expect(await vidi(t2)).toEqual([`${z.id}:0:2:3`])
+      // Zariadenie je späť, ale zmeny ešte neposlalo; sám sa o svojej predzvesti dozvie tiež.
+      const { s: s2 } = await prihlas(url, z, p)
+      expect(await vidi(s2)).toEqual([`${z.id}:0:1:3`])
+      await uvidi(t2, [`${z.id}:0:1:3`])
+      s2.posli({ typ: 'posli', cislo: 1, okruh: 0, zostava: true, obalky: [z.obalka(p)] })
+      await s2.cakaj('prijate')
+      expect(await vidi(t2)).toEqual([`${z.id}:0:1:3`])
+      s2.posli({ typ: 'posli', cislo: 2, okruh: 0, obalky: [z.obalka(p)] })
+      await s2.cakaj('prijate')
+      await uvidi(t2, [])
+      expect(await server.sql(p, "SELECT count(*) AS n FROM meta WHERE k LIKE 'caka:%'")).toEqual([{ n: 0 }])
+      // Čo zariadenie odoslalo, po jeho odchode už nikoho nestraší.
+      await s2.zavri()
+      expect(await vidi(t2)).toEqual([])
+    })
+
+    it('E8 zariadenie, ktoré sa znova pripojilo skôr, než server zbadal koniec starého spojenia, nič nezanechá', async () => {
+      const { ucet, z, p, s } = await novyUcet()
+      const { s: t } = await prihlas(url, ucet.zariadenie(), p)
+      s.posli(caka(0))
+      await spracovane(s)
+      const { s: s2 } = await prihlas(url, z, p)
+      await s.zavri()
+      await spracovane(s2)
+      await chvilu(100)
+      expect(await vidi(t)).toEqual([])
+    })
+
+    it('E10 dieťa predzvesť okruhu dospelých nedostane; odobraté ani zablokované zariadenie nestraší', async () => {
+      const { H, D, r, zd, sh, sd, sc } = await novaRodina()
+      sd.posli(caka(3, 1))
+      sd.posli(caka(5, 0))
+      await uvidi(sh, [`${zd.id}:0:5:3`, `${zd.id}:1:3:3`])
+      await uvidi(sc, [`${zd.id}:0:5:3`])
+      sc.posli(caka(1, 1))
+      expect((await sc.chyba()).kod).toBe('bez_prava')
+      await sd.zavri()
+      const druhe = D.zariadenie()
+      const { s: d2 } = await prihlas(url, druhe, r.id)
+      expect((await vidi(d2))?.length).toBe(2)
+      d2.posli({ typ: 'zablokuj', vyrok: D.vyrokZablokuj(zd.id) })
+      await d2.cakaj('hotovo')
+      await uvidi(sh, [])
+      d2.posli(caka(7, 0))
+      d2.posli(caka(7, 1))
+      await uvidi(sc, [`${druhe.id}:0:7:3`])
+      await d2.zavri()
+      await pridajZaznam(sh, r, r.zaznam(H, { ukon: 'zmen_rolu', clen: D.clen, rola: 'dieta' }))
+      await uvidi(sh, [`${druhe.id}:0:7:3`])
+      await pridajZaznam(sh, r, r.zaznam(H, { ukon: 'odober', clen: D.clen }))
+      await uvidi(sh, [])
+      await uvidi(sc, [])
+    })
+  })
+
   it('V1 ahoj nečlena, cudzí podpis výzvy a výzva z iného spojenia sa odmietnu bez dát', async () => {
     const { z, p } = await novyUcet()
     const cudzi = new Ucet().zariadenie()
@@ -153,7 +245,7 @@ describe('prihlásenie a založenie', () => {
     // Útočník bol prihlásený skôr; v priestore obete už nedostane nič.
     await s.posliObalky(0, z.obalka(obet.sukromny))
     expect(await su.zatvorene).toBe(ZATVORENIE.zmenaClenstva)
-    expect(su.prijate).toEqual([{ typ: 'pritomni', moje: 0, ini: 0 }])
+    expect(su.prijate).toEqual([{ typ: 'pritomni', moje: 0, ini: 0 }, { typ: 'predzvesti', zoznam: [] }])
   })
 
   it('existujúci priestor sa druhý raz nezaloží', async () => {
@@ -1240,7 +1332,7 @@ describe('rodina', () => {
     expect((await sc.chyba()).kod).toBe('bez_prava')
     sc.posli({ typ: 'daj_kluce', okruh: 1 })
     expect((await sc.chyba()).kod).toBe('bez_prava')
-    expect(sc.prijate.filter((m) => m.typ !== 'pritomni')).toEqual([])
+    expect(sc.prijate.filter((m) => m.typ !== 'pritomni' && m.typ !== 'predzvesti')).toEqual([])
     const { vitaj } = await prihlas(url, zc, r.id)
     expect(vitaj.okruhy.map((o) => o.okruh)).toEqual([0])
   })

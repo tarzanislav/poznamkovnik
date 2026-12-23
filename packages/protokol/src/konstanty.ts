@@ -56,6 +56,10 @@ export const LIMITY = {
   zapecatene: 512,
   prilohNaDokument: 200,
   clenovRodiny: 12,
+  /** Najviac toľko predzvestí dostane jedno zariadenie (0008). */
+  predzvesti: 100,
+  /** Predzvestí jedného zariadenia za minútu; klient ich pošle nanajvýš niekoľko. */
+  predzvestiZaMinutu: 30,
   spravaSchranky: 65_536,
   zaloha: 1_024,
 } as const
