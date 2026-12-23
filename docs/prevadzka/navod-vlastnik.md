@@ -84,7 +84,7 @@ Hlavná vetva `main` je verzia, ktorá smie ísť k ľuďom.
 Potom **Settings** → **General**, časť **Pull Requests**:
 
 - **Allow merge commits** nechajte zaškrtnuté, **Allow squash merging** a **Allow rebase merging** odškrtnite. Každá žiadosť sa tak zlučuje rovnako a v histórii je vidno, čo prišlo naraz.
-- **Allow auto-merge** má byť vypnuté, **Automatically delete head branches** zapnuté.
+- **Allow auto-merge** aj **Automatically delete head branches** nechajte vypnuté. Zapnuté mazanie by po každom vydaní zmazalo pracovnú vetvu `vyvoj`.
 
 ## E. Stráženie tajomstiev, akcií a vydaní (asi 5 minút)
 
