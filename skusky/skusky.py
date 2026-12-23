@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 """Skúšky celku: aplikácia v skutočnom prehliadači, skutočný server v miestnom workerd a viac
-zariadení naraz, ovládaných cez obrazovku. Spúšťa sa len ručne a miestne, nie v CI:
+zariadení naraz, ovládaných cez obrazovku. Na GitHube ju spúšťa workflow Skúšobňa, miestne:
 
     python3 skusky/skusky.py            všetko (asi pol hodiny, najdlhšie trvá e2)
     python3 skusky/skusky.py a c f2     len vybrané časti
