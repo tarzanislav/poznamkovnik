@@ -136,7 +136,7 @@ export const SKUPINY = [
   { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|prvky\/VyberFarby|lib\/(rastie|postupne\.svelte))\.(svelte|ts)(\?|$)/ },
   // Prehľad je u nových ľudí prvá obrazovka; riadky pripomienok potrebuje o chvíľu aj pruh s upozornením.
   { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)\.ts$/ },
-  { name: 'prehlad', test: /\/app\/src\/moduly\/prehlad\/(?!OknoPanelov|OknoObce|nacitaj)|\/obsah\/meniny\/|\/jadro\/src\/sviatky\.ts$/ },
+  { name: 'prehlad', test: /\/app\/src\/moduly\/prehlad\/(?!OknoPanelov|OknoObce|nacitaj)|\/obsah\/meniny\/(sk|cz)\.json|\/jadro\/src\/sviatky\.ts$/ },
 ].map((s) => ({ ...s, priority: 1, includeDependenciesRecursively: false })).concat({ name: 'prva', tags: ['$initial'] } as never)
 
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */

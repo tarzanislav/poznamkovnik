@@ -25,7 +25,7 @@
   </header>
   {#if rozlozenie.nacitane}
     <!-- Iný výber panelov sleduje iné veci, preto sa začne odznova; iné poradie len presunie, čo tu už je. -->
-    {#key zapnute.map((p) => p.id).toSorted().join() + lista.zapnuty('pripomienky')}
+    {#key zapnute.map((p) => p.id).toSorted().join() + lista.zapnuty('pripomienky') + lista.zapnuty('dni')}
       <Panely panely={zapnute}>
         <button class="tl uprava netlacit" onclick={() => (upravuje = true)}><Ikona meno="nastavenia" velkost={22} />{txt().nastavenia.lista.prehlad}</button>
       </Panely>

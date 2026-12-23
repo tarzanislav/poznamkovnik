@@ -187,6 +187,16 @@ export const de: TextyPripomienok = {
     zmeskaneSkryte: 'Öffne Poznámkovník und sieh sie dir an.',
   },
 
+  den: {
+    druhy: { narodeniny: 'Geburtstag', meniny: 'Namenstag', vyrocie: 'Jahrestag', pamiatka: 'Gedenktag', vlastna: 'wichtiger Tag' },
+    narodeniny: (kedy) => `hat ${kedy} Geburtstag`,
+    meniny: (kedy) => `hat ${kedy} Namenstag`,
+    rokov: (n) => s(n, 'Jahr', 'Jahre'),
+    vyrocie: (n) => `${n}. Jahrestag`,
+    bolo: (dni) => (dni === 1 ? 'gestern' : `vor ${dni} Tagen`),
+    vyberDarcek: 'Zeit, ein Geschenk auszusuchen.',
+  },
+
   ticho: {
     nadpis: 'Ruhezeit',
     text: 'In dieser Zeit stört dich Poznámkovník nicht. Was hineinfällt, kommt danach auf einmal.',

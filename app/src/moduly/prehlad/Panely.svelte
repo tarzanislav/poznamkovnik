@@ -13,7 +13,7 @@
   let { panely, children }: { panely: readonly Panel[]; /** Pod panelmi; ukáže sa až s nimi. */ children: Snippet } = $props()
 
   const lista = sledujListu()
-  const spolocne = untrack(() => sledujSpolocne((id) => panely.some((p) => p.id === id), lista.zapnuty('pripomienky')))
+  const spolocne = untrack(() => sledujSpolocne((id) => panely.some((p) => p.id === id), lista.zapnuty('pripomienky'), lista.zapnuty('dni')))
   const zdroje = untrack(() => new Map(panely.map((p) => [p.id, p.sleduj(spolocne)])))
   const vsetky = $derived([...zdroje.values()].every((z) => z.nacitane))
   /** Čo sa raz ukázalo, už neskryje ani čítanie iného zoznamu. */

@@ -197,6 +197,18 @@ export const sk = {
     zmeskaneSkryte: 'Otvor Poznámkovník a pozri si ich.',
   },
 
+  /** Dôležité dni: v upozornení, v pruhu aj na obrazovke. Meno je vždy v nadpise, vo vete sa neskloňuje. */
+  den: {
+    druhy: { narodeniny: 'narodeniny', meniny: 'meniny', vyrocie: 'výročie', pamiatka: 'deň spomienky', vlastna: 'dôležitý deň' },
+    narodeniny: (kedy: string) => `${kedy} má narodeniny`,
+    meniny: (kedy: string) => `${kedy} má meniny`,
+    rokov: (n: number) => sPoctom(n, 'rok', 'roky', 'rokov'),
+    vyrocie: (n: number) => `${n}. výročie`,
+    /** Deň, ktorý práve bol; dozvie sa ho, kto aplikáciu dva dni neotvoril. */
+    bolo: (dni: number) => (dni === 1 ? 'včera' : `pred ${dni} dňami`),
+    vyberDarcek: 'Čas vybrať darček.',
+  },
+
   ticho: {
     nadpis: 'Tiché hodiny',
     text: 'V tomto čase ťa Poznámkovník neruší. Čo v ňom vyjde, príde naraz po ňom.',

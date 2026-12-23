@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
 // Čo panely sledujú. Všetko z miestnych dát; volať len pri vzniku komponentu.
 
-import { type Datum, type Polozka, type Poznamka, sviatky, type Zoznam } from '@poznamkovnik/jadro'
+import { type Datum, najblizsieDni, type Polozka, type Poznamka, sviatky, type Zoznam } from '@poznamkovnik/jadro'
 import { jadro } from '../../lib/app.svelte'
 import { denSuboru } from '../../lib/cas'
 import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
 import { vzhlad } from '../../lib/vzhlad.svelte'
+import { sledujLudi } from '../dni/zdroje.svelte'
 import { spojDvojnikov, zoradZoznamy } from '../nakupy/veci'
 import { sledujCas, sledujClenov, sledujUlohy } from '../pripomienky/zdroje.svelte'
 import { KLUC_OBCE, KLUC_PREDPOVEDE, type Obec, type Predpoved } from './pocasie'
-import { DNI_AGENDY, dniAgendy, KLUC_KRAJINY, krajinaPodla, rozdelUlohy } from './logika'
+import { DNI_AGENDY, DNI_PANELU, dniAgendy, KLUC_KRAJINY, krajinaPodla, rozdelUlohy } from './logika'
 
 /** Čo o svojom obsahu povie každý panel. */
 export interface ZdrojPanelu {
@@ -36,19 +37,27 @@ export function sledujKrajinu() {
 }
 
 /** Úlohy, čas a krajina: potrebuje ich viac panelov naraz a každá vec má byť na Prehľade len raz. */
-export function sledujSpolocne(zapnuty: (panel: string) => boolean, sPripomienkami: boolean) {
+export function sledujSpolocne(zapnuty: (panel: string) => boolean, sPripomienkami: boolean, sLudmi: boolean) {
   const ulohy = sledujUlohy()
   const clenovia = sledujClenov()
   const cas = sledujCas()
   const krajina = sledujKrajinu()
+  const ludia = sledujLudi(sLudmi)
   const dnes = $derived<Datum>(denSuboru(new Date(cas.teraz)))
   const rozdelene = $derived(rozdelUlohy(sPripomienkami ? ulohy.pripomienky : [], sPripomienkami ? ulohy.terminy : [], cas.teraz, (p) => jadro().ja(p), zapnuty))
-  const dni = $derived(dniAgendy(rozdelene.tyzden, krajina.krajina ? sviatky(krajina.krajina, dnes, DNI_AGENDY) : []))
+  const vTyzdni = $derived(najblizsieDni(ludia.dni, dnes, DNI_AGENDY))
+  /** Panel s ľuďmi vypnutý: dnešok a zajtrajšok sú v agende, aby sa nestratili. */
+  const vPaneli = zapnuty('dni') ? DNI_PANELU : 0
+  const dni = $derived(dniAgendy(rozdelene.tyzden, krajina.krajina ? sviatky(krajina.krajina, dnes, DNI_AGENDY) : [], vTyzdni.filter((v) => v.o >= vPaneli)))
   return {
     ulohy,
     clenovia,
     cas,
     krajina,
+    ludia,
+    get blizkeDni() {
+      return vTyzdni.filter((v) => v.o < DNI_PANELU)
+    },
     /** Mení sa až o polnoci, na rozdiel od `cas.teraz`. */
     get dnes() {
       return dnes

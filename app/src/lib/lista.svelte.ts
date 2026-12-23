@@ -2,7 +2,7 @@
 // Čo je na spodnej lište telefónu a čo pod „Viac“. Poradie platí pre zariadenie, vypnuté moduly pre celý účet (0009 C).
 
 import { type Modul, MODULY } from '../moduly/register'
-import { jadro } from './app.svelte'
+import { jadro, jeSpolocne } from './app.svelte'
 import { sleduj } from './sleduj.svelte'
 import { start } from './start.svelte'
 
@@ -24,7 +24,8 @@ export function sledujListu(): { readonly moduly: readonly Modul[]; readonly por
   const ulozene = sleduj(() => jadro().nastavenia.zariadenie<readonly string[] | null>(KLUC_LISTY, null))
   const ucet = sleduj(() => jadro().nastavenia.ucet)
   // Kto si poradie nezvolil, má Prehľad navrchu, len keď sa ním aplikácia otvára; inak nič nezmení miesto.
-  const vsetky = $derived(zoradModuly(MODULY, ulozene.hodnota ?? (start.prehladom ? ['prehlad'] : [])))
+  const mozne = MODULY.filter((m) => !m.lenSukromne || !jeSpolocne())
+  const vsetky = $derived(zoradModuly(mozne, ulozene.hodnota ?? (start.prehladom ? ['prehlad'] : [])))
   return {
     get moduly() {
       return vsetky.filter((m) => !jeVypnuty(m, ucet.hodnota?.moduly))
@@ -32,7 +33,7 @@ export function sledujListu(): { readonly moduly: readonly Modul[]; readonly por
     get poradie() {
       return vsetky.map((m) => m.id)
     },
-    zapnuty: (id) => !vsetky.some((m) => m.id === id && jeVypnuty(m, ucet.hodnota?.moduly)),
+    zapnuty: (id) => vsetky.some((m) => m.id === id && !jeVypnuty(m, ucet.hodnota?.moduly)),
   }
 }
 

@@ -12,6 +12,7 @@ export const de: TextyPrehladu = {
 
   panely: {
     dnes: 'Heute',
+    dni: 'Geburtstage und Namenstage',
     pocasie: 'Wetter',
     po_termine: 'Verpasst und überfällig',
     moje: 'Für mich',

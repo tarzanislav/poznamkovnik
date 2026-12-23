@@ -190,6 +190,16 @@ export const cs: TextyPripomienok = {
     zmeskaneSkryte: 'Otevři Poznámkovník a podívej se na ně.',
   },
 
+  den: {
+    druhy: { narodeniny: 'narozeniny', meniny: 'jmeniny', vyrocie: 'výročí', pamiatka: 'den vzpomínky', vlastna: 'důležitý den' },
+    narodeniny: (kedy) => `${kedy} má narozeniny`,
+    meniny: (kedy) => `${kedy} má jmeniny`,
+    rokov: (n) => sPoctom(n, 'rok', 'roky', 'let'),
+    vyrocie: (n) => `${n}. výročí`,
+    bolo: (dni) => (dni === 1 ? 'včera' : `před ${dni} dny`),
+    vyberDarcek: 'Čas vybrat dárek.',
+  },
+
   ticho: {
     nadpis: 'Tiché hodiny',
     text: 'V téhle době tě Poznámkovník neruší. Co v ní vyjde, přijde najednou po ní.',

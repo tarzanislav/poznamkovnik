@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { type Pripomienka, sviatky, type Termin } from '@poznamkovnik/jadro'
+import { dniRoka, najblizsieDni, type Osoba, type Pripomienka, sviatky, type Termin } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
 import cz from '../../obsah/meniny/cz.json'
 import skMeniny from '../../obsah/meniny/sk.json'
@@ -56,6 +56,14 @@ describe('čo je v ktorom paneli', () => {
   })
 })
 
+describe('ľudia v agende', () => {
+  it('deň s narodeninami je v agende, aj keď v ňom nič iné nie je', () => {
+    const dni = dniRoka({ osoby: [{ id: 'o', meno: 'Katka', narodeniny: '12-27', meniny: '12-24', vytvorene: 0 }] as unknown as Osoba[], prilezitosti: [], darceky: [] }, { kroky_narodenin: [0], kroky_menin: [0] })
+    const agenda = dniAgendy([], sviatky('SK', '2026-12-24', 3), najblizsieDni(dni, '2026-12-23', 7))
+    expect(agenda.map((d) => [d.datum.slice(5), d.ludia.map((v) => v.den.druh)])).toEqual([['12-24', ['meniny']], ['12-25', []], ['12-26', []], ['12-27', ['narodeniny']]])
+  })
+})
+
 describe('krajina sviatkov a menín', () => {
   it('zvolená má prednosť, inak podľa jazyka; keď sa to nevie, treba sa opýtať', () => {
     expect(krajinaPodla('CZ', 'sk', ['sk-SK'])).toBe('CZ')
@@ -93,7 +101,7 @@ it('pri sviatku je napísané, či je voľno; cez víkend sa o práci nehovorí'
 
 describe('panely', () => {
   it('Id sa ukladajú v zariadeniach ľudí, preto sa nemenia', () => {
-    expect([...register.matchAll(/id: '(\w+)'/g)].map((m) => m[1])).toEqual(['dnes', 'pocasie', 'po_termine', 'moje', 'agenda', 'nakupy', 'pripnute'])
+    expect([...register.matchAll(/id: '(\w+)'/g)].map((m) => m[1])).toEqual(['dnes', 'dni', 'pocasie', 'po_termine', 'moje', 'agenda', 'nakupy', 'pripnute'])
   })
   it('do stĺpcov sa rozdávajú zľava', () => {
     expect(doStlpcov([1, 2, 3, 4, 5], 3)).toEqual([[1, 4], [2, 5], [3]])

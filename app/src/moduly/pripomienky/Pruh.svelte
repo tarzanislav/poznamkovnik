@@ -2,7 +2,7 @@
 <!-- Upozornenie v otvorenej aplikácii: pruh nad obrazovkou. Odsunie obsah, nikdy ho neprekryje, a kým človek píše alebo
      má otvorené okno, počká. Kedy a na čo upozorniť, rozhoduje plán v jadre (0009 A). -->
 <script lang="ts">
-  import type { Pripomienka, Upozornenie } from '@poznamkovnik/jadro'
+  import { type DenRoka, oKolkoDni, type Pripomienka, type Upozornenie } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
   import { jadro } from '../../lib/app.svelte'
   import { cesta, chod } from '../../lib/cesta.svelte'
@@ -12,16 +12,19 @@
   import { caka } from '../../lib/upozornenia.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import { sledujLudi } from '../dni/zdroje.svelte'
   import { kedyPripomienky, meno, skupina } from './logika'
   import { ohlasUkazane } from './dorucovanie'
   import OknoOdlozenia from './OknoOdlozenia.svelte'
   import { ptxt } from './texty.svelte'
   import { jePripomienka, slovom, type Uloha, vybav } from './ukony'
+  import { vetaDna } from './upozornenie'
   import { sledujCas, sledujUlohy } from './zdroje.svelte'
 
   const { upozornenia, synchronizacia, rodina } = jadro()
   const plan = sleduj(() => upozornenia.plan)
   const ulohy = sledujUlohy()
+  const ludia = sledujLudi()
   const cas = sledujCas()
 
   /** Jadro berie upozornenie ako zmeškané po desiatich minútach. */
@@ -75,13 +78,21 @@
       return z.stav === 'aktivna' && z.termin.datum === p.vyskyt.datum && z.termin.cas === p.vyskyt.cas ? [z] : z.stav === 'odlozena' && u.kedy >= (z.odlozene_do ?? Infinity) ? [z] : []
     })
   }
-  const pruhy = $derived(ukazane.map((u) => ({ u, veci: plati(u) })).filter((x) => x.veci.length > 0))
+  /** Dni ľudí, ktorí tu stále sú; zmazaný človek alebo zmenený dátum pruh zavrie. */
+  const dniZ = (u: Upozornenie): readonly { readonly den: DenRoka; readonly datum: string }[] =>
+    u.polozky.flatMap((p) => {
+      const den = p.co === 'den' ? ludia.dni.find((d) => d.id === p.zaznam.id && d.den === p.zaznam.den) : undefined
+      return den ? [{ den, datum: p.vyskyt.datum }] : []
+    })
+  const pruhy = $derived(ukazane.map((u) => ({ u, veci: plati(u), dni: dniZ(u) })).filter((x) => x.veci.length + x.dni.length > 0))
   const prvy = $derived(pruhy[0])
-  const sam = $derived(prvy?.veci.length === 1 ? prvy.veci[0] : undefined)
+  const den = $derived(prvy && prvy.veci.length === 0 && prvy.dni.length === 1 ? prvy.dni[0] : undefined)
+  const sam = $derived(prvy?.veci.length === 1 && prvy.dni.length === 0 ? prvy.veci[0] : undefined)
 
   // Kto otvorí Pripomienky, vidí zmeškané priamo na zozname; súhrn nad ním by to len opakoval.
   $effect(() => {
-    if (cesta.teraz.modul === 'pripomienky' && prvy && !sam) zavri(prvy.u)
+    if (cesta.teraz.modul === 'pripomienky' && prvy && !sam && prvy.dni.length === 0) zavri(prvy.u)
+    else if (cesta.teraz.modul === 'dni' && prvy && prvy.veci.length === 0) zavri(prvy.u)
   })
 
   function zavri(u: Upozornenie) {
@@ -95,6 +106,11 @@
   function otvor(u: Upozornenie, z?: Uloha) {
     zavri(u)
     chod('pripomienky', ...(z ? [z.id] : []))
+  }
+
+  function otvorDen(u: Upozornenie, d?: DenRoka) {
+    zavri(u)
+    chod('dni', ...(d ? [d.osoba ?? d.id] : []))
   }
 
   // Bodka na lište: niečo sa zmeškalo alebo mi niekto niečo pridelil a ešte som to nevidel.
@@ -126,16 +142,21 @@
 
 <div class="miesto netlacit" role="status">
   {#if prvy}
-    {@const { u, veci } = prvy}
-    <div class="pruh">
-      <span class="ikona"><Ikona meno="pripomienky" /></span>
-      <button class="text" onclick={() => otvor(u, sam)}>
-        {#if sam}
+    {@const { u, veci, dni } = prvy}
+    {@const nazvy = [...dni.map((d) => d.den.nazov), ...veci.map((z) => z.nazov)]}
+    {@const lenDni = veci.length === 0}
+    <div class="pruh" class:tichy={den?.den.ticho}>
+      <span class="ikona"><Ikona meno={!lenDni ? 'pripomienky' : den?.den.ticho ? 'srdce' : 'darcek'} /></span>
+      <button class="text" onclick={() => (lenDni ? otvorDen(u, den?.den) : otvor(u, sam))}>
+        {#if den}
+          <b>{den.den.nazov}</b>
+          <span class="male">{vetaDna(den.den, den.datum, oKolkoDni(den.datum, cas.teraz), ptxt())}{pruhy.length > 1 ? `, ${ptxt().upozornenie.este(pruhy.length - 1)}` : ''}</span>
+        {:else if sam}
           <b>{sam.nazov}</b>
           <span class="male">{slovom(jePripomienka(sam) ? kedyPripomienky(sam) : { datum: sam.do })}{pruhy.length > 1 ? `, ${ptxt().upozornenie.este(pruhy.length - 1)}` : ''}</span>
         {:else}
-          <b>{ptxt().upozornenie.zmeskane(veci.length)}</b>
-          <span class="male">{veci.slice(0, 2).map((z) => z.nazov).join(', ')}{veci.length > 2 ? ` ${ptxt().upozornenie.este(veci.length - 2)}` : ''}</span>
+          <b>{dni.length > 0 ? ptxt().balik.viac(nazvy.length) : ptxt().upozornenie.zmeskane(veci.length)}</b>
+          <span class="male">{nazvy.slice(0, 2).join(', ')}{nazvy.length > 2 ? ` ${ptxt().upozornenie.este(nazvy.length - 2)}` : ''}</span>
         {/if}
       </button>
       <button class="tl-ikona" aria-label={txt().spolocne.zavriet} onclick={() => zavri(u)}><Ikona meno="zavriet" velkost={20} /></button>
@@ -144,7 +165,7 @@
           <button class="tl" onclick={() => hotovo(u, sam)}>{ptxt().komu.hotovo}</button>
           {#if jePripomienka(sam)}<button class="tl" onclick={() => ((odklada = sam as Pripomienka), zavri(u))}>{ptxt().ukony.odlozit}</button>{/if}
         {:else}
-          <button class="tl" onclick={() => otvor(u)}>{ptxt().upozornenie.ukazat}</button>
+          <button class="tl" onclick={() => (lenDni ? otvorDen(u, den?.den) : otvor(u))}>{ptxt().upozornenie.ukazat}</button>
         {/if}
       </div>
     </div>
@@ -170,6 +191,12 @@
     border-radius: 14px;
     background: var(--papier);
     box-shadow: inset 0 0 0 2px var(--pero);
+  }
+  .tichy {
+    box-shadow: inset 0 0 0 1px var(--obrys);
+  }
+  .tichy .ikona {
+    color: var(--text-2);
   }
   /* Horný okraj telefónu už vynechal pruh; obrazovka pod ním ho nemá vynechať druhý raz. */
   .miesto:has(.pruh) ~ :global(*) {

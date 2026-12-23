@@ -68,6 +68,23 @@ export function datum(cas: number, t: Jazyk): string {
   return format(t.kod, 'denRok').format(cas)
 }
 
+const dlhe = new Map<string, Intl.DateTimeFormat>()
+/** „12. marca“, s rokom „12. marca 1985“; `datum` je `RRRR-MM-DD`. Mesiac slovom sa číta ľahšie a v žiadnom jazyku nemýli. */
+export function denSlovne(datum: string, t: Jazyk, sRokom = false): string {
+  const kluc = `${t.kod}|${sRokom}`
+  let f = dlhe.get(kluc)
+  if (!f) dlhe.set(kluc, (f = new Intl.DateTimeFormat(t.kod, { timeZone: 'UTC', day: 'numeric', month: 'long', ...(sRokom ? { year: 'numeric' } : {}) })))
+  return f.format(new Date(`${datum}T00:00:00Z`)).replace(/(\d\.?) /g, '$1\u00a0')
+}
+
+/** Názov mesiaca samostatne, „marec“; `kratko` „mar“. Mesiac je 1 až 12. */
+export function menoMesiaca(mesiac: number, t: Jazyk, kratko = false): string {
+  const kluc = `${t.kod}|mesiac|${kratko}`
+  let f = dlhe.get(kluc)
+  if (!f) dlhe.set(kluc, (f = new Intl.DateTimeFormat(t.kod, { timeZone: 'UTC', month: kratko ? 'short' : 'long' })))
+  return f.format(Date.UTC(2026, mesiac - 1, 15)).replace(/\.$/, '')
+}
+
 /** Dnešný dátum do názvu súboru, „2026-12-23“; podľa hodín zariadenia, nie UTC. */
 export function denSuboru(d: Date): string {
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')

@@ -193,6 +193,16 @@ export const ru: TextyPripomienok = {
     zmeskaneSkryte: 'Открой Poznámkovník и посмотри их.',
   },
 
+  den: {
+    druhy: { narodeniny: 'день рождения', meniny: 'именины', vyrocie: 'годовщина', pamiatka: 'день памяти', vlastna: 'важный день' },
+    narodeniny: (kedy) => `${kedy} день рождения`,
+    meniny: (kedy) => `${kedy} именины`,
+    rokov: (n) => s(n, 'год', 'года', 'лет'),
+    vyrocie: (n) => `${n}-я годовщина`,
+    bolo: (dni) => (dni === 1 ? 'вчера' : `${dni} дня назад`),
+    vyberDarcek: 'Пора выбрать подарок.',
+  },
+
   ticho: {
     nadpis: 'Тихие часы',
     text: 'В это время Poznámkovník тебя не беспокоит. Что на него придётся, придёт сразу после.',

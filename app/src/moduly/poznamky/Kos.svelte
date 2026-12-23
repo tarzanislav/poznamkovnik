@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Kôš: poznámky, nákupné zoznamy, pripomienky a termíny zmazané za posledných 30 dní, s jedným ťuknutím na obnovu. -->
+<!-- Kôš: poznámky, nákupné zoznamy, pripomienky, termíny, ľudia a darčeky zmazané za posledných 30 dní, s jedným ťuknutím na obnovu. -->
 <script lang="ts">
-  import type { Poznamka, Priestor, Pripomienka, Termin, Zoznam } from '@poznamkovnik/jadro'
+  import type { Darcek, Osoba, PlanDarcekov, Poznamka, Priestor, Prilezitost, Pripomienka, Termin, Zoznam } from '@poznamkovnik/jadro'
   import { jadro, skus } from '../../lib/app.svelte'
-  import type { Sledovana } from '../../lib/sleduj.svelte'
+  import { type Sledovana } from '../../lib/sleduj.svelte'
   import { sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, zavriOznamO } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -16,22 +16,28 @@
   const kos = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.kos))
   const zoznamy = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.hlavicky.kos))
   const pripomienky = sledujVsetky<Pripomienka | Termin>(() => (priestory.hodnota ?? []).flatMap((p) => [p.pripomienky.kos, p.terminy.kos]))
-  type Vec = { readonly druh: 'poznamka'; readonly z: Poznamka } | { readonly druh: 'zoznam'; readonly z: Zoznam } | { readonly druh: 'pripomienka'; readonly z: Pripomienka | Termin }
-  const IKONY = { poznamka: 'poznamky', zoznam: 'nakupy', pripomienka: 'pripomienky' } as const
+  // Ľudia, dni a darčeky sú len v mojom priestore.
+  type ZLudi = Osoba | Prilezitost | Darcek | PlanDarcekov
+  const DRUHY_LUDI = ['osoby', 'prilezitosti', 'darceky', 'plany'] as const
+  const ludia = DRUHY_LUDI.map((k) => sledujVsetky<ZLudi>(() => (jadro().sukromny ? [jadro().sukromny!.ludia[k].kos] : [])))
+  const nazovLudi = (z: ZLudi) => ('meno' in z ? [z.meno, z.priezvisko].filter(Boolean).join(' ') : 'sezona' in z ? z.sezona : z.nazov)
+  type Vec = { readonly druh: 'poznamka'; readonly z: Poznamka } | { readonly druh: 'zoznam'; readonly z: Zoznam } | { readonly druh: 'pripomienka'; readonly z: Pripomienka | Termin } | { readonly druh: 'ludia'; readonly z: ZLudi }
+  const IKONY = { poznamka: 'poznamky', zoznam: 'nakupy', pripomienka: 'pripomienky', ludia: 'darcek' } as const
   const zoradene = $derived(
-    [...kos.hodnota.map((z): Vec => ({ druh: 'poznamka', z })), ...zoznamy.hodnota.map((z): Vec => ({ druh: 'zoznam', z })), ...pripomienky.hodnota.map((z): Vec => ({ druh: 'pripomienka', z }))].sort((a, b) => (b.z.zmazane ?? 0) - (a.z.zmazane ?? 0)),
+    [...kos.hodnota.map((z): Vec => ({ druh: 'poznamka', z })), ...zoznamy.hodnota.map((z): Vec => ({ druh: 'zoznam', z })), ...pripomienky.hodnota.map((z): Vec => ({ druh: 'pripomienka', z })), ...ludia.flatMap((k) => k.hodnota.map((z): Vec => ({ druh: 'ludia', z })))].sort((a, b) => (b.z.zmazane ?? 0) - (a.z.zmazane ?? 0)),
   )
-  const nazov = (v: Vec): string => (v.druh === 'poznamka' ? nahlad(v.z, txt()).nazov : v.z.nazov || txt().nakupy.predvolenyNazov)
+  const nazov = (v: Vec): string => (v.druh === 'poznamka' ? nahlad(v.z, txt()).nazov : v.druh === 'ludia' ? nazovLudi(v.z) : v.z.nazov || txt().nakupy.predvolenyNazov)
 
   async function obnov({ druh, z }: Vec) {
     const vysledok = await skus(async () => {
       const p = jadro().priestor(z.priestor)!
-      await (druh === 'poznamka' ? p.poznamky : druh === 'zoznam' ? p.zoznamy.hlavicky : 'termin' in z ? p.pripomienky : p.terminy).obnov(z.id)
+      if (druh === 'ludia') await p.ludia[DRUHY_LUDI[ludia.findIndex((k) => k.hodnota.some((x) => x.id === z.id))]!].obnov(z.id)
+      else await (druh === 'poznamka' ? p.poznamky : druh === 'zoznam' ? p.zoznamy.hlavicky : 'termin' in z ? p.pripomienky : p.terminy).obnov(z.id)
       return true
     })
     if (!vysledok) return
     zavriOznamO(z.id)
-    oznam(druh === 'poznamka' ? txt().poznamky.obnovena : druh === 'zoznam' ? txt().nakupy.zoznamObnoveny : txt().poznamky.obnovenaPripomienka)
+    oznam(druh === 'poznamka' ? txt().poznamky.obnovena : druh === 'zoznam' ? txt().nakupy.zoznamObnoveny : druh === 'ludia' ? txt().poznamky.obnovene(nazovLudi(z as ZLudi)) : txt().poznamky.obnovenaPripomienka)
   }
 </script>
 
@@ -56,7 +62,7 @@
         </li>
       {/each}
     </ul>
-  {:else if kos.nacitane && zoznamy.nacitane && pripomienky.nacitane}
+  {:else if kos.nacitane && zoznamy.nacitane && pripomienky.nacitane && ludia.every((k) => k.nacitane)}
     <Prazdne nadpis={txt().poznamky.kosPrazdny} text={txt().poznamky.kosText} />
   {/if}
 </div>
