@@ -6,6 +6,8 @@ import { tick } from 'svelte'
 
 /** Koľko obrazoviek dopredu sa zoznam doplní. */
 const VOPRED = 3
+/** Dopĺňa sa po málo riadkoch, aby sa jeden snímok pri posúvaní nezdržal. */
+const KROK = 12
 
 export interface Postupne {
   /** Koľko prvých riadkov vykresliť. */
@@ -16,13 +18,13 @@ export interface Postupne {
   readonly koniec: (prvok: HTMLElement) => { destroy: () => void }
 }
 
-export function postupne(davka: number, zaciatok = davka): Postupne {
-  let kolko = $state(Math.max(davka, zaciatok))
+export function postupne(prvych: number, zaciatok = prvych): Postupne {
+  let kolko = $state(Math.max(prvych, zaciatok))
   return {
     get kolko() {
       return kolko
     },
-    odZaciatku: () => (kolko = davka),
+    odZaciatku: () => (kolko = prvych),
     koniec(prvok) {
       const okno = prvok.closest<HTMLElement>('.posun')
       let zije = true
@@ -30,7 +32,7 @@ export function postupne(davka: number, zaciatok = davka): Postupne {
       const pozoruj = new IntersectionObserver(
         async ([z]) => {
           if (!z?.isIntersecting) return
-          kolko += davka
+          kolko += KROK
           await tick()
           // Rýchle posunutie môže preskočiť celú dávku; nové pozorovanie povie znova, či koniec ešte vidno.
           if (!zije || !prvok.isConnected) return
