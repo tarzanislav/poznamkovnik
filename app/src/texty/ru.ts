@@ -416,6 +416,12 @@ export const ru: Texty = {
   },
 
   sync: {
+    aktualne: 'Всё свежее',
+    overuje: 'Проверяем обновления…',
+    bezSignalu: (kedy) => `Нет связи, данные на ${kedy}`,
+    stavZ: (kedy) => `Данные на ${kedy}`,
+    nestiahnute: 'Нет связи, новое ещё не загружено',
+    zoznamNeodisiel: 'Список ещё не отправлен. Не закрывай приложение минутку.',
     synchronizovane: 'Всё отправлено',
     synchronizuje: 'Отправляется…',
     offline: 'Нет интернета, всё на устройстве',

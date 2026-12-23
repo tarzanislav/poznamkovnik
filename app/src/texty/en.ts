@@ -414,6 +414,12 @@ export const en: Texty = {
   },
 
   sync: {
+    aktualne: 'Up to date',
+    overuje: 'Checking for changes…',
+    bezSignalu: (kedy) => `No signal, as of ${kedy}`,
+    stavZ: (kedy) => `As of ${kedy}`,
+    nestiahnute: 'No signal, changes not downloaded yet',
+    zoznamNeodisiel: 'The list hasn’t been sent yet. Keep the app open for a moment.',
     synchronizovane: 'Everything sent',
     synchronizuje: 'Sending…',
     offline: 'No internet, everything is on this device',
