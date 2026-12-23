@@ -73,6 +73,8 @@ export class UlozisteOdkazov {
   /** Vydané výzvy a čas vydania. Strata pri uspaní objektu nevadí, autor si vypýta novú. */
   private readonly vyzvy = new Map<string, number>()
   private sucet: { pocet: number; bajtov: number } | undefined
+  /** Je súčet aj v úložisku? */
+  private zapisany = false
   private pripravene = false
 
   constructor(ulozisko: DurableObjectStorage) {
@@ -95,7 +97,7 @@ export class UlozisteOdkazov {
     const cas = teraz()
     this.sql.exec('INSERT INTO odkazy(id, prislo, data, odpovedane, maze) VALUES(?, ?, ?, 0, ?)', o.id, cas, o.zapecatene, cas + LIMITY_ODKAZOV.drzi)
     this.sql.exec("INSERT OR REPLACE INTO pocitadla(k, den, hodnota) VALUES('odkazy', ?, ?)", denUtc(cas), this.dnes() + RIADKOV_NA_ODKAZ)
-    this.sucet = undefined
+    this.zabudniSucet()
     await this.nastavBudik()
     return { stav: 204 }
   }
@@ -111,11 +113,13 @@ export class UlozisteOdkazov {
   /** Odpoveď sa maže až po potvrdení, že ju zariadenie má uloženú; inak by ju zahodil výpadok pri prenose. */
   prevzate(ids: readonly IdHex[]): void {
     this.tabulka()
+    let zmien = 0
     for (const id of ids) {
-      this.sql.exec('DELETE FROM odkazy WHERE id = ? AND odpoved IS NOT NULL AND length(data) = 0', id)
-      this.sql.exec('UPDATE odkazy SET odpoved = NULL WHERE id = ? AND odpoved IS NOT NULL', id)
+      zmien += this.sql.exec('DELETE FROM odkazy WHERE id = ? AND odpoved IS NOT NULL AND length(data) = 0', id).rowsWritten
+      zmien += this.sql.exec('UPDATE odkazy SET odpoved = NULL WHERE id = ? AND odpoved IS NOT NULL', id).rowsWritten
     }
-    this.sucet = undefined
+    // Posielať vymyslené Id smie ktokoľvek; súčet sa preto počíta znova, len keď sa naozaj niečo zmenilo.
+    if (zmien > 0) this.zabudniSucet()
   }
 
   vyzva(): Bajty {
@@ -136,7 +140,7 @@ export class UlozisteOdkazov {
     if (vydana === undefined || teraz() >= vydana + LIMITY_ODKAZOV.vyzvaPlati) return { stav: 401 }
     this.tabulka()
     if (p.ukon === 'vyber') return { stav: 200, telo: kodujVyber(this.vyber(new Set(p.mam))) }
-    this.sucet = undefined
+    this.zabudniSucet()
     if (p.ukon === 'zmaz') {
       for (const id of p.ids) {
         this.sql.exec('DELETE FROM odkazy WHERE id = ? AND odpoved IS NULL', id)
@@ -156,7 +160,7 @@ export class UlozisteOdkazov {
   async budik(): Promise<void> {
     this.tabulka()
     this.sql.exec('DELETE FROM odkazy WHERE maze <= ?', teraz())
-    this.sucet = undefined
+    this.zabudniSucet()
     await this.nastavBudik()
   }
 
@@ -172,18 +176,39 @@ export class UlozisteOdkazov {
   private prekazka(o: OdkazNaSieti): VysledokOdkazov | undefined {
     const { pocet, bajtov } = this.ulozene()
     const cas = teraz()
-    if (pocet >= LIMITY_ODKAZOV.pocet || bajtov + o.zapecatene.length > LIMITY_ODKAZOV.bajtov) return { stav: 507, skusPo: cas + DEN }
+    if (pocet >= LIMITY_ODKAZOV.pocet || bajtov + o.zapecatene.length > LIMITY_ODKAZOV.bajtov) {
+      this.zapisSucet()
+      return { stav: 507, skusPo: cas + DEN }
+    }
     if (this.dnes() + RIADKOV_NA_ODKAZ > LIMITY_ODKAZOV.riadkovZaDen) return { stav: 503, skusPo: najblizsiaPolnoc(cas) }
     return undefined
   }
   private je(id: IdHex): boolean {
     return this.sql.exec('SELECT 1 FROM odkazy WHERE id = ?', id).toArray().length > 0
   }
-  /** Súčet sa drží v pamäti; pri plnej schránke by inak každý odmietnutý odkaz prečítal celú tabuľku. */
+  /**
+   * Súčet sa drží v pamäti a pri plnej schránke aj v úložisku (`den` = počet, `hodnota` = bajty).
+   * Inak by jedna požiadavka po každom uspaní objektu prečítala celú tabuľku a minula limit čítania aj synchronizácii.
+   */
   private ulozene(): { pocet: number; bajtov: number } {
-    return (this.sucet ??= this.sql
-      .exec<{ pocet: number; bajtov: number }>('SELECT count(*) AS pocet, coalesce(sum(length(data) + coalesce(length(odpoved), 0)), 0) AS bajtov FROM odkazy')
-      .one())
+    if (this.sucet) return this.sucet
+    const r = this.sql.exec<{ den: number; hodnota: number }>("SELECT den, hodnota FROM pocitadla WHERE k = 'odkazy_plno'").toArray()[0]
+    this.zapisany = r !== undefined
+    return (this.sucet = r
+      ? { pocet: r.den, bajtov: r.hodnota }
+      : this.sql
+          .exec<{ pocet: number; bajtov: number }>('SELECT count(*) AS pocet, coalesce(sum(length(data) + coalesce(length(odpoved), 0)), 0) AS bajtov FROM odkazy')
+          .one())
+  }
+  private zapisSucet(): void {
+    if (this.zapisany || !this.sucet) return
+    this.sql.exec("INSERT OR REPLACE INTO pocitadla(k, den, hodnota) VALUES('odkazy_plno', ?, ?)", this.sucet.pocet, this.sucet.bajtov)
+    this.zapisany = true
+  }
+  private zabudniSucet(): void {
+    this.sucet = undefined
+    this.sql.exec("DELETE FROM pocitadla WHERE k = 'odkazy_plno'")
+    this.zapisany = false
   }
   private dnes(): number {
     const r = this.sql.exec<{ den: number; hodnota: number }>("SELECT den, hodnota FROM pocitadla WHERE k = 'odkazy'").toArray()[0]

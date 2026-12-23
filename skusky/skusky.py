@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 """Skúšky celku: aplikácia v skutočnom prehliadači, skutočný server v miestnom workerd a viac
-zariadení naraz, ovládaných cez obrazovku. Spúšťa sa len ručne a miestne, nie v CI:
+zariadení naraz, ovládaných cez obrazovku. Na GitHube ju spúšťa workflow Skúšobňa, miestne:
 
     python3 skusky/skusky.py            všetko (asi pol hodiny, najdlhšie trvá e2)
     python3 skusky/skusky.py a c f2     len vybrané časti
@@ -1652,6 +1652,16 @@ def skuska_p(s: Skuska) -> None:
     tel.s.get_by_text("Vajcia").wait_for(timeout=5000)
     s.zmeraj("položka po strate zamerania okna", time.monotonic() - t)
     s.ok("strata zamerania okna pošle zoznam hneď")
+
+    # Odskok z aplikácie a hneď späť: spojenie nesmie zaspať človeku pred očami. Telefón už nič neposiela, len čaká.
+    tel.vsetko_odoslane() if tel.s.get_by_label(re.compile("odoslané")).count() else None
+    aktualizacia.odloz(tel, 0)
+    tel.s.wait_for_timeout(4_000)
+    pc.pridaj_vec("Kvasnice")
+    t = time.monotonic()
+    tel.s.get_by_text("Kvasnice").wait_for(timeout=8000)
+    s.zmeraj("položka po rýchlom odskoku a návrate", time.monotonic() - t)
+    s.ok("po rýchlom odskoku a návrate zmeny od ostatných chodia ďalej")
     s.bez_chyb()
 
 
@@ -1789,6 +1799,14 @@ def skuska_n(s: Skuska) -> None:
     autor.tl("Pozrieť nové").click()
     autor.tl(re.compile("Aplikácia sa neotvorila"), presne=False).wait_for()
     s.ok("odkaz z chybovej obrazovky prišiel, hoci sa jadro neotvorilo")
+    # Zahltenie: celá skupina naraz, ostatné skupiny ostanú.
+    s.over(autor.tl("Zmazať všetky").count() == 1, "hromadné mazanie je len pri skupine s viacerými odkazmi")
+    autor.tl("Zmazať všetky").click()
+    okno(autor).get_by_role("heading", name="Zmazať naraz 2 odkazy?").wait_for()
+    autor.fot(str(s.priecinok / "n-zmazat-vsetky.png"))
+    okno(autor).get_by_role("button", name="Zmazať všetky").click()
+    autor.s.get_by_role("heading", name="Chyby").wait_for(state="detached")
+    s.over(autor.s.get_by_role("heading", name="Vybavené").count() == 1 and server("sqlSchranky", "odkazy", "SELECT id FROM odkazy") == [], "autor zmazal všetky chyby naraz aj zo servera, vybavená pochvala ostala")
     mama.tl("Skúsiť znova").click()
     mama.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
     mama.chod("nastavenia")

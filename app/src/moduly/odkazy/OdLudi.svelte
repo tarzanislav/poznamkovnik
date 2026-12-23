@@ -9,6 +9,7 @@
   import { sleduj } from '../../lib/sleduj.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Otazka from '../../prvky/Otazka.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
   import { IKONY_DRUHOV, rozdel } from './logika'
   import Odkaz from './Odkaz.svelte'
@@ -19,6 +20,8 @@
   const skupiny = $derived(rozdel(zoznam.hodnota ?? []))
   let otvoreny = $state<string>()
   const odkaz = $derived(zoznam.hodnota?.find((x) => x.id === otvoreny))
+  /** Čo sa má naraz zmazať. Zoznam sa zapamätá pri ťuknutí, aby otázka nezmazala aj odkaz, ktorý prišiel až potom. */
+  let naraz = $state.raw<readonly string[]>()
   let cita = $state(false)
   let offline = $state(false)
 
@@ -56,6 +59,12 @@
   </li>
 {/snippet}
 
+{#snippet vsetky(nadpis: string, odkazy: readonly OdkazOdCloveka[])}
+  {#if odkazy.length > 1}
+    <button class="tl tiche" aria-describedby={nadpis} onclick={() => (naraz = odkazy.map((x) => x.id))}>{txt().odkazy.autor.zmazatVsetky}</button>
+  {/if}
+{/snippet}
+
 <div class="stranka">
   <header>
     <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('nastavenia')}><Ikona meno="dozadu" /></button>
@@ -70,6 +79,7 @@
     <section aria-labelledby="odkazy-{s.druh}">
       <h2 id="odkazy-{s.druh}">{txt().odkazy.autor.skupiny[s.druh]}</h2>
       <ul class="harok">{#each s.odkazy as x (x.id)}{@render riadok(x)}{/each}</ul>
+      {@render vsetky(`odkazy-${s.druh}`, s.odkazy)}
     </section>
   {:else}
     {#if zoznam.nacitane && !cita}<section class="harok"><Prazdne nadpis={txt().odkazy.autor.prazdne} text={txt().odkazy.autor.prazdneText} /></section>{/if}
@@ -79,6 +89,7 @@
     <section aria-labelledby="odkazy-vybavene">
       <h2 id="odkazy-vybavene">{txt().odkazy.autor.vybavene}</h2>
       <ul class="harok">{#each skupiny.vybavene as x (x.id)}{@render riadok(x)}{/each}</ul>
+      {@render vsetky('odkazy-vybavene', skupiny.vybavene)}
     </section>
   {/if}
 
@@ -92,6 +103,17 @@
 
 {#if odkaz}
   {#key odkaz.id}<Odkaz {autor} {odkaz} zavri={() => (otvoreny = undefined)} />{/key}
+{/if}
+
+{#if naraz}
+  {@const ids = naraz}
+  <Otazka
+    nadpis={txt().odkazy.autor.zmazatNarazOtazka(ids.length)}
+    text={txt().odkazy.autor.zmazatNarazText}
+    tlacidlo={txt().odkazy.autor.zmazatVsetky}
+    zavri={() => (naraz = undefined)}
+    ano={() => void skus(() => autor.zmaz(ids))}
+  />
 {/if}
 
 <style>
