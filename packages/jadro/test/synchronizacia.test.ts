@@ -15,12 +15,18 @@ import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadeni
 
 simulovanyCas()
 
-/** Uplynú dni na všetkých hodinách; server každý deň vyprázdni, čomu uplynula lehota. */
-const uplynie = async (s: ServerVPamati, dni: number): Promise<void> => {
+/**
+ * Uplynú dni na všetkých hodinách; server každý deň vyprázdni, čomu uplynula lehota. Zariadenia `zavrete` majú
+ * aplikáciu celý čas v pozadí (inak by sa simulovali tisíce overení) a na konci ju človek otvorí.
+ */
+const uplynie = async (s: ServerVPamati, dni: number, zavrete: readonly Zariadenie[] = []): Promise<void> => {
+  const synchronizacie = zavrete.flatMap((z) => [z.jadro.zlozkaSukromneho, z.jadro.zlozkaRodiny]).map((x) => x?.sync)
+  for (const x of synchronizacie) x?.uspi()
   for (let i = 0; i < dni; i++) {
     await posun(86_400_000, 3_600_000)
     s.posunDni(0)
   }
+  for (const z of zavrete) z.jadro.synchronizacia.teraz()
 }
 
 const pocetObalok = (s: ServerVPamati): number => s.spravy.reduce((n, x) => n + (x.m.typ === 'posli' ? x.m.obalky.length : 0), 0)
@@ -212,7 +218,7 @@ describe('synchronizácia', () => {
     for (const z of [a, b, c]) await z.restart()
     await zosynchronizovane(a, b, c)
     expect(s.priestor(id).rady[0].filter((x) => x.dok === l.id && x.druh !== 1).at(-1)!.druh).toBe(4)
-    await uplynie(s, 31)
+    await uplynie(s, 31, [a, b, c])
     for (const z of [a, b, c]) await z.restart()
     await zosynchronizovane(a, b, c)
     for (const z of [a, b, c]) expect(await nazvy(sukromny(z), l.id)).toEqual(['hlina'])
@@ -320,7 +326,7 @@ describe('synchronizácia', () => {
     let strat = true
     s.filter = (x) => (x.kto === 'B' && x.smer === 'od_servera' && typeof x.data !== 'string' && x.data[0] === 68 && strat ? ((strat = false), { data: [] }) : undefined)
     await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x' }))
-    await posun(10_000)
+    await posun(16_000)
     expect(strat).toBe(false)
     expect(await poznamky(sukromny(b))).toEqual([])
     const spojeni = s.pocetSpojeni.get('B')!
@@ -723,7 +729,7 @@ describe('synchronizácia', () => {
     await pockaj(sukromny(a).poznamky.zmaz(p.id))
     await zosynchronizovane(a, b)
     expect((await pockaj(sukromny(b).poznamky.kos.pripravene())).map((x) => x.id)).toEqual([p.id])
-    await uplynie(s, 31)
+    await uplynie(s, 31, [a])
     const rad = s.priestor(p.priestor).rady[0].filter((x) => x.dok === p.id)
     expect(rad.filter((x) => x.druh === 1).every((x) => x.bajty.length === 40)).toBe(true)
     expect(rad.filter((x) => x.druh === 3)).toHaveLength(1)
@@ -739,7 +745,7 @@ describe('synchronizácia', () => {
     // D o zmazaní nevedelo: poznámka mu nezmizne bez slova, ale je 30 dní v koši.
     expect((await pockaj(sukromny(d).poznamky.kos.pripravene())).map((x) => x.id)).toEqual([p.id])
     expect(s.priestor(p.priestor).rady[0].filter((x) => x.dok === p.id && x.druh === 4)).toEqual([])
-    await uplynie(s, 31)
+    await uplynie(s, 31, [a, b, c, d])
     await zosynchronizovane(a, b, c, d)
     d.jadro.synchronizacia.teraz()
     await zosynchronizovane(a, b, c, d)
@@ -874,7 +880,7 @@ describe('synchronizácia', () => {
     // Po poctivých 30 dňoch zmizne.
     await pockaj(sukromny(a).poznamky.zmaz(p.id))
     await zosynchronizovane(a, b, c)
-    await uplynie(s, 31)
+    await uplynie(s, 31, [a, b, c])
     for (const z of [a, b, c]) z.jadro.synchronizacia.teraz()
     await zosynchronizovane(a, b, c)
     for (const z of [a, b, c]) expect(z.jadro.spravca.riadok(p.priestor, p.id)?.zmazaneTrvalo).toBe(true)
@@ -902,8 +908,7 @@ describe('synchronizácia', () => {
     // Náhrobok má minútu: nič sa nedeje. Po 30 dňoch sa už od poctivého zmazania nedá rozoznať, ide do koša.
     expect(await poznamky(sukromny(b))).toEqual(['vrátená z koša'])
     expect(b.udalost('podozrivy_server')).toHaveLength(1)
-    await posun(31 * 86_400_000, 3_600_000)
-    b.jadro.synchronizacia.teraz()
+    await uplynie(s, 31, [b])
     await zosynchronizovane(b)
     expect(await poznamky(sukromny(b))).toEqual([])
     expect((await pockaj(sukromny(b).poznamky.kos.pripravene())).map((x) => x.nazov)).toEqual(['vrátená z koša'])
@@ -925,7 +930,7 @@ describe('synchronizácia', () => {
     await zosynchronizovane(a, b)
     b.vypniSiet()
     await pockaj(sukromny(b).poznamky.obnov(p.id))
-    await uplynie(s, 31)
+    await uplynie(s, 31, [a])
     b.zapniSiet()
     // D o zmazaní nevie nič a zmenu, ktorá ho opisuje, už nemá odkiaľ dostať; má len náhrobok.
     d.zapniSiet()
@@ -966,12 +971,11 @@ describe('synchronizácia', () => {
     b.zapniSiet()
     await zosynchronizovane(a, b)
     // Posledný náhrobok nemusí niesť ten čas, ktorý v dokumente vyhral.
-    await uplynie(s, 31)
+    await uplynie(s, 31, [a, b])
     d.zapniSiet()
     await zosynchronizovane(a, b, d)
     // Zariadenia, ktoré obálky čítali pred vyprázdnením, sa na lehotu opýtajú samy.
-    await posun(31 * 86_400_000, 3_600_000)
-    for (const z of [a, b]) z.jadro.synchronizacia.teraz()
+    await uplynie(s, 31, [a, b, d])
     await zosynchronizovane(a, b, d)
     for (const z of [a, b, d]) {
       expect(z.jadro.spravca.riadok(p.priestor, p.id)).toMatchObject({ zmazaneTrvalo: true, spinavy: false })
@@ -1021,11 +1025,11 @@ describe('synchronizácia', () => {
     await pockaj(sukromny(a).poznamky.zmaz(p.id))
     await zosynchronizovane(a, b)
     expect(s.priestor(p.priestor).nahrobky.size).toBe(1)
-    await uplynie(s, 29)
+    await uplynie(s, 29, [a, b])
     await pockaj(sukromny(b).poznamky.obnov(p.id))
     await zosynchronizovane(a, b)
     expect(s.priestor(p.priestor).nahrobky.size).toBe(0)
-    await uplynie(s, 5)
+    await uplynie(s, 5, [a, b])
     await a.restart()
     await zosynchronizovane(a, b)
     for (const z of [a, b]) expect(await pockaj(sukromny(z).poznamky.text(p.id))).toBe('x')
@@ -1039,7 +1043,7 @@ describe('synchronizácia', () => {
     a.vypniSiet()
     await pockaj(sukromny(b).poznamky.zmaz(p.id))
     await zosynchronizovane(b)
-    await uplynie(s, 31)
+    await uplynie(s, 31, [a, b])
     await pockaj(sukromny(a).poznamky.uprav(p.id, { nazov: 'mŕtva, upravená' }))
     for (let i = 0; i < 9; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `živá ${i}` }))
     // Klient najprv číta; aby naozaj poslal aj obálku zmazaného dokumentu, náhrobok uvidí až potom.
@@ -1268,7 +1272,7 @@ describe('synchronizácia', () => {
     await a.restart()
     await b.restart()
     await zosynchronizovane(a, b, c)
-    await uplynie(s, 31)
+    await uplynie(s, 31, [a, b, c])
     await c.restart()
     await zosynchronizovane(a, b, c)
     const zmazaneU = await Promise.all([a, b, c].map(async (z) => (await pockaj(sukromny(z).zoznamy.hlavicky.vsetky.pripravene())).some((x) => x.id === l.id)))
