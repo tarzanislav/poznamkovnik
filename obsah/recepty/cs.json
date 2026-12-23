@@ -1,0 +1,933 @@
+{
+  "kuraci-vyvar": {
+    "nazov": "Kuřecí vývar s nudlemi",
+    "suroviny": [
+      "1 kg kuřecích stehen",
+      "3 l vody",
+      "3 mrkve",
+      "1 petržel",
+      "100 g celeru",
+      "1 cibule",
+      "1 lžička celého černého pepře",
+      "1 lžíce soli",
+      "200 g polévkových nudlí"
+    ],
+    "kroky": [
+      "Kuřecí stehna zalij v hrnci studenou vodou a pomalu přiveď k varu. Pěnu z povrchu seber lžící.",
+      "Přidej očištěnou mrkev, petržel a celer, celou cibuli, pepř a sůl.",
+      "Vař na mírném ohni 90 minut, hladina se má jen lehce pohybovat.",
+      "Stehna vyndej. Hotové maso jde snadno od kosti a šťáva z něj není růžová; s teploměrem má uprostřed aspoň 75 °C.",
+      "Vývar přeceď. Maso ober od kosti, nakrájej ho i s mrkví a vrať do polévky.",
+      "Nudle uvař zvlášť podle návodu na obalu, rozděl je do talířů a zalij horkým vývarem."
+    ]
+  },
+  "gulasova-polievka": {
+    "nazov": "Gulášová polévka",
+    "suroviny": [
+      "500 g hovězího masa",
+      "2 cibule",
+      "3 lžíce oleje",
+      "2 lžíce sladké papriky",
+      "1 lžička kmínu",
+      "3 stroužky česneku",
+      "1 lžíce rajčatového protlaku",
+      "1,5 l vody",
+      "500 g brambor",
+      "2 lžičky soli",
+      "1 lžička majoránky"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno a na oleji ji restuj dozlatova, asi 10 minut.",
+      "Maso nakrájej na malé kostky, přidej k cibuli a opeč ze všech stran.",
+      "Hrnec odtáhni z ohně, vmíchej papriku, kmín a protlak a hned přilij trochu vody, aby paprika nezhořkla.",
+      "Přidej sůl, přikryj a dus na mírném ohni 80 minut, dokud maso nezměkne. Vodu podle potřeby dolévej.",
+      "Přilij zbytek vody, přidej brambory nakrájené na kostky a vař 20 minut.",
+      "Nakonec přidej utřený česnek a majoránku a vař ještě 2 minuty."
+    ]
+  },
+  "sosovicova-polievka": {
+    "nazov": "Čočková polévka",
+    "suroviny": [
+      "300 g hnědé čočky",
+      "2 mrkve",
+      "1 cibule",
+      "2 stroužky česneku",
+      "3 lžíce oleje",
+      "2 lžíce hladké mouky",
+      "1 lžička sladké papriky",
+      "1 bobkový list",
+      "1,5 l vody",
+      "2 lžičky soli",
+      "1 lžíce octa"
+    ],
+    "kroky": [
+      "Čočku propláchni, zalij studenou vodou a nech namočenou 2 hodiny. Potom vodu slij.",
+      "Namočenou čočku zalij v hrnci čerstvou vodou z receptu, přidej bobkový list a mrkev nakrájenou na kolečka.",
+      "Přiveď k varu a vař na mírném ohni 35 minut, dokud není čočka úplně měkká.",
+      "Mezitím na oleji zpěň nakrájenou cibuli, zapraš ji moukou a míchej 2 minuty. Odtáhni z ohně a vmíchej papriku.",
+      "Jíšku rozřeď naběračkou studené vody, vlij do polévky, přidej sůl a česnek a vař ještě 10 minut.",
+      "Vyndej bobkový list a polévku dochuť octem."
+    ]
+  },
+  "fazulova-polievka": {
+    "nazov": "Fazolová polévka s uzeným masem",
+    "suroviny": [
+      "300 g suchých fazolí",
+      "500 g uzeného vepřového masa",
+      "2 l vody",
+      "2 mrkve",
+      "1 petržel",
+      "1 bobkový list",
+      "1 cibule",
+      "3 lžíce oleje",
+      "2 lžíce hladké mouky",
+      "1 lžíce sladké papriky",
+      "2 stroužky česneku",
+      "1 lžička soli"
+    ],
+    "kroky": [
+      "Den předem fazole zalij velkým množstvím studené vody a nech je namočené přes noc.",
+      "Vodu z namáčení vylij, fazole propláchni a zalij čerstvou vodou z receptu. Prudce vař 10 minut.",
+      "Přidej uzené maso a bobkový list a vař na mírném ohni 60 minut.",
+      "Přidej nakrájenou mrkev a petržel a vař dalších 30 minut, dokud nejsou fazole úplně měkké. Tvrdé je nejez, raději je vař déle.",
+      "Na oleji zpěň nakrájenou cibuli, zapraš ji moukou a míchej 2 minuty. Odtáhni z ohně, vmíchej papriku a jíšku rozřeď studenou vodou.",
+      "Jíšku vlij do polévky, přidej česnek a vař ještě 10 minut.",
+      "Maso vyndej, nakrájej a vrať zpátky. Sůl přidej až teď, uzené maso je slané."
+    ]
+  },
+  "zemiakova-polievka": {
+    "nazov": "Bramborová polévka",
+    "suroviny": [
+      "600 g brambor",
+      "2 mrkve",
+      "1 petržel",
+      "100 g celeru",
+      "150 g žampionů",
+      "1 cibule",
+      "40 g másla",
+      "3 lžíce hladké mouky",
+      "1,5 l vody",
+      "1 lžička kmínu",
+      "2 lžičky soli",
+      "2 stroužky česneku",
+      "1 lžíce majoránky"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno a zpěň ji na másle. Přidej mrkev, petržel a celer nakrájené na kostky a restuj 5 minut.",
+      "Zapraš moukou a míchej 1 minutu. Přilévej studenou vodu a míchej, aby nevznikly hrudky.",
+      "Přidej brambory nakrájené na kostky, plátky žampionů, kmín a sůl.",
+      "Přiveď k varu a vař na mírném ohni 25 minut, dokud nejsou brambory měkké.",
+      "Vmíchej utřený česnek a majoránku a nech 5 minut odstát pod pokličkou."
+    ]
+  },
+  "kapustnica": {
+    "nazov": "Vánoční kapustnice",
+    "suroviny": [
+      "500 g kysaného zelí",
+      "400 g uzeného vepřového masa",
+      "250 g uzené klobásy",
+      "100 g sušených švestek",
+      "2 l vody",
+      "2 bobkové listy",
+      "1 lžička kmínu",
+      "1 cibule",
+      "2 lžíce oleje",
+      "1 lžíce sladké papriky",
+      "200 g zakysané smetany",
+      "1 lžíce hladké mouky"
+    ],
+    "kroky": [
+      "Uzené maso zalij vodou, přidej bobkový list a kmín a vař na mírném ohni 60 minut.",
+      "Zelí ochutnej. Když je hodně kyselé, propláchni ho. Pokrájej ho a přidej k masu.",
+      "Na oleji zpěň nakrájenou cibuli, odtáhni ji z ohně, vmíchej papriku a hned ji dej do polévky.",
+      "Přidej klobásu nakrájenou na kolečka a švestky a vař dalších 40 minut.",
+      "Maso vyndej, nakrájej a vrať zpátky.",
+      "Smetanu rozmíchej s moukou a naběračkou polévky, vlij do hrnce a vař ještě 5 minut. Sůl většinou není potřeba."
+    ]
+  },
+  "paradajkova-polievka": {
+    "nazov": "Rajská polévka",
+    "suroviny": [
+      "1 cibule",
+      "40 g másla",
+      "3 lžíce hladké mouky",
+      "700 ml rajčatové passaty",
+      "700 ml vody",
+      "1 bobkový list",
+      "2 lžíce cukru",
+      "1 lžička soli",
+      "100 g polévkových nudlí"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno a na másle ji zpěň doměkka.",
+      "Zapraš moukou a míchej 2 minuty. Pomalu přilij studenou vodu a míchej, aby nevznikly hrudky.",
+      "Přidej passatu, bobkový list, cukr a sůl a vař na mírném ohni 20 minut.",
+      "Bobkový list vyndej a polévku rozmixuj nebo přeceď.",
+      "Nudle uvař zvlášť podle návodu na obalu a přidej je do talířů."
+    ]
+  },
+  "cesnakova-polievka": {
+    "nazov": "Česnečka",
+    "suroviny": [
+      "500 g brambor",
+      "1,2 l vody",
+      "1 lžička kmínu",
+      "2 lžičky soli",
+      "8 stroužků česneku",
+      "1 lžička majoránky",
+      "4 plátky chleba",
+      "2 lžíce oleje",
+      "100 g strouhaného eidamu"
+    ],
+    "kroky": [
+      "Brambory nakrájej na malé kostky, zalij vodou, přidej kmín a sůl a vař 20 minut.",
+      "Chléb nakrájej na kostky a na oleji ho opeč dokřupava, asi 5 minut.",
+      "Česnek utři, vmíchej ho i s majoránkou do polévky a vař ještě 1 minutu.",
+      "Do talířů dej eidam, zalij ho horkou polévkou a posyp opečeným chlebem."
+    ]
+  },
+  "hovadzi-gulas": {
+    "nazov": "Hovězí guláš",
+    "suroviny": [
+      "1 kg hovězího masa",
+      "600 g cibule",
+      "4 lžíce sádla",
+      "3 lžíce sladké papriky",
+      "1 lžička kmínu",
+      "1 lžíce rajčatového protlaku",
+      "800 ml vody",
+      "1 lžíce soli",
+      "4 stroužky česneku",
+      "1 lžička majoránky"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno a na sádle ji pomalu restuj dozlatova, asi 15 minut.",
+      "Maso nakrájej na větší kostky, přidej k cibuli a opeč ze všech stran.",
+      "Hrnec odtáhni z ohně, vmíchej papriku, kmín a protlak a hned podlij trochou vody.",
+      "Přidej sůl, přikryj a dus na mírném ohni 2 hodiny. Občas promíchej a vodu dolévej po troškách, šťáva má zůstat hustá.",
+      "Když je maso měkké, přidej utřený česnek a majoránku a dus ještě 5 minut."
+    ]
+  },
+  "segedinsky-gulas": {
+    "nazov": "Segedínský guláš",
+    "suroviny": [
+      "800 g vepřové plece",
+      "2 cibule",
+      "3 lžíce oleje",
+      "2 lžíce sladké papriky",
+      "1 lžička kmínu",
+      "1 lžička soli",
+      "400 ml vody",
+      "500 g kysaného zelí",
+      "250 ml smetany na vaření",
+      "1 lžíce hladké mouky"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno a zpěň ji na oleji. Přidej plec nakrájenou na kostky a opeč ji.",
+      "Odtáhni z ohně, vmíchej papriku, kmín a sůl a podlij vodou. Přikryj a dus 60 minut, dokud maso není skoro měkké.",
+      "Zelí ochutnej, hodně kyselé propláchni. Pokrájej ho, přidej k masu a dus dalších 30 minut.",
+      "Smetanu rozmíchej s moukou, vlij do guláše a za stálého míchání povař 5 minut."
+    ]
+  },
+  "kuraci-paprikas": {
+    "nazov": "Kuře na paprice",
+    "suroviny": [
+      "1 kg kuřecích stehen",
+      "2 cibule",
+      "3 lžíce oleje",
+      "2 lžíce sladké papriky",
+      "1 lžička soli",
+      "500 ml vody",
+      "250 ml smetany na vaření",
+      "2 lžíce hladké mouky"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno a na oleji ji zpěň doměkka.",
+      "Odtáhni z ohně, vmíchej papriku a hned přilij vodu. Přidej sůl a stehna.",
+      "Přikryj a dus na mírném ohni 45 minut. Hotové maso jde od kosti a šťáva z něj není růžová; s teploměrem má uprostřed aspoň 75 °C.",
+      "Stehna vyndej. Smetanu rozmíchej s moukou, vlij do šťávy a za stálého míchání povař 5 minut.",
+      "Omáčku přeceď a stehna do ní vrať. Hodí se k ní halušky, knedlík i těstoviny."
+    ]
+  },
+  "svieckova": {
+    "nazov": "Svíčková na smetaně",
+    "suroviny": [
+      "1 kg hovězího masa",
+      "3 mrkve",
+      "1 petržel",
+      "200 g celeru",
+      "1 cibule",
+      "60 g másla",
+      "1 lžíce cukru",
+      "1 lžíce hořčice",
+      "1 lžička nového koření",
+      "2 bobkové listy",
+      "1 lžíce soli",
+      "1 l vody",
+      "250 ml smetany ke šlehání",
+      "2 lžíce hladké mouky",
+      "1 lžíce citronové šťávy"
+    ],
+    "kroky": [
+      "Mrkev, petržel, celer a cibuli nakrájej na kostky. Maso posyp solí.",
+      "Na polovině másla opeč maso ze všech stran a vyndej ho. Přidej zbytek másla a zeleninu restuj 10 minut.",
+      "Vmíchej cukr a hořčici, přidej nové koření a bobkový list a přilij vodu.",
+      "Maso vrať do hrnce, přikryj a dus na mírném ohni 2 a půl hodiny, dokud není úplně měkké.",
+      "Maso, koření a bobkový list vyndej. Omáčku i se zeleninou rozmixuj dohladka.",
+      "Smetanu rozmíchej s moukou, vlij do omáčky a vař za stálého míchání 10 minut. Dochuť citronovou šťávou.",
+      "Maso nakrájej na plátky a podávej ho s omáčkou a knedlíkem."
+    ]
+  },
+  "kuracie-rizoto": {
+    "nazov": "Kuřecí rizoto",
+    "suroviny": [
+      "500 g kuřecích prsou",
+      "1 cibule",
+      "2 mrkve",
+      "3 lžíce oleje",
+      "300 g rýže",
+      "700 ml vody",
+      "1 lžička soli",
+      "200 g mraženého hrášku",
+      "100 g strouhaného eidamu"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno, mrkev na malé kostky a kuřecí prsa na kousky velké asi 2 cm.",
+      "Na oleji zpěň cibuli, přidej prsa a opékej 8 minut, dokud nejsou ze všech stran bílá.",
+      "Přidej mrkev a propláchnutou rýži a míchej 2 minuty.",
+      "Zalij horkou vodou, přidej sůl, přikryj a dus na mírném ohni 15 minut.",
+      "Vmíchej hrášek a dus ještě 5 minut. Největší kousek masa rozkroj: uprostřed nesmí být růžový, s teploměrem má aspoň 75 °C.",
+      "Odstav, nech 5 minut dojít pod pokličkou a posyp eidamem."
+    ]
+  },
+  "vyprazane-rezne": {
+    "nazov": "Smažené vepřové řízky",
+    "suroviny": [
+      "600 g vepřové kotlety",
+      "1 lžička soli",
+      "100 g hladké mouky",
+      "2 vejce",
+      "2 lžíce mléka",
+      "150 g strouhanky",
+      "300 ml oleje"
+    ],
+    "kroky": [
+      "Kotletu nakrájej na čtyři plátky, naklepej je a z obou stran posyp solí.",
+      "Připrav si tři talíře: s moukou, s vejci rozšlehanými s mlékem a se strouhankou.",
+      "Každý řízek obal v mouce, ve vejcích a nakonec ve strouhance. Strouhanku jen lehce přitlač.",
+      "V pánvi rozehřej olej. Je dost horký, když v něm drobek hned začne šumět.",
+      "Řízky smaž 4 minuty z každé strany dozlatova. Rozkrojený řízek má být uprostřed bílý a šťáva bez růžové barvy; s teploměrem má aspoň 75 °C.",
+      "Nech je okapat na papírové utěrce."
+    ]
+  },
+  "pecene-bravcove": {
+    "nazov": "Vepřová pečeně na cibuli",
+    "suroviny": [
+      "1,2 kg vepřové plece",
+      "1 lžíce soli",
+      "1 lžíce kmínu",
+      "5 stroužků česneku",
+      "3 cibule",
+      "2 lžíce sádla",
+      "500 ml vody"
+    ],
+    "kroky": [
+      "Troubu předehřej na 180 °C. Plec potři solí, kmínem a utřeným česnekem.",
+      "Cibuli nakrájej na silná kolečka a rozlož ji v pekáči. Přidej sádlo, vodu a navrch plec.",
+      "Přikryj a peč 90 minut. Občas maso přelij šťávou.",
+      "Odkryj a peč ještě 30 minut, dokud není povrch hnědý. Maso je hotové, když jde vidlička dovnitř snadno a šťáva není růžová; s teploměrem má uprostřed aspoň 75 °C.",
+      "Před krájením nech maso 10 minut odpočinout. Šťávu podávej k němu."
+    ]
+  },
+  "fasirky": {
+    "nazov": "Karbanátky",
+    "suroviny": [
+      "2 rohlíky",
+      "100 ml mléka",
+      "600 g mletého masa (vepřové a hovězí)",
+      "1 cibule",
+      "2 stroužky česneku",
+      "1 vejce",
+      "3 lžíce strouhanky",
+      "1 lžička soli",
+      "1 lžička majoránky",
+      "100 ml oleje"
+    ],
+    "kroky": [
+      "Rohlíky namoč v mléku na 5 minut a potom je vymačkej.",
+      "Cibuli nakrájej co nejmenší. V míse spoj mleté maso, rohlíky, cibuli, utřený česnek, vejce, strouhanku, sůl a majoránku.",
+      "Mokrýma rukama vytvaruj osm plochých karbanátků, silných asi 2 cm. Po mletém mase si dobře umyj ruce.",
+      "Na oleji je smaž na mírném ohni 6 minut z každé strany.",
+      "Jeden rozkroj: uprostřed nesmí být růžový a šťáva má být čirá; s teploměrem má aspoň 75 °C."
+    ]
+  },
+  "plnena-paprika": {
+    "nazov": "Plněné papriky v rajské omáčce",
+    "suroviny": [
+      "Náplň:",
+      "8 paprik",
+      "100 g rýže",
+      "500 g mletého masa (vepřové a hovězí)",
+      "1 cibule",
+      "1 vejce",
+      "2 lžičky soli",
+      "Omáčka:",
+      "3 lžíce oleje",
+      "3 lžíce hladké mouky",
+      "700 ml rajčatové passaty",
+      "500 ml vody",
+      "3 lžíce cukru",
+      "1 bobkový list"
+    ],
+    "kroky": [
+      "Rýži vař 8 minut v osolené vodě, slij ji a nech vychladnout. Papriky omyj a vyndej z nich semena.",
+      "Smíchej mleté maso, rýži, nakrájenou cibuli, vejce a polovinu soli. Papriky naplň, ne úplně doplna.",
+      "V širokém hrnci zahřej olej, přidej mouku a míchej 2 minuty. Přilij studenou vodu a passatu a míchej, aby nevznikly hrudky.",
+      "Přidej cukr, zbytek soli a bobkový list. Do omáčky vlož papriky, přikryj a vař na mírném ohni 50 minut.",
+      "Jednu papriku rozkroj: maso uprostřed nesmí být růžové, s teploměrem má aspoň 75 °C."
+    ]
+  },
+  "bolonske-spagety": {
+    "nazov": "Boloňské špagety",
+    "suroviny": [
+      "1 cibule",
+      "1 mrkev",
+      "3 lžíce olivového oleje",
+      "500 g mletého hovězího masa",
+      "2 stroužky česneku",
+      "2 lžíce rajčatového protlaku",
+      "500 ml rajčatové passaty",
+      "200 ml vody",
+      "1 lžička oregana",
+      "1 lžička soli",
+      "400 g špaget",
+      "80 g strouhaného parmazánu"
+    ],
+    "kroky": [
+      "Cibuli a mrkev nakrájej nadrobno a na oleji je restuj 5 minut.",
+      "Přidej mleté maso, rozdrob ho vařečkou a opékej 10 minut, dokud není celé hnědé a bez růžových míst.",
+      "Vmíchej utřený česnek a protlak a míchej 1 minutu.",
+      "Přidej passatu, vodu, oregano a sůl a dus na mírném ohni 35 minut.",
+      "Špagety uvař podle návodu na obalu, slij je a smíchej s omáčkou. Navrch dej parmazán."
+    ]
+  },
+  "pecene-kura": {
+    "nazov": "Pečené kuře",
+    "suroviny": [
+      "1 kuře (asi 1,5 kg)",
+      "1 lžíce soli",
+      "1 lžička sladké papriky",
+      "1 lžička kmínu",
+      "50 g másla",
+      "300 ml vody"
+    ],
+    "kroky": [
+      "Troubu předehřej na 180 °C. Kuře osuš papírovou utěrkou, neomývej ho. Zevnitř i zvenku ho potři solí, paprikou a kmínem.",
+      "Polož ho do pekáče prsy nahoru, navrch rozlož plátky másla a na dno nalij vodu.",
+      "Peč 90 minut. Každých 20 minut ho přelij šťávou z pekáče.",
+      "Píchni do nejsilnější části stehna: šťáva má být čirá, ne růžová. S teploměrem má maso aspoň 75 °C. Když nemá, peč dál.",
+      "Před krájením nech kuře 10 minut odpočinout."
+    ]
+  },
+  "bryndzove-halusky": {
+    "nazov": "Brynzové halušky se slaninou",
+    "suroviny": [
+      "200 g uzené slaniny",
+      "1 kg brambor",
+      "1 vejce",
+      "2 lžičky soli",
+      "400 g polohrubé mouky",
+      "250 g brynzy"
+    ],
+    "kroky": [
+      "Slaninu nakrájej na malé kostky a na mírném ohni ji vypeč dokřupava, asi 10 minut. Vypečené sádlo si nech.",
+      "Ve velkém hrnci dej vařit osolenou vodu. Brambory oloupej a nastrouhej co nejjemněji.",
+      "K bramborám přidej vejce, sůl a mouku a vymíchej hustší těsto, které z vařečky padá pomalu.",
+      "Těsto protlačuj přes síto na halušky do vroucí vody nebo ho shazuj nožem z prkénka. Zamíchej, aby se nepřilepilo ke dnu.",
+      "Když halušky vyplavou, vař je ještě 2 minuty a vybírej je děrovanou naběračkou.",
+      "Horké halušky smíchej s brynzou a se lžící vody z vaření. Na talíři je posyp slaninou a přelij sádlem z ní."
+    ]
+  },
+  "francuzske-zemiaky": {
+    "nazov": "Francouzské brambory",
+    "suroviny": [
+      "1 kg brambor",
+      "4 vejce",
+      "200 g uzené klobásy",
+      "30 g másla",
+      "1 lžička soli",
+      "400 g zakysané smetany",
+      "100 g strouhaného eidamu"
+    ],
+    "kroky": [
+      "Brambory omyj a vař ve slupce 25 minut. Vejce uvař zvlášť natvrdo, trvá to 10 minut.",
+      "Brambory i vejce nech vychladnout, oloupej a nakrájej na kolečka. Stejně nakrájej klobásu.",
+      "Troubu předehřej na 180 °C a zapékací mísu vymaž máslem.",
+      "Klaď vrstvu brambor, vrstvu vajec s klobásou a navrch znovu brambory. Každou vrstvu lehce posyp solí.",
+      "Zalij smetanou, posyp eidamem a peč 40 minut dozlatova."
+    ]
+  },
+  "vyprazany-kapor": {
+    "nazov": "Smažený vánoční kapr",
+    "suroviny": [
+      "800 g porcovaného kapra",
+      "1 lžička soli",
+      "100 g hladké mouky",
+      "2 vejce",
+      "150 g strouhanky",
+      "400 ml oleje",
+      "1 citron"
+    ],
+    "kroky": [
+      "Kapra osuš papírovou utěrkou, zkontroluj kosti a z obou stran ho posyp solí.",
+      "Každý kousek obal v mouce, v rozšlehaných vejcích a ve strouhance.",
+      "V hluboké pánvi rozehřej olej. Je dost horký, když v něm drobek hned začne šumět.",
+      "Kapra smaž 6 minut z každé strany, silnější kousky déle. Hotové maso je bílé, neprůhledné a snadno se dělí vidličkou; s teploměrem má uprostřed aspoň 75 °C.",
+      "Nech ho okapat a podávej s kolečky citronu. Pozor na drobné kosti."
+    ]
+  },
+  "lokse": {
+    "nazov": "Bramborové lokše",
+    "suroviny": [
+      "1 kg brambor",
+      "1 lžička soli",
+      "300 g hladké mouky",
+      "80 g sádla"
+    ],
+    "kroky": [
+      "Brambory omyj a uvař ve slupce doměkka, trvá to asi 30 minut. Oloupej je a nech úplně vychladnout.",
+      "Vychladlé brambory nastrouhej najemno, přidej sůl a mouku a rychle vypracuj těsto. Dlouho ho nehněť, začalo by se lepit.",
+      "Těsto rozděl na dvanáct kousků a na pomoučeném vále z každého vyválej tenký kruh.",
+      "Peč na suché pánvi, asi 2 minuty z každé strany, dokud nemají hnědé skvrny.",
+      "Horké lokše potři rozpuštěným sádlem a skládej na sebe. Dobré jsou samotné, se zelím i s mákem."
+    ]
+  },
+  "zemiakove-placky": {
+    "nazov": "Bramboráky",
+    "suroviny": [
+      "1 kg brambor",
+      "4 stroužky česneku",
+      "2 vejce",
+      "100 g hladké mouky",
+      "1 lžíce majoránky",
+      "2 lžičky soli",
+      "200 ml oleje"
+    ],
+    "kroky": [
+      "Brambory oloupej, nastrouhej najemno a vymačkej z nich přebytečnou vodu.",
+      "Přidej utřený česnek, vejce, mouku, majoránku a sůl a rychle smíchej.",
+      "V pánvi rozehřej vrstvu oleje a lžící do ní klaď tenké placky.",
+      "Smaž je 4 minuty z každé strany dokřupava. Těsto mezitím promíchej, pouští vodu.",
+      "Nech je okapat na papírové utěrce a podávej hned."
+    ]
+  },
+  "sulance": {
+    "nazov": "Šulánky s mákem",
+    "suroviny": [
+      "1 kg brambor",
+      "1 vejce",
+      "1 lžička soli",
+      "300 g polohrubé mouky",
+      "100 g mletého máku",
+      "80 g moučkového cukru",
+      "80 g másla"
+    ],
+    "kroky": [
+      "Brambory omyj a uvař ve slupce doměkka, trvá to asi 30 minut. Oloupej je, nech vychladnout a nastrouhej najemno.",
+      "Přidej vejce, sůl a mouku a vypracuj hladké těsto.",
+      "Z těsta vyválej na pomoučeném vále válečky, nakrájej je na malé kousky a každý vyválej v dlaních.",
+      "Šulánky vař v osolené vodě. Když vyplavou, vař je ještě 4 minuty a slij.",
+      "Mák smíchej s cukrem. Šulánky přelij rozpuštěným máslem a obal je v makové směsi."
+    ]
+  },
+  "palacinky": {
+    "nazov": "Palačinky s džemem",
+    "suroviny": [
+      "250 g hladké mouky",
+      "špetka soli",
+      "500 ml mléka",
+      "2 vejce",
+      "4 lžíce oleje",
+      "150 g džemu"
+    ],
+    "kroky": [
+      "Mouku smíchej se solí, přilij polovinu mléka a vymíchej hladké husté těsto.",
+      "Přidej vejce, zbytek mléka a lžíci oleje, promíchej a nech těsto 20 minut odpočinout.",
+      "Pánev zahřej a lehce potři olejem. Vlij naběračku těsta a krouživým pohybem ho rozlij po celém dně.",
+      "Peč asi 1 minutu, dokud není spodek zlatý, otoč a dopeč i druhou stranu.",
+      "Palačinky potři džemem a sroluj."
+    ]
+  },
+  "sosovica-na-kyslo": {
+    "nazov": "Čočka na kyselo s vejcem",
+    "suroviny": [
+      "400 g hnědé čočky",
+      "1 bobkový list",
+      "1 lžička soli",
+      "1 cibule",
+      "50 g másla",
+      "3 lžíce hladké mouky",
+      "1 lžíce cukru",
+      "2 lžíce octa",
+      "4 vejce"
+    ],
+    "kroky": [
+      "Čočku propláchni, zalij studenou vodou a nech namočenou 2 hodiny. Potom vodu slij.",
+      "Zalij ji čerstvou vodou asi 3 cm nad hladinu čočky, přidej bobkový list a vař na mírném ohni 35 minut, dokud není úplně měkká. Nakonec přidej sůl.",
+      "Vejce uvař natvrdo, trvá to 10 minut. Zchlaď je ve studené vodě a oloupej.",
+      "Na másle zpěň nakrájenou cibuli, přidej mouku a míchej 2 minuty. Přilij naběračku studené vody a rozmíchej dohladka.",
+      "Jíšku vmíchej do čočky i s vodou z vaření, přidej cukr a ocet a povař 10 minut. Podávej s vejcem."
+    ]
+  },
+  "vyprazany-syr": {
+    "nazov": "Smažený sýr",
+    "suroviny": [
+      "400 g eidamu (vcelku)",
+      "100 g hladké mouky",
+      "2 vejce",
+      "150 g strouhanky",
+      "300 ml oleje"
+    ],
+    "kroky": [
+      "Eidam nakrájej na čtyři plátky silné asi 1,5 cm.",
+      "Každý plátek obal v mouce, v rozšlehaných vejcích a ve strouhance. Vejce a strouhanku zopakuj ještě jednou, aby sýr nevytekl.",
+      "V pánvi rozehřej olej. Je dost horký, když v něm drobek hned začne šumět.",
+      "Smaž 2 minuty z každé strany dozlatova. Déle ne, sýr by praskl.",
+      "Nech okapat na papírové utěrce a podávej hned."
+    ]
+  },
+  "leco": {
+    "nazov": "Lečo s vejci",
+    "suroviny": [
+      "2 cibule",
+      "3 lžíce oleje",
+      "1 kg paprik",
+      "500 g rajčat",
+      "1 lžička soli",
+      "4 vejce"
+    ],
+    "kroky": [
+      "Cibuli nakrájej na měsíčky a na oleji ji zpěň doměkka, asi 5 minut.",
+      "Papriky zbav semen, nakrájej na proužky, přidej k cibuli a dus přikryté 10 minut.",
+      "Přidej nakrájená rajčata a sůl a dus bez pokličky 15 minut, dokud se šťáva neodpaří.",
+      "Vejce rozšlehej, vlij do leča a míchej 4 minuty, dokud nejsou celá ztuhlá.",
+      "Podávej s chlebem nebo s bramborami."
+    ]
+  },
+  "kapustove-fliacky": {
+    "nazov": "Zelné flíčky",
+    "suroviny": [
+      "800 g bílého zelí",
+      "1 lžička soli",
+      "1 cibule",
+      "4 lžíce oleje",
+      "1 lžíce cukru",
+      "1 lžička mletého černého pepře",
+      "400 g těstovinových flíčků"
+    ],
+    "kroky": [
+      "Zelí nakrájej nadrobno, posyp solí, promíchej a nech 10 minut odstát. Potom ho vymačkej.",
+      "Na oleji rozpusť cukr a nech ho zhnědnout, asi 2 minuty. Hned přidej nakrájenou cibuli a promíchej.",
+      "Přidej zelí a restuj ho na mírném ohni 25 minut, dokud není měkké a zlaté. Často míchej.",
+      "Flíčky uvař podle návodu na obalu a slij je.",
+      "Smíchej je se zelím a přidej pepř."
+    ]
+  },
+  "knedla": {
+    "nazov": "Houskový knedlík",
+    "suroviny": [
+      "250 ml mléka",
+      "1 lžička cukru",
+      "20 g čerstvého droždí",
+      "500 g polohrubé mouky",
+      "1 lžička soli",
+      "1 vejce",
+      "2 rohlíky"
+    ],
+    "kroky": [
+      "Mléko ohřej, aby bylo jen vlažné. Přidej cukr, rozdrob do něj droždí a nech 10 minut, dokud se nezpění.",
+      "Mouku smíchej se solí, přidej vejce a zpěněné droždí a vypracuj hladké těsto, které se nelepí. Hněť ho 10 minut.",
+      "Rohlíky nakrájej na malé kostky a zapracuj je do těsta. Přikryj a nech kynout na teplém místě 60 minut.",
+      "Těsto rozděl na dva knedlíky, zakryj je utěrkou a nech ještě 10 minut.",
+      "Knedlíky vlož do širokého hrnce s vroucí osolenou vodou, přikryj a vař 20 minut. V polovině je otoč.",
+      "Vyndej je, hned propíchej špejlí, aby vyšla pára, a nakrájej nití."
+    ]
+  },
+  "zemiakova-kasa": {
+    "nazov": "Bramborová kaše",
+    "suroviny": [
+      "1 kg brambor",
+      "1 lžička soli",
+      "200 ml mléka",
+      "50 g másla"
+    ],
+    "kroky": [
+      "Brambory oloupej, nakrájej na stejné kusy, zalij studenou vodou a přidej sůl.",
+      "Vař 20 minut, dokud nejsou úplně měkké, a vodu slij.",
+      "Mléko ohřej s máslem, nemusí vřít.",
+      "Brambory rozmačkej, postupně přilévej teplé mléko a vyšlehej hladkou kaši."
+    ]
+  },
+  "zemiakovy-salat": {
+    "nazov": "Vánoční bramborový salát",
+    "suroviny": [
+      "1 kg brambor",
+      "200 g mrkve",
+      "100 g celeru",
+      "4 vejce",
+      "200 g kyselých okurek",
+      "1 cibule",
+      "150 g sterilovaného hrášku",
+      "250 g majonézy (z obchodu)",
+      "1 lžíce hořčice",
+      "1 lžička soli"
+    ],
+    "kroky": [
+      "Brambory omyj a uvař ve slupce, trvá to asi 25 minut. Mrkev a celer očisti a uvař zvlášť doměkka, asi 20 minut.",
+      "Vejce uvař natvrdo, trvá to 10 minut. Všechno nech úplně vychladnout.",
+      "Brambory a vejce oloupej a nakrájej na malé kostky, stejně mrkev, celer a okurky. Cibuli nakrájej co nejmenší.",
+      "V míse smíchej všechno s hráškem, majonézou, hořčicí a solí.",
+      "Přikryj a nech v lednici aspoň 2 hodiny, aby se chutě spojily. V lednici salát i uchovávej a sněz ho do dvou dnů."
+    ]
+  },
+  "uhorkovy-salat": {
+    "nazov": "Okurkový salát",
+    "suroviny": [
+      "2 salátové okurky",
+      "1/2 lžičky soli",
+      "100 ml vody",
+      "2 lžíce octa",
+      "1 lžíce cukru",
+      "1 stroužek česneku"
+    ],
+    "kroky": [
+      "Okurky omyj, nastrouhej na tenká kolečka, posyp solí a nech 10 minut odstát.",
+      "Ve vodě rozmíchej ocet a cukr, dokud se nerozpustí. Přidej utřený česnek.",
+      "Zálivku nalij na okurky, promíchej a podávej vychlazené."
+    ]
+  },
+  "dusena-kapusta": {
+    "nazov": "Dušené kysané zelí",
+    "suroviny": [
+      "1 cibule",
+      "3 lžíce oleje",
+      "2 lžíce cukru",
+      "1 kg kysaného zelí",
+      "1 lžička kmínu",
+      "300 ml vody",
+      "1 lžíce hladké mouky"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno a na oleji ji zpěň doměkka.",
+      "Přidej cukr a míchej 1 minutu, dokud lehce nezhnědne.",
+      "Zelí ochutnej, hodně kyselé propláchni. Pokrájej ho, přidej do hrnce spolu s kmínem a vodou.",
+      "Přikryj a dus na mírném ohni 35 minut, dokud není měkké.",
+      "Zapraš moukou, promíchej a dus ještě 5 minut."
+    ]
+  },
+  "babovka": {
+    "nazov": "Mramorová bábovka",
+    "suroviny": [
+      "1 lžíce másla (na formu)",
+      "4 vejce",
+      "200 g krystalového cukru",
+      "150 ml oleje",
+      "150 ml mléka",
+      "300 g polohrubé mouky",
+      "1 balíček prášku do pečiva",
+      "2 lžíce kakaa"
+    ],
+    "kroky": [
+      "Troubu předehřej na 170 °C. Bábovkovou formu důkladně vymaž máslem a vysyp moukou.",
+      "Vejce vyšlehej s cukrem do světlé pěny, asi 5 minut.",
+      "Pomalu přilij olej a mléko. Mouku promíchej s práškem do pečiva a lehce ji zapracuj.",
+      "Dvě třetiny těsta nalij do formy. Do zbytku vmíchej kakao, přilij ho navrch a jednou protáhni vidličkou.",
+      "Peč 45 minut. Hotová je, když z ní špejle vyjde suchá.",
+      "Nech 10 minut vychladnout ve formě a potom vyklop."
+    ]
+  },
+  "jablkovy-zavin": {
+    "nazov": "Jablečný závin z listového těsta",
+    "suroviny": [
+      "800 g jablek",
+      "80 g krystalového cukru",
+      "1 lžička mleté skořice",
+      "50 g vlašských ořechů",
+      "500 g listového těsta",
+      "50 g strouhanky",
+      "30 g másla"
+    ],
+    "kroky": [
+      "Troubu předehřej na 190 °C a plech vylož papírem na pečení.",
+      "Jablka oloupej, nastrouhej nahrubo a vymačkej z nich šťávu. Smíchej je s cukrem, skořicí a posekanými ořechy.",
+      "Těsto vyválej na dva obdélníky. Doprostřed nasyp strouhanku, která zachytí šťávu, a na ni dej jablka.",
+      "Okraje přelož, záviny sroluj spojem dolů a potři rozpuštěným máslem. Vršek na pár místech propíchni.",
+      "Peč 35 minut dozlatova. Před krájením nech 15 minut vychladnout."
+    ]
+  },
+  "medovniky": {
+    "nazov": "Vánoční perníčky",
+    "suroviny": [
+      "120 g medu",
+      "100 g másla",
+      "500 g hladké mouky",
+      "150 g moučkového cukru",
+      "1 lžička jedlé sody",
+      "2 lžičky perníkového koření",
+      "2 vejce"
+    ],
+    "kroky": [
+      "Med a máslo spolu rozpusť na mírném ohni a nech vychladnout, dokud nejsou jen vlažné.",
+      "Mouku smíchej s cukrem, sodou a kořením. Přidej vejce a vlažný med s máslem a vypracuj hladké těsto.",
+      "Těsto zabal a nech v lednici 2 hodiny, klidně i přes noc.",
+      "Troubu předehřej na 180 °C. Těsto vyválej na tloušťku asi 4 mm a vykrajuj tvary.",
+      "Peč na papíru na pečení 8 minut. Hned po upečení jsou měkké, vychladnutím ztvrdnou.",
+      "Ulož je do uzavřené krabice. Za pár dní změknou."
+    ]
+  },
+  "vanilkove-rozky": {
+    "nazov": "Vanilkové rohlíčky",
+    "suroviny": [
+      "Těsto:",
+      "280 g hladké mouky",
+      "200 g másla",
+      "80 g moučkového cukru",
+      "100 g mletých vlašských ořechů",
+      "Na obalení:",
+      "100 g moučkového cukru",
+      "1 balíček vanilkového cukru"
+    ],
+    "kroky": [
+      "Mouku, studené máslo nakrájené na kousky, cukr a ořechy zpracuj rychle na hladké těsto.",
+      "Zabal ho a nech v lednici 60 minut.",
+      "Troubu předehřej na 170 °C. Z těsta vyválej tenké válečky, nakrájej je na kousky dlouhé asi 5 cm a vytvaruj rohlíčky.",
+      "Peč je na papíru na pečení 12 minut. Mají zůstat světlé, jen spodek lehce zlatý.",
+      "Moučkový a vanilkový cukr smíchej. Rohlíčky v něm obal, dokud jsou teplé, ale opatrně, horké se lámou."
+    ]
+  },
+  "linecke": {
+    "nazov": "Linecké cukroví",
+    "suroviny": [
+      "300 g hladké mouky",
+      "200 g másla",
+      "100 g moučkového cukru",
+      "1 balíček vanilkového cukru",
+      "2 žloutky",
+      "200 g rybízového džemu"
+    ],
+    "kroky": [
+      "Mouku, studené máslo nakrájené na kousky, moučkový i vanilkový cukr a žloutky zpracuj rychle na hladké těsto.",
+      "Zabal ho a nech v lednici 60 minut.",
+      "Troubu předehřej na 170 °C. Těsto vyválej na tloušťku asi 3 mm a vykroj stejný počet plných koleček a koleček s otvorem.",
+      "Peč na papíru na pečení 10 minut, okraje mají být jen lehce zlaté. Nech vychladnout.",
+      "Plná kolečka potři džemem a přiklop je těmi s otvorem."
+    ]
+  },
+  "bublanina": {
+    "nazov": "Bublanina s třešněmi",
+    "suroviny": [
+      "1 lžíce másla (na plech)",
+      "4 vejce",
+      "150 g krystalového cukru",
+      "100 ml oleje",
+      "100 ml mléka",
+      "250 g polohrubé mouky",
+      "1 balíček prášku do pečiva",
+      "500 g třešní"
+    ],
+    "kroky": [
+      "Troubu předehřej na 180 °C. Plech s vyšším okrajem vymaž máslem a vysyp moukou. Třešně omyj a vypeckuj.",
+      "Vejce vyšlehej s cukrem do světlé pěny, asi 5 minut.",
+      "Pomalu přilij olej a mléko. Mouku promíchej s práškem do pečiva a lehce ji zapracuj.",
+      "Těsto rozetři na plech a hustě na něj naskládej třešně.",
+      "Peč 35 minut dozlatova. Hotová je, když z ní špejle vyjde suchá."
+    ]
+  },
+  "pernik": {
+    "nazov": "Jednoduchý perník",
+    "suroviny": [
+      "1 lžíce másla (na plech)",
+      "300 g polohrubé mouky",
+      "200 g krystalového cukru",
+      "2 lžíce kakaa",
+      "1 lžíce perníkového koření",
+      "1 lžička jedlé sody",
+      "250 ml mléka",
+      "100 ml oleje",
+      "2 vejce",
+      "2 lžíce švestkových povidel"
+    ],
+    "kroky": [
+      "Troubu předehřej na 180 °C. Menší plech s vyšším okrajem vymaž máslem a vysyp moukou.",
+      "V míse promíchej mouku, cukr, kakao, koření a sodu.",
+      "V druhé míse rozšlehej vejce s mlékem, olejem a povidly. Vlij k suchým surovinám a krátce promíchej.",
+      "Těsto rozlij na plech a peč 30 minut. Hotový je, když z něj špejle vyjde suchá.",
+      "Nech vychladnout a nakrájej na kostky."
+    ]
+  },
+  "prazenica": {
+    "nazov": "Míchaná vejce",
+    "suroviny": [
+      "1 cibule",
+      "30 g másla",
+      "6 vajec",
+      "špetka soli",
+      "1 lžíce pažitky"
+    ],
+    "kroky": [
+      "Cibuli nakrájej nadrobno a na másle ji zpěň doměkka, asi 5 minut.",
+      "Vejce rozšlehej se solí a vlij je na cibuli.",
+      "Míchej na mírném ohni 4 minuty, dokud nejsou vejce celá ztuhlá a nikde netečou.",
+      "Posyp nasekanou pažitkou a podávej hned s chlebem."
+    ]
+  },
+  "vajickova-natierka": {
+    "nazov": "Vajíčková pomazánka",
+    "suroviny": [
+      "6 vajec",
+      "100 g másla",
+      "1 lžíce hořčice",
+      "1/2 lžičky soli",
+      "1 cibule",
+      "1 lžíce pažitky"
+    ],
+    "kroky": [
+      "Máslo vyndej z lednice, aby změklo. Vejce uvař natvrdo, trvá to 10 minut.",
+      "Vejce zchlaď ve studené vodě, oloupej je a nastrouhej nebo rozmačkej vidličkou.",
+      "Máslo vymíchej s hořčicí a solí dohladka a přidej vejce.",
+      "Vmíchej co nejmenší nakrájenou cibuli a pažitku. Pomazánku uchovávej v lednici a sněz ji do dvou dnů."
+    ]
+  },
+  "bryndzova-natierka": {
+    "nazov": "Brynzová pomazánka",
+    "suroviny": [
+      "100 g másla",
+      "200 g brynzy",
+      "1 lžička sladké papriky",
+      "1 cibule",
+      "1 lžíce pažitky"
+    ],
+    "kroky": [
+      "Měkké máslo vymíchej s brynzou a paprikou dohladka.",
+      "Vmíchej co nejmenší nakrájenou cibuli.",
+      "Namaž na chléb a posyp pažitkou."
+    ]
+  },
+  "ovsena-kasa": {
+    "nazov": "Ovesná kaše s jablkem",
+    "suroviny": [
+      "500 ml mléka",
+      "100 g ovesných vloček",
+      "špetka soli",
+      "1 jablko",
+      "1 lžička mleté skořice",
+      "2 lžíce medu"
+    ],
+    "kroky": [
+      "V hrnci ohřej mléko, přidej vločky a sůl.",
+      "Vař na mírném ohni 8 minut a často míchej, aby se kaše nepřipálila.",
+      "Jablko nastrouhej, vmíchej ho i se skořicí a vař ještě 2 minuty.",
+      "Rozděl do misek a přelij medem."
+    ]
+  }
+}

@@ -15,6 +15,8 @@
   import { rtxt } from './texty.svelte'
   import { dniTyzdna, JEDLA, kratkyDatum, menoDna, nazovJedla, pondelok, posun, volneJedlo } from './tyzden'
   import { ulozJedlo } from './ukony'
+  import { type ReceptZbierky, zoZbierky } from './zbierka'
+  import { pridajZoZbierky } from './zbierka.svelte'
   import type { ZdrojReceptov } from './zdroje.svelte'
 
   let {
@@ -32,7 +34,7 @@
     /** Upravované jedlo. */
     bolo?: JedloVPlane
     /** Recept, z ktorého sa okno otvorilo. */
-    vybrany?: Recept
+    vybrany?: Recept | ReceptZbierky
     zavri: () => void
   } = $props()
 
@@ -42,7 +44,7 @@
   const povodny = untrack(() => vybrany ?? zdroj.recept(bolo?.recept))
   let datum = $state(untrack(() => danyDatum ?? dnes))
   let text = $state(untrack(() => (bolo ? nazovJedla(bolo, povodny) : (vybrany?.nazov ?? ''))))
-  let recept = $state.raw(povodny)
+  let recept = $state.raw<Recept | ReceptZbierky | undefined>(povodny)
   let komu = $state(untrack(() => bolo?.komu ?? ''))
   let pole = $state<HTMLInputElement>()
   $effect(() => {
@@ -69,7 +71,7 @@
           .slice(0, NAVRHOV),
   )
   /** Recept, ktorý v spoločnom jedálničku nikto iný neotvorí. */
-  const lenJa = $derived(recept !== undefined && priestor === zdroj.rodina && recept.priestor !== priestor.info.hodnota().id)
+  const lenJa = $derived(recept !== undefined && !zoZbierky(recept) && priestor === zdroj.rodina && recept.priestor !== priestor.info.hodnota().id)
 
   function vyber(r: Recept) {
     recept = r
@@ -81,10 +83,14 @@
     if (!napisane || !jedlo) return
     // Kto napíše presný názov receptu, myslel ho.
     const r = recept && recept.nazov === napisane ? recept : zdroj.vsetky.find((x) => normalizuj(x.nazov) === normalizuj(napisane))
-    const co = r ? { recept: r.id, nazov: r.nazov, ...(bolo?.recept !== undefined && bolo.poznamka ? { poznamka: bolo.poznamka } : {}) } : { poznamka: napisane }
+    const poznamka = bolo?.recept !== undefined && bolo.poznamka ? { poznamka: bolo.poznamka } : {}
     const [kam, kto, pred, zRecepta] = [{ datum, jedlo }, komu || undefined, bolo, vybrany !== undefined]
     zavri()
-    const v = await skus(() => ulozJedlo(priestor, kam, co, kto, pred))
+    const v = await skus(async () => {
+      // Recept zo zbierky sa tým pridá medzi vlastné: jedálniček tak vedie na recept aj u ostatných v rodine.
+      const vlastny = zoZbierky(r) ? await pridajZoZbierky(r, priestor) : r
+      return ulozJedlo(priestor, kam, vlastny ? { recept: vlastny.id, nazov: vlastny.nazov, ...poznamka } : { poznamka: napisane }, kto, pred)
+    })
     // V jedálničku je nové jedlo hneď vidieť; z receptu treba povedať, kam prišlo.
     if (v && zRecepta) oznamSoSpat(rtxt().plan.pridane(`${menoDna(kam.datum, txt().kod)}, ${rtxt().jedla[kam.jedlo].toLocaleLowerCase()}`), v, 'pridane')
   }

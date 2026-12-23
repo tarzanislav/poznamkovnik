@@ -69,6 +69,10 @@ export const cs: TextyReceptov = {
     uplynul: (co) => `Čas uplynul: ${co}`,
     vypnut: 'Vypnout',
     pravda: 'Displej nezhasne. Časovač zazvoní, jen dokud je aplikace otevřená: když ji zavřeš nebo zamkneš telefon, ozvat se nemusí.',
+    precitat: 'Přečíst nahlas',
+    necitat: 'Přestat číst',
+    citatSam: 'Číst každý krok',
+    bezHlasu: 'V tomto zařízení není hlas, který by recept přečetl bez internetu. Přidáš ho v nastavení zařízení u převodu textu na řeč.',
   },
 
   plan: {

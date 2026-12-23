@@ -77,3 +77,6 @@ export function odpocet(ms: number): string {
   const h = Math.floor(s / 3600)
   return `${h ? `${h}:${dva(Math.floor((s % 3600) / 60))}` : Math.floor(s / 60)}:${dva(s % 60)}`
 }
+
+/** Čas prípravy: „45 min“, „2 h 10 min“. */
+export const dlzka = (minut: number): string => [minut >= 60 && `${Math.floor(minut / 60)}\u00a0h`, minut % 60 > 0 && `${minut % 60}\u00a0min`].filter(Boolean).join(' ')
