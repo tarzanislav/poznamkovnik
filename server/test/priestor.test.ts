@@ -721,63 +721,74 @@ describe('limity', () => {
   }, 60_000)
 
   it('V20 rezerva náhrobkov nad plnou kvótou sa každý deň obnovuje a obnovenie z koša prejde vždy', async () => {
-    const { z, p, s } = await novyUcet()
-    const [vKosi, inde] = [nahodneId(), nahodneId()]
-    await s.posliObalky(0, z.obalka(p, { dok: vKosi, druh: 3 }), z.obalka(p, { velkost: 3_900_000 }))
-    const den = Math.floor(Date.now() / DEN)
-    await server.sql(p, "INSERT OR REPLACE INTO meta VALUES('nad_kvotu', ?)", `${den}:499990`)
-    await server.sql(p, 'INSERT INTO zmeny_0 SELECT 100, randomblob(16), 1, randomblob(8), zeroblob(1200000)')
-    await server.uspi(p)
-    const vysledok = async (o: Uint8Array<ArrayBuffer>) => (await s.posliObalky(0, o)).vysledky[0]
-    expect(await vysledok(z.obalka(p))).toMatchObject({ kod: 'plny' })
-    expect(await vysledok(z.obalka(p, { druh: 3 }))).toMatchObject({ kod: 'plny' })
-    // Zrušiť sa dá len náhrobok, ktorý na serveri je; inak by rezerva nemala hranicu.
-    expect(await vysledok(z.obalka(p, { dok: inde, druh: 4 }))).toMatchObject({ kod: 'plny' })
-    expect(await vysledok(z.obalka(p, { dok: vKosi, druh: 4 }))).toHaveProperty('por')
-    expect(await vysledok(z.obalka(p, { dok: vKosi, druh: 4 }))).toMatchObject({ kod: 'plny' })
-    // Zajtra prejdú ďalšie stovky zmazaní, nie však neobmedzene.
-    await server.posunHodiny(DEN)
-    let prijatych = 0
-    for (let i = 0; i < 6; i++) {
-      const { vysledky } = await s.posliObalky(0, ...Array.from({ length: 100 }, () => z.obalka(p, { druh: 3, velkost: 60 })))
-      prijatych += vysledky.filter((v) => 'por' in v).length
-      await server.posunHodiny(DEN + (i + 1) * 61_000)
+    // Vlastný server: posúva dni a počítadlá služby by iným testom nesedeli.
+    const maly = await spustiSkusobnyServer()
+    try {
+      const { z, p, s } = await ucetNa(maly)
+      const [vKosi, inde] = [nahodneId(), nahodneId()]
+      await s.posliObalky(0, z.obalka(p, { dok: vKosi, druh: 3 }), z.obalka(p, { velkost: 3_900_000 }))
+      const den = Math.floor(Date.now() / DEN)
+      await maly.sql(p, "INSERT OR REPLACE INTO meta VALUES('nad_kvotu', ?)", `${den}:499990`)
+      await maly.sql(p, 'INSERT INTO zmeny_0 SELECT 100, randomblob(16), 1, randomblob(8), zeroblob(1200000)')
+      await maly.uspi(p)
+      const vysledok = async (o: Uint8Array<ArrayBuffer>) => (await s.posliObalky(0, o)).vysledky[0]
+      expect(await vysledok(z.obalka(p))).toMatchObject({ kod: 'plny' })
+      expect(await vysledok(z.obalka(p, { druh: 3 }))).toMatchObject({ kod: 'plny' })
+      // Zrušiť sa dá len náhrobok, ktorý na serveri je; inak by rezerva nemala hranicu.
+      expect(await vysledok(z.obalka(p, { dok: inde, druh: 4 }))).toMatchObject({ kod: 'plny' })
+      expect(await vysledok(z.obalka(p, { dok: vKosi, druh: 4 }))).toHaveProperty('por')
+      expect(await vysledok(z.obalka(p, { dok: vKosi, druh: 4 }))).toMatchObject({ kod: 'plny' })
+      // Zajtra prejdú ďalšie stovky zmazaní, nie však neobmedzene.
+      await maly.posunHodiny(DEN)
+      let prijatych = 0
+      for (let i = 0; i < 6; i++) {
+        const { vysledky } = await s.posliObalky(0, ...Array.from({ length: 100 }, () => z.obalka(p, { druh: 3, velkost: 60 })))
+        prijatych += vysledky.filter((v) => 'por' in v).length
+        await maly.posunHodiny(DEN + (i + 1) * 61_000)
+      }
+      console.log(`V20: na druhý deň prešlo ${prijatych} náhrobkov`)
+      expect(prijatych).toBeGreaterThan(100)
+      expect(prijatych).toBeLessThan(400)
+    } finally {
+      await maly.zastav()
     }
-    await server.posunHodiny(0)
-    console.log(`V20: na druhý deň prešlo ${prijatych} náhrobkov`)
-    expect(prijatych).toBeGreaterThan(100)
-    expect(prijatych).toBeLessThan(400)
   }, 30_000)
 
   it('V21 „naposledy videné“ sa zapíše najviac raz za týždeň a pripojené zariadenie má čas presný', async () => {
-    const { ucet, z, p, s } = await novyUcet()
-    const druhe = ucet.zariadenie()
-    const videne = async () => {
-      const r = await server.sql<{ zariadenie: string; naposledy: number }>(p, 'SELECT zariadenie, naposledy FROM zariadenia')
-      return new Map(r.map((x) => [x.zariadenie, x.naposledy]))
+    // Vlastný server: posúva dni a počítadlá služby by iným testom nesedeli.
+    const maly = await spustiSkusobnyServer()
+    try {
+      const { u: ucet, z, p, s } = await ucetNa(maly)
+      const druhe = ucet.zariadenie()
+      const videne = async () => {
+        const r = await maly.sql<{ zariadenie: string; naposledy: number }>(p, 'SELECT zariadenie, naposledy FROM zariadenia')
+        return new Map(r.map((x) => [x.zariadenie, x.naposledy]))
+      }
+      await (await prihlas(maly.url, druhe, p)).s.zavri()
+      const prve = (await videne()).get(druhe.id)!
+      // Šesť dní po sebe sa nezapíše nič, siedmy deň áno.
+      const pred = (await maly.stav()).zapisane
+      for (let i = 1; i <= 6; i++) {
+        await maly.posunHodiny(i * DEN)
+        const { s: t, vitaj } = await prihlas(maly.url, druhe, p)
+        const moje = vitaj.zariadenia.find((x) => x.zariadenie === druhe.id)!
+        expect(moje.naposledy).toBeGreaterThan(Date.now() + i * DEN - 60_000)
+        await t.zavri()
+      }
+      expect((await videne()).get(druhe.id)).toBe(prve)
+      expect((await maly.stav()).zapisane).toBe(pred)
+      await maly.posunHodiny(7 * DEN + 1_000)
+      await (await prihlas(maly.url, druhe, p)).s.zavri()
+      expect((await videne()).get(druhe.id)).toBeGreaterThan(prve + 7 * DEN)
+      // Prvé zariadenie je pripojené celý čas; keď po desiatich dňoch odíde, čas sa doplní.
+      await maly.posunHodiny(10 * DEN)
+      await s.zavri()
+      await chvilu(100)
+      expect((await videne()).get(z.id)).toBeGreaterThan(Date.now() + 10 * DEN - 60_000)
+      await maly.posunHodiny(0)
+    } finally {
+      await maly.zastav()
     }
-    await (await prihlas(url, druhe, p)).s.zavri()
-    const prve = (await videne()).get(druhe.id)!
-    // Šesť dní po sebe sa nezapíše nič, siedmy deň áno.
-    const pred = (await server.stav()).zapisane
-    for (let i = 1; i <= 6; i++) {
-      await server.posunHodiny(i * DEN)
-      const { s: t, vitaj } = await prihlas(url, druhe, p)
-      const moje = vitaj.zariadenia.find((x) => x.zariadenie === druhe.id)!
-      expect(moje.naposledy).toBeGreaterThan(Date.now() + i * DEN - 60_000)
-      await t.zavri()
-    }
-    expect((await videne()).get(druhe.id)).toBe(prve)
-    expect((await server.stav()).zapisane).toBe(pred)
-    await server.posunHodiny(7 * DEN + 1_000)
-    await (await prihlas(url, druhe, p)).s.zavri()
-    expect((await videne()).get(druhe.id)).toBeGreaterThan(prve + 7 * DEN)
-    // Prvé zariadenie je pripojené celý čas; keď po desiatich dňoch odíde, čas sa doplní.
-    await server.posunHodiny(10 * DEN)
-    await s.zavri()
-    await chvilu(100)
-    expect((await videne()).get(z.id)).toBeGreaterThan(Date.now() + 10 * DEN - 60_000)
-    await server.posunHodiny(0)
   }, 30_000)
 
   it('V22 počet živých účtov sa udržiava, raz za deň sa opraví a miesto určuje premenná', async () => {
