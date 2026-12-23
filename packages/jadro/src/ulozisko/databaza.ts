@@ -8,7 +8,20 @@ import { Chyba } from '../chyby'
 
 export const MENO_DATABAZY = 'poznamkovnik'
 export const MENO_ZAMKU = 'poznamkovnik-jadro'
-const VERZIA_DATABAZY = 1
+
+/**
+ * Kroky schémy úložiska; `KROKY[n]` urobí z verzie n verziu n + 1. Pravidlá (0001 §7, test S7):
+ *  - vydaný krok sa už nikdy nemení, ďalšia verzia pridá nový na koniec;
+ *  - krok smie len pridať obchod alebo index, nikdy nič nezmaže ani nepremenuje. Údaje sa prevádzajú až potom,
+ *    po riadkoch a tak, že starý riadok ostane: obyčajný zápis, ktorý sa pri plnom mieste len neuskutoční;
+ *  - všetky kroky bežia v jednej transakcii prehliadača: pri páde, vybitej batérii alebo plnom mieste
+ *    ostane úložisko presne také, aké bolo;
+ *  - keby staršia aplikácia nové úložisko nevedela bezpečne použiť, krok do `miestne` zapíše `CITATEL_MIN`.
+ */
+export type KrokSchemy = (db: IDBDatabase, t: IDBTransaction) => void
+export const KROKY: readonly KrokSchemy[] = [vytvorObchody]
+/** Najstaršia verzia schémy, ktorá smie toto úložisko otvoriť. Kým chýba, smie ho otvoriť každá. */
+export const CITATEL_MIN = 'uloziste-citatel-min'
 
 export const OBCHODY = ['dokumenty', 'snimky', 'zmeny', 'odlozene', 'priestory', 'clenstvo', 'prilohy', 'miestne', 'kluce'] as const
 export type Obchod = (typeof OBCHODY)[number]
@@ -200,18 +213,24 @@ export class Databaza {
     db.onversionchange = () => this.zatvor()
   }
 
-  static async otvor(idb: IDBFactory): Promise<Databaza> {
-    const r = idb.open(MENO_DATABAZY, VERZIA_DATABAZY)
-    r.onupgradeneeded = () => vytvorObchody(r.result)
+  /** Otvorí úložisko a prípadne ho posunie na svoju verziu. `kroky` menia len testy. */
+  static async otvor(idb: IDBFactory, kroky: readonly KrokSchemy[] = KROKY): Promise<Databaza> {
+    let db: IDBDatabase | undefined
     try {
-      return new Databaza(
-        await new Promise<IDBDatabase>((s, z) => {
-          r.onsuccess = () => s(r.result)
-          r.onerror = () => z(r.error)
-          r.onblocked = () => z(new Error('databázu drží staršia verzia aplikácie'))
-        }),
-      )
+      try {
+        db = await otvorDatabazu(idb, kroky)
+      } catch (e) {
+        if ((e as { name?: unknown } | null)?.name !== 'VersionError') throw e
+        // Úložisko už používala novšia verzia aplikácie a človek alebo vlastník sa vrátil na túto. Nová
+        // verzia smie len pridávať, preto sa dá otvoriť tak, ako je; pridané obchody a polia ostanú.
+        db = await otvorDatabazu(idb)
+      }
+      const d = new Databaza(db)
+      const min = OBCHODY.every((o) => db!.objectStoreNames.contains(o)) ? await d.citaj(['miestne'], (t) => t.daj('miestne', CITATEL_MIN)) : Infinity
+      if (typeof min === 'number' && min > kroky.length) throw new Chyba('novsie_ulozisko', 'úložisko vie čítať až novšia verzia aplikácie')
+      return d
     } catch (e) {
+      db?.close()
       throw chybaUloziska(e)
     }
   }
@@ -274,8 +293,12 @@ export class Databaza {
 
   /** Zmaže všetko, čo aplikácia v zariadení má. Len po overenom dôkaze alebo na pokyn používateľa. */
   zmazVsetko(): Promise<void> {
-    return this.zapis(OBCHODY, (t) => {
-      for (const o of OBCHODY) t.vyprazdni(o)
+    // Aj obchody, ktoré pridala novšia verzia: „zmazať všetko“ nesmie nechať nič.
+    const vsetky = [...this.#db.objectStoreNames] as Obchod[]
+    return this.zapis(vsetky, async (t) => {
+      const min = await t.daj('miestne', CITATEL_MIN)
+      for (const o of vsetky) t.vyprazdni(o)
+      if (min !== undefined) t.uloz('miestne', min, CITATEL_MIN)
     })
   }
 
@@ -298,6 +321,29 @@ export class Databaza {
   }
 }
 
+/** Bez `kroky` otvorí databázu v tej verzii, v akej je. */
+function otvorDatabazu(idb: IDBFactory, kroky?: readonly KrokSchemy[]): Promise<IDBDatabase> {
+  return new Promise((s, z) => {
+    const r = kroky === undefined ? idb.open(MENO_DATABAZY) : idb.open(MENO_DATABAZY, kroky.length)
+    let vzdane = false
+    r.onupgradeneeded = ({ oldVersion }) => {
+      // Medzitým zmazaná databáza by tu vznikla prázdna a bez obchodov; to sa nesmie stať.
+      if (kroky === undefined) return void r.transaction!.abort()
+      for (const krok of kroky.slice(oldVersion)) krok(r.result, r.transaction!)
+    }
+    r.onsuccess = () => {
+      if (vzdane) return void r.result.close()
+      s(r.result)
+    }
+    r.onerror = () => z(r.error)
+    r.onblocked = () => {
+      vzdane = true
+      z(new Error('databázu drží staršia verzia aplikácie'))
+    }
+  })
+}
+
+/** Prvá verzia. Po vydaní sa nemení. */
 function vytvorObchody(db: IDBDatabase): void {
   db.createObjectStore('dokumenty', { keyPath: ['priestor', 'dok'] })
   db.createObjectStore('snimky', { keyPath: ['priestor', 'dok'] })

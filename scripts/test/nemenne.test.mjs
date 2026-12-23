@@ -65,7 +65,7 @@ describe(`nemenné hodnoty`, () => {
     // Webová aplikácia.
     expect(json('app/public/manifest.webmanifest')).toMatchObject({ id: '/', start_url: '/', scope: '/' })
     vDokumente('`id` = `/`, `start_url` = `/`, `scope` = `/`', '`/sw.js`')
-    expect(text('app/src/platforma/web.ts')).toMatch(/\.register\('\/sw\.js', \{ scope: '\/'/)
+    expect(text('app/src/platforma/web-verzia.ts')).toMatch(/\.register\('\/sw\.js', \{ scope: '\/'/)
 
     // Miestne úložisko.
     vDokumente('**`poznamkovnik`**', '`poznamkovnik-jadro`', ...OBCHODY.map((o) => `\`${o}\``))

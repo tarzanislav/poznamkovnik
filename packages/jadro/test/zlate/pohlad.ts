@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Všetko, čo človek v aplikácii vidí, prečítané len cez verejné rozhranie jadra. Porovnáva sa s tým, čo bolo
+// vidieť v staršej verzii. Zámerne sa nečíta vnútro dokumentov: premenované pole by v nich vyzeralo v poriadku.
+
+import { naHex } from '@poznamkovnik/protokol'
+import type { JadroImpl } from '../../src/jadro'
+import type { PriestorJadra } from '../../src/moduly/priestor'
+import { sha256 } from '../../src/sifrovanie/primitiva'
+import { pockaj } from '../pomocky/cas'
+
+export type Pohlad = Readonly<Record<string, unknown>>
+
+const podlaId = <T extends { readonly id: string }>(x: readonly T[]): Record<string, T> => Object.fromEntries([...x].sort((a, b) => (a.id < b.id ? -1 : 1)).map((y) => [y.id, y]))
+
+async function pohladPriestoru(j: JadroImpl, p: PriestorJadra): Promise<Pohlad> {
+  const poznamky: Record<string, unknown> = {}
+  for (const n of [...(await pockaj(p.poznamky.hlavicky.pripravene())), ...(await pockaj(p.poznamky.kos.pripravene()))]) {
+    const prilohy: Record<string, unknown> = {}
+    for (const f of n.prilohy) {
+      const [obsah, nahlad] = [await pockaj(j.prilohy.obsah(f)), await pockaj(j.prilohy.nahlad(f))]
+      const opis = async (b: Blob | undefined): Promise<unknown> => (b === undefined ? 'inde' : { typ: b.type, velkost: b.size, odtlacok: naHex(sha256(new Uint8Array(await b.arrayBuffer()))) })
+      prilohy[f] = { info: await pockaj(j.prilohy.info(f).pripravene()), obsah: await opis(obsah), nahlad: await opis(nahlad) }
+    }
+    poznamky[n.id] = { ...n, text: await pockaj(p.poznamky.text(n.id)), prilohy }
+  }
+  const zoznamy: Record<string, unknown> = {}
+  for (const z of await pockaj(p.zoznamy.hlavicky.vsetky.pripravene())) zoznamy[z.id] = { ...z, polozky: podlaId(await pockaj(p.zoznamy.polozky(z.id).pripravene())) }
+  return {
+    info: p.info.hodnota(),
+    predvoleny: p.zoznamy.predvoleny.hodnota(),
+    zosity: podlaId(await pockaj(p.poznamky.zosity.vsetky.pripravene())),
+    stitky: podlaId(await pockaj(p.poznamky.stitky.vsetky.pripravene())),
+    poznamky,
+    zoznamy,
+    kategorie: podlaId(await pockaj(p.zoznamy.kategorie.vsetky.pripravene())),
+    obchody: podlaId(await pockaj(p.zoznamy.obchody.vsetky.pripravene())),
+    pamat: Object.fromEntries([...(await pockaj(p.zoznamy.pamat.pripravene()))].sort(([a], [b]) => (a < b ? -1 : 1))),
+  }
+}
+
+export async function pohlad(j: JadroImpl): Promise<Pohlad> {
+  const rodina = j.rodina.priestor.hodnota() as PriestorJadra | undefined
+  return JSON.parse(
+    JSON.stringify({
+      sukromny: j.sukromny === undefined ? null : await pohladPriestoru(j, j.sukromny),
+      rodina: rodina === undefined ? null : await pohladPriestoru(j, rodina),
+      clenovia: podlaId(await pockaj(j.rodina.clenovia.pripravene())),
+      profil: await pockaj(j.ucet.profil.pripravene()),
+      // `naposledyVidene` hovorí server pri spojení, v zariadení sa neukladá.
+      zariadenia: podlaId((await pockaj(j.ucet.zariadenia.pripravene())).map(({ naposledyVidene: _, ...z }) => z)),
+      nastavenia: await pockaj(j.nastavenia.ucet.pripravene()),
+      zariadenie: await pockaj(j.nastavenia.zariadenie('skuska', 'nič').pripravene()),
+      kodOdlozeny: await pockaj(j.ucet.kodJeOdlozeny.pripravene()),
+      zachrannyKod: j.sukromny === undefined ? null : await pockaj(j.ucet.zachrannyKod()),
+    }),
+  ) as Pohlad
+}
+
+/**
+ * Čo z očakávaného chýba alebo je iné. Pole navyše nevadí (nová verzia smie pridať), menej alebo inak nie.
+ * Zoznamy hodnôt sa porovnávajú celé, preto sa záznamy držia podľa Id.
+ */
+export function rozdiely(ocakavane: unknown, je: unknown, kde = ''): string[] {
+  if (typeof ocakavane === 'object' && ocakavane !== null && !Array.isArray(ocakavane)) {
+    if (typeof je !== 'object' || je === null || Array.isArray(je)) return [`${kde}: chýba ${JSON.stringify(ocakavane).slice(0, 200)}`]
+    return Object.entries(ocakavane).flatMap(([k, v]) => rozdiely(v, (je as Record<string, unknown>)[k], kde === '' ? k : `${kde}.${k}`))
+  }
+  return JSON.stringify(ocakavane) === JSON.stringify(je) ? [] : [`${kde}: má byť ${JSON.stringify(ocakavane)}, je ${JSON.stringify(je)}`]
+}

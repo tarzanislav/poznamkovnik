@@ -93,6 +93,8 @@ export type KodChyby =
   | 'vyprsane'
   /** Modul alebo operácia ešte nie je v tejto verzii (pripomienky, recepty, rozpočet…). */
   | 'este_nie_je'
+  /** Úložisko v zariadení vie čítať až novšia verzia aplikácie; nič sa nezmazalo. */
+  | 'novsie_ulozisko'
   | 'ine';
 
 export interface ChybaJadra extends Error {

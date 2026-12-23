@@ -141,7 +141,7 @@ export class Schranka extends DurableObject<Prostredie> {
     this.ctx.storage.sql.exec(
       'CREATE TABLE IF NOT EXISTS zaloha(id INTEGER PRIMARY KEY, identita BLOB NOT NULL, cas INTEGER NOT NULL, data BLOB NOT NULL)',
     )
-    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO zaloha VALUES(1, ?, ?, ?)', p.identitaPk, p.cas, p.zaloha)
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO zaloha(id, identita, cas, data) VALUES(1, ?, ?, ?)', p.identitaPk, p.cas, p.zaloha)
     return 'hotovo'
   }
 
@@ -165,7 +165,7 @@ export class Schranka extends DurableObject<Prostredie> {
     const den = denUtc(teraz())
     sql.exec('DELETE FROM priestory WHERE pisalo = 0 AND den <= ?', den - NOVY_DNI)
     // Založenie znova po strate servera nesmie z priestoru, z ktorého sa píše, urobiť nový.
-    sql.exec('INSERT INTO priestory VALUES(?, ?, ?, 0) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den', priestor, druh, den)
+    sql.exec('INSERT INTO priestory(id, druh, den, pisalo) VALUES(?, ?, ?, 0) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den', priestor, druh, den)
     this.zivi.clear()
     return { ok: true }
   }
@@ -212,7 +212,7 @@ export class Schranka extends DurableObject<Prostredie> {
     // Priestor, z ktorého sa len číta, sa za živý neráta.
     if (riadkov > 0) {
       const { rowsWritten } = this.ctx.storage.sql.exec(
-        'INSERT INTO priestory VALUES(?, ?, ?, 1) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den, pisalo = 1 WHERE pisalo = 0 OR den <= ?',
+        'INSERT INTO priestory(id, druh, den, pisalo) VALUES(?, ?, ?, 1) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den, pisalo = 1 WHERE pisalo = 0 OR den <= ?',
         priestor, druh, den, den - OBNOV_PO_DNOCH,
       )
       if (rowsWritten > 0) this.zivi.clear()
@@ -245,12 +245,12 @@ export class Schranka extends DurableObject<Prostredie> {
     if (!sol || stara?.den !== den) {
       sol = naHex(crypto.getRandomValues(new Uint8Array(16)))
       this.ctx.storage.sql.exec('DELETE FROM adresy')
-      this.ctx.storage.sql.exec('INSERT OR REPLACE INTO sol VALUES(1, ?, ?)', den, sol)
+      this.ctx.storage.sql.exec('INSERT OR REPLACE INTO sol(id, den, sol) VALUES(1, ?, ?)', den, sol)
     }
     const odtlacok = (await sha256(textNaBajty(`${sol}|${co}`))).slice(0, 16)
     const pocet = this.ctx.storage.sql.exec<{ pocet: number }>('SELECT pocet FROM adresy WHERE odtlacok = ?', odtlacok).toArray()[0]?.pocet ?? 0
     if (pocet >= najviac) return { ok: false, kod: 'pomalsie', skus_po: najblizsiaPolnoc(cas) }
-    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO adresy VALUES(?, ?)', odtlacok, pocet + 1)
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO adresy(odtlacok, pocet) VALUES(?, ?)', odtlacok, pocet + 1)
     return { ok: true }
   }
 
@@ -270,7 +270,7 @@ export class Schranka extends DurableObject<Prostredie> {
     return this.riadok(k)?.hodnota ?? 0
   }
   private uloz(k: string, den: number, hodnota: number): void {
-    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO pocitadla VALUES(?, ?, ?)', k, den, hodnota)
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO pocitadla(k, den, hodnota) VALUES(?, ?, ?)', k, den, hodnota)
   }
   private zvys(k: string, o: number): void {
     this.uloz(k, 0, Math.max(0, this.pocitadlo(k) + o))
