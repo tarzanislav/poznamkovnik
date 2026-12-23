@@ -59,7 +59,7 @@ export const ru: TextyPrehladu = {
     caka: 'Прогноз ещё не загружен. Для него нужен интернет.',
     zdroj: 'Погода: Open-Meteo.com',
     druhy: {
-      jasno: 'ясно', polojasno: 'переменная облачность', zamracene: 'пасмурно', hmla: 'туман', mrholenie: 'морось', dazd: 'дождь', sneh: 'снег', prehanky: 'ливни', burka: 'гроза',
+      jasno: 'ясно', polojasno: 'переменная облачность', zamracene: 'пасмурно', hmla: 'туман', mrholenie: 'морось', dazd: 'дождь', mrznuci: 'ледяной дождь', sneh: 'снег', prehanky: 'ливни', burka: 'гроза',
     },
   },
 

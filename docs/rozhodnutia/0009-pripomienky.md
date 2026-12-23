@@ -129,6 +129,7 @@ Vlastná doména musí byť rozhodnutá skôr, než upozornenia dostane rodina: 
 | správa nesie aj verejný kľúč lístkov | služba ho žiada v hlavičke `k=`, server ho inak nemá odkiaľ vziať |
 | pole `odozvy` pri zariadení v dokumente účtu | keď človek zareaguje na telefóne, počítač mu nesmie znova nachystať „ešte raz“ (stupňovanie, Strážca). Zapisuje sa len odozva, od ktorej ďalšie upozornenie závisí, bežná pripomienka nič nestojí |
 | `id` z významu, nie z hotového textu | dve zariadenia s rôznou verziou aplikácie by si zoznam prepisovali dookola. Navyše platí: cudzí zoznam, ktorý som už raz nahral a u mňa sa nič nezmenilo, neprepíšem; posledné slovo má zariadenie, ktorému patrí |
+| zápis času (17:00 alebo 5:00 PM) v upozornení | je taký, aký má zariadenie, ktoré balík vyrobilo; voľba patrí zariadeniu a ostatné ju nepoznajú. Po jej zmene ostanú už pripravené upozornenia v starom zápise, nové sú v novom. Čas je správny vždy, preto sa kvôli tomu zoznam znova nenahráva |
 | 401 a 403 sa berú ako zrušený odber | lístok, ktorý služba odmietla raz, neprijme ani nabudúce; nový odber má nový kľúč. Po dvoch zrušeniach bez jediného doručenia to aplikácia prizná |
 | nedočítaný priestor zastaví vlastnú zmenu na 20 s a cudziu na 5 min | priestor bez kľúča by inak navždy zastavil pripomienky zo všetkých ostatných |
 | server neruší, čo nesie iná verzia | neznáme pole v zázname zariadenia ostáva, staršia aplikácia aj server neznámu správu preskočia (0002 §7) |

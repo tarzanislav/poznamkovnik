@@ -171,6 +171,16 @@ describe('upozornenia do zavretej aplikácie', () => {
     await kym(async () => (await stavVeci(a, id)) === 'nezapnute', 'server doručuje')
   })
 
+  test('R40 (časť) správu, ktorú aplikácia nepozná, preskočí a pracuje ďalej; tak ju uvidí staršia pri novšom serveri', async () => {
+    const { s, a, b } = await dve()
+    s.filter = (r) => (r.smer === 'od_servera' && typeof r.data !== 'string' ? { data: [Uint8Array.of(200, 0, 0, 0, 2, 123, 125), r.data] } : undefined)
+    s.pretrhni()
+    await pockaj(dorucovanie(b).zapni())
+    const { id } = await pridaj(sukromny(a), 'x', ZACIATOK + HODINA)
+    await zosynchronizovane(a, b)
+    await kym(async () => (await stavVeci(b, id)) === 'pride', 'zoznam')
+  })
+
   test('R40 (časť) odmietnuté povolenie, iPhone bez plochy, prehliadač bez podpory a cudzia služba', async () => {
     for (const [stav, preco] of [['mozno', 'odmietnute'], ['odmietnute', 'odmietnute'], ['plocha', 'plocha'], ['nevie', 'nevie']] as const) {
       const { s, a, pa } = await dve(stav)
