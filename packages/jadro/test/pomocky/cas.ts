@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { afterEach, beforeAll, beforeEach, vi } from 'vitest'
 import { type Oneskorenia, Plan } from './plan'
+import { dobehniPracu } from './skutocna-praca'
 
 /** 22. 12. 2026, 17:00 UTC */
 export const ZACIATOK = Date.UTC(2026, 11, 22, 17)
@@ -45,7 +46,10 @@ export async function riadene<T>(semienko: number, f: (p: Plan) => Promise<T>, u
 /** Nechá dobehnúť úložisko a mikroúlohy bez posunu času. Pri riadenom pláne je to `kol` milisekúnd. */
 export async function dobehni(kol = 12): Promise<void> {
   if (plan !== undefined) return plan.posun(kol)
-  for (let i = 0; i < kol; i++) await new Promise<void>((s) => setImmediate(s))
+  for (let i = 0; i < kol; i++) {
+    await new Promise<void>((s) => setImmediate(s))
+    await dobehniPracu()
+  }
 }
 
 /** Posunie čas po malých krokoch a medzi nimi nechá dobehnúť úložisko. */

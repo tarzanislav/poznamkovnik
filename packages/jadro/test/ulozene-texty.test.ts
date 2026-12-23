@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { doBajtov, zBajtov } from '../src/dokumenty/verzie'
 import { PREDPONA_TEXTU } from '../src/ulozisko/databaza'
-import { pockaj, simulovanyCas } from './pomocky/cas'
+import { pockaj, posun, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
 import { polozky, sukromny } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
@@ -113,6 +113,8 @@ describe('U24 uložené texty na hľadanie', () => {
       expect(sTextami, `kolo ${kolo}, semienko 2424`).toEqual(await Promise.all(slova.map((x) => najdi(a, x))))
       if (offline) a.zapniSiet()
       await zosynchronizovane(a, b)
+      // Toľko reštartov za sebou by zariadenie zastavilo na strope spojení za hodinu (0002 §9).
+      if (kolo % 5 === 4) await posun(3_600_000, 60_000)
     }
     // Uložené texty sa naozaj použili; inak by test nič neskúšal.
     expect(platnych).toBeGreaterThan(10)
