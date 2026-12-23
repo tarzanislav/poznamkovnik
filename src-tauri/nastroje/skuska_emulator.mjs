@@ -408,7 +408,7 @@ s.zavri()
 
 // Potvrdenie sa skúša viackrát. Raz z 14 behov kedysi ostala stará verzia: skúška vtedy čítala popis predošlého okna
 // a ťukla skôr, než sa nové ukázalo. Po oprave prešlo 12 z 12, hoci sa popis dvakrát nevytvoril.
-const OPAKOVANI = Number(process.env.OPAKOVANI ?? 3)
+const OPAKOVANI = Number(process.env.OPAKOVANI ?? 15)
 let uspesnych = 0
 for (let i = 0; i < OPAKOVANI; i++) {
   adb('install', '-r', '-d', apk)
