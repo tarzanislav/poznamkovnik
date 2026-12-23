@@ -10,15 +10,24 @@
   import Okno from '../../prvky/Okno.svelte'
   import novinky from '../../texty/novinky.json'
 
-  const { pouzi } = getContext<Aktualizovanie>(AKTUALIZUJ)
+  const { pouzi, stahovanie, zrus } = getContext<Aktualizovanie>(AKTUALIZUJ)
   const nove = (novinky as Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>)[platforma.verzia]
 
   let zistuje = $state(false)
   let vysledok = $state.raw<VysledokKontroly>()
   let okno = $state(false)
 
+  const stahuje = $derived(stahovanie() !== undefined)
+  // Dosťahované alebo prerušené: odpoveď spred sťahovania už neplatí.
+  let stahovalo = false
+  $effect(() => {
+    if (stahovalo && !stahuje) void skontroluj()
+    stahovalo = stahuje
+  })
+
   const odpoved = $derived.by(() => {
     const t = txt().verzia
+    if (stahuje) return t.stahuje
     if (zistuje) return t.zistuje
     switch (vysledok?.stav) {
       case 'najnovsia':
@@ -41,15 +50,17 @@
 </script>
 
 <li>
-  <button class="riadok" disabled={zistuje} onclick={skontroluj}>
+  <button class="riadok" disabled={zistuje || stahuje} onclick={skontroluj}>
     <Ikona meno="obnovit" />
     <span class="obsah">
       <b>{txt().verzia.skontrolovat}</b>
       <!-- Číslo verzie je hneď pod zoznamom. -->
-      <span class="male tlmene" role="status">{odpoved ?? ''}</span>
+      <span class="male tlmene"><span role="status">{odpoved ?? ''}</span>{#if stahuje}&nbsp;<span aria-hidden="true">{Math.floor((stahovanie() ?? 0) * 100)} %</span>{/if}</span>
     </span>
   </button>
-  {#if vysledok?.stav === 'pripravena' && !zistuje}
+  {#if stahuje}
+    <div class="pouzit"><button class="tl" onclick={zrus}>{txt().spolocne.zrusit}</button></div>
+  {:else if vysledok?.stav === 'pripravena' && !zistuje}
     <div class="pouzit"><button class="tl hlavne" onclick={pouzi}>{vysledok.stiahnut ? txt().verzia.stiahnut : txt().verzia.obnovit}</button></div>
   {/if}
 </li>

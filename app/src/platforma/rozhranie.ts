@@ -25,14 +25,14 @@ export type Instalacia =
 export interface NovaVerzia {
   /** V pokoji sa smie použiť sama. Na Androide nikdy: tam ju potvrdzuje človek v okne systému. */
   readonly sama: boolean
-  /** Koľko bajtov by sa stiahlo cez mobilné dáta. Chýba, keď je nová verzia už celá v zariadení. */
+  /** Koľko bajtov sa ešte musí stiahnuť. Chýba, keď je nová verzia už celá v zariadení. */
   readonly stiahnut?: number
 }
 
 /** Odpoveď na „Skontrolovať novú verziu“. */
 export interface VysledokKontroly {
   readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene'
-  /** Pri „pripravena“: koľko bajtov by sa ešte stiahlo cez mobilné dáta. */
+  /** Pri „pripravena“: koľko bajtov sa ešte musí stiahnuť. */
   readonly stiahnut?: number
 }
 
@@ -83,10 +83,16 @@ export interface ObalPlatformy {
   dokonciPriStarte?(smie: () => Promise<boolean>): Promise<void>
   /** Návrat na predošlú verziu, keď nová nefunguje. Má ju len web. */
   readonly predosla?: { je(): Promise<boolean>; vrat(): Promise<boolean> }
-  /** Prejde na čakajúcu verziu; volaj až po uložení rozpísaného. */
-  prejdiNaNovuVerziu(): Promise<void>
-  /** Koľko z novej verzie sa už stiahlo (0–1). Má ju len obal, ktorý sťahuje celý súbor. */
-  priPostupeAktualizacie?(volaj: (podiel: number) => void): () => void
+  /**
+   * Stiahne novú verziu a vybaví, čo na jej použitie treba. Trvá aj minúty a aplikácia sa pritom dá používať.
+   * `postup` je 0 až 1; po `zrus` skončí chybou s kódom „zrusene“. Má ju len obal, ktorý sťahuje celý súbor.
+   */
+  pripravNovuVerziu?(postup: (podiel: number) => void, zrus: AbortSignal): Promise<void>
+  /**
+   * Prejde na čakajúcu verziu; volaj až po uložení rozpísaného. V obale sa splní, len čo systém ukáže svoje okno.
+   * Ako sa v ňom človek rozhodol, povie `vysledok`; keď z okna odíde, nemusí prísť nikdy.
+   */
+  prejdiNaNovuVerziu(): Promise<{ readonly vysledok: Promise<void> } | void>
 
   /** Text, ktorý človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
   priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string }) => void): () => void

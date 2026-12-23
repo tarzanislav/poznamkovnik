@@ -93,7 +93,7 @@ function Pockaj-Na-Enter([string]$text) { [void](Read-Host $text) }
 
 function Priprav-Pre-Github([byte[]]$bajty, [string]$heslo) {
   Write-Host ''
-  Write-Host 'GITHUB: repozitár poznamkovnik > Settings > Environments > release > Add environment secret'
+  Write-Host 'GITHUB: repozitár poznamkovnik > Settings > Environments > release-android > Add environment secret'
   Do-Schranky ([Convert]::ToBase64String($bajty))
   Write-Host '  1. Name:  ANDROID_KLUC_BASE64'
   Write-Host '     Value: kliknite do poľa a stlačte Ctrl+V (hodnota je dlhá, je to v poriadku)'

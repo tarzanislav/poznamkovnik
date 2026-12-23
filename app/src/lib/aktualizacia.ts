@@ -4,6 +4,7 @@
 //  1. nikdy nestratiť dáta: najprv sa všetko uloží, a keď sa to nepodarí, ostáva stará verzia;
 //  2. nikdy neprerušiť činnosť: samo len po dlhšom čase na pozadí (alebo pri štarte, main.ts) a len keď je pokoj
 //     vo všetkých oknách. Inak ostáva nenápadná ponuka, ktorú človek použije, keď chce.
+// Obrazovka sa zmrazí len medzi uložením a samotným prechodom. Sťahovanie, nastavenia telefónu ani okno systému ju nedržia.
 
 import type { NovaVerzia, ObalPlatformy } from '../platforma/rozhranie'
 
@@ -13,6 +14,8 @@ export const DLHO = 15 * 60_000
 export const ODSTUP = 60 * 60_000
 /** Ponuka počká, kým človek dopíše. */
 const SKUS_PONUKU = 5_000
+/** Hotový súbor sa len overí; priebeh sa ukáže, až keď sa naozaj sťahuje. */
+const UKAZ_PRIEBEH = 400
 
 const KLUC = 'poznamkovnik-aktualizacia'
 type Pamat = Pick<Storage, 'getItem' | 'setItem'>
@@ -36,7 +39,7 @@ export function zapisSamocinne(pamat: Pamat, teraz: number): boolean {
 }
 
 export interface OkolieAktualizacie {
-  readonly platforma: Pick<ObalPlatformy, 'priNovejVerzii' | 'prejdiNaNovuVerziu' | 'priPozadi'>
+  readonly platforma: Pick<ObalPlatformy, 'priNovejVerzii' | 'pripravNovuVerziu' | 'prejdiNaNovuVerziu' | 'priPozadi'>
   readonly teraz: () => number
   readonly pamat: Pamat
   readonly coRobi: () => string | undefined
@@ -53,6 +56,10 @@ export interface OkolieAktualizacie {
   /** Na zlomok sekundy medzi uložením a obnovením sa obrazovka prestane dať ovládať, aby sa nič nové nestratilo. */
   readonly zmraz: (ano: boolean) => void
   readonly ponukni: (nova: NovaVerzia) => void
+  /** Priebeh sťahovania, 0 až 1; `undefined` = už sa nesťahuje. */
+  readonly stahuje: (podiel: number | undefined) => void
+  /** Systém novú verziu nenainštaloval; príde až po tom, čo `prejdi` skončilo. */
+  readonly nepodarilaSa: (chyba: unknown) => void
 }
 
 export class Aktualizacia {
@@ -60,7 +67,10 @@ export class Aktualizacia {
   #odkedyVPozadi: number | undefined
   #casovac: ReturnType<typeof setTimeout> | undefined
   #casovacPonuky: ReturnType<typeof setTimeout> | undefined
+  #casovacOkna: ReturnType<typeof setInterval> | undefined
   #prechadza = false
+  #vPozadi = false
+  #zrusenie: AbortController | undefined
   readonly #zrus: (() => void)[]
 
   constructor(private readonly o: OkolieAktualizacie) {
@@ -78,9 +88,12 @@ export class Aktualizacia {
     for (const f of this.#zrus) f()
     clearTimeout(this.#casovac)
     clearTimeout(this.#casovacPonuky)
+    clearInterval(this.#casovacOkna)
+    this.zrusStahovanie()
   }
 
   #pozadie(vPozadi: boolean): void {
+    this.#vPozadi = vPozadi
     clearTimeout(this.#casovac)
     if (vPozadi) {
       this.#odkedyVPozadi ??= this.o.teraz()
@@ -110,24 +123,85 @@ export class Aktualizacia {
   async prejdi(): Promise<void> {
     if (this.#prechadza) return
     this.#prechadza = true
-    this.o.zmraz(true)
+    clearInterval(this.#casovacOkna)
+    let ponukni = false
     try {
-      if (!(await this.o.uloz())) throw new Error('Rozpísané sa neuložilo')
-      this.o.ulozMiesto()
-      await this.o.platforma.prejdiNaNovuVerziu()
-    } catch (chyba) {
-      this.o.zahodMiesto()
-      this.o.ostalaStara()
-      throw chyba
+      if (this.o.platforma.pripravNovuVerziu && !(await this.#priprav())) ponukni = true
+      else await this.#odovzdaj()
     } finally {
-      this.o.zmraz(false)
       this.#prechadza = false
     }
+    if (ponukni) this.#ponukni()
+  }
+
+  /** Človek sťahovanie zastavil. Čo sa stiahlo, ostáva na pokračovanie. */
+  zrusStahovanie(): void {
+    this.#zrusenie?.abort()
+  }
+
+  /** Stiahne novú verziu, kým človek pokračuje v práci. Vráti, či smie hneď pokračovať oknom systému. */
+  async #priprav(): Promise<boolean> {
+    const { o } = this
+    const dotyk = o.dotyk()
+    const zrusenie = (this.#zrusenie = new AbortController())
+    let ukazane = false
+    const ukaz = (podiel: number) => ((ukazane = true), o.stahuje(podiel))
+    const casovac = setTimeout(() => ukazane || ukaz(0), UKAZ_PRIEBEH)
+    try {
+      await o.platforma.pripravNovuVerziu!(ukaz, zrusenie.signal)
+    } finally {
+      clearTimeout(casovac)
+      this.#zrusenie = undefined
+      if (ukazane) o.stahuje(undefined)
+    }
+    this.#nova = { sama: false }
+    // Kým sa sťahovalo, človek mohol začať písať alebo odísť. Okno systému mu vtedy do toho neskočí, len sa ponúkne.
+    return o.dotyk() === dotyk && !this.#vPozadi
+  }
+
+  async #odovzdaj(): Promise<void> {
+    const { o } = this
+    let okno: { readonly vysledok: Promise<void> } | void
+    o.zmraz(true)
+    try {
+      if (!(await o.uloz())) throw new Error('Rozpísané sa neuložilo')
+      o.ulozMiesto()
+      okno = await o.platforma.prejdiNaNovuVerziu()
+    } catch (chyba) {
+      o.zahodMiesto()
+      o.ostalaStara()
+      throw chyba
+    } finally {
+      o.zmraz(false)
+    }
+    if (okno) this.#cakajNaSystem(okno.vysledok)
+  }
+
+  /** Rozhoduje človek v okne systému. Kým nerozhodne, beží stará verzia ako zvyčajne. */
+  #cakajNaSystem(vysledok: Promise<void>): void {
+    const { o } = this
+    o.zahodMiesto()
+    o.ostalaStara()
+    const dotyk = o.dotyk()
+    const casovac = (this.#casovacOkna = setInterval(() => {
+      // Dotkol sa aplikácie, takže okno systému už nie je navrchu a výsledok prísť nemusí. Ďalšie ťuknutie ho otvorí znova.
+      if (o.dotyk() === dotyk) return
+      clearInterval(casovac)
+      this.#ponukni()
+    }, SKUS_PONUKU))
+    vysledok.then(
+      () => clearInterval(casovac),
+      (chyba) => {
+        clearInterval(casovac)
+        // Medzitým si človek mohol okno otvoriť znova; potom platí až to nové.
+        if (this.#casovacOkna === casovac) o.nepodarilaSa(chyba)
+      },
+    )
   }
 
   #ponukni(): void {
     clearTimeout(this.#casovacPonuky)
-    if (!this.#nova) return
+    if (!this.#nova || this.#zrusenie) return
     if (!this.o.smiePonuknut()) this.#casovacPonuky = setTimeout(() => this.#ponukni(), SKUS_PONUKU)
     else this.o.ponukni(this.#nova)
   }

@@ -18,7 +18,9 @@ const PRIKAZY: &[&str] = &[
     "vzhlad",
     "aktualizacia_zisti",
     "aktualizacia_stiahni",
+    "aktualizacia_zrus",
     "aktualizacia_nainstaluj",
+    "aktualizacia_vysledok",
     "aktualizacia_povolenie",
 ];
 

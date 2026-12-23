@@ -291,6 +291,72 @@ shell('svc wifi disable; svc data enable')
 await pockaj(5000)
 const data = await zistene()
 over(data?.merane === true, `bez Wi-Fi je pripojenie merané ${JSON.stringify(data)}`)
+
+// ── nová verzia tak, ako ju zažije človek: cez obrazovku a mobilné dáta ──
+const klikni = (text) => skusaj(() => s.vyhodnot(`(() => {
+  const t = [...document.querySelectorAll('button')].find((b) => /${text}/.test(b.textContent.trim()) && b.checkVisibility())
+  if (!t) throw new Error(${JSON.stringify(`na obrazovke nie je tlačidlo ${text}`)})
+  t.click()
+  return true
+})()`), 30)
+const obrazovka = () => s.vyhodnot(`({ zmrazena: document.getElementById('app').inert, percenta: document.querySelector('.toast .podiel')?.textContent,
+  oznamy: [...document.querySelectorAll('.toast')].map((t) => t.innerText.replace(/\\s+/g, ' ').trim()) })`)
+const oknoInstalacie = () => skusaj(async () => { zavriCudzie(); if (!/packageinstaller/i.test(okno())) throw new Error(`navrchu je ${okno()}`) }, 40).then(() => true, () => false)
+/** Skúšobné vydanie sa bude „sťahovať“ asi `sekund`; 0 = hneď. Rozpísané sťahovanie sa zahodí. */
+const rychlost = (sekund) => shell(`run-as ${ID} sh -c '${sekund ? `echo ${Math.ceil((sekund * 1000) / (data.velkost / 65536))} > files/skusobne-vydanie/pomaly` : 'rm -f files/skusobne-vydanie/pomaly'}'`)
+rychlost(90)
+shell(`run-as ${ID} rm -rf cache/aktualizacia`)
+// Ponuku tejto verzie už skúšky vyššie minuli; človek ju vidí prvý raz.
+await s.vyhodnot(`(['poznamkovnik-ponuka', 'poznamkovnik-stahovanie'].forEach((k) => localStorage.removeItem(k)), true)`)
+// WebView zapisuje localStorage na disk až po niekoľkých sekundách; skoršie ukončenie by zmenu zahodilo.
+await pockaj(8000)
+s.zavri()
+shell(`am force-stop ${ID}`)
+spusti()
+s = await pripoj()
+await maUcet()
+await klikni('^(Stiahnuť|Download)$')
+await skusaj(async () => { if (!(await obrazovka()).percenta) throw new Error('priebeh ešte nevidno') }, 10).catch(() => {})
+const pocasStahovania = await obrazovka()
+over(pocasStahovania.percenta && !pocasStahovania.zmrazena, `sťahovanie vidno a aplikácia sa dá používať ${JSON.stringify(pocasStahovania)}`)
+snimka('3a-stahovanie')
+const pocas = await zistene()
+over(pocas?.stiahnute === false && pocas.mame > 0, `na novú verziu sa dá spýtať aj počas sťahovania ${JSON.stringify(pocas)}`)
+const druheUlozenie = s.volaj('plugin:obal|uloz_subor', { nazov: 'pocas-stahovania.txt', typ: 'text/plain', bajty: Buffer.from(EXPORT).toString('base64') })
+await pockaj(2000)
+await tukni('Save')
+over('ok' in (await druheUlozenie) && (await obrazovka()).percenta, 'súbor sa uloží aj počas sťahovania')
+await klikni('^(Zrušiť|Cancel)$')
+await pockaj(1000)
+const poZruseni = [await obrazovka(), await zistene()]
+over(!poZruseni[0].percenta && !poZruseni[0].zmrazena && poZruseni[1].mame > 0 && !poZruseni[1].stiahnute, `sťahovanie sa dá zrušiť a stiahnutá časť ostane ${JSON.stringify(poZruseni)}`)
+
+rychlost(0)
+await s.vyhodnot(`(location.hash = '#/nastavenia', true)`)
+await klikni('^(Skontrolovať novú verziu|Check for a new version)')
+await klikni('^(Stiahnuť|Download)$')
+over(await oknoInstalacie(), `po dosťahovaní sa otvorí okno systému (${okno()})`)
+over(!(await obrazovka()).zmrazena, 'aplikácia na okno systému nečaká zmrazená')
+// Človek odíde na plochu bez odpovede a vráti sa ikonou.
+shell('input keyevent 3')
+await pockaj(2000)
+spusti()
+await naseOkno()
+shell(`input tap ${sirka >> 1} ${Math.round(vyska * 0.2)}`)
+await pockaj(8000)
+const poNavrate = await obrazovka()
+over(!poNavrate.zmrazena, `po odchode z okna systému sa aplikácia dá ovládať ${JSON.stringify(poNavrate)}`)
+snimka('3b-navrat-z-okna')
+if (!poNavrate.oznamy.some((t) => /Použiť|Use it/.test(t))) {
+  // Systém okno pri návrate zavrel a zrušenie ohlásil; ponuka sa nevnucuje, ale v Nastaveniach je.
+  await s.vyhodnot(`(location.hash = '#/nastavenia', true)`)
+  await klikni('^(Skontrolovať novú verziu|Check for a new version)')
+}
+await klikni('^(Použiť|Use it)$')
+over(await oknoInstalacie(), `ďalšie ťuknutie okno otvorí znova (${okno()})`)
+await tukni('Cancel')
+await naseOkno()
+over(cisloVerzie() === '1000' && !(await obrazovka()).zmrazena, 'po zrušení beží stará verzia ďalej')
 shell('svc wifi enable')
 
 // Poznámka zapísaná tak, ako ju píše človek: tlačidlo Zapísať, text, do poznámok.
@@ -310,11 +376,12 @@ await s.vyhodnot(`(async () => {
   return true
 })()`).then(() => over(true, 'poznámka je zapísaná'), (e) => over(false, `poznámka sa nezapísala ${e.message}`))
 
-const zrusene = s.volaj('plugin:obal|aktualizacia_nainstaluj')
+over('ok' in (await s.volaj('plugin:obal|aktualizacia_nainstaluj')), 'systém ukázal okno')
+const vysledok = s.volaj('plugin:obal|aktualizacia_vysledok')
 await pockaj(3000)
 snimka('4-okno-systemu')
 await tukni('Cancel')
-over((await zrusene).kod === 'zrusene' && cisloVerzie() === '1000', 'zrušenie v okne systému nič nezmení')
+over((await vysledok).kod === 'zrusene' && cisloVerzie() === '1000', 'zrušenie v okne systému nič nezmení')
 
 const potvrd = async () => {
   void s.volaj('plugin:obal|aktualizacia_nainstaluj').catch(() => {})

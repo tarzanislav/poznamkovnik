@@ -7,6 +7,7 @@ import { type SkusobnyServer, spustiSkusobnyServer } from '@poznamkovnik/server/
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { skutocnyCas } from '../pomocky/cas'
+import { tvar } from './tvar'
 import { doSuborov, type NovyServer, overVzorku, type Vzorka, vyrobVzorku, zoSuborov } from './vzorka'
 
 skutocnyCas()
@@ -52,6 +53,28 @@ describe('S7 dáta starších verzií', () => {
     await overVzorku(zoSuborov(doSuborov(dnesna)), novyServer)
     for (const [meno, obsah] of Object.entries(doSuborov(dnesna))) expect(obsah.length, meno).toBeLessThan(400_000)
   }, 180_000)
+
+  // Zo starej vzorky by ďalšie verzie skúšali prechod z dát, aké ľudia v zariadeniach nemajú. V žiadosti o vydanie a pri
+  // zostavovaní vydania je to chyba (VZORKA_PRESNE), na pracovných vetvách len pripomienka.
+  test('uložená vzorka tejto verzie je z dnešného kódu: rovnaké obchody, tabuľky aj polia', () => {
+    if (!verzie.includes(VERZIA)) return
+    const [ulozena, dnes] = [tvar(nacitaj(VERZIA)), tvar(dnesna)]
+    expect(dnes.length).toBeGreaterThan(100)
+    const rozdiel = [...ulozena.filter((x) => !dnes.includes(x)).map((x) => `len vo vzorke: ${x}`), ...dnes.filter((x) => !ulozena.includes(x)).map((x) => `vo vzorke chýba: ${x}`)]
+    if (process.env['VZORKA_PRESNE'] === 'ano') expect(rozdiel, 'Vzorku vyrobte znova: node scripts/nova-vzorka.mjs. Keď je táto verzia už vydaná, zvýšte číslo verzie.').toEqual([])
+    else if (rozdiel.length > 0) console.warn(`Vzorka ${VERZIA} už nie je z dnešného kódu. Pred vydaním: node scripts/nova-vzorka.mjs\n${rozdiel.join('\n')}`)
+  })
+
+  test.each<[string, (v: Vzorka) => Vzorka, string]>([
+    ['nové pole v riadku', (v) => premenuj(v, 'telefon', (t) => t.replaceAll('"spinavy":true', '"spinavy":true,"pribudlo":1')), 'zariadenie dokumenty.pribudlo'],
+    ['nový obchod', (v) => premenuj(v, 'telefon', (t) => t.replace('"snimky":{', '"novinka":{"keyPath":null,"autoIncrement":false,"indexy":{},"riadky":[]},"snimky":{')), 'zariadenie novinka (null, false, {})'],
+    ['nové nastavenie servera', (v) => naServeri(v, (t) => t.replace('{"k":"zalozeny"', '{"k":"pribudlo","v":1},{"k":"zalozeny"')), 'server priestor meta[pribudlo]'],
+    ['nový stĺpec servera', (v) => naServeri(v, (t) => t.replaceAll('naposledy INTEGER NOT NULL', 'naposledy INTEGER NOT NULL, pribudlo TEXT')), 'pribudlo TEXT'],
+  ])('tvar vzorky sa líši, keď pribudne: %s', (_, zmena, riadok) => {
+    const nove = tvar(zmena(dnesna)).filter((x) => !tvar(dnesna).includes(x))
+    expect(nove).toHaveLength(1)
+    expect(nove[0]).toContain(riadok)
+  })
 
   // Skúška, ktorá prejde vždy, nestojí za nič. Premenované meno vo vzorke je to isté ako premenované meno v kóde.
   /** Premenuje niečo v uložených dátach; očakávaný pohľad ostane. */

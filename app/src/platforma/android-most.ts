@@ -62,42 +62,68 @@ export async function ukon(praca: Promise<unknown>): Promise<VysledokUkonu> {
   }
 }
 
-const HODINA = 60 * 60 * 1000
+const MINUTA = 60 * 1000
+const HODINA = 60 * MINUTA
 /** Ako často sa pýtame na novú verziu, aj v stále otvorenej aplikácii. */
 export const KONTROLA = 6 * HODINA
 /** Tú istú verziu ponúkneme znova najskôr po tomto čase, nie pri každom otvorení. */
 export const PONUKA = 3 * 24 * HODINA
-/** Okno systému sa po ťuknutí ukáže do pár sekúnd; dovtedy ďalšie ťuknutie nič nespustí. */
-const OTVARA_SA = 3_000
+/** Odstup ďalšieho tichého sťahovania po 1., 2., 3. a každej ďalšej chybe za sebou. */
+export const ODSTUPY = [15 * MINUTA, HODINA, 4 * HODINA, 24 * HODINA] as const
+/** Ako dlho čakáme, kým sa človek vráti z nastavení telefónu. */
+export const NAVRAT = 2 * MINUTA
+/** Systém svoje okno ukáže do pár sekúnd. Keď sa neozve, aplikácia na neho nečaká. */
+const OTVORENIE = 30_000
+/** Súbor, ktorý nesedí, ostane zlý, aj keby sa stiahol stokrát; skúsi sa až iný. */
+const ZLY_SUBOR = new Set(['nesedi_sucet', 'iny_podpis', 'neplatna_apk'])
 
 export interface Prostredie {
   readonly teraz: () => number
   /** Splní sa, keď sa človek vráti z nastavení systému do aplikácie. */
   readonly navrat: () => Promise<void>
-  /** Kedy sme naposledy ktorú verziu ponúkli (prežije zatvorenie aplikácie). */
+  /** Priebeh sťahovania, 0 až 1. Vracia zrušenie. */
+  readonly priPostupe: (volaj: (podiel: number) => void) => () => void
+  /** Čo sa má zachovať, aj keď sa aplikácia zatvorí: kedy sme čo ponúkli a čo sa nepodarilo stiahnuť. */
   readonly pamat: Pick<Storage, 'getItem' | 'setItem'>
 }
 
 interface Zistene {
   readonly verzia?: string
+  /** Odtlačok súboru; s číslom verzie povie, či je to ten istý súbor ako naposledy. */
+  readonly sucet?: string
   readonly velkost: number
+  /** Koľko z neho už v telefóne je; ďalší pokus pokračuje odtiaľ. */
+  readonly mame?: number
   /** Celý overený súbor už je v telefóne. */
   readonly stiahnute: boolean
   /** Pripojenie, za ktoré sa môže platiť podľa objemu (mobilné dáta). */
   readonly merane: boolean
 }
 
+interface Neuspech {
+  readonly subor: string
+  readonly pokusov: number
+  /** Koľko bajtov bolo v telefóne, keď sa neúspešný pokus začal. */
+  readonly mame: number
+  /** Kedy najskôr to skúsiť znova; `null` = tento súbor už nikdy. */
+  readonly dalsi: number | null
+}
+
 const KLUC_PONUKY = 'poznamkovnik-ponuka'
+const KLUC_NEUSPECHU = 'poznamkovnik-stahovanie'
+const pockaj = (ms: number) => new Promise<void>((h) => setTimeout(h, ms))
 
 /**
  * Zistenie, stiahnutie a inštalácia novej verzie. Cez Wi-Fi sa stiahne potichu, cez mobilné dáta až po súhlase.
  * Okno systému otvorí len človek ťuknutím (`prejdi`); kedy mu ponuku ukázať, rozhodne lib/aktualizacia.ts.
  */
 export class Aktualizacie {
-  private naposledy = -Infinity
+  private najskor = -Infinity
   private nova: NovaVerzia | undefined
-  private bezi: Promise<void> | undefined
-  private otvorene = -Infinity
+  private verzia: string | undefined
+  private pripravuje = false
+  /** Neúspech v tomto spustení, keby sa do pamäti zapísať nedal. */
+  private neuspech: Neuspech | undefined
   private readonly prijemcovia = new Set<(nova: NovaVerzia) => void>()
 
   constructor(
@@ -107,16 +133,67 @@ export class Aktualizacie {
 
   /** Tichá kontrola. Chyba (bez internetu, vydanie ešte nie je, zlý súbor) počká na ďalší pokus a nič neohlási. */
   async skontroluj(): Promise<void> {
-    if (this.bezi || this.okolie.teraz() - this.naposledy < KONTROLA) return
-    this.naposledy = this.okolie.teraz()
+    if (this.pripravuje || this.okolie.teraz() < this.najskor) return
+    this.najskor = this.okolie.teraz() + KONTROLA
     try {
       const z = await this.volaj<Zistene>('aktualizacia_zisti')
       if (z.verzia === undefined) return void (this.nova = undefined)
-      if (!z.stiahnute && !z.merane) await this.volaj('aktualizacia_stiahni')
+      this.verzia = z.verzia
+      const potichu = !z.stiahnute && !z.merane
+      if (potichu && !(await this.stiahniPotichu(z))) return
       if (!this.smiePonuknut(z.verzia)) return
-      this.ohlas(z.stiahnute || !z.merane ? {} : { stiahnut: z.velkost })
+      this.ohlas(z.stiahnute || potichu ? {} : { stiahnut: zostava(z) })
     } catch (chyba) {
-      if (naChybu(chyba).kod === 'io') this.naposledy = -Infinity
+      // Samotné zistenie je pár bajtov, preto sa skúsi hneď pri ďalšej príležitosti.
+      if (naChybu(chyba).kod === 'io') this.najskor = -Infinity
+    }
+  }
+
+  /** Vráti, či je súbor v telefóne. Po chybe čaká stále dlhšie; zlý súbor sa druhý raz nesťahuje. */
+  private async stiahniPotichu(z: Zistene): Promise<boolean> {
+    const subor = `${z.verzia} ${z.sucet ?? ''}`
+    const mame = z.mame ?? 0
+    const posledny = this.poslednyNeuspech(subor)
+    if (posledny?.dalsi === null) return false
+    if (posledny && this.okolie.teraz() < posledny.dalsi) {
+      this.najskor = Math.min(this.najskor, posledny.dalsi)
+      return false
+    }
+    try {
+      await this.volaj('aktualizacia_stiahni')
+      this.zapisNeuspech(undefined)
+      return true
+    } catch (chyba) {
+      const { kod } = naChybu(chyba)
+      // Kým z minulého pokusu niečo pribudlo, sieť len vypadáva a oplatí sa skúšať ďalej.
+      const pokusov = posledny && mame <= posledny.mame ? posledny.pokusov + 1 : 1
+      // Keď sťahovanie zastavil človek, dnes ho už potichu nezačíname.
+      const odstup = kod === 'zrusene' ? ODSTUPY[3] : ODSTUPY[Math.min(pokusov, ODSTUPY.length) - 1]!
+      const dalsi = ZLY_SUBOR.has(kod) ? null : this.okolie.teraz() + odstup
+      this.zapisNeuspech({ subor, pokusov, mame, dalsi })
+      if (dalsi !== null) this.najskor = Math.min(this.najskor, dalsi)
+      return false
+    }
+  }
+
+  private poslednyNeuspech(subor: string): Neuspech | undefined {
+    let n = this.neuspech
+    try {
+      n ??= (JSON.parse(this.okolie.pamat.getItem(KLUC_NEUSPECHU) ?? 'null') as Neuspech | null) ?? undefined
+    } catch {
+      // Bez pamäti platí len to, čo sa stalo v tomto spustení.
+    }
+    if (n?.subor !== subor) return undefined
+    // Hodiny telefónu sa mohli posunúť dozadu; čakať sa má najviac deň.
+    return n.dalsi !== null && n.dalsi - this.okolie.teraz() > ODSTUPY[3] ? undefined : n
+  }
+
+  private zapisNeuspech(n: Neuspech | undefined): void {
+    this.neuspech = n
+    try {
+      this.okolie.pamat.setItem(KLUC_NEUSPECHU, JSON.stringify(n ?? null))
+    } catch {
+      // Ostáva v pamäti tohto spustenia.
     }
   }
 
@@ -125,7 +202,8 @@ export class Aktualizacie {
     try {
       const z = await this.volaj<Zistene>('aktualizacia_zisti')
       if (z.verzia === undefined) return { stav: 'najnovsia' }
-      return { stav: 'pripravena', ...(z.stiahnute || !z.merane ? {} : { stiahnut: z.velkost }) }
+      this.verzia = z.verzia
+      return { stav: 'pripravena', ...(z.stiahnute ? {} : { stiahnut: zostava(z) }) }
     } catch (chyba) {
       const { kod } = naChybu(chyba)
       // Kým nie je žiadne vydanie pre Android, novšia verzia neexistuje.
@@ -134,16 +212,24 @@ export class Aktualizacie {
   }
 
   private smiePonuknut(verzia: string): boolean {
-    const teraz = this.okolie.teraz()
     try {
       const p = JSON.parse(this.okolie.pamat.getItem(KLUC_PONUKY) ?? 'null') as { verzia?: string; cas?: number } | null
-      if (p?.verzia === verzia && Math.abs(teraz - (p.cas ?? 0)) < PONUKA) return false
-      this.okolie.pamat.setItem(KLUC_PONUKY, JSON.stringify({ verzia, cas: teraz }))
+      if (p?.verzia === verzia && Math.abs(this.okolie.teraz() - (p.cas ?? 0)) < PONUKA) return false
     } catch {
-      // Bez pamäti sa ponúkne raz za spustenie.
       return this.nova === undefined
     }
-    return true
+    // Bez pamäti sa ponúkne raz za spustenie.
+    return this.zapisPonuku(verzia) || this.nova === undefined
+  }
+
+  /** Bez verzie predošlú ponuku zabudne. Vráti, či sa to podarilo zapísať. */
+  private zapisPonuku(verzia?: string): boolean {
+    try {
+      this.okolie.pamat.setItem(KLUC_PONUKY, JSON.stringify(verzia === undefined ? null : { verzia, cas: this.okolie.teraz() }))
+      return true
+    } catch {
+      return false
+    }
   }
 
   private ohlas(nova: { stiahnut?: number }): void {
@@ -157,33 +243,65 @@ export class Aktualizacie {
     return () => this.prijemcovia.delete(volaj)
   }
 
-  /** Dvojité ťuknutie nespustí dve sťahovania ani dve okná systému. */
-  prejdi(): Promise<void> {
-    // Keď sa okno systému stratilo (človek odišiel domov), výsledok nemusí prísť; ďalšie ťuknutie ho otvorí znova.
-    if (this.bezi && this.okolie.teraz() - this.otvorene > OTVARA_SA) this.bezi = undefined
-    this.bezi ??= this.vykonaj()
-    const toto = this.bezi
-    return toto.finally(() => {
-      if (this.bezi === toto) this.bezi = undefined
+  /** Človek chce novú verziu: stiahne ju (hotovú len overí) a vypýta si povolenie, ak chýba. Obrazovka ostáva jeho. */
+  async priprav(postup: (podiel: number) => void, zrus: AbortSignal): Promise<void> {
+    if (zrus.aborted) throw new ChybaObalu('zrusene')
+    const odhlas = this.okolie.priPostupe(postup)
+    // Človek vidí zrušenie hneď; sťahovanie v pozadí sa zastaví, len čo to sieť dovolí.
+    let prerus!: () => void
+    const zrusenie = new Promise<never>((_, zle) => {
+      prerus = () => {
+        void this.volaj('aktualizacia_zrus').catch(() => {})
+        zle(new ChybaObalu('zrusene'))
+      }
     })
+    zrusenie.catch(() => {})
+    zrus.addEventListener('abort', prerus)
+    this.pripravuje = true
+    try {
+      // Po povolení telefón aplikáciu niekedy ukončí. Ponuka má čakať hneď po otvorení, nie až o tri dni.
+      this.zapisPonuku()
+      const maPovolenie = async () => (await Promise.race([this.volaj<{ povolenie: boolean }>('aktualizacia_stiahni'), zrusenie])).povolenie
+      if (!(await maPovolenie())) {
+        const nastavenia = Promise.all([this.okolie.navrat(), this.volaj('aktualizacia_povolenie')])
+        await Promise.race([nastavenia, pockaj(NAVRAT), zrusenie])
+        if (!(await maPovolenie())) throw new ChybaObalu('treba_povolenie')
+      }
+      this.zapisNeuspech(undefined)
+    } catch (chyba) {
+      throw naChybu(chyba)
+    } finally {
+      this.pripravuje = false
+      zrus.removeEventListener('abort', prerus)
+      odhlas()
+    }
   }
 
-  private async vykonaj(): Promise<void> {
-    this.otvorene = Infinity
+  /** Odovzdá hotový súbor systému. Na rozhodnutie človeka v okne systému sa nečaká, to povie `vysledok`. */
+  async prejdi(): Promise<{ readonly vysledok: Promise<void> }> {
     try {
-      const { povolenie } = await this.volaj<{ povolenie: boolean }>('aktualizacia_stiahni')
-      if (!povolenie) {
-        const navrat = this.okolie.navrat()
-        await this.volaj('aktualizacia_povolenie')
-        await navrat
-      }
-      this.otvorene = this.okolie.teraz()
-      await this.volaj('aktualizacia_nainstaluj')
+      await Promise.race([
+        this.volaj('aktualizacia_nainstaluj'),
+        pockaj(OTVORENIE).then(() => { throw new ChybaObalu('nejde') }),
+      ])
     } catch (chyba) {
       throw naChybu(chyba)
     }
+    const vysledok = this.volaj('aktualizacia_vysledok').then(
+      () => {},
+      (e) => {
+        const chyba = naChybu(e)
+        // Odmietol ju sám, preto sa mu pripomenie až o tri dni ako inokedy.
+        if (chyba.kod === 'zrusene') this.zapisPonuku(this.verzia)
+        throw chyba
+      },
+    )
+    vysledok.catch(() => {})
+    return { vysledok }
   }
 }
+
+const zostava = (z: Zistene): number => Math.max(1, z.velkost - (z.mame ?? 0))
 
 /** Rozhodne o svetlých alebo tmavých ikonách v lištách podľa pozadia stránky. */
 export function vzhladPozadia(r: number, g: number, b: number): { readonly tmavy: boolean; readonly farba: string } {

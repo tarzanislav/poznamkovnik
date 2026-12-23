@@ -25,6 +25,7 @@ import app.tauri.plugin.Plugin
 import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 @InvokeArg
 internal class NazovArg {
@@ -68,15 +69,23 @@ internal class VzhladArg {
  */
 @TauriPlugin
 class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
-  // Úschova beží v poradí, v akom prišla. Sieť a súbory majú vlastné vlákno, nech ju nezdržia.
+  // Úschova beží v poradí, v akom prišla. Ostatné majú vlastné vlákna: uloženie súboru nesmie čakať na sieť
+  // a otázka na novú verziu na jej sťahovanie, ktoré vie trvať aj minúty.
   private val vlaknoUschovy = Executors.newSingleThreadExecutor()
-  private val vlaknoPrace = Executors.newSingleThreadExecutor()
+  private val vlaknoSuborov = Executors.newSingleThreadExecutor()
+  private val vlaknoVerzie = Executors.newSingleThreadExecutor()
+  private val vlaknoStahovania = Executors.newSingleThreadExecutor()
   private val uschova = UschovaKlucov(aktivita.applicationContext)
   private val aktualizacia = Aktualizacia(aktivita)
 
   private var web: WebView? = null
   private var zdielane: JSObject? = null
   @Volatile private var ponuka: Aktualizacia.Ponuka? = null
+
+  /** Ako sa človek rozhodol v okne systému; kód chyby alebo `null`. Obe sa menia len na hlavnom vlákne. */
+  private class Vysledok(val kod: String?)
+  private var vysledokOkna: Vysledok? = null
+  private var cakaNaVysledok: Invoke? = null
 
   override fun load(webView: WebView) {
     web = webView
@@ -235,7 +244,7 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
       return
     }
     val a = argumenty(invoke, SuborArg::class.java) ?: return
-    praca(invoke, vlaknoPrace) {
+    praca(invoke, vlaknoSuborov) {
       // „wt“: pri prepísaní dlhšieho súboru nesmie ostať jeho koniec.
       val von = aktivita.contentResolver.openOutputStream(kam, "wt") ?: throw IOException()
       von.use { it.write(Base64.decode(a.bajty, Base64.NO_WRAP)) }
@@ -246,13 +255,15 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   // ── aktualizácie ──
 
   @Command
-  fun aktualizaciaZisti(invoke: Invoke) = praca(invoke, vlaknoPrace) {
+  fun aktualizaciaZisti(invoke: Invoke) = praca(invoke, vlaknoVerzie) {
     val nova = aktualizacia.zisti()
     ponuka = nova
     JSObject().apply {
       if (nova != null) {
         put("verzia", nova.verzia)
+        put("sucet", nova.sha256)
         put("velkost", nova.velkost)
+        put("mame", aktualizacia.mame(nova))
         put("stiahnute", aktualizacia.jeStiahnuta(nova))
         put("merane", aktualizacia.meranePripojenie())
       }
@@ -260,20 +271,33 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   }
 
   @Command
-  fun aktualizaciaStiahni(invoke: Invoke) = praca(invoke, vlaknoPrace) {
-    val nova = ponuka ?: throw Aktualizacia.Chyba("nenajdene")
-    var naposledy = 0L
-    aktualizacia.stiahni(nova) { spolu ->
-      // Najviac asi 50 hlásení, nech stránka nerobí zbytočnú prácu.
-      if (spolu - naposledy >= nova.velkost / 50 || spolu == nova.velkost) {
-        naposledy = spolu
-        trigger("postup", JSObject().apply {
-          put("stiahnute", spolu)
-          put("velkost", nova.velkost)
-        })
+  fun aktualizaciaStiahni(invoke: Invoke) {
+    // Zapamätá sa už tu: keď človek zruší sťahovanie, ktoré ešte len čaká v rade, nezačne sa.
+    val pred = aktualizacia.zruseni
+    praca(invoke, vlaknoStahovania) {
+      val nova = ponuka ?: throw Stahovanie.Chyba("nenajdene")
+      var naposledy = 0L
+      aktualizacia.stiahni(nova, pred) { spolu ->
+        // Najviac asi 100 hlásení, nech stránka nerobí zbytočnú prácu.
+        if (spolu - naposledy >= nova.velkost / 100 || spolu == nova.velkost) {
+          naposledy = spolu
+          trigger("postup", JSObject().apply {
+            put("stiahnute", spolu)
+            put("velkost", nova.velkost)
+          })
+        }
       }
+      JSObject().apply { put("povolenie", aktualizacia.maPovolenie()) }
     }
-    JSObject().apply { put("povolenie", aktualizacia.maPovolenie()) }
+  }
+
+  @Command
+  fun aktualizaciaZrus(invoke: Invoke) {
+    aktualizacia.zrus()
+    praca(invoke, vlaknoVerzie) {
+      aktualizacia.prerus()
+      JSObject()
+    }
   }
 
   @Command
@@ -282,18 +306,45 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     JSObject()
   }
 
+  /** Splní sa, keď systém ukáže svoje okno. Na človeka v ňom nečaká, aplikácia sa dovtedy nedá ovládať. */
   @Command
   fun aktualizaciaNainstaluj(invoke: Invoke) {
-    vlaknoPrace.execute {
+    vysledokOkna = null
+    vlaknoVerzie.execute {
+      val odpovedane = AtomicBoolean()
       try {
-        val nova = ponuka ?: throw Aktualizacia.Chyba("nenajdene")
-        aktualizacia.nainstaluj(nova) { chyba ->
-          if (chyba == null) invoke.resolve(JSObject()) else invoke.reject(chyba, chyba)
-        }
+        val nova = ponuka ?: throw Stahovanie.Chyba("nenajdene")
+        aktualizacia.nainstaluj(
+          nova,
+          otvorene = { if (odpovedane.compareAndSet(false, true)) invoke.resolve(JSObject()) },
+          hotovo = { kod ->
+            // Skončilo to skôr, než sa okno ukázalo.
+            if (odpovedane.compareAndSet(false, true)) odpovedz(invoke, kod) else oznamVysledok(kod)
+          }
+        )
       } catch (e: Exception) {
-        odmietni(invoke, e)
+        if (odpovedane.compareAndSet(false, true)) odmietni(invoke, e)
       }
     }
+  }
+
+  /** Splní sa, až keď sa človek v okne systému rozhodne. Keď z neho odíde, nemusí sa splniť nikdy. */
+  @Command
+  fun aktualizaciaVysledok(invoke: Invoke) {
+    cakaNaVysledok?.let { odpovedz(it, "nahradene") }
+    cakaNaVysledok = null
+    val vysledok = vysledokOkna
+    if (vysledok == null) cakaNaVysledok = invoke else odpovedz(invoke, vysledok.kod)
+  }
+
+  private fun oznamVysledok(kod: String?) {
+    vysledokOkna = Vysledok(kod)
+    cakaNaVysledok?.let { odpovedz(it, kod) }
+    cakaNaVysledok = null
+  }
+
+  private fun odpovedz(invoke: Invoke, kod: String?) {
+    if (kod == null) invoke.resolve(JSObject()) else invoke.reject(kod, kod)
   }
 
   // ── spoločné ──
@@ -323,7 +374,7 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   private fun odmietni(invoke: Invoke, e: Exception) {
     val kod = when (e) {
       is UschovaKlucov.Chyba -> e.kod
-      is Aktualizacia.Chyba -> e.kod
+      is Stahovanie.Chyba -> e.kod
       is IllegalArgumentException -> "neplatne"
       is IOException -> "io"
       else -> "nejde"

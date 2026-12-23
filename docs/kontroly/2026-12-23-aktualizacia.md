@@ -17,8 +17,19 @@
 | Podpis a kontrola ostrej APK nanečisto, skript na kľúč vo Windows PowerShell 5.1 s `apksigner` | GitHub Actions | prešlo |
 | Zverejnenie vydania s chybou v každom kroku | náhrada GitHubu | ľudia videli buď oba nové súbory, alebo staré vydanie |
 
+Po druhej spoločnej kontrole (nálezy U1 až U11) pribudlo:
+
+| Čo | Kde to bežalo | Výsledok |
+| --- | --- | --- |
+| Sťahovanie APK cez mobilné dáta cez obrazovku: priebeh vidno, aplikácia sa dá používať, súbor sa medzitým uloží, sťahovanie sa dá zrušiť a stiahnutá časť ostane (U1, U9) | emulátor, Android 15 | prešlo |
+| Okno inštalácie, odchod na plochu, návrat ikonou: aplikácia nie je zmrazená a ďalšie ťuknutie okno otvorí znova (U2) | emulátor, Android 15 | prešlo |
+| Pokračovanie po výpadku, poškodená časť, server bez pokračovania, plné miesto, zrušenie (U8) | `skuska_stahovania.kt` proti skutočnému HTTP serveru, bez telefónu | prešlo |
+| Súhrn pred schválením: štyri prípady z kontroly a päť ďalších, „neviem“ pri chybe GitHubu (U3) | dočasné repozitáre, náhrada GitHubu; tvar odpovedí porovnaný so skutočným API | prešlo |
+| Overenie webu po nasadení: každý súbor oproti odtlačku (U11a) | skutočná zostava v miestnom workerd | 54 z 54 súborov |
+| Zostavenie APK s overovaním odtlačkov 740 súborov knižníc (U11f) | GitHub Actions | prešlo |
+
 **Prečo v emulátore raz z 14 behov ostala stará verzia:** skúška čítala popis obrazovky zo súboru. Keď ho nástroj nestihol vytvoriť, ostal v súbore popis predošlého okna a skúška ťukla skôr, než sa nové okno ukázalo. Zodpovedá tomu, že po oprave sa popis dvakrát nevytvoril a aktualizácia aj tak prešla 12 z 12. Aplikácie sa to netýkalo.
 
 **Raz z 12 aktualizácií spadol proces pri spustení počas výmeny balíka.** Vo výpise nie je náš kód, len Android (`handleBindApplication`); ďalšie spustenie prešlo.
 
-**Nevyskúšané:** skutočný iPhone (kroky 15 a 16 v `skuska-iphone.md`), skutočný telefón s Androidom, tlačidlá Rollback a „Set as latest release“, prvé ostré vydanie z `main`.
+**Nevyskúšané:** skutočný iPhone (kroky 15 a 16 v `skuska-iphone.md`), skutočný telefón s Androidom, tlačidlá Rollback a „Set as latest release“ (ani to, či ho nemennosť vydaní dovolí), schválenie v prostrediach `release` a `release-android`, prvé ostré vydanie z `main`.

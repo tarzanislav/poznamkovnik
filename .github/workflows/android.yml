@@ -6,6 +6,11 @@ name: Android (skúšobná APK)
 # Výsledok je príloha behu „Poznamkovnik-skuska“. Ostré podpisovanie: docs/prevadzka/android-bez-google-play.md §7.
 on:
   workflow_dispatch:
+    inputs:
+      odtlacky:
+        description: Vyrobiť nové odtlačky knižníc Androidu (po zmene ich verzií)
+        type: boolean
+        default: false
   push:
     branches: [praca/android, praca/aktualizacie, vyvoj]
     paths:
@@ -23,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.ref }}${{ inputs.odtlacky && '-odtlacky' || '' }}
   cancel-in-progress: true
 
 env:
@@ -33,6 +38,7 @@ env:
 jobs:
   kluc:
     name: Skript na podpisový kľúč (Windows)
+    if: ${{ !inputs.odtlacky }}
     # Skript spúšťa vlastník na svojom počítači. Skúša sa vo Windows PowerShell 5.1 s kľúčom, ktorý s behom zanikne.
     runs-on: windows-2025
     timeout-minutes: 15
@@ -64,6 +70,12 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm run build
 
+      - name: Sťahovanie novej verzie bez telefónu
+        run: |
+          kotlinc -nowarn src-tauri/gen/android/app/src/main/java/app/poznamkovnik/Stahovanie.kt \
+            src-tauri/nastroje/skuska_stahovania.kt -include-runtime -d "$RUNNER_TEMP/stahovanie.jar"
+          java -jar "$RUNNER_TEMP/stahovanie.jar"
+
       - name: Nástroje (Rust, Android, Tauri)
         run: |
           rustup toolchain install "$RUST" --profile minimal --component clippy,rustfmt \
@@ -84,12 +96,42 @@ jobs:
           echo '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gen/android/gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
           cargo fmt --check
 
+      - if: inputs.odtlacky
+        name: Staré odtlačky knižníc
+        run: rm -f src-tauri/gen/android/gradle/verification-metadata.xml
+
       - name: Zostavenie
         working-directory: src-tauri
         run: |
           mkdir -p gen/android/app/src/main/assets
           node nastroje/nastavenie.mjs --skuska > "$RUNNER_TEMP/nastavenie.json"
           bash nastroje/zostav.sh --ci --apk --target aarch64 --target armv7 --config "$RUNNER_TEMP/nastavenie.json" -- --locked
+
+      # Kroky nižšie potom zostavia aplikáciu znova a už s overovaním podľa nových odtlačkov.
+      - if: inputs.odtlacky
+        name: Nové odtlačky knižníc
+        working-directory: src-tauri/gen/android
+        env:
+          # Prázdny priečinok: čo už je v pamäti z predošlého zostavenia (popisy nadradených balíkov), by Gradle nezapísal.
+          GRADLE_USER_HOME: ${{ runner.temp }}/gradle-odtlacky
+        run: |
+          bash ./gradlew --no-daemon --no-configuration-cache -M sha256 \
+            assembleUniversalRelease assembleUniversalDebug -x rustBuildUniversalRelease -x rustBuildUniversalDebug
+          wc gradle/verification-metadata.xml
+          # Prílohu behu si pomocníci stiahnuť nevedia, výpis áno: base64 --decode | xz --decompress
+          echo '::group::Odtlačky na skopírovanie'
+          xz -9e --stdout gradle/verification-metadata.xml | base64
+          echo '::endgroup::'
+          # Zostavenia nižšie začnú tiež s prázdnou pamäťou, inak by chýbajúci odtlačok neodhalili.
+          env -u GRADLE_USER_HOME bash ./gradlew --stop
+          rm -rf ~/.gradle/caches "$GRADLE_USER_HOME" .gradle buildSrc/.gradle buildSrc/build
+      - if: inputs.odtlacky
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: odtlacky-android
+          path: src-tauri/gen/android/gradle/verification-metadata.xml
+          if-no-files-found: error
+          retention-days: 5
 
       - name: Podpis kľúčom z tohto behu
         run: |
@@ -142,6 +184,7 @@ jobs:
 
   emulator:
     name: Skúška v emulátore
+    if: ${{ !inputs.odtlacky }}
     # Ladiaca zostava, aby sa dalo pripojiť na WebView. Nikomu sa neposiela.
     runs-on: ubuntu-24.04
     timeout-minutes: 60

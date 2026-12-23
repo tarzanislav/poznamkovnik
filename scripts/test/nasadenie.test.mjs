@@ -32,6 +32,7 @@ describe('nasadenie', () => {
     for (const [p, v] of zle) {
       const chyba = chybaProstredia(p, v)
       expect(chyba, JSON.stringify(p)).toBeTruthy()
+      expect(chybaProstredia(p, v, 'release-android')).toContain('release-android')
       expect(rozhodni({ ...zaklad, chyba }).co).toBe('nic')
       expect(rozhodni({ ...zaklad, udalost: 'workflow_dispatch', ziadane: 'skuska', chyba }).co).toBe('nic')
     }

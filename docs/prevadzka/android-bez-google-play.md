@@ -94,10 +94,13 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 ## 5. Ako sa APK aktualizuje sama
 
 1. Aplikácia si stiahne `verzia.json` z posledného vydania na GitHube, po spustení a potom raz za 6 hodín, aj keď ostáva otvorená.
-2. Ak je tam vyššia verzia, cez Wi-Fi (pripojenie bez merania) stiahne APK potichu. Cez mobilné dáta nestiahne nič, len ponúkne stiahnutie a povie veľkosť.
+2. Ak je tam vyššia verzia, cez Wi-Fi (pripojenie bez merania) stiahne APK potichu. Cez mobilné dáta nestiahne nič, len ponúkne stiahnutie a povie veľkosť. Po ťuknutí na „Stiahnuť“ sa aplikácia dá ďalej používať, priebeh vidno a dá sa zrušiť.
+   - Prerušené sťahovanie pokračuje tam, kde skončilo. Najprv sa overí, či je v telefóne dosť miesta (dvojnásobok APK, kópiu si pri inštalácii robí aj systém).
+   - Po výpadku alebo pri plnom mieste skúša potichu znova po 15 minútach, 1, 4 a potom vždy po 24 hodinách. Súbor so zlým odtlačkom alebo podpisom potichu nesťahuje druhý raz, kým sa `verzia.json` nezmení.
 3. Overí SHA-256 z `verzia.json`, názov balíka, vyššie číslo verzie a zhodu podpisu s nainštalovanou aplikáciou. Čo nesedí, sa zahodí a neponúkne.
 4. Ponuku ukáže, keď človek nič nerobí, a tú istú verziu najskôr znova po troch dňoch. V „O aplikácii“ sa dá skontrolovať kedykoľvek.
-5. Po ťuknutí ju odovzdá systému. **Potvrdenie vždy ukáže Android.** Prvýkrát požiada aj o povolenie, aby Poznámkovník smel inštalovať aplikácie.
+5. Po ťuknutí uloží rozpísané a odovzdá ju systému. Obrazovka je zmrazená len na túto chvíľu; na povolenie ani na odpoveď v okne systému nečaká. **Potvrdenie vždy ukáže Android.** Prvýkrát požiada aj o povolenie, aby Poznámkovník smel inštalovať aplikácie.
+6. Keď človek z okna systému odíde, beží stará verzia ďalej, ponuka sa vráti a ďalšie ťuknutie okno otvorí znova. Keď sa sťahovanie skončí, kým človek píše alebo je inde, okno sa samo neotvorí, len sa ponúkne.
 
 - Potrebné povolenia: `REQUEST_INSTALL_PACKAGES` a `ACCESS_NETWORK_STATE` (rozozná Wi-Fi od mobilných dát; systém ho človeku neukazuje). Android sám odmietne aktualizáciu s iným podpisom; naša kontrola to povie skôr a zrozumiteľne.
 - **Aktualizácia bez potvrdenia** je od Androidu 12 možná, ak aplikácia aktualizuje samu seba, má povolenie `UPDATE_PACKAGES_WITHOUT_USER_ACTION` a dostatočne nový `targetSdk` (na Androide 16 aspoň 34, na Androide 17 aspoň 35) ([dokumentácia](https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams)). **Nepoužívame ju:** podľa zadania sa nič neinštaluje bez súhlasu a ubudne jedno povolenie.
@@ -115,16 +118,16 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 2. Heslo z generátora hesiel, uložené v správcovi hesiel.
 3. Dve kópie mimo počítača: šifrovaný USB kľúč a núdzová obálka s heslom oddelene od súboru.
 4. Obnovu vyskúšať: skript s voľbou `-Over` otvorí kópiu, skúsi ňou podpísať a ukáže odtlačok.
-5. Kópiu pre zostavovanie vloží vlastník do tajomstiev prostredia `release` na GitHube. Tajomstvo sa odtiaľ nedá prečítať späť, takže **nie je zálohou**.
+5. Kópiu pre zostavovanie vloží vlastník do tajomstiev prostredia `release-android` na GitHube, nie k nasadeniu webu. Tajomstvo sa odtiaľ nedá prečítať späť, takže **nie je zálohou**.
 6. Odtlačok SHA-256 (je verejný) zapíše pomocník do `src-tauri/podpis.json` a `docs/nemenne-hodnoty.md`, vlastník do konzoly Googlu.
 
 ## 7. Ostré vydanie v GitHub Actions
 
-`.github/workflows/android-vydanie.yml`. Spustí sa po zlúčení do `main`, ktoré zvýšilo číslo verzie, alebo ručne (**Run workflow**). Kým chýba odtlačok, prostredie `release`, adresy alebo kľúč, zrozumiteľne sa preskočí.
+`.github/workflows/android-vydanie.yml`. Spustí sa po zlúčení do `main`, ktoré zvýšilo číslo verzie, alebo ručne (**Run workflow**). Kým chýba odtlačok, prostredie `release-android`, adresy alebo kľúč, zrozumiteľne sa preskočí.
 
 1. `rozhodni` (bez tajomstiev): vyššia verzia než v každom doterajšom vydaní, odtlačok v `src-tauri/podpis.json`, chránené prostredie, skutočné adresy.
 2. `zostav` (bez tajomstiev): pravidlá, typy, testy a nepodpísaná ostrá APK s Id `app.poznamkovnik` a kontrolným súčtom.
-3. `vydaj` čaká v prostredí `release` na schválenie vlastníkom. Potom:
+3. `vydaj` čaká v prostredí `release-android` na schválenie vlastníkom. Potom:
    - porovná súčet a počká, kým web, a teda aj server, beží v tej istej verzii;
    - podpíše APK nástrojmi `zipalign` a `apksigner` zo sady Androidu. **Nespúšťa kód aplikácie ani neinštaluje závislosti.** Kľúč je len v dočasnom súbore jediného kroku, heslo v premennej prostredia;
    - skontroluje Id, povolenia, číslo verzie a či odtlačok podpisu sedí s `src-tauri/podpis.json`;
@@ -132,8 +135,10 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 
 - Číslo verzie pre Android je `major × 1 000 000 + minor × 1 000 + patch` z `package.json`. Nižšie alebo rovnaké číslo neprejde ani vtedy, keď sa schválenie oneskorí.
 - `vydaj` je jediná úloha v repozitári s právom na zápis. `scripts/kontrola-pravidiel.mjs` pozná jej presný text; každá zmena musí zmeniť aj odtlačok v kontrole.
+- Každá knižnica Androidu má odtlačok SHA-256 v `gen/android/gradle/verification-metadata.xml`; čo v ňom nie je alebo nesedí, zostavenie zastaví. Po zmene verzie knižnice alebo Gradle treba nové: `gh workflow run android.yml --ref <vetva> -f odtlacky=true`. Súbor je potom v prílohe behu `odtlacky-android` a aj vo výpise kroku „Nové odtlačky knižníc“. V žiadosti sa má zmeniť len to, čo sa zmeniť malo.
 - Neskôr, s Windows: `verzia.json` musí v každom vydaní obsahovať časť `android` aj časť pre Windows, lebo aplikácie čítajú vždy len posledné vydanie.
-- Odporúčame zapnúť **Settings** → časť **Releases** → **Enable release immutability**: zverejnené súbory sa potom nedajú vymeniť ani zmazať.
+- **Nemennosť vydaní** (Settings → General → Releases → **Enable release immutability**) zapína vlastník v návode, časť E. Zverejnené súbory sa potom nedajú vymeniť ani pridať. Vydania samotné za schválením nie sú: kto smie do repozitára zapisovať, vie pridať **nové** vydanie. Nainštalovaná aplikácia cudzí podpis odmietne, ale človek pri prvej inštalácii nemá s čím porovnať.
+- **Odkaz na prvú inštaláciu** preto na stránke vedie na konkrétne schválené vydanie (`…/releases/download/v<verzia>/Poznamkovnik-Android.apk`), nikdy nie na „latest“. Adresa sa mení v žiadosti, ktorou sa nasadzuje stránka, teda až po schválení.
 - Vyskúšané: celý postup okrem skutočného zverejnenia. Podpis a kontrola ostrej APK bežia v `android.yml` nanečisto, zverejnenie proti náhrade GitHubu (`scripts/test/vydanie-android.test.mjs`). Prvé vydanie treba sledovať.
 
 ## 8. Čo má vlastník rozhodnúť
@@ -144,7 +149,7 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 
 ## 9. Skúšobná APK
 
-- Zostavuje ju `.github/workflows/android.yml` pri každej zmene aplikácie na vetvách `vyvoj` a `praca/android`. Tlačidlo na ručné spustenie GitHub ukáže, až keď bude súbor aj vo vetve `main`.
+- Zostavuje ju `.github/workflows/android.yml` pri každej zmene aplikácie na vetve `vyvoj`. Tlačidlo na ručné spustenie GitHub ukáže, až keď bude súbor aj vo vetve `main`.
 - Kde ju nájdeš:
   1. Prihlás sa na GitHub a otvor [zoznam behov Androidu](https://github.com/tarzanislav/poznamkovnik/actions/workflows/android.yml).
   2. Otvor najnovší beh so zeleným krúžkom. Prečiarknuté behy nahradil novší, tie preskoč.

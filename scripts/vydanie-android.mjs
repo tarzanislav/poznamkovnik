@@ -7,11 +7,13 @@
 import { createHash } from 'node:crypto'
 import { appendFileSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { chybaProstredia, spytajSaGithubu, suhrnZmien, verzieZmeny, zvysilaSa } from './nasadenie.mjs'
+import { adresaRepozitara, posledneNasadenie, spytajSaGithubu, suhrnZmien, verzieZmeny, zvysilaSa } from './nasadenie.mjs'
 
 /** Mená súborov sú nemenné (0004): nainštalované aplikácie si pýtajú presne tieto. */
 export const APK = 'Poznamkovnik-Android.apk'
 export const VERZIA = 'verzia.json'
+/** Podpisový kľúč má vlastné prostredie: schválenie webu ho nesprístupní a naopak. */
+export const VYDANIE_ANDROIDU = { workflow: 'android-vydanie.yml', prostredie: 'release-android', krok: 'Jedno vydanie s oboma súbormi' }
 
 /** Rovnaký výpočet ako Tauri (tauri.android.versionCode). Android prijme len vyššie číslo. */
 export function cisloVerzie(verzia) {
@@ -33,7 +35,7 @@ export function rozhodniVydanie({ udalost, vetva, staraVerzia, novaVerzia, najvy
   if (udalost === 'push' && !zvysilaSa(staraVerzia, novaVerzia)) return nic(`Číslo verzie sa nezvýšilo (${novaVerzia}), nie je čo vydať.`)
   if (cisloVerzie(novaVerzia) <= najvyssie) return nic(`Verzia ${novaVerzia} už je vydaná alebo je nižšia než posledná vydaná. Najprv treba zvýšiť číslo v package.json.`)
   if (!/^[0-9a-f]{64}$/.test(odtlacok ?? '')) return nic('V src-tauri/podpis.json ešte nie je odtlačok podpisového kľúča. Postup: docs/prevadzka/android-kluc.md')
-  if (chyba) return nic(`Vydanie ešte nie je pripravené: ${chyba}. Postup: docs/prevadzka/navod-vlastnik.md`)
+  if (chyba) return nic(`Vydanie ešte nie je pripravené: ${chyba}. Postup: docs/prevadzka/android-kluc.md`)
   if (Object.values(adresy).some((a) => String(a).startsWith('https://') && String(a).endsWith('.invalid'))) return nic('Adresy služby ešte nie sú určené (adresy.json).')
   return { co: 'vydanie', dovod: `Verzia ${novaVerzia} pre Android.` }
 }
@@ -43,8 +45,8 @@ const sha256 = (bajty) => createHash('sha256').update(bajty).digest('hex')
 const pockaj = (ms) => new Promise((ok) => setTimeout(ok, ms))
 
 async function spustiRozhodnutie(env) {
-  const { api, chyba, prostredie } = await spytajSaGithubu(env)
-  const { stara, nova, pred } = verzieZmeny()
+  const { api, chyba, prostredie } = await spytajSaGithubu(env, VYDANIE_ANDROIDU.prostredie)
+  const { stara, nova } = verzieZmeny()
   const odtlacok = precitaj('src-tauri/podpis.json').androidSha256
   const vysledok = rozhodniVydanie({
     udalost: env.GITHUB_EVENT_NAME, vetva: env.GITHUB_REF, staraVerzia: stara, novaVerzia: nova,
@@ -53,7 +55,7 @@ async function spustiRozhodnutie(env) {
   appendFileSync(env.GITHUB_OUTPUT, `co=${vysledok.co}\nodtlacok=${odtlacok}\n`)
   console.log(vysledok.co === 'nic' ? `::notice::${vysledok.dovod}` : vysledok.dovod)
   const suhrn = [`### ${vysledok.co === 'nic' ? 'Pre Android sa nič nevydá' : 'Android čaká na schválenie'}`, '', vysledok.dovod]
-  if (vysledok.co !== 'nic') suhrn.push('', '**Najprv schváľte beh Nasadenie** (web a server). Tento beh na ne po schválení ešte počká.', ...suhrnZmien(pred, prostredie))
+  if (vysledok.co !== 'nic') suhrn.push('', '**Najprv schváľte beh Nasadenie** (web a server). Tento beh na ne po schválení ešte počká.', ...(await suhrnZmien(() => posledneNasadenie(api, VYDANIE_ANDROIDU, env), { prostredie, repo: adresaRepozitara(env) })))
   appendFileSync(env.GITHUB_STEP_SUMMARY, `${suhrn.join('\n')}\n`)
 }
 
