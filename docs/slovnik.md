@@ -30,6 +30,14 @@
 | Komu (kto to má urobiť) | Komu | For | Für wen | Кому |
 | zmeškané | zmeškané | missed | verpasst | пропущенные |
 | tiché hodiny | tiché hodiny | quiet hours | Ruhezeit | тихие часы |
+| Prehľad (časť aplikácie) | Přehled | Overview | Übersicht | Обзор |
+| panel (kus Prehľadu; v aplikácii sa volá svojím menom) | panel | panel | Bereich | блок |
+| Pre mňa (čo mi niekto pridelil) | Pro mě | For me | Für mich | Для меня |
+| meniny | jmeniny (v kalendári „Svátek“) | name day | Namenstag | именины |
+| voľno (deň pracovného pokoja) | volno | day off | frei | выходной |
+| štátny sviatok | státní svátek | national holiday | Staatsfeiertag | государственный праздник |
+| pripnúť (poznámku) | připnout | pin | anheften | закрепить |
+| obec (pri počasí) | obec | town | Ort | населённый пункт |
 | lišta (dole na telefóne) | lišta | bar | Leiste | панель |
 | Viac (zvyšok častí) | Více | More | Mehr | Ещё |
 | kôš | koš | trash | Papierkorb | корзина |
@@ -64,6 +72,6 @@
 Texty sú skontrolované, ale v týchto miestach rozhodne až človek, pre ktorého je to rodný jazyk. Slovensky netreba nič.
 
 - **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode · „Deadlines“ pre veci s koncom platnosti (pas, poistka) · „I’ll do it“ ako tlačidlo
-- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“
-- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“
-- **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav)
+- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“ · „heiter“ pri počasí · „kein freier Tag“ pri štátnom sviatku, keď sa pracuje
+- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“ · „Страстная пятница“, „Духов день“ a „Вознесение Девы Марии“ pri sviatkoch
+- **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav) · „Svátek: Vlasta“ pri meninách vedľa štátnych sviatkov

@@ -57,6 +57,7 @@
 | kľúč `zaznelo` v obchode `miestne` a tvar kľúča upozornenia `<id>\|<výskyt>\|<krok>` (výskyt `RRRR-MM-DD` alebo `RRRR-MM-DDTHH:MM`; krok sú minúty pred termínom, záporné po ňom, `o<čas>` pri odložení, pri termíne počet dní alebo `znova`) | jadro (`pripomienky/plan.ts`), 0009 | po zmene by po aktualizácii všetko, čo už zaznelo, zaznelo ešte raz |
 | pripomienky a termíny: druhy dokumentov `pripomienky` a `terminy`, rovnomenné koreňové mapy, mená polí, časti RRULE a `zmazane = 1` a `2` pri presunutom zázname | 0001 §4.2, §4.3 a §5 (M7) | staršie zariadenia v rodine by záznamy nečítali alebo pokazili; nový význam dostane nové pole |
 | `UID` v súbore .ics: `<id>@poznamkovnik` | jadro (`pripomienky/ics.ts`) | pri ďalšom vývoze by sa veci v kalendári človeka zdvojili |
+| kľúč `poznamkovnik-start` v `localStorage` (`prehlad` alebo `poznamky`; chýba = človek o Prehľade ešte nevie) a nastavenia zariadenia `m15.rozlozenie`, `m15.krajina`, `m15.obec`, `m15.predpoved`; Id panelov v `app/src/moduly/prehlad/panely.ts` | 0010 | po zmene by sa stratilo poradie panelov a karta „Nové“ by sa ukázala znova |
 | triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 
 ## Čo treba overiť pred prvou inštaláciou
