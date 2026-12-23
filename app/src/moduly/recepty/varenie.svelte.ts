@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Kde človek pri varení je: odškrtnuté suroviny, počet porcií a krok. Len v tomto zariadení a len na jedno varenie.
+// Kde človek pri varení je: odškrtnuté suroviny, počet porcií, krok a čítanie nahlas. Len v tomto zariadení a len na jedno varenie.
 
 import { jadro } from '../../lib/app.svelte'
 
@@ -12,6 +12,8 @@ export interface StavVarenia {
   readonly odskrtnute?: readonly string[]
   readonly porcie?: number
   readonly krok?: number
+  /** Číta sa každý krok sám? */
+  readonly nahlas?: boolean
 }
 type Vsetky = Readonly<Record<string, StavVarenia>>
 

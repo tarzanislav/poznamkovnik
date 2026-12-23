@@ -69,6 +69,10 @@ export const de: TextyReceptov = {
     uplynul: (co) => `Zeit ist um: ${co}`,
     vypnut: 'Ausschalten',
     pravda: 'Der Bildschirm bleibt an. Ein Timer klingelt nur, solange die App offen ist: Wenn du sie schließt oder das Handy sperrst, bleibt er vielleicht stumm.',
+    precitat: 'Vorlesen',
+    necitat: 'Vorlesen beenden',
+    citatSam: 'Jeden Schritt vorlesen',
+    bezHlasu: 'Auf diesem Gerät gibt es keine Stimme, die das Rezept ohne Internet vorlesen kann. Du fügst sie in den Geräteeinstellungen bei der Sprachausgabe hinzu.',
   },
 
   plan: {

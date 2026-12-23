@@ -5,6 +5,7 @@
 
 import { strazCinnost } from '../../lib/pokoj'
 import { oznam, oznamy, zavriToast } from '../../lib/toasty.svelte'
+import { zastavCitanie } from './citanie.svelte'
 import { rtxt } from './texty.svelte'
 
 const KLUC = 'poznamkovnik-casovace'
@@ -54,6 +55,7 @@ export const casovace = {
     return bezia
   },
   ostava: (c: Casovac): number => c.koniec - teraz,
+  zvoni: (): boolean => oznamy.vsetky.some((o) => zvonia.has(o.id)),
   /** Beží už časovač z tohto miesta receptu? */
   bezi: (recept: string, krok: number, cas: string): Casovac | undefined => bezia.find((c) => c.recept === recept && c.krok === krok && c.cas === cas),
 }
@@ -104,6 +106,7 @@ function krok(): void {
   teraz = Date.now()
   const hotove = bezia.filter((c) => c.koniec <= teraz)
   if (hotove.length > 0) {
+    zastavCitanie()
     uloz(bezia.filter((c) => c.koniec > teraz))
     for (const c of hotove) {
       const t = rtxt().varenie

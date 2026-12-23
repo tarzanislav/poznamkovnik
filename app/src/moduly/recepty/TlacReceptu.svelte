@@ -27,6 +27,7 @@
     <ol>
       {#each recept.kroky as k (k.id)}<li>{k.text}</li>{/each}
     </ol>
+    {#if recept.zdroj_nazov}<p class="zdroj">{[recept.zdroj_nazov, recept.licencia].filter(Boolean).join(', ')}</p>{/if}
     {#if recept.zdroj_odkaz}<p class="zdroj">{rtxt().detail.zdroj}: {recept.zdroj_odkaz}</p>{/if}
   </article>
 </Prenos>

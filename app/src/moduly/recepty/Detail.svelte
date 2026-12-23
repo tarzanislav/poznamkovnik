@@ -12,6 +12,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import OknoKomu from '../poznamky/OknoKomu.svelte'
+  import { dlzka } from './cas'
   import Casovace from './Casovace.svelte'
   import Krok from './Krok.svelte'
   import OknoJedla from './OknoJedla.svelte'
@@ -25,9 +26,15 @@
   import { naTlac } from './tlac'
   import { prepisRecept } from './ukony'
   import { stavVarenia, zmenVarenie } from './varenie.svelte'
+  import { type ReceptZbierky, zoZbierky as jeHotovy } from './zbierka'
+  import { pridajZoZbierky, ztxt } from './zbierka.svelte'
   import { priestorReceptu, type ZdrojReceptov } from './zdroje.svelte'
 
-  let { zdroj, recept }: { zdroj: ZdrojReceptov; recept: Recept } = $props()
+  let { zdroj, recept }: { zdroj: ZdrojReceptov; recept: Recept | ReceptZbierky } = $props()
+
+  /** Recept zo zbierky sa nedá meniť; dá sa pridať medzi svoje. */
+  const zoZbierky = $derived(jeHotovy(recept) ? recept : undefined)
+  const mojaKopia = $derived(zoZbierky && zdroj.vsetky.find((r) => r.kopia_z === recept.id))
 
   const lista = sledujListu()
   const stav = $derived(stavVarenia(recept.id))
@@ -35,7 +42,7 @@
   const prepocitany = $derived(recept.suroviny.map((s) => prepocitaj(s, recept.porcie, porcie)))
   const spolocny = $derived(zdroj.rodina !== undefined && recept.priestor === zdroj.rodina.info.hodnota().id)
   /** Kto rodinu nemá, o voľbe „kto recept uvidí“ sa nedozvie; tablet v kuchyni nemá kam recept skryť. */
-  const volbaKomu = $derived(zdroj.rodina !== undefined && zdroj.priestory.length > 1)
+  const volbaKomu = $derived(!zoZbierky && zdroj.rodina !== undefined && zdroj.priestory.length > 1)
   let okno = $state<'nakup' | 'jedlo' | 'komu'>()
 
   async function zmaz() {
@@ -63,6 +70,15 @@
     if (nove) vymen('recepty', nove)
   }
 
+  async function pridaj() {
+    if (mojaKopia) return chod('recepty', mojaKopia.id)
+    const [r, kam] = [zoZbierky!, zdroj.rodina ?? zdroj.priestory[0]!]
+    const n = await skus(() => pridajZoZbierky(r, kam))
+    if (!n) return
+    vymen('recepty', n.id)
+    oznam(ztxt()?.pridane ?? rtxt().zapis.ulozene)
+  }
+
   const menu = $derived.by((): readonly PolozkaMenu[] => {
     const t = rtxt().detail
     return [
@@ -70,27 +86,33 @@
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
       ...(naTlac() ? [{ text: t.vytlacit, ikona: 'tlacit' as const, akcia: () => void platforma.vytlac() }] : []),
       ...(volbaKomu ? [{ text: t.komu, ikona: spolocny ? ('rodina' as const) : ('clovek' as const), akcia: () => (okno = 'komu') }] : []),
-      { text: t.zmazat, ikona: 'kos', nebezpecne: true, akcia: () => void zmaz() },
+      ...(zoZbierky ? [] : [{ text: t.zmazat, ikona: 'kos' as const, nebezpecne: true, akcia: () => void zmaz() }]),
     ]
   })
 </script>
 
 <div class="posun">
   <header>
-    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('recepty')}><Ikona meno="dozadu" /></button>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (zoZbierky ? spat('recepty', 'zbierka') : spat('recepty'))}><Ikona meno="dozadu" /></button>
     <span class="volne"></span>
     <span class="len-telefon"><StavOdosielania /></span>
-    <button class="tl-ikona" aria-label={rtxt().zapis.upravit} onclick={() => chod('recepty', recept.id, 'upravit')}><Ikona meno="pero" /></button>
+    {#if !zoZbierky}<button class="tl-ikona" aria-label={rtxt().zapis.upravit} onclick={() => chod('recepty', recept.id, 'upravit')}><Ikona meno="pero" /></button>{/if}
     <Menu popis={txt().spolocne.viac} polozky={menu} />
   </header>
 
   <h1>{recept.nazov}</h1>
   <p class="meta">
     {#if volbaKomu}<span><Ikona meno={spolocny ? 'rodina' : 'clovek'} velkost={18} />{spolocny ? txt().nakupy.vidiRodina : txt().nakupy.lenJa}</span>{/if}
+    {#if zoZbierky}<span><Ikona meno="hodiny" velkost={18} />{[dlzka(zoZbierky.udaje.minut), zoZbierky.udaje.den_vopred && ztxt()?.denVopred].filter(Boolean).join(', ')}</span>{/if}
+    {#if recept.zdroj_nazov}<span>{[recept.zdroj_nazov, recept.licencia].filter(Boolean).join(', ')}</span>{/if}
     {#if recept.zdroj_odkaz}<a href={recept.zdroj_odkaz} target="_blank" rel="noreferrer noopener">{rtxt().detail.zdroj}: {new URL(recept.zdroj_odkaz).host}</a>{/if}
   </p>
+  {#if zoZbierky && !zoZbierky.udaje.vyskusane && ztxt()}
+    <p class="pozor nevyskusane"><Ikona meno="info" velkost={22} /><span><b>{ztxt()!.nevyskusane}.</b> {ztxt()!.nevyskusaneText}</span></p>
+  {/if}
   <div class="akcie">
     {#if recept.kroky.length > 0}<button class="tl hlavne" onclick={() => chod('recepty', recept.id, 'varit')}><Ikona meno="recepty" velkost={22} />{rtxt().detail.varit}</button>{/if}
+    {#if zoZbierky && ztxt()}<button class="tl" onclick={() => void pridaj()}><Ikona meno={mojaKopia ? 'recepty' : 'plus'} velkost={22} />{mojaKopia ? ztxt()!.otvorit : ztxt()!.pridat}</button>{/if}
     {#if recept.suroviny.length > 0 && lista.zapnuty('nakupy')}<button class="tl" onclick={() => (okno = 'nakup')}><Ikona meno="nakupy" velkost={22} />{rtxt().detail.doNakupu}</button>{/if}
   </div>
   <Casovace />
@@ -219,6 +241,10 @@
     background: var(--papier);
     font-size: var(--p-2);
     line-height: 1.45;
+  }
+  .nevyskusane {
+    max-width: 44rem;
+    margin: var(--m-3) 0 0;
   }
   .pozor > :global(svg) {
     color: var(--pero);

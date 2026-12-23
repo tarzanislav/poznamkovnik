@@ -2,15 +2,19 @@
 <!-- Varíme: jeden krok na obrazovke, veľké písmo, displej nezhasína. -->
 <script lang="ts">
   import type { Recept } from '@poznamkovnik/jadro'
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { spat } from '../../lib/cesta.svelte'
-  import { txt } from '../../lib/vzhlad.svelte'
+  import { oznam } from '../../lib/toasty.svelte'
+  import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { zameraj } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
+  import Prepinac from '../../prvky/Prepinac.svelte'
   import Casovace from './Casovace.svelte'
   import { casovace } from './casovace.svelte'
+  import { citaj, citanie, pripravHlasy, vieCitat, zastavCitanie } from './citanie.svelte'
+  import { jazykTextu } from './hlas'
   import { textMiery } from './jednotky'
   import { surovinyKroku } from './krok'
   import Krok from './Krok.svelte'
@@ -53,6 +57,22 @@
     else if (e.key === 'ArrowLeft') chodNa(krok - 1)
   }
 
+  const jazyk = $derived(jazykTextu([recept.nazov, ...recept.suroviny.map((s) => s.nazov), ...recept.kroky.map((k) => k.text)].join(' '), vzhlad.teraz.jazyk))
+  const nahlas = $derived(stav?.nahlas === true)
+  async function precitaj() {
+    if (citanie.hovori) return zastavCitanie()
+    if ((await citaj(text, jazyk)) === 'cita') return
+    zmenVarenie(recept.id, { nahlas: false })
+    oznam(rtxt().varenie.bezHlasu)
+  }
+  untrack(pripravHlasy)
+  // Iný krok a odchod čítanie zastavia; keď sa číta každý krok, začne sa hneď nový. Do zvonenia sa nečíta.
+  $effect(() => {
+    void text
+    if (nahlas && vieCitat() && !casovace.zvoni()) untrack(() => void precitaj())
+    return zastavCitanie
+  })
+
   $effect(() => {
     let koniec = false
     let zrus: (() => void) | undefined
@@ -85,6 +105,12 @@
           <li>{#if miera}<b class="cisla">{miera}</b>{' '}{/if}{s.nazov}</li>
         {/each}
       </ul>
+    {/if}
+    {#if vieCitat()}
+      <div class="nahlas">
+        <button class="tl" onclick={() => void precitaj()}><Ikona meno={citanie.hovori ? 'zastavit' : 'hlas'} velkost={22} />{citanie.hovori ? rtxt().varenie.necitat : rtxt().varenie.precitat}</button>
+        <Prepinac zapnute={nahlas} nazov={rtxt().varenie.citatSam} zmena={(z) => zmenVarenie(recept.id, { nahlas: z })} />
+      </div>
     {/if}
   </div>
   <footer>
@@ -172,6 +198,13 @@
     font-size: var(--p-4);
     line-height: 1.3;
     overflow-wrap: anywhere;
+  }
+  .nahlas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px var(--m-4);
+    align-items: center;
+    margin-top: var(--m-5);
   }
   footer {
     --pod-casovacmi: 0px;

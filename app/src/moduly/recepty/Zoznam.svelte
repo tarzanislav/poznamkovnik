@@ -4,13 +4,15 @@
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { chod } from '../../lib/cesta.svelte'
   import { postupne } from '../../lib/postupne.svelte'
-  import { obsahuje } from '../../lib/text'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
   import Casovace from './Casovace.svelte'
   import Casti from './Casti.svelte'
+  import Karta from './Karta.svelte'
+  import { najdeRecept } from './krok'
   import { rtxt } from './texty.svelte'
+  import { ztxt } from './zbierka.svelte'
   import type { ZdrojReceptov } from './zdroje.svelte'
 
   let { zdroj }: { zdroj: ZdrojReceptov } = $props()
@@ -20,7 +22,7 @@
   let hladane = $state('')
   const najdene = $derived(
     zdroj.vsetky
-      .filter((r) => hladane.trim() === '' || obsahuje([r.nazov, ...r.suroviny.map((s) => s.nazov)].join(' '), hladane))
+      .filter((r) => najdeRecept(r, hladane))
       .sort((a, b) => a.nazov.localeCompare(b.nazov, vzhlad.teraz.jazyk)),
   )
   const riadky = postupne(24)
@@ -41,18 +43,17 @@
       {/if}
       <button class="tl hlavne" onclick={() => chod('recepty', 'novy')}><Ikona meno="plus" velkost={22} />{rtxt().zoznam.novy}</button>
     </div>
+    {#if ztxt()}
+      <button class="harok zbierka" onclick={() => chod('recepty', 'zbierka')}><Ikona meno="recepty" /><span>{ztxt()!.vybrat}</span><Ikona meno="dalej" velkost={20} /></button>
+    {/if}
     {#if najdene.length > 0}
       <ul class="karty">
         {#each najdene.slice(0, riadky.kolko) as r (r.id)}
           <li>
-            <button class="harok karta" onclick={() => chod('recepty', r.id)}>
-              <b>{r.nazov}</b>
-              {#if r.suroviny.length > 0}<span class="z">{r.suroviny.map((s) => s.nazov).join(', ')}</span>{/if}
-              <span class="male">
-                {#if idRodiny && r.priestor !== idRodiny}<span class="len-ja"><Ikona meno="clovek" velkost={17} />{txt().nakupy.lenJa}</span>{/if}
-                {[rtxt().porcie(r.porcie), rtxt().surovin(r.suroviny.length)].join(' · ')}
-              </span>
-            </button>
+            <Karta recept={r}>
+              {#if idRodiny && r.priestor !== idRodiny}<span class="len-ja"><Ikona meno="clovek" velkost={17} />{txt().nakupy.lenJa}</span>{/if}
+              {[rtxt().porcie(r.porcie), rtxt().surovin(r.suroviny.length)].join(' · ')}
+            </Karta>
           </li>
         {/each}
       </ul>
@@ -111,40 +112,27 @@
   li {
     display: grid;
   }
-  .karta {
+  .zbierka {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    gap: 12px;
+    align-items: center;
     width: 100%;
-    padding: 14px var(--m-4);
+    min-height: 52px;
+    margin-bottom: var(--m-3);
+    padding: 8px 12px 8px var(--m-4);
     border: 0;
-    line-height: 1.35;
+    color: var(--pero);
+    font-weight: 590;
     text-align: left;
-    overflow-wrap: anywhere;
-    transition: background-color var(--rychlo);
   }
-  .karta:active {
+  .zbierka span {
+    flex: 1;
+    min-width: 0;
+  }
+  .zbierka:active {
     background: var(--papier-2);
   }
-  @media (hover: hover) {
-    .karta:hover {
-      background: var(--papier-2);
-    }
-  }
-  .karta b {
-    font-size: min(var(--p-4), 10.4vw);
-    line-height: 1.25;
-  }
-  .z {
-    display: -webkit-box;
-    overflow: hidden;
-    color: var(--text-2);
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-  .male {
-    margin-top: auto;
+  figcaption {
     color: var(--text-3);
   }
   .len-ja {

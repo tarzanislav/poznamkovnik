@@ -69,6 +69,10 @@ export const en: TextyReceptov = {
     uplynul: (co) => `Time’s up: ${co}`,
     vypnut: 'Stop',
     pravda: 'The screen stays on. A timer only rings while the app is open: if you close it or lock your phone, it may stay silent.',
+    precitat: 'Read aloud',
+    necitat: 'Stop reading',
+    citatSam: 'Read every step',
+    bezHlasu: 'This device has no voice that could read the recipe without the internet. You can add one in the device settings, under text-to-speech.',
   },
 
   plan: {

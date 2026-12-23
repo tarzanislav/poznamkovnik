@@ -3351,6 +3351,109 @@ def skuska_v2(s: Skuska) -> None:
     s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
 
 
+HLAS = """() => {
+  window.precitane = []
+  window.SpeechSynthesisUtterance = function (text) { this.text = text }
+  const hlasy = [{ lang: 'sk-SK', localService: false, default: true, name: 'zo siete' }, ...(window.bezHlasu ? [] : [{ lang: 'sk-SK', localService: true, default: false, name: 'v zariadeni' }])]
+  let teraz
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => hlasy, addEventListener() {}, speak(v) { teraz = v; window.precitane.push([v.voice.name, v.text]) }, cancel() { teraz = undefined }, get speaking() { return teraz !== undefined } } })
+}"""
+
+
+def skuska_v3(s: Skuska) -> None:
+    """Hotová zbierka receptov a čítanie krokov nahlas: vlastná kópia až na požiadanie, hlas len zo zariadenia."""
+    z = ucet(s, "babka", hodiny=True)
+    zaloz_rodinu(z, "Babka", "Doma")
+    z.chod("recepty")
+    z.tl("Vybrať zo zbierky").click()
+    z.s.get_by_role("heading", name="Zbierka receptov", level=1).wait_for()
+    karty = lambda: z.s.locator(".karta b").all_inner_texts()  # noqa: E731
+    z.tl("Rýchle do 30 minút").click()
+    cakaj(lambda: "Praženica" in karty() and "Hovädzí guláš" not in karty(), "rýchle recepty", 5)
+    z.tl("Všetko").click()
+    z.s.get_by_label("Hľadať v zbierke").fill("bryndza")
+    cakaj(lambda: karty() == ["Bryndzová nátierka", "Bryndzové halušky so slaninou"], f"hľadanie v zbierke: {karty()}", 5)
+    z.fot(str(s.priecinok / "v3-zbierka.png"))
+    s.ok("zbierka má štítky a hľadá aj v surovinách")
+    z.s.locator(".karta").last.click()
+    z.s.get_by_role("heading", name="Bryndzové halušky so slaninou", level=1).wait_for()
+    s.over("Zatiaľ nevyskúšané" in z.text() and "Napísané pre Poznámkovník, CC BY-SA 4.0" in z.text() and "50 min" in z.text(), "pri recepte je čas, zdroj, licencia a že ho podľa zápisu ešte nikto nevaril")
+    s.over(z.tl("Upraviť recept").count() == 0, "recept zo zbierky sa priamo meniť nedá")
+    z.fot(str(s.priecinok / "v3-recept.png"))
+
+    # Čítanie nahlas; hlas zo siete sa nepoužije nikdy.
+    z.s.evaluate(HLAS)
+    precitane = lambda: z.s.evaluate("window.precitane")  # noqa: E731
+    z.tl("Varíme").click()
+    z.tl("Prečítať nahlas").click()
+    cakaj(lambda: len(precitane()) == 1 and precitane()[0][0] == "v zariadeni" and precitane()[0][1].startswith("Slaninu nakrájaj"), f"prečítaný krok: {precitane()}", 5)
+    z.tl("Prestať čítať").click()
+    s.over(not z.s.evaluate("speechSynthesis.speaking"), "krok prečíta hlas zo zariadenia a druhé ťuknutie ho zastaví")
+    z.s.get_by_role("switch", name="Čítať každý krok").click()
+    z.tl("Ďalej").click()
+    cakaj(lambda: len(precitane()) == 3 and precitane()[2][1].startswith("Vo veľkom hrnci"), "ďalší krok sa číta sám", 5)
+    z.fot(str(s.priecinok / "v3-citanie.png"))
+    z.tl("Späť").click()
+    z.tl("Spustiť časovač: 10 minút").click()
+    cakaj(lambda: z.s.evaluate("speechSynthesis.speaking"), "číta sa", 5)
+    z.ctx.clock.run_for(10 * MINUTA + 2000)
+    z.s.locator(".toast").filter(has_text="Čas uplynul: Bryndzové halušky so slaninou, krok 1").get_by_role("button", name="Vypnúť").wait_for()
+    s.over(not z.s.evaluate("speechSynthesis.speaking"), "keď zazvoní časovač, čítanie stíchne")
+    z.s.locator(".toast").get_by_role("button", name="Vypnúť").click()
+    z.s.evaluate("() => (window.bezHlasu = true)")
+    z.s.evaluate(HLAS)
+    z.tl("Ďalej").click()
+    z.s.locator(".toast").filter(has_text="nie je hlas").wait_for()
+    s.over(precitane() == [] and z.s.get_by_role("switch", name="Čítať každý krok").get_attribute("aria-checked") == "false", "bez hlasu v zariadení sa nič neprečíta a aplikácia povie, kde ho pridať")
+    z.tl("Skončiť varenie").click()
+
+    # Do vlastných receptov a do rodiny ide až to, čo si človek pridá.
+    z.s.evaluate("location.hash = '#/recepty'")
+    s.over("Zapíš si prvý recept" in z.text(), "prezeranie zbierky medzi vlastné recepty nič nepridalo")
+    z.s.evaluate("location.hash = '#/recepty/zb-hovadzi-gulas'")
+    z.menu("Dať do jedálnička")
+    okno = z.s.get_by_role("dialog")
+    s.over("len jeho názov" not in okno.inner_text().replace("\u00a0", " "), "o súkromnom recepte sa pri zbierke nehovorí")
+    okno.get_by_role("button", name="Uložiť").click()
+    z.tl("Otvoriť môj recept").click()
+    z.tl("Upraviť recept").wait_for()
+    s.over("Celá rodina" in z.text() and "Napísané pre Poznámkovník" in z.text(), "jedálniček vedie na vlastnú kópiu, ktorú vidí rodina a dá sa upraviť")
+    z.s.evaluate("location.hash = '#/recepty/zb-palacinky'")
+    z.tl("Pridať medzi moje").click()
+    z.tl("Upraviť recept").wait_for()
+    z.s.evaluate("location.hash = '#/recepty'")
+    cakaj(lambda: karty() == ["Hovädzí guláš", "Palacinky s džemom"], f"vlastné recepty: {karty()}", 5)
+    s.ok("pridané recepty sú medzi vlastnými a každý raz")
+    z.bez_siete()
+    z.obnov_stranku()
+    z.tl("Vybrať zo zbierky").click()
+    cakaj(lambda: len(karty()) > 10, "zbierka bez internetu", 10)
+    s.ok("zbierka je aj bez internetu")
+    z.so_sietou()
+
+    # Dvojnásobné písmo v oboch jazykoch zbierky; v ostatných o nej nie je nič.
+    z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+    zle: list[str] = []
+    for j, meno in JAZYKY.items():
+        z.s.evaluate("location.hash = '#/nastavenia'")
+        z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
+        cakaj(lambda: z.s.evaluate("document.documentElement.lang") == j, f"jazyk {j}")
+        z.s.evaluate("location.hash = '#/recepty'")
+        z.s.locator(".karta").first.wait_for()
+        if j not in ("sk", "cs"):
+            s.over(z.s.locator(".zbierka").count() == 0, f"{j}: zbierka sa neponúka")
+            continue
+        for cesta, caka in (("#/recepty/zbierka", ".stitky"), ("#/recepty/zb-svieckova", ".nevyskusane"), ("#/recepty/zb-svieckova/varit", ".nahlas")):
+            z.s.evaluate("(c) => (location.hash = c)", cesta)
+            z.s.locator(caka).wait_for()
+            for sirka in (390, 320):
+                z.s.set_viewport_size({"width": sirka, "height": 844})
+                z.s.wait_for_timeout(120)
+                zle.extend(f"{j} {cesta}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+    s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+    s.bez_chyb()
+
+
 # ───────── o) Dôležité dni a darčeky ─────────
 
 
@@ -3903,7 +4006,7 @@ def skuska_q2(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

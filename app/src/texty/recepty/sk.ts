@@ -72,6 +72,10 @@ export const sk = {
     uplynul: (co: string) => `Čas uplynul: ${co}`,
     vypnut: 'Vypnúť',
     pravda: 'Displej nezhasne. Časovač zazvoní, len kým je aplikácia otvorená: keď ju zavrieš alebo zamkneš telefón, ozvať sa nemusí.',
+    precitat: 'Prečítať nahlas',
+    necitat: 'Prestať čítať',
+    citatSam: 'Čítať každý krok',
+    bezHlasu: 'V tomto zariadení nie je hlas, ktorý by recept prečítal bez internetu. Pridáš ho v nastaveniach zariadenia pri prevode textu na reč.',
   },
 
   plan: {

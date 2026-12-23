@@ -48,10 +48,27 @@ function prvyPad(pridavne: string, podstatne: string, jazyk: 'sk' | 'cs'): strin
   return kmen + (rod === 'zena' ? (kratka ? 'a' : 'á') : rod === 'stred' ? (kratka ? 'e' : 'é') : kratka ? 'y' : 'ý')
 }
 
+/** Čo pravidlá ani slovník nákupu do prvého pádu neprevedú, a v receptoch je bežné. */
+const V_OBCHODE: Readonly<Record<'sk' | 'cs', ReadonlyMap<string, string>>> = {
+  sk: tabulka(
+    'kuracích stehien>Kuracie stehná|bravčového pliecka>Bravčové pliecko|bravčového karé>Bravčové karé|porciovaného kapra>Kapor|eidamu>Eidam|strúhaného eidamu>Eidam|celého čierneho korenia>Celé čierne korenie|mletého čierneho korenia>Mleté čierne korenie|nového korenia>Nové korenie|perníkového korenia>Perníkové korenie|cestovinových fliačkov>Cestovinové fliačky|polievkových rezancov>Polievkové rezance|citrónovej šťavy>Citrónová šťava|džemu>Džem|ríbezľového džemu>Ríbezľový džem|kyslých uhoriek>Kyslé uhorky|lístkového cesta>Lístkové cesto|masti>Masť|vlašských orechov>Vlašské orechy|mletých vlašských orechov>Mleté vlašské orechy|mrazeného hrášku>Mrazený hrášok|sterilizovaného hrášku>Sterilizovaný hrášok|octu>Ocot|paradajkovej passaty>Paradajková passata|paradajkového pretlaku>Paradajkový pretlak|pažítky>Pažítka|sušených sliviek>Sušené slivky|sódy bikarbóny>Sóda bikarbóna|šampiňónov>Šampiňóny|bobkové listy>Bobkový list',
+  ),
+  cs: tabulka(
+    'kuřecích stehen>Kuřecí stehna|vepřové plece>Vepřová plec|vepřové kotlety>Vepřová kotleta|porcovaného kapra>Kapr|eidamu>Eidam|strouhaného eidamu>Eidam|celého černého pepře>Celý černý pepř|mletého černého pepře>Mletý černý pepř|nového koření>Nové koření|perníkového koření>Perníkové koření|těstovinových flíčků>Těstovinové flíčky|polévkových nudlí>Polévkové nudle|citronové šťávy>Citronová šťáva|džemu>Džem|rybízového džemu>Rybízový džem|kyselých okurek>Kyselé okurky|listového těsta>Listové těsto|vlašských ořechů>Vlašské ořechy|mletých vlašských ořechů>Mleté vlašské ořechy|mraženého hrášku>Mražený hrášek|sterilovaného hrášku>Sterilovaný hrášek|octa>Ocet|rajčatové passaty>Rajčatová passata|rajčatového protlaku>Rajčatový protlak|pažitky>Pažitka|sušených švestek>Sušené švestky|jedlé sody>Jedlá soda|žampionů>Žampiony|bílého zelí>Bílé zelí|kysaného zelí>Kysané zelí|čerstvého droždí>Čerstvé droždí|hnědé čočky>Hnědá čočka|suchých fazolí>Suché fazole|uzené klobásy>Uzená klobása|uzené slaniny>Uzená slanina|česneku>Česnek|soli>Sůl|špaget>Špagety|švestkových povidel>Švestková povidla|mleté skořice>Mletá skořice|vajec>Vejce|mrkve>Mrkev|bobkové listy>Bobkový list',
+  ),
+}
+function tabulka(zapis: string): ReadonlyMap<string, string> {
+  return new Map(zapis.split('|').map((x) => x.split('>') as [string, string]).map(([z, na]) => [normalizuj(z), na]))
+}
+/** Z vodovodu sa nenakupuje. */
+const VODA = /^(?:vod[ay]|water|wasser|вод[аы])$/iu
+
 /** Názov tak, ako sa píše na zoznam: recept hovorí „200 g vlažného mlieka“, v obchode je to „Vlažné mlieko“. */
 export function nazovNaZoznam(nazov: string, jazyk: Jazyk): string {
   const cely = spravnyTvar(nazov, jazyk)
   if (jazyk !== 'sk' && jazyk !== 'cs') return cely
+  const vObchode = V_OBCHODE[jazyk].get(normalizuj(nazov))
+  if (vObchode) return vObchode
   const slova = nazov.split(' ')
   while (slova.length > 1 && TEPLOTA.test(slova[0]!)) slova.shift()
   const i = slova.findIndex((x) => x.length > 2 && najdiHeslo(x)?.tvary[jazyk].has(normalizuj(x)))
@@ -76,6 +93,7 @@ export function scitajSuroviny(recepty: readonly VarenyRecept[], jazyk: Jazyk, n
   const veci = new Map<string, Spolu>()
   for (const { id, suroviny, krat } of recepty) {
     for (const s of suroviny.flatMap(samostatne)) {
+      if (VODA.test(s.nazov)) continue
       const nazov = nazovNaZoznam(s.nazov, jazyk)
       const kluc = normalizuj(nazov)
       let v = veci.get(kluc)

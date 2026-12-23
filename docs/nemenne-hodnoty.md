@@ -66,6 +66,7 @@
 | `UID` v súbore .ics: `<id>@poznamkovnik` | jadro (`pripomienky/ics.ts`) | pri ďalšom vývoze by sa veci v kalendári človeka zdvojili |
 | kľúč `poznamkovnik-start` v `localStorage` (`prehlad` alebo `poznamky`; chýba = človek o Prehľade ešte nevie) a nastavenia zariadenia `m15.rozlozenie`, `m15.krajina`, `m15.obec`, `m15.predpoved`; Id panelov v `app/src/moduly/prehlad/panely.ts` | 0010 | po zmene by sa stratilo poradie panelov a karta „Nové“ by sa ukázala znova |
 | recepty: druhy dokumentov `recept` a `jedalnicek`, kľúč týždňa (dátum pondelka) a jedla `RRRR-MM-DD\|<jedlo dňa>`, Id mier (`lyzica`, `hrncek`, `stipka`…) v `app/src/moduly/recepty/jednotky.ts`, pole `z_receptov` pri veci na zozname | 0001 §5 (M13), 0012 | staršie zariadenia v rodine by jedlo alebo mieru nenašli a suroviny by sa na zozname zdvojili |
+| predpona `zb-` a kľúče receptov v `obsah/recepty/zbierka.json` (v kópii sú ako `kopia_z`) | 0012 | aplikácia by nespoznala, že recept už človek má, a pridala by ho druhý raz |
 | kľúč `poznamkovnik-casovace` v `localStorage`, nastavenie zariadenia `m13.varenie`, Id panela `varime` | 0012 | bežiaci časovač a rozrobené varenie by sa po aktualizácii stratili |
 | triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 

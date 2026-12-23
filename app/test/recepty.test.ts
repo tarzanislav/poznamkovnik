@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { odpocet, useky } from '../src/moduly/recepty/cas'
 import { JEDNOTKY, textMiery } from '../src/moduly/recepty/jednotky'
 import { dopln, nazovNaZoznam, novaPolozka, planReceptov, scitajSuroviny, type VarenyRecept } from '../src/moduly/recepty/nakup'
-import { surovinyKroku } from '../src/moduly/recepty/krok'
+import { najdeRecept, surovinyKroku } from '../src/moduly/recepty/krok'
 import { jePecenie, prepocitaj } from '../src/moduly/recepty/porcie'
 import { receptAkoText, riadokSuroviny, rozoberSurovinu, rozoberSuroviny, textSurovin } from '../src/moduly/recepty/suroviny'
 import { jeCelyRecept, krokyZTextu, rozdelText } from '../src/moduly/recepty/text-receptu'
@@ -298,7 +298,7 @@ describe('suroviny do nákupu', () => {
       'Múka | 500 g', 'Mlieko | 750 ml', 'Vajcia | 5', 'Olej | 3 lyžice + 1 lyžička', 'Soľ',
     ])
     expect(strucne(spocitaj(recept('a', '600 g múky', 2)))).toEqual(['Múka | 1.2 kg'])
-    expect(strucne(spocitaj(recept('a', '800 g ryže\n1 l vody\n30 g masla\n3 vajcia', 7 / 6)))).toEqual(['Ryža | 940 g', 'Voda | 1.17 l', 'Maslo | 35 g', 'Vajcia | 4'])
+    expect(strucne(spocitaj(recept('a', '800 g ryže\n1 l mlieka\n100 ml vody\n30 g masla\n3 vajcia', 7 / 6)))).toEqual(['Ryža | 940 g', 'Mlieko | 1.17 l', 'Maslo | 35 g', 'Vajcia | 4'])
     expect(strucne(spocitaj(recept('a', '1/2 cibule\n2 - 3 papriky\n200 g cibule')))).toEqual(['Cibuľa | 1', 'Cibuľa | 200 g', 'Paprika | 3'])
     expect(strucne(spocitaj(recept('a', 'soľ, čierne korenie, rasca')))).toEqual(['Soľ', 'Čierne korenie', 'Rasca'])
   })
@@ -382,6 +382,12 @@ describe('úprava receptu', () => {
     expect(mena('Vymiešaj hladké cesto.')).toEqual([])
     const gulas = rozoberSuroviny('800 g hovädzieho mäsa\n3 cibule\n3 lyžice masti')
     expect(surovinyKroku('Cibuľu nakrájaj a na masti ju restuj.', gulas).map((x) => x.nazov)).toEqual(['cibule', 'masti'])
+    // Pády, v ktorých sa mení aj kmeň.
+    const ine = rozoberSuroviny('1 kg zemiakov\n6 vajec\n500 g jabĺk\n2 lyžice cukru\n100 g vločiek\nštipka soli')
+    expect(surovinyKroku('Zemiaky a jablká posyp cukrom, vločky zalej vajcami, pridaj soľ.', ine)).toHaveLength(6)
+    expect(surovinyKroku('Obal v mouce a ve vejcích, přidej sůl.', rozoberSuroviny('100 g hladké mouky\n6 vajec\n1 lžička soli\n200 g moučkového cukru')).map((x) => x.nazov)).toEqual(['hladké mouky', 'vajec', 'soli'])
+    const kolac = { nazov: 'Jablkový koláč', suroviny: ine }
+    expect(['', 'jabl', 'zemiaky', 'vajcia', 'ryža'].map((x) => najdeRecept(kolac, x))).toEqual([true, true, true, true, false])
   })
 })
 
