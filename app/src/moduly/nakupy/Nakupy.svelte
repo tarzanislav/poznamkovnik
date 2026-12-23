@@ -7,6 +7,7 @@
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, najdiClena, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
+  import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
@@ -62,6 +63,18 @@
   const spojene = $derived(spojDvojnikov((polozky.hodnota ?? []).map((p) => (drzane.has(p.id) ? { ...p, odskrtnute: false } : p))))
   const rozdelene = $derived.by(() => {
     return zorad(spojene.polozky, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota, vzhlad.teraz.jazyk)
+  })
+  /** Naraz sa vykreslí len začiatok dlhého zoznamu; poradie: oddelenia, potom kúpené. */
+  const riadky = postupne(40)
+  const vidno = $derived.by(() => {
+    let ostava = riadky.kolko
+    const vezmi = <T,>(v: readonly T[]) => {
+      const cast = v.slice(0, Math.max(0, ostava))
+      ostava -= v.length
+      return cast
+    }
+    const kupit = rozdelene.kupit.map((s) => ({ ...s, polozky: vezmi(s.polozky) })).filter((s) => s.polozky.length > 0)
+    return { kupit, kupitCele: ostava >= 0, kupene: vezmi(rozdelene.kupene), kupeneCele: ostava >= 0 }
   })
   const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
   const ostava = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky.filter((p) => !p.odskrtnute).length)
@@ -161,7 +174,7 @@
 </script>
 
 {#snippet skupiny()}
-  {#each rozdelene.kupit as s (s.oddelenie ?? '')}
+  {#each vidno.kupit as s (s.oddelenie ?? '')}
     <section aria-label={s.oddelenie ? txt().nakupy.kategorie[s.oddelenie as Oddelenie] : undefined}>
       {#if s.oddelenie}<h2 class="oddelenie">{txt().nakupy.kategorie[s.oddelenie as Oddelenie]}</h2>{/if}
       <ul>
@@ -172,6 +185,7 @@
       </ul>
     </section>
   {/each}
+  {#if !vidno.kupitCele}<div class="este" use:riadky.koniec></div>{/if}
 {/snippet}
 
 {#if vybrany && priestor}
@@ -227,16 +241,17 @@
             {#if ostava > 0}<button class="tl" onclick={() => chod('nakupy', vybrany.id, 'obchod')}><Ikona meno="nakupy" velkost={22} />{txt().nakupy.doObchodu}</button>{/if}
           </div>
           {#if rozdelene.kupit.length > 0}<div class="harok">{@render skupiny()}</div>{/if}
-          {#if rozdelene.kupene.length > 0}
+          {#if rozdelene.kupene.length > 0 && vidno.kupitCele}
             <div class="kupene-hlava">
               <h2>{txt().nakupy.odskrtnute}</h2>
               <button class="tl tiche" onclick={vymazKupene}>{txt().nakupy.vyprazdnit}</button>
             </div>
             <ul class="harok">
-              {#each rozdelene.kupene as p (p.id)}
+              {#each vidno.kupene as p (p.id)}
                 <li><Vec polozka={p} clenovia={[]} prepni={() => prepni(p)} /></li>
               {/each}
             </ul>
+            {#if !vidno.kupeneCele}<div class="este" use:riadky.koniec></div>{/if}
           {/if}
         {:else if polozky.nacitane}
           <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText} />

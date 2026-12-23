@@ -139,6 +139,11 @@ strong {
   line-height: 1.45;
 }
 
+/* Neviditeľný koniec vykreslenej časti dlhého zoznamu (lib/postupne.svelte.ts). */
+.este {
+  height: 1px;
+}
+
 .len-citacka {
   position: absolute;
   width: 1px;

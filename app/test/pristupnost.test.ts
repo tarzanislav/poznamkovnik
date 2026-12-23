@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { datum, hodina } from '../src/lib/cas'
 import { pismenoSkratky } from '../src/lib/klavesy'
 import { zvacsenieZariadenia } from '../src/lib/pismo-zariadenia'
 import { oznam, oznamChybu, oznamSoSpat, oznamy, podrzToast, pustToast, trvanie, zavriToast } from '../src/lib/toasty.svelte'
@@ -76,6 +77,16 @@ describe('komponenty', () => {
     for (const [f, t] of Object.entries(komponenty)) {
       const css = t.slice(t.indexOf('<style>'))
       for (const m of css.matchAll(/(?:transition|animation):([^;]+);/g)) expect(m[1], f).toMatch(/var\(--(rychlo|pohyb)\)/)
+    }
+  })
+})
+
+describe('dátumy a čísla v zozname', () => {
+  it('zapamätaný formát dá to isté ako priamy zápis', () => {
+    const cas = new Date(2026, 2, 5, 9, 7).getTime()
+    for (const kod of ['sk-SK', 'cs-CZ', 'en-GB', 'en-US', 'de-DE', 'ru-RU']) {
+      expect(hodina(cas, { kod })).toBe(new Date(cas).toLocaleTimeString(kod, { hour: 'numeric', minute: '2-digit' }))
+      expect(datum(cas, { kod })).toBe(new Date(cas).toLocaleDateString(kod, { day: 'numeric', month: kod.startsWith('en') ? 'short' : 'numeric', year: 'numeric' }))
     }
   })
 })

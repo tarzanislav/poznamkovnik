@@ -62,6 +62,7 @@ export const en: Texty = {
     zacat: 'Start writing',
     uzMam: 'I already use Poznámkovník',
     pripravujeSa: 'Getting ready…',
+    stahujeSa: 'The whole app downloads the first time. On a slow connection it can take a minute. Next time it opens right away, even without internet.',
     chyba: 'The app didn’t start. Close it and open it again. Your notes are still on your device.',
     skusitZnova: 'Try again',
     ineOkno: 'Poznámkovník is already open',

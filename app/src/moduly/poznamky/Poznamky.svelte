@@ -8,6 +8,7 @@
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { pismenoSkratky } from '../../lib/klavesy'
   import { pamatajMiesto } from '../../lib/miesto'
+  import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -32,7 +33,7 @@
   const rodina = sleduj(() => jadro().rodina.priestor)
 
   // Vybraný zošit a štítok nie sú v adrese, po aktualizácii by sa stratili.
-  const miesto = pamatajMiesto('poznamky', (): { zosit?: string; stitok?: string } => ({ zosit, stitok }))
+  const miesto = pamatajMiesto('poznamky', (): { zosit?: string; stitok?: string; riadkov?: number } => ({ zosit, stitok, riadkov: riadky.kolko }))
   $effect(() => miesto.zabudni)
   let zosit = $state<string | undefined>(miesto.predtym?.zosit)
   let stitok = $state<string | undefined>(miesto.predtym?.stitok)
@@ -61,6 +62,15 @@
       const p = podlaId.get(v.id)
       return p ? [{ p, v }] : []
     })
+  })
+
+  const riadky = postupne(40, miesto.predtym?.riadkov)
+  // Iný zošit, štítok alebo hľadanie je iný zoznam, ten sa číta od začiatku.
+  let filter = `${miesto.predtym?.zosit}|${miesto.predtym?.stitok}|false`
+  $effect.pre(() => {
+    const novy = `${zosit}|${stitok}|${hlada}`
+    if (novy !== filter) riadky.odZaciatku()
+    filter = novy
   })
 
   // Poznámka z rýchleho zápisu má byť hneď vidno tam, kde človek práve je.
@@ -203,7 +213,7 @@
       {#if zoznam.length > 0}
         <div class="harok">
           <ul>
-            {#each zoznam as { p, v } (p.id)}
+            {#each zoznam.slice(0, riadky.kolko) as { p, v } (p.id)}
               <li>
                 <Riadok
                   poznamka={p}
@@ -218,6 +228,7 @@
               </li>
             {/each}
           </ul>
+          {#if zoznam.length > riadky.kolko}<div class="este" use:riadky.koniec></div>{/if}
         </div>
       {:else if poznamky.nacitane && (!dotaz.trim() || (najdene && !cita))}
         {#if dotaz.trim()}

@@ -82,7 +82,7 @@ export function webovaPlatforma(): ObalPlatformy {
       : undefined
   if (verzia) {
     // Pri prvom otvorení má prednosť to, na čo človek čaká; kópia na použitie bez internetu až potom.
-    Promise.race([pripravLoro(), new Promise((s) => setTimeout(s, 20_000))])
+    Promise.race([pripravLoro(), new Promise((s) => setTimeout(s, 60_000))])
       .catch(() => {})
       .then(() => verzia.spusti())
       .catch(() => {

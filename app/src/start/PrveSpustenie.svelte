@@ -11,7 +11,10 @@
   import Logo from '../prvky/Logo.svelte'
   import Menu from '../prvky/Menu.svelte'
   import { type Jazyk, JAZYKY, MENA_JAZYKOV } from '../texty/jazyky'
-  import Pripojenie from './Pripojenie.svelte'
+
+  // Tí, čo začínajú odznova, túto časť nikdy nepotrebujú; ostatným sa načíta, kým čítajú úvod.
+  const modulPripojenia = import('./Pripojenie.svelte')
+  modulPripojenia.catch(() => {})
 
   let { zaciatok, hotovo }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void } = $props()
 
@@ -19,6 +22,8 @@
   let ukazat = $state<'uvod' | 'plocha' | 'pripojenie'>(platforma.instalacia() === 'navod_iphone' ? 'plocha' : 'uvod')
   let bezi = $state(false)
   let chyba = $state(false)
+  /** Na pomalej sieti sa po ťuknutí ešte dlho sťahuje; človek má vedieť, že sa niečo deje a že je to len raz. */
+  let dlho = $state(false)
 
   async function zmenJazyk(jazyk: Jazyk) {
     if (!(await nastavVzhlad({ jazyk }))) oznamChybu()
@@ -27,11 +32,15 @@
   async function zacni() {
     bezi = true
     chyba = false
+    const casovac = setTimeout(() => (dlho = true), 3000)
     try {
       hotovo(await zaciatok.novyUcet())
     } catch {
       chyba = true
       bezi = false
+    } finally {
+      clearTimeout(casovac)
+      dlho = false
     }
   }
 </script>
@@ -62,12 +71,19 @@
         <Kroky kroky={txt().nastavenia.naPlochuIphone} />
         <button class="tl tiche" onclick={() => (ukazat = 'uvod')}>{txt().start.pokracovatTu}</button>
       {:else if ukazat === 'pripojenie'}
-        <Pripojenie zaciatok={() => zaciatok} hotovo={(j) => j && hotovo(j)} />
+        {#await modulPripojenia}
+          <p class="tlmene" aria-live="polite">{txt().spolocne.nacitavaSa}…</p>
+        {:then { default: Pripojenie }}
+          <Pripojenie zaciatok={() => zaciatok} hotovo={(j) => j && hotovo(j)} />
+        {:catch}
+          <p role="alert" class="chyba">{txt().pripojenie.netrebaSiet}</p>
+        {/await}
       {:else}
         <h1 use:nadpisKroku>{txt().start.nadpis}</h1>
         <p>{txt().start.text}</p>
         <p>{txt().start.kod}</p>
         {#if chyba}<p role="alert" class="chyba">{txt().start.chyba}</p>{/if}
+        <p class="stahuje" role="status">{dlho ? txt().start.stahujeSa : ''}</p>
         <div class="tlacidla">
           <button class="tl hlavne velke" disabled={bezi} onclick={zacni}>{bezi ? txt().start.pripravujeSa : txt().start.zacat}</button>
           <button class="tl tiche" disabled={bezi} onclick={() => (ukazat = 'pripojenie')}>{txt().start.uzMam}</button>
@@ -136,6 +152,15 @@
     max-width: 46ch;
     color: var(--text-2);
     font-size: 1.125rem;
+  }
+  .stahuje:empty {
+    display: none;
+  }
+  .stahuje {
+    padding: 12px 14px;
+    border-radius: var(--r-ovladac);
+    background: var(--pero-jemne);
+    color: var(--text);
   }
   .chyba {
     color: var(--chyba);

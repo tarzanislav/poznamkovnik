@@ -61,6 +61,7 @@ export const sk = {
     zacat: 'Začať písať',
     uzMam: 'Už Poznámkovník používam',
     pripravujeSa: 'Pripravuje sa…',
+    stahujeSa: 'Prvý raz sa sťahuje celá aplikácia. Na pomalom internete to trvá aj minútu. Nabudúce sa otvorí hneď, aj bez internetu.',
     chyba: 'Aplikácia sa nespustila. Zavri ju a otvor znova. Tvoje poznámky ostali v zariadení.',
     skusitZnova: 'Skúsiť znova',
     ineOkno: 'Poznámkovník už máš otvorený',

@@ -15,11 +15,12 @@
   import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, smiePonuknut, strazCinnost } from './lib/pokoj'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { nacitajVopred } from './lib/vopred'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
   import { strateny, zameraj } from './lib/zameraj'
   import OChybe from './moduly/odkazy/OChybe.svelte'
-  import { najdiModul } from './moduly/register'
+  import { MODULY, najdiModul, obrazovka } from './moduly/register'
   import { platforma } from './platforma'
   import Ikona from './prvky/Ikona.svelte'
   import Motiv from './prvky/Motiv.svelte'
@@ -58,6 +59,9 @@
       if (kam) zameraj(kam)
     })
   })
+
+  /** Ďalší pokus o načítanie obrazovky. */
+  let pokus = $state(0)
 
   let straz: StrazUloziska | undefined
   let odpojene = $state(false)
@@ -115,6 +119,7 @@
     stav = { stav: 'pripravene', jadro }
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
+    void nacitajVopred([...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte')])
     if (!UKAZKA && platforma.platforma === 'web') {
       const nova = await strazUloziska('poznamkovnik').catch(() => undefined)
       if (stav.stav === 'pripravene' && stav.jadro === jadro) {
@@ -304,7 +309,15 @@
       <main id="obsah" tabindex="-1">
         {#key modul.id}
           <svelte:boundary onerror={(chyba) => (console.error(chyba), zaznamenajChybu(chyba))}>
-            <modul.obrazovka {casti} />
+            {#key pokus}
+              {#await obrazovka(modul)}
+                <p class="nacitava tlmene" aria-live="polite">{txt().spolocne.nacitavaSa}…</p>
+              {:then Obrazovka}
+                <Obrazovka {casti} />
+              {:catch}
+                <div class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa}><button class="tl hlavne" onclick={() => pokus++}>{txt().start.skusitZnova}</button></Prazdne></div>
+              {/await}
+            {/key}
             {#snippet failed(_chyba, znova)}
               <div class="sam"><Prazdne nadpis={txt().odkazy.obrazovkaSpadla} text={txt().odkazy.obrazovkaSpadlaText}><button class="tl hlavne" onclick={znova}>{txt().start.skusitZnova}</button>{@render oTom()}</Prazdne></div>
             {/snippet}
@@ -371,6 +384,10 @@
     min-width: 0;
     min-height: 0;
     outline: none;
+  }
+  .nacitava {
+    margin: auto;
+    padding: var(--m-5);
   }
   .sam {
     display: grid;

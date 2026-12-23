@@ -60,6 +60,7 @@ export const cs: Texty = {
     zacat: 'Začít psát',
     uzMam: 'Už Poznámkovník používám',
     pripravujeSa: 'Připravuje se…',
+    stahujeSa: 'Poprvé se stahuje celá aplikace. Na pomalém internetu to trvá i minutu. Příště se otevře hned, i bez internetu.',
     chyba: 'Aplikace se nespustila. Zavři ji a otevři znovu. Tvoje poznámky zůstaly v zařízení.',
     skusitZnova: 'Zkusit znovu',
     ineOkno: 'Poznámkovník už máš otevřený',
