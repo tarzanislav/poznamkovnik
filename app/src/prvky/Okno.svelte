@@ -18,11 +18,14 @@
   const id = $props.id()
 
   $effect(() => {
+    const pred = document.activeElement
     okno.showModal()
     const zrusVrstvu = untrack(() => otvorVrstvu(() => zavri()))
     return () => {
       zrusVrstvu()
       okno.close()
+      // Kto ovláda aplikáciu klávesnicou alebo čítačkou, pokračuje tam, odkiaľ okno otvoril. Polia sa vynechajú, aby na telefóne nevyskočila klávesnica.
+      if (pred instanceof HTMLElement && pred.matches('button, a')) pred.focus({ preventScroll: true })
     }
   })
 </script>

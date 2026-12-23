@@ -2,10 +2,11 @@
 //
 // Vstup servera (0002 §8.1). Chybnú požiadavku odmietne skôr, než sa dotkne objektu, aby nestála
 // zapísané riadky. Nič nezaznamenáva.
-import { CESTY, ChybaProtokolu, kodujSpravuServera, LIMITY, PREDPONA_ZACHRANY, STAV_ZALOHY, ZATVORENIE } from '@poznamkovnik/protokol'
+import { CESTY, ChybaProtokolu, kodujSpravuServera, LIMITY, PREDPONA_ZACHRANY, STAV_ZALOHY, type UkonOdkazov, UKONY_ODKAZOV, ZATVORENIE } from '@poznamkovnik/protokol'
 import adresy from '../../adresy.json'
 import { predponaAdresy, Tempo } from './adresa'
 import { najblizsiaPolnoc, teraz } from './hodiny'
+import { NAJVIAC_BAJTOV, vybavOdkazy } from './odkazy'
 import { jeVycerpanyLimit, Priestor } from './priestor'
 import { objektPriestoru, objektSchranky, type Prostredie } from './prostredie'
 import { type OdpovedZalohy, Schranka } from './schranka'
@@ -49,6 +50,7 @@ export default {
       if (cesta === CESTY.schranka && id.startsWith(PREDPONA_ZACHRANY) && ID.test(id.slice(PREDPONA_ZACHRANY.length))) {
         return await zaloha(request, env, id, adresa, povod)
       }
+      if (cesta === CESTY.odkazy && Object.hasOwn(UKONY_ODKAZOV, id)) return await odkazy(request, env, id as UkonOdkazov, adresa, povod)
       // Prílohy server zatiaľ neprijíma (0002 §8.4).
       if (cesta === CESTY.priloha) return odpoved(povod, 403)
       return odpoved(povod, 404)
@@ -83,6 +85,21 @@ async function zaloha(request: Request, env: Prostredie, meno: string, adresa: s
     }
     throw e
   }
+}
+
+/** Odkazy autorovi (0005). */
+async function odkazy(request: Request, env: Prostredie, ukon: UkonOdkazov, adresa: string, povod: string): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return odpoved(povod, 204, { 'access-control-allow-methods': 'POST', 'access-control-max-age': '86400' })
+  }
+  if (request.method !== 'POST') return odpoved(povod, 405)
+  const telo = await citajNajviac(request, NAJVIAC_BAJTOV[ukon])
+  if (!telo) return odpoved(povod, 413)
+  const v = await vybavOdkazy(env, ukon, telo, adresa)
+  return odpoved(povod, v.stav, {
+    ...(v.telo ? { 'content-type': 'application/octet-stream' } : {}),
+    ...(v.skusPo ? { 'retry-after': String(Math.max(1, Math.ceil((v.skusPo - teraz()) / 1000))) } : {}),
+  }, v.telo ?? null)
 }
 
 async function citajNajviac(request: Request, najviac: number): Promise<Uint8Array<ArrayBuffer> | undefined> {

@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Tie isté moduly: na telefóne spodná lišta, na počítači bočný panel. -->
 <script lang="ts">
+  import { jadro } from '../lib/app.svelte'
   import { chod, zloz } from '../lib/cesta.svelte'
+  import { sleduj } from '../lib/sleduj.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import { MODULY, type Modul } from '../moduly/register'
   import Ikona from '../prvky/Ikona.svelte'
@@ -9,6 +11,8 @@
   import StavOdosielania from './StavOdosielania.svelte'
 
   let { modul, zapisat, bezListy }: { modul: Modul; zapisat: () => void; bezListy: boolean } = $props()
+
+  const novinky = sleduj(() => jadro().odkazy.novinky)
 
   function prejdi(e: MouseEvent, id: string) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return
@@ -24,8 +28,9 @@
     {#each MODULY as m (m.id)}
       <li>
         <a href={zloz(m.id)} aria-current={m.id === modul.id ? 'page' : undefined} onclick={(e) => prejdi(e, m.id)}>
-          <span class="ikona"><Ikona meno={m.ikona} /></span>
+          <span class="ikona"><Ikona meno={m.ikona} />{#if m.id === 'nastavenia' && novinky.hodnota}<span class="bodka"></span>{/if}</span>
           <span class="nazov">{m.nazov(txt())}</span>
+          {#if m.id === 'nastavenia' && novinky.hodnota}<span class="len-citacka">{txt().odkazy.novinka}</span>{/if}
         </a>
       </li>
     {/each}
@@ -48,6 +53,7 @@
     flex: 1;
   }
   a {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -60,12 +66,23 @@
     text-decoration: none;
   }
   .ikona {
+    position: relative;
     display: grid;
     place-items: center;
     width: 60px;
     height: 32px;
     border-radius: 999px;
     transition: background-color var(--rychlo);
+  }
+  .bodka {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 7px);
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--stol);
+    border-radius: 50%;
+    background: var(--chyba);
   }
   a[aria-current] {
     color: var(--pero);

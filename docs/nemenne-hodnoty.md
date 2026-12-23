@@ -12,7 +12,7 @@
 | (A) synchronizácia: `https://poznamkovnik-sync.<podadresa>.workers.dev` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
 | (A) stránka s odkazmi: `https://poznamkovnik.<podadresa>.workers.dev` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
 | (A) skúšobný server: `https://poznamkovnik-sync-skuska.<podadresa>.workers.dev` | len skúšobné zostavy | nič pre používateľov |
-| cesty synchronizácie: `/s/`, `/k/`, `/p/` | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
+| cesty synchronizácie: `/s/`, `/k/`, `/p/`, `/o/` (odkazy autorovi, 0005) | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
 | neskôr, Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | updater v aplikácii | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
 
 ## Aplikácia (Tauri: Windows a Android) – až po prvej, webovej verzii
@@ -48,8 +48,10 @@
 | reťazce účelu `pn1-…`, predpona QR `PN1:` | 0003 §2.1, §5.2 | zmena znamená iné kľúče a Id; nový význam dostane nový reťazec (`pn2-…`) |
 | podpísané a zapečatené formáty: karta, osvedčenie, obálka, záznam reťaze, balík kľúča (`okruh`, `epocha`, `n`, hlava, `vznik`, odtlačok kľúča, príjemca, podpisujúci, podpis, zapečatený kľúč), záchranná záloha | `packages/protokol/src/podpisy.ts`; vzorky v `packages/jadro/test/vektory` | zmena znamená, že zariadenia a server prestanú čítať, čo už majú uložené. Balík kľúča dostal pole `vznik` 22. 12. 2026, ešte pred prvým nasadením. |
 | správy párovania: polia `typ`, `zavazok`, `cislo`, `kx`, `rola`, `som` a polia predstavenia; kľúče úvodu a kľúče po čísliciach (0003 §5.2) | `packages/jadro/src/ucet/relacia.ts`, `sifrovanie/parovanie.ts`; vzorky v `packages/jadro/test/vektory` | nikde sa neukladajú, ale telefón a počítač s rôznou verziou aplikácie by sa nespárovali. Čerstvý kľúč `kx` pribudol 23. 12. 2026, ešte pred prvým nasadením. Neskoršia zmena musí zvýšiť verziu v QR kóde. |
+| kľúče autora: HKDF z koreňa účtu s účelmi `pn1-autor-kx` (X25519, číta odkazy) a `pn1-autor-podpis` (Ed25519, vyberá ich zo servera); verejná časť je v `odkazy.json` | jadro (`odkazy/obsah.ts`), 0005 | iný účel alebo iný účet autora = odkazy, ktoré už ľudia poslali, neprečíta nikto; aplikácie so starým kľúčom sa musia najprv aktualizovať |
+| zapečatený odkaz a odpoveď (`pn1-odkaz-id`, `pn1-odkaz`, `pn1-odpoved`, veľkosti 1 000, 4 000 a 12 000 bajtov) | `packages/protokol/src/odkazy.ts` | staršia aplikácia by odpoveď neprečítala; nový tvar dostane nové číslo verzie |
 | pevné Id: `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja`; rozlíšenie `predvoleny` pre predvolený zoznam | 0001 §5 | zmena by predvolené zošity a zoznam zdvojila |
-| triedy Durable Objects `Priestor`, `Schranka`; objekt `brana`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
+| triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 
 ## Čo treba overiť pred prvou inštaláciou
 

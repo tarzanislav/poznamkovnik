@@ -7,7 +7,7 @@ import type { Component } from 'svelte'
 import type { MenoIkony } from '../prvky/ikony'
 import type { Texty } from '../texty/sk'
 import Nakupy from './nakupy/Nakupy.svelte'
-import Nastavenia from './nastavenia/Nastavenia.svelte'
+import Nastavenia from './nastavenia/Obrazovky.svelte'
 import Poznamky from './poznamky/Poznamky.svelte'
 import Rodina from './rodina/Rodina.svelte'
 
