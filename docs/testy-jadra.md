@@ -18,7 +18,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | Brána | Testy |
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
-| **C** (aktualizácia a začiatok skúšky v rodine) | A1–A9; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
+| **C** (aktualizácia a začiatok skúšky v rodine) | A1–A9; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
 | **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22; V5 (vypnuté prílohy), V8, V13 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -88,6 +88,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | S35 | **Poškodená obálka:** dieťa (upravený klient) pošle obálku s platným podpisom a náhodným šifrotextom; druhú, ktorú kľúč otvorí, ale Loro odmietne. Za nimi platné obálky. | Všetci členovia majú obe v `odlozene` (`poskodena`), kurzor za nimi, platné obálky použité; pri ďalšom spojení sa nič neopakuje. | P8 | hotovy |
 | S36 | **Spojenie skončí počas ukladania dávky:** B dočítava rad, zápis do úložiska trvá 10 až 13 s (31 časovaní), spojenie medzitým vyprší a otvorí sa nové; A vtedy pridá poznámku. Sieť nič nestráca. | B nikdy nehlási `synchronizovane`, kým nemá aj druhú poznámku. | S2 | hotovy |
 | S37 | **Stratené posledné oznámenie:** (a) na otvorenom spojení sa stratí jediné `nove` a nič ďalšie nepríde; (b) polozavreté spojenie: odpoveď na staršie `daj` ešte čaká na úložisko, potom už od servera nepríde nič a človek vráti aplikáciu do popredia. | (a) B rozdiel zistí samo do 15 minút, bez nového spojenia; (b) B nehlási `synchronizovane`, kým server neodpovie na novú otázku. | S2 | hotovy |
+| S38 | **Druhy záznamov z novšej verzie:** v rodine má jeden novšiu aplikáciu a založí pripomienky, recept a druh, ktorý dnes nikto nepozná; druhý má staršiu, píše, reštartuje sa, exportuje a pripojí ďalšie zariadenie; recept sa zmaže. | Staršia verzia nič neznáme neukáže ani nenájde, nespadne, neohlási podozrenie na server a všetko prenesie bez zmeny aj novému zariadeniu. | – | hotovy |
 
 ## U – Miestne úložisko
 
