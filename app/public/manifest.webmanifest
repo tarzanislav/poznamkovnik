@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "name": "Poznámkovník",
+  "short_name": "Poznámkovník",
+  "description": "Poznámky a nákupný zoznam pre celú rodinu. Zadarmo a bez reklám.",
+  "lang": "sk",
+  "dir": "ltr",
+  "display": "standalone",
+  "background_color": "#f1f4f0",
+  "theme_color": "#f1f4f0",
+  "categories": ["productivity", "lifestyle", "shopping"],
+  "icons": [
+    { "src": "/ikony/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ikony/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ikony/maskovatelna-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/ikony/maskovatelna-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/ikona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Poznámky", "url": "/#/poznamky", "icons": [{ "src": "/ikony/ikona-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Nákup", "url": "/#/nakupy", "icons": [{ "src": "/ikony/ikona-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

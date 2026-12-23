@@ -1,0 +1,424 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Celé jadro proti skutočnému Workeru v miestnom workerd. Podrobné prípady skúšajú testy so serverom
+// v pamäti; tu ide o to, či sa obe strany zhodnú na protokole aj po výpadku, strate dát a limite.
+
+import { dekodujObalku, dekodujSpravuServera, kodujSpravuKlienta, naHex, textNaBajty, textZaloz, VERZIA_PROTOKOLU, zHex } from '@poznamkovnik/protokol'
+import { type SkusobnyServer, spustiSkusobnyServer } from '@poznamkovnik/server/skusobny'
+import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { overKartu } from '../src/sifrovanie/karta'
+import { podpis } from '../src/sifrovanie/primitiva'
+import { Retaz } from '../src/sifrovanie/retaz'
+import { kym, pockaj, posun, skutocnyCas } from './pomocky/cas'
+import { nazvy, pis, rodinny, sukromny } from './pomocky/scenare'
+import { SkutocnaSiet } from './pomocky/skutocny'
+import { dokonciParovanie, naKrok, pridajClena, sparuj, spojQr, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
+
+skutocnyCas()
+
+const DEN = 86_400_000
+let server: SkusobnyServer
+let siet: SkutocnaSiet
+let otvorene: Zariadenie[] = []
+
+beforeAll(async () => {
+  server = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '1000' } })
+})
+afterAll(() => server.zastav())
+afterEach(async () => {
+  for (const z of otvorene) await z.jadro?.zatvor().catch(() => {})
+  otvorene = []
+  await server.dennyLimit(false)
+  await server.posunHodiny(0)
+})
+
+const zariadenie = (meno: string): Zariadenie => {
+  const z = new Zariadenie(meno, siet)
+  otvorene.push(z)
+  return z
+}
+const novaSiet = (): void => void (siet = new SkutocnaSiet(server.url))
+
+async function dve(): Promise<{ a: Zariadenie; b: Zariadenie; id: string }> {
+  novaSiet()
+  const [a, b] = [zariadenie('A'), zariadenie('B')]
+  await a.novyUcet('Mama')
+  await zosynchronizovane(a)
+  await sparuj(a, b)
+  await zosynchronizovane(a, b)
+  return { a, b, id: sukromny(a).kontext.id }
+}
+async function rodinaNaServeri(clenovia: Record<string, 'dospely' | 'dieta' | 'zariadenie'>): Promise<{ a: Zariadenie; ini: Record<string, Zariadenie>; r: string }> {
+  novaSiet()
+  const a = zariadenie('A')
+  await a.novyUcet('Mama')
+  await pockaj(a.jadro.rodina.zaloz('Naša rodina'))
+  await zosynchronizovane(a)
+  const ini: Record<string, Zariadenie> = {}
+  for (const [meno, rola] of Object.entries(clenovia)) await pridajClena(a, (ini[meno] = zariadenie(meno)), `Osoba ${meno}`, rola)
+  await zosynchronizovane(a, ...Object.values(ini))
+  return { a, ini, r: rodinny(a).kontext.id }
+}
+const idClena = (z: Zariadenie): string => z.jadro.toto.ucet.idClena
+const epocha = async (r: string, okruh: 0 | 1): Promise<number> => (await server.sql<{ e: number }>(r, 'SELECT max(epocha) e FROM kluce WHERE okruh = ?', okruh))[0]!.e
+const obalky = (id: string, okruh: 0 | 1 = 0) => server.sql<{ por: number; dok: { hex: string }; druh: number; dlzka: number }>(id, `SELECT por, dok, druh, length(data) dlzka FROM zmeny_${okruh} ORDER BY por`)
+const poznamky = async (p: ReturnType<typeof sukromny>): Promise<string[]> => (await pockaj(p.poznamky.hlavicky.pripravene())).map((x) => x.nazov).sort()
+
+describe('jadro a skutočný Worker', () => {
+  test('dve zariadenia: poznámky, zoznam, offline úpravy, výpadok a uspatý objekt', async () => {
+    const { a, b, id } = await dve()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'spolu', text: 'začiatok' }))
+    const l = sukromny(a).zoznamy.predvoleny.hodnota()
+    await pockaj(sukromny(a).zoznamy.pridajPolozky(l, [{ nazov: 'mlieko' }, { nazov: 'chlieb' }]))
+    await zosynchronizovane(a, b)
+    expect(await nazvy(sukromny(b))).toEqual(['mlieko', 'chlieb'])
+    siet.vypni('A')
+    siet.vypni('B')
+    for (const [z, text] of [[a, ' od A'], [b, ' od B']] as const) {
+      const o = await pockaj(sukromny(z).poznamky.otvor(p.id))
+      pis(o, text)
+      await pockaj(o.zatvor())
+      await pockaj(sukromny(z).zoznamy.pridajPolozky(l, [{ nazov: `z ${z.meno}` }]))
+    }
+    a.zapniSiet()
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    expect(await stav(a)).toEqual(await stav(b))
+    const text = await pockaj(sukromny(a).poznamky.text(p.id))
+    expect(text).toContain('od A')
+    expect(text).toContain('od B')
+    // Uspatý objekt stratí pamäť, spojenia ostanú.
+    await server.uspi(id)
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'po uspatí' }))
+    await zosynchronizovane(a, b)
+    await kym(async () => (await poznamky(sukromny(b))).includes('po uspatí'), 'zmena po uspatí')
+    await server.prerus(id)
+    await pockaj(sukromny(b).poznamky.vytvor({ nazov: 'po výpadku' }))
+    await kym(async () => (await poznamky(sukromny(a))).includes('po výpadku'), 'zmena po výpadku')
+    await a.restart()
+    await zosynchronizovane(a, b)
+    expect(await stav(a)).toEqual(await stav(b))
+    // Každá obálka je jeden riadok a nič sa neposiela dvakrát.
+    const riadky = await obalky(id)
+    expect(riadky.map((x) => x.por)).toEqual(riadky.map((_, i) => i + 1))
+  })
+
+  test('rodina: roly, okruhy, odobratie, odchod a výmena kľúčov', async () => {
+    const { a, ini, r } = await rodinaNaServeri({ b: 'dospely', d: 'dieta', t: 'zariadenie' })
+    const { b, d, t } = ini as { b: Zariadenie; d: Zariadenie; t: Zariadenie }
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'pre dospelých' }, { okruh: 'dospeli' }))
+    await pockaj(rodinny(d).poznamky.vytvor({ nazov: 'od dieťaťa' }))
+    await pockaj(rodinny(t).zoznamy.pridajPolozky(rodinny(t).zoznamy.predvoleny.hodnota(), [{ nazov: 'z tabletu' }]))
+    await zosynchronizovane(a, b, d, t)
+    await kym(async () => (await poznamky(rodinny(a))).length === 2 && (await nazvy(rodinny(a))).length === 1, 'zmeny od ostatných')
+    expect(await stav(a, { priestor: r })).toEqual(await stav(b, { priestor: r }))
+    expect(await stav(d, { priestor: r, okruh: 0 })).toEqual(await stav(t, { priestor: r, okruh: 0 }))
+    expect(await poznamky(rodinny(d))).toEqual(['od dieťaťa'])
+    expect(await epocha(r, 1)).toBe(0)
+    // Povýšené dieťa uvidí aj staré.
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(d), 'dospely'))
+    await kym(async () => (await poznamky(rodinny(d))).length === 2, 'staré dáta')
+    // Odobratie: nové kľúče, odobratý sa to dozvie s dôkazom.
+    await pockaj(a.jadro.rodina.odober(idClena(d)))
+    await kym(() => d.udalost('odobrali_ma').length === 1, 'odobrali_ma')
+    expect(d.udalost('podozrivy_server')).toEqual([])
+    await zosynchronizovane(a, b, t)
+    expect([await epocha(r, 0), await epocha(r, 1)]).toEqual([1, 1])
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'nová' }))
+    await zosynchronizovane(a, b, t)
+    await kym(async () => (await poznamky(rodinny(t))).includes('nová'), 'nová epocha')
+    // Odchod s kópiou.
+    await pockaj(b.jadro.rodina.opusti({ kopia: true }))
+    expect(await poznamky(sukromny(b))).toEqual(['nová', 'od dieťaťa'])
+    await zosynchronizovane(a, t)
+    await kym(async () => (await epocha(r, 0)) === 2, 'výmena po odchode')
+    // Svoj nový kľúč si hlavný účet vyzdvihne zo servera, až keď ho ten prijal.
+    await kym(() => a.jadro.zlozkaRodiny!.stav!.najvyssiaEpocha(0) === 2, 'nový kľúč hlavného účtu')
+    for (const z of [a, b, t]) expect(z.udalost('podozrivy_server')).toEqual([])
+  })
+
+  test('dvaja hlavní naraz odoberú člena a skončia pri rovnakom kľúči', async () => {
+    const { a, ini, r } = await rodinaNaServeri({ b: 'dospely', c: 'dospely' })
+    const { b, c } = ini as { b: Zariadenie; c: Zariadenie }
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await zosynchronizovane(a, b, c)
+    await Promise.allSettled([pockaj(a.jadro.rodina.odober(idClena(c))), pockaj(b.jadro.rodina.odober(idClena(c)))])
+    await kym(async () => (await epocha(r, 0)) === 1 && (await epocha(r, 1)) === 1, 'výmena')
+    await zosynchronizovane(a, b)
+    const kluc = (z: Zariadenie, o: 0 | 1): string => naHex(z.jadro.zlozkaRodiny!.stav!.kluc(o, 1)!)
+    for (const o of [0, 1] as const) expect(kluc(a, o)).toBe(kluc(b, o))
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'po výmene' }))
+    await kym(async () => (await poznamky(rodinny(b))).includes('po výmene'), 'nový kľúč funguje')
+  })
+
+  test('párovanie: kód, zlý kód, sníma staršie zariadenie, vstup do rodiny s údajmi', async () => {
+    const { a, r } = await rodinaNaServeri({})
+    // Existujúci účet s poznámkou vstúpi do rodiny.
+    const e = zariadenie('E')
+    await e.novyUcet('Oco')
+    await pockaj(sukromny(e).poznamky.vytvor({ nazov: 'moja' }))
+    await zosynchronizovane(e)
+    const x = await spojQr(a, e.jadro.ucet.pripojInam(), 'clen', { kto: 'clen', meno: 'Oco', rola: 'dospely' })
+    await dokonciParovanie(x.odovzdava, x.prijima)
+    await pockaj(x.dokoncene)
+    await kym(() => e.jadro.rodina.priestor.hodnota() !== undefined, 'rodina')
+    await zosynchronizovane(a, e)
+    expect(rodinny(e).kontext.id).toBe(r)
+    expect(await poznamky(sukromny(e))).toEqual(['moja'])
+    // Tablet sa pripojí tak, že jeho QR sníma staršie zariadenie.
+    const tablet = zariadenie('Tablet')
+    await sparuj(e, tablet, 'stare')
+    await zosynchronizovane(e, tablet)
+    await kym(() => tablet.jadro.rodina.priestor.hodnota() !== undefined, 'rodina v tablete')
+    expect(await poznamky(sukromny(tablet))).toEqual(['moja'])
+    // Zle opísaný kód účet nevydá.
+    const cudzi = zariadenie('X')
+    const y = await spojQr(a, await cudzi.zaciatok(), 'zariadenie', { kto: 'moje' })
+    y.dokoncene.catch(() => {})
+    const { kontrolnyKod } = await naKrok(y.prijima, 'caka_na_potvrdenie')
+    await naKrok(y.odovzdava, 'caka_na_potvrdenie')
+    const zly = `${kontrolnyKod![0] === '1' ? '2' : '1'}${kontrolnyKod!.slice(1)}`
+    await expect(pockaj(y.prijima.potvrd())).rejects.toMatchObject({ kod: 'neplatne' })
+    for (let i = 0; i < 3; i++) await expect(pockaj(y.odovzdava.potvrd({ kod: zly }))).rejects.toMatchObject({ kod: 'neplatne' })
+    await naKrok(y.odovzdava, 'zlyhalo')
+    await naKrok(y.prijima, 'zlyhalo')
+    expect((await pockaj(cudzi.otvor())).stav).toBe('uz_otvorene')
+    expect(cudzi.uschova.obsah.size).toBe(0)
+  })
+
+  test('záchranný kód: obnova účtu na novom zariadení, nový kód zruší starý', async () => {
+    novaSiet()
+    const a = zariadenie('A')
+    await a.novyUcet('Mama')
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'zachránená' }))
+    await zosynchronizovane(a)
+    const stary = await pockaj(a.jadro.ucet.zachrannyKod())
+    await kym(async () => (await fetch(siet.ramce.find((x) => x.url.includes('/k/'))?.url ?? `${server.url}/k/nic`)).ok, 'záloha')
+    const n = zariadenie('N')
+    n.prevezmi(await pockaj((await n.zaciatok()).obnovZKodu(stary)))
+    await zosynchronizovane(a, n)
+    expect(await poznamky(sukromny(n))).toEqual(['zachránená'])
+    const novy = await pockaj(n.jadro.ucet.novyZachrannyKod())
+    await zosynchronizovane(a, n)
+    const x = zariadenie('X')
+    const zaciatok = await x.zaciatok()
+    await expect(pockaj(zaciatok.obnovZKodu(stary))).rejects.toMatchObject({ kod: 'neplatne' })
+    x.prevezmi(await pockaj(zaciatok.obnovZKodu(novy)))
+    await zosynchronizovane(x)
+    expect(await poznamky(sukromny(x))).toEqual(['zachránená'])
+    expect(await pockaj(a.jadro.ucet.zachrannyKod())).toBe(novy)
+  })
+
+  test('kôš: po 31 dňoch server obsah vyprázdni a nové zariadenie to pochopí', async () => {
+    const { a, b, id } = await dve()
+    const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'na zmazanie', text: 'preč' }))
+    const ostane = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'ostane' }))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(b).poznamky.zmaz(p.id))
+    await pockaj(sukromny(b).poznamky.zmaz(ostane.id))
+    await zosynchronizovane(a, b)
+    await pockaj(sukromny(a).poznamky.obnov(ostane.id))
+    await zosynchronizovane(a, b)
+    await server.posunHodiny(31 * DEN)
+    siet.posunHodiny(31 * DEN)
+    expect(await server.budik(id)).not.toBeNull()
+    const po = await obalky(id)
+    const prazdne = po.filter((x) => x.dok.hex === p.id && x.druh === 1)
+    expect(prazdne.length).toBeGreaterThan(0)
+    const najmensia = Math.min(...po.filter((x) => x.dok.hex === ostane.id && x.druh === 1).map((x) => x.dlzka))
+    for (const x of prazdne) expect(x.dlzka).toBeLessThan(najmensia)
+    for (const z of [a, b]) await z.restart()
+    const c = zariadenie('C')
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c)
+    for (const z of [a, b, c]) {
+      expect(await poznamky(sukromny(z))).toEqual(['ostane'])
+      expect(await pockaj(sukromny(z).poznamky.kos.pripravene())).toEqual([])
+      expect(z.udalost('podozrivy_server')).toEqual([])
+    }
+    expect(await stav(c)).toEqual(await stav(a))
+    const { kurzor } = c.jadro.zlozkaSukromneho!.prijimac.stavOkruhu(0)
+    expect(kurzor).toBe((await obalky(id)).length)
+  })
+
+  test('server príde o priestor aj o časť radu: zariadenia všetko vrátia', async () => {
+    const { a, b, id } = await dve()
+    for (let i = 0; i < 5; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `p${i}`, text: 'x' }))
+    await zosynchronizovane(a, b)
+    const pred = await stav(a)
+    await server.zabudni(id)
+    await pockaj(sukromny(b).poznamky.vytvor({ nazov: 'po strate' }))
+    await kym(async () => (await poznamky(sukromny(a))).includes('po strate'), 'obnova')
+    await zosynchronizovane(a, b)
+    expect((await stav(a)).text).toEqual((await stav(b)).text)
+    expect(await poznamky(sukromny(a))).toEqual(['p0', 'p1', 'p2', 'p3', 'p4', 'po strate'])
+    // Vrátenie v čase: koniec radu zmizne a namiesto neho pribudne niečo iné.
+    for (const z of [a, b]) siet.vypni(z.meno)
+    const max = (await obalky(id)).length
+    await server.sql(id, 'DELETE FROM zmeny_0 WHERE por > ?', max - 3)
+    await server.prerus(id)
+    await pockaj(sukromny(b).poznamky.vytvor({ nazov: 'po vrátení' }))
+    b.zapniSiet()
+    await kym(async () => (await obalky(id)).length >= max - 3, 'zápis po vrátení')
+    await posun(500)
+    a.zapniSiet()
+    await kym(async () => (await poznamky(sukromny(a))).includes('po vrátení'), 'obnova po vrátení')
+    await zosynchronizovane(a, b)
+    expect(await stav(a)).toEqual(await stav(b))
+    // Nové zariadenie dostane všetko, teda server má naozaj celý obsah.
+    const c = zariadenie('C')
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c)
+    expect((await stav(c)).text).toEqual((await stav(a)).text)
+    expect(JSON.parse(pred.text)).toBeTypeOf('object')
+  })
+
+  test('denný limit uprostred zápisu: nič sa nestratí ani nezdvojí', async () => {
+    const { a, b, id } = await dve()
+    await server.dennyLimit(true, 2)
+    for (let i = 0; i < 6; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `limit ${i}` }))
+    a.jadro.zlozkaSukromneho!.sync.hned()
+    await kym(() => a.stavSync.stav === 'pozastavene', 'pozastavené')
+    expect(a.stavSync.caka).toBeGreaterThan(0)
+    await server.dennyLimit(false)
+    // Zariadenie čaká do polnoci UTC a ešte najviac pol hodiny.
+    await server.posunHodiny(DEN + 3_600_000)
+    siet.posunHodiny(DEN + 3_600_000)
+    await a.restart()
+    await zosynchronizovane(a, b)
+    await kym(async () => (await poznamky(sukromny(b))).length === 6, 'všetky poznámky')
+    expect(await stav(a)).toEqual(await stav(b))
+    const riadky = await obalky(id)
+    expect(riadky.map((x) => x.por)).toEqual(riadky.map((_, i) => i + 1))
+  })
+
+  test('viac než 120 obálok za minútu: klient počká a pošle zvyšok', async () => {
+    const { a, b } = await dve()
+    siet.vypni('A')
+    for (let i = 0; i < 150; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `n${i}` }))
+    a.zapniSiet()
+    await kym(() => a.stavSync.caka > 0 && a.stavSync.caka < 60, 'prvá dávka')
+    await posun(500)
+    expect(a.stavSync.caka).toBeGreaterThan(0)
+    await server.posunHodiny(61_000)
+    siet.posunHodiny(61_000)
+    a.jadro.synchronizacia.teraz()
+    await zosynchronizovane(a, b)
+    await kym(async () => (await poznamky(sukromny(b))).length === 150, 'všetky poznámky')
+    expect(await stav(a)).toEqual(await stav(b))
+  })
+
+  test('zablokované zariadenie sa vymaže, zmazaný účet na serveri nič nenechá', async () => {
+    const { a, b, id } = await dve()
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x' }))
+    const c = zariadenie('C')
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c)
+    await pockaj(a.jadro.ucet.zablokujZariadenie(c.jadro.toto.kluce.id))
+    // Udalosť príde, až keď sa dá zariadenie otvoriť znova.
+    await kym(() => c.udalost('zablokovane').length === 1, 'vymazanie zablokovaného')
+    expect(c.uschova.obsah.size).toBe(0)
+    expect((await pockaj(c.otvor())).stav).toBe('prazdne')
+    siet.vypni('B')
+    await pockaj(a.jadro.ucet.zmazUcet())
+    expect(a.uschova.obsah.size).toBe(0)
+    expect(await obalky(id).catch(() => [])).toEqual([])
+    b.zapniSiet()
+    await kym(() => b.udalost('priestor_zmazany').length === 1, 'priestor_zmazany')
+    expect(await poznamky(sukromny(b))).toEqual(['x'])
+    expect(b.udalost('podozrivy_server')).toEqual([])
+  })
+
+  // Pripomienky, alergény a prílohy na serveri prídu neskôr.
+  test('K8 (časť) kanárik: nič čitateľné neopustí zariadenie', async () => {
+    const { a, ini, r } = await rodinaNaServeri({ b: 'dospely', d: 'dieta' })
+    const { b, d } = ini as { b: Zariadenie; d: Zariadenie }
+    const K = (x: string): string => `KANARIK-${x}`
+    await pockaj(a.jadro.ucet.upravProfil({ meno: K('meno') }))
+    await pockaj(a.jadro.rodina.premenuj(K('rodina')))
+    await pockaj(a.jadro.rodina.upravClena(idClena(d), { meno: K('clen') }))
+    for (const p of [sukromny(a), rodinny(a)]) {
+      const z = await pockaj(p.poznamky.zosity.pridaj({ nazov: K('zosit'), poradie: 'a' }))
+      await pockaj(p.poznamky.stitky.pridaj({ nazov: K('stitok') }))
+      const n = await pockaj(p.poznamky.vytvor({ nazov: K('poznamka'), text: K('telo'), zosit: z.id }))
+      const l = await pockaj(p.zoznamy.hlavicky.pridaj({ nazov: K('zoznam'), triedenie: 'rucne' }))
+      await pockaj(p.zoznamy.pridajPolozky(l.id, [{ nazov: K('polozka') }]))
+      await pockaj(p.zoznamy.zapamataj(K('pamat'), { kategoria: 'x' }))
+      const f = new Blob([K('priloha')], { type: 'image/webp' })
+      await pockaj(a.jadro.prilohy.uloz(f, f, { priestor: p.kontext.id, druh: 'poznamka', id: n.id }))
+    }
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: K('dospeli') }, { okruh: 'dospeli' }))
+    const c = zariadenie(K('zariadenie'))
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c, d)
+    await kym(async () => (await stav(b, { priestor: r })).text.includes(K('dospeli')), 'dospelí')
+    // Skúška skúšky: v zariadeniach kanárik je.
+    for (const co of ['telo', 'polozka', 'rodina', 'clen', 'pamat', 'zosit', 'stitok']) expect((await stav(b, { priestor: r })).text).toContain(K(co))
+
+    const hexTextu = (h: string): string => naHex(textNaBajty(h))
+    const kopa: { odkial: string; hex: string }[] = []
+    const pridaj = (odkial: string, h: unknown): void => {
+      if (typeof h === 'string') kopa.push({ odkial, hex: hexTextu(h) })
+      else if (h !== null && typeof h === 'object' && 'hex' in h) kopa.push({ odkial, hex: String(h.hex) })
+    }
+    for (const x of siet.ramce) {
+      // Adresa spojenia je tiež údaj, ktorý server vidí.
+      pridaj('adresa', x.url)
+      kopa.push({ odkial: 'rámec', hex: typeof x.data === 'string' ? hexTextu(x.data) : naHex(Uint8Array.from(x.data)) })
+    }
+    const vypis = async (dotaz: typeof server.sql, meno: string): Promise<void> => {
+      for (const { name } of await dotaz<{ name: string }>(meno, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_cf%' ESCAPE '\\' AND name NOT LIKE 'sqlite%'")) {
+        for (const riadok of await dotaz(meno, `SELECT * FROM ${name}`)) for (const h of Object.values(riadok)) pridaj(`tabuľka ${name}`, h)
+      }
+    }
+    for (const id of [r, ...[a, b, d].map((z) => sukromny(z).kontext.id)]) await vypis(server.sql, id)
+    const zalohy = new Set(siet.ramce.flatMap((x) => x.url.match(/\/k\/(z:[0-9a-f]+)/u)?.[1] ?? []))
+    expect(zalohy.size).toBeGreaterThan(0)
+    for (const id of [...zalohy, 'brana']) await vypis(server.sqlSchranky, id)
+    expect(kopa.filter((x) => x.odkial.startsWith('tabuľka')).length).toBeGreaterThan(30)
+
+    const hladane = ['KANARIK', 'kanarik', hexTextu('KANARIK'), hexTextu('KANARIK').toUpperCase()]
+    // V base64 môže slovo začínať na troch posunoch; hľadajú sa len znaky, ktoré od okolia nezávisia.
+    for (const i of [0, 1, 2]) {
+      const vzor = btoa(`${'x'.repeat(i)}KANARIKxx`).slice(Math.ceil((8 * i) / 6), Math.floor((8 * i + 56) / 6))
+      expect(btoa(`${'?'.repeat(i + 3)}KANARIK-telo`)).toContain(vzor)
+      hladane.push(vzor)
+    }
+    const vzory = hladane.map(hexTextu)
+    for (const x of kopa) for (const [i, v] of vzory.entries()) if (x.hex.includes(v)) throw new Error(`${x.odkial} obsahuje „${hladane[i]}“`)
+    // Server vidí len hlavičky obálok, ktoré dokument 0003 povoľuje.
+    const [prva] = await server.sql<{ data: { hex: string } }>(r, 'SELECT data FROM zmeny_1 ORDER BY por LIMIT 1')
+    expect(dekodujObalku(zHex(prva!.data.hex)).okruh).toBe(1)
+  })
+
+  test('S14 súkromný priestor, ktorý si skôr obsadil niekto iný podvrhnutou rodinou, dostane jeho vlastník', async () => {
+    novaSiet()
+    const a = zariadenie('A')
+    // Účet vznikne bez siete (lietadlo, plný strop účtov, limit adresy), priestor na serveri teda ešte nie je.
+    a.vypniSiet()
+    await a.novyUcet('Mama')
+    const { id } = sukromny(a).kontext
+    await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'prvá poznámka' }))
+    // Člen rodiny pozná identitu obete z jej karty, teda aj Id jej súkromného priestoru.
+    const u = zariadenie('U')
+    const { ucet, kluce, karta, osvedcenie } = (await u.novyUcet('Útočník')).toto
+    const retaz = new Retaz(id, ucet.identita.verejny)
+    retaz.pridaj(retaz.vyrob({ ukon: 'pridaj', karta: overKartu(karta), rola: 'hlavny' }, ucet.identita))
+    const obsadene = await new Promise<string>((hotovo) => {
+      const s = siet.soket('U', `${server.url.replace('http', 'ws')}/s/${id}`)
+      s.binaryType = 'arraybuffer'
+      s.onmessage = (e) => {
+        const m = dekodujSpravuServera(new Uint8Array(e.data as ArrayBuffer))
+        if (m.typ !== 'vyzva') return hotovo(m.typ)
+        const podpisane = podpis(kluce.podpis.tajny, textZaloz(id, m.nonce, 'rodina', karta, retaz.hlava))
+        s.send(kodujSpravuKlienta({ typ: 'zaloz', protokol: VERZIA_PROTOKOLU, aplikacia: '1.0.0', osvedcenie, druh: 'rodina', karta, podpis: podpisane, zaznamy: retaz.zaznamy }))
+      }
+    })
+    expect(obsadene).toBe('vitaj')
+    a.zapniSiet()
+    await zosynchronizovane(a)
+    expect(await server.sql(id, "SELECT v FROM meta WHERE k = 'druh'")).toEqual([{ v: 'sukromny' }])
+    expect((await server.sql<{ n: number }>(id, 'SELECT count(*) n FROM zmeny_0'))[0]!.n).toBeGreaterThan(0)
+    expect(a.udalost('podozrivy_server')).toEqual([])
+  })
+})

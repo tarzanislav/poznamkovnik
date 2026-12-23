@@ -1,0 +1,15 @@
+// Stránka s odkazmi, návodmi a zásadami súkromia: len statické súbory (0004).
+// Každý kľúč a hodnotu porovnáva scripts/kontrola-pravidiel.mjs s bielym zoznamom (0004).
+{
+  "name": "poznamkovnik",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": {
+    "enabled": false
+  },
+  "assets": {
+    "directory": "../../obsah/stranka"
+  }
+}

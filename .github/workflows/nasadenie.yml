@@ -1,0 +1,216 @@
+name: Nasadenie
+
+# Nasadzuje sa len z vetvy main a len po schválení vlastníkom v prostredí release (0004, Nasadenie).
+#  - rozhodni: bez tajomstiev; ak chýba prostredie, schvaľovateľ alebo adresy, všetko sa zrozumiteľne preskočí
+#  - zostav:   bez tajomstiev; typy, testy, zostava a jej kontrolné súčty
+#  - nasad:    čaká na schválenie; nespúšťa kód projektu, len nahrá overenú zostavu a overí, čo server podáva
+# Presný text úlohy „nasad“ a mená tajomstiev, ktoré smie čítať, stráži scripts/kontrola-pravidiel.mjs.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      co:
+        description: Čo nasadiť
+        type: choice
+        options: [skuska, vydanie]
+        default: skuska
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nasadenie
+  cancel-in-progress: false
+
+jobs:
+  rozhodni:
+    name: Čo sa má nasadiť
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      co: ${{ steps.rozhodni.outputs.co }}
+      stranka: ${{ steps.rozhodni.outputs.stranka }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: rozhodni
+        run: node scripts/nasadenie.mjs rozhodni
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ZIADANE: ${{ inputs.co }}
+
+  zostav:
+    name: Zostava bez tajomstiev
+    needs: rozhodni
+    if: needs.rozhodni.outputs.co != 'nic'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      sucet: ${{ steps.sucty.outputs.sucet }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Pravidlá, typy a testy
+        env:
+          # Vzorka dát tejto verzie musí byť z kódu, ktorý sa práve vydáva (test S7).
+          VZORKA_PRESNE: ${{ needs.rozhodni.outputs.co == 'vydanie' && 'ano' || 'nie' }}
+        run: |
+          node scripts/kontrola-pravidiel.mjs .
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run typy
+          pnpm run test
+      - name: Zostava
+        env:
+          CO: ${{ needs.rozhodni.outputs.co }}
+          STRANKA: ${{ needs.rozhodni.outputs.stranka }}
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'
+        run: |
+          mkdir zostava
+          worker() {
+            pnpm --filter @poznamkovnik/server exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/$1" --config "$2" --define "__ZOSTAVA__:\"$GITHUB_SHA\""
+            mkdir "zostava/$1"
+            cp "$RUNNER_TEMP/$1/index.js" "zostava/$1/index.js"
+          }
+          if [ "$CO" = skuska ]; then
+            worker skuska skuska/wrangler.jsonc
+          else
+            worker sync-skuska wrangler.skuska.jsonc
+            worker sync wrangler.jsonc
+            # Podľa commitu v serveri sa po nasadení overí, že odpovedá nová verzia.
+            grep -q "$GITHUB_SHA" zostava/sync-skuska/index.js
+            grep -q "$GITHUB_SHA" zostava/sync/index.js
+            pnpm run build
+            cp -R app/dist zostava/web
+            if [ "$STRANKA" = ano ]; then cp -R obsah/stranka zostava/stranka; fi
+          fi
+      - id: sucty
+        name: Kontrolné súčty
+        run: |
+          cd zostava
+          find . -type f ! -name SUCTY -print0 | sort -z | xargs -0 sha256sum > SUCTY
+          cat SUCTY
+          echo "sucet=$(sha256sum SUCTY | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zostava
+          path: zostava/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  nasad:
+    name: Nasadenie po schválení
+    needs: [rozhodni, zostav]
+    if: needs.rozhodni.outputs.co != 'nic' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    env:
+      CO: ${{ needs.rozhodni.outputs.co }}
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER_HIDE_BANNER: 'true'
+    steps:
+      - id: kluc
+        name: Je v prostredí kľúč?
+        env:
+          MA_KLUC: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "ma=$MA_KLUC" >> "$GITHUB_OUTPUT"
+          if [ "$MA_KLUC" != true ]; then
+            echo '::warning::V prostredí release chýba CLOUDFLARE_API_TOKEN alebo CLOUDFLARE_ACCOUNT_ID. Nič sa nenasadilo. Postup: docs/prevadzka/navod-vlastnik.md'
+          fi
+      - if: steps.kluc.outputs.ma == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.kluc.outputs.ma == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - if: steps.kluc.outputs.ma == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: zostava
+          path: zostava
+      - if: steps.kluc.outputs.ma == 'true'
+        name: Overenie zostavy a nástroj na nasadenie
+        env:
+          SUCET: ${{ needs.zostav.outputs.sucet }}
+        run: |
+          node scripts/kontrola-pravidiel.mjs .
+          cd zostava
+          echo "$SUCET  SUCTY" | sha256sum --check --strict
+          sha256sum --check --strict --quiet SUCTY
+          [ "$(find . -type f ! -name SUCTY | wc -l)" = "$(wc -l < SUCTY)" ]
+          cd ..
+          corepack enable
+          pnpm install --frozen-lockfile --filter @poznamkovnik/nasadenie
+
+      - if: steps.kluc.outputs.ma == 'true' && env.CO == 'skuska'
+        name: Skúšobný program jurisdikcie EÚ
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy "$PWD/zostava/skuska/index.js" --no-bundle --no-autoconfig --config "$PWD/server/skuska/wrangler.jsonc" | tee "$RUNNER_TEMP/vypis"
+          adresa="$(grep -oE 'https://poznamkovnik-skuska\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/vypis" | head -n 1)"
+          echo "### Otvorte ${adresa:-adresu z výpisu} a počkajte pol minúty" >> "$GITHUB_STEP_SUMMARY"
+
+      - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
+        name: 1. Skúšobný server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy "$PWD/zostava/sync-skuska/index.js" --no-bundle --no-autoconfig --config "$PWD/server/wrangler.skuska.jsonc"
+      - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
+        name: Overenie skúšobného servera
+        run: node scripts/nasadenie.mjs over "$(jq -r .syncSkuska adresy.json)" "$(jq -r .web adresy.json)"
+
+      - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
+        name: 2. Server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy "$PWD/zostava/sync/index.js" --no-bundle --no-autoconfig --config "$PWD/server/wrangler.jsonc"
+      - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
+        name: Overenie servera
+        run: node scripts/nasadenie.mjs over "$(jq -r .sync adresy.json)" "$(jq -r .web adresy.json)"
+
+      - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
+        name: 3. Webová aplikácia
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy --assets "$PWD/zostava/web" --no-autoconfig --config "$PWD/server/web/wrangler.jsonc"
+      - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie' && needs.rozhodni.outputs.stranka == 'ano'
+        name: 4. Stránka s odkazmi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy --assets "$PWD/zostava/stranka" --no-autoconfig --config "$PWD/server/stranka/wrangler.jsonc"
+      - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
+        name: Overenie webu
+        env:
+          STRANKA: ${{ needs.rozhodni.outputs.stranka }}
+        run: |
+          node scripts/nasadenie.mjs over-web "$(jq -r .web adresy.json)" zostava/web
+          if [ "$STRANKA" = ano ]; then node scripts/nasadenie.mjs over-web "$(jq -r .stranka adresy.json)" zostava/stranka; fi
+          echo "### Hotovo: $(jq -r .web adresy.json)" >> "$GITHUB_STEP_SUMMARY"

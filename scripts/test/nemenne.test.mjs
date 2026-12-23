@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// V10: hodnoty, ktorých zmena by ľuďom vymazala miestne dáta (docs/nemenne-hodnoty.md).
+// Dokument aj kód sa porovnávajú s týmto zoznamom; kto mení jedno, musí vedome zmeniť všetky tri.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+const koren = fileURLToPath(new URL('../..', import.meta.url))
+const text = (cesta) => readFileSync(join(koren, cesta), 'utf8')
+const json = (cesta) => JSON.parse(text(cesta))
+const jsonc = (cesta) => JSON.parse(text(cesta).split('\n').filter((r) => !r.startsWith('//')).join('\n'))
+const je = (cesta) => existsSync(join(koren, cesta))
+const zdrojaky = (priecinok) =>
+  readdirSync(join(koren, priecinok)).flatMap((m) => {
+    const c = `${priecinok}/${m}`
+    return statSync(join(koren, c)).isDirectory() ? zdrojaky(c) : /\.(ts|svelte)$/.test(c) ? [c] : []
+  })
+
+const dokument = text('docs/nemenne-hodnoty.md')
+const vDokumente = (...hodnoty) => { for (const h of hodnoty) expect(dokument, h).toContain(h) }
+
+const TAURI = 'src-tauri/tauri.conf.json'
+const MANIFEST_ANDROID = 'src-tauri/gen/android/app/src/main/AndroidManifest.xml'
+const jadro = zdrojaky('packages/jadro/src').map(text).join('\n')
+const OBCHODY = ['dokumenty', 'snimky', 'zmeny', 'odlozene', 'priestory', 'clenstvo', 'prilohy', 'miestne', 'kluce']
+const maUlozisko = /['"]poznamkovnik-jadro['"]/.test(jadro)
+
+// Kým niektorá časť ešte nie je v kóde, test sa nesmie tváriť ako hotový.
+const uplny = je(TAURI) && je(MANIFEST_ANDROID) && maUlozisko
+describe(`nemenné hodnoty`, () => {
+  it(`V10 ${uplny ? '' : '(server) '}adresy, Workery, web, úložisko a Android sa zhodujú s dokumentom`, () => {
+    // Adresy: každá patrí svojmu Workeru a všetky majú rovnaký koniec.
+    const { stranka, web, sync, syncSkuska } = json('adresy.json')
+    const workery = {
+      [web]: 'server/web/wrangler.jsonc', [sync]: 'server/wrangler.jsonc',
+      [syncSkuska]: 'server/wrangler.skuska.jsonc', [stranka]: 'server/stranka/wrangler.jsonc',
+    }
+    const konce = new Set()
+    for (const [adresa, konfiguracia] of Object.entries(workery)) {
+      const u = new URL(adresa)
+      expect(u.origin).toBe(adresa)
+      expect(u.protocol).toBe('https:')
+      const [meno, ...koniec] = u.hostname.split('.')
+      expect(meno).toBe(jsonc(konfiguracia).name)
+      konce.add(koniec.join('.'))
+      vDokumente(`https://${meno}.<podadresa>.workers.dev`)
+    }
+    expect(konce.size).toBe(1)
+    vDokumente('`/s/`, `/k/`, `/p/`, `/o/`')
+    expect(text('packages/protokol/src/konstanty.ts')).toContain("CESTY = { priestor: '/s/', schranka: '/k/', priloha: '/p/', odkazy: '/o/' }")
+
+    // Server: triedy, mená objektov, žiadna väzba s menom prepínača príloh.
+    for (const c of ['server/wrangler.jsonc', 'server/wrangler.skuska.jsonc']) {
+      const w = jsonc(c)
+      expect(w.durable_objects.bindings.map((b) => b.class_name)).toEqual(['Priestor', 'Schranka'])
+      expect(w.r2_buckets?.map((b) => b.binding) ?? []).not.toContain('PRILOHY')
+    }
+    vDokumente('triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`', '`z:<id>`')
+    expect(text('server/src/prostredie.ts')).toContain("objektSchranky(env, 'brana')")
+    expect(text('server/src/prostredie.ts')).toContain("objektSchranky(env, 'odkazy')")
+    expect(text('server/src/index.ts')).toContain("POVOD_OBALU = 'https://tauri.localhost'")
+    vDokumente('`https://tauri.localhost`')
+
+    // Webová aplikácia.
+    expect(json('app/public/manifest.webmanifest')).toMatchObject({ id: '/', start_url: '/', scope: '/' })
+    vDokumente('`id` = `/`, `start_url` = `/`, `scope` = `/`', '`/sw.js`')
+    vDokumente('`prevezmi`, `vrat`, `stav`', '`poznamkovnik-pokoj`', '`poznamkovnik-okno`', '`uloziste-citatel-min`')
+    for (const s of ["'prevezmi'", "'vrat'", "'stav'", 'doplnit', "'aktivna'", "'predosla'", "'pouzi'"]) expect(text('app/zostavenie/sw.js'), s).toContain(s)
+    expect(text('packages/jadro/src/ulozisko/databaza.ts')).toContain("CITATEL_MIN = 'uloziste-citatel-min'")
+    expect(text('app/src/platforma/web-verzia.ts')).toMatch(/\.register\('\/sw\.js', \{ scope: '\/'/)
+
+    // Miestne úložisko.
+    vDokumente('**`poznamkovnik`**', '`poznamkovnik-jadro`', ...OBCHODY.map((o) => `\`${o}\``))
+    if (maUlozisko) {
+      expect(jadro).toMatch(/['"]poznamkovnik['"]/)
+      for (const o of OBCHODY) expect(jadro, o).toMatch(new RegExp(`['"\\s{,]${o}['"]?\\b`))
+    }
+
+    // Obal pre Android (a neskôr Windows).
+    vDokumente('**`app.poznamkovnik`**', '`allowBackup="false"`')
+    if (je(TAURI)) {
+      const t = json(TAURI)
+      expect(t).toMatchObject({ identifier: 'app.poznamkovnik', productName: 'Poznámkovník' })
+      for (const okno of t.app.windows) expect(okno.useHttpsScheme).toBe(true)
+      expect(text(TAURI)).not.toContain('androidTauriProtocolHostname')
+    }
+    if (je(MANIFEST_ANDROID)) {
+      expect(text(MANIFEST_ANDROID)).toContain('android:allowBackup="false"')
+      expect(text(MANIFEST_ANDROID)).toContain('android:dataExtractionRules=')
+    }
+  })
+
+  it('verzia je vo všetkých balíkoch rovnaká', () => {
+    const verzie = ['package.json', 'app/package.json', 'server/package.json', 'packages/jadro/package.json', 'packages/protokol/package.json'].map((c) => json(c).version)
+    expect(new Set(verzie).size).toBe(1)
+  })
+})

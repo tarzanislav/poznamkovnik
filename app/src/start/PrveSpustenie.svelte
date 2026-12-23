@@ -1,0 +1,201 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Jediná obrazovka pred písaním. Nič nevyžaduje, len povie to dôležité. -->
+<script lang="ts">
+  import type { Jadro, Zaciatok } from '@poznamkovnik/jadro'
+  import { oznamChybu } from '../lib/toasty.svelte'
+  import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
+  import Kroky from '../moduly/nastavenia/Kroky.svelte'
+  import { nadpisKroku } from '../lib/zameraj'
+  import { platforma } from '../platforma'
+  import Ikona from '../prvky/Ikona.svelte'
+  import Logo from '../prvky/Logo.svelte'
+  import Menu from '../prvky/Menu.svelte'
+  import { type Jazyk, JAZYKY, MENA_JAZYKOV } from '../texty/jazyky'
+
+  // Tí, čo začínajú odznova, túto časť nikdy nepotrebujú; ostatným sa načíta, kým čítajú úvod.
+  const modulPripojenia = import('./Pripojenie.svelte')
+  modulPripojenia.catch(() => {})
+
+  let { zaciatok, hotovo }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void } = $props()
+
+  /** Na iPhone má aplikácia na ploche iné úložisko než Safari, preto treba začať až v nej. */
+  let ukazat = $state<'uvod' | 'plocha' | 'pripojenie'>(platforma.instalacia() === 'navod_iphone' ? 'plocha' : 'uvod')
+  let bezi = $state(false)
+  let chyba = $state(false)
+  /** Na pomalej sieti sa po ťuknutí ešte dlho sťahuje; človek má vedieť, že sa niečo deje a že je to len raz. */
+  let dlho = $state(false)
+
+  async function zmenJazyk(jazyk: Jazyk) {
+    if (!(await nastavVzhlad({ jazyk }))) oznamChybu()
+  }
+
+  async function zacni() {
+    bezi = true
+    chyba = false
+    const casovac = setTimeout(() => (dlho = true), 3000)
+    try {
+      hotovo(await zaciatok.novyUcet())
+    } catch {
+      chyba = true
+      bezi = false
+    } finally {
+      clearTimeout(casovac)
+      dlho = false
+    }
+  }
+</script>
+
+<main>
+  <div class="harok">
+    <div class="hlava">
+      {#if ukazat === 'pripojenie'}
+        <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (ukazat = 'uvod')}><Ikona meno="dozadu" /></button>
+      {:else}
+        <Logo velkost={40} />
+      {/if}
+      {#if ukazat === 'pripojenie'}<h1 class="meno mensie">{txt().pripojenie.nadpis}</h1>{:else}<span class="meno">{txt().aplikacia}</span>{/if}
+      <span class="jazyky">
+        <Menu
+          popis={txt().nastavenia.jazyk}
+          ikona="jazyk"
+          text={ukazat === 'pripojenie' ? undefined : MENA_JAZYKOV[vzhlad.teraz.jazyk]}
+          polozky={JAZYKY.map((j) => ({ text: MENA_JAZYKOV[j], lang: j, zaskrtnute: vzhlad.teraz.jazyk === j, akcia: () => void zmenJazyk(j) }))}
+        />
+      </span>
+    </div>
+
+    <div class="obsah" class:vyssie={ukazat === 'pripojenie'}>
+      {#if ukazat === 'plocha'}
+        <h1>{txt().start.iphoneNadpis}</h1>
+        <p>{txt().start.iphoneText}</p>
+        <Kroky kroky={txt().nastavenia.naPlochuIphone} />
+        <button class="tl tiche" onclick={() => (ukazat = 'uvod')}>{txt().start.pokracovatTu}</button>
+      {:else if ukazat === 'pripojenie'}
+        {#await modulPripojenia}
+          <p class="tlmene" aria-live="polite">{txt().spolocne.nacitavaSa}…</p>
+        {:then { default: Pripojenie }}
+          <Pripojenie zaciatok={() => zaciatok} hotovo={(j) => j && hotovo(j)} />
+        {:catch}
+          <p role="alert" class="chyba">{txt().pripojenie.netrebaSiet}</p>
+        {/await}
+      {:else}
+        <h1 use:nadpisKroku>{txt().start.nadpis}</h1>
+        <p>{txt().start.text}</p>
+        <p>{txt().start.kod}</p>
+        {#if chyba}<p role="alert" class="chyba">{txt().start.chyba}</p>{/if}
+        <p class="stahuje" role="status">{dlho ? txt().start.stahujeSa : ''}</p>
+        <div class="tlacidla">
+          <button class="tl hlavne velke" disabled={bezi} onclick={zacni}>{bezi ? txt().start.pripravujeSa : txt().start.zacat}</button>
+          <button class="tl tiche" disabled={bezi} onclick={() => (ukazat = 'pripojenie')}>{txt().start.uzMam}</button>
+        </div>
+      {/if}
+    </div>
+  </div>
+</main>
+
+<style>
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: var(--vyska, 100dvh);
+    justify-items: center;
+    overflow-y: auto;
+  }
+  .harok {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    /* Na stred cez okraje: vyšší obsah než obrazovka sa potom začína hore a dá sa k nemu posunúť. */
+    margin: auto 0;
+    padding: calc(var(--hore) + 20px) 0 calc(var(--dole) + 24px);
+    border-radius: 0;
+  }
+  .hlava {
+    display: flex;
+    flex-wrap: wrap;
+    padding-left: var(--m-5);
+    align-items: center;
+    min-height: 48px;
+  }
+  .hlava > :global(.tl-ikona:first-child) {
+    margin-left: -12px;
+  }
+  .meno {
+    flex: 1 1 auto;
+    padding-left: var(--m-3);
+    font-size: min(var(--p-4), 7vw);
+    font-weight: 640;
+    letter-spacing: -0.01em;
+  }
+  .jazyky {
+    padding-right: var(--m-2);
+  }
+  .obsah {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--m-4);
+    padding: clamp(28px, 9vh, 88px) var(--m-5) 0 var(--m-5);
+  }
+  .meno.mensie {
+    flex-basis: 0;
+    font-size: min(var(--p-3), 6vw);
+  }
+  .obsah.vyssie {
+    padding-top: var(--m-5);
+  }
+  .obsah h1 {
+    font-size: min(2.7rem, max(9.5vw, 1.25rem));
+  }
+  p {
+    max-width: 46ch;
+    color: var(--text-2);
+    font-size: 1.125rem;
+  }
+  .stahuje:empty {
+    display: none;
+  }
+  .stahuje {
+    padding: 12px 14px;
+    border-radius: var(--r-ovladac);
+    background: var(--pero-jemne);
+    color: var(--text);
+  }
+  .chyba {
+    color: var(--chyba);
+  }
+  .tlacidla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: auto;
+    padding-top: var(--m-4);
+  }
+  .velke {
+    min-height: 58px;
+    font-size: 1.2rem;
+  }
+  @media (min-width: 700px) {
+    main {
+      padding: 40px 0;
+    }
+    .harok {
+      width: 600px;
+      min-height: 600px;
+      padding: 32px 0 40px;
+      border-radius: var(--r-harok);
+      box-shadow: var(--tien-2);
+    }
+    .hlava {
+      padding: 0 40px 0 48px;
+    }
+    .obsah {
+      padding: 48px 48px 0;
+    }
+    .tlacidla {
+      grid-template-columns: auto auto;
+      justify-content: start;
+    }
+  }
+</style>

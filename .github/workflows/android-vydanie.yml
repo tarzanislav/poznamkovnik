@@ -1,0 +1,172 @@
+name: Android (ostré vydanie)
+
+# Podpísaná APK pre ľudí a verzia.json, oboje naraz v jednom vydaní (docs/prevadzka/android-bez-google-play.md §7).
+#  - rozhodni: bez tajomstiev; ak chýba odtlačok kľúča, prostredie alebo vyššia verzia, zrozumiteľne sa to preskočí
+#  - zostav:   bez tajomstiev; typy, testy a nepodpísaná APK s kontrolným súčtom
+#  - vydaj:    čaká na schválenie vlastníkom; nespúšťa kód aplikácie ani neinštaluje závislosti
+# Úloha „vydaj“ je jediná v repozitári s právom na zápis. Jej presný text stráži scripts/kontrola-pravidiel.mjs.
+# Podpisový kľúč má vlastné prostredie release-android, aby sa k nemu schválením webu nedostal nikto.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-vydanie
+  cancel-in-progress: false
+
+env:
+  RUST: 1.97.0
+  TAURI_CLI: 2.13.1
+
+jobs:
+  rozhodni:
+    name: Je čo vydať
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      co: ${{ steps.rozhodni.outputs.co }}
+      odtlacok: ${{ steps.rozhodni.outputs.odtlacok }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: rozhodni
+        run: node scripts/vydanie-android.mjs rozhodni
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  zostav:
+    name: Zostava bez tajomstiev
+    needs: rozhodni
+    if: needs.rozhodni.outputs.co == 'vydanie'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.0
+    outputs:
+      sucet: ${{ steps.apk.outputs.sucet }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Pravidlá, typy, testy a webová časť
+        env:
+          VZORKA_PRESNE: ano
+        run: |
+          node scripts/kontrola-pravidiel.mjs .
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run typy
+          pnpm run test
+          pnpm run build
+      - name: Nástroje (Rust, Android, Tauri)
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --target aarch64-linux-android,armv7-linux-androideabi
+          npm install --prefix "$RUNNER_TEMP/tauri" --no-audit --no-fund --ignore-scripts "@tauri-apps/cli@$TAURI_CLI"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' > /dev/null
+          {
+            echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME"
+            echo "JAVA_HOME=$JAVA_HOME_21_X64"
+          } >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/tauri/node_modules/.bin" >> "$GITHUB_PATH"
+      - id: apk
+        name: Nepodpísaná APK
+        working-directory: src-tauri
+        env:
+          POZNAMKOVNIK_OSTRA: '1'
+        run: |
+          mkdir -p gen/android/app/src/main/assets
+          node nastroje/nastavenie.mjs > "$RUNNER_TEMP/nastavenie.json"
+          bash nastroje/zostav.sh --ci --apk --target aarch64 --target armv7 --config "$RUNNER_TEMP/nastavenie.json" -- --locked
+          apk="$(find gen/android/app/build/outputs/apk -name '*unsigned.apk')"
+          [ -f "$apk" ] || { echo "::error::Čakala sa jedna nepodpísaná APK: $apk"; exit 1; }
+          cp "$apk" "$RUNNER_TEMP/nepodpisana.apk"
+          echo "sucet=$(sha256sum "$apk" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nepodpisana
+          path: ${{ runner.temp }}/nepodpisana.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  vydaj:
+    name: Podpis a vydanie po schválení
+    needs: [rozhodni, zostav]
+    if: needs.rozhodni.outputs.co == 'vydanie' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release-android
+    permissions:
+      contents: write
+    steps:
+      - id: kluc
+        name: Je v prostredí kľúč?
+        env:
+          MA_KLUC: ${{ secrets.ANDROID_KLUC_BASE64 != '' && secrets.ANDROID_KLUC_HESLO != '' }}
+        run: |
+          echo "ma=$MA_KLUC" >> "$GITHUB_OUTPUT"
+          if [ "$MA_KLUC" != true ]; then
+            echo '::warning::V prostredí release-android chýba ANDROID_KLUC_BASE64 alebo ANDROID_KLUC_HESLO. Nič sa nevydalo. Postup: docs/prevadzka/android-kluc.md'
+          fi
+      - if: steps.kluc.outputs.ma == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.kluc.outputs.ma == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - if: steps.kluc.outputs.ma == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nepodpisana
+          path: vydanie
+      - if: steps.kluc.outputs.ma == 'true'
+        name: Overenie zostavy, čakanie na web a server
+        env:
+          SUCET: ${{ needs.zostav.outputs.sucet }}
+        run: |
+          node scripts/kontrola-pravidiel.mjs .
+          echo "$SUCET  vydanie/nepodpisana.apk" | sha256sum --check --strict
+          node scripts/vydanie-android.mjs pockaj-na-web
+      - if: steps.kluc.outputs.ma == 'true'
+        name: Podpis
+        env:
+          KLUC: ${{ secrets.ANDROID_KLUC_BASE64 }}
+          HESLO: ${{ secrets.ANDROID_KLUC_HESLO }}
+        run: |
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/kluc.p12"' EXIT
+          printf %s "$KLUC" | base64 --decode > "$RUNNER_TEMP/kluc.p12"
+          unset KLUC
+          nastroje="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$nastroje/zipalign" -P 16 4 vydanie/nepodpisana.apk vydanie/Poznamkovnik-Android.apk
+          "$nastroje/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/kluc.p12" --ks-type PKCS12 --ks-pass env:HESLO vydanie/Poznamkovnik-Android.apk
+          echo "NASTROJE=$nastroje" >> "$GITHUB_ENV"
+      - if: steps.kluc.outputs.ma == 'true'
+        name: Kontrola podpísanej APK
+        env:
+          ODTLACOK: ${{ needs.rozhodni.outputs.odtlacok }}
+        run: python3 src-tauri/nastroje/skontroluj_apk.py "$NASTROJE" vydanie/Poznamkovnik-Android.apk app.poznamkovnik "$(jq -r .version package.json)" "$ODTLACOK"
+      - if: steps.kluc.outputs.ma == 'true'
+        name: Jedno vydanie s oboma súbormi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/vydanie-android.mjs zverejni vydanie/Poznamkovnik-Android.apk

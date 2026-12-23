@@ -1,0 +1,390 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Základ: písmo, tlačidlá, polia, hárok s okrajom. Štýly jednotlivých častí sú v ich komponentoch. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: calc(100% * var(--zvacsenie, 1) * var(--pismo-zariadenia, 1));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+  background: var(--stol);
+}
+
+body {
+  /* pole na ploche; na papieri a v okne je tónované */
+  --pole: var(--pole-stol);
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--stol);
+  color: var(--text);
+  font: 400 var(--p-3) / 1.5 var(--pismo);
+  /* Slovo dlhšie než celý riadok sa zlomí, inak by pri veľkom písme bolo treba posúvať do strany. */
+  overflow-wrap: break-word;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+#app {
+  height: 100%;
+  /* ozdobné tvary v pozadí (z-index -1) ostanú nad plochou a pod obsahom */
+  isolation: isolate;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  /* Pri veľkom písme nadpis nerastie nad šírku telefónu, inak by sa lámal uprostred slova. */
+  font-size: min(var(--p-6), max(11.5vw, 1.25rem));
+  font-weight: 640;
+  line-height: 1.25;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+h2 {
+  font-size: min(var(--p-4), 10.4vw);
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -0.008em;
+  overflow-wrap: break-word;
+}
+
+h3 {
+  font-size: var(--p-3);
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--pero);
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pero);
+  outline-offset: 2px;
+}
+
+/* Nadpis, na ktorý sa fokus len presunul, nie je ovládací prvok. */
+[data-zamerane]:focus-visible {
+  outline: none;
+}
+
+::selection {
+  background: var(--zvyraznene);
+  color: var(--text);
+}
+
+mark {
+  background: var(--zvyraznene);
+  color: var(--text);
+  border-radius: 2px;
+}
+
+.cisla {
+  font-variant-numeric: tabular-nums;
+}
+
+b,
+strong {
+  font-weight: 620;
+}
+
+.tlmene {
+  color: var(--text-3);
+}
+
+.male {
+  font-size: var(--p-2);
+  line-height: 1.45;
+}
+
+/* Neviditeľný koniec vykreslenej časti dlhého zoznamu (lib/postupne.svelte.ts). */
+.este {
+  height: 1px;
+}
+
+.len-citacka {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ─────────── tlačidlá ─────────── */
+.tl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--m-2);
+  min-height: var(--dotyk);
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--r-ovladac);
+  background: var(--pero-jemne);
+  color: var(--pero);
+  font-weight: 590;
+  font-size: var(--p-3);
+  line-height: 1.2;
+  max-width: 100%;
+  text-align: center;
+  text-decoration: none;
+  /* Nie `anywhere`: to by dovolilo stlačiť tlačidlo vedľa iného až na jedno písmeno. Takto prejde pod neho a zlomí sa len slovo, ktoré sa nezmestí ani samo. */
+  overflow-wrap: break-word;
+  transition: background-color var(--rychlo);
+}
+
+.tl:active:not(:disabled) {
+  background: var(--stlacene);
+}
+
+.tl:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tl.hlavne {
+  background: var(--pero);
+  color: var(--na-pere);
+}
+
+.tl.hlavne:active:not(:disabled) {
+  background: var(--pero-silne);
+}
+
+.tl.tiche {
+  background: transparent;
+}
+
+.tl.nebezpecne {
+  background: var(--chyba-jemne);
+  color: var(--chyba);
+}
+
+.tl.siroke {
+  width: 100%;
+}
+
+.tl-ikona {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--dotyk);
+  height: var(--dotyk);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-ovladac);
+  background: transparent;
+  color: var(--text-2);
+  transition: background-color var(--rychlo);
+}
+
+.tl-ikona:active:not(:disabled) {
+  background: var(--stlacene);
+}
+
+.tl-ikona:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .tl:hover:not(:disabled):not(.hlavne) {
+    background: var(--stlacene);
+  }
+  .tl.hlavne:hover:not(:disabled) {
+    background: var(--pero-silne);
+  }
+  .tl-ikona:hover:not(:disabled) {
+    background: var(--stlacene);
+    color: var(--text);
+  }
+}
+
+/* ─────────── polia ─────────── */
+.pole {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--r-ovladac);
+  background: var(--pole);
+  color: var(--text);
+  /* Obrys poľa so silou 3 : 1; samotná plocha poľa je pre slabší zrak príliš bledá. */
+  box-shadow: inset 0 0 0 1px var(--obrys);
+  font-size: var(--p-3); /* aspoň 16 px, inak iPhone pri písaní priblíži stránku */
+}
+
+.pole::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+
+.pole[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--chyba);
+}
+
+.pole:focus {
+  outline: 2px solid var(--pero);
+  outline-offset: 0;
+}
+
+.popis-pola {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 590;
+}
+
+/* ─────────── hárok: súvislá plocha s riadkami ─────────── */
+dialog,
+.harok {
+  --pole: var(--papier-2);
+}
+
+.harok {
+  position: relative;
+  border-radius: var(--r-harok);
+  background: var(--papier);
+}
+
+/* riadok na hárku: vľavo ikona alebo stav, vpravo obsah */
+.riadok {
+  font-size: min(var(--p-3), 9.6vw);
+  display: grid;
+  grid-template-columns: var(--okraj) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.riadok > :first-child {
+  justify-self: start;
+  margin-left: var(--vnutro);
+}
+
+.riadok > .obsah {
+  display: flex;
+  overflow-wrap: break-word;
+  align-items: center;
+  gap: var(--m-3);
+  min-width: 0;
+  min-height: 60px;
+  padding: var(--m-3) var(--m-4) var(--m-3) 0;
+  border-bottom: 1px solid var(--linka);
+}
+
+li:last-child > .riadok > .obsah,
+li.riadok:last-child > .obsah {
+  border-bottom-color: transparent;
+}
+
+button.riadok {
+  transition: background-color var(--rychlo);
+}
+
+button.riadok:active {
+  background: var(--papier-2);
+}
+
+@media (hover: hover) {
+  button.riadok:hover {
+    background: var(--papier-2);
+  }
+}
+
+@media print {
+  .netlacit {
+    display: none !important;
+  }
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+    color: #000;
+  }
+}
+
+/* ─────────── obyčajná stránka so sekciami (Rodina, Nastavenia) ─────────── */
+.stranka {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  /* Inak by sa nadpis na dva riadky pri dlhom obsahu stlačil na svoju najmenšiu výšku. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: var(--m-5);
+  min-width: 0;
+  min-height: 0;
+  padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(16px + var(--vpravo)) max(var(--m-6), var(--pod-oznamom, 0px)) calc(16px + var(--vlavo));
+  overflow-y: auto;
+}
+
+.stranka > header {
+  display: flex;
+  align-items: center;
+  min-height: var(--dotyk);
+  margin-bottom: calc(-1 * var(--m-2));
+}
+
+.stranka > section > h2 {
+  margin-bottom: 10px;
+}
+
+@media (min-width: 900px) {
+  .stranka {
+    padding: 18px 28px max(var(--m-7), var(--pod-oznamom, 0px)) 8px;
+  }
+  .stranka > * {
+    width: 100%;
+    max-width: 640px;
+  }
+}

@@ -1,0 +1,81 @@
+# Skúška Poznámkovníka na vašich zariadeniach
+
+Asi pol hodiny. Robí sa až vtedy, keď pomocník pošle **adresu aplikácie**. Netreba nič poznať ani nastavovať, len postupovať po krokoch a pri každom si odškrtnúť, či to dopadlo tak, ako je napísané.
+
+**Čo si pripravte**
+
+- počítač s prehliadačom (Chrome alebo Edge),
+- svoj telefón,
+- na časť 4 ešte jeden telefón, najlepšie niekoho z rodiny, kto sedí pri vás.
+
+**Tri veci dopredu**
+
+1. Píšte len vymyslené poznámky. Po skúške sa všetko zmaže.
+2. Keď niečo nevyjde, nič neopravujte. Odfoťte obrazovku, zapíšte si číslo kroku a choďte ďalej.
+3. Fotku obrazovky so **záchranným kódom** ani so štvorcovým kódom na pripojenie nikomu neposielajte.
+
+## 1. Začiatok na počítači (5 minút)
+
+| # | Čo urobiť | Čo má byť vidieť | ✓ |
+| --- | --- | --- | --- |
+| 1 | Otvorte adresu aplikácie. | Nadpis „Tvoje poznámky sú len tvoje“. | |
+| 2 | Kliknite na **Začať písať**. | Prázdne poznámky. Nikto nepýta meno, e-mail ani heslo. | |
+| 3 | Kliknite na **Zapísať**, napíšte dva riadky, napríklad `Zalievanie` a pod to `fikus raz za týždeň`. Potom **Uložiť ako poznámku**. | Poznámka „Zalievanie“ v zozname. | |
+| 4 | Počkajte asi pol minúty a pozrite sa vľavo dole. | „Všetko odoslané“. | |
+| 5 | Zavrite celý prehliadač a otvorte adresu znova. | Poznámka tam stále je. | |
+
+## 2. Telefón ako vaše druhé zariadenie (7 minút)
+
+**Ak máte iPhone:** otvorte adresu v Safari a najprv si aplikáciu pridajte na plochu (Zdieľať → Pridať na plochu). Potom ju otvorte z plochy. V prehliadači by sa poznámky uložili inam.
+
+| # | Čo urobiť | Čo má byť vidieť | ✓ |
+| --- | --- | --- | --- |
+| 6 | V telefóne otvorte adresu, ťuknite na **Už Poznámkovník používam**, potom na **Moje** a na **Nasnímať kód**. Povoľte fotoaparát. | Obraz z fotoaparátu. | |
+| 7 | Na počítači otvorte **Rodina** a kliknite na **Pridať moje zariadenie**. | Štvorcový kód a odpočet od 5 minút. | |
+| 8 | Namierte telefón na kód. | Na telefóne šesť čísel. | |
+| 9 | Na počítači schválne napíšte **zlé** čísla a dajte **Pokračovať**. | „Čísla nesedia“ a dá sa to skúsiť znova. | |
+| 10 | Teraz napíšte správne čísla z telefónu. Počítač potom ukáže svojich šesť čísel; tie napíšte do telefónu a ťuknite na **Pripojiť**. | Na oboch „Pripojené“ a v telefóne poznámka „Zalievanie“. | |
+| 11 | V telefóne poznámku otvorte a dopíšte do nej slovo. Ťuknite na šípku späť. | Do niekoľkých sekúnd je to slovo aj na počítači. | |
+
+Ak fotoaparát nejde, dá sa to naopak: na telefóne dajte **Ukázať kód** a na inom telefóne ho nasnímajte.
+
+## 3. Nákup bez internetu (5 minút)
+
+| # | Čo urobiť | Čo má byť vidieť | ✓ |
+| --- | --- | --- | --- |
+| 12 | Na počítači otvorte **Nákupy** a napíšte `mlieko 2 l, chlieb, 6 vajec`, potom Enter. | Tri veci roztriedené podľa oddelení, o chvíľu aj v telefóne. | |
+| 13 | V telefóne zapnite **režim Lietadlo**. Odškrtnite chlieb a pridajte `maslo`. | Ide to aj bez internetu. | |
+| 14 | Kým je telefón v režime Lietadlo, na počítači odškrtnite mlieko a pridajte `soľ`. | V telefóne sa zatiaľ nič nezmení. | |
+| 15 | Telefón úplne zavrite (vyhoďte ho aj zo zoznamu spustených aplikácií), otvorte znova a vypnite režim Lietadlo. | Do minúty majú počítač aj telefón **rovnaký zoznam**: chlieb a mlieko kúpené, maslo a soľ pridané, nič dvakrát. | |
+
+Toto je najdôležitejšia časť skúšky. Ak sa zoznamy líšia aj po dvoch minútach, odfoťte obe obrazovky.
+
+## 4. Rodina (8 minút)
+
+| # | Čo urobiť | Čo má byť vidieť | ✓ |
+| --- | --- | --- | --- |
+| 16 | Na počítači **Rodina** → **Založiť rodinu**. Napíšte, ako vás majú volať (stačí prezývka), a názov rodiny. | Rodina s jedným členom. | |
+| 17 | Druhý človek na svojom telefóne otvorí adresu, zvolí **Už Poznámkovník používam** → **Pridávam sa k rodine**, napíše prezývku a vyberie **Dieťa** (aj keď je dospelý, je to len skúška). Potom **Nasnímať kód**. | Obraz z fotoaparátu. | |
+| 18 | Vy kliknete na **Pridať člena**, on kód nasníma. Čísla z jeho telefónu napíšete vy na počítači a čísla z počítača napíše on v telefóne. | Obaja vidíte dvoch členov. | |
+| 19 | Napíšte poznámku `Výlet`, otvorte ju a cez tri bodky zvoľte **Ukázať rodine**. | Druhý človek ju má na svojom telefóne. | |
+| 20 | Napíšte poznámku `Prekvapenie`, otvorte ju a cez tri bodky zvoľte **Ukázať len dospelým**. | Druhý človek ju **nevidí**. | |
+| 21 | Obaja naraz odškrtávajte a pridávajte veci v spoločnom nákupe. | Po chvíli máte rovnaký zoznam. | |
+| 22 | **Rodina** → ťuknite na druhého člena → **Odobrať z rodiny**. Potom pridajte do spoločného nákupu `torta`. | Druhý človek dostane oznam, že už v rodine nie je, a tortu nevidí. | |
+
+## 5. Záchranný kód a koniec (5 minút)
+
+| # | Čo urobiť | Čo má byť vidieť | ✓ |
+| --- | --- | --- | --- |
+| 23 | Na počítači **Rodina** → **Ukázať kód**. Opíšte si ho na papier a kliknite na **Mám ho odložený**. | 8 skupín po 4 znakoch. | |
+| 24 | Otvorte nové **súkromné (anonymné) okno** prehliadača, v ňom adresu aplikácie → **Už Poznámkovník používam** → **Mám záchranný kód** a kód napíšte malými písmenami. | Vaše poznámky sú späť. | |
+| 25 | V pôvodnom okne **Nastavenia** → **Stiahnuť všetky poznámky**. | Súbor, v ktorom si poznámky prečítate aj bez aplikácie. | |
+| 26 | **Rodina** → **Zrušiť rodinu**. Potom **Nastavenia** → **Zmazať účet**, zaškrtnite potvrdenie a zmažte. | Úvodná obrazovka ako na začiatku. | |
+| 27 | Otvorte aplikáciu v telefóne. | Otázka, či zmazať poznámky aj tu. Zvoľte **Zmazať aj tu**. | |
+
+Papier s kódom môžete zahodiť, po zmazaní účtu neplatí.
+
+## Čo poslať pomocníkovi
+
+- čísla krokov, ktoré nevyšli, a fotku obrazovky (nie z krokov 7, 8, 18 a 23),
+- aký telefón a akú verziu systému máte (Nastavenia telefónu → Informácie),
+- čo vás zdržalo alebo čomu ste nerozumeli, aj keď to nakoniec vyšlo. To je pre aplikáciu rovnako cenné ako chyba.

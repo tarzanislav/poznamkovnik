@@ -76,9 +76,15 @@ export interface Sledovane<T> {
   subscribe(prijemca: (hodnota: T) => void): Zrus;
 }
 
-/** Výsledok zápisu, ktorý sa dá do 10 s vrátiť tlačidlom Späť. */
+/**
+ * Dokedy sa dá posledný krok vrátiť. Oznam s tlačidlom Späť svieti 30 s, ale kým je na ňom prst alebo fokus, čaká
+ * (starší ľudia, čítačka; WCAG 2.2.1 žiada desaťnásobok). Tlačidlo nesmie sľubovať, čo už nejde, preto je tu viac.
+ */
+export const VRATIT_DO_MS = 5 * 60_000
+
+/** Výsledok zápisu, ktorý sa dá do `VRATIT_DO_MS` vrátiť tlačidlom Späť. */
 export interface Vratitelne {
-  /** Vráti zmenu. Po 10 s alebo po druhom zavolaní nerobí nič. */
+  /** Vráti zmenu. Druhé zavolanie nerobí nič, po uplynutí času hodí `neskoro`. */
   vrat(): Promise<void>;
 }
 
@@ -88,9 +94,16 @@ export type KodChyby =
   | 'bez_prava' // rola nemá kľúč alebo právo
   | 'plne' // kvóta priestoru alebo zariadenia
   | 'neplatne' // neplatný vstup
+  | 'neskoro' // čas na vrátenie kroku uplynul
   | 'zrusene'
   | 'offline' // operácia potrebuje server (párovanie, obnova)
   | 'vyprsane'
+  /** Modul alebo operácia ešte nie je v tejto verzii (pripomienky, recepty, rozpočet…). */
+  | 'este_nie_je'
+  /** Úložisko neodpovedá: systém ho bežiacej aplikácii odpojil (iPhone, WebKit 277615). Pomôže nové načítanie. */
+  | 'ulozisko_odpojene'
+  /** Úložisko v zariadení vie čítať až novšia verzia aplikácie; nič sa nezmazalo. */
+  | 'novsie_ulozisko'
   | 'ine';
 
 export interface ChybaJadra extends Error {
@@ -209,7 +222,7 @@ export type ZdrojPoznamky = 'rucne' | 'hlas' | 'fotka' | 'schranka' | 'zdielanie
 /** Hlavička poznámky. Telo sa otvára zvlášť (`Poznamky.otvor`). */
 export interface Poznamka extends Zaznam {
   readonly nazov: string;
-  /** Prvých asi 200 znakov tela ako čistý text; odvodené, na zoznamy. */
+  /** Prvých asi 200 znakov tela, bloky oddelené `\n`, so značkami ako v `Poznamky.text`; odvodené, na zoznamy. */
   readonly uryvok: string;
   readonly zosit?: Id;
   readonly stitky: readonly Id[];
@@ -231,9 +244,10 @@ export interface NovaPoznamka {
 }
 
 /**
- * Otvorené telo poznámky. `dokument` a `kontajner` sú objekty Loro pre väzbu editora
- * (loro-prosemirror); zámerne `unknown`, aby rozhranie nezáviselo od verzie Loro.
- * Pracuje s nimi len modul M2.
+ * Otvorené telo poznámky. `dokument` (LoroDoc) a `kontajner` (LoroMap `telo`) sú objekty Loro
+ * pre väzbu editora (loro-prosemirror); zámerne `unknown`, aby rozhranie nezáviselo od verzie
+ * Loro. Pracuje s nimi len modul M2. Tvar tela určuje 0001 §5 M2. Telo vždy existuje už pri
+ * otvorení, editor ho nikdy nezakladá. Zápisy jadra majú pôvod (origin), ktorý sa začína `jadro:`.
  */
 export interface OtvorenaPoznamka {
   readonly id: Id;
@@ -262,7 +276,10 @@ export interface Poznamky {
   otvor(id: Id): Promise<OtvorenaPoznamka>;
   /** Doplní text do existujúcej poznámky (M4). */
   dopln(id: Id, text: string, kam: KamDoplnit): Promise<Vratitelne>;
-  /** Celý text poznámky bez formátovania (zdieľanie, export). */
+  /**
+   * Celý text poznámky (zdieľanie, export): riadok na blok, `- ` bod, `1. ` číslo,
+   * `- [ ] ` a `- [x] ` úloha, `# ` a `## ` nadpis. Bez tučného a kurzívy.
+   */
   text(id: Id): Promise<string>;
   /** Kópia do iného priestoru alebo okruhu a zmazanie pôvodnej (0001 §3 bod 5). Vráti nové Id. */
   presun(id: Id, ciel: CielPresunu): Promise<Id>;
@@ -344,6 +361,11 @@ export interface Zoznamy {
   pridajPolozky(zoznam: Id, polozky: readonly NovaPolozka[], zdroj?: string): Promise<Vratitelne>;
   upravPolozku(zoznam: Id, polozka: Id, zmena: ZmenaPolozky): Promise<void>;
   odskrtni(zoznam: Id, polozka: Id, odskrtnute: boolean): Promise<void>;
+  /**
+   * Človek so zoznamom práve chodí po obchode. Kým sa naň nikto iný nepozerá, odškrtnutia sa zbierajú do
+   * spoločných dávok. Vrátená funkcia režim ukončí a všetko odošle.
+   */
+  vObchode(zoznam: Id): Zrus;
   /** `beriem = false` zruší. */
   beriem(zoznam: Id, polozka: Id, beriem: boolean): Promise<void>;
   /** Presunie položku pred `pred`; bez `pred` na koniec. */
@@ -674,13 +696,14 @@ export interface Vlastnik {
 export interface Prilohy {
   /**
    * Uloží už spracovaný obrázok (zmenšenie a prevod robí M3) a jeho malý náhľad.
-   * Odmietne súbor nad 1 MB kódom `plne`. Ak server prílohy neprijíma
-   * (`StavSynchronizacie.prilohyNaServeri = false`) alebo je kvóta plná, originál ostane
-   * len v tomto zariadení a ostatné zariadenia ukážu náhľad; modul to má používateľovi povedať.
+   * Odmietne súbor nad 1 MB kódom `plne`.
+   * PRVÁ VERZIA (0004 bod 5): originál aj náhľad ostávajú len v tomto zariadení. Ostatné
+   * zariadenia dostanú len záznam (rozmery, zariadenie) a ukážu text „Fotka je uložená len
+   * v zariadení …“; modul to má používateľovi pri fotke jasne povedať.
    */
   uloz(obsah: Blob, nahlad: Blob, vlastnik: Vlastnik, rozmery?: { readonly sirka: number; readonly vyska: number }): Promise<Priloha>;
   info(id: IdPrilohy): Sledovane<Priloha | undefined>;
-  /** Náhľad je vždy v zariadení. */
+  /** `undefined`, ak fotka vznikla na inom zariadení (v prvej verzii sa náhľad neprenáša). */
   nahlad(id: IdPrilohy): Promise<Blob | undefined>;
   /** Stiahne zo servera, ak treba. `undefined`, ak originál nie je tu ani na serveri. */
   obsah(id: IdPrilohy): Promise<Blob | undefined>;
@@ -698,7 +721,11 @@ export interface InfoPriestoru {
   readonly okruhy: readonly Okruh[];
 }
 
-/** Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní. */
+/**
+ * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
+ * PRVÁ VERZIA má `poznamky` a `zoznamy`. Prístup k ostatným modulom vyhodí chybu
+ * s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;
   readonly poznamky: Poznamky;
@@ -734,7 +761,10 @@ export interface Zariadenie {
   readonly pridane: Cas;
   readonly zablokovane?: Cas;
   readonly totoZariadenie: boolean;
-  /** Zo servera; `undefined`, kým nie je spojenie. */
+  /**
+   * Zo servera; `undefined`, kým nie je spojenie. Server čas obnovuje najviac raz za týždeň, zariadenie teda mohlo byť
+   * aktívne aj o týždeň neskôr.
+   */
   readonly naposledyVidene?: Cas;
 }
 
@@ -754,25 +784,25 @@ export type CieZariadenie =
 export type StavParovania =
   | { readonly krok: 'caka_na_druhu_stranu' }
   /**
-   * Potvrdenie je povinné vždy (0003 §5.2).
-   * `popis`: s kým sa páruje (názov zariadenia, meno člena, meno účtu alebo názov rodiny).
-   * `kontrolnyKod` je 6 číslic, ktoré táto strana UKAZUJE druhej (prijímajúca prvých šesť,
-   * odovzdávajúca druhých šesť). `trebaOpisat = true`: používateľ musí opísať 6 číslic
-   * z druhého zariadenia. To platí pre stranu, ktorá kľúče ODOVZDÁVA (varovanie podľa
-   * `odovzdava`), a aj pre PRIJÍMAJÚCU stranu, ak `zluciDoterajsiUcet = true` – bez opísania
-   * sa jej doterajšie dáta nikam neskopírujú. Obe polia môžu platiť naraz.
+   * Potvrdenie je povinné vždy (0003 §5.2) a OBE strany pri ňom opíšu 6 číslic z druhého zariadenia:
+   *   1. prijímajúca ukáže `kontrolnyKod` (prvých šesť) a odovzdávajúca ho opíše;
+   *   2. odovzdávajúca potom v kroku `caka_na_opisanie` ukáže druhých šesť a opíše ich prijímajúca.
+   * `popis`: s kým sa páruje (názov zariadenia, meno člena, meno účtu alebo názov rodiny); je to len
+   * text od druhej strany, totožnosť dokazujú až číslice.
    * Rolu strany určuje obrazovka; ak obe ohlásia rovnakú, párovanie skončí `neplatne`.
    */
   | {
       readonly krok: 'caka_na_potvrdenie';
       readonly popis: string;
+      /** Len prijímajúca strana: číslice, ktoré ukazuje druhej. */
       readonly kontrolnyKod?: string;
-      readonly trebaOpisat: boolean;
       readonly odovzdava?: 'cely_ucet' | 'rodinu' | 'rodinu_aj_dospelych';
       readonly navrhovanaRola?: Rola;
       /** Na tomto zariadení už účet je; jeho poznámky sa pridajú k cieľovému účtu. */
       readonly zluciDoterajsiUcet?: boolean;
     }
+  /** Odovzdávajúca strana kód overila; ukazuje druhých 6 číslic a čaká, kým ich opíše druhá strana. */
+  | { readonly krok: 'caka_na_opisanie'; readonly popis: string; readonly kontrolnyKod: string }
   | { readonly krok: 'prenasa_sa' }
   | { readonly krok: 'hotovo' }
   | { readonly krok: 'zlyhalo'; readonly kod: KodChyby };
@@ -784,10 +814,10 @@ export interface Parovanie {
   readonly plati_do: Cas;
   readonly stav: Sledovane<StavParovania>;
   /**
-   * Potvrdí druhú stranu. Kde `trebaOpisat`, pošle opísaný `kod`; nesprávny kód → `neplatne`,
-   * tretí nesprávny pokus párovanie zruší. Pri vstupe člena hlavný účet určí rolu.
+   * Potvrdí druhú stranu číslicami `kod` opísanými z jej obrazovky; chýbajúci alebo nesprávny kód →
+   * `neplatne`, tretí nesprávny pokus párovanie zruší. Pri vstupe člena hlavný účet určí rolu.
    * `bezZlucenia`: prijímajúca strana s doterajším účtom ho nechce preniesť („začať odznova“);
-   * kód vtedy opisovať nemusí a jej doterajšie dáta ostanú len v úschove ako `stary_ucet`.
+   * jej doterajšie dáta ostanú len v úschove ako `stary_ucet`.
    */
   potvrd(volby?: {
     readonly kod?: string;
@@ -882,12 +912,42 @@ export interface StavSynchronizacie {
   readonly prilohyNaServeri: boolean;
   /** Niektorému priestoru chýba kľúč (čaká sa na hlavný účet). */
   readonly cakaNaKluc: boolean;
+  /** Prečo zmeny z tohto zariadenia neodchádzajú; chýba, keď odísť môžu alebo keď niet čo poslať (0008). */
+  readonly kod?: KodPredzvesti;
+}
+
+/**
+ * Prečo zmeny ešte neprišli (0008): 0 zariadenie príčinu nepozná (povie sa len, že neprišli), 1 pomalé pripojenie, 2 zariadenie sa odpojilo skôr, než všetko odoslalo,
+ * 3 server dnes viac neprijme, 4 stará verzia aplikácie, 5 v zariadení došlo miesto, 6 čaká sa na kľúč rodiny,
+ * 7 server zmeny odmietol. Novšia aplikácia môže poslať aj číslo, ktoré tu nie je.
+ */
+export type KodPredzvesti = number;
+
+/** Iné zariadenie má zmeny, ktoré sem ešte neprišli. Je to len informácia od servera, nič sa podľa nej nemení. */
+export interface Predzvest {
+  readonly zariadenie: Id;
+  /** Názov môjho zariadenia; pri zariadení iného člena chýba, jeho názov nepoznám. */
+  readonly nazov?: string;
+  readonly clen: IdClena;
+  readonly moje: boolean;
+  /** Dokumenty, ktorých sa to týka (najviac desať na okruh); výstraha patrí len nad ne, inak stačí stav pri obláčiku. */
+  readonly dokumenty: readonly Id[];
+  /** Koľko dokumentov čaká. */
+  readonly pocet: number;
+  readonly od: Cas;
+  readonly kod: KodPredzvesti;
+  /** Zariadenie sa neozvalo už 14 dní; stačí jeden riadok v časti Rodina. */
+  readonly ticha: boolean;
 }
 
 export type UdalostJadra =
   | { readonly druh: 'nove_zariadenie'; readonly zariadenie: Zariadenie }
   | { readonly druh: 'novy_clen'; readonly clen: Clen }
   | { readonly druh: 'clen_odobrany'; readonly clen: Clen }
+  /**
+   * Hlavný účet ma odobral. Spoločné dáta v zariadení ostávajú len na čítanie; rozhranie ponúkne
+   * `Rodina.opusti({ kopia: true })` (skopírovať k sebe a zavrieť) alebo `opusti({ kopia: false })`.
+   */
   | { readonly druh: 'odobrali_ma' }
   | { readonly druh: 'zablokovane' } // toto zariadenie bolo zablokované; miestne dáta sú zmazané
   | { readonly druh: 'pridelene_mne'; readonly co: DruhCiela | 'pripomienka' | 'jedlo'; readonly id: Id; readonly pridelil: IdClena }
@@ -898,15 +958,45 @@ export type UdalostJadra =
   | { readonly druh: 'obmedzenia_zmenene'; readonly clen: IdClena }
   /** Server tvrdí niečo, čo sa nedá overiť (členstvo, blokovanie, zmazanie); nič sa nezmazalo. */
   | { readonly druh: 'podozrivy_server'; readonly dovod: string }
-  /** Priestor bol zmazaný vlastníkom; rozhranie sa má spýtať, či zmazať aj miestne dáta. */
+  /**
+   * Priestor bol zmazaný vlastníkom; rozhranie sa má spýtať, či zmazať aj miestne dáta (`Jadro.zmazMiestne`).
+   * Kým ich používateľ nezmaže, príde znova po každom štarte.
+   */
   | { readonly druh: 'priestor_zmazany'; readonly priestor: IdPriestoru };
+
+export interface Cerstvost {
+  /** Rad je overene celý prečítaný a spojenie trvá. */
+  readonly aktualne: boolean;
+  /** Keď aktuálne nie je: z kedy je to, čo v zariadení je. Chýba, ak sa ešte nikdy nedočítalo. */
+  readonly k?: Cas;
+  /** Dokumenty (poznámky, zoznamy) so zmenou, ktorá ešte neodišla. */
+  readonly caka: readonly Id[];
+}
 
 export interface Synchronizacia {
   readonly stav: Sledovane<StavSynchronizacie>;
   /** Skúsi sa pripojiť a odoslať hneď (návrat do popredia, tlačidlo). */
   teraz(): void;
-  /** Volá obal pred odchodom do pozadia; splní sa po zápise a pokuse o odoslanie (najviac 3 s). */
-  predPozadim(): Promise<void>;
+  /** Odošle, čo čaká na spoločnú dávku (okno na počítači stratilo zameranie). Nič nové neoveruje. */
+  odosli(): void;
+  /** Či zariadenie z priestoru naozaj má všetko, čo je na serveri. Obrazovka nesmie tvrdiť viac než toto. */
+  cerstvost(priestor: IdPriestoru): Sledovane<Cerstvost>;
+  /**
+   * Iné zariadenia, ktoré majú zmeny, čo sem ešte neprišli a už meškajú (0008); každé raz. Prázdny zoznam neznamená,
+   * že je všetko zosynchronizované: zariadenie bez internetu o sebe povedať nevie nič.
+   */
+  readonly predzvesti: Sledovane<readonly Predzvest[]>;
+  /**
+   * „Ísť nakupovať“: dotiahne novinky. Splní sa `true`, len čo je priestor overene aktuálny, inak `false`
+   * najneskôr po `najviac` ms (predvolene 2 s); dovtedy sa ukazuje uložený stav.
+   */
+  dotiahni(priestor: IdPriestoru, najviac?: number): Promise<boolean>;
+  /**
+   * Volá obal pred odchodom do pozadia; splní sa po zápise a pokuse o odoslanie (najviac 3 s), chybou, ak sa
+   * niečo nepodarilo uložiť. Potom spojenie zavrie: `zavriPo` ms (predvolene 0 na telefóne, 5 minút inde).
+   * Návrat ohlási `teraz()`.
+   */
+  predPozadim(moznosti?: { readonly zavriPo?: number }): Promise<void>;
   /** Udalosti na jednorazové oznámenie v rozhraní. */
   udalosti(prijemca: (udalost: UdalostJadra) => void): Zrus;
 }
@@ -940,9 +1030,28 @@ export interface FilterHladania {
   readonly najviac?: number;
 }
 
+/** Prvé hľadanie po otvorení číta texty zo zariadenia a pri tisícke poznámok trvá sekundy. */
+export interface PriebehHladania {
+  /** Dotaz sa medzitým zmenil. Hľadanie prestane čítať a skončí kódom `zrusene`. */
+  readonly signal?: AbortSignal;
+  /**
+   * Hneď to, čo sa našlo v názvoch a na začiatku textov, potom priebežne ďalšie. `hotove` zo `spolu`
+   * dokumentov je prehľadaných celých. Nezavolá sa, ak netreba nič čítať; konečný výsledok vráti `hladaj`.
+   */
+  readonly priebezne?: (stav: { readonly vysledky: readonly VysledokHladania[]; readonly hotove: number; readonly spolu: number }) => void;
+}
+
 export interface Hladanie {
-  /** Bez diakritiky a veľkosti písmen. Zdravotné údaje a rozpočet sa nehľadajú. */
-  hladaj(dotaz: string, filter?: FilterHladania): Promise<readonly VysledokHladania[]>;
+  /**
+   * Bez diakritiky a veľkosti písmen; ß = ss, ё = е, ale й nie je и. Zdravotné údaje a rozpočet
+   * sa nehľadajú.
+   */
+  hladaj(dotaz: string, filter?: FilterHladania, priebeh?: PriebehHladania): Promise<readonly VysledokHladania[]>;
+  /**
+   * Prečíta texty vopred, aby bolo aj prvé hľadanie rýchle. Pred každým dokumentom počká na
+   * `pokracuj()` (obal ho splní, keď zariadenie nič nerobí); `false` prípravu skončí.
+   */
+  priprav(pokracuj: () => Promise<boolean>): Promise<void>;
   /** Najpodobnejšie poznámky k textu (M4 „Doplniť do“). */
   podobnePoznamky(text: string, najviac: number): Promise<readonly Poznamka[]>;
 }
@@ -997,12 +1106,29 @@ export interface VysledokImportu {
   readonly chyby: readonly string[];
 }
 
+/** Ako sa v súbore exportu volajú priečinky a veci bez vlastného mena. Chýbajúce sú po slovensky. */
+export interface NazvyExportu {
+  /** Priečinok s poznámkami. */
+  readonly poznamky: string;
+  /** Priečinok s nákupnými zoznamami. */
+  readonly zoznamy: string;
+  /** Môj priestor. */
+  readonly moje: string;
+  /** Rodina, ktorá nemá názov. */
+  readonly rodina: string;
+  /** Zoznam bez vlastného názvu. */
+  readonly nakup: string;
+  /** Poznámka bez názvu aj bez textu. */
+  readonly bezNazvu: string;
+}
+
 export interface Zaloha {
   /**
    * Ručný export. ZIP: poznámky v Markdowne, všetko v JSON, prílohy. Nešifrovaný.
    * Zdravotné obmedzenia obsahuje, len ak `zdravie` je `true` (používateľ to výslovne zaškrtol).
+   * `nazvy` sú priečinky a súbory v jazyku aplikácie; dovoz sa nimi neriadi, číta len JSON a prílohy.
    */
-  exportuj(moznosti?: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean }): Promise<Blob>;
+  exportuj(moznosti?: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean; readonly nazvy?: Partial<NazvyExportu> }): Promise<Blob>;
   /**
    * Automatická denná záloha pre obal (Windows, Android). Rovnaký tvar ako export,
    * ale dokument `zdravie` NIKDY neobsahuje a nemá na to voľbu. Súbor ukladá obal.
@@ -1010,6 +1136,88 @@ export interface Zaloha {
   automatickaZaloha(): Promise<Blob>;
   /** Pridá záznamy zo zálohy do súkromného priestoru; existujúce Id preskočí. */
   importuj(zip: Blob): Promise<VysledokImportu>;
+}
+
+// ───────────────────────── Odkazy autorovi (0005) ─────────────────────────
+
+export type DruhOdkazu = 'napad' | 'chyba' | 'pochvala';
+
+/** Najviac znakov odkazu aj odpovede. */
+export const NAJDLHSI_ODKAZ = 2_000;
+export const NAJDLHSIE_UDAJE = 1_000;
+
+export interface NovyOdkaz {
+  readonly druh: DruhOdkazu;
+  /** Prázdny smie byť len pri pochvale. */
+  readonly text: string;
+  /** Presne ten text o zariadení, ktorý človek vidí pred odoslaním. */
+  readonly udaje?: string;
+}
+
+/** Odkaz poslaný z tohto zariadenia. */
+export interface MojOdkaz extends NovyOdkaz {
+  readonly id: string;
+  readonly vytvorene: Cas;
+  /** Chýba, kým odkaz čaká na odoslanie. */
+  readonly odoslane?: Cas;
+  readonly odpoved?: { readonly text: string; readonly prislo: Cas; readonly videna: boolean };
+}
+
+/** Odkaz v účte autora. Text je cudzí vstup: zobrazuje sa len ako obyčajný text. */
+export interface OdkazOdCloveka {
+  readonly id: string;
+  readonly prislo: Cas;
+  /** Chýba spolu s textom, ak sa odkaz nedá otvoriť (poškodený alebo z novšej verzie). */
+  readonly druh?: DruhOdkazu;
+  readonly text?: string;
+  readonly udaje?: string;
+  readonly precitane: boolean;
+  readonly odpovedane: boolean;
+  /** Čo som odpovedal z tohto zariadenia. */
+  readonly odpoved?: string;
+  /** Na serveri už nie je: vybavil som ho, alebo uplynulo 90 dní. */
+  readonly vybavene: boolean;
+}
+
+export interface AutorOdkazov {
+  /** Najnovšie prvé. */
+  readonly zoznam: Sledovane<readonly OdkazOdCloveka[]>;
+  /** Opýta sa servera hneď. Bez internetu `offline`. */
+  obnov(): Promise<void>;
+  precitaj(id: string): Promise<void>;
+  /** Človek dostane jednu odpoveď; kým si ju neprevzal, dá sa opraviť, potom `neplatne`. */
+  odpovedz(id: string, text: string): Promise<void>;
+  /** Zmizne zo servera, v zariadení ostane medzi vybavenými. */
+  vybav(id: string): Promise<void>;
+  /** Zmizne zo servera aj zo zariadenia. */
+  zmaz(ids: readonly string[]): Promise<void>;
+}
+
+export interface Odkazy {
+  /** `false`, kým autor nemá kľúč v odkazy.json; rozhranie vtedy „Napíš nám“ neukáže. */
+  readonly dostupne: boolean;
+  /** Najnovšie prvé. Ostávajú len v tomto zariadení. */
+  readonly moje: Sledovane<readonly MojOdkaz[]>;
+  /** Splní sa po uložení a prvom pokuse o odoslanie; `caka` = odíde samo neskôr. */
+  posli(odkaz: NovyOdkaz): Promise<'odoslane' | 'caka'>;
+  /** Zmaže odkaz zo zoznamu v zariadení; ak ešte neodišiel, už neodíde. */
+  zmaz(id: string): Promise<void>;
+  /** Človek otvoril zoznam s odpoveďami. */
+  oznacVidene(): Promise<void>;
+  /** Je tu odpoveď alebo (u autora) odkaz, ktorý ešte nikto nevidel. */
+  readonly novinky: Sledovane<boolean>;
+  /** Verejný kľúč tohto účtu pre odkazy.json; na spoločnom zariadení chýba. */
+  readonly klucAutora: string | undefined;
+  /** Len v účte, ktorého kľúč je v odkazy.json. */
+  readonly autor: AutorOdkazov | undefined;
+}
+
+/** Odoslanie z chybovej obrazovky, keď sa jadro neotvorilo. Pred novým pokusom o otvorenie treba zavolať `zatvor`. */
+export interface OdkazyBezJadra {
+  /** `false`: odkaz, ktorý hneď neodíde, sa so zatvorením stránky stratí. */
+  readonly ulozi: boolean;
+  posli(odkaz: NovyOdkaz): Promise<'odoslane' | 'caka'>;
+  zatvor(): void;
 }
 
 // ───────────────────────── Jadro ─────────────────────────
@@ -1031,6 +1239,14 @@ export interface Jadro {
   readonly hladanie: Hladanie;
   readonly nastavenia: Nastavenia;
   readonly zaloha: Zaloha;
+  readonly odkazy: Odkazy;
+  /**
+   * Po udalosti `priestor_zmazany`, keď používateľ súhlasí: zmaže zo zariadenia miestne dáta priestoru,
+   * ktorý jeho vlastník zmazal na serveri. Pri rodine zmizne rodina; pri súkromnom priestore (zmazaný účet)
+   * sa zmaže celé zariadenie, jadro sa zatvorí a obal zavolá `OtvorJadro` znova. Priestor, ktorý
+   * zmazaný nie je, odmietne kódom `neplatne`.
+   */
+  zmazMiestne(priestor: IdPriestoru): Promise<void>;
   /** Uloží všetko a uvoľní zdroje. */
   zatvor(): Promise<void>;
 }
@@ -1053,6 +1269,8 @@ export interface MoznostiJadra {
   /** Názov zariadenia na zobrazenie ostatným, napr. "Samsung A54". */
   readonly nazovZariadenia: string;
   readonly uschova: Uschova;
+  /** Verejný kľúč autora z odkazy.json; prázdny alebo chýbajúci = odkazy sa neposielajú. */
+  readonly autor?: string;
   /** Len testy: náhrada hodín. */
   readonly teraz?: () => Cas;
 }
@@ -1072,7 +1290,11 @@ export interface Zaciatok {
   ukazQr(kto: CieZariadenie): Promise<{ readonly parovanie: Parovanie; readonly dokoncene: Promise<Jadro> }>;
   /** Toto zariadenie nasnímalo QR kód iného. `ocakavanyUcel` určuje obrazovka (pozri `Ucet.prijmiQr`). */
   prijmiQr(text: string, ocakavanyUcel: UcelParovania, kto: CieZariadenie): Promise<{ readonly parovanie: Parovanie; readonly dokoncene: Promise<Jadro> }>;
-  /** Obnova záchranným kódom. Potrebuje server. Chybný kód → `neplatne`. */
+  /**
+   * Obnova záchranným kódom. Potrebuje server. Chybný kód → `neplatne`.
+   * Pri `Ucet.pripojInam()` vráti toto aj `dokoncene` doterajšie jadro: po vstupe do rodiny beží ďalej,
+   * po prechode na iný účet je už zatvorené (udalosť `ucet_zmeneny`) a obal zavolá `OtvorJadro`.
+   */
   obnovZKodu(kod: string): Promise<Jadro>;
 }
 

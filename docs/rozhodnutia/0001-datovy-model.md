@@ -85,7 +85,7 @@ Každý dokument má koreňovú mapu `meta`: `druh`, `schema` (klient ju nikdy n
 2. **Kolekcia = mapa s kľúčom `id` záznamu a hodnotou mapa polí.** Súbežná úprava dvoch polí sa spojí; pri tom istom poli vyhrá neskoršia zmena podľa Loro.
 3. **Do dokumentu nepatrí nič, čo sa mení samo** (§6).
 4. **Okruh dokumentu je pevný od jeho vzniku.** Obálku pre známy dokument, ktorá príde iným okruhom, klient zahodí (O1).
-5. **Presun medzi priestormi alebo okruhmi je kópia a zmazanie** (`presun()` v rozhraní). Dokument s náhodným Id sa skopíruje ako nový dokument. **Dokument s odvodeným Id sa nekopíruje**: jeho záznamy sa vložia (s pôvodnými `id`) do dokumentu rovnakého druhu v cieli. Dokument `ucet` sa nekopíruje nikdy (P6). Prílohy jadro stiahne, zašifruje novým kľúčom a nahrá do cieľa; pôvodný dokument dostane náhrobok **až po nahratí všetkých príloh** (O13). Odkaz `presunute_do` sa do pôvodného dokumentu zapíše, len ak cieľ vidia všetci, čo vidia zdroj (O1).
+5. **Presun medzi priestormi alebo okruhmi je kópia a zmazanie** (`presun()` v rozhraní). Dokument s náhodným Id sa skopíruje ako nový dokument. **Dokument s odvodeným Id sa nekopíruje**: jeho záznamy sa vložia (s pôvodnými `id`) do dokumentu rovnakého druhu v cieli. Dokument `ucet` sa nekopíruje nikdy (P6). Prílohy jadro stiahne, zašifruje novým kľúčom a nahrá do cieľa; pôvodný dokument dostane náhrobok **až po nahratí všetkých príloh** (O13). Odkaz `presunute_do` sa do pôvodného dokumentu zapíše, len ak cieľ vidia všetci, čo vidia zdroj (O1). **Kopíruje sa súčasný stav, nie história**: text, ktorý človek z poznámky pred presunom zmazal, sa do cieľa nedostane. Predvolený nákupný zoznam sa nedá zmazať ani presunúť ako dokument; pri presune prejdú jeho položky do predvoleného zoznamu cieľa.
 6. **Odvodené Id** (B5). Dokument, ktorý má byť v okruhu jediný, má
    `id = prvých 16 bajtov HMAC-SHA-256(semienko okruhu, "pn1-dok" | druh | rozlíšenie | vydanie)`.
    Dve zariadenia offline tak založia **ten istý** dokument a Loro ho spojí.
@@ -140,7 +140,13 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 - `zosity.zosity`: `nazov`, `farba`, `ikona`, `poradie` (zlomkový index), `archivovany`
 - **Predvolené zošity** (Domov, Rodina, Škola, Ja) zakladá jadro samo s **pevnými Id** `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja` (mergeable mapy, zásada 7.5). Prázdny `nazov` znamená preložený predvolený názov podľa Id, takže slovenské a české zariadenie si neprepisujú text. Po spojení účtov sú preto len raz (R3).
 - `zosity.stitky`: `nazov`, `farba`
-- dokument `poznamka`: mapa `hlavicka` { `nazov`, `zosit`, `stitky` {…}, `pripnuta`, `farba`, `zdroj`, `archivovana`, `prilohy` {…}, `zmazane`, `presunute_do` }, mapa `prilohy_info` (§9) a kontajner `telo` (určuje väzba editora)
+- dokument `poznamka`: mapa `hlavicka` { `nazov`, `zosit`, `stitky` {…}, `pripnuta`, `farba`, `zdroj`, `archivovana`, `prilohy` {…}, `zmazane`, `presunute_do` }, mapa `prilohy_info` (§9) a mapa `telo`
+- **Telo poznámky** (trvalý formát; tvar určuje väzba editora `loro-prosemirror`, overené 22. 12. 2026 v prehliadači): uzol je `LoroMap { nodeName, attributes: LoroMap, children: LoroList }`. Koreň má `nodeName` `telo` a jeho `children` je **plochý** zoznam blokov, bez vnárania:
+  - `odsek` {}, `nadpis` { `uroven`: 1 alebo 2 }, `bod` { `odsadenie`: 0–4 }, `cislo` { `odsadenie`: 0–4 }, `uloha` { `odsadenie`: 0–4, `hotovo`: áno/nie };
+  - `children` bloku nesie `LoroText`; prázdny blok ho nemá. Ak do prázdneho bloku začnú naraz písať dve zariadenia, ostanú v ňom dva texty a zobrazia sa za sebou;
+  - značky textu `tucne` a `kurziva`, hodnota `{}`, `expand: after`.
+  - Telo vždy založí jadro pri vzniku poznámky (aspoň jeden `odsek`), editor nikdy. Nový druh bloku sa smie len pridať; editor pri neznámom druhu otvorí poznámku len na čítanie.
+  - Vedomé obmedzenie väzby: zmena druhu bloku (odsek na nadpis) nahradí celý blok. Text, ktorý v tej chvíli píše do toho istého bloku iné zariadenie offline, sa stratí.
 
 ### M5 Nákupné zoznamy
 
@@ -214,12 +220,22 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 5. **`meta.citatel_min`**: dokument s vyššou hodnotou, než klient pozná, sa otvorí len na čítanie. Vo vlne 1 sa nezvyšuje.
 6. **Nový význam = nové pole.**
 7. Miestna projekcia a index sa pri zmene verzie zahodia a postavia znova.
-8. Test S7 v CI: predošlá vydaná verzia proti aktuálnej.
+8. Test S7 v CI: vzorky dát každej vydanej verzie otvorí, zmení a zosynchronizuje aktuálna.
+
+**Miestne úložisko (IndexedDB)** mení schému len krokom na konci zoznamu `KROKY` (`packages/jadro/src/ulozisko/databaza.ts`):
+
+- Vydaný krok sa nikdy nemení. Krok smie len pridať obchod alebo index, nič nemaže ani nepremenuje.
+- Všetky kroky bežia v jednej transakcii: po páde, vybitej batérii alebo plnom mieste ostane úložisko presne také, aké bolo.
+- Údaje sa do nového tvaru prevádzajú až potom, po riadkoch a tak, že starý riadok ostane. Zmazať ho smie až verzia, ktorá príde po tej, na ktorú sa ešte dá vrátiť.
+- Staršia verzia novšie úložisko otvorí a pracuje v ňom (návrat po zlom vydaní). Keby ho nevedela bezpečne čítať, krok zapíše `uloziste-citatel-min`; stará verzia potom povie „Treba novšiu verziu“ a ničoho sa nedotkne.
+- Riadky sa menia po poliach (`{ ...riadok, pole }`), aby neznáme polia novšej verzie ostali.
+
+**Server** smie pridať len tabuľku alebo stĺpec, ktorý smie byť prázdny. Zápisy vždy menujú stĺpce, lebo po návrate na predošlú verziu ostanú tabuľky novšie.
 
 ## 8. Mazanie a kôš (Z12, B11)
 
 - **Záznam v kolekcii:** `zmazane = čas`; 30 dní v koši, dá sa obnoviť.
-- **Položka zoznamu:** odstráni sa hneď; `vrat()` ju do 10 s vráti.
+- **Položka zoznamu:** odstráni sa hneď; `vrat()` ju do 5 minút vráti (`VRATIT_DO_MS`), potom hodí `neskoro`. Aplikácia ponúka „Späť“ 30 s a dlhšie len vtedy, keď je na ozname prst alebo fokus.
 - **Celý dokument** (poznámka, zoznam, recept, rozpočet): `hlavicka.zmazane = čas` **a zároveň** jadro pošle **náhrobok** – obálku druhu 3 (0002 §3). Obnovenie z koša zruší `zmazane` a pošle obálku druhu 4.
 - Náhrobok ide bežným radom zmien, má poradie a **server ho nikdy nemaže**. Dostane ho preto aj zariadenie, ktoré bolo offline ľubovoľne dlho, a keďže je zašifrovaný kľúčom okruhu, je dôkazom, že zmazanie chcel člen, nie server (0003 §1).
 - **Trvalé zmazanie** robí server 30 dní po tom, čo náhrobok **prijal** (hodiny servera): vyprázdni obsah všetkých obálok dokumentu v danom okruhu okrem náhrobkov a zmaže jeho prílohy. Náhrobok je potom trvalý.
@@ -227,6 +243,14 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 - Kým zmazanie nie je trvalé, je dokument v koši a platí porovnanie vyššie; **dokument, ktorý po dočítaní radu `zmazane` nemá, klient sám nikdy trvalo nezmaže.**
 - **Trvalé zmazanie klient spozná podľa vyprázdnených obálok dokumentu v rade** (0002 §4.3) spolu s náhrobkom, ktorý vie otvoriť kľúčom okruhu. Vtedy dokument zmaže miestne a náhrobok ani jeho zrušenie už neposiela – platí to aj pre zariadenie, ktoré bolo dlho offline a zmenu `zmazane` nikdy nevidelo. Vyprázdnené obálky bez platného náhrobku nič nemažú (dôkaz podľa 0003 §1).
 - Ak je zmazanie trvalé a klient má k dokumentu **akúkoľvek neodoslanú zmenu** (bez ohľadu na hodiny), uloží celý svoj stav dokumentu ako **novú kópiu** a ohlási udalosť `obnovene_po_zmazani`. **Pri náhrobku `hned` kópia nevznikne nikdy** (P6).
+- **Zariadenie, ktoré obálky dokumentu prečítalo pred ich vyprázdnením** (teda bežne všetky zapojené zariadenia), by sa o trvalom zmazaní z radu nedozvedelo a obsah by v ňom ostal navždy (nález skúšky so skutočným serverom 22. 12. 2026). Preto 30 dní po tom, čo sa o náhrobku dozvedelo, náhrobok po dočítaní radu **zopakuje**, najviac raz za deň na dokument: ak server dokument už vyprázdnil, odpovie `zmazany` (nič nezapíše) a klient obsah zmaže podľa pravidla nižšie; ak budík servera mešká, náhrobok prijme, lehota sa nepredĺži a klient sa opýta znova. Rozhoduje odpoveď servera spolu s vlastným platným náhrobkom, nie hodiny zariadenia.
+- **O trvalom zmazaní rozhoduje dokument a hodiny zariadenia, nie server** (nálezy 1, N2, N4, N7 kontroly kódu). Server si starý náhrobok pamätá, vie ho zaradiť znova aj po obnovení a vie sa so zmazaním ponáhľať. Vyprázdnené obálky ani odpoveď `zmazany` preto nestačia. Klient sa pozrie na dokument v stave, ktorý server potvrdil:
+  - **je zmazaný** → zmizne, ale až po lehote 30 dní (s dňom rezervy na rozdiel hodín). Lehota sa ráta od času zmazania **v dokumente** alebo od chvíle, keď to zmazanie zariadenie uvidelo na vlastných hodinách (`videneZmazanie`), podľa toho, čo uplynie skôr; stály posun hodín dvoch zariadení tak nikoho nezdrží ani nevystraší (K2). Čas z náhrobku platí, len keď je to jedno zo súbežných zmazaní, ktoré nikto nezrušil: náhrobok dávno zrušeného zmazania vie server zopakovať hneď po novom (K1). Dovtedy je v koši a dá sa vrátiť. Keď neuplynula ani jedna lehota a server sa ponáhľa o viac než 2 dni, nastane `podozrivy_server`. Známa medza: ak sa hodiny líšia o viac než 3 dni **a zároveň** zariadenie o zmazaní nevedelo celé dni, varovanie sa môže ukázať aj pri poctivom serveri; nič sa pri ňom nestratí.
+  - Keď človek vec z koša vráti a znova zmaže skôr, než obnovenie odišlo, zariadenie pošle druh 4 aj nový druh 3, aby aj server rátal 30 dní od druhého zmazania.
+  - **je živý, hoci to zmazanie v histórii má** (niekto ho obnovil a server o tom vie) → náhrobok neplatí. Náhrobok sa zruší a vyprázdnený obsah sa serveru pošle znova. Ak ho server aj tak odmieta, dokument **pokračuje pod novým Id** vypočítaným z pôvodného a s celou históriou; každé zariadenie vypočíta to isté, takže nevzniknú dva.
+  - **je živý a o zmazaní nikdy nevedel** (dlho offline) → ak má neodoslané úpravy, ostanú v novej kópii; inak ide na 30 dní do **miestneho koša** (`vKosiOd`), kde ho človek vidí a môže vrátiť. Keď príde čo len jedna ďalšia zmena toho dokumentu, z koša sa vráti sám. Zmazanie s príznakom `hned` (§10) lehotu ani kôš nemá.
+  - Každú nezrovnalosť dokumentu ohlási `podozrivy_server` raz, nie pri každom spojení.
+  - **Prijaté riziko:** zariadenie, ktoré zmazanie ani obnovenie nevidelo, nevie po 30 dňoch rozoznať poctivé zmazanie od zatajeného obnovenia. Preto miestny kôš, nie zmazanie.
 - Odpoveď servera `zmazany` na odoslanú obálku sama nič nemaže; klient si len vyžiada chýbajúce zmeny, medzi ktorými náhrobok je.
 - **Trvalé zmazanie záznamov v kolekciách** vo vlne 1 neexistuje (po 30 dňoch ich klient prestane ukazovať). Výnimka je `zdravie` (§10).
 - **Zmazanie účtu a priestoru:** 0003 §7.5.
@@ -235,7 +259,8 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 
 - V dokumente vlastníka je mapa `prilohy_info` (Id prílohy → záznam): `mime`, `sirka`, `vyska`, `bajty`, `kluc` (32 náhodných bajtov), `nahlad` (do 20 kB priamo v dokumente), `nahrate` (áno/nie), `zariadenie` (Id zariadenia, ktoré má originál).
 - Zašifrovaný originál je v úložisku R2 (0002 §8.4). `id` prílohy = prvých 16 bajtov SHA-256 zašifrovaného obsahu, aby klient overil, čo stiahol.
-- **Server môže mať prílohy vypnuté** (prepínač, 0002 §8.4). Vtedy originál ostane len v zariadení, ktoré ho vytvorilo (`nahrate = nie`), ostatné zariadenia ukážu náhľad a text „Fotka je zatiaľ len v zariadení *názov*“. Po zapnutí sa čakajúce prílohy nahrajú samy. Formát dát je v oboch prípadoch rovnaký.
+- **Server môže mať prílohy vypnuté** (prepínač, 0002 §8.4). Vtedy originál ostane len v zariadení, ktoré ho vytvorilo (`nahrate = nie`), ostatné zariadenia ukážu text „Fotka je uložená len v zariadení *názov*“ (a náhľad, ak ho dokument nesie). Po zapnutí sa čakajúce prílohy nahrajú samy. Formát dát je v oboch prípadoch rovnaký.
+- **V prvej verzii sa `nahlad` do dokumentu nezapisuje** (0004 bod 5): originál aj náhľad sú len v zariadení, kde fotka vznikla; iné zariadenia ukážu text „Fotka je uložená len v zariadení *názov*“. Pole ostáva vyhradené.
 - Vo vlne 1 len obrázky WebP do 1 MB.
 - Zmazanie: zoznam príloh dokumentu ide pri náhrobku aj v nešifrovanej hlavičke správy `posli` (server ho inak nevidí, P4); server ich zmaže pri trvalom zmazaní. Jednotlivú prílohu maže `zmaz_prilohu` s odkladom 30 dní.
 

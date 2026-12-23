@@ -1,6 +1,6 @@
 # Nemenné hodnoty
 
-- Stav: 22. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
+- Stav: 23. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
 - **Kým aplikáciu nedostane rodina, tieto hodnoty sa smú zmeniť; potom už nie.** Zmena vymaže ľuďom miestne dáta alebo im znemožní aktualizáciu.
 - Riadky označené (A) závisia od podadresy účtu na `workers.dev` alebo od vlastnej domény, o ktorej sa rozhodne pred rodinou (0004). Čítajú sa z `adresy.json`.
 
@@ -12,7 +12,7 @@
 | (A) synchronizácia: `https://poznamkovnik-sync.<podadresa>.workers.dev` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
 | (A) stránka s odkazmi: `https://poznamkovnik.<podadresa>.workers.dev` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
 | (A) skúšobný server: `https://poznamkovnik-sync-skuska.<podadresa>.workers.dev` | len skúšobné zostavy | nič pre používateľov |
-| cesty synchronizácie: `/s/`, `/k/`, `/p/` | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
+| cesty synchronizácie: `/s/`, `/k/`, `/p/`, `/o/` (odkazy autorovi, 0005) | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
 | neskôr, Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | updater v aplikácii | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
 
 ## Aplikácia (Tauri: Windows a Android) – až po prvej, webovej verzii
@@ -26,7 +26,7 @@
 | pôvod aplikácie vo WebView: `https://tauri.localhost` (Windows aj Android) | vyplýva z dvoch riadkov vyššie | Jediný pôvod okrem webovej aplikácie, ktorý server povolí. **Presný tvar overí prázdna aplikácia** (dokumentácia uvádza vzor `https://<schéma>.localhost`). |
 | `productName`: `Poznámkovník`; názov spustiteľného súboru `poznamkovnik` | `tauri.conf.json` (`productName`, `mainBinaryName`) | Podľa názvu vzniká priečinok inštalácie a odkaz v ponuke Štart; zmena by nechala starú inštaláciu vedľa novej. Či diakritika v priečinku inštalácie nerobí problém inštalátoru a aktualizácii, **overí prvá skúšobná inštalácia**; ak áno, `productName` bude `Poznamkovnik` a názov s diakritikou len v titulku okna. |
 | inštalácia Windows: pre jedného používateľa (`currentUser`) | `tauri.conf.json`, NSIS | prechod na inštaláciu pre všetkých by vytvoril druhú inštaláciu |
-| podpisový kľúč Androidu | prostredie `release`, kópia v núdzovej obálke | bez neho sa Android nedá aktualizovať |
+| podpisový kľúč Androidu | prostredie `release-android`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android nedá aktualizovať |
 | verejný kľúč aktualizácií Windows | `tauri.conf.json` (updater) | aplikácie s iným kľúčom aktualizáciu odmietnu |
 | Android: `allowBackup="false"` a pravidlá, ktoré vylúčia všetko zo zálohy aj z prenosu | manifest Androidu | zapnutie by skopírovalo kľúče do zálohy Google (0003 §8) |
 
@@ -36,18 +36,25 @@
 | --- | --- | --- |
 | manifest: `id` = `/`, `start_url` = `/`, `scope` = `/` | `manifest.webmanifest` | zmena `id` urobí z nainštalovanej aplikácie pre prehliadač inú aplikáciu |
 | cesta pomocného skriptu: `/sw.js`, rozsah `/` | web | starý skript na inej ceste by ostal zaregistrovaný a podával starú verziu |
+| správy pomocnému skriptu: `prevezmi`, `vrat`, `stav`, `{ doplnit }`; zásobárne `poznamkovnik-<verzia>` a `poznamkovnik-stav` so záznamami `/aktivna`, `/predosla`, `/pouzi` | `app/zostavenie/sw.js` | stará stránka hovorí s novým skriptom; keby jej nerozumel, nová verzia by sa neprevzala alebo by nefungovala záchrana |
+| otázka medzi oknami: kanál `poznamkovnik-pokoj` (`{ otazka }` → `{ odpoved, robi }`) a spoločný zámok `poznamkovnik-okno` | `app/src/lib/pokoj.ts` | okná môžu mať rôznu verziu; okno, ktoré neodpovie, zastaví samočinnú aktualizáciu |
 
 ## Miestne úložisko a kód
 
 | Hodnota | Kde | Prečo |
 | --- | --- | --- |
 | databáza IndexedDB: **`poznamkovnik`** | jadro | iné meno = prázdna aplikácia |
-| obchody: `dokumenty`, `zmeny`, `odlozene`, `priestory`, `clenstvo`, `prilohy`, `miestne`, `kluce` | jadro (0002 §4.4) | premenovanie je strata dát; nový obchod sa smie len pridať zvýšením verzie databázy |
+| obchody: `dokumenty`, `snimky`, `zmeny`, `odlozene`, `priestory`, `clenstvo`, `prilohy`, `miestne`, `kluce` | jadro (0002 §4.4) | premenovanie je strata dát; nový obchod sa smie len pridať novým krokom na konci `KROKY` (0001 §7); vydaný krok sa nemení |
+| záznam `uloziste-citatel-min` v obchode `miestne` | jadro (`ulozisko/databaza.ts`) | staršia verzia podľa neho zistí, že úložisko nevie čítať, a nič nezmaže |
 | zámok: `poznamkovnik-jadro` | `navigator.locks` | iné meno by dovolilo dve jadrá naraz (stará a nová verzia v dvoch záložkách) |
-| mená v úschove: `koren`, `zariadenie`, `zachranny-kod`, `stary_ucet`, `rodina` (spoločné zariadenie) | implementácie `Uschova` | iné meno = účet sa po aktualizácii nenájde |
+| mená v úschove: `zariadenie` (koreň účtu a kľúče zariadenia v jednom zázname, aby sa ukladali naraz), `zachranny-kod`, `stary_ucet`, `rodina` (spoločné zariadenie) | implementácie `Uschova` | iné meno = účet sa po aktualizácii nenájde |
 | reťazce účelu `pn1-…`, predpona QR `PN1:` | 0003 §2.1, §5.2 | zmena znamená iné kľúče a Id; nový význam dostane nový reťazec (`pn2-…`) |
+| podpísané a zapečatené formáty: karta, osvedčenie, obálka, záznam reťaze, balík kľúča (`okruh`, `epocha`, `n`, hlava, `vznik`, odtlačok kľúča, príjemca, podpisujúci, podpis, zapečatený kľúč), záchranná záloha | `packages/protokol/src/podpisy.ts`; vzorky v `packages/jadro/test/vektory` | zmena znamená, že zariadenia a server prestanú čítať, čo už majú uložené. Balík kľúča dostal pole `vznik` 22. 12. 2026, ešte pred prvým nasadením. |
+| správy párovania: polia `typ`, `zavazok`, `cislo`, `kx`, `rola`, `som` a polia predstavenia; kľúče úvodu a kľúče po čísliciach (0003 §5.2) | `packages/jadro/src/ucet/relacia.ts`, `sifrovanie/parovanie.ts`; vzorky v `packages/jadro/test/vektory` | nikde sa neukladajú, ale telefón a počítač s rôznou verziou aplikácie by sa nespárovali. Čerstvý kľúč `kx` pribudol 23. 12. 2026, ešte pred prvým nasadením. Neskoršia zmena musí zvýšiť verziu v QR kóde. |
+| kľúče autora: HKDF z koreňa účtu s účelmi `pn1-autor-kx` (X25519, číta odkazy) a `pn1-autor-podpis` (Ed25519, vyberá ich zo servera); verejná časť je v `odkazy.json` | jadro (`odkazy/obsah.ts`), 0005 | iný účel alebo iný účet autora = odkazy, ktoré už ľudia poslali, neprečíta nikto; aplikácie so starým kľúčom sa musia najprv aktualizovať |
+| zapečatený odkaz a odpoveď (`pn1-odkaz-id`, `pn1-odkaz`, `pn1-odpoved`, veľkosti 1 000, 4 000 a 12 000 bajtov) | `packages/protokol/src/odkazy.ts` | staršia aplikácia by odpoveď neprečítala; nový tvar dostane nové číslo verzie |
 | pevné Id: `zosit-domov`, `zosit-rodina`, `zosit-skola`, `zosit-ja`; rozlíšenie `predvoleny` pre predvolený zoznam | 0001 §5 | zmena by predvolené zošity a zoznam zdvojila |
-| triedy Durable Objects `Priestor`, `Schranka`; objekt `brana`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
+| triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 
 ## Čo treba overiť pred prvou inštaláciou
 

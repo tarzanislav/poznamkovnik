@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: MPL-2.0
+import { describe, expect, it } from 'vitest'
+import { sPoctom, tvar, tvarDvoch, tvarRu } from '../src/texty/mnozne'
+import { cs } from '../src/texty/cs'
+import { de } from '../src/texty/de'
+import { en } from '../src/texty/en'
+import { cestaStranky, type Jazyk, JAZYKY, jazykZariadenia, kodPreZariadenie, MENA_JAZYKOV } from '../src/texty/jazyky'
+import { ru } from '../src/texty/ru'
+import { sk, type Texty } from '../src/texty/sk'
+import { ODDELENIA } from '../src/moduly/nakupy/slovnik'
+
+type Strom = { readonly [k: string]: unknown }
+
+function listy(strom: Strom, cesta = ''): Map<string, unknown> {
+  const v = new Map<string, unknown>()
+  for (const [k, h] of Object.entries(strom)) {
+    const kde = cesta ? `${cesta}.${k}` : k
+    if (typeof h === 'object' && h !== null && !Array.isArray(h)) for (const [a, b] of listy(h as Strom, kde)) v.set(a, b)
+    else v.set(kde, h)
+  }
+  return v
+}
+
+const VSETKY: Readonly<Record<Jazyk, Texty>> = { sk, cs, en, de, ru }
+const L = Object.fromEntries(JAZYKY.map((j) => [j, listy(VSETKY[j] as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
+const PREKLADY = JAZYKY.filter((j) => j !== 'sk')
+const text = (h: unknown): string => {
+  if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026'))
+  return Array.isArray(h) ? h.join('\n') : String(h)
+}
+/** Text bez mena aplikácie, ktoré je vo všetkých jazykoch rovnaké. */
+const bezMena = (h: unknown) => text(h).replace(/Poznámkovník\p{L}*/gu, '')
+
+describe('preklady', () => {
+  it.each(PREKLADY)('%s má presne tie isté texty ako slovenčina', (j) => {
+    expect([...L[j].keys()].sort()).toEqual([...L.sk.keys()].sort())
+    for (const [k, h] of L.sk) expect(typeof L[j].get(k), k).toBe(typeof h)
+  })
+  it.each(JAZYKY)('%s: žiadny text nie je prázdny a postupy majú rovnaký počet krokov', (j) => {
+    for (const [k, h] of L[j]) expect(text(h).trim(), k).not.toBe('')
+    for (const [k, h] of L.sk) if (Array.isArray(h)) expect((L[j].get(k) as string[]).length, k).toBe(h.length)
+  })
+  it.each(PREKLADY)('%s: doplní presne tie isté hodnoty ako slovenčina', (j) => {
+    const znacky = ['⟦prvá⟧', '⟦druhá⟧']
+    const doplnene = (h: unknown) => {
+      const v = String((h as (...a: string[]) => unknown)(...znacky))
+      return znacky.map((z) => v.split(z).length - 1)
+    }
+    for (const [k, h] of L.sk) if (typeof h === 'function') expect(doplnene(L[j].get(k)), k).toEqual(doplnene(h))
+  })
+  it.each(JAZYKY)('%s: návody menujú tlačidlá presne tak, ako sa volajú', (j) => {
+    const t = VSETKY[j]
+    const dvojice: readonly (readonly [string, readonly string[]])[] = [
+      [t.pripojenie.snimajZariadenie, [t.moduly.rodina, t.rodina.pridatZariadenie]],
+      [t.pripojenie.ukazZariadenie, [t.moduly.rodina, t.rodina.pridatZariadenie]],
+      [t.pripojenie.snimajClena, [t.moduly.rodina, t.rodina.pridatClena]],
+      [t.pripojenie.ukazClena, [t.moduly.rodina, t.rodina.pridatClena]],
+      [t.rodina.pridatClenaText, [t.pripojenie.clen]],
+      [t.rodina.pridatZariadenieText, [t.start.uzMam]],
+      [t.rodina.kodDokument('X', 'Y'), [t.start.uzMam, t.pripojenie.kod]],
+      [t.pripojenie.snimajSpolocne, [t.moduly.rodina, t.rodina.pridatSpolocne]],
+      [t.pripojenie.ukazSpolocne, [t.moduly.rodina, t.rodina.pridatSpolocne]],
+      [t.rodina.pridatSpolocneText, [t.start.uzMam, t.pripojenie.spolocne]],
+      [t.poznamky.prazdneText, [t.zapis.tlacidlo]],
+      [t.nastavenia.naPlochuPrazdna, [t.rodina.kodNadpis, t.start.uzMam, t.pripojenie.kod]],
+    ]
+    for (const [veta, mena] of dvojice) for (const m of mena) expect(veta).toContain(m)
+  })
+  it('v žiadnom jazyku neostal text iného jazyka', () => {
+    for (const [k, h] of L.cs) expect(bezMena(h), k).not.toMatch(/[ľĺŕôäĽĹŔÔÄ]|\b(alebo|ktor|sa|nie je|že by)\b/)
+    for (const [k, h] of L.sk) expect(text(h), k).not.toMatch(/[ěřůĚŘŮ]/)
+    for (const [k, h] of L.en) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-Z]/u)
+    for (const [k, h] of L.de) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-ZäöüßÄÖÜ]/u)
+    // V ruštine smie byť latinkou len meno zariadenia, súbor a značka jazyka.
+    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
+  })
+  it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
+    /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
+    const VEDOME: Readonly<Record<'en' | 'de' | 'ru', readonly string[]>> = {
+      en: ['aplikacia', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      de: ['aplikacia', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      ru: ['aplikacia'],
+    }
+    for (const j of ['en', 'de', 'ru'] as const) {
+      const zhodne = [...L[j]].filter(([k, h]) => text(h) === text(L.sk.get(k))).map(([k]) => k)
+      expect(zhodne.sort(), j).toEqual([...VEDOME[j]].sort())
+    }
+  })
+  it('nepoužíva odborné slová ani vykanie', () => {
+    const zakazane: Readonly<Record<Jazyk, RegExp>> = {
+      sk: /synchroniz|kryptogra|autentif|token|cache|klient|databáz|end-to-end|(?<!\p{L})(vaš|vám(?!\p{L})|vas(?!\p{L}))|kliknite|zadajte/iu,
+      cs: /synchroniz|kryptogra|autentif|token|cache|klient|databáz|end-to-end|(?<!\p{L})(vaš|vám(?!\p{L})|vas(?!\p{L}))|kliknite|zadejte/iu,
+      en: /\bsync|cryptogra|authentic|token|cache|client|database|end-to-end|\bplease\b/i,
+      // „Sie“ na začiatku vety znamená „ony“, uprostred vety by to bolo vykanie.
+      de: /synchronis|kryptogra|authentif|token|cache|client|datenbank|\b(Ihnen|Ihren?|Ihrem|Ihrer)\b|[\p{L},] Sie\b/u,
+      ru: /синхрониз|криптогра|аутентиф|токен|кэш|клиент|база данных|(?<!\p{L})(вы|вас|вам|ваш\p{L}*)(?!\p{L})/iu,
+    }
+    for (const j of JAZYKY) for (const [k, h] of L[j]) expect(text(h), `${j} ${k}`).not.toMatch(zakazane[j])
+  })
+  it('úvodzovky a výpustka podľa jazyka', () => {
+    const cudzie: Readonly<Record<Jazyk, RegExp>> = { sk: /["”«»]|'/, cs: /["”«»]|'/, en: /["„«»]|'/, de: /["”«»]|'/, ru: /["”]|'/ }
+    for (const j of JAZYKY) {
+      for (const [k, h] of L[j]) {
+        const t = text(h)
+        expect(t, `${j} ${k}`).not.toMatch(cudzie[j])
+        expect(t, `${j} ${k}`).not.toContain('...')
+        const pocet = (z: string) => t.split(z).length - 1
+        const [a, b] = j === 'en' ? ['“', '”'] : j === 'ru' ? ['«', '»'] : ['„', '“']
+        expect(pocet(a), `${j} ${k}`).toBe(pocet(b))
+      }
+    }
+  })
+  it('krátke miesta majú krátke texty', () => {
+    /** Najviac znakov, ktoré sa na najužšom telefóne (360 px) zmestia do jedného riadku. */
+    const miesta: readonly (readonly [number, (t: Texty) => readonly string[]])[] = [
+      [13, (t) => [t.moduly.poznamky, t.moduly.nakupy, t.moduly.rodina, t.moduly.nastavenia]],
+      [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.spolocne.vziatSpat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],
+      [17, (t) => [t.nakupy.doObchodu, t.nakupy.vyprazdnit, t.spolocne.ulozit, t.spolocne.zmazat, t.spolocne.zrusit]],
+      [15, (t) => [...Object.values(t.nastavenia.pisma), ...Object.values(t.nastavenia.rezimy)].filter((x) => x !== t.nastavenia.rezimy.auto)],
+      [17, (t) => [t.nastavenia.rezimy.auto, t.nakupy.vidiRodina, t.nakupy.lenJa]],
+      [20, (t) => [t.zapis.doPoznamok, t.zapis.doNakupu]],
+      [
+        31,
+        (t) => [
+          t.start.zacat, t.start.uzMam, t.start.pokracovatTu, t.start.otvoritTu, t.start.skusitZnova, t.pripojenie.nasnimat, t.pripojenie.ukazat, t.pripojenie.obnovaHotovo,
+          t.parovanie.potvrdit, t.parovanie.novyKod, t.rodina.zalozit, t.rodina.pripojitSa, t.rodina.pridatClena, t.rodina.pridatZariadenie, t.rodina.odobrat, t.rodina.odist,
+          t.rodina.odistSKopiou, t.rodina.odistBez, t.rodina.zmazatRodinu, t.rodina.odpojit, t.rodina.kodUkazat, t.rodina.kodUlozit, t.rodina.kodVytlacit, t.rodina.kodSkopirovat,
+          t.rodina.kodOdlozilSom, t.rodina.kodNovy, t.rodina.pridatSpolocne, t.rodina.spolocneOdpojit, t.rodina.spolocneVymazat, t.nastavenia.naPlochu, t.nastavenia.zmazatTlacidlo, t.nastavenia.zmazatNajprvExport, t.sync.teraz, t.editor.zmazatFotku, t.odkazy.odoslat, t.odkazy.napisatOTom, t.odkazy.autor.vybavit, t.odkazy.autor.odpovedat,
+        ],
+      ],
+    ]
+    for (const j of JAZYKY) for (const [najviac, daj] of miesta) for (const t of daj(VSETKY[j])) expect([...t].length, `${j}: ${t}`).toBeLessThanOrEqual(najviac)
+  })
+  it('každé oddelenie má názov v každom jazyku', () => {
+    for (const j of JAZYKY) for (const id of ODDELENIA) expect(VSETKY[j].nakupy.kategorie[id], j).toBeTruthy()
+  })
+})
+
+describe('množné čísla', () => {
+  it('tvary sedia s pravidlami jazykov pre všetky počty', () => {
+    const tri: Readonly<Record<string, string>> = { one: 'jeden', few: 'dva', many: 'vela', other: 'vela' }
+    for (let n = 0; n <= 250; n++) {
+      for (const j of ['sk', 'cs']) expect(tvar(n, 'jeden', 'dva', 'vela'), `${j} ${n}`).toBe(tri[new Intl.PluralRules(j).select(n)])
+      expect(tvarRu(n, 'jeden', 'dva', 'vela'), `ru ${n}`).toBe(tri[new Intl.PluralRules('ru').select(n)])
+      for (const j of ['en', 'de']) expect(tvarDvoch(n, 'one', 'other'), `${j} ${n}`).toBe(new Intl.PluralRules(j).select(n))
+    }
+  })
+  it('počty vo vetách', () => {
+    expect([0, 1, 2, 4, 5, 21, 22].map((n) => sPoctom(n, 'vec', 'veci', 'vecí'))).toEqual(['0 vecí', '1 vec', '2 veci', '4 veci', '5 vecí', '21 vecí', '22 vecí'])
+    expect(sk.sync.caka(3)).toBe('3 zmeny čakajú na odoslanie')
+    expect(cs.sync.caka(1)).toBe('1 změna čeká na odeslání')
+    expect([1, 2].map(en.sync.caka)).toEqual(['1 change waiting to be sent', '2 changes waiting to be sent'])
+    expect([1, 2].map(de.sync.caka)).toEqual(['1 Änderung wartet auf das Senden', '2 Änderungen warten auf das Senden'])
+    expect([1, 2, 5, 11, 21, 22].map(ru.sync.caka)).toEqual([
+      '1 изменение ждёт отправки', '2 изменения ждут отправки', '5 изменений ждут отправки', '11 изменений ждут отправки', '21 изменение ждёт отправки', '22 изменения ждут отправки',
+    ])
+    expect([1, 3, 30].map(ru.poznamky.zmazane)).toEqual(['Остался 1 день', 'Осталось 3 дня', 'Осталось 30 дней'])
+    expect([0, 1, 2].map(en.nakupy.ostava)).toEqual(['Everything’s bought', '1 thing left', '2 things left'])
+  })
+})
+
+describe('jazyk zariadenia', () => {
+  it('prvý známy v poradí zariadenia, inak angličtina', () => {
+    expect(jazykZariadenia(['pl', 'cs-CZ', 'sk'])).toBe('cs')
+    expect(jazykZariadenia(['de-AT', 'en'])).toBe('de')
+    expect(jazykZariadenia(['ru'])).toBe('ru')
+    expect(jazykZariadenia(['fr-FR', 'es'])).toBe('en')
+    expect(jazykZariadenia([])).toBe('en')
+    // „csb“ (kašubčina) nie je čeština.
+    expect(jazykZariadenia(['csb'])).toBe('en')
+  })
+  it('dátumy a hodiny podľa krajiny zariadenia, ak hovorí tým istým jazykom', () => {
+    expect(kodPreZariadenie('en', 'en-GB', ['sk-SK', 'en-US'])).toBe('en-US')
+    expect(kodPreZariadenie('en', 'en-GB', ['sk-SK', 'en'])).toBe('en-GB')
+  })
+  it('každý jazyk má svoje meno a priečinok návodov', () => {
+    expect(JAZYKY.map((j) => MENA_JAZYKOV[j])).toEqual(['Slovenčina', 'Čeština', 'English', 'Deutsch', 'Русский'])
+    expect(JAZYKY.map(cestaStranky)).toEqual(['/', '/cs/', '/en/', '/de/', '/ru/'])
+  })
+})

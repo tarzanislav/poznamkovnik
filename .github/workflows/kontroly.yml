@@ -1,0 +1,122 @@
+name: Kontroly
+
+# Povinná kontrola žiadostí do main (docs/prevadzka/kontroly.md). Bez tajomstiev a bez práva na zápis.
+# Kontrolné skripty sa berú zo základnej vetvy, aby ich žiadosť nevedela zmeniť vo vlastný prospech.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [vyvoj, 'praca/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kontroly-${{ github.ref }}
+  # Na vetve vyvoj sa bežiaca kontrola dokončí; čakajúcu nahradí novšia. Inde stačí najnovší stav.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/vyvoj' }}
+
+jobs:
+  kontroly:
+    name: kontroly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Obsah na kontrolu
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: obsah
+          fetch-depth: 0
+      - name: Základná vetva
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+          path: zaklad
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Pravidlá repozitára (pred inštaláciou)
+        env:
+          # Žiadosť, ktorá mení samotné pravidlá, musí mať viditeľný štítok; na vetve vyvoj sa zmena len vypíše.
+          SMIE_MENIT: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'meni-pravidla') }}
+        run: |
+          mkdir "$RUNNER_TEMP/kontroly"
+          if [ ! -f zaklad/scripts/kontrola-pravidiel.mjs ]; then
+            echo '::warning::Základná vetva kontrolné skripty ešte nemá, použili sa skripty z tejto zmeny.'
+            cp obsah/scripts/kontrola-*.mjs "$RUNNER_TEMP/kontroly/"
+            node "$RUNNER_TEMP/kontroly/kontrola-pravidiel.mjs" obsah
+            exit
+          fi
+          cp zaklad/scripts/kontrola-*.mjs "$RUNNER_TEMP/kontroly/"
+          # Zmenil sa postup? Patrí k nemu všetko, čo beží v úlohách s kľúčmi (scripts/kontrola-zmien.mjs).
+          zmenene=nie
+          node "$RUNNER_TEMP/kontroly/kontrola-zmien.mjs" obsah "$(git -C zaklad rev-parse HEAD)" --postup || zmenene=ano
+          node "$RUNNER_TEMP/kontroly/kontrola-pravidiel.mjs" obsah && sedi=ano || sedi=nie
+          if [ "$zmenene$sedi" = nieano ]; then exit; fi
+          if [ "$SMIE_MENIT" != true ]; then
+            echo '::error::Zmena nesedí s pravidlami základnej vetvy alebo mení samotné kontroly. Ak je to zámer, žiadosť musí mať štítok meni-pravidla.'
+            exit 1
+          fi
+          echo '::warning::POZOR: mení sa samotná kontrola, pravidlá alebo nástroje, ktoré bežia s kľúčmi. Zoznam je v súhrne behu.'
+          node obsah/scripts/kontrola-pravidiel.mjs obsah
+
+      - name: Vzorky vydaných verzií sa nemenia
+        run: |
+          skript="$RUNNER_TEMP/kontroly/kontrola-vzoriek.mjs"
+          # Kým ju základná vetva nemá, použije sa skript z tejto zmeny.
+          [ -f "$skript" ] || skript=obsah/scripts/kontrola-vzoriek.mjs
+          node "$skript" obsah zaklad
+
+      - name: Zmeny, ktoré treba pozorne prečítať
+        run: |
+          cd obsah
+          zaklad="$(git -C ../zaklad rev-parse HEAD)"
+          {
+            echo '### Čo treba pozorne prečítať'
+            echo
+            node "$RUNNER_TEMP/kontroly/kontrola-zmien.mjs" . "$zaklad"
+            echo
+            git diff --stat "$zaklad"...HEAD -- .github scripts packages/nasadenie 'server/**/wrangler*.jsonc' 'server/wrangler*.jsonc' '**/package.json' package.json pnpm-lock.yaml pnpm-workspace.yaml '**/*.config.*' packages/protokol/src docs/testy-jadra.md | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Inštalácia podľa zámku
+        working-directory: obsah
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm licenses list --json | node "$RUNNER_TEMP/kontroly/kontrola-licencii.mjs"
+
+      - name: Typy
+        working-directory: obsah
+        run: pnpm run typy
+
+      - name: Testy
+        working-directory: obsah
+        env:
+          ZIADOST: ${{ github.event_name == 'pull_request' }}
+        run: |
+          # Vzorka dát vydávanej verzie musí byť z vydávaného kódu. Už vydaná sa nemení, tam sa to nepýta.
+          vzorka="../zaklad/packages/jadro/test/zlate/vzorky/$(jq -r .version package.json)"
+          if [ "$ZIADOST" = true ] && [ ! -d "$vzorka" ]; then export VZORKA_PRESNE=ano; fi
+          pnpm exec vitest run --reporter=default --reporter=json --outputFile="$RUNNER_TEMP/testy.json"
+
+      - name: Stavy povinných testov
+        run: node "$RUNNER_TEMP/kontroly/kontrola-testov.mjs" "$RUNNER_TEMP/testy.json" obsah/docs/testy-jadra.md zaklad/docs/testy-jadra.md
+
+      - name: Zostava aplikácie a servera
+        working-directory: obsah
+        run: |
+          pnpm run build
+          for k in wrangler.jsonc wrangler.skuska.jsonc skuska/wrangler.jsonc; do
+            pnpm --filter @poznamkovnik/server exec wrangler deploy --dry-run --outdir "$RUNNER_TEMP/zostava/$k" --config "$k" --define "__ZOSTAVA__:\"$GITHUB_SHA\""
+          done
+          # Rovnako ako v nasadenie.yml: server musí vedieť, z ktorého commitu je.
+          grep -q "$GITHUB_SHA" "$RUNNER_TEMP/zostava/wrangler.jsonc/index.js"
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_HIDE_BANNER: 'true'

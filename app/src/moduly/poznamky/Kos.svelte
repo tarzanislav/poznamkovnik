@@ -1,0 +1,99 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Kôš: poznámky a nákupné zoznamy zmazané za posledných 30 dní, s jedným ťuknutím na obnovu. -->
+<script lang="ts">
+  import type { Poznamka, Priestor, Zoznam } from '@poznamkovnik/jadro'
+  import { jadro, skus } from '../../lib/app.svelte'
+  import type { Sledovana } from '../../lib/sleduj.svelte'
+  import { sledujVsetky } from '../../lib/sleduj.svelte'
+  import { oznam } from '../../lib/toasty.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import Prazdne from '../../prvky/Prazdne.svelte'
+  import { dniVKosi, nahlad } from './logika'
+
+  let { priestory, dozadu }: { priestory: Sledovana<readonly Priestor[]>; dozadu: () => void } = $props()
+
+  const kos = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.kos))
+  const zoznamy = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.hlavicky.kos))
+  type Vec = { readonly druh: 'poznamka'; readonly z: Poznamka } | { readonly druh: 'zoznam'; readonly z: Zoznam }
+  const zoradene = $derived(
+    [...kos.hodnota.map((z): Vec => ({ druh: 'poznamka', z })), ...zoznamy.hodnota.map((z): Vec => ({ druh: 'zoznam', z }))].sort((a, b) => (b.z.zmazane ?? 0) - (a.z.zmazane ?? 0)),
+  )
+  const nazov = (v: Vec): string => (v.druh === 'poznamka' ? nahlad(v.z, txt()).nazov : v.z.nazov || txt().nakupy.predvolenyNazov)
+
+  async function obnov({ druh, z }: Vec) {
+    const vysledok = await skus(async () => {
+      const p = jadro().priestor(z.priestor)!
+      await (druh === 'poznamka' ? p.poznamky : p.zoznamy.hlavicky).obnov(z.id)
+      return true
+    })
+    if (vysledok) oznam(druh === 'poznamka' ? txt().poznamky.obnovena : txt().nakupy.zoznamObnoveny)
+  }
+</script>
+
+<div class="kos">
+  <header>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={dozadu}><Ikona meno="dozadu" /></button>
+    <h1>{txt().poznamky.kos}</h1>
+  </header>
+  {#if zoradene.length > 0}
+    <p class="tlmene">{txt().poznamky.kosText}</p>
+    <ul class="harok">
+      {#each zoradene as v (v.z.id)}
+        <li class="riadok">
+          <span class="ikona"><Ikona meno={v.druh === 'poznamka' ? 'poznamky' : 'nakupy'} /></span>
+          <span class="obsah">
+            <span class="text">
+              <span class="nazov">{nazov(v)}</span>
+              <span class="male tlmene">{#if v.druh === 'zoznam'}{txt().nakupy.zoznam}.{' '}{/if}{txt().poznamky.zmazane(dniVKosi(v.z.zmazane ?? 0, Date.now()))}</span>
+            </span>
+            <button class="tl" aria-label="{txt().spolocne.obnovit}: {nazov(v)}" onclick={() => obnov(v)}>{txt().spolocne.obnovit}</button>
+          </span>
+        </li>
+      {/each}
+    </ul>
+  {:else if kos.nacitane && zoznamy.nacitane}
+    <Prazdne nadpis={txt().poznamky.kosPrazdny} text={txt().poznamky.kosText} />
+  {/if}
+</div>
+
+<style>
+  .kos {
+    flex: 1;
+    min-height: 0;
+    padding: calc(var(--hore) + 10px) calc(16px + var(--vpravo)) max(var(--m-6), var(--pod-oznamom, 0px)) calc(16px + var(--vlavo));
+    overflow-y: auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: -10px;
+    padding-bottom: 6px;
+  }
+  p {
+    margin-bottom: var(--m-4);
+  }
+  .ikona {
+    color: var(--text-3);
+  }
+  .obsah {
+    flex-wrap: wrap;
+  }
+  .text {
+    display: flex;
+    flex: 1 1 8rem;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .nazov {
+    font-weight: 620;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+  @media (min-width: 900px) {
+    .kos {
+      padding-top: 0;
+    }
+  }
+</style>

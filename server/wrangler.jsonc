@@ -1,0 +1,46 @@
+// Ostrá synchronizácia (0002 §8.1, §13).
+// Každý kľúč a hodnotu porovnáva scripts/kontrola-pravidiel.mjs s bielym zoznamom (0004).
+// Väzba na R2 tu zámerne nie je: prílohy sú vypnuté (0002 §8.4).
+{
+  "name": "poznamkovnik-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PRIESTOR",
+        "class_name": "Priestor"
+      },
+      {
+        "name": "SCHRANKA",
+        "class_name": "Schranka"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Priestor",
+        "Schranka"
+      ]
+    }
+  ],
+  "vars": {
+    "PRILOHY": "vypnute",
+    "APLIKACIA_MIN": "0.1.0",
+    "POVODY_NAVYSE": "",
+    "UCTY_MAX": "300",
+    "VELKOST_MAX_MB": "4500",
+    "RIADKY_MAX": "80000",
+    "CITANIE_MAX": "4000000",
+    "PRIESTORY_ADRESA_MAX": "20",
+    "CERSTVE_DNI": "7"
+  }
+}

@@ -1,0 +1,270 @@
+name: Android (skúšobná APK)
+
+# Skúšobná APK bez tajomstiev. Podpisuje ju kľúč, ktorý vznikne pri behu a s behom zanikne,
+# preto sa dve skúšobné APK nedajú nainštalovať cez seba: staršiu treba najprv odinštalovať.
+# Aplikácia má Id app.poznamkovnik.skuska, takže ostrej neprekáža.
+# Výsledok je príloha behu „Poznamkovnik-skuska“. Ostré podpisovanie: docs/prevadzka/android-bez-google-play.md §7.
+on:
+  workflow_dispatch:
+    inputs:
+      odtlacky:
+        description: Vyrobiť nové odtlačky knižníc Androidu (po zmene ich verzií)
+        type: boolean
+        default: false
+  push:
+    branches: [praca/android, praca/aktualizacie, vyvoj]
+    paths:
+      - 'src-tauri/**'
+      - 'app/**'
+      - 'packages/jadro/**'
+      - 'packages/protokol/**'
+      - 'adresy.json'
+      - 'odkazy.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}${{ inputs.odtlacky && '-odtlacky' || '' }}
+  cancel-in-progress: true
+
+env:
+  RUST: 1.97.0
+  TAURI_CLI: 2.13.1
+
+jobs:
+  kluc:
+    name: Skript na podpisový kľúč (Windows)
+    if: ${{ !inputs.odtlacky }}
+    # Skript spúšťa vlastník na svojom počítači. Skúša sa vo Windows PowerShell 5.1 s kľúčom, ktorý s behom zanikne.
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Skúška
+        shell: powershell
+        run: .\src-tauri\nastroje\skuska-kluca.ps1 -Pracovny "$env:RUNNER_TEMP\kluc"
+
+  apk:
+    name: Skúšobná APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Webová časť
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Sťahovanie novej verzie bez telefónu
+        run: |
+          kotlinc -nowarn src-tauri/gen/android/app/src/main/java/app/poznamkovnik/Stahovanie.kt \
+            src-tauri/nastroje/skuska_stahovania.kt -include-runtime -d "$RUNNER_TEMP/stahovanie.jar"
+          java -jar "$RUNNER_TEMP/stahovanie.jar"
+
+      - name: Nástroje (Rust, Android, Tauri)
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component clippy,rustfmt \
+            --target aarch64-linux-android,armv7-linux-androideabi
+          npm install --prefix "$RUNNER_TEMP/tauri" --no-audit --no-fund --ignore-scripts "@tauri-apps/cli@$TAURI_CLI"
+          ls "$ANDROID_HOME/ndk"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' > /dev/null
+          {
+            echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME"
+            echo "JAVA_HOME=$JAVA_HOME_21_X64"
+          } >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/tauri/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Kontrola zdrojov
+        working-directory: src-tauri
+        run: |
+          # súbor gradle-wrapper.jar je zverejnený pre Gradle 9.5 a 9.6: https://gradle.org/release-checksums/
+          echo '497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gen/android/gradle/wrapper/gradle-wrapper.jar' | sha256sum --check
+          cargo fmt --check
+
+      - if: inputs.odtlacky
+        name: Staré odtlačky knižníc
+        run: rm -f src-tauri/gen/android/gradle/verification-metadata.xml
+
+      - name: Zostavenie
+        working-directory: src-tauri
+        run: |
+          mkdir -p gen/android/app/src/main/assets
+          node nastroje/nastavenie.mjs --skuska > "$RUNNER_TEMP/nastavenie.json"
+          bash nastroje/zostav.sh --ci --apk --target aarch64 --target armv7 --config "$RUNNER_TEMP/nastavenie.json" -- --locked
+
+      # Kroky nižšie potom zostavia aplikáciu znova a už s overovaním podľa nových odtlačkov.
+      - if: inputs.odtlacky
+        name: Nové odtlačky knižníc
+        working-directory: src-tauri/gen/android
+        env:
+          # Prázdny priečinok: čo už je v pamäti z predošlého zostavenia (popisy nadradených balíkov), by Gradle nezapísal.
+          GRADLE_USER_HOME: ${{ runner.temp }}/gradle-odtlacky
+        run: |
+          bash ./gradlew --no-daemon --no-configuration-cache -M sha256 \
+            assembleUniversalRelease assembleUniversalDebug -x rustBuildUniversalRelease -x rustBuildUniversalDebug
+          wc gradle/verification-metadata.xml
+          # Prílohu behu si pomocníci stiahnuť nevedia, výpis áno: base64 --decode | xz --decompress
+          echo '::group::Odtlačky na skopírovanie'
+          xz -9e --stdout gradle/verification-metadata.xml | base64
+          echo '::endgroup::'
+          # Zostavenia nižšie začnú tiež s prázdnou pamäťou, inak by chýbajúci odtlačok neodhalili.
+          env -u GRADLE_USER_HOME bash ./gradlew --stop
+          rm -rf ~/.gradle/caches "$GRADLE_USER_HOME" .gradle buildSrc/.gradle buildSrc/build
+      - if: inputs.odtlacky
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: odtlacky-android
+          path: src-tauri/gen/android/gradle/verification-metadata.xml
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Podpis kľúčom z tohto behu
+        run: |
+          nastroje="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          echo "NASTROJE=$nastroje" >> "$GITHUB_ENV"
+          apk="$(find src-tauri/gen/android/app/build/outputs/apk -name '*unsigned.apk')"
+          [ "$(echo "$apk" | wc -l)" = 1 ] && [ -f "$apk" ] || { echo "::error::Čakala sa jedna nepodpísaná APK: $apk"; exit 1; }
+          export HESLO="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/skuska.p12" -storetype PKCS12 -alias skuska -storepass:env HESLO \
+            -keyalg RSA -keysize 3072 -validity 365 -dname 'CN=Poznamkovnik skuska'
+          mkdir vysledok
+          "$nastroje/zipalign" -P 16 4 "$apk" vysledok/Poznamkovnik-skuska.apk
+          "$nastroje/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/skuska.p12" --ks-pass env:HESLO vysledok/Poznamkovnik-skuska.apk
+          rm "$RUNNER_TEMP/skuska.p12"
+          (cd vysledok && sha256sum Poznamkovnik-skuska.apk | tee Poznamkovnik-skuska.apk.sha256 && ls -la)
+
+      - name: Kontrola hotovej APK
+        run: python3 src-tauri/nastroje/skontroluj_apk.py "$NASTROJE" vysledok/Poznamkovnik-skuska.apk app.poznamkovnik.skuska
+
+      # Tie isté kroky ako v android-vydanie.yml, len s kľúčom z tohto behu. Výsledok sa nikam neukladá.
+      - name: Ostrá zostava nanečisto
+        run: |
+          (cd src-tauri && node nastroje/nastavenie.mjs > "$RUNNER_TEMP/ostre.json" &&
+            POZNAMKOVNIK_OSTRA=1 bash nastroje/zostav.sh --ci --apk --target aarch64 --target armv7 --config "$RUNNER_TEMP/ostre.json" -- --locked)
+          export HESLO="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/kluc.p12" -storetype PKCS12 -alias skuska -storepass:env HESLO \
+            -keyalg RSA -keysize 4096 -validity 1 -dname 'CN=Poznamkovnik'
+          odtlacok="$(keytool -exportcert -keystore "$RUNNER_TEMP/kluc.p12" -storepass:env HESLO -alias skuska | sha256sum | cut -d ' ' -f 1)"
+          "$NASTROJE/zipalign" -P 16 4 "$(find src-tauri/gen/android/app/build/outputs/apk -name '*unsigned.apk')" "$RUNNER_TEMP/ostra.apk"
+          "$NASTROJE/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/kluc.p12" --ks-type PKCS12 --ks-pass env:HESLO "$RUNNER_TEMP/ostra.apk"
+          rm "$RUNNER_TEMP/kluc.p12"
+          verzia="$(jq -r .version package.json)"
+          python3 src-tauri/nastroje/skontroluj_apk.py "$NASTROJE" "$RUNNER_TEMP/ostra.apk" app.poznamkovnik "$verzia" "$odtlacok"
+          # Cudzí odtlačok ani iná verzia nesmú prejsť.
+          nesmie() {
+            if python3 src-tauri/nastroje/skontroluj_apk.py "$NASTROJE" "$RUNNER_TEMP/ostra.apk" app.poznamkovnik "$@" > /dev/null; then
+              echo "::error::Kontrola prijala nesprávnu APK: $*"; exit 1
+            fi
+          }
+          nesmie "$verzia" "$(echo cudzi | sha256sum | cut -d ' ' -f 1)"
+          nesmie 9.9.9 "$odtlacok"
+          rm "$RUNNER_TEMP/ostra.apk"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Poznamkovnik-skuska
+          path: vysledok/
+          if-no-files-found: error
+          retention-days: 14
+
+  emulator:
+    name: Skúška v emulátore
+    if: ${{ !inputs.odtlacky }}
+    # Ladiaca zostava, aby sa dalo pripojiť na WebView. Nikomu sa neposiela.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.0
+      OBRAZ: system-images;android-35;google_apis;x86_64
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Webová časť
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Nástroje (Rust, Android, Tauri, emulátor)
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component clippy --target x86_64-linux-android
+          npm install --prefix "$RUNNER_TEMP/tauri" --no-audit --no-fund --ignore-scripts "@tauri-apps/cli@$TAURI_CLI"
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' \
+            emulator platform-tools "$OBRAZ" > /dev/null
+          {
+            echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME"
+            echo "JAVA_HOME=$JAVA_HOME_21_X64"
+          } >> "$GITHUB_ENV"
+          { echo "$RUNNER_TEMP/tauri/node_modules/.bin"; echo "$ANDROID_HOME/platform-tools"; echo "$ANDROID_HOME/emulator"; } >> "$GITHUB_PATH"
+
+      - name: Zostavenie
+        working-directory: src-tauri
+        run: |
+          mkdir -p gen/android/app/src/main/assets
+          node nastroje/nastavenie.mjs --skuska > "$RUNNER_TEMP/nastavenie.json"
+          vystup=gen/android/app/build/outputs/apk
+          postav() {
+            bash nastroje/zostav.sh --ci --debug --apk --target x86_64 --config "$RUNNER_TEMP/nastavenie.json" "${@:2}" -- --locked
+            cp "$(find "$vystup" -name '*debug.apk')" "$RUNNER_TEMP/$1.apk"
+          }
+          postav stara
+          # Vyššia verzia na skúšku aktualizácie; raz s rovnakým a raz s cudzím podpisom.
+          postav nova --config '{"version":"0.2.0"}'
+          export HESLO="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/cudzi.p12" -storetype PKCS12 -alias cudzi -storepass:env HESLO \
+            -keyalg RSA -keysize 3072 -validity 1 -dname 'CN=Cudzi'
+          podpis() { "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/$1.p12" --ks-type PKCS12 --ks-pass env:HESLO "${@:2}"; }
+          podpis cudzi --out "$RUNNER_TEMP/cudzia.apk" "$RUNNER_TEMP/nova.apk"
+          # Stará aj nová verzia majú ten istý kľúč rovnakého druhu ako ostré vydanie.
+          keytool -genkeypair -keystore "$RUNNER_TEMP/nas.p12" -storetype PKCS12 -alias skuska -storepass:env HESLO \
+            -keyalg RSA -keysize 4096 -validity 1 -dname 'CN=Poznamkovnik'
+          podpis nas "$RUNNER_TEMP/stara.apk"
+          podpis nas "$RUNNER_TEMP/nova.apk"
+
+      - name: Kontrola Rustu
+        working-directory: src-tauri
+        run: cargo clippy --locked --target x86_64-linux-android -- -D warnings
+
+      - name: Štart emulátora
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name skuska --package "$OBRAZ" --device pixel_6
+          nohup emulator -avd skuska -no-window -no-audio -no-boot-anim -no-snapshot -camera-back emulated -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.txt" 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
+            { tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1; }
+          adb shell 'input keyevent 82; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global hide_error_dialogs 1'
+
+      - name: Skúška
+        run: |
+          node src-tauri/nastroje/skuska_emulator.mjs "$RUNNER_TEMP/stara.apk" snimky "$RUNNER_TEMP/nova.apk" "$RUNNER_TEMP/cudzia.apk"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: emulator-snimky
+          path: snimky/
+          if-no-files-found: ignore
+          retention-days: 14

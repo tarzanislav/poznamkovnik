@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pozadie pred načítaním stránky; potom ho aplikácia nastaví podľa svojho vzhľadu. -->
+    <color name="pozadie">#FFF1F4F1</color>
+    <!-- Pozadie ikony; popredie je drawable/ikona_popredie. -->
+    <color name="ikona_pozadie">#FF25513F</color>
+</resources>

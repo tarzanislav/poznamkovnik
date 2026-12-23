@@ -1,0 +1,9 @@
+{
+  "0.1.0": {
+    "sk": ["Prvá verzia: poznámky, nákupný zoznam a spoločný priestor pre rodinu.", "Všetko sa zašifruje skôr, než to opustí tvoje zariadenie.", "Funguje aj bez internetu."],
+    "cs": ["První verze: poznámky, nákupní seznam a společný prostor pro rodinu.", "Všechno se zašifruje dřív, než to opustí tvoje zařízení.", "Funguje i bez internetu."],
+    "en": ["First version: notes, a shopping list and a shared space for your family.", "Everything is encrypted before it leaves your device.", "It works without internet, too."],
+    "de": ["Erste Version: Notizen, Einkaufsliste und ein gemeinsamer Bereich für die Familie.", "Alles wird verschlüsselt, bevor es dein Gerät verlässt.", "Funktioniert auch ohne Internet."],
+    "ru": ["Первая версия: заметки, список покупок и общее место для семьи.", "Всё шифруется ещё до того, как покинет твоё устройство.", "Работает и без интернета."]
+  }
+}

@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Export do súboru a dovoz (0001 §8, §10). Súbor je nešifrovaný a NIKDY neobsahuje kľúče:
+// ani kľúčenku, ani kľúče fotiek, ani záchranný kód. Obsahuje len priestory, nie dokument `ucet`.
+
+import { Chyba } from '../chyby'
+import { bezPrazdnych, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
+import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Zaznam } from '../rozhranie'
+import { idDokumentu } from '../sifrovanie/kluce'
+import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
+import { rozbalZip, type SuborZip, zbalZip } from '../zip'
+import type { KolekciaLoro } from './kolekcia'
+import type { PriestorJadra } from './priestor'
+import type { PrilohyJadra } from './prilohy'
+
+const FORMAT = 1
+const UDAJE = 'poznamkovnik.json'
+/** Priečinok príloh je súčasť formátu: podľa neho ich dovoz nájde. Preto sa neprekladá. */
+const PRILOHY = 'prilohy'
+const NAZVY: NazvyExportu = { poznamky: 'poznamky', zoznamy: 'zoznamy', moje: 'Moje', rodina: 'Rodina', nakup: 'Nákup', bezNazvu: 'Bez názvu' }
+
+interface PriestorZalohy {
+  readonly id: string
+  readonly druh: string
+  readonly nazov: string
+  readonly predvolenyZoznam: Id
+  readonly zosity: readonly Zosit[]
+  readonly stitky: readonly Stitok[]
+  readonly poznamky: readonly (Poznamka & { readonly telo: readonly Blok[] })[]
+  readonly zoznamy: readonly (Zoznam & { readonly polozky: readonly Polozka[] })[]
+  readonly kategorie: readonly Kategoria[]
+  readonly obchody: readonly Obchod[]
+  readonly pamat: Readonly<Record<string, PamatPolozky>>
+}
+
+export interface ZdrojZalohy {
+  readonly prilohy: PrilohyJadra
+  readonly priestory: { hodnota(): readonly PriestorJadra[] }
+  readonly sukromny: PriestorJadra | undefined
+  readonly teraz: () => number
+}
+
+export class ZalohaJadra implements Zaloha {
+  constructor(readonly j: ZdrojZalohy) {}
+
+  // V prvej verzii zdravotné obmedzenia neexistujú; voľba `zdravie` preto zatiaľ nič nepridá.
+  exportuj(moznosti: { readonly priestory?: readonly IdPriestoru[]; readonly zdravie?: boolean; readonly nazvy?: Partial<NazvyExportu> } = {}): Promise<Blob> {
+    return this.#zbal(moznosti.priestory, moznosti.nazvy)
+  }
+
+  automatickaZaloha(): Promise<Blob> {
+    return this.#zbal(undefined)
+  }
+
+  async #zbal(len: readonly IdPriestoru[] | undefined, preklad: Partial<NazvyExportu> = {}): Promise<Blob> {
+    const nazvy = nazvySuborov(preklad)
+    const kodovac = new TextEncoder()
+    const subory: SuborZip[] = []
+    const priestory: PriestorZalohy[] = []
+    const mena = new Set<string>()
+    for (const p of this.j.priestory.hodnota()) {
+      if (len !== undefined && !len.includes(p.kontext.id)) continue
+      const z = await this.#priestor(p)
+      priestory.push(z)
+      const priecinok = z.druh === 'rodina' ? menoSuboru(z.nazov, nazvy.rodina) : nazvy.moje
+      for (const n of z.poznamky) {
+        const nazov = jedinecne(mena, `${nazvy.poznamky}/${priecinok}/${menoSuboru(n.nazov || prvyRiadok(n.telo), nazvy.bezNazvu)}`, '.md')
+        const obsah = `${n.nazov === '' ? '' : `# ${n.nazov}\n\n`}${markdownBlokov(n.telo)}\n`
+        subory.push({ nazov, obsah: kodovac.encode(obsah) })
+        for (const id of n.prilohy) {
+          const b = await this.j.prilohy.obsah(id)
+          if (b !== undefined) subory.push({ nazov: `${PRILOHY}/${id}`, obsah: new Uint8Array(await b.arrayBuffer()) })
+        }
+      }
+      for (const n of z.zoznamy) {
+        const nazov = jedinecne(mena, `${nazvy.zoznamy}/${priecinok}/${menoSuboru(n.nazov, nazvy.nakup)}`, '.md')
+        const riadky = n.polozky.map((x) => `- [${x.odskrtnute ? 'x' : ' '}] ${[x.mnozstvo, x.jednotka, x.nazov].filter(Boolean).join(' ')}${x.poznamka ? ` (${x.poznamka})` : ''}`)
+        subory.push({ nazov, obsah: kodovac.encode(`${riadky.join('\n')}\n`) })
+      }
+    }
+    const udaje = { format: FORMAT, vytvorene: this.j.teraz(), priestory }
+    subory.unshift({ nazov: UDAJE, obsah: kodovac.encode(JSON.stringify(udaje, undefined, 1)) })
+    return zbalZip(subory, this.j.teraz())
+  }
+
+  async #priestor(p: PriestorJadra): Promise<PriestorZalohy> {
+    const info = p.info.hodnota()
+    const poznamky: (Poznamka & { telo: readonly Blok[] })[] = []
+    for (const n of await p.poznamky.hlavicky.pripravene()) poznamky.push({ ...n, telo: await p.poznamky.bloky(n.id) })
+    const zoznamy: (Zoznam & { polozky: readonly Polozka[] })[] = []
+    for (const n of await p.zoznamy.hlavicky.vsetky.pripravene()) zoznamy.push({ ...n, polozky: await p.zoznamy.polozky(n.id).pripravene() })
+    return {
+      id: info.id,
+      druh: info.druh,
+      nazov: info.nazov,
+      predvolenyZoznam: p.zoznamy.predvoleny.hodnota(),
+      zosity: await p.poznamky.zosity.vsetky.pripravene(),
+      stitky: await p.poznamky.stitky.vsetky.pripravene(),
+      poznamky,
+      zoznamy,
+      kategorie: await p.zoznamy.kategorie.vsetky.pripravene(),
+      obchody: await p.zoznamy.obchody.vsetky.pripravene(),
+      pamat: Object.fromEntries(await p.zoznamy.pamat.pripravene()),
+    }
+  }
+
+  // ───────── Dovoz ─────────
+
+  async importuj(zip: Blob): Promise<VysledokImportu> {
+    const ciel = this.j.sukromny
+    if (ciel === undefined) throw new Chyba('neplatne', 'Spoločné zariadenie nemá kam dovážať')
+    const subory = new Map((await rozbalZip(zip)).map((s) => [s.nazov, s.obsah]))
+    const udaje = subory.get(UDAJE)
+    if (udaje === undefined) throw new Chyba('neplatne', 'Toto nie je záloha Poznámkovníka')
+    let j: Record<string, unknown>
+    try {
+      j = objekt(JSON.parse(new TextDecoder().decode(udaje)))
+    } catch {
+      throw new Chyba('neplatne', 'Záloha je poškodená')
+    }
+    if (typeof j['format'] !== 'number' || !Array.isArray(j['priestory'])) throw new Chyba('neplatne', 'Záloha je poškodená')
+    if (j['format'] > FORMAT) throw new Chyba('len_na_citanie', 'Zálohu vytvorila novšia verzia aplikácie')
+    const v = { pridane: 0, preskocene: 0, chyby: [] as string[] }
+    const skus = async (co: string, f: () => Promise<number | boolean>): Promise<void> => {
+      try {
+        const n = await f()
+        if (typeof n === 'number') v.pridane += n
+        else if (n) v.pridane++
+        else v.preskocene++
+      } catch (e) {
+        v.chyby.push(`${co}: ${e instanceof Error ? e.message : 'chyba'}`)
+      }
+    }
+    for (const p of j['priestory'].map(objekt)) {
+      for (const [zoznam, kolekcia] of [
+        [p['zosity'], ciel.poznamky.zosity],
+        [p['stitky'], ciel.poznamky.stitky],
+        [p['kategorie'], ciel.zoznamy.kategorie],
+        [p['obchody'], ciel.zoznamy.obchody],
+      ] as const) {
+        for (const z of pole(zoznam)) await skus(text(z['nazov']), () => dovezZaznam(kolekcia as unknown as KolekciaLoro<Zaznam>, z))
+      }
+      for (const n of pole(p['poznamky'])) await skus(text(n['nazov'], 'poznámka'), () => this.#dovezPoznamku(ciel, n, subory))
+      for (const n of pole(p['zoznamy'])) await skus(text(n['nazov'], 'zoznam'), () => this.#dovezZoznam(ciel, n, text(p['predvolenyZoznam'])))
+      const pamat = ciel.zoznamy.pamat
+      await pamat.pripravene()
+      for (const [k, h] of Object.entries(objekt(p['pamat']))) {
+        if (!pamat.hodnota().has(k)) await skus(k, () => ciel.zoznamy.zapamataj(k, objekt(h) as PamatPolozky).then(() => true))
+      }
+    }
+    return v
+  }
+
+  /** Id v cieli: pôvodné, alebo iné, ak bol taký dokument natrvalo zmazaný; `undefined` = už tu je. */
+  #volneId(ciel: PriestorJadra, povodne: string): Id | undefined {
+    const { spravca, id: priestor, semienko } = ciel.kontext
+    let id = idDokumentuZModulu(povodne)
+    for (let i = 0; i < 5; i++) {
+      const r = spravca.riadok(priestor, id)
+      if (r === undefined || (r.hlavicka === undefined && !r.zmazaneTrvalo && r.nahrobok === undefined)) return id
+      if (!r.zmazaneTrvalo) return undefined
+      id = idDokumentu(semienko(0)!, 'dovoz', id)
+    }
+    return undefined
+  }
+
+  async #dovezPoznamku(ciel: PriestorJadra, n: Record<string, unknown>, subory: ReadonlyMap<string, Uint8Array<ArrayBuffer>>): Promise<boolean> {
+    const id = this.#volneId(ciel, text(n['id']))
+    if (id === undefined) return false
+    const dalsie = bezPrazdnych({
+      vytvorene: cisloAleboNic(n['vytvorene']),
+      upravene: cisloAleboNic(n['upravene']),
+      pripnuta: n['pripnuta'] === true ? true : undefined,
+      archivovana: n['archivovana'] === true ? true : undefined,
+    })
+    const farba = cisloAleboNic(n['farba'])
+    const zosit = n['zosit'] === undefined ? undefined : text(n['zosit'])
+    await ciel.poznamky.vytvorZBlokov(
+      {
+        nazov: text(n['nazov']),
+        stitky: zoznamTextov(n['stitky']),
+        ...(zosit === undefined ? {} : { zosit }),
+        ...(farba === undefined ? {} : { farba }),
+      },
+      pole(n['telo']).map(blok),
+      undefined,
+      id,
+      dalsie,
+    )
+    for (const p of zoznamTextov(n['prilohy'])) {
+      const obsah = subory.get(`${PRILOHY}/${p}`)
+      if (obsah === undefined) continue
+      const type = obsah[0] === 0xff && obsah[1] === 0xd8 ? 'image/jpeg' : 'image/webp'
+      const b = new Blob([obsah], { type })
+      const nahlad = b.size <= 100_000 ? b : new Blob([], { type })
+      await this.j.prilohy.uloz(b, nahlad, { priestor: ciel.kontext.id, druh: 'poznamka', id })
+    }
+    return true
+  }
+
+  async #dovezZoznam(ciel: PriestorJadra, n: Record<string, unknown>, predvolenyZdroj: string): Promise<number | boolean> {
+    const polozky = pole(n['polozky']) as unknown as Polozka[]
+    const h = ciel.zoznamy.hlavicky
+    // Predvolený zoznam sa nezakladá druhý raz; jeho položky prejdú do predvoleného zoznamu.
+    if (n['id'] === predvolenyZdroj) return ciel.zoznamy.dovezPolozky(h.predvolenyKam.dok, polozky)
+    const id = this.#volneId(ciel, text(n['id']))
+    if (id === undefined) return false
+    const obchod = n['obchod'] === undefined ? undefined : text(n['obchod'])
+    await h.pridaj({ id, nazov: text(n['nazov']), triedenie: text(n['triedenie'], 'kategoria') as Zoznam['triedenie'], ...(obchod === undefined ? {} : { obchod }) })
+    await ciel.zoznamy.dovezPolozky(id, polozky)
+    return true
+  }
+}
+
+async function dovezZaznam(k: KolekciaLoro<Zaznam>, z: Record<string, unknown>): Promise<boolean> {
+  const id = text(z['id'])
+  const maju = await k.maVDokumente(id)
+  // Predvolený zošit v zálohe bez vlastného názvu je len predvolený zošit.
+  if (id === '' || maju || (k.popis.vzdy?.includes(id) && z['nazov'] === '')) return false
+  await k.pridaj({ ...(z as object), id } as never)
+  return true
+}
+
+const pole = (h: unknown): Record<string, unknown>[] => (Array.isArray(h) ? h.map(objekt) : [])
+
+const blok = (b: Record<string, unknown>): Blok => ({
+  druh: text(b['druh'], 'odsek'),
+  vlastnosti: objekt(b['vlastnosti']),
+  text: pole(b['text']).map((u): UsekTextu => {
+    const a = objekt(u['attributes'])
+    return Object.keys(a).length === 0 ? { insert: text(u['insert']) } : { insert: text(u['insert']), attributes: a }
+  }),
+})
+
+const prvyRiadok = (telo: readonly Blok[]): string => telo.map((b) => b.text.map((u) => u.insert).join('').trim()).find((r) => r !== '') ?? ''
+
+/** Názov súboru bez znakov, ktoré Windows nedovolí. */
+function menoSuboru(nazov: string, predvolene: string): string {
+  const m = nazov
+    .replace(/[\u0000-\u001f<>:"/\\|?*]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .slice(0, 80)
+    .replace(/[. ]+$/u, '')
+  return m === '' || /^(?:con|prn|aux|nul|com\d|lpt\d)$/iu.test(m) ? predvolene : m
+}
+
+/** Preklad nesmie pokaziť súbor: nepoužiteľné meno alebo priečinok príloh nahradí slovenčina. */
+function nazvySuborov(preklad: Partial<NazvyExportu>): NazvyExportu {
+  const meno = (k: keyof NazvyExportu): string => menoSuboru(preklad[k] ?? '', NAZVY[k])
+  const priecinok = (k: 'poznamky' | 'zoznamy'): string => (meno(k).toLowerCase() === PRILOHY ? NAZVY[k] : meno(k))
+  return { poznamky: priecinok('poznamky'), zoznamy: priecinok('zoznamy'), moje: meno('moje'), rodina: meno('rodina'), nakup: meno('nakup'), bezNazvu: meno('bezNazvu') }
+}
+
+function jedinecne(mena: Set<string>, zaklad: string, pripona: string): string {
+  let m = zaklad + pripona
+  for (let i = 2; mena.has(m.toLowerCase()); i++) m = `${zaklad} (${i})${pripona}`
+  mena.add(m.toLowerCase())
+  return m
+}
+

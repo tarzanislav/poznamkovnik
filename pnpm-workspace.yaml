@@ -1,0 +1,24 @@
+packages:
+  - app
+  - packages/*
+  - server
+
+# Pravidlá závislostí (docs/rozhodnutia/0004). Zmena potrebuje zdôvodnenie v žiadosti.
+# Nová verzia balíka sa použije najskôr 7 dní po zverejnení.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+# chokidar 4.0.3 (len vývoj, cez svelte-check): vydaný v decembri 2024 tým istým správcom bez potvrdenia pôvodu, ktoré mala 4.0.1.
+# Výnimka platí len pre túto presnú verziu.
+trustPolicyExclude:
+  - chokidar@4.0.3
+# Žiadne inštalačné skripty, ani v koreni.
+ignoreScripts: true
+ignorePnpmfile: true
+strictDepBuilds: true
+blockExoticSubdeps: true
+savePrefix: ''
+engineStrict: true
+allowBuilds:
+  esbuild: false
+  workerd: false
+  sharp: false
