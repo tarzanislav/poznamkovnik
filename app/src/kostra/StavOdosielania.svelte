@@ -56,6 +56,7 @@
     font-weight: 550;
     line-height: 1.25;
     text-align: left;
+    overflow-wrap: break-word;
   }
   button:not(.tl):hover {
     background: var(--stlacene);

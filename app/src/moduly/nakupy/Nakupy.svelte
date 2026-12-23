@@ -2,7 +2,7 @@
 <!-- Nákupný zoznam. Bežné zobrazenie a „v obchode“: väčšie riadky, bez lišty, obrazovka nezhasína. -->
 <script lang="ts">
   import type { NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, najdiClena, skus } from '../../lib/app.svelte'
@@ -10,6 +10,7 @@
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { strateny } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
@@ -78,12 +79,20 @@
     return [id]
   }
 
+  /** Vec prejde medzi kúpené a fokus, ktorý bol na nej, pokračuje na ďalšej, aby sa dalo odškrtávať ďalej. */
+  function presun(id: string) {
+    const riadky = [...document.querySelectorAll<HTMLElement>('.vec [role=checkbox]')]
+    const i = riadky.indexOf(document.activeElement as HTMLElement)
+    drzane.delete(id)
+    if (i !== -1) void tick().then(() => strateny() && (riadky[i + 1]?.isConnected ? riadky[i + 1] : riadky[i - 1])?.focus({ preventScroll: true }))
+  }
+
   function prepni(p: Polozka) {
     const nove = !p.odskrtnute
     const ids = zastupuje(p.id)
     for (const id of ids) {
       clearTimeout(drzane.get(id))
-      if (nove) drzane.set(id, setTimeout(() => drzane.delete(id), 650))
+      if (nove) drzane.set(id, setTimeout(() => presun(id), 650))
       else drzane.delete(id)
     }
     if (nove && vObchode) navigator.vibrate?.(12)
@@ -281,7 +290,6 @@
   h1 {
     flex: 1;
     min-width: 0;
-    overflow-wrap: anywhere;
   }
   .zoznamy {
     display: flex;
@@ -318,14 +326,14 @@
   .stav-zoznamu,
   .kupene-hlava {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--m-3);
+    gap: 4px var(--m-3);
     margin-bottom: 10px;
   }
   .stav-zoznamu .tl {
-    flex: none;
-    white-space: nowrap;
+    max-width: 100%;
   }
   .stav-zoznamu p {
     color: var(--text-2);
@@ -366,12 +374,13 @@
     --okraj: 76px;
   }
   .obchod header {
+    flex-wrap: wrap;
     gap: var(--m-3);
     margin: 0;
     padding: calc(var(--hore) + 12px) calc(16px + var(--vpravo)) 12px calc(16px + var(--vlavo));
   }
   .kde {
-    flex: 1;
+    flex: 1 1 9rem;
     min-width: 0;
   }
   .kde p {
@@ -391,11 +400,15 @@
     background: var(--papier);
   }
   .posledne span {
+    display: -webkit-box;
     min-width: 0;
     overflow: hidden;
     font-weight: 550;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
   .posledne .tl {
     flex: none;

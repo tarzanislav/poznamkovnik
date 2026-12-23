@@ -2,12 +2,14 @@
 <!-- Poznámky: vľavo zoznam, vpravo otvorená poznámka; na telefóne vždy len jedno z toho. -->
 <script lang="ts">
   import type { Poznamka, Stitok, VysledokHladania } from '@poznamkovnik/jadro'
+  import { tick } from 'svelte'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, otvorenyZosit, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
+  import { strateny, zameraj } from '../../lib/zameraj'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
@@ -103,6 +105,21 @@
     }
   })
 
+  let detail: HTMLElement
+  /** Na počítači ostáva zoznam vedľa poznámky. Kto ju otvoril klávesom, má byť hneď v nej, nie za všetkými riadkami. */
+  function otvor(id: string, klavesou: boolean) {
+    chod('poznamky', id)
+    if (klavesou) void tick().then(() => zameraj(detail.querySelector<HTMLElement>('[data-zaciatok]') ?? detail))
+  }
+  const naRiadok = (id: string) => document.querySelector<HTMLElement>(`[data-poznamka="${CSS.escape(id)}"]`)
+  // Po návrate zo zavretej poznámky pokračuje fokus na jej riadku.
+  $effect(() => {
+    const id = otvorena
+    return () => {
+      if (id) void tick().then(() => strateny() && naRiadok(id)?.checkVisibility() && naRiadok(id)?.focus({ preventScroll: true }))
+    }
+  })
+
   async function nova() {
     const j = jadro()
     const kam = j.sukromny ?? j.rodina.priestor.hodnota()
@@ -191,7 +208,7 @@
                   otvorena={p.id === otvorena}
                   dotaz={v ? dotaz.trim() : undefined}
                   najdene={v}
-                  otvor={() => chod('poznamky', p.id)}
+                  otvor={(klavesou) => otvor(p.id, klavesou)}
                 />
               </li>
             {/each}
@@ -207,7 +224,16 @@
     </div>
   </section>
 
-  <section class="obsah">
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <section
+    class="obsah"
+    bind:this={detail}
+    onkeydown={(e) => {
+      // Esc vráti z poznámky do zoznamu vedľa nej; okno a ponuka si Esc nechajú pre seba.
+      const riadok = e.key === 'Escape' && !e.defaultPrevented && otvorena ? naRiadok(otvorena) : undefined
+      if (riadok?.checkVisibility()) riadok.focus()
+    }}
+  >
     {#if vKosi}
       <Kos {priestory} dozadu={() => spat('poznamky')} />
     {:else if otvorena}
@@ -255,12 +281,15 @@
   }
   header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     margin-right: -10px;
     padding-bottom: 8px;
   }
   h1 {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
   }
   .hladanie {
     display: flex;

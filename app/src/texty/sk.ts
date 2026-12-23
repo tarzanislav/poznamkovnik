@@ -270,6 +270,8 @@ export const sk = {
     vObchode: 'V obchode',
     kupene: (co: string) => `Kúpené: ${co}`,
     mnozstvo: 'Množstvo',
+    menej: 'Menej',
+    viac: 'Viac',
     jednotka: 'Jednotka',
     bezJednotky: 'žiadna',
     kategoria: 'Oddelenie',

@@ -95,7 +95,7 @@
 
   <section class="harok karta" aria-label={txt().nastavenia.vzhlad}>
     <div>
-      <h3>{txt().nastavenia.rezim}</h3>
+      <h2>{txt().nastavenia.rezim}</h2>
       <Segment
         popis={txt().nastavenia.rezim}
         hodnota={vzhlad.teraz.rezim}
@@ -116,7 +116,7 @@
       </div>
     </fieldset>
     <div>
-      <h3>{txt().nastavenia.pismo}</h3>
+      <h2>{txt().nastavenia.pismo}</h2>
       <Segment popis={txt().nastavenia.pismo} hodnota={vzhlad.teraz.pismo} zmena={(pismo) => nastavVzhlad({ pismo })} moznosti={PISMA.map((id) => ({ id, text: txt().nastavenia.pisma[id] }))} />
     </div>
     <VyberJazyka />
@@ -124,7 +124,7 @@
 
   {#if instalacia !== 'netreba'}
     <section class="harok karta plocha">
-      <div><h3>{txt().nastavenia.naPlochu}</h3><p class="male tlmene">{txt().nastavenia.naPlochuText}</p></div>
+      <div><h2>{txt().nastavenia.naPlochu}</h2><p class="male tlmene">{txt().nastavenia.naPlochuText}</p></div>
       <button class="tl" onclick={naPlochu}><Ikona meno="telefon" velkost={22} />{txt().nastavenia.naPlochu}</button>
     </section>
   {/if}
@@ -205,7 +205,7 @@
     gap: var(--m-5);
     padding: var(--m-4);
   }
-  h3,
+  .karta h2,
   legend {
     margin-bottom: 8px;
     padding: 0;
@@ -294,7 +294,7 @@
     gap: var(--m-3);
     justify-items: start;
   }
-  .plocha h3 {
+  .plocha h2 {
     margin-bottom: 2px;
   }
   ul {

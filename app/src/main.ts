@@ -2,6 +2,7 @@
 import './styl/tokeny.css'
 import './styl/zaklad.css'
 import './styl/kresba.css'
+import './styl/kontrast.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
 import { sledujChyby } from './lib/chyby'

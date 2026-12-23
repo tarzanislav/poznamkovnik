@@ -269,6 +269,8 @@ export const cs: Texty = {
     vObchode: 'V obchodě',
     kupene: (co) => `Koupené: ${co}`,
     mnozstvo: 'Množství',
+    menej: 'Méně',
+    viac: 'Více',
     jednotka: 'Jednotka',
     bezJednotky: 'žádná',
     kategoria: 'Oddělení',

@@ -5,6 +5,7 @@
   import { oznamChybu } from '../lib/toasty.svelte'
   import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
   import Kroky from '../moduly/nastavenia/Kroky.svelte'
+  import { nadpisKroku } from '../lib/zameraj'
   import { platforma } from '../platforma'
   import Ikona from '../prvky/Ikona.svelte'
   import Logo from '../prvky/Logo.svelte'
@@ -43,7 +44,7 @@
       {:else}
         <Logo velkost={40} />
       {/if}
-      <span class="meno" class:mensie={ukazat === 'pripojenie'}>{ukazat === 'pripojenie' ? txt().pripojenie.nadpis : txt().aplikacia}</span>
+      {#if ukazat === 'pripojenie'}<h1 class="meno mensie">{txt().pripojenie.nadpis}</h1>{:else}<span class="meno">{txt().aplikacia}</span>{/if}
       <span class="jazyky">
         <Menu
           popis={txt().nastavenia.jazyk}
@@ -63,7 +64,7 @@
       {:else if ukazat === 'pripojenie'}
         <Pripojenie zaciatok={() => zaciatok} hotovo={(j) => j && hotovo(j)} />
       {:else}
-        <h1>{txt().start.nadpis}</h1>
+        <h1 use:nadpisKroku>{txt().start.nadpis}</h1>
         <p>{txt().start.text}</p>
         <p>{txt().start.kod}</p>
         {#if chyba}<p role="alert" class="chyba">{txt().start.chyba}</p>{/if}
@@ -79,6 +80,7 @@
 <style>
   main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     height: var(--vyska, 100dvh);
     place-items: center;
     overflow-y: auto;
@@ -93,7 +95,7 @@
   }
   .hlava {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     padding-left: var(--m-5);
     align-items: center;
     min-height: 48px;
@@ -106,6 +108,7 @@
     font-size: var(--p-4);
     font-weight: 640;
     letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
   }
   .jazyky {
     padding-right: var(--m-2);
@@ -123,8 +126,8 @@
   .obsah.vyssie {
     padding-top: var(--m-5);
   }
-  h1 {
-    font-size: clamp(2.1rem, 9.5vw, 2.7rem);
+  .obsah h1 {
+    font-size: min(2.7rem, max(9.5vw, 1.25rem));
   }
   p {
     max-width: 46ch;
@@ -136,6 +139,7 @@
   }
   .tlacidla {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     margin-top: auto;
     padding-top: var(--m-4);

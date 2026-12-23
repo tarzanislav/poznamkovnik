@@ -271,6 +271,8 @@ export const en: Texty = {
     vObchode: 'In the shop',
     kupene: (co) => `Bought: ${co}`,
     mnozstvo: 'Amount',
+    menej: 'Less',
+    viac: 'More',
     jednotka: 'Unit',
     bezJednotky: 'none',
     kategoria: 'Aisle',

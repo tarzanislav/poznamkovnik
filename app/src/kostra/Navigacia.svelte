@@ -14,6 +14,9 @@
 
   const novinky = sleduj(() => jadro().odkazy.novinky)
 
+  /** Odhad šírky všetkých názvov spolu v em; podľa neho sa písmo spodnej lišty zmestí na šírku telefónu. */
+  const sirkaNazvov = $derived(MODULY.reduce((n, m) => n + m.nazov(txt()).length, 0) * 0.56)
+
   function prejdi(e: MouseEvent, id: string) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return
     e.preventDefault()
@@ -21,7 +24,7 @@
   }
 </script>
 
-<nav class="netlacit" class:bez-listy={bezListy} aria-label={txt().moduly.navigacia}>
+<nav class="netlacit" class:bez-listy={bezListy} style:--sirka-nazvov={sirkaNazvov} aria-label={txt().moduly.navigacia}>
   <div class="znacka len-siroke"><Logo velkost={34} /><span>{txt().aplikacia}</span></div>
   <button class="zapis len-siroke" onclick={zapisat}><Ikona meno="pero" />{txt().zapis.tlacidlo}</button>
   <ul>
@@ -50,7 +53,8 @@
     margin: 0 auto;
   }
   li {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
   }
   a {
     position: relative;
@@ -60,7 +64,8 @@
     gap: 2px;
     padding: 6px 2px 7px;
     color: var(--text-3);
-    font-size: 0.78rem;
+    /* Štyri názvy musia ostať vedľa seba celé aj pri dvojnásobnom písme na úzkom telefóne. */
+    font-size: min(0.8125rem, calc((100vw - 24px) / var(--sirka-nazvov, 17)));
     font-weight: 550;
     line-height: 1.2;
     text-decoration: none;
@@ -86,6 +91,7 @@
   }
   a[aria-current] {
     color: var(--pero);
+    font-weight: 680;
   }
   a[aria-current] .ikona {
     background: var(--pero-jemne);
@@ -145,6 +151,7 @@
     }
     li {
       flex: none;
+      min-width: auto;
     }
     a {
       flex-direction: row;

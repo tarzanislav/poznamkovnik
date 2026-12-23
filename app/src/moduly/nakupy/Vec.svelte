@@ -25,6 +25,7 @@
   const mnozstvo = $derived(textMnozstva(polozka, txt()))
   const berie = $derived(najdiClena(clenovia, polozka.beriem))
   const pridal = $derived(najdiClena(clenovia, polozka.pridal))
+  const ktoBerie = $derived(berie && !polozka.odskrtnute ? (berie.somToJa ? txt().nakupy.beriem : txt().nakupy.berie(berie.meno)) : '')
   /** Kto vec pridal, ak som to nebol ja. */
   const cudzi = $derived(!vObchode && clenovia.length > 1 && pridal && !pridal.somToJa && !polozka.odskrtnute ? pridal : undefined)
 </script>
@@ -34,14 +35,14 @@
     class="hlavne"
     role="checkbox"
     aria-checked={polozka.odskrtnute}
-    aria-label={[polozka.nazov, mnozstvo, polozka.poznamka].filter(Boolean).join(', ')}
+    aria-label={[polozka.nazov, mnozstvo, polozka.poznamka, ktoBerie, cudzi && txt().nakupy.pridal(cudzi.meno)].filter(Boolean).join(', ')}
     onclick={prepni}
   >
     <span class="stvorcek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 4.600 4.600L19 7.400" /></svg></span>
     <span class="telo">
-      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /><span class="len-citacka">{txt().nakupy.pridal(cudzi.meno)}</span></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
+      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
       {#if polozka.poznamka}<span class="popis">{polozka.poznamka}</span>{/if}
-      {#if berie && !polozka.odskrtnute}<span class="popis berie">{berie.somToJa ? txt().nakupy.beriem : txt().nakupy.berie(berie.meno)}</span>{/if}
+      {#if ktoBerie}<span class="popis berie">{ktoBerie}</span>{/if}
     </span>
   </button>
   {#if uprav}<button class="tl-ikona" aria-label={txt().nakupy.upravit(polozka.nazov)} onclick={uprav}><Ikona meno="viac" velkost={22} /></button>{/if}
@@ -109,11 +110,14 @@
   }
   .riadok-1 {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 10px;
+    gap: 0 10px;
   }
   .nazov {
-    flex: 1;
+    /* Kým je na názov aspoň toľko miesta, množstvo je vedľa neho; pri veľkom písme prejde pod názov. */
+    flex: 1 1 min(5.5em, 100%);
+    min-width: 0;
     font-size: 1.125rem;
     font-weight: 550;
     line-height: 1.3;

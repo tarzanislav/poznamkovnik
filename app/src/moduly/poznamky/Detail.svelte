@@ -219,7 +219,7 @@
   })
 </script>
 
-<div class="detail">
+<div class="detail" role="region" aria-label={nazov.trim() || txt().poznamky.bezNazvu} data-zaciatok>
   <header class="horna">
     <button class="tl-ikona dozadu" aria-label={txt().spolocne.spat} onclick={dozadu}><Ikona meno="dozadu" /></button>
     {#if poznamka}
@@ -290,7 +290,7 @@
     {/if}
 
     {#if !lenCitanie && lista.length > 0}
-      <div class="nastroje" role="toolbar" aria-label={txt().editor.nastroje}>
+      <div class="nastroje" role="group" aria-label={txt().editor.nastroje}>
         {#each lista as n (n.id)}
           <button
             class="tl-ikona"
@@ -395,7 +395,8 @@
     outline: none;
     background: none;
     color: var(--text);
-    font-size: 1.72rem;
+    font-size: min(1.72rem, max(9.5vw, 1.2rem));
+    overflow-wrap: anywhere;
     font-weight: 640;
     line-height: 1.2;
     letter-spacing: -0.018em;
@@ -451,7 +452,8 @@
     color: var(--papier);
     box-shadow: var(--tien-2);
     font-size: var(--p-2);
-    white-space: nowrap;
+    width: max-content;
+    max-width: calc(100% - 24px);
     transform: translateX(-50%);
   }
   .nastroje {

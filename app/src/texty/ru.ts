@@ -273,6 +273,8 @@ export const ru: Texty = {
     vObchode: 'В магазине',
     kupene: (co) => `Куплено: ${co}`,
     mnozstvo: 'Количество',
+    menej: 'Меньше',
+    viac: 'Больше',
     jednotka: 'Единица',
     bezJednotky: 'нет',
     kategoria: 'Отдел',

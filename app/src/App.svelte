@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
   import type { Jadro, StavZariadenia, UdalostJadra } from '@poznamkovnik/jadro'
-  import { flushSync } from 'svelte'
+  import { flushSync, tick } from 'svelte'
   import { otvorJadro, UKAZKA } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
@@ -13,6 +13,7 @@
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
+  import { strateny, zameraj } from './lib/zameraj'
   import OChybe from './moduly/odkazy/OChybe.svelte'
   import { najdiModul } from './moduly/register'
   import { platforma } from './platforma'
@@ -40,6 +41,19 @@
   const cela = $derived(modul.celaObrazovka?.(casti) ?? false)
   const bezListy = $derived(modul.bezListy?.(casti) ?? false)
   const sTlacidlom = $derived(modul.zapis(casti))
+
+  $effect(() => {
+    document.title = stav.stav === 'pripravene' ? `${modul.nazov(txt())} – ${txt().aplikacia}` : txt().aplikacia
+  })
+  // Prechod na inú obrazovku na telefóne skryje tlačidlo, na ktorom bol fokus; pokračuje sa od nadpisu novej.
+  $effect(() => {
+    void cesta.teraz
+    void tick().then(() => {
+      if (stav.stav !== 'pripravene' || document.querySelector('dialog[open]') || !strateny()) return
+      const kam = [...document.querySelectorAll<HTMLElement>('#obsah [data-zaciatok], #obsah h1')].find((p) => p.checkVisibility())
+      if (kam) zameraj(kam)
+    })
+  })
 
   let straz: StrazUloziska | undefined
   let odpojene = $state(false)
@@ -302,11 +316,14 @@
   }
   .sam {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
     height: var(--vyska, 100dvh);
     place-items: center;
   }
   .ukazka {
     height: 26px;
+    overflow: hidden;
     background: var(--opak);
     color: var(--na-opaku);
     font-size: 0.8125rem;
@@ -344,7 +361,8 @@
     border-radius: 10px;
     background: var(--pero);
     color: var(--na-pere);
-    transform: translateY(-80px);
+    /* Podľa vlastnej výšky: pri veľkom písme je odkaz vyšší a pevné číslo by ho nechalo ležať na tlačidlách. */
+    transform: translateY(calc(-100% - 16px));
   }
   .preskoc:focus {
     transform: none;
