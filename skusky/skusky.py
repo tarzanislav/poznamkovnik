@@ -1804,7 +1804,7 @@ def skuska_n(s: Skuska) -> None:
     s.over(mama.s.locator("nav .bodka").count() == 0, "kým sa aplikácia neopýtala, nič nesvieti")
     server("posunHodiny", DEN)
     mama.ctx.clock.fast_forward(DEN)
-    mama.s.locator("nav .bodka").wait_for(timeout=30_000)
+    mama.s.locator("nav .bodka").locator("visible=true").wait_for(timeout=30_000)
     mama.chod("nastavenia")
     mama.tl(re.compile("^Napíš nám Máš novú odpoveď"), presne=False).click()
     mama.s.get_by_text("Ďakujem, opravím to vo verzii 0.1.2.").wait_for()
