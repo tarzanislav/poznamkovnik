@@ -924,7 +924,7 @@ export class JadroImpl implements Jadro {
       stav: this.#stavSync,
       teraz: () => {
         clearTimeout(this.#uspatie)
-        this.#uspatie = undefined
+        this.#navraty++
         for (const x of this.#zlozky.values()) x.sync.teraz()
         this.odkazy.teraz()
       },
@@ -956,6 +956,7 @@ export class JadroImpl implements Jadro {
       },
       predPozadim: async (moznosti) => {
         const zavriPo = moznosti?.zavriPo ?? (this.#v.p.platforma === 'web' || this.#v.p.platforma === 'windows' ? ZAVRI_PO : 0)
+        const navraty = this.#navraty
         for (const x of this.#zlozky.values()) x.sync.odisielDoPozadia()
 
         // Aj keď sa niečo nepodarilo uložiť, zvyšok má odísť; chyba sa vráti až na konci.
@@ -966,11 +967,13 @@ export class JadroImpl implements Jadro {
           return x.sync.pokoj()
         })
         await Promise.race([Promise.all(vsetky), new Promise((s) => setTimeout(s, 3000))])
-        // Návrat (`teraz`) uspatie zruší; druhé volanie ho len posunie.
-        clearTimeout(this.#uspatie)
-        this.#uspatie = setTimeout(() => {
-          for (const x of this.#zlozky.values()) x.sync.uspi()
-        }, zavriPo)
+        // Človek sa mohol vrátiť, kým sa odosielalo; vtedy sa už nezaspáva. Neskorší návrat uspatie zruší.
+        if (navraty === this.#navraty) {
+          clearTimeout(this.#uspatie)
+          this.#uspatie = setTimeout(() => {
+            for (const x of this.#zlozky.values()) x.sync.uspi()
+          }, zavriPo)
+        }
         await ulozene
       },
       udalosti: (prijemca) => {
@@ -1009,6 +1012,8 @@ export class JadroImpl implements Jadro {
   }
 
   #uspatie: ReturnType<typeof setTimeout> | undefined
+  /** Koľkokrát sa človek vrátil do aplikácie. */
+  #navraty = 0
 
   #prepocitajCerstvost(z: Zlozka): void {
     const { aktualne, k } = z.sync.cerstvost

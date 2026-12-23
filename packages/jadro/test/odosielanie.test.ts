@@ -209,6 +209,23 @@ describe('rozpočet odosielania', () => {
     expect(spojeni()).toBe(1)
   })
 
+  test('E6 kto sa vráti skôr, než sa odchod dokončí, nemá spiacu aplikáciu', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const spojeni = (): number => s.priestor(sukromny(a).kontext.id).spojenia.size
+    // Server odpovedá pomaly, odchod preto trvá; človek sa vráti počas neho aj tesne po ňom.
+    s.oneskorenie = 700
+    for (const ms of [0, 10, 500, 1500, 2900, 3100, 5000]) {
+      await pockaj(sukromny(a).zoznamy.pridajPolozky(sukromny(a).zoznamy.predvoleny.hodnota(), [{ nazov: `vec ${ms}` }]))
+      const odchod = a.jadro.synchronizacia.predPozadim({ zavriPo: 0 })
+      await posun(ms, 10)
+      a.jadro.synchronizacia.teraz()
+      await pockaj(odchod)
+      await posun(15 * S)
+      expect([ms, spojeni(), a.jadro.synchronizacia.cerstvost(sukromny(a).kontext.id).hodnota().aktualne]).toEqual([ms, 2, true])
+    }
+    await zosynchronizovane(a, b)
+  })
+
   test('E11 „Ísť nakupovať“ dotiahne novinky, ale bez signálu nečaká dlhšie než 2 s; čerstvosť neklame', async () => {
     const { s, a, b } = await dveZariadenia()
     const id = sukromny(a).kontext.id
