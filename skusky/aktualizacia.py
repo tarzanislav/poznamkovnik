@@ -285,7 +285,8 @@ def skuska_j3(s) -> None:
     z.s.wait_for_timeout(2_000)
     s.over(len(nacitani) == 1, "stránka sa obnovila práve raz, žiadna slučka")
     z.chod("nastavenia")
-    s.over("Verzia 0.1.1" in z.text(), "beží nová verzia")
+    cakaj(lambda: "Verzia 0.1.1" in z.text(), "beží nová verzia")
+    s.ok("beží nová verzia")
     z.tl("Skontrolovať novú verziu").click()
     z.s.get_by_text("Máš najnovšiu verziu.").wait_for()
     s.ok("„Skontrolovať novú verziu“ povie, že je najnovšia")
@@ -646,7 +647,8 @@ def skuska_j9(s) -> None:
     pole = z.s.get_by_role("textbox").first
     cakaj(lambda: pole.input_value() == "Bolo by dobré mať", "rozpísaný odkaz po aktualizácii")
     z.chod("nastavenia")
-    s.over("Verzia 0.1.2" in z.text(), "po novom otvorení beží nová verzia a rozpísaný odkaz ostal")
+    cakaj(lambda: "Verzia 0.1.2" in z.text(), "po novom otvorení beží nová verzia a rozpísaný odkaz ostal")
+    s.ok("po novom otvorení beží nová verzia a rozpísaný odkaz ostal")
     s.bez_chyb()
 
 
