@@ -386,7 +386,13 @@ over((await vysledok).kod === 'zrusene' && cisloVerzie() === '1000', 'zrušenie 
 const potvrd = async () => {
   void s.volaj('plugin:obal|aktualizacia_nainstaluj').catch(() => {})
   await tukni('Update')
-  await skusaj(async () => { if (cisloVerzie() !== '2000') throw new Error('ešte nie') }, 40).catch(() => snimka(`5-ostala-stara-${Date.now()}`))
+  await skusaj(async () => {
+    if (cisloVerzie() !== '2000') throw new Error('ešte nie')
+  }, 40).catch(() => {
+    snimka(`5-ostala-stara-${Date.now()}`)
+    console.log(`            stará verzia ostala; ${okno()}`)
+    console.log(shell('logcat -d -t 4000 | grep -iE "PackageInstaller|InstallStaging|installd|Aktualiz|INSTALL_FAILED" | tail -25 || true'))
+  })
   return cisloVerzie()
 }
 over((await potvrd()) === '2000', `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
