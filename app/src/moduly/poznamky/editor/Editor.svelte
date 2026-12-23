@@ -94,7 +94,9 @@
         return true
       },
       stopEvent: (e) => e.target === tl,
-      ignoreMutation: (m) => !contentDOM.contains(m.target),
+      // Enter na telefóne spraví najprv prehliadač a editor ho spozná až podľa nového riadka vedľa textu.
+      // Keby sa táto zmena prehliadla, ďalšie riadky by sa písali mimo poznámky a stratili by sa.
+      ignoreMutation: (m) => m.type === 'attributes' || tl.contains(m.target),
     }
   }
 
@@ -232,9 +234,12 @@
         ohlas(novy)
       },
       handleDOMEvents: {
-        beforeinput: () => {
+        beforeinput: (p, e) => {
           otvorena.oznamPisanie()
-          return false
+          // Klávesnica telefónu neposiela Backspace ako kláves. Na začiatku riadka by prehliadač premiestnil text mimo neho.
+          if (e.inputType !== 'deleteContentBackward' || !e.cancelable || !zrusZnacku(p.state, p.dispatch)) return false
+          e.preventDefault()
+          return true
         },
         keydown: (_p, e) => {
           if (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace') otvorena.oznamPisanie()

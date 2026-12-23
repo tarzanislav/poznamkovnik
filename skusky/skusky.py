@@ -1968,8 +1968,59 @@ def skuska_r(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# ───────── s) Zaškrtávací zoznam písaný na telefóne ─────────
+
+
+def skuska_s(s: Skuska) -> None:
+    """Enter a mazanie v zozname na Androide, iPhone a počítači: čo človek napísal, je v poznámke aj po otvorení."""
+    # Editor sa na telefónoch správa inak podľa toho, ako sa prehliadač ohlási; klávesy a zmeny stránky robí Chrome.
+    iphone = """
+      Object.defineProperty(navigator, 'vendor', { get: () => 'Apple Computer, Inc.' })
+      Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' })
+    """
+    # Klávesnica telefónu neposiela Backspace ako kláves, len ako úpravu textu.
+    zmaz_znak = """() => {
+      const e = document.querySelector('.telo-poznamky')
+      if (e.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', cancelable: true, bubbles: true }))) document.execCommand('delete')
+    }"""
+    riadky = "e => [...e.children].map((b) => `${b.className || 'text'}: ${b.innerText.replaceAll('\\n', '|')}`)"
+    for meno in ("android", "iphone", "pocitac"):
+        z = s.nove(meno, telefon=meno != "pocitac").otvor("/licencie.txt")
+        if meno == "iphone":
+            z.ctx.add_init_script(iphone)
+        z.s.goto(WEB)
+        if meno == "iphone":
+            z.tl("Aj tak pokračovať tu").click()
+        z.zacni()
+        z.rychly_zapis("Zbaliť\nstan")
+        z.otvor_poznamku("Zbaliť")
+        z.editor().click()
+        z.s.keyboard.press("Control+End")
+        z.tl("Zaškrtávanie").click()
+        for vec in ("spacák", "mapa", "baterka"):
+            z.s.keyboard.press("Enter")
+            z.s.keyboard.type(vec, delay=20)
+            cakaj(lambda: z.editor().evaluate(riadky)[-1] == f"uloha: {vec}", f"{meno}: nový riadok na zaškrtnutie „{vec}“", 5)
+        # Prázdny riadok zoznam ukončí; mazanie na začiatku riadka zruší len jeho štvorček.
+        z.s.keyboard.press("Enter")
+        z.s.keyboard.press("Enter")
+        z.s.keyboard.type("Odchod o šiestej", delay=20)
+        z.s.keyboard.press("ArrowUp")
+        z.s.keyboard.press("Home")
+        time.sleep(0.3)  # editor sa o novom mieste kurzora dozvie až od prehliadača
+        z.s.keyboard.press("Backspace") if meno == "pocitac" else z.s.evaluate(zmaz_znak)
+        ma_byt = ["uloha: stan", "uloha: spacák", "uloha: mapa", "text: baterka", "text: Odchod o šiestej"]
+        cakaj(lambda: z.editor().evaluate(riadky) == ma_byt, f"{meno}: zoznam na obrazovke", 5)
+        z.zavri_poznamku()
+        z.otvor_poznamku("Zbaliť")
+        cakaj(lambda: z.editor().evaluate(riadky) == ma_byt, f"{meno}: zoznam po otvorení", 5)
+        s.ok(f"{meno}: každý riadok zoznamu je v poznámke aj po zatvorení a otvorení")
+        z.zatvor()
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s,
 )}
 ZOSTAVA = Path()
 
