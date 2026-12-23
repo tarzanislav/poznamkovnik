@@ -79,8 +79,7 @@ function dniNalezu(n: Nalez, dnes: Date): readonly Date[] {
 export const CASY: Readonly<Partial<Record<CastDna, CasDna>>> = { rano: '08:00', doobeda: '10:00', obed: '12:00', poobede: '15:00', vecer: '18:00' }
 
 function hodiny({ h, m, presny }: NonNullable<Nalez['cas']>, cast: CastDna | undefined): readonly CasDna[] {
-  if (h > 24 || (h === 24 && m > 0)) return []
-  const v = (x: number) => casZ(x % 24, m)
+  const v = (x: number) => casZ(x, m)
   if (h > 12 || h === 0) return [v(h)]
   if (h === 12) return [cast === 'noc' ? v(0) : v(12)]
   if (cast === 'rano' || cast === 'doobeda') return [v(h)]
@@ -112,7 +111,7 @@ function zostav(j: Slova, jazyk: Jazyk): readonly Vzor[] {
     D: String.raw`0?[1-9]|[12]\d|3[01]`,
     M: String.raw`0?[1-9]|1[0-2]`,
     Y: String.raw`20\d\d`,
-    H: String.raw`[01]?\d|2[0-4]`,
+    H: String.raw`[01]?\d|2[0-3]`,
     T: String.raw`[0-5]\d`,
   }
   const slova: Readonly<Record<string, readonly string[]>> = { h: j.hodiny, d: j.dni, g: j.dniOdDo, k: j.dniOpakovane, m: j.mesiace, p: j.poradie }
@@ -144,36 +143,32 @@ function zostav(j: Slova, jazyk: Jazyk): readonly Vzor[] {
   }
 
   // Čo sa píše číslami, má každý jazyk rovnaké; líši sa len to, čo pred tým stojí.
-  const s = (slovo: string, vzor: string, n: Pravidlo[1], uprav: Partial<Nalez> = {}): Pravidlo => [`(?:${slovo}) ${vzor}`, (a, b) => {
-    const v = n(a, b)
-    return v && { ...v, ...uprav }
-  }]
-  const troma = (pred: string, vzor: string, n: Pravidlo[1]): readonly Pravidlo[] => [
-    s(j.po, vzor, n, { koniec: true }),
-    s(j.okolo, vzor, n, { nechaj: true }),
-    [`(?:(?:${pred}) )?${vzor}`, n],
-  ]
   const denMesiac: Pravidlo[1] = ([d, m, y]) => ({ datum: [d!, m!, y!] })
   const digitalne: Pravidlo[1] = ([h, t]) => ({ cas: { h: h!, m: t!, presny: jazyk !== 'en' } })
+  const [casom, datumom] = [`(?:(?:${j.predCasom}) )?`, `(?:(?:${j.predDatumom}) )?`]
+  const sBodkou = jazyk !== 'en'
   const pravidla: readonly Pravidlo[] = [
     ['{Y}-{M}-{D}', ([y, m, d]) => ({ datum: [d!, m!, y!] })],
-    ...troma(j.predCasom, jazyk === 'en' ? '0{H}:{T}' : '{H}:{T}(?:~(?:hod(?:in)?\\.?|h|uhr|ч))?', ([h, t]) => ({ cas: { h: h!, m: t!, presny: true } })),
-    ...(jazyk === 'en' ? [] : [...troma(j.predDatumom, `{D}\\.~{M}\\.(?:~{Y})?${MIERA}`, denMesiac), ...troma(j.predDatumom, `(?=\\d\\d){D}\\.(?=\\d\\d){M}${MIERA}(?!~(?:hod|uhr))`, denMesiac)] satisfies Pravidlo[]),
+    [casom + (sBodkou ? '{H}:{T}(?:~(?:hod(?:in)?\\.?|h|uhr|ч))?' : '(?=0){H}:{T}'), ([h, t]) => ({ cas: { h: h!, m: t!, presny: true } })],
+    ...(sBodkou ? [
+      // „14. – 16. 1.“ a „3. bis 5. März“: platí prvý deň a obdobie ostane v názve.
+      [`${datumom}(?<!\\d\\.\\s?){D}\\.?~(?:[-–—]|do|az|bis|до|по)~{D}\\.?~(?:{M}\\.|{m})(?:~{Y})?`, ([d, , m, slovom, y]) => ({ datum: [d!, m || slovom!, y!], nechaj: true })],
+      [`${datumom}{D}\\.~{M}\\.(?:~{Y})?${MIERA}`, denMesiac],
+      [`${datumom}(?=\\d\\d){D}\\.(?=\\d\\d){M}${MIERA}(?!~(?:hod|uhr))`, denMesiac],
+    ] satisfies Pravidlo[] : []),
     ...j.pravidla,
-    ...(jazyk === 'en' ? troma(j.predCasom, '{H}:{T}', digitalne) : [
+    ...(sBodkou ? [
       [`(?:o|v|ve|um|ab|gegen|в) {H}\\.{T}(?:~(?:hod\\.?|uhr))?${MIERA}`, digitalne],
       ['{H}\\.{T}~(?:hod\\.?|uhr)', digitalne],
       [`^{D}\\.{M}(?= )${MIERA}`, denMesiac],
       ['{D}\\.{M}(?=,? (?:o |v |um |в )?\\d\\d?:\\d\\d)', denMesiac],
       ['{H}h{T}?', ([h, t]) => ({ cas: { h: h!, m: t || 0 }, slabe: true })],
-    ] satisfies Pravidlo[]),
-    ...(jazyk === 'en' || jazyk === 'ru' ? [] : troma(j.predDatumom, '{D}(?:\\.|\\.?-?teho)? {m}(?: {Y})?', denMesiac)),
+    ] satisfies Pravidlo[] : [[`${casom}{H}:{T}`, digitalne] satisfies Pravidlo]),
+    ...(sBodkou && jazyk !== 'ru' ? [[`${datumom}{D}(?:\\.|\\.?-?teho)? {m}(?: {Y})?`, denMesiac] satisfies Pravidlo] : []),
     ...(jazyk === 'sk' || jazyk === 'cs' ? [['(?:dna )?{D}\\.?-?teho', ([d]) => ({ datum: [d!] })] satisfies Pravidlo] : []),
     ...(jazyk === 'de' ? [['am {D}\\.', ([d]) => ({ datum: [d!] })] satisfies Pravidlo] : []),
-    s(j.po, jazyk === 'en' || jazyk === 'de' ? '{d}' : '{g}', ([d]) => ({ den: d! }), { koniec: true }),
-    ...(jazyk === 'en' || jazyk === 'de' ? [] : [s('od|с', '{g}', ([d]) => ({ den: d! }))]),
-    s(j.okolo, '{d}', ([d]) => ({ den: d! }), { nechaj: true }),
-    [`(?:(?:${j.predDatumom}) )?{d}`, ([d]) => ({ den: d! })],
+    ...(jazyk === 'en' || jazyk === 'de' ? [] : [['(?<=(?:do|do konca|k|до|к) ){g}', ([d]) => ({ den: d! })], ['(?:od|с) {g}', ([d]) => ({ den: d! })]] satisfies Pravidlo[]),
+    [`${datumom}{d}`, ([d]) => ({ den: d! })],
   ]
   return pravidla.map(preloz).map((v) => ({
     ...v,
@@ -206,6 +201,8 @@ interface Miesto extends Nalez {
 }
 
 function najdi(holy: string, jazyk: Jazyk): readonly Miesto[] {
+  const { po: doKedy, okolo } = SLOVA[jazyk]
+  const [preKoniec, preOkolo] = [doKedy, okolo].map((x) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${x})\\s+$`, 'u')) as [RegExp, RegExp]
   let vzory = zostavene.get(jazyk)
   if (!vzory) zostavene.set(jazyk, (vzory = zostav(SLOVA[jazyk], jazyk)))
   const najdene: Miesto[] = []
@@ -214,7 +211,8 @@ function najdi(holy: string, jazyk: Jazyk): readonly Miesto[] {
     for (const m of ostava.matchAll(re)) {
       const nalez = coZnamena([], m.slice(1) as string[])
       const [od, po] = [m.index, m.index + m[0].length]
-      if (nalez) najdene.push({ ...nalez, od, po })
+      const pred = holy.slice(0, od)
+      if (nalez) najdene.push({ ...nalez, od, po, ...(preKoniec.test(pred) ? { koniec: true } : preOkolo.test(pred) ? { nechaj: true } : {}) })
       ostava = ostava.slice(0, od) + '\u0001'.repeat(po - od) + ostava.slice(po)
     }
   }
@@ -269,9 +267,11 @@ export function rozpoznaj(text: string, jazyk: Jazyk, teraz: Date): Rozpoznane {
     const presne = dni.filter((n) => n.den === undefined).flatMap((n) => dniNalezu(n, dnes))
     // Keď „v pondelok 29. 12.“ nesedí, rozhodne človek; z názvu však idú preč obe slová.
     const spolu = dni.length === 2 && (dni[0]!.den === undefined) !== (dni[1]!.den === undefined) && /^\s*$/.test(holy.slice(dni[0]!.po, dni[1]!.od))
+    // „V pondelok a v stredu cvičiť“: bez jedného z dní by názov klamal, preto ostane celý.
+    const vymenovane = dni.some((n, i) => i > 0 && !spolu && /^[\s,]*(?:a|i|and|und|и|&)?[\s,]*$/.test(holy.slice(dni[i - 1]!.po, n.od)))
     datum = spoj(dni.flatMap((n) => {
       const zhodny = n.den === undefined ? undefined : presne.find((d) => denTyzdna(d) === n.den)
-      return (zhodny ? [zhodny] : dniNalezu(n, dnes)).map((d) => ({ hodnota: datumZ(d), useky: spolu ? dni.flatMap(usek) : usek(n) }))
+      return (zhodny ? [zhodny] : dniNalezu(n, dnes)).map((d) => ({ hodnota: datumZ(d), useky: spolu ? dni.flatMap(usek) : vymenovane ? [] : usek(n) }))
     }))
   }
 

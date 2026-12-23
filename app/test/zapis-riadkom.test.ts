@@ -87,6 +87,12 @@ lieky 3x denne | | | | Lieky 3x denne
 telefón 0905 123 456 | | | | Telefón 0905 123 456
 nákup na Veľký piatok do kostola | | | | Nákup na Veľký piatok do kostola
 spýtať sa na dnešný obed | | | | Spýtať sa na dnešný obed
+lístky do divadla na 14. 1. | 2027-01-14 | | | Lístky do divadla na 14. 1.
+úloha na zajtra | 2026-12-24 | | | Úloha na zajtra
+14. – 16. 1. lyžovačka | 2027-01-14 | | | 14. – 16. 1. lyžovačka
+v pondelok a v stredu cvičiť o 9:00 | 2026-12-28/2026-12-30 | 09:00 | | V pondelok a v stredu cvičiť
+26.12. o 10tej omša | 2026-12-26 | 10:00 | | Omša
+silvester o 24:00 | | | | Silvester o 24:00
 o 5 minút osem autobus | | | | O 5 minút osem autobus
 večerné šaty do čistiarne | | | | Večerné šaty do čistiarne
 prečítať 14. kapitolu | | | | Prečítať 14. kapitolu
@@ -191,6 +197,8 @@ every 15th pay the internet | | | M #15 | Pay the internet
 every weekday 6:30 am wake up | | 06:30 | W MO,TU,WE,TH,FR | Wake up
 every year on January 14 anniversary | 2027-01-14 | | Y | Anniversary
 remind me to pay the nursery tomorrow | 2026-12-24 | | | Pay the nursery
+meeting tomorrow 3-4pm | 2026-12-24 | 15:00 | | Meeting 3-4pm
+Sat 10am football | 2026-12-26 | 10:00 | | Football
 buy 1.5 l of milk | | | | Buy 1.5 l of milk
 buy 6 eggs | | | | Buy 6 eggs
 Black Friday shopping list | | | | Black Friday shopping list
@@ -250,6 +258,8 @@ jedes Jahr am 14. Januar Jahrestag | 2027-01-14 | | Y | Jahrestag
 erinnere mich morgen an die Kita | 2026-12-24 | | | Die Kita
 1.5 l Milch kaufen | | | | 1.5 l Milch kaufen
 6 Eier kaufen | | | | 6 Eier kaufen
+vom 3. bis 5. März Messe | 2027-03-03 | | | Vom 3. bis 5. März Messe
+Mo 9 Uhr Besprechung | 2026-12-28 | 09:00 | | Besprechung
 guten Morgen sagen und lächeln | | | | Guten Morgen sagen und lächeln
 Artikel über sieben Weltwunder | | | | Artikel über sieben Weltwunder
 Einkauf für Karfreitag und Ostern | | | | Einkauf für Karfreitag und Ostern
@@ -305,6 +315,7 @@ ein Kuchen für vier Leute | | | | Ein Kuchen für vier Leute`,
 каждый год 14 января годовщина | 2027-01-14 | | Y | Годовщина
 напомни мне завтра заплатить за сад | 2026-12-24 | | | Заплатить за сад
 поздравить Олю с днём рождения | | | | Поздравить Олю с днём рождения
+купить билеты на 5 января | 2027-01-05 | | | Купить билеты на 5 января
 купить 1.5 л молока | | | | Купить 1.5 л молока
 купить 6 яиц | | | | Купить 6 яиц
 статья о семи чудесах света | | | | Статья о семи чудесах света

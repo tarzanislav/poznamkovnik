@@ -40,7 +40,7 @@ export interface Nalez {
   readonly slabe?: true
   /** Koniec obdobia („do piatku“). */
   readonly koniec?: true
-  /** Údaj sa použije, ale z názvu sa nevyberie („pred 17:00“). */
+  /** Údaj sa použije, ale z názvu sa nevyberie. */
   readonly nechaj?: true
 }
 
@@ -58,9 +58,9 @@ export interface Slova {
   /** Čo stojí pred časom a patrí k nemu. */
   readonly predCasom: string
   readonly predDatumom: string
-  /** Koniec obdobia. */
+  /** Slovo pred údajom, ktoré z neho robí koniec obdobia. */
   readonly po: string
-  /** Pred alebo po niečom: údaj platí, slová ostanú v názve. */
+  /** „Pred 17:00“, „lístky na 14. 1.“: údaj platí, ale bez týchto slov by názov stratil zmysel, preto v ňom ostanú oba. */
   readonly okolo: string
   /** Začiatok vety, ktorý k veci nepatrí: „pripomeň mi“. */
   readonly uvod: string
@@ -109,10 +109,10 @@ const sk: Slova = {
   dniOpakovane: ['pondelky', 'utorky', 'stredy', 'stvrtky', 'piatky', 'soboty', 'nedele'],
   mesiace: ['januara?|jan', 'februara?|feb', 'marec|marca', 'aprila?|apr', 'maja?', 'juna?', 'jula?', 'augusta?|aug', 'septembr?e?r?a?|sept?', 'oktobr?e?r?a?|okt', 'novembr?e?r?a?|nov', 'decembr?e?r?a?|dec'],
   poradie: ['prv(?:y|u|a)', 'druh(?:y|u|a)', 'treti(?:u|a)?', 'stvrt(?:y|u|a)', 'posledn(?:y|u|a)'],
-  predCasom: 'o|od|na|okolo|cca|asi',
-  predDatumom: 'dna|v|vo|od|na',
+  predCasom: 'o|od|okolo|cca|asi',
+  predDatumom: 'dna|v|vo|od',
   po: 'do',
-  okolo: 'pred|po',
+  okolo: 'pred|po|na',
   uvod: 'pripomen(?:ut|te)? mi|pripomenut|nezabudnut|nezabudni',
   pravidla: [
     ['kazdy posledny den(?: v mesiaci| mesiaca)?', () => kazdyVMesiaci(-1)],
@@ -161,13 +161,12 @@ const sk: Slova = {
     ['o mesiac(?! (?:neskor|skor))', () => o(1, 'M')],
     ['o rok(?! (?:neskor|skor))', () => o(1, 'Y')],
 
-    ['(?:(?:na|od) )?(?:dnes|dneska)', () => o(0, 'D')],
-    ['(?:(?:na|od) )?pozajtra', () => o(2, 'D')],
-    ['(?:(?:na|od) )?zajtra', () => o(1, 'D')],
-    ['do zajtra', () => ({ ...o(1, 'D'), koniec: true })],
+    ['(?:od )?(?:dnes|dneska)', () => o(0, 'D')],
+    ['(?:od )?pozajtra', () => o(2, 'D')],
+    ['(?:od )?zajtra', () => o(1, 'D')],
     ['(?:cez|na|tento|cez tento) vikend', () => ({ vikend: true })],
-    ['(?:(?:v|vo|na) )?buduc(?:i|u) {d}', ([d]) => ({ buduci: d! })],
-    ['(?:(?:v|vo|na) )?(?:najblizs(?:i|iu)|tento|tuto) {d}', ([d]) => den(d!)],
+    ['(?:(?:v|vo) )?buduc(?:i|u) {d}', ([d]) => ({ buduci: d! })],
+    ['(?:(?:v|vo) )?(?:najblizs(?:i|iu)|tento|tuto) {d}', ([d]) => den(d!)],
 
     ['(?:o )?pol {h}(?: hodine)?', ([h]) => okoloCelej(h!, -30)],
     ['(?:o )?stvrt na {c}', ([h]) => okoloCelej(h!, -45)],
@@ -175,7 +174,7 @@ const sk: Slova = {
     ['o {h} hodine', ([h]) => cas(h!)],
     ['o {h}(?! svetovej)', ([h]) => slabo(cas(h!))],
     ['o {H}(?:-?ej)? hod(?:ine|\\.)?', ([h]) => cas(h!)],
-    ['o {H}(?:-(?:ej|mej|tej))?', ([h]) => slabo(cas(h!))],
+    ['o {H}(?:-?(?:ej|mej|tej))?', ([h]) => slabo(cas(h!))],
     ['{H} hod\\.?', ([h]) => slabo(cas(h!))],
 
     ['(?:zavcasu |skoro )?rano', () => ({ cast: 'rano' })],
@@ -197,10 +196,10 @@ const cs: Slova = {
   dniOpakovane: ['pondelky', 'uterky', 'stredy', 'ctvrtky', 'patky', 'soboty', 'nedele'],
   mesiace: ['leden|ledna', 'unora?', 'brezen|brezna', 'duben|dubna', 'kveten|kvetna', 'cerven|cervna', 'cervenec|cervence', 'srpen|srpna', 'zari', 'rijen|rijna', 'listopadu?', 'prosinec|prosince'],
   poradie: ['prvni', 'druh(?:y|e|ou|a)', 'treti', 'ctvrt(?:y|e|ou|a)', 'posledni'],
-  predCasom: 'v|ve|od|na|kolem|cca|asi|okolo',
-  predDatumom: 'dne|v|ve|od|na',
+  predCasom: 'v|ve|od|kolem|cca|asi|okolo',
+  predDatumom: 'dne|v|ve|od',
   po: 'do',
-  okolo: 'pred|po',
+  okolo: 'pred|po|na',
   uvod: 'pripomen(?:out|te)? mi|pripomenout|nezapomen(?:out)?',
   pravidla: [
     ['kazdy posledni den(?: v mesici| mesice)?', () => kazdyVMesiaci(-1)],
@@ -251,12 +250,11 @@ const cs: Slova = {
     ['za rok', () => o(1, 'Y')],
 
     ['(?:(?:na|od) )?(?:dnes|dneska)', () => o(0, 'D')],
-    ['(?:(?:na|od) )?(?:pozitri|pozejtri)', () => o(2, 'D')],
-    ['(?:(?:na|od) )?(?:zitra|zejtra|zitrka)', () => o(1, 'D')],
-    ['do zitr(?:a|ka)', () => ({ ...o(1, 'D'), koniec: true })],
+    ['(?:od )?(?:pozitri|pozejtri)', () => o(2, 'D')],
+    ['(?:od )?(?:zitra|zejtra|zitrka)', () => o(1, 'D')],
     ['o vikendu|(?:pres|na|tento|pres tento) vikend', () => ({ vikend: true })],
-    ['(?:(?:v|ve|na) )?pristi {d}', ([d]) => ({ buduci: d! })],
-    ['(?:(?:v|ve|na) )?(?:nejblizsi|tento|toto|tuto|tenhle|tohle|tuhle) {d}', ([d]) => den(d!)],
+    ['(?:(?:v|ve) )?pristi {d}', ([d]) => ({ buduci: d! })],
+    ['(?:(?:v|ve) )?(?:nejblizsi|tento|toto|tuto|tenhle|tohle|tuhle) {d}', ([d]) => den(d!)],
 
     ['(?:(?:v|ve|o) )?pul {h}', ([h]) => okoloCelej(h!, -30)],
     ['(?:(?:v|ve) )?ctvrt na {c}', ([h]) => okoloCelej(h!, -45)],
@@ -285,9 +283,9 @@ const en: Slova = {
   mesiace: ['january|jan', 'february|feb', 'march|mar', 'april|apr', 'may', 'june|jun', 'july|jul', 'august|aug', 'september|sept?', 'october|oct', 'november|nov', 'december|dec'],
   poradie: ['first|1st', 'second|2nd', 'third|3rd', 'fourth|4th', 'last'],
   predCasom: 'at|from|around|about|@',
-  predDatumom: 'on|from|this|this coming|for',
+  predDatumom: 'on|from|this|this coming',
   po: 'by|until|till|to',
-  okolo: 'before|after',
+  okolo: 'before|after|for',
   uvod: "remind me (?:to|about|that)|remind me|remember to|don['’]?t forget (?:to|about)|don['’]?t forget",
   pravidla: [
     ['(?:on )?(?:(?:the|every|each) )?last day of (?:the|every|each) month', () => kazdyVMesiaci(-1)],
@@ -336,25 +334,25 @@ const en: Slova = {
     ['a week (?:from )?tomorrow|tomorrow week', () => o(8, 'D')],
     ['a week (?:from|on) {d}', () => undefined],
 
-    ['(?:for )?(?:today|this day)', () => o(0, 'D')],
-    ['(?:for )?(?:the )?day after tomorrow', () => o(2, 'D')],
-    ['(?:for )?tomorrow', () => o(1, 'D')],
-    ['by tomorrow', () => ({ ...o(1, 'D'), koniec: true })],
+    ['today|this day', () => o(0, 'D')],
+    ['(?:the )?day after tomorrow', () => o(2, 'D')],
+    ['tomorrow', () => o(1, 'D')],
     ['tonight', () => ({ ...o(0, 'D'), cast: 'vecer' })],
     ['this morning', () => ({ ...o(0, 'D'), cast: 'rano' })],
     ['this afternoon', () => ({ ...o(0, 'D'), cast: 'poobede' })],
     ['this evening', () => ({ ...o(0, 'D'), cast: 'vecer' })],
     ['(?:this|at the|on the|over the|for the) weekend', () => ({ vikend: true })],
     ['(?:on )?next (?:{d}|{g})', (n) => ({ buduci: n.find((x) => x >= 0)! })],
-    ['(?:on|this) {g}', ([d]) => den(d!)],
+    ['(?:on|this) {g}|{g},?(?= \\d\\d?(?::\\d\\d|~am|~pm))', (n) => den(n.find((x) => x >= 0)!)],
     ['(?:on )?{m} {D}(?:st|nd|rd|th)?(?:,? {Y})?(?!~%)', ([m, d, y]) => ({ datum: [d!, m!, y!] })],
-    ['by {m} {D}(?:st|nd|rd|th)?(?:,? {Y})?', ([m, d, y]) => ({ datum: [d!, m!, y!], koniec: true })],
     ['(?:on )?(?:the )?{D}(?:st|nd|rd|th)?(?: of)? {m}(?:,? {Y})?', ([d, m, y]) => ({ datum: [d!, m!, y!] })],
+    ['{m} {D}~[-–]~{D}|{D}~[-–]~{D} {m}', (n) => { const [a, b] = n.filter((x) => !Number.isNaN(x)); return { datum: Number.isNaN(n[0]!) ? [a!, n[5]!] : [b!, a!], nechaj: true } }],
     ['on the {D}(?:st|nd|rd|th)', ([d]) => ({ datum: [d!] })],
     ['(?:on )?(?!24/7|1/[234](?!\\d)|2/3(?!\\d)|3/4(?!\\d)){D}/{D}(?:/{Y})?', ([a, b, y]) => ({ lomka: [a!, b!, y!] })],
 
-    ['(?:(?:at|from|around|about|by|@) )?{H}(?:[:.]{T})?~(?:a\\.m\\.|am)', ([h, m]) => (h! > 12 ? undefined : cas(h! % 12, m || 0, true))],
-    ['(?:(?:at|from|around|about|by|@) )?{H}(?:[:.]{T})?~(?:p\\.m\\.|pm)', ([h, m]) => (h! > 12 ? undefined : cas((h! % 12) + 12, m || 0, true))],
+    ['{H}~[-–]~{H}~pm', ([h]) => ({ cas: { h: (h! % 12) + 12, m: 0, presny: true }, nechaj: true })],
+    ['(?:(?:at|from|around|about|@) )?{H}(?:[:.]{T})?~(?:a\\.m\\.|am)', ([h, m]) => (h! > 12 ? undefined : cas(h! % 12, m || 0, true))],
+    ['(?:(?:at|from|around|about|@) )?{H}(?:[:.]{T})?~(?:p\\.m\\.|pm)', ([h, m]) => (h! > 12 ? undefined : cas((h! % 12) + 12, m || 0, true))],
     ['(?:at )?half past {h}', ([h]) => okoloCelej(h!, 30)],
     ['(?:at )?(?:a )?quarter past {h}', ([h]) => okoloCelej(h!, 15)],
     ['(?:at )?(?:a )?quarter to {h}', ([h]) => okoloCelej(h!, -15)],
@@ -385,9 +383,9 @@ const de: Slova = {
   mesiace: ['januar|janner|jan', 'februar|feb', 'mae?rz', 'april|apr', 'mai', 'juni|jun', 'juli|jul', 'august|aug', 'september|sept?', 'oktober|okt', 'november|nov', 'dezember|dez'],
   poradie: ['ersten?', 'zweiten?', 'dritten?', 'vierten?', 'letzten?'],
   predCasom: 'um|ab|gegen|von',
-  predDatumom: 'am|den|ab|ab dem|vom|fue?r|fue?r den',
+  predDatumom: 'am|den|ab|ab dem|vom',
   po: 'bis|bis zum|bis um',
-  okolo: 'vor|nach|vor dem|nach dem',
+  okolo: 'vor|nach|vor dem|nach dem|fue?r|fue?r den|zum',
   uvod: 'erinnere? mich (?:an|daran)|erinnere? mich|nicht vergessen:?',
   pravidla: [
     ['(?:am |jeden )?letzten tag (?:im|des|jeden|jedes|eines jeden) monats?', () => kazdyVMesiaci(-1)],
@@ -439,15 +437,14 @@ const de: Slova = {
     ['in einem halben jahr', () => o(6, 'M')],
 
     ['heute (?:morgen|frue?h)', () => ({ ...o(0, 'D'), cast: 'rano' })],
-    ['(?:fue?r )?heute', () => o(0, 'D')],
-    ['(?:fue?r )?ue?bermorgen', () => o(2, 'D')],
-    ['bis (?:morgen)', () => ({ ...o(1, 'D'), koniec: true })],
+    ['heute', () => o(0, 'D')],
+    ['ue?bermorgen', () => o(2, 'D')],
     ['(?:am|frue?h am) morgen|morgens', () => ({ cast: 'rano' })],
-    ['(?<!guten )(?:fue?r )?morgen', () => o(1, 'D')],
+    ['(?<!guten )morgen', () => o(1, 'D')],
     ['(?:am|dieses|ue?bers|fue?rs) wochenende', () => ({ vikend: true })],
     ['(?:am )?nae?chsten (?:{d}|{g})', (n) => ({ buduci: n.find((x) => x >= 0)! })],
     ['(?:am )?(?:diesen|kommenden) {d}', ([d]) => den(d!)],
-    ['am {g}\\.?', ([d]) => den(d!)],
+    ['am {g}\\.?|{g}\\.?,?(?= \\d\\d?(?::\\d\\d| uhr))', (n) => den(n.find((x) => x >= 0)!)],
     ['(?:am )?{d}(?:morgen| morgen| fruh| frueh)', ([d]) => ({ den: d!, cast: 'rano' })],
     ['(?:am )?{d}vormittag', ([d]) => ({ den: d!, cast: 'doobeda' })],
     ['(?:am )?{d}mittag', ([d]) => ({ den: d!, cast: 'obed' })],
@@ -461,7 +458,6 @@ const de: Slova = {
     ['(?:um )?(?:fue?nf|zehn|zwanzig) (?:vor|nach) (?:halb )?{h}', () => undefined],
     ['(?:(?:um|ab|gegen|von) )?{H} uhr {T}', ([h, m]) => cas(h!, m!, true)],
     ['(?:(?:um|ab|gegen|von) )?(?:{H}|{h}) uhr', (n) => cas(n.find((x) => x >= 0)!)],
-    ['bis (?:um )?{H} uhr', ([h]) => ({ ...cas(h!), koniec: true })],
     ['(?:um|gegen) {h}', ([h]) => slabo(cas(h!))],
     ['(?:um|gegen|ab) {H}', ([h]) => slabo(cas(h!))],
 
@@ -488,10 +484,10 @@ const ru: Slova = {
   dniOpakovane: ['понедельникам', 'вторникам', 'средам', 'четвергам', 'пятницам', 'субботам', 'воскресеньям'],
   mesiace: ['января|янв', 'февраля|фев', 'марта', 'апреля|апр', 'мая', 'июня', 'июля', 'августа|авг', 'сентября|сент?', 'октября|окт', 'ноября|ноя', 'декабря|дек'],
   poradie: ['перв(?:ый|ую|ое|ая)', 'втор(?:ой|ую|ое|ая)', 'трет(?:ий|ью|ье|ья)', 'четверт(?:ый|ую|ое|ая)', 'последн(?:ий|юю|ее|яя)'],
-  predCasom: 'в|во|с|на|к|около',
-  predDatumom: 'в|во|с|со|на',
-  po: 'до|по',
-  okolo: 'перед|после',
+  predCasom: 'в|во|с|около',
+  predDatumom: 'в|во|с|со',
+  po: 'до|по|к',
+  okolo: 'перед|после|на',
   uvod: 'напомни(?:ть)? мне|напомни(?:ть)?|не забыть|не забудь',
   pravidla: [
     ['(?:(?:в|каждый) )?последний день (?:каждого )?месяца|каждый последний день', () => kazdyVMesiaci(-1)],
@@ -531,24 +527,22 @@ const ru: Slova = {
     ['через месяц', () => o(1, 'M')],
     ['через год', () => o(1, 'Y')],
 
-    ['(?:на )?сегодня', () => o(0, 'D')],
-    ['(?:на )?послезавтра', () => o(2, 'D')],
-    ['до завтра', () => ({ ...o(1, 'D'), koniec: true })],
-    ['(?:на )?завтра', () => o(1, 'D')],
+    ['сегодня', () => o(0, 'D')],
+    ['послезавтра', () => o(2, 'D')],
+    ['завтра', () => o(1, 'D')],
     ['(?:в|на|в эти|на этих) выходны[ех]', () => ({ vikend: true })],
-    ['(?:(?:в|во|на) )?следующ(?:ий|ую|ее) {d}', ([d]) => ({ buduci: d! })],
-    ['(?:(?:в|во|на) )?(?:эт(?:от|у|о)|ближайш(?:ий|ую|ее)) {d}', ([d]) => den(d!)],
-    ['к {g}', ([d]) => ({ den: d!, koniec: true })],
-    ['(?:до )?{D}(?:-?го)?(?: числа)? {m}(?: {Y})?(?: г(?:ода|\\.)?)?', ([d, m, y]) => ({ datum: [d!, m!, y!] })],
+    ['(?:(?:в|во) )?следующ(?:ий|ую|ее) {d}', ([d]) => ({ buduci: d! })],
+    ['(?:(?:в|во) )?(?:эт(?:от|у|о)|ближайш(?:ий|ую|ее)) {d}', ([d]) => den(d!)],
+    ['(?:(?:в|с) )?{D}(?:-?го)?(?: числа)? {m}(?: {Y})?(?: г(?:ода|\\.)?)?', ([d, m, y]) => ({ datum: [d!, m!, y!] })],
     ['{D}(?:-?го)? числа|{D}-?го', (n) => ({ datum: [n.find((x) => x > 0)!] })],
 
     ['(?:(?:в|во) )?(?:половине|пол ?){h}|в половине {h}', (n) => okoloCelej(n.find((x) => x > 0)!, -30)],
     ['(?:(?:в|во) )?четверть {h}', ([h]) => okoloCelej(h!, -45)],
     ['без четверти {c}', ([h]) => okoloCelej(h!, -15)],
     ['без (?:пяти|десяти|двадцати) {c}', () => undefined],
-    ['(?:(?:в|к|с) )?{c}(?: час(?:а|ов)?)? {=утра|дня|вечера|ночи}', ([h], [s]) => (h! > 12 ? undefined : cas(s === 'вечера' || s === 'дня' ? (h! % 12) + 12 : h! % 12, 0, true))],
+    ['(?:(?:в|с) )?{c}(?: час(?:а|ов)?)? {=утра|дня|вечера|ночи}', ([h], [s]) => (h! > 12 ? undefined : cas(s === 'вечера' || s === 'дня' ? (h! % 12) + 12 : h! % 12, 0, true))],
     ['в час {=дня|ночи}', (_, [s]) => cas(s === 'дня' ? 13 : 1, 0, true)],
-    ['(?:в|к|с) {c} час(?:а|ов)?', ([h]) => cas(h!)],
+    ['(?:в|с) {c} час(?:а|ов)?', ([h]) => cas(h!)],
     ['в {c}', ([h]) => slabo(cas(h!))],
 
     ['(?:рано )?утром', () => ({ cast: 'rano' })],
