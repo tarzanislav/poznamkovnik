@@ -30,7 +30,7 @@ Idú tou istou cestou ako pripomienky (0009): jeden plán v jadre, tiché hodiny
 
 - Dá sa zmeniť pre všetkých aj pri jednom človeku: v ten deň, 1, 3, 7, 14 a 30 dní vopred, viac naraz alebo nič.
 - **Kto aplikáciu otvorí neskoro:** upozornenie platí, kým nepríde ďalší krok, a po dni samom ešte dva dni („Včera, narodeniny, 42 rokov“). Deň spomienky sa neskoro nehlási a nikdy nie je „zmeškaný“.
-- Kto človeka práve zapísal, toho aplikácia hneď neupozorní na krok, ktorý už prešiel; deň vidí na obrazovke.
+- Kto človeka práve zapísal, toho aplikácia hneď neupozorní na krok, ktorý už prešiel; deň vidí na obrazovke. Keď však dátum doplní človeku zapísanému skôr, ozve sa hneď, ak do dňa ostáva menej než 14 dní.
 - Štrnásť dní vopred je v texte „Čas vybrať darček“, len keď pre človeka ešte nič nie je kúpené.
 - Modul sa dá vypnúť; s ním prestanú aj upozornenia, pripomienky ostanú.
 - Narodeniny sa opakujú každý rok, preto má plán vždy „čo ešte príde“. Kto aplikáciu asi štyri týždne neotvorí, dostane výzvu „Otvor Poznámkovník“ (0009 B1), aj keď nemá žiadnu pripomienku.
