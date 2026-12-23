@@ -39,6 +39,9 @@
     color: var(--text-2);
     text-align: left;
   }
+  .den:focus-visible {
+    outline-offset: -3px;
+  }
   .den > :global(svg) {
     margin-left: calc(var(--vnutro) + 2px);
   }

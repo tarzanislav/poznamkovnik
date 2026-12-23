@@ -198,7 +198,7 @@ export const ru: TextyPripomienok = {
     narodeniny: (kedy) => `${kedy} день рождения`,
     meniny: (kedy) => `${kedy} именины`,
     rokov: (n) => s(n, 'год', 'года', 'лет'),
-    vyrocie: (n) => `${n}-я годовщина`,
+    vyrocie: (n) => `${n}\u2011я годовщина`,
     bolo: (dni) => (dni === 1 ? 'вчера' : `${dni} дня назад`),
     vyberDarcek: 'Пора выбрать подарок.',
   },

@@ -222,6 +222,13 @@
     line-height: 1.3;
     overflow-wrap: anywhere;
   }
+  .meno .male {
+    font-weight: 400;
+  }
+  /* Karta obrys fokusu odreže, preto je vnútri riadka. */
+  section button:focus-visible {
+    outline-offset: -3px;
+  }
   .naplanovat {
     min-height: 52px;
     border-radius: 0;

@@ -76,6 +76,9 @@
     text-align: left;
     overflow-wrap: anywhere;
   }
+  button.sviatok:focus-visible {
+    outline-offset: -3px;
+  }
   .sviatok > :global(svg) {
     margin-left: calc(var(--vnutro) + 3px);
     color: var(--pero);

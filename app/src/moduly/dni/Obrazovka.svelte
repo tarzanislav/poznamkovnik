@@ -46,6 +46,10 @@
     overflow: hidden;
     margin-bottom: var(--m-3);
   }
+  /* Karta obrys fokusu odreže, preto je vnútri riadka. */
+  .posun > :global(section button:focus-visible) {
+    outline-offset: -3px;
+  }
   .posun > :global(section > h2) {
     padding: 12px var(--m-4) 6px;
     font-size: var(--p-3);

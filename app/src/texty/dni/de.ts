@@ -22,7 +22,7 @@ export const de: TextyDni = {
   },
 
   clovek: {
-    novy: 'Neuer Mensch',
+    novy: 'Neue Person',
     upravit: 'Bearbeiten',
     meno: 'Vorname',
     priezvisko: 'Nachname',
@@ -39,7 +39,7 @@ export const de: TextyDni = {
     meninyIne: 'Anderer Tag',
     meninyZiadne: 'Nicht beachten',
     krajiny: { SK: 'Slowakei', CZ: 'Tschechien' },
-    pamiatka: 'Lebt nicht mehr',
+    pamiatka: 'Nicht mehr unter uns',
     pamiatkaPopis: 'An den Geburtstag wird still erinnert, ohne Ton und ohne Glückwunsch.',
     velkosti: 'Größen',
     velkostiPriklad: 'Zum Beispiel Schuhe 38, T-Shirt M',

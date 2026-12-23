@@ -174,10 +174,12 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 ### M8 Dôležité dni a darčeky
 
-- `ludia.osoby`: `meno`, `priezvisko`, `vztah`, `narodeniny`, `rok_narodenia`, `krajina_menin`, `meniny_rucne` {…}, `velkosti`, `poznamky`, `pamiatka`, `farba`
+- `ludia.osoby`: `meno`, `priezvisko`, `vztah`, `narodeniny`, `rok_narodenia`, `krajina_menin`, `meniny`, `meniny_rucne` {…}, `kroky_dni` a `kroky_menin` (nedeliteľné), `velkosti`, `poznamky`, `pamiatka`, `farba`. `meniny` je deň z kalendára `krajina_menin`; vlastný deň v `meniny_rucne` má prednosť a pri viacerých platí najskorší v roku.
 - `ludia.prilezitosti`: `osoba`, `druh`, `den`, `rok`, `nazov`, `kroky_dni` (nedeliteľné), `ticho`
-- `ludia.darceky`: `osoba`, `prilezitost`, `nazov`, `odkaz`, `cena` (nedeliteľné), `stav`, `rok`, `poznamka`
-- `ludia.plany`: `sezona`, `rozpocet` (nedeliteľné), `osoby` (mergeable mapa Id osoby → stav)
+- `ludia.darceky`: `osoba`, `prilezitost`, `plan`, `nazov`, `odkaz`, `cena` (nedeliteľné `{ suma, mena }`), `stav`, `rok`, `poznamka`
+- `ludia.plany`: `sezona`, `rozpocet` (nedeliteľné), `osoby` (mergeable mapa Id osoby → `{ stav, zmazane }`; mení sa po jednom človeku, odobratý má `zmazane`)
+
+Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z nich nevznikajú (0011).
 
 ### M9 Nápady
 
@@ -200,7 +202,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 ### M10 Nastavenia účtu (dokument `ucet`)
 
 - `profil`: `meno`, `farba`
-- `nastavenia`: `mena`, `tiche_hodiny` (nedeliteľné: **zoznam intervalov** `{ od, do, dni }`; rozhranie pre viac intervalov môže prísť neskôr, R2), `rezim_fotiek`, `tyzdenny_prehlad` (nedeliteľné `{ den, cas }`), `skryt_text_upozorneni`, `pamatas_si` (M9), `predvoleny_zoznam` (nedeliteľné `{ priestor, zoznam }`; M4, M5) (R5)
+- `nastavenia`: `mena`, `tiche_hodiny` (nedeliteľné: **zoznam intervalov** `{ od, do, dni }`; rozhranie pre viac intervalov môže prísť neskôr, R2), `rezim_fotiek`, `tyzdenny_prehlad` (nedeliteľné `{ den, cas }`), `skryt_text_upozorneni`, `kroky_narodenin` a `kroky_menin` (nedeliteľné, 0011), `pamatas_si` (M9), `predvoleny_zoznam` (nedeliteľné `{ priestor, zoznam }`; M4, M5) (R5)
 - `moduly`, `uvody`: mergeable mapy Id modulu → áno/nie
 - `klucenka`: 0003 §3
 

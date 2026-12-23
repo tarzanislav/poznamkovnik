@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A9; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R47; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R53; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -202,6 +202,12 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R45 | **Odozva bez aplikácie:** 200 náhodných plánov, na jedno upozornenie človek reaguje v telefóne; ukázané upozornenie na vec, ktorá je vybavená, odložená, presunutá, zmazaná alebo pridelená inému. | Telefón zruší presne tie opakovania, ktoré by zrušilo jadro; neplatné upozornenie zhasne. | | hotovy |
 | R46 | **Povolenie a zmeny:** odmietnuté povolenie, povolené v nastaveniach telefónu, obmedzená práca na pozadí, vypnuté v aplikácii a reštart; vybavenie, vypnutý modul, zápis tesne pred zamknutím telefónu. | Pýta sa raz a len ťuknutím; stav pri veci je pravdivý; bez povolenia telefón nedostane nič; každá zmena vymení celý plán, nezmenený sa neposiela. | U1 | hotovy |
 | R47 | **Čo sa stalo so zavretou aplikáciou:** upozornenia zazneli, na jedno človek ťukol, tri odložil (jedno odloženie uplynulo, jednu vec medzitým vybavil počítač); potom sa aplikácia otvorí. Zmazanie účtu. | Nič nezaznie druhý raz; platné odloženie sa prenesie aj na počítač; po zmazaní v telefóne neostane plán ani upozornenie. | | hotovy |
+| R48 | **Kedy a koľko rokov:** 29. február v priestupnom a nepriestupnom roku, deň cez prelom roka, bez roka, budúci rok; okrúhle roky; dvaja s rovnakým menom. | 28. február v nepriestupnom roku; vek len so známym rokom; okrúhle desiatky, od 50 aj päťky, výročia po piatich. | 0011 | hotovy |
+| R49 | **Meniny:** zdrobneniny, viac slov, bez diakritiky, meno s viacerými dňami, neznáme meno; celé tabuľky zdrobnenín oproti kalendárom. | Prvý deň v roku, ostatné na výber; každá zdrobnenina ukazuje na meno, ktoré v kalendári je; aspoň 150 mien pre každú krajinu. | 0011 | hotovy |
+| R50 | **Darčeky:** podobný z minulosti, súčet plánu v dvoch menách, prekročený rozpočet, kto nič nemá, kto chýba oproti minulému plánu. | Suma len z kúpených, meny zvlášť; človek po smrti medzi chýbajúcimi nie je. | 0011 | hotovy |
+| R51 | **Plán upozornení na dni:** kroky pre všetkých aj pri človeku, meniny, deň spomienky, neskoro otvorená aplikácia, práve zapísaný človek, vypnutý modul, zmazaný človek, tiché hodiny. | 8:00 miestneho času; spomienka ticho, nikdy neskoro a bez slova narodeniny; žiadny záznam pripomienky nevznikne; vypnutie modulu pripomienky nezastaví. | 0011 | hotovy |
+| R52 | **Osoby na dvoch zariadeniach:** prvý záznam bez internetu na oboch, súbežné zmeny, dvaja menia plán, kôš, záloha, spojenie účtov, neznáme pole, stav a druh. | Nič sa nestratí, cena je vždy celá suma aj s menou; v rodine kolekcie nie sú. | 0011 | hotovy |
+| R53 | **Náhodné série** ako R33 nad osobami, dňami, darčekmi a plánmi. Celok: `SERIA=ludia SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | Rovnaký `stav` aj to, čo vidno na obrazovke; pridaný človek v pláne nezmizne. | 0011 | hotovy |
 
 ## V – Server
 
