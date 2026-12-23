@@ -5,11 +5,11 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { doBajtov, zBajtov } from '../src/dokumenty/verzie'
 import { PREDPONA_TEXTU } from '../src/ulozisko/databaza'
-import { pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
-import { polozky, sukromny } from './pomocky/scenare'
+import { polozky, rodina, rodinny, sukromny } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
-import { sparuj, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
+import { dokonciParovanie, sparuj, spojQr, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
 import { vypisDatabazu } from './zlate/vypis'
 
 simulovanyCas()
@@ -152,4 +152,89 @@ describe('U24 uložené texty na hľadanie', () => {
     await a.jadro.zahodPriestor(sukromny(a).kontext.id)
     expect(await ulozene(a)).toEqual([])
   })
+})
+
+describe('U27 hľadanie vidí len to, čo človek', () => {
+  const dlhy = 'x '.repeat(200)
+
+  test('U27 poznámka okruhu dospelých sa po znížení roly na dieťa nenájde a po vrátení roly áno', async () => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'darček', text: `${dlhy}prekvapenie bicykel` }, { okruh: 'dospeli' }))
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'pre všetkých', text: `${dlhy}bicykel do servisu` }))
+    await zosynchronizovane(a, b)
+    await priprav(b)
+    expect(await najdi(b, 'bicykel')).toHaveLength(2)
+    expect(JSON.stringify(await ulozene(b))).toContain('prekvapenie')
+
+    const clen = b.jadro.toto.ucet.idClena
+    await pockaj(a.jadro.rodina.zmenRolu(clen, 'dieta'))
+    await zosynchronizovane(a, b)
+    const vidno = async (): Promise<void> => {
+      expect(await najdi(b, 'bicykel')).toHaveLength(1)
+      expect(await najdi(b, 'prekvapenie')).toEqual([])
+    }
+    await vidno()
+    // Po novom otvorení by sa text vzal z uložených; výťah s názvom a začiatkom je v zariadení tiež.
+    await b.restart()
+    await vidno()
+    await zosynchronizovane(a, b)
+    await priprav(b)
+    await vidno()
+
+    await pockaj(a.jadro.rodina.zmenRolu(clen, 'dospely'))
+    await zosynchronizovane(a, b)
+    expect(await najdi(b, 'prekvapenie')).toHaveLength(1)
+  })
+
+  test('U27 poznámky odloženého účtu sa nenájdu a nezaberú miesto medzi 200 výsledkami', async () => {
+    const s = new ServerVPamati()
+    s.limitZaMinutu = Infinity
+    const a = new Zariadenie('A', s)
+    await a.novyUcet('Mama')
+    await zosynchronizovane(a)
+    const pc = new Zariadenie('PC', s)
+    await pc.novyUcet()
+    for (let i = 0; i < 150; i++) await pockaj(sukromny(pc).poznamky.vytvor({ nazov: `nákup ${i}`, text: `mlieko ${i}` }))
+    await zosynchronizovane(pc)
+    await priprav(pc)
+    const stary = sukromny(pc).kontext.id
+    // Pri spojení účtov sa poznámky skopírujú; originály ostanú v zariadení 30 dní.
+    const { odovzdava, prijima, dokoncene } = await spojQr(a, pc.jadro.ucet.pripojInam(), 'zariadenie', { kto: 'moje' })
+    await dokonciParovanie(odovzdava, prijima)
+    await pockaj(dokoncene)
+    await kym(() => pc.udalost('ucet_zmeneny').length === 1, 'iný účet')
+    await pc.znova()
+    await zosynchronizovane(a, pc)
+    expect(pc.jadro.spravca.riadky.get(stary)?.size).toBeGreaterThanOrEqual(150)
+
+    const vidno = new Set((await pockaj(sukromny(pc).poznamky.hlavicky.pripravene())).map((x) => x.id))
+    expect(vidno.size).toBe(150)
+    const vysledky = await pockaj(pc.jadro.hladanie.hladaj('mlieko', { druhy: ['poznamka'], najviac: 200 }))
+    expect(new Set(vysledky.map((v) => v.id))).toEqual(vidno)
+    expect(await pockaj(pc.jadro.hladanie.hladaj('mlieko', { priestor: stary }))).toEqual([])
+  }, 120_000)
+})
+
+test('U28 príprava hľadania, ktorú zastihne vymazanie zariadenia, už doň žiadny text nezapíše', async () => {
+  const a = new Zariadenie('A', new ServerVPamati())
+  await a.novyUcet()
+  for (const nazov of ['prvá', 'druhá']) await pockaj(sukromny(a).poznamky.vytvor({ nazov, text: `${'x '.repeat(200)}TAJOMSTVO` }))
+  await zosynchronizovane(a)
+  // Prvý text je pripravený a čaká na dávku, keď človek zariadenie vymaže.
+  let pusti = (): void => {}
+  let otazok = 0
+  const priprava = a.jadro.hladanie.priprav(() => (++otazok < 2 ? Promise.resolve(true) : new Promise((s) => (pusti = () => s(true)))))
+  await kym(() => otazok === 2, 'príprava čaká')
+  const { db } = a.jadro.spravca
+  const zmaz = db.zmazVsetko.bind(db)
+  let poVymazani: unknown
+  vi.spyOn(db, 'zmazVsetko').mockImplementation(async () => {
+    await zmaz()
+    pusti()
+    await priprava
+    poVymazani = (await vypisDatabazu(a.idb)).obchody['miestne']!.riadky
+  })
+  await pockaj(a.jadro.ucet.zmazUcet())
+  expect(poVymazani).toEqual([])
+  expect((await vypisDatabazu(a.idb)).obchody['miestne']!.riadky).toEqual([])
 })

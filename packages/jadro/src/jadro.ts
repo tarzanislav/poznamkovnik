@@ -2,7 +2,7 @@
 //
 // Zloženie jadra: úložisko, dokumenty, priestory, synchronizácia a účet za rozhraním `Jadro`.
 
-import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh } from '@poznamkovnik/protokol'
+import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, rovnakeBajty } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { Chyba } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
@@ -59,7 +59,7 @@ import { UdajeUctu, UlozenieMiestne, UlozenieVDokumente } from './ucet/dokument'
 import type { ZaznamKlucenky } from './ucet/klucenka'
 import type { ParovanieUctu } from './ucet/pripojenie'
 import { StavRodiny } from './ucet/stav-rodiny'
-import { nahrajZalohu, stavZalohy, zmazZalohu } from './ucet/zachrana'
+import { korenZKodu, nahrajZalohu, stavZalohy, zmazZalohu } from './ucet/zachrana'
 import { nacitajRodinu, type NoveZariadenie, type TotoZariadenie, ulozRodinu, upracStaryUcet, vyprazdniUschovu } from './ucet/zariadenie'
 import type { Databaza, RiadokDokumentu, RiadokPriestoru } from './ulozisko/databaza'
 import { USCHOVA } from './ulozisko/uschova'
@@ -131,6 +131,8 @@ export class JadroImpl implements Jadro {
   readonly #prijemcovia = new Set<(u: UdalostJadra) => void>()
   /** Udalosti, ktoré prišli skôr, než sa ich rozhranie začalo pýtať. */
   #cakajuceUdalosti: UdalostJadra[] = []
+  /** Prebiehajúce mazanie zariadenia. */
+  #mazanie: Promise<void> | undefined
   readonly #zServera = new Map<IdHex, { naposledy: number; zablokovane?: number }>()
   /** Zariadenia, ktoré už boli ohlásené; `undefined` do prvého spojenia (vtedy sa nehlási nič). */
   #zname: Set<IdHex> | undefined
@@ -255,7 +257,8 @@ export class JadroImpl implements Jadro {
       const kontext = this.#kontext(sukromny.id, 'sukromny', () => undefined)
       const kam: Kam = { priestor: sukromny.id, dok: idDokumentu(sukromny.semienko, 'ucet'), okruh: 0, druh: 'ucet' }
       // Účet vzniká skôr než jeho prvý dokument. Keby sa dokument po páde zabudol, účet by fungoval, ale záchranný kód by
-      // na serveri nemal zálohu a nič by to neohlásilo. Kód v úschove môže patriť aj staršiemu účtu, preto sa porovná.
+      // na serveri nemal zálohu a nič by to neohlásilo. Kód v úschove môže patriť aj inému účtu, preto sa porovná; keď
+      // nesedí, rozhodne sa po prvom spojení (`#doplnKod`).
       if (kod === undefined && this.#z.novyKod !== undefined && this.spravca.riadok(kam.priestor, kam.dok) === undefined) {
         const ulozeny = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
         if (ulozeny !== undefined && kluceZachrany(ulozeny).id === this.#z.novyKod) kod = Uint8Array.from(ulozeny)
@@ -840,6 +843,8 @@ export class JadroImpl implements Jadro {
       zachrannyKod: async () => {
         if (this.#z.spolocne) throw new Chyba('bez_prava', 'Spoločné zariadenie záchranný kód nemá')
         const { id } = this.#udaje.zachrana()
+        // Účet vznikol tu a kód v úschove k nemu nepatrí, inak by už v dokumente bol. Kým nie je overený, neukáže sa.
+        if (id === undefined && this.#z.novyKod !== undefined) throw new Chyba('offline', 'záchranný kód sa overí po spojení')
         const ulozeny = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
         if (ulozeny !== undefined && (id === undefined || kluceZachrany(ulozeny).id === id)) return kodNaText(ulozeny)
         // Kód vymenilo iné zariadenie účtu.
@@ -897,6 +902,22 @@ export class JadroImpl implements Jadro {
     }
   }
 
+  /** Účet je celý dočítaný a záchranný kód v ňom nie je (chyba úložiska alebo pád pri zakladaní). */
+  async #doplnKod(): Promise<void> {
+    const { koren, identita } = this.#z.ucet
+    const kod = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
+    const stav = kod === undefined ? 'zrusena' : await stavZalohy(this.#v.p, kluceZachrany(kod).id)
+    if (kod !== undefined && stav !== 'zrusena') {
+      // Zálohu ešte nemá: staršia verzia ho človeku mohla ukázať a on si ho odpísal, preto začne platiť práve ten.
+      if (stav === 'chyba') await nahrajZalohu(this.#v.p, kod, identita, koren)
+      // V úschove mohol ostať aj kód iného účtu; ten tento účet nevráti.
+      const zaloha = await korenZKodu(this.#v.p, kodNaText(kod))
+      if (rovnakeBajty(zaloha.koren, koren)) return this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, koren)
+    }
+    // Nový vydá len zariadenie, v ktorom účet vznikol; iné by ho mohlo predbehnúť s kódom, ktorý ešte neodoslalo.
+    if (this.#z.novyKod !== undefined) await this.#vymenKod()
+  }
+
   #overujeZalohu = false
   /** Je záchranná záloha na serveri? Overí sa raz týždenne; ak chýba, nahrá sa (0003 §5.1). */
   async #overZalohu(): Promise<void> {
@@ -905,7 +926,7 @@ export class JadroImpl implements Jadro {
     try {
       await this.#zrusStareZalohy().catch(() => {})
       const { id } = this.#udaje.zachrana()
-      if (id === undefined) return
+      if (id === undefined) return await this.#doplnKod()
       const posledne = objekt(await this.#db.citaj(['miestne'], (t) => t.daj('miestne', 'zaloha')))
       if (posledne['id'] === id && this.teraz() - Number(posledne['cas']) < OVER_ZALOHU_PO) return
       const stav = await stavZalohy(this.#v.p, id)
@@ -944,8 +965,18 @@ export class JadroImpl implements Jadro {
     await this.#zmazZariadenie(undefined)
   }
 
-  /** Zmaže zo zariadenia všetko. Len po overenom výroku o zablokovaní alebo na pokyn používateľa. */
-  async #zmazZariadenie(u: UdalostJadra | undefined): Promise<void> {
+  /**
+   * Zmaže zo zariadenia všetko. Len po overenom výroku o zablokovaní alebo na pokyn používateľa. Výrok príde vo vlastnom
+   * priestore aj v rodine, preto sa druhé volanie pridá k prvému; po neúspechu sa dá skúsiť znova.
+   */
+  #zmazZariadenie(u: UdalostJadra | undefined): Promise<void> {
+    return (this.#mazanie ??= this.#zmazVsetko(u).catch((e: unknown) => {
+      this.#mazanie = undefined
+      throw e
+    }))
+  }
+
+  async #zmazVsetko(u: UdalostJadra | undefined): Promise<void> {
     this.odkazy.vypni()
     await this.upozornenia.dorucovanie.odhlasPrehliadac()
     for (const x of this.#zlozky.values()) await x.sync.vypni()

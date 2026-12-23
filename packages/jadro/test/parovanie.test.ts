@@ -503,6 +503,23 @@ describe('párovanie a záchrana', () => {
     await expect(pockaj(a.jadro.ucet.zablokujZariadenie(a.jadro.toto.kluce.id))).rejects.toMatchObject({ kod: 'neplatne' })
   })
 
+  test('P11 výrok príde z vlastného priestoru aj z rodiny naraz: zariadenie sa zmaže raz a bez chyby', async () => {
+    const { s, a } = await ucet()
+    const c = new Zariadenie('C', s)
+    await sparuj(a, c)
+    await pockaj(a.jadro.rodina.zaloz('Doma'))
+    await zosynchronizovane(a, c)
+    await kym(() => c.jadro.rodina.priestor.hodnota() !== undefined, 'rodina na druhom zariadení')
+    const { db } = c.jadro.spravca
+    const zmaz = vi.spyOn(db, 'zmazVsetko')
+    // Oba priestory dostali overený výrok v tej istej chvíli, skôr než mazanie zastavilo synchronizáciu.
+    const { zablokovane } = (c.jadro.zlozkaRodiny!.sync as unknown as { o: { zablokovane(): Promise<void> } }).o
+    await pockaj(Promise.all([zablokovane(), zablokovane()]))
+    expect(zmaz).toHaveBeenCalledTimes(1)
+    expect(c.udalost('zablokovane')).toHaveLength(1)
+    expect((await pockaj(c.otvor())).stav).toBe('prazdne')
+  })
+
   test('P12 bez platného dôkazu sa nič nezmaže', async () => {
     const { s, a, b, r } = await rodina({ b: 'dospely' })
     await pockaj(sukromny(b).poznamky.vytvor({ nazov: 'b1' }))

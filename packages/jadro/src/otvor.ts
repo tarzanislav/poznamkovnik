@@ -62,11 +62,15 @@ export async function otvorSNapojenim(moznosti: MoznostiJadra, napojenie: Napoje
 function zaciatok(rozbeh: (zaznam: Uint8Array) => Rozbeh, zloz: () => Promise<{ readonly parovanie: { zaciatok(): Omit<Zaciatok, 'novyUcet' | 'rozbehni'> } }>, p: ReturnType<typeof prostredie>): Zaciatok {
   let rozbehnute: Promise<Rozbeh> | undefined
   const rozbehni = (): Promise<Rozbeh> =>
-    // Druhé volanie nesmie založiť druhý účet; po neúspešnom zápise v zariadení žiadny nie je a skúsi sa znova.
+    // Druhé volanie nesmie založiť druhý účet; po neúspechu sa skúsi znova.
     (rozbehnute ??= (async () => {
       const { novyUcet, ulozZariadenie } = await nacitajZalozenie()
-      await ulozZariadenie(p.uschova, novyUcet(p.platforma, p.teraz()))
-      const zaznam = await p.uschova.nacitaj(USCHOVA.zariadenie)
+      let zaznam = await p.uschova.nacitaj(USCHOVA.zariadenie)
+      // Účet tu už byť môže: predošlý pokus ho uložil a zlyhalo až čítanie späť. Druhý by prvému prepísal záchranný kód.
+      if (zaznam === undefined) {
+        await ulozZariadenie(p.uschova, novyUcet(p.platforma, p.teraz()))
+        zaznam = await p.uschova.nacitaj(USCHOVA.zariadenie)
+      }
       if (zaznam === undefined) throw new Chyba('ine', 'účet sa neuložil')
       return rozbeh(zaznam)
     })().catch((e: unknown) => {

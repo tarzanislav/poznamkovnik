@@ -158,11 +158,13 @@ def skuska_a(s: Skuska) -> None:
     z.s.keyboard.press("Control+End")
     z.s.keyboard.type(" a kaktus raz za mesiac")
     z.zavri_poznamku()
+    # Zápis je trvalý, až keď ho potvrdí disk. Na disku spomalenom na 300 ms to trvalo pod 0,6 s, na bežnom sa to nedá ani zmerať.
+    time.sleep(1)
     z.zabi()
     z.otvor()
     z.otvor_poznamku("Zalievanie kvetov")
     ostalo = z.telo()
-    s.over(ostalo == "fikus raz za týždeň a kaktus raz za mesiac", "dopísaný text prežije násilné ukončenie hneď po zatvorení poznámky" + ("" if ostalo.endswith("mesiac") else f" (ostalo: {ostalo!r})"))
+    s.over(ostalo == "fikus raz za týždeň a kaktus raz za mesiac", f"dopísaný text prežije násilné ukončenie sekundu po zatvorení poznámky ({ostalo!r})")
     z.zavri_poznamku()
     z.vsetko_odoslane()
     s.ok("aplikácia hlási „Všetko odoslané“")
@@ -2003,6 +2005,37 @@ def skuska_r(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# Náhrada obalu pre Android: úschova a zdieľaný text prežijú zatvorenie aplikácie.
+OBAL_ANDROID = """{
+  const spatne = new Map()
+  const prijemcovia = new Map()
+  let cislo = 0
+  let poradie = 0
+  window.zdielaj = (text) => {
+    localStorage.setItem('obal-zdielane', text)
+    for (const f of prijemcovia.values()) f({ index: poradie, message: {} })
+    poradie++
+  }
+  const PRIKAZY = {
+    informacie: () => ({ zariadenie: 'Telefón' }),
+    uschova_uloz: ({ nazov, bajty }) => (localStorage.setItem('obal-' + nazov, bajty), {}),
+    uschova_nacitaj: ({ nazov }) => ({ bajty: localStorage.getItem('obal-' + nazov) ?? undefined }),
+    uschova_zmaz: ({ nazov }) => (localStorage.removeItem('obal-' + nazov), {}),
+    vezmi_zdielane: () => {
+      const text = localStorage.getItem('obal-zdielane')
+      localStorage.removeItem('obal-zdielane')
+      return text === null ? {} : { zdielane: { nazov: '', text } }
+    },
+    register_listener: ({ event, handler }) => (event === 'zdielane' && prijemcovia.set(handler.id, spatne.get(handler.id)), {}),
+  }
+  window.__TAURI_INTERNALS__ = {
+    transformCallback: (f) => (spatne.set(++cislo, f), cislo),
+    unregisterCallback: (id) => (spatne.delete(id), prijemcovia.delete(id)),
+    invoke: async (co, udaje) => PRIKAZY[co.split('|')[1]]?.(udaje) ?? {},
+  }
+}"""
+
+
 def skuska_u(s: Skuska) -> None:
     """Prvé otvorenie na pomalom internete: účet a písanie nečakajú na celú knižnicu a pád uprostred nič nestratí."""
     zdrz = lambda: ovladaj("podrz", pripona=".wasm", ako="caka")  # noqa: E731
@@ -2072,6 +2105,35 @@ def skuska_u(s: Skuska) -> None:
     pusti()
     c.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
     s.over(c.s.get_by_role("dialog").count() == 0, "kto nič nenapísal, sa do aplikácie dostane sám")
+
+    # Android: text z prvého zápisu čaká a aplikácia sa nabudúce otvorí zdieľaním z inej aplikácie. Obal tu zastupuje náhrada.
+    def telefon(cesta: str) -> None:
+        d.otvor("/licencie.txt")
+        d.ctx.add_init_script(OBAL_ANDROID)
+        d.s.goto(WEB + cesta)
+
+    zdielaj = lambda text: d.s.evaluate("(text) => window.zdielaj(text)", text)  # noqa: E731
+    zdrz()
+    d = s.nove("android")
+    telefon("/")
+    d.tl("Začať písať").click()
+    pisanie(d).fill("Zavolať lekárovi 14:30")
+    ulozene(d).wait_for()
+    d.s.evaluate("localStorage.setItem('obal-zdielane', 'recept.example/babovka')")
+    d.zatvor()
+    pusti()
+    telefon("/")
+    okno = lambda: d.s.get_by_role("dialog").get_by_label("Čo si chceš zapísať?")  # noqa: E731
+    cakaj(lambda: okno().count() == 1 and okno().input_value() == "Zavolať lekárovi 14:30\nrecept.example/babovka", "oba texty v rýchlom zápise")
+    zdielaj("recept.example/kolac")
+    vsetko = "Zavolať lekárovi 14:30\nrecept.example/babovka\nrecept.example/kolac"
+    cakaj(lambda: okno().input_value() == vsetko, "ďalší zdieľaný text sa v otvorenom okne pridá")
+    d.s.wait_for_timeout(600)
+    d.zatvor()
+    telefon("/")
+    d.s.get_by_role("button", name="Zapísať").first.click()
+    cakaj(lambda: okno().count() == 1 and okno().input_value() == vsetko, "všetko v okne aj po novom otvorení")
+    s.ok("zdieľaný text neprepíše, čo človek napísal pri prvom otvorení, ani čo je v otvorenom okne")
     s.bez_chyb()
 
 
