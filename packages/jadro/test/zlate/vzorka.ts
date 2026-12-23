@@ -114,6 +114,13 @@ export async function vyrobVzorku(novyServer: NovyServer, verzia: string): Promi
     await pockaj(p.pripomienky.zmaz((await pockaj(p.pripomienky.pridaj(nova('Zmazaná pripomienka')))).id))
     const stk = await pockaj(p.terminy.pridaj({ kategoria: 'stk', nazov: 'STK', do: zajtra, miesto: 'stanica', vziat: 'techničák', preco: 'končí platnosť', opakovat_po_mesiacoch: 24, poznamka_id: n.id }))
     await pockaj(p.terminy.hotovo(stk.id))
+
+    const kolac = await pockaj(p.recepty.vytvor({ nazov: 'Koláč', porcie: 8, jedla_dna: [], stitky: [], zdroj_odkaz: 'https://recepty.example/kolac', suroviny: [{ nazov: 'múky', mnozstvo: '300', jednotka: 'g', skupina: 'Cesto' }, { nazov: 'jabĺk', mnozstvo: '2', mnozstvo_do: '3', poznamka: 'kyslé' }], kroky: [{ text: 'Vypracuj cesto.' }, { text: 'Peč 40 minút.' }] }))
+    await pockaj(p.recepty.zmaz((await pockaj(p.recepty.vytvor({ nazov: 'Zmazaný recept', porcie: 4, jedla_dna: [], stitky: [], suroviny: [], kroky: [{ text: 'Uvar.' }] }))).id))
+    await pockaj(p.recepty.nastavJedlo('2026-12-31', 'obed', { datum: '2026-12-31', jedlo: 'obed', pre: [], recept: kolac.id, nazov: 'Koláč' }))
+    await pockaj(p.recepty.pridelJedlo('2026-12-31', 'obed', mama.jadro.toto.ucet.idClena))
+    await pockaj(p.recepty.nastavJedlo('2027-01-05', 'vecera', { datum: '2027-01-05', jedlo: 'vecera', pre: [], poznamka: 'pizza' }))
+    await pockaj(p.zoznamy.pridajPolozky(l.id, [{ nazov: 'Múka', mnozstvo: '300', jednotka: 'g', z_receptov: { [kolac.id]: '300' } }], 'recept'))
   }
   await pockaj(rodinny(mama).pripomienky.pridel((await pockaj(rodinny(mama).pripomienky.vsetky.pripravene())).find((x) => x.nazov === 'Odložená')!.id, otec.jadro.toto.ucet.idClena))
   await pockaj(rodinny(mama).terminy.pridaj({ kategoria: 'doklad', nazov: 'Pas pre dospelých', do: '2030-01-01' }, { okruh: 'dospeli' }))
@@ -271,6 +278,8 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
       await pockaj(p.poznamky.vytvor({ nazov: 'Po aktualizácii', text: 'nová' }))
       await pockaj(p.pripomienky.pridaj({ nazov: 'Po aktualizácii', termin: { datum: '2031-05-05', cas: '07:00', pasmo: 'Europe/Bratislava' }, predstihy: [0], stupnovanie: 'vypnute', stav: 'aktivna' }))
       await pockaj(p.terminy.pridaj({ kategoria: 'ek', nazov: 'Po aktualizácii', do: '2031-05-05' }))
+      const recept = await pockaj(p.recepty.vytvor({ nazov: 'Po aktualizácii', porcie: 4, jedla_dna: [], stitky: [], suroviny: [{ nazov: 'soľ', jednotka: 'stipka' }], kroky: [] }))
+      await pockaj(p.recepty.nastavJedlo('2027-01-06', 'obed', { datum: '2027-01-06', jedlo: 'obed', pre: [], recept: recept.id }))
     }
     // Notebook príde prvý: v telefóne sú zmeny, ktoré ešte neodišli, a vzorka o tom vie.
     const moj = sukromny(telefon).kontext.id
@@ -294,9 +303,10 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
       podlaNazvu(cast(potom[m]!, 'rodina', 'zosity'), 'Výlety a hory')
       podlaNazvu(cast(potom[m]!, 'rodina', 'pripomienky'), 'Po aktualizácii')
       podlaNazvu(cast(potom[m]!, 'rodina', 'terminy'), 'Po aktualizácii')
+      expect((cast(potom[m]!, 'rodina', 'jedalnicek')['2027-01-06|obed'] as Objekt | undefined)?.['recept'], m).toBe(podlaNazvu(cast(potom[m]!, 'rodina', 'recepty'), 'Po aktualizácii').id)
       expect((await nazvy(rodinny(z[m]!))).sort(), m).toEqual(['chlieb', 'maslo od otca', 'mlieko', 'neodoslaný cukor', 'soľ'])
       // Čo sa nemenilo, je do posledného poľa rovnaké.
-      const orez = (p: unknown): unknown => p && Object.fromEntries(['info', 'predvoleny', 'stitky', 'kategorie', 'obchody', 'pamat', 'pripomienky', 'terminy'].flatMap((k) => (k in (p as Objekt) ? [[k, (p as Objekt)[k]]] : [])))
+      const orez = (p: unknown): unknown => p && Object.fromEntries(['info', 'predvoleny', 'stitky', 'kategorie', 'obchody', 'pamat', 'pripomienky', 'terminy', 'recepty', 'jedalnicek'].flatMap((k) => (k in (p as Objekt) ? [[k, (p as Objekt)[k]]] : [])))
       const { vidno } = v.zariadenia[m]!
       expect(rozdiely({ ...vidno, sukromny: orez(vidno['sukromny']), rodina: orez(vidno['rodina']) }, potom[m]), m).toEqual([])
     }

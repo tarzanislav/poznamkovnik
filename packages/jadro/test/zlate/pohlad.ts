@@ -38,6 +38,8 @@ async function pohladPriestoru(j: JadroImpl, p: PriestorJadra): Promise<Pohlad> 
     pamat: Object.fromEntries([...(await pockaj(p.zoznamy.pamat.pripravene()))].sort(([a], [b]) => (a < b ? -1 : 1))),
     pripomienky: podlaId([...(await pockaj(p.pripomienky.vsetky.pripravene())), ...(await pockaj(p.pripomienky.kos.pripravene()))]),
     terminy: podlaId([...(await pockaj(p.terminy.vsetky.pripravene())), ...(await pockaj(p.terminy.kos.pripravene()))]),
+    recepty: podlaId([...(await pockaj(p.recepty.vlastne.pripravene())), ...(await pockaj(p.recepty.kos.pripravene()))]),
+    jedalnicek: Object.fromEntries((await pockaj(p.recepty.vsetkyJedla())).map((x) => [`${x.datum}|${x.jedlo}`, x])),
   }
 }
 
