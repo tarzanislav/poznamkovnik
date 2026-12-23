@@ -40,32 +40,35 @@ export async function otvorSNapojenim(moznosti: MoznostiJadra, napojenie: Napoje
       const [cele] = await Promise.all([nacitajCele(), kniznica?.priprav()])
       return (zlozene ??= cele.zloz({ p, db: databaza, uvolni, nastavenia }))
     }
-    const otvorUlozene = async (): Promise<Jadro> => (await (await zloz()).otvorUlozene()).spusti()
-    const rozbeh = (): Rozbeh => {
+    const otvorUlozene = async (zaznam: Uint8Array): Promise<Jadro> => (await (await zloz()).otvorUlozene(zaznam)).spusti()
+    const rozbeh = (zaznam: Uint8Array): Rozbeh => {
       let otvara: Promise<Jadro> | undefined
       return {
         nastavenia,
         pripravZvysok: async () => void (await zloz()),
-        dokonci: () => (otvara ??= otvorUlozene().catch(vzdajSa)),
+        dokonci: () => (otvara ??= otvorUlozene(zaznam).catch(vzdajSa)),
       }
     }
 
-    if ((await p.uschova.nacitaj(USCHOVA.zariadenie)) === undefined) return { stav: 'prazdne', zaciatok: zaciatok(rozbeh, zloz, p) }
-    if (kniznica !== undefined && !kniznica.pripravena()) return { stav: 'rozbehnute', rozbeh: rozbeh() }
-    return { stav: 'pripravene', jadro: await otvorUlozene() }
+    const zaznam = await p.uschova.nacitaj(USCHOVA.zariadenie)
+    if (zaznam === undefined) return { stav: 'prazdne', zaciatok: zaciatok(rozbeh, zloz, p) }
+    if (kniznica !== undefined && !kniznica.pripravena()) return { stav: 'rozbehnute', rozbeh: rozbeh(zaznam) }
+    return { stav: 'pripravene', jadro: await otvorUlozene(zaznam) }
   } catch (e) {
     return vzdajSa(e)
   }
 }
 
-function zaciatok(rozbeh: () => Rozbeh, zloz: () => Promise<{ readonly parovanie: { zaciatok(): Omit<Zaciatok, 'novyUcet' | 'rozbehni'> } }>, p: ReturnType<typeof prostredie>): Zaciatok {
+function zaciatok(rozbeh: (zaznam: Uint8Array) => Rozbeh, zloz: () => Promise<{ readonly parovanie: { zaciatok(): Omit<Zaciatok, 'novyUcet' | 'rozbehni'> } }>, p: ReturnType<typeof prostredie>): Zaciatok {
   let rozbehnute: Promise<Rozbeh> | undefined
   const rozbehni = (): Promise<Rozbeh> =>
     // Druhé volanie nesmie založiť druhý účet; po neúspešnom zápise v zariadení žiadny nie je a skúsi sa znova.
     (rozbehnute ??= (async () => {
       const { novyUcet, ulozZariadenie } = await nacitajZalozenie()
       await ulozZariadenie(p.uschova, novyUcet(p.platforma, p.teraz()))
-      return rozbeh()
+      const zaznam = await p.uschova.nacitaj(USCHOVA.zariadenie)
+      if (zaznam === undefined) throw new Chyba('ine', 'účet sa neuložil')
+      return rozbeh(zaznam)
     })().catch((e: unknown) => {
       rozbehnute = undefined
       throw e

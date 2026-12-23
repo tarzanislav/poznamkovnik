@@ -5,17 +5,13 @@
 
 import { JadroImpl, type VstupJadra } from './jadro'
 import { ParovanieUctu } from './ucet/pripojenie'
-import { nacitajZariadenie } from './ucet/zariadenie'
+import { citajZariadenie } from './ucet/zariadenie'
 
 /** Párovanie a jadro nad jednou databázou a jedným zámkom. */
-export function zloz(v: Omit<VstupJadra, 'z' | 'parovanie'>): { readonly parovanie: ParovanieUctu; otvorUlozene(): Promise<JadroImpl> } {
+export function zloz(v: Omit<VstupJadra, 'z' | 'parovanie'>): { readonly parovanie: ParovanieUctu; otvorUlozene(zaznam: Uint8Array): Promise<JadroImpl> } {
   const parovanie: ParovanieUctu = new ParovanieUctu(v.p, (z) => JadroImpl.otvor({ ...v, z, parovanie }))
   return {
     parovanie,
-    otvorUlozene: async () => {
-      const z = await nacitajZariadenie(v.p.uschova)
-      if (z === undefined) throw new Error('účet v zariadení nie je')
-      return parovanie.otvor(z)
-    },
+    otvorUlozene: async (zaznam) => parovanie.otvor(await citajZariadenie(zaznam)),
   }
 }

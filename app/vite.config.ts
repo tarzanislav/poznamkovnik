@@ -2,7 +2,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type UserConfig } from 'vite'
-import { korenRepozitara, poznamkovnik } from './zostavenie/zasuvka.ts'
+import { korenRepozitara, poznamkovnik, SKUPINY } from './zostavenie/zasuvka.ts'
 
 interface Adresy {
   readonly stranka: string
@@ -44,6 +44,7 @@ export const zostava = ({ stranka, sync, autor }: Adresy, verzia: string): UserC
       // Naše balíky pri načítaní nič nerobia, len niečo vyvážajú. Bez tejto vety by stačilo použiť z jadra jednu funkciu a
       // prvá obrazovka by so sebou ťahala celé jadro aj Loro.
       treeshake: { moduleSideEffects: [{ test: /\/packages\/(jadro|protokol)\/src\//, sideEffects: false }] },
+      output: { codeSplitting: { groups: SKUPINY } },
     },
   },
 })

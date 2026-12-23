@@ -69,7 +69,7 @@
     return zorad(spojene.polozky, vybrany?.triedenie ?? 'kategoria', poradieOddeleni(obchod?.poradie_kategorii), pamat.hodnota, vzhlad.teraz.jazyk)
   })
   /** Naraz sa vykreslí len začiatok dlhého zoznamu; poradie: oddelenia, potom kúpené. */
-  const riadky = postupne(40)
+  const riadky = postupne(24)
   const vidno = $derived.by(() => {
     let ostava = riadky.kolko
     const vezmi = <T,>(v: readonly T[]) => {

@@ -16,6 +16,7 @@ import { PrilohyJadra } from './moduly/prilohy'
 import { ZalohaJadra } from './moduly/zaloha'
 import { odkazyJadra, type OdkazyVJadre } from './odkazy'
 import { pamatVDatabaze } from './odkazy/moje'
+import { jeUcetAutora } from './odkazy/obsah'
 import type { Prostredie } from './prostredie'
 import type {
   Cerstvost,
@@ -130,7 +131,7 @@ export class JadroImpl implements Jadro {
   readonly #spojenia = new Map<IdHex, number[]>()
   #nepripajatDo = 0
 
-  private constructor(v: VstupJadra) {
+  private constructor(v: VstupJadra, jeAutor: boolean) {
     this.#v = v
     this.#nastaveniaZariadenia = v.nastavenia ?? new NastaveniaZariadenia(v.db)
     this.spravca = new SpravcaDokumentov(v.db, {
@@ -160,11 +161,11 @@ export class JadroImpl implements Jadro {
     this.rodina = this.#vytvorRodinu()
     this.nastavenia = this.#vytvorNastavenia()
     this.synchronizacia = this.#vytvorSynchronizaciu()
-    this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena })
+    this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena, jeAutor })
   }
 
   static async otvor(v: VstupJadra): Promise<JadroImpl> {
-    const j = new JadroImpl(v)
+    const j = new JadroImpl(v, !v.z.spolocne && (await jeUcetAutora(v.z.ucet.koren, v.p.autor)))
     await j.#nacitaj()
     return j
   }

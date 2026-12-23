@@ -32,7 +32,9 @@ Bez platného dôkazu ide o chybu servera: dáta ostanú, stav je `chyba`, zaria
 
 **Audity nepokrývajú použité verzie** (zistenie kontroly z README balíkov): `curves` – audit verzie 2.3.0 (Trail of Bits, 2026), najbližšie; `ciphers` – audit 1.0.0 (Cure53, 2024); `hashes` – audit 1.0.0 (Cure53, 2022). Knižnice nemeníme; poistkou sú testy K1 so známymi vektormi a verzie pripnuté aj s odtlačkom.
 
-Zavrhnuté: `libsodium-wrappers` (ďalší WASM popri Loro), len WebCrypto v klientovi (chýba XChaCha20; Ed25519 a X25519 chýbajú v starších WebView), MLS (pre rodinu do 12 členov zbytočne zložité).
+**Pri štarte počíta vlastné verejné kľúče prehliadač** (WebCrypto, od 23. 12. 2026), lebo na slabom telefóne to knižnici trvá pätinu sekundy. Verejný kľúč sa vedľa tajného neukladá, takže nesprávny uložený kľúč nemôže vzniknúť: vždy sa vypočíta z tajného a porovná s vlastnou kartou a osvedčením vrátane ich podpisov, ešte skôr, než sa jadro otvorí, teda pred každým odoslaním aj podpisom. Keď prehliadač krivky nepozná alebo čokoľvek nesedí, to isté spočíta `@noble` a rozhodne ono (test K11). Cudzie karty, osvedčenia, obálky a reťaz overuje a všetko podpisuje stále len `@noble`.
+
+Zavrhnuté: uložené verejné kľúče overené až po vykreslení (do overenia by aplikácia mohla otvoriť iný, prázdny priestor), `libsodium-wrappers` (ďalší WASM popri Loro), len WebCrypto v klientovi (chýba XChaCha20; Ed25519 a X25519 chýbajú v starších WebView), MLS (pre rodinu do 12 členov zbytočne zložité).
 
 | Účel | Primitívum |
 | --- | --- |

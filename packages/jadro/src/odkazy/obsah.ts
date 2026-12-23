@@ -20,7 +20,7 @@ import {
 import { objekt, textAleboNic } from '../dokumenty/hodnoty'
 import { type DruhOdkazu, NAJDLHSI_ODKAZ, NAJDLHSIE_UDAJE } from '../rozhranie'
 import { prvych16 } from '../sifrovanie/kluce'
-import { ChybaSifry, hkdf, type ParKlucov, parDohody, parPodpisu, sha256 } from '../sifrovanie/primitiva'
+import { ChybaSifry, hkdf, type ParKlucov, parDohody, parPodpisu, parZPrehliadaca, sha256 } from '../sifrovanie/primitiva'
 import { odpecat, REZIA_PECATE, zapecat } from '../sifrovanie/zapecat'
 
 export interface KluceAutora {
@@ -35,6 +35,13 @@ export function kluceAutora(koren: Uint8Array): KluceAutora {
   const kx = parDohody(hkdf(koren, 'pn1-autor-kx'))
   const podpis = parPodpisu(hkdf(koren, 'pn1-autor-podpis'))
   return { kx, podpis, verejny: naB64(spoj(kx.verejny, podpis.verejny)) }
+}
+
+/** Patrí účet autorovi? Pýta sa pri každom otvorení, preto to spočíta prehliadač, ak vie (0003 §2). */
+export async function jeUcetAutora(koren: Uint8Array, autor: string): Promise<boolean> {
+  if (autor === '') return false
+  const [kx, podpis] = await Promise.all([parZPrehliadaca('X25519', hkdf(koren, 'pn1-autor-kx')), parZPrehliadaca('Ed25519', hkdf(koren, 'pn1-autor-podpis'))])
+  return (kx === undefined || podpis === undefined ? kluceAutora(koren).verejny : naB64(spoj(kx.verejny, podpis.verejny))) === autor
 }
 
 export const idOdkazu = (tajomstvo: Uint8Array): IdHex => prvych16(sha256(vstupIdOdkazu(tajomstvo)))

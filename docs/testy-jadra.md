@@ -46,6 +46,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | K8 | **Kanárik:** poznámka, zošit, zoznam, položka, pripomienka, meno člena, názov rodiny, alergén a príloha s textom `KANARIK-<druh>`. Synchronizuj. Prehľadaj tabuľky oboch tried objektov, R2, zachytené rámce a logy. | `KANARIK` sa nenájde nikde, ani v base64 a hex. | | caka |
 | K9 | 100 000 nonce a 10 000 Id. | Žiadna zhoda; kód nevolá `Math.random`. | | hotovy |
 | K10 | **Zámena účelu podpisu:** každý podpis zo zoznamu v 0003 §2.1 podstrč na miesto každého iného; záznam reťaze a balík kľúča z rodiny A do rodiny B toho istého zakladateľa. | Všetko odmietnuté. | B2 | hotovy |
+| K11 | **Vlastné kľúče pri štarte:** verejné kľúče spočíta prehliadač (WebCrypto). Prehliadač krivky pozná; nepozná; vráti cudzí kľúč; podpis neoverí. Záznam v úschove s vymeneným koreňom, kľúčom, kartou, osvedčením alebo podpisom. | Vo všetkých štyroch prehliadačoch ten istý účet ako z knižnice; každý poškodený záznam skončí chybou skôr, než sa jadro otvorí. | 0003 §2 | hotovy |
 
 ## S – Synchronizácia a zbiehanie
 

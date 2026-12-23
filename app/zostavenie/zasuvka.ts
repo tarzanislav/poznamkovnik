@@ -118,6 +118,17 @@ export function pytajHned(html: string): string {
   return subory.map(([, druh, adresa]) => `\n    <link rel="${druh === 'stylesheet' ? 'preload" as="style' : 'modulepreload'}" crossorigin href="${adresa}" />`).join('')
 }
 
+/**
+ * Čo spolu patrí do jedného súboru: založenie účtu (čaká sa naň po prvom ťuknutí), zvyšok jadra s kódom Loro, obrazovka
+ * poznámok a všetko ostatné, čo treba na prvú obrazovku. Bez zoskupenia sa pri každom otvorení číta trinásť súborov a na
+ * slabom telefóne každý stojí čas. Že sa do prvej obrazovky nedostalo jadro, stráži strop veľkosti.
+ */
+export const SKUPINY = [
+  { name: 'ucet', test: /\/node_modules\/@noble\/|\/jadro\/src\/(sifrovanie\/(primitiva|kluce|karta|zachrana)|ucet\/(zariadenie|klucenka)|dokumenty\/hodnoty)\.ts$/ },
+  { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!spojenie)[\w-]+)\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy)\.ts$/ },
+  { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|prvky\/VyberFarby|lib\/(rastie|postupne\.svelte))\.(svelte|ts)(\?|$)/ },
+].map((s) => ({ ...s, priority: 1, includeDependenciesRecursively: false })).concat({ name: 'prva', tags: ['$initial'] } as never)
+
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
 const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia)-.*\.webp$/
 

@@ -12,8 +12,9 @@ let ohlas: () => void
 export const loroPripravene = new Promise<void>((s) => (ohlas = s))
 
 async function priprav(): Promise<void> {
-  // Súbor sa pýta hneď, nečaká na kód, ktorý ho spustí.
-  const subor = fetch(adresa)
+  // Súbor sa sťahuje a prekladá hneď, nečaká na kód, ktorý ho spustí. Keby prehliadač nevedel prekladať počas
+  // sťahovania, dostane ho knižnica celý a poradí si sama.
+  const subor = WebAssembly.compileStreaming(fetch(adresa)).catch(() => fetch(adresa))
   subor.catch(() => {})
   const { default: spusti } = await import('loro-crdt/web/loro_wasm.js')
   await spusti({ module_or_path: subor })
