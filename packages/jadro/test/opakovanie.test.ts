@@ -68,6 +68,7 @@ describe('opakovanie ručne z kalendára', () => {
     ['každé dva týždne', miestny('2026-12-29', '18:00'), 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU', ['2026-12-29', '2027-01-12', '2027-01-26', '2027-02-09']],
     ['Deň matiek', miestny('2027-05-09'), 'FREQ=YEARLY;BYMONTH=5;BYDAY=2SU', ['2027-05-09', '2028-05-14', '2029-05-13']],
     ['29. február', miestny('2028-02-29'), 'FREQ=YEARLY', ['2028-02-29', '2032-02-29', '2036-02-29']],
+    ['posledný deň februára', miestny('2028-02-29'), 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1', ['2028-02-29', '2029-02-28', '2030-02-28', '2031-02-28', '2032-02-29']],
     ['koniec po troch', miestny('2027-01-04', '18:00'), 'FREQ=WEEKLY;COUNT=3', ['2027-01-04', '2027-01-11', '2027-01-18']],
     ['koniec do dátumu vrátane', miestny('2027-01-04', '18:00'), 'FREQ=WEEKLY;UNTIL=20270118', ['2027-01-04', '2027-01-11', '2027-01-18']],
     ['koniec do chvíle pred výskytom', miestny('2027-01-04', '18:00'), 'FREQ=WEEKLY;UNTIL=20270118T165900Z', ['2027-01-04', '2027-01-11']],
