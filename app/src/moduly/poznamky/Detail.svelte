@@ -20,7 +20,7 @@
   import type { Nastroj, StavNastrojov } from './editor/Editor.svelte'
   import Fotka from './Fotka.svelte'
   import { pripravFotku } from './fotky'
-  import { nazovZosita } from './logika'
+  import { nahlad, nazovZosita } from './logika'
   import OknoStitkov from './OknoStitkov.svelte'
 
   let {
@@ -219,7 +219,7 @@
   })
 </script>
 
-<div class="detail" role="region" aria-label={nazov.trim() || txt().poznamky.bezNazvu} data-zaciatok>
+<div class="detail" role="region" aria-label={nazov.trim() || (poznamka ? nahlad(poznamka, txt()).nazov : txt().poznamky.bezNazvu)} data-zaciatok>
   <header class="horna">
     <button class="tl-ikona dozadu" aria-label={txt().spolocne.spat} onclick={dozadu}><Ikona meno="dozadu" /></button>
     {#if poznamka}

@@ -562,6 +562,17 @@ export const cs: Texty = {
     },
   },
 
+  skratky: {
+    nadpis: 'Klávesové zkratky',
+    vsade: 'Všude',
+    vPoznamke: 'Při psaní poznámky',
+    naZaciatku: 'Na začátku řádku, potom mezera',
+    vratZmazane: 'Vrátit poslední smazání',
+    ulozZapis: 'Uložit rychlý zápis',
+    zaskrtni: 'Zaškrtnout řádek',
+    zavri: 'Zavřít okno, z poznámky zpět na seznam',
+  },
+
   cas: {
     dnes: 'dnes',
     vcera: 'včera',

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
+  import { maKlavesnicu } from '../../lib/klavesy'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
@@ -18,6 +19,7 @@
   import { nazvyExportu } from './export'
   import Licencie from './Licencie.svelte'
   import NaPlochu from './NaPlochu.svelte'
+  import Skratky from './Skratky.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
 
   let { casti: _casti }: { casti: readonly string[] } = $props()
@@ -25,7 +27,7 @@
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
   const meno = $props.id()
 
-  let okno = $state<'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor'>()
+  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor'>()
   const { odkazy } = jadro()
   const novaOdpoved = sleduj(() => odkazy.moje)
   const odLudi = sleduj(() => odkazy.autor?.zoznam)
@@ -180,6 +182,9 @@
       <li>
         <a class="riadok" href={__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk)} target="_blank" rel="noopener noreferrer"><Ikona meno="info" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
       </li>
+      {#if maKlavesnicu()}<li>
+        <button class="riadok" onclick={() => (okno = 'skratky')}><Ikona meno="pocitac" /><span class="obsah"><b>{txt().skratky.nadpis}</b></span></button>
+      </li>{/if}
       <li>
         <button class="riadok" onclick={() => (okno = 'licencie')}><Ikona meno="poznamky" /><span class="obsah"><b>{txt().nastavenia.licencie}</b></span></button>
       </li>
@@ -194,7 +199,9 @@
 
 {#if okno === 'kod'}<ZachrannyKod zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'autor' && odkazy.klucAutora}<SomAutor kluc={odkazy.klucAutora} zavri={() => (okno = undefined)} />{/if}
-{#if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
+{#if okno === 'skratky'}
+  <Skratky zavri={() => (okno = undefined)} />
+{:else if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'zmazanie'}<ZmazanieUctu {exportuj} zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'plocha'}<NaPlochu zavri={() => (okno = undefined)} />{/if}
 

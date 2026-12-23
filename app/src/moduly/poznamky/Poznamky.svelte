@@ -6,6 +6,7 @@
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, otvorenyZosit, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
+  import { pismenoSkratky } from '../../lib/klavesy'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -143,7 +144,7 @@
 
 <svelte:window
   onkeydown={(e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    if ((e.ctrlKey || e.metaKey) && pismenoSkratky(e) === 'k') {
       e.preventDefault()
       document.querySelector<HTMLInputElement>('#hladat-poznamky')?.focus()
     }

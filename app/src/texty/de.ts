@@ -564,6 +564,17 @@ export const de: Texty = {
     },
   },
 
+  skratky: {
+    nadpis: 'Tastenkürzel',
+    vsade: 'Überall',
+    vPoznamke: 'Beim Schreiben einer Notiz',
+    naZaciatku: 'Am Zeilenanfang, danach ein Leerzeichen',
+    vratZmazane: 'Letztes Löschen zurücknehmen',
+    ulozZapis: 'Schnelle Notiz speichern',
+    zaskrtni: 'Zeile abhaken',
+    zavri: 'Fenster schließen, von der Notiz zurück zur Liste',
+  },
+
   cas: {
     dnes: 'heute',
     vcera: 'gestern',

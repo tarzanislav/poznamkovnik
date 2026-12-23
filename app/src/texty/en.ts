@@ -564,6 +564,17 @@ export const en: Texty = {
     },
   },
 
+  skratky: {
+    nadpis: 'Keyboard shortcuts',
+    vsade: 'Everywhere',
+    vPoznamke: 'While writing a note',
+    naZaciatku: 'At the start of a line, then a space',
+    vratZmazane: 'Undo the last delete',
+    ulozZapis: 'Save the quick note',
+    zaskrtni: 'Tick the line',
+    zavri: 'Close a window, or go from a note back to the list',
+  },
+
   cas: {
     dnes: 'today',
     vcera: 'yesterday',

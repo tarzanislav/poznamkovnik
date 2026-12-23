@@ -567,6 +567,17 @@ export const sk = {
     },
   },
 
+  skratky: {
+    nadpis: 'Klávesové skratky',
+    vsade: 'Všade',
+    vPoznamke: 'Pri písaní poznámky',
+    naZaciatku: 'Na začiatku riadka, potom medzera',
+    vratZmazane: 'Vrátiť posledné zmazanie',
+    ulozZapis: 'Uložiť rýchly zápis',
+    zaskrtni: 'Zaškrtnúť riadok',
+    zavri: 'Zavrieť okno, z poznámky späť na zoznam',
+  },
+
   cas: {
     dnes: 'dnes',
     vcera: 'včera',

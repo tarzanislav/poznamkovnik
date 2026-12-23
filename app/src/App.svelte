@@ -9,6 +9,7 @@
   import { cesta, chod } from './lib/cesta.svelte'
   import { zaznamenajChybu } from './lib/chyby'
   import { pripravujHladanie } from './lib/hladanie'
+  import { pismenoSkratky } from './lib/klavesy'
   import { ulozRozpisane } from './lib/rozpisane'
   import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
@@ -227,8 +228,9 @@
     const ciel = e.target as HTMLElement
     const pise = ciel.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(ciel.tagName)
     if (pise || stav.stav !== 'pripravene') return
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && vratPosledne()) e.preventDefault()
-    else if (e.key === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]')) {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && pismenoSkratky(e) === 'z' && vratPosledne()) e.preventDefault()
+    // Samotné písmeno by sa stlačilo omylom a hlasové ovládanie by ním otváralo okná (WCAG 2.1.4).
+    else if (e.altKey && !e.ctrlKey && !e.metaKey && pismenoSkratky(e) === 'n' && !document.querySelector('dialog[open]')) {
       e.preventDefault()
       zapisat()
     }

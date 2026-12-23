@@ -111,7 +111,7 @@
 <div class="parovanie">
   {#if !s || s.krok === 'caka_na_druhu_stranu'}
     {#if parovanie.qr && ostava > 0}
-      <p>{navod}</p>
+      <p use:ohlasKrok>{navod}</p>
       <Qr text={parovanie.qr} popis={txt().parovanie.qrPopis} />
       <p class="male tlmene stred cisla">{txt().parovanie.platiEste(odpocet(ostava))}</p>
     {:else if parovanie.qr}
