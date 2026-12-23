@@ -124,7 +124,9 @@
   }
   /* Pole s dátumom píše zariadenie po svojom, aj „12/25/2026“; vedľa je to slovom. */
   .slovom {
+    display: inline-block;
     margin-left: 10px;
+    font-size: min(1em, 8vw);
     color: var(--text-2);
     font-weight: 500;
   }
