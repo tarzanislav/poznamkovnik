@@ -78,7 +78,7 @@ export const hodinaSlovom = (cas: CasDna, kod: string): string => hodina(new Dat
 
 export function kedySlovom(termin: Pick<MiestnyTermin, 'datum' | 'cas'>, teraz: Cas, kod: string, t: TextyPripomienok): string {
   const d = denSlovom(termin.datum, teraz, kod, t)
-  return termin.cas === undefined ? d : t.cas.sHodinou(d, hodinaSlovom(termin.cas, kod))
+  return termin.cas === undefined ? d : `${d} ${hodinaSlovom(termin.cas, kod)}`
 }
 
 /** „každý mesiac: prvý pondelok“. */

@@ -4,7 +4,7 @@
   import type { Pripomienka } from '@poznamkovnik/jadro'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro } from '../../lib/app.svelte'
-  import { vymen } from '../../lib/cesta.svelte'
+  import { chod, vymen } from '../../lib/cesta.svelte'
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { vetaOUpozorneni } from '../../lib/upozornenia.svelte'
@@ -64,7 +64,7 @@
     <header>
       <h1>{ptxt().pripomienky}</h1>
       <span class="len-telefon"><StavOdosielania /></span>
-      <Menu popis={txt().spolocne.viac} polozky={[{ text: ptxt().ticho.nadpis, ikona: 'mesiac', akcia: () => (okno = { druh: 'ticho' }) }]} />
+      <Menu popis={txt().spolocne.viac} polozky={[{ text: ptxt().ticho.nadpis, ikona: 'mesiac', akcia: () => (okno = { druh: 'ticho' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
     </header>
     <div class="prepinac">
       <Segment
@@ -179,7 +179,7 @@
     margin-bottom: var(--m-3);
   }
   h2 {
-    padding: 12px var(--m-4) 0;
+    padding: 12px var(--m-4) 0 var(--vnutro);
     font-size: var(--p-3);
   }
   .neskoro {

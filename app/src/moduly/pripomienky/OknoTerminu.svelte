@@ -14,7 +14,7 @@
   import Prepojenie from './Prepojenie.svelte'
   import StavPridelenia from './StavPridelenia.svelte'
   import { ptxt } from './texty.svelte'
-  import { doKalendaraZariadenia, komuPatri, predvolenyKomu, pridajTermin, slovom, zmaz, zmenKomu } from './ukony'
+  import { doKalendaraZariadenia, komuPatri, predvolenyKomu, pridajTermin, slovom, smiemZmazat, zmaz, zmenKomu } from './ukony'
   import VyberKomu from './VyberKomu.svelte'
 
   let { termin, predloha, clenovia, zavri, ulozena }: { termin?: Termin; predloha?: Predloha; clenovia: readonly Clen[]; zavri: () => void; ulozena?: () => void } = $props()
@@ -97,7 +97,7 @@
     </label>
     <label><span class="popis-pola">{ptxt().detail.miesto}</span><input class="pole" bind:value={miesto} placeholder={ptxt().detail.miestoPriklad} maxlength="200" autocomplete="off" /></label>
     <label><span class="popis-pola">{ptxt().detail.vziat}</span><input class="pole" bind:value={vziat} placeholder={ptxt().detail.vziatPriklad} maxlength="300" autocomplete="off" /></label>
-    {#if clenovia.length > 0}<VyberKomu bind:komu {clenovia} />{/if}
+    {#if clenovia.length > 0}<VyberKomu bind:komu {clenovia} lenRodina={povodny !== undefined && !smiemZmazat(povodny)} />{/if}
     {#if povodny}<Prepojenie ciel={poznamka ? { druh: 'poznamka', id: poznamka } : undefined} {zavri} odpoj={() => (poznamka = undefined)} pridaj={() => void pridajPoznamku()} />{/if}
     {#if naposledy}<p class="male tlmene">{ptxt().detail.naposledyVybavene(kedy(naposledy.kedy, Date.now(), txt()))}</p>{/if}
 
@@ -106,7 +106,7 @@
     {#if povodny}
       <div class="dole">
         <button type="button" class="tl tiche" onclick={() => void doKalendaraZariadenia(povodny)}><Ikona meno="kalendar" velkost={22} />{ptxt().detail.kalendar}</button>
-        <button type="button" class="tl tiche" onclick={() => (zavri(), void zmaz(povodny))}><Ikona meno="kos" velkost={20} />{txt().spolocne.zmazat}</button>
+        {#if smiemZmazat(povodny)}<button type="button" class="tl tiche" onclick={() => (zavri(), void zmaz(povodny))}><Ikona meno="kos" velkost={20} />{txt().spolocne.zmazat}</button>{/if}
       </div>
     {/if}
   </form>

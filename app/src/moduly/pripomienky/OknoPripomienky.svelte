@@ -31,7 +31,7 @@
   import { CASY, datumZ } from './rozpoznaj'
   import StavPridelenia from './StavPridelenia.svelte'
   import { ptxt } from './texty.svelte'
-  import { doKalendaraZariadenia, komuPatri, predvolenyKomu, pridajPripomienku, slovom, vratMedziNevybavene, zmaz, zmenKomu } from './ukony'
+  import { doKalendaraZariadenia, komuPatri, predvolenyKomu, pridajPripomienku, slovom, smiemZmazat, vratMedziNevybavene, zmaz, zmenKomu } from './ukony'
   import VyberKomu from './VyberKomu.svelte'
 
   let {
@@ -188,7 +188,7 @@
       </div>
     </fieldset>
 
-    {#if clenovia.length > 0}<VyberKomu bind:komu {clenovia} />{/if}
+    {#if clenovia.length > 0}<VyberKomu bind:komu {clenovia} lenRodina={povodna !== undefined && !smiemZmazat(povodna)} />{/if}
 
     {#if povodna || ciel}<Prepojenie {ciel} {zavri} odpoj={() => (ciel = undefined)} pridaj={povodna ? () => void pridajPoznamku() : undefined} />{/if}
 
@@ -197,7 +197,7 @@
     {#if povodna}
       <div class="dole">
         <button type="button" class="tl tiche" onclick={() => void doKalendaraZariadenia(povodna)}><Ikona meno="kalendar" velkost={22} />{ptxt().detail.kalendar}</button>
-        <button type="button" class="tl tiche" onclick={() => (zavri(), void zmaz(povodna))}><Ikona meno="kos" velkost={20} />{txt().spolocne.zmazat}</button>
+        {#if smiemZmazat(povodna)}<button type="button" class="tl tiche" onclick={() => (zavri(), void zmaz(povodna))}><Ikona meno="kos" velkost={20} />{txt().spolocne.zmazat}</button>{/if}
       </div>
     {/if}
   </form>

@@ -41,7 +41,7 @@ export const oznacVidene = (z: Uloha) => void kolekcia(z).oznacVidene(z.id).catc
 
 export async function zmaz(z: Uloha): Promise<void> {
   const v = await skus(() => kolekcia(z).zmaz(z.id))
-  if (v) oznamSoSpat(ptxt().ukony.zmazana(z.nazov), v)
+  if (v) oznamSoSpat(ptxt().ukony.zmazana(z.nazov), v, 'zmazane', z.id)
 }
 
 // ─────────── odloženie ───────────
@@ -91,6 +91,11 @@ export interface NovyTermin {
 
 export const predvolenyKomu = (): Komu => (jeSpolocne() ? 'rodina' : 'ja')
 export const komuPatri = (z: Uloha): Komu => (z.priestor === jadro().sukromny?.info.hodnota().id ? 'ja' : (z.komu ?? 'rodina'))
+/** Dieťa zo spoločných vecí zmaže a vezme si k sebe len to, čo samo zapísalo; inak by mu tlačidlo len oznámilo chybu. */
+export function smiemZmazat(z: Uloha): boolean {
+  const p = priestor(z).info.hodnota()
+  return p.mojaRola !== 'dieta' || p.druh !== 'rodina' || z.vytvoril === jadro().ja(z.priestor)
+}
 const kam = (komu: Komu): Priestor => (komu === 'ja' ? jadro().sukromny : undefined) ?? jadro().rodina.priestor.hodnota()!
 const clen = (komu: Komu) => (komu === 'ja' || komu === 'rodina' ? undefined : komu)
 

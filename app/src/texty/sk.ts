@@ -17,7 +17,7 @@ export const sk = {
     spat: 'Späť',
     /** Zruší posledný krok (zmazanie, odškrtnutie). `spat` je šípka na predošlú obrazovku; nikdy sa nesmú volať rovnako. */
     vziatSpat: 'Vrátiť',
-    neskoroVratit: 'Vrátiť to už nejde. Poznámky a zoznamy nájdeš v koši, ostatné treba zapísať znova.',
+    neskoroVratit: 'Vrátiť to už nejde. Zmazané nájdeš v koši, ostatné treba zapísať znova.',
     dalej: 'Pokračovať',
     pridat: 'Pridať',
     zmazat: 'Zmazať',
@@ -203,10 +203,11 @@ export const sk = {
       'zosit-ja': 'Ja',
     } as Record<string, string>,
     kos: 'Kôš',
-    kosText: 'Zmazané poznámky a nákupné zoznamy tu ostanú 30 dní.',
+    kosText: 'Zmazané poznámky, nákupné zoznamy, pripomienky a termíny tu ostanú 30 dní.',
     kosPrazdny: 'Kôš je prázdny',
     zmazane: (dni: number) => `${tvar(dni, 'Ostáva', 'Ostávajú', 'Ostáva')} ${sPoctom(dni, 'deň', 'dni', 'dní')}`,
     obnovena: 'Poznámka je späť',
+    obnovenaPripomienka: 'Pripomienka je späť',
     presunutaDoKosa: 'Poznámka je v koši',
   },
 

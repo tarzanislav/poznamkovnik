@@ -9,7 +9,7 @@
   import type { Komu } from './logika'
   import { ptxt } from './texty.svelte'
 
-  let { komu = $bindable(), clenovia }: { komu: Komu; clenovia: readonly Clen[] } = $props()
+  let { komu = $bindable(), clenovia, lenRodina }: { komu: Komu; clenovia: readonly Clen[]; /** Vec sa z rodiny vziať nesmie. */ lenRodina: boolean } = $props()
   const meno = $props.id()
   /** Tablet v kuchyni nič nevybaví. Seba tu človek vidí, len keď si vec už vzal: „Len mne“ a jeho meno vedľa seba by mýlili. */
   const ludia = $derived(clenovia.filter((c) => c.rola !== 'zariadenie' && (!c.somToJa || komu === c.id)))
@@ -26,7 +26,7 @@
 <fieldset>
   <legend class="popis-pola">{ptxt().komu.nadpis}</legend>
   <div>
-    {#if !jeSpolocne()}{@render volba('ja', ptxt().komu.lenJa)}{/if}
+    {#if !jeSpolocne() && !lenRodina}{@render volba('ja', ptxt().komu.lenJa)}{/if}
     {@render volba('rodina', ptxt().komu.rodina)}
     {#each ludia as c (c.id)}{@render volba(c.id, c.somToJa ? `${c.meno}, ${txt().spolocne.ja}` : c.meno, c)}{/each}
   </div>

@@ -37,7 +37,6 @@ export const sk = {
     dnes: 'dnes',
     zajtra: 'zajtra',
     celyDen: 'celý deň',
-    sHodinou: (den: string, hodina: string) => `${den} ${hodina}`,
     dni: ['pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota', 'nedeľa'],
     dniSkratky: ['po', 'ut', 'st', 'št', 'pi', 'so', 'ne'],
     /** Do konca termínu. */

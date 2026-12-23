@@ -36,7 +36,6 @@ export const de: TextyPripomienok = {
     dnes: 'heute',
     zajtra: 'morgen',
     celyDen: 'ganztägig',
-    sHodinou: (den, hodina) => `${den} ${hodina}`,
     dni: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
     dniSkratky: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
     ostava: (dni) => (dni === 0 ? 'heute' : dni === 1 ? 'morgen' : `in ${s(dni, 'Tag', 'Tagen')}`),

@@ -1,6 +1,6 @@
 # Slovník pojmov
 
-- Stav: 23. 12. 2026 · platí pre `app/src/texty`, `app/public/zachrana.js` a `obsah/stranka`
+- Stav: 23. 12. 2026 · platí pre `app/src/texty` (aj s priečinkami modulov), `app/public/zachrana.js` a `obsah/stranka`
 - **Jedna vec má v každom jazyku jedno meno.** Kto pridáva vetu, vezme slovo odtiaľto. Vzor je slovenčina, ostatné jazyky nie sú doslovný preklad.
 
 | Slovensky | Česky | English | Deutsch | Русский |
@@ -22,6 +22,16 @@
 | (nákupný) zoznam | (nákupní) seznam | (shopping) list | (Einkaufs-)Liste | список (покупок) |
 | vec na zozname | věc na seznamu | item | Sache | товар |
 | oddelenie (v obchode) | oddělení | aisle | Abteilung | отдел |
+| pripomienka | připomínka | reminder | Erinnerung | напоминание |
+| termín (dokedy niečo platí) | termín | deadline | Frist | срок |
+| **Odložiť** (pripomienku) | Odložit | Remind me later | Verschieben | Отложить |
+| vybavené | vyřízené | done | erledigt | сделано |
+| **Beriem** (urobím to ja) | Beru | I’ll do it | Mache ich | Беру |
+| Komu (kto to má urobiť) | Komu | For | Für wen | Кому |
+| zmeškané | zmeškané | missed | verpasst | пропущенные |
+| tiché hodiny | tiché hodiny | quiet hours | Ruhezeit | тихие часы |
+| lišta (dole na telefóne) | lišta | bar | Leiste | панель |
+| Viac (zvyšok častí) | Více | More | Mehr | Ещё |
 | kôš | koš | trash | Papierkorb | корзина |
 | zmazať | smazat | delete (note, list), remove (item) | löschen | удалить |
 | **Vrátiť** (tlačidlo po zmazaní) | Vrátit | Undo | Rückgängig | Вернуть |
@@ -53,7 +63,7 @@
 
 Texty sú skontrolované, ale v týchto miestach rozhodne až človek, pre ktorého je to rodný jazyk. Slovensky netreba nič.
 
-- **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode
-- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii
-- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“
+- **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode · „Deadlines“ pre veci s koncom platnosti (pas, poistka) · „I’ll do it“ ako tlačidlo
+- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“
+- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“
 - **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav)

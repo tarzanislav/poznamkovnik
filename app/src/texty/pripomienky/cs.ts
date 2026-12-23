@@ -39,7 +39,6 @@ export const cs: TextyPripomienok = {
     dnes: 'dnes',
     zajtra: 'zítra',
     celyDen: 'celý den',
-    sHodinou: (den, hodina) => `${den} ${hodina}`,
     dni: ['pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota', 'neděle'],
     dniSkratky: ['po', 'út', 'st', 'čt', 'pá', 'so', 'ne'],
     ostava: (dni) => (dni === 0 ? 'dnes' : dni === 1 ? 'zítra' : `za ${sPoctom(dni, 'den', 'dny', 'dní')}`),
