@@ -2,7 +2,7 @@
 """Hlavná cesta aplikácie vo WebKite, jadre prehliadača Safari. Spúšťa sa len ručne a miestne, nie v CI:
 
     python3 skusky/webkit.py            všetko (asi 2 minúty)
-    python3 skusky/webkit.py strata     len vybrané časti: zapis, dve, strata
+    python3 skusky/webkit.py strata     len vybrané časti: zapis, dve, strata, verzia
 
 Potrebuje balíky webkit2gtk-driver a xvfb a Python s balíkom pillow (do projektu nepatria).
 WebKitGTK nie je iPhone: klávesnicu, výrez, fotoaparát, zdieľanie, tlač a aplikáciu na ploche neoverí.
@@ -397,7 +397,69 @@ def strata(priecinok: Path) -> None:
         zavri_skupinu(p)
 
 
-CASTI = {"zapis": zapis, "dve": dve, "strata": strata}
+# Aplikácia bola na pozadí `ms` a človek sa vrátil; posunú sa hodiny stránky a ohlási sa zmena viditeľnosti.
+ODLOZ = """
+  const d = Date.now.bind(Date), zmen = (v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')) }
+  zmen('hidden'); Date.now = () => d() + arguments[0]; zmen('visible')"""
+
+
+def verzia(priecinok: Path) -> None:
+    """Nová verzia: prvá inštalácia, samočinné použitie po dlhšom čase na pozadí, pri štarte a záchrana."""
+    def nasad(cislo: str, *druh: str) -> None:
+        kam = priecinok / f"zostava-{cislo}"
+        subprocess.run(["node", "skusky/zostav.mjs", str(kam), SYNC, cislo, *druh], cwd=KOREN, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        ovladaj("web", kam=str(kam))
+
+    stiahni = "navigator.serviceWorker.getRegistration().then((r) => r.update()).catch(() => {})"
+    caka_nova = "const r = (window.reg ??= {}); navigator.serviceWorker.getRegistration().then((x) => (r.v = !!x?.waiting && !!x.active)); return r.v === true"
+    with Telefon("v", priecinok, PORT + 3) as z:
+        z.otvor()
+        z.tl("Aj tak pokračovať tu")
+        z.tl("Začať písať")
+        z.zapis("Z prvej verzie")
+        z.js("window.prvaStranka = true")
+        cakaj(lambda: z.js("return !!navigator.serviceWorker.controller"), "pomocný skript", 60)
+        time.sleep(2)
+        z.js(ODLOZ, 20 * 60_000)
+        time.sleep(3)
+        ok(z.js("return window.prvaStranka === true") and "Je tu nová verzia" not in z.text(), "prvá inštalácia stránku neobnoví ani po dlhom pozadí a nehlási sa ako nová verzia")
+        z.obnov()
+        cakaj(lambda: "Z prvej verzie" in z.nazvy(), "poznámka po obnovení", 40)
+
+        nasad("0.1.1")
+        z.js(f"window.stara = true; {stiahni}")
+        cakaj(lambda: z.js(caka_nova), "nová verzia čaká", 60)
+        z.je("Je tu nová verzia")
+        z.js(ODLOZ, 20 * 60_000)
+        cakaj(lambda: z.js("return !window.stara"), "stránka sa po dlhom pozadí obnovila sama", 30)
+        cakaj(lambda: "Z prvej verzie" in z.nazvy(), "poznámka v novej verzii", 40)
+        z.chod("nastavenia")
+        z.je("Verzia 0.1.1")
+        ok(True, "po dlhšom čase na pozadí sa nová verzia použila sama a poznámka ostala")
+
+        nasad("0.1.2")
+        z.tl("Skontrolovať novú verziu")
+        z.je("Nová verzia je stiahnutá.", 60)
+    with Telefon("v", priecinok, PORT + 3) as z:
+        z.otvor()
+        cakaj(lambda: "Z prvej verzie" in z.nazvy(), "poznámka po novom otvorení", 40)
+        z.chod("nastavenia")
+        z.je("Verzia 0.1.2")
+        ok("Je tu nová verzia" not in z.text(), "pri štarte sa stiahnutá verzia použila bez otázky")
+        z.chod("poznamky")
+        nasad("0.1.3", "pokazena")
+        z.js(stiahni)
+        cakaj(lambda: z.js(caka_nova), "pokazená verzia čaká", 60)
+    with Telefon("v", priecinok, PORT + 3) as z:
+        z.otvor()
+        z.je("Poznámkovník sa nespustil", 60)
+        z.tl("Použiť predošlú verziu")
+        cakaj(lambda: "Z prvej verzie" in z.nazvy(), "poznámky v predošlej verzii", 40)
+        z.zapis("Po záchrane")
+        ok(True, "z pokazenej verzie sa človek dostane k poznámkam a píše ďalej")
+
+
+CASTI = {"zapis": zapis, "dve": dve, "strata": strata, "verzia": verzia}
 
 
 def main() -> int:
