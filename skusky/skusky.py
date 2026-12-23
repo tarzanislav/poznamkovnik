@@ -1959,6 +1959,45 @@ def skuska_r(s: Skuska) -> None:
     z.s.locator("label").filter(has_text="Termíny").click()
     z.s.get_by_label("Nový termín").locator("visible=true").fill("Technická kontrola o 3 dni")
     z.s.keyboard.press("Enter")
+    z.chod("dni")
+    for r in ("Katka, sestra, 12. 3. 1985", "výročie svadby 3. 12. 2001"):
+        z.zapis_den(r)
+    z.clovek("Katka")
+    z.s.get_by_label("Nápad na darček", exact=True).fill("teplé papuče 25 €")
+    z.s.keyboard.press("Enter")
+    z.s.locator(".darcek").wait_for()
+    z.spat()
+    z.tl("Naplánovať darčeky").click()
+    dialog().get_by_label("Rozpočet").fill("1250")
+    dialog().get_by_role("button", name="Uložiť").click()
+    z.s.locator(".suhrn").wait_for()
+    plan = z.s.evaluate("location.hash")
+    for j, meno in JAZYKY.items():
+        prepni_jazyk(j, meno)
+        z.s.evaluate("location.hash = '#/dni'")
+        z.s.locator(".dni [data-osoba]").wait_for()
+        pozri(f"{j} dôležité dni")
+        z.s.locator(".dni .uzke textarea").fill("Eva, 24. 12. 1966" if j != "en" else "Eva, 24 December 1966")
+        z.s.locator(".stitky button").first.wait_for()
+        pozri(f"{j} štítky človeka")
+        z.s.locator(".stitky button").first.click()
+        okno_a_spat(f"{j} nový človek")
+        z.s.locator(".dni .uzke textarea").fill("")
+        z.s.locator(".dni [data-druh=vyrocie]").click()
+        okno_a_spat(f"{j} výročie")
+        z.s.locator(".dni header button").last.click()
+        z.s.get_by_role("menuitem").first.click()
+        okno_a_spat(f"{j} upozornenia pre všetkých")
+        z.s.locator(".dni [data-osoba]").click()
+        z.s.locator(".darcek").wait_for()
+        pozri(f"{j} človek")
+        z.s.locator(".darcek .otvor").click()
+        okno_a_spat(f"{j} darček")
+        z.s.evaluate("(p) => (location.hash = p)", plan)
+        z.s.locator(".suhrn").wait_for()
+        pozri(f"{j} plán darčekov")
+        z.s.locator(".posun > .tl").click()
+        okno_a_spat(f"{j} úprava plánu")
     for j, meno in JAZYKY.items():
         prepni_jazyk(j, meno)
         pozri(f"{j} nastavenia")
@@ -3014,8 +3053,238 @@ def skuska_z(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# ───────── o) Dôležité dni a darčeky ─────────
+
+
+def skuska_o(s: Skuska) -> None:
+    """Dôležité dni: človek jedným riadkom aj s meninami, upozornenie včas a len mne, darčeky a plán na Vianoce."""
+    z = s.nove("katka", hodiny="2026-11-18T16:00:00+01:00").otvor()
+    z.zacni()
+    cisty = lambda x: x.replace("\u00a0", " ")  # noqa: E731
+    text = lambda nazov: cisty(z.cast(nazov).inner_text())  # noqa: E731
+
+    def fot(meno: str, kto: Zariadenie = z) -> None:
+        kto.s.wait_for_timeout(350)  # Okno sa ešte vysúva.
+        kto.fot(str(s.priecinok / f"o-{meno}.png"))
+
+    z.chod("dni")
+    z.s.get_by_role("heading", name="Na koho nechceš zabudnúť?").wait_for()
+    pole = z.s.get_by_label("Nový človek alebo výročie").locator("visible=true")
+    s.over(cisty(pole.get_attribute("placeholder")) == "Katka, sestra, 12. 3. 1985" and "Vidíš to len ty" in z.text() and z.s.get_by_role("main").get_by_role("region").count() == 0, "prázdna obrazovka má jedno pole, jeden príklad a vetu, že to nikto iný neuvidí")
+    fot("prazdne")
+
+    pole.fill("Katka, sestra, 12. 3. 1985")
+    stitky = lambda: [cisty(x) for x in z.s.locator(".stitky").locator("visible=true").locator("button").all_inner_texts()]  # noqa: E731
+    cakaj(lambda: stitky() == ["narodeniny 12. marca 1985", "sestra", "meniny 25. novembra"], "štítky", 5)
+    fot("stitky")
+    pole.press("Enter")
+    cakaj(lambda: "Katka" in text("Ľudia"), "Katka v zozname", 5)
+    s.over(z.s.get_by_role("dialog").count() == 0 and pole.input_value() == "" and "o 7 dní" in text("Najbližšie dni") and "25. novembra" in text("Najbližšie dni"), "jeden riadok stačí: na nič sa nepýta a meniny zdrobneného mena doplní samo")
+    fot("jeden")
+    for r in ("Igor, otec, 24. 12. 1966", "Eva 1. 12.", "Milan, dedko, 29. 2. 1948", "výročie svadby 3. 12. 2001"):
+        z.zapis_den(r)
+    cakaj(lambda: "Výročie svadby" in text("Najbližšie dni"), "všetci zapísaní", 5)
+    s.ok("rok netreba, spoznajú sa aj výročia")
+    najblizsie = lambda: z.s.evaluate("[...document.querySelectorAll('[aria-label=\"Najbližšie dni\"] .den')].map((d) => [d.querySelector('.nazov').innerText, d.querySelector('.popis')?.innerText ?? '', d.querySelector('.ostava').innerText].map((t) => t.replaceAll('\\u00a0', ' ')))")  # noqa: E731
+    s.over(najblizsie() == [["Katka", "meniny", "o 7 dní"], ["Milan", "meniny", "o 9 dní"], ["Eva", "narodeniny", "o 13 dní"], ["Výročie svadby", "25. výročie", "o 15 dní"], ["Igor", "narodeniny, 60 rokov", "o 36 dní"], ["Eva", "meniny", "o 36 dní"]], "najbližšie dni idú za sebou a vek je len tam, kde je známy rok")
+    s.over(z.s.locator("[aria-label='Najbližšie dni'] .den", has=z.s.locator(".popis svg")).count() == 2 and "narodeniny 12. marca" in text("Ľudia"), "okrúhle roky majú hviezdu a pri človeku je dátum narodenín, aj keď sú ďaleko")
+    fot("zoznam")
+
+    # Človek a jeho darčeky.
+    pole.press("Escape")
+    z.clovek("Katka")
+    napad = lambda: z.s.get_by_label("Nápad na darček", exact=True)  # noqa: E731
+    napad().fill("teplé papuče 25 €")
+    napad().press("Enter")
+    darcek = lambda nazov: z.s.locator(".darcek").filter(has=z.s.locator(".nazov", has_text=re.compile(f"^{re.escape(nazov)}$")))  # noqa: E731
+    stav = lambda nazov: cisty(darcek(nazov).locator(".popis").inner_text())  # noqa: E731
+    cakaj(lambda: stav("Teplé papuče") == "nápad · 25 €", "nápad s cenou", 5)
+    fot("clovek")
+    darcek("Teplé papuče").get_by_role("button", name="Pridať do nákupu: Teplé papuče").click()
+    z.s.locator(".toast").filter(has_text="vidíš ho len ty").wait_for()
+    for tlacidlo, novy in (("Kúpené", "kúpené · 25 €"), ("Zabalené", "zabalené · 25 €")):
+        darcek("Teplé papuče").get_by_role("button", name=f"{tlacidlo}: Teplé papuče").click()
+        cakaj(lambda: stav("Teplé papuče") == novy, novy, 5)  # noqa: B023
+    darcek("Teplé papuče").get_by_role("button", name="Odovzdané: Teplé papuče").click()
+    cakaj(lambda: "odovzdané · 25 € · 2026" in text("Už darované"), "darované", 5)
+    s.ok("darček ide jedným ťuknutím od nápadu cez kúpené a zabalené k odovzdanému")
+    napad().fill("papuče")
+    z.s.get_by_text(re.compile("Podobný darček tu už je: Teplé papuče, 2026")).wait_for()
+    fot("podobny")
+    napad().fill("")
+    s.ok("na podobný darček z minulosti upozorní ešte pred uložením")
+    z.spat()
+
+    # Meniny sa dajú zmeniť, zosnulý má tichý deň.
+    z.zapis_den("Anna, babka, 20. 11. 1940")
+    cakaj(lambda: "Anna" in text("Ľudia"), "Anna", 5)
+    z.clovek("Anna")
+    z.tl("Upraviť").click()
+    okno = z.s.get_by_role("dialog")
+    fot("okno-osoby")
+    okno.get_by_role("switch", name="Už nie je medzi nami").click()
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    cakaj(lambda: "deň spomienky" in text("Najbližšie dni"), "deň spomienky", 5)
+    s.over("narodeniny" not in z.text() and "Darčeky" not in z.text() and "meniny" not in z.text().lower(), "kto už nie je medzi nami, nemá narodeniny, meniny ani darčeky, len deň spomienky")
+    fot("spomienka")
+    z.spat()
+
+    # Plán na Vianoce.
+    z.tl("Naplánovať darčeky").click()
+    s.over(okno.get_by_label("Názov").input_value() == "Vianoce 2026", "plán sa sám volá podľa roka")
+    okno.get_by_label("Rozpočet").fill("100")
+    fot("novy-plan")
+    okno.get_by_role("button", name="Uložiť").click()
+    z.s.get_by_role("heading", level=1, name="Vianoce 2026").wait_for()
+    s.over("Ešte bez darčeka: 4" in z.text() and "Anna" not in z.text(), "v pláne sú všetci okrem Anny a vidno, koľkí ešte nič nemajú")
+    z.tl("Nápad na darček: Igor").click()
+    z.s.get_by_label("Nápad na darček", exact=True).fill("kniha o horách 30 €")
+    z.s.get_by_label("Nápad na darček", exact=True).press("Enter")
+    darcek("Kniha o horách").get_by_role("button", name="Kúpené: Kniha o horách").click()
+    cakaj(lambda: "Kúpené za 30 € z 100 €" in z.text() and "Ostáva 70 €" in z.text() and "Ešte bez darčeka: 3" in z.text(), "súčet plánu", 5)
+    fot("plan")
+    s.ok("plán ukáže, koľko už stojí, koľko ostáva a kto ešte nič nemá")
+    z.spat()
+    z.tl("Nový plán darčekov").click()
+    okno.get_by_label("Názov").fill("Vianoce 2027")
+    okno.get_by_role("checkbox", name=re.compile("Eva")).click()
+    okno.get_by_role("button", name="Uložiť").click()
+    z.s.get_by_role("heading", level=1, name="Vianoce 2027").wait_for()
+    s.over("Eva" in text("Naposledy tu boli aj") and "Kúpené za 0 €" in z.text(), "nový rok pripomenie, kto bol v pláne naposledy a teraz chýba")
+    fot("dalsi-rok")
+    z.tl("Pridať do plánu: Eva").click()
+    cakaj(lambda: z.cast("Naposledy tu boli aj").count() == 0 and "Ešte bez darčeka: 4" in z.text(), "Eva v pláne", 5)
+    z.spat()
+
+    # Upozornenia: plán je ten istý ako pri pripomienkach. Pamätný deň je tichý.
+    pruh = z.s.locator(".pruh")
+
+    def rano(den: str) -> None:
+        z.ctx.clock.fast_forward(z.s.evaluate(f"new Date('{den}T08:00:05+01:00') - Date.now()"))
+        z.ctx.clock.run_for(3000)
+
+    z.chod("poznamky")
+    rano("2026-11-19")
+    pruh.wait_for()
+    s.over("Výročie svadby" in cisty(pruh.inner_text()) and "O 14 dní, 25. výročie" in cisty(pruh.inner_text()), "štrnásť dní vopred ráno o ôsmej upozorní")
+    fot("pruh")
+    pruh.get_by_role("button", name="Zavrieť").click()
+    rano("2026-11-20")
+    pruh.wait_for()
+    t = cisty(pruh.inner_text())
+    s.over("Anna" in t and "deň spomienky" in t and "narodeniny" not in t and "tichy" in pruh.get_attribute("class"), "deň spomienky pripomenie potichu a bez slova narodeniny")
+    fot("pruh-ticho")
+    pruh.get_by_role("button", name="Zavrieť").click()
+    rano("2026-11-25")
+    pruh.wait_for()
+    s.over("Dnes má meniny" in cisty(pruh.inner_text()), "meniny pripomenie v ten deň")
+    pruh.get_by_role("button", name="Ukázať").click()
+    z.s.get_by_role("heading", level=1, name="Katka").wait_for()
+    s.ok("z upozornenia sa ide rovno na človeka")
+    z.chod("prehlad")
+    z.s.get_by_role("region", name="Dôležité dni").wait_for()
+    s.over("Dnes má meniny" in text("Dôležité dni") and "Milan" in text("Najbližších 7 dní") and "Milan" not in text("Dôležité dni"), "Prehľad ukáže dnešné a zajtrajšie dni navrchu, ostatné v agende")
+    fot("prehlad")
+    z.cast("Dôležité dni").get_by_role("button", name=re.compile("Katka")).click()
+    z.s.get_by_role("heading", level=1, name="Katka").wait_for()
+
+    # Tablet, počítač a tma.
+    for sirka, rezim in ((820, "den"), (1280, "den"), (1280, "noc"), (390, "noc")):
+        z.s.set_viewport_size({"width": sirka, "height": 850})
+        z.s.evaluate("([rezim]) => (document.documentElement.dataset.rezim = rezim)", [rezim])
+        for adresa, meno in (("dni", "zoznam"), ("clovek", "clovek"), ("plan", "plan")):
+            z.s.evaluate("location.hash = '#/dni'")
+            z.s.get_by_role("heading", level=1, name="Dôležité dni").wait_for()
+            if adresa == "clovek":
+                z.clovek("Katka")
+            elif adresa == "plan":
+                z.cast("Plány darčekov").get_by_role("button", name=re.compile("Vianoce 2026")).click()
+                z.s.get_by_role("heading", level=1, name="Vianoce 2026").wait_for()
+            fot(f"{meno}-{sirka}-{rezim}")
+    s.bez_chyb()
+
+
+def skuska_o2(s: Skuska) -> None:
+    """Dôležité dni sú len moje: rodina ani server ich nevidia, moje druhé zariadenie áno; upozornenie ukáže aj zavretý telefón, kôš vráti zmazané."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    mama.chod("dni")
+    mama.zapis_den("Kvetoslava Skúšobná, kamarátka, 14. 5.")
+    mama.clovek("Kvetoslava Skúšobná")
+    mama.s.get_by_label("Nápad na darček", exact=True).fill("porcelánový slon")
+    mama.s.keyboard.press("Enter")
+    mama.tl("Pridať do nákupu: Porcelánový slon").click()
+    mama.s.locator(".toast").filter(has_text="vidíš ho len ty").wait_for()
+    mama.vsetko_odoslane()
+
+    pocitac = s.nove("pocitac", telefon=False).otvor()
+    pripoj_zariadenie(mama, pocitac)
+    pocitac.chod("dni")
+    cakaj(lambda: "Kvetoslava Skúšobná" in pocitac.text(), "človek na druhom zariadení", 60)
+    pocitac.clovek("Kvetoslava Skúšobná")
+    s.over("Porcelánový slon" in pocitac.text() and "kamarátka" in pocitac.text(), "na mojom druhom zariadení je človek aj s darčekom")
+    pocitac.tl("Kúpené: Porcelánový slon").click()
+    mama.chod("dni")
+    mama.clovek("Kvetoslava Skúšobná")
+    cakaj(lambda: "kúpené" in mama.s.locator(".darcek .popis").inner_text(), "stav darčeka na telefóne", 40)
+    s.ok("zmena z počítača je o chvíľu aj v telefóne")
+
+    otec.chod("dni")
+    otec.s.get_by_role("heading", name="Na koho nechceš zabudnúť?").wait_for()
+    otec.chod("nakupy")
+    time.sleep(3)
+    s.over("slon" not in otec.text().lower(), "otec nevidí človeka, darček ani vec v nákupe")
+    slova = [b for x in ("Kvetoslava", "Skúšobná", "kamarátka", "Porcelánový", "porcelánový") for b in podoby(x.encode())]
+    poslane = [d for x in (mama, pocitac, otec) for (smer, _, d) in x.ramce if smer == "von"]
+    s.over(len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "zo zariadenia neodišlo čitateľné meno ani darček")
+
+    # Kôš.
+    mama.tl("Upraviť").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Zmazať").click()
+    mama.s.get_by_role("heading", name="Na koho nechceš zabudnúť?").wait_for()
+    mama.s.evaluate("location.hash = '#/poznamky/kos'")
+    mama.s.get_by_text("Kvetoslava Skúšobná").first.wait_for()
+    mama.fot(str(s.priecinok / "o2-kos.png"))
+    mama.s.locator("li").filter(has_text="Kvetoslava Skúšobná").get_by_role("button", name=re.compile("Obnoviť")).first.click()
+    mama.chod("dni")
+    mama.clovek("Kvetoslava Skúšobná")
+    s.over("Porcelánový slon" in mama.text(), "zmazaný človek sa z koša vráti aj s darčekmi")
+
+    # Čo do zavretej aplikácie pošle server, má tvar z jadra (testy plánu a balíka); tu ide o to, čo s tým urobí telefón.
+    telefon = s.nove("telefon", push=True).otvor()
+    telefon.zacni()
+    telefon.chod("dni")
+    telefon.zapis_den("Oľga, teta, 1. 2. 1950")
+    telefon.clovek("Oľga")
+    kto = telefon.s.evaluate("location.hash")
+    telefon.odloz()
+    sprava = lambda kluc, title, body, kedy, **dalsie: json.dumps({"web_push": 8030, "mutable": True, "notification": {"title": title, "body": body, "lang": "sk", "navigate": f"{WEB}/{kto}", "tag": kluc, "data": {"kluc": kluc, "kedy": kedy, "zmeskane": "Zmeškané"}, **dalsie}})  # noqa: E731
+    teraz = int(time.time() * 1000)
+    telefon.dostane(sprava("skuska-1", "Oľga", "O 14 dní má narodeniny", teraz))
+    u = cakaj(telefon.upozornenia, "upozornenie", 20)
+    s.over(u[0]["title"] == "Oľga" and not u[0]["silent"], "zavretý telefón ukáže narodeniny")
+    telefon.dostane(sprava("skuska-2", "Anna", "Dnes, deň spomienky", teraz - 60 * MINUTA, silent=True))
+    tiche = lambda: [x for x in telefon.upozornenia() if x["tag"] == "skuska-2"]  # noqa: E731
+    s.over(cakaj(tiche, "deň spomienky", 20)[0] == {**tiche()[0], "title": "Anna", "silent": True}, "deň spomienky príde bez zvuku a ani neskoro nie je „zmeškaný“")
+    telefon.vytiahni(u[0]["data"]["navigate"].removeprefix(WEB))
+    telefon.s.get_by_role("heading", level=1, name="Oľga").wait_for()
+    s.ok("ťuknutie na upozornenie otvorí toho človeka")
+
+    # Kto modul nechce, vypne si ho.
+    telefon.chod("nastavenia")
+    telefon.s.locator(".lista button").first.click()
+    telefon.s.get_by_role("dialog").get_by_role("switch", name="Dôležité dni").click()
+    telefon.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
+    telefon.s.get_by_role("navigation").get_by_text("Viac", exact=True).click()
+    s.over("Dôležité dni" not in telefon.s.get_by_role("dialog").inner_text().replace("\u00a0", " "), "vypnutý modul zmizne z ponuky")
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s, skuska_t, skuska_u, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_o, skuska_o2, skuska_p, skuska_r, skuska_s, skuska_t, skuska_u, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

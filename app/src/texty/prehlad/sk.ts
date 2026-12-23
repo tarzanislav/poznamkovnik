@@ -15,7 +15,7 @@ export const sk = {
 
   panely: {
     dnes: 'Dnes',
-    dni: 'Narodeniny a meniny',
+    dni: 'Dôležité dni',
     pocasie: 'Počasie',
     po_termine: 'Zmeškané a po termíne',
     moje: 'Pre mňa',

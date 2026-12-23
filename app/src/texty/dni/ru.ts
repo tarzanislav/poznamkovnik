@@ -40,7 +40,7 @@ export const ru: TextyDni = {
     meninyZiadne: 'Не следить',
     krajiny: { SK: 'Словакия', CZ: 'Чехия' },
     pamiatka: 'Уже нет с нами',
-    pamiatkaPopis: 'О дне рождения напомним тихо, без звука и поздравлений.',
+    pamiatkaPopis: 'О дне рождения напомним тихо, без звука и праздника.',
     velkosti: 'Размеры',
     velkostiPriklad: 'Например, обувь 38',
     poznamky: 'Заметки',

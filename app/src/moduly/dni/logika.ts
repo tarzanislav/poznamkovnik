@@ -15,11 +15,17 @@ export function popisDna({ den, rokov }: Pick<VyskytDna, 'den' | 'rokov'>, t: Te
   return den.druh === 'vyrocie' ? t.den.vyrocie(rokov) : `${t.den.druhy[den.druh]}, ${t.den.rokov(rokov)}`
 }
 
-/** Ľudia podľa mena; pri každom jeho najbližší deň. */
-export function zoradLudi(osoby: readonly Osoba[], dni: readonly DenRoka[], dnes: Datum, kod: string): readonly { readonly osoba: Osoba; readonly najblizsi: VyskytDna | undefined }[] {
-  const najblizsie = new Map<string, VyskytDna>()
-  for (const v of najblizsieDni(dni, dnes)) if (v.den.osoba !== undefined && !najblizsie.has(v.den.osoba)) najblizsie.set(v.den.osoba, v)
-  return [...osoby].sort((a, b) => celeMeno(a).localeCompare(celeMeno(b), kod) || (a.id < b.id ? -1 : 1)).map((osoba) => ({ osoba, najblizsi: najblizsie.get(osoba.id) }))
+/** Darček majú narodeniny, srdce spomienka, ostatné dni hviezdu; všade rovnako. */
+export const ikonaDna = (d: DenRoka): 'srdce' | 'darcek' | 'hviezda' => (d.ticho ? 'srdce' : d.druh === 'narodeniny' ? 'darcek' : 'hviezda')
+
+/** Ľudia podľa mena; pri každom jeho narodeniny, a kto ich zapísané nemá, tomu najbližší iný deň. */
+export function zoradLudi(osoby: readonly Osoba[], dni: readonly DenRoka[], dnes: Datum, kod: string): readonly { readonly osoba: Osoba; readonly den: VyskytDna | undefined }[] {
+  const vyber = new Map<string, VyskytDna>()
+  for (const v of najblizsieDni(dni, dnes)) {
+    const { osoba, id } = v.den
+    if (osoba !== undefined && (!vyber.has(osoba) || id === `${osoba}:narodeniny`)) vyber.set(osoba, v)
+  }
+  return [...osoby].sort((a, b) => celeMeno(a).localeCompare(celeMeno(b), kod) || (a.id < b.id ? -1 : 1)).map((osoba) => ({ osoba, den: vyber.get(osoba.id) }))
 }
 
 /** Farba znaku, kým si ju človek nezvolí; pre toho istého človeka vždy tá istá. */

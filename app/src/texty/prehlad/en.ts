@@ -12,7 +12,7 @@ export const en: TextyPrehladu = {
 
   panely: {
     dnes: 'Today',
-    dni: 'Birthdays and name days',
+    dni: 'Special days',
     pocasie: 'Weather',
     po_termine: 'Missed and overdue',
     moje: 'For me',

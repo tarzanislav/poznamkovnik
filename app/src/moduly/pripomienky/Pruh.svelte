@@ -12,6 +12,7 @@
   import { caka } from '../../lib/upozornenia.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import { ikonaDna } from '../dni/logika'
   import { sledujLudi } from '../dni/zdroje.svelte'
   import { kedyPripomienky, meno, skupina } from './logika'
   import { ohlasUkazane } from './dorucovanie'
@@ -146,7 +147,7 @@
     {@const nazvy = [...dni.map((d) => d.den.nazov), ...veci.map((z) => z.nazov)]}
     {@const lenDni = veci.length === 0}
     <div class="pruh" class:tichy={den?.den.ticho}>
-      <span class="ikona"><Ikona meno={!lenDni ? 'pripomienky' : den?.den.ticho ? 'srdce' : 'darcek'} /></span>
+      <span class="ikona"><Ikona meno={!lenDni ? 'pripomienky' : den ? ikonaDna(den.den) : 'darcek'} /></span>
       <button class="text" onclick={() => (lenDni ? otvorDen(u, den?.den) : otvor(u, sam))}>
         {#if den}
           <b>{den.den.nazov}</b>

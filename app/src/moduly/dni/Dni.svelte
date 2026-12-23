@@ -13,6 +13,7 @@
   import Menu from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
   import Znak from '../../prvky/Znak.svelte'
+  import { ptxt } from '../pripomienky/texty.svelte'
   import { sledujCas } from '../pripomienky/zdroje.svelte'
   import Clovek from './Clovek.svelte'
   import { celeMeno, DOPREDU, farbaOsoby, zoradLudi } from './logika'
@@ -118,13 +119,13 @@
             <section class="harok" aria-label={dtxt().ludia}>
               <h2>{dtxt().ludia}</h2>
               <ul>
-                {#each zoradeni as { osoba: o, najblizsi: v } (o.id)}
+                {#each zoradeni as { osoba: o, den: v } (o.id)}
                   <li>
                     <button class="riadok" data-osoba={o.id} onclick={() => chod('dni', o.id)}>
                       <Znak meno={o.meno} farba={farbaOsoby(o)} velkost={36} />
                       <span class="obsah">
                         <span class="meno">{celeMeno(o)}{#if o.vztah}<span class="male tlmene">{o.vztah}</span>{/if}</span>
-                        <span class="male tlmene kedy">{v ? denSlovne(v.datum, txt()) : dtxt().bezDatumu}</span>
+                        <span class="male tlmene kedy">{v ? `${ptxt().den.druhy[v.den.druh]} ${denSlovne(v.datum, txt())}` : dtxt().bezDatumu}</span>
                       </span>
                     </button>
                   </li>

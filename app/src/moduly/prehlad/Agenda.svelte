@@ -6,7 +6,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { denSlovom } from '../pripomienky/logika'
-  import { popisDna } from '../dni/logika'
+  import { ikonaDna, popisDna } from '../dni/logika'
   import { ptxt } from '../pripomienky/texty.svelte'
   import { popisSviatku } from './popis'
   import { htxt } from './texty.svelte'
@@ -39,7 +39,7 @@
         <li class="sviatok"><Ikona meno="hviezda" velkost={22} /><span><b>{htxt().sviatky[s.id]}</b><span class="male">{popisSviatku(s, htxt())}</span></span></li>
       {/each}
       {#each d.ludia as v (v.den.id)}
-        <li><button class="sviatok" data-druh={v.den.druh} onclick={() => chod('dni', v.den.osoba ?? v.den.id)}><Ikona meno={v.den.ticho ? 'srdce' : 'darcek'} velkost={22} /><span><b>{v.den.nazov}</b><span class="male">{popisDna(v, ptxt())}</span></span></button></li>
+        <li><button class="sviatok" data-druh={v.den.druh} onclick={() => chod('dni', v.den.osoba ?? v.den.id)}><Ikona meno={ikonaDna(v.den)} velkost={22} /><span><b>{v.den.nazov}</b><span class="male">{popisDna(v, ptxt())}</span></span></button></li>
       {/each}
       {#each d.veci as u (u.id)}<li><Uloha uloha={u} {spolocne} vDni /></li>{/each}
     </ul>

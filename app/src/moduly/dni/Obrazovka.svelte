@@ -55,7 +55,7 @@
   }
   @media (min-width: 900px) {
     .posun {
-      padding: 18px 28px max(var(--m-6), var(--pod-oznamom, 0px)) 18px;
+      padding: 18px 28px max(var(--m-6), var(--pod-oznamom, 0px)) 8px;
     }
     .posun > :global(*) {
       max-width: 720px;

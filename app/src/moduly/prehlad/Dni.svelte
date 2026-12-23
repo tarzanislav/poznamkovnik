@@ -4,6 +4,7 @@
   import type { VyskytDna } from '@poznamkovnik/jadro'
   import { chod } from '../../lib/cesta.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import { ikonaDna } from '../dni/logika'
   import { ptxt } from '../pripomienky/texty.svelte'
   import { vetaDna } from '../pripomienky/upozornenie'
   import type { ZdrojPanelu } from './zdroje.svelte'
@@ -17,7 +18,7 @@
     {#each zdroj.dni as v (v.den.id)}
       <li>
         <button class="den" class:dnes={v.o === 0 && !v.den.ticho} data-druh={v.den.druh} onclick={() => chod('dni', v.den.osoba ?? v.den.id)}>
-          <Ikona meno={v.den.ticho ? 'srdce' : v.den.druh === 'narodeniny' ? 'darcek' : 'hviezda'} velkost={24} />
+          <Ikona meno={ikonaDna(v.den)} velkost={24} />
           <span><b>{v.den.nazov}</b><span class="veta">{vetaDna(v.den, v.datum, v.o, ptxt())}</span></span>
         </button>
       </li>

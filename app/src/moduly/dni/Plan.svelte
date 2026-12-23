@@ -2,6 +2,7 @@
 <!-- Jeden plán darčekov: koľko už stojí, kto ešte nič nemá a kto bol v pláne naposledy. -->
 <script lang="ts">
   import { type Osoba, type PlanDarcekov, prehladPlanu } from '@poznamkovnik/jadro'
+  import { untrack } from 'svelte'
   import { skus } from '../../lib/app.svelte'
   import { chod, spat } from '../../lib/cesta.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -20,8 +21,9 @@
 
   const p = $derived(prehladPlanu(plan, ludia))
   const kod = $derived(txt().kod)
-  /** Kto ešte nič nemá, je navrchu; vtedy ho treba nájsť najskôr. */
-  const zoradeni = $derived(p.ludia.toSorted((a, b) => Number(a.ma) - Number(b.ma) || celeMeno(a.osoba).localeCompare(celeMeno(b.osoba), kod)))
+  /** Kto pri otvorení ešte nič nemal, je navrchu; tam aj ostane, aby karta neušla spod ruky, keď mu pribudne nápad. */
+  const mali = new Set(untrack(() => p.ludia.filter((x) => x.ma).map((x) => x.osoba.id)))
+  const zoradeni = $derived(p.ludia.toSorted((a, b) => Number(mali.has(a.osoba.id)) - Number(mali.has(b.osoba.id)) || celeMeno(a.osoba).localeCompare(celeMeno(b.osoba), kod)))
   const bez = $derived(p.ludia.filter((x) => !x.ma).length)
   const mena = $derived(plan.mena ?? 'EUR')
   const minute = $derived(plan.rozpocet === undefined ? 0 : plan.rozpocet - p.ostava!)
