@@ -950,7 +950,7 @@ def skuska_f2(s: Skuska) -> None:
     stav = a.s.get_by_role("button", name=re.compile("Odíde v noci")).first
     stav.wait_for(timeout=60_000)
     stav.click()
-    veta = a.s.locator(".vysvetlenie .hlavna").inner_text()
+    veta = a.s.locator(".vysvetlenie .hlavna").inner_text().replace("\u00a0", " ")
     s.over(re.search(r"Zmeny sú v zariadení a odošlú sa v noci po \d{1,2}[:.]\d{2}", veta), f"aplikácia povie, čo sa deje: „{veta}“")
     a.zavri_okno()
     a.zatvor()
