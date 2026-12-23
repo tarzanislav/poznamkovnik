@@ -262,6 +262,12 @@ describe('aktualizácie', () => {
     s.postup(0.6)
     expect(priebeh).toEqual([0.2, 0.4])
     expect(s.volania).toContain('aktualizacia_zrus')
+    // Keď sieť mlčí a sťahovanie v pozadí sa ešte nezastavilo, človek na to nečaká.
+    const nema = priprava({ aktualizacia_stiahni: () => new Promise(() => {}) })
+    const zrusHned = new AbortController()
+    const caka = nema.a.priprav(() => {}, zrusHned.signal)
+    zrusHned.abort()
+    await expect(caka).rejects.toMatchObject({ kod: 'zrusene' })
     for (let i = 0; i < 47; i++) (s.cas.teraz += 30 * 60_000), await s.a.skontroluj()
     expect(s.stiahnuti()).toBe(2)
     await expect(s.a.priprav(() => {}, zrus.signal)).rejects.toMatchObject({ kod: 'zrusene' })

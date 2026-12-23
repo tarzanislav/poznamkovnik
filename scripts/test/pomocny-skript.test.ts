@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 // Pomocný skript v náhrade prehliadača: sťahovanie novej verzie s výpadkom v každom kroku, prevzatie a návrat.
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
+import { oznacStranku, pomocnySkript } from '../../app/zostavenie/zasuvka'
 
 const ZDROJ = readFileSync(new URL('../../app/zostavenie/sw.js', import.meta.url), 'utf8')
 const sucet = (t: string) => createHash('sha256').update(t).digest('hex')
@@ -230,6 +233,70 @@ describe('pomocný skript', () => {
     await c.nainstaluj()
     await c.aktivuj()
     expect(await c.otvor('/', 'navigate')).toContain('app-C.js')
+  })
+
+  // Druhá spoločná kontrola, U7: predošlou sa stávala zlá B a dobrá A sa zmazala.
+  it.each([['pri štarte alebo po ťuknutí', true], ['po zatvorení všetkých okien', false]])('dve zlé vydania po sebe, prevzatie %s: kto sa z B vrátil na A, má po C ako predošlú stále dobrú A', async (_, pokyn) => {
+    const { caches, server } = await sVerziouA()
+    server.subory = B.subory
+    const b = spusti(B.skript, caches, server)
+    await b.nainstaluj()
+    await b.aktivuj()
+    await b.sprava('vrat')
+
+    for (const X of [C, verzia('D', {})]) {
+      server.subory = X.subory
+      const x = spusti(X.skript, caches, server)
+      await x.nainstaluj()
+      if (pokyn) await x.sprava('prevezmi')
+      expect(x.stav.preskocene).toBe(pokyn)
+      await x.aktivuj()
+      expect((await caches.keys()).sort()).toEqual(['poznamkovnik-A', `poznamkovnik-${X.meno}`, 'poznamkovnik-stav'])
+      expect(await x.otvor('/', 'navigate')).toContain(`app-${X.meno}.js`)
+      // Aj táto je zlá.
+      expect(await x.sprava('vrat')).toBe(true)
+      expect(await x.otvor('/', 'navigate')).toContain('app-A.js')
+    }
+  })
+
+  it('kto sa vrátil na A a vydanie sa vráti na A tiež (Rollback), beží A a nič nestratí', async () => {
+    const { caches, server } = await sVerziouA()
+    server.subory = B.subory
+    const b = spusti(B.skript, caches, server)
+    await b.nainstaluj()
+    await b.aktivuj()
+    await b.sprava('vrat')
+    server.subory = A.subory
+    const a = spusti(A.skript, caches, server)
+    await a.nainstaluj()
+    await a.sprava('prevezmi')
+    await a.aktivuj()
+    expect(await a.sprava('stav')).toEqual({ predosla: true, vratena: false })
+    expect(await a.otvor('/', 'navigate')).toContain('app-A.js')
+  })
+
+  // U11b: stránka sa neporovnávala odtlačkom, len podľa mien súborov.
+  it('starú stránku, ktorá sa od novej líši len hlavičkou, neuloží', async () => {
+    const kde = mkdtempSync(join(tmpdir(), 'sw-'))
+    try {
+      const zostav = (hlavicka: string) => {
+        writeFileSync(join(kde, 'index.html'), `<!doctype html><html><head><meta charset="utf-8" />${hlavicka}</head><script src="/assets/app-1.js"></script></html>`)
+        oznacStranku(join(kde, 'index.html'))
+        return { skript: pomocnySkript(kde), html: readFileSync(join(kde, 'index.html'), 'utf8') }
+      }
+      const stara = zostav('<meta http-equiv="Content-Security-Policy" content="staré" />')
+      const nova = zostav('<meta http-equiv="Content-Security-Policy" content="nové" />')
+      const caches = new Zasobarne()
+      const server: Server = { subory: { '/': stara.html }, pytane: [] }
+      await expect(spusti(nova.skript, caches, server).nainstaluj()).rejects.toThrow('Súbor / nie je celý')
+      server.subory['/'] = nova.html
+      await spusti(nova.skript, caches, server).nainstaluj()
+      expect(Object.values(Object.fromEntries((await caches.keys()).map((k) => [k, caches.obsah(k)['/']])))).toEqual([nova.html])
+      // Rovnaká stránka má rovnakú značku, takže sa bez zmeny nič nevydá znova.
+      expect(zostav('<meta http-equiv="Content-Security-Policy" content="nové" />')).toEqual(nova)
+    } finally {
+      rmSync(kde, { recursive: true })
+    }
   })
 
   it('prvá verzia nemá na čo sa vrátiť a tvári sa pravdivo', async () => {

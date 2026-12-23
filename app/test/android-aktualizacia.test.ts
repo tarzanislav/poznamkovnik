@@ -160,9 +160,15 @@ describe('Android: nová verzia nikdy nepreruší činnosť', () => {
 
   it('U2: nastavenia telefónu, z ktorých sa človek nevráti, aplikáciu nezmrazia', async () => {
     const p = priprava({ aktualizacia_stiahni: () => ({ povolenie: false }), aktualizacia_povolenie: NAVZDY })
-    p.a.prejdi().catch(() => {})
-    await vi.advanceTimersByTimeAsync(10 * MINUTA)
+    const praca = p.a.prejdi()
+    praca.catch(() => {})
+    await vi.advanceTimersByTimeAsync(3 * MINUTA)
     expect(p.kroky).toEqual([])
+    await expect(praca).rejects.toMatchObject({ kod: 'treba_povolenie' })
+    // Ďalšie ťuknutie platí.
+    p.a.prejdi().catch(() => {})
+    await vi.advanceTimersByTimeAsync(0)
+    expect(p.volania.filter((v) => v === 'aktualizacia_stiahni')).toHaveLength(3)
   })
 
   it('výsledok z okna systému: zrušenie sa nevnucuje znova, chyba sa povie; stratené okno neprehovorí za nové', async () => {

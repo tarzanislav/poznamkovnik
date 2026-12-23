@@ -9,7 +9,7 @@
 // Zoznam súborov a VERZIA sa dopĺňajú pri zostavení (zostavenie/zasuvka.ts).
 
 const VERZIA = '__VERZIA_SW__'
-/** Cesta → SHA-256. Pri „/“ je zoznam textov, ktoré musí obsahovať (súbory svojej verzie a koniec stránky): server by HTML mohol nepatrne upraviť. */
+/** Cesta → SHA-256. Pri „/“ je zoznam textov, ktoré musí obsahovať (značka zostavy, súbory svojej verzie a koniec stránky): server by HTML mohol nepatrne upraviť. */
 const SUBORY = __SUBORY_SW__
 /** Písmo azbuky a obrázky vzhľadov potrebuje len niekto. Uložia sa, až keď si ich aplikácia vypýta správou „doplnit“. */
 const NA_VYZIADANIE = __NA_VYZIADANIE_SW__
@@ -75,7 +75,10 @@ self.addEventListener('activate', (udalost) => {
     (async () => {
       const aktivna = await citajStav('aktivna')
       if (aktivna !== ZASOBAREN) {
-        if (aktivna) await zapisStav('predosla', aktivna)
+        // Kto sa zo zlej verzie vrátil, tomu ostáva tá, ktorá mu fungovala. Inak by po druhej zlej nemal kam ísť.
+        const pouzita = await citajStav('pouzi')
+        const fungovala = pouzita && pouzita !== ZASOBAREN && (await caches.has(pouzita)) ? pouzita : aktivna
+        if (fungovala) await zapisStav('predosla', fungovala)
         await zapisStav('aktivna', ZASOBAREN)
       }
       await zapisStav('pouzi')
@@ -99,7 +102,8 @@ self.addEventListener('message', (udalost) => {
   const { data, ports } = udalost
   const sprava = typeof data === 'string' ? data : ''
   const odpovedz = (praca) => udalost.waitUntil(praca.then((v) => ports[0]?.postMessage(v), () => ports[0]?.postMessage(undefined)))
-  if (sprava === 'prevezmi') odpovedz(zapisStav('pouzi').then(() => self.skipWaiting()))
+  // Návrat na predošlú zruší hneď len verzia, ktorá už beží; čakajúca ho ešte potrebuje pri prevzatí („activate“).
+  if (sprava === 'prevezmi') odpovedz(citajStav('aktivna').then((a) => a === ZASOBAREN && zapisStav('pouzi')).then(() => self.skipWaiting()))
   // Človek sa môže vrátiť na predošlú verziu a ďalšia vydaná verzia to sama zruší.
   if (sprava === 'vrat') odpovedz(predosla().then(async (m) => (await zapisStav('pouzi', m), !!m)))
   if (sprava === 'stav') odpovedz(Promise.all([predosla(), pouzivana()]).then(([p, u]) => ({ predosla: !!p, vratena: u !== ZASOBAREN })))

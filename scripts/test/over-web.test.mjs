@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { pomocnySkript } from '../../app/zostavenie/zasuvka.ts'
+import { oznacStranku, pomocnySkript } from '../../app/zostavenie/zasuvka.ts'
 import { overWeb } from '../nasadenie.mjs'
 
 const upratat = []
@@ -17,6 +17,7 @@ function zostava(navyse = {}) {
   const subory = { 'index.html': STRANKA, 'assets/app-1.js': 'kód', 'assets/text-cyrillic-1.woff2': 'азбука', 'zachrana.js': 'záchrana', 'verzia.json': '{"verzia":"0.2.0"}', _headers: '/*', ...navyse }
   mkdirSync(join(kde, 'assets'))
   for (const [c, t] of Object.entries(subory)) writeFileSync(join(kde, c), t)
+  oznacStranku(join(kde, 'index.html'))
   writeFileSync(join(kde, 'sw.js'), pomocnySkript(kde))
   return kde
 }
@@ -52,6 +53,7 @@ it.each([
   ['chýbajúci súbor', '/zachrana.js', 404],
   ['starý pomocný skript', '/sw.js', 'const VERZIA = 1'],
   ['stará stránka', '/', STRANKA.replace('app-1', 'app-0')],
+  ['stránka, ktorá sa líši len hlavičkou', '/', STRANKA.replace('<meta charset="utf-8" />', '<meta charset="utf-8" />\n    <meta name="zostava" content="0123456789abcdef" />')],
 ])('zlyhá a povie kde: %s', async (_, cesta, obsah) => {
   const kde = zostava()
   const { adresa } = await podaj(kde, (c) => (c === cesta ? obsah : undefined))

@@ -62,6 +62,17 @@
 
   /** Ďalší pokus o načítanie obrazovky. */
   let pokus = $state(0)
+  /**
+   * Keď to nepomôže ani druhý raz, okno môže byť o dve verzie pozadu a jeho súbory už nie sú v zariadení ani na serveri
+   * (iné okno medzitým dvakrát prešlo na novšiu). Nové načítanie vezme dnešné.
+   */
+  async function skusObrazovku() {
+    if (pokus > 0 && (await ulozRozpisane())) {
+      ulozMiesto()
+      return location.reload()
+    }
+    pokus++
+  }
 
   let straz: StrazUloziska | undefined
   let odpojene = $state(false)
@@ -405,7 +416,7 @@
               {:then Obrazovka}
                 <Obrazovka {casti} />
               {:catch}
-                <div class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa}><button class="tl hlavne" onclick={() => pokus++}>{txt().start.skusitZnova}</button></Prazdne></div>
+                <div class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa}><button class="tl hlavne" onclick={skusObrazovku}>{txt().start.skusitZnova}</button></Prazdne></div>
               {/await}
             {/key}
             {#snippet failed(_chyba, znova)}

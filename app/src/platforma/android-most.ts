@@ -247,21 +247,26 @@ export class Aktualizacie {
   async priprav(postup: (podiel: number) => void, zrus: AbortSignal): Promise<void> {
     if (zrus.aborted) throw new ChybaObalu('zrusene')
     const odhlas = this.okolie.priPostupe(postup)
-    const prerus = () => void this.volaj('aktualizacia_zrus').catch(() => {})
+    // Človek vidí zrušenie hneď; sťahovanie v pozadí sa zastaví, len čo to sieť dovolí.
+    let prerus!: () => void
+    const zrusenie = new Promise<never>((_, zle) => {
+      prerus = () => {
+        void this.volaj('aktualizacia_zrus').catch(() => {})
+        zle(new ChybaObalu('zrusene'))
+      }
+    })
+    zrusenie.catch(() => {})
     zrus.addEventListener('abort', prerus)
     this.pripravuje = true
     try {
       // Po povolení telefón aplikáciu niekedy ukončí. Ponuka má čakať hneď po otvorení, nie až o tri dni.
       this.zapisPonuku()
-      const maPovolenie = async () => (await this.volaj<{ povolenie: boolean }>('aktualizacia_stiahni')).povolenie
+      const maPovolenie = async () => (await Promise.race([this.volaj<{ povolenie: boolean }>('aktualizacia_stiahni'), zrusenie])).povolenie
       if (!(await maPovolenie())) {
-        if (zrus.aborted) throw new ChybaObalu('zrusene')
-        const navrat = this.okolie.navrat()
-        await this.volaj('aktualizacia_povolenie')
-        await Promise.race([navrat, pockaj(NAVRAT)])
+        const nastavenia = Promise.all([this.okolie.navrat(), this.volaj('aktualizacia_povolenie')])
+        await Promise.race([nastavenia, pockaj(NAVRAT), zrusenie])
         if (!(await maPovolenie())) throw new ChybaObalu('treba_povolenie')
       }
-      if (zrus.aborted) throw new ChybaObalu('zrusene')
       this.zapisNeuspech(undefined)
     } catch (chyba) {
       throw naChybu(chyba)
