@@ -792,7 +792,8 @@ export class SynchronizaciaPriestoru {
           this.#zapnuta = false
           s.zavri()
           // Mimo radu správ: mazanie čaká, kým sa synchronizácia celá zastaví.
-          setTimeout(() => void this.o.zablokovane(), 0)
+          // Keď sa jadro medzitým zatvorilo, niet čo hlásiť: kľúče už nie sú, alebo výrok príde znova.
+          setTimeout(() => void this.o.zablokovane().catch(() => {}), 0)
           return false
         }
         return this.#bezDokazu(s, 'zablokovanie bez platného výroku')
