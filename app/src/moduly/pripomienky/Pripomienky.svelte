@@ -2,6 +2,7 @@
 <!-- Jedna obrazovka, dve časti: pripomienky (zmeškané, dnes, zajtra, neskôr) a termíny (do 30 dní, neskôr). -->
 <script lang="ts">
   import type { Pripomienka } from '@poznamkovnik/jadro'
+  import { untrack } from 'svelte'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro } from '../../lib/app.svelte'
   import { chod, vymen } from '../../lib/cesta.svelte'
@@ -46,13 +47,21 @@
     return [...ulohy.pripomienky, ...ulohy.terminy].find((u) => u.id === id)
   })
 
+  /** Vec z iného zariadenia môže po ťuknutí na upozornenie ešte len prichádzať zo servera; toľko sa na ňu počká. */
+  const NA_VEC = 15_000
+
   // Adresa #/pripomienky/<id> z upozornenia alebo z poznámky otvorí rovno vec; potom sa vráti na zoznam.
   $effect(() => {
     const id = casti[0]
     if (!id || id === 'terminy' || !ulohy.nacitane) return
     const u = [...ulohy.pripomienky, ...ulohy.terminy].find((x) => x.id === id)
-    if (u) okno = { druh: 'uloha', id }
-    vymen('pripomienky', ...(u && !jePripomienka(u) ? ['terminy'] : []))
+    if (!u) {
+      const casovac = setTimeout(() => vymen('pripomienky'), NA_VEC)
+      return () => clearTimeout(casovac)
+    }
+    // Kto si medzitým otvoril inú, ostane pri nej.
+    untrack(() => (okno ??= { druh: 'uloha', id }))
+    vymen('pripomienky', ...(jePripomienka(u) ? [] : ['terminy']))
   })
 </script>
 

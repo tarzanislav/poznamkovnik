@@ -53,7 +53,7 @@ const TEXTOVE = 'input:not([type=checkbox], [type=radio], [type=file], [type=but
  */
 export function coRobi(okrem: readonly string[] = []): string | undefined {
   for (const nazov of prebieha.values()) return nazov
-  if (jeVrstva() || document.querySelector('dialog[open]')) return 'okno'
+  if (jeOkno()) return 'okno'
   const { activeElement } = document
   if (activeElement?.closest(TEXTOVE) || activeElement?.localName === 'select') return 'pise'
   if (Date.now() - poslednePisanie < DOPISUJE) return 'pise'
@@ -68,8 +68,11 @@ export function coRobi(okrem: readonly string[] = []): string | undefined {
   return obrazovkaSmie() ? undefined : 'obrazovka'
 }
 
+/** Je nad obrazovkou okno? Čo je v ňom rozpísané, by sa odchodom na inú obrazovku stratilo. */
+export const jeOkno = (): boolean => jeVrstva() || document.querySelector('dialog[open]') !== null
+
 /** Kým má človek otvorené okno alebo píše, nič sa mu na obrazovke nepohne; kurzor v poli neprekáža. */
-const maPokoj = (): boolean => !jeVrstva() && !document.querySelector('dialog[open]') && Date.now() - poslednePisanie > 10_000
+const maPokoj = (): boolean => !jeOkno() && Date.now() - poslednePisanie > 10_000
 
 /** Smie sa ukázať malá ponuka dole? Nie cez okno, v obchode ani uprostred písania. */
 export const smiePonuknut = (): boolean => prebieha.size === 0 && maPokoj()
