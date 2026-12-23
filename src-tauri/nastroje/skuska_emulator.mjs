@@ -430,7 +430,9 @@ await pripomienky.jedenBudik(pripomienky.zaHodinu, 'po aktualizácii bez otvoren
 spusti()
 s = await pripoj()
 over(await maUcet(), 'účet sa po aktualizácii otvoril')
-over(await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(POZNAMKA)})`), 'poznámka zo staršej verzie ostala')
+// Aplikácia sa od 0.2.0 otvára Prehľadom, poznámky sú o obrazovku ďalej.
+await s.vyhodnot(`(location.hash = '#/poznamky', true)`)
+over(await skusaj(async () => { if (!(await s.vyhodnot(`document.body.innerText.includes(${JSON.stringify(POZNAMKA)})`))) throw new Error('poznámku nevidno') }, 20).then(() => true, () => false), 'poznámka zo staršej verzie ostala')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo aktualizáciu')
 over((await s.vyhodnot('location.origin')) === 'https://tauri.localhost' && (await s.vyhodnot(`indexedDB.databases().then((d) => d.some((x) => x.name === 'skuska-obalu'))`)), 'dáta prežili aktualizáciu')
 s.zavri()
