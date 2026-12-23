@@ -112,6 +112,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U17 | 150 náhodných zmien poznámok a zoznamov z dvoch zariadení; po každej sa zoznam porovná s úplným prepočtom. | Rovnaký obsah aj poradie; nezmenené záznamy sú tie isté objekty. | brzdy, PRISTUPNOST | hotovy |
 | U18 | Text napísaný tesne pred zatvorením sa do zariadenia nezmestí, človek už nič nerobí a miesto sa uvoľní. | Uloží sa sám do minúty, prežije pád a na druhom zariadení zmizne kód 5. | S2, semienko 2068 | hotovy |
 | U19 | **Prijatá poznámka sa neuložila, úprava na nej postavená áno**, zariadenie potom ostane bez siete a reštartuje sa. | Kým sa základ nestiahne znova, otvorenie aj úprava skončia `offline` (nie prázdna poznámka); potom je na oboch zariadeniach pôvodný text aj úprava. | S2, semienko 2102 | hotovy |
+| U20 | **Úprava počas príjmu a pád:** kým sa prijatá dávka pripravuje (druhá poznámka sa z úložiska číta pomaly), človek upraví prvú; aplikácia spadne skôr, než sa dávka uloží, a potom nie je signál. | Poznámka je celá v stave pred príjmom aj s úpravou, dá sa otvoriť a meniť; po pripojení je na oboch zariadeniach všetko. | S2, semienka 2008, 2019, 2045 | hotovy |
 
 ## P – Párovanie a záchrana
 
