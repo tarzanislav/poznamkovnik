@@ -104,7 +104,8 @@ const SYNC = {
   migrations: [{ tag: 'v1', new_sqlite_classes: ['Priestor', 'Schranka'] }],
 }
 const NASTAVENIA = {
-  PRILOHY: 'vypnute', APLIKACIA_MIN: /^\d+\.\d+\.\d+$/, UCTY_MAX: /^\d{1,4}$/, RIADKY_MAX: /^\d{1,5}$/, CITANIE_MAX: /^\d{1,7}$/, PRIESTORY_ADRESA_MAX: /^\d{1,3}$/,
+  PRILOHY: 'vypnute', APLIKACIA_MIN: /^\d+\.\d+\.\d+$/, UCTY_MAX: /^\d{1,4}$/, VELKOST_MAX_MB: /^\d{1,6}$/, RIADKY_MAX: /^\d{1,6}$/, CITANIE_MAX: /^\d{1,9}$/,
+  PRIESTORY_ADRESA_MAX: /^\d{1,3}$/, CERSTVE_DNI: /^\d{1,2}$/,
 }
 /** Meno Workera, väzby, triedy a nastavenia (0004, Pravidlá konfigurácie). */
 export const WORKERY = {
