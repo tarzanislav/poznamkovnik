@@ -840,14 +840,13 @@ function naplnSukromny(x: PriestorNahrady, teraz: Cas): void {
     {
       nazov: 'Triedna schôdzka',
       text: '# Program\n- výlet v máji\n- triedny fond\n\n# Zobrať\n- [ ] prezenčku\n- [x] pozvánky\n- [ ] kľúč od učebne',
-      zosit: 'zosit-skola',
       stitky: [skola.id],
       farba: 3,
     },
     'vsetci',
     teraz - 26 * HODINA,
   )
-  p.vloz({ nazov: '', text: 'Opýtať sa v knižnici na nové detektívky', zosit: 'zosit-ja', zdroj: 'hlas' }, 'vsetci', teraz - 3 * HODINA)
+  p.vloz({ nazov: '', text: 'Opýtať sa v knižnici na nové detektívky', zdroj: 'hlas' }, 'vsetci', teraz - 3 * HODINA)
   p.vloz({ nazov: 'Dlhá poznámka na skúšku posúvania', text: Array.from({ length: 80 }, (_, i) => `${i + 1}. riadok s textom, na ktorom sa dá skúsiť posúvanie a hľadanie.`).join('\n') }, 'vsetci', teraz - 9 * 24 * HODINA)
   const stara = p.vloz({ nazov: 'Starý zoznam vecí na výlet', text: 'spacák\nbaterka\nplášť do dažďa' }, 'vsetci', teraz - 15 * 24 * HODINA)
   p.sklad.mapa.set(stara.id, { ...stara, zmazane: teraz - 2 * 24 * HODINA })
@@ -878,8 +877,8 @@ function naplnRodinu(x: PriestorNahrady, druhy: IdClena, teraz: Cas): void {
   z.obchody.sklad.uloz(z.obchody.novy({ nazov: 'Potraviny na rohu', poradie_kategorii: [] }))
 
   const p = x.poznamky
-  p.vloz({ nazov: 'Kto kedy odváža deti', text: 'pondelok: mama\nutorok: otec\nstreda: mama', zosit: 'zosit-rodina' }, 'vsetci', teraz - 4 * 24 * HODINA)
-  p.vloz({ nazov: 'Darčeky pre deti', text: 'Len pre dospelých – deti túto poznámku nevidia.', zosit: 'zosit-rodina' }, 'dospeli', teraz - 6 * 24 * HODINA)
+  p.vloz({ nazov: 'Kto kedy odváža deti', text: 'pondelok: mama\nutorok: otec\nstreda: mama', zosit: 'zosit-domov' }, 'vsetci', teraz - 4 * 24 * HODINA)
+  p.vloz({ nazov: 'Darčeky pre deti', text: 'Len pre dospelých – deti túto poznámku nevidia.', zosit: 'zosit-domov' }, 'dospeli', teraz - 6 * 24 * HODINA)
 }
 
 // ───────────────────────── Hľadanie ─────────────────────────

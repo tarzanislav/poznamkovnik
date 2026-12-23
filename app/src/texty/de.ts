@@ -191,12 +191,7 @@ export const de: Texty = {
     novyStitok: 'Neues Etikett',
     stitokPriklad: 'Zum Beispiel Rezept',
     zositPriklad: 'Zum Beispiel Urlaub',
-    predvolene: {
-      'zosit-domov': 'Zuhause',
-      'zosit-rodina': 'Familie',
-      'zosit-skola': 'Schule',
-      'zosit-ja': 'Ich',
-    },
+    predvolene: { 'zosit-domov': 'Zuhause' },
     kos: 'Papierkorb',
     kosText: 'Gelöschte Notizen und Einkaufslisten bleiben hier 30 Tage.',
     kosPrazdny: 'Der Papierkorb ist leer',
@@ -332,7 +327,7 @@ export const de: Texty = {
 
   rodina: {
     uvodNadpis: 'Kauft ein und schreibt zusammen',
-    uvodText: 'Die ganze Familie sieht die Einkaufsliste, und alle sehen die Änderungen. Deine eigenen Notizen gehören weiter nur dir.',
+    uvodText: 'Die ganze Familie sieht die Einkaufsliste, und alle sehen die Änderungen. Deine eigenen Notizen gehören weiter nur dir. Wen du einlädst, entscheidest du. Gern auch Freunde.',
     zalozit: 'Familie gründen',
     pripojitSa: 'Einer Familie beitreten',
     nazov: 'Wie soll sie heißen?',

@@ -130,10 +130,10 @@ describe('zoznam poznámok', () => {
     const dlhy = 'x'.repeat(90) + '\ny'
     expect(zRychlehoZapisu(dlhy)).toEqual({ text: dlhy })
   })
-  it('predvolené zošity raz, preložené a na začiatku', () => {
+  it('predvolený zošit raz, preložený a na začiatku', () => {
     const z = (id: string, x: Partial<Zosit> = {}): Zosit => ({ id, vytvorene: 0, upravene: 0, vytvoril: 'm', priestor: 'x', okruh: 'vsetci', nazov: '', poradie: 'a', ...x })
-    const v = zlucZosity([z('vlastny', { nazov: 'Chata', poradie: '0' }), z('zosit-ja'), z('zosit-domov'), z('zosit-domov', { priestor: 'r' }), z('stary', { archivovany: true })])
-    expect(v.map((x) => nazovZosita(x, cs))).toEqual(['Domov', 'Já', 'Chata'])
+    const v = zlucZosity([z('vlastny', { nazov: 'Chata', poradie: '0' }), z('zosit-domov'), z('zosit-domov', { priestor: 'r' }), z('stary', { archivovany: true })])
+    expect(v.map((x) => nazovZosita(x, cs))).toEqual(['Domov', 'Chata'])
     expect(poradieNaKoniec(v) > 'a').toBe(true)
   })
   it('kôš', () => {
