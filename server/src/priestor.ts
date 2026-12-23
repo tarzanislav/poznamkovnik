@@ -507,8 +507,8 @@ export class Priestor extends DurableObject<Prostredie> {
     if (!stara && !nova && !zanechana) return
     const pred = this.zanechane().find(([k]) => k === kluc)?.[1]
     const caka = doteraz.filter((c) => c.okruh !== okruh)
-    // Kým zariadenie všetko neodošle, platí najstarší čas.
-    if (nova) caka.push({ ...nova, od: Math.min(nova.od, stara?.od ?? Infinity, pred?.od ?? Infinity) })
+    // Vek hovorí zariadenie samo; o tom, čo po sebe nechalo pred reštartom, už nemusí vedieť, preto starší čas z riadku.
+    if (nova) caka.push({ ...nova, od: Math.min(nova.od, pred?.od ?? Infinity) })
     if (pripojene) {
       const { caka: _, ...ostatne } = pripojene
       ws.serializeAttachment((caka.length > 0 ? { ...ostatne, caka } : ostatne) satisfies Spojenie)
@@ -524,11 +524,17 @@ export class Priestor extends DurableObject<Prostredie> {
     if (caka.length === 0 && moje.length === 0) return
     // To isté zariadenie sa medzitým pripojilo znova a o svojich zmenách povie samo.
     if (!this.prihlasene().some(([, s]) => s.zariadenie === ja.zariadenie)) {
+      let zapisane = false
       for (const c of caka) {
         const riadok = JSON.stringify({ ...c, kod: c.kod >= KOD_PREKAZKA ? c.kod : KOD_ODPOJENE, clen: ja.clen } satisfies Zanechana)
         const kluc = `${ZANECHANA}${ja.zariadenie}:${c.okruh}`
-        if (this.meta.get(kluc) !== riadok && this.zostavaRiadkov('nahrobok') > 0) this.nastav(kluc, riadok)
+        if (this.meta.get(kluc) === riadok || this.zostavaRiadkov('nahrobok') <= 0) continue
+        if (!zapisane) this.zacniDen()
+        this.nastav(kluc, riadok)
+        zapisane = true
       }
+      // Do denného podielu priestoru sa ráta ako každý zápis mimo radov.
+      if (zapisane) this.ulozIne()
     }
     this.ohlasPredzvesti()
   }

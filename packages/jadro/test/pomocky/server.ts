@@ -141,7 +141,7 @@ export class PriestorNaServeri {
   readonly #poslane = new WeakMap<Prihlasene, string>()
   #nastavPredzvest(p: Prihlasene, okruh: CisloOkruhu, nova: Cakajuce | undefined): void {
     const k = `${p.zariadenie}|${okruh}`
-    const od = Math.min(...[p.caka?.find((c) => c.okruh === okruh)?.od, this.zanechane.get(k)?.od, nova?.od].filter((x) => x !== undefined))
+    const od = Math.min(...[this.zanechane.get(k)?.od, nova?.od].filter((x) => x !== undefined))
     p.caka = (p.caka ?? []).filter((c) => c.okruh !== okruh)
     if (nova === undefined) this.zanechane.delete(k)
     else p.caka.push({ ...nova, od })

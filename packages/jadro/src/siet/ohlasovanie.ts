@@ -38,8 +38,8 @@ const nicNebrani = (kod: number): boolean => kod <= KOD.pomale
 
 export class Ohlasovanie {
   readonly #od = new Map<CisloOkruhu, number>()
-  /** Čo má server. `davka`: platí to pre dávku, ktorá už odchádza. */
-  readonly #ma = new Map<CisloOkruhu, { readonly kod: number; readonly cas: number; readonly davka: boolean }>()
+  /** Čo má server. `davka`: platí to pre dávku, ktorá už odchádza; `stare`: časť odišla, lehota už neplatí. */
+  readonly #ma = new Map<CisloOkruhu, { readonly kod: number; readonly cas: number; readonly davka: boolean; readonly stare?: true }>()
   #prihlasene: number | undefined
 
   /** Server, ktorý o predzvestiach nevie, žiadnu nedostane. */
@@ -72,6 +72,13 @@ export class Ohlasovanie {
     this.#od.delete(okruh)
   }
 
+  /** Server prijal dávku a ďalšie zmeny ešte čakajú, najstaršia z nich od `od`. */
+  ciastocne(okruh: CisloOkruhu, od: number): void {
+    this.#od.set(okruh, od)
+    const ma = this.#ma.get(okruh)
+    if (ma !== undefined) this.#ma.set(okruh, { ...ma, davka: false, stare: true })
+  }
+
   #oznam(okruh: CisloOkruhu, x: Neodoslane, este: number, cas: number, davka = false): Oznam {
     this.#ma.set(okruh, { kod: x.kod, cas, davka })
     return { doky: x.doky, pocet: x.pocet, vek: Math.max(0, cas - (this.#od.get(okruh) ?? cas)), este: Math.max(0, este), kod: x.kod }
@@ -97,7 +104,11 @@ export class Ohlasovanie {
     }
     if (nicNebrani(x.kod)) {
       // Kým zmeny neodídu, platí, čo už server má; len vyriešená prekážka sa odvolá.
-      if (ma !== undefined && nicNebrani(ma.kod)) return {}
+      if (ma !== undefined && nicNebrani(ma.kod)) {
+        // Zvyšok má vlastnú lehotu; so starou by výstraha svietila, hoci zmeny chodia načas.
+        if (ma.stare !== true || x.vLete) return {}
+        return { posli: this.#oznam(okruh, x, x.dokedy === undefined ? NA_CESTE : x.dokedy - cas + REZERVA, cas) }
+      }
       if (ma === undefined) {
         if (x.vLete) return {}
         const od = this.#od.get(okruh)!

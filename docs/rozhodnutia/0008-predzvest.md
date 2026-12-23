@@ -42,7 +42,7 @@ Príčina sa povie, len keď ju niekto naozaj pozná. Inak je tam veta bez prí�
    - **zariadenie najprv dlho číta** (nad 2 s): 10 s;
    - **prekážka** (kód 3, 5, 6, 7): 0.
 2. **Server ju drží v prílohe spojenia**: prežije uspatie a nestojí zápis. Rozošle `predzvesti { zoznam }` všetkým, čo majú na okruh právo. Prijímateľ ju ukáže, keď uplynie `do`, alebo hneď pri kóde od 2.
-3. **Prijatá dávka ju zruší sama**, ak odosielateľ nepovie `posli.zostava` (ďalšie zmeny ešte čakajú). Ďalšia správa netreba.
+3. **Prijatá dávka ju zruší sama**, ak odosielateľ nepovie `posli.zostava` (ďalšie zmeny ešte čakajú). Potom pošle nový oznam s vekom a lehotou toho, čo naozaj ostalo; so starou lehotou by výstraha pri striedavom upravovaní viacerých poznámok svietila, hoci zmeny chodia načas (D3).
 4. **Keď sa spojenie zavrie a predzvesť trvá**, zapíše sa jeden riadok (`meta`, kľúč `caka:<zariadenie>:<okruh>`) s kódom 2. Zmizne, keď zariadenie zmeny pošle, keď ho odoberú alebo odpoja, alebo po 30 dňoch. Ak sa to isté zariadenie medzitým pripojilo znova, nezapíše sa nič.
 5. **Zariadenie po prihlásení povie aj nulu.** V `predzvesti` dostane aj svoje vlastné; keď k nim nič nemá (zmenu medzitým odoslalo iné zariadenie, dokument sa zmazal), pošle `pocet: 0`. Výstraha tak nemôže ostať visieť.
 6. Zmena kódu ide najviac raz za 30 s; server prijme najviac 30 oznamov zariadenia za minútu, zvyšok ticho zahodí.
@@ -61,15 +61,17 @@ Príčina sa povie, len keď ju niekto naozaj pozná. Inak je tam veta bez prí�
 
 ## Cena
 
-Riadky navyše: 0 pri bežnej práci (E9 zmerané: 22 obálok s predzvesťami aj bez nich), 2 pri každom zmiznutí s neodoslanými zmenami (zápis a zmazanie). Správy navyše: najviac jedna na dávku poznámky, ktorá sa zbiera nad 10 s; pri zoznamoch žiadna.
+Riadky navyše: 0 pri bežnej práci (E9 zmerané: 22 obálok s predzvesťami aj bez nich), najviac 4 pri každom zmiznutí s neodoslanými zmenami (zápis, zmazanie a počítadlo dňa; rátajú sa do podielu priestoru). Správy navyše: najviac jedna na dávku poznámky, ktorá sa zbiera nad 10 s; pri zoznamoch žiadna.
 
 ## Veľmi pomalá sieť
 
 Pri skúške sa ukázalo, že na sieti pod 20 kB/s sa väčšia dávka neodoslala a veľký účet nestiahol **nikdy**: odpoveď do 10 s nestihla prísť, spojenie sa zavrelo a to isté sa začalo odznova. Preto:
 
-- keď na dávku nestačí čas, čaká sa pri ďalšom pokuse trikrát dlhšie (najviac deväťkrát, teda 90 s), a po rýchlej dávke alebo troch rýchlych odpovediach sa to vráti;
+- čaká sa 10 s a k tomu len toľko, koľko trvá prenos: keď neprejde dávka od 5 kB alebo sťahovanie, o ktorom server povedal, že je čo sťahovať, skúsi sa najprv menšia dávka v tom istom čase, a až potom sa počíta so štvrtinovou rýchlosťou (najviac 80 s navyše);
+- **malá správa sa nepredlžuje nikdy.** Odškrtnutie, na ktoré do 10 s nepríde odpoveď, znamená mŕtve spojenie, nie pomalú sieť. V obchode sa preto aj tretí tichý výpadok za sebou spozná rovnako rýchlo ako prvý: položka je u druhého do 13 s (E15);
+- po rýchlej dávke, po troch rýchlych odpovediach alebo po 10 minútach sa všetko vráti na začiatok;
 - na pomalej sieti sa posiela po 20 kB a rovnako sa aj pýta (`daj.najviac`), takže každý pokus niečo prinesie;
-- jedna zmena sa nedelí; taká, čo sa za 90 s neprenesie, počká na lepšiu sieť (pri 1 kB/s asi 90 kB).
+- jedna zmena sa nedelí; taká, čo sa za 90 s neprenesie, počká na lepšiu sieť (pri 1 kB/s asi 80 kB).
 
 ## Čo sa nedá
 

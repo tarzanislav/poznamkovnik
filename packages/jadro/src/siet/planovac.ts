@@ -113,6 +113,13 @@ export class Planovac {
     return najskor
   }
 
+  /** Kedy vznikla najstaršia zmena, ktorá ešte čaká na dávku. */
+  najstarsia(): number | undefined {
+    let von: number | undefined
+    for (const x of this.#caka.values()) von = Math.min(von ?? Infinity, x.prva)
+    return von
+  }
+
   /** Dokedy najneskôr odíde posledné z toho, čo sa teraz zbiera, aj keď človek píše bez prestávky. */
   dokedy(): number | undefined {
     let von: number | undefined
