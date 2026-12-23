@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Čo panely sledujú. Všetko z miestnych dát; volať len pri vzniku komponentu.
 
-import { type Datum, najblizsieDni, type Polozka, type Poznamka, sviatky, type Zoznam } from '@poznamkovnik/jadro'
+import { type Datum, mesiacRozpoctu, najblizsieDni, type Polozka, type Poznamka, prehladMesiaca, sviatky, type Zoznam } from '@poznamkovnik/jadro'
 import { jadro } from '../../lib/app.svelte'
 import { denSuboru } from '../../lib/cas'
 import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
@@ -10,6 +10,7 @@ import { sledujLudi } from '../dni/zdroje.svelte'
 import { spojDvojnikov, zoradZoznamy } from '../nakupy/veci'
 import { sledujCas, sledujClenov, sledujUlohy } from '../pripomienky/zdroje.svelte'
 import { sledujDen } from '../recepty/zdroje.svelte'
+import { sledujRozpocet, sledujZapisy } from '../rozpocet/zdroje.svelte'
 import { KLUC_OBCE, KLUC_PREDPOVEDE, type Obec, type Predpoved } from './pocasie'
 import { DNI_AGENDY, DNI_PANELU, dniAgendy, KLUC_KRAJINY, krajinaPodla, rozdelUlohy } from './logika'
 
@@ -151,6 +152,29 @@ export function sledujVarime(spolocne: Spolocne) {
     },
     get svoje() {
       return den.jedla.length > 0
+    },
+  }
+}
+
+/** Tento mesiac v rozpočte, ktorý mal človek otvorený naposledy. */
+export function sledujPeniaze(spolocne: Spolocne) {
+  const zdroj = sledujRozpocet()
+  const mesiac = $derived(mesiacRozpoctu(spolocne.dnes, zdroj.hlavicka?.zaciatok_mesiaca ?? 1))
+  const zapisy = sledujZapisy(() => zdroj.otvoreny, () => mesiac.od, () => mesiac.po)
+  const prehlad = $derived(prehladMesiaca(zapisy.hodnota ?? [], zdroj.kategorie, mesiac, zdroj.mena))
+  return {
+    get prehlad() {
+      return prehlad
+    },
+    get mena() {
+      return zdroj.mena
+    },
+    get nacitane() {
+      return zdroj.nacitane && zapisy.nacitane
+    },
+    prazdny: false,
+    get svoje() {
+      return (zapisy.hodnota ?? []).length > 0
     },
   }
 }

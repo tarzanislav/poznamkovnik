@@ -20,7 +20,9 @@ export const cs: TextyPrehladu = {
     nakupy: 'Nákupy',
     varime: 'Dnes vaříme',
     pripnute: 'Připnuté poznámky',
+    rozpocet: 'Rozpočet',
   },
+  rozpocet: { ostava: 'Tento měsíc zbývá', minute: 'Tento měsíc utraceno' },
   prazdnaAgenda: 'Na nejbližších 7 dní nic nemáš.',
   este: (n) => `Ukázat ještě ${n}`,
 

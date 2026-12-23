@@ -51,7 +51,7 @@ export function sumaSlovom(suma: Suma, mena: Mena, kod: string): string {
   const cele = suma % 100 === 0
   const kluc = `${kod}|${mena}|${cele}`
   let f = formaty.get(kluc)
-  if (!f) formaty.set(kluc, (f = new Intl.NumberFormat(kod, { style: 'currency', currency: mena, minimumFractionDigits: cele ? 0 : 2, maximumFractionDigits: cele ? 0 : 2 })))
+  if (!f) formaty.set(kluc, (f = new Intl.NumberFormat(kod, { style: 'currency', currency: mena, currencyDisplay: 'narrowSymbol', minimumFractionDigits: cele ? 0 : 2, maximumFractionDigits: cele ? 0 : 2 })))
   return f.format(suma / 100)
 }
 /** Viac mien vedľa seba: „54,90 € + 500 Kč“. Na kurz sa nikto nepýta, preto sa nesčítajú. */

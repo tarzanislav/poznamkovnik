@@ -2,7 +2,7 @@
 // Čo bude na zamknutej obrazovke. Číta sa v čase `Upozornenie.kedy`, preto sa „dnes“ a „zajtra“ rátajú k nemu, a v pásme
 // a jazyku zariadenia, ktorému sa upozornenie chystá.
 
-import { casTerminu, type DenRoka, oKolkoDni, rokovV, type TextUpozornenia, type TextyUpozorneni, terminZCasu, type Upozornenie } from '@poznamkovnik/jadro'
+import { casTerminu, type DenRoka, type LimitRozpoctu, oKolkoDni, type PolozkaUpozornenia, rokovV, type TextUpozornenia, type TextyUpozorneni, terminZCasu, type Upozornenie } from '@poznamkovnik/jadro'
 import type { TextyPripomienok } from '../../texty/pripomienky/sk'
 import { kedySlovom } from './logika'
 
@@ -26,11 +26,20 @@ export function vetaDna(d: DenRoka, datum: string, dni: number, t: TextyPripomie
   return `${velke(t.den.narodeniny(kedy))}${vek}${dni >= NA_DARCEK && !d.maDarcek ? `. ${t.den.vyberDarcek}` : ''}`
 }
 
+/** Limit nemá vlastný názov, keď je kategória vstavaná; povie sa v jazyku zariadenia. */
+export const nazovLimitu = (l: Pick<LimitRozpoctu, 'nazov' | 'kategoria'>, t: TextyPripomienok): string => l.nazov || (t.kategorieRozpoctu[l.kategoria as 'ostatne'] ?? t.kategorieRozpoctu.ostatne)
+export const nazovPolozky = (p: PolozkaUpozornenia, t: TextyPripomienok): string => (p.co === 'limit' ? nazovLimitu(p.zaznam, t) : p.zaznam.nazov)
+/** Suma sa nehovorí nikde: na zamknutej obrazovke ju môže čítať ktokoľvek. */
+export const vetaPlatby = (dni: number, t: TextyPripomienok): string => `${t.platba.nadpis}, ${dni < 0 ? t.platba.po(-dni) : t.cas.ostava(dni)}`
+export const vetaLimitu = (l: Pick<LimitRozpoctu, 'percent'>, t: TextyPripomienok): string => (l.percent === 100 ? t.limit.vycerpany : t.limit.minute(l.percent))
+
 function text(u: Upozornenie, pasmo: string, skryty: boolean, kod: string, t: TextyPripomienok): TextUpozornenia {
-  if (skryty) return { nadpis: t.balik.skryte, text: '' }
+  if (skryty) return { nadpis: u.polozky.length > 0 && u.polozky.every((p) => p.co === 'platba') ? t.platba.nadpis : t.balik.skryte, text: '' }
   const [prva] = u.polozky
-  if (u.polozky.length > 1 || !prva) return { nadpis: t.balik.viac(u.polozky.length), text: u.polozky.map((p) => p.zaznam.nazov).join(', ') }
+  if (u.polozky.length > 1 || !prva) return { nadpis: t.balik.viac(u.polozky.length), text: u.polozky.map((p) => nazovPolozky(p, t)).join(', ') }
   if (prva.co === 'den') return { nadpis: prva.zaznam.nazov, text: vetaDna(prva.zaznam, prva.vyskyt.datum, oKolkoDni(prva.vyskyt.datum, u.kedy, pasmo), t) }
+  if (prva.co === 'platba') return { nadpis: prva.zaznam.nazov, text: vetaPlatby(oKolkoDni(prva.vyskyt.datum, u.kedy, pasmo), t) }
+  if (prva.co === 'limit') return { nadpis: nazovLimitu(prva.zaznam, t), text: vetaLimitu(prva.zaznam, t) }
   if ('kategoria' in prva.zaznam) {
     const dni = oKolkoDni(prva.vyskyt.datum, u.kedy, pasmo)
     return { nadpis: prva.zaznam.nazov, text: `${t.kategorie[prva.zaznam.kategoria] ?? t.kategorie.ine} · ${dni < 0 ? t.cas.po(-dni) : t.cas.ostava(dni)}` }

@@ -2,12 +2,12 @@
 <!-- Upozornenie v otvorenej aplikácii: pruh nad obrazovkou. Odsunie obsah, nikdy ho neprekryje, a kým človek píše alebo
      má otvorené okno, počká. Kedy a na čo upozorniť, rozhoduje plán v jadre (0009 A). -->
 <script lang="ts">
-  import { type DenRoka, oKolkoDni, type Pripomienka, type Upozornenie } from '@poznamkovnik/jadro'
+  import { type DenRoka, type LimitRozpoctu, oKolkoDni, type PravidelnaPlatba, type Pripomienka, type Upozornenie } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
   import { jadro } from '../../lib/app.svelte'
   import { cesta, chod } from '../../lib/cesta.svelte'
   import { smieUpozornit } from '../../lib/pokoj'
-  import { sleduj } from '../../lib/sleduj.svelte'
+  import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam } from '../../lib/toasty.svelte'
   import { caka } from '../../lib/upozornenia.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -19,13 +19,17 @@
   import OknoOdlozenia from './OknoOdlozenia.svelte'
   import { ptxt } from './texty.svelte'
   import { jePripomienka, slovom, type Uloha, vybav } from './ukony'
-  import { vetaDna } from './upozornenie'
+  import { KLUC_ROZPOCTU } from '../rozpocet/zdroje.svelte'
+  import { nazovLimitu, vetaDna, vetaLimitu, vetaPlatby } from './upozornenie'
   import { sledujCas, sledujUlohy } from './zdroje.svelte'
 
   const { upozornenia, synchronizacia, rodina } = jadro()
   const plan = sleduj(() => upozornenia.plan)
   const ulohy = sledujUlohy()
   const ludia = sledujLudi()
+  const priestory = sleduj(() => jadro().priestory)
+  const platby = sledujVsetky<PravidelnaPlatba>(() => (priestory.hodnota ?? []).map((p) => p.rozpocty.platby))
+  const limity = sledujVsetky<LimitRozpoctu>(() => (priestory.hodnota ?? []).map((p) => p.rozpocty.limity))
   const cas = sledujCas()
 
   /** Jadro berie upozornenie ako zmeškané po desiatich minútach. */
@@ -85,15 +89,32 @@
       const den = p.co === 'den' ? ludia.dni.find((d) => d.id === p.zaznam.id && d.den === p.zaznam.den) : undefined
       return den ? [{ den, datum: p.vyskyt.datum }] : []
     })
-  const pruhy = $derived(ukazane.map((u) => ({ u, veci: plati(u), dni: dniZ(u) })).filter((x) => x.veci.length + x.dni.length > 0))
+  interface OPeniazoch {
+    readonly nazov: string
+    readonly veta: string
+    readonly ikona: 'opakovat' | 'rozpocet'
+    readonly platba?: string
+    readonly limit?: string
+  }
+  /** Platby, ktoré ešte nikto nezaplatil, a limity, ktoré stále platia. */
+  const peniazeZ = (u: Upozornenie): readonly OPeniazoch[] =>
+    u.polozky.flatMap((p): readonly OPeniazoch[] => {
+      if (p.co === 'platba') return platby.hodnota.some((x) => x.id === p.zaznam.id && x.dalsia === p.vyskyt.datum) ? [{ nazov: p.zaznam.nazov, veta: vetaPlatby(oKolkoDni(p.vyskyt.datum, cas.teraz), ptxt()), ikona: 'opakovat', platba: p.zaznam.id }] : []
+      if (p.co !== 'limit' || !limity.hodnota.some((l) => l.id === p.zaznam.id && l.mesiac === p.zaznam.mesiac && l.percent >= p.zaznam.percent)) return []
+      return [{ nazov: nazovLimitu(p.zaznam, ptxt()), veta: vetaLimitu(p.zaznam, ptxt()), ikona: 'rozpocet', limit: p.zaznam.id }]
+    })
+  const pruhy = $derived(ukazane.map((u) => ({ u, veci: plati(u), dni: dniZ(u), peniaze: peniazeZ(u) })).filter((x) => x.veci.length + x.dni.length + x.peniaze.length > 0))
   const prvy = $derived(pruhy[0])
-  const den = $derived(prvy && prvy.veci.length === 0 && prvy.dni.length === 1 ? prvy.dni[0] : undefined)
-  const sam = $derived(prvy?.veci.length === 1 && prvy.dni.length === 0 ? prvy.veci[0] : undefined)
+  const den = $derived(prvy && prvy.veci.length + prvy.peniaze.length === 0 && prvy.dni.length === 1 ? prvy.dni[0] : undefined)
+  const sam = $derived(prvy?.veci.length === 1 && prvy.dni.length + prvy.peniaze.length === 0 ? prvy.veci[0] : undefined)
+  const suma = $derived(prvy?.peniaze.length === 1 && prvy.dni.length + prvy.veci.length === 0 ? prvy.peniaze[0] : undefined)
 
   // Kto otvorí Pripomienky, vidí zmeškané priamo na zozname; súhrn nad ním by to len opakoval.
   $effect(() => {
-    if (cesta.teraz.modul === 'pripomienky' && prvy && !sam && prvy.dni.length === 0) zavri(prvy.u)
-    else if (cesta.teraz.modul === 'dni' && prvy && prvy.veci.length === 0) zavri(prvy.u)
+    if (cesta.teraz.modul === 'pripomienky' && prvy && !sam && prvy.dni.length + prvy.peniaze.length === 0) zavri(prvy.u)
+    else if (cesta.teraz.modul === 'dni' && prvy && prvy.veci.length + prvy.peniaze.length === 0) zavri(prvy.u)
+    // Platbu na zaplatenie má Rozpočet hneď pod mesiacom; o limite pruh ostane, lebo sa mohol minúť práve tam.
+    else if (cesta.teraz.modul === 'rozpocet' && prvy && prvy.veci.length + prvy.dni.length === 0 && prvy.peniaze.every((x) => x.platba)) zavri(prvy.u)
   })
 
   function zavri(u: Upozornenie) {
@@ -112,6 +133,22 @@
   function otvorDen(u: Upozornenie, d?: DenRoka) {
     zavri(u)
     chod('dni', ...(d ? [d.osoba ?? d.id] : []))
+  }
+
+  function otvorPeniaze(u: Upozornenie, x?: OPeniazoch) {
+    zavri(u)
+    if (x?.platba) return chod('rozpocet', 'platby', x.platba)
+    // Otvorí sa ten rozpočet, ktorého sa to týka, nie ten, ktorý bol otvorený naposledy.
+    const moj = jadro().sukromny?.rozpocty.limity.hodnota().some((l) => l.id === x?.limit)
+    if (x) void jadro().nastavenia.nastavZariadenie(KLUC_ROZPOCTU, moj ? 'moj' : 'spolocny').catch(() => {})
+    chod('rozpocet')
+  }
+  /** Súhrn vedie tam, kam patrí to prvé z neho; pripomienky majú prednosť. */
+  function otvorPrvy() {
+    if (!prvy) return
+    if (prvy.veci.length > 0) otvor(prvy.u, sam)
+    else if (prvy.dni.length > 0) otvorDen(prvy.u, den?.den)
+    else otvorPeniaze(prvy.u, suma)
   }
 
   // Bodka na lište: niečo sa zmeškalo alebo mi niekto niečo pridelil a ešte som to nevidel.
@@ -143,20 +180,22 @@
 
 <div class="miesto netlacit" role="status">
   {#if prvy}
-    {@const { u, veci, dni } = prvy}
-    {@const nazvy = [...dni.map((d) => d.den.nazov), ...veci.map((z) => z.nazov)]}
-    {@const lenDni = veci.length === 0}
+    {@const { u, veci, dni, peniaze } = prvy}
+    {@const nazvy = [...dni.map((d) => d.den.nazov), ...veci.map((z) => z.nazov), ...peniaze.map((x) => x.nazov)]}
     <div class="pruh" class:tichy={den?.den.ticho}>
-      <span class="ikona"><Ikona meno={!lenDni ? 'pripomienky' : den ? ikonaDna(den.den) : 'darcek'} /></span>
-      <button class="text" onclick={() => (lenDni ? otvorDen(u, den?.den) : otvor(u, sam))}>
+      <span class="ikona"><Ikona meno={veci.length > 0 ? 'pripomienky' : den ? ikonaDna(den.den) : dni.length > 0 ? 'darcek' : (suma?.ikona ?? 'rozpocet')} /></span>
+      <button class="text" onclick={otvorPrvy}>
         {#if den}
           <b>{den.den.nazov}</b>
           <span class="male">{vetaDna(den.den, den.datum, oKolkoDni(den.datum, cas.teraz), ptxt())}{pruhy.length > 1 ? `, ${ptxt().upozornenie.este(pruhy.length - 1)}` : ''}</span>
         {:else if sam}
           <b>{sam.nazov}</b>
           <span class="male">{slovom(jePripomienka(sam) ? kedyPripomienky(sam) : { datum: sam.do })}{pruhy.length > 1 ? `, ${ptxt().upozornenie.este(pruhy.length - 1)}` : ''}</span>
+        {:else if suma}
+          <b>{suma.nazov}</b>
+          <span class="male">{suma.veta}{pruhy.length > 1 ? `, ${ptxt().upozornenie.este(pruhy.length - 1)}` : ''}</span>
         {:else}
-          <b>{dni.length > 0 ? ptxt().balik.viac(nazvy.length) : ptxt().upozornenie.zmeskane(veci.length)}</b>
+          <b>{dni.length + peniaze.length > 0 ? ptxt().balik.viac(nazvy.length) : ptxt().upozornenie.zmeskane(veci.length)}</b>
           <span class="male">{nazvy.slice(0, 2).join(', ')}{nazvy.length > 2 ? ` ${ptxt().upozornenie.este(nazvy.length - 2)}` : ''}</span>
         {/if}
       </button>
@@ -166,7 +205,7 @@
           <button class="tl" onclick={() => hotovo(u, sam)}>{ptxt().komu.hotovo}</button>
           {#if jePripomienka(sam)}<button class="tl" onclick={() => ((odklada = sam as Pripomienka), zavri(u))}>{ptxt().ukony.odlozit}</button>{/if}
         {:else}
-          <button class="tl" onclick={() => (lenDni ? otvorDen(u, den?.den) : otvor(u))}>{ptxt().upozornenie.ukazat}</button>
+          <button class="tl" onclick={otvorPrvy}>{ptxt().upozornenie.ukazat}</button>
         {/if}
       </div>
     </div>

@@ -115,7 +115,7 @@ export const de: TextyRozpoctu = {
     nadpis: 'Budget einstellen',
     mena: 'Währung',
     eur: 'Euro (€)',
-    czk: 'Tschechische Krone (Kč)',
+    czk: 'Tschechische Krone',
     menaPopis: 'Schon eingetragene Beträge werden nicht umgerechnet.',
     zaciatok: 'Der Monat beginnt am Tag',
     zaciatokPopis: 'Zum Beispiel am Zahltag. Limits und Summen zählen ab da.',

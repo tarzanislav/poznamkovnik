@@ -23,7 +23,9 @@ export const sk = {
     nakupy: 'Nákupy',
     varime: 'Dnes varíme',
     pripnute: 'Pripnuté poznámky',
+    rozpocet: 'Rozpočet',
   },
+  rozpocet: { ostava: 'Tento mesiac ostáva', minute: 'Tento mesiac minuté' },
   prazdnaAgenda: 'Na najbližších 7 dní nič nemáš.',
   este: (n: number) => `Ukázať ešte ${n}`,
 

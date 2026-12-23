@@ -11,9 +11,10 @@ import Dnes from './Dnes.svelte'
 import Nakupy from './Nakupy.svelte'
 import Pocasie from './Pocasie.svelte'
 import Pripnute from './Pripnute.svelte'
+import Rozpocet from './Rozpocet.svelte'
 import Ulohy from './Ulohy.svelte'
 import Varime from './Varime.svelte'
-import { sledujNakupy, sledujPocasie, sledujPripnute, sledujVarime, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
+import { sledujNakupy, sledujPeniaze, sledujPocasie, sledujPripnute, sledujVarime, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
 
 export interface Panel<T extends ZdrojPanelu = ZdrojPanelu> {
   /** Ukladá sa v nastaveniach zariadenia, po vydaní sa nemení. */
@@ -21,6 +22,8 @@ export interface Panel<T extends ZdrojPanelu = ZdrojPanelu> {
   readonly nazov: (t: TextyPrehladu) => string
   /** S vypnutým modulom zmizne aj panel. */
   readonly modul?: string
+  /** Kým si ho človek nezapne, neukáže sa: na obrazovku sa pozerajú aj iní. */
+  readonly predvoleneVypnuty?: true
   /** Volá sa raz, pri otvorení Prehľadu. */
   readonly sleduj: (spolocne: Spolocne) => T
   readonly Obsah: Component<{ zdroj: T; spolocne: Spolocne; nazov: string }>
@@ -85,6 +88,7 @@ export const PANELY: readonly Panel[] = [
   panel({ id: 'varime', nazov: (t) => t.panely.varime, modul: 'recepty', sleduj: sledujVarime, Obsah: Varime }),
   panel({ id: 'nakupy', nazov: (t) => t.panely.nakupy, modul: 'nakupy', sleduj: sledujNakupy, Obsah: Nakupy }),
   panel({ id: 'pripnute', nazov: (t) => t.panely.pripnute, sleduj: sledujPripnute, Obsah: Pripnute }),
+  panel({ id: 'rozpocet', nazov: (t) => t.panely.rozpocet, modul: 'rozpocet', predvoleneVypnuty: true, sleduj: sledujPeniaze, Obsah: Rozpocet }),
 ]
 
 function ulohy(s: Spolocne, veci: () => Spolocne['rozdelene']['moje']) {

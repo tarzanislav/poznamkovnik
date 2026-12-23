@@ -20,7 +20,9 @@ export const ru: TextyPrehladu = {
     nakupy: 'Покупки',
     varime: 'Сегодня готовим',
     pripnute: 'Закреплённые заметки',
+    rozpocet: 'Бюджет',
   },
+  rozpocet: { ostava: 'Осталось в этом месяце', minute: 'Потрачено в этом месяце' },
   prazdnaAgenda: 'На ближайшие 7 дней ничего нет.',
   este: (n) => `Показать ещё ${n}`,
 

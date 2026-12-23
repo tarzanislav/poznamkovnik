@@ -20,7 +20,9 @@ export const en: TextyPrehladu = {
     nakupy: 'Shopping',
     varime: 'Cooking today',
     pripnute: 'Pinned notes',
+    rozpocet: 'Budget',
   },
+  rozpocet: { ostava: 'Left this month', minute: 'Spent this month' },
   prazdnaAgenda: 'You have nothing in the next 7 days.',
   este: (n) => `Show ${n} more`,
 
