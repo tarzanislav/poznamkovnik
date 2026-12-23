@@ -22,7 +22,7 @@
   const t = $derived(htxt().pocasie)
   const p = $derived(zdroj.predpoved && platna(zdroj.predpoved, spolocne.dnes, spolocne.cas.teraz))
   const dnes = $derived(p?.dni[0])
-  const stupne = (n: number) => `${Math.round(n)}\u00a0°`
+  const stupne = (n: number) => `${Math.round(n)}°`.replace('-', '−')
   const denTyzdna = (datum: string) => ptxt().cas.dniSkratky[(new Date(`${datum}T12:00:00`).getDay() + 6) % 7]
 
   let stahuje = false
@@ -40,14 +40,15 @@
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{zdroj.obec?.nazov}</h2>
+  <h2>{nazov}: {zdroj.obec?.nazov}</h2>
   <div class="telo">
     {#if zdroj.predpoved && dnes}
       <div class="dnes">
         <Ikona meno={p?.teraz ? ikonaPocasia(p.teraz.kod, p.teraz.noc) : ikonaPocasia(dnes.kod)} velkost={44} />
         <p>
           <b>{#if p?.teraz}{stupne(p.teraz.teplota)} {t.teraz}, {t.druhy[druhPocasia(p.teraz.kod)]}{:else}{t.druhy[druhPocasia(dnes.kod)]}{/if}</b>
-          <span>{stupne(dnes.najmenej)} – {stupne(dnes.najviac)}, {t.zrazky(dnes.zrazky)}</span>
+          <span>{t.rozsah(stupne(dnes.najviac), stupne(dnes.najmenej))}</span>
+          <span>{t.zrazky(dnes.zrazky)}</span>
         </p>
       </div>
       <ul>
@@ -103,10 +104,6 @@
     flex-wrap: wrap;
     gap: 8px var(--m-3);
     justify-content: space-between;
-  }
-  /* Panely oddeľujú riadky čiarou; dni sú vedľa seba. */
-  ul li:not(:last-child) {
-    border: 0;
   }
   li {
     position: relative;

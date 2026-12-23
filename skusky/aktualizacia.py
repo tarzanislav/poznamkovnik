@@ -531,7 +531,7 @@ def skuska_j7(s) -> None:
     tablet.s.keyboard.type("Píšem v starom okne")
     stiahni_novu(tablet)
     druhe = tablet.ctx.new_page()
-    druhe.goto(f"{WEB}/")
+    druhe.goto(f"{WEB}/#/poznamky")
     druhe.get_by_role("button", name="Otvoriť tu").wait_for()
     tablet.s.keyboard.type(" a ďalej")
     cakaj(lambda: "Píšem v starom okne a ďalej" in tablet.telo(), "text v starom okne")

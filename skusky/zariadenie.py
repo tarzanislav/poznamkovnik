@@ -58,7 +58,7 @@ OPIS_PRVE = "Napíš sem 6 čísel z druhého zariadenia"
 
 
 class Zariadenie:
-    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool = False):
+    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool | str = False):
         self.pw, self.meno, self.telefon, self.hodiny = pw, meno, telefon, hodiny
         self.profil = priecinok / f"profil-{meno}"
         self.kamera = priecinok / f"kamera-{meno}.y4m"
@@ -76,7 +76,8 @@ class Zariadenie:
 
     # ───────── Život prehliadača ─────────
 
-    def otvor(self, cesta: str = "/") -> "Zariadenie":
+    def otvor(self, cesta: str = "/#/poznamky") -> "Zariadenie":
+        """Bez cesty na poznámkach. Čím sa aplikácia otvorí sama od seba (`/`), skúša časť z a obchod v časti t."""
         agent = "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36" if self.telefon else "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
         self.ctx = self.pw.chromium.launch_persistent_context(
             str(self.profil),
@@ -102,7 +103,7 @@ class Zariadenie:
         self.ctx.set_default_timeout(20_000)
         self.ctx.grant_permissions(["clipboard-read", "clipboard-write", "camera"], origin=WEB)
         if self.hodiny:
-            self.ctx.clock.install()
+            self.ctx.clock.install(**({} if self.hodiny is True else {"time": self.hodiny}))
         self.s = self.ctx.pages[0] if self.ctx.pages else self.ctx.new_page()
         self._sleduj(self.s)
         self.s.goto(WEB + cesta)
@@ -196,7 +197,7 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "rodina": "Rodina", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "rodina": "Rodina", "nastavenia": "Nastavenia"}[modul]
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.

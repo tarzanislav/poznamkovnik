@@ -150,7 +150,7 @@ class Telefon:
         kam.write_bytes(base64.b64decode(self.v("GET", "/screenshot")))
 
     def otvor(self) -> None:
-        self.v("POST", "/url", {"url": WEB + "/"})
+        self.v("POST", "/url", {"url": WEB + "/#/poznamky"})
 
     def obnov(self) -> None:
         self.v("POST", "/refresh")

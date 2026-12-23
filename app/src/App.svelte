@@ -105,7 +105,7 @@
         await new Promise((s) => setTimeout(s, 200))
         novy = await otvorJadro(moznosti)
       }
-      if (novy.stav === 'prazdne' || novy.stav === 'rozbehnute') {
+      if (novy.stav === 'prazdne') {
         // Nové zariadenie: najprv sa píše, Prehľadom sa otvorí až nabudúce, keď má čo ukázať.
         start.nastav(true)
         if (['', 'prehlad'].includes(cesta.teraz.modul)) vymen('poznamky')

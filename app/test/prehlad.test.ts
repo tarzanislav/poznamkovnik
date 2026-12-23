@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 import { type Pripomienka, sviatky, type Termin } from '@poznamkovnik/jadro'
-import { IDBFactory } from 'fake-indexeddb'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import cz from '../../obsah/meniny/cz.json'
 import skMeniny from '../../obsah/meniny/sk.json'
 import { doStlpcov, dniAgendy, krajinaPodla, rozdelUlohy } from '../src/moduly/prehlad/logika'
 import { meniny } from '../src/moduly/prehlad/meniny'
+import register from '../src/moduly/prehlad/panely.ts?raw'
 import { druhPocasia, platna, type Predpoved, trebaStiahnut } from '../src/moduly/prehlad/pocasie'
 import { popisSviatku } from '../src/moduly/prehlad/popis'
 import { sk } from '../src/texty/prehlad/sk'
@@ -92,11 +92,8 @@ it('pri sviatku je napísané, či je voľno; cez víkend sa o práci nehovorí'
 })
 
 describe('panely', () => {
-  afterEach(() => vi.unstubAllGlobals())
-  it('Id sa ukladajú v zariadeniach ľudí, preto sa nemenia', async () => {
-    for (const [meno, h] of Object.entries({ window: {}, addEventListener: () => {}, indexedDB: new IDBFactory(), __VERZIA__: '0' })) vi.stubGlobal(meno, h)
-    const { PANELY } = await import('../src/moduly/prehlad/panely')
-    expect(PANELY.map((p) => p.id)).toEqual(['dnes', 'pocasie', 'po_termine', 'moje', 'agenda', 'nakupy', 'pripnute'])
+  it('Id sa ukladajú v zariadeniach ľudí, preto sa nemenia', () => {
+    expect([...register.matchAll(/id: '(\w+)'/g)].map((m) => m[1])).toEqual(['dnes', 'pocasie', 'po_termine', 'moje', 'agenda', 'nakupy', 'pripnute'])
   })
   it('do stĺpcov sa rozdávajú zľava', () => {
     expect(doStlpcov([1, 2, 3, 4, 5], 3)).toEqual([[1, 4], [2, 5], [3]])

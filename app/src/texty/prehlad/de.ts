@@ -53,6 +53,7 @@ export const de: TextyPrehladu = {
     zmenit: 'Ort ändern',
     vypnut: 'Wetter ausschalten',
     teraz: 'jetzt',
+    rozsah: (den, noc) => `Tagsüber ${den}, nachts ${noc}`,
     zrazky: (percent) => `Niederschlag ${percent} %`,
     stiahnute: (kedy) => `Vorhersage: ${kedy}`,
     caka: 'Die Vorhersage ist noch nicht geladen. Sie braucht Internet.',
