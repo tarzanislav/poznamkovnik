@@ -193,7 +193,7 @@
         <div class="kde">
           <h1>{nazov(vybrany)}</h1>
           <p aria-live="polite" class="cisla">{txt().nakupy.ostava(ostava)}</p>
-          <Cerstvost zoznam={vybrany} vObchode />
+          <Cerstvost zoznam={vybrany} vObchode meska={preZoznam(predzvesti.hodnota ?? [], vybrany.id).length > 0} />
         </div>
         <button class="tl hlavne" onclick={() => spat('nakupy', vybrany.id)}>{txt().nakupy.koniecNakupu}</button>
       </header>
@@ -240,7 +240,7 @@
           <div class="stav-zoznamu">
             <div>
               {#if (polozky.hodnota?.length ?? 0) > 0}<p class="cisla" aria-live="polite">{txt().nakupy.ostava(ostava)}</p>{/if}
-              <Cerstvost zoznam={vybrany} />
+              <Cerstvost zoznam={vybrany} meska={preZoznam(predzvesti.hodnota ?? [], vybrany.id).length > 0} />
             </div>
             {#if ostava > 0}<button class="tl" onclick={doObchodu}><Ikona meno="nakupy" velkost={22} />{txt().nakupy.doObchodu}</button>{/if}
           </div>

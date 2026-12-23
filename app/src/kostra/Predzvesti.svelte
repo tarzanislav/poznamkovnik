@@ -16,11 +16,11 @@
 <div class="predzvesti" role="status">
   {#each predzvesti as p (p.zariadenie)}
     {@const popis = popisPredzvesti(p, clenovia.hodnota ?? [], Date.now(), txt())}
-    <div class="predzvest">
+    <div class="predzvest" class:zoznam>
       <Ikona meno="oblak" velkost={20} />
       <p>
-        <b>{popis.veta}{#if zoznam}{' '}{txt().sync.ine.zoznam}{/if}</b>
-        <span>{popis.dalej}{#if popis.kod}{' '}<small>({popis.kod})</small>{/if}</span>
+        <b>{popis.veta}</b>
+        <span>{#if zoznam}{txt().sync.ine.zoznam}{' '}{/if}{popis.dalej}{#if popis.kod}{' '}<small>({popis.kod})</small>{/if}</span>
       </p>
     </div>
   {/each}
@@ -44,6 +44,9 @@
     color: var(--text);
     font-size: var(--p-2);
     line-height: 1.4;
+  }
+  .zoznam {
+    background: var(--papier);
   }
   p {
     display: grid;

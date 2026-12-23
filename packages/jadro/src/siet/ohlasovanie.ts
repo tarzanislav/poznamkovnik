@@ -28,7 +28,8 @@ export interface Neodoslane {
   readonly doky: readonly IdHex[]
   /** Prekážka, o ktorej zariadenie vie; bez nej `nezname` alebo `pomale`. */
   readonly kod: number
-  /** Dokedy najneskôr má odísť to, čo sa zbiera; prázdne, keď zmeny majú ísť hneď. */
+  /** Kedy má odísť dávka, ktorá sa zbiera, a dokedy najneskôr; prázdne, keď zmeny majú ísť hneď. */
+  readonly kedy: number | undefined
   readonly dokedy: number | undefined
   readonly vLete: boolean
 }
@@ -100,11 +101,11 @@ export class Ohlasovanie {
       if (ma === undefined) {
         if (x.vLete) return {}
         const od = this.#od.get(okruh)!
-        const skor = x.dokedy === undefined ? Math.max(od, this.#prihlasene) + ZDRZANE_PO : od + BEZNE_PO
+        const skor = x.kedy === undefined || x.dokedy === undefined ? Math.max(od, this.#prihlasene) + ZDRZANE_PO : od + BEZNE_PO
         if (cas < skor) return { znova: skor - cas }
-        if (x.dokedy === undefined) return { posli: this.#oznam(okruh, x, NA_CESTE, cas) }
+        if (x.kedy === undefined || x.dokedy === undefined) return { posli: this.#oznam(okruh, x, NA_CESTE, cas) }
         // Čo odíde o chvíľu, sa neoplatí ohlasovať.
-        if (x.dokedy - cas <= BEZNE_PO) return {}
+        if (x.kedy - cas <= BEZNE_PO) return {}
         return { posli: this.#oznam(okruh, x, x.dokedy - cas + REZERVA, cas) }
       }
     }

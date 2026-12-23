@@ -1248,7 +1248,7 @@ export class SynchronizaciaPriestoru {
               : this.#pomale
                 ? KOD.pomale
                 : KOD.nezname
-    return { pocet: Math.max(pocet, neulozenych), doky, kod, dokedy: this.#planovac.dokedy(), vLete: this.#vLete?.okruh === okruh }
+    return { pocet: Math.max(pocet, neulozenych), doky, kod, kedy: this.#planovac.kedy(), dokedy: this.#planovac.dokedy(), vLete: this.#vLete?.okruh === okruh }
   }
 
   /** Povie serveru, že niečo ešte neodišlo, alebo že už odišlo (0008). Nečaká na odpoveď a nič neblokuje. */

@@ -8,14 +8,14 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
 
-  let { zoznam, vObchode = false }: { zoznam: Zoznam; vObchode?: boolean } = $props()
+  let { zoznam, vObchode = false, meska = false }: { zoznam: Zoznam; vObchode?: boolean; /** Nad zoznamom je výstraha, že nemusí byť celý; „Aktuálne“ by si s ňou protirečilo. */ meska?: boolean } = $props()
 
   const cerstvost = sleduj(() => jadro().synchronizacia.cerstvost(zoznam.priestor))
   const stav = sleduj(() => jadro().synchronizacia.stav)
   const popis = $derived(cerstvost.hodnota && stav.hodnota ? popisCerstvosti(cerstvost.hodnota, zoznam.id, stav.hodnota.stav, Date.now(), txt()) : undefined)
 </script>
 
-{#if popis}
+{#if popis && !(meska && popis.aktualne)}
   <p class="cerstvost" class:stare={!popis.aktualne} aria-live="polite">
     <Ikona meno={popis.ikona} velkost={18} />
     <span>{popis.text}{#if popis.neodisiel && !vObchode}<br />{popis.neodisiel}{/if}</span>
