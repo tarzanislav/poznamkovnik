@@ -149,7 +149,7 @@ type PoliaPridelenia = keyof Pridelenie;
 /** Jadro ich počíta, modul ich nikdy neposiela. */
 type PoliaOdvodene = 'uryvok' | 'pocetPoloziek' | 'pocetOdskrtnutych';
 /** Menia sa len vlastnou metódou (`vybavenia` pridáva `hotovo()`), nikdy cez `pridaj` a `uprav`. */
-type PoliaLenMetodou = 'vybavenia' | 'zmena_datumu';
+type PoliaLenMetodou = 'vybavenia' | 'zmena_datumu' | 'z_ineho_roka';
 /** To isté, ale pri založení sa zadať smú (`KolekciaPlanov.zmenOsoby`). */
 type PoliaPoZalozeni = 'osoby';
 
@@ -1047,7 +1047,7 @@ export interface Transakcia extends Zaznam {
   readonly datum: Datum;
   /** Vždy kladná; či pribudla alebo ubudla, hovorí `druh`. */
   readonly suma: Suma;
-  /** Len keď je iná než mena rozpočtu (spojenie dvoch účtov s rôznou menou). Do súčtov sa taká suma neráta. */
+  /** Chýba = mena rozpočtu. Iná je po spojení dvoch účtov s rôznou menou; do súčtov sa taká suma neráta. */
   readonly mena?: Mena;
   /** `vratka` znižuje, čo sa minulo v kategórii. */
   readonly druh: 'prijem' | 'vydavok' | 'vratka';
@@ -1057,6 +1057,8 @@ export interface Transakcia extends Zaznam {
   readonly platil?: IdClena;
   /** Platba, z ktorej vznikla. */
   readonly pravidelna?: Id;
+  /** Dátum jej niekto opravil do iného roka; zapisuje jadro. */
+  readonly z_ineho_roka?: boolean;
 }
 
 export interface PravidelnaPlatba extends Zaznam {

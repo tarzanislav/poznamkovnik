@@ -12,7 +12,7 @@ import type { Dok, Kam } from '../dokumenty/spravca'
 import { datumZoDna, naMiestny, pasmoZariadenia } from '../pripomienky/cas'
 import { platneDo } from '../pripomienky/zaznamy'
 import type {
-  CielPresunu, Datum, Id, IdPriestoru, KamUlozit, KategoriaRozpoctu, LimitRozpoctu, Mena, Novy, OtvorenyRozpocet, PravidelnaPlatba, Rozpocet, Rozpocty, Sledovane, Transakcia, Vratitelne, Zaznam, Zmena, Zrus,
+  CielPresunu, Datum, Id, IdClena, IdPriestoru, KamUlozit, KategoriaRozpoctu, LimitRozpoctu, Mena, Novy, OtvorenyRozpocet, PravidelnaPlatba, Rozpocet, Rozpocty, Sledovane, Transakcia, Vratitelne, Zaznam, Zmena, Zrus,
 } from '../rozhranie'
 import { dalsiaSplatnost } from '../rozpocet/platby'
 import { dosiahnuteLimity, KATEGORIE_ROZPOCTU, mesiacRozpoctu, OSTATNE, prehladMesiaca } from '../rozpocet/pocty'
@@ -27,6 +27,11 @@ export const DOKUMENT_ROZPOCTU = 'rozpocet-zaklad'
 const DOKUMENT_ROKA = 'rozpocet'
 /** Kam platbu posunulo „Zaplatené“; dve súbežné ostanú obe a platí neskoršie, ako pri termínoch (0001 §5 M7). */
 const POSUNUTE = 'posunute_na'
+/**
+ * Mena a začiatok mesiaca z účtu, ktorý sa pripojil k tomuto. Vtedy sa ešte nevie, či cieľový účet svoj rozpočet má, preto
+ * platia, len keď si ich nikto nezvolil.
+ */
+const PREVZATE = 'prevzate'
 
 const nieco = (h: unknown): string | undefined => textAleboNic(h)?.trim() || undefined
 const suma = (h: unknown): number | undefined => (jeSuma(h) && h > 0 ? h : undefined)
@@ -63,8 +68,10 @@ const POPIS_TRANSAKCII: PopisKolekcie<Transakcia> = {
       poznamka: nieco(s['poznamka']),
       platil: textAleboNic(s['platil']),
       pravidelna: textAleboNic(s['pravidelna']),
+      z_ineho_roka: anoAleboNic(s['z_ineho_roka']),
     }),
   over: overTransakciu,
+  lenMetodou: ['z_ineho_roka'],
 }
 /** Čo sa nedá prečítať alebo je druhu z novšej verzie, sa neukáže ani neráta: nevieme, či peniaze pribudli, alebo ubudli. */
 const jeCitatelna = (t: Transakcia): boolean => t.suma > 0 && t.datum !== '' && (DRUHY_TRANSAKCIE as readonly unknown[]).includes(t.druh)
@@ -176,11 +183,12 @@ export class RozpocetJadra implements OtvorenyRozpocet {
 
   #zmenaHlavicky(d: Dok): void {
     const h = d.doc.getMap('hlavicka').toJSON() as Surovy
-    const zaciatok = cislo(h['zaciatok_mesiaca'])
+    const prevzate = objekt(h[PREVZATE])
+    const zaciatok = cislo(h['zaciatok_mesiaca'], cislo(prevzate['zaciatok_mesiaca']))
     nastavZmenene(this.hlavicka, {
       id: this.id,
       nazov: text(h['nazov']),
-      mena: mena(h['mena']) ?? 'EUR',
+      mena: mena(h['mena']) ?? mena(prevzate['mena']) ?? 'EUR',
       zaciatok_mesiaca: Number.isInteger(zaciatok) && zaciatok >= 1 && zaciatok <= 28 ? zaciatok : 1,
       vytvorene: cislo(h['vytvorene']),
       upravene: cislo(h['upravene']),
@@ -205,7 +213,7 @@ export class RozpocetJadra implements OtvorenyRozpocet {
 
   async #zaloz(): Promise<void> {
     overPisanie(this.k, this.okruh)
-    if ((await this.#otvor()).doc.getMap('hlavicka').get('vytvorene') === undefined) await this.#zmenHlavicku('novy', () => {})
+    if ((await this.#otvor()).doc.getMap('hlavicka').get('vytvorene') === undefined) await this.#zmenHlavicku('novy', (h) => h.set('mena', 'EUR'))
   }
 
   async uprav(zmena: Zmena<Rozpocet>): Promise<void> {
@@ -223,7 +231,8 @@ export class RozpocetJadra implements OtvorenyRozpocet {
       this.pravidelne.zmena(d)
     } else if (d.druh === DOKUMENT_ROKA) {
       for (const r of this.#roky.values()) if (r.kam.dok === d.kam.dok) r.zmena(d)
-      if (this.#vKosi.size > 0 || this.kosTransakcii.nacitane()) this.#pripojKos()
+      // Rok, o ktorom sme nevedeli: môže patriť do koša alebo k oprave dátumu.
+      if (this.#prepocty.length > 0) this.#prepocitaj()
     }
   }
 
@@ -247,52 +256,82 @@ export class RozpocetJadra implements OtvorenyRozpocet {
     return von.sort()
   }
 
+  /** Roky, na ktoré sa niekto pozerá. */
+  readonly #sledovane = new Set<number>()
+  readonly #prepocty: ((zname: readonly number[]) => void)[] = []
+  readonly #prepocitaj = naraz(() => {
+    const zname = this.#znameRoky()
+    for (const f of this.#prepocty) f(zname)
+  })
+  #sleduj(roky: readonly number[]): void {
+    for (const rok of roky) {
+      if (this.#sledovane.has(rok)) continue
+      this.#sledovane.add(rok)
+      this.#rok(rok).vsetky.subscribe(this.#prepocitaj)
+      this.#rok(rok).kos.subscribe(this.#prepocitaj)
+    }
+  }
+  #presuvaloSa(): boolean {
+    return [...this.#sledovane].some((r) => this.#rok(r).presunute().length > 0 || this.#rok(r).vsetky.hodnota().some((t) => t.z_ineho_roka === true))
+  }
+  /** Čo platí v daných rokoch; `undefined`, kým nie sú načítané. */
+  #platne(roky: readonly number[], zname: readonly number[]): Platne | undefined {
+    this.#sleduj(roky)
+    // Oprava dátumu cez Nový rok necháva stopu v oboch rokoch. Len vtedy treba na správnu odpoveď poznať všetky.
+    const presuvalo = this.#presuvaloSa()
+    if (presuvalo) this.#sleduj(zname)
+    const treba = (presuvalo ? [...this.#sledovane] : roky).map((r) => this.#rok(r))
+    if (treba.some((r) => !r.vsetky.nacitane() || !r.kos.nacitane())) return undefined
+    const [zive, kos] = [treba.map((r) => r.vsetky.hodnota()), treba.map((r) => r.kos.hodnota())]
+    return presuvalo ? jednaKopia(zive, kos, treba.map((r) => r.presunute())) : { zive: zive.flat(), kos: kos.flat() }
+  }
+  /** Hodnota spočítaná z rokov, ktoré sa načítajú, až keď ju niekto chce. Rok, z ktorého nič nie je, sa neotvára; keď pribudne, prepočíta sa. */
+  #zRokov(patri: (rok: number) => boolean, vyber: (p: Platne) => readonly Transakcia[]): Hodnota<readonly Transakcia[]> {
+    const h: Hodnota<readonly Transakcia[]> = new Hodnota<readonly Transakcia[]>([], false, () => {
+      this.#prepocty.push((zname) => {
+        const p = this.#platne(zname.filter(patri), zname)
+        if (p !== undefined) h.nastav(vyber(p).filter(jeCitatelna))
+      })
+      this.#prepocitaj()
+    })
+    return h
+  }
+
   transakcie(od: Datum, po: Datum): Sledovane<readonly Transakcia[]> {
     if (!jeDatumRozpoctu(od) || !jeDatumRozpoctu(po) || od > po) throw new Chyba('neplatne', 'rozsah')
     const kluc = `${od}|${po}`
     let h = this.#rozsahy.get(kluc)
     if (h === undefined) {
-      const nova: Hodnota<readonly Transakcia[]> = new Hodnota<readonly Transakcia[]>([], false, () => {
-        const roky = Array.from({ length: rokZ(po) - rokZ(od) + 1 }, (_, i) => this.#rok(rokZ(od) + i).vsetky)
-        const prepocitaj = naraz(() => {
-          if (roky.every((r) => r.nacitane())) nova.nastav(kazduRaz(roky.map((r) => r.hodnota())).filter((t) => jeCitatelna(t) && t.datum >= od && t.datum <= po))
-        })
-        for (const r of roky) r.subscribe(prepocitaj)
-      })
-      h = nova
-      this.#rozsahy.set(kluc, h)
+      this.#rozsahy.set(kluc, (h = this.#zRokov((r) => r >= rokZ(od) && r <= rokZ(po), (p) => p.zive.filter((t) => t.datum >= od && t.datum <= po))))
     }
     return h
   }
+  readonly kosTransakcii = this.#zRokov(() => true, (p) => p.kos)
 
-  readonly #vKosi = new Set<number>()
-  readonly kosTransakcii: Hodnota<readonly Transakcia[]> = new Hodnota<readonly Transakcia[]>([], false, () => this.#pripojKos())
-  readonly #prepocitajKos = naraz(() => {
-    const roky = [...this.#vKosi].map((r) => this.#rok(r))
-    if (roky.some((r) => !r.kos.nacitane() || !r.vsetky.nacitane())) return
-    const zive = new Set(roky.flatMap((r) => r.vsetky.hodnota().map((t) => t.id)))
-    this.kosTransakcii.nastav(kazduRaz(roky.map((r) => r.kos.hodnota())).filter((t) => jeCitatelna(t) && !zive.has(t.id)))
-  })
-  #pripojKos(): void {
-    for (const rok of this.#znameRoky()) {
-      if (this.#vKosi.has(rok)) continue
-      this.#vKosi.add(rok)
-      this.#rok(rok).kos.subscribe(this.#prepocitajKos)
-      this.#rok(rok).vsetky.subscribe(this.#prepocitajKos)
-    }
-    this.#prepocitajKos()
-  }
-
-  /** Rok, v ktorom záznam práve je; najprv medzi tými, ktoré sú už otvorené. */
+  /** Rok, v ktorom záznam práve je. */
   async #najdi(id: Id, hladam: 'zivy' | 'zmazany' = 'zivy'): Promise<VRozpocte<Transakcia>> {
-    let inde: VRozpocte<Transakcia> | undefined
-    for (const rok of new Set([...this.#roky.keys(), ...this.#znameRoky()])) {
-      const stav = await this.#rok(rok).stavZaznamu(id)
-      if (stav === hladam) return this.#rok(rok)
-      if (stav === 'zivy' || stav === 'zmazany') inde ??= this.#rok(rok)
+    // Zvyčajne je na obrazovke, teda v pamäti, a dátum mu nikto do iného roka neopravil.
+    for (const r of this.#roky.values()) if (hladam === 'zivy' && r.ma(id) && r.jeden(id).hodnota()?.z_ineho_roka !== true) return r
+    const kopie = await this.#kopie(id)
+    for (const stav of hladam === 'zivy' ? (['zivy', 'zmazany'] as const) : (['zmazany', 'zivy'] as const)) {
+      const k = kopie.find((x) => x.stav === stav)
+      if (k !== undefined) return k.r
     }
-    if (inde === undefined) throw new Chyba('nenajdene')
-    return inde
+    // Dvaja naraz opravovali tam a späť a každý rok tvrdí, že záznam je v tom druhom. Platí posledná oprava.
+    const [k] = kopie
+    if (k === undefined) throw new Chyba('nenajdene')
+    await k.r.obnov(id)
+    return k.r
+  }
+  /** Všetky výskyty záznamu, od naposledy upraveného. */
+  async #kopie(id: Id): Promise<readonly { readonly r: VRozpocte<Transakcia>; readonly stav: 'zivy' | 'zmazany' | 'presunuty'; readonly t: Transakcia }[]> {
+    const von = []
+    for (const rok of new Set([...this.#roky.keys(), ...this.#znameRoky()])) {
+      const r = this.#rok(rok)
+      const stav = await r.stavZaznamu(id)
+      if (stav !== undefined) von.push({ r, stav, t: (await r.jeden(id).pripravene())! })
+    }
+    return von.sort((a, b) => novsia(b.t, a.t))
   }
 
   async pridajTransakciu(nova: Novy<Transakcia>): Promise<Transakcia> {
@@ -309,12 +348,17 @@ export class RozpocetJadra implements OtvorenyRozpocet {
     overVelkost(zmena)
     await z.presunDo(kam, id, (m) => {
       for (const p of POPIS_TRANSAKCII.polia) if (zmena[p as keyof typeof zmena] !== undefined) nastavPole(m, p, zmena[p as keyof typeof zmena])
+      m.set('z_ineho_roka', true)
       m.set('upravene', this.k.teraz())
     })
   }
 
   async zmazTransakciu(id: Id): Promise<Vratitelne> {
-    return (await this.#najdi(id)).zmaz(id)
+    const r = await this.#najdi(id)
+    const v = await r.zmaz(id)
+    // Skrytá kópia z iného roka by sa po zmazaní ukázala namiesto nej.
+    if (r.jeden(id).hodnota()?.z_ineho_roka === true) for (const k of await this.#kopie(id)) if (k.stav === 'zivy') await k.r.zmaz(id)
+    return v
   }
   async obnovTransakciu(id: Id): Promise<void> {
     await (await this.#najdi(id, 'zmazany')).obnov(id)
@@ -371,45 +415,50 @@ export class RozpocetJadra implements OtvorenyRozpocet {
 
   // ───────── Presuny, spojenie účtov a záloha ─────────
 
-  async #menaTeraz(): Promise<Mena> {
-    return (await this.hlavicka.pripravene())!.mena
-  }
-
-  /** Čo sa pri kópii záznamu zmení: suma v inej mene si ju nesie so sebou a „platil som ja“ ostane mnou aj v inom účte. */
-  async #prevod(ciel: RozpocetJadra): Promise<{ readonly zaznam: (m: LoroMap) => void; readonly inaMena: boolean }> {
-    const [moja, jeho] = [await this.#menaTeraz(), await ciel.#menaTeraz()]
-    return {
-      inaMena: moja !== jeho,
-      zaznam: (m) => {
-        const je = mena(m.get('mena')) ?? moja
-        nastavPole(m, 'mena', je === jeho ? undefined : je)
-        if (m.get('platil') === this.k.ja) m.set('platil', ciel.k.ja)
-      },
+  /**
+   * Čo sa pri kópii záznamu zmení: suma si nesie svoju menu, keď cieľ má inú alebo sa to ešte nevie, a „platil som ja“ ostane
+   * mnou aj v inom účte.
+   */
+  #prevod(moja: Mena, jeho: Mena | undefined, ja: IdClena): (m: LoroMap) => void {
+    return (m) => {
+      const je = mena(m.get('mena')) ?? moja
+      nastavPole(m, 'mena', je === jeho ? undefined : je)
+      if (m.get('platil') === this.k.ja) m.set('platil', ja)
     }
   }
 
-  /** Prázdny rozpočet prevezme menu a začiatok mesiaca toho, ktorý doň prichádza. */
-  async #pripravCiel(ciel: RozpocetJadra): Promise<void> {
-    const h = (await this.hlavicka.pripravene())!
-    if (h.vytvorene !== 0 && (await ciel.hlavicka.pripravene())!.vytvorene === 0) await ciel.uprav({ mena: h.mena, zaciatok_mesiaca: h.zaciatok_mesiaca })
+  async #hlavickaTeraz(): Promise<Rozpocet> {
+    return (await this.hlavicka.pripravene())!
+  }
+  /** Prázdny rozpočet prevezme menu a začiatok mesiaca toho, z ktorého doň niečo ide. Vráti obe meny. */
+  async #pripravCiel(ciel: RozpocetJadra): Promise<readonly [Mena, Mena]> {
+    const h = await this.#hlavickaTeraz()
+    if ((await ciel.#hlavickaTeraz()).vytvorene === 0) await ciel.uprav({ mena: h.mena, zaciatok_mesiaca: h.zaciatok_mesiaca })
+    return [h.mena, (await ciel.#hlavickaTeraz()).mena]
   }
 
-  async kopirujDo(ciel: RozpocetJadra, presun = false): Promise<void> {
-    await this.#pripravCiel(ciel)
-    const { zaznam, inaMena } = await this.#prevod(ciel)
-    const kategoria = (m: LoroMap): void => {
-      if (inaMena) nastavPole(m, 'limit', undefined)
-    }
-    const roky = this.#znameRoky()
-    if (!presun) {
-      await this.kategorie.kopirujDo(ciel.kategorie, undefined, kategoria)
-      await this.pravidelne.kopirujDo(ciel.pravidelne, undefined, zaznam)
-      for (const r of roky) await this.#rok(r).kopirujDo(ciel.#rok(r), undefined, zaznam)
-      return
-    }
-    await this.kategorie.presunVsetkyDo(ciel.kategorie, kategoria, jeVstavana)
+  /**
+   * Spojenie účtov. O cieľovom rozpočte toto zariadenie ešte nič nevie, preto sa nesmie prepísať nič, čo si tam človek zvolil:
+   * mena ide do `prevzate` a limity sa neprenášajú.
+   */
+  async kopirujDo(ciel: RozpocetJadra): Promise<void> {
+    const h = await this.#hlavickaTeraz()
+    if (h.vytvorene === 0) return
+    await ciel.#zmenHlavicku('presun', (m) => m.set(PREVZATE, { mena: h.mena, zaciatok_mesiaca: h.zaciatok_mesiaca }))
+    const vlastne = (await this.kategorie.vsetky.pripravene()).filter((k) => !jeVstavana(k.id)).map((k) => k.id)
+    await this.kategorie.kopirujDo(ciel.kategorie, vlastne, (m) => nastavPole(m, 'limit', undefined))
+    const zaznam = this.#prevod(h.mena, undefined, ciel.k.ja)
+    await this.pravidelne.kopirujDo(ciel.pravidelne, undefined, zaznam)
+    for (const r of this.#znameRoky()) await this.#rok(r).kopirujDo(ciel.#rok(r), undefined, zaznam)
+  }
+
+  /** Všetko do iného rozpočtu; tu neostane nič, ani v koši. */
+  async presunDo(ciel: RozpocetJadra): Promise<void> {
+    const [moja, jeho] = await this.#pripravCiel(ciel)
+    const zaznam = this.#prevod(moja, jeho, ciel.k.ja)
+    await this.kategorie.presunVsetkyDo(ciel.kategorie, (m) => moja !== jeho && nastavPole(m, 'limit', undefined), jeVstavana)
     await this.pravidelne.presunVsetkyDo(ciel.pravidelne, zaznam)
-    for (const r of roky) await this.#rok(r).presunVsetkyDo(ciel.#rok(r), zaznam)
+    for (const r of this.#znameRoky()) await this.#rok(r).presunVsetkyDo(ciel.#rok(r), zaznam)
     for (const k of await this.kategorie.vsetky.pripravene()) if (k.limit !== undefined) await this.kategorie.uprav(k.id, { limit: null })
   }
 
@@ -420,21 +469,20 @@ export class RozpocetJadra implements OtvorenyRozpocet {
     overPisanie(ciel.k, ciel.okruh)
     const z = await this.#najdi(id)
     const t = (await z.jeden(id).pripravene())!
-    await this.#pripravCiel(ciel)
+    const meny = await this.#pripravCiel(ciel)
     // Vlastná kategória ide s ňou, inak by v druhom rozpočte bola medzi Ostatnými.
     if (t.kategoria !== undefined && !jeVstavana(t.kategoria) && !(await ciel.kategorie.maVDokumente(t.kategoria)) && (await this.kategorie.maVDokumente(t.kategoria)))
       await this.kategorie.kopirujDo(ciel.kategorie, [t.kategoria], (m) => nastavPole(m, 'limit', undefined))
-    await z.presunDo(ciel.#rok(rokZ(t.datum)), id, (await this.#prevod(ciel)).zaznam)
+    await z.presunDo(ciel.#rok(rokZ(t.datum)), id, this.#prevod(...meny, ciel.k.ja))
   }
 
   /** Všetko okrem koša; `undefined`, kým doň nikto nič nezapísal. */
   async doZalohy(): Promise<RozpocetZalohy | undefined> {
-    const h = (await this.hlavicka.pripravene())!
+    const h = await this.#hlavickaTeraz()
     if (h.vytvorene === 0) return undefined
-    const transakcie: Transakcia[] = []
-    for (const r of this.#znameRoky()) transakcie.push(...(await this.#rok(r).vsetky.pripravene()).filter(jeCitatelna))
     return {
-      mena: h.mena, zaciatok_mesiaca: h.zaciatok_mesiaca, transakcie,
+      mena: h.mena, zaciatok_mesiaca: h.zaciatok_mesiaca,
+      transakcie: await this.transakcie(`${PRVY_ROK}-01-01`, `${POSLEDNY_ROK}-12-31`).pripravene(),
       kategorie: (await this.kategorie.vsetky.pripravene()).filter((k) => !jeVstavana(k.id) || k.limit !== undefined),
       pravidelne: await this.pravidelne.vsetky.pripravene(),
     }
@@ -443,8 +491,8 @@ export class RozpocetJadra implements OtvorenyRozpocet {
   /** Dovoz zo zálohy; čo tu už je, sa nemení. `skus` ráta pridané a zapisuje chyby. */
   async dovez(z: Surovy, skus: (co: string, f: () => Promise<boolean>) => Promise<void>): Promise<void> {
     const zMeny = mena(z['mena']) ?? 'EUR'
-    if ((await this.hlavicka.pripravene())!.vytvorene === 0) await skus('rozpočet', async () => (await this.uprav({ mena: zMeny, zaciatok_mesiaca: cislo(z['zaciatok_mesiaca'], 1) }), true))
-    const moja = await this.#menaTeraz()
+    if ((await this.#hlavickaTeraz()).vytvorene === 0) await skus('rozpočet', async () => (await this.uprav({ mena: zMeny, zaciatok_mesiaca: cislo(z['zaciatok_mesiaca'], 1) }), true))
+    const moja = (await this.#hlavickaTeraz()).mena
     const sMenou = (x: Surovy): Surovy => {
       const je = mena(x['mena']) ?? zMeny
       return { ...x, mena: je === moja ? undefined : je }
@@ -470,12 +518,24 @@ async function dovezZaznam<T extends Zaznam>(k: VRozpocte<T>, z: Surovy): Promis
   return true
 }
 
-/** Dvaja mohli naraz opraviť dátum toho istého výdavku do rôznych rokov; keď sú vidieť oba, platí neskoršia oprava. */
-function kazduRaz(roky: readonly (readonly Transakcia[])[]): readonly Transakcia[] {
-  if (roky.length === 1) return roky[0]!
-  const v = new Map<Id, Transakcia>()
-  for (const t of roky.flat()) if ((v.get(t.id)?.upravene ?? -1) <= t.upravene) v.set(t.id, t)
-  return [...v.values()]
+interface Platne {
+  readonly zive: readonly Transakcia[]
+  readonly kos: readonly Transakcia[]
+}
+const novsia = (a: Transakcia, b: Transakcia): number => a.upravene - b.upravene || (a.datum < b.datum ? -1 : 1)
+/**
+ * Dvaja mohli naraz opraviť dátum toho istého výdavku do rôznych rokov alebo tam a späť. Každý sa ukáže raz: živý pred zmazaným,
+ * zmazaný pred presunutým a z rovnakých posledná oprava. Na všetkých zariadeniach je to ten istý.
+ */
+function jednaKopia(zive: readonly (readonly Transakcia[])[], kos: readonly (readonly Transakcia[])[], presunute: readonly (readonly Transakcia[])[]): Platne {
+  const najnovsie = (kopie: readonly (readonly Transakcia[])[]): Map<Id, Transakcia> => {
+    const v = new Map<Id, Transakcia>()
+    for (const t of kopie.flat()) if (!v.has(t.id) || novsia(v.get(t.id)!, t) < 0) v.set(t.id, t)
+    return v
+  }
+  const [z, k, p] = [najnovsie(zive), najnovsie(kos), najnovsie(presunute)]
+  const stratene = [...p.values()].filter((t) => !z.has(t.id) && !k.has(t.id)).map(({ zmazane: _, ...t }) => t)
+  return { zive: [...z.values(), ...stratene], kos: [...k.values()].filter((t) => !z.has(t.id)) }
 }
 
 export class RozpoctyJadra implements Rozpocty {
@@ -541,7 +601,7 @@ export class RozpoctyJadra implements Rozpocty {
     if (kam === undefined) throw new Chyba('bez_prava')
     overPisanie(this.k, z.okruh)
     overPisanie(kam.k, kam.okruh)
-    if (kam !== z) await z.kopirujDo(kam, true)
+    if (kam !== z) await z.presunDo(kam)
     return kam.id
   }
 
