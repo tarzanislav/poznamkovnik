@@ -17,7 +17,7 @@ Píšte len vymyslené poznámky. Keď niečo nevyjde, odfoťte obrazovku (nie s
 | 9 | Ťuknite na **Ísť nakupovať** a nechajte telefón minútu ležať. | Od iOS 18.4 obrazovka nezhasne. Na staršom zhasne, to je chyba iPhonu, nie aplikácie. | |
 | 10 | Zapnite režim Lietadlo, aplikáciu vyhoďte zo zoznamu spustených a otvorte ju znova. Pridajte poznámku a režim vypnite. | Aplikácia sa otvorí aj bez internetu. Poznámka je do minúty aj na počítači. | |
 | 11 | **Nastavenia** → **Stiahnuť všetky poznámky**. | Okno iPhonu, v ktorom sa dá zvoliť „Uložiť do Súborov“. Ak sa neotvorí, dole je „Súbor je pripravený“ s tlačidlom **Uložiť**. | |
-| 12 | **Nastavenia** → **Vrátiť poznámky zo súboru** a vyberte ten istý súbor. | „Pridaných 0 vecí“, nič nie je dvakrát. | |
+| 12 | **Nastavenia** → **Vrátiť poznámky zo súboru** a vyberte ten istý súbor. | „Všetko z tohto súboru tu už je“, nič nie je dvakrát. | |
 | 13 | **Nastavenia** → **Záchranný kód** → **Vytlačiť**. | Okno tlače s jedným listom. Ak sa nestane nič, zapíšte si to; kód sa dá uložiť aj cez **Uložiť do súboru**. | |
 | 14 | V **Nastaveniach** skúste noc a vzhľad Abstrakcia, potom telefón otočte naležato. | Text je všade čitateľný, aj hodiny hore. Naležato výrez nič nezakrýva. | |
 | 15 | Nechajte aplikáciu cez noc na pozadí, nezatvárajte ju. Ráno ju otvorte a hneď niečo zapíšte. | Zápis sa uloží. Aplikácia sa pri otvorení môže raz sama načítať. | |

@@ -235,7 +235,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 ## 8. Mazanie a kôš (Z12, B11)
 
 - **Záznam v kolekcii:** `zmazane = čas`; 30 dní v koši, dá sa obnoviť.
-- **Položka zoznamu:** odstráni sa hneď; `vrat()` ju do 5 minút vráti (`VRATIT_DO_MS`), potom hodí `neskoro`. Aplikácia ponúka „Späť“ 30 s a dlhšie len vtedy, keď je na ozname prst alebo fokus.
+- **Položka zoznamu:** odstráni sa hneď; `vrat()` ju do 5 minút vráti (`VRATIT_DO_MS`), potom hodí `neskoro`. Aplikácia ponúka „Vrátiť“ 30 s a dlhšie len vtedy, keď je na ozname prst alebo fokus.
 - **Celý dokument** (poznámka, zoznam, recept, rozpočet): `hlavicka.zmazane = čas` **a zároveň** jadro pošle **náhrobok** – obálku druhu 3 (0002 §3). Obnovenie z koša zruší `zmazane` a pošle obálku druhu 4.
 - Náhrobok ide bežným radom zmien, má poradie a **server ho nikdy nemaže**. Dostane ho preto aj zariadenie, ktoré bolo offline ľubovoľne dlho, a keďže je zašifrovaný kľúčom okruhu, je dôkazom, že zmazanie chcel člen, nie server (0003 §1).
 - **Trvalé zmazanie** robí server 30 dní po tom, čo náhrobok **prijal** (hodiny servera): vyprázdni obsah všetkých obálok dokumentu v danom okruhu okrem náhrobkov a zmaže jeho prílohy. Náhrobok je potom trvalý.

@@ -23,6 +23,7 @@ Beží v prehliadači, na iPhone ako aplikácia na ploche a na Androide aj ako A
 | `server/` | Cloudflare Worker; obsah nevidí |
 | `src-tauri/` | obal pre Android |
 | `obsah/` | stránka s návodmi a zásadami súkromia |
+| `docs/slovnik.md` | ako sa čo volá v piatich jazykoch |
 | `docs/rozhodnutia/`, `docs/kontroly/`, `docs/prevadzka/` | prečo je čo tak, čo našli kontroly, ako sa to vydáva |
 
 ## Vyskúšať v počítači

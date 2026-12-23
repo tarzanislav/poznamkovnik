@@ -224,9 +224,9 @@ describe('tá istá vec pridaná dvoma ľuďmi bez internetu', () => {
 describe('čerstvosť zoznamu', () => {
   const teraz = new Date(2026, 11, 23, 15, 0).getTime()
   const ostatnyRaz = new Date(2026, 11, 23, 14, 32).getTime()
-  it('aktuálny je len overený stav; bez signálu povie, z kedy je', () => {
+  it('aktuálny je len overený stav; bez internetu povie, z kedy je', () => {
     expect(popisCerstvosti({ aktualne: true, caka: [] }, 'z', 'synchronizovane', teraz, sk)).toEqual({ aktualne: true, ikona: 'odoslane', text: 'Aktuálne' })
-    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'offline', teraz, sk).text).toBe('Bez signálu, stav z 14:32')
+    expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'offline', teraz, sk).text).toBe('Bez internetu, stav z 14:32')
     expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'pozastavene', teraz, sk).text).toBe('Stav z 14:32')
     expect(popisCerstvosti({ aktualne: false, caka: [] }, 'z', 'offline', teraz, sk).text).toBe(sk.sync.nestiahnute)
     expect(popisCerstvosti({ aktualne: false, k: ostatnyRaz, caka: [] }, 'z', 'synchronizuje', teraz, sk).text).toBe(sk.sync.overuje)

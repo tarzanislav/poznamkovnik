@@ -465,7 +465,7 @@
     gap: 6px;
     width: 100%;
   }
-  /* Kto fotku na tomto zariadení nemá, tomu veta „len v tomto zariadení“ klame; svoju vetu má namiesto fotky. */
+  /* Kto fotku na tomto zariadení nemá, číta to na jej mieste; druhá veta o tom istom by len mýlila. */
   .fotky:not(:has(:global(.fotka))) > .len-tu {
     display: none;
   }

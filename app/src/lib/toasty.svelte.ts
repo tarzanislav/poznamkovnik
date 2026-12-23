@@ -119,7 +119,7 @@ export function zavriOznamO(vec: string): void {
   for (const [id, co] of [...oCom]) if (co === vec) zavriToast(id)
 }
 
-/** Oznam s tlačidlom Späť. `vec` je Id zmazanej veci, ak sa dá vrátiť aj inak. */
+/** Oznam s tlačidlom Vrátiť. `vec` je Id zmazanej veci, ak sa dá vrátiť aj inak. */
 export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane', vec?: string): void {
   let pouzite = false
   const vrat = () => {
@@ -134,7 +134,7 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
   if (vec) oCom.set(id, vec)
 }
 
-/** Svieti „Späť“; obnovenie stránky na novú verziu by ho človeku vzalo. */
+/** Svieti „Vrátiť“; obnovenie stránky na novú verziu by ho človeku vzalo. */
 export const daSaVratit = (): boolean => najneskor.size > 0
 
 export function vratPosledne(): boolean {

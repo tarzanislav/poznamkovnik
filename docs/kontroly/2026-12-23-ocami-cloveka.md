@@ -41,7 +41,7 @@ Písmená a číslice sa nerátajú, ťuknutie do poľa áno.
 | Vziať ukázanie späť | 2 | 1 | – |
 | Tablet v kuchyni po spoločný nákup: tablet, mama | 9 a 5 | 8 a 5 | nezaváha; po pripojení sa otvorí nákup |
 | Nájsť poznámku spred mesiaca | 2 | 2 | nezaváha, hľadá aj bez dĺžňov v texte |
-| Zmazať a vrátiť | 3 a 1 | 3 a 1 | nad „je v koši · Späť“ svietilo staršie „je uložená · Otvoriť“ |
+| Zmazať a vrátiť | 3 a 1 | 3 a 1 | nad „je v koši · Vrátiť“ svietilo staršie „je uložená · Otvoriť“ |
 | Vrátiť z koša | 3 | 3 | po vrátení oznam ďalej tvrdil, že poznámka je v koši |
 | Odložiť záchranný kód | 2 | 2 | nezaváha |
 | Obnova kódom na novom telefóne | 4 | 4 | 32 znakov v jednom reťazci bez počítadla, tlačidlo sivé bez vysvetlenia |
@@ -59,13 +59,13 @@ Zoradené podľa toho, koho a ako často zabolia.
 | každý s Androidom, pri zozname v poznámke | text od druhého riadka sa stratil | uloží sa; Enter založí riadok, mazanie na začiatku zruší štvorček |
 | každý, denne | krížik, ťuknutie vedľa a Späť rýchly zápis potichu schovali; ďalší zápis sa k nemu pripojil | z textu je poznámka a oznam to povie; prázdne okno nič nezaloží, dvojité ťuknutie neurobí dve |
 | každý pozvaný člen, raz | nenašiel na úvode vetu, ktorú mu povedala mama | tlačidlo „Pridávam sa k rodine“ je na úvode, nový člen skončí pri spoločnom nákupe |
-| kto rodinu zakladá | nemal ako poslať aplikáciu | „Ešte nemá Poznámkovník? Poslať odkaz“ vedľa QR kódu |
-| dvaja v obchode | „Späť“ dole vracalo poslednú vec hocikoho, teda aj tú, ktorú práve vzal druhý | vracia len moju |
+| kto rodinu zakladá | nemal ako poslať aplikáciu | „Ešte nemá Poznámkovník? Poslať adresu“ vedľa QR kódu |
+| dvaja v obchode | tlačidlo dole vracalo poslednú vec hocikoho, teda aj tú, ktorú práve vzal druhý | vracia len moju |
 | kto je v obchode | nevedel, že mu doma niečo pripísali | „Pribudlo: Banány“ a krátke zavibrovanie |
 | kto je v obchode | po ukončení aplikácie telefónom začínal odznova | hodinu sa vracia rovno do obchodu; „Hotovo“ to zruší |
 | rodina, týždenne | návrhy nepoznali nákupy ostatných | učia sa z toho, čo sa kúpilo na zoznamoch, ktoré človek otvoril; ostáva to v zariadení |
 | rodina | pri vlastnej poznámke nebolo napísané, kto ju vidí; zošit „Rodina“ zvádza k tomu, že rodina | pod názvom stále stojí „Len ja“ alebo „Vidí rodina“; ťuknutím sa to zmení, jedným ťuknutím vráti |
-| rodina, pri fotke | kto fotku nemá, čítal naraz „len v zariadení, kde vznikla“ aj „len v tomto zariadení“ | len pravdivá veta |
+| rodina, pri fotke | kto fotku nemá, čítal naraz „len v zariadení, kde vznikla“ aj „len v tomto zariadení“ | jedna veta na mieste fotky |
 | kto má viac zoznamov | po odskočení k poznámkam sa otvoril hlavný | dve hodiny sa otvára posledný |
 | všetci | dva oznamy naraz si protirečili | nový nahradí starší, ktorý už len informuje; ten s návratom ostáva |
 | kto stratil telefón | kód sa ťažko odpisoval | delí sa po štyroch znakoch a píše „9 z 32“ |
@@ -80,8 +80,8 @@ Zoradené podľa toho, koho a ako často zabolia.
 ## Neopravené a neoverené
 
 - Klávesnice skutočných telefónov. Enter a mazanie sa skúšali v Chrome, ktorý sa ohlásil ako Android a ako iPhone. **Pred vydaním treba na oboch napísať zoznam s piatimi riadkami, zatvoriť a otvoriť poznámku.**
-- Zavibrovanie, okno zdieľania s odkazom a ukončenie aplikácie skutočným telefónom.
-- Kým mama posiela odkaz z iného okna, môže kód na pripojenie prestať platiť; aplikácia ponúkne nový.
+- Zavibrovanie, okno zdieľania s adresou a ukončenie aplikácie skutočným telefónom.
+- Kým mama posiela adresu z iného okna, môže kód na pripojenie prestať platiť; aplikácia ponúkne nový.
 - „Pridať fotku“ je len v ponuke pod tromi bodkami, na lište s nástrojmi už nie je miesto.
 - Pri otvorenej klávesnici na malom telefóne zakryje oznam „Pridané 3 veci“ na deväť sekúnd väčšinu zoznamu.
 - `CONTRIBUTING.md`, na ktorý sa odkazuje zadanie, v repozitári nie je.

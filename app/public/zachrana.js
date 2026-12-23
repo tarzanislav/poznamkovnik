@@ -5,11 +5,11 @@
   // S pomocným skriptom sú súbory v zariadení; prvé otvorenie na pomalom pripojení môže trvať dlhšie.
   const CAKAJ = navigator.serviceWorker?.controller ? 20_000 : 60_000
   const TEXTY = {
-    sk: ['Poznámkovník sa nespustil', 'Poznámky ostali uložené v zariadení, nič sa nezmazalo.', 'Skúsiť znova', 'Použiť predošlú verziu', 'Skontrolovať novú verziu', 'Novšia verzia zatiaľ nie je. Skús to neskôr.', 'Neodinštaluj aplikáciu a nemaž jej údaje, inak stratíš poznámky, ktoré sú len tu.'],
-    cs: ['Poznámkovník se nespustil', 'Poznámky zůstaly uložené v zařízení, nic se nesmazalo.', 'Zkusit znovu', 'Použít předchozí verzi', 'Zkontrolovat novou verzi', 'Novější verze zatím není. Zkus to později.', 'Neodinstaluj aplikaci a nemaž její data, jinak ztratíš poznámky, které jsou jen tady.'],
-    en: ['Poznámkovník did not start', 'Your notes are still saved on this device, nothing was deleted.', 'Try again', 'Use the previous version', 'Check for a new version', 'There is no newer version yet. Try again later.', 'Do not uninstall the app or clear its data, or you would lose notes that are only here.'],
-    de: ['Poznámkovník ist nicht gestartet', 'Deine Notizen sind weiter auf dem Gerät gespeichert, nichts wurde gelöscht.', 'Noch einmal versuchen', 'Vorherige Version verwenden', 'Nach neuer Version suchen', 'Es gibt noch keine neuere Version. Versuch es später noch einmal.', 'Deinstalliere die App nicht und lösche ihre Daten nicht, sonst gehen Notizen verloren, die nur hier sind.'],
-    ru: ['Poznámkovník не запустился', 'Заметки по-прежнему сохранены на устройстве, ничего не удалено.', 'Попробовать ещё раз', 'Использовать предыдущую версию', 'Проверить новую версию', 'Новой версии пока нет. Попробуй позже.', 'Не удаляй приложение и его данные, иначе пропадут заметки, которые есть только здесь.'],
+    sk: ['Poznámkovník sa nespustil', 'Poznámky ostali uložené v zariadení, nič sa nezmazalo.', 'Skúsiť znova', 'Použiť predošlú verziu', 'Skontrolovať novú verziu', 'Novšiu verziu sa nepodarilo nájsť. Skús to neskôr.', 'Neodinštaluj aplikáciu a nemaž jej údaje, inak stratíš poznámky, ktoré sú len tu.'],
+    cs: ['Poznámkovník se nespustil', 'Poznámky zůstaly uložené v zařízení, nic se nesmazalo.', 'Zkusit znovu', 'Použít předchozí verzi', 'Zkontrolovat novou verzi', 'Novější verzi se nepodařilo najít. Zkus to později.', 'Neodinstaluj aplikaci a nemaž její data, jinak ztratíš poznámky, které jsou jen tady.'],
+    en: ['Poznámkovník didn’t start', 'Your notes are still saved on this device, nothing was deleted.', 'Try again', 'Use the previous version', 'Check for a new version', 'No newer version was found. Try again later.', 'Don’t uninstall the app or clear its data, or you’ll lose the notes that are only here.'],
+    de: ['Poznámkovník ist nicht gestartet', 'Deine Notizen sind weiterhin auf dem Gerät gespeichert, nichts wurde gelöscht.', 'Noch einmal versuchen', 'Vorherige Version verwenden', 'Nach neuer Version suchen', 'Es wurde keine neuere Version gefunden. Versuch es später noch einmal.', 'Deinstalliere die App nicht und lösche ihre Daten nicht, sonst gehen Notizen verloren, die nur hier sind.'],
+    ru: ['Poznámkovník не запустился', 'Заметки по-прежнему сохранены на устройстве, ничего не удалено.', 'Попробовать ещё раз', 'Использовать предыдущую версию', 'Проверить новую версию', 'Найти новую версию не удалось. Попробуй позже.', 'Не удаляй приложение и его данные, иначе пропадут заметки, которые есть только здесь.'],
   }
   let bezi = false
   let okno
@@ -76,12 +76,11 @@
   }
 
   function texty() {
-    const jazyky = [document.documentElement.lang, ...(navigator.languages ?? [])]
-    // „sk“ je v stránke predvolené, preto má prednosť jazyk zariadenia, kým si človek jazyk nevybral.
+    // Kým si človek jazyk nevybral, rozhoduje jazyk zariadenia; neznámy znamená angličtinu, rovnako ako v aplikácii.
     let zvoleny
     try { zvoleny = JSON.parse(localStorage.getItem('poznamkovnik-vzhlad') || '{}').jazyk } catch {}
-    const kod = [zvoleny, ...jazyky.slice(1), jazyky[0]].map((j) => String(j ?? '').slice(0, 2)).find((j) => TEXTY[j])
-    return TEXTY[kod ?? 'sk']
+    const kod = [zvoleny, ...(navigator.languages ?? [])].map((j) => String(j ?? '').slice(0, 2)).find((j) => TEXTY[j])
+    return TEXTY[kod ?? 'en']
   }
 
   async function ukaz() {

@@ -225,7 +225,7 @@
     ]
   })
 
-  // V obchode nech telefón nezhasína a oznam s druhým tlačidlom Späť nech neprekáža.
+  // V obchode nech telefón nezhasína a oznam s druhým tlačidlom Vrátiť nech neprekáža.
   $effect(() => {
     if (!vObchode) return
     untrack(() => oznamy.vsetky.filter((t) => !t.trvaly).forEach((t) => zavriToast(t.id)))
