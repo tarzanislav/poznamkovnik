@@ -2361,7 +2361,9 @@ def skuska_x(s: Skuska) -> None:
     okno.get_by_role("button", name="Zajtra", exact=True).click()
     okno.get_by_role("button", name="Uložiť").click()
     cakaj(lambda: "Kúpiť známky" in z.ulohy().get("Zajtra", []), "známky zajtra", 5)
-    s.over(z.s.get_by_label("Nová pripomienka").locator("visible=true").input_value() == "", "bez dňa sa okno opýta kedy; potom je pole prázdne")
+    # Pole sa vyčistí až po trvalom uložení, zoznam vec ukáže o chvíľu skôr.
+    cakaj(lambda: z.s.get_by_label("Nová pripomienka").locator("visible=true").input_value() == "", "prázdne pole po uložení", 5)
+    s.ok("bez dňa sa okno opýta kedy; potom je pole prázdne")
     z.pripomen("každý deň 9:00 lieky")
     cakaj(lambda: z.uloha("Lieky").count() == 1, "opakovaná pripomienka", 5)
     pred = z.uloha("Lieky").inner_text()
