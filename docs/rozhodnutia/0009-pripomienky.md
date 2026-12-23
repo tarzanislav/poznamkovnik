@@ -1,6 +1,6 @@
 # 0009 – Pripomienky a Strážca termínov
 
-- Stav: návrh koordinátora 23. 12. 2026. Vlastník o 12:08 schválil všetky ďalšie moduly po poradí; tento je prvý. Pred programovaním upozornení (časť B) ho prejde nezávislá kontrola.
+- Stav: návrh koordinátora 23. 12. 2026. Vlastník o 12:08 schválil všetky ďalšie moduly po poradí; tento je prvý. Časť B prešla nezávislou kontrolou 23. 12. a je podľa nej prepracovaná.
 - Dáta a rozhranie sú hotové od začiatku: 0001 §5 (M7), `rozhranie.ts` (`Pripomienka`, `Termin`, `PridelitelnaKolekcia`). Tu je len to, čo v nich nie je: ako sa upozornenie dostane k človeku a ako modul vojde do aplikácie.
 
 ## Zásada
@@ -18,24 +18,55 @@
 
 ## B. Ako sa upozornenie doručí
 
+Prepracované 23. 12. 2026 podľa nezávislej kontroly (docs/kontroly/2026-12-23-start-a-upozornenia.md); v zátvorke je číslo nálezu, ktorý bod zatvára.
+
 | Kde | Ako | Bez internetu | Zavretá aplikácia |
 | --- | --- | --- | --- |
 | otvorená aplikácia | sama, nenápadným pruhom hore; nikdy neprekryje rozpísaný text | áno | – |
-| Android (APK) | `AlarmManager` v zariadení, naplánované dopredu, obnovené po reštarte telefónu | áno | áno |
-| web a iPhone (z plochy) | Web Push cez náš server | nie | áno |
-| bez povolenia | po otvorení „Zmeškané“ a ponuka pridať do kalendára telefónu (`.ics`) | – | nie |
+| web a iPhone (z plochy) | Web Push cez náš server | nie | áno, len čo server potvrdí |
+| Android (APK) | budík priamo v telefóne, naplánovaný dopredu | áno | áno, čo telefón už pozná |
+| spoločný tablet, bez povolenia | pruh, po otvorení „Zmeškané“, ponuka do kalendára (`.ics`) | – | nie |
 
-**Web Push bez prezradenia obsahu.** Norma (RFC 8291) šifruje správu kľúčom prehliadača, ktorý ju prijme. Ten kľúč pozná naše zariadenie, takže správu **vopred zašifruje samo** a serveru dá len hotový balík a čas. Server ho v tom čase odovzdá prehliadačovej službe (Google, Apple, Mozilla, Microsoft) a obsah nevidí ani jeden z nich. Dozvie sa: ktoré zariadenie, kedy a ktorá služba.
+### B1. Web Push bez prezradenia obsahu
 
-- `budiky { odber, zoznam: [{ kedy, balik }] }`: zariadenie posiela **celý** zoznam najbližších výskytov naraz (najviac 20 a na 14 dní), nie po jednom. Uloží sa ako **jeden riadok** na zariadenie. Posiela sa len pri zmene plánu a najviac raz za 60 s, pokojnou triedou z 0006.
-- Doručuje budík objektu zariadenia; naraz jeden budík, nastavený na najbližší čas. Keď sa pripomienka vybaví inde, iné zariadenie po synchronizácii pošle nový zoznam; kým je zavreté, upozornenie ešte príde.
-- Adresa odberu smie viesť len na známe služby (pevný zoznam mien), inak by server volal cudzie adresy.
-- Podpisový kľúč pre služby (VAPID) si server vyrobí sám pri prvom použití a nechá si ho. Vlastník nič nevkladá.
-- Neplatný odber (404, 410) sa zmaže. Po 30 dňoch bez pripojenia zariadenia sa zmaže zoznam aj odber.
-- Denný strop: 40 upozornení na zariadenie, aby sa rozpočet servera nedal minúť.
-- Zásady súkromia dostanú vetu: „kedy má ktoré zariadenie dostať upozornenie; čo v ňom je, nevidí“.
+1. **Balík vyrobí a zašifruje zariadenie samo** (RFC 8291 cez WebCrypto), dopredu, pre každý výskyt zvlášť, s vlastnou soľou a jednorazovým kľúčom. Čistý text je vždy doplnený na 1 024 B, balík má vždy 1 126 B; inú dĺžku server odmietne (U4). Obsah je v tvare deklaratívneho Web Push (`"web_push": 8030`), takže ho iPhone ukáže, aj keď pomocný skript zlyhá.
+2. **Server nemá žiadny kľúč** (U7). Každé zariadenie má vlastný kľúč VAPID a ku každému balíku priloží vopred podpísaný lístok (`exp` = čas + 12 h, kontakt = adresa stránky). Strata ani sťahovanie servera odbery nezruší.
+3. **Server dostane len adresu odberu, čas, balík a lístok.** Kľúč `p256dh` a tajomstvo `auth` nikdy (U5): bez nich server ani cudzí človek upozornenie nevyrobí.
+4. **Balík vie vyrobiť ktorékoľvek moje zariadenie** (U3). Odber, jeho tajomstvo a kľúč VAPID sú v šifrovanom dokumente účtu pri zázname zariadenia (`odber`: adresa, kľúče, jazyk, „neukazovať text“, od kedy). Pripomienka napísaná na počítači tak zazvoní na zavretom telefóne a vybavená prestane. Keď zo svojho účtu odpojím zariadenie, ostatné si pri najbližšom otvorení odber vymenia, lebo to odpojené ich tajomstvá pozná.
+5. **Úloha od iného člena** na zavretom telefóne zazvoní, až keď ho jeho majiteľ otvorí. Zdieľať odbery v rodine by to vyriešilo, ale každý by mohol zvoniť každému. Neurobí sa to bez rozhodnutia vlastníka; aplikácia to pri „Komu“ povie jednou vetou.
 
-**Vedomé obmedzenia:** kto má zavretú aplikáciu, o novej úlohe od iného člena sa dozvie až po otvorení. iPhone doručuje len aplikácii pridanej na plochu a musí to povoliť človek ťuknutím. Na Androide môžu výrobcovia upozornenia zdržať; aplikácia ponúkne krátky návod.
+**Kedy a čo sa posiela.** `budiky { zariadenie, adresa, ostavaju: [id…], nove: [{ id, kedy, balik, listok }…] }`, server potvrdí `budiky_mam { zariadenie, adresa_odtlacok, id… }`; to isté pošle po prihlásení. `id` je 8 bajtov HMAC z obsahu výskytu kľúčom účtu, serveru nič nehovorí. Zariadenie pošle len rozdiel, zvyčajne jeden balík (1,4 kB). Kto zmenu urobil, pošle hneď (trieda „hneď“ a pri odchode do pozadia, U1); ostatné porovnajú `id` až po synchronizácii a po 20 s, takže dve otvorené zariadenia nerobia to isté. Rovnako sa zistí vymenený alebo zrušený odber (U9).
+
+**Čo aplikácia povie.** „Príde aj so zavretou aplikáciou“ sa pri pripomienke ukáže až po potvrdení servera, dovtedy „Nechaj aplikáciu chvíľu otvorenú“ (U1).
+
+**Dosah.** Najviac 40 balíkov na zariadenie a 30 dní dopredu. Keď je toho viac, posledný je „Otvor Poznámkovník, aby pripomienky chodili ďalej“ (U2). Zoznam doplní ktorékoľvek moje zariadenie pri otvorení. Lieky trikrát denne vystačia 13 dní bez jediného otvorenia na všetkých zariadeniach.
+
+**Pomocný skript** ukáže každý prijatý balík, vždy viditeľne; opakovaný pod tou istou značkou a bez zvuku, starší než hodina ako zmeškaný. `TTL` 12 h, `Urgency: high`, `Topic` sa nepoužíva.
+
+### B2. Server
+
+- **Žiadny nový objekt ani väzba.** Budíky sú v súkromnom priestore účtu, kam sa zapisuje len po prihlásení: jeden riadok na zariadenie. Zápisy sa tak samy rátajú do dennej hranice priestoru aj do `RIADKY_MAX` (U6). Budík objektu sa delí s tým, ktorý priestor už má.
+- **Stropy stráži server** (U6): 5 zariadení s budíkmi na účet, 40 balíkov, 30 dní, presné dĺžky, 60 zápisov budíkov za deň na účet a 20 doručení za deň na zariadenie. Nad strop odpovie kódom a aplikácia pri pripomienke povie pravdu.
+- **Adresa odberu** (U11): rozobrať, žiadať `https` bez mena, hesla a portu, hostiteľ presne alebo s príponou z pevného zoznamu (Google, Mozilla, Apple, Microsoft). Volá sa rozobratá adresa, presmerovania sa nenasledujú, odpoveď služby sa klientovi nepošle.
+- **Obsluha budíka** (U12) nikdy nevyhodí chybu, ďalší budík nastaví skôr, než volá službu, a pri každom prihlásení sa skontroluje. Chyba siete alebo 5xx: ešte dva pokusy po 1 a 5 minútach. 404, 410: odber a zoznam sa zmažú a zariadenie to dostane v `budiky_mam`.
+- Po odpojení zariadenia a po zmazaní účtu zmiznú hneď; po 60 dňoch bez pripojenia ktoréhokoľvek zariadenia účtu tiež.
+- **Rozpočet:** bežný deň 300 účtov (3 budíky, 2 zmeny) je asi 3 000 riadkov z 80 000. Zmeria sa skúškou E16 skôr, než sa to zapne.
+
+### B3. Android
+
+- Plán (čas, text alebo len „Máš pripomienku“) sa uloží v telefóne zašifrovaný ako úschova; zvoní bez internetu aj bez spusteného WebView (U8). Prijímače na reštart, aktualizáciu aplikácie a zmenu času.
+- `USE_EXACT_ALARM` (mimo Google Play sa udelí samo) a `setExactAndAllowWhileIdle`; keď presný budík nejde, nepresný a veta „môže meškať“. Povolenie na upozornenia (`POST_NOTIFICATIONS`) sa pýta pri prvej pripomienke, odmietnutie sa rešpektuje a povie sa, čo to znamená.
+- V rovnakom čase jeden budík. „Zmeškané“ po zapnutí telefónu.
+- Niektorí výrobcovia budíky úsporou rušia, preto aplikácia píše „nemusí prísť“ a ukáže krátky návod pre daný telefón.
+- **Čo ešte nevie:** pripomienku zapísanú na inom zariadení oznámi, až keď sa na ňom aplikácia otvorí. Ďalší krok (B4, po skúsenosti s B1): telefón si štyrikrát denne sám vyzdvihne balíky, ktoré preňho pripravilo iné moje zariadenie, tou istou správou `budiky` bez adresy. Aplikácia to dovtedy pri pripomienke povie.
+
+### B5. Čo sa kto dozvie (do zásad súkromia, U10)
+
+Server: „kedy v najbližších 30 dňoch má ktoré zariadenie dostať upozornenie, koľko ich je a adresu, na ktorú ho poslať. Čo v ňom je, nevidí.“ Google, Apple, Mozilla alebo Microsoft, podľa prehliadača: že z Poznámkovníka prišlo upozornenie a kedy. Obsah nevidia.
+
+### B6. Skôr než sa to zapne
+
+Vlastná doména musí byť rozhodnutá skôr, než upozornenia dostane rodina: odber patrí adrese stránky a po jej zmene zanikne. Na skúšobnom serveri treba overiť: prijatie vopred podpísaného lístka štyrmi službami, opakované upozornenie na iPhone, budík objektu pri vyčerpanom dennom limite, Android po reštarte aspoň na dvoch značkách telefónov.
 
 ## C. Ako modul vojde do aplikácie
 
@@ -52,8 +83,9 @@
 | --- | --- | --- |
 | 1. jadro: kolekcie, opakovanie, sviatky, plán upozornení, Strážca, `.ics`, náhrada pre obrazovky | PRIPOMIENKY-JADRO (Extra) | prvé |
 | 2. obrazovky, lišta s Viac, zápis jedným riadkom, upozornenia v otvorenej aplikácii | PRIPOMIENKY-OBRAZOVKY (High) | súbežne nad náhradou |
-| 3. doručovanie: Web Push, Android | UPOZORNENIA (Extra) | po kontrole časti B |
-| 4. nezávislá kontrola B a spotreby servera | žiadosť o Fable | pred krokom 3 |
+| 3a. B1 a B2: web, iPhone, server | UPOZORNENIA-WEB (Extra) | keď je krok 1 a 2 v `dalsia` |
+| 3b. B3: Android | UPOZORNENIA-ANDROID (Extra) | súbežne s 3a, stačí im spoločný `jadro.upozornenia` |
+| 4. nezávislá kontrola návrhu B | Fable | hotová 23. 12.; hotový kód prejde kontrolou znova |
 
 Vývoj ide na vetve **`dalsia`**, nie na `vyvoj`. Prvá verzia sa tak vydá presne taká, aká bola skontrolovaná; `dalsia` si z nej opravy berie priebežne. Že staršia aplikácia v rodine nové záznamy prenesie a nespadne na nich, stráži test S38.
 
@@ -78,6 +110,6 @@ Spresnenia, ktoré v časti A neboli. Kód je v `packages/jadro/src/pripomienky`
 
 **Sviatky** jadro zatiaľ neráta: 0001 ich pri M7 nemá, žiadna obrazovka z časti C ich nepotrebuje a slovenské dni voľna sa menia zákonom takmer každý rok. Keď ich niektorá obrazovka bude potrebovať, pridajú sa ako čistá funkcia; na uložených dátach sa nič nezmení.
 
-**Pre časť B:** doručovanie berie `jadro.upozornenia.plan` a po ukázaní volá `zaznelo(kluce)`, po ťuknutí `odozva(kluce)`. `kluc` je zároveň Id systémového upozornenia. Súhrn „Zmeškané“ má čas „teraz“ a doručovať dopredu sa nedá, vzniká až po otvorení aplikácie. Do 20 miest zoznamu pre server sa najčastejšie zmestí niekoľko dní, nie celých 14.
+**Pre časť B:** doručovanie berie `jadro.upozornenia.plan` a po ukázaní volá `zaznelo(kluce)`, po ťuknutí `odozva(kluce)`. `kluc` je zároveň Id systémového upozornenia. Súhrn „Zmeškané“ má čas „teraz“ a doručovať dopredu sa nedá, vzniká až po otvorení aplikácie. Plán ráta 14 dní; pre B1 treba 30 dní a počítať ho aj pre iné moje zariadenie, teda s prázdnym `zaznelo` pre budúce výskyty.
 
 Povinné testy: S22, R15, R16, R22 (0001), K8 pre pripomienky, S7 so vzorkou 0.1.0. Nové: 40 pravidiel opakovania na tri roky, prechod času, tiché hodiny, zmeškané, stupňovanie každej kategórie, odtlačok toho, čo o budíkoch vidí server.
