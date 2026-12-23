@@ -194,7 +194,7 @@ export const cs: Texty = {
       'zosit-ja': 'Já',
     },
     kos: 'Koš',
-    kosText: 'Smazané poznámky tu zůstanou 30 dní.',
+    kosText: 'Smazané poznámky a nákupní seznamy tu zůstanou 30 dní.',
     kosPrazdny: 'Koš je prázdný',
     zmazane: (dni) => `${tvar(dni, 'Zbývá', 'Zbývají', 'Zbývá')} ${sPoctom(dni, 'den', 'dny', 'dní')}`,
     obnovena: 'Poznámka je zpátky',
@@ -298,6 +298,8 @@ export const cs: Texty = {
     podlaAbecedy: 'Podle abecedy',
     zmazatZoznam: 'Smazat seznam',
     zoznamZmazany: 'Seznam je v koši',
+    zoznamObnoveny: 'Seznam je zpátky',
+    zoznam: 'Nákupní seznam',
     poslat: 'Poslat seznam dál',
     kategorie: {
       ovocie: 'Ovoce a zelenina',

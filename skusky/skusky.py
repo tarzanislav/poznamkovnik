@@ -1573,9 +1573,15 @@ def skuska_l(s: Skuska) -> None:
     mama.menu("Zmazať")
     cakaj(lambda: not any("S fotkou" in p for p in mama.poznamky()), "poznámka v koši")
     mama.menu("Kôš")
-    mama.tl("Obnoviť").first.click()
+    mama.tl("Obnoviť: S fotkou").click()
     mama.spat()
     mama.ma_poznamku("S fotkou")
+    # Oznam po zmazaní hovorí „Zoznam je v koši“; musí tam naozaj byť a dať sa vrátiť.
+    mama.chod("nakupy")
+    mama.menu("Kôš")
+    mama.tl("Obnoviť: Lekáreň").click()
+    cakaj(lambda: "Lekáreň" in otec.s.locator(".zoznamy").inner_text(), "vrátený zoznam u otca")
+    s.ok("zmazaný nákupný zoznam sa dá vrátiť z koša")
     s.ok("štítok, zošit, kôš a obnovenie fungujú")
     s.bez_chyb()
 
@@ -1931,6 +1937,31 @@ def skuska_r(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/rodina/kod'")
         okno_a_spat(f"{j} záchranný kód")
     z.fot(str(s.priecinok / "r-posledna.png"))
+
+    # Oznam leží nad koncom zoznamu; posledný riadok sa musí dať vysunúť nad neho.
+    z.s.evaluate("location.hash = '#/nastavenia'")
+    z.s.get_by_role("radio", name="Slovenčina", exact=True).check(force=True)
+    volne = """() => {
+      const p = [...document.querySelectorAll('.posun')].find((x) => x.checkVisibility())
+      p.scrollTop = p.scrollHeight
+      const riadok = [...p.querySelectorAll('.vec, [data-poznamka]')].at(-1).getBoundingClientRect()
+      return Math.round(document.querySelector('.toast').getBoundingClientRect().top - riadok.bottom)
+    }"""
+    for pismo in (16, 32):
+        z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": pismo, "fixed": pismo - 3}})
+        z.chod("nakupy")
+        z.pridaj_vec(*(f"vec {pismo} {i}" for i in range(12)))
+        z.s.locator(".toast").first.wait_for()
+        cakaj(lambda: z.s.evaluate(volne) >= 0, f"nákup, písmo {pismo}: posledná vec nad oznamom", 5)
+        z.s.get_by_role("button", name="Vymazať kúpené").click()
+        z.s.get_by_text(re.compile("^Zmazan")).wait_for()
+        cakaj(lambda: z.s.evaluate(volne) >= 0, f"nákup, písmo {pismo}: posledná vec nad dvoma oznamami", 5)
+        z.odskrtni("Mlieko" if pismo == 16 else "Vec 16 0")
+        z.chod("poznamky")
+        for i in range(6):
+            z.rychly_zapis(f"Poznámka {pismo} {i}")
+        cakaj(lambda: z.s.evaluate(volne) >= 0, f"poznámky, písmo {pismo}: posledná poznámka nad oznamom", 5)
+    s.ok("oznam neprekáža: posledný riadok sa dá vysunúť nad neho aj pri dvoch oznamoch a veľkom písme")
     s.over(zle == [], "poznámky, nákup, rodina, nastavenia a okná: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
     s.bez_chyb()
 

@@ -49,6 +49,11 @@ describe('oznamy', () => {
     expect(oznamy.vsetky).toHaveLength(0)
     expect(daSaVratit()).toBe(false)
   })
+  it('pri pridaní, ktoré vidno na zozname, Späť dlho nezavadzia', () => {
+    oznamSoSpat('Pridané 2 veci', { vrat: async () => {} }, 'pridane')
+    vi.advanceTimersByTime(9_100)
+    expect(oznamy.vsetky).toHaveLength(0)
+  })
   it('Späť pod prstom čaká, ale zmizne skôr, než jadro krok zabudne', () => {
     oznamSoSpat('Zmazané', { vrat: async () => {} })
     podrzToast(oznamy.vsetky[0]!.id, 'fokus')

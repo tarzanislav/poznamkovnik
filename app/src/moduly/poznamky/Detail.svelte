@@ -378,7 +378,7 @@
   .papier {
     flex: 1;
     min-height: 0;
-    padding: 0 var(--vpravo) 0 var(--vlavo);
+    padding: 0 var(--vpravo) var(--pod-oznamom, 0px) var(--vlavo);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -493,7 +493,7 @@
       display: none;
     }
     .papier {
-      padding: 0;
+      padding: 0 0 var(--pod-oznamom, 0px);
     }
     .horna {
       padding: 6px 10px 6px calc(var(--okraj) + 2px);

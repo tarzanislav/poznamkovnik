@@ -198,7 +198,7 @@ export const ru: Texty = {
       'zosit-ja': 'Я',
     },
     kos: 'Корзина',
-    kosText: 'Удалённые заметки остаются здесь 30 дней.',
+    kosText: 'Удалённые заметки и списки покупок остаются здесь 30 дней.',
     kosPrazdny: 'Корзина пуста',
     zmazane: (dni) => `${tvarRu(dni, 'Остался', 'Осталось', 'Осталось')} ${poc(dni, 'день', 'дня', 'дней')}`,
     obnovena: 'Заметка снова на месте',
@@ -302,6 +302,8 @@ export const ru: Texty = {
     podlaAbecedy: 'По алфавиту',
     zmazatZoznam: 'Удалить список',
     zoznamZmazany: 'Список в корзине',
+    zoznamObnoveny: 'Список снова на месте',
+    zoznam: 'Список покупок',
     poslat: 'Поделиться списком',
     kategorie: {
       ovocie: 'Овощи и фрукты',

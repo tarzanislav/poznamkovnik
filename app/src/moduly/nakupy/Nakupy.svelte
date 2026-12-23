@@ -122,7 +122,7 @@
     const v = await skus(() => pridajNaZoznam(priestor!, vybrany!.id, nove))
     if (!v) return
     if (v.uzBoli[0] && v.pridane === 0) oznam(txt().nakupy.uzJe(v.uzBoli[0]))
-    else if (v.pridane > 1) oznamSoSpat(txt().nakupy.pridane(v.pridane), v)
+    else if (v.pridane > 1) oznamSoSpat(txt().nakupy.pridane(v.pridane), v, 'pridane')
   }
 
   async function vymazKupene() {
@@ -171,6 +171,7 @@
       { text: t.poradie, ikona: 'obchod', akcia: () => (okno = { druh: 'poradie' }) },
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
       { text: txt().spolocne.premenovat, ikona: 'pero', akcia: () => (okno = { druh: 'premenuj' }) },
+      { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') },
       ...(vybrany.id === priestor.zoznamy.predvoleny.hodnota() ? [] : [{ text: t.zmazatZoznam, ikona: 'kos' as const, nebezpecne: true, akcia: () => void zmazZoznam() }]),
     ]
   })
@@ -322,7 +323,7 @@
     --kraj: 16px;
     flex: 1;
     min-height: 0;
-    padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) var(--m-5) calc(var(--kraj) + var(--vlavo));
+    padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) max(var(--m-5), var(--pod-oznamom, 0px)) calc(var(--kraj) + var(--vlavo));
     overflow-y: auto;
   }
   header {
@@ -473,7 +474,7 @@
       margin-bottom: var(--m-5);
     }
     .posun {
-      padding: 18px 28px var(--m-6) 8px;
+      padding: 18px 28px max(var(--m-6), var(--pod-oznamom, 0px)) 8px;
     }
     .posun > :global(*) {
       max-width: 720px;

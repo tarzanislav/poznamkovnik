@@ -24,8 +24,11 @@ const drzane = new Map<number, { readonly kym: Set<Drzi>; readonly ostava: numbe
 const najneskor = new Map<number, number>()
 
 export type Drzi = 'ukazovatel' | 'fokus'
-/** Ako dlho svieti „Späť“, keď si ho človek nevšíma. */
-export const SPAT_MS = 30_000
+/**
+ * Ako dlho svieti „Späť“, keď si ho človek nevšíma. Po zmazaní dlho: vec ani zoznam už inak naspäť nedostane.
+ * Pridané veci vidno na zozname a dajú sa zmazať, tam by dlhý oznam len zavadzal.
+ */
+export const SPAT_MS = { zmazane: 30_000, pridane: 9_000 } as const
 /** O toľko skôr než jadro, aby sa ťuknutie v poslednej chvíli ešte stihlo. */
 const REZERVA = 5_000
 
@@ -100,7 +103,7 @@ export function oznamChybu(text = txt().spolocne.nepodariloSa): void {
 }
 
 /** Oznam s tlačidlom Späť. */
-export function oznamSoSpat(text: string, vratitelne: Vratitelne): void {
+export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane'): void {
   let pouzite = false
   const vrat = () => {
     if (pouzite) return
@@ -108,7 +111,7 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne): void {
     zavriToast(id)
     vratitelne.vrat().catch((chyba: { kod?: string }) => oznamChybu(chyba?.kod === 'neskoro' ? txt().spolocne.neskoroVratit : undefined))
   }
-  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ms: SPAT_MS })
+  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ms: SPAT_MS[co] })
   najneskor.set(id, Date.now() + VRATIT_DO_MS - REZERVA)
   posledne = { id, vrat }
 }

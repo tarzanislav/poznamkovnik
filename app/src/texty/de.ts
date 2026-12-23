@@ -196,7 +196,7 @@ export const de: Texty = {
       'zosit-ja': 'Ich',
     },
     kos: 'Papierkorb',
-    kosText: 'Gelöschte Notizen bleiben hier 30 Tage.',
+    kosText: 'Gelöschte Notizen und Einkaufslisten bleiben hier 30 Tage.',
     kosPrazdny: 'Der Papierkorb ist leer',
     zmazane: (dni) => `Noch ${poc(dni, 'Tag', 'Tage')}`,
     obnovena: 'Die Notiz ist wieder da',
@@ -300,6 +300,8 @@ export const de: Texty = {
     podlaAbecedy: 'Von A bis Z',
     zmazatZoznam: 'Liste löschen',
     zoznamZmazany: 'Die Liste ist im Papierkorb',
+    zoznamObnoveny: 'Die Liste ist wieder da',
+    zoznam: 'Einkaufsliste',
     poslat: 'Liste teilen',
     kategorie: {
       ovocie: 'Obst und Gemüse',
