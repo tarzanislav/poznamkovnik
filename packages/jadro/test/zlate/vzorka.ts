@@ -98,10 +98,12 @@ export async function vyrobVzorku(server: SkusobnyServer, verzia: string): Promi
   await zosynchronizovane(mama, notebook, stratene, otec, dieta, teta, kuchyna)
 
   // Zmeny v rodine: odobratý člen (nový kľúč okruhu), zablokované zariadenie a nový záchranný kód.
+  const epocha = async (): Promise<number> => (await server.sql<{ e: number }>(rodinny(mama).kontext.id, 'SELECT max(epocha) e FROM kluce WHERE okruh = 0'))[0]!.e
+  const povodna = await epocha()
   await pockaj(mama.jadro.rodina.odober(teta.jadro.toto.ucet.idClena))
   await pockaj(mama.jadro.ucet.zablokujZariadenie(stratene.jadro.toto.kluce.id))
   await zosynchronizovane(mama, notebook, otec, dieta, kuchyna)
-  await kym(async () => (await server.sql<{ e: number }>(rodinny(mama).kontext.id, 'SELECT max(epocha) e FROM kluce WHERE okruh = 0'))[0]!.e > 1, 'nový kľúč rodiny')
+  await kym(async () => (await epocha()) > povodna, 'nový kľúč rodiny')
   const kod = await pockaj(mama.jadro.ucet.novyZachrannyKod())
   await pockaj(rodinny(otec).poznamky.vytvor({ nazov: 'Po výmene kľúča', text: 'od otca' }))
   await pockaj(rodinny(kuchyna).zoznamy.pridajPolozky(rodinny(kuchyna).zoznamy.predvoleny.hodnota(), [{ nazov: 'soľ' }]))

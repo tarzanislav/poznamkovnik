@@ -41,6 +41,7 @@ describe('nasadenie', () => {
     expect(rozhodni({ ...zaklad, vetva: 'refs/heads/vyvoj' }).co).toBe('nic')
     expect(rozhodni({ ...zaklad, novaVerzia: '0.1.0' }).co).toBe('nic')
     expect(rozhodni({ ...zaklad, udalost: 'schedule' }).co).toBe('nic')
+    expect(rozhodni({ ...zaklad, maVzorku: false })).toMatchObject({ co: 'nic', dovod: expect.stringContaining('nova-vzorka') })
     expect(rozhodni({ ...zaklad, adresy: { web: 'https://x.podadresa.invalid' } }).co).toBe('nic')
     const rucne = { ...zaklad, udalost: 'workflow_dispatch', novaVerzia: '0.1.0' }
     expect(rozhodni({ ...rucne, ziadane: 'vydanie' }).co).toBe('vydanie')

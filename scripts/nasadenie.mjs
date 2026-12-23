@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { VZORKY } from './kontrola-vzoriek.mjs'
 
 const cislaVerzie = (v) => {
   const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(v ?? '')
@@ -36,7 +37,7 @@ export function chybaProstredia(prostredie, vetvy) {
 }
 
 /** @returns {{ co: 'nic' | 'skuska' | 'vydanie', dovod: string }} */
-export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adresy, chyba }) {
+export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adresy, chyba, maVzorku = true }) {
   const nic = (dovod) => ({ co: 'nic', dovod })
   if (vetva !== 'refs/heads/main') return nic('Nasadzuje sa len z vetvy main.')
   if (udalost === 'push') {
@@ -48,6 +49,8 @@ export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adr
   if (Object.values(adresy).some((a) => String(a).startsWith('https://') && String(a).endsWith('.invalid'))) {
     return nic('Adresy služby ešte nie sú určené (adresy.json). Najprv treba podadresu účtu Cloudflare.')
   }
+  // Bez vzorky by ďalšia verzia nevedela overiť, že dáta tejto otvorí (docs/testy-jadra.md, S7).
+  if (!maVzorku) return nic(`Chýba vzorka dát verzie ${novaVerzia}. Vyrobí ju node scripts/nova-vzorka.mjs.`)
   return { co: 'vydanie', dovod: `Verzia ${novaVerzia}.` }
 }
 
@@ -99,7 +102,7 @@ async function spustiRozhodnutie(env) {
   const { stara, nova, pred } = verzieZmeny()
   const vysledok = rozhodni({
     udalost: env.GITHUB_EVENT_NAME, vetva: env.GITHUB_REF, ziadane: env.ZIADANE, staraVerzia: stara, novaVerzia: nova,
-    adresy: JSON.parse(readFileSync('adresy.json', 'utf8')), chyba,
+    adresy: JSON.parse(readFileSync('adresy.json', 'utf8')), chyba, maVzorku: existsSync(`${VZORKY}${nova}/zaklad.json`),
   })
   appendFileSync(env.GITHUB_OUTPUT, `co=${vysledok.co}\nstranka=${existsSync('obsah/stranka/index.html') ? 'ano' : 'nie'}\n`)
   console.log(vysledok.co === 'nic' ? `::notice::${vysledok.dovod}` : vysledok.dovod)

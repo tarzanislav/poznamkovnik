@@ -47,8 +47,8 @@ export async function pohlad(j: JadroImpl): Promise<Pohlad> {
       rodina: rodina === undefined ? null : await pohladPriestoru(j, rodina),
       clenovia: podlaId(await pockaj(j.rodina.clenovia.pripravene())),
       profil: await pockaj(j.ucet.profil.pripravene()),
-      // `naposledyVidene` hovorí server pri spojení, v zariadení sa neukladá.
-      zariadenia: podlaId((await pockaj(j.ucet.zariadenia.pripravene())).map(({ naposledyVidene: _, ...z }) => z)),
+      // Posledné spojenie a zablokovanie hovorí server pri každom spojení, v zariadení sa neukladajú.
+      zariadenia: podlaId((await pockaj(j.ucet.zariadenia.pripravene())).map(({ naposledyVidene: _v, zablokovane: _z, ...x }) => x)),
       nastavenia: await pockaj(j.nastavenia.ucet.pripravene()),
       zariadenie: await pockaj(j.nastavenia.zariadenie('skuska', 'nič').pripravene()),
       kodOdlozeny: await pockaj(j.ucet.kodJeOdlozeny.pripravene()),

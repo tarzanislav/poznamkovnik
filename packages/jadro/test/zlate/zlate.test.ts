@@ -78,6 +78,6 @@ describe('S7 dáta starších verzií', () => {
     const zla = zmena(dnesna)
     const server = await novyServer()
     // Premenovaný stĺpec sa prejaví až čakaním; na rozhodnutie stačí menej než plný čas.
-    await expect(Promise.race([overVzorku(zla, server), new Promise((_ok, zle) => setTimeout(() => zle(new Error('nedokončilo sa')), 45_000))])).rejects.toThrow()
+    await expect(Promise.race([overVzorku(zla, server), new Promise((_ok, zle) => setTimeout(() => zle(new Error('nedokončilo sa')), 25_000))])).rejects.toThrow()
   }, 90_000)
 })

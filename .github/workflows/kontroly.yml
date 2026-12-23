@@ -64,6 +64,13 @@ jobs:
           echo '::warning::POZOR: mení sa samotná kontrola alebo pravidlá. Prečítajte zmeny v .github a scripts.'
           node obsah/scripts/kontrola-pravidiel.mjs obsah
 
+      - name: Vzorky vydaných verzií sa nemenia
+        run: |
+          skript="$RUNNER_TEMP/kontroly/kontrola-vzoriek.mjs"
+          # Kým ju základná vetva nemá, použije sa skript z tejto zmeny.
+          [ -f "$skript" ] || skript=obsah/scripts/kontrola-vzoriek.mjs
+          node "$skript" obsah zaklad
+
       - name: Zmeny, ktoré treba pozorne prečítať
         run: |
           cd obsah

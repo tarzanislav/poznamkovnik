@@ -320,7 +320,8 @@ over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.baj
 over((await s.vyhodnot('location.origin')) === 'https://tauri.localhost' && (await s.vyhodnot(`indexedDB.databases().then((d) => d.some((x) => x.name === 'skuska-obalu'))`)), 'dáta prežili aktualizáciu')
 s.zavri()
 
-// Potvrdenie sa skúša viackrát: raz z 14 behov kedysi ostala stará verzia.
+// Potvrdenie sa skúša viackrát. Raz z 14 behov kedysi ostala stará verzia: skúška vtedy čítala popis predošlého okna
+// a ťukla skôr, než sa nové ukázalo. Po oprave prešlo 12 z 12, hoci sa popis dvakrát nevytvoril.
 const OPAKOVANI = Number(process.env.OPAKOVANI ?? 3)
 let uspesnych = 0
 for (let i = 0; i < OPAKOVANI; i++) {
@@ -341,7 +342,12 @@ over(!zaznam.includes(TAJNE.slice(0, 20)) && !zaznam.includes('Tajne-udaje'), 't
 const pady = zaznam.split(/(?=^.*FATAL EXCEPTION)/m).slice(1).map((p) => p.split('\n').slice(0, 14).join('\n'))
 const cudzie = pady.filter((p) => !p.includes(`Process: ${ID}`))
 if (cudzie.length) console.log(`            pád inej aplikácie: ${cudzie.map((p) => p.match(/Process: (\S+)/)?.[1] ?? p).join(', ')}`)
-const nase = pady.filter((p) => p.includes(`Process: ${ID}`))
+// Keď sa aplikácia spustí presne vo chvíli, keď systém vymieňa jej balík, spadne samotný Android skôr, než sa dostane
+// k nášmu kódu, a spustí ju znova (videné raz z 12 aktualizácií). Skúšky vyššie potvrdili, že potom beží.
+const priVymene = (p) => /handleBindApplication/.test(p) && /Resources\.getConfiguration\(\)' on a null object/.test(p) && !/at app\.poznamkovnik\./.test(p)
+const nase = pady.filter((p) => p.includes(`Process: ${ID}`) && !priVymene(p))
+const vymen = pady.filter(priVymene).length
+if (vymen) console.log(`            systém spadol pri spustení počas výmeny balíka: ${vymen}-krát`)
 over(nase.length === 0 && !/Fatal signal .*kovnik\.skuska\)|>>> app\.poznamkovnik\.skuska <<</.test(zaznam), `bez pádu ${nase.join('\n')}`)
 
 console.log(chyby ? `\n${chyby} chýb` : '\nVšetko prešlo')
