@@ -53,6 +53,33 @@ describe('prihlásenie a založenie', () => {
     expect((await s.cakaj('nove_zariadenie')).zariadenie).toBe(druhe.id)
   })
 
+  it('E14 server hlási počet prítomných: moje a ostatných členov, bez zápisu a bez čísla zariadenia dvakrát', async () => {
+    const posledny = async (s: Spojenie) => {
+      await spracovane(s)
+      const m = s.prijate.filter((x) => x.typ === 'pritomni').at(-1)
+      return m?.typ === 'pritomni' ? [m.moje, m.ini] : undefined
+    }
+    const { D, r, sh, sd, sc } = await novaRodina()
+    expect(await posledny(sh)).toEqual([0, 2])
+    const druhe = D.zariadenie()
+    const { s: d2 } = await prihlas(url, druhe, r.id)
+    expect(await posledny(sd)).toEqual([1, 2])
+    expect(await posledny(sc)).toEqual([0, 3])
+    // Staré mŕtve spojenie toho istého zariadenia sa neráta druhý raz.
+    const { s: znova } = await prihlas(url, druhe, r.id)
+    expect(await posledny(sh)).toEqual([0, 3])
+    expect(await posledny(znova)).toEqual([1, 2])
+    const { zapisane } = await server.stav()
+    await d2.zavri()
+    expect(await posledny(sh)).toEqual([0, 3])
+    await znova.zavri()
+    await sc.zavri()
+    for (let i = 0; i < 100 && (await posledny(sh))?.join() !== '0,1'; i++) await chvilu(20)
+    expect(await posledny(sh)).toEqual([0, 1])
+    // Hlásenie nič nezapisuje; odchod môže uložiť len počítadlo čítania.
+    expect((await server.stav()).zapisane - zapisane).toBeLessThanOrEqual(3)
+  })
+
   it('V1 ahoj nečlena, cudzí podpis výzvy a výzva z iného spojenia sa odmietnu bez dát', async () => {
     const { z, p } = await novyUcet()
     const cudzi = new Ucet().zariadenie()
@@ -122,7 +149,7 @@ describe('prihlásenie a založenie', () => {
     // Útočník bol prihlásený skôr; v priestore obete už nedostane nič.
     await s.posliObalky(0, z.obalka(obet.sukromny))
     expect(await su.zatvorene).toBe(ZATVORENIE.zmenaClenstva)
-    expect(su.prijate).toEqual([])
+    expect(su.prijate).toEqual([{ typ: 'pritomni', moje: 0, ini: 0 }])
   })
 
   it('existujúci priestor sa druhý raz nezaloží', async () => {
@@ -969,7 +996,7 @@ describe('rodina', () => {
     expect((await sc.chyba()).kod).toBe('bez_prava')
     sc.posli({ typ: 'daj_kluce', okruh: 1 })
     expect((await sc.chyba()).kod).toBe('bez_prava')
-    expect(sc.prijate).toEqual([])
+    expect(sc.prijate.filter((m) => m.typ !== 'pritomni')).toEqual([])
     const { vitaj } = await prihlas(url, zc, r.id)
     expect(vitaj.okruhy.map((o) => o.okruh)).toEqual([0])
   })

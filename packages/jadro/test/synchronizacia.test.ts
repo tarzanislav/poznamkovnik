@@ -326,7 +326,8 @@ describe('synchronizácia', () => {
     let strat = true
     s.filter = (x) => (x.kto === 'B' && x.smer === 'od_servera' && typeof x.data !== 'string' && x.data[0] === 68 && strat ? ((strat = false), { data: [] }) : undefined)
     await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'x' }))
-    await posun(16_000)
+    a.jadro.synchronizacia.odosli()
+    await posun(10_000)
     expect(strat).toBe(false)
     expect(await poznamky(sukromny(b))).toEqual([])
     const spojeni = s.pocetSpojeni.get('B')!
@@ -344,6 +345,7 @@ describe('synchronizácia', () => {
     const mrtve = s.pocetSpojeni.get('B')!
     s.filter = (x) => (x.kto === 'B' && s.pocetSpojeni.get('B') === mrtve ? { data: [] } : undefined)
     await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'y' }))
+    a.jadro.synchronizacia.odosli()
     await posun(3000)
     b.jadro.synchronizacia.teraz()
     await posun(12_000)
@@ -1050,8 +1052,8 @@ describe('synchronizácia', () => {
     const rad = s.priestor(p.priestor).rady[0]
     const koniec = rad.splice(rad.findIndex((x) => x.dok === p.id && x.bajty.length === 40 && x.druh === 1))
     const vysledky: number[] = []
-    s.upravSpravu = (m) => {
-      if (m.typ === 'prijate' && m.vysledky.some((v) => 'kod' in v)) vysledky.push(m.vysledky.filter((v) => 'por' in v).length, m.vysledky.filter((v) => 'kod' in v && v.kod === 'zmazany').length)
+    s.upravSpravu = (m, _p, komu) => {
+      if (komu.kto === 'A' && m.typ === 'prijate' && m.vysledky.some((v) => 'kod' in v)) vysledky.push(m.vysledky.filter((v) => 'por' in v).length, m.vysledky.filter((v) => 'kod' in v && v.kod === 'zmazany').length)
       return m
     }
     // Reťaz stôp ostáva platná: chýbajúce riadky sa vrátia hneď po prvom prečítaní.
