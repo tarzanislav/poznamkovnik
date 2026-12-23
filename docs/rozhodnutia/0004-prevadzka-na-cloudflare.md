@@ -57,12 +57,14 @@ Pomocníci pracujú na GitHube pod účtom vlastníka, preto ich pravidlá vetie
 2. Zlúčenie, ktoré zvýšilo číslo verzie, spustí zostavu **bez tajomstiev**. Zostavu si úloha nasadenia len prevezme a overí jej kontrolné súčty.
 3. Úloha `nasad` čaká v prostredí `release`, kým vlastník neklikne „Approve and deploy“. Dovtedy sa nič nenasadí.
 4. `nasad` nespúšťa kód projektu a inštaluje jediný balík: nástroj Cloudflare podľa zámku (`packages/nasadenie`). Postupne nasadí `poznamkovnik-sync-skuska` a overí ho, potom `poznamkovnik-sync`, `poznamkovnik-app` a `poznamkovnik`. Server tak pozná nový protokol skôr než klient (0002 §7).
-5. Pri každom nasadení dostane vlastník jednu vetu, čo sa mení a či sa menil priečinok `.github`.
+5. Pri každom nasadení dostane vlastník súhrn, čo sa mení a či sa oproti poslednému schválenému nasadeniu zmenil spôsob kontroly, zostavenia alebo nasadenia (`docs/prevadzka/kontroly.md`). Čo sa zistiť nedá, hlási sa ako zmena.
 6. Neskôr, s Windows a Androidom: podpis inštalátora a APK, vydanie na GitHube zverejnené naraz aj s `verzia.json`.
 
 Nastavenie GitHubu robí vlastník:
 
 - Prostredie `release`: povinný schvaľovateľ je vlastník; „Prevent self-review“ vypnuté; obchádzanie správcom vypnuté; povolená len vetva `main`. Kľúč na nasadenie vloží vlastník sám do tajomstiev prostredia, nikdy nie do rozhovoru ani do repozitára.
+- Prostredie `release-android`: rovnaké podmienky, v ňom len podpisový kľúč Androidu. Jedno schválenie tak nikdy nesprístupní oba kľúče.
+- Zverejnené vydania sú nemenné (release immutability).
 - Vetva `main`: len cez žiadosť, povinná kontrola, zákaz prepisovania histórie a mazania, automatické zlúčenie vypnuté.
 - Secret scanning a Push protection zapnuté, akcie pripnuté na celý SHA, predvolený token úloh len na čítanie.
 

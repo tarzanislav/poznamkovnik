@@ -20,6 +20,7 @@ function chybyPo(zmeny, rezim = '100644') {
   })
 }
 const WF = '.github/workflows/kontroly.yml'
+const GRADLE = 'src-tauri/gen/android/gradle/verification-metadata.xml'
 
 describe('kontrola pravidiel repozitára', () => {
   it('súčasný repozitár je v poriadku', () => {
@@ -80,6 +81,10 @@ describe('kontrola pravidiel repozitára', () => {
     ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "", "kluc": "${'A'.repeat(86)}"`)],
     ['odkazy.json', (t) => t.replace(/"kluc": "[^"]*"/, '"kluc": "", "adresa": "https://zly.example"')],
     ['odkazy.json', () => ''],
+    [GRADLE, (t) => t.replace('<verify-metadata>true<', '<verify-metadata>false<')],
+    [GRADLE, (t) => t.replace('<verify-signatures>', '<trusted-artifacts><trust group="zly"/></trusted-artifacts><verify-signatures>')],
+    [GRADLE, (t) => t.replace(/ *<sha256 [^>]*>\n/, '')],
+    [GRADLE, (t) => t.replace(/<sha256 value="[0-9a-f]{64}"/, '<sha1 value="0"')],
     ['server/src/index.ts', (t) => `${t}\nconsole.log(1)`],
     ['server/src/index.ts', (t) => `import { x } from '../test/klient'\n${t}`],
   ])('odmietne zmenu %s (%#)', (cesta, zmena) => {
@@ -88,7 +93,7 @@ describe('kontrola pravidiel repozitára', () => {
 
   it('odkazy.json: skutočný kľúč autora prejde a súbor so SECURITY.md nesmie zmiznúť', () => {
     expect(chybyPo({ 'odkazy.json': (t) => t.replace(/"kluc": "[^"]*"/, `"kluc": "${'Ab-_'.repeat(21)}xQ"`) })).toEqual([])
-    for (const subor of ['odkazy.json', 'SECURITY.md']) expect(skontroluj(subory.filter((s) => s.cesta !== subor), citaj), subor).toEqual([`${subor}: súbor chýba`])
+    for (const subor of ['odkazy.json', 'SECURITY.md', GRADLE]) expect(skontroluj(subory.filter((s) => s.cesta !== subor), citaj), subor).toEqual([`${subor}: súbor chýba`])
   })
 
   it.each(Object.keys(WORKERY))('%s: neznámy kľúč, väzba, trieda ani adresa neprejdú', (cesta) => {
@@ -139,13 +144,15 @@ describe('kontrola pravidiel repozitára', () => {
   })
 })
 
-describe('jediná úloha s právom na zápis (vydanie pre Android)', () => {
+describe('jediné dve úlohy s kľúčom', () => {
+  const NASADENIE = '.github/workflows/nasadenie.yml'
   const VYDANIE = '.github/workflows/android-vydanie.yml'
   const uloha = (t) => t.slice(t.indexOf('\n  vydaj:\n'))
 
   it.each([
-    ['bez prostredia release', (t) => t.replace('    environment: release\n', '')],
-    ['iné prostredie', (t) => t.replace('environment: release', 'environment: volne')],
+    ['bez prostredia', (t) => t.replace('    environment: release-android\n', '')],
+    ['iné prostredie', (t) => t.replace('environment: release-android', 'environment: volne')],
+    ['prostredie webu', (t) => t.replace('environment: release-android', 'environment: release')],
     ['z inej vetvy', (t) => t.replace(" && github.ref == 'refs/heads/main'", '')],
     ['ďalšie právo', (t) => t.replace('      contents: write\n', '      contents: write\n      actions: write\n')],
     ['krok navyše', (t) => `${t}      - run: pnpm install\n`],
@@ -161,10 +168,37 @@ describe('jediná úloha s právom na zápis (vydanie pre Android)', () => {
     ['právo pre celý workflow', (t) => t.replace('permissions:\n  contents: read', 'permissions:\n  contents: write')],
     ['tá istá úloha dvakrát', (t) => t + uloha(t)],
     ['druhá úloha s iným menom', (t) => t + uloha(t).replace('  vydaj:', '  vydaj2:')],
-  ])('iná podoba neprejde: %s', (_, zmena) => {
+  ])('vydanie pre Android, iná podoba neprejde: %s', (_, zmena) => {
     const po = zmena(citaj(VYDANIE).toString())
     expect(po).not.toBe(citaj(VYDANIE).toString())
     expect(chybyPo({ [VYDANIE]: po })).not.toEqual([])
+  })
+
+  // Schválenie webu nesmie sprístupniť podpisový kľúč (druhá spoločná kontrola, U4). Predtým to prešlo bez chyby.
+  const WEB = '        name: 3. Webová aplikácia\n        env:\n'
+  it.each([
+    ['podpisový kľúč Androidu', (t) => t.replace(WEB, `${WEB}          A: \${{ secrets.ANDROID_KLUC_BASE64 }}\n          B: \${{ secrets.ANDROID_KLUC_HESLO }}\n`)],
+    ['všetky tajomstvá naraz', (t) => t.replace(WEB, `${WEB}          A: \${{ toJSON(secrets) }}\n`)],
+    ['tajomstvo cez hranaté zátvorky', (t) => t.replace(WEB, `${WEB}          A: \${{ secrets['ANDROID_KLUC_HESLO'] }}\n`)],
+    ['tajomstvo veľkým písmenom', (t) => t.replace(WEB, `${WEB}          A: \${{ SECRETS.ANDROID_KLUC_HESLO }}\n`)],
+    ['prostredie Androidu', (t) => t.replace('    environment: release\n', '    environment: release-android\n')],
+    ['bez prostredia', (t) => t.replace('    environment: release\n', '')],
+    ['právo na zápis', (t) => t.replace('    environment: release\n', '    environment: release\n    permissions:\n      contents: write\n')],
+  ])('nasadenie webu neprejde, ani keby sa zmenil aj jeho odtlačok: %s', (_, zmena) => {
+    const po = zmena(citaj(NASADENIE).toString())
+    expect(po).not.toBe(citaj(NASADENIE).toString())
+    const chyby = chybyPo({ [NASADENIE]: po })
+    expect(chyby.some((ch) => /smie čítať len CLOUDFLARE|musí mať práve prostredie release$|iné právo na zápis/.test(ch)), chyby.join('\n')).toBe(true)
+  })
+  it.each([
+    ['krok navyše', (t) => `${t}      - run: pnpm install\n`],
+    ['iný nástroj', (t) => t.replace('exec wrangler deploy --assets', 'exec iny deploy --assets')],
+    ['spoločná premenná, ktorá vie spustiť kód', (t) => t.replace('concurrency:\n', 'env:\n  BASH_ENV: x\n\nconcurrency:\n')],
+    ['tajomstvo v úlohe zostav', (t) => t.replace("CO: ${{ needs.rozhodni.outputs.co }}\n          STRANKA", "CO: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n          STRANKA")],
+  ])('nasadenie webu, iná podoba neprejde: %s', (_, zmena) => {
+    const po = zmena(citaj(NASADENIE).toString())
+    expect(po).not.toBe(citaj(NASADENIE).toString())
+    expect(chybyPo({ [NASADENIE]: po })).not.toEqual([])
   })
 
   it.each(['android.yml', 'kontroly.yml', 'nasadenie.yml'])('v súbore %s tá istá úloha neprejde', (meno) => {

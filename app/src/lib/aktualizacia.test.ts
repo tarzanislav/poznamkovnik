@@ -31,6 +31,8 @@ function priprava(navyse: { robi?: string; ineOkna?: string; uloz?: () => Promis
     ostalaStara: () => kroky.push('ostala'),
     zmraz: (ano) => kroky.push(ano ? 'zmraz' : 'pusti'),
     ponukni: () => kroky.push('ponuka'),
+    stahuje: () => kroky.push('stahuje'),
+    nepodarilaSa: () => kroky.push('nepodarila'),
   })
   /** Človek odišiel na `ms` a vrátil sa; v telefóne časovač na pozadí nebeží. */
   const odisiel = async (ms: number, spi = true) => {

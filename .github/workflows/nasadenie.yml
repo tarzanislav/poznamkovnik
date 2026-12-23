@@ -3,7 +3,8 @@ name: Nasadenie
 # Nasadzuje sa len z vetvy main a len po schválení vlastníkom v prostredí release (0004, Nasadenie).
 #  - rozhodni: bez tajomstiev; ak chýba prostredie, schvaľovateľ alebo adresy, všetko sa zrozumiteľne preskočí
 #  - zostav:   bez tajomstiev; typy, testy, zostava a jej kontrolné súčty
-#  - nasad:    čaká na schválenie; nespúšťa kód projektu, len nahrá overenú zostavu
+#  - nasad:    čaká na schválenie; nespúšťa kód projektu, len nahrá overenú zostavu a overí, čo server podáva
+# Presný text úlohy „nasad“ a mená tajomstiev, ktoré smie čítať, stráži scripts/kontrola-pravidiel.mjs.
 on:
   push:
     branches: [main]
@@ -65,6 +66,9 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - name: Pravidlá, typy a testy
+        env:
+          # Vzorka dát tejto verzie musí byť z kódu, ktorý sa práve vydáva (test S7).
+          VZORKA_PRESNE: ${{ needs.rozhodni.outputs.co == 'vydanie' && 'ano' || 'nie' }}
         run: |
           node scripts/kontrola-pravidiel.mjs .
           corepack enable
@@ -201,6 +205,9 @@ jobs:
         run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy --assets "$PWD/zostava/stranka" --no-autoconfig --config "$PWD/server/stranka/wrangler.jsonc"
       - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
         name: Overenie webu
+        env:
+          STRANKA: ${{ needs.rozhodni.outputs.stranka }}
         run: |
-          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 --output /dev/null "$(jq -r .web adresy.json)/"
+          node scripts/nasadenie.mjs over-web "$(jq -r .web adresy.json)" zostava/web
+          if [ "$STRANKA" = ano ]; then node scripts/nasadenie.mjs over-web "$(jq -r .stranka adresy.json)" zostava/stranka; fi
           echo "### Hotovo: $(jq -r .web adresy.json)" >> "$GITHUB_STEP_SUMMARY"

@@ -26,7 +26,7 @@
 | pôvod aplikácie vo WebView: `https://tauri.localhost` (Windows aj Android) | vyplýva z dvoch riadkov vyššie | Jediný pôvod okrem webovej aplikácie, ktorý server povolí. **Presný tvar overí prázdna aplikácia** (dokumentácia uvádza vzor `https://<schéma>.localhost`). |
 | `productName`: `Poznámkovník`; názov spustiteľného súboru `poznamkovnik` | `tauri.conf.json` (`productName`, `mainBinaryName`) | Podľa názvu vzniká priečinok inštalácie a odkaz v ponuke Štart; zmena by nechala starú inštaláciu vedľa novej. Či diakritika v priečinku inštalácie nerobí problém inštalátoru a aktualizácii, **overí prvá skúšobná inštalácia**; ak áno, `productName` bude `Poznamkovnik` a názov s diakritikou len v titulku okna. |
 | inštalácia Windows: pre jedného používateľa (`currentUser`) | `tauri.conf.json`, NSIS | prechod na inštaláciu pre všetkých by vytvoril druhú inštaláciu |
-| podpisový kľúč Androidu | prostredie `release`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android nedá aktualizovať |
+| podpisový kľúč Androidu | prostredie `release-android`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android nedá aktualizovať |
 | verejný kľúč aktualizácií Windows | `tauri.conf.json` (updater) | aplikácie s iným kľúčom aktualizáciu odmietnu |
 | Android: `allowBackup="false"` a pravidlá, ktoré vylúčia všetko zo zálohy aj z prenosu | manifest Androidu | zapnutie by skopírovalo kľúče do zálohy Google (0003 §8) |
 

@@ -48,7 +48,8 @@
 {#snippet toast(t: Toast)}
   <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>
     {#if t.druh === 'chyba'}<Ikona meno="pozor" velkost={22} />{/if}
-    <p>{t.text}</p>
+    <!-- Percentá len pre oči: čítačka by inak čítala každú zmenu. Text povie, čo sa deje. -->
+    <p>{t.text}{#if t.podiel !== undefined}&nbsp;<span class="podiel" aria-hidden="true">{Math.floor(t.podiel * 100)} %</span>{/if}</p>
     {#if t.akcia}
       <button
         class="akcia"
@@ -58,6 +59,7 @@
         }}>{t.akcia.text}</button
       >
     {/if}
+    {#if t.podiel !== undefined}<i class="ciara" aria-hidden="true" style:width="{t.podiel * 100}%"></i>{/if}
     <button class="zavri" aria-label={txt().spolocne.zavrietOznam} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
   </div>
 {/snippet}
@@ -96,6 +98,8 @@
     bottom: auto;
   }
   .toast {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     width: min(440px, 100%);
@@ -115,6 +119,17 @@
     font-weight: 500;
     line-height: 1.35;
     overflow-wrap: anywhere;
+  }
+  .podiel {
+    font-variant-numeric: tabular-nums;
+  }
+  .ciara {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: currentColor;
+    transition: width var(--pohyb) linear;
   }
   .toast button {
     display: grid;

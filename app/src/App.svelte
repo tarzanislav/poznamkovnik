@@ -14,7 +14,7 @@
   import { obnovPosuny, ulozMiesto, zahodMiesto } from './lib/miesto'
   import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, smiePonuknut, strazCinnost } from './lib/pokoj'
   import { ulozRozpisane } from './lib/rozpisane'
-  import { daSaVratit, oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { daSaVratit, nastavPodiel, oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { nacitajVopred } from './lib/vopred'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
@@ -62,6 +62,17 @@
 
   /** Ďalší pokus o načítanie obrazovky. */
   let pokus = $state(0)
+  /**
+   * Keď to nepomôže ani druhý raz, okno môže byť o dve verzie pozadu a jeho súbory už nie sú v zariadení ani na serveri
+   * (iné okno medzitým dvakrát prešlo na novšiu). Nové načítanie vezme dnešné.
+   */
+  async function skusObrazovku() {
+    if (pokus > 0 && (await ulozRozpisane())) {
+      ulozMiesto()
+      return location.reload()
+    }
+    pokus++
+  }
 
   let straz: StrazUloziska | undefined
   let odpojene = $state(false)
@@ -266,6 +277,12 @@
   $effect(() => strazCinnost(() => daSaVratit() && 'vratenie'))
 
   let ponuka: number | undefined
+  /** Koľko z novej verzie sa už stiahlo (0 až 1); `undefined` = nesťahuje sa. */
+  let stahovanie = $state<number>()
+  let oznamStahovania: number | undefined
+  let oznamUkladania: number | undefined
+  /** Prechod si vyžiadal človek, preto mu povieme aj to, čo sa práve deje. */
+  let rucne = false
   /** Stránka sa obnovuje na novú verziu: všetko je uložené v zariadení, otázka prehliadača „Opustiť stránku?“ by len mýlila. */
   let prechadza = false
   const aktualizacia = new Aktualizacia({
@@ -278,7 +295,21 @@
     dotyk: naposledyDotyk,
     ulozMiesto,
     zahodMiesto,
-    zmraz: (ano) => (document.getElementById('app')!.inert = prechadza = ano),
+    zmraz(ano) {
+      document.getElementById('app')!.inert = prechadza = ano
+      if (ano && rucne) oznamUkladania = oznam(txt().verzia.uklada, { trvaly: true })
+      else if (oznamUkladania !== undefined) zavriToast(oznamUkladania)
+    },
+    stahuje(podiel) {
+      stahovanie = podiel
+      if (podiel === undefined) {
+        if (oznamStahovania !== undefined) zavriToast(oznamStahovania)
+        oznamStahovania = undefined
+      } else if (oznamStahovania === undefined) {
+        oznamStahovania = oznam(txt().verzia.stahuje, { trvaly: true, podiel, akcia: { text: txt().spolocne.zrusit, spusti: () => aktualizacia.zrusStahovanie() } })
+      } else nastavPodiel(oznamStahovania, podiel)
+    },
+    nepodarilaSa: chybaVerzie,
     async uloz() {
       if (!(await ulozRozpisane())) return false
       // Jadro zapisuje priebežne; toto počká na posledný zápis a pošle, čo sa stihne. Bez internetu sa nečaká.
@@ -300,20 +331,42 @@
   })
   $effect(() => () => aktualizacia.zatvor())
 
-  /** Človek ťukol na „Použiť“. */
+  /** Človek ťukol na „Použiť“ alebo „Stiahnuť“. */
   async function aktualizuj() {
-    const t = txt().verzia
-    const cakanie = oznam(t.uklada, { trvaly: true })
+    if (ponuka !== undefined) zavriToast(ponuka)
+    rucne = true
     try {
       await aktualizacia.prejdi()
     } catch (chyba) {
-      const kod = (chyba as { kod?: string })?.kod
-      if (kod !== 'zrusene') oznam(kod === 'treba_povolenie' ? t.povolenie : t.nepodarilaSa, { druh: 'chyba', ms: 10_000 })
+      chybaVerzie(chyba)
     } finally {
-      zavriToast(cakanie)
+      rucne = false
     }
   }
-  setContext<Aktualizovanie>(AKTUALIZUJ, { pouzi: () => void aktualizuj(), najdi: najdiNovsiu })
+
+  /** Povie, prečo sa nová verzia nepoužila a čo s tým. Stará beží ďalej. */
+  function chybaVerzie(chyba: unknown) {
+    const t = txt().verzia
+    const znova = (text: string) => ({ text, spusti: () => void aktualizuj() })
+    switch ((chyba as { kod?: string })?.kod) {
+      case 'zrusene':
+        return
+      case 'io':
+        return void oznam(t.prerusene, { trvaly: true, akcia: znova(t.pokracovat) })
+      case 'treba_povolenie':
+        return void oznam(t.povolenie, { trvaly: true, akcia: znova(t.obnovit) })
+      case 'malo_miesta':
+        return void oznam(t.maloMiesta, { druh: 'chyba', trvaly: true, akcia: znova(txt().start.skusitZnova) })
+      default:
+        oznam(t.nepodarilaSa, { druh: 'chyba', ms: 10_000 })
+    }
+  }
+  setContext<Aktualizovanie>(AKTUALIZUJ, {
+    pouzi: () => void aktualizuj(),
+    najdi: najdiNovsiu,
+    stahovanie: () => stahovanie,
+    zrus: () => aktualizacia.zrusStahovanie(),
+  })
 
   // Záchranná stránka (public/zachrana.js) sa už neukáže; zoznam sa vráti tam, kde bol pred aktualizáciou.
   $effect(() => {
@@ -365,7 +418,7 @@
               {:then Obrazovka}
                 <Obrazovka {casti} />
               {:catch}
-                <div class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa}><button class="tl hlavne" onclick={() => pokus++}>{txt().start.skusitZnova}</button></Prazdne></div>
+                <div class="sam"><Prazdne nadpis={txt().spolocne.nepodariloSa}><button class="tl hlavne" onclick={skusObrazovku}>{txt().start.skusitZnova}</button></Prazdne></div>
               {/await}
             {/key}
             {#snippet failed(_chyba, znova)}

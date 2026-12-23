@@ -11,6 +11,8 @@ export interface Toast {
   readonly akcia?: { readonly text: string; readonly spusti: () => void }
   /** Ostane, kým ho človek nezavrie. */
   readonly trvaly: boolean
+  /** Koľko z dlhšej práce je hotové, 0 až 1. */
+  readonly podiel?: number
 }
 
 let poradie = 0
@@ -53,15 +55,19 @@ export function zavriToast(id: number): void {
 
 export function oznam(
   text: string,
-  volby: { druh?: Toast['druh']; akcia?: Toast['akcia']; trvaly?: boolean; ms?: number } = {},
+  volby: { druh?: Toast['druh']; akcia?: Toast['akcia']; trvaly?: boolean; ms?: number; podiel?: number } = {},
 ): number {
   const id = ++poradie
   // Naraz najviac dva, aby nezakryli to, s čím človek pracuje; trvalé ostávajú.
   const prebytok = toasty.filter((t) => !t.trvaly)
   if (prebytok.length >= 2 && prebytok[0]) zavriToast(prebytok[0].id)
-  toasty = [...toasty, { id, text, druh: volby.druh ?? 'info', akcia: volby.akcia, trvaly: volby.trvaly ?? false }]
+  toasty = [...toasty, { id, text, druh: volby.druh ?? 'info', akcia: volby.akcia, trvaly: volby.trvaly ?? false, podiel: volby.podiel }]
   if (!volby.trvaly) spusti(id, volby.ms ?? trvanie(text, volby.akcia !== undefined))
   return id
+}
+
+export function nastavPodiel(id: number, podiel: number): void {
+  toasty = toasty.map((t) => (t.id === id ? { ...t, podiel } : t))
 }
 
 /** Dlhší text sa číta dlhšie; pomalý čitateľ potrebuje asi 90 ms na znak. */

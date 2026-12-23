@@ -17,13 +17,12 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.content.pm.PackageInfoCompat
-import java.io.ByteArrayOutputStream
+import app.poznamkovnik.Stahovanie.Chyba
+import app.poznamkovnik.Stahovanie.Companion.hex
+import app.poznamkovnik.Stahovanie.Companion.odtlacok
 import java.io.File
-import java.io.IOException
+import java.io.FilterInputStream
 import java.io.InputStream
-import java.io.OutputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.MessageDigest
 import org.json.JSONException
 import org.json.JSONObject
@@ -34,8 +33,6 @@ import org.json.JSONObject
  * Inštaláciu vždy potvrdzuje človek v okne systému.
  */
 internal class Aktualizacia(private val aktivita: Activity) {
-  class Chyba(val kod: String) : Exception(kod)
-
   class Ponuka(val verzia: String, val cislo: Long, val velkost: Long, val sha256: String)
 
   private val balik = aktivita.packageName
@@ -48,16 +45,15 @@ internal class Aktualizacia(private val aktivita: Activity) {
    */
   private val skusobneVydanie: File? =
     if (BuildConfig.DEBUG) File(aktivita.filesDir, "skusobne-vydanie").takeIf { it.isDirectory } else null
+  private val stahovanie = skusobneVydanie?.let(::ZPriecinka)
+    ?: Stahovanie(VYDANIE) { it.protocol == "https" && HOSTITELIA.matches(it.host) }
 
   /** `null` = nič nové. Skúšobná zostava sa sama neaktualizuje. */
   fun zisti(): Ponuka? {
     if (balik != "app.poznamkovnik" && skusobneVydanie == null) return null
-    val text = otvor("verzia.json") { vstup ->
-      ByteArrayOutputStream().also { kopiruj(vstup, it, 64 * 1024) {} }.toString("UTF-8")
-    }
-    val ponuka = precitaj(text) ?: return null
+    val ponuka = precitaj(stahovanie.text("verzia.json")) ?: return null
     if (ponuka.cislo <= PackageInfoCompat.getLongVersionCode(spravca.getPackageInfo(balik, 0))) {
-      priecinok.deleteRecursively()
+      if (!stahovanie.bezi) priecinok.deleteRecursively()
       return null
     }
     return ponuka
@@ -79,34 +75,36 @@ internal class Aktualizacia(private val aktivita: Activity) {
 
   fun jeStiahnuta(ponuka: Ponuka): Boolean = subor(ponuka).let { it.isFile && it.length() == ponuka.velkost }
 
+  /** Koľko z novej verzie už v telefóne je, aj z prerušeného sťahovania. */
+  fun mame(ponuka: Ponuka): Long = if (jeStiahnuta(ponuka)) ponuka.velkost else minOf(ciastka(ponuka).length(), ponuka.velkost)
+
   /** Mobilné dáta alebo iné pripojenie, za ktoré sa môže platiť podľa objemu. Keď sa to nevie, tiež áno. */
   fun meranePripojenie(): Boolean =
     aktivita.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true
 
-  /** Stiahne a overí. Hotový súbor z minula použije znova. */
-  fun stiahni(ponuka: Ponuka, postup: (Long) -> Unit) {
+  /** Hodnota pre `stiahni`: čo sa zruší po nej, sa už nezačne. */
+  val zruseni: Int get() = stahovanie.zruseni
+
+  fun zrus() = stahovanie.zrus()
+
+  fun prerus() = stahovanie.prerus()
+
+  /** Stiahne a overí. Hotový súbor z minula použije znova, v prerušenom pokračuje. */
+  fun stiahni(ponuka: Ponuka, pred: Int, postup: (Long) -> Unit) {
     val ciel = subor(ponuka)
     if (ciel.isFile && odtlacok(ciel) == ponuka.sha256) return
-    priecinok.deleteRecursively()
-    if (!priecinok.mkdirs()) throw Chyba("malo_miesta")
-    val docasny = File(priecinok, "stahuje-sa")
+    val ciastka = ciastka(ponuka)
+    // Zvyšky iných verzií by len zaberali miesto.
+    priecinok.listFiles()?.forEach { if (it != ciastka) it.deleteRecursively() }
+    if (!priecinok.isDirectory && !priecinok.mkdirs()) throw Chyba("malo_miesta")
+    stahovanie.stiahni("Poznamkovnik-Android.apk", ciastka, ponuka.velkost, ponuka.sha256, pred, postup)
     try {
-      val sucet = MessageDigest.getInstance("SHA-256")
-      val prislo = otvor("Poznamkovnik-Android.apk") { vstup ->
-        docasny.outputStream().use { von ->
-          kopiruj(vstup, von, ponuka.velkost) { (bajty, pocet, spolu) ->
-            sucet.update(bajty, 0, pocet)
-            postup(spolu)
-          }.also { von.fd.sync() }
-        }
-      }
-      if (prislo != ponuka.velkost || sucet.digest().hex() != ponuka.sha256) throw Chyba("nesedi_sucet")
-      over(docasny, ponuka)
-      if (!docasny.renameTo(ciel)) throw Chyba("malo_miesta")
-    } catch (e: Exception) {
-      docasny.delete()
+      over(ciastka, ponuka)
+    } catch (e: Chyba) {
+      ciastka.delete()
       throw e
     }
+    if (!ciastka.renameTo(ciel)) throw Chyba("malo_miesta")
   }
 
   /** Rovnaký balík, sľúbené číslo verzie a rovnaký podpis ako nainštalovaná aplikácia. */
@@ -133,8 +131,13 @@ internal class Aktualizacia(private val aktivita: Activity) {
     aktivita.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$balik")))
   }
 
-  /** Odovzdá APK systému. `hotovo(null)` pri úspechu zvyčajne nepríde, systém aplikáciu ukončí. */
-  fun nainstaluj(ponuka: Ponuka, hotovo: (String?) -> Unit) {
+  private var prijimac: BroadcastReceiver? = null
+
+  /**
+   * Odovzdá APK systému. `otvorene` príde, keď systém ukázal svoje okno; ďalej rozhoduje človek. `hotovo` povie, ako to
+   * dopadlo: `null` pri úspechu zvyčajne nepríde, lebo systém aplikáciu ukončí, a keď človek z okna odíde, nepríde nič.
+   */
+  fun nainstaluj(ponuka: Ponuka, otvorene: () -> Unit, hotovo: (String?) -> Unit) {
     if (!maPovolenie()) throw Chyba("treba_povolenie")
     val apk = subor(ponuka)
     if (!apk.isFile || odtlacok(apk) != ponuka.sha256) throw Chyba("nesedi_sucet")
@@ -142,6 +145,7 @@ internal class Aktualizacia(private val aktivita: Activity) {
 
     val instalator = spravca.packageInstaller
     // Zvyšky po zrušených pokusoch by zaberali miesto.
+    prijimac?.let { runCatching { aktivita.unregisterReceiver(it) } }
     instalator.mySessions.forEach { runCatching { instalator.abandonSession(it.sessionId) } }
     val nastavenie = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
       setAppPackageName(balik)
@@ -151,15 +155,12 @@ internal class Aktualizacia(private val aktivita: Activity) {
       }
     }
     val cislo = instalator.createSession(nastavenie)
-    val prijimac = object : BroadcastReceiver() {
+    val moj = object : BroadcastReceiver() {
       override fun onReceive(kontext: Context, sprava: Intent) {
         val stav = sprava.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         if (stav == PackageInstaller.STATUS_PENDING_USER_ACTION) {
           val okno = IntentCompat.getParcelableExtra(sprava, Intent.EXTRA_INTENT, Intent::class.java)
-          if (okno != null) {
-            aktivita.startActivity(okno)
-            return
-          }
+          if (okno != null && runCatching { aktivita.startActivity(okno) }.isSuccess) return otvorene()
         }
         runCatching { aktivita.unregisterReceiver(this) }
         hotovo(
@@ -174,8 +175,9 @@ internal class Aktualizacia(private val aktivita: Activity) {
         )
       }
     }
+    prijimac = moj
     val akcia = "$balik.AKTUALIZACIA.$cislo"
-    ContextCompat.registerReceiver(aktivita, prijimac, IntentFilter(akcia), ContextCompat.RECEIVER_NOT_EXPORTED)
+    ContextCompat.registerReceiver(aktivita, moj, IntentFilter(akcia), ContextCompat.RECEIVER_NOT_EXPORTED)
     try {
       instalator.openSession(cislo).use { relacia ->
         apk.inputStream().use { vstup ->
@@ -192,7 +194,7 @@ internal class Aktualizacia(private val aktivita: Activity) {
         )
       }
     } catch (e: Exception) {
-      runCatching { aktivita.unregisterReceiver(prijimac) }
+      runCatching { aktivita.unregisterReceiver(moj) }
       runCatching { instalator.abandonSession(cislo) }
       throw e
     }
@@ -200,68 +202,21 @@ internal class Aktualizacia(private val aktivita: Activity) {
 
   private fun subor(ponuka: Ponuka) = File(priecinok, "poznamkovnik-${ponuka.cislo}.apk")
 
-  private fun <T> otvor(nazov: String, citaj: (InputStream) -> T): T {
-    if (skusobneVydanie != null) {
-      val subor = File(skusobneVydanie, nazov)
-      return subor.inputStream().use { citaj(it) }
-    }
-    var adresa = URL(VYDANIE + nazov)
-    repeat(5) {
-      if (adresa.protocol != "https" || !HOSTITELIA.matches(adresa.host)) throw Chyba("neplatna_adresa")
-      val spojenie = adresa.openConnection() as HttpURLConnection
-      try {
-        spojenie.instanceFollowRedirects = false
-        spojenie.connectTimeout = 15_000
-        spojenie.readTimeout = 30_000
-        spojenie.useCaches = false
-        spojenie.setRequestProperty("User-Agent", "Poznamkovnik")
-        when (val stav = spojenie.responseCode) {
-          200 -> return spojenie.inputStream.use { citaj(it) }
-          301, 302, 303, 307, 308 ->
-            adresa = URL(adresa, spojenie.getHeaderField("Location") ?: throw Chyba("offline"))
-          // Vydanie pre Android ešte nie je.
-          404 -> throw Chyba("nenajdene")
-          else -> throw IOException("stav $stav")
+  private fun ciastka(ponuka: Ponuka) = File(priecinok, "stahuje-sa-${ponuka.cislo}-${ponuka.sha256.take(16)}")
+
+  /** Len ladiaca zostava, viď `skusobneVydanie`. Súbor „pomaly“ povie, koľko ms má trvať jeden kúsok. */
+  private class ZPriecinka(private val kde: File) : Stahovanie("", { false }) {
+    override fun <T> otvor(nazov: String, od: Long, sledovat: Boolean, citaj: (InputStream, Long) -> T): T {
+      val pomaly = if (sledovat) File(kde, "pomaly").takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull() ?: 0 else 0
+      val subor = File(kde, nazov).inputStream().also { it.channel.position(od) }
+      return object : FilterInputStream(subor) {
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+          if (pomaly > 0) Thread.sleep(pomaly)
+          return super.read(b, off, len)
         }
-      } finally {
-        spojenie.disconnect()
-      }
-    }
-    throw Chyba("neplatna_adresa")
-  }
-
-  private fun kopiruj(
-    vstup: InputStream,
-    von: OutputStream,
-    najviac: Long,
-    kus: (Triple<ByteArray, Int, Long>) -> Unit
-  ): Long {
-    val bajty = ByteArray(64 * 1024)
-    var spolu = 0L
-    while (true) {
-      val pocet = vstup.read(bajty)
-      if (pocet < 0) return spolu
-      spolu += pocet
-      if (spolu > najviac) throw Chyba("nesedi_sucet")
-      von.write(bajty, 0, pocet)
-      kus(Triple(bajty, pocet, spolu))
+      }.use { citaj(it, od) }
     }
   }
-
-  private fun odtlacok(subor: File): String {
-    val sucet = MessageDigest.getInstance("SHA-256")
-    subor.inputStream().use { vstup ->
-      val bajty = ByteArray(64 * 1024)
-      while (true) {
-        val pocet = vstup.read(bajty)
-        if (pocet < 0) break
-        sucet.update(bajty, 0, pocet)
-      }
-    }
-    return sucet.digest().hex()
-  }
-
-  private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
 
   private companion object {
     /** Nemenná hodnota: docs/nemenne-hodnoty.md, názvy súborov 0004. */

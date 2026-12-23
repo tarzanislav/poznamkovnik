@@ -1751,6 +1751,8 @@ def skuska_n(s: Skuska) -> None:
     pole = mama.s.get_by_label("Čo sa stalo a čo sa malo stať?")
     pole.wait_for()
     s.over(pole.input_value() == text, "rozpísaný odkaz prežije obnovenie stránky")
+    # Po obnovení sa ešte chvíľu pripája a riadok „Odosielanie“ sa mení; človek vidí a pošle vždy ten dnešný.
+    cakaj(lambda: "Odosielanie: synchronizovane" in mama.s.locator("pre.udaje").inner_text(), "ustálené údaje o zariadení")
     udaje = mama.s.locator("pre.udaje").inner_text()
     s.over(udaje.startswith("Verzia: 0.1.1 (web)\nSystém: Android 16, Chrome 158\n") and len(udaje.split("\n")) == 6, "pred odoslaním vidno presný text údajov o zariadení")
     mama.fot(str(s.priecinok / "n-chyba.png"))

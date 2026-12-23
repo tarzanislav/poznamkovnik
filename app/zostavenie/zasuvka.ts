@@ -155,6 +155,7 @@ export function poznamkovnik(sync: string, verzia: string): Plugin {
     writeBundle: {
       order: 'post',
       handler({ dir }) {
+        oznacStranku(join(dir!, 'index.html'))
         writeFileSync(join(dir!, 'sw.js'), pomocnySkript(dir!))
       },
     },
@@ -164,15 +165,28 @@ export function poznamkovnik(sync: string, verzia: string): Plugin {
 /** Súbory, ktoré pomocný skript neukladá: riadia server alebo sa vždy čítajú zo siete. */
 const MIMO = /^\/(_headers|verzia\.json|sw\.js|.*\.map)$/
 
+const sucet = (...co: (string | Buffer)[]) => co.reduce((h, x) => h.update(x), createHash('sha256')).digest('hex')
+const ZNACKA = /<meta name="zostava" content="[0-9a-f]{16}" \/>/
+
+/**
+ * Do stránky vloží krátky odtlačok jej samej. Pomocný skript podľa neho spozná starú stránku aj vtedy, keď sa zmenila
+ * len jej hlavička (napríklad pravidlá bezpečnosti) a mená súborov ostali.
+ */
+export function oznacStranku(subor: string): void {
+  const html = readFileSync(subor, 'utf8')
+  const oznacena = html.replace('<meta charset="utf-8" />', `$&\n    <meta name="zostava" content="${sucet(html).slice(0, 16)}" />`)
+  if (!ZNACKA.test(oznacena)) throw new Error('Do stránky sa nedá vložiť značka zostavy.')
+  writeFileSync(subor, oznacena)
+}
+
 /** Doplní do pomocného skriptu zoznam súborov hotovej zostavy, ich odtlačky a verziu. */
 export function pomocnySkript(dist: string): string {
-  const sucet = (...co: (string | Buffer)[]) => co.reduce((h, x) => h.update(x), createHash('sha256')).digest('hex')
   const subory: Record<string, string | string[]> = {}
   const naVyziadanie: Record<string, string> = {}
   for (const cesta of suboryPriecinka(dist).sort()) {
     if (MIMO.test(cesta)) continue
     const obsah = readFileSync(join(dist, cesta))
-    if (cesta === '/index.html') subory['/'] = [...[...obsah.toString().matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]!), '</html>']
+    if (cesta === '/index.html') subory['/'] = [ZNACKA.exec(obsah.toString())![0], ...[...obsah.toString().matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]!), '</html>']
     else if (NA_VYZIADANIE.test(cesta)) naVyziadanie[cesta] = sucet(obsah)
     else subory[cesta] = sucet(obsah)
   }
