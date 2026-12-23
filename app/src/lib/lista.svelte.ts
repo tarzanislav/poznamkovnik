@@ -19,7 +19,7 @@ export function zoradModuly<T extends Pick<Modul, 'id'>>(moduly: readonly T[], p
 }
 
 /** Zapnuté moduly v zvolenom poradí. Volať len pri vzniku komponentu. */
-export function sledujListu(): { readonly moduly: readonly Modul[]; readonly poradie: readonly string[]; readonly vypnute: Readonly<Record<string, boolean>> } {
+export function sledujListu(): { readonly moduly: readonly Modul[]; readonly poradie: readonly string[]; /** Vypnutý modul sa neponúka ani z iných obrazoviek. */ readonly zapnuty: (id: string) => boolean } {
   const ulozene = sleduj(() => jadro().nastavenia.zariadenie<readonly string[]>(KLUC_LISTY, []))
   const ucet = sleduj(() => jadro().nastavenia.ucet)
   const vsetky = $derived(zoradModuly(MODULY, ulozene.hodnota ?? []))
@@ -30,10 +30,8 @@ export function sledujListu(): { readonly moduly: readonly Modul[]; readonly por
     get poradie() {
       return vsetky.map((m) => m.id)
     },
-    get vypnute() {
-      return ucet.hodnota?.moduly ?? {}
-    },
+    zapnuty: (id) => !vsetky.some((m) => m.id === id && jeVypnuty(m, ucet.hodnota?.moduly)),
   }
 }
 
-export const jeVypnuty = (m: Pick<Modul, 'id' | 'daSaVypnut'>, moduly: Readonly<Record<string, boolean>> | undefined): boolean => m.daSaVypnut === true && moduly?.[m.id] === false
+const jeVypnuty = (m: Pick<Modul, 'id' | 'daSaVypnut'>, moduly: Readonly<Record<string, boolean>> | undefined): boolean => m.daSaVypnut === true && moduly?.[m.id] === false

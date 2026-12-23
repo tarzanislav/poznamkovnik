@@ -47,6 +47,7 @@ export const en: Texty = {
     rodina: 'Family',
     nastavenia: 'Settings',
     viac: 'More',
+    caka: 'something is waiting',
     navigacia: 'Main menu',
   },
 
@@ -56,6 +57,7 @@ export const en: Texty = {
     pole: 'What do you want to write down?',
     doPoznamok: 'Save as a note',
     doNakupu: 'Add to shopping',
+    pripomenut: 'Remind me',
     ulozene: 'Note saved',
     otvorit: 'Open',
   },

@@ -5,6 +5,7 @@
   import { chod, zloz } from '../lib/cesta.svelte'
   import { NA_LISTE, sledujListu } from '../lib/lista.svelte'
   import { sleduj } from '../lib/sleduj.svelte'
+  import { caka } from '../lib/upozornenia.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import type { Modul } from '../moduly/register'
   import Ikona from '../prvky/Ikona.svelte'
@@ -24,7 +25,9 @@
   /** Odhad šírky názvov na lište spolu v em; podľa neho sa jej písmo zmestí na šírku telefónu. */
   const sirkaNazvov = $derived([...naListe.map((m) => m.nazov(txt())), txt().moduly.viac].reduce((n, x) => n + x.length, 0) * 0.56)
 
-  const maBodku = (m: Modul) => m.id === 'nastavenia' && novinky.hodnota === true
+  /** Prečo má časť bodku; prázdne = nemá. */
+  const bodka = (m: Modul) => (m.id === 'nastavenia' && novinky.hodnota ? txt().odkazy.novinka : m.id === 'pripomienky' && caka.nieco ? txt().moduly.caka : '')
+  const bodkaDalsich = $derived(dalsie.map(bodka).find(Boolean))
 
   function prejdi(e: MouseEvent, id: string) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return
@@ -44,9 +47,9 @@
     {#if dalsie.length > 0}
       <li class="len-uzke">
         <button class="polozka" aria-haspopup="dialog" aria-current={dalsie.some((m) => m.id === modul.id) ? 'true' : undefined} onclick={() => (viac = true)}>
-          <span class="ikona"><Ikona meno="dalsie" />{#if dalsie.some(maBodku)}<span class="bodka"></span>{/if}</span>
+          <span class="ikona"><Ikona meno="dalsie" />{#if bodkaDalsich}<span class="bodka"></span>{/if}</span>
           <span class="nazov">{txt().moduly.viac}</span>
-          {#if dalsie.some(maBodku)}<span class="len-citacka">{txt().odkazy.novinka}</span>{/if}
+          {#if bodkaDalsich}<span class="len-citacka">{bodkaDalsich}</span>{/if}
         </button>
       </li>
     {/if}
@@ -56,9 +59,9 @@
 
 {#snippet odkaz(m: Modul)}
   <a class="polozka" href={zloz(m.id)} aria-current={m.id === modul.id ? 'page' : undefined} onclick={(e) => prejdi(e, m.id)}>
-    <span class="ikona"><Ikona meno={m.ikona} />{#if maBodku(m)}<span class="bodka"></span>{/if}</span>
+    <span class="ikona"><Ikona meno={m.ikona} />{#if bodka(m)}<span class="bodka"></span>{/if}</span>
     <span class="nazov">{m.nazov(txt())}</span>
-    {#if maBodku(m)}<span class="len-citacka">{txt().odkazy.novinka}</span>{/if}
+    {#if bodka(m)}<span class="len-citacka">{bodka(m)}</span>{/if}
   </a>
 {/snippet}
 

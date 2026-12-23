@@ -49,6 +49,7 @@ export const ru: Texty = {
     rodina: 'Семья',
     nastavenia: 'Настройки',
     viac: 'Ещё',
+    caka: 'что-то ждёт',
     navigacia: 'Главное меню',
   },
 
@@ -58,6 +59,7 @@ export const ru: Texty = {
     pole: 'Что хочешь записать?',
     doPoznamok: 'Сохранить заметку',
     doNakupu: 'Добавить в покупки',
+    pripomenut: 'Напомнить',
     ulozene: 'Заметка сохранена',
     otvorit: 'Открыть',
   },

@@ -200,7 +200,7 @@ interface Miesto extends Nalez {
   readonly po: number
 }
 
-function najdi(holy: string, jazyk: Jazyk): readonly Miesto[] {
+function najdi(holy: string, jazyk: Jazyk): Miesto[] {
   const { po: doKedy, okolo } = SLOVA[jazyk]
   const [preKoniec, preOkolo] = [doKedy, okolo].map((x) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${x})\\s+$`, 'u')) as [RegExp, RegExp]
   let vzory = zostavene.get(jazyk)
@@ -228,7 +228,7 @@ const spoj = <T>(moznosti: readonly Moznost<T>[]): readonly Moznost<T>[] => {
 export function rozpoznaj(text: string, jazyk: Jazyk, teraz: Date): Rozpoznane {
   const { holy, miesta } = holyText(text)
   const dnes = oDni(teraz, 0)
-  let najdene = najdi(holy, jazyk)
+  let najdene: readonly Miesto[] = najdi(holy, jazyk)
 
   // Susedia: medzi nimi je len medzera alebo čiarka. „Večer“ patrí k času, len keď stojí pri ňom alebo na kraji vety.
   const naKraji = ({ od, po }: Miesto) => !/[\p{L}\p{N}\u0001]/u.test(holy.slice(0, od)) || !/[\p{L}\p{N}\u0001]/u.test(holy.slice(po))
@@ -254,7 +254,7 @@ export function rozpoznaj(text: string, jazyk: Jazyk, teraz: Date): Rozpoznane {
   }
 
   // Dni. „O dva týždne v pondelok“ je pondelok toho týždňa; „pondelok 28. 12.“ je jeden deň povedaný dvakrát.
-  let dni = najdene.filter(jeDatum)
+  let dni: readonly Miesto[] = najdene.filter(jeDatum)
   // „Každý deň do piatku“: koniec opakovania aplikácia nepozná, preto ho nechá v názve a nič si nedomyslí.
   if (opakovanie.length > 0) dni = dni.filter((n) => !n.koniec)
   dni = obdobie(dni)

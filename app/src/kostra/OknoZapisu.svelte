@@ -3,11 +3,13 @@
 <script lang="ts">
   import { jadro, otvorenyZosit, skus } from '../lib/app.svelte'
   import { chod } from '../lib/cesta.svelte'
+  import { sledujListu } from '../lib/lista.svelte'
   import { strazRozpisane } from '../lib/rozpisane'
   import { oznam, oznamSoSpat } from '../lib/toasty.svelte'
   import { txt, vzhlad } from '../lib/vzhlad.svelte'
   import { zRychlehoZapisu } from '../moduly/poznamky/logika'
   import Ikona from '../prvky/Ikona.svelte'
+  import Lenivo from '../prvky/Lenivo.svelte'
   import Okno from '../prvky/Okno.svelte'
 
   let { zavri, zdielane = '' }: { zavri: () => void; zdielane?: string } = $props()
@@ -64,6 +66,23 @@
   const nakupy = Promise.all([import('../moduly/nakupy/logika'), import('../moduly/nakupy/pridanie')])
   nakupy.catch(() => {})
 
+  // Je v texte deň alebo čas? Pravidlá sa načítajú až s týmto oknom.
+  const lista = sledujListu()
+  let rozpoznaj = $state.raw<typeof import('../moduly/pripomienky/rozpoznaj').rozpoznaj>()
+  void import('../moduly/pripomienky/rozpoznaj').then((m) => (rozpoznaj = m.rozpoznaj)).catch(() => {})
+  /** Riadok, v ktorom je povedané kedy; len vtedy sa ponúkne pripomienka. */
+  const sCasom = $derived.by(() => {
+    if (!rozpoznaj || !lista.zapnuty('pripomienky')) return undefined
+    const najdi = rozpoznaj
+    return text.split('\n').slice(0, 20).find((r) => {
+      const v = najdi(r.slice(0, 300), vzhlad.teraz.jazyk, new Date())
+      return v.datum.length > 0 || v.cas.length > 0 || v.opakovanie.length > 0
+    })
+  })
+  let pripomina = $state<string>()
+  /** Jediný riadok hovorí už pripomienka; dlhší text by sa stratil, preto ostane aj ako poznámka. */
+  const pripomenute = () => void (text.trim().includes('\n') ? doPoznamok() : skonci())
+
   const doNakupu = () => raz(async () => {
     const casti = await skus(() => nakupy)
     if (!casti) return false
@@ -93,9 +112,13 @@
     }}></textarea>
   <div class="kam">
     <button class="tl hlavne" disabled={!text.trim()} onclick={doPoznamok}><Ikona meno="poznamky" velkost={22} />{txt().zapis.doPoznamok}</button>
-    <button class="tl" disabled={!text.trim()} onclick={doNakupu}><Ikona meno="nakupy" velkost={22} />{txt().zapis.doNakupu}</button>
+    {#if sCasom}<button class="tl" onclick={() => (pripomina = sCasom)}><Ikona meno="pripomienky" velkost={22} />{txt().zapis.pripomenut}</button>{/if}
+    {#if lista.zapnuty('nakupy')}<button class="tl" disabled={!text.trim()} onclick={doNakupu}><Ikona meno="nakupy" velkost={22} />{txt().zapis.doNakupu}</button>{/if}
   </div>
 </Okno>
+{#if pripomina !== undefined}
+  <Lenivo nacitaj={() => import('../moduly/pripomienky/nacitaj').then((m) => m.nacitajNovu())} vlastnosti={{ text: pripomina, zavri: () => (pripomina = undefined), ulozena: pripomenute }} />
+{/if}
 
 <style>
   textarea {
@@ -115,7 +138,7 @@
   }
   @media (min-width: 560px) {
     .kam {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     }
     .tl {
       padding: 8px 10px;

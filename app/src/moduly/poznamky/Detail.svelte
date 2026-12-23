@@ -6,6 +6,7 @@
   import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { cesta, vymen } from '../../lib/cesta.svelte'
+  import { sledujListu } from '../../lib/lista.svelte'
   import { pocas, strazCinnost } from '../../lib/pokoj'
   import { strazRozpisane } from '../../lib/rozpisane'
   import { sleduj } from '../../lib/sleduj.svelte'
@@ -14,6 +15,7 @@
   import { platforma } from '../../platforma'
   import { rastie } from '../../lib/rastie'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Lenivo from '../../prvky/Lenivo.svelte'
   import type { MenoIkony } from '../../prvky/ikony'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import Otazka from '../../prvky/Otazka.svelte'
@@ -67,6 +69,9 @@
   let oknoStitkov = $state(false)
   let oknoKomu = $state(false)
   let fotkaNaZmazanie = $state<string>()
+  /** Názov poznámky, na ktorú sa má pripomenúť. */
+  let pripomina = $state<string>()
+  const lista = sledujListu()
   let vyberFotky: HTMLInputElement
 
   const cakajuce = sleduj(() => otvorena?.cakajuceZmeny)
@@ -195,6 +200,7 @@
       if (!lenDospeli && infoRodiny.hodnota?.okruhy.includes('dospeli')) v.push({ text: t.doDospelych, ikona: 'zamok', akcia: () => void presun('dospeli') })
       if (jeRodinna) v.push({ text: t.zRodiny, ikona: 'clovek', akcia: () => void presun('ja') })
     }
+    if (lista.zapnuty('pripomienky')) v.push({ text: txt().zapis.pripomenut, ikona: 'pripomienky', akcia: () => (pripomina = nazov.trim() || nahlad(p, txt()).nazov) })
     if (platforma.vieZdielat) v.push({ text: t.zdielat, ikona: 'zdielat', akcia: () => void posli() })
     v.push({ text: t.kopirovat, ikona: 'poznamky', akcia: () => void kopiruj() })
     v.push({ text: txt().spolocne.zmazat, ikona: 'kos', nebezpecne: true, akcia: () => zmaz(p) })
@@ -208,7 +214,7 @@
   /** Štítky sa zakladajú v tom istom priestore ako poznámka. */
   const stitkyPriestoru = $derived(stitky.filter((s) => s.priestor === poznamka?.priestor))
 
-  const lista = $derived.by((): readonly { id: Nastroj; ikona: MenoIkony; text: string; zapnute?: boolean; vypnute?: boolean }[] => {
+  const nastrojov = $derived.by((): readonly { id: Nastroj; ikona: MenoIkony; text: string; zapnute?: boolean; vypnute?: boolean }[] => {
     const s = nastroje
     const t = txt().editor
     if (!s) return []
@@ -308,9 +314,9 @@
       <button class="cakajuce" onclick={() => otvorena?.pouziCakajuce()}>{txt().editor.cakajuce(cakajuce.hodnota ?? 0)}<b>{txt().editor.ukazat}</b></button>
     {/if}
 
-    {#if !lenCitanie && lista.length > 0}
+    {#if !lenCitanie && nastrojov.length > 0}
       <div class="nastroje" role="group" aria-label={txt().editor.nastroje}>
-        {#each lista as n (n.id)}
+        {#each nastrojov as n (n.id)}
           <button
             class="tl-ikona"
             aria-label={n.text}
@@ -336,6 +342,9 @@
 {/if}
 {#if oknoKomu}
   <OknoKomu teraz={komu} dospeli={infoRodiny.hodnota?.okruhy.includes('dospeli') ?? false} zavri={() => (oknoKomu = false)} zmen={(k) => void presun(k)} />
+{/if}
+{#if pripomina !== undefined}
+  <Lenivo nacitaj={() => import('../pripomienky/nacitaj').then((m) => m.nacitajNovu())} vlastnosti={{ text: pripomina, ciel: { druh: 'poznamka', id }, zavri: () => (pripomina = undefined) }} />
 {/if}
 {#if fotkaNaZmazanie}
   {@const f = fotkaNaZmazanie}

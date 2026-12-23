@@ -47,6 +47,8 @@ export const sk = {
     nastavenia: 'Nastavenia',
     /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */
     viac: 'Viac',
+    /** Pre čítačku, keď pri Pripomienkach svieti bodka. */
+    caka: 'niečo čaká',
     navigacia: 'Hlavná ponuka',
   },
 
@@ -56,6 +58,7 @@ export const sk = {
     pole: 'Čo si chceš zapísať?',
     doPoznamok: 'Uložiť ako poznámku',
     doNakupu: 'Pridať do nákupu',
+    pripomenut: 'Pripomenúť',
     ulozene: 'Poznámka je uložená',
     otvorit: 'Otvoriť',
   },

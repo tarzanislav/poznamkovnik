@@ -5,6 +5,7 @@
   import { najdiClena } from '../../lib/app.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Stvorcek from '../../prvky/Stvorcek.svelte'
   import Znak from '../../prvky/Znak.svelte'
   import { textMnozstva } from './logika'
 
@@ -38,7 +39,7 @@
     aria-label={[polozka.nazov, mnozstvo, polozka.poznamka, ktoBerie, cudzi && txt().nakupy.pridal(cudzi.meno)].filter(Boolean).join(', ')}
     onclick={prepni}
   >
-    <span class="stvorcek"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.600 4.600 4.600L19 7.400" /></svg></span>
+    <Stvorcek zaskrtnuty={polozka.odskrtnute} />
     <span class="telo">
       <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
       {#if polozka.poznamka}<span class="popis">{polozka.poznamka}</span>{/if}
@@ -67,40 +68,6 @@
     text-align: left;
     user-select: none;
     -webkit-user-select: none;
-  }
-  .stvorcek {
-    display: grid;
-    place-items: center;
-    justify-self: start;
-    width: 28px;
-    height: 28px;
-    margin-left: var(--vnutro);
-    border: 1.75px solid var(--obrys);
-    border-radius: 8px;
-    transition:
-      background-color var(--rychlo),
-      border-color var(--rychlo);
-  }
-  svg {
-    width: 23px;
-    height: 23px;
-  }
-  path {
-    fill: none;
-    stroke: var(--na-pere);
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 22;
-    stroke-dashoffset: 22;
-  }
-  .kupena .stvorcek {
-    border-color: var(--pero);
-    background: var(--pero);
-  }
-  .kupena path {
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset var(--pohyb) var(--krivka);
   }
   .telo {
     display: flex;
@@ -156,13 +123,11 @@
     background: var(--papier-2);
   }
 
+  .velka {
+    --stvorcek: 40px;
+  }
   .velka .hlavne {
     min-height: 74px;
-  }
-  .velka .stvorcek {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
   }
   .velka .nazov {
     font-size: 1.42rem;

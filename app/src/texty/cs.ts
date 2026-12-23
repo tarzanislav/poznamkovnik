@@ -45,6 +45,7 @@ export const cs: Texty = {
     rodina: 'Rodina',
     nastavenia: 'Nastavení',
     viac: 'Více',
+    caka: 'něco čeká',
     navigacia: 'Hlavní nabídka',
   },
 
@@ -54,6 +55,7 @@ export const cs: Texty = {
     pole: 'Co si chceš zapsat?',
     doPoznamok: 'Uložit jako poznámku',
     doNakupu: 'Přidat do nákupu',
+    pripomenut: 'Připomenout',
     ulozene: 'Poznámka je uložená',
     otvorit: 'Otevřít',
   },

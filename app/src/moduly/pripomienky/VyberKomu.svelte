@@ -1,0 +1,80 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Komu vec patrí. Kto rodinu nemá, o tejto voľbe sa vôbec nedozvie. -->
+<script lang="ts">
+  import type { Clen } from '@poznamkovnik/jadro'
+  import { jeSpolocne } from '../../lib/app.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import Znak from '../../prvky/Znak.svelte'
+  import type { Komu } from './logika'
+  import { ptxt } from './texty.svelte'
+
+  let { komu = $bindable(), clenovia }: { komu: Komu; clenovia: readonly Clen[] } = $props()
+  const meno = $props.id()
+  /** Tablet v kuchyni nič nevybaví. */
+  const ludia = $derived(clenovia.filter((c) => c.rola !== 'zariadenie'))
+</script>
+
+{#snippet volba(id: Komu, text: string, clen?: Clen)}
+  <label>
+    <input type="radio" name={meno} checked={komu === id} onchange={() => (komu = id)} />
+    {#if clen}<Znak meno={clen.meno} farba={clen.farba} velkost={26} />{:else}<Ikona meno={id === 'ja' ? 'zamok' : 'rodina'} velkost={22} />{/if}
+    <span>{text}</span>
+  </label>
+{/snippet}
+
+<fieldset>
+  <legend class="popis-pola">{ptxt().komu.nadpis}</legend>
+  <div>
+    {#if !jeSpolocne()}{@render volba('ja', ptxt().komu.lenJa)}{/if}
+    {@render volba('rodina', ptxt().komu.rodina)}
+    {#each ludia as c (c.id)}{@render volba(c.id, c.somToJa ? `${c.meno}, ${txt().spolocne.ja}` : c.meno, c)}{/each}
+  </div>
+</fieldset>
+
+<style>
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 48px;
+    padding: 4px 14px 4px 10px;
+    border: 2px solid transparent;
+    border-radius: var(--r-ovladac);
+    background: var(--stlacene);
+    font-weight: 550;
+    cursor: pointer;
+  }
+  label:has(:checked) {
+    border-color: var(--pero);
+    background: none;
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--pero);
+    outline-offset: 2px;
+  }
+  span {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+</style>

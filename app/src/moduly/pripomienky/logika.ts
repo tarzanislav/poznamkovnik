@@ -158,6 +158,13 @@ export interface Navrh {
   readonly nejasne: Readonly<Partial<Record<Udaj, readonly string[]>>>
 }
 
+/** Dnes, ak tá hodina ešte len bude, inak zajtra. */
+export function najblizsiDen(cas: CasDna, teraz: Cas): Datum {
+  const d = new Date(teraz)
+  if (uzBolo(datumZ(d), cas, teraz)) d.setDate(d.getDate() + 1)
+  return datumZ(d)
+}
+
 export function zostavNavrh(text: string, r: Rozpoznane, volby: Volby, jazyk: Jazyk, teraz: Cas, lenDatum = false): Navrh {
   const pouzite: Moznost<string>[] = []
   const nejasne: Partial<Record<Udaj, readonly string[]>> = {}
@@ -171,8 +178,8 @@ export function zostavNavrh(text: string, r: Rozpoznane, volby: Volby, jazyk: Ja
   const [cas, opakovanie] = [vyber('cas'), vyber('opakovanie')]
   let datum = vyber('datum')
   if (opakovanie) datum = prvyVyskyt(opakovanie, datum, cas, teraz)
-  // Len hodina: dnes, ak ešte len bude, inak zajtra. Štítok to povie skôr, než sa čokoľvek uloží.
-  else if (!datum && !nejasne.datum && cas) datum = datumZ(new Date(teraz + (casTerminu({ datum: datumZ(new Date(teraz)), cas, pasmo: pasmoZariadenia() }) > teraz ? 0 : 86_400_000)))
+  // Len hodina: deň sa doplní a štítok ho ukáže skôr, než sa čokoľvek uloží.
+  else if (!datum && !nejasne.datum && cas) datum = najblizsiDen(cas, teraz)
   return { nazov: nazovBez(text, pouzite, jazyk), datum, cas, opakovanie, nejasne }
 }
 
@@ -202,5 +209,4 @@ export const KATEGORIE: readonly KategoriaTerminu[] = ['lekar', 'zubar', 'veteri
 /** Len mne, celej rodine alebo jednému členovi. */
 export type Komu = 'ja' | 'rodina' | Clen['id']
 
-/** Pridelená inému, kým to nevybaví; „Hotovo“ na nej znamená, že je to vybavené za neho. */
 export const meno = (clenovia: readonly Clen[], id: string | undefined): string => clenovia.find((c) => c.id === id)?.meno ?? '?'

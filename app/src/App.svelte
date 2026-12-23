@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
   import type { Jadro, StavZariadenia, UdalostJadra } from '@poznamkovnik/jadro'
-  import { flushSync, setContext, tick } from 'svelte'
+  import { type Component, flushSync, setContext, tick } from 'svelte'
   import { otvorJadro, UKAZKA } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
@@ -112,6 +112,10 @@
     }
   }
 
+  /** Upozornenia na pripomienky; načítajú sa až po otvorení aplikácie, aby ju nezdržali. */
+  let Pruh = $state.raw<Component>()
+  const nacitajPruh = async () => (Pruh ??= await import('./moduly/pripomienky/nacitaj').then((m) => m.nacitajPruh()))
+
   /** Úložisko už videla novšia verzia; keď je na serveri, prejde sa na ňu hneď. */
   async function najdiNovsiu() {
     const t = txt().verzia
@@ -130,7 +134,7 @@
     stav = { stav: 'pripravene', jadro }
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
-    void nacitajVopred([...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte')])
+    void nacitajVopred([nacitajPruh, ...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte')])
     if (!UKAZKA && platforma.platforma === 'web') {
       const nova = await strazUloziska('poznamkovnik').catch(() => undefined)
       if (stav.stav === 'pripravene' && stav.jadro === jadro) {
@@ -410,6 +414,7 @@
     <a class="preskoc" href="#obsah" onclick={(e) => (e.preventDefault(), document.querySelector<HTMLElement>('#obsah')?.focus())}>{txt().spolocne.preskocit}</a>
     <div class="appka" class:s-ukazkou={UKAZKA} class:cela>
       <main id="obsah" tabindex="-1">
+        <Pruh />
         {#key modul.id}
           <svelte:boundary onerror={(chyba) => (console.error(chyba), zaznamenajChybu(chyba))}>
             {#key pokus}

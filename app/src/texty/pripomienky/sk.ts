@@ -63,6 +63,8 @@ export const sk = {
   predstih: {
     nadpis: 'Upozorniť',
     vcas: 'V ten čas',
+    /** Celodenná vec. */
+    rano: 'Ráno o 8:00',
     minut: (n: number) => `${sPoctom(n, 'minútu', 'minúty', 'minút')} predtým`,
     hodin: (n: number) => (n === 1 ? 'hodinu predtým' : `${sPoctom(n, 'hodinu', 'hodiny', 'hodín')} predtým`),
     dni: (n: number) => (n === 1 ? 'deň predtým' : `${sPoctom(n, 'deň', 'dni', 'dní')} predtým`),

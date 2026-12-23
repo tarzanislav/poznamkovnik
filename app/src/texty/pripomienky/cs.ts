@@ -62,6 +62,7 @@ export const cs: TextyPripomienok = {
   predstih: {
     nadpis: 'Upozornit',
     vcas: 'V ten čas',
+    rano: 'Ráno v 8:00',
     minut: (n) => `${sPoctom(n, 'minutu', 'minuty', 'minut')} předem`,
     hodin: (n) => (n === 1 ? 'hodinu předem' : `${sPoctom(n, 'hodinu', 'hodiny', 'hodin')} předem`),
     dni: (n) => (n === 1 ? 'den předem' : `${sPoctom(n, 'den', 'dny', 'dní')} předem`),

@@ -2,7 +2,7 @@
 <!-- Poradie častí na lište a pod „Viac“. Mení sa hneď a ovláda sa tlačidlami, takže funguje aj s čítačkou. -->
 <script lang="ts">
   import { jadro, skus } from '../../lib/app.svelte'
-  import { jeVypnuty, KLUC_LISTY, NA_LISTE, sledujListu } from '../../lib/lista.svelte'
+  import { KLUC_LISTY, NA_LISTE, sledujListu } from '../../lib/lista.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
@@ -41,7 +41,7 @@
   </ol>
   <h3>{t.zapnute}</h3>
   {#each MODULY.filter((m) => m.daSaVypnut) as m (m.id)}
-    <Prepinac nazov={m.nazov(txt())} zapnute={!jeVypnuty(m, lista.vypnute)} zmena={(ano) => void skus(() => jadro().nastavenia.nastavModul(m.id, ano))} />
+    <Prepinac nazov={m.nazov(txt())} zapnute={lista.zapnuty(m.id)} zmena={(ano) => void skus(() => jadro().nastavenia.nastavModul(m.id, ano))} />
   {/each}
   <p class="male tlmene">{t.vypnuteText}</p>
   <button class="tl hlavne siroke" onclick={zavri}>{txt().spolocne.hotovo}</button>

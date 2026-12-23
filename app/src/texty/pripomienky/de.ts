@@ -59,6 +59,7 @@ export const de: TextyPripomienok = {
   predstih: {
     nadpis: 'Erinnern',
     vcas: 'Zu dieser Zeit',
+    rano: 'Früh um 8:00',
     minut: (n) => `${s(n, 'Minute', 'Minuten')} vorher`,
     hodin: (n) => (n === 1 ? 'eine Stunde vorher' : `${n} Stunden vorher`),
     dni: (n) => (n === 1 ? 'einen Tag vorher' : `${n} Tage vorher`),

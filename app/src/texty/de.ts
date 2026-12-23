@@ -47,6 +47,7 @@ export const de: Texty = {
     rodina: 'Familie',
     nastavenia: 'Einstellungen',
     viac: 'Mehr',
+    caka: 'etwas wartet',
     navigacia: 'Hauptmenü',
   },
 
@@ -56,6 +57,7 @@ export const de: Texty = {
     pole: 'Was möchtest du aufschreiben?',
     doPoznamok: 'Als Notiz speichern',
     doNakupu: 'Zum Einkauf',
+    pripomenut: 'Erinnern',
     ulozene: 'Notiz gespeichert',
     otvorit: 'Öffnen',
   },
