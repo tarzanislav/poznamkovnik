@@ -8,7 +8,7 @@
 //  3. PeerID volí Loro pri každom otvorení náhodne; jadro ho neukladá ani nenastavuje.
 //  4. Riadky `dokumenty` sú celé v pamäti a pamäť je pri zápise vždy predlohou.
 
-import { LoroDoc } from 'loro-crdt'
+import { LoroDoc, type PeerID } from 'loro-crdt'
 import type { IdHex } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import { NAJDLHSI_TEXT } from '../sifrovanie/obalky'
@@ -60,6 +60,8 @@ export class Dok {
   neulozene: Uint8Array[] = []
   /** Neuložili sa preto, že v zariadení došlo miesto. */
   plne = false
+  /** Verzia, ktorú má dokument mať, keď uložené zmeny stoja na niečom, čo v zariadení chýba. */
+  chyba: Verzia | undefined
   /** Koľko miestnych zmien čaká na zápis alebo sa práve zapisuje. */
   zapisujeSa = 0
   /** V pamäti je zmena, ktorá sa neuložila; pred ďalším použitím sa dokument načíta znova. */
@@ -80,6 +82,14 @@ export class Dok {
   }
   get editor(): boolean {
     return this.editorov > 0
+  }
+  /**
+   * Základ sa neuložil (plné úložisko pri príjme), zmena na ňom postavená áno. Obsah sa preto nedá zobraziť ani
+   * meniť, kým ho server nepošle znova; dokument by vyzeral prázdny.
+   */
+  get neuplny(): boolean {
+    if (this.chyba !== undefined && pokryva(this.verzia(), this.chyba)) this.chyba = undefined
+    return this.chyba !== undefined
   }
   get lenNaCitanie(): boolean {
     const min = this.doc.getMap('meta').get('citatel_min')
@@ -199,9 +209,10 @@ export class SpravcaDokumentov {
 
   async #nacitaj(kam: Kam): Promise<Dok> {
     const riadok = this.zalozRiadok(kam)
-    const { doc, riadkov } = await this.db.citaj(['snimky', 'zmeny'], (t) => nacitajObsah(t, kam))
+    const { doc, riadkov, chyba } = await this.db.citaj(['snimky', 'zmeny'], (t) => nacitajObsah(t, kam))
     const d = new Dok({ ...kam, okruh: riadok.okruh, druh: riadok.druh || kam.druh }, riadok, doc)
     d.riadkov = riadkov
+    d.chyba = chyba
     this.#pripoj(d)
     return d
   }
@@ -261,6 +272,7 @@ export class SpravcaDokumentov {
       if (d.pokazeny) await this.#nacitajZnova(d)
       if (d.riadok.zmazaneTrvalo) throw new Chyba('nenajdene')
       if (d.lenNaCitanie) throw new Chyba('len_na_citanie')
+      if (d.neuplny) throw new Chyba('offline', 'časť dokumentu v zariadení chýba, treba ju stiahnuť znova')
       // Rozpracovaná transakcia editora patrí jemu, nie tomuto zápisu.
       d.doc.commit()
       const zachytene: Uint8Array[] = (d.zachytene = [])
@@ -410,6 +422,7 @@ export class SpravcaDokumentov {
     if (d.neulozene.length > 0) obsah.doc.importBatch(d.neulozene)
     d.doc = obsah.doc
     d.riadkov = obsah.riadkov
+    d.chyba = obsah.chyba
     d.pokazeny = false
     // Riadok ostáva ten istý objekt; ukazujú naň zoznamy aj synchronizácia.
     const novy = riadok ?? { priestor: d.kam.priestor, dok: d.kam.dok, okruh: d.kam.okruh, druh: d.druh, spinavy: false }
@@ -579,14 +592,21 @@ export function nahrobokNesedi(r: RiadokDokumentu): boolean {
   return zmazany !== (r.nahrobok?.druh === 3)
 }
 
-async function nacitajObsah(t: Transakcia, kam: Kam): Promise<{ doc: LoroDoc; riadkov: number }> {
+async function nacitajObsah(t: Transakcia, kam: Kam): Promise<{ doc: LoroDoc; riadkov: number; chyba: Verzia | undefined }> {
   const [snimka, zmeny] = await Promise.all([t.daj('snimky', [kam.priestor, kam.dok]), t.zmenyDokumentu(kam.priestor, kam.dok)])
   const doc = new LoroDoc()
   nastavZnacky(doc)
   const casti = zmeny.map((z) => z.data)
   if (snimka !== undefined) casti.unshift(snimka.data)
-  if (casti.length > 0) doc.importBatch(casti)
-  return { doc, riadkov: zmeny.length }
+  const caka = casti.length > 0 && (doc.importBatch(casti).pending?.size ?? 0) > 0
+  return { doc, riadkov: zmeny.length, chyba: caka ? poVsetkych(zmeny.map((z) => z.data)) : undefined }
+}
+
+/** Verzia, ktorú by mal dokument, keby sa použili všetky zmeny. */
+function poVsetkych(zmeny: readonly Uint8Array[]): Verzia {
+  const von = new Map<PeerID, number>()
+  for (const z of zmeny) for (const [p, n] of rozsahZmeny(z).po) von.set(p, Math.max(n, von.get(p) ?? 0))
+  return von
 }
 
 function zapisMeta(doc: LoroDoc, druh: string): void {

@@ -111,6 +111,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U16 | **Úprava poznámky, ktorej vznik sa neuložil**, presne vo chvíli, keď sa číta znova a zároveň sa odosiela. | Úprava skončí `nenajdene`; na server neodíde nič a na žiadnom zariadení nie je prázdna poznámka bez názvu. | S2, semienko 2039 | hotovy |
 | U17 | 150 náhodných zmien poznámok a zoznamov z dvoch zariadení; po každej sa zoznam porovná s úplným prepočtom. | Rovnaký obsah aj poradie; nezmenené záznamy sú tie isté objekty. | brzdy, PRISTUPNOST | hotovy |
 | U18 | Text napísaný tesne pred zatvorením sa do zariadenia nezmestí, človek už nič nerobí a miesto sa uvoľní. | Uloží sa sám do minúty, prežije pád a na druhom zariadení zmizne kód 5. | S2, semienko 2068 | hotovy |
+| U19 | **Prijatá poznámka sa neuložila, úprava na nej postavená áno**, zariadenie potom ostane bez siete a reštartuje sa. | Kým sa základ nestiahne znova, otvorenie aj úprava skončia `offline` (nie prázdna poznámka); potom je na oboch zariadeniach pôvodný text aj úprava. | S2, semienko 2102 | hotovy |
 
 ## P – Párovanie a záchrana
 

@@ -12,6 +12,7 @@ import {
   textAleboNic,
   zoznamTextov,
 } from '../dokumenty/polia'
+import { Chyba } from '../chyby'
 import type { Dok } from '../dokumenty/spravca'
 import { poradieMedzi } from '../pomocky'
 import {
@@ -160,6 +161,8 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
     }
     try {
       this.kam(id)
+      // Editor telo nikdy nezakladá; z prázdneho dokumentu by vzniklo druhé.
+      if (d.neuplny) throw new Chyba('offline', 'časť poznámky v zariadení chýba, treba ju stiahnuť znova')
     } catch (e) {
       this.k.spravca.pusti(d)
       throw e
