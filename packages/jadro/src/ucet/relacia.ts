@@ -2,10 +2,10 @@
 //
 // Jedno párovanie dvoch zariadení cez schránku (0003 §5.2). Poradie správ:
 //
-//   snímajúci  → ukazujúci   záväzok, rola, predstavenie
-//   ukazujúci  → snímajúci   r_u, rola, predstavenie
+//   snímajúci  → ukazujúci   záväzok, čerstvý kľúč, rola, predstavenie
+//   ukazujúci  → snímajúci   r_u, čerstvý kľúč, rola, predstavenie
 //   snímajúci  → ukazujúci   r_s
-//   (obe strany majú kontrolné kódy)
+//   (obe strany majú kontrolné kódy; ďalej sa šifruje kľúčom z čerstvých kľúčov, nie z QR kódu)
 //   človek opíše prvých 6 číslic z prijímajúceho do odovzdávajúceho, potom druhých 6 naopak
 //   prijímajúci → odovzdávajúci   súhlas – až po OPÍSANÍ kódu človekom
 //   odovzdávajúci → prijímajúci   zapečatené tajomstvá – až po OPÍSANÍ kódu človekom A súhlase
@@ -13,13 +13,14 @@
 //
 // Čokoľvek iné (iné poradie, iná rola, neotvorená správa) párovanie skončí a nič sa neodovzdá.
 // Kód overuje aj prijímajúci: kto odfotil QR kód a ovláda server, by ho inak pripojil k vlastnému účtu.
+// Číslice overujú prvé správy a v nich čerstvé kľúče, preto platia aj pre každú správu po nich.
 
 import { type Bajty, CASY, cestaSchranky, naB64, SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, zB64 } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import { textAleboNic } from '../dokumenty/polia'
 import type { Prostredie } from '../prostredie'
 import type { KodChyby, Parovanie, StavParovania } from '../rozhranie'
-import { KanalParovania, type KontrolneKody, kodujQr, kontrolneKody, type ObsahQr, sediZavazok, type StranaQr, zavazok } from '../sifrovanie/parovanie'
+import { cerstvyPar, KanalParovania, type KontrolneKody, kodujQr, kontrolneKody, type ObsahQr, odtlacokUvodu, sediZavazok, type StranaQr, zavazok } from '../sifrovanie/parovanie'
 import { nahodne, rovnakeTajne } from '../sifrovanie/primitiva'
 import type { Soket } from '../siet/spojenie'
 import { Hodnota } from '../sledovane'
@@ -54,6 +55,8 @@ export class RelaciaParovania implements Parovanie {
   #spracuva: Promise<void> = Promise.resolve()
 
   readonly #moje = nahodne(32)
+  readonly #cerstvy = cerstvyPar()
+  #cerstvyDruhej: Bajty | undefined
   #zavazokDruhej: Bajty | undefined
   #prvaSnima: Bajty | undefined
   #prvaUkazuje: Bajty | undefined
@@ -108,7 +111,7 @@ export class RelaciaParovania implements Parovanie {
   async #prisla(data: unknown): Promise<void> {
     if (typeof data === 'string') {
       if (data === SCHRANKA_RAMEC.pripojena && this.strana === 'snima' && this.#prvaSnima === undefined) {
-        this.#prvaSnima = this.#posli({ typ: 'zavazok', zavazok: naB64(zavazok(this.#moje)), rola: this.rola, ...this.ulohy.predstavenie })
+        this.#prvaSnima = this.#posli({ typ: 'zavazok', zavazok: naB64(zavazok(this.#moje)), kx: naB64(this.#cerstvy.verejny), rola: this.rola, ...this.ulohy.predstavenie })
       }
       if (data === SCHRANKA_RAMEC.odisla) throw new Chyba('zrusene', 'druhá strana odišla')
       return
@@ -122,7 +125,7 @@ export class RelaciaParovania implements Parovanie {
     else await this.#poKode(m)
   }
 
-  /** Úvod: predstavenie so záväzkom, potom odhalenie. */
+  /** Úvod: predstavenie so záväzkom a čerstvým kľúčom, potom odhalenie. */
   #uvod(m: Sprava, ramec: Bajty): void {
     if (this.strana === 'ukazuje') {
       if (this.#prvaSnima === undefined) {
@@ -130,7 +133,7 @@ export class RelaciaParovania implements Parovanie {
         this.#zavazokDruhej = zB64(String(m['zavazok']), 32)
         this.#prvaSnima = ramec
         this.#posudDruhu(m)
-        this.#prvaUkazuje = this.#posli({ typ: 'cislo', cislo: naB64(this.#moje), rola: this.rola, ...this.ulohy.predstavenie })
+        this.#prvaUkazuje = this.#posli({ typ: 'cislo', cislo: naB64(this.#moje), kx: naB64(this.#cerstvy.verejny), rola: this.rola, ...this.ulohy.predstavenie })
         return
       }
       if (m['typ'] !== 'odhalenie') throw new Chyba('neplatne')
@@ -146,11 +149,14 @@ export class RelaciaParovania implements Parovanie {
       this.#posli({ typ: 'odhalenie', cislo: naB64(this.#moje) })
     }
     const [rs, ru] = this.strana === 'snima' ? [this.#moje, this.#cislaDruhej] : [this.#cislaDruhej, this.#moje]
-    this.#kody = kontrolneKody(this.obsah.t, this.#prvaSnima!, this.#prvaUkazuje!, rs, ru)
+    const uvod = odtlacokUvodu(this.#prvaSnima!, this.#prvaUkazuje!, rs, ru)
+    this.#kanal.poUvode(this.#cerstvy, this.#cerstvyDruhej!, uvod)
+    this.#kody = kontrolneKody(this.obsah.t, uvod)
     this.#cakajNaPotvrdenie()
   }
 
   #posudDruhu(m: Sprava): void {
+    this.#cerstvyDruhej = zB64(String(m['kx']), 32)
     // Rolu určuje obrazovka každej strany; rovnaké roly znamenajú, že jeden z ľudí robí niečo iné.
     if (m['rola'] !== (this.rola === 'odovzdava' ? 'prijima' : 'odovzdava')) throw new Chyba('neplatne')
     this.#potvrdenie = this.ulohy.posud(m)
@@ -224,7 +230,10 @@ export class RelaciaParovania implements Parovanie {
   async zrus(): Promise<void> {
     if (this.#koniec) return
     try {
-      if (this.#prvaSnima !== undefined) this.#posli({ typ: 'zrusene' })
+      // Kým ukazujúca strana čaká na odhalenie, nevie, ktorým kľúčom druhá strana práve číta; zrušenie jej
+      // vtedy oznámi server tým, že sa táto strana odpojila.
+      const medzi = this.strana === 'ukazuje' && this.#kody === undefined
+      if (this.#prvaSnima !== undefined && !medzi) this.#posli({ typ: 'zrusene' })
     } catch {
       // spojenie už nie je
     }

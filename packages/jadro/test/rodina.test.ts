@@ -41,9 +41,21 @@ function dorucene(s: ServerVPamati, kto: string, od = 0): { okruh: number; dok: 
   return von
 }
 
-/** Server stratí správu s novou epochou: výmena kľúča sa nedokončí. */
-const stratVymenu = (s: ServerVPamati): void => {
-  s.filter = (x) => (x.kto === 'A' && x.smer === 'na_server' && x.url.includes('/s/') && typeof x.data !== 'string' && x.data[0] === 7 ? { data: [] } : undefined)
+/** Server stratí správu s novou epochou (od A, alebo od každého): výmena kľúča sa nedokončí. */
+const stratVymenu = (s: ServerVPamati, od: 'A' | 'vsetci' = 'A'): void => {
+  s.filter = (x) => ((od === 'vsetci' || x.kto === od) && x.smer === 'na_server' && x.url.includes('/s/') && typeof x.data !== 'string' && x.data[0] === 7 ? { data: [] } : undefined)
+}
+
+/**
+ * Hlavný účet odoberie viacerých, kým server správy s novým kľúčom stráca; potom na všetkých stačí jedna výmena.
+ * Reťaz odvtedy dovoľuje aj vyššie epochy, než naozaj vznikli, takže podstrčený kľúč ďalšej epochy ňou prejde.
+ */
+async function odoberNaraz(s: ServerVPamati, a: Zariadenie, koho: readonly Zariadenie[], ostatni: readonly Zariadenie[]): Promise<void> {
+  stratVymenu(s, 'vsetci')
+  for (const z of koho) await pockaj(a.jadro.rodina.odober(idClena(z)))
+  s.filter = undefined
+  s.pretrhni()
+  await zosynchronizovane(a, ...ostatni)
 }
 
 describe('rodina, roly a kľúče', () => {
@@ -314,6 +326,90 @@ describe('rodina, roly a kľúče', () => {
     expect(b.stavSync.cakaNaKluc).toBe(false)
   })
 
+  test('R23 pád hneď po príchode kľúča: čo naň čakalo, sa po štarte otvorí', async () => {
+    let poPrichode = 0
+    let predPrichodom = 0
+    for (let bod = 0; bod < 16; bod++) {
+      const { s, a, c, x } = await rodina({ c: 'dieta', x: 'dieta' })
+      // Nový kľúč server pre C zatiaľ nevydá; poznámka, ktorú zašifruje, na kľúč čaká.
+      s.upravSpravu = (m, _p, komu) => (komu.kto === 'c' && m.typ === 'kluce' ? { ...m, baliky: m.baliky.slice(0, 1) } : m)
+      await pockaj(a.jadro.rodina.odober(idClena(x)))
+      await zosynchronizovane(a)
+      await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'po výmene' }))
+      await zosynchronizovane(a)
+      await kym(() => c.jadro.zlozkaRodiny!.prijimac.odlozenych('kluc') > 0, 'obálka čaká na kľúč')
+      // Pád `bod` krokov úložiska po tom, čo kľúč príde.
+      let caka = false
+      let zabite = false
+      s.upravSpravu = (m, _p, komu) => {
+        if (komu.kto === 'c' && m.typ === 'kluce' && !caka) {
+          caka = true
+          setTimeout(() => {
+            void (async () => {
+              for (let k = 0; k < bod; k++) await new Promise<void>((v) => setImmediate(v))
+              c.zabi()
+              zabite = true
+            })()
+          }, s.oneskorenie)
+        }
+        return m
+      }
+      s.pretrhni('c')
+      await kym(() => zabite, 'pád')
+      s.vypni('c')
+      await c.znova()
+      if (stavR(c).kluc(0, 1) === undefined) predPrichodom++
+      else poPrichode++
+      c.zapniSiet()
+      await zosynchronizovane(a, c)
+      expect(await mena(c), `pád ${bod}`).toEqual(['po výmene'])
+      expect(c.stavSync.cakaNaKluc, `pád ${bod}`).toBe(false)
+      for (const z of [a, c]) await pockaj(z.jadro.zatvor())
+    }
+    // Skúška skúšky: pády padli pred uložením kľúča aj po ňom.
+    expect(predPrichodom).toBeGreaterThan(0)
+    expect(poPrichode).toBeGreaterThan(0)
+  }, 180_000)
+
+  test('R23 zápis zlyhá pri spracovaní nového kľúča: dokončí sa pri ďalšom spojení, aj bez reštartu', async () => {
+    let zlyhalo = 0
+    for (let ktory = 0; ktory < 6; ktory++) {
+      const { s, a, c, x } = await rodina({ c: 'dieta', x: 'dieta' })
+      s.upravSpravu = (m, _p, komu) => (komu.kto === 'c' && m.typ === 'kluce' ? { ...m, baliky: m.baliky.slice(0, 1) } : m)
+      await pockaj(a.jadro.rodina.odober(idClena(x)))
+      await zosynchronizovane(a)
+      await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'po výmene' }))
+      await zosynchronizovane(a)
+      await kym(() => c.jadro.zlozkaRodiny!.prijimac.odlozenych('kluc') > 0, 'obálka čaká na kľúč')
+      // Kľúč príde a zápis číslo `ktory` od tej chvíle zlyhá; aplikácia beží ďalej.
+      const { db } = c.jadro.spravca
+      const zapis = db.zapis.bind(db)
+      let n = -1
+      db.zapis = (obchody, f) => {
+        if (n >= 0 && n++ === ktory) {
+          zlyhalo++
+          return Promise.reject(new Error('zápis zlyhal'))
+        }
+        return zapis(obchody, f)
+      }
+      s.upravSpravu = (m, _p, komu) => {
+        if (komu.kto === 'c' && m.typ === 'kluce' && n < 0) setTimeout(() => (n = 0), s.oneskorenie - 1)
+        return m
+      }
+      s.pretrhni('c')
+      await posun(20_000)
+      await zosynchronizovane(a, c)
+      expect(await mena(c), `zápis ${ktory}`).toEqual(['po výmene'])
+      expect(c.stavSync.cakaNaKluc, `zápis ${ktory}`).toBe(false)
+      // Kľúč je naozaj uložený, nielen v pamäti.
+      s.vypni('c')
+      await c.restart()
+      expect(stavR(c).kluc(0, 1), `zápis ${ktory}`).toBeDefined()
+      for (const z of [a, c]) await pockaj(z.jadro.zatvor())
+    }
+    expect(zlyhalo).toBeGreaterThan(2)
+  }, 120_000)
+
   test('R23 balíky od bývalého hlavného účtu nahradí ten, ktorý ostal', async () => {
     const { s, a, b, c, d, r } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely' })
     await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
@@ -383,9 +479,14 @@ describe('rodina, roly a kľúče', () => {
   })
 
   test('R9 podvrhnuté balíky kľúča', async () => {
-    const { a, b, c } = await rodina({ b: 'dospely', c: 'dospely' })
+    const { s, a, b, c, d } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely' })
     await pockaj(a.jadro.rodina.zmenRolu(idClena(c), 'hlavny'))
-    await zosynchronizovane(a, b, c)
+    await zosynchronizovane(a, b, c, d)
+    // Po odobratí D má vzniknúť epocha 1, len jej kľúč ešte neprišiel: každý balík nižšie má padnúť na vlastnej chybe.
+    stratVymenu(s, 'vsetci')
+    await pockaj(a.jadro.rodina.odober(idClena(d)))
+    await kym(() => stavR(b).retaz.n === stavR(a).retaz.n && stavR(b).moznaEpocha(0) === 1, 'odobratie D')
+    expect(stavR(b).najvyssiaEpocha(0)).toBe(0)
     const moj = b.jadro.toto.ucet
     const prijemca = { id: moj.idClena, ucetKxPk: moj.kx.verejny }
     const { semienko } = stavR(b).okruh(0)!
@@ -405,6 +506,8 @@ describe('rodina, roly a kľúče', () => {
       'podpis hlavného účtu pri cudzom kľúči': kodujBalik({ ...dekodujBalik(odClena), podpisal: dekodujBalik(dobry).podpisal }, dekodujBalik(dobry).podpis, dekodujBalik(odClena).zapecatene),
       'pre iný okruh': vyrobBalik(retaz, 1, kluc(1, retaz.n), semienko, prijemca, hlavny),
       'pre iného člena': vyrobBalik(retaz, 0, kluc(1, retaz.n), semienko, { id: idClena(c), ucetKxPk: c.jadro.toto.ucet.kx.verejny }, hlavny),
+      'epocha, na ktorú v reťazi nie je dosť odobratí': vyrobBalik(retaz, 0, kluc(2, retaz.n), semienko, prijemca, hlavny),
+      'epocha 1 staršia než odobratie, po ktorom vznikla': vyrobBalik(retaz, 0, kluc(1, retaz.n - 1), semienko, prijemca, hlavny),
     }
     for (const [meno, x] of Object.entries(zleBaliky)) {
       expect(stavR(b).prijmiBaliky(0, [x]).zmena, meno).toBe(false)
@@ -412,6 +515,8 @@ describe('rodina, roly a kľúče', () => {
     }
     // (c) C bol hlavný a medzitým ho odobrali; jeho balík nesie n spred odobratia
     await pockaj(a.jadro.rodina.odober(idClena(c)))
+    s.filter = undefined
+    s.pretrhni('A')
     await zosynchronizovane(a, b)
     expect(stavR(b).najvyssiaEpocha(0)).toBe(1)
     const odC = vyrobBalik(predOdobratim, 0, kluc(2, predOdobratim.n), semienko, prijemca, c.jadro.toto.ucet.identita)
@@ -470,11 +575,12 @@ describe('rodina, roly a kľúče', () => {
   })
 
   test('R24 kľúč, ktorý člen dostal od neskôr odobratého hlavného účtu, nahradí platný a nič sa nestratí', async () => {
-    const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+    const { s, a, b, c, d, e, r } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely', e: 'dospely' })
     await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
-    await zosynchronizovane(a, b, c)
+    await odoberNaraz(s, a, [d, e], [b, c])
+    expect(s.priestor(r).epochy[0]).toBe(1)
     const podstrceny = nahodne(32)
-    const baliky = stavR(b).balikyPre(idClena(c), 0, [{ epocha: 1, kluc: podstrceny, n: stavR(b).retaz.n }])!
+    const baliky = stavR(b).balikyPre(idClena(c), 0, [{ epocha: 2, kluc: podstrceny, n: stavR(b).retaz.n }])!
     expect(stavR(c).prijmiBaliky(0, baliky)).toMatchObject({ zmena: true, zle: 0 })
     // Server C zatají, že B už v rodine nie je, a jeho obálky novej epochy pokojne prijíma.
     const { n } = stavR(c).retaz
@@ -498,7 +604,7 @@ describe('rodina, roly a kľúče', () => {
     s.pretrhni('c')
     await pockaj(rodinny(c).poznamky.vytvor({ nazov: 'od C, po odobratí' }))
     await zosynchronizovane(a, c)
-    expect(naHex(stavR(c).kluc(0, 1)!)).toBe(naHex(stavR(a).kluc(0, 1)!))
+    expect(naHex(stavR(c).kluc(0, 2)!)).toBe(naHex(stavR(a).kluc(0, 2)!))
     expect(otvoritelne(r, poslane(s, r, 'c', od), podstrceny)).toBe(0)
     const vsetky = ['od A', 'od C, po odobratí', 'od C, starým kľúčom']
     expect(await mena(a)).toEqual(vsetky)
@@ -506,25 +612,29 @@ describe('rodina, roly a kľúče', () => {
     // Nový kľúč ostane aj po reštarte a B so svojím ním už nepohne.
     await c.restart()
     await zosynchronizovane(a, c)
-    expect(naHex(stavR(c).kluc(0, 1)!)).toBe(naHex(stavR(a).kluc(0, 1)!))
+    expect(naHex(stavR(c).kluc(0, 2)!)).toBe(naHex(stavR(a).kluc(0, 2)!))
     expect(stavR(c).prijmiBaliky(0, baliky).zmena).toBe(false)
   })
 
-  test('R24 podstrčený kľúč vzdialenej epochy nezablokuje člena ani hlavný účet', async () => {
-    const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+  test('R24 podstrčený kľúč vyššej epochy nezablokuje člena ani hlavný účet', async () => {
+    const { s, a, b, c, d, e, f, r } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely', e: 'dospely', f: 'dospely' })
     await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
-    await zosynchronizovane(a, b, c)
+    await odoberNaraz(s, a, [d, e, f], [b, c])
+    expect(s.priestor(r).epochy[0]).toBe(1)
     for (const z of [a, c]) {
-      const baliky = stavR(b).balikyPre(idClena(z), 0, [{ epocha: 99, kluc: nahodne(32), n: stavR(b).retaz.n }])!
-      expect(stavR(z).prijmiBaliky(0, baliky).zmena).toBe(true)
+      const balik = (epocha: number): Bajty[] => stavR(b).balikyPre(idClena(z), 0, [{ epocha, kluc: nahodne(32), n: stavR(b).retaz.n }])!
+      // Tri odobratia dovolia najviac epochu 3; o epoche 99 netreba nič ďalšie vedieť.
+      expect(stavR(z).prijmiBaliky(0, balik(99))).toMatchObject({ zmena: false, zle: 1 })
+      expect(stavR(z).prijmiBaliky(0, balik(3)).zmena).toBe(true)
     }
     await pockaj(a.jadro.rodina.odober(idClena(b)))
-    await kym(() => s.priestor(r).epochy[0] === 1, 'výmena kľúča')
+    await kym(() => s.priestor(r).epochy[0] === 2, 'výmena kľúča')
     s.pretrhni()
     await pockaj(rodinny(c).poznamky.vytvor({ nazov: 'ide to ďalej' }))
     await zosynchronizovane(a, c)
     expect(await mena(a)).toEqual(['ide to ďalej'])
-    expect([a, c].map((z) => stavR(z).najvyssiaEpocha(0))).toEqual([1, 1])
+    expect([a, c].map((z) => stavR(z).najvyssiaEpocha(0))).toEqual([2, 2])
+    expect([a, c].map((z) => stavR(z).kluc(0, 3))).toEqual([undefined, undefined])
   })
 
   test('R24 písanie počas čakania na kľúč ostane v zariadení a po výmene odíde celé', async () => {
@@ -563,6 +673,243 @@ describe('rodina, roly a kľúče', () => {
     expect(poslane(s, r, 'b', od).length).toBeGreaterThan(0)
     expect(otvoritelne(r, poslane(s, r, 'b', od), staryKluc)).toBe(0)
     expect(b.stavSync).toMatchObject({ cakaNaKluc: false, caka: 0 })
+  })
+
+  /** Obálka s novou poznámkou, akú by v spolupráci so serverom vložil do radu bývalý člen `kto`. */
+  const vlozPoznamku = (s: ServerVPamati, r: string, kto: Zariadenie, dok: string, epocha: number, kluc: Uint8Array): void =>
+    s.priestor(r).podvrhni(0, podvrhnuta(kto, { priestor: r, dok, okruh: 0, epocha, kluc, text: zmenaHlavicky('poznamka', { nazov: `od bývalého, epocha ${epocha}`, vytvorene: 1, upravene: 1 }) }))
+
+  test('R25 kľúč epochy, ktorá podľa reťaze nevznikla, člena od rodiny neodreže', async () => {
+    const { s, a, b, c, r } = await rodina({ b: 'dospely', c: 'dospely' })
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await zosynchronizovane(a, b, c)
+    const podstrceny = nahodne(32)
+    const baliky = stavR(b).balikyPre(idClena(c), 0, [{ epocha: 99, kluc: podstrceny, n: stavR(b).retaz.n }])!
+    expect(stavR(c).prijmiBaliky(0, baliky)).toMatchObject({ zmena: false, zle: 1 })
+    await pockaj(a.jadro.rodina.odober(idClena(b)))
+    await kym(() => s.priestor(r).epochy[0] === 1, 'výmena kľúča')
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'pred podvrhom' }))
+    await zosynchronizovane(a, c)
+    vlozPoznamku(s, r, b, 'ab'.repeat(16), 99, podstrceny)
+    await posun(5000)
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'po podvrhu' }))
+    await zosynchronizovane(a, c)
+    const vsetky = ['po podvrhu', 'pred podvrhom']
+    for (const z of [a, c]) {
+      expect(await mena(z), z.meno).toEqual(vsetky)
+      // Človek sa o tom dozvie, raz, a na kľúč, ktorý nikdy nepríde, nečaká.
+      expect(z.udalost('podozrivy_server'), z.meno).toHaveLength(1)
+      expect(z.stavSync, z.meno).toMatchObject({ stav: 'synchronizovane', cakaNaKluc: false, caka: 0 })
+    }
+    await c.restart()
+    await posun(180_000)
+    expect(await mena(c)).toEqual(vsetky)
+    expect(c.udalost('podozrivy_server')).toHaveLength(1)
+  })
+
+  /**
+   * C má od neskôr odobratého hlavného účtu B kľúč epochy 3, hoci vznikla len epocha 1. Server mu odobratie B tají
+   * a do radu vloží obálku epochy 3; za ňou ide poctivý život rodiny. `koniec` server prestane klamať.
+   */
+  const podstrcenaEpocha = async () => {
+    const x = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely', e: 'dospely', f: 'dospely' })
+    const { s, a, b, c, d, e, f, r } = x
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await odoberNaraz(s, a, [d, e, f], [b, c])
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'začiatok' }))
+    await zosynchronizovane(a, b, c)
+    const podstrceny = nahodne(32)
+    const kluc1 = Uint8Array.from(stavR(b).kluc(0, 1)!)
+    const baliky = stavR(b).balikyPre(idClena(c), 0, [{ epocha: 3, kluc: podstrceny, n: stavR(b).retaz.n }])!
+    const { n } = stavR(c).retaz
+    s.upravSpravu = (m, p, komu) => {
+      if (komu.kto !== 'c' || p.id !== r) return m
+      if (m.typ === 'vitaj') return { ...m, clenstvo_n: n, okruhy: m.okruhy.map((o) => ({ ...o, epocha: 1 })) }
+      if (m.typ === 'nova_epocha' || m.typ === 'zaznamy') return undefined
+      return m.typ === 'kluce' && m.okruh === 0 ? { ...m, epocha: 1, baliky: [...m.baliky, ...baliky] } : m
+    }
+    expect(stavR(c).prijmiBaliky(0, baliky).zmena).toBe(true)
+    await pockaj(c.jadro.zlozkaRodiny!.sync.o.ulozKluce(stavR(c)))
+    vlozPoznamku(s, r, b, 'ab'.repeat(16), 3, podstrceny)
+    await posun(3000)
+    // Kým C o odobratí nevie, je pre neho B hlavný účet a jeho obálka platí.
+    expect(await mena(c)).toEqual(['od bývalého, epocha 3', 'začiatok'])
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'od A, epocha 1' }))
+    await zosynchronizovane(a)
+    await pockaj(a.jadro.rodina.odober(idClena(b)))
+    await kym(() => s.priestor(r).epochy[0] === 2, 'výmena kľúča')
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'od A, epocha 2' }))
+    await zosynchronizovane(a)
+    // Kľúčom, ktorý B naozaj mal, vloží obálku až za poctivé obálky novej epochy.
+    vlozPoznamku(s, r, b, 'cd'.repeat(16), 1, kluc1)
+    await posun(5000)
+    expect(await mena(c)).not.toContain('od A, epocha 2')
+    return { ...x, podstrceny, koniec: () => (s.upravSpravu = undefined) }
+  }
+  const PODSTRCENE = ['od A, epocha 1', 'od A, epocha 2', 'od bývalého, epocha 3', 'začiatok']
+
+  test('R25 podstrčený kľúč sa po odobratí vyhodí a všetko, čo jeho pomocou zatienil, sa vráti', async () => {
+    const { s, a, b, c, r, podstrceny, koniec } = await podstrcenaEpocha()
+    expect(await mena(c)).not.toContain('od A, epocha 1')
+    koniec()
+    s.pretrhni('c')
+    await kym(() => stavR(c).kluc(0, 2) !== undefined, 'nový kľúč')
+    await zosynchronizovane(a, c)
+    // Podvrh z času, keď C o odobratí nevedel, ostane; druhý, vložený za novú epochu, nie.
+    expect(await mena(c)).toEqual(PODSTRCENE)
+    expect(stavR(c).okruh(0)!.kluce.map((k) => k.epocha)).toEqual([0, 1, 2])
+    // Tá istá obálka vložená znova už C nezastaví ani sa neotvorí.
+    vlozPoznamku(s, r, b, 'ef'.repeat(16), 3, podstrceny)
+    await posun(3000)
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'ďalej' }))
+    await pockaj(rodinny(c).poznamky.vytvor({ nazov: 'od C' }))
+    await zosynchronizovane(a, c)
+    expect(await mena(c)).toEqual([...PODSTRCENE, 'od C', 'ďalej'].sort())
+    expect(c.jadro.spravca.riadok(r, 'ef'.repeat(16))).toBeUndefined()
+    expect(c.stavSync).toMatchObject({ stav: 'synchronizovane', cakaNaKluc: false, caka: 0 })
+    // Kľúč sa nevráti po reštarte, z balíka ani z dokumentu účtu.
+    await c.restart()
+    await zosynchronizovane(a, c)
+    expect(stavR(c).kluc(0, 3)).toBeUndefined()
+    expect(JSON.stringify(c.jadro.udaje.klucenka()[0]!.okruhy[0]!.kluce.map((k) => k.epocha))).toBe('[0,1,2]')
+    // Ani keď ho do dokumentu medzitým vráti iné zariadenie a toto sa o tom dozvie až pri štarte.
+    const { okruhy } = stavR(c).kluce
+    await pockaj(c.jadro.udaje.ulozKluce({ ...stavR(c).kluce, okruhy: { ...okruhy, 0: { ...okruhy[0]!, kluce: [...okruhy[0]!.kluce, { epocha: 3, kluc: podstrceny, n: 5 }] } } }))
+    expect(c.jadro.udaje.klucenka()[0]!.okruhy[0]!.kluce).toHaveLength(4)
+    expect(stavR(c).kluc(0, 3)).toBeUndefined()
+    s.vypni('c')
+    await c.restart()
+    expect(stavR(c).kluc(0, 3)).toBeUndefined()
+    expect(c.jadro.udaje.klucenka()[0]!.okruhy[0]!.kluce).toHaveLength(3)
+    c.zapniSiet()
+    await zosynchronizovane(a, c)
+    // C svoje veci poslal znova, takže podvrh vidia aj ostatní a zariadenia sa nerozišli.
+    expect(await stav(c, { priestor: r })).toEqual(await stav(a, { priestor: r }))
+  })
+
+  test('R25 začiatok každej epochy sa pamätá zvlášť, aj keď ho podstrčená prekryje a rad sa číta odznova', async () => {
+    const { c } = await podstrcenaEpocha()
+    const { prijimac } = c.jadro.zlozkaRodiny!
+    const zaciatky = (): number[] => prijimac.stavOkruhu(0).epochy.map((x) => x.epocha)
+    expect(zaciatky()).toEqual([0, 1, 3])
+    await pockaj(prijimac.novaGeneracia())
+    expect(zaciatky()).toEqual([0, 1, 3])
+    expect(prijimac.stavOkruhu(0).epochy.every((x) => x.od === 0)).toBe(true)
+    // Keď sa podstrčený kľúč vyhodí, ostane v platnosti to, čo sa zistilo pravými.
+    await pockaj(prijimac.zosuladEpochy())
+    expect(zaciatky()).toEqual([0, 1, 3])
+    const kluc = prijimac.o.kluc
+    ;(prijimac.o as { kluc: typeof kluc }).kluc = (okruh, epocha) => (epocha === 3 ? undefined : kluc(okruh, epocha))
+    await pockaj(prijimac.zosuladEpochy())
+    expect(zaciatky()).toEqual([0, 1])
+  })
+
+  test('R25 pád v ľubovoľnom okamihu výmeny podstrčeného kľúča: po štarte sa dokončí', async () => {
+    let bezKluca = 0
+    let sKlucom = 0
+    for (let bod = 0; bod < 30; bod += 2) {
+      const { s, a, c, koniec } = await podstrcenaEpocha()
+      koniec()
+      // Pád `bod` krokov úložiska po tom, čo balíky kľúčov prišli do zariadenia.
+      let caka = false
+      let zabite = false
+      s.upravSpravu = (m, _p, komu) => {
+        if (komu.kto === 'c' && m.typ === 'kluce' && m.okruh === 0 && !caka) {
+          caka = true
+          setTimeout(() => {
+            void (async () => {
+              for (let i = 0; i < bod; i++) await new Promise<void>((v) => setImmediate(v))
+              c.zabi()
+              zabite = true
+            })()
+          }, s.oneskorenie)
+        }
+        return m
+      }
+      s.pretrhni('c')
+      await kym(() => zabite, 'pád')
+      // Čo sa po páde stihlo uložiť, ukáže kľúčenka hneď po otvorení, ešte pred spojením.
+      s.vypni('c')
+      await c.znova()
+      if (c.jadro.udaje.klucenka()[0]!.okruhy[0]!.kluce.some((k) => k.epocha === 2)) sKlucom++
+      else bezKluca++
+      c.zapniSiet()
+      await zosynchronizovane(a, c)
+      expect(await mena(c), `pád ${bod}`).toEqual(PODSTRCENE)
+      expect(stavR(c).okruh(0)!.kluce.map((k) => k.epocha), `pád ${bod}`).toEqual([0, 1, 2])
+      expect(c.stavSync.cakaNaKluc, `pád ${bod}`).toBe(false)
+      for (const z of [a, c]) await pockaj(z.jadro.zatvor())
+    }
+    // Skúška skúšky: pády padli pred uložením nového kľúča aj po ňom.
+    expect(bezKluca).toBeGreaterThan(0)
+    expect(sKlucom).toBeGreaterThan(0)
+  }, 180_000)
+
+  test('R25 druhé zariadenie toho istého účtu podstrčený kľúč nevráti', async () => {
+    const { s, a, c, koniec } = await podstrcenaEpocha()
+    // C2 dostane pri párovaní kľúče od C aj s podstrčeným, server mu však neklame.
+    const c2 = new Zariadenie('c2', s)
+    await sparuj(c, c2)
+    await kym(() => stavR(c2).kluc(0, 2) !== undefined, 'nový kľúč')
+    await zosynchronizovane(c2)
+    expect(stavR(c2).kluc(0, 3)).toBeUndefined()
+    // Kto o odobratí vie od začiatku, podvrh neotvorí vôbec.
+    expect(await mena(c2)).toEqual(PODSTRCENE.filter((x) => !x.startsWith('od bývalého')))
+    // Do C prišiel nový kľúč cez dokument účtu; o odobratí stále nevie, preto podstrčený ešte má.
+    await kym(() => stavR(c).kluc(0, 2) !== undefined, 'nový kľúč z druhého zariadenia')
+    expect(stavR(c).kluc(0, 3)).toBeDefined()
+    koniec()
+    s.pretrhni('c')
+    await kym(() => stavR(c).kluc(0, 3) === undefined, 'vyhodenie podstrčeného kľúča')
+    await zosynchronizovane(a, c, c2)
+    for (const z of [c, c2]) {
+      expect(await mena(z), z.meno).toEqual(PODSTRCENE)
+      expect(z.jadro.udaje.klucenka()[0]!.okruhy[0]!.kluce.map((k) => k.epocha), z.meno).toEqual([0, 1, 2])
+      expect(z.stavSync, z.meno).toMatchObject({ stav: 'synchronizovane', cakaNaKluc: false, caka: 0 })
+    }
+  })
+
+  test('R25 poctivý člen: dlho bez siete, dva hlavné účty naraz a server vrátený v čase', async () => {
+    const { s, a, b, c, d, e, f, g, r } = await rodina({ b: 'dospely', c: 'dospely', d: 'dospely', e: 'dospely', f: 'dospely', g: 'dospely' })
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await zosynchronizovane(a, b, c, d, e, f, g)
+    c.vypniSiet()
+    await pockaj(rodinny(c).poznamky.vytvor({ nazov: 'od C bez siete' }))
+    await pockaj(a.jadro.rodina.odober(idClena(d)))
+    await zosynchronizovane(a, b)
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'po D' }))
+    // E a F odoberú naraz dva hlavné účty; koľko výmen z toho bude, závisí od poradia na serveri.
+    await pockaj(Promise.all([a.jadro.rodina.odober(idClena(e)), b.jadro.rodina.odober(idClena(f))]))
+    await zosynchronizovane(a, b)
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'po E a F' }, { okruh: 'dospeli' }))
+    await zosynchronizovane(a, b)
+    const p = s.priestor(r)
+    const zaloha = { rady: [[...p.rady[0]], [...p.rady[1]]] as typeof p.rady, epochy: [...p.epochy] as typeof p.epochy, retaz: p.retaz!.kopia(), kluce: new Map(p.kluce) }
+    await pockaj(a.jadro.rodina.odober(idClena(g)))
+    await zosynchronizovane(a, b)
+    await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'po G' }))
+    await zosynchronizovane(a, b)
+    const najvyssia = p.epochy[0]!
+    // Server sa vráti pred odobratie G; prvý sa ozve B, potom A a nakoniec C.
+    a.vypniSiet()
+    b.vypniSiet()
+    Object.assign(p, zaloha)
+    b.zapniSiet()
+    await zosynchronizovane(b)
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'po návrate servera' }))
+    a.zapniSiet()
+    await zosynchronizovane(a, b)
+    c.zapniSiet()
+    await zosynchronizovane(a, b, c)
+    const vsetky = ['od C bez siete', 'po D', 'po E a F', 'po G', 'po návrate servera']
+    for (const z of [a, b, c]) {
+      expect(await mena(z), z.meno).toEqual(vsetky)
+      expect(z.stavSync.cakaNaKluc, z.meno).toBe(false)
+      expect(z.jadro.zlozkaRodiny!.prijimac.odlozenych('poskodena'), z.meno).toBe(0)
+      expect(stavR(z).okruh(0)!.kluce.map((k) => k.epocha), z.meno).toEqual(Array.from({ length: najvyssia + 1 }, (_, i) => i))
+    }
+    expect(c.udalost('podozrivy_server')).toEqual([])
+    expect(await stav(c, { priestor: r })).toEqual(await stav(a, { priestor: r }))
   })
 
   test('R10 povýšenie dieťaťa: vidí aj staré dáta zo všetkých epoch', async () => {

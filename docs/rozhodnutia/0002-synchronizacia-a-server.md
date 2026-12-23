@@ -102,7 +102,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Nové zariadenie alebo novo získaný okruh začína s kurzorom 0 a pri prvom načítaní používa `importBatch`.
 - Okruh dokumentu je pevný; obálku známeho dokumentu z iného okruhu klient zahodí (O1).
 - **Epocha v rade okruhu nikdy neklesá** (P1): obálku s nižšou epochou, než mala niektorá predošlá obálka v tom istom rade, klient nepoužije (ide do `odlozene` s dôvodom `poskodena`). Odobratý člen spojený so serverom tak nevloží obsah ani náhrobok klientom, ktorí novšiu epochu videli.
-  - Hranica platí už od správy `nova_epocha`, ktorú klient dostal na dočítanom rade, hneď ako má overený kľúč novej epochy; nečaká sa na prvú obálku novej epochy. Samotné tvrdenie servera bez kľúča nič nemení.
+  - Hranica platí už od správy `nova_epocha`, ktorú klient dostal na dočítanom rade, hneď ako má overený kľúč novej epochy; nečaká sa na prvú obálku novej epochy. Samotné tvrdenie servera bez kľúča nič nemení. Začiatok každej epochy sa pamätá zvlášť aj so značkou kľúča, ktorým sa zistil; keď sa kľúč ukáže ako podstrčený, zabudne sa len ten jeho (0003 §7.1).
   - Výnimka: obálka staršej epochy, ktorá neobsahuje **nič, čo klient ešte nemá** (opakovanie po strate servera, §11), sa ticho použije.
   - Odložené obálky (`kluc`) sa posudzujú podľa svojho miesta v rade, nie podľa času, keď prišiel kľúč.
   - Správy `nove`, ktoré prídu skôr, než klient okruh dočíta, sa ignorujú; to isté príde v odpovedi na `daj`.

@@ -50,5 +50,17 @@
       "0I23-4444-47ZG-20G3-0G00-0000-0000-00C4",
       "0123–4444–47ZG–20G3–0G00–0000–0000–00C4"
     ]
+  },
+  "parovanie": {
+    "qr": "PN1:AQEFBQUFBQUFBQUFBQUFBQUFBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY",
+    "prva_snima": "b7cec87f58eb4edd480ec529cd3176412c77807cce846f30a7f4b96c7d753fa749b5cc5b69a2623a37fd48667766cab8d969a0b3988547fc52",
+    "prva_ukazuje": "eec2a3c104ebeb294c75cef437a2d1439c2144be824d6ee8365893040b3ad89025baa952bdac882f0c7caa519069c453b5b915de72d589",
+    "uvod": "7825b1dffe18303606142173ff0f2d18c6f33dc8c33c083b0221b11aee09bc54",
+    "kody": {
+      "prijimajuca": "458079",
+      "odovzdavajuca": "657802"
+    },
+    "po_uvode_snima": "908543e8612f98740cbd9d0f8b239a801140ed2800ee8e57ffeffd0e5839acb354dcdc2fde020e934c207b6eaa173bbeefb7dd7febdbec61",
+    "po_uvode_ukazuje": "1f9cb0abeb1d6823441b84c1067dfa9cbae66fe4f2a29676557892956512d15c2d18fee6f5584317a8ede9fcf7c35be707b85f928e688989c12e59"
   }
 }
