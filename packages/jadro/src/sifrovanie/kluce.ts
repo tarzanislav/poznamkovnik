@@ -76,4 +76,10 @@ export function idDokumentu(semienko: Uint8Array, druh: string, rozlisenie = '',
 }
 
 /** Id dokumentu bez významu; náhodné, aby server z neho nevyčítal ani čas vzniku. */
+/**
+ * Id, pod ktorým pokračuje dokument, ktorý server natrvalo odmieta. Každé zariadenie vypočíta to isté, takže
+ * z jednej poznámky nevzniknú dve.
+ */
+export const idPokracovania = (dok: IdHex): IdHex => prvych16(sha256(textNaBajty(`pn1-pokracovanie|${dok}`)))
+
 export const nahodneIdDokumentu = (): IdHex => naHex(nahodne(16))

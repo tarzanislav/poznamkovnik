@@ -45,6 +45,13 @@ export interface RiadokDokumentu {
   vyprazdnene?: boolean
   /** Obsah je natrvalo zmazaný; ostáva len tento riadok, aby sa dokument neobnovil z oneskorenej obálky. */
   zmazaneTrvalo?: boolean
+  /**
+   * Miestny kôš: dokument natrvalo zmazali inde, kým toto zariadenie nebolo pripojené, a v ňom je stále živý.
+   * Od tohto času (hodiny zariadenia) je v koši; ďalšie zariadenia o tom nevedia.
+   */
+  vKosiOd?: number
+  /** Nezrovnalosť tohto dokumentu už človek videl; druhý raz sa nehlási. */
+  ohlasene?: boolean
   /** Okamžité zmazanie, ktoré server ešte nepotvrdil (0001 §10). */
   hned_caka?: boolean
 }
