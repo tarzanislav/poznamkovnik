@@ -64,6 +64,14 @@ function vratSa(): void {
   history.back()
 }
 
+/**
+ * Načíta stránku odznova. Ťuknutie na tlačidlo zvyčajne zatvorí aj okno a jeho krok späť by práve začaté načítanie
+ * zrušil, preto sa naň počká.
+ */
+export function nacitajStranku(): void {
+  setTimeout(() => potom(() => location.reload()))
+}
+
 function poPohybe(): void {
   aktualna = rozober(location.hash)
   const { vrstva } = stavHistorie()

@@ -7,7 +7,7 @@
   import OknoZapisu from './kostra/OknoZapisu.svelte'
   import { Aktualizacia } from './lib/aktualizacia'
   import { AKTUALIZUJ, type Aktualizovanie, jeSpolocne, kodChyby, nastavJadro, priChybeZapisu, skus } from './lib/app.svelte'
-  import { cesta, chod } from './lib/cesta.svelte'
+  import { cesta, chod, nacitajStranku } from './lib/cesta.svelte'
   import { zaznamenajChybu } from './lib/chyby'
   import { pripravujHladanie } from './lib/hladanie'
   import { pismenoSkratky } from './lib/klavesy'
@@ -177,12 +177,11 @@
     const casovac = setInterval(() => document.visibilityState === 'visible' && void overUlozisko(), 15_000)
     return () => clearInterval(casovac)
   })
-  const nacitajZnova = () => location.reload()
   function nacitajNeskor() {
     odpojene = false
     straz = undefined
     const t = txt().udalosti
-    oznam(t.odpojene, { druh: 'chyba', trvaly: true, akcia: { text: t.nacitatZnova, spusti: nacitajZnova } })
+    oznam(t.odpojene, { druh: 'chyba', trvaly: true, akcia: { text: t.nacitatZnova, spusti: nacitajStranku } })
   }
 
   function udalost(u: UdalostJadra) {
@@ -495,7 +494,7 @@
 {/if}
 
 {#if odpojene}
-  <Otazka nadpis={txt().udalosti.odpojene} text={txt().udalosti.odpojeneText} tlacidlo={txt().udalosti.nacitatZnova} nie={txt().spolocne.neskor} nebezpecna={false} zavri={nacitajNeskor} ano={nacitajZnova} />
+  <Otazka nadpis={txt().udalosti.odpojene} text={txt().udalosti.odpojeneText} tlacidlo={txt().udalosti.nacitatZnova} nie={txt().spolocne.neskor} nebezpecna={false} zavri={nacitajNeskor} ano={nacitajStranku} />
 {/if}
 
 <Toasty />
