@@ -143,9 +143,9 @@ describe('budíky', () => {
     expect(await chybaNaBudiky(s, sprava(o.zmena([cas + BUDIKY.dopredu + 2 * HODINA])))).toBe('budiky:nespravne')
     expect(await chybaNaBudiky(s, sprava(o.zmena([cas - 2 * HODINA])))).toBe('budiky:nespravne')
     expect(await chybaNaBudiky(s, sprava(o.zmena(Array.from({ length: BUDIKY.zaDen + 1 }, (_, i) => (Math.floor(cas / DEN) + 3) * DEN + i))))).toBe('budiky:plny')
-    // Cudzia adresa, cudzie a neznáme zariadenie.
+    // Cudzia adresa; neznáme zariadenie sa len preskočí.
     expect(await chybaNaBudiky(s, sprava({ ...o.zmena([]), adresa: 'https://fcm.googleapis.com@zly.example/' }))).toBe('budiky:nespravne')
-    expect(await chybaNaBudiky(s, sprava({ ...o.zmena([]), zariadenie: nahodneId() }))).toBe('budiky:bez_prava')
+    expect(await chybaNaBudiky(s, sprava({ ...o.zmena([cas + HODINA]), zariadenie: nahodneId() }))).toBeUndefined()
     const dva = o.zmena([cas + HODINA])
     expect(await chybaNaBudiky(s, sprava({ ...dva, nove: [dva.nove[0]!, dva.nove[0]!] }))).toBe('budiky:nespravne')
     expect(await ulozene(p)).toBe('')
@@ -200,6 +200,68 @@ describe('budíky', () => {
     expect(await chybaNaBudiky(s, sprava(o.zmena([den + HODINA, den + HODINA])))).toBe('budiky:plny')
     s.posli(sprava(o.zmena([den + HODINA, den + DEN])))
     expect(await mam(s)).toMatchObject({ zariadenia: [{ dnes: BUDIKY.zaDen - 1, budiky: [expect.any(String), expect.any(String)] }] })
+  })
+
+  it('V24 ani odhlásenie zariadenia denný počet doručení nevynuluje: účet ich má za deň najviac 100', async () => {
+    const { s, o, p } = await novyUcet()
+    const den = (Math.floor(Date.now() / DEN) + 1) * DEN + DEN / 2
+    const najviac = BUDIKY.zaDen * BUDIKY.zariadeni
+    let odmietnute: string | undefined
+    for (let kolo = 0; kolo < 7; kolo++) {
+      const cas = den + kolo * 10 * MINUTA
+      await server.posunHodiny(cas - Date.now())
+      odmietnute = await chybaNaBudiky(s, sprava(o.zmena(Array.from({ length: BUDIKY.zaDen }, () => cas + MINUTA))))
+      await server.posunHodiny(cas + 2 * MINUTA - Date.now())
+      await server.budik(p)
+      s.posli(sprava({ zariadenie: o.z.id, adresa: null, kluc: null, ostavaju: [], nove: [] }))
+      await s.daj(0)
+    }
+    expect(presne(o.adresa)).toHaveLength(najviac)
+    expect(odmietnute).toBe('budiky:preplnene')
+    // Na zajtra sa zoznam nahrať dá a ďalší deň sa počíta znova.
+    s.prijate.splice(0)
+    s.posli(sprava(o.zmena([den + DEN])))
+    expect(await mam(s)).toMatchObject({ zariadenia: [{ budiky: [expect.any(String)] }] })
+    await server.posunHodiny(den + DEN + 1 - Date.now())
+    await server.budik(p)
+    expect(presne(o.adresa)).toHaveLength(najviac + 1)
+    // Tesne po polnoci sa nedá schovať za včerajší čas.
+    const u = await novyUcet()
+    const polnoc = den + DEN + DEN / 2
+    await server.posunHodiny(polnoc + MINUTA - Date.now())
+    for (let i = 0; i < 2; i++) {
+      u.s.posli(sprava(u.o.zmena(Array.from({ length: BUDIKY.zaDen }, () => polnoc - MINUTA))))
+      await u.s.daj(0)
+      await server.budik(u.p)
+    }
+    expect(presne(u.o.adresa)).toHaveLength(BUDIKY.zaDen)
+  }, 30_000)
+
+  it('V24 zoznam neznámeho, odpojeného a zrušeného zariadenia sa preskočí, ostatné platia', async () => {
+    const { ucet, s, o, p } = await novyUcet()
+    const [odpojene, zrusene, nezname] = [new Odber(ucet.zariadenie()), new Odber(ucet.zariadenie()), new Odber(ucet.zariadenie())]
+    for (const x of [odpojene, zrusene]) await (await prihlas(server.url, x.z, p)).s.zavri()
+    const cas = Date.now()
+    s.posli(sprava(zrusene.zmena([cas + HODINA])))
+    await s.daj(0)
+    sluzba.odpovedaj((a) => (a === zrusene.adresa ? 410 : 201))
+    await server.posunHodiny(HODINA + 1)
+    await server.budik(p)
+    s.posli({ typ: 'zablokuj', vyrok: ucet.vyrokZablokuj(odpojene.z.id) })
+    await mam(s)
+    const moja = o.zmena([cas + DEN, cas + 2 * DEN])
+    const co = sprava(odpojene.zmena([cas + DEN]), nezname.zmena([cas + DEN, cas + DEN + 1]), zrusene.zmena([cas + DEN]), moja)
+    s.posli(co)
+    expect((await mam(s))!.zariadenia).toEqual([
+      expect.objectContaining({ zariadenie: zrusene.z.id, zruseny: true, budiky: [] }),
+      expect.objectContaining({ zariadenie: o.z.id, zruseny: false, budiky: moja.nove.map((n) => n.id) }),
+    ])
+    // Každé upozornenie má svoj balík, nie balík z preskočeného zoznamu.
+    await server.posunHodiny(DEN + 1)
+    await server.budik(p)
+    expect(presne(o.adresa).map((x) => x.balik)).toEqual([new Uint8Array(co.upozornenia[4]!)])
+    expect(presne(odpojene.adresa)).toEqual([])
+    expect(presne(nezname.adresa)).toEqual([])
   })
 
   it('V24 budíky má len súkromný priestor vlastného účtu a rátajú sa do jeho denného podielu', async () => {
@@ -284,7 +346,8 @@ describe('budíky', () => {
       await server.budik(p)
       expect(await mam(s)).toMatchObject({ zariadenia: [{ zariadenie: z.id, odtlacok: o.odtlacok, zruseny: true, budiky: [] }, { zruseny: false, budiky: [expect.any(String)] }] })
       expect(await ulozene(p)).not.toContain(o.adresa)
-      expect(await chybaNaBudiky(s, sprava(o.zmena([cas + DEN])))).toBe('budiky:bez_prava')
+      s.posli(sprava(o.zmena([cas + DEN])))
+      expect(await mam(s)).toMatchObject({ zariadenia: [{ zruseny: true, budiky: [] }, {}] })
       o.adresa = novaAdresa()
       s.posli(sprava(o.zmena([cas + DEN])))
       expect(await mam(s)).toMatchObject({ zariadenia: [{ zruseny: false, odtlacok: o.odtlacok }, {}] })
@@ -348,6 +411,39 @@ describe('budíky', () => {
     expect(presne(o.adresa)).toHaveLength(doteraz + 1)
   }, 30_000)
 
+  it('V25 upozornenie na adresu, ktorú server už nepozná, sa zahodí a budík sa netočí dookola', async () => {
+    const { s, o, p, z } = await novyUcet()
+    s.posli(sprava(o.zmena([Date.now() + 1_000])))
+    await s.daj(0)
+    // Ako po vydaní, ktoré zo zoznamu služieb jedného hostiteľa vyradí. Ďalej ide skutočný čas, aby budík zvonil sám.
+    await server.sql(p, "UPDATE meta SET v = replace(v, 'web.push.apple.com', 'stara-sluzba.example') WHERE k = 'budiky'")
+    await server.prerus(p)
+    const { budiky } = await server.stav()
+    await chvilu(2_500)
+    expect((await server.stav()).budiky - budiky).toBe(1)
+    expect(sluzba.prijate.some((x) => x.adresa.includes('stara-sluzba'))).toBe(false)
+    expect(await ulozene(p)).not.toContain('stara-sluzba')
+    // Zariadenie sa dozvie, že odber neplatí, a vypýta si nový.
+    const { s: znova } = await prihlas(server.url, z, p)
+    expect(await mam(znova)).toMatchObject({ zariadenia: [{ zariadenie: z.id, zruseny: true, budiky: [] }] })
+  })
+
+  it('V25 kým služba neodpovedá a niet čo odovzdať, ďalšie zvonenie je najskôr o minútu', async () => {
+    const { s, o, p } = await novyUcet()
+    sluzba.odpovedaj(() => 'mlci')
+    const cas = Date.now()
+    // Druhý čas nezaniká s prvým: bez neho by zvonenie posunula poistka.
+    s.posli(sprava(o.zmena([cas + HODINA, cas + DEN])))
+    await s.daj(0)
+    await server.posunHodiny(HODINA + 1)
+    const prve = server.budik(p)
+    await chvilu(300)
+    await server.budik(p)
+    expect(await server.budik(p)).toBeGreaterThanOrEqual(cas + HODINA + MINUTA)
+    expect(presne(o.adresa)).toHaveLength(1)
+    await prve
+  }, 30_000)
+
   it('V26 odpojené zariadenie, zmazaný účet, vypnuté doručovanie a 60 dní ticha po sebe nenechajú adresu', async () => {
     const { ucet, s, o, p } = await novyUcet()
     const druhe = new Odber(ucet.zariadenie())
@@ -358,7 +454,9 @@ describe('budíky', () => {
     s.posli({ typ: 'zablokuj', vyrok: ucet.vyrokZablokuj(druhe.z.id) })
     expect((await mam(s))!.zariadenia.map((x) => x.zariadenie)).toEqual([o.z.id])
     expect(await ulozene(p)).not.toContain(druhe.adresa)
-    expect(await chybaNaBudiky(s, sprava(druhe.zmena([cas + DEN])))).toBe('budiky:bez_prava')
+    s.posli(sprava(druhe.zmena([cas + DEN])))
+    expect((await mam(s))!.zariadenia.map((x) => x.zariadenie)).toEqual([o.z.id])
+    expect(await ulozene(p)).not.toContain(druhe.adresa)
 
     // Všetko doručené a 60 dní sa nikto nepripojil.
     await server.posunHodiny(DEN + 1)
@@ -438,6 +536,24 @@ describe('budíky', () => {
     await server.budik(u.p)
     await server.uspi(u.p)
     expect(await server.budik(u.p)).toBe(kedyZmazat)
+  })
+
+  it('V27 po uspaní objektu nové neskoršie upozornenie trvalé zmazanie neodsunie', async () => {
+    const { s, o, p } = await novyUcet()
+    const cas = Date.now()
+    const dok = nahodneId()
+    await s.posliObalky(0, o.z.obalka(p, { dok }), o.z.obalka(p, { dok, druh: 3 }))
+    const zmazat = (Math.floor((cas + 30 * DEN) / DEN) + 1) * DEN
+    await server.posunHodiny(10 * DEN)
+    await server.uspi(p)
+    s.posli(sprava(o.zmena([cas + 35 * DEN])))
+    expect((await mam(s))!.zariadenia[0]!.budiky).toHaveLength(1)
+    expect(await server.budik(p)).toBe(zmazat)
+    // Ani keď sa budík stratí a obnoví ho až prihlásenie.
+    await server.zrusBudik(p)
+    await server.uspi(p)
+    await prihlas(server.url, o.z, p)
+    expect(await server.budik(p)).toBe(zmazat)
   })
 })
 

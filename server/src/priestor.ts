@@ -936,7 +936,7 @@ export class Priestor extends DurableObject<Prostredie> {
     if (this.zostavaRiadkov('zmena') <= 0) return { kod: 'preplnene', skus_po: najblizsiaPolnoc(cas) }
     this.ctx.storage.transactionSync(() => {
       this.zacniDen()
-      this.nastavBudik(najblizsi(v) ?? this.zabudnutieOdberov(v))
+      this.nastavDalsi(v)
       this.ulozBudiky(v)
     })
     this.ohlasBudiky()
@@ -963,13 +963,16 @@ export class Priestor extends DurableObject<Prostredie> {
     // Ďalší budík skôr, než sa zavolá služba (U12): kým sa upozornenie neodpíše zo zoznamu, doručí ho aj ten nasledujúci.
     const zvysok = poDoruceni(b, komu.map((d) => ({ ...d, vysledok: 'dorucene' })), cas)
     if (komu.length > 0 && najblizsi(zvysok) === null) this.nastavBudik(cas + POISTKA_DORUCENIA)
-    this.nastavDalsi(zvysok)
+    // Kto teraz nič neodovzdal, neodovzdá ani o chvíľu; bez odstupu by budík zvonil dookola.
+    this.nastavDalsi(zvysok, komu.length > 0 ? 0 : cas + POISTKA_DORUCENIA)
     return komu
   }
 
-  private nastavDalsi(b: StavUctu): void {
+  /** Budík objektu je jeden aj pre trvalé zmazanie, preto sa vždy nastavuje na skoršie z oboch. */
+  private nastavDalsi(b: StavUctu, splatneNajskor = 0): void {
+    const cas = najblizsi(b)
     this.nastavBudik(b.zmazat)
-    this.nastavBudik(najblizsi(b) ?? this.zabudnutieOdberov(b))
+    this.nastavBudik(cas === null ? this.zabudnutieOdberov(b) : cas <= teraz() ? Math.max(cas, splatneNajskor) : cas)
   }
 
   /** Kedy zabudnúť adresy účtu, z ktorého sa nikto nepripája; kým je čo doručiť, je to skôr než tých 60 dní. */
@@ -1006,7 +1009,7 @@ export class Priestor extends DurableObject<Prostredie> {
     this.ctx.storage.transactionSync(() => {
       this.zacniDen()
       // Ďalší je už nastavený; skôr môže byť len opakovaný pokus.
-      this.nastavBudik(najblizsi(po))
+      this.nastavDalsi(po)
       this.ulozBudiky(po)
     })
     this.ohlasBudiky()
@@ -1020,7 +1023,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const nastaveny = await this.ctx.storage.getAlarm()
     if (nastaveny !== null && nastaveny <= cas + POISTKA_DORUCENIA) return
     this.budik = undefined
-    this.nastavBudik(cas)
+    this.nastavDalsi(b!)
   }
 
   // ───────────── Členstvo a kľúče (0003 §4, §7) ─────────────
