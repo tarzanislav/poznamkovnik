@@ -15,6 +15,11 @@ import { cisloOkruhu, jeVKosi, type KontextPriestoru, najdiDokument, OKRUHY, ove
 
 export type Surovy = Readonly<Record<string, unknown>>
 
+/** Viac zmien naraz (príjem zo siete) prepočíta celý zoznam. */
+const NAJVIAC_VYMEN = 20
+/** Veci v koši vypadnú po 30 dňoch len úplným prepočtom, preto sa občas urobí aj bez iného dôvodu. */
+const UPLNY_PO = 3_600_000
+
 export abstract class CeleDokumenty<T extends Zaznam> {
   readonly #vsetky = new Hodnota<readonly T[]>([], false, () => this.#zacni())
   readonly #kos = new Hodnota<readonly T[]>([], false, () => this.#zacni())
@@ -47,13 +52,45 @@ export abstract class CeleDokumenty<T extends Zaznam> {
     queueMicrotask(() => this.#prepocitaj())
   }
 
+  readonly #zmenene = new Set<RiadokDokumentu>()
+
   zmenaRiadku(r: RiadokDokumentu): void {
-    if (r.druh !== this.druh || !this.#nacitane || this.#planovane) return
+    if (r.druh !== this.druh || !this.#nacitane) return
+    this.#zmenene.add(r)
+    if (this.#planovane) return
     this.#planovane = true
     queueMicrotask(() => {
       this.#planovane = false
-      this.#prepocitaj()
+      if (!this.#vymen()) this.#prepocitaj()
     })
+  }
+
+  /**
+   * Pri písaní sa mení jediný záznam; ostatných tisíc netreba prechádzať. Vymení len to, čo v zozname bolo a ostáva
+   * na tom istom mieste. Pribudnutie, odchod, kôš a kľúče rieši úplný prepočet (`false`).
+   */
+  #vymen(): boolean {
+    if (this.#zmenene.size > NAJVIAC_VYMEN || this.k.teraz() - this.#uplny > UPLNY_PO) return false
+    const vymeny: { readonly stary: T; readonly novy: T }[] = []
+    for (const r of this.#zmenene) {
+      const stary = this.#mapa.get(r.dok)
+      if (stary === undefined || r.druh !== this.druh || r.hlavicka === undefined || r.zmazaneTrvalo || !this.k.vidim(r.okruh)) return false
+      const novy = this.#zaznam(r, objekt(r.hlavicka))
+      if (stary.zmazane !== undefined || novy.zmazane !== undefined) return false
+      if (novy !== stary) vymeny.push({ stary, novy })
+    }
+    this.#zmenene.clear()
+    if (vymeny.length === 0) return true
+    const vsetky = [...this.#vsetky.nahliadni()]
+    for (const { stary, novy } of vymeny) {
+      const kde = vsetky.indexOf(stary)
+      if (kde < 0) return false
+      vsetky[kde] = novy
+      this.#mapa.set(novy.id, novy)
+    }
+    this.#vsetky.nastav(vsetky)
+    for (const { novy } of vymeny) this.#jednotlive.get(novy.id)?.nastav(novy)
+    return true
   }
 
   /** Po zmene kľúčov alebo riadkov, ktoré nejdú cez `zmenaRiadku`. */
@@ -61,9 +98,12 @@ export abstract class CeleDokumenty<T extends Zaznam> {
     if (this.#nacitane) this.#prepocitaj()
   }
 
+  #uplny = 0
   #prepocitaj(): void {
     this.#nacitane = true
+    this.#zmenene.clear()
     const teraz = this.k.teraz()
+    this.#uplny = teraz
     const vsetky: T[] = []
     const kos: T[] = []
     this.#mapa = new Map()

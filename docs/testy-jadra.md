@@ -109,6 +109,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U14 | **Zmena odišla na server, ale jej miestny zápis zlyhal** (40 časovaní počas prípravy dávky). | Obe zariadenia majú rovnaký `stav`; odosielateľ si zmenu prečíta späť. | S2 | hotovy |
 | U15 | **Odpojené úložisko:** systém bežiacej aplikácii odpojí databázu (iPhone, WebKit 277615), hodinu prichádzajú zmeny z iného zariadenia. | Zápis skončí kódom `ulozisko_odpojene`; nikde sa netvrdí „synchronizované“ ani že došlo miesto; najviac 25 spojení za hodinu; po novom načítaní je všetko v zariadení. | odkaz Safari | hotovy |
 | U16 | **Úprava poznámky, ktorej vznik sa neuložil**, presne vo chvíli, keď sa číta znova a zároveň sa odosiela. | Úprava skončí `nenajdene`; na server neodíde nič a na žiadnom zariadení nie je prázdna poznámka bez názvu. | S2, semienko 2039 | hotovy |
+| U17 | 150 náhodných zmien poznámok a zoznamov z dvoch zariadení; po každej sa zoznam porovná s úplným prepočtom. | Rovnaký obsah aj poradie; nezmenené záznamy sú tie isté objekty. | brzdy, PRISTUPNOST | hotovy |
 
 ## P – Párovanie a záchrana
 

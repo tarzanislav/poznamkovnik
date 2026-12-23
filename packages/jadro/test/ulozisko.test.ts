@@ -412,6 +412,45 @@ describe('miestne úložisko', () => {
     for (const z of [a, b]) expect(await pockaj(z.jadro.sukromny!.poznamky.hlavicky.pripravene())).toEqual([])
   })
 
+  test('U17 po každej zmene je zoznam rovnaký ako po úplnom prepočte a nezmenené záznamy ostávajú tým istým objektom', async () => {
+    const { a, b } = await dveZariadenia()
+    const n = new Nahoda(17)
+    const priestor = a.jadro.sukromny!
+    const { poznamky } = priestor
+    for (let i = 0; i < 12; i++) await pockaj(poznamky.vytvor({ nazov: `n${i}` }))
+    const hodnoty = (): unknown[] => [poznamky.hlavicky.hodnota(), poznamky.kos.hodnota(), priestor.zoznamy.hlavicky.vsetky.hodnota()]
+    let vymien = 0
+    let prepoctov = 0
+    await pockaj(Promise.all([poznamky.hlavicky.pripravene(), poznamky.kos.pripravene(), priestor.zoznamy.hlavicky.vsetky.pripravene()]))
+    let pred = poznamky.hlavicky.hodnota()
+    for (let i = 0; i < 150; i++) {
+      const zive = poznamky.hlavicky.hodnota()
+      const x = n.vyber(zive)
+      const co = n.cele(100)
+      const kde = n.ano(0.2) ? b.jadro.sukromny!.poznamky : poznamky
+      if (co < 60) await pockaj(kde.uprav(x.id, { nazov: `zmena ${i}`, pripnuta: n.ano() }).catch(() => {}))
+      else if (co < 70) await pockaj(poznamky.vytvor({ nazov: `nová ${i}` }))
+      else if (co < 80 && zive.length > 5) await pockaj(poznamky.zmaz(x.id))
+      else if (co < 90 && poznamky.kos.hodnota().length > 0) await pockaj(poznamky.obnov(n.vyber(poznamky.kos.hodnota()).id))
+      else await pockaj(priestor.zoznamy.pridajPolozky(priestor.zoznamy.predvoleny.hodnota(), [{ nazov: `vec ${i}` }]))
+      if (n.ano(0.1)) await posun(20_000)
+      const potom = poznamky.hlavicky.hodnota()
+      if (potom !== pred && potom.length === pred.length) {
+        vymien++
+        expect(potom.filter((y, j) => y !== pred[j]).length, `krok ${i}`).toBeLessThanOrEqual(12)
+      } else if (potom !== pred) prepoctov++
+      pred = potom
+      const jeden = poznamky.jedna(x.id).hodnota()
+      const teraz = hodnoty()
+      priestor.obnovZoznamy()
+      expect(hodnoty(), `krok ${i}`).toEqual(teraz)
+      expect(poznamky.jedna(x.id).hodnota()).toBe(jeden)
+      pred = poznamky.hlavicky.hodnota()
+    }
+    expect(vymien).toBeGreaterThan(40)
+    expect(prepoctov).toBeGreaterThan(10)
+  })
+
   test('U8 druhé okno nad tou istou databázou', async () => {
     const s = new ServerVPamati()
     s.offline.add('A')
