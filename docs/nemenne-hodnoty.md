@@ -64,6 +64,8 @@
 | pripomienky a termíny: druhy dokumentov `pripomienky` a `terminy`, rovnomenné koreňové mapy, mená polí, časti RRULE a `zmazane = 1` a `2` pri presunutom zázname | 0001 §4.2, §4.3 a §5 (M7) | staršie zariadenia v rodine by záznamy nečítali alebo pokazili; nový význam dostane nové pole |
 | `UID` v súbore .ics: `<id>@poznamkovnik` | jadro (`pripomienky/ics.ts`) | pri ďalšom vývoze by sa veci v kalendári človeka zdvojili |
 | kľúč `poznamkovnik-start` v `localStorage` (`prehlad` alebo `poznamky`; chýba = človek o Prehľade ešte nevie) a nastavenia zariadenia `m15.rozlozenie`, `m15.krajina`, `m15.obec`, `m15.predpoved`; Id panelov v `app/src/moduly/prehlad/panely.ts` | 0010 | po zmene by sa stratilo poradie panelov a karta „Nové“ by sa ukázala znova |
+| recepty: druhy dokumentov `recept` a `jedalnicek`, kľúč týždňa (dátum pondelka) a jedla `RRRR-MM-DD\|<jedlo dňa>`, Id mier (`lyzica`, `hrncek`, `stipka`…) v `app/src/moduly/recepty/jednotky.ts`, pole `z_receptov` pri veci na zozname | 0001 §5 (M13), 0012 | staršie zariadenia v rodine by jedlo alebo mieru nenašli a suroviny by sa na zozname zdvojili |
+| kľúč `poznamkovnik-casovace` v `localStorage`, nastavenie zariadenia `m13.varenie`, Id panela `varime` | 0012 | bežiaci časovač a rozrobené varenie by sa po aktualizácii stratili |
 | triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 
 ## Čo treba overiť pred prvou inštaláciou

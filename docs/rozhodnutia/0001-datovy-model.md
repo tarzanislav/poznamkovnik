@@ -151,7 +151,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 ### M5 Nákupné zoznamy
 
-- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka }`), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`
+- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka }`), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`, `z_receptov` (nedeliteľné: Id receptu → množstvo v jednotke veci, 0012)
 - **Predvolený nákupný zoznam** je dokument `zoznam` s **odvodeným Id** (zásada 6, rozlíšenie `predvoleny`) a prázdnym `nazov` (= preložené „Nákup“). Zakladá ho jadro, nie modul; pri spojení účtov sa jeho položky vložia do predvoleného zoznamu cieľa (R3). Ostatné zoznamy majú náhodné Id.
 - `nakup.kategorie` (len vlastné): `nazov`, `ikona`, `poradie`
 - `nakup.obchody`: `nazov`, `retazec`, `mesto`, `poradie_kategorii` (nedeliteľné)
@@ -185,11 +185,11 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 ### M13 Recepty a jedálniček
 
-- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`)
+- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, do, jednotka }`, `do` je horný koniec rozsahu), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`)
 - Úprava receptu porovná suroviny a kroky podľa `id`: zmení zmenené, pridá nové, odstráni chýbajúce, presunie presunuté. Nikdy nenahrádza celý zoznam.
 - Recepty štartovacej zbierky sú súčasť aplikácie a nesynchronizujú sa.
-- `kuchyna.recepty` (mergeable mapa, kľúč = Id receptu): `hodnotenie`, `poznamky`, `uvarene` {dátumy} – dva razy v jeden deň sa počíta raz
-- `jedalnicek.tyzdne` (mergeable mapa, kľúč = dátum pondelka) → mergeable mapa `datum|jedlo_dna` → { `recept`, `variant`, `pre` {…}, `poznamka`, `zamknute`, **P** – `komu` = kto varí }
+- `kuchyna.recepty` (mergeable mapa, kľúč = Id receptu): `hodnotenie`, `poznamky`, `uvarene` {dátumy} – dva razy v jeden deň sa počíta raz. Zatiaľ sa nezakladá (0012)
+- `jedalnicek.tyzdne` (mergeable mapa, kľúč = dátum pondelka) → mergeable mapa `datum|jedlo_dna` → { `recept`, `nazov` (napísané jedlo alebo názov receptu v tej chvíli), `variant`, `pre` {…}, `poznamka`, `zamknute`, **P** – `komu` = kto varí }
 - Alergény receptu sa neukladajú; počítajú sa zo surovín a katalógu.
 
 ### M14 Rozpočet
@@ -213,6 +213,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | jazyk rozhrania, farba, režim, veľkosť písma, rozloženie Prehľadu, mesto a posledná predpoveď | každé zariadenie má vlastné. Kopírovanie rozloženia Prehľadu medzi zariadeniami sa nerobí (R5). |
 | „upozorňovať na tomto zariadení“, skratky, spúšťanie s Windows | to isté |
 | stav upozornení (ktoré výskyty zazneli a na ktoré človek zareagoval) | mení sa samo; `miestne`, kľúč `zaznelo`, staršie než mesiac sa zabudne |
+| odškrtnuté suroviny, porcie a krok pri varení (`m13.varenie`, 12 hodín), bežiace časovače | každý varí na svojom zariadení (0012) |
 | lístky na ploche (poloha, veľkosť, režim) | viazané na monitor; lístky jadro neotvárajú, údaje im posiela hlavné okno (0002 §4.4) |
 | koncept spätnej väzby | neopúšťa zariadenie |
 | projekcia na čítanie, index hľadania a uložené holé texty na hľadanie | dajú sa postaviť znova |

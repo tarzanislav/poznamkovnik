@@ -1,10 +1,10 @@
 {
   "0.2.0": {
-    "sk": ["Pripomienky a termíny: stačí napísať „zajtra 7:00 zobrať kostým“.", "Pripomienku môžeš dať komukoľvek z rodiny a vidíš, či ju berie.", "Prehľad: dnešok, pripomienky, nákup, pripnuté poznámky, sviatky a meniny na jednej obrazovke."],
-    "cs": ["Připomínky a termíny: stačí napsat „zítra 7:00 vzít kostým“.", "Připomínku můžeš dát komukoli z rodiny a vidíš, jestli ji bere.", "Přehled: dnešek, připomínky, nákup, připnuté poznámky, svátky a jmeniny na jedné obrazovce."],
-    "en": ["Reminders and deadlines: just write “tomorrow 7:00 bring the costume”.", "You can give a reminder to anyone in the family and see whether they’ve taken it.", "Overview: today, reminders, shopping, pinned notes, holidays and name days on one screen."],
-    "de": ["Erinnerungen und Fristen: Schreib einfach „morgen 7:00 Kostüm mitnehmen“.", "Du kannst jedem in der Familie eine Erinnerung geben und siehst, ob er sie übernimmt.", "Übersicht: heute, Erinnerungen, Einkauf, angeheftete Notizen, Feiertage und Namenstage auf einem Bildschirm."],
-    "ru": ["Напоминания и сроки: просто напиши «завтра 7:00 взять костюм».", "Напоминание можно дать любому в семье и видеть, взял ли он его.", "Обзор: сегодняшний день, напоминания, покупки, закреплённые заметки, праздники и именины на одном экране."]
+    "sk": ["Pripomienky a termíny jedným riadkom, napríklad „zajtra 7:00 zobrať kostým“, aj pre iných z rodiny.", "Prehľad: dnešok, pripomienky, nákup, pripnuté poznámky, sviatky a meniny na jednej obrazovke.", "Recepty a jedálniček: varenie krok po kroku, prepočet porcií a suroviny rovno do nákupu."],
+    "cs": ["Připomínky a termíny jedním řádkem, například „zítra 7:00 vzít kostým“, i pro ostatní z rodiny.", "Přehled: dnešek, připomínky, nákup, připnuté poznámky, svátky a jmeniny na jedné obrazovce.", "Recepty a jídelníček: vaření krok za krokem, přepočet porcí a suroviny rovnou do nákupu."],
+    "en": ["Reminders and deadlines in one line, like “tomorrow 7:00 bring the costume”, for others in the family too.", "Overview: today, reminders, shopping, pinned notes, holidays and name days on one screen.", "Recipes and a meal plan: cook step by step, change the servings and send ingredients to your shopping list."],
+    "de": ["Erinnerungen und Fristen in einer Zeile, etwa „morgen 7:00 Kostüm mitnehmen“, auch für andere in der Familie.", "Übersicht: heute, Erinnerungen, Einkauf, angeheftete Notizen, Feiertage und Namenstage auf einem Bildschirm.", "Rezepte und Essensplan: Schritt für Schritt kochen, Portionen umrechnen, Zutaten direkt auf die Einkaufsliste."],
+    "ru": ["Напоминания и сроки одной строкой, например «завтра 7:00 взять костюм», и для других в семье.", "Обзор: сегодняшний день, напоминания, покупки, закреплённые заметки, праздники и именины на одном экране.", "Рецепты и меню: готовка шаг за шагом, пересчёт порций и продукты сразу в список покупок."]
   },
   "0.1.2": {
     "sk": ["Prechod na novú verziu v prehliadači Chrome sa už nezasekne.", "Na Androide sa text zdieľaný do Poznámkovníka nestratí, ani keď telefón aplikáciu medzitým zavrel."],
