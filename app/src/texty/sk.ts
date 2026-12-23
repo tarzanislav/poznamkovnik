@@ -429,7 +429,7 @@ export const sk = {
       pricina: {
         1: 'To zariadenie má pomalé pripojenie. Stačí počkať a nechať na ňom aplikáciu otvorenú.',
         2: 'Odpojilo sa skôr, než všetko odoslalo. Treba ho zapnúť, pripojiť na internet a otvoriť na ňom aplikáciu.',
-        3: 'Server je dnes plný. Zmeny odídu v noci alebo zajtra, keď bude na tom zariadení otvorená aplikácia.',
+        3: 'Na dnes je toho na server veľa. Zmeny odídu v noci alebo zajtra, keď bude na tom zariadení otvorená aplikácia.',
         5: 'V tom zariadení došlo miesto. Treba ho uvoľniť.',
         6: 'Čaká sa na zariadenie toho, kto rodinu spravuje. Treba na ňom otvoriť aplikáciu.',
         7: 'Server ich odmietol. Napíš nám o tom.',

@@ -26,7 +26,7 @@ Príčina sa povie, len keď ju niekto naozaj pozná. Inak je tam veta bez prí�
 | – | nevie sa (zariadenie je pripojené, zmeny neprišli) | – | po lehote |
 | 1 | pomalé pripojenie | zariadenie: dávka trvala nad 2 s a niesla menej než 20 kB/s, alebo jej nestačil čas | po lehote |
 | 2 | odpojilo sa skôr, než všetko odoslalo | server: spojenie sa zavrelo a predzvesť trvala | hneď |
-| 3 | server je dnes plný | zariadenie: odpoveď `preplnene`. Po odpojení sa zmení na 2, lebo vypnuté zariadenie v noci nič nepošle | hneď |
+| 3 | server dnes viac neprijme (denný podiel) | zariadenie: odpoveď `preplnene`. Po odpojení sa zmení na 2, lebo vypnuté zariadenie v noci nič nepošle | hneď |
 | 4 | stará verzia aplikácie | len na samotnom zariadení; server také zariadenie nepustí, takže to nemá kto povedať | – |
 | 5 | v zariadení došlo miesto a rozpísaný text je len v pamäti | zariadenie: zápis zlyhal | hneď |
 | 6 | chýba kľúč, čaká sa na toho, kto rodinu spravuje | zariadenie | hneď |

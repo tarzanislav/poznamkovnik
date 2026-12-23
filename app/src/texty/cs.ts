@@ -426,7 +426,7 @@ export const cs: Texty = {
       pricina: {
         1: 'To zařízení má pomalé připojení. Stačí počkat a nechat na něm aplikaci otevřenou.',
         2: 'Odpojilo se dřív, než všechno odeslalo. Je potřeba ho zapnout, připojit k internetu a otevřít na něm aplikaci.',
-        3: 'Server je dnes plný. Změny odejdou v noci nebo zítra, až bude na tom zařízení otevřená aplikace.',
+        3: 'Na dnešek je toho na server moc. Změny odejdou v noci nebo zítra, až bude na tom zařízení otevřená aplikace.',
         5: 'V tom zařízení došlo místo. Je potřeba ho uvolnit.',
         6: 'Čeká se na zařízení toho, kdo rodinu spravuje. Je potřeba na něm otevřít aplikaci.',
         7: 'Server je odmítl. Napiš nám o tom.',

@@ -19,7 +19,7 @@ export const DLZKA_STOPY = 8
 
 /**
  * Čo o svojich neodoslaných zmenách hovorí zariadenie (0008). Časy sú trvania, takže nezáležia od jeho hodín.
- * Kód je príčina, ak ju zariadenie vie: 0 nevie, 1 pomalé pripojenie, 3 server je dnes plný, 5 v zariadení došlo
+ * Kód je príčina, ak ju zariadenie vie: 0 nevie, 1 pomalé pripojenie, 3 server dnes viac neprijme, 5 v zariadení došlo
  * miesto, 6 čaká na kľúč, 7 server zmeny odmietol. Kód 2 (odpojilo sa skôr, než odoslalo) dáva len server a 4
  * (stará verzia) sa neposiela, lebo také zariadenie server nepustí. Neznámy kód z novšej aplikácie nie je chyba.
  */

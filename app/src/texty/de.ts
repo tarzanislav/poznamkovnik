@@ -428,7 +428,7 @@ export const de: Texty = {
       pricina: {
         1: 'Das Gerät hat eine langsame Verbindung. Einfach warten und die App dort offen lassen.',
         2: 'Es wurde getrennt, bevor alles gesendet war. Schalte es ein, verbinde es mit dem Internet und öffne dort die App.',
-        3: 'Der Server ist heute voll. Die Änderungen gehen nachts oder morgen raus, sobald auf dem Gerät die App offen ist.',
+        3: 'Mehr schafft der Server heute nicht. Die Änderungen gehen nachts oder morgen raus, sobald auf dem Gerät die App offen ist.',
         5: 'Auf dem Gerät ist kein Platz mehr. Dort muss Platz geschaffen werden.',
         6: 'Warten auf das Gerät der Person, die die Familie verwaltet. Dort muss die App geöffnet werden.',
         7: 'Der Server hat sie abgelehnt. Schreib uns das.',

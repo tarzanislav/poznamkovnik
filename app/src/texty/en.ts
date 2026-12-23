@@ -428,7 +428,7 @@ export const en: Texty = {
       pricina: {
         1: 'That device has a slow connection. Just wait and keep the app open on it.',
         2: 'It disconnected before everything was sent. Turn it on, connect it to the internet and open the app on it.',
-        3: 'The server is full for today. The changes will go tonight or tomorrow, once the app is open on that device.',
+        3: 'That’s as much as the server can take today. The changes will go tonight or tomorrow, once the app is open on that device.',
         5: 'That device has run out of space. Some needs to be freed up.',
         6: 'Waiting for the device of whoever manages the family. The app needs to be opened on it.',
         7: 'The server rejected them. Write to us about it.',

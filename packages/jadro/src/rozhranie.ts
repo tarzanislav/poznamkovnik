@@ -93,6 +93,8 @@ export type KodChyby =
   | 'vyprsane'
   /** Modul alebo operácia ešte nie je v tejto verzii (pripomienky, recepty, rozpočet…). */
   | 'este_nie_je'
+  /** Úložisko neodpovedá: systém ho bežiacej aplikácii odpojil (iPhone, WebKit 277615). Pomôže nové načítanie. */
+  | 'ulozisko_odpojene'
   /** Úložisko v zariadení vie čítať až novšia verzia aplikácie; nič sa nezmazalo. */
   | 'novsie_ulozisko'
   | 'ine';
@@ -909,7 +911,7 @@ export interface StavSynchronizacie {
 
 /**
  * Prečo zmeny ešte neprišli (0008): 0 zariadenie príčinu nepozná (povie sa len, že neprišli), 1 pomalé pripojenie, 2 zariadenie sa odpojilo skôr, než všetko odoslalo,
- * 3 server je dnes plný, 4 stará verzia aplikácie, 5 v zariadení došlo miesto, 6 čaká sa na kľúč rodiny,
+ * 3 server dnes viac neprijme, 4 stará verzia aplikácie, 5 v zariadení došlo miesto, 6 čaká sa na kľúč rodiny,
  * 7 server zmeny odmietol. Novšia aplikácia môže poslať aj číslo, ktoré tu nie je.
  */
 export type KodPredzvesti = number;
