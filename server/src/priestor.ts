@@ -12,11 +12,15 @@
 import { DurableObject } from 'cloudflare:workers'
 import {
   type Bajty, type BalikKluca, balikPlati, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
-  dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, type IdHex, kodujSpravuServera,
+  dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, HODINA, type IdHex, kodujSpravuServera,
   LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type PlnaObalka, PING, PONG, PRAZDNA_RETAZ, type PredzvestServera, rovnakeBajty, type RolaClena,
   type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
   VERZIA_PROTOKOLU, type VysledokObalky, ZATVORENIE, zHex,
 } from '@poznamkovnik/protokol'
+import {
+  bezStarych, bezZariadenia, type Dorucenie, maOdber, najblizsi, odtlacokAdresy, poDoruceni, prehlad, prijmi, splatne, type StavUctu, vysledok,
+  type VysledokDorucenia,
+} from './budiky'
 import { denUtc, najblizsiaPolnoc, teraz } from './hodiny'
 import { idClena, idSukromneho, idZariadenia, overKartu, overOsvedcenie, overPodpis, overZaznam, sha256 } from './overenie'
 import { nastavenie, objektBrana, type Prostredie } from './prostredie'
@@ -115,7 +119,6 @@ const NEPRIHLASENYCH_NAJVIAC = 32
 const ZARIADENI_NA_UCET = 100
 const SPOJENI_ZA_HODINU = 30
 const SPOJENI_ZA_DEN = 200
-const HODINA = 3_600_000
 /** Koľko dokumentov natrvalo zmaže jeden budík; zvyšok hneď ďalší. */
 const ZMAZANI_NARAZ = 1_000
 /** Zmestí sa doň aj obnova rodiny s tisícmi zmien členstva; veľké rámce neznámeho sa ani nerozoberajú. */
@@ -124,6 +127,16 @@ const RAMEC_PRED_PRIHLASENIM = 1_100_000
 const VIDENE_PO = 7 * DEN
 /** Ako dlho smie spojenie mlčať medzi výzvou a prihlásením. */
 const CAKANIE_NA_AHOJ = 60_000
+/** Stav budíkov účtu (0009 B2) v `meta`. */
+const BUDIKY_UCTU = 'budiky'
+/** Služba, ktorá dovtedy neodpovie, sa berie ako nedostupná. */
+const CAKANIE_NA_SLUZBU = 10_000
+/** Kým objekt čaká na služby, budík je nastavený o toľko: keby medzitým skončil, doručí to po ňom. */
+const POISTKA_DORUCENIA = 60_000
+/** Obsluha budíka po chybe. */
+const PO_CHYBE_BUDIKA = 900_000
+/** Po takom čase bez pripojenia server zabudne aj adresy odberov. */
+const ODBERY_BEZ_PRIPOJENIA = 60 * DEN
 
 /**
  * Tabuľky prvej verzie. Po vydaní sa nemenia; ďalšia verzia smie len pridať tabuľku alebo stĺpec, ktorý smie byť
@@ -254,14 +267,19 @@ export class Priestor extends DurableObject<Prostredie> {
   /** Nečakaná chyba. Klient bez `prijate` pošle dokument znova, preto sa nič nestratí. */
   private zlyhanie(ws: WebSocket, e: unknown): void {
     // Transakcia sa vrátila, stav v pamäti nemusí sedieť s úložiskom: načíta sa znova.
-    this.retaz = undefined
-    this.budik = undefined
-    this.nacitajMeta()
+    this.odznova()
     if (jeVycerpanyLimit(e)) {
       posliSpravu(ws, { typ: 'chyba', kod: 'preplnene', skus_po: najblizsiaPolnoc(teraz()) })
       return
     }
     this.zavri(ws, ZATVORENIE.chyba)
+  }
+
+  private odznova(): void {
+    this.retaz = undefined
+    this.budik = undefined
+    this.budikyUctu = undefined
+    this.nacitajMeta()
   }
 
   private async spracuj(ws: WebSocket, data: string | ArrayBuffer): Promise<void> {
@@ -308,6 +326,7 @@ export class Priestor extends DurableObject<Prostredie> {
       case 'zablokuj': return this.zablokuj(ws, ja, s)
       case 'zmaz_priestor': return this.zmazPriestor(s)
       case 'caka': return this.caka(ws, ja, s)
+      case 'budiky': return this.budiky(ws, ja, s)
       // Prílohy server zatiaľ neprijíma (0002 §8.4).
       case 'zmaz_prilohu': return { kod: 'bez_prava' }
       case 'ahoj':
@@ -334,6 +353,7 @@ export class Priestor extends DurableObject<Prostredie> {
       return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
     }
     this.prihlas(ws, { stav: 'prihlasene', zariadenie, clen, identitaPk: o.identitaPk, rola, zarPodpisPk: o.zarPodpisPk })
+    await this.zabezpecDorucovanie()
   }
 
   private async zaloz(ws: WebSocket, nonce: Uint8Array, adresa: string, s: Sprava<'zaloz'>): Promise<void> {
@@ -451,6 +471,7 @@ export class Priestor extends DurableObject<Prostredie> {
     // Zariadenie, ktoré sa neozvalo mesiac, už nikomu nič nesľubuje.
     this.zabudniPredzvesti((z) => z.od + CASY.predzvest < teraz())
     posliSpravu(ws, { typ: 'predzvesti', zoznam: this.predzvestiPre(ja) })
+    if (this.druh() === 'sukromny' && this.dorucuje()) this.ohlasBudiky(ws)
     // Kto po sebe niečo nechal a vrátil sa, u ostatných už nie je odpojený.
     if (this.zanechane().some(([, z]) => z.zariadenie === ja.zariadenie)) this.ohlasPredzvesti(ws)
   }
@@ -766,7 +787,7 @@ export class Priestor extends DurableObject<Prostredie> {
     // Lehota beží od prvého prijatého náhrobku.
     const zmazatPo = hned ? teraz() : (stary?.zmazat_po ?? teraz() + CASY.trvaleZmazanie)
     this.sql('INSERT OR REPLACE INTO nahrobky(okruh, dok, zmazat_po, hotovo, prilohy) VALUES(?, ?, ?, ?, ?)', okruh, dok, zmazatPo, hned ? 1 : 0, JSON.stringify([...spolu]))
-    if (!hned) this.nastavBudik(zmazatPo)
+    if (!hned) this.naplanujZmazanie(zmazatPo)
   }
 
   /**
@@ -786,18 +807,25 @@ export class Priestor extends DurableObject<Prostredie> {
     return this.sql<{ cas: number | null }>('SELECT min(zmazat_po) AS cas FROM nahrobky WHERE hotovo = 0')[0]?.cas ?? null
   }
 
+  /** Jediný budík objektu: zvoní o najskoršej z vecí, ktoré čakajú, a pri zvonení sa nastaví ďalší. */
   private budik: number | undefined
+  private nastavBudik(cas: number | null): void {
+    if (cas === null || (this.budik !== undefined && this.budik <= cas)) return
+    this.budik = cas
+    this.ineRiadky += 1
+    void this.ctx.storage.setAlarm(cas)
+  }
+
   /**
    * Zápis budíka je v tom istom kroku ako zápis náhrobku, takže sa uložia spolu. Budík zvoní o polnoci UTC po
    * uplynutí lehoty: všetko, čo sa zmazalo v jeden deň, tak stojí jeden prechod radu, nie jeden na každú vec.
    */
-  private nastavBudik(zmazatPo: number | null): void {
+  private naplanujZmazanie(zmazatPo: number | null): void {
     if (zmazatPo === null) return
     const cas = najblizsiaPolnoc(zmazatPo)
-    if (this.budik !== undefined && this.budik <= cas) return
-    this.budik = cas
-    this.ineRiadky += 1
-    void this.ctx.storage.setAlarm(cas)
+    this.nastavBudik(cas)
+    const b = this.stavBudikov()
+    if (b && (b.zmazat ?? Infinity) > cas) this.ulozBudiky({ ...b, zmazat: cas })
   }
 
   /** Budík, ktorý sa po opakovaných chybách stratil, sa nastaví znova pri prvom prihlásení zariadenia za deň. */
@@ -805,33 +833,193 @@ export class Priestor extends DurableObject<Prostredie> {
     const cas = this.najblizsieZmazanie()
     if (cas !== null && najblizsiaPolnoc(cas) + HODINA < teraz()) {
       this.budik = undefined
-      this.nastavBudik(cas)
+      this.naplanujZmazanie(cas)
     }
   }
 
   /** Po uspaní objektu netreba kvôli budíku prechádzať všetky náhrobky; prejdú sa, len keď žiadny nie je. */
   private async zistiBudik(): Promise<void> {
     this.budik ??= (await this.ctx.storage.getAlarm()) ?? undefined
-    if (this.budik === undefined) this.nastavBudik(this.najblizsieZmazanie())
+    if (this.budik === undefined) this.naplanujZmazanie(this.najblizsieZmazanie())
   }
 
-  override alarm(): Promise<void> {
-    return this.vRade(async () => {
-      if (!this.druh()) return
-      this.budik = undefined
-      this.ctx.storage.transactionSync(() => {
-        const splatne = this.sql<{ okruh: CisloOkruhu; dok: ArrayBuffer }>(
-          'SELECT okruh, dok FROM nahrobky WHERE hotovo = 0 AND zmazat_po <= ? LIMIT ?', teraz(), ZMAZANI_NARAZ,
-        )
-        for (const okruh of okruhyDruhu(this.druh())) {
-          this.vyprazdni(okruh, splatne.filter((x) => x.okruh === okruh).map((x) => naHex(new Uint8Array(x.dok))))
-        }
-        for (const { okruh, dok } of splatne) this.sql('UPDATE nahrobky SET hotovo = 1 WHERE okruh = ? AND dok = ?', okruh, dok)
+  /**
+   * Nikdy nevyhodí chybu: budík objektu sa po opakovanom zlyhaní nemusí zopakovať a s ním by sa stratili všetky
+   * ďalšie. Na služby sa čaká mimo radu, aby pomalá služba nezdržala synchronizáciu.
+   */
+  override async alarm(): Promise<void> {
+    try {
+      let komu: Dorucenie[] = []
+      await this.vRade(async () => {
+        if (!this.druh()) return
+        this.budik = undefined
+        const { zmazat = 0 } = this.stavBudikov() ?? {}
+        if (zmazat !== null && zmazat <= teraz()) this.zmazNatrvalo()
+        komu = this.pripravDorucenie()
+        this.odlozCitanie()
+        await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
       })
-      this.nastavBudik(this.najblizsieZmazanie())
-      this.odlozCitanie()
-      await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
+      if (komu.length === 0) return
+      const vysledky = await Promise.all(komu.map(async (d) => ({ ...d, vysledok: await this.doruc(d) })))
+      await this.vRade(async () => this.zapisDorucene(vysledky))
+    } catch (e) {
+      this.odznova()
+      this.dorucujem.clear()
+      this.nastavBudik(jeVycerpanyLimit(e) ? najblizsiaPolnoc(teraz()) : teraz() + PO_CHYBE_BUDIKA)
+    }
+  }
+
+  private zmazNatrvalo(): void {
+    this.ctx.storage.transactionSync(() => {
+      const splatne = this.sql<{ okruh: CisloOkruhu; dok: ArrayBuffer }>(
+        'SELECT okruh, dok FROM nahrobky WHERE hotovo = 0 AND zmazat_po <= ? LIMIT ?', teraz(), ZMAZANI_NARAZ,
+      )
+      for (const okruh of okruhyDruhu(this.druh())) {
+        this.vyprazdni(okruh, splatne.filter((x) => x.okruh === okruh).map((x) => naHex(new Uint8Array(x.dok))))
+      }
+      for (const { okruh, dok } of splatne) this.sql('UPDATE nahrobky SET hotovo = 1 WHERE okruh = ? AND dok = ?', okruh, dok)
     })
+    const dalsie = this.najblizsieZmazanie()
+    const b = this.stavBudikov()
+    if (b) this.ulozBudiky({ ...b, zmazat: dalsie === null ? null : najblizsiaPolnoc(dalsie) })
+    this.naplanujZmazanie(dalsie)
+  }
+
+  // ───────────── Upozornenia do zavretej aplikácie (0009 B2) ─────────────
+
+  /** Jediný vypínač: kým nie je zapnutý, server budíky neprijíma, nedoručuje a aplikácia o nich nevie. */
+  private dorucuje(): boolean {
+    return this.env.UPOZORNENIA === 'zapnute'
+  }
+
+  private budikyUctu: StavUctu | undefined
+  private stavBudikov(): StavUctu | undefined {
+    const ulozene = this.meta.get(BUDIKY_UCTU)
+    return (this.budikyUctu ??= ulozene === undefined ? undefined : (JSON.parse(String(ulozene)) as StavUctu))
+  }
+  /** Zapíše stav aj s riadkami, ktoré stál; ďalší riadok s počtom tak netreba. */
+  private ulozBudiky(b: StavUctu): void {
+    const novy = { ...b, riadkov: b.riadkov + this.ineRiadky + 1 }
+    this.nastav(BUDIKY_UCTU, JSON.stringify(novy))
+    this.ineRiadky = 0
+    this.budikyUctu = novy
+  }
+  private zahodBudiky(b: StavUctu): void {
+    this.ineRiadky += b.riadkov
+    this.vymaz(BUDIKY_UCTU)
+    this.budikyUctu = undefined
+    this.ulozIne()
+  }
+
+  private ohlasBudiky(komu?: WebSocket): void {
+    const sprava = { typ: 'budiky_mam', ...prehlad(this.stavBudikov(), teraz()) } as const
+    if (komu) posliSpravu(komu, sprava)
+    else this.rozposli(sprava)
+  }
+
+  private async budiky(ws: WebSocket, ja: Prihlasene, s: Sprava<'budiky'>): Promise<Chyba | undefined> {
+    if (this.druh() !== 'sukromny' || !this.dorucuje()) return { kod: 'bez_prava' }
+    const odtlacky = await Promise.all(s.zoznamy.map((z) => odtlacokAdresy(z.adresa ?? '')))
+    const cas = teraz()
+    const doteraz = this.stavBudikov()
+    const zname = new Set(this.zariadeniaUctu(ja.clen).flatMap((z) => ('zablokovane' in z ? [] : [z.zariadenie])))
+    const v = prijmi(doteraz, s, odtlacky, (z) => zname.has(z), cas, () => {
+      const zmazat = this.najblizsieZmazanie()
+      return zmazat === null ? null : najblizsiaPolnoc(zmazat)
+    })
+    if (v === 'preplnene') return { kod: v, skus_po: najblizsiaPolnoc(cas) }
+    if (typeof v === 'string') return { kod: v }
+    if (v === doteraz || (!doteraz && Object.keys(v.zariadenia).length === 0)) {
+      this.ohlasBudiky(ws)
+      return undefined
+    }
+    if (this.zostavaRiadkov('zmena') <= 0) return { kod: 'preplnene', skus_po: najblizsiaPolnoc(cas) }
+    this.ctx.storage.transactionSync(() => {
+      this.zacniDen()
+      this.nastavBudik(najblizsi(v) ?? this.zabudnutieOdberov(v))
+      this.ulozBudiky(v)
+    })
+    this.ohlasBudiky()
+    return undefined
+  }
+
+  /** Budíky práve odovzdávané službe; druhé zvonenie ich neodovzdá znova. */
+  private readonly dorucujem = new Set<string>()
+
+  private pripravDorucenie(): Dorucenie[] {
+    const ulozene = this.stavBudikov()
+    if (!ulozene) return []
+    const cas = teraz()
+    // Vypnuté doručovanie po sebe nič nenechá; po zapnutí si zariadenia zoznam nahrajú znova.
+    if (!this.dorucuje() || (najblizsi(ulozene) === null && (this.zabudnutieOdberov(ulozene) ?? Infinity) <= cas)) {
+      this.nastavBudik(ulozene.zmazat)
+      this.zahodBudiky(ulozene)
+      return []
+    }
+    const b = bezStarych(ulozene, cas)
+    if (b !== ulozene) this.ulozBudiky(b)
+    const komu = splatne(b, cas).filter((d) => !this.dorucujem.has(d.id))
+    if (komu.length === 0) this.nastavDalsi(b)
+    else this.nastavBudik(cas + POISTKA_DORUCENIA)
+    for (const d of komu) this.dorucujem.add(d.id)
+    return komu
+  }
+
+  private nastavDalsi(b: StavUctu): void {
+    this.nastavBudik(b.zmazat)
+    this.nastavBudik(najblizsi(b) ?? this.zabudnutieOdberov(b))
+  }
+
+  /** Kedy zabudnúť adresy účtu, z ktorého sa nikto nepripája; kým je čo doručiť, je to skôr než tých 60 dní. */
+  private zabudnutieOdberov(b: StavUctu): number | null {
+    if (!maOdber(b)) return null
+    return (this.sql<{ cas: number | null }>('SELECT max(naposledy) AS cas FROM zariadenia')[0]?.cas ?? 0) + ODBERY_BEZ_PRIPOJENIA
+  }
+
+  private async doruc(d: Dorucenie): Promise<VysledokDorucenia> {
+    const zrus = new AbortController()
+    // Vlastný časovač, nie `AbortSignal.timeout`: ten by objektu nedovolil zaspať ešte desať sekúnd po odpovedi.
+    const casovac = setTimeout(() => zrus.abort(), CAKANIE_NA_SLUZBU)
+    try {
+      const o = await this.odovzdaj(d.adresa, { method: 'POST', headers: d.hlavicky, body: d.balik, redirect: 'manual', signal: zrus.signal })
+      // Čo služba píše v tele, sa nečíta ani nikomu neposiela.
+      await o.body?.cancel()
+      return vysledok(o.status)
+    } catch {
+      return 'znova'
+    } finally {
+      clearTimeout(casovac)
+    }
+  }
+  /** Jediné miesto, odkiaľ server volá cudziu adresu. Testy ho nahrádzajú miestnou službou. */
+  protected odovzdaj(adresa: URL, poziadavka: RequestInit): Promise<Response> {
+    return fetch(adresa, poziadavka)
+  }
+
+  private zapisDorucene(vysledky: readonly (Dorucenie & { readonly vysledok: VysledokDorucenia })[]): void {
+    for (const v of vysledky) this.dorucujem.delete(v.id)
+    const b = this.stavBudikov()
+    if (!b) return
+    const po = poDoruceni(b, vysledky, teraz())
+    this.ctx.storage.transactionSync(() => {
+      this.zacniDen()
+      this.budik = undefined
+      this.nastavDalsi(po)
+      this.ulozBudiky(po)
+    })
+    // Bez ďalšieho budíka ostáva poistka; keď zazvoní, nenájde nič.
+    this.ohlasBudiky()
+  }
+
+  /** Reťaz budíkov sa mohla pretrhnúť (vyčerpaný denný limit, výpadok); prihlásenie ju obnoví. */
+  private async zabezpecDorucovanie(): Promise<void> {
+    const b = this.stavBudikov()
+    const cas = b && najblizsi(b)
+    if (typeof cas !== 'number' || this.dorucujem.size > 0) return
+    const nastaveny = await this.ctx.storage.getAlarm()
+    if (nastaveny !== null && nastaveny <= cas + POISTKA_DORUCENIA) return
+    this.budik = undefined
+    this.nastavBudik(cas)
   }
 
   // ───────────── Členstvo a kľúče (0003 §4, §7) ─────────────
@@ -1024,6 +1212,12 @@ export class Priestor extends DurableObject<Prostredie> {
     this.sql('INSERT OR IGNORE INTO zablokovane(clen, zariadenie, vyrok) VALUES(?, ?, ?)', ja.clen, v.zariadenie, bajty)
     posliSpravu(ws, { typ: 'hotovo', na: 'zablokuj' })
     this.zabudniPredzvesti((z) => z.zariadenie === v.zariadenie)
+    const budiky = this.stavBudikov()
+    const zvysok = budiky && bezZariadenia(budiky, v.zariadenie)
+    if (zvysok) {
+      this.ulozBudiky(zvysok)
+      this.ohlasBudiky()
+    }
     for (const [druhe, kto] of this.prihlasene()) {
       if (kto.clen === ja.clen && kto.zariadenie === v.zariadenie) this.odmietni(druhe, { kod: 'zablokovane', vyrok: bajty }, ZATVORENIE.zablokovane)
     }
@@ -1061,6 +1255,7 @@ export class Priestor extends DurableObject<Prostredie> {
       this.sql(`DROP TABLE "${r.name}"`)
     }
     this.meta.clear()
+    this.budikyUctu = undefined
   }
 
   // ───────────── Rozpočet riadkov a veľkosť (0002 §9) ─────────────
@@ -1075,11 +1270,11 @@ export class Priestor extends DurableObject<Prostredie> {
   }
 
   /**
-   * Všetky riadky, ktoré priestor kedy zapísal a ktoré prežijú uspanie: obálky podľa `por` a ostatné podľa
-   * `ine`. Čo je len v `ineRiadky` (prihlásenie zariadenia, hlásenia), sa pri uspaní stratí; je toho málo.
+   * Všetky riadky, ktoré priestor kedy zapísal a ktoré prežijú uspanie: obálky podľa `por`, budíky podľa ich vlastného
+   * počtu a ostatné podľa `ine`. Čo je len v `ineRiadky` (prihlásenie zariadenia, hlásenia), sa pri uspaní stratí; je toho málo.
    */
   private zapisane(): number {
-    return this.porMax(0) + this.porMax(1) + this.cislo('ine')
+    return this.porMax(0) + this.porMax(1) + this.cislo('ine') + (this.stavBudikov()?.riadkov ?? 0)
   }
 
   /** Volá sa na konci zápisu, ktorý nie je len obálkami, v tej istej transakcii. */
