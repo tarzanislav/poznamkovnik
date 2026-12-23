@@ -197,13 +197,19 @@ export class Prijimac {
     if (nemozna && znova.size === 0) this.o.podozrenie('obálka epochy, ktorá podľa reťaze členstva nevznikla')
 
     // Import do dokumentov v pamäti; ukladá sa nižšie naraz.
-    const ulozit: { readonly d: Dok; readonly doc: Dok['doc']; readonly texty: readonly Uint8Array[] }[] = []
+    const ulozit: { readonly d: Dok; readonly texty: readonly Uint8Array[] }[] = []
     const otvorene: Dok[] = []
     try {
-      for (const [dok, polozky] of zmeny) {
-        const r = riadokPre(dok)
-        const d = await spravca.otvor({ priestor, dok, okruh, druh: r.druh })
-        otvorene.push(d)
+      for (const dok of zmeny.keys()) otvorene.push(await spravca.otvor({ priestor, dok, okruh, druh: riadokPre(dok).druh }))
+      // Kým sa otvárali ďalšie dokumenty, mohol zlyhať miestny zápis a dokument sa načítava znova. Nič sa
+      // nepotvrdí a rad sa prečíta ešte raz.
+      if (otvorene.some((d) => d.pokazeny)) throw new Chyba('ine', 'dokument sa medzitým načítal znova')
+
+      // Odtiaľto až po založenie transakcie nesmie byť žiadne `await`. Človek by inak stihol upraviť to, čo práve
+      // prišlo, jeho zápis by predbehol zápis prijatého a po páde by v úložisku ostala zmena bez základu.
+      for (const d of otvorene) {
+        const { dok } = d.kam
+        const polozky = zmeny.get(dok)!
         const kDispozicii: Prijata[] = []
         for (const p of polozky) {
           if (p.stara && !this.#lenZname(d, p.text)) odloz.push({ priestor, okruh, por: p.por, dovod: 'poskodena', obalka: p.bajty, dok })
@@ -220,14 +226,10 @@ export class Prijimac {
           if (s === 'prijata') texty.push(p.text)
           else odloz.push({ priestor, okruh, por: p.por, dovod: s, obalka: p.bajty, dok })
         })
-        ulozit.push({ d, doc: d.doc, texty })
+        ulozit.push({ d, texty })
         // Zmena, na ktorú čakala iná odložená zmena toho istého dokumentu.
         texty.push(...this.#dobehnuteZavislosti(d, okruh, odloz, znova))
       }
-
-      // Kým sa pripravovali ďalšie dokumenty, mohol zlyhať miestny zápis a dokument sa načítava znova bez
-      // týchto zmien. Nič sa nepotvrdí a rad sa prečíta ešte raz.
-      if (ulozit.some(({ d, doc }) => d.pokazeny || d.doc !== doc)) throw new Chyba('ine', 'dokument sa medzitým načítal znova')
 
       // Bez `kurzor` sa mení len zoznam epoch; kurzor mohlo medzitým posunúť potvrdenie odoslaných obálok.
       const zmenaStavu: Partial<StavOkruhuMiestny> = { epochy, ...(kurzor ?? {}) }

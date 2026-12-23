@@ -512,6 +512,48 @@ describe('miestne úložisko', () => {
     expect(s.priestor(b.jadro.sukromny!.kontext.id).rady[0].length).toBeGreaterThan(0)
   })
 
+  test('U20 úprava počas príjmu a pád: v úložisku nikdy neostane úprava bez toho, na čom stojí', async () => {
+    const { s, a, b } = await dveZariadenia()
+    const n1 = await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'prvá', text: 'začiatok' }))
+    const n2 = await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'druhá', text: 'iné' }))
+    await zosynchronizovane(a, b)
+    b.vypniSiet()
+    await b.restart()
+    await pockaj(a.jadro.sukromny!.poznamky.dopln(n1.id, 'od A', 'koniec'))
+    await pockaj(a.jadro.sukromny!.poznamky.dopln(n2.id, 'tiež od A', 'koniec'))
+    await zosynchronizovane(a)
+    // Pri príjme sa z úložiska číta aj druhá poznámka a trvá to; prvá je už načítaná.
+    const { db } = b.jadro.spravca
+    const povodne = db.citaj.bind(db)
+    let citani = 0
+    let zdrzane = false
+    db.citaj = (async (obchody: readonly Obchod[], f: never) => {
+      if (obchody.includes('snimky') && obchody.length === 2 && ++citani === 2) {
+        zdrzane = true
+        await new Promise(() => {})
+      }
+      return povodne(obchody, f)
+    }) as typeof db.citaj
+    b.zapniSiet()
+    await kym(() => zdrzane, 'príjem uprostred')
+    await pockaj(b.jadro.sukromny!.poznamky.dopln(n1.id, 'od B', 'koniec'))
+    b.vypniSiet()
+    b.zabi()
+    await b.znova()
+    // V obchode bez signálu: poznámka sa dá otvoriť aj meniť a úprava v nej je.
+    const { poznamky } = b.jadro.sukromny!
+    expect(await pockaj(poznamky.text(n1.id))).toBe('začiatok\nod B')
+    await pockaj(poznamky.uprav(n1.id, { pripnuta: true }))
+    const o = await pockaj(poznamky.otvor(n1.id))
+    await pockaj(o.zatvor())
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    const [tA, tB] = [await pockaj(a.jadro.sukromny!.poznamky.text(n1.id)), await pockaj(b.jadro.sukromny!.poznamky.text(n1.id))]
+    expect(tA).toBe(tB)
+    expect(tA.split('\n').sort()).toEqual(['od A', 'od B', 'začiatok'])
+    expect(s.priestor(n1.priestor).rady[0].length).toBeGreaterThan(0)
+  })
+
   test('U8 druhé okno nad tou istou databázou', async () => {
     const s = new ServerVPamati()
     s.offline.add('A')
