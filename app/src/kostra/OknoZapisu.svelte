@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Rýchly zápis: najprv píš, až potom povedz, kam to patrí. Kto okno len zavrie, má z textu poznámku. -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { jadro, otvorenyZosit, skus } from '../lib/app.svelte'
   import { chod } from '../lib/cesta.svelte'
   import { KLUC_ZAPISU as KLUC } from '../lib/prvy-zapis'
@@ -14,15 +15,23 @@
   let { zavri, zdielane = '' }: { zavri: () => void; zdielane?: string } = $props()
 
   let text = $state('')
+  let nacitane = $state(false)
   let pole: HTMLTextAreaElement
-  const uloz = () => jadro().nastavenia.nastavZariadenie(KLUC, text)
+  const pridaj = (...casti: string[]) => (text = casti.filter(Boolean).join('\n'))
+  const rozpisane = jadro().nastavenia.zariadenie(KLUC, '').pripravene().then((t) => {
+    pridaj(t, text)
+    nacitane = true
+  })
+  // Kým sa rozpísané neprečíta, nič sa nezapisuje: prázdne pole by ho prepísalo.
+  const uloz = () => rozpisane.then(() => jadro().nastavenia.nastavZariadenie(KLUC, text))
 
   $effect(() => {
     pole.focus()
-    void jadro().nastavenia.zariadenie(KLUC, '').pripravene().then((t) => {
-      if (!text) text = zdielane ? [t, zdielane].filter(Boolean).join('\n') : t
-    })
     return strazRozpisane(uloz)
+  })
+  // Zdieľaný text môže prísť aj vtedy, keď je okno už otvorené a niečo v ňom je.
+  $effect(() => {
+    if (nacitane && zdielane) pridaj(untrack(() => text), zdielane)
   })
   $effect(() => {
     void text

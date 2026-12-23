@@ -138,13 +138,16 @@
     zrusUdalosti?.()
     zrusUdalosti = jadro.synchronizacia.udalosti(udalost)
     nastavJadro(jadro)
+    // Text z prvého zápisu musí byť medzi rozpísanými skôr, než okno Rýchly zápis môže vzniknúť (čaká naň aj text zdieľaný
+    // z inej aplikácie); beží popri ostatnej príprave. Keď sa presun nepodarí, text ostane, kde je, a skúsi sa nabudúce.
+    const presun = presunDoZapisu(jadro).catch(() => false)
     await pripojVzhlad(jadro).catch(() => {})
     void platforma.chranUlozisko()
     // Bez toho by namiesto poznámok na okamih preblikla hláška o načítavaní; keď sa nepodarí, ponúkne ju znova obrazovka.
     await uvodnaObrazovka().catch(() => {})
+    if (await presun) zapis = true
     vydanie++
     stav = { stav: 'pripravene', jadro }
-    void presunDoZapisu(jadro).then((bol) => bol && stav.stav === 'pripravene' && stav.jadro === jadro && (zapis = true), () => {})
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
     void nacitajVopred([...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte')])
