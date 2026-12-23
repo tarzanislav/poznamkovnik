@@ -34,8 +34,8 @@ Poznámkovník nie je v obchode Google Play. Telefón sa preto pri inštalácii 
 
 ## Nová verzia
 
-1. Poznámkovník ti dá vedieť, že je nová verzia. Sám nič nestiahne.
-2. Ťukni na aktualizáciu, keď sa ti to hodí.
+1. Cez Wi-Fi sa nová verzia stiahne sama a Poznámkovník ti dá vedieť, keď práve nič nerobíš. Cez mobilné dáta sa najprv opýta a povie, koľko megabajtov to bude.
+2. Ťukni na „Použiť“, keď sa ti to hodí. V Nastaveniach je aj „Skontrolovať novú verziu“.
 3. Prvýkrát telefón požiada, aby si Poznámkovníku povolil inštalovať aplikácie. Povoľ to, vráť sa a potvrď **Aktualizovať**.
 4. Povolenie môžeš potom vypnúť rovnako ako pri prehliadači. Pri ďalšej verzii si ho aplikácia vypýta znova.
 
@@ -43,7 +43,7 @@ Poznámky pri aktualizácii ostanú.
 
 ## Čo aplikácia smie
 
-- **Internet:** synchronizácia medzi zariadeniami.
+- **Internet:** synchronizácia medzi zariadeniami a nová verzia; aplikácia pritom rozozná Wi-Fi od mobilných dát.
 - **Fotoaparát:** opýta sa až vtedy, keď snímaš QR kód alebo fotíš.
 - **Inštalácia aplikácií:** len vlastná nová verzia, vždy po tvojom potvrdení.
 
@@ -82,8 +82,8 @@ Poznámkovník není v obchodě Google Play. Telefon se proto při instalaci pt�
 
 ### Nová verze
 
-1. Poznámkovník ti dá vědět, že je nová verze. Sám nic nestáhne.
-2. Klepni na aktualizaci, až se ti to bude hodit.
+1. Přes Wi-Fi se nová verze stáhne sama a Poznámkovník ti dá vědět, když zrovna nic neděláš. Přes mobilní data se nejdřív zeptá a řekne, kolik megabajtů to bude.
+2. Klepni na „Použít“, až se ti to bude hodit. V Nastavení je i „Zkontrolovat novou verzi“.
 3. Poprvé telefon požádá, abys Poznámkovníku povolil instalovat aplikace. Povol to, vrať se a potvrď **Aktualizovat**.
 4. Povolení pak můžeš vypnout stejně jako u prohlížeče. U další verze si ho aplikace vyžádá znovu.
 
@@ -91,7 +91,7 @@ Poznámky při aktualizaci zůstanou.
 
 ### Co aplikace smí
 
-- **Internet:** synchronizace mezi zařízeními.
+- **Internet:** synchronizace mezi zařízeními a nová verze; aplikace přitom pozná Wi-Fi od mobilních dat.
 - **Fotoaparát:** zeptá se až ve chvíli, kdy snímáš QR kód nebo fotíš.
 - **Instalace aplikací:** jen vlastní nová verze, vždy po tvém potvrzení.
 

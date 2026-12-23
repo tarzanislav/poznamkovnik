@@ -282,6 +282,11 @@ export class JadroImpl implements Jadro {
       vidim: (okruh) => (druh === 'sukromny' ? okruh === 0 : pravo(okruh)),
       smiemPisat: (okruh) => (druh === 'sukromny' ? okruh === 0 : !odobraty() && pravo(okruh) && stav()?.okruh(okruh) !== undefined),
       presunPrilohy: (dok, cielPriestor, cielDok) => this.prilohy.presunDo(id, dok, cielPriestor, cielDok),
+      vratZMiestnehoKosa: async (dok) => {
+        const z = this.#zlozky.get(id)
+        if (z === undefined) throw new Chyba('nenajdene')
+        z.sync.hned(await z.prijimac.vratZMiestnehoKosa(dok))
+      },
       iny: (p) => this.#najdiPriestor(p),
     }
   }
@@ -310,6 +315,8 @@ export class JadroImpl implements Jadro {
       riadok,
       teraz: this.teraz,
       kluc: (okruh, epocha) => (stav === undefined ? (okruh === 0 && epocha === 0 ? this.#z.ucet.sukromny.kluc : undefined) : stav.kluc(okruh, epocha)),
+      presunPrilohy: (dok, novy) => kontext.presunPrilohy(dok, id, novy),
+      moznaEpocha: (okruh) => stav?.moznaEpocha(okruh) ?? 0,
       zachranKopiu: async (r) => {
         const zoznam = r.druh === 'poznamka' ? priestor.poznamky : r.druh === 'zoznam' ? priestor.zoznamy.hlavicky : undefined
         return zoznam?.kopiruj(r.dok, kontext, r.okruh, true)
@@ -319,9 +326,13 @@ export class JadroImpl implements Jadro {
       zmenaOdlozenych: () => this.#prepocitajStav(),
     })
     prijimac.nacitajOdlozene((await this.#db.citaj(['odlozene'], (t) => t.vsetky('odlozene'))).filter((x) => x.priestor === id))
+    // Predošlý beh mohol skončiť medzi zmenou kľúčov a tým, čo z nej vyplýva; dokončí sa to teraz.
+    const vyhodene = stav?.uprac() ?? []
+    await prijimac.zosuladEpochy(vyhodene)
     // Čo čakalo na prestávku v písaní, po štarte nečaká; obálky z novšej verzie už možno poznáme.
     await prijimac.skusOdlozene('pisanie')
     await prijimac.skusOdlozene('verzia')
+    await prijimac.skusOdlozene('kluc')
     const sync: SynchronizaciaPriestoru = new SynchronizaciaPriestoru(
       {
         server: this.#v.p.server,
@@ -352,6 +363,7 @@ export class JadroImpl implements Jadro {
       prijimac,
       stav,
     )
+    if (vyhodene.length > 0) await sync.kluceZmenene(vyhodene)
     const zlozka: Zlozka = { priestor, sync, prijimac, ...(stav === undefined ? {} : { stav }), ...(clenovia === undefined ? {} : { clenovia }) }
     this.#zlozky.set(id, zlozka)
     this.priestory.nastav([...this.#zlozky.values()].map((x) => x.priestor))

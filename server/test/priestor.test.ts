@@ -37,6 +37,10 @@ async function pridajZaznam(s: Spojenie, r: Rodina, zaznam: Uint8Array<ArrayBuff
   r.retaz.push(zaznam)
 }
 
+/** Priestor založený pred mesiacom: menší podiel nových sa ho už netýka. Platí po najbližšom uspaní objektu. */
+const dospely = (kde: SkusobnyServer, priestor: string): Promise<unknown> =>
+  kde.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('zalozeny', ?)", Math.floor(Date.now() / DEN) - 30)
+
 /** Odpoveď na `daj` príde až po odpovediach na všetko, čo spojenie poslalo predtým. */
 const spracovane = (...spojenia: Spojenie[]) => Promise.all(spojenia.map((s) => s.daj(0)))
 const chybyOd = (s: Spojenie, kod: string) => s.prijate.filter((m) => m.typ === 'chyba' && m.kod === kod)
@@ -388,7 +392,7 @@ describe('limity', () => {
   })
 
   it('V13 denný rozpočet riadkov zastaví zmeny, nie náhrobky, a po polnoci UTC pustí ďalej', async () => {
-    const maly = await spustiSkusobnyServer({ nastavenia: { RIADKY_MAX: '1000' } })
+    const maly = await spustiSkusobnyServer({ nastavenia: { RIADKY_MAX: '1000', CERSTVE_DNI: '0' } })
     try {
       const ucty = await Promise.all([0, 1, 2].map(async () => {
         const u = new Ucet()
@@ -428,8 +432,9 @@ describe('limity', () => {
     }
   }, 60_000)
 
-  /** Nastaví, akoby priestor dnes už zapísal `riadkov` riadkov. */
+  /** Nastaví, akoby priestor, ktorý už nie je nový, dnes zapísal `riadkov` riadkov. */
   const dnesZapisane = async (priestor: string, riadkov: number): Promise<void> => {
+    await dospely(server, priestor)
     await server.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('ine', ?)", riadkov)
     await server.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('den', ?)", `${Math.floor(Date.now() / DEN)}:0`)
     await server.uspi(priestor)
@@ -471,8 +476,8 @@ describe('limity', () => {
     const { H, D, r, zh, sh } = await novaRodina()
     await sh.posliObalky(0, ...Array.from({ length: 10 }, () => zh.obalka(r.id)))
     const polnoc = (Math.floor(Date.now() / DEN) + 1) * DEN
-    await server.sql(r.id, "INSERT OR REPLACE INTO meta VALUES('stop_do', ?)", polnoc)
-    await server.sql(r.id, "INSERT OR REPLACE INTO meta VALUES('stop_od', 20)")
+    await dospely(server, r.id)
+    await server.sql(r.id, "INSERT OR REPLACE INTO meta VALUES('stop', ?)", `${polnoc}:0:20`)
     await server.uspi(r.id)
     expect((await sh.posliObalky(0, zh.obalka(r.id))).vysledky[0]).toMatchObject({ kod: 'preplnene' })
     expect(await sh.chyba()).toMatchObject({ kod: 'preplnene', skus_po: polnoc })
@@ -616,6 +621,217 @@ describe('limity', () => {
     }
   }, 60_000)
 
+  /** Píše dávky po sto, kým ich server prijíma; vráti počet prijatých obálok. */
+  const pisKymMoze = async (kde: SkusobnyServer, ucty: readonly { z: ReturnType<Ucet['zariadenie']>; p: string; s: Spojenie }[], davok: number): Promise<number[]> => {
+    const prijate = ucty.map(() => 0)
+    const stoji = new Set<number>()
+    for (let kolo = 0; kolo < davok && stoji.size < ucty.length; kolo++) {
+      for (const [i, u] of ucty.entries()) {
+        if (stoji.has(i)) continue
+        const { vysledky } = await u.s.posliObalky(0, ...Array.from({ length: 100 }, () => u.z.obalka(u.p)))
+        prijate[i]! += vysledky.filter((v) => 'por' in v).length
+        if (vysledky.some((v) => 'kod' in v && v.kod === 'preplnene')) stoji.add(i)
+      }
+      await kde.posunHodiny((kolo + 1) * 61_000)
+    }
+    await kde.posunHodiny(0)
+    return prijate
+  }
+  const ucetNa = async (kde: SkusobnyServer) => {
+    const u = new Ucet()
+    const z = u.zariadenie()
+    return { u, z, p: u.sukromny, ...(await zaloz(kde.url, z, u.sukromny)) }
+  }
+
+  it('V19 čerstvé účty minú len svoju časť denného rozpočtu, starším ostane zvyšok', async () => {
+    const maly = await spustiSkusobnyServer({ nastavenia: { RIADKY_MAX: '4000' } })
+    try {
+      const starsi = await ucetNa(maly)
+      await dospely(maly, starsi.p)
+      await maly.uspi(starsi.p)
+      const cerstve = await Promise.all(Array.from({ length: 8 }, () => ucetNa(maly)))
+      const prijate = await pisKymMoze(maly, cerstve, 12)
+      const spolu = prijate.reduce((a, b) => a + b, 0)
+      console.log(`V19: osem čerstvých účtov zapísalo ${spolu} riadkov, vyhradenú majú štvrtinu zo 4000`)
+      expect(spolu).toBeGreaterThan(500)
+      // Štvrtina rozpočtu a to, čo každý účet zapíše, kým sa pri ďalšom hlásení dozvie, že je preč.
+      expect(spolu).toBeLessThanOrEqual(1_000 + 8 * 200)
+      // Nový človek dnes už nepíše, zmazať však môže a jeho zmeny odídu po polnoci.
+      const novy = cerstve[0]!
+      expect((await novy.s.posliObalky(0, novy.z.obalka(novy.p))).vysledky[0]).toMatchObject({ kod: 'preplnene' })
+      expect((await novy.s.posliObalky(0, novy.z.obalka(novy.p, { druh: 3 }))).vysledky[0]).toHaveProperty('por')
+      // Starší účet píše ďalej celý deň.
+      expect(await pisKymMoze(maly, [starsi], 8)).toEqual([800])
+      await maly.posunHodiny(DEN)
+      expect((await novy.s.posliObalky(0, novy.z.obalka(novy.p))).vysledky[0]).toHaveProperty('por')
+    } finally {
+      await maly.zastav()
+    }
+  }, 60_000)
+
+  it('V19 nový účet má prvý týždeň menší podiel, potom bežný; stovky poznámok sa doň zmestia', async () => {
+    const { z, p, s } = await novyUcet()
+    const nastav = async (riadkov: number, zalozenyPred: number) => {
+      const den = Math.floor(Date.now() / DEN)
+      await server.sql(p, "INSERT OR REPLACE INTO meta VALUES('ine', ?), ('den', ?), ('zalozeny', ?)", riadkov, `${den}:0`, den - zalozenyPred)
+      await server.uspi(p)
+      return Object.keys((await s.posliObalky(0, z.obalka(p))).vysledky[0]!).includes('por')
+    }
+    expect(await nastav(900, 6)).toBe(true)
+    expect(await nastav(1_000, 6)).toBe(false)
+    expect(await nastav(1_000, 7)).toBe(true)
+    expect(await nastav(5_000, 7)).toBe(false)
+  })
+
+  it('V19 čím viac z rozpočtu je preč, tým skôr sa zastaví ten, kto píše najviac', async () => {
+    const maly = await spustiSkusobnyServer()
+    try {
+      const den = Math.floor(Date.now() / DEN)
+      const sluzba = (riadkov: number) => maly.sqlSchranky('brana', "INSERT OR REPLACE INTO pocitadla(k, den, hodnota) VALUES('riadky', ?, ?)", den, riadkov)
+      /** Starší účet, ktorý dnes zapísal `riadkov`, pošle ešte 200 zmien a ohlási ich; čo sa stane s ďalšou? */
+      const po200 = async (riadkov: number) => {
+        const x = await ucetNa(maly)
+        await maly.sql(x.p, "INSERT OR REPLACE INTO meta VALUES('ine', ?), ('nahlasene', ?), ('den', ?), ('zalozeny', ?)", riadkov, riadkov, `${den}:0`, den - 30)
+        await maly.uspi(x.p)
+        const druhe = x.u.zariadenie()
+        const { s: t } = await prihlas(maly.url, druhe, x.p)
+        for (const [zar, sp] of [[x.z, x.s], [druhe, t]] as const) {
+          await sp.posliObalky(0, ...Array.from({ length: 100 }, () => zar.obalka(x.p)))
+        }
+        await spracovane(x.s, t)
+        const zmena = (await t.posliObalky(0, druhe.obalka(x.p))).vysledky[0]!
+        const nahrobok = (await t.posliObalky(0, druhe.obalka(x.p, { druh: 3 }))).vysledky[0]!
+        expect(nahrobok, 'mazať sa dá vždy').toHaveProperty('por')
+        return 'por' in zmena ? 'píše' : zmena.kod
+      }
+      await ucetNa(maly) // tabuľky počítadiel vzniknú s prvým účtom
+      await sluzba(10_000)
+      expect(await po200(3_000)).toBe('píše')
+      await sluzba(41_000)
+      expect(await po200(3_000)).toBe('preplnene')
+      expect(await po200(1_000)).toBe('píše')
+      await sluzba(61_000)
+      expect(await po200(1_000)).toBe('preplnene')
+      expect(await po200(100)).toBe('píše')
+      await sluzba(81_000)
+      expect(await po200(0)).toBe('preplnene')
+    } finally {
+      await maly.zastav()
+    }
+  }, 60_000)
+
+  it('V20 rezerva náhrobkov nad plnou kvótou sa každý deň obnovuje a obnovenie z koša prejde vždy', async () => {
+    // Vlastný server: posúva dni a počítadlá služby by iným testom nesedeli.
+    const maly = await spustiSkusobnyServer()
+    try {
+      const { z, p, s } = await ucetNa(maly)
+      const [vKosi, inde] = [nahodneId(), nahodneId()]
+      await s.posliObalky(0, z.obalka(p, { dok: vKosi, druh: 3 }), z.obalka(p, { velkost: 3_900_000 }))
+      const den = Math.floor(Date.now() / DEN)
+      await maly.sql(p, "INSERT OR REPLACE INTO meta VALUES('nad_kvotu', ?)", `${den}:499990`)
+      await maly.sql(p, 'INSERT INTO zmeny_0 SELECT 100, randomblob(16), 1, randomblob(8), zeroblob(1200000)')
+      await maly.uspi(p)
+      const vysledok = async (o: Uint8Array<ArrayBuffer>) => (await s.posliObalky(0, o)).vysledky[0]
+      expect(await vysledok(z.obalka(p))).toMatchObject({ kod: 'plny' })
+      expect(await vysledok(z.obalka(p, { druh: 3 }))).toMatchObject({ kod: 'plny' })
+      // Zrušiť sa dá len náhrobok, ktorý na serveri je; inak by rezerva nemala hranicu.
+      expect(await vysledok(z.obalka(p, { dok: inde, druh: 4 }))).toMatchObject({ kod: 'plny' })
+      expect(await vysledok(z.obalka(p, { dok: vKosi, druh: 4 }))).toHaveProperty('por')
+      expect(await vysledok(z.obalka(p, { dok: vKosi, druh: 4 }))).toMatchObject({ kod: 'plny' })
+      // Zajtra prejdú ďalšie stovky zmazaní, nie však neobmedzene.
+      await maly.posunHodiny(DEN)
+      let prijatych = 0
+      for (let i = 0; i < 6; i++) {
+        const { vysledky } = await s.posliObalky(0, ...Array.from({ length: 100 }, () => z.obalka(p, { druh: 3, velkost: 60 })))
+        prijatych += vysledky.filter((v) => 'por' in v).length
+        await maly.posunHodiny(DEN + (i + 1) * 61_000)
+      }
+      console.log(`V20: na druhý deň prešlo ${prijatych} náhrobkov`)
+      expect(prijatych).toBeGreaterThan(100)
+      expect(prijatych).toBeLessThan(400)
+    } finally {
+      await maly.zastav()
+    }
+  }, 30_000)
+
+  it('V21 „naposledy videné“ sa zapíše najviac raz za týždeň a pripojené zariadenie má čas presný', async () => {
+    // Vlastný server: posúva dni a počítadlá služby by iným testom nesedeli.
+    const maly = await spustiSkusobnyServer()
+    try {
+      const { u: ucet, z, p, s } = await ucetNa(maly)
+      const druhe = ucet.zariadenie()
+      const videne = async () => {
+        const r = await maly.sql<{ zariadenie: string; naposledy: number }>(p, 'SELECT zariadenie, naposledy FROM zariadenia')
+        return new Map(r.map((x) => [x.zariadenie, x.naposledy]))
+      }
+      await (await prihlas(maly.url, druhe, p)).s.zavri()
+      const prve = (await videne()).get(druhe.id)!
+      // Šesť dní po sebe sa nezapíše nič, siedmy deň áno.
+      const pred = (await maly.stav()).zapisane
+      for (let i = 1; i <= 6; i++) {
+        await maly.posunHodiny(i * DEN)
+        const { s: t, vitaj } = await prihlas(maly.url, druhe, p)
+        const moje = vitaj.zariadenia.find((x) => x.zariadenie === druhe.id)!
+        expect(moje.naposledy).toBeGreaterThan(Date.now() + i * DEN - 60_000)
+        await t.zavri()
+      }
+      expect((await videne()).get(druhe.id)).toBe(prve)
+      expect((await maly.stav()).zapisane).toBe(pred)
+      await maly.posunHodiny(7 * DEN + 1_000)
+      await (await prihlas(maly.url, druhe, p)).s.zavri()
+      expect((await videne()).get(druhe.id)).toBeGreaterThan(prve + 7 * DEN)
+      // Prvé zariadenie je pripojené celý čas; keď po desiatich dňoch odíde, čas sa doplní.
+      await maly.posunHodiny(10 * DEN)
+      await s.zavri()
+      await chvilu(100)
+      expect((await videne()).get(z.id)).toBeGreaterThan(Date.now() + 10 * DEN - 60_000)
+      await maly.posunHodiny(0)
+    } finally {
+      await maly.zastav()
+    }
+  }, 30_000)
+
+  it('V22 počet živých účtov sa udržiava, raz za deň sa opraví a miesto určuje premenná', async () => {
+    const maly = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '4', VELKOST_MAX_MB: '10' } })
+    try {
+      const skus = async (): Promise<string> => {
+        const u = new Ucet()
+        const t = await Spojenie.otvor(maly.url, u.sukromny)
+        t.posli(spravaZaloz(u.zariadenie(), u.sukromny, (await t.cakaj('vyzva')).nonce))
+        return t.jednaZ(['vitaj', 'chyba']).then((m) => (m.typ === 'chyba' ? m.kod : 'ok'))
+      }
+      const den = Math.floor(Date.now() / DEN)
+      const pocet = async () => (await maly.sqlSchranky<{ hodnota: number }>('brana', "SELECT hodnota FROM pocitadla WHERE k = 'zivi_sukromny'"))[0]?.hodnota
+      const nastav = (k: string, d: number, h: number) => maly.sqlSchranky('brana', 'INSERT OR REPLACE INTO pocitadla(k, den, hodnota) VALUES(?, ?, ?)', k, d, h)
+      const x = await ucetNa(maly)
+      expect(await skus()).toBe('ok')
+      expect(await pocet()).toBe(2)
+      // Zápis do priestoru počet nezmení, zmazanie ho zníži.
+      await x.s.posliObalky(0, ...Array.from({ length: 100 }, () => x.z.obalka(x.p)))
+      await x.s.zavri()
+      await chvilu(300)
+      expect(await pocet()).toBe(2)
+      const { s: rusi } = await prihlas(maly.url, x.z, x.p)
+      rusi.posli({ typ: 'zmaz_priestor', vyrok: x.u.vyrokZmaz(x.p) })
+      await rusi.chyba()
+      await chvilu(100)
+      expect(await pocet()).toBe(1)
+      // Počíta sa z udržiavaného čísla, nie z celej tabuľky; keby sa pokazilo, na druhý deň sa samo opraví.
+      await nastav('zivi_sukromny', den, 4)
+      expect(await skus()).toBe('plny')
+      await maly.posunHodiny(DEN)
+      expect(await skus()).toBe('ok')
+      expect(await pocet()).toBe(2)
+      // Strop miesta je premenná.
+      await nastav('velkost_mb', 0, 10)
+      expect(await skus()).toBe('plny')
+      await nastav('velkost_mb', 0, 9)
+      expect(await skus()).toBe('ok')
+    } finally {
+      await maly.zastav()
+    }
+  }, 30_000)
+
   it('V7 deň účtu: jedna obálka je jeden zapísaný riadok', async () => {
     const { ucet, z, p, s } = await novyUcet()
     const pred = (await server.stav()).zapisane
@@ -652,12 +868,14 @@ describe('čítanie', () => {
   const naplnRad = async (kde: SkusobnyServer, priestor: string, pocet: number, okruh = 0): Promise<void> => {
     await kde.sql(priestor, `WITH RECURSIVE c(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM c WHERE i < ${pocet})
       INSERT INTO zmeny_${okruh} SELECT i, randomblob(16), 1, randomblob(8), randomblob(60) FROM c`)
-    // Riadky nepribudli dnes, preto sa do denného podielu zápisov nerátajú.
+    // Riadky nepribudli dnes: do denného podielu zápisov sa nerátajú a priestor nie je nový.
+    await dospely(kde, priestor)
     await kde.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('den', ?), ('nahlasene', ?)", `${Math.floor(Date.now() / DEN)}:${pocet}`, pocet)
     await kde.uspi(priestor)
   }
   /** Nastaví, akoby priestor dnes už prečítal `riadkov` riadkov. */
   const dnesPrecitane = async (kde: SkusobnyServer, priestor: string, riadkov: number): Promise<void> => {
+    await dospely(kde, priestor)
     await kde.sql(priestor, "INSERT OR REPLACE INTO meta VALUES('citane', ?)", `${Math.floor(Date.now() / DEN)}:${riadkov}:${riadkov}`)
     await kde.uspi(priestor)
   }
@@ -846,6 +1064,32 @@ describe('čítanie', () => {
     expect((await sd.daj(1)).obalky[0]!.length).toBe(DLZKA_HLAVICKY)
     await server.posunHodiny(0)
   })
+
+  it('V19 čerstvé účty neminú ani rozpočet čítania; koniec radu dostane každý', async () => {
+    const maly = await spustiSkusobnyServer({ nastavenia: { CITANIE_MAX: '100000' } })
+    try {
+      const novy = async (starsi: boolean) => {
+        const u = new Ucet()
+        const z = u.zariadenie()
+        const { s } = await zaloz(maly.url, z, u.sukromny)
+        await naplnRad(maly, u.sukromny, 4_000)
+        if (!starsi) await maly.sql(u.sukromny, "INSERT OR REPLACE INTO meta VALUES('zalozeny', ?)", Math.floor(Date.now() / DEN))
+        await maly.uspi(u.sukromny)
+        return s
+      }
+      const starsi = await novy(true)
+      let stiahnutych = 0
+      for (const s of await Promise.all([0, 1, 2, 3].map(() => novy(false)))) {
+        for (let i = 0; i < 12 && !(await stiahni(s)).chyba; i++) stiahnutych += 1
+      }
+      console.log(`V19: štyri čerstvé účty stiahli rad ${stiahnutych}-krát, spolu ${stiahnutych * 4_000} riadkov zo 100 000`)
+      expect(stiahnutych * 4_000).toBeGreaterThan(12_000)
+      expect(stiahnutych * 4_000).toBeLessThanOrEqual(25_000 + 4 * 14_000)
+      for (let i = 0; i < 5; i++) expect((await stiahni(starsi)).chyba).toBeUndefined()
+    } finally {
+      await maly.zastav()
+    }
+  }, 60_000)
 
   it('V18 denný rozpočet čítania celej služby zastaví veľké sťahovanie všetkým a po polnoci ho pustí', async () => {
     const maly = await spustiSkusobnyServer({ nastavenia: { CITANIE_MAX: '30000' } })

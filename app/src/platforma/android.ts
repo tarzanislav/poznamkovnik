@@ -87,15 +87,10 @@ function sledujVzhlad(): void {
 export function androidPlatforma(): PlatformaAndroid {
   sledujVzhlad()
 
-  let pisanie = -Infinity
-  addEventListener('input', () => (pisanie = Date.now()), { capture: true, passive: true })
-  const aktualizacie = new Aktualizacie(volaj, {
-    teraz: () => Date.now(),
-    pisanie: () => pisanie,
-    pockaj: (ms) => new Promise((hotovo) => setTimeout(hotovo, ms)),
-    navrat: dalsiNavrat,
-  })
+  const aktualizacie = new Aktualizacie(volaj, { teraz: () => Date.now(), navrat: dalsiNavrat, pamat: localStorage })
   setTimeout(() => void aktualizacie.skontroluj(), 5_000)
+  // Aj v stále otvorenej aplikácii; častejšie než raz za niekoľko hodín sa nepýta (android-most.ts).
+  setInterval(() => void aktualizacie.skontroluj(), 30 * 60_000)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void aktualizacie.skontroluj()
   })
@@ -165,6 +160,7 @@ export function androidPlatforma(): PlatformaAndroid {
     },
 
     priNovejVerzii: (prijemca) => aktualizacie.priNovej(prijemca),
+    skontrolujVerziu: () => aktualizacie.skontrolujHned(),
     prejdiNaNovuVerziu: () => aktualizacie.prejdi(),
 
     priZdielanomTexte(prijemca) {

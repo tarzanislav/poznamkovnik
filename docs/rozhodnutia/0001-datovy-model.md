@@ -220,7 +220,17 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 5. **`meta.citatel_min`**: dokument s vyššou hodnotou, než klient pozná, sa otvorí len na čítanie. Vo vlne 1 sa nezvyšuje.
 6. **Nový význam = nové pole.**
 7. Miestna projekcia a index sa pri zmene verzie zahodia a postavia znova.
-8. Test S7 v CI: predošlá vydaná verzia proti aktuálnej.
+8. Test S7 v CI: vzorky dát každej vydanej verzie otvorí, zmení a zosynchronizuje aktuálna.
+
+**Miestne úložisko (IndexedDB)** mení schému len krokom na konci zoznamu `KROKY` (`packages/jadro/src/ulozisko/databaza.ts`):
+
+- Vydaný krok sa nikdy nemení. Krok smie len pridať obchod alebo index, nič nemaže ani nepremenuje.
+- Všetky kroky bežia v jednej transakcii: po páde, vybitej batérii alebo plnom mieste ostane úložisko presne také, aké bolo.
+- Údaje sa do nového tvaru prevádzajú až potom, po riadkoch a tak, že starý riadok ostane. Zmazať ho smie až verzia, ktorá príde po tej, na ktorú sa ešte dá vrátiť.
+- Staršia verzia novšie úložisko otvorí a pracuje v ňom (návrat po zlom vydaní). Keby ho nevedela bezpečne čítať, krok zapíše `uloziste-citatel-min`; stará verzia potom povie „Treba novšiu verziu“ a ničoho sa nedotkne.
+- Riadky sa menia po poliach (`{ ...riadok, pole }`), aby neznáme polia novšej verzie ostali.
+
+**Server** smie pridať len tabuľku alebo stĺpec, ktorý smie byť prázdny. Zápisy vždy menujú stĺpce, lebo po návrate na predošlú verziu ostanú tabuľky novšie.
 
 ## 8. Mazanie a kôš (Z12, B11)
 
@@ -234,11 +244,12 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 - **Trvalé zmazanie klient spozná podľa vyprázdnených obálok dokumentu v rade** (0002 §4.3) spolu s náhrobkom, ktorý vie otvoriť kľúčom okruhu. Vtedy dokument zmaže miestne a náhrobok ani jeho zrušenie už neposiela – platí to aj pre zariadenie, ktoré bolo dlho offline a zmenu `zmazane` nikdy nevidelo. Vyprázdnené obálky bez platného náhrobku nič nemažú (dôkaz podľa 0003 §1).
 - Ak je zmazanie trvalé a klient má k dokumentu **akúkoľvek neodoslanú zmenu** (bez ohľadu na hodiny), uloží celý svoj stav dokumentu ako **novú kópiu** a ohlási udalosť `obnovene_po_zmazani`. **Pri náhrobku `hned` kópia nevznikne nikdy** (P6).
 - **Zariadenie, ktoré obálky dokumentu prečítalo pred ich vyprázdnením** (teda bežne všetky zapojené zariadenia), by sa o trvalom zmazaní z radu nedozvedelo a obsah by v ňom ostal navždy (nález skúšky so skutočným serverom 22. 12. 2026). Preto 30 dní po tom, čo sa o náhrobku dozvedelo, náhrobok po dočítaní radu **zopakuje**, najviac raz za deň na dokument: ak server dokument už vyprázdnil, odpovie `zmazany` (nič nezapíše) a klient obsah zmaže podľa pravidla nižšie; ak budík servera mešká, náhrobok prijme, lehota sa nepredĺži a klient sa opýta znova. Rozhoduje odpoveď servera spolu s vlastným platným náhrobkom, nie hodiny zariadenia.
-- **Náhrobok musí sedieť s dokumentom** (nález 1 kontroly kódu 22. 12. 2026). Server si starý náhrobok pamätá a vie ho zaradiť znova aj po obnovení. Klient preto pred trvalým zmazaním (z vyprázdnených obálok aj z odpovede `zmazany`) porovná čas v náhrobku s dokumentom v stave, ktorý server potvrdil:
-  - dokument hovorí, že je zmazaný → platí (pri súbežnom zmazaní môže náhrobok niesť čas toho druhého);
-  - dokument je živý a o tomto zmazaní vo svojej histórii nič nemá → platí; zariadenie bolo offline a opis zmazania už nemá odkiaľ dostať;
-  - dokument je živý, hoci to zmazanie v histórii má → niekto ho obnovil a server o tom vie. Nič sa nemaže, nastane `podozrivy_server`, náhrobok sa zruší a vyprázdnený obsah sa serveru pošle znova.
-  - **Hranica:** zariadenie, ktoré o zmazaní ani obnovení nikdy nepočulo, nevie nečestný server od poctivého rozoznať a svoju kópiu zmaže (neodoslané úpravy ostanú v novej kópii). Zariadenia, ktoré o obnovení vedia, obsah majú ďalej.
+- **O trvalom zmazaní rozhoduje dokument a hodiny zariadenia, nie server** (nálezy 1, N2, N4, N7 kontroly kódu). Server si starý náhrobok pamätá, vie ho zaradiť znova aj po obnovení a vie sa so zmazaním ponáhľať. Vyprázdnené obálky ani odpoveď `zmazany` preto nestačia. Klient sa pozrie na dokument v stave, ktorý server potvrdil:
+  - **je zmazaný** → zmizne, ale až 30 dní (s dňom rezervy na rozdiel hodín) po čase zmazania, ktorý je zašifrovaný v náhrobku a v dokumente. Dovtedy je v koši a dá sa vrátiť. Keď sa server ponáhľa o viac než 2 dni, nastane `podozrivy_server`.
+  - **je živý, hoci to zmazanie v histórii má** (niekto ho obnovil a server o tom vie) → náhrobok neplatí. Náhrobok sa zruší a vyprázdnený obsah sa serveru pošle znova. Ak ho server aj tak odmieta, dokument **pokračuje pod novým Id** vypočítaným z pôvodného a s celou históriou; každé zariadenie vypočíta to isté, takže nevzniknú dva.
+  - **je živý a o zmazaní nikdy nevedel** (dlho offline) → ak má neodoslané úpravy, ostanú v novej kópii; inak ide na 30 dní do **miestneho koša** (`vKosiOd`), kde ho človek vidí a môže vrátiť. Keď príde čo len jedna ďalšia zmena toho dokumentu, z koša sa vráti sám. Zmazanie s príznakom `hned` (§10) lehotu ani kôš nemá.
+  - Každú nezrovnalosť dokumentu ohlási `podozrivy_server` raz, nie pri každom spojení.
+  - **Prijaté riziko:** zariadenie, ktoré zmazanie ani obnovenie nevidelo, nevie po 30 dňoch rozoznať poctivé zmazanie od zatajeného obnovenia. Preto miestny kôš, nie zmazanie.
 - Odpoveď servera `zmazany` na odoslanú obálku sama nič nemaže; klient si len vyžiada chýbajúce zmeny, medzi ktorými náhrobok je.
 - **Trvalé zmazanie záznamov v kolekciách** vo vlne 1 neexistuje (po 30 dňoch ich klient prestane ukazovať). Výnimka je `zdravie` (§10).
 - **Zmazanie účtu a priestoru:** 0003 §7.5.

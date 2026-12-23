@@ -8,7 +8,7 @@ import { Chyba } from '../src/chyby'
 import type { Jadro, Parovanie } from '../src/rozhranie'
 import { overKartu, vyrobKartu, vyrobOsvedcenie } from '../src/sifrovanie/karta'
 import { kluceUctu, noveKluceZariadenia } from '../src/sifrovanie/kluce'
-import { aadUctu, aadVstupu, KanalParovania, dekodujQr, type KontrolneKody, kodujQr, kontrolneKody, novyObsahQr } from '../src/sifrovanie/parovanie'
+import { aadUctu, aadVstupu, cerstvyPar, KanalParovania, dekodujQr, type KontrolneKody, kodujQr, kontrolneKody, novyObsahQr, odtlacokUvodu } from '../src/sifrovanie/parovanie'
 import { nahodne } from '../src/sifrovanie/primitiva'
 import { vyrokZablokuj, vyrokZmazPriestor } from '../src/sifrovanie/vyroky'
 import { kodNaText, novyKod } from '../src/sifrovanie/zachrana'
@@ -57,7 +57,7 @@ function kodyZoSchranky(s: ServerVPamati, qr: string): KontrolneKody {
   snima.otvor(zavazokSnimajuceho!)
   const ru = zB64(String(ukazuje.otvor(cisloUkazujuceho!)['cislo']), 32)
   const rs = zB64(String(snima.otvor(odhalenie!)['cislo']), 32)
-  return kontrolneKody(q.t, zavazokSnimajuceho!, cisloUkazujuceho!, rs, ru)
+  return kontrolneKody(q.t, odtlacokUvodu(zavazokSnimajuceho!, cisloUkazujuceho!, rs, ru))
 }
 
 describe('párovanie a záchrana', () => {
@@ -136,20 +136,33 @@ describe('párovanie a záchrana', () => {
     const z = await b.zaciatok()
     const { odovzdava, prijima, dokoncene } = await spojQr(a, z, 'zariadenie', { kto: 'moje' })
     const q = dekodujQr(odovzdava.qr!)!
+    // Čo zariadenia do kanála naozaj vložili.
+    const spravy: Record<string, unknown>[] = []
+    const { zasifruj } = KanalParovania.prototype
+    const spion = vi.spyOn(KanalParovania.prototype, 'zasifruj').mockImplementation(function (this: KanalParovania, m: object) {
+      spravy.push(m as Record<string, unknown>)
+      return zasifruj.call(this, m)
+    })
     await dokonciParovanie(odovzdava, prijima)
     b.prevezmi(await pockaj(dokoncene))
-    // Útočník s T si prečíta celý rozhovor…
-    const spravy: Record<string, unknown>[] = []
-    const kanaly = { A: new KanalParovania(q, 'snima'), B: new KanalParovania(q, 'ukazuje') }
-    for (const r of s.ramce.slice(od)) {
-      if (r.url.includes('/k/') && r.smer === 'na_server' && typeof r.data !== 'string') spravy.push(kanaly[r.kto as 'A' | 'B'].otvor(r.data))
-    }
+    spion.mockRestore()
     expect(spravy.map((m) => m['typ'])).toEqual(['zavazok', 'cislo', 'odhalenie', 'suhlas', 'tajomstva', 'hotovo'])
+    // Útočník s T si prečíta úvod, správy po číslicach už nie…
+    const kanaly = { A: new KanalParovania(q, 'snima'), B: new KanalParovania(q, 'ukazuje') }
+    const precitane = s.ramce.slice(od).flatMap((r) => {
+      if (!r.url.includes('/k/') || r.smer !== 'na_server' || typeof r.data === 'string') return []
+      try {
+        return [kanaly[r.kto as 'A' | 'B'].otvor(r.data)['typ']]
+      } catch {
+        return ['?']
+      }
+    })
+    expect(precitane).toEqual(['zavazok', 'cislo', 'odhalenie', '?', '?', '?'])
+    // …a ani keby celý kanál prečítal, tajomstvá sú zapečatené pre nové zariadenie.
     const cely = JSON.stringify(spravy)
     const { koren } = a.jadro.toto.ucet
     expect(cely).not.toContain(naB64(koren))
     expect(cely).not.toContain(naHex(koren))
-    // …ale zapečatený obsah bez kľúča nového zariadenia neotvorí ani po rozbalení base64.
     const pecat = zB64(String(spravy[4]!['zapecatene']))
     expect(naHex(pecat)).not.toContain(naHex(koren))
     expect(() => bajtyNaText(pecat)).toThrow()
@@ -554,6 +567,11 @@ describe('párovanie a záchrana', () => {
       const utocnik = kluceUctu(nahodne(32))
       const jehoKarta = vyrobKartu(utocnik, 1)
       const kanal = new KanalParovania(q, 'ukazuje')
+      const jehoKx = cerstvyPar()
+      const jehoCislo = nahodne(32)
+      let prvaC: Bajty | undefined
+      let prvaJeho: Bajty | undefined
+      let jehoKody: KontrolneKody | undefined
       const moje = new Set<Bajty>()
       const posliC = (m: object): Bajty => {
         const ramec = kanal.zasifruj(m)
@@ -576,9 +594,14 @@ describe('párovanie a záchrana', () => {
           const m = kanal.otvor(r.data)
           if (m['typ'] === 'zavazok') {
             predstavenie = m
-            posliC({ typ: 'cislo', cislo: naB64(nahodne(32)), rola: 'odovzdava', ...(ucel === 'zariadenie' ? { som: 'stare', meno: 'Mama' } : { som: 'hlavny', nazov: 'Naši', karta_zakladatela: naB64(jehoKarta) }) })
+            prvaC = r.data
+            prvaJeho = posliC({ typ: 'cislo', cislo: naB64(jehoCislo), kx: naB64(jehoKx.verejny), rola: 'odovzdava', ...(ucel === 'zariadenie' ? { som: 'stare', meno: 'Mama' } : { som: 'hlavny', nazov: 'Naši', karta_zakladatela: naB64(jehoKarta) }) })
           } else if (m['typ'] === 'odhalenie') {
             const pre = (pole: string): Bajty => zB64(String(predstavenie![pole]))
+            // Pravidlá kanála dodrží: má vlastný čerstvý kľúč, takže správy po úvode vie šifrovať.
+            const uvod = odtlacokUvodu(prvaC!, prvaJeho!, zB64(String(m['cislo']), 32), jehoCislo)
+            kanal.poUvode(jehoKx, pre('kx'), uvod)
+            jehoKody = kontrolneKody(q.t, uvod)
             let zapecatene: Bajty
             if (ucel === 'zariadenie') {
               const nove = { podpisPk: pre('zar_podpis_pk'), kxPk: pre('zar_kx_pk') }
@@ -599,6 +622,7 @@ describe('párovanie a záchrana', () => {
       const p = await naKrok(parovanie, 'caka_na_potvrdenie')
       // Obrazovka vyzerá ako pravá: ukazuje meno, ktoré človek čaká.
       expect(p.popis).toBe(ucel === 'zariadenie' ? 'Mama' : 'Naši')
+      expect(p.kontrolnyKod).toBe(jehoKody!.prijimajuca)
       // Pravé zariadenie však žiadne číslice neukáže, takže človek nemá čo opísať.
       expect(ukazuje.stav.hodnota()).toEqual({ krok: 'caka_na_druhu_stranu' })
       await expect(pockaj(parovanie.potvrd())).rejects.toMatchObject({ kod: 'neplatne' })
@@ -634,6 +658,213 @@ describe('párovanie a záchrana', () => {
     for (let i = 0; i < 3; i++) await expect(pockaj(x2.prijima.potvrd({ kod: druhe }))).rejects.toMatchObject({ kod: 'neplatne' })
     expect(x2.prijima.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'neplatne' })
     expect(c.uschova.obsah.size + un.uschova.obsah.size).toBe(0)
+  })
+
+  /** Server, ktorý z odfoteného QR kódu pozná `T`: číta úvod oboch strán a vie šifrovať ako ktorákoľvek z nich. */
+  const sQrKodom = (s: ServerVPamati, qr: string) => {
+    const q = dekodujQr(qr)!
+    const schranka = `/k/${q.schranka}`
+    return {
+      q,
+      /** Správa od danej strany s poradovým číslom `cislo`, zašifrovaná len kľúčom z `T`. */
+      sprava: (ako: 'ukazuje' | 'snima', cislo: number, m: object): Bajty => {
+        const k = new KanalParovania(q, ako)
+        for (let i = 0; i < cislo; i++) k.zasifruj({})
+        return k.zasifruj(m)
+      },
+      /** Rámce, ktoré do schránky poslalo dané zariadenie. */
+      ramceOd: (kto: string): Bajty[] => s.ramce.flatMap((r) => (r.url.endsWith(schranka) && r.kto === kto && r.smer === 'na_server' && typeof r.data !== 'string' ? [r.data] : [])),
+      /** Doručí rámec strane, ktorá QR kód ukazuje (0) alebo sníma (1). */
+      doruc: (strana: 0 | 1, ramec: Bajty): void => s.schranky.get(q.schranka)!.strany[strana]!.posli(ramec),
+    }
+  }
+
+  for (const snima of ['nove', 'stare'] as const) {
+    test(`P18 správa vymenená po čísliciach sa neprijme (sníma ${snima === 'nove' ? 'nové' : 'staré'})`, async () => {
+      for (const kto of ['zariadenie', 'clen', 'spolocne'] as const) {
+        const { s, a } = await ucet()
+        await pockaj(a.jadro.rodina.zaloz('Naši'))
+        await zosynchronizovane(a)
+        const stavA = a.jadro.zlozkaRodiny!.stav!
+        const c = new Zariadenie('C', s)
+        const ja = kto === 'zariadenie' ? ({ kto: 'moje' } as const) : kto === 'clen' ? ({ kto: 'clen', meno: 'Peter', rola: 'dieta' } as const) : ({ kto: 'spolocne', nazov: 'Tablet' } as const)
+        const ucel = kto === 'zariadenie' ? 'zariadenie' : 'clen'
+        const zc = await c.zaciatok()
+        const x = await spojQr(a, zc, ucel, ja, snima)
+        x.dokoncene.catch(() => {})
+        const u = sQrKodom(s, (x.odovzdava.qr ?? x.prijima.qr)!)
+        const stranaA = snima === 'nove' ? 'ukazuje' : 'snima'
+        const utocnik = kluceUctu(nahodne(32))
+        const jehoTajomstva = (): Bajty => {
+          const p = new KanalParovania(u.q, stranaA).otvor(u.ramceOd('C')[0]!)
+          const pre = (pole: string): Bajty => zB64(String(p[pole]))
+          if (kto === 'zariadenie') {
+            const nove = { podpisPk: pre('zar_podpis_pk'), kxPk: pre('zar_kx_pk') }
+            return zapecat(nove.kxPk, textNaBajty(JSON.stringify({ koren: naB64(utocnik.koren), osvedcenie: naB64(vyrobOsvedcenie(utocnik, nove, 'web', 1)) })), aadUctu(u.q.schranka, nove.podpisPk))
+          }
+          // Reťaz členstva aj kartu zakladateľa server pozná, takže sedí všetko okrem kľúča.
+          const retaz = s.priestor(stavA.priestor).retaz!
+          const karta = overKartu(pre('karta'))
+          const rodina = {
+            priestor: stavA.priestor, karta: naB64(stavA.kluce.kartaZakladatela), hlava: { n: retaz.n, odtlacok: naB64(retaz.hlava) },
+            okruhy: [{ okruh: 0, semienko: naB64(nahodne(32)), kluce: [{ e: 0, k: naB64(nahodne(32)), n: retaz.n }] }],
+          }
+          return zapecat(karta.ucetKxPk, textNaBajty(JSON.stringify(rodina)), aadVstupu(u.q.schranka, karta.identitaPk))
+        }
+        // Úvod prejde bez zásahu, preto číslice sedia a človek ich poctivo opíše oboma smermi.
+        const p = await naKrok(x.prijima, 'caka_na_potvrdenie')
+        await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+        const uvodnych = u.ramceOd('A').length
+        let vymenene = 0
+        s.filter = (r) => {
+          if (r.kto !== 'A' || r.smer !== 'na_server' || !r.url.includes('/k/') || typeof r.data === 'string') return undefined
+          vymenene++
+          return { data: [u.sprava(stranaA, uvodnych, { typ: 'tajomstva', zapecatene: naB64(jehoTajomstva()) })] }
+        }
+        await pockaj(x.odovzdava.potvrd({ kod: p.kontrolnyKod! }))
+        await pockaj(x.prijima.potvrd({ kod: (await naKrok(x.odovzdava, 'caka_na_opisanie')).kontrolnyKod }))
+        await kym(() => ['zlyhalo', 'hotovo'].includes(x.prijima.stav.hodnota().krok) && ['zlyhalo', 'hotovo'].includes(x.odovzdava.stav.hodnota().krok), 'koniec párovania')
+        s.filter = undefined
+        expect(vymenene, kto).toBe(1)
+        expect(x.prijima.stav.hodnota(), kto).toEqual({ krok: 'zlyhalo', kod: 'neplatne' })
+        expect(x.odovzdava.stav.hodnota(), kto).toMatchObject({ krok: 'zlyhalo' })
+        expect(c.uschova.obsah.size, kto).toBe(0)
+        // Ďalší pokus bez útočníka prejde na tom istom zariadení.
+        const y = await spojQr(a, zc, ucel, ja, snima)
+        await dokonciParovanie(y.odovzdava, y.prijima)
+        c.prevezmi(await pockaj(y.dokoncene))
+        await zosynchronizovane(a, c)
+        if (kto === 'zariadenie') expect(c.jadro.toto.ucet.idClena).toBe(a.jadro.toto.ucet.idClena)
+        else expect(naHex(c.jadro.zlozkaRodiny!.stav!.kluc(0, 0)!)).toBe(naHex(stavA.kluc(0, 0)!))
+        bezTajomstiev(s, a)
+      }
+    }, 120_000)
+  }
+
+  test('P18 súhlas ani potvrdenie po čísliciach nevyrobí ten, kto pozná len QR kód', async () => {
+    const { s, a } = await ucet()
+    const c = new Zariadenie('C', s)
+    const zc = await c.zaciatok()
+    // Súhlas: človek opísal číslice len na odovzdávajúcej strane.
+    const x = await spojQr(a, zc, 'zariadenie', { kto: 'moje' })
+    x.dokoncene.catch(() => {})
+    const u = sQrKodom(s, x.odovzdava.qr!)
+    const p = await naKrok(x.prijima, 'caka_na_potvrdenie')
+    await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+    await pockaj(x.odovzdava.potvrd({ kod: p.kontrolnyKod! }))
+    u.doruc(0, u.sprava('snima', 2, { typ: 'suhlas' }))
+    await kym(() => x.odovzdava.stav.hodnota().krok === 'zlyhalo', 'odmietnutie súhlasu')
+    expect(u.ramceOd('A')).toHaveLength(1)
+    // Potvrdenie: tajomstvá server zadrží a tvrdí, že prišli.
+    const y = await spojQr(a, zc, 'zariadenie', { kto: 'moje' })
+    y.dokoncene.catch(() => {})
+    const v = sQrKodom(s, y.odovzdava.qr!)
+    const py = await naKrok(y.prijima, 'caka_na_potvrdenie')
+    await naKrok(y.odovzdava, 'caka_na_potvrdenie')
+    await pockaj(y.odovzdava.potvrd({ kod: py.kontrolnyKod! }))
+    s.filter = (r) => (r.kto === 'A' && r.smer === 'na_server' && r.url.includes('/k/') ? { data: [] } : undefined)
+    await pockaj(y.prijima.potvrd({ kod: (await naKrok(y.odovzdava, 'caka_na_opisanie')).kontrolnyKod }))
+    await kym(() => v.ramceOd('A').length === 2, 'tajomstvá')
+    v.doruc(0, v.sprava('snima', 3, { typ: 'hotovo' }))
+    await kym(() => y.odovzdava.stav.hodnota().krok !== 'prenasa_sa', 'koniec párovania')
+    s.filter = undefined
+    expect(y.odovzdava.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'neplatne' })
+    expect(c.uschova.obsah.size).toBe(0)
+  })
+
+  test('P18 čerstvý kľúč vymenený v úvode: číslice nesedia ani na jednej strane', async () => {
+    const { s, a } = await ucet()
+    const c = new Zariadenie('C', s)
+    const ukazuje = await pockaj(a.jadro.ucet.ukazQr('zariadenie'))
+    const u = sQrKodom(s, ukazuje.qr!)
+    // Útočník uprostred drží s každou stranou vlastný kanál; mení len čerstvé kľúče, všetko ostatné nechá.
+    const pre = { A: new KanalParovania(u.q, 'snima'), C: new KanalParovania(u.q, 'ukazuje') }
+    const jehoKx = cerstvyPar()
+    const podvrhnute: Bajty[] = []
+    s.filter = (r) => {
+      if (!r.url.includes('/k/') || r.smer !== 'na_server' || typeof r.data === 'string') return undefined
+      const [od, komu] = r.kto === 'C' ? [pre.C, pre.A] : [pre.A, pre.C]
+      const m = od.otvor(r.data)
+      const data = komu.zasifruj(m['kx'] === undefined ? m : { ...m, kx: naB64(jehoKx.verejny) })
+      podvrhnute.push(data)
+      return { data: [data] }
+    }
+    const { parovanie, dokoncene } = await pockaj((await c.zaciatok()).prijmiQr(ukazuje.qr!, 'zariadenie', { kto: 'moje' }))
+    dokoncene.catch(() => {})
+    const p = await naKrok(parovanie, 'caka_na_potvrdenie')
+    await naKrok(ukazuje, 'caka_na_potvrdenie')
+    // Človek opíše, čo vidí na C; na A to nesedí, takže A svoje číslice ani neukáže.
+    await expect(pockaj(ukazuje.potvrd({ kod: p.kontrolnyKod! }))).rejects.toMatchObject({ kod: 'neplatne' })
+    expect(ukazuje.stav.hodnota()).toMatchObject({ krok: 'caka_na_potvrdenie' })
+    // Aj keby ich ukázalo, na C by nesedeli.
+    const cislo = (ako: 'ukazuje' | 'snima', ramce: readonly Bajty[]): Bajty => {
+      const k = new KanalParovania(u.q, ako)
+      return zB64(String(ramce.map((x) => k.otvor(x)).at(-1)!['cislo']), 32)
+    }
+    const [zC, zA] = [u.ramceOd('C'), u.ramceOd('A')]
+    const kodyA = kontrolneKody(u.q.t, odtlacokUvodu(podvrhnute[0]!, zA[0]!, cislo('ukazuje', zC), cislo('snima', zA)))
+    expect(kodyA.prijimajuca).not.toBe(p.kontrolnyKod)
+    await expect(pockaj(parovanie.potvrd({ kod: kodyA.odovzdavajuca }))).rejects.toMatchObject({ kod: 'neplatne' })
+    // Skúška skúšky: na A by prešli práve tieto číslice.
+    await pockaj(ukazuje.potvrd({ kod: kodyA.prijimajuca }))
+    expect(ukazuje.stav.hodnota()).toMatchObject({ krok: 'caka_na_opisanie', kontrolnyKod: kodyA.odovzdavajuca })
+    s.filter = undefined
+    await Promise.all([pockaj(ukazuje.zrus()), pockaj(parovanie.zrus())])
+    expect(c.uschova.obsah.size).toBe(0)
+  })
+
+  test('P18 chýbajúci, krátky alebo nulový čerstvý kľúč párovanie ukončí skôr, než sa ukážu číslice', async () => {
+    const { s, a } = await ucet()
+    for (const [i, kx] of [undefined, naB64(new Uint8Array(31).fill(9)), naB64(new Uint8Array(32)), 5].entries()) {
+      const c = new Zariadenie(`C${i}`, s)
+      const ukazuje = await pockaj(a.jadro.ucet.ukazQr('zariadenie'))
+      const u = sQrKodom(s, ukazuje.qr!)
+      const citac = new KanalParovania(u.q, 'ukazuje')
+      let prva = true
+      s.filter = (r) => {
+        if (!prva || r.kto === 'A' || !r.url.includes('/k/') || r.smer !== 'na_server' || typeof r.data === 'string') return undefined
+        prva = false
+        const { kx: _, ...m } = citac.otvor(r.data)
+        return { data: [u.sprava('snima', 0, { ...m, ...(kx === undefined ? {} : { kx }) })] }
+      }
+      const { dokoncene } = await pockaj((await c.zaciatok()).prijmiQr(ukazuje.qr!, 'zariadenie', { kto: 'moje' }))
+      dokoncene.catch(() => {})
+      const kroky: string[] = []
+      ukazuje.stav.subscribe((x) => kroky.push(x.krok))
+      await kym(() => ukazuje.stav.hodnota().krok === 'zlyhalo', 'odmietnutie kľúča')
+      s.filter = undefined
+      expect(ukazuje.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'neplatne' })
+      expect(kroky).not.toContain('caka_na_potvrdenie')
+    }
+  })
+
+  test('zrušenie v ktoromkoľvek okamihu povie druhej strane, že párovanie zrušil človek', async () => {
+    const { s, a } = await ucet()
+    let poradie = 0
+    for (const kto of ['odovzdava', 'prijima'] as const) {
+      for (const snima of ['nove', 'stare'] as const) {
+        // Po záväzku, po čísle, po odhalení a po súhlase.
+        for (let k = 0; k < 4; k++) {
+          const c = new Zariadenie(`C${poradie++}`, s)
+          const zc = await c.zaciatok()
+          let ramcov = 0
+          let zrus: (() => void) | undefined
+          s.filter = (r) => {
+            if (r.url.includes('/k/') && r.smer === 'na_server' && typeof r.data !== 'string' && ramcov++ === k) setTimeout(() => zrus!(), 0)
+            return undefined
+          }
+          const x = await spojQr(a, zc, 'zariadenie', { kto: 'moje' }, snima)
+          zrus = () => void x[kto].zrus()
+          x.dokoncene.catch(() => {})
+          await dokonciParovanie(x.odovzdava, x.prijima).catch(() => {})
+          s.filter = undefined
+          const druha = kto === 'odovzdava' ? x.prijima : x.odovzdava
+          await kym(() => druha.stav.hodnota().krok === 'zlyhalo', 'koniec druhej strany')
+          expect(druha.stav.hodnota(), `ruší ${kto}, sníma ${snima}, po správe ${k}`).toEqual({ krok: 'zlyhalo', kod: 'zrusene' })
+          expect(c.uschova.obsah.size).toBe(0)
+        }
+      }
+    }
   })
 
   test('P14 zariadenie s účtom sa pripojí k inému účtu a prinesie poznámky', async () => {

@@ -6,6 +6,15 @@ import { zaznamenajChybu } from './chyby'
 import { oznamChybu } from './toasty.svelte'
 import { txt } from './vzhlad.svelte'
 
+/** Čo o aktualizácii vedia obrazovky; poskytuje ho App.svelte cez kontext `AKTUALIZUJ`. */
+export interface Aktualizovanie {
+  /** Prejde na pripravenú verziu, ako po ťuknutí na „Použiť“. */
+  readonly pouzi: () => void
+  /** Zistí, či je novšia, a hneď ju použije; inak povie prečo nie. */
+  readonly najdi: () => Promise<void>
+}
+export const AKTUALIZUJ = Symbol('aktualizuj')
+
 let otvorene = $state.raw<Jadro | undefined>()
 
 export function nastavJadro(j: Jadro | undefined): void {

@@ -4,7 +4,8 @@ import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { denSuboru } from '../src/lib/cas'
 import { smieNacitatZnova, strazUloziska } from '../src/lib/ulozisko'
-import { cakaNovaVerzia, webovaPlatforma } from '../src/platforma/web'
+import { webovaPlatforma } from '../src/platforma/web'
+import { cakaNovaVerzia } from '../src/platforma/web-verzia'
 
 const zaloz = (idb: IDBFactory) =>
   new Promise<IDBDatabase>((hotovo, zle) => {

@@ -9,8 +9,9 @@ Workflow **Kontroly** beží pri žiadosti do `main` a pri zmene vetvy `vyvoj` a
 
 | Krok | Čo zastaví |
 | --- | --- |
-| `kontrola-pravidiel.mjs`, **pred inštaláciou a bez závislostí** | symbolické odkazy a podmoduly; skryté súbory, konfigurácie nástrojov, príkazy v `package.json`, workflowy, akcie a konfigurácie Workerov mimo bieleho zoznamu; `pnpmfile`, `.npmrc` a cudzie zámky; `pnpm-workspace.yaml` inde než v koreni alebo s inými pravidlami; v `.gitattributes` čokoľvek okrem koncov riadkov a binárnych súborov; balík bez odtlačku alebo mimo registra; workflow s `pull_request_target`, právom na zápis, akciou nepripnutou na celý odtlačok, tajomstvom mimo nasadenia alebo výrazom vloženým do príkazu; binárne a priveľké súbory; neviditeľné znaky; text podobný skutočnému kľúču; `console` v serveri; v `odkazy.json` čokoľvek okrem poznámky a verejného kľúča autora (0005); chýbajúci `SECURITY.md` |
+| `kontrola-pravidiel.mjs`, **pred inštaláciou a bez závislostí** | symbolické odkazy a podmoduly; skryté súbory, konfigurácie nástrojov, príkazy v `package.json`, workflowy, akcie a konfigurácie Workerov mimo bieleho zoznamu; `pnpmfile`, `.npmrc` a cudzie zámky; `pnpm-workspace.yaml` inde než v koreni alebo s inými pravidlami; v `.gitattributes` čokoľvek okrem koncov riadkov a binárnych súborov; balík bez odtlačku alebo mimo registra; workflow s `pull_request_target`, právom na zápis (jediná výnimka je nižšie), akciou nepripnutou na celý odtlačok, tajomstvom mimo nasadenia a vydania alebo výrazom vloženým do príkazu; binárne a priveľké súbory; neviditeľné znaky; text podobný skutočnému kľúču; `console` v serveri; v `odkazy.json` čokoľvek okrem poznámky a verejného kľúča autora (0005); chýbajúci `SECURITY.md` |
 | inštalácia | iné verzie než v zámku; balíky mladšie ako 7 dní, bez inštalačných skriptov (`pnpm-workspace.yaml`) |
+| `kontrola-vzoriek.mjs` | zmenená alebo zmazaná vzorka dát vydanej verzie |
 | `kontrola-licencii.mjs` | iná licencia než MIT, Apache-2.0, BSD, ISC, OFL, MPL-2.0; dve výnimky len pre vývojový simulátor sú v skripte |
 | typy, testy | chyba typov; test, ktorý neprešiel alebo je preskočený |
 | `kontrola-testov.mjs` | test v stave `hotovy`, ktorý v kóde chýba alebo neprešiel; návrat z `hotovy` na `caka`; test, ktorý zo zoznamu zmizol |
@@ -55,6 +56,18 @@ Workflow **Nasadenie** sa spustí po zmene `main` alebo ručne. Nenasadí nič, 
 Úloha `nasad` nespúšťa kód projektu. Zostavu dostane hotovú a porovná jej súčty. Inštaluje jediný balík s nástrojom Cloudflare podľa zámku (`packages/nasadenie`). Kľúč vidia len kroky, ktoré nahrávajú.
 
 Hranica tejto ochrany: súčty dokazujú, že sa zostava cestou nezmenila, nie že je dobrá. Vznikla z kódu a závislostí v `main`.
+
+## Vydanie pre Android
+
+Workflow **Android (ostré vydanie)** má rovnaké podmienky a navyše odtlačok podpisového kľúča v `src-tauri/podpis.json` (podrobne `android-bez-google-play.md` §7). Jeho úloha `vydaj` je jediná, ktorá smie zapisovať do repozitára, a len vydania na GitHube. Kontrola pozná odtlačok jej presného textu aj hlavičky workflowu: iná úloha, iný súbor, chýbajúce schválenie alebo krok navyše neprejdú. Keď sa úloha mení zámerne, nový odtlačok vypíše `node scripts/kontrola-pravidiel.mjs .` a zapíše sa do `SO_ZAPISOM`.
+
+## Pred každým vydaním (robí pomocník)
+
+1. Zvýšiť číslo verzie vo všetkých `package.json` a doplniť „Čo je nové“ do `app/src/texty/novinky.json` v piatich jazykoch.
+2. `node scripts/nova-vzorka.mjs` uloží vzorku dát tejto verzie do `packages/jadro/test/zlate/vzorky/`. Každá ďalšia verzia ju musí otvoriť, zmeniť a zosynchronizovať (S7). Bez vzorky sa vydanie preskočí. Vzorky z `main` sa nikdy nemenia ani nemažú, stráži to `kontrola-vzoriek.mjs`.
+3. Ak verzia mení úložisko alebo tabuľky servera, platia pravidlá v 0001 §7 a treba prejsť `python3 skusky/skusky.py j7 j8`.
+4. `python3 skusky/skusky.py`, `python3 skusky/webkit.py` a `SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`.
+5. Žiadosť do `main`. Ďalej pokračuje vlastník podľa [vydanie.md](vydanie.md).
 
 ## Ako pridať niečo na biely zoznam
 
