@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Skúšky aktualizácie (časti j2 až j9): nikdy nezmazať dáta, nikdy neprerušiť činnosť
+"""Skúšky aktualizácie (časti j2 až j10): nikdy nezmazať dáta, nikdy neprerušiť činnosť
 (docs/prevadzka/vydanie.md). Beží v skutočnom Chrome nad skutočným serverom, spúšťa ich skusky.py."""
 
 from __future__ import annotations
@@ -650,4 +650,28 @@ def skuska_j9(s) -> None:
     s.bez_chyb()
 
 
-CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6, skuska_j7, skuska_j8, skuska_j9]
+def skuska_j10(s) -> None:
+    """Tablet v kuchyni: aplikácia ostáva otvorená celé dni, nikto z nej neodchádza a predsa sa o novej verzii dozvie."""
+    z = pripravene(s, "tablet", telefon=False, hodiny=True)
+    z.rychly_zapis("Na tablete")
+    nasad(zostava(s, "0.1.1"))
+    z.ctx.clock.fast_forward(60 * MINUTA)
+    z.s.wait_for_timeout(2_000)
+    s.over(z.s.get_by_text("Je tu nová verzia").count() == 0, "po hodine sa ešte nepýta, zbytočne nesťahuje")
+    for _ in range(4):
+        z.ctx.clock.fast_forward(60 * MINUTA)
+        z.s.wait_for_timeout(500)
+    cakaj(lambda: (z.ctx.clock.run_for(6_000), z.s.get_by_text("Je tu nová verzia").count())[1] > 0, "ponuka bez odchodu z aplikácie", 60)
+    z.s.evaluate("window.__stare = 1")
+    for _ in range(12):
+        z.ctx.clock.fast_forward(120 * MINUTA)
+        z.s.wait_for_timeout(200)
+    s.over(z.s.evaluate("window.__stare") == 1, "kým je na obrazovke, sama sa neobnoví ani za celý deň")
+    z.tl("Použiť").click()
+    cakaj(lambda: (z.ctx.clock.run_for(500), z.s.evaluate("window.__stare"))[1] is None, "ťuknutím prejde na novú verziu", 30)
+    z.ctx.clock.run_for(3_000)
+    z.ma_poznamku("Na tablete")
+    s.ok("po ťuknutí beží nová verzia a poznámka ostala")
+
+
+CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6, skuska_j7, skuska_j8, skuska_j9, skuska_j10]
