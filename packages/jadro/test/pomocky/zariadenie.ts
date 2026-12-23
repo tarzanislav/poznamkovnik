@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { naHex } from '@poznamkovnik/protokol'
-import { IDBFactory } from 'fake-indexeddb'
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 // Časť, ktorú jadro načíta až neskôr: v testoch má byť v pamäti hneď, aby na jej súbory nečakal simulovaný čas.
 import '../../src/cele'
 import type { JadroImpl } from '../../src/jadro'
@@ -10,6 +10,9 @@ import { sha256 } from '../../src/sifrovanie/primitiva'
 import type { Soket } from '../../src/siet/spojenie'
 import { uschovaVPamati } from '../../src/ulozisko/uschova'
 import { dobehni, jeSkutocnyCas, kym, pockaj, posun } from './cas'
+
+// V prehliadači je rozsah kľúčov globálny.
+globalThis.IDBKeyRange = IDBKeyRange
 
 /** Sieť, cez ktorú zariadenia komunikujú: server v pamäti alebo skutočný Worker. */
 export interface Siet {

@@ -768,7 +768,7 @@ export class JadroImpl implements Jadro {
     const riadky = [...(this.spravca.riadky.get(id)?.values() ?? [])]
     for (const r of riadky) this.spravca.zabudni(id, r.dok)
     this.spravca.riadky.delete(id)
-    await this.#db.zapis(['dokumenty', 'snimky', 'zmeny', 'odlozene', 'prilohy', 'priestory', 'clenstvo'], async (t) => {
+    await this.#db.zapis(['dokumenty', 'snimky', 'zmeny', 'odlozene', 'prilohy', 'priestory', 'clenstvo', 'miestne'], async (t) => {
       for (const r of riadky) {
         await t.zmazObsah(id, r.dok)
         t.zmaz('dokumenty', [id, r.dok])

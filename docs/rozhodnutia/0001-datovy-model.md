@@ -206,7 +206,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | stav upozornení (ktoré výskyty zazneli, úroveň stupňovania) | mení sa samo |
 | lístky na ploche (poloha, veľkosť, režim) | viazané na monitor; lístky jadro neotvárajú, údaje im posiela hlavné okno (0002 §4.4) |
 | koncept spätnej väzby | neopúšťa zariadenie |
-| projekcia na čítanie a index hľadania | dajú sa postaviť znova |
+| projekcia na čítanie, index hľadania a uložené holé texty na hľadanie | dajú sa postaviť znova |
 | stav synchronizácie, odložené obálky, reťaz členstva | technický stav |
 | originál prílohy, kým server prílohy neprijíma | 0002 §8.4 |
 | kľúče | 0003 §8 |
@@ -229,6 +229,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 - Údaje sa do nového tvaru prevádzajú až potom, po riadkoch a tak, že starý riadok ostane. Zmazať ho smie až verzia, ktorá príde po tej, na ktorú sa ešte dá vrátiť.
 - Staršia verzia novšie úložisko otvorí a pracuje v ňom (návrat po zlom vydaní). Keby ho nevedela bezpečne čítať, krok zapíše `uloziste-citatel-min`; stará verzia potom povie „Treba novšiu verziu“ a ničoho sa nedotkne.
 - Riadky sa menia po poliach (`{ ...riadok, pole }`), aby neznáme polia novšej verzie ostali.
+- **Holé texty na hľadanie** sú v obchode `miestne` pod kľúčmi `text:<priestor>|<dokument>`, preto na ne nebol treba krok schémy ani prevod: chýbajúci text sa postaví z dokumentu. Platia len k verzii dokumentu, ktorú potvrdil server (`stopa` = `odoslane`), a len kým dokument nemá neodoslané zmeny. Staršia verzia aplikácie o nich nevie, ale každou zmenou obsahu zmení jedno z toho dvoch, takže starý text novšia verzia po návrate nepoužije. Mažú sa s obsahom dokumentu; čo by po staršej verzii ostalo navyše, zmaže prvé čítanie (test U24).
 
 **Server** smie pridať len tabuľku alebo stĺpec, ktorý smie byť prázdny. Zápisy vždy menujú stĺpce, lebo po návrate na predošlú verziu ostanú tabuľky novšie.
 
