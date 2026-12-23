@@ -157,7 +157,13 @@ export class DorucovanieTelefonu implements Dorucovanie {
   /** Čo zaznelo alebo odložil človek bez aplikácie; pýta sa telefónu, `co` nepotrebuje. */
   async ukazane(): Promise<void> {
     await this.#rad.spusti(async () => {
-      const { udalosti, ukazane } = await this.o.telefon.zaznelo()
+      const { udalosti, ukazane } = await this.o.telefon.zaznelo().catch((e: unknown) => {
+        // Telefón svoj plán nevie prečítať. Dostane ho znova celý, aj keď sa nezmenil, a udalosti bude číslovať od začiatku.
+        this.#odovzdane = ''
+        this.#potvrdene = 0
+        this.prehodnot()
+        throw e
+      })
       this.#ukazane = ukazane
       for (const u of udalosti) {
         if (u.cislo <= this.#potvrdene) continue

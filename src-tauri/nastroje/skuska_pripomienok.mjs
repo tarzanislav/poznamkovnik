@@ -216,6 +216,23 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   const skryte = await prideOznamenie((o) => o.nadpis === 'You have a reminder', 120).catch((e) => (console.log(e.message), []))
   over(skryte.length > 0 && !shell('dumpsys notification --noredact').split('Notification List:')[1].split(/\n {2}\S/)[0].includes(banka), `skrytý text neprezradí ani samotné upozornenie ${JSON.stringify(skryte)}`)
 
+  // ── plán, ktorý sa nedá prečítať ──
+  const VYZVA = 'Open Poznámkovník to keep your reminders coming.'
+  shell(`run-as ${ID} sh -c 'echo pokazene > ${SUBOR}'`)
+  // Systém o zmene hodín povie aplikácii a tá chce z plánu určiť ďalší budík.
+  await nastavCas(teraz() + 2000)
+  const vyzvy = await prideOznamenie((o) => o.text === VYZVA, 60).catch((e) => (console.log(e.message), []))
+  over(vyzvy.some((o) => o.text === VYZVA && o.nadpis === 'Poznámkovník'), `keď sa plán nedá prečítať, telefón vyzve otvoriť aplikáciu ${JSON.stringify(vyzvy)}`)
+  snimka('p7-necitatelny-plan')
+  await roletou(VYZVA)
+  await naseOkno()
+  s = await pripoj()
+  await maUcet()
+  await pockaj(3000)
+  over(oznamenia().length === 0, `po otvorení výzva zmizne ${JSON.stringify(oznamenia())}`)
+  await zavri()
+  await jedenBudik(zaHodinu, 'a telefón má nový plán')
+
   // ── vynútené zastavenie ruší budíky podľa pravidiel Androidu; aplikácia ich vráti, keď ju človek otvorí ──
   await jedenBudik(zaHodinu, 'ďalší v poradí')
   shell(`am force-stop ${ID}`)

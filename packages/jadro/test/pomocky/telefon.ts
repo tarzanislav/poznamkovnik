@@ -12,6 +12,8 @@ export class SkusobnyTelefon implements BudikyTelefonu {
   otazok = 0
   odovzdani = 0
   zmazani = 0
+  /** Uložený plán sa nedá prečítať; opraví to až nový. */
+  pokazeny = false
   plan = PRAZDNY
   ukazane: BudikTelefonu[] = []
   udalosti: UdalostTelefonu[] = []
@@ -24,11 +26,15 @@ export class SkusobnyTelefon implements BudikyTelefonu {
   }
   naplanuj = async (plan: PlanTelefonu, potvrdene: number, zhasni: readonly string[]): Promise<void> => {
     this.odovzdani++
+    if (this.pokazeny) [this.pokazeny, this.udalosti, this.#cislo] = [false, [], 0]
     this.plan = plan
     this.udalosti = this.udalosti.filter((u) => u.cislo > potvrdene)
     this.ukazane = this.ukazane.filter((b) => !zhasni.includes(b.kluc))
   }
-  zaznelo = async () => ({ udalosti: [...this.udalosti], ukazane: this.ukazane.map((b) => b.kluc) })
+  zaznelo = async () => {
+    if (this.pokazeny) throw new Error('uschova_poskodena')
+    return { udalosti: [...this.udalosti], ukazane: this.ukazane.map((b) => b.kluc) }
+  }
   zmaz = async (): Promise<void> => {
     this.zmazani++
     this.plan = PRAZDNY
