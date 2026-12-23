@@ -3,7 +3,7 @@
 <script lang="ts">
   import type { Pripomienka } from '@poznamkovnik/jadro'
   import { vzhlad } from '../../lib/vzhlad.svelte'
-  import { zostavNavrh } from './logika'
+  import { zostavNavrh } from './navrh'
   import OknoPripomienky from './OknoPripomienky.svelte'
   import { rozpoznaj } from './rozpoznaj'
   import { sledujClenov } from './zdroje.svelte'

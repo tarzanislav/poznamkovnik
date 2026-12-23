@@ -28,7 +28,7 @@
   import Prepinac from '../../prvky/Prepinac.svelte'
   import { opakovanieSlovom, PREDSTIHY, predstihSlovom, prvyVyskyt, uzBolo, volbyOpakovania } from './logika'
   import Prepojenie from './Prepojenie.svelte'
-  import { CASY, datumZ } from './rozpoznaj'
+  import { CASY, datumZ } from './dni'
   import StavPridelenia from './StavPridelenia.svelte'
   import { ptxt } from './texty.svelte'
   import { doKalendaraZariadenia, komuPatri, predvolenyKomu, pridajPripomienku, slovom, smiemZmazat, vratMedziNevybavene, zmaz, zmenKomu } from './ukony'

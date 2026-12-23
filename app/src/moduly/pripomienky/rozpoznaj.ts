@@ -6,6 +6,7 @@
 
 import type { CasDna, Datum, Opakovanie } from '@poznamkovnik/jadro'
 import type { Jazyk } from '../../texty/jazyky'
+import { CASY, datumZ } from './dni'
 import { type CastDna, type Nalez, type Pravidlo, SLOVA, type Slova } from './pravidla'
 
 type Usek = readonly [od: number, po: number]
@@ -26,7 +27,6 @@ export interface Rozpoznane {
 // ─────────── dni ───────────
 
 const dve = (n: number) => String(n).padStart(2, '0')
-export const datumZ = (d: Date): Datum => `${d.getFullYear()}-${dve(d.getMonth() + 1)}-${dve(d.getDate())}`
 const casZ = (h: number, m: number): CasDna => `${dve(h)}:${dve(m)}`
 /** Pondelok = 0. */
 const denTyzdna = (d: Date) => (d.getDay() + 6) % 7
@@ -74,9 +74,6 @@ function dniNalezu(n: Nalez, dnes: Date): readonly Date[] {
 }
 
 // ─────────── hodiny ───────────
-
-/** Bez hodiny znamená „večer“ toto; človek to vidí na štítku a môže zmeniť. V noci sa nepripomína samo od seba. */
-export const CASY: Readonly<Partial<Record<CastDna, CasDna>>> = { rano: '08:00', doobeda: '10:00', obed: '12:00', poobede: '15:00', vecer: '18:00' }
 
 function hodiny({ h, m, presny }: NonNullable<Nalez['cas']>, cast: CastDna | undefined): readonly CasDna[] {
   const v = (x: number) => casZ(x, m)

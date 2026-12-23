@@ -22,7 +22,8 @@
     if (vsetky) ukazane = true
   })
   const vidno = $derived(ukazane ? panely.filter((p) => !zdroje.get(p.id)!.prazdny) : panely.slice(0, 1).filter((p) => p.id === 'dnes'))
-  const zaciatok = $derived(ukazane && [...zdroje.values()].every((z) => !z.svoje))
+  /** Kto ešte nič nemá, uvidí hneď pod dneškom, čím začať. */
+  const karty = $derived.by((): readonly (Panel | 'zaciatok')[] => (ukazane && [...zdroje.values()].every((z) => !z.svoje) ? vidno.toSpliced(vidno[0]?.id === 'dnes' ? 1 : 0, 0, 'zaciatok' as never) : vidno))
 
   /** Šírka stĺpca sa ráta v písme, takže pri dvojnásobnom je aj na počítači stĺpcov menej. */
   let sirka = $state(0)
@@ -30,7 +31,7 @@
 </script>
 
 <div class="stlpce" bind:clientWidth={sirka}>
-  {#each doStlpcov([...vidno, ...(zaciatok ? ['zaciatok' as const] : [])], kolko) as stlpec, i (i)}
+  {#each doStlpcov(karty, kolko) as stlpec, i (i)}
     <div>
       {#each stlpec as p (typeof p === 'string' ? p : p.id)}
         {#if typeof p === 'string'}<Zaciatok />{:else}<p.Obsah zdroj={zdroje.get(p.id)!} {spolocne} nazov={p.nazov(htxt())} />{/if}

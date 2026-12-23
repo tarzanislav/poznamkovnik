@@ -3,7 +3,7 @@
 <script lang="ts">
   import { casTerminu, pasmoZariadenia, type Pripomienka } from '@poznamkovnik/jadro'
   import Okno from '../../prvky/Okno.svelte'
-  import { datumZ } from './rozpoznaj'
+  import { datumZ } from './dni'
   import { ptxt } from './texty.svelte'
   import { moznostiOdlozenia, najskorOdlozit, odloz, slovom } from './ukony'
 
