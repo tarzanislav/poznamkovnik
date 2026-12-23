@@ -53,7 +53,10 @@
   }
   .cast {
     display: flex;
+    /* Pri veľkom písme prejdú šípky pod názov, aby sa slovo nelámalo. */
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 2px;
     min-height: 50px;
     border-bottom: 1px solid var(--linka);
@@ -62,8 +65,9 @@
     color: var(--text-2);
   }
   .nazov {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 auto;
+    max-width: calc(100% - 34px);
+    font-size: min(var(--p-3), 9vw);
     margin-left: 8px;
     font-weight: 550;
     overflow-wrap: break-word;

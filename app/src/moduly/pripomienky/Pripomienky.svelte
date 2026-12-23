@@ -169,6 +169,8 @@
   h1 {
     flex: 1;
     min-width: 0;
+    /* Najdlhší nadpis v aplikácii: pri dvojnásobnom písme sa vedľa stavu a ponuky musí zmestiť jedno slovo. */
+    font-size: min(var(--p-6), 8.6vw);
   }
   .prepinac {
     margin-bottom: var(--m-3);

@@ -22,8 +22,8 @@
   const dalsie = $derived(lista.moduly.slice(NA_LISTE))
   let viac = $state(false)
 
-  /** Odhad šírky názvov na lište spolu v em; podľa neho sa jej písmo zmestí na šírku telefónu. */
-  const sirkaNazvov = $derived([...naListe.map((m) => m.nazov(txt())), txt().moduly.viac].reduce((n, x) => n + x.length, 0) * 0.56)
+  /** Odhad šírky názvov na lište spolu v em (azbuka a vyznačený názov sú najširšie); podľa neho sa jej písmo zmestí na šírku telefónu. */
+  const sirkaNazvov = $derived([...naListe.map((m) => m.nazov(txt())), txt().moduly.viac].reduce((n, x) => n + x.length, 0) * 0.64)
 
   /** Prečo má časť bodku; prázdne = nemá. */
   const bodka = (m: Modul) => (m.id === 'nastavenia' && novinky.hodnota ? txt().odkazy.novinka : m.id === 'pripomienky' && caka.nieco ? txt().moduly.caka : '')
@@ -95,7 +95,7 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: 6px 2px 7px;
+    padding: 6px 1px 7px;
     border: 0;
     background: none;
     color: var(--text-3);
@@ -109,7 +109,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 60px;
+    width: min(60px, 100%);
     height: 32px;
     border-radius: 999px;
     transition: background-color var(--rychlo);
