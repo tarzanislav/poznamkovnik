@@ -81,7 +81,14 @@ export interface StavOkruhuMiestny {
    * Kde v rade sa začali epochy, ktoré som overene videl, vzostupne. Obálka za poradím `od` nesmie mať
    * nižšiu epochu než `epocha` (0002 §4.3). Pri čítaní radu odznova sa zachováva s `od = 0`.
    */
-  epochy: readonly { readonly epocha: number; readonly od: number }[]
+  epochy: readonly ZaciatokEpochy[]
+}
+
+export interface ZaciatokEpochy {
+  readonly epocha: number
+  readonly od: number
+  /** Ktorým kľúčom sa to zistilo. Keď sa kľúč epochy zmení alebo vyhodí, záznam prestáva platiť. */
+  readonly znacka: string
 }
 
 export interface RiadokPriestoru {

@@ -704,6 +704,9 @@ export class SynchronizaciaPriestoru {
       z.splnene(r.retaz.zhodujeSa(z.n, z.zaznam) ? 'prijaty' : 'iny')
     }
     if (v.nove.length === 0) return
+    // Nové odobratie môže ukázať, že niektorý kľúč, ktorý už mám, bol podstrčený.
+    const vyhodene = r.uprac()
+    if (vyhodene.length > 0) await this.#noveKluce(r, vyhodene)
     for (const { zaznam, pred } of v.nove) {
       for (const okruh of [0, 1] as const) {
         // Hneď po pridaní alebo povýšení dostane člen kľúče všetkých epoch (P7, B10).
@@ -731,33 +734,30 @@ export class SynchronizaciaPriestoru {
   /** Hranica epochy začne platiť, až keď mám jej overený kľúč; samotné tvrdenie servera nestačí. */
   async #uplatniEpochy(): Promise<void> {
     for (const [okruh, z] of [...this.#zaciatokEpochy]) {
-      if ((this.rodina?.najvyssiaEpocha(okruh) ?? -1) < z.epocha) continue
+      if (this.rodina?.kluc(okruh, z.epocha) === undefined) continue
       this.#zaciatokEpochy.delete(okruh)
       await this.prijimac.zacniEpochu(okruh, z.epocha, z.od)
     }
   }
 
   async #noveKluce(r: StavRodiny, nahradene: readonly CisloOkruhu[]): Promise<void> {
-    // Najprv značky na odoslanie, až potom kľúč: po páde medzi tým sa kľúč nahradí ešte raz.
+    // Najprv značky na odoslanie a na čítanie, až potom kľúč: po páde medzi tým sa kľúč nahradí ešte raz.
     for (const okruh of nahradene) await this.#posliZnova(okruh)
+    await this.prijimac.zosuladEpochy(nahradene)
     await this.o.ulozKluce(r)
-    await this.#skusSNovymiKlucmi(nahradene)
-  }
-
-  async #skusSNovymiKlucmi(nahradene: readonly CisloOkruhu[]): Promise<void> {
     await this.prijimac.skusOdlozene('kluc')
-    for (const okruh of nahradene) await this.prijimac.skusOdlozene('poskodena', { okruh })
   }
 
-  /** Kľúčenka sa zmenila z iného zariadenia účtu. */
+  /** Kľúčenka sa zmenila z iného zariadenia účtu, alebo z nej po štarte niečo vypadlo. */
   async kluceZmenene(nahradene: readonly CisloOkruhu[]): Promise<void> {
     for (const okruh of nahradene) await this.#posliZnova(okruh)
-    await this.#skusSNovymiKlucmi(nahradene)
+    await this.prijimac.zosuladEpochy(nahradene)
+    await this.prijimac.skusOdlozene('kluc')
     this.#naplanujKrok()
   }
 
   /**
-   * Epocha okruhu má iný kľúč, než ktorým som doteraz šifroval: môj mi podstrčil niekto, kto už odišiel.
+   * Kľúč, ktorým som v okruhu možno šifroval, neplatí: podstrčil mi ho niekto, kto už odišiel.
    * Čo som ním poslal, ostatní neotvoria, preto to pôjde znova správnym kľúčom.
    */
   async #posliZnova(okruh: CisloOkruhu): Promise<void> {
