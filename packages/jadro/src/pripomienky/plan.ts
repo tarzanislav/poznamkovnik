@@ -85,10 +85,10 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
 
   if (zmeskane.kluce.length > 0) {
     const kedy = koniecOkna(ticho, teraz) ?? teraz
-    // Čo sa ozve v tej istej chvíli po tichých hodinách, patrí do toho istého súhrnu.
-    const spolu = poTichu.get(kedy)
-    if (spolu !== undefined) {
-      poTichu.delete(kedy)
+    // Súhrn po tichých hodinách, ktorý je na rade dovtedy, sa ukáže spolu s ním, nie ako ďalšie okno.
+    for (const [k, spolu] of poTichu) {
+      if (k > kedy) continue
+      poTichu.delete(k)
       for (const [id, x] of spolu.polozky) zmeskane.polozky.set(id, x)
       zmeskane.kluce.push(...spolu.kluce)
       zmeskane.uroven = Math.max(zmeskane.uroven, spolu.uroven) as Uroven

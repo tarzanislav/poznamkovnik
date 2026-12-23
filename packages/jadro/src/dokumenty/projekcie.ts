@@ -49,12 +49,12 @@ export interface PridelenaUloha {
 /** Dokument, v ktorom sa záznamy prideľujú jednotlivo. */
 export const jeDokumentUloh = (druh: string): boolean => druh === 'pripomienky' || druh === 'terminy'
 
-/** Pridelené veci, ktoré ešte nikto nevybavil ani nezmazal. */
+/** Pridelené veci, ktoré nikto nezmazal. Aj vybavené: kto ju potom pridelí ďalšiemu, chce, aby sa o tom dozvedel. */
 export function prideleneHlavicky(zaznamy: Readonly<Record<string, unknown>>): Readonly<Record<string, PridelenaUloha>> {
   const von: Record<string, PridelenaUloha> = {}
   for (const [id, h] of Object.entries(zaznamy)) {
-    const { komu, pridelil, pridelene, videne, zmazane, hotovo_kedy } = (h ?? {}) as Record<string, unknown>
-    if (typeof komu !== 'string' || zmazane !== undefined || hotovo_kedy !== undefined) continue
+    const { komu, pridelil, pridelene, videne, zmazane } = (h ?? {}) as Record<string, unknown>
+    if (typeof komu !== 'string' || zmazane !== undefined) continue
     von[id] = { komu, pridelil: typeof pridelil === 'string' ? pridelil : '', kedy: typeof pridelene === 'number' ? pridelene : 0, videne: videne !== undefined }
   }
   return von

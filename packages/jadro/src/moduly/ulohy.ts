@@ -212,12 +212,18 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
   #spoj(): void {
     const casti = this.#viditelne()
     if (casti.length === 0 || casti.some((c) => !c.vsetky.nacitane() || !c.kos.nacitane())) return
-    // Presun medzi okruhmi príde ako dve zmeny; kým nie je druhá, je ten istý záznam v oboch. Platí užší okruh.
-    const zive = new Map(casti.flatMap((c) => c.vsetky.hodnota()).map((z) => [z.id, z]))
-    const kos = casti.flatMap((c) => c.kos.hodnota()).filter((z) => !zive.has(z.id))
-    this.#mapa = new Map([...kos.map((z) => [z.id, z] as const), ...zive])
+    const [vsetci, dospeli] = casti
+    const zive = new Map(vsetci!.vsetky.hodnota().map((z) => [z.id, z]))
+    // Presun príde ako dve zmeny, preto je chvíľu záznam v oboch okruhoch. Platí ten, ktorý vidia všetci.
+    for (const z of dospeli?.vsetky.hodnota() ?? []) if (!zive.has(z.id)) zive.set(z.id, z)
+    // Dvaja naraz presúvali tam a späť a každý okruh tvrdí, že je v tom druhom. Ukáže sa dospelým, aby sa nestratil.
+    const odisli = new Set(vsetci!.presunute().map((z) => z.id))
+    for (const { zmazane: _, ...z } of dospeli?.presunute() ?? []) if (odisli.has(z.id)) zive.set(z.id, z as T)
+    // Aj v koši raz, hoci ho jeden zmazal pred presunom a druhý po ňom.
+    const kos = new Map([dospeli, vsetci].flatMap((c) => c?.kos.hodnota() ?? []).filter((z) => !zive.has(z.id)).map((z) => [z.id, z]))
+    this.#mapa = new Map([...kos, ...zive])
     this.#vsetky.nastav([...zive.values()])
-    this.#kos.nastav(kos)
+    this.#kos.nastav([...kos.values()])
     for (const [id, h] of this.#jednotlive) h.nastav(this.#mapa.get(id))
   }
 
@@ -238,15 +244,15 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
     return h
   }
 
-  async #najdi(id: Id, stav: 'zivy' | 'zmazany' = 'zivy'): Promise<KolekciaLoro<T>> {
-    let ina: KolekciaLoro<T> | undefined
-    for (const c of this.#viditelne().reverse()) {
-      const je = await c.stavZaznamu(id)
-      if (je === stav) return c
-      if (je !== undefined) ina = c
-    }
-    if (ina === undefined) throw new Chyba('nenajdene')
-    return ina
+  /** Dokument, v ktorom záznam práve je; rovnaké poradie ako v `#spoj`. */
+  async #najdi(id: Id, hladam: 'zivy' | 'zmazany' = 'zivy'): Promise<KolekciaLoro<T>> {
+    const casti = this.#viditelne()
+    const stavy = await Promise.all(casti.map((c) => c.stavZaznamu(id)))
+    const kde = [hladam, hladam === 'zivy' ? 'zmazany' : 'zivy'].map((s) => stavy.indexOf(s as 'zivy')).find((i) => i >= 0)
+    if (kde !== undefined) return casti[kde]!
+    if (stavy.length < 2 || stavy.some((s) => s !== 'presunuty')) throw new Chyba('nenajdene')
+    await casti[1]!.obnov(id)
+    return casti[1]!
   }
 
   async pridaj(novy: Novy<T>, kam?: KamUlozit): Promise<T> {

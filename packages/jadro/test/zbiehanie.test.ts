@@ -200,9 +200,8 @@ const vykonajUlohy: typeof vykonajBezne = async (z, p, n, m, dvaOkruhy, pridaj) 
     const kos = await (k.kos as Sledovane<readonly (Pripomienka | Termin)[]>).pripravene()
     if (kos.length > 0) await k.obnov(n.vyber(kos).id)
   } else if (dvaOkruhy) {
-    // Zmena, ktorú niekto súbežne urobí v pôvodnom okruhu, sa s presunutým záznamom neprenesie.
+    // Vybavenie, ktoré niekto súbežne zapíše v pôvodnom okruhu, sa s presunutým záznamom neprenesie. Záznam sám ostane.
     m.vybavenia.set(nazov, -Infinity)
-    m.odobrane.add(nazov)
     await k.presun(id, { priestor, okruh: je === 'vsetci' ? 'dospeli' : 'vsetci' })
   }
 }
@@ -215,10 +214,13 @@ const neplatne = (e: unknown): void => {
 /** Všetky zariadenia ukazujú z pripomienok a termínov presne to isté, každý záznam raz a so všetkými vybaveniami. */
 async function overUlohy(z: readonly Zariadenie[], m: Model): Promise<void> {
   const vidno = new Map<string, string>()
+  const ostali = [...m.pridane].filter(([nazov]) => !m.odobrane.has(nazov))
   for (const x of z) {
     for (const p of x.jadro.priestory.hodnota()) {
       const zaznamy = [...(await pockaj(p.pripomienky.vsetky.pripravene())), ...(await pockaj(p.terminy.vsetky.pripravene())), ...(await pockaj(p.pripomienky.kos.pripravene())), ...(await pockaj(p.terminy.kos.pripravene()))]
       expect(new Set(zaznamy.map((y) => y.id)).size).toBe(zaznamy.length)
+      const zive = new Set(zaznamy.filter((y) => y.zmazane === undefined).map((y) => y.nazov))
+      expect(ostali.filter(([nazov, { priestor }]) => priestor === p.kontext.id && !zive.has(nazov)).map(([nazov]) => nazov), `${x.meno}: čo nikto nezmazal, musí byť vidno`).toEqual([])
       const text = JSON.stringify([...zaznamy].sort((a, b) => (a.id < b.id ? -1 : 1)))
       const prvy = vidno.get(p.kontext.id)
       if (prvy === undefined) vidno.set(p.kontext.id, text)

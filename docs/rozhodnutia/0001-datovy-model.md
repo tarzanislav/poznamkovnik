@@ -169,7 +169,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 - `hotovo_kedy` má prednosť pred `stav` aj `odlozene_do`: vybavené platí, aj keď ju iný súbežne odložil.
 - `odlozene_do` platí, len keď je neskôr než prvé upozornenie na `termin`. Odloženie už vybaveného výskytu tak zanikne samo.
 - `cely_den` je odpis toho, že `termin` nemá `cas`; pri rozpore rozhoduje `termin`.
-- **Presun do iného okruhu alebo priestoru** záznam v pôvodnom dokumente vyprázdni a zapíše `zmazane = 1`, takže nie je ani v koši. Vec presunutú k dospelým by v ňom inak videli deti. `id` ostáva. Zmena, ktorú iné zariadenie súbežne urobí v pôvodnom dokumente, sa neprenesie.
+- **Presun** zapíše do pôvodného dokumentu `zmazane = 1` (do iného okruhu) alebo `zmazane = 2` (do iného priestoru). Taký záznam nie je ani v koši: vec presunutú k dospelým by v ňom inak videli deti. Obsah v ňom ostáva a `id` sa nemení. Keď je po súbežných zmenách živý v oboch okruhoch, platí ten z `vsetci`; keď oba tvrdia `1`, ukáže sa dospelým a prvá zmena ho v `dospeli` obnoví. Zmena, ktorú iné zariadenie súbežne urobí v pôvodnom dokumente, sa neprenesie.
 - Dieťa maže a presúva len to, čo samo zapísalo (vynucuje len aplikácia, ako v §2.2).
 
 ### M8 Dôležité dni a darčeky
