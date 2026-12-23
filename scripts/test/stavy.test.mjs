@@ -12,6 +12,7 @@ describe('stavy povinných testov', () => {
     const s = stavyTestov(dokument)
     expect(s.size).toBeGreaterThan(100)
     expect(s.get('V1')).toBe('hotovy')
+    expect(s.get('O1')).toBe('hotovy')
     expect(() => stavyTestov(dokument.replace('| caka |', '| mozno |'))).toThrow()
     expect(() => stavyTestov('')).toThrow()
   })

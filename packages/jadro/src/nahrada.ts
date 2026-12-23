@@ -6,6 +6,7 @@
 
 import { LoroDoc } from 'loro-crdt'
 import { Chyba, esteNieJe } from './chyby'
+import { odkazyNahrady, type OvladanieOdkazov } from './odkazy/nahrada'
 import { noveId, normalizujNazov, poradieMedzi } from './pomocky'
 import { Hodnota, odvodene } from './sledovane'
 import {
@@ -67,8 +68,8 @@ export const KOD_NAHRADY = '123456'
 export const ZACHRANNY_KOD_NAHRADY = '7K3M-9QTX-2B4D-8WNA-5HRC-1VEP-6JZS-0GYF'
 
 export interface MoznostiNahrady extends Partial<Pick<MoznostiJadra, 'platforma' | 'nazovZariadenia' | 'teraz'>> {
-  /** `ukazka` (predvolené): účet s dátami a rodinou; `prazdne`: čisté zariadenie; `uz_otvorene`: druhé okno; `spolocne`: tablet v kuchyni. */
-  readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene' | 'spolocne'
+  /** `ukazka` (predvolené): účet s dátami a rodinou; `prazdne`: čisté zariadenie; `uz_otvorene`: druhé okno; `spolocne`: tablet v kuchyni; `autor`: ukážka, v ktorej účet patrí autorovi aplikácie. */
+  readonly zaciatok?: 'ukazka' | 'prazdne' | 'uz_otvorene' | 'spolocne' | 'autor'
   /** Umelé oneskorenie načítania a zápisu v ms. Predvolene 120. */
   readonly oneskorenie?: number
 }
@@ -83,6 +84,7 @@ export interface OvladanieNahrady {
   zmenaPoznamkyZInehoZariadenia(id: Id, text: string): void
   /** Každý ďalší zápis zlyhá s týmto kódom; `undefined` to zruší. */
   pokazZapis(kod: 'plne' | 'len_na_citanie' | undefined): void
+  readonly odkazy: OvladanieOdkazov
 }
 
 const OVLADANIA = new WeakMap<object, OvladanieNahrady>()
@@ -99,7 +101,7 @@ export async function otvorNahradu(moznosti: MoznostiNahrady = {}): Promise<Stav
   await p.pockaj()
   if (moznosti.zaciatok === 'uz_otvorene') return { stav: 'uz_otvorene' }
   if (moznosti.zaciatok === 'prazdne') return { stav: 'prazdne', zaciatok: zaciatokNahrady(p) }
-  return { stav: 'pripravene', jadro: vytvorJadro(p, { ukazka: true, rodina: true, spolocne: moznosti.zaciatok === 'spolocne' }) }
+  return { stav: 'pripravene', jadro: vytvorJadro(p, { ukazka: true, rodina: true, spolocne: moznosti.zaciatok === 'spolocne', autor: moznosti.zaciatok === 'autor' }) }
 }
 
 // ───────────────────────── Prostredie ─────────────────────────
@@ -692,7 +694,8 @@ const PREDVOLENE_NASTAVENIA: NastaveniaUctu = {
   uvody: {},
 }
 
-function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolocne?: boolean }): JadroNahrady {
+function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolocne?: boolean; autor?: boolean }): JadroNahrady {
+  const odkazy = odkazyNahrady(p, { ukazka: s.ukazka, autor: s.autor === true })
   const JA = 'clen-mama'
   const DRUHY = 'clen-otec'
   const teraz = p.teraz()
@@ -955,6 +958,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
         return { pridane: 0, preskocene: 0, chyby: ['Náhrada jadra súbor nečíta'] }
       },
     },
+    odkazy,
     zmazMiestne: async (id) => {
       await p.pockaj()
       if (rodinny.nahliadni()?.id === id) zrusRodinu()
@@ -1017,6 +1021,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
     pokazZapis: (k) => {
       p.chybaZapisu = k
     },
+    odkazy: odkazy.ovladanie,
   })
   return jadro
 }

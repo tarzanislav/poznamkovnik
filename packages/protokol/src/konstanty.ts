@@ -7,12 +7,14 @@ export const VERZIA_KARTY = 1
 export const VERZIA_OSVEDCENIA = 1
 
 /** Cesty synchronizácie; nemenné (docs/nemenne-hodnoty.md). */
-export const CESTY = { priestor: '/s/', schranka: '/k/', priloha: '/p/' } as const
+export const CESTY = { priestor: '/s/', schranka: '/k/', priloha: '/p/', odkazy: '/o/' } as const
 /** Predpona mena objektu so záchrannou zálohou; v ceste `/k/z:<zachrana_id>`. */
 export const PREDPONA_ZACHRANY = 'z:'
 
 export const cestaPriestoru = (priestor: string): string => CESTY.priestor + priestor
 export const cestaSchranky = (schranka: string): string => CESTY.schranka + schranka
+/** Odkazy autorovi (0005); `ukon` je z `UKONY_ODKAZOV`. */
+export const cestaOdkazov = (ukon: string): string => CESTY.odkazy + ukon
 export const cestaZachrany = (zachranaId: string): string => CESTY.schranka + PREDPONA_ZACHRANY + zachranaId
 /** Prečo sa záchranná záloha nedá prečítať (stav HTTP): nikdy tu nebola, alebo ju jej majiteľ zrušil (0003 §6). */
 export const STAV_ZALOHY = { chyba: 404, zrusena: 410 } as const
