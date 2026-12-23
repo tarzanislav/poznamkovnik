@@ -77,6 +77,10 @@
     ukazane = ukazane.filter((x) => x !== u)
     void upozornenia.odozva(u.kluce).catch(() => {})
   }
+  function hotovo(u: Upozornenie, z: Uloha) {
+    zavri(u)
+    void vybav(z)
+  }
   function otvor(u: Upozornenie, z?: Uloha) {
     zavri(u)
     chod('pripomienky', ...(z ? [z.id] : []))
@@ -126,7 +130,7 @@
       <button class="tl-ikona" aria-label={txt().spolocne.zavriet} onclick={() => zavri(u)}><Ikona meno="zavriet" velkost={20} /></button>
       <div class="tlacidla">
         {#if sam}
-          <button class="tl" onclick={() => (zavri(u), void vybav(sam))}>{ptxt().komu.hotovo}</button>
+          <button class="tl" onclick={() => hotovo(u, sam)}>{ptxt().komu.hotovo}</button>
           {#if jePripomienka(sam)}<button class="tl" onclick={() => ((odklada = sam as Pripomienka), zavri(u))}>{ptxt().ukony.odlozit}</button>{/if}
         {:else}
           <button class="tl" onclick={() => otvor(u)}>{ptxt().upozornenie.ukazat}</button>

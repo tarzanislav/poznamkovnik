@@ -2474,7 +2474,11 @@ def skuska_x(s: Skuska) -> None:
     pruh.filter(has_text="Ísť po deti").wait_for(timeout=20_000)
     z.fot(str(s.priecinok / "x-obchod.png"))
     pruh.get_by_role("button", name="Hotovo").click()
+    z.s.locator(".toast").filter(has_text="Vybavené: Ísť po deti").wait_for()
     pruh.wait_for(state="detached")
+    z.s.locator(".obchod").get_by_role("button", name="Hotovo").click()
+    z.chod("pripomienky")
+    cakaj(lambda: "Ísť po deti" in z.ulohy().get("Vybavené", []), "vybavená z pruhu", 5)
     s.ok("pripomienka zaznie aj v obchode a dá sa tam vybaviť")
     s.bez_chyb()
 
