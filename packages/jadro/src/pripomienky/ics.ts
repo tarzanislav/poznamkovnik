@@ -21,7 +21,7 @@ export function doKalendara(zaznamy: ZaznamyPlanu, moznosti: MoznostiKalendara):
   const pasma = [...new Set(sCasom.map((p) => p.termin.pasmo))].flatMap((x) =>
     opisPasma(x, Math.min(...sCasom.filter((p) => p.termin.pasmo === x).map((p) => rozlozDen(denZDatumu(p.termin.datum)!).rok))),
   )
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Poznamkovnik//Pripomienky//SK', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...(moznosti.nazov === undefined ? [] : [`X-WR-CALNAME:${text(moznosti.nazov)}`]), `X-WR-TIMEZONE:${pasmo}`, ...pasma, ...udalosti, 'END:VCALENDAR']
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Poznamkovnik//Pripomienky//SK', 'CALSCALE:GREGORIAN', ...(moznosti.nazov === undefined ? [] : [`X-WR-CALNAME:${text(moznosti.nazov)}`]), `X-WR-TIMEZONE:${pasmo}`, ...pasma, ...udalosti, 'END:VCALENDAR']
     .map(zalom)
     .join('')
 }
