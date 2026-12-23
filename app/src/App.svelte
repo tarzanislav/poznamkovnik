@@ -95,7 +95,8 @@
   /** Po návrate z pozadia ešte človek nič nenapísal, preto sa stránka načíta sama; inak rozhodne on. */
   async function overUlozisko(poNavrate = false) {
     if (odpojene || !straz || (await straz.ide()) || odpojene) return
-    if (poNavrate && (await ulozRozpisane()) && smieNacitatZnova()) return location.reload()
+    // V otvorenom okne môže byť niečo vyplnené, čo sa ukladá až tlačidlom.
+    if (poNavrate && !document.querySelector('dialog[open]') && (await ulozRozpisane()) && smieNacitatZnova()) return location.reload()
     odpojene = true
   }
   priChybeZapisu(() => void overUlozisko())
