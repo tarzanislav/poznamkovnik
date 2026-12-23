@@ -98,12 +98,19 @@ async function predosla() {
   return m && m !== ZASOBAREN && (await caches.has(m)) ? m : undefined
 }
 
+/**
+ * Medzi správou „prevezmi“ a prevzatím. Chrome pri ňom starý skript ukončí, len čo ten nemá čo robiť. Keby v tej istej
+ * chvíli prišla požiadavka stránky (ikona, písmo), spustil by ho znova a na prevzatie by na pol minúty zabudol; ďalšia
+ * správa „prevezmi“ s tým nepohne. Kým stránka len čaká, za túto chvíľu utíchne.
+ */
+const UTICHNUTIE = 500
+
 self.addEventListener('message', (udalost) => {
   const { data, ports } = udalost
   const sprava = typeof data === 'string' ? data : ''
   const odpovedz = (praca) => udalost.waitUntil(praca.then((v) => ports[0]?.postMessage(v), () => ports[0]?.postMessage(undefined)))
   // Návrat na predošlú zruší hneď len verzia, ktorá už beží; čakajúca ho ešte potrebuje pri prevzatí („activate“).
-  if (sprava === 'prevezmi') odpovedz(citajStav('aktivna').then((a) => a === ZASOBAREN && zapisStav('pouzi')).then(() => self.skipWaiting()))
+  if (sprava === 'prevezmi') odpovedz(citajStav('aktivna').then((a) => a === ZASOBAREN && zapisStav('pouzi')).then(() => new Promise((h) => setTimeout(h, UTICHNUTIE))).then(() => self.skipWaiting()))
   // Človek sa môže vrátiť na predošlú verziu a ďalšia vydaná verzia to sama zruší.
   if (sprava === 'vrat') odpovedz(predosla().then(async (m) => (await zapisStav('pouzi', m), !!m)))
   if (sprava === 'stav') odpovedz(Promise.all([predosla(), pouzivana()]).then(([p, u]) => ({ predosla: !!p, vratena: u !== ZASOBAREN })))
