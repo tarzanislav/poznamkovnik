@@ -3,7 +3,7 @@
     "sk": ["Prechod na novú verziu v prehliadači Chrome sa už nezasekne.", "Na Androide sa text zdieľaný do Poznámkovníka nestratí, ani keď telefón aplikáciu medzitým zavrel."],
     "cs": ["Přechod na novou verzi v prohlížeči Chrome se už nezasekne.", "Na Androidu se text sdílený do Poznámkovníku neztratí, ani když telefon aplikaci mezitím zavřel."],
     "en": ["Switching to a new version in Chrome no longer gets stuck.", "On Android, text shared to Poznámkovník is no longer lost if the phone has closed the app in the meantime."],
-    "de": ["Der Wechsel zu einer neuen Version bleibt in Chrome nicht mehr hängen.", "Auf Android geht ein mit Poznámkovník geteilter Text nicht mehr verloren, auch wenn das Handy die App inzwischen geschlossen hat."],
+    "de": ["Der Wechsel zu einer neuen Version bleibt in Chrome nicht mehr hängen.", "Auf Android geht geteilter Text nicht verloren, auch wenn das Handy die App inzwischen geschlossen hat."],
     "ru": ["Переход на новую версию в Chrome больше не зависает.", "На Android текст, отправленный в Poznámkovník, больше не теряется, даже если телефон тем временем закрыл приложение."]
   },
   "0.1.1": {
