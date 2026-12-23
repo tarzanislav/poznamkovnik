@@ -36,8 +36,8 @@ class MainActivity : TauriActivity() {
   }
 
   /**
-   * Keď aplikáciu zavrel systém a človek ju otvorí ťuknutím na upozornenie alebo zdieľaním, zámer príde skôr, než je
-   * doplnok pripravený. Prečíta si ho potom odtiaľto.
+   * Keď aplikáciu medzitým zavrel systém, zámer (napríklad zdieľaný text) príde skôr, než je doplnok pripravený.
+   * Prečíta si ho potom odtiaľto.
    */
   override fun onNewIntent(intent: Intent) {
     setIntent(intent)

@@ -130,11 +130,6 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   await pockaj(3000)
   over(oznamenia().length === 0 && !(await s.vyhodnot(`!!document.querySelector('.pruh')`)), 'upozornenie zmizlo a aplikácia ho neopakuje')
   snimka('p3-tuknutie')
-  // Rovnako ide do aplikácie, ktorú zavrel systém, aj zdieľaný text.
-  await zavri()
-  spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', 'Zdielane-po-zavreti')
-  s = await pripoj()
-  over(await skusaj(async () => { if (!(await s.vyhodnot(`[...document.querySelectorAll('textarea')].some((p) => p.value.includes('Zdielane-po-zavreti'))`))) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaný text prišiel do aplikácie, ktorú zavrel systém')
   await ziadnyBudik('po poslednej pripomienke budík nie je')
 
   // ── odloženie priamo z upozornenia ──

@@ -103,9 +103,11 @@ describe('telefón a jadro', () => {
   const pridaj = (z: Zariadenie, ...x: Parameters<typeof nova>) => pockaj(sukromny(z).pripomienky.pridaj(nova(...x)))
   const dorucovanie = (z: Zariadenie) => z.jadro.upozornenia.dorucovanie
   const obal = new SkusobnyPush().obal
-  const pripoj = (z: Zariadenie) => dorucovanie(z).pripoj({ texty: obal.texty, jazyk: obal.jazyk })
+  let jazyk = 'sk'
+  const pripoj = (z: Zariadenie) => dorucovanie(z).pripoj({ texty: obal.texty, jazyk: () => jazyk })
   const vec = (z: Zariadenie, id: string) => pockaj(sukromny(z).pripomienky.jeden(id).pripravene())
   async function mobil(povolenie: 'povolene' | 'mozno' = 'povolene') {
+    jazyk = 'sk'
     const s = new ServerVPamati()
     const a = new Zariadenie('A', s, 'android')
     const t = new SkusobnyTelefon()
@@ -170,6 +172,10 @@ describe('telefón a jadro', () => {
     await pridaj(a, 'Rúra', ZACIATOK + 20 * MINUTA)
     await pockaj(a.jadro.synchronizacia.predPozadim())
     expect(t.nazvy).toEqual(['Rúra', 'Kostým'])
+    // Iný jazyk alebo iný zápis času (17:00, 5:00 PM) mení len slová; telefón ich dostane pri odchode z aplikácie.
+    jazyk = 'de'
+    await pockaj(a.jadro.synchronizacia.predPozadim())
+    expect(t.plan.slova.kanal).toBe('kanál de')
     await pockaj(a.jadro.nastavenia.nastavModul('pripomienky', false))
     await posun(500)
     expect(t.nazvy).toEqual([])

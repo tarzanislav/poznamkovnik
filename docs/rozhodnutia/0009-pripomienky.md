@@ -82,6 +82,7 @@ Hotové 23. 12. 2026, overené v emulátore s Androidom 15. Na skutočných tele
 | viac vecí v tej istej minúte | samostatné upozornenia, ale zazvoní len prvé |
 | odozva | ťuknutie aj odsunutie; telefón potom sám zruší opakovania o 15 minút a o hodinu a pri termíne to po troch dňoch |
 | odloženie | na celú minútu; keď by hodina skončila v tichých hodinách, tlačidlo sa neponúkne. Odložené má len názov, lebo „dnes“ by o hodinu nemuselo platiť. |
+| jazyk a zápis času | „Dnes 17:00“ aj „Dnes 5:00 PM“ skladá aplikácia tou istou funkciou ako inde, telefón text len ukáže. Po zmene jazyka alebo zápisu času dostane nové texty najneskôr pri odchode z aplikácie. Malý čas v hlavičke upozornenia píše Android podľa nastavenia telefónu, ten meniť nevieme. |
 | zhasnutie | vybavená, odložená alebo zmazaná vec zmizne aj z telefónu, len čo sa o tom aplikácia dozvie; súhrn a výzva po otvorení aplikácie |
 | uzamknutá obrazovka | kto v telefóne skrýva citlivý obsah, vidí len „Pripomienky“; kto v aplikácii zapol „Neukazovať, o čo ide“, toho text sa do telefónu ani neuloží |
 | obmedzená práca na pozadí | aplikácia to vie zistiť a povie to; plán odovzdá aj tak |
