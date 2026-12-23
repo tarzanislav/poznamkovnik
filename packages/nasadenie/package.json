@@ -1,6 +1,6 @@
 {
   "name": "@poznamkovnik/nasadenie",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Jediný nástroj, ktorý si úloha nasadenia inštaluje; zvlášť, aby sa popri kľúči neinštalovalo nič navyše",
   "license": "MPL-2.0",

@@ -31,9 +31,6 @@ interface RiadokTextu extends HolyObsah {
   readonly stopa: Uint8Array
 }
 
-/** Verzia, ku ktorej text platí; `undefined`, kým dokument má niečo, čo server ešte nepotvrdil. */
-const stopaRiadku = (r: RiadokDokumentu | undefined): Uint8Array | undefined => (r === undefined || r.spinavy || r.zmazaneTrvalo ? undefined : r.odoslane)
-
 function jeRiadok(h: unknown): h is RiadokTextu {
   const r = h as Partial<RiadokTextu> | null
   return typeof r === 'object' && r?.v === VERZIA_TEXTU && typeof r.text === 'string' && Array.isArray(r.polozky) && r.stopa instanceof Uint8Array
@@ -44,7 +41,16 @@ export class UlozeneTexty {
   /** Zápis zlyhal (napr. plné zariadenie); do ďalšieho otvorenia sa už neskúša. */
   #vypnute = false
 
-  constructor(readonly spravca: SpravcaDokumentov) {}
+  constructor(
+    readonly spravca: SpravcaDokumentov,
+    /** Smie sa v dokumente hľadať (hladanie.ts)? */
+    readonly vidim: (r: RiadokDokumentu) => boolean,
+  ) {}
+
+  /** Verzia, ku ktorej text platí; `undefined`, kým dokument má niečo, čo server ešte nepotvrdil, alebo ho nevidím. */
+  #stopa(r: RiadokDokumentu | undefined): Uint8Array | undefined {
+    return r === undefined || r.spinavy || r.zmazaneTrvalo || !this.vidim(r) ? undefined : r.odoslane
+  }
 
   /** Všetky platné texty. Čo k ničomu nepatrí (zmazané v staršej verzii), sa zo zariadenia odstráni. */
   async nacitaj(prijmi: (r: RiadokDokumentu, obsah: HolyObsah) => void): Promise<void> {
@@ -57,7 +63,7 @@ export class UlozeneTexty {
     riadky.forEach((h, i) => {
       const r = jeRiadok(h) ? this.spravca.riadok(h.priestor, h.dok) : undefined
       if (!jeRiadok(h) || r === undefined || r.zmazaneTrvalo) return void zbytocne.push(kluce[i]!)
-      const stopa = stopaRiadku(r)
+      const stopa = this.#stopa(r)
       if (stopa !== undefined && rovnakeBajty(stopa, h.stopa)) prijmi(r, h)
     })
     if (zbytocne.length > 0) await this.spravca.db.zapis(['miestne'], (t) => zbytocne.forEach((k) => t.zmaz('miestne', k)))
@@ -65,7 +71,7 @@ export class UlozeneTexty {
 
   /** Zapamätá si text dokumentu vo verzii `verzia`; uloží ho až `uloz`. Vráti, či sa už dá uložiť. */
   odloz({ priestor, dok }: RiadokDokumentu, verzia: Verzia, obsah: () => HolyObsah): boolean {
-    const stopa = stopaRiadku(this.spravca.riadok(priestor, dok))
+    const stopa = this.#stopa(this.spravca.riadok(priestor, dok))
     if (this.#vypnute || stopa === undefined) return false
     // Server mohol potvrdiť aj to, čo dokument v tomto zariadení práve nemá; taký text by nebol k tejto verzii.
     const potvrdene = zBajtov(stopa)
@@ -83,7 +89,7 @@ export class UlozeneTexty {
         await this.spravca.db.zapis(['miestne'], (t) => {
           for (const [k, r] of davka) {
             // Medzitým sa dokument mohol zmeniť alebo zmazať; zmazanie, ktoré príde neskôr, zmaže aj tento riadok.
-            const stopa = stopaRiadku(this.spravca.riadok(r.priestor, r.dok))
+            const stopa = this.#stopa(this.spravca.riadok(r.priestor, r.dok))
             if (stopa !== undefined && rovnakeBajty(stopa, r.stopa)) t.uloz('miestne', r, k)
           }
         })

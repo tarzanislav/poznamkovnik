@@ -22,11 +22,12 @@
     void skus(() => jadro().ucet.zachrannyKod()).then((k) => k && (kod = k))
     // Kód môže v tej istej chvíli vymeniť iné moje zariadenie; neplatný nesmie ostať na obrazovke, aby ho niekto neodpísal.
     const casovac = setInterval(async () => {
-      if (!kod || krok === 'vydava') return
+      if (krok === 'vydava') return
       const terajsi = await jadro().ucet.zachrannyKod().catch(() => undefined)
       if (!terajsi || terajsi === kod || (krok as string) === 'vydava') return
+      // Bez doterajšieho kódu nejde o výmenu: účet ho len dostal zo servera, kým je okno otvorené.
+      if (kod) krok = 'novy'
       kod = terajsi
-      krok = 'novy'
     }, 2000)
     return () => clearInterval(casovac)
   })

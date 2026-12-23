@@ -238,6 +238,7 @@ export class Transakcia {
 export class Databaza {
   readonly #db: IDBDatabase
   #zatvorena = false
+  #vymazana = false
   readonly #aktivne = new Set<IDBTransaction>()
 
   private constructor(db: IDBDatabase) {
@@ -277,7 +278,7 @@ export class Databaza {
    * `durability: strict` = prehliadač potvrdí zápis až po uložení na disk.
    */
   async zapis<T>(obchody: readonly Obchod[], f: (t: Transakcia) => T | Promise<T>): Promise<T> {
-    if (this.#zatvorena) throw new Chyba('zrusene', 'úložisko je zatvorené')
+    if (this.#zatvorena || this.#vymazana) throw new Chyba('zrusene', 'úložisko je zatvorené')
     let t: IDBTransaction
     try {
       t = this.#db.transaction([...obchody], 'readwrite', { durability: 'strict' })
@@ -324,15 +325,25 @@ export class Databaza {
     }
   }
 
-  /** Zmaže všetko, čo aplikácia v zariadení má. Len po overenom dôkaze alebo na pokyn používateľa. */
-  zmazVsetko(): Promise<void> {
+  /**
+   * Zmaže všetko, čo aplikácia v zariadení má. Len po overenom dôkaze alebo na pokyn používateľa. Zápis, ktorý by
+   * začal až potom (napr. príprava hľadania), sa odmietne: vrátil by do zariadenia zmazané texty.
+   */
+  async zmazVsetko(): Promise<void> {
     // Aj obchody, ktoré pridala novšia verzia: „zmazať všetko“ nesmie nechať nič.
     const vsetky = [...this.#db.objectStoreNames] as Obchod[]
-    return this.zapis(vsetky, async (t) => {
+    const mazanie = this.zapis(vsetky, async (t) => {
       const min = await t.daj('miestne', CITATEL_MIN)
       for (const o of vsetky) t.vyprazdni(o)
       if (min !== undefined) t.uloz('miestne', min, CITATEL_MIN)
     })
+    this.#vymazana = true
+    try {
+      await mazanie
+    } catch (e) {
+      this.#vymazana = false
+      throw e
+    }
   }
 
   zatvor(): void {
