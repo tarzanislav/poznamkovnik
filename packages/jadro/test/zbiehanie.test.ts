@@ -9,7 +9,7 @@ import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
 import { casTerminu } from '../src/pripomienky'
 import { casZMinut, datumZoDna } from '../src/pripomienky/cas'
-import type { MiestnyTermin, Pripomienka, Sledovane, Termin } from '../src/rozhranie'
+import type { MiestnyTermin, Osoba, PlanDarcekov, Pripomienka, Sledovane, Termin } from '../src/rozhranie'
 import type { Obchod, Transakcia } from '../src/ulozisko/databaza'
 import { noveId } from '../src/pomocky'
 import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
@@ -45,7 +45,7 @@ async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dv
   const pridane: Parameters<typeof m.pridane.set>[] = []
   const pridaj = (hladaj: string, v?: string, kluc = hladaj): void => void pridane.push([kluc, { priestor, hladaj, ...(v === undefined ? {} : { v }) }])
   await vykonaj(z, p, n, m, dvaOkruhy, pridaj)
-  for (const x of pridane) m.pridane.set(...x)
+  for (const [k, v] of pridane) m.pridane.set(k, vykonaj === vykonajLudi ? { ...v, priestor: sukromny(z).kontext.id } : v)
 }
 
 async function vykonajBezne(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dvaOkruhy: boolean, pridaj: (hladaj: string, v?: string, kluc?: string) => void): Promise<void> {
@@ -266,6 +266,77 @@ async function overRecepty(z: readonly Zariadenie[], m: Model): Promise<void> {
   }
 }
 
+/** Osoby, dôležité dni, darčeky a plány: všetko, čo s nimi obrazovky robia. Sú len v súkromnom priestore. */
+const vykonajLudi: typeof vykonajBezne = async (z, _p, n, m, _dvaOkruhy, pridaj) => {
+  const p = sukromny(z)
+  const { osoby, prilezitosti, darceky, plany } = p.ludia
+  const den = (): string => datumZoDna(20_800 + n.cele(366)).slice(5)
+  const [ludia, veci, sezony] = [await osoby.vsetky.pripravene(), await darceky.vsetky.pripravene(), await plany.vsetky.pripravene()]
+  const co = n.cele(100)
+  if (co < 18 || ludia.length === 0) {
+    const meno = m.meno('osoba')
+    pridaj(meno)
+    await osoby.pridaj({ meno, ...(n.ano(0.8) ? { narodeniny: den() } : {}), ...(n.ano() ? { rok_narodenia: 1930 + n.cele(90) } : {}), ...(n.ano() ? { krajina_menin: 'SK', meniny: den() } : {}) })
+  } else if (co < 34) {
+    // Vlastné meniny sú množina: dva dni zadané naraz ostanú oba.
+    await osoby.uprav(n.vyber(ludia).id, n.vyber([{ narodeniny: den() }, { rok_narodenia: null }, { vztah: `vzťah ${n.cele(9)}` }, { meniny_rucne: [den()] }, { meniny_rucne: [] }, { kroky_dni: [n.cele(30), 0] }, { kroky_dni: null }, { pamiatka: n.ano() }]))
+  } else if (co < 40) {
+    const nazov = m.meno('prilezitost')
+    pridaj(nazov)
+    await prilezitosti.pridaj({ nazov, druh: n.vyber(['vyrocie', 'pamiatka', 'vlastna'] as const), den: den(), ...(n.ano() ? { osoba: n.vyber(ludia).id } : {}) })
+  } else if (co < 58) {
+    const nazov = m.meno('darcek')
+    pridaj(nazov)
+    await darceky.pridaj({ nazov, osoba: n.vyber(ludia).id, stav: 'napad', ...(n.ano() ? { cena: n.cele(10_000), mena: n.vyber(['EUR', 'CZK'] as const) } : {}), ...(sezony.length > 0 && n.ano() ? { plan: n.vyber(sezony).id } : {}) })
+  } else if (co < 72 && veci.length > 0) {
+    await darceky.uprav(n.vyber(veci).id, n.vyber([{ stav: n.vyber(['napad', 'kupene', 'zabalene', 'odovzdane'] as const) }, { cena: n.cele(10_000), mena: n.vyber(['EUR', 'CZK'] as const) }, { cena: null }, { rok: 2026 }]))
+  } else if (co < 77) {
+    const sezona = m.meno('plan')
+    pridaj(sezona)
+    await plany.pridaj({ sezona, osoby: { [n.vyber(ludia).id]: 'bez' }, ...(n.ano() ? { rozpocet: 1000, mena: 'EUR' } : {}) })
+  } else if (co < 90 && sezony.length > 0) {
+    // Človek v pláne je záznam pod pevným kľúčom: pridanie musí prežiť súbežné pridanie iného.
+    const x = n.vyber(sezony)
+    const o = n.vyber(ludia).id
+    if (n.ano(0.75)) {
+      pridaj(o, undefined, `${x.sezona}+${o}`)
+      await plany.zmenOsoby(x.id, { [o]: 'bez' })
+    } else {
+      m.odobrane.add(`${x.sezona}+${o}`)
+      await plany.zmenOsoby(x.id, { [o]: null })
+    }
+  } else if (co < 97) {
+    const [k, x] = n.vyber([[osoby, n.vyber(ludia)], ...(veci.length > 0 ? [[darceky, n.vyber(veci)] as const] : [])] as const)
+    m.odobrane.add('meno' in x ? x.meno : x.nazov)
+    const v = await k.zmaz(x.id)
+    if (n.ano(0.4)) await v.vrat()
+  } else {
+    const kos = await osoby.kos.pripravene()
+    if (kos.length > 0) await osoby.obnov(n.vyber(kos).id)
+  }
+}
+
+/** Všetky zariadenia toho istého účtu ukazujú tých istých ľudí, tie isté darčeky a majú ten istý plán upozornení. */
+async function overLudi(z: readonly Zariadenie[], m: Model): Promise<void> {
+  const vidno = new Map<string, string>()
+  for (const x of z) {
+    const { osoby, prilezitosti, darceky, plany } = sukromny(x).ludia
+    const vsetky = await Promise.all([osoby, prilezitosti, darceky, plany].map((k) => pockaj((k.vsetky as Sledovane<readonly { readonly id: string }[]>).pripravene())))
+    const mena = new Set([...(vsetky[0] as unknown as readonly Osoba[]).map((o) => o.meno), ...(vsetky[1] as unknown as readonly { nazov: string }[]).map((o) => o.nazov), ...(vsetky[2] as unknown as readonly { nazov: string }[]).map((o) => o.nazov)])
+    const moj = sukromny(x).kontext.id
+    const chybaju = [...m.pridane].filter(([k, v]) => v.priestor === moj && /^(?:osoba|prilezitost|darcek)#/.test(k) && !m.odobrane.has(k) && !mena.has(k)).map(([k]) => k)
+    expect(chybaju, `${x.meno}: čo nikto nezmazal, musí byť vidno`).toEqual([])
+    // Človek pridaný do plánu v ňom je, ak ho nikto neodobral.
+    const vPlane = new Set((vsetky[3] as unknown as readonly PlanDarcekov[]).flatMap((p) => Object.keys(p.osoby).map((o) => `${p.sezona}+${o}`)))
+    expect([...m.pridane].filter(([k, v]) => v.priestor === moj && k.startsWith('plan#') && k.includes('+') && !m.odobrane.has(k) && !vPlane.has(k)).map(([k]) => k), `${x.meno}: ľudia v plánoch`).toEqual([])
+    const plan = (await pockaj(x.jadro.upozornenia.plan.pripravene())).filter((u) => u.druh === 'den').map((u) => u.kluc.split('|').slice(0, 2)).sort()
+    const text = JSON.stringify([vsetky.map((k) => [...k].sort((a, b) => (a.id < b.id ? -1 : 1))), plan])
+    const prvy = vidno.get(moj)
+    if (prvy === undefined) vidno.set(moj, text)
+    else expect(text === prvy, `osoby a darčeky v zariadení ${x.meno}`).toBe(true)
+  }
+}
+
 /** Obrazovka ukazuje chvíľu starý stav: vec medzitým prevzal alebo vybavil niekto iný. */
 const neplatne = (e: unknown): void => {
   if (!(e instanceof Chyba && e.kod === 'neplatne')) throw e
@@ -452,6 +523,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   expect(overene).toBeGreaterThan(OPERACII * kolko * (vykonaj === vykonajBezne ? 0.2 : vykonaj === vykonajUlohy ? 0.1 : 0.02))
   if (vykonaj === vykonajUlohy) await overUlohy(z, m)
   if (vykonaj === vykonajRecepty) await overRecepty(z, m)
+  if (vykonaj === vykonajLudi) await overLudi(z, m)
   for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
@@ -469,12 +541,15 @@ describe('náhodné zbiehanie', () => {
         if (plan === undefined || plan === 'riadeny') test(`R57 náhodné zmeny receptov a jedálnička: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRecepty)), 900_000)
         if (plan === undefined || plan === 'zlyhania') test(`R57 náhodné zmeny receptov a jedálnička, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRecepty)), 900_000)
       }
-      if (len === 'recepty') continue
-      if (len !== 'bezna') {
+      if (len === undefined || len === 'ludia') {
+        if (plan === undefined || plan === 'riadeny') test(`R53 náhodné zmeny osôb a darčekov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajLudi)), 900_000)
+        if (plan === undefined || plan === 'zlyhania') test(`R53 náhodné zmeny osôb a darčekov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajLudi)), 900_000)
+      }
+      if (len === undefined || len === 'pripomienky') {
         if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), 900_000)
         if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), 900_000)
       }
-      if (len === 'pripomienky') continue
+      if (len === 'pripomienky' || len === 'ludia' || len === 'recepty') continue
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
       if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.

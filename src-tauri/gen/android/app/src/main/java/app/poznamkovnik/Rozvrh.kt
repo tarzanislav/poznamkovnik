@@ -7,13 +7,15 @@ internal data class Budik(
   val kedy: Long,
   val nadpis: String,
   val text: String,
-  /** Čo otvorí ťuknutie; prázdne otvorí zoznam pripomienok. */
+  /** Čo otvorí ťuknutie; rozumie mu len aplikácia, prázdne otvorí zoznam pripomienok. */
   val zaznam: String,
   /** Čo sa ukázaním ohlási jadru. */
   val kluce: List<String>,
   /** Neskoršie opakovania, ktoré po odozve na toto upozornenie netreba. */
   val rusi: List<String>,
-  val odlozit: Boolean
+  val odlozit: Boolean,
+  /** Pamätný deň: bez zvuku a bez slova „Zmeškané“. */
+  val ticho: Boolean = false
 )
 
 /** Tiché hodiny `[od, do)`. */
@@ -104,7 +106,8 @@ internal data class Rozvrh(
     val rusi = zmeskane.flatMap { it.rusi }
     val posledna = ine.last()
     if (ine.size == 1) {
-      return posledna.copy(nadpis = "${slova.zmeskane}: ${posledna.nadpis}", kluce = kluce, rusi = rusi, odlozit = false)
+      val nadpis = if (posledna.ticho) posledna.nadpis else "${slova.zmeskane}: ${posledna.nadpis}"
+      return posledna.copy(nadpis = nadpis, kluce = kluce, rusi = rusi, odlozit = false)
     }
     val text = slova.zmeskaneText.ifEmpty { ine.joinToString(", ") { it.nadpis } }
     return Budik(ZMESKANE, posledna.kedy, slova.zmeskaneNadpis, text, "", kluce, rusi, false)

@@ -6,6 +6,7 @@ import type { InfoPriestoru, Priestor } from '../rozhranie'
 import { Hodnota } from '../sledovane'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
 import type { KontextPriestoru } from './kontext'
+import { LudiaJadra } from './ludia'
 import { type OdlozenePriPisani, PoznamkyJadra } from './poznamky'
 import { ReceptyJadra } from './recepty'
 import { PripomienkyJadra, TerminyJadra } from './ulohy'
@@ -19,6 +20,8 @@ export class PriestorJadra implements Priestor {
   readonly pripomienky: PripomienkyJadra
   readonly terminy: TerminyJadra
   readonly recepty: ReceptyJadra
+  /** Osoby a darčeky; len v súkromnom priestore, rodina ich nemá odkiaľ vidieť. */
+  readonly mojiLudia: LudiaJadra | undefined
 
   constructor(
     readonly kontext: KontextPriestoru,
@@ -32,6 +35,7 @@ export class PriestorJadra implements Priestor {
     this.pripomienky = new PripomienkyJadra(kontext, (p) => iny(p)?.pripomienky)
     this.terminy = new TerminyJadra(kontext, (p) => iny(p)?.terminy)
     this.recepty = new ReceptyJadra(kontext)
+    this.mojiLudia = kontext.druh === 'sukromny' ? new LudiaJadra(kontext, (p) => iny(p)?.mojiLudia) : undefined
   }
 
   /** Je dokument na niektorej obrazovke? Dokument úloh s cudzím Id nie je, aj keby ho niekto podstrčil. */
@@ -49,6 +53,7 @@ export class PriestorJadra implements Priestor {
     this.pripomienky.zmena(d)
     this.terminy.zmena(d)
     this.recepty.zmena(d)
+    this.mojiLudia?.zmena(d)
   }
   zmenaRiadku(r: RiadokDokumentu): void {
     this.poznamky.zmenaRiadku(r)
@@ -64,10 +69,12 @@ export class PriestorJadra implements Priestor {
     this.recepty.dokumenty.obnovZoznam()
   }
 
-  // Moduly, ktoré ešte nie sú; ich rozhranie ostáva (rozhranie.ts).
-  get ludia(): never {
-    throw esteNieJe('Dôležité dni')
+  get ludia(): LudiaJadra {
+    if (this.mojiLudia === undefined) throw esteNieJe('Dôležité dni v rodine')
+    return this.mojiLudia
   }
+
+  // Moduly, ktoré ešte nie sú; ich rozhranie ostáva (rozhranie.ts).
   get napady(): never {
     throw esteNieJe('Nápady')
   }

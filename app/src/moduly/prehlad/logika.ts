@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: MPL-2.0
 // Prehľad bez obrazovky: do ktorého panela vec patrí, dni agendy, krajina a poradie panelov.
 
-import { type Cas, casTerminu, type Datum, type IdClena, KRAJINY, type Krajina, oKolkoDni, pasmoZariadenia, type Pripomienka, type Sviatok, type Termin } from '@poznamkovnik/jadro'
+import { type Cas, casTerminu, type Datum, type IdClena, KRAJINY, type Krajina, oKolkoDni, pasmoZariadenia, type Pripomienka, type Sviatok, type Termin, type VyskytDna } from '@poznamkovnik/jadro'
 import { kedyPripomienky, skupina } from '../pripomienky/logika'
 import type { Uloha } from '../pripomienky/ukony'
 
 export const DNI_AGENDY = 7
+/** Koľko z nich je v paneli „Narodeniny a meniny“; dnes a zajtra. */
+export const DNI_PANELU = 2
 
 // ─────────── úlohy do panelov ───────────
 
 export interface DenAgendy {
   readonly datum: Datum
   readonly sviatky: readonly Sviatok[]
+  /** Narodeniny, meniny a výročia. */
+  readonly ludia: readonly VyskytDna[]
   readonly veci: readonly Uloha[]
 }
 
@@ -51,10 +55,10 @@ export function rozdelUlohy(pripomienky: readonly Pripomienka[], terminy: readon
   return { poTermine, moje, tyzden, nieco: caka.length > 0 }
 }
 
-/** Dni, v ktorých niečo je; v každom najprv sviatok. */
-export function dniAgendy(veci: readonly Uloha[], sviatky: readonly Sviatok[]): readonly DenAgendy[] {
-  const datumy = [...new Set([...sviatky.map((s) => s.datum), ...veci.map(denVeci)])].sort()
-  return datumy.map((datum) => ({ datum, sviatky: sviatky.filter((s) => s.datum === datum), veci: veci.filter((z) => denVeci(z) === datum) }))
+/** Dni, v ktorých niečo je; v každom najprv sviatok, potom ľudia. */
+export function dniAgendy(veci: readonly Uloha[], sviatky: readonly Sviatok[], ludia: readonly VyskytDna[] = []): readonly DenAgendy[] {
+  const datumy = [...new Set([...sviatky.map((s) => s.datum), ...ludia.map((v) => v.datum), ...veci.map(denVeci)])].sort()
+  return datumy.map((datum) => ({ datum, sviatky: sviatky.filter((s) => s.datum === datum), ludia: ludia.filter((v) => v.datum === datum), veci: veci.filter((z) => denVeci(z) === datum) }))
 }
 
 // ─────────── krajina ───────────

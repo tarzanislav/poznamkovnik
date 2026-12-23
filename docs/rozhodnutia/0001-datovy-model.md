@@ -159,8 +159,8 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 ### M7 Pripomienky a Strážca termínov
 
-- `pripomienky.pripomienky`: `nazov`, `termin` (nedeliteľné), `cely_den`, `opakovanie`, `predstihy` (nedeliteľné), `stupnovanie`, `stav`, `odlozene_do`, `ciel` (nedeliteľné `{ druh, id }`), **P**
-- `terminy.terminy`: `kategoria`, `nazov`, `do`, `miesto`, `vziat`, `preco`, `opakovat_po_mesiacoch`, `poznamka_id`, `vybavenia` (mapa Id → `{ kedy, kto }`), **P**. Vybavenie pridáva **len** operácia `hotovo()`; cez `uprav` sa `vybavenia` meniť nedajú (R4), takže dve súbežné „Vybavené“ ostanú obe.
+- `pripomienky.pripomienky`: `nazov`, `termin` (nedeliteľné), `cely_den`, `opakovanie`, `predstihy` (nedeliteľné), `stupnovanie`, `stav`, `odlozene_do`, `ciel` (nedeliteľné `{ druh, id }`), `posunute_na` (mapa výskyt → `true`), `zmena_datumu` (nedeliteľné `{ kto?, kedy }`), **P**
+- `terminy.terminy`: `kategoria`, `nazov`, `do`, `miesto`, `vziat`, `preco`, `opakovat_po_mesiacoch`, `poznamka_id`, `vybavenia` (mapa Id → `{ kedy, kto }`), `posunute_na`, `zmena_datumu`, **P**. Vybavenie pridáva **len** operácia `hotovo()`; cez `uprav` sa `vybavenia` meniť nedajú (R4), takže dve súbežné „Vybavené“ ostanú obe.
 
 „Hotovo“ pri opakovanej pripomienke posunie `termin` na najbližší výskyt, ktorý ešte len bude, a vynuluje `hotovo_*`, `videne`, `prijate`, `odlozene_do` jednou transakciou. `termin` je tým nový začiatok pravidla, preto sa z `COUNT` odráta, čo už bolo.
 
@@ -168,16 +168,20 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 - `hotovo_kedy` má prednosť pred `stav` aj `odlozene_do`: vybavené platí, aj keď ju iný súbežne odložil.
 - `odlozene_do` platí, len keď je neskôr než prvé upozornenie na `termin`. Odloženie už vybaveného výskytu tak zanikne samo.
+- `posunute_na` si pamätá, na ktorý výskyt vec posunulo „Hotovo“ (`2026-12-25T07:00`, pri termíne deň). Dve „Hotovo“ v iný deň tak ostanú obe a platí neskorší výskyt; v samotnom `termin` by mohla vyhrať staršia zmena a vybavená vec by prišla ako zmeškaná. Ďalšie „Hotovo“ zmaže záznamy, ktoré už nie sú pred termínom, ručná zmena dátumu všetky.
+- `zmena_datumu` hovorí, kto a kedy naposledy zmenil dátum, opakovanie, predstih alebo druh; pri „Hotovo“ je bez `kto`. Upozornenie vopred zahodí len vlastná zmena a „Hotovo“ (0009 E).
 - `cely_den` je odpis toho, že `termin` nemá `cas`; pri rozpore rozhoduje `termin`.
 - **Presun** zapíše do pôvodného dokumentu `zmazane = 1` (do iného okruhu) alebo `zmazane = 2` (do iného priestoru). Taký záznam nie je ani v koši: vec presunutú k dospelým by v ňom inak videli deti. Obsah v ňom ostáva a `id` sa nemení. Keď je po súbežných zmenách živý v oboch okruhoch, platí ten z `vsetci`; keď oba tvrdia `1`, ukáže sa dospelým a prvá zmena ho v `dospeli` obnoví. Zmena, ktorú iné zariadenie súbežne urobí v pôvodnom dokumente, sa neprenesie.
 - Dieťa maže a presúva len to, čo samo zapísalo (vynucuje len aplikácia, ako v §2.2).
 
 ### M8 Dôležité dni a darčeky
 
-- `ludia.osoby`: `meno`, `priezvisko`, `vztah`, `narodeniny`, `rok_narodenia`, `krajina_menin`, `meniny_rucne` {…}, `velkosti`, `poznamky`, `pamiatka`, `farba`
+- `ludia.osoby`: `meno`, `priezvisko`, `vztah`, `narodeniny`, `rok_narodenia`, `krajina_menin`, `meniny`, `meniny_rucne` {…}, `kroky_dni` a `kroky_menin` (nedeliteľné), `velkosti`, `poznamky`, `pamiatka`, `farba`. `meniny` je deň z kalendára `krajina_menin`; vlastný deň v `meniny_rucne` má prednosť a pri viacerých platí najskorší v roku.
 - `ludia.prilezitosti`: `osoba`, `druh`, `den`, `rok`, `nazov`, `kroky_dni` (nedeliteľné), `ticho`
-- `ludia.darceky`: `osoba`, `prilezitost`, `nazov`, `odkaz`, `cena` (nedeliteľné), `stav`, `rok`, `poznamka`
-- `ludia.plany`: `sezona`, `rozpocet` (nedeliteľné), `osoby` (mergeable mapa Id osoby → stav)
+- `ludia.darceky`: `osoba`, `prilezitost`, `plan`, `nazov`, `odkaz`, `cena` (nedeliteľné `{ suma, mena }`), `stav`, `rok`, `poznamka`
+- `ludia.plany`: `sezona`, `rozpocet` (nedeliteľné), `osoby` (mergeable mapa Id osoby → `{ stav, zmazane }`; mení sa po jednom človeku, odobratý má `zmazane`)
+
+Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z nich nevznikajú (0011).
 
 ### M9 Nápady
 
@@ -200,7 +204,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 ### M10 Nastavenia účtu (dokument `ucet`)
 
 - `profil`: `meno`, `farba`
-- `nastavenia`: `mena`, `tiche_hodiny` (nedeliteľné: **zoznam intervalov** `{ od, do, dni }`; rozhranie pre viac intervalov môže prísť neskôr, R2), `rezim_fotiek`, `tyzdenny_prehlad` (nedeliteľné `{ den, cas }`), `skryt_text_upozorneni`, `pamatas_si` (M9), `predvoleny_zoznam` (nedeliteľné `{ priestor, zoznam }`; M4, M5) (R5)
+- `nastavenia`: `mena`, `tiche_hodiny` (nedeliteľné: **zoznam intervalov** `{ od, do, dni }`; rozhranie pre viac intervalov môže prísť neskôr, R2), `rezim_fotiek`, `tyzdenny_prehlad` (nedeliteľné `{ den, cas }`), `skryt_text_upozorneni`, `kroky_narodenin` a `kroky_menin` (nedeliteľné, 0011), `pamatas_si` (M9), `predvoleny_zoznam` (nedeliteľné `{ priestor, zoznam }`; M4, M5) (R5)
 - `moduly`, `uvody`: mergeable mapy Id modulu → áno/nie
 - `klucenka`: 0003 §3
 

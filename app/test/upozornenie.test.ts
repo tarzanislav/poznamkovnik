@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { Pripomienka, Termin, Upozornenie } from '@poznamkovnik/jadro'
+import type { DenRoka, Pripomienka, Termin, Upozornenie } from '@poznamkovnik/jadro'
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { hodina } from '../src/lib/cas'
 import { slovaUpozorneni } from '../src/moduly/pripomienky/upozornenie'
@@ -19,6 +20,12 @@ const skSlova = slovaUpozorneni(sk, 'sk-SK')
 const kde = { pasmo: PASMO, skryty: false }
 
 describe('upozornenie na zamknutej obrazovke', () => {
+  it('Android s nečitateľným plánom povie tú istú vetu ako aplikácia; v inom jazyku telefónu po anglicky', () => {
+    for (const [priecinok, t] of [['values', en], ['values-sk', sk], ['values-cs', cs], ['values-de', de], ['values-ru', ru]] as const) {
+      const xml = readFileSync(new URL(`../../src-tauri/gen/android/app/src/main/res/${priecinok}/strings.xml`, import.meta.url), 'utf8')
+      expect(/name="plan_necitatelny">([^<]*)</.exec(xml)?.[1], priecinok).toBe(t.balik.vyzva)
+    }
+  })
   it('dnes a zajtra sa rátajú k chvíli, keď zaznie, a v pásme zariadenia, ktorému patrí', () => {
     const v = (u: Upozornenie, pasmo = PASMO) => {
       const t = skSlova.upozornenie(u, { pasmo, skryty: false })
@@ -42,6 +49,26 @@ describe('upozornenie na zamknutej obrazovke', () => {
     const viac = upozornenie('2027-01-05T06:00:00Z', prip('2027-01-05', '05:00'), prip('2027-01-05', '06:00', 'Kostým'))
     expect(skSlova.upozornenie(viac, kde)).toEqual({ nadpis: '2 pripomienky', text: 'Zobrať lieky, Kostým' })
     for (const u of [viac, upozornenie('2027-01-05T06:00:00Z', prip('2027-01-05', '07:00')), upozornenie('2027-01-11T07:00:00Z', stk)]) expect(skSlova.upozornenie(u, { ...kde, skryty: true })).toEqual({ nadpis: 'Máš pripomienku', text: '' })
+  })
+  it('dôležitý deň: meno sa neskloňuje, vek len so známym rokom, darček len keď ešte nie je, pamätný deň bez narodenín', () => {
+    const den = (z: Partial<DenRoka>): Upozornenie['polozky'][number] => ({ co: 'den', zaznam: { id: 'o:narodeniny', druh: 'narodeniny', nazov: 'Katka', den: '03-12', kroky: [], ticho: false, maDarcek: false, vytvorene: 0, ...z }, vyskyt: { datum: '2027-03-12', pasmo: PASMO } })
+    const v = (kedy: string, z: Partial<DenRoka>, t = sk) => {
+      const x = slovaUpozorneni(t, 'sk-SK').upozornenie(upozornenie(`2027-03-${kedy}T07:00:00Z`, den(z)), kde)
+      return `${x.nadpis}: ${vidno(x.text)}`
+    }
+    expect(v('02', { rok: 1985 })).toBe('Katka: O 10 dní má narodeniny, 42 rokov. Čas vybrať darček.')
+    expect(v('02', { maDarcek: true })).toBe('Katka: O 10 dní má narodeniny')
+    expect(v('11', { rok: 1985 })).toBe('Katka: Zajtra má narodeniny, 42 rokov')
+    expect(v('12', {})).toBe('Katka: Dnes má narodeniny')
+    expect(v('13', { rok: 1985 })).toBe('Katka: Včera, narodeniny, 42 rokov')
+    expect(v('12', { druh: 'meniny' })).toBe('Katka: Dnes má meniny')
+    expect(v('12', { druh: 'pamiatka', ticho: true, rok: 1937, nazov: 'Stará mama' })).toBe('Stará mama: Dnes, deň spomienky')
+    expect([v('11', { druh: 'vyrocie', nazov: 'Výročie svadby', rok: 2012 }), v('11', { druh: 'vyrocie', nazov: 'Výročie svadby' })]).toEqual(['Výročie svadby: Zajtra, 15. výročie', 'Výročie svadby: Zajtra'])
+    expect(([cs, en, de, ru] as const).map((t) => v('02', { rok: 1985 }, t as typeof sk))).toEqual([
+      'Katka: Za 10 dní má narozeniny, 42 let. Čas vybrat dárek.', 'Katka: Birthday in 10 days, 42 years old. Time to choose a present.', 'Katka: Hat in 10 Tagen Geburtstag, 42 Jahre. Zeit, ein Geschenk auszusuchen.', 'Katka: Через 10 дней день рождения, 42 года. Пора выбрать подарок.',
+    ])
+    const skryte = skSlova.upozornenie(upozornenie('2027-03-12T07:00:00Z', den({})), { ...kde, skryty: true })
+    expect(skryte).toEqual({ nadpis: 'Máš pripomienku', text: '' })
   })
   it('v každom jazyku', () => {
     const u = upozornenie('2027-01-04T06:00:00Z', prip('2027-01-05', '07:00'))

@@ -3,22 +3,27 @@
 // Plán upozornení tohto zariadenia a čo na ňom už zaznelo. Zaznelo sa nesynchronizuje (0001 §6): telefón a počítač
 // upozornia každý raz, vybavené a odložené sa medzi nimi prenesie v samotnom zázname.
 
-import type { Cas, Dorucovanie, Id, IdClena, NastaveniaUctu, Pripomienka, Sledovane, Termin, Upozornenia, Upozornenie, Vratitelne, Zaznelo, Zrus } from '../rozhranie'
+import type { Cas, Dorucovanie, Id, IdClena, NastaveniaUctu, Pripomienka, Sledovane, Termin, Upozornenia, Upozornenie, Vratitelne, Zaznelo, ZaznamyPlanu, Zrus } from '../rozhranie'
+import { dniRoka, type ZaznamyDni } from '../dni/dni'
 import { Hodnota } from '../sledovane'
 import { DEN } from './cas'
 import { DorucovanieZariadenia, type OkolieDorucovania } from './dorucovanie'
 import { planUpozorneni, SPAT } from './plan'
 import { DorucovanieTelefonu, type OkolieTelefonu } from './telefon'
 
-/** Modul, ktorého vypnutie vypne aj upozornenia. */
-const MODUL = 'pripomienky'
+/** Moduly, ktorých vypnutie vypne aj ich upozornenia. */
+const [PRIPOMIENKY, DNI] = ['pripomienky', 'dni'] as const
 
 export type UlozeneZaznelo = Readonly<Record<string, Zaznelo>>
 
 interface PriestorUpozorneni {
   readonly pripomienky: { readonly vsetky: Sledovane<readonly Pripomienka[]>; odloz(id: Id, dokedy: Cas): Promise<Vratitelne> }
   readonly terminy: { readonly vsetky: Sledovane<readonly Termin[]> }
+  /** Len môj priestor. */
+  readonly mojiLudia?: { readonly [K in keyof ZaznamyDni]: { readonly vsetky: Sledovane<ZaznamyDni[K]> } } | undefined
 }
+const sledovane = ({ pripomienky, terminy, mojiLudia: l }: PriestorUpozorneni): readonly Sledovane<readonly unknown[]>[] =>
+  [pripomienky, terminy, ...(l === undefined ? [] : [l.osoby, l.prilezitosti, l.darceky])].map((k: { readonly vsetky: Sledovane<readonly unknown[]> }) => k.vsetky)
 
 export interface ZdrojUpozorneni {
   readonly teraz: () => Cas
@@ -96,7 +101,7 @@ export class UpozorneniaZariadenia implements Upozornenia {
         for (const z of zrus) z()
         this.#odbery.delete(p)
       }
-      for (const p of priestory) if (!this.#odbery.has(p)) this.#odbery.set(p, [p.pripomienky.vsetky, p.terminy.vsetky].map((k: Sledovane<unknown>) => k.subscribe(() => this.prepocitaj())))
+      for (const p of priestory) if (!this.#odbery.has(p)) this.#odbery.set(p, sledovane(p).map((s) => s.subscribe(() => this.prepocitaj())))
       this.prepocitaj()
     })
   }
@@ -116,10 +121,15 @@ export class UpozorneniaZariadenia implements Upozornenia {
     queueMicrotask(() => {
       this.#planovane = false
       const priestory = this.z.priestory.hodnota()
-      if (this.#zaznelo === undefined || priestory.some((p) => !p.pripomienky.vsetky.nacitane() || !p.terminy.vsetky.nacitane())) return
-      const { moduly, tiche_hodiny } = this.z.nastavenia.hodnota()
-      const vypnute = moduly[MODUL] === false
-      const zaznamy = vypnute ? { pripomienky: [], terminy: [] } : { pripomienky: priestory.flatMap((p) => p.pripomienky.vsetky.hodnota()), terminy: priestory.flatMap((p) => p.terminy.vsetky.hodnota()) }
+      if (this.#zaznelo === undefined || priestory.some((p) => sledovane(p).some((s) => !s.nacitane()))) return
+      const nastavenia = this.z.nastavenia.hodnota()
+      const { moduly, tiche_hodiny } = nastavenia
+      const [ulohy, ludia] = [moduly[PRIPOMIENKY] === false ? [] : priestory, moduly[DNI] === false ? [] : priestory]
+      const zaznamy: ZaznamyPlanu = {
+        pripomienky: ulohy.flatMap((p) => p.pripomienky.vsetky.hodnota()),
+        terminy: ulohy.flatMap((p) => p.terminy.vsetky.hodnota()),
+        dni: ludia.flatMap(({ mojiLudia: l }) => (l === undefined ? [] : dniRoka({ osoby: l.osoby.vsetky.hodnota(), prilezitosti: l.prilezitosti.vsetky.hodnota(), darceky: l.darceky.vsetky.hodnota() }, nastavenia))),
+      }
       this.server.zmenaZaznamov(zaznamy)
       this.#telefon?.zmenaZaznamov(zaznamy, this.#zaznelo)
       this.plan.nastav(planUpozorneni(this.z.teraz(), zaznamy, { ja: this.z.ja(), tiche_hodiny, zaznelo: this.#zaznelo }))

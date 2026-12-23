@@ -12,6 +12,7 @@ export const cs: TextyPrehladu = {
 
   panely: {
     dnes: 'Dnes',
+    dni: 'Důležité dny',
     pocasie: 'Počasí',
     po_termine: 'Zmeškané a po termínu',
     moje: 'Pro mě',

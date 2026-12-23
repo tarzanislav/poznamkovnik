@@ -164,9 +164,10 @@ export const de: TextyPripomienok = {
       telefon_odmietnute: 'Mitteilungen von Poznámkovník sind auf dem Handy ausgeschaltet. Einschalten kannst du sie in seinen Einstellungen.',
       telefon_obmedzene: 'Das Handy lässt Poznámkovník nicht im Hintergrund arbeiten. Ändern kannst du das in seinen Einstellungen.',
     },
-    inemu: 'Wer Poznámkovník geschlossen hat, erfährt davon erst beim Öffnen.',
+    inemu: 'Wer Poznámkovník geschlossen hat, erfährt davon erst beim Öffnen. Erledigt es inzwischen jemand, kann das Handy bei den anderen trotzdem klingeln.',
     nastaveniaTelefonu: 'Handy-Einstellungen öffnen',
     ineZariadenie: 'Eine Erinnerung von einem anderen Gerät meldet das Handy erst, nachdem du Poznámkovník darauf geöffnet hast.',
+    vybaveneInde: 'Wenn eine Erinnerung inzwischen von jemand anderem oder von dir auf einem anderen Gerät erledigt wird, kann die Mitteilung trotzdem kommen. Nach dem Öffnen siehst du, ob sie erledigt ist.',
     navod: {
       nadpis: 'Wenn Mitteilungen ausbleiben',
       uvod: 'Manche Handys sparen Akku, indem sie geschlossenen Apps die Wecker streichen. Poznámkovník kann das nicht selbst ändern, du schon.',
@@ -185,6 +186,16 @@ export const de: TextyPripomienok = {
     odlozit: 'Um eine Stunde verschieben',
     zmeskaneViac: 'Verpasste Erinnerungen',
     zmeskaneSkryte: 'Öffne Poznámkovník und sieh sie dir an.',
+  },
+
+  den: {
+    druhy: { narodeniny: 'Geburtstag', meniny: 'Namenstag', vyrocie: 'Jahrestag', pamiatka: 'Gedenktag', vlastna: 'wichtiger Tag' },
+    narodeniny: (kedy) => `hat ${kedy} Geburtstag`,
+    meniny: (kedy) => `hat ${kedy} Namenstag`,
+    rokov: (n) => s(n, 'Jahr', 'Jahre'),
+    vyrocie: (n) => `${n}. Jahrestag`,
+    bolo: (dni) => (dni === 1 ? 'gestern' : `vor ${dni} Tagen`),
+    vyberDarcek: 'Zeit, ein Geschenk auszusuchen.',
   },
 
   ticho: {

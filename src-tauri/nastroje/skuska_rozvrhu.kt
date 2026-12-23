@@ -51,6 +51,8 @@ fun main() {
   over(poDlhom.budiky.map { it.zaznam } == listOf("d") && poDlhom.udalosti.single().kluce.size == 4, "zo zmeškaných nič neostane a jadro vie o všetkých")
   val jedna = novy(b("a", T - HOD)).zazvon(T).second.single()
   over(jedna.nadpis == "Zmeškané: Názov a" && jedna.zaznam == "a", "jediná zmeškaná príde sama a otvorí sa")
+  val tichy = novy(b("a", T - HOD).copy(ticho = true)).zazvon(T).second.single()
+  over(tichy.nadpis == "Názov a" && tichy.ticho, "pamätný deň príde aj neskôr ticho a bez slova zmeškané")
   val skryte = novy(b("a", T - HOD), b("b", T - HOD), slova = SLOVA.copy(zmeskaneText = "Otvor Poznámkovník.")).zazvon(T).second.single()
   over(skryte.text == "Otvor Poznámkovník.", "pri skrytom texte súhrn názvy nevypíše")
   val noc = novy(b("a", T - HOD), b("b", T + 5 * HOD), ticho = listOf(Okno(T - MIN, T + 3 * HOD)))

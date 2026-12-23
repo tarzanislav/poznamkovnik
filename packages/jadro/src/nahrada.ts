@@ -8,6 +8,7 @@ import { LoroDoc } from 'loro-crdt'
 import { Chyba, esteNieJe } from './chyby'
 import { KolekciaNahrady, type Menitelne, type MoznostiProstredia, polia, PridelitelnaNahrada, Prostredie, Sklad } from './nahrada/zaklad'
 import { naplnRecepty, ReceptyNahrady } from './nahrada/recepty'
+import { LudiaNahrady, naplnLudi } from './dni/nahrada'
 import { odkazyNahrady, type OvladanieOdkazov } from './odkazy/nahrada'
 import { noveId, normalizujNazov, poradieMedzi } from './pomocky'
 import { naplnPripomienky, naplnPripomienkyRodiny, ovladaniePripomienok, type OvladaniePripomienok, PripomienkyNahrady, TerminyNahrady } from './pripomienky/nahrada'
@@ -434,6 +435,7 @@ class PriestorNahrady implements Priestor {
   readonly pripomienky: PripomienkyNahrady
   readonly terminy: TerminyNahrady
   readonly recepty: ReceptyNahrady
+  readonly mojiLudia: LudiaNahrady | undefined
   readonly id: IdPriestoru
 
   constructor(readonly jadro: JadroNahrady, readonly p: Prostredie, info: InfoPriestoru, readonly ja: IdClena) {
@@ -444,14 +446,16 @@ class PriestorNahrady implements Priestor {
     this.pripomienky = new PripomienkyNahrady(p, this, (x) => jadro.priestorNahrady(x).pripomienky)
     this.terminy = new TerminyNahrady(p, this, (x) => jadro.priestorNahrady(x).terminy)
     this.recepty = new ReceptyNahrady(p, this, (x) => jadro.priestorNahrady(x).recepty)
+    this.mojiLudia = info.druh === 'sukromny' ? new LudiaNahrady(p, this) : undefined
   }
 
   overOkruh(okruh: Okruh): void {
     if (!this.info.nahliadni().okruhy.includes(okruh)) throw new Chyba('bez_prava')
   }
 
-  get ludia(): never {
-    throw esteNieJe('Dôležité dni')
+  get ludia(): LudiaNahrady {
+    if (this.mojiLudia === undefined) throw esteNieJe('Dôležité dni v rodine')
+    return this.mojiLudia
   }
   get napady(): never {
     throw esteNieJe('Nápady')
@@ -477,6 +481,8 @@ const PREDVOLENE_NASTAVENIA: NastaveniaUctu = {
   rezim_fotiek: 'vyvazene',
   tyzdenny_prehlad: { den: 7, cas: '18:00' },
   skryt_text_upozorneni: false,
+  kroky_narodenin: [14, 1, 0],
+  kroky_menin: [0],
   moduly: {},
   uvody: {},
 }
@@ -795,6 +801,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
   if (s.ukazka) {
     naplnSukromny(sukromny, teraz)
     naplnPripomienky(sukromny, teraz)
+    naplnLudi(sukromny.ludia, teraz)
   }
   if (s.spolocne === true) {
     // Tablet v kuchyni: žiadny vlastný priestor a z rodiny len to, čo je pre všetkých.

@@ -6,6 +6,7 @@
 import type { Component } from 'svelte'
 import type { TextyPrehladu } from '../../texty/prehlad/sk'
 import Agenda from './Agenda.svelte'
+import Dni from './Dni.svelte'
 import Dnes from './Dnes.svelte'
 import Nakupy from './Nakupy.svelte'
 import Pocasie from './Pocasie.svelte'
@@ -39,6 +40,27 @@ export const PANELY: readonly Panel[] = [
     }),
     Obsah: Dnes,
   }),
+  // Dnes a zajtra; ďalšie dni týždňa sú v agende.
+  panel({
+    id: 'dni',
+    nazov: (t) => t.panely.dni,
+    modul: 'dni',
+    sleduj: (s) => ({
+      get dni() {
+        return s.blizkeDni
+      },
+      get nacitane() {
+        return s.ludia.nacitane
+      },
+      get prazdny() {
+        return s.blizkeDni.length === 0
+      },
+      get svoje() {
+        return s.ludia.dni.length > 0
+      },
+    }),
+    Obsah: Dni,
+  }),
   // Zapína sa výberom obce, dovtedy je prázdny a v poradí sa neukazuje (OknoPanelov.svelte).
   panel({ id: 'pocasie', nazov: (t) => t.panely.pocasie, sleduj: sledujPocasie, Obsah: Pocasie }),
   panel({ id: 'po_termine', nazov: (t) => t.panely.po_termine, modul: 'pripomienky', sleduj: (s) => ulohy(s, () => s.rozdelene.poTermine), Obsah: Ulohy }),
@@ -48,11 +70,11 @@ export const PANELY: readonly Panel[] = [
     nazov: (t) => t.panely.agenda,
     sleduj: (s) => ({
       get nacitane() {
-        return s.ulohy.nacitane && s.krajina.nacitane
+        return s.ulohy.nacitane && s.krajina.nacitane && s.ludia.nacitane
       },
       // Kto pripomienky používa, má vidieť, že na týždeň nič nemá; ostatným by prázdny panel nič nepovedal.
       get prazdny() {
-        return s.dni.length === 0 && !s.rozdelene.nieco
+        return s.dni.length === 0 && !s.rozdelene.nieco && s.ludia.dni.length === 0
       },
       get svoje() {
         return s.rozdelene.nieco

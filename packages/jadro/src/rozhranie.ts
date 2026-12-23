@@ -137,12 +137,21 @@ export interface Pridelenie {
   readonly hotovo_kedy?: Cas;
 }
 
+/** Kedy sa pri pripomienke alebo termíne naposledy zmenilo, na kedy je a ako vopred sa má ozvať. */
+export interface ZmenaDatumu {
+  readonly kedy: Cas;
+  /** Kto to zmenil a teda o tom vie; chýba, keď dátum posunulo `hotovo()`. */
+  readonly kto?: IdClena;
+}
+
 type PoliaZaznamu = keyof Zaznam;
 type PoliaPridelenia = keyof Pridelenie;
 /** Jadro ich počíta, modul ich nikdy neposiela. */
 type PoliaOdvodene = 'uryvok' | 'pocetPoloziek' | 'pocetOdskrtnutych';
 /** Menia sa len vlastnou metódou (`vybavenia` pridáva `hotovo()`), nikdy cez `pridaj` a `uprav`. */
-type PoliaLenMetodou = 'vybavenia';
+type PoliaLenMetodou = 'vybavenia' | 'zmena_datumu';
+/** To isté, ale pri založení sa zadať smú (`KolekciaPlanov.zmenOsoby`). */
+type PoliaPoZalozeni = 'osoby';
 
 /** Nový záznam: bez spoločných a odvodených polí; `id` smie modul dodať sám (napr. pri importe). */
 export type Novy<T extends Zaznam> =
@@ -150,7 +159,7 @@ export type Novy<T extends Zaznam> =
 
 /** Zmena záznamu: len polia, ktoré sa menia. `null` pole vyprázdni. */
 export type Zmena<T extends Zaznam> = {
-  readonly [K in Exclude<keyof T, PoliaZaznamu | PoliaPridelenia | PoliaOdvodene | PoliaLenMetodou>]?: T[K] | null;
+  readonly [K in Exclude<keyof T, PoliaZaznamu | PoliaPridelenia | PoliaOdvodene | PoliaLenMetodou | PoliaPoZalozeni>]?: T[K] | null;
 };
 
 export interface CielPresunu {
@@ -416,6 +425,8 @@ export interface Pripomienka extends Zaznam, Pridelenie {
   readonly odlozene_do?: Cas;
   /** Na čo pripomienka odkazuje; mení sa vždy celé. */
   readonly ciel?: { readonly druh: DruhCiela; readonly id: Id };
+  /** Zapisuje ho jadro. */
+  readonly zmena_datumu?: ZmenaDatumu;
 }
 
 export type KategoriaTerminu =
@@ -438,6 +449,8 @@ export interface Termin extends Zaznam, Pridelenie {
   readonly poznamka_id?: Id;
   /** Od najstaršieho. */
   readonly vybavenia: readonly Vybavenie[];
+  /** Zapisuje ho jadro. */
+  readonly zmena_datumu?: ZmenaDatumu;
 }
 
 /** Koľko dní pred termínom sa Strážca ozve prvý raz; potom od troch dní pred ním denne a týždeň po ňom. */
@@ -477,19 +490,22 @@ export interface PravidloOpakovania {
 
 // Upozornenia (0009 A).
 
-export interface PolozkaUpozornenia {
-  readonly co: 'pripomienka' | 'termin';
-  readonly zaznam: Pripomienka | Termin;
-  /** Výskyt, na ktorý sa upozorňuje; pri opakovanej veci môže byť neskorší než `zaznam.termin`. */
-  readonly vyskyt: MiestnyTermin;
-}
+export type PolozkaUpozornenia =
+  | {
+      readonly co: 'pripomienka' | 'termin';
+      readonly zaznam: Pripomienka | Termin;
+      /** Výskyt, na ktorý sa upozorňuje; pri opakovanej veci môže byť neskorší než `zaznam.termin`. */
+      readonly vyskyt: MiestnyTermin;
+    }
+  /** Dôležitý deň (M8). */
+  | { readonly co: 'den'; readonly zaznam: DenRoka; readonly vyskyt: MiestnyTermin };
 
 export interface Upozornenie {
   /** Ten istý, kým sa upozornenie nezmení; hodí sa ako Id systémového upozornenia. */
   readonly kluc: string;
   readonly kedy: Cas;
   /** `po_tichu`: viac vecí, ktoré vyšli do tichých hodín. `zmeskane`: čo malo zaznieť, kým zariadenie spalo. */
-  readonly druh: 'pripomienka' | 'termin' | 'po_tichu' | 'zmeskane';
+  readonly druh: 'pripomienka' | 'termin' | 'den' | 'po_tichu' | 'zmeskane';
   /** 1 bežné, 2 výraznejšie, 3 naliehavé (dnes, po termíne, posledný pokus). */
   readonly uroven: 1 | 2 | 3;
   /** Aspoň jedna; v súhrne každý záznam raz. */
@@ -501,6 +517,8 @@ export interface Upozornenie {
 export interface ZaznamyPlanu {
   readonly pripomienky: readonly Pripomienka[];
   readonly terminy: readonly Termin[];
+  /** Narodeniny, meniny a výročia (`dniRoka`). */
+  readonly dni?: readonly DenRoka[];
 }
 
 export interface Zaznelo {
@@ -526,7 +544,7 @@ export interface NastaveniaPlanu {
 export interface Upozornenia {
   /**
    * Plán na 14 dní, od najbližšieho. Prepočíta sa po každej zmene záznamov a nastavení. Obal si nastaví časovač na
-   * prvé `kedy`; keď uplynie, upozornenie ukáže a zavolá `zaznelo`. Pri vypnutom module `pripomienky` je prázdny.
+   * prvé `kedy`; keď uplynie, upozornenie ukáže a zavolá `zaznelo`. Vypnutý modul (`pripomienky`, `dni`) v ňom nič nemá.
    */
   readonly plan: Sledovane<readonly Upozornenie[]>;
   /** Prepočíta plán k tejto chvíli. Volá sa pri návrate do popredia; z toho, čo medzitým prešlo, bude súhrn „Zmeškané“. */
@@ -610,12 +628,14 @@ export interface BudikTelefonu {
   readonly kedy: Cas;
   readonly nadpis: string;
   readonly text: string;
-  /** Čo otvorí ťuknutie; prázdne otvorí zoznam. */
-  readonly zaznam: Id | '';
+  /** Čo otvorí ťuknutie: Id pripomienky alebo termínu, `dni/<Id>` pri dôležitom dni; prázdne otvorí zoznam. */
+  readonly zaznam: string;
   readonly kluce: readonly string[];
   /** Neskoršie opakovania, ktoré telefón po odozve na toto zruší sám. */
   readonly rusi: readonly string[];
   readonly odlozit: boolean;
+  /** Bez zvuku a vibrovania (pamätný deň). */
+  readonly ticho?: true;
 }
 export interface PlanTelefonu {
   readonly budiky: readonly BudikTelefonu[];
@@ -723,10 +743,22 @@ export interface Osoba extends Zaznam {
   readonly vztah?: string;
   readonly narodeniny?: DenVRoku;
   readonly rok_narodenia?: number;
+  /** Kalendár, z ktorého sú `meniny`; chýba = meniny sa podľa kalendára nesledujú. */
   readonly krajina_menin?: 'SK' | 'CZ';
+  /**
+   * Deň menín z kalendára `krajina_menin`. Ukladá sa, nepočíta sa v každom zariadení zvlášť: kalendár má obrazovka, plán
+   * upozornení jadro, a všetky zariadenia musia prísť na to isté.
+   */
+  readonly meniny?: DenVRoku;
+  /** Vlastný deň menín; má prednosť pred `meniny`. */
   readonly meniny_rucne?: readonly DenVRoku[];
+  /** Koľko dní pred narodeninami upozorniť; prázdne = vôbec, chýba = `NastaveniaUctu.kroky_narodenin`. */
+  readonly kroky_dni?: readonly number[];
+  /** To isté pre meniny a `NastaveniaUctu.kroky_menin`. */
+  readonly kroky_menin?: readonly number[];
   readonly velkosti?: string;
   readonly poznamky?: string;
+  /** Človek už nežije: jeho deň sa pripomína ticho, meniny a darčeky nie. */
   readonly pamiatka?: boolean;
   readonly farba?: number;
 }
@@ -737,20 +769,26 @@ export interface Prilezitost extends Zaznam {
   readonly den: DenVRoku;
   readonly rok?: number;
   readonly nazov: string;
-  readonly kroky_dni: readonly number[];
+  /** Chýba = pri `pamiatka` len v ten deň, inak `NastaveniaUctu.kroky_narodenin`. */
+  readonly kroky_dni?: readonly number[];
   readonly ticho?: boolean;
 }
 
 export type StavDarceka = 'napad' | 'kupene' | 'zabalene' | 'odovzdane';
+export const STAVY_DARCEKA: readonly StavDarceka[] = ['napad', 'kupene', 'zabalene', 'odovzdane'];
 
 export interface Darcek extends Zaznam {
   readonly osoba: Id;
   readonly prilezitost?: Id;
+  /** Plán, do ktorého darček patrí; bez neho je k narodeninám alebo len tak. */
+  readonly plan?: Id;
   readonly nazov: string;
   readonly odkaz?: string;
+  /** Cena a mena sú v dátach jedna hodnota; mení sa vždy oboje. */
   readonly cena?: Suma;
   readonly mena?: Mena;
   readonly stav: StavDarceka;
+  /** Kedy ho človek dostal alebo dostane. */
   readonly rok?: number;
   readonly poznamka?: string;
 }
@@ -759,15 +797,72 @@ export interface PlanDarcekov extends Zaznam {
   readonly sezona: string;
   readonly rozpocet?: Suma;
   readonly mena?: Mena;
-  /** Id osoby → stav. */
+  /** Id osoby → stav. Zapisuje sa `bez`: ako je na tom človek naozaj, hovoria jeho darčeky (`prehladPlanu`). */
   readonly osoby: Readonly<Record<Id, StavDarceka | 'bez'>>;
 }
 
+export interface KolekciaPlanov extends Kolekcia<PlanDarcekov> {
+  /** Pridá a odoberie (`null`) ľudí; ostatných nechá tak. Cez `uprav` sa `osoby` meniť nedajú. */
+  zmenOsoby(id: Id, zmena: Readonly<Record<Id, StavDarceka | 'bez' | null>>): Promise<void>;
+}
+
+/** Len v súkromnom priestore; v rodine prístup skončí kódom `este_nie_je`. */
 export interface Ludia {
   readonly osoby: Kolekcia<Osoba>;
   readonly prilezitosti: Kolekcia<Prilezitost>;
   readonly darceky: Kolekcia<Darcek>;
-  readonly plany: Kolekcia<PlanDarcekov>;
+  readonly plany: KolekciaPlanov;
+}
+
+// Funkcie nad nimi vyváža `@poznamkovnik/jadro`: dniRoka, najblizsieDni, datumVRoku, menoOsoby, najdiMeniny,
+// podobnyDarcek, prehladPlanu, minulyPlan.
+
+export type DruhDna = 'narodeniny' | 'meniny' | 'vyrocie' | 'pamiatka' | 'vlastna';
+
+/** Deň, ktorý sa pripomína každý rok. Počíta sa z osôb a príležitostí, nikde sa neukladá. */
+export interface DenRoka {
+  /** `<Id osoby>:narodeniny`, `<Id osoby>:meniny` alebo Id príležitosti. */
+  readonly id: string;
+  readonly druh: DruhDna;
+  /** Meno človeka alebo názov príležitosti; dvaja rovnakého mena sa líšia priezviskom alebo vzťahom. */
+  readonly nazov: string;
+  readonly osoba?: Id;
+  readonly den: DenVRoku;
+  readonly rok?: number;
+  /** Koľko dní vopred upozorniť, od najväčšieho. */
+  readonly kroky: readonly number[];
+  /** Pamätný deň: bez zvuku, bez gratulácie a bez veku. */
+  readonly ticho: boolean;
+  /** Človek už má darček, ktorý čaká na odovzdanie; netreba pripomínať, aby sa vybral. */
+  readonly maDarcek: boolean;
+  readonly vytvorene: Cas;
+}
+
+/** Jeden konkrétny výskyt dňa. */
+export interface VyskytDna {
+  readonly den: DenRoka;
+  readonly datum: Datum;
+  /** O koľko dní od začiatku výberu. */
+  readonly o: number;
+  /** Koľko rokov to v ten deň bude; chýba bez roku a pri tichom dni. */
+  readonly rokov?: number;
+  readonly jubileum: boolean;
+}
+
+/** Mená podľa dňa, „Nadežda, Naďa“; kľúče, ktoré nie sú `MM-DD`, sa preskočia. */
+export type KalendarMenin = Readonly<Record<string, string>>;
+/** Meno z kalendára → jeho zdrobneniny, „Katka, Kaťa“. */
+export type Zdrobneniny = Readonly<Record<string, string>>;
+
+export interface PrehladPlanu {
+  readonly ludia: readonly { readonly osoba: Osoba; readonly darceky: readonly Darcek[]; /** Má už niečo kúpené? */ readonly ma: boolean }[];
+  /** Súčty podľa mien, v ktorých sa nakupovalo; `napady` ešte kúpené nie sú. */
+  readonly kupene: readonly { readonly suma: Suma; readonly mena: Mena }[];
+  readonly napady: readonly { readonly suma: Suma; readonly mena: Mena }[];
+  /** Koľko ostáva z rozpočtu, záporné pri prekročení; počíta sa len z cien v mene rozpočtu. */
+  readonly ostava?: Suma;
+  /** Kto bol v pláne minulého roka a v tomto nie je. */
+  readonly chybaju: readonly Osoba[];
 }
 
 // ───────────────────────── M9 Nápady ─────────────────────────
@@ -1027,8 +1122,8 @@ export interface InfoPriestoru {
 
 /**
  * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
- * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy` a `recepty` (bez hodnotenia a histórie varenia).
- * Prístup k ostatným modulom vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy`, `recepty` (bez hodnotenia a histórie varenia) a v súkromnom
+ * priestore `ludia`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
  */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;
@@ -1382,6 +1477,10 @@ export interface NastaveniaUctu {
   /** Deň v týždni (1 = pondelok … 7 = nedeľa) a čas týždenného prehľadu nápadov. */
   readonly tyzdenny_prehlad: { readonly den: number; readonly cas: CasDna };
   readonly skryt_text_upozorneni: boolean;
+  /** Koľko dní pred narodeninami a výročiami upozorniť, ak to človek nemá pri osobe inak. Predvolene 14, 1 a 0. */
+  readonly kroky_narodenin: readonly number[];
+  /** To isté pre meniny; predvolene len v ten deň. */
+  readonly kroky_menin: readonly number[];
   /** Id modulu → zapnutý. Chýbajúci modul je zapnutý. */
   readonly moduly: Readonly<Record<string, boolean>>;
   /** Id modulu → úvod videný. */

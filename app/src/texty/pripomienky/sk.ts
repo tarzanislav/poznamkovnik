@@ -172,9 +172,11 @@ export const sk = {
       telefon_obmedzene: 'Telefón nedovolí Poznámkovníku pracovať na pozadí. Zmeníš to v jeho nastaveniach.',
     },
     /** Pri „Komu“, keď vec patrí niekomu inému alebo všetkým. */
-    inemu: 'Kto má Poznámkovník zavretý, dozvie sa o tom, až keď ho otvorí.',
+    inemu: 'Kto má Poznámkovník zavretý, dozvie sa o tom, až keď ho otvorí. Keď to medzitým niekto vybaví, ostatným môže telefón zazvoniť aj tak.',
     nastaveniaTelefonu: 'Otvoriť nastavenia telefónu',
     ineZariadenie: 'Pripomienku zapísanú na inom zariadení telefón oznámi, až keď na ňom Poznámkovník otvoríš.',
+    /** Zavreté zariadenie sa o tom nemá ako dozvedieť (0009 B1 bod 5); platí v telefóne aj v prehliadači. */
+    vybaveneInde: 'Keď pripomienku medzitým vybaví niekto iný alebo ty na inom zariadení, upozornenie môže prísť aj tak. Po otvorení uvidíš, či je hotová.',
     /** Návod pre telefóny, ktoré budíky rušia. Len to, čo platí všade; mená položiek má každý výrobca iné. */
     navod: {
       nadpis: 'Keď upozornenia nechodia',
@@ -195,6 +197,18 @@ export const sk = {
     odlozit: 'Odložiť o hodinu',
     zmeskaneViac: 'Zmeškané pripomienky',
     zmeskaneSkryte: 'Otvor Poznámkovník a pozri si ich.',
+  },
+
+  /** Dôležité dni: v upozornení, v pruhu aj na obrazovke. Meno je vždy v nadpise, vo vete sa neskloňuje. */
+  den: {
+    druhy: { narodeniny: 'narodeniny', meniny: 'meniny', vyrocie: 'výročie', pamiatka: 'deň spomienky', vlastna: 'dôležitý deň' },
+    narodeniny: (kedy: string) => `${kedy} má narodeniny`,
+    meniny: (kedy: string) => `${kedy} má meniny`,
+    rokov: (n: number) => sPoctom(n, 'rok', 'roky', 'rokov'),
+    vyrocie: (n: number) => `${n}. výročie`,
+    /** Deň, ktorý práve bol; dozvie sa ho, kto aplikáciu dva dni neotvoril. */
+    bolo: (dni: number) => (dni === 1 ? 'včera' : `pred ${dni} dňami`),
+    vyberDarcek: 'Čas vybrať darček.',
   },
 
   ticho: {

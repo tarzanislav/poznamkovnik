@@ -3,24 +3,28 @@
 // Pripomienky a termíny v dokumentoch Loro (0001 §5, M7). Každý okruh priestoru má vlastný dokument s odvodeným Id;
 // navonok je to jedna kolekcia a kam záznam patrí, hovorí jeho `okruh`.
 
-import type { LoroDoc, LoroMap } from 'loro-crdt'
+import { type LoroDoc, LoroMap } from 'loro-crdt'
 import { Chyba } from '../chyby'
-import { bezPrazdnych, cislo, cisloAleboNic, nastavPole, objekt, text, textAleboNic } from '../dokumenty/polia'
+import { bezPrazdnych, cislo, cisloAleboNic, nastavPole, objekt, text, textAleboNic, vyprazdniMapu } from '../dokumenty/polia'
 import type { Dok } from '../dokumenty/spravca'
 import { noveId } from '../pomocky'
 import { denZDatumu, minutyZCasu, pasmoZariadenia } from '../pripomienky/cas'
 import {
   dopisPripomienku,
+  kamPosunulo,
   odlozenie,
   overPripomienku,
   overTermin,
+  platneDo,
   platnePridelenie,
+  platnyTermin,
   pridelenie,
   prijatie,
   stavPripomienky,
   vybaveniePripomienky,
   vybavenieTerminu,
   type Zapis,
+  zmenaDatumu,
   zobrazenie,
   zrusenieVybavenia,
 } from '../pripomienky/zaznamy'
@@ -44,6 +48,7 @@ import {
   type Vybavenie,
   type Zaznam,
   type Zmena,
+  type ZmenaDatumu,
 } from '../rozhranie'
 import { Hodnota } from '../sledovane'
 import { KolekciaLoro, type PopisKolekcie } from './kolekcia'
@@ -53,6 +58,9 @@ type Surovy = Readonly<Record<string, unknown>>
 type Cislo = 0 | 1
 
 const VYBAVENIA = 'vybavenia'
+/** Mapa výskytov, na ktoré opakovanú vec posunulo „Hotovo“. Dve súbežné tak ostanú obe a platí to neskoršie (`platnyTermin`). */
+const POSUNUTE = 'posunute_na'
+const ZMENA_DATUMU = 'zmena_datumu'
 const PRIDELENIE = ['komu', 'pridelil', 'pridelene', 'videne', 'prijate', 'hotovo_kto', 'hotovo_kedy'] as const
 
 const zPridelenia = (s: Surovy): Pridelenie =>
@@ -68,6 +76,20 @@ const zPridelenia = (s: Surovy): Pridelenie =>
     objekt(s['prijate']),
   )
 
+const zPosunutych = (s: Surovy): readonly string[] => Object.keys(objekt(s[POSUNUTE]))
+function zoZmenyDatumu(s: Surovy): ZmenaDatumu | undefined {
+  const { kto, kedy } = objekt(s[ZMENA_DATUMU])
+  return typeof kedy === 'number' ? bezPrazdnych({ kedy, kto: textAleboNic(kto) }) : undefined
+}
+/** Kto dátum určí sám, tomu platí; staré „Hotovo“ ho už neposunie. */
+const priUprave =
+  (pole: 'termin' | 'do') =>
+  (m: LoroMap, zmena: Surovy, ja: IdClena, teraz: Cas): void => {
+    zapisDo(m, zmenaDatumu(m.toJSON() as Surovy, zmena, ja, teraz) as Zapis)
+    const posunute = m.get(POSUNUTE)
+    if (zmena[pole] != null && posunute instanceof LoroMap) vyprazdniMapu(posunute)
+  }
+
 /** Nečitateľný termín (upravená aplikácia) nesmie zhodiť zoznam: ostane s dátumom, ktorý nikoho neupozorní. */
 function zTerminu(h: unknown): MiestnyTermin {
   const { datum, cas, pasmo } = objekt(h)
@@ -82,9 +104,9 @@ export const POPIS_PRIPOMIENOK: PopisKolekcie<Pripomienka> = {
   dokument: 'pripomienky',
   koren: 'pripomienky',
   polia: ['nazov', 'termin', 'cely_den', 'opakovanie', 'predstihy', 'stupnovanie', 'stav', 'odlozene_do', 'ciel'],
-  lenMetodou: PRIDELENIE,
+  lenMetodou: [...PRIDELENIE, POSUNUTE, ZMENA_DATUMU],
   zoSurovych: (s) => {
-    const termin = zTerminu(s['termin'])
+    const { termin, opakovanie } = platnyTermin(zTerminu(s['termin']), textAleboNic(s['opakovanie']), zPosunutych(s))
     const predstihy = Array.isArray(s['predstihy']) ? s['predstihy'].filter((x): x is number => cislo(x, -1) >= 0) : []
     const p = zPridelenia(s)
     const ciel = objekt(s['ciel'])
@@ -92,29 +114,31 @@ export const POPIS_PRIPOMIENOK: PopisKolekcie<Pripomienka> = {
       nazov: text(s['nazov']),
       termin,
       cely_den: termin.cas === undefined,
-      opakovanie: textAleboNic(s['opakovanie']),
+      opakovanie,
       predstihy,
       stupnovanie: s['stupnovanie'] === 'bezne' ? 'bezne' : 'vypnute',
       ...stavPripomienky({ termin, predstihy, hotovo_kedy: p.hotovo_kedy, odlozene_do: cisloAleboNic(s['odlozene_do']), stav: text(s['stav']) }),
       ciel: typeof ciel['druh'] === 'string' && typeof ciel['id'] === 'string' ? (ciel as unknown as Pripomienka['ciel']) : undefined,
+      zmena_datumu: zoZmenyDatumu(s),
       ...p,
     })
   },
   over: (z) => overPripomienku(z, false),
+  priUprave: priUprave('termin'),
 }
 
 export const POPIS_TERMINOV: PopisKolekcie<Termin> = {
   dokument: 'terminy',
   koren: 'terminy',
   polia: ['kategoria', 'nazov', 'do', 'miesto', 'vziat', 'preco', 'opakovat_po_mesiacoch', 'poznamka_id'],
-  lenMetodou: [...PRIDELENIE, VYBAVENIA],
+  lenMetodou: [...PRIDELENIE, VYBAVENIA, POSUNUTE, ZMENA_DATUMU],
   zoSurovych: (s) => {
     const kategoria = text(s['kategoria'])
     return bezPrazdnych({
       // Kategória z novšej verzie sa ukáže ako „iné“; v dátach ostáva, kým ju človek nezmení (0001 §7).
       kategoria: Object.hasOwn(PREDSTIH_TERMINU, kategoria) ? (kategoria as KategoriaTerminu) : 'ine',
       nazov: text(s['nazov']),
-      do: denZDatumu(s['do']) === undefined ? '1970-01-01' : (s['do'] as string),
+      do: platneDo(denZDatumu(s['do']) === undefined ? '1970-01-01' : (s['do'] as string), zPosunutych(s)),
       miesto: textAleboNic(s['miesto']),
       vziat: textAleboNic(s['vziat']),
       preco: textAleboNic(s['preco']),
@@ -125,10 +149,12 @@ export const POPIS_TERMINOV: PopisKolekcie<Termin> = {
         .filter((v) => typeof v['kedy'] === 'number')
         .map((v): Vybavenie => ({ kedy: v['kedy'] as number, kto: text(v['kto']) }))
         .sort((a, b) => a.kedy - b.kedy),
+      zmena_datumu: zoZmenyDatumu(s),
       ...zPridelenia(s),
     })
   },
   over: (z) => overTermin(z, false),
+  priUprave: priUprave('do'),
 }
 
 /** Texty živých záznamov dokumentu na hľadanie. */
@@ -263,7 +289,7 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
   }
 
   async uprav(id: Id, zmena: Zmena<T>): Promise<void> {
-    this.popis.over?.(zmena)
+    this.popis.over?.(zmena, false)
     await (await this.#najdi(id)).uprav(id, this.dopis(zmena as Zapis) as Zmena<T>)
   }
 
@@ -351,7 +377,32 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
     if (z !== undefined && zobrazenie(z, this.k.ja, this.k.teraz()) !== undefined) await c.zmenZaznam(id, 'videne', (m, teraz) => zapisDo(m, zobrazenie(teraz, this.k.ja, this.k.teraz()) ?? {}))
   }
   hotovo(id: Id): Promise<Vratitelne> {
-    return this.vratitelnyZapis(id, 'hotovo', (z) => this.vybavenie(z))
+    return this.vybav(id)
+  }
+  /** „Hotovo“ aj s tým, kam vec posunulo; `navyse` zapíše, čo k tomu patrí, a vráti, ako sa to zruší. */
+  protected vybav(id: Id, navyse?: { readonly zapis: (m: LoroMap) => void; readonly zrus: (m: LoroMap) => void }): Promise<Vratitelne> {
+    let kam: string | undefined
+    return this.vratitelnyZapis(
+      id,
+      'hotovo',
+      (z, m) => {
+        navyse?.zapis(m)
+        const v = this.vybavenie(z)
+        kam = kamPosunulo(v)
+        if (kam !== undefined) {
+          const posunute = m.ensureMergeableMap(POSUNUTE)
+          // Čo nie je ďalej než zapísaný termín, už nič nemení; mapa tak nerastie s každým dňom.
+          const doteraz = kamPosunulo(m.toJSON() as Surovy) ?? ''
+          for (const k of posunute.keys()) if (k <= doteraz) posunute.delete(k)
+          posunute.set(kam, true)
+        }
+        return v
+      },
+      (m) => {
+        navyse?.zrus(m)
+        if (kam !== undefined) m.ensureMergeableMap(POSUNUTE).delete(kam)
+      },
+    )
   }
   async zrusHotovo(id: Id): Promise<void> {
     await this.zapis(id, 'hotovo', () => zrusenieVybavenia)
@@ -391,15 +442,10 @@ export class TerminyJadra extends Ulohy<Termin> {
   /** Vybavenia sú mapa s náhodným kľúčom, takže dve súbežné „Vybavené“ ostanú obe (R4). */
   override hotovo(id: Id): Promise<Vratitelne> {
     const vybavenie = noveId(this.k.teraz())
-    return this.vratitelnyZapis(
-      id,
-      'hotovo',
-      (t, m) => {
-        m.ensureMergeableMap(VYBAVENIA).set(vybavenie, { kedy: this.k.teraz(), kto: this.k.ja })
-        return this.vybavenie(t)
-      },
-      (m) => m.ensureMergeableMap(VYBAVENIA).delete(vybavenie),
-    )
+    return this.vybav(id, {
+      zapis: (m) => void m.ensureMergeableMap(VYBAVENIA).set(vybavenie, { kedy: this.k.teraz(), kto: this.k.ja }),
+      zrus: (m) => m.ensureMergeableMap(VYBAVENIA).delete(vybavenie),
+    })
   }
   override async zrusHotovo(id: Id): Promise<void> {
     const t = await this.jeden(id).pripravene()

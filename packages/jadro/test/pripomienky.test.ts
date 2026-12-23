@@ -189,6 +189,102 @@ describe('dvaja naraz', () => {
     }
   })
 
+  test.each([['skoršie ťuknutie', 0], ['neskoršie ťuknutie', 1]] as const)('R32 dve „Hotovo“ na opakovanej veci cez hranicu výskytu: vybavená neskôr ostane vybavená (navrch má %s)', async (_, vyhra) => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    const spat = Date.now()
+    const p = (z: Zariadenie) => rodinny(z).pripomienky
+    const denne = (await pockaj(p(a).pridaj(nova('vyniesť smeti', { opakovanie: 'FREQ=DAILY' })))).id
+    const styrikrat = (await pockaj(p(a).pridaj(nova('kvapky', { opakovanie: 'FREQ=DAILY;COUNT=4' })))).id
+    const celodenna = (await pockaj(p(a).pridaj(nova('zaliať', { opakovanie: 'FREQ=DAILY', termin: { datum: '2026-12-23', pasmo: PASMO } })))).id
+    const najom = (await pockaj(rodinny(a).terminy.pridaj(termin('nájom', { kategoria: 'ine', do: '2026-12-23', opakovat_po_mesiacoch: 1 })))).id
+    await zosynchronizovane(a, b)
+    const kto = [a, b][vyhra]!
+    a.vypniSiet()
+    b.vypniSiet()
+    await pockaj((async () => {
+      for (const id of [denne, styrikrat, celodenna]) await predbehni(rodinny(kto), 'pripomienky', id)
+      await predbehni(rodinny(kto), 'terminy', najom)
+    })())
+    // Mama vybaví utorok ráno, otec bez internetu stredu ráno; vidí ešte utorok.
+    await posun(Date.UTC(2026, 11, 23, 7) - spat, HODINA)
+    for (const id of [denne, styrikrat, celodenna]) await pockaj(p(a).hotovo(id))
+    await pockaj(rodinny(a).terminy.hotovo(najom))
+    // Nájom sa rozchádza až o mesiac.
+    await posun(24 * HODINA, HODINA)
+    for (const id of [denne, styrikrat, celodenna]) await pockaj(p(b).hotovo(id))
+    await posun(31 * 24 * HODINA, 6 * HODINA)
+    for (const id of [denne, celodenna]) await pockaj(p(b).hotovo(id))
+    await pockaj(rodinny(b).terminy.hotovo(najom))
+    const uB = await Promise.all([denne, styrikrat, celodenna].map((id) => jedna(rodinny(b), id)))
+    await naraz(a, b, async () => {})
+    for (const z of [a, b]) {
+      const v = await Promise.all([denne, styrikrat, celodenna].map((id) => jedna(rodinny(z), id)))
+      expect(v.map((x) => [x.termin, x.opakovanie, x.stav])).toEqual(uB.map((x) => [x.termin, x.opakovanie, x.stav]))
+      expect((await jeden(rodinny(z), najom)).do).toBe('2027-02-23')
+      await pockaj(z.jadro.upozornenia.plan.pripravene())
+      await posun(100)
+      const zmeskane = z.jadro.upozornenia.plan.hodnota().filter((u) => u.druh === 'zmeskane').flatMap((u) => u.polozky.map((x) => x.zaznam.id))
+      for (const id of [denne, celodenna, najom]) expect(zmeskane).not.toContain(id)
+    }
+  })
+
+  test('R32 vrátené „Hotovo“, zmena dátumu na skorší a presun ďalej platia', async () => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    const p = rodinny(a).pripomienky
+    const { id } = await pockaj(p.pridaj(nova('smeti', { opakovanie: 'FREQ=DAILY' })))
+    const datum = async (z = a) => (await jedna(rodinny(z), id)).termin.datum
+    const datumy: string[] = []
+    for (let i = 0; i < 3; i++) {
+      await pockaj(p.hotovo(id))
+      datumy.push(await datum())
+    }
+    expect(datumy).toEqual(['2026-12-24', '2026-12-25', '2026-12-26'])
+    const v = await pockaj(p.hotovo(id))
+    expect(await datum()).toBe('2026-12-27')
+    await pockaj(v.vrat())
+    expect(await datum()).toBe('2026-12-26')
+    await pockaj(p.uprav(id, { termin: { datum: '2026-12-24', cas: '09:00', pasmo: PASMO } }))
+    expect(await datum()).toBe('2026-12-24')
+    await pockaj(p.hotovo(id))
+    await pockaj(p.presun(id, { priestor: rodinny(a).kontext.id, okruh: 'dospeli' }))
+    await zosynchronizovane(a, b)
+    expect([await datum(), await datum(b)]).toEqual(['2026-12-25', '2026-12-25'])
+    const { id: t } = await pockaj(rodinny(a).terminy.pridaj(termin('STK', { opakovat_po_mesiacoch: 24 })))
+    const w = await pockaj(rodinny(a).terminy.hotovo(t))
+    expect((await jeden(rodinny(a), t)).do).toBe('2028-12-22')
+    await pockaj(w.vrat())
+    expect((await jeden(rodinny(a), t)).do).toBe('2027-02-10')
+    await pockaj(rodinny(a).terminy.hotovo(t))
+    await pockaj(rodinny(a).terminy.uprav(t, { do: '2027-03-01' }))
+    expect((await jeden(rodinny(a), t)).do).toBe('2027-03-01')
+  })
+
+  test('R30 cudzia oprava názvu nezahodí upozornenie vopred, ktoré som ešte nevidel; vlastná zmena dátumu áno', async () => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    const DEN = 24 * HODINA
+    // Poistka o 65 dní: Strážca sa má ozvať o päť dní.
+    const { id } = await pockaj(rodinny(a).terminy.pridaj(termin('Poiska', { kategoria: 'poistka', do: '2027-02-25' })))
+    await zosynchronizovane(a, b)
+    await pockaj(b.jadro.zatvor())
+    await posun(10 * DEN, HODINA)
+    await pockaj(rodinny(a).terminy.uprav(id, { nazov: 'Poistka' }))
+    await zosynchronizovane(a)
+    await posun(DEN, HODINA)
+    await b.znova()
+    await zosynchronizovane(a, b)
+    const prve = async (z: Zariadenie): Promise<string | undefined> => {
+      await pockaj(z.jadro.upozornenia.plan.pripravene())
+      await posun(200)
+      return z.jadro.upozornenia.plan.hodnota().find((u) => u.polozky.some((x) => x.zaznam.id === id))?.druh
+    }
+    expect(await prve(b)).toBe('zmeskane')
+    // Kto dátum sám posunul, vie o ňom; druhému to povedať treba.
+    await pockaj(rodinny(b).terminy.uprav(id, { do: '2027-02-22' }))
+    await zosynchronizovane(a, b)
+    expect(await prve(b)).toBeUndefined()
+    expect(await prve(a)).toBe('zmeskane')
+  })
+
   test('R32 „Beriem“ ťuknú dvaja: všade ostane ten istý jeden, s celým pridelením od neho', async () => {
     const { a, b } = await rodina({ b: 'dospely' })
     const ids: string[] = []
@@ -357,7 +453,7 @@ describe('práva a priestory', () => {
     expect(await jeden(sukromny(b), stk)).toEqual({ ...vRodine, priestor: sukromny(b).kontext.id })
     // V pláne je už len to, čo je moje.
     await posun(1000)
-    expect((await pockaj(b.jadro.upozornenia.plan.pripravene())).every((u) => u.polozky.every((x) => x.zaznam.priestor === sukromny(b).kontext.id))).toBe(true)
+    expect((await pockaj(b.jadro.upozornenia.plan.pripravene())).every((u) => u.polozky.every((x) => x.co !== 'den' && x.zaznam.priestor === sukromny(b).kontext.id))).toBe(true)
   })
 
   test('P16 spojenie účtov: jeden dokument pripomienok so záznamami oboch, moje ostane moje', async () => {

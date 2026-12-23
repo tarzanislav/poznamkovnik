@@ -12,6 +12,7 @@ export const ru: TextyPrehladu = {
 
   panely: {
     dnes: 'Сегодня',
+    dni: 'Важные дни',
     pocasie: 'Погода',
     po_termine: 'Пропущено и просрочено',
     moje: 'Для меня',

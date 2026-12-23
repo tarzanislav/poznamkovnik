@@ -42,5 +42,5 @@ Potom otvorte `http://localhost:5173/?ukazka`. Ukážka nič neukladá. Kontrola
 
 - aplikácia a spoločné balíky: MPL-2.0 (`LICENSE`)
 - server (`server/`): AGPL-3.0 (`server/LICENSE`)
-- obsah a texty (`obsah/`): CC BY-SA 4.0 (`obsah/LICENSE`); kalendár menín (`obsah/meniny/`): MIT (`obsah/meniny/LICENSE`)
+- obsah a texty (`obsah/`): CC BY-SA 4.0 (`obsah/LICENSE`); kalendár menín (`obsah/meniny/sk.json`, `cz.json`): MIT (`obsah/meniny/LICENSE`), zdrobneniny vedľa neho sú vlastné
 - použité knižnice a písma: v aplikácii v časti „O aplikácii“, „Licencie“; pre Android aj `src-tauri/licencie-android.txt`

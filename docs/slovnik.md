@@ -34,6 +34,11 @@
 | panel (kus Prehľadu; v aplikácii sa volá svojím menom) | panel | panel | Bereich | блок |
 | Pre mňa (čo mi niekto pridelil) | Pro mě | For me | Für mich | Для меня |
 | meniny | jmeniny (v kalendári „Svátek“) | name day | Namenstag | именины |
+| Dôležité dni (časť aplikácie) | Důležité dny | Special days | Wichtige Tage | Важные дни |
+| výročie | výročí | anniversary | Jahrestag | годовщина |
+| deň spomienky | den vzpomínky | day of remembrance | Gedenktag | день памяти |
+| darček, nápad | dárek, nápad | present, idea | Geschenk, Idee | подарок, идея |
+| plán darčekov | plán dárků | present plan | Geschenkplan | план подарков |
 | voľno (deň pracovného pokoja) | volno | day off | frei | выходной |
 | štátny sviatok | státní svátek | national holiday | Staatsfeiertag | государственный праздник |
 | recept | recept | recipe | Rezept | рецепт |
@@ -81,7 +86,7 @@
 
 Texty sú skontrolované, ale v týchto miestach rozhodne až človek, pre ktorého je to rodný jazyk. Slovensky netreba nič.
 
-- **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode · „Deadlines“ pre veci s koncom platnosti (pas, poistka) · „I’ll do it“ ako tlačidlo · „Ingredients to the shopping list“ ako tlačidlo · „sorts itself out“ pri vloženom recepte
-- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“ · „heiter“ pri počasí · „kein freier Tag“ pri štátnom sviatku, keď sa pracuje · „die Wecker streichen“ (telefón šetrí batériu) · „Meiner“ pri vlastnom jedálničku · „Nachmittags“ pre olovrant
-- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“ · „Страстная пятница“, „Духов день“ a „Вознесение Девы Марии“ pri sviatkoch · „принудительно остановить“ (nastavenia telefónu) · „Продукты“ pre suroviny · „Меню“ pre jedálniček · „Продукты в покупки“
+- **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode · „Deadlines“ pre veci s koncom platnosti (pas, poistka) · „I’ll do it“ ako tlačidlo · „No longer with us“ a „Day of remembrance“ pri človeku, ktorý už nežije · „Ingredients to the shopping list“ ako tlačidlo · „sorts itself out“ pri vloženom recepte
+- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“ · „heiter“ pri počasí · „kein freier Tag“ pri štátnom sviatku, keď sa pracuje · „die Wecker streichen“ (telefón šetrí batériu) · „Nicht mehr unter uns“ a „Gedenktag“ · „überreicht“ pri darčeku · „Meiner“ pri vlastnom jedálničku · „Nachmittags“ pre olovrant
+- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“ · „Страстная пятница“, „Духов день“ a „Вознесение Девы Марии“ pri sviatkoch · „принудительно остановить“ (nastavenia telefónu) · „Уже нет с нами“ a „День памяти“ · vzťahy pri zápise jedným riadkom („сестра“, „коллега“…) · „Продукты“ pre suroviny · „Меню“ pre jedálniček · „Продукты в покупки“
 - **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav) · „Svátek: Vlasta“ pri meninách vedľa štátnych sviatkov · „Svačina dopoledne“ a „Svačina odpoledne“ · „PL“ a „ČL“ pri lyžiciach

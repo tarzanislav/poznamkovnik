@@ -217,6 +217,27 @@ describe('telefón a jadro', () => {
     expect((await vec(b, kostym.id))?.odlozene_do).toBe(dokedy)
   })
 
+  test('R47 (časť) plán, ktorý telefón nevie prečítať, dostane po návrate do aplikácie znova celý', async () => {
+    const { a, t } = await mobil()
+    await pridaj(a, 'Lieky', ZACIATOK + HODINA)
+    await pridaj(a, 'Kostým', ZACIATOK + 5 * HODINA)
+    await posun(HODINA, 1000)
+    t.tukni(t.zazvon(Date.now())[0]!, Date.now())
+    await pockaj(dorucovanie(a).ukazane([]))
+    await posun(500)
+    // Aplikácia beží ďalej na pozadí a jej plán sa nezmenil.
+    t.pokazeny = true
+    await expect(pockaj(dorucovanie(a).ukazane([]))).rejects.toThrow()
+    await posun(500)
+    expect([t.pokazeny, t.nazvy]).toEqual([false, ['Kostým']])
+    // Telefón odteraz čísluje udalosti znova od jednotky a jadro ich nesmie prehliadnuť.
+    await posun(4 * HODINA, 1000)
+    const [kostym] = t.zazvon(Date.now() + MINUTA)
+    t.tukni(kostym!, Date.now(), Date.now() + HODINA)
+    await pockaj(dorucovanie(a).ukazane([]))
+    expect(Object.fromEntries((await pockaj(sukromny(a).pripomienky.vsetky.pripravene())).map((p) => [p.nazov, p.stav]))).toEqual({ Lieky: 'aktivna', Kostým: 'odlozena' })
+  })
+
   test('R47 (časť) po odhlásení a po zmazaní všetkého v telefóne nič neostane', async () => {
     const { a, t } = await mobil()
     await pridaj(a, 'Lieky', ZACIATOK + HODINA)

@@ -4,7 +4,7 @@
 import type { Cas, CasDna, Datum, Opakovanie } from '@poznamkovnik/jadro'
 import type { Jazyk } from '../../texty/jazyky'
 import { datumZ } from './dni'
-import { prvyVyskyt, uzBolo } from './logika'
+import { ajNepriestupne, prvyVyskyt, uzBolo } from './logika'
 import { type Moznost, nazovBez, type Rozpoznane } from './rozpoznaj'
 
 export type Udaj = 'datum' | 'cas' | 'opakovanie'
@@ -35,5 +35,5 @@ export function zostavNavrh(text: string, r: Rozpoznane, jazyk: Jazyk, teraz: Ca
   if (opakovanie) datum = prvyVyskyt(opakovanie, datum, cas, teraz)
   // Len hodina: deň sa doplní a štítok ho ukáže skôr, než sa čokoľvek uloží.
   else if (!datum && cas) datum = najblizsiDen(cas, teraz)
-  return { nazov: nazovBez(text, pouzite, jazyk), datum, cas, opakovanie }
+  return { nazov: nazovBez(text, pouzite, jazyk), datum, cas, opakovanie: opakovanie && ajNepriestupne(opakovanie, datum) }
 }

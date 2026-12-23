@@ -83,6 +83,6 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 
 ## Veľkosť
 
-Prvá obrazovka sa nezmenila (strop 95 kB drží). Ostatné časti majú 484 kB, strop je zvýšený zo 450 na 500. Modul aj jeho texty sa načítajú, až keď ho niekto otvorí; texty jedného jazyka aj s Prehľadom.
+Prvá obrazovka sa nezmenila (strop 95 kB drží). Recepty pridali asi 45 kB; spolu s Dôležitými dňami majú ostatné časti 535 kB a strop je 550. Modul aj jeho texty sa načítajú, až keď ho niekto otvorí; texty jedného jazyka aj s Prehľadom.
 
 Strážia to časti `v` a `v2` v `skusky/skusky.py`, testy R54 až R57 (`docs/testy-jadra.md`), `app/test/recepty.test.ts` a náhodná séria `SERIA=recepty`.

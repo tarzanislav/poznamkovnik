@@ -5,7 +5,7 @@
 
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam, JedloVPlane, NovyRecept, Recept } from '../rozhranie'
+import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam, Osoba, Prilezitost, Darcek, PlanDarcekov, JedloVPlane, NovyRecept, Recept } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -35,6 +35,11 @@ interface PriestorZalohy {
   readonly terminy: readonly Termin[]
   readonly recepty: readonly Recept[]
   readonly jedalnicek: readonly JedloVPlane[]
+  /** Len môj priestor. */
+  readonly osoby?: readonly Osoba[]
+  readonly prilezitosti?: readonly Prilezitost[]
+  readonly darceky?: readonly Darcek[]
+  readonly plany?: readonly PlanDarcekov[]
 }
 
 export interface ZdrojZalohy {
@@ -115,6 +120,14 @@ export class ZalohaJadra implements Zaloha {
       terminy: await p.terminy.vsetky.pripravene(),
       recepty: await p.recepty.vlastne.pripravene(),
       jedalnicek: await p.recepty.vsetkyJedla(),
+      ...(p.mojiLudia === undefined
+        ? {}
+        : {
+            osoby: await p.mojiLudia.osoby.vsetky.pripravene(),
+            prilezitosti: await p.mojiLudia.prilezitosti.vsetky.pripravene(),
+            darceky: await p.mojiLudia.darceky.vsetky.pripravene(),
+            plany: await p.mojiLudia.plany.vsetky.pripravene(),
+          }),
     }
   }
 
@@ -151,8 +164,12 @@ export class ZalohaJadra implements Zaloha {
         [p['stitky'], ciel.poznamky.stitky],
         [p['kategorie'], ciel.zoznamy.kategorie],
         [p['obchody'], ciel.zoznamy.obchody],
+        [p['osoby'], ciel.ludia.osoby],
+        [p['prilezitosti'], ciel.ludia.prilezitosti],
+        [p['darceky'], ciel.ludia.darceky],
+        [p['plany'], ciel.ludia.plany],
       ] as const) {
-        for (const z of pole(zoznam)) await skus(text(z['nazov']), () => dovezZaznam(kolekcia as unknown as KolekciaLoro<Zaznam>, z))
+        for (const z of pole(zoznam)) await skus(text(z['nazov']) || text(z['meno']) || text(z['sezona']), () => dovezZaznam(kolekcia as unknown as KolekciaLoro<Zaznam>, z))
       }
       for (const n of pole(p['poznamky'])) await skus(text(n['nazov'], 'poznámka'), () => this.#dovezPoznamku(ciel, n, subory))
       for (const n of pole(p['zoznamy'])) await skus(text(n['nazov'], 'zoznam'), () => this.#dovezZoznam(ciel, n, text(p['predvolenyZoznam'])))

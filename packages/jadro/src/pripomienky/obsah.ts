@@ -6,6 +6,7 @@ import { type Bajty, DLZKA_TEXTU_UPOZORNENIA, type IdBudika, type IdHex, naHex, 
 import type { Cas, TextyUpozorneni, Upozornenie } from '../rozhranie'
 import { hmac } from '../sifrovanie/primitiva'
 import type { Odber } from '../ucet/dokument'
+import { jeTiche, kamVedie } from './plan'
 
 /** Kľúč výzvy „Otvor Poznámkovník“; v zázname o tom, čo zaznelo, nič neznamená. */
 export const VYZVA = 'vyzva'
@@ -26,7 +27,11 @@ export interface Budik {
  * zariadenia s rôznou verziou by si inak zoznam prepisovali dookola. Bez kľúča účtu z neho nikto nič nevyčíta.
  */
 export function budik(kluc: Uint8Array, zariadenie: IdHex, odber: Pick<Odber, 'adresa' | 'od' | 'jazyk'>, skryty: boolean, kedy: Cas, u: Upozornenie | undefined): Budik {
-  const veci = u?.polozky.map((p) => [p.co, p.zaznam.id, skryty ? '' : p.zaznam.nazov, p.vyskyt.datum, p.vyskyt.cas ?? ''])
+  const veci = u?.polozky.map((p) => [
+    p.co, p.zaznam.id, skryty ? '' : p.zaznam.nazov, p.vyskyt.datum, p.vyskyt.cas ?? '',
+    // Z týchto údajov sa skladá veta o narodeninách; po ich zmene treba nový balík.
+    ...(p.co === 'den' ? [p.zaznam.druh, p.zaznam.ticho, ...(skryty ? [] : [p.zaznam.rok ?? 0, p.zaznam.maDarcek])] : []),
+  ])
   const co = JSON.stringify([1, zariadenie, odber.adresa, odber.od, odber.jazyk, skryty, kedy, u?.kluc ?? VYZVA, u?.uroven ?? 1, veci ?? []])
   return { id: naHex(hmac(kluc, textNaBajty(co)).subarray(0, 8)), kedy, ...(u === undefined ? {} : { u }) }
 }
@@ -34,8 +39,9 @@ export function budik(kluc: Uint8Array, zariadenie: IdHex, odber: Pick<Odber, 'a
 /** Text balíka; dlhý názov sa skráti tak, aby sa balík zmestil do pevnej dĺžky. */
 export function obsahBalika(b: Budik, odber: Pick<Odber, 'povod' | 'jazyk' | 'pasmo'>, skryty: boolean, texty: Omit<TextyUpozorneni, 'telefon'>): Bajty {
   const { nadpis, text } = b.u === undefined ? texty.vyzva : texty.upozornenie(b.u, { pasmo: odber.pasmo, skryty })
-  const jedna = b.u?.polozky.length === 1 ? b.u.polozky[0]!.zaznam.id : undefined
-  const kam = b.u === undefined ? '' : `#/pripomienky${jedna === undefined ? '' : `/${jedna}`}`
+  const casti = kamVedie(b.u)
+  const kam = casti.length === 0 ? '' : `#/${casti.join('/')}`
+  const ticho = b.u !== undefined && jeTiche(b.u)
   const poskladaj = (n: number, t: number): Bajty =>
     textNaBajty(JSON.stringify({
       web_push: DEKLARATIVNY,
@@ -43,6 +49,7 @@ export function obsahBalika(b: Budik, odber: Pick<Odber, 'povod' | 'jazyk' | 'pa
       mutable: true,
       notification: {
         title: skrat(nadpis, n), body: skrat(text, t), lang: odber.jazyk, navigate: `${odber.povod}/${kam}`, tag: b.u?.kluc ?? VYZVA,
+        ...(ticho ? { silent: true } : {}),
         data: { kluc: b.u?.kluc ?? VYZVA, kedy: b.kedy, zmeskane: texty.zmeskane },
       },
     }))

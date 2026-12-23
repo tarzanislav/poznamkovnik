@@ -3,8 +3,11 @@
 // Jediné miesto, kde sa rozhoduje, kedy zariadenie na čo upozorní (0009 A). Čistá funkcia: nič neplánuje, nič si
 // nepamätá. Android, web aj otvorená aplikácia berú tento zoznam.
 
+import { dniVyskytov } from '../dni/dni'
 import {
   type Cas,
+  type DenRoka,
+  type IdClena,
   type KategoriaTerminu,
   type MiestnyTermin,
   type NastaveniaPlanu,
@@ -34,6 +37,8 @@ const STUPNE = [
 /** Strážca: od koľkých dní pred termínom denne a koľko dní po ňom ešte. */
 const DENNE_OD = 3
 export const PO_TERMINE = 7
+/** Dokedy sa dá ešte pripomenúť deň, ktorý už bol: po víkende bez telefónu alebo po dlhších tichých hodinách. */
+const PO_DNI = 2
 /** Po koľkých dňoch bez odozvy sa prvé upozornenie Strážcu zopakuje výraznejšie. */
 const ZNOVA_PO = 3
 
@@ -75,14 +80,32 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
     }
   }
 
+  /** Narodeniny nie sú úloha, ktorá mešká: platí vždy len posledný krok, a ten hovorí, ako je to teraz. */
+  const zaradDen = ({ do: do_, ...k }: KrokDna): void => {
+    if (zaznelo.has(k.kluc) || k.kedy > teraz + dopredu) return
+    let kedy = koniecOkna(ticho, k.kedy) ?? k.kedy
+    const meska = kedy < teraz - DOBEH
+    if (meska) {
+      if (nastavenia.lenBuduce === true) return
+      kedy = koniecOkna(ticho, teraz) ?? teraz
+    }
+    if (kedy >= do_) return
+    if (kedy === k.kedy || (meska && kedy === teraz)) return void plan.push({ kluc: k.kluc, kedy, druh: 'den', uroven: 1, polozky: [k.polozka], kluce: [k.kluc] })
+    let s = poTichu.get(kedy)
+    if (s === undefined) poTichu.set(kedy, (s = { polozky: new Map(), kluce: [], uroven: 1 }))
+    pridaj(s, k)
+  }
+
   const videne = new Set<string>()
   const moja = (z: Pripomienka | Termin): boolean => {
     if (!jePreMna(z, ja) || videne.has(z.id)) return false
     videne.add(z.id)
     return true
   }
-  for (const p of zaznamy.pripomienky) if (moja(p)) for (const k of krokyPripomienky(p, teraz, pasmo, zaznelo, dopredu)) zarad(k)
-  for (const t of zaznamy.terminy) if (moja(t)) for (const k of krokyTerminu(t, teraz, pasmo, zaznelo)) zarad(k)
+  for (const p of zaznamy.pripomienky) if (moja(p)) for (const k of krokyPripomienky(p, teraz, ja, pasmo, zaznelo, dopredu)) zarad(k)
+  for (const t of zaznamy.terminy) if (moja(t)) for (const k of krokyTerminu(t, teraz, ja, pasmo, zaznelo)) zarad(k)
+
+  for (const d of zaznamy.dni ?? []) for (const k of krokyDna(d, teraz, pasmo, dopredu)) zaradDen(k)
 
   if (zmeskane.kluce.length > 0) {
     const kedy = koniecOkna(ticho, teraz) ?? teraz
@@ -102,7 +125,9 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
     const t = terminZCasu(kedy, pasmo)
     plan.push({ kluc: sama ? s.kluce.at(-1)! : `ticho|${t.datum}T${t.cas}`, kedy, druh: sama ? polozky[0]!.co : 'po_tichu', uroven: s.uroven, polozky, kluce: s.kluce })
   }
-  return plan.sort((a, b) => a.kedy - b.kedy || (a.kluc < b.kluc ? -1 : 1))
+  // Ukazujú sa v tomto poradí a posledné ostane navrchu; narodeniny majú byť nad súhrnom zmeškaných.
+  const vaha = (u: Upozornenie): number => (u.druh === 'zmeskane' ? 0 : 1)
+  return plan.sort((a, b) => a.kedy - b.kedy || vaha(a) - vaha(b) || (a.kluc < b.kluc ? -1 : 1))
 }
 
 /** Pridelené mne, moje bez „Komu“ a spoločné bez „Komu“ (0009 A2). */
@@ -113,7 +138,7 @@ export function zrusiOdozva(u: Upozornenie): readonly string[] {
   return u.kluce.flatMap((k) => {
     const [id = '', vyskyt = '', krok = ''] = k.split('|')
     const p = u.polozky.find((x) => x.zaznam.id === id)
-    if (p === undefined) return []
+    if (p === undefined || p.co === 'den') return []
     if (!('termin' in p.zaznam)) return krok === String(predstihTerminu(p.zaznam.kategoria)) ? [kluc(id, vyskyt, 'znova')] : []
     const stupnuje = p.zaznam.stupnovanie === 'bezne' && Number(krok) <= Math.min(...p.zaznam.predstihy, ...(p.zaznam.predstihy.length === 0 ? [0] : []))
     return stupnuje ? STUPNE.map(([x]) => kluc(id, vyskyt, x)) : []
@@ -131,7 +156,7 @@ function pridaj(s: Skupina, k: Krok): void {
 export const prveUpozornenie = (p: Pick<Pripomienka, 'termin' | 'predstihy'>, pasmo?: string): Cas =>
   casTerminu(p.termin, pasmo) - Math.max(0, ...p.predstihy) * MINUTA
 
-function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: NastaveniaPlanu['zaznelo'], dopredu: number): Generator<Krok> {
+function* krokyPripomienky(p: Pripomienka, teraz: Cas, ja: IdClena, pasmo: string, zaznelo: NastaveniaPlanu['zaznelo'], dopredu: number): Generator<Krok> {
   if (p.stav === 'hotova' || p.stav === 'zrusena') return
   const predstihy = p.predstihy.length === 0 ? [0] : [...new Set(p.predstihy)].sort((a, b) => b - a)
   const kroky: (readonly [krok: number, uroven: Uroven])[] = predstihy.map((x) => [x, 1])
@@ -147,6 +172,8 @@ function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: N
     if (den < dnes - 1) dni[0] = den
     else dni.push(den)
   }
+  // Z opakovanej veci, ktorú mi niekto pridelil, sa hneď ozve len najbližší výskyt.
+  let pridelene = prideleneInym(p, ja)
   for (const den of dni) {
     const cas = casVDen(p.termin, den, pasmo)
     const vyskyt = terminVDen(p.termin, den)
@@ -154,9 +181,10 @@ function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: N
     const meno = menoVyskytu(vyskyt)
     // Odozva na skoršie upozornenie (deň vopred) nehovorí nič o tom, či si človek všimne to hlavné.
     const zareagoval = p.stupnovanie === 'bezne' && kroky.some(([x]) => x <= predstihy.at(-1)! && zaznelo.get(kluc(p.id, meno, x))?.odozva !== undefined)
-    for (const [krok, uroven] of kroky) {
-      const kedy = cas - krok * MINUTA
-      if (kedy < teraz - SPAT || kedy > teraz + dopredu || kedy < odKedy(p, cas, teraz) || (odlozene !== undefined && kedy <= odlozene) || (krok < 0 && zareagoval)) continue
+    const casy = poPrideleni(kroky.map(([krok, uroven]) => ({ krok, uroven, kedy: cas - krok * MINUTA })), cas, pridelene)
+    if (pridelene !== undefined && cas > pridelene) pridelene = undefined
+    for (const { krok, uroven, kedy } of casy) {
+      if (kedy < teraz - SPAT || kedy > teraz + dopredu || kedy < odKedy(p, cas, teraz, ja) || (odlozene !== undefined && kedy <= odlozene) || (krok < 0 && zareagoval)) continue
       yield { kluc: kluc(p.id, meno, krok), kedy, uroven, polozka: { co: 'pripomienka', zaznam: p, vyskyt } }
     }
   }
@@ -168,13 +196,28 @@ function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: N
 export const menoVyskytu = ({ datum, cas }: MiestnyTermin): string => (cas === undefined ? datum : `${datum}T${cas}`)
 
 /**
- * Čo malo zaznieť skôr, než záznam vznikol, nie je zmeškané. Predstih, ktorý prešiel pred poslednou úpravou veci, čo
- * ešte len bude, tiež nie: človek práve zmenil dátum a vie o ňom.
+ * Čo malo zaznieť skôr, než záznam vznikol, nie je zmeškané. Pri veci, čo ešte len bude, nie je zmeškaný ani predstih,
+ * ktorý prešiel skôr, než som jej sám zmenil dátum, alebo než ju „Hotovo“ posunulo. Zmena od iného človeka moje
+ * upozornenie nezahodí, neviem o nej.
  */
-const odKedy = (z: Pripomienka | Termin, cas: Cas, teraz: Cas): Cas => (cas > teraz ? Math.max(z.vytvorene, z.upravene) : z.vytvorene)
+function odKedy(z: Pripomienka | Termin, cas: Cas, teraz: Cas, ja: IdClena): Cas {
+  const zmena = z.zmena_datumu
+  return cas > teraz && zmena !== undefined && (zmena.kto === undefined || zmena.kto === ja) ? Math.max(z.vytvorene, zmena.kedy) : z.vytvorene
+}
+
+/** Kedy mi vec niekto iný pridelil. */
+const prideleneInym = (z: Pripomienka | Termin, ja: IdClena): Cas | undefined => (z.komu === ja && z.pridelil !== undefined && z.pridelil !== ja ? z.pridelene : undefined)
+
+/** Z upozornení, ktoré prešli skôr, než vec mala koho upozorniť, príde posledné hneď po pridelení. */
+function poPrideleni<K extends { readonly kedy: Cas }>(kroky: readonly K[], cas: Cas, pridelene: Cas | undefined): readonly K[] {
+  if (pridelene === undefined || cas <= pridelene) return kroky
+  const presli = kroky.filter((k) => k.kedy < pridelene)
+  if (presli.length === 0) return kroky
+  return [{ ...presli.reduce((a, b) => (b.kedy > a.kedy ? b : a)), kedy: pridelene }, ...kroky.filter((k) => k.kedy >= pridelene)]
+}
 
 /** Strážca termínov: prvý raz podľa kategórie, po troch dňoch bez odozvy znova, od troch dní pred termínom denne. */
-function* krokyTerminu(t: Termin, teraz: Cas, pasmo: string, zaznelo: NastaveniaPlanu['zaznelo']): Generator<Krok> {
+function* krokyTerminu(t: Termin, teraz: Cas, ja: IdClena, pasmo: string, zaznelo: NastaveniaPlanu['zaznelo']): Generator<Krok> {
   const posledny = denZDatumu(t.do)
   if (posledny === undefined || t.hotovo_kedy !== undefined) return
   const cas = zMiestneho(pasmo, posledny, RANO)
@@ -182,17 +225,56 @@ function* krokyTerminu(t: Termin, teraz: Cas, pasmo: string, zaznelo: Nastavenia
   const prvy = kluc(t.id, t.do, predstih)
   const kroky: (readonly [den: number, krok: string | number, uroven: Uroven])[] = [[posledny - predstih, predstih, 1]]
   const zaznel = zaznelo.get(prvy)
-  const prvyDen = zaznel === undefined ? posledny - predstih : naMiestny(pasmo, zaznel.kedy).den
+  const pridelene = prideleneInym(t, ja)
+  const prvyDen = zaznel !== undefined ? naMiestny(pasmo, zaznel.kedy).den : Math.max(posledny - predstih, pridelene === undefined ? -Infinity : naMiestny(pasmo, pridelene).den)
   // Termín založený až po prvom upozornení sa po prvý raz ozve tri dni vopred.
-  const bude = zaznel !== undefined || zMiestneho(pasmo, prvyDen, RANO) >= odKedy(t, cas, teraz)
+  const bude = zaznel !== undefined || Math.max(zMiestneho(pasmo, prvyDen, RANO), pridelene ?? 0) >= odKedy(t, cas, teraz, ja)
   if (bude && zaznel?.odozva === undefined && prvyDen + ZNOVA_PO < posledny - DENNE_OD) kroky.push([prvyDen + ZNOVA_PO, 'znova', 2])
   for (let d = DENNE_OD; d >= -PO_TERMINE; d--) kroky.push([posledny - d, d, d > 0 ? 2 : 3])
-  for (const [den, krok, uroven] of kroky) {
-    const kedy = zMiestneho(pasmo, den, RANO)
-    if (kedy < teraz - SPAT || kedy < odKedy(t, cas, teraz)) continue
+  for (const { krok, uroven, kedy } of poPrideleni(kroky.map(([den, krok, uroven]) => ({ krok, uroven, kedy: zMiestneho(pasmo, den, RANO) })), cas, pridelene)) {
+    if (kedy < teraz - SPAT || kedy < odKedy(t, cas, teraz, ja)) continue
     yield { kluc: kluc(t.id, t.do, krok), kedy, uroven, polozka: { co: 'termin', zaznam: t, vyskyt: { datum: datumZoDna(posledny), pasmo } } }
   }
 }
+
+interface KrokDna extends Krok {
+  /** Odkedy to už neplatí: hovorí to ďalší krok, alebo je po dni. */
+  readonly do: Cas
+}
+
+/** Dôležitý deň: ráno toľko dní vopred, koľko si človek zvolil. Pamätný deň sa dodatočne nepripomína. */
+function* krokyDna(d: DenRoka, teraz: Cas, pasmo: string, dopredu: number): Generator<KrokDna> {
+  if (d.kroky.length === 0) return
+  const dnes = naMiestny(pasmo, teraz).den
+  for (const den of dniVyskytov(d.den, dnes - PO_DNI, dnes + Math.ceil(dopredu / DEN) + d.kroky[0]!)) {
+    const vyskyt = { datum: datumZoDna(den), pasmo }
+    for (const [i, krok] of d.kroky.entries()) {
+      const kedy = zMiestneho(pasmo, den - krok, RANO)
+      const dalsi = d.kroky[i + 1]
+      // Kto si človeka práve zapísal, o jeho dni vie.
+      if (kedy < d.vytvorene || kedy < teraz - SPAT) continue
+      yield {
+        kluc: kluc(d.id, vyskyt.datum, krok),
+        kedy,
+        do: dalsi !== undefined ? zMiestneho(pasmo, den - dalsi, RANO) : zMiestneho(pasmo, den + 1 + (d.ticho ? 0 : PO_DNI), 0),
+        uroven: 1,
+        polozka: { co: 'den', zaznam: d, vyskyt },
+      }
+    }
+  }
+}
+
+/** Kam vedie ťuknutie na upozornenie, časti adresy v aplikácii. */
+export function kamVedie(u: Upozornenie | undefined): readonly string[] {
+  if (u === undefined) return []
+  if (u.polozky.every((p) => p.co === 'den')) return ['dni', ...(u.polozky.length === 1 ? [cielDna(u.polozky[0]!.zaznam as DenRoka)] : [])]
+  return ['pripomienky', ...(u.polozky.length === 1 ? [u.polozky[0]!.zaznam.id] : [])]
+}
+/** Deň človeka otvorí človeka, príležitosť bez neho sama seba. */
+const cielDna = (d: DenRoka): string => d.osoba ?? d.id
+
+/** Upozornenie len na pamätné dni je bez zvuku. */
+export const jeTiche = (u: Upozornenie): boolean => u.polozky.every((p) => p.co === 'den' && p.zaznam.ticho)
 
 /** Koľko dní pred termínom sa Strážca ozve prvý raz. Kategóriu z novšej verzie berie ako „iné“. */
 export const predstihTerminu = (kategoria: KategoriaTerminu): number => PREDSTIH_TERMINU[kategoria] ?? PREDSTIH_TERMINU.ine

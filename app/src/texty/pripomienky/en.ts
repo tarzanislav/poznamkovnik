@@ -166,9 +166,10 @@ export const en: TextyPripomienok = {
       telefon_odmietnute: 'Alerts from Poznámkovník are turned off on this phone. You can turn them on in the phone’s settings.',
       telefon_obmedzene: 'This phone doesn’t let Poznámkovník run in the background. You can change that in the phone’s settings.',
     },
-    inemu: 'Anyone who has Poznámkovník closed will find out when they open it.',
+    inemu: 'Anyone who has Poznámkovník closed will find out when they open it. If someone gets it done first, the others’ phones may still ring.',
     nastaveniaTelefonu: 'Open phone settings',
     ineZariadenie: 'The phone will only tell you about a reminder written on another device once you open Poznámkovník on it.',
+    vybaveneInde: 'If someone else gets a reminder done first, or you do on another device, the alert may still come. Open it to see whether it’s done.',
     navod: {
       nadpis: 'When alerts don’t arrive',
       uvod: 'Some phones save battery by cancelling the alarms of closed apps. Poznámkovník can’t change that by itself, but you can.',
@@ -187,6 +188,16 @@ export const en: TextyPripomienok = {
     odlozit: 'Remind me in an hour',
     zmeskaneViac: 'Missed reminders',
     zmeskaneSkryte: 'Open Poznámkovník to see them.',
+  },
+
+  den: {
+    druhy: { narodeniny: 'birthday', meniny: 'name day', vyrocie: 'anniversary', pamiatka: 'day of remembrance', vlastna: 'special day' },
+    narodeniny: (kedy) => `birthday ${kedy}`,
+    meniny: (kedy) => `name day ${kedy}`,
+    rokov: (n) => s(n, 'year old', 'years old'),
+    vyrocie: (n) => `${radova(n)} anniversary`,
+    bolo: (dni) => (dni === 1 ? 'yesterday' : `${dni} days ago`),
+    vyberDarcek: 'Time to choose a present.',
   },
 
   ticho: {

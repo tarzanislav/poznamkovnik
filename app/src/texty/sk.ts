@@ -46,6 +46,7 @@ export const sk = {
     pripomienky: 'Pripomienky',
     recepty: 'Recepty',
     rodina: 'Rodina',
+    dni: 'Dôležité dni',
     nastavenia: 'Nastavenia',
     /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */
     viac: 'Viac',
@@ -213,7 +214,7 @@ export const sk = {
     zositPriklad: 'Napríklad Dovolenka',
     predvolene: { 'zosit-domov': 'Domov' } as Record<string, string>,
     kos: 'Kôš',
-    kosText: 'Zmazané poznámky, nákupné zoznamy, pripomienky a termíny tu ostanú 30 dní.',
+    kosText: 'Čo zmažeš, tu ostane 30 dní.',
     kosPrazdny: 'Kôš je prázdny',
     zmazane: (dni: number) => `${tvar(dni, 'Ostáva', 'Ostávajú', 'Ostáva')} ${sPoctom(dni, 'deň', 'dni', 'dní')}`,
     obnovena: 'Poznámka je späť',

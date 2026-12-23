@@ -176,7 +176,7 @@ const zostavene = new Map<Jazyk, readonly Vzor[]>()
 // ─────────── rozpoznanie ───────────
 
 /** Text malými písmenami a bez diakritiky, každý znak na svojom mieste, aby úseky sedeli s tým, čo človek napísal. */
-function holyText(text: string): { readonly holy: string; readonly miesta: readonly number[] } {
+export function holyText(text: string): { readonly holy: string; readonly miesta: readonly number[] } {
   let holy = ''
   const miesta: number[] = []
   let i = 0

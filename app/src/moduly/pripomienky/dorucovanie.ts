@@ -34,12 +34,19 @@ function prejdi(modul: string, ...casti: readonly string[]): void {
   else chod(modul, ...casti)
 }
 
+/** Telefón vráti to, čo dostal v pláne: Id pripomienky alebo celú cestu, ktorá je dôležitý deň. */
+function otvorZaznam(kam: string): void {
+  if (!kam.includes('/') && kam !== 'dni') return prejdi('pripomienky', ...(kam ? [kam] : []))
+  const { modul, casti } = rozober(kam)
+  prejdi(modul, ...casti)
+}
+
 /** Vracia odpojenie. */
 export function pripojDorucovanie(jadro: Jadro): () => void {
   const { dorucovanie } = jadro.upozornenia
   const { webPush, telefon } = platforma
   dorucovanie.pripoj({ texty: slova, jazyk: () => vzhlad.teraz.jazyk, ...(webPush ? { push: webPush.push } : {}) })
-  if (telefon) return telefon.pocuvaj({ ukazane: () => void ohlasUkazane(jadro), otvor: (id) => prejdi('pripomienky', ...(id ? [id] : [])) })
+  if (telefon) return telefon.pocuvaj({ ukazane: () => void ohlasUkazane(jadro), otvor: (kam) => otvorZaznam(kam) })
   if (!webPush) return () => {}
   const zrus = [
     webPush.pocuvaj({

@@ -212,7 +212,7 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
@@ -353,6 +353,23 @@ class Zariadenie:
     def jedla(self) -> dict[str, list[str]]:
         """Deň v jedálničku → čo je naň napísané; prázdne dni vynechá."""
         return dict(self.s.evaluate("[...document.querySelectorAll('.dni > li')].map((d) => [d.querySelector('h3').textContent, [...d.querySelectorAll('.jedlo')].map((j) => [...j.children].map((x) => x.textContent.replaceAll('\u00a0', ' ')).join(' | '))]).filter(([, j]) => j.length > 0)"))
+
+    # ───────── Dôležité dni ─────────
+
+    def zapis_den(self, riadok: str) -> None:
+        """Človek alebo výročie jedným riadkom."""
+        pole = self.s.get_by_label("Nový človek alebo výročie").locator("visible=true")
+        pole.fill(riadok)
+        pole.press("Enter")
+
+    def cast(self, nazov: str):
+        """Karta na obrazovke podľa názvu."""
+        return self.s.get_by_role("region", name=nazov, exact=True)
+
+    def clovek(self, meno: str) -> None:
+        """Otvorí obrazovku človeka zo zoznamu ľudí."""
+        self.cast("Ľudia").get_by_role("button", name=re.compile(re.escape(meno))).click()
+        self.s.get_by_role("heading", level=1, name=meno).wait_for()
 
     # ───────── Upozornenia do zavretej aplikácie ─────────
 

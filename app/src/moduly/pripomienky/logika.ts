@@ -4,7 +4,7 @@
 
 import {
   type Cas, type CasDna, casTerminu, type Clen, dalsiVyskyt, type Datum, type KategoriaTerminu, type MiestnyTermin, oKolkoDni, opisOpakovania, type Opakovanie, pasmoZariadenia,
-  pravidloNaText, type Pripomienka, type Termin, terminZCasu,
+  pravidloNaText, pravidloZTextu, type Pripomienka, type Termin, terminZCasu,
 } from '@poznamkovnik/jadro'
 import { hodina } from '../../lib/cas'
 import { normalizuj } from '../../lib/text'
@@ -106,25 +106,52 @@ export const PREDSTIHY: readonly number[] = [0, 10, 60, 1440, 7 * 1440]
 
 // ─────────── voľby opakovania pre zvolený deň ───────────
 
-/** Čo sa pri danom dni ponúka; `''` = neopakovať. Iné pravidlo (z jedného riadka) sa pridá na koniec. */
-export function volbyOpakovania(datum: Datum, vlastne: Opakovanie | undefined): readonly Opakovanie[] {
+/**
+ * Narodeniny 29. februára má človek každý rok, v nepriestupnom 28.: „každý rok“ je vtedy posledný deň februára. Samotné
+ * FREQ=YEARLY by sa podľa RFC 5545 ozvalo raz za štyri roky.
+ */
+export function ajNepriestupne(opakovanie: Opakovanie, datum: Datum | undefined): Opakovanie {
+  const p = datum?.endsWith('-02-29') ? pravidloZTextu(opakovanie) : undefined
+  return p?.kazde === 'rok' && !p.mesiace && !p.dniMesiaca && !p.poradia ? pravidloNaText({ ...p, mesiace: [2], dniMesiaca: [-1] }) : opakovanie
+}
+const KAZDY_ROK = pravidloNaText({ kazde: 'rok', interval: 1 })
+const POSLEDNY_FEBRUAR = ajNepriestupne(KAZDY_ROK, '2028-02-29')
+
+/** Čo sa pri danom dni ponúka, podľa druhu. Mesačné podľa poradia nie sú pri každom dni. */
+function ponuka(datum: Datum): ReadonlyMap<string, Opakovanie> {
   const d = new Date(`${datum}T00:00:00Z`)
   const [denMesiaca, denTyzdna] = [d.getUTCDate(), ((d.getUTCDay() + 6) % 7) + 1]
   const poslednych = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate() - denMesiaca
   const kolky = Math.ceil(denMesiaca / 7)
-  const v = [
-    '',
-    pravidloNaText({ kazde: 'den', interval: 1 }),
-    pravidloNaText({ kazde: 'tyzden', interval: 1, dni: [1, 2, 3, 4, 5] }),
-    pravidloNaText({ kazde: 'tyzden', interval: 1, dni: [denTyzdna] }),
-    pravidloNaText({ kazde: 'tyzden', interval: 2, dni: [denTyzdna] }),
-    pravidloNaText({ kazde: 'mesiac', interval: 1, dniMesiaca: [denMesiaca] }),
-    ...(poslednych === 0 ? [pravidloNaText({ kazde: 'mesiac', interval: 1, dniMesiaca: [-1] })] : []),
-    ...(kolky <= 4 ? [pravidloNaText({ kazde: 'mesiac', interval: 1, poradia: [{ kolky, den: denTyzdna }] })] : []),
-    ...(poslednych < 7 ? [pravidloNaText({ kazde: 'mesiac', interval: 1, poradia: [{ kolky: -1, den: denTyzdna }] })] : []),
-    pravidloNaText({ kazde: 'rok', interval: 1 }),
-  ]
+  return new Map([
+    ['nie', ''],
+    ['den', pravidloNaText({ kazde: 'den', interval: 1 })],
+    ['pracovne', pravidloNaText({ kazde: 'tyzden', interval: 1, dni: [1, 2, 3, 4, 5] })],
+    ['tyzden', pravidloNaText({ kazde: 'tyzden', interval: 1, dni: [denTyzdna] })],
+    ['dva_tyzdne', pravidloNaText({ kazde: 'tyzden', interval: 2, dni: [denTyzdna] })],
+    ['mesiac', pravidloNaText({ kazde: 'mesiac', interval: 1, dniMesiaca: [denMesiaca] })],
+    ...(poslednych === 0 ? [['posledny_den', pravidloNaText({ kazde: 'mesiac', interval: 1, dniMesiaca: [-1] })] as const] : []),
+    ...(kolky <= 4 ? [['kolky', pravidloNaText({ kazde: 'mesiac', interval: 1, poradia: [{ kolky, den: denTyzdna }] })] as const] : []),
+    ...(poslednych < 7 ? [['posledny', pravidloNaText({ kazde: 'mesiac', interval: 1, poradia: [{ kolky: -1, den: denTyzdna }] })] as const] : []),
+    ['rok', ajNepriestupne(KAZDY_ROK, datum)],
+  ])
+}
+
+/** Čo sa pri danom dni ponúka; `''` = neopakovať. Iné pravidlo (z jedného riadka) sa pridá na koniec. */
+export function volbyOpakovania(datum: Datum, vlastne: Opakovanie | undefined): readonly Opakovanie[] {
+  // Vec z 29. 2. je teraz na 28. 2.; ďalšie „každý rok“ by v ponuke vyzeralo rovnako.
+  const v = [...ponuka(datum).values()].map((x) => (x === KAZDY_ROK && vlastne === POSLEDNY_FEBRUAR ? vlastne : x))
   return vlastne && !v.includes(vlastne) ? [...v, vlastne] : v
+}
+
+/**
+ * Pravidlo po zmene dňa: „každý pondelok“ sa posunie s ním, inak by deň a opakovanie hovorili každý niečo iné. Vlastné
+ * pravidlo ostáva.
+ */
+export function pravidloPreDen(opakovanie: Opakovanie, stary: Datum, novy: Datum): Opakovanie {
+  const druh = opakovanie === POSLEDNY_FEBRUAR ? 'rok' : [...ponuka(stary)].find(([, x]) => x === opakovanie)?.[0]
+  const nova = ponuka(novy)
+  return druh === undefined ? ajNepriestupne(opakovanie, novy) : (nova.get(druh) ?? nova.get('mesiac')!)
 }
 
 /**
