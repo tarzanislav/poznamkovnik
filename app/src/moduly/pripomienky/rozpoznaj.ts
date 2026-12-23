@@ -152,7 +152,7 @@ function zostav(j: Slova, jazyk: Jazyk): readonly Vzor[] {
     [casom + (sBodkou ? '{H}:{T}(?:~(?:hod(?:in)?\\.?|h|uhr|ч))?' : '(?=0){H}:{T}'), ([h, t]) => ({ cas: { h: h!, m: t!, presny: true } })],
     ...(sBodkou ? [
       // „14. – 16. 1.“ a „3. bis 5. März“: platí prvý deň a obdobie ostane v názve.
-      [`${datumom}(?<!\\d\\.\\s?){D}\\.?~(?:[-–—]|do|az|bis|до|по)~{D}\\.?~(?:{M}\\.|{m})(?:~{Y})?`, ([d, , m, slovom, y]) => ({ datum: [d!, m || slovom!, y!], nechaj: true })],
+      [`${datumom}(?<!\\d\\.\\s?){D}\\.?~(?:[-–—]|do|az|bis|до|по)~{D}(?:\\.~{M}\\.|\\.? {m})(?:~{Y})?`, ([d, , m, slovom, y]) => ({ datum: [d!, m || slovom!, y!], nechaj: true })],
       [`${datumom}{D}\\.~{M}\\.(?:~{Y})?${MIERA}`, denMesiac],
       [`${datumom}(?=\\d\\d){D}\\.(?=\\d\\d){M}${MIERA}(?!~(?:hod|uhr))`, denMesiac],
     ] satisfies Pravidlo[] : []),
