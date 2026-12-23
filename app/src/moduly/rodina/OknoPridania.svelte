@@ -4,9 +4,12 @@
   import type { Parovanie as TypParovania, UcelParovania } from '@poznamkovnik/jadro'
   import { jadro, kodChyby } from '../../lib/app.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
-  import { txt } from '../../lib/vzhlad.svelte'
+  import { oznam, oznamChybu } from '../../lib/toasty.svelte'
+  import { txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
+  import { cestaStranky } from '../../texty/jazyky'
   import Parovanie from './Parovanie.svelte'
   import Skener from './Skener.svelte'
 
@@ -65,6 +68,14 @@
     caka = undefined
     sposob = na
   }
+  /** Nový člen aplikáciu ešte nemá: pošle sa mu odkaz na stránku, kde ju nájde pre každý telefón. */
+  async function posliOdkaz() {
+    const text = `${txt().rodina.odkazText}\n${__STRANKA__}${cestaStranky(vzhlad.teraz.jazyk)}`
+    const v = await platforma.zdielaj({ nazov: txt().aplikacia, text })
+    if (v !== 'nejde') return
+    if ((await platforma.skopiruj(text)) === 'hotovo') oznam(txt().rodina.odkazSkopirovany)
+    else oznamChybu()
+  }
   const stav = sleduj(() => parovanie?.stav)
   // Keď sa druhá strana ozve, iný spôsob už neponúkame.
   const naZaciatku = $derived(!parovanie || (parovanie.qr !== undefined && stav.hodnota?.krok === 'caka_na_druhu_stranu'))
@@ -85,6 +96,9 @@
     <Skener nacitane={nasnimane} />
   {:else}
     <p class="tlmene">{txt().spolocne.nacitavaSa}…</p>
+  {/if}
+  {#if naZaciatku && ucel === 'clen' && !spolocne}
+    <p class="nema"><span>{txt().rodina.nemaAplikaciu}</span><button class="tl" onclick={posliOdkaz}><Ikona meno="zdielat" velkost={20} />{txt().rodina.poslatOdkaz}</button></p>
   {/if}
   {#if naZaciatku}
     <button class="tl tiche siroke" onclick={() => prepni(sposob === 'ukaz' ? 'snimaj' : 'ukaz')}>
@@ -108,6 +122,16 @@
     background: var(--papier-2);
     font-size: var(--p-2);
     line-height: 1.45;
+  }
+  .nema {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px var(--m-3);
+    margin-top: var(--m-4);
+    padding-top: var(--m-3);
+    border-top: 1px solid var(--linka);
   }
   .siroke {
     margin-top: var(--m-3);

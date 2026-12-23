@@ -5,7 +5,7 @@
   import { tick, untrack } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
-  import { jadro, najdiClena, skus } from '../../lib/app.svelte'
+  import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
@@ -24,7 +24,7 @@
   import OknoVeci from './OknoVeci.svelte'
   import OknoZoznamu from './OknoZoznamu.svelte'
   import Pridavanie from './Pridavanie.svelte'
-  import { predvolenyZoznam, pridajNaZoznam } from './pridanie'
+  import { naucSaKupene, predvolenyZoznam, pridajNaZoznam } from './pridanie'
   import type { Oddelenie } from './slovnik'
   import Vec from './Vec.svelte'
 
@@ -82,8 +82,10 @@
   })
   const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
   const ostava = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky.filter((p) => !p.odskrtnute).length)
+  /** Len čo je odškrtnuté mnou: v dvoch častiach obchodu by som inak „vrátil“ vec, ktorú práve vzal niekto iný. */
   const naposledy = $derived.by(() => {
-    const kupene = (polozky.hodnota ?? []).filter((p) => p.odskrtnute)
+    const ja = priestor && jadro().ja(priestor.info.hodnota().id)
+    const kupene = (polozky.hodnota ?? []).filter((p) => p.odskrtnute && p.odskrtol === ja)
     return kupene.reduce<Polozka | undefined>((n, p) => ((p.odskrtnute_kedy ?? 0) > (n?.odskrtnute_kedy ?? 0) ? p : n), undefined)
   })
 
@@ -108,6 +110,7 @@
     const nove = !p.odskrtnute
     const ids = zastupuje(p.id)
     for (const id of ids) {
+      videne?.add(id)
       clearTimeout(drzane.get(id))
       if (nove) drzane.set(id, setTimeout(() => presun(id), 650))
       else drzane.delete(id)
@@ -132,10 +135,11 @@
   }
 
   async function zmazZoznam() {
-    const v = await skus(() => priestor!.zoznamy.hlavicky.zmaz(vybrany!.id))
+    const { id } = vybrany!
+    const v = await skus(() => priestor!.zoznamy.hlavicky.zmaz(id))
     if (!v) return
     vymen('nakupy')
-    oznamSoSpat(txt().nakupy.zoznamZmazany, v)
+    oznamSoSpat(txt().nakupy.zoznamZmazany, v, 'zmazane', id)
   }
 
   async function posli() {
@@ -156,6 +160,26 @@
   $effect(() => {
     if (!vObchode || !priestor || !idZoznamu) return
     return priestor.zoznamy.vObchode(idZoznamu)
+  })
+
+  // Kto chodí po obchode, má sa dozvedieť, že mu doma niekto ešte niečo pripísal; oddelenie už môže mať za sebou.
+  let videne: Set<string> | undefined
+  $effect(() => {
+    if (!vObchode || !polozky.nacitane) return void (videne = undefined)
+    const cakaju = (polozky.hodnota ?? []).filter((p) => !p.odskrtnute)
+    const nove = videne ? cakaju.filter((p) => !videne!.has(p.id)) : []
+    videne = new Set([...(videne ?? []), ...cakaju.map((p) => p.id)])
+    if (nove.length === 0) return
+    untrack(() => oznam(nove.length === 1 ? txt().nakupy.pribudlo(nove[0]!.nazov) : txt().nakupy.pribudloViac(nove.length), { ms: 10_000 }))
+    navigator.vibrate?.([30, 60, 30])
+  })
+
+  // Krátky odklad: odškrtáva sa po viac vecí za sebou.
+  $effect(() => {
+    const [zoznam, veci] = [idZoznamu, polozky.hodnota]
+    if (!zoznam || !veci?.length) return
+    const casovac = setTimeout(() => void naucSaKupene(zoznam, veci).catch(() => {}), 1500)
+    return () => clearTimeout(casovac)
   })
 
   const nastavTriedenie = (triedenie: Triedenie) => void skus(() => priestor!.zoznamy.hlavicky.uprav(vybrany!.id, { triedenie }))
@@ -284,7 +308,9 @@
             {#if !vidno.kupeneCele}<div class="este" use:riadky.koniec></div>{/if}
           {/if}
         {:else if polozky.nacitane}
-          <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText} />
+          <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText}>
+            {#if rodina.nacitane && !rodina.hodnota && !jeSpolocne()}<button class="tl tiche" onclick={() => chod('rodina')}><Ikona meno="rodina" velkost={22} />{txt().nakupy.sRodinou}</button>{/if}
+          </Prazdne>
         {/if}
       </div>
       <div class="pridavanie uzke"><Pridavanie polozky={polozky.hodnota ?? []} {pridaj} /></div>

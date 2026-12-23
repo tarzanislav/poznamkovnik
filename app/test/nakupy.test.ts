@@ -2,7 +2,7 @@
 import type { Polozka } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
 import udaje from '../../obsah/nakup/slovnik.json'
-import { citajMnozstvo, navrhy, planPridania, poradieOddeleni, rozober, rozoberPolozku, spojDvojnikov, textMnozstva, zapamatajCaste, zorad } from '../src/moduly/nakupy/logika'
+import { citajMnozstvo, navrhy, novoKupene, planPridania, poradieOddeleni, rozober, rozoberPolozku, spojDvojnikov, textMnozstva, zapamatajCaste, zorad } from '../src/moduly/nakupy/logika'
 import { oddeleniePodlaNazvu, ODDELENIA } from '../src/moduly/nakupy/slovnik'
 import { popisCerstvosti } from '../src/lib/sync'
 import { de } from '../src/texty/de'
@@ -161,6 +161,14 @@ describe('návrhy', () => {
     const v = navrhy('chlieb, mu', caste, [polozka('Múka')], 'sk')
     expect(v[0]).toBe('Müsli s orechmi')
     expect(v).not.toContain('Múka')
+  })
+  it('učia sa z toho, čo kúpil ktokoľvek z rodiny, každý nákup raz', () => {
+    const vec = (id: string, kedy?: number) => polozka(id, { odskrtnute: kedy !== undefined, odskrtnute_kedy: kedy })
+    const prvy = novoKupene({ iny: { Soľ: 1 } }, 'z', [vec('Kvasnice', 5), vec('Mlieko')])
+    expect(prvy).toEqual({ nazvy: ['Kvasnice'], naucene: { iny: { Soľ: 1 }, z: { Kvasnice: 5 } } })
+    expect(novoKupene(prvy.naucene, 'z', [vec('Kvasnice', 5), vec('Mlieko')]).nazvy).toEqual([])
+    expect(novoKupene(prvy.naucene, 'z', [vec('Kvasnice', 9)]).nazvy).toEqual(['Kvasnice'])
+    expect(novoKupene(prvy.naucene, 'z', [vec('Mlieko', 7)]).naucene).toEqual({ iny: { Soľ: 1 }, z: { Mlieko: 7 } })
   })
   it('pamäť nerastie donekonečna', () => {
     const vela = zapamatajCaste({}, Array.from({ length: 400 }, (_, i) => `vec ${i}`), 1)

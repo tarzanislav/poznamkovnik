@@ -5,11 +5,11 @@
   import { untrack } from 'svelte'
   import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
-  import { vymen } from '../../lib/cesta.svelte'
+  import { cesta, vymen } from '../../lib/cesta.svelte'
   import { pocas, strazCinnost } from '../../lib/pokoj'
   import { strazRozpisane } from '../../lib/rozpisane'
   import { sleduj } from '../../lib/sleduj.svelte'
-  import { oznam, oznamChybu } from '../../lib/toasty.svelte'
+  import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import { rastie } from '../../lib/rastie'
@@ -22,6 +22,7 @@
   import Fotka from './Fotka.svelte'
   import { pripravFotku } from './fotky'
   import { nahlad, nazovZosita } from './logika'
+  import OknoKomu from './OknoKomu.svelte'
   import OknoStitkov from './OknoStitkov.svelte'
 
   let {
@@ -64,6 +65,7 @@
   let nastroje = $state.raw<StavNastrojov>()
   let editor = $state<{ pouzi: (n: Nastroj) => void; zaostri: () => void }>()
   let oknoStitkov = $state(false)
+  let oknoKomu = $state(false)
   let fotkaNaZmazanie = $state<string>()
   let vyberFotky: HTMLInputElement
 
@@ -152,13 +154,18 @@
   /** Komu poznámku ukázať. Zmena je kópia do iného priestoru alebo okruhu, preto má poznámka potom nové Id. */
   async function presun(komu: 'ja' | Okruh) {
     const ciel = komu === 'ja' ? jadro().sukromny : rodina.hodnota
-    if (!ciel || !kde) return
+    if (!ciel || !kde || !poznamka) return
+    const predtym = { priestor: poznamka.priestor, ...(jeRodinna ? { okruh: poznamka.okruh } : {}) }
     await skus(ulozNazov)
     const noveId = await skus(() => kde!.presun(id, { priestor: ciel.info.hodnota().id, ...(komu === 'ja' ? {} : { okruh: komu }) }))
     if (!noveId) return
     vymen('poznamky', noveId)
     const t = txt().editor
-    oznam(komu === 'ja' ? t.zRodinyHotovo : komu === 'dospeli' ? t.doDospelychHotovo : t.doRodinyHotovo)
+    const vrat = async () => {
+      const spat = await ciel.poznamky.presun(noveId, predtym)
+      if (cesta.teraz.casti[0] === noveId) vymen('poznamky', spat)
+    }
+    oznamSoSpat(komu === 'ja' ? t.zRodinyHotovo : komu === 'dospeli' ? t.doDospelychHotovo : t.doRodinyHotovo, { vrat }, 'pridane')
   }
   async function pridajFotku(e: Event) {
     const pole = e.currentTarget as HTMLInputElement
@@ -194,6 +201,8 @@
     return v
   })
 
+  /** Komu sa poznámka ukazuje; bez rodiny sa o tom nehovorí. */
+  const komu = $derived<'ja' | Okruh>(jeRodinna && poznamka ? poznamka.okruh : 'ja')
   const zositPoznamky = $derived(zosity.find((z) => z.id === poznamka?.zosit))
   const stitkyPoznamky = $derived(stitky.filter((s) => poznamka?.stitky.includes(s.id)))
   /** Štítky sa zakladajú v tom istom priestore ako poznámka. */
@@ -266,7 +275,11 @@
             }
           }}></textarea>
         <p class="upravene male">
-          {#if jeRodinna}<Ikona meno="rodina" velkost={17} />{poznamka.okruh === 'dospeli' ? txt().poznamky.lenDospeli : txt().poznamky.rodinne}.{/if}
+          {#if rodina.hodnota && jadro().sukromny}
+            <button class="komu" onclick={() => (oknoKomu = true)}
+              ><Ikona meno={komu === 'ja' ? 'clovek' : 'rodina'} velkost={18} />{komu === 'ja' ? txt().nakupy.lenJa : komu === 'dospeli' ? txt().poznamky.lenDospeli : txt().poznamky.rodinne}<Ikona meno="nadol" velkost={16} /></button
+            >
+          {:else if jeRodinna}<Ikona meno="rodina" velkost={17} />{txt().poznamky.rodinne}.{/if}
           {txt().editor.upravene(kedy(poznamka.upravene, Date.now(), txt()))}
         </p>
 
@@ -320,6 +333,9 @@
 
 {#if oknoStitkov && poznamka && kde}
   <OknoStitkov {poznamka} {kde} {zosity} stitky={stitkyPriestoru} zavri={() => (oknoStitkov = false)} />
+{/if}
+{#if oknoKomu}
+  <OknoKomu teraz={komu} dospeli={infoRodiny.hodnota?.okruhy.includes('dospeli') ?? false} zavri={() => (oknoKomu = false)} zmen={(k) => void presun(k)} />
 {/if}
 {#if fotkaNaZmazanie}
   {@const f = fotkaNaZmazanie}
@@ -414,11 +430,29 @@
   }
   .upravene {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 5px;
     margin-bottom: var(--m-3);
     padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-2));
     color: var(--text-3);
+  }
+  .komu {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: var(--dotyk);
+    margin: -8px 4px -8px -10px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--r-ovladac);
+    background: none;
+    color: var(--pero);
+    font: inherit;
+    font-weight: 590;
+  }
+  .komu:hover {
+    background: var(--papier-2);
   }
   .fotky {
     display: flex;

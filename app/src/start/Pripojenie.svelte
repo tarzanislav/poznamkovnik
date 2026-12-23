@@ -17,6 +17,7 @@
   let {
     zaciatok,
     len,
+    rovnoClen = false,
     bezKodu = false,
     meno: povodneMeno = '',
     hotovo,
@@ -25,17 +26,19 @@
     zaciatok: () => Zaciatok
     /** Ak je jasné, čie zariadenie to je, obrazovka sa na to nepýta. */
     len?: 'moje' | 'clen'
+    /** Prvé spustenie: človeka pozvali do rodiny a ťukol na to hneď na úvode. */
+    rovnoClen?: boolean
     bezKodu?: boolean
     meno?: string
     /** Jadro príde len pri prvom spustení; inak sa aplikácia otvorí znova po udalosti `ucet_zmeneny`. */
-    hotovo: (jadro: Jadro | undefined) => void
+    hotovo: (jadro: Jadro | undefined, kto: 'moje' | 'clen' | 'spolocne') => void
   } = $props()
 
   type Krok = 'cie' | 'meno' | 'sposob' | 'ukaz' | 'snimaj' | 'kod'
   // svelte-ignore state_referenced_locally
-  let krok = $state<Krok>(len === 'clen' ? 'meno' : len === 'moje' ? 'sposob' : 'cie')
+  let krok = $state<Krok>(len === 'clen' || rovnoClen ? 'meno' : len === 'moje' ? 'sposob' : 'cie')
   // svelte-ignore state_referenced_locally
-  let kto = $state<'moje' | 'clen' | 'spolocne'>(len ?? 'moje')
+  let kto = $state<'moje' | 'clen' | 'spolocne'>(len ?? (rovnoClen ? 'clen' : 'moje'))
   // svelte-ignore state_referenced_locally
   let meno = $state(povodneMeno)
   let rola = $state<'dospely' | 'dieta'>('dospely')
@@ -76,13 +79,23 @@
     bezi = true
     chyba = ''
     try {
-      hotovo(await zaciatok().obnovZKodu(kod))
+      hotovo(await zaciatok().obnovZKodu(kod), 'moje')
     } catch (x) {
       const k = kodChyby(x)
       chyba = k === 'neplatne' ? txt().pripojenie.obnovaZle : k === 'offline' ? txt().pripojenie.netrebaSiet : txt().spolocne.nepodariloSa
     } finally {
       bezi = false
     }
+  }
+
+  const ZNAKOV = 32
+  const napisane = $derived(kod.replace(/[\s-]/g, '').length)
+  /** Kód sa pri písaní delí po štyroch ako na papieri, aby sa dalo sledovať, kde človek je. Do textu pred kurzorom sa nezasahuje. */
+  function pisanyKod(e: Event) {
+    const pole = e.currentTarget as HTMLTextAreaElement
+    const maze = (e as InputEvent).inputType?.startsWith('delete')
+    if (maze || pole.selectionStart !== pole.value.length) return
+    kod = (kod.replace(/[\s-]/g, '').match(/.{1,4}/g) ?? []).join('-')
   }
 
   const moznosti = $derived<readonly { ikona: MenoIkony; nazov: string; popis: string; akcia: () => void }[]>([
@@ -129,13 +142,14 @@
     <h2 use:nadpisKroku>{txt().pripojenie.obnovaNadpis}</h2>
     <p>{txt().pripojenie.obnovaText}</p>
     <form onsubmit={obnov}>
-      <textarea class="pole kod" rows="3" bind:value={kod} aria-label={txt().pripojenie.obnovaPole} aria-invalid={!!chyba} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"></textarea>
+      <textarea class="pole kod" rows="3" bind:value={kod} aria-label={txt().pripojenie.obnovaPole} aria-invalid={!!chyba} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput={pisanyKod}></textarea>
+      {#if napisane > 0 && napisane !== ZNAKOV}<p class="male tlmene cisla">{txt().pripojenie.obnovaPocet(napisane)}</p>{/if}
       {#if chyba}<p class="zle" role="alert">{chyba}</p>{/if}
-      <button class="tl hlavne siroke" disabled={bezi || kod.replace(/[\s-]/g, '').length < 32}>{bezi ? txt().pripojenie.obnovaBeziac : txt().pripojenie.obnovaHotovo}</button>
+      <button class="tl hlavne siroke" disabled={bezi || napisane < ZNAKOV}>{bezi ? txt().pripojenie.obnovaBeziac : txt().pripojenie.obnovaHotovo}</button>
     </form>
   {:else if parovanie}
     {#key parovanie}
-      <Parovanie {parovanie} {ucel} kMomuUctu nadpis={len ? 'h3' : 'h2'} navod={kto === 'moje' ? txt().pripojenie.ukazZariadenie : kto === 'spolocne' ? txt().pripojenie.ukazSpolocne : txt().pripojenie.ukazClena} znova={() => (krok === 'ukaz' ? zacni('ukaz') : ((parovanie = undefined), (krok = 'snimaj')))} koniec={() => hotovo(vysledok)} />
+      <Parovanie {parovanie} {ucel} kMomuUctu nadpis={len ? 'h3' : 'h2'} navod={kto === 'moje' ? txt().pripojenie.ukazZariadenie : kto === 'spolocne' ? txt().pripojenie.ukazSpolocne : txt().pripojenie.ukazClena} znova={() => (krok === 'ukaz' ? zacni('ukaz') : ((parovanie = undefined), (krok = 'snimaj')))} koniec={() => hotovo(vysledok, kto)} />
     {/key}
   {:else if krok === 'snimaj'}
     <Skener nacitane={(text) => zacni('snimaj', text)} />

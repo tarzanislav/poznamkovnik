@@ -1,11 +1,32 @@
 // SPDX-License-Identifier: MPL-2.0
 // Zápis na zoznam cez jadro. Používa ho obrazovka nákupov aj rýchly zápis.
 
-import type { NovaPolozka, Priestor, Vratitelne } from '@poznamkovnik/jadro'
+import type { NovaPolozka, Polozka, Priestor, Vratitelne } from '@poznamkovnik/jadro'
 import { jadro } from '../../lib/app.svelte'
-import { planPridania, zapamatajCaste, type CasteVeci } from './logika'
+import { novoKupene, planPridania, zapamatajCaste, type CasteVeci, type Naucene } from './logika'
 
 export const KLUC_CASTYCH = 'm5.caste'
+const KLUC_NAUCENYCH = 'm5.naucene'
+
+/** Zápisy do pamäte častých vecí idú po jednom; dva naraz by sa navzájom prepísali. */
+let pamatam: Promise<unknown> = Promise.resolve()
+function zapamatajNazvy(nazvy: readonly string[]): void {
+  const n = jadro().nastavenia
+  // Pamäť je len pohodlie; jej zlyhanie nesmie pokaziť pridanie ani nákup.
+  pamatam = pamatam
+    .then(() => n.zariadenie<CasteVeci>(KLUC_CASTYCH, {}).pripravene())
+    .then((caste) => n.nastavZariadenie(KLUC_CASTYCH, zapamatajCaste(caste, nazvy, Date.now())))
+    .catch(() => {})
+}
+
+/** Návrhy sa učia aj z toho, čo kúpili ostatní z rodiny, nielen z toho, čo sa napísalo tu. */
+export async function naucSaKupene(zoznam: string, polozky: readonly Polozka[]): Promise<void> {
+  const n = jadro().nastavenia
+  const v = novoKupene(await n.zariadenie<Naucene>(KLUC_NAUCENYCH, {}).pripravene(), zoznam, polozky)
+  if (v.nazvy.length === 0) return
+  await n.nastavZariadenie(KLUC_NAUCENYCH, v.naucene)
+  zapamatajNazvy(v.nazvy)
+}
 
 export interface VysledokPridania extends Vratitelne {
   readonly pridane: number
@@ -41,13 +62,7 @@ export async function pridajNaZoznam(priestor: Priestor, zoznam: string, pisane:
       spat.push(() => z.odskrtni(zoznam, p.id, true))
     }
   }
-  // Pamäť častých vecí je len pohodlie; jej zlyhanie nesmie pokaziť pridanie.
-  const n = jadro().nastavenia
-  void n
-    .zariadenie<CasteVeci>(KLUC_CASTYCH, {})
-    .pripravene()
-    .then((caste) => n.nastavZariadenie(KLUC_CASTYCH, zapamatajCaste(caste, pisane.map((p) => p.nazov), Date.now())))
-    .catch(() => {})
+  zapamatajNazvy(pisane.map((p) => p.nazov))
   return {
     pridane: plan.nove.length + plan.existujuce.filter((e) => e.vratit || e.zmena).length,
     uzBoli: plan.existujuce.filter((e) => !e.vratit && !e.zmena).map((e) => e.polozka.nazov),
