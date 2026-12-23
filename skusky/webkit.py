@@ -390,8 +390,9 @@ def strata(priecinok: Path) -> None:
         ok(True, "po návrate z pozadia sa aplikácia načíta sama a zase ukladá")
         odpoj()
         cakaj(lambda: js("return document.querySelector('dialog h2')?.innerText === 'Zmeny sa teraz neukladajú'"), "otázka", 30)
+        js("window.stara = true")
         ok(tl("Načítať znova"), "pri písaní sa najprv opýta")
-        cakaj(lambda: {"Pred stratou", "Po strate"} <= set(nazvy()), "poznámky po načítaní")
+        cakaj(lambda: js("return !window.stara") and {"Pred stratou", "Po strate"} <= set(nazvy()), "stránka načítaná odznova aj s poznámkami")
         ok(True, "po načítaní sú všetky poznámky")
     finally:
         zavri_skupinu(p)
