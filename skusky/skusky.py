@@ -1882,7 +1882,7 @@ VELKE_PISMO = r"""() => {
   }
   return [...new Set(v)]
 }"""
-OTAZKA = {"sk": "budúci piatok o piatej zubár", "cs": "příští pátek v pět zubař", "en": "next Friday at 5 dentist", "de": "nächsten Freitag um fünf Zahnarzt", "ru": "в следующую пятницу в пять врач"}
+VETA = {"sk": "budúci piatok o piatej zubár", "cs": "příští pátek v pět zubař", "en": "next Friday at 5 dentist", "de": "nächsten Freitag um fünf Zahnarzt", "ru": "в следующую пятницу в пять врач"}
 JAZYKY = {"sk": "Slovenčina", "cs": "Čeština", "en": "English", "de": "Deutsch", "ru": "Русский"}
 
 
@@ -1958,8 +1958,8 @@ def skuska_r(s: Skuska) -> None:
         okno_a_spat(f"{j} odloženie")
         z.s.locator(".uloha .otvor").first.click()
         okno_a_spat(f"{j} podrobnosti pripomienky")
-        z.s.locator(".pripomienky .uzke textarea").fill(OTAZKA[j])
-        z.s.locator(".moznost").first.wait_for()
+        z.s.locator(".pripomienky .uzke textarea").fill(VETA[j])
+        z.s.locator(".stitky button").first.wait_for()
         pozri(f"{j} štítky zápisu")
         z.s.locator(".pripomienky .uzke textarea").fill("")
         z.s.evaluate("location.hash = '#/pripomienky/terminy'")
@@ -2489,13 +2489,19 @@ def skuska_x(s: Skuska) -> None:
     # Zápis jedným riadkom.
     z.chod("pripomienky")
     z.pripomen("zubár zajtra o piatej")
-    z.s.get_by_role("alert").get_by_text("Ťukni na to, čo platí.").wait_for()
-    s.over(z.s.locator(".uloha").count() == 0, "nejasný čas sa neuhádne a nič sa neuloží")
-    z.fot(str(s.priecinok / "x-nejasne.png"))
-    z.s.locator(".moznost").filter(has_text="17:00").click()
-    z.s.locator(".pripomienky .uzke .pridat").click()
     cakaj(lambda: "17:00" in z.uloha("Zubár").inner_text(), "zubár o 17:00", 5)
-    s.ok("„o piatej“ sa spýta, či ráno alebo poobede")
+    s.ok("„o piatej“ je bez otázky poobede")
+    z.s.get_by_label("Nová pripomienka").locator("visible=true").fill("zajtra 7:00 zobrať kostým")
+    z.fot(str(s.priecinok / "x-zapis.png"))
+    z.s.get_by_label("Nová pripomienka").locator("visible=true").fill("")
+    z.chod("nastavenia")
+    z.s.get_by_role("radio", name="5:00 PM").check(force=True)
+    z.fot(str(s.priecinok / "x-hodiny.png"))
+    z.chod("pripomienky")
+    s.over("5:00 PM" in z.uloha("Zubár").inner_text().replace("\u202f", " "), "v Nastaveniach sa dá zvoliť aj 5:00 PM")
+    z.chod("nastavenia")
+    z.s.get_by_role("radio", name="17:00").check(force=True)
+    z.chod("pripomienky")
     z.pripomen("kúpiť známky")
     okno = z.s.get_by_role("dialog")
     okno.wait_for()

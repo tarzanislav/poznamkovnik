@@ -120,7 +120,7 @@ describe('dátumy a čísla v zozname', () => {
   it('zapamätaný formát dá to isté ako priamy zápis', () => {
     const cas = new Date(2026, 2, 5, 9, 7).getTime()
     for (const kod of ['sk-SK', 'cs-CZ', 'en-GB', 'en-US', 'de-DE', 'ru-RU']) {
-      expect(hodina(cas, { kod })).toBe(new Date(cas).toLocaleTimeString(kod, { hour: 'numeric', minute: '2-digit' }))
+      expect(hodina(cas, { kod })).toBe(new Date(cas).toLocaleTimeString(kod, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }))
       expect(datum(cas, { kod })).toBe(new Date(cas).toLocaleDateString(kod, { day: 'numeric', month: kod.startsWith('en') ? 'short' : 'numeric', year: 'numeric' }))
     }
   })

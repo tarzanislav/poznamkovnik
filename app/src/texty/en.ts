@@ -539,6 +539,7 @@ export const en: Texty = {
     farby: { salvia: 'Sage', 'salvia-tmava': 'Sage, darker night', pastel: 'Abstract', vychod: 'Sunrise', 'vychod-kresba': 'Sunrise, drawn', klasik: 'Black and white', grafit: 'Graphite', slivka: 'Plum' },
     pismo: 'Text size',
     pisma: { bezne: 'Normal', vacsie: 'Larger', najvacsie: 'Largest' },
+    hodiny: 'Time format',
     lista: {
       nadpis: 'What’s on the bar',
       text: 'The first four are on the bar at the bottom, the rest are under “More”. On a computer they’re all on the left.',
