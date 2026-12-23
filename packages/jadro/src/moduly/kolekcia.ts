@@ -7,7 +7,7 @@ import { Chyba } from '../chyby'
 import { cislo, cisloAleboNic, kopirujMapu, nastavPole, objekt, overVelkost, text, vyprazdniMapu } from '../dokumenty/polia'
 import type { Dok, Kam } from '../dokumenty/spravca'
 import { noveId } from '../pomocky'
-import type { CielPresunu, Id, KamUlozit, Kolekcia, Novy, Okruh, Sledovane, Vratitelne, Zaznam, Zmena } from '../rozhranie'
+import type { Cas, CielPresunu, Id, IdClena, KamUlozit, Kolekcia, Novy, Okruh, Sledovane, Vratitelne, Zaznam, Zmena } from '../rozhranie'
 import { Hodnota } from '../sledovane'
 import { cisloOkruhu, jeVKosi, type KontextPriestoru, OKRUHY, overPisanie, vratitelne } from './kontext'
 
@@ -26,6 +26,8 @@ export interface PopisKolekcie<T extends Zaznam> {
   /** Záznamy, ktoré existujú vždy, aj keď ich v dokumente niet (predvolené zošity). */
   readonly vzdy?: readonly Id[]
   readonly over?: (zmena: Readonly<Record<string, unknown>>) => void
+  /** Čo sa má v zázname zmeniť spolu s úpravou; volá sa pred zápisom jej polí. */
+  readonly priUprave?: (m: LoroMap, zmena: Surovy, ja: IdClena, teraz: Cas) => void
 }
 
 /** Polia s Id člena. Pri spojení účtov moje staré Id prestáva platiť. */
@@ -203,6 +205,7 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     await this.#overZaznam(id)
     await this.#zmen('uprav', (koren) => {
       const m = this.#existujuci(koren, id)
+      this.popis.priUprave?.(m, zmena as Surovy, this.k.ja, this.k.teraz())
       // Zapíšu sa len poslané polia, ktoré kolekcia pozná; ostatné v dátach ostávajú (0001 §7).
       for (const p of this.popis.polia) {
         const h = (zmena as Surovy)[p]

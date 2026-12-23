@@ -137,12 +137,19 @@ export interface Pridelenie {
   readonly hotovo_kedy?: Cas;
 }
 
+/** Kedy sa pri pripomienke alebo termíne naposledy zmenilo, na kedy je a ako vopred sa má ozvať. */
+export interface ZmenaDatumu {
+  readonly kedy: Cas;
+  /** Kto to zmenil a teda o tom vie; chýba, keď dátum posunulo `hotovo()`. */
+  readonly kto?: IdClena;
+}
+
 type PoliaZaznamu = keyof Zaznam;
 type PoliaPridelenia = keyof Pridelenie;
 /** Jadro ich počíta, modul ich nikdy neposiela. */
 type PoliaOdvodene = 'uryvok' | 'pocetPoloziek' | 'pocetOdskrtnutych';
 /** Menia sa len vlastnou metódou (`vybavenia` pridáva `hotovo()`), nikdy cez `pridaj` a `uprav`. */
-type PoliaLenMetodou = 'vybavenia';
+type PoliaLenMetodou = 'vybavenia' | 'zmena_datumu';
 
 /** Nový záznam: bez spoločných a odvodených polí; `id` smie modul dodať sám (napr. pri importe). */
 export type Novy<T extends Zaznam> =
@@ -414,6 +421,8 @@ export interface Pripomienka extends Zaznam, Pridelenie {
   readonly odlozene_do?: Cas;
   /** Na čo pripomienka odkazuje; mení sa vždy celé. */
   readonly ciel?: { readonly druh: DruhCiela; readonly id: Id };
+  /** Zapisuje ho jadro. */
+  readonly zmena_datumu?: ZmenaDatumu;
 }
 
 export type KategoriaTerminu =
@@ -436,6 +445,8 @@ export interface Termin extends Zaznam, Pridelenie {
   readonly poznamka_id?: Id;
   /** Od najstaršieho. */
   readonly vybavenia: readonly Vybavenie[];
+  /** Zapisuje ho jadro. */
+  readonly zmena_datumu?: ZmenaDatumu;
 }
 
 /** Koľko dní pred termínom sa Strážca ozve prvý raz; potom od troch dní pred ním denne a týždeň po ňom. */
