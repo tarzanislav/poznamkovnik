@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { Poznamka, StavSynchronizacie, Zosit } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
-import { dniDozadu, kedy, naOkraj, obnovaServera, odpocet } from '../src/lib/cas'
+import { dniDozadu, kedy, naOkraj, obnovaServera, odpocet, videneZariadenie } from '../src/lib/cas'
 import { rozober, zloz } from '../src/lib/cesta.svelte'
 import { popisStavu } from '../src/lib/sync'
 import { iniciala, normalizuj, obsahuje, useky, zhody } from '../src/lib/text'
@@ -74,6 +74,10 @@ describe('čas', () => {
     const davno = new Date(2026, 11, 3).getTime()
     expect([en, de, ru].map((t) => kedy(vcera, teraz, t))).toEqual(['yesterday at 14:05', 'gestern um 14:05', 'вчера в 14:05'])
     expect([en, de, ru].map((t) => kedy(davno, teraz, t))).toEqual(['3 Dec 2026', '3.12.2026', '03.12.2026'])
+    // Server si aktivitu zariadenia zapisuje raz za týždeň, preto veta nesľubuje deň ani hodinu.
+    const den = 86_400_000
+    expect([0, 6.9 * den].map((d) => videneZariadenie(teraz - d, teraz, sk))).toEqual(['aktívne v poslednom týždni', 'aktívne v poslednom týždni'])
+    expect([sk, cs, en].map((t) => videneZariadenie(davno, teraz, t))).toEqual(['naposledy aktívne v týždni od 3. 12. 2026', 'naposledy aktivní v týdnu od 3. 12. 2026', 'last active in the week of 3 Dec 2026'])
     expect([en, { kod: 'en-US' }, de, ru].map((t) => naOkraj(davno, teraz, t))).toEqual(['3 Dec', 'Dec 3', '3.12.', '03.12'])
     expect(naOkraj(teraz, teraz, { kod: 'en-US' })).toMatch(/^6:00\sPM$/)
   })

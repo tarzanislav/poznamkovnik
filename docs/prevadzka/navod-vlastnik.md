@@ -108,12 +108,15 @@ Ak je tam ❌ pri „jurisdikcii EÚ“, nič sa nestalo, len treba upraviť ná
 2. Beh **Nasadenie** pripraví všetko sám a počká na vás.
 3. V súhrne si prečítate, čo sa mení a či sa mení aj spôsob kontroly. Ak ste nič nečakali, neschvaľujte.
 4. **Review deployments** → **Approve and deploy**.
+5. Aplikácia pre Android má vlastný beh **Android (ostré vydanie)** a schvaľuje sa rovnako, až po webe. Najprv treba [podpisový kľúč](android-kluc.md).
+
+Ako sa verzia dostane do telefónov a čo robiť, keď je zlá, je na jednej strane v [vydanie.md](vydanie.md).
 
 ## Keď treba niečo rýchlo vypnúť
 
 - **Synchronizácia:** Cloudflare → **Workers & Pages** → `poznamkovnik-sync` → **Settings** → **Domains & Routes** → pri `workers.dev` **Disable**. Ľuďom aplikácia funguje ďalej, len sa medzi zariadeniami nič neprenáša a nič sa nestratí. Najbližšie vydanie adresu znova zapne.
 - **Kľúč sa niekomu dostal do rúk:** Cloudflare → **Account API tokens** → pri kľúči zmazať (**Delete**), potom zopakovať časť C.
-- **Vrátiť predošlú verziu:** Cloudflare → **Workers & Pages** → príslušná časť → **Deployments** → predošlá verzia → **Rollback**.
+- **Vrátiť predošlú verziu:** Cloudflare → **Workers & Pages** → príslušná časť → **Deployments** → tri bodky pri predošlej verzii → **Rollback**. Poznámky to nikomu nezmaže; podrobne vo [vydanie.md](vydanie.md).
 
 Čo robiť, keď aplikácia hlási plný server, je v [samostatnom postupe](plny-server.md).
 

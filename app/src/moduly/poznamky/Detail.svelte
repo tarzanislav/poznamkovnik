@@ -3,9 +3,10 @@
 <script lang="ts">
   import type { Okruh, OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
-  import { jadro, skus } from '../../lib/app.svelte'
+  import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { vymen } from '../../lib/cesta.svelte'
+  import { pocas, strazCinnost } from '../../lib/pokoj'
   import { strazRozpisane } from '../../lib/rozpisane'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
@@ -89,7 +90,8 @@
     return () => {
       plati = false
       otvorena = undefined
-      void moje?.zatvor().catch(() => {})
+      // Text, ktorý sa nedal zapísať, drží jadro v pamäti; človek o tom musí vedieť.
+      void moje?.zatvor().catch((chyba) => kodChyby(chyba) !== 'zrusene' && oznamChybu(txt().editor.neulozena))
     }
   })
 
@@ -114,6 +116,7 @@
     casovac = setTimeout(() => void skus(ulozNazov), 500)
   }
 
+  $effect(() => strazCinnost(() => (cakajuce.hodnota ?? 0) > 0 && 'ukladanie'))
   // Pred obnovou stránky a pri odchode sa dopíše názov; text ukladá jadro pri každej zmene.
   $effect(() => strazRozpisane(ulozNazov))
   $effect(() => () => {
@@ -165,12 +168,12 @@
     const vlastnik = { priestor: poznamka.priestor, okruh: poznamka.okruh, druh: 'poznamka', id } as const
     let f: Awaited<ReturnType<typeof pripravFotku>>
     try {
-      f = await pripravFotku(subor)
+      f = await pocas('fotka', () => pripravFotku(subor))
     } catch {
       return oznamChybu(txt().editor.fotkaVelka)
     }
     // Kde je fotka uložená, hovorí stály text pod ňou.
-    await skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, vlastnik, { sirka: f.sirka, vyska: f.vyska }))
+    await pocas('fotka', () => skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, vlastnik, { sirka: f.sirka, vyska: f.vyska })))
   }
 
   const menu = $derived.by((): readonly PolozkaMenu[] => {
@@ -244,6 +247,7 @@
         <textarea
           class="nazov"
           rows="1"
+          data-uklada-sa
           bind:value={nazov}
           use:rastie={nazov}
           placeholder={txt().editor.nazov}

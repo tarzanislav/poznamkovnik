@@ -1,0 +1,272 @@
+// SPDX-License-Identifier: MPL-2.0
+// Pomocný skript v náhrade prehliadača: sťahovanie novej verzie s výpadkom v každom kroku, prevzatie a návrat.
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
+import { describe, expect, it } from 'vitest'
+
+const ZDROJ = readFileSync(new URL('../../app/zostavenie/sw.js', import.meta.url), 'utf8')
+const sucet = (t: string) => createHash('sha256').update(t).digest('hex')
+const POVOD = 'https://app.example'
+
+type Subory = Record<string, string>
+type Kluc = string | { url: string }
+const cestaZ = (k: Kluc) => new URL(typeof k === 'string' ? k : k.url, POVOD).pathname
+
+/** Cache Storage: poradie zásobární podľa vzniku, zápis buď prejde celý, alebo vôbec. */
+class Zasobarne {
+  readonly mapa = new Map<string, Map<string, { telo: string; hlavicky: Headers }>>()
+  plne = Infinity
+  async open(m: string) {
+    if (!this.mapa.has(m)) this.mapa.set(m, new Map())
+    const z = this.mapa.get(m)!
+    const daj = (k: Kluc) => {
+      const v = z.get(cestaZ(k))
+      return v && new Response(v.telo, { headers: v.hlavicky })
+    }
+    return {
+      match: async (k: Kluc) => daj(k),
+      put: async (k: Kluc, o: Response) => {
+        const telo = await o.text()
+        if (--this.plne < 0) throw new DOMException('plné', 'QuotaExceededError')
+        z.set(cestaZ(k), { telo, hlavicky: o.headers })
+      },
+      delete: async (k: Kluc) => z.delete(cestaZ(k)),
+    }
+  }
+  async match(k: Kluc) {
+    for (const m of this.mapa.keys()) {
+      const o = await (await this.open(m)).match(k)
+      if (o) return o
+    }
+  }
+  has = async (m: string) => this.mapa.has(m)
+  keys = async () => [...this.mapa.keys()]
+  delete = async (m: string) => this.mapa.delete(m)
+  obsah = (m: string) => Object.fromEntries([...(this.mapa.get(m) ?? [])].map(([k, v]) => [k, v.telo]))
+}
+
+interface Server {
+  subory: Subory
+  /** Pokazí odpoveď na danú cestu. */
+  pokaz?: (cesta: string) => Response | 'vypadok' | undefined
+  pytane: string[]
+}
+
+/** Jedna verzia aplikácie: súbory, ktoré server podáva, a skript, ktorý k nim patrí. */
+function verzia(meno: string, subory: Subory, naVyziadanie: Subory = {}) {
+  const v = { '/': `<script src="/assets/app-${meno}.js"></script></html>`, [`/assets/app-${meno}.js`]: `kód ${meno}`, '/vzhlad.js': `vzhľad ${meno}`, '/assets/pismo-x.woff2': 'písmo', ...subory }
+  const zoznam = Object.fromEntries(Object.entries(v).map(([c, t]) => [c, c === '/' ? [`/assets/app-${meno}.js`, '</html>'] : sucet(t)]))
+  const skript = ZDROJ.replace('__VERZIA_SW__', meno)
+    .replace('__SUBORY_SW__', JSON.stringify(zoznam))
+    .replace('__NA_VYZIADANIE_SW__', JSON.stringify(Object.fromEntries(Object.entries(naVyziadanie).map(([c, t]) => [c, sucet(t)]))))
+  return { meno, subory: { ...v, ...naVyziadanie }, skript }
+}
+
+function spusti(skript: string, caches: Zasobarne, server: Server) {
+  const posluchaci: Record<string, (u: unknown) => void> = {}
+  const stav = { preskocene: false }
+  const self = {
+    addEventListener: (druh: string, f: (u: unknown) => void) => (posluchaci[druh] = f),
+    skipWaiting: async () => void (stav.preskocene = true),
+    clients: { claim: async () => {} },
+    location: { origin: POVOD },
+  }
+  class Poziadavka {
+    readonly url: string
+    constructor(u: string, readonly nastavenie: RequestInit = {}) {
+      this.url = new URL(u, POVOD).href
+    }
+  }
+  const fetch = async (r: { url: string }) => {
+    const cesta = cestaZ(r)
+    server.pytane.push(cesta)
+    const zle = server.pokaz?.(cesta)
+    if (zle === 'vypadok') throw new TypeError('Failed to fetch')
+    if (zle) return zle
+    const telo = server.subory[cesta]
+    return telo === undefined ? new Response('nie je', { status: 404 }) : new Response(telo, { headers: { 'x-cesta': encodeURI(cesta) } })
+  }
+  runInNewContext(skript, { self, caches, fetch, Request: Poziadavka, Response, URL, crypto: globalThis.crypto, Uint8Array })
+  const udalost = async (druh: string, navyse: object = {}) => {
+    const praca: Promise<unknown>[] = []
+    let odpoved: Promise<Response> | undefined
+    posluchaci[druh]!({ waitUntil: (p: Promise<unknown>) => praca.push(p), respondWith: (p: Promise<Response>) => (odpoved = p), ports: [], ...navyse })
+    await Promise.all(praca)
+    return odpoved
+  }
+  return {
+    stav,
+    nainstaluj: () => udalost('install'),
+    aktivuj: () => udalost('activate'),
+    sprava: async (data: unknown) => {
+      let v: unknown
+      await udalost('message', { data, ports: [{ postMessage: (x: unknown) => (v = x) }] })
+      return v
+    },
+    otvor: async (cesta: string, mode = 'cors') => {
+      const o = await udalost('fetch', { request: { method: 'GET', url: POVOD + cesta, mode } })
+      return o && (await o).text()
+    },
+  }
+}
+
+const A = verzia('A', {}, { '/assets/azbuka-1.woff2': 'азбука', '/assets/kresba-1.webp': 'kresba' })
+const B = verzia('B', { '/novy.txt': 'pribudol' }, { '/assets/azbuka-1.woff2': 'азбука', '/assets/kresba-1.webp': 'kresba' })
+const C = verzia('C', {})
+
+async function sVerziouA() {
+  const caches = new Zasobarne()
+  const server: Server = { subory: A.subory, pytane: [] }
+  const a = spusti(A.skript, caches, server)
+  await a.nainstaluj()
+  await a.aktivuj()
+  server.pytane = []
+  return { caches, server, a }
+}
+
+describe('pomocný skript', () => {
+  it('nová verzia sa stiahne vedľa starej, nezmenené súbory nesťahuje a bez pokynu neprevezme nič', async () => {
+    const { caches, server, a } = await sVerziouA()
+    server.subory = B.subory
+    const b = spusti(B.skript, caches, server)
+    await b.nainstaluj()
+    expect(b.stav.preskocene).toBe(false)
+    expect(server.pytane.sort()).toEqual(['/', '/assets/app-B.js', '/novy.txt', '/vzhlad.js'])
+    expect(await a.otvor('/', 'navigate')).toContain('app-A.js')
+    expect(await a.otvor('/assets/app-A.js')).toBe('kód A')
+    await b.sprava('prevezmi')
+    expect(b.stav.preskocene).toBe(true)
+  })
+
+  const SUBORY_B = Object.keys(B.subory).filter((c) => !c.includes('kresba') && !c.includes('azbuka'))
+  const PORUCHY: Record<string, (cesta: string) => Response | 'vypadok'> = {
+    'výpadok spojenia': () => 'vypadok',
+    'chyba servera': () => new Response('chyba', { status: 500 }),
+    'skrátený súbor': (c) => new Response(B.subory[c]!.slice(0, -1)),
+    'súbor inej verzie': (c) => new Response(A.subory[c] ?? 'iné'),
+  }
+  it.each(Object.keys(PORUCHY).flatMap((p) => SUBORY_B.filter((c) => c !== '/assets/pismo-x.woff2').map((c) => [p, c] as const)))(
+    '%s pri %s: bežiaca verzia ostane celá a ďalší pokus stiahne len to, čo chýba',
+    async (porucha, cesta) => {
+      const { caches, server, a } = await sVerziouA()
+      const pred = caches.obsah('poznamkovnik-A')
+      server.subory = B.subory
+      server.pokaz = (c) => (c === cesta ? PORUCHY[porucha]!(c) : undefined)
+      await expect(spusti(B.skript, caches, server).nainstaluj()).rejects.toThrow()
+      expect(caches.obsah('poznamkovnik-A')).toEqual(pred)
+      expect(await a.otvor('/', 'navigate')).toContain('app-A.js')
+      expect(Object.values(caches.obsah('poznamkovnik-B')).every((t) => Object.values(B.subory).includes(t))).toBe(true)
+
+      const mame = Object.keys(caches.obsah('poznamkovnik-B'))
+      server.pokaz = undefined
+      server.pytane = []
+      await spusti(B.skript, caches, server).nainstaluj()
+      expect(server.pytane.filter((c) => mame.includes(c))).toEqual([])
+      expect(Object.keys(caches.obsah('poznamkovnik-B')).sort()).toEqual([...SUBORY_B].sort())
+    },
+  )
+
+  it('plné miesto pri sťahovaní: v každom kroku ostane stará verzia celá', async () => {
+    for (let n = 0; n < SUBORY_B.length; n++) {
+      const { caches, server, a } = await sVerziouA()
+      const pred = caches.obsah('poznamkovnik-A')
+      server.subory = B.subory
+      caches.plne = n
+      await expect(spusti(B.skript, caches, server).nainstaluj(), String(n)).rejects.toThrow()
+      expect(caches.obsah('poznamkovnik-A')).toEqual(pred)
+      expect(await a.otvor('/vzhlad.js')).toBe('vzhľad A')
+    }
+  })
+
+  it('po prevzatí má staré okno svoje súbory; ostáva práve jedna predošlá verzia', async () => {
+    const { caches, server } = await sVerziouA()
+    server.subory = B.subory
+    const b = spusti(B.skript, caches, server)
+    await b.nainstaluj()
+    await b.aktivuj()
+    expect(await b.otvor('/', 'navigate')).toContain('app-B.js')
+    server.pytane = []
+    expect(await b.otvor('/assets/app-A.js')).toBe('kód A')
+    expect(server.pytane).toEqual([])
+
+    server.subory = C.subory
+    const c = spusti(C.skript, caches, server)
+    await c.nainstaluj()
+    await c.aktivuj()
+    expect((await caches.keys()).sort()).toEqual(['poznamkovnik-B', 'poznamkovnik-C', 'poznamkovnik-stav'])
+  })
+
+  it('stiahnutá, ale nikdy neprevzatá verzia nie je predošlou', async () => {
+    const { caches, server } = await sVerziouA()
+    server.subory = B.subory
+    await spusti(B.skript, caches, server).nainstaluj()
+    server.subory = C.subory
+    const c = spusti(C.skript, caches, server)
+    await c.nainstaluj()
+    await c.aktivuj()
+    expect(await c.sprava('vrat')).toBe(true)
+    expect(await c.otvor('/', 'navigate')).toContain('app-A.js')
+  })
+
+  it('návrat na predošlú verziu platí aj po reštarte a zruší ho ďalšia verzia alebo pokyn človeka', async () => {
+    const { caches, server } = await sVerziouA()
+    server.subory = B.subory
+    let b = spusti(B.skript, caches, server)
+    await b.nainstaluj()
+    await b.aktivuj()
+    expect(await b.sprava('stav')).toEqual({ predosla: true, vratena: false })
+    expect(await b.sprava('vrat')).toBe(true)
+    b = spusti(B.skript, caches, server)
+    expect(await b.sprava('stav')).toEqual({ predosla: true, vratena: true })
+    expect(await b.otvor('/', 'navigate')).toContain('app-A.js')
+    expect(await b.otvor('/vzhlad.js')).toBe('vzhľad A')
+    await b.sprava('prevezmi')
+    expect(await b.otvor('/', 'navigate')).toContain('app-B.js')
+
+    await b.sprava('vrat')
+    server.subory = C.subory
+    const c = spusti(C.skript, caches, server)
+    await c.nainstaluj()
+    await c.aktivuj()
+    expect(await c.otvor('/', 'navigate')).toContain('app-C.js')
+  })
+
+  it('prvá verzia nemá na čo sa vrátiť a tvári sa pravdivo', async () => {
+    const { a } = await sVerziouA()
+    expect(await a.sprava('stav')).toEqual({ predosla: false, vratena: false })
+    expect(await a.sprava('vrat')).toBe(false)
+    expect(await a.otvor('/', 'navigate')).toContain('app-A.js')
+  })
+
+  it('súbory na vyžiadanie si nová verzia prenesie, len ak ich človek používal', async () => {
+    const { caches, server, a } = await sVerziouA()
+    expect(caches.obsah('poznamkovnik-A')).not.toHaveProperty('/assets/azbuka-1.woff2')
+    await a.sprava({ doplnit: '/assets/azbuka-1.woff2' })
+    await a.sprava({ doplnit: '/cudzie' })
+    server.subory = B.subory
+    server.pytane = []
+    const b = spusti(B.skript, caches, server)
+    await b.nainstaluj()
+    expect(caches.obsah('poznamkovnik-B')).toHaveProperty('/assets/azbuka-1.woff2')
+    expect(caches.obsah('poznamkovnik-B')).not.toHaveProperty('/assets/kresba-1.webp')
+    expect(server.pytane).not.toContain('/assets/azbuka-1.woff2')
+  })
+
+  it('nikdy nesiaha na úložisko poznámok a nezmaže cudziu zásobáreň', async () => {
+    expect(ZDROJ).not.toMatch(/indexedDB|localStorage/)
+    const { caches, server } = await sVerziouA()
+    await caches.open('ina-aplikacia')
+    server.subory = B.subory
+    const b = spusti(B.skript, caches, server)
+    await b.nainstaluj()
+    await b.aktivuj()
+    expect(await caches.has('ina-aplikacia')).toBe(true)
+  })
+
+  it('synchronizáciu, sw.js a verzia.json necháva na sieť', async () => {
+    const { a } = await sVerziouA()
+    expect(await a.otvor('/sw.js')).toBeUndefined()
+    expect(await a.otvor('/verzia.json')).toBeUndefined()
+  })
+})

@@ -3,6 +3,7 @@
   import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
+  import { pocas } from '../../lib/pokoj'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
   import { FARBY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
@@ -18,6 +19,7 @@
   import { nazvyExportu } from './export'
   import Licencie from './Licencie.svelte'
   import NaPlochu from './NaPlochu.svelte'
+  import Verzia from './Verzia.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
 
   let { casti: _casti }: { casti: readonly string[] } = $props()
@@ -56,7 +58,7 @@
   async function exportuj() {
     pripravuje = true
     await ulozRozpisane()
-    const subor = await skus(() => jadro().zaloha.exportuj({ nazvy: nazvyExportu(txt()) }))
+    const subor = await pocas('export', () => skus(() => jadro().zaloha.exportuj({ nazvy: nazvyExportu(txt()) })))
     pripravuje = false
     if (!subor) return
     await ulozExport(`poznamkovnik-${denSuboru(new Date())}.zip`, subor)
@@ -76,7 +78,7 @@
     pole.value = ''
     if (!subor) return
     try {
-      const v = await jadro().zaloha.importuj(subor)
+      const v = await pocas('dovoz', () => jadro().zaloha.importuj(subor))
       if (v.pridane === 0 && v.chyby.length > 0) oznamChybu(txt().nastavenia.importZle)
       else oznam(txt().nastavenia.importHotovo(v.pridane))
     } catch {
@@ -177,6 +179,7 @@
   <section aria-labelledby="{meno}-o">
     <h2 id="{meno}-o">{txt().nastavenia.oAplikacii}</h2>
     <ul class="harok">
+      <Verzia />
       <li>
         <a class="riadok" href={__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk)} target="_blank" rel="noopener noreferrer"><Ikona meno="info" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
       </li>

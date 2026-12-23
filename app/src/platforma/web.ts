@@ -4,6 +4,7 @@
 import { uschovaWeb } from '@poznamkovnik/jadro'
 import { pripravLoro } from '../lib/loro'
 import type { Instalacia, ObalPlatformy, VysledokUkonu } from './rozhranie'
+import { PRAVIDELNE, PRI_NAVRATE, WebVerzia } from './web-verzia'
 
 /** Okno Chromu s ponukou inštalácie; v typoch prehliadača chýba. */
 interface PonukaInstalacie extends Event {
@@ -55,12 +56,6 @@ function beziAkoAplikacia(): boolean {
   )
 }
 
-/**
- * Nová verzia čaká, len ak popri nej ešte beží stará; inak ide o prvú inštaláciu. `navigator.serviceWorker.controller`
- * na to nestačí: WebKit ho pri prvej inštalácii vie nastaviť skôr, než stránke oznámi stav `installed`.
- */
-export const cakaNovaVerzia = (r: Pick<ServiceWorkerRegistration, 'waiting' | 'active'>): boolean => r.waiting !== null && r.active !== null
-
 const jeZrusenie = (chyba: unknown) => chyba instanceof DOMException && chyba.name === 'AbortError'
 
 export function webovaPlatforma(): ObalPlatformy {
@@ -77,35 +72,28 @@ export function webovaPlatforma(): ObalPlatformy {
   })
 
   // ── nová verzia ──
-  let registracia: ServiceWorkerRegistration | undefined
-  let cakaNova = false
-  const priNovej = new Set<() => void>()
-  const ohlasNovu = () => {
-    cakaNova = true
-    priNovej.forEach((f) => f())
-  }
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const verzia =
+    import.meta.env.PROD && 'serviceWorker' in navigator
+      ? new WebVerzia(navigator.serviceWorker, {
+          obnov: () => location.reload(),
+          teraz: () => Date.now(),
+          dostupny: () => fetch('/verzia.json', { cache: 'no-store' }).then((o) => o.ok, () => false),
+        })
+      : undefined
+  if (verzia) {
     // Pri prvom otvorení má prednosť to, na čo človek čaká; kópia na použitie bez internetu až potom.
     Promise.race([pripravLoro(), new Promise((s) => setTimeout(s, 20_000))])
       .catch(() => {})
-      .then(() => navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }))
-      .then((r) => {
-        registracia = r
-        if (cakaNovaVerzia(r)) ohlasNovu()
-        r.addEventListener('updatefound', () => {
-          const novy = r.installing
-          novy?.addEventListener('statechange', () => {
-            if (novy.state === 'installed' && cakaNovaVerzia(r)) ohlasNovu()
-          })
-        })
-        // Aplikácia na ploche môže byť otvorená celé dni; pri návrate sa pozrieme po novej verzii.
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') void r.update().catch(() => {})
-        })
-      })
+      .then(() => verzia.spusti())
       .catch(() => {
         // Bez pomocného skriptu aplikácia beží ďalej, len nie bez internetu.
       })
+    // Aplikácia na ploche môže byť otvorená celé dni; pozrieme sa pri návrate aj po čase.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void verzia.pozriSa(PRI_NAVRATE)
+    })
+    addEventListener('online', () => void verzia.pozriSa(PRI_NAVRATE))
+    setInterval(() => void verzia.pozriSa(PRAVIDELNE - 60_000), PRI_NAVRATE)
   }
 
   const platforma: ObalPlatformy = {
@@ -249,17 +237,16 @@ export function webovaPlatforma(): ObalPlatformy {
       }
     },
 
-    priNovejVerzii(volaj) {
-      priNovej.add(volaj)
-      if (cakaNova) volaj()
-      return () => priNovej.delete(volaj)
-    },
+    priNovejVerzii: (volaj) => verzia?.priNovej(() => volaj({ sama: true })) ?? (() => {}),
+    skontrolujVerziu: async () => ({ stav: (await verzia?.skontroluj()) ?? 'nezistene' }),
     async prejdiNaNovuVerziu() {
-      const cakajuci = registracia?.waiting
-      if (!cakajuci) return location.reload()
-      // Obnoví sa až vtedy, keď novú verziu naozaj riadi nový skript.
-      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true })
-      cakajuci.postMessage('prevezmi')
+      if (verzia) await verzia.prejdi()
+      else location.reload()
+    },
+    dokonciPriStarte: async (smie) => verzia?.dokonciPriStarte(smie),
+    predosla: {
+      je: async () => (await verzia?.stav())?.predosla ?? false,
+      vrat: async () => verzia?.vratPredoslu() ?? false,
     },
   }
   return platforma

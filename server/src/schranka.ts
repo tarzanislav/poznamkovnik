@@ -24,15 +24,30 @@ interface Strana {
 
 export type OdpovedBrany = { readonly ok: true } | { readonly ok: false; readonly kod: 'plny' } | { readonly ok: false; readonly kod: 'pomalsie'; readonly skus_po: number }
 export interface StavRozpoctov {
-  readonly stop: boolean
-  readonly stopCitania: boolean
-  /** Polnoc UTC, do ktorej zastavenie platí. */
+  /** Koľko riadkov smie tento priestor dnes zapísať a prečítať podľa toho, koľko z rozpočtu ostalo; 0 = už nič. */
+  readonly zapis: number
+  readonly citanie: number
+  /** Polnoc UTC, do ktorej to platí. */
   readonly do: number
 }
+/** Stropy priestoru platia bez zmeny. */
+export const BEZ_OBMEDZENIA = Number.MAX_SAFE_INTEGER
 export type OdpovedZalohy = 'hotovo' | 'nespravne' | 'bez_prava' | 'stare' | 'plny' | 'pomalsie'
 
-/** Strop objemu všetkých radov spolu v MB: 4,5 GB z 5 GB bezplatného plánu. */
-const VELKOST_MAX_MB = 4_500
+/**
+ * Čím viac z denného rozpočtu celej služby je preč, tým menej dostane jeden priestor: [od akej časti, najviac riadkov].
+ * Kto píše veľa, zastaví sa skôr než ten, kto píše málo, takže rozpočet neminie zopár účtov všetkým.
+ */
+type Kroky = readonly (readonly [cast: number, najviac: number])[]
+const KROKY: Readonly<Record<'riadky' | 'citanie', { readonly vsetky: Kroky; readonly cerstve: Kroky }>> = {
+  riadky: { vsetky: [[0.75, 500], [0.5, 1_500]], cerstve: [[0.5, 300]] },
+  citanie: { vsetky: [[0.75, 50_000], [0.5, 150_000]], cerstve: [[0.5, 10_000]] },
+}
+/**
+ * Čerstvé priestory spolu smú minúť len túto časť rozpočtu. Založiť ich môže ktokoľvek koľko chce, preto zvyšok
+ * patrí tým, ktoré už chvíľu existujú.
+ */
+const PODIEL_CERSTVYCH = 0.25
 /**
  * Do stropu účtov sa ráta priestor, z ktorého sa za posledných 90 dní písalo; čerstvo založený len dnes a
  * zajtra. Prázdne ani opustené priestory tak nikomu miesto natrvalo nezaberú. Nič sa pritom nemaže.
@@ -143,7 +158,7 @@ export class Schranka extends DurableObject<Prostredie> {
     this.ctx.storage.sql.exec(
       'CREATE TABLE IF NOT EXISTS zaloha(id INTEGER PRIMARY KEY, identita BLOB NOT NULL, cas INTEGER NOT NULL, data BLOB NOT NULL)',
     )
-    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO zaloha VALUES(1, ?, ?, ?)', p.identitaPk, p.cas, p.zaloha)
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO zaloha(id, identita, cas, data) VALUES(1, ?, ?, ?)', p.identitaPk, p.cas, p.zaloha)
     return 'hotovo'
   }
 
@@ -186,31 +201,48 @@ export class Schranka extends DurableObject<Prostredie> {
   /** Založenie priestoru: strop účtov, celkový objem a počet z jednej adresy za deň. */
   async novyPriestor(priestor: IdHex, druh: DruhPriestoruNaSieti, adresa: string): Promise<OdpovedBrany> {
     this.tabulkyBrany()
-    const strop = nastavenie(this.env.UCTY_MAX, 300)
-    if (this.zivych(druh) >= strop || this.pocitadlo('velkost_mb') >= VELKOST_MAX_MB) return { ok: false, kod: 'plny' }
+    const plno = this.zivych(druh) >= nastavenie(this.env.UCTY_MAX, 300) || this.pocitadlo('velkost_mb') >= nastavenie(this.env.VELKOST_MAX_MB, 4_500)
+    if (plno) return { ok: false, kod: 'plny' }
     const smie = await this.zAdresy(`p|${adresa}`, nastavenie(this.env.PRIESTORY_ADRESA_MAX, 5))
     if (!smie.ok) return smie
-    const { sql } = this.ctx.storage
-    const den = denUtc(teraz())
-    sql.exec('DELETE FROM priestory WHERE pisalo = 0 AND den <= ?', den - NOVY_DNI)
-    // Založenie znova po strate servera nesmie z priestoru, z ktorého sa píše, urobiť nový.
-    sql.exec('INSERT INTO priestory VALUES(?, ?, ?, 0) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den', priestor, druh, den)
-    this.zivi.clear()
+    this.zapisPriestor(priestor, druh, 0)
     return { ok: true }
   }
 
-  /** Počty živých priestorov; pri plnom serveri by inak každý odmietnutý pokus prečítal celú tabuľku. */
-  private readonly zivi = new Map<string, number>()
+  /**
+   * Počet živých priestorov. Celá tabuľka sa prejde raz za deň: vtedy vypadnú tie, ktorým lehota uplynula, a opraví
+   * sa prípadná odchýlka. Počas dňa ho každá zmena len posunie, aj po uspaní objektu.
+   */
   private zivych(druh: DruhPriestoruNaSieti): number {
     const den = denUtc(teraz())
-    const kluc = `${den}|${druh}`
-    const znamy = this.zivi.get(kluc)
-    if (znamy !== undefined) return znamy
-    const pocet = this.ctx.storage.sql.exec<{ pocet: number }>(
-      'SELECT count(*) AS pocet FROM priestory WHERE druh = ? AND den > CASE pisalo WHEN 1 THEN ? ELSE ? END', druh, den - ZIVY_DNI, den - NOVY_DNI,
-    ).one().pocet
-    this.zivi.set(kluc, pocet)
-    return pocet
+    const znamy = this.riadok(`zivi_${druh}`)
+    if (znamy?.den === den) return znamy.hodnota
+    const { sql } = this.ctx.storage
+    sql.exec('DELETE FROM priestory WHERE pisalo = 0 AND den <= ?', den - NOVY_DNI)
+    const pocty = new Map(
+      sql.exec<{ druh: string; pocet: number }>('SELECT druh, count(*) AS pocet FROM priestory WHERE pisalo = 0 OR den > ? GROUP BY druh', den - ZIVY_DNI)
+        .toArray().map((r) => [r.druh, r.pocet]),
+    )
+    for (const d of ['sukromny', 'rodina'] as const) this.uloz(`zivi_${d}`, den, pocty.get(d) ?? 0)
+    return pocty.get(druh) ?? 0
+  }
+  private posunZivych(druh: string, o: number): void {
+    const den = denUtc(teraz())
+    const znamy = this.riadok(`zivi_${druh}`)
+    // Počet zo včera sa pred použitím aj tak zistí odznova.
+    if (znamy?.den === den) this.uloz(`zivi_${druh}`, den, Math.max(0, znamy.hodnota + o))
+  }
+
+  private priestorBrany(id: IdHex): { druh: string; den: number; pisalo: number; zivy: boolean } | undefined {
+    const r = this.ctx.storage.sql.exec<{ druh: string; den: number; pisalo: number }>('SELECT druh, den, pisalo FROM priestory WHERE id = ?', id).toArray()[0]
+    return r && { ...r, zivy: r.den > denUtc(teraz()) - (r.pisalo ? ZIVY_DNI : NOVY_DNI) }
+  }
+  /** Založenie znova po strate servera nesmie z priestoru, z ktorého sa píše, urobiť nový. */
+  private zapisPriestor(id: IdHex, druh: DruhPriestoruNaSieti, pisalo: 0 | 1, bol = this.priestorBrany(id)): void {
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO priestory(id, druh, den, pisalo) VALUES(?, ?, ?, ?)', id, druh, denUtc(teraz()), Math.max(pisalo, bol?.pisalo ?? 0))
+    if (bol?.zivy && bol.druh === druh) return
+    if (bol?.zivy) this.posunZivych(bol.druh, -1)
+    this.posunZivych(druh, 1)
   }
 
   async novaZaloha(adresa: string): Promise<OdpovedBrany> {
@@ -220,8 +252,9 @@ export class Schranka extends DurableObject<Prostredie> {
 
   zmazanyPriestor(priestor: IdHex, velkostMb: number): void {
     this.tabulkyBrany()
+    const bol = this.priestorBrany(priestor)
     this.ctx.storage.sql.exec('DELETE FROM priestory WHERE id = ?', priestor)
-    this.zivi.clear()
+    if (bol?.zivy) this.posunZivych(bol.druh, -1)
     if (velkostMb !== 0) this.zvys('velkost_mb', -velkostMb)
   }
 
@@ -232,19 +265,16 @@ export class Schranka extends DurableObject<Prostredie> {
 
   /**
    * Denné rozpočty zapísaných a prečítaných riadkov (0002 §9). Jedno hlásenie stojí jeden riadok na každý
-   * nenulový počet, raz za mesiac o jeden viac.
+   * nenulový počet, pri čerstvom priestore dva, a raz za mesiac o jeden viac.
    */
-  pripocitaj(priestor: IdHex, druh: DruhPriestoruNaSieti, riadkov: number, citani: number): StavRozpoctov {
+  pripocitaj(priestor: IdHex, druh: DruhPriestoruNaSieti, riadkov: number, citani: number, cerstvy: boolean): StavRozpoctov {
     this.tabulkyBrany()
     const cas = teraz()
     const den = denUtc(cas)
     // Priestor, z ktorého sa len číta, sa za živý neráta.
     if (riadkov > 0) {
-      const { rowsWritten } = this.ctx.storage.sql.exec(
-        'INSERT INTO priestory VALUES(?, ?, ?, 1) ON CONFLICT(id) DO UPDATE SET druh = excluded.druh, den = excluded.den, pisalo = 1 WHERE pisalo = 0 OR den <= ?',
-        priestor, druh, den, den - OBNOV_PO_DNOCH,
-      )
-      if (rowsWritten > 0) this.zivi.clear()
+      const bol = this.priestorBrany(priestor)
+      if (!bol?.pisalo || bol.den <= den - OBNOV_PO_DNOCH) this.zapisPriestor(priestor, druh, 1, bol)
     }
     const pripis = (k: string, o: number): number => {
       const r = this.riadok(k)
@@ -252,12 +282,15 @@ export class Schranka extends DurableObject<Prostredie> {
       if (o > 0) this.uloz(k, den, sucet)
       return sucet
     }
-    const precitane = pripis('citanie', citani)
     // Aj toto hlásenie sú zapísané riadky.
-    const zapisane = pripis('riadky', riadkov + (riadkov > 0 ? 1 : 0) + (citani > 0 ? 1 : 0))
+    const spolu = riadkov + ((riadkov > 0 ? 1 : 0) + (citani > 0 ? 1 : 0)) * (cerstvy ? 2 : 1)
+    const strop = (co: 'riadky' | 'citanie', o: number, rozpocet: number): number => {
+      const spolocny = najviac(pripis(co, o), rozpocet, KROKY[co].vsetky)
+      return cerstvy ? Math.min(spolocny, najviac(pripis(`${co}_cerstve`, o), rozpocet * PODIEL_CERSTVYCH, KROKY[co].cerstve)) : spolocny
+    }
     return {
-      stop: zapisane >= nastavenie(this.env.RIADKY_MAX, 80_000),
-      stopCitania: precitane >= nastavenie(this.env.CITANIE_MAX, 4_000_000),
+      zapis: strop('riadky', spolu, nastavenie(this.env.RIADKY_MAX, 80_000)),
+      citanie: strop('citanie', citani, nastavenie(this.env.CITANIE_MAX, 4_000_000)),
       do: najblizsiaPolnoc(cas),
     }
   }
@@ -274,12 +307,12 @@ export class Schranka extends DurableObject<Prostredie> {
     if (!sol || stara?.den !== den) {
       sol = naHex(crypto.getRandomValues(new Uint8Array(16)))
       this.ctx.storage.sql.exec('DELETE FROM adresy')
-      this.ctx.storage.sql.exec('INSERT OR REPLACE INTO sol VALUES(1, ?, ?)', den, sol)
+      this.ctx.storage.sql.exec('INSERT OR REPLACE INTO sol(id, den, sol) VALUES(1, ?, ?)', den, sol)
     }
     const odtlacok = (await sha256(textNaBajty(`${sol}|${co}`))).slice(0, 16)
     const pocet = this.ctx.storage.sql.exec<{ pocet: number }>('SELECT pocet FROM adresy WHERE odtlacok = ?', odtlacok).toArray()[0]?.pocet ?? 0
     if (pocet >= najviac) return { ok: false, kod: 'pomalsie', skus_po: najblizsiaPolnoc(cas) }
-    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO adresy VALUES(?, ?)', odtlacok, pocet + 1)
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO adresy(odtlacok, pocet) VALUES(?, ?)', odtlacok, pocet + 1)
     return { ok: true }
   }
 
@@ -299,7 +332,7 @@ export class Schranka extends DurableObject<Prostredie> {
     return this.riadok(k)?.hodnota ?? 0
   }
   private uloz(k: string, den: number, hodnota: number): void {
-    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO pocitadla VALUES(?, ?, ?)', k, den, hodnota)
+    this.ctx.storage.sql.exec('INSERT OR REPLACE INTO pocitadla(k, den, hodnota) VALUES(?, ?, ?)', k, den, hodnota)
   }
   private zvys(k: string, o: number): void {
     this.uloz(k, 0, Math.max(0, this.pocitadlo(k) + o))
@@ -313,6 +346,10 @@ export class Schranka extends DurableObject<Prostredie> {
     return je
   }
 }
+
+/** Koľko smie mať jeden priestor za dnešok, keď je z rozpočtu `minute`. */
+const najviac = (minute: number, rozpocet: number, kroky: Kroky): number =>
+  minute >= rozpocet ? 0 : (kroky.find(([cast]) => minute >= cast * rozpocet)?.[1] ?? BEZ_OBMEDZENIA)
 
 /** Spojenie prijme len preto, aby prehliadač dostal dôvod; stav HTTP by nevidel. */
 function odmietni(klient: WebSocket, server: WebSocket, kod: number): Response {
