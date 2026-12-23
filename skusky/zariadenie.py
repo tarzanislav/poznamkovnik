@@ -252,6 +252,10 @@ class Zariadenie:
     def telo(self) -> str:
         return "\n".join(self.editor().locator("> *").all_inner_texts())
 
+    def vidi(self, kto: str, cas: float = 20) -> None:
+        """Veta pod názvom otvorenej poznámky: kto ju vidí."""
+        self.s.locator("button.komu").filter(has_text=kto).wait_for(timeout=cas * 1000)
+
     def zavri_poznamku(self) -> None:
         if self.uzke:
             self.spat()
