@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Skúšky aktualizácie (časti j2 až j7): nikdy nezmazať dáta, nikdy neprerušiť činnosť
+"""Skúšky aktualizácie (časti j2 až j9): nikdy nezmazať dáta, nikdy neprerušiť činnosť
 (docs/prevadzka/vydanie.md). Beží v skutočnom Chrome nad skutočným serverom, spúšťa ich skusky.py."""
 
 from __future__ import annotations
@@ -617,4 +617,37 @@ def skuska_j8(s) -> None:
     s.bez_chyb()
 
 
-CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6, skuska_j7, skuska_j8]
+def skuska_j9(s) -> None:
+    """„Napíš nám“: rozpísaný odkaz sa neprerušuje a aktualizáciu prežije."""
+    z = pripravene(s)
+    z.chod("nastavenia")
+    for _ in range(7):
+        z.tl("Verzia 0.1.0").click()
+    z.s.get_by_role("dialog").get_by_role("button", name="Skopírovať").click()
+    kluc = cakaj(lambda: z.s.evaluate("navigator.clipboard.readText()"), "kľúč autora")
+    z.zavri_okno()
+    nasad(zostava(s, "0.1.1", kluc=kluc))
+    stiahni_novu(z)
+    otvor_vo_verzii(z, "0.1.1")
+    z.chod("nastavenia")
+    z.tl(re.compile("^Napíš nám"), presne=False).click()
+    pole = z.s.get_by_label("Čo by si chcel mať inak?").or_(z.s.get_by_role("textbox")).first
+    pole.wait_for()
+    nasad(zostava(s, "0.1.2", kluc=kluc))
+    stiahni_novu(z)
+    z.s.evaluate(ZAZNAMENAJ)
+    pole.fill("Bolo by dobré mať")
+    neprerusi(s, z, "písanie do „Napíš nám“")
+    z.s.evaluate("document.activeElement.blur()")
+    neprerusi(s, z, "rozpísaný odkaz bez kurzora")
+    z.s.wait_for_timeout(1_500)
+    z.zatvor()
+    z.otvor("/#/nastavenia/napis")
+    pole = z.s.get_by_role("textbox").first
+    cakaj(lambda: pole.input_value() == "Bolo by dobré mať", "rozpísaný odkaz po aktualizácii")
+    z.chod("nastavenia")
+    s.over("Verzia 0.1.2" in z.text(), "po novom otvorení beží nová verzia a rozpísaný odkaz ostal")
+    s.bez_chyb()
+
+
+CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6, skuska_j7, skuska_j8, skuska_j9]

@@ -28,4 +28,4 @@ V Nastaveniach je „Skontrolovať novú verziu“ a „Čo je nové“.
 - **Aplikácia sa niekomu nespustí:** ukáže sa mu „Skúsiť znova“ a na webe aj „Použiť predošlú verziu“. **Nesmie ju odinštalovať ani mazať jej údaje.**
 - **Staršia aplikácia by škodila serveru** (stane sa zriedka): pomocník zvýši `APLIKACIA_MIN`. Staršie verzie potom píšu len do zariadenia a ponúknu „Skontrolovať novú verziu“; po aktualizácii sa všetko odošle.
 
-Vyskúšané pred vydaním: `python3 skusky/skusky.py j j2 j3 j4 j5 j6 j7 j8` a `python3 skusky/webkit.py verzia`. Nevyskúšané naostro: samotné tlačidlá v Cloudflare a na GitHube, skutočný iPhone.
+Vyskúšané pred vydaním: `python3 skusky/skusky.py j j2 j3 j4 j5 j6 j7 j8 j9` a `python3 skusky/webkit.py verzia`. Nevyskúšané naostro: samotné tlačidlá v Cloudflare a na GitHube, skutočný iPhone.

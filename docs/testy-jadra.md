@@ -184,7 +184,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 
 ## A – Aktualizácia
 
-Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs/prevadzka/vydanie.md`). Celok v skutočnom prehliadači skúšajú `skusky/skusky.py` (j až j8) a `skusky/webkit.py verzia`.
+Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs/prevadzka/vydanie.md`). Celok v skutočnom prehliadači skúšajú `skusky/skusky.py` (j až j9) a `skusky/webkit.py verzia`.
 
 | # | Test | Prejde, keď | Nález | Stav |
 | --- | --- | --- | --- | --- |
