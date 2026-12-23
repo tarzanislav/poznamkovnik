@@ -160,6 +160,7 @@ export abstract class CeleDokumenty<T extends Zaznam> {
   }
 
   async obnov(id: Id): Promise<void> {
+    if (this.k.spravca.riadok(this.k.id, id)?.vKosiOd !== undefined) return this.k.vratZMiestnehoKosa(id)
     await this.zmenDokument(id, 'obnov', (_, h) => nastavPole(h, 'zmazane', undefined))
   }
 

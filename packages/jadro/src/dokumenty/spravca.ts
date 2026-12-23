@@ -57,6 +57,8 @@ export class Dok {
   zachytene: Uint8Array[] | undefined
   /** Zmeny editora, ktoré sa nepodarilo uložiť (plné úložisko); skúsia sa s ďalšou zmenou. */
   neulozene: Uint8Array[] = []
+  /** Koľko miestnych zmien čaká na zápis alebo sa práve zapisuje. */
+  zapisujeSa = 0
   /** V pamäti je zmena, ktorá sa neuložila; pred ďalším použitím sa dokument načíta znova. */
   pokazeny = false
   zrusOdber: () => void = () => {}
@@ -283,6 +285,7 @@ export class SpravcaDokumentov {
   #zarad(d: Dok, bajty: Uint8Array, zEditora: boolean): Promise<void> {
     const vloz = (b: Uint8Array, editor: boolean): Promise<void> =>
       new Promise((splnene, zlyhalo) => {
+        d.zapisujeSa++
         this.#cakajuce.push({ dok: d, bajty: b, zEditora: editor, splnene, zlyhalo })
       })
     for (const b of d.neulozene.splice(0)) vloz(b, true).catch(() => {})
@@ -337,6 +340,7 @@ export class SpravcaDokumentov {
         continue
       }
       for (const x of davka) {
+        x.dok.zapisujeSa--
         x.dok.riadkov++
         x.splnene()
       }
@@ -361,7 +365,10 @@ export class SpravcaDokumentov {
         this.pokaz(d)
       }
     }
-    for (const x of vsetky) x.zlyhalo(e)
+    for (const x of vsetky) {
+      x.dok.zapisujeSa--
+      x.zlyhalo(e)
+    }
   }
 
   /** Pamäť dokumentu nesedí s úložiskom; načíta sa znova pred najbližším použitím. */
@@ -415,7 +422,7 @@ export class SpravcaDokumentov {
     if (typeof druh === 'string') r.druh = druh
     const h = projekcia(r.druh, d.doc)
     if (h === undefined) delete r.hlavicka
-    else r.hlavicka = h
+    else r.hlavicka = r.vKosiOd === undefined ? h : { ...h, zmazane: r.vKosiOd }
     r.verziaProjekcie = VERZIA_PROJEKCIE
     if (miestna && nahrobokNesedi(r)) r.overNahrobok = true
     this.odberatel.riadok(r)
@@ -475,15 +482,15 @@ export class SpravcaDokumentov {
   }
 
   /**
-   * Server potvrdil zmeny v rozsahu `r`. Riadok uloží volajúci. Vráti `false`, keď ich úložisko nemá:
-   * odišli z pamäte, ale ich zápis medzitým zlyhal. Zariadenie si ich potom musí prečítať z radu.
+   * Server potvrdil zmeny v rozsahu `r`. Riadok uloží volajúci. Vráti `false`, keď nie je isté, že ich
+   * úložisko má: odišli z pamäte a ich zápis zlyhal alebo ešte beží. Zariadenie si ich potom prečíta z radu.
    */
   potvrdene(d: Dok, r: RozsahZmeny): boolean {
     const odoslane = spojRozsah(zBajtov(d.riadok.odoslane), r)
     const mam = d.verzia()
     d.riadok.odoslane = doBajtov(odoslane)
     d.riadok.spinavy = !pokryva(odoslane, mam)
-    return d.neulozene.length === 0 && pokryva(mam, r.po)
+    return d.zapisujeSa === 0 && d.neulozene.length === 0 && pokryva(mam, r.po)
   }
 
   // ───────── Snapshot a zmazanie ─────────
@@ -516,7 +523,10 @@ export class SpravcaDokumentov {
     this.#otvorene.delete(k)
     if (d === undefined) return
     this.#cakajuce = this.#cakajuce.filter((x) => {
-      if (x.dok === d) x.zlyhalo(new Chyba('nenajdene'))
+      if (x.dok === d) {
+        d.zapisujeSa--
+        x.zlyhalo(new Chyba('nenajdene'))
+      }
       return x.dok !== d
     })
     d.zrusOdber()
