@@ -18,6 +18,7 @@ export const en: Texty = {
     zavrietOznam: 'Close message',
     spat: 'Back',
     vziatSpat: 'Undo',
+    neskoroVratit: 'It’s too late to undo this. A deleted note is in the trash.',
     dalej: 'Continue',
     pridat: 'Add',
     zmazat: 'Delete',

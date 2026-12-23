@@ -16,6 +16,7 @@ export const cs: Texty = {
     zavrietOznam: 'Zavřít oznámení',
     spat: 'Zpět',
     vziatSpat: 'Zpět',
+    neskoroVratit: 'Vrátit to už nejde. Smazaná poznámka je v koši.',
     dalej: 'Pokračovat',
     pridat: 'Přidat',
     zmazat: 'Smazat',

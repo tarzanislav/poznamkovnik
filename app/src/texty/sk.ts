@@ -17,6 +17,7 @@ export const sk = {
     spat: 'Späť',
     /** Zruší posledný krok (zmazanie, odškrtnutie). Iný význam než `spat`, ktoré vedie na predošlú obrazovku. */
     vziatSpat: 'Späť',
+    neskoroVratit: 'Vrátiť to už nejde. Zmazaná poznámka je v koši.',
     dalej: 'Pokračovať',
     pridat: 'Pridať',
     zmazat: 'Zmazať',

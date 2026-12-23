@@ -2,7 +2,7 @@
      Podľa projektu Kometa, © 2026 tarzanislav, licencia MIT (ui/src/components/Toasty.svelte). -->
 <script lang="ts">
   import { vrchneOkno } from '../lib/okna.svelte'
-  import { oznamy, podrzToast, pustToast, type Toast, zavriToast } from '../lib/toasty.svelte'
+  import { oznamy, podrzToast, pustToast, type Toast, upracOznamy, zavriToast } from '../lib/toasty.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from './Ikona.svelte'
 
@@ -16,8 +16,10 @@
   })
 </script>
 
+<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} />
+
 {#snippet toast(t: Toast)}
-  <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id)} onpointerleave={() => pustToast(t.id)} onfocusin={() => podrzToast(t.id)} onfocusout={() => pustToast(t.id)}>
+  <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>
     {#if t.druh === 'chyba'}<Ikona meno="pozor" velkost={22} />{/if}
     <p>{t.text}</p>
     {#if t.akcia}

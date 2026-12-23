@@ -20,6 +20,7 @@ export const ru: Texty = {
     zavrietOznam: 'Закрыть сообщение',
     spat: 'Назад',
     vziatSpat: 'Вернуть',
+    neskoroVratit: 'Вернуть это уже нельзя. Удалённая заметка лежит в корзине.',
     dalej: 'Продолжить',
     pridat: 'Добавить',
     zmazat: 'Удалить',

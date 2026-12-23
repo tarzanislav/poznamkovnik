@@ -14,7 +14,7 @@
   import { obnovPosuny, ulozMiesto, zahodMiesto } from './lib/miesto'
   import { coRobi, coRobiaIneOkna, naposledyDotyk, ohlasObrazovku, smiePonuknut, strazCinnost } from './lib/pokoj'
   import { ulozRozpisane } from './lib/rozpisane'
-  import { oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { daSaVratit, oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
   import { nacitajVopred } from './lib/vopred'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
@@ -262,6 +262,8 @@
     const s = stav.jadro.synchronizacia.stav.hodnota()
     return s.stav === 'synchronizuje' && s.caka > 0 && 'odosielanie'
   }))
+
+  $effect(() => strazCinnost(() => daSaVratit() && 'vratenie'))
 
   let ponuka: number | undefined
   /** Stránka sa obnovuje na novú verziu: všetko je uložené v zariadení, otázka prehliadača „Opustiť stránku?“ by len mýlila. */

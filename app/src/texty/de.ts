@@ -18,6 +18,7 @@ export const de: Texty = {
     zavrietOznam: 'Meldung schließen',
     spat: 'Zurück',
     vziatSpat: 'Rückgängig',
+    neskoroVratit: 'Das lässt sich nicht mehr zurücknehmen. Eine gelöschte Notiz liegt im Papierkorb.',
     dalej: 'Weiter',
     pridat: 'Hinzufügen',
     zmazat: 'Löschen',
