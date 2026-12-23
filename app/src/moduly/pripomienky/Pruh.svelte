@@ -5,7 +5,7 @@
   import type { Pripomienka, Upozornenie } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
   import { jadro } from '../../lib/app.svelte'
-  import { chod } from '../../lib/cesta.svelte'
+  import { cesta, chod } from '../../lib/cesta.svelte'
   import { smiePonuknut } from '../../lib/pokoj'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam } from '../../lib/toasty.svelte'
@@ -63,6 +63,11 @@
   const prvy = $derived(pruhy[0])
   const sam = $derived(prvy?.veci.length === 1 ? prvy.veci[0] : undefined)
 
+  // Kto otvorí Pripomienky, vidí zmeškané priamo na zozname; súhrn nad ním by to len opakoval.
+  $effect(() => {
+    if (cesta.teraz.modul === 'pripomienky' && prvy && !sam) zavri(prvy.u)
+  })
+
   function zavri(u: Upozornenie) {
     ukazane = ukazane.filter((x) => x !== u)
     void upozornenia.odozva(u.kluce).catch(() => {})
@@ -106,6 +111,7 @@
           <span class="male">{veci.slice(0, 2).map((z) => z.nazov).join(', ')}{veci.length > 2 ? ` ${ptxt().upozornenie.este(veci.length - 2)}` : ''}</span>
         {/if}
       </button>
+      <button class="tl-ikona" aria-label={txt().spolocne.zavriet} onclick={() => zavri(u)}><Ikona meno="zavriet" velkost={20} /></button>
       <div class="tlacidla">
         {#if sam}
           <button class="tl" onclick={() => (zavri(u), void vybav(sam))}>{ptxt().komu.hotovo}</button>
@@ -114,7 +120,6 @@
           <button class="tl" onclick={() => otvor(u)}>{ptxt().upozornenie.ukazat}</button>
         {/if}
       </div>
-      <button class="tl-ikona" aria-label={txt().spolocne.zavriet} onclick={() => zavri(u)}><Ikona meno="zavriet" velkost={20} /></button>
     </div>
   {/if}
 </div>
@@ -181,6 +186,9 @@
     .tlacidla {
       grid-column: 3;
       grid-row: 1;
+    }
+    .tl-ikona {
+      grid-column: 4;
     }
   }
 </style>

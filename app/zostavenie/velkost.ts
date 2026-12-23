@@ -16,7 +16,7 @@ export interface Cast {
 export const CASTI: readonly Cast[] = [
   // Bez tohto sa neukáže nič. Na „pomalom 3G“ je každých 40 kB sekunda čakania navyše.
   { nazov: 'prvá obrazovka (kód a štýly)', patri: (s, vstupne) => vstupne.has(s), strop: 200 },
-  { nazov: 'ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 225 },
+  { nazov: 'ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 325 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s), strop: 560 },

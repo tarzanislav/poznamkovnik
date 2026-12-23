@@ -199,12 +199,12 @@
       width: 100%;
       margin: 0;
     }
-    nav li {
+    nav li:not(.len-uzke) {
       display: block;
       flex: none;
       min-width: auto;
     }
-    nav .len-uzke {
+    .len-uzke {
       display: none;
     }
     nav .polozka {

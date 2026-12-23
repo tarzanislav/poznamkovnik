@@ -91,7 +91,7 @@
       {/each}
       <div class="rad">
         {#each stitky as s (s.ikona)}<button type="button" aria-label={ptxt().zapis.zmenit(s.text)} onclick={uprav}><Ikona meno={s.ikona} velkost={18} />{s.text}</button>{/each}
-        {#if !n.datum && !n.nejasne.datum}<button type="button" class="chyba" onclick={uprav}><Ikona meno="kalendar" velkost={18} />{ptxt().zapis.kedy}</button>{/if}
+        {#if !n.datum && nejasne.length === 0}<button type="button" class="chyba" onclick={uprav}><Ikona meno="kalendar" velkost={18} />{ptxt().zapis.kedy}</button>{/if}
         {#if clenovia.length > 0 && n.datum}<button type="button" onclick={uprav}><Ikona meno="rodina" velkost={18} />{ptxt().komu.nadpis}: {predvolenyKomu() === 'ja' ? ptxt().komu.lenJa : ptxt().komu.rodina}</button>{/if}
       </div>
       {#if tichoDo}<p class="male">{ptxt().ticho.prideAz(hodina(tichoDo, txt()))}</p>{/if}
@@ -136,9 +136,12 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
+    /* Na malom telefóne s klávesnicou musí pole na písanie ostať vidieť. */
+    max-height: calc(var(--vyska, 100dvh) - 170px);
     padding: 10px 12px;
     border-radius: 16px;
     background: var(--papier);
+    overflow-y: auto;
   }
   .rad,
   .vyber {

@@ -11,8 +11,8 @@
 
   let { komu = $bindable(), clenovia }: { komu: Komu; clenovia: readonly Clen[] } = $props()
   const meno = $props.id()
-  /** Tablet v kuchyni nič nevybaví. */
-  const ludia = $derived(clenovia.filter((c) => c.rola !== 'zariadenie'))
+  /** Tablet v kuchyni nič nevybaví. Seba tu človek vidí, len keď si vec už vzal: „Len mne“ a jeho meno vedľa seba by mýlili. */
+  const ludia = $derived(clenovia.filter((c) => c.rola !== 'zariadenie' && (!c.somToJa || komu === c.id)))
 </script>
 
 {#snippet volba(id: Komu, text: string, clen?: Clen)}

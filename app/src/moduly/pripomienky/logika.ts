@@ -63,7 +63,7 @@ function den(datum: Datum, kod: string, sRokom: boolean): string {
     const mesiac = kod.startsWith('en') ? 'short' : 'numeric'
     formaty.set(kluc, (f = new Intl.DateTimeFormat(kod, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: mesiac, ...(sRokom ? { year: 'numeric' } : {}) })))
   }
-  return f.format(new Date(`${datum}T00:00:00Z`))
+  return f.format(new Date(`${datum}T00:00:00Z`)).replace(/(\d\.?) /g, '$1\u00a0')
 }
 
 /** „dnes“, „zajtra“, „piatok 25. 12.“; vzdialenejší iný rok aj s rokom. */
@@ -102,7 +102,7 @@ export function predstihSlovom(minut: number, t: TextyPripomienok): string {
   if (minut === 7 * 1440) return t.predstih.tyzden
   return minut % 1440 === 0 ? t.predstih.dni(minut / 1440) : minut % 60 === 0 ? t.predstih.hodin(minut / 60) : t.predstih.minut(minut)
 }
-export const PREDSTIHY: readonly number[] = [0, 10, 30, 60, 120, 1440, 2 * 1440, 7 * 1440]
+export const PREDSTIHY: readonly number[] = [0, 10, 60, 1440, 7 * 1440]
 
 // ─────────── voľby opakovania pre zvolený deň ───────────
 

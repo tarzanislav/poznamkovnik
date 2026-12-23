@@ -23,6 +23,8 @@
   $effect(() => {
     if (oznamy.vsetky.length === 0 || vrchneOkno()) return
     const zmeraj = new ResizeObserver(() => {
+      // Pri otvorenej klávesnici je oznam hore a koniec zoznamu nezakrýva.
+      if (document.documentElement.hasAttribute('data-klavesnica')) return
       const { top, height } = toasty.getBoundingClientRect()
       const lista = document.querySelector('nav')?.getBoundingClientRect()
       // Na počítači je lišta vľavo, nie dole.
@@ -92,8 +94,10 @@
     padding: 0 var(--m-3);
     pointer-events: none;
   }
-  /* Okno na telefóne vychádza zdola a tlačidlá má dole, preto je v ňom oznam hore. */
-  .v-okne {
+  /* Okno na telefóne vychádza zdola a tlačidlá má dole, preto je v ňom oznam hore. Pri otvorenej klávesnici je hore
+     stále: nad klávesnicou by na malom telefóne zakryl skoro celý zoznam aj to, čo človek práve píše. */
+  .v-okne,
+  :global([data-klavesnica]) .toasty {
     top: calc(var(--hore) + var(--m-3));
     bottom: auto;
   }

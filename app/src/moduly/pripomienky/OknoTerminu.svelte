@@ -46,13 +46,13 @@
     if (!co) return void ((hlaska = ptxt().zapis.chybaNazov), poleNazvu.focus())
     if (!datum) return void ((hlaska = ptxt().zapis.kedy), poleDna.focus())
     const nove = { nazov: co, kategoria, do: datum, miesto: miesto.trim() || undefined, vziat: vziat.trim() || undefined, opakovat_po_mesiacoch: znova || undefined, poznamka_id: poznamka }
-    const kto = komu
+    const [kto, poUlozeni] = [komu, ulozena]
     zavri()
     if (!povodny) {
       const t = await pridajTermin(nove, kto)
       if (!t) return
       oznamSoSpat(ptxt().zapis.terminUlozeny(slovom({ datum: t.do })), { vrat: async () => void (await jadro().priestor(t.priestor)!.terminy.zmaz(t.id)) }, 'pridane')
-      ulozena?.()
+      poUlozeni?.()
       return
     }
     const zmena = Object.fromEntries(Object.entries(nove).flatMap(([k, h]) => (h === povodny[k as keyof typeof nove] ? [] : [[k, h ?? null]]))) as Zmena<Termin>
@@ -81,7 +81,7 @@
   <form onsubmit={uloz} novalidate>
     {#if povodny}<div class="stav"><StavPridelenia uloha={povodny} {clenovia} /></div>{/if}
     <label><span class="popis-pola">{ptxt().detail.coTermin}</span><input class="pole" bind:this={poleNazvu} bind:value={nazov} maxlength="200" autocomplete="off" oninput={() => (hlaska = '')} /></label>
-    <label><span class="popis-pola">{ptxt().detail.den}</span><input class="pole" type="date" bind:this={poleDna} bind:value={datum} oninput={() => (hlaska = '')} /></label>
+    <label><span class="popis-pola">{ptxt().detail.den}{#if datum}<span class="slovom">{slovom({ datum })}</span>{/if}</span><input class="pole" type="date" bind:this={poleDna} bind:value={datum} oninput={() => (hlaska = '')} /></label>
     <label>
       <span class="popis-pola">{ptxt().detail.kategoria}</span>
       <select class="pole" bind:value={kategoria}>
@@ -120,6 +120,12 @@
   }
   .stav:empty {
     display: none;
+  }
+  /* Pole s dátumom píše zariadenie po svojom, aj „12/25/2026“; vedľa je to slovom. */
+  .slovom {
+    margin-left: 10px;
+    color: var(--text-2);
+    font-weight: 500;
   }
   .zle {
     color: var(--chyba);

@@ -10,7 +10,7 @@
   import { meno } from './logika'
   import { ptxt } from './texty.svelte'
 
-  let { uloha, clenovia, tlacidla = true, hotovo = () => void vybav(uloha) }: { uloha: Uloha; clenovia: readonly Clen[]; tlacidla?: boolean; hotovo?: () => void } = $props()
+  let { uloha, clenovia, hotovo = () => void vybav(uloha) }: { uloha: Uloha; clenovia: readonly Clen[]; hotovo?: () => void } = $props()
 
   const rodinna = $derived(komuPatri(uloha) !== 'ja')
   const ja = $derived(jadro().ja(uloha.priestor))
@@ -33,20 +33,30 @@
 </script>
 
 {#if rodinna}
-  <p class="komu male"><Ikona meno={uloha.komu === undefined ? 'rodina' : 'clovek'} velkost={17} />{veta}</p>
-  {#if tlacidla && daSaPrijat && clenovia.length > 1}
-    <div class="tlacidla">
-      <button class="tl" onclick={() => void prijmi(uloha)}>{ptxt().komu.beriem}</button>
-      {#if moja}<button class="tl" onclick={hotovo}>{ptxt().komu.hotovo}</button>{/if}
-    </div>
-  {/if}
+  <div class="stav">
+    <p class="male"><Ikona meno={uloha.komu === undefined ? 'rodina' : 'clovek'} velkost={17} />{veta}</p>
+    {#if daSaPrijat && clenovia.length > 1}
+      <div class="tlacidla">
+        <button class="tl" onclick={() => void prijmi(uloha)}>{ptxt().komu.beriem}</button>
+        {#if moja}<button class="tl" onclick={hotovo}>{ptxt().komu.hotovo}</button>{/if}
+      </div>
+    {/if}
+  </div>
 {/if}
 
 <style>
-  .komu {
+  .stav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 12px;
+  }
+  p {
     display: flex;
     align-items: center;
     gap: 5px;
+    min-width: 0;
     color: var(--text-2);
     overflow-wrap: anywhere;
   }
@@ -54,6 +64,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 6px;
   }
 </style>

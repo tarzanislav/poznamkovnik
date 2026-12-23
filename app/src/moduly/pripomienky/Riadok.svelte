@@ -63,14 +63,15 @@
   <button class="fajka" role="checkbox" aria-checked={hotova || prave} aria-label={hotova ? ptxt().ukony.vratit(uloha.nazov) : ptxt().ukony.vybavit(uloha.nazov)} onclick={prepni}><Stvorcek zaskrtnuty={hotova || prave} /></button>
   <div class="telo">
     <button class="otvor" onclick={otvor}>
-      <span class="nazov">{uloha.nazov}</span>
+      <span class="hore">
+        <span class="nazov">{uloha.nazov}</span>
+        {#if dni !== undefined && !hotova}<span class="ostava {naliehavost(dni)}">{dni < 0 ? ptxt().cas.po(-dni) : ptxt().cas.ostava(dni)}</span>{/if}
+      </span>
       {#if !hotova}<span class="popis" class:neskoro={skupina === 'zmeskane'}>{popis}</span>{/if}
     </button>
     <StavPridelenia {uloha} {clenovia} hotovo={prepni} />
   </div>
-  {#if dni !== undefined && !hotova}
-    <span class="ostava {naliehavost(dni)}">{dni < 0 ? ptxt().cas.po(-dni) : ptxt().cas.ostava(dni)}</span>
-  {:else if odloz && !hotova}
+  {#if odloz && !hotova}
     <button class="tl-ikona" aria-label={ptxt().ukony.odlozitCo(uloha.nazov)} onclick={odloz}><Ikona meno="hodiny" /></button>
   {/if}
 </div>
@@ -78,12 +79,10 @@
 <style>
   .uloha {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     padding: 4px 8px 4px 0;
   }
   .fajka {
-    align-self: flex-start;
     display: grid;
     flex: none;
     align-items: center;
@@ -94,9 +93,9 @@
     background: none;
   }
   .telo {
-    flex: 1 1 9rem;
+    flex: 1;
     min-width: 0;
-    padding: 2px 8px 6px 0;
+    padding: 2px 4px 6px 0;
   }
   .otvor {
     display: flex;
@@ -109,7 +108,16 @@
     background: none;
     text-align: left;
   }
+  .hore {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+  }
   .nazov {
+    /* Pri veľkom písme prejde lehota pod názov. */
+    flex: 1 1 min(5.5em, 100%);
+    min-width: 0;
     font-size: 1.125rem;
     font-weight: 550;
     line-height: 1.3;
@@ -133,8 +141,7 @@
   .ostava {
     flex: none;
     max-width: 100%;
-    margin-left: auto;
-    padding: 5px 11px;
+    padding: 4px 11px;
     border-radius: 999px;
     background: var(--papier-2);
     color: var(--text-2);

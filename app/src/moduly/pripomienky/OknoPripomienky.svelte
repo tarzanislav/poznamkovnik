@@ -109,13 +109,14 @@
       if (!dalsi || uzBolo(dalsi, termin.cas, Date.now())) return void ((hlaska = ptxt().zapis.uzBolo), poleDna.focus())
       datum = dalsi
     }
-    const [novyTermin, pravidlo, kto, naCo, pred] = [{ ...termin }, opakovanie || undefined, komu, ciel, [...predstihy]]
+    // Po zatvorení okna už jeho hodnoty ani vlastnosti neplatia.
+    const [novyTermin, pravidlo, kto, naCo, pred, poUlozeni] = [{ ...termin }, opakovanie || undefined, komu, ciel, [...predstihy], ulozena]
     zavri()
     if (!povodna) {
       const p = await pridajPripomienku({ nazov: co, termin: novyTermin, opakovanie: pravidlo, predstihy: pred, ciel: naCo }, kto)
       if (!p) return
       oznamSoSpat(ptxt().zapis.ulozene(slovom(p.termin)), { vrat: async () => void (await jadro().priestor(p.priestor)!.pripomienky.zmaz(p.id)) }, 'pridane')
-      ulozena?.()
+      poUlozeni?.()
       return
     }
     // Len to, čo človek naozaj zmenil; ostatné mohol medzitým upraviť niekto iný.
@@ -154,7 +155,7 @@
     <label><span class="popis-pola">{ptxt().detail.co}</span><input class="pole" bind:this={polePola} bind:value={nazov} maxlength="200" autocomplete="off" oninput={() => (hlaska = '')} /></label>
 
     <div class="skupina">
-      <label><span class="popis-pola">{ptxt().detail.den}</span><input class="pole" type="date" bind:this={poleDna} value={datum} onchange={(e) => zmenDen(e.currentTarget.value)} /></label>
+      <label><span class="popis-pola">{ptxt().detail.den}{#if datum}<span class="slovom">{slovom({ datum })}</span>{/if}</span><input class="pole" type="date" bind:this={poleDna} value={datum} onchange={(e) => zmenDen(e.currentTarget.value)} /></label>
       <div class="rychle">
         {#each rychleDni as r (r.datum)}<button type="button" class="tl" aria-pressed={datum === r.datum} onclick={() => zmenDen(r.datum)}>{r.text}</button>{/each}
       </div>
@@ -241,6 +242,12 @@
     display: flex;
     gap: 6px;
     color: var(--text-2);
+  }
+  /* Pole s dátumom píše zariadenie po svojom, aj „12/25/2026“; vedľa je to slovom. */
+  .slovom {
+    margin-left: 10px;
+    color: var(--text-2);
+    font-weight: 500;
   }
   .zle {
     color: var(--chyba);

@@ -565,9 +565,6 @@
     :global(:root:has(.uzke .navrhy)) {
       --nad-listou: 202px;
     }
-    :global(:root[data-klavesnica]:has(.uzke .navrhy)) {
-      --nad-listou: 136px;
-    }
     :global([data-klavesnica]) .zapisat {
       display: none;
     }
