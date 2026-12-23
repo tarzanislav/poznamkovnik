@@ -82,7 +82,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     height: var(--vyska, 100dvh);
-    place-items: center;
+    justify-items: center;
     overflow-y: auto;
   }
   .harok {
@@ -90,12 +90,14 @@
     flex-direction: column;
     width: 100%;
     min-height: 100%;
+    /* Na stred cez okraje: vyšší obsah než obrazovka sa potom začína hore a dá sa k nemu posunúť. */
+    margin: auto 0;
     padding: calc(var(--hore) + 20px) 0 calc(var(--dole) + 24px);
     border-radius: 0;
   }
   .hlava {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     padding-left: var(--m-5);
     align-items: center;
     min-height: 48px;
@@ -104,11 +106,11 @@
     margin-left: -12px;
   }
   .meno {
+    flex: 1 1 auto;
     padding-left: var(--m-3);
-    font-size: var(--p-4);
+    font-size: min(var(--p-4), 7vw);
     font-weight: 640;
     letter-spacing: -0.01em;
-    overflow-wrap: anywhere;
   }
   .jazyky {
     padding-right: var(--m-2);
@@ -120,8 +122,9 @@
     gap: var(--m-4);
     padding: clamp(28px, 9vh, 88px) var(--m-5) 0 var(--m-5);
   }
-  .mensie {
-    font-size: var(--p-3);
+  .meno.mensie {
+    flex-basis: 0;
+    font-size: min(var(--p-3), 6vw);
   }
   .obsah.vyssie {
     padding-top: var(--m-5);
@@ -149,10 +152,12 @@
     font-size: 1.2rem;
   }
   @media (min-width: 700px) {
+    main {
+      padding: 40px 0;
+    }
     .harok {
       width: 600px;
       min-height: 600px;
-      margin: 40px 0;
       padding: 32px 0 40px;
       border-radius: var(--r-harok);
       box-shadow: var(--tien-2);

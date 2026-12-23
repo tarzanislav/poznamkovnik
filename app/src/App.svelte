@@ -319,7 +319,10 @@
     grid-template-columns: minmax(0, 1fr);
     overflow-y: auto;
     height: var(--vyska, 100dvh);
-    place-items: center;
+    justify-items: center;
+  }
+  .sam > :global(*) {
+    margin: auto 0;
   }
   .ukazka {
     height: 26px;
