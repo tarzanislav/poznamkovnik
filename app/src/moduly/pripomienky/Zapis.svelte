@@ -68,15 +68,16 @@
     if (!n.datum) return void uprav()
     if (druh === 'pripomienka' && uzBolo(n.datum, n.cas, Date.now())) return void (hlaska = ptxt().zapis.uzBolo)
     const { nazov, datum, cas, opakovanie } = n
-    const povodny = text
+    // Vyčistením poľa sa zmení aj to, čo je z textu odvodené.
+    const [povodny, druhTerminu] = [text, kategoria]
     vycisti()
     pole.focus()
     const komu: Komu = predvolenyKomu()
-    const vec = kategoria ? await pridajTermin({ nazov, kategoria, do: datum }, komu) : await pridajPripomienku({ nazov, termin: { datum, cas }, opakovanie }, komu)
+    const vec = druhTerminu ? await pridajTermin({ nazov, kategoria: druhTerminu, do: datum }, komu) : await pridajPripomienku({ nazov, termin: { datum, cas }, opakovanie }, komu)
     // Neuložilo sa (napr. plné zariadenie): človek nesmie prísť o to, čo napísal.
     if (!vec) return void (text ||= povodny)
     const { pripomienky, terminy } = jadro().priestor(vec.priestor)!
-    oznamSoSpat(kategoria ? ptxt().zapis.terminUlozeny(slovom({ datum })) : ptxt().zapis.ulozene(slovom({ datum, cas })), { vrat: async () => void (await (kategoria ? terminy : pripomienky).zmaz(vec.id)) }, 'pridane')
+    oznamSoSpat(druhTerminu ? ptxt().zapis.terminUlozeny(slovom({ datum })) : ptxt().zapis.ulozene(slovom({ datum, cas })), { vrat: async () => void (await (druhTerminu ? terminy : pripomienky).zmaz(vec.id)) }, 'pridane')
   }
 </script>
 

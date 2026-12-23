@@ -156,7 +156,14 @@ class Telefon:
         self.v("POST", "/refresh")
 
     def chod(self, modul: str) -> None:
-        self.klik(self.prvok(f"nav a[href='#/{modul}']"))
+        odkaz = f"a[href='#/{modul}']"
+        # Čo sa na lištu telefónu nezmestí, je pod „Viac“.
+        if not self.js(f"return document.querySelector(\"nav {odkaz}\")?.checkVisibility() ?? false"):
+            self.klik(self.prvok("nav .len-uzke button"))
+            odkaz = f"dialog {odkaz}"
+        else:
+            odkaz = f"nav {odkaz}"
+        self.klik(self.prvok(odkaz))
         time.sleep(0.6)
 
     def nazvy(self) -> list[str]:

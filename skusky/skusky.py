@@ -1871,6 +1871,7 @@ VELKE_PISMO = r"""() => {
   }
   return [...new Set(v)]
 }"""
+OTAZKA = {"sk": "budúci piatok o piatej zubár", "cs": "příští pátek v pět zubař", "en": "next Friday at 5 dentist", "de": "nächsten Freitag um fünf Zahnarzt", "ru": "в следующую пятницу в пять врач"}
 JAZYKY = {"sk": "Slovenčina", "cs": "Čeština", "en": "English", "de": "Deutsch", "ru": "Русский"}
 
 
@@ -1882,7 +1883,7 @@ def skuska_r(s: Skuska) -> None:
     dialog = lambda: z.s.get_by_role("dialog")  # noqa: E731
 
     def pozri(kde: str) -> None:
-        for sirka in (390, 320):
+        for sirka in (390, 360, 320):
             z.s.set_viewport_size({"width": sirka, "height": 844})
             z.s.wait_for_timeout(120)
             zle.extend(f"{kde}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
@@ -1913,6 +1914,12 @@ def skuska_r(s: Skuska) -> None:
     z.chod("nakupy")
     z.pridaj_vec("Mlieko 2 l", "Chlieb")
     z.odskrtni("Chlieb")
+    z.chod("pripomienky")
+    z.pripomen("dnes 23:59 zavolať opravárovi")
+    z.pripomen("každý prvý pondelok 18:00 krúžok")
+    z.s.locator("label").filter(has_text="Termíny").click()
+    z.s.get_by_label("Nový termín").locator("visible=true").fill("Technická kontrola o 3 dni")
+    z.s.keyboard.press("Enter")
     for j, meno in JAZYKY.items():
         z.s.evaluate("location.hash = '#/nastavenia'")
         z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
@@ -1933,6 +1940,25 @@ def skuska_r(s: Skuska) -> None:
         z.s.locator(".stav-zoznamu .tl").click()
         z.s.locator(".obchod .posledne").wait_for()
         pozri(f"{j} v obchode")
+        z.s.evaluate("location.hash = '#/pripomienky'")
+        z.s.locator(".uloha .tl-ikona").first.wait_for()
+        pozri(f"{j} pripomienky")
+        z.s.locator(".uloha .tl-ikona").first.click()
+        okno_a_spat(f"{j} odloženie")
+        z.s.locator(".uloha .otvor").first.click()
+        okno_a_spat(f"{j} podrobnosti pripomienky")
+        z.s.locator(".pripomienky .uzke textarea").fill(OTAZKA[j])
+        z.s.locator(".moznost").first.wait_for()
+        pozri(f"{j} štítky zápisu")
+        z.s.locator(".pripomienky .uzke textarea").fill("")
+        z.s.evaluate("location.hash = '#/pripomienky/terminy'")
+        z.s.locator(".ostava").first.wait_for()
+        pozri(f"{j} termíny")
+        z.s.locator(".uloha .otvor").first.click()
+        okno_a_spat(f"{j} podrobnosti termínu")
+        z.s.evaluate("location.hash = '#/nastavenia'")
+        z.s.locator(".lista button").click()
+        okno_a_spat(f"{j} úprava lišty")
         z.s.evaluate("location.hash = '#/rodina'")
         z.s.locator("#zachranny-kod").wait_for()
         pozri(f"{j} rodina")
@@ -2194,8 +2220,250 @@ def skuska_t(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# ───────── w) Pripomienka pre druhého ─────────
+
+
+def skuska_w(s: Skuska) -> None:
+    """Mama pridelí pripomienku otcovi: otec ju dostane, vezme si ju a vybaví, mama vidí každý krok. Upozornenie počká, kým človek dopíše."""
+    mama = ucet(s, "mama")
+    mama.chod("pripomienky")
+    mama.s.get_by_text("Napíš, čo a kedy").wait_for()
+    s.ok("prázdna obrazovka povie, čo urobiť")
+    pole = mama.s.get_by_label("Nová pripomienka").locator("visible=true")
+    pole.fill("zajtra 7:00 zobrať kostým")
+    stitky = mama.s.locator(".stitky")
+    cakaj(lambda: "zajtra" in stitky.inner_text() and "7:00" in stitky.inner_text(), "štítky ešte pred uložením", 5)
+    s.over("Komu" not in stitky.inner_text() and mama.s.locator(".uloha").count() == 0, "kým človek neťukne, nič sa neuloží a kto nemá rodinu, o „Komu“ nič nevidí")
+    mama.pripomen("zajtra 7:00 zobrať kostým")
+    cakaj(lambda: mama.ulohy() == {"Zajtra": ["Zobrať kostým"]}, "pripomienka medzi zajtrajšími", 5)
+    s.over("len keď je otvorený" in mama.text(), "pri prvej pripomienke je napísané, že pri zavretej aplikácii nič nepríde")
+    mama.fot(str(s.priecinok / "w-prva.png"))
+    mama.tl("Rozumiem").click()
+    mama.uloha("Zobrať kostým").locator(".otvor").click()
+    s.over(mama.s.get_by_role("group", name="Komu").count() == 0, "ani v podrobnostiach nie je „Komu“")
+    mama.zavri_okno()
+
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    mama.chod("pripomienky")
+    mama.pripomen("zajtra o pol ôsmej kúpiť chlieb")
+    mama.uloha("Kúpiť chlieb").locator(".otvor").click()
+    mama.s.get_by_role("dialog").locator("label").filter(has_text="Otec").click()
+    mama.fot(str(s.priecinok / "w-komu.png"))
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    cakaj(lambda: "Otec: zatiaľ nevidené" in mama.uloha("Kúpiť chlieb").inner_text(), "stav pridelenia", 10)
+    s.ok("mama pridelila pripomienku a vidí, že ju otec ešte nevidel")
+
+    otec.s.locator(".toast").filter(has_text="Od: Mama: Kúpiť chlieb").wait_for(timeout=40_000)
+    otec.s.locator("nav .bodka").first.wait_for()
+    otec.fot(str(s.priecinok / "w-pridelene.png"))
+    s.ok("otec sa o nej dozvie, nech je na ktorejkoľvek obrazovke, a na lište svieti bodka")
+    s.over("Otec: zatiaľ nevidené" in mama.uloha("Kúpiť chlieb").inner_text(), "samotné doručenie ešte neznamená videné")
+    otec.chod("pripomienky")
+    u = otec.uloha("Kúpiť chlieb")
+    cakaj(lambda: "Od: Mama" in u.inner_text().replace("\u00a0", " ") and u.get_by_role("button", name="Hotovo").count() == 1, "kto ju poslal a tlačidlá", 10)
+    s.over(otec.ulohy() == {"Zajtra": ["Kúpiť chlieb"]}, "otec vidí len pridelenú, mamina vlastná pripomienka ostala jej")
+    cakaj(lambda: "Otec: videné" in mama.uloha("Kúpiť chlieb").inner_text(), "mama vidí, že ju otec videl", 40)
+    otec.fot(str(s.priecinok / "w-otec.png"))
+    u.get_by_role("button", name="Beriem").click()
+    cakaj(lambda: "Berie to Otec" in mama.uloha("Kúpiť chlieb").inner_text(), "mama vidí, že to otec berie", 40)
+    u.get_by_role("checkbox").click()
+    cakaj(lambda: otec.ulohy() == {"Vybavené": ["Kúpiť chlieb"]}, "u otca vybavené", 5)
+    cakaj(lambda: mama.ulohy().get("Vybavené") == ["Kúpiť chlieb"] and "Vybavené: Otec" in mama.uloha("Kúpiť chlieb").inner_text(), "u mamy vybavené", 40)
+    s.ok("videné, „Beriem“ aj „Hotovo“ vidí mama bez toho, aby čokoľvek otvorila")
+    otec.s.locator(".toast .akcia").click()
+    cakaj(lambda: mama.ulohy().get("Zajtra") == ["Zobrať kostým", "Kúpiť chlieb"], "vrátený krok u mamy", 40)
+    s.ok("vybavenie sa dá jedným ťuknutím vrátiť a vráti sa u oboch")
+
+    # Upozornenie v otvorenej aplikácii. V noci by ho odložili tiché hodiny, preto sa najprv vypnú.
+    mama.menu("Tiché hodiny")
+    mama.s.get_by_role("switch", name="Neruší ma v noci").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    mama.pripomen("o 1 minútu vypnúť rúru")
+    zaciatok = time.monotonic()
+    cakaj(lambda: "Vypnúť rúru" in str(mama.ulohy()), "pripomienka o minútu", 5)
+    mama.chod("nakupy")
+    vec = mama.s.get_by_role("textbox", name="Pridať na zoznam").locator("visible=true").first
+    pruh = mama.s.locator(".pruh")
+    while time.monotonic() - zaciatok < 130:
+        vec.press_sequentially("a")
+        s_pruhom = pruh.count()
+        if s_pruhom or mama.s.evaluate("new Date().getSeconds()") == 8 and time.monotonic() - zaciatok > 62:
+            break
+        time.sleep(0.7)
+    s.over(pruh.count() == 0, "kým človek píše, upozornenie počká")
+    vec.fill("")
+    pruh.wait_for(timeout=30_000)
+    s.over("Vypnúť rúru" in pruh.inner_text(), "keď dopísal, ukáže sa pruh s pripomienkou")
+    prekryte = mama.s.evaluate("""() => {
+      const p = document.querySelector('.pruh').getBoundingClientRect()
+      return [...document.querySelectorAll('h1, .pole-pridat, .posun')].filter((e) => e.checkVisibility()).some((e) => { const r = e.getBoundingClientRect(); return r.top < p.bottom && r.bottom > p.top })
+    }""")
+    s.over(not prekryte, "pruh obsah odsunie, nič neprekryje")
+    mama.fot(str(s.priecinok / "w-pruh.png"))
+    pruh.get_by_role("button", name="Odložiť").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name=re.compile("^O hodinu")).click()
+    pruh.wait_for(state="detached")
+    mama.s.locator(".toast").filter(has_text="Odložené na").wait_for()
+    s.ok("odloženie priamo z pruhu dvoma ťuknutiami")
+    s.over(otec.s.locator(".pruh").count() == 0, "otca mamina vlastná pripomienka neruší")
+    s.bez_chyb()
+
+
+# ───────── x) Lišta s Viac a zápis jedným riadkom ─────────
+
+# Klávesnica telefónu zmenší len viditeľnú časť stránky; Chrome bez obrazovky ju nemá.
+KLAVESNICA = "(h) => { Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => h ?? innerHeight }); visualViewport.dispatchEvent(new Event('resize')) }"
+
+
+def skuska_x(s: Skuska) -> None:
+    """Lišta s najviac štyrmi časťami a „Viac“, zápis jedným riadkom, pripomienka z poznámky a zo zoznamu, zmeškané po návrate."""
+    z = ucet(s, "babka", hodiny=True)
+    lista = lambda: z.s.evaluate("[...document.querySelectorAll('nav .polozka')].filter((p) => p.checkVisibility()).map((p) => p.querySelector('.nazov').innerText)")  # noqa: E731
+    s.over(lista() == ["Poznámky", "Nákupy", "Pripomienky", "Rodina", "Viac"], "na telefóne sú štyri časti a Viac")
+    z.chod("nastavenia")
+    s.over(z.s.locator("nav [aria-current]").locator("visible=true").inner_text().strip() == "Viac", "na obrazovke spod „Viac“ je na lište vyznačené Viac")
+    z.tl("Upraviť lištu").click()
+    for _ in range(4):
+        z.tl("Nastavenia vyššie").click()
+    z.s.get_by_role("switch", name="Nákupy").click()
+    z.fot(str(s.priecinok / "x-lista.png"))
+    z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
+    cakaj(lambda: lista() == ["Nastavenia", "Poznámky", "Pripomienky", "Rodina"], "nové poradie bez Nákupov", 5)
+    z.s.reload()
+    z.s.locator("nav").wait_for()
+    cakaj(lambda: lista() == ["Nastavenia", "Poznámky", "Pripomienky", "Rodina"], "poradie po obnovení", 10)
+    s.ok("poradie aj vypnutý modul ostanú po obnovení; keď sa všetko zmestí, Viac tam nie je")
+    z.s.set_viewport_size({"width": 1200, "height": 850})
+    s.over(lista() == ["Nastavenia", "Poznámky", "Pripomienky", "Rodina"], "na počítači je v paneli všetko zapnuté a žiadne Viac")
+    z.s.set_viewport_size({"width": 390, "height": 844})
+    z.chod("nastavenia")
+    z.tl("Upraviť lištu").click()
+    z.s.get_by_role("switch", name="Nákupy").click()
+    z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
+
+    # Zápis jedným riadkom.
+    z.chod("pripomienky")
+    z.pripomen("zubár zajtra o piatej")
+    z.s.get_by_role("alert").get_by_text("Ťukni na to, čo platí.").wait_for()
+    s.over(z.s.locator(".uloha").count() == 0, "nejasný čas sa neuhádne a nič sa neuloží")
+    z.fot(str(s.priecinok / "x-nejasne.png"))
+    z.s.locator(".moznost").filter(has_text="17:00").click()
+    z.s.locator(".pripomienky .uzke .pridat").click()
+    cakaj(lambda: "17:00" in z.uloha("Zubár").inner_text(), "zubár o 17:00", 5)
+    s.ok("„o piatej“ sa spýta, či ráno alebo poobede")
+    z.pripomen("kúpiť známky")
+    okno = z.s.get_by_role("dialog")
+    okno.wait_for()
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.get_by_role("alert").wait_for()
+    okno.get_by_role("button", name="Zajtra", exact=True).click()
+    okno.get_by_role("button", name="Uložiť").click()
+    cakaj(lambda: "Kúpiť známky" in z.ulohy().get("Zajtra", []), "známky zajtra", 5)
+    s.over(z.s.get_by_label("Nová pripomienka").locator("visible=true").input_value() == "", "bez dňa sa okno opýta kedy; potom je pole prázdne")
+    z.pripomen("každý deň 9:00 lieky")
+    cakaj(lambda: z.uloha("Lieky").count() == 1, "opakovaná pripomienka", 5)
+    pred = z.uloha("Lieky").inner_text()
+    s.over("každý deň" in pred, "pri opakovanej je napísané, ako často")
+    z.uloha("Lieky").get_by_role("checkbox").evaluate("(t) => { t.click(); t.click() }")
+    z.ctx.clock.run_for(600)
+    cakaj(lambda: z.uloha("Lieky").inner_text() != pred, "opakovaná sa posunie", 5)
+    z.s.locator(".toast").filter(has_text="Najbližšie").get_by_role("button", name="Vrátiť").click()
+    cakaj(lambda: z.uloha("Lieky").inner_text() == pred, "vrátený krok", 5)
+    s.ok("vybavená opakovaná sa posunie na ďalší deň, dvojité ťuknutie len raz, a dá sa vrátiť")
+
+    # Termíny.
+    z.s.locator("label").filter(has_text="Termíny").click()
+    pole = z.s.get_by_label("Nový termín").locator("visible=true")
+    pole.fill("STK o 10 dní")
+    cakaj(lambda: "STK" in z.s.locator(".stitky").inner_text(), "druh termínu podľa názvu", 5)
+    pole.press("Enter")
+    cakaj(lambda: "o 10 dní" in z.uloha("STK").inner_text().replace("\u00a0", " ") and "Iné" not in z.uloha("STK").inner_text(), "termín s ostávajúcimi dňami", 5)
+    s.over(list(z.ulohy()) == ["Do 30 dní"], "termín je v skupine Do 30 dní a dni sú napísané slovom")
+
+    # Z poznámky a zo zoznamu; pripomienka ich otvorí.
+    z.chod("poznamky")
+    z.s.locator(".zapisat").click()
+    z.s.get_by_label("Čo si chceš zapísať?").fill("Kúpiť sviečky")
+    s.over(z.tl("Pripomenúť").count() == 0, "bez času sa v rýchlom zápise pripomienka neponúka")
+    z.s.get_by_label("Čo si chceš zapísať?").fill("Zavolať Eve pozajtra 16:30")
+    z.tl("Pripomenúť").click()
+    druhe = z.s.get_by_role("dialog").last
+    cakaj(lambda: druhe.get_by_label("Čo treba pripomenúť").input_value() == "Zavolať Eve", "vyplnené okno", 5)
+    z.fot(str(s.priecinok / "x-rychly-zapis.png"))
+    druhe.get_by_role("button", name="Uložiť", exact=True).click()
+    z.s.get_by_role("dialog").first.wait_for(state="detached")
+    s.over(z.poznamky() == [], "z jedného riadka s časom je pripomienka, nie aj poznámka")
+    z.rychly_zapis("Recept na koláč\n2 vajcia")
+    z.otvor_poznamku("Recept na koláč")
+    z.menu("Pripomenúť")
+    okno.get_by_role("button", name="Zajtra", exact=True).click()
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    z.zavri_poznamku()
+    z.chod("nakupy")
+    z.menu("Pripomenúť")
+    okno.get_by_role("button", name="Dnes", exact=True).click()
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    z.chod("pripomienky")
+    z.s.locator("label").filter(has_text="Pripomienky").click()
+    z.uloha("Nákup").locator(".otvor").click()
+    okno.get_by_role("button", name="Nákup", exact=True).click()
+    cakaj(lambda: "#/nakupy/" in z.s.url, "pripomienka otvorí zoznam", 5)
+    z.chod("pripomienky")
+    z.uloha("Recept na koláč").locator(".otvor").click()
+    with z.s.expect_download() as d:
+        okno.get_by_role("button", name="Pridať do kalendára").click()
+    ics = Path(d.value.path()).read_text()
+    s.over("SUMMARY:Recept na koláč" in ics and "BEGIN:VALARM" in ics and d.value.suggested_filename == "recept-na-kolac.ics", "pripomienka sa dá uložiť pre kalendár aj s upozornením")
+    okno.get_by_role("button", name="Recept na koláč", exact=True).click()
+    z.editor().wait_for()
+    s.ok("pripomienka otvorí svoju poznámku aj zoznam")
+    z.zavri_poznamku()
+
+    # Klávesnica na malom telefóne: oznam o pridaní nezakryje zoznam ani pole.
+    z.s.set_viewport_size({"width": 360, "height": 600})
+    z.chod("nakupy")
+    vec = z.s.get_by_role("textbox", name="Pridať na zoznam").locator("visible=true").first
+    vec.click()
+    z.s.evaluate(KLAVESNICA, 340)
+    z.pridaj_vec("mlieko", "chlieb", "syr")
+    z.s.locator(".toast").filter(has_text="Pridané 3 veci").wait_for()
+    z.ctx.clock.run_for(400)
+    prekryva = z.s.evaluate("""() => {
+      const t = document.querySelector('.toast').getBoundingClientRect()
+      return [...document.querySelectorAll('.harok, .stav-zoznamu, .uzke')].filter((e) => e.checkVisibility()).filter((e) => e.getBoundingClientRect().top < t.bottom).map((e) => e.className)
+    }""")
+    z.fot(str(s.priecinok / "x-klavesnica.png"))
+    s.over(prekryva == [], "pri otvorenej klávesnici je oznam hore a zoznam aj pole ostanú voľné")
+    z.s.evaluate(KLAVESNICA, None)
+    z.s.set_viewport_size({"width": 390, "height": 844})
+
+    # Telefón spal: po návrate je z toho, čo medzitým malo zaznieť, jeden súhrn.
+    z.chod("pripomienky")
+    z.menu("Tiché hodiny")
+    z.s.get_by_role("switch", name="Neruší ma v noci").click()
+    okno.get_by_role("button", name="Uložiť").click()
+    z.pripomen("o 5 minút zaliať kvety")
+    z.pripomen("o 6 minút vyvetrať")
+    cakaj(lambda: z.uloha("Vyvetrať").count() == 1, "dve pripomienky", 5)
+    z.chod("poznamky")
+    z.ctx.clock.fast_forward(40 * MINUTA)
+    z.s.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    z.ctx.clock.run_for(3000)
+    pruh = z.s.locator(".pruh")
+    pruh.filter(has_text="Zmeškané 2 pripomienky").wait_for(timeout=20_000)
+    z.fot(str(s.priecinok / "x-zmeskane.png"))
+    pruh.get_by_role("button", name="Ukázať").click()
+    cakaj(lambda: z.ulohy().get("Zmeškané") == ["Zaliať kvety", "Vyvetrať"], "zmeškané navrchu", 10)
+    s.over(pruh.count() == 0, "po návrate jeden súhrn „Zmeškané“, ukáže ich na zozname a zmizne")
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s, skuska_t,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s, skuska_t, skuska_w, skuska_x,
 )}
 ZOSTAVA = Path()
 

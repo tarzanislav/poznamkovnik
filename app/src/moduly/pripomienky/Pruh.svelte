@@ -23,6 +23,9 @@
   const ulohy = sledujUlohy()
   const cas = sledujCas()
 
+  /** Jadro berie upozornenie ako zmeškané po desiatich minútach. */
+  const MESKA = 11 * 60_000
+
   /** Čo už zaznelo a človek na to ešte nereagoval; najnovšie prvé. */
   let ukazane = $state.raw<readonly Upozornenie[]>([])
   let odklada = $state.raw<Pripomienka>()
@@ -35,7 +38,9 @@
     const skus = () => {
       const o = dalsie.kedy - Date.now()
       // Rozpísaný text ani otvorené okno sa nikomu nepohne; skúsi sa to o chvíľu.
-      if (o > 0 || !smiePonuknut() || document.visibilityState !== 'visible') casovac = setTimeout(skus, o > 0 ? Math.min(o, 60_000) : 2000)
+      // Telefón spal: z toho, čo medzitým prešlo, urobí plán jeden súhrn.
+      if (o < -MESKA && dalsie.druh !== 'zmeskane') upozornenia.prepocitaj()
+      else if (o > 0 || !smiePonuknut() || document.visibilityState !== 'visible') casovac = setTimeout(skus, o > 0 ? Math.min(o, 60_000) : 2000)
       else {
         ukazane = [dalsie, ...untrack(() => ukazane)]
         void upozornenia.zaznelo(dalsie.kluce).catch(() => {})
@@ -86,15 +91,22 @@
   })
   $effect(() => () => (caka.nieco = false))
 
+  /** Čo mi niekto práve pridelil. Udalosť môže prísť skôr než samotný záznam, preto sa naň počká. */
+  let pridelene = $state.raw<readonly { readonly id: string; readonly kto: string }[]>([])
   $effect(() =>
     synchronizacia.udalosti((u) => {
-      if (u.druh !== 'pridelene_mne' || (u.co !== 'pripomienka' && u.co !== 'termin')) return
-      const { id, pridelil } = u
-      const z = jadro().priestory.hodnota().flatMap((p) => [p.pripomienky.jeden(id).hodnota(), p.terminy.jeden(id).hodnota()]).find(Boolean)
-      if (!z) return
-      oznam(`${ptxt().komu.od(meno(rodina.clenovia.hodnota(), pridelil))}: ${z.nazov}`, { ms: 12_000, akcia: { text: ptxt().ukony.otvorit, spusti: () => chod('pripomienky', id) } })
+      if (u.druh === 'pridelene_mne' && (u.co === 'pripomienka' || u.co === 'termin')) pridelene = [...pridelene, { id: u.id, kto: u.pridelil }]
     }),
   )
+  $effect(() => {
+    for (const x of pridelene) {
+      const z = [...ulohy.pripomienky, ...ulohy.terminy].find((v) => v.id === x.id)
+      if (!z) continue
+      pridelene = pridelene.filter((v) => v !== x)
+      oznam(`${ptxt().komu.od(meno(rodina.clenovia.hodnota(), x.kto))}: ${z.nazov}`, { ms: 12_000, akcia: { text: ptxt().ukony.otvorit, spusti: () => chod('pripomienky', x.id) } })
+      return
+    }
+  })
 </script>
 
 <div class="miesto netlacit" role="status">

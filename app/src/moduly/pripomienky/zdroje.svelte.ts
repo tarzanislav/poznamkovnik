@@ -3,17 +3,26 @@ import type { Clen, Pripomienka, Termin } from '@poznamkovnik/jadro'
 import { jadro } from '../../lib/app.svelte'
 import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
 
+/** Kým sa vec presúva medzi mojím priestorom a rodinou, je na chvíľu na oboch miestach s tým istým Id; platí novšia. */
+function razKazdu<T extends Pripomienka | Termin>(veci: readonly T[]): readonly T[] {
+  const v = new Map<string, T>()
+  for (const x of veci) if (!v.has(x.id) || v.get(x.id)!.upravene <= x.upravene) v.set(x.id, x)
+  return v.size === veci.length ? veci : [...v.values()]
+}
+
 /** Pripomienky a termíny zo všetkých priestorov a ľudia, ktorým sa dajú prideliť. Volať len pri vzniku komponentu. */
 export function sledujUlohy() {
   const priestory = sleduj(() => jadro().priestory)
   const pripomienky = sledujVsetky<Pripomienka>(() => (priestory.hodnota ?? []).map((p) => p.pripomienky.vsetky))
   const terminy = sledujVsetky<Termin>(() => (priestory.hodnota ?? []).map((p) => p.terminy.vsetky))
+  const jedinePripomienky = $derived(razKazdu(pripomienky.hodnota))
+  const jedineTerminy = $derived(razKazdu(terminy.hodnota))
   return {
     get pripomienky() {
-      return pripomienky.hodnota
+      return jedinePripomienky
     },
     get terminy() {
-      return terminy.hodnota
+      return jedineTerminy
     },
     get nacitane() {
       return priestory.nacitane && pripomienky.nacitane && terminy.nacitane
