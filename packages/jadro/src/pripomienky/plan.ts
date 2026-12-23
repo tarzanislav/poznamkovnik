@@ -20,7 +20,7 @@ import { casTerminu, casVDen, pravidloZTextu, RANO, terminVDen, terminZCasu, vys
 import { koniecOkna, oknaTicha } from './ticho'
 
 const MINUTA = 60_000
-/** Na koľko dní dopredu plán siaha. */
+/** Na koľko dní dopredu plán siaha, keď si volajúci nepovie inak. */
 const DOPREDU = 14 * DEN
 /** Staršie upozornenie už ako zmeškané nepríde; vec ostáva v zozname medzi zmeškanými. Dlhšie sa pamätá aj to, čo zaznelo. */
 export const SPAT = 30 * DEN
@@ -33,7 +33,7 @@ const STUPNE = [
 ] as const
 /** Strážca: od koľkých dní pred termínom denne a koľko dní po ňom ešte. */
 const DENNE_OD = 3
-const PO_TERMINE = 7
+export const PO_TERMINE = 7
 /** Po koľkých dňoch bez odozvy sa prvé upozornenie Strážcu zopakuje výraznejšie. */
 const ZNOVA_PO = 3
 
@@ -55,18 +55,19 @@ interface Skupina {
 const kluc = (id: string, vyskyt: string, krok: string | number): string => `${id}|${vyskyt}|${krok}`
 
 export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: NastaveniaPlanu): readonly Upozornenie[] {
-  const { ja, zaznelo } = nastavenia
+  const { ja, zaznelo, dopredu = DOPREDU } = nastavenia
   const pasmo = nastavenia.pasmo ?? pasmoZariadenia()
-  const ticho = oknaTicha(nastavenia.tiche_hodiny, pasmo, teraz - SPAT, (SPAT + DOPREDU) / DEN + 8)
+  const ticho = oknaTicha(nastavenia.tiche_hodiny, pasmo, teraz - SPAT, (SPAT + dopredu) / DEN + 8)
   const plan: Upozornenie[] = []
   const poTichu = new Map<Cas, Skupina>()
   const zmeskane: Skupina = { polozky: new Map(), kluce: [], uroven: 1 }
 
   const zarad = (k: Krok): void => {
-    if (zaznelo.has(k.kluc) || k.kedy > teraz + DOPREDU) return
+    if (zaznelo.has(k.kluc) || k.kedy > teraz + dopredu) return
     const kedy = koniecOkna(ticho, k.kedy) ?? k.kedy
-    if (kedy < teraz - DOBEH) pridaj(zmeskane, k)
-    else if (kedy === k.kedy) plan.push({ kluc: k.kluc, kedy, druh: k.polozka.co, uroven: k.uroven, polozky: [k.polozka], kluce: [k.kluc] })
+    if (kedy < teraz - DOBEH) {
+      if (nastavenia.lenBuduce !== true) pridaj(zmeskane, k)
+    } else if (kedy === k.kedy) plan.push({ kluc: k.kluc, kedy, druh: k.polozka.co, uroven: k.uroven, polozky: [k.polozka], kluce: [k.kluc] })
     else {
       let s = poTichu.get(kedy)
       if (s === undefined) poTichu.set(kedy, (s = { polozky: new Map(), kluce: [], uroven: 1 }))
@@ -76,11 +77,11 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
 
   const videne = new Set<string>()
   const moja = (z: Pripomienka | Termin): boolean => {
-    if (z.zmazane !== undefined || (z.komu !== undefined && z.komu !== ja) || videne.has(z.id)) return false
+    if (!jePreMna(z, ja) || videne.has(z.id)) return false
     videne.add(z.id)
     return true
   }
-  for (const p of zaznamy.pripomienky) if (moja(p)) for (const k of krokyPripomienky(p, teraz, pasmo, zaznelo)) zarad(k)
+  for (const p of zaznamy.pripomienky) if (moja(p)) for (const k of krokyPripomienky(p, teraz, pasmo, zaznelo, dopredu)) zarad(k)
   for (const t of zaznamy.terminy) if (moja(t)) for (const k of krokyTerminu(t, teraz, pasmo, zaznelo)) zarad(k)
 
   if (zmeskane.kluce.length > 0) {
@@ -104,6 +105,21 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
   return plan.sort((a, b) => a.kedy - b.kedy || (a.kluc < b.kluc ? -1 : 1))
 }
 
+/** Pridelené mne, moje bez „Komu“ a spoločné bez „Komu“ (0009 A2). */
+export const jePreMna = (z: Pripomienka | Termin, ja: string): boolean => z.zmazane === undefined && (z.komu === undefined || z.komu === ja)
+
+/** Neskoršie opakovania tej istej veci, ktoré po odozve na toto upozornenie už netreba. */
+export function zrusiOdozva(u: Upozornenie): readonly string[] {
+  return u.kluce.flatMap((k) => {
+    const [id = '', vyskyt = '', krok = ''] = k.split('|')
+    const p = u.polozky.find((x) => x.zaznam.id === id)
+    if (p === undefined) return []
+    if (!('termin' in p.zaznam)) return krok === String(predstihTerminu(p.zaznam.kategoria)) ? [kluc(id, vyskyt, 'znova')] : []
+    const stupnuje = p.zaznam.stupnovanie === 'bezne' && Number(krok) <= Math.min(...p.zaznam.predstihy, ...(p.zaznam.predstihy.length === 0 ? [0] : []))
+    return stupnuje ? STUPNE.map(([x]) => kluc(id, vyskyt, x)) : []
+  })
+}
+
 /** V súhrne je každý záznam raz, s posledným výskytom. */
 function pridaj(s: Skupina, k: Krok): void {
   s.polozky.set(k.polozka.zaznam.id, k.polozka)
@@ -115,7 +131,7 @@ function pridaj(s: Skupina, k: Krok): void {
 export const prveUpozornenie = (p: Pick<Pripomienka, 'termin' | 'predstihy'>, pasmo?: string): Cas =>
   casTerminu(p.termin, pasmo) - Math.max(0, ...p.predstihy) * MINUTA
 
-function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: NastaveniaPlanu['zaznelo']): Generator<Krok> {
+function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: NastaveniaPlanu['zaznelo'], dopredu: number): Generator<Krok> {
   if (p.stav === 'hotova' || p.stav === 'zrusena') return
   const predstihy = p.predstihy.length === 0 ? [0] : [...new Set(p.predstihy)].sort((a, b) => b - a)
   const kroky: (readonly [krok: number, uroven: Uroven])[] = predstihy.map((x) => [x, 1])
@@ -123,7 +139,7 @@ function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: N
   const odlozene = p.stav === 'odlozena' ? p.odlozene_do : undefined
   let odlozenyVyskyt = p.termin
   const dnes = naMiestny(pasmo, teraz).den
-  const zaDnom = dnes + DOPREDU / DEN + Math.ceil(predstihy[0]! / 1440) + 1
+  const zaDnom = dnes + dopredu / DEN + Math.ceil(predstihy[0]! / 1440) + 1
   // Zo starších výskytov opakovanej veci stačí posledný; keby zmeškaná bola každý deň mesiaca, vie sa o nej raz.
   const dni: number[] = []
   for (const { den } of vyskyty(p.termin, p.opakovanie === undefined ? undefined : pravidloZTextu(p.opakovanie), dnes - SPAT / DEN - 1)) {
@@ -140,7 +156,7 @@ function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: N
     const zareagoval = p.stupnovanie === 'bezne' && kroky.some(([x]) => x <= predstihy.at(-1)! && zaznelo.get(kluc(p.id, meno, x))?.odozva !== undefined)
     for (const [krok, uroven] of kroky) {
       const kedy = cas - krok * MINUTA
-      if (kedy < teraz - SPAT || kedy > teraz + DOPREDU || kedy < odKedy(p, cas, teraz) || (odlozene !== undefined && kedy <= odlozene) || (krok < 0 && zareagoval)) continue
+      if (kedy < teraz - SPAT || kedy > teraz + dopredu || kedy < odKedy(p, cas, teraz) || (odlozene !== undefined && kedy <= odlozene) || (krok < 0 && zareagoval)) continue
       yield { kluc: kluc(p.id, meno, krok), kedy, uroven, polozka: { co: 'pripomienka', zaznam: p, vyskyt } }
     }
   }
@@ -149,7 +165,7 @@ function* krokyPripomienky(p: Pripomienka, teraz: Cas, pasmo: string, zaznelo: N
   }
 }
 
-const menoVyskytu = ({ datum, cas }: MiestnyTermin): string => (cas === undefined ? datum : `${datum}T${cas}`)
+export const menoVyskytu = ({ datum, cas }: MiestnyTermin): string => (cas === undefined ? datum : `${datum}T${cas}`)
 
 /**
  * Čo malo zaznieť skôr, než záznam vznikol, nie je zmeškané. Predstih, ktorý prešiel pred poslednou úpravou veci, čo

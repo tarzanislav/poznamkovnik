@@ -2,8 +2,8 @@
 // Časť Androidu, ktorá nepotrebuje prehliadač: prevod údajov pre doplnok „obal“
 // (src-tauri/gen/android/app/…/ObalPlugin.kt), úschova kľúčov a postup aktualizácie.
 
-import type { Uschova } from '@poznamkovnik/jadro'
-import type { NovaVerzia, VysledokKontroly, VysledokUkonu } from './rozhranie'
+import type { StavTelefonu, UdalostTelefonu, Uschova } from '@poznamkovnik/jadro'
+import type { NovaVerzia, Telefon, VysledokKontroly, VysledokUkonu } from './rozhranie'
 
 /** Zavolá príkaz doplnku. */
 export type Volaj = <T>(prikaz: string, argumenty?: Record<string, unknown>) => Promise<T>
@@ -59,6 +59,48 @@ export async function ukon(praca: Promise<unknown>): Promise<VysledokUkonu> {
     return 'hotovo'
   } catch (chyba) {
     return naChybu(chyba).kod === 'zrusene' ? 'zrusene' : 'nejde'
+  }
+}
+
+/**
+ * Budíky pripomienok (…/Budiky.kt). Názvy pripomienok idú len do príkazu `budiky_naplanuj`. `priTuknuti` ohlási, že
+ * človek ťukol na upozornenie; na čo, povie až `budiky_zaznelo`, aby sa jadro najprv dozvedelo, čo zaznelo.
+ */
+export function telefonAndroid(volaj: Volaj, priTuknuti: (prijemca: () => void) => () => void): Telefon {
+  let otvor: ((zaznam: string) => void) | undefined
+  let caka: string | undefined
+  return {
+    budiky: {
+      stav: () => volaj<StavTelefonu>('budiky_stav'),
+      opytajSa: () => volaj('budiky_povolenie'),
+      async naplanuj(plan, potvrdene, zhasni) {
+        await volaj('budiky_naplanuj', { plan: JSON.stringify(plan), potvrdene, zhasni })
+      },
+      async zaznelo() {
+        const v = await volaj<{ udalosti: UdalostTelefonu[]; ukazane: string[]; otvorit?: string }>('budiky_zaznelo')
+        if (v.otvorit !== undefined) {
+          if (otvor) otvor(v.otvorit)
+          else caka = v.otvorit
+        }
+        return { udalosti: v.udalosti, ukazane: v.ukazane }
+      },
+      async zmaz() {
+        await volaj('budiky_zmaz')
+      },
+    },
+    pocuvaj(prijemca) {
+      otvor = prijemca.otvor
+      if (caka !== undefined) otvor(caka)
+      caka = undefined
+      const zrus = priTuknuti(prijemca.ukazane)
+      prijemca.ukazane()
+      return () => {
+        otvor = undefined
+        zrus()
+      }
+    },
+    jeSamsung: async () => (await volaj<{ vyrobca: string }>('budiky_stav')).vyrobca === 'samsung',
+    nastavenia: (co) => ukon(volaj('budiky_nastavenia', { aplikacia: co === 'aplikacia' })),
   }
 }
 

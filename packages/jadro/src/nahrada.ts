@@ -734,7 +734,10 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
           else h.nastav(hodnota)
         }),
     },
-    upozornenia: new UpozorneniaZariadenia({ teraz: p.teraz, ja: () => JA, priestory, nastavenia, nacitaj: async () => ({}), uloz: () => p.pockaj() }),
+    upozornenia: new UpozorneniaZariadenia({ teraz: p.teraz, ja: () => JA, priestory, nastavenia, nacitaj: async () => ({}), uloz: () => p.pockaj(),
+      // Náhrada nemá server, preto upozornenia do zavretej aplikácie nesľubuje.
+      dorucovanie: { teraz: p.teraz, toto: '', spolocne: false, kluc: new Uint8Array(32), zariadenia: () => ({ vsetky: [], odpojene: new Set() }), zapis: async () => {}, posli: () => false, nacitaj: async () => ({}), uloz: async () => {} },
+    }),
     zaloha: {
       exportuj: async () => {
         await p.pockaj(p.oneskorenie * 5)

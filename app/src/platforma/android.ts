@@ -2,7 +2,7 @@
 // Platforma: aplikácia pre Android (obal Tauri, src-tauri/).
 
 import { addPluginListener, invoke } from '@tauri-apps/api/core'
-import { Aktualizacie, naChybu, ukon, uschovaAndroid, vzhladPozadia, type Volaj } from './android-most'
+import { Aktualizacie, naChybu, telefonAndroid, ukon, uschovaAndroid, vzhladPozadia, type Volaj } from './android-most'
 import type { ObalPlatformy } from './rozhranie'
 
 const volaj: Volaj = async (prikaz, argumenty) => {
@@ -169,6 +169,11 @@ export function androidPlatforma(): PlatformaAndroid {
     skontrolujVerziu: () => aktualizacie.skontrolujHned(),
     pripravNovuVerziu: (postup, zrus) => aktualizacie.priprav(postup, zrus),
     prejdiNaNovuVerziu: () => aktualizacie.prejdi(),
+
+    telefon: telefonAndroid(volaj, (prijemca) => {
+      const posluchac = addPluginListener('obal', 'upozornenie', prijemca)
+      return () => void posluchac.then((p) => p.unregister()).catch(() => {})
+    }),
 
     priZdielanomTexte(prijemca) {
       let koniec = false

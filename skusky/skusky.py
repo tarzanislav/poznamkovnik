@@ -2416,7 +2416,11 @@ def skuska_w(s: Skuska) -> None:
     s.over("Komu" not in stitky.inner_text() and mama.s.locator(".uloha").count() == 0, "kým človek neťukne, nič sa neuloží a kto nemá rodinu, o „Komu“ nič nevidí")
     mama.pripomen("zajtra 7:00 zobrať kostým")
     cakaj(lambda: mama.ulohy() == {"Zajtra": ["Zobrať kostým"]}, "pripomienka medzi zajtrajšími", 5)
-    s.over("len keď je otvorený" in mama.text(), "pri prvej pripomienke je napísané, že pri zavretej aplikácii nič nepríde")
+    zaciatok = time.monotonic()
+    mama.s.get_by_text("len keď je otvorený").wait_for()
+    s.zmeraj("veta o upozorneniach po prvej pripomienke", time.monotonic() - zaciatok)
+    s.ok("pri prvej pripomienke je napísané, že pri zavretej aplikácii nič nepríde")
+    s.over(mama.tl("Zapnúť upozornenia").count() == 0 and mama.dorucenie("Zobrať kostým") == "server", "kým ich server nedoručuje, nikto nič neponúka a pri pripomienke je pravda")
     mama.fot(str(s.priecinok / "w-prva.png"))
     mama.tl("Rozumiem").click()
     mama.uloha("Zobrať kostým").locator(".otvor").click()
@@ -2667,6 +2671,87 @@ def skuska_x(s: Skuska) -> None:
     z.chod("pripomienky")
     cakaj(lambda: "Ísť po deti" in z.ulohy().get("Vybavené", []), "vybavená z pruhu", 5)
     s.ok("pripomienka zaznie aj v obchode a dá sa tam vybaviť")
+    s.bez_chyb()
+
+
+# ───────── y) Upozornenie do zavretej aplikácie ─────────
+
+
+def skuska_y(s: Skuska) -> None:
+    """Počítač zapíše pripomienku, zavretý telefón na ňu upozorní; server ani služba prehliadača nevedia, o čo ide."""
+    ovladaj("novy", nastavenia={"UPOZORNENIA": "zapnute"})
+    telefon = s.nove("telefon", push=True).otvor()
+    telefon.zacni()
+    telefon.chod("pripomienky")
+    # V noci by upozornenie odložili tiché hodiny.
+    telefon.menu("Tiché hodiny")
+    telefon.s.get_by_role("switch", name="Neruší ma v noci").click()
+    telefon.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    otazok = lambda: telefon.s.evaluate("Number(localStorage.getItem('skuska-otazok'))")  # noqa: E731
+    s.over(telefon.tl("Zapnúť upozornenia").count() == 0, "kto pripomienku nemá, tomu nikto upozornenia neponúka")
+    telefon.pripomen("zajtra 7:00 zobrať kostým")
+    zapnut = telefon.tl("Zapnúť upozornenia")
+    zapnut.wait_for(timeout=30_000)
+    telefon.fot(str(s.priecinok / "y-ponuka.png"))
+    s.over(telefon.dorucenie("Zobrať kostým") == "nezapnute" and otazok() == 0, "pri prvej pripomienke to ponúkne, ale prehliadač sa bez ťuknutia na nič neopýta")
+    zapnut.click()
+    zapnut.wait_for(state="detached")
+    cakaj(lambda: telefon.dorucenie("Zobrať kostým") == "pride", "server má pripomienku pripravenú", 30, 1)
+    telefon.uloha("Zobrať kostým").locator(".otvor").click()
+    telefon.s.get_by_text("Príde, aj keď je aplikácia zavretá.").wait_for()
+    telefon.fot(str(s.priecinok / "y-pride.png"))
+    telefon.zavri_okno()
+    s.over(otazok() == 1, "po ťuknutí sa opýta raz a pri pripomienke je pravda: príde, aj keď je aplikácia zavretá")
+
+    pocitac = s.nove("pocitac", telefon=False).otvor()
+    pripoj_zariadenie(telefon, pocitac)
+    r = telefon.priestory()["sukromny"]
+    telefon.odloz()
+    pocitac.chod("pripomienky")
+    pocitac.pripomen("o 2 minúty vypnúť rúru")
+    adresa = telefon.odber["adresa"]
+    na_serveri = lambda: list(json.loads(server("sql", r, "SELECT CAST(v AS TEXT) h FROM meta WHERE k = 'budiky'")[0]["h"])["zariadenia"].values())  # noqa: E731
+    ulozene = cakaj(lambda: [z for z in na_serveri() if z.get("odber", {}).get("adresa") == adresa and len(z["budiky"]) == 2], "balík od počítača na serveri", 60, 1)
+    vsetko = json.dumps(ulozene).encode() + b"".join(base64.b64decode(b["balik"] + "==", altchars=b"-_") for b in ulozene[0]["budiky"])
+    kluce = [telefon.odber["p256dh"], telefon.odber["auth"]]
+    s.over(not any(x in vsetko for x in ("rúru".encode(), "kostým".encode(), *[k[:20].encode() for k in kluce], *[base64.b64decode(k) for k in kluce])), "na serveri nie je názov ani kľúč, ktorým by sa dal obsah upozornenia prečítať")
+    prislo = cakaj(lambda: ovladaj("prijate", adresa=adresa), "upozornenie u služby prehliadača", 150, 1)
+    s.over(len(prislo) == 1 and prislo[0]["dlzka"] == 1126 and "rúru" not in json.dumps(prislo[0]["hlavicky"], ensure_ascii=False), "zavretý telefón dostal jedno upozornenie, dlhé ako každé iné")
+    telefon.dostane(prislo[0]["text"])
+    u = cakaj(telefon.upozornenia, "upozornenie na telefóne", 20)
+    s.over(len(u) == 1 and u[0]["title"] == "Vypnúť rúru" and not u[0]["silent"], "na telefóne svieti „Vypnúť rúru“, hoci je aplikácia zavretá")
+
+    telefon.vytiahni(u[0]["data"]["navigate"].removeprefix(WEB))
+    pole = telefon.s.get_by_role("dialog").get_by_label("Čo treba pripomenúť")
+    pole.wait_for()
+    s.over(pole.input_value() == "Vypnúť rúru", "upozornenie otvorí rovno tú pripomienku")
+    telefon.zavri_okno()
+    telefon.chod("nakupy")
+    time.sleep(4)
+    s.over(telefon.s.locator(".pruh").count() == 0, "čo už telefón ukázal, aplikácia po otvorení nehlási druhý raz")
+    telefon.dostane(prislo[0]["text"])
+    cakaj(lambda: telefon.upozornenia()[0]["silent"], "druhé doručenie toho istého", 20)
+    s.over(len(telefon.upozornenia()) == 1, "to isté doručené druhý raz nezazvoní a ostane jedno")
+    telefon.chod("poznamky")
+    telefon.tl("Zapísať").first.click()
+    zapis = telefon.s.get_by_label("Čo si chceš zapísať?")
+    zapis.fill("rozpísaná veta")
+    telefon.skript("async () => { const [n] = await registration.getNotifications(); dispatchEvent(new NotificationEvent('notificationclick', { notification: n })) }")
+    telefon.s.wait_for_timeout(2000)
+    s.over(zapis.input_value() == "rozpísaná veta", "kto má otvorené okno, tomu ťuknutie nič rozpísané nezahodí")
+    telefon.tl("Uložiť ako poznámku").click()
+    cakaj(lambda: telefon.s.get_by_role("dialog").count() == 1 and pole.input_value() == "Vypnúť rúru", "ťuknutie pri otvorenej aplikácii", 20)
+    s.over(telefon.upozornenia() == [], "keď ho zavrie, aplikácia prejde na pripomienku a upozornenie zmizne")
+    telefon.zavri_okno()
+
+    telefon.chod("nastavenia")
+    prepinac = telefon.s.get_by_role("switch", name="Upozorniť, aj keď je aplikácia zavretá")
+    prepinac.scroll_into_view_if_needed()
+    telefon.fot(str(s.priecinok / "y-nastavenia.png"))
+    prepinac.click()
+    cakaj(lambda: adresa not in json.dumps(na_serveri()), "server na telefón zabudol", 30, 1)
+    telefon.chod("pripomienky")
+    s.over(telefon.dorucenie("Zobrať kostým") == "nezapnute" and telefon.s.evaluate("localStorage.getItem('skuska-odber')") is None, "po vypnutí v Nastaveniach server aj prehliadač na telefón zabudnú a aplikácia to povie")
     s.bez_chyb()
 
 
@@ -2921,7 +3006,7 @@ def skuska_z(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s, skuska_t, skuska_u, skuska_w, skuska_x, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s, skuska_t, skuska_u, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

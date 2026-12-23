@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { Chyba } from './chyby'
-import type { MoznostiJadra, Uschova } from './rozhranie'
+import type { BudikyTelefonu, MoznostiJadra, Uschova } from './rozhranie'
 import { type OtvorSoket, otvorWebSocket } from './siet/spojenie'
 import { MENO_ZAMKU } from './ulozisko/databaza'
 
@@ -19,6 +19,7 @@ export interface Prostredie {
   readonly aplikacia: string
   readonly nazovZariadenia: string
   readonly uschova: Uschova
+  readonly telefon: BudikyTelefonu | undefined
   readonly idb: IDBFactory
   readonly otvorSoket: OtvorSoket
   readonly fetch: NonNullable<Napojenie['fetch']>
@@ -35,6 +36,7 @@ export function prostredie(m: MoznostiJadra, n: Napojenie): Prostredie {
     aplikacia: m.verziaAplikacie,
     nazovZariadenia: m.nazovZariadenia,
     uschova: m.uschova,
+    telefon: m.telefon,
     idb: n.idb ?? indexedDB,
     otvorSoket: n.otvorSoket ?? otvorWebSocket,
     // Na sieti, ktorá spojenie prijme a potom mlčí, by sa inak čakalo celé minúty.

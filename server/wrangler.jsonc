@@ -34,6 +34,7 @@
   ],
   "vars": {
     "PRILOHY": "vypnute",
+    "UPOZORNENIA": "vypnute",
     "APLIKACIA_MIN": "0.1.0",
     "POVODY_NAVYSE": "",
     "UCTY_MAX": "300",

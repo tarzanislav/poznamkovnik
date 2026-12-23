@@ -7,6 +7,9 @@ export const nacitaj = () => Promise.all([import('./Pripomienky.svelte'), pripra
 
 /** Pruh s upozornením nad ktoroukoľvek obrazovkou. */
 export const nacitajPruh = () => Promise.all([import('./Pruh.svelte'), pripravTexty()]).then(([m]) => m.default)
+/** Upozornenia do zavretej aplikácie. */
+export const nacitajDorucovanie = () => import('./dorucovanie').then((m) => m.pripojDorucovanie)
+export const nacitajNastavenie = () => Promise.all([import('./NastavenieUpozorneni.svelte'), pripravTexty()]).then(([m]) => m.default)
 /** Okno novej pripomienky pre poznámku, zoznam a rýchly zápis. */
 export const nacitajNovu = () => Promise.all([import('./NovaPripomienka.svelte'), pripravTexty()]).then(([m]) => m.default)
 /** Pravidlá na rozpoznanie času sa zostavia vo voľnej chvíli, aby sa na slabom telefóne nezasekla prvá napísaná veta. */

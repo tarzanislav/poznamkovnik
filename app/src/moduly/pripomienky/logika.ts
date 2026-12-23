@@ -66,9 +66,9 @@ function den(datum: Datum, kod: string, sRokom: boolean): string {
   return f.format(new Date(`${datum}T00:00:00Z`)).replace(/(\d\.?) /g, '$1\u00a0')
 }
 
-/** „dnes“, „zajtra“, „piatok 25. 12.“; vzdialenejší iný rok aj s rokom. */
-export function denSlovom(datum: Datum, teraz: Cas, kod: string, t: TextyPripomienok): string {
-  const dni = oKolkoDni(datum, teraz)
+/** „dnes“, „zajtra“, „piatok 25. 12.“; vzdialenejší iný rok aj s rokom. Dni sa rátajú v pásme zariadenia, ktoré to ukáže. */
+export function denSlovom(datum: Datum, teraz: Cas, kod: string, t: TextyPripomienok, pasmo?: string): string {
+  const dni = oKolkoDni(datum, teraz, pasmo)
   if (dni === 0) return t.cas.dnes
   if (dni === 1) return t.cas.zajtra
   return den(datum, kod, datum.slice(0, 4) !== datumZ(new Date(teraz)).slice(0, 4) && Math.abs(dni) > 60)
@@ -76,8 +76,8 @@ export function denSlovom(datum: Datum, teraz: Cas, kod: string, t: TextyPripomi
 
 export const hodinaSlovom = (cas: CasDna, kod: string): string => hodina(new Date(2026, 0, 1, Number(cas.slice(0, 2)), Number(cas.slice(3))).getTime(), { kod })
 
-export function kedySlovom(termin: Pick<MiestnyTermin, 'datum' | 'cas'>, teraz: Cas, kod: string, t: TextyPripomienok): string {
-  const d = denSlovom(termin.datum, teraz, kod, t)
+export function kedySlovom(termin: Pick<MiestnyTermin, 'datum' | 'cas'>, teraz: Cas, kod: string, t: TextyPripomienok, pasmo?: string): string {
+  const d = denSlovom(termin.datum, teraz, kod, t, pasmo)
   return termin.cas === undefined ? d : `${d} ${hodinaSlovom(termin.cas, kod)}`
 }
 

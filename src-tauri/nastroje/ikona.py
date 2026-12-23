@@ -13,19 +13,30 @@ svg = ZDROJ.read_text(encoding="utf-8")
 (tvar,) = re.findall(r'<path[^>]*\sd="([^"]+)"', svg)
 (farba,) = re.findall(r"Pozadie #([0-9a-fA-F]{6})", svg)
 
-(RES / "drawable/ikona_popredie.xml").write_text(f'''<?xml version="1.0" encoding="utf-8"?>
-<!-- Vyrobil src-tauri/nastroje/ikona.py z app/zostavenie/ikona-android.svg. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
+cesta = f'''<path
         android:fillColor="#FFFFFFFF"
         android:fillType="evenOdd"
-        android:pathData="{tvar}" />
+        android:pathData="{tvar}" />'''
+
+
+def obrazok(meno, velkost, okno, obsah):
+    (RES / f"drawable/{meno}.xml").write_text(f'''<?xml version="1.0" encoding="utf-8"?>
+<!-- Vyrobil src-tauri/nastroje/ikona.py z app/zostavenie/ikona-android.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="{velkost}dp"
+    android:height="{velkost}dp"
+    android:viewportWidth="{okno}"
+    android:viewportHeight="{okno}">
+    {obsah}
 </vector>
 ''', encoding="utf-8")
+
+
+obrazok("ikona_popredie", 108, 108, cesta)
+# Malá ikona pri upozornení: ten istý tvar bez okraja, ktorý si spúšťač orezáva. Farbu jej dáva systém.
+obrazok("ikona_upozornenia", 24, 46, f'''<group android:translateX="-31" android:translateY="-31">
+    {cesta}
+    </group>''')
 
 farby = RES / "values/colors.xml"
 farby.write_text(

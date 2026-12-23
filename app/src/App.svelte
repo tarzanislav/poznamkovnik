@@ -81,10 +81,12 @@
 
   let zrusUdalosti: (() => void) | undefined
   let zrusPripravu: (() => void) | undefined
+  let zrusDorucovanie: (() => void) | undefined
 
   async function otvor() {
     zrusUdalosti?.()
     zrusPripravu?.()
+    zrusDorucovanie?.()
     straz?.zavri()
     straz = undefined
     nastavJadro(undefined)
@@ -97,6 +99,7 @@
         nazovZariadenia: await platforma.nazovZariadenia(),
         uschova: platforma.uschova,
         autor: __AUTOR__,
+        ...(platforma.telefon ? { telefon: platforma.telefon.budiky } : {}),
       }
       let novy = await otvorJadro(moznosti)
       // Po obnovení stránky alebo po zatvorení predošlého jadra drží prehliadač zámok ešte zlomok sekundy.
@@ -136,6 +139,16 @@
   let Pruh = $state.raw<Component>()
   const nacitajPruh = async () => (Pruh ??= await import('./moduly/pripomienky/nacitaj').then((m) => m.nacitajPruh()))
 
+  /**
+   * Upozornenia do zavretej aplikácie. Nečaká sa na pokoj ako pri iných častiach: kto zapíše pripomienku a hneď telefón
+   * zamkne, ten ich potrebuje najviac.
+   */
+  async function pripojDorucovanie(jadro: Jadro) {
+    await new Promise((s) => setTimeout(s, 500))
+    const pripoj = await import('./moduly/pripomienky/nacitaj').then((m) => m.nacitajDorucovanie())
+    if (stav.stav === 'pripravene' && stav.jadro === jadro) zrusDorucovanie = pripoj(jadro)
+  }
+
   /** Úložisko už videla novšia verzia; keď je na serveri, prejde sa na ňu hneď. */
   async function najdiNovsiu() {
     const t = txt().verzia
@@ -160,6 +173,8 @@
     stav = { stav: 'pripravene', jadro }
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
+    zrusDorucovanie?.()
+    void pripojDorucovanie(jadro).catch(() => {})
     void nacitajVopred([nacitajPruh, ...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte'), () => import('./moduly/pripomienky/nacitaj').then((m) => m.pripravRozpoznanie())])
     if (!UKAZKA && platforma.platforma === 'web') {
       const nova = await strazUloziska('poznamkovnik').catch(() => undefined)

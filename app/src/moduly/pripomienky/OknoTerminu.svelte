@@ -9,6 +9,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
+  import Dorucenie from './Dorucenie.svelte'
   import { KATEGORIE, kategoriaPodlaNazvu, type Komu } from './logika'
   import type { Predloha } from './OknoPripomienky.svelte'
   import Prepojenie from './Prepojenie.svelte'
@@ -79,7 +80,7 @@
 
 <Okno nadpis={povodny ? ptxt().detail.termin : ptxt().zapis.termin} {zavri}>
   <form onsubmit={uloz} novalidate>
-    {#if povodny}<div class="stav"><StavPridelenia uloha={povodny} {clenovia} /></div>{/if}
+    {#if povodny}<div class="stav"><StavPridelenia uloha={povodny} {clenovia} /></div><Dorucenie id={povodny.id} />{/if}
     <label><span class="popis-pola">{ptxt().detail.coTermin}</span><input class="pole" bind:this={poleNazvu} bind:value={nazov} maxlength="200" autocomplete="off" oninput={() => (hlaska = '')} /></label>
     <label><span class="popis-pola">{ptxt().detail.den}{#if datum}<span class="slovom">{slovom({ datum })}</span>{/if}</span><input class="pole" type="date" bind:this={poleDna} bind:value={datum} oninput={() => (hlaska = '')} /></label>
     <label>

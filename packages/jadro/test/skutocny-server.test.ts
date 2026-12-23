@@ -3,13 +3,15 @@
 // Celé jadro proti skutočnému Workeru v miestnom workerd. Podrobné prípady skúšajú testy so serverom
 // v pamäti; tu ide o to, či sa obe strany zhodnú na protokole aj po výpadku, strate dát a limite.
 
-import { dekodujObalku, dekodujSpravuServera, kodujSpravuKlienta, naHex, textNaBajty, textZaloz, VERZIA_PROTOKOLU, zHex } from '@poznamkovnik/protokol'
-import { type SkusobnyServer, spustiSkusobnyServer } from '@poznamkovnik/server/skusobny'
+import { dekodujObalku, dekodujSpravuServera, kodujSpravuKlienta, naB64, naHex, textNaBajty, textZaloz, VERZIA_PROTOKOLU, zB64, zHex } from '@poznamkovnik/protokol'
+import { type SkusobnyServer, spustiSkusobnuSluzbu, spustiSkusobnyServer } from '@poznamkovnik/server/skusobny'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { overKartu } from '../src/sifrovanie/karta'
 import { podpis } from '../src/sifrovanie/primitiva'
 import { Retaz } from '../src/sifrovanie/retaz'
 import { kym, pockaj, posun, skutocnyCas } from './pomocky/cas'
+import { overListok } from './pomocky/prehliadac'
+import { SkusobnyPush } from './pomocky/push'
 import { nazvy, pis, rodinny, sukromny } from './pomocky/scenare'
 import { SkutocnaSiet } from './pomocky/skutocny'
 import { dokonciParovanie, naKrok, pridajClena, sparuj, spojQr, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
@@ -423,5 +425,56 @@ describe('jadro a skutočný Worker', () => {
     expect(await server.sql(id, "SELECT v FROM meta WHERE k = 'druh'")).toEqual([{ v: 'sukromny' }])
     expect((await server.sql<{ n: number }>(id, 'SELECT count(*) n FROM zmeny_0'))[0]!.n).toBeGreaterThan(0)
     expect(a.udalost('podozrivy_server')).toEqual([])
+  })
+})
+
+describe('upozornenia do zavretej aplikácie a skutočný Worker', () => {
+  test('K14 (server) R39 (server) balík od počítača otvorí len telefón a server ani služba nevidia, čo v ňom je', async () => {
+    const sluzba = await spustiSkusobnuSluzbu()
+    const zapnuty = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '1000', UPOZORNENIA: 'zapnute', SKUSOBNA_SLUZBA: sluzba.url } })
+    try {
+      siet = new SkutocnaSiet(zapnuty.url)
+      const [pocitac, telefon] = [zariadenie('počítač'), zariadenie('telefón')]
+      await pocitac.novyUcet('Mama')
+      await zosynchronizovane(pocitac)
+      await sparuj(pocitac, telefon)
+      await zosynchronizovane(pocitac, telefon)
+      const p = sukromny(pocitac).kontext.id
+      await pockaj(pocitac.jadro.nastavenia.upravUcet({ tiche_hodiny: [] }))
+      const push = new SkusobnyPush('mozno').pripoj(telefon)
+      new SkusobnyPush('mozno').pripoj(pocitac)
+      await kym(() => telefon.jadro.upozornenia.dorucovanie.stav.nacitane(), 'stav')
+      expect(await pockaj(telefon.jadro.upozornenia.dorucovanie.zapni())).toEqual({ stav: 'zapnute' })
+      await zosynchronizovane(pocitac, telefon)
+      await pockaj(telefon.jadro.zatvor())
+
+      const kedy = Math.floor(Date.now() / 60_000) * 60_000 + 2 * 3_600_000
+      const [datum, cas] = new Date(kedy).toISOString().slice(0, 16).split('T') as [string, string]
+      const vec = await pockaj(sukromny(pocitac).pripomienky.pridaj({ nazov: 'KANARIK zobrať lieky', termin: { datum, cas, pasmo: 'UTC' }, predstihy: [0], stupnovanie: 'vypnute', stav: 'aktivna' }))
+      const budiky = async () => JSON.parse((await zapnuty.sql<{ v: string }>(p, "SELECT v FROM meta WHERE k = 'budiky'"))[0]?.v ?? 'null') as { zariadenia: Record<string, { budiky: unknown[] }> } | null
+      await kym(async () => ((await budiky())?.zariadenia[telefon.jadro.toto.kluce.id]?.budiky.length ?? 0) === 1, 'zoznam na serveri')
+
+      // Odtlačok všetkého, čo server má: každá tabuľka, každý stĺpec.
+      const tabulky = await zapnuty.sql<{ name: string }>(p, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_%' ESCAPE '\\'")
+      const vsetko = (await Promise.all(tabulky.map(async ({ name }) => JSON.stringify(await zapnuty.sql(p, `SELECT * FROM "${name}"`))))).join('\n')
+      const odber = pocitac.jadro.udaje.zariadenia().find((z) => z.odber !== undefined)!.odber!
+      expect(vsetko).toContain(odber.adresa)
+      const tajne = [odber.p256dh, odber.auth, odber.tajny, naB64(textNaBajty('KANARIK')).slice(0, 9)].flatMap((x) => [x, naHex(zB64(x.length % 4 === 1 ? x.slice(0, -1) : x))])
+      for (const t of ['KANARIK', 'lieky', vec.id, ...tajne]) expect(vsetko.includes(t), t.slice(0, 16)).toBe(false)
+
+      await zapnuty.posunHodiny(2 * 3_600_000)
+      await zapnuty.budik(p)
+      expect(sluzba.prijate).toHaveLength(1)
+      const [doslo] = sluzba.prijate
+      expect(await push.otvor(doslo!)).toMatchObject({ title: 'KANARIK zobrať lieky', data: { kedy } })
+      const [, listok, kluc] = /^vapid t=([^,]+), k=(.+)$/u.exec(doslo!.hlavicky['authorization']!)!
+      expect(await overListok(listok!, zB64(kluc!))).toEqual({ aud: 'https://fcm.googleapis.com', exp: kedy / 1000 + 12 * 3600, sub: 'https://app.example' })
+      expect(push.aktualny!.kluc).toEqual(zB64(kluc!))
+    } finally {
+      for (const z of otvorene) await z.jadro?.zatvor().catch(() => {})
+      otvorene = []
+      await zapnuty.zastav()
+      await sluzba.zavri()
+    }
   })
 })
