@@ -110,6 +110,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U15 | **Odpojené úložisko:** systém bežiacej aplikácii odpojí databázu (iPhone, WebKit 277615), hodinu prichádzajú zmeny z iného zariadenia. | Zápis skončí kódom `ulozisko_odpojene`; nikde sa netvrdí „synchronizované“ ani že došlo miesto; najviac 25 spojení za hodinu; po novom načítaní je všetko v zariadení. | odkaz Safari | hotovy |
 | U16 | **Úprava poznámky, ktorej vznik sa neuložil**, presne vo chvíli, keď sa číta znova a zároveň sa odosiela. | Úprava skončí `nenajdene`; na server neodíde nič a na žiadnom zariadení nie je prázdna poznámka bez názvu. | S2, semienko 2039 | hotovy |
 | U17 | 150 náhodných zmien poznámok a zoznamov z dvoch zariadení; po každej sa zoznam porovná s úplným prepočtom. | Rovnaký obsah aj poradie; nezmenené záznamy sú tie isté objekty. | brzdy, PRISTUPNOST | hotovy |
+| U18 | Text napísaný tesne pred zatvorením sa do zariadenia nezmestí, človek už nič nerobí a miesto sa uvoľní. | Uloží sa sám do minúty, prežije pád a na druhom zariadení zmizne kód 5. | S2, semienko 2068 | hotovy |
 
 ## P – Párovanie a záchrana
 

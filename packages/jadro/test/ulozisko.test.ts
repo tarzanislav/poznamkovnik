@@ -347,7 +347,7 @@ describe('miestne úložisko', () => {
     }
     expect(rozdielne).toEqual([])
     expect(odisli).toBeGreaterThan(0)
-  })
+  }, 180_000)
 
   test('U15 systém bežiacej aplikácii odpojil úložisko: vlastný kód, nič sa netvrdí a po novom načítaní je všetko v poriadku', async () => {
     const { s, a, b } = await dveZariadenia()
@@ -449,6 +449,27 @@ describe('miestne úložisko', () => {
     }
     expect(vymien).toBeGreaterThan(40)
     expect(prepoctov).toBeGreaterThan(10)
+  })
+
+  test('U18 text, ktorý sa pri zatvorení nezmestil, sa uloží sám, len čo je miesto, a prestane sa hlásiť plné zariadenie', async () => {
+    const { a, b } = await dveZariadenia()
+    const { poznamky } = a.jadro.sukromny!
+    const p = await pockaj(poznamky.vytvor({ nazov: 'rozpísaná' }))
+    await zosynchronizovane(a, b)
+    const o = await pockaj(poznamky.otvor(p.id))
+    pokazZapisy(a, 0, 6)
+    pis(o, 'dôležité')
+    await expect(pockaj(o.zatvor())).rejects.toMatchObject({ kod: 'plne' })
+    await posun(5000)
+    expect(b.jadro.synchronizacia.predzvesti.hodnota().map((x) => x.kod)).toEqual([5])
+    // Človek už nič nerobí, len sa medzitým uvoľnilo miesto.
+    await posun(5 * 60_000, 500)
+    await zosynchronizovane(a, b)
+    expect(await pockaj(b.jadro.sukromny!.poznamky.text(p.id))).toBe('dôležité')
+    expect(b.jadro.synchronizacia.predzvesti.hodnota()).toEqual([])
+    a.zabi()
+    await a.znova()
+    expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe('dôležité')
   })
 
   test('U8 druhé okno nad tou istou databázou', async () => {

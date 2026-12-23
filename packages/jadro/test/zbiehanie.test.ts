@@ -8,7 +8,7 @@ import { describe, expect, test } from 'vitest'
 import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
 import type { Obchod, Transakcia } from '../src/ulozisko/databaza'
-import { dobehni, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
+import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
 import { type Plan, RYCHLOSTI } from './pomocky/plan'
 import { dveZariadenia, pis, rodina, rodinny, sukromny } from './pomocky/scenare'
@@ -280,8 +280,9 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
     expect(x.udalost('podozrivy_server')).toEqual([])
     expect(x.jadro.zlozkaSukromneho!.prijimac.odlozenych('poskodena')).toBe(0)
   }
-  // Všetko prišlo, tak ani jedno zariadenie nesmie tvrdiť, že ešte niečo chýba (0008).
-  for (const x of z) expect(x.jadro.synchronizacia.predzvesti.hodnota(), `predzvesti v zariadení ${x.meno}`).toEqual([])
+  // Všetko prišlo, tak ani jedno zariadenie nesmie tvrdiť, že ešte niečo chýba (0008). Text, ktorý sa nezmestil do
+  // zariadenia, sa ukladá znova každých 30 s, preto najneskôr do minúty.
+  for (const x of z) await kym(() => x.jadro.synchronizacia.predzvesti.hodnota().length === 0, () => `prázdne predzvesti v zariadení ${x.meno}: ${JSON.stringify(x.jadro.synchronizacia.predzvesti.hodnota())}`)
   let overene = 0
   for (const [kluc, x] of m.pridane) {
     if (m.odobrane.has(kluc) || (x.v !== undefined && (m.odobrane.has(x.v) || (m.vycistene.has(x.v) && m.odskrtnute.has(kluc))))) continue
