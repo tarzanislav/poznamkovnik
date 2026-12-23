@@ -21,5 +21,6 @@ Píšte len vymyslené poznámky. Keď niečo nevyjde, odfoťte obrazovku (nie s
 | 13 | **Nastavenia** → **Záchranný kód** → **Vytlačiť**. | Okno tlače s jedným listom. Ak sa nestane nič, zapíšte si to; kód sa dá uložiť aj cez **Uložiť do súboru**. | |
 | 14 | V **Nastaveniach** skúste noc a vzhľad Abstrakcia, potom telefón otočte naležato. | Text je všade čitateľný, aj hodiny hore. Naležato výrez nič nezakrýva. | |
 | 15 | Nechajte aplikáciu cez noc na pozadí, nezatvárajte ju. Ráno ju otvorte a hneď niečo zapíšte. | Zápis sa uloží. Aplikácia sa pri otvorení môže raz sama načítať. | |
+| 16 | Keď pomocník nasadí novú verziu: nechajte v nej otvorenú poznámku s kurzorom v texte, odíďte na 20 minút na plochu a vráťte sa. Potom poznámku zatvorte, aplikáciu vyhoďte zo zoznamu spustených a otvorte ju. | Prvý raz ostane poznámka presne tak, ako bola. Po novom otvorení je v **Nastaveniach** vyššie číslo verzie a všetky poznámky sú na mieste. | |
 
 Krok 15 je najdôležitejší: iPhone občas aplikácii v pozadí odpojí miesto na poznámky a tu sa to dá len napodobniť.

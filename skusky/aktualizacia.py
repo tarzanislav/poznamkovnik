@@ -400,6 +400,23 @@ def skuska_j5(s) -> None:
     z.ma_poznamku("Po záchrane")
     s.ok("„Skúsiť znova“ z pokazenej verzie prejde rovno na opravu")
 
+    # Android: pokazená aplikácia si opravu vypýta priamo od obalu, bez zvyšku kódu. Obal tu zastupuje náhrada.
+    nasad(zostava(s, "0.1.3", "pokazena"))
+    a = s.nove("android")
+    a.otvor("/licencie.txt")
+    a.ctx.add_init_script("""window.volania = []; let oprava = false
+      window.vydajOpravu = () => (oprava = true)
+      window.__TAURI_INTERNALS__ = { invoke: async (co) => { window.volania.push(co.split('aktualizacia_')[1]); return co.endsWith('zisti') ? (oprava ? { verzia: '9.0.0' } : {}) : { povolenie: true } } }""")
+    a.s.goto(f"{WEB}/")
+    a.s.get_by_role("heading", name="Poznámkovník sa nespustil").wait_for(timeout=30_000)
+    s.over(a.tl("Použiť predošlú verziu").count() == 0, "v telefóne sa neponúka predošlá verzia, tú Android nedovolí")
+    a.tl("Skontrolovať novú verziu").click()
+    a.s.get_by_text("Novšia verzia zatiaľ nie je.").wait_for()
+    a.s.evaluate("window.vydajOpravu()")
+    a.tl("Skontrolovať novú verziu").click()
+    cakaj(lambda: a.s.evaluate("window.volania") == ["zisti", "zisti", "stiahni", "nainstaluj"], "oprava sa stiahla a odovzdala systému")
+    s.ok("aj pokazená aplikácia v telefóne si vie stiahnuť opravu")
+
 
 def skuska_j6(s) -> None:
     """Poškodené alebo nedokončené stiahnutie novej verzie bežiacu verziu nepokazí."""

@@ -57,7 +57,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | S4 | A zmaže položku, B ju súčasne odškrtne. | Položka neexistuje; `vrat()` na A ju vráti aj s odškrtnutím. | | hotovy |
 | S5 | Súbežný presun tej istej položky na dve miesta; súbežný presun dvoch rôznych. | Rovnaké poradie, nič dvakrát, nič nechýba. | | hotovy |
 | S6 | **Dlho offline:** B urobí 3 000 zmien v 40 dokumentoch, A 200 zmien offline. | Rovnaký `stav`, zmeny A sú na B. | | hotovy |
-| S7 | **Dve verzie:** predošlá vydaná verzia jadra a aktuálna. Aktuálna pridá neznáme pole, kolekciu a hodnotu výčtu; stará zmení iné pole. | Neznáme ostalo nezmenené; stará verzia nespadla. (Prvé vydanie test preskočí s výpisom.) | | caka |
+| S7 | **Dve verzie:** predošlá vydaná verzia jadra a aktuálna. Aktuálna pridá neznáme pole, kolekciu a hodnotu výčtu; stará zmení iné pole. | Neznáme ostalo nezmenené; stará verzia nespadla. Skúša sa nad vzorkou dát každej vydanej verzie (`packages/jadro/test/zlate`): zariadenia, server, export aj záchranný kód; premenované pole alebo obchod test zhodí. | | caka |
 | S8 | Dokument s vyšším `meta.citatel_min`. | Čítanie funguje, zápis → `len_na_citanie`. | | hotovy |
 | S9 | Obálka s neznámou `verzia` alebo `druh`. | Je v `odlozene` s dôvodom `verzia`, kurzor posunutý, `nezobrazitelneZmeny = true`. Po „aktualizácii“ (jadro, ktoré ju pozná) sa použije. | B7 | hotovy |
 | S10 | **Opakovanie:** spojenie spadne pred `prijate` v 30 náhodných bodoch. | Správny `stav`; duplicitný riadok je povolený. | | hotovy |
