@@ -111,6 +111,9 @@ jobs:
       - if: inputs.odtlacky
         name: Nové odtlačky knižníc
         working-directory: src-tauri/gen/android
+        env:
+          # Prázdny priečinok: čo už je v pamäti z predošlého zostavenia (popisy nadradených balíkov), by Gradle nezapísal.
+          GRADLE_USER_HOME: ${{ runner.temp }}/gradle-odtlacky
         run: |
           bash ./gradlew --no-daemon --no-configuration-cache -M sha256 \
             assembleUniversalRelease assembleUniversalDebug -x rustBuildUniversalRelease -x rustBuildUniversalDebug
@@ -119,6 +122,8 @@ jobs:
           echo '::group::Odtlačky na skopírovanie'
           xz -9e --stdout gradle/verification-metadata.xml | base64
           echo '::endgroup::'
+          # Zostavenia nižšie začnú tiež s prázdnou pamäťou, inak by chýbajúci odtlačok neodhalili.
+          rm -rf ~/.gradle/caches "$GRADLE_USER_HOME"
       - if: inputs.odtlacky
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
