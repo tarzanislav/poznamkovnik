@@ -13,7 +13,7 @@
 import { CASY, ChybaProtokolu, dekodujObalku, type IdHex, naHex, type Obalka, type PlnaObalka, textNaBajty } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Dok, SpravcaDokumentov, StavImportu } from '../dokumenty/spravca'
-import { casyZmazani, jeCelyDokument, zmazaneOd } from '../dokumenty/projekcie'
+import { casyZmazani, jeCelyDokument, platneZmazania, zmazaneOd } from '../dokumenty/projekcie'
 import { nahrobokNesedi } from '../dokumenty/spravca'
 import { pokryva, rozsahZmeny, vPotvrdenejVerzii } from '../dokumenty/verzie'
 import type { Id, Sledovane } from '../rozhranie'
@@ -480,7 +480,10 @@ export class Prijimac {
    * Je posledný náhrobok dôkazom, že dokument má zmiznúť? Vyrobiť ho vie len člen, ale server ho môže
    * zaradiť znova aj po tom, čo ho niekto zrušil, a môže sa ponáhľať. Rozhoduje preto dokument sám a hodiny
    * zariadenia, nie server:
-   *  - hovorí, že je zmazaný: platí po uplynutí lehoty (pri súbežnom zmazaní môže náhrobok niesť iný čas);
+   *  - hovorí, že je zmazaný: platí, keď uplynula lehota od času v dokumente alebo od chvíle, keď to zmazanie
+   *    toto zariadenie uvidelo na vlastných hodinách; druhé je pre rozdielne hodiny dvoch zariadení. Čas
+   *    z náhrobku sa berie, len keď je to jedno zo súbežných zmazaní. Náhrobok zmazania, ktoré niekto zrušil,
+   *    môže byť aj rok starý a server ho vie zopakovať hneď po novom zmazaní;
    *  - je živý, hoci to zmazanie v histórii má: niekto ho obnovil a server o tom vie. Neplatí;
    *  - je živý a o zmazaní nikdy nevedel: zariadenie bolo offline a opis zmazania už nemá odkiaľ dostať.
    *    Od nečestného servera sa to nedá rozoznať, preto ide na 30 dní do miestneho koša, kde ho človek vidí.
@@ -491,11 +494,17 @@ export class Prijimac {
     const teraz = this.o.teraz()
     if (hned) return 'zmaz'
     if (r.vKosiOd !== undefined) return { zostava: 0 }
+    const zostavaOd = (od: number): number => od + NAJSKOR_NATRVALO - teraz
+    const kam = { priestor: this.o.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }
     const podlaDokumentu = zmazaneOd(r.hlavicka)
-    const od = Math.min(podlaDokumentu ?? Infinity, podlaNahrobku ?? cas ?? teraz)
-    const zostava = od + NAJSKOR_NATRVALO - teraz
-    if (r.hlavicka === undefined || podlaDokumentu !== undefined) return zostava <= 0 ? 'zmaz' : { zostava }
-    const obnoveny = await this.o.spravca.pouzi({ priestor: this.o.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => {
+    if (podlaDokumentu !== undefined) {
+      let od = Math.min(podlaDokumentu, r.videneZmazanie?.od ?? teraz)
+      if (podlaNahrobku !== undefined && podlaNahrobku < od && (await this.o.spravca.pouzi(kam, (d) => platneZmazania(d.doc).has(podlaNahrobku)))) od = podlaNahrobku
+      return zostavaOd(od) <= 0 ? 'zmaz' : { zostava: zostavaOd(od) }
+    }
+    const zostava = zostavaOd(Math.min(podlaNahrobku ?? teraz, cas ?? teraz))
+    if (r.hlavicka === undefined) return zostava <= 0 ? 'zmaz' : { zostava }
+    const obnoveny = await this.o.spravca.pouzi(kam, (d) => {
       // Obnovenie, ktoré server ešte nepotvrdil, mohlo prísť po lehote; vtedy je zmazanie poctivé a obsah
       // prejde do kópie. Posudzuje sa preto stav, o ktorom server vie.
       const potvrdeny = r.spinavy && r.odoslane !== undefined ? vPotvrdenejVerzii(d.doc, r.odoslane) : d.doc
@@ -597,6 +606,7 @@ export class Prijimac {
     delete r.odoslane
     delete r.overNahrobok
     delete r.vKosiOd
+    delete r.videneZmazanie
     r.spinavy = false
     r.zmazaneTrvalo = true
     if (hnedCaka) r.hned_caka = true

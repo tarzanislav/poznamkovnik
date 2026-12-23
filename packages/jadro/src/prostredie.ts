@@ -10,6 +10,7 @@ export interface Napojenie {
   readonly zamky?: Pick<LockManager, 'request'>
   readonly otvorSoket?: OtvorSoket
   readonly fetch?: (url: string, moznosti?: { method?: string; body?: Uint8Array<ArrayBuffer> }) => Promise<Pick<Response, 'ok' | 'status' | 'arrayBuffer'>>
+  readonly jeSiet?: () => boolean
 }
 
 export interface Prostredie {
@@ -23,6 +24,8 @@ export interface Prostredie {
   readonly fetch: NonNullable<Napojenie['fetch']>
   readonly autor: string
   teraz(): number
+  /** `false` = prehliadač hlási, že zariadenie nemá sieť. `true` nesľubuje, že sa server ozve. */
+  jeSiet(): boolean
 }
 
 export function prostredie(m: MoznostiJadra, n: Napojenie): Prostredie {
@@ -38,6 +41,7 @@ export function prostredie(m: MoznostiJadra, n: Napojenie): Prostredie {
     fetch: n.fetch ?? ((url, x) => fetch(url, { ...(x as RequestInit), signal: AbortSignal.timeout(30_000) })),
     autor: m.autor ?? '',
     teraz: m.teraz ?? (() => Date.now()),
+    jeSiet: n.jeSiet ?? (() => typeof navigator === 'undefined' || navigator.onLine !== false),
   }
 }
 

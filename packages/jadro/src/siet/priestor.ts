@@ -26,7 +26,7 @@ import {
   type VysledokObalky,
 } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
-import { zmazaneOd } from '../dokumenty/projekcie'
+import { platneZmazania, zmazaneOd } from '../dokumenty/projekcie'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
 import { nahrobokNesedi } from '../dokumenty/spravca'
 import { exportPoCastiach, pokryva, type RozsahZmeny, rozsahZmeny, zBajtov } from '../dokumenty/verzie'
@@ -58,6 +58,8 @@ export interface OkolieSynchronizacie {
   smieSpojenie(): number | undefined
   /** Server na spojení odpovedal, do stropu sa počíta. Pokus zo slabého signálu, ktorý nedošiel, nie. */
   spojenieDoslo(): void
+  /** `false`: prehliadač hlási, že zariadenie sieť nemá. */
+  jeSiet(): boolean
   /** Denný limit služby: žiadny priestor sa do `cas` nepripája, ani po reštarte (0002 §5). */
   odlozSpojenia(cas: number): void
   zmenaStavu(): void
@@ -80,6 +82,8 @@ const ODSTUPY = [1, 2, 5, 15, 30, 60, 120, 300, 900].map((s) => s * 1000)
 /** Kým sa človek na aplikáciu pozerá a niečo čaká, pokusy bez odpovede servera nie sú od seba ďalej. */
 const NAJVIAC_KED_CAKA = 30_000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
+/** Najviac toľko čaká úkon, ktorý potrebuje server, na spojenie. */
+const CAKAJ_NA_SPOJENIE = 8000
 /** Najskôr po akom čase sa server znova opýta, či už dokument z koša zmazal natrvalo. */
 const OVER_ZMAZANIE_PO = 86_400_000
 /** Ako často sa na tichom otvorenom spojení overí, či sa cestou nestratilo posledné oznámenie. */
@@ -235,6 +239,41 @@ export class SynchronizaciaPriestoru {
     const skor = this.#poslednyPokus + NAJMENSI_ODSTUP_RUCNE - this.o.teraz()
     if (skor <= 0) this.#pripoj()
     else if (this.#dalsiPokus === undefined || this.#dalsiPokus > this.o.teraz() + skor) this.#pripojO(skor)
+  }
+
+  readonly #cakajuNaSpojenie = new Set<() => void>()
+
+  /**
+   * Úkon, na ktorý človek čaká a ktorý potrebuje server (pridanie člena, zmena roly, zmazanie), si spojenie
+   * vyžiada: zobudí ho po odchode do pozadia, zruší čakanie na ďalší pokus a počká na prihlásenie a na
+   * najnovšie záznamy členstva, lebo od nich závisí, čo sa smie. Keď zariadenie nemá sieť, skončí chybou
+   * `offline` hneď, inak najneskôr po `CAKAJ_NA_SPOJENIE`.
+   * Po čakaní treba znova overiť všetko, od čoho úkon závisí; medzitým sa to mohlo zmeniť.
+   */
+  async spojenie(): Promise<void> {
+    if (!this.o.jeSiet() || !this.#zapnuta) throw new Chyba('offline')
+    if (this.#spojenie !== undefined && this.#vitaj && this.#retazMam()) return
+    this.#spi = false
+    this.#viditelna = true
+    this.#pokus = 0
+    this.#pripoj()
+    await new Promise<void>((splnene, zlyhalo) => {
+      const hotovo = (): void => {
+        clearTimeout(casovac)
+        this.#cakajuNaSpojenie.delete(hotovo)
+        splnene()
+      }
+      const casovac = setTimeout(() => {
+        this.#cakajuNaSpojenie.delete(hotovo)
+        zlyhalo(new Chyba('offline'))
+      }, CAKAJ_NA_SPOJENIE)
+      this.#cakajuNaSpojenie.add(hotovo)
+    })
+  }
+
+  /** Poznám celú reťaz členstva, ktorú má server? */
+  #retazMam(): boolean {
+    return this.rodina === undefined || this.#chyba || (this.#serverN ?? -1) <= this.rodina.retaz.n
   }
 
   /** Pozerá sa človek na aplikáciu? */
@@ -1106,6 +1145,7 @@ export class SynchronizaciaPriestoru {
   /** Jediné miesto, ktoré rozhoduje, čo poslať ďalej. */
   async #krok(s: Spojenie): Promise<void> {
     if (!this.#vitaj || s.skoncene) return
+    if (this.#retazMam()) for (const hotovo of [...this.#cakajuNaSpojenie]) hotovo()
     if (this.#vyrok !== undefined && !this.#vyrok.poslany) {
       this.#vyrok.poslany = true
       s.posli({ typ: this.#vyrok.typ, vyrok: this.#vyrok.vyrok })
@@ -1266,11 +1306,17 @@ export class SynchronizaciaPriestoru {
       const overit = this.#overitZmazanie.delete(r.dok) && r.nahrobok?.druh === 3
       if (overit) this.#overeneZmazanie.set(r.dok, this.o.teraz())
       if (r.overNahrobok || overit) {
-        if (!nahrobokNesedi(r)) {
-          delete r.overNahrobok
-          if (!overit) continue
-        }
         const zmazane = zmazaneOd(r.hlavicka)
+        if (!nahrobokNesedi(r)) {
+          // Obnovený a hneď znova zmazaný, skôr než obnovenie odišlo: server by lehotu rátal od prvého zmazania.
+          const { druh: posledny, zmazane: stare } = r.nahrobok ?? {}
+          const zrusit = r.overNahrobok === true && posledny === 3 && stare !== undefined && zmazane !== undefined && stare !== zmazane && !(await this.o.spravca.pouzi({ priestor: this.id, dok: r.dok, okruh, druh: r.druh }, (d) => platneZmazania(d.doc).has(stare)))
+          if (zrusit && !pridaj({ dok: r.dok, nahrobok: 4, bajty: zabalDo(r.dok, 4, new Uint8Array()) })) break
+          if (!zrusit) {
+            delete r.overNahrobok
+            if (!overit) continue
+          }
+        }
         const druh = zmazane === undefined ? 4 : 3
         const text = zmazane === undefined ? new Uint8Array() : kodujNahrobok({ zmazane, prilohy: this.#prilohy(r.dok) })
         // Náhrobok ide až za zmenami dokumentu, aby `zmazane` v obsahu prišlo pred ním.

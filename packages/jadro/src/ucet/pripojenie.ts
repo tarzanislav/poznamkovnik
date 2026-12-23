@@ -15,6 +15,7 @@ import { aadUctu, aadVstupu, dekodujQr, novyObsahQr, type ObsahQr, type StranaQr
 import { odpecat, zapecat } from '../sifrovanie/zapecat'
 import { doJson, type ZaznamKlucenky, zJson } from './klucenka'
 import { RelaciaParovania, type RolaParovania, type UlohyParovania } from './relacia'
+import type { StavRodiny } from './stav-rodiny'
 import { korenZKodu } from './zachrana'
 import { type NoveZariadenie, novyUcet, odlozStaryUcet, type TotoZariadenie, ulozZariadenie, upracStaryUcet, USCHOVA, zariadenieUctu } from './zariadenie'
 
@@ -61,12 +62,25 @@ export class ParovanieUctu {
   // ───────── Odovzdávajúca strana (tu účet je) ─────────
 
   async ukaz(j: JadroImpl, ucel: UcelParovania): Promise<Parovanie> {
+    if (ucel === 'clen') await this.#pripravRodinu(j)
     const q = novyObsahQr(ucel)
     return this.#relacia(q, 'ukazuje', 'odovzdava', this.#odovzdaj(j, ucel, q)).parovanie
   }
   async nasnimaj(j: JadroImpl, t: string, ucel: UcelParovania): Promise<Parovanie> {
+    if (ucel === 'clen') await this.#pripravRodinu(j)
     const q = this.#nacitajQr(t, ucel)
     return this.#relacia(q, 'snima', 'odovzdava', this.#odovzdaj(j, ucel, q)).parovanie
+  }
+
+  /** Nového člena zapisuje server hneď po potvrdení, preto musí byť spojenie skôr, než sa kód ukáže. */
+  async #pripravRodinu(j: JadroImpl): Promise<void> {
+    await this.#smiemPridavat(j).sync.spojenie()
+  }
+  #smiemPridavat(j: JadroImpl): NonNullable<JadroImpl['zlozkaRodiny']> & { readonly stav: StavRodiny } {
+    const z = j.zlozkaRodiny
+    if (z?.stav === undefined) throw new Chyba('nenajdene', 'Účet nie je v rodine')
+    if (z.stav.mojaRola() !== 'hlavny') throw new Chyba('bez_prava', 'Členov pridáva len hlavný účet')
+    return z as NonNullable<JadroImpl['zlozkaRodiny']> & { readonly stav: StavRodiny }
   }
 
   #odovzdaj(j: JadroImpl, ucel: UcelParovania, q: ObsahQr): UlohyParovania {
@@ -107,11 +121,8 @@ export class ParovanieUctu {
 
   /** Nový člen rodiny alebo spoločné zariadenie (0003 §5.5). */
   #pridajClena(j: JadroImpl, q: ObsahQr): UlohyParovania {
-    const z = j.zlozkaRodiny
-    if (z?.stav === undefined) throw new Chyba('nenajdene', 'Účet nie je v rodine')
+    const z = this.#smiemPridavat(j)
     const { stav } = z
-    if (stav.mojaRola() !== 'hlavny') throw new Chyba('bez_prava', 'Členov pridáva len hlavný účet')
-    if (!z.sync.pripojena) throw new Chyba('offline')
     let novy: { readonly karta: ReturnType<typeof overKartu>; readonly meno: string; readonly som: 'dospely' | 'dieta' | 'zariadenie' } | undefined
     return {
       predstavenie: { som: 'hlavny', nazov: z.priestor.info.hodnota().nazov, karta_zakladatela: naB64(stav.kluce.kartaZakladatela) },
