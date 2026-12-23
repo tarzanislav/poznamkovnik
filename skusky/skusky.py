@@ -3136,6 +3136,8 @@ def skuska_v(s: Skuska) -> None:
     s.over(mama.suroviny() == ["380 g múky", "750 ml mlieka", "3 vajcia", "štipka soli"] and "Recept je na 4 porcie" in mama.text(), "šesť porcií je prepočítaných a štipka ostala štipkou")
     s.over("Pri pečení" in mama.text(), "pri pečení je veta o čase a forme")
     mama.s.locator(".vsetky [role=checkbox]").first.click()
+    # Zápis do zariadenia dobieha za ťuknutím (U29); skript by stránku obnovil skôr, než to človek stihne.
+    mama.s.wait_for_timeout(500)
     mama.obnov_stranku()
     cakaj(lambda: mama.s.locator(".vsetky [aria-checked=true]").count() == 1 and mama.suroviny()[0] == "380 g múky", "odškrtnuté po obnovení", 15)
     s.over(otec.s.locator(".vsetky [aria-checked=true]").count() == 0 and otec.suroviny()[0] == "250 g múky", "odškrtnutie a porcie vidí len toto zariadenie")
