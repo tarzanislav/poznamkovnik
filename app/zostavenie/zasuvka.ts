@@ -50,9 +50,14 @@ export function hlavicky(sync: string): string {
 const BALIKY = [
   '@fontsource-variable/atkinson-hyperlegible-next', '@fontsource-variable/onest', 'svelte', 'loro-crdt', 'loro-prosemirror', 'lib0',
   'prosemirror-commands', 'prosemirror-inputrules', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-state',
-  'prosemirror-transform', 'prosemirror-view', 'orderedmap', 'w3c-keyname', 'rope-sequence', 'qr',
-  '@noble/ciphers', '@noble/curves', '@noble/hashes', 'esm-env', 'clsx',
+  'prosemirror-transform', 'prosemirror-view', 'orderedmap', 'w3c-keyname', 'qr',
+  '@noble/ciphers', '@noble/curves', '@noble/hashes', '@tauri-apps/api', 'esm-env', 'clsx',
 ]
+
+/** Balíky pod licenciou MIT, ktoré znenie neprikladajú: ich riadok s autorom podľa zdrojového repozitára. */
+const AUTORI_MIT: Readonly<Record<string, string>> = {
+  '@tauri-apps/api': 'Copyright (c) 2017 - Present Tauri Apps Contributors',
+}
 
 /** Nájde priečinok balíka aj medzi nepriamymi závislosťami (pnpm ich drží vedľa toho, kto ich používa). */
 function najdiBalik(meno: string): string | undefined {
@@ -65,6 +70,16 @@ function najdiBalik(meno: string): string | undefined {
   return mozne.find((c) => existsSync(join(c, 'package.json')))
 }
 
+/** Balíky, z ktorých je v zostave kód, písmo alebo iný súbor, a v zozname licencií chýbajú. */
+export function chybajuceLicencie(moduly: Iterable<string>): string[] {
+  const mena = new Set<string>()
+  for (const m of moduly) {
+    const meno = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(m.replaceAll('\\', '/'))?.[1]
+    if (meno !== undefined && !meno.startsWith('.')) mena.add(meno)
+  }
+  return [...mena].filter((m) => !BALIKY.includes(m)).sort()
+}
+
 export function licencie(): string {
   const casti = [
     'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/',
@@ -72,10 +87,13 @@ export function licencie(): string {
   ]
   for (const meno of BALIKY) {
     const kde = najdiBalik(meno)
-    if (!kde) continue
+    if (!kde) throw new Error(`Balík ${meno} zo zoznamu licencií sa nenašiel.`)
     const { version, license } = JSON.parse(readFileSync(join(kde, 'package.json'), 'utf8')) as { version: string; license?: string }
     const subor = readdirSync(kde).find((s) => /^licen[cs]e(\.(md|txt))?$/i.test(s))
-    casti.push(`${meno} ${version} (${license ?? 'pozri text'})${subor ? `\n\n${readFileSync(join(kde, subor), 'utf8').trim()}` : ''}`)
+    const autor = AUTORI_MIT[meno]
+    if (!subor && !autor) throw new Error(`Balík ${meno} nemá priložené znenie licencie.`)
+    const znenie = subor ? readFileSync(join(kde, subor), 'utf8').trim() : LICENCIA_KOMETA.replace(/^Copyright.*$/m, autor!)
+    casti.push(`${meno} ${version} (${license ?? 'pozri text'})\n\n${znenie}`)
   }
   return casti.join(`\n\n${'─'.repeat(40)}\n\n`) + '\n'
 }
@@ -114,7 +132,12 @@ export function poznamkovnik(sync: string, verzia: string): Plugin {
     },
     generateBundle: {
       order: 'post',
-      handler() {
+      handler(_volby, zostava) {
+        const nepriznane = chybajuceLicencie([
+          ...Object.values(zostava).flatMap((s) => (s.type === 'chunk' ? s.moduleIds : [])),
+          ...[...this.getModuleIds()].filter((m) => /\.(css|woff2|wasm)(\?|$)/.test(m)),
+        ])
+        if (nepriznane.length > 0) this.error(`V zozname licencií (BALIKY) chýba: ${nepriznane.join(', ')}`)
         const text = licencie()
         this.emitFile({ type: 'asset', fileName: 'licencie.txt', source: text })
         this.emitFile({ type: 'asset', fileName: '_headers', source: hlavicky(sync) })
