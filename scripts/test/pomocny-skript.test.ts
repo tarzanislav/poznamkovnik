@@ -68,7 +68,7 @@ function verzia(meno: string, subory: Subory, naVyziadanie: Subory = {}) {
 
 function spusti(skript: string, caches: Zasobarne, server: Server) {
   const posluchaci: Record<string, (u: unknown) => void> = {}
-  const stav = { preskocene: false }
+  const stav = { preskocene: false, cakalo: 0 }
   /** Čo systém ukazuje podľa značky a čo sa stalo s oknami. */
   const upozornenia: { title: string; tag?: string; silent?: boolean; body?: string; data: Record<string, unknown> }[] = []
   const okna: { visibilityState: string; spravy: unknown[]; zamerane: number; postMessage(x: unknown): void; focus(): Promise<void> }[] = []
@@ -95,7 +95,12 @@ function spusti(skript: string, caches: Zasobarne, server: Server) {
     const telo = server.subory[cesta]
     return telo === undefined ? new Response('nie je', { status: 404 }) : new Response(telo, { headers: { 'x-cesta': encodeURI(cesta) } })
   }
-  runInNewContext(skript, { self, caches, fetch, Request: Poziadavka, Response, URL, crypto: globalThis.crypto, Uint8Array })
+  const setTimeout = (f: () => void, ms: number) => {
+    // Kým skript čaká, prevzatie sa ešte nezačalo.
+    if (!stav.preskocene) stav.cakalo += ms
+    queueMicrotask(f)
+  }
+  runInNewContext(skript, { self, caches, fetch, Request: Poziadavka, Response, URL, crypto: globalThis.crypto, Uint8Array, setTimeout })
   const udalost = async (druh: string, navyse: object = {}) => {
     const praca: Promise<unknown>[] = []
     let odpoved: Promise<Response> | undefined
@@ -154,6 +159,15 @@ describe('pomocný skript', () => {
     expect(await a.otvor('/assets/app-A.js')).toBe('kód A')
     await b.sprava('prevezmi')
     expect(b.stav.preskocene).toBe(true)
+  })
+
+  it('A10 (časť) pred prevzatím chvíľu počká, aby naň požiadavka stránky nedala Chromu zabudnúť', async () => {
+    const { caches, server } = await sVerziouA()
+    server.subory = B.subory
+    const b = spusti(B.skript, caches, server)
+    await b.nainstaluj()
+    await b.sprava('prevezmi')
+    expect(b.stav).toEqual({ preskocene: true, cakalo: 500 })
   })
 
   const SUBORY_B = Object.keys(B.subory).filter((c) => !c.includes('kresba') && !c.includes('azbuka'))
