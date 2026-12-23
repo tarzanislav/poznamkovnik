@@ -331,13 +331,15 @@ export interface Polozka {
   readonly pridal: IdClena;
   readonly recept?: Id;
   readonly priloha?: IdPrilohy;
+  /** Koľko z množstva sem poslali recepty (Id receptu → koľko, v jednotke položky). Mení sa vždy celé. */
+  readonly z_receptov?: Readonly<Record<Id, Mnozstvo>>;
 }
 
 export type NovaPolozka = Pick<Polozka, 'nazov'> &
-  Partial<Pick<Polozka, 'mnozstvo' | 'jednotka' | 'poznamka' | 'kategoria' | 'recept' | 'priloha'>>;
+  Partial<Pick<Polozka, 'mnozstvo' | 'jednotka' | 'poznamka' | 'kategoria' | 'recept' | 'priloha' | 'z_receptov'>>;
 
 export type ZmenaPolozky = {
-  readonly [K in 'nazov' | 'mnozstvo' | 'jednotka' | 'poznamka' | 'kategoria' | 'priloha']?: Polozka[K] | null;
+  readonly [K in 'nazov' | 'mnozstvo' | 'jednotka' | 'poznamka' | 'kategoria' | 'priloha' | 'z_receptov']?: Polozka[K] | null;
 };
 
 export interface Kategoria extends Zaznam {
@@ -789,6 +791,8 @@ export interface Surovina {
   readonly id: Id;
   readonly nazov: string;
   readonly mnozstvo?: Mnozstvo;
+  /** Horný okraj pri „2 – 3 strúčiky“. */
+  readonly mnozstvo_do?: Mnozstvo;
   readonly jednotka?: string;
   readonly poznamka?: string;
   /** Id z katalógu surovín; chýba = neznáma surovina. */
@@ -839,9 +843,12 @@ export interface JedloVPlane extends Pridelenie {
   readonly datum: Datum;
   readonly jedlo: JedloDna;
   readonly recept?: Id;
+  /** Názov receptu, keď ho sem niekto dal: ukáže sa tomu, kto recept nevidí, a keď ho už niet. */
+  readonly nazov?: string;
   readonly variant?: 'spolu' | 'zaklad' | 'zvlast';
   /** Pre koho je jedlo; prázdne = pre všetkých. */
   readonly pre: readonly IdClena[];
+  /** Jedlo bez receptu („pizza“) alebo poznámka k receptu. Bez receptu aj bez poznámky jedlo nie je. */
   readonly poznamka?: string;
   readonly zamknute?: boolean;
 }
@@ -867,7 +874,10 @@ export interface Recepty {
   uvarene(recept: Id, datum: Datum): Promise<Vratitelne>;
   /** Jedlá týždňa, ktorý sa začína pondelkom `pondelok`. */
   tyzden(pondelok: Datum): Sledovane<readonly JedloVPlane[]>;
-  /** Nahradí jedlo v danom dni a jedle dňa; `null` ho odstráni. */
+  /**
+   * Nahradí jedlo v danom dni a jedle dňa; `null` ho odstráni. Kto varí, pri nahradení ostáva; po odstránení začína nové
+   * jedlo odznova. `datum` a `jedlo` vnútri `hodnota` sa neberú do úvahy.
+   */
   nastavJedlo(datum: Datum, jedlo: JedloDna, hodnota: NoveJedlo | null): Promise<Vratitelne>;
   /** „Kto varí“. */
   pridelJedlo(datum: Datum, jedlo: JedloDna, komu: IdClena | undefined): Promise<void>;
@@ -1017,8 +1027,8 @@ export interface InfoPriestoru {
 
 /**
  * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
- * Táto verzia má `poznamky`, `zoznamy`, `pripomienky` a `terminy`. Prístup k ostatným modulom vyhodí chybu
- * s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy` a `recepty` (bez hodnotenia a histórie varenia).
+ * Prístup k ostatným modulom vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
  */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;
@@ -1412,6 +1422,8 @@ export interface NazvyExportu {
   readonly rodina: string;
   /** Zoznam bez vlastného názvu. */
   readonly nakup: string;
+  /** Priečinok s receptami. */
+  readonly recepty: string;
   /** Poznámka bez názvu aj bez textu. */
   readonly bezNazvu: string;
 }

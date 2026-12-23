@@ -5,7 +5,7 @@
 
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam } from '../rozhranie'
+import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam, JedloVPlane, NovyRecept, Recept } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -17,7 +17,7 @@ const FORMAT = 1
 const UDAJE = 'poznamkovnik.json'
 /** Priečinok príloh je súčasť formátu: podľa neho ich dovoz nájde. Preto sa neprekladá. */
 const PRILOHY = 'prilohy'
-const NAZVY: NazvyExportu = { poznamky: 'poznamky', zoznamy: 'zoznamy', moje: 'Moje', rodina: 'Rodina', nakup: 'Nákup', bezNazvu: 'Bez názvu' }
+const NAZVY: NazvyExportu = { poznamky: 'poznamky', zoznamy: 'zoznamy', recepty: 'recepty', moje: 'Moje', rodina: 'Rodina', nakup: 'Nákup', bezNazvu: 'Bez názvu' }
 
 interface PriestorZalohy {
   readonly id: string
@@ -33,6 +33,8 @@ interface PriestorZalohy {
   readonly pamat: Readonly<Record<string, PamatPolozky>>
   readonly pripomienky: readonly Pripomienka[]
   readonly terminy: readonly Termin[]
+  readonly recepty: readonly Recept[]
+  readonly jedalnicek: readonly JedloVPlane[]
 }
 
 export interface ZdrojZalohy {
@@ -79,6 +81,12 @@ export class ZalohaJadra implements Zaloha {
         const riadky = n.polozky.map((x) => `- [${x.odskrtnute ? 'x' : ' '}] ${[x.mnozstvo, x.jednotka, x.nazov].filter(Boolean).join(' ')}${x.poznamka ? ` (${x.poznamka})` : ''}`)
         subory.push({ nazov, obsah: kodovac.encode(`${riadky.join('\n')}\n`) })
       }
+      for (const n of z.recepty) {
+        const nazov = jedinecne(mena, `${nazvy.recepty}/${priecinok}/${menoSuboru(n.nazov, nazvy.bezNazvu)}`, '.md')
+        const suroviny = n.suroviny.map((x) => `- ${[[x.mnozstvo, x.mnozstvo_do].filter(Boolean).join('–'), x.jednotka, x.nazov].filter(Boolean).join(' ')}${x.poznamka ? ` (${x.poznamka})` : ''}`)
+        const obsah = [`# ${n.nazov}`, suroviny.join('\n'), n.kroky.map((x, i) => `${i + 1}. ${x.text}`).join('\n'), n.zdroj_odkaz ?? ''].filter(Boolean).join('\n\n')
+        subory.push({ nazov, obsah: kodovac.encode(`${obsah}\n`) })
+      }
     }
     const udaje = { format: FORMAT, vytvorene: this.j.teraz(), priestory }
     subory.unshift({ nazov: UDAJE, obsah: kodovac.encode(JSON.stringify(udaje, undefined, 1)) })
@@ -105,6 +113,8 @@ export class ZalohaJadra implements Zaloha {
       pamat: Object.fromEntries(await p.zoznamy.pamat.pripravene()),
       pripomienky: await p.pripomienky.vsetky.pripravene(),
       terminy: await p.terminy.vsetky.pripravene(),
+      recepty: await p.recepty.vlastne.pripravene(),
+      jedalnicek: await p.recepty.vsetkyJedla(),
     }
   }
 
@@ -148,6 +158,9 @@ export class ZalohaJadra implements Zaloha {
       for (const n of pole(p['zoznamy'])) await skus(text(n['nazov'], 'zoznam'), () => this.#dovezZoznam(ciel, n, text(p['predvolenyZoznam'])))
       for (const z of pole(p['pripomienky'])) await skus(text(z['nazov']), () => ciel.pripomienky.dovez(z))
       for (const z of pole(p['terminy'])) await skus(text(z['nazov']), () => ciel.terminy.dovez(z))
+      const recepty = new Map<Id, Id>()
+      for (const r of pole(p['recepty'])) await skus(text(r['nazov'], 'recept'), () => this.#dovezRecept(ciel, r, recepty))
+      for (const x of pole(p['jedalnicek'])) await skus(text(x['datum'], 'jedálniček'), () => ciel.recepty.dovezJedlo(x, recepty))
       const pamat = ciel.zoznamy.pamat
       await pamat.pripravene()
       for (const [k, h] of Object.entries(objekt(p['pamat']))) {
@@ -204,6 +217,16 @@ export class ZalohaJadra implements Zaloha {
     return true
   }
 
+  async #dovezRecept(ciel: PriestorJadra, r: Record<string, unknown>, recepty: Map<Id, Id>): Promise<boolean> {
+    const id = this.#volneId(ciel, text(r['id']))
+    if (id === undefined) return false
+    const { vytvorene, upravene, priloha: _fotka, suroviny, kroky, stitky, jedla_dna, ...hlavicka } = r
+    const novy = { ...hlavicka, porcie: cisloAleboNic(r['porcie']) ?? 4, stitky: zoznamTextov(stitky), jedla_dna: zoznamTextov(jedla_dna), suroviny: pole(suroviny), kroky: pole(kroky) }
+    await ciel.recepty.dokumenty.vytvor(novy as unknown as NovyRecept, id, bezPrazdnych({ vytvorene: cisloAleboNic(vytvorene), upravene: cisloAleboNic(upravene) }))
+    recepty.set(text(r['id']), id)
+    return true
+  }
+
   async #dovezZoznam(ciel: PriestorJadra, n: Record<string, unknown>, predvolenyZdroj: string): Promise<number | boolean> {
     const polozky = pole(n['polozky']) as unknown as Polozka[]
     const h = ciel.zoznamy.hlavicky
@@ -254,8 +277,8 @@ function menoSuboru(nazov: string, predvolene: string): string {
 /** Preklad nesmie pokaziť súbor: nepoužiteľné meno alebo priečinok príloh nahradí slovenčina. */
 function nazvySuborov(preklad: Partial<NazvyExportu>): NazvyExportu {
   const meno = (k: keyof NazvyExportu): string => menoSuboru(preklad[k] ?? '', NAZVY[k])
-  const priecinok = (k: 'poznamky' | 'zoznamy'): string => (meno(k).toLowerCase() === PRILOHY ? NAZVY[k] : meno(k))
-  return { poznamky: priecinok('poznamky'), zoznamy: priecinok('zoznamy'), moje: meno('moje'), rodina: meno('rodina'), nakup: meno('nakup'), bezNazvu: meno('bezNazvu') }
+  const priecinok = (k: 'poznamky' | 'zoznamy' | 'recepty'): string => (meno(k).toLowerCase() === PRILOHY ? NAZVY[k] : meno(k))
+  return { poznamky: priecinok('poznamky'), zoznamy: priecinok('zoznamy'), recepty: priecinok('recepty'), moje: meno('moje'), rodina: meno('rodina'), nakup: meno('nakup'), bezNazvu: meno('bezNazvu') }
 }
 
 function jedinecne(mena: Set<string>, zaklad: string, pripona: string): string {

@@ -89,6 +89,7 @@ function zPolozky(s: Surovy): Polozka {
     pridal: text(s['pridal']),
     recept: textAleboNic(s['recept']),
     priloha: textAleboNic(s['priloha']),
+    z_receptov: s['z_receptov'] === undefined ? undefined : (Object.fromEntries(Object.entries(objekt(s['z_receptov'])).filter(([, x]) => typeof x === 'string')) as Record<Id, string>),
   })
 }
 
@@ -245,7 +246,7 @@ export class HlavickyZoznamov extends CeleDokumenty<Zoznam> implements Pridelite
   }
 }
 
-const zPridelenia = (h: Surovy): Pridelenie => ({
+export const zPridelenia = (h: Surovy): Pridelenie => ({
   komu: textAleboNic(h['komu']),
   pridelil: textAleboNic(h['pridelil']),
   pridelene: cisloAleboNic(h['pridelene']),
@@ -337,6 +338,7 @@ export class ZoznamyJadra implements Zoznamy {
         m.set('id', noveId(teraz))
         for (const x of JEDNODUCHE) nastavPole(m, x, p[x])
         nastavPole(m, 'mnozstvo', mnozstvo(p))
+        nastavPole(m, 'z_receptov', p.z_receptov)
         m.set('odskrtnute', false)
         m.set('pridal', this.k.ja)
         nastavPole(m, 'zdroj', zdroj)
@@ -364,6 +366,7 @@ export class ZoznamyJadra implements Zoznamy {
         m.set('id', p.id)
         for (const x of JEDNODUCHE) if (typeof p[x] === 'string') m.set(x, p[x])
         nastavPole(m, 'mnozstvo', mnozstvo(p))
+        if (p.z_receptov !== undefined) m.set('z_receptov', objekt(p.z_receptov) as never)
         m.set('odskrtnute', p.odskrtnute === true)
         m.set('pridal', this.k.ja)
         pridane++
@@ -383,9 +386,11 @@ export class ZoznamyJadra implements Zoznamy {
   async upravPolozku(zoznam: Id, polozka: Id, zmena: ZmenaPolozky): Promise<void> {
     overVelkost(zmena)
     await this.#zmenPolozku(zoznam, polozka, 'polozka', (m) => {
-      for (const x of ['nazov', 'poznamka', 'kategoria', 'priloha'] as const) if (zmena[x] !== undefined) nastavPole(m, x, zmena[x])
+      for (const x of ['nazov', 'poznamka', 'kategoria', 'priloha', 'z_receptov'] as const) if (zmena[x] !== undefined) nastavPole(m, x, zmena[x])
       if (zmena.mnozstvo !== undefined || zmena.jednotka !== undefined) {
         const teraz = objekt(m.get('mnozstvo'))
+        // V inej jednotke by „koľko je z receptov“ znamenalo niečo iné.
+        if (zmena.jednotka !== undefined && zmena.z_receptov === undefined && (zmena.jednotka ?? undefined) !== textAleboNic(teraz['jednotka'])) nastavPole(m, 'z_receptov', undefined)
         nastavPole(
           m,
           'mnozstvo',

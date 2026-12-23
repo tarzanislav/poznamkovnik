@@ -77,7 +77,7 @@ describe('náhrada jadra', () => {
 
   test('modul, ktorý ešte nie je, vyhodí jasnú chybu', async () => {
     const j = await ukazka()
-    expect(() => j.sukromny!.recepty).toThrowError(expect.objectContaining({ kod: 'este_nie_je' }))
+    expect(() => j.sukromny!.recepty.kuchyna).toThrowError(expect.objectContaining({ kod: 'este_nie_je' }))
     expect(() => j.sukromny!.zdravie).toThrowError(expect.objectContaining({ kod: 'este_nie_je' }))
   })
 

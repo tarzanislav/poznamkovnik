@@ -11,6 +11,7 @@ import { casTerminu } from '../src/pripomienky'
 import { casZMinut, datumZoDna } from '../src/pripomienky/cas'
 import type { MiestnyTermin, Pripomienka, Sledovane, Termin } from '../src/rozhranie'
 import type { Obchod, Transakcia } from '../src/ulozisko/databaza'
+import { noveId } from '../src/pomocky'
 import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
 import { type Plan, RYCHLOSTI } from './pomocky/plan'
@@ -206,6 +207,65 @@ const vykonajUlohy: typeof vykonajBezne = async (z, p, n, m, dvaOkruhy, pridaj) 
   }
 }
 
+const JEDLA = ['obed', 'vecera'] as const
+
+/** To isté pre recepty a jedálniček: dvaja upravujú ten istý recept a plánujú ten istý týždeň. */
+const vykonajRecepty: typeof vykonajBezne = async (z, p, n, m, _dvaOkruhy, pridaj) => {
+  const r = p.recepty
+  const vsetky = await r.vlastne.pripravene()
+  const co = n.cele(100)
+  const den = datumZoDna(20_810 + n.cele(18))
+  const jedlo = n.vyber(JEDLA)
+  if (co < 8 || vsetky.length === 0) {
+    const nazov = m.meno('recept')
+    pridaj(nazov)
+    await r.vytvor({ nazov, porcie: 4, jedla_dna: [], stitky: [], suroviny: [{ nazov: m.meno('surovina'), mnozstvo: '200', jednotka: 'g' }, { nazov: m.meno('surovina') }], kroky: [{ text: m.meno('krok') }] })
+  } else if (co < 55) {
+    // Obrazovka posiela celý zoznam tak, ako ho videla; čo medzitým pribudlo inde, uprav odstráni, preto sa také suroviny nesľubujú.
+    const x = n.vyber(vsetky)
+    const suroviny: { id?: string; nazov: string; mnozstvo?: string }[] = [...x.suroviny]
+    if (n.ano(0.5)) suroviny.splice(n.cele(suroviny.length + 1), 0, { nazov: m.meno('surovina') })
+    else if (suroviny.length > 2 && n.ano(0.4)) suroviny.splice(n.cele(suroviny.length), 1)
+    else if (suroviny.length > 0) suroviny.splice(n.cele(suroviny.length), 1, { ...n.vyber(suroviny), id: noveId(Date.now()) })
+    await r.uprav(x.id, n.vyber([{ suroviny }, { suroviny: n.zamiesaj(suroviny) }, { kroky: [...x.kroky, { text: `krok ${n.cele(9)}` }].slice(-12) }, { porcie: 1 + n.cele(12) }]))
+  } else if (co < 60) {
+    const x = n.vyber(vsetky)
+    m.odobrane.add(x.nazov)
+    const v = await r.zmaz(x.id)
+    if (n.ano(0.4)) await v.vrat()
+  } else if (co < 63) {
+    const kos = await r.kos.pripravene()
+    if (kos.length > 0) await r.obnov(n.vyber(kos).id)
+  } else if (co < 84) {
+    const x = n.vyber(vsetky)
+    const v = await r.nastavJedlo(den, jedlo, { datum: den, jedlo, pre: [], ...(n.ano() ? { recept: x.id, nazov: x.nazov } : { poznamka: `jedlo ${n.cele(99)}` }) })
+    if (n.ano(0.2)) await v.vrat()
+  } else if (co < 90) {
+    const v = await r.nastavJedlo(den, jedlo, null)
+    if (n.ano(0.4)) await v.vrat()
+  } else if (co < 96) await r.pridelJedlo(den, jedlo, n.ano(0.8) ? z.jadro.toto.ucet.idClena : undefined)
+  else await r.hotovoJedlo(den, jedlo, n.ano())
+}
+
+/** Všetky zariadenia ukazujú tie isté recepty a ten istý jedálniček; každá surovina má vlastné Id. */
+async function overRecepty(z: readonly Zariadenie[], m: Model): Promise<void> {
+  const vidno = new Map<string, string>()
+  for (const x of z) {
+    for (const p of x.jadro.priestory.hodnota()) {
+      const recepty = [...(await pockaj(p.recepty.vlastne.pripravene())), ...(await pockaj(p.recepty.kos.pripravene()))].sort((a, b) => (a.id < b.id ? -1 : 1))
+      for (const r of recepty) for (const l of [r.suroviny, r.kroky]) expect(new Set(l.map((y) => y.id)).size).toBe(l.length)
+      const zive = new Set(recepty.filter((r) => r.zmazane === undefined).map((r) => r.nazov))
+      expect([...m.pridane].filter(([nazov, { priestor }]) => priestor === p.kontext.id && !m.odobrane.has(nazov) && !zive.has(nazov)).map(([nazov]) => nazov), `${x.meno}: recept, ktorý nikto nezmazal`).toEqual([])
+      const tyzdne = []
+      for (const den of [20_810, 20_817, 20_824]) tyzdne.push(await pockaj(p.recepty.tyzden(datumZoDna(den)).pripravene()))
+      const text = JSON.stringify([recepty, tyzdne])
+      const prvy = vidno.get(p.kontext.id)
+      if (prvy === undefined) vidno.set(p.kontext.id, text)
+      else expect(text, `recepty v zariadení ${x.meno}`).toBe(prvy)
+    }
+  }
+}
+
 /** Obrazovka ukazuje chvíľu starý stav: vec medzitým prevzal alebo vybavil niekto iný. */
 const neplatne = (e: unknown): void => {
   if (!(e instanceof Chyba && e.kod === 'neplatne')) throw e
@@ -389,8 +449,9 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
     }
     overene++
   }
-  expect(overene).toBeGreaterThan(OPERACII * kolko * (vykonaj === vykonajBezne ? 0.2 : 0.1))
+  expect(overene).toBeGreaterThan(OPERACII * kolko * (vykonaj === vykonajBezne ? 0.2 : vykonaj === vykonajUlohy ? 0.1 : 0.02))
   if (vykonaj === vykonajUlohy) await overUlohy(z, m)
+  if (vykonaj === vykonajRecepty) await overRecepty(z, m)
   for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
@@ -404,6 +465,11 @@ describe('náhodné zbiehanie', () => {
   for (let i = od; i < od + pocet; i++) {
     for (const kolko of [2, 4] as const) {
       const popis = `${kolko} zariadenia, semienko ${i}`
+      if (len === undefined || len === 'recepty') {
+        if (plan === undefined || plan === 'riadeny') test(`R57 náhodné zmeny receptov a jedálnička: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRecepty)), 900_000)
+        if (plan === undefined || plan === 'zlyhania') test(`R57 náhodné zmeny receptov a jedálnička, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRecepty)), 900_000)
+      }
+      if (len === 'recepty') continue
       if (len !== 'bezna') {
         if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), 900_000)
         if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), 900_000)

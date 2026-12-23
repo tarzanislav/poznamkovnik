@@ -8,7 +8,7 @@ Tieto testy chránia dáta. Všetko ostatné (rýchlosti, pokrytie, snímky obra
 
 Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra neexistuje) alebo `hotovy` (je v kóde a prechádza). Stav sa mení v tomto súbore v tej istej žiadosti, ktorá test pridá.
 
-- **Názov testu** sa začína číslom z tohto súboru (`S19 …`). Test, ktorý overuje len serverovú časť riadku, má za číslom `(server)` a na stav `hotovy` sám nestačí. Test, ktorý overuje len tú časť riadku, ktorá v prvej verzii existuje (bez receptov, rozpočtu, zdravia, pripomienok a príloh na serveri), má za číslom `(časť)`; riadok ostáva `caka`, kým nepribudne zvyšok.
+- **Názov testu** sa začína číslom z tohto súboru (`S19 …`). Test, ktorý overuje len serverovú časť riadku, má za číslom `(server)` a na stav `hotovy` sám nestačí. Test, ktorý overuje len tú časť riadku, ktorá v prvej verzii existuje (bez hodnotenia receptov, rozpočtu, zdravia, pripomienok a príloh na serveri), má za číslom `(časť)`; riadok ostáva `caka`, kým nepribudne zvyšok.
 - **Zlúčenie do `main`:** všetky testy v stave `hotovy` musia prejsť a **žiadny sa nesmie vrátiť z `hotovy` na `caka`**. Kontrola v CI porovná tento súbor s cieľovou vetvou a spustí testy podľa čísla v ich názve (`K1`, `S21`…); `hotovy` test, ktorý v kóde chýba, je chyba.
 - **Brána:** všetky testy danej brány sú `hotovy`.
 - **Vydanie:** všetky testy sú `hotovy` okrem výslovne odložených: V4, S28, S32 a druhá časť V5 (zapnutie), kým sú prílohy na serveri vypnuté.
@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R47; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R47, R54–R57; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -93,7 +93,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | S35 | **Poškodená obálka:** dieťa (upravený klient) pošle obálku s platným podpisom a náhodným šifrotextom; druhú, ktorú kľúč otvorí, ale Loro odmietne. Za nimi platné obálky. | Všetci členovia majú obe v `odlozene` (`poskodena`), kurzor za nimi, platné obálky použité; pri ďalšom spojení sa nič neopakuje. | P8 | hotovy |
 | S36 | **Spojenie skončí počas ukladania dávky:** B dočítava rad, zápis do úložiska trvá 10 až 13 s (31 časovaní), spojenie medzitým vyprší a otvorí sa nové; A vtedy pridá poznámku. Sieť nič nestráca. | B nikdy nehlási `synchronizovane`, kým nemá aj druhú poznámku. | S2 | hotovy |
 | S37 | **Stratené posledné oznámenie:** (a) na otvorenom spojení sa stratí jediné `nove` a nič ďalšie nepríde; (b) polozavreté spojenie: odpoveď na staršie `daj` ešte čaká na úložisko, potom už od servera nepríde nič a človek vráti aplikáciu do popredia. | (a) B rozdiel zistí samo do 15 minút, bez nového spojenia; (b) B nehlási `synchronizovane`, kým server neodpovie na novú otázku. | S2 | hotovy |
-| S38 | **Druhy záznamov z novšej verzie:** v rodine má jeden novšiu aplikáciu a založí pripomienky, recept a druh, ktorý dnes nikto nepozná; druhý má staršiu, píše, reštartuje sa, exportuje a pripojí ďalšie zariadenie; recept sa zmaže. | Staršia verzia nič neznáme neukáže ani nenájde, nespadne, neohlási podozrenie na server a všetko prenesie bez zmeny aj novému zariadeniu. | – | hotovy |
+| S38 | **Druhy záznamov z novšej verzie:** v rodine má jeden novšiu aplikáciu a založí pripomienky, rozpočet a druh, ktorý dnes nikto nepozná; druhý má staršiu, píše, reštartuje sa, exportuje a pripojí ďalšie zariadenie; rozpočet sa zmaže. | Staršia verzia nič neznáme neukáže ani nenájde, nespadne, neohlási podozrenie na server a všetko prenesie bez zmeny aj novému zariadeniu. | – | hotovy |
 
 ## U – Miestne úložisko
 
@@ -202,6 +202,10 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R45 | **Odozva bez aplikácie:** 200 náhodných plánov, na jedno upozornenie človek reaguje v telefóne; ukázané upozornenie na vec, ktorá je vybavená, odložená, presunutá, zmazaná alebo pridelená inému. | Telefón zruší presne tie opakovania, ktoré by zrušilo jadro; neplatné upozornenie zhasne. | | hotovy |
 | R46 | **Povolenie a zmeny:** odmietnuté povolenie, povolené v nastaveniach telefónu, obmedzená práca na pozadí, vypnuté v aplikácii a reštart; vybavenie, vypnutý modul, zápis tesne pred zamknutím telefónu. | Pýta sa raz a len ťuknutím; stav pri veci je pravdivý; bez povolenia telefón nedostane nič; každá zmena vymení celý plán, nezmenený sa neposiela. | U1 | hotovy |
 | R47 | **Čo sa stalo so zavretou aplikáciou:** upozornenia zazneli, na jedno človek ťukol, tri odložil (jedno odloženie uplynulo, jednu vec medzitým vybavil počítač); potom sa aplikácia otvorí. Zmazanie účtu. | Nič nezaznie druhý raz; platné odloženie sa prenesie aj na počítač; po zmazaní v telefóne neostane plán ani upozornenie. | | hotovy |
+| R54 | **Recept:** 60 náhodných úprav zoznamu surovín (zmeny, pridania, odobratia, presuny); presun prvej suroviny na koniec, kým iné zariadenie mení a odoberá iné; uloženie bez zmeny; kôš, vrátenie, zdieľanie s rodinou, mazanie dieťaťom. | Zoznam je presne taký, aký ho človek napísal, a prvky si nechajú Id; súbežné zmeny ostanú obe; uloženie bez zmeny zapíše len čas úpravy; dieťa zmaže len svoj recept. | 0012 | hotovy |
+| R55 | **Jedálniček:** týždeň cez Nový rok, viac jedál v jeden deň, neplatný dátum, neznáme jedlo dňa, jedlo bez receptu aj bez textu. | Týždeň je v dokumente roka svojho pondelka a zo všetkých jeho dní sa číta to isté; dni a jedlá idú za sebou; zlý vstup `neplatne` a nič sa nezapíše. | 0012 | hotovy |
+| R56 | **Kópia receptov:** odchod z rodiny s kópiou, export, dovoz na inom účte a ten istý dovoz druhý raz. | Recept prejde celý, jedálniček odkazuje na jeho kópiu, vlastné jedlo na ten istý deň má prednosť; druhý dovoz nepridá nič. | 0012 | hotovy |
+| R57 | **Náhodné zmeny receptov a jedálnička** v režimoch S2 (riadené plánovanie, zlyhávajúce úložisko). | Všetky zariadenia ukazujú to isté, žiadny nezmazaný recept nechýba a každá surovina a krok má vlastné Id. | 0012 | hotovy |
 
 ## V – Server
 

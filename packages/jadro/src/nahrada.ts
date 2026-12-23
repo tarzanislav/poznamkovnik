@@ -7,6 +7,7 @@
 import { LoroDoc } from 'loro-crdt'
 import { Chyba, esteNieJe } from './chyby'
 import { KolekciaNahrady, type Menitelne, type MoznostiProstredia, polia, PridelitelnaNahrada, Prostredie, Sklad } from './nahrada/zaklad'
+import { naplnRecepty, ReceptyNahrady } from './nahrada/recepty'
 import { odkazyNahrady, type OvladanieOdkazov } from './odkazy/nahrada'
 import { noveId, normalizujNazov, poradieMedzi } from './pomocky'
 import { naplnPripomienky, naplnPripomienkyRodiny, ovladaniePripomienok, type OvladaniePripomienok, PripomienkyNahrady, TerminyNahrady } from './pripomienky/nahrada'
@@ -432,6 +433,7 @@ class PriestorNahrady implements Priestor {
   readonly zoznamy: ZoznamyNahrady
   readonly pripomienky: PripomienkyNahrady
   readonly terminy: TerminyNahrady
+  readonly recepty: ReceptyNahrady
   readonly id: IdPriestoru
 
   constructor(readonly jadro: JadroNahrady, readonly p: Prostredie, info: InfoPriestoru, readonly ja: IdClena) {
@@ -441,6 +443,7 @@ class PriestorNahrady implements Priestor {
     this.zoznamy = new ZoznamyNahrady(this)
     this.pripomienky = new PripomienkyNahrady(p, this, (x) => jadro.priestorNahrady(x).pripomienky)
     this.terminy = new TerminyNahrady(p, this, (x) => jadro.priestorNahrady(x).terminy)
+    this.recepty = new ReceptyNahrady(p, this, (x) => jadro.priestorNahrady(x).recepty)
   }
 
   overOkruh(okruh: Okruh): void {
@@ -452,9 +455,6 @@ class PriestorNahrady implements Priestor {
   }
   get napady(): never {
     throw esteNieJe('Nápady')
-  }
-  get recepty(): never {
-    throw esteNieJe('Recepty')
   }
   get rozpocty(): never {
     throw esteNieJe('Rozpočet')
@@ -789,6 +789,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
     if (s.ukazka) {
       naplnRodinu(r, DRUHY, teraz)
       naplnPripomienkyRodiny(r, JA, DRUHY, teraz)
+      naplnRecepty(r.recepty, DRUHY, teraz)
     }
   }
   if (s.ukazka) {

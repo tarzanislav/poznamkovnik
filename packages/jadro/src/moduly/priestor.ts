@@ -7,6 +7,7 @@ import { Hodnota } from '../sledovane'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
 import type { KontextPriestoru } from './kontext'
 import { type OdlozenePriPisani, PoznamkyJadra } from './poznamky'
+import { ReceptyJadra } from './recepty'
 import { PripomienkyJadra, TerminyJadra } from './ulohy'
 import { ZoznamyJadra } from './zoznamy'
 
@@ -17,6 +18,7 @@ export class PriestorJadra implements Priestor {
   readonly zoznamy: ZoznamyJadra
   readonly pripomienky: PripomienkyJadra
   readonly terminy: TerminyJadra
+  readonly recepty: ReceptyJadra
 
   constructor(
     readonly kontext: KontextPriestoru,
@@ -29,6 +31,7 @@ export class PriestorJadra implements Priestor {
     this.zoznamy = new ZoznamyJadra(kontext, (p) => iny(p)?.zoznamy)
     this.pripomienky = new PripomienkyJadra(kontext, (p) => iny(p)?.pripomienky)
     this.terminy = new TerminyJadra(kontext, (p) => iny(p)?.terminy)
+    this.recepty = new ReceptyJadra(kontext)
   }
 
   /** Je dokument na niektorej obrazovke? Dokument úloh s cudzím Id nie je, aj keby ho niekto podstrčil. */
@@ -45,10 +48,12 @@ export class PriestorJadra implements Priestor {
     this.zoznamy.zmena(d)
     this.pripomienky.zmena(d)
     this.terminy.zmena(d)
+    this.recepty.zmena(d)
   }
   zmenaRiadku(r: RiadokDokumentu): void {
     this.poznamky.zmenaRiadku(r)
     this.zoznamy.hlavicky.zmenaRiadku(r)
+    this.recepty.dokumenty.zmenaRiadku(r)
   }
   /** Zmenila sa rola alebo kľúče: iné okruhy, iné dokumenty na zoznamoch. */
   obnovZoznamy(): void {
@@ -56,6 +61,7 @@ export class PriestorJadra implements Priestor {
     this.zoznamy.hlavicky.obnovZoznam()
     this.pripomienky.obnovZoznam()
     this.terminy.obnovZoznam()
+    this.recepty.dokumenty.obnovZoznam()
   }
 
   // Moduly, ktoré ešte nie sú; ich rozhranie ostáva (rozhranie.ts).
@@ -64,9 +70,6 @@ export class PriestorJadra implements Priestor {
   }
   get napady(): never {
     throw esteNieJe('Nápady')
-  }
-  get recepty(): never {
-    throw esteNieJe('Recepty')
   }
   get rozpocty(): never {
     throw esteNieJe('Rozpočet')

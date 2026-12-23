@@ -6,7 +6,7 @@ import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, rovnakeBajty 
 import { LoroDoc } from 'loro-crdt'
 import { Chyba } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
-import { VERZIA_PROJEKCIE } from './dokumenty/projekcie'
+import { chybaVytah, VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
 import { HladanieJadra } from './moduly/hladanie'
 import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
@@ -313,7 +313,7 @@ export class JadroImpl implements Jadro {
   async #opravProjekcie(): Promise<void> {
     for (const m of this.spravca.riadky.values()) {
       for (const r of [...m.values()]) {
-        if (r.zmazaneTrvalo || r.druh === '' || r.verziaProjekcie === VERZIA_PROJEKCIE || this.#zatvorene) continue
+        if (r.zmazaneTrvalo || r.druh === '' || (r.verziaProjekcie === VERZIA_PROJEKCIE && !chybaVytah(r)) || this.#zatvorene) continue
         await this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, async (d) => {
           this.spravca.prepocitaj(d, false)
           await this.#db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
@@ -389,7 +389,7 @@ export class JadroImpl implements Jadro {
       presunPrilohy: (dok, novy) => kontext.presunPrilohy(dok, id, novy),
       moznaEpocha: (okruh) => stav?.moznaEpocha(okruh) ?? 0,
       zachranKopiu: async (r) => {
-        const zoznam = r.druh === 'poznamka' ? priestor.poznamky : r.druh === 'zoznam' ? priestor.zoznamy.hlavicky : undefined
+        const zoznam = r.druh === 'poznamka' ? priestor.poznamky : r.druh === 'zoznam' ? priestor.zoznamy.hlavicky : r.druh === 'recept' ? priestor.recepty.dokumenty : undefined
         return zoznam?.kopiruj(r.dok, kontext, r.okruh, true)
       },
       poZachrane: (novaKopia) => this.#udalost({ druh: 'obnovene_po_zmazani', novaKopia }),
@@ -1285,6 +1285,7 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   await zdroj.terminy.kopirujDo(ciel.terminy)
   const { spravca, id } = zdroj.kontext
   const nove: Id[] = []
+  const recepty = new Map<Id, Id>()
   const predvoleny = zdroj.zoznamy.hlavicky.predvolenyKam.dok
   const cielovyPredvoleny = ciel.zoznamy.hlavicky.predvolenyKam.dok
   for (const r of [...(spravca.riadky.get(id)?.values() ?? [])]) {
@@ -1292,7 +1293,11 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
     if (r.dok === predvoleny) await zdroj.zoznamy.hlavicky.vlozPolozkyDo(predvoleny, ciel.zoznamy.hlavicky, cielovyPredvoleny)
     else if (r.druh === 'poznamka') nove.push(await zdroj.poznamky.kopiruj(r.dok, ciel.kontext, 0))
     else if (r.druh === 'zoznam') nove.push(await zdroj.zoznamy.hlavicky.kopiruj(r.dok, ciel.kontext, 0))
+    else if (r.druh === 'recept') recepty.set(r.dok, await zdroj.recepty.dokumenty.kopiruj(r.dok, ciel.kontext, 0))
   }
+  // Skopírovaný recept má nové Id a jedálniček sa naň odvoláva.
+  await zdroj.recepty.kopirujJedalnicekDo(ciel.recepty, recepty)
+  nove.push(...recepty.values())
   return nove
 }
 

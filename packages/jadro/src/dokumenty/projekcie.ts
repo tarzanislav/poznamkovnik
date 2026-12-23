@@ -34,10 +34,18 @@ export function projekcia(druh: string, doc: LoroDoc): Polia | undefined {
       for (let i = 0; i < polozky.length; i++) if ((polozky.get(i) as LoroMap).get('odskrtnute') === true) odskrtnute++
       return { ...mapaPoli(doc, 'hlavicka'), pocetPoloziek: polozky.length, pocetOdskrtnutych: odskrtnute, prilohy_info: mapaPoli(doc, 'prilohy_info') }
     }
+    // Recept je malý a zoznam receptov, hľadanie aj jedálniček ho potrebujú celý; otvárať kvôli tomu každý dokument by trvalo.
+    case 'recept': {
+      const h = mapaPoli(doc, 'hlavicka')
+      return { ...h, jedla_dna: mnozina(h['jedla_dna']), stitky: mnozina(h['stitky']), suroviny: doc.getMovableList('suroviny').toJSON(), kroky: doc.getMovableList('kroky').toJSON(), prilohy_info: mapaPoli(doc, 'prilohy_info') }
+    }
     default:
       return undefined
   }
 }
+
+/** Dokument, ktorý prišiel, kým v zariadení bola staršia verzia aplikácie; jeho druh nepoznala, a preto nemá výťah. */
+export const chybaVytah = (r: { readonly druh: string; readonly hlavicka?: unknown }): boolean => r.druh === 'recept' && r.hlavicka === undefined
 
 export interface PridelenaUloha {
   readonly komu: string
