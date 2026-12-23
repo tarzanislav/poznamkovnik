@@ -26,7 +26,7 @@ Po druhej spoločnej kontrole (nálezy U1 až U11) pribudlo:
 | Pokračovanie po výpadku, poškodená časť, server bez pokračovania, plné miesto, zrušenie (U8) | `skuska_stahovania.kt` proti skutočnému HTTP serveru, bez telefónu | prešlo |
 | Súhrn pred schválením: štyri prípady z kontroly a päť ďalších, „neviem“ pri chybe GitHubu (U3) | dočasné repozitáre, náhrada GitHubu; tvar odpovedí porovnaný so skutočným API | prešlo |
 | Overenie webu po nasadení: každý súbor oproti odtlačku (U11a) | skutočná zostava v miestnom workerd | 54 z 54 súborov |
-| Zostavenie APK s overovaním odtlačkov 729 súborov knižníc (U11f) | GitHub Actions | prešlo |
+| Zostavenie APK s overovaním odtlačkov 740 súborov knižníc (U11f) | GitHub Actions | prešlo |
 
 **Prečo v emulátore raz z 14 behov ostala stará verzia:** skúška čítala popis obrazovky zo súboru. Keď ho nástroj nestihol vytvoriť, ostal v súbore popis predošlého okna a skúška ťukla skôr, než sa nové okno ukázalo. Zodpovedá tomu, že po oprave sa popis dvakrát nevytvoril a aktualizácia aj tak prešla 12 z 12. Aplikácie sa to netýkalo.
 

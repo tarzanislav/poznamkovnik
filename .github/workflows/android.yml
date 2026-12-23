@@ -123,7 +123,8 @@ jobs:
           xz -9e --stdout gradle/verification-metadata.xml | base64
           echo '::endgroup::'
           # Zostavenia nižšie začnú tiež s prázdnou pamäťou, inak by chýbajúci odtlačok neodhalili.
-          rm -rf ~/.gradle/caches "$GRADLE_USER_HOME"
+          env -u GRADLE_USER_HOME bash ./gradlew --stop
+          rm -rf ~/.gradle/caches "$GRADLE_USER_HOME" .gradle buildSrc/.gradle buildSrc/build
       - if: inputs.odtlacky
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
