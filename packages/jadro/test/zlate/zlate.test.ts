@@ -43,8 +43,9 @@ describe('S7 dáta starších verzií', () => {
   }, 180_000)
 
   test('S7 dáta každej vydanej verzie sa otvoria, zmenia a zosynchronizujú bez straty', async () => {
+    // Pri výrobe prvej vzorky ešte žiadna nie je; inak musí byť aspoň jedna, inak by test nič neskúšal.
+    expect(verzie.length > 0 || process.env['NOVA_VZORKA'] !== undefined, 'uložené vzorky').toBe(true)
     for (const verzia of verzie) await overVzorku(nacitaj(verzia), novyServer)
-    if (verzie.length === 0) console.log('Žiadna vzorka vydanej verzie ešte nie je; skúša sa len dnešná.')
   }, 600_000)
 
   test('vzorka dnešnej verzie prejde tou istou skúškou, takže nástroj pri vydaní nesklame', async () => {

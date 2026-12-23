@@ -76,6 +76,7 @@
     flex-direction: column;
     gap: 0;
     align-items: flex-start;
+    justify-content: center;
   }
   b {
     font-weight: 590;

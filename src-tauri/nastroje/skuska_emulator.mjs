@@ -283,6 +283,15 @@ if (!shell(`pidof ${ID} || true`).trim()) spusti()
 s = await pripoj()
 await s.volaj('plugin:obal|aktualizacia_zisti')
 over((await s.volaj('plugin:obal|aktualizacia_stiahni')).ok?.povolenie === true, 'povolenie je udelené')
+// Podľa týchto dvoch údajov sa rozhodne, či sa nová verzia stiahne potichu alebo až po súhlase.
+const zistene = async () => (await s.volaj('plugin:obal|aktualizacia_zisti')).ok
+const wifi = await zistene()
+over(wifi?.stiahnute === true && typeof wifi.merane === 'boolean', `hotový súbor sa nesťahuje znova ${JSON.stringify(wifi)}`)
+shell('svc wifi disable; svc data enable')
+await pockaj(5000)
+const data = await zistene()
+over(data?.merane === true, `bez Wi-Fi je pripojenie merané ${JSON.stringify(data)}`)
+shell('svc wifi enable')
 
 // Poznámka zapísaná tak, ako ju píše človek: tlačidlo Zapísať, text, do poznámok.
 const POZNAMKA = 'Poznámka zo staršej verzie'
