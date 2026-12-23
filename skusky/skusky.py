@@ -3583,8 +3583,327 @@ def skuska_o2(s: Skuska) -> None:
     s.bez_chyb()
 
 
+def skuska_q(s: Skuska) -> None:
+    """Rozpočet: výdavok jedným riadkom, mesiac na prvý pohľad, limity, vratka, pravidelná platba s pripomienkou, tabuľka pre Excel a panel, ktorý je najprv vypnutý."""
+    z = s.nove("jana", hodiny="2026-12-23T16:00:00+01:00").otvor()
+    z.zacni()
+    cisty = lambda x: re.sub("[\u00a0\u202f]", " ", x)  # noqa: E731
+    text = lambda nazov: cisty(z.cast(nazov).inner_text())  # noqa: E731
+    okno = z.s.get_by_role("dialog")
+    suma = lambda ktora: cisty(z.s.locator(f"section.mesiac [data-suma={ktora}]").inner_text())  # noqa: E731
+
+    def fot(meno: str, kto: Zariadenie = z) -> None:
+        kto.s.wait_for_timeout(350)  # Okno sa ešte vysúva.
+        kto.fot(str(s.priecinok / f"q-{meno}.png"))
+
+    z.chod("rozpocet")
+    z.s.get_by_role("heading", name="Na čo išli peniaze dnes?").wait_for()
+    pole = z.s.get_by_label("Nový výdavok alebo príjem").locator("visible=true")
+    s.over(cisty(pole.get_attribute("placeholder")) == "23,40 potraviny" and "Vidíš to len ty." in cisty(z.text()) and z.s.get_by_role("main").get_by_role("region").count() == 0, "prázdna obrazovka má jedno pole, jeden príklad a vetu, že to nikto iný neuvidí")
+    fot("prazdne")
+
+    # Jeden riadok stačí.
+    pole.fill("23,40 potraviny")
+    stitky = lambda: [cisty(x) for x in z.s.locator(".stitky").locator("visible=true").locator("button").all_inner_texts()]  # noqa: E731
+    cakaj(lambda: stitky() == ["Potraviny", "23,40 €"], "štítky", 5)
+    pole.press("Enter")
+    cakaj(lambda: suma("minute") == "23,40 €", "prvý výdavok", 5)
+    s.over(okno.count() == 0 and pole.input_value() == "" and "Dnes" in text("Zápisy"), "jeden riadok stačí: na nič sa nepýta, kategória je zo slova a deň je dnešok")
+    for r in ("nájom 550", "včera 12.50 obed", "lidl 41,10", "20. 12. darček mame 45", "14. 11. 80 topánky", "3. 10. benzín 52,30", "2. 9. 300 školné"):
+        z.zapis_peniaze(r)
+    cakaj(lambda: suma("minute") == "672 €", "súčet mesiaca", 5)
+    s.over(text("Kategórie").split("\n")[1:9] == ["Bývanie", "550 €", "Potraviny", "77 €", "Darčeky", "45 €"], "kategórie sú od najväčšej a v decembri je len december")
+    s.over("Ostáva" not in cisty(z.s.locator("section.mesiac").inner_text()), "kto príjem nezapísal, nevidí záporné „ostáva“")
+    z.zapis_peniaze("mzda 1 200")
+    cakaj(lambda: suma("ostava") == "528 €" and suma("prijate") == "1 200 €" and suma("minute") == "672 €", "ostáva", 5)
+    s.ok("po príjme je na prvý pohľad prijaté, minuté a ostáva")
+    fot("mesiac")
+
+    # Tri naposledy použité kategórie sú po ruke a poznámka si pamätá, kam patrí.
+    pole.fill("zmrzlina 5")
+    naposledy = z.s.get_by_role("group", name="Naposledy použité kategórie")
+    cakaj(lambda: stitky()[0] == "Ostatné", "neznáme slovo", 5)
+    s.over(naposledy.get_by_role("button").count() == 3, "navrchu sú tri naposledy použité kategórie")
+    naposledy.get_by_role("button", name="Škola").click()
+    cakaj(lambda: stitky()[0] == "Škola", "zmena jedným ťuknutím", 5)
+    fot("stitky")
+    pole.press("Enter")
+    cakaj(lambda: suma("minute") == "677 €", "zmrzlina", 5)
+    pole.fill("zmrzlina 3")
+    cakaj(lambda: stitky() == [*["Škola", "3 €"], *stitky()[2:]], "zapamätaná kategória", 5)
+    z.s.locator(".stitky").locator("visible=true").get_by_role("button", name="Zmeniť: Škola").click()
+    okno.get_by_label("Kategória").select_option(label="Voľný čas")
+    okno.get_by_label("Poznámka").fill("Zmrzlina s deťmi")
+    fot("okno-zapisu")
+    okno.get_by_role("button", name="Uložiť").click()
+    cakaj(lambda: suma("minute") == "680 €" and "Zmrzlina s deťmi" in text("Zápisy"), "z okna", 5)
+    s.ok("zlá kategória sa opraví jedným ťuknutím a nabudúce už príde správna")
+    pole.fill("neviem čo")
+    pole.press("Enter")
+    z.s.get_by_text("Napíš ešte sumu.").wait_for()
+    s.over(pole.input_value() == "neviem čo", "bez sumy sa nič nestratí a povie sa, čo chýba")
+    pole.fill("")
+
+    # Limit.
+    z.cast("Kategórie").get_by_role("button", name=re.compile("^Potraviny")).click()
+    z.s.get_by_role("heading", level=1, name="Potraviny").wait_for()
+    z.s.locator("[data-kategoria=potraviny]").click()
+    okno.get_by_label("Limit na mesiac").fill("100")
+    okno.get_by_role("button", name="Uložiť").click()
+    cakaj(lambda: "ostáva 23 € z 100 €" in cisty(z.text()), "limit", 5)
+    fot("kategoria")
+    s.ok("s limitom pruh aj veta ukážu, koľko ostáva")
+    z.spat()
+    z.s.locator("section.mesiac").wait_for()
+    pruh = z.s.locator(".pruh")
+    z.zapis_peniaze("6 pekáreň")
+    pruh.wait_for(timeout=30_000)
+    s.over("Potraviny" in pruh.inner_text() and "Minutých je 80 % limitu" in cisty(pruh.inner_text()) and "€" not in pruh.inner_text(), "pri osemdesiatich percentách upozorní, bez súm")
+    pruh.get_by_role("button", name="Zavrieť").click()
+    z.zapis_peniaze("7 pekáreň")
+    z.s.wait_for_timeout(3000)
+    s.over(pruh.count() == 0, "to isté už tento mesiac nezopakuje")
+    z.zapis_peniaze("22,50 mäso")
+    pruh.wait_for(timeout=30_000)
+    s.over("Limit je vyčerpaný" in cisty(pruh.inner_text()), "na sto percent upozorní druhý raz")
+    pruh.get_by_role("button", name="Zavrieť").click()
+    s.over("prekročené o 12,50 €, limit je 100 €" in text("Kategórie"), "prekročený limit je povedaný slovom, nielen farbou")
+    fot("limit")
+    z.obnov_stranku()
+    z.s.locator("section.mesiac").wait_for()
+    z.s.wait_for_timeout(3000)
+    s.over(pruh.count() == 0, "ani po novom otvorení sa limit nehlási znova")
+
+    # Oprava, vratka, zmazanie, kôš.
+    zapis = lambda nazov: z.cast("Zápisy").get_by_role("button", name=re.compile(f"^{re.escape(nazov)}"))  # noqa: E731
+    zapis("Mäso").click()
+    okno.get_by_label("Suma").fill("20,50")
+    okno.get_by_role("button", name="Uložiť").click()
+    cakaj(lambda: "prekročené o 10,50 €" in text("Kategórie"), "oprava sumy", 5)
+    z.zapis_peniaze("vratka 10,50 potraviny")
+    cakaj(lambda: "limit 100 € je vyčerpaný" in text("Kategórie") and "+10,50 €" in text("Zápisy"), "vratka", 5)
+    s.ok("oprava aj vratka hneď zmenia súčet kategórie")
+    zapis("Nájom").click()
+    okno.get_by_role("button", name="Zmazať").click()
+    cakaj(lambda: "Bývanie" not in text("Kategórie"), "zmazané", 5)
+    z.s.locator(".toast").filter(has_text="Zmazané").get_by_role("button", name="Vrátiť").click()
+    cakaj(lambda: "Bývanie" in text("Kategórie"), "vrátené", 5)
+    zapis("Darček mame").click()
+    okno.get_by_role("button", name="Zmazať").click()
+    cakaj(lambda: "Darčeky" not in text("Kategórie"), "zmazaný darček", 5)
+    z.s.evaluate("location.hash = '#/poznamky/kos'")
+    z.s.locator("li").filter(has_text="Darček mame").get_by_role("button", name=re.compile("Obnoviť")).click()
+    z.chod("rozpocet")
+    cakaj(lambda: "Darčeky" in text("Kategórie"), "z koša", 5)
+    s.ok("zmazaný zápis sa dá vrátiť hneď aj z koša")
+
+    # Šesť mesiacov a minulé mesiace.
+    s.over(text("Posledných 6 mesiacov").count("€") >= 12 and z.cast("Posledných 6 mesiacov").get_by_role("table").get_by_role("row").count() == 7, "graf má pre čítačku tabuľku so všetkými šiestimi mesiacmi")
+    z.cast("Posledných 6 mesiacov").scroll_into_view_if_needed()
+    fot("graf")
+    z.tl("Predošlý mesiac").click()
+    z.s.get_by_role("heading", name="november 2026").wait_for()
+    cakaj(lambda: suma("minute") == "80 €" and "Topánky" in text("Zápisy"), "november", 5)
+    z.tl("Tento mesiac").click()
+    z.s.get_by_role("heading", name="december 2026").wait_for()
+    s.ok("medzi mesiacmi sa listuje a jedným ťuknutím sa vráti na tento")
+
+    # Pravidelná platba z výdavku: pripomienka tri dni vopred a „Zaplatené“.
+    zapis("Nájom").click()
+    okno.get_by_role("button", name="Platím to pravidelne").click()
+    okno.get_by_label("Najbližšie").fill("2027-01-05")
+    s.over(okno.get_by_label("Za čo").input_value() == "Nájom" and okno.get_by_label("Suma").input_value() == "550" and okno.get_by_label("Upozorniť").input_value() == "3", "z výdavku je pravidelná platba na dve ťuknutia")
+    fot("okno-platby")
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    z.menu("Pravidelné platby")
+    z.s.get_by_text("Nájom").wait_for()
+    s.over("5. januára 2027, každý mesiac" in cisty(z.text()) and z.s.get_by_role("button", name="Zaplatené: Nájom").count() == 0, "platba je v zozname a zaplatiť sa ponúkne, až keď je na rade")
+    fot("platby")
+    z.chod("poznamky")
+    z.ctx.clock.fast_forward(z.s.evaluate("new Date('2027-01-02T08:00:05+01:00') - Date.now()"))
+    z.ctx.clock.run_for(3000)
+    pruh.wait_for()
+    s.over("Nájom" in pruh.inner_text() and "Pravidelná platba, o 3 dni" in cisty(pruh.inner_text()) and "550" not in pruh.inner_text(), "tri dni vopred sa platba pripomenie, bez sumy")
+    fot("pruh")
+    pruh.get_by_role("button", name="Ukázať").click()
+    okno.get_by_label("Za čo").wait_for()
+    z.zavri_okno()
+    s.ok("z pripomienky sa ide rovno na platbu")
+    z.chod("rozpocet")
+    s.over("O 3 dni, 5. januára" in text("Treba zaplatiť"), "platba na rade je hneď pod mesiacom")
+    fot("zaplatit")
+    z.tl("Zaplatené: Nájom").click()
+    cakaj(lambda: z.cast("Treba zaplatiť").count() == 0 and suma("minute") == "550 €", "zaplatené", 5)
+    z.menu("Pravidelné platby")
+    cakaj(lambda: "5. februára" in cisty(z.text()), "ďalšia platba", 5)
+    s.ok("„Zaplatené“ zapíše výdavok a platba sa posunie na ďalší mesiac")
+    z.spat()
+
+    # Tabuľka pre Excel.
+    z.menu("Uložiť tabuľku")
+    okno.get_by_role("button", name="Rok 2027").wait_for()
+    okno.get_by_label("Od").fill("2026-09-01")
+    okno.get_by_label("Do").fill("2027-01-31")
+    fot("tabulka")
+    with z.s.expect_download() as stiahnute:
+        okno.get_by_role("button", name="Uložiť").click()
+    obsah = Path(stiahnute.value.path()).read_bytes().decode()
+    riadky = obsah.removeprefix("\ufeff").split("\r\n")
+    s.over(stiahnute.value.suggested_filename == "rozpocet-2026-09-01-2027-01-31.csv" and obsah.startswith("\ufeff") and riadky[:3] == ["Dátum;Typ;Kategória;Suma;Mena;Poznámka;Kto platí", "2026-09-02;Výdavok;Škola;-300,00;EUR;Školné;", "2026-10-03;Výdavok;Doprava;-52,30;EUR;Benzín;"] and riadky[-2] == "2027-01-05;Výdavok;Bývanie;-550,00;EUR;Nájom;" + riadky[-2].split(";")[-1], "tabuľka má všetky zápisy za zvolené obdobie a presné sumy")
+
+    # Mena a začiatok mesiaca.
+    z.menu("Nastavenie rozpočtu")
+    okno.get_by_label("Mesiac začína dňom").select_option("10")
+    fot("nastavenie")
+    okno.get_by_role("button", name="Uložiť").click()
+    z.s.get_by_role("heading", name=re.compile("10. decembra – 9. januára")).wait_for()
+    cakaj(lambda: suma("prijate") == "1 200 €", "mesiac od výplaty", 5)
+    s.ok("mesiac môže začínať dňom výplaty")
+
+    # Panel v Prehľade je vypnutý, kým si ho človek nezapne.
+    z.chod("prehlad")
+    z.s.locator(".uprava").wait_for()
+    s.over(z.cast("Rozpočet").count() == 0, "v Prehľade rozpočet sám od seba nie je")
+    z.s.locator(".uprava").click()
+    okno.get_by_role("switch", name="Rozpočet").click()
+    okno.get_by_role("button", name="Hotovo").click()
+    z.cast("Rozpočet").wait_for()
+    s.over("Tento mesiac ostáva" in text("Rozpočet"), "zapnutý panel ukáže, koľko tento mesiac ostáva")
+    z.cast("Rozpočet").scroll_into_view_if_needed()
+    fot("prehlad")
+    z.cast("Rozpočet").get_by_role("button").click()
+    z.s.locator("section.mesiac").wait_for()
+
+    # Šírky, tma a jazyky s dvojnásobným písmom.
+    for sirka, rezim in ((390, "noc"), (820, "den"), (1280, "den"), (1280, "noc"), (390, "den")):
+        z.s.set_viewport_size({"width": sirka, "height": 850})
+        z.s.evaluate("([rezim]) => (document.documentElement.dataset.rezim = rezim)", [rezim])
+        fot(f"hlavna-{sirka}-{rezim}")
+    z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+    zle: list[str] = []
+
+    def pozri(kde: str) -> None:
+        for sirka in (390, 320):
+            z.s.set_viewport_size({"width": sirka, "height": 844})
+            z.s.wait_for_timeout(120)
+            zle.extend(f"{kde}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+
+    def na(cesta: str, caka: str) -> None:
+        z.s.evaluate("(c) => (location.hash = c)", cesta)
+        z.s.locator(caka).first.wait_for()
+
+    def okno_a_spat(kde: str) -> None:
+        okno.wait_for()
+        pozri(kde)
+        z.s.keyboard.press("Escape")
+        okno.wait_for(state="detached")
+
+    for j, meno in JAZYKY.items():
+        na("#/nastavenia", "h1")
+        z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
+        cakaj(lambda: z.s.evaluate("document.documentElement.lang") == j, f"jazyk {j}")  # noqa: B023
+        na("#/rozpocet", "section.mesiac")
+        pozri(f"{j} rozpočet")
+        if j == "de":
+            fot("velke-de")
+        z.s.locator("[data-zapis]").first.click()
+        okno_a_spat(f"{j} zápis")
+        z.s.locator(".rozpocet .uzke textarea").fill("15,50 xyz")
+        z.s.locator(".stitky button").first.wait_for()
+        pozri(f"{j} štítky")
+        z.s.locator(".rozpocet .uzke textarea").fill("")
+        for i, kde in ((2, "tabuľka"), (3, "nastavenie")):
+            z.s.locator(".rozpocet header .menu button").first.click()
+            z.s.get_by_role("menuitem").nth(i).click()
+            okno_a_spat(f"{j} {kde}")
+        na("#/rozpocet/kategoria/potraviny", ".posun > header h1")
+        pozri(f"{j} kategória")
+        na("#/rozpocet/kategorie", "[data-kategoria]")
+        pozri(f"{j} kategórie")
+        z.s.locator("[data-kategoria=potraviny]").click()
+        okno_a_spat(f"{j} limit")
+        na("#/rozpocet/platby", "[data-platba]")
+        pozri(f"{j} platby")
+        z.s.locator("[data-platba] .co").click()
+        okno_a_spat(f"{j} platba")
+    s.over(zle == [], "dvojnásobné písmo v piatich jazykoch: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+    s.bez_chyb()
+
+
+def skuska_q2(s: Skuska) -> None:
+    """Spoločný rozpočet: vidia ho len dospelí, zapisujú naraz a súčty sa zhodnú; súkromný ostáva súkromný a server nečíta nič."""
+    cisty = lambda x: re.sub("[\u00a0\u202f]", " ", x)  # noqa: E731
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec, dieta = s.nove("otec").otvor(), s.nove("dieta").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    pridaj_clena(mama, dieta, "Kubko", "Dieťa")
+
+    def spolocny(z: Zariadenie) -> None:
+        z.chod("rozpocet")
+        z.s.get_by_role("radio", name="Dospelí").check(force=True)
+        z.s.get_by_text("Vidia to dospelí v rodine.").wait_for()
+
+    suma = lambda z, ktora="minute": cisty(z.s.locator(f"section.mesiac [data-suma={ktora}]").inner_text())  # noqa: E731
+    mama.chod("rozpocet")
+    s.over(mama.s.get_by_role("radio", name="Len ja").is_checked() and "Vidíš to len ty." in cisty(mama.text()), "predvolený je súkromný rozpočet a obrazovka to hovorí")
+    mama.zapis_peniaze("prekvapenie 77,70")
+    cakaj(lambda: suma(mama) == "77,70 €", "súkromný zápis", 5)
+    spolocny(mama)
+    mama.zapis_peniaze("spoločná polička 120")
+    cakaj(lambda: suma(mama) == "120 €", "spoločný zápis", 5)
+    spolocny(otec)
+    cakaj(lambda: otec.s.locator("section.mesiac").count() == 1 and suma(otec) == "120 €", "druhý dospelý vidí spoločný zápis", 60)
+    s.over("platí Mama" in cisty(otec.text()) and "Prekvapenie" not in otec.text(), "druhý dospelý vidí spoločný zápis aj to, kto platí, súkromný nie")
+    otec.fot(str(s.priecinok / "q2-spolocny.png"))
+
+    # Obaja naraz, jeden bez internetu.
+    mama.bez_siete()
+    for i in range(1, 6):
+        mama.zapis_peniaze(f"nákup {i},10")
+        otec.zapis_peniaze(f"benzín {i},03")
+    mama.s.locator("[data-zapis]").filter(has_text="Spoločná polička").click()
+    mama.s.get_by_role("dialog").get_by_label("Suma").fill("100")
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    mama.so_sietou()
+    spolu = "130,65 €"  # 100 + 15,50 + 15,15
+    cakaj(lambda: suma(mama) == spolu and suma(otec) == spolu, "zhodné súčty", 60)
+    s.ok("obaja zapisujú naraz, aj bez internetu, a súčty sú na cent rovnaké")
+
+    # Dieťa.
+    dieta.s.get_by_role("navigation").get_by_text("Viac", exact=True).click()
+    s.over("Rozpočet" not in dieta.s.get_by_role("dialog").inner_text(), "dieťa rozpočet v ponuke nemá")
+    dieta.s.keyboard.press("Escape")
+    dieta.s.evaluate("location.hash = '#/rozpocet'")
+    time.sleep(3)
+    s.over("polička" not in dieta.text().lower() and "Dospelí" not in dieta.text(), "ani cez adresu sa k nemu nedostane")
+
+    # Presun jedného zápisu zo súkromného medzi dospelých.
+    mama.s.get_by_role("radio", name="Len ja").check(force=True)
+    mama.s.locator("[data-zapis]").filter(has_text="Prekvapenie").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Presunúť medzi dospelých").click()
+    mama.s.get_by_role("heading", name="Na čo išli peniaze dnes?").wait_for()
+    cakaj(lambda: "Prekvapenie" in otec.text(), "presunutý zápis u druhého", 60)
+    s.over(suma(otec) == "208,35 €", "presunutý zápis je v spoločnom rozpočte práve raz")
+    mama.vsetko_odoslane()
+    otec.vsetko_odoslane()
+    slova = [b for x in ("prekvapenie", "Prekvapenie", "polička", "benzín", "Benzín") for b in podoby(x.encode())]
+    poslane = [d for x in (mama, otec) for (smer, _, d) in x.ramce if smer == "von"]
+    s.over(len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "zo zariadenia neodišla čitateľná poznámka")
+
+    # Kto modul nechce, vypne si ho.
+    otec.chod("nastavenia")
+    otec.s.locator(".lista button").first.click()
+    otec.s.get_by_role("dialog").get_by_role("switch", name="Rozpočet").click()
+    otec.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
+    otec.s.get_by_role("navigation").get_by_text("Viac", exact=True).click()
+    s.over("Rozpočet" not in otec.s.get_by_role("dialog").inner_text(), "vypnutý modul zmizne z ponuky")
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_o, skuska_o2, skuska_p, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

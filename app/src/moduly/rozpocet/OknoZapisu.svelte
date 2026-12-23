@@ -113,7 +113,9 @@
     gap: var(--m-4);
   }
   .slovom {
+    display: inline-block;
     margin-left: 10px;
+    font-size: min(1em, 8vw);
     color: var(--text-2);
     font-weight: 500;
   }

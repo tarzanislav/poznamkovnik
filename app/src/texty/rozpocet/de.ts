@@ -12,7 +12,7 @@ export const de: TextyRozpoctu = {
 
   zapis: {
     pole: 'Neue Ausgabe oder Einnahme',
-    priklad: '23,40 Lebensmittel',
+    priklad: '23,40 Einkauf',
     chybaSuma: 'Schreib noch den Betrag dazu.',
     zmenit: (co) => `Ändern: ${co}`,
     naposledy: 'Zuletzt verwendete Kategorien',

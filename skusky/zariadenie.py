@@ -212,7 +212,7 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rozpocet": "Rozpočet", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
@@ -361,6 +361,13 @@ class Zariadenie:
         pole = self.s.get_by_label("Nový človek alebo výročie").locator("visible=true")
         pole.fill(riadok)
         pole.press("Enter")
+
+    def zapis_peniaze(self, riadok: str) -> None:
+        """Výdavok alebo príjem jedným riadkom."""
+        pole = self.s.get_by_label("Nový výdavok alebo príjem").locator("visible=true")
+        pole.fill(riadok)
+        pole.press("Enter")
+        cakaj(lambda: pole.input_value() == "", "zápis uložený", 5)
 
     def cast(self, nazov: str):
         """Karta na obrazovke podľa názvu."""
