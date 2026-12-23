@@ -48,6 +48,8 @@ export class Zariadenie {
   #instancia = 0
   jadro!: JadroImpl
   readonly udalosti: UdalostJadra[] = []
+  /** Kľúč autora z odkazy.json, s ktorým sa jadro najbližšie otvorí. */
+  autor = ''
 
   constructor(
     readonly meno: string,
@@ -70,6 +72,7 @@ export class Zariadenie {
       verziaAplikacie: '1.0.0',
       nazovZariadenia: this.meno,
       uschova,
+      autor: this.autor,
       ...(hodiny === undefined ? {} : { teraz: hodiny }),
     }
   }
@@ -131,6 +134,7 @@ export class Zariadenie {
     const j = this.jadro as JadroImpl | undefined
     j?.spravca.db.prerus()
     // Mŕtva aplikácia nemá ani časovače.
+    j?.odkazy.vypni()
     for (const z of [j?.zlozkaSukromneho, j?.zlozkaRodiny]) void z?.sync.vypni()
     this.#zamky.uvolniVsetko()
     this.#zamky = new Zamky()

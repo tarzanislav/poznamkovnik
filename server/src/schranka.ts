@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Jedna trieda, tri druhy objektov podľa mena (docs/nemenne-hodnoty.md):
+// Jedna trieda, štyri druhy objektov podľa mena (docs/nemenne-hodnoty.md):
 //   <32 hex>     párovacia schránka (0003 §5.2)
 //   z:<32 hex>   záchranná záloha (0003 §6)
 //   brana        počítadlá a stropy celej služby (0002 §9)
+//   odkazy       odkazy autorovi a jeho odpovede (0005, odkazy.ts)
 import { DurableObject } from 'cloudflare:workers'
 import {
-  type Bajty, CASY, dekodujPrepisZachrany, type DruhPriestoruNaSieti, type IdHex, LIMITY, naHex, PING, PONG, PREDPONA_ZACHRANY, rovnakeBajty,
-  SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, textNaBajty, textZachranaPrepis, ZATVORENIE,
+  type Bajty, CASY, dekodujPrepisZachrany, type DruhPriestoruNaSieti, type IdHex, LIMITY, LIMITY_ODKAZOV, naHex, type OdkazNaSieti, PING, PONG,
+  type PoziadavkaAutora, PREDPONA_ZACHRANY, rovnakeBajty, SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, type StavOdpovede, textNaBajty, textZachranaPrepis, ZATVORENIE,
 } from '@poznamkovnik/protokol'
 import { denUtc, najblizsiaPolnoc, teraz } from './hodiny'
+import { UlozisteOdkazov, type VysledokOdkazov } from './odkazy'
 import { overPodpis, sha256 } from './overenie'
 import { nastavenie, objektBrana, type Prostredie } from './prostredie'
 
@@ -165,6 +167,33 @@ export class Schranka extends DurableObject<Prostredie> {
     return this.ctx.storage.sql
       .exec<{ identita: ArrayBuffer; cas: number; data: ArrayBuffer }>('SELECT identita, cas, data FROM zaloha WHERE id = 1')
       .toArray()[0]
+  }
+
+  // ───────────── Odkazy autorovi (objekt `odkazy`) ─────────────
+
+  private odkazy: UlozisteOdkazov | undefined
+  private ulozisteOdkazov(): UlozisteOdkazov {
+    return (this.odkazy ??= new UlozisteOdkazov(this.ctx.storage))
+  }
+  prijmiOdkaz(o: OdkazNaSieti, adresa: string): Promise<VysledokOdkazov> {
+    this.tabulkyBrany()
+    return this.ulozisteOdkazov().prijmi(o, async () => (await this.zAdresy(`o|${adresa}`, LIMITY_ODKAZOV.zAdresy)).ok)
+  }
+  odpovedeOdkazov(ids: readonly IdHex[]): StavOdpovede[] {
+    return this.ulozisteOdkazov().odpovede(ids)
+  }
+  prevzateOdpovede(ids: readonly IdHex[]): void {
+    this.ulozisteOdkazov().prevzate(ids)
+  }
+  vyzvaAutora(): Bajty {
+    return this.ulozisteOdkazov().vyzva()
+  }
+  poziadavkaAutora(nonce: Bajty, p: PoziadavkaAutora): Promise<VysledokOdkazov> {
+    return this.ulozisteOdkazov().poziadavka(nonce, p)
+  }
+  /** Budík si nastavuje len objekt `odkazy`. */
+  override alarm(): Promise<void> {
+    return this.ulozisteOdkazov().budik()
   }
 
   // ───────────── Brána: počítadlá celej služby ─────────────

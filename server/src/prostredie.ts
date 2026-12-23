@@ -34,6 +34,9 @@ export const objektSchranky = (env: Prostredie, meno: string): DurableObjectStub
 /** Objekt s počítadlami celej služby (0002 §8.1). */
 export const objektBrana = (env: Prostredie): DurableObjectStub<Schranka> => objektSchranky(env, 'brana')
 
+/** Odkazy autorovi (0005) majú vlastný objekt, aby ich zahltenie nezdržalo bránu. */
+export const objektOdkazov = (env: Prostredie): DurableObjectStub<Schranka> => objektSchranky(env, 'odkazy')
+
 /** Číselné nastavenie; preklep v ňom nesmie limit vypnúť, preto platí prísnejšia náhrada. */
 export function nastavenie(text: string | undefined, nahrada: number): number {
   return text !== undefined && /^\d{1,9}$/.test(text) ? Number(text) : nahrada

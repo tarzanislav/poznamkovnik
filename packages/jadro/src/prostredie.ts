@@ -21,6 +21,7 @@ export interface Prostredie {
   readonly idb: IDBFactory
   readonly otvorSoket: OtvorSoket
   readonly fetch: NonNullable<Napojenie['fetch']>
+  readonly autor: string
   teraz(): number
 }
 
@@ -35,6 +36,7 @@ export function prostredie(m: MoznostiJadra, n: Napojenie): Prostredie {
     otvorSoket: n.otvorSoket ?? otvorWebSocket,
     // Na sieti, ktorá spojenie prijme a potom mlčí, by sa inak čakalo celé minúty.
     fetch: n.fetch ?? ((url, x) => fetch(url, { ...(x as RequestInit), signal: AbortSignal.timeout(30_000) })),
+    autor: m.autor ?? '',
     teraz: m.teraz ?? (() => Date.now()),
   }
 }
