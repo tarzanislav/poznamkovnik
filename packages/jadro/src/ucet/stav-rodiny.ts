@@ -89,9 +89,12 @@ export class StavRodiny {
   najvyssiaEpocha(o: CisloOkruhu): number | undefined {
     return this.#najvyssi(o)?.epocha
   }
-  /** Najvyššia epocha, ktorá podľa reťaze v tomto zariadení vôbec mohla vzniknúť. */
+  /**
+   * Najvyššia epocha, ktorej obálky podľa toho, čo mám overené, môžu existovať. Kým mám kľúč, ktorý vznikol po
+   * poslednom odobratí, ďalší nevznikne; inak ju ohraničuje počet odobratí v reťazi.
+   */
   moznaEpocha(o: CisloOkruhu): number {
-    return this.#retaz.vymen(o)
+    return this.klucNaSifrovanie(o)?.epocha ?? this.#retaz.vymen(o)
   }
 
   /**
