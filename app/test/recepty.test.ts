@@ -9,7 +9,7 @@ import { jePecenie, prepocitaj } from '../src/moduly/recepty/porcie'
 import { receptAkoText, riadokSuroviny, rozoberSurovinu, rozoberSuroviny, textSurovin } from '../src/moduly/recepty/suroviny'
 import { jeCelyRecept, krokyZTextu, rozdelText } from '../src/moduly/recepty/text-receptu'
 import { dniTyzdna, jeDatum, pondelok, rozsahTyzdna, volneJedlo } from '../src/moduly/recepty/tyzden'
-import { priradId, rovnake, spoj } from '../src/moduly/recepty/uprava'
+import { priradId, rovnake, spoj, zmenaReceptu } from '../src/moduly/recepty/uprava'
 import { type Jazyk, JAZYKY } from '../src/texty/jazyky'
 import { cs } from '../src/texty/recepty/cs'
 import { de } from '../src/texty/recepty/de'
@@ -340,19 +340,31 @@ describe('úprava receptu', () => {
   const meno = (x: { nazov: string }) => x.nazov
   const povodne = [s('1', 'múka', '200'), s('2', 'cukor', '100'), s('3', 'vajcia', '2')]
   it('riadky si nechajú svoje Id: rovnaké, so zmeneným množstvom aj s opraveným menom', () => {
-    const id = (...nove: { nazov: string; mnozstvo?: string }[]) => priradId<{ id?: string; nazov: string; mnozstvo?: string }>(povodne, nove, meno).map((x) => x.id)
-    expect(id({ nazov: 'vajcia', mnozstvo: '3' }, { nazov: 'múka', mnozstvo: '200' }, { nazov: 'kakao' })).toEqual(['3', '1', undefined])
+    const id = (...nove: { nazov: string; mnozstvo?: string }[]) => priradId<{ id?: string; nazov: string; mnozstvo?: string }>(povodne, nove, meno).map((x) => (/^\d$/.test(x.id) ? x.id : 'nove'))
+    expect(id({ nazov: 'vajcia', mnozstvo: '3' }, { nazov: 'múka', mnozstvo: '200' }, { nazov: 'kakao' })).toEqual(['3', '1', 'nove'])
     expect(id({ nazov: 'múka', mnozstvo: '200' }, { nazov: 'cukor trstinový', mnozstvo: '100' }, { nazov: 'vajcia', mnozstvo: '2' })).toEqual(['1', '2', '3'])
-    expect(id({ nazov: 'múka' }, { nazov: 'múka' })).toEqual(['1', undefined])
+    expect(id({ nazov: 'múka' }, { nazov: 'múka' })).toEqual(['1', 'nove'])
   })
   it('cudzia zmena, ktorá prišla počas písania, sa uložením neprepíše', () => {
     const teraz = [s('1', 'múka', '200'), s('4', 'droždie'), s('2', 'cukor', '150')]
     const moje = [s('1', 'múka', '300'), s('2', 'cukor', '100'), s('3', 'vajcia', '2'), { nazov: 'soľ' }]
     // Moja múka, cudzie droždie aj cukor; vajcia niekto odstránil a ja som ich nemenil; soľ pribudla.
     expect(spoj<{ id?: string; nazov: string }>(povodne, moje, teraz)).toEqual([s('1', 'múka', '300'), s('4', 'droždie'), s('2', 'cukor', '150'), { nazov: 'soľ' }])
-    expect(spoj(povodne, [povodne[0]!, s('3', 'vajcia', '5')], teraz)).toEqual([s('1', 'múka', '200'), s('4', 'droždie'), { nazov: 'vajcia', mnozstvo: '5' }])
+    expect(spoj(povodne, [povodne[0]!, s('3', 'vajcia', '5')], teraz)).toEqual([s('1', 'múka', '200'), s('4', 'droždie'), s('3', 'vajcia', '5')])
     expect(rovnake(spoj(povodne, povodne, povodne), povodne)).toBe(true)
     expect(rovnake(povodne, [povodne[1]!, povodne[0]!, povodne[2]!])).toBe(false)
+  })
+  it('druhé uloženie ani vrátenie nezoberie, čo medzitým zmenil niekto iný', () => {
+    const r = (nazov: string, ...suroviny: ReturnType<typeof s>[]) => ({ nazov, porcie: 4, suroviny, kroky: [{ id: 'k', text: 'Zmiešaj.' }] })
+    const predtym = r('Koláč', ...povodne)
+    const cudzie = r('Koláč', s('1', 'hladká múka', '200'), s('2', 'cukor', '100'), s('3', 'vajcia', '2'), s('4', 'olej'))
+    const moje = r('Koláč od babky', povodne[0]!, povodne[1]!, s('3', 'vajcia', '3'), s('5', 'soľ'))
+    const prve = { ...cudzie, ...zmenaReceptu(predtym, moje, cudzie) }
+    expect(prve).toEqual(r('Koláč od babky', s('1', 'hladká múka', '200'), s('2', 'cukor', '100'), s('3', 'vajcia', '3'), s('4', 'olej'), s('5', 'soľ')))
+    expect(zmenaReceptu(moje, moje, prve)).toBeUndefined()
+    expect({ ...prve, ...zmenaReceptu(moje, predtym, prve) }).toEqual(cudzie)
+    // Obaja opravili názov rovnako: zapísať netreba nič.
+    expect(zmenaReceptu(predtym, { ...predtym, nazov: 'Iný' }, { ...predtym, nazov: 'Iný' })).toBeUndefined()
   })
   it('poslaný recept sa u druhého človeka rozdelí presne tak, ako bol', () => {
     for (const j of JAZYKY) {

@@ -2509,13 +2509,13 @@ def skuska_x(s: Skuska) -> None:
     z.chod("nastavenia")
     s.over(z.s.locator("nav [aria-current]").locator("visible=true").inner_text().strip() == "Viac", "na obrazovke spod „Viac“ je na lište vyznačené Viac")
     z.tl("Upraviť lištu").click()
-    for _ in range(5):
+    for _ in range(6):
         z.tl("Nastavenia vyššie").click()
-    for modul in ("Nákupy", "Pripomienky"):
+    for modul in ("Nákupy", "Pripomienky", "Recepty"):
         z.s.get_by_role("switch", name=modul).click()
     z.fot(str(s.priecinok / "x-lista.png"))
     z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
-    cakaj(lambda: lista() == ["Nastavenia", "Prehľad", "Poznámky", "Rodina"], "nové poradie bez Nákupov a Pripomienok", 5)
+    cakaj(lambda: lista() == ["Nastavenia", "Prehľad", "Poznámky", "Rodina"], "nové poradie bez Nákupov, Pripomienok a Receptov", 5)
     z.s.reload()
     z.s.locator("nav").wait_for()
     cakaj(lambda: lista() == ["Nastavenia", "Prehľad", "Poznámky", "Rodina"], "poradie po obnovení", 10)
@@ -3023,8 +3023,296 @@ def skuska_z(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# ───────── v) Recepty a jedálniček ─────────
+
+KOLAC = """Tvarohový koláč
+
+Tento recept mám od susedy.
+Suroviny (8 porcií):
+Cesto:
+300 g polohrubej múky
+150 g masla
+1 vajce
+Plnka:
+500 g tvarohu
+štipka soli
+
+Postup:
+1. Z múky, masla a vajca vypracuj cesto a nechaj ho 30 minút v chlade.
+2. Cesto naplň tvarohom a peč 40 až 45 minút.
+
+https://recepty.example/tvarohovy-kolac"""
+
+
+def skuska_v(s: Skuska) -> None:
+    """Recepty a jedálniček v rodine: zápis, súbežná úprava, varenie, týždeň a suroviny do nákupu bez dvojníkov."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec", telefon=False).otvor()
+    pridaj_clena(mama, otec, "Otec")
+    mama.chod("recepty")
+    cakaj(lambda: "Zapíš si prvý recept" in mama.text(), "prázdne recepty", 10)
+    s.over("Napríklad" in mama.text(), "prázdna obrazovka má jeden krátky príklad")
+
+    # Celý skopírovaný text vložený rovno do prázdneho poľa.
+    mama.tl("Nový recept").click()
+    mama.s.evaluate("(t) => navigator.clipboard.writeText(t)", KOLAC)
+    mama.s.get_by_label("Názov", exact=True).click()
+    mama.s.keyboard.press("Control+V")
+    cakaj(lambda: mama.s.get_by_label("Názov", exact=True).input_value() == "Tvarohový koláč", "rozdelený text", 5)
+    s.over("300 g polohrubej múky" in mama.s.get_by_label("Suroviny").input_value() and "8 porcií" in mama.text(), "prilepený recept sa sám rozdelil aj s počtom porcií")
+    s.over("Tento recept mám od susedy." in mama.s.get_by_label("Postup").input_value(), "čo sa zaradiť nedá, sa nestratilo")
+    mama.tl("Hotovo").click()
+    mama.s.get_by_role("heading", name="Tvarohový koláč", level=1).wait_for()
+    s.over(mama.s.get_by_role("link", name=re.compile("recepty.example")).get_attribute("rel") == "noreferrer noopener", "odkaz na zdroj nepošle, odkiaľ človek prišiel")
+
+    mama.recept("Palacinky", "250 g múky\n500 ml mlieka\n2 vajcia\nštipka soli", "Vymiešaj hladké cesto.\nNechaj ho 20 minút odpočívať.\nPeč na panvici z oboch strán.")
+    s.over(mama.suroviny() == ["250 g múky", "500 ml mlieka", "2 vajcia", "štipka soli"], "suroviny po riadkoch sú rozdelené na množstvo a názov")
+    mama.fot(str(s.priecinok / "v-recept.png"))
+
+    # Odchod bez „Hotovo“ nič nestratí a prázdny recept nevznikne.
+    mama.chod("recepty")
+    mama.tl("Nový recept").click()
+    mama.s.get_by_label("Názov", exact=True).fill("Lečo")
+    mama.chod("nakupy")
+    mama.chod("recepty")
+    mama.tl("Nový recept").click()
+    mama.tl("Späť").click()
+    karty = lambda z: z.s.locator(".karta b").all_inner_texts()  # noqa: E731
+    cakaj(lambda: karty(mama) == ["Lečo", "Palacinky", "Tvarohový koláč"], "recepty mamy", 10)
+    s.ok("rozpísaný recept sa uloží aj pri odchode inam a prázdny nevznikne")
+
+    # Porcie a odškrtnutie len tu.
+    otec.chod("recepty")
+    cakaj(lambda: karty(otec) == ["Lečo", "Palacinky", "Tvarohový koláč"], "recepty u otca", 60)
+    s.ok("recepty vidí celá rodina")
+    for z in (mama, otec):
+        z.s.locator(".karta").filter(has_text="Palacinky").click()
+        z.s.get_by_role("heading", name="Palacinky", level=1).wait_for()
+    for _ in range(2):
+        mama.tl("Viac porcií").click()
+    s.over(mama.suroviny() == ["380 g múky", "750 ml mlieka", "3 vajcia", "štipka soli"] and "Recept je na 4 porcie" in mama.text(), "šesť porcií je prepočítaných a štipka ostala štipkou")
+    s.over("Pri pečení" in mama.text(), "pri pečení je veta o čase a forme")
+    mama.s.locator(".vsetky [role=checkbox]").first.click()
+    mama.obnov_stranku()
+    cakaj(lambda: mama.s.locator(".vsetky [aria-checked=true]").count() == 1 and mama.suroviny()[0] == "380 g múky", "odškrtnuté po obnovení", 15)
+    s.over(otec.s.locator(".vsetky [aria-checked=true]").count() == 0 and otec.suroviny()[0] == "250 g múky", "odškrtnutie a porcie vidí len toto zariadenie")
+
+    # Obaja upravujú naraz; mama medzitým uložila.
+    otec.tl("Upraviť recept").click()
+    mama.tl("Upraviť recept").click()
+    mama.s.get_by_label("Suroviny").fill("250 g hladkej múky\n500 ml mlieka\n2 vajcia\nštipka soli\n1 lyžica oleja")
+    mama.tl("Hotovo").click()
+    mama.vsetko_odoslane()
+    otec.s.wait_for_timeout(2_000)
+    otec.s.get_by_label("Suroviny").fill("250 g múky\n500 ml mlieka\n3 vajcia\nštipka soli")
+    otec.tl("Hotovo").click()
+    spolu = ["250 g hladkej múky", "500 ml mlieka", "3 vajcia", "štipka soli", "1 lyžica oleja"]
+    cakaj(lambda: otec.suroviny() == spolu, f"spojená úprava u otca: {otec.suroviny()}", 10)
+    mama.s.wait_for_timeout(500)
+    for _ in range(2):
+        mama.tl("Menej porcií").click()
+    cakaj(lambda: mama.suroviny() == spolu, f"spojená úprava u mamy: {mama.suroviny()}", 60)
+    s.ok("keď recept upravia dvaja naraz, ostanú obe zmeny")
+    otec.s.locator(".toast").filter(has_text="Recept je uložený").get_by_role("button", name="Vrátiť").click()
+    cakaj(lambda: otec.suroviny() == ["250 g hladkej múky", "500 ml mlieka", "2 vajcia", "štipka soli", "1 lyžica oleja"], f"vrátená úprava: {otec.suroviny()}", 10)
+    s.ok("úprava sa dá jedným ťuknutím vrátiť a cudzia zmena pritom ostane")
+
+    # Jedálniček: recept, napísané jedlo a kto varí.
+    mama.s.evaluate("location.hash = '#/recepty/jedalnicek'")
+    mama.s.get_by_role("heading", name="Jedálniček", level=1).wait_for()
+    dnes = mama.s.locator(".dni .dnes")
+    den = dnes.locator("h3").text_content()
+    dnes.get_by_role("button", name=re.compile("^Pridať jedlo")).click()
+    okno = mama.s.get_by_role("dialog")
+    okno.get_by_label("Jedlo alebo recept").fill("pala")
+    okno.get_by_role("button", name="Palacinky").click()
+    okno.get_by_role("radio", name="Otec").check(force=True)
+    okno.get_by_role("button", name="Uložiť").click()
+    dnes.get_by_role("button", name=re.compile("^Pridať jedlo")).click()
+    okno.get_by_label("Jedlo alebo recept").fill("pizza")
+    okno.get_by_role("button", name="Uložiť").click()
+    cakaj(lambda: mama.jedla() == {den: ["Palacinky | Obed · Varí Otec", "pizza | Večera"]}, f"jedálniček: {mama.jedla()}", 10)
+    s.ok("ku dňu sa dá pridať recept aj napísať „pizza“, druhé jedlo ide samo na večeru")
+    mama.fot(str(s.priecinok / "v-jedalnicek.png"))
+    otec.chod("prehlad")
+    panel = otec.s.get_by_role("region", name="Dnes varíme", exact=True)
+    panel.wait_for(timeout=60_000)
+    cakaj(lambda: "Varí Otec" in panel.inner_text().replace("\u00a0", " ") and "pizza" in panel.inner_text(), "panel Dnes varíme", 20)
+    panel.get_by_role("button", name="Palacinky").click()
+    otec.s.get_by_role("heading", name="Palacinky", level=1).wait_for()
+    s.ok("otec má na Prehľade panel „Dnes varíme“ a ťuknutie otvorí recept")
+
+    # Suroviny do nákupu: z receptu, z týždňa a znova.
+    otec.tl("Viac porcií").click()
+    for _ in range(3):
+        otec.tl("Viac porcií").click()
+    otec.tl("Suroviny do nákupu").click()
+    okno = otec.s.get_by_role("dialog")
+    okno.get_by_role("checkbox", name=re.compile("^Soľ")).click()
+    okno.get_by_role("button", name="Pridať na zoznam: 4").click()
+    otec.chod("nakupy")
+    kolko = lambda z: dict(z.s.evaluate("[...document.querySelectorAll('.vec')].map((v) => [v.querySelector('.nazov').textContent, (v.querySelector('.mnozstvo') ?? v.querySelector('.popis'))?.textContent.replaceAll('\u00a0', ' ') ?? ''])"))  # noqa: E731
+    cakaj(lambda: kolko(otec) == {"Hladká múka": "500 g", "Mlieko": "1 l", "Vajcia": "4×", "Olej": "2 lyžice"}, f"nákup: {kolko(otec)}", 15)
+    s.ok("suroviny na osem porcií sú na zozname tak, ako sa volajú v obchode; odškrtnutá soľ nie")
+    otec.pridaj_vec("mlieko 1 l")
+    cakaj(lambda: kolko(otec)["Mlieko"] == "2 l", "ručne pridané mlieko", 5)
+    otec.s.evaluate("location.hash = '#/recepty/jedalnicek'")
+    otec.tl("Suroviny na celý týždeň do nákupu").click()
+    okno.get_by_role("button", name=re.compile("^Pridať na zoznam")).click()
+    otec.chod("nakupy")
+    cakaj(lambda: "Soľ" in kolko(otec), f"nákup po druhom odoslaní: {kolko(otec)}", 15)
+    s.over(len(otec.vsetky_veci()) == len(otec.veci()) == 5 and kolko(otec)["Hladká múka"] == "250 g" and kolko(otec)["Mlieko"] == "1,5 l", f"opakované odoslanie množstvo nahradilo a ručne pridaný liter ostal: {kolko(otec)}")
+    otec.s.evaluate("location.hash = '#/recepty/jedalnicek'")
+    otec.tl("Suroviny na celý týždeň do nákupu").click()
+    s.over("Všetko z tohto už na zozname je." in okno.inner_text().replace("\u00a0", " "), "tretíkrát už niet čo pridať")
+    otec.zavri_okno()
+
+    # Kôš a bez internetu.
+    otec.s.evaluate("location.hash = '#/recepty'")
+    otec.s.locator(".karta").filter(has_text="Lečo").click()
+    otec.menu("Zmazať recept")
+    cakaj(lambda: karty(otec) == ["Palacinky", "Tvarohový koláč"], "zmazaný recept", 10)
+    otec.s.evaluate("location.hash = '#/poznamky/kos'")
+    otec.tl("Obnoviť: Lečo").click()
+    otec.s.evaluate("location.hash = '#/recepty'")
+    cakaj(lambda: "Lečo" in karty(otec), "obnovený recept", 10)
+    s.ok("zmazaný recept sa dá vrátiť z koša")
+    mama.bez_siete()
+    mama.obnov_stranku()
+    mama.s.get_by_role("heading", name="Jedálniček", level=1).wait_for()
+    mama.recept("Bez signálu", "1 kg zemiakov", "Uvar.")
+    mama.so_sietou()
+    cakaj(lambda: "Bez signálu" in karty(otec), "recept zapísaný bez internetu", 60)
+    s.ok("recepty aj jedálniček fungujú bez internetu a potom prídu ostatným")
+    s.bez_chyb()
+
+
+def skuska_v2(s: Skuska) -> None:
+    """Varíme s časovačmi, súkromný recept a jeho zdieľanie, tlač, vypnutý modul a veľké písmo v piatich jazykoch."""
+    z = ucet(s, "babka", hodiny=True)
+    z.recept("Guláš", "800 g hovädzieho mäsa\n3 cibule\n2 lyžice masti", "Cibuľu na masti restuj 15 minút.\nPridaj mäso a dus 1 a pol hodiny.\nPodávaj.")
+    s.over("Celá rodina" not in z.text(), "kto rodinu nemá, o zdieľaní sa nedozvie")
+    z.tl("Varíme").click()
+    cakaj(lambda: "Krok 1 z 3" in z.text(), "prvý krok", 5)
+    s.over(z.s.get_by_role("navigation").count() == 0 and "3 cibule" in z.text() and "hovädzieho" not in z.text(), "jeden krok na obrazovke, pri ňom len jeho suroviny")
+    velke = z.s.evaluate("[...document.querySelectorAll('.kroky button')].map((b) => b.getBoundingClientRect().height)")
+    s.over(min(velke) >= 56, f"tlačidlá krokov sú vysoké aspoň 56 bodov: {velke}")
+    z.tl("Spustiť časovač: 15 minút").click()
+    z.s.locator(".cas.bezi").click()
+    z.tl("Ďalej").click()
+    z.tl("Spustiť časovač: 1 a pol hodiny").click()
+    casovace = lambda: [x.replace("\u00a0", " ") for x in z.s.locator("ul[aria-label=Časovače] .co").all_inner_texts()]  # noqa: E731
+    cakaj(lambda: len(casovace()) == 2 and "krok 1" in casovace()[0] and "1:" in casovace()[1], f"dva časovače: {casovace()}", 5)
+    s.over("Časovač zazvoní, len kým je aplikácia otvorená" in z.text(), "bežia dva pomenované časovače, druhé ťuknutie nespustilo tretí a aplikácia povie, kedy nezazvonia")
+    z.fot(str(s.priecinok / "v2-varime.png"))
+    z.obnov_stranku()
+    cakaj(lambda: len(casovace()) == 2 and "Krok 2 z 3" in z.text(), "časovače a krok po obnovení", 15)
+    s.ok("časovače aj krok prežijú obnovenie stránky")
+    z.tl("Skončiť varenie").click()
+    z.chod("nakupy")
+    z.ctx.clock.run_for(15 * MINUTA + 2000)
+    oznam = z.s.locator(".toast").filter(has_text="Čas uplynul: Guláš, krok 1")
+    oznam.wait_for()
+    oznam.get_by_role("button", name="Vypnúť").click()
+    oznam.wait_for(state="detached")
+    s.ok("časovač sa ozve aj na inej obrazovke a dá sa vypnúť")
+    z.chod("recepty")
+    cakaj(lambda: len(casovace()) == 1, "jeden časovač", 5)
+    z.s.get_by_role("button", name=re.compile("^Zrušiť časovač")).click()
+    cakaj(lambda: casovace() == [], "žiadny časovač", 5)
+
+    # Súkromný recept v rodine a jeho zdieľanie; jedálniček naň ukazuje ďalej.
+    zaloz_rodinu(z, "Babka", "Doma")
+    z.chod("recepty")
+    z.s.locator(".karta").filter(has_text="Len ja").click()
+    z.menu("Dať do jedálnička")
+    okno = z.s.get_by_role("dialog")
+    s.over("Ostatní uvidia len jeho názov" in okno.inner_text().replace("\u00a0", " "), "pri súkromnom recepte povie, čo uvidia ostatní")
+    okno.get_by_role("button", name="Uložiť").click()
+    z.menu("Kto ho uvidí?")
+    okno.get_by_role("button", name="Celá rodina").click()
+    cakaj(lambda: "Celá rodina" in z.text(), "recept je spoločný", 10)
+    z.s.evaluate("location.hash = '#/recepty/jedalnicek'")
+    cakaj(lambda: any("Guláš" in x for j in z.jedla().values() for x in j), "guláš v jedálničku", 10)
+    z.s.locator(".jedlo").first.click()
+    z.s.get_by_role("heading", name="Guláš", level=1).wait_for()
+    s.ok("po zdieľaní recept v jedálničku stále vedie na recept")
+
+    # Tlač z počítača.
+    def strana(cesta: str) -> tuple[int, tuple[int, int]]:
+        z.s.evaluate("(c) => (location.hash = c)", cesta)
+        z.s.wait_for_timeout(600)
+        pdf = z.s.pdf(prefer_css_page_size=True)
+        (s.priecinok / f"v2-{cesta.rsplit('/', 1)[-1][:12]}.pdf").write_bytes(pdf)
+        rozmery = [tuple(round(float(x)) for x in m.split()[2:4]) for m in re.findall(rb"/MediaBox\s*\[([^\]]+)\]", pdf)]
+        return len(rozmery), rozmery[0]
+
+    recept = z.s.evaluate("location.hash")
+    s.over(strana(recept) == (1, (420, 595)), "recept sa tlačí na jednu stranu A5")
+    s.over(strana("#/recepty/jedalnicek") == (1, (595, 842)), "jedálniček sa tlačí na jednu stranu A4")
+
+    # Vypnutý modul zmizne z lišty aj z Prehľadu, údaje ostanú.
+    z.chod("prehlad")
+    z.s.get_by_role("region", name="Dnes varíme", exact=True).wait_for()
+    prepni = lambda: (z.chod("nastavenia"), z.tl("Upraviť lištu").click(), okno.get_by_role("switch", name="Recepty").click(), okno.get_by_role("button", name="Hotovo").click())  # noqa: E731
+    prepni()
+    z.chod("prehlad")
+    z.s.get_by_role("region", name="Dnes", exact=True).wait_for()
+    s.over(z.s.get_by_role("region", name="Dnes varíme", exact=True).count() == 0 and z.s.locator("nav a", has_text="Recepty").count() == 0, "vypnuté recepty nie sú na lište ani na Prehľade")
+    prepni()
+    z.chod("prehlad")
+    z.s.get_by_role("region", name="Dnes varíme", exact=True).wait_for()
+    s.ok("po zapnutí je všetko späť")
+
+    # Dvojnásobné písmo.
+    z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+    zle: list[str] = []
+
+    def pozri(kde: str) -> None:
+        for sirka in (390, 320):
+            z.s.set_viewport_size({"width": sirka, "height": 844})
+            z.s.wait_for_timeout(120)
+            zle.extend(f"{kde}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+
+    def na(cesta: str, caka: str) -> None:
+        z.s.evaluate("(c) => (location.hash = c)", cesta)
+        z.s.locator(caka).first.wait_for()
+
+    for j, meno in JAZYKY.items():
+        na("#/nastavenia", "h1")
+        z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
+        cakaj(lambda: z.s.evaluate("document.documentElement.lang") == j, f"jazyk {j}")
+        na("#/recepty", ".karta")
+        pozri(f"{j} recepty")
+        na(recept, ".vsetky")
+        z.s.locator(".hlava .tl-ikona").last.click()
+        pozri(f"{j} recept")
+        z.s.locator(".hlava .tl-ikona").first.click()
+        z.s.locator(".akcie .tl").last.click()
+        okno.wait_for()
+        pozri(f"{j} do nákupu")
+        z.s.keyboard.press("Escape")
+        okno.wait_for(state="detached")
+        na(f"{recept}/varit", ".kroky")
+        z.s.locator(".cas").first.click()
+        pozri(f"{j} varíme")
+        z.s.locator("ul .tl-ikona").first.click()
+        na("#/recepty/novy", "textarea")
+        pozri(f"{j} nový recept")
+        na("#/recepty/jedalnicek", ".dni")
+        pozri(f"{j} jedálniček")
+        z.s.locator(".den .tl-ikona").first.click()
+        okno.wait_for()
+        pozri(f"{j} jedlo")
+        z.s.keyboard.press("Escape")
+        okno.wait_for(state="detached")
+    s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s, skuska_t, skuska_u, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_p, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

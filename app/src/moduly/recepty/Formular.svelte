@@ -17,12 +17,12 @@
   import { rozoberSuroviny, textSurovin } from './suroviny'
   import { jeCelyRecept, krokyZTextu, rozdelText } from './text-receptu'
   import { rtxt } from './texty.svelte'
-  import { priradId, rovnake, spoj } from './uprava'
+  import { priradId, zmenaReceptu } from './uprava'
   import type { ZdrojReceptov } from './zdroje.svelte'
 
   let { zdroj, recept }: { zdroj: ZdrojReceptov; /** Chýba pri novom. */ recept?: Recept } = $props()
 
-  /** Čo mal človek pred sebou, keď začal písať, alebo čo sa naposledy uložilo. */
+  /** Čo mal človek pred sebou, keď začal písať, a po uložení čo má v poliach. Cudzie zmeny v ňom nie sú, inak by ich ďalšie uloženie vzalo za moje. */
   let zaklad = untrack(() => recept)
   const pred = untrack(() => recept)
   const PORCIE = 4
@@ -67,16 +67,12 @@
     const teraz = await recepty.jeden(zaklad.id).pripravene()
     // Medzitým ho niekto zmazal; čo človek napísal, sa nesmie stratiť, preto sa recept vráti.
     if (!teraz || teraz.zmazane !== undefined) await recepty.obnov(zaklad.id)
-    const dnes = teraz ?? zaklad
-    const zmena: Record<string, unknown> = {}
-    for (const p of ['nazov', 'porcie', 'zdroj_odkaz'] as const) if (nove[p] !== zaklad[p]) zmena[p] = nove[p]
-    const [s, k] = [spoj(zaklad.suroviny, nove.suroviny, dnes.suroviny), spoj(zaklad.kroky, nove.kroky, dnes.kroky)]
-    if (!rovnake(s, dnes.suroviny)) zmena['suroviny'] = s
-    if (!rovnake(k, dnes.kroky)) zmena['kroky'] = k
-    if (Object.keys(zmena).length === 0) return
-    await recepty.uprav(zaklad.id, zmena)
-    zaklad = await recepty.jeden(zaklad.id).pripravene()
-    zmenene = true
+    const zmena = zmenaReceptu(zaklad, nove, teraz ?? zaklad)
+    if (zmena) {
+      await recepty.uprav(zaklad.id, zmena)
+      zmenene = true
+    }
+    zaklad = { ...zaklad, zdroj_odkaz: undefined, ...nove } as Recept
   }
   let zmenene = false
   let rad: Promise<unknown> = Promise.resolve()
@@ -93,9 +89,12 @@
     if (oRozdeleni !== undefined) zavriToast(oRozdeleni)
     if ((await skus(() => uloz().then(() => true))) === undefined) return undefined
     if (zmenene && pred) {
-      const { recepty } = jadro().priestor(pred.priestor)!
-      const { nazov, porcie, suroviny, kroky, zdroj_odkaz } = pred
-      oznamSoSpat(rtxt().zapis.ulozene, { vrat: () => recepty.uprav(pred.id, { nazov, porcie, suroviny, kroky, zdroj_odkaz } as Partial<NovyRecept>) }, 'pridane')
+      const [{ recepty }, moje] = [jadro().priestor(pred.priestor)!, zaklad!]
+      const vrat = async () => {
+        const zmena = zmenaReceptu(moje, pred, (await recepty.jeden(pred.id).pripravene()) ?? moje)
+        if (zmena) await recepty.uprav(pred.id, zmena)
+      }
+      oznamSoSpat(rtxt().zapis.ulozene, { vrat }, 'pridane')
     }
     return zaklad?.id
   }

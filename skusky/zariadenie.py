@@ -212,7 +212,7 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "rodina": "Rodina", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
@@ -333,6 +333,26 @@ class Zariadenie:
     def ulohy(self) -> dict[str, list[str]]:
         """Nadpis skupiny → názvy v nej."""
         return dict(self.s.evaluate("[...document.querySelectorAll('.pripomienky section')].map((s) => [s.querySelector('h2').innerText.replaceAll('\\u00a0', ' '), [...s.querySelectorAll('.uloha .nazov')].map((n) => n.innerText.replaceAll('\\u00a0', ' '))])"))
+
+    # ───────── Recepty ─────────
+
+    def recept(self, nazov: str, suroviny: str, postup: str = "") -> None:
+        """Zapíše nový recept a skončí na jeho čítaní."""
+        self.chod("recepty")
+        self.tl("Nový recept").click()
+        self.s.get_by_label("Názov", exact=True).fill(nazov)
+        self.s.get_by_label("Suroviny").fill(suroviny)
+        self.s.get_by_label("Postup").fill(postup)
+        self.tl("Hotovo").click()
+        self.s.get_by_role("heading", name=nazov, level=1).wait_for()
+
+    def suroviny(self) -> list[str]:
+        """„200 g múky“ tak, ako sú na obrazovke receptu."""
+        return [x.replace("\u00a0", " ").strip() for x in self.s.evaluate("[...document.querySelectorAll('.vsetky [role=checkbox]')].map((b) => [b.querySelector('.miera').textContent, b.querySelector('.co').textContent].filter(Boolean).join(' '))")]
+
+    def jedla(self) -> dict[str, list[str]]:
+        """Deň v jedálničku → čo je naň napísané; prázdne dni vynechá."""
+        return dict(self.s.evaluate("[...document.querySelectorAll('.dni > li')].map((d) => [d.querySelector('h3').textContent, [...d.querySelectorAll('.jedlo')].map((j) => [...j.children].map((x) => x.textContent.replaceAll('\u00a0', ' ')).join(' | '))]).filter(([, j]) => j.length > 0)"))
 
     # ───────── Upozornenia do zavretej aplikácie ─────────
 
