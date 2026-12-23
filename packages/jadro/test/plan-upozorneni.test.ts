@@ -184,6 +184,9 @@ describe('zmeškané', () => {
     const u = plan([pripomienka('2027-01-12', '10:00'), pripomienka('2027-01-14', '03:00')], noc)
     expect(u).toMatchObject([{ druh: 'zmeskane', kedy: utc('2027-01-14T06:00') }])
     expect(u[0]!.polozky).toHaveLength(2)
+    // Aplikácia otvorená o 7:05: zmeškané spred týždňa aj z noci sú jeden súhrn.
+    const rano = plan([pripomienka('2027-01-05', '10:00'), pripomienka('2027-01-14', '03:00'), pripomienka('2027-01-14', '04:00')], utc('2027-01-14T06:05'))
+    expect(rano.map((x) => [x.druh, x.polozky.length])).toEqual([['zmeskane', 3]])
   })
 
   test('R30 zmeškané: čo malo zaznieť pred založením alebo pred zmenou dátumu, zmeškané nie je', () => {

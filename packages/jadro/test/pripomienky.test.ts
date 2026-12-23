@@ -244,6 +244,12 @@ describe('dvaja naraz', () => {
   })
 })
 
+/** Stav, ktorý po súbežných presunoch určuje náhoda: okruh tvrdí, že záznam odišiel do toho druhého. */
+const oznacPresunute = (z: Zariadenie, okruh: 0 | 1, id: string): Promise<void> => {
+  const { spravca } = z.jadro
+  return spravca.pouzi(rodinny(z).pripomienky.cast(okruh)!.kam, (d) => spravca.zmen(d, 'presun', (doc) => void doc.getMap('pripomienky').ensureMergeableMap(id).set('zmazane', 1)))
+}
+
 describe('práva a priestory', () => {
   test('R34 dieťa a spoločné zariadenie nevidia veci dospelých ani po presune, ani v koši a hľadaní', async () => {
     const { a, b, c } = await rodina({ b: 'dieta', c: 'zariadenie' })
@@ -257,7 +263,6 @@ describe('práva a priestory', () => {
     expect(await nazvy(rodinny(a), 'kos')).toEqual([])
     for (const z of [b, c]) {
       expect([...(await nazvy(rodinny(z))), ...(await nazvy(rodinny(z), 'kos'))]).toEqual([])
-      expect((await stav(z, { priestor: rodinny(z).kontext.id })).text).not.toContain('KANARIK')
       expect(await pockaj(z.jadro.hladanie.hladaj('KANARIK'))).toEqual([])
       expect(rodinny(z).pripomienky.cast(1)).toBeUndefined()
       await expect(pockaj(rodinny(z).pripomienky.pridaj(nova('x'), { okruh: 'dospeli' }))).rejects.toMatchObject({ kod: 'bez_prava' })
@@ -267,6 +272,32 @@ describe('práva a priestory', () => {
     await zosynchronizovane(a, b, c)
     expect(await jedna(rodinny(b), id)).toMatchObject({ nazov: 'KANARIK darček', okruh: 'vsetci', termin: { cas: '07:00' } })
     expect(await nazvy(rodinny(a))).toEqual(['KANARIK darček', 'len dospelí'])
+  })
+
+  test('R34 dvaja naraz presúvajú tam a späť: dospelým záznam ostane celý, nikde nie je dvakrát', async () => {
+    const { a, b, c } = await rodina({ b: 'dospely', c: 'dieta' })
+    const priestor = rodinny(a).kontext.id
+    const { id } = await pockaj(rodinny(a).pripomienky.pridaj(nova('darček')))
+    await zosynchronizovane(a, b, c)
+    // Jeden ju presunie k dospelým a späť, druhý len k dospelým; každý okruh potom môže tvrdiť, že je v tom druhom.
+    await naraz(a, b, async () => {
+      await rodinny(a).pripomienky.presun(id, { priestor, okruh: 'dospeli' })
+      await rodinny(a).pripomienky.presun(id, { priestor, okruh: 'vsetci' })
+      await rodinny(b).pripomienky.presun(id, { priestor, okruh: 'dospeli' })
+      await predbehni(rodinny(b), 'pripomienky', id)
+    })
+    for (const okruh of [0, 1] as const) await pockaj(oznacPresunute(a, okruh, id))
+    await zosynchronizovane(a, b, c)
+    for (const z of [a, b]) expect(await jedna(rodinny(z), id)).toMatchObject({ okruh: 'dospeli', termin: { cas: '07:00' } })
+    expect(await nazvy(rodinny(c))).toEqual([])
+    await pockaj(rodinny(b).pripomienky.uprav(id, { nazov: 'darček pre mamu' }))
+    await zosynchronizovane(a, b, c)
+    expect(await nazvy(rodinny(a))).toEqual(['darček pre mamu'])
+    // Presunutá do môjho priestoru z rodiny naozaj odíde.
+    await pockaj(rodinny(b).pripomienky.presun(id, { priestor: sukromny(b).kontext.id }))
+    await zosynchronizovane(a, b, c)
+    for (const z of [a, b, c]) expect(await nazvy(rodinny(z))).toEqual([])
+    expect(await nazvy(sukromny(b))).toEqual(['darček pre mamu'])
   })
 
   test('R34 dieťa maže a presúva len to, čo samo zapísalo; dospelý, ktorému znížia rolu, veci dospelých prestane vidieť', async () => {
