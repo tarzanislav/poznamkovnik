@@ -52,7 +52,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
 | S1 | Dve zariadenia jedného účtu online. A vytvorí poznámku a zoznam s 3 položkami. | Do 20 s simulovaného času má B rovnaký `stav`. Počet riadkov na serveri = počet odoslaných obálok. | | hotovy |
-| S2 | **Náhodné zbiehanie:** 2 a 4 zariadenia (dva účty v rodine), každé 500 náhodných operácií nad všetkými druhmi záznamov z 0001 §5 vrátane množín, vnorených máp, presunov v zoznamoch, mazania a obnovy, pridelenia. Náhodne offline; sieť zdržiava, zdvojuje, preusporiadava. 50 semienok. | Rovnaký `stav` všade, žiadna výnimka. Každý prvok, ktorý niekto pridal a nikto neodobral, existuje. | B4 | caka |
+| S2 | **Náhodné zbiehanie:** 2 a 4 zariadenia (dva účty v rodine), každé 500 náhodných operácií nad všetkými druhmi záznamov z 0001 §5 vrátane množín, vnorených máp, presunov v zoznamoch, mazania a obnovy, pridelenia. Náhodne offline; sieť zdržiava, zdvojuje, preusporiadava. 50 semienok. | Rovnaký `stav` všade, žiadna výnimka; nikto netvrdí, že niečo ešte chýba. Každý prvok, ktorý niekto pridal a nikto neodobral, existuje. | B4 | caka |
 | S3 | A zmení `nazov` položky, B jej množstvo; A odškrtne, B presunie. | Položka má oboje, je odškrtnutá a presunutá. | | hotovy |
 | S4 | A zmaže položku, B ju súčasne odškrtne. | Položka neexistuje; `vrat()` na A ju vráti aj s odškrtnutím. | | hotovy |
 | S5 | Súbežný presun tej istej položky na dve miesta; súbežný presun dvoch rôznych. | Rovnaké poradie, nič dvakrát, nič nechýba. | | hotovy |
@@ -107,6 +107,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U12 | **Zatvorenie editora:** zápis textu zlyhá až pri potvrdení (prvý, druhý, oba, všetky) alebo aplikácia spadne; poznámka sa zatvorí 0 až 5 ms po napísaní. | Keď `zatvor()` uspeje, text je po páde a štarte v úložisku; inak skončí chybou. | S2 | hotovy |
 | U13 | Zápis poznámky zlyhá a 0 až 24 ms potom ju niekto otvorí, píše a zatvorí. | Text je uložený. | S2 | hotovy |
 | U14 | **Zmena odišla na server, ale jej miestny zápis zlyhal** (40 časovaní počas prípravy dávky). | Obe zariadenia majú rovnaký `stav`; odosielateľ si zmenu prečíta späť. | S2 | hotovy |
+| U15 | **Odpojené úložisko:** systém bežiacej aplikácii odpojí databázu (iPhone, WebKit 277615), hodinu prichádzajú zmeny z iného zariadenia. | Zápis skončí kódom `ulozisko_odpojene`; nikde sa netvrdí „synchronizované“ ani že došlo miesto; najviac 25 spojení za hodinu; po novom načítaní je všetko v zariadení. | odkaz Safari | hotovy |
 
 ## P – Párovanie a záchrana
 
@@ -205,7 +206,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 | A8 | Kód aktualizácie. | Nikde nevolá mazanie úložiska ani úschovy. | – | hotovy |
 | A9 | Dnešný server nad tabuľkami, ktoré rozšírila novšia verzia. | Prijíma, posiela, mení rodinu aj blokuje zariadenie. | – | hotovy |
 
-## E – Úsporné odosielanie (0006)
+## E – Úsporné odosielanie (0006) a predzvesť (0008)
 
 | # | Vstup | Očakávaný výsledok | Nález | Stav |
 | --- | --- | --- | --- | --- |
@@ -215,6 +216,10 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 | E4 | Vlastná poznámka písaná 20 minút, zatvorenie a vypnutie. | Najviac 10 obálok; text je na druhom zariadení celý. | – | hotovy |
 | E5 | Spoločná poznámka písaná 20 minút, druhý je pripojený. | Text vidí do 20 s, najviac 62 obálok. | – | hotovy |
 | E6 | Odchod do pozadia s čakajúcou zmenou, 20 minút v pozadí, návrat. | Zmena odišla, spojenie sa zavrelo a samo neotvára; po návrate sú novinky do 0,3 s. Počítač drží spojenie 5 minút. | – | hotovy |
+| E7 | **Pomalá sieť:** (a) 1 kB/s a poznámka so 60 kB; (b) 3 kB/s a účet so 400 kB, ktorý sa sťahuje. | (a) Server o zmenách vie do 1 s, druhé zariadenie ich ukáže po 10 s, obsah príde a výstraha zmizne; ďalší raz s kódom 1. (b) Stiahne sa celý. | 0008 | hotovy |
+| E8 | **Zariadenie zmizlo s neodoslanými zmenami:** uprostred dávky; počas zbierania dávky; pripojilo sa znova skôr, než si server všimol koniec; vrátilo sa a nemá čo poslať. Aj proti skutočnému serveru. | O hodinu má druhé zariadenie kód 2, meno a čas. Po návrate a odoslaní (alebo ohlásenej nule) výstraha zmizne a na serveri neostane riadok. | P8 | hotovy |
+| E9 | (a) Desať minút písania, desať položiek a poznámka s 300 kB na dobrej sieti, s predzvesťami a bez nich. (b) Telefón zmrazený 50 ms až 5 s po odškrtnutí. | Nikde sa nič neukáže; obálok nie je o viac než 2 % viac; server, ktorý predzvesti nepozná, správu nedostane. | P6, P7 | hotovy |
+| E10 | Predzvesť okruhu dospelých pri dieťati a spoločnom zariadení; odobratý člen, znížená rola, odpojené zariadenie; plný server, odmietnuté zmeny, plné zariadenie; 15 a 31 dní ticha. | Dieťa a spoločné zariadenie správu ani nedostanú. Po odobratí nikto nestraší. Kódy 3, 7 a 5; po odpojení plného servera 2. Po 14 dňoch tichá, po 30 zabudnutá. | P7, P9 | hotovy |
 | E11 | „Ísť nakupovať“ bez signálu, po reštarte, na polozavretom spojení. | Do 2 s odpoveď; `aktualne` len po overení, inak čas posledného. | – | hotovy |
 | E12 | Dve hodiny bez signálu s čakajúcou položkou. | Pokusy sa do stropu nerátajú a do 40 s od návratu signálu položka odíde; živé spojenia strop majú. | – | hotovy |
 | E13 | Trieda podľa druhu a účelu; čas odoslania poznámky pri prítomnosti iného člena, vlastného zariadenia a nikoho; server bez správy `pritomni`. | 5, 15 a 45 s; bez správy 5 s. Neznámy druh je „hneď“. | – | hotovy |

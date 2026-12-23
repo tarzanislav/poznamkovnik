@@ -46,8 +46,8 @@ describe('správy', () => {
   })
 
   it('vzorky pokrývajú všetky typy', () => {
-    expect(new Set(spravyKlienta(n).map((s) => s.typ)).size).toBe(12)
-    expect(new Set(spravyServera(n).map((s) => s.typ)).size).toBe(11)
+    expect(new Set(spravyKlienta(n).map((s) => s.typ)).size).toBe(13)
+    expect(new Set(spravyServera(n).map((s) => s.typ)).size).toBe(13)
   })
 
   it('správa jednej strany sa nedá prečítať ako správa druhej', () => {

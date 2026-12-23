@@ -1665,6 +1665,29 @@ def skuska_p(s: Skuska) -> None:
     tel.s.get_by_text("Kvasnice").wait_for(timeout=8000)
     s.zmeraj("položka po rýchlom odskoku a návrate", time.monotonic() - t)
     s.ok("po rýchlom odskoku a návrate zmeny od ostatných chodia ďalej")
+
+    # Počítač zmizne s rozpísanou poznámkou (0008): telefón to povie pri obláčiku, nad zoznamom nič.
+    tel.tl("Hotovo").click()
+    pc.chod("poznamky")
+    pc.rychly_zapis("Rozpísané na počítači")
+    pc.otvor_poznamku("Rozpísané na počítači")
+    pc.editor().click()
+    znacka = tel.s.get_by_role("button", name=re.compile("Niečo z iného zariadenia ešte neprišlo"))
+    t = time.monotonic()
+    while time.monotonic() - t < 12:
+        pc.s.keyboard.type("slovo ")
+        pc.s.wait_for_timeout(700)
+    s.over(znacka.count() == 0, "kým sa píše a dávka má čas, telefón nič nehlási")
+    pc.bez_siete()
+    znacka.wait_for(timeout=60_000)
+    s.over(tel.s.get_by_text("Tento zoznam preto nemusí byť celý").count() == 0, "nad zoznamom, ktorého sa to netýka, nič nie je")
+    znacka.click()
+    tel.s.get_by_text("kód 2").wait_for()
+    tel.fot(str(s.priecinok / "p-predzvest.png"))
+    tel.s.keyboard.press("Escape")
+    pc.so_sietou()
+    cakaj(lambda: znacka.count() == 0, "výstraha po návrate počítača", 90)
+    s.ok("zmeny z počítača prišli a výstraha zmizla sama")
     s.bez_chyb()
 
 

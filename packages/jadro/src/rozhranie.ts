@@ -93,6 +93,8 @@ export type KodChyby =
   | 'vyprsane'
   /** Modul alebo operácia ešte nie je v tejto verzii (pripomienky, recepty, rozpočet…). */
   | 'este_nie_je'
+  /** Úložisko neodpovedá: systém ho bežiacej aplikácii odpojil (iPhone, WebKit 277615). Pomôže nové načítanie. */
+  | 'ulozisko_odpojene'
   /** Úložisko v zariadení vie čítať až novšia verzia aplikácie; nič sa nezmazalo. */
   | 'novsie_ulozisko'
   | 'ine';
@@ -903,6 +905,32 @@ export interface StavSynchronizacie {
   readonly prilohyNaServeri: boolean;
   /** Niektorému priestoru chýba kľúč (čaká sa na hlavný účet). */
   readonly cakaNaKluc: boolean;
+  /** Prečo zmeny z tohto zariadenia neodchádzajú; chýba, keď odísť môžu alebo keď niet čo poslať (0008). */
+  readonly kod?: KodPredzvesti;
+}
+
+/**
+ * Prečo zmeny ešte neprišli (0008): 0 zariadenie príčinu nepozná (povie sa len, že neprišli), 1 pomalé pripojenie, 2 zariadenie sa odpojilo skôr, než všetko odoslalo,
+ * 3 server dnes viac neprijme, 4 stará verzia aplikácie, 5 v zariadení došlo miesto, 6 čaká sa na kľúč rodiny,
+ * 7 server zmeny odmietol. Novšia aplikácia môže poslať aj číslo, ktoré tu nie je.
+ */
+export type KodPredzvesti = number;
+
+/** Iné zariadenie má zmeny, ktoré sem ešte neprišli. Je to len informácia od servera, nič sa podľa nej nemení. */
+export interface Predzvest {
+  readonly zariadenie: Id;
+  /** Názov môjho zariadenia; pri zariadení iného člena chýba, jeho názov nepoznám. */
+  readonly nazov?: string;
+  readonly clen: IdClena;
+  readonly moje: boolean;
+  /** Dokumenty, ktorých sa to týka (najviac desať na okruh); výstraha patrí len nad ne, inak stačí stav pri obláčiku. */
+  readonly dokumenty: readonly Id[];
+  /** Koľko dokumentov čaká. */
+  readonly pocet: number;
+  readonly od: Cas;
+  readonly kod: KodPredzvesti;
+  /** Zariadenie sa neozvalo už 14 dní; stačí jeden riadok v časti Rodina. */
+  readonly ticha: boolean;
 }
 
 export type UdalostJadra =
@@ -946,6 +974,11 @@ export interface Synchronizacia {
   odosli(): void;
   /** Či zariadenie z priestoru naozaj má všetko, čo je na serveri. Obrazovka nesmie tvrdiť viac než toto. */
   cerstvost(priestor: IdPriestoru): Sledovane<Cerstvost>;
+  /**
+   * Iné zariadenia, ktoré majú zmeny, čo sem ešte neprišli a už meškajú (0008); každé raz. Prázdny zoznam neznamená,
+   * že je všetko zosynchronizované: zariadenie bez internetu o sebe povedať nevie nič.
+   */
+  readonly predzvesti: Sledovane<readonly Predzvest[]>;
   /**
    * „Ísť nakupovať“: dotiahne novinky. Splní sa `true`, len čo je priestor overene aktuálny, inak `false`
    * najneskôr po `najviac` ms (predvolene 2 s); dovtedy sa ukazuje uložený stav.

@@ -95,7 +95,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 ### 4.3 Príjem (B7, B10, O4)
 
 - Klient má pre **každý okruh** vlastný `kurzor` a `stopa` (prvých 8 bajtov SHA-256 obálky na pozícii kurzora; server ju má uloženú pri riadku).
-- `daj { okruh, od, stopa }` → `zmeny { okruh, od, do, koniec, stopa } + obálky` po dávkach do 1 MB. V `daj` je `od` kurzor klienta; v `zmeny` a `nove` je `od` poradie prvej obálky, teda pri `zmeny` kurzor + 1. Na jedno `daj` príde jedna dávka; kým `koniec` nie je `true`, klient žiada ďalšiu. Ak `stopa` nesedí s riadkom `od` alebo je `od` vyššie ako `por_max`, server vráti `chyba generacia` a klient urobí obnovu zdola (§11).
+- `daj { okruh, od, stopa, najviac? }` → `zmeny { okruh, od, do, koniec, stopa } + obálky` po dávkach do 1 MB. V `daj` je `od` kurzor klienta; v `zmeny` a `nove` je `od` poradie prvej obálky, teda pri `zmeny` kurzor + 1. Na jedno `daj` príde jedna dávka; kým `koniec` nie je `true`, klient žiada ďalšiu. Ak `stopa` nesedí s riadkom `od` alebo je `od` vyššie ako `por_max`, server vráti `chyba generacia` a klient urobí obnovu zdola (§11).
 - Správu `nove` s `od` vyšším ako `kurzor + 1` klient použije, ale kurzor posunie až po doplnení medzery.
 - Kurzor, stopa a prijaté obálky sa zapisujú v **jednej transakcii**.
 - **Obálka, ktorú klient nevie hneď použiť**, ide v tej istej transakcii do obchodu `odlozene` s dôvodom: `kluc` (chýba kľúč epochy), `verzia` (neznáma verzia obálky), `pisanie` (dokument je otvorený v editore a používateľ píše), `zavislost` (Loro pri importe ohlásil čakajúce zmeny), `poskodena` (nedá sa otvoriť alebo importovať, alebo má nižšiu epochu než predošlá v rade; už sa neskúša). Ostatné sa skúšajú znova po príchode kľúča, po aktualizácii, po 3 s bez písania a po každom ďalšom importe do toho dokumentu.
@@ -145,6 +145,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 | `zablokuj { vyrok }` | účet, ktorému zariadenie patrí (výrok podpísala identita spojenia) | uloží výrok pod dvojicou účet a zariadenie, zavrie spojenia zariadenia |
 | `zmaz_prilohu { id }` | člen | zmaže po 30 dňoch |
 | `zmaz_priestor { vyrok }` | vlastník; v rodine jediný zostávajúci člen | 0003 §7.5 |
+| `caka { okruh, doky, pocet, vek, este, kod }` | člen s právom na okruh | len informácia pre ostatných, že zmeny ešte neprišli (0008); nezapisuje sa a nemá odpoveď |
 
 - **Obálky starej epochy server odmieta hneď** (`chyba epocha`). Obálka vzniká až pri odoslaní, takže klientovi stačí získať kľúč a odoslať znova. Ktorou epochou klient šifruje, určuje jeho najvyšší overený balík, nie server (§4.2, P1).
 - Kontrola epochy, pridelenie `por` a zápis obálky prebehnú na serveri v jednom `transactionSync`.
@@ -158,6 +159,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - **Pozadie (0006):** po odchode do pozadia a odoslaní klient spojenie zavrie, telefón hneď, počítač po 5 minútach. Návrat alebo nová zmena otvorí nové bez čakania.
 - **Strop spojení** (§9) počíta len spojenia, na ktorých server odpovedal. Kým sa človek na aplikáciu pozerá, niečo čaká a server neodpovedá, odstup pokusov je najviac 30 s.
 - **Čerstvosť** (`synchronizacia.cerstvost`): „aktuálne“ platí, len kým trvá spojenie a rad je overene celý prečítaný. Čas posledného takého stavu sa ukladá v riadku priestoru, aby sa bez signálu dalo povedať, z kedy zoznam je.
+- **Úkon, na ktorý človek čaká a ktorý potrebuje server** (pridanie člena, zmena roly, odchod, zmazanie, odpojenie zariadenia), si spojenie vyžiada sám: zobudí ho, zruší čakanie na ďalší pokus a počká na prihlásenie a záznamy členstva, najviac 8 s. `offline` hlási hneď, len keď zariadenie nemá sieť. Rola a členstvo sa overia aj po čakaní.
 - **`synchronizovane` smie zariadenie hlásiť len po odpovedi na najnovšiu otázku** `daj`, ktorú poslalo na tomto spojení. Úloha predošlého spojenia, ktorá ešte čaká na úložisko, stav nového spojenia nemení. Spojenie, na ktorom 15 minút nik nežiadal overenie, sa overí samo jedným `daj`.
 - **Jeden odmietnutý dokument nezastaví ostatné.** Dokument, ktorý server odmieta kódom `zmazany` bez dôkazu, sa na tom spojení neposiela, stav je `chyba` a ostatné idú ďalej; skúsi sa znova pri ďalšom overení radu.
 - **`preplnene` na `daj`, `daj_kluce` alebo `daj_clenstvo`** znamená, že podiel čítania minul len tento priestor. Klient odloží len čítanie (do `skus_po` a náhodných 0 až 30 minút), spojenie nechá, ďalej posiela a použije aj nové `nove`; kurzor počká na doplnenie medzery. Stav je `pozastavene`. Ostatných priestorov sa to netýka.

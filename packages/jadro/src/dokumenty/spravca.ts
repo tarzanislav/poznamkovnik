@@ -58,6 +58,8 @@ export class Dok {
   zachytene: Uint8Array[] | undefined
   /** Zmeny editora, ktoré sa nepodarilo uložiť (plné úložisko); skúsia sa s ďalšou zmenou. */
   neulozene: Uint8Array[] = []
+  /** Neuložili sa preto, že v zariadení došlo miesto. */
+  plne = false
   /** Koľko miestnych zmien čaká na zápis alebo sa práve zapisuje. */
   zapisujeSa = 0
   /** V pamäti je zmena, ktorá sa neuložila; pred ďalším použitím sa dokument načíta znova. */
@@ -95,6 +97,8 @@ export interface OdberatelZmien {
   riadok(riadok: RiadokDokumentu): void
   /** Sú tu zmeny, ktoré treba odoslať; `ucely` hovoria, čo sa v nich dialo. */
   spinavy(riadok: RiadokDokumentu, ucely: ReadonlySet<string>): void
+  /** Rozpísaný text sa nepodarilo uložiť; ostáva v pamäti a skúsi sa znova. */
+  neulozene(riadok: RiadokDokumentu): void
 }
 
 /** Účel zmeny, ktorú do dokumentu zapísal editor. */
@@ -366,6 +370,8 @@ export class SpravcaDokumentov {
       if (d.editor || zmeny.some((x) => x.ucel === EDITOR)) {
         // Rozpísanú poznámku nezahodíme ani po zatvorení editora: ostane v pamäti a uloženie sa skúsi znova.
         d.neulozene.push(...zmeny.map((x) => x.bajty))
+        d.plne = e instanceof Chyba && e.kod === 'plne'
+        this.odberatel.neulozene(d.riadok)
       } else {
         this.pokaz(d)
       }
@@ -406,6 +412,13 @@ export class SpravcaDokumentov {
     this.#pripoj(d)
     this.odberatel.zmena(d)
     this.odberatel.riadok(d.riadok)
+  }
+
+  /** Koľko dokumentov okruhu má text, ktorý je zatiaľ len v pamäti, lebo v zariadení došlo miesto. */
+  neulozenych(priestor: IdHex, okruh: 0 | 1): number {
+    let n = 0
+    for (const d of this.#hotove.values()) if (d.plne && d.neulozene.length > 0 && d.kam.priestor === priestor && d.kam.okruh === okruh) n++
+    return n
   }
 
   /**
