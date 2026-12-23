@@ -10,13 +10,14 @@
 //  - Nič z hlavičky, čo sa neoverilo kľúčom, nemení dokumenty; vyprázdnený riadok je len značka
 //    a bez platného náhrobku nič nemaže (B3, B11).
 
-import { ChybaProtokolu, dekodujObalku, type IdHex, type Obalka, type PlnaObalka } from '@poznamkovnik/protokol'
+import { CASY, ChybaProtokolu, dekodujObalku, type IdHex, type Obalka, type PlnaObalka } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Dok, SpravcaDokumentov, StavImportu } from '../dokumenty/spravca'
-import { casyZmazani, zmazaneOd } from '../dokumenty/projekcie'
+import { casyZmazani, jeCelyDokument, zmazaneOd } from '../dokumenty/projekcie'
 import { nahrobokNesedi } from '../dokumenty/spravca'
 import { pokryva, rozsahZmeny, vPotvrdenejVerzii } from '../dokumenty/verzie'
 import type { Id, Sledovane } from '../rozhranie'
+import { idPokracovania } from '../sifrovanie/kluce'
 import { dekodujNahrobok, otvor } from '../sifrovanie/obalky'
 import { Hodnota } from '../sledovane'
 import type { DovodOdlozenia, RiadokDokumentu, RiadokOdlozeny, RiadokPriestoru, StavNahrobku, StavOkruhuMiestny } from '../ulozisko/databaza'
@@ -29,6 +30,7 @@ export interface OkoliePrijimaca {
   readonly riadok: RiadokPriestoru
   teraz(): number
   kluc(okruh: 0 | 1, epocha: number): Uint8Array | undefined
+  presunPrilohy(dok: IdHex, novy: IdHex): Promise<void>
   /** Dokument je natrvalo zmazaný, ale mám k nemu neodoslané zmeny: uloží ich ako nový dokument. */
   zachranKopiu(r: RiadokDokumentu): Promise<Id | undefined>
   poZachrane(novaKopia: Id): void
@@ -36,6 +38,11 @@ export interface OkoliePrijimaca {
   podozrenie(dovod: string): void
   zmenaOdlozenych(): void
 }
+
+/** Lehota v koši podľa hodín zariadenia; deň rezervy je na rozdiel hodín medzi zariadeniami. */
+const NAJSKOR_NATRVALO = CASY.trvaleZmazanie - 86_400_000
+/** Server, ktorý sa so zmazaním ponáhľa o viac než toto, budí podozrenie. */
+const PRISKORO = 2 * 86_400_000
 
 /** Ako dlho po poslednom stlačení klávesu čakajú cudzie zmeny. */
 const PRESTAVKA_V_PISANI = 3000
@@ -146,6 +153,7 @@ export class Prijimac {
       }
       const stara = o.epocha < epochaPred(epochy, por)
       epochy = pridajEpochu(epochy, o.epocha, por)
+      if (o.druh !== 3 && znamy !== undefined) this.#vyberZMiestnehoKosa(znamy)
       if (o.druh === 1) {
         const z = zmeny.get(o.dok)
         if (z === undefined) zmeny.set(o.dok, [{ por, bajty, text, stara }])
@@ -360,80 +368,175 @@ export class Prijimac {
   poDocitani(okruh: 0 | 1): Promise<void> {
     return this.rad.spusti(async () => {
       const riadky = [...(this.o.spravca.riadky.get(this.o.priestor)?.values() ?? [])].filter((r) => r.okruh === okruh && !r.zmazaneTrvalo)
-      let bezDokazu = false
       for (const r of riadky) {
-        if (r.vyprazdnene === true && r.nahrobok !== undefined) {
-          // Vyprázdniť dokument, ktorého zmazanie je zrušené, poctivý server nemôže.
-          if (r.nahrobok.druh === 3 && (await this.#nahrobokPlati(r))) await this.#natrvalo(r)
-          else {
-            await this.#zrusZopakovany(r, true)
-            bezDokazu = true
-          }
-        } else if (r.vyprazdnene === true) bezDokazu = true
-        else if (nahrobokNesedi(r)) r.overNahrobok = true
+        if (r.vKosiOd !== undefined) {
+          if (this.o.teraz() - r.vKosiOd >= CASY.trvaleZmazanie) await this.#natrvalo(r)
+        } else if (r.vyprazdnene === true) {
+          // Vyprázdniť dokument, ktorého zmazanie je zrušené, poctivý server nemôže; bez náhrobku tiež nie.
+          if (r.nahrobok === undefined) await this.#ohlas(r, 'vyprázdnené obálky bez náhrobku')
+          else if (r.nahrobok.druh !== 3 || (await this.#podlaNahrobku(r)) === 'neplati') await this.#vratObsah(r)
+        } else if (nahrobokNesedi(r)) r.overNahrobok = true
       }
-      if (bezDokazu) this.o.podozrenie('vyprázdnené obálky bez náhrobku')
-    })
-  }
-
-  /** Server tvrdí, že dokument má trvalý náhrobok. Bez vlastného platného náhrobku sa nič nezmaže. */
-  serverHovoriZmazany(dok: IdHex): Promise<boolean> {
-    return this.rad.spusti(async () => {
-      const r = this.o.spravca.riadok(this.o.priestor, dok)
-      if (r === undefined || r.zmazaneTrvalo) return true
-      if (r.nahrobok?.druh !== 3) return false
-      if (!(await this.#nahrobokPlati(r))) {
-        await this.#zrusZopakovany(r, false)
-        return false
-      }
-      await this.#natrvalo(r)
-      return true
     })
   }
 
   /**
-   * Je posledný náhrobok dôkazom, že dokument má zmiznúť? Vyrobiť ho vie len člen, ale server ho môže
-   * zaradiť znova aj po tom, čo ho niekto zrušil. Rozhoduje preto dokument sám:
-   *  - hovorí, že je zmazaný: platí (pri súbežnom zmazaní môže náhrobok niesť čas toho druhého);
-   *  - je živý a o zmazaní z náhrobku nikdy nevedel: platí. Zariadenie bolo offline a zmenu, ktorá zmazanie
-   *    opisuje, už nemá odkiaľ dostať, lebo ju server vyprázdnil;
-   *  - je živý, hoci to zmazanie v histórii má: niekto ho obnovil a server o tom vie. Neplatí.
+   * Server tvrdí, že dokument má trvalý náhrobok. `caka`: možno áno, ale zatiaľ sa podľa toho nedá konať;
+   * `bez_dokazu`: žiadny náhrobok, ktorý by to dokladal, nemám.
    */
-  async #nahrobokPlati(r: RiadokDokumentu): Promise<boolean> {
-    if (r.hlavicka === undefined || zmazaneOd(r.hlavicka) !== undefined) return true
-    return this.o.spravca.pouzi({ priestor: this.o.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => {
-      // Obnovenie, ktoré server ešte nepotvrdil, mohlo prísť po lehote; vtedy je zmazanie poctivé a obsah
-      // prejde do kópie. Posudzuje sa preto stav, o ktorom server vie.
-      const potvrdeny = r.spinavy && r.odoslane !== undefined ? vPotvrdenejVerzii(d.doc, r.odoslane) : d.doc
-      if (zmazaneOd(potvrdeny.getMap('hlavicka').toJSON()) !== undefined) return true
-      const casy = casyZmazani(potvrdeny)
-      const { zmazane } = r.nahrobok!
-      return zmazane === undefined ? casy.size === 0 : !casy.has(zmazane)
+  serverHovoriZmazany(dok: IdHex): Promise<'vybavene' | 'caka' | 'bez_dokazu'> {
+    return this.rad.spusti(async () => {
+      const r = this.o.spravca.riadok(this.o.priestor, dok)
+      if (r === undefined || r.zmazaneTrvalo) return 'vybavene'
+      if (r.nahrobok?.druh !== 3) return 'bez_dokazu'
+      const v = await this.#podlaNahrobku(r)
+      if (v !== 'neplati') return v
+      // Dokument žije a server ho už nikdy neprijme: pokračuje pod novým Id, aby neostal len tu.
+      if (!jeCelyDokument(r.druh) || this.o.spravca.otvoreny(this.o.priestor, dok)?.editor) return 'caka'
+      await this.#ohlas(r, 'server odmieta obnovený dokument')
+      this.o.poZachrane(await this.#prestahuj(r))
+      return 'vybavene'
     })
   }
 
-  /** Obnovený dokument ostáva: náhrobok sa znova zruší a obsah, ktorý server vyprázdnil, sa mu vráti. */
-  async #zrusZopakovany(r: RiadokDokumentu, vyprazdnene: boolean): Promise<void> {
-    r.overNahrobok = true
-    if (vyprazdnene) {
-      delete r.vyprazdnene
-      delete r.odoslane
-      r.spinavy = true
-    }
+  /** Každú nezrovnalosť dokumentu človek uvidí raz, nie pri každom spojení. */
+  async #ohlas(r: RiadokDokumentu, dovod: string): Promise<void> {
+    if (r.ohlasene) return
+    r.ohlasene = true
     await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
+    this.o.podozrenie(dovod)
+  }
+  ohlas(dok: IdHex, dovod: string): Promise<void> {
+    return this.rad.spusti(async () => {
+      const r = this.o.spravca.riadok(this.o.priestor, dok)
+      if (r !== undefined) await this.#ohlas(r, dovod)
+    })
   }
 
-  async #natrvalo(r: RiadokDokumentu): Promise<void> {
+  /** Urobí s dokumentom to, čo mu podľa posledného náhrobku patrí. */
+  async #podlaNahrobku(r: RiadokDokumentu): Promise<'vybavene' | 'caka' | 'neplati'> {
+    const posudok = await this.#posud(r)
+    if (posudok === 'neplati') return posudok
+    if (posudok === 'zmaz') return (await this.#natrvalo(r)) ? 'vybavene' : 'caka'
+    if (posudok === 'kos') {
+      await this.#doMiestnehoKosa(r)
+      return 'vybavene'
+    }
+    if (posudok.zostava > PRISKORO) await this.#ohlas(r, 'server maže z koša skôr než po 30 dňoch')
+    return 'caka'
+  }
+
+  /**
+   * Je posledný náhrobok dôkazom, že dokument má zmiznúť? Vyrobiť ho vie len člen, ale server ho môže
+   * zaradiť znova aj po tom, čo ho niekto zrušil, a môže sa ponáhľať. Rozhoduje preto dokument sám a hodiny
+   * zariadenia, nie server:
+   *  - hovorí, že je zmazaný: platí po uplynutí lehoty (pri súbežnom zmazaní môže náhrobok niesť iný čas);
+   *  - je živý, hoci to zmazanie v histórii má: niekto ho obnovil a server o tom vie. Neplatí;
+   *  - je živý a o zmazaní nikdy nevedel: zariadenie bolo offline a opis zmazania už nemá odkiaľ dostať.
+   *    Od nečestného servera sa to nedá rozoznať, preto ide na 30 dní do miestneho koša, kde ho človek vidí.
+   *    Ak má neodoslané zmeny, ostanú v kópii (`zmaz`).
+   */
+  async #posud(r: RiadokDokumentu): Promise<'zmaz' | 'kos' | 'neplati' | { readonly zostava: number }> {
+    const { zmazane: podlaNahrobku, cas, hned } = r.nahrobok!
+    const teraz = this.o.teraz()
+    if (hned) return 'zmaz'
+    if (r.vKosiOd !== undefined) return { zostava: 0 }
+    const podlaDokumentu = zmazaneOd(r.hlavicka)
+    const od = Math.min(podlaDokumentu ?? Infinity, podlaNahrobku ?? cas ?? teraz)
+    const zostava = od + NAJSKOR_NATRVALO - teraz
+    if (r.hlavicka === undefined || podlaDokumentu !== undefined) return zostava <= 0 ? 'zmaz' : { zostava }
+    const obnoveny = await this.o.spravca.pouzi({ priestor: this.o.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => {
+      // Obnovenie, ktoré server ešte nepotvrdil, mohlo prísť po lehote; vtedy je zmazanie poctivé a obsah
+      // prejde do kópie. Posudzuje sa preto stav, o ktorom server vie.
+      const potvrdeny = r.spinavy && r.odoslane !== undefined ? vPotvrdenejVerzii(d.doc, r.odoslane) : d.doc
+      if (zmazaneOd(potvrdeny.getMap('hlavicka').toJSON()) !== undefined) return false
+      const casy = casyZmazani(potvrdeny)
+      return podlaNahrobku === undefined ? casy.size > 0 : casy.has(podlaNahrobku)
+    })
+    if (obnoveny) return 'neplati'
+    if (r.spinavy) return 'zmaz'
+    return zostava <= 0 ? 'kos' : { zostava }
+  }
+
+  /** Obnovený dokument ostáva: náhrobok sa znova zruší a obsah, ktorý server vyprázdnil, sa mu vráti. */
+  async #vratObsah(r: RiadokDokumentu): Promise<void> {
+    if (nahrobokNesedi(r)) r.overNahrobok = true
+    delete r.vyprazdnene
+    delete r.odoslane
+    r.spinavy = true
+    await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
+    await this.#ohlas(r, 'server vyprázdnil dokument, ktorý nie je zmazaný')
+  }
+
+  async #doMiestnehoKosa(r: RiadokDokumentu): Promise<void> {
+    r.vKosiOd = this.o.teraz()
+    r.hlavicka = { ...(r.hlavicka as object), zmazane: r.vKosiOd }
+    await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
+    this.o.spravca.odberatel.riadok(r)
+  }
+
+  /** Prišla nová zmena alebo zrušenie náhrobku: dokument teda inde žije a do miestneho koša nepatrí. */
+  #vyberZMiestnehoKosa(r: RiadokDokumentu): void {
+    if (r.vKosiOd === undefined) return
+    delete r.vKosiOd
+    const { zmazane: _, ...hlavicka } = r.hlavicka as { readonly zmazane?: number }
+    r.hlavicka = hlavicka
+    this.o.spravca.odberatel.riadok(r)
+  }
+
+  /** Človek vrátil dokument z miestneho koša. */
+  vratZMiestnehoKosa(dok: IdHex): Promise<IdHex> {
+    return this.rad.spusti(async () => {
+      const r = this.o.spravca.riadok(this.o.priestor, dok)
+      if (r?.vKosiOd === undefined || r.zmazaneTrvalo) throw new Chyba('nenajdene')
+      this.#vyberZMiestnehoKosa(r)
+      return this.#prestahuj(r)
+    })
+  }
+
+  /**
+   * Dokument pokračuje pod novým Id aj s históriou. Id aj operácie sú na každom zariadení rovnaké, takže keď
+   * to urobia viaceré, zmeny sa spoja do jedného dokumentu. Po páde uprostred sa to celé zopakuje.
+   */
+  async #prestahuj(r: RiadokDokumentu): Promise<IdHex> {
+    const { spravca, priestor } = this.o
+    let dok = idPokracovania(r.dok)
+    while (spravca.riadok(priestor, dok)?.zmazaneTrvalo) dok = idPokracovania(dok)
+    const kam = { priestor, okruh: r.okruh, druh: r.druh }
+    await spravca.vyprazdni()
+    const data = await spravca.pouzi({ ...kam, dok: r.dok }, (d) => d.doc.export({ mode: 'update' }))
+    await spravca.pouzi({ ...kam, dok }, async (d) => {
+      spravca.importuj(d, [data], false)
+      d.riadok.spinavy = true
+      try {
+        await spravca.db.zapis(['zmeny', 'dokumenty'], (t) => {
+          t.pridajZmenu({ priestor, dok, data })
+          t.uloz('dokumenty', d.riadok)
+        })
+      } catch (e) {
+        if (!d.editor) spravca.pokaz(d)
+        throw e
+      }
+      spravca.pribudloRiadkov(d, 1)
+    })
+    await this.o.presunPrilohy(r.dok, dok)
+    await this.zmazMiestne(r)
+    return dok
+  }
+
+  /** Vráti `false`, keď sa zatiaľ zmazať nedá. */
+  async #natrvalo(r: RiadokDokumentu): Promise<boolean> {
     const { spravca, priestor } = this.o
     const d = spravca.otvoreny(priestor, r.dok)
     // Kým má poznámku otvorenú editor, nezmazeme mu ju pod rukami; skúsi sa po zatvorení.
-    if (d?.editor && r.nahrobok?.hned !== true) return
+    if (d?.editor && r.nahrobok?.hned !== true) return false
     await spravca.vyprazdni()
     if (r.spinavy && r.hlavicka !== undefined && r.nahrobok?.hned !== true) {
       const kopia = await this.o.zachranKopiu(r)
       if (kopia !== undefined) this.o.poZachrane(kopia)
     }
     await this.zmazMiestne(r)
+    return true
   }
 
   /** Zmaže obsah a nechá riadok, aby sa dokument neobnovil z oneskorenej obálky. */
@@ -443,6 +546,7 @@ export class Prijimac {
     delete r.hlavicka
     delete r.odoslane
     delete r.overNahrobok
+    delete r.vKosiOd
     r.spinavy = false
     r.zmazaneTrvalo = true
     if (hnedCaka) r.hned_caka = true

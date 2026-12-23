@@ -278,6 +278,11 @@ export class JadroImpl implements Jadro {
       vidim: (okruh) => (druh === 'sukromny' ? okruh === 0 : pravo(okruh)),
       smiemPisat: (okruh) => (druh === 'sukromny' ? okruh === 0 : !odobraty() && pravo(okruh) && stav()?.okruh(okruh) !== undefined),
       presunPrilohy: (dok, cielPriestor, cielDok) => this.prilohy.presunDo(id, dok, cielPriestor, cielDok),
+      vratZMiestnehoKosa: async (dok) => {
+        const z = this.#zlozky.get(id)
+        if (z === undefined) throw new Chyba('nenajdene')
+        z.sync.hned(await z.prijimac.vratZMiestnehoKosa(dok))
+      },
       iny: (p) => this.#najdiPriestor(p),
     }
   }
@@ -306,6 +311,7 @@ export class JadroImpl implements Jadro {
       riadok,
       teraz: this.teraz,
       kluc: (okruh, epocha) => (stav === undefined ? (okruh === 0 && epocha === 0 ? this.#z.ucet.sukromny.kluc : undefined) : stav.kluc(okruh, epocha)),
+      presunPrilohy: (dok, novy) => kontext.presunPrilohy(dok, id, novy),
       zachranKopiu: async (r) => {
         const zoznam = r.druh === 'poznamka' ? priestor.poznamky : r.druh === 'zoznam' ? priestor.zoznamy.hlavicky : undefined
         return zoznam?.kopiruj(r.dok, kontext, r.okruh, true)

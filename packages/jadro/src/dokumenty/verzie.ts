@@ -29,9 +29,14 @@ export function naVektor(v: Verzia): VersionVector {
 /** Kópia dokumentu v stave, ktorý mal pri verzii `odoslane` (čo z neho server potvrdil). */
 export function vPotvrdenejVerzii(doc: LoroDoc, odoslane: Uint8Array): LoroDoc {
   const vv = naVektor(zBajtov(odoslane))
-  const kopia = doc.forkAt(doc.vvToFrontiers(vv))
-  vv.free()
-  return kopia
+  try {
+    return doc.forkAt(doc.vvToFrontiers(vv))
+  } catch {
+    // Po zlyhanom zápise môže `odoslane` siahať za to, čo dokument má; vtedy je potvrdené všetko, čo tu je.
+    return doc
+  } finally {
+    vv.free()
+  }
 }
 
 /** Pozná `a` všetko, čo `b`? */
