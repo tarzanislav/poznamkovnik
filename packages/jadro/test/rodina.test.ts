@@ -5,6 +5,7 @@
 import { type Bajty, dekodujBalik, dekodujObalku, kodujBalik, kodujSpravuKlienta, naB64, naHex, type PlnaObalka } from '@poznamkovnik/protokol'
 import type { LoroList, LoroMap, LoroText } from 'loro-crdt'
 import { describe, expect, test } from 'vitest'
+import { Chyba } from '../src/chyby'
 import { posudBalik, vyrobBalik } from '../src/sifrovanie/balik'
 import { overKartu, vyrobKartu } from '../src/sifrovanie/karta'
 import { kluceUctu } from '../src/sifrovanie/kluce'
@@ -12,7 +13,7 @@ import { otvor } from '../src/sifrovanie/obalky'
 import { nahodne } from '../src/sifrovanie/primitiva'
 import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
 import { nazvy, podvrhnuta, polozky, rodina, rodinny, sukromny, zmenaHlavicky } from './pomocky/scenare'
-import type { ServerVPamati } from './pomocky/server'
+import { ServerVPamati } from './pomocky/server'
 import { dokonciParovanie, pridajClena, sparuj, spojQr, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
 
 simulovanyCas()
@@ -59,6 +60,81 @@ async function odoberNaraz(s: ServerVPamati, a: Zariadenie, koho: readonly Zaria
 }
 
 describe('rodina, roly a kľúče', () => {
+  describe('R26 úkon, ktorý potrebuje server, si spojenie vyžiada a počká naň', () => {
+    /** Rodina sa práve založila a server odpovedá pomaly: prihlásenie trvá asi 2 s. */
+    const hnedPoZalozeni = async () => {
+      const s = new ServerVPamati()
+      const a = new Zariadenie('A', s)
+      await a.novyUcet('Mama')
+      await zosynchronizovane(a)
+      s.oneskorenie = 500
+      await pockaj(a.jadro.rodina.zaloz('Doma'))
+      expect(a.jadro.zlozkaRodiny!.sync.pripojena).toBe(false)
+      return { s, a }
+    }
+    const pokus = async (f: Promise<unknown>): Promise<{ readonly kod: string; readonly ms: number }> => {
+      const od = Date.now()
+      const kod = await pockaj(f.then(() => 'ok', (e: unknown) => (e instanceof Chyba ? e.kod : String(e))))
+      return { kod, ms: Date.now() - od }
+    }
+
+    test('pridanie člena hneď po založení rodiny', async () => {
+      const { s, a } = await hnedPoZalozeni()
+      const v = await pokus(a.jadro.ucet.ukazQr('clen'))
+      expect(v.kod).toBe('ok')
+      expect(v.ms).toBeLessThan(4000)
+      const b = new Zariadenie('B', s)
+      await pridajClena(a, b, 'Otec', 'dospely')
+      await zosynchronizovane(a, b)
+    })
+
+    test('po návrate z pozadia, keď spojenie spí, a pri odstupe po neúspešnom pokuse', async () => {
+      const { a, b } = await rodina({ b: 'dospely' })
+      await pockaj(a.jadro.synchronizacia.predPozadim({ zavriPo: 0 }))
+      await posun(60_000)
+      expect(a.jadro.zlozkaRodiny!.sync.pripojena).toBe(false)
+      expect((await pokus(a.jadro.ucet.ukazQr('clen'))).kod).toBe('ok')
+      // Sieť vypadla na dlho, ďalší pokus by prišiel až o minúty.
+      a.vypniSiet()
+      await posun(600_000, 1000)
+      a.server.zapni('A')
+      const v = await pokus(a.jadro.rodina.zmenRolu(b.jadro.toto.ucet.idClena, 'dieta'))
+      expect(v).toMatchObject({ kod: 'ok' })
+      expect(v.ms).toBeLessThan(2000)
+    })
+
+    test('bez siete chyba hneď; server, ktorý mlčí, chyba do 8 s a nič nevisí', async () => {
+      const { s, a } = await hnedPoZalozeni()
+      await zosynchronizovane(a)
+      a.vypniSiet()
+      const bez = await pokus(a.jadro.ucet.ukazQr('clen'))
+      expect(bez.kod).toBe('offline')
+      expect(bez.ms).toBeLessThan(200)
+      a.server.zapni('A')
+      s.filter = (r) => (r.kto === 'A' ? { data: [] } : undefined)
+      const ukony = [a.jadro.ucet.ukazQr('clen'), a.jadro.rodina.zmazRodinu()].map(pokus)
+      for (const v of await Promise.all(ukony)) {
+        expect(v.kod).toBe('offline')
+        expect(v.ms).toBeGreaterThan(7000)
+        expect(v.ms).toBeLessThan(9000)
+      }
+      s.filter = undefined
+      await posun(30_000)
+      expect((await pokus(a.jadro.ucet.ukazQr('clen'))).kod).toBe('ok')
+    })
+
+    test('kým sa čakalo, prestal som byť hlavným účtom: pridanie člena sa odmietne', async () => {
+      const { s, a, b } = await rodina({ b: 'dospely' })
+      await pockaj(a.jadro.rodina.zmenRolu(b.jadro.toto.ucet.idClena, 'hlavny'))
+      await zosynchronizovane(a, b)
+      await pockaj(b.jadro.synchronizacia.predPozadim({ zavriPo: 0 }))
+      await posun(1000)
+      await pockaj(a.jadro.rodina.zmenRolu(b.jadro.toto.ucet.idClena, 'dospely'))
+      s.oneskorenie = 300
+      expect((await pokus(b.jadro.ucet.ukazQr('clen'))).kod).toBe('bez_prava')
+    })
+  })
+
   test('R1 rodina s dospelým, dieťaťom a spoločným zariadením', async () => {
     const { a, b, d, t, r } = await rodina({ b: 'dospely', d: 'dieta', t: 'zariadenie' })
     for (const [z, nazov] of [[a, 'od mamy'], [d, 'od dieťaťa'], [t, 'z tabletu']] as const) {

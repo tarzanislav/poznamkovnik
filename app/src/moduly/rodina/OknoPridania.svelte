@@ -16,6 +16,8 @@
   let parovanie = $state.raw<TypParovania>()
   let chyba = $state('')
   let pokus = $state(0)
+  /** Kód je prečítaný a čaká sa na spojenie so serverom; prázdne, keď sa nečaká. */
+  let caka = $state.raw<object>()
 
   $effect(() => {
     void pokus
@@ -36,14 +38,22 @@
 
   async function nasnimane(text: string) {
     chyba = ''
+    const toto = {}
+    caka = toto
     try {
-      parovanie = await jadro().ucet.prijmiQr(text, ucel)
+      const p = await jadro().ucet.prijmiQr(text, ucel)
+      // Človek medzitým okno zavrel alebo prešiel na iný spôsob.
+      if (caka !== toto) return void p.zrus()
+      parovanie = p
     } catch (e) {
+      if (caka !== toto) return
       const c = txt().parovanie.chyby
       const kod = kodChyby(e) ?? 'ine'
       chyba = kod in c ? c[kod as keyof typeof c] : c.ine
     }
+    caka = undefined
   }
+  $effect(() => () => void (caka = undefined))
 
   function znova() {
     parovanie = undefined
@@ -52,6 +62,7 @@
   function prepni(na: 'ukaz' | 'snimaj') {
     parovanie = undefined
     chyba = ''
+    caka = undefined
     sposob = na
   }
   const stav = sleduj(() => parovanie?.stav)
@@ -70,7 +81,7 @@
     {#key parovanie}
       <Parovanie {parovanie} {ucel} navod={spolocne ? txt().rodina.pridatSpolocneText : ucel === 'clen' ? txt().rodina.pridatClenaText : txt().rodina.pridatZariadenieText} {znova} koniec={zavri} />
     {/key}
-  {:else if sposob === 'snimaj'}
+  {:else if sposob === 'snimaj' && caka === undefined}
     <Skener nacitane={nasnimane} />
   {:else}
     <p class="tlmene">{txt().spolocne.nacitavaSa}…</p>

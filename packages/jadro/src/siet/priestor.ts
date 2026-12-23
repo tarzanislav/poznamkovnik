@@ -58,6 +58,8 @@ export interface OkolieSynchronizacie {
   smieSpojenie(): number | undefined
   /** Server na spojení odpovedal, do stropu sa počíta. Pokus zo slabého signálu, ktorý nedošiel, nie. */
   spojenieDoslo(): void
+  /** `false`: prehliadač hlási, že zariadenie sieť nemá. */
+  jeSiet(): boolean
   /** Denný limit služby: žiadny priestor sa do `cas` nepripája, ani po reštarte (0002 §5). */
   odlozSpojenia(cas: number): void
   zmenaStavu(): void
@@ -80,6 +82,8 @@ const ODSTUPY = [1, 2, 5, 15, 30, 60, 120, 300, 900].map((s) => s * 1000)
 /** Kým sa človek na aplikáciu pozerá a niečo čaká, pokusy bez odpovede servera nie sú od seba ďalej. */
 const NAJVIAC_KED_CAKA = 30_000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
+/** Najviac toľko čaká úkon, ktorý potrebuje server, na spojenie. */
+const CAKAJ_NA_SPOJENIE = 8000
 /** Najskôr po akom čase sa server znova opýta, či už dokument z koša zmazal natrvalo. */
 const OVER_ZMAZANIE_PO = 86_400_000
 /** Ako často sa na tichom otvorenom spojení overí, či sa cestou nestratilo posledné oznámenie. */
@@ -235,6 +239,41 @@ export class SynchronizaciaPriestoru {
     const skor = this.#poslednyPokus + NAJMENSI_ODSTUP_RUCNE - this.o.teraz()
     if (skor <= 0) this.#pripoj()
     else if (this.#dalsiPokus === undefined || this.#dalsiPokus > this.o.teraz() + skor) this.#pripojO(skor)
+  }
+
+  readonly #cakajuNaSpojenie = new Set<() => void>()
+
+  /**
+   * Úkon, na ktorý človek čaká a ktorý potrebuje server (pridanie člena, zmena roly, zmazanie), si spojenie
+   * vyžiada: zobudí ho po odchode do pozadia, zruší čakanie na ďalší pokus a počká na prihlásenie a na
+   * najnovšie záznamy členstva, lebo od nich závisí, čo sa smie. Keď zariadenie nemá sieť, skončí chybou
+   * `offline` hneď, inak najneskôr po `CAKAJ_NA_SPOJENIE`.
+   * Po čakaní treba znova overiť všetko, od čoho úkon závisí; medzitým sa to mohlo zmeniť.
+   */
+  async spojenie(): Promise<void> {
+    if (!this.o.jeSiet() || !this.#zapnuta) throw new Chyba('offline')
+    if (this.#spojenie !== undefined && this.#vitaj && this.#retazMam()) return
+    this.#spi = false
+    this.#viditelna = true
+    this.#pokus = 0
+    this.#pripoj()
+    await new Promise<void>((splnene, zlyhalo) => {
+      const hotovo = (): void => {
+        clearTimeout(casovac)
+        this.#cakajuNaSpojenie.delete(hotovo)
+        splnene()
+      }
+      const casovac = setTimeout(() => {
+        this.#cakajuNaSpojenie.delete(hotovo)
+        zlyhalo(new Chyba('offline'))
+      }, CAKAJ_NA_SPOJENIE)
+      this.#cakajuNaSpojenie.add(hotovo)
+    })
+  }
+
+  /** Poznám celú reťaz členstva, ktorú má server? */
+  #retazMam(): boolean {
+    return this.rodina === undefined || this.#chyba || (this.#serverN ?? -1) <= this.rodina.retaz.n
   }
 
   /** Pozerá sa človek na aplikáciu? */
@@ -1106,6 +1145,7 @@ export class SynchronizaciaPriestoru {
   /** Jediné miesto, ktoré rozhoduje, čo poslať ďalej. */
   async #krok(s: Spojenie): Promise<void> {
     if (!this.#vitaj || s.skoncene) return
+    if (this.#retazMam()) for (const hotovo of [...this.#cakajuNaSpojenie]) hotovo()
     if (this.#vyrok !== undefined && !this.#vyrok.poslany) {
       this.#vyrok.poslany = true
       s.posli({ typ: this.#vyrok.typ, vyrok: this.#vyrok.vyrok })

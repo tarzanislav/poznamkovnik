@@ -491,6 +491,9 @@ export class ServerVPamati {
   pretrhni(kto?: string): void {
     for (const s of [...this.#otvorene]) if (kto === undefined || s.kto === kto) s.pretrhni()
   }
+  jeSiet(kto: string): boolean {
+    return !this.offline.has(kto)
+  }
   vypni(kto: string): void {
     this.offline.add(kto)
     this.pretrhni(kto)
@@ -518,6 +521,10 @@ export class ServerVPamati {
       },
       close: () => zatvorKlient(1000),
     }
+    // Čo klient poslal pred riadnym zatvorením, do schránky ešte dôjde a až potom jeho odchod, ako v skutočnom
+    // spojení. Priestor je prísnejší: tam sa rozoslané stratí vždy, lebo klient s tým musí počítať.
+    const schranka = new URL(url).pathname.split('/')[1] !== 's'
+    let dobieha = false
     let naServeri: ((d: Bajty | string) => void) | undefined
     let odisiel: () => void = () => {}
     const zaznam = { kto, pretrhni: (): void => zatvorOdServera(1006) }
@@ -525,7 +532,10 @@ export class ServerVPamati {
       if (!s.otvorene) return
       s.otvorene = false
       this.#otvorene.delete(zaznam)
-      odisiel()
+      if (schranka && kod === 1000) {
+        dobieha = true
+        setTimeout(() => odisiel(), Math.max(0, poslednyCas - Date.now()) + 1)
+      } else odisiel()
       setTimeout(() => s.onclose?.({ code: kod }), 0)
     }
     const zatvorOdServera = (kod: number): void => {
@@ -549,7 +559,7 @@ export class ServerVPamati {
       for (const d of v.data) {
         setTimeout(() => {
           if (smer === 'na_server') {
-            if (s.otvorene) naServeri?.(d)
+            if (s.otvorene || dobieha) naServeri?.(d)
           } else if (s.otvorene) {
             s.onmessage?.({ data: typeof d === 'string' ? d : d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) })
           }

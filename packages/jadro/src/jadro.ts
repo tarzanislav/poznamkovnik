@@ -349,6 +349,7 @@ export class JadroImpl implements Jadro {
         karta: this.#z.karta,
         osvedcenie: this.#z.osvedcenie,
         teraz: this.teraz,
+        jeSiet: () => this.#v.p.jeSiet(),
         smieSpojenie: () => this.#smieSpojenie(id),
         spojenieDoslo: () => this.#spojenieDoslo(id),
         odlozSpojenia: (cas) => this.#odlozSpojenia(cas),
@@ -586,6 +587,9 @@ export class JadroImpl implements Jadro {
   async zmenClenstvo(navrh: (stav: StavRodiny) => Parameters<Retaz['vyrob']>[0] | undefined): Promise<void> {
     const z = this.#rodina
     if (z?.stav === undefined) throw new Chyba('nenajdene', 'Účet nie je v rodine')
+    // Najprv, či je čo a či sa smie: odmietnutie nemá čakať na server. Po čakaní sa rozhoduje znova.
+    if (navrh(z.stav) === undefined) return
+    await z.sync.spojenie()
     for (let pokus = 0; pokus < 5; pokus++) {
       const ukon = navrh(z.stav)
       if (ukon === undefined) return
@@ -668,13 +672,15 @@ export class JadroImpl implements Jadro {
           return this.#zmazRodinu(z)
         }
         const ja = this.#z.ucet.idClena
-        const somClen = z.stav.mojaRola() !== undefined
-        if (somClen) {
-          // Pravidlo sa overí skôr, než sa čokoľvek skopíruje.
+        // Pravidlo sa overí skôr, než sa čokoľvek skopíruje, a znova, keď je spojenie.
+        const smiemOdist = (): boolean => {
+          if (z.stav.mojaRola() === undefined) return false
           const skuska = z.stav.retaz.over(z.stav.retaz.vyrob({ ukon: 'odober', clen: ja }, this.#z.ucet.identita))
           if ('chyba' in skuska) throw new Chyba('bez_prava', 'Posledný hlavný účet musí najprv odovzdať rolu')
-          if (!z.sync.pripojena) throw new Chyba('offline')
+          return true
         }
+        if (smiemOdist()) await z.sync.spojenie()
+        const somClen = smiemOdist()
         if (kopia) await this.kopirujRodinuKSebe(z.priestor)
         if (somClen) await this.zmenClenstvo((s) => (s.retaz.clen(ja) === undefined ? undefined : { ukon: 'odober', clen: ja }))
         await this.#zabudniRodinu(z)
@@ -685,15 +691,22 @@ export class JadroImpl implements Jadro {
 
   async #zmazRodinu(z: Zlozka): Promise<void> {
     const stav = z.stav!
-    if (stav.retaz.stav.clenovia.size !== 1 || stav.mojaRola() !== 'hlavny') throw new Chyba('bez_prava', 'V rodine sú ešte iní členovia')
-    await this.#zmazNaServeri(z)
+    await this.#zmazNaServeri(z, () => {
+      if (stav.retaz.stav.clenovia.size !== 1 || stav.mojaRola() !== 'hlavny') throw new Chyba('bez_prava', 'V rodine sú ešte iní členovia')
+    })
     await this.#zabudniRodinu(z)
   }
 
-  /** Zmaže priestor na serveri. Ak to už skôr prešlo a stratila sa len odpoveď, nerobí nič. */
-  async #zmazNaServeri(z: Zlozka): Promise<void> {
+  /**
+   * Zmaže priestor na serveri. Ak to už skôr prešlo a stratila sa len odpoveď, nerobí nič. `over` rozhodne, či sa
+   * smie; volá sa aj po čakaní na spojenie.
+   */
+  async #zmazNaServeri(z: Zlozka, over: () => void = () => {}): Promise<void> {
+    over()
     if (z.sync.riadok.zmazany !== undefined) return
-    if (!z.sync.pripojena) throw new Chyba('offline')
+    await z.sync.spojenie()
+    if (z.sync.riadok.zmazany !== undefined) return
+    over()
     await z.sync.posliVyrok('zmaz_priestor', vyrokZmazPriestor(this.#z.ucet.identita, z.priestor.kontext.id, this.teraz()))
   }
 
@@ -746,8 +759,10 @@ export class JadroImpl implements Jadro {
       zablokujZariadenie: async (id) => {
         if (id === this.#z.kluce.id) throw new Chyba('neplatne', 'Toto zariadenie sa samo nezablokuje')
         if (!this.#udaje.zariadenia().some((z) => z.id === id) && !this.#zServera.has(id)) throw new Chyba('nenajdene')
-        const zlozky = [...this.#zlozky.values()]
-        if (zlozky.some((x) => !x.sync.pripojena)) throw new Chyba('offline')
+        // Rodina, z ktorej ma odobrali, sa už nepripojí a výrok nepotrebuje.
+        const zijuce = (): Zlozka[] => [...this.#zlozky.values()].filter((x) => !x.sync.ukoncena)
+        await Promise.all(zijuce().map((x) => x.sync.spojenie()))
+        const zlozky = zijuce()
         const cas = this.teraz()
         const vyrok = vyrokZablokuj(this.#z.ucet.identita, id, cas)
         for (const x of zlozky) await x.sync.posliVyrok('zablokuj', vyrok)
