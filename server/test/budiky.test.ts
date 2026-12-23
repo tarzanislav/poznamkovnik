@@ -260,9 +260,10 @@ describe('budíky', () => {
   it('V25 presmerovanie sa nenasleduje a nezmysel od služby nič nezruší', async () => {
     const { s, o, p } = await novyUcet()
     const cas = Date.now()
-    s.posli(sprava(o.zmena([cas - 1])))
+    s.posli(sprava(o.zmena([cas + HODINA])))
     sluzba.odpovedaj(() => 307)
     await s.daj(0)
+    await server.posunHodiny(HODINA + 1)
     await server.budik(p)
     expect(presne(o.adresa)).toHaveLength(1)
     expect(sluzba.prijate.some((x) => x.adresa === '')).toBe(false)
@@ -271,13 +272,15 @@ describe('budíky', () => {
 
   it('V25 404 a 410: odber aj zoznam zmiznú, zariadenie sa to dozvie a s tou istou adresou sa nevráti', async () => {
     for (const stav of [404, 410, 403]) {
+      await server.posunHodiny(0)
       const { ucet, z, s, o, p } = await novyUcet()
       const druhe = new Odber(ucet.zariadenie())
       await (await prihlas(server.url, druhe.z, p)).s.zavri()
       const cas = Date.now()
-      s.posli(sprava(o.zmena([cas - 1, cas + DEN]), druhe.zmena([cas + DEN])))
+      s.posli(sprava(o.zmena([cas + HODINA, cas + DEN]), druhe.zmena([cas + DEN])))
       sluzba.odpovedaj((a) => (a === o.adresa ? stav : 201))
       await s.daj(0)
+      await server.posunHodiny(HODINA + 1)
       await server.budik(p)
       expect(await mam(s)).toMatchObject({ zariadenia: [{ zariadenie: z.id, odtlacok: o.odtlacok, zruseny: true, budiky: [] }, { zruseny: false, budiky: [expect.any(String)] }] })
       expect(await ulozene(p)).not.toContain(o.adresa)
@@ -335,10 +338,13 @@ describe('budíky', () => {
     await server.posunHodiny(HODINA + 3 * MINUTA)
     const budik = server.budik(p)
     await chvilu(300)
+    // Čo sa práve odovzdáva, ďalšie zvonenie neodovzdá druhý raz.
+    await server.budik(p)
     const od = Date.now()
     expect((await s.posliObalky(0, o.z.obalka(p))).vysledky).toHaveLength(1)
     expect(Date.now() - od).toBeLessThan(2_000)
     await budik
+    expect(presne(o.adresa)).toHaveLength(2)
   }, 30_000)
 
   it('V26 odpojené zariadenie, zmazaný účet, vypnuté doručovanie a 60 dní ticha po sebe nenechajú adresu', async () => {
