@@ -7,7 +7,7 @@
   import { kedy } from '../../lib/cas'
   import { cesta, chod, vymen } from '../../lib/cesta.svelte'
   import { sledujListu } from '../../lib/lista.svelte'
-  import { jeOkno, strazCinnost } from '../../lib/pokoj'
+  import { jeOkno, pocas, strazCinnost } from '../../lib/pokoj'
   import { strazRozpisane } from '../../lib/rozpisane'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
@@ -199,9 +199,10 @@
     if (!prijate) return
     zdielane = true
     pridavaSa = 1
-    void prijate.then((subory) => {
+    void pocas('fotka', async () => {
+      const subory = await prijate
       pridavaSa = 0
-      return pridajFotky(subory)
+      await pridajFotky(subory)
     })
   })
   async function pridajFotky(subory: readonly File[]) {
@@ -209,7 +210,7 @@
     if (subory.length === 0 || !p || lenCitanie || pridavaSa > 0) return
     pridavaSa = subory.length
     try {
-      await skus(async () => (await nacitajPridanie())(subory, p, (n) => (pridavaSa = n)))
+      await pocas('fotka', () => skus(async () => (await nacitajPridanie())(subory, p, (n) => (pridavaSa = n))))
     } finally {
       pridavaSa = 0
     }

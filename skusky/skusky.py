@@ -2391,7 +2391,7 @@ def skuska_t(s: Skuska) -> None:
     otec.ma_poznamku("klinci 1")
     otec.otvor_poznamku("klinci 1")
     otec.s.locator(".fotky img").wait_for(timeout=40_000)
-    s.over(otec.s.locator(".detail .fotky p").all_inner_texts() == ["Toto je zmenšená fotka. Väčšia je v zariadení, kde vznikla."], "kto fotku dostal, vidí ju a má pod ňou napísané, čo to je")
+    s.over([p.replace("\u00a0", " ") for p in otec.s.locator(".detail .fotky p").all_inner_texts()] == ["Toto je zmenšená fotka. Väčšia je v zariadení, kde vznikla."], "kto fotku dostal, vidí ju a má pod ňou napísané, čo to je")
     otec.zavri_poznamku()
 
     # Dve časti obchodu: „späť“ patrí tomu, kto odškrtol, a pribudnutá vec sa ohlási.

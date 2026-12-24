@@ -515,12 +515,22 @@ const vykonajFotky: typeof vykonajBezne = async (z, p, n, m, dvaOkruhy, pridaj) 
   }
 }
 
+/** Fotku odstránenú skôr, než odišla, má len jej zariadenie a zahodí ju pri najbližšom odosielaní. */
+function bezNeodoslanychFotiek(x: Zariadenie, priestor: string, text: string): string {
+  const len = [...(x.jadro.spravca.riadky.get(priestor)?.values() ?? [])].filter((r) => r.druh === 'fotka' && r.odoslane === undefined && (r.hlavicka as Record<string, unknown> | undefined)?.['zmazane'] !== undefined)
+  if (len.length === 0) return text
+  const dokumenty = JSON.parse(text) as Record<string, unknown>
+  for (const r of len) delete dokumenty[`${priestor}|${r.okruh}|${r.dok}`]
+  return JSON.stringify(dokumenty)
+}
+
 /** Ktorú fotku aplikácia sľúbila poslať, tú pri každej živej poznámke prečíta každé zariadenie, a odstránená nikde neostala. */
 async function overFotky(z: readonly Zariadenie[], m: Model): Promise<void> {
   let overene = 0
-  // Fotka, ktorú autor odstránil skôr, než odišla: kto si dovtedy skopíroval poznámku, má v nej len záznam a obrázok nikto.
-  const maObrazok = new Set(z.flatMap((x) => [...x.jadro.spravca.riadky.values()].flatMap((r) => [...r.values()].filter((y) => y.druh === 'fotka' && !y.zmazaneTrvalo).map((y) => String((y.hlavicka as Record<string, unknown> | undefined)?.['priloha'])))))
   for (const x of z) {
+    // Fotka, ktorú autor odstránil skôr, než odišla: kto si dovtedy skopíroval poznámku, má v nej len záznam. Obrázok
+    // potom nemá nikto, alebo je len v súkromnom priestore niekoho iného.
+    const maObrazok = new Set(z.flatMap((y) => [...y.jadro.spravca.riadky].flatMap(([id, r]) => (x.jadro.spravca.riadky.has(id) ? [...r.values()] : []))).filter((y) => y.druh === 'fotka' && !y.zmazaneTrvalo).map((y) => String((y.hlavicka as Record<string, unknown> | undefined)?.['priloha'])))
     for (const p of x.jadro.priestory.hodnota()) {
       const priestor = p.kontext.id
       const zive = new Set<string>()
@@ -714,7 +724,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   const texty = new Map<string, string>()
   for (const x of z) {
     for (const id of x.jadro.spravca.riadky.keys()) {
-      const { text } = await pockaj(stav(x, { priestor: id }))
+      const text = bezNeodoslanychFotiek(x, id, (await pockaj(stav(x, { priestor: id }))).text)
       const prvy = texty.get(id)
       if (prvy === undefined) texty.set(id, text)
       else expect(text === prvy, `rovnaký stav priestoru ${id} v zariadení ${x.meno}`).toBe(true)

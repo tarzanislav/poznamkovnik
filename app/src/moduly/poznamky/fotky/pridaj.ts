@@ -4,7 +4,6 @@
 import type { Poznamka } from '@poznamkovnik/jadro'
 import { jadro, skus } from '../../../lib/app.svelte'
 import { zaznamenajChybu } from '../../../lib/chyby'
-import { pocas } from '../../../lib/pokoj'
 import { oznam, oznamChybu } from '../../../lib/toasty.svelte'
 import { NARAZ, obrazky, pripravFotku, type PripravenaFotka, V_POZNAMKE } from '../fotky'
 import { ftxt } from './texty.svelte'
@@ -24,13 +23,13 @@ export async function pridajFotky(subory: readonly File[], p: Pick<Poznamka, 'id
       ostava(beriem.length - i)
       let f: PripravenaFotka
       try {
-        f = await pocas('fotka', () => pripravFotku(subor))
+        f = await pripravFotku(subor)
       } catch (chyba) {
         zaznamenajChybu(chyba)
         neotvorene++
         continue
       }
-      const v = await pocas('fotka', () => skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, { priestor: p.priestor, okruh: p.okruh, druh: 'poznamka', id: p.id }, { sirka: f.sirka, vyska: f.vyska })))
+      const v = await skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, { priestor: p.priestor, okruh: p.okruh, druh: 'poznamka', id: p.id }, { sirka: f.sirka, vyska: f.vyska }))
       // Chybu zápisu už oznámilo `skus`; ďalšia by dopadla rovnako.
       if (!v) return
       if (!v.zdielana) bezMiesta++

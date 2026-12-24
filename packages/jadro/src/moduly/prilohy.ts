@@ -146,7 +146,7 @@ export class PrilohyJadra implements Prilohy {
     let [pocet, pouzite, neposlane] = [0, 0, 0]
     for (const r of this.spravca.riadky.get(priestor)?.values() ?? []) {
       // Aj odstránená fotka zaberá miesto, kým ju server po 30 dňoch nezmaže.
-      if (!jeFotka(r) || r.zmazaneTrvalo || r.hlavicka === undefined) continue
+      if (!jeFotka(r) || r.zmazaneTrvalo || r.hlavicka === undefined || (r.odoslane === undefined && zmazaneOd(r.hlavicka) !== undefined)) continue
       pouzite += velkostFotky(r)
       if (r.odoslane === undefined) neposlane += velkostFotky(r)
       if (zmazaneOd(r.hlavicka) === undefined) pocet++

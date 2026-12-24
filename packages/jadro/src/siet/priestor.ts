@@ -1542,8 +1542,9 @@ export class SynchronizaciaPriestoru {
 
     await this.o.spravca.vyprazdni()
     // Fotka, ktorú človek odstránil skôr, než odišla: server ani ostatní o nej nevedia, nemá prečo zaberať miesto.
+    // Tú istú fotku mohlo medzitým doplniť iné zariadenie, preto po nej neostane ani riadok, ktorý by ju odmietol.
     for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) {
-      if (r.okruh === okruh && jeFotka(r) && r.spinavy && r.odoslane === undefined && r.nahrobok === undefined && zmazaneOd(r.hlavicka) !== undefined) await this.prijimac.zmazMiestne(r)
+      if (r.okruh === okruh && jeFotka(r) && r.spinavy && r.odoslane === undefined && r.nahrobok === undefined && zmazaneOd(r.hlavicka) !== undefined) await this.o.spravca.zabudniUplne(r)
     }
     for (const r of this.#naOdoslanie(okruh)) {
       if (polozky.length >= LIMITY.obalokVSprave) break
