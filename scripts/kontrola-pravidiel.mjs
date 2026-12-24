@@ -24,6 +24,7 @@ const SKRYTE = [
   '.github/workflows/kontroly.yml',
   '.github/workflows/nasadenie.yml',
   '.github/workflows/skusobna.yml',
+  '.github/workflows/windows.yml',
   'src-tauri/.gitignore',
   'src-tauri/gen/android/.editorconfig',
   'src-tauri/gen/android/.gitignore',

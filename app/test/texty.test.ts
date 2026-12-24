@@ -38,6 +38,11 @@ import { en as ben } from '../src/texty/rozpocet/en'
 import { ru as bru } from '../src/texty/rozpocet/ru'
 import { sk as bsk, type TextyRozpoctu } from '../src/texty/rozpocet/sk'
 import { sk, type Texty } from '../src/texty/sk'
+import { cs as wcs } from '../src/texty/windows/cs'
+import { de as wde } from '../src/texty/windows/de'
+import { en as wen } from '../src/texty/windows/en'
+import { ru as wru } from '../src/texty/windows/ru'
+import { sk as wsk, type TextyWindows } from '../src/texty/windows/sk'
 import { ODDELENIA } from '../src/moduly/nakupy/slovnik'
 
 type Strom = { readonly [k: string]: unknown }
@@ -60,7 +65,8 @@ const RECEPTY: Readonly<Record<Jazyk, TextyReceptov>> = { sk: rsk, cs: rcs, en: 
 const DNI: Readonly<Record<Jazyk, TextyDni>> = { sk: dsk, cs: dcs, en: den, de: dde, ru: dru }
 const NAPADY: Readonly<Record<Jazyk, TextyNapadov>> = { sk: nsk, cs: ncs, en: nen, de: nde, ru: nru }
 const ROZPOCET: Readonly<Record<Jazyk, TextyRozpoctu>> = { sk: bsk, cs: bcs, en: ben, de: bde, ru: bru }
-const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
+const WINDOWS: Readonly<Record<Jazyk, TextyWindows>> = { sk: wsk, cs: wcs, en: wen, de: wde, ru: wru }
+const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m12: WINDOWS[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
 const PREKLADY = JAZYKY.filter((j) => j !== 'sk')
 const text = (h: unknown): string => {
   if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026', '1. 1. 2026'))
@@ -121,7 +127,7 @@ describe('preklady', () => {
     for (const [k, h] of L.en) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-Z]/u)
     for (const [k, h] of L.de) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-ZäöüßÄÖÜ]/u)
     // V ruštine smie byť latinkou len meno zariadenia, systému alebo služby, kláves, súbor a značka jazyka.
-    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Open-Meteo(\.com)?|Windows( и H\b)?/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
+    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Open-Meteo(\.com)?|Windows( и H\b)?|\b(Shift|Ctrl|Alt|Esc)\b/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
   })
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
@@ -263,7 +269,7 @@ describe('nezlomiteľné medzery', () => {
     expect(vidno(t.sync.pozastavene('1:00'))).toContain('v~noci po 1:00')
     expect(vidno(t.nastavenia.naPlochuIphone[0]!)).toBe('Ťukni na „Zdieľať“ (štvorec so šípkou nahor). Ak ho nevidíš, najprv ťukni na tri bodky.')
     expect(t.rodina.kodDokument('X', 'Y')).toBe(sk.rodina.kodDokument('X', 'Y'))
-    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
+    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m12: WINDOWS[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
   })
 })
 

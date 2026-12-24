@@ -33,6 +33,9 @@
   let Diktovanie = $state.raw<Component>()
   void import('../napady/nacitaj').then((m) => m.nacitajDiktovanie()).then((o) => (Diktovanie = o), () => {})
 
+  let Windows = $state.raw<Component>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajNastavenie()).then((o) => (Windows = o), () => {})
+
   let { casti: _casti }: { casti: readonly string[] } = $props()
 
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
@@ -148,6 +151,7 @@
 
   {#if Upozornenia}<Upozornenia />{/if}
   {#if Diktovanie}<Diktovanie />{/if}
+  {#if Windows}<Windows />{/if}
 
   {#if instalacia !== 'netreba'}
     <section class="harok karta plocha">

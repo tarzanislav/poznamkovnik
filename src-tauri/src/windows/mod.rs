@@ -515,7 +515,7 @@ struct Slova {
     ukoncit: String,
 }
 
-/// Účet je otvorený a stránka chce vedieť, čo sa v obale deje. Opakované volanie zmení slová aj kanál.
+/// Účet je otvorený a stránka chce vedieť, čo sa v obale deje. Opakované volanie vymení slová aj kanál.
 #[tauri::command(async)]
 fn pocuvaj(obal: State<Obal>, kanal: Channel<&'static str>, slova: Slova) -> Vysledok<()> {
     for (polozka, slovo) in obal

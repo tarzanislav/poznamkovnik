@@ -50,7 +50,7 @@
       {#if zapnute}
         <p class="male tlmene">{#if platforma.telefon}{ptxt().dorucenie.ineZariadenie}{' '}{/if}{ptxt().dorucenie.vybaveneInde}</p>
       {/if}
-      {#if platforma.telefon && zapnute}
+      {#if platforma.telefon && !__WINDOWS__ && zapnute}
         <button class="tl tiche" onclick={() => (navod = true)}>{ptxt().dorucenie.navod.nadpis}</button>
       {/if}
       {#if ucet.hodnota}
