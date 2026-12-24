@@ -24,7 +24,6 @@
   import RozpoznanyVydavok from '../moduly/rozpocet/Rozpoznane.svelte'
   import { sledujRozpocet, sledujZapisy } from '../moduly/rozpocet/zdroje.svelte'
   import Ikona from '../prvky/Ikona.svelte'
-  import type { MenoIkony } from '../prvky/ikony'
   import { CIELE, type Kam, kamPatri, textNakupu, textNapadu } from './kam'
   import OknoDoplnenia from './OknoDoplnenia.svelte'
 
@@ -46,7 +45,6 @@
 
   const lista = sledujListu()
   const MODUL: Readonly<Record<Exclude<Kam, 'poznamka'>, string>> = { pripomienka: 'pripomienky', nakup: 'nakupy', napad: 'napady', den: 'dni', vydavok: 'rozpocet' }
-  const IKONY: Readonly<Record<Kam, MenoIkony>> = { poznamka: 'poznamky', pripomienka: 'pripomienky', nakup: 'nakupy', napad: 'ziarovka', den: 'darcek', vydavok: 'rozpocet' }
   const zapnute = (k: Kam): boolean => k === 'poznamka' || lista.zapnuty(MODUL[k])
   const ciele = $derived(CIELE.filter(zapnute))
 
@@ -104,22 +102,21 @@
 </script>
 
 <div class="ciele">
+  <!-- Leží v rohu poľa nad touto časťou (OknoZapisu.svelte mu tam necháva miesto). -->
+  <div class="mikrofon"><Diktovat {pole} bind:navod /></div>
   {#if navod}<NavodDiktovania zavri={() => (navod = false)} />{/if}
-  <div class="hore">
-    {#if ciele.length > 1}
-      <fieldset>
-        <legend class="len-citacka">{ntxt().rychly.kam}</legend>
-        {#each ciele as k (k)}
-          <label class:vybrane={kam === k}>
-            <!-- Bez `onmousedown` by ťuknutie vzalo poľu fokus a klávesnica telefónu by sa schovala. -->
-            <input type="radio" name={meno} value={k} checked={kam === k} onmousedown={(e) => e.preventDefault()} onclick={() => (zvolene = k)} />
-            <Ikona meno={IKONY[k]} velkost={20} /><span>{ntxt().rychly.ciele[k]}</span>
-          </label>
-        {/each}
-      </fieldset>
-    {/if}
-    <Diktovat {pole} bind:navod />
-  </div>
+  {#if ciele.length > 1}
+    <fieldset>
+      <legend class="len-citacka">{ntxt().rychly.kam}</legend>
+      {#each ciele as k (k)}
+        <label class:vybrane={kam === k}>
+          <!-- Bez `onmousedown` by ťuknutie vzalo poľu fokus a klávesnica telefónu by sa schovala. -->
+          <input type="radio" name={meno} value={k} checked={kam === k} onmousedown={(e) => e.preventDefault()} onclick={() => (zvolene = k)} />
+          <span>{ntxt().rychly.ciele[k]}</span>
+        </label>
+      {/each}
+    </fieldset>
+  {/if}
 
   {#if text.trim()}
     <div class="rozpoznane">
@@ -139,28 +136,27 @@
 
   <div class="dole">
     <button class="tl hlavne" disabled={!text.trim()} onclick={() => void odosli()}>{ciele.length > 1 ? txt().spolocne.ulozit : txt().zapis.doPoznamok}</button>
-    <button class="tl tiche" disabled={!text.trim()} onclick={() => (doplna = true)}><Ikona meno="poznamky" velkost={20} />{ntxt().rychly.doplnit}</button>
   </div>
+  <button class="tl tiche" disabled={!text.trim()} onclick={() => (doplna = true)}><Ikona meno="poznamky" velkost={20} />{ntxt().rychly.doplnit}</button>
 </div>
 
 {#if doplna}<OknoDoplnenia {text} zavri={() => (doplna = false)} doplnene={hotovo} />{/if}
 
 <style>
   .ciele {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--m-3);
     margin-top: var(--m-3);
   }
-  .hore {
-    display: flex;
-    gap: 4px;
-    align-items: flex-start;
-    justify-content: flex-end;
+  .mikrofon {
+    position: absolute;
+    right: 3px;
+    bottom: calc(100% + var(--m-3) + 3px);
   }
   fieldset {
     display: flex;
-    flex: 1;
     flex-wrap: wrap;
     gap: 8px;
     min-width: 0;
@@ -172,10 +168,9 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 6px;
     min-height: var(--dotyk);
     max-width: 100%;
-    padding: 4px 14px 4px 11px;
+    padding: 4px 13px;
     border: 2px solid transparent;
     border-radius: 999px;
     background: var(--stlacene);
@@ -210,6 +205,8 @@
   .rozpoznane > :global(.podobne) {
     max-height: none;
     padding: 0;
+    border-radius: 0;
+    overflow: visible;
   }
   .rozpoznane:empty {
     display: none;
@@ -217,11 +214,17 @@
   .veci {
     overflow-wrap: anywhere;
   }
+  /* S otvorenou klávesnicou sa okno na malom telefóne posúva; uložiť sa musí dať vždy. */
   .dole {
-    display: grid;
-    gap: 4px;
+    position: sticky;
+    /* Až po okraj okna, aby pod tlačidlom nepresvital posúvaný obsah. */
+    bottom: calc(-1 * var(--m-5));
+    margin-bottom: -8px;
+    padding-bottom: 8px;
+    background: var(--papier);
   }
   .hlavne {
+    width: 100%;
     min-height: 52px;
   }
 </style>

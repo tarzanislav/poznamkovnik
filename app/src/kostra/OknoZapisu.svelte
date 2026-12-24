@@ -5,6 +5,7 @@
   import { jadro, otvorenyZosit, skus } from '../lib/app.svelte'
   import { chod } from '../lib/cesta.svelte'
   import { KLUC_ZAPISU as KLUC } from '../lib/prvy-zapis'
+  import { rastie } from '../lib/rastie'
   import { strazRozpisane } from '../lib/rozpisane'
   import { oznamSoSpat } from '../lib/toasty.svelte'
   import { txt } from '../lib/vzhlad.svelte'
@@ -78,7 +79,8 @@
 <Okno nadpis={txt().zapis.nadpis} zavri={odloz}>
   <textarea
     class="pole"
-    rows="4"
+    rows="3"
+    use:rastie={text}
     bind:this={pole}
     bind:value={text}
     placeholder={txt().zapis.pole}
@@ -96,9 +98,15 @@
 <style>
   textarea {
     display: block;
-    min-height: 108px;
+    field-sizing: content;
+    min-height: 96px;
+    max-height: 34dvh;
     line-height: 1.5;
-    resize: vertical;
+    resize: none;
+  }
+  /* Miesto na tlačidlo s mikrofónom v rohu poľa. */
+  textarea:has(+ :global(.ciele .mikrofon button)) {
+    padding-right: 52px;
   }
   .tl {
     min-height: 52px;
