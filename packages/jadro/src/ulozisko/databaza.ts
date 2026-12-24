@@ -56,6 +56,8 @@ export interface RiadokDokumentu {
   verziaProjekcie?: number
   /** Verzia Loro (kódovaný VersionVector), o ktorej viem, že je na serveri. */
   odoslane?: Uint8Array
+  /** Obsah fotky už raz odchádzal. Potvrdenie sa mohlo stratiť, preto `odoslane` samo nedokazuje, že ju server nemá. */
+  vyslane?: true
   /** Má zmeny, ktoré na serveri nie sú. */
   spinavy: boolean
   nahrobok?: StavNahrobku
