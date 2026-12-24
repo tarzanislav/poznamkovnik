@@ -399,7 +399,7 @@ await s.vyhodnot(`(async () => {
   await new Promise((h) => setTimeout(h, 500))
   Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, ${JSON.stringify(`${POZNAMKA}\n${TELO}`)})
   pole.dispatchEvent(new Event('input', { bubbles: true }))
-  ;(await pockaj(() => document.querySelector('dialog[open] .kam .hlavne:not(:disabled)'))).click()
+  ;(await pockaj(() => document.querySelector('dialog[open] .hlavne:not(:disabled)'))).click()
   await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(POZNAMKA)}))
   return true
 })()`).then(() => over(true, 'poznámka je zapísaná'), (e) => over(false, `poznámka sa nezapísala ${e.message}`))
