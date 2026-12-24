@@ -2557,6 +2557,7 @@ def skuska_x(s: Skuska) -> None:
     z.fot(str(s.priecinok / "x-lista.png"))
     z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
     cakaj(lambda: lista() == ["Nastavenia", "Prehľad", "Poznámky", "Rodina"], "nové poradie bez vypnutých", 5)
+    z.s.wait_for_timeout(1000)  # Zmenu vidno hneď, zápis na disk dobieha za ňou (U29).
     z.s.reload()
     z.s.locator("nav").wait_for()
     cakaj(lambda: lista() == ["Nastavenia", "Prehľad", "Poznámky", "Rodina"], "poradie po obnovení", 10)
@@ -2893,6 +2894,7 @@ def skuska_z(s: Skuska) -> None:
     okno.get_by_role("button", name="Hotovo").click()
     nove = ["Nákupy", "Dnes", "Najbližších 7 dní"]
     cakaj(lambda: panely() == nove, "nové poradie bez poznámok", 5)
+    z.s.wait_for_timeout(1000)  # Zmenu vidno hneď, zápis na disk dobieha za ňou (U29).
     z.obnov_stranku()
     cakaj(lambda: panely() == nove, "poradie po obnovení", 10)
     s.ok("poradie a vypnutý panel ostanú po obnovení")
