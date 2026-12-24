@@ -17,9 +17,10 @@ use tauri::ipc::Channel;
 use tauri::menu::{Menu, MenuItem};
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::webview::{NewWindowResponse, PageLoadEvent};
+use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
 use tauri::{
-    AppHandle, Manager, RunEvent, State, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
+    AppHandle, Manager, RunEvent, State, Theme, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+    Wry,
 };
 use windows::core::HSTRING;
 use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
@@ -66,6 +67,8 @@ struct Obal {
     /// Zápis si človek vyžiadal skôr, než sa aplikácia načítala.
     caka_zapis: AtomicBool,
     konci: AtomicBool,
+    /// Vie stránka, že na ňu vidno?
+    vidno: AtomicBool,
     ponuka: [MenuItem<Wry>; 3],
     hodinar: Mutex<Hodinar>,
     zmena: Condvar,
@@ -106,6 +109,7 @@ pub fn run() {
                 kanal: Mutex::default(),
                 caka_zapis: AtomicBool::new(false),
                 konci: AtomicBool::new(false),
+                vidno: AtomicBool::new(true),
                 ponuka: ponuka.clone(),
                 hodinar: Mutex::new(Hodinar {
                     rozvrh: Rozvrh::default(),
@@ -132,7 +136,11 @@ pub fn run() {
                     skry_okno(app);
                 }
                 // Do minimalizovaného okna nikto nevidí; stránka sa to inak nedozvie.
-                WindowEvent::Resized(_) => vidno(app, !okno.is_minimized().unwrap_or(false)),
+                WindowEvent::Resized(_) => {
+                    let ano =
+                        okno.is_visible().unwrap_or(true) && !okno.is_minimized().unwrap_or(false);
+                    vidno(app, ano);
+                }
                 _ => {}
             }
         })
@@ -150,7 +158,7 @@ pub fn run() {
 fn vytvor_okno(app: &AppHandle) -> tauri::Result<()> {
     let nastavenie = app.config().app.windows.iter().find(|o| o.label == OKNO);
     let nastavenie = nastavenie.ok_or(tauri::Error::WindowNotFound)?;
-    WebviewWindowBuilder::from_config(app, nastavenie)?
+    let okno = WebviewWindowBuilder::from_config(app, nastavenie)?
         .on_navigation(|adresa| {
             let nase = adresa.as_str().trim_start_matches("blob:");
             let nase = nase == POVOD || nase.starts_with(&format!("{POVOD}/"));
@@ -170,6 +178,14 @@ fn vytvor_okno(app: &AppHandle) -> tauri::Result<()> {
             }
         })
         .build()?;
+    // Farba prázdneho okna, kým sa stránka nenačíta: pozadie predvoleného vzhľadu vo dne a v noci (tokeny.css, --stol).
+    let noc = matches!(okno.theme(), Ok(Theme::Dark));
+    let farba = if noc {
+        Color(31, 38, 33, 255)
+    } else {
+        Color(241, 244, 241, 255)
+    };
+    let _ = okno.set_background_color(Some(farba));
     if std::env::args().any(|a| a == NA_POZADI) {
         vidno(app, false);
     } else {
@@ -184,6 +200,9 @@ fn okno(app: &AppHandle) -> Option<WebviewWindow> {
 
 /// Povie stránke, či na ňu niekto vidí (`document.visibilityState`). Skrytá nič nekreslí a šetrí batériu.
 fn vidno(app: &AppHandle, ano: bool) {
+    if app.state::<Obal>().vidno.swap(ano, Relaxed) == ano {
+        return;
+    }
     if let Some(o) = okno(app) {
         let pohlad: &tauri::Webview = o.as_ref();
         let _ = if ano { pohlad.show() } else { pohlad.hide() };

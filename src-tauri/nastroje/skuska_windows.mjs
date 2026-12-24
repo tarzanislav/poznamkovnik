@@ -6,7 +6,7 @@
 // Oznámenia Windows ukazuje len prihlásenému, preto sa pri bežnom účte len vypíšu.
 
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const [instalator, novsi, snimky, kto] = process.argv.slice(2)
@@ -18,7 +18,6 @@ const EXE = join(PRIECINOK, 'poznamkovnik.exe')
 const DATA = join(LOCALAPPDATA, 'app.poznamkovnik')
 const KLUC = join(DATA, 'uschova', 'zariadenie.bin')
 const START = join(APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Poznámkovník.lnk')
-const PORT = 9333
 const POZNAMKA = 'Poznámka zo skúšky'
 const TELO = 'telo poznámky ľščťž musí ostať celé'
 mkdirSync(snimky, { recursive: true })
@@ -44,8 +43,8 @@ async function skusaj(praca, pokusov = 60, odstup = 500) {
 const nastane = (co, pokusov, odstup) => skusaj(async () => { if (!(await co())) throw new Error('ešte nie') }, pokusov, odstup).then(() => true, () => false)
 
 // ── Windows ──
-// Skript ide zakódovaný, aby v ňom prešla diakritika.
-const ps = (skript) => execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(`$ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; ${skript}`, 'utf16le').toString('base64')], { encoding: 'utf8', maxBuffer: 16 << 20 }).trim()
+// Skript ide zakódovaný, aby v ňom prešla diakritika. „exit 0“: PowerShell by inak ohlásil chybu aj za posledný príkaz, ktorý len nič nenašiel.
+const ps = (skript) => execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(`$ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; ${skript}; exit 0`, 'utf16le').toString('base64')], { encoding: 'utf8', maxBuffer: 16 << 20 }).trim()
 const USER32 = `Add-Type -Name U -Namespace W -MemberDefinition '
 [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
 [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h, int id, uint m, uint k);
@@ -61,6 +60,14 @@ const stlac = (...klavesy) => ps(`${USER32} $k = ${klavesy.join(',')}; foreach (
 const vPopredi = () => ps(`${USER32} [uint32]$p = 0; [void][W.U]::GetWindowThreadProcessId([W.U]::GetForegroundWindow(), [ref]$p); (Get-Process -Id $p).ProcessName`)
 const oznamenia = () => ps(`[void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
   [Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('app.poznamkovnik') | ForEach-Object { $_.Content.GetXml() }`)
+/** Ťukne na svietiace oznámenie, alebo na tlačidlo v ňom, tak ako čítačka obrazovky. Vráti, či ho našlo. */
+const tukniNaOznamenie = (tlacidlo) => ps(`Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+  $a = [Windows.Automation.AutomationElement]; $strom = [Windows.Automation.TreeScope]::Descendants
+  $okno = $a::RootElement.FindFirst($strom, (New-Object Windows.Automation.PropertyCondition($a::AutomationIdProperty, 'NormalToastView')))
+  $ciel = if ($okno -and '${tlacidlo ?? ''}') { $okno.FindFirst($strom, (New-Object Windows.Automation.PropertyCondition($a::NameProperty, '${tlacidlo ?? ''}'))) } else { $okno }
+  if ($ciel) { $ciel.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); 'ano' } else { 'nie' }`) === 'ano'
+/** Pamäť aplikácie aj s procesmi prehliadača v nej, v MB. */
+const pamat = () => Math.round(Number(ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum`)) / 1e6)
 /** Celá obrazovka, teda aj panel úloh a oznámenia. */
 function snimka(meno) {
   try {
@@ -74,21 +81,26 @@ function snimka(meno) {
 
 // ── aplikácia ──
 function spusti(prepinace = [], navyse = '') {
-  const dieta = spawn(EXE, prepinace, { detached: true, stdio: 'ignore', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT} ${navyse}` } })
+  const dieta = spawn(EXE, prepinace, { detached: true, stdio: 'ignore', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=0 ${navyse}`.trim() } })
   dieta.unref()
   return dieta
 }
+/** Port si vyberie prehliadač sám a zapíše ho do svojho priečinka; pevný by mohol byť na stroji obsadený. */
+const PORT = join(DATA, 'EBWebView', 'DevToolsActivePort')
+const ladenie = () => (existsSync(PORT) ? { port: readFileSync(PORT, 'utf8').split('\n')[0].trim() } : undefined)
 async function ukonci() {
   s?.zavri()
   execFileSync(EXE, ['--ukonci'])
   // Prehliadač vnútri aplikácie končí o chvíľu neskôr; ďalšie pripojenie nesmie trafiť starú stránku.
-  await nastane(() => fetch(`http://127.0.0.1:${PORT}/json`).then(() => false, () => true), 40, 250)
+  const { port } = ladenie() ?? {}
+  if (port) await nastane(() => fetch(`http://127.0.0.1:${port}/json`).then(() => false, () => true), 40, 250)
+  rmSync(PORT, { force: true })
 }
 
 /** Pripojí sa na bežiacu stránku. */
 async function pripoj() {
   const adresa = await skusaj(async () => {
-    const strany = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()
+    const strany = await (await fetch(`http://127.0.0.1:${ladenie()?.port ?? 1}/json`)).json()
     const strana = strany.find((s) => s.url.startsWith('https://tauri.localhost'))
     if (!strana) throw new Error('stránka ešte nie je načítaná')
     return strana.webSocketDebuggerUrl
@@ -97,7 +109,7 @@ async function pripoj() {
     info(ps(`Get-CimInstance Win32_Process -Filter "Name='poznamkovnik.exe' OR Name='msedgewebview2.exe'" | ForEach-Object { "$($_.ProcessId) $($_.Name) $($_.CommandLine)" }
       Get-Process poznamkovnik -ErrorAction SilentlyContinue | ForEach-Object { "okno: $($_.MainWindowTitle), odpovedá: $($_.Responding)" }
       Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2; StartTime = (Get-Date).AddMinutes(-5) } -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }`))
-    info(`dáta: ${existsSync(DATA) ? readdirSync(DATA).join(', ') : 'nie sú'}`)
+    for (const kde of [DATA, join(DATA, 'EBWebView')]) info(`${kde}: ${existsSync(kde) ? readdirSync(kde).join(', ') : 'nie je'}`)
     throw chyba
   })
   const ws = new WebSocket(adresa)
@@ -156,6 +168,8 @@ async function napis(pole, text) {
 process.on('uncaughtException', (chyba) => {
   console.log(`CHYBA       skúška sa zastavila: ${chyba.stack}`)
   snimka('zastavene')
+  // Druhý účet skúša v tej istej relácii Windows; bežiaca aplikácia by mu prekážala.
+  try { ps('Stop-Process -Name poznamkovnik -Force -ErrorAction SilentlyContinue') } catch { /* už nebeží */ }
   process.exit(1)
 })
 const spravca = ps(`([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)`) === 'True'
@@ -250,34 +264,52 @@ await skusaj(() => s.vyhodnot(`document.querySelector('section[aria-label="Na to
 await pockaj(500)
 snimka('5-nastavenia')
 overOznamenie((await s.volaj('plugin:obal|budiky_stav')).ok?.povolenie === 'povolene', 'oznámenia sú povolené')
-await chod('pripomienky')
 const POLE = 'main input:not([type=radio]):not([type=checkbox]), main textarea'
-await skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector(${JSON.stringify(POLE)})`))) throw new Error('pole nie je') })
-// Aspoň 50 sekúnd dopredu, na celú minútu.
-const kedy = new Date(Math.ceil((Date.now() + 50_000) / 60_000) * 60_000)
-await napis(POLE, `dnes ${kedy.getHours()}:${String(kedy.getMinutes()).padStart(2, '0')} zobrať kostým`)
-await pockaj(500)
-await s.vyhodnot(`(document.querySelector(${JSON.stringify(POLE)}).form?.requestSubmit(), true)`)
-over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes('Zobrať kostým')`), 20), `pripomienka na ${kedy.toLocaleTimeString()} je zapísaná`)
-await pockaj(1500)
-zavriOkno()
-await nastane(async () => (await viditelna()) === 'hidden', 20)
-over(!/kostým/.test(oznamenia()), 'pred časom nezaznela')
-await pockaj(kedy - Date.now() - 1500)
-const zaznela = await nastane(() => /Zobrať kostým/.test(oznamenia()), 60, 250)
-const meska = Date.now() - kedy
-overOznamenie(zaznela && meska < 5000, `pri zavretom okne zaznela systémovým oznámením, najviac ${meska} ms po čase`)
+/** Zapíše pripomienku tak ako človek, zavrie okno a počká, kým zaznie. */
+async function pripomienka(co, nadpis) {
+  await chod('pripomienky')
+  await skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector(${JSON.stringify(POLE)})`))) throw new Error('pole nie je') })
+  // Aspoň 50 sekúnd dopredu, na celú minútu.
+  const kedy = new Date(Math.ceil((Date.now() + 50_000) / 60_000) * 60_000)
+  await napis(POLE, `dnes ${kedy.getHours()}:${String(kedy.getMinutes()).padStart(2, '0')} ${co}`)
+  await pockaj(500)
+  await s.vyhodnot(`(document.querySelector(${JSON.stringify(POLE)}).form?.requestSubmit(), true)`)
+  over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes(${JSON.stringify(nadpis)})`), 20), `pripomienka „${nadpis}“ na ${kedy.toLocaleTimeString()} je zapísaná`)
+  await pockaj(1500)
+  zavriOkno()
+  await nastane(async () => (await viditelna()) === 'hidden', 20)
+  over(!oznamenia().includes(nadpis), 'pred časom nezaznela')
+  await pockaj(kedy - Date.now() - 1500)
+  const zaznela = await nastane(() => oznamenia().includes(nadpis), 60, 250)
+  const meska = Date.now() - kedy
+  overOznamenie(zaznela && meska < 5000, `pri zavretom okne zaznela systémovým oznámením, najviac ${meska} ms po čase`)
+}
+await pripomienka('zobrať kostým', 'Zobrať kostým')
 snimka('6-pripomienka')
 info(oznamenia().split('\n').find((r) => /kostým/.test(r)) ?? '')
+info(`pamäť so zavretým oknom ${pamat()} MB`)
 await pockaj(5000)
 overOznamenie((oznamenia().match(/Zobrať kostým/g) ?? []).length === 1, 'zaznela raz')
 over((await s.volaj('plugin:obal|budiky_zaznelo')).ok?.udalosti.length === 0, 'aplikácia o tom vie')
+if (kto === 'prihlaseny') {
+  over(tukniNaOznamenie(), 'na oznámenie sa dá ťuknúť')
+  over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`location.hash.startsWith('#/pripomienky/') && !!document.querySelector('dialog[open]')`)), 20), `ťuknutie otvorilo okno s pripomienkou (${await s.vyhodnot('location.hash')})`)
+  over(vPopredi() === 'poznamkovnik', `okno je vpredu (${vPopredi()})`)
+  snimka('6a-otvorena-pripomienka')
+  await s.vyhodnot(`(document.querySelector('dialog[open]')?.dispatchEvent(new Event('cancel', { cancelable: true })), true)`)
+  await pripomienka('zavolať babke', 'Zavolať babke')
+  over(tukniNaOznamenie('Odložiť o hodinu'), 'oznámenie má tlačidlo „Odložiť o hodinu“')
+  over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes('Odložen')`), 20), 'a pripomienka je odložená')
+  over((await viditelna()) === 'hidden', 'okno sa pri tom neotvorilo')
+}
+spusti()
+await nastane(async () => (await viditelna()) === 'visible', 20)
 
 // ── ukončenie a nové spustenie ──
 const pred = Date.now()
 await ukonci()
 over(beziace() === 0, `na požiadanie sa ukončila za ${Date.now() - pred} ms`)
-over(!/kostým/.test(oznamenia()), 'po ukončení neostalo oznámenie, na ktoré by nemal kto odpovedať')
+over(oznamenia() === '', 'po ukončení neostalo oznámenie, na ktoré by nemal kto odpovedať')
 spusti()
 s = await pripoj()
 over(await maUcet(), 'účet sa po novom spustení otvoril z úschovy')
