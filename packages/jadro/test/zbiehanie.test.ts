@@ -779,8 +779,8 @@ describe('náhodné zbiehanie', () => {
     for (const kolko of [2, 4] as const) {
       const popis = `${kolko} zariadenia, semienko ${i}`
       if (len === undefined || len === 'fotky') {
-        if (plan === undefined || plan === 'riadeny') test(`R89 náhodné zmeny fotiek: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajFotky)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R89 náhodné zmeny fotiek, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajFotky)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R89 náhodné zmeny fotiek: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajFotky)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R89 náhodné zmeny fotiek, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajFotky)), limit)
       }
       if (len === undefined || len === 'napady') {
         if (plan === undefined || plan === 'riadeny') test(`R67 náhodné zmeny nápadov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajNapady)), limit)

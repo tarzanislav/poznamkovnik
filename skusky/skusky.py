@@ -3245,7 +3245,8 @@ def skuska_v(s: Skuska) -> None:
     s.over(len(otec.vsetky_veci()) == len(otec.veci()) == 5, f"opakované odoslanie množstvo nahradilo a ručne pridaný liter ostal: {kolko(otec)}")
     otec.s.evaluate("location.hash = '#/recepty/jedalnicek'")
     otec.tl("Suroviny na celý týždeň do nákupu").click()
-    s.over("Všetko z tohto už na zozname je." in okno.inner_text().replace("\u00a0", " "), "tretíkrát už niet čo pridať")
+    cakaj(lambda: "Všetko z tohto už na zozname je." in okno.inner_text().replace("\u00a0", " "), "okno pri treťom odoslaní", 10)
+    s.ok("tretíkrát už niet čo pridať")
     otec.zavri_okno()
 
     # Kôš a bez internetu.
