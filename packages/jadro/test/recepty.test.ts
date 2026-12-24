@@ -2,6 +2,7 @@
 //
 // Recepty a jedálniček medzi zariadeniami: S21, S33, R54 až R56 (docs/testy-jadra.md).
 
+import type { LoroMap } from 'loro-crdt'
 import { describe, expect, test } from 'vitest'
 import type { PriestorJadra } from '../src/moduly/priestor'
 import type { JedloVPlane, NoveJedlo, NovyRecept, Recept } from '../src/rozhranie'
@@ -201,19 +202,22 @@ describe('jedálniček', () => {
     expect(await pockaj(c.jadro.zaloha.importuj(zip))).toMatchObject({ pridane: 0, chyby: [] })
   })
 
-  test('nákup: koľko prišlo z receptov, ostane pri veci, kým sa nezmení jednotka', async () => {
+  test('nákup: koľko prišlo z receptov, má vlastnú jednotku, preto platí aj po zmene jednotky veci v 0.1.2', async () => {
     const { a, b } = await dveZariadenia()
     const z = sukromny(a).zoznamy
     const l = z.predvoleny.hodnota()
-    await pockaj(z.pridajPolozky(l, [{ nazov: 'Múka', mnozstvo: '500', jednotka: 'g', z_receptov: { r1: '200', r2: '300' } }]))
+    const zReceptov = { jednotka: 'g', kolko: { r1: '200', r2: '300' } } as const
+    await pockaj(z.pridajPolozky(l, [{ nazov: 'Múka', mnozstvo: '500', jednotka: 'g', z_receptov: zReceptov }]))
     await zosynchronizovane(a, b)
     const teraz = async () => (await pockaj(sukromny(b).zoznamy.polozky(l).pripravene()))[0]!
-    expect(await teraz()).toMatchObject({ z_receptov: { r1: '200', r2: '300' } })
-    await pockaj(z.upravPolozku(l, (await teraz()).id, { mnozstvo: '700' }))
-    await zosynchronizovane(a, b)
-    expect(await teraz()).toMatchObject({ mnozstvo: '700', z_receptov: { r1: '200', r2: '300' } })
+    expect(await teraz()).toMatchObject({ z_receptov: zReceptov })
     await pockaj(z.upravPolozku(l, (await teraz()).id, { mnozstvo: '1', jednotka: 'kg' }))
     await zosynchronizovane(a, b)
-    expect(await teraz()).not.toHaveProperty('z_receptov')
+    expect(await teraz()).toMatchObject({ mnozstvo: '1', jednotka: 'kg', z_receptov: zReceptov })
+    // Verzia 0.1.2 prepíše len názov, poznámku, oddelenie a množstvo s jednotkou; čo nepozná, nechá.
+    const { spravca } = b.jadro
+    await pockaj(spravca.pouzi(sukromny(b).zoznamy.hlavicky.kamZoznamu(l), (d) => spravca.zmen(d, 'polozka', (doc) => (doc.getMovableList('polozky').get(0) as LoroMap).set('mnozstvo', { pocet: '2000', jednotka: 'g' }))))
+    await zosynchronizovane(a, b)
+    expect((await pockaj(z.polozky(l).pripravene()))[0]).toMatchObject({ mnozstvo: '2000', jednotka: 'g', z_receptov: zReceptov })
   })
 })

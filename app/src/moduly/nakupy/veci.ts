@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Zoznamy a veci na nich tak, ako ich ukazujú Nákupy aj Prehľad. Bez slovníka vecí, aby na jeho čítanie nečakal Prehľad.
 
-import type { Jednotka, Polozka, Priestor, Zoznam } from '@poznamkovnik/jadro'
+import { type Jednotka, type Polozka, type Priestor, spojMnozstva, spojPoznamky, type Zoznam } from '@poznamkovnik/jadro'
 import { normalizuj } from '../../lib/text'
 import type { Texty } from '../../texty/sk'
 
@@ -47,24 +47,31 @@ export function textMnozstva(p: Pick<Polozka, 'mnozstvo' | 'jednotka'>, t: Texty
 // ─────────── dvojníci zo súbežného pridania ───────────
 
 /**
- * Keď dvaja ľudia bez internetu pridajú tú istú vec, po spojení sú na zozname dva úplne rovnaké záznamy.
- * Človek má vidieť jeden riadok, ktorý platí za oba. Samy sa nemažú, aby sa nikdy nestratilo, čo niekto
- * napísal; vec s iným množstvom alebo poznámkou ostáva zvlášť.
+ * Keď dvaja ľudia bez internetu pridajú tú istú vec, po spojení je na zozname dvakrát. Človek má vidieť jeden riadok, ktorý
+ * platí za oba. Samy sa nemažú, aby sa nikdy nestratilo, čo niekto napísal.
+ *  - Úplne rovnaké záznamy sú jedna vec.
+ *  - Veci, ktoré poslali recepty (v rovnakej miere), sa spočítajú; ten istý recept poslaný z dvoch telefónov sa ráta raz.
+ *  - Inak vec s iným množstvom alebo poznámkou ostáva zvlášť.
  */
 export function spojDvojnikov(polozky: readonly Polozka[]): { readonly polozky: readonly Polozka[]; readonly dvojnici: ReadonlyMap<string, readonly string[]> } {
   const skupiny = new Map<string, Polozka[]>()
   for (const p of polozky) {
-    const kluc = JSON.stringify([normalizuj(p.nazov), p.odskrtnute, p.mnozstvo ?? '', p.jednotka ?? '', p.poznamka ?? ''])
+    const kluc = JSON.stringify([normalizuj(p.nazov), p.odskrtnute, ...(p.mnozstvo && p.z_receptov ? ['recepty', p.z_receptov.jednotka] : [p.mnozstvo ?? '', p.jednotka ?? '', p.poznamka ?? ''])])
     skupiny.set(kluc, [...(skupiny.get(kluc) ?? []), p])
   }
   const dvojnici = new Map<string, readonly string[]>()
-  const skryte = new Set<string>()
+  const zastupca = new Map<string, Polozka | undefined>()
   for (const skupina of skupiny.values()) {
     if (skupina.length < 2) continue
     // Na každom zariadení ostane viditeľný ten istý, najstarší záznam.
-    const [prvy, ...ostatne] = [...skupina].sort((a, b) => (a.id < b.id ? -1 : 1)).map((p) => p.id)
-    dvojnici.set(prvy!, ostatne)
-    ostatne.forEach((id) => skryte.add(id))
+    const [prvy, ...ostatne] = [...skupina].sort((a, b) => (a.id < b.id ? -1 : 1)) as [Polozka, ...Polozka[]]
+    dvojnici.set(prvy.id, ostatne.map((p) => p.id))
+    for (const p of ostatne) zastupca.set(p.id, undefined)
+    if (prvy.z_receptov) zastupca.set(prvy.id, { ...prvy, ...spojMnozstva(skupina), ...spojPoznamku(skupina) })
   }
-  return { polozky: skryte.size === 0 ? polozky : polozky.filter((p) => !skryte.has(p.id)), dvojnici }
+  return { polozky: zastupca.size === 0 ? polozky : polozky.flatMap((p) => (zastupca.has(p.id) ? (zastupca.get(p.id) ?? []) : p)), dvojnici }
+}
+const spojPoznamku = (veci: readonly Polozka[]): Pick<Polozka, 'poznamka'> => {
+  const poznamka = spojPoznamky(veci.map((p) => p.poznamka))
+  return poznamka === undefined ? {} : { poznamka }
 }

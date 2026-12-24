@@ -259,7 +259,7 @@ export const cs: Texty = {
     otvaraSa: 'Otevírá se…',
     neotvorilaSa: 'Poznámka se neotevřela. Zkus to znovu.',
     textChyba: 'Text této poznámky se v zařízení nenašel. Až bude internet, stáhne se znovu sám.',
-    textNikde: 'Text této poznámky se nenašel v zařízení ani na serveru. Podívej se, jestli ho nemáš na jiném svém zařízení nebo ve staženém souboru se zálohou.',
+    textNikde: 'Text této poznámky se nenašel v zařízení ani na serveru. Podívej se, jestli ho nemáš na jiném svém zařízení nebo ve staženém souboru se zálohou. Když ho už nikde nemáš, můžeš poznámku smazat.',
     niet: 'Tato poznámka tu už není. Možná je v koši.',
     fotka: 'Přidat fotku',
     fotkaNadpis: 'Fotka',

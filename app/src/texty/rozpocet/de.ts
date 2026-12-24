@@ -121,7 +121,7 @@ export const de: TextyRozpoctu = {
     zaciatokPopis: 'Zum Beispiel am Zahltag. Limits und Summen zählen ab da.',
     presunut: 'Alles zu den Erwachsenen verschieben',
     presunutOtazka: 'Das ganze Budget verschieben?',
-    presunutText: 'Alle Erwachsenen in der Familie sehen dann Einträge, Zahlungen und eigene Kategorien. Auf einmal lässt sich das nicht zurücknehmen.',
+    presunutText: 'Alle Erwachsenen in der Familie sehen dann Einträge, Zahlungen und eigene Kategorien. Auf einmal lässt sich das nicht zurücknehmen. Hast du mehrere Geräte, verbinde sie zuerst mit dem Internet: Was sie noch nicht gesendet haben, wird nicht verschoben.',
     presunutAno: 'Verschieben',
   },
 

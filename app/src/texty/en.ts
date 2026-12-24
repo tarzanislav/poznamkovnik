@@ -261,7 +261,7 @@ export const en: Texty = {
     otvaraSa: 'Opening…',
     neotvorilaSa: 'The note didn’t open. Try again.',
     textChyba: 'The text of this note wasn’t found on this device. Once you’re online, it will download again by itself.',
-    textNikde: 'The text of this note wasn’t found on this device or on the server. Check whether you have it on another of your devices or in a backup file you downloaded.',
+    textNikde: 'The text of this note wasn’t found on this device or on the server. Check whether you have it on another of your devices or in a backup file you downloaded. If it’s nowhere, you can delete the note.',
     niet: 'This note isn’t here any more. It may be in the trash.',
     fotka: 'Add a photo',
     fotkaNadpis: 'Photo',

@@ -34,7 +34,7 @@ Polia sú v 0001 §5 (M14).
 - **V priestore je jeden rozpočet a nič sa nezakladá.** Id je odvodené, takže dvaja, čo začnú naraz bez internetu, píšu do toho istého. Súkromný je v mojom priestore, spoločný v rodine v okruhu `dospeli`.
 - **Súčty sa neukladajú.** Sumy sú celé centy alebo haliere, nič sa nezaokrúhľuje.
 - **Vstavané kategórie** (13 výdavkov, 3 príjmy) nemajú názov v dátach; povie sa v jazyku toho, kto sa pozerá. Po zmazaní kategórie sú jej zápisy v Ostatných a po jej obnovení zasa v nej.
-- **Pravidelná platba** pripomienku nevyrába, plán upozornení si ju odvodí. „Zaplatené“ zapíše výdavok **ku dňu splatnosti** a platbu posunie. Dvaja naraz vyrobia jeden výdavok. 31. je v kratšom mesiaci posledný deň.
+- **Pravidelná platba** pripomienku nevyrába, plán upozornení si ju odvodí. „Zaplatené“ zapíše výdavok **ku dňu splatnosti** a platbu posunie. Dvaja naraz vyrobia jeden výdavok, aj keď jeden z nich splatnosť v tom mesiaci medzitým posunul; „Vrátiť“ zruší len moje „Zaplatené“, nie to druhé. 31. je v kratšom mesiaci posledný deň.
 - **Export, dovoz, kôš 30 dní a spojenie účtov** platia aj pre rozpočet.
 
 ## Kto čo vidí
@@ -61,13 +61,28 @@ UTF-8 s BOM, bodkočiarka, dátum `RRRR-MM-DD`, výdavok so znamienkom mínus, a
 1. **„Ostáva“ je vidno, len keď v mesiaci niečo prišlo.** Kto príjmy nezapisuje, videl by stále len záporné číslo.
 2. Mena sa predvolí podľa jazyka: česky koruny, inak eurá. Po zmene meny sa sumy neprepočítajú.
 3. Suma v inej mene („500 Kč“ v rozpočte v eurách) sa uloží so svojou menou a do súčtov sa neráta; obrazovka to povie. To isté po spojení dvoch účtov; limity sa vtedy neprenášajú.
-4. Presunúť medzi dospelých sa dá jeden zápis aj celý rozpočet, späť len po jednom. Celý sa pýta, lebo sa naraz vrátiť nedá.
+4. Presunúť medzi dospelých sa dá jeden zápis aj celý rozpočet, späť len po jednom. Celý sa pýta, lebo sa naraz vrátiť nedá, a otázka povie, že ostatné moje zariadenia majú byť najprv na internete.
 5. V spoločnom rozpočte sa ako platiaci zapíše ten, kto píše; v okne sa to dá zmeniť.
 6. Platba, ktorú nikto neoznačil ako zaplatenú, sa ozve aj ďalší mesiac.
 7. Odchod z rodiny si spoločný rozpočet nenesie. Dovoz zálohy ide do súkromného.
 8. Modul je pod „Viac“, lišta sa nikomu nepohne. Dá sa vypnúť; s ním zmizne panel aj upozornenia, údaje ostanú.
 9. Z pôvodného M14 nie je koláčový graf (kategórie s pruhom hovoria to isté čitateľnejšie), porovnanie s minulým rokom, prenos zostatku limitu ani platba, ktorá sa zapíše sama.
 10. Strop ostatných obrazoviek v `velkost.ts` je 630 kB; rozpočet pridal asi 45 kB, prevažne texty a slovník v piatich jazykoch.
+
+## Čo platí, keď sa dvaja stretnú, a známe obmedzenia
+
+Z nezávislej kontroly 24. 12. 2026 (R90 až R92, časť q2). Opravené:
+
+- **Rýchly zápis povie, čí rozpočet to je** (kto má len svoj, nevidí nič navyše). Štítok „Len ja“ alebo „Dospelí“ sa ťuknutím prepne, len pre tento zápis. Začína sa v rozpočte, ktorý bol otvorený naposledy. **Čo vyzerá ako darček, začína sa v „Len ja“:** slovo darček, nápad na darček, ktorý som ešte nedal, alebo človek, ktorý má do 31 dní svoj deň. Oznam povie, kam zápis išiel, a „Otvoriť“ otvorí práve ten rozpočet.
+- Dva nájmy v jednom mesiaci, zaplatené bez výdavku a zamenená mena: pravidlá sú v 0001 §5 (M14).
+- Z výdavku v inej mene vznikne pravidelná platba v tej istej mene.
+
+Vedome neopravené:
+
+1. **Presun celého rozpočtu, kým moje druhé zariadenie píše bez internetu.** Čo na ňom medzitým vzniklo, ostane v súkromnom rozpočte, a oprava staršieho zápisu sa neprenesie. Dodatočné presúvanie by samo, bez ťuknutia, menilo rozpočet, ktorý vidia aj iní, a mohlo by prepísať opravu, ktorú v ňom medzitým urobil druhý dospelý. Človeku to povie otázka pred presunom.
+2. Splatnosť, ktorú druhý bez internetu posunie **do iného mesiaca**, sú dve platby. Či je to ten istý nájom, sa z údajov zistiť nedá; radšej zápis navyše, ktorý vidno, než chýbajúci.
+3. Kto „Zaplatené“ vráti až potom, čo druhý zaplatil ďalší mesiac, má výdavok v koši, ale platba sa nevráti: pamätá si len jeden deň.
+4. Limity kategórií sa rátajú v mene rozpočtu, aj keď ich niekto nastavil v rozpočte, ktorý začal v inej.
 
 ## Neoverené
 

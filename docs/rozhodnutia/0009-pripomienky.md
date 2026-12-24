@@ -177,6 +177,7 @@ Spresnenia, ktoré v časti A neboli. Kód je v `packages/jadro/src/pripomienky`
 | čo zmeškané nie je | upozornenie spred založenia veci a predstih, ktorý prešiel skôr, než som dátum, opakovanie alebo predstih sám zmenil alebo než vec posunulo „Hotovo“. Oprava názvu ani zmena od iného člena moje upozornenie nezahodí: neviem o nej (K6). |
 | vec pridelená neskoro | z upozornení vopred, ktoré prešli skôr, než mi ju niekto pridelil, príde posledné hneď po pridelení; pri opakovanej len za najbližší výskyt, Strážca sa po troch dňoch ozve znova |
 | dve „Hotovo“ v iný deň | platí neskorší výskyt (0001 M7, `posunute_na`), pri pripomienke aj pri termíne (K5) |
+| dátum z verzie 0.1.x po „Hotovo“ v novšej | platí ten zo staršej verzie, aj keď je skorší. Keď v rodine so zmiešanými verziami dvaja ťuknú „Hotovo“ v iný deň naraz a navrch má staršia, vec sa ozve ešte raz: radšej navyše než neskoro. |
 | „každý rok“ pri 29. 2. | ukladá sa ako posledný deň februára, v nepriestupnom roku je teda 28. 2. Jadro samo ostáva pri RFC 5545, kde by to bolo raz za štyri roky (K10). |
 | vypnutý modul | plán je prázdny |
 | .ics | jednorazová vec ako okamih v UTC, opakovaná s pásmom opísaným v súbore; termín Strážcu ako celodenná udalosť, opakovanie „po N mesiacoch“ v ňom nie je, lebo závisí od vybavenia |

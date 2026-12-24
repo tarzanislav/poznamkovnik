@@ -10,13 +10,13 @@ import { vzhlad } from '../../lib/vzhlad.svelte'
 export const KLUC_ROZPOCTU = 'm14.rozpocet'
 export type KtoryRozpocet = 'moj' | 'spolocny'
 
-/** Môj rozpočet, spoločný (len dospelým) a ten, ktorý je zvolený. */
-export function sledujRozpocet() {
+/** Môj rozpočet, spoločný (len dospelým) a ten, ktorý je zvolený. `prave` má prednosť pred naposledy otvoreným a nepamätá sa. */
+export function sledujRozpocet(prave: () => KtoryRozpocet | undefined = () => undefined) {
   const zvoleny = sleduj(() => jadro().nastavenia.zariadenie<KtoryRozpocet>(KLUC_ROZPOCTU, 'moj'))
   const rodina = sleduj(() => jadro().rodina.priestor)
   const moj = sleduj(() => jadro().sukromny?.rozpocty.vsetky)
   const spolocny = sleduj(() => rodina.hodnota?.rozpocty.vsetky)
-  const jeSpolocny = $derived(zvoleny.hodnota === 'spolocny' && spolocny.hodnota?.[0] !== undefined)
+  const jeSpolocny = $derived((prave() ?? zvoleny.hodnota) === 'spolocny' && spolocny.hodnota?.[0] !== undefined)
   const hlavicka = $derived<Rozpocet | undefined>(jeSpolocny ? spolocny.hodnota?.[0] : moj.hodnota?.[0])
   const id = $derived(hlavicka?.id)
   const rozpocty = $derived<Rozpocty | undefined>((jeSpolocny ? rodina.hodnota : jadro().sukromny)?.rozpocty)

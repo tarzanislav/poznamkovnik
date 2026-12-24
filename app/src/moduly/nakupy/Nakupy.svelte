@@ -85,8 +85,9 @@
     const kupit = rozdelene.kupit.map((s) => ({ ...s, polozky: vezmi(s.polozky) })).filter((s) => s.polozky.length > 0)
     return { kupit, kupitCele: ostava >= 0, kupene: vezmi(rozdelene.kupene), kupeneCele: ostava >= 0 }
   })
-  const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
-  const ostava = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky.filter((p) => !p.odskrtnute).length)
+  const skutocne = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky)
+  const skutocna = $derived(new Map([...(polozky.hodnota ?? []), ...skutocne].map((p) => [p.id, p])))
+  const ostava = $derived(skutocne.filter((p) => !p.odskrtnute).length)
   /** Len čo je odškrtnuté mnou: v dvoch častiach obchodu by som inak „vrátil“ vec, ktorú práve vzal niekto iný. */
   const naposledy = $derived.by(() => {
     const ja = priestor && jadro().ja(priestor.info.hodnota().id)

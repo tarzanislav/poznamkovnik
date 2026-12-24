@@ -990,7 +990,9 @@ def skuska_f3(s: Skuska) -> None:
     a.s.get_by_text("Text tejto poznámky sa nenašiel v zariadení ani na serveri.").wait_for(timeout=60_000)
     a.fot(str(s.priecinok / "f3-nikde.png"))
     s.ok("čo na serveri nikdy nebolo, o tom to povie")
-    a.s.get_by_role("button", name="Späť").first.click()
+    a.menu("Zmazať")
+    cakaj(lambda: a.poznamky() == ["Na serveri"], "poznámka bez textu preč zo zoznamu", 20)
+    s.ok("poznámka, ktorej text nie je nikde, sa dá dať do koša")
     b = s.nove("pocitac", telefon=False).otvor()
     pripoj_zariadenie(a, b)
     b.ma_poznamku("Na serveri")
@@ -3237,8 +3239,9 @@ def skuska_v(s: Skuska) -> None:
     otec.tl("Suroviny na celý týždeň do nákupu").click()
     okno.get_by_role("button", name=re.compile("^Pridať na zoznam")).click()
     otec.chod("nakupy")
-    cakaj(lambda: "Soľ" in kolko(otec), f"nákup po druhom odoslaní: {kolko(otec)}", 15)
-    s.over(len(otec.vsetky_veci()) == len(otec.veci()) == 5 and kolko(otec)["Hladká múka"] == "250 g" and kolko(otec)["Mlieko"] == "1,5 l", f"opakované odoslanie množstvo nahradilo a ručne pridaný liter ostal: {kolko(otec)}")
+    # Nové veci pribudnú skôr, než sa zmenia tie, čo na zozname už sú; počká sa na všetko.
+    cakaj(lambda: "Soľ" in kolko(otec) and kolko(otec)["Hladká múka"] == "250 g" and kolko(otec)["Mlieko"] == "1,5 l", "nákup po druhom odoslaní", 15)
+    s.over(len(otec.vsetky_veci()) == len(otec.veci()) == 5, f"opakované odoslanie množstvo nahradilo a ručne pridaný liter ostal: {kolko(otec)}")
     otec.s.evaluate("location.hash = '#/recepty/jedalnicek'")
     otec.tl("Suroviny na celý týždeň do nákupu").click()
     s.over("Všetko z tohto už na zozname je." in okno.inner_text().replace("\u00a0", " "), "tretíkrát už niet čo pridať")
@@ -3254,6 +3257,37 @@ def skuska_v(s: Skuska) -> None:
     otec.s.evaluate("location.hash = '#/recepty'")
     cakaj(lambda: "Lečo" in karty(otec), "obnovený recept", 10)
     s.ok("zmazaný recept sa dá vrátiť z koša")
+
+    # Suroviny toho istého receptu pošlú obaja, kým o sebe nevedia.
+    mama.recept("Chlebík", "500 g ražnej múky\n2 cesnaky", "Upeč.")
+    otec.s.locator(".karta").filter(has_text="Chlebík").wait_for(timeout=60_000)
+    for z in (mama, otec):
+        z.bez_siete()
+        z.chod("recepty")
+        z.s.locator(".karta").filter(has_text="Chlebík").click()
+        z.tl("Suroviny do nákupu").click()
+        z.s.get_by_role("dialog").get_by_role("button", name="Pridať na zoznam: 2").click()
+        z.s.get_by_role("dialog").wait_for(state="detached")
+        z.chod("nakupy")
+        cakaj(lambda: kolko(z).get("Ražná múka") == "500 g", "ražná múka", 10)  # noqa: B023
+    for z in (mama, otec):
+        z.so_sietou()
+    for z in (mama, otec):
+        z.vsetko_odoslane()
+    z.s.wait_for_timeout(2_000)
+    for z in (mama, otec):
+        zoznam = z.vsetky_veci()
+        s.over(kolko(z)["Ražná múka"] == "500 g" and len(zoznam) == len(dict(zoznam)), f"{z.meno}: suroviny poslané z dvoch telefónov naraz sú na zozname raz: {kolko(z)}")
+    otec.tl("Upraviť: Ražná múka").click()
+    s.over(okno.get_by_label("Množstvo").input_value() == "500", "okno veci má spoločné množstvo")
+    okno.get_by_label("Poznámka").fill("celozrnná")
+    okno.get_by_role("button", name="Uložiť").click()
+    mama.s.get_by_text("celozrnná").wait_for(timeout=60_000)
+    otec.odskrtni("Ražná múka")
+    cakaj(lambda: mama.veci().get("Ražná múka") is True and len(mama.vsetky_veci()) == len(mama.veci()), "kúpená múka u mamy", 60)
+    s.ok("úprava aj odškrtnutie platia pre celý riadok na oboch telefónoch")
+    otec.chod("recepty")
+    mama.s.evaluate("location.hash = '#/recepty/jedalnicek'")
     mama.bez_siete()
     mama.obnov_stranku()
     mama.s.get_by_role("heading", name="Jedálniček", level=1).wait_for()
@@ -3496,6 +3530,98 @@ def skuska_v3(s: Skuska) -> None:
                 z.s.set_viewport_size({"width": sirka, "height": 844})
                 z.s.wait_for_timeout(120)
                 zle.extend(f"{j} {cesta}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+    s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+    s.bez_chyb()
+
+
+# Hlas telefónu cez obal: anglický v ňom je, slovenský nie, kým ho človek nepridá v nastaveniach.
+HLAS_OBALU = """{
+  const invoke = window.__TAURI_INTERNALS__.invoke
+  const spatne = window.__TAURI_INTERNALS__.transformCallback
+  let ohlas
+  window.hlas = { volania: [], jazyky: ['en'], docital: () => ohlas({ index: window.hlas.poradie++, message: { cislo: window.hlas.cislo } }), poradie: 0 }
+  const funkcie = new Map()
+  window.__TAURI_INTERNALS__.transformCallback = (f) => { const id = spatne(f); funkcie.set(id, f); return id }
+  window.__TAURI_INTERNALS__.invoke = async (co, udaje) => {
+    const prikaz = co.split('|')[1]
+    if (prikaz === 'register_listener' && udaje.event === 'docitane') return void (ohlas = funkcie.get(udaje.handler.id))
+    if (!prikaz.startsWith('hlas_')) return invoke(co, udaje)
+    window.hlas.volania.push(prikaz === 'hlas_citaj' ? `${udaje.jazyk}: ${udaje.text}` : prikaz)
+    if (prikaz === 'hlas_nastavenia') window.hlas.jazyky.push('sk')
+    if (prikaz !== 'hlas_citaj') return {}
+    if (!window.hlas.jazyky.includes(udaje.jazyk)) throw { code: 'bez_hlasu', message: 'bez_hlasu' }
+    window.hlas.cislo = udaje.cislo
+    return { hlas: 'v telefóne' }
+  }
+}"""
+
+
+def skuska_v4(s: Skuska) -> None:
+    """Čítanie nahlas hlasom telefónu v aplikácii pre Android a návod, ako dostať recept z fotky."""
+    # ── v aplikácii pre Android číta hlas telefónu ──
+    t = s.nove("telefon").otvor("/licencie.txt")
+    t.ctx.add_init_script(OBAL_ANDROID)
+    t.ctx.add_init_script(HLAS_OBALU)
+    t.s.goto(WEB)
+    t.tl("Začať písať").click()
+    t.s.get_by_role("navigation").wait_for()
+    t.s.evaluate("location.hash = '#/recepty/zb-bryndzove-halusky/varit'")
+    volania = lambda: [v[:22] for v in t.s.evaluate("window.hlas.volania")]  # noqa: E731
+    t.tl("Prečítať nahlas").click()
+    oznam = t.s.locator(".toast").filter(has_text="nie je hlas")
+    oznam.wait_for()
+    s.over(volania()[0].startswith("sk: Slaninu") and t.tl("Prečítať nahlas").is_visible(), "bez slovenského hlasu to aplikácia povie a nič sa netvári, že číta")
+    t.fot(str(s.priecinok / "v4-bez-hlasu.png"))
+    oznam.get_by_role("button", name="Nastavenia hlasu").click()
+    cakaj(lambda: volania()[-1] == "hlas_nastavenia", "tlačidlo vedie do nastavení hlasu", 5)
+    t.tl("Prečítať nahlas").click()
+    t.tl("Prestať čítať").wait_for()
+    t.s.evaluate("window.hlas.docital()")
+    t.tl("Prečítať nahlas").wait_for()
+    s.ok("po návrate z nastavení sa krok prečíta a tlačidlo sa vráti, keď telefón dočíta")
+    t.tl("Prečítať nahlas").click()
+    t.tl("Prestať čítať").click()
+    cakaj(lambda: volania()[-1] == "hlas_zastav", "zastavenie", 5)
+    t.s.get_by_role("switch", name="Čítať každý krok").click()
+    cakaj(lambda: volania()[-1].startswith("sk: Slaninu"), "číta sa každý krok", 5)
+    t.tl("Skončiť varenie").click()
+    cakaj(lambda: volania()[-1] == "hlas_zastav", "odchod z varenia čítanie zastaví", 5)
+    s.ok("druhé ťuknutie aj odchod z varenia čítanie zastavia")
+
+    # ── recept z fotky: návod na skopírovanie textu ──
+    z = ucet(s, "babka")
+    okno = z.s.get_by_role("dialog")
+    z.s.evaluate("location.hash = '#/recepty/novy'")
+    z.tl("Recept z fotky").click()
+    cakaj(lambda: "Google Fotky" in z.text(), "návod", 5)
+    s.over("Fotku pri tom spracuje Google" in z.text() and "Win + Shift" not in z.text(), "v telefóne s Androidom je len návod preň a hovorí, že fotku spracuje Google")
+    z.fot(str(s.priecinok / "v4-navod.png"))
+    okno.get_by_role("button", name="Vložiť celý recept").click()
+    pole = z.s.get_by_label("Text receptu")
+    pole.fill("Zemiaková polievka\n4 porcie\nSuroviny:\n500 g zemiakov\n2 lyž. oleja\nPostup:\nZemiaky uvaríme.\nPridáme olej.")
+    okno.get_by_role("button", name="Rozdeliť", exact=True).click()
+    okno.wait_for(state="detached")
+    s.over(z.s.get_by_label("Názov").input_value() == "Zemiaková polievka" and "500 g zemiakov" in z.s.get_by_label("Suroviny").input_value(), "z návodu vedie jedno tlačidlo k vloženiu a skopírovaný text sa rozdelí")
+    z.tl("Hotovo").click()
+    z.s.get_by_role("heading", name="Zemiaková polievka", level=1).wait_for()
+    cakaj(lambda: "2 lyžice" in z.text(), "skratka lyž. je lyžica", 5)
+
+    # Dvojnásobné písmo vo všetkých jazykoch.
+    z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+    zle: list[str] = []
+    for j, meno in JAZYKY.items():
+        z.s.evaluate("location.hash = '#/nastavenia'")
+        z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
+        cakaj(lambda: z.s.evaluate("document.documentElement.lang") == j, f"jazyk {j}")
+        z.s.evaluate("location.hash = '#/recepty/novy'")
+        z.s.locator(".vlozit button").nth(1).click()
+        z.s.locator("dialog h2").wait_for()
+        for sirka in (390, 320):
+            z.s.set_viewport_size({"width": sirka, "height": 844})
+            z.s.wait_for_timeout(400)
+            zle.extend(f"{j}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+        z.s.keyboard.press("Escape")
+        z.s.locator("dialog[open]").wait_for(state="detached")
     s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
     s.bez_chyb()
 
@@ -4028,13 +4154,56 @@ def skuska_q2(s: Skuska) -> None:
     time.sleep(3)
     s.over("polička" not in dieta.text().lower() and "Dospelí" not in dieta.text(), "ani cez adresu sa k nemu nedostane")
 
+    # Rýchly zápis z inej obrazovky: na štítku aj v ozname je, čí rozpočet to je. Naposledy otvorený bol spoločný.
+    ktory = mama.s.get_by_role("dialog").get_by_role("button", name=re.compile("^Čí rozpočet"))
+    oznam = lambda: cisty(mama.s.locator(".toast").last.inner_text())  # noqa: E731
+
+    def rychlo(text: str) -> None:
+        mama.chod("poznamky")
+        mama.tl("Zapísať").first.click()
+        mama.s.get_by_label("Čo si chceš zapísať?").fill(text)
+        mama.s.get_by_role("dialog").get_by_role("button", name=re.compile("^Zmeniť: .*€")).wait_for()
+
+    rychlo("darček pre otca 80 €")
+    mama.fot(str(s.priecinok / "q2-darcek.png"))
+    mama.uloz_zapis(None)
+    cakaj(lambda: "Zapísané" in oznam(), "oznam o zápise", 10)
+    darcek = oznam()
+    mama.vsetko_odoslane()
+    time.sleep(3)
+    s.over("darček" not in otec.text().lower() and suma(otec) == spolu, "darček z rýchleho zápisu obdarovaný v spoločnom rozpočte nenájde")
+    s.over("(Len ja)" in darcek, "oznam povie, že darček vidím len ja")
+    mama.s.locator(".toast").last.get_by_role("button", name="Otvoriť").click()
+    mama.s.get_by_text("Vidíš to len ty.").wait_for()
+    cakaj(lambda: "Darček pre otca" in cisty(mama.text()), "otvorený ten rozpočet, do ktorého zápis išiel", 10)
+    spolocny(mama)
+    rychlo("obed 12,50 €")
+    s.over(ktory.inner_text().strip() == "Dospelí", "bežný výdavok sa začína v rozpočte, ktorý bol otvorený naposledy, a štítok to hovorí")
+    ktory.click()
+    cakaj(lambda: ktory.inner_text().strip() == "Len ja", "prepnutý rozpočet", 5)
+    s.over(mama.s.evaluate("document.activeElement.tagName") == "TEXTAREA", "prepnutie nechá kurzor v poli, klávesnica sa neschová")
+    ktory.focus()
+    mama.s.keyboard.press("Enter")
+    cakaj(lambda: ktory.inner_text().strip() == "Dospelí", "prepnutie klávesnicou", 5)
+    s.over(mama.s.evaluate("document.activeElement.innerText").strip() == "Dospelí", "štítok sa dá prepnúť aj klávesnicou a fokus na ňom ostane")
+    mama.uloz_zapis(None)
+    cakaj(lambda: "(Dospelí)" in oznam(), "oznam povie, že to vidia dospelí", 10)
+    spolu = "143,15 €"
+    cakaj(lambda: suma(otec) == spolu, "zápis u druhého dospelého", 60)
+    s.ok("výdavok z rýchleho zápisu ide tam, čo je na štítku")
+    mama.chod("rozpocet")
+    mama.s.get_by_role("radio", name="Len ja").check(force=True)
+    mama.s.locator("[data-zapis]").filter(has_text="Darček pre otca").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Zmazať").click()
+    mama.s.get_by_role("dialog").wait_for(state="detached")
+
     # Presun jedného zápisu zo súkromného medzi dospelých.
     mama.s.get_by_role("radio", name="Len ja").check(force=True)
     mama.s.locator("[data-zapis]").filter(has_text="Prekvapenie").click()
     mama.s.get_by_role("dialog").get_by_role("button", name="Presunúť medzi dospelých").click()
     mama.s.get_by_role("heading", name="Na čo išli peniaze dnes?").wait_for()
     cakaj(lambda: "Prekvapenie" in otec.text(), "presunutý zápis u druhého", 60)
-    s.over(suma(otec) == "208,35 €", "presunutý zápis je v spoločnom rozpočte práve raz")
+    s.over(suma(otec) == "220,85 €", "presunutý zápis je v spoločnom rozpočte práve raz")
     mama.vsetko_odoslane()
     otec.vsetko_odoslane()
     slova = [b for x in ("prekvapenie", "Prekvapenie", "polička", "benzín", "Benzín") for b in podoby(x.encode())]
@@ -4245,6 +4414,11 @@ def skuska_n3(s: Skuska) -> None:
 
     napis("Kľúče visia na klinci", "Poznámka")
     uloz("Poznámka je uložená")
+    # Prechod do sekundy po zápise k nemu patrí, preto človek najprv chvíľu počká.
+    mama.s.wait_for_timeout(1_200)
+    mama.chod("nastavenia")
+    s.over(toast.count() == 0, "na inej obrazovke oznam o uložení nič nezakrýva")
+    mama.chod("poznamky")
     vratit()
     cakaj(lambda: mama.poznamky() == [], "vrátená poznámka", 5)
     napis("o 3 dni 7:00 zobrať kostým", "Pripomienka")
@@ -4553,7 +4727,7 @@ def skuska_u3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

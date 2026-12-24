@@ -6,6 +6,8 @@
   export interface Stitok {
     readonly ikona: MenoIkony
     readonly text: string
+    /** Štítok, ktorý sa ťuknutím hneď prepne a okno neotvára: čo to je, pre čítačku, a čo sa stane. */
+    readonly prepni?: { readonly popis: string; readonly spusti: () => void }
   }
 </script>
 
@@ -34,7 +36,10 @@
 
 <div class="stitky">
   <div class="rad" aria-live="polite">
-    {#each stitky as s (s.ikona)}<button type="button" aria-label={zmenit(s.text)} onclick={otvor}><Ikona meno={s.ikona} velkost={18} />{s.text}</button>{/each}
+    {#each stitky as s (s.prepni?.popis ?? s.ikona)}
+      <!-- Prepínací štítok necháva fokus v poli, aby sa klávesnica telefónu neschovala. -->
+      <button type="button" aria-label={s.prepni ? `${s.prepni.popis}: ${s.text}` : zmenit(s.text)} onmousedown={(e) => s.prepni && e.preventDefault()} onclick={s.prepni?.spusti ?? otvor}><Ikona meno={s.ikona} velkost={18} />{s.text}</button>
+    {/each}
     {#if chyba}<button type="button" class="chyba" onclick={otvor}><Ikona meno={chyba.ikona} velkost={18} />{chyba.text}</button>{/if}
   </div>
   {@render children?.()}

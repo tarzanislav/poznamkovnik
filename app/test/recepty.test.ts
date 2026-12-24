@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { Polozka, Surovina } from '@poznamkovnik/jadro'
+import { kolkoPolozky, mnozstvoPolozky, type Polozka, pridajPrispevky, type Surovina } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
 import { odpocet, useky } from '../src/moduly/recepty/cas'
 import { JEDNOTKY, textMiery } from '../src/moduly/recepty/jednotky'
-import { dopln, nazovNaZoznam, novaPolozka, planReceptov, scitajSuroviny, type VarenyRecept } from '../src/moduly/recepty/nakup'
+import { nazovNaZoznam, novaPolozka, planReceptov, scitajSuroviny, type VarenyRecept, type VecNaNakup, zReceptov } from '../src/moduly/recepty/nakup'
 import { najdeRecept, surovinyKroku } from '../src/moduly/recepty/krok'
 import { jePecenie, prepocitaj } from '../src/moduly/recepty/porcie'
 import { receptAkoText, riadokSuroviny, rozoberSurovinu, rozoberSuroviny, textSurovin } from '../src/moduly/recepty/suroviny'
@@ -291,6 +291,8 @@ describe('suroviny do nákupu', () => {
   const recept = (id: string, text: string, krat = 1): VarenyRecept => ({ id, krat, suroviny: rozoberSuroviny(text) })
   const spocitaj = (...r: VarenyRecept[]) => scitajSuroviny(r, 'sk', sk.jednotky, KOD.sk)
   const strucne = (v: readonly { nazov: string; mnozstvo?: string; jednotka?: string; poznamka?: string }[]) => v.map((x) => [x.nazov, [x.mnozstvo, x.jednotka].filter(Boolean).join(' '), x.poznamka].filter(Boolean).join(' | '))
+  /** Vec na zozname po tom, čo na ňu recepty poslali svoje; to isté robí jadro nad dokumentom. */
+  const dopln = (p: Polozka, vec: VecNaNakup): Polozka => ({ ...p, ...mnozstvoPolozky(pridajPrispevky(kolkoPolozky(p), zReceptov(vec), vec.jednotka)) })
   const naZozname = (n: Partial<Polozka> & { nazov: string }): Polozka => ({ id: n.nazov, odskrtnute: false, pridal: 'ja', ...n })
 
   it('rovnaké sa sčítajú aj v rôznych jednotkách, kuchynské miery sú v poznámke', () => {
@@ -311,7 +313,7 @@ describe('suroviny do nákupu', () => {
     const posli = (zoznam: readonly Polozka[], ...r: VarenyRecept[]): readonly Polozka[] => {
       const plan = planReceptov(zoznam, spocitaj(...r), TERAZ)
       const nove = plan.filter((p) => p.stav === 'nova').map((p) => naZozname(novaPolozka(p.vec)))
-      return [...zoznam.map((z) => plan.find((p) => p.stav === 'zmena' && p.polozka === z)).map((p, i) => (p ? ({ ...zoznam[i]!, ...dopln(zoznam[i]!, p.vec) } as Polozka) : zoznam[i]!)), ...nove]
+      return [...zoznam.map((z) => plan.find((p) => p.stav === 'zmena' && p.polozka === z)).map((p, i) => (p ? dopln(zoznam[i]!, p.vec) : zoznam[i]!)), ...nove]
     }
     const a = recept('a', '200 g múky\n2 vajcia\nsoľ')
     let z = posli([naZozname({ nazov: 'Múka', mnozstvo: '1', jednotka: 'kg' })], a)
@@ -325,6 +327,39 @@ describe('suroviny do nákupu', () => {
     expect(strucne(z).slice(0, 2)).toEqual(['Múka | 1.7 kg', 'Vajcia | 4'])
     // Celý týždeň naraz: to isté, čo už poslali recepty po jednom.
     expect(planReceptov(z, spocitaj({ ...a, krat: 2 }, recept('b', '300 g múky')), TERAZ).every((p) => p.stav === 'uz_je')).toBe(true)
+  })
+  describe('niekto pri veci z receptu zmenil jednotku (aj v 0.1.2, ktorá o receptoch nevie)', () => {
+    const TERAZ = 1_000_000_000
+    const zemiaky = recept('a', '2 kg zemiakov')
+    /** Vec z receptu, ako ju po úprave množstva a jednotky vidí nová verzia; potom sa recept pošle znova pre `krat` porcií. */
+    const poUprave = (uprava: Pick<Polozka, 'mnozstvo' | 'jednotka'>, krat: number, r = zemiaky) => {
+      const { mnozstvo: _, jednotka: __, ...bez } = naZozname(novaPolozka(spocitaj(r)[0]!))
+      const p: Polozka = { ...bez, ...uprava }
+      const [plan] = planReceptov([p], spocitaj({ ...r, krat }), TERAZ)
+      return plan!.stav === 'zmena' ? strucne([dopln(p, plan!.vec)])[0] : plan!.stav
+    }
+    it('to isté v gramoch: nič nepribudne, dvojnásobok je dvojnásobok', () => {
+      expect(poUprave({ mnozstvo: '2000', jednotka: 'g' }, 1)).toBe('uz_je')
+      expect(poUprave({ mnozstvo: '2000', jednotka: 'g' }, 2)).toBe('Zemiaky | 4000 g')
+      expect(poUprave({ mnozstvo: '1', jednotka: 'kg' }, 2, recept('a', '800 g zemiakov'))).toBe('Zemiaky | 1.8 kg')
+    })
+    it('čo človek pridal navyše, ostane; čo ubral, sa doplní na to, čo treba', () => {
+      expect(poUprave({ mnozstvo: '2500', jednotka: 'g' }, 2)).toBe('Zemiaky | 4500 g')
+      expect(poUprave({ mnozstvo: '500', jednotka: 'g' }, 1)).toBe('uz_je')
+      expect(poUprave({ mnozstvo: '500', jednotka: 'g' }, 2)).toBe('Zemiaky | 4000 g')
+    })
+    it('kusy, balenie a gramy sa sčítať nedajú: pribudne nová vec', () => {
+      expect(poUprave({ mnozstvo: '3', jednotka: 'ks' }, 1)).toBe('nova')
+      expect(poUprave({ mnozstvo: '3' }, 2)).toBe('nova')
+      expect(poUprave({ mnozstvo: '1', jednotka: 'bal' }, 2)).toBe('nova')
+    })
+    it('ďalší recept si pamätá aj to, čo poslal prvý', () => {
+      const p = naZozname({ ...novaPolozka(spocitaj(zemiaky)[0]!), mnozstvo: '2000', jednotka: 'g' })
+      const druhy = recept('b', '500 g zemiakov')
+      const v = dopln(p, spocitaj(druhy)[0]!)
+      expect(strucne([v])).toEqual(['Zemiaky | 2500 g'])
+      expect(planReceptov([v], spocitaj(zemiaky, druhy), TERAZ)[0]!.stav).toBe('uz_je')
+    })
   })
   it('kúpené pred chvíľou sa neponúka znova, o týždeň áno', () => {
     const TERAZ = 100 * 86_400_000

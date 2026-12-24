@@ -50,6 +50,8 @@
 | **Varíme** (recept krok po kroku) | Vaříme | Cook | Kochen | Готовим |
 | časovač | časovač | timer | Timer | таймер |
 | zbierka (hotových receptov) | sbírka | – | – | – |
+| recept z fotky | recept z fotky | recipe from a photo | Rezept vom Foto | рецепт с фото |
+| nastavenia hlasu | nastavení hlasu | voice settings | Stimme einstellen (tlačidlo) | настройки голоса |
 | Rozpočet (časť aplikácie) | Rozpočet | Budget | Budget | Бюджет |
 | výdavok, príjem | výdaj, příjem | expense, income | Ausgabe, Einnahme | расход, доход |
 | vratka | vratka | refund | Erstattung | возврат |

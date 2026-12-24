@@ -66,7 +66,7 @@ Všetky sú v `obsah/skola/`, licencia CC BY-SA 4.0 ako ostatný obsah. Dátumy 
 5. Zmeny v zozname maturantov a podobné úlohy školského koordinátora medzi termínmi nie sú.
 6. Prázdniny školského roka 2027/2028 už ministerstvo ohlásilo, ale nie sú tu: termíny skúšok k nim ešte nie sú a zadanie hovorí o jednom roku.
 7. Pri porade sa hodina nepredvyplní. Zlý odhad, ktorý si nikto nevšimne, je horší než pripomienka ráno v ten deň.
-8. Strop ostatných obrazoviek v `velkost.ts` je 715 kB (bol 685, skutočnosť 695); časť pridala 28 kB. Kým ju niekto nezapne, jej obrazovka sa nenačíta ani vopred.
+8. Strop ostatných obrazoviek v `velkost.ts` je 715 kB (bol 685, skutočnosť 701 po zlúčení s praca/celok); časť pridala 28 kB. Kým ju niekto nezapne, jej obrazovka sa nenačíta ani vopred.
 
 ## Neoverené
 
