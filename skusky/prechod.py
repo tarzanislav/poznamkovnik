@@ -4,6 +4,7 @@ nie z tohto stromu; všetko sa v nich vyrobí cez obrazovku a po prechode sa por
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import time
@@ -17,7 +18,7 @@ from zariadenie import (
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
 STARA, COMMIT = "0.1.2", "2803ac79521c424ab91cb6a9c634dcc1903585c1"
-NOVA = "0.2.0"
+NOVA = json.loads((KOREN / "package.json").read_text())["version"]
 
 
 def stary_strom(s) -> Path:

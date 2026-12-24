@@ -52,6 +52,6 @@ Súhrn píše skript, ktorý je sám súčasťou repozitára; kto by sa dostal d
 - `python3 skusky/skusky.py j12 j13`: **skutočný prechod**. Stará aplikácia aj starý server sú naozaj tie, ktoré majú ľudia. Najprv sa vymení server, potom web, ako pri vydaní. Skúša sa aj zavretie bez internetu, neodoslané a rozpísané veci, záchranný kód zo starej verzie a rodina, v ktorej má jeden starú a druhý novú verziu.
 - Beh **Android (skúšobná APK)**: to isté v emulátore, z vydanej APK tlačidlom aplikácie cez okno systému.
 
-**Po každom vydaní** pomocník prepíše v `skusky/prechod.py` (`STARA, COMMIT`, `NOVA`) a v `.github/workflows/android.yml` (`VYDANA`) číslo a commit vydania z `main`; že sú rovnaké, stráži test. Inak by sa ďalej skúšal prechod z verzie, ktorú už nikto nemá.
+**Po každom vydaní** pomocník prepíše v `skusky/prechod.py` (`STARA, COMMIT`) a v `.github/workflows/android.yml` (`VYDANA`) číslo a commit vydania z `main`; že sú rovnaké, stráži test. Inak by sa ďalej skúšal prechod z verzie, ktorú už nikto nemá.
 
 Nevyskúšané naostro: samotné tlačidlá v Cloudflare a na GitHube, skutočný iPhone.
