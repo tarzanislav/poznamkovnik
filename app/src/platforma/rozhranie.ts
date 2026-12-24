@@ -87,6 +87,20 @@ export interface PocitacWindows {
   skratka(skratka: Skratka | null): Promise<'hotovo' | 'obsadena' | 'nejde'>
 }
 
+/** Čítanie nahlas. Text pritom neodíde na internet, preto číta len hlas, ktorý beží v zariadení (docs/rozhodnutia/0012). */
+export interface HlasZariadenia {
+  /**
+   * Prečíta text a nahradí, čo sa číta teraz. `koniec` sa zavolá, keď dočíta sám, nie po `zastav`. Vráti `false`, keď
+   * zariadenie pre tento jazyk hlas bez internetu nemá.
+   */
+  citaj(text: string, jazyk: string, koniec: () => void): Promise<boolean>
+  zastav(): void
+  /** Pripraví zoznam hlasov, aby sa prvé čítanie začalo hneď. Kde netreba, chýba. */
+  priprav?(): void
+  /** Otvorí v zariadení nastavenia hlasu. Prehliadač to nevie, tam chýba. */
+  nastavenia?(): Promise<VysledokUkonu>
+}
+
 export interface ObalPlatformy {
   readonly platforma: Platforma
   /** Verzia aplikácie, napr. "0.1.0". */
@@ -114,6 +128,9 @@ export interface ObalPlatformy {
 
   /** Nechá obrazovku svietiť (režim v obchode). Vrátená funkcia to zruší. */
   nechajSvietit(): Promise<() => void>
+
+  /** Chýba, keď zariadenie čítať nahlas nevie vôbec. */
+  readonly hlas?: HlasZariadenia
 
   /** Prechod do pozadia a späť. Vracia zrušenie. */
   priPozadi(volaj: (vPozadi: boolean) => void): () => void

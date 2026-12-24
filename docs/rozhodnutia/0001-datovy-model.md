@@ -151,7 +151,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 ### M5 Nákupné zoznamy
 
-- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka }`), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`, `z_receptov` (nedeliteľné: Id receptu → množstvo v jednotke veci, 0012)
+- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka, rucne }`; `rucne` je časť od človeka, 0012), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`, `z_receptov` {Id receptu → nedeliteľné `{ pocet, jednotka }`} (0012)
 - **Predvolený nákupný zoznam** je dokument `zoznam` s **odvodeným Id** (zásada 6, rozlíšenie `predvoleny`) a prázdnym `nazov` (= preložené „Nákup“). Zakladá ho jadro, nie modul; pri spojení účtov sa jeho položky vložia do predvoleného zoznamu cieľa (R3). Ostatné zoznamy majú náhodné Id.
 - `nakup.kategorie` (len vlastné): `nazov`, `ikona`, `poradie`
 - `nakup.obchody`: `nazov`, `retazec`, `mesto`, `poradie_kategorii` (nedeliteľné)
@@ -159,7 +159,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 ### M7 Pripomienky a Strážca termínov
 
-- `pripomienky.pripomienky`: `nazov`, `termin` (nedeliteľné), `cely_den`, `opakovanie`, `predstihy` (nedeliteľné), `stupnovanie`, `stav`, `odlozene_do`, `ciel` (nedeliteľné `{ druh, id }`), `posunute_na` (mapa výskyt → `true`), `zmena_datumu` (nedeliteľné `{ kto?, kedy }`), **P**
+- `pripomienky.pripomienky`: `nazov`, `termin` (nedeliteľné), `cely_den`, `opakovanie`, `predstihy` (nedeliteľné), `stupnovanie`, `stav`, `odlozene_do`, `ciel` (nedeliteľné `{ druh, id }`), `posunute_na` (mapa výskyt → `true` pri „Hotovo“, `false` pri dátume, ktorý napísal človek), `zmena_datumu` (nedeliteľné `{ kto?, kedy }`), **P**
 - `terminy.terminy`: `kategoria`, `nazov`, `do`, `miesto`, `vziat`, `preco`, `opakovat_po_mesiacoch`, `poznamka_id`, `vybavenia` (mapa Id → `{ kedy, kto }`), `posunute_na`, `zmena_datumu`, **P**. Vybavenie pridáva **len** operácia `hotovo()`; cez `uprav` sa `vybavenia` meniť nedajú (R4), takže dve súbežné „Vybavené“ ostanú obe.
 
 „Hotovo“ pri opakovanej pripomienke posunie `termin` na najbližší výskyt, ktorý ešte len bude, a vynuluje `hotovo_*`, `videne`, `prijate`, `odlozene_do` jednou transakciou. `termin` je tým nový začiatok pravidla, preto sa z `COUNT` odráta, čo už bolo.
@@ -168,7 +168,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 - `hotovo_kedy` má prednosť pred `stav` aj `odlozene_do`: vybavené platí, aj keď ju iný súbežne odložil.
 - `odlozene_do` platí, len keď je neskôr než prvé upozornenie na `termin`. Odloženie už vybaveného výskytu tak zanikne samo.
-- `posunute_na` si pamätá, na ktorý výskyt vec posunulo „Hotovo“ (`2026-12-25T07:00`, pri termíne deň). Dve „Hotovo“ v iný deň tak ostanú obe a platí neskorší výskyt; v samotnom `termin` by mohla vyhrať staršia zmena a vybavená vec by prišla ako zmeškaná. Ďalšie „Hotovo“ zmaže záznamy, ktoré už nie sú pred termínom, ručná zmena dátumu všetky.
+- `posunute_na` si pamätá, na ktorý výskyt vec posunulo „Hotovo“ (`2026-12-25T07:00`, pri termíne deň). Dve „Hotovo“ v iný deň tak ostanú obe a platí neskorší výskyt; v samotnom `termin` by mohla vyhrať staršia zmena a vybavená vec by prišla ako zmeškaná. Ďalšie „Hotovo“ zmaže záznamy, ktoré už nie sú pred termínom, ručná zmena dátumu všetky a svoj dátum pridá. **Mapa platí, len keď je v nej aj zapísaný dátum.** Keď nie je, zapísala ho verzia 0.1.x, ktorá mapu nepozná, a platí to, čo zapísala; inak by sa skorší dátum od nej neukázal.
 - `zmena_datumu` hovorí, kto a kedy naposledy zmenil dátum, opakovanie, predstih alebo druh; pri „Hotovo“ je bez `kto`. Upozornenie vopred zahodí len vlastná zmena a „Hotovo“ (0009 E).
 - `cely_den` je odpis toho, že `termin` nemá `cas`; pri rozpore rozhoduje `termin`.
 - **Presun** zapíše do pôvodného dokumentu `zmazane = 1` (do iného okruhu) alebo `zmazane = 2` (do iného priestoru). Taký záznam nie je ani v koši: vec presunutú k dospelým by v ňom inak videli deti. Obsah v ňom ostáva a `id` sa nemení. Keď je po súbežných zmenách živý v oboch okruhoch, platí ten z `vsetci`; keď oba tvrdia `1`, ukáže sa dospelým a prvá zmena ho v `dospeli` obnoví. Zmena, ktorú iné zariadenie súbežne urobí v pôvodnom dokumente, sa neprenesie.
@@ -200,11 +200,12 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 
 ### M14 Rozpočet
 
-- `rozpocet-zaklad`: `hlavicka` { `nazov`, `mena`, `zaciatok_mesiaca`, `prevzate` (nedeliteľné `{ mena, zaciatok_mesiaca }` z účtu, ktorý sa pripojil; platí, len keď si ich v tomto nikto nezvolil) }, `kategorie` (`nazov`, `druh`, `ikona`, `limit`, `prenasat_zostatok`), `pravidelne` (`nazov`, `suma`, `mena`, `kategoria`, `opakovanie`, `dalsia`, `posunute_na` {dátumy}, `kroky`, `pripomienka`, `vytvarat_same`)
-- `rozpocet.transakcie`: `datum`, `suma`, `mena`, `druh`, `kategoria`, `poznamka`, `platil`, `pravidelna`, `z_ineho_roka`
-- **Mena je mena rozpočtu.** Pole `mena` pri zázname je len vtedy, keď je iná; do súčtov sa taká suma neráta.
+- `rozpocet-zaklad`: `hlavicka` { `nazov`, `mena`, `zaciatok_mesiaca`, `prevzate` (nedeliteľné `{ mena, zaciatok_mesiaca }` z účtu, ktorý sa pripojil; platí, len keď si ich v tomto nikto nezvolil), `zaciatky` (mapa značka → `{ mena, kedy }`) }, `kategorie` (`nazov`, `druh`, `ikona`, `limit`, `prenasat_zostatok`), `pravidelne` (`nazov`, `suma`, `mena`, `kategoria`, `opakovanie`, `dalsia`, `posunute_na` {`deň\|značka`}, `kroky`, `pripomienka`, `vytvarat_same`, `mena_zo_zaciatku`)
+- `rozpocet.transakcie`: `datum`, `suma`, `mena`, `druh`, `kategoria`, `poznamka`, `platil`, `pravidelna`, `z_ineho_roka`, `zaplatene` {značky}, `mena_zo_zaciatku`
+- **Mena je mena rozpočtu.** Pole `mena` pri zázname je len vtedy, keď je iná; do súčtov sa taká suma neráta. Menu, v ktorej rozpočet začal, má `zaciatky` a z viacerých platí najskoršia; `mena` v hlavičke je až tá, ktorú si niekto zvolil v nastavení. Kým server základ **spoločného** rozpočtu nepotvrdil, jadro píše menu aj k sume (`mena_zo_zaciatku`): druhý dospelý ho mohol súbežne začať v inej. Zmena meny také sumy zmení s ňou, okrem prípadu, že naozaj začali dvaja v rôznej.
 - **Vstavané kategórie** (`KATEGORIE_ROZPOCTU`) existujú vždy pod pevným Id; v dokumente je z nich len to, čo na nich človek zmenil. Chýbajúca alebo zmazaná kategória sa ukáže ako Ostatné, záznam sa nemení.
-- **`Zaplatené`** zapíše výdavok s Id `<Id platby>:<deň splatnosti>`, takže dvaja naraz vyrobia ten istý, a nový termín pridá do množiny `posunute_na`; platí najneskorší z nej a z `dalsia`. Kto dátum zmení ručne, množinu vyprázdni.
+- **`Zaplatené`** zapíše výdavok s Id `<Id platby>:<RRRR-MM>`, takže dvaja naraz vyrobia ten istý, aj keď jeden z nich splatnosť o pár dní posunul. Kto v tom mesiaci platí naozaj druhý raz (výdavok s iným dňom už vidí), dostane `<Id platby>:<deň splatnosti>`; rovnako každé opakovanie, ktoré táto verzia nepozná. Nový termín pridá do množiny `posunute_na`; platí najneskorší z nej a z `dalsia`. Kto dátum zmení ručne, množinu vyprázdni.
+- **Každé ťuknutie na `Zaplatené` má svoju značku**, v `posunute_na` platby aj v `zaplatene` výdavku. „Vrátiť“ odstráni len svoju. Výdavok, ktorý drží aspoň jedna značka, zmazaný nie je, hoci má `zmazane`; preto súbežné „Vrátiť“ nezruší „Zaplatené“ druhého a platba s výdavkom sa nerozídu. Kto výdavok zmaže, odstráni značky, o ktorých vie.
 - **Oprava dátumu do iného roka** (zásada 6): v novom roku má záznam `z_ineho_roka`, v pôvodnom ostane stopa `zmazane = 1`. Keď dvaja naraz opravia dátum do dvoch rôznych rokov, čitateľ ukáže záznam raz: živý pred zmazaným a z rovnakých naposledy upravený.
 - `prenasat_zostatok`, `pripomienka` a `vytvarat_same` sa zatiaľ nepoužívajú (0013).
 
@@ -277,6 +278,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
   - Každú nezrovnalosť dokumentu ohlási `podozrivy_server` raz, nie pri každom spojení.
   - **Prijaté riziko:** zariadenie, ktoré zmazanie ani obnovenie nevidelo, nevie po 30 dňoch rozoznať poctivé zmazanie od zatajeného obnovenia. Preto miestny kôš, nie zmazanie.
 - Odpoveď servera `zmazany` na odoslanú obálku sama nič nemaže; klient si len vyžiada chýbajúce zmeny, medzi ktorými náhrobok je.
+- **Dokument, ktorého obsah sa v zariadení stratil a nemá ho ani server** (rad sa po strate prečítal znova celý): zmazanie je len miestne (`vKosiOd`), náhrobok sa neposiela. Iné zariadenie môže mať text, ktorý ešte neposlalo, a náhrobok by ho zmazal všade. Keď text príde, dokument sa z koša vráti sám. Po 30 dňoch zmizne aj jeho riadok; „zmazané natrvalo“ (`zmazaneTrvalo`) by oneskorený text odmietlo. Ak v zariadení ostala zmena bez základu, nezmaže sa. Dokument, ktorý sa zmazať nedá (predvolený zoznam, rozpočet), sa začne prázdny pod tým istým Id a s neskorším obsahom sa spojí: pribudnuté veci ostanú z oboch, pri tom istom poli spravidla platí hodnota s dlhšou históriou, teda z druhého zariadenia (U31).
 - **Trvalé zmazanie záznamov v kolekciách** vo vlne 1 neexistuje (po 30 dňoch ich klient prestane ukazovať). Výnimka je `zdravie` (§10).
 - **Zmazanie účtu a priestoru:** 0003 §7.5.
 

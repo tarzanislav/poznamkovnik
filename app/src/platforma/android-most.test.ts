@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { Aktualizacie, ChybaObalu, KONTROLA, naBase64, naChybu, NAVRAT, ODSTUPY, PONUKA, ukon, telefonAndroid, uschovaAndroid, vzhladPozadia, zBase64, type Volaj } from './android-most'
+import { Aktualizacie, ChybaObalu, hlasAndroid, KONTROLA, naBase64, naChybu, NAVRAT, ODSTUPY, PONUKA, ukon, telefonAndroid, uschovaAndroid, vzhladPozadia, zBase64, type Volaj } from './android-most'
 
 function falosny(odpovede: Record<string, (a: Record<string, unknown>) => unknown>) {
   const volania: string[] = []
@@ -52,6 +52,67 @@ describe('chyby', () => {
     expect(await ukon(Promise.reject({ code: 'zrusene' }))).toBe('zrusene')
     expect(await ukon(Promise.reject({ code: 'io' }))).toBe('nejde')
     expect(await ukon(Promise.resolve())).toBe('hotovo')
+  })
+})
+
+describe('čítanie nahlas', () => {
+  function priprava(odpovede: Parameters<typeof falosny>[0] = {}) {
+    let docitane!: (cislo: number) => void
+    const prihlas = vi.fn(async (prijemca: typeof docitane) => void (docitane = prijemca))
+    const { volaj, volania } = falosny(odpovede)
+    return { hlas: hlasAndroid(volaj, prihlas), volania, prihlas, docitane: (n: number) => docitane(n) }
+  }
+
+  it('pošle text s jazykom, koniec ohlási raz a na udalosti sa prihlási len raz', async () => {
+    const poslane: unknown[] = []
+    const { hlas, docitane, prihlas } = priprava({ hlas_citaj: (a) => void poslane.push(a) })
+    const koniec = vi.fn()
+    expect(await hlas.citaj('Osoľ vodu.', 'sk', koniec)).toBe(true)
+    expect(poslane).toEqual([{ cislo: 1, text: 'Osoľ vodu.', jazyk: 'sk' }])
+    docitane(1)
+    docitane(1)
+    expect(koniec).toHaveBeenCalledTimes(1)
+    await hlas.citaj('Vlož cestoviny.', 'sk', koniec)
+    expect(prihlas).toHaveBeenCalledTimes(1)
+  })
+
+  it('nové čítanie nahradí staré a oneskorený koniec starého nič neohlási', async () => {
+    const { hlas, docitane } = priprava()
+    const [stare, nove] = [vi.fn(), vi.fn()]
+    await hlas.citaj('a', 'sk', stare)
+    await hlas.citaj('b', 'sk', nove)
+    docitane(1)
+    expect([stare.mock.calls.length, nove.mock.calls.length]).toEqual([0, 0])
+    docitane(2)
+    expect([stare.mock.calls.length, nove.mock.calls.length]).toEqual([0, 1])
+  })
+
+  it('zastaví sa len to, čo sa číta, a koniec sa po zastavení neohlási', async () => {
+    const { hlas, volania, docitane } = priprava()
+    const koniec = vi.fn()
+    hlas.zastav()
+    expect(volania).toEqual([])
+    await hlas.citaj('a', 'sk', koniec)
+    hlas.zastav()
+    hlas.zastav()
+    docitane(1)
+    expect(volania).toEqual(['hlas_citaj', 'hlas_zastav'])
+    expect(koniec).not.toHaveBeenCalled()
+  })
+
+  it('zastavenie skôr, než sa čítanie stihlo začať, ho nezačne', async () => {
+    const { hlas, volania } = priprava()
+    const citanie = hlas.citaj('a', 'sk', () => {})
+    hlas.zastav()
+    expect(await citanie).toBe(true)
+    expect(volania).not.toContain('hlas_citaj')
+  })
+
+  it('chýbajúci hlas je odpoveď, iná chyba je chyba', async () => {
+    const bez = priprava({ hlas_citaj: () => { throw new ChybaObalu('bez_hlasu') } }).hlas
+    expect(await bez.citaj('a', 'sk', () => {})).toBe(false)
+    const zle = priprava({ hlas_citaj: () => { throw new ChybaObalu('nejde') } }).hlas
+    await expect(zle.citaj('a', 'sk', () => {})).rejects.toMatchObject({ kod: 'nejde' })
   })
 })
 

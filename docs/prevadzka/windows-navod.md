@@ -1,6 +1,6 @@
 # Poznámkovník do počítača s Windows
 
-- Stav: návrh návodu, 24. 12. 2026. **Aplikácia ešte nie je zverejnená.** Inštalácia je vyskúšaná na skutočnom Windows na GitHube. Okná s varovaním tam nevzniknú, ich texty sú zo všeobecných znalostí a na slovenskom Windows ich treba pozrieť. Čo sa overiť nedalo, je na konci.
+- Stav: návrh návodu, 24. 12. 2026. **Aplikácia ešte nie je zverejnená.** Inštalácia, pripomienky, ponuka pri hodinách aj odinštalovanie sú vyskúšané na skutočnom Windows na GitHube (Windows Server 2025, rovnaký základ ako Windows 11). Okná s varovaním tam nevzniknú, ich texty sú zo všeobecných znalostí a na slovenskom Windows ich treba pozrieť. Čo sa overiť nedalo, je na konci.
 - Potrebuješ Windows 10 alebo 11 a pri prvej inštalácii internet. Heslo správcu netreba.
 
 ## Najjednoduchšie: bez inštalácie
@@ -44,8 +44,8 @@ Na stroji GitHubu sa nedá všetko. Pred zverejnením treba raz prejsť:
 
 1. varovania pri sťahovaní a inštalácii na slovenskom Windows 10 a 11 (texty vyššie);
 2. počítač, ktorý WebView2 nemá;
-3. kliknutie na oznámenie a na **Odložiť o hodinu**, oznámenie na zamknutej obrazovke a v režime Nerušiť;
+3. oznámenie na zamknutej obrazovke;
 4. pripomienku po prebudení zo spánku a po reštarte so zapnutým spúšťaním s Windows;
-5. ikonu a jej ponuku pri hodinách, aj pod šípkou;
-6. fotoaparát pri pripájaní telefónu QR kódom a tlač zoznamu;
+5. Windows 10 (skúška beží na novšom);
+6. fotoaparát pri pripájaní telefónu QR kódom, tlač zoznamu a čítanie receptu nahlas;
 7. dva monitory s rôznou mierkou.

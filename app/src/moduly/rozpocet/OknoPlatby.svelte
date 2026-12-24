@@ -51,7 +51,7 @@
     if (!/^20\d\d-\d\d-\d\d$/.test(datum)) return void (hlaska = btxt().okno.zlyDatum)
     const kroky = vopred === -1 ? [] : [vopred]
     zavri()
-    if (!povodna) return void (await zapisDo(zdroj, (r) => r.pravidelne.pridaj({ nazov: meno, suma: s, kategoria, dalsia: datum, opakovanie: opakovaniePlatby(mesiacov, datum), kroky })))
+    if (!povodna) return void (await zapisDo(zdroj, (r) => r.pravidelne.pridaj({ nazov: meno, suma: s, kategoria, dalsia: datum, opakovanie: opakovaniePlatby(mesiacov, datum), kroky, ...(od.mena ? { mena: od.mena } : {}) })))
     const zmena: Zmena<PravidelnaPlatba> = {
       ...(meno !== povodna.nazov ? { nazov: meno } : {}),
       ...(s !== povodna.suma ? { suma: s } : {}),
@@ -69,7 +69,7 @@
   <form onsubmit={uloz} novalidate>
     {#if povodna}<Dorucenie id={povodna.id} />{/if}
     <label><span class="popis-pola">{btxt().platby.nazov}</span><input class="pole" bind:this={poleNazvu} bind:value={nazov} placeholder={btxt().platby.nazovPriklad} maxlength="120" autocomplete="off" oninput={() => (hlaska = '')} /></label>
-    <PoleSumy nazov={btxt().okno.suma} bind:suma bind:pole={poleSumy} mena={povodna?.mena ?? zdroj.mena} zmena={() => (hlaska = '')} />
+    <PoleSumy nazov={btxt().okno.suma} bind:suma bind:pole={poleSumy} mena={od.mena ?? zdroj.mena} zmena={() => (hlaska = '')} />
     <label><span class="popis-pola">{btxt().platby.najblizsia}{#if /^\d{4}-/.test(datum)}<span class="slovom">{denSlovne(datum, txt(), true)}</span>{/if}</span><input class="pole" type="date" min="2000-01-01" max="2099-12-31" bind:value={datum} oninput={() => (hlaska = '')} /></label>
     <label>
       <span class="popis-pola">{btxt().platby.ako}</span>

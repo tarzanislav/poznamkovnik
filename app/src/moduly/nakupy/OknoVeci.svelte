@@ -64,6 +64,8 @@
     const kolko = citajMnozstvo(mnozstvo)
     const z = priestor.zoznamy
     await skus(async () => {
+      // Po úprave už nie sú rovnaké a na zozname by sa ukázali znova.
+      if (zastupene.length > 0) await z.spojPolozky(zoznam, povodna.id, zastupene)
       await z.upravPolozku(zoznam, povodna.id, {
         nazov: meno,
         mnozstvo: kolko ?? null,
@@ -71,8 +73,6 @@
         poznamka: poznamka.trim() || null,
         ...(oddelenie !== doteraz ? { kategoria: oddelenie } : {}),
       })
-      // Po úprave už nie sú rovnaké a na zozname by sa ukázali znova.
-      for (const id of zastupene) await z.zmazPolozku(zoznam, id)
       // Oddelenie zvolené rukou si zoznam zapamätá aj nabudúce.
       if (oddelenie !== doteraz) await z.zapamataj(normalizuj(meno), { ...pamat?.get(normalizuj(meno)), kategoria: oddelenie })
       if (beriem !== najdiJa()) await z.beriem(zoznam, povodna.id, beriem)

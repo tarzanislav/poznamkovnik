@@ -195,7 +195,8 @@ export abstract class CeleDokumenty<T extends Zaznam> {
   }
 
   async zmaz(id: Id): Promise<Vratitelne> {
-    await this.zmenDokument(id, 'zmaz', (_, h) => h.set('zmazane', this.k.teraz()))
+    overPisanie(this.k, this.kam(id).okruh)
+    if (!(await this.k.stratenyDoKosa(id))) await this.zmenDokument(id, 'zmaz', (_, h) => h.set('zmazane', this.k.teraz()))
     return vratitelne(this.k, () => this.obnov(id))
   }
 

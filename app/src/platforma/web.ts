@@ -4,6 +4,7 @@
 import { uschovaWeb } from '@poznamkovnik/jadro'
 import { loroPripravene } from '../lib/loro'
 import type { Instalacia, ObalPlatformy, VysledokUkonu } from './rozhranie'
+import { hlasWeb } from './web-hlas'
 import { webPush } from './web-push'
 import { PRAVIDELNE, PRI_NAVRATE, WebVerzia } from './web-verzia'
 
@@ -198,6 +199,8 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
         void zamok?.release().catch(() => {})
       }
     },
+
+    hlas: hlasWeb(),
 
     priPozadi(volaj) {
       const zmena = () => volaj(document.visibilityState !== 'visible')

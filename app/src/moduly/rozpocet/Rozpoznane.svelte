@@ -12,12 +12,12 @@
   import OknoZapisu from './OknoZapisu.svelte'
   import { rozpoznajZapis } from './rozpoznaj'
   import { btxt } from './texty.svelte'
-  import { pridajZapis } from './ukony'
+  import { menoRozpoctu, pridajZapis } from './ukony'
   import type { ZdrojRozpoctu } from './zdroje.svelte'
 
   let {
-    text, zdroj, zapisy, dnes, odosiela, ulozene, otvorit = false,
-  }: { text: string; zdroj: ZdrojRozpoctu; zapisy: readonly Transakcia[]; dnes: Datum; /** Ukladá sa a text už netreba. */ odosiela?: () => void; /** Uložené z okna. */ ulozene: () => void; /** V ozname je aj Otvoriť. */ otvorit?: boolean } = $props()
+    text, zdroj, zapisy, dnes, odosiela, ulozene, prepni,
+  }: { text: string; zdroj: ZdrojRozpoctu; zapisy: readonly Transakcia[]; dnes: Datum; /** Ukladá sa a text už netreba. */ odosiela?: () => void; /** Uložené z okna. */ ulozene: () => void; /** Zapisuje sa z inej obrazovky: na štítku je, čí rozpočet to je, a ťuknutím sa prepne. */ prepni?: () => void } = $props()
 
   let hlaska = $state('')
   let okno = $state(false)
@@ -40,26 +40,30 @@
     ...(r.mena === undefined || r.mena === zdroj.mena ? {} : { mena: r.mena }),
   })
 
+  const kam = $derived(prepni && menoRozpoctu(zdroj))
   const stitky = $derived<readonly Stitok[]>([
     ...(kategoria ? [{ ikona: 'stitok' as const, text: nazov(kategoria) }] : []),
     ...(r.suma === undefined ? [] : [{ ikona: 'rozpocet' as const, text: `${sumaZapisu({ suma: r.suma, mena: r.mena, druh }, zdroj.mena, txt().kod)}${druh === 'vratka' ? ` ${btxt().zapisy.vratka}` : ''}` }]),
     ...(r.datum === dnes ? [] : [{ ikona: 'kalendar' as const, text: denSlovne(r.datum, txt(), r.datum.slice(0, 4) !== dnes.slice(0, 4)) }]),
   ])
+  const sRozpoctom = $derived<readonly Stitok[]>(kam ? [...stitky, { ikona: zdroj.jeSpolocny ? 'rodina' : 'zamok', text: kam, prepni: { popis: btxt().koho, spusti: prepni! } }] : stitky)
   const naposledy = $derived(naposledyPouzite(zapisy, zdroj.kategorie).filter((k) => k !== kategoria))
 
   /** Vráti `false`, keď sa neuložilo a text má ostať. */
   export async function odosli(): Promise<boolean> {
     const { suma } = novy
+    // Rozpočet sa práve prepína a jeho kategórie ešte nie sú načítané.
+    if (!zdroj.nacitane) return false
     if (suma === undefined) return ((hlaska = btxt().zapis.chybaSuma), false)
     // Po vyčistení poľa sa zmení aj to, čo je z textu odvodené.
-    const [cely, kam, sOtvorenim] = [{ ...novy, suma }, zdroj, otvorit]
+    const [cely, kde, inde] = [{ ...novy, suma }, zdroj, prepni !== undefined]
     const popis = [stitky.slice(1).map((s) => s.text).join(', '), novy.poznamka ?? stitky[0]?.text].filter(Boolean).join(', ')
     odosiela?.()
-    return pridajZapis(kam, cely, popis, sOtvorenim)
+    return pridajZapis(kde, cely, popis, inde)
   }
 </script>
 
-<Stitky {stitky} zmenit={btxt().zapis.zmenit} otvor={() => (okno = true)} {hlaska}>
+<Stitky stitky={sRozpoctom} zmenit={btxt().zapis.zmenit} otvor={() => (okno = true)} {hlaska}>
   {#if r.mena !== undefined && r.mena !== zdroj.mena}<p class="male">{btxt().mesiac.inaMena}</p>{/if}
   {#if naposledy.length > 0}
     <div class="rada" role="group" aria-label={btxt().zapis.naposledy}>
@@ -68,7 +72,7 @@
   {/if}
 </Stitky>
 
-{#if okno}<OknoZapisu {zdroj} {zapisy} predloha={novy} zavri={() => (okno = false)} {ulozene} />{/if}
+{#if okno}<OknoZapisu {zdroj} {zapisy} predloha={novy} inde={prepni !== undefined} zavri={() => (okno = false)} {ulozene} />{/if}
 
 <style>
   .rada {

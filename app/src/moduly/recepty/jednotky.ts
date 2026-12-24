@@ -13,7 +13,7 @@ const ZAPISY = {
   dl: 'dl дл deci decka deciliter decilitre decilitrov',
   l: 'l ltr liter litre litrov litra litr litry litru litrů liters litres litern л литр литра литров',
   lyzica:
-    'pl lyžica lyžice lyžíc lyžicu lyžici|polievková lyžica|polievkové lyžice|polievkových lyžíc|polievkovú lyžicu|pol. lyžica|pol. lyžice|lžíce lžic lžíci|polévková lžíce|polévkové lžíce|polévkových lžic|tbsp tbsps tbs tablespoon tablespoons|el esslöffel eßlöffel|ст. л.|ст.л.|ст л|столовая ложка|столовые ложки|столовых ложек|ложка ложки ложек|ст. ложка|ст. ложки',
+    'pl lyž. lž. lyžica lyžice lyžíc lyžicu lyžici|polievková lyžica|polievkové lyžice|polievkových lyžíc|polievkovú lyžicu|pol. lyžica|pol. lyžice|lžíce lžic lžíci|polévková lžíce|polévkové lžíce|polévkových lžic|tbsp tbsps tbs tablespoon tablespoons|el esslöffel eßlöffel|ст. л.|ст.л.|ст л|столовая ложка|столовые ложки|столовых ложек|ложка ложки ложек|ст. ложка|ст. ложки',
   lyzicka:
     'čl kl lyžička lyžičky lyžičiek lyžičku|čajová lyžička|čajové lyžičky|čajových lyžičiek|čajovú lyžičku|kávová lyžička|kávové lyžičky|kávových lyžičiek|kávovú lyžičku|lžička lžičky lžiček lžičku|čajová lžička|čajové lžičky|čajových lžiček|kávová lžička|kávové lžičky|tsp tsps teaspoon teaspoons|tl teelöffel|ч. л.|ч.л.|ч л|чайная ложка|чайные ложки|чайных ложек|ч. ложка|ч. ложки',
   hrncek: 'hrnček hrnčeky hrnčekov hrnčeka hrnčeku hrnek hrnky hrnků hrnku šálka šálky šálok šálku šálek šálků cup cups tasse tassen стакан стакана стаканов чашка чашки чашек',

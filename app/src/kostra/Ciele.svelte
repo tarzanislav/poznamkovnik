@@ -11,6 +11,7 @@
   import { jeKrstneMeno, type KrajinaMenin } from '../moduly/dni/meniny'
   import RozpoznanyDen from '../moduly/dni/Rozpoznane.svelte'
   import { mojaKrajina } from '../moduly/dni/ukony'
+  import { sledujLudi } from '../moduly/dni/zdroje.svelte'
   import { rozober } from '../moduly/nakupy/logika'
   import { predvolenyZoznam, pridajNaZoznam } from '../moduly/nakupy/pridanie'
   import Diktovat from '../moduly/napady/Diktovat.svelte'
@@ -21,8 +22,9 @@
   import { sledujNapady } from '../moduly/napady/zdroje.svelte'
   import RozpoznanaPripomienka from '../moduly/pripomienky/Rozpoznane.svelte'
   import { sledujClenov } from '../moduly/pripomienky/zdroje.svelte'
+  import { jeDarcek } from '../moduly/rozpocet/darcek'
   import RozpoznanyVydavok from '../moduly/rozpocet/Rozpoznane.svelte'
-  import { sledujRozpocet, sledujZapisy } from '../moduly/rozpocet/zdroje.svelte'
+  import { type KtoryRozpocet, sledujRozpocet, sledujZapisy } from '../moduly/rozpocet/zdroje.svelte'
   import Ikona from '../prvky/Ikona.svelte'
   import { CIELE, type Kam, kamPatri, textNakupu, textNapadu } from './kam'
   import OknoDoplnenia from './OknoDoplnenia.svelte'
@@ -55,8 +57,16 @@
 
   const napady = sledujNapady(lista.zapnuty('napady'))
   const clenovia = sledujClenov()
-  const zdroj = sledujRozpocet()
   const dnes = denSuboru(new Date())
+  const ludia = sledujLudi(lista.zapnuty('dni'))
+  /** Ktorý rozpočet človek ťukol; platí, kým okno nezavrie. Darček by inak mohol skončiť v rozpočte, ktorý vidí obdarovaný. */
+  let ktory = $state<KtoryRozpocet>()
+  const zdroj = sledujRozpocet(() => ktory ?? (jeDarcek(text, { jazyk: vzhlad.teraz.jazyk, dnes, osoby: ludia.osoby, darceky: ludia.darceky, dni: ludia.dni }) ? 'moj' : undefined))
+  /** Prepnutie rozpočtu štítky nezhodí, hoci sa jeho kategórie ešte len čítajú. */
+  let vydavokNacitany = $state(false)
+  $effect(() => {
+    if (zdroj.nacitane && ludia.nacitane) vydavokNacitany = true
+  })
   const mesiac = $derived(mesiacRozpoctu(dnes, zdroj.hlavicka?.zaciatok_mesiaca ?? 1))
   /** Podľa posledných mesiacov sa pamätá, do ktorej kategórie čo patrí. */
   const zapisy = sledujZapisy(() => (kam === 'vydavok' ? zdroj.otvoreny : undefined), () => posunMesiac(mesiac, -3).od, () => mesiac.po)
@@ -124,8 +134,8 @@
         <RozpoznanaPripomienka bind:this={rozpoznane} text={riadok} clenovia={clenovia.hodnota} ulozene={poUlozeni} otvorit />
       {:else if kam === 'den'}
         <RozpoznanyDen bind:this={rozpoznane} text={riadok} {krajina} ulozene={poUlozeni} otvorit />
-      {:else if kam === 'vydavok' && zdroj.nacitane}
-        <RozpoznanyVydavok bind:this={rozpoznane} text={riadok} {zdroj} zapisy={zapisy.hodnota ?? []} {dnes} ulozene={poUlozeni} otvorit />
+      {:else if kam === 'vydavok' && vydavokNacitany}
+        <RozpoznanyVydavok bind:this={rozpoznane} text={riadok} {zdroj} zapisy={zapisy.hodnota ?? []} {dnes} ulozene={poUlozeni} prepni={() => (ktory = zdroj.jeSpolocny ? 'moj' : 'spolocny')} />
       {:else if kam === 'nakup' && veci.length > 0}
         <p class="male veci" aria-live="polite">{ntxt().rychly.veci(veci.length)}: {nazvyVeci}</p>
       {:else if kam === 'napad'}

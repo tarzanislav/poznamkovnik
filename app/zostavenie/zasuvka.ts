@@ -171,7 +171,8 @@ export function poznamkovnik(sync: string, verzia: string, windows = false): Plu
         if (nepriznane.length > 0) this.error(`V zozname licencií (BALIKY) chýba: ${nepriznane.join(', ')}`)
         const vstupne = new Set(Object.values(zostava).flatMap((s) => (s.type === 'chunk' && s.isEntry ? [s.fileName, ...s.imports, ...(s.viteMetadata?.importedCss ?? [])] : [])))
         const v = velkosti(new Map(Object.values(zostava).map((s) => [s.fileName, poSieti(s.fileName, Buffer.from(s.type === 'chunk' ? s.code : s.source))])), vstupne)
-        const prerastla = prekroceneStropy(v)
+        // Strop chráni pomalý internet; vo Windows sú súbory v inštalátore a aplikácia ich číta z disku.
+        const prerastla = windows ? undefined : prekroceneStropy(v)
         if (prerastla) this.error(prerastla)
         this.info(`Po sieti: ${v.map((c) => `${c.nazov} ${c.kB}/${c.strop} kB`).join(', ')}`)
         const text = licencie()

@@ -37,6 +37,15 @@ export const en: TextyReceptov = {
     ulozene: 'Recipe saved',
   },
 
+  fotka: {
+    nadpis: 'Recipe from a photo',
+    uvod: 'A phone or a computer can copy text from a photo.',
+    iphone: 'Open the photo in Photos, touch and hold the text, then tap Copy.',
+    android: 'Open the photo in Google Photos, tap Lens, select the text and copy it. Google processes the photo when you do this.',
+    windows: 'Open the photo on the screen; in Windows 11 press Win + Shift + T, select the text and copy it. The Snipping Tool can do it too.',
+    potom: 'Then paste the copied text here; ingredients and method are split for you. Check the numbers against the photo.',
+  },
+
   detail: {
     varit: 'Cook',
     doNakupu: 'Ingredients to the shopping list',
@@ -72,7 +81,9 @@ export const en: TextyReceptov = {
     precitat: 'Read aloud',
     necitat: 'Stop reading',
     citatSam: 'Read every step',
-    bezHlasu: 'This device has no voice that could read the recipe without the internet. You can add one in the device settings, under text-to-speech.',
+    bezHlasu: 'This device has no voice that could read the recipe without the internet.',
+    pridatHlas: 'You can add one in the device settings, under text-to-speech.',
+    nastaveniaHlasu: 'Voice settings',
   },
 
   plan: {
