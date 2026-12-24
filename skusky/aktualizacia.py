@@ -695,10 +695,16 @@ VYRUSUJ = """() => {
 
 
 def otvor_nanovo(z: Zariadenie, cesta: str = "/") -> None:
-    """Nová karta namiesto starej; prehliadač aj pomocný skript bežia ďalej."""
+    """Nová karta namiesto starej; prehliadač aj pomocný skript bežia ďalej.
+
+    Stará sa zavrie, až keď nová beží. Keby sa zavrela skôr, novú verziu začne preberať sám Chrome (posledné okno je preč)
+    a stránka otvorená do 20 ms potom v ňom ostane visieť: 12 z asi 780 pokusov na GitHube, pri odstupe od 100 ms 0 z 612.
+    Taký rýchly človek nie je a náš kód na to nemá dosah; táto skúška stráži prevzatie, ktoré robí aplikácia.
+    """
     okno, z.s = z.s, z.ctx.new_page()
+    z.s.goto(WEB + cesta, wait_until="commit")
     okno.close()
-    z.s.goto(WEB + cesta)
+    z.s.wait_for_load_state("load")
 
 
 def skuska_j11(s) -> None:
