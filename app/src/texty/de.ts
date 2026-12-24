@@ -260,6 +260,8 @@ export const de: Texty = {
     ukazat: 'Zeigen',
     otvaraSa: 'Wird geöffnet…',
     neotvorilaSa: 'Die Notiz ließ sich nicht öffnen. Versuch es noch einmal.',
+    textChyba: 'Der Text dieser Notiz wurde auf diesem Gerät nicht gefunden. Sobald du online bist, wird er von selbst neu geladen.',
+    textNikde: 'Der Text dieser Notiz wurde weder auf diesem Gerät noch auf dem Server gefunden. Sieh nach, ob du ihn auf einem anderen Gerät oder in einer heruntergeladenen Sicherung hast.',
     niet: 'Diese Notiz ist nicht mehr hier. Vielleicht liegt sie im Papierkorb.',
     fotka: 'Foto hinzufügen',
     fotkaNadpis: 'Foto',

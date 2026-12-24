@@ -198,6 +198,8 @@ jobs:
       RUSTUP_TOOLCHAIN: 1.97.0
       OBRAZ: system-images;android-35;google_apis;x86_64
       ANDROID_AVD_HOME: /home/runner/avd
+      # Vydanie, ktoré majú ľudia; z neho sa skúša skutočný prechod na túto verziu. Ten istý commit má skusky/prechod.py.
+      VYDANA: 2803ac79521c424ab91cb6a9c634dcc1903585c1 # 0.1.2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -205,6 +207,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.VYDANA }}
+          path: vydana
+          persist-credentials: false
 
       - name: Webová časť
         run: |
@@ -235,6 +242,12 @@ jobs:
             cp "$(find "$vystup" -name '*debug.apk')" "$RUNNER_TEMP/$1.apk"
           }
           postav stara
+          # Vydaná verzia sa zostaví celá zo svojho kódu a podľa svojich zámkov, aj s vlastným priečinkom na medzivýsledky.
+          (cd ../vydana && pnpm install --frozen-lockfile && pnpm run build && cd src-tauri &&
+            mkdir -p gen/android/app/src/main/assets &&
+            node nastroje/nastavenie.mjs --skuska > "$RUNNER_TEMP/nastavenie-vydana.json" &&
+            bash nastroje/zostav.sh --ci --debug --apk --target x86_64 --config "$RUNNER_TEMP/nastavenie-vydana.json" -- --locked &&
+            cp "$(find "$vystup" -name '*debug.apk')" "$RUNNER_TEMP/vydana.apk")
           # Vyššia verzia na skúšku aktualizácie; raz s rovnakým a raz s cudzím podpisom.
           postav nova --config '{"version":"99.0.0"}'
           export HESLO="$(openssl rand -hex 24)"
@@ -242,9 +255,10 @@ jobs:
             -keyalg RSA -keysize 3072 -validity 1 -dname 'CN=Cudzi'
           podpis() { "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/$1.p12" --ks-type PKCS12 --ks-pass env:HESLO "${@:2}"; }
           podpis cudzi --out "$RUNNER_TEMP/cudzia.apk" "$RUNNER_TEMP/nova.apk"
-          # Stará aj nová verzia majú ten istý kľúč rovnakého druhu ako ostré vydanie.
+          # Vydaná, stará aj nová verzia majú ten istý kľúč rovnakého druhu ako ostré vydanie.
           keytool -genkeypair -keystore "$RUNNER_TEMP/nas.p12" -storetype PKCS12 -alias skuska -storepass:env HESLO \
             -keyalg RSA -keysize 4096 -validity 1 -dname 'CN=Poznamkovnik'
+          podpis nas "$RUNNER_TEMP/vydana.apk"
           podpis nas "$RUNNER_TEMP/stara.apk"
           podpis nas "$RUNNER_TEMP/nova.apk"
 
@@ -265,7 +279,7 @@ jobs:
 
       - name: Skúška
         run: |
-          node src-tauri/nastroje/skuska_emulator.mjs "$RUNNER_TEMP/stara.apk" snimky "$RUNNER_TEMP/nova.apk" "$RUNNER_TEMP/cudzia.apk"
+          node src-tauri/nastroje/skuska_emulator.mjs "$RUNNER_TEMP/stara.apk" snimky "$RUNNER_TEMP/nova.apk" "$RUNNER_TEMP/cudzia.apk" "$RUNNER_TEMP/vydana.apk"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

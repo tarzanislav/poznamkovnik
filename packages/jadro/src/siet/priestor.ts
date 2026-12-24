@@ -362,6 +362,21 @@ export class SynchronizaciaPriestoru {
     await this.#ulozRiadok().catch(() => {})
   }
 
+  /** Okruhy, ktoré sa od spustenia už raz čítali od začiatku; čo server neposlal vtedy, nepošle ani druhý raz. */
+  readonly #citaneZnova = new Set<CisloOkruhu>()
+  /** V zariadení chýba obsah dokumentu, ktorý tu už bol; server ho pošle znova. Bez spojenia sa počká. */
+  precitajZnova(okruh: CisloOkruhu): void {
+    if (this.#citaneZnova.has(okruh)) return
+    this.#citaneZnova.add(okruh)
+    const zacni = (): void => {
+      this.#docitane.delete(okruh)
+      this.#prepocitajStav()
+      this.#naplanujKrok()
+    }
+    zacni()
+    this.prijimac.odZaciatku(okruh).then(zacni, () => this.#citaneZnova.delete(okruh))
+  }
+
   /** Kedy sa na otvorenom spojení naposledy výslovne pýtalo na nové zmeny. */
   #overene = 0
   #overovac: ReturnType<typeof setTimeout> | undefined

@@ -122,6 +122,14 @@ export function oznamChybu(text = txt().spolocne.nepodariloSa): void {
 /** Oznamy s Vrátiť, ktoré len potvrdzujú, že niečo pribudlo alebo sa vybavilo. */
 const pridane = new Set<number>()
 
+/**
+ * Človek už píše ďalšiu vec: potvrdenie predošlej by zakrylo štítky a návrhy nad poľom. Predošlú vidno na zozname a dá sa
+ * tam zmazať. Oznam o zmazaní ostáva, jeho „Vrátiť“ inde nie je.
+ */
+export function zavriPridane(): void {
+  for (const id of [...pridane]) zavriToast(id)
+}
+
 /** Oznam → Id veci, o ktorej je. */
 const oCom = new Map<number, string>()
 
