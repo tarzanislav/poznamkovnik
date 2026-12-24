@@ -1998,6 +1998,10 @@ def skuska_r(s: Skuska) -> None:
         pozri(f"{j} plán darčekov")
         z.s.locator(".posun > .tl").click()
         okno_a_spat(f"{j} úprava plánu")
+    prepni_jazyk("sk", "Slovenčina")
+    z.s.evaluate("location.hash = '#/napady'")
+    z.zapis_napad("Bylinky na balkóne")
+    z.s.evaluate("location.hash = '#/nastavenia'")
     for j, meno in JAZYKY.items():
         prepni_jazyk(j, meno)
         pozri(f"{j} nastavenia")
@@ -2018,7 +2022,26 @@ def skuska_r(s: Skuska) -> None:
         z.s.locator("aside .neskor").wait_for()
         pozri(f"{j} poznámky s pripomienkou kódu")
         z.s.locator(".zapisat").click()
-        okno_a_spat(f"{j} rýchly zápis")
+        dialog().locator("textarea").fill(VETA[j])
+        dialog().locator(".stitky button").first.wait_for()
+        pozri(f"{j} rýchly zápis so štítkami")
+        dialog().locator(".mikrofon button").click()
+        dialog().locator(".navod").wait_for()
+        dialog().locator(".ciele > .tiche").click()
+        cakaj(lambda: dialog().count() == 2 and dialog().last.locator("[data-doplnit]").count() > 0, "doplniť do poznámky", 5)
+        pozri(f"{j} doplniť do poznámky")
+        z.s.keyboard.press("Escape")
+        cakaj(lambda: dialog().count() == 1, "doplnenie zatvorené", 5)
+        dialog().locator("textarea").fill("")
+        okno_a_spat(f"{j} rýchly zápis s návodom na diktovanie")
+        z.s.evaluate("location.hash = '#/napady'")
+        z.s.locator("[data-napad]").first.wait_for()
+        z.s.locator(".napady .uzke textarea").fill("bylinky")
+        z.s.locator(".podobne").locator("visible=true").wait_for()
+        pozri(f"{j} nápady")
+        z.s.locator(".napady .uzke textarea").fill("")
+        z.s.locator("[data-napad]").first.click()
+        okno_a_spat(f"{j} nápad")
         z.s.evaluate("location.hash = '#/nakupy'")
         z.s.locator(".kupene-hlava").wait_for()
         pozri(f"{j} nákup")
@@ -4029,7 +4052,9 @@ def skuska_n2(s: Skuska) -> None:
     def o_dni(dni: int) -> None:
         """Človek aplikáciu otvorí o toľko dní."""
         z.s.wait_for_timeout(1000)
-        z.ctx.clock.fast_forward(dni * DEN)
+        # Hodiny prehliadača preskočia naraz najviac 24 dní.
+        for _ in range(dni):
+            z.ctx.clock.fast_forward(DEN)
         z.obnov_stranku()
         z.s.locator("nav").wait_for()
 
@@ -4105,10 +4130,11 @@ def skuska_n2(s: Skuska) -> None:
     s.ok("zahodený nápad je v koši a dá sa odtiaľ vrátiť")
 
     # O týždeň: pruh, prezretie. Bez upozornenia, len karta.
-    o_dni(7)
     pruh = z.s.locator(".pruh")
-    z.chod("poznamky")
+    z.s.wait_for_timeout(1000)
+    z.ctx.clock.fast_forward(7 * DEN)
     pruh.wait_for(timeout=40_000)
+    z.chod("poznamky")
     s.over("Karavan na leto" in pruh.inner_text() and "chceš vrátiť" in pruh.inner_text(), "o týždeň sa nápad pripomenie v pruhu")
     fot("pruh")
     pruh.get_by_role("button", name="Ukázať").click()
@@ -4134,6 +4160,7 @@ def skuska_n2(s: Skuska) -> None:
     z.s.locator(".uprava").wait_for()
     spomienka = z.s.locator("[data-spomienka]")
     s.over(spomienka.count() == 0, "týždeň starý nápad sa ešte nepripomína")
+    z.chod("poznamky")  # Otvorený Prehľad by za ten mesiac ukázal každý deň iný a tie by sa už nevrátili.
     o_dni(30)
     z.chod("prehlad")
     spomienka.wait_for()
@@ -4157,11 +4184,12 @@ def skuska_n2(s: Skuska) -> None:
     z.chod("prehlad")
     z.s.locator(".uprava").wait_for()
     s.over(spomienka.count() == 0, "pripomínanie starších nápadov sa dá vypnúť")
-    z.vsetko_odoslane()
+    # Odoslanie skúša časť n3; tu sú hodiny zariadenia o mesiac pred serverom a ten mu neverí.
 
     # Vypnutý modul zmizne aj z rýchleho zápisu, nápady ostanú.
     z.chod("nastavenia")
-    s.over(z.s.get_by_role("switch", name="Tlačidlo na diktovanie").count() == 1, "tlačidlo na diktovanie sa dá v Nastaveniach vypnúť")
+    z.s.get_by_role("switch", name="Tlačidlo na diktovanie").wait_for()
+    s.ok("tlačidlo na diktovanie sa dá v Nastaveniach vypnúť")
     z.tl("Upraviť lištu").click()
     okno.get_by_role("switch", name="Nápady").click()
     okno.get_by_role("button", name="Hotovo").click()
@@ -4286,6 +4314,7 @@ def skuska_n3(s: Skuska) -> None:
     pridaj_clena(mama, otec, "Otec")
     pocitac = s.nove("pocitac", telefon=False).otvor()
     pripoj_zariadenie(mama, pocitac)
+    pocitac.s.get_by_role("navigation").get_by_role("link").first.wait_for()
     pocitac.chod("napady")
     cakaj(lambda: pocitac.napady() == ["Karavan na leto"], "nápad na druhom zariadení", 40)
     s.over(pocitac.s.get_by_role("button", name="Diktovať").locator("visible=true").count() == 0, "kde klávesnica mikrofón nemá, tlačidlo sa neukáže")

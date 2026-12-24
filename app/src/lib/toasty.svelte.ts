@@ -122,15 +122,15 @@ export function oznamChybu(text = txt().spolocne.nepodariloSa): void {
 /** Oznamy s Vrátiť, ktoré len potvrdzujú, že niečo pribudlo alebo sa vybavilo. */
 const pridane = new Set<number>()
 
-/** Oznam o zmazaní → Id zmazanej veci. */
+/** Oznam → Id veci, o ktorej je. */
 const oCom = new Map<number, string>()
 
-/** Vec sa vrátila inou cestou (z koša); oznam, že je v koši, by už klamal. */
+/** Vec sa vrátila inou cestou (z koša) alebo ju človek zmazal; oznam, že je v koši alebo uložená, by už klamal. */
 export function zavriOznamO(vec: string): void {
   for (const [id, co] of [...oCom]) if (co === vec) zavriToast(id)
 }
 
-/** Oznam s tlačidlom Vrátiť. `vec` je Id zmazanej veci, ak sa dá vrátiť aj inak; `otvor` pridá tlačidlo Otvoriť. */
+/** Oznam s tlačidlom Vrátiť. `vec` je Id veci, o ktorej je: keď ju človek zmaže alebo vráti inak, starý oznam o nej zmizne; `otvor` pridá tlačidlo Otvoriť. */
 export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane', vec?: string, otvor?: () => void): void {
   let pouzite = false
   const vrat = () => {
@@ -139,6 +139,7 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
     zavriToast(id)
     vratitelne.vrat().catch((chyba: { kod?: string }) => oznamChybu(chyba?.kod === 'neskoro' ? txt().spolocne.neskoroVratit : undefined))
   }
+  if (vec) zavriOznamO(vec)
   // Pridané veci vidno na zozname; dva také oznamy nad sebou by na malom telefóne len zavadzali.
   if (co === 'pridane') for (const stary of [...pridane]) zavriToast(stary)
   const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ...(otvor ? { dalsia: { text: txt().zapis.otvorit, spusti: otvor } } : {}), ms: SPAT_MS[co] })

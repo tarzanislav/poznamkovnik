@@ -119,7 +119,7 @@
     else if (cesta.teraz.modul === 'dni' && prvy && prvy.veci.length + prvy.ine.length === 0) zavri(prvy.u)
     // Platbu na zaplatenie má Rozpočet hneď pod mesiacom; o limite pruh ostane, lebo sa mohol minúť práve tam.
     else if (cesta.teraz.modul === 'rozpocet' && prvy && prvy.veci.length + prvy.dni.length === 0 && prvy.ine.every((x) => x.platba)) zavri(prvy.u)
-    else if (cesta.teraz.modul === 'napady' && prvy && prvy.veci.length + prvy.dni.length === 0 && prvy.ine.every((x) => x.napad)) zavri(prvy.u)
+    // Zoznam nápadov nepovie, ktorý sa práve pripomenul, preto pruh ostane aj na ňom.
   })
 
   function zavri(u: Upozornenie) {

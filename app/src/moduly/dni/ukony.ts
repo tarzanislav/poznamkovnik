@@ -25,7 +25,7 @@ export const mojaMena = (): Mena => (vzhlad.teraz.jazyk === 'cs' ? 'CZK' : 'EUR'
 /** `kam`: v ozname je aj Otvoriť a vedie tam; treba ho, keď sa zapisuje z inej obrazovky. */
 async function pridaj<T extends Zaznam>(k: Kolekcia<T>, novy: Novy<T>, nazov: string, kam?: (z: T) => Id): Promise<T | undefined> {
   const z = await skus(() => k.pridaj(novy))
-  if (z) oznamSoSpat(dtxt().zapis.pridane(nazov), { vrat: async () => void (await k.zmaz(z.id)) }, 'pridane', undefined, kam && (() => chod('dni', kam(z))))
+  if (z) oznamSoSpat(dtxt().zapis.pridane(nazov), { vrat: async () => void (await k.zmaz(z.id)) }, 'pridane', z.id, kam && (() => chod('dni', kam(z))))
   return z
 }
 

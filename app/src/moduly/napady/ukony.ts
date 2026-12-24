@@ -19,7 +19,7 @@ export const casSlovom = (cas: Cas): string => slovom(terminZCasu(cas, pasmoZari
 /** `otvorit`: v ozname je aj Otvoriť; treba ho, keď sa zapisuje z inej obrazovky. */
 export async function pridajNapad(text: string, otvorit = false): Promise<Napad | undefined> {
   const n = await skus(() => napady().pridaj({ text: velkeZaciatocne(text.trim()), stav: 'novy' }))
-  if (n) oznamSoSpat(ntxt().zapis.pridany, { vrat: async () => void (await napady().zmaz(n.id)) }, 'pridane', undefined, otvorit ? () => chod('napady', n.id) : undefined)
+  if (n) oznamSoSpat(ntxt().zapis.pridany, { vrat: async () => void (await napady().zmaz(n.id)) }, 'pridane', n.id, otvorit ? () => chod('napady', n.id) : undefined)
   return n
 }
 

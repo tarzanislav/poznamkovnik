@@ -65,7 +65,7 @@
     const p = await skus(() => kam.vytvor({ ...zRychlehoZapisu(text), zosit: otvorenyZosit.id, zdroj: zdielane ? 'zdielanie' : 'rucne' }))
     if (!p) return false
     await skonci()
-    oznamSoSpat(txt().zapis.ulozene, { vrat: async () => void (await kam.zmaz(p.id)) }, 'pridane', undefined, () => chod('poznamky', p.id))
+    oznamSoSpat(txt().zapis.ulozene, { vrat: async () => void (await kam.zmaz(p.id)) }, 'pridane', p.id, () => chod('poznamky', p.id))
     return true
   })
 

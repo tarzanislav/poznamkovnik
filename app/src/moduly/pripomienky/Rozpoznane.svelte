@@ -68,7 +68,7 @@
     const vec = druhTerminu ? await pridajTermin({ nazov, kategoria: druhTerminu, do: datum }, komu) : await pridajPripomienku({ nazov, termin: { datum, cas }, opakovanie }, komu)
     if (!vec) return false
     const { pripomienky, terminy } = jadro().priestor(vec.priestor)!
-    oznamSoSpat(druhTerminu ? ptxt().zapis.terminUlozeny(slovom({ datum })) : ptxt().zapis.ulozene(slovom({ datum, cas })), { vrat: async () => void (await (druhTerminu ? terminy : pripomienky).zmaz(vec.id)) }, 'pridane', undefined, sOtvorenim ? () => chod('pripomienky', vec.id) : undefined)
+    oznamSoSpat(druhTerminu ? ptxt().zapis.terminUlozeny(slovom({ datum })) : ptxt().zapis.ulozene(slovom({ datum, cas })), { vrat: async () => void (await (druhTerminu ? terminy : pripomienky).zmaz(vec.id)) }, 'pridane', vec.id, sOtvorenim ? () => chod('pripomienky', vec.id) : undefined)
     return true
   }
 </script>
