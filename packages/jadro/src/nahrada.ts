@@ -661,7 +661,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
           if (vlastnik.druh !== 'poznamka') throw esteNieJe('Fotky mimo poznámok')
           const sklad = jadro.priestorNahrady(vlastnik.priestor).poznamky.sklad
           const poznamka = sklad.najdi(vlastnik.id)
-          const info: Priloha = { id: noveId(), mime: obsah.type, bajty: obsah.size, nahrate: false, originalTu: true, zdielana: nahlad.size > 0, zariadenie: 'zar-1', ...rozmery }
+          const info: Priloha = { id: noveId(), mime: obsah.type, bajty: obsah.size, nahrate: false, originalTu: true, zdielana: nahlad.size > 0, preVsetkych: nahlad.size > 0, zariadenie: 'zar-1', ...rozmery }
           fotky.set(info.id, { info: new Hodnota<Priloha | undefined>(info, true), obsah, nahlad })
           sklad.zmen(vlastnik.id, { prilohy: [...poznamka.prilohy, info.id] })
           return info
@@ -671,7 +671,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
           const f = fotky.get(id)
           if (f === undefined) throw new Chyba('nenajdene')
           fotky.set(id, { ...f, nahlad })
-          f.info.nastav({ ...f.info.nahliadni()!, zdielana: true })
+          f.info.nastav({ ...f.info.nahliadni()!, zdielana: true, preVsetkych: true })
         }),
       miesto: () => {
         const pouzite = [...fotky.values()].reduce((n, f) => n + f.nahlad.size, 0)

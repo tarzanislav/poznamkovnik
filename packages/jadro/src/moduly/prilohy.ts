@@ -51,6 +51,8 @@ export class PrilohyJadra implements Prilohy {
   readonly #kluce = new Map<RiadokDokumentu, string>()
   /** Priestory, v ktorých sa mohlo stať niečo, po čom ostala fotka bez poznámky alebo poznámka bez fotky. */
   readonly #trebaZosuladit = new Set<IdHex>()
+  /** Priestory, ktoré toto zariadenie od spustenia už raz zosúladilo celé. */
+  readonly #zosuladene = new Set<IdHex>()
 
   constructor(readonly o: OkoliePriloh) {}
 
@@ -101,16 +103,18 @@ export class PrilohyJadra implements Prilohy {
         m.set('kluc', naB64(kluc))
         m.set('nahrate', false)
         m.set('zariadenie', this.o.mojeZariadenie)
+        if (nahlad.size > 0) m.set('pre_vsetkych', true)
         if (vlastnik.druh === 'poznamka') doc.getMap('hlavicka').ensureMergeableMap('prilohy').set(id, true)
       }),
     )
-    // Fotka v poznámke už je. Keď sa ostatným poslať nedá, ostane v tomto zariadení a dá sa poslať neskôr (`zdielaj`).
+    // Fotka v poznámke už je. Keď na ňu nie je miesto, ostane v tomto zariadení a po uvoľnení miesta odíde sama (`zosulad`).
     if (nahlad.size > 0 && this.miesto(k.id).volne >= nahlad.size) {
       await this.#vytvorFotku(k, kam, id, riadok.nahlad, nahlad.type).catch((e: unknown) => {
         if (!(e instanceof Chyba && e.kod === 'plne')) throw e
       })
     }
-    return this.#najdi(id, kam.dok)!.priloha
+    // Medzitým ju mohol niekto z poznámky odstrániť.
+    return this.#najdi(id, kam.dok)?.priloha ?? { id, mime: obsah.type, bajty: obsah.size, nahrate: false, originalTu: false, zdielana: false, preVsetkych: false }
   }
 
   async zdielaj(id: IdPrilohy, nahlad: Blob, kde?: Id): Promise<void> {
@@ -121,7 +125,13 @@ export class PrilohyJadra implements Prilohy {
     overPisanie(k, riadok.okruh)
     if (this.#fotky.has(klucFotky(riadok, id))) return
     if (this.miesto(k.id).volne < nahlad.size) throw new Chyba('plne', 'Miesto na fotky je plné')
-    await this.#vytvorFotku(k, riadok, id, new Uint8Array(await nahlad.arrayBuffer()), nahlad.type)
+    const data = new Uint8Array(await nahlad.arrayBuffer())
+    await this.spravca.db.zapis(['prilohy'], async (t) => {
+      const r = await t.daj('prilohy', id)
+      if (r !== undefined) t.uloz('prilohy', { ...r, nahlad: data, nahladMime: nahlad.type })
+    })
+    await this.#zmenZaznam(riadok, (doc) => doc.getMap('prilohy_info').ensureMergeableMap(id).set('pre_vsetkych', true))
+    await this.#vytvorFotku(k, riadok, id, data, nahlad.type)
   }
 
   miesto(priestor: IdHex): MiestoNaFotky {
@@ -172,8 +182,21 @@ export class PrilohyJadra implements Prilohy {
   }
 
   async #obrazok(r: RiadokDokumentu): Promise<{ readonly data: Uint8Array; readonly mime: string } | undefined> {
+    if (r.zmazaneTrvalo) return undefined
     const data = await this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => d.doc.getMap('obrazok').get('data'))
     return data instanceof Uint8Array && data.length > 0 ? { data, mime: typFotky(objekt(r.hlavicka)['mime']) } : undefined
+  }
+
+  /**
+   * Obrázok do poznámky, ktorej fotka chýba: z inej poznámky s tou istou fotkou, alebo z toho, čo si odložilo zariadenie,
+   * kde vznikla. Fotky spred verzie 0.2.0 sa samé neposielajú: človeku bolo sľúbené, že ostanú len v jeho zariadení.
+   */
+  async #najdiObrazok(id: IdPrilohy, preVsetkych: boolean): Promise<{ readonly data: Uint8Array; readonly mime: string } | undefined> {
+    const ina = this.#fotka(id, undefined)
+    const o = ina === undefined ? undefined : await this.#obrazok(ina)
+    if (o !== undefined || !preVsetkych || !this.#tu.has(id)) return o
+    const r = await this.spravca.db.citaj(['prilohy'], (t) => t.daj('prilohy', id))
+    return r === undefined || r.nahlad.length === 0 ? undefined : { data: r.nahlad, mime: typFotky(r.nahladMime) }
   }
 
   async #zahodFotku(r: RiadokDokumentu): Promise<void> {
@@ -214,17 +237,22 @@ export class PrilohyJadra implements Prilohy {
 
   /**
    * Volá sa, keď je rad priestoru dočítaný. Fotka, ktorú z poznámky odstránila staršia verzia aplikácie, alebo jej
-   * poznámku server zmazal natrvalo, ide do koša, inak by zaberala miesto navždy. A naopak: poznámke, ktorú staršia
-   * verzia presunula bez fotky, ju doplní zariadenie, kde fotka vznikla.
+   * poznámku server zmazal natrvalo, ide do koša, inak by zaberala miesto navždy. A naopak: poznámke, ktorá sa
+   * skopírovala bez fotky (staršou verziou, alebo skôr, než fotka prišla), sa doplní.
    *
-   * Fotka poznámky v koši sa nemaže: poznámku môže obnoviť aj staršia verzia, ktorá o fotkách nevie.
+   * Aby to neurobili všetky zariadenia rodiny naraz, hneď koná len to, kde fotka vznikla; ostatné až po ďalšom
+   * spustení. Keď sa predsa stretnú, vznikne ten istý dokument. Fotka poznámky v koši sa nemaže: poznámku môže
+   * obnoviť aj staršia verzia, ktorá o fotkách nevie.
    */
   async zosulad(priestor: IdHex): Promise<void> {
     const k = this.o.kontext(priestor)
     if (k === undefined || !this.#trebaZosuladit.delete(priestor)) return
+    const vsetko = k.druh === 'sukromny' || !this.#zosuladene.has(priestor)
+    this.#zosuladene.add(priestor)
+    const konam = (zariadenie: unknown): boolean => vsetko || zariadenie === this.o.mojeZariadenie
     for (const [kluc, r] of [...this.#fotky]) {
       const [kde, poznamka, id] = kluc.split('|') as [IdHex, IdHex, IdPrilohy]
-      if (kde !== priestor || !k.smiemPisat(r.okruh)) continue
+      if (kde !== priestor || !k.smiemPisat(r.okruh) || !konam(objekt(r.hlavicka)['zariadenie'])) continue
       const vlastnik = this.spravca.riadok(priestor, poznamka)
       if (vlastnik === undefined) continue
       if (vlastnik.zmazaneTrvalo || objekt(objekt(objekt(vlastnik.hlavicka)['prilohy_info'])[id])['zmazane'] !== undefined) await this.#zahodFotku(r).catch(() => {})
@@ -232,9 +260,8 @@ export class PrilohyJadra implements Prilohy {
     for (const r of [...(this.spravca.riadky.get(priestor)?.values() ?? [])]) {
       if (r.druh !== 'poznamka' || r.zmazaneTrvalo || zmazaneOd(r.hlavicka) !== undefined || !k.smiemPisat(r.okruh)) continue
       for (const [id, z] of Object.entries(objekt(objekt(r.hlavicka)['prilohy_info']))) {
-        if (objekt(z)['zmazane'] !== undefined || objekt(z)['zariadenie'] !== this.o.mojeZariadenie || this.#fotky.has(klucFotky(r, id))) continue
-        const ina = this.#fotka(id, undefined)
-        const o = ina === undefined ? undefined : await this.#obrazok(ina).catch(() => undefined)
+        if (objekt(z)['zmazane'] !== undefined || !konam(objekt(z)['zariadenie']) || this.#fotky.has(klucFotky(r, id))) continue
+        const o = await this.#najdiObrazok(id, objekt(z)['pre_vsetkych'] === true).catch(() => undefined)
         if (o !== undefined && this.miesto(priestor).volne >= o.data.length) await this.#vytvorFotku(k, r, id, o.data, o.mime).catch(() => {})
       }
     }
@@ -261,6 +288,7 @@ export class PrilohyJadra implements Prilohy {
           nahrate: z['nahrate'] === true,
           originalTu: this.#tu.has(id),
           zdielana: this.#fotky.has(klucFotky(riadok, id)),
+          preVsetkych: z['pre_vsetkych'] === true,
           otocenie: otocenie(z['otocenie']) || undefined,
           zariadenie: textAleboNic(z['zariadenie']),
         })
@@ -299,7 +327,8 @@ export class PrilohyJadra implements Prilohy {
 
   zmenaRiadku(r: RiadokDokumentu): void {
     if (jeFotka(r)) {
-      this.#trebaZosuladit.add(r.priestor)
+      // Poznámka, ktorej fotka chýba, môže byť v inom priestore než táto.
+      for (const priestor of this.spravca.riadky.keys()) this.#trebaZosuladit.add(priestor)
       return this.#zarad(r)
     }
     const maju = objekt(objekt(r.hlavicka)['prilohy_info'])

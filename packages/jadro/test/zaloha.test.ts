@@ -89,15 +89,15 @@ test('U6 (časť) export a import všetkého, čo v prvej verzii je', async () =
   expect(s.ramce.some((x) => typeof x.data !== 'string' && new TextDecoder('latin1').decode(x.data).includes('spacák'))).toBe(false)
 })
 
-test('V5 (časť) prílohy vypnuté: fotka ostáva v zariadení, inde je len záznam', async () => {
+test('V5 (časť) prílohy vypnuté: originál ostáva v zariadení, inde je zmenšená fotka', async () => {
   const { s, a, b, r } = await rodina({ b: 'dospely' })
   const p = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 's fotkou' }))
   const f = await pockaj(a.jadro.prilohy.uloz(new Blob([jpeg], { type: 'image/jpeg' }), new Blob([jpeg.slice(0, 50)], { type: 'image/jpeg' }), { priestor: r, druh: 'poznamka', id: p.id }, { sirka: 40, vyska: 30 }))
-  expect(f).toMatchObject({ mime: 'image/jpeg', bajty: 900, sirka: 40, vyska: 30, nahrate: false, originalTu: true })
+  expect(f).toMatchObject({ mime: 'image/jpeg', bajty: 900, sirka: 40, vyska: 30, nahrate: false, originalTu: true, zdielana: true })
   await zosynchronizovane(a, b)
   expect(await pockaj(b.jadro.prilohy.info(f.id).pripravene())).toMatchObject({ originalTu: false, nahrate: false, zariadenie: a.jadro.toto.kluce.id })
   expect(await pockaj(b.jadro.prilohy.obsah(f.id))).toBeUndefined()
-  expect(await pockaj(b.jadro.prilohy.nahlad(f.id))).toBeUndefined()
+  expect(new Uint8Array(await (await pockaj(b.jadro.prilohy.nahlad(f.id)))!.arrayBuffer())).toEqual(jpeg.slice(0, 50))
   expect(new Uint8Array(await (await pockaj(a.jadro.prilohy.obsah(f.id)))!.arrayBuffer())).toEqual(jpeg)
   expect(s.ramce.some((x) => x.url.includes('/p/'))).toBe(false)
   // V úložisku zariadenia je fotka zašifrovaná.

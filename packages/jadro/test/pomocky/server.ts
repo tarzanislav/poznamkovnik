@@ -333,7 +333,7 @@ export class PriestorNaServeri {
       clenstvo_n: this.retaz?.n ?? null,
       okruhy: okruhy.map((o) => ({ okruh: o, por_max: this.rady[o].length, epocha: this.epochy[o] })),
       prilohy: false,
-      kvoty: { zmeny: 0, zmeny_max: 5_000_000, prilohy: 0, prilohy_max: 0 },
+      kvoty: { zmeny: this.velkost, zmeny_max: this.s.kvota ?? 5_000_000, prilohy: 0, prilohy_max: 0 },
       zariadenia: [...this.zariadenia].filter(([, z]) => z.clen === p.clen).map(([id, z]) => {
         const v = this.zablokovane.get(id)
         return { zariadenie: id, naposledy: z.naposledy, ...(v === undefined ? {} : { zablokovane: dekodujZablokuj(v).cas }) }
@@ -508,7 +508,7 @@ export class PriestorNaServeri {
             ? 'zmazany'
             : o.druh === 1 && this.s.stopDo > this.s.teraz()
               ? 'preplnene'
-              : o.druh === 1 && this.s.plno
+              : o.druh === 1 && (this.s.plno || (this.s.kvota !== undefined && this.velkost + bajty.length > this.s.kvota))
                 ? 'plny'
                 : undefined
       if (kod !== undefined) {
@@ -546,6 +546,11 @@ export class PriestorNaServeri {
     this.#rozposli({ typ: 'nove', okruh, od: rad.length, stopa: rad.at(-1)!.stopa, obalky: [bajty] }, (x) => this.druh === 'sukromny' || maPravoNaOkruh(x.rola!, okruh))
   }
 
+  /** Koľko miesta zaberajú obálky; skutočný server k tomu ráta aj stránky databázy. */
+  get velkost(): number {
+    return this.rady.flat().reduce((n, r) => n + r.bajty.length, 0)
+  }
+
   vyprazdni(okruh: CisloOkruhu, dok: IdHex): void {
     for (const r of this.rady[okruh]) if (r.dok === dok && r.druh === 1) r.bajty = r.bajty.slice(0, DLZKA_HLAVICKY)
   }
@@ -581,6 +586,8 @@ export class ServerVPamati {
   filter: Filter | undefined
   /** Zariadenia, ktoré nemajú sieť. */
   readonly offline = new Set<string>()
+  /** Kvóta zmien každého priestoru v bajtoch; bez nej server prijme všetko. */
+  kvota: number | undefined
   /** Zariadenia s pomalou sieťou; ako pomalou, hovorí `rychlost`. */
   readonly pomali = new Set<string>()
   /** Denný limit: do tohto času server neprijíma zmeny. */

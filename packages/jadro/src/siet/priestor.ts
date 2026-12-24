@@ -454,6 +454,7 @@ export class SynchronizaciaPriestoru {
   }
   #sietJeDobra(): void {
     this.#pomale = false
+    this.#fotkyOd = 0
     this.#rychlych = 0
     this.#rychlost = BAJTOV_ZA_MS
     if (this.#spojenie !== undefined) this.#spojenie.rychlost = BAJTOV_ZA_MS

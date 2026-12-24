@@ -1163,6 +1163,8 @@ export interface Priloha {
   readonly originalTu: boolean;
   /** Zmenšená čitateľná fotka je v priestore poznámky: vidia ju všetci, čo vidia poznámku, aj moje ostatné zariadenia. */
   readonly zdielana: boolean;
+  /** Má prísť aj ostatným; keď ešte nie je `zdielana`, je na ceste alebo čaká na miesto. Staršie fotky sa neposielajú samé. */
+  readonly preVsetkych: boolean;
   /** O koľko stupňov v smere hodinových ručičiek ju treba pri ukázaní otočiť. */
   readonly otocenie?: 90 | 180 | 270;
   /** Zariadenie, ktoré originál vytvorilo (na text „Fotka je zatiaľ len v zariadení …“). */

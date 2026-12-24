@@ -92,7 +92,7 @@ describe('S7 dáta starších verzií', () => {
     ['pole „druh“ v riadku dokumentu', (v) => premenuj(v, 'telefon', (t) => t.replaceAll('"druh":"poznamka"', '"druhX":"poznamka"'))],
     ['pole „spinavy“ (čo ešte neodišlo)', (v) => premenuj(v, 'telefon', (t) => t.replaceAll('"spinavy":true', '"spinavyX":true'))],
     ['pole „obsah“ fotky', (v) => premenuj(v, 'telefon', (t) => t.replaceAll('"obsah":{"$b"', '"obsahX":{"$b"'))],
-    ['záznam zariadenia v úschove', (v) => premenuj(v, 'telefon', (t) => t.replace('"zariadenie":"', '"zariadenieX":"'))],
+    ['záznam zariadenia v úschove', (v) => premenuj(v, 'telefon', (t) => t.replace('"zariadenie":"eyJ', '"zariadenieX":"eyJ'))],
     ['kľúčenka spoločného zariadenia v úschove', (v) => premenuj(v, 'kuchyna', (t) => t.replace('"rodina":"', '"rodinaX":"'))],
     ['odkaz, ktorý čaká na odoslanie', (v) => premenuj(v, 'telefon', (t) => t.replaceAll('Čaká na internet.', 'Iný text.'))],
     ['stĺpec na serveri', (v) => naServeri(v, (t) => t.replaceAll('stopa', 'stopaX'))],

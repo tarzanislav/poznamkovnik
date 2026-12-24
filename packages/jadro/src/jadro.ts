@@ -442,7 +442,7 @@ export class JadroImpl implements Jadro {
           this.#prepocitajStav()
           // Až po dočítaní: inak by zariadenie so starým kódom vrátilo zálohu, ktorú iné práve zrušilo.
           if (stav === undefined && sync.stav === 'synchronizovane') void this.#overZalohu().catch(() => {})
-          if (sync.cerstvost.aktualne) void this.prilohy.zosulad(id).catch(() => {})
+          for (const [x, z] of this.#zlozky) if (z.sync.cerstvost.aktualne) void this.prilohy.zosulad(x).catch(() => {})
         },
         podozrenie: (dovod) => this.#udalost({ druh: 'podozrivy_server', dovod }),
         neulozenych: (okruh) => this.spravca.neulozenych(id, okruh),
