@@ -7,8 +7,10 @@
   import { textMiery } from './jednotky'
   import { poCastiach } from './suroviny'
   import { rtxt } from './texty.svelte'
+  import type { ReceptZbierky } from './zbierka'
+  import { ztxt } from './zbierka.svelte'
 
-  let { recept, suroviny, porcie }: { recept: Recept; suroviny: readonly Surovina[]; porcie: number } = $props()
+  let { recept, suroviny, porcie }: { recept: Recept | ReceptZbierky; suroviny: readonly Surovina[]; porcie: number } = $props()
 </script>
 
 <Prenos>
@@ -27,6 +29,12 @@
     <ol>
       {#each recept.kroky as k (k.id)}<li>{k.text}</li>{/each}
     </ol>
+    {#if 'rady' in recept && recept.rady.length > 0}
+      <h2>{ztxt()?.rady}</h2>
+      <ul>
+        {#each recept.rady as r (r)}<li>{r}</li>{/each}
+      </ul>
+    {/if}
     {#if recept.zdroj_nazov}<p class="zdroj">{[recept.zdroj_nazov, recept.licencia].filter(Boolean).join(', ')}</p>{/if}
     {#if recept.zdroj_odkaz}<p class="zdroj">{rtxt().detail.zdroj}: {recept.zdroj_odkaz}</p>{/if}
   </article>

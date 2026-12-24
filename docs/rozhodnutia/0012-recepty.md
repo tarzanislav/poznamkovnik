@@ -54,14 +54,40 @@ Bežia na každej obrazovke, prežijú obnovenie stránky, majú meno receptu a 
 
 ## Zbierka
 
-`obsah/recepty`: `zbierka.json` (druh, porcie, čas, štítky, `vyskusane`), `sk.json` a `cs.json` (názov, suroviny po riadkoch, kroky). 46 receptov slovenskej a českej domácej kuchyne: 8 polievok, 21 hlavných jedál, 5 príloh a šalátov, 8 sladkých, 4 na raňajky; 27 z nich je bez mäsa. Vianočné sú kapustnica, kapor, zemiakový šalát a medovníčky.
+`obsah/recepty`: `zbierka.json` (druh, porcie, čas, práca, štítky, `vyskusane`), `sk.json` a `cs.json` (názov, suroviny po riadkoch, kroky, rady). **104 receptov** domácej kuchyne: 13 polievok, 43 hlavných jedál, 8 príloh a šalátov, 8 chlebov a pečiva, 20 sladkých, 12 raňajok a desiat. 70 z nich je bez mäsa, 12 je na Vianoce a Veľkú noc.
 
 - **Pôvod:** napísal ich vlastnými slovami jazykový model (Claude) z ustálených pomerov klasických jedál, nie sú prevzaté zo žiadnej kuchárky ani stránky. Licencia CC BY-SA 4.0, pri recepte je „Napísané pre Poznámkovník“.
 - **Nikto podľa nich ešte nevaril.** Každý má označenie „Zatiaľ nevyskúšané“ s vetou, čo to znamená. Kto recept uvarí a sedí, zmení mu `vyskusane` na `true`.
-- **Do rodiny sa nič neposiela**, kým si človek recept nepridá. „Pridať medzi moje“ aj „Dať do jedálnička“ urobia vlastnú kópiu (`kopia_z`, `zdroj_nazov`, `licencia`), druhý raz sa použije tá istá. Jedálniček tak vedie na recept aj u toho, kto má aplikáciu po nemecky.
-- **Nie je v nej** zaváranie, huby z lesa, surové vajcia ani mäso. Hydina, mleté mäso, rezne a ryby majú v kroku, ako spoznať, že sú hotové, strukoviny namáčanie a varenie domäkka.
-- **Vynechané**, lebo pomery alebo postup bez vyskúšania nie sú dosť isté: parené buchty, vianočka, ryžový nákyp a ovocné knedle. Domáca majonéza chýba pre surové vajcia.
-- **Test** (`app/test/zbierka.test.ts`): každá surovina sa rozoberie a je v postupe a naopak, časy spozná časovač, sk a cs majú rovnaké množstvá, časy aj stupne, štítok „Bez mäsa“ sedí so surovinami, zakázané slová tam nie sú. Chuť a správnosť pomerov test nepovie.
+- **Do rodiny sa nič neposiela**, kým si človek recept nepridá. „Pridať medzi moje“ aj „Dať do jedálnička“ urobia vlastnú kópiu (`kopia_z`, `zdroj_nazov`, `licencia`), druhý raz sa použije tá istá. Jedálniček tak vedie na recept aj u toho, kto má aplikáciu po nemecky. Rady idú v kópii za posledný krok.
+- **Nie je v nej** zaváranie, huby z lesa, surové vajcia ani mäso. Hydina, mleté mäso, rezne a ryby majú v kroku, ako spoznať, že sú hotové, strukoviny namáčanie a varenie domäkka, ryža včasné chladenie.
+- **Štítkov** je deväť a jeden recept môže mať viac. Na telefóne sú v jednom riadku, ktorý sa posúva, na počítači vedľa seba.
+- **Test** (`app/test/zbierka.test.ts`): každá surovina sa rozoberie a je v postupe a naopak, časy spozná časovač, sk a cs majú rovnaké množstvá, časy aj stupne, kysnuté cestá majú vodu, soľ a droždie v medziach, štítok „Bez mäsa“ sedí so surovinami, zakázané slová tam nie sú. Chuť a správnosť pomerov test nepovie.
+
+### Chlieb
+
+Šesť receptov pre toho, kto pečie prvý raz, bez robota a bez zvláštnych pomôcok, od najľahšieho. Pri každom je celkový čas a z neho práca, voda v ml aj gramoch, sušené droždie a prepočet na čerstvé (trikrát toľko), teplota s ventilátorom aj bez, skúška prstom, 96 °C v strede a „Keď sa nepodarí“. Kvások nie je. Pomery na 100 % múky:
+
+| Chlieb | Voda | Soľ | Sušené droždie | Iné |
+| --- | --- | --- | --- | --- |
+| z hrnca bez miesenia (cez noc) | 72 | 2 | 0,2 | |
+| jednoduchý z formy | 66 | 2 | 1,4 | olej 5 |
+| pšenično-ražný s rascou | 68 | 2 | 1,4 | ražná múka 30, ocot 3 |
+| zemiakový | 40 | 2 | 1,4 | zemiaky 50, olej 5; aj s vodou zo zemiakov asi 79 |
+| žemle | 30 a mlieko 30 | 2 | 1,4 | maslo 6, cukor 1 |
+| placky z panvice | 20 a jogurt 50 | 2 | 1 | olej 9 |
+
+### Druhý prepočet (24. 12. 2026)
+
+Všetky recepty prešli ešte raz ako pri kontrole: tekutina a múka, droždie a prášok, soľ na hmotnosť jedla, teplota a čas, veľkosť formy, porcie. V prvých 46 sa opravilo:
+
+- **soľ:** viac v kuracom paprikáši, rizote, leče a šošovici na kyslo, menej v cesnakovej polievke a bryndzových haluškách;
+- **šošovicová polievka** má 1,8 l vody namiesto 1,5; **ovsená kaša** polovicu škorice;
+- **perník** má prášok do pečiva namiesto sódy, lebo v ňom nie je dosť kyslého, čo by ju spotrebovalo;
+- **bábovka** sa pečie 50 minút, nie 45, a má uvedený objem formy; **bublanina a perník** veľkosť plechu;
+- **celkový čas** je dlhší pri lokšiach, plackách, šúľancoch, bábovke, medovníčkoch, vanilkových rožkoch a lineckom, lebo sa pečú po častiach;
+- pri **ryži** je, čo so zvyškom.
+
+**Vynechané:** karbonara (vajcia by ostali polosurové), bravčové na rasci, strapačky, tvarohová štrúdľa, mazanec a rohlíky (veľmi blízke tomu, čo v zbierke už je), quiche, puding, orechový koláč a oriešky, parené buchty a ryžový nákyp (pomery alebo formy nie sú bez vyskúšania dosť isté). Domáca majonéza chýba pre surové vajcia.
 
 ## Čítanie nahlas
 
@@ -105,6 +131,6 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 
 ## Veľkosť
 
-Prvá obrazovka sa nezmenila (strop 95 kB drží). Recepty pridali asi 45 kB, zbierka s čítaním 24 kB; spolu s Dôležitými dňami majú ostatné časti 560 kB a strop je 580. Modul aj jeho texty sa načítajú, až keď ho niekto otvorí; texty jedného jazyka aj s Prehľadom.
+Prvá obrazovka sa nezmenila (strop 95 kB drží). Recepty pridali asi 45 kB, zbierka s čítaním 51 kB; ostatné časti majú spolu 633 kB a strop je 650. Modul aj jeho texty sa načítajú, až keď ho niekto otvorí; texty jedného jazyka aj s Prehľadom.
 
 Strážia to časti `v`, `v2` a `v3` v `skusky/skusky.py`, testy R54 až R57 (`docs/testy-jadra.md`), `app/test/recepty.test.ts`, `app/test/zbierka.test.ts` a náhodná séria `SERIA=recepty`.

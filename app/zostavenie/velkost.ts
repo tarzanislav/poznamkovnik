@@ -18,9 +18,9 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'prvá obrazovka (kód a štýly)', patri: (s, vstupne) => vstupne.has(s), strop: 95 },
   // Pripomienky s jazykovými pravidlami pridali asi 60 kB, Prehľad s textami, kalendármi menín a počasím 30 kB, Dôležité dni
   // s textami piatich jazykov a zdrobneninami 50 kB, Recepty a jedálniček s mierami a časmi v piatich jazykoch 45 kB,
-  // zbierka receptov v dvoch jazykoch s čítaním nahlas 24 kB, Rozpočet so slovníkom kategórií
+  // zbierka 104 receptov v dvoch jazykoch s čítaním nahlas 51 kB (sťahuje sa len jeden jazyk), Rozpočet so slovníkom kategórií
   // v piatich jazykoch 45 kB; prvá obrazovka na ne nečaká a zbierka sa číta, až keď ju niekto otvorí.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 630 },
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 650 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.

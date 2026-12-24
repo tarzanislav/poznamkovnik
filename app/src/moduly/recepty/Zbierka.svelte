@@ -70,11 +70,15 @@
   }
   .stitky {
     display: flex;
-    flex-wrap: wrap;
     gap: 8px;
-    margin: var(--m-3) 0;
+    margin: var(--m-3) calc(-1 * var(--kraj) - var(--vpravo)) var(--m-3) calc(-1 * var(--kraj) - var(--vlavo));
+    padding: 4px calc(var(--kraj) + var(--vpravo)) 4px calc(var(--kraj) + var(--vlavo));
+    overflow-x: auto;
+    scrollbar-width: none;
   }
+  /* Na telefóne sú v jednom riadku, ktorý sa posúva; recepty tak nezačínajú až v polovici obrazovky. */
   .stitky button {
+    flex: none;
     min-height: var(--dotyk);
     padding: 6px 14px;
     border: 0;
@@ -106,6 +110,12 @@
     }
     .posun > :global(*) {
       max-width: 1080px;
+    }
+    .stitky {
+      flex-wrap: wrap;
+      margin: var(--m-3) 0;
+      padding: 0;
+      overflow: visible;
     }
     .pole {
       max-width: 30rem;
