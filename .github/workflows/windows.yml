@@ -5,7 +5,7 @@ name: Windows (skúšobný inštalátor)
 on:
   workflow_dispatch:
   push:
-    branches: [praca/windows, vyvoj]
+    branches: [vyvoj]
     paths:
       - 'src-tauri/**'
       - '!src-tauri/gen/android/**'
