@@ -179,6 +179,8 @@ class Telefon:
         self.pis(self.prvok("dialog textarea"), text)
         self.js(ULOZ_POZNAMKU)
         cakaj(lambda: text in self.nazvy() and not self.js("return !!document.querySelector('dialog')"), f"poznámka „{text}“")
+        # Oznam s Vrátiť a Otvoriť svieti 9 s a na ďalšej obrazovke leží nad jej koncom; tu ho človek zavrie.
+        self.js("document.querySelectorAll('.toast .zavri').forEach((x) => x.click())")
 
 
 def ok(plati, co: str) -> None:
