@@ -103,7 +103,7 @@
   <h1>{recept.nazov}</h1>
   <p class="meta">
     {#if volbaKomu}<span><Ikona meno={spolocny ? 'rodina' : 'clovek'} velkost={18} />{spolocny ? txt().nakupy.vidiRodina : txt().nakupy.lenJa}</span>{/if}
-    {#if zoZbierky}<span><Ikona meno="hodiny" velkost={18} />{[dlzka(zoZbierky.udaje.minut), zoZbierky.udaje.den_vopred && ztxt()?.denVopred].filter(Boolean).join(', ')}</span>{/if}
+    {#if zoZbierky}<span><Ikona meno="hodiny" velkost={18} />{[dlzka(zoZbierky.udaje.minut), zoZbierky.udaje.praca && `${ztxt()?.praca} ${dlzka(zoZbierky.udaje.praca)}`, zoZbierky.udaje.den_vopred && ztxt()?.denVopred].filter(Boolean).join(', ')}</span>{/if}
     {#if recept.zdroj_nazov}<span>{[recept.zdroj_nazov, recept.licencia].filter(Boolean).join(', ')}</span>{/if}
     {#if recept.zdroj_odkaz}<a href={recept.zdroj_odkaz} target="_blank" rel="noreferrer noopener">{rtxt().detail.zdroj}: {new URL(recept.zdroj_odkaz).host}</a>{/if}
   </p>
@@ -138,6 +138,12 @@
           {#each recept.kroky as k, i (k.id)}<li><span class="cislo cisla" aria-hidden="true">{i + 1}</span><p><Krok text={k.text} {recept} cislo={i} /></p></li>{/each}
         </ol>
       {:else}<p class="tlmene">{rtxt().detail.bezPostupu}</p>{/if}
+      {#if zoZbierky && zoZbierky.rady.length > 0}
+        <h2 class="rady">{ztxt()?.rady}</h2>
+        <ul class="harok">
+          {#each zoZbierky.rady as r (r)}{@const i = r.indexOf(':')}<li><b>{r.slice(0, i + 1)}</b>{r.slice(i + 1)}</li>{/each}
+        </ul>
+      {/if}
     </section>
   </div>
 </div>
@@ -267,6 +273,17 @@
     padding: 14px var(--m-4) 14px var(--vnutro);
   }
   ol li:not(:last-child) {
+    border-bottom: 1px solid var(--linka);
+  }
+  .rady {
+    margin: var(--m-5) 0 10px;
+  }
+  ul li {
+    padding: 12px var(--m-4);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  ul li:not(:last-child) {
     border-bottom: 1px solid var(--linka);
   }
   .cislo {

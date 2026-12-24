@@ -929,5 +929,213 @@
       "Jablko nastrouhej, vmíchej ho i se skořicí a vař ještě 2 minuty.",
       "Rozděl do misek a přelij medem."
     ]
+  },
+  "chlieb-z-hrnca": {
+    "nazov": "Chléb z hrnce bez hnětení",
+    "suroviny": [
+      "500 g chlebové mouky (nebo hladké)",
+      "10 g soli (zarovnaná lžička má asi 6 g)",
+      "1 g sušeného droždí (celá lžička má asi 3 g, čerstvého je potřeba třikrát tolik)",
+      "360 ml vody (v gramech stejně)"
+    ],
+    "kroky": [
+      "Nejdřív si najdi hrnec s pokličkou o objemu 3 až 5 litrů. Hrnec, poklička i její úchytka musí snést 230 °C. Vhodný je litinový, ocelový nebo smaltovaný; plast a dřevo to nesnesou a sklo by mohlo prasknout.",
+      "Večer smíchej v míse mouku, sůl a sušené droždí. Čerstvé droždí rozdrob do vody.",
+      "Přilij vodu. Na dotek nemá být ani teplá, ani studená.",
+      "Míchej vařečkou 1 minutu, dokud je někde vidět suchá mouka. Těsto je potrhané a lepí, tak to má být. Nehněť ho a mouku nepřidávej.",
+      "Mísu přikryj talířem a nech ji při pokojové teplotě 12 hodin.",
+      "Ráno má být těsto aspoň dvojnásobné a plné bublin. Když ještě není, kuchyň je chladnější a je potřeba počkat 2 až 4 hodiny.",
+      "Vál dobře pomouči a těsto na něj vyklop. Pomoučenýma rukama přelož okraje do středu ze všech čtyř stran.",
+      "Otoč ho spojem dolů na papír na pečení, lehce pomouči, přikryj utěrkou a nech kynout 60 minut.",
+      "Prázdný hrnec i s pokličkou dej na rošt do spodní třetiny trouby. Troubu předehřej na 230 °C, s ventilátorem na 210 °C. Začni 30 minut předtím, než těsto dokyne.",
+      "Zatlač do těsta prstem. Když se důlek vrací pomalu a kousek z něj zůstane, může se péct. Když hned zmizí, počkej ještě 15 minut.",
+      "Vezmi si dvě silné suché chňapky, hrnec vyndej a polož na sporák. Pozor, rozpálená je i poklička a ucha.",
+      "Těsto spusť do hrnce i s papírem, přikryj a vrať do trouby.",
+      "Peč přikryté 30 minut.",
+      "Pokličku sundej chňapkou směrem od sebe, vychází horká pára. Peč ještě 15 minut, dokud kůrka není tmavě hnědá.",
+      "Chléb vyndej a poklepej na něj zespodu. Když zní dutě, je hotový; s teploměrem má uprostřed asi 96 °C. Jinak ho peč ještě 5 minut.",
+      "Nech ho vychladnout na mřížce aspoň 2 hodiny. Vnitřek ještě tuhne, teplý by se při krájení lepil."
+    ],
+    "rady": [
+      "Kuchyň je chladná: mísu dej do vypnuté trouby, ve které svítí světlo. Čekej podle bublin a objemu, ne podle hodin.",
+      "Těsto se roztéká: překládej ho mokrýma rukama nebo stěrkou. Příště dej o 30 ml vody méně, hlavně s hladkou moukou.",
+      "Papír na pečení: na obalu má napsáno, kolik stupňů snese. Když méně než 230, zahřej troubu jen na tolik a peč o 5 minut déle.",
+      "Chléb je nízký: kynul krátce nebo příliš dlouho, nebo hrnec nebyl dost rozpálený.",
+      "Uvnitř je lepkavý: pekl se krátce nebo se krájel teplý. Příště přidej 5 až 10 minut bez pokličky.",
+      "Kůrka je spálená: příště dej hrnec o příčku výš a pod něj prázdný plech."
+    ]
+  },
+  "chlieb-z-formy": {
+    "nazov": "Jednoduchý chléb z formy",
+    "suroviny": [
+      "500 g chlebové mouky (nebo hladké)",
+      "7 g sušeného droždí (nebo třikrát tolik čerstvého)",
+      "10 g soli (zarovnaná lžička má asi 6 g)",
+      "330 ml vody (v gramech stejně)",
+      "2 lžíce oleje"
+    ],
+    "kroky": [
+      "V míse smíchej mouku, sušené droždí a sůl. Čerstvé droždí rozdrob do vody.",
+      "Přilij vlažnou vodu a polovinu oleje. Vlažná je, když ji na zápěstí skoro není cítit. Horká by droždí zničila.",
+      "Zamíchej vařečkou, přikryj a nech 10 minut odpočinout. Mouka nasákne a těsto se bude hníst snáz.",
+      "Vyklop ho na vál a hněť 8 minut: dlaní odtlač, přelož, pootoč a znovu. Hotové je hladké, pružné a lepí už jen trochu.",
+      "Dej ho zpátky do mísy, přikryj a nech kynout na teplém místě 60 minut, dokud nemá dvojnásobný objem.",
+      "Formu dlouhou 25 až 30 cm vymaž zbytkem oleje.",
+      "Těsto vyklop, rukou ho zplošti na šířku formy, pevně sroluj a polož do ní spojem dolů.",
+      "Přikryj a nech kynout 40 minut, dokud nevystoupí asi po okraj formy.",
+      "Zatímco kyne, dej rošt do spodní třetiny trouby a předehřej ji na 220 °C, s ventilátorem na 200 °C.",
+      "Zatlač do těsta prstem. Když se důlek vrací pomalu a kousek z něj zůstane, může se péct. Když hned zmizí, počkej ještě 10 minut.",
+      "Peč 40 minut. Když kůrka hnědne moc rychle, zakryj ji alobalem.",
+      "Chléb vyklop chňapkami z formy a poklepej na něj zespodu. Když zní dutě, je hotový; s teploměrem má uprostřed asi 96 °C. Jinak ho vrať do trouby bez formy na 5 minut.",
+      "Nech ho vychladnout na mřížce aspoň 60 minut. Vnitřek ještě tuhne, teplý by se při krájení lepil."
+    ],
+    "rady": [
+      "Těsto lepí: počkej 10 minut, mouka ještě nasákne vodu. Ruce si potři olejem. Teprve potom přidej lžíci mouky, nejvýš dvě.",
+      "Těsto je suché a praská: namoč si ruce a zapracuj do něj lžíci vody.",
+      "Nekyne: kuchyň je asi chladná. Mísu dej do vypnuté trouby, ve které svítí světlo, a čekej podle objemu, ne podle hodin. Může to trvat i dvakrát déle.",
+      "Chléb je nízký: kynul krátce, nebo tak dlouho, že v troubě klesl. Příště se řiď otiskem prstu.",
+      "Uvnitř je lepkavý: pekl se krátce nebo se krájel teplý. Příště přidej 5 až 10 minut.",
+      "Kůrka je spálená: příště ji zakryj alobalem dřív nebo dej formu o příčku níž."
+    ]
+  },
+  "psenicno-razny-chlieb": {
+    "nazov": "Pšenično-žitný chléb s kmínem",
+    "suroviny": [
+      "350 g chlebové mouky (nebo hladké)",
+      "150 g žitné mouky",
+      "7 g sušeného droždí (nebo třikrát tolik čerstvého)",
+      "10 g soli (zarovnaná lžička má asi 6 g)",
+      "1 lžíce kmínu",
+      "340 ml vody (v gramech stejně)",
+      "1 lžíce octa"
+    ],
+    "kroky": [
+      "V míse smíchej obě mouky, sušené droždí, sůl a kmín. Čerstvé droždí rozdrob do vody.",
+      "Přilij vlažnou vodu a ocet. Vlažná je, když ji na zápěstí skoro není cítit. Ocet v chlebu není cítit, jen pomáhá, aby vnitřek nebyl mazlavý.",
+      "Zamíchej vařečkou, přikryj a nech 10 minut odpočinout.",
+      "Vyklop na vál a hněť 8 minut. Těsto s žitnou moukou lepí víc, proto si raději namoč ruce a mouku nepřidávej.",
+      "Dej ho zpátky do mísy, přikryj a nech kynout na teplém místě 75 minut, dokud nemá skoro dvojnásobný objem.",
+      "Vyklop ho na pomoučený vál, okraje přelož do středu a vytvaruj bochník.",
+      "Polož ho spojem dolů na papír na pečení, pomouči, přikryj utěrkou a nech kynout 40 minut.",
+      "Plech dej do střední příčky a na dno trouby kovovou misku. Troubu předehřej na 230 °C, s ventilátorem na 210 °C. Začni 20 minut předtím, než těsto dokyne.",
+      "Zatlač do těsta prstem. Když se důlek vrací pomalu a kousek z něj zůstane, může se péct. Když hned zmizí, počkej ještě 10 minut.",
+      "Ostrým nožem bochník jednou podélně nařízni, asi 1 cm hluboko.",
+      "Sesuň ho i s papírem na horký plech. Do misky na dně vlij 200 ml horké vody a troubu hned zavři. Měj chňapky a obličej dál, pára pálí.",
+      "Peč 15 minut.",
+      "Troubu otevři, odstup, nech vyjít páru a misku chňapkami vyndej. Teplotu sniž na 200 °C, s ventilátorem na 180 °C.",
+      "Peč ještě 30 minut.",
+      "Chléb vyndej a poklepej na něj zespodu. Když zní dutě, je hotový; s teploměrem má uprostřed asi 96 °C. Jinak ho peč ještě 5 minut.",
+      "Nech ho vychladnout na mřížce aspoň 2 hodiny. Vnitřek ještě tuhne, teplý by se při krájení lepil."
+    ],
+    "rady": [
+      "Těsto lepí: s žitnou moukou je to tak správně. Pomůžou mokré ruce a stěrka, ne mouka.",
+      "Těsto se roztéká do šířky: bochník tvaruj pevněji nebo ho upeč ve formě dlouhé 25 až 30 cm.",
+      "Nekyne: kuchyň je asi chladná. Mísu dej do vypnuté trouby, ve které svítí světlo, a čekej podle objemu, ne podle hodin. Může to trvat i dvakrát déle.",
+      "Chléb je nízký: kynul krátce, nebo tak dlouho, že v troubě klesl. Příště se řiď otiskem prstu.",
+      "Uvnitř je lepkavý: pekl se krátce nebo se krájel teplý. Příště přidej 5 až 10 minut.",
+      "Kůrka je spálená: příště ji po snížení teploty zakryj alobalem."
+    ]
+  },
+  "zemiakovy-chlieb": {
+    "nazov": "Bramborový chléb",
+    "suroviny": [
+      "250 g brambor",
+      "500 g chlebové mouky (nebo hladké)",
+      "7 g sušeného droždí (nebo třikrát tolik čerstvého)",
+      "10 g soli (zarovnaná lžička má asi 6 g)",
+      "200 ml vody (v gramech stejně)",
+      "2 lžíce oleje"
+    ],
+    "kroky": [
+      "Brambory omyj a uvař ve slupce doměkka, trvá to asi 25 minut.",
+      "Oloupej je, ještě teplé rozmačkej vidličkou dohladka a nech vychladnout, dokud nejsou jen vlažné. Horké by droždí zničily.",
+      "V míse smíchej mouku, sušené droždí a sůl. Čerstvé droždí rozdrob do vody. Přidej brambory a olej.",
+      "Přilij tři čtvrtiny vlažné vody a zamíchej. Zbytek přidej, jen když zůstává suchá mouka; brambory mají vody jednou víc, jednou míň.",
+      "Přikryj a nech 10 minut odpočinout.",
+      "Vyklop na vál a hněť 8 minut. Hotové těsto je měkké, pružné a lepí jen trochu.",
+      "Dej ho zpátky do mísy, přikryj a nech kynout na teplém místě 60 minut, dokud nemá dvojnásobný objem.",
+      "Vyklop ho na pomoučený vál, okraje přelož do středu a vytvaruj bochník.",
+      "Polož ho spojem dolů na papír na pečení, pomouči, přikryj utěrkou a nech kynout 40 minut.",
+      "Plech dej do střední příčky a na dno trouby kovovou misku. Troubu předehřej na 220 °C, s ventilátorem na 200 °C. Začni 20 minut předtím, než těsto dokyne.",
+      "Zatlač do těsta prstem. Když se důlek vrací pomalu a kousek z něj zůstane, může se péct. Když hned zmizí, počkej ještě 10 minut.",
+      "Bochník jednou podélně nařízni, asi 1 cm hluboko, a sesuň ho i s papírem na horký plech.",
+      "Do misky na dně vlij 200 ml horké vody a troubu hned zavři. Měj chňapky a obličej dál, pára pálí.",
+      "Peč 15 minut.",
+      "Troubu otevři, odstup, nech vyjít páru a misku chňapkami vyndej. Teplotu sniž na 200 °C, s ventilátorem na 180 °C.",
+      "Peč ještě 35 minut.",
+      "Chléb vyndej a poklepej na něj zespodu. Když zní dutě, je hotový; s teploměrem má uprostřed asi 96 °C. Jinak ho peč ještě 5 minut.",
+      "Nech ho vychladnout na mřížce aspoň 60 minut. Vnitřek ještě tuhne, teplý by se při krájení lepil."
+    ],
+    "rady": [
+      "Těsto lepí: počkej 10 minut, mouka ještě nasákne vodu. Ruce si potři olejem. Teprve potom přidej lžíci mouky, nejvýš dvě.",
+      "Těsto je suché a praská: zapracuj odloženou vodu po lžících.",
+      "Nekyne: kuchyň je asi chladná. Mísu dej do vypnuté trouby, ve které svítí světlo, a čekej podle objemu, ne podle hodin. Může to trvat i dvakrát déle.",
+      "Chléb je nízký: kynul krátce, nebo tak dlouho, že v troubě klesl. Příště se řiď otiskem prstu.",
+      "Uvnitř je lepkavý: pekl se krátce nebo se krájel teplý. Příště přidej 5 až 10 minut.",
+      "Kůrka je spálená: příště ji po snížení teploty zakryj alobalem."
+    ]
+  },
+  "domace-zemle": {
+    "nazov": "Domácí bulky",
+    "suroviny": [
+      "500 g hladké mouky (nebo chlebové)",
+      "7 g sušeného droždí (nebo třikrát tolik čerstvého)",
+      "10 g soli (zarovnaná lžička má asi 6 g)",
+      "1 lžička cukru",
+      "150 ml mléka (v gramech stejně)",
+      "150 ml vody (v gramech stejně)",
+      "30 g másla"
+    ],
+    "kroky": [
+      "V míse smíchej mouku, sušené droždí, sůl a cukr. Čerstvé droždí rozdrob do vody.",
+      "Máslo rozpusť, přilij k němu mléko a vodu. Směs má být vlažná, na zápěstí ji skoro není cítit.",
+      "Vlij ji k mouce, zamíchej vařečkou, přikryj a nech 10 minut odpočinout.",
+      "Vyklop na vál a hněť 8 minut, dokud není těsto hladké a pružné.",
+      "Dej ho zpátky do mísy, přikryj a nech kynout na teplém místě 60 minut, dokud nemá dvojnásobný objem.",
+      "Těsto rozděl na deset stejných kousků. Každý přikryj dlaní a kruž s ním po válu, dokud z něj není hladká kulička.",
+      "Kuličky polož na plech s papírem na pečení, nech mezi nimi místo, lehce je zplošti a přikryj utěrkou. Nech kynout 30 minut.",
+      "Zatímco kynou, dej na dno trouby kovovou misku a troubu předehřej na 220 °C, s ventilátorem na 200 °C.",
+      "Bulky potři vodou a ostrým nožem nařízni, asi 0,5 cm hluboko.",
+      "Plech dej do střední příčky. Do misky na dně vlij 200 ml horké vody a troubu hned zavři. Měj chňapky a obličej dál, pára pálí.",
+      "Peč 18 minut dozlatova. Hotové jsou, když mají hnědý i spodek a po poklepání znějí dutě; s teploměrem mají uprostřed asi 96 °C.",
+      "Nech je vychladnout na mřížce aspoň 20 minut."
+    ],
+    "rady": [
+      "Těsto lepí: počkej 10 minut, mouka ještě nasákne vodu. Teprve potom přidej lžíci mouky, nejvýš dvě.",
+      "Těsto je suché a praská: namoč si ruce a zapracuj do něj lžíci vody.",
+      "Nekyne: kuchyň je asi chladná. Mísu dej do vypnuté trouby, ve které svítí světlo, a čekej podle objemu, ne podle hodin. Může to trvat i dvakrát déle.",
+      "Bulky jsou nízké: podruhé kynuly krátce, nebo tak dlouho, že v troubě klesly.",
+      "Uvnitř jsou lepkavé: příště přidej 3 až 5 minut.",
+      "Jsou tmavé a tvrdé: pekly se dlouho. Příště je vyndej dřív a hned přikryj utěrkou, změknou."
+    ]
+  },
+  "chlebove-placky": {
+    "nazov": "Chlebové placky z pánve",
+    "suroviny": [
+      "300 g hladké mouky (nebo chlebové)",
+      "3 g sušeného droždí (zarovnaná lžička má asi 3 g, čerstvého je potřeba třikrát tolik)",
+      "6 g soli (zarovnaná lžička má asi 6 g)",
+      "150 g bílého jogurtu",
+      "60 ml vody (v gramech stejně)",
+      "2 lžíce oleje"
+    ],
+    "kroky": [
+      "V míse smíchej mouku, sušené droždí a sůl. Čerstvé droždí rozdrob do vody.",
+      "Přidej jogurt pokojové teploty, vlažnou vodu a olej a zamíchej vařečkou.",
+      "Vyklop na vál a hněť 5 minut, dokud není těsto hladké a měkké.",
+      "Dej ho zpátky do mísy, přikryj a nech kynout na teplém místě 60 minut, dokud nemá dvojnásobný objem.",
+      "Rozděl ho na šest kuliček, přikryj utěrkou a nech 10 minut odpočinout, budou se snáz válet.",
+      "Na pomoučeném vále vyválej každou na placku silnou asi 5 mm.",
+      "Pánev bez oleje rozehřej na středním ohni. Je dost horká, když na ní kapka vody hned zasyčí.",
+      "Placku peč 2 minuty, dokud se na ní neudělají bubliny a zespodu hnědé skvrny. Otoč ji a peč ještě 2 minuty.",
+      "Hotové zabal do čisté utěrky, zůstanou měkké. Nejlepší jsou teplé."
+    ],
+    "rady": [
+      "Těsto lepí: počkej 10 minut, mouka ještě nasákne. Teprve potom přidej lžíci mouky.",
+      "Placky se při válení stahují: nech těsto odpočinout ještě 10 minut.",
+      "Nekyne: kuchyň je asi chladná. Mísu dej do vypnuté trouby, ve které svítí světlo, a čekej podle objemu, ne podle hodin.",
+      "Zvenku jsou spálené a uvnitř syrové: stáhni oheň a vyválej je tenčí.",
+      "Jsou tvrdé: pekly se dlouho na slabém ohni. Pánev má být teplejší a čas kratší."
+    ]
   }
 }

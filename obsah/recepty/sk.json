@@ -929,5 +929,213 @@
       "Jablko nastrúhaj, vmiešaj ho aj so škoricou a var ešte 2 minúty.",
       "Rozdeľ do misiek a polej medom."
     ]
+  },
+  "chlieb-z-hrnca": {
+    "nazov": "Chlieb z hrnca bez miesenia",
+    "suroviny": [
+      "500 g chlebovej múky (alebo hladkej)",
+      "10 g soli (zarovnaná lyžička má asi 6 g)",
+      "1 g sušeného droždia (celá lyžička má asi 3 g, čerstvého treba trikrát toľko)",
+      "360 ml vody (v gramoch rovnako)"
+    ],
+    "kroky": [
+      "Najprv si nájdi hrniec s pokrievkou a objemom 3 až 5 litrov. Hrniec, pokrievka aj jej úchytka musia zniesť 230 °C. Vhodný je liatinový, oceľový alebo smaltovaný; plast a drevo to neznesú a sklo by mohlo prasknúť.",
+      "Večer zmiešaj v mise múku, soľ a sušené droždie. Čerstvé droždie rozdrob do vody.",
+      "Prilej vodu. Na dotyk nemá byť ani teplá, ani studená.",
+      "Miešaj vareškou 1 minútu, kým nikde nevidno suchú múku. Cesto je strapaté a lepí, tak to má byť. Nemies ho a múku nepridávaj.",
+      "Misu prikry tanierom a nechaj ju pri izbovej teplote 12 hodín.",
+      "Ráno má byť cesto aspoň dvojnásobné a plné bublín. Keď ešte nie je, kuchyňa je chladnejšia a treba počkať 2 až 4 hodiny.",
+      "Dosku dobre pomúč a cesto na ňu vyklop. Pomúčenými rukami prelož okraje do stredu zo všetkých štyroch strán.",
+      "Otoč ho spojom nadol na papier na pečenie, zľahka pomúč, prikry utierkou a nechaj kysnúť 60 minút.",
+      "Prázdny hrniec aj s pokrievkou daj na rošt do spodnej tretiny rúry. Rúru zohrej na 230 °C, s ventilátorom na 210 °C. Začni 30 minút predtým, než cesto dokysne.",
+      "Zatlač do cesta prstom. Keď sa jamka vracia pomaly a kúsok z nej ostane, môže sa piecť. Keď hneď zmizne, počkaj ešte 15 minút.",
+      "Vezmi si dve hrubé suché chňapky, hrniec vyber a polož na sporák. Pozor, rozpálená je aj pokrievka a uchá.",
+      "Cesto spusť do hrnca aj s papierom, prikry a vráť do rúry.",
+      "Peč prikryté 30 minút.",
+      "Pokrievku zlož chňapkou smerom od seba, vychádza horúca para. Peč ešte 15 minút, kým kôrka nie je tmavohnedá.",
+      "Chlieb vyber a poklep naň zospodu. Keď znie duto, je hotový; s teplomerom má v strede asi 96 °C. Inak ho peč ešte 5 minút.",
+      "Nechaj ho vychladnúť na mriežke aspoň 2 hodiny. Vnútro ešte tuhne, teplý by sa pri krájaní lepil."
+    ],
+    "rady": [
+      "Kuchyňa je chladná: misu daj do vypnutej rúry, v ktorej svieti svetlo. Čakaj podľa bublín a objemu, nie podľa hodín.",
+      "Cesto sa rozteká: prekladaj ho mokrými rukami alebo stierkou. Nabudúce daj o 30 ml vody menej, najmä s hladkou múkou.",
+      "Papier na pečenie: na obale má napísané, koľko stupňov znesie. Keď menej než 230, zohrej rúru len na toľko a peč o 5 minút dlhšie.",
+      "Chlieb je nízky: kysol krátko alebo príliš dlho, alebo hrniec nebol dosť rozpálený.",
+      "Vnútri je lepkavý: piekol sa krátko alebo sa krájal teplý. Nabudúce pridaj 5 až 10 minút bez pokrievky.",
+      "Kôrka je spálená: nabudúce daj hrniec o priečku vyššie a pod neho prázdny plech."
+    ]
+  },
+  "chlieb-z-formy": {
+    "nazov": "Jednoduchý chlieb z formy",
+    "suroviny": [
+      "500 g chlebovej múky (alebo hladkej)",
+      "7 g sušeného droždia (alebo trikrát toľko čerstvého)",
+      "10 g soli (zarovnaná lyžička má asi 6 g)",
+      "330 ml vody (v gramoch rovnako)",
+      "2 lyžice oleja"
+    ],
+    "kroky": [
+      "V mise zmiešaj múku, sušené droždie a soľ. Čerstvé droždie rozdrob do vody.",
+      "Prilej vlažnú vodu a polovicu oleja. Vlažná je, keď ju na zápästí takmer necítiť. Horúca by droždie zničila.",
+      "Zamiešaj vareškou, prikry a nechaj 10 minút odpočívať. Múka nasiakne a cesto sa bude miesiť ľahšie.",
+      "Vyklop ho na dosku a mies 8 minút: dlaňou odtlač, prelož, pootoč a znova. Hotové je hladké, pružné a lepí už len trochu.",
+      "Daj ho späť do misy, prikry a nechaj kysnúť na teplom mieste 60 minút, kým nemá dvojnásobný objem.",
+      "Formu dlhú 25 až 30 cm vymaž zvyškom oleja.",
+      "Cesto vyklop, rukou ho splošti na šírku formy, pevne zroluj a polož do nej spojom nadol.",
+      "Prikry a nechaj kysnúť 40 minút, kým nevystúpi asi po okraj formy.",
+      "Kým kysne, daj rošt do spodnej tretiny rúry a zohrej ju na 220 °C, s ventilátorom na 200 °C.",
+      "Zatlač do cesta prstom. Keď sa jamka vracia pomaly a kúsok z nej ostane, môže sa piecť. Keď hneď zmizne, počkaj ešte 10 minút.",
+      "Peč 40 minút. Keď kôrka hnedne prirýchlo, zakry ju alobalom.",
+      "Chlieb vyklop chňapkami z formy a poklep naň zospodu. Keď znie duto, je hotový; s teplomerom má v strede asi 96 °C. Inak ho vráť do rúry bez formy na 5 minút.",
+      "Nechaj ho vychladnúť na mriežke aspoň 60 minút. Vnútro ešte tuhne, teplý by sa pri krájaní lepil."
+    ],
+    "rady": [
+      "Cesto lepí: počkaj 10 minút, múka ešte nasiakne vodu. Ruky si potri olejom. Až potom pridaj lyžicu múky, najviac dve.",
+      "Cesto je suché a praská: namoč si ruky a zapracuj do neho lyžicu vody.",
+      "Nekysne: kuchyňa je asi chladná. Misu daj do vypnutej rúry, v ktorej svieti svetlo, a čakaj podľa objemu, nie podľa hodín. Môže to trvať aj dvakrát dlhšie.",
+      "Chlieb je nízky: kysol krátko, alebo tak dlho, že v rúre klesol. Nabudúce sa riaď odtlačkom prsta.",
+      "Vnútri je lepkavý: piekol sa krátko alebo sa krájal teplý. Nabudúce pridaj 5 až 10 minút.",
+      "Kôrka je spálená: nabudúce ju zakry alobalom skôr alebo daj formu o priečku nižšie."
+    ]
+  },
+  "psenicno-razny-chlieb": {
+    "nazov": "Pšenično-ražný chlieb s rascou",
+    "suroviny": [
+      "350 g chlebovej múky (alebo hladkej)",
+      "150 g ražnej múky",
+      "7 g sušeného droždia (alebo trikrát toľko čerstvého)",
+      "10 g soli (zarovnaná lyžička má asi 6 g)",
+      "1 lyžica rasce",
+      "340 ml vody (v gramoch rovnako)",
+      "1 lyžica octu"
+    ],
+    "kroky": [
+      "V mise zmiešaj obe múky, sušené droždie, soľ a rascu. Čerstvé droždie rozdrob do vody.",
+      "Prilej vlažnú vodu a ocot. Vlažná je, keď ju na zápästí takmer necítiť. Ocot v chlebe necítiť, len pomáha, aby vnútro nebolo mazľavé.",
+      "Zamiešaj vareškou, prikry a nechaj 10 minút odpočívať.",
+      "Vyklop na dosku a mies 8 minút. Cesto s ražnou múkou lepí viac, preto si radšej namoč ruky a múku nepridávaj.",
+      "Daj ho späť do misy, prikry a nechaj kysnúť na teplom mieste 75 minút, kým nemá takmer dvojnásobný objem.",
+      "Vyklop ho na pomúčenú dosku, okraje prelož do stredu a vytvaruj bochník.",
+      "Polož ho spojom nadol na papier na pečenie, pomúč, prikry utierkou a nechaj kysnúť 40 minút.",
+      "Plech daj do strednej priečky a na dno rúry kovovú misku. Rúru zohrej na 230 °C, s ventilátorom na 210 °C. Začni 20 minút predtým, než cesto dokysne.",
+      "Zatlač do cesta prstom. Keď sa jamka vracia pomaly a kúsok z nej ostane, môže sa piecť. Keď hneď zmizne, počkaj ešte 10 minút.",
+      "Ostrým nožom bochník raz pozdĺžne narež, asi 1 cm hlboko.",
+      "Zosuň ho aj s papierom na horúci plech. Do misky na dne vlej 200 ml horúcej vody a rúru hneď zavri. Maj chňapky a tvár ďalej, para páli.",
+      "Peč 15 minút.",
+      "Rúru otvor, odstúp, nechaj vyjsť paru a misku chňapkami vyber. Teplotu zníž na 200 °C, s ventilátorom na 180 °C.",
+      "Peč ešte 30 minút.",
+      "Chlieb vyber a poklep naň zospodu. Keď znie duto, je hotový; s teplomerom má v strede asi 96 °C. Inak ho peč ešte 5 minút.",
+      "Nechaj ho vychladnúť na mriežke aspoň 2 hodiny. Vnútro ešte tuhne, teplý by sa pri krájaní lepil."
+    ],
+    "rady": [
+      "Cesto lepí: s ražnou múkou je to tak správne. Pomôžu mokré ruky a stierka, nie múka.",
+      "Cesto sa rozteká do šírky: bochník tvaruj pevnejšie alebo ho upeč vo forme dlhej 25 až 30 cm.",
+      "Nekysne: kuchyňa je asi chladná. Misu daj do vypnutej rúry, v ktorej svieti svetlo, a čakaj podľa objemu, nie podľa hodín. Môže to trvať aj dvakrát dlhšie.",
+      "Chlieb je nízky: kysol krátko, alebo tak dlho, že v rúre klesol. Nabudúce sa riaď odtlačkom prsta.",
+      "Vnútri je lepkavý: piekol sa krátko alebo sa krájal teplý. Nabudúce pridaj 5 až 10 minút.",
+      "Kôrka je spálená: nabudúce ju po znížení teploty zakry alobalom."
+    ]
+  },
+  "zemiakovy-chlieb": {
+    "nazov": "Zemiakový chlieb",
+    "suroviny": [
+      "250 g zemiakov",
+      "500 g chlebovej múky (alebo hladkej)",
+      "7 g sušeného droždia (alebo trikrát toľko čerstvého)",
+      "10 g soli (zarovnaná lyžička má asi 6 g)",
+      "200 ml vody (v gramoch rovnako)",
+      "2 lyžice oleja"
+    ],
+    "kroky": [
+      "Zemiaky umy a uvar v šupke domäkka, trvá to asi 25 minút.",
+      "Ošúp ich, ešte teplé roztlač vidličkou dohladka a nechaj vychladnúť, kým nie sú len vlažné. Horúce by droždie zničili.",
+      "V mise zmiešaj múku, sušené droždie a soľ. Čerstvé droždie rozdrob do vody. Pridaj zemiaky a olej.",
+      "Prilej tri štvrtiny vlažnej vody a zamiešaj. Zvyšok pridaj, len keď ostáva suchá múka; zemiaky majú vody raz viac, raz menej.",
+      "Prikry a nechaj 10 minút odpočívať.",
+      "Vyklop na dosku a mies 8 minút. Hotové cesto je mäkké, pružné a lepí len trochu.",
+      "Daj ho späť do misy, prikry a nechaj kysnúť na teplom mieste 60 minút, kým nemá dvojnásobný objem.",
+      "Vyklop ho na pomúčenú dosku, okraje prelož do stredu a vytvaruj bochník.",
+      "Polož ho spojom nadol na papier na pečenie, pomúč, prikry utierkou a nechaj kysnúť 40 minút.",
+      "Plech daj do strednej priečky a na dno rúry kovovú misku. Rúru zohrej na 220 °C, s ventilátorom na 200 °C. Začni 20 minút predtým, než cesto dokysne.",
+      "Zatlač do cesta prstom. Keď sa jamka vracia pomaly a kúsok z nej ostane, môže sa piecť. Keď hneď zmizne, počkaj ešte 10 minút.",
+      "Bochník raz pozdĺžne narež, asi 1 cm hlboko, a zosuň ho aj s papierom na horúci plech.",
+      "Do misky na dne vlej 200 ml horúcej vody a rúru hneď zavri. Maj chňapky a tvár ďalej, para páli.",
+      "Peč 15 minút.",
+      "Rúru otvor, odstúp, nechaj vyjsť paru a misku chňapkami vyber. Teplotu zníž na 200 °C, s ventilátorom na 180 °C.",
+      "Peč ešte 35 minút.",
+      "Chlieb vyber a poklep naň zospodu. Keď znie duto, je hotový; s teplomerom má v strede asi 96 °C. Inak ho peč ešte 5 minút.",
+      "Nechaj ho vychladnúť na mriežke aspoň 60 minút. Vnútro ešte tuhne, teplý by sa pri krájaní lepil."
+    ],
+    "rady": [
+      "Cesto lepí: počkaj 10 minút, múka ešte nasiakne vodu. Ruky si potri olejom. Až potom pridaj lyžicu múky, najviac dve.",
+      "Cesto je suché a praská: zapracuj odloženú vodu po lyžiciach.",
+      "Nekysne: kuchyňa je asi chladná. Misu daj do vypnutej rúry, v ktorej svieti svetlo, a čakaj podľa objemu, nie podľa hodín. Môže to trvať aj dvakrát dlhšie.",
+      "Chlieb je nízky: kysol krátko, alebo tak dlho, že v rúre klesol. Nabudúce sa riaď odtlačkom prsta.",
+      "Vnútri je lepkavý: piekol sa krátko alebo sa krájal teplý. Nabudúce pridaj 5 až 10 minút.",
+      "Kôrka je spálená: nabudúce ju po znížení teploty zakry alobalom."
+    ]
+  },
+  "domace-zemle": {
+    "nazov": "Domáce žemle",
+    "suroviny": [
+      "500 g hladkej múky (alebo chlebovej)",
+      "7 g sušeného droždia (alebo trikrát toľko čerstvého)",
+      "10 g soli (zarovnaná lyžička má asi 6 g)",
+      "1 lyžička cukru",
+      "150 ml mlieka (v gramoch rovnako)",
+      "150 ml vody (v gramoch rovnako)",
+      "30 g masla"
+    ],
+    "kroky": [
+      "V mise zmiešaj múku, sušené droždie, soľ a cukor. Čerstvé droždie rozdrob do vody.",
+      "Maslo roztop, prilej k nemu mlieko a vodu. Zmes má byť vlažná, na zápästí ju takmer necítiť.",
+      "Vlej ju k múke, zamiešaj vareškou, prikry a nechaj 10 minút odpočívať.",
+      "Vyklop na dosku a mies 8 minút, kým nie je cesto hladké a pružné.",
+      "Daj ho späť do misy, prikry a nechaj kysnúť na teplom mieste 60 minút, kým nemá dvojnásobný objem.",
+      "Cesto rozdeľ na desať rovnakých kúskov. Každý prikry dlaňou a krúž ním po doske, kým nie je z neho hladká guľka.",
+      "Guľky ulož na plech s papierom na pečenie, nechaj medzi nimi miesto, zľahka ich splošti a prikry utierkou. Nechaj kysnúť 30 minút.",
+      "Kým kysnú, daj na dno rúry kovovú misku a rúru zohrej na 220 °C, s ventilátorom na 200 °C.",
+      "Žemle potri vodou a ostrým nožom narež, asi 0,5 cm hlboko.",
+      "Plech daj do strednej priečky. Do misky na dne vlej 200 ml horúcej vody a rúru hneď zavri. Maj chňapky a tvár ďalej, para páli.",
+      "Peč 18 minút dozlatista. Hotové sú, keď majú hnedý aj spodok a po poklepaní znejú duto; s teplomerom majú v strede asi 96 °C.",
+      "Nechaj ich vychladnúť na mriežke aspoň 20 minút."
+    ],
+    "rady": [
+      "Cesto lepí: počkaj 10 minút, múka ešte nasiakne vodu. Až potom pridaj lyžicu múky, najviac dve.",
+      "Cesto je suché a praská: namoč si ruky a zapracuj do neho lyžicu vody.",
+      "Nekysne: kuchyňa je asi chladná. Misu daj do vypnutej rúry, v ktorej svieti svetlo, a čakaj podľa objemu, nie podľa hodín. Môže to trvať aj dvakrát dlhšie.",
+      "Žemle sú nízke: druhýkrát kysli krátko, alebo tak dlho, že v rúre klesli.",
+      "Vnútri sú lepkavé: nabudúce pridaj 3 až 5 minút.",
+      "Sú tmavé a tvrdé: piekli sa dlho. Nabudúce ich vyber skôr a hneď prikry utierkou, zmäknú."
+    ]
+  },
+  "chlebove-placky": {
+    "nazov": "Chlebové placky z panvice",
+    "suroviny": [
+      "300 g hladkej múky (alebo chlebovej)",
+      "3 g sušeného droždia (zarovnaná lyžička má asi 3 g, čerstvého treba trikrát toľko)",
+      "6 g soli (zarovnaná lyžička má asi 6 g)",
+      "150 g bieleho jogurtu",
+      "60 ml vody (v gramoch rovnako)",
+      "2 lyžice oleja"
+    ],
+    "kroky": [
+      "V mise zmiešaj múku, sušené droždie a soľ. Čerstvé droždie rozdrob do vody.",
+      "Pridaj jogurt izbovej teploty, vlažnú vodu a olej a zamiešaj vareškou.",
+      "Vyklop na dosku a mies 5 minút, kým nie je cesto hladké a mäkké.",
+      "Daj ho späť do misy, prikry a nechaj kysnúť na teplom mieste 60 minút, kým nemá dvojnásobný objem.",
+      "Rozdeľ ho na šesť guľôčok, prikry utierkou a nechaj 10 minút odpočívať, budú sa ľahšie vaľkať.",
+      "Na pomúčenej doske vyvaľkaj každú na placku hrubú asi 5 mm.",
+      "Panvicu bez oleja rozohrej na strednom ohni. Je dosť horúca, keď na nej kvapka vody hneď zasyčí.",
+      "Placku peč 2 minúty, kým sa na nej nespravia bubliny a zospodu hnedé škvrny. Otoč ju a peč ešte 2 minúty.",
+      "Hotové zabaľ do čistej utierky, ostanú mäkké. Najlepšie sú teplé."
+    ],
+    "rady": [
+      "Cesto lepí: počkaj 10 minút, múka ešte nasiakne. Až potom pridaj lyžicu múky.",
+      "Placky sa pri vaľkaní sťahujú: nechaj cesto odpočívať ešte 10 minút.",
+      "Nekysne: kuchyňa je asi chladná. Misu daj do vypnutej rúry, v ktorej svieti svetlo, a čakaj podľa objemu, nie podľa hodín.",
+      "Zvonka sú spálené a vnútri surové: stiahni oheň a vyvaľkaj ich tenšie.",
+      "Sú tvrdé: piekli sa dlho na slabom ohni. Panvica má byť horúcejšia a čas kratší."
+    ]
   }
 }

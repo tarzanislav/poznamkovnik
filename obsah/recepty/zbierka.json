@@ -44,5 +44,11 @@
   "prazenica": {"druh": "ranajky", "porcie": 2, "minut": 15, "bez_masa": true, "vyskusane": false},
   "vajickova-natierka": {"druh": "ranajky", "porcie": 4, "minut": 30, "bez_masa": true, "vyskusane": false},
   "bryndzova-natierka": {"druh": "ranajky", "porcie": 4, "minut": 10, "bez_masa": true, "vyskusane": false},
-  "ovsena-kasa": {"druh": "ranajky", "porcie": 2, "minut": 15, "bez_masa": true, "vyskusane": false}
+  "ovsena-kasa": {"druh": "ranajky", "porcie": 2, "minut": 15, "bez_masa": true, "vyskusane": false},
+  "chlieb-z-hrnca": {"druh": "pecivo", "porcie": 12, "minut": 240, "bez_masa": true, "praca": 25, "den_vopred": true, "vyskusane": false},
+  "chlieb-z-formy": {"druh": "pecivo", "porcie": 12, "minut": 235, "bez_masa": true, "praca": 30, "vyskusane": false},
+  "psenicno-razny-chlieb": {"druh": "pecivo", "porcie": 12, "minut": 315, "bez_masa": true, "praca": 35, "vyskusane": false},
+  "zemiakovy-chlieb": {"druh": "pecivo", "porcie": 14, "minut": 295, "bez_masa": true, "praca": 45, "vyskusane": false},
+  "domace-zemle": {"druh": "pecivo", "porcie": 10, "minut": 175, "bez_masa": true, "praca": 45, "vyskusane": false},
+  "chlebove-placky": {"druh": "pecivo", "porcie": 6, "minut": 120, "bez_masa": true, "praca": 45, "vyskusane": false}
 }

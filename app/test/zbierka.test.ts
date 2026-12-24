@@ -21,19 +21,20 @@ const zbierka = { sk: zlozZbierku(udaje, ZNENIA.sk, 'zdroj'), cs: zlozZbierku(ud
 /** Pre každý recept v oboch jazykoch; chyby naraz, aby sa dali opraviť naraz. */
 const chyby = (over: (r: ReceptZbierky, jazyk: 'sk' | 'cs') => readonly string[]) => (['sk', 'cs'] as const).flatMap((j) => zbierka[j].flatMap((r) => over(r, j).map((ch) => `${j} ${r.id}: ${ch}`)))
 const kroky = (r: ReceptZbierky) => r.kroky.map((k) => k.text)
-const cele = (r: ReceptZbierky) => [r.nazov, ...r.suroviny.flatMap((s) => [s.nazov, s.poznamka ?? '']), ...kroky(r)].join('\n')
+const cele = (r: ReceptZbierky) => [r.nazov, ...r.suroviny.flatMap((s) => [s.nazov, s.poznamka ?? '']), ...kroky(r), ...r.rady].join('\n')
 const slova = (t: string) => normalizuj(t).split(/[^\p{L}]+/u).filter(Boolean)
 
 describe('zbierka receptov', () => {
-  it('je ich 40 až 50, v oboch jazykoch tie isté, každý má porcie, čas, druh a štítok', () => {
-    expect(zbierka.sk.length).toBeGreaterThanOrEqual(40)
-    expect(zbierka.sk.length).toBeLessThanOrEqual(50)
+  it('je ich asi sto, v oboch jazykoch tie isté, každý má porcie, čas, druh a štítok', () => {
+    expect(zbierka.sk.length).toBeGreaterThanOrEqual(45)
+    expect(zbierka.sk.length).toBeLessThanOrEqual(110)
     for (const j of ['sk', 'cs'] as const) expect(Object.keys(ZNENIA[j])).toEqual(Object.keys(udaje))
     for (const [k, u] of Object.entries(udaje)) {
       expect(k).toMatch(/^[a-z]+(?:-[a-z]+)*$/)
-      expect(['polievka', 'hlavne', 'priloha', 'sladke', 'ranajky'], k).toContain(u.druh)
+      expect(['polievka', 'hlavne', 'priloha', 'pecivo', 'sladke', 'ranajky'], k).toContain(u.druh)
       expect(u.porcie >= 1 && u.porcie <= 20 && Number.isInteger(u.porcie), k).toBe(true)
-      expect(u.minut >= 5 && u.minut <= 240 && u.minut % 5 === 0, k).toBe(true)
+      expect(u.minut >= 5 && u.minut <= 330 && u.minut % 5 === 0, k).toBe(true)
+      expect(u.praca === undefined || (u.praca >= 5 && u.praca < u.minut), k).toBe(true)
       expect(typeof u.vyskusane, k).toBe('boolean')
     }
     for (const s of STITKY) expect(zbierka.sk.filter((r) => maStitok(r, s)).length, s).toBeGreaterThanOrEqual(5)
@@ -47,7 +48,7 @@ describe('zbierka receptov', () => {
   it('po slovensky a po česky sú rovnaké množstvá, porcie aj počet krokov a časov', () => {
     const miery = (r: ReceptZbierky) => r.suroviny.map((s) => [s.mnozstvo, s.mnozstvo_do, s.jednotka, s.skupina !== undefined])
     const casy = (r: ReceptZbierky) => r.kroky.map((k) => useky(k.text).flatMap((u) => u.sekund ?? []))
-    const stupne = (r: ReceptZbierky) => kroky(r).map((k) => k.match(/\d+(?:,\d+)?/g) ?? [])
+    const stupne = (r: ReceptZbierky) => [...kroky(r), ...r.rady, ...r.suroviny.map((x) => x.poznamka ?? '')].map((k) => k.match(/\d+(?:,\d+)?/g) ?? [])
     zbierka.sk.forEach((sk, i) => {
       const cs = zbierka.cs[i]!
       expect(miery(cs), sk.id).toEqual(miery(sk))
@@ -74,7 +75,30 @@ describe('zbierka receptov', () => {
   })
   it('každý čas v kroku spozná časovač a celkový čas nie je kratší než najdlhší z nich', () => {
     expect(chyby((r) => kroky(r).flatMap((k) => useky(k).filter((u) => u.sekund === undefined && /\d\s*(?:min|hod)/i.test(u.text)).map((u) => u.text)))).toEqual([])
-    expect(chyby((r) => (Math.max(0, ...kroky(r).flatMap((k) => useky(k).map((u) => u.sekund ?? 0))) <= r.udaje.minut * 60 ? [] : ['krátky čas']))).toEqual([])
+    expect(chyby((r) => (Math.max(0, ...kroky(r).flatMap((k) => useky(k).map((u) => u.sekund ?? 0))) <= (r.udaje.minut + (r.udaje.den_vopred ? 720 : 0)) * 60 ? [] : ['krátky čas']))).toEqual([])
+  })
+  it('kysnuté cesto má pekárske pomery: voda, soľ a droždie na 100 % múky', () => {
+    const gramy = (r: ReceptZbierky, co: RegExp) => r.suroviny.filter((s) => co.test(s.nazov)).reduce((n, s) => n + Number(s.mnozstvo) * ({ g: 1, ml: 1, lyzica: 17, lyzicka: 6 }[s.jednotka ?? ''] ?? 50), 0)
+    const kysnute = zbierka.sk.filter((r) => r.suroviny.some((s) => /droždia/.test(s.nazov)))
+    expect(kysnute.length).toBeGreaterThanOrEqual(6)
+    for (const r of kysnute) {
+      const [muka, droz, cerstve] = [gramy(r, /múky/), gramy(r, /sušeného droždia/), gramy(r, /čerstvého droždia/)]
+      // Mlieko má 88 % vody, jogurt 87, vajce 75, uvarené zemiaky asi 78.
+      const voda = (gramy(r, /^vody/) + 0.88 * gramy(r, /mlieka/) + 0.87 * gramy(r, /jogurtu/) + 0.75 * gramy(r, /vajce|vajcia/) + 0.78 * gramy(r, /zemiakov/)) / muka
+      expect(voda, `${r.id} voda`).toBeGreaterThan(0.45)
+      expect(voda, `${r.id} voda`).toBeLessThan(0.81)
+      if (r.udaje.druh === 'pecivo') expect(gramy(r, /^soli/) / muka, `${r.id} soľ`).toBeCloseTo(0.02, 2)
+      const naSusene = (droz + cerstve / 3) / muka
+      expect(naSusene, `${r.id} droždie`).toBeGreaterThanOrEqual(0.002)
+      expect(naSusene, `${r.id} droždie`).toBeLessThan(0.021)
+    }
+    for (const r of [...zbierka.sk, ...zbierka.cs].filter((x) => /^zb-(?:chlieb-z|psenicno|zemiakovy-chlieb)/.test(x.id))) {
+      expect(r.rady.length, r.id).toBeGreaterThanOrEqual(5)
+      expect(r.rady.every((x) => /^\p{Lu}[^:]{5,40}: .+\.$/u.test(x)), r.id).toBe(true)
+      expect(r.udaje.praca, r.id).toBeDefined()
+      expect(cele(r)).toMatch(/96 °C/)
+      expect(cele(r)).toMatch(/230 °C, s ventil\S+ na 210 °C|220 °C, s ventil\S+ na 200 °C/)
+    }
   })
   it('hydina, mleté mäso, rezne a ryby povedia, ako spoznať, že sú hotové', () => {
     const MASO = /(?<!\p{L})(?:kurac|kurca|kurec|kure(?!n)|kapr|kare(?!n)|kotlet)|mleteho (?:\S+ )?mas/u
@@ -85,7 +109,7 @@ describe('zbierka receptov', () => {
     expect(chyby((r) => (/fazul|fazol|sosovic|cock/.test(normalizuj(r.suroviny[0]!.nazov)) && !/namočen/.test(cele(r)) ? ['strukovina bez namáčania'] : []))).toEqual([])
   })
   it('nesľubuje nič o zdraví a nie je v nej nič, čo doma nemá byť bez skúseností', () => {
-    const ZAKAZANE = /alerg|di[eé]t|lepk|lakt[oó]z|veg[aá]n|vegetari|zdrav|bezpe[cč]|pre deti|pro d[eě]ti|v[yý]živ|kal[oó]ri|zav[aá]ra|zava[rř]|konzerv|lesn|sur[oó]v[eé] (?:vaj|vej|m[aä]s)|syrov[eéá] (?:vej|mas)/i
+    const ZAKAZANE = /alerg|di[eé]t|lep(?:ok|ek|ku)(?!\p{L})|bezlep|lakt[oó]z|veg[aá]n|vegetari|zdrav|bezpe[cč]|pre deti|pro d[eě]ti|v[yý]živ|kal[oó]ri|zav[aá]ra|zava[rř]|konzerv|lesn|sur[oó]v[eé] (?:vaj|vej|m[aä]s)|syrov[eéá] (?:vej|mas)/iu
     expect(chyby((r) => ZAKAZANE.exec(cele(r)) ?? [])).toEqual([])
     const MASO = /(?<!\p{L})(?:mäs|mas[aoe](?!\p{L})|slanin|klobás|kapr|karé|kotlet|kur[aeč]|kuř|plec|pliec|masti|sádl)/iu
     expect(chyby((r) => (r.udaje.bez_masa === !MASO.test(r.suroviny.map((s) => s.nazov).join('\n')) || (!r.udaje.bez_masa && MASO.test(cele(r))) ? [] : ['štítok Bez mäsa nesedí']))).toEqual([])
