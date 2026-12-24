@@ -588,7 +588,7 @@ export type DovodNedorucenia =
   | 'vela_zariadeni'
   /** Služba prehliadača upozornenia opakovane odmietla. */
   | 'sluzba'
-  /** Android: upozornenia aplikácie sú v telefóne vypnuté; zapnúť sa dajú len v jeho nastaveniach. */
+  /** Android a Windows: upozornenia aplikácie sú v systéme vypnuté; zapnúť sa dajú len v jeho nastaveniach. */
   | 'telefon_odmietnute'
   /** Android: telefón má aplikácii zakázanú prácu na pozadí a budíky jej nespustí. */
   | 'telefon_obmedzene';
@@ -600,7 +600,10 @@ export type StavDorucovania = { readonly stav: 'zapnute' } | { readonly stav: 'v
 export type Dorucenie =
   /** Server ho má. Zavretie aplikácie ani vypnutie telefónu mu nevadí. */
   | { readonly stav: 'pride' }
-  /** Android: budík je v tomto telefóne. Internet netreba, ale niektoré telefóny ho kvôli batérii zrušia. `presne`: na minútu. */
+  /**
+   * Android: budík je v tomto telefóne. Internet netreba, ale niektoré telefóny ho kvôli batérii zrušia. `presne`: na minútu.
+   * Windows: zazvoní, kým aplikácia beží, aj so zavretým oknom.
+   */
   | { readonly stav: 'v_telefone'; readonly presne: boolean }
   /** Na server ešte neprišlo: „Nechaj aplikáciu chvíľu otvorenú.“ */
   | { readonly stav: 'posiela_sa' }
@@ -670,7 +673,10 @@ export interface StavTelefonu {
   readonly presne: boolean;
   readonly obmedzene: boolean;
 }
-/** Budíky v telefóne s Androidom: plán je uložený v ňom, zašifrovaný, a zvoní bez internetu aj bez bežiacej aplikácie. */
+/**
+ * Budíky v telefóne s Androidom: plán je uložený v ňom, zašifrovaný, a zvoní bez internetu aj bez bežiacej aplikácie.
+ * To isté rozhranie má Windows, kde plán drží bežiaca aplikácia v pamäti (docs/rozhodnutia/0015).
+ */
 export interface BudikyTelefonu {
   stav(): Promise<StavTelefonu>;
   /** Ukáže otázku systému. */
@@ -683,6 +689,11 @@ export interface BudikyTelefonu {
   /** Nepotvrdené udalosti od najstaršej a kľúče upozornení, ktoré v telefóne visia. */
   zaznelo(): Promise<{ readonly udalosti: readonly UdalostTelefonu[]; readonly ukazane: readonly string[] }>;
   zmaz(): Promise<void>;
+  /**
+   * Windows: má zmeškané ohlásiť systém? Áno, keď je okno zavreté a pruh v aplikácii nikto nevidí. Android si zmeškané
+   * stráži sám z uloženého plánu, preto mu chýba.
+   */
+  zmeskane?(): boolean;
 }
 
 /** Odber Web Push z prehliadača. */
@@ -1757,7 +1768,7 @@ export interface MoznostiJadra {
   /** Názov zariadenia na zobrazenie ostatným, napr. "Samsung A54". */
   readonly nazovZariadenia: string;
   readonly uschova: Uschova;
-  /** Len Android. */
+  /** Android a Windows. */
   readonly telefon?: BudikyTelefonu;
   /** Verejný kľúč autora z odkazy.json; prázdny alebo chýbajúci = odkazy sa neposielajú. */
   readonly autor?: string;
