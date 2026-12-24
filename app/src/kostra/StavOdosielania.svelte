@@ -18,6 +18,18 @@
   const ine = $derived((predzvesti.hodnota ?? []).filter((p) => !p.ticha))
   let otvorene = $state(false)
   const { najdi } = getContext<Aktualizovanie>(AKTUALIZUJ)
+  /** Koľko z miesta na fotky je preč. Kým žiadne nie sú, niet o čom hovoriť. */
+  const miesto = $derived.by((): readonly string[] => {
+    void stav.hodnota
+    if (!otvorene) return []
+    return jadro().priestory.hodnota().flatMap((p) => {
+      const { id, druh } = p.info.hodnota()
+      const { pouzite, najviac } = jadro().prilohy.miesto(id)
+      if (pouzite === 0) return []
+      const percent = Math.min(100, Math.max(1, Math.round((100 * pouzite) / najviac)))
+      return [druh === 'rodina' ? txt().sync.fotkyMiestoRodiny(percent) : txt().sync.fotkyMiesto(percent)]
+    })
+  })
   const popis = $derived(stav.hodnota ? popisStavu(stav.hodnota, Date.now(), txt()) : undefined)
 </script>
 
@@ -39,7 +51,7 @@
         {#if stav.hodnota.cakaNaKluc}<p>{txt().sync.cakaNaKluc}</p>{/if}
         {#if stav.hodnota.nezobrazitelneZmeny}<p>{txt().sync.nezobrazitelne}</p>{/if}
         <p class="tlmene">{txt().sync.vysvetlenie}</p>
-        {#if !stav.hodnota.prilohyNaServeri}<p class="tlmene">{txt().sync.fotky}</p>{/if}
+        {#if !stav.hodnota.prilohyNaServeri}<p class="tlmene">{[txt().sync.fotky, ...miesto].join(' ')}</p>{/if}
         {#if stav.hodnota.naposledy}<p class="male tlmene">{txt().sync.naposledy(kedy(stav.hodnota.naposledy, Date.now(), txt()))}</p>{/if}
         {#if stav.hodnota.stav === 'stara_verzia'}
           <button class="tl hlavne" onclick={() => ((otvorene = false), void najdi())}><Ikona meno="obnovit" velkost={20} />{txt().verzia.skontrolovat}</button>

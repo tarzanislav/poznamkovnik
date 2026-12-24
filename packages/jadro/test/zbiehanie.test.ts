@@ -477,8 +477,11 @@ const vykonajFotky: typeof vykonajBezne = async (z, p, n, m, dvaOkruhy, pridaj) 
     const obrazok = m.meno('obrazok')
     const f = await z.jadro.prilohy.uloz(new Blob([`original ${obrazok}`], { type: 'image/webp' }), new Blob([obrazok], { type: 'image/webp' }), { priestor, druh: 'poznamka', id: x.id })
     if (f.zdielana) m.fotky.set(f.id, obrazok)
-  } else if (co < 60 && x.prilohy.length > 0) await z.jadro.prilohy.zmaz(n.vyber(x.prilohy), x.id)
-  else if (co < 66 && x.prilohy.length > 0) await z.jadro.prilohy.otoc(n.vyber(x.prilohy), x.id)
+  } else if (co < 60 && x.prilohy.length > 0) {
+    const id = n.vyber(x.prilohy)
+    m.odobrane.add(id)
+    await z.jadro.prilohy.zmaz(id, x.id)
+  } else if (co < 66 && x.prilohy.length > 0) await z.jadro.prilohy.otoc(n.vyber(x.prilohy), x.id)
   else if (co < 76) {
     const v = await p.poznamky.zmaz(x.id)
     if (n.ano(0.3)) await v.vrat()
@@ -495,6 +498,8 @@ const vykonajFotky: typeof vykonajBezne = async (z, p, n, m, dvaOkruhy, pridaj) 
 /** Ktorú fotku aplikácia sľúbila poslať, tú pri každej živej poznámke prečíta každé zariadenie, a odstránená nikde neostala. */
 async function overFotky(z: readonly Zariadenie[], m: Model): Promise<void> {
   let overene = 0
+  // Fotka, ktorú autor odstránil skôr, než odišla: kto si dovtedy skopíroval poznámku, má v nej len záznam a obrázok nikto.
+  const maObrazok = new Set(z.flatMap((x) => [...x.jadro.spravca.riadky.values()].flatMap((r) => [...r.values()].filter((y) => y.druh === 'fotka' && !y.zmazaneTrvalo).map((y) => String((y.hlavicka as Record<string, unknown> | undefined)?.['priloha'])))))
   for (const x of z) {
     for (const p of x.jadro.priestory.hodnota()) {
       const priestor = p.kontext.id
@@ -504,7 +509,7 @@ async function overFotky(z: readonly Zariadenie[], m: Model): Promise<void> {
           const obrazok = m.fotky.get(id)
           const info = x.jadro.prilohy.info(id, v.id).hodnota()
           expect(info, `${x.meno}: fotka v zozname musí mať záznam`).toBeDefined()
-          if (obrazok === undefined) continue
+          if (obrazok === undefined || (m.odobrane.has(id) && !maObrazok.has(id))) continue
           expect(info!.zdielana, `${x.meno}: ${obrazok} v ${v.nazov}`).toBe(true)
           expect(await (await pockaj(x.jadro.prilohy.nahlad(id, v.id)))?.text()).toBe(obrazok)
           overene++

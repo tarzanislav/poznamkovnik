@@ -175,6 +175,7 @@ export class JadroImpl implements Jadro {
       kontext: (id) => this.#najdiPriestor(id)?.kontext,
       mojeZariadenie: v.z.kluce.id,
       kvota: (id) => this.#zlozky.get(id)?.sync.riadok.kvota,
+      bezMiesta: (id, dok) => this.#zlozky.get(id)?.sync.bezMiesta(dok) === true,
     })
     this.hladanie = new HladanieJadra(this.spravca, (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota(), (r) => this.#zlozky.get(r.priestor)?.priestor.vidim(r) === true)
     this.zaloha = new ZalohaJadra(this)
@@ -1175,7 +1176,9 @@ export class JadroImpl implements Jadro {
       this.#prepocitajPredzvesti()
       this.#ohlasSpojenieDorucovaniu()
       const novy = this.#vypocitajStav()
-      if (JSON.stringify(novy) !== JSON.stringify(this.#stavSync.nahliadni())) this.#stavSync.nastav(novy)
+      const stary = this.#stavSync.nahliadni()
+      if (JSON.stringify(novy) !== JSON.stringify(stary)) this.#stavSync.nastav(novy)
+      if (novy.fotkyBezMiesta !== stary.fotkyBezMiesta) this.prilohy.obnovVsetky()
     })
   }
 

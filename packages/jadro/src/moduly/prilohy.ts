@@ -41,6 +41,8 @@ export interface OkoliePriloh {
   readonly mojeZariadenie: IdHex
   /** Kvóta podľa servera a čo z nej je obsadené; chýba, kým sa zariadenie nepripojilo. */
   kvota(priestor: IdHex): KvotaPriestoru | undefined
+  /** Čaká dokument na miesto na serveri? Ostatní ho vtedy ešte nemajú. */
+  bezMiesta(priestor: IdHex, dok: IdHex): boolean
 }
 
 export class PrilohyJadra implements Prilohy {
@@ -181,6 +183,15 @@ export class PrilohyJadra implements Prilohy {
     )
   }
 
+  #jeUOstatnych(r: RiadokDokumentu | undefined): boolean {
+    return r !== undefined && !this.o.bezMiesta(r.priestor, r.dok)
+  }
+
+  /** Zmenilo sa, ktoré fotky na serveri nemajú miesto. */
+  obnovVsetky(): void {
+    for (const id of new Set([...this.#info.values()].map((i) => i.id))) this.#obnovInfo(id)
+  }
+
   async #obrazok(r: RiadokDokumentu): Promise<{ readonly data: Uint8Array; readonly mime: string } | undefined> {
     if (r.zmazaneTrvalo) return undefined
     const data = await this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => d.doc.getMap('obrazok').get('data'))
@@ -188,13 +199,17 @@ export class PrilohyJadra implements Prilohy {
   }
 
   /**
-   * Obrázok do poznámky, ktorej fotka chýba: z inej poznámky s tou istou fotkou, alebo z toho, čo si odložilo zariadenie,
-   * kde vznikla. Fotky spred verzie 0.2.0 sa samé neposielajú: človeku bolo sľúbené, že ostanú len v jeho zariadení.
+   * Obrázok do poznámky, ktorej fotka chýba: z inej poznámky s tou istou fotkou (aj z fotky v koši, kým ju server
+   * nezmaže), alebo z toho, čo si odložilo zariadenie, kde vznikla. Fotky spred verzie 0.2.0 sa samé neposielajú:
+   * človeku bolo sľúbené, že ostanú len v jeho zariadení.
    */
   async #najdiObrazok(id: IdPrilohy, preVsetkych: boolean): Promise<{ readonly data: Uint8Array; readonly mime: string } | undefined> {
-    const ina = this.#fotka(id, undefined)
-    const o = ina === undefined ? undefined : await this.#obrazok(ina)
-    if (o !== undefined || !preVsetkych || !this.#tu.has(id)) return o
+    const rovnake = [...this.spravca.riadky.values()].flatMap((m) => [...m.values()].filter((r) => jeFotka(r) && !r.zmazaneTrvalo && objekt(r.hlavicka)['priloha'] === id))
+    for (const r of rovnake) {
+      const o = await this.#obrazok(r).catch(() => undefined)
+      if (o !== undefined) return o
+    }
+    if (!preVsetkych || !this.#tu.has(id)) return undefined
     const r = await this.spravca.db.citaj(['prilohy'], (t) => t.daj('prilohy', id))
     return r === undefined || r.nahlad.length === 0 ? undefined : { data: r.nahlad, mime: typFotky(r.nahladMime) }
   }
@@ -269,12 +284,12 @@ export class PrilohyJadra implements Prilohy {
 
   // ───────── Čítanie ─────────
 
-  /** Bez `kde` má prednosť poznámka, ktorá nie je v koši: po presune je tá istá fotka pri oboch. */
+  /** Len v poznámke `kde`; bez nej má prednosť poznámka, ktorá nie je v koši: po presune je tá istá fotka pri oboch. */
   #vsetky(id: IdPrilohy, kde?: Id): Najdena[] {
     const von: Najdena[] = []
     for (const m of this.spravca.riadky.values()) {
       for (const riadok of m.values()) {
-        if (riadok.zmazaneTrvalo || jeFotka(riadok)) continue
+        if (riadok.zmazaneTrvalo || jeFotka(riadok) || (kde !== undefined && riadok.dok !== kde)) continue
         const info = objekt(objekt(riadok.hlavicka)['prilohy_info'])
         if (!Object.hasOwn(info, id)) continue
         const z = objekt(info[id])
@@ -287,7 +302,7 @@ export class PrilohyJadra implements Prilohy {
           bajty: cislo(z['bajty']),
           nahrate: z['nahrate'] === true,
           originalTu: this.#tu.has(id),
-          zdielana: this.#fotky.has(klucFotky(riadok, id)),
+          zdielana: this.#jeUOstatnych(this.#fotky.get(klucFotky(riadok, id))),
           preVsetkych: z['pre_vsetkych'] === true,
           otocenie: otocenie(z['otocenie']) || undefined,
           zariadenie: textAleboNic(z['zariadenie']),
@@ -295,7 +310,7 @@ export class PrilohyJadra implements Prilohy {
         von.push({ priloha, zaznam: z, riadok })
       }
     }
-    const poradie = (n: Najdena): number => (n.riadok.dok === kde ? 0 : zmazaneOd(n.riadok.hlavicka) === undefined ? 1 : 2)
+    const poradie = (n: Najdena): number => (zmazaneOd(n.riadok.hlavicka) === undefined ? 0 : 1)
     return von.length < 2 ? von : von.sort((a, b) => poradie(a) - poradie(b))
   }
   #najdi(id: IdPrilohy, kde?: Id): Najdena | undefined {
@@ -415,8 +430,12 @@ export class PrilohyJadra implements Prilohy {
     // Miesto sa tu neráta: kto poznámku presunul, nesmie o fotku prísť. Čo sa na server nezmestí, počká v zariadení.
     for (const [kluc, r] of [...this.#fotky]) {
       if (!kluc.startsWith(`${priestor}|${dok}|`)) continue
+      const id = kluc.split('|')[2]!
+      const zaznam = objekt(objekt(ciel.hlavicka)['prilohy_info'])[id]
+      // Fotka, ktorá do pôvodnej poznámky pribudla až po skopírovaní, by v kópii nemala komu patriť.
+      if (zaznam === undefined || objekt(zaznam)['zmazane'] !== undefined) continue
       const o = await this.#obrazok(r)
-      if (o !== undefined) await this.#vytvorFotku(k, ciel, kluc.split('|')[2]!, o.data, o.mime)
+      if (o !== undefined) await this.#vytvorFotku(k, ciel, id, o.data, o.mime)
     }
   }
 }

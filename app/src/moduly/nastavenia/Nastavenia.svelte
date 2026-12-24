@@ -89,7 +89,7 @@
     pole.value = ''
     if (!subor) return
     try {
-      const v = await pocas('dovoz', () => jadro().zaloha.importuj(subor))
+      const v = await pocas('dovoz', () => jadro().zaloha.importuj(subor, { zmensi: async (f) => (await import('../poznamky/fotky')).zmensi(f) }))
       if (v.pridane === 0 && v.chyby.length > 0) oznamChybu(txt().nastavenia.importZle)
       else oznam(txt().nastavenia.importHotovo(v.pridane))
     } catch {

@@ -108,6 +108,10 @@ test('V5 (časť) prílohy vypnuté: originál ostáva v zariadení, inde je zme
   await zosynchronizovane(a, b)
   const [id] = (await pockaj(sukromny(a).poznamky.jedna(nova).pripravene()))!.prilohy
   expect(new Uint8Array(await (await pockaj(a.jadro.prilohy.obsah(id!)))!.arrayBuffer())).toEqual(jpeg)
+  // Odstráni sa z tejto poznámky; pôvodná v koši si ju nechá, kým sa neodstráni aj z nej.
+  await pockaj(a.jadro.prilohy.zmaz(id!, nova))
+  expect(a.jadro.prilohy.info(id!, nova).hodnota()).toBeUndefined()
+  expect(a.jadro.prilohy.info(id!, p.id).hodnota()).toMatchObject({ originalTu: true })
   await pockaj(a.jadro.prilohy.zmaz(id!))
   expect(await pockaj(a.jadro.prilohy.obsah(id!))).toBeUndefined()
   const velka = new Blob([new Uint8Array(1_000_001)], { type: 'image/webp' })

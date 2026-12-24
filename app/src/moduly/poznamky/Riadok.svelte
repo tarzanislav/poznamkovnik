@@ -7,6 +7,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { nahlad } from './logika'
+  import MalaFotka from './MalaFotka.svelte'
 
   let {
     poznamka,
@@ -57,6 +58,7 @@
       </span>
     {/if}
   </span>
+  {#if poznamka.prilohy[0]}<span class="fotka"><span class="len-citacka">{txt().poznamky.sFotkou}</span><MalaFotka id={poznamka.prilohy[0]} poznamka={poznamka.id} strana={52} /></span>{/if}
 </button>
 
 <style>
@@ -84,6 +86,10 @@
   }
   .pripnute {
     color: var(--pero);
+  }
+  .fotka {
+    align-self: center;
+    margin-right: var(--m-4);
   }
   .riadok > .obsah {
     flex-direction: column;

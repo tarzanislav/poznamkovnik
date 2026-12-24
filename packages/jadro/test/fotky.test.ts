@@ -199,13 +199,28 @@ test('R85 plné miesto na fotky: ďalšia ostane v zariadení a dá sa poslať n
   await zosynchronizovane(a, b)
   expect(await nazvy(sukromny(b))).toEqual(['mlieko'])
   expect(a.stavSync).toMatchObject({ plne: false, caka: 0, fotkyBezMiesta: 0 })
-  // Po odstránení a 30 dňoch sa miesto uvoľní a čakajúca fotka sa dá poslať.
+  // Po odstránení a 30 dňoch sa miesto uvoľní a čakajúca fotka odíde sama.
   await pockaj(b.jadro.prilohy.zmaz(prva.id, prva.n.id))
   await zosynchronizovane(a, b)
   await dni(33, s, a, b)
-  await pockaj(a.jadro.prilohy.zdielaj(tretia.id, obrazok(19_000), prva.n.id))
+  await kym(async () => (await vidi(b, tretia.id, prva.n.id)) !== undefined, 'fotka, ktorá čakala na miesto')
+  expect(a.jadro.prilohy.info(tretia.id, prva.n.id).hodnota()).toMatchObject({ zdielana: true })
+})
+
+test('R85 (časť) fotka spred tejto verzie sa neposiela sama, len na pokyn', async () => {
+  const { a, b, r } = await rodina({ b: 'dospely' })
+  const n = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'stará' }))
+  // Verzia 0.1.2 si odložila len malý náhľad a do poznámky napísala záznam bez `pre_vsetkych`.
+  const f = await pridaj(a, rodinny(a), n.id, new Blob([]))
   await zosynchronizovane(a, b)
-  expect(await vidi(b, tretia.id, prva.n.id)).toHaveLength(19_000)
+  await a.restart()
+  await zosynchronizovane(a, b)
+  expect(a.jadro.prilohy.info(f.id, n.id).hodnota()).toMatchObject({ zdielana: false, preVsetkych: false, originalTu: true })
+  expect(await vidi(b, f.id, n.id)).toBeUndefined()
+  await pockaj(a.jadro.prilohy.zdielaj(f.id, obrazok(3000), n.id))
+  await zosynchronizovane(a, b)
+  expect(await vidi(b, f.id, n.id)).toHaveLength(3000)
+  expect(zive(b, r)).toHaveLength(1)
 })
 
 test('R86 fotky pridané bez internetu nad miesto počkajú v zariadení, text a nákup odídu; odstránená čakajúca nejde nikam', async () => {
@@ -229,6 +244,8 @@ test('R86 fotky pridané bez internetu nad miesto počkajú v zariadení, text a
   expect((await zaznam(sukromny(b), n.id))!.nazov).toBe('výlet na hrad')
   const cakajuce = zive(a, p.kontext.id).filter((r) => r.odoslane === undefined).map((r) => String(objekt(r.hlavicka)['priloha']))
   expect(cakajuce).toHaveLength(2)
+  // Pri fotke, ktorá čaká na miesto, sa netvrdí, že ju ostatní majú.
+  for (const id of ids) expect(a.jadro.prilohy.info(id, n.id).hodnota()).toMatchObject({ zdielana: !cakajuce.includes(id), preVsetkych: true, originalTu: true })
   const pred = s.priestory.get(p.kontext.id)!.velkost
   await pockaj(a.jadro.prilohy.zmaz(cakajuce[0]!, n.id))
   await zosynchronizovane(a, b)

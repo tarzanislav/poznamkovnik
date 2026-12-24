@@ -55,6 +55,8 @@ export function popisStavu(s: StavSynchronizacie, teraz: number, t: Texty): Popi
       // Aj pripojené zariadenie môže mať zmeny, ktoré server ešte nepotvrdil.
       return s.caka > 0
         ? { druh: 'caka', ikona: 'caka', kratko: caka, dlho: `${caka}.` }
+        : s.fotkyBezMiesta > 0
+          ? { druh: 'caka', ikona: 'caka', kratko: y.fotkyBezMiestaKratko, dlho: y.fotkyBezMiesta(s.fotkyBezMiesta) }
         : { druh: 'vsetko', ikona: 'odoslane', kratko: y.synchronizovane, dlho: `${y.synchronizovane}.` }
   }
 }
