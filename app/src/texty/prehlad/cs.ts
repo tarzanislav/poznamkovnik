@@ -21,6 +21,7 @@ export const cs: TextyPrehladu = {
     varime: 'Dnes vaříme',
     pripnute: 'Připnuté poznámky',
     rozpocet: 'Rozpočet',
+    napady: 'Nápady',
   },
   rozpocet: { ostava: 'Tento měsíc zbývá', minute: 'Tento měsíc utraceno' },
   prazdnaAgenda: 'Na nejbližších 7 dní nic nemáš.',

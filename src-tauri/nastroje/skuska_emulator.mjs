@@ -401,7 +401,7 @@ const zapisPoznamku = (nazov, telo) => s.vyhodnot(`(async () => {
   const pole = await pockaj(() => document.querySelector('dialog[open] textarea'))
   await new Promise((h) => setTimeout(h, 500))
   ${napis('pole', `${nazov}\n${telo}`)}
-  ;(await pockaj(() => document.querySelector('dialog[open] .kam .hlavne:not(:disabled)'))).click()
+  ;(await pockaj(() => document.querySelector('dialog[open] .hlavne:not(:disabled)'))).click()
   await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(nazov)}))
   return true
 })()`).then(() => over(true, `poznámka „${nazov}“ je zapísaná`), (e) => over(false, `poznámka „${nazov}“ sa nezapísala ${e.message}`))

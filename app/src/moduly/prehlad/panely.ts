@@ -9,12 +9,13 @@ import Agenda from './Agenda.svelte'
 import Dni from './Dni.svelte'
 import Dnes from './Dnes.svelte'
 import Nakupy from './Nakupy.svelte'
+import Napady from './Napady.svelte'
 import Pocasie from './Pocasie.svelte'
 import Pripnute from './Pripnute.svelte'
 import Rozpocet from './Rozpocet.svelte'
 import Ulohy from './Ulohy.svelte'
 import Varime from './Varime.svelte'
-import { sledujNakupy, sledujPeniaze, sledujPocasie, sledujPripnute, sledujVarime, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
+import { sledujNakupy, sledujNapadyDna, sledujPeniaze, sledujPocasie, sledujPripnute, sledujVarime, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
 
 export interface Panel<T extends ZdrojPanelu = ZdrojPanelu> {
   /** Ukladá sa v nastaveniach zariadenia, po vydaní sa nemení. */
@@ -88,6 +89,8 @@ export const PANELY: readonly Panel[] = [
   panel({ id: 'varime', nazov: (t) => t.panely.varime, modul: 'recepty', sleduj: sledujVarime, Obsah: Varime }),
   panel({ id: 'nakupy', nazov: (t) => t.panely.nakupy, modul: 'nakupy', sleduj: sledujNakupy, Obsah: Nakupy }),
   panel({ id: 'pripnute', nazov: (t) => t.panely.pripnute, sleduj: sledujPripnute, Obsah: Pripnute }),
+  // Nápady na prezretie raz za týždeň a jeden starší za deň; inak sa panel neukáže.
+  panel({ id: 'napady', nazov: (t) => t.panely.napady, modul: 'napady', sleduj: sledujNapadyDna, Obsah: Napady }),
   panel({ id: 'rozpocet', nazov: (t) => t.panely.rozpocet, modul: 'rozpocet', predvoleneVypnuty: true, sleduj: sledujPeniaze, Obsah: Rozpocet }),
 ]
 

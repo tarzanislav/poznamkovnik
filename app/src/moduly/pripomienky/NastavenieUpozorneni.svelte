@@ -35,7 +35,7 @@
   }
 </script>
 
-{#if stav.nacitane && preco !== 'server' && preco !== 'spolocne' && ['pripomienky', 'dni'].some((m) => ucet.hodnota?.moduly[m] !== false)}
+{#if stav.nacitane && preco !== 'server' && preco !== 'spolocne' && ['pripomienky', 'dni', 'napady'].some((m) => ucet.hodnota?.moduly[m] !== false)}
   <section class="harok" aria-label={ptxt().dorucenie.nadpis}>
     {#if preco === 'plocha' || preco === 'nevie'}
       <h2>{ptxt().dorucenie.nadpis}</h2>

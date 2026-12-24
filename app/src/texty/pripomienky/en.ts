@@ -209,6 +209,7 @@ export const en: TextyPripomienok = {
     prideAz: (cas) => `It doesn’t disturb you in quiet hours, so it will come at ${cas}.`,
   },
 
+  napad: 'An idea you wanted to come back to',
   platba: { nadpis: 'Regular payment', po: (dni) => (dni === 1 ? 'was due yesterday' : `was due ${dni} days ago`) },
   limit: { minute: (percent) => `${percent}% of the limit is spent`, vycerpany: 'The limit is used up' },
   kategorieRozpoctu: {

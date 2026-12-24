@@ -59,6 +59,7 @@ export const MODULY: readonly Modul[] = [
   { id: 'recepty', nazov: (t) => t.moduly.recepty, ikona: 'recepty', nacitaj: () => import('./recepty/nacitaj').then((m) => m.nacitaj()), zapis: () => false, celaObrazovka: (casti) => casti[1] === 'varit', pokoj: (casti) => casti[0] !== 'novy' && casti[1] === undefined || casti[0] === 'jedalnicek', daSaVypnut: true },
   { id: 'dni', nazov: (t) => t.moduly.dni, ikona: 'darcek', nacitaj: () => import('./dni/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true },
   { id: 'rozpocet', nazov: (t) => t.moduly.rozpocet, ikona: 'rozpocet', nacitaj: () => import('./rozpocet/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true, nieDetom: true },
+  { id: 'napady', nazov: (t) => t.moduly.napady, ikona: 'ziarovka', nacitaj: () => import('./napady/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true },
   { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', nacitaj: () => import('./nastavenia/Obrazovky.svelte').then((m) => m.default), zapis: () => false, pokoj: (casti) => casti[0] !== 'napis' },
 ]
 

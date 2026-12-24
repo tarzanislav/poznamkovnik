@@ -57,6 +57,15 @@
 | prijaté, minuté, ostáva | přijato, utraceno, zbývá | received, spent, left | eingenommen, ausgegeben, übrig | получено, потрачено, осталось |
 | limit (na mesiac) | limit | limit | Limit | лимит |
 | pravidelná platba | pravidelná platba | regular payment | regelmäßige Zahlung | регулярный платёж |
+| rýchly zápis (tlačidlo „Zapísať“) | rychlý zápis | quick note | Schnellnotiz | быстрая запись |
+| doplniť do poznámky | doplnit do poznámky | add to a note | zu einer Notiz hinzufügen | дописать в заметку |
+| Nápady (časť aplikácie), nápad | Nápady, nápad | Ideas, idea | Ideen, Idee | Идеи, идея |
+| Nové, Rozpracované, Hotové (nápady) | Nové, Rozpracované, Hotové | New, In progress, Done | Neu, In Arbeit, Fertig | Новые, В работе, Готово |
+| rozpracovať (nápad do poznámky) | rozpracovat | work on | ausarbeiten | развить |
+| zahodiť (nápad; ide do koša) | zahodit | discard | verwerfen | выбросить |
+| prezrieť (nové nápady raz za týždeň) | projít | look through | durchsehen | просмотреть |
+| **Pamätáš si?** (starší nápad v Prehľade) | Pamatuješ si? | Do you remember? | Weißt du noch? | Помнишь? |
+| diktovať | diktovat | dictate | diktieren | диктовать |
 | pripnúť (poznámku) | připnout | pin | anheften | закрепить |
 | obec (pri počasí) | obec | town | Ort | населённый пункт |
 | lišta (dole na telefóne) | lišta | bar | Leiste | панель |
@@ -94,7 +103,7 @@
 
 Texty sú skontrolované, ale v týchto miestach rozhodne až človek, pre ktorého je to rodný jazyk. Slovensky netreba nič.
 
-- **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode · „Deadlines“ pre veci s koncom platnosti (pas, poistka) · „I’ll do it“ ako tlačidlo · „No longer with us“ a „Day of remembrance“ pri človeku, ktorý už nežije · „Ingredients to the shopping list“ ako tlačidlo · „sorts itself out“ pri vloženom recepte
-- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“ · „heiter“ pri počasí · „kein freier Tag“ pri štátnom sviatku, keď sa pracuje · „die Wecker streichen“ (telefón šetrí batériu) · „Nicht mehr unter uns“ a „Gedenktag“ · „überreicht“ pri darčeku · „Meiner“ pri vlastnom jedálničku · „Nachmittags“ pre olovrant
-- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“ · „Страстная пятница“, „Духов день“ a „Вознесение Девы Марии“ pri sviatkoch · „принудительно остановить“ (nastavenia telefónu) · „Уже нет с нами“ a „День памяти“ · vzťahy pri zápise jedným riadkom („сестра“, „коллега“…) · „Продукты“ pre suroviny · „Меню“ pre jedálniček · „Продукты в покупки“
+- **English:** „trash“, alebo britské „bin“ (ostatný text je britský) · „Delete the family“ · „Sends tonight“ (krátky stav) · „Aisle“ ako oddelenie v obchode · „Deadlines“ pre veci s koncom platnosti (pas, poistka) · „I’ll do it“ ako tlačidlo · „No longer with us“ a „Day of remembrance“ pri človeku, ktorý už nežije · „Ingredients to the shopping list“ ako tlačidlo · „sorts itself out“ pri vloženom recepte · „What’s on your mind?“ pri prázdnych nápadoch · „In the summer holidays“ pri 1. júli
+- **Deutsch:** „Ich trete einer Familie bei“ ako tlačidlo · „Noch 5 Sachen“ na nákupnom zozname · „Weiter nachts“ (krátky stav) · „Zurückholen“ namiesto „Wiederherstellen“ · „Installieren“ aj pri webovej verzii · „Fristen“ · „Mache ich“ ako tlačidlo · „Auf den Abend“ · „heiter“ pri počasí · „kein freier Tag“ pri štátnom sviatku, keď sa pracuje · „die Wecker streichen“ (telefón šetrí batériu) · „Nicht mehr unter uns“ a „Gedenktag“ · „überreicht“ pri darčeku · „Meiner“ pri vlastnom jedálničku · „Nachmittags“ pre olovrant · „Wohin damit“ pri rýchlom zápise · „ausarbeiten“ pri nápade
+- **Русский:** „товар“ pre vec na zozname · „участник“ pre člena rodiny · „тот, кто обслуживает приложение“ · „Ждёт до ночи“ · „Сервер полон“ · „Сроки“ · „Беру“ · „просрочено на 2 дня“ · „Страстная пятница“, „Духов день“ a „Вознесение Девы Марии“ pri sviatkoch · „принудительно остановить“ (nastavenia telefónu) · „Уже нет с нами“ a „День памяти“ · vzťahy pri zápise jedným riadkom („сестра“, „коллега“…) · „Продукты“ pre suroviny · „Меню“ pre jedálniček · „Продукты в покупки“ · „Развить“ pri nápade · „Как идут дела“ pri jeho stave · „Куда это“ pri rýchlom zápise
 - **Čeština:** „Načíst kód“, alebo „Naskenovat“ · „Odejde v noci“ (krátky stav) · „Svátek: Vlasta“ pri meninách vedľa štátnych sviatkov · „Svačina dopoledne“ a „Svačina odpoledne“ · „PL“ a „ČL“ pri lyžiciach · znenie receptov v `obsah/recepty/cs.json`

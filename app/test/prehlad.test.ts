@@ -101,7 +101,7 @@ it('pri sviatku je napísané, či je voľno; cez víkend sa o práci nehovorí'
 
 describe('panely', () => {
   it('Id sa ukladajú v zariadeniach ľudí, preto sa nemenia', () => {
-    expect([...register.matchAll(/id: '(\w+)'/g)].map((m) => m[1])).toEqual(['dnes', 'dni', 'pocasie', 'po_termine', 'moje', 'agenda', 'varime', 'nakupy', 'pripnute', 'rozpocet'])
+    expect([...register.matchAll(/id: '(\w+)'/g)].map((m) => m[1])).toEqual(['dnes', 'dni', 'pocasie', 'po_termine', 'moje', 'agenda', 'varime', 'nakupy', 'pripnute', 'napady', 'rozpocet'])
   })
   it('do stĺpcov sa rozdávajú zľava', () => {
     expect(doStlpcov([1, 2, 3, 4, 5], 3)).toEqual([[1, 4], [2, 5], [3]])

@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Otvorená poznámka: názov, text, fotky a nástroje. Všetko sa ukladá samo. -->
 <script lang="ts">
-  import type { Okruh, OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
+  import type { Napad, Okruh, OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
   import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
-  import { cesta, vymen } from '../../lib/cesta.svelte'
+  import { cesta, chod, vymen } from '../../lib/cesta.svelte'
   import { sledujListu } from '../../lib/lista.svelte'
   import { pocas, strazCinnost } from '../../lib/pokoj'
   import { strazRozpisane } from '../../lib/rozpisane'
@@ -73,6 +73,9 @@
   /** Názov poznámky, na ktorú sa má pripomenúť. */
   let pripomina = $state<string>()
   const lista = sledujListu()
+  /** Nápad, z ktorého poznámka vznikla; odkaz naň má len nápad, poznámka o ňom nevie. */
+  const napady = sleduj<readonly Napad[]>(() => (lista.zapnuty('napady') ? jadro().sukromny?.napady.vsetky : undefined))
+  const zNapadu = $derived(napady.hodnota?.find((n) => n.poznamka_id === id))
   let vyberFotky: HTMLInputElement
 
   const cakajuce = sleduj(() => otvorena?.cakajuceZmeny)
@@ -298,6 +301,7 @@
             >
           {:else if jeRodinna}<Ikona meno="rodina" velkost={17} />{txt().poznamky.rodinne}.{/if}
           {txt().editor.upravene(kedy(poznamka.upravene, Date.now(), txt()))}
+          {#if zNapadu}<button class="zNapadu" onclick={() => chod('napady', zNapadu!.id)}><Ikona meno="ziarovka" velkost={18} />{txt().editor.zNapadu}</button>{/if}
         </p>
 
         {#if poznamka.prilohy.length > 0}
@@ -459,7 +463,8 @@
     padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-2));
     color: var(--text-3);
   }
-  .komu {
+  .komu,
+  .zNapadu {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -473,7 +478,11 @@
     font: inherit;
     font-weight: 590;
   }
-  .komu:hover {
+  .zNapadu {
+    margin-left: 0;
+  }
+  .komu:hover,
+  .zNapadu:hover {
     background: var(--papier-2);
   }
   .fotky {

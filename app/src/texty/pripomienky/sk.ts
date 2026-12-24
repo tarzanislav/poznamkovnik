@@ -220,6 +220,8 @@ export const sk = {
     prideAz: (cas: string) => `V tichých hodinách neruší, príde o ${cas}.`,
   },
 
+  /** Pod textom nápadu v upozornení aj v pruhu. */
+  napad: 'Nápad, ku ktorému sa chceš vrátiť',
   /** Rozpočet: v upozornení, v pruhu aj na obrazovke. Suma v upozornení nikdy nie je. */
   platba: { nadpis: 'Pravidelná platba', po: (dni: number) => `splatná bola ${dni === 1 ? 'včera' : `pred ${dni} dňami`}` },
   limit: { minute: (percent: number) => `Minutých je ${percent} % limitu`, vycerpany: 'Limit je vyčerpaný' },

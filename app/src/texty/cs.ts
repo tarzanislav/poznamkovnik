@@ -47,6 +47,7 @@ export const cs: Texty = {
     rodina: 'Rodina',
     dni: 'Důležité dny',
     rozpocet: 'Rozpočet',
+    napady: 'Nápady',
     nastavenia: 'Nastavení',
     viac: 'Více',
     caka: 'něco čeká',
@@ -221,6 +222,7 @@ export const cs: Texty = {
   },
 
   editor: {
+    zNapadu: 'Z nápadu',
     nazov: 'Název',
     text: 'Text poznámky',
     piste: 'Piš…',

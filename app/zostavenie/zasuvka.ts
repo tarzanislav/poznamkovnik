@@ -133,7 +133,7 @@ export function pytajHned(html: string): string {
 export const SKUPINY = [
   { name: 'ucet', test: /\/node_modules\/@noble\/|\/jadro\/src\/(sifrovanie\/(primitiva|kluce|karta|zachrana)|ucet\/(zariadenie|klucenka)|dokumenty\/hodnoty)\.ts$/ },
   { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!spojenie)[\w-]+)\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy)\.ts$/ },
-  { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|prvky\/VyberFarby|lib\/(rastie|postupne\.svelte))\.(svelte|ts)(\?|$)/ },
+  { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|prvky\/VyberFarby|lib\/postupne\.svelte)\.(svelte|ts)(\?|$)/ },
   // Prehľad je u nových ľudí prvá obrazovka; riadky pripomienok potrebuje o chvíľu aj pruh s upozornením.
   { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)\.ts$/ },
   { name: 'prehlad', test: /\/app\/src\/moduly\/prehlad\/(?!OknoPanelov|OknoObce|nacitaj)|\/obsah\/meniny\/(sk|cz)\.json|\/jadro\/src\/sviatky\.ts$/ },

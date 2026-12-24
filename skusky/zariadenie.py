@@ -16,7 +16,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from playwright.sync_api import Browser, BrowserContext, Page, Playwright, expect
+from playwright.sync_api import Browser, BrowserContext, Page, Playwright, TimeoutError as PlaywrightTimeoutError, expect
 
 # Tri porty za sebou, tie isté ako v sluzby.mjs. Iný prvý port dovolí dve skúšobne naraz.
 PORT = int(os.environ.get("SKUSKY_PORT", 4873))
@@ -212,7 +212,7 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rozpocet": "Rozpočet", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rozpocet": "Rozpočet", "napady": "Nápady", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
@@ -225,18 +225,55 @@ class Zariadenie:
             viac.click()
             self.s.get_by_role("dialog").get_by_role("link", name=re.compile(f"^{nazov}")).click()
         cakaj(lambda: f"#/{modul}" in self.s.url, f"obrazovka {modul}")
+        # Prst na telefóne po ťuknutí neostane; myš by ostala nad oznamom a ten by nezmizol.
+        self.s.mouse.move(1, 1)
 
     def spat(self) -> None:
         self.tl("Späť").first.click()
 
-    def rychly_zapis(self, text: str, kam: str = "Uložiť ako poznámku") -> None:
+    def rychly_zapis(self, text: str, kam: str = "Poznámka") -> None:
+        """`kam`: na ktorý cieľ človek ťukne."""
         tl = self.s.get_by_role("button", name="Zapísať")
         if tl.count() == 0:
             self.chod("poznamky")
         tl.first.click()
         self.s.get_by_label("Čo si chceš zapísať?").fill(text)
-        self.tl(kam).click()
+        self.uloz_zapis(kam)
+
+    def uloz_zapis(self, kam: str | None = "Poznámka") -> None:
+        """Uloží rýchly zápis; bez `kam` tam, kam to navrhla aplikácia. Kým sa ciele nenačítali (a vo verzii 0.1.2 vždy), je tam len „Uložiť ako poznámku“."""
+        okno = self.s.get_by_role("dialog").filter(has=self.s.get_by_label("Čo si chceš zapísať?"))
+        ciele, priamo = okno.get_by_role("radio"), okno.get_by_role("button", name="Uložiť ako poznámku", exact=True)
+        for pokus in range(5):
+            ciele.first.or_(priamo).first.wait_for()
+            try:
+                if ciele.count() == 0:
+                    if kam != "Poznámka" and pokus < 4:
+                        self.s.wait_for_timeout(500)
+                        continue
+                    priamo.click(timeout=1500)
+                else:
+                    if kam:
+                        okno.get_by_role("radio", name=kam, exact=True).click()
+                    okno.get_by_role("button", name="Uložiť", exact=True).click()
+                break
+            except PlaywrightTimeoutError:
+                continue
         self.s.get_by_label("Čo si chceš zapísať?").wait_for(state="hidden")
+
+    def navrh(self) -> str:
+        """Cieľ, ktorý je v rýchlom zápise práve vyznačený."""
+        return self.s.locator("dialog .vybrane").filter(has=self.s.get_by_role("radio")).first.inner_text().strip()
+
+    def zapis_napad(self, veta: str) -> None:
+        pole = self.s.get_by_label("Nový nápad").locator("visible=true")
+        pole.fill(veta)
+        pole.press("Enter")
+        cakaj(lambda: pole.input_value() == "", "zapísaný nápad", 5)
+
+    def napady(self) -> list[str]:
+        """Texty nápadov, ktoré sú práve na zozname."""
+        return [x.replace("\u00a0", " ") for x in self.s.locator("[data-napad] .text").all_inner_texts()]
 
     def poznamky(self) -> list[str]:
         """Názvy poznámok na obrazovke."""

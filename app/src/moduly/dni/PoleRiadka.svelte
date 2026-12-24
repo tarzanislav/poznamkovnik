@@ -11,10 +11,11 @@
     nazov,
     priklad,
     odosli,
-    zmena,
+    najviac = 300,
     dole = false,
+    vPoli,
     children,
-  }: { text: string; nazov: string; priklad: string; /** Vráti `false`, keď sa neuložilo a text má ostať. */ odosli: () => Promise<boolean>; zmena?: () => void; /** Rozpoznané je pod poľom, nie nad ním. */ dole?: boolean; children?: Snippet } = $props()
+  }: { text: string; nazov: string; priklad: string; /** Vráti `false`, keď sa neuložilo a text má ostať. */ odosli: () => Promise<boolean>; /** Najviac znakov. */ najviac?: number; /** Rozpoznané je pod poľom, nie nad ním. */ dole?: boolean; /** Ďalšie tlačidlo v poli. */ vPoli?: Snippet<[() => HTMLTextAreaElement]>; children?: Snippet } = $props()
 
   let pole: HTMLTextAreaElement
 
@@ -40,11 +41,11 @@
       aria-label={nazov}
       enterkeyhint="done"
       autocomplete="off"
-      maxlength="300"
-      oninput={() => zmena?.()}
+      maxlength={najviac}
       onkeydown={(e) => {
         if (e.key === 'Enter' && !e.isComposing) void posli(e)
       }}></textarea>
+    {@render vPoli?.(() => pole)}
     <button class="pridat" aria-label={txt().spolocne.pridat} disabled={!text.trim()}><Ikona meno="plus" velkost={26} /></button>
   </div>
 </form>

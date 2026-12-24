@@ -49,6 +49,7 @@ export const de: Texty = {
     rodina: 'Familie',
     dni: 'Wichtige Tage',
     rozpocet: 'Budget',
+    napady: 'Ideen',
     nastavenia: 'Einstellungen',
     viac: 'Mehr',
     caka: 'etwas wartet',
@@ -223,6 +224,7 @@ export const de: Texty = {
   },
 
   editor: {
+    zNapadu: 'Aus einer Idee',
     nazov: 'Titel',
     text: 'Text der Notiz',
     piste: 'Schreib…',

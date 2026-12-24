@@ -502,14 +502,16 @@ export type PolozkaUpozornenia =
   /** Pravidelná platba (M14); `vyskyt` je deň splatnosti. */
   | { readonly co: 'platba'; readonly zaznam: PravidelnaPlatba; readonly vyskyt: MiestnyTermin }
   /** Limit kategórie (M14); `vyskyt` je začiatok mesiaca rozpočtu. Len v otvorenej aplikácii. */
-  | { readonly co: 'limit'; readonly zaznam: LimitRozpoctu; readonly vyskyt: MiestnyTermin };
+  | { readonly co: 'limit'; readonly zaznam: LimitRozpoctu; readonly vyskyt: MiestnyTermin }
+  /** Nápad (M9), ku ktorému sa človek chcel vrátiť. */
+  | { readonly co: 'napad'; readonly zaznam: PripomenutieNapadu; readonly vyskyt: MiestnyTermin };
 
 export interface Upozornenie {
   /** Ten istý, kým sa upozornenie nezmení; hodí sa ako Id systémového upozornenia. */
   readonly kluc: string;
   readonly kedy: Cas;
   /** `po_tichu`: viac vecí, ktoré vyšli do tichých hodín. `zmeskane`: čo malo zaznieť, kým zariadenie spalo. */
-  readonly druh: 'pripomienka' | 'termin' | 'den' | 'platba' | 'limit' | 'po_tichu' | 'zmeskane';
+  readonly druh: 'pripomienka' | 'termin' | 'den' | 'platba' | 'limit' | 'napad' | 'po_tichu' | 'zmeskane';
   /** 1 bežné, 2 výraznejšie, 3 naliehavé (dnes, po termíne, posledný pokus). */
   readonly uroven: 1 | 2 | 3;
   /** Aspoň jedna; v súhrne každý záznam raz. */
@@ -526,6 +528,7 @@ export interface ZaznamyPlanu {
   readonly platby?: readonly PravidelnaPlatba[];
   /** Limity, na ktoré sa má upozorniť hneď. Do zavretej aplikácie nejdú, preto ich plán pri `lenBuduce` vynechá. */
   readonly limity?: readonly LimitRozpoctu[];
+  readonly napady?: readonly PripomenutieNapadu[];
 }
 
 export interface Zaznelo {
@@ -875,16 +878,31 @@ export interface PrehladPlanu {
 
 // ───────────────────────── M9 Nápady ─────────────────────────
 
-export type StavNapadu = 'novy' | 'ponechany' | 'rozpracovany' | 'hotovy' | 'zahodeny';
+/** Zahodený nápad je v koši (`zmazane`), preto vlastný stav nemá. */
+export type StavNapadu = 'novy' | 'rozpracovany' | 'hotovy';
+export const STAVY_NAPADU: readonly StavNapadu[] = ['novy', 'rozpracovany', 'hotovy'];
 
 export interface Napad extends Zaznam {
+  /** Najviac 5 000 znakov; názov nápad nemá. */
   readonly text: string;
-  readonly prilohy: readonly IdPrilohy[];
   readonly stav: StavNapadu;
+  /** Kedy sa má ozvať; do plánu upozornení sa berie odtiaľto, pripomienka z neho nevzniká. */
   readonly pripomenut?: Cas;
+  /** Kedy ho človek pri týždennom prezretí ponechal. */
   readonly prezrety?: Cas;
+  /** Poznámka, ktorá z neho vznikla. */
   readonly poznamka_id?: Id;
 }
+
+/** Nápad, na ktorý sa má upozorniť. Počíta sa z nápadov, nikde sa neukladá. */
+export interface PripomenutieNapadu {
+  readonly id: Id;
+  /** Prvý riadok textu. */
+  readonly nazov: string;
+  readonly kedy: Cas;
+}
+
+// Funkcie nad nimi vyváža `@poznamkovnik/jadro`: naPrezretie, posledneTyzdenne, spomienka, zapisSpomienku, podobneNapady, nazovNapadu.
 
 // ───────────────────────── M13 Recepty a jedálniček ─────────────────────────
 
@@ -1185,7 +1203,7 @@ export interface InfoPriestoru {
 /**
  * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
  * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy`, `recepty` (bez hodnotenia a histórie varenia), `rozpocty`
- * a v súkromnom priestore `ludia`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ * a v súkromnom priestore `ludia` a `napady`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
  */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;
@@ -1195,6 +1213,7 @@ export interface Priestor {
   readonly pripomienky: Pripomienky;
   readonly terminy: KolekciaUloh<Termin>;
   readonly ludia: Ludia;
+  /** Len v súkromnom priestore; rodina nápady nevidí. */
   readonly napady: Kolekcia<Napad>;
   readonly recepty: Recepty;
   readonly rozpocty: Rozpocty;

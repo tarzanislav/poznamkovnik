@@ -11,7 +11,7 @@ import { objekt, text, zoznamTextov } from '../dokumenty/polia'
 import { jeDokumentUloh } from '../dokumenty/projekcie'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
 import type { Verzia } from '../dokumenty/verzie'
-import { holyText, koren, type Miesto, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from '../hladany-text'
+import { holyText, type Miesto, podobnost, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from '../hladany-text'
 import type { DruhVysledku, FilterHladania, Hladanie, Id, Poznamka, PriebehHladania, VysledokHladania } from '../rozhranie'
 import { blokyTela, textBlokov } from '../telo'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
@@ -277,15 +277,13 @@ export class HladanieJadra implements Hladanie {
   }
 
   async podobnePoznamky(vzor: string, najviac: number): Promise<readonly Poznamka[]> {
-    const chcem = new Set(slovaTextu(vzor).filter((s) => s.length > 2).map(koren))
+    const podobne = podobnost(vzor, 3)
     const skore: { readonly p: Poznamka; readonly s: number }[] = []
     for (const { r, h } of [...this.#zive()]) {
       if (r.druh !== 'poznamka') continue
-      const ma = new Set(slovaTextu(`${text(h['nazov'])} ${(await this.#daj(r)).telo.text}`).map(koren))
-      let s = 0
-      for (const k of chcem) if (ma.has(k)) s++
+      const s = podobne(`${text(h['nazov'])} ${(await this.#daj(r)).telo.text}`)
       const p = s === 0 ? undefined : this.poznamka(r.priestor, r.dok)
-      if (p !== undefined) skore.push({ p, s: s / Math.sqrt(ma.size) })
+      if (p !== undefined) skore.push({ p, s })
     }
     return skore.sort((a, b) => b.s - a.s).slice(0, najviac).map((x) => x.p)
   }

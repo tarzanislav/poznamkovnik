@@ -3,6 +3,7 @@
 
 import type { Darcek, Id, Kolekcia, Ludia, Mena, Novy, Osoba, PlanDarcekov, Prilezitost, Zaznam } from '@poznamkovnik/jadro'
 import { jadro, skus } from '../../lib/app.svelte'
+import { chod } from '../../lib/cesta.svelte'
 import { oznamSoSpat } from '../../lib/toasty.svelte'
 import { vzhlad } from '../../lib/vzhlad.svelte'
 import { KLUC_KRAJINY, krajinaPodla } from '../prehlad/logika'
@@ -21,9 +22,10 @@ export async function mojaKrajina(): Promise<KrajinaMenin | undefined> {
 /** V Česku sa platí korunami, inde eurom; pri každej cene sa to dá zmeniť. */
 export const mojaMena = (): Mena => (vzhlad.teraz.jazyk === 'cs' ? 'CZK' : 'EUR')
 
-async function pridaj<T extends Zaznam>(k: Kolekcia<T>, novy: Novy<T>, nazov: string): Promise<T | undefined> {
+/** `kam`: v ozname je aj Otvoriť a vedie tam; treba ho, keď sa zapisuje z inej obrazovky. */
+async function pridaj<T extends Zaznam>(k: Kolekcia<T>, novy: Novy<T>, nazov: string, kam?: (z: T) => Id): Promise<T | undefined> {
   const z = await skus(() => k.pridaj(novy))
-  if (z) oznamSoSpat(dtxt().zapis.pridane(nazov), { vrat: async () => void (await k.zmaz(z.id)) }, 'pridane')
+  if (z) oznamSoSpat(dtxt().zapis.pridane(nazov), { vrat: async () => void (await k.zmaz(z.id)) }, 'pridane', z.id, kam && (() => chod('dni', kam(z))))
   return z
 }
 
@@ -31,8 +33,8 @@ export function novyClovek(r: RozpoznanyClovek, krajina: KrajinaMenin | undefine
   const { meno, priezvisko, vztah, narodeniny, rok, meniny } = r
   return { meno, priezvisko, vztah, narodeniny, rok_narodenia: rok, ...meninyDo(meno, krajina), ...(meniny ? { meniny_rucne: [meniny] } : {}) }
 }
-export const pridajCloveka = (n: Novy<Osoba>): Promise<Osoba | undefined> => pridaj(ludia().osoby, n, celeMeno(n))
-export const pridajDen = (n: Novy<Prilezitost>): Promise<Prilezitost | undefined> => pridaj(ludia().prilezitosti, n, n.nazov)
+export const pridajCloveka = (n: Novy<Osoba>, otvorit = false): Promise<Osoba | undefined> => pridaj(ludia().osoby, n, celeMeno(n), otvorit ? (z) => z.id : undefined)
+export const pridajDen = (n: Novy<Prilezitost>, otvorit = false): Promise<Prilezitost | undefined> => pridaj(ludia().prilezitosti, n, n.nazov, otvorit ? (z) => z.osoba ?? z.id : undefined)
 export const zoRiadka = (r: RozpoznanyDen): Novy<Prilezitost> => ({ druh: r.druh, nazov: r.nazov, den: r.den!, rok: r.rok })
 
 export async function zmaz<T extends Zaznam>(k: Kolekcia<T>, id: Id, nazov: string): Promise<void> {

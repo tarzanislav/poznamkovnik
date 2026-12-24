@@ -10,6 +10,7 @@ import { chybaVytah, VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
 import { HladanieJadra } from './moduly/hladanie'
 import { DOKUMENT_LUDI } from './moduly/ludia'
+import { DOKUMENT_NAPADOV } from './moduly/napady'
 import { DOKUMENT_ROZPOCTU } from './moduly/rozpocty'
 import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
 import { NastaveniaZariadenia } from './moduly/nastavenia-zariadenia'
@@ -80,6 +81,8 @@ const ZAZNELO = 'zaznelo'
 const DORUCOVANIE = 'dorucovanie'
 /** Kľúč v `miestne`: vypol človek na tomto telefóne upozornenia do zavretej aplikácie? */
 const TELEFON_VYPNUTY = 'telefon-vypnuty'
+/** Dokumenty, z ktorých sa rátajú upozornenia. */
+const UPOZORNUJU: readonly string[] = ['pripomienky', 'terminy', DOKUMENT_LUDI, DOKUMENT_NAPADOV, DOKUMENT_ROZPOCTU]
 
 /** Priestor, jeho synchronizácia a pri rodine aj členovia. */
 interface Zlozka {
@@ -153,7 +156,7 @@ export class JadroImpl implements Jadro {
       spinavy: (r, ucely) => {
         const triedy = [...ucely].map((ucel) => trieda(r.druh, ucel))
         this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, triedy.includes('hned') ? 'hned' : triedy.includes('nakup') ? 'nakup' : 'pokojne')
-        if (r.druh === 'pripomienky' || r.druh === 'terminy' || r.druh === DOKUMENT_LUDI || r.druh === DOKUMENT_ROZPOCTU || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
+        if (UPOZORNUJU.includes(r.druh) || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
         this.#prepocitajStav()
       },
       chybaObsah: (r) => this.#zlozky.get(r.priestor)?.sync.precitajZnova(r.okruh),
@@ -1294,19 +1297,26 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   if (rozpocet?.okruh === okruh && ciel.rozpocty.rozpocet !== undefined) await rozpocet.kopirujDo(ciel.rozpocty.rozpocet)
   const { spravca, id } = zdroj.kontext
   const nove: Id[] = []
-  const recepty = new Map<Id, Id>()
+  const [recepty, poznamky] = [new Map<Id, Id>(), new Map<Id, Id>()]
   const predvoleny = zdroj.zoznamy.hlavicky.predvolenyKam.dok
   const cielovyPredvoleny = ciel.zoznamy.hlavicky.predvolenyKam.dok
   for (const r of [...(spravca.riadky.get(id)?.values() ?? [])]) {
     if (r.okruh !== okruh || r.zmazaneTrvalo || r.hlavicka === undefined || objekt(r.hlavicka)['zmazane'] !== undefined) continue
     if (r.dok === predvoleny) await zdroj.zoznamy.hlavicky.vlozPolozkyDo(predvoleny, ciel.zoznamy.hlavicky, cielovyPredvoleny)
-    else if (r.druh === 'poznamka') nove.push(await zdroj.poznamky.kopiruj(r.dok, ciel.kontext, 0))
+    else if (r.druh === 'poznamka') poznamky.set(r.dok, await zdroj.poznamky.kopiruj(r.dok, ciel.kontext, 0))
     else if (r.druh === 'zoznam') nove.push(await zdroj.zoznamy.hlavicky.kopiruj(r.dok, ciel.kontext, 0))
     else if (r.druh === 'recept') recepty.set(r.dok, await zdroj.recepty.dokumenty.kopiruj(r.dok, ciel.kontext, 0))
   }
   // Skopírovaný recept má nové Id a jedálniček sa naň odvoláva.
   await zdroj.recepty.kopirujJedalnicekDo(ciel.recepty, recepty)
-  nove.push(...recepty.values())
+  // Aj poznámka, ktorá vznikla z nápadu.
+  const napady = zdroj.mojeNapady
+  if (napady !== undefined && ciel.mojeNapady !== undefined && spravca.riadok(id, napady.kam.dok) !== undefined)
+    await napady.kopirujDo(ciel.mojeNapady, undefined, (m) => {
+      const nova = poznamky.get(String(m.get('poznamka_id')))
+      if (nova !== undefined) m.set('poznamka_id', nova)
+    })
+  nove.push(...poznamky.values(), ...recepty.values())
   return nove
 }
 

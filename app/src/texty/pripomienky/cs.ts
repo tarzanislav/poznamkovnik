@@ -210,6 +210,7 @@ export const cs: TextyPripomienok = {
     prideAz: (cas) => `V tichých hodinách neruší, přijde v ${cas}.`,
   },
 
+  napad: 'Nápad, ke kterému se chceš vrátit',
   platba: { nadpis: 'Pravidelná platba', po: (dni) => `splatná byla ${dni === 1 ? 'včera' : `před ${dni} dny`}` },
   limit: { minute: (percent) => `Utraceno je ${percent} % limitu`, vycerpany: 'Limit je vyčerpaný' },
   kategorieRozpoctu: {

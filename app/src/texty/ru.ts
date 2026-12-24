@@ -51,6 +51,7 @@ export const ru: Texty = {
     rodina: 'Семья',
     dni: 'Важные дни',
     rozpocet: 'Бюджет',
+    napady: 'Идеи',
     nastavenia: 'Настройки',
     viac: 'Ещё',
     caka: 'что-то ждёт',
@@ -225,6 +226,7 @@ export const ru: Texty = {
   },
 
   editor: {
+    zNapadu: 'Из идеи',
     nazov: 'Название',
     text: 'Текст заметки',
     piste: 'Пиши…',

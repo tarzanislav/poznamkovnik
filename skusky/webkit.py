@@ -28,6 +28,8 @@ import zipfile
 from pathlib import Path
 
 PORT = int(os.environ.get("SKUSKY_PORT", 4883))
+# V rýchlom zápise ťukne na Poznámka (kým sa ciele nenačítali, netreba) a uloží.
+ULOZ_POZNAMKU = "document.querySelector('dialog input[value=poznamka]')?.click(); document.querySelector('dialog .hlavne').click()"
 WEB, SYNC, OVLADANIE = (f"http://localhost:{PORT + i}" for i in range(3))
 KOREN = Path(__file__).resolve().parent.parent
 AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1 zariadenie/"
@@ -173,7 +175,7 @@ class Telefon:
     def zapis(self, text: str) -> None:
         self.tl("Zapísať")
         self.pis(self.prvok("dialog textarea"), text)
-        self.tl("Uložiť ako poznámku")
+        self.js(ULOZ_POZNAMKU)
         cakaj(lambda: text in self.nazvy() and not self.js("return !!document.querySelector('dialog')"), f"poznámka „{text}“")
 
 
@@ -379,7 +381,7 @@ def strata(priecinok: Path) -> None:
         ok(js("return (await indexedDB.databases()).length") == 0, "databáza je odpojená")
 
     tl = lambda nazov: js(f"const x = [...document.querySelectorAll('button')].findLast((x) => x.checkVisibility() && x.innerText.trim() === {json.dumps(nazov)}); x?.click(); return !!x")  # noqa: E731
-    zapis_ = lambda text: (tl("Zapísať"), js(f"const t = document.querySelector('dialog textarea'); t.value = {json.dumps(text)}; t.dispatchEvent(new Event('input', {{ bubbles: true }}))"), tl("Uložiť ako poznámku"))  # noqa: E731
+    zapis_ = lambda text: (tl("Zapísať"), js(f"const t = document.querySelector('dialog textarea'); t.value = {json.dumps(text)}; t.dispatchEvent(new Event('input', {{ bubbles: true }}))"), js(ULOZ_POZNAMKU))  # noqa: E731
     nazvy = lambda: js("return [...document.querySelectorAll('.poznamky .harok li .nazov')].map((x) => x.innerText)")  # noqa: E731
     try:
         time.sleep(3)

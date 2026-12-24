@@ -21,6 +21,7 @@ export const ru: TextyPrehladu = {
     varime: 'Сегодня готовим',
     pripnute: 'Закреплённые заметки',
     rozpocet: 'Бюджет',
+    napady: 'Идеи',
   },
   rozpocet: { ostava: 'Осталось в этом месяце', minute: 'Потрачено в этом месяце' },
   prazdnaAgenda: 'На ближайшие 7 дней ничего нет.',

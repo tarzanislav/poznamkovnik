@@ -3,8 +3,9 @@
 // Plán upozornení tohto zariadenia a čo na ňom už zaznelo. Zaznelo sa nesynchronizuje (0001 §6): telefón a počítač
 // upozornia každý raz, vybavené a odložené sa medzi nimi prenesie v samotnom zázname.
 
-import type { Cas, Dorucovanie, Id, IdClena, LimitRozpoctu, NastaveniaUctu, PravidelnaPlatba, Pripomienka, Sledovane, Termin, Upozornenia, Upozornenie, Vratitelne, Zaznelo, ZaznamyPlanu, Zrus } from '../rozhranie'
+import type { Cas, Dorucovanie, Id, IdClena, LimitRozpoctu, Napad, NastaveniaUctu, PravidelnaPlatba, Pripomienka, Sledovane, Termin, Upozornenia, Upozornenie, Vratitelne, Zaznelo, ZaznamyPlanu, Zrus } from '../rozhranie'
 import { dniRoka, type ZaznamyDni } from '../dni/dni'
+import { pripomenutiaNapadov } from '../napady/napady'
 import { Hodnota } from '../sledovane'
 import { DEN } from './cas'
 import { DorucovanieZariadenia, type OkolieDorucovania } from './dorucovanie'
@@ -12,7 +13,7 @@ import { planUpozorneni, SPAT } from './plan'
 import { DorucovanieTelefonu, type OkolieTelefonu } from './telefon'
 
 /** Moduly, ktorých vypnutie vypne aj ich upozornenia. */
-const [PRIPOMIENKY, DNI, ROZPOCET] = ['pripomienky', 'dni', 'rozpocet'] as const
+const [PRIPOMIENKY, DNI, ROZPOCET, NAPADY] = ['pripomienky', 'dni', 'rozpocet', 'napady'] as const
 
 export type UlozeneZaznelo = Readonly<Record<string, Zaznelo>>
 
@@ -21,11 +22,12 @@ interface PriestorUpozorneni {
   readonly terminy: { readonly vsetky: Sledovane<readonly Termin[]> }
   /** Len môj priestor. */
   readonly mojiLudia?: { readonly [K in keyof ZaznamyDni]: { readonly vsetky: Sledovane<ZaznamyDni[K]> } } | undefined
+  readonly mojeNapady?: { readonly vsetky: Sledovane<readonly Napad[]> } | undefined
   readonly rozpocty: { readonly platby: Sledovane<readonly PravidelnaPlatba[]>; readonly limity: Sledovane<readonly LimitRozpoctu[]> }
 }
 /** Bez týchto by bol plán neúplný. */
-const potrebne = ({ pripomienky, terminy, mojiLudia: l, rozpocty }: PriestorUpozorneni): readonly Sledovane<readonly unknown[]>[] => [
-  ...[pripomienky, terminy, ...(l === undefined ? [] : [l.osoby, l.prilezitosti, l.darceky])].map((k: { readonly vsetky: Sledovane<readonly unknown[]> }) => k.vsetky),
+const potrebne = ({ pripomienky, terminy, mojiLudia: l, mojeNapady: n, rozpocty }: PriestorUpozorneni): readonly Sledovane<readonly unknown[]>[] => [
+  ...[pripomienky, terminy, ...(l === undefined ? [] : [l.osoby, l.prilezitosti, l.darceky]), ...(n === undefined ? [] : [n])].map((k: { readonly vsetky: Sledovane<readonly unknown[]> }) => k.vsetky),
   rozpocty.platby,
 ]
 /** Na súčet limitov treba prečítať výdavky; pripomienky naň nečakajú. */
@@ -138,6 +140,7 @@ export class UpozorneniaZariadenia implements Upozornenia {
         terminy: ulohy.flatMap((p) => p.terminy.vsetky.hodnota()),
         dni: vZapnutom(DNI).flatMap(({ mojiLudia: l }) => (l === undefined ? [] : dniRoka({ osoby: l.osoby.vsetky.hodnota(), prilezitosti: l.prilezitosti.vsetky.hodnota(), darceky: l.darceky.vsetky.hodnota() }, nastavenia))),
         platby: rozpocty.flatMap((p) => p.rozpocty.platby.hodnota()),
+        napady: vZapnutom(NAPADY).flatMap((p) => pripomenutiaNapadov(p.mojeNapady?.vsetky.hodnota() ?? [])),
       }
       this.server.zmenaZaznamov(zaznamy)
       this.#telefon?.zmenaZaznamov(zaznamy, this.#zaznelo)
