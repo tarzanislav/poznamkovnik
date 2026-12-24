@@ -708,16 +708,26 @@ def otvor_nanovo(z: Zariadenie, cesta: str = "/") -> None:
     z.s.on("requestfailed", lambda r: zap(f"XX {r.url[-40:]} {r.failure}"))
     z.s.on("framenavigated", lambda f: zap(f"NAV {f.url[-30:]}"))
     z.s.on("load", lambda _: zap("LOAD"))
-    zap("zatvaram stare")
-    okno.close()
-    zap("goto")
+    import os
+    rezim = os.environ["REZIM"].strip()
     try:
-        z.s.goto(WEB + cesta, timeout=60_000)
+        if rezim == "najprv":
+            z.s.goto(WEB + cesta, timeout=60_000, wait_until="commit")
+            zap("zatvaram stare")
+            okno.close()
+            z.s.wait_for_load_state("load", timeout=60_000)
+        else:
+            zap("zatvaram stare")
+            okno.close()
+            if int(rezim):
+                time.sleep(int(rezim) / 1000)
+            zap("goto")
+            z.s.goto(WEB + cesta, timeout=60_000)
     except Exception as e:
         zap(f"GOTO ZLYHAL {str(e)[:80]}")
     trvalo = time.monotonic() - t0
-    print(f"    goto {trvalo:.2f} s")
-    if trvalo > 6:
+    print(f"    goto {rezim} {trvalo:.2f} s")
+    if trvalo > 6 + (0 if rezim == "najprv" else int(rezim) / 1000):
         print("ZASEKNUTE\n" + "\n".join(d for d in dej if "ikona.svg?" not in d or d.endswith("svg?0") or d.endswith("svg?59")))
         raise AssertionError("ZASEKNUTE")
 

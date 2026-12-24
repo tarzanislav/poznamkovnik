@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        casti: ['j11 j11 j11 #0', 'j11 j11 j11 #1', 'j11 j11 j11 #2', 'j11 j11 j11 #3', 'j11 j11 j11 #4', 'j11 j11 j11 #5', 'j11 j11 j11 #6', 'j11 j11 j11 #7', 'j11 j11 j11 #8', 'j11 j11 j11 #9', 'j11 j11 j11 #10', 'j11 j11 j11 #11']
+        casti: ['j11 j11 j11 #0 0', 'j11 j11 j11 #1 0', 'j11 j11 j11 #2 30', 'j11 j11 j11 #3 30', 'j11 j11 j11 #4 100', 'j11 j11 j11 #5 100', 'j11 j11 j11 #6 100', 'j11 j11 j11 #7 300', 'j11 j11 j11 #8 300', 'j11 j11 j11 #9 1000', 'j11 j11 j11 #10 1000', 'j11 j11 j11 #11 najprv', 'j11 j11 j11 #12 najprv', 'j11 j11 j11 #13 najprv', 'j11 j11 j11 #14 najprv', 'j11 j11 j11 #15 najprv']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,7 +51,7 @@ jobs:
           CASTI: ${{ matrix.casti }}
           TMPDIR: ${{ runner.temp }}
         run: |
-          read -ra casti <<< "${CASTI%%#*}"
+          export REZIM="${CASTI##* }"; read -ra casti <<< "${CASTI%%#*}"
           "$RUNNER_TEMP/python/bin/python" skusky/skusky.py "${casti[@]}"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
