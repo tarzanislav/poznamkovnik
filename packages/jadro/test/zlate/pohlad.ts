@@ -55,6 +55,7 @@ async function pohladPriestoru(j: JadroImpl, p: PriestorJadra): Promise<Pohlad> 
     recepty: podlaId([...(await pockaj(p.recepty.vlastne.pripravene())), ...(await pockaj(p.recepty.kos.pripravene()))]),
     jedalnicek: Object.fromEntries((await pockaj(p.recepty.vsetkyJedla())).map((x) => [`${x.datum}|${x.jedlo}`, x])),
     rozpocet: await pohladRozpoctu(p),
+    ...(p.mojeNapady === undefined ? {} : { napady: podlaId([...(await pockaj(p.mojeNapady.vsetky.pripravene())), ...(await pockaj(p.mojeNapady.kos.pripravene()))]) }),
   }
 }
 

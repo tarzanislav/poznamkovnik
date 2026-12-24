@@ -97,5 +97,6 @@ export function ozvuSaPo(zaznamy: ZaznamyPlanu, ja: IdClena, od: Cas): readonly 
   // Narodeniny sú každý rok a nájom každý mesiac, takže po každom dni ešte nejaké prídu.
   const dni = (zaznamy.dni ?? []).filter((d) => d.kroky.length > 0)
   const platby = (zaznamy.platby ?? []).filter((p) => (p.kroky ?? KROKY_PLATBY).length > 0)
-  return [...zaznamy.pripomienky.filter((p) => jePreMna(p, ja) && pripomienka(p)), ...zaznamy.terminy.filter((t) => jePreMna(t, ja) && termin(t)), ...dni, ...platby].map((x) => x.id)
+  const napady = (zaznamy.napady ?? []).filter((n) => n.kedy >= od)
+  return [...zaznamy.pripomienky.filter((p) => jePreMna(p, ja) && pripomienka(p)), ...zaznamy.terminy.filter((t) => jePreMna(t, ja) && termin(t)), ...dni, ...platby, ...napady].map((x) => x.id)
 }

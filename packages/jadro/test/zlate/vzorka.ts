@@ -133,6 +133,11 @@ export async function vyrobVzorku(novyServer: NovyServer, verzia: string): Promi
     await pockaj(rozpocet.zmazTransakciu((await pockaj(rozpocet.pridajTransakciu({ datum: '2026-12-12', suma: 100, druh: 'vydavok', poznamka: 'Zmazaný výdavok' }))).id))
     const najom = await pockaj(rozpocet.pravidelne.pridaj({ nazov: 'Nájom', suma: 1_500_000, opakovanie: 'FREQ=MONTHLY;BYMONTHDAY=5', dalsia: '2027-01-05', kategoria: 'byvanie', kroky: [3] }))
     await pockaj(rozpocet.zaplat(najom.id))
+    if (p.mojeNapady !== undefined) {
+      await pockaj(p.mojeNapady.pridaj({ text: 'Karavan na leto', stav: 'novy', pripomenut: Date.now() + 200 * DEN, prezrety: Date.now() }))
+      await pockaj(p.mojeNapady.pridaj({ text: 'Z nápadu je poznámka', stav: 'rozpracovany', poznamka_id: n.id }))
+      await pockaj(p.mojeNapady.zmaz((await pockaj(p.mojeNapady.pridaj({ text: 'Zahodený nápad', stav: 'novy' }))).id))
+    }
   }
   await pockaj(rodinny(mama).pripomienky.pridel((await pockaj(rodinny(mama).pripomienky.vsetky.pripravene())).find((x) => x.nazov === 'Odložená')!.id, otec.jadro.toto.ucet.idClena))
   await pockaj(rodinny(mama).terminy.pridaj({ kategoria: 'doklad', nazov: 'Pas pre dospelých', do: '2030-01-01' }, { okruh: 'dospeli' }))
@@ -323,7 +328,7 @@ export async function overVzorku(v: Vzorka, novyServer: NovyServer): Promise<voi
       if (rozpocet !== undefined) expect(Object.values(rozpocet['transakcie'] as Objekt).filter((t) => (t as Objekt)['poznamka'] === 'Po aktualizácii').map((t) => (t as Objekt)['suma']), m).toEqual([1_250])
       expect((await nazvy(rodinny(z[m]!))).sort(), m).toEqual(['chlieb', 'maslo od otca', 'mlieko', 'neodoslaný cukor', 'soľ'])
       // Čo sa nemenilo, je do posledného poľa rovnaké.
-      const orez = (p: unknown): unknown => p && Object.fromEntries(['info', 'predvoleny', 'stitky', 'kategorie', 'obchody', 'pamat', 'pripomienky', 'terminy', 'recepty', 'jedalnicek', 'rozpocet'].flatMap((k) => (k in (p as Objekt) ? [[k, (p as Objekt)[k]]] : [])))
+      const orez = (p: unknown): unknown => p && Object.fromEntries(['info', 'predvoleny', 'stitky', 'kategorie', 'obchody', 'pamat', 'pripomienky', 'terminy', 'recepty', 'jedalnicek', 'rozpocet', 'napady'].flatMap((k) => (k in (p as Objekt) ? [[k, (p as Objekt)[k]]] : [])))
       const { vidno } = v.zariadenia[m]!
       expect(rozdiely({ ...vidno, sukromny: orez(vidno['sukromny']), rodina: orez(vidno['rodina']) }, potom[m]), m).toEqual([])
     }

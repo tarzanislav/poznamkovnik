@@ -46,7 +46,7 @@ async function operacia(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dv
   const pridane: Parameters<typeof m.pridane.set>[] = []
   const pridaj = (hladaj: string, v?: string, kluc = hladaj): void => void pridane.push([kluc, { priestor, hladaj, ...(v === undefined ? {} : { v }) }])
   await vykonaj(z, p, n, m, dvaOkruhy, pridaj)
-  for (const [k, v] of pridane) m.pridane.set(k, vykonaj === vykonajLudi ? { ...v, priestor: sukromny(z).kontext.id } : v)
+  for (const [k, v] of pridane) m.pridane.set(k, vykonaj === vykonajLudi || vykonaj === vykonajNapady ? { ...v, priestor: sukromny(z).kontext.id } : v)
 }
 
 async function vykonajBezne(z: Zariadenie, p: PriestorJadra, n: Nahoda, m: Model, dvaOkruhy: boolean, pridaj: (hladaj: string, v?: string, kluc?: string) => void): Promise<void> {
@@ -413,6 +413,52 @@ async function overLudi(z: readonly Zariadenie[], m: Model): Promise<void> {
   }
 }
 
+/** Nápady: text, stav, pripomenutie, prezretie a odkaz na poznámku mení každé zariadenie zvlášť. Sú len v súkromnom priestore. */
+const vykonajNapady: typeof vykonajBezne = async (z, _p, n, m, _dvaOkruhy, pridaj) => {
+  const { napady, poznamky } = sukromny(z)
+  const vsetky = await napady.vsetky.pripravene()
+  const co = n.cele(100)
+  if (co < 40 || vsetky.length === 0) {
+    const text = m.meno('napad')
+    pridaj(text)
+    await napady.pridaj({ text, stav: 'novy', ...(n.ano(0.3) ? { pripomenut: Date.now() + n.cele(40) * 3_600_000 * 24 } : {}) })
+  } else if (co < 75) {
+    const x = n.vyber(vsetky)
+    // Text sa mení celý naraz; meno v ňom ostáva, aby model vedel, že nápad nezmizol.
+    await napady.uprav(x.id, n.vyber([{ text: `${/napad#\d+#/.exec(x.text)![0]} ${n.cele(99)}` }, { stav: n.vyber(['novy', 'rozpracovany', 'hotovy'] as const) }, { pripomenut: Date.now() + n.cele(40) * 3_600_000 * 24 }, { pripomenut: null }, { prezrety: Date.now() }]))
+  } else if (co < 82) {
+    const x = n.vyber(vsetky)
+    const p = await poznamky.vytvor({ text: x.text })
+    await napady.uprav(x.id, { stav: 'rozpracovany', poznamka_id: p.id })
+  } else if (co < 95) {
+    const x = n.vyber(vsetky)
+    m.odobrane.add(/napad#\d+#/.exec(x.text)![0])
+    const v = await napady.zmaz(x.id)
+    if (n.ano(0.4)) await v.vrat()
+  } else {
+    const kos = await napady.kos.pripravene()
+    if (kos.length > 0) await napady.obnov(n.vyber(kos).id)
+  }
+}
+
+/** Všetky zariadenia účtu ukazujú tie isté nápady a na tie isté upozornia; každý odkaz vedie na poznámku, ktorá existuje. */
+async function overNapady(z: readonly Zariadenie[], m: Model): Promise<void> {
+  const vidno = new Map<string, string>()
+  for (const x of z) {
+    const { napady, poznamky, kontext } = sukromny(x)
+    const vsetky = await pockaj(napady.vsetky.pripravene())
+    const texty = vsetky.map((v) => v.text)
+    expect([...m.pridane].filter(([k, v]) => v.priestor === kontext.id && !m.odobrane.has(k) && !texty.some((t) => t.startsWith(k))).map(([k]) => k), `${x.meno}: čo nikto nezahodil, musí byť vidno`).toEqual([])
+    const hlavicky = await pockaj(poznamky.hlavicky.pripravene())
+    for (const v of vsetky) if (v.poznamka_id !== undefined) expect(hlavicky.some((p) => p.id === v.poznamka_id), `${x.meno}: poznámka z nápadu`).toBe(true)
+    const plan = (await pockaj(x.jadro.upozornenia.plan.pripravene())).filter((u) => u.druh === 'napad').map((u) => u.kluc).sort()
+    const text = JSON.stringify([[...vsetky].sort((a, b) => (a.id < b.id ? -1 : 1)), plan])
+    const prvy = vidno.get(kontext.id)
+    if (prvy === undefined) vidno.set(kontext.id, text)
+    else expect(text === prvy, `nápady v zariadení ${x.meno}`).toBe(true)
+  }
+}
+
 /** Obrazovka ukazuje chvíľu starý stav: vec medzitým prevzal alebo vybavil niekto iný. */
 const neplatne = (e: unknown): void => {
   if (!(e instanceof Chyba && e.kod === 'neplatne')) throw e
@@ -601,6 +647,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   if (vykonaj === vykonajRecepty) await overRecepty(z, m)
   if (vykonaj === vykonajLudi) await overLudi(z, m)
   if (vykonaj === vykonajRozpocet) await overRozpocet(z, m)
+  if (vykonaj === vykonajNapady) await overNapady(z, m)
   for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
@@ -614,6 +661,10 @@ describe('náhodné zbiehanie', () => {
   for (let i = od; i < od + pocet; i++) {
     for (const kolko of [2, 4] as const) {
       const popis = `${kolko} zariadenia, semienko ${i}`
+      if (len === undefined || len === 'napady') {
+        if (plan === undefined || plan === 'riadeny') test(`R67 náhodné zmeny nápadov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajNapady)), 900_000)
+        if (plan === undefined || plan === 'zlyhania') test(`R67 náhodné zmeny nápadov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajNapady)), 900_000)
+      }
       if (len === undefined || len === 'rozpocet') {
         if (plan === undefined || plan === 'riadeny') test(`R63 náhodné zmeny rozpočtu: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRozpocet)), 900_000)
         if (plan === undefined || plan === 'zlyhania') test(`R63 náhodné zmeny rozpočtu, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRozpocet)), 900_000)
@@ -630,7 +681,7 @@ describe('náhodné zbiehanie', () => {
         if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), 900_000)
         if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), 900_000)
       }
-      if (len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
+      if (len === 'napady' || len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
       if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.

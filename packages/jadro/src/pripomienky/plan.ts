@@ -16,6 +16,7 @@ import {
   type PolozkaUpozornenia,
   PREDSTIH_TERMINU,
   type Pripomienka,
+  type PripomenutieNapadu,
   type Termin,
   type Upozornenie,
   type ZaznamyPlanu,
@@ -82,7 +83,7 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
     }
   }
 
-  /** Narodeniny ani splatnosť nie sú úloha, ktorá mešká: platí vždy len posledný krok, a ten hovorí, ako je to teraz. */
+  /** Narodeniny, splatnosť ani nápad nie sú úloha, ktorá mešká: platí vždy len posledný krok, a ten hovorí, ako je to teraz. */
   const zaradDen = ({ do: do_, ...k }: KrokDna): void => {
     if (zaznelo.has(k.kluc) || k.kedy > teraz + dopredu) return
     let kedy = koniecOkna(ticho, k.kedy) ?? k.kedy
@@ -109,6 +110,7 @@ export function planUpozorneni(teraz: Cas, zaznamy: ZaznamyPlanu, nastavenia: Na
 
   for (const d of zaznamy.dni ?? []) for (const k of krokyDna(d, teraz, pasmo, dopredu)) zaradDen(k)
   for (const p of zaznamy.platby ?? []) for (const k of krokyPlatby(p, teraz, pasmo, dopredu)) zaradDen(k)
+  for (const n of zaznamy.napady ?? []) if (n.kedy >= teraz - SPAT) zaradDen(krokNapadu(n, pasmo))
   if (nastavenia.lenBuduce !== true) {
     for (const l of zaznamy.limity ?? []) {
       const kluce = (l.percent === 100 ? ([80, 100] as const) : ([80] as const)).map((x) => kluc(l.id, l.mesiac, x))
@@ -300,6 +302,9 @@ function* krokyPlatby(p: PravidelnaPlatba, teraz: Cas, pasmo: string, dopredu: n
   }
 }
 
+/** Nápad sa ozve raz; kto aplikáciu dlho neotvoril, uvidí ho aj potom. */
+const krokNapadu = (n: PripomenutieNapadu, pasmo: string): KrokDna => ({ kluc: kluc(n.id, String(n.kedy), 0), kedy: n.kedy, do: Infinity, uroven: 1, polozka: { co: 'napad', zaznam: n, vyskyt: terminZCasu(n.kedy, pasmo) } })
+
 /** Kam vedie ťuknutie na upozornenie, časti adresy v aplikácii. */
 export function kamVedie(u: Upozornenie | undefined): readonly string[] {
   if (u === undefined) return []
@@ -307,6 +312,7 @@ export function kamVedie(u: Upozornenie | undefined): readonly string[] {
   // Limit je na hlavnej obrazovke rozpočtu, platba medzi platbami.
   if (u.polozky.every((p) => p.co === 'limit')) return ['rozpocet']
   if (u.polozky.every((p) => p.co === 'platba')) return ['rozpocet', 'platby', ...(u.polozky.length === 1 ? [u.polozky[0]!.zaznam.id] : [])]
+  if (u.polozky.every((p) => p.co === 'napad')) return ['napady', ...(u.polozky.length === 1 ? [u.polozky[0]!.zaznam.id] : [])]
   return ['pripomienky', ...(u.polozky.length === 1 ? [u.polozky[0]!.zaznam.id] : [])]
 }
 /** Deň človeka otvorí človeka, príležitosť bez neho sama seba. */

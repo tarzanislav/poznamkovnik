@@ -69,7 +69,7 @@ function cielTelefonu(u: Upozornenie): string {
 }
 
 /** Ukázané upozornenie, ktoré už neplatí: vec je vybavená, odložená alebo zmazaná, a súhrn či výzvu nahradila otvorená aplikácia. */
-export function neplati(kluc: string, { pripomienky, terminy, dni, platby }: ZaznamyPlanu, ja: IdClena, teraz: Cas): boolean {
+export function neplati(kluc: string, { pripomienky, terminy, dni, platby, napady }: ZaznamyPlanu, ja: IdClena, teraz: Cas): boolean {
   const [id, vyskyt = ''] = kluc.split('|')
   const p = pripomienky.find((x) => x.id === id)
   if (p !== undefined) return !jePreMna(p, ja) || p.stav === 'hotova' || p.stav === 'zrusena' || (p.odlozene_do ?? 0) > teraz || (menoVyskytu(p.termin) !== vyskyt && casTerminu(p.termin) > teraz)
@@ -77,6 +77,8 @@ export function neplati(kluc: string, { pripomienky, terminy, dni, platby }: Zaz
   if (d !== undefined) return datumVRoku(d.den, Number(vyskyt.slice(0, 4))) !== vyskyt
   const platba = platby?.find((x) => x.id === id)
   if (platba !== undefined) return vyskyt < platba.dalsia
+  const n = napady?.find((x) => x.id === id)
+  if (n !== undefined) return String(n.kedy) !== vyskyt
   const t = terminy.find((x) => x.id === id)
   return t === undefined || !jePreMna(t, ja) || t.hotovo_kedy !== undefined || t.do !== vyskyt
 }

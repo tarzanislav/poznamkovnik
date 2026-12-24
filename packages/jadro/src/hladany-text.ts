@@ -19,6 +19,21 @@ export const slovaTextu = (t: string): string[] => holyText(t).split(/[^\p{L}\p{
 /** Koreň slova na hrubé porovnanie tvarov: „žiarovka“ aj „žiarovky“ → „ziarovk“. Azbuka ostáva, ako je. */
 export const koren = (slovo: string): string => (slovo.length < 5 ? slovo : slovo.replace(/[aeiouy]{1,2}$/u, ''))
 
+/**
+ * Ako veľmi sa text podobá vzoru: koľko slov (bez koncoviek) majú spoločných; dlhý text má menšiu váhu. Slová kratšie než
+ * `najkratsie` nič nehovoria.
+ */
+export function podobnost(vzor: string, najkratsie: number): (text: string) => number {
+  const chcem = new Set(slovaTextu(vzor).filter((s) => s.length >= najkratsie).map(koren))
+  return (text) => {
+    if (chcem.size === 0) return 0
+    const ma = new Set(slovaTextu(text).map(koren))
+    let s = 0
+    for (const k of chcem) if (ma.has(k)) s++
+    return s === 0 ? 0 : s / Math.sqrt(ma.size)
+  }
+}
+
 /** Miesto v holom texte: začiatok a dĺžka. */
 export type Miesto = readonly [od: number, dlzka: number]
 
