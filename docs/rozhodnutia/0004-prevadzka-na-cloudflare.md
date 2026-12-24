@@ -9,7 +9,7 @@
 2. Poznámkovník má vlastné Workery, vlastné úložisko, vlastný repozitár a vlastný kľúč na nasadenie. S iným projektom nezdieľa kód ani dáta. Spoločný je denný limit účtu.
 3. Vývoj a skúšky bežia na `workers.dev`. **O vlastnej doméne rozhodne vlastník skôr, než aplikáciu dostane rodina** (dôvod nižšie).
 4. Prvá verzia je webová aplikácia pre prehliadač a iPhone. Windows a Android prídu neskôr; ich inštalátory a zisťovanie novej verzie pôjdu z GitHub Releases.
-5. Fotky ostávajú v zariadení (0002 §8.4, prílohy `vypnute`). V prvej verzii sa neprenáša ani náhľad: na inom zariadení je namiesto fotky text „Fotka je uložená len v zariadení *názov*“. Miesto na náhľad v dátovom modeli (0001 §9) ostáva na neskôr. Aplikácia to pri fotke jasne napíše, aby si nikto nemyslel, že je zálohovaná.
+5. Prílohy na serveri sú `vypnute` (0002 §8.4), väčšia fotka ostáva v zariadení, kde vznikla. **Od 0.2.0 dostanú ostatní čitateľnú zmenšenú fotku** bežnou synchronizáciou (0017); do 0.1.2 sa neprenášal ani náhľad. Aplikácia pri fotke napíše, čo kde je, aby si nikto nemyslel, že je zálohovaná celá.
 6. Nasadzuje sa len z vetvy `main`, cez GitHub Actions, po schválení vlastníkom v prostredí `release`.
 
 ## Adresy a zdroje
@@ -39,7 +39,7 @@
 | Kľúč na nasadenie platí pre všetky Workery účtu; na jeden Worker sa obmedziť nedá. | Kto získa kľúč druhého projektu, vie prepísať aj webovú aplikáciu, ktorej ľudia dôverujú svoje kľúče. | Oba kľúče sú len v prostrediach s povinným schválením. Ak to vlastník bude chcieť vylúčiť úplne, Poznámkovník dostane ešte jeden bezplatný účet; kód sa nemení. |
 | Čas procesora 10 ms na požiadavku. | Overenie podpisov a parsovanie musí byť lacné. | Merať na skúšobnom serveri. |
 | Vypnutie v núdzi | | Vlastník v paneli Cloudflare vypne Workeru `poznamkovnik-sync` adresu `workers.dev`. |
-| Bez R2 | Fotka ostáva v zariadení, kde vznikla. | Aplikácia to pri fotke napíše. Prenos náhľadov alebo zmenšených fotiek sa posúdi po prvej verzii. |
+| Bez R2 | Väčšia fotka ostáva v zariadení, kde vznikla. | Ostatní majú čitateľnú zmenšenú (0017) a aplikácia to pri fotke napíše. |
 | Niektoré školské siete môžu `workers.dev` blokovať. | Synchronizácia tam nepôjde. | Aplikácia beží offline a dobehne to inde. |
 
 ## Vlastná doména
