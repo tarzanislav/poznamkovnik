@@ -2317,6 +2317,8 @@ def skuska_t(s: Skuska) -> None:
     s.over(len(mama.poznamky()) == 4, "prázdne okno poznámku nezaloží")
     mama.s.locator(".zapisat").tap()
     mama.s.keyboard.type("Dvakrát ťuknuté")
+    # Kým sa načítajú ciele zápisu, je v okne náhradné tlačidlo; skript by ťukol na to, ktoré sa práve vymieňa.
+    mama.s.get_by_role("dialog").get_by_role("radio").first.wait_for()
     mama.s.locator("dialog .hlavne").evaluate("(t) => { t.click(); t.click() }")
     mama.ma_poznamku("Dvakrát ťuknuté")
     time.sleep(0.5)

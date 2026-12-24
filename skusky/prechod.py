@@ -358,7 +358,7 @@ def skuska_j12(s) -> None:
     otec.tl("Zapísať").first.click()
     cakaj(lambda: otec.s.get_by_label("Čo si chceš zapísať?").input_value() == rozpisane, "rozpísaný text v poli", 10)
     s.ok("čo bolo rozpísané v rýchlom zápise, tam aj je")
-    otec.tl("Uložiť ako poznámku").click()
+    otec.uloz_zapis()
 
     # Neodoslané odíde až z novej verzie.
     otec.nema_poznamku("Neodoslaná")

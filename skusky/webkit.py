@@ -163,6 +163,8 @@ class Telefon:
         self.prvok("nav .polozka")
         if not self.js(f"return document.querySelector(\"nav {odkaz}\")?.checkVisibility() ?? false"):
             self.klik(self.prvok("nav .len-uzke button"))
+            # Okno sa štvrť sekundy vysúva a oznam v ňom letí s ním; človek ťukne až potom.
+            time.sleep(0.5)
             odkaz = f"dialog {odkaz}"
         else:
             odkaz = f"nav {odkaz}"
