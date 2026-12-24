@@ -211,8 +211,9 @@ export abstract class CeleDokumenty<T extends Zaznam> {
   async kopiruj(id: Id, ciel: KontextPriestoru, okruh: 0 | 1, zostane = false): Promise<Id> {
     overPisanie(ciel, okruh)
     const nove: Kam = { priestor: ciel.id, dok: nahodneIdDokumentu(), okruh, druh: this.druh }
-    await this.k.spravca.pouzi(this.kam(id), (z) =>
-      ciel.spravca.pouzi(nove, (n) =>
+    await this.k.spravca.pouzi(this.kam(id), (z) => {
+      if (z.neuplny) throw new Chyba('offline', 'časť dokumentu v zariadení chýba, kópia by bola prázdna')
+      return ciel.spravca.pouzi(nove, (n) =>
         ciel.spravca.zmen(n, 'presun', (doc) => {
           const h = doc.getMap('hlavicka')
           kopirujMapu(z.doc.getMap('hlavicka'), h, new Set(['zmazane', 'presunute_do']))
@@ -220,8 +221,8 @@ export abstract class CeleDokumenty<T extends Zaznam> {
           if (zostane) h.set('upravene', ciel.teraz())
           this.kopirujObsah(z.doc, doc, ciel)
         }),
-      ),
-    )
+      )
+    })
     await this.k.presunPrilohy(id, ciel.id, nove.dok)
     return nove.dok
   }

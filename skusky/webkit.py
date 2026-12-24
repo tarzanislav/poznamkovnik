@@ -163,6 +163,8 @@ class Telefon:
         self.prvok("nav .polozka")
         if not self.js(f"return document.querySelector(\"nav {odkaz}\")?.checkVisibility() ?? false"):
             self.klik(self.prvok("nav .len-uzke button"))
+            # Okno sa štvrť sekundy vysúva a oznam v ňom letí s ním; človek ťukne až potom.
+            time.sleep(0.5)
             odkaz = f"dialog {odkaz}"
         else:
             odkaz = f"nav {odkaz}"
@@ -177,6 +179,8 @@ class Telefon:
         self.pis(self.prvok("dialog textarea"), text)
         self.js(ULOZ_POZNAMKU)
         cakaj(lambda: text in self.nazvy() and not self.js("return !!document.querySelector('dialog')"), f"poznámka „{text}“")
+        # Oznam s Vrátiť a Otvoriť svieti 9 s a na ďalšej obrazovke leží nad jej koncom; tu ho človek zavrie.
+        self.js("document.querySelectorAll('.toast .zavri').forEach((x) => x.click())")
 
 
 def ok(plati, co: str) -> None:
