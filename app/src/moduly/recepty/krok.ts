@@ -16,7 +16,7 @@ function kmene(nazov: string): readonly string[] {
   return (podstatne.length > 0 ? podstatne : hlavne).map(normalizuj)
 }
 /** Slová, ktorým sa v pádoch mení kmeň. */
-const INAK: Readonly<Record<string, readonly string[]>> = { sul: ['sol'], vajec: ['vajc', 'vejc'], chlieb: ['chleb'], spagiet: ['spaget'] }
+const INAK: Readonly<Record<string, readonly string[]>> = { sul: ['sol'], vajec: ['vajc', 'vejc'], chlieb: ['chleb'], spagiet: ['spaget'], tortil: ['tortill'] }
 /**
  * Slovo bez pádovej koncovky: „múky“ aj „múku“ je „muk“, „zemiakov“ aj „zemiaky“ „zemiak“. Druhý tvar je bez samohlásky,
  * ktorá sa v pádoch stráca: „cukor“ a „cukru“, „vločiek“ a „vločky“. Česká „mouka“ je „v mouce“.
