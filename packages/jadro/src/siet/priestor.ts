@@ -363,18 +363,28 @@ export class SynchronizaciaPriestoru {
   }
 
   /** Okruhy, ktoré sa od spustenia už raz čítali od začiatku; čo server neposlal vtedy, nepošle ani druhý raz. */
-  readonly #citaneZnova = new Set<CisloOkruhu>()
+  readonly #citaneZnova = new Map<CisloOkruhu, 'zacina' | 'cita' | 'precitane'>()
   /** V zariadení chýba obsah dokumentu, ktorý tu už bol; server ho pošle znova. Bez spojenia sa počká. */
   precitajZnova(okruh: CisloOkruhu): void {
     if (this.#citaneZnova.has(okruh)) return
-    this.#citaneZnova.add(okruh)
+    this.#citaneZnova.set(okruh, 'zacina')
     const zacni = (): void => {
       this.#docitane.delete(okruh)
       this.#prepocitajStav()
       this.#naplanujKrok()
     }
     zacni()
-    this.prijimac.odZaciatku(okruh).then(zacni, () => this.#citaneZnova.delete(okruh))
+    this.prijimac.odZaciatku(okruh).then(
+      () => {
+        this.#citaneZnova.set(okruh, 'cita')
+        zacni()
+      },
+      () => this.#citaneZnova.delete(okruh),
+    )
+  }
+  /** Rad okruhu sa po strate obsahu prečítal znova celý; čo v ňom nebolo, server nemá. */
+  precitaneZnova(okruh: CisloOkruhu): boolean {
+    return this.#citaneZnova.get(okruh) === 'precitane'
   }
 
   /** Kedy sa na otvorenom spojení naposledy výslovne pýtalo na nové zmeny. */
@@ -1215,6 +1225,7 @@ export class SynchronizaciaPriestoru {
     }
     if (!m.koniec || otazka !== this.#otazka || this.#docitane.has(m.okruh)) return
     this.#docitane.add(m.okruh)
+    if (this.#citaneZnova.get(m.okruh) === 'cita') this.#citaneZnova.set(m.okruh, 'precitane')
     if (this.cerstvost.aktualne) await this.#zapisCerstvost(false)
     await this.prijimac.poDocitani(m.okruh)
     this.#poLehoteVKosi(m.okruh)

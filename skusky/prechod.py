@@ -162,7 +162,10 @@ def uprav_vec(z: Zariadenie, vec: str, **polia: str) -> None:
     z.tl(f"Upraviť: {vec}").click()
     okno = z.s.get_by_role("dialog")
     for pole, hodnota in polia.items():
-        okno.get_by_label({"mnozstvo": "Množstvo", "poznamka": "Poznámka", "nazov": "Názov"}[pole]).fill(hodnota)
+        if pole == "jednotka":
+            okno.get_by_label("Jednotka").select_option(hodnota)
+        else:
+            okno.get_by_label({"mnozstvo": "Množstvo", "poznamka": "Poznámka", "nazov": "Názov"}[pole]).fill(hodnota)
     if okno.get_by_role("switch", name="Beriem to ja").count():
         okno.get_by_role("switch", name="Beriem to ja").click()
     okno.get_by_role("button", name="Uložiť").click()
@@ -530,6 +533,8 @@ def skuska_j13(s) -> None:
         z.chod("nakupy")
     otec.odskrtni("Múka")
     uprav_vec(otec, "Vajcia", mnozstvo="10", poznamka="domáce")
+    # Liter z ruky a pol litra z receptu; stará verzia prepíše množstvo aj jednotku a o recepte nevie.
+    uprav_vec(otec, "Mlieko", mnozstvo="1500", jednotka="ml")
     otec.pridaj_vec("pivo")
     mama.odskrtni("Maslo")
     mama.pridaj_vec("kvasnice")
@@ -575,8 +580,9 @@ def skuska_j13(s) -> None:
     tlacidlo.click() if tlacidlo.count() and tlacidlo.is_enabled() else mama.zavri_okno()
     mama.chod("nakupy")
     mama.s.wait_for_timeout(1_000)
-    vajcia = [x for x, _ in mama.s.evaluate(VECI) if x.startswith("Vajcia")]
+    vajcia, mlieko = ([x for x, _ in mama.s.evaluate(VECI) if x.startswith(co)] for co in ("Vajcia", "Mlieko"))
     s.over(len(vajcia) == 1 and "domáce" in vajcia[0], f"vec upravená v starej verzii sa po druhom odoslaní surovín nezdvojí: {vajcia}")
+    s.over(len(mlieko) == 1 and "1500 ml" in re.sub(r"(?<=\d)\s(?=\d)", "", mlieko[0]), f"zmena jednotky v starej verzii súčet nepokazí: {mlieko}")
 
     # Otec dostane druhé zariadenie ešte v starej verzii a až potom prejde.
     nasad(zostava(s, STARA))

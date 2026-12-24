@@ -32,6 +32,8 @@ export interface KontextPriestoru {
   odosli(): void
   /** Vráti dokument z miestneho koša (0001 §8); pokračuje pod novým Id. */
   vratZMiestnehoKosa(dok: IdHex): Promise<void>
+  /** Dokument, ktorého obsah nie je v zariadení ani na serveri, dá do miestneho koša; `false`, keď to tak nie je. */
+  stratenyDoKosa(dok: IdHex): Promise<boolean>
   /** Priestor, do ktorého sa presúva alebo kopíruje. */
   iny(priestor: IdHex): { readonly kontext: KontextPriestoru } | undefined
 }

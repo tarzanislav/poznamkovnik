@@ -990,7 +990,9 @@ def skuska_f3(s: Skuska) -> None:
     a.s.get_by_text("Text tejto poznámky sa nenašiel v zariadení ani na serveri.").wait_for(timeout=60_000)
     a.fot(str(s.priecinok / "f3-nikde.png"))
     s.ok("čo na serveri nikdy nebolo, o tom to povie")
-    a.s.get_by_role("button", name="Späť").first.click()
+    a.menu("Zmazať")
+    cakaj(lambda: a.poznamky() == ["Na serveri"], "poznámka bez textu preč zo zoznamu", 20)
+    s.ok("poznámka, ktorej text nie je nikde, sa dá dať do koša")
     b = s.nove("pocitac", telefon=False).otvor()
     pripoj_zariadenie(a, b)
     b.ma_poznamku("Na serveri")
@@ -3237,8 +3239,9 @@ def skuska_v(s: Skuska) -> None:
     otec.tl("Suroviny na celý týždeň do nákupu").click()
     okno.get_by_role("button", name=re.compile("^Pridať na zoznam")).click()
     otec.chod("nakupy")
-    cakaj(lambda: "Soľ" in kolko(otec), f"nákup po druhom odoslaní: {kolko(otec)}", 15)
-    s.over(len(otec.vsetky_veci()) == len(otec.veci()) == 5 and kolko(otec)["Hladká múka"] == "250 g" and kolko(otec)["Mlieko"] == "1,5 l", f"opakované odoslanie množstvo nahradilo a ručne pridaný liter ostal: {kolko(otec)}")
+    # Nové veci pribudnú skôr, než sa zmenia tie, čo na zozname už sú; počká sa na všetko.
+    cakaj(lambda: "Soľ" in kolko(otec) and kolko(otec)["Hladká múka"] == "250 g" and kolko(otec)["Mlieko"] == "1,5 l", "nákup po druhom odoslaní", 15)
+    s.over(len(otec.vsetky_veci()) == len(otec.veci()) == 5, f"opakované odoslanie množstvo nahradilo a ručne pridaný liter ostal: {kolko(otec)}")
     otec.s.evaluate("location.hash = '#/recepty/jedalnicek'")
     otec.tl("Suroviny na celý týždeň do nákupu").click()
     s.over("Všetko z tohto už na zozname je." in okno.inner_text().replace("\u00a0", " "), "tretíkrát už niet čo pridať")
@@ -3254,6 +3257,37 @@ def skuska_v(s: Skuska) -> None:
     otec.s.evaluate("location.hash = '#/recepty'")
     cakaj(lambda: "Lečo" in karty(otec), "obnovený recept", 10)
     s.ok("zmazaný recept sa dá vrátiť z koša")
+
+    # Suroviny toho istého receptu pošlú obaja, kým o sebe nevedia.
+    mama.recept("Chlebík", "500 g ražnej múky\n2 cesnaky", "Upeč.")
+    otec.s.locator(".karta").filter(has_text="Chlebík").wait_for(timeout=60_000)
+    for z in (mama, otec):
+        z.bez_siete()
+        z.chod("recepty")
+        z.s.locator(".karta").filter(has_text="Chlebík").click()
+        z.tl("Suroviny do nákupu").click()
+        z.s.get_by_role("dialog").get_by_role("button", name="Pridať na zoznam: 2").click()
+        z.s.get_by_role("dialog").wait_for(state="detached")
+        z.chod("nakupy")
+        cakaj(lambda: kolko(z).get("Ražná múka") == "500 g", "ražná múka", 10)  # noqa: B023
+    for z in (mama, otec):
+        z.so_sietou()
+    for z in (mama, otec):
+        z.vsetko_odoslane()
+    z.s.wait_for_timeout(2_000)
+    for z in (mama, otec):
+        zoznam = z.vsetky_veci()
+        s.over(kolko(z)["Ražná múka"] == "500 g" and len(zoznam) == len(dict(zoznam)), f"{z.meno}: suroviny poslané z dvoch telefónov naraz sú na zozname raz: {kolko(z)}")
+    otec.tl("Upraviť: Ražná múka").click()
+    s.over(okno.get_by_label("Množstvo").input_value() == "500", "okno veci má spoločné množstvo")
+    okno.get_by_label("Poznámka").fill("celozrnná")
+    okno.get_by_role("button", name="Uložiť").click()
+    mama.s.get_by_text("celozrnná").wait_for(timeout=60_000)
+    otec.odskrtni("Ražná múka")
+    cakaj(lambda: mama.veci().get("Ražná múka") is True and len(mama.vsetky_veci()) == len(mama.veci()), "kúpená múka u mamy", 60)
+    s.ok("úprava aj odškrtnutie platia pre celý riadok na oboch telefónoch")
+    otec.chod("recepty")
+    mama.s.evaluate("location.hash = '#/recepty/jedalnicek'")
     mama.bez_siete()
     mama.obnov_stranku()
     mama.s.get_by_role("heading", name="Jedálniček", level=1).wait_for()
@@ -4337,6 +4371,11 @@ def skuska_n3(s: Skuska) -> None:
 
     napis("Kľúče visia na klinci", "Poznámka")
     uloz("Poznámka je uložená")
+    # Prechod do sekundy po zápise k nemu patrí, preto človek najprv chvíľu počká.
+    mama.s.wait_for_timeout(1_200)
+    mama.chod("nastavenia")
+    s.over(toast.count() == 0, "na inej obrazovke oznam o uložení nič nezakrýva")
+    mama.chod("poznamky")
     vratit()
     cakaj(lambda: mama.poznamky() == [], "vrátená poznámka", 5)
     napis("o 3 dni 7:00 zobrať kostým", "Pripomienka")

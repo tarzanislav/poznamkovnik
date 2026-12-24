@@ -87,6 +87,8 @@
   const spojenie = sleduj(() => jadro().synchronizacia.stav)
   /** Keď chýbajúci text príde zo servera, zmení sa záznam poznámky a otvorí sa sama. */
   let znova = $state(0)
+  /** Rad zo servera je prečítaný a text v ňom nebol. */
+  const textNikde = $derived(chybaOtvorenia === 'obsah' && spojenie.hodnota?.stav === 'synchronizovane')
   $effect(() => {
     void poznamka
     untrack(() => chybaOtvorenia === 'obsah' && znova++)
@@ -204,8 +206,9 @@
     if (!poznamka) return []
     const p = poznamka
     const t = txt().editor
-    // Bez textu by sa skopíroval, poslal alebo rodine ukázal len názov.
-    if (chybaOtvorenia === 'obsah') return []
+    const zmazat: PolozkaMenu = { text: txt().spolocne.zmazat, ikona: 'kos', nebezpecne: true, akcia: () => zmaz(p) }
+    // Bez textu by sa skopíroval, poslal alebo rodine ukázal len názov. Zmazať sa dá, až keď je isté, že text nemá ani server.
+    if (chybaOtvorenia === 'obsah') return textNikde ? [zmazat] : []
     const v: PolozkaMenu[] = [{ text: t.fotka, ikona: 'fotka', akcia: () => vyberFotky.click() }]
     if (rodina.hodnota && jadro().sukromny) {
       const lenDospeli = jeRodinna && p.okruh === 'dospeli'
@@ -217,7 +220,7 @@
     if (lista.zapnuty('pripomienky')) v.push({ text: txt().zapis.pripomenut, ikona: 'pripomienky', akcia: () => (pripomina = nazov.trim() || nahlad(p, txt()).nazov) })
     if (platforma.vieZdielat) v.push({ text: t.zdielat, ikona: 'zdielat', akcia: () => void posli() })
     v.push({ text: t.kopirovat, ikona: 'poznamky', akcia: () => void kopiruj() })
-    v.push({ text: txt().spolocne.zmazat, ikona: 'kos', nebezpecne: true, akcia: () => zmaz(p) })
+    v.push(zmazat)
     return v
   })
 
@@ -312,7 +315,7 @@
         {/if}
 
         {#if chybaOtvorenia === 'obsah'}
-          <p class="oznam" role="status"><Ikona meno="info" velkost={22} />{spojenie.hodnota?.stav === 'synchronizovane' ? txt().editor.textNikde : txt().editor.textChyba}</p>
+          <p class="oznam" role="status"><Ikona meno="info" velkost={22} />{textNikde ? txt().editor.textNikde : txt().editor.textChyba}</p>
         {:else if chybaOtvorenia}
           <p class="oznam">{txt().editor.neotvorilaSa}</p>
         {:else if otvorena}

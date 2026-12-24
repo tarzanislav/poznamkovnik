@@ -4,7 +4,7 @@
   import { untrack } from 'svelte'
   import { cesta } from '../lib/cesta.svelte'
   import { vrchneOkno } from '../lib/okna.svelte'
-  import { oznamy, podrzToast, pustToast, type Toast, upracOznamy, zavriPridane, zavriToast } from '../lib/toasty.svelte'
+  import { oznamy, podrzToast, poPrechode, pustToast, type Toast, upracOznamy, zavriPridane, zavriToast } from '../lib/toasty.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from './Ikona.svelte'
 
@@ -39,6 +39,7 @@
   })
   $effect(() => {
     void cesta.teraz
+    untrack(poPrechode)
     if (untrack(() => oznamy.vsetky.length) > 0) return
     miesta = 0
     document.documentElement.style.removeProperty('--pod-oznamom')

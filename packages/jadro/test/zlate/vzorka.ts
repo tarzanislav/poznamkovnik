@@ -120,7 +120,7 @@ export async function vyrobVzorku(novyServer: NovyServer, verzia: string): Promi
     await pockaj(p.recepty.nastavJedlo('2026-12-31', 'obed', { datum: '2026-12-31', jedlo: 'obed', pre: [], recept: kolac.id, nazov: 'Koláč' }))
     await pockaj(p.recepty.pridelJedlo('2026-12-31', 'obed', mama.jadro.toto.ucet.idClena))
     await pockaj(p.recepty.nastavJedlo('2027-01-05', 'vecera', { datum: '2027-01-05', jedlo: 'vecera', pre: [], poznamka: 'pizza' }))
-    await pockaj(p.zoznamy.pridajPolozky(l.id, [{ nazov: 'Múka', mnozstvo: '300', jednotka: 'g', z_receptov: { [kolac.id]: '300' } }], 'recept'))
+    await pockaj(p.zoznamy.pridajPolozky(l.id, [{ nazov: 'Múka', mnozstvo: '300', jednotka: 'g', z_receptov: { jednotka: 'g', kolko: { [kolac.id]: '300' } } }], 'recept'))
 
     const rozpocet = p.rozpocty.rozpocet!
     await pockaj(rozpocet.uprav({ mena: 'CZK', zaciatok_mesiaca: 10 }))
