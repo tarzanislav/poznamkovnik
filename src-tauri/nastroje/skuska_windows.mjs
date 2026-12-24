@@ -44,7 +44,7 @@ const nastane = (co, pokusov, odstup) => skusaj(async () => { if (!(await co()))
 // ── Windows ──
 // Skript ide zakódovaný, aby v ňom prešla diakritika. „exit 0“: PowerShell by inak ohlásil chybu aj za posledný príkaz, ktorý len nič nenašiel.
 const ps = (skript) => execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(`$ProgressPreference = 'SilentlyContinue'; [Console]::OutputEncoding = [Text.Encoding]::UTF8; ${skript}; exit 0`, 'utf16le').toString('base64')], { encoding: 'utf8', maxBuffer: 16 << 20 }).trim()
-const USER32 = `Add-Type -Name U -Namespace W -MemberDefinition '
+const USER32 = `Add-Type -Name U -Namespace W -UsingNamespace System.Text -MemberDefinition '
 [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
 [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h, int id, uint m, uint k);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
@@ -53,7 +53,12 @@ const USER32 = `Add-Type -Name U -Namespace W -MemberDefinition '
 [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
 [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
-[DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);'; $okno = [W.U]::FindWindow([NullString]::Value, 'Poznámkovník');`
+[DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
+public struct RECT { public int L, T, R, B; }
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+[DllImport("user32.dll")] public static extern int GetMenuItemCount(IntPtr m);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetMenuString(IntPtr m, uint i, StringBuilder s, int n, uint f);'; $okno = [W.U]::FindWindow([NullString]::Value, 'Poznámkovník');`
 const beziace = () => Number(ps(`@(Get-Process poznamkovnik -ErrorAction SilentlyContinue).Count`))
 /** Vidno okno aplikácie? */
 const maOkno = () => ps(`${USER32} [W.U]::IsWindowVisible($okno)`) === 'True'
@@ -65,32 +70,48 @@ const stlac = (...klavesy) => ps(`${USER32} $k = ${klavesy.join(',')}; foreach (
 const vPopredi = () => ps(`${USER32} [uint32]$p = 0; [void][W.U]::GetWindowThreadProcessId([W.U]::GetForegroundWindow(), [ref]$p); (Get-Process -Id $p).ProcessName`)
 const oznamenia = () => ps(`[void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
   [Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('app.poznamkovnik') | ForEach-Object { $_.Content.GetXml() }`).replaceAll('\u00a0', ' ')
-/** Myš a to, čo je na obrazovke, tak ako to vidí čítačka obrazovky. Okná s textom skúšky sa vynechajú. */
-const MYS = `${USER32} Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-  $a = [Windows.Automation.AutomationElement]; $vsetko = [Windows.Automation.Condition]::TrueCondition
-  function Vidno { foreach ($o in $a::RootElement.FindAll('Children', $vsetko)) { if ($o.Current.ClassName -notmatch 'Console|CASCADIA|Tauri|Progman') { $o; $o.FindAll('Descendants', $vsetko) } } }
-  function Najdi($text, $druhy) { Vidno | Where-Object { ($_.Current.Name -replace [char]0xA0, ' ') -like "*$text*" -and $_.Current.ControlType.ProgrammaticName -match $druhy -and $_.Current.BoundingRectangle.Width -gt 0 } | Select-Object -First 1 }
-  function Tukni($e, $dole = 2, $hore = 4) { $r = $e.Current.BoundingRectangle; [void][W.U]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2); Start-Sleep -Milliseconds 200
+/**
+ * Myš a to, čo je na obrazovke, tak ako to vidí čítačka obrazovky. Oznámenia a ich zoznam v zozname okien nie sú, preto sa
+ * hľadajú bod po bode v pravej časti obrazovky.
+ */
+const MYS = `${USER32} Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms
+  $a = [Windows.Automation.AutomationElement]; $plocha = [Windows.Forms.SystemInformation]::PrimaryMonitorSize
+  function Meno($e) { $e.Current.Name -replace [char]0xA0, ' ' }
+  function Tukni($x, $y, $dole = 2, $hore = 4) { [void][W.U]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 200
     [W.U]::mouse_event($dole, 0, 0, 0, [UIntPtr]::Zero); [W.U]::mouse_event($hore, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 1200 }
-  function Vypis { Vidno | Where-Object { $_.Current.Name } | ForEach-Object { "$($_.Current.ControlType.ProgrammaticName) [$($_.Current.Name)]" } | Select-Object -Unique -First 120 }`
+  function NaPaneli($text) { $p = New-Object Windows.Automation.PropertyCondition($a::ControlTypeProperty, [Windows.Automation.ControlType]::Button)
+    $okna = $a::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.ClassName -match 'Shell_TrayWnd|XamlIsland' }
+    $okna | ForEach-Object { $_.FindAll('Descendants', $p) } | Where-Object { (Meno $_) -like "*$text*" } | Select-Object -First 1 | ForEach-Object { $_.Current.BoundingRectangle } }
+  function Najdi($text) { $ine = $null; $script:videne = @{}
+    for ($y = 12; $y -lt $plocha.Height - 50; $y += 11) { for ($x = $plocha.Width - 24; $x -gt $plocha.Width * 0.62; $x -= 48) {
+      try { $e = $a::FromPoint((New-Object Windows.Point($x, $y))); $m = Meno $e } catch { continue }
+      if ($m) { $script:videne[$m] = 1 }
+      if ($m -notlike "*$text*") { continue }
+      if ($e.Current.ControlType.ProgrammaticName -match 'Text|Button') { return @{ X = $x; Y = $y } }
+      if (-not $ine) { $ine = @{ X = $x; Y = $y } } } }
+    $ine }`
 /** Otvorí ponuku ikony pri hodinách a vyberie z nej. Vráti, čo v ponuke bolo. */
 const zPonuky = (polozka, foto) => ps(`${MYS}
-  $ikona = Najdi 'Poznámkovník' 'Button'
-  if (-not $ikona) { $sipka = Najdi 'Hidden Icons' 'Button'; if ($sipka) { Tukni $sipka; $ikona = Najdi 'Poznámkovník' 'Button' } }
-  if (-not $ikona) { 'ikona nie je'; Vypis; exit 0 }
-  Tukni $ikona 8 16
+  $r = NaPaneli 'Poznámkovník'
+  if (-not $r) { $sipka = NaPaneli 'Hidden Icons'; Tukni ($sipka.X + $sipka.Width / 2) ($sipka.Y + $sipka.Height / 2); $r = NaPaneli 'Poznámkovník' }
+  if (-not $r) { 'ikona nie je'; exit 0 }
+  Tukni ($r.X + $r.Width / 2) ($r.Y + $r.Height / 2) 8 16
   ${foto ? fotka(foto) : ''}
-  $veci = @($a::RootElement.FindAll('Children', $vsetko) | Where-Object { $_.Current.ClassName -eq '#32768' } | ForEach-Object { $_.FindAll('Descendants', $vsetko) } | Where-Object { $_.Current.ControlType.ProgrammaticName -match 'MenuItem' })
-  ($veci | ForEach-Object { $_.Current.Name }) -join ' | '
-  $vec = $veci | Where-Object { $_.Current.Name -like '${polozka}*' } | Select-Object -First 1
-  if ($vec) { Tukni $vec }`)
-/** Otvorí zoznam oznámení (Windows + N) a ťukne na oznámenie alebo na tlačidlo v ňom. */
-const naOznameni = (text, druhy, foto) => {
+  $m = [W.U]::FindWindow('#32768', [NullString]::Value); $h = [W.U]::SendMessage($m, 0x1E1, [IntPtr]::Zero, [IntPtr]::Zero); $k = [W.U]::GetMenuItemCount($h)
+  $veci = @(for ($i = 0; $i -lt $k; $i++) { $s = New-Object Text.StringBuilder 200; [void][W.U]::GetMenuString($h, $i, $s, 200, 0x400); $s.ToString() })
+  $veci -join ' | '
+  $i = 0; while ($i -lt $k -and $veci[$i] -notlike '${polozka}*') { $i++ }
+  if ($i -lt $k) { $o = New-Object W.U+RECT; [void][W.U]::GetWindowRect($m, [ref]$o); Tukni (($o.L + $o.R) / 2) ($o.T + ($o.B - $o.T) * ($i + 0.5) / $k) }`)
+/** Ťukne na oznámenie, ktoré práve svieti, alebo na tlačidlo v ňom; inak otvorí zoznam oznámení (Windows + N) a skúsi to tam. */
+function naOznameni(text, foto) {
+  const skus = () => ps(`${MYS} $b = Najdi '${text}'; if ($b) { Tukni $b.X $b.Y; 'ano' } else { $script:videne.Keys -join ' | ' }`)
+  const hned = skus()
+  if (hned === 'ano') return hned
   stlac('0x5B', '0x4E')
-  return ps(`${MYS} Start-Sleep -Milliseconds 1500
-    ${foto ? fotka(foto) : ''}
-    $e = Najdi '${text}' '${druhy}'
-    if ($e) { Tukni $e; 'ano' } else { Vypis }`)
+  ps('Start-Sleep 2')
+  if (foto) snimka(foto)
+  const vZozname = skus()
+  return vZozname === 'ano' ? vZozname : `${hned} || v zozname ${vZozname}`
 }
 /** Pamäť aplikácie aj s procesmi prehliadača v nej, v MB. */
 const pamat = () => Math.round(Number(ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum`)) / 1e6)
@@ -266,9 +287,15 @@ if (kto === 'prihlaseny') {
   over(await nastane(rychlyZapis, 20), '„Zapísať“ otvorí okno s rýchlym zápisom')
   await zavriDialog()
 
+  // Stroj má zapnutý režim Nerušiť, v ktorom oznámenie nesvieti, len čaká v zozname.
+  stlac('0x5B', '0x4E')
+  const zamerane = ps(`Start-Sleep 2; ${MYS} Meno $a::FocusedElement`)
+  info(`zoznam oznámení otvorený, zamerané je „${zamerane}“`)
+  if (/disturb/i.test(zamerane)) stlac('0x20')
+  stlac('0x1B')
   await pripomienka('zobrať kostým', 'Zobrať kostým')
   snimka('2-oznamenie')
-  const tuknute = naOznameni('Zobrať kostým', 'Text', '3-zoznam-oznameni')
+  const tuknute = naOznameni('Zobrať kostým', '3-zoznam-oznameni')
   over(tuknute === 'ano', `na oznámenie sa dá ťuknúť${tuknute === 'ano' ? '' : `; na obrazovke je ${tuknute}`}`)
   over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`location.hash.startsWith('#/pripomienky/') && !!document.querySelector('dialog[open]')`)), 20), `ťuknutie otvorilo okno s pripomienkou (${await s.vyhodnot('location.hash')})`)
   over(vPopredi() === 'poznamkovnik', `okno je vpredu (${vPopredi()})`)
@@ -276,7 +303,7 @@ if (kto === 'prihlaseny') {
   await zavriDialog()
 
   await pripomienka('zavolať babke', 'Zavolať babke')
-  const odlozene = naOznameni('Odložiť o hodinu', 'Button')
+  const odlozene = naOznameni('Odložiť o hodinu', '5-odlozit')
   over(odlozene === 'ano', `oznámenie má tlačidlo „Odložiť o hodinu“${odlozene === 'ano' ? '' : `; na obrazovke je ${odlozene}`}`)
   over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes('Odložen')`), 20), 'a pripomienka je odložená')
   over((await viditelna()) === 'hidden', 'okno sa pri tom neotvorilo')
