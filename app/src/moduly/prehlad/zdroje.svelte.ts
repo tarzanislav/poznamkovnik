@@ -8,6 +8,7 @@ import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
 import { vzhlad } from '../../lib/vzhlad.svelte'
 import { sledujLudi } from '../dni/zdroje.svelte'
 import { spojDvojnikov, zoradZoznamy } from '../nakupy/veci'
+import { sledujNapady, sledujPrezretie, sledujSpomienku } from '../napady/zdroje.svelte'
 import { sledujCas, sledujClenov, sledujUlohy } from '../pripomienky/zdroje.svelte'
 import { sledujDen } from '../recepty/zdroje.svelte'
 import { sledujRozpocet, sledujZapisy } from '../rozpocet/zdroje.svelte'
@@ -175,6 +176,33 @@ export function sledujPeniaze(spolocne: Spolocne) {
     prazdny: false,
     get svoje() {
       return (zapisy.hodnota ?? []).length > 0
+    },
+  }
+}
+
+/** Nové nápady na týždenné prezretie a starší nápad, ktorý sa dnes pripomína. */
+export function sledujNapadyDna(spolocne: Spolocne) {
+  const napady = sledujNapady()
+  const prezretie = sledujPrezretie(napady, () => spolocne.cas.teraz)
+  const spomienka = sledujSpomienku(napady, () => spolocne.cas.teraz)
+  return {
+    get cakaju() {
+      return prezretie.cakaju.length
+    },
+    get napad() {
+      return spomienka.napad
+    },
+    get dnes() {
+      return spomienka.dnes
+    },
+    get nacitane() {
+      return napady.nacitane && prezretie.nacitane && spomienka.nacitane
+    },
+    get prazdny() {
+      return prezretie.cakaju.length === 0 && !spomienka.napad
+    },
+    get svoje() {
+      return napady.vsetky.length > 0
     },
   }
 }

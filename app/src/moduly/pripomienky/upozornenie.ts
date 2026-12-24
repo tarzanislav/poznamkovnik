@@ -40,6 +40,7 @@ function text(u: Upozornenie, pasmo: string, skryty: boolean, kod: string, t: Te
   if (prva.co === 'den') return { nadpis: prva.zaznam.nazov, text: vetaDna(prva.zaznam, prva.vyskyt.datum, oKolkoDni(prva.vyskyt.datum, u.kedy, pasmo), t) }
   if (prva.co === 'platba') return { nadpis: prva.zaznam.nazov, text: vetaPlatby(oKolkoDni(prva.vyskyt.datum, u.kedy, pasmo), t) }
   if (prva.co === 'limit') return { nadpis: nazovLimitu(prva.zaznam, t), text: vetaLimitu(prva.zaznam, t) }
+  if (prva.co === 'napad') return { nadpis: prva.zaznam.nazov, text: t.napad }
   if ('kategoria' in prva.zaznam) {
     const dni = oKolkoDni(prva.vyskyt.datum, u.kedy, pasmo)
     return { nadpis: prva.zaznam.nazov, text: `${t.kategorie[prva.zaznam.kategoria] ?? t.kategorie.ine} · ${dni < 0 ? t.cas.po(-dni) : t.cas.ostava(dni)}` }

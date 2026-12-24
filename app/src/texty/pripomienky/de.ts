@@ -207,6 +207,7 @@ export const de: TextyPripomienok = {
     prideAz: (cas) => `In der Ruhezeit bleibt es still, es kommt um ${cas}.`,
   },
 
+  napad: 'Eine Idee, auf die du zurückkommen wolltest',
   platba: { nadpis: 'Regelmäßige Zahlung', po: (dni) => (dni === 1 ? 'war gestern fällig' : `war vor ${dni} Tagen fällig`) },
   limit: { minute: (percent) => `${percent} % vom Limit sind ausgegeben`, vycerpany: 'Das Limit ist aufgebraucht' },
   kategorieRozpoctu: {

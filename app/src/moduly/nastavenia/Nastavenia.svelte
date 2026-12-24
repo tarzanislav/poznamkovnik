@@ -30,6 +30,8 @@
   /** Slová aj logika patria k Pripomienkam a načítajú sa s nimi. */
   let Upozornenia = $state.raw<Component>()
   void import('../pripomienky/nacitaj').then((m) => m.nacitajNastavenie()).then((o) => (Upozornenia = o), () => {})
+  let Diktovanie = $state.raw<Component>()
+  void import('../napady/nacitaj').then((m) => m.nacitajDiktovanie()).then((o) => (Diktovanie = o), () => {})
 
   let { casti: _casti }: { casti: readonly string[] } = $props()
 
@@ -145,6 +147,7 @@
   </section>
 
   {#if Upozornenia}<Upozornenia />{/if}
+  {#if Diktovanie}<Diktovanie />{/if}
 
   {#if instalacia !== 'netreba'}
     <section class="harok karta plocha">

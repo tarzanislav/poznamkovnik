@@ -34,9 +34,9 @@ function prejdi(modul: string, ...casti: readonly string[]): void {
   else chod(modul, ...casti)
 }
 
-/** Telefón vráti to, čo dostal v pláne: Id pripomienky alebo celú cestu, ktorá je dôležitý deň. */
+/** Telefón vráti to, čo dostal v pláne: Id pripomienky alebo celú cestu, keď upozornenie pripomienka nie je. */
 function otvorZaznam(kam: string): void {
-  if (!kam.includes('/') && kam !== 'dni') return prejdi('pripomienky', ...(kam ? [kam] : []))
+  if (!kam.includes('/') && kam !== 'dni' && kam !== 'napady') return prejdi('pripomienky', ...(kam ? [kam] : []))
   const { modul, casti } = rozober(kam)
   prejdi(modul, ...casti)
 }

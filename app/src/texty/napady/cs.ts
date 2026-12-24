@@ -43,7 +43,6 @@ export const cs: TextyNapadov = {
     ponechat: 'Ponechat',
     rozpracovat: 'Rozpracovat',
     zahodit: 'Zahodit',
-    pre: (co, text) => `${co}: ${text}`,
     neskor: 'Teď ne',
     prezriet: 'Projít',
   },

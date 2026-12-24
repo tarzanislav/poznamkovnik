@@ -17,6 +17,11 @@ import { de as dde } from '../src/texty/dni/de'
 import { en as den } from '../src/texty/dni/en'
 import { ru as dru } from '../src/texty/dni/ru'
 import { sk as dsk, type TextyDni } from '../src/texty/dni/sk'
+import { cs as ncs } from '../src/texty/napady/cs'
+import { de as nde } from '../src/texty/napady/de'
+import { en as nen } from '../src/texty/napady/en'
+import { ru as nru } from '../src/texty/napady/ru'
+import { sk as nsk, type TextyNapadov } from '../src/texty/napady/sk'
 import { cs as hcs } from '../src/texty/prehlad/cs'
 import { de as hde } from '../src/texty/prehlad/de'
 import { en as hen } from '../src/texty/prehlad/en'
@@ -53,8 +58,9 @@ const PRIPOMIENKY: Readonly<Record<Jazyk, TextyPripomienok>> = { sk: psk, cs: pc
 const PREHLAD: Readonly<Record<Jazyk, TextyPrehladu>> = { sk: hsk, cs: hcs, en: hen, de: hde, ru: hru }
 const RECEPTY: Readonly<Record<Jazyk, TextyReceptov>> = { sk: rsk, cs: rcs, en: ren, de: rde, ru: rru }
 const DNI: Readonly<Record<Jazyk, TextyDni>> = { sk: dsk, cs: dcs, en: den, de: dde, ru: dru }
+const NAPADY: Readonly<Record<Jazyk, TextyNapadov>> = { sk: nsk, cs: ncs, en: nen, de: nde, ru: nru }
 const ROZPOCET: Readonly<Record<Jazyk, TextyRozpoctu>> = { sk: bsk, cs: bcs, en: ben, de: bde, ru: bru }
-const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
+const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
 const PREKLADY = JAZYKY.filter((j) => j !== 'sk')
 const text = (h: unknown): string => {
   if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026', '1. 1. 2026'))
@@ -114,8 +120,8 @@ describe('preklady', () => {
     for (const [k, h] of L.sk) expect(text(h), k).not.toMatch(/[ěřůĚŘŮ]/)
     for (const [k, h] of L.en) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-Z]/u)
     for (const [k, h] of L.de) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-ZäöüßÄÖÜ]/u)
-    // V ruštine smie byť latinkou len meno zariadenia alebo služby, súbor a značka jazyka.
-    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Open-Meteo(\.com)?/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
+    // V ruštine smie byť latinkou len meno zariadenia, systému alebo služby, kláves, súbor a značka jazyka.
+    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Open-Meteo(\.com)?|Windows( и H\b)?/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
   })
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
@@ -156,7 +162,7 @@ describe('preklady', () => {
   it('krátke miesta majú krátke texty', () => {
     /** Najviac znakov, ktoré sa na najužšom telefóne (360 px) zmestia do jedného riadku. */
     const miesta: readonly (readonly [number, (t: Texty) => readonly string[]])[] = [
-      [13, (t) => [t.moduly.prehlad, t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.recepty, t.moduly.dni, t.moduly.rozpocet, t.moduly.nastavenia]],
+      [13, (t) => [t.moduly.prehlad, t.moduly.poznamky, t.moduly.nakupy, t.moduly.pripomienky, t.moduly.rodina, t.moduly.recepty, t.moduly.dni, t.moduly.rozpocet, t.moduly.napady, t.moduly.nastavenia]],
       // „Viac“ je na lište piate, navyše k štyrom častiam.
       [5, (t) => [t.moduly.viac]],
       [12, (t) => [t.zapis.tlacidlo, t.spolocne.spat, t.spolocne.vziatSpat, t.nakupy.koniecNakupu, t.verzia.obnovit, t.zapis.otvorit]],
@@ -257,7 +263,7 @@ describe('nezlomiteľné medzery', () => {
     expect(vidno(t.sync.pozastavene('1:00'))).toContain('v~noci po 1:00')
     expect(vidno(t.nastavenia.naPlochuIphone[0]!)).toBe('Ťukni na „Zdieľať“ (štvorec so šípkou nahor). Ak ho nevidíš, najprv ťukni na tri bodky.')
     expect(t.rodina.kodDokument('X', 'Y')).toBe(sk.rodina.kodDokument('X', 'Y'))
-    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
+    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
   })
 })
 

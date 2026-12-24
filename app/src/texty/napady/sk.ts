@@ -44,8 +44,6 @@ export const sk = {
     ponechat: 'Ponechať',
     rozpracovat: 'Rozpracovať',
     zahodit: 'Zahodiť',
-    /** Čítačka: ktorého nápadu sa tlačidlo týka. */
-    pre: (co: string, text: string) => `${co}: ${text}`,
     neskor: 'Teraz nie',
     prezriet: 'Prezrieť',
   },

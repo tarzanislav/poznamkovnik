@@ -21,6 +21,7 @@ export const en: TextyPrehladu = {
     varime: 'Cooking today',
     pripnute: 'Pinned notes',
     rozpocet: 'Budget',
+    napady: 'Ideas',
   },
   rozpocet: { ostava: 'Left this month', minute: 'Spent this month' },
   prazdnaAgenda: 'You have nothing in the next 7 days.',

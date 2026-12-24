@@ -175,7 +175,7 @@
     zrusPripravu = pripravujHladanie(jadro)
     zrusDorucovanie?.()
     void pripojDorucovanie(jadro).catch(() => {})
-    void nacitajVopred([nacitajPruh, ...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte'), () => import('./moduly/pripomienky/nacitaj').then((m) => m.pripravRozpoznanie())])
+    void nacitajVopred([nacitajPruh, ...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte'), () => import('./moduly/pripomienky/nacitaj').then((m) => m.pripravRozpoznanie()), () => import('./kostra/nacitaj').then((m) => m.nacitajCiele())])
     if (!UKAZKA && platforma.platforma === 'web') {
       const nova = await strazUloziska('poznamkovnik').catch(() => undefined)
       if (stav.stav === 'pripravene' && stav.jadro === jadro) {

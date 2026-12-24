@@ -213,6 +213,7 @@ export const ru: TextyPripomienok = {
     prideAz: (cas) => `В тихие часы будет тихо, напоминание придёт в ${cas}.`,
   },
 
+  napad: 'Идея, к которой ты хочешь вернуться',
   platba: { nadpis: 'Регулярный платёж', po: (dni) => (dni === 1 ? 'срок был вчера' : `срок был ${dni} ${tvarRu(dni, 'день', 'дня', 'дней')} назад`) },
   limit: { minute: (percent) => `Потрачено ${percent} % лимита`, vycerpany: 'Лимит исчерпан' },
   kategorieRozpoctu: {

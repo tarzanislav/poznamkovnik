@@ -24,6 +24,7 @@ export const sk = {
     varime: 'Dnes varíme',
     pripnute: 'Pripnuté poznámky',
     rozpocet: 'Rozpočet',
+    napady: 'Nápady',
   },
   rozpocet: { ostava: 'Tento mesiac ostáva', minute: 'Tento mesiac minuté' },
   prazdnaAgenda: 'Na najbližších 7 dní nič nemáš.',
