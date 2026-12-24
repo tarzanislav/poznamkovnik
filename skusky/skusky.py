@@ -3377,10 +3377,21 @@ def skuska_v3(s: Skuska) -> None:
     cakaj(lambda: "Praženica" in karty() and "Hovädzí guláš" not in karty(), "rýchle recepty", 5)
     z.tl("Všetko").click()
     z.s.get_by_label("Hľadať v zbierke").fill("bryndza")
-    cakaj(lambda: karty() == ["Bryndzová nátierka", "Bryndzové halušky so slaninou"], f"hľadanie v zbierke: {karty()}", 5)
+    cakaj(lambda: karty() == ["Bryndzová nátierka", "Bryndzové halušky so slaninou", "Bryndzové pirohy"], f"hľadanie v zbierke: {karty()}", 5)
     z.fot(str(s.priecinok / "v3-zbierka.png"))
     s.ok("zbierka má štítky a hľadá aj v surovinách")
-    z.s.locator(".karta").last.click()
+    z.s.get_by_label("Hľadať v zbierke").fill("")
+    z.tl("Chlieb a pečivo").click()
+    cakaj(lambda: "Chlieb z hrnca bez miesenia" in karty() and "Praženica" not in karty(), f"chleby: {karty()}", 5)
+    z.fot(str(s.priecinok / "v3-chleby.png"))
+    z.s.locator(".karta").filter(has_text="Chlieb z hrnca").click()
+    z.s.get_by_role("heading", name="Keď sa nepodarí", level=2).wait_for()
+    s.over("4 h, z toho práca 25 min, začni deň vopred" in z.text() and "Vnútri je lepkavý:" in z.text(), "pri chlebe je práca oddelená od čakania a rady, keď sa nepodarí")
+    z.fot(str(s.priecinok / "v3-chlieb.png"))
+    z.tl("Späť").click()
+    z.tl("Všetko").click()
+    z.s.get_by_label("Hľadať v zbierke").fill("bryndza")
+    z.s.locator(".karta").filter(has_text="halušky").click()
     z.s.get_by_role("heading", name="Bryndzové halušky so slaninou", level=1).wait_for()
     s.over("Zatiaľ nevyskúšané" in z.text() and "Napísané pre Poznámkovník, CC BY-SA 4.0" in z.text() and "50 min" in z.text(), "pri recepte je čas, zdroj, licencia a že ho podľa zápisu ešte nikto nevaril")
     s.over(z.tl("Upraviť recept").count() == 0, "recept zo zbierky sa priamo meniť nedá")
@@ -3448,7 +3459,7 @@ def skuska_v3(s: Skuska) -> None:
         if j not in ("sk", "cs"):
             s.over(z.s.locator(".zbierka").count() == 0, f"{j}: zbierka sa neponúka")
             continue
-        for cesta, caka in (("#/recepty/zbierka", ".stitky"), ("#/recepty/zb-svieckova", ".nevyskusane"), ("#/recepty/zb-svieckova/varit", ".nahlas")):
+        for cesta, caka in (("#/recepty/zbierka", ".stitky"), ("#/recepty/zb-svieckova", ".nevyskusane"), ("#/recepty/zb-chlieb-z-hrnca", ".rady"), ("#/recepty/zb-svieckova/varit", ".nahlas")):
             z.s.evaluate("(c) => (location.hash = c)", cesta)
             z.s.locator(caka).wait_for()
             for sirka in (390, 320):
