@@ -9,6 +9,7 @@ import { bezPrazdnych, cislo, cisloAleboNic, nastavPole, objekt, text, textAlebo
 import type { Dok } from '../dokumenty/spravca'
 import { noveId } from '../pomocky'
 import { denZDatumu, minutyZCasu, pasmoZariadenia } from '../pripomienky/cas'
+import { menoVyskytu } from '../pripomienky/plan'
 import {
   dopisPripomienku,
   kamPosunulo,
@@ -16,6 +17,7 @@ import {
   overPripomienku,
   overTermin,
   platneDo,
+  platnePosuny,
   platnePridelenie,
   platnyTermin,
   pridelenie,
@@ -58,7 +60,10 @@ type Surovy = Readonly<Record<string, unknown>>
 type Cislo = 0 | 1
 
 const VYBAVENIA = 'vybavenia'
-/** Mapa výskytov, na ktoré opakovanú vec posunulo „Hotovo“. Dve súbežné tak ostanú obe a platí to neskoršie (`platnyTermin`). */
+/**
+ * Mapa výskytov, na ktoré opakovanú vec posunulo „Hotovo“. Dve súbežné tak ostanú obe a platí to neskoršie (`platnyTermin`).
+ * Je v nej aj dátum, ktorý napísal človek; čo v nej nie je, zapísala staršia verzia (`platnePosuny`).
+ */
 const POSUNUTE = 'posunute_na'
 const ZMENA_DATUMU = 'zmena_datumu'
 const PRIDELENIE = ['komu', 'pridelil', 'pridelene', 'videne', 'prijate', 'hotovo_kto', 'hotovo_kedy'] as const
@@ -76,18 +81,20 @@ const zPridelenia = (s: Surovy): Pridelenie =>
     objekt(s['prijate']),
   )
 
-const zPosunutych = (s: Surovy): readonly string[] => Object.keys(objekt(s[POSUNUTE]))
+const zPosunutych = (s: Surovy, zapisany: string): readonly string[] => platnePosuny(objekt(s[POSUNUTE]), zapisany)
 function zoZmenyDatumu(s: Surovy): ZmenaDatumu | undefined {
   const { kto, kedy } = objekt(s[ZMENA_DATUMU])
   return typeof kedy === 'number' ? bezPrazdnych({ kedy, kto: textAleboNic(kto) }) : undefined
 }
-/** Kto dátum určí sám, tomu platí; staré „Hotovo“ ho už neposunie. */
+/** Kto dátum určí sám, tomu platí; staré „Hotovo“ ho už neposunie. Ku svojmu dátumu sa verzia prizná v mape. */
 const priUprave =
   (pole: 'termin' | 'do') =>
   (m: LoroMap, zmena: Surovy, ja: IdClena, teraz: Cas): void => {
     zapisDo(m, zmenaDatumu(m.toJSON() as Surovy, zmena, ja, teraz) as Zapis)
-    const posunute = m.get(POSUNUTE)
-    if (zmena[pole] != null && posunute instanceof LoroMap) vyprazdniMapu(posunute)
+    if (zmena[pole] == null) return
+    const posunute = m.ensureMergeableMap(POSUNUTE)
+    vyprazdniMapu(posunute)
+    posunute.set(kamPosunulo(zmena)!, false)
   }
 
 /** Nečitateľný termín (upravená aplikácia) nesmie zhodiť zoznam: ostane s dátumom, ktorý nikoho neupozorní. */
@@ -106,7 +113,8 @@ export const POPIS_PRIPOMIENOK: PopisKolekcie<Pripomienka> = {
   polia: ['nazov', 'termin', 'cely_den', 'opakovanie', 'predstihy', 'stupnovanie', 'stav', 'odlozene_do', 'ciel'],
   lenMetodou: [...PRIDELENIE, POSUNUTE, ZMENA_DATUMU],
   zoSurovych: (s) => {
-    const { termin, opakovanie } = platnyTermin(zTerminu(s['termin']), textAleboNic(s['opakovanie']), zPosunutych(s))
+    const zapisany = zTerminu(s['termin'])
+    const { termin, opakovanie } = platnyTermin(zapisany, textAleboNic(s['opakovanie']), zPosunutych(s, menoVyskytu(zapisany)))
     const predstihy = Array.isArray(s['predstihy']) ? s['predstihy'].filter((x): x is number => cislo(x, -1) >= 0) : []
     const p = zPridelenia(s)
     const ciel = objekt(s['ciel'])
@@ -134,11 +142,12 @@ export const POPIS_TERMINOV: PopisKolekcie<Termin> = {
   lenMetodou: [...PRIDELENIE, VYBAVENIA, POSUNUTE, ZMENA_DATUMU],
   zoSurovych: (s) => {
     const kategoria = text(s['kategoria'])
+    const zapisany = denZDatumu(s['do']) === undefined ? '1970-01-01' : (s['do'] as string)
     return bezPrazdnych({
       // Kategória z novšej verzie sa ukáže ako „iné“; v dátach ostáva, kým ju človek nezmení (0001 §7).
       kategoria: Object.hasOwn(PREDSTIH_TERMINU, kategoria) ? (kategoria as KategoriaTerminu) : 'ine',
       nazov: text(s['nazov']),
-      do: platneDo(denZDatumu(s['do']) === undefined ? '1970-01-01' : (s['do'] as string), zPosunutych(s)),
+      do: platneDo(zapisany, zPosunutych(s, zapisany)),
       miesto: textAleboNic(s['miesto']),
       vziat: textAleboNic(s['vziat']),
       preco: textAleboNic(s['preco']),
@@ -382,6 +391,7 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
   /** „Hotovo“ aj s tým, kam vec posunulo; `navyse` zapíše, čo k tomu patrí, a vráti, ako sa to zruší. */
   protected vybav(id: Id, navyse?: { readonly zapis: (m: LoroMap) => void; readonly zrus: (m: LoroMap) => void }): Promise<Vratitelne> {
     let kam: string | undefined
+    let predtym = ''
     return this.vratitelnyZapis(
       id,
       'hotovo',
@@ -391,16 +401,21 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
         kam = kamPosunulo(v)
         if (kam !== undefined) {
           const posunute = m.ensureMergeableMap(POSUNUTE)
-          // Čo nie je ďalej než zapísaný termín, už nič nemení; mapa tak nerastie s každým dňom.
-          const doteraz = kamPosunulo(m.toJSON() as Surovy) ?? ''
-          for (const k of posunute.keys()) if (k <= doteraz) posunute.delete(k)
+          // Čo nie je ďalej než zapísaný termín, už nič nemení; mapa tak nerastie s každým dňom. Po dátume zo staršej verzie
+          // neplatí z mapy nič.
+          predtym = kamPosunulo(m.toJSON() as Surovy) ?? ''
+          const zoStarsej = posunute.get(predtym) === undefined
+          for (const k of posunute.keys()) if (zoStarsej || k <= predtym) posunute.delete(k)
           posunute.set(kam, true)
         }
         return v
       },
       (m) => {
         navyse?.zrus(m)
-        if (kam !== undefined) m.ensureMergeableMap(POSUNUTE).delete(kam)
+        if (kam === undefined) return
+        const posunute = m.ensureMergeableMap(POSUNUTE)
+        posunute.delete(kam)
+        if (kamPosunulo(m.toJSON() as Surovy) === predtym) posunute.set(predtym, false)
       },
     )
   }

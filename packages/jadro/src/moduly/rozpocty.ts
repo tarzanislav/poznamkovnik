@@ -9,6 +9,7 @@ import { Chyba, esteNieJe } from '../chyby'
 import { jeSuma } from '../dni/zaznamy'
 import { anoAleboNic, bezPrazdnych, cislo, nastavPole, objekt, overVelkost, text, textAleboNic, vyprazdniMapu } from '../dokumenty/polia'
 import type { Dok, Kam } from '../dokumenty/spravca'
+import { noveId } from '../pomocky'
 import { datumZoDna, naMiestny, pasmoZariadenia } from '../pripomienky/cas'
 import { platneDo } from '../pripomienky/zaznamy'
 import type {
@@ -16,7 +17,7 @@ import type {
 } from '../rozhranie'
 import { dalsiaSplatnost } from '../rozpocet/platby'
 import { dosiahnuteLimity, KATEGORIE_ROZPOCTU, mesiacRozpoctu, OSTATNE, prehladMesiaca } from '../rozpocet/pocty'
-import { DRUHY_TRANSAKCIE, jeDatumRozpoctu, jeMena, overKategoriu, overPlatbu, overRozpocet, overTransakciu, POSLEDNY_ROK, PRVY_ROK, vydavokZPlatby } from '../rozpocet/zaznamy'
+import { DRUHY_TRANSAKCIE, jeDatumRozpoctu, jeMena, overKategoriu, overPlatbu, overRozpocet, overTransakciu, idVydavkov, POSLEDNY_ROK, PRVY_ROK, vydavokZPlatby } from '../rozpocet/zaznamy'
 import { Hodnota } from '../sledovane'
 import { KolekciaLoro, type PopisKolekcie } from './kolekcia'
 import { jedinyDokument, type KontextPriestoru, OKRUHY, overPisanie, vratitelne } from './kontext'
@@ -25,8 +26,14 @@ type Surovy = Readonly<Record<string, unknown>>
 
 export const DOKUMENT_ROZPOCTU = 'rozpocet-zaklad'
 const DOKUMENT_ROKA = 'rozpocet'
-/** Kam platbu posunulo „Zaplatené“; dve súbežné ostanú obe a platí neskoršie, ako pri termínoch (0001 §5 M7). */
+/**
+ * Kam platbu posunulo „Zaplatené“; dve súbežné ostanú obe a platí neskoršie, ako pri termínoch (0001 §5 M7). Kľúč je deň a značka
+ * ťuknutia, takže „Vrátiť“ zruší len to svoje, aj keď o druhom ešte nevie.
+ */
 const POSUNUTE = 'posunute_na'
+const denPosunu = (kluc: string): Datum => kluc.slice(0, 10)
+/** Tie isté značky vo výdavku: kým ho drží aspoň jedno nevrátené „Zaplatené“, je zapísaný. */
+const ZAPLATENE = 'zaplatene'
 /**
  * Mena a začiatok mesiaca z účtu, ktorý sa pripojil k tomuto. Vtedy sa ešte nevie, či cieľový účet svoj rozpočet má, preto
  * platia, len keď si ich nikto nezvolil.
@@ -71,7 +78,8 @@ const POPIS_TRANSAKCII: PopisKolekcie<Transakcia> = {
       z_ineho_roka: anoAleboNic(s['z_ineho_roka']),
     }),
   over: overTransakciu,
-  lenMetodou: ['z_ineho_roka'],
+  lenMetodou: ['z_ineho_roka', ZAPLATENE],
+  drzi: ZAPLATENE,
 }
 /** Čo sa nedá prečítať alebo je druhu z novšej verzie, sa neukáže ani neráta: nevieme, či peniaze pribudli, alebo ubudli. */
 const jeCitatelna = (t: Transakcia): boolean => t.suma > 0 && t.datum !== '' && (DRUHY_TRANSAKCIE as readonly unknown[]).includes(t.druh)
@@ -88,7 +96,7 @@ const POPIS_PLATIEB: PopisKolekcie<PravidelnaPlatba> = {
       mena: mena(s['mena']),
       kategoria: textAleboNic(s['kategoria']),
       opakovanie: text(s['opakovanie']),
-      dalsia: platneDo(jeDatumRozpoctu(s['dalsia']) ? s['dalsia'] : '', Object.keys(objekt(s[POSUNUTE]))),
+      dalsia: platneDo(jeDatumRozpoctu(s['dalsia']) ? s['dalsia'] : '', Object.keys(objekt(s[POSUNUTE])).map(denPosunu)),
       kroky: Array.isArray(s['kroky']) ? s['kroky'].filter((x): x is number => Number.isInteger(x) && x >= 0) : undefined,
       pripomienka: textAleboNic(s['pripomienka']),
       vytvarat_same: anoAleboNic(s['vytvarat_same']),
@@ -105,10 +113,10 @@ class VRozpocte<T extends Zaznam> extends KolekciaLoro<T> {
   constructor(k: KontextPriestoru, popis: PopisKolekcie<T>, kam: Kam, readonly zaloz: () => Promise<unknown>) {
     super(k, popis, kam, () => undefined)
   }
-  override async pridaj(novy: Novy<T>): Promise<T> {
+  override async pridaj(novy: Novy<T>, _kam?: KamUlozit, navyse?: (m: LoroMap) => void): Promise<T> {
     this.popis.over?.(novy, true)
     await this.zaloz()
-    return super.pridaj(novy, { okruh: OKRUHY[this.kam.okruh]! })
+    return super.pridaj(novy, { okruh: OKRUHY[this.kam.okruh]! }, navyse)
   }
   override async uprav(id: Id, zmena: Zmena<T>): Promise<void> {
     this.popis.over?.(zmena, false)
@@ -369,24 +377,36 @@ export class RozpocetJadra implements OtvorenyRozpocet {
     if (p === undefined) throw new Chyba('nenajdene')
     const kam = dalsiaSplatnost(p)
     if (kam === undefined) throw new Chyba('len_na_citanie', 'Toto opakovanie vie posunúť až novšia verzia')
-    const vydavok = vydavokZPlatby(p, this.k.ja)
     const rok = this.#rok(rokZ(p.dalsia))
     // Výdavok už mohol zapísať ten druhý, alebo toto zariadenie, keď ho uprostred zavreli. Druhý z toho nebude.
-    const uzJe = ['zivy', 'presunuty'].includes((await rok.stavZaznamu(vydavok.id!)) ?? '')
-    if (!uzJe) await rok.pridaj(vydavok)
+    const zapisane = new Map<Id, Datum>()
+    for (const id of idVydavkov(p)) if (['zivy', 'presunuty'].includes((await rok.stavZaznamu(id)) ?? '')) zapisane.set(id, (await rok.jeden(id).pripravene())!.datum)
+    const { vydavok, uzJe } = vydavokZPlatby(p, this.k.ja, zapisane)
+    const znacka = noveId(this.k.teraz())
+    const kluc = `${kam}|${znacka}`
+    if (!uzJe) await rok.pridaj(vydavok, undefined, (m) => m.ensureMergeableMap(ZAPLATENE).set(znacka, true))
     await this.pravidelne.zmenZaznam(platba, 'hotovo', (m) => {
       const posunute = m.ensureMergeableMap(POSUNUTE)
-      for (const x of posunute.keys()) if (x <= p.dalsia) posunute.delete(x)
-      posunute.set(kam, true)
+      for (const x of posunute.keys()) if (denPosunu(x) <= p.dalsia) posunute.delete(x)
+      posunute.set(kluc, true)
       m.set('dalsia', kam)
     })
     return vratitelne(this.k, async () => {
-      if (!uzJe) await this.zmazTransakciu(vydavok.id!)
+      if (!uzJe) await this.#vratVydavok(vydavok.id, znacka)
       await this.pravidelne.zmenZaznam(platba, 'vrat', (m) => {
-        m.ensureMergeableMap(POSUNUTE).delete(kam)
+        m.ensureMergeableMap(POSUNUTE).delete(kluc)
         if (m.get('dalsia') === kam) m.set('dalsia', p.dalsia)
       })
     })
+  }
+  /** Výdavok, ktorý medzitým zaplatil aj ten druhý, ostáva. */
+  async #vratVydavok(id: Id, znacka: string): Promise<void> {
+    const ostava = await (await this.#najdi(id)).zmenZaznam(id, 'vrat', (m) => {
+      const zaplatene = m.ensureMergeableMap(ZAPLATENE)
+      zaplatene.delete(znacka)
+      return zaplatene.keys().length > 0
+    })
+    if (!ostava) await this.zmazTransakciu(id)
   }
 
   // ───────── Upozornenie na limit ─────────
