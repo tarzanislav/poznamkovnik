@@ -244,8 +244,25 @@ const vykonajRecepty: typeof vykonajBezne = async (z, p, n, m, _dvaOkruhy, prida
   } else if (co < 90) {
     const v = await r.nastavJedlo(den, jedlo, null)
     if (n.ano(0.4)) await v.vrat()
-  } else if (co < 96) await r.pridelJedlo(den, jedlo, n.ano(0.8) ? z.jadro.toto.ucet.idClena : undefined)
-  else await r.hotovoJedlo(den, jedlo, n.ano())
+  } else if (co < 94) await r.pridelJedlo(den, jedlo, n.ano(0.8) ? z.jadro.toto.ucet.idClena : undefined)
+  else if (co < 98) {
+    // Suroviny do nákupu (R72): čo recept na vec poslal, na nej ostane, aj keď ju v tej chvíli mení niekto iný.
+    const { zoznamy } = p
+    const l = zoznamy.predvoleny.hodnota()
+    const veci = await zoznamy.polozky(l).pripravene()
+    const davka = m.meno('davka')
+    const zReceptov = { jednotka: 'g', kolko: { [davka]: String(10 + n.cele(90)) } } as const
+    if (veci.length < 3) await zoznamy.pridajPolozky(l, [{ nazov: 'Múka', mnozstvo: '200', jednotka: 'g', z_receptov: zReceptov }], 'recept')
+    else if (n.ano(0.3)) return zoznamy.upravPolozku(l, n.vyber(veci).id, n.vyber([{ mnozstvo: String(n.cele(900)) }, { mnozstvo: '1', jednotka: 'kg' }, { poznamka: `pozn. ${n.cele(9)}` }]))
+    else {
+      const v = await zoznamy.prispejNaPolozku(l, n.vyber(veci).id, zReceptov, 'g')
+      if (n.ano(0.2)) {
+        m.odobrane.add(davka)
+        await v.vrat()
+      }
+    }
+    pridaj(davka)
+  } else await r.hotovoJedlo(den, jedlo, n.ano())
 }
 
 /** Všetky zariadenia ukazujú tie isté recepty a ten istý jedálniček; každá surovina má vlastné Id. */
@@ -256,10 +273,13 @@ async function overRecepty(z: readonly Zariadenie[], m: Model): Promise<void> {
       const recepty = [...(await pockaj(p.recepty.vlastne.pripravene())), ...(await pockaj(p.recepty.kos.pripravene()))].sort((a, b) => (a.id < b.id ? -1 : 1))
       for (const r of recepty) for (const l of [r.suroviny, r.kroky]) expect(new Set(l.map((y) => y.id)).size).toBe(l.length)
       const zive = new Set(recepty.filter((r) => r.zmazane === undefined).map((r) => r.nazov))
-      expect([...m.pridane].filter(([nazov, { priestor }]) => priestor === p.kontext.id && !m.odobrane.has(nazov) && !zive.has(nazov)).map(([nazov]) => nazov), `${x.meno}: recept, ktorý nikto nezmazal`).toEqual([])
+      expect([...m.pridane].filter(([nazov, { priestor }]) => nazov.startsWith('recept#') && priestor === p.kontext.id && !m.odobrane.has(nazov) && !zive.has(nazov)).map(([nazov]) => nazov), `${x.meno}: recept, ktorý nikto nezmazal`).toEqual([])
       const tyzdne = []
       for (const den of [20_810, 20_817, 20_824]) tyzdne.push(await pockaj(p.recepty.tyzden(datumZoDna(den)).pripravene()))
-      const text = JSON.stringify([recepty, tyzdne])
+      const nakup = await pockaj(p.zoznamy.polozky(p.zoznamy.predvoleny.hodnota()).pripravene())
+      // Že nechýba nič, čo recepty poslali, overí `skuska` nad `m.pridane`; tu len, že z ubraného nevyjde záporné množstvo.
+      for (const v of nakup) expect(Number(v.mnozstvo ?? 0), v.id).toBeGreaterThanOrEqual(0)
+      const text = JSON.stringify([recepty, tyzdne, nakup])
       const prvy = vidno.get(p.kontext.id)
       if (prvy === undefined) vidno.set(p.kontext.id, text)
       else expect(text, `recepty v zariadení ${x.meno}`).toBe(prvy)
