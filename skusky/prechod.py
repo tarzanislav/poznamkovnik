@@ -148,6 +148,7 @@ def rovnake(s, pred: dict, z: Zariadenie, co: str) -> None:
 
 
 def dopis(z: Zariadenie, nazov: str, text: str) -> None:
+    z.ma_poznamku(nazov)
     z.otvor_poznamku(nazov)
     z.editor().click()
     z.s.keyboard.press("Control+End")
@@ -411,4 +412,200 @@ def novy_otvor(z: Zariadenie, nazov: str) -> Zariadenie:
     return z
 
 
-CASTI = [skuska_j12]
+def nove_moduly(z: Zariadenie) -> dict:
+    """Čo človek vidí v častiach, ktoré stará verzia nepozná."""
+    v = {}
+    z.chod("pripomienky")
+    z.s.locator(".uloha").first.wait_for(timeout=60_000)
+    v["pripomienky"] = z.ulohy()
+    z.chod("recepty")
+    z.s.locator(".karta").filter(has_text="Palacinky").click()
+    z.s.get_by_role("heading", name="Palacinky", level=1).wait_for()
+    v["suroviny"], v["postup"] = z.suroviny(), "Peč na panvici z oboch strán." in z.text()
+    z.s.evaluate("location.hash = '#/recepty/jedalnicek'")
+    z.s.get_by_role("heading", name="Jedálniček", level=1).wait_for()
+    v["jedalnicek"] = cakaj(z.jedla, f"{z.meno}: jedálniček", 20)
+    z.chod("rozpocet")
+    z.s.get_by_role("radio", name="Dospelí").check(force=True)
+    z.s.locator("[data-zapis]").first.wait_for(timeout=60_000)
+    v["rozpocet"] = [x.replace("\u00a0", " ").replace("\u202f", " ") for x in z.s.locator("[data-zapis]").all_inner_texts()]
+    v["minute"] = z.s.locator("section.mesiac [data-suma=minute]").inner_text()
+    return v
+
+
+def spolocne(v: dict) -> dict:
+    """Z toho, čo má človek, len veci celej rodiny."""
+    return {"poznamky": {n: {k: x for k, x in p.items() if k not in ("fotky", "zaradenie")} for n, p in v["poznamky"].items() if p["komu"] != "Len ja"}, "nakup": [[re.sub(r", (Od|Berie|Beriem).*", "", x), kupene] for x, kupene in v["nakupy"]["Nákup"]]}
+
+
+def skuska_j13(s) -> None:
+    """Rodina s dvoma verziami: jeden v 0.1.2, druhý už v tejto. Upravujú naraz to isté a nové časti pri tom nikto nepokazí."""
+    zacni_v_starej(s)
+    mama = s.nove("mama").otvor()
+    mama.zacni()
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    for nazov in ("Rozvrh", "Na zmazanie", "Na úpravu"):
+        mama.rychly_zapis(f"{nazov}\nprvý riadok\nposledný riadok")
+        mama.otvor_poznamku(nazov)
+        mama.menu("Ukázať rodine")
+        mama.vidi("Vidí rodina")
+        mama.zavri_poznamku()
+    mama.chod("nakupy")
+    mama.pridaj_vec("mlieko 1 l", "chlieb", "maslo")
+    for nazov in ("Rozvrh", "Na zmazanie", "Na úpravu"):
+        otec.ma_poznamku(nazov, 60)
+    otec.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+    cakaj(lambda: otec.s.evaluate("caches.keys().then((k) => k.length)") >= 2, "aplikácia je uložená u otca")
+
+    # Nový server; mama prejde na novú verziu, otec o nej ešte nevie.
+    server(s, NOVA)
+    nasad(zostava(s, NOVA))
+    stiahni_novu(mama)
+    otvor_vo_verzii(mama, NOVA)
+    nasad(Path("/neexistuje"))
+
+    # Mama hneď vyskúša všetko nové.
+    mama.chod("pripomienky")
+    mama.pripomen("zajtra 7:30 kúpiť chlieb")
+    mama.uloha("Kúpiť chlieb").locator(".otvor").click()
+    okno = mama.s.get_by_role("dialog")
+    okno.locator("label").filter(has_text="Otec").click()
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    mama.pripomen("pozajtra 8:00 moja tajná vec")
+    mama.recept("Palacinky", "250 g múky\n500 ml mlieka\n2 vajcia\nštipka soli", "Vymiešaj hladké cesto.\nPeč na panvici z oboch strán.")
+    mama.tl("Suroviny do nákupu").click()
+    okno.get_by_role("button", name=re.compile("^Pridať na zoznam")).click()
+    okno.wait_for(state="detached")
+    mama.s.evaluate("location.hash = '#/recepty/jedalnicek'")
+    mama.s.locator(".dni .dnes").get_by_role("button", name=re.compile("^Pridať jedlo")).click()
+    okno.get_by_label("Jedlo alebo recept").fill("pala")
+    okno.get_by_role("button", name="Palacinky").click()
+    okno.get_by_role("radio", name="Otec").check(force=True)
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    mama.chod("rozpocet")
+    mama.s.get_by_role("radio", name="Dospelí").check(force=True)
+    mama.zapis_peniaze("spoločná polička 120,50")
+    mama.chod("dni")
+    mama.zapis_den("Oľga, teta, 1. 2. 1950")
+    mama.vsetko_odoslane()
+
+    # Otec v starej verzii: suroviny z receptu vidí ako bežné veci a o ostatnom nevie nič.
+    otec.chod("nakupy")
+    cakaj(lambda: {"Múka", "Vajcia", "Mlieko", "Chlieb"} <= set(otec.veci()), f"suroviny u otca: {otec.veci()}", 60)
+    s.over(len(otec.vsetky_veci()) == len(otec.veci()), "suroviny z receptu sú v starej verzii bežné veci na zozname, každá raz")
+    otec.fot(str(s.priecinok / "j13-stara.png"))
+    pred = nove_moduly(mama)
+
+    # Obaja naraz, bez spojenia medzi sebou, tie isté poznámky a veci.
+    mama.siet("odpojena")
+    otec.siet("odpojena")
+    dopis(mama, "Rozvrh", "\nod mamy z novej")
+    dopis(otec, "Rozvrh", "\nod otca zo starej")
+    mama.otvor_poznamku("Na úpravu")
+    mama.s.get_by_label("Názov", exact=True).fill("Upravený názov")
+    mama.zavri_poznamku()
+    dopis(otec, "Na úpravu", " + otcov dodatok")
+    otec.otvor_poznamku("Na zmazanie")
+    otec.menu("Zmazať")
+    otec.rychly_zapis("Otcova nová\nnapísaná v starej verzii")
+    otec.otvor_poznamku("Otcova nová")
+    otec.menu("Ukázať rodine")
+    otec.vidi("Vidí rodina")
+    otec.zavri_poznamku()
+    mama.rychly_zapis("Mamina nová\nnapísaná v novej verzii")
+    mama.otvor_poznamku("Mamina nová")
+    mama.menu("Ukázať rodine")
+    mama.vidi("Vidí rodina")
+    mama.zavri_poznamku()
+    for z in (mama, otec):
+        z.chod("nakupy")
+    otec.odskrtni("Múka")
+    uprav_vec(otec, "Vajcia", mnozstvo="10", poznamka="domáce")
+    otec.pridaj_vec("pivo")
+    mama.odskrtni("Maslo")
+    mama.pridaj_vec("kvasnice")
+    cakaj(lambda: "Pivo" in otec.veci() and "Kvasnice" in mama.veci(), "veci na oboch stranách", 10)
+    otec.s.wait_for_timeout(1_000)
+
+    # Otec aplikáciu zavrie a otvorí, stále bez servera; stará verzia nad dokumentmi, ktoré nepozná.
+    otec.zatvor()
+    otec.otvor()
+    otec.ma_poznamku("Otcova nová")
+    s.ok("stará verzia sa po reštarte otvorí aj s neznámymi časťami v zariadení")
+    for z in (mama, otec):
+        z.siet("ide")
+        z.s.evaluate("dispatchEvent(new Event('online'))")
+    for z in (mama, otec):
+        z.vsetko_odoslane()
+    otec.chod("nakupy")
+    mama.chod("nakupy")
+    ocakavane = {"Mlieko": False, "Chlieb": False, "Maslo": True, "Múka": True, "Vajcia": False, "Soľ": False, "Pivo": False, "Kvasnice": False}
+    cakaj(lambda: mama.veci() == ocakavane and otec.veci() == ocakavane, f"rovnaký zoznam: {mama.veci()} / {otec.veci()}", 60)
+    for z in (mama, otec):
+        z.ma_poznamku("Upravený názov", 60)
+        z.ma_poznamku("Mamina nová")
+        z.ma_poznamku("Otcova nová")
+        z.nema_poznamku("Na zmazanie")
+        rozvrh = lambda z=z: poznamka(z, "Rozvrh")["telo"]  # noqa: E731
+        cakaj(lambda: all(x in rozvrh() for x in ("prvý riadok", "posledný riadok", "od mamy z novej", "od otca zo starej")), f"{z.meno}: obe úpravy v jednej poznámke", 40)  # noqa: B023
+        s.over("posledný riadok + otcov dodatok" in poznamka(z, "Upravený názov")["telo"], f"{z.meno}: názov z novej verzie aj text zo starej")
+    u_mamy, u_otca = spolocne(vsetko(mama)), spolocne(vsetko(otec))
+    zle = rozdiel(u_mamy, u_otca)
+    s.over(not zle and len(u_mamy["poznamky"]) == 4, "po súbežných úpravách majú obe verzie tie isté spoločné poznámky aj nákup" + "; ".join(zle[:4]))
+    zle = rozdiel(pred, nove_moduly(mama))
+    s.over(not zle, "stará verzia nič z nových častí nezmazala ani nezmenila" + "; ".join(zle[:4]))
+    mama.chod("dni")
+    cakaj(lambda: "Oľga" in mama.text(), "dôležitý deň", 10)
+
+    # Suroviny druhý raz: vec, ktorú medzitým upravila stará verzia, sa nezdvojí.
+    mama.chod("recepty")
+    mama.s.locator(".karta").filter(has_text="Palacinky").click()
+    mama.tl("Suroviny do nákupu").click()
+    okno.wait_for()
+    tlacidlo = okno.get_by_role("button", name=re.compile("^Pridať na zoznam"))
+    tlacidlo.click() if tlacidlo.count() and tlacidlo.is_enabled() else mama.zavri_okno()
+    mama.chod("nakupy")
+    mama.s.wait_for_timeout(1_000)
+    vajcia = [x for x, _ in mama.s.evaluate(VECI) if x.startswith("Vajcia")]
+    s.over(len(vajcia) == 1 and "domáce" in vajcia[0], f"vec upravená v starej verzii sa po druhom odoslaní surovín nezdvojí: {vajcia}")
+
+    # Otec dostane druhé zariadenie ešte v starej verzii a až potom prejde.
+    nasad(zostava(s, STARA))
+    tablet = s.nove("tablet", telefon=False).otvor()
+    pripoj_zariadenie(otec, tablet)
+    tablet.ma_poznamku("Rozvrh", 60)
+    otec.zavri_okno() if otec.s.get_by_role("dialog").count() else None
+    for z in (otec, tablet):
+        z.vsetko_odoslane()
+        z.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
+    otec_pred = {z.meno: vsetko(z) for z in (otec, tablet)}
+    nasad(zostava(s, NOVA))
+    for z in (otec, tablet):
+        z.siet("odpojena")
+        stiahni_novu(z)
+        otvor_vo_verzii(z, NOVA)
+        rovnake(s, otec_pred[z.meno], z, f"{z.meno}: po prechode má presne to, čo pred ním, ešte bez servera")
+    # Bez servera: všetko nové už v zariadení je, stará verzia to len nevedela ukázať.
+    otcove = nove_moduly(otec)
+    ocakavam = {**nove_moduly(mama), "pripomienky": {"Zajtra": ["Kúpiť chlieb"]}}
+    zle = rozdiel(ocakavam, otcove)
+    s.over(not zle, "druhý člen po prechode vidí pridelenú pripomienku, recept, jedálniček aj spoločný rozpočet, aj bez servera" + "; ".join(zle[:4]))
+    otec.fot(str(s.priecinok / "j13-po-prechode.png"))
+    otec.chod("pripomienky")
+    s.over("Od: Mama" in otec.uloha("Kúpiť chlieb").inner_text().replace("\u00a0", " ") and "tajná" not in otec.text(), "pri pripomienke je, kto ju poslal, a mamina súkromná ostala jej")
+    for z in (otec, tablet):
+        z.siet("ide")
+        z.s.evaluate("dispatchEvent(new Event('online'))")
+    otec.uloha("Kúpiť chlieb").get_by_role("checkbox").click()
+    mama.chod("pripomienky")
+    cakaj(lambda: mama.ulohy().get("Vybavené") == ["Kúpiť chlieb"], "vybavené u mamy", 60)
+    zle = rozdiel(ocakavam["rozpocet"], nove_moduly(tablet)["rozpocet"])
+    s.over(not zle, "vybavenie z čerstvo aktualizovaného telefónu mama vidí a otcov tablet má to isté")
+    s.bez_chyb()
+
+
+CASTI = [skuska_j12, skuska_j13]
