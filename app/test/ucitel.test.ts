@@ -100,14 +100,14 @@ describe('dôležité termíny', () => {
       expect(skutocny(t.do) && (t.od === undefined || (skutocny(t.od) && t.od <= t.do)), t.id).toBe(true)
       expect(t.sk.nazov && t.cs.nazov && (t.sk.popis === undefined) === (t.cs.popis === undefined), t.id).toBeTruthy()
       expect(new URL(t.zdroj).protocol).toBe('https:')
-      expect(['minedu.sk', 'nucem.sk', 'eprihlasky.iedu.sk', 'static.slov-lex.sk'], t.id).toContain(kdeVedie(t.zdroj))
+      expect(['minedu.sk', 'nucem.sk', 'eprihlasky.iedu.sk', 'slov-lex.sk'], t.id).toContain(kdeVedie(t.zdroj))
     }
     // Maturitné dni sú v poradí jazyk, cudzie jazyky, matematika; Testovanie 9 ich nekríži.
     expect(['ms-jazyk', 'ms-cudzie', 'ms-mat', 't9'].map((id) => TERMINY.terminy.find((t) => t.id === id)!.od)).toEqual(['2027-03-09', '2027-03-10', '2027-03-11', '2027-03-17'])
   })
   it('prešlý sa neukáže, trvajúci áno a pripomienka je na deň, ktorý ešte len bude', () => {
     const ids = (dnes: string) => buduceTerminy(dnes, 'SK').map((t) => t.id)
-    expect(ids('2026-12-24').slice(0, 3)).toEqual(['ms-zmeny', 'ps-pocty', 'ps-prihlasky'])
+    expect(ids('2026-12-24').slice(0, 3)).toEqual(['ps-pocty', 'ps-prihlasky', 'ms-skuska-jazyk'])
     expect(ids('2027-02-08')).not.toContain('ps-pocty')
     expect(ids('2027-02-20')[0]).toBe('ps-prihlasky')
     expect(ids('2027-02-21')[0]).toBe('ms-jazyk')

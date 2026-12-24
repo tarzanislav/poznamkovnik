@@ -2,14 +2,14 @@
 <!-- Školský rok na nástenku, jedna strana A4: dvanásť mesiacov a pod nimi dátumy. Vidno ho, len keď sa tlačí.
      Prázdniny, sviatok a koniec polroka sa odlíšia aj na čiernobielej tlačiarni. -->
 <script lang="ts">
-  import { mesiacSRokom } from '../../lib/cas'
+  import { denSlovne, mesiacSRokom } from '../../lib/cas'
   import Prenos from '../../lib/Prenos.svelte'
   import { velkeZaciatocne } from '../../lib/text'
   import { txt } from '../../lib/vzhlad.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
   import { jePrazdninami, menoOblasti, mesiaceRoka, obdobia, ROK } from './skola'
   import { denSMenom, overeneDna, rozsah, trvanie } from './slovom'
-  import { jazykUdajov, utxt } from './texty.svelte'
+  import { jazykUdajov, utxt, zUdajov } from './texty.svelte'
   import { TERMINY } from './udaje'
   import type { ZdrojOblasti } from './zdroje.svelte'
 
@@ -39,13 +39,13 @@
       {/each}
     </div>
     <p class="legenda"><span><i class="prazdniny">1</i> {t.rok.vysvetlivky.prazdniny}</span><span><i class="volno">1</i> {t.rok.vysvetlivky.volno}</span><span><i class="vyznacny">1</i> {t.rok.vysvetlivky.vyznacne}</span></p>
-    <div class="zoznamy" class:dva={dolezite.length > 0}>
+    <div class="zoznamy">
       <dl>
         {#each vsetky as o (o.druh)}<div><dt>{jePrazdninami(o) ? t.prazdniny.druhy[o.druh] : t.prazdniny.dni[o.druh as 'polrok']}</dt><dd>{o.od === o.do ? denSMenom(o.od, txt(), ptxt()) : trvanie(o, txt())}</dd></div>{/each}
       </dl>
       {#if dolezite.length > 0}
         <dl>
-          {#each dolezite as x (x.id)}<div><dt>{x[j].nazov}</dt><dd>{x.od === undefined ? t.terminy.dokedy(denSMenom(x.do, txt(), ptxt())) : x.od === x.do ? denSMenom(x.od, txt(), ptxt()) : rozsah(x.od, x.do, txt())}</dd></div>{/each}
+          {#each dolezite as x (x.id)}<div><dt>{zUdajov(x[j].nazov)}</dt><dd>{x.od === undefined ? t.terminy.dokedy(denSlovne(x.do, txt())) : x.od === x.do ? denSMenom(x.od, txt(), ptxt()) : rozsah(x.od, x.do, txt())}</dd></div>{/each}
         </dl>
       {/if}
     </div>
@@ -71,7 +71,7 @@
     .na-tlac {
       page: skolsky-rok;
       display: block;
-      font: 9pt/1.35 var(--pismo);
+      font: 9.5pt/1.35 var(--pismo);
       color: #000;
     }
     h1 {
@@ -88,7 +88,8 @@
     .mesiace {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4mm 8mm;
+      gap: 5mm 8mm;
+      align-items: start;
     }
     table {
       width: 100%;
@@ -109,7 +110,7 @@
     }
     th,
     td {
-      height: 5mm;
+      height: 5.5mm;
       padding: 0;
       text-align: center;
       line-height: 1;
@@ -153,10 +154,11 @@
       border: solid #000;
       border-width: 0.2mm 0;
     }
-    .zoznamy.dva {
+    .zoznamy {
       display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 9mm;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8mm;
+      font-size: 9pt;
     }
     dl {
       margin: 0;

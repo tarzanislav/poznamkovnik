@@ -80,7 +80,7 @@
     font-weight: 400;
   }
   .oblast {
-    padding: var(--m-3) var(--m-4);
+    padding: 4px var(--m-4);
     border-top: 1px solid var(--linka);
   }
   .oblast:empty {

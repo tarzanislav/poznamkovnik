@@ -159,8 +159,9 @@
     color: var(--text-2);
   }
   @media (hover: hover) {
+    /* Tónovaný papier má farbu plochy pod ním, karta by akoby zmizla. */
     .odkazy:hover {
-      background: var(--papier-2);
+      box-shadow: inset 0 0 0 2px var(--pero);
     }
   }
   @media (min-width: 900px) {

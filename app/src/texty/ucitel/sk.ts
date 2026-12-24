@@ -15,7 +15,7 @@ export const sk = {
     dni: { zaciatok: 'Prvý deň vyučovania', polrok: 'Koniec 1. polroka', koniec: 'Posledný deň vyučovania' },
     /** „o 12 dní“, „zajtra“ */
     doSkoly: (kedy: string) => `do školy ${kedy}`,
-    skolaOd: (den: string) => `Do školy ${den}`,
+    skolaOd: (den: string) => `Do školy: ${den}`,
     potom: 'Potom',
     celyRok: 'Celý školský rok',
   },

@@ -11,7 +11,7 @@ export const cs: TextyUcitela = {
     druhy: { jesenne: 'Podzimní prázdniny', vianocne: 'Vánoční prázdniny', polrocne: 'Pololetní prázdniny', jarne: 'Jarní prázdniny', velkonocne: 'Velikonoční prázdniny', letne: 'Letní prázdniny' },
     dni: { zaciatok: 'První den vyučování', polrok: 'Konec 1. pololetí', koniec: 'Poslední den vyučování' },
     doSkoly: (kedy) => `do školy ${kedy}`,
-    skolaOd: (den) => `Do školy ${den}`,
+    skolaOd: (den) => `Do školy: ${den}`,
     potom: 'Potom',
     celyRok: 'Celý školní rok',
   },

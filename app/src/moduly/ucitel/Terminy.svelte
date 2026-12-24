@@ -2,13 +2,14 @@
 <!-- Maturita, prijímačky a Testovanie 9: dátum, oficiálny zdroj a zvonček, ktorý z termínu urobí pripomienku. -->
 <script lang="ts">
   import type { Datum, Pripomienka } from '@poznamkovnik/jadro'
+  import { denSlovne } from '../../lib/cas'
   import { chod } from '../../lib/cesta.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
   import { type KrajinaSkoly, ROK } from './skola'
   import { denSMenom, oKolko, overeneDna, rozsah } from './slovom'
-  import { jazykUdajov, utxt } from './texty.svelte'
+  import { jazykUdajov, utxt, zUdajov } from './texty.svelte'
   import { buduceTerminy, denPripomienky, kdeVedie, menoPripomienky, nazvyTerminu, prevzata, TERMINY, type TerminSkoly } from './udaje'
   import { PREDSTIHY_TERMINU, pripomen } from './ukony'
 
@@ -22,8 +23,8 @@
   const vidno = $derived(cele ? vsetky : vsetky.slice(0, PRVYCH))
 
   function kedy(x: TerminSkoly): string {
-    if (x.od === undefined) return `${t.dokedy(denSMenom(x.do, txt(), ptxt()))} · ${oKolko(dnes, x.do, ptxt())}`
-    if (x.od <= dnes && x.do > dnes) return t.prebieha(denSMenom(x.do, txt(), ptxt()))
+    if (x.od === undefined) return `${t.dokedy(denSlovne(x.do, txt()))} · ${oKolko(dnes, x.do, ptxt())}`
+    if (x.od <= dnes && x.do > dnes) return t.prebieha(denSlovne(x.do, txt()))
     return `${x.od === x.do ? denSMenom(x.od, txt(), ptxt()) : rozsah(x.od, x.do, txt())} · ${oKolko(dnes, x.od < dnes ? x.do : x.od, ptxt())}`
   }
 </script>
@@ -40,17 +41,15 @@
         {@const p = prevzata(nazvyTerminu(x, utxt()), pripomienky)}
         <li data-termin={x.id}>
           <div class="telo">
-            <span class="nazov">{x[j].nazov}</span>
+            <span class="nazov">{zUdajov(x[j].nazov)}</span>
             <span class="kedy">{kedy(x)}</span>
-            {#if x[j].popis}<span class="male">{x[j].popis}</span>{/if}
+            {#if x[j].popis}<span class="male">{zUdajov(x[j].popis)}</span>{/if}
             <a class="male zdroj" href={x.zdroj} target="_blank" rel="noopener noreferrer">{t.zdroj(kdeVedie(x.zdroj))}</a>
           </div>
           {#if daSaPripomenut}
-            {#if p}
-              <button class="tl-ikona mam" aria-label={t.pripomenieSa(x[j].nazov)} title={t.pripomenieSa(x[j].nazov)} onclick={() => chod('pripomienky', p.id)}><Ikona meno="fajka" /></button>
-            {:else}
-              <button class="tl-ikona" aria-label={t.pripomenut(x[j].nazov)} title={t.pripomenut(x[j].nazov)} onclick={() => void pripomen(menoPripomienky(x, j, utxt()), denPripomienky(x, dnes), PREDSTIHY_TERMINU)}><Ikona meno="pripomienky" /></button>
-            {/if}
+            {@const co = (p ? t.pripomenieSa : t.pripomenut)(x[j].nazov)}
+            <!-- Jedno tlačidlo pre oba stavy, aby na ňom po ťuknutí ostal fokus. -->
+            <button class="tl-ikona" class:mam={p} aria-label={co} title={co} onclick={() => (p ? chod('pripomienky', p.id) : void pripomen(menoPripomienky(x, j, utxt()), denPripomienky(x, dnes), PREDSTIHY_TERMINU))}><Ikona meno={p ? 'fajka' : 'pripomienky'} /></button>
           {/if}
         </li>
       {/each}

@@ -6,7 +6,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import type { KrajinaSkoly } from './skola'
   import { overeneDna } from './slovom'
-  import { jazykUdajov, utxt } from './texty.svelte'
+  import { jazykUdajov, utxt, zUdajov } from './texty.svelte'
   import { kdeVedie, najdiOdkazy, OBLASTI_ODKAZOV, ODKAZY, type OblastOdkazu } from './udaje'
 
   let { krajina }: { krajina: KrajinaSkoly } = $props()
@@ -33,8 +33,8 @@
       {#each najdene as o (o.id)}
         <li>
           <a class="harok" href={o.url} target="_blank" rel="noopener noreferrer" data-odkaz={o.id}>
-            <span class="nazov">{o.nazov}<Ikona meno="von" velkost={18} /></span>
-            <span>{o[j]}</span>
+            <span class="nazov">{zUdajov(o.nazov)}<Ikona meno="von" velkost={18} /></span>
+            <span>{zUdajov(o[j])}</span>
             <span class="male">{[kdeVedie(o.url), o.jazyk !== j && t.jazyky[o.jazyk]].filter(Boolean).join(' · ')}</span>
           </a>
         </li>
@@ -130,8 +130,9 @@
     margin-top: var(--m-3);
   }
   @media (hover: hover) {
+    /* Tónovaný papier má farbu plochy pod ním, karta by akoby zmizla. */
     li a:hover {
-      background: var(--papier-2);
+      box-shadow: inset 0 0 0 2px var(--pero);
     }
   }
   @media (min-width: 900px) {

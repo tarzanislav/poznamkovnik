@@ -4,7 +4,7 @@
 
 import { pripojTexty, vzhlad } from '../../lib/vzhlad.svelte'
 import type { Jazyk } from '../../texty/jazyky'
-import { sNezlomitelnymi } from '../../texty/medzery'
+import { nezlom, sNezlomitelnymi } from '../../texty/medzery'
 import type { TextyUcitela } from '../../texty/ucitel/sk'
 
 const NACITANIE: Readonly<Record<'sk' | 'cs', () => Promise<TextyUcitela>>> = {
@@ -27,3 +27,5 @@ export const pripravTexty = (): Promise<void> =>
 export const utxt = (): TextyUcitela => nacitane.get(vzhlad.teraz.jazyk) ?? nacitane.values().next().value!
 /** V ktorom z dvoch jazykov ukázať názov z údajov. */
 export const jazykUdajov = (): 'sk' | 'cs' => (vzhlad.teraz.jazyk === 'cs' ? 'cs' : 'sk')
+/** Text z údajov na obrazovku: predložka ani číslo neostanú na konci riadka. */
+export const zUdajov = (text: string): string => nezlom(text, jazykUdajov())

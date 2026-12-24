@@ -4,7 +4,6 @@
   "skolsky_rok": "2026/2027",
   "overene": "2026-10-23",
   "terminy": [
-    {"id": "ms-zmeny", "od": "2026-11-20", "do": "2027-01-31", "zdroj": "https://www2.nucem.sk/sk/merania/narodne-merania/maturita/roky/2026-2027", "sk": {"nazov": "Maturita: zmeny v zozname prihlásených maturantov", "popis": "Len odôvodnené zmeny, nahlasuje ich škola."}, "cs": {"nazov": "Maturita: změny v seznamu přihlášených maturantů", "popis": "Jen odůvodněné změny, hlásí je škola."}},
     {"id": "ps-pocty", "do": "2027-02-07", "zdroj": "https://static.slov-lex.sk/pdf/SK/ZZ/2008/245/ZZ_2008_245_20260901.pdf", "sk": {"nazov": "Stredné školy zverejnia počty miest a termíny skúšok"}, "cs": {"nazov": "Střední školy zveřejní počty míst a termíny zkoušek"}},
     {"id": "ps-prihlasky", "od": "2027-02-08", "do": "2027-02-20", "dolezite": true, "zdroj": "https://eprihlasky.iedu.sk/", "sk": {"nazov": "Prihlášky na stredné školy, 1. kolo", "popis": "Podáva ich zákonný zástupca. Prijímanie na osemročné gymnáziá je len v 1. kole."}, "cs": {"nazov": "Přihlášky na střední školy, 1. kolo", "popis": "Podává je zákonný zástupce. Přijímání na osmiletá gymnázia je jen v 1. kole."}},
     {"id": "ms-skuska-jazyk", "od": "2027-02-09", "do": "2027-02-09", "zdroj": "https://www2.nucem.sk/dl/6553/Z%C3%A1kladn%C3%A9%20inform%C3%A1cie%20MS%202027_final.pdf", "sk": {"nazov": "eMaturita: generálna skúška zo slovenského a maďarského jazyka"}, "cs": {"nazov": "eMaturita: generální zkouška ze slovenského a maďarského jazyka"}},

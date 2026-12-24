@@ -118,4 +118,4 @@ export function najdiOdkazy(hladane: string, oblast: OblastOdkazu | undefined, k
     .sort((a, b) => vaha(a) - vaha(b))
 }
 /** „minedu.sk“ */
-export const kdeVedie = (url: string): string => new URL(url).host.replace(/^www\d*\./, '')
+export const kdeVedie = (url: string): string => new URL(url).host.replace(/^(?:www\d*|static)\./, '')
