@@ -1307,8 +1307,9 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   // Skopírovaný recept má nové Id a jedálniček sa naň odvoláva.
   await zdroj.recepty.kopirujJedalnicekDo(ciel.recepty, recepty)
   // Aj poznámka, ktorá vznikla z nápadu.
-  if (ciel.mojeNapady !== undefined)
-    await zdroj.mojeNapady?.kopirujDo(ciel.mojeNapady, undefined, (m) => {
+  const napady = zdroj.mojeNapady
+  if (napady !== undefined && ciel.mojeNapady !== undefined && spravca.riadok(id, napady.kam.dok) !== undefined)
+    await napady.kopirujDo(ciel.mojeNapady, undefined, (m) => {
       const nova = poznamky.get(String(m.get('poznamka_id')))
       if (nova !== undefined) m.set('poznamka_id', nova)
     })
