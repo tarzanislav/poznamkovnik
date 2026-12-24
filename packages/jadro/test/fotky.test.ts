@@ -324,3 +324,39 @@ test('R88 staršia verzia v rodine: fotku, ktorú odstránila alebo presunula be
   expect(b.udalosti.map((u) => u.druh)).not.toContain('podozrivy_server')
   expect(s.priestory.get(r)!.rady[1].length).toBeGreaterThan(0)
 })
+
+test('R88 (časť) zápis prerušený uprostred: fotka bez poznámky ide do koša a poznámka, ktorú si niekto vzal skôr, než fotka prišla, ju dostane', async () => {
+  const { s, a, b, r } = await rodina({ b: 'dospely' })
+  // A skončilo hneď po tom, čo fotka odišla, a poznámku s ňou nezapísalo. Že už nepríde, vie len ono; B čaká aj po reštarte.
+  await zosynchronizovane(a, b)
+  a.vypniSiet()
+  const { spravca } = b.jadro
+  const osirela = 'f0'.repeat(16)
+  await pockaj(spravca.pouzi({ priestor: r, dok: osirela, okruh: 0, druh: 'fotka' }, (d) => spravca.zmen(d, 'fotka', (doc) => {
+    const h = doc.getMap('hlavicka')
+    for (const [k, v] of Object.entries({ poznamka: 'f1'.repeat(16), priloha: 'f2'.repeat(16), mime: 'image/webp', bajty: 3, vytvorene: Date.now(), vytvoril: a.jadro.toto.ucet.idClena, zariadenie: a.jadro.toto.kluce.id })) h.set(k, v)
+    doc.getMap('obrazok').set('data', new Uint8Array([1, 2, 3]))
+  })))
+  await b.restart()
+  await zosynchronizovane(b)
+  await posun(5000)
+  expect(zive(b, r)).toHaveLength(1)
+  a.zapniSiet()
+  await kym(() => zive(a, r).length === 0 && zive(b, r).length === 0, 'fotka bez poznámky v koši')
+  // Na fotku nie je miesto, tak ju má len A. B si poznámku medzitým presunie k sebe.
+  s.kvota = 40_000
+  await a.restart()
+  await zosynchronizovane(a, b)
+  const f = await sFotkou(a, rodinny(a), obrazok(20_000))
+  expect(f.zdielana).toBe(false)
+  await zosynchronizovane(a, b)
+  const uB = await pockaj(rodinny(b).poznamky.presun(f.n.id, { priestor: sukromny(b).kontext.id }))
+  await zosynchronizovane(a, b)
+  expect(await vidi(b, f.id, uB)).toBeUndefined()
+  s.kvota = 5_000_000
+  await a.restart()
+  await b.restart()
+  await kym(() => b.jadro.prilohy.info(f.id, uB).hodnota()?.zdielana === true, 'fotka pri presunutej poznámke', 60_000)
+  expect(await vidi(b, f.id, uB)).toEqual(f.mala)
+  await zosynchronizovane(a, b)
+})

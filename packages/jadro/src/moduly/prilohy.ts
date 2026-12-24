@@ -22,6 +22,7 @@ import { type KontextPriestoru, najdiDokument, overPisanie } from './kontext'
 const NAJVACSIA = 1_000_000
 const NAJVACSI_NAHLAD = 100_000
 const AAD = textNaBajty('pn1-priloha-obsah')
+const DEN = 86_400_000
 /** Kým server kvótu nepovedal. */
 const ZAKLADNA_KVOTA = 5_000_000
 
@@ -270,16 +271,25 @@ export class PrilohyJadra implements Prilohy {
     const konam = (zariadenie: unknown): boolean => vsetko || zariadenie === this.o.mojeZariadenie
     for (const [kluc, r] of [...this.#fotky]) {
       const [kde, poznamka, id] = kluc.split('|') as [IdHex, IdHex, IdPrilohy]
-      if (kde !== priestor || !k.smiemPisat(r.okruh) || !konam(objekt(r.hlavicka)['zariadenie'])) continue
+      const { zariadenie, vytvorene } = objekt(r.hlavicka)
+      if (kde !== priestor || !k.smiemPisat(r.okruh) || !konam(zariadenie)) continue
       const vlastnik = this.spravca.riadok(priestor, poznamka)
-      if (vlastnik === undefined) continue
-      if (vlastnik.zmazaneTrvalo || objekt(objekt(objekt(vlastnik.hlavicka)['prilohy_info'])[id])['zmazane'] !== undefined) await this.#zahodFotku(r).catch(() => {})
+      if (vlastnik !== undefined && !vlastnik.zmazaneTrvalo && vlastnik.hlavicka === undefined) continue
+      const zaznam = objekt(objekt(vlastnik?.hlavicka)['prilohy_info'])[id]
+      // Poznámka o fotke nevie: zariadenie skončilo skôr, než ju do nej zapísalo. Hneď to vie len ono, inde môže byť
+      // zápis ešte na ceste. Keby predsa prišiel, fotka sa z koša doplní nižšie.
+      const osirela = zaznam === undefined && (zariadenie === this.o.mojeZariadenie || k.teraz() - cislo(vytvorene) > DEN)
+      if (vlastnik?.zmazaneTrvalo || objekt(zaznam)['zmazane'] !== undefined || osirela) await this.#zahodFotku(r).catch(() => {})
     }
     for (const r of [...(this.spravca.riadky.get(priestor)?.values() ?? [])]) {
-      if (r.druh !== 'poznamka' || r.zmazaneTrvalo || zmazaneOd(r.hlavicka) !== undefined || !k.smiemPisat(r.okruh)) continue
+      if (r.druh !== 'poznamka' || r.zmazaneTrvalo || !k.smiemPisat(r.okruh)) continue
+      const vKosi = zmazaneOd(r.hlavicka) !== undefined
       for (const [id, z] of Object.entries(objekt(objekt(r.hlavicka)['prilohy_info']))) {
         if (objekt(z)['zmazane'] !== undefined || !konam(objekt(z)['zariadenie']) || this.#fotky.has(klucFotky(r, id))) continue
-        const o = await this.#najdiObrazok(id, objekt(z)['pre_vsetkych'] === true).catch(() => undefined)
+        const preVsetkych = objekt(z)['pre_vsetkych'] === true
+        // Aj poznámke v koši: niekto si ju mohol presunúť k sebe skôr, než fotka prišla, a inde by ju nenašiel.
+        if (vKosi && !preVsetkych) continue
+        const o = await this.#najdiObrazok(id, preVsetkych).catch(() => undefined)
         if (o !== undefined && this.miesto(priestor).volne >= o.data.length) await this.#vytvorFotku(k, r, id, o.data, o.mime).catch(() => {})
       }
     }
