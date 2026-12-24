@@ -22,6 +22,7 @@ export const cs: TextyPrehladu = {
     pripnute: 'Připnuté poznámky',
     rozpocet: 'Rozpočet',
     napady: 'Nápady',
+    skola: 'Prázdniny',
   },
   rozpocet: { ostava: 'Tento měsíc zbývá', minute: 'Tento měsíc utraceno' },
   prazdnaAgenda: 'Na nejbližších 7 dní nic nemáš.',

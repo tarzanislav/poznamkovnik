@@ -50,6 +50,7 @@ export const de: Texty = {
     dni: 'Wichtige Tage',
     rozpocet: 'Budget',
     napady: 'Ideen',
+    ucitel: 'Für Lehrer',
     nastavenia: 'Einstellungen',
     viac: 'Mehr',
     caka: 'etwas wartet',

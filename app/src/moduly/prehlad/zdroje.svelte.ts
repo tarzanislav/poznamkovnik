@@ -12,6 +12,9 @@ import { sledujNapady, sledujPrezretie, sledujSpomienku } from '../napady/zdroje
 import { sledujCas, sledujClenov, sledujUlohy } from '../pripomienky/zdroje.svelte'
 import { sledujDen } from '../recepty/zdroje.svelte'
 import { sledujRozpocet, sledujZapisy } from '../rozpocet/zdroje.svelte'
+import { platiRok, prazdninyTeraz } from '../ucitel/skola'
+import { pripravTexty as pripravTextyUcitela } from '../ucitel/texty.svelte'
+import { sledujOblast } from '../ucitel/zdroje.svelte'
 import { KLUC_OBCE, KLUC_PREDPOVEDE, type Obec, type Predpoved } from './pocasie'
 import { DNI_AGENDY, DNI_PANELU, dniAgendy, KLUC_KRAJINY, krajinaPodla, rozdelUlohy } from './logika'
 
@@ -204,6 +207,30 @@ export function sledujNapadyDna(spolocne: Spolocne) {
     get svoje() {
       return napady.vsetky.length > 0
     },
+  }
+}
+
+/** Školské prázdniny; texty sa načítajú, len keď panel naozaj je. Keď sa to nepodarí, Prehľad naň nečaká. */
+export function sledujSkolu(spolocne: Spolocne) {
+  const zdroj = sledujOblast()
+  let texty = $state<'nacitava' | 'su' | 'nie_su'>('nacitava')
+  void pripravTextyUcitela().then(() => (texty = 'su'), () => (texty = 'nie_su'))
+  const teraz = $derived(prazdninyTeraz(spolocne.dnes, zdroj.krajina, zdroj.oblast?.oblast))
+  return {
+    get teraz() {
+      return teraz
+    },
+    get vybrana() {
+      return zdroj.oblast !== undefined
+    },
+    get nacitane() {
+      return zdroj.nacitane && texty !== 'nacitava'
+    },
+    /** Po skončení školského roka sa staré údaje neukazujú. */
+    get prazdny() {
+      return texty !== 'su' || !platiRok(spolocne.dnes)
+    },
+    svoje: false,
   }
 }
 

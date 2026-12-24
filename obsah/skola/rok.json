@@ -1,0 +1,37 @@
+{
+  "_povod": "Vlastná zbierka autora podľa oznamov ministerstiev školstva (minedu.sk, msmt.gov.cz). Licencia CC BY-SA 4.0 (obsah/LICENSE). Čo skontrolovať každý rok: docs/rozhodnutia/0016-ucitelsky-kut.md.",
+  "skolsky_rok": "2026/2027",
+  "od": "2026-09-01",
+  "do": "2027-08-31",
+  "overene": "2026-10-31",
+  "zdroj": { "SK": "https://www.minedu.sk/38037-sk/organizacia-skolskeho-roka/", "CZ": "https://msmt.gov.cz/" },
+  "SK": [
+    {"druh": "zaciatok", "od": "2026-09-01", "do": "2026-09-01"},
+    {"druh": "jesenne", "od": "2026-10-29", "do": "2026-10-30"},
+    {"druh": "vianocne", "od": "2026-12-23", "do": "2027-01-07"},
+    {"druh": "polrok", "od": "2027-01-29", "do": "2027-01-29"},
+    {"druh": "polrocne", "od": "2027-02-01", "do": "2027-02-01"},
+    {"druh": "jarne", "od": "2027-02-15", "do": "2027-02-19", "oblasti": ["BB", "ZA", "TN"]},
+    {"druh": "jarne", "od": "2027-02-22", "do": "2027-02-26", "oblasti": ["KE", "PO"]},
+    {"druh": "jarne", "od": "2027-03-01", "do": "2027-03-05", "oblasti": ["BA", "NR", "TT"]},
+    {"druh": "velkonocne", "od": "2027-03-25", "do": "2027-03-30"},
+    {"druh": "koniec", "od": "2027-06-30", "do": "2027-06-30"},
+    {"druh": "letne", "od": "2027-07-01", "do": "2027-08-31"}
+  ],
+  "CZ": [
+    {"druh": "zaciatok", "od": "2026-09-01", "do": "2026-09-01"},
+    {"druh": "jesenne", "od": "2026-10-29", "do": "2026-10-30"},
+    {"druh": "vianocne", "od": "2026-12-23", "do": "2027-01-03"},
+    {"druh": "polrok", "od": "2027-01-28", "do": "2027-01-28"},
+    {"druh": "polrocne", "od": "2027-01-29", "do": "2027-01-29"},
+    {"druh": "jarne", "od": "2027-02-01", "do": "2027-02-07", "oblasti": ["Česká Lípa", "Jablonec nad Nisou", "Liberec", "Semily", "Havlíčkův Brod", "Jihlava", "Pelhřimov", "Třebíč", "Žďár nad Sázavou", "Kladno", "Kolín", "Kutná Hora", "Písek", "Náchod", "Bruntál"]},
+    {"druh": "jarne", "od": "2027-02-08", "do": "2027-02-14", "oblasti": ["Mladá Boleslav", "Příbram", "Tábor", "Prachatice", "Strakonice", "Ústí nad Labem", "Chomutov", "Most", "Jičín", "Rychnov nad Kněžnou", "Olomouc", "Šumperk", "Opava", "Jeseník"]},
+    {"druh": "jarne", "od": "2027-02-15", "do": "2027-02-21", "oblasti": ["Benešov", "Beroun", "Rokycany", "České Budějovice", "Český Krumlov", "Klatovy", "Trutnov", "Pardubice", "Chrudim", "Svitavy", "Ústí nad Orlicí", "Ostrava-město", "Prostějov"]},
+    {"druh": "jarne", "od": "2027-02-22", "do": "2027-02-28", "oblasti": ["Praha 1–5", "Blansko", "Brno-město", "Brno-venkov", "Břeclav", "Hodonín", "Vyškov", "Znojmo", "Domažlice", "Tachov", "Louny", "Karviná"]},
+    {"druh": "jarne", "od": "2027-03-01", "do": "2027-03-07", "oblasti": ["Praha 6–10", "Cheb", "Karlovy Vary", "Sokolov", "Nymburk", "Jindřichův Hradec", "Litoměřice", "Děčín", "Přerov", "Frýdek-Místek"]},
+    {"druh": "jarne", "od": "2027-03-08", "do": "2027-03-14", "oblasti": ["Kroměříž", "Uherské Hradiště", "Vsetín", "Zlín", "Praha-východ", "Praha-západ", "Mělník", "Rakovník", "Plzeň-město", "Plzeň-sever", "Plzeň-jih", "Hradec Králové", "Teplice", "Nový Jičín"]},
+    {"druh": "velkonocne", "od": "2027-03-25", "do": "2027-03-25"},
+    {"druh": "koniec", "od": "2027-06-30", "do": "2027-06-30"},
+    {"druh": "letne", "od": "2027-07-01", "do": "2027-08-31"}
+  ]
+}

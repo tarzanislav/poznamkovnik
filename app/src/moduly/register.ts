@@ -7,6 +7,7 @@
 
 import type { Component } from 'svelte'
 import type { MenoIkony } from '../prvky/ikony'
+import type { Jazyk } from '../texty/jazyky'
 import type { Texty } from '../texty/sk'
 
 type Obrazovka = Component<{ casti: readonly string[] }>
@@ -34,6 +35,10 @@ export interface Modul {
   readonly pokoj?: (casti: readonly string[]) => boolean
   /** Človek si ho smie vypnúť v Nastaveniach; zmizne z lišty, údaje ostanú. */
   readonly daSaVypnut?: true
+  /** Kým si ho človek nezapne, nikde nie je. Zapína sa vlastným vypínačom v Nastaveniach, nie medzi ostatnými časťami. */
+  readonly predvoleneVypnuty?: true
+  /** Ponúka sa len v týchto jazykoch; inde preň nemáme údaje. */
+  readonly jazyky?: readonly Jazyk[]
   /** Dieťa v rodine ho nemá. */
   readonly nieDetom?: true
   /** Pracuje s údajmi, ktoré nemá vidieť každý, preto na spoločnom zariadení rodiny nie je. */
@@ -60,6 +65,7 @@ export const MODULY: readonly Modul[] = [
   { id: 'dni', nazov: (t) => t.moduly.dni, ikona: 'darcek', nacitaj: () => import('./dni/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true },
   { id: 'rozpocet', nazov: (t) => t.moduly.rozpocet, ikona: 'rozpocet', nacitaj: () => import('./rozpocet/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true, nieDetom: true },
   { id: 'napady', nazov: (t) => t.moduly.napady, ikona: 'ziarovka', nacitaj: () => import('./napady/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true },
+  { id: 'ucitel', nazov: (t) => t.moduly.ucitel, ikona: 'skola', nacitaj: () => import('./ucitel/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: (casti) => casti[0] !== 'odkazy', daSaVypnut: true, predvoleneVypnuty: true, jazyky: ['sk', 'cs'], lenSukromne: true, nieDetom: true },
   { id: 'nastavenia', nazov: (t) => t.moduly.nastavenia, ikona: 'nastavenia', nacitaj: () => import('./nastavenia/Obrazovky.svelte').then((m) => m.default), zapis: () => false, pokoj: (casti) => casti[0] !== 'napis' },
 ]
 

@@ -1562,7 +1562,9 @@ export interface NastaveniaUctu {
   readonly kroky_narodenin: readonly number[];
   /** To isté pre meniny; predvolene len v ten deň. */
   readonly kroky_menin: readonly number[];
-  /** Id modulu → zapnutý. Chýbajúci modul je zapnutý. */
+  /** Kraj alebo okres školy, podľa ktorého sú jarné prázdniny (0016): `SK/BA`, `CZ/Kladno`; `undefined` = ešte nezvolený. */
+  readonly oblast_skoly?: string;
+  /** Id modulu → zapnutý. Chýbajúci modul je zapnutý, okrem toho, ktorý je v registri aplikácie predvolene vypnutý. */
   readonly moduly: Readonly<Record<string, boolean>>;
   /** Id modulu → úvod videný. */
   readonly uvody: Readonly<Record<string, boolean>>;
@@ -1570,7 +1572,7 @@ export interface NastaveniaUctu {
 
 export interface Nastavenia {
   readonly ucet: Sledovane<NastaveniaUctu>;
-  /** `predvoleny_zoznam: null` vráti predvolený. */
+  /** `null` vráti predvolenú hodnotu, pri nepovinnom poli žiadnu. */
   upravUcet(zmena: { readonly [K in Exclude<keyof NastaveniaUctu, 'moduly' | 'uvody'>]?: NastaveniaUctu[K] | null }): Promise<void>;
   nastavModul(modul: string, zapnuty: boolean): Promise<void>;
   oznacUvod(modul: string): Promise<void>;

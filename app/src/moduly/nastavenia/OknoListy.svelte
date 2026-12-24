@@ -40,7 +40,7 @@
     {/each}
   </ol>
   <h3>{t.zapnute}</h3>
-  {#each MODULY.filter((m) => m.daSaVypnut && lista.poradie.includes(m.id)) as m (m.id)}
+  {#each MODULY.filter((m) => m.daSaVypnut && !m.predvoleneVypnuty && lista.poradie.includes(m.id)) as m (m.id)}
     <Prepinac nazov={m.nazov(txt())} zapnute={lista.zapnuty(m.id)} zmena={(ano) => void skus(() => jadro().nastavenia.nastavModul(m.id, ano))} />
   {/each}
   <p class="male tlmene">{t.vypnuteText}</p>

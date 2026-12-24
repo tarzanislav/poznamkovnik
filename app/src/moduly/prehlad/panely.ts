@@ -13,9 +13,10 @@ import Napady from './Napady.svelte'
 import Pocasie from './Pocasie.svelte'
 import Pripnute from './Pripnute.svelte'
 import Rozpocet from './Rozpocet.svelte'
+import Skola from './Skola.svelte'
 import Ulohy from './Ulohy.svelte'
 import Varime from './Varime.svelte'
-import { sledujNakupy, sledujNapadyDna, sledujPeniaze, sledujPocasie, sledujPripnute, sledujVarime, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
+import { sledujNakupy, sledujNapadyDna, sledujPeniaze, sledujPocasie, sledujPripnute, sledujSkolu, sledujVarime, type Spolocne, type ZdrojPanelu } from './zdroje.svelte'
 
 export interface Panel<T extends ZdrojPanelu = ZdrojPanelu> {
   /** Ukladá sa v nastaveniach zariadenia, po vydaní sa nemení. */
@@ -92,6 +93,8 @@ export const PANELY: readonly Panel[] = [
   // Nápady na prezretie raz za týždeň a jeden starší za deň; inak sa panel neukáže.
   panel({ id: 'napady', nazov: (t) => t.panely.napady, modul: 'napady', sleduj: sledujNapadyDna, Obsah: Napady }),
   panel({ id: 'rozpocet', nazov: (t) => t.panely.rozpocet, modul: 'rozpocet', predvoleneVypnuty: true, sleduj: sledujPeniaze, Obsah: Rozpocet }),
+  // Najbližšie školské prázdniny; modul je vypnutý, kým si ho učiteľ nezapne.
+  panel({ id: 'skola', nazov: (t) => t.panely.skola, modul: 'ucitel', sleduj: sledujSkolu, Obsah: Skola }),
 ]
 
 function ulohy(s: Spolocne, veci: () => Spolocne['rozdelene']['moje']) {

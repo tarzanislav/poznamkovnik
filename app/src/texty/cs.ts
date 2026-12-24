@@ -48,6 +48,7 @@ export const cs: Texty = {
     dni: 'Důležité dny',
     rozpocet: 'Rozpočet',
     napady: 'Nápady',
+    ucitel: 'Pro učitele',
     nastavenia: 'Nastavení',
     viac: 'Více',
     caka: 'něco čeká',

@@ -22,6 +22,7 @@ export const de: TextyPrehladu = {
     pripnute: 'Angeheftete Notizen',
     rozpocet: 'Budget',
     napady: 'Ideen',
+    skola: 'Schulferien',
   },
   rozpocet: { ostava: 'Diesen Monat übrig', minute: 'Diesen Monat ausgegeben' },
   prazdnaAgenda: 'In den nächsten 7 Tagen hast du nichts.',

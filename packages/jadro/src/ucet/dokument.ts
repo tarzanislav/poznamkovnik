@@ -27,6 +27,11 @@ export const PREDVOLENE_NASTAVENIA: NastaveniaUctu = {
   uvody: {},
 }
 
+/** Bez predvolenej hodnoty; kým si ju človek nezvolí, v dokumente nie je. */
+const NEPOVINNE = ['predvoleny_zoznam', 'oblast_skoly'] as const
+/** Číta aj zapisuje sa len toto; čo pridala novšia verzia, v dokumente ostane nedotknuté. */
+const POLIA_NASTAVENI: readonly string[] = [...Object.keys(PREDVOLENE_NASTAVENIA), ...NEPOVINNE]
+
 export interface ZaznamZariadenia {
   readonly id: IdHex
   readonly nazov: string
@@ -132,7 +137,7 @@ export class UdajeUctu {
     const c = this.u.citaj()
     const n = objekt(c['nastavenia'])
     const v: Record<string, unknown> = { ...PREDVOLENE_NASTAVENIA }
-    for (const k of [...Object.keys(PREDVOLENE_NASTAVENIA), 'predvoleny_zoznam']) {
+    for (const k of POLIA_NASTAVENI) {
       const predvolene = v[k]
       // Hodnota iného druhu, než čakáme (novšia verzia), sa nepoužije, ale v dátach ostane.
       if (n[k] !== undefined && (predvolene === undefined || typeof n[k] === typeof predvolene)) v[k] = n[k]
@@ -146,7 +151,7 @@ export class UdajeUctu {
     overVelkost(zmena)
     return this.u.zmen('nastavenia', (doc) => {
       const n = doc.getMap('nastavenia')
-      for (const k of [...Object.keys(PREDVOLENE_NASTAVENIA), 'predvoleny_zoznam']) {
+      for (const k of POLIA_NASTAVENI) {
         if (k !== 'moduly' && k !== 'uvody' && zmena[k] !== undefined) nastavPole(n, k, zmena[k])
       }
     })

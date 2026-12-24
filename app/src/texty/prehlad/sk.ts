@@ -25,6 +25,7 @@ export const sk = {
     pripnute: 'Pripnuté poznámky',
     rozpocet: 'Rozpočet',
     napady: 'Nápady',
+    skola: 'Prázdniny',
   },
   rozpocet: { ostava: 'Tento mesiac ostáva', minute: 'Tento mesiac minuté' },
   prazdnaAgenda: 'Na najbližších 7 dní nič nemáš.',

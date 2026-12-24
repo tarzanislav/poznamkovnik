@@ -52,6 +52,7 @@ export const ru: Texty = {
     dni: 'Важные дни',
     rozpocet: 'Бюджет',
     napady: 'Идеи',
+    ucitel: 'Для учителей',
     nastavenia: 'Настройки',
     viac: 'Ещё',
     caka: 'что-то ждёт',
