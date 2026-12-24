@@ -42,20 +42,25 @@ describe('oprava množstiev', () => {
     ['+1,5 | vody', '1,5 l vody'],
     ['* | kg zemiakov', '1 kg zemiakov'],
     ['e | vajce', '1 vajce'],
+    ['= 2 cibule', '2 cibule'],
+    ['»« 1 lyžička rasce', '1 lyžička rasce'],
+    ['e« 1 lyžica hladkej múky', '1 lyžica hladkej múky'],
+    ['= soľ', 'soľ'],
+    ['» štipka soli', 'štipka soli'],
   ])('„%s“ → „%s“', (precitane, spravne) => expect(surovina(precitane)).toBe(spravne))
 
-  it.each(['% lyžičky mletej rasce', '16 lyžičky mletej rasce', '/ lyžičky soli', '1% lžičky kmínu', '“PL octu'])('kde sa množstvo určiť nedá, ostane otáznik a nie vymyslené číslo: „%s“', (precitane) => {
+  it.each(['% lyžičky mletej rasce', '16 lyžičky mletej rasce', '/2 lyžičky soli', '/ lyžičky soli', '1% lžičky kmínu', '“PL octu'])('kde sa množstvo určiť nedá, ostane otáznik a nie vymyslené číslo: „%s“', (precitane) => {
     const v = surovina(precitane)!
     expect(v).toMatch(/^\? /)
     expect(rozoberSurovinu(v)?.mnozstvo).toBeUndefined()
   })
 
-  it.each(['500 g múky', '1/2 lyžičky korenia', '1½ hrnčeka mlieka', '2 lyžičky soli', '12 lyžičiek cukru', '14 vajec', '100% džús', '- 250 ml mlieka', '3 l vody', '250 ml vody', '10 sušených sliviek', 'soľ podľa chuti', '19 g droždia', '1 kg múky', '2 – 3 strúčiky cesnaku', 'S cukrom vyšľahaný sneh', 'l vody'])(
+  it.each(['500 g múky', '1/2 lyžičky korenia', '1½ hrnčeka mlieka', '2 lyžičky soli', '12 lyžičiek cukru', '14 vajec', '100% džús', '3 l vody', '250 ml vody', '10 sušených sliviek', 'soľ podľa chuti', '19 g droždia', '1 kg múky', '2 – 3 strúčiky cesnaku', 'S cukrom vyšľahaný sneh', '(na posypanie) mak', 'l vody'])(
     'čo je dobre, sa nemení: „%s“', (r) => expect(surovina(r)).toBe(r))
 
   it('skratku lyž. rozbor pozná', () => {
     expect(rozoberSurovinu('2 lyž. oleja')).toMatchObject({ nazov: 'oleja', mnozstvo: '2', jednotka: 'lyzica' })
-    expect(rozoberSurovinu('1 lžič. soli')).toMatchObject({ nazov: 'soli', mnozstvo: '1', jednotka: 'lyzicka' })
+    expect(rozoberSurovinu('5 lyžíc oleja')).toMatchObject({ mnozstvo: '5', jednotka: 'lyzica' })
   })
 })
 

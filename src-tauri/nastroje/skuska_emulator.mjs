@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { skuskaHlasu } from './skuska_hlasu.mjs'
+import { RECEPT_NAHLAS, skuskaFotky, skuskaHlasu } from './skuska_receptov.mjs'
 import { skuskaPripomienok, TAJNE_NAZVY } from './skuska_pripomienok.mjs'
 import { cisloVerzie as cisloZVerzie } from '../../scripts/vydanie-android.mjs'
 
@@ -269,8 +269,9 @@ over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).kod ===
 over('ok' in (await s.volaj('plugin:obal|uschova_zmaz', { nazov: 'skuska' })), 'úschova zmazala')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === undefined, 'po zmazaní je prázdno')
 
-// ── čítanie receptu nahlas ──
+// ── čítanie receptu nahlas a recept z fotky ──
 await skuskaHlasu({ shell, over, skusaj, pockaj, snimka, klikni, okno, naseOkno }, s)
+await skuskaFotky({ over, skusaj, snimka, klikni }, s)
 s.zavri()
 
 // ── pripomienky pri zavretej aplikácii ──
@@ -547,6 +548,7 @@ if (vydanaApk) {
 const zaznam = pripomienky.zaznam + adb('logcat', '-d')
 writeFileSync(join(snimky, 'logcat.txt'), zaznam.split('\n').filter((r) => /poznamkovnik|Tauri|chromium|AndroidRuntime/i.test(r)).join('\n'))
 over(!TAJNE_NAZVY.some((n) => zaznam.includes(n)), 'názov pripomienky nie je v záznamoch telefónu')
+over(!zaznam.split('\n').some((r) => /poznamkovnik|Tauri|chromium/i.test(r) && RECEPT_NAHLAS.test(r)), 'text prečítaného receptu aplikácia do záznamov nepíše')
 over(!zaznam.includes(TAJNE.slice(0, 20)) && !zaznam.includes('Tajne-udaje'), 'tajomstvo nie je v záznamoch telefónu')
 // Emulátor občas zhodí vlastnú súčasť systému. Tú len vypíšeme, chybou je pád Poznámkovníka.
 const pady = zaznam.split(/(?=^.*FATAL EXCEPTION)/m).slice(1).map((p) => p.split('\n').slice(0, 14).join('\n'))

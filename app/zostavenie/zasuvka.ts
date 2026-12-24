@@ -61,7 +61,7 @@ const BALIKY = [
   '@noble/ciphers', '@noble/curves', '@noble/hashes', '@tauri-apps/api', 'esm-env', 'clsx', 'tesseract.js-core',
 ]
 
-/** Slovníky na čítanie receptu z fotky. Znenie licencie neprikladajú, preto majú v zozname vlastný odsek. */
+/** Slovníky na čítanie receptu z fotky. Znenie licencie neprikladajú, preto sú uvedené hneď na začiatku zoznamu. */
 const SLOVNIKY = ['@tesseract.js-data/slk', '@tesseract.js-data/ces']
 
 /** Balíky pod licenciou MIT, ktoré znenie neprikladajú: ich riadok s autorom podľa zdrojového repozitára. */
@@ -92,9 +92,8 @@ export function chybajuceLicencie(moduly: Iterable<string>): string[] {
 
 export function licencie(): string {
   const casti = [
-    'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, zbierka receptov, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/',
+    'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, zbierka receptov, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/\nSlovníky na čítanie receptu z fotky (projekt Tesseract, https://github.com/tesseract-ocr/tessdata): Apache License 2.0, znenie je pri tesseract.js-core',
     readFileSync(join(korenRepozitara, 'obsah/meniny/LICENSE'), 'utf8').trim(),
-    `Slovníky na čítanie receptu z fotky, slovenský a český (${SLOVNIKY.join(', ')})\nProjekt Tesseract, https://github.com/tesseract-ocr/tessdata\nApache License 2.0, celé znenie je nižšie pri tesseract.js-core`,
     `Kometa (niektoré ovládacie prvky a spôsob skladania farieb)\n\n${LICENCIA_KOMETA}`,
   ]
   for (const meno of BALIKY) {

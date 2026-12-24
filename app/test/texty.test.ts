@@ -121,7 +121,7 @@ describe('preklady', () => {
     for (const [k, h] of L.en) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-Z]/u)
     for (const [k, h] of L.de) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-ZäöüßÄÖÜ]/u)
     // V ruštine smie byť latinkou len meno zariadenia, systému alebo služby, kláves, súbor a značka jazyka.
-    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Open-Meteo(\.com)?|Windows( и H\b)?/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
+    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Open-Meteo(\.com)?|Google|Windows( и H\b)?|Win \+ Shift \+ T/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
   })
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */

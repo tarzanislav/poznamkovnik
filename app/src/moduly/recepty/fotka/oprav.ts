@@ -56,8 +56,10 @@ function opravZnaky(r: string): string {
 /** Začiatok riadku, kde v recepte býva množstvo. */
 function opravMnozstvo(riadok: string): string {
   let r = riadok
-    // Odrážka prečítaná ako písmeno.
-    .replace(/^(?:e\s+|[«»©®¢*+·•]\s*)(?=[\d½¼¾]|[lI|]\s)/u, '')
+    // Odrážka sa prečíta ako hocijaký znak alebo malé e, o, c: „= 2 cibule“, „e« 1 lyžica“, „+1,5 l“. Lomka a percento sú
+    // zvyšok zlomku, tie nie.
+    .replace(/^(?:[eoc]\s+|[eoc]?[^\p{L}\p{N}\s(|/\\%‰]+\s*)(?=[\d½¼¾]|[lI|]\s)/u, '')
+    .replace(/^[^\p{L}\p{N}\s(|/\\%‰]+\s+(?=\p{L})/u, (c) => (/^(?!štip|špet|hrs[tť])/iu.test(riadok.slice(c.length)) && jeMiera(riadok.slice(c.length)) ? c : ''))
     // „150.9 cukru“, „150 9 cukru“, „1509 cukru“: deviatka je g.
     .replace(/^(\d{2,3})[. ]?9\s+(?=\p{Ll})/u, (cele, cislo: string) => (cele.trim().length > 3 && !jeMiera(riadok.slice(cele.length)) ? `${cislo} g ` : cele))
   // „l vejce“, „| cibuľa“; veta sa tak nezačína.
@@ -72,7 +74,7 @@ function opravMnozstvo(riadok: string): string {
   r = r.replace(new RegExp(String.raw`^(12|14|34|13|23)\s+${CAST_MIERY}`, 'iu'), (_, c: string) => `${ZLOMKY[c]} `)
   if (new RegExp(String.raw`^\d+\s+${CAST_MIERY}`, 'iu').test(r) && Number.parseInt(r) > 4) r = r.replace(/^\d+/, '?')
   r = predMierou(r, /^[YV¥]([24])\s+/u, (c) => `${ZLOMKY[c]} `)
-  return predMierou(r, /^(?:\d?\s?[%‰/\\]+|\d?%\d|[^\p{L}\p{N}\s(-]+)\s*/u, () => '? ')
+  return predMierou(r, /^(?:[%‰/\\]+\d|\d?\s?[%‰/\\]+|[^\p{L}\p{N}\s(-]+)\s*/u, () => '? ')
 }
 
 /** Surovina zalomená na strane: otvorená zátvorka alebo spojka a predložka na konci riadku. */
