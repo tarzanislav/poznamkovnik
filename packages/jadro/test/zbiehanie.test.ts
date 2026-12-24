@@ -656,37 +656,39 @@ describe('náhodné zbiehanie', () => {
   const od = Number(premenne['SEMIENKO'] ?? 1)
   // Bežné spustenie berie prvé dve semienka, celok `SEMIENOK=50`. `PLAN` vyberie jediný spôsob behu.
   const pocet = Number(premenne['SEMIENOK'] ?? 2)
+  // Celok beží hodiny popri inej práci; limit by ho utol bez toho, aby niečo našiel. Zaseknutú sieť zachytí `zosynchronizovane`.
+  const limit = pocet > 2 ? 0 : 900_000
   const plan = premenne['PLAN']
   const len = premenne['SERIA']
   for (let i = od; i < od + pocet; i++) {
     for (const kolko of [2, 4] as const) {
       const popis = `${kolko} zariadenia, semienko ${i}`
       if (len === undefined || len === 'napady') {
-        if (plan === undefined || plan === 'riadeny') test(`R67 náhodné zmeny nápadov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajNapady)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R67 náhodné zmeny nápadov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajNapady)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R67 náhodné zmeny nápadov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajNapady)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R67 náhodné zmeny nápadov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajNapady)), limit)
       }
       if (len === undefined || len === 'rozpocet') {
-        if (plan === undefined || plan === 'riadeny') test(`R63 náhodné zmeny rozpočtu: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRozpocet)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R63 náhodné zmeny rozpočtu, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRozpocet)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R63 náhodné zmeny rozpočtu: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRozpocet)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R63 náhodné zmeny rozpočtu, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRozpocet)), limit)
       }
       if (len === undefined || len === 'recepty') {
-        if (plan === undefined || plan === 'riadeny') test(`R57 náhodné zmeny receptov a jedálnička: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRecepty)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R57 náhodné zmeny receptov a jedálnička, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRecepty)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R57 náhodné zmeny receptov a jedálnička: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRecepty)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R57 náhodné zmeny receptov a jedálnička, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRecepty)), limit)
       }
       if (len === undefined || len === 'ludia') {
-        if (plan === undefined || plan === 'riadeny') test(`R53 náhodné zmeny osôb a darčekov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajLudi)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R53 náhodné zmeny osôb a darčekov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajLudi)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R53 náhodné zmeny osôb a darčekov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajLudi)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R53 náhodné zmeny osôb a darčekov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajLudi)), limit)
       }
       if (len === undefined || len === 'pripomienky') {
-        if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), limit)
       }
       if (len === 'napady' || len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
-      if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
+      if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), limit)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
-      if (plan === undefined || plan === 'riadeny') test(`S2 (časť) náhodné zbiehanie, riadené plánovanie: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p)), 900_000)
-      if (plan === undefined || plan === 'zlyhania') test(`S2 (časť) náhodné zbiehanie, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true)), 900_000)
+      if (plan === undefined || plan === 'riadeny') test(`S2 (časť) náhodné zbiehanie, riadené plánovanie: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p)), limit)
+      if (plan === undefined || plan === 'zlyhania') test(`S2 (časť) náhodné zbiehanie, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true)), limit)
     }
   }
 })

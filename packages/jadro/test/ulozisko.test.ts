@@ -773,6 +773,29 @@ describe('miestne úložisko', () => {
       for (const x of [a, b]) expect((await nazvy(x.jadro.sukromny!)).sort(), x.meno).toEqual(['chlieb', 'mlieko'])
       expect(await stav(a)).toEqual(await stav(b))
     })
+
+    test('U31 rozpočet sa po strate začne prázdny; nové kategórie sa spoja s tými, čo má druhé zariadenie', async () => {
+      const { s, a, b } = await dveZariadenia()
+      const id = (await pockaj(a.jadro.sukromny!.rozpocty.vsetky.pripravene()))[0]!.id
+      const kategorie = (z: Zariadenie) => z.jadro.sukromny!.rozpocty.otvor(id).kategorie
+      const nazvyKategorii = async (z: Zariadenie) => (await pockaj(kategorie(z).vsetky.pripravene())).map((x) => x.nazov).filter(Boolean).sort()
+      const pridaj = (nazov: string) => pockaj(kategorie(a).pridaj({ nazov, druh: 'vydavok' }))
+      await pridaj('Včely')
+      await zosynchronizovane(a, b)
+      s.priestory = new Map()
+      b.vypniSiet()
+      await strat(a, a.jadro.sukromny!.kontext.id, id)
+      await expect(pridaj('Záhrada')).rejects.toMatchObject({ kod: 'offline' })
+      a.zapniSiet()
+      await posun(60_000)
+      await pridaj('Záhrada')
+      await zosynchronizovane(a)
+      expect(await nazvyKategorii(a)).toEqual(['Záhrada'])
+      b.zapniSiet()
+      await posun(60_000)
+      await zosynchronizovane(a, b)
+      for (const z of [a, b]) expect(await nazvyKategorii(z), z.meno).toEqual(['Včely', 'Záhrada'])
+    })
   })
 
   test('U20 úprava počas príjmu a pád: v úložisku nikdy neostane úprava bez toho, na čom stojí', async () => {

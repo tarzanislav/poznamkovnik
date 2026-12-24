@@ -631,7 +631,9 @@ export class Prijimac {
     if (d?.editor && r.nahrobok?.hned !== true) return false
     await spravca.vyprazdni()
     if ((r.spinavy || r.vKosiOd !== undefined) && r.hlavicka !== undefined && r.nahrobok?.hned !== true && jeCelyDokument(r.druh)) {
-      const ostalo = await this.#coOstalo(r)
+      // Čo sa nedá ani prečítať, sa radšej nemaže; ostatné dokumenty na to nečakajú.
+      const ostalo = await this.#coOstalo(r).catch(() => undefined)
+      if (ostalo === undefined) return false
       const zmazaliInde = r.nahrobok?.druh === 3
       // Zmenu bez základu ukázať ani skopírovať nejde a možno je jediná; radšej ostane v úložisku.
       if (ostalo === 'cast' && (r.spinavy || !zmazaliInde)) return false

@@ -101,7 +101,7 @@ Polia sú v 0001 §5 (M13). Čo sa oproti návrhu pridalo a prečo:
 
 - **`mnozstvo.do`** pri surovine: horný koniec rozsahu „2 – 3“.
 - **`nazov` pri jedle v jedálničku**: napísané jedlo („pizza“) a pri recepte jeho názov v tej chvíli. Súkromný recept v spoločnom jedálničku ostatní neotvoria, názov však vidia.
-- **`z_receptov` pri veci na zozname**: Id receptu → množstvo, v jednotke veci. Pri ručnej zmene jednotky sa zahodí.
+- **`z_receptov` pri veci na zozname**: `{ jednotka, kolko }`, kde `kolko` je Id receptu → množstvo v gramoch, mililitroch alebo kusoch. Jednotka je vlastná, nie jednotka veci: verzia 0.1.2 pole nepozná a pri zmene kg na g ho nechá, ako je (2 kg by sa potom rátali ako 2 g). Zmena jednotky preto súčet nepokazí ani v novej verzii. Kusy, balenie a gramy sa sčítať nedajú, vtedy na zozname pribudne nová vec.
 - Odškrtnuté suroviny, porcie a krok sú v nastavení zariadenia `m13.varenie` a platia 12 hodín. Časovače sú v `localStorage`.
 - `kuchyna` sa zatiaľ nezakladá; hodnotenie a história varenia skončia kódom `este_nie_je`.
 

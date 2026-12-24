@@ -19,7 +19,7 @@ Tlačidlo „Zapísať“ otvorí jedno pole. Aplikácia **sama navrhne, kam tex
 - **Keď si aplikácia nie je istá, je to poznámka.** V tej sa nič nestratí.
 - Pod štítkami je vidno, čo z textu vznikne: deň, suma, veci do nákupu. Rozpoznáva to ten istý kód ako v moduloch (`Rozpoznane.svelte` pri dňoch, rozpočte a pripomienkach); nič sa nepíše druhý raz.
 - Ponúkajú sa len zapnuté moduly.
-- Po uložení je tu oznam s **Vrátiť** a **Otvoriť**. Keď človek vec medzitým zmaže, oznam o uložení zmizne.
+- Po uložení je tu oznam s **Vrátiť** a **Otvoriť**. Keď človek vec medzitým zmaže, oznam o uložení zmizne. Svieti len na obrazovke, kde zápis vznikol; na inej by ležal nad jej tlačidlami. Kto sa do 9 sekúnd vráti, nájde ho tam aj s Vrátiť.
 - **Doplniť do poznámky** nájde poznámku a text pridá na jej koniec, s Vrátiť.
 - Zdieľaný text z iných aplikácií prichádza do toho istého okna. Zavreté okno text uloží ako poznámku, ako doteraz.
 

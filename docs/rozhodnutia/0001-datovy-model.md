@@ -151,7 +151,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 ### M5 Nákupné zoznamy
 
-- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka }`), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`, `z_receptov` (nedeliteľné: Id receptu → množstvo v jednotke veci, 0012)
+- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka }`), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`, `z_receptov` (nedeliteľné `{ jednotka, kolko }`: Id receptu → množstvo vo vlastnej jednotke, 0012)
 - **Predvolený nákupný zoznam** je dokument `zoznam` s **odvodeným Id** (zásada 6, rozlíšenie `predvoleny`) a prázdnym `nazov` (= preložené „Nákup“). Zakladá ho jadro, nie modul; pri spojení účtov sa jeho položky vložia do predvoleného zoznamu cieľa (R3). Ostatné zoznamy majú náhodné Id.
 - `nakup.kategorie` (len vlastné): `nazov`, `ikona`, `poradie`
 - `nakup.obchody`: `nazov`, `retazec`, `mesto`, `poradie_kategorii` (nedeliteľné)
@@ -277,6 +277,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
   - Každú nezrovnalosť dokumentu ohlási `podozrivy_server` raz, nie pri každom spojení.
   - **Prijaté riziko:** zariadenie, ktoré zmazanie ani obnovenie nevidelo, nevie po 30 dňoch rozoznať poctivé zmazanie od zatajeného obnovenia. Preto miestny kôš, nie zmazanie.
 - Odpoveď servera `zmazany` na odoslanú obálku sama nič nemaže; klient si len vyžiada chýbajúce zmeny, medzi ktorými náhrobok je.
+- **Dokument, ktorého obsah sa v zariadení stratil a nemá ho ani server** (rad sa po strate prečítal znova celý): zmazanie je len miestne (`vKosiOd`), náhrobok sa neposiela. Iné zariadenie môže mať text, ktorý ešte neposlalo, a náhrobok by ho zmazal všade. Keď text príde, dokument sa z koša vráti sám. Po 30 dňoch zmizne aj jeho riadok; „zmazané natrvalo“ (`zmazaneTrvalo`) by oneskorený text odmietlo. Ak v zariadení ostala zmena bez základu, nezmaže sa. Dokument, ktorý sa zmazať nedá (predvolený zoznam, rozpočet), sa začne prázdny pod tým istým Id a s neskorším obsahom sa spojí: pribudnuté veci ostanú z oboch, pri tom istom poli spravidla platí hodnota s dlhšou históriou, teda z druhého zariadenia (U31).
 - **Trvalé zmazanie záznamov v kolekciách** vo vlne 1 neexistuje (po 30 dňoch ich klient prestane ukazovať). Výnimka je `zdravie` (§10).
 - **Zmazanie účtu a priestoru:** 0003 §7.5.
 
