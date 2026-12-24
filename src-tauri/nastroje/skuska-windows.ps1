@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
-# Spusti skuska_windows.mjs na stroji GitHubu bez prav spravcu: pod novym beznym uctom, alebo pod prihlasenym, ktory vidi
-# obrazovku. Prihlaseny ucet stroja je spravca, preto ho spusti planovac uloh s obmedzenymi pravami.
+# Spusti skuska_windows.mjs na stroji GitHubu: pod novym beznym uctom bez prav spravcu, alebo pod prihlasenym, ktoremu patri
+# obrazovka. Ten je vzdy spravca; premennu prostredia na ladenie mu WebView2 ignoruje, politiku stroja nie.
 # Texty su bez diakritiky, aby ich precital aj Windows PowerShell 5.1.
 #   .\skuska-windows.ps1 -Instalator <exe> -Novsi <exe> -Snimky <priecinok> -Ucet bezny|prihlaseny
 param(
@@ -33,7 +33,7 @@ Copy-Item $Instalator "$kde\stara.exe"
 Copy-Item $Novsi "$kde\nova.exe"
 Set-Content "$kde\node.txt" $node
 Set-Content "$kde\vystup.txt" ''
-$prepinace = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File $kde\skuska-windows.ps1 -Instalator $kde\stara.exe -Novsi $kde\nova.exe -Snimky $kde\snimky -Ucet $Ucet -Vnutri"
+$prepinace = "-NoProfile -ExecutionPolicy Bypass -File $kde\skuska-windows.ps1 -Instalator $kde\stara.exe -Novsi $kde\nova.exe -Snimky $kde\snimky -Ucet $Ucet -Vnutri"
 if ($Ucet -eq 'bezny') {
   # Heslo vznikne tu a nikam sa nezapise; ucet zanikne aj so strojom.
   $heslo = ConvertTo-SecureString ([guid]::NewGuid().ToString() + 'aB1!') -AsPlainText -Force
@@ -41,13 +41,13 @@ if ($Ucet -eq 'bezny') {
   Add-LocalGroupMember -SID S-1-5-32-545 -Member bezny
   icacls $kde /grant 'bezny:(OI)(CI)F' /T /Q | Out-Null
   $prihlasenie = New-Object System.Management.Automation.PSCredential("$env:COMPUTERNAME\bezny", $heslo)
+  # Okno ostane vidno: klavesy sa z bezneho uctu nedaju poslat, kym je vpredu okno spravcu.
   Start-Process powershell $prepinace -WorkingDirectory $kde -Credential $prihlasenie -LoadUserProfile
 } else {
-  icacls $kde /grant "$($env:USERNAME):(OI)(CI)F" /T /Q | Out-Null
-  $uloha = @{ TaskName = 'poznamkovnik-skuska'
-    Action = New-ScheduledTaskAction -Execute powershell -Argument $prepinace -WorkingDirectory $kde
-    Principal = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$env:USERNAME" -LogonType Interactive -RunLevel Limited }
-  Register-ScheduledTask @uloha | Start-ScheduledTask
+  $politika = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+  New-Item $politika -Force | Out-Null
+  Set-ItemProperty $politika 'poznamkovnik.exe' '--remote-debugging-port=0'
+  Start-Process powershell $prepinace -WorkingDirectory $kde
 }
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $vypisane = 0

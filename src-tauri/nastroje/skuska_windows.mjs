@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // Skúška inštalátora a aplikácie na skutočnom Windows (0015). Na stránku sa pripája cez ladiace rozhranie WebView2, ktoré
-// zapína premenná prostredia len pre túto skúšku.
+// zapína premenná prostredia alebo politika stroja, nie zmena aplikácie.
 //   node skuska_windows.mjs <inštalátor> <inštalátor novšej verzie> <priečinok na snímky> <bezny | prihlaseny>
 // Beží dvakrát (skuska-windows.ps1): „bezny“ je nový účet bez práv správcu a prejde všetko; „prihlaseny“ je ten, ktorému patrí
 // obrazovka stroja, a skúša len to, na čo treba myš: ikonu pri hodinách a ťuknutie na oznámenie.
-// Procesu s právami správcu WebView2 premennú prostredia ignoruje, preto aj prihlásený účet beží bez nich.
 
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -81,7 +80,7 @@ const zPonuky = (polozka, foto) => ps(`${MYS}
   if (-not $ikona) { 'ikona nie je'; Vypis; exit 0 }
   Tukni $ikona 8 16
   ${foto ? fotka(foto) : ''}
-  $veci = @(Vidno | Where-Object { $_.Current.ControlType.ProgrammaticName -match 'MenuItem' -and $_.Current.BoundingRectangle.Width -gt 0 })
+  $veci = @($a::RootElement.FindAll('Children', $vsetko) | Where-Object { $_.Current.ClassName -eq '#32768' } | ForEach-Object { $_.FindAll('Descendants', $vsetko) } | Where-Object { $_.Current.ControlType.ProgrammaticName -match 'MenuItem' })
   ($veci | ForEach-Object { $_.Current.Name }) -join ' | '
   $vec = $veci | Where-Object { $_.Current.Name -like '${polozka}*' } | Select-Object -First 1
   if ($vec) { Tukni $vec }`)
@@ -224,7 +223,7 @@ process.on('uncaughtException', (chyba) => {
   process.exit(1)
 })
 const spravca = ps(`([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)`) === 'True'
-over(!spravca, `skúša to účet „${kto}“${spravca ? ' s právami správcu' : ' bez práv správcu'}`)
+over(!spravca || kto === 'prihlaseny', `skúša to účet „${kto}“${spravca ? ' s právami správcu' : ' bez práv správcu'}`)
 info(ps(`(Get-CimInstance Win32_OperatingSystem).Caption + ' ' + [Environment]::OSVersion.Version`))
 execFileSync(instalator, ['/S'])
 over(existsSync(EXE) && existsSync(START), `nainštalované potichu do ${PRIECINOK}, odkaz je v ponuke Štart`)
@@ -269,7 +268,7 @@ if (kto === 'prihlaseny') {
 
   await pripomienka('zobrať kostým', 'Zobrať kostým')
   snimka('2-oznamenie')
-  const tuknute = naOznameni('Zobrať kostým', 'ListItem|Window|Button', '3-zoznam-oznameni')
+  const tuknute = naOznameni('Zobrať kostým', 'Text', '3-zoznam-oznameni')
   over(tuknute === 'ano', `na oznámenie sa dá ťuknúť${tuknute === 'ano' ? '' : `; na obrazovke je ${tuknute}`}`)
   over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`location.hash.startsWith('#/pripomienky/') && !!document.querySelector('dialog[open]')`)), 20), `ťuknutie otvorilo okno s pripomienkou (${await s.vyhodnot('location.hash')})`)
   over(vPopredi() === 'poznamkovnik', `okno je vpredu (${vPopredi()})`)
@@ -283,6 +282,7 @@ if (kto === 'prihlaseny') {
   over((await viditelna()) === 'hidden', 'okno sa pri tom neotvorilo')
 
   s.zavri()
+  stlac('0x1B')
   zPonuky('Ukončiť')
   over(await nastane(() => beziace() === 0, 20), '„Ukončiť“ aplikáciu ukončí')
   odinstaluj('/DELETEAPPDATA')

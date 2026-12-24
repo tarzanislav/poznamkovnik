@@ -313,7 +313,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 
 ## W – Aplikácia pre Windows (0015)
 
-Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`) bez práv správcu: W1 až W8 pod novým účtom, W9 myšou pod prihláseným, ktorému patrí obrazovka.
+Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 pod novým účtom bez práv správcu, W9 myšou pod prihláseným, ktorému patrí obrazovka.
 
 | # | Vstup | Očakávaný výsledok |
 | --- | --- | --- |
