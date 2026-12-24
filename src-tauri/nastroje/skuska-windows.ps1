@@ -26,6 +26,9 @@ if ($Vnutri) {
   exit
 }
 
+# Nech je na stroji den: v tichych hodinach (22:00 az 7:00) pripomienky spravne nezvonia a vecer sa neda odlozit o hodinu.
+$hodina = [DateTime]::UtcNow.Hour
+Set-TimeZone -Id $(if ($hodina -lt 7) { 'UTC+12' } elseif ($hodina -lt 18) { 'UTC' } else { 'UTC-08' })
 $kde = "C:\skuska-$Ucet"
 New-Item -ItemType Directory -Force $kde, "$kde\snimky" | Out-Null
 Copy-Item $PSScriptRoot\skuska-windows.ps1, $PSScriptRoot\skuska_windows.mjs $kde

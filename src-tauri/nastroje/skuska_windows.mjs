@@ -66,30 +66,22 @@ const maOkno = () => ps(`${USER32} [W.U]::IsWindowVisible($okno)`) === 'True'
 const zavriOkno = () => ps(`${USER32} [void][W.U]::PostMessage($okno, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)`)
 const register = (cesta, meno) => ps(`(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\${cesta}' -ErrorAction SilentlyContinue).'${meno}'`)
 const verziaVoWindows = () => register('Uninstall\\Poznámkovník', 'DisplayVersion')
-const stlac = (...klavesy) => ps(`${USER32} $k = ${klavesy.join(',')}; foreach ($x in $k) { [W.U]::keybd_event($x, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }; [array]::Reverse($k); foreach ($x in $k) { [W.U]::keybd_event($x, 0, 2, [UIntPtr]::Zero) }`)
+/** Stlačí klávesy naraz a pustí ich; `$k` je pole kódov. */
+const KLAVES = `function Stlac($k) { foreach ($x in $k) { [W.U]::keybd_event($x, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }
+  $k = @($k); [array]::Reverse($k); foreach ($x in $k) { [W.U]::keybd_event($x, 0, 2, [UIntPtr]::Zero) } }`
+const stlac = (...klavesy) => ps(`${USER32} ${KLAVES}; Stlac @(${klavesy.join(',')})`)
 const vPopredi = () => ps(`${USER32} [uint32]$p = 0; [void][W.U]::GetWindowThreadProcessId([W.U]::GetForegroundWindow(), [ref]$p); (Get-Process -Id $p).ProcessName`)
 const oznamenia = () => ps(`[void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
   [Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('app.poznamkovnik') | ForEach-Object { $_.Content.GetXml() }`).replaceAll('\u00a0', ' ')
-/**
- * Myš a to, čo je na obrazovke, tak ako to vidí čítačka obrazovky. Oznámenia a ich zoznam v zozname okien nie sú, preto sa
- * hľadajú bod po bode v pravej časti obrazovky.
- */
-const MYS = `${USER32} Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase, System.Windows.Forms
-  $a = [Windows.Automation.AutomationElement]; $plocha = [Windows.Forms.SystemInformation]::PrimaryMonitorSize
+/** Myš, klávesnica a to, čo je na paneli úloh a pod kurzorom klávesnice, tak ako to vidí čítačka obrazovky. */
+const MYS = `${USER32} ${KLAVES}; Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase
+  $a = [Windows.Automation.AutomationElement]
   function Meno($e) { $e.Current.Name -replace [char]0xA0, ' ' }
   function Tukni($x, $y, $dole = 2, $hore = 4) { [void][W.U]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 200
     [W.U]::mouse_event($dole, 0, 0, 0, [UIntPtr]::Zero); [W.U]::mouse_event($hore, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 1200 }
   function NaPaneli($text) { $p = New-Object Windows.Automation.PropertyCondition($a::ControlTypeProperty, [Windows.Automation.ControlType]::Button)
     $okna = $a::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.ClassName -match 'Shell_TrayWnd|XamlIsland' }
-    $okna | ForEach-Object { $_.FindAll('Descendants', $p) } | Where-Object { (Meno $_) -like "*$text*" } | Select-Object -First 1 | ForEach-Object { $_.Current.BoundingRectangle } }
-  function Najdi($text) { $ine = $null; $script:videne = @{}
-    for ($y = 12; $y -lt $plocha.Height - 50; $y += 11) { for ($x = $plocha.Width - 24; $x -gt $plocha.Width * 0.62; $x -= 48) {
-      try { $e = $a::FromPoint((New-Object Windows.Point($x, $y))); $m = Meno $e } catch { continue }
-      if ($m) { $script:videne[$m] = 1 }
-      if ($m -notlike "*$text*") { continue }
-      if ($e.Current.ControlType.ProgrammaticName -match 'Text|Button') { return @{ X = $x; Y = $y } }
-      if (-not $ine) { $ine = @{ X = $x; Y = $y } } } }
-    $ine }`
+    $okna | ForEach-Object { $_.FindAll('Descendants', $p) } | Where-Object { (Meno $_) -like "*$text*" } | Select-Object -First 1 | ForEach-Object { $_.Current.BoundingRectangle } }`
 /** Otvorí ponuku ikony pri hodinách a vyberie z nej. Vráti, čo v ponuke bolo. */
 const zPonuky = (polozka, foto) => ps(`${MYS}
   $r = NaPaneli 'Poznámkovník'
@@ -102,16 +94,25 @@ const zPonuky = (polozka, foto) => ps(`${MYS}
   $veci -join ' | '
   $i = 0; while ($i -lt $k -and $veci[$i] -notlike '${polozka}*') { $i++ }
   if ($i -lt $k) { $o = New-Object W.U+RECT; [void][W.U]::GetWindowRect($m, [ref]$o); Tukni (($o.L + $o.R) / 2) ($o.T + ($o.B - $o.T) * ($i + 0.5) / $k) }`)
-/** Ťukne na oznámenie, ktoré práve svieti, alebo na tlačidlo v ňom; inak otvorí zoznam oznámení (Windows + N) a skúsi to tam. */
-function naOznameni(text, foto) {
-  const skus = () => ps(`${MYS} $b = Najdi '${text}'; if ($b) { Tukni $b.X $b.Y; 'ano' } else { $script:videne.Keys -join ' | ' }`)
-  const hned = skus()
-  if (hned === 'ano') return hned
-  stlac('0x5B', '0x4E')
-  ps('Start-Sleep 2')
-  if (foto) snimka(foto)
-  const vZozname = skus()
-  return vZozname === 'ano' ? vZozname : `${hned} || v zozname ${vZozname}`
+/**
+ * Klávesnicou prejde na oznámenie alebo na tlačidlo v ňom a stlačí Enter: najprv na to, ktoré práve svieti (Windows + Shift +
+ * V), potom v zozname oznámení (Windows + N). Okná oznámení v zozname okien nie sú, myš by ich hľadala naslepo.
+ */
+function naOznameni(text) {
+  const skus = (...klavesy) => ps(`${MYS}
+    Stlac @(${klavesy.join(',')}); Start-Sleep -Milliseconds 1500; $videne = @()
+    for ($i = 0; $i -lt 12; $i++) {
+      try { $m = Meno $a::FocusedElement } catch { $m = '' }
+      $videne += $m
+      if ($m -like '*${text}*') { Stlac @(0x0D); 'ano'; exit 0 }
+      Stlac @(0x09); Start-Sleep -Milliseconds 300
+    }
+    $videne -join ' | '`)
+  const svieti = skus('0x5B', '0x10', '0x56')
+  if (svieti === 'ano') return svieti
+  snimka(`zoznam-${text.split(' ')[0]}`)
+  const zoznam = skus('0x5B', '0x4E')
+  return zoznam === 'ano' ? zoznam : `${svieti} || v zozname ${zoznam}`
 }
 /** Pamäť aplikácie aj s procesmi prehliadača v nej, v MB. */
 const pamat = () => Math.round(Number(ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum`)) / 1e6)
@@ -295,15 +296,16 @@ if (kto === 'prihlaseny') {
   stlac('0x1B')
   await pripomienka('zobrať kostým', 'Zobrať kostým')
   snimka('2-oznamenie')
-  const tuknute = naOznameni('Zobrať kostým', '3-zoznam-oznameni')
-  over(tuknute === 'ano', `na oznámenie sa dá ťuknúť${tuknute === 'ano' ? '' : `; na obrazovke je ${tuknute}`}`)
-  over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`location.hash.startsWith('#/pripomienky/') && !!document.querySelector('dialog[open]')`)), 20), `ťuknutie otvorilo okno s pripomienkou (${await s.vyhodnot('location.hash')})`)
+  const tuknute = naOznameni('Zobrať kostým')
+  over(tuknute === 'ano', `oznámenie sa dá otvoriť${tuknute === 'ano' ? '' : `; na obrazovke je ${tuknute}`}`)
+  over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`location.hash.startsWith('#/pripomienky/') && !!document.querySelector('dialog[open]')`)), 20), `otvorilo sa okno s pripomienkou (${await s.vyhodnot('location.hash')})`)
   over(vPopredi() === 'poznamkovnik', `okno je vpredu (${vPopredi()})`)
-  snimka('4-otvorena-pripomienka')
+  snimka('3-otvorena-pripomienka')
   await zavriDialog()
 
   await pripomienka('zavolať babke', 'Zavolať babke')
-  const odlozene = naOznameni('Odložiť o hodinu', '5-odlozit')
+  snimka('4-oznamenie-s-tlacidlom')
+  const odlozene = naOznameni('Odložiť o hodinu')
   over(odlozene === 'ano', `oznámenie má tlačidlo „Odložiť o hodinu“${odlozene === 'ano' ? '' : `; na obrazovke je ${odlozene}`}`)
   over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes('Odložen')`), 20), 'a pripomienka je odložená')
   over((await viditelna()) === 'hidden', 'okno sa pri tom neotvorilo')
