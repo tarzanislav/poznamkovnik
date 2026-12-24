@@ -89,15 +89,15 @@ test('U6 (časť) export a import všetkého, čo v prvej verzii je', async () =
   expect(s.ramce.some((x) => typeof x.data !== 'string' && new TextDecoder('latin1').decode(x.data).includes('spacák'))).toBe(false)
 })
 
-test('V5 (časť) prílohy vypnuté: fotka ostáva v zariadení, inde je len záznam', async () => {
+test('V5 (časť) prílohy vypnuté: originál ostáva v zariadení, inde je zmenšená fotka', async () => {
   const { s, a, b, r } = await rodina({ b: 'dospely' })
   const p = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 's fotkou' }))
   const f = await pockaj(a.jadro.prilohy.uloz(new Blob([jpeg], { type: 'image/jpeg' }), new Blob([jpeg.slice(0, 50)], { type: 'image/jpeg' }), { priestor: r, druh: 'poznamka', id: p.id }, { sirka: 40, vyska: 30 }))
-  expect(f).toMatchObject({ mime: 'image/jpeg', bajty: 900, sirka: 40, vyska: 30, nahrate: false, originalTu: true })
+  expect(f).toMatchObject({ mime: 'image/jpeg', bajty: 900, sirka: 40, vyska: 30, nahrate: false, originalTu: true, zdielana: true })
   await zosynchronizovane(a, b)
   expect(await pockaj(b.jadro.prilohy.info(f.id).pripravene())).toMatchObject({ originalTu: false, nahrate: false, zariadenie: a.jadro.toto.kluce.id })
   expect(await pockaj(b.jadro.prilohy.obsah(f.id))).toBeUndefined()
-  expect(await pockaj(b.jadro.prilohy.nahlad(f.id))).toBeUndefined()
+  expect(new Uint8Array(await (await pockaj(b.jadro.prilohy.nahlad(f.id)))!.arrayBuffer())).toEqual(jpeg.slice(0, 50))
   expect(new Uint8Array(await (await pockaj(a.jadro.prilohy.obsah(f.id)))!.arrayBuffer())).toEqual(jpeg)
   expect(s.ramce.some((x) => x.url.includes('/p/'))).toBe(false)
   // V úložisku zariadenia je fotka zašifrovaná.
@@ -108,6 +108,10 @@ test('V5 (časť) prílohy vypnuté: fotka ostáva v zariadení, inde je len zá
   await zosynchronizovane(a, b)
   const [id] = (await pockaj(sukromny(a).poznamky.jedna(nova).pripravene()))!.prilohy
   expect(new Uint8Array(await (await pockaj(a.jadro.prilohy.obsah(id!)))!.arrayBuffer())).toEqual(jpeg)
+  // Odstráni sa z tejto poznámky; pôvodná v koši si ju nechá, kým sa neodstráni aj z nej.
+  await pockaj(a.jadro.prilohy.zmaz(id!, nova))
+  expect(a.jadro.prilohy.info(id!, nova).hodnota()).toBeUndefined()
+  expect(a.jadro.prilohy.info(id!, p.id).hodnota()).toMatchObject({ originalTu: true })
   await pockaj(a.jadro.prilohy.zmaz(id!))
   expect(await pockaj(a.jadro.prilohy.obsah(id!))).toBeUndefined()
   const velka = new Blob([new Uint8Array(1_000_001)], { type: 'image/webp' })

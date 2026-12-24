@@ -33,6 +33,8 @@ class Model {
   readonly vycistene = new Set<string>()
   /** Koľkokrát sa potvrdilo „Vybavené“ na termíne; každé musí na konci v zázname byť. */
   readonly vybavenia = new Map<string, number>()
+  /** Obrázky fotiek, o ktorých aplikácia povedala, že ich dostanú aj ostatní. */
+  readonly fotky = new Map<string, string>()
   #n = 0
   meno(druh: string): string {
     return `${druh}#${this.#n++}#`
@@ -479,6 +481,84 @@ async function overNapady(z: readonly Zariadenie[], m: Model): Promise<void> {
   }
 }
 
+/** Fotky v poznámkach: pridanie, odstránenie, otočenie, kôš a presun medzi mnou, rodinou a dospelými. */
+const vykonajFotky: typeof vykonajBezne = async (z, p, n, m, dvaOkruhy, pridaj) => {
+  const priestor = p.kontext.id
+  const poznamky = await p.poznamky.hlavicky.pripravene()
+  const co = n.cele(100)
+  if (co < 12 || poznamky.length === 0) {
+    const nazov = m.meno('poznamka')
+    pridaj(nazov)
+    await p.poznamky.vytvor({ nazov }, dvaOkruhy && n.ano(0.3) ? { okruh: 'dospeli' } : {})
+    return
+  }
+  const x = n.vyber(poznamky)
+  if (co < 45) {
+    const obrazok = m.meno('obrazok')
+    const f = await z.jadro.prilohy.uloz(new Blob([`original ${obrazok}`], { type: 'image/webp' }), new Blob([obrazok], { type: 'image/webp' }), { priestor, druh: 'poznamka', id: x.id })
+    if (f.zdielana) m.fotky.set(f.id, obrazok)
+  } else if (co < 60 && x.prilohy.length > 0) {
+    const id = n.vyber(x.prilohy)
+    m.odobrane.add(id)
+    await z.jadro.prilohy.zmaz(id, x.id)
+  } else if (co < 66 && x.prilohy.length > 0) await z.jadro.prilohy.otoc(n.vyber(x.prilohy), x.id)
+  else if (co < 76) {
+    const v = await p.poznamky.zmaz(x.id)
+    if (n.ano(0.3)) await v.vrat()
+  } else if (co < 82) {
+    const kos = await p.poznamky.kos.pripravene()
+    if (kos.length > 0) await p.poznamky.obnov(n.vyber(kos).id)
+  } else {
+    const rod = z.jadro.rodina.priestor.hodnota()?.info.hodnota().id
+    const kam = [{ priestor: sukromny(z).kontext.id }, ...(rod === undefined ? [] : [{ priestor: rod }, { priestor: rod, okruh: 'dospeli' as const }])]
+    await p.poznamky.presun(x.id, n.vyber(kam))
+  }
+}
+
+/** Fotku odstránenú skôr, než odišla, má len jej zariadenie a zahodí ju pri najbližšom odosielaní. */
+function bezNeodoslanychFotiek(x: Zariadenie, priestor: string, text: string): string {
+  const len = [...(x.jadro.spravca.riadky.get(priestor)?.values() ?? [])].filter((r) => r.druh === 'fotka' && r.odoslane === undefined && (r.hlavicka as Record<string, unknown> | undefined)?.['zmazane'] !== undefined)
+  if (len.length === 0) return text
+  const dokumenty = JSON.parse(text) as Record<string, unknown>
+  for (const r of len) delete dokumenty[`${priestor}|${r.okruh}|${r.dok}`]
+  return JSON.stringify(dokumenty)
+}
+
+/** Ktorú fotku aplikácia sľúbila poslať, tú pri každej živej poznámke prečíta každé zariadenie, a odstránená nikde neostala. */
+async function overFotky(z: readonly Zariadenie[], m: Model): Promise<void> {
+  let overene = 0
+  for (const x of z) {
+    // Fotka, ktorú autor odstránil skôr, než odišla: kto si dovtedy skopíroval poznámku, má v nej len záznam. Obrázok
+    // potom nemá nikto, alebo je len v súkromnom priestore niekoho iného.
+    const maObrazok = new Set(z.flatMap((y) => [...y.jadro.spravca.riadky].flatMap(([id, r]) => (x.jadro.spravca.riadky.has(id) ? [...r.values()] : []))).filter((y) => y.druh === 'fotka' && !y.zmazaneTrvalo).map((y) => String((y.hlavicka as Record<string, unknown> | undefined)?.['priloha'])))
+    for (const p of x.jadro.priestory.hodnota()) {
+      const priestor = p.kontext.id
+      const zive = new Set<string>()
+      for (const v of await pockaj(p.poznamky.hlavicky.pripravene())) {
+        for (const id of v.prilohy) {
+          const obrazok = m.fotky.get(id)
+          const info = x.jadro.prilohy.info(id, v.id).hodnota()
+          expect(info, `${x.meno}: fotka v zozname musí mať záznam`).toBeDefined()
+          if (obrazok === undefined || (m.odobrane.has(id) && !maObrazok.has(id))) continue
+          expect(info!.zdielana, `${x.meno}: ${obrazok} v ${v.nazov}`).toBe(true)
+          expect(await (await pockaj(x.jadro.prilohy.nahlad(id, v.id)))?.text()).toBe(obrazok)
+          overene++
+        }
+        for (const id of v.prilohy) zive.add(`${v.id}|${id}`)
+      }
+      // Živý dokument fotky patrí len fotke, ktorú poznámka ešte má; poznámka smie byť v koši.
+      const vKosi = new Set((await pockaj(p.poznamky.kos.pripravene())).map((v) => v.id))
+      for (const r of x.jadro.spravca.riadky.get(priestor)?.values() ?? []) {
+        const h = (r.hlavicka ?? {}) as Record<string, unknown>
+        if (r.druh !== 'fotka' || r.zmazaneTrvalo || h['zmazane'] !== undefined || vKosi.has(String(h['poznamka']))) continue
+        const vlastnik = x.jadro.spravca.riadok(priestor, String(h['poznamka']))
+        expect(zive.has(`${String(h['poznamka'])}|${String(h['priloha'])}`), `${x.meno}: fotka bez poznámky ${JSON.stringify([h, vlastnik])}`).toBe(true)
+      }
+    }
+  }
+  expect(overene).toBeGreaterThan(z.length * 5)
+}
+
 /** Obrazovka ukazuje chvíľu starý stav: vec medzitým prevzal alebo vybavil niekto iný. */
 const neplatne = (e: unknown): void => {
   if (!(e instanceof Chyba && e.kod === 'neplatne')) throw e
@@ -623,6 +703,20 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   for (let i = 0; i < 40 && z.some((x) => x.stavSync.stav !== 'synchronizovane' || x.stavSync.caka > 0); i++) await posun(100_000, 1000)
   if (plan !== undefined) plan.ulozisko = RYCHLOSTI.bezne
   await zosynchronizovane(...z)
+  if (vykonaj === vykonajFotky) {
+    // Čo chýbalo alebo ostalo navyše, dajú zariadenia do poriadku samy, najneskôr po ďalšom spustení.
+    for (const x of z) {
+      await pockaj(x.jadro.zatvor())
+      mrtve.add(x.jadro)
+      await x.znova()
+      for (let i = 0; i < 4; i++) {
+        // Strop spojení za hodinu mohol zasiahnuť aj tu.
+        for (let j = 0; j < 40 && z.some((y) => y.stavSync.stav !== 'synchronizovane' || y.stavSync.caka > 0); j++) await posun(100_000, 1000)
+        await zosynchronizovane(...z)
+        await posun(8000)
+      }
+    }
+  }
   if (chyby.length > 0) throw chyby[0]
   // Keby volanie nikdy neskončilo, človek by čakal na uloženie donekonečna; o neúspechu sa musí dozvedieť.
   expect([...bezia].filter((x) => !mrtve.has(x.jadro)).map((x) => x.cislo)).toEqual([])
@@ -630,7 +724,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   const texty = new Map<string, string>()
   for (const x of z) {
     for (const id of x.jadro.spravca.riadky.keys()) {
-      const { text } = await pockaj(stav(x, { priestor: id }))
+      const text = bezNeodoslanychFotiek(x, id, (await pockaj(stav(x, { priestor: id }))).text)
       const prvy = texty.get(id)
       if (prvy === undefined) texty.set(id, text)
       else expect(text === prvy, `rovnaký stav priestoru ${id} v zariadení ${x.meno}`).toBe(true)
@@ -668,6 +762,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   if (vykonaj === vykonajLudi) await overLudi(z, m)
   if (vykonaj === vykonajRozpocet) await overRozpocet(z, m)
   if (vykonaj === vykonajNapady) await overNapady(z, m)
+  if (vykonaj === vykonajFotky) await overFotky(z, m)
   for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
@@ -683,6 +778,10 @@ describe('náhodné zbiehanie', () => {
   for (let i = od; i < od + pocet; i++) {
     for (const kolko of [2, 4] as const) {
       const popis = `${kolko} zariadenia, semienko ${i}`
+      if (len === undefined || len === 'fotky') {
+        if (plan === undefined || plan === 'riadeny') test(`R89 náhodné zmeny fotiek: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajFotky)), 900_000)
+        if (plan === undefined || plan === 'zlyhania') test(`R89 náhodné zmeny fotiek, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajFotky)), 900_000)
+      }
       if (len === undefined || len === 'napady') {
         if (plan === undefined || plan === 'riadeny') test(`R67 náhodné zmeny nápadov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajNapady)), limit)
         if (plan === undefined || plan === 'zlyhania') test(`R67 náhodné zmeny nápadov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajNapady)), limit)
@@ -703,7 +802,7 @@ describe('náhodné zbiehanie', () => {
         if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), limit)
         if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), limit)
       }
-      if (len === 'napady' || len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
+      if (len === 'fotky' || len === 'napady' || len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
       if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), limit)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.

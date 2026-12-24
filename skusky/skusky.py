@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 import aktualizacia  # noqa: E402
+import fotky  # noqa: E402
 import prechod  # noqa: E402
 from zariadenie import (  # noqa: E402
     KOREN, OPIS_PRVE, SYNC, WEB, Zariadenie, cakaj, obnov, ovladaj, precitaj_kod, pridaj_clena, pripoj_zariadenie, server, vymen_cisla, zaloz_rodinu,
@@ -1566,7 +1567,7 @@ def skuska_l(s: Skuska) -> None:
     mama.s.locator("input[type=file]").first.set_input_files(str(fotka))
     mama.s.locator(".fotky img").wait_for(timeout=30_000)
     s.ok("fotka sa pridá a zobrazí")
-    mama.s.locator(".fotky button").first.click()
+    mama.s.locator(".fotky li button").first.click()
     mama.tl("Odstrániť fotku").first.click()
     okno(mama).last.get_by_role("button", name="Odstrániť fotku").click()
     mama.s.locator(".fotky img").wait_for(state="detached")
@@ -2375,7 +2376,7 @@ def skuska_t(s: Skuska) -> None:
     mama.zavri_poznamku()
     s.over(sum("klinci 0" in p for p in mama.poznamky()) == 1, "ukázanie rodine sa dá jedným ťuknutím vziať späť a poznámka je stále jedna")
 
-    # Fotka sa neposiela: kto ju nemá, vidí o tom jednu vetu, nie dve.
+    # Pod fotkou je jedna veta o tom, kto ju uvidí a kde ostáva väčšia; podrobne to skúša časť foto.
     from PIL import Image
 
     blok = s.priecinok / "blok.png"
@@ -2385,12 +2386,12 @@ def skuska_t(s: Skuska) -> None:
     mama.s.locator(".fotky img").wait_for(timeout=30_000)
     mama.menu("Ukázať rodine")
     mama.vidi("Vidí rodina")
-    s.over(mama.s.get_by_text("Fotky sa nikam neposielajú").is_visible(), "pri fotke je napísané, že ostáva len tu")
+    mama.s.get_by_text("Rodina uvidí zmenšenú fotku. Väčšia ostáva len v tomto zariadení.").wait_for()
     mama.zavri_poznamku()
     otec.ma_poznamku("klinci 1")
     otec.otvor_poznamku("klinci 1")
-    otec.s.get_by_text("Fotka je uložená len v zariadení, kde vznikla").wait_for()
-    s.over(not otec.s.get_by_text("Fotky sa nikam neposielajú").is_visible(), "kto fotku nemá, má to napísané raz a na jej mieste")
+    otec.s.locator(".fotky img").wait_for(timeout=40_000)
+    s.over([p.replace("\u00a0", " ") for p in otec.s.locator(".detail .fotky p").all_inner_texts()] == ["Toto je zmenšená fotka. Väčšia je v zariadení, kde vznikla."], "kto fotku dostal, vidí ju a má pod ňou napísané, čo to je")
     otec.zavri_poznamku()
 
     # Dve časti obchodu: „späť“ patrí tomu, kto odškrtol, a pribudnutá vec sa ohlási.
@@ -4727,7 +4728,7 @@ def skuska_u3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

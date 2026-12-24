@@ -104,6 +104,36 @@ export function telefonAndroid(volaj: Volaj, priTuknuti: (prijemca: () => void) 
   }
 }
 
+/** Čo človek poslal z inej aplikácie. */
+export interface Zdielane {
+  /** Predmet, ak ho druhá aplikácia poslala; inak prázdny. */
+  readonly nazov: string
+  readonly text: string
+  /** Prečítajú sa až po texte, aby bolo hneď vidno, že sa niečo deje. Nikdy nezlyhá. */
+  readonly fotky?: Promise<readonly File[]>
+}
+
+/** Vezme si, čo čaká na prijatie; telefón to vydá raz. Fotky príkaz vydáva po jednej ďalšími volaniami. */
+export async function vezmiZdielane(volaj: Volaj): Promise<Zdielane | undefined> {
+  type Odpoved = { readonly zdielane?: { nazov: string; text: string; fotiek?: number }; readonly fotka?: string; readonly typ?: string }
+  const vezmi = () => volaj<Odpoved>('vezmi_zdielane')
+  let odpoved = await vezmi()
+  // Zvyšok po stránke, ktorá sa obnovila skôr, než si fotky vzala.
+  while (odpoved.fotka !== undefined) odpoved = await vezmi()
+  if (!odpoved.zdielane) return undefined
+  const { nazov, text, fotiek = 0 } = odpoved.zdielane
+  const precitaj = async () => {
+    const fotky: File[] = []
+    while (fotky.length < fotiek) {
+      const f = await vezmi().catch((): Odpoved => ({}))
+      // Čo sa nedalo prečítať, ostane prázdne a pridanie to povie ako pri každej fotke, ktorá sa neotvorí.
+      fotky.push(new File([zBase64(f.fotka ?? '') as Uint8Array<ArrayBuffer>], 'fotka', { type: f.typ ?? 'image/jpeg' }))
+    }
+    return fotky
+  }
+  return { nazov, text, ...(fotiek > 0 ? { fotky: precitaj() } : {}) }
+}
+
 /**
  * Systémový hlas (…/Hlas.kt). `priDocitani` ohlási číslo čítania, ktoré telefón dokončil; prihlási sa až pri prvom čítaní a
  * splní sa, keď už počúva.

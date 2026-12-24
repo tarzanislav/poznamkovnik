@@ -539,6 +539,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       naposledy: teraz,
       nezobrazitelneZmeny: false,
       plne: false,
+      fotkyBezMiesta: 0,
       prilohyNaServeri: false,
       cakaNaKluc: false,
     },
@@ -677,10 +678,28 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
           if (vlastnik.druh !== 'poznamka') throw esteNieJe('Fotky mimo poznámok')
           const sklad = jadro.priestorNahrady(vlastnik.priestor).poznamky.sklad
           const poznamka = sklad.najdi(vlastnik.id)
-          const info: Priloha = { id: noveId(), mime: obsah.type, bajty: obsah.size, nahrate: false, originalTu: true, zariadenie: 'zar-1', ...rozmery }
+          const info: Priloha = { id: noveId(), mime: obsah.type, bajty: obsah.size, nahrate: false, originalTu: true, zdielana: nahlad.size > 0, preVsetkych: nahlad.size > 0, zariadenie: 'zar-1', ...rozmery }
           fotky.set(info.id, { info: new Hodnota<Priloha | undefined>(info, true), obsah, nahlad })
           sklad.zmen(vlastnik.id, { prilohy: [...poznamka.prilohy, info.id] })
           return info
+        }),
+      zdielaj: (id, nahlad) =>
+        p.zapis(() => {
+          const f = fotky.get(id)
+          if (f === undefined) throw new Chyba('nenajdene')
+          fotky.set(id, { ...f, nahlad })
+          f.info.nastav({ ...f.info.nahliadni()!, zdielana: true, preVsetkych: true })
+        }),
+      miesto: () => {
+        const pouzite = [...fotky.values()].reduce((n, f) => n + f.nahlad.size, 0)
+        return { pocet: fotky.size, pouzite, najviac: 2_500_000, volne: Math.max(0, 2_500_000 - pouzite) }
+      },
+      otoc: (id) =>
+        p.zapis(() => {
+          const i = fotky.get(id)?.info
+          const { otocenie = 0, ...stara } = i?.nahliadni() ?? {}
+          const nove = (otocenie + 90) % 360
+          i?.nastav({ ...(stara as Priloha), ...(nove === 0 ? {} : { otocenie: nove as 90 }) })
         }),
       info: (id) => fotky.get(id)?.info ?? new Hodnota<Priloha | undefined>(undefined, true),
       nahlad: async (id) => fotky.get(id)?.nahlad,

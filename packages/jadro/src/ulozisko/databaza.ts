@@ -125,6 +125,12 @@ export interface ZaciatokEpochy {
   readonly znacka: string
 }
 
+/** Kvóta zmien priestoru podľa servera, v bajtoch. */
+export interface KvotaPriestoru {
+  readonly zmeny: number
+  readonly zmeny_max: number
+}
+
 export interface RiadokPriestoru {
   readonly priestor: IdHex
   readonly druh: 'sukromny' | 'rodina'
@@ -134,6 +140,8 @@ export interface RiadokPriestoru {
   docitaneK?: number
   /** Overený výrok o zmazaní priestoru; synchronizácia je natrvalo zastavená. */
   zmazany?: number
+  /** Koľko miesta má priestor na serveri a koľko je z neho obsadené; aj bez signálu treba vedieť, či sa fotka zmestí. */
+  kvota?: KvotaPriestoru
 }
 
 export interface RiadokClenstva {

@@ -17,6 +17,11 @@ import { de as dde } from '../src/texty/dni/de'
 import { en as den } from '../src/texty/dni/en'
 import { ru as dru } from '../src/texty/dni/ru'
 import { sk as dsk, type TextyDni } from '../src/texty/dni/sk'
+import { cs as fcs } from '../src/texty/fotky/cs'
+import { de as fde } from '../src/texty/fotky/de'
+import { en as fen } from '../src/texty/fotky/en'
+import { ru as fru } from '../src/texty/fotky/ru'
+import { sk as fsk, type TextyFotiek } from '../src/texty/fotky/sk'
 import { cs as ncs } from '../src/texty/napady/cs'
 import { de as nde } from '../src/texty/napady/de'
 import { en as nen } from '../src/texty/napady/en'
@@ -59,8 +64,9 @@ const PREHLAD: Readonly<Record<Jazyk, TextyPrehladu>> = { sk: hsk, cs: hcs, en: 
 const RECEPTY: Readonly<Record<Jazyk, TextyReceptov>> = { sk: rsk, cs: rcs, en: ren, de: rde, ru: rru }
 const DNI: Readonly<Record<Jazyk, TextyDni>> = { sk: dsk, cs: dcs, en: den, de: dde, ru: dru }
 const NAPADY: Readonly<Record<Jazyk, TextyNapadov>> = { sk: nsk, cs: ncs, en: nen, de: nde, ru: nru }
+const FOTKY: Readonly<Record<Jazyk, TextyFotiek>> = { sk: fsk, cs: fcs, en: fen, de: fde, ru: fru }
 const ROZPOCET: Readonly<Record<Jazyk, TextyRozpoctu>> = { sk: bsk, cs: bcs, en: ben, de: bde, ru: bru }
-const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
+const L = Object.fromEntries(JAZYKY.map((j) => [j, listy({ ...VSETKY[j], m2: FOTKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] } as unknown as Strom)])) as Record<Jazyk, Map<string, unknown>>
 const PREKLADY = JAZYKY.filter((j) => j !== 'sk')
 const text = (h: unknown): string => {
   if (typeof h === 'function') return String((h as (...a: unknown[]) => unknown)(3, '1. 1. 2026', '1. 1. 2026'))
@@ -178,10 +184,11 @@ describe('preklady', () => {
           t.start.zacat, t.start.uzMam, t.start.pokracovatTu, t.start.otvoritTu, t.start.skusitZnova, t.pripojenie.nasnimat, t.pripojenie.ukazat, t.pripojenie.obnovaHotovo,
           t.parovanie.potvrdit, t.parovanie.novyKod, t.rodina.zalozit, t.rodina.pripojitSa, t.rodina.pridatClena, t.rodina.pridatZariadenie, t.rodina.odobrat, t.rodina.odist,
           t.rodina.odistSKopiou, t.rodina.odistBez, t.rodina.zmazatRodinu, t.rodina.odpojit, t.rodina.kodUkazat, t.rodina.kodUlozit, t.rodina.kodVytlacit, t.rodina.kodSkopirovat,
-          t.rodina.kodOdlozilSom, t.rodina.kodNovy, t.rodina.pridatSpolocne, t.rodina.spolocneOdpojit, t.rodina.spolocneVymazat, t.nastavenia.naPlochu, t.nastavenia.zmazatTlacidlo, t.nastavenia.zmazatNajprvExport, t.sync.teraz, t.editor.zmazatFotku, t.odkazy.odoslat, t.odkazy.napisatOTom, t.odkazy.autor.vybavit, t.odkazy.autor.odpovedat,
+          t.rodina.kodOdlozilSom, t.rodina.kodNovy, t.rodina.pridatSpolocne, t.rodina.spolocneOdpojit, t.rodina.spolocneVymazat, t.nastavenia.naPlochu, t.nastavenia.zmazatTlacidlo, t.nastavenia.zmazatNajprvExport, t.sync.teraz, t.odkazy.odoslat, t.odkazy.napisatOTom, t.odkazy.autor.vybavit, t.odkazy.autor.odpovedat,
         ],
       ],
     ]
+    for (const j of JAZYKY) for (const x of [FOTKY[j].odstranit, FOTKY[j].poslatRodine, FOTKY[j].poslatDospelym, FOTKY[j].poslatMne]) expect([...x].length, `${j}: ${x}`).toBeLessThanOrEqual(31)
     for (const j of JAZYKY) for (const [najviac, daj] of miesta) for (const t of daj(VSETKY[j])) expect([...t].length, `${j}: ${t}`).toBeLessThanOrEqual(najviac)
   })
   it('každé oddelenie má názov v každom jazyku', () => {
@@ -263,7 +270,7 @@ describe('nezlomiteľné medzery', () => {
     expect(vidno(t.sync.pozastavene('1:00'))).toContain('v~noci po 1:00')
     expect(vidno(t.nastavenia.naPlochuIphone[0]!)).toBe('Ťukni na „Zdieľať“ (štvorec so šípkou nahor). Ak ho nevidíš, najprv ťukni na tri bodky.')
     expect(t.rodina.kodDokument('X', 'Y')).toBe(sk.rodina.kodDokument('X', 'Y'))
-    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
+    for (const j of JAZYKY) for (const [k, h] of listy(sNezlomitelnymi({ ...VSETKY[j], m2: FOTKY[j], m7: PRIPOMIENKY[j], m8: DNI[j], m9: NAPADY[j], m13: RECEPTY[j], m14: ROZPOCET[j], m15: PREHLAD[j] }, j) as unknown as Strom)) expect(text(h).replaceAll('\u00a0', ' '), `${j} ${k}`).toBe(text(L[j].get(k)))
   })
 })
 

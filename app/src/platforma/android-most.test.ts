@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { Aktualizacie, ChybaObalu, hlasAndroid, KONTROLA, naBase64, naChybu, NAVRAT, ODSTUPY, PONUKA, ukon, telefonAndroid, uschovaAndroid, vzhladPozadia, zBase64, type Volaj } from './android-most'
+import { Aktualizacie, ChybaObalu, hlasAndroid, KONTROLA, naBase64, naChybu, NAVRAT, ODSTUPY, PONUKA, ukon, telefonAndroid, uschovaAndroid, vezmiZdielane, vzhladPozadia, zBase64, type Volaj } from './android-most'
 
 function falosny(odpovede: Record<string, (a: Record<string, unknown>) => unknown>) {
   const volania: string[] = []
@@ -52,6 +52,33 @@ describe('chyby', () => {
     expect(await ukon(Promise.reject({ code: 'zrusene' }))).toBe('zrusene')
     expect(await ukon(Promise.reject({ code: 'io' }))).toBe('nejde')
     expect(await ukon(Promise.resolve())).toBe('hotovo')
+  })
+})
+
+describe('zdieľanie z inej aplikácie', () => {
+  const telefon = (...odpovede: unknown[]) => {
+    const { volaj, volania } = falosny({ vezmi_zdielane: () => odpovede.shift() ?? {} })
+    return { volaj, volania }
+  }
+
+  it('text príde sám, bez fotiek', async () => {
+    expect(await vezmiZdielane(telefon().volaj)).toBeUndefined()
+    expect(await vezmiZdielane(telefon({ zdielane: { nazov: 'Recept', text: 'x' } }).volaj)).toEqual({ nazov: 'Recept', text: 'x' })
+    expect(await vezmiZdielane(telefon({ zdielane: { nazov: '', text: 'x', fotiek: 0 } }).volaj)).toEqual({ nazov: '', text: 'x' })
+  })
+
+  it('fotky prídu po jednej až po texte; nečitateľná je prázdna a neprekazí ostatné', async () => {
+    const { volaj, volania } = telefon({ zdielane: { nazov: '', text: 'výlet', fotiek: 3 } }, { typ: 'image/png', fotka: naBase64(new Uint8Array([1, 2])) }, { typ: 'image/jpeg', fotka: '' })
+    const z = await vezmiZdielane(volaj)
+    expect(z?.text).toBe('výlet')
+    const fotky = await z!.fotky!
+    expect(fotky.map((f) => [f.type, f.size])).toEqual([['image/png', 2], ['image/jpeg', 0], ['image/jpeg', 0]])
+    expect(volania).toHaveLength(4)
+  })
+
+  it('fotky, ktoré si predošlá stránka nestihla vziať, sa k novému textu neprimiešajú', async () => {
+    const z = await vezmiZdielane(telefon({ typ: 'image/png', fotka: 'AQI=' }, { zdielane: { nazov: '', text: 'nové' } }).volaj)
+    expect(z).toEqual({ nazov: '', text: 'nové' })
   })
 })
 

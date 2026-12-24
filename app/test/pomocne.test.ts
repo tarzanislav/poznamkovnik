@@ -91,7 +91,13 @@ describe('čas', () => {
 })
 
 describe('stav odosielania nikdy neklame', () => {
-  const stav = (z: Partial<StavSynchronizacie>): StavSynchronizacie => ({ stav: 'synchronizovane', caka: 0, cakajucePrilohy: 0, nezobrazitelneZmeny: false, plne: false, prilohyNaServeri: false, cakaNaKluc: false, ...z })
+  const stav = (z: Partial<StavSynchronizacie>): StavSynchronizacie => ({ stav: 'synchronizovane', caka: 0, cakajucePrilohy: 0, nezobrazitelneZmeny: false, plne: false, fotkyBezMiesta: 0, prilohyNaServeri: false, cakaNaKluc: false, ...z })
+  it('fotka bez miesta na serveri nie je „všetko odoslané“, ale ani plný server', () => {
+    const p = popisStavu(stav({ fotkyBezMiesta: 2 }), Date.now(), sk)
+    expect(p).toMatchObject({ druh: 'caka', kratko: 'Fotky čakajú' })
+    expect(p.dlho).toContain('2 fotky čakajú na miesto na serveri. Texty a nákupy sú odoslané.')
+    expect(popisStavu(stav({ fotkyBezMiesta: 2, caka: 1 }), Date.now(), sk).kratko).toBe('1 zmena čaká na odoslanie')
+  })
   it('„Všetko odoslané“ len keď naozaj nič nečaká a server je dostupný', () => {
     const stavy = ['synchronizovane', 'synchronizuje', 'offline', 'pozastavene', 'stara_verzia', 'chyba'] as const
     for (const s of stavy) for (const caka of [0, 3]) for (const plne of [false, true]) {

@@ -3,10 +3,12 @@ import type { LoroDoc, LoroMap } from 'loro-crdt'
 import {
   anoAleboNic,
   bezPrazdnych,
+  cislo,
   cisloAleboNic,
   kopirujMapu,
   nastavMnozinu,
   nastavPole,
+  objekt,
   overVelkost,
   text,
   textAleboNic,
@@ -75,6 +77,12 @@ export interface OdlozenePriPisani {
   pouzi(priestor: string, dok: string): Promise<void>
 }
 
+/** Fotky v poradí, v akom ich niekto pridal; množina v dokumente poradie nemá. Staršie čas nemajú a sú prvé. */
+function podlaPridania(fotky: readonly string[], info: Readonly<Record<string, unknown>>): string[] {
+  const kedy = (id: string): number => cislo(objekt(info[id])['pridane'])
+  return [...fotky].sort((a, b) => kedy(a) - kedy(b) || (a < b ? -1 : 1))
+}
+
 const POLIA_HLAVICKY = ['nazov', 'zosit', 'pripnuta', 'farba', 'zdroj', 'archivovana'] as const
 
 export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
@@ -112,7 +120,7 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
       farba: cisloAleboNic(h['farba']),
       zdroj: textAleboNic(h['zdroj']) as ZdrojPoznamky | undefined,
       archivovana: anoAleboNic(h['archivovana']),
-      prilohy: zoznamTextov(h['prilohy']),
+      prilohy: podlaPridania(zoznamTextov(h['prilohy']), objekt(h['prilohy_info'])),
     })
   }
 

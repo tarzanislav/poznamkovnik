@@ -243,6 +243,53 @@ describe('jadro a skutočný Worker', () => {
     expect(kurzor).toBe((await obalky(id)).length)
   })
 
+  test('R80, R85 (server) fotky po plný podiel, text ide ďalej a po odstránení sa miesto uvoľní aj na serveri', async () => {
+    const { a, b, id } = await dve()
+    const p = sukromny(a)
+    const obrazok = (bajtov: number) => {
+      const b = new Uint8Array(bajtov)
+      for (let i = 0; i < bajtov; i += 65_536) crypto.getRandomValues(b.subarray(i, i + 65_536))
+      return new Blob([b], { type: 'image/webp' })
+    }
+    const n = await pockaj(p.poznamky.vytvor({ nazov: 'výlet' }))
+    const pridaj = () => pockaj(a.jadro.prilohy.uloz(obrazok(9000), obrazok(78_000), { priestor: id, druh: 'poznamka', id: n.id }, { sirka: 1600, vyska: 1200 }))
+    const nove: string[] = []
+    let posledna = await pridaj()
+    while (posledna.zdielana && nove.length < 60) {
+      nove.push(posledna.id)
+      posledna = await pridaj()
+    }
+    await zosynchronizovane(a, b)
+    const zabera = async () => (await server.sql<{ b: number }>(id, 'SELECT sum(length(data)) b FROM zmeny_0'))[0]!.b
+    const plno = await zabera()
+    console.log(`R85: ${nove.length} fotiek po 78 kB v súkromnom priestore, na serveri ${plno} B`)
+    expect(nove.length).toBeGreaterThanOrEqual(30)
+    expect(plno).toBeLessThan(2_600_000)
+    // Druhé zariadenie ich má všetky, okrem tej, na ktorú nebolo miesto.
+    expect((await Promise.all(nove.map((x) => pockaj(b.jadro.prilohy.nahlad(x))))).filter((x) => x?.size === 78_000)).toHaveLength(nove.length)
+    expect(await pockaj(b.jadro.prilohy.nahlad(posledna.id))).toBeUndefined()
+    await pockaj(p.zoznamy.pridajPolozky(p.zoznamy.predvoleny.hodnota(), [{ nazov: 'mlieko' }]))
+    await zosynchronizovane(a, b)
+    expect(await nazvy(sukromny(b))).toEqual(['mlieko'])
+    expect(a.stavSync).toMatchObject({ plne: false, caka: 0 })
+    for (const x of nove.slice(0, 5)) await pockaj(b.jadro.prilohy.zmaz(x, n.id))
+    await zosynchronizovane(a, b)
+    expect((await pridaj()).zdielana).toBe(false)
+    await server.posunHodiny(31 * DEN)
+    siet.posunHodiny(31 * DEN)
+    expect(await server.budik(id)).not.toBeNull()
+    expect(plno - (await zabera())).toBeGreaterThan(350_000)
+    for (const z of [a, b]) await z.restart()
+    await zosynchronizovane(a, b)
+    const po = await pockaj(sukromny(a).poznamky.jedna(n.id).pripravene())
+    expect(po!.prilohy).not.toContain(nove[0])
+    const dalsia = await pridaj()
+    expect(dalsia.zdielana).toBe(true)
+    await zosynchronizovane(a, b)
+    expect((await pockaj(b.jadro.prilohy.nahlad(dalsia.id)))?.size).toBe(78_000)
+    expect(await stav(a)).toEqual(await stav(b))
+  }, 180_000)
+
   test('server príde o priestor aj o časť radu: zariadenia všetko vrátia', async () => {
     const { a, b, id } = await dve()
     for (let i = 0; i < 5; i++) await pockaj(sukromny(a).poznamky.vytvor({ nazov: `p${i}`, text: 'x' }))

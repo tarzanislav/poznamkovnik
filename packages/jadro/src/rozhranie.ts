@@ -1179,8 +1179,14 @@ export interface Priloha {
   readonly bajty: number;
   /** Originál je na serveri. */
   readonly nahrate: boolean;
-  /** Originál je v tomto zariadení. Ak nie je a `nahrate` je `false`, dá sa ukázať len náhľad. */
+  /** Originál je v tomto zariadení. */
   readonly originalTu: boolean;
+  /** Zmenšená čitateľná fotka je v priestore poznámky: vidia ju všetci, čo vidia poznámku, aj moje ostatné zariadenia. */
+  readonly zdielana: boolean;
+  /** Má prísť aj ostatným; keď ešte nie je `zdielana`, je na ceste alebo čaká na miesto. Staršie fotky sa neposielajú samé. */
+  readonly preVsetkych: boolean;
+  /** O koľko stupňov v smere hodinových ručičiek ju treba pri ukázaní otočiť. */
+  readonly otocenie?: 90 | 180 | 270;
   /** Zariadenie, ktoré originál vytvorilo (na text „Fotka je zatiaľ len v zariadení …“). */
   readonly zariadenie?: IdZariadenia;
 }
@@ -1192,21 +1198,37 @@ export interface Vlastnik {
   readonly id: Id;
 }
 
+/** Miesto na zmenšené fotky v jednom priestore na serveri (0017), v bajtoch. */
+export interface MiestoNaFotky {
+  /** Fotky, ktoré vidno; v `pouzite` sú aj odstránené, kým ich server po 30 dňoch nezmaže. */
+  readonly pocet: number;
+  readonly pouzite: number;
+  /** Podiel kvóty priestoru určený fotkám. */
+  readonly najviac: number;
+  /** Koľko sa ešte zmestí; menej než `najviac - pouzite`, keď je priestor plný textov. */
+  readonly volne: number;
+}
+
+/** `kde` je Id poznámky. Po presune poznámky má tú istú fotku aj pôvodná v koši, preto ho obrazovka uvádza. */
 export interface Prilohy {
   /**
-   * Uloží už spracovaný obrázok (zmenšenie a prevod robí M3) a jeho malý náhľad.
-   * Odmietne súbor nad 1 MB kódom `plne`.
-   * PRVÁ VERZIA (0004 bod 5): originál aj náhľad ostávajú len v tomto zariadení. Ostatné
-   * zariadenia dostanú len záznam (rozmery, zariadenie) a ukážu text „Fotka je uložená len
-   * v zariadení …“; modul to má používateľovi pri fotke jasne povedať.
+   * Uloží už spracovaný obrázok a jeho čitateľnú zmenšeninu (zmenšenie robí M3). `obsah` do 1 MB ostáva len v tomto
+   * zariadení, `nahlad` do 100 kB dostanú všetci, čo vidia poznámku; väčšie odmietne kódom `plne`. Keď sa `nahlad` na
+   * spoločné miesto nezmestí, fotka v poznámke ostane a vo výsledku je `zdielana: false`.
    */
   uloz(obsah: Blob, nahlad: Blob, vlastnik: Vlastnik, rozmery?: { readonly sirka: number; readonly vyska: number }): Promise<Priloha>;
-  info(id: IdPrilohy): Sledovane<Priloha | undefined>;
-  /** `undefined`, ak fotka vznikla na inom zariadení (v prvej verzii sa náhľad neprenáša). */
-  nahlad(id: IdPrilohy): Promise<Blob | undefined>;
-  /** Stiahne zo servera, ak treba. `undefined`, ak originál nie je tu ani na serveri. */
+  /** Pošle ostatným fotku, ktorá je zatiaľ len tu. Bez miesta skončí kódom `plne`. */
+  zdielaj(id: IdPrilohy, nahlad: Blob, kde?: Id): Promise<void>;
+  miesto(priestor: IdPriestoru): MiestoNaFotky;
+  info(id: IdPrilohy, kde?: Id): Sledovane<Priloha | undefined>;
+  /** Čitateľná zmenšenina. `undefined`, ak sem ešte neprišla alebo ostala v zariadení, kde vznikla. */
+  nahlad(id: IdPrilohy, kde?: Id): Promise<Blob | undefined>;
+  /** Originál; `undefined`, ak nie je v tomto zariadení. */
   obsah(id: IdPrilohy): Promise<Blob | undefined>;
-  zmaz(id: IdPrilohy): Promise<void>;
+  /** Otočí o 90° v smere hodinových ručičiek, pre všetkých. */
+  otoc(id: IdPrilohy, kde?: Id): Promise<void>;
+  /** Odstráni fotku z poznámky. Miesto na serveri sa uvoľní po 30 dňoch. */
+  zmaz(id: IdPrilohy, kde?: Id): Promise<void>;
 }
 
 // ───────────────────────── Priestor ─────────────────────────
@@ -1408,6 +1430,8 @@ export interface StavSynchronizacie {
   readonly nezobrazitelneZmeny: boolean;
   /** Kvóta priestoru je plná. */
   readonly plne: boolean;
+  /** Fotky, ktoré sa na server nezmestia a ostávajú v tomto zariadení; v `caka` nie sú. Texty a nákupy na ne nečakajú. */
+  readonly fotkyBezMiesta: number;
   /** Server prijíma prílohy. Ak nie, fotky ostávajú len v zariadení, kde vznikli. */
   readonly prilohyNaServeri: boolean;
   /** Niektorému priestoru chýba kľúč (čaká sa na hlavný účet). */
@@ -1631,6 +1655,10 @@ export interface NazvyExportu {
   readonly bezNazvu: string;
 }
 
+export interface MoznostiImportu {
+  /** Čitateľná zmenšenina fotky do 100 kB pre ostatné zariadenia; bez nej ostane veľká fotka len v tomto. */
+  readonly zmensi?: (fotka: Blob) => Promise<Blob>;
+}
 export interface Zaloha {
   /**
    * Ručný export. ZIP: poznámky v Markdowne, všetko v JSON, prílohy. Nešifrovaný.
@@ -1644,7 +1672,7 @@ export interface Zaloha {
    */
   automatickaZaloha(): Promise<Blob>;
   /** Pridá záznamy zo zálohy do súkromného priestoru; existujúce Id preskočí. */
-  importuj(zip: Blob): Promise<VysledokImportu>;
+  importuj(zip: Blob, moznosti?: MoznostiImportu): Promise<VysledokImportu>;
 }
 
 // ───────────────────────── Odkazy autorovi (0005) ─────────────────────────

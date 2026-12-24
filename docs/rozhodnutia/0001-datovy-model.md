@@ -66,6 +66,7 @@ Každý dokument má koreňovú mapu `meta`: `druh`, `schema` (klient ju nikdy n
 | `clenovia` | odvodené | mená a farby členov, názov rodiny | vsetci | M1 |
 | `zosity` | odvodené | zošity a štítky | vsetci | M2 |
 | `poznamka` | náhodné | hlavička a telo jednej poznámky | podľa poznámky | M2 |
+| `fotka` | odvodené (`<Id poznámky>\|<Id fotky>`) | čitateľná zmenšená fotka z jednej poznámky (0017) | podľa poznámky | M2 |
 | `zoznam` | náhodné; predvolený zoznam odvodené | hlavička a položky jedného zoznamu | vsetci | M5 |
 | `nakup` | odvodené | vlastné kategórie, obchody, pamäť položiek | vsetci | M5 |
 | `pripomienky` | odvodené, pre každý okruh jeden | pripomienky | vsetci / dospeli | M7 |
@@ -234,7 +235,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | koncept spätnej väzby | neopúšťa zariadenie |
 | projekcia na čítanie, index hľadania a uložené holé texty na hľadanie | dajú sa postaviť znova |
 | stav synchronizácie, odložené obálky, reťaz členstva | technický stav |
-| originál prílohy, kým server prílohy neprijíma | 0002 §8.4 |
+| väčšia verzia fotky, kým server prílohy neprijíma | 0002 §8.4, 0017 |
 | kľúče | 0003 §8 |
 
 ## 7. Zmeny schémy (Z11)
@@ -285,10 +286,10 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 
 ## 9. Prílohy
 
-- V dokumente vlastníka je mapa `prilohy_info` (Id prílohy → záznam): `mime`, `sirka`, `vyska`, `bajty`, `kluc` (32 náhodných bajtov), `nahlad` (do 20 kB priamo v dokumente), `nahrate` (áno/nie), `zariadenie` (Id zariadenia, ktoré má originál).
+- V dokumente vlastníka je mapa `prilohy_info` (Id prílohy → záznam): `mime`, `sirka`, `vyska`, `bajty`, `kluc` (32 náhodných bajtov), `nahlad` (do 20 kB priamo v dokumente), `nahrate` (áno/nie), `zariadenie` (Id zariadenia, ktoré má originál). S 0017 pribudli voliteľné `pre_vsetkych` (áno = fotka má ísť aj ostatným), `pridane` (čas v ms, určuje poradie) a `otocenie` (90, 180 alebo 270).
 - Zašifrovaný originál je v úložisku R2 (0002 §8.4). `id` prílohy = prvých 16 bajtov SHA-256 zašifrovaného obsahu, aby klient overil, čo stiahol.
 - **Server môže mať prílohy vypnuté** (prepínač, 0002 §8.4). Vtedy originál ostane len v zariadení, ktoré ho vytvorilo (`nahrate = nie`), ostatné zariadenia ukážu text „Fotka je uložená len v zariadení *názov*“ (a náhľad, ak ho dokument nesie). Po zapnutí sa čakajúce prílohy nahrajú samy. Formát dát je v oboch prípadoch rovnaký.
-- **V prvej verzii sa `nahlad` do dokumentu nezapisuje** (0004 bod 5): originál aj náhľad sú len v zariadení, kde fotka vznikla; iné zariadenia ukážu text „Fotka je uložená len v zariadení *názov*“. Pole ostáva vyhradené.
+- **Čitateľnú zmenšenú fotku nesie vlastný dokument druhu `fotka`** (0017), nie pole `nahlad`: `hlavicka` {`poznamka`, `priloha`, `mime`, `bajty`, `vytvorene`, `vytvoril`, `zariadenie`, `zmazane`} a `obrazok` {`data`}. Miesto sa tak po odstránení uvoľní a text na fotku nečaká. Fotka, ktorej dokument nie je, je len v zariadení, kde vznikla. Pole `nahlad` ostáva vyhradené a prázdne.
 - Vo vlne 1 len obrázky WebP do 1 MB.
 - Zmazanie: zoznam príloh dokumentu ide pri náhrobku aj v nešifrovanej hlavičke správy `posli` (server ho inak nevidí, P4); server ich zmaže pri trvalom zmazaní. Jednotlivú prílohu maže `zmaz_prilohu` s odkladom 30 dní.
 
