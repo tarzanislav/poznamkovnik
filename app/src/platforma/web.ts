@@ -60,7 +60,8 @@ function beziAkoAplikacia(): boolean {
 
 const jeZrusenie = (chyba: unknown) => chyba instanceof DOMException && chyba.name === 'AbortError'
 
-export function webovaPlatforma(): ObalPlatformy {
+/** Obal pre Windows si z nej berie, čo prehliadač robí rovnako; pomocný skript ani web push v ňom nie sú. */
+export function webovaPlatforma(vObale = false): ObalPlatformy {
   let ponuka: PonukaInstalacie | undefined
   const priPonuke = new Set<() => void>()
   addEventListener('beforeinstallprompt', (udalost) => {
@@ -75,7 +76,7 @@ export function webovaPlatforma(): ObalPlatformy {
 
   // ── nová verzia ──
   const verzia =
-    import.meta.env.PROD && 'serviceWorker' in navigator
+    import.meta.env.PROD && !vObale && 'serviceWorker' in navigator
       ? new WebVerzia(navigator.serviceWorker, {
           obnov: () => location.reload(),
           teraz: () => Date.now(),

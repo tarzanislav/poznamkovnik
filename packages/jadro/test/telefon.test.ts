@@ -63,6 +63,27 @@ describe('plán pre telefón', () => {
     expect(planDoTelefonu(len(prip(TERAZ + 5 * DEN)), vstup(), texty('sk')).plan.budiky.map((b) => b.kluc)).not.toContain('vyzva')
   })
 
+  test('R68 (časť) Windows s oknom pri hodinách ohlási aj zmeškané, iným zariadeniam sa plán nemení', () => {
+    const [rano, obed] = [prip(TERAZ - 3 * HODINA, { nazov: 'Tajný liek' }), prip(TERAZ - HODINA, { nazov: 'Obed' })]
+    const z = len(rano, obed, prip(TERAZ + HODINA, { nazov: 'Kostým' }))
+    expect(planDoTelefonu(z, vstup(), texty('sk')).plan.budiky.map((b) => b.nadpis)).toEqual(['Kostým'])
+    const v = planDoTelefonu(z, vstup({ zmeskane: true }), texty('sk'))
+    const [suhrn, kostym] = v.plan.budiky
+    expect(suhrn).toMatchObject({ kedy: TERAZ, nadpis: 'zmeškané', zaznam: '', odlozit: false })
+    expect(suhrn!.kluce).toHaveLength(2)
+    expect(kostym!.nadpis).toBe('Kostým')
+    // Pri zmeškanej veci aplikácia nesmie sľubovať, že ešte zazvoní.
+    expect([...v.naplanovane]).toEqual([kostym!.zaznam])
+    // Čo už zaznelo, sa neopakuje, a jedna vec sa povie menom.
+    const jedna = planDoTelefonu(z, vstup({ zmeskane: true, zaznelo: new Map([[suhrn!.kluce[0]!, { kedy: TERAZ }]]) }), texty('sk')).plan.budiky[0]!
+    expect([jedna.nadpis, jedna.zaznam, jedna.odlozit]).toEqual(['zmeškané sk: Obed', obed.id, false])
+    // V tichých hodinách počká na ich koniec; pri skrytom texte v ňom názvy nie sú.
+    const noc = { teraz: TERAZ + 5 * HODINA, zmeskane: true, nastavenia: { tiche_hodiny: TICHO, skryt_text_upozorneni: true } }
+    const skryty = planDoTelefonu(len(rano, obed), vstup(noc), texty('sk')).plan.budiky[0]!
+    expect([skryty.kedy, skryty.text]).toEqual([TERAZ + 13 * HODINA, 'otvor'])
+    expect(JSON.stringify(skryty)).not.toMatch(/Tajný|Obed/)
+  })
+
   test('R45 čo telefón po odozve zruší sám, zrušilo by aj jadro', () => {
     for (let semienko = 1; semienko <= 200; semienko++) {
       const r = new Nahoda(semienko)
@@ -236,6 +257,33 @@ describe('telefón a jadro', () => {
     t.tukni(kostym!, Date.now(), Date.now() + HODINA)
     await pockaj(dorucovanie(a).ukazane([]))
     expect(Object.fromEntries((await pockaj(sukromny(a).pripomienky.vsetky.pripravene())).map((p) => [p.nazov, p.stav]))).toEqual({ Lieky: 'aktivna', Kostým: 'odlozena' })
+  })
+
+  test('R68 Windows: zmeškané zaznie, len kým okno nikto nevidí, a len raz', async () => {
+    const { a, t } = await mobil()
+    let skryte = false
+    t.zmeskane = () => skryte
+    await pridaj(a, 'Lieky', Date.now() + HODINA)
+    await pridaj(a, 'Kostým', Date.now() + HODINA)
+    await posun(500)
+    // Počítač spal a obal nezvonil; okno je otvorené, takže to povie pruh v ňom.
+    await posun(2 * HODINA, 1000)
+    await pockaj(dorucovanie(a).ukazane([]))
+    await posun(500)
+    expect(t.nazvy).toEqual([])
+    skryte = true
+    await pockaj(a.jadro.synchronizacia.predPozadim())
+    expect(t.nazvy).toEqual(['zmeškané'])
+    t.zazvon(Date.now())
+    await pockaj(dorucovanie(a).ukazane([]))
+    await posun(500)
+    expect([t.nazvy, a.jadro.upozornenia.plan.hodnota()]).toEqual([[], []])
+    // Oznámenie ostane, kým si ho človek neprečíta alebo kým neotvorí okno.
+    expect(t.ukazane).toHaveLength(1)
+    skryte = false
+    await pockaj(dorucovanie(a).ukazane([]))
+    await posun(500)
+    expect(t.ukazane).toEqual([])
   })
 
   test('R47 (časť) po odhlásení a po zmazaní všetkého v telefóne nič neostane', async () => {

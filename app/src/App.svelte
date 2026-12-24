@@ -32,6 +32,7 @@
   import Toasty from './prvky/Toasty.svelte'
   import PrveSpustenie from './start/PrveSpustenie.svelte'
   import PrvyZapis from './start/PrvyZapis.svelte'
+  import { cestaStranky } from './texty/jazyky'
 
   let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' | 'novsie_ulozisko' }>({ stav: 'otvara' })
   let zapis = $state(false)
@@ -154,6 +155,7 @@
     const t = txt().verzia
     const { stav: vysledok } = await platforma.skontrolujVerziu()
     if (vysledok === 'pripravena') return void aktualizuj()
+    if (vysledok === 'rucne') return void window.open(__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk))
     oznam(vysledok === 'bez_internetu' ? t.bezInternetu : vysledok === 'najnovsia' ? t.najnovsia : t.nezistene, { ms: 8000 })
   }
 
@@ -439,6 +441,18 @@
 
   // Klávesnica na telefóne vyskočí, len ak sa pole zaostrí priamo pri ťuknutí.
   const zapisat = () => flushSync(() => (zapis = true))
+
+  // Vo Windows aplikácia beží pri hodinách aj so zavretým oknom, kým je otvorený účet.
+  if (__WINDOWS__) {
+    $effect(() => {
+      if (stav.stav !== 'pripravene') return
+      const { jadro } = stav
+      let zrus: (() => void) | undefined
+      let koniec = false
+      void import('./moduly/windows/pripoj.svelte').then((m) => m.pripoj(jadro, zapisat)).then((z) => (koniec ? z() : (zrus = z)), () => {})
+      return () => ((koniec = true), zrus?.())
+    })
+  }
 
   function klaves(e: KeyboardEvent) {
     const ciel = e.target as HTMLElement

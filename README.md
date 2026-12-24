@@ -13,7 +13,7 @@ Bezplatná aplikácia na poznámky a nákupné zoznamy pre rodinu, bez reklám. 
 - bez e-mailu a hesla; ďalšie zariadenie sa pripojí QR kódom, stratené poznámky vráti záchranný kód
 - funguje bez internetu, v slovenčine, češtine, angličtine, nemčine a ruštine
 
-Beží v prehliadači, na iPhone ako aplikácia na ploche a na Androide aj ako APK.
+Beží v prehliadači, na iPhone ako aplikácia na ploche, na Androide aj ako APK a vo Windows aj ako aplikácia pri hodinách.
 
 ## Kde čo je
 
@@ -23,7 +23,7 @@ Beží v prehliadači, na iPhone ako aplikácia na ploche a na Androide aj ako A
 | `packages/jadro/` | ukladanie, šifrovanie, synchronizácia |
 | `packages/protokol/` | formát správ medzi zariadením a serverom |
 | `server/` | Cloudflare Worker; obsah nevidí |
-| `src-tauri/` | obal pre Android |
+| `src-tauri/` | obal pre Android a Windows |
 | `obsah/` | stránka s návodmi a zásadami súkromia |
 | `docs/slovnik.md` | ako sa čo volá v piatich jazykoch |
 | `docs/rozhodnutia/`, `docs/kontroly/`, `docs/prevadzka/` | prečo je čo tak, čo našli kontroly, ako sa to vydáva |

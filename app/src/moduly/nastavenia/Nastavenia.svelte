@@ -35,6 +35,8 @@
 
   let Ucitel = $state.raw<Component>()
   void import('../ucitel/nacitaj').then((m) => m.nacitajVypinac()).then((o) => (Ucitel = o), () => {})
+  let Windows = $state.raw<Component>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajNastavenie()).then((o) => (Windows = o), () => {})
 
   let { casti: _casti }: { casti: readonly string[] } = $props()
 
@@ -152,6 +154,7 @@
   {#if Upozornenia}<Upozornenia />{/if}
   {#if Diktovanie}<Diktovanie />{/if}
   {#if Ucitel}<Ucitel />{/if}
+  {#if Windows}<Windows />{/if}
 
   {#if instalacia !== 'netreba'}
     <section class="harok karta plocha">

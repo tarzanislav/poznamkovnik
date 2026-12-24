@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "mainBinaryName": "poznamkovnik",
+  "build": {
+    "frontendDist": "dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Poznámkovník",
+        "useHttpsScheme": true,
+        "create": false,
+        "visible": false,
+        "width": 1100,
+        "height": 760,
+        "minWidth": 360,
+        "minHeight": 480,
+        "center": true,
+        "preventOverflow": true,
+        "dragDropEnabled": false,
+        "zoomHotkeysEnabled": true,
+        "generalAutofillEnabled": false
+      }
+    ],
+    "security": {
+      "capabilities": ["windows"]
+    }
+  },
+  "bundle": {
+    "targets": ["nsis"],
+    "publisher": "Poznámkovník",
+    "copyright": "Poznámkovník, MPL-2.0",
+    "icon": ["ikony/ikona.ico"],
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": {
+        "type": "embedBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "ikony/ikona.ico",
+        "uninstallerIcon": "ikony/ikona.ico",
+        "languages": ["English", "Slovak", "Czech", "German", "Russian"],
+        "customLanguageFiles": {
+          "English": "nsis/English.nsh",
+          "Slovak": "nsis/Slovak.nsh",
+          "Czech": "nsis/Czech.nsh",
+          "German": "nsis/German.nsh",
+          "Russian": "nsis/Russian.nsh"
+        },
+        "installerHooks": "nsis/ukony.nsh"
+      }
+    }
+  }
+}

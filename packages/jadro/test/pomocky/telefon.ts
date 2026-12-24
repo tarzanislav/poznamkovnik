@@ -14,6 +14,8 @@ export class SkusobnyTelefon implements BudikyTelefonu {
   zmazani = 0
   /** Uložený plán sa nedá prečítať; opraví to až nový. */
   pokazeny = false
+  /** Len Windows. */
+  zmeskane?: () => boolean
   plan = PRAZDNY
   ukazane: BudikTelefonu[] = []
   udalosti: UdalostTelefonu[] = []

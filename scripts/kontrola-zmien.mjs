@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 const BEZNE = [
   /^(app|server|packages\/(jadro|protokol))\/(src|test)\//,
   /^app\/(public\/|index\.html$)/,
-  /^src-tauri\/(src\/|licencie-android\.txt$|gen\/android\/app\/src\/main\/(java|res)\/)/,
+  /^src-tauri\/(src\/|licencie-(android|windows)\.txt$|gen\/android\/app\/src\/main\/(java|res)\/)/,
   /^(docs|obsah|skusky|scripts\/test)\//,
   /^(README|SECURITY)\.md$/,
   /(^|\/)LICENSE$/,

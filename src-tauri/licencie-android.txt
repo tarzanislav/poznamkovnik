@@ -1,4 +1,4 @@
-Odtlačok závislostí: 752bb5ff830aeac5e2b718bf209e53d2eb57bf2bd43116f54a906bc45af02963
+Odtlačok závislostí: 2770969854d3a07b8e26ab350faafcfb050327019a33f62094b0d599be448803
 
 Súčasti, ktoré sú len v aplikácii pre Android
 

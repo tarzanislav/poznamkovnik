@@ -2,11 +2,11 @@
 //
 // Upozornenia do zavretej aplikácie v telefóne s Androidom (0009 B3). Telefón má celý plán uložený u seba a zvoní podľa
 // neho aj bez internetu a bez tohto jadra. Po každej zmene dostane nový celý plán; čo zatiaľ zaznelo alebo odložil, povie
-// pri otvorení aplikácie.
+// pri otvorení aplikácie. Windows používa to isté, len plán drží v pamäti a zvoní, kým aplikácia beží (0015).
 
 import type {
   BudikTelefonu, BudikyTelefonu, Cas, Dorucenie, Dorucovanie, Id, IdClena, NastaveniaUctu, ObalUpozorneni, PlanTelefonu, Sledovane,
-  StavDorucovania, StavTelefonu, TextyUpozorneni, Upozornenie, Zaznelo, ZaznamyPlanu,
+  StavDorucovania, StavTelefonu, TextUpozornenia, TextyUpozorneni, Upozornenie, Zaznelo, ZaznamyPlanu,
 } from '../rozhranie'
 import { datumVRoku } from '../dni/dni'
 import { Hodnota } from '../sledovane'
@@ -32,21 +32,24 @@ export interface VstupTelefonu {
   readonly pasmo: string
   readonly nastavenia: Pick<NastaveniaUctu, 'tiche_hodiny' | 'skryt_text_upozorneni'>
   readonly zaznelo: ReadonlyMap<string, Zaznelo>
+  /** Má byť v pláne aj súhrn zmeškaných, s časom „teraz“? */
+  readonly zmeskane?: boolean
 }
 
 /** Čo odovzdať telefónu a ktoré veci sa ozvú, až keď sa plán predĺži. Čistá funkcia. */
 export function planDoTelefonu(zaznamy: ZaznamyPlanu, v: VstupTelefonu, texty: TextyUpozorneni): { readonly plan: PlanTelefonu; readonly naplanovane: ReadonlySet<Id>; readonly neskor: ReadonlySet<Id> } {
-  const { teraz, ja, pasmo, zaznelo } = v
+  const { teraz, ja, pasmo, zaznelo, zmeskane = false } = v
   const { tiche_hodiny, skryt_text_upozorneni: skryty } = v.nastavenia
-  const vsetky = planUpozorneni(teraz, zaznamy, { ja, pasmo, tiche_hodiny, zaznelo, dopredu: DOPREDU, lenBuduce: true })
+  const vsetky = planUpozorneni(teraz, zaznamy, { ja, pasmo, tiche_hodiny, zaznelo, dopredu: DOPREDU, lenBuduce: !zmeskane })
   const vybrane = vsetky.slice(0, NAJVIAC)
   const veci = (u: readonly Upozornenie[]): readonly Id[] => u.flatMap((x) => x.polozky.map((p) => p.zaznam.id))
   const neskor = new Set([...veci(vsetky.slice(NAJVIAC)), ...ozvuSaPo(zaznamy, ja, teraz + DOPREDU)])
 
   const budiky = vybrane.map((u): BudikTelefonu => {
-    const { nadpis, text } = texty.upozornenie(u, { pasmo, skryty })
+    const suhrn = u.druh === 'zmeskane'
+    const { nadpis, text } = suhrn ? textZmeskanych(u, texty, { pasmo, skryty }) : texty.upozornenie(u, { pasmo, skryty })
     const [p] = u.polozky
-    const jedna = u.polozky.length === 1
+    const jedna = u.polozky.length === 1 && !suhrn
     return { kluc: u.kluc, kedy: u.kedy, nadpis: nadpis.slice(0, NADPIS), text: text.slice(0, TEXT), zaznam: cielTelefonu(u), kluce: u.kluce, rusi: zrusiOdozva(u), odlozit: jedna && p!.co === 'pripomienka', ...(jeTiche(u) ? { ticho: true } : {}) }
   })
   if (neskor.size > 0) {
@@ -59,7 +62,15 @@ export function planDoTelefonu(zaznamy: ZaznamyPlanu, v: VstupTelefonu, texty: T
   const ticho = oknaTicha(tiche_hodiny, pasmo, teraz, DOPREDU / DEN + 1).filter((o) => o.do > teraz)
   const { kanal, odlozit, zmeskaneNadpis, zmeskaneText } = texty.telefon
   const plan = { budiky, ticho, slova: { kanal, odlozit, zmeskane: texty.zmeskane, zmeskaneNadpis, zmeskaneText: skryty ? zmeskaneText : '' } }
-  return { plan, naplanovane: new Set(veci(vybrane)), neskor }
+  // O zmeškanej veci sa nesľubuje, že sa ozve.
+  return { plan, naplanovane: new Set(veci(vybrane.filter((u) => u.druh !== 'zmeskane'))), neskor }
+}
+
+/** Rovnaké slová, aké si v telefóne skladá Android (Rozvrh.kt). */
+function textZmeskanych(u: Upozornenie, texty: TextyUpozorneni, kde: Parameters<TextyUpozorneni['upozornenie']>[1]): TextUpozornenia {
+  const { nadpis, text } = texty.upozornenie(u, kde)
+  if (u.polozky.length === 1) return { nadpis: `${texty.zmeskane}: ${nadpis}`, text }
+  return { nadpis: texty.telefon.zmeskaneNadpis, text: kde.skryty ? texty.telefon.zmeskaneText : text }
 }
 
 /** Telefón si pamätá jeden text: Id pripomienky, alebo celú cestu, keď upozornenie nie je pripomienka. */
@@ -82,6 +93,9 @@ export function neplati(kluc: string, { pripomienky, terminy, dni, platby, napad
   const t = terminy.find((x) => x.id === id)
   return t === undefined || !jePreMna(t, ja) || t.hotovo_kedy !== undefined || t.do !== vyskyt
 }
+
+/** Upozornenie na viac vecí naraz alebo výzva; nepatrí k jednému záznamu. */
+const jeSuhrn = (kluc: string): boolean => /^(zmeskane|ticho|vyzva)(\||$)/.test(kluc)
 
 export interface OkolieTelefonu {
   readonly telefon: BudikyTelefonu
@@ -205,11 +219,13 @@ export class DorucovanieTelefonu implements Dorucovanie {
     const [telefon, vypnute, texty] = await Promise.all([this.o.telefon.stav(), (this.#vypnute ??= this.o.nacitajVypnute()), this.#obal.texty(this.#obal.jazyk())])
     const stav = zistiStav(telefon, vypnute, this.o.spolocne)
     const [teraz, ja] = [this.o.teraz(), this.o.ja()]
-    const { plan, naplanovane, neskor } = planDoTelefonu(zaznamy, { teraz, ja, pasmo: pasmoZariadenia(), nastavenia: this.o.nastavenia(), zaznelo }, texty)
+    const zmeskane = this.o.telefon.zmeskane?.() ?? false
+    const { plan, naplanovane, neskor } = planDoTelefonu(zaznamy, { teraz, ja, pasmo: pasmoZariadenia(), nastavenia: this.o.nastavenia(), zaznelo, zmeskane }, texty)
     // Aj telefón, ktorý má aplikáciu na pozadí obmedzenú, plán dostane; budík možno pustí, len to nesľubujeme.
     const smie = stav.stav === 'zapnute' || stav.preco === 'telefon_obmedzene'
     const poslat = smie ? plan : { ...plan, budiky: [] }
-    const zhasni = this.#ukazane.filter((k) => neplati(k, zaznamy, ja, teraz))
+    // Súhrn nahradí až otvorené okno; kým ho nikto nevidí, má ostať.
+    const zhasni = this.#ukazane.filter((k) => !(zmeskane && jeSuhrn(k)) && neplati(k, zaznamy, ja, teraz))
     const odovzdane = JSON.stringify([poslat, zhasni, this.#potvrdene])
     if (odovzdane !== this.#odovzdane) {
       await this.o.telefon.naplanuj(poslat, this.#potvrdene, zhasni)

@@ -130,7 +130,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Zmena používateľa sa zapíše do `zmeny` (trvanlivosť `strict`) a nastaví `spinavy` skôr, než sa splní `Promise` zápisu.
 - **Miestny snapshot** (po 100 zmenách dokumentu alebo pri jeho zatvorení, ak ich má aspoň 10): jadro exportuje dokument a v jednej transakcii zmaže **len tie riadky `zmeny`, ktoré exportovaný dokument naozaj obsahuje** (podľa zoznamu ich `n`). Riadky, ktoré sú ešte v `odlozene` alebo pri ktorých import ohlásil čakajúce zmeny, ostávajú.
 - Zoznamy číta rozhranie z projekcie v pamäti, ktorá sa pri štarte postaví z poľa `hlavicka`.
-- Pri štarte jadro volá `navigator.storage.persist()`; výsledok je vidieť v „O aplikácii“ (O10; správanie vo WebView2 a WebView Androidu neoverené).
+- Pri štarte jadro volá `navigator.storage.persist()`; výsledok je vidieť v „O aplikácii“ (O10; vo WebView2 vracia `false`, pozri 0015; správanie vo WebView Androidu neoverené).
 - Na Windows a Androide obal raz denne zapíše zálohu (export bez dokumentu `zdravie`) do miestneho priečinka aplikácie (`%LOCALAPPDATA%`, nie cestovný profil); drží posledných 7 (O12).
 
 ### 4.5 Riadiace správy

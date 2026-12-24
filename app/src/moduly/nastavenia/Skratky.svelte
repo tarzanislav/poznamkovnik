@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Všetky klávesové skratky na jednom mieste. Kto pridá skratku do kódu, doplní ju aj sem. -->
 <script lang="ts">
+  import { jadro } from '../../lib/app.svelte'
   import { jeApple } from '../../lib/klavesy'
   import { txt } from '../../lib/vzhlad.svelte'
   import Okno from '../../prvky/Okno.svelte'
@@ -10,6 +11,13 @@
   const ctrl = $derived(jeApple() ? '⌘' : txt().kod.startsWith('de') ? 'Strg' : 'Ctrl')
   const alt = jeApple() ? '⌥' : 'Alt'
   const shift = '⇧ Shift'
+  /** Skratka, ktorú si človek volí v Nastaveniach a platí aj mimo aplikácie; má ju len Windows. */
+  let zInehoProgramu = $state.raw<readonly (readonly [readonly string[], string])[]>([])
+  if (__WINDOWS__) {
+    $effect(() => {
+      void import('../windows/nacitaj').then((m) => m.skratkaDoZoznamu(jadro())).then((s) => (zInehoProgramu = s), () => {})
+    })
+  }
   const casti = $derived.by((): readonly { nadpis: string; skratky: readonly (readonly [readonly string[], string])[] }[] => {
     const t = txt()
     return [
@@ -17,6 +25,7 @@
         nadpis: t.skratky.vsade,
         skratky: [
           [[alt, 'N'], t.zapis.nadpis],
+          ...zInehoProgramu,
           [[ctrl, 'K'], t.poznamky.hladat],
           [[ctrl, 'Z'], t.skratky.vratZmazane],
           [[ctrl, 'Enter'], t.skratky.ulozZapis],

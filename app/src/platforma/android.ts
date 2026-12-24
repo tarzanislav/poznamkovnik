@@ -5,7 +5,8 @@ import { addPluginListener, invoke } from '@tauri-apps/api/core'
 import { Aktualizacie, hlasAndroid, naChybu, telefonAndroid, ukon, uschovaAndroid, vezmiZdielane, vzhladPozadia, type Volaj, type Zdielane } from './android-most'
 import type { ObalPlatformy } from './rozhranie'
 
-const volaj: Volaj = async (prikaz, argumenty) => {
+/** Zavolá príkaz obalu; rovnako v Androide aj vo Windows. */
+export const volaj: Volaj = async (prikaz, argumenty) => {
   try {
     return await invoke(`plugin:obal|${prikaz}`, argumenty)
   } catch (chyba) {
@@ -42,8 +43,8 @@ function doBase64(obsah: Blob): Promise<string> {
   })
 }
 
-/** Lišty telefónu majú farbu pozadia stránky, aj keď si človek v aplikácii vybral iný vzhľad než systém. */
-function sledujVzhlad(): void {
+/** Lišty telefónu a horný pás okna majú farbu pozadia stránky, aj keď si človek v aplikácii vybral iný vzhľad než systém. */
+export function sledujVzhlad(): void {
   const platno = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
   let posledna = ''
   const zisti = () => {

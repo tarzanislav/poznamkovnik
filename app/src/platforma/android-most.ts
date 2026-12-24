@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // Časť Androidu, ktorá nepotrebuje prehliadač: prevod údajov pre doplnok „obal“
-// (src-tauri/gen/android/app/…/ObalPlugin.kt), úschova kľúčov a postup aktualizácie.
+// (src-tauri/gen/android/app/…/ObalPlugin.kt), úschova kľúčov a postup aktualizácie. Úschovu a budíky používa aj Windows.
 
 import type { StavTelefonu, UdalostTelefonu, Uschova } from '@poznamkovnik/jadro'
 import type { HlasZariadenia, NovaVerzia, Telefon, VysledokKontroly, VysledokUkonu } from './rozhranie'

@@ -2,7 +2,7 @@
 //
 // Rozhranie platformy: všetko, čo sa v prehliadači, na Androide a vo Windows robí inak.
 // Obrazovky nikdy nevolajú prehliadač ani Tauri priamo, vždy len toto rozhranie.
-// Implementácie: web.ts (prehliadač a iPhone), neskôr tauri.ts (Android, Windows). Výber: index.ts.
+// Implementácie: web.ts (prehliadač a iPhone), android.ts, windows.ts. Výber: index.ts.
 
 import type { BudikyTelefonu, Platforma, PushPrehliadaca, TextUpozornenia, UkazaneUpozornenie, Uschova } from '@poznamkovnik/jadro'
 
@@ -31,7 +31,8 @@ export interface NovaVerzia {
 
 /** Odpoveď na „Skontrolovať novú verziu“. */
 export interface VysledokKontroly {
-  readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene'
+  /** `rucne`: aplikácia to zistiť nevie, človek sa pozrie na stránku (Windows). */
+  readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene' | 'rucne'
   /** Pri „pripravena“: koľko bajtov sa ešte musí stiahnuť. */
   readonly stiahnut?: number
 }
@@ -48,7 +49,7 @@ export interface WebPush {
   ulozVyzvu(text: TextUpozornenia): Promise<void>
 }
 
-/** Budíky pripomienok v telefóne s Androidom (docs/rozhodnutia/0009 B3). */
+/** Budíky pripomienok v telefóne s Androidom (docs/rozhodnutia/0009 B3) a vo Windows (0015). */
 export interface Telefon {
   /** Pre jadro; čo zaznelo bez aplikácie, si pýta samo. */
   readonly budiky: BudikyTelefonu
@@ -60,6 +61,30 @@ export interface Telefon {
   jeSamsung(): Promise<boolean>
   /** Otvorí v nastaveniach telefónu upozornenia Poznámkovníka alebo celú jeho stránku, kde je aj batéria. */
   nastavenia(co: 'upozornenia' | 'aplikacia'): Promise<VysledokUkonu>
+}
+
+/** Skratka, ktorá platí v celom systéme; `kod` je číslo klávesu vo Windows (`KeyboardEvent.keyCode`). */
+export interface Skratka {
+  readonly ctrl: boolean
+  readonly alt: boolean
+  readonly shift: boolean
+  readonly kod: number
+}
+
+/** Čo má navyše aplikácia vo Windows (docs/rozhodnutia/0015). Beží pri hodinách aj so zavretým oknom, kým ju človek neukončí. */
+export interface PocitacWindows {
+  /**
+   * Volaj, kým je otvorený účet; dovtedy zavretie okna aplikáciu ukončí. `slova` má ponuka pri hodinách. Po `koniec` sa
+   * aplikácia ukončí. Opakované volanie len zmení slová a prijímateľov.
+   */
+  pripoj(slova: { readonly otvorit: string; readonly zapisat: string; readonly ukoncit: string }, volaj: { zapis(): void; zavrete(): void; koniec(): Promise<unknown> }): void
+  odpoj(): void
+  /** Ukáže jednu vetu ako oznámenie systému. */
+  povedz(nadpis: string, text: string): Promise<VysledokUkonu>
+  /** Spúšťa sa s Windows? S hodnotou to najprv nastaví. */
+  spustanie(zapnut?: boolean): Promise<boolean>
+  /** Bez skratky ju vypne. Pri „obsadena“ ostala tá doterajšia. */
+  skratka(skratka: Skratka | null): Promise<'hotovo' | 'obsadena' | 'nejde'>
 }
 
 /** Čítanie nahlas. Text pritom neodíde na internet, preto číta len hlas, ktorý beží v zariadení (docs/rozhodnutia/0012). */
@@ -139,8 +164,9 @@ export interface ObalPlatformy {
 
   /** Chýba tam, kde upozornenia nejdú cez prehliadač. */
   readonly webPush?: WebPush
-  /** Len Android. */
+  /** Android a Windows. */
   readonly telefon?: Telefon
+  readonly windows?: PocitacWindows
   /** Ktoré upozornenia ukázal systém sám, bez otvorenej aplikácie; každé vráti raz. Chýba, kde to nevie. */
   ukazane?(): Promise<readonly UkazaneUpozornenie[]>
 
