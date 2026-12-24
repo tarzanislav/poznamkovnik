@@ -123,13 +123,25 @@ V novom recepte je „Recept z fotky“. V slovenčine a češtine sa tlačená 
 
 - Oba slovníky sa použijú naraz. Presnosť aj čas sú rovnaké ako s jedným správnym a človeka sa netreba pýtať, v akom jazyku je kuchárka.
 - **Web:** asi 5,7 MB sa stiahne z vlastnej adresy, až keď niekto vyberie prvú fotku; okno to vopred povie. Potom ich drží pomocný skript (zoznam `NA_VYZIADANIE`) a čítanie funguje bez internetu.
-- **Android:** súbory sú v APK. @@APK@@
+- **Android:** súbory sú v APK. Každý z dvoch procesorov má svoju kópiu, preto by APK narástla z 22,7 MB odhadom o 11 MB (nemerané).
 - **Pravidlá stránky (CSP) sa nemenili.** Vlákno aj WebAssembly sú z vlastnej adresy a to už povoľovali.
 - Pred čítaním sa vyrovná svetlo (tieň ruky, tmavý kraj) a natočenie. Bez vyrovnania natočenia sa stĺpce pomiešajú: slov bolo správne 89 %, s ním 98 %. Skúša sa aj viac naklonená a hore nohami otočená strana.
 
 ### Namerané
 
-@@MERANIE@@
+**Stav: vypnuté, hranicu zo zadania (90 % slov a 95 % množstiev) to neprešlo.** Čítanie je len v tejto vetve (`praca/hlasfoto-rozpoznanie`), v aplikácii je namiesto neho návod.
+
+Meraná je celá cesta v Chrome na 50 vyrobených fotkách (12 Mpx, natočenie do 5°, perspektíva, tieň, prehnutá strana, šum, JPEG). Množstvo je správne, keď ho aplikácia po rozdelení priradí k správnej surovine. Podľa prvej sady vznikli opravy, preto o hranici nehovorí nič; ostatné tri sú zmerané vždy skôr, než sa podľa nich čokoľvek zmenilo.
+
+| Sada | Fotiek | Slová | Množstvá | Čo pokazilo množstvá |
+| --- | --- | --- | --- | --- |
+| prvá, ladiaca | 14 | 98,8 % | 96,9 % (124 zo 128) | znak ½ |
+| druhá | 10 | 98,5 % | 92,3 % (84 z 91) | odrážka pred jednotkou, surovina zalomená v zátvorke |
+| tretia | 10 | 99,0 % | 90,8 % (79 z 87) | odrážka prečítaná ako „=“ alebo „»«“ |
+| štvrtá, rozhodujúca | 12 | 96,5 % | 92,7 % (76 z 82) | jedna strana, na ktorej sa zliali dva stĺpce; ostatných 11 bolo bez chyby |
+| horšie fotky (rozmazané, 6 až 8°) | 4 | 70,2 % | 73,0 % (27 z 37) | jedna sa neprečítala vôbec, potom opravené |
+
+**Čo chýba:** vlastné rozdelenie strany na stĺpce pred čítaním (Tesseract ho robí sám a raz z dvanástich zle), potom nová sada a skutočné fotky z kuchárok. Meranie je v `skusky/recept-z-fotky`.
 
 ## Dáta
 
@@ -154,7 +166,7 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 7. Recepty majú vlastné hľadanie, v spoločnom hľadaní v poznámkach zatiaľ nie sú.
 8. Suroviny pri kroku nájde aplikácia podľa slov v texte. Keď si nie je istá, neukáže nič; celý zoznam je vždy na jedno ťuknutie.
 
-9. Rozpoznanie z fotky je zapnuté, lebo prešlo hranicou zo zadania (90 % slov, 95 % množstiev); pri iných jazykoch aplikácie než slovenčina a čeština je tam len návod.
+9. Rozpoznanie z fotky je len v tejto vetve, lebo neprešlo hranicou zo zadania.
 10. Zbierka nemá obrázky; vlastné recepty ich tiež nemajú. Označenie „Zatiaľ nevyskúšané“ je len v zbierke, vlastná kópia je už recept toho, kto si ju upravuje.
 
 ## Neoverené
