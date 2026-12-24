@@ -352,8 +352,12 @@ def skuska_j12(s) -> None:
     stiahni_novu(otec)
     otvor_vo_verzii(otec, NOVA)
     rovnake(s, otec_pred, otec, "aj kto novú verziu dostane až pri otvorení, má všetko")
+    # Najprv úložisko: keby sa text stratil, chýbal by už tu. Do poľa sa číta až po otvorení okna, preto sa naň počká.
+    rozpisane = "Rozpísané pred prechodom\na nedokončené"
+    s.over(any(x["hodnota"] == json.dumps(rozpisane, ensure_ascii=False) for x in otec.databaza("miestne")), "rozpísaný rýchly zápis je po prechode v zariadení")
     otec.tl("Zapísať").first.click()
-    s.over(otec.s.get_by_label("Čo si chceš zapísať?").input_value() == "Rozpísané pred prechodom\na nedokončené", "čo bolo rozpísané v rýchlom zápise, tam aj je")
+    cakaj(lambda: otec.s.get_by_label("Čo si chceš zapísať?").input_value() == rozpisane, "rozpísaný text v poli", 10)
+    s.ok("čo bolo rozpísané v rýchlom zápise, tam aj je")
     otec.tl("Uložiť ako poznámku").click()
 
     # Neodoslané odíde až z novej verzie.

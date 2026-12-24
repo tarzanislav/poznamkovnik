@@ -2577,10 +2577,10 @@ def skuska_x(s: Skuska) -> None:
     z.s.locator(".stitky").locator("visible=true").wait_for()
     z.ctx.clock.run_for(400)
     z.fot(str(s.priecinok / "x-zapis.png"))
-    s.over(oznam.count() == 1 and not z.s.evaluate("""() => {
-      const t = document.querySelector('.toast').getBoundingClientRect()
-      return [...document.querySelectorAll('.stitky, .pole-pridat')].filter((e) => e.checkVisibility()).some((e) => { const r = e.getBoundingClientRect(); return r.top < t.bottom && r.bottom > t.top })
-    }"""), "oznam o uloženej pripomienke nezakrýva štítky ani pole, keď človek hneď píše ďalšiu")
+    s.over(oznam.count() == 0 and not z.s.evaluate("""() => {
+      const t = document.querySelector('.toast')?.getBoundingClientRect()
+      return t && [...document.querySelectorAll('.stitky, .pole-pridat')].filter((e) => e.checkVisibility()).some((e) => { const r = e.getBoundingClientRect(); return r.top < t.bottom && r.bottom > t.top })
+    }"""), "len čo človek píše ďalšiu, oznam o uloženej pripomienke uvoľní miesto štítkom")
     z.s.get_by_label("Nová pripomienka").locator("visible=true").fill("")
     z.chod("nastavenia")
     z.s.get_by_role("radio", name="5:00 PM").check(force=True)
