@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R90–R93; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -230,6 +230,10 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R66 | **Kto nápady vidí a čo prežije:** prvý nápad na dvoch zariadeniach bez internetu, kôš, neplatný zápis, stav z novšej verzie, člen rodiny, záloha a spojenie účtov. | Oba nápady sú v jednom dokumente; rodina nemá dokument ani kľúč; odkaz na poznámku vedie po spojení na tú istú poznámku. | 0014 | hotovy |
 | R67 | **Náhodné série** ako R33 nad nápadmi. Celok: `SERIA=napady SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | Rovnaký `stav` aj to, čo vidno; čo nikto nezmazal, vidno všade; každý nápad raz. | 0014 | hotovy |
 | R72 | **Suroviny do nákupu z dvoch telefónov** (`app/test/nakup-z-dvoch.test.ts`): po sebe; naraz ten istý recept, aj s iným počtom porcií; dva recepty so spoločnou surovinou, ktorá na zozname nie je alebo je; Vrátiť; ručná úprava, pridanie a zmazanie množstva naraz s odoslaním; zmena jednotky a množstva verziou 0.1.2. | Každá vec je na obrazovke raz, súčet sedí na oboch telefónoch (200 + 500 + 300 = 1 000 g) a ďalšie odoslanie nič nezdvojí. Vrátiť vezme späť len svoj recept. 0.1.2 vidí celé množstvo a jej číslo platí. | KONTROLA-7, L2 | hotovy |
+| R90 | **Jeden nájom v mesiaci:** jeden zaplatí, druhý bez internetu najprv posunie splatnosť o pár dní a zaplatí tiež; dve naozajstné platby v mesiaci; Id pri mesačnej, štvrťročnej, ročnej, týždennej a dvojtýždennej. | V prvom prípade je výdavok jeden, v druhom dva; opakované ťuknutie na tú istú splatnosť nič nepridá. | 0013 | hotovy |
+| R91 | **„Zaplatené“ a „Vrátiť“ naraz:** navrch má raz jeden, raz druhý; druhý medzitým zaplatil dva mesiace; obaja vrátia; vrátenie po spojení. | Platba a výdavok hovoria vždy to isté: zaplatené je, kým to aspoň jeden nevrátil. Zmazaný výdavok ostane zmazaný. | 0013 | hotovy |
+| R92 | **Spoločný rozpočet začnú dvaja v inej mene:** obaja bez internetu, jeden skôr a online; zmena meny hneď po prvých zápisoch. | Každá suma sa ráta v mene, v ktorej ju človek napísal, a mena rozpočtu je tá skoršia; kto začal sám, tomu zápisy po zmene meny v súčtoch ostanú. | 0013 | hotovy |
+| R93 | **Dátum zo staršej verzie:** „Hotovo“ v novej verzii a potom skorší aj neskorší dátum z 0.1.x, ďalšie „Hotovo“ a vrátenie; oprava dátumu v novej verzii súbežne s „Hotovo“. | Všade je dátum, ktorý človek napísal, a ďalšie „Hotovo“ ráta od neho; súbežné „Hotovo“ v novej verzii platí ako v R32. | 0001 M7, 0009 | hotovy |
 
 ## V – Server
 

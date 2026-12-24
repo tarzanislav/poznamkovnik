@@ -38,6 +38,13 @@ export function platnePridelenie(p: Pridelenie, prijal?: { readonly kto?: unknow
 /** Výskyt, na ktorý vec posunulo „Hotovo“, ako kľúč do mapy `posunute_na`. Mená výskytov sú v abecednom poradí aj časovom. */
 export const kamPosunulo = (z: Zapis): string | undefined => (z['termin'] === undefined ? (z['do'] as Datum | undefined) : menoVyskytu(z['termin'] as MiestnyTermin))
 
+/**
+ * Kam vec posunulo „Hotovo“, z mapy `posunute_na`: `true` je posun, `false` dátum, ktorý napísal človek. Dátum, ktorý v nej nie
+ * je, zapísala verzia 0.1.x; tá mapu nepozná, a preto po nej platí to, čo zapísala, nie starší posun.
+ */
+export const platnePosuny = (mapa: Zapis, zapisany: string | undefined): readonly string[] =>
+  zapisany !== undefined && Object.hasOwn(mapa, zapisany) ? Object.keys(mapa).filter((k) => mapa[k] === true) : []
+
 const jeVyskyt = (k: string): boolean => {
   const [datum, cas, navyse] = k.split('T')
   return navyse === undefined && denZDatumu(datum) !== undefined && (cas === undefined || minutyZCasu(cas) !== undefined)
