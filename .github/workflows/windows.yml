@@ -1,0 +1,114 @@
+name: Windows (skúšobný inštalátor)
+
+# Inštalátor bez tajomstiev a bez podpisu, preto Windows pri ňom varuje (docs/prevadzka/windows-navod.md).
+# Výsledok je príloha behu „Poznamkovnik-Windows“.
+on:
+  workflow_dispatch:
+  push:
+    branches: [praca/windows, vyvoj]
+    paths:
+      - 'src-tauri/**'
+      - '!src-tauri/gen/android/**'
+      - 'app/**'
+      - 'packages/jadro/**'
+      - 'packages/protokol/**'
+      - 'adresy.json'
+      - 'odkazy.json'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/windows.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUST: 1.97.0
+  TAURI_CLI: 2.13.1
+
+jobs:
+  windows:
+    name: Inštalátor a skúška
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Webová časť
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          node src-tauri/nastroje/web-windows.mjs
+
+      - name: Nástroje (Rust, Tauri)
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --component clippy,rustfmt --target x86_64-pc-windows-msvc
+          npm install --prefix "$RUNNER_TEMP/tauri" --no-audit --no-fund --ignore-scripts "@tauri-apps/cli@$TAURI_CLI"
+          cygpath -w "$RUNNER_TEMP/tauri/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Kontrola a testy Rustu
+        working-directory: src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+      - name: Zostavenie
+        working-directory: src-tauri
+        run: |
+          mkdir -p ../vysledok
+          node nastroje/nastavenie.mjs > "$RUNNER_TEMP/nastavenie.json"
+          postav() {
+            rm -rf target/release/bundle
+            tauri build --ci --bundles nsis --config "$RUNNER_TEMP/nastavenie.json" "${@:2}" -- --locked
+            cp target/release/bundle/nsis/*-setup.exe "$1"
+          }
+          # Vyššia verzia na skúšku inštalácie cez starú.
+          postav "$RUNNER_TEMP/nova.exe" --config '{"version":"99.0.0"}'
+          postav ../vysledok/Poznamkovnik-Windows.exe
+          cd ../vysledok
+          sha256sum Poznamkovnik-Windows.exe | tee Poznamkovnik-Windows.exe.sha256
+          ls -la . ../src-tauri/target/release/poznamkovnik.exe
+
+      - name: Skúška pod prihláseným účtom
+        shell: powershell
+        run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Novsi "$env:RUNNER_TEMP\nova.exe" -Snimky snimky\prihlaseny -Ucet prihlaseny
+
+      - name: Skúška pod bežným účtom bez práv správcu
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Novsi "$env:RUNNER_TEMP\nova.exe" -Snimky snimky\bezny -Ucet bezny
+
+      # Dočasné: porovnanie znenia licencie WebView2 so SDK.
+      - name: Licencia WebView2
+        if: always()
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/wv2.zip" https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.3650.58
+          unzip -p "$RUNNER_TEMP/wv2.zip" LICENSE.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-snimky
+          path: snimky/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Poznamkovnik-Windows
+          path: vysledok/
+          if-no-files-found: error
+          retention-days: 14
