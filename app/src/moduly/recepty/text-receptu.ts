@@ -44,9 +44,6 @@ export function rozdelOdsek(odsek: string): readonly string[] {
   return odsek.split(/(?<=\p{L}{3}[.!?]|\)[.!?])\s+(?=\p{Lu})/u).map((x) => x.trim()).filter(Boolean)
 }
 
-/** Riadok, ktorý je len nadpisom postupu: „Postup:“, „Príprava“. */
-export const jeNadpisPostupu = (r: string): boolean => /^[^\p{L}\d]*$/u.test(r.slice(POSTUP.exec(r)?.[0].length ?? 0))
-
 export function rozdelText(text: string): RozdelenyText {
   const riadky = text.split(/\r?\n/).map((r) => r.replace(/[\s\u00a0]+/g, ' ').trim()).filter((r) => r !== '')
   let porcie: number | undefined

@@ -32,12 +32,6 @@ importers:
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
-      '@tesseract.js-data/ces':
-        specifier: 1.0.0
-        version: 1.0.0
-      '@tesseract.js-data/slk':
-        specifier: 1.0.0
-        version: 1.0.0
       loro-crdt:
         specifier: 1.21.1
         version: 1.21.1
@@ -68,9 +62,6 @@ importers:
       qr:
         specifier: 0.7.2
         version: 0.7.2
-      tesseract.js-core:
-        specifier: 7.0.0
-        version: 7.0.0
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: 7.3.3
@@ -698,12 +689,6 @@ packages:
   '@tauri-apps/api@2.13.0':
     resolution: {integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==}
 
-  '@tesseract.js-data/ces@1.0.0':
-    resolution: {integrity: sha512-mXnVy8WoG/ImbrpN5oggaBBMSrHQH+hKbgkbPQeVY6MChIDDZT1H+e2I4eiAvl+fypfIbiqpIcodGex03PXvfw==}
-
-  '@tesseract.js-data/slk@1.0.0':
-    resolution: {integrity: sha512-F6iaXlIUkqW+FRV6O/HUOPw5jMAs/Z73zq4XqgHls+6V/f6E/8QgzRu9dn+hlEm4VuxNdiL0qSuJLtqQVBkGzA==}
-
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
@@ -1192,9 +1177,6 @@ packages:
   svelte@5.61.1:
     resolution: {integrity: sha512-2YU/U7NOZETqZwyug2CM/tGF361yMEq6XwRvs1pArKGUixpLTbPKUN8oFuDi26Vtzj0QDuullT3NEAuRW4j0FQ==}
     engines: {node: '>=18'}
-
-  tesseract.js-core@7.0.0:
-    resolution: {integrity: sha512-WnNH518NzmbSq9zgTPeoF8c+xmilS8rFIl1YKbk/ptuuc7p6cLNELNuPAzcmsYw450ca6bLa8j3t0VAtq435Vw==}
 
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
@@ -1726,10 +1708,6 @@ snapshots:
 
   '@tauri-apps/api@2.13.0': {}
 
-  '@tesseract.js-data/ces@1.0.0': {}
-
-  '@tesseract.js-data/slk@1.0.0': {}
-
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -2239,8 +2217,6 @@ snapshots:
       zimmerframe: 1.1.5
     transitivePeerDependencies:
       - '@typescript-eslint/types'
-
-  tesseract.js-core@7.0.0: {}
 
   tinybench@6.2.5: {}
 

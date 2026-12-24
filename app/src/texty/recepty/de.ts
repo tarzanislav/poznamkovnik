@@ -39,10 +39,11 @@ export const de: TextyReceptov = {
 
   fotka: {
     nadpis: 'Rezept vom Foto',
+    uvod: 'Handy und Computer können Text aus einem Foto kopieren.',
     iphone: 'Öffne das Foto in der App Fotos, halte den Finger auf den Text und tippe auf Kopieren.',
     android: 'Öffne das Foto in Google Fotos, tippe auf Lens, wähle den Text aus und kopiere ihn. Das Foto wird dabei von Google verarbeitet.',
-    windows: 'Öffne das Foto auf dem Bildschirm, drücke Win + Umschalt + T, markiere den Text und kopiere ihn. Das geht auch im Snipping Tool.',
-    potom: 'Füge den kopierten Text dann hier ein; Zutaten und Zubereitung werden von selbst getrennt.',
+    windows: 'Öffne das Foto auf dem Bildschirm, drücke in Windows 11 Win + Umschalt + T, markiere den Text und kopiere ihn. Das geht auch im Snipping Tool.',
+    potom: 'Füge den kopierten Text dann hier ein; Zutaten und Zubereitung werden von selbst getrennt. Vergleiche die Zahlen mit dem Foto.',
   },
 
   detail: {

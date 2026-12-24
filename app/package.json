@@ -14,8 +14,6 @@
     "@fontsource-variable/onest": "5.3.2",
     "@poznamkovnik/jadro": "workspace:*",
     "@tauri-apps/api": "2.13.0",
-    "@tesseract.js-data/ces": "1.0.0",
-    "@tesseract.js-data/slk": "1.0.0",
     "loro-crdt": "1.21.1",
     "loro-prosemirror": "0.4.4",
     "prosemirror-commands": "1.7.2",
@@ -25,8 +23,7 @@
     "prosemirror-state": "1.4.4",
     "prosemirror-transform": "1.13.0",
     "prosemirror-view": "1.44.4",
-    "qr": "0.7.2",
-    "tesseract.js-core": "7.0.0"
+    "qr": "0.7.2"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.3",

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { menoProstredia } from '../../../platforma/web'
+import { menoProstredia } from '../../platforma/web'
 
 export type Navod = 'iphone' | 'android' | 'windows'
 
@@ -11,4 +11,4 @@ export function navody(agent: string, dotyk: number): readonly Navod[] {
   if (meno.startsWith('Windows')) return ['windows']
   return ['iphone', 'android', 'windows']
 }
-export const MENA: Readonly<Record<Navod, string>> = { iphone: 'iPhone, iPad', android: 'Android', windows: 'Windows 11' }
+export const MENA: Readonly<Record<Navod, string>> = { iphone: 'iPhone, iPad', android: 'Android', windows: 'Windows' }

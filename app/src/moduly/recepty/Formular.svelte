@@ -11,8 +11,8 @@
   import { normalizuj } from '../../lib/text'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
-  import Lenivo from '../../prvky/Lenivo.svelte'
   import Segment from '../../prvky/Segment.svelte'
+  import OknoFotky from './OknoFotky.svelte'
   import OknoVlozenia from './OknoVlozenia.svelte'
   import Porcie from './Porcie.svelte'
   import { rozoberSuroviny, textSurovin } from './suroviny'
@@ -176,9 +176,7 @@
 </div>
 
 {#if vklada === 'text'}<OknoVlozenia {rozdel} zavri={() => (vklada = undefined)} />{/if}
-{#if vklada === 'fotka'}
-  <Lenivo nacitaj={() => import('./fotka/OknoFotky.svelte').then((m) => m.default)} vlastnosti={{ rozdel, vlozText: () => (vklada = 'text'), zavri: () => (vklada = undefined) }} />
-{/if}
+{#if vklada === 'fotka'}<OknoFotky vlozText={() => (vklada = 'text')} zavri={() => (vklada = undefined)} />{/if}
 
 <style>
   .posun {

@@ -12,9 +12,6 @@ export interface Cast {
   readonly strop: number
 }
 
-/** Čítanie receptu z fotky: jadro Tesseract, jeho vlákno a dva slovníky. Stiahne sa, až keď to niekto prvý raz použije. */
-const ROZPOZNANIE = /^assets\/(tesseract|slk|ces)[.-]/
-
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
 export const CASTI: readonly Cast[] = [
   // Bez tohto sa neukáže nič. Na „pomalom 3G“ je každých 40 kB sekunda čakania navyše.
@@ -24,9 +21,8 @@ export const CASTI: readonly Cast[] = [
   // zbierka 104 receptov v dvoch jazykoch s čítaním nahlas 51 kB (sťahuje sa len jeden jazyk), Rozpočet so slovníkom kategórií
   // v piatich jazykoch 45 kB, Nápady a ciele rýchleho zápisu s textami v piatich jazykoch 33 kB; prvá obrazovka na ne nečaká
   // a zbierka sa číta, až keď ju niekto otvorí.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !ROZPOZNANIE.test(s), strop: 685 },
-  { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm') && !ROZPOZNANIE.test(s), strop: 1050 },
-  { nazov: 'čítanie receptu z fotky', patri: (s) => ROZPOZNANIE.test(s), strop: 5800 },
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 685 },
+  { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
   { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s), strop: 820 },

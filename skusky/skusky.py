@@ -3523,7 +3523,7 @@ HLAS_OBALU = """{
 
 
 def skuska_v4(s: Skuska) -> None:
-    """Čítanie nahlas hlasom telefónu a recept z fotky: fotka zariadenie neopustí a bez človeka sa nič neuloží."""
+    """Čítanie nahlas hlasom telefónu v aplikácii pre Android a návod, ako dostať recept z fotky."""
     # ── v aplikácii pre Android číta hlas telefónu ──
     t = s.nove("telefon").otvor("/licencie.txt")
     t.ctx.add_init_script(OBAL_ANDROID)
@@ -3554,85 +3554,27 @@ def skuska_v4(s: Skuska) -> None:
     cakaj(lambda: volania()[-1] == "hlas_zastav", "odchod z varenia čítanie zastaví", 5)
     s.ok("druhé ťuknutie aj odchod z varenia čítanie zastavia")
 
-    # ── recept z fotky ──
+    # ── recept z fotky: návod na skopírovanie textu ──
     z = ucet(s, "babka")
-    fotka = str(KOREN / "skusky/recept.webp")
-    okno, pole = z.s.get_by_role("dialog"), z.s.get_by_label("Text z fotky")
-
-    def otvor_okno() -> None:
-        z.s.evaluate("location.hash = '#/recepty/novy'")
-        z.tl("Recept z fotky").click()
-        okno.get_by_role("button", name="Vybrať fotku").wait_for()
-
-    def vyber(subor) -> None:
-        okno.locator("input[type=file]").set_input_files(subor)
-        okno.get_by_role("progressbar").or_(pole).or_(okno.get_by_role("alert")).first.wait_for()
-        okno.get_by_role("progressbar").wait_for(state="detached", timeout=120_000)
-
-    cakaj(lambda: z.s.evaluate("navigator.serviceWorker.controller !== null"), "aplikácia je v zariadení celá", 60)
-    otvor_okno()
-    s.over("Fotka ostane v tomto zariadení" in z.text() and "stiahne asi 6 MB" in z.text() and "spracuje Google" in z.text(), "okno povie, že fotka ostáva v zariadení, koľko sa stiahne a pri návode cez Objektív aj to, že fotku spracuje Google")
-    z.fot(str(s.priecinok / "v4-okno.png"))
-    z.bez_siete()
-    vyber(fotka)
-    cakaj(lambda: okno.get_by_role("alert").count() == 1, "odpoveď bez internetu", 20)
-    s.over("Na prvé použitie treba internet" in z.text() and okno.get_by_role("button", name="Vložiť celý recept").count() == 1, "prvý raz bez internetu to povie a ponúkne návod")
-    z.so_sietou()
-    poziadavky: list[tuple[str, str]] = []
-    z.s.on("request", lambda r: poziadavky.append((r.method, r.url)))
-    zaciatok = time.monotonic()
-    vyber(fotka)
-    s.merania["recept_z_fotky_s"] = round(time.monotonic() - zaciatok, 1)
-    text = pole.input_value()
-    s.over(all(v in text for v in ("Zemiaková polievka s hubami", "500 g zemiakov", "2 strúčiky cesnaku", "1 l vody", "varíme 25 minút")) and "? lyžičky mletej rasce" in text, f"text je prečítaný a kde sa zlomok prečítať nedal, je otáznik")
-    s.over("Skontroluj čísla podľa fotky. Kde je otáznik" in z.text(), "aplikácia povie, že čísla treba skontrolovať")
-    cudzie = [p for p in poziadavky if not (p[0] == "GET" and p[1].startswith((f"{WEB}/assets/", "blob:"))) and not p[1].startswith(SYNC)]
-    s.over(cudzie == [] and not any(b"olievka" in ramec for _, _, ramec in z.ramce), f"čítanie si zo siete vzalo len súbory aplikácie: {cudzie}")
-    z.fot(str(s.priecinok / "v4-text.png"))
-    okno.get_by_role("button", name="Zväčšiť fotku").click()
-    z.fot(str(s.priecinok / "v4-zvacsena.png"))
-    z.zavri_okno()
-    z.s.evaluate("location.hash = '#/recepty'")
-    s.over("Zapíš si prvý recept" in z.text(), "zavretie okna nič neuloží")
-
-    # Druhý raz bez internetu, ako v kuchyni na chate.
-    cakaj(lambda: z.s.evaluate("caches.keys().then(async (k) => (await Promise.all(k.map(async (m) => (await (await caches.open(m)).keys()).map((r) => r.url)))).flat().filter((u) => /\\/(tesseract|slk|ces)[.-]/.test(u)).length)") == 4, "súbory na čítanie sú v zariadení", 20)
-    z.bez_siete()
-    z.obnov_stranku()
-    otvor_okno()
-    cakaj(lambda: "stiahne asi" not in z.text(), "o sťahovaní sa už nehovorí", 5)
-    vyber({"name": "stena.png", "mimeType": "image/png", "buffer": base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")})
-    s.over("text prečítať nedá" in z.text() and pole.count() == 0, "z fotky bez textu nevznikne nezmysel")
-    vyber(fotka)
-    s.ok("druhý raz to funguje aj bez internetu")
-    pole.fill(pole.input_value().replace("? lyžičky", "½ lyžičky"))
+    okno = z.s.get_by_role("dialog")
+    z.s.evaluate("location.hash = '#/recepty/novy'")
+    z.tl("Recept z fotky").click()
+    cakaj(lambda: "Google Fotky" in z.text(), "návod", 5)
+    s.over("Fotku pri tom spracuje Google" in z.text() and "Win + Shift" not in z.text(), "v telefóne s Androidom je len návod preň a hovorí, že fotku spracuje Google")
+    z.fot(str(s.priecinok / "v4-navod.png"))
+    okno.get_by_role("button", name="Vložiť celý recept").click()
+    pole = z.s.get_by_label("Text receptu")
+    pole.fill("Zemiaková polievka\n4 porcie\nSuroviny:\n500 g zemiakov\n2 lyž. oleja\nPostup:\nZemiaky uvaríme.\nPridáme olej.")
     okno.get_by_role("button", name="Rozdeliť", exact=True).click()
     okno.wait_for(state="detached")
-    s.over(z.s.get_by_label("Názov").input_value() == "Zemiaková polievka s hubami" and "½ lyžičky mletej rasce" in z.s.get_by_label("Suroviny").input_value(), "opravený text sa rozdelí do polí receptu")
-    z.fot(str(s.priecinok / "v4-formular.png"))
+    s.over(z.s.get_by_label("Názov").input_value() == "Zemiaková polievka" and "500 g zemiakov" in z.s.get_by_label("Suroviny").input_value(), "z návodu vedie jedno tlačidlo k vloženiu a skopírovaný text sa rozdelí")
     z.tl("Hotovo").click()
-    z.s.get_by_role("heading", name="Zemiaková polievka s hubami", level=1).wait_for()
-    cakaj(lambda: all(v in " ".join(z.text().split()) for v in ("500 g zemiakov", "½ lyžičky mletej rasce", "Huby namočíme na")), "uložený recept", 5)
-    s.ok("recept uložil až človek")
-    z.so_sietou()
+    z.s.get_by_role("heading", name="Zemiaková polievka", level=1).wait_for()
+    cakaj(lambda: "2 lyžice" in z.text(), "skratka lyž. je lyžica", 5)
 
-    # Počítač: fotka a text vedľa seba. Dvojnásobné písmo na telefóne vo všetkých jazykoch.
-    z.s.set_viewport_size({"width": 1200, "height": 850})
-    otvor_okno()
-    vyber(fotka)
-    s.over(z.s.evaluate("() => { const [f, t] = ['.posun img', '.vysledok textarea'].map((x) => document.querySelector(`dialog ${x}`).getBoundingClientRect()); return f.right <= t.left && t.width > 400 }"), "na počítači je fotka vedľa textu")
-    z.fot(str(s.priecinok / "v4-pocitac.png"))
+    # Dvojnásobné písmo vo všetkých jazykoch.
     z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
     zle: list[str] = []
-
-    def zmeraj(co: str) -> None:
-        for sirka in (390, 320):
-            z.s.set_viewport_size({"width": sirka, "height": 844})
-            z.s.wait_for_timeout(400)
-            zle.extend(f"{co}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
-    zmeraj("text z fotky")
-    z.fot(str(s.priecinok / "v4-velke-pismo.png"))
-    z.zavri_okno()
     for j, meno in JAZYKY.items():
         z.s.evaluate("location.hash = '#/nastavenia'")
         z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
@@ -3640,8 +3582,10 @@ def skuska_v4(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/recepty/novy'")
         z.s.locator(".vlozit button").nth(1).click()
         z.s.locator("dialog h2").wait_for()
-        s.over(z.s.locator("dialog .tl.hlavne").count() == (1 if j in ("sk", "cs") else 0) and "Google" in z.text(), f"{j}: " + ("fotka aj návod" if j in ("sk", "cs") else "len návod, slovník na tento jazyk nie je"))
-        zmeraj(j)
+        for sirka in (390, 320):
+            z.s.set_viewport_size({"width": sirka, "height": 844})
+            z.s.wait_for_timeout(400)
+            zle.extend(f"{j}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
         z.s.keyboard.press("Escape")
         z.s.locator("dialog[open]").wait_for(state="detached")
     s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))

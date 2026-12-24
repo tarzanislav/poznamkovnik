@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { RECEPT_NAHLAS, skuskaFotky, skuskaHlasu } from './skuska_receptov.mjs'
+import { RECEPT_NAHLAS, skuskaHlasu } from './skuska_hlasu.mjs'
 import { skuskaPripomienok, TAJNE_NAZVY } from './skuska_pripomienok.mjs'
 import { cisloVerzie as cisloZVerzie } from '../../scripts/vydanie-android.mjs'
 
@@ -269,9 +269,8 @@ over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).kod ===
 over('ok' in (await s.volaj('plugin:obal|uschova_zmaz', { nazov: 'skuska' })), 'úschova zmazala')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === undefined, 'po zmazaní je prázdno')
 
-// ── čítanie receptu nahlas a recept z fotky ──
+// ── čítanie receptu nahlas ──
 await skuskaHlasu({ shell, over, skusaj, pockaj, snimka, klikni, okno, naseOkno }, s)
-await skuskaFotky({ over, skusaj, snimka, klikni }, s)
 s.zavri()
 
 // ── pripomienky pri zavretej aplikácii ──

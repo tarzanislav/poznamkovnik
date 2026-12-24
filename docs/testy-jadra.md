@@ -323,6 +323,6 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 | Z-7 | Aktualizácia z verzie na verziu so zachovaním dát a spárovania. | všetky tri platformy |
 | Z-8 | Hlavné okno a lístok na ploche súčasne; dve záložky webovej verzie. | Windows, prehliadač |
 | Z-9 | Android: nový telefón obnovený zo zálohy Google nemá dáta ani kľúče Poznámkovníka. | Android |
-| Z-11 | Android: slovenský a český recept prečítaný nahlas; bez slovenského hlasu vedie tlačidlo do nastavení a po pridaní hlasu sa recept prečíta (0012). | Android s hlasom Google a so Samsungom |
-| Z-12 | Recept z fotky zo skutočnej kuchárky: jeden aj dva stĺpce, lesklý papier, tieň; ako dlho to trvá (0012). | iPhone na ploche, starší Android |
 | Z-10 | Školská sieť s kontrolou šifrovaného prenosu: WebSocket prejde. | školský počítač (po 8. 1.) |
+| Z-11 | Android: slovenský a český recept prečítaný nahlas; bez slovenského hlasu vedie tlačidlo do nastavení a po pridaní hlasu sa recept prečíta (0012). | Android s hlasom Google a so Samsungom |
+| Z-12 | „Recept z fotky“: prejdi návod presne podľa slov, skopíruj text zo strany kuchárky a vlož ho; ako dopadli mäkčene a čísla (0012). | iPhone, Android, Windows 11 |

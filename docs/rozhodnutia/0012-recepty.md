@@ -109,27 +109,21 @@ V aplikácii pre Android ďalej platí:
 
 ## Recept z fotky
 
-V novom recepte je „Recept z fotky“. V slovenčine a češtine sa tlačená strana prečíta **v zariadení**, fotka ani text ho neopustia a fotka sa ani neuloží. V každom jazyku je v tom okne aj návod, ako text skopírovať funkciou zariadenia (iPhone, Android, Windows); podľa zariadenia sa ukáže ten jeho. Pri Androide hovorí, že cez Objektív fotku spracuje Google.
+**Aplikácia fotku sama nečíta.** V novom recepte je „Recept z fotky“: krátky návod, ako text skopírovať funkciou zariadenia, a tlačidlo na jeho vloženie. Ukáže sa návod pre toto zariadenie (iPhone, Android, Windows); kde nie je jasné, všetky tri. Pri Androide hovorí, že cez Objektív fotku spracuje Google. Posledná veta pripomína skontrolovať čísla.
 
-- **Nič sa neuloží samo.** Text ide do poľa vedľa fotky s vetou „Skontroluj čísla podľa fotky.“ Do receptu sa rozdelí až tlačidlom Rozdeliť; zavretie okna ho zahodí.
-- **Otáznik namiesto hádania.** Slovníky nepoznajú znaky ½, ¼, ¾. Kde sa zlomok nedá určiť, napíše sa „? lyžičky“ a okno povie, že ho treba doplniť. Rozbor taký riadok berie ako surovinu bez množstva.
-- **Oprava zámen** (`fotka/oprav.ts`, čistá funkcia) mení len to, čo inak nedáva zmysel: „11 vody“ → „1 l vody“, „5OO g“ → „500 g“, „14 lyžičky“ → „¼ lyžičky“ (pri štrnástich by bolo „lyžičiek“), „180 "C“ → „180 °C“. Spája aj vety zalomené na strane a vynechá číslo strany.
-- **Keď sa text nenájde,** okno to povie a ponúkne návod; nezmysel nevloží.
-- **V aplikácii pre Android sa odfotiť priamo nedá,** len vybrať fotku. Obal by práve odfotenú fotku nechal v priečinku aplikácie, a okno hovorí, že sa neukladá.
+### Prečo sa nečíta v zariadení
 
-### Čím sa číta
+Vyskúšané bolo rozpoznanie priamo v zariadení (Tesseract vo WebAssembly, slovenský a český slovník) aj s opravou bežných zámen, oknom s fotkou vedľa textu a sťahovaním až pri prvom použití. Fungovalo, aj bez internetu a bez zmeny pravidiel stránky, ale **neprešlo hranicou zo zadania** (90 % slov a 95 % množstiev), preto zapnuté nie je. Zlé množstvo v recepte je horšie než žiadne.
 
-`tesseract.js-core` 7.0.0 (Tesseract preložený do WebAssembly) a slovníky `slk` a `ces` z `@tesseract.js-data`, všetko Apache-2.0. Nová závislosť je potrebná: prehliadač rozpoznanie textu nemá a služba na internete by fotku videla. Celý `tesseract.js` netreba, jeho časť (stiahnuť, spustiť, prečítať) je v `fotka/tesseract-robotnik.ts` na asi sto riadkoch a bez ďalších deviatich balíkov.
+| Vyrobené ostré fotky strán, podľa ktorých sa neladilo | Slová | Množstvá |
+| --- | --- | --- |
+| druhá sada, 10 fotiek | 98,5 % | 92,3 % (84 z 91) |
+| tretia sada, 10 fotiek | 99,0 % | 90,8 % (79 z 87) |
+| štvrtá sada, 12 fotiek, rozhodujúca | 96,5 % | 92,7 % (76 z 82) |
 
-- Oba slovníky sa použijú naraz. Presnosť aj čas sú rovnaké ako s jedným správnym a človeka sa netreba pýtať, v akom jazyku je kuchárka.
-- **Web:** asi 5,7 MB sa stiahne z vlastnej adresy, až keď niekto vyberie prvú fotku; okno to vopred povie. Potom ich drží pomocný skript (zoznam `NA_VYZIADANIE`) a čítanie funguje bez internetu.
-- **Android:** súbory sú v APK. @@APK@@
-- **Pravidlá stránky (CSP) sa nemenili.** Vlákno aj WebAssembly sú z vlastnej adresy a to už povoľovali.
-- Pred čítaním sa vyrovná svetlo (tieň ruky, tmavý kraj) a natočenie. Bez vyrovnania natočenia sa stĺpce pomiešajú: slov bolo správne 89 %, s ním 98 %. Skúša sa aj viac naklonená a hore nohami otočená strana.
+Po druhej a tretej sade sa opravili odrážky pred číslom. V štvrtej, podľa pravidla určeného vopred zmeranej raz, bolo 11 strán bez chyby v množstvách a na jednej sa zliali dva stĺpce, takže nesedelo žiadne. Skutočné kuchárky by dopadli skôr horšie.
 
-### Namerané
-
-@@MERANIE@@
+Rozpracované je vo vetve `praca/hlasfoto-rozpoznanie` aj s meraním. Chýba vlastné rozdelenie strany na stĺpce, nová sada a skutočné fotky. Pri zapnutí by sa na webe stiahlo asi 5,7 MB a APK (teraz 22,7 MB) by narástla odhadom o 11 MB, lebo každý z dvoch procesorov má svoju kópiu.
 
 ## Dáta
 
@@ -154,14 +148,14 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 7. Recepty majú vlastné hľadanie, v spoločnom hľadaní v poznámkach zatiaľ nie sú.
 8. Suroviny pri kroku nájde aplikácia podľa slov v texte. Keď si nie je istá, neukáže nič; celý zoznam je vždy na jedno ťuknutie.
 
-9. Rozpoznanie z fotky je zapnuté, lebo prešlo hranicou zo zadania (90 % slov, 95 % množstiev); pri iných jazykoch aplikácie než slovenčina a čeština je tam len návod.
+9. Čítanie z fotky sa nezaplo, lebo neprešlo hranicou zo zadania; na jeho mieste je návod.
 10. Zbierka nemá obrázky; vlastné recepty ich tiež nemajú. Označenie „Zatiaľ nevyskúšané“ je len v zbierke, vlastná kópia je už recept toho, kto si ju upravuje.
 
 ## Neoverené
 
 - **Recepty zo zbierky** nikto neuvaril.
 - **Čítanie nahlas:** v aplikácii pre Android ho skúša emulátor so službou Google a jej anglickým hlasom v režime Lietadlo (začiatok, koniec, zastavenie, ticho po odchode) a s chýbajúcim slovenským hlasom až po otvorenie nastavení. **Slovenský a český hlas nepočul nikto** nikde: ani v telefóne s Androidom, ani na iPhone, vo Windows a v Chrome. Neskúšané sú služby hlasu iných výrobcov (Samsung). Či Chrome na Androide údaj `localService` hovorí pravdivo aj pri hlasoch Google, treba overiť na telefóne.
-- **Recept z fotky** je zmeraný na vyrobených fotkách. Skutočná kuchárka (lesklý papier, ozdobné písmo, obrázok pod textom, prehnutá strana pri väzbe) môže dopadnúť horšie. Rýchlosť a pamäť v skutočnom telefóne a čítanie v Safari na iPhone nie sú overené. Návody pre iPhone, Google Fotky a Windows 11 sú napísané podľa ich opisu, nie prejdené na zariadení; ako dobre tieto funkcie čítajú slovenčinu, nevieme.
+- **Návody na skopírovanie textu z fotky** (iPhone, Google Fotky, Windows 11) nikto neprešiel na zariadení a mená tlačidiel sa v nich môžu líšiť podľa verzie. Ako dobre tieto funkcie čítajú slovenčinu, nevieme.
 - **Skutočný telefón:** zvuk časovača na iPhone (aj s prepínačom ticha) a na Androide a to, či displej naozaj nezhasne. Skúšané je to v Chrome na počítači.
 - **Tlač v Safari a Firefoxe:** rozmery A5 a A4 sú overené v Chrome. Prehliadač, ktorý veľkosť strany z webu neberie, vytlačí recept na nastavený papier.
 - **Rozbor** je skúšaný na vymyslených textoch podľa zvykov piatich jazykov, nie na väčšej zbierke skutočných stránok.
@@ -171,6 +165,4 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 
 Prvá obrazovka sa nezmenila (strop 95 kB drží). Recepty pridali asi 45 kB, zbierka s čítaním 51 kB; ostatné časti majú spolu 633 kB a strop je 650. Modul aj jeho texty sa načítajú, až keď ho niekto otvorí; texty jedného jazyka aj s Prehľadom.
 
-Čítanie z fotky má v zostave vlastný strop 5 800 kB (skutočnosť 5 667) a do žiadnej obrazovky sa samo nestiahne.
-
-Strážia to časti `v`, `v2`, `v3` a `v4` v `skusky/skusky.py`, `app/test/recept-z-fotky.test.ts`, `src-tauri/nastroje/skuska_receptov.mjs` v emulátore, testy R54 až R57 (`docs/testy-jadra.md`), `app/test/recepty.test.ts`, `app/test/zbierka.test.ts` a náhodná séria `SERIA=recepty`.
+Strážia to časti `v`, `v2`, `v3` a `v4` v `skusky/skusky.py`, `app/test/recept-z-fotky.test.ts`, `src-tauri/nastroje/skuska_hlasu.mjs` v emulátore, testy R54 až R57 (`docs/testy-jadra.md`), `app/test/recepty.test.ts`, `app/test/zbierka.test.ts` a náhodná séria `SERIA=recepty`.

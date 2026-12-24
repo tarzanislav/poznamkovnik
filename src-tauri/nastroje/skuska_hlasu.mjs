@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-// Časť skúšky v emulátore: čítanie receptu nahlas hlasom telefónu a recept z fotky (0012). Volá ju skuska_emulator.mjs s
-// otvoreným účtom.
+// Časť skúšky v emulátore: čítanie receptu nahlas hlasom telefónu (0012). Volá ju skuska_emulator.mjs s otvoreným účtom.
 // Aplikácia je v emulátore po anglicky. Ktoré hlasy v ňom sú, určuje obraz systému; anglický tam je, slovenský byť nemusí,
 // preto sa pri slovenčine skúša tá z dvoch vetiev, ktorá v ňom nastane.
-
-import { readFileSync } from 'node:fs'
 
 const RECEPT = (nazov, postup) => ({ nazov, suroviny: '200 g flour\n2 eggs', postup })
 const KRATKY = RECEPT('Pancakes', 'Mix the batter.\nBake it on both sides.')
@@ -97,40 +94,4 @@ export async function skuskaHlasu({ shell, over, skusaj, pockaj, snimka, klikni,
   await s.vyhodnot(`(location.hash = '#/recepty', true)`)
   shell('cmd connectivity airplane-mode disable')
   await pockaj(5000)
-}
-
-/** Fotka sa vloží rovno do poľa na súbor; výber fotky je okno systému a s rozpoznaním nesúvisí. */
-export async function skuskaFotky({ over, skusaj, snimka, klikni }, s) {
-  // Číta sa len po slovensky a po česky, preto sa na chvíľu prepne jazyk aplikácie.
-  const jazyk = (nazov) => skusaj(() => s.vyhodnot(`(() => {
-    location.hash = '#/nastavenia'
-    const volba = [...document.querySelectorAll('input[type=radio]')].find((r) => r.closest('label')?.textContent.trim() === ${JSON.stringify(nazov)})
-    if (!volba) throw new Error('voľba jazyka nie je')
-    volba.click()
-    return true
-  })()`), 20)
-  await jazyk('Slovenčina')
-  await s.vyhodnot(`(location.hash = '#/recepty/novy', true)`)
-  await klikni('^Recept z fotky$')
-  const fotka = readFileSync(new URL('../../skusky/recept.webp', import.meta.url)).toString('base64')
-  await skusaj(() => s.vyhodnot(`(() => {
-    const pole = document.querySelector('dialog[open] input[type=file]')
-    if (!pole) throw new Error('okno ešte nie je')
-    const prenos = new DataTransfer()
-    prenos.items.add(new File([Uint8Array.from(atob('${fotka}'), (z) => z.charCodeAt(0))], 'recept.webp', { type: 'image/webp' }))
-    pole.files = prenos.files
-    pole.dispatchEvent(new Event('change'))
-    return true
-  })()`), 20)
-  const zaciatok = Date.now()
-  const text = await skusaj(async () => {
-    const t = await s.vyhodnot(`document.querySelector('dialog[open] textarea')?.value ?? (document.querySelector('dialog[open] [role=alert]') ? 'CHYBA: ' + document.querySelector('dialog[open] [role=alert]').innerText : '')`)
-    if (!t) throw new Error('ešte číta')
-    return t
-  }, 240).catch((e) => `CHYBA: ${e.message}`)
-  over(/Zemiaková polievka/.test(text) && /500 g zemiakov/.test(text) && /2 strúčiky cesnaku/.test(text), `recept z fotky sa prečítal v aplikácii za ${Math.round((Date.now() - zaciatok) / 1000)} s ${JSON.stringify(text.slice(0, 160))}`)
-  snimka('2d-recept-z-fotky')
-  await s.vyhodnot(`(document.querySelectorAll('dialog[open]').forEach((d) => d.dispatchEvent(new Event('cancel', { cancelable: true }))), true)`)
-  await jazyk('English')
-  await s.vyhodnot(`(location.hash = '#/recepty', true)`)
 }
