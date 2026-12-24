@@ -340,8 +340,17 @@ export interface Polozka {
   readonly pridal: IdClena;
   readonly recept?: Id;
   readonly priloha?: IdPrilohy;
-  /** Koľko z množstva sem poslali recepty (Id receptu → koľko, v jednotke položky). Mení sa vždy celé. */
-  readonly z_receptov?: Readonly<Record<Id, Mnozstvo>>;
+  readonly z_receptov?: ZReceptov;
+}
+
+/**
+ * Koľko z množstva sem poslali recepty. Mení sa vždy celé a má **vlastnú** jednotku: verzia 0.1.2 toto pole nepozná a pri
+ * zmene jednotky veci (kg na g) ho nechá, ako je.
+ */
+export interface ZReceptov {
+  readonly jednotka: Jednotka;
+  /** Id receptu → koľko. */
+  readonly kolko: Readonly<Record<Id, Mnozstvo>>;
 }
 
 export type NovaPolozka = Pick<Polozka, 'nazov'> &

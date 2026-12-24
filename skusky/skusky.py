@@ -4247,6 +4247,11 @@ def skuska_n3(s: Skuska) -> None:
 
     napis("Kľúče visia na klinci", "Poznámka")
     uloz("Poznámka je uložená")
+    # Prechod do sekundy po zápise k nemu patrí, preto človek najprv chvíľu počká.
+    mama.s.wait_for_timeout(1_200)
+    mama.chod("nastavenia")
+    s.over(toast.count() == 0, "na inej obrazovke oznam o uložení nič nezakrýva")
+    mama.chod("poznamky")
     vratit()
     cakaj(lambda: mama.poznamky() == [], "vrátená poznámka", 5)
     napis("o 3 dni 7:00 zobrať kostým", "Pripomienka")

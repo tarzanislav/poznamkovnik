@@ -38,6 +38,7 @@ import type {
   ZmenaPolozky,
   Zoznam,
   Zoznamy,
+  ZReceptov,
   Zrus,
 } from '../rozhranie'
 import { nahodneIdDokumentu } from '../sifrovanie/kluce'
@@ -89,8 +90,13 @@ function zPolozky(s: Surovy): Polozka {
     pridal: text(s['pridal']),
     recept: textAleboNic(s['recept']),
     priloha: textAleboNic(s['priloha']),
-    z_receptov: s['z_receptov'] === undefined ? undefined : (Object.fromEntries(Object.entries(objekt(s['z_receptov'])).filter(([, x]) => typeof x === 'string')) as Record<Id, string>),
+    z_receptov: zReceptov(objekt(s['z_receptov'])),
   })
+}
+
+function zReceptov({ jednotka, kolko }: Surovy): ZReceptov | undefined {
+  if (typeof jednotka !== 'string') return undefined
+  return { jednotka: jednotka as Jednotka, kolko: Object.fromEntries(Object.entries(objekt(kolko)).filter(([, x]) => typeof x === 'string')) as Record<Id, string> }
 }
 
 const zoznamPoloziek = (doc: LoroDoc): LoroMovableList => doc.getMovableList(POLOZKY)
@@ -389,8 +395,6 @@ export class ZoznamyJadra implements Zoznamy {
       for (const x of ['nazov', 'poznamka', 'kategoria', 'priloha', 'z_receptov'] as const) if (zmena[x] !== undefined) nastavPole(m, x, zmena[x])
       if (zmena.mnozstvo !== undefined || zmena.jednotka !== undefined) {
         const teraz = objekt(m.get('mnozstvo'))
-        // V inej jednotke by „koľko je z receptov“ znamenalo niečo iné.
-        if (zmena.jednotka !== undefined && zmena.z_receptov === undefined && (zmena.jednotka ?? undefined) !== textAleboNic(teraz['jednotka'])) nastavPole(m, 'z_receptov', undefined)
         nastavPole(
           m,
           'mnozstvo',

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Suroviny z receptov na nákupný zoznam: rovnaké sa sčítajú a opakované odoslanie nič nezdvojí.
 
-import type { Jednotka, NovaPolozka, Polozka, ZmenaPolozky } from '@poznamkovnik/jadro'
+import type { Jednotka, NovaPolozka, Polozka, ZmenaPolozky, ZReceptov } from '@poznamkovnik/jadro'
 import { normalizuj, velkeZaciatocne } from '../../lib/text'
 import type { Jazyk } from '../../texty/jazyky'
 import { spravnyTvar } from '../nakupy/logika'
@@ -24,7 +24,7 @@ export interface VecNaNakup {
   readonly jednotka?: Jednotka
   /** Kuchynské miery sa v obchode nekupujú, ale povedia, či stačí to, čo je doma: „3 lyžice + 1 hrnček“. */
   readonly poznamka?: string
-  /** Id receptu → koľko z množstva pre neho treba. */
+  /** Id receptu → koľko z množstva pre neho treba, v základnej jednotke (g, ml, kusy). */
   readonly z: Readonly<Record<string, string>>
 }
 
@@ -127,7 +127,7 @@ export function scitajSuroviny(recepty: readonly VarenyRecept[], jazyk: Jazyk, n
         mnozstvo: naText(naJednotku(spolu)),
         ...(miera === 'ks' ? {} : { jednotka: velke ? jednotka : miera }),
         ...(poznamka && i === 0 ? { poznamka } : {}),
-        z: Object.fromEntries([...zReceptov].map(([id, n]) => [id, naText(naJednotku(n))])),
+        z: Object.fromEntries([...zReceptov].map(([id, n]) => [id, naText(n)])),
       }
     })
   })
@@ -146,9 +146,14 @@ export interface PlanVeci {
 }
 
 /** Koľko pre recepty treba teraz, v základnej jednotke. */
-const potreba = (vec: VecNaNakup): number => Object.values(vec.z).reduce((n, x) => n + cislo(x), 0) * (zakladna(vec.jednotka)?.[1] ?? 1)
-/** Koľko z veci na zozname poslali tieto isté recepty minule, v základnej jednotke. */
-const minule = (p: Polozka, vec: VecNaNakup): number => Object.keys(vec.z).reduce((n, id) => n + cislo(p.z_receptov?.[id]) * (zakladna(p.jednotka)?.[1] ?? 1), 0)
+const potreba = (vec: VecNaNakup): number => Object.values(vec.z).reduce((n, x) => n + cislo(x), 0)
+/**
+ * Čo na vec na zozname poslali recepty minule, v základnej jednotke. Rozhoduje jednotka, v ktorej to poslali, nie dnešná
+ * jednotka veci. Čo poslali v kusoch, sa od gramov odčítať nedá, vtedy neplatí nič.
+ */
+const zMinula = (p: Polozka, vec: VecNaNakup): Readonly<Record<string, string>> => (p.z_receptov && p.z_receptov.jednotka === zakladna(vec.jednotka)?.[0] ? p.z_receptov.kolko : {})
+/** Koľko z toho poslali tie isté recepty, ktoré posielajú teraz. */
+const minule = (p: Polozka, vec: VecNaNakup): number => Object.keys(vec.z).reduce((n, id) => n + cislo(zMinula(p, vec)[id]), 0)
 const rovnakaMiera = (p: Pick<Polozka, 'mnozstvo' | 'jednotka'>, vec: VecNaNakup): boolean => p.mnozstvo === undefined || vec.mnozstvo === undefined || zakladna(p.jednotka)?.[0] === zakladna(vec.jednotka)?.[0]
 const vZakladnej = (x: Pick<Polozka, 'mnozstvo' | 'jednotka'>): number => cislo(x.mnozstvo) * (zakladna(x.jednotka)?.[1] ?? 1)
 
@@ -166,12 +171,14 @@ export function planReceptov(naZozname: readonly Polozka[], veci: readonly VecNa
   })
 }
 
-export const novaPolozka = ({ nazov, mnozstvo, jednotka, poznamka, z }: VecNaNakup): NovaPolozka => ({
-  nazov,
-  ...(mnozstvo === undefined ? {} : { mnozstvo }),
-  ...(jednotka === undefined ? {} : { jednotka }),
-  ...(poznamka === undefined ? {} : { poznamka }),
-  ...(Object.keys(z).length === 0 ? {} : { z_receptov: z }),
+const zReceptov = (vec: VecNaNakup, kolko: Readonly<Record<string, string>>): ZReceptov => ({ jednotka: zakladna(vec.jednotka)![0], kolko })
+
+export const novaPolozka = (vec: VecNaNakup): NovaPolozka => ({
+  nazov: vec.nazov,
+  ...(vec.mnozstvo === undefined ? {} : { mnozstvo: vec.mnozstvo }),
+  ...(vec.jednotka === undefined ? {} : { jednotka: vec.jednotka }),
+  ...(vec.poznamka === undefined ? {} : { poznamka: vec.poznamka }),
+  ...(Object.keys(vec.z).length === 0 ? {} : { z_receptov: zReceptov(vec, vec.z) }),
 })
 
 /** Zmena veci, ktorá na zozname čaká: čo poslali tie isté recepty minule, sa nahradí, ostatné ostane. */
@@ -179,12 +186,10 @@ export function dopln(p: Polozka, vec: VecNaNakup): ZmenaPolozky {
   // Vec bez množstva dostane množstvo z receptov aj s jednotkou.
   const jednotka = p.mnozstvo === undefined ? vec.jednotka : p.jednotka
   const nasobok = zakladna(jednotka)?.[1] ?? 1
-  const nasobokVeci = zakladna(vec.jednotka)?.[1] ?? 1
   const spolu = Math.max(vZakladnej(p) - minule(p, vec), 0) + potreba(vec)
-  const ostatne = Object.entries(p.mnozstvo === undefined ? {} : (p.z_receptov ?? {})).filter(([id]) => !(id in vec.z))
   return {
     mnozstvo: naText(zakladna(jednotka)?.[0] === 'ks' ? Math.ceil(spolu - 1e-6) : spolu / nasobok),
     jednotka: jednotka ?? null,
-    z_receptov: Object.fromEntries([...ostatne, ...Object.entries(vec.z).map(([id, n]) => [id, naText((cislo(n) * nasobokVeci) / nasobok)] as const)]),
+    z_receptov: zReceptov(vec, { ...(p.mnozstvo === undefined ? {} : zMinula(p, vec)), ...vec.z }),
   }
 }
