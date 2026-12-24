@@ -43,3 +43,13 @@ farby.write_text(
     re.sub(r'(<color name="ikona_pozadie">#FF)[0-9A-F]{6}', rf"\g<1>{farba.upper()}", farby.read_text(encoding="utf-8")),
     encoding="utf-8",
 )
+
+# Windows: jeden súbor s viacerými veľkosťami zo znaku aplikácie (app/zostavenie/ikony.py). Malé si systém berie k hodinám.
+try:
+    from PIL import Image
+except ImportError:
+    raise SystemExit("Ikona pre Windows sa nezmenila, treba knižnicu Pillow.")
+znak = Image.open(KOREN / "app/public/ikony/ikona-512.png").convert("RGBA")
+velkosti = [16, 20, 24, 32, 40, 48, 64, 128, 256]
+obrazky = [znak.resize((v, v), Image.LANCZOS) for v in velkosti]
+obrazky[-1].save(KOREN / "src-tauri/ikony/ikona.ico", append_images=obrazky[:-1], sizes=[(v, v) for v in velkosti])
