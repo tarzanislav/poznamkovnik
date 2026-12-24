@@ -37,6 +37,14 @@ export const en: TextyReceptov = {
     ulozene: 'Recipe saved',
   },
 
+  fotka: {
+    nadpis: 'Recipe from a photo',
+    iphone: 'Open the photo in Photos, touch and hold the text, then tap Copy.',
+    android: 'Open the photo in Google Photos, tap Lens, select the text and copy it. Google processes the photo when you do this.',
+    windows: 'Open the photo on the screen, press Win + Shift + T, select the text and copy it. The Snipping Tool can do it too.',
+    potom: 'Then paste the copied text here; ingredients and method are split for you.',
+  },
+
   detail: {
     varit: 'Cook',
     doNakupu: 'Ingredients to the shopping list',

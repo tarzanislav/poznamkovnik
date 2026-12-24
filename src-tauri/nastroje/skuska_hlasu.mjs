@@ -14,6 +14,8 @@ export async function skuskaHlasu({ shell, over, skusaj, pockaj, snimka, klikni,
   const tlacidlo = (text) => s.vyhodnot(`[...document.querySelectorAll('.nahlas button')].some((b) => /${text}/.test(b.textContent.trim()))`)
   const pockajNaTlacidlo = (text, sekund) => skusaj(async () => { if (!(await tlacidlo(text))) throw new Error(`nie je tlačidlo ${text}`) }, sekund).then(() => true, () => false)
   const oznamy = () => s.vyhodnot(`[...document.querySelectorAll('.toast')].map((t) => t.innerText.replace(/\\s+/g, ' ').trim())`)
+  /** Oznam o chýbajúcom hlase; na obrazovke môže byť aj starší o niečom inom. */
+  const bezHlasu = async () => (await oznamy()).some((o) => /(bez internetu|without the internet)/.test(o))
   /** Hrá práve teraz telefónom nejaký zvuk? */
   const hra = () => (shell('dumpsys audio').match(/AudioPlaybackConfiguration[^\n]*state:started[^\n]*/g) ?? []).length > 0
   /** Zapíše recept tak ako človek a začne variť. */
@@ -58,7 +60,7 @@ export async function skuskaHlasu({ shell, over, skusaj, pockaj, snimka, klikni,
     await klikni('^(Prečítať nahlas|Read aloud)$')
     over(await pockajNaTlacidlo('^(Prestať čítať|Stop reading)$', 5), 'krok sa číta aj bez internetu')
     over(await pockajNaTlacidlo('^(Prečítať nahlas|Read aloud)$', 30), 'telefón ohlási, že dočítal')
-    over((await oznamy()).length === 0, `čítanie neohlásilo chybu ${JSON.stringify(await oznamy())}`)
+    over(!(await bezHlasu()), `čítanie neohlásilo, že hlas chýba ${JSON.stringify(await oznamy())}`)
 
     await var_(DLHY)
     await klikni('^(Prečítať nahlas|Read aloud)$')
@@ -78,7 +80,7 @@ export async function skuskaHlasu({ shell, over, skusaj, pockaj, snimka, klikni,
   await klikni('^(Prečítať nahlas|Read aloud)$')
   if (hlasy.sk.ok) over(await pockajNaTlacidlo('^(Prečítať nahlas|Read aloud)$', 30), 'slovenský recept sa prečítal slovenským hlasom')
   else {
-    over(await skusaj(async () => { if (!(await oznamy()).some((o) => /(bez internetu|without the internet)/.test(o))) throw new Error('oznam nie je') }, 30).then(() => true, () => false), `bez slovenského hlasu to aplikácia povie ${JSON.stringify(await oznamy())}`)
+    over(await skusaj(async () => { if (!(await bezHlasu())) throw new Error('oznam nie je') }, 30).then(() => true, () => false), `bez slovenského hlasu to aplikácia povie ${JSON.stringify(await oznamy())}`)
     snimka('2b-bez-hlasu')
     await klikni('^(Nastavenia hlasu|Voice settings)$')
     over(await skusaj(async () => { if (!/com\.android\.settings/.test(okno())) throw new Error(okno()) }, 20).then(() => true, () => false), `tlačidlo otvorí nastavenia hlasu (${okno()})`)

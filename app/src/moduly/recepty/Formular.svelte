@@ -11,6 +11,7 @@
   import { normalizuj } from '../../lib/text'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Lenivo from '../../prvky/Lenivo.svelte'
   import Segment from '../../prvky/Segment.svelte'
   import OknoVlozenia from './OknoVlozenia.svelte'
   import Porcie from './Porcie.svelte'
@@ -32,7 +33,7 @@
   let porcie = $state(untrack(() => recept?.porcie ?? PORCIE))
   let odkaz = $state(untrack(() => recept?.zdroj_odkaz ?? ''))
   let komu = $state<'rodina' | 'ja'>('rodina')
-  let vklada = $state(false)
+  let vklada = $state<'text' | 'fotka'>()
   let pole = $state<HTMLInputElement>()
   $effect(() => {
     if (!untrack(() => recept)) pole?.focus()
@@ -109,7 +110,7 @@
   let oRozdeleni: number | undefined
   function rozdel(text: string) {
     const r = rozdelText(text)
-    vklada = false
+    vklada = undefined
     nazov = r.nazov
     suroviny = r.suroviny.join('\n')
     postup = r.kroky.join('\n\n')
@@ -133,7 +134,12 @@
     <button class="tl hlavne" onclick={hotovo}>{txt().spolocne.hotovo}</button>
   </header>
   <form data-uklada-sa onsubmit={(e) => e.preventDefault()} onpaste={vlozene}>
-    {#if !recept && prazdny}<button type="button" class="tl vlozit" onclick={() => (vklada = true)}><Ikona meno="poznamky" velkost={22} />{rtxt().zapis.vlozit}</button>{/if}
+    {#if !recept && prazdny}
+      <div class="vlozit">
+        <button type="button" class="tl" onclick={() => (vklada = 'text')}><Ikona meno="poznamky" velkost={22} />{rtxt().zapis.vlozit}</button>
+        <button type="button" class="tl" onclick={() => (vklada = 'fotka')}><Ikona meno="fotka" velkost={22} />{rtxt().fotka.nadpis}</button>
+      </div>
+    {/if}
     <label><span class="popis-pola">{txt().spolocne.nazov}</span><input class="pole nazov" bind:this={pole} bind:value={nazov} maxlength="120" autocomplete="off" enterkeyhint="next" /></label>
     <div>
       <span class="popis-pola">{rtxt().zapis.porcie}</span>
@@ -169,7 +175,10 @@
   </form>
 </div>
 
-{#if vklada}<OknoVlozenia {rozdel} zavri={() => (vklada = false)} />{/if}
+{#if vklada === 'text'}<OknoVlozenia {rozdel} zavri={() => (vklada = undefined)} />{/if}
+{#if vklada === 'fotka'}
+  <Lenivo nacitaj={() => import('./fotka/OknoFotky.svelte').then((m) => m.default)} vlastnosti={{ rozdel, vlozText: () => (vklada = 'text'), zavri: () => (vklada = undefined) }} />
+{/if}
 
 <style>
   .posun {
@@ -196,7 +205,9 @@
     gap: var(--m-5);
   }
   .vlozit {
-    justify-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .nazov {
     font-size: var(--p-4);

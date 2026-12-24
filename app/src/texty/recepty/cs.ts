@@ -37,6 +37,14 @@ export const cs: TextyReceptov = {
     ulozene: 'Recept je uložený',
   },
 
+  fotka: {
+    nadpis: 'Recept z fotky',
+    iphone: 'Fotku otevři ve Fotkách, podrž prst na textu a klepni na Kopírovat.',
+    android: 'Fotku otevři v aplikaci Fotky Google, klepni na Objektiv, vyber text a zkopíruj ho. Fotku přitom zpracuje Google.',
+    windows: 'Fotku otevři na obrazovce, stiskni Win + Shift + T, označ text a zkopíruj ho. Jde to i v Nástroji Výstřižky.',
+    potom: 'Zkopírovaný text pak vlož sem, suroviny a postup se rozdělí samy.',
+  },
+
   detail: {
     varit: 'Vaříme',
     doNakupu: 'Suroviny do nákupu',

@@ -71,3 +71,6 @@ export function akoPgm(seda: Uint8Array, sirka: number, vyska: number): Uint8Arr
   v.set(seda, hlavicka.length)
   return v
 }
+
+/** Otočí obraz hore nohami. */
+export const naruby = (seda: Uint8Array): Uint8Array => seda.slice().reverse()

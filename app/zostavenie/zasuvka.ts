@@ -58,8 +58,11 @@ const BALIKY = [
   '@fontsource-variable/atkinson-hyperlegible-next', '@fontsource-variable/onest', 'svelte', 'loro-crdt', 'loro-prosemirror', 'lib0',
   'prosemirror-commands', 'prosemirror-inputrules', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-state',
   'prosemirror-transform', 'prosemirror-view', 'orderedmap', 'w3c-keyname', 'qr',
-  '@noble/ciphers', '@noble/curves', '@noble/hashes', '@tauri-apps/api', 'esm-env', 'clsx',
+  '@noble/ciphers', '@noble/curves', '@noble/hashes', '@tauri-apps/api', 'esm-env', 'clsx', 'tesseract.js-core',
 ]
+
+/** Slovníky na čítanie receptu z fotky. Znenie licencie neprikladajú, preto majú v zozname vlastný odsek. */
+const SLOVNIKY = ['@tesseract.js-data/slk', '@tesseract.js-data/ces']
 
 /** Balíky pod licenciou MIT, ktoré znenie neprikladajú: ich riadok s autorom podľa zdrojového repozitára. */
 const AUTORI_MIT: Readonly<Record<string, string>> = {
@@ -84,13 +87,14 @@ export function chybajuceLicencie(moduly: Iterable<string>): string[] {
     const meno = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(m.replaceAll('\\', '/'))?.[1]
     if (meno !== undefined && !meno.startsWith('.')) mena.add(meno)
   }
-  return [...mena].filter((m) => !BALIKY.includes(m)).sort()
+  return [...mena].filter((m) => !BALIKY.includes(m) && !SLOVNIKY.includes(m)).sort()
 }
 
 export function licencie(): string {
   const casti = [
     'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, zbierka receptov, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/',
     readFileSync(join(korenRepozitara, 'obsah/meniny/LICENSE'), 'utf8').trim(),
+    `Slovníky na čítanie receptu z fotky, slovenský a český (${SLOVNIKY.join(', ')})\nProjekt Tesseract, https://github.com/tesseract-ocr/tessdata\nApache License 2.0, celé znenie je nižšie pri tesseract.js-core`,
     `Kometa (niektoré ovládacie prvky a spôsob skladania farieb)\n\n${LICENCIA_KOMETA}`,
   ]
   for (const meno of BALIKY) {
@@ -139,8 +143,8 @@ export const SKUPINY = [
   { name: 'prehlad', test: /\/app\/src\/moduly\/prehlad\/(?!OknoPanelov|OknoObce|nacitaj)|\/obsah\/meniny\/(sk|cz)\.json|\/jadro\/src\/sviatky\.ts$/ },
 ].map((s) => ({ ...s, priority: 1, includeDependenciesRecursively: false })).concat({ name: 'prva', tags: ['$initial'] } as never)
 
-/** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
-const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|pocasie)-.*\.webp$/
+/** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts, recepty/fotka/rozpoznaj.ts). */
+const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|pocasie)-.*\.webp$|\/(tesseract|slk|ces)[.-]/
 
 function suboryPriecinka(kde: string, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
