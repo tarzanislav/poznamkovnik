@@ -46,7 +46,8 @@ export const sk = {
     pripomenieSa: (co: string) => `Pripomenie sa: ${co}. Otvoriť pripomienku`,
     vsetky: (n: number) => `Ukázať všetky (${n})`,
     menej: 'Ukázať menej',
-    zdroj: (kde: string) => `Zdroj: ${kde}`,
+    /** Za ním nasleduje adresa. */
+    zdroj: 'Zdroj:',
     ziadne: 'V tomto školskom roku už žiadny termín nie je.',
     /** Termíny skúšok máme len pre Slovensko. */
     cesko: 'Termíny maturity a prijímacích skúšok tu máme len pre Slovensko. České zverejňuje ministerstvo:',

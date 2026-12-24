@@ -41,7 +41,7 @@ export const cs: TextyUcitela = {
     pripomenieSa: (co) => `Připomene se: ${co}. Otevřít připomínku`,
     vsetky: (n) => `Ukázat všechny (${n})`,
     menej: 'Ukázat méně',
-    zdroj: (kde) => `Zdroj: ${kde}`,
+    zdroj: 'Zdroj:',
     ziadne: 'V tomto školním roce už žádný termín není.',
     cesko: 'Termíny maturity a přijímacích zkoušek tu máme jen pro Slovensko. České zveřejňuje ministerstvo:',
   },

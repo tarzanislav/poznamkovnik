@@ -12,6 +12,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import { kedyPripomienky, skupina } from '../pripomienky/logika'
   import { sledujCas, sledujClenov, sledujUlohy } from '../pripomienky/zdroje.svelte'
+  import Kde from './Kde.svelte'
   import Navrhy from './Navrhy.svelte'
   import Odkazy from './Odkazy.svelte'
   import Prazdniny from './Prazdniny.svelte'
@@ -20,7 +21,7 @@
   import { overeneDna } from './slovom'
   import Terminy from './Terminy.svelte'
   import { utxt } from './texty.svelte'
-  import { druhUdalosti, kdeVedie, navrhyUloh, ODKAZY } from './udaje'
+  import { druhUdalosti, navrhyUloh, ODKAZY } from './udaje'
   import Udalosti from './Udalosti.svelte'
   import { KLUC_SKRYTE } from './ukony'
   import { sledujOblast } from './zdroje.svelte'
@@ -79,7 +80,7 @@
             <Ikona meno="zosit" /><span><b>{utxt().odkazy.nadpis}</b><span class="male">{utxt().odkazy.popis(ODKAZY.odkazy.length)}</span></span><Ikona meno="dalej" velkost={20} />
           </button>
           {#if plati}
-            <p class="harok male platnost">{utxt().platnost.plati(ROK.nazov)} {utxt().platnost.prazdniny(overeneDna(ROK.overene, txt()))} <a href={ROK.zdroj[zdroj.krajina]} target="_blank" rel="noopener noreferrer">{utxt().terminy.zdroj(kdeVedie(ROK.zdroj[zdroj.krajina]))}</a></p>
+            <p class="harok male platnost">{utxt().platnost.plati(ROK.nazov)} {utxt().platnost.prazdniny(overeneDna(ROK.overene, txt()))} <a href={ROK.zdroj[zdroj.krajina]} target="_blank" rel="noopener noreferrer">{utxt().terminy.zdroj} <Kde url={ROK.zdroj[zdroj.krajina]} /></a></p>
           {/if}
         </div>
       </div>

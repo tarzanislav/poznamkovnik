@@ -4341,8 +4341,219 @@ def skuska_n3(s: Skuska) -> None:
     s.bez_chyb()
 
 
+
+# Údaje platia pre školský rok 2026/2027, preto má skúška pevný deň; inak by po jeho skončení padala.
+SKOLSKY_DEN = "2027-01-12T10:00:00+01:00"
+
+
+def zapni_ucitela(z: Zariadenie) -> None:
+    z.chod("nastavenia")
+    vypinac = z.s.get_by_role("switch", name="Pre učiteľov")
+    vypinac.wait_for()
+    if vypinac.get_attribute("aria-checked") == "false":
+        vypinac.click()
+    z.tl("Otvoriť").click()
+    z.s.get_by_role("heading", level=1, name="Pre učiteľov").wait_for()
+
+
+def skuska_u2(s: Skuska) -> None:
+    """Pre učiteľov: vypnuté, kým si to učiteľ nezapne; kraj sa vyberie raz pre všetky zariadenia; z termínu, návrhu a porady je obyčajná pripomienka."""
+    cisto = lambda x: re.sub("[\u00a0\u202f]", " ", x)  # noqa: E731
+    z = s.nove("eva", hodiny=SKOLSKY_DEN).otvor()
+    z.zacni()
+    ponuka = lambda k: k.s.evaluate("[...document.querySelectorAll('nav a, dialog a')].map((a) => a.textContent.trim())")  # noqa: E731
+    z.s.get_by_role("navigation").get_by_text("Viac", exact=True).click()
+    z.s.get_by_role("dialog").get_by_role("link").first.wait_for()
+    s.over(not any("učiteľov" in x for x in ponuka(z)), "kto nie je učiteľ, časť na lište ani pod „Viac“ nemá")
+    z.s.keyboard.press("Escape")
+    z.chod("prehlad")
+    z.cast("Dnes").wait_for()
+    s.over(z.cast("Prázdniny").count() == 0, "ani v Prehľade nič nepribudlo")
+    zapni_ucitela(z)
+
+    # Kraj.
+    hlavne = z.s.locator(".hlavne")
+    s.over("Polročné prázdniny" in hlavne.inner_text() and "o 20 dní" in cisto(hlavne.inner_text()), "hore sú najbližšie prázdniny a o koľko dní")
+    z.s.get_by_label("Kraj alebo okres školy").select_option(label="Košický kraj")
+    cakaj(lambda: "Košický kraj" in z.s.locator(".zvolena").inner_text(), "zvolený kraj", 5)
+    z.fot(str(s.priecinok / "u2-telefon.png"))
+    z.tl("Celý školský rok").click()
+    cakaj(lambda: "22. – 26. februára" in cisto(z.s.locator("[data-obdobie=jarne]").inner_text()), "jarné prázdniny kraja", 5)
+    s.over("Do školy: pondelok 1. marca" in cisto(z.s.locator("[data-obdobie=jarne]").inner_text()) and z.tl("Vytlačiť na jednu stranu").count() == 0, "celý rok má jarné prázdniny zvoleného kraja; na telefóne sa netlačí")
+    z.spat()
+
+    # Z termínu, z návrhu a z porady vznikne pripomienka; nič iné sa neukladá.
+    termin = z.s.locator("[data-termin=t9]")
+    z.tl(re.compile("^Ukázať všetky"), presne=False).click()
+    zdroj = termin.get_by_role("link")
+    s.over(zdroj.get_attribute("href").startswith("https://www.minedu.sk/") and "17. – 18. marca" in cisto(termin.inner_text()) and "Termíny sú overené 23. 10. 2026" in cisto(z.text()), "termín má dátum, odkaz na oficiálny zdroj a deň overenia")
+    termin.get_by_role("button").click()
+    z.s.locator(".toast").filter(has_text="Pripomenie sa: streda 17. 3.").wait_for()
+    cakaj(lambda: termin.get_by_role("button", name=re.compile("^Pripomenie sa: Testovanie 9")).count() == 1, "zvonček sa zmenil na fajku", 5)
+    navrhy = lambda: z.s.locator("[data-navrh]").evaluate_all("(v) => v.map((x) => x.dataset.navrh)")  # noqa: E731
+    pred = navrhy()
+    s.over("hodnotenie-polrok" in pred and "vylet" not in pred, "návrhy sú len tie, ktoré patria k tomuto času roka")
+    z.s.get_by_role("button", name="Pridať medzi pripomienky: Uzavrieť hodnotenie za 1. polrok").click()
+    cakaj(lambda: navrhy() == [x for x in pred if x != "hodnotenie-polrok"], "prevzatý návrh zmizol", 5)
+    z.s.get_by_role("button", name=re.compile("^Neukazovať: Vyskúšať si s deviatakmi")).click()
+    cakaj(lambda: "forma-t9" not in navrhy(), "skrytý návrh zmizol", 5)
+    z.s.locator(".toast").filter(has_text="Návrh sa už neukáže").get_by_role("button", name="Vrátiť").click()
+    cakaj(lambda: "forma-t9" in navrhy(), "vrátený návrh", 5)
+    z.s.locator("[data-udalost=porada]").click()
+    okno = z.s.get_by_role("dialog")
+    cakaj(lambda: okno.get_by_label("Čo treba pripomenúť").input_value() == "Porada", "okno s názvom Porada", 5)
+    okno.get_by_label("Čo treba pripomenúť").fill("Porada k polroku")
+    okno.get_by_role("button", name="Zajtra", exact=True).click()
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    udalosti = lambda k: [cisto(x) for x in k.cast("Porady a akcie").locator(".uloha .nazov").all_inner_texts()]  # noqa: E731
+    cakaj(lambda: udalosti(z) == ["Porada k polroku"], "porada v zozname", 5)
+    s.over("Nepíš sem mená žiakov, známky ani dochádzku" in cisto(z.text()), "aplikácia povie, že údaje žiakov sem nepatria")
+    z.chod("pripomienky")
+    z.pripomen("dozor na chodbe pozajtra 7:30")
+    z.pripomen("poradiť sa s mamou pozajtra")
+    cakaj(lambda: sum(len(v) for v in z.ulohy().values()) == 5, f"päť pripomienok: {z.ulohy()}", 5)
+    s.over({"Testovanie 9, do 18. marca", "Uzavrieť hodnotenie za 1. polrok"} <= {x for v in z.ulohy().values() for x in v}, "sú to obyčajné pripomienky medzi ostatnými")
+    z.chod("ucitel")
+    cakaj(lambda: udalosti(z) == ["Porada k polroku", "Dozor na chodbe"], "školské sú aj tie, ktoré človek napísal inde", 5)
+    s.ok("dozor napísaný jedným riadkom je medzi školskými, bežná pripomienka nie")
+
+    # Druhé zariadenie: zapnutie aj kraj platia hneď.
+    z.s.wait_for_timeout(1000)
+    pocitac = s.nove("pocitac", telefon=False, hodiny=SKOLSKY_DEN).otvor()
+    pripoj_zariadenie(z, pocitac)
+    pocitac.s.get_by_role("navigation").get_by_role("link").first.wait_for()
+    cakaj(lambda: any("Pre učiteľov" in x for x in ponuka(pocitac)), "časť na druhom zariadení", 30)
+    pocitac.chod("ucitel")
+    cakaj(lambda: "Košický kraj" in pocitac.s.locator(".zvolena").inner_text() and udalosti(pocitac) == ["Porada k polroku", "Dozor na chodbe"], "kraj a porady na druhom zariadení", 30)
+    s.ok("na druhom zariadení sa nič nezapína ani nevyberá znova")
+
+    # Vypnutie a iný jazyk.
+    z.chod("nastavenia")
+    z.s.get_by_role("radio", name="English", exact=True).check(force=True)
+    cakaj(lambda: z.s.evaluate("document.documentElement.lang") == "en", "angličtina", 5)
+    cakaj(lambda: z.s.get_by_role("switch", name="For teachers").count() == 0, "v angličtine sa neponúka", 5)
+    z.s.get_by_role("radio", name="Slovenčina", exact=True).check(force=True)
+    vypinac = z.s.get_by_role("switch", name="Pre učiteľov")
+    vypinac.wait_for()
+    vypinac.click()
+    cakaj(lambda: not any("Pre učiteľov" in x for x in ponuka(pocitac)), "vypnuté aj na druhom zariadení", 30)
+    z.chod("pripomienky")
+    s.over(sum(len(v) for v in z.ulohy().values()) == 5, "v angličtine sa neponúka; po vypnutí zmizne všade a pripomienky ostanú")
+    s.bez_chyb()
+
+
+def skuska_u3(s: Skuska) -> None:
+    """Pre učiteľov: tlač roka na jednu stranu, odkazy s hľadaním, panel v Prehľade, české okresy, veľké písmo a deň po skončení školského roka."""
+    cisto = lambda x: re.sub("[\u00a0\u202f]", " ", x)  # noqa: E731
+    z = s.nove("jan", telefon=False, hodiny=SKOLSKY_DEN).otvor()
+    z.zacni()
+    zapni_ucitela(z)
+    stlpce = lambda: z.s.evaluate("getComputedStyle(document.querySelector('.stlpce')).gridTemplateColumns.split(' ').length")  # noqa: E731
+    s.over(stlpce() == 2, "na počítači sú dva stĺpce")
+    z.s.get_by_label("Kraj alebo okres školy").select_option(label="Bratislavský kraj")
+    cakaj(lambda: "Bratislavský kraj" in z.s.locator(".zvolena").inner_text(), "zvolený kraj", 5)
+    z.fot(str(s.priecinok / "u3-pocitac.png"))
+
+    # Tlač.
+    z.tl("Celý školský rok").click()
+    z.tl("Vytlačiť na jednu stranu").wait_for()
+    def strany(meno: str) -> list[tuple[int, ...]]:
+        pdf = z.s.pdf(prefer_css_page_size=True)
+        (s.priecinok / f"u3-{meno}.pdf").write_bytes(pdf)
+        return [tuple(round(float(x)) for x in m.split()[2:4]) for m in re.findall(rb"/MediaBox\s*\[([^\]]+)\]", pdf)]
+    s.over(strany("rok") == [(595, 842)], "školský rok sa tlačí na jednu stranu A4")
+    z.s.emulate_media(media="print")
+    papier = z.s.locator(".na-tlac")
+    s.over(papier.locator("table").count() == 12 and papier.locator("td.prazdniny").count() == 2 + 16 + 1 + 5 + 6 + 62 and "Bratislavský kraj" in papier.inner_text() and "1. – 5. marca" in cisto(papier.inner_text()), "na papieri je dvanásť mesiacov, vyznačené prázdniny a kraj")
+    z.fot(str(s.priecinok / "u3-tlac.png"))
+    z.s.emulate_media(media="screen")
+    z.spat()
+
+    # Odkazy.
+    z.s.locator("button.odkazy").click()
+    hladat = z.s.get_by_label("Hľadať v odkazoch")
+    hladat.fill("financna")
+    odkazy = lambda: z.s.locator("[data-odkaz]").evaluate_all("(v) => v.map((x) => x.dataset.odkaz)")  # noqa: E731
+    cakaj(lambda: odkazy() == ["5penazi"], "hľadanie bez diakritiky", 5)
+    hladat.fill("nič také")
+    z.s.get_by_text("Taký odkaz tu nie je.").wait_for()
+    hladat.fill("")
+    z.s.get_by_role("button", name="Zákony a pokyny").click()
+    cakaj(lambda: "skolsky-zakon" in odkazy() and "5penazi" not in odkazy(), "oblasť", 5)
+    vonku = z.s.evaluate("[...document.querySelectorAll('[data-odkaz]')].every((a) => a.target === '_blank' && a.rel.includes('noopener') && a.rel.includes('noreferrer') && a.href.startsWith('https://'))")
+    s.over(vonku, "odkazy sa hľadajú, triedia podľa oblasti a otvárajú sa mimo aplikácie")
+    z.fot(str(s.priecinok / "u3-odkazy.png"))
+
+    # Prehľad.
+    z.chod("prehlad")
+    panel = z.cast("Prázdniny")
+    panel.wait_for()
+    s.over("Polročné prázdniny" in panel.inner_text() and "o 20 dní" in cisto(panel.inner_text()), "Prehľad hovorí, o koľko dní sú prázdniny")
+    panel.get_by_role("button").click()
+
+    # Česko a veľké písmo; údaje sú po česky a termíny slovenských skúšok sa nepletú.
+    cakaj(lambda: "#/ucitel" in z.s.url, "z panela do časti pre učiteľov", 5)
+    z.tl(re.compile("^Zmeniť"), presne=False).click()
+    z.s.get_by_label("Kraj alebo okres školy").select_option(label="Kladno")
+    cakaj(lambda: "Kladno" in z.s.locator(".zvolena").inner_text(), "zvolený okres", 5)
+    s.over(z.s.locator("[data-termin]").count() == 0 and "len pre Slovensko" in cisto(z.cast("Dôležité termíny").inner_text()) and "29. januára" in cisto(z.s.locator(".hlavne").inner_text()), "pri českom okrese sú české prázdniny a o termínoch skúšok povie pravdu")
+    z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+    s.over(stlpce() == 1, "pri dvojnásobnom písme je aj na počítači jeden stĺpec")
+    zle: list[str] = []
+    def pozri(kde: str) -> None:
+        for sirka in (390, 360, 320):
+            z.s.set_viewport_size({"width": sirka, "height": 844})
+            z.s.wait_for_timeout(120)
+            zle.extend(f"{kde}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+    for jazyk, meno, oblast in (("cs", "Čeština", "CZ/Praha 1–5"), ("sk", "Slovenčina", "SK/BB")):
+        z.s.evaluate("location.hash = '#/nastavenia'")
+        z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
+        cakaj(lambda: z.s.evaluate("document.documentElement.lang") == jazyk, f"jazyk {jazyk}", 5)
+        z.s.locator("section[aria-label='Pre učiteľov'], section[aria-label='Pro učitele']").wait_for()
+        pozri(f"{jazyk} nastavenia")
+        z.s.evaluate("location.hash = '#/ucitel'")
+        z.s.locator(".zvolena button").click()
+        z.s.locator(".oblast select").wait_for()
+        pozri(f"{jazyk} výber kraja")
+        z.s.locator(".oblast select").select_option(oblast)
+        z.s.locator(".zvolena").wait_for()
+        if jazyk == "sk":
+            z.tl(re.compile("^Ukázať všetky"), presne=False).click()
+        pozri(f"{jazyk} pre učiteľov")
+        z.s.evaluate("location.hash = '#/ucitel/rok'")
+        z.s.locator("[data-obdobie=letne]").wait_for()
+        pozri(f"{jazyk} školský rok")
+        z.s.evaluate("location.hash = '#/ucitel/odkazy'")
+        z.s.locator("[data-odkaz]").first.wait_for()
+        pozri(f"{jazyk} odkazy")
+        z.s.evaluate("location.hash = '#/prehlad'")
+        z.s.locator("[data-prazdniny]").wait_for()
+        pozri(f"{jazyk} prehľad")
+    z.s.evaluate("location.hash = '#/ucitel'")
+    z.s.locator(".hlavne").wait_for()
+    z.fot(str(s.priecinok / "u3-velke-pismo.png"))
+    s.over(zle == [], "dvojnásobné písmo po slovensky aj po česky: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+
+    # Po skončení školského roka sa staré údaje neukazujú ako platné.
+    z.s.wait_for_timeout(1000)
+    z.zatvor()
+    z.hodiny = "2027-09-01T08:00:00+02:00"
+    z.otvor("/#/ucitel")
+    z.s.get_by_role("heading", name="Školský rok 2026/2027 sa skončil").wait_for()
+    s.over(z.s.locator(".hlavne, [data-termin], [data-navrh]").count() == 0 and z.cast("Porady a akcie").count() == 1, "od 1. septembra 2027 staré prázdniny, termíny ani návrhy neukazuje; porady a odkazy ostanú")
+    z.s.evaluate("location.hash = '#/ucitel/rok'")
+    z.s.wait_for_timeout(500)
+    s.over(z.s.locator("[data-obdobie]").count() == 0, "ani na adrese celého roka")
+    z.chod("prehlad")
+    z.cast("Dnes").wait_for()
+    z.s.locator(".uprava").wait_for()
+    s.over(z.cast("Prázdniny").count() == 0, "a panel v Prehľade zmizne")
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

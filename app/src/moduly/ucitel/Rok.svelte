@@ -9,11 +9,11 @@
   import Obrazovka from '../dni/Obrazovka.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
   import { naTlac } from '../recepty/tlac'
+  import Kde from './Kde.svelte'
   import { doSkoly, jarne, jePrazdninami, menoOblasti, type Obdobie, obdobia, prazdninyTeraz, ROK } from './skola'
   import { denSMenom, oKolko, overeneDna, trvanie } from './slovom'
   import { utxt } from './texty.svelte'
   import TlacRoka from './TlacRoka.svelte'
-  import { kdeVedie } from './udaje'
   import VyberOblasti from './VyberOblasti.svelte'
   import type { ZdrojOblasti } from './zdroje.svelte'
 
@@ -57,7 +57,7 @@
       {/each}
     </ul>
   </section>
-  <p class="harok male platnost">{t.platnost.plati(ROK.nazov)} {t.platnost.prazdniny(overeneDna(ROK.overene, txt()))} <a href={ROK.zdroj[zdroj.krajina]} target="_blank" rel="noopener noreferrer">{t.terminy.zdroj(kdeVedie(ROK.zdroj[zdroj.krajina]))}</a></p>
+  <p class="harok male platnost">{t.platnost.plati(ROK.nazov)} {t.platnost.prazdniny(overeneDna(ROK.overene, txt()))} <a href={ROK.zdroj[zdroj.krajina]} target="_blank" rel="noopener noreferrer">{t.terminy.zdroj} <Kde url={ROK.zdroj[zdroj.krajina]} /></a></p>
 </Obrazovka>
 {#if naTlac()}<TlacRoka {zdroj} />{/if}
 

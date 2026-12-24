@@ -7,10 +7,11 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
+  import Kde from './Kde.svelte'
   import { type KrajinaSkoly, ROK } from './skola'
   import { denSMenom, oKolko, overeneDna, rozsah } from './slovom'
   import { jazykUdajov, utxt, zUdajov } from './texty.svelte'
-  import { buduceTerminy, denPripomienky, kdeVedie, menoPripomienky, nazvyTerminu, prevzata, TERMINY, type TerminSkoly } from './udaje'
+  import { buduceTerminy, denPripomienky, menoPripomienky, nazvyTerminu, prevzata, TERMINY, type TerminSkoly } from './udaje'
   import { PREDSTIHY_TERMINU, pripomen } from './ukony'
 
   let { dnes, krajina, pripomienky, daSaPripomenut }: { dnes: Datum; krajina: KrajinaSkoly; pripomienky: readonly Pripomienka[]; /** Vypnuté Pripomienky zvonček nemajú. */ daSaPripomenut: boolean } = $props()
@@ -32,7 +33,7 @@
 <section class="harok" aria-label={t.nadpis}>
   <h2>{t.nadpis}</h2>
   {#if krajina !== TERMINY.krajina}
-    <p class="text">{t.cesko} <a href={ROK.zdroj[krajina]} target="_blank" rel="noopener noreferrer">{kdeVedie(ROK.zdroj[krajina])}</a></p>
+    <p class="text">{t.cesko} <a href={ROK.zdroj[krajina]} target="_blank" rel="noopener noreferrer"><Kde url={ROK.zdroj[krajina]} /></a></p>
   {:else if vsetky.length === 0}
     <p class="text">{t.ziadne}</p>
   {:else}
@@ -44,7 +45,7 @@
             <span class="nazov">{zUdajov(x[j].nazov)}</span>
             <span class="kedy">{kedy(x)}</span>
             {#if x[j].popis}<span class="male">{zUdajov(x[j].popis)}</span>{/if}
-            <a class="male zdroj" href={x.zdroj} target="_blank" rel="noopener noreferrer">{t.zdroj(kdeVedie(x.zdroj))}</a>
+            <a class="male zdroj" href={x.zdroj} target="_blank" rel="noopener noreferrer">{t.zdroj} <Kde url={x.zdroj} /></a>
           </div>
           {#if daSaPripomenut}
             {@const co = (p ? t.pripomenieSa : t.pripomenut)(x[j].nazov)}
@@ -62,8 +63,11 @@
 <style>
   li {
     display: flex;
+    /* Pri veľkom písme prejde zvonček pod text, aby sa slová nelámali. */
+    flex-wrap: wrap;
     align-items: flex-start;
-    gap: 4px;
+    justify-content: flex-end;
+    gap: 0 4px;
     padding: 9px 6px 9px var(--m-4);
     border-top: 1px solid var(--linka);
   }
@@ -72,7 +76,7 @@
   }
   .telo {
     display: grid;
-    flex: 1;
+    flex: 1 1 10rem;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
   }
@@ -87,11 +91,9 @@
     color: var(--text-2);
   }
   .zdroj {
-    display: inline-flex;
-    align-items: center;
     justify-self: start;
     /* Dosť vysoký na prst. */
-    min-height: 32px;
+    padding: 5px 0;
     color: var(--pero);
   }
   .tl-ikona {

@@ -4,10 +4,11 @@
   import { spat } from '../../lib/cesta.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kde from './Kde.svelte'
   import type { KrajinaSkoly } from './skola'
   import { overeneDna } from './slovom'
   import { jazykUdajov, utxt, zUdajov } from './texty.svelte'
-  import { kdeVedie, najdiOdkazy, OBLASTI_ODKAZOV, ODKAZY, type OblastOdkazu } from './udaje'
+  import { najdiOdkazy, OBLASTI_ODKAZOV, ODKAZY, type OblastOdkazu } from './udaje'
 
   let { krajina }: { krajina: KrajinaSkoly } = $props()
 
@@ -33,9 +34,9 @@
       {#each najdene as o (o.id)}
         <li>
           <a class="harok" href={o.url} target="_blank" rel="noopener noreferrer" data-odkaz={o.id}>
-            <span class="nazov">{zUdajov(o.nazov)}<Ikona meno="von" velkost={18} /></span>
+            <span class="nazov"><span>{zUdajov(o.nazov)}</span><Ikona meno="von" velkost={18} /></span>
             <span>{zUdajov(o[j])}</span>
-            <span class="male">{[kdeVedie(o.url), o.jazyk !== j && t.jazyky[o.jazyk]].filter(Boolean).join(' · ')}</span>
+            <span class="male"><Kde url={o.url} />{#if o.jazyk !== j}{' '}· {t.jazyky[o.jazyk]}{/if}</span>
           </a>
         </li>
       {/each}
@@ -114,7 +115,12 @@
     align-items: center;
     justify-content: space-between;
     color: var(--pero);
+    /* Pri dvojnásobnom písme sa na úzky telefón musí zmestiť celé „pedagogických“. */
+    font-size: min(1em, 8vw);
     font-weight: 620;
+  }
+  .nazov > span {
+    min-width: 0;
   }
   .nazov > :global(svg) {
     flex: none;

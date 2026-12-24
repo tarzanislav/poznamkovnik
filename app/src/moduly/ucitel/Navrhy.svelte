@@ -51,13 +51,17 @@
   }
   li {
     display: flex;
+    /* Pri veľkom písme prejdú tlačidlá pod text, aby sa slová nelámali. */
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     padding: 6px 6px 6px var(--m-4);
     border-top: 1px solid var(--linka);
   }
   .telo {
     display: grid;
-    flex: 1;
+    flex: 1 1 10rem;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
   }
   .nazov {
