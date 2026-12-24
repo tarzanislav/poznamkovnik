@@ -16,7 +16,7 @@
 | Vec | Rozhodnutie |
 | --- | --- |
 | obal | ten istý `src-tauri` ako Android. Čo má len Windows, je v `tauri.windows.conf.json`, `capabilities/windows.json`, `src/windows/`, `nsis/` a `ikony/`; Tauri to pre Android nečíta. |
-| webová časť | vlastná zostava v `src-tauri/dist` (`nastroje/web-windows.mjs`). Od webu a Androidu sa líši jedinou hodnotou `__WINDOWS__`; kde je `false`, kód a texty pre Windows v zostave nie sú. Web a APK sa preto nezväčšili. |
+| webová časť | vlastná zostava v `src-tauri/dist` (`nastroje/web-windows.mjs`). Od webu a Androidu sa líši jedinou hodnotou `__WINDOWS__`; kde je `false`, kód a texty pre Windows v zostave nie sú. Web a APK majú navyše len 0,7 kB z 5,6 MB: spoločný kód jadra pre zmeškané pripomienky. |
 | kde sa zostavuje | webová časť v Linuxe, zvyšok na `windows-latest`. Vo Windows sa web zostaviť nedá: `Casovace.svelte` a `casovace.svelte.ts` sú preň to isté meno. |
 | WebView2 | v inštalátore je malý zavádzač (asi 2 MB). Windows 11 a obnovovaný Windows 10 súčasť už majú; kde chýba, stiahne ju z Microsoftu. |
 | staršia cez novšiu | inštalátor odmietne, aby sa stará aplikácia nedostala k novším dátam |
