@@ -121,7 +121,7 @@ export const en: TextyRozpoctu = {
     zaciatokPopis: 'For example payday. Limits and totals are counted from it.',
     presunut: 'Move everything to the adults’ budget',
     presunutOtazka: 'Move the whole budget?',
-    presunutText: 'All adults in the family will see the entries, payments and your own categories. It can’t be undone in one step.',
+    presunutText: 'All adults in the family will see the entries, payments and your own categories. It can’t be undone in one step. If you have more devices, connect them to the internet first: what they haven’t sent yet won’t be moved.',
     presunutAno: 'Move',
   },
 

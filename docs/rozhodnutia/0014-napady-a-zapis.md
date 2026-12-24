@@ -19,6 +19,7 @@ Tlačidlo „Zapísať“ otvorí jedno pole. Aplikácia **sama navrhne, kam tex
 - **Keď si aplikácia nie je istá, je to poznámka.** V tej sa nič nestratí.
 - Pod štítkami je vidno, čo z textu vznikne: deň, suma, veci do nákupu. Rozpoznáva to ten istý kód ako v moduloch (`Rozpoznane.svelte` pri dňoch, rozpočte a pripomienkach); nič sa nepíše druhý raz.
 - Ponúkajú sa len zapnuté moduly.
+- Pri výdavku je na štítku aj to, čí rozpočet to je, a ťuknutím sa prepne (0013).
 - Po uložení je tu oznam s **Vrátiť** a **Otvoriť**. Keď človek vec medzitým zmaže, oznam o uložení zmizne.
 - **Doplniť do poznámky** nájde poznámku a text pridá na jej koniec, s Vrátiť.
 - Zdieľaný text z iných aplikácií prichádza do toho istého okna. Zavreté okno text uloží ako poznámku, ako doteraz.
@@ -70,6 +71,10 @@ Mikrofón pri poli zameria pole a prvý raz ukáže, kde je diktovanie v tomto z
 8. Dva oznamy o uložení nad sebou nie sú; nový nahradí starý. Aj „Poznámka je uložená“ má teraz Vrátiť.
 9. Lišta sa nikomu nepohla. Panel „Nápady“ je v Prehľade za pripnutými poznámkami; kto si poradie panelov už zmenil, má ho na konci.
 10. Strop ostatných obrazoviek v `velkost.ts` je 685 kB (bol 650); nápady a rýchly zápis pridali asi 33 kB.
+
+## Známe obmedzenia
+
+- **Ten istý nápad rozpracovaný naraz na dvoch mojich zariadeniach bez internetu** dá dve rovnaké poznámky; nápad vedie k jednej z nich a nič sa nestratí, nadbytočnú stačí zmazať. Spoločné Id odvodené z nápadu by bolo horšie: poznámka by sa zliala do jednej s **dvakrát zopakovaným textom** (vyskúšané) a nápad, ktorého poznámka je natrvalo zmazaná, by sa už rozpracovať nedal, lebo zmazané Id sa nesmie použiť znova.
 
 ## Neoverené
 

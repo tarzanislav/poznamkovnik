@@ -122,7 +122,7 @@ export const sk = {
     zaciatokPopis: 'Napríklad dňom výplaty. Limity a súčty sa počítajú odtiaľ.',
     presunut: 'Presunúť všetko medzi dospelých',
     presunutOtazka: 'Presunúť celý rozpočet?',
-    presunutText: 'Zápisy, platby aj vlastné kategórie uvidia všetci dospelí v rodine. Naraz sa to vrátiť nedá.',
+    presunutText: 'Zápisy, platby aj vlastné kategórie uvidia všetci dospelí v rodine. Naraz sa to vrátiť nedá. Ak máš viac zariadení, najprv ich pripoj na internet: čo ešte neodoslali, sa nepresunie.',
     presunutAno: 'Presunúť',
   },
 
