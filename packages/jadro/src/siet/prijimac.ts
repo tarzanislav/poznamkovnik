@@ -589,6 +589,8 @@ export class Prijimac {
       if (ostalo === 'vsetko') return this.#prestahuj(r)
       // Bez obsahu niet čo preniesť, vznikol by prázdny dokument. Ostane, čím bol: názvom, ku ktorému text chýba.
       await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
+      // Od posledného čítania mohol text poslať niekto iný; kým sa to nezistí, zmazať sa znova nedá.
+      this.o.spravca.odberatel.chybaObsah(r)
       return dok
     })
   }
