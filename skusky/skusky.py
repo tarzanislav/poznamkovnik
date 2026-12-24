@@ -3256,6 +3256,37 @@ def skuska_v(s: Skuska) -> None:
     otec.s.evaluate("location.hash = '#/recepty'")
     cakaj(lambda: "Lečo" in karty(otec), "obnovený recept", 10)
     s.ok("zmazaný recept sa dá vrátiť z koša")
+
+    # Suroviny toho istého receptu pošlú obaja, kým o sebe nevedia.
+    mama.recept("Chlebík", "500 g ražnej múky\n2 cesnaky", "Upeč.")
+    otec.s.locator(".karta").filter(has_text="Chlebík").wait_for(timeout=60_000)
+    for z in (mama, otec):
+        z.bez_siete()
+        z.chod("recepty")
+        z.s.locator(".karta").filter(has_text="Chlebík").click()
+        z.tl("Suroviny do nákupu").click()
+        z.s.get_by_role("dialog").get_by_role("button", name="Pridať na zoznam: 2").click()
+        z.s.get_by_role("dialog").wait_for(state="detached")
+        z.chod("nakupy")
+        cakaj(lambda: kolko(z).get("Ražná múka") == "500 g", "ražná múka", 10)  # noqa: B023
+    for z in (mama, otec):
+        z.so_sietou()
+    for z in (mama, otec):
+        z.vsetko_odoslane()
+    z.s.wait_for_timeout(2_000)
+    for z in (mama, otec):
+        zoznam = z.vsetky_veci()
+        s.over(kolko(z)["Ražná múka"] == "500 g" and len(zoznam) == len(dict(zoznam)), f"{z.meno}: suroviny poslané z dvoch telefónov naraz sú na zozname raz: {kolko(z)}")
+    otec.tl("Upraviť: Ražná múka").click()
+    s.over(okno.get_by_label("Množstvo").input_value() == "500", "okno veci má spoločné množstvo")
+    okno.get_by_label("Poznámka").fill("celozrnná")
+    okno.get_by_role("button", name="Uložiť").click()
+    mama.s.get_by_text("celozrnná").wait_for(timeout=60_000)
+    otec.odskrtni("Ražná múka")
+    cakaj(lambda: mama.veci().get("Ražná múka") is True and len(mama.vsetky_veci()) == len(mama.veci()), "kúpená múka u mamy", 60)
+    s.ok("úprava aj odškrtnutie platia pre celý riadok na oboch telefónoch")
+    otec.chod("recepty")
+    mama.s.evaluate("location.hash = '#/recepty/jedalnicek'")
     mama.bez_siete()
     mama.obnov_stranku()
     mama.s.get_by_role("heading", name="Jedálniček", level=1).wait_for()
