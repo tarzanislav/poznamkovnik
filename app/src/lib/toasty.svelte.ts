@@ -4,11 +4,18 @@
 import { VRATIT_DO_MS, type Vratitelne } from '@poznamkovnik/jadro'
 import { txt } from './vzhlad.svelte'
 
+interface Akcia {
+  readonly text: string
+  readonly spusti: () => void
+}
+
 export interface Toast {
   readonly id: number
   readonly text: string
   readonly druh: 'info' | 'chyba'
-  readonly akcia?: { readonly text: string; readonly spusti: () => void }
+  readonly akcia?: Akcia
+  /** Druhé tlačidlo: po rýchlom zápise sa dá vec vrátiť aj otvoriť. */
+  readonly dalsia?: Akcia
   /** Ostane, kým ho človek nezavrie. */
   readonly trvaly: boolean
   /** Koľko z dlhšej práce je hotové, 0 až 1. */
@@ -57,7 +64,7 @@ export function zavriToast(id: number): void {
 
 export function oznam(
   text: string,
-  volby: { druh?: Toast['druh']; akcia?: Toast['akcia']; trvaly?: boolean; ms?: number; podiel?: number } = {},
+  volby: { druh?: Toast['druh']; akcia?: Akcia; dalsia?: Akcia; trvaly?: boolean; ms?: number; podiel?: number } = {},
 ): number {
   const id = ++poradie
   // Nová správa nahradí starú, ktorá už len informuje: „Poznámka je uložená · Otvoriť“ nemá svietiť nad „Poznámka je v koši“.
@@ -65,7 +72,7 @@ export function oznam(
   // Naraz najviac dva, aby nezakryli to, s čím človek pracuje; trvalé ostávajú.
   const prebytok = toasty.filter((t) => !t.trvaly)
   if (prebytok.length >= 2 && prebytok[0]) zavriToast(prebytok[0].id)
-  toasty = [...toasty, { id, text, druh: volby.druh ?? 'info', akcia: volby.akcia, trvaly: volby.trvaly ?? false, podiel: volby.podiel }]
+  toasty = [...toasty, { id, text, druh: volby.druh ?? 'info', akcia: volby.akcia, dalsia: volby.dalsia, trvaly: volby.trvaly ?? false, podiel: volby.podiel }]
   if (!volby.trvaly) spusti(id, volby.ms ?? trvanie(text, volby.akcia !== undefined))
   return id
 }
@@ -123,8 +130,8 @@ export function zavriOznamO(vec: string): void {
   for (const [id, co] of [...oCom]) if (co === vec) zavriToast(id)
 }
 
-/** Oznam s tlačidlom Vrátiť. `vec` je Id zmazanej veci, ak sa dá vrátiť aj inak. */
-export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane', vec?: string): void {
+/** Oznam s tlačidlom Vrátiť. `vec` je Id zmazanej veci, ak sa dá vrátiť aj inak; `otvor` pridá tlačidlo Otvoriť. */
+export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane', vec?: string, otvor?: () => void): void {
   let pouzite = false
   const vrat = () => {
     if (pouzite) return
@@ -134,7 +141,7 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
   }
   // Pridané veci vidno na zozname; dva také oznamy nad sebou by na malom telefóne len zavadzali.
   if (co === 'pridane') for (const stary of [...pridane]) zavriToast(stary)
-  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ms: SPAT_MS[co] })
+  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ...(otvor ? { dalsia: { text: txt().zapis.otvorit, spusti: otvor } } : {}), ms: SPAT_MS[co] })
   if (co === 'pridane') pridane.add(id)
   najneskor.set(id, Date.now() + VRATIT_DO_MS - REZERVA)
   posledne = { id, vrat }

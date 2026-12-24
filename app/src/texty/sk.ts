@@ -48,6 +48,7 @@ export const sk = {
     rodina: 'Rodina',
     dni: 'Dôležité dni',
     rozpocet: 'Rozpočet',
+    napady: 'Nápady',
     nastavenia: 'Nastavenia',
     /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */
     viac: 'Viac',
@@ -225,6 +226,7 @@ export const sk = {
   },
 
   editor: {
+    zNapadu: 'Z nápadu',
     nazov: 'Názov',
     text: 'Text poznámky',
     piste: 'Píš…',

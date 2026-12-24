@@ -48,19 +48,21 @@
 <svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} />
 
 {#snippet toast(t: Toast)}
-  <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>
+  <div class="toast" class:chyba={t.druh === 'chyba'} class:dve={t.dalsia !== undefined} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>
     {#if t.druh === 'chyba'}<Ikona meno="pozor" velkost={22} />{/if}
     <!-- Percentá len pre oči: čítačka by inak čítala každú zmenu. Text povie, čo sa deje. -->
     <p>{t.text}{#if t.podiel !== undefined}&nbsp;<span class="podiel" aria-hidden="true">{Math.floor(t.podiel * 100)} %</span>{/if}</p>
-    {#if t.akcia}
-      <button
-        class="akcia"
-        onclick={() => {
-          t.akcia?.spusti()
-          zavriToast(t.id)
-        }}>{t.akcia.text}</button
-      >
-    {/if}
+    {#each [t.akcia, t.dalsia] as a, i (i)}
+      {#if a}
+        <button
+          class="akcia"
+          onclick={() => {
+            a.spusti()
+            zavriToast(t.id)
+          }}>{a.text}</button
+        >
+      {/if}
+    {/each}
     {#if t.podiel !== undefined}<i class="ciara" aria-hidden="true" style:width="{t.podiel * 100}%"></i>{/if}
     <button class="zavri" aria-label={txt().spolocne.zavrietOznam} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
   </div>
@@ -156,6 +158,20 @@
     text-underline-offset: 4px;
     font-weight: 620;
     font-size: var(--p-2);
+  }
+  /* Dve tlačidlá sú pod textom, inak by mu na úzkom telefóne ostali dve slová na riadok. */
+  .dve {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .dve p {
+    order: -2;
+    flex-basis: calc(100% - var(--dotyk) - var(--m-2));
+    padding: 10px 0 0;
+  }
+  .dve .zavri {
+    order: -1;
+    align-self: flex-start;
   }
   .toast button:focus-visible {
     outline-color: currentColor;

@@ -3,6 +3,7 @@
 
 import type { Id, KategoriaRozpoctu, Novy, OtvorenyRozpocet, PravidelnaPlatba, Transakcia } from '@poznamkovnik/jadro'
 import { skus } from '../../lib/app.svelte'
+import { chod } from '../../lib/cesta.svelte'
 import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
 import { txt } from '../../lib/vzhlad.svelte'
 import { platforma } from '../../platforma'
@@ -17,10 +18,10 @@ export function zapisDo<T>({ otvoreny, rozpocty, hlavicka, mena }: ZdrojRozpoctu
   })
 }
 
-export async function pridajZapis(z: ZdrojRozpoctu, novy: Novy<Transakcia>, popis: string): Promise<boolean> {
+export async function pridajZapis(z: ZdrojRozpoctu, novy: Novy<Transakcia>, popis: string, otvorit = false): Promise<boolean> {
   const r = z.otvoreny!
   const t = await zapisDo(z, () => r.pridajTransakciu(novy))
-  if (t) oznamSoSpat(btxt().zapis.pridane(popis), { vrat: async () => void (await r.zmazTransakciu(t.id)) }, 'pridane')
+  if (t) oznamSoSpat(btxt().zapis.pridane(popis), { vrat: async () => void (await r.zmazTransakciu(t.id)) }, 'pridane', undefined, otvorit ? () => chod('rozpocet') : undefined)
   return t !== undefined
 }
 export async function zmazZapis(z: ZdrojRozpoctu, id: Id, popis: string): Promise<void> {
