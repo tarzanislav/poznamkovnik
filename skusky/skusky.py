@@ -27,7 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 import aktualizacia  # noqa: E402
-from zariadenie import KOREN, OPIS_PRVE, SYNC, WEB, Zariadenie, cakaj, ovladaj, server  # noqa: E402
+import prechod  # noqa: E402
+from zariadenie import (  # noqa: E402
+    KOREN, OPIS_PRVE, SYNC, WEB, Zariadenie, cakaj, obnov, ovladaj, precitaj_kod, pridaj_clena, pripoj_zariadenie, server, vymen_cisla, zaloz_rodinu,
+)
 
 MINUTA = 60_000
 DEN = 86_400_000
@@ -66,55 +69,6 @@ class Skuska:
 
 
 # ───────── Spoločné postupy ─────────
-
-
-def vymen_cisla(odovzdava: Zariadenie, prijima: Zariadenie) -> None:
-    """Človek opíše čísla z pripájaného zariadenia do druhého a potom naopak."""
-    odovzdava.opis_kod(prijima.kontrolny_kod())
-    prijima.opis_druhy_kod(odovzdava.druhy_kod())
-    odovzdava.pripojene()
-    prijima.pripojene()
-
-
-def pripoj_zariadenie(stare: Zariadenie, nove: Zariadenie, *, snima: str = "nove") -> None:
-    """Nové čisté zariadenie k môjmu účtu. `snima`: ktoré zariadenie drží fotoaparát."""
-    nove.tl("Už Poznámkovník používam").click()
-    nove.tl(re.compile("^Moje"), presne=False).click()
-    if snima == "nove":
-        stare.ukaz_kod("zariadenie")
-        nove.nastav_kameru(stare)
-        nove.tl("Nasnímať kód").click()
-    else:
-        nove.tl("Ukázať kód").click()
-        stare.nastav_kameru(nove)
-        stare.chod("rodina")
-        stare.tl("Pridať moje zariadenie").click()
-        stare.tl("Nasnímať kód").click()
-    vymen_cisla(stare, nove)
-
-
-def zaloz_rodinu(z: Zariadenie, meno: str, nazov: str) -> None:
-    z.chod("rodina")
-    z.tl("Založiť rodinu").click()
-    z.s.get_by_label("Ako ťa majú ostatní vidieť?").fill(meno)
-    z.s.get_by_label("Ako sa bude volať?").fill(nazov)
-    z.s.get_by_role("dialog").get_by_role("button", name="Založiť rodinu").click()
-    z.s.get_by_role("heading", name=nazov).wait_for()
-    z.tl("Pridať člena").wait_for()
-
-
-def pridaj_clena(hlavny: Zariadenie, novy: Zariadenie, meno: str, rola: str = "Dospelý") -> None:
-    """Čisté zariadenie nového človeka nasníma kód od toho, kto rodinu spravuje."""
-    novy.tl("Už Poznámkovník používam").click()
-    novy.tl(re.compile("^Pridávam sa k rodine"), presne=False).click()
-    novy.s.get_by_label("Ako ťa má rodina vidieť?").fill(meno)
-    novy.s.get_by_role("radio", name=rola, exact=True).click()
-    novy.tl("Pokračovať").click()
-    hlavny.ukaz_kod("clen")
-    novy.nastav_kameru(hlavny)
-    novy.tl("Nasnímať kód").click()
-    hlavny.s.get_by_role("heading", name=f"Pripája sa {meno}").wait_for()
-    vymen_cisla(hlavny, novy)
 
 
 def ucet(s: Skuska, meno: str, **volby) -> Zariadenie:
@@ -1054,21 +1008,6 @@ def skuska_g(s: Skuska) -> None:
     nove.ma_poznamku("Po odpojení")
     s.ok("ostatné zariadenia pokračujú")
     s.bez_chyb()
-
-
-def precitaj_kod(z: Zariadenie) -> str:
-    skupiny = z.s.locator("dialog .kod .cisla")
-    cakaj(lambda: skupiny.count() == 8, "záchranný kód")
-    return "-".join(skupiny.all_inner_texts())
-
-
-def obnov(z: Zariadenie, kod: str) -> None:
-    pole = z.s.get_by_label("Záchranný kód")
-    if pole.count() == 0:
-        z.tl("Už Poznámkovník používam").click()
-        z.tl(re.compile("^Mám záchranný kód"), presne=False).click()
-    pole.fill(kod)
-    z.tl("Obnoviť poznámky").click()
 
 
 def skuska_g2(s: Skuska) -> None:
@@ -4011,7 +3950,7 @@ def skuska_q2(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

@@ -7,6 +7,10 @@ export interface MoznostiServera {
    * adresa `spustiSkusobnuSluzbu()`, kam idú všetky upozornenia; bez nej doručenie zlyhá ako pri výpadku siete.
    */
   readonly nastavenia?: Readonly<Record<string, string>>
+  /** `worker-skusobny.ts` z iného vydania; skúška prechodu (skusky/prechod.py) ním spúšťa starý server. */
+  readonly vstup?: string
+  /** Priečinok s uloženými údajmi. Server nad tým istým priečinkom pokračuje tam, kde predošlý skončil, ako po nasadení. */
+  readonly kam?: string
 }
 
 /** Skutočný Worker v miestnom workerd (Miniflare). `priestor` je všade Id ako 32 znakov hex. */

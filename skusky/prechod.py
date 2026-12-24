@@ -1,0 +1,414 @@
+# SPDX-License-Identifier: MPL-2.0
+"""Skutočný prechod na novú verziu (časti j12 a j13). Stará aplikácia aj starý server sa zostavia z kódu vydania, ktoré majú ľudia,
+nie z tohto stromu; všetko sa v nich vyrobí cez obrazovku a po prechode sa porovná telo každej poznámky a každá vec."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import time
+from pathlib import Path
+
+from aktualizacia import nasad, otvor_vo_verzii, stiahni_novu
+from zariadenie import (
+    KOREN, SYNC, Zariadenie, cakaj, obnov, ovladaj, precitaj_kod, pridaj_clena, pripoj_zariadenie, zaloz_rodinu,
+)
+
+# Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
+# (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
+STARA, COMMIT = "0.1.2", "2803ac79521c424ab91cb6a9c634dcc1903585c1"
+NOVA = "0.2.0"
+
+
+def stary_strom(s) -> Path:
+    """Zdrojový kód vydanej verzie so závislosťami podľa jej vlastného zámku; v jednom behu raz."""
+    strom = s.priecinok / f"strom-{STARA}"
+    if strom.exists():
+        return strom
+    t = time.monotonic()
+    git = ["git", "-C", str(KOREN)]
+    if subprocess.run([*git, "cat-file", "-e", f"{COMMIT}^{{commit}}"], stderr=subprocess.DEVNULL).returncode:
+        # Na GitHube je stiahnutý len posledný commit; repozitár je verejný, netreba na to žiadne právo.
+        subprocess.run([*git, "fetch", "--quiet", "--depth", "1", "origin", COMMIT], check=True)
+    docasny = strom.with_suffix(".tmp")
+    docasny.mkdir()
+    archiv = subprocess.run([*git, "archive", COMMIT], check=True, stdout=subprocess.PIPE).stdout
+    subprocess.run(["tar", "-x", "-C", str(docasny)], input=archiv, check=True)
+    subprocess.run(["pnpm", "install", "--frozen-lockfile", "--prefer-offline"], cwd=docasny, check=True, stdout=subprocess.DEVNULL)
+    docasny.rename(strom)
+    s.zmeraj(f"kód a závislosti verzie {STARA}", time.monotonic() - t)
+    return strom
+
+
+def zostava(s, verzia: str) -> Path:
+    kam = s.priecinok / f"prechod-{verzia}"
+    if not kam.exists():
+        t = time.monotonic()
+        koren = stary_strom(s) if verzia == STARA else KOREN
+        subprocess.run(["node", str(koren / "skusky/zostav.mjs"), str(kam), SYNC, verzia], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        s.zmeraj(f"zostavenie verzie {verzia}", time.monotonic() - t)
+    return kam
+
+
+def server(s, verzia: str) -> None:
+    """Starý alebo nový server nad tými istými uloženými údajmi, ako po nasadení."""
+    vstup = {"vstup": str(stary_strom(s) / "server/test/worker-skusobny.ts")} if verzia == STARA else {}
+    ovladaj("novy", kam=str(s.priecinok / f"server-{s.meno}"), **vstup)
+
+
+def zacni_v_starej(s) -> None:
+    server(s, STARA)
+    nasad(zostava(s, STARA))
+
+
+# ───────── Čo má človek na obrazovke ─────────
+
+# Telo tak, ako je v editore: poradie riadkov, odrážky, zaškrtnutia, tučné písmo. Len bez pomôcok editora okolo kurzora.
+TELO = """() => {
+  const t = document.querySelector('.telo-poznamky')?.cloneNode(true)
+  if (!t) return null
+  t.querySelectorAll('.ProseMirror-trailingBreak, .ProseMirror-separator, .ProseMirror-gapcursor').forEach((x) => x.remove())
+  return t.innerHTML
+}"""
+VECI = """() => [...document.querySelectorAll('.vec')].map((v) => {
+  const h = v.querySelector('[role=checkbox]')
+  return [h.getAttribute('aria-label').replaceAll('\\u00a0', ' '), h.getAttribute('aria-checked')]
+})"""
+
+
+def telo(z: Zariadenie) -> str:
+    """Počká, kým sa text ustáli, a vráti ho aj s úpravou."""
+    z.editor().wait_for()
+    predtym = [None]
+
+    def ustalene():
+        teraz = z.s.evaluate(TELO)
+        rovnake, predtym[0] = teraz == predtym[0], teraz
+        return rovnake and teraz
+
+    return cakaj(ustalene, f"{z.meno}: telo poznámky", 20, 0.1)
+
+
+def poznamka(z: Zariadenie, nazov: str) -> dict:
+    """Otvorí poznámku a prečíta všetko, čo na nej vidno."""
+    # Názov môže byť začiatkom iného; človek ťukne na presne ten svoj.
+    z.cely_zoznam(".poznamky section.zoznam")
+    z.s.locator(".poznamky section.zoznam .harok li .nazov").filter(has_text=re.compile(f"^\\s*{re.escape(nazov)}\\s*$")).first.click()
+    v = {
+        "telo": telo(z),
+        "nazov": z.s.get_by_label("Názov", exact=True).input_value(),
+        "zaradenie": z.s.locator(".detail .zaradenie").inner_text().replace("\u00a0", " "),
+        "pripnuta": z.tl("Odopnúť").count() == 1,
+        "fotky": z.s.locator(".detail .fotky img").count(),
+    }
+    komu = z.s.locator("button.komu")
+    v["komu"] = komu.inner_text().strip().replace("\u00a0", " ") if komu.count() else ""
+    z.zavri_poznamku()
+    return v
+
+
+def vsetko(z: Zariadenie) -> dict:
+    """Všetko, čo človek v zariadení má: každá poznámka otvorená, každý zoznam vec po veci, kôš, zošity."""
+    z.chod("poznamky")
+    nazvy = z.poznamky()
+    assert len(set(nazvy)) == len(nazvy), f"{z.meno}: poznámka je v zozname dvakrát: {nazvy}"
+    v = {"poznamky": {n: poznamka(z, n) for n in nazvy}, "poradie": nazvy}
+    v["zosity"] = [x.replace("\u00a0", " ") for x in z.s.locator(".zosit .text").all_inner_texts()]
+    z.menu("Kôš")
+    z.s.get_by_role("heading", name="Kôš").wait_for()
+    v["kos"] = z.s.locator(".kos li .nazov").all_inner_texts()
+    z.spat()
+    z.chod("nakupy")
+    zoznamy = z.s.locator(".zoznamy button:not(.novy)")
+    zoznamy.first.wait_for()
+    v["nakupy"] = {}
+    for i in range(zoznamy.count()):
+        zoznamy.nth(i).click()
+        cakaj(lambda: zoznamy.nth(i).get_attribute("aria-pressed") == "true", "vybraný zoznam", 10)  # noqa: B023
+        z.s.wait_for_timeout(300)
+        z.cely_zoznam("#obsah")
+        v["nakupy"][re.sub(r"\s*\d+$", "", zoznamy.nth(i).inner_text().strip())] = z.s.evaluate(VECI)
+    # Aplikácia si pamätá naposledy otvorený zoznam; nech je to zase ten spoločný.
+    zoznamy.first.click()
+    z.chod("poznamky")
+    return v
+
+
+def rozdiel(pred, po, kde: str = "") -> list[str]:
+    """Čo sa líši, slovami; prázdny zoznam znamená, že nič."""
+    if isinstance(pred, dict) and isinstance(po, dict):
+        return [r for k in [*pred, *(k for k in po if k not in pred)] for r in ([f"{kde}/{k}: {'pribudlo' if k not in pred else 'chýba'}"] if (k in pred) != (k in po) else rozdiel(pred[k], po[k], f"{kde}/{k}"))]
+    return [] if pred == po else [f"{kde}: bolo {str(pred)[:300]!r}, je {str(po)[:300]!r}"]
+
+
+def rovnake(s, pred: dict, z: Zariadenie, co: str) -> None:
+    po = vsetko(z)
+    zle = rozdiel(pred, po)
+    s.over(not zle, co if not zle else f"{co}: {'; '.join(zle[:6])}")
+
+
+def dopis(z: Zariadenie, nazov: str, text: str) -> None:
+    z.otvor_poznamku(nazov)
+    z.editor().click()
+    z.s.keyboard.press("Control+End")
+    z.s.keyboard.type(text)
+    cakaj(lambda: z.telo().endswith(text), f"{z.meno}: dopísané v „{nazov}“", 10)
+    z.zavri_poznamku()
+
+
+def uprav_vec(z: Zariadenie, vec: str, **polia: str) -> None:
+    z.tl(f"Upraviť: {vec}").click()
+    okno = z.s.get_by_role("dialog")
+    for pole, hodnota in polia.items():
+        okno.get_by_label({"mnozstvo": "Množstvo", "poznamka": "Poznámka", "nazov": "Názov"}[pole]).fill(hodnota)
+    if okno.get_by_role("switch", name="Beriem to ja").count():
+        okno.get_by_role("switch", name="Beriem to ja").click()
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+
+
+def novy_zoznam(z: Zariadenie, nazov: str, len_ja: bool = False) -> None:
+    z.tl("Nový zoznam").click()
+    okno = z.s.get_by_role("dialog")
+    okno.get_by_label("Názov", exact=True).fill(nazov)
+    if len_ja:
+        okno.get_by_role("radio", name="Len ja").check(force=True)
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    cakaj(lambda: z.s.locator(".zoznamy button[aria-pressed=true]").inner_text().startswith(nazov), f"zoznam {nazov}", 10)
+
+
+def pouzi(z: Zariadenie, verzia: str) -> None:
+    """Človek ťukne na ponuku novej verzie a pokračuje tam, kde bol."""
+    z.s.evaluate("window.__stare = 1")
+    z.s.get_by_text("Je tu nová verzia").first.wait_for(timeout=30_000)
+    z.tl("Použiť").click()
+    cakaj(lambda: z.s.evaluate("window.__stare") is None, f"{z.meno}: obnovená stránka", 30)
+    cakaj(lambda: z.s.evaluate("navigator.serviceWorker.getRegistration().then((r) => !r.waiting)"), f"{z.meno}: nič nečaká", 30)
+
+
+KAPITOLY = "\n".join(f"{i}. odsek: ľúbezné ťavy žuvajú ďatelinu — „{'ä' * (i % 7)}“, 3 × 4 = 12, 🐫 {i * i}." for i in range(1, 181))
+
+
+def naplnena_rodina(s) -> tuple[Zariadenie, Zariadenie, dict]:
+    """Mama a otec vo vydanej verzii so všetkým, čo sa v nej dá cez obrazovku vyrobiť."""
+    from PIL import Image
+
+    mama = s.nove("mama").otvor()
+    mama.zacni()
+    mama.rychly_zapis(f"Kronika\n# Prvá kapitola\n{KAPITOLY}\n## Zoznam\n- jablká\n- hrušky\n1. najprv\n2. potom\n**Tučné** a *šikmé* na konci.")
+    mama.rychly_zapis("Len jeden riadok bez názvu")
+    mama.rychly_zapis("Čo zbaliť\nna tri dni")
+    mama.otvor_poznamku("Čo zbaliť")
+    mama.editor().click()
+    mama.s.keyboard.press("Control+End")
+    mama.s.keyboard.press("Enter")
+    mama.s.keyboard.type("[] stan")
+    for vec in ("spacáky", "baterka"):
+        mama.s.keyboard.press("Enter")
+        mama.s.keyboard.type(vec)
+    cakaj(lambda: mama.editor().locator(".uloha").count() == 3, "tri úlohy", 10)
+    mama.editor().locator(".uloha input, .uloha [role=checkbox], .uloha button").nth(1).click()
+    mama.tl("Pripnúť navrch").click()
+    mama.tl("Odopnúť").wait_for()
+    fotka = s.priecinok / "prechod-fotka.png"
+    Image.new("RGB", (640, 480), (200, 120, 40)).save(fotka)
+    mama.s.locator("input[type=file]").first.set_input_files(str(fotka))
+    mama.s.locator(".fotky img").wait_for()
+    mama.zavri_poznamku()
+
+    mama.tl("Nový zošit").click()
+    mama.s.get_by_label("Názov", exact=True).fill("Záhrada")
+    mama.tl("Uložiť").click()
+    mama.s.get_by_role("button", name=re.compile("^Záhrada")).wait_for()
+    mama.rychly_zapis("Kedy sadiť\nrajčiny v máji\ncesnak v októbri")
+    mama.otvor_poznamku("Kedy sadiť")
+    mama.s.locator(".detail .zaradenie").click()
+    mama.s.get_by_label("Nový štítok").fill("jar")
+    mama.s.get_by_role("dialog").get_by_role("button", name="Pridať").click()
+    mama.s.get_by_role("dialog").get_by_label("jar").wait_for()
+    mama.zavri_okno()
+    mama.zavri_poznamku()
+    # Druhé ťuknutie na zošit ukáže zase všetky poznámky.
+    mama.s.get_by_role("button", name=re.compile("^Záhrada")).click()
+
+    for nazov in ("Zmazaná a vrátená", "Do koša"):
+        mama.rychly_zapis(f"{nazov}\ntext {nazov}")
+        mama.otvor_poznamku(nazov)
+        mama.menu("Zmazať")
+        oznam = mama.s.locator(".toast").filter(has_text="Poznámka je v koši")
+        oznam.last.wait_for()
+        if nazov != "Do koša":
+            oznam.get_by_role("button", name="Vrátiť").click()
+            mama.ma_poznamku(nazov)
+            oznam.wait_for(state="detached")
+
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    for nazov, telo_, komu, vidi in (("Rozvrh", "pondelok: plávanie\nutorok: klavír", "Ukázať rodine", "Vidí rodina"), ("Darčeky", "Dcéra: kolobežka", "Ukázať len dospelým", "Vidia dospelí")):
+        mama.rychly_zapis(f"{nazov}\n{telo_}")
+        mama.otvor_poznamku(nazov)
+        mama.menu(komu)
+        mama.vidi(vidi)
+        mama.zavri_poznamku()
+
+    mama.chod("nakupy")
+    mama.pridaj_vec("mlieko 2 l", "chlieb", "6 vajec", "banány 1,5 kg", "zubná pasta", "mrazený hrášok")
+    cakaj(lambda: len(mama.veci()) == 6, "šesť vecí", 10)
+    uprav_vec(mama, "Chlieb", mnozstvo="3", poznamka="krájaný, nie tmavý")
+    for vec in ("Vajcia", "Mlieko"):
+        mama.odskrtni(vec)
+    novy_zoznam(mama, "Lekáreň", len_ja=True)
+    mama.pridaj_vec("vitamín C", "náplasti")
+    cakaj(lambda: len(mama.veci()) == 2, "dve veci", 10)
+    mama.odskrtni("Náplasti")
+    novy_zoznam(mama, "Zrušený zoznam")
+    mama.pridaj_vec("nič")
+    cakaj(lambda: len(mama.veci()) == 1, "jedna vec", 10)
+    mama.menu("Zmazať zoznam")
+    mama.s.get_by_text("Zoznam je v koši").wait_for()
+    otec.chod("nakupy")
+    cakaj(lambda: len(otec.veci()) == 6 and otec.veci()["Vajcia"], "spoločný zoznam u otca", 40)
+    otec.pridaj_vec("pivo")
+    otec.ma_poznamku("Darčeky")
+    dopis(otec, "Rozvrh", "\nstreda: otec varí")
+    otec.rychly_zapis("Otcova vlastná\nheslo k ničomu tu nie je")
+
+    mama.chod("nastavenia")
+    mama.s.get_by_role("radio", name="Noc", exact=True).check(force=True)
+    mama.s.get_by_role("radio", name="Väčšie", exact=True).check(force=True)
+    mama.chod("rodina")
+    mama.tl("Ukázať kód").click()
+    kod = precitaj_kod(mama)
+    mama.tl("Mám ho odložený").click()
+    mama.s.get_by_text("Kód máš odložený.").wait_for()
+    mama.vsetko_odoslane()
+    otec.vsetko_odoslane()
+    cakaj(lambda: "Pivo" in mama.veci() if "#/nakupy" in mama.s.url else mama.chod("nakupy"), "pivo od otca", 40)
+    return mama, otec, {"kod": kod, "vzhlad": vzhlad(mama)}
+
+
+def vzhlad(z: Zariadenie) -> dict:
+    return z.s.evaluate("({ rezim: document.documentElement.dataset.rezim, pismo: document.documentElement.dataset.pismo, farba: document.documentElement.dataset.farba, jazyk: document.documentElement.lang })")
+
+
+def skuska_j12(s) -> None:
+    """Skutočné vydanie 0.1.2 so všetkým, čo sa v ňom dá vyrobiť, prejde na túto verziu: každé telo, každá vec, neodoslané aj rozpísané."""
+    zacni_v_starej(s)
+    mama, otec, uz = naplnena_rodina(s)
+
+    # Server nedostupný, web áno: zmeny ostanú neodoslané aj cez prechod.
+    mama.siet("odpojena")
+    mama.rychly_zapis("Neodoslaná\nprvý riadok\ndruhý riadok")
+    dopis(mama, "Rozvrh", "\nštvrtok: zubár")
+    mama.chod("nakupy")
+    mama.s.locator(".zoznamy button").first.click()
+    mama.pridaj_vec("kvasnice")
+    mama.odskrtni("Banány")
+    cakaj(lambda: mama.veci().get("Banány") and "Kvasnice" in mama.veci(), "zmeny bez servera", 10)
+    mama.s.wait_for_timeout(1_000)
+    pred = vsetko(mama)
+    # Kto poznámku ukáže rodine, má jej pôvodný súkromný odpis v koši.
+    s.over(len(pred["poznamky"]) == 8 and pred["kos"] == ["Zrušený zoznam", "Darčeky", "Rozvrh", "Do koša"] and sorted(len(v) for v in pred["nakupy"].values()) == [0, 2, 8], f"v {STARA} je pripravené: {len(pred['poznamky'])} poznámok, {sum(map(len, pred['nakupy'].values()))} vecí v troch zoznamoch, štyri veci v koši")
+
+    # Najprv sa nasadí server, potom web, ako naozaj.
+    server(s, NOVA)
+    otec.ma_poznamku("Rozvrh")
+    otec.rychly_zapis("Zo starej aplikácie na nový server\ntelo")
+    otec.vsetko_odoslane()
+    s.ok(f"aplikácia {STARA} pracuje ďalej s novým serverom")
+    otec_pred = vsetko(otec)
+
+    # Mama píše, keď príde nová verzia; ťukne na „Použiť“.
+    mama.otvor_poznamku("Kedy sadiť")
+    mama.editor().click()
+    mama.s.keyboard.press("Control+End")
+    mama.s.keyboard.type(", mrkva")
+    nasad(zostava(s, NOVA))
+    stiahni_novu(mama)
+    mama.s.keyboard.type(" v marci")
+    mama.s.get_by_label("Názov", exact=True).fill("Kedy čo sadiť")
+    pouzi(mama, NOVA)
+    pred["poznamky"]["Kedy čo sadiť"] = {**pred["poznamky"].pop("Kedy sadiť"), "nazov": "Kedy čo sadiť"}
+    pred["poznamky"]["Kedy čo sadiť"]["telo"] = pred["poznamky"]["Kedy čo sadiť"]["telo"].replace("cesnak v októbri", "cesnak v októbri, mrkva v marci")
+    pred["poradie"] = ["Čo zbaliť", "Kedy čo sadiť", *[n for n in pred["poradie"] if n not in ("Čo zbaliť", "Kedy sadiť")]]
+    s.over(telo(mama) == pred["poznamky"]["Kedy čo sadiť"]["telo"] and mama.s.get_by_label("Názov", exact=True).input_value() == "Kedy čo sadiť", "po ťuknutí na „Použiť“ je otvorená tá istá poznámka so všetkým, čo človek práve písal")
+    mama.fot(str(s.priecinok / "j12-rozpisana.png"))
+    mama.zavri_poznamku()
+    rovnake(s, pred, mama, "po prechode je na svojom mieste telo každej poznámky, každá vec, zošity aj kôš, ešte bez servera")
+    s.over(vzhlad(mama) == uz["vzhlad"], "nočný režim a väčšie písmo ostali")
+    mama.chod("nastavenia")
+    cakaj(lambda: f"Verzia {NOVA}" in mama.text(), f"beží {NOVA}", 10)
+    s.ok(f"beží {NOVA}")
+
+    # Otec má otvorený rýchly zápis, aplikáciu zavrie a otvorí až novú.
+    otec.chod("poznamky")
+    otec.tl("Zapísať").first.click()
+    otec.s.get_by_label("Čo si chceš zapísať?").fill("Rozpísané pred prechodom\na nedokončené")
+    otec.s.wait_for_timeout(1_500)
+    stiahni_novu(otec)
+    otvor_vo_verzii(otec, NOVA)
+    rovnake(s, otec_pred, otec, "aj kto novú verziu dostane až pri otvorení, má všetko")
+    otec.tl("Zapísať").first.click()
+    s.over(otec.s.get_by_label("Čo si chceš zapísať?").input_value() == "Rozpísané pred prechodom\na nedokončené", "čo bolo rozpísané v rýchlom zápise, tam aj je")
+    otec.tl("Uložiť ako poznámku").click()
+
+    # Neodoslané odíde až z novej verzie.
+    otec.nema_poznamku("Neodoslaná")
+    mama.siet("ide")
+    mama.vsetko_odoslane()
+    otec.chod("nakupy")
+    cakaj(lambda: otec.veci().get("Banány") and "Kvasnice" in otec.veci(), "mamine neodoslané veci u otca", 60)
+    otec.chod("poznamky")
+    otec.otvor_poznamku("Rozvrh")
+    cakaj(lambda: otec.telo() == "pondelok: plávanie\nutorok: klavír\nstreda: otec varí\nštvrtok: zubár", "mamin neodoslaný riadok u otca", 40)
+    otec.zavri_poznamku()
+    s.ok("čo ostalo neodoslané v starej verzii, odoslala nová")
+
+    # Zavretá a otvorená bez internetu.
+    pred = vsetko(mama)
+    nasad(Path("/neexistuje"))
+    mama.bez_siete()
+    mama.zatvor()
+    mama.otvor("/")
+    mama.s.locator("nav").first.wait_for()
+    # Offline režim prehliadača patrí oknu, po novom otvorení ho treba zapnúť znova.
+    mama.bez_siete()
+    mama.fot(str(s.priecinok / "j12-prehlad.png"))
+    rovnake(s, pred, mama, "bez internetu sa po prechode otvorí to isté, telo po tele")
+    mama.chod("poznamky")
+    dopis(mama, "Kronika", " Dopísané bez internetu.")
+    mama.chod("pripomienky")
+    mama.pripomen("zajtra 7:00 zobrať kostým")
+    cakaj(lambda: mama.uloha("Zobrať kostým").count() == 1, "pripomienka bez internetu", 10)
+    nasad(zostava(s, NOVA))
+    mama.so_sietou()
+    mama.vsetko_odoslane()
+
+    # Záchranný kód zo starej verzie na čistom zariadení.
+    novy = s.nove("novy", telefon=False).otvor()
+    obnov(novy, uz["kod"])
+    novy.ma_poznamku("Kronika", 60)
+    novy.chod("pripomienky")
+    cakaj(lambda: novy.uloha("Zobrať kostým").count() == 1, "pripomienka po obnove", 60)
+    pred = vsetko(mama)
+    # Fotka ostáva len v zariadení, kde vznikla (0002 §8.4), a poradie zoznamov otvorením nezávisí od zariadenia.
+    pred["poznamky"]["Čo zbaliť"]["fotky"] = 0
+    cakaj(lambda: len(novy.poznamky()) == len(pred["poznamky"]), "všetky poznámky po obnove", 60)
+    rovnake(s, pred, novy, "záchranný kód odpísaný v starej verzii vráti v novej všetko")
+    s.over(telo(novy_otvor(novy, "Kronika")).count("<p") > 150 and "Dopísané bez internetu." in novy.telo(), "dlhá poznámka je celá aj s dopísaným")
+    # Čo išlo do koša v starej verzii, vráti sa v novej aj s textom.
+    mama.menu("Kôš")
+    mama.tl("Obnoviť: Do koša").click()
+    mama.spat()
+    s.over(poznamka(mama, "Do koša")["telo"] == "<p>text Do koša</p>", "poznámka zmazaná v starej verzii sa z koša vráti celá")
+    s.bez_chyb()
+
+
+def novy_otvor(z: Zariadenie, nazov: str) -> Zariadenie:
+    z.otvor_poznamku(nazov)
+    return z
+
+
+CASTI = [skuska_j12]
