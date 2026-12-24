@@ -40,6 +40,19 @@ const ZAPLATENE = 'zaplatene'
  */
 const PREVZATE = 'prevzate'
 
+/**
+ * Mena, v ktorej rozpočet kto začal: značka → `{ mena, kedy }`. Dvaja dospelí bez internetu ho môžu začať každý v inej; platí tá
+ * skoršia, aby sa sumy toho, kto už zapisuje, nezačali rátať v inej. Čo si potom niekto zvolí v nastavení, je v `mena`.
+ */
+const ZACIATKY = 'zaciatky'
+const zoZaciatkov = (h: Surovy): readonly Mena[] =>
+  Object.entries(objekt(h[ZACIATKY]))
+    .map(([k, x]) => ({ k, mena: mena(objekt(x)['mena']), kedy: cislo(objekt(x)['kedy']) }))
+    .sort((a, b) => a.kedy - b.kedy || (a.k < b.k ? -1 : 1))
+    .flatMap((x) => x.mena ?? [])
+/** Kým server základ spoločného rozpočtu nepotvrdil, mena je napísaná aj pri sume (`mena_zo_zaciatku`). */
+const ZO_ZACIATKU = 'mena_zo_zaciatku'
+
 const nieco = (h: unknown): string | undefined => textAleboNic(h)?.trim() || undefined
 const suma = (h: unknown): number | undefined => (jeSuma(h) && h > 0 ? h : undefined)
 const mena = (h: unknown): Mena | undefined => (jeMena(h) ? h : undefined)
@@ -76,9 +89,10 @@ const POPIS_TRANSAKCII: PopisKolekcie<Transakcia> = {
       platil: textAleboNic(s['platil']),
       pravidelna: textAleboNic(s['pravidelna']),
       z_ineho_roka: anoAleboNic(s['z_ineho_roka']),
+      mena_zo_zaciatku: anoAleboNic(s[ZO_ZACIATKU]),
     }),
   over: overTransakciu,
-  lenMetodou: ['z_ineho_roka', ZAPLATENE],
+  lenMetodou: ['z_ineho_roka', ZAPLATENE, ZO_ZACIATKU],
   drzi: ZAPLATENE,
 }
 /** Čo sa nedá prečítať alebo je druhu z novšej verzie, sa neukáže ani neráta: nevieme, či peniaze pribudli, alebo ubudli. */
@@ -88,7 +102,7 @@ const POPIS_PLATIEB: PopisKolekcie<PravidelnaPlatba> = {
   dokument: DOKUMENT_ROZPOCTU,
   koren: 'pravidelne',
   polia: ['nazov', 'suma', 'mena', 'kategoria', 'opakovanie', 'dalsia', 'kroky', 'pripomienka', 'vytvarat_same'],
-  lenMetodou: [POSUNUTE],
+  lenMetodou: [POSUNUTE, ZO_ZACIATKU],
   zoSurovych: (s) =>
     bezPrazdnych({
       nazov: text(s['nazov']),
@@ -100,6 +114,7 @@ const POPIS_PLATIEB: PopisKolekcie<PravidelnaPlatba> = {
       kroky: Array.isArray(s['kroky']) ? s['kroky'].filter((x): x is number => Number.isInteger(x) && x >= 0) : undefined,
       pripomienka: textAleboNic(s['pripomienka']),
       vytvarat_same: anoAleboNic(s['vytvarat_same']),
+      mena_zo_zaciatku: anoAleboNic(s[ZO_ZACIATKU]),
     }),
   over: overPlatbu,
   // Kto dátum určí sám, tomu platí; staré „Zaplatené“ ho už neposunie.
@@ -110,13 +125,18 @@ const POPIS_PLATIEB: PopisKolekcie<PravidelnaPlatba> = {
 
 /** Kolekcia v okruhu rozpočtu; kam záznam patrí, sa preto nehovorí. Prvý zápis rozpočet založí. */
 class VRozpocte<T extends Zaznam> extends KolekciaLoro<T> {
-  constructor(k: KontextPriestoru, popis: PopisKolekcie<T>, kam: Kam, readonly zaloz: () => Promise<unknown>) {
+  /** `neista`: mena, ktorú treba pri novej sume napísať, lebo rozpočet mohol súbežne začať niekto v inej. */
+  constructor(k: KontextPriestoru, popis: PopisKolekcie<T>, kam: Kam, readonly zaloz: () => Promise<unknown>, readonly neista: () => Promise<Mena | undefined> = async () => undefined) {
     super(k, popis, kam, () => undefined)
   }
   override async pridaj(novy: Novy<T>, _kam?: KamUlozit, navyse?: (m: LoroMap) => void): Promise<T> {
     this.popis.over?.(novy, true)
     await this.zaloz()
-    return super.pridaj(novy, { okruh: OKRUHY[this.kam.okruh]! }, navyse)
+    const neista = mena((novy as Surovy)['mena']) === undefined ? await this.neista() : undefined
+    return super.pridaj(neista === undefined ? novy : { ...novy, mena: neista }, { okruh: OKRUHY[this.kam.okruh]! }, (m) => {
+      if (neista !== undefined) m.set(ZO_ZACIATKU, true)
+      navyse?.(m)
+    })
   }
   override async uprav(id: Id, zmena: Zmena<T>): Promise<void> {
     this.popis.over?.(zmena, false)
@@ -173,7 +193,7 @@ export class RozpocetJadra implements OtvorenyRozpocet {
   ) {
     this.#kam = jedinyDokument(k, okruh, DOKUMENT_ROZPOCTU)
     this.kategorie = new Kategorie(k, POPIS_KATEGORII, this.#kam, () => this.#zaloz())
-    this.pravidelne = new VRozpocte(k, POPIS_PLATIEB, this.#kam, () => this.#zaloz())
+    this.pravidelne = new VRozpocte(k, POPIS_PLATIEB, this.#kam, () => this.#zaloz(), () => this.#neistaMena())
   }
 
   get id(): Id {
@@ -196,7 +216,7 @@ export class RozpocetJadra implements OtvorenyRozpocet {
     nastavZmenene(this.hlavicka, {
       id: this.id,
       nazov: text(h['nazov']),
-      mena: mena(h['mena']) ?? mena(prevzate['mena']) ?? 'EUR',
+      mena: mena(h['mena']) ?? zoZaciatkov(h)[0] ?? mena(prevzate['mena']) ?? 'EUR',
       zaciatok_mesiaca: Number.isInteger(zaciatok) && zaciatok >= 1 && zaciatok <= 28 ? zaciatok : 1,
       vytvorene: cislo(h['vytvorene']),
       upravene: cislo(h['upravene']),
@@ -206,30 +226,44 @@ export class RozpocetJadra implements OtvorenyRozpocet {
     })
   }
 
-  async #zmenHlavicku(ucel: string, f: (h: LoroMap) => void): Promise<void> {
+  /** `zaciatok`: mena, v ktorej sa rozpočet začína, keď ešte nie je. */
+  async #zmenHlavicku(ucel: string, f: (h: LoroMap, novy: boolean) => void, zaciatok?: Mena): Promise<void> {
     overPisanie(this.k, this.okruh)
     await this.k.spravca.zmen(await this.#otvor(), ucel, (doc) => {
       const h = doc.getMap('hlavicka')
-      if (h.get('vytvorene') === undefined) {
+      const novy = h.get('vytvorene') === undefined
+      if (novy) {
         h.set('vytvorene', this.k.teraz())
         h.set('vytvoril', this.k.ja)
+        if (zaciatok !== undefined) h.ensureMergeableMap(ZACIATKY).set(noveId(this.k.teraz()), { mena: zaciatok, kedy: this.k.teraz() })
       }
-      f(h)
+      f(h, novy)
       h.set('upravene', this.k.teraz())
     })
   }
 
   async #zaloz(): Promise<void> {
     overPisanie(this.k, this.okruh)
-    if ((await this.#otvor()).doc.getMap('hlavicka').get('vytvorene') === undefined) await this.#zmenHlavicku('novy', (h) => h.set('mena', 'EUR'))
+    if ((await this.#otvor()).doc.getMap('hlavicka').get('vytvorene') === undefined) await this.#zmenHlavicku('novy', () => {}, 'EUR')
+  }
+  /** Mena spoločného rozpočtu, o ktorom server ešte nevie, a preto ani nikto iný. Súkromný začínam len ja. */
+  async #neistaMena(): Promise<Mena | undefined> {
+    return this.okruh === 1 && this.k.spravca.riadok(this.k.id, this.id)?.odoslane === undefined ? (await this.#hlavickaTeraz()).mena : undefined
+  }
+  /** Sumy, ktoré si menu nesú len pre istotu, sa pri zmene meny správajú ako ostatné. Keď naozaj začali dvaja v rôznej, nie. */
+  async #zmenMenuZoZaciatku(z: Mena, na: Mena): Promise<void> {
+    if (this.okruh === 0 || z === na || new Set(zoZaciatkov((await this.#otvor()).doc.getMap('hlavicka').toJSON() as Surovy)).size > 1) return
+    for (const k of [this.pravidelne, ...this.#znameRoky().map((r) => this.#rok(r))] as VRozpocte<Transakcia | PravidelnaPlatba>[])
+      for (const t of await k.vsetky.pripravene()) if (t.mena_zo_zaciatku === true && t.mena === z) await k.zmenZaznam(t.id, 'uprav', (m) => m.set('mena', na))
   }
 
   async uprav(zmena: Zmena<Rozpocet>): Promise<void> {
     overRozpocet(zmena)
     overVelkost(zmena)
-    await this.#zmenHlavicku('uprav', (h) => {
-      for (const p of ['nazov', 'mena', 'zaciatok_mesiaca'] as const) if (zmena[p] !== undefined) nastavPole(h, p, zmena[p])
-    })
+    if (zmena.mena != null) await this.#zmenMenuZoZaciatku((await this.#hlavickaTeraz()).mena, zmena.mena)
+    await this.#zmenHlavicku('uprav', (h, novy) => {
+      for (const p of ['nazov', 'mena', 'zaciatok_mesiaca'] as const) if (zmena[p] !== undefined && !(novy && p === 'mena')) nastavPole(h, p, zmena[p])
+    }, zmena.mena ?? undefined)
   }
 
   zmena(d: Dok): void {
@@ -248,7 +282,7 @@ export class RozpocetJadra implements OtvorenyRozpocet {
 
   #rok(rok: number): VRozpocte<Transakcia> {
     let r = this.#roky.get(rok)
-    if (r === undefined) this.#roky.set(rok, (r = new VRozpocte(this.k, POPIS_TRANSAKCII, jedinyDokument(this.k, this.okruh, DOKUMENT_ROKA, `${this.id}|${rok}`), () => this.#zaloz())))
+    if (r === undefined) this.#roky.set(rok, (r = new VRozpocte(this.k, POPIS_TRANSAKCII, jedinyDokument(this.k, this.okruh, DOKUMENT_ROKA, `${this.id}|${rok}`), () => this.#zaloz(), () => this.#neistaMena())))
     return r
   }
 
@@ -381,7 +415,9 @@ export class RozpocetJadra implements OtvorenyRozpocet {
     // Výdavok už mohol zapísať ten druhý, alebo toto zariadenie, keď ho uprostred zavreli. Druhý z toho nebude.
     const zapisane = new Map<Id, Datum>()
     for (const id of idVydavkov(p)) if (['zivy', 'presunuty'].includes((await rok.stavZaznamu(id)) ?? '')) zapisane.set(id, (await rok.jeden(id).pripravene())!.datum)
-    const { vydavok, uzJe } = vydavokZPlatby(p, this.k.ja, zapisane)
+    // Mena rozpočtu sa k sume nepíše; či ju pre istotu treba, rozhodne `pridaj`.
+    const { mena: jehoMena, ...bezMeny } = p
+    const { vydavok, uzJe } = vydavokZPlatby(jehoMena === (await this.#hlavickaTeraz()).mena ? bezMeny : p, this.k.ja, zapisane)
     const znacka = noveId(this.k.teraz())
     const kluc = `${kam}|${znacka}`
     if (!uzJe) await rok.pridaj(vydavok, undefined, (m) => m.ensureMergeableMap(ZAPLATENE).set(znacka, true))
@@ -443,6 +479,7 @@ export class RozpocetJadra implements OtvorenyRozpocet {
     return (m) => {
       const je = mena(m.get('mena')) ?? moja
       nastavPole(m, 'mena', je === jeho ? undefined : je)
+      nastavPole(m, ZO_ZACIATKU, undefined)
       if (m.get('platil') === this.k.ja) m.set('platil', ja)
     }
   }

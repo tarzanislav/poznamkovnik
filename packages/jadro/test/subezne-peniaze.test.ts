@@ -154,6 +154,75 @@ describe('pravidelná platba od dvoch naraz', () => {
   })
 })
 
+describe('mena, keď spoločný rozpočet začnú dvaja', () => {
+  // Tak, ako to robí obrazovka: prvý zápis určí menu podľa jazyka toho, kto píše.
+  const zacni = async (z: Zariadenie, mena: 'EUR' | 'CZK', ...sumy: number[]): Promise<void> => {
+    const { rozpocty } = rodinny(z)
+    for (const suma of sumy) {
+      if ((await spolocny(z).hlavicka.pripravene())!.vytvorene === 0) await rozpocty.uprav(spolocny(z).id, { mena })
+      await spolocny(z).pridajTransakciu(vydavok('2026-12-20', suma))
+      await posun(1000)
+    }
+  }
+  /** Mena rozpočtu a každá suma v mene, v ktorej sa naozaj ráta. */
+  const vidno = async (z: Zariadenie): Promise<unknown> => {
+    const { mena } = (await daj(spolocny(z).hlavicka))!
+    return [mena, (await daj(spolocny(z).transakcie('2026-12-01', '2027-12-31'))).map((t) => `${t.suma} ${t.mena ?? mena}`).sort()]
+  }
+
+  test.each([['prvý', 'EUR', 'CZK'], ['druhý', 'CZK', 'EUR']] as const)('R92 obaja bez internetu, každý v inej mene (%s poradie): suma ostane v mene, v ktorej ju človek napísal, a rozpočet v tej, ktorá bola skôr', async (_, mojaMena, jehoMena) => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    await naraz(a, b, async () => {
+      await zacni(a, mojaMena, 2340, 100)
+      await zacni(b, jehoMena, 50_000, 60_000)
+      const { id } = await spolocny(b).pravidelne.pridaj(najom('2027-01-05'))
+      await spolocny(b).zaplat(id)
+    })
+    const spravne = [mojaMena, [`100 ${mojaMena}`, `2340 ${mojaMena}`, `50000 ${jehoMena}`, `55000 ${jehoMena}`, `60000 ${jehoMena}`]]
+    for (const z of [a, b]) expect(await vidno(z)).toEqual(spravne)
+    expect((await daj(spolocny(a).pravidelne.vsetky))[0]!.mena).toBe(jehoMena)
+    // Kto potom zmení menu rozpočtu, sumy tým nezamení.
+    await pockaj(rodinny(a).rozpocty.uprav(spolocny(a).id, { mena: jehoMena }))
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) expect(await vidno(z)).toEqual([jehoMena, spravne[1]])
+  })
+
+  test('R92 rozpočet už beží a druhý ho bez internetu začne neskôr v inej mene: staré sumy sa nezmenia', async () => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    b.vypniSiet()
+    await pockaj(zacni(a, 'EUR', 1100, 1200))
+    await zosynchronizovane(a)
+    await pockaj(zacni(a, 'EUR', 1300))
+    await naraz(a, b, async () => {
+      await zacni(b, 'CZK', 50_000)
+      await predbehni(spolocny(b))
+      await zacni(b, 'CZK', 60_000)
+    })
+    for (const z of [a, b]) expect(await vidno(z)).toEqual(['EUR', ['1100 EUR', '1200 EUR', '1300 EUR', '50000 CZK', '60000 CZK']])
+  })
+
+  test('R92 kto si menu hneď po prvých zápisoch zmení, tomu zápisy ostanú v rozpočte; po odoslaní sa mena k sume nepíše', async () => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    a.vypniSiet()
+    await pockaj(zacni(a, 'CZK', 500, 700))
+    await pockaj(spolocny(a).zaplat((await pockaj(spolocny(a).pravidelne.pridaj(najom('2027-01-05')))).id))
+    await pockaj(spolocny(a).pridajTransakciu(vydavok('2026-12-21', 900, { mena: 'EUR' })))
+    await pockaj(rodinny(a).rozpocty.uprav(spolocny(a).id, { mena: 'EUR' }))
+    expect(await vidno(a)).toEqual(['EUR', ['500 EUR', '55000 EUR', '700 EUR', '900 EUR']])
+    await pockaj(rodinny(a).rozpocty.uprav(spolocny(a).id, { mena: 'CZK' }))
+    // Čo človek sám napísal v eurách, v eurách ostane.
+    expect(await vidno(a)).toEqual(['CZK', ['500 CZK', '55000 CZK', '700 CZK', '900 EUR']])
+    a.zapniSiet()
+    await posun(5000)
+    await zosynchronizovane(a, b)
+    expect((await daj(spolocny(b).pravidelne.vsetky))[0]!.mena).toBe('CZK')
+    for (const z of [a, b]) expect((await pockaj(spolocny(z).pridajTransakciu(vydavok('2026-12-22', 800)))).mena).toBeUndefined()
+    // Súkromný rozpočet nikto iný nezačne, tam sa mena k sume nepíše nikdy.
+    a.vypniSiet()
+    expect((await pockaj(moj(a).pridajTransakciu(vydavok('2026-12-22', 800)))).mena).toBeUndefined()
+  })
+})
+
 describe('dátum zo staršej verzie', () => {
   /** Verzia 0.1.2 pri úprave aj pri „Hotovo“ zapíše len pole; mapu `posunute_na` nepozná. */
   const stara = async (p: { cast(o: 0): { zmenZaznam(id: string, u: string, f: (m: LoroMap) => void): Promise<void> } | undefined }, id: string, pole: string, h: unknown): Promise<void> => {
