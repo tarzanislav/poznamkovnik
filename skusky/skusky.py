@@ -3500,6 +3500,154 @@ def skuska_v3(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# Hlas telefónu cez obal: anglický v ňom je, slovenský nie, kým ho človek nepridá v nastaveniach.
+HLAS_OBALU = """{
+  const invoke = window.__TAURI_INTERNALS__.invoke
+  const spatne = window.__TAURI_INTERNALS__.transformCallback
+  let ohlas
+  window.hlas = { volania: [], jazyky: ['en'], docital: () => ohlas({ index: window.hlas.poradie++, message: { cislo: window.hlas.cislo } }), poradie: 0 }
+  const funkcie = new Map()
+  window.__TAURI_INTERNALS__.transformCallback = (f) => { const id = spatne(f); funkcie.set(id, f); return id }
+  window.__TAURI_INTERNALS__.invoke = async (co, udaje) => {
+    const prikaz = co.split('|')[1]
+    if (prikaz === 'register_listener' && udaje.event === 'docitane') return void (ohlas = funkcie.get(udaje.handler.id))
+    if (!prikaz.startsWith('hlas_')) return invoke(co, udaje)
+    window.hlas.volania.push(prikaz === 'hlas_citaj' ? `${udaje.jazyk}: ${udaje.text}` : prikaz)
+    if (prikaz === 'hlas_nastavenia') window.hlas.jazyky.push('sk')
+    if (prikaz !== 'hlas_citaj') return {}
+    if (!window.hlas.jazyky.includes(udaje.jazyk)) throw { code: 'bez_hlasu', message: 'bez_hlasu' }
+    window.hlas.cislo = udaje.cislo
+    return { hlas: 'v telefóne' }
+  }
+}"""
+
+
+def skuska_v4(s: Skuska) -> None:
+    """Čítanie nahlas hlasom telefónu a recept z fotky: fotka zariadenie neopustí a bez človeka sa nič neuloží."""
+    # ── v aplikácii pre Android číta hlas telefónu ──
+    t = s.nove("telefon").otvor("/licencie.txt")
+    t.ctx.add_init_script(OBAL_ANDROID)
+    t.ctx.add_init_script(HLAS_OBALU)
+    t.s.goto(WEB)
+    t.tl("Začať písať").click()
+    t.s.get_by_role("navigation").wait_for()
+    t.s.evaluate("location.hash = '#/recepty/zb-bryndzove-halusky/varit'")
+    volania = lambda: [v[:22] for v in t.s.evaluate("window.hlas.volania")]  # noqa: E731
+    t.tl("Prečítať nahlas").click()
+    oznam = t.s.locator(".toast").filter(has_text="nie je hlas")
+    oznam.wait_for()
+    s.over(volania()[0].startswith("sk: Slaninu") and t.tl("Prečítať nahlas").is_visible(), "bez slovenského hlasu to aplikácia povie a nič sa netvári, že číta")
+    t.fot(str(s.priecinok / "v4-bez-hlasu.png"))
+    oznam.get_by_role("button", name="Nastavenia hlasu").click()
+    cakaj(lambda: volania()[-1] == "hlas_nastavenia", "tlačidlo vedie do nastavení hlasu", 5)
+    t.tl("Prečítať nahlas").click()
+    t.tl("Prestať čítať").wait_for()
+    t.s.evaluate("window.hlas.docital()")
+    t.tl("Prečítať nahlas").wait_for()
+    s.ok("po návrate z nastavení sa krok prečíta a tlačidlo sa vráti, keď telefón dočíta")
+    t.tl("Prečítať nahlas").click()
+    t.tl("Prestať čítať").click()
+    cakaj(lambda: volania()[-1] == "hlas_zastav", "zastavenie", 5)
+    t.s.get_by_role("switch", name="Čítať každý krok").click()
+    cakaj(lambda: volania()[-1].startswith("sk: Slaninu"), "číta sa každý krok", 5)
+    t.tl("Skončiť varenie").click()
+    cakaj(lambda: volania()[-1] == "hlas_zastav", "odchod z varenia čítanie zastaví", 5)
+    s.ok("druhé ťuknutie aj odchod z varenia čítanie zastavia")
+
+    # ── recept z fotky ──
+    z = ucet(s, "babka")
+    fotka = str(KOREN / "skusky/recept.webp")
+    okno, pole = z.s.get_by_role("dialog"), z.s.get_by_label("Text z fotky")
+
+    def otvor_okno() -> None:
+        z.s.evaluate("location.hash = '#/recepty/novy'")
+        z.tl("Recept z fotky").click()
+        okno.get_by_role("button", name="Vybrať fotku").wait_for()
+
+    def vyber(subor) -> None:
+        okno.locator("input[type=file]").set_input_files(subor)
+        okno.get_by_role("progressbar").or_(pole).or_(okno.get_by_role("alert")).first.wait_for()
+        okno.get_by_role("progressbar").wait_for(state="detached", timeout=120_000)
+
+    cakaj(lambda: z.s.evaluate("navigator.serviceWorker.controller !== null"), "aplikácia je v zariadení celá", 60)
+    otvor_okno()
+    s.over("Fotka ostane v tomto zariadení" in z.text() and "stiahne asi 6 MB" in z.text() and "spracuje Google" in z.text(), "okno povie, že fotka ostáva v zariadení, koľko sa stiahne a pri návode cez Objektív aj to, že fotku spracuje Google")
+    z.fot(str(s.priecinok / "v4-okno.png"))
+    z.bez_siete()
+    vyber(fotka)
+    cakaj(lambda: okno.get_by_role("alert").count() == 1, "odpoveď bez internetu", 20)
+    s.over("Na prvé použitie treba internet" in z.text() and okno.get_by_role("button", name="Vložiť celý recept").count() == 1, "prvý raz bez internetu to povie a ponúkne návod")
+    z.so_sietou()
+    poziadavky: list[tuple[str, str]] = []
+    z.s.on("request", lambda r: poziadavky.append((r.method, r.url)))
+    zaciatok = time.monotonic()
+    vyber(fotka)
+    s.merania["recept_z_fotky_s"] = round(time.monotonic() - zaciatok, 1)
+    text = pole.input_value()
+    s.over(all(v in text for v in ("Zemiaková polievka s hubami", "500 g zemiakov", "2 strúčiky cesnaku", "1 l vody", "varíme 25 minút")) and "? lyžičky mletej rasce" in text, f"text je prečítaný a kde sa zlomok prečítať nedal, je otáznik")
+    s.over("Skontroluj čísla podľa fotky. Kde je otáznik" in z.text(), "aplikácia povie, že čísla treba skontrolovať")
+    cudzie = [p for p in poziadavky if not (p[0] == "GET" and p[1].startswith((f"{WEB}/assets/", "blob:"))) and not p[1].startswith(SYNC)]
+    s.over(cudzie == [] and not any(b"olievka" in ramec for _, _, ramec in z.ramce), f"čítanie si zo siete vzalo len súbory aplikácie: {cudzie}")
+    z.fot(str(s.priecinok / "v4-text.png"))
+    okno.get_by_role("button", name="Zväčšiť fotku").click()
+    z.fot(str(s.priecinok / "v4-zvacsena.png"))
+    z.zavri_okno()
+    z.s.evaluate("location.hash = '#/recepty'")
+    s.over("Zapíš si prvý recept" in z.text(), "zavretie okna nič neuloží")
+
+    # Druhý raz bez internetu, ako v kuchyni na chate.
+    cakaj(lambda: z.s.evaluate("caches.keys().then(async (k) => (await Promise.all(k.map(async (m) => (await (await caches.open(m)).keys()).map((r) => r.url)))).flat().filter((u) => /\\/(tesseract|slk|ces)[.-]/.test(u)).length)") == 4, "súbory na čítanie sú v zariadení", 20)
+    z.bez_siete()
+    z.obnov_stranku()
+    otvor_okno()
+    cakaj(lambda: "stiahne asi" not in z.text(), "o sťahovaní sa už nehovorí", 5)
+    vyber({"name": "stena.png", "mimeType": "image/png", "buffer": base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")})
+    s.over("text prečítať nedá" in z.text() and pole.count() == 0, "z fotky bez textu nevznikne nezmysel")
+    vyber(fotka)
+    s.ok("druhý raz to funguje aj bez internetu")
+    pole.fill(pole.input_value().replace("? lyžičky", "½ lyžičky"))
+    okno.get_by_role("button", name="Rozdeliť", exact=True).click()
+    okno.wait_for(state="detached")
+    s.over(z.s.get_by_label("Názov").input_value() == "Zemiaková polievka s hubami" and "½ lyžičky mletej rasce" in z.s.get_by_label("Suroviny").input_value(), "opravený text sa rozdelí do polí receptu")
+    z.fot(str(s.priecinok / "v4-formular.png"))
+    z.tl("Hotovo").click()
+    z.s.get_by_role("heading", name="Zemiaková polievka s hubami", level=1).wait_for()
+    cakaj(lambda: all(v in " ".join(z.text().split()) for v in ("500 g zemiakov", "½ lyžičky mletej rasce", "Huby namočíme na")), "uložený recept", 5)
+    s.ok("recept uložil až človek")
+    z.so_sietou()
+
+    # Počítač: fotka a text vedľa seba. Dvojnásobné písmo na telefóne vo všetkých jazykoch.
+    z.s.set_viewport_size({"width": 1200, "height": 850})
+    otvor_okno()
+    vyber(fotka)
+    s.over(z.s.evaluate("() => { const [f, t] = ['.posun img', '.vysledok textarea'].map((x) => document.querySelector(`dialog ${x}`).getBoundingClientRect()); return f.right <= t.left && t.width > 400 }"), "na počítači je fotka vedľa textu")
+    z.fot(str(s.priecinok / "v4-pocitac.png"))
+    z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+    zle: list[str] = []
+
+    def zmeraj(co: str) -> None:
+        for sirka in (390, 320):
+            z.s.set_viewport_size({"width": sirka, "height": 844})
+            z.s.wait_for_timeout(400)
+            zle.extend(f"{co}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+    zmeraj("text z fotky")
+    z.fot(str(s.priecinok / "v4-velke-pismo.png"))
+    z.zavri_okno()
+    for j, meno in JAZYKY.items():
+        z.s.evaluate("location.hash = '#/nastavenia'")
+        z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
+        cakaj(lambda: z.s.evaluate("document.documentElement.lang") == j, f"jazyk {j}")
+        z.s.evaluate("location.hash = '#/recepty/novy'")
+        z.s.locator(".vlozit button").nth(1).click()
+        z.s.locator("dialog h2").wait_for()
+        s.over(z.s.locator("dialog .tl.hlavne").count() == (1 if j in ("sk", "cs") else 0) and "Google" in z.text(), f"{j}: " + ("fotka aj návod" if j in ("sk", "cs") else "len návod, slovník na tento jazyk nie je"))
+        zmeraj(j)
+        z.s.keyboard.press("Escape")
+        z.s.locator("dialog[open]").wait_for(state="detached")
+    s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+    s.bez_chyb()
+
+
 # ───────── o) Dôležité dni a darčeky ─────────
 
 
@@ -4342,7 +4490,7 @@ def skuska_n3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

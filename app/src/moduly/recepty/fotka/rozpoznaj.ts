@@ -10,11 +10,8 @@ import { platforma } from '../../../platforma'
 import { opravText, riadkyZTabulky } from './oprav'
 import type { Sprava, Zadanie } from './tesseract-robotnik'
 import robotnik from './tesseract-robotnik?worker&url'
+import { BAJTOV } from './velkost'
 
-/** Veľkosť troch súborov v bajtoch, ako ich dostane aplikácia; podľa nej sa ukazuje priebeh. Stráži ju test. */
-export const BAJTOV = 7_460_529
-/** Koľko MB sa naozaj prenesie (jadro príde stlačené). */
-export const STIAHNE_MB = 6
 /** Dlhšia strana obrazu na čítanie. Väčší je pomalší a presnejší už nie je. */
 const STRANA = 2400
 
@@ -50,6 +47,7 @@ function body(fotka: HTMLImageElement): ImageData {
 /** Číta fotky jednu po druhej. Medzi nimi si nechá všetko pripravené, po `zavri` pustí aj pamäť. */
 export class Citacka {
   private vlakno: Worker | undefined
+  private zavreta = false
 
   async precitaj(fotka: HTMLImageElement, stav: (s: Stav) => void): Promise<Vysledok> {
     let obraz: ImageData
@@ -58,6 +56,9 @@ export class Citacka {
     } catch {
       return { chyba: 'nejde' }
     }
+    // Vlákno, ktoré sa bez internetu nestiahlo, svoju príčinu nepovie, preto sa jeho súbor vypýta najprv takto.
+    if (!this.vlakno && !(await fetch(robotnik).catch(() => undefined))) return { chyba: 'siet' }
+    if (this.zavreta) return { chyba: 'nejde' }
     const vlakno = (this.vlakno ??= new Worker(robotnik, { type: 'module' }))
     const zadanie: Zadanie = { jadro, slovniky: { slk, ces }, body: obraz.data, sirka: obraz.width, vyska: obraz.height }
     let stiahnute = 0
@@ -71,7 +72,7 @@ export class Citacka {
       vlakno.postMessage(zadanie, [obraz.data.buffer])
     })
     if ('chyba' in v) {
-      this.zavri()
+      this.pusti()
       return v
     }
     for (const s of [robotnik, jadro, slk, ces]) ulozNaNeskor(s)
@@ -79,6 +80,11 @@ export class Citacka {
   }
 
   zavri(): void {
+    this.zavreta = true
+    this.pusti()
+  }
+
+  private pusti(): void {
     this.vlakno?.terminate()
     this.vlakno = undefined
   }

@@ -10,17 +10,18 @@ import { jeNadpisPostupu } from '../text-receptu'
  * v ňom. Okraj papiera a vzor stola sa prečítajú ako vysoké úzke „riadky“, text taký nikdy nie je.
  */
 export function riadkyZTabulky(tabulka: string): readonly string[] {
-  const v: { slova: string[]; readonly sirka: number; readonly vyska: number }[] = []
+  const v: { slova: string[]; readonly hore: number; readonly sirka: number; readonly vyska: number }[] = []
   for (const r of tabulka.split('\n')) {
-    const [druh, , , , , , , , sirka, vyska, , slovo] = r.split('\t')
-    if (druh === '4') v.push({ slova: [], sirka: Number(sirka), vyska: Number(vyska) })
+    const [druh, , , , , , , hore, sirka, vyska, , slovo] = r.split('\t')
+    if (druh === '4') v.push({ slova: [], hore: Number(hore), sirka: Number(sirka), vyska: Number(vyska) })
     else if (druh === '5' && slovo?.trim()) v.at(-1)?.slova.push(slovo.trim())
   }
   const bezna = v.map((r) => r.vyska).sort((x, y) => x - y)[v.length >> 1] ?? 0
-  return v
-    .map((r) => ({ ...r, text: r.slova.join(' ') }))
-    .filter((r) => r.text !== '' && (r.sirka >= r.vyska || (r.text.length < 3 && r.vyska < 3 * bezna)))
-    .map((r) => r.text)
+  const riadky = v.map((r) => ({ ...r, text: r.slova.join(' ') })).filter((r) => r.text !== '' && (r.sirka >= r.vyska || (r.text.length < 3 && r.vyska < 3 * bezna)))
+  // Názov nad dvoma stĺpcami sa niekedy prečíta až po prvom z nich; väčší text úplne hore patrí na začiatok.
+  const najvyssi = riadky.reduce((n, r, i) => (r.hore < riadky[n]!.hore ? i : n), 0)
+  if (najvyssi > 0 && riadky[najvyssi]!.vyska > 1.25 * bezna) riadky.unshift(...riadky.splice(najvyssi, 1))
+  return riadky.map((r) => r.text)
 }
 
 const CISLO = String.raw`\d+(?:[.,]\d+)?`
@@ -56,7 +57,7 @@ function opravZnaky(r: string): string {
 function opravMnozstvo(riadok: string): string {
   let r = riadok
     // Odrážka prečítaná ako písmeno.
-    .replace(/^[e«»©®¢*+·]\s+(?=\d)/u, '')
+    .replace(/^(?:e\s+|[«»©®¢*+·•]\s*)(?=[\d½¼¾]|[lI|]\s)/u, '')
     // „150.9 cukru“, „150 9 cukru“, „1509 cukru“: deviatka je g.
     .replace(/^(\d{2,3})[. ]?9\s+(?=\p{Ll})/u, (cele, cislo: string) => (cele.trim().length > 3 && !jeMiera(riadok.slice(cele.length)) ? `${cislo} g ` : cele))
   // „l vejce“, „| cibuľa“; veta sa tak nezačína.
@@ -69,9 +70,13 @@ function opravMnozstvo(riadok: string): string {
   r = r.replace(new RegExp(String.raw`^(\d*[.,]?\d)[1lI]\s*${TEKUTINA}`, 'u'), '$1 l ')
   // Zlomok, ktorý slovník nepozná. Keď sa dá určiť, doplní sa, inak ostane otáznik.
   r = r.replace(new RegExp(String.raw`^(12|14|34|13|23)\s+${CAST_MIERY}`, 'iu'), (_, c: string) => `${ZLOMKY[c]} `)
+  if (new RegExp(String.raw`^\d+\s+${CAST_MIERY}`, 'iu').test(r) && Number.parseInt(r) > 4) r = r.replace(/^\d+/, '?')
   r = predMierou(r, /^[YV¥]([24])\s+/u, (c) => `${ZLOMKY[c]} `)
   return predMierou(r, /^(?:\d?\s?[%‰/\\]+|\d?%\d|[^\p{L}\p{N}\s(-]+)\s*/u, () => '? ')
 }
+
+/** Surovina zalomená na strane: otvorená zátvorka alebo spojka a predložka na konci riadku. */
+const pokracuje = (r: string): boolean => r.lastIndexOf('(') > r.lastIndexOf(')') || /(?:,|\s(?:a|alebo|nebo|na|do|z|zo|ze|s|so|se|v|vo|ve|k|ke|po|bez))$/u.test(r)
 
 const konciVetu = (r: string): boolean => /[.!?:…]["“”)]?$/u.test(r)
 
@@ -94,7 +99,7 @@ export function opravText(precitane: readonly string[]): string {
     }
     if (pred && /\p{Ll}[-–]$/u.test(pred) && /^\p{Ll}/u.test(r)) v[v.length - 1] = pred.slice(0, -1) + r
     // Veta pokračuje na ďalšom riadku. Suroviny bodku nemajú, tam rozhodne len dĺžka riadku a malé písmeno.
-    else if (pred && !konciVetu(pred) && (vPostupe ? !/^\d{1,2}[.)]\s/.test(r) : /^\p{Lu}.{34}/u.test(pred) && /^\p{Ll}/u.test(r))) v[v.length - 1] = `${pred} ${r}`
+    else if (pred && !konciVetu(pred) && (vPostupe ? !/^\d{1,2}[.)]\s/.test(r) : /^\p{Ll}/u.test(r) && (/^\p{Lu}.{34}/u.test(pred) || pokracuje(pred)))) v[v.length - 1] = `${pred} ${r}`
     else v.push(vPostupe ? r : opravMnozstvo(r))
   }
   return v.join('\n').trim()

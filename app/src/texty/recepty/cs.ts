@@ -80,7 +80,8 @@ export const cs: TextyReceptov = {
     precitat: 'Přečíst nahlas',
     necitat: 'Přestat číst',
     citatSam: 'Číst každý krok',
-    bezHlasu: 'V tomto zařízení není hlas, který by recept přečetl bez internetu. Přidáš ho v nastavení zařízení u převodu textu na řeč.',
+    bezHlasu: 'V tomto zařízení není hlas, který by recept přečetl bez internetu.',
+    pridatHlas: 'Přidáš ho v nastavení zařízení u převodu textu na řeč.',
     nastaveniaHlasu: 'Nastavení hlasu',
   },
 

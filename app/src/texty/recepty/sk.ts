@@ -84,7 +84,9 @@ export const sk = {
     precitat: 'Prečítať nahlas',
     necitat: 'Prestať čítať',
     citatSam: 'Čítať každý krok',
-    bezHlasu: 'V tomto zariadení nie je hlas, ktorý by recept prečítal bez internetu. Pridáš ho v nastaveniach zariadenia pri prevode textu na reč.',
+    bezHlasu: 'V tomto zariadení nie je hlas, ktorý by recept prečítal bez internetu.',
+    /** Druhú vetu nahrádza v telefóne s Androidom tlačidlo, ktoré tie nastavenia otvorí. */
+    pridatHlas: 'Pridáš ho v nastaveniach zariadenia pri prevode textu na reč.',
     nastaveniaHlasu: 'Nastavenia hlasu',
   },
 

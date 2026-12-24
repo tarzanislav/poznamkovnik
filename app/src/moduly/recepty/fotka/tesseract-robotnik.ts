@@ -23,6 +23,8 @@ export type Sprava =
 
 /** Text hore nohami vyjde ako nezmysel s istotou okolo 50, správne otočený nad 85. */
 const NARUBY = 65
+/** Asi 7 stupňov. Veľmi šikmú stranu vezme rozpoznanie občas za obrázok a text v nej ani nehľadá; pootočenú nájde. */
+const POOTOC = 0.12
 
 const posli = (s: Sprava): void => postMessage(s)
 
@@ -46,7 +48,15 @@ async function stiahni(adresa: string): Promise<ArrayBuffer> {
   return a === 0x1f && b === 0x8b ? new Response(cely.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : cely.arrayBuffer()
 }
 
-type Motor = (obraz: Uint8Array) => { readonly tabulka: string; readonly istota: number }
+interface Precitane {
+  readonly tabulka: string
+  readonly istota: number
+}
+type Motor = (obraz: Uint8Array, pootoc?: number) => Precitane
+
+/** Prázdna strana má istotu 95, preto rozhodujú aj slová. */
+const maText = (v: Precitane): boolean => (v.tabulka.match(/\p{L}{3,}/gu) ?? []).length > 4
+const lepsi = (a: Precitane, b: Precitane): Precitane => (maText(b) && (!maText(a) || b.istota > a.istota) ? b : a)
 
 async function priprav({ jadro, slovniky }: Zadanie): Promise<Motor> {
   const [wasmBinary, ...subory] = await Promise.all([jadro, ...Object.values(slovniky)].map(stiahni))
@@ -66,13 +76,13 @@ async function priprav({ jadro, slovniky }: Zadanie): Promise<Motor> {
   const vloz = (uhol: number) => {
     if (api.SetImageFile(1, uhol) === 1) throw new Error('nejde')
   }
-  return (obraz) => {
+  return (obraz, pootoc = 0) => {
     modul.FS.writeFile('/input', obraz)
-    vloz(0)
+    vloz(pootoc)
     // Šikmo odfotená strana by sa rozpadla na kúsky a stĺpce by sa pomiešali, preto sa najprv vyrovná.
     api.FindLines()
     const uhol = api.GetGradient()
-    if (Math.abs(uhol) >= 0.005) vloz(uhol)
+    if (Math.abs(uhol) >= 0.005) vloz(pootoc + uhol)
     api.Recognize(null)
     return { tabulka: api.GetTSVText(0), istota: api.MeanTextConf() }
   }
@@ -86,10 +96,11 @@ addEventListener('message', ({ data }: MessageEvent<Zadanie>) => {
       const precitaj = await (motor ??= priprav(data))
       const { sirka, vyska } = data
       const obraz = vyrovnajSvetlo(naSedu(data.body, sirka * vyska), sirka, vyska)
-      const prvy = precitaj(akoPgm(obraz, sirka, vyska))
-      if (prvy.istota >= NARUBY) return posli(prvy)
-      const druhy = precitaj(akoPgm(naruby(obraz), sirka, vyska))
-      posli(druhy.istota > prvy.istota ? druhy : prvy)
+      const subor = akoPgm(obraz, sirka, vyska)
+      let v = precitaj(subor)
+      for (const uhol of [POOTOC, -POOTOC]) if (!maText(v)) v = lepsi(v, precitaj(subor, uhol))
+      if (maText(v) && v.istota < NARUBY) v = lepsi(v, precitaj(akoPgm(naruby(obraz), sirka, vyska)))
+      posli(v)
     } catch (chyba) {
       motor = undefined
       posli({ chyba: chyba instanceof Error && chyba.message === 'siet' ? 'siet' : 'nejde' })

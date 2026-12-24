@@ -66,7 +66,9 @@
     zmenVarenie(recept.id, { nahlas: false })
     if (vysledok === 'nejde') return oznamChybu()
     const nastavenia = platforma.hlas?.nastavenia
-    oznam(rtxt().varenie.bezHlasu, nastavenia && { akcia: { text: rtxt().varenie.nastaveniaHlasu, spusti: () => void nastavenia() } })
+    const { bezHlasu, pridatHlas, nastaveniaHlasu } = rtxt().varenie
+    if (nastavenia) oznam(bezHlasu, { akcia: { text: nastaveniaHlasu, spusti: () => void nastavenia() } })
+    else oznam(`${bezHlasu} ${pridatHlas}`)
   }
   platforma.hlas?.priprav?.()
   // Iný krok a odchod čítanie zastavia; keď sa číta každý krok, začne sa hneď nový. Do zvonenia sa nečíta.

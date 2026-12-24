@@ -5,19 +5,27 @@
   import { pocas } from '../../../lib/pokoj'
   import { vzhlad } from '../../../lib/vzhlad.svelte'
   import { zameraj } from '../../../lib/zameraj'
+  import { platforma } from '../../../platforma'
   import Ikona from '../../../prvky/Ikona.svelte'
   import Okno from '../../../prvky/Okno.svelte'
   import { fotka as texty } from '../../../texty/recepty/fotka'
   import { sNezlomitelnymi } from '../../../texty/medzery'
   import { rtxt } from '../texty.svelte'
   import { MENA, navody } from './navod'
-  import { Citacka, jePripravene, STIAHNE_MB, type Stav } from './rozpoznaj'
+  import { Citacka, jePripravene, type Stav } from './rozpoznaj'
+  import { STIAHNE_MB } from './velkost'
 
   let { rozdel, vlozText, zavri }: { rozdel: (text: string) => void; /** Otvorí okno na skopírovaný text. */ vlozText: () => void; zavri: () => void } = $props()
 
   const jazyk = vzhlad.teraz.jazyk
   /** V ostatných jazykoch je tu len návod, slovníky na ne nie sú. */
   const t = jazyk === 'sk' || jazyk === 'cs' ? sNezlomitelnymi(texty[jazyk], jazyk) : undefined
+  const navod = navody(navigator.userAgent, navigator.maxTouchPoints)
+  /**
+   * Prehliadač v telefóne vie otvoriť fotoaparát priamo. Aplikácia pre Android nie: práve odfotená fotka by po nej ostala v
+   * pamäti telefónu, a okno hovorí, že sa neukladá. Tam sa odfotí fotoaparátom a tu vyberie.
+   */
+  const vieFotit = platforma.platforma !== 'android' && navod.length === 1 && navod[0] !== 'windows'
   /** Pod touto istotou je v texte viac chýb, než je bežné. */
   const NEJASNA = 80
   /** Menej písmen je len šum: fotka bez textu. */
@@ -31,6 +39,9 @@
   let nejasna = $state(false)
   let velka = $state(false)
   let kontrola = $state<HTMLElement>()
+  /** Netreba nič sťahovať. */
+  let pripravene = $state(false)
+  if (t) void jePripravene().then((je) => (pripravene = je))
   const citacka = new Citacka()
   let zavrete = false
 
@@ -44,6 +55,11 @@
     zahod()
   })
 
+  function otvorVyber(odfotit: boolean) {
+    if (odfotit) vyber!.setAttribute('capture', 'environment')
+    else vyber!.removeAttribute('capture')
+    vyber!.click()
+  }
   async function vybrana() {
     const subor = vyber?.files?.[0]
     if (!subor) return
@@ -51,7 +67,7 @@
     zahod()
     adresa = URL.createObjectURL(subor)
     vysledok = undefined
-    stav = { krok: 'cita', podiel: 0 }
+    stav = { krok: pripravene ? 'cita' : 'stahuje', podiel: 0 }
     const fotka = new Image()
     fotka.src = adresa
     const v = await pocas('fotka_receptu', async () => {
@@ -60,7 +76,10 @@
       } catch {
         return { chyba: 'nejde' as const }
       }
-      return citacka.precitaj(fotka, (s) => (stav = s))
+      return citacka.precitaj(fotka, (s) => {
+        // Čo už v zariadení je, sa len načíta; o sťahovaní by sa nemalo hovoriť.
+        if (s.krok === 'cita' || !pripravene) stav = s
+      })
     })
     if (zavrete) return
     stav = undefined
@@ -69,6 +88,7 @@
       zahod()
       return
     }
+    pripravene = true
     text = v.text
     nejasna = v.istota < NEJASNA
     vysledok = 'text'
@@ -97,10 +117,10 @@
         <div class="posun" class:velka role="group" aria-label={t.foto} tabindex="0"><img src={adresa} alt={t.foto} /></div>
         <button class="tl-ikona lupa" aria-label={velka ? t.zmensit : t.zvacsit} onclick={() => (velka = !velka)}><Ikona meno={velka ? 'minus' : 'plus'} /></button>
       </div>
-      <textarea class="pole" bind:value={text} rows="12" aria-label={t.pole} spellcheck="true" lang={jazyk}></textarea>
+      <textarea class="pole" bind:value={text} aria-label={t.pole} spellcheck="true" lang={jazyk}></textarea>
     </div>
     <div class="tlacidla">
-      <button class="tl" onclick={() => vyber?.click()}>{t.ina}</button>
+      <button class="tl" onclick={() => otvorVyber(false)}>{t.ina}</button>
       <button class="tl hlavne" disabled={text.trim() === ''} onclick={() => rozdel(text)}>{rtxt().zapis.rozdelit}</button>
     </div>
   {:else}
@@ -108,15 +128,15 @@
       {#if vysledok}<p class="nepodarilo" role="alert">{vysledok === 'siet' ? t.siet : t.nic}</p>{/if}
       <p>{t.uvod}</p>
       <p>{t.sukromie}</p>
-      <button class="tl hlavne siroke" onclick={() => vyber?.click()}><Ikona meno="fotka" velkost={22} />{t.vybrat}</button>
-      {#await jePripravene() then je}
-        {#if !je}<p class="male tlmene">{t.prvyRaz(STIAHNE_MB)}</p>{/if}
-      {/await}
+      <div class="tlacidla">
+        {#if vieFotit}<button class="tl hlavne" onclick={() => otvorVyber(true)}><Ikona meno="fotka" velkost={22} />{t.odfotit}</button>{/if}
+        <button class="tl" class:hlavne={!vieFotit} onclick={() => otvorVyber(false)}>{#if !vieFotit}<Ikona meno="fotka" velkost={22} />{/if}{t.vybrat}</button>
+      </div>
+      {#if !pripravene}<p class="male tlmene">{t.prvyRaz(STIAHNE_MB)}</p>{/if}
       <h3>{t.inak}</h3>
     {/if}
-    {@const moje = navody(navigator.userAgent, navigator.maxTouchPoints)}
-    {#each moje as n (n)}
-      <p>{#if moje.length > 1}<b>{MENA[n]}:</b>{' '}{/if}{rtxt().fotka[n]}</p>
+    {#each navod as n (n)}
+      <p>{#if navod.length > 1}<b>{MENA[n]}:</b>{' '}{/if}{rtxt().fotka[n]}</p>
     {/each}
     <p>{rtxt().fotka.potom}</p>
     <button class="tl siroke" onclick={vlozText}><Ikona meno="poznamky" velkost={22} />{rtxt().zapis.vlozit}</button>
@@ -132,7 +152,7 @@
     margin: var(--m-5) 0 var(--m-2);
     font-size: var(--p-3);
   }
-  .tl + p {
+  .tlacidla + p {
     margin-top: var(--m-2);
   }
   .nepodarilo {
@@ -181,7 +201,7 @@
     min-width: 0;
   }
   .posun {
-    height: 34vh;
+    height: 28vh;
     min-height: 9rem;
     border-radius: 12px;
     background: var(--papier-2);
@@ -206,6 +226,8 @@
   textarea {
     display: block;
     width: 100%;
+    height: 30vh;
+    min-height: 9rem;
     line-height: 1.6;
     resize: vertical;
   }
@@ -213,14 +235,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: var(--m-4);
+    margin-top: var(--m-3);
   }
   .tlacidla .tl {
     flex: 1 1 8rem;
   }
   /* Na širokej obrazovke fotka a text vedľa seba, nech sa čísla dajú porovnať pohľadom. */
   @media (min-width: 900px) {
-    :global(dialog:has(.vysledok)) {
+    :global(dialog.siroke:has(.vysledok .posun)) {
       width: min(1040px, calc(100vw - 32px));
       max-height: 92dvh;
     }

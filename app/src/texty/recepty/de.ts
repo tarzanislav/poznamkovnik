@@ -80,7 +80,8 @@ export const de: TextyReceptov = {
     precitat: 'Vorlesen',
     necitat: 'Vorlesen beenden',
     citatSam: 'Jeden Schritt vorlesen',
-    bezHlasu: 'Auf diesem Gerät gibt es keine Stimme, die das Rezept ohne Internet vorlesen kann. Du fügst sie in den Geräteeinstellungen bei der Sprachausgabe hinzu.',
+    bezHlasu: 'Auf diesem Gerät gibt es keine Stimme, die das Rezept ohne Internet vorlesen kann.',
+    pridatHlas: 'Du fügst sie in den Geräteeinstellungen bei der Sprachausgabe hinzu.',
     nastaveniaHlasu: 'Stimme einstellen',
   },
 
