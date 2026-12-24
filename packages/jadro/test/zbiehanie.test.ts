@@ -246,8 +246,25 @@ const vykonajRecepty: typeof vykonajBezne = async (z, p, n, m, _dvaOkruhy, prida
   } else if (co < 90) {
     const v = await r.nastavJedlo(den, jedlo, null)
     if (n.ano(0.4)) await v.vrat()
-  } else if (co < 96) await r.pridelJedlo(den, jedlo, n.ano(0.8) ? z.jadro.toto.ucet.idClena : undefined)
-  else await r.hotovoJedlo(den, jedlo, n.ano())
+  } else if (co < 94) await r.pridelJedlo(den, jedlo, n.ano(0.8) ? z.jadro.toto.ucet.idClena : undefined)
+  else if (co < 98) {
+    // Suroviny do nákupu (R72): čo recept na vec poslal, na nej ostane, aj keď ju v tej chvíli mení niekto iný.
+    const { zoznamy } = p
+    const l = zoznamy.predvoleny.hodnota()
+    const veci = await zoznamy.polozky(l).pripravene()
+    const davka = m.meno('davka')
+    const zReceptov = { jednotka: 'g', kolko: { [davka]: String(10 + n.cele(90)) } } as const
+    if (veci.length < 3) await zoznamy.pridajPolozky(l, [{ nazov: 'Múka', mnozstvo: '200', jednotka: 'g', z_receptov: zReceptov }], 'recept')
+    else if (n.ano(0.3)) return zoznamy.upravPolozku(l, n.vyber(veci).id, n.vyber([{ mnozstvo: String(n.cele(900)) }, { mnozstvo: '1', jednotka: 'kg' }, { poznamka: `pozn. ${n.cele(9)}` }]))
+    else {
+      const v = await zoznamy.prispejNaPolozku(l, n.vyber(veci).id, zReceptov, 'g')
+      if (n.ano(0.2)) {
+        m.odobrane.add(davka)
+        await v.vrat()
+      }
+    }
+    pridaj(davka)
+  } else await r.hotovoJedlo(den, jedlo, n.ano())
 }
 
 /** Všetky zariadenia ukazujú tie isté recepty a ten istý jedálniček; každá surovina má vlastné Id. */
@@ -258,10 +275,13 @@ async function overRecepty(z: readonly Zariadenie[], m: Model): Promise<void> {
       const recepty = [...(await pockaj(p.recepty.vlastne.pripravene())), ...(await pockaj(p.recepty.kos.pripravene()))].sort((a, b) => (a.id < b.id ? -1 : 1))
       for (const r of recepty) for (const l of [r.suroviny, r.kroky]) expect(new Set(l.map((y) => y.id)).size).toBe(l.length)
       const zive = new Set(recepty.filter((r) => r.zmazane === undefined).map((r) => r.nazov))
-      expect([...m.pridane].filter(([nazov, { priestor }]) => priestor === p.kontext.id && !m.odobrane.has(nazov) && !zive.has(nazov)).map(([nazov]) => nazov), `${x.meno}: recept, ktorý nikto nezmazal`).toEqual([])
+      expect([...m.pridane].filter(([nazov, { priestor }]) => nazov.startsWith('recept#') && priestor === p.kontext.id && !m.odobrane.has(nazov) && !zive.has(nazov)).map(([nazov]) => nazov), `${x.meno}: recept, ktorý nikto nezmazal`).toEqual([])
       const tyzdne = []
       for (const den of [20_810, 20_817, 20_824]) tyzdne.push(await pockaj(p.recepty.tyzden(datumZoDna(den)).pripravene()))
-      const text = JSON.stringify([recepty, tyzdne])
+      const nakup = await pockaj(p.zoznamy.polozky(p.zoznamy.predvoleny.hodnota()).pripravene())
+      // Že nechýba nič, čo recepty poslali, overí `skuska` nad `m.pridane`; tu len, že z ubraného nevyjde záporné množstvo.
+      for (const v of nakup) expect(Number(v.mnozstvo ?? 0), v.id).toBeGreaterThanOrEqual(0)
+      const text = JSON.stringify([recepty, tyzdne, nakup])
       const prvy = vidno.get(p.kontext.id)
       if (prvy === undefined) vidno.set(p.kontext.id, text)
       else expect(text, `recepty v zariadení ${x.meno}`).toBe(prvy)
@@ -741,6 +761,8 @@ describe('náhodné zbiehanie', () => {
   const od = Number(premenne['SEMIENKO'] ?? 1)
   // Bežné spustenie berie prvé dve semienka, celok `SEMIENOK=50`. `PLAN` vyberie jediný spôsob behu.
   const pocet = Number(premenne['SEMIENOK'] ?? 2)
+  // Celok beží hodiny popri inej práci; limit by ho utol bez toho, aby niečo našiel. Zaseknutú sieť zachytí `zosynchronizovane`.
+  const limit = pocet > 2 ? 0 : 900_000
   const plan = premenne['PLAN']
   const len = premenne['SERIA']
   for (let i = od; i < od + pocet; i++) {
@@ -751,31 +773,31 @@ describe('náhodné zbiehanie', () => {
         if (plan === undefined || plan === 'zlyhania') test(`R89 náhodné zmeny fotiek, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajFotky)), 900_000)
       }
       if (len === undefined || len === 'napady') {
-        if (plan === undefined || plan === 'riadeny') test(`R67 náhodné zmeny nápadov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajNapady)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R67 náhodné zmeny nápadov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajNapady)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R67 náhodné zmeny nápadov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajNapady)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R67 náhodné zmeny nápadov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajNapady)), limit)
       }
       if (len === undefined || len === 'rozpocet') {
-        if (plan === undefined || plan === 'riadeny') test(`R63 náhodné zmeny rozpočtu: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRozpocet)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R63 náhodné zmeny rozpočtu, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRozpocet)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R63 náhodné zmeny rozpočtu: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRozpocet)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R63 náhodné zmeny rozpočtu, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRozpocet)), limit)
       }
       if (len === undefined || len === 'recepty') {
-        if (plan === undefined || plan === 'riadeny') test(`R57 náhodné zmeny receptov a jedálnička: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRecepty)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R57 náhodné zmeny receptov a jedálnička, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRecepty)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R57 náhodné zmeny receptov a jedálnička: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajRecepty)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R57 náhodné zmeny receptov a jedálnička, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajRecepty)), limit)
       }
       if (len === undefined || len === 'ludia') {
-        if (plan === undefined || plan === 'riadeny') test(`R53 náhodné zmeny osôb a darčekov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajLudi)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R53 náhodné zmeny osôb a darčekov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajLudi)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R53 náhodné zmeny osôb a darčekov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajLudi)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R53 náhodné zmeny osôb a darčekov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajLudi)), limit)
       }
       if (len === undefined || len === 'pripomienky') {
-        if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), 900_000)
-        if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), 900_000)
+        if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), limit)
       }
       if (len === 'fotky' || len === 'napady' || len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
-      if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), 900_000)
+      if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), limit)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.
-      if (plan === undefined || plan === 'riadeny') test(`S2 (časť) náhodné zbiehanie, riadené plánovanie: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p)), 900_000)
-      if (plan === undefined || plan === 'zlyhania') test(`S2 (časť) náhodné zbiehanie, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true)), 900_000)
+      if (plan === undefined || plan === 'riadeny') test(`S2 (časť) náhodné zbiehanie, riadené plánovanie: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p)), limit)
+      if (plan === undefined || plan === 'zlyhania') test(`S2 (časť) náhodné zbiehanie, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true)), limit)
     }
   }
 })

@@ -12,11 +12,13 @@ import { LudiaNahrady, naplnLudi } from './dni/nahrada'
 import { NapadyNahrady, naplnNapady } from './napady/nahrada'
 import { naplnRozpocet, RozpoctyNahrady } from './rozpocet/nahrada'
 import { odkazyNahrady, type OvladanieOdkazov } from './odkazy/nahrada'
+import { kolkoPolozky, mnozstvoPolozky, pridajPrispevky, spojMnozstva, spojPoznamky } from './moduly/mnozstvo'
 import { noveId, normalizujNazov, poradieMedzi } from './pomocky'
 import { naplnPripomienky, naplnPripomienkyRodiny, ovladaniePripomienok, type OvladaniePripomienok, PripomienkyNahrady, TerminyNahrady } from './pripomienky/nahrada'
 import { UpozorneniaZariadenia } from './pripomienky/upozornenia'
 import { Hodnota, odvodene } from './sledovane'
 import {
+  type Jednotka,
   PREDVOLENE_ZOSITY,
   type Cas,
   type CielPresunu,
@@ -61,6 +63,7 @@ import {
   type Zosit,
   type Zoznam,
   type Zoznamy,
+  type ZReceptov,
 } from './rozhranie'
 import { holyText, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from './hladany-text'
 import { blokyTela, blokyZMarkdownu, doplnTelo, KOREN_TELA, nastavZnacky, odstranDoplnene, textBlokov, uryvokBlokov, zalozTelo } from './telo'
@@ -370,6 +373,20 @@ class ZoznamyNahrady implements Zoznamy {
 
   upravPolozku(zoznam: Id, polozka: Id, zmena: ZmenaPolozky): Promise<void> {
     return this.#zmenJednu(zoznam, polozka, (x) => ({ ...x, ...polia<Polozka>(zmena) }))
+  }
+
+  async prispejNaPolozku(zoznam: Id, polozka: Id, z: ZReceptov, jednotka?: Jednotka): Promise<Vratitelne> {
+    const pred = this.polozkyZoznamu(zoznam).nahliadni().find((x) => x.id === polozka)
+    const nastav = (m: Pick<Polozka, 'mnozstvo' | 'jednotka' | 'z_receptov'>) => this.#zmenJednu(zoznam, polozka, (x) => ({ ...x, mnozstvo: m.mnozstvo, jednotka: m.jednotka, z_receptov: m.z_receptov }))
+    await nastav(pred ? mnozstvoPolozky(pridajPrispevky(kolkoPolozky(pred), z, jednotka)) : {})
+    return this.priestor.p.vratitelne(() => nastav(pred!))
+  }
+  spojPolozky(zoznam: Id, polozka: Id, ostatne: readonly Id[]): Promise<void> {
+    return this.priestor.p.zapis(() => {
+      const rovnake = this.polozkyZoznamu(zoznam).nahliadni().filter((x) => x.id === polozka || ostatne.includes(x.id))
+      const zReceptov = rovnake.filter((x) => x.z_receptov)
+      this.#zmen(zoznam, (p) => p.filter((x) => x.id === polozka || !ostatne.includes(x.id)).map((x) => (x.id === polozka ? { ...x, ...(zReceptov.length > 1 ? spojMnozstva(zReceptov) : {}), poznamka: spojPoznamky(rovnake.map((y) => y.poznamka)) } : x)))
+    })
   }
 
   vObchode(): () => void {

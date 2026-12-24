@@ -160,6 +160,10 @@ export class JadroImpl implements Jadro {
         this.#prepocitajStav()
       },
       chybaObsah: (r) => this.#zlozky.get(r.priestor)?.sync.precitajZnova(r.okruh),
+      smieZacatZnova: (r) => {
+        const z = this.#zlozky.get(r.priestor)
+        return z?.sync.precitaneZnova(r.okruh) === true && (r.druh === DOKUMENT_ROZPOCTU || r.dok === z.priestor.zoznamy.hlavicky.predvolenyKam.dok)
+      },
       neulozene: (r) => {
         // Text je len v pamäti a človek už možno nič neurobí; uloženie sa skúša samo, kým sa nepodarí.
         this.#uloz ??= setTimeout(() => {
@@ -373,6 +377,14 @@ export class JadroImpl implements Jadro {
         const z = this.#zlozky.get(id)
         if (z === undefined) throw new Chyba('nenajdene')
         z.sync.hned(await z.prijimac.vratZMiestnehoKosa(dok))
+      },
+      stratenyDoKosa: async (dok) => {
+        const z = this.#zlozky.get(id)
+        const r = this.spravca.riadok(id, dok)
+        if (z === undefined || r === undefined || !z.sync.precitaneZnova(r.okruh)) return false
+        const v = await z.prijimac.stratenyDoKosa(dok)
+        if (v) this.#prepocitajStav()
+        return v
       },
       iny: (p) => this.#najdiPriestor(p),
     }

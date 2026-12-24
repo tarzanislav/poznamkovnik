@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 // Suroviny z receptov na nákupný zoznam: rovnaké sa sčítajú a opakované odoslanie nič nezdvojí.
 
-import type { Jednotka, NovaPolozka, Polozka, ZmenaPolozky } from '@poznamkovnik/jadro'
+import type { Jednotka, NovaPolozka, Polozka, ZReceptov } from '@poznamkovnik/jadro'
 import { normalizuj, velkeZaciatocne } from '../../lib/text'
 import type { Jazyk } from '../../texty/jazyky'
 import { spravnyTvar } from '../nakupy/logika'
 import { najdiHeslo } from '../nakupy/slovnik'
+import { spojDvojnikov } from '../nakupy/veci'
 import { type JednotkaReceptu, naText, type NazvyJednotiek, textMiery } from './jednotky'
 import type { NovaSurovina } from './suroviny'
 
@@ -24,7 +25,7 @@ export interface VecNaNakup {
   readonly jednotka?: Jednotka
   /** Kuchynské miery sa v obchode nekupujú, ale povedia, či stačí to, čo je doma: „3 lyžice + 1 hrnček“. */
   readonly poznamka?: string
-  /** Id receptu → koľko z množstva pre neho treba. */
+  /** Id receptu → koľko z množstva pre neho treba, v základnej jednotke (g, ml, kusy). */
   readonly z: Readonly<Record<string, string>>
 }
 
@@ -127,7 +128,7 @@ export function scitajSuroviny(recepty: readonly VarenyRecept[], jazyk: Jazyk, n
         mnozstvo: naText(naJednotku(spolu)),
         ...(miera === 'ks' ? {} : { jednotka: velke ? jednotka : miera }),
         ...(poznamka && i === 0 ? { poznamka } : {}),
-        z: Object.fromEntries([...zReceptov].map(([id, n]) => [id, naText(naJednotku(n))])),
+        z: Object.fromEntries([...zReceptov].map(([id, n]) => [id, naText(n)])),
       }
     })
   })
@@ -143,48 +144,38 @@ export interface PlanVeci {
   /** `nova` pribudne, `zmena` sa dočíta k tej, čo tam je, `uz_je` netreba nič, `kupena` je odškrtnutá len nedávno. */
   readonly stav: 'nova' | 'zmena' | 'uz_je' | 'kupena'
   readonly polozka?: Polozka
+  /** Tá istá vec pridaná z iného telefónu; na zozname sú jeden riadok. */
+  readonly dvojnici?: readonly string[]
 }
 
 /** Koľko pre recepty treba teraz, v základnej jednotke. */
-const potreba = (vec: VecNaNakup): number => Object.values(vec.z).reduce((n, x) => n + cislo(x), 0) * (zakladna(vec.jednotka)?.[1] ?? 1)
+const potreba = (vec: VecNaNakup): number => Object.values(vec.z).reduce((n, x) => n + cislo(x), 0)
 /** Koľko z veci na zozname poslali tieto isté recepty minule, v základnej jednotke. */
-const minule = (p: Polozka, vec: VecNaNakup): number => Object.keys(vec.z).reduce((n, id) => n + cislo(p.z_receptov?.[id]) * (zakladna(p.jednotka)?.[1] ?? 1), 0)
+const minule = (p: Polozka, vec: VecNaNakup): number => Object.keys(vec.z).reduce((n, id) => n + cislo(p.z_receptov?.kolko[id]), 0)
 const rovnakaMiera = (p: Pick<Polozka, 'mnozstvo' | 'jednotka'>, vec: VecNaNakup): boolean => p.mnozstvo === undefined || vec.mnozstvo === undefined || zakladna(p.jednotka)?.[0] === zakladna(vec.jednotka)?.[0]
-const vZakladnej = (x: Pick<Polozka, 'mnozstvo' | 'jednotka'>): number => cislo(x.mnozstvo) * (zakladna(x.jednotka)?.[1] ?? 1)
 
 export function planReceptov(naZozname: readonly Polozka[], veci: readonly VecNaNakup[], teraz: number): readonly PlanVeci[] {
+  const { polozky, dvojnici } = spojDvojnikov(naZozname)
+  const s = (p: Polozka): Pick<PlanVeci, 'polozka' | 'dvojnici'> => ({ polozka: p, ...(dvojnici.has(p.id) ? { dvojnici: dvojnici.get(p.id)! } : {}) })
   return veci.map((vec): PlanVeci => {
-    const rovnake = naZozname.filter((p) => normalizuj(p.nazov) === normalizuj(vec.nazov) && rovnakaMiera(p, vec))
+    const rovnake = polozky.filter((p) => normalizuj(p.nazov) === normalizuj(vec.nazov) && rovnakaMiera(p, vec))
     const caka = rovnake.find((p) => !p.odskrtnute)
     if (caka) {
       const treba = vec.mnozstvo !== undefined && (caka.mnozstvo === undefined || Math.abs(potreba(vec) - minule(caka, vec)) > 0.01)
-      return { vec, stav: treba ? 'zmena' : 'uz_je', polozka: caka }
+      return { vec, stav: treba ? 'zmena' : 'uz_je', ...s(caka) }
     }
     const kupena = rovnake.reduce<Polozka | undefined>((n, p) => ((p.odskrtnute_kedy ?? 0) >= (n?.odskrtnute_kedy ?? 0) ? p : n), undefined)
-    if (kupena) return { vec, stav: teraz - (kupena.odskrtnute_kedy ?? 0) < NEDAVNO ? 'kupena' : 'nova', polozka: kupena }
+    if (kupena) return { vec, stav: teraz - (kupena.odskrtnute_kedy ?? 0) < NEDAVNO ? 'kupena' : 'nova', ...s(kupena) }
     return { vec, stav: 'nova' }
   })
 }
 
-export const novaPolozka = ({ nazov, mnozstvo, jednotka, poznamka, z }: VecNaNakup): NovaPolozka => ({
-  nazov,
-  ...(mnozstvo === undefined ? {} : { mnozstvo }),
-  ...(jednotka === undefined ? {} : { jednotka }),
-  ...(poznamka === undefined ? {} : { poznamka }),
-  ...(Object.keys(z).length === 0 ? {} : { z_receptov: z }),
-})
+export const zReceptov = (vec: VecNaNakup): ZReceptov => ({ jednotka: zakladna(vec.jednotka)![0], kolko: vec.z })
 
-/** Zmena veci, ktorá na zozname čaká: čo poslali tie isté recepty minule, sa nahradí, ostatné ostane. */
-export function dopln(p: Polozka, vec: VecNaNakup): ZmenaPolozky {
-  // Vec bez množstva dostane množstvo z receptov aj s jednotkou.
-  const jednotka = p.mnozstvo === undefined ? vec.jednotka : p.jednotka
-  const nasobok = zakladna(jednotka)?.[1] ?? 1
-  const nasobokVeci = zakladna(vec.jednotka)?.[1] ?? 1
-  const spolu = Math.max(vZakladnej(p) - minule(p, vec), 0) + potreba(vec)
-  const ostatne = Object.entries(p.mnozstvo === undefined ? {} : (p.z_receptov ?? {})).filter(([id]) => !(id in vec.z))
-  return {
-    mnozstvo: naText(zakladna(jednotka)?.[0] === 'ks' ? Math.ceil(spolu - 1e-6) : spolu / nasobok),
-    jednotka: jednotka ?? null,
-    z_receptov: Object.fromEntries([...ostatne, ...Object.entries(vec.z).map(([id, n]) => [id, naText((cislo(n) * nasobokVeci) / nasobok)] as const)]),
-  }
-}
+export const novaPolozka = (vec: VecNaNakup): NovaPolozka => ({
+  nazov: vec.nazov,
+  ...(vec.mnozstvo === undefined ? {} : { mnozstvo: vec.mnozstvo }),
+  ...(vec.jednotka === undefined ? {} : { jednotka: vec.jednotka }),
+  ...(vec.poznamka === undefined ? {} : { poznamka: vec.poznamka }),
+  ...(Object.keys(vec.z).length === 0 ? {} : { z_receptov: zReceptov(vec) }),
+})

@@ -6,7 +6,7 @@
 import { Chyba } from '../chyby'
 import { jeSuma } from '../dni/zaznamy'
 import { denZDatumu } from '../pripomienky/cas'
-import type { Datum, IdClena, Novy, PravidelnaPlatba, Transakcia } from '../rozhranie'
+import type { Datum, Id, IdClena, Novy, PravidelnaPlatba, Transakcia } from '../rozhranie'
 import { mesiacovPlatby } from './platby'
 
 type Zmena = Readonly<Record<string, unknown>>
@@ -66,11 +66,29 @@ export function overPlatbu(z: Zmena, nova: boolean): void {
 }
 
 /**
- * Výdavok zo „Zaplatené“. Platí ku dňu splatnosti, aby nájom na január patril do januára, aj keď ho niekto odklikol v decembri.
- * Id vychádza z platby a dňa: keď ťuknú obaja naraz, je to ten istý záznam.
+ * Pod akým Id sa zapíše „Zaplatené“. Mesiac a nie deň: keď jeden zaplatí a druhý bez internetu najprv posunie splatnosť o pár
+ * dní, je to stále ten istý nájom. Kto naozaj platí v jednom mesiaci druhý raz, dostane Id podľa dňa. Pri opakovaní, ktoré táto
+ * verzia nepozná (raz za týždeň), môže byť v mesiaci platieb viac, preto len podľa dňa.
  */
-export const vydavokZPlatby = (p: PravidelnaPlatba, ja: IdClena): Novy<Transakcia> => ({
-  id: `${p.id}:${p.dalsia}`, datum: p.dalsia, suma: p.suma, druh: 'vydavok', poznamka: p.nazov, platil: ja, pravidelna: p.id,
-  ...(p.mena === undefined ? {} : { mena: p.mena }),
-  ...(p.kategoria === undefined ? {} : { kategoria: p.kategoria }),
-})
+export const idVydavkov = (p: Pick<PravidelnaPlatba, 'id' | 'dalsia' | 'opakovanie'>): readonly Id[] => {
+  const podlaDna = `${p.id}:${p.dalsia}`
+  return mesiacovPlatby(p) === undefined ? [podlaDna] : [`${p.id}:${p.dalsia.slice(0, 7)}`, podlaDna]
+}
+
+/**
+ * Výdavok zo „Zaplatené“. Platí ku dňu splatnosti, aby nájom na január patril do januára, aj keď ho niekto odklikol v decembri.
+ * `zapisane` sú dni výdavkov, ktoré pod `idVydavkov` už sú; `uzJe`, keď túto splatnosť už zapísal ten druhý.
+ */
+export function vydavokZPlatby(p: PravidelnaPlatba, ja: IdClena, zapisane: ReadonlyMap<Id, Datum>): { readonly vydavok: Novy<Transakcia> & { readonly id: Id }; readonly uzJe: boolean } {
+  const ids = idVydavkov(p)
+  const zapisany = ids.find((id) => zapisane.get(id) === p.dalsia)
+  const id = zapisany ?? ids.find((x) => !zapisane.has(x)) ?? ids.at(-1)!
+  return {
+    uzJe: zapisane.has(id),
+    vydavok: {
+      id, datum: p.dalsia, suma: p.suma, druh: 'vydavok', poznamka: p.nazov, platil: ja, pravidelna: p.id,
+      ...(p.mena === undefined ? {} : { mena: p.mena }),
+      ...(p.kategoria === undefined ? {} : { kategoria: p.kategoria }),
+    },
+  }
+}

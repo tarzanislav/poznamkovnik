@@ -18,10 +18,15 @@ export function zapisDo<T>({ otvoreny, rozpocty, hlavicka, mena }: ZdrojRozpoctu
   })
 }
 
-export async function pridajZapis(z: ZdrojRozpoctu, novy: Novy<Transakcia>, popis: string, otvorit = false): Promise<boolean> {
-  const r = z.otvoreny!
+/** Meno rozpočtu, keď má človek oba; kto má len svoj, nepotrebuje počuť nič. */
+export const menoRozpoctu = (z: ZdrojRozpoctu): string | undefined => (z.druhyPriestor === undefined ? undefined : z.jeSpolocny ? btxt().dospeli : btxt().lenJa)
+
+/** `inde`: zapisuje sa z inej obrazovky, preto oznam povie aj to, do ktorého rozpočtu zápis išiel, a vie ho otvoriť. */
+export async function pridajZapis(z: ZdrojRozpoctu, novy: Novy<Transakcia>, popis: string, inde = false): Promise<boolean> {
+  const [r, kam, ktory] = [z.otvoreny!, inde ? menoRozpoctu(z) : undefined, z.jeSpolocny ? 'spolocny' : 'moj'] as const
+  const otvor = () => void skus(async () => (await z.zvol(ktory), chod('rozpocet')))
   const t = await zapisDo(z, () => r.pridajTransakciu(novy))
-  if (t) oznamSoSpat(btxt().zapis.pridane(popis), { vrat: async () => void (await r.zmazTransakciu(t.id)) }, 'pridane', t.id, otvorit ? () => chod('rozpocet') : undefined)
+  if (t) oznamSoSpat(btxt().zapis.pridane(kam ? `${popis} (${kam})` : popis), { vrat: async () => void (await r.zmazTransakciu(t.id)) }, 'pridane', t.id, inde ? otvor : undefined)
   return t !== undefined
 }
 export async function zmazZapis(z: ZdrojRozpoctu, id: Id, popis: string): Promise<void> {

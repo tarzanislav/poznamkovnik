@@ -27,6 +27,11 @@ export interface PopisKolekcie<T extends Zaznam> {
   readonly doDat?: (zmena: Surovy, s: Surovy) => Surovy
   /** Polia, ktoré modul nemení priamo (pridelenie, vybavenia); pri novom založení sa vyprázdnia. */
   readonly lenMetodou?: readonly string[]
+  /**
+   * Mapa značiek, ktoré záznam držia: kým v nej nejaká je, zmazaný nie je. Kto maže, odstráni tie, o ktorých vie; značku, ktorú
+   * súbežne pridal niekto iný, nevidel, a jeho záznam preto nezmizne. Patrí aj medzi `lenMetodou`.
+   */
+  readonly drzi?: string
   /** Vlastné polia pre rozhranie, s predvolenými hodnotami. */
   readonly zoSurovych: (s: Surovy, id: Id) => Omit<T, keyof Zaznam>
   /** Záznamy, ktoré existujú vždy, aj keď ich v dokumente niet (predvolené zošity). */
@@ -116,8 +121,15 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     for (const [id, h] of this.#jednotlive) h.nastav(this.#mapa.get(id))
   }
 
+  /** Presunutý záznam je inde, toho značka nedrží. */
+  #zmazane(s: Surovy): unknown {
+    const { zmazane } = s
+    const drzi = this.popis.drzi !== undefined && !jePresunuty(zmazane) && Object.keys(objekt(s[this.popis.drzi])).length > 0
+    return drzi ? undefined : zmazane
+  }
+
   #zaznam(id: Id, s: Surovy): T | undefined {
-    const zmazane = cisloAleboNic(s['zmazane'])
+    const zmazane = cisloAleboNic(this.#zmazane(s))
     return {
       ...this.popis.zoSurovych(s, id),
       id,
@@ -199,14 +211,18 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
     if (cisloOkruhu(okruh ?? 'vsetci') !== this.kam.okruh) throw new Chyba('neplatne', 'Táto kolekcia je len v jednom okruhu')
   }
 
-  async pridaj(novy: Novy<T>, kam?: KamUlozit): Promise<T> {
+  /** `navyse` dopíše v tej istej zmene to, čo modul v zázname nevidí. */
+  async pridaj(novy: Novy<T>, kam?: KamUlozit, navyse?: (m: LoroMap) => void): Promise<T> {
     this.#overOkruh(kam?.okruh)
     const hodnoty = novy as unknown as Surovy
     this.popis.over?.(hodnoty, true)
     overVelkost(novy)
     const id = novy.id ?? noveId(this.k.teraz())
     if (id === '' || id.length > 100) throw new Chyba('neplatne', 'Id')
-    await this.#zmen('pridaj', (koren) => this.#zapisZaznam(koren, id, hodnoty))
+    await this.#zmen('pridaj', (koren) => {
+      this.#zapisZaznam(koren, id, hodnoty)
+      navyse?.(koren.ensureMergeableMap(id))
+    })
     return this.#precitaj(id)
   }
 
@@ -233,7 +249,12 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
 
   async zmaz(id: Id): Promise<Vratitelne> {
     await this.#overZaznam(id)
-    await this.#zmen('zmaz', (koren) => this.#existujuci(koren, id).set('zmazane', this.k.teraz()))
+    await this.#zmen('zmaz', (koren) => {
+      const m = this.#existujuci(koren, id)
+      const drzi = this.popis.drzi === undefined ? undefined : m.get(this.popis.drzi)
+      if (drzi instanceof LoroMap) vyprazdniMapu(drzi)
+      m.set('zmazane', this.k.teraz())
+    })
     return vratitelne(this.k, () => this.obnov(id))
   }
 
@@ -290,7 +311,7 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
         if (!(m instanceof LoroMap) || jePresunuty(m.get('zmazane'))) continue
         const je = koren.get(id) as LoroMap | undefined
         // Rovnaké Id v cieli: predvolený zošit, alebo záznam už skopírovaný skôr. Cieľ má prednosť.
-        if (je !== undefined && je.get('zmazane') === undefined && len === undefined) continue
+        if (je !== undefined && kam.#zmazane(je.toJSON() as Surovy) === undefined && len === undefined) continue
         if (je !== undefined) kam.#zapisZaznam(koren, id, {})
         const novy = koren.ensureMergeableMap(id)
         kopirujMapu(m, novy)
@@ -309,7 +330,7 @@ export class KolekciaLoro<T extends Zaznam> implements Kolekcia<T> {
   async stavZaznamu(id: Id): Promise<'zivy' | 'zmazany' | 'presunuty' | undefined> {
     const m = (await this.#otvor()).doc.getMap(this.popis.koren).get(id)
     if (!(m instanceof LoroMap)) return undefined
-    const zmazane = m.get('zmazane')
+    const zmazane = this.#zmazane(m.toJSON() as Surovy)
     if (zmazane === undefined) return 'zivy'
     return jePresunuty(zmazane) ? (zmazane === PRESUNUTE.do_ineho_okruhu ? 'presunuty' : undefined) : 'zmazany'
   }

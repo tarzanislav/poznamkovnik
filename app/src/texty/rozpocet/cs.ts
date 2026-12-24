@@ -121,7 +121,7 @@ export const cs: TextyRozpoctu = {
     zaciatokPopis: 'Například dnem výplaty. Limity a součty se počítají odtud.',
     presunut: 'Přesunout všechno mezi dospělé',
     presunutOtazka: 'Přesunout celý rozpočet?',
-    presunutText: 'Zápisy, platby i vlastní kategorie uvidí všichni dospělí v rodině. Najednou se to vrátit nedá.',
+    presunutText: 'Zápisy, platby i vlastní kategorie uvidí všichni dospělí v rodině. Najednou se to vrátit nedá. Máš-li víc zařízení, nejdřív je připoj k internetu: co ještě neodeslala, se nepřesune.',
     presunutAno: 'Přesunout',
   },
 

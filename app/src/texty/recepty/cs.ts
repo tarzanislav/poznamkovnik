@@ -37,6 +37,15 @@ export const cs: TextyReceptov = {
     ulozene: 'Recept je uložený',
   },
 
+  fotka: {
+    nadpis: 'Recept z fotky',
+    uvod: 'Text z fotky umí zkopírovat telefon i počítač.',
+    iphone: 'Fotku otevři ve Fotkách, podrž prst na textu a klepni na Kopírovat.',
+    android: 'Fotku otevři v aplikaci Fotky Google, klepni na Objektiv, vyber text a zkopíruj ho. Fotku přitom zpracuje Google.',
+    windows: 'Fotku otevři na obrazovce, ve Windows 11 stiskni Win + Shift + T, označ text a zkopíruj ho. Jde to i v Nástroji Výstřižky.',
+    potom: 'Zkopírovaný text pak vlož sem, suroviny a postup se rozdělí samy. Čísla zkontroluj podle fotky.',
+  },
+
   detail: {
     varit: 'Vaříme',
     doNakupu: 'Suroviny do nákupu',
@@ -72,7 +81,9 @@ export const cs: TextyReceptov = {
     precitat: 'Přečíst nahlas',
     necitat: 'Přestat číst',
     citatSam: 'Číst každý krok',
-    bezHlasu: 'V tomto zařízení není hlas, který by recept přečetl bez internetu. Přidáš ho v nastavení zařízení u převodu textu na řeč.',
+    bezHlasu: 'V tomto zařízení není hlas, který by recept přečetl bez internetu.',
+    pridatHlas: 'Přidáš ho v nastavení zařízení u převodu textu na řeč.',
+    nastaveniaHlasu: 'Nastavení hlasu',
   },
 
   plan: {

@@ -22,8 +22,8 @@
 
   type Predloha = Omit<Novy<Transakcia>, 'suma'> & { suma?: number }
   let {
-    zdroj, zapisy, zapis, predloha, zavri, ulozene, pravidelne,
-  }: { zdroj: ZdrojRozpoctu; zapisy: readonly Transakcia[]; zapis?: Transakcia; predloha?: Predloha; zavri: () => void; ulozene?: () => void; /** Z výdavku urobí pravidelnú platbu. */ pravidelne?: (t: Transakcia) => void } = $props()
+    zdroj, zapisy, zapis, predloha, inde = false, zavri, ulozene, pravidelne,
+  }: { zdroj: ZdrojRozpoctu; zapisy: readonly Transakcia[]; zapis?: Transakcia; predloha?: Predloha; /** Zapisuje sa z inej obrazovky. */ inde?: boolean; zavri: () => void; ulozene?: () => void; /** Z výdavku urobí pravidelnú platbu. */ pravidelne?: (t: Transakcia) => void } = $props()
 
   /* svelte-ignore state_referenced_locally */
   const povodny = zapis
@@ -61,7 +61,7 @@
       const kde = podlaId.get(kategoria)
       zavri()
       const novy: Novy<Transakcia> = { datum, druh, suma: s, kategoria, ...(text ? { poznamka: text } : {}), ...(od.mena ? { mena: od.mena } : {}), ...(platil ? { platil } : {}) }
-      if (await pridajZapis(zdroj, novy, [sumaZapisu(novy, mena, txt().kod), text || (kde && nazovKategorie(kde, ptxt()))].filter(Boolean).join(', '))) ulozene?.()
+      if (await pridajZapis(zdroj, novy, [sumaZapisu(novy, mena, txt().kod), text || (kde && nazovKategorie(kde, ptxt()))].filter(Boolean).join(', '), inde)) ulozene?.()
       return
     }
     const zmena: Zmena<Transakcia> = {

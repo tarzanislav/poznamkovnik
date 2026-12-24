@@ -2,7 +2,7 @@
 // Platforma: aplikácia pre Android (obal Tauri, src-tauri/).
 
 import { addPluginListener, invoke } from '@tauri-apps/api/core'
-import { Aktualizacie, naChybu, telefonAndroid, ukon, uschovaAndroid, vezmiZdielane, vzhladPozadia, type Volaj, type Zdielane } from './android-most'
+import { Aktualizacie, hlasAndroid, naChybu, telefonAndroid, ukon, uschovaAndroid, vezmiZdielane, vzhladPozadia, type Volaj, type Zdielane } from './android-most'
 import type { ObalPlatformy } from './rozhranie'
 
 const volaj: Volaj = async (prikaz, argumenty) => {
@@ -95,6 +95,10 @@ export function androidPlatforma(): PlatformaAndroid {
     if (document.visibilityState === 'visible') void aktualizacie.skontroluj()
   })
 
+  const hlas = hlasAndroid(volaj, (prijemca) => addPluginListener<{ cislo: number }>('obal', 'docitane', (d) => prijemca(d.cislo)))
+  // Po obnovení stránky by hlas čítal ďalej a nemal by ho kto zastaviť.
+  addEventListener('pagehide', () => hlas.zastav())
+
   let svieti = 0
 
   return {
@@ -140,6 +144,8 @@ export function androidPlatforma(): PlatformaAndroid {
         if (--svieti === 0) void volaj('svietit', { zapnute: false }).catch(() => {})
       }
     },
+
+    hlas,
 
     priPozadi(prijemca) {
       const zmena = () => prijemca(document.visibilityState !== 'visible')

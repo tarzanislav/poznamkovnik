@@ -540,11 +540,34 @@ export class Prijimac {
     await this.#ohlas(r, 'server vyprázdnil dokument, ktorý nie je zmazaný')
   }
 
-  async #doMiestnehoKosa(r: RiadokDokumentu): Promise<void> {
-    r.vKosiOd = this.o.teraz()
-    r.hlavicka = { ...(r.hlavicka as object), zmazane: r.vKosiOd }
-    await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
+  async #doMiestnehoKosa(r: RiadokDokumentu, dalsie: { readonly spinavy?: false } = {}): Promise<void> {
+    const vKosiOd = this.o.teraz()
+    const zmena = { ...dalsie, vKosiOd, hlavicka: { ...(r.hlavicka as object), zmazane: vKosiOd } }
+    await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', { ...r, ...zmena }))
+    Object.assign(r, zmena)
     this.o.spravca.odberatel.riadok(r)
+  }
+
+  /**
+   * Človek maže dokument, ktorého obsah sa v zariadení stratil a nemá ho ani server (rad sa prečítal znova celý).
+   * Ide do miestneho koša a **nič sa neodosiela**: iné zariadenie môže mať text, ktorý ešte neposlalo, a náhrobok by ho
+   * zmazal aj tam. Keď text niekedy príde, dokument sa z koša vráti sám. Vráti `false`, keď o stratený dokument nejde.
+   */
+  stratenyDoKosa(dok: IdHex): Promise<boolean> {
+    return this.rad.spusti(async () => {
+      const r = this.o.spravca.riadok(this.o.priestor, dok)
+      if (r === undefined || r.zmazaneTrvalo || r.vKosiOd !== undefined || r.hlavicka === undefined) return false
+      const ostalo = await this.#coOstalo(r)
+      if (ostalo === 'vsetko') return false
+      // Kde nie je nič, nie je ani čo poslať; zmena, ktorá čaká na chýbajúci základ, sa ráta ďalej.
+      await this.#doMiestnehoKosa(r, ostalo === 'nic' ? { spinavy: false } : {})
+      return true
+    })
+  }
+
+  /** `cast`: v zariadení je len zmena, ktorej chýba základ. */
+  #coOstalo(r: RiadokDokumentu): Promise<'vsetko' | 'cast' | 'nic'> {
+    return this.o.spravca.pouzi({ priestor: this.o.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => (d.bezObsahu ? 'nic' : d.neuplny ? 'cast' : 'vsetko'))
   }
 
   /** Prišla nová zmena alebo zrušenie náhrobku: dokument teda inde žije a do miestneho koša nepatrí. */
@@ -561,8 +584,14 @@ export class Prijimac {
     return this.rad.spusti(async () => {
       const r = this.o.spravca.riadok(this.o.priestor, dok)
       if (r?.vKosiOd === undefined || r.zmazaneTrvalo) throw new Chyba('nenajdene')
+      const ostalo = await this.#coOstalo(r)
       this.#vyberZMiestnehoKosa(r)
-      return this.#prestahuj(r)
+      if (ostalo === 'vsetko') return this.#prestahuj(r)
+      // Bez obsahu niet čo preniesť, vznikol by prázdny dokument. Ostane, čím bol: názvom, ku ktorému text chýba.
+      await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
+      // Od posledného čítania mohol text poslať niekto iný; kým sa to nezistí, zmazať sa znova nedá.
+      this.o.spravca.odberatel.chybaObsah(r)
+      return dok
     })
   }
 
@@ -603,6 +632,21 @@ export class Prijimac {
     // Kým má poznámku otvorenú editor, nezmazeme mu ju pod rukami; skúsi sa po zatvorení.
     if (d?.editor && r.nahrobok?.hned !== true) return false
     await spravca.vyprazdni()
+    if ((r.spinavy || r.vKosiOd !== undefined) && r.hlavicka !== undefined && r.nahrobok?.hned !== true && jeCelyDokument(r.druh)) {
+      // Čo sa nedá ani prečítať, sa radšej nemaže; ostatné dokumenty na to nečakajú.
+      const ostalo = await this.#coOstalo(r).catch(() => undefined)
+      if (ostalo === undefined) return false
+      const zmazaliInde = r.nahrobok?.druh === 3
+      // Zmenu bez základu ukázať ani skopírovať nejde a možno je jediná; radšej ostane v úložisku.
+      if (ostalo === 'cast' && (r.spinavy || !zmazaliInde)) return false
+      if (ostalo === 'nic' && !zmazaliInde) {
+        // Nikto iný o tomto zmazaní nevie. Riadok „zmazané natrvalo“ by odmietol text, ktorý iné zariadenie pošle neskôr.
+        if ([...this.#odlozene.values()].some((x) => x.dok === r.dok)) return false
+        await spravca.zabudniUplne(r)
+        return true
+      }
+      if (ostalo === 'nic') r.spinavy = false
+    }
     if (r.spinavy && r.hlavicka !== undefined && r.nahrobok?.hned !== true) {
       const kopia = await this.o.zachranKopiu(r)
       if (kopia !== undefined) this.o.poZachrane(kopia)

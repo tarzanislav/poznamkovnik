@@ -40,6 +40,16 @@ export const sk = {
     ulozene: 'Recept je uložený',
   },
 
+  /** Ako skopírovať text z fotky funkciou zariadenia. Kto pri tom fotku vidí, sa musí povedať. */
+  fotka: {
+    nadpis: 'Recept z fotky',
+    uvod: 'Text z fotky vie skopírovať telefón aj počítač.',
+    iphone: 'Fotku otvor vo Fotkách, podrž prst na texte a ťukni na Kopírovať.',
+    android: 'Fotku otvor v aplikácii Google Fotky, ťukni na Objektív, vyber text a skopíruj ho. Fotku pri tom spracuje Google.',
+    windows: 'Fotku otvor na obrazovke, vo Windows 11 stlač Win + Shift + T, označ text a skopíruj ho. Dá sa to aj v Nástroji na výstrižky.',
+    potom: 'Skopírovaný text potom vlož sem, suroviny a postup sa rozdelia samy. Čísla skontroluj podľa fotky.',
+  },
+
   detail: {
     varit: 'Varíme',
     doNakupu: 'Suroviny do nákupu',
@@ -75,7 +85,10 @@ export const sk = {
     precitat: 'Prečítať nahlas',
     necitat: 'Prestať čítať',
     citatSam: 'Čítať každý krok',
-    bezHlasu: 'V tomto zariadení nie je hlas, ktorý by recept prečítal bez internetu. Pridáš ho v nastaveniach zariadenia pri prevode textu na reč.',
+    bezHlasu: 'V tomto zariadení nie je hlas, ktorý by recept prečítal bez internetu.',
+    /** Druhú vetu nahrádza v telefóne s Androidom tlačidlo, ktoré tie nastavenia otvorí. */
+    pridatHlas: 'Pridáš ho v nastaveniach zariadenia pri prevode textu na reč.',
+    nastaveniaHlasu: 'Nastavenia hlasu',
   },
 
   plan: {

@@ -198,6 +198,7 @@ QR kód ukáže staré alebo nové zariadenie; druhé sníma.
 - predvolené zošity a predvolený nákupný zoznam majú v každom účte rovnaké, resp. odvodené Id, takže po spojení nie sú dvakrát (0001 §5, R3);
 - inak rozhranie povie „Poznámky z tohto zariadenia sa pridajú k účtu *meno*“; pri opisovaní druhých 6 číslic (§5.2 bod 3) môže namiesto toho zvoliť „Nepridávať, začať tu odznova“. Bez správnych číslic sa nekopíruje nič a zariadenie sa nikam nepripojí.
 - Po prijatí nového `koren` jadro prenesie dáta doterajšieho súkromného priestoru do nového: dokumenty s náhodným Id ako nové dokumenty, **záznamy dokumentov s odvodeným Id vloží do dokumentov rovnakého druhu v cieli**, dokument `ucet` neprenáša (0001 §3 zásada 5, P6). Starý `koren` uloží do úschovy pod menom `stary_ucet` na 30 dní a ohlási udalosť `ucet_zmeneny`.
+- **Kopíruje to zariadenie, ktoré sa pripája, a vie len to, čo pozná jeho verzia.** Keď účty spojí zariadenie s verziou 0.1.x, rozpočet, dôležité dni, nápady a recepty pripájaného účtu neskopíruje. Nezmažú sa: ostanú v pôvodnom účte a na jeho ďalších zariadeniach. Nová verzia to zastaviť nevie: staršie zariadenie beží podľa vlastného kódu, pri párovaní svoju verziu nepošle a v zozname zariadení verzia nie je. Kontrola pri pripájaní z novej verzie by zastavila len prípad, keď sa skopíruje všetko. Preto to patrí do poznámok k vydaniu: pred spojením účtov aktualizovať všetky zariadenia.
 
 ### 5.4 Založenie rodiny
 

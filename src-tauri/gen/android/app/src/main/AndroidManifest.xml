@@ -31,6 +31,10 @@
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
+        <!-- Bez tohto Android 11 a novší nepovie, že v telefóne je hlas na čítanie receptu. Povolenie to nie je. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application

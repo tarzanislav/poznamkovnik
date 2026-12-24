@@ -85,7 +85,7 @@
     let dalsia = t.datum
     for (const d of splatnosti({ dalsia: t.datum, opakovanie })) if ((dalsia = d) > t.datum && d >= dnes) break
     const k = kategoriaTransakcie(t, new Map(zdroj.kategorie.map((x) => [x.id, x])))
-    okno = { co: 'platba', predloha: { nazov: t.poznamka ?? nazovKategorie(k, ptxt()), suma: t.suma, kategoria: k.id, dalsia } }
+    okno = { co: 'platba', predloha: { nazov: t.poznamka ?? nazovKategorie(k, ptxt()), suma: t.suma, kategoria: k.id, dalsia, ...(t.mena === undefined || t.mena === zdroj.mena ? {} : { mena: t.mena }) } }
   }
 
   // Adresa #/rozpocet/platby/<id> z upozornenia: platba môže byť v tom druhom rozpočte alebo ešte len prichádzať zo servera.

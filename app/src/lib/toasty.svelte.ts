@@ -2,6 +2,7 @@
 // Krátke oznamy dole. Podľa projektu Kometa, © 2026 tarzanislav, MIT (ui/src/lib/app.svelte.ts).
 
 import { VRATIT_DO_MS, type Vratitelne } from '@poznamkovnik/jadro'
+import { cesta } from './cesta.svelte'
 import { txt } from './vzhlad.svelte'
 
 interface Akcia {
@@ -20,6 +21,9 @@ export interface Toast {
   readonly trvaly: boolean
   /** Koľko z dlhšej práce je hotové, 0 až 1. */
   readonly podiel?: number
+  readonly vznikol: number
+  /** Obrazovka, ku ktorej patrí; na inej by zakrýval jej tlačidlá. Bez nej svieti všade. */
+  readonly kde?: string
 }
 
 let poradie = 0
@@ -44,10 +48,26 @@ const REZERVA = 5_000
 /** Posledný krok, ktorý sa dá vrátiť aj klávesmi Ctrl + Z mimo editora. */
 let posledne: { id: number; vrat: () => void } | undefined
 
+const obrazovka = (): string => [cesta.teraz.modul, ...cesta.teraz.casti].join('/')
+const tu = (t: Toast): boolean => t.kde === undefined || t.kde === obrazovka()
+
 export const oznamy = {
+  /** Čo svieti na tejto obrazovke. */
   get vsetky() {
-    return toasty
+    return toasty.filter(tu)
   },
+}
+
+/** Prechod hneď po zápise je jeho súčasťou: formulár sa zatvorí, z nápadu sa otvorí poznámka. */
+const PRECHOD_PO_ZAPISE = 1000
+
+/** Človek je na inej obrazovke. Oznam, ktorý vznikol tesne predtým, ide s ním; starší počká na tej svojej. */
+export function poPrechode(): void {
+  const kde = obrazovka()
+  const ide = (t: Toast): boolean => !tu(t) && Date.now() - t.vznikol < PRECHOD_PO_ZAPISE
+  if (toasty.some(ide)) toasty = toasty.map((t) => (ide(t) ? { ...t, kde } : t))
+  // Prvok zmizne spod prsta bez toho, aby prehliadač povedal, že z neho prst odišiel.
+  for (const t of toasty.filter((t) => !tu(t))) for (const kym of ['ukazovatel', 'fokus'] as const) pustToast(t.id, kym)
 }
 
 export function zavriToast(id: number): void {
@@ -64,15 +84,15 @@ export function zavriToast(id: number): void {
 
 export function oznam(
   text: string,
-  volby: { druh?: Toast['druh']; akcia?: Akcia; dalsia?: Akcia; trvaly?: boolean; ms?: number; podiel?: number } = {},
+  volby: { druh?: Toast['druh']; akcia?: Akcia; dalsia?: Akcia; trvaly?: boolean; ms?: number; podiel?: number; kde?: string } = {},
 ): number {
   const id = ++poradie
   // Nová správa nahradí starú, ktorá už len informuje: „Poznámka je uložená · Otvoriť“ nemá svietiť nad „Poznámka je v koši“.
   toasty.filter((t) => !t.trvaly && t.druh === 'info' && !najneskor.has(t.id)).forEach((t) => zavriToast(t.id))
   // Naraz najviac dva, aby nezakryli to, s čím človek pracuje; trvalé ostávajú.
-  const prebytok = toasty.filter((t) => !t.trvaly)
+  const prebytok = toasty.filter((t) => !t.trvaly && tu(t))
   if (prebytok.length >= 2 && prebytok[0]) zavriToast(prebytok[0].id)
-  toasty = [...toasty, { id, text, druh: volby.druh ?? 'info', akcia: volby.akcia, dalsia: volby.dalsia, trvaly: volby.trvaly ?? false, podiel: volby.podiel }]
+  toasty = [...toasty, { id, text, druh: volby.druh ?? 'info', akcia: volby.akcia, dalsia: volby.dalsia, trvaly: volby.trvaly ?? false, podiel: volby.podiel, vznikol: Date.now(), kde: volby.kde }]
   if (!volby.trvaly) spusti(id, volby.ms ?? trvanie(text, volby.akcia !== undefined))
   return id
 }
@@ -150,7 +170,7 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
   if (vec) zavriOznamO(vec)
   // Pridané veci vidno na zozname; dva také oznamy nad sebou by na malom telefóne len zavadzali.
   if (co === 'pridane') for (const stary of [...pridane]) zavriToast(stary)
-  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ...(otvor ? { dalsia: { text: txt().zapis.otvorit, spusti: otvor } } : {}), ms: SPAT_MS[co] })
+  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ...(otvor ? { dalsia: { text: txt().zapis.otvorit, spusti: otvor } } : {}), ms: SPAT_MS[co], ...(co === 'pridane' ? { kde: obrazovka() } : {}) })
   if (co === 'pridane') pridane.add(id)
   najneskor.set(id, Date.now() + VRATIT_DO_MS - REZERVA)
   posledne = { id, vrat }
@@ -161,7 +181,8 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
 export const daSaVratit = (): boolean => najneskor.size > 0
 
 export function vratPosledne(): boolean {
-  if (!posledne) return false
+  // Čo práve nesvieti, by sa vrátilo potichu a človek by nevedel, čo mu zmizlo.
+  if (!posledne || !oznamy.vsetky.some((t) => t.id === posledne!.id)) return false
   posledne.vrat()
   return true
 }
