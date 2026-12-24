@@ -34,6 +34,8 @@ Podľa 0003 §8: každé tajomstvo je súbor v `%LOCALAPPDATA%\app.poznamkovnik\
 
 Pred iným programom toho istého človeka DPAPI nechráni. Poznámky sú v priečinku `EBWebView` tamže a nie sú šifrované vlastným kľúčom, tak ako v prehliadači.
 
+**Plný disk.** `navigator.storage.persist()` vo WebView2 vracia `false`. Keď v počítači úplne dôjde miesto, WebView2 teda smie dáta aplikácie zmazať, rovnako ako prehliadač. Čo sa už odoslalo, vráti server a záchranný kód; Nastavenia to hovoria. Zmeniť sa to z aplikácie nedá, pomohla by záloha do súboru raz denne (0002 §4.4, O12), ktorá ešte neexistuje ani v Androide.
+
 ## Upozornenia
 
 Rozhranie je to isté ako v Androide (`BudikyTelefonu`), len jadro celý čas beží. Zvoní Rust, nie stránka: v skrytom okne sú jej hodiny nepresné až o minútu.
@@ -61,6 +63,7 @@ Rozhranie je to isté ako v Androide (`BudikyTelefonu`), len jadro celý čas be
 ## Práva okna
 
 - Stránka smie volať 17 vymenovaných príkazov doplnku `obal`, nič iné z Tauri. Zoznam je v `build.rs` a test stráži, že sedí s Rustom aj so stránkou.
+- Pravidlá stránky (CSP) povoľujú navyše len `https://ipc.localhost`, na ktorej Rust príkazy prijíma; na webe a v Androide táto adresa nie je.
 - Vstupy overuje Rust: mená tajomstiev, veľkosť, tvar plánu, skratku.
 - Okno neopustí `https://tauri.localhost`. Odkaz `http` alebo `https` otvorí prehliadač človeka, iné druhy adries sa ignorujú. Okrem toho obal otvára len jednu pevnú adresu, nastavenia oznámení Windows. Programy ani súbory nespúšťa.
 - Do oznámenia sa text vkladá ako text, nie ako časť XML. Do záznamov nejde nič, aplikácia žiadne nemá.
@@ -114,4 +117,4 @@ Jadro smie bežať v zariadení len raz (0002 §4.1), lístok ho preto neotvára
 
 ## Skúška
 
-`windows.yml` beží na `windows-latest`, bez tajomstiev, na `vyvoj` a ručne: testy Rustu (plán, DPAPI, oznámenie, register), zostavenie, potom `skuska_windows.mjs` dvakrát. Raz pod prihláseným účtom stroja, raz pod novým účtom **bez práv správcu**. Čo sa v nej overuje, je v [zozname testov](../testy-jadra.md) (časť W). Čo sa overiť nedalo, je v závere [návodu](../prevadzka/windows-navod.md).
+`windows.yml` beží na `windows-latest`, bez tajomstiev, na `vyvoj` a ručne: testy Rustu (plán, DPAPI, oznámenie, register), zostavenie, potom `skuska_windows.mjs` dvakrát, vždy **bez práv správcu**. Pod novým účtom prejde všetko, pod prihláseným to, na čo treba myš: ponuku pri hodinách a ťuknutie na oznámenie. Skúša sa presne ten inštalátor, ktorý je v prílohe behu; na stránku sa skúška pripája cez ladiace rozhranie WebView2, ktoré zapína premenná prostredia, nie zmena aplikácie. Čo sa v nej overuje, je v [zozname testov](../testy-jadra.md) (časť W). Čo sa overiť nedalo, je v závere [návodu](../prevadzka/windows-navod.md).

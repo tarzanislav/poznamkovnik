@@ -15,8 +15,8 @@ const tu = import.meta.dirname
  */
 export const POCASIE = 'https://api.open-meteo.com https://geocoding-api.open-meteo.com'
 
-/** Adresa synchronizácie sa v kóde nepíše, číta sa z adresy.json (0004). */
-export function politika(sync: string): string {
+/** Adresa synchronizácie sa v kóde nepíše, číta sa z adresy.json (0004). `obal` je adresa, na ktorej vo Windows počúva Rust. */
+export function politika(sync: string, obal = ''): string {
   const wss = sync.replace(/^http/, 'ws')
   return [
     "default-src 'none'",
@@ -26,7 +26,7 @@ export function politika(sync: string): string {
     "font-src 'self'",
     "img-src 'self' blob: data:",
     "media-src 'self' blob:",
-    `connect-src 'self' ${sync} ${wss} ${POCASIE}`,
+    `connect-src 'self' ${sync} ${wss} ${POCASIE}${obal && ` ${obal}`}`,
     "manifest-src 'self'",
     "worker-src 'self'",
     "base-uri 'none'",
@@ -146,14 +146,14 @@ function suboryPriecinka(kde: string, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
 }
 
-export function poznamkovnik(sync: string, verzia: string): Plugin {
+export function poznamkovnik(sync: string, verzia: string, windows = false): Plugin {
   return {
     name: 'poznamkovnik',
     transformIndexHtml: {
       order: 'post',
       handler: (html, { bundle }) =>
         // Vo vývoji Vite vkladá štýly priamo do stránky, preto prísne pravidlá platia len v zostave.
-        bundle ? html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${politika(sync)}" />${pytajHned(html)}`) : html,
+        bundle ? html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${politika(sync, windows ? 'https://ipc.localhost' : '')}" />${pytajHned(html)}`) : html,
     },
     configureServer(server) {
       server.middlewares.use('/licencie.txt', (_p, odpoved) => {

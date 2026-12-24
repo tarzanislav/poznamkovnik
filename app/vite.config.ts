@@ -20,7 +20,7 @@ export const { version } = JSON.parse(readFileSync(join(import.meta.dirname, 'pa
  * `windows` zapína len src-tauri/nastroje/web-windows.mjs; na webe a v Androide z toho kódu nie je nič.
  */
 export const zostava = ({ stranka, sync, autor }: Adresy, verzia: string, windows = false): UserConfig => ({
-  plugins: [svelte(), poznamkovnik(sync, verzia)],
+  plugins: [svelte(), poznamkovnik(sync, verzia, windows)],
   define: {
     __VERZIA__: JSON.stringify(verzia),
     __SYNC__: JSON.stringify(sync),

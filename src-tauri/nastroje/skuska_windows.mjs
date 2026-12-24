@@ -2,8 +2,9 @@
 // Skúška inštalátora a aplikácie na skutočnom Windows (0015). Na stránku sa pripája cez ladiace rozhranie WebView2, ktoré
 // zapína premenná prostredia len pre túto skúšku.
 //   node skuska_windows.mjs <inštalátor> <inštalátor novšej verzie> <priečinok na snímky> <bezny | prihlaseny>
-// Beží dvakrát (skuska-windows.ps1): „bezny“ je nový účet bez práv správcu, „prihlaseny“ ten, ktorému patrí obrazovka stroja.
-// Oznámenia Windows ukazuje len prihlásenému, preto sa pri bežnom účte len vypíšu.
+// Beží dvakrát (skuska-windows.ps1): „bezny“ je nový účet bez práv správcu a prejde všetko; „prihlaseny“ je ten, ktorému patrí
+// obrazovka stroja, a skúša len to, na čo treba myš: ikonu pri hodinách a ťuknutie na oznámenie.
+// Procesu s právami správcu WebView2 premennú prostredia ignoruje, preto aj prihlásený účet beží bez nich.
 
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -29,7 +30,6 @@ const over = (podmienka, text) => {
   if (!podmienka) chyby++
 }
 const info = (text) => console.log(`            ${text}`)
-const overOznamenie = (podmienka, text) => (kto === 'prihlaseny' ? over(podmienka, text) : info(`(${podmienka ? 'áno' : 'nie'}) ${text}`))
 async function skusaj(praca, pokusov = 60, odstup = 500) {
   for (let i = 0; ; i++) {
     try {
@@ -49,31 +49,59 @@ const USER32 = `Add-Type -Name U -Namespace W -MemberDefinition '
 [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
 [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr h, int id, uint m, uint k);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);';`
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string t, string m);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);'; $okno = [W.U]::FindWindow([NullString]::Value, 'Poznámkovník');`
 const beziace = () => Number(ps(`@(Get-Process poznamkovnik -ErrorAction SilentlyContinue).Count`))
-/** Má aplikácia okno, ktoré vidno? */
-const maOkno = () => ps(`(Get-Process poznamkovnik -ErrorAction SilentlyContinue).MainWindowHandle -join ''`).replace(/0/g, '') !== ''
-const zavriOkno = () => ps(`(Get-Process poznamkovnik).CloseMainWindow()`)
+/** Vidno okno aplikácie? */
+const maOkno = () => ps(`${USER32} [W.U]::IsWindowVisible($okno)`) === 'True'
+/** To isté, čo krížik v rohu okna. */
+const zavriOkno = () => ps(`${USER32} [void][W.U]::PostMessage($okno, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)`)
 const register = (cesta, meno) => ps(`(Get-ItemProperty -LiteralPath 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\${cesta}' -ErrorAction SilentlyContinue).'${meno}'`)
 const verziaVoWindows = () => register('Uninstall\\Poznámkovník', 'DisplayVersion')
 const stlac = (...klavesy) => ps(`${USER32} $k = ${klavesy.join(',')}; foreach ($x in $k) { [W.U]::keybd_event($x, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 40 }; [array]::Reverse($k); foreach ($x in $k) { [W.U]::keybd_event($x, 0, 2, [UIntPtr]::Zero) }`)
 const vPopredi = () => ps(`${USER32} [uint32]$p = 0; [void][W.U]::GetWindowThreadProcessId([W.U]::GetForegroundWindow(), [ref]$p); (Get-Process -Id $p).ProcessName`)
 const oznamenia = () => ps(`[void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
-  [Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('app.poznamkovnik') | ForEach-Object { $_.Content.GetXml() }`)
-/** Ťukne na svietiace oznámenie, alebo na tlačidlo v ňom, tak ako čítačka obrazovky. Vráti, či ho našlo. */
-const tukniNaOznamenie = (tlacidlo) => ps(`Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-  $a = [Windows.Automation.AutomationElement]; $strom = [Windows.Automation.TreeScope]::Descendants
-  $okno = $a::RootElement.FindFirst($strom, (New-Object Windows.Automation.PropertyCondition($a::AutomationIdProperty, 'NormalToastView')))
-  $ciel = if ($okno -and '${tlacidlo ?? ''}') { $okno.FindFirst($strom, (New-Object Windows.Automation.PropertyCondition($a::NameProperty, '${tlacidlo ?? ''}'))) } else { $okno }
-  if ($ciel) { $ciel.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); 'ano' } else { 'nie' }`) === 'ano'
+  [Windows.UI.Notifications.ToastNotificationManager]::History.GetHistory('app.poznamkovnik') | ForEach-Object { $_.Content.GetXml() }`).replaceAll('\u00a0', ' ')
+/** Myš a to, čo je na obrazovke, tak ako to vidí čítačka obrazovky. Okná s textom skúšky sa vynechajú. */
+const MYS = `${USER32} Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+  $a = [Windows.Automation.AutomationElement]; $vsetko = [Windows.Automation.Condition]::TrueCondition
+  function Vidno { foreach ($o in $a::RootElement.FindAll('Children', $vsetko)) { if ($o.Current.ClassName -notmatch 'Console|CASCADIA|Tauri|Progman') { $o; $o.FindAll('Descendants', $vsetko) } } }
+  function Najdi($text, $druhy) { Vidno | Where-Object { ($_.Current.Name -replace [char]0xA0, ' ') -like "*$text*" -and $_.Current.ControlType.ProgrammaticName -match $druhy -and $_.Current.BoundingRectangle.Width -gt 0 } | Select-Object -First 1 }
+  function Tukni($e, $dole = 2, $hore = 4) { $r = $e.Current.BoundingRectangle; [void][W.U]::SetCursorPos($r.X + $r.Width / 2, $r.Y + $r.Height / 2); Start-Sleep -Milliseconds 200
+    [W.U]::mouse_event($dole, 0, 0, 0, [UIntPtr]::Zero); [W.U]::mouse_event($hore, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 1200 }
+  function Vypis { Vidno | Where-Object { $_.Current.Name } | ForEach-Object { "$($_.Current.ControlType.ProgrammaticName) [$($_.Current.Name)]" } | Select-Object -Unique -First 120 }`
+/** Otvorí ponuku ikony pri hodinách a vyberie z nej. Vráti, čo v ponuke bolo. */
+const zPonuky = (polozka, foto) => ps(`${MYS}
+  $ikona = Najdi 'Poznámkovník' 'Button'
+  if (-not $ikona) { $sipka = Najdi 'Hidden Icons' 'Button'; if ($sipka) { Tukni $sipka; $ikona = Najdi 'Poznámkovník' 'Button' } }
+  if (-not $ikona) { 'ikona nie je'; Vypis; exit 0 }
+  Tukni $ikona 8 16
+  ${foto ? fotka(foto) : ''}
+  $veci = @(Vidno | Where-Object { $_.Current.ControlType.ProgrammaticName -match 'MenuItem' -and $_.Current.BoundingRectangle.Width -gt 0 })
+  ($veci | ForEach-Object { $_.Current.Name }) -join ' | '
+  $vec = $veci | Where-Object { $_.Current.Name -like '${polozka}*' } | Select-Object -First 1
+  if ($vec) { Tukni $vec }`)
+/** Otvorí zoznam oznámení (Windows + N) a ťukne na oznámenie alebo na tlačidlo v ňom. */
+const naOznameni = (text, druhy, foto) => {
+  stlac('0x5B', '0x4E')
+  return ps(`${MYS} Start-Sleep -Milliseconds 1500
+    ${foto ? fotka(foto) : ''}
+    $e = Najdi '${text}' '${druhy}'
+    if ($e) { Tukni $e; 'ano' } else { Vypis }`)
+}
 /** Pamäť aplikácie aj s procesmi prehliadača v nej, v MB. */
 const pamat = () => Math.round(Number(ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum`)) / 1e6)
 /** Celá obrazovka, teda aj panel úloh a oznámenia. */
+const fotka = (meno) => `Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  $v = [Windows.Forms.SystemInformation]::VirtualScreen; $b = New-Object Drawing.Bitmap $v.Width, $v.Height
+  [Drawing.Graphics]::FromImage($b).CopyFromScreen($v.Location, [Drawing.Point]::Empty, $v.Size); $b.Save('${join(snimky, `${meno}.png`)}')`
 function snimka(meno) {
   try {
-    ps(`Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-      $o = [Windows.Forms.SystemInformation]::VirtualScreen; $b = New-Object Drawing.Bitmap $o.Width, $o.Height
-      [Drawing.Graphics]::FromImage($b).CopyFromScreen($o.Location, [Drawing.Point]::Empty, $o.Size); $b.Save('${join(snimky, `${meno}.png`)}')`)
+    ps(fotka(meno))
   } catch (chyba) {
     info(`snímka ${meno} sa nepodarila: ${String(chyba.message).split('\n')[0]}`)
   }
@@ -164,6 +192,29 @@ async function napis(pole, text) {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(p), 'value').set.call(p, ${JSON.stringify(text)}); p.dispatchEvent(new Event('input', { bubbles: true })); return true })()`)
 }
 
+const rychlyZapis = async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`document.activeElement?.tagName === 'TEXTAREA' && !!document.activeElement.closest('dialog[open]')`))
+const zavriDialog = () => s.vyhodnot(`(document.querySelector('dialog[open]')?.dispatchEvent(new Event('cancel', { cancelable: true })), true)`)
+const POLE = 'main input:not([type=radio]):not([type=checkbox]), main textarea'
+/** Zapíše pripomienku tak ako človek, zavrie okno a počká, kým zaznie. */
+async function pripomienka(co, nadpis) {
+  await chod('pripomienky')
+  await skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector(${JSON.stringify(POLE)})`))) throw new Error('pole nie je') })
+  // Aspoň 50 sekúnd dopredu, na celú minútu.
+  const kedy = new Date(Math.ceil((Date.now() + 50_000) / 60_000) * 60_000)
+  await napis(POLE, `dnes ${kedy.getHours()}:${String(kedy.getMinutes()).padStart(2, '0')} ${co}`)
+  await pockaj(500)
+  await s.vyhodnot(`(document.querySelector(${JSON.stringify(POLE)}).form?.requestSubmit(), true)`)
+  over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes(${JSON.stringify(nadpis)})`), 20), `pripomienka „${nadpis}“ na ${kedy.toLocaleTimeString()} je zapísaná`)
+  await pockaj(1500)
+  zavriOkno()
+  await nastane(async () => (await viditelna()) === 'hidden', 20)
+  over(!oznamenia().includes(nadpis), 'pred časom nezaznela')
+  await pockaj(kedy - Date.now() - 1500)
+  const zaznela = await nastane(() => oznamenia().includes(nadpis), 60, 250)
+  const meska = Date.now() - kedy
+  over(zaznela && meska < 5000, `pri zavretom okne zaznela systémovým oznámením, najviac ${meska} ms po čase`)
+}
+
 // ── inštalácia bez práv správcu ──
 process.on('uncaughtException', (chyba) => {
   console.log(`CHYBA       skúška sa zastavila: ${chyba.stack}`)
@@ -173,7 +224,7 @@ process.on('uncaughtException', (chyba) => {
   process.exit(1)
 })
 const spravca = ps(`([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)`) === 'True'
-over(kto === 'prihlaseny' || !spravca, `skúša to účet „${kto}“${spravca ? ', je správca' : ' bez práv správcu'}`)
+over(!spravca, `skúša to účet „${kto}“${spravca ? ' s právami správcu' : ' bez práv správcu'}`)
 info(ps(`(Get-CimInstance Win32_OperatingSystem).Caption + ' ' + [Environment]::OSVersion.Version`))
 execFileSync(instalator, ['/S'])
 over(existsSync(EXE) && existsSync(START), `nainštalované potichu do ${PRIECINOK}, odkaz je v ponuke Štart`)
@@ -198,6 +249,45 @@ const chybyKonzoly = s.konzola.filter((r) => !/net::ERR_|WebSocket connection/.t
 over(chybyKonzoly.length === 0, `konzola bez chýb ${JSON.stringify(chybyKonzoly)}`)
 await chod('nastavenia')
 await klikni('^Slovenčina$')
+
+// ── myšou: ikona pri hodinách a oznámenie ──
+const odinstaluj = (...prepinace) => {
+  // Bez `_?=` by sa odinštalovanie skopírovalo inam a skončilo hneď; takto sa naň dá počkať.
+  execFileSync(join(PRIECINOK, 'uninstall.exe'), ['/S', ...prepinace, `_?=${PRIECINOK}`], { windowsVerbatimArguments: true })
+}
+function koniec() {
+  console.log(chyby ? `\n${chyby} chýb` : '\nVšetko prešlo')
+  process.exit(chyby ? 1 : 0)
+}
+if (kto === 'prihlaseny') {
+  zavriOkno()
+  await nastane(async () => (await viditelna()) === 'hidden', 20)
+  const ponuka = zPonuky('Zapísať', '1-ponuka-pri-hodinach')
+  over(ponuka === 'Otvoriť | Zapísať | Ukončiť (pripomienky sa neozvú)', `ponuka pri hodinách: ${ponuka}`)
+  over(await nastane(rychlyZapis, 20), '„Zapísať“ otvorí okno s rýchlym zápisom')
+  await zavriDialog()
+
+  await pripomienka('zobrať kostým', 'Zobrať kostým')
+  snimka('2-oznamenie')
+  const tuknute = naOznameni('Zobrať kostým', 'ListItem|Window|Button', '3-zoznam-oznameni')
+  over(tuknute === 'ano', `na oznámenie sa dá ťuknúť${tuknute === 'ano' ? '' : `; na obrazovke je ${tuknute}`}`)
+  over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`location.hash.startsWith('#/pripomienky/') && !!document.querySelector('dialog[open]')`)), 20), `ťuknutie otvorilo okno s pripomienkou (${await s.vyhodnot('location.hash')})`)
+  over(vPopredi() === 'poznamkovnik', `okno je vpredu (${vPopredi()})`)
+  snimka('4-otvorena-pripomienka')
+  await zavriDialog()
+
+  await pripomienka('zavolať babke', 'Zavolať babke')
+  const odlozene = naOznameni('Odložiť o hodinu', 'Button')
+  over(odlozene === 'ano', `oznámenie má tlačidlo „Odložiť o hodinu“${odlozene === 'ano' ? '' : `; na obrazovke je ${odlozene}`}`)
+  over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes('Odložen')`), 20), 'a pripomienka je odložená')
+  over((await viditelna()) === 'hidden', 'okno sa pri tom neotvorilo')
+
+  s.zavri()
+  zPonuky('Ukončiť')
+  over(await nastane(() => beziace() === 0, 20), '„Ukončiť“ aplikáciu ukončí')
+  odinstaluj('/DELETEAPPDATA')
+  koniec()
+}
 
 // ── úschova ──
 const kluc = readFileSync(KLUC)
@@ -231,8 +321,9 @@ over(await nastane(() => druhe.exitCode === 0, 20) && beziace() === 1, 'druhé s
 
 // ── zavretie okna ──
 zavriOkno()
-over(await nastane(async () => (await viditelna()) === 'hidden', 20) && !maOkno() && beziace() === 1, 'po zavretí okna aplikácia beží ďalej a stránka vie, že ju nevidno')
-overOznamenie(await nastane(() => /Beží ďalej pri hodinách/.test(oznamenia()), 20), 'prvý raz to povie jednou vetou')
+over(await nastane(async () => (await viditelna()) === 'hidden', 20), 'po zavretí okna stránka vie, že ju nevidno')
+over(!maOkno() && beziace() === 1, 'okno zmizlo a aplikácia beží ďalej')
+over(await nastane(() => /Beží ďalej pri hodinách/.test(oznamenia()), 20), 'prvý raz to povie jednou vetou')
 await pockaj(1000)
 snimka('3-zavrete-okno')
 spusti()
@@ -245,10 +336,10 @@ over((oznamenia().match(/Beží ďalej/g) ?? []).length <= 1, 'druhý raz už ni
 
 // ── skratka na klávesnici ──
 stlac('0x11', '0x10', '0x20')
-over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`document.activeElement?.tagName === 'TEXTAREA' && !!document.activeElement.closest('dialog[open]')`)), 20), 'Ctrl + Shift + Medzerník otvorí okno s rýchlym zápisom a kurzorom v poli')
+over(await nastane(rychlyZapis, 20), 'Ctrl + Shift + Medzerník otvorí okno s rýchlym zápisom a kurzorom v poli')
 over(vPopredi() === 'poznamkovnik', 'a okno je vpredu')
 snimka('4-rychly-zapis')
-await s.vyhodnot(`(document.querySelector('dialog[open]')?.dispatchEvent(new Event('cancel', { cancelable: true })), true)`)
+await zavriDialog()
 const cudzi = spawn('powershell', ['-NoProfile', '-Command', `${USER32} [W.U]::RegisterHotKey([IntPtr]::Zero, 1, 6, 0x4B); Start-Sleep 60`], { stdio: ['ignore', 'pipe', 'ignore'] })
 await new Promise((h) => cudzi.stdout.once('data', h))
 const skratka = (kod) => s.volaj('plugin:obal|skratka', { skratka: { ctrl: true, alt: false, shift: true, kod } })
@@ -263,45 +354,14 @@ await chod('nastavenia')
 await skusaj(() => s.vyhodnot(`document.querySelector('section[aria-label="Na tomto počítači"]').scrollIntoView({ block: 'center' }) ?? true`))
 await pockaj(500)
 snimka('5-nastavenia')
-overOznamenie((await s.volaj('plugin:obal|budiky_stav')).ok?.povolenie === 'povolene', 'oznámenia sú povolené')
-const POLE = 'main input:not([type=radio]):not([type=checkbox]), main textarea'
-/** Zapíše pripomienku tak ako človek, zavrie okno a počká, kým zaznie. */
-async function pripomienka(co, nadpis) {
-  await chod('pripomienky')
-  await skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector(${JSON.stringify(POLE)})`))) throw new Error('pole nie je') })
-  // Aspoň 50 sekúnd dopredu, na celú minútu.
-  const kedy = new Date(Math.ceil((Date.now() + 50_000) / 60_000) * 60_000)
-  await napis(POLE, `dnes ${kedy.getHours()}:${String(kedy.getMinutes()).padStart(2, '0')} ${co}`)
-  await pockaj(500)
-  await s.vyhodnot(`(document.querySelector(${JSON.stringify(POLE)}).form?.requestSubmit(), true)`)
-  over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes(${JSON.stringify(nadpis)})`), 20), `pripomienka „${nadpis}“ na ${kedy.toLocaleTimeString()} je zapísaná`)
-  await pockaj(1500)
-  zavriOkno()
-  await nastane(async () => (await viditelna()) === 'hidden', 20)
-  over(!oznamenia().includes(nadpis), 'pred časom nezaznela')
-  await pockaj(kedy - Date.now() - 1500)
-  const zaznela = await nastane(() => oznamenia().includes(nadpis), 60, 250)
-  const meska = Date.now() - kedy
-  overOznamenie(zaznela && meska < 5000, `pri zavretom okne zaznela systémovým oznámením, najviac ${meska} ms po čase`)
-}
+over((await s.volaj('plugin:obal|budiky_stav')).ok?.povolenie === 'povolene', 'oznámenia sú povolené')
 await pripomienka('zobrať kostým', 'Zobrať kostým')
 snimka('6-pripomienka')
 info(oznamenia().split('\n').find((r) => /kostým/.test(r)) ?? '')
 info(`pamäť so zavretým oknom ${pamat()} MB`)
 await pockaj(5000)
-overOznamenie((oznamenia().match(/Zobrať kostým/g) ?? []).length === 1, 'zaznela raz')
+over((oznamenia().match(/Zobrať kostým/g) ?? []).length === 1, 'zaznela raz')
 over((await s.volaj('plugin:obal|budiky_zaznelo')).ok?.udalosti.length === 0, 'aplikácia o tom vie')
-if (kto === 'prihlaseny') {
-  over(tukniNaOznamenie(), 'na oznámenie sa dá ťuknúť')
-  over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`location.hash.startsWith('#/pripomienky/') && !!document.querySelector('dialog[open]')`)), 20), `ťuknutie otvorilo okno s pripomienkou (${await s.vyhodnot('location.hash')})`)
-  over(vPopredi() === 'poznamkovnik', `okno je vpredu (${vPopredi()})`)
-  snimka('6a-otvorena-pripomienka')
-  await s.vyhodnot(`(document.querySelector('dialog[open]')?.dispatchEvent(new Event('cancel', { cancelable: true })), true)`)
-  await pripomienka('zavolať babke', 'Zavolať babke')
-  over(tukniNaOznamenie('Odložiť o hodinu'), 'oznámenie má tlačidlo „Odložiť o hodinu“')
-  over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes('Odložen')`), 20), 'a pripomienka je odložená')
-  over((await viditelna()) === 'hidden', 'okno sa pri tom neotvorilo')
-}
 spusti()
 await nastane(async () => (await viditelna()) === 'visible', 20)
 
@@ -347,7 +407,7 @@ const dobry = readFileSync(KLUC)
 writeFileSync(KLUC, poskodeny)
 spusti()
 s = await pripoj()
-over(await nastane(() => s.vyhodnot(`document.body.innerText.includes('Tvoje poznámky ostali v zariadení')`), 40), 'nečitateľný kľúč: aplikácia povie, že sa nespustila a poznámky ostali')
+over(await nastane(() => s.vyhodnot(`document.body.innerText.replaceAll('\\u00a0', ' ').includes('Tvoje poznámky ostali v zariadení')`), 40), 'nečitateľný kľúč: aplikácia povie, že sa nespustila a poznámky ostali')
 over(!(await s.vyhodnot(`!!document.querySelector('.appka') || !!document.querySelector('button.hlavne.velke')`)) && readFileSync(KLUC).equals(poskodeny), 'nový účet neponúka a súbor sa nezmenil')
 await s.obrazok('8-necitatelny-kluc')
 s.zavri()
@@ -368,28 +428,12 @@ for (const mierka of [1.5, 2]) {
   await ukonci()
 }
 
-// ── ikona pri hodinách, len na pozretie ──
+// ── odinštalovanie ──
+// Aj keď aplikácia práve beží.
 spusti(['--na-pozadi'])
 s = await pripoj()
 await maUcet()
-try {
-  stlac('0x5B', '0x42')
-  await pockaj(500)
-  stlac('0x0D')
-  await pockaj(1500)
-  snimka('10-pri-hodinach')
-  stlac('0x1B')
-} catch (chyba) {
-  info(`ponuka pri hodinách sa neotvorila: ${chyba.message}`)
-}
 s.zavri()
-
-// ── odinštalovanie ──
-const ODINSTALUJ = join(PRIECINOK, 'uninstall.exe')
-// Bez `_?=` by sa odinštalovanie skopírovalo inam a skončilo hneď; takto sa naň dá počkať.
-const odinstaluj = (...prepinace) => {
-  execFileSync(ODINSTALUJ, ['/S', ...prepinace, `_?=${PRIECINOK}`], { windowsVerbatimArguments: true })
-}
 odinstaluj()
 over(!existsSync(EXE) && !existsSync(START) && beziace() === 0 && verziaVoWindows() === '', 'odinštalovaná aj s bežiacou aplikáciou a odkazom')
 over(register('Run', 'Poznámkovník') === '', 'spúšťanie s Windows zmizlo')
@@ -402,5 +446,4 @@ await ukonci()
 odinstaluj('/DELETEAPPDATA')
 over(await nastane(() => !existsSync(DATA), 20), 'keď si to človek zvolí, odinštalovanie zmaže aj poznámky a kľúč')
 
-console.log(chyby ? `\n${chyby} chýb` : '\nVšetko prešlo')
-process.exit(chyby ? 1 : 0)
+koniec()

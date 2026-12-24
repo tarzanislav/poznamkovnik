@@ -23,8 +23,8 @@
 | Android `applicationId` a `namespace`: `app.poznamkovnik` | projekt Androidu (vzniká z `identifier`) | Android: po zverejnení sa nikdy nemení; s iným Id je to pre systém iná aplikácia a aktualizácia neprejde. |
 | `useHttpsScheme`: **`true`** | `tauri.conf.json`, okno | Na Windows a Androide rozhoduje medzi `https://<schéma>.localhost` a `http://…`; predvolená hodnota je `false`. Podľa dokumentácie Tauri zmena medzi vydaniami zmení umiestnenie IndexedDB, cookies a localStorage a aplikácia sa k starým dátam nedostane. Volíme `https`, aby pôvod bol bezpečný kontext. |
 | `androidTauriProtocolHostname`: **nenastavené** | `tauri.conf.json` | Nastavenie by aplikáciu na Androide podávalo z `https://<hostname>`; podľa dokumentácie jeho nastavenie alebo zmena zmení pôvod a aplikácia stratí prístup k starým dátam. Adresu webu sem nedávame, aby sa pôvod aplikácie v telefóne nezhodoval s webovou aplikáciou. |
-| pôvod aplikácie vo WebView: `https://tauri.localhost` (Windows aj Android) | vyplýva z dvoch riadkov vyššie | Jediný pôvod okrem webovej aplikácie, ktorý server povolí. **Presný tvar overí prázdna aplikácia** (dokumentácia uvádza vzor `https://<schéma>.localhost`). |
-| `productName`: `Poznámkovník`; názov spustiteľného súboru `poznamkovnik` | `tauri.conf.json` (`productName`), `tauri.windows.conf.json` (`mainBinaryName`) | Podľa názvu vzniká priečinok inštalácie a odkaz v ponuke Štart; zmena by nechala starú inštaláciu vedľa novej. Či diakritika v priečinku inštalácie nerobí problém inštalátoru a aktualizácii, **overí prvá skúšobná inštalácia**; ak áno, `productName` bude `Poznamkovnik` a názov s diakritikou len v titulku okna. |
+| pôvod aplikácie vo WebView: `https://tauri.localhost` (Windows aj Android) | vyplýva z dvoch riadkov vyššie | Jediný pôvod okrem webovej aplikácie, ktorý server povolí. Presný tvar je overený v emulátore Androidu aj na skutočnom Windows. |
+| `productName`: `Poznámkovník`; názov spustiteľného súboru `poznamkovnik` | `tauri.conf.json` (`productName`), `tauri.windows.conf.json` (`mainBinaryName`) | Podľa názvu vzniká priečinok inštalácie a odkaz v ponuke Štart; zmena by nechala starú inštaláciu vedľa novej. Diakritika v priečinku inštalácie inštalátoru, inštalácii cez staršiu verziu ani odinštalovaniu neprekáža (`windows.yml`). |
 | inštalácia Windows: pre jedného používateľa (`currentUser`), vydavateľ `Poznámkovník` | `tauri.windows.conf.json`, NSIS | prechod na inštaláciu pre všetkých by vytvoril druhú inštaláciu; podľa vydavateľa si inštalátor pamätá priečinok |
 | Windows, kľúče: súbory `%LOCALAPPDATA%\app.poznamkovnik\uschova\<meno>.bin`, prvý bajt je verzia `1`, zvyšok DPAPI s prídavnými bajtmi `poznamkovnik-uschova-1|<meno>` | `src-tauri/src/windows/uschova.rs` | po zmene sa účet v počítači neotvorí |
 | Windows, dáta: `%LOCALAPPDATA%\app.poznamkovnik\EBWebView` | určuje Tauri z `identifier` | iný priečinok = prázdna aplikácia |
@@ -79,6 +79,4 @@
 
 ## Čo treba overiť pred prvou inštaláciou
 
-1. `window.location.origin` v prázdnej aplikácii na Windows a na Androide je `https://tauri.localhost`.
-2. Inštalácia a aktualizácia s `productName` s diakritikou.
-3. Podadresa účtu alebo vlastná doména je určená, zapísaná v `adresy.json` aj tu a všetky adresy odpovedajú.
+1. Podadresa účtu alebo vlastná doména je určená, zapísaná v `adresy.json` aj tu a všetky adresy odpovedajú.

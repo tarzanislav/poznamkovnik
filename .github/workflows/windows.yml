@@ -108,14 +108,14 @@ jobs:
           sha256sum Poznamkovnik-Windows.exe | tee Poznamkovnik-Windows.exe.sha256
           ls -la . ../src-tauri/target/release/poznamkovnik.exe
 
-      - name: Skúška pod prihláseným účtom
-        shell: powershell
-        run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Novsi "$env:RUNNER_TEMP\nova.exe" -Snimky snimky\prihlaseny -Ucet prihlaseny
-
-      - name: Skúška pod bežným účtom bez práv správcu
-        if: ${{ !cancelled() }}
+      - name: Skúška pod novým účtom bez práv správcu
         shell: powershell
         run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Novsi "$env:RUNNER_TEMP\nova.exe" -Snimky snimky\bezny -Ucet bezny
+
+      - name: Skúška myšou pod prihláseným účtom
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Novsi "$env:RUNNER_TEMP\nova.exe" -Snimky snimky\prihlaseny -Ucet prihlaseny
 
       # Prílohu behu si pomocníci stiahnuť nevedia, výpis áno: base64 --decode.
       - name: Zmenšené snímky do výpisu

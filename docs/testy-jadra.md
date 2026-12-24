@@ -313,7 +313,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 
 ## W – Aplikácia pre Windows (0015)
 
-Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`), pod účtom bez práv správcu aj pod prihláseným. Oznámenia vidí len prihlásený účet, preto sa W4 a W5 merajú pod ním.
+Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`) bez práv správcu: W1 až W8 pod novým účtom, W9 myšou pod prihláseným, ktorému patrí obrazovka.
 
 | # | Vstup | Očakávaný výsledok |
 | --- | --- | --- |
@@ -325,6 +325,7 @@ Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows
 | W6 | Novšia verzia cez bežiacu staršiu, staršia cez novšiu. | Poznámka, účet aj spúšťanie s Windows ostanú; staršia sa nenainštaluje. |
 | W7 | Odinštalovanie s bežiacou aplikáciou, nová inštalácia, odinštalovanie so zmazaním dát. | Dáta ostanú a po inštalácii sú späť; zmažú sa, len keď sa to zvolí. Spúšťanie s Windows zmizne vždy. |
 | W8 | Mierka 150 a 200 %. | Nič nepreteká; snímky sú v prílohe behu. |
+| W9 | Pravé tlačidlo na ikone pri hodinách a „Zapísať“; ťuknutie na oznámenie; „Odložiť o hodinu“; „Ukončiť“. | Ponuka je v jazyku aplikácie a otvorí rýchly zápis; ťuknutie otvorí okno s tou pripomienkou; odložená sa odloží bez otvorenia okna; aplikácia sa ukončí. |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 
