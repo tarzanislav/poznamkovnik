@@ -62,6 +62,8 @@ export class Dok {
   plne = false
   /** Verzia, ktorú má dokument mať, keď uložené zmeny stoja na niečom, čo v zariadení chýba. */
   chyba: Verzia | undefined
+  /** V úložisku z dokumentu neostalo nič, hoci jeho riadok hovorí, že tu bol. */
+  strateny = false
   /** Koľko miestnych zmien čaká na zápis alebo sa práve zapisuje. */
   zapisujeSa = 0
   /** V pamäti je zmena, ktorá sa neuložila; pred ďalším použitím sa dokument načíta znova. */
@@ -85,11 +87,14 @@ export class Dok {
   }
   /**
    * Základ sa neuložil (plné úložisko pri príjme), zmena na ňom postavená áno. Obsah sa preto nedá zobraziť ani
-   * meniť, kým ho server nepošle znova; dokument by vyzeral prázdny.
+   * meniť, kým ho server nepošle znova; dokument by vyzeral prázdny. To isté platí, keď sa obsah z úložiska stratil.
    */
   get neuplny(): boolean {
-    if (this.chyba !== undefined && pokryva(this.verzia(), this.chyba)) this.chyba = undefined
-    return this.chyba !== undefined
+    if (this.chyba === undefined && !this.strateny) return false
+    const mam = this.verzia()
+    if (this.chyba !== undefined && pokryva(mam, this.chyba)) this.chyba = undefined
+    if (mam.size > 0) this.strateny = false
+    return this.chyba !== undefined || this.strateny
   }
   get lenNaCitanie(): boolean {
     const min = this.doc.getMap('meta').get('citatel_min')
@@ -109,6 +114,8 @@ export interface OdberatelZmien {
   spinavy(riadok: RiadokDokumentu, ucely: ReadonlySet<string>): void
   /** Rozpísaný text sa nepodarilo uložiť; ostáva v pamäti a skúsi sa znova. */
   neulozene(riadok: RiadokDokumentu): void
+  /** Obsah dokumentu, ktorý tu už bol, v úložisku nie je; server ho má poslať znova. */
+  chybaObsah(riadok: RiadokDokumentu): void
 }
 
 /** Účel zmeny, ktorú do dokumentu zapísal editor. */
@@ -213,8 +220,24 @@ export class SpravcaDokumentov {
     const d = new Dok({ ...kam, okruh: riadok.okruh, druh: riadok.druh || kam.druh }, riadok, doc)
     d.riadkov = riadkov
     d.chyba = chyba
+    this.#hladajStratu(d)
     this.#pripoj(d)
     return d
+  }
+
+  /** Riadok a obsah sa ukladajú spolu. Keď riadok niečo opisuje a obsah je prázdny, stratil sa; prázdny dokument by ho prekryl. */
+  #hladajStratu(d: Dok): void {
+    const { riadok: r } = d
+    if (r.zmazaneTrvalo || d.verzia().size > 0) return
+    const odoslane = zBajtov(r.odoslane)
+    const opisany = typeof (r.hlavicka as { vytvorene?: unknown } | undefined)?.vytvorene === 'number'
+    if (!opisany && odoslane.size === 0) return
+    // Ostatné dokumenty (pripomienky, zošity…) sú spoločné pre veľa vecí. Písať sa do nich dá ďalej, server zmeny spojí.
+    if (jeCelyDokument(d.druh)) {
+      d.strateny = true
+      if (odoslane.size > 0) d.chyba = odoslane
+    }
+    this.odberatel.chybaObsah(r)
   }
 
   #pripoj(d: Dok): void {
@@ -428,6 +451,8 @@ export class SpravcaDokumentov {
     const novy = riadok ?? { priestor: d.kam.priestor, dok: d.kam.dok, okruh: d.kam.okruh, druh: d.druh, spinavy: false }
     for (const k of Object.keys(d.riadok)) if (!(k in novy)) delete (d.riadok as unknown as Record<string, unknown>)[k]
     Object.assign(d.riadok, novy)
+    d.strateny = false
+    this.#hladajStratu(d)
     this.#pripoj(d)
     this.odberatel.zmena(d)
     this.odberatel.riadok(d.riadok)

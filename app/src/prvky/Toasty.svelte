@@ -4,7 +4,7 @@
   import { untrack } from 'svelte'
   import { cesta } from '../lib/cesta.svelte'
   import { vrchneOkno } from '../lib/okna.svelte'
-  import { oznamy, podrzToast, pustToast, type Toast, upracOznamy, zavriToast } from '../lib/toasty.svelte'
+  import { oznamy, podrzToast, pustToast, type Toast, upracOznamy, zavriPridane, zavriToast } from '../lib/toasty.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from './Ikona.svelte'
 
@@ -45,7 +45,7 @@
   })
 </script>
 
-<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} />
+<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} oninput={(e) => (e.target as Element).closest('.pole-pridat, .telo-poznamky') && zavriPridane()} />
 
 {#snippet toast(t: Toast)}
   <div class="toast" class:chyba={t.druh === 'chyba'} class:dve={t.dalsia !== undefined} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>

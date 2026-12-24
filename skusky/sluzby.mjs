@@ -84,7 +84,7 @@ function podaj(poziadavka, odpoved, subor, h) {
 // Upozornenia idú miestnej náhrade služby prehliadača, nikdy skutočnej.
 const sluzba = await spustiSkusobnuSluzbu()
 const odbery = []
-const spusti = (nastavenia = {}) => spustiSkusobnyServer({ nastavenia: { POVODY_NAVYSE: `http://localhost:${WEB}`, SKUSOBNA_SLUZBA: sluzba.url, ...nastavenia } })
+const spusti = (nastavenia = {}, moznosti = {}) => spustiSkusobnyServer({ ...moznosti, nastavenia: { POVODY_NAVYSE: `http://localhost:${WEB}`, SKUSOBNA_SLUZBA: sluzba.url, ...nastavenia } })
 let server = await spusti()
 
 /** Stav siete zariadenia: `ide`, `odpojena` (spojenie sa nenadviaže), `hlucha` (nadviaže sa, ale nič neprejde). */
@@ -139,11 +139,12 @@ const prikazy = {
     podrzane = pripona ? { pripona, ako } : undefined
     if (!podrzane) for (const f of cakajuce.splice(0)) f()
   },
-  novy: async ({ nastavenia }) => {
+  /** `vstup` a `kam`: server z iného vydania a priečinok, v ktorom jeho údaje prežijú výmenu (server/test/skusobny-typy.d.ts). */
+  novy: async ({ nastavenia, vstup, kam }) => {
     for (const s of [...spojenia]) s.zavri()
     siet.clear()
     await server.zastav()
-    server = await spusti(nastavenia)
+    server = await spusti(nastavenia, { vstup, kam })
   },
   server: ({ co, udaje }) => server[co](...udaje),
   odber: async () => {

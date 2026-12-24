@@ -29,6 +29,8 @@ Vitest; klient s `fake-indexeddb` a náhradou `navigator.locks`, server je skuto
 
 **S2** beží v troch režimoch: *pôvodné časovanie* (rýchlosť úložiska závisí od stroja), *riadené plánovanie* (celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa dá presne zopakovať; `test/pomocky/plan.ts`) a *zlyhávajúce úložisko* (to isté, ale 2 % zápisov zlyhá pri potvrdení). Bežné spustenie berie prvé dve semienka. Celok sa spúšťa po každej zmene synchronizácie alebo dokumentov a pred každým vydaním: `SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts` (jedno semienko: `SEMIENKO=17 SEMIENOK=1`, jeden režim: `PLAN=povodny`, `riadeny` alebo `zlyhania`).
 
+**Skutočný prechod** (časti j12 a j13 Skúšobne, `skusky/prechod.py`) dopĺňa vzorky z testu S7: aplikácia aj server sa zostavia z kódu vydania, ktoré majú ľudia (commit je v súbore napevno), cez obrazovku sa v nich vyrobí všetko, čo vedia, a na tej istej adrese sa nasadí tento kód. Porovnáva sa telo každej poznámky aj s úpravou textu, každá vec na každom zozname, zošity a kôš, tiež bez internetu. Časť j13 drží v rodine obe verzie naraz. To isté v obale pre Android skúša emulátor (`src-tauri/nastroje/skuska_emulator.mjs`, krok „skutočný prechod“).
+
 `stav(Z)` = kanonický JSON všetkých dokumentov zariadenia a jeho SHA-256.
 
 Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
@@ -128,6 +130,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U27 | **Hľadanie vidí len to, čo človek:** (a) dospelý znížený na dieťa a späť, s uloženými textami, aj po reštarte; (b) 150 poznámok po spojení účtov, originály ostali v zariadení, limit 200. | (a) Poznámka okruhu dospelých sa nenájde, po vrátení roly áno. (b) Nájde sa všetkých 150 kópií a žiadny originál. | kontrola 5, N3 | hotovy |
 | U28 | Človek vymaže zariadenie, kým beží príprava hľadania a jej texty čakajú na zápis. | Po vymazaní sa do zariadenia nezapíše nič. | kontrola 5, e) | hotovy |
 | U29 | Rýchle ťuknutia na „vyššie“ pri poradí lišty alebo panelov; zápis nastavenia, ktorý sa nepodarí. | Každé ťuknutie počíta z predošlého, žiadne sa nestratí. Po chybe je späť predošlá hodnota, novšiu zmenu neprepíše. | Skúšobňa x, z | hotovy |
+| U30 | **Obsah poznámky sa z úložiska stratil, jej riadok ostal:** (a) poznámka je na serveri; bez siete ju človek otvorí, premenuje, doplní, zmaže a skopíruje, zariadenie sa reštartuje, potom sa pripojí; (b) poznámka na server nikdy neodišla; (c) spoločná poznámka z času pred výmenou kľúča rodiny. V Skúšobni (časť f3) to isté cez obrazovku. | (a) Názov ostane v zozname, každý úkon skončí `offline`, prázdna poznámka ani kópia nevznikne; po pripojení zariadenie prečíta rad raz od začiatku a text je späť, aj v už otvorenej poznámke. (b) Aplikácia povie, že text nie je ani na serveri, nič prázdne neodošle a rad nečíta dookola. (c) Vráti sa tiež. | PRECHOD | hotovy |
 
 ## P – Párovanie a záchrana
 

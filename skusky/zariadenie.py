@@ -560,6 +560,73 @@ class Zariadenie:
         return {r["hodnota"]["druh"]: r["hodnota"]["priestor"] for r in self.databaza("priestory")}
 
 
+# ───────── Postupy viacerých zariadení ─────────
+
+
+def vymen_cisla(odovzdava: Zariadenie, prijima: Zariadenie) -> None:
+    """Človek opíše čísla z pripájaného zariadenia do druhého a potom naopak."""
+    odovzdava.opis_kod(prijima.kontrolny_kod())
+    prijima.opis_druhy_kod(odovzdava.druhy_kod())
+    odovzdava.pripojene()
+    prijima.pripojene()
+
+
+def pripoj_zariadenie(stare: Zariadenie, nove: Zariadenie, *, snima: str = "nove") -> None:
+    """Nové čisté zariadenie k môjmu účtu. `snima`: ktoré zariadenie drží fotoaparát."""
+    nove.tl("Už Poznámkovník používam").click()
+    nove.tl(re.compile("^Moje"), presne=False).click()
+    if snima == "nove":
+        stare.ukaz_kod("zariadenie")
+        nove.nastav_kameru(stare)
+        nove.tl("Nasnímať kód").click()
+    else:
+        nove.tl("Ukázať kód").click()
+        stare.nastav_kameru(nove)
+        stare.chod("rodina")
+        stare.tl("Pridať moje zariadenie").click()
+        stare.tl("Nasnímať kód").click()
+    vymen_cisla(stare, nove)
+
+
+def zaloz_rodinu(z: Zariadenie, meno: str, nazov: str) -> None:
+    z.chod("rodina")
+    z.tl("Založiť rodinu").click()
+    z.s.get_by_label("Ako ťa majú ostatní vidieť?").fill(meno)
+    z.s.get_by_label("Ako sa bude volať?").fill(nazov)
+    z.s.get_by_role("dialog").get_by_role("button", name="Založiť rodinu").click()
+    z.s.get_by_role("heading", name=nazov).wait_for()
+    z.tl("Pridať člena").wait_for()
+
+
+def pridaj_clena(hlavny: Zariadenie, novy: Zariadenie, meno: str, rola: str = "Dospelý") -> None:
+    """Čisté zariadenie nového človeka nasníma kód od toho, kto rodinu spravuje."""
+    novy.tl("Už Poznámkovník používam").click()
+    novy.tl(re.compile("^Pridávam sa k rodine"), presne=False).click()
+    novy.s.get_by_label("Ako ťa má rodina vidieť?").fill(meno)
+    novy.s.get_by_role("radio", name=rola, exact=True).click()
+    novy.tl("Pokračovať").click()
+    hlavny.ukaz_kod("clen")
+    novy.nastav_kameru(hlavny)
+    novy.tl("Nasnímať kód").click()
+    hlavny.s.get_by_role("heading", name=f"Pripája sa {meno}").wait_for()
+    vymen_cisla(hlavny, novy)
+
+
+def precitaj_kod(z: Zariadenie) -> str:
+    skupiny = z.s.locator("dialog .kod .cisla")
+    cakaj(lambda: skupiny.count() == 8, "záchranný kód")
+    return "-".join(skupiny.all_inner_texts())
+
+
+def obnov(z: Zariadenie, kod: str) -> None:
+    pole = z.s.get_by_label("Záchranný kód")
+    if pole.count() == 0:
+        z.tl("Už Poznámkovník používam").click()
+        z.tl(re.compile("^Mám záchranný kód"), presne=False).click()
+    pole.fill(kod)
+    z.tl("Obnoviť poznámky").click()
+
+
 def _listy(x, cesta=""):
     if isinstance(x, dict):
         for k, h in x.items():

@@ -27,7 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 import aktualizacia  # noqa: E402
-from zariadenie import KOREN, OPIS_PRVE, SYNC, WEB, Zariadenie, cakaj, ovladaj, server  # noqa: E402
+import prechod  # noqa: E402
+from zariadenie import (  # noqa: E402
+    KOREN, OPIS_PRVE, SYNC, WEB, Zariadenie, cakaj, obnov, ovladaj, precitaj_kod, pridaj_clena, pripoj_zariadenie, server, vymen_cisla, zaloz_rodinu,
+)
 
 MINUTA = 60_000
 DEN = 86_400_000
@@ -66,55 +69,6 @@ class Skuska:
 
 
 # ───────── Spoločné postupy ─────────
-
-
-def vymen_cisla(odovzdava: Zariadenie, prijima: Zariadenie) -> None:
-    """Človek opíše čísla z pripájaného zariadenia do druhého a potom naopak."""
-    odovzdava.opis_kod(prijima.kontrolny_kod())
-    prijima.opis_druhy_kod(odovzdava.druhy_kod())
-    odovzdava.pripojene()
-    prijima.pripojene()
-
-
-def pripoj_zariadenie(stare: Zariadenie, nove: Zariadenie, *, snima: str = "nove") -> None:
-    """Nové čisté zariadenie k môjmu účtu. `snima`: ktoré zariadenie drží fotoaparát."""
-    nove.tl("Už Poznámkovník používam").click()
-    nove.tl(re.compile("^Moje"), presne=False).click()
-    if snima == "nove":
-        stare.ukaz_kod("zariadenie")
-        nove.nastav_kameru(stare)
-        nove.tl("Nasnímať kód").click()
-    else:
-        nove.tl("Ukázať kód").click()
-        stare.nastav_kameru(nove)
-        stare.chod("rodina")
-        stare.tl("Pridať moje zariadenie").click()
-        stare.tl("Nasnímať kód").click()
-    vymen_cisla(stare, nove)
-
-
-def zaloz_rodinu(z: Zariadenie, meno: str, nazov: str) -> None:
-    z.chod("rodina")
-    z.tl("Založiť rodinu").click()
-    z.s.get_by_label("Ako ťa majú ostatní vidieť?").fill(meno)
-    z.s.get_by_label("Ako sa bude volať?").fill(nazov)
-    z.s.get_by_role("dialog").get_by_role("button", name="Založiť rodinu").click()
-    z.s.get_by_role("heading", name=nazov).wait_for()
-    z.tl("Pridať člena").wait_for()
-
-
-def pridaj_clena(hlavny: Zariadenie, novy: Zariadenie, meno: str, rola: str = "Dospelý") -> None:
-    """Čisté zariadenie nového človeka nasníma kód od toho, kto rodinu spravuje."""
-    novy.tl("Už Poznámkovník používam").click()
-    novy.tl(re.compile("^Pridávam sa k rodine"), presne=False).click()
-    novy.s.get_by_label("Ako ťa má rodina vidieť?").fill(meno)
-    novy.s.get_by_role("radio", name=rola, exact=True).click()
-    novy.tl("Pokračovať").click()
-    hlavny.ukaz_kod("clen")
-    novy.nastav_kameru(hlavny)
-    novy.tl("Nasnímať kód").click()
-    hlavny.s.get_by_role("heading", name=f"Pripája sa {meno}").wait_for()
-    vymen_cisla(hlavny, novy)
 
 
 def ucet(s: Skuska, meno: str, **volby) -> Zariadenie:
@@ -990,6 +944,62 @@ def skuska_f2(s: Skuska) -> None:
     s.bez_chyb()
 
 
+def skuska_f3(s: Skuska) -> None:
+    """Text poznámky sa v zariadení stratil a ostal len názov: povie to, prázdna sa neuloží a zo servera sa text vráti sám."""
+    a = ucet(s, "telefon")
+    a.rychly_zapis("Na serveri\nprvý riadok\ndruhý riadok")
+    a.vsetko_odoslane()
+    a.bez_siete()
+    a.rychly_zapis("Len tu\nnikdy neodoslaná")
+    a.s.wait_for_timeout(500)
+    # Riadky dokumentov ostanú, ich obsah zmizne.
+    a.s.evaluate("""async () => {
+      const db = await new Promise((s, z) => { const r = indexedDB.open('poznamkovnik'); r.onsuccess = () => s(r.result); r.onerror = () => z(r.error) })
+      const t = db.transaction(['dokumenty', 'snimky', 'zmeny'], 'readwrite')
+      const vsetky = (o) => new Promise((s) => { const r = t.objectStore(o).getAll(); r.onsuccess = () => s(r.result) })
+      const kluce = (o) => new Promise((s) => { const r = t.objectStore(o).getAllKeys(); r.onsuccess = () => s(r.result) })
+      const poznamky = new Set((await vsetky('dokumenty')).filter((d) => d.druh === 'poznamka').map((d) => d.dok))
+      for (const o of ['snimky', 'zmeny']) {
+        const [k, h] = [await kluce(o), await vsetky(o)]
+        h.forEach((x, i) => poznamky.has(x.dok) && t.objectStore(o).delete(k[i]))
+      }
+      await new Promise((s) => (t.oncomplete = s))
+      db.close()
+    }""")
+    a.zatvor()
+    a.otvor()
+    a.bez_siete()
+    a.ma_poznamku("Len tu")
+    s.over(sorted(a.poznamky()) == ["Len tu", "Na serveri"], "názvy sú v zozname ďalej")
+    otvor = lambda nazov: a.s.locator(".poznamky section.zoznam .harok li .nazov").filter(has_text=nazov).first.click()  # noqa: E731
+    otvor("Na serveri")
+    a.s.get_by_text("Text tejto poznámky sa v zariadení nenašiel. Keď bude internet, stiahne sa znova sám.").wait_for()
+    a.fot(str(s.priecinok / "f3-chyba.png"))
+    s.over(a.editor().count() == 0 and a.s.get_by_label("Názov", exact=True).get_attribute("readonly") is not None, "namiesto prázdneho okna je veta, čo sa stalo, a písať sa doň nedá")
+    a.zavri_poznamku()
+    otvor("Na serveri")
+    a.so_sietou()
+    a.editor().wait_for(timeout=60_000)
+    cakaj(lambda: a.telo() == "prvý riadok\ndruhý riadok", "text zo servera", 20)
+    s.ok("po pripojení sa text vrátil sám, rovno do otvorenej poznámky")
+    a.editor().click()
+    a.s.keyboard.press("Control+End")
+    a.s.keyboard.type(" a tretí")
+    a.zavri_poznamku()
+    otvor("Len tu")
+    a.s.get_by_text("Text tejto poznámky sa nenašiel v zariadení ani na serveri.").wait_for(timeout=60_000)
+    a.fot(str(s.priecinok / "f3-nikde.png"))
+    s.ok("čo na serveri nikdy nebolo, o tom to povie")
+    a.s.get_by_role("button", name="Späť").first.click()
+    b = s.nove("pocitac", telefon=False).otvor()
+    pripoj_zariadenie(a, b)
+    b.ma_poznamku("Na serveri")
+    b.otvor_poznamku("Na serveri")
+    cakaj(lambda: b.telo() == "prvý riadok\ndruhý riadok a tretí", "celý text na druhom zariadení", 60)
+    s.over(b.poznamky() == ["Na serveri"], "na druhom zariadení je celá poznámka a žiadna prázdna")
+    s.bez_chyb()
+
+
 # ───────── g) Záchranný kód a stratené zariadenie ─────────
 
 
@@ -1054,21 +1064,6 @@ def skuska_g(s: Skuska) -> None:
     nove.ma_poznamku("Po odpojení")
     s.ok("ostatné zariadenia pokračujú")
     s.bez_chyb()
-
-
-def precitaj_kod(z: Zariadenie) -> str:
-    skupiny = z.s.locator("dialog .kod .cisla")
-    cakaj(lambda: skupiny.count() == 8, "záchranný kód")
-    return "-".join(skupiny.all_inner_texts())
-
-
-def obnov(z: Zariadenie, kod: str) -> None:
-    pole = z.s.get_by_label("Záchranný kód")
-    if pole.count() == 0:
-        z.tl("Už Poznámkovník používam").click()
-        z.tl(re.compile("^Mám záchranný kód"), presne=False).click()
-    pole.fill(kod)
-    z.tl("Obnoviť poznámky").click()
 
 
 def skuska_g2(s: Skuska) -> None:
@@ -2322,6 +2317,8 @@ def skuska_t(s: Skuska) -> None:
     s.over(len(mama.poznamky()) == 4, "prázdne okno poznámku nezaloží")
     mama.s.locator(".zapisat").tap()
     mama.s.keyboard.type("Dvakrát ťuknuté")
+    # Kým sa načítajú ciele zápisu, je v okne náhradné tlačidlo; skript by ťukol na to, ktoré sa práve vymieňa.
+    mama.s.get_by_role("dialog").get_by_role("radio").first.wait_for()
     mama.s.locator("dialog .hlavne").evaluate("(t) => { t.click(); t.click() }")
     mama.ma_poznamku("Dvakrát ťuknuté")
     time.sleep(0.5)
@@ -2599,8 +2596,16 @@ def skuska_x(s: Skuska) -> None:
     z.pripomen("zubár zajtra o piatej")
     cakaj(lambda: "17:00" in z.uloha("Zubár").inner_text(), "zubár o 17:00", 5)
     s.ok("„o piatej“ je bez otázky poobede")
+    oznam = z.s.locator(".toast").filter(has_text="Pripomenie sa")
+    oznam.wait_for()
     z.s.get_by_label("Nová pripomienka").locator("visible=true").fill("zajtra 7:00 zobrať kostým")
+    z.s.locator(".stitky").locator("visible=true").wait_for()
+    z.ctx.clock.run_for(400)
     z.fot(str(s.priecinok / "x-zapis.png"))
+    s.over(oznam.count() == 0 and not z.s.evaluate("""() => {
+      const t = document.querySelector('.toast')?.getBoundingClientRect()
+      return t && [...document.querySelectorAll('.stitky, .pole-pridat')].filter((e) => e.checkVisibility()).some((e) => { const r = e.getBoundingClientRect(); return r.top < t.bottom && r.bottom > t.top })
+    }"""), "len čo človek píše ďalšiu, oznam o uloženej pripomienke uvoľní miesto štítkom")
     z.s.get_by_label("Nová pripomienka").locator("visible=true").fill("")
     z.chod("nastavenia")
     z.s.get_by_role("radio", name="5:00 PM").check(force=True)
@@ -4337,7 +4342,7 @@ def skuska_n3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_v, skuska_v2, skuska_v3, skuska_w, skuska_x, skuska_y, skuska_z,
 )}
 ZOSTAVA = Path()
 

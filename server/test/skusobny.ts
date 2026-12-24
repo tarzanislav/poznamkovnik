@@ -23,11 +23,14 @@ const skutocnyCas = Date.now
 const posunBehu = DEN - (skutocnyCas() % DEN) < PRED_POLNOCOU ? PRED_POLNOCOU : 0
 if (posunBehu > 0) Date.now = () => skutocnyCas() + posunBehu
 
-let zostava: Promise<string> | undefined
+const VSTUP = fileURLToPath(new URL('./worker-skusobny.ts', import.meta.url))
+const zostavy = new Map<string, Promise<string>>()
 
 export async function spustiSkusobnyServer(moznosti: MoznostiServera = {}): Promise<SkusobnyServer> {
-  zostava ??= zostavWorker({ entryPoints: [fileURLToPath(new URL('./worker-skusobny.ts', import.meta.url))] })
-  const mf = novyMiniflare(await zostava, { PRIESTOR: 'Priestor', SCHRANKA: 'Schranka' }, { ...NASTAVENIA, ...moznosti.nastavenia })
+  const { vstup = VSTUP } = moznosti
+  const zostava = zostavy.get(vstup) ?? zostavWorker({ entryPoints: [vstup] })
+  zostavy.set(vstup, zostava)
+  const mf = novyMiniflare(await zostava, { PRIESTOR: 'Priestor', SCHRANKA: 'Schranka' }, { ...NASTAVENIA, ...moznosti.nastavenia }, moznosti.kam)
   const url = (await mf.ready).origin
   const ovladaj = async <T>(co: string, udaje: object = {}): Promise<T> => {
     const o = await fetch(`${url}/skuska`, { method: 'POST', body: JSON.stringify({ co, ...udaje }) })
