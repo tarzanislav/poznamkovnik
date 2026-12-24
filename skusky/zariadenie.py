@@ -225,6 +225,8 @@ class Zariadenie:
             viac.click()
             self.s.get_by_role("dialog").get_by_role("link", name=re.compile(f"^{nazov}")).click()
         cakaj(lambda: f"#/{modul}" in self.s.url, f"obrazovka {modul}")
+        # Prst na telefóne po ťuknutí neostane; myš by ostala nad oznamom a ten by nezmizol.
+        self.s.mouse.move(1, 1)
 
     def spat(self) -> None:
         self.tl("Späť").first.click()
