@@ -262,7 +262,7 @@ export const sk = {
     otvaraSa: 'Otvára sa…',
     neotvorilaSa: 'Poznámka sa neotvorila. Skús to znova.',
     textChyba: 'Text tejto poznámky sa v zariadení nenašiel. Keď bude internet, stiahne sa znova sám.',
-    textNikde: 'Text tejto poznámky sa nenašiel v zariadení ani na serveri. Pozri sa, či ho nemáš na inom svojom zariadení alebo v stiahnutom súbore so zálohou.',
+    textNikde: 'Text tejto poznámky sa nenašiel v zariadení ani na serveri. Pozri sa, či ho nemáš na inom svojom zariadení alebo v stiahnutom súbore so zálohou. Keď ho už nikde nemáš, môžeš poznámku zmazať.',
     niet: 'Táto poznámka tu už nie je. Možno je v koši.',
     fotka: 'Pridať fotku',
     fotkaNadpis: 'Fotka',

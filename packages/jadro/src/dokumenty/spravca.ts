@@ -96,6 +96,16 @@ export class Dok {
     if (mam.size > 0) this.strateny = false
     return this.chyba !== undefined || this.strateny
   }
+  /** Z obsahu v zariadení neostalo vôbec nič, ani zmena, ktorá by čakala na chýbajúci základ. */
+  get bezObsahu(): boolean {
+    return this.neuplny && this.strateny && this.riadkov === 0
+  }
+  /** Obsah už nikde nie je; píše sa do prázdneho. Čo by z pôvodného ešte niekto poslal, sa s novým spojí. */
+  zacniZnova(): void {
+    this.strateny = false
+    this.chyba = undefined
+    delete this.riadok.odoslane
+  }
   get lenNaCitanie(): boolean {
     const min = this.doc.getMap('meta').get('citatel_min')
     return typeof min === 'number' && min > CITATEL
@@ -116,6 +126,8 @@ export interface OdberatelZmien {
   neulozene(riadok: RiadokDokumentu): void
   /** Obsah dokumentu, ktorý tu už bol, v úložisku nie je; server ho má poslať znova. */
   chybaObsah(riadok: RiadokDokumentu): void
+  /** Obsah nemá ani server a dokument sa nedá zmazať, lebo musí byť vždy (predvolený zoznam); smie sa začať prázdny. */
+  smieZacatZnova(riadok: RiadokDokumentu): boolean
 }
 
 /** Účel zmeny, ktorú do dokumentu zapísal editor. */
@@ -237,7 +249,8 @@ export class SpravcaDokumentov {
       d.strateny = true
       if (odoslane.size > 0) d.chyba = odoslane
     }
-    this.odberatel.chybaObsah(r)
+    // Čo je v miestnom koši, to už server celé poslal a text medzi tým nebol.
+    if (r.vKosiOd === undefined) this.odberatel.chybaObsah(r)
   }
 
   #pripoj(d: Dok): void {
@@ -295,7 +308,10 @@ export class SpravcaDokumentov {
       if (d.pokazeny) await this.#nacitajZnova(d)
       if (d.riadok.zmazaneTrvalo) throw new Chyba('nenajdene')
       if (d.lenNaCitanie) throw new Chyba('len_na_citanie')
-      if (d.neuplny) throw new Chyba('offline', 'časť dokumentu v zariadení chýba, treba ju stiahnuť znova')
+      if (d.neuplny) {
+        if (!d.bezObsahu || !this.odberatel.smieZacatZnova(d.riadok)) throw new Chyba('offline', 'časť dokumentu v zariadení chýba, treba ju stiahnuť znova')
+        d.zacniZnova()
+      }
       // Rozpracovaná transakcia editora patrí jemu, nie tomuto zápisu.
       d.doc.commit()
       const zachytene: Uint8Array[] = (d.zachytene = [])
@@ -598,6 +614,17 @@ export class SpravcaDokumentov {
     })
     d.zrusOdber()
     d.zrusOdber = () => {}
+  }
+
+  /** Zahodí dokument aj s riadkom, akoby tu nikdy nebol: čo z neho ešte niekto pošle, založí ho znova. */
+  async zabudniUplne(r: RiadokDokumentu): Promise<void> {
+    this.zabudni(r.priestor, r.dok)
+    await this.db.zapis(['snimky', 'zmeny', 'odlozene', 'prilohy', 'dokumenty', 'miestne'], async (t) => {
+      await t.zmazObsah(r.priestor, r.dok)
+      t.zmaz('dokumenty', [r.priestor, r.dok])
+    })
+    this.riadky.get(r.priestor)?.delete(r.dok)
+    this.odberatel.riadok(r)
   }
 
   uloz(t: Transakcia, r: RiadokDokumentu): void {
