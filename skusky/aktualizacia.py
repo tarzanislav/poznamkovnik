@@ -711,7 +711,7 @@ def otvor_nanovo(z: Zariadenie, cesta: str = "/") -> None:
     import os
     rezim = os.environ["REZIM"].strip()
     try:
-        if rezim == "najprv":
+        if rezim in ("najprv", "bezopravy"):
             z.s.goto(WEB + cesta, timeout=60_000, wait_until="commit")
             zap("zatvaram stare")
             okno.close()
@@ -727,7 +727,7 @@ def otvor_nanovo(z: Zariadenie, cesta: str = "/") -> None:
         zap(f"GOTO ZLYHAL {str(e)[:80]}")
     trvalo = time.monotonic() - t0
     print(f"    goto {rezim} {trvalo:.2f} s")
-    if trvalo > 6 + (0 if rezim == "najprv" else int(rezim) / 1000):
+    if trvalo > 6 + (0 if rezim in ("najprv", "bezopravy") else int(rezim) / 1000):
         print("ZASEKNUTE\n" + "\n".join(d for d in dej if "ikona.svg?" not in d or d.endswith("svg?0") or d.endswith("svg?59")))
         raise AssertionError("ZASEKNUTE")
 
@@ -738,7 +738,16 @@ def skuska_j11(s) -> None:
     z.rychly_zapis("Pred aktualizáciou")
     z.ctx.add_init_script(f"({VYRUSUJ})()")
     for verzia in [f"0.1.{n}" for n in range(11, 23)]:
-        nasad(zostava(s, verzia))
+        kam = zostava(s, verzia)
+        import os
+        if os.environ["REZIM"].strip() == "bezopravy":
+            sw = kam / "sw.js"
+            text = sw.read_text()
+            novy = re.sub(r"setTimeout\((\w+), ?(UTICHNUTIE|500|5e2)\)", r"setTimeout(\1,0)", text)
+            if novy == text and "setTimeout(h,0)" not in text.replace(" ", ""):
+                raise AssertionError("oprava sa nenašla")
+            sw.write_text(novy)
+        nasad(kam)
         stiahni_novu(z)
         otvor_nanovo(z, "/#/nastavenia")
         cakaj(lambda: f"Verzia {verzia}" in z.text(), f"pri otvorení sa prevezme {verzia}", 15)

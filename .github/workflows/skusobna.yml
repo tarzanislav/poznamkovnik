@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        casti: ['j11 j11 j11 #0 0', 'j11 j11 j11 #1 0', 'j11 j11 j11 #2 30', 'j11 j11 j11 #3 30', 'j11 j11 j11 #4 100', 'j11 j11 j11 #5 100', 'j11 j11 j11 #6 100', 'j11 j11 j11 #7 300', 'j11 j11 j11 #8 300', 'j11 j11 j11 #9 1000', 'j11 j11 j11 #10 1000', 'j11 j11 j11 #11 najprv', 'j11 j11 j11 #12 najprv', 'j11 j11 j11 #13 najprv', 'j11 j11 j11 #14 najprv', 'j11 j11 j11 #15 najprv']
+        casti: ['j11 j11 j11 j11 j11 j11 #0 0', 'j11 j11 j11 j11 j11 j11 #1 0', 'j11 j11 j11 j11 j11 j11 #2 0', 'j11 j11 j11 j11 j11 j11 #3 0', 'j11 j11 j11 j11 j11 j11 #4 100', 'j11 j11 j11 j11 j11 j11 #5 100', 'j11 j11 j11 j11 j11 j11 #6 100', 'j11 j11 j11 j11 j11 j11 #7 1000', 'j11 j11 j11 j11 j11 j11 #8 1000', 'j11 j11 j11 j11 j11 j11 #9 najprv', 'j11 j11 j11 j11 j11 j11 #10 najprv', 'j11 j11 j11 j11 j11 j11 #11 najprv', 'j11 j11 j11 j11 j11 j11 #12 najprv', 'j11 j11 j11 j11 j11 j11 #13 najprv', 'j11 j11 j11 j11 j11 j11 #14 bezopravy', 'j11 j11 j11 j11 j11 j11 #15 bezopravy']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
