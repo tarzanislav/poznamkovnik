@@ -66,6 +66,10 @@ export class Dok {
   strateny = false
   /** Koľko miestnych zmien čaká na zápis alebo sa práve zapisuje. */
   zapisujeSa = 0
+  /** Posledná miestna zmena, ktorá sa ešte ukladá. */
+  poslednyZapis: Promise<void> | undefined
+  /** Práve bežiace zhustenie; druhé popri ňom by len čakalo na to isté. */
+  zhustuje: Promise<void> | undefined
   /** V pamäti je zmena, ktorá sa neuložila; pred ďalším použitím sa dokument načíta znova. */
   pokazeny = false
   zrusOdber: () => void = () => {}
@@ -263,7 +267,19 @@ export class SpravcaDokumentov {
     })
   }
 
+  #upratuje = false
+  /** Pýta si ho každé uvoľnenie dokumentu, beží však vždy len jedno: inak by pomalé úložisko zahltili stovky rovnakých zápisov. */
   async #upratVolne(): Promise<void> {
+    if (this.#upratuje) return
+    this.#upratuje = true
+    try {
+      await this.#zatvorVolne()
+    } finally {
+      this.#upratuje = false
+    }
+  }
+
+  async #zatvorVolne(): Promise<void> {
     const volne = [...this.#hotove.values()].filter((d) => d.drzane === 0 && d.neulozene.length === 0).sort((a, b) => a.poslednePouzitie - b.poslednePouzitie)
     for (const d of volne.slice(0, Math.max(0, volne.length - NAJVIAC_VOLNYCH / 2))) await this.#zatvorDok(d)
   }
@@ -336,7 +352,8 @@ export class SpravcaDokumentov {
         }
         throw chyba.e
       }
-      ulozene = Promise.all(zachytene.map((b) => this.#zarad(d, b, ucel)))
+      // Keď netreba nič zmeniť, lebo to isté práve ukladá zápis pred týmto, platí to až s ním; keď zlyhá, nie je uložené ani toto.
+      ulozene = zachytene.length === 0 ? (d.poslednyZapis ?? Promise.resolve()) : Promise.all(zachytene.map((b) => this.#zarad(d, b, ucel)))
       // Chybu uloženia oznamuje `await` nižšie; tu len nesmie ostať neodchytená.
       ulozene.catch(() => {})
       if (chyba !== undefined) throw chyba.e
@@ -356,6 +373,12 @@ export class SpravcaDokumentov {
       })
     for (const b of d.neulozene.splice(0)) vloz(b, EDITOR).catch(() => {})
     const v = vloz(bajty, ucelZmeny)
+    // Rozpísaný text sa po zlyhaní nezahodí a skúša sa znova, preto naň nikto iný nečaká.
+    if (ucelZmeny !== EDITOR) {
+      d.poslednyZapis = v
+      const hotovo = (): void => void (d.poslednyZapis === v && (d.poslednyZapis = undefined))
+      v.then(hotovo, hotovo)
+    }
     d.riadok.spinavy = true
     this.odberatel.zmena(d)
     this.#zapisuje ??= Promise.resolve().then(() => this.#zapisujDavky())
@@ -582,7 +605,11 @@ export class SpravcaDokumentov {
    * Miestny snapshot. V jednej transakcii sa zmažú len riadky, ktoré exportovaný dokument naozaj
    * obsahuje; zmena, ktorá pribudla medzitým alebo čaká na inú, ostáva.
    */
-  async zhusti(d: Dok): Promise<void> {
+  zhusti(d: Dok): Promise<void> {
+    return (d.zhustuje ??= this.#zhusti(d).finally(() => (d.zhustuje = undefined)))
+  }
+
+  async #zhusti(d: Dok): Promise<void> {
     if (d.pokazeny || d.riadok.zmazaneTrvalo) return
     await this.vyprazdni()
     if (d.pokazeny || d.riadok.zmazaneTrvalo) return

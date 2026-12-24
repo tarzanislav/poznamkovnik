@@ -13,6 +13,7 @@ import { uschovaWeb } from '../src/ulozisko/uschova'
 import { crc32, rozbalZip } from '../src/zip'
 import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
+import { RYCHLOSTI } from './pomocky/plan'
 import { dveZariadenia, nazvy, pis, rodina, rodinny } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
 import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
@@ -301,6 +302,58 @@ describe('miestne úložisko', () => {
     }
     expect(stratene).toEqual([])
     expect(otvorene).toBe(25)
+  })
+
+  test('U32 dve rovnaké zmeny naraz a zápis zlyhá: potvrdená nie je ani tá, ktorá už nemala čo zmeniť', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    const { poznamky } = (await a.novyUcet()).sukromny!
+    const p = await pockaj(poznamky.vytvor({ nazov: 'nákup' }))
+    await dobehni(50)
+    pokazZapisy(a, 0, 1)
+    const obe = await pockaj(Promise.allSettled([poznamky.uprav(p.id, { farba: 3 }), poznamky.uprav(p.id, { farba: 3 })]))
+    expect(obe.map((x) => x.status)).toEqual(['rejected', 'rejected'])
+    expect((await pockaj(poznamky.jedna(p.id).pripravene()))!.farba).toBeUndefined()
+    // Keď je miesto, platí oboje a druhá zmena nič nezapisuje.
+    expect((await pockaj(Promise.allSettled([poznamky.uprav(p.id, { farba: 3 }), poznamky.uprav(p.id, { farba: 3 })]))).map((x) => x.status)).toEqual(['fulfilled', 'fulfilled'])
+    a.zabi()
+    await a.znova()
+    expect((await pockaj(a.jadro.sukromny!.poznamky.jedna(p.id).pripravene()))!.farba).toBe(3)
+  })
+
+  test('U33 veľa otvorených dokumentov a pomalé úložisko: každý sa pri upratovaní pamäte zhustí raz, nie stokrát', async () => {
+    await riadene(33, async (plan) => {
+      const s = new ServerVPamati()
+      s.offline.add('A')
+      const a = new Zariadenie('A', s)
+      const { poznamky } = (await a.novyUcet()).sukromny!
+      const id: string[] = []
+      for (let i = 0; i < 60; i++) {
+        const p = await pockaj(poznamky.vytvor({ nazov: `p${i}` }))
+        id.push(p.id)
+        for (let j = 0; j < 12; j++) await pockaj(poznamky.uprav(p.id, { farba: j % 8 }))
+      }
+      // Po páde ostanú riadky nezhustené; poslušné zatvorenie by ich upratalo.
+      a.zabi()
+      await a.znova()
+      let zhusteni = 0
+      const { db } = a.jadro.spravca
+      const povodny = db.zapis.bind(db)
+      db.zapis = ((obchody: readonly Obchod[], f: never) => {
+        if (obchody[0] === 'snimky') zhusteni++
+        return povodny(obchody, f)
+      }) as typeof db.zapis
+      plan.ulozisko = RYCHLOSTI.pomale
+      const { poznamky: znova } = a.jadro.sukromny!
+      const citania = Array.from({ length: 600 }, async (_, i) => {
+        await new Promise((h) => setTimeout(h, i * 5))
+        return znova.text(id[i % id.length]!)
+      })
+      await pockaj(Promise.all(citania))
+      expect(zhusteni).toBeGreaterThan(5)
+      expect(zhusteni).toBeLessThanOrEqual(id.length)
+    })
   })
 
   test('U14 zmena odišla na server, ale jej miestny zápis zlyhal: zariadenie si ju prečíta späť', async () => {

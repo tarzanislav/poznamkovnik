@@ -13,6 +13,7 @@
 import { CASY, ChybaProtokolu, dekodujObalku, type IdHex, naHex, type Obalka, type PlnaObalka, textNaBajty } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Dok, SpravcaDokumentov, StavImportu } from '../dokumenty/spravca'
+import { jeFotka } from '../dokumenty/fotky'
 import { casyZmazani, jeCelyDokument, platneZmazania, zmazaneOd } from '../dokumenty/projekcie'
 import { nahrobokNesedi } from '../dokumenty/spravca'
 import { pokryva, rozsahZmeny, vPotvrdenejVerzii } from '../dokumenty/verzie'
@@ -562,6 +563,20 @@ export class Prijimac {
       // Kde nie je nič, nie je ani čo poslať; zmena, ktorá čaká na chýbajúci základ, sa ráta ďalej.
       await this.#doMiestnehoKosa(r, ostalo === 'nic' ? { spinavy: false } : {})
       return true
+    })
+  }
+
+  /**
+   * Zahodí odstránenú fotku, ktorá zo zariadenia nikdy neodišla. Tú istú mohlo medzitým doplniť iné zariadenie, preto po nej
+   * neostane ani riadok, ktorý by ju odmietol, a preto sa rozhoduje v rade: popri príjme by sa zahodilo aj to, čo práve prišlo.
+   */
+  async zahodNeposlanuFotku(r: RiadokDokumentu): Promise<void> {
+    const neodisla = (): boolean =>
+      jeFotka(r) && r.spinavy && r.odoslane === undefined && r.vyslane !== true && r.nahrobok === undefined && zmazaneOd(r.hlavicka) !== undefined &&
+      this.o.spravca.riadok(r.priestor, r.dok) === r
+    if (!neodisla()) return
+    await this.rad.spusti(async () => {
+      if (neodisla() && ![...this.#odlozene.values()].some((x) => x.dok === r.dok)) await this.o.spravca.zabudniUplne(r)
     })
   }
 

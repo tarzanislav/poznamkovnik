@@ -1542,10 +1542,7 @@ export class SynchronizaciaPriestoru {
 
     await this.o.spravca.vyprazdni()
     // Fotka, ktorú človek odstránil skôr, než odišla: server ani ostatní o nej nevedia, nemá prečo zaberať miesto.
-    // Tú istú fotku mohlo medzitým doplniť iné zariadenie, preto po nej neostane ani riadok, ktorý by ju odmietol.
-    for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) {
-      if (r.okruh === okruh && jeFotka(r) && r.spinavy && r.odoslane === undefined && r.nahrobok === undefined && zmazaneOd(r.hlavicka) !== undefined) await this.o.spravca.zabudniUplne(r)
-    }
+    for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) if (r.okruh === okruh && r.spinavy && jeFotka(r)) await this.prijimac.zahodNeposlanuFotku(r)
     for (const r of this.#naOdoslanie(okruh)) {
       if (polozky.length >= LIMITY.obalokVSprave) break
       // Fotka ide sama: kým odchádza, nákup by na ňu inak čakal.
@@ -1568,6 +1565,10 @@ export class SynchronizaciaPriestoru {
           })
         : []
       if (cast === undefined) continue
+      if (cast.length > 0 && jeFotka(r) && r.vyslane !== true) {
+        await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', { ...r, vyslane: true }))
+        r.vyslane = true
+      }
       let vsetko = true
       for (const text of cast) {
         if (!pridaj({ dok: r.dok, rozsah: rozsahZmeny(text), bajty: zabalDo(r.dok, 1, text) })) {

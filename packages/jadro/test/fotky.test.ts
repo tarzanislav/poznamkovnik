@@ -105,6 +105,29 @@ test('R81 odstránená fotka zmizne všade a po 30 dňoch uvoľní miesto na ser
   }
 })
 
+test('R94 fotka odišla, ale potvrdenie sa v zariadení neuložilo; odstránenie sa aj tak dozvedia všetci', async () => {
+  const { a, b, r } = await rodina({ b: 'dospely' })
+  const f = await sFotkou(a, rodinny(a), obrazok(6000))
+  await zosynchronizovane(a, b)
+  expect(zive(b, r)).toHaveLength(1)
+  // Zápis potvrdenia zlyhal a dokument sa potom načítal znova: riadok hovorí, že fotka ešte neodišla, kurzor je už za ňou.
+  const [riadok] = riadkyFotiek(a, r)
+  delete riadok!.odoslane
+  riadok!.spinavy = true
+  await pockaj(a.jadro.prilohy.zmaz(f.id, f.n.id))
+  await zosynchronizovane(a, b)
+  expect(zive(b, r)).toEqual([])
+  expect((await stav(a, { priestor: r })).odtlacok).toBe((await stav(b, { priestor: r })).odtlacok)
+  // Fotka, ktorá naozaj neodišla, po sebe nenechá nič.
+  a.vypniSiet()
+  const g = await sFotkou(a, rodinny(a), obrazok(6000), 'druhý')
+  await pockaj(a.jadro.prilohy.zmaz(g.id, g.n.id))
+  a.zapniSiet()
+  await zosynchronizovane(a, b)
+  expect(riadkyFotiek(a, r)).toHaveLength(1)
+  expect(riadkyFotiek(b, r)).toHaveLength(1)
+})
+
 test('R82 presun poznámky s fotkami do rodiny a späť: fotky idú s ňou, z pôvodného miesta zmiznú až s poznámkou', async () => {
   const { s, a, b, r } = await rodina({ b: 'dospely' })
   const f = await sFotkou(a, sukromny(a), obrazok(5000))
