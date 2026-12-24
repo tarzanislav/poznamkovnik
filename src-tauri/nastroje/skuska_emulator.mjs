@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Skúška ladiacej APK v emulátore: cez ladiace rozhranie WebView volá priamo doplnok „obal“.
-//   node skuska_emulator.mjs <stará.apk> <priečinok na snímky> <nová.apk> <nová s cudzím podpisom.apk>
+//   node skuska_emulator.mjs <táto verzia.apk> <priečinok na snímky> <nová.apk> <nová s cudzím podpisom.apk> [vydaná.apk]
+// Nová je tá istá aplikácia s vyšším číslom. Vydaná je zostavená z kódu vydania, ktoré majú ľudia; na nej sa skúša skutočný prechod.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -9,7 +10,7 @@ import { join } from 'node:path'
 import { skuskaPripomienok, TAJNE_NAZVY } from './skuska_pripomienok.mjs'
 import { cisloVerzie as cisloZVerzie } from '../../scripts/vydanie-android.mjs'
 
-const [apk, snimky, novaApk, cudziaApk] = process.argv.slice(2)
+const [apk, snimky, novaApk, cudziaApk, vydanaApk] = process.argv.slice(2)
 const ID = 'app.poznamkovnik.skuska'
 const OKNO = `${ID}/app.poznamkovnik.MainActivity`
 const STARA = String(cisloZVerzie(JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version))
@@ -389,20 +390,37 @@ shell('svc wifi enable')
 // Poznámka zapísaná tak, ako ju píše človek: tlačidlo Zapísať, text, do poznámok.
 const POZNAMKA = 'Poznámka zo staršej verzie'
 const TELO = 'telo poznámky musí po aktualizácii ostať celé'
-over(await maUcet(), 'účet je pred aktualizáciou otvorený')
-await s.vyhodnot(`(async () => {
-  const pockaj = async (co) => { for (let i = 0; i < 50; i++) { const v = co(); if (v) return v; await new Promise((h) => setTimeout(h, 200)) } throw new Error(String(co)) }
+/** Kód pre stránku: počká na prvok. */
+const POCKAJ = `const pockaj = async (co) => { for (let i = 0; i < 50; i++) { const v = co(); if (v) return v; await new Promise((h) => setTimeout(h, 200)) } throw new Error(String(co)) }`
+const napis = (pole, text) => `Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(${pole}, ${JSON.stringify(text)}); ${pole}.dispatchEvent(new Event('input', { bubbles: true }))`
+const zapisPoznamku = (nazov, telo) => s.vyhodnot(`(async () => {
+  ${POCKAJ}
   document.querySelectorAll('dialog[open]').forEach((d) => d.dispatchEvent(new Event('cancel', { cancelable: true })))
   location.hash = '#/poznamky'
   ;(await pockaj(() => document.querySelector('button.zapisat'))).click()
   const pole = await pockaj(() => document.querySelector('dialog[open] textarea'))
   await new Promise((h) => setTimeout(h, 500))
-  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, ${JSON.stringify(`${POZNAMKA}\n${TELO}`)})
-  pole.dispatchEvent(new Event('input', { bubbles: true }))
+  ${napis('pole', `${nazov}\n${telo}`)}
   ;(await pockaj(() => document.querySelector('dialog[open] .hlavne:not(:disabled)'))).click()
-  await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(POZNAMKA)}))
+  await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(nazov)}))
   return true
-})()`).then(() => over(true, 'poznámka je zapísaná'), (e) => over(false, `poznámka sa nezapísala ${e.message}`))
+})()`).then(() => over(true, `poznámka „${nazov}“ je zapísaná`), (e) => over(false, `poznámka „${nazov}“ sa nezapísala ${e.message}`))
+/**
+ * Otvorí poznámku a vráti jej telo, riadok po riadku. Zoznam sa kreslí z odpisu v riadku dokumentu, takže názov by v ňom svietil,
+ * aj keby sa obsah stratil.
+ */
+const teloPoznamky = (nazov) => s.vyhodnot(`(async () => {
+  ${POCKAJ}
+  location.hash = '#/poznamky'
+  await pockaj(() => !document.querySelector('.telo-poznamky'))
+  ;(await pockaj(() => [...document.querySelectorAll('.zoznam .harok li .nazov')].find((n) => n.innerText.includes(${JSON.stringify(nazov)})))).click()
+  const telo = await pockaj(() => document.querySelector('.telo-poznamky'))
+  await new Promise((h) => setTimeout(h, 1000))
+  return [...telo.children].map((r) => r.textContent).join('\\n')
+})()`).catch((e) => `telo poznámky nevidno: ${e.message}`)
+
+over(await maUcet(), 'účet je pred aktualizáciou otvorený')
+await zapisPoznamku(POZNAMKA, TELO)
 
 over('ok' in (await s.volaj('plugin:obal|aktualizacia_nainstaluj')), 'systém ukázal okno')
 const vysledok = s.volaj('plugin:obal|aktualizacia_vysledok')
@@ -431,16 +449,7 @@ await pripomienky.jedenBudik(pripomienky.zaHodinu, 'po aktualizácii bez otvoren
 spusti()
 s = await pripoj()
 over(await maUcet(), 'účet sa po aktualizácii otvoril')
-// Aplikácia sa od 0.2.0 otvára Prehľadom, poznámky sú o obrazovku ďalej. Zoznam sa kreslí z odpisu v riadku dokumentu, takže
-// názov by v ňom svietil, aj keby sa obsah stratil; preto sa poznámka otvorí a číta sa jej telo.
-await s.vyhodnot(`(location.hash = '#/poznamky', true)`)
-const teloPoznamky = () => s.vyhodnot(`(() => {
-  const telo = document.querySelector('.telo-poznamky')
-  if (telo) return telo.innerText
-  ;[...document.querySelectorAll('.zoznam li .nazov')].find((n) => n.innerText.includes(${JSON.stringify(POZNAMKA)}))?.click()
-  return null
-})()`)
-over(await skusaj(async () => { if (!(await teloPoznamky())?.includes(TELO)) throw new Error('telo poznámky nevidno') }, 40).then(() => true, () => false), 'poznámka zo staršej verzie ostala celá')
+over((await teloPoznamky(POZNAMKA)) === TELO, 'poznámka zo staršej verzie ostala celá')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === TAJNE, 'tajomstvo prežilo aktualizáciu')
 over((await s.vyhodnot('location.origin')) === 'https://tauri.localhost' && (await s.vyhodnot(`indexedDB.databases().then((d) => d.some((x) => x.name === 'skuska-obalu'))`)), 'dáta prežili aktualizáciu')
 s.zavri()
@@ -472,6 +481,64 @@ await pripomienky.ziadnyBudik('po zmazaní niet budíka')
 const zvysok = [JSON.stringify(pripomienky.oznamenia()), shell(`run-as ${ID} sh -c 'ls ${pripomienky.SUBOR} 2>/dev/null; true'`).trim()]
 over(zvysok[0] === '[]' && zvysok[1] === '', `ani upozornenia, ani súboru ${zvysok}`)
 s.zavri()
+
+// ── skutočný prechod z vydanej verzie ──
+// Vyššie je stará aj nová z toho istého kódu. Tu je stará tá, ktorú majú ľudia; prejde tlačidlom aplikácie a oknom systému.
+if (vydanaApk) {
+  adb('uninstall', ID)
+  adb('install', vydanaApk)
+  shell(`appops set ${ID} REQUEST_INSTALL_PACKAGES allow`)
+  const vydana = cisloVerzie()
+  over(Number(vydana) < Number(STARA) || vydana === STARA, `nainštalovaná je vydaná verzia ${vydana}, táto má ${STARA}`)
+  spusti()
+  s = await pripoj()
+  await klikni('^Start writing$')
+  over(await maUcet(), 'vo vydanej verzii vznikol účet')
+  const DLHA = Array.from({ length: 120 }, (_, i) => `${i + 1}. odsek: ľúbezné ťavy žuvajú ďatelinu, ${i * i}`).join('\n')
+  await zapisPoznamku('Dlhá z vydanej', DLHA)
+  await zapisPoznamku(POZNAMKA, TELO)
+  await s.vyhodnot(`(async () => {
+    ${POCKAJ}
+    location.hash = '#/nakupy'
+    const pole = await pockaj(() => [...document.querySelectorAll('.pole-pridat textarea')].find((x) => x.checkVisibility()))
+    ${napis('pole', 'milk 2 l, bread, soap')}
+    await new Promise((h) => setTimeout(h, 300))
+    ;(await pockaj(() => pole.parentElement.querySelector('.pridat:not(:disabled)'))).click()
+    ;(await pockaj(() => document.querySelectorAll('.vec').length === 3 && document.querySelector('.vec [role=checkbox]'))).click()
+    return true
+  })()`).catch((e) => over(false, `nákup sa nezapísal: ${e.message}`))
+  await pockaj(2000)
+  /** Všetko, čo sa má zhodovať pred prechodom a po ňom. */
+  const obsah = async () => ({
+    poznamky: await skusaj(async () => { const n = await s.vyhodnot(`(location.hash = '#/poznamky', [...document.querySelectorAll('.zoznam .harok li .nazov')].map((x) => x.innerText))`); if (n.length !== 2) throw new Error(`v zozname je ${n}`); return n }, 20).catch((e) => e.message),
+    dlha: await teloPoznamky('Dlhá z vydanej'), kratka: await teloPoznamky(POZNAMKA),
+    nakup: await s.vyhodnot(`(async () => { ${POCKAJ}; location.hash = '#/nakupy'; await pockaj(() => document.querySelectorAll('.vec').length === 3); return [...document.querySelectorAll('.vec')].map((v) => [v.innerText.replace(/\\s+/g, ' ').trim(), v.querySelector('[role=checkbox]').getAttribute('aria-checked')]).sort() })()`).catch((e) => e.message),
+    kod: await s.vyhodnot(`(async () => { ${POCKAJ}; location.hash = '#/rodina'; (await pockaj(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Show code'))).click()
+      const kod = (await pockaj(() => { const c = [...document.querySelectorAll('dialog[open] .kod .cisla')]; return c.length === 8 && c })).map((x) => x.innerText).join('-')
+      document.querySelector('dialog[open]').dispatchEvent(new Event('cancel', { cancelable: true })); return kod })()`).catch((e) => e.message),
+  })
+  const pred = await obsah()
+  over(Array.isArray(pred.poznamky) && pred.dlha === DLHA && pred.kratka === TELO && pred.nakup.length === 3 && /^\w{4}(-\w{4}){7}$/.test(pred.kod), `vo vydanej verzii sú dve poznámky, tri veci a záchranný kód ${JSON.stringify([pred.poznamky, pred.nakup])}`)
+  snimka('6-vydana')
+  s.zavri()
+  s = await vydanie(novaApk)
+  over((await s.volaj('plugin:obal|aktualizacia_zisti')).ok?.verzia === VERZIA_NOVEJ, 'vydaná verzia nájde novú')
+  over((await s.volaj('plugin:obal|aktualizacia_stiahni')).ok?.povolenie === true, 'stiahne ju a overí podpis')
+  over((await potvrd()) === NOVA, `po potvrdení je nainštalovaná verzia ${cisloVerzie()}`)
+  s.zavri()
+  for (const kedy of ['po prechode z vydanej verzie', 'aj po druhom otvorení']) {
+    shell(`am force-stop ${ID}`)
+    spusti()
+    s = await pripoj()
+    over(await maUcet(), `${kedy} sa účet otvoril`)
+    const po = await obsah()
+    for (const k of Object.keys(pred)) over(JSON.stringify(po[k]) === JSON.stringify(pred[k]), `${kedy} sedí ${k}${JSON.stringify(po[k]) === JSON.stringify(pred[k]) || k === 'kod' ? '' : `: ${JSON.stringify(po[k]).slice(0, 300)}`}`)
+    if (kedy === 'po prechode z vydanej verzie') snimka('7-po-prechode')
+    if (kedy !== 'aj po druhom otvorení') s.zavri()
+  }
+  over('ok' in (await s.volaj('plugin:obal|budiky_stav')), 'nová časť obalu po prechode odpovedá')
+  s.zavri()
+}
 
 const zaznam = pripomienky.zaznam + adb('logcat', '-d')
 writeFileSync(join(snimky, 'logcat.txt'), zaznam.split('\n').filter((r) => /poznamkovnik|Tauri|chromium|AndroidRuntime/i.test(r)).join('\n'))

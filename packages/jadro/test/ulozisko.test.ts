@@ -13,7 +13,7 @@ import { uschovaWeb } from '../src/ulozisko/uschova'
 import { crc32, rozbalZip } from '../src/zip'
 import { dobehni, kym, pockaj, posun, riadene, simulovanyCas } from './pomocky/cas'
 import { Nahoda } from './pomocky/nahoda'
-import { dveZariadenia, pis } from './pomocky/scenare'
+import { dveZariadenia, pis, rodina, rodinny } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
 import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
 
@@ -543,6 +543,91 @@ describe('miestne úložisko', () => {
     await zosynchronizovane(a, b)
     expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe('pôvodné\ndoplnené!')
     expect(s.priestor(b.jadro.sukromny!.kontext.id).rady[0].length).toBeGreaterThan(0)
+  })
+
+  describe('U30 obsah poznámky sa z úložiska stratil, jej riadok ostal', () => {
+    /** Vymaže obsah dokumentu a otvorí aplikáciu znova bez siete. */
+    async function strat(z: Zariadenie, priestor: string, dok: string): Promise<void> {
+      await pockaj(z.jadro.spravca.db.zapis(['snimky', 'zmeny', 'odlozene', 'prilohy', 'miestne'], (t) => t.zmazObsah(priestor, dok)))
+      z.vypniSiet()
+      z.zabi()
+      await z.znova()
+    }
+    const mena = async (z: Zariadenie): Promise<string[]> => (await pockaj(z.jadro.sukromny!.poznamky.hlavicky.pripravene())).map((x) => x.nazov)
+
+    test('U30 čo je na serveri, stiahne sa znova; dovtedy sa poznámka nedá otvoriť, prepísať ani skopírovať prázdna', async () => {
+      const { s, a, b } = await dveZariadenia()
+      const p = await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'recept', text: 'múka\nvoda' }))
+      await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'iná', text: 'ostala' }))
+      await zosynchronizovane(a, b)
+      await strat(a, p.priestor, p.id)
+      const poslane = s.priestor(p.priestor).rady[0].length
+      const { poznamky } = a.jadro.sukromny!
+      expect(await mena(a)).toEqual(expect.arrayContaining(['recept', 'iná']))
+      for (const skusi of [() => poznamky.otvor(p.id), () => poznamky.uprav(p.id, { nazov: 'prepísaná' }), () => poznamky.dopln(p.id, 'dopísané', 'koniec'), () => poznamky.zmaz(p.id), () => poznamky.kopiruj(p.id, a.jadro.sukromny!.kontext, 0)]) {
+        await expect(pockaj(skusi() as Promise<unknown>)).rejects.toMatchObject({ kod: 'offline' })
+      }
+      expect((await mena(a)).sort()).toEqual(['iná', 'recept'])
+      // Ani po reštarte bez siete nie je prázdna.
+      await a.restart()
+      await expect(pockaj(a.jadro.sukromny!.poznamky.otvor(p.id))).rejects.toMatchObject({ kod: 'offline' })
+      a.zapniSiet()
+      await zosynchronizovane(a, b)
+      const o = await pockaj(a.jadro.sukromny!.poznamky.otvor(p.id))
+      pis(o, ' a soľ')
+      await pockaj(o.zatvor())
+      await zosynchronizovane(a, b)
+      for (const z of [a, b]) expect(await pockaj(z.jadro.sukromny!.poznamky.text(p.id)), z.meno).toBe('múka\nvoda a soľ')
+      expect(await stav(a)).toEqual(await stav(b))
+      // Na server odišla len nová úprava, nič prázdne.
+      expect(s.priestor(p.priestor).rady[0].slice(poslane).filter((x) => x.dok === p.id).length).toBeLessThanOrEqual(2)
+    })
+
+    test('U30 čo na serveri nikdy nebolo, vrátiť sa nedá: názov ostane, prázdna poznámka neodíde a rad sa nečíta dookola', async () => {
+      const { s, a, b } = await dveZariadenia()
+      a.vypniSiet()
+      const p = await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'len tu', text: 'nikdy neodoslané' }))
+      await strat(a, p.priestor, p.id)
+      let precitane = 0
+      s.upravSpravu = (m) => {
+        if (m.typ === 'zmeny') precitane += m.obalky.length
+        return m
+      }
+      a.zapniSiet()
+      await posun(60_000)
+      await expect(pockaj(a.jadro.sukromny!.poznamky.otvor(p.id))).rejects.toMatchObject({ kod: 'offline' })
+      await posun(60_000)
+      expect(precitane).toBeGreaterThan(0)
+      precitane = 0
+      await posun(20 * 60_000)
+      await expect(pockaj(a.jadro.sukromny!.poznamky.otvor(p.id))).rejects.toMatchObject({ kod: 'offline' })
+      expect(await mena(a)).toEqual(['len tu'])
+      expect(s.priestor(p.priestor).rady[0].filter((x) => x.dok === p.id)).toEqual([])
+      expect(await mena(b)).toEqual([])
+      expect(precitane).toBe(0)
+      // Ostatné funguje ďalej oboma smermi.
+      await pockaj(a.jadro.sukromny!.poznamky.vytvor({ nazov: 'po strate' }))
+      await posun(60_000)
+      expect(await mena(b)).toEqual(['po strate'])
+    })
+
+    test('U30 spoločná poznámka z času pred výmenou kľúča rodiny sa vráti tiež', async () => {
+      const { a, b, c } = await rodina({ b: 'dospely', c: 'dospely' })
+      const p = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'spoločná', text: 'zo starého kľúča' }))
+      await zosynchronizovane(a, b, c)
+      await pockaj(a.jadro.rodina.odober(c.jadro.ja(p.priestor)!))
+      await zosynchronizovane(a, b)
+      await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'nová', text: 'z nového kľúča' }))
+      await zosynchronizovane(a, b)
+      await strat(b, p.priestor, p.id)
+      await expect(pockaj(rodinny(b).poznamky.otvor(p.id))).rejects.toMatchObject({ kod: 'offline' })
+      b.zapniSiet()
+      await zosynchronizovane(a, b)
+      expect(await pockaj(rodinny(b).poznamky.text(p.id))).toBe('zo starého kľúča')
+      b.vypniSiet()
+      await b.restart()
+      expect(await pockaj(rodinny(b).poznamky.text(p.id)), 'je znova uložená v zariadení').toBe('zo starého kľúča')
+    })
   })
 
   test('U20 úprava počas príjmu a pád: v úložisku nikdy neostane úprava bez toho, na čom stojí', async () => {

@@ -324,6 +324,17 @@ export class Prijimac {
   }
 
   /**
+   * V zariadení chýba obsah, ktorý tu už bol: rad okruhu sa prečíta od začiatku. Je to ten istý rad, preto poradia, epochy
+   * aj odložené obálky platia ďalej.
+   */
+  odZaciatku(okruh: 0 | 1): Promise<void> {
+    return this.rad.spusti(async () => {
+      Object.assign(this.stavOkruhu(okruh), { kurzor: 0, stopa: null })
+      await this.o.spravca.db.zapis(['priestory'], (t) => t.uloz('priestory', this.o.riadok))
+    })
+  }
+
+  /**
    * Epocha `epocha` platí pre všetko za poradím `od`, hoci v rade ešte žiadnu jej obálku nevidno:
    * server ju ohlásil, keď som mal rad prečítaný po `od`, a jej kľúč som medzitým overil.
    */
