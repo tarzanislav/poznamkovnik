@@ -4028,13 +4028,56 @@ def skuska_q2(s: Skuska) -> None:
     time.sleep(3)
     s.over("polička" not in dieta.text().lower() and "Dospelí" not in dieta.text(), "ani cez adresu sa k nemu nedostane")
 
+    # Rýchly zápis z inej obrazovky: na štítku aj v ozname je, čí rozpočet to je. Naposledy otvorený bol spoločný.
+    ktory = mama.s.get_by_role("dialog").get_by_role("button", name=re.compile("^Čí rozpočet"))
+    oznam = lambda: cisty(mama.s.locator(".toast").last.inner_text())  # noqa: E731
+
+    def rychlo(text: str) -> None:
+        mama.chod("poznamky")
+        mama.tl("Zapísať").first.click()
+        mama.s.get_by_label("Čo si chceš zapísať?").fill(text)
+        mama.s.get_by_role("dialog").get_by_role("button", name=re.compile("^Zmeniť: .*€")).wait_for()
+
+    rychlo("darček pre otca 80 €")
+    mama.fot(str(s.priecinok / "q2-darcek.png"))
+    mama.uloz_zapis(None)
+    cakaj(lambda: "Zapísané" in oznam(), "oznam o zápise", 10)
+    darcek = oznam()
+    mama.vsetko_odoslane()
+    time.sleep(3)
+    s.over("darček" not in otec.text().lower() and suma(otec) == spolu, "darček z rýchleho zápisu obdarovaný v spoločnom rozpočte nenájde")
+    s.over("(Len ja)" in darcek, "oznam povie, že darček vidím len ja")
+    mama.s.locator(".toast").last.get_by_role("button", name="Otvoriť").click()
+    mama.s.get_by_text("Vidíš to len ty.").wait_for()
+    cakaj(lambda: "Darček pre otca" in cisty(mama.text()), "otvorený ten rozpočet, do ktorého zápis išiel", 10)
+    spolocny(mama)
+    rychlo("obed 12,50 €")
+    s.over(ktory.inner_text().strip() == "Dospelí", "bežný výdavok sa začína v rozpočte, ktorý bol otvorený naposledy, a štítok to hovorí")
+    ktory.click()
+    cakaj(lambda: ktory.inner_text().strip() == "Len ja", "prepnutý rozpočet", 5)
+    s.over(mama.s.evaluate("document.activeElement.tagName") == "TEXTAREA", "prepnutie nechá kurzor v poli, klávesnica sa neschová")
+    ktory.focus()
+    mama.s.keyboard.press("Enter")
+    cakaj(lambda: ktory.inner_text().strip() == "Dospelí", "prepnutie klávesnicou", 5)
+    s.over(mama.s.evaluate("document.activeElement.innerText").strip() == "Dospelí", "štítok sa dá prepnúť aj klávesnicou a fokus na ňom ostane")
+    mama.uloz_zapis(None)
+    cakaj(lambda: "(Dospelí)" in oznam(), "oznam povie, že to vidia dospelí", 10)
+    spolu = "143,15 €"
+    cakaj(lambda: suma(otec) == spolu, "zápis u druhého dospelého", 60)
+    s.ok("výdavok z rýchleho zápisu ide tam, čo je na štítku")
+    mama.chod("rozpocet")
+    mama.s.get_by_role("radio", name="Len ja").check(force=True)
+    mama.s.locator("[data-zapis]").filter(has_text="Darček pre otca").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Zmazať").click()
+    mama.s.get_by_role("dialog").wait_for(state="detached")
+
     # Presun jedného zápisu zo súkromného medzi dospelých.
     mama.s.get_by_role("radio", name="Len ja").check(force=True)
     mama.s.locator("[data-zapis]").filter(has_text="Prekvapenie").click()
     mama.s.get_by_role("dialog").get_by_role("button", name="Presunúť medzi dospelých").click()
     mama.s.get_by_role("heading", name="Na čo išli peniaze dnes?").wait_for()
     cakaj(lambda: "Prekvapenie" in otec.text(), "presunutý zápis u druhého", 60)
-    s.over(suma(otec) == "208,35 €", "presunutý zápis je v spoločnom rozpočte práve raz")
+    s.over(suma(otec) == "220,85 €", "presunutý zápis je v spoločnom rozpočte práve raz")
     mama.vsetko_odoslane()
     otec.vsetko_odoslane()
     slova = [b for x in ("prekvapenie", "Prekvapenie", "polička", "benzín", "Benzín") for b in podoby(x.encode())]
