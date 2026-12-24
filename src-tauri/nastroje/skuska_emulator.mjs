@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { skuskaHlasu } from './skuska_hlasu.mjs'
 import { skuskaPripomienok, TAJNE_NAZVY } from './skuska_pripomienok.mjs'
 import { cisloVerzie as cisloZVerzie } from '../../scripts/vydanie-android.mjs'
 
@@ -266,6 +267,9 @@ shell(`run-as ${ID} sh -c 'printf X >> ${subor}'`)
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).kod === 'uschova_poskodena', 'poškodený súbor ohlási chybu')
 over('ok' in (await s.volaj('plugin:obal|uschova_zmaz', { nazov: 'skuska' })), 'úschova zmazala')
 over((await s.volaj('plugin:obal|uschova_nacitaj', { nazov: 'skuska' })).ok?.bajty === undefined, 'po zmazaní je prázdno')
+
+// ── čítanie receptu nahlas ──
+await skuskaHlasu({ shell, over, skusaj, pockaj, snimka, klikni, okno, naseOkno }, s)
 s.zavri()
 
 // ── pripomienky pri zavretej aplikácii ──

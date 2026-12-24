@@ -73,6 +73,7 @@ export const en: TextyReceptov = {
     necitat: 'Stop reading',
     citatSam: 'Read every step',
     bezHlasu: 'This device has no voice that could read the recipe without the internet. You can add one in the device settings, under text-to-speech.',
+    nastaveniaHlasu: 'Voice settings',
   },
 
   plan: {

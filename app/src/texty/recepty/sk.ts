@@ -76,6 +76,7 @@ export const sk = {
     necitat: 'Prestať čítať',
     citatSam: 'Čítať každý krok',
     bezHlasu: 'V tomto zariadení nie je hlas, ktorý by recept prečítal bez internetu. Pridáš ho v nastaveniach zariadenia pri prevode textu na reč.',
+    nastaveniaHlasu: 'Nastavenia hlasu',
   },
 
   plan: {

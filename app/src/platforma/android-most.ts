@@ -3,7 +3,7 @@
 // (src-tauri/gen/android/app/…/ObalPlugin.kt), úschova kľúčov a postup aktualizácie.
 
 import type { StavTelefonu, UdalostTelefonu, Uschova } from '@poznamkovnik/jadro'
-import type { NovaVerzia, Telefon, VysledokKontroly, VysledokUkonu } from './rozhranie'
+import type { HlasZariadenia, NovaVerzia, Telefon, VysledokKontroly, VysledokUkonu } from './rozhranie'
 
 /** Zavolá príkaz doplnku. */
 export type Volaj = <T>(prikaz: string, argumenty?: Record<string, unknown>) => Promise<T>
@@ -101,6 +101,42 @@ export function telefonAndroid(volaj: Volaj, priTuknuti: (prijemca: () => void) 
     },
     jeSamsung: async () => (await volaj<{ vyrobca: string }>('budiky_stav')).vyrobca === 'samsung',
     nastavenia: (co) => ukon(volaj('budiky_nastavenia', { aplikacia: co === 'aplikacia' })),
+  }
+}
+
+/**
+ * Systémový hlas (…/Hlas.kt). `priDocitani` ohlási číslo čítania, ktoré telefón dokončil; prihlási sa až pri prvom čítaní a
+ * splní sa, keď už počúva.
+ */
+export function hlasAndroid(volaj: Volaj, priDocitani: (prijemca: (cislo: number) => void) => Promise<unknown>): HlasZariadenia {
+  let cislo = 0
+  let pocuva: Promise<unknown> | undefined
+  let docital: (() => void) | undefined
+  return {
+    async citaj(text, jazyk, koniec) {
+      const moje = ++cislo
+      docital = koniec
+      await (pocuva ??= priDocitani((ktore) => {
+        if (ktore !== cislo) return
+        docital?.()
+        docital = undefined
+      }))
+      if (moje !== cislo) return true
+      try {
+        await volaj('hlas_citaj', { cislo: moje, text, jazyk })
+        return true
+      } catch (chyba) {
+        if (moje === cislo) docital = undefined
+        if (naChybu(chyba).kod === 'bez_hlasu') return false
+        throw chyba
+      }
+    },
+    zastav() {
+      cislo++
+      if (docital) void volaj('hlas_zastav').catch(() => {})
+      docital = undefined
+    },
+    nastavenia: () => ukon(volaj('hlas_nastavenia')),
   }
 }
 

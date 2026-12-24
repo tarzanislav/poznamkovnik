@@ -4,7 +4,7 @@
   import type { Recept } from '@poznamkovnik/jadro'
   import { tick, untrack } from 'svelte'
   import { spat } from '../../lib/cesta.svelte'
-  import { oznam } from '../../lib/toasty.svelte'
+  import { oznam, oznamChybu } from '../../lib/toasty.svelte'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { zameraj } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
@@ -13,7 +13,7 @@
   import Prepinac from '../../prvky/Prepinac.svelte'
   import Casovace from './Casovace.svelte'
   import { casovace } from './casovace.svelte'
-  import { citaj, citanie, pripravHlasy, vieCitat, zastavCitanie } from './citanie.svelte'
+  import { citaj, citanie, vieCitat, zastavCitanie } from './citanie.svelte'
   import { jazykTextu } from './hlas'
   import { textMiery } from './jednotky'
   import { surovinyKroku } from './krok'
@@ -61,11 +61,14 @@
   const nahlas = $derived(stav?.nahlas === true)
   async function precitaj() {
     if (citanie.hovori) return zastavCitanie()
-    if ((await citaj(text, jazyk)) === 'cita') return
+    const vysledok = await citaj(text, jazyk)
+    if (vysledok === 'cita') return
     zmenVarenie(recept.id, { nahlas: false })
-    oznam(rtxt().varenie.bezHlasu)
+    if (vysledok === 'nejde') return oznamChybu()
+    const nastavenia = platforma.hlas?.nastavenia
+    oznam(rtxt().varenie.bezHlasu, nastavenia && { akcia: { text: rtxt().varenie.nastaveniaHlasu, spusti: () => void nastavenia() } })
   }
-  untrack(pripravHlasy)
+  platforma.hlas?.priprav?.()
   // Iný krok a odchod čítanie zastavia; keď sa číta každý krok, začne sa hneď nový. Do zvonenia sa nečíta.
   $effect(() => {
     void text
