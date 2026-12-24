@@ -17,6 +17,10 @@
 | odložiť si kód | odložit si kód | save the code | den Code sichern | сохранить код |
 | nasnímať kód | načíst kód | scan a code | Code scannen | сканировать код |
 | poznámka | poznámka | note | Notiz | заметка |
+| fotka | fotka | photo | Foto | фото |
+| zmenšená / väčšia fotka (nie „náhľad“ ani „originál“) | zmenšená / větší fotka | smaller / larger photo | verkleinertes / größeres Foto | уменьшенное / большее фото |
+| odstrániť fotku (z poznámky; nedá sa vrátiť, preto nie „zmazať“) | odstranit fotku | remove a photo | Foto entfernen | убрать фото |
+| miesto na fotky | místo na fotky | space for photos | Platz für Fotos | место для фото |
 | zošit | sešit | notebook | Heft | тетрадь |
 | štítok | štítek | tag | Etikett | метка |
 | (nákupný) zoznam | (nákupní) seznam | (shopping) list | (Einkaufs-)Liste | список (покупок) |

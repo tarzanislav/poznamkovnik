@@ -59,6 +59,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- Zdieľanie fotiek. Povolenie čítať ich dáva so zdieľaním aplikácia, ktorá ich posiela. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
 
         <!-- Budíky pripomienok. Zvonku ho smie zavolať len systém. -->

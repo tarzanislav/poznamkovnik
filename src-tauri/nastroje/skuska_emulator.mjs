@@ -228,6 +228,22 @@ spusti('-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.
 over(await prislo(), 'zdieľaný text prišiel do bežiacej aplikácie')
 snimka('2-zdielanie')
 
+// ── zdieľanie fotiek do bežiacej aplikácie ──
+// Galériu zastupuje `am start` s povolením čítať práve túto fotku; povolenie na fotky v telefóne aplikácia nemá.
+adb('push', join(snimky, '2-zdielanie.png'), '/sdcard/Pictures/skuska-zdielania.png')
+const fotka = await skusaj(async () => {
+  shell('content call --uri content://media --method scan_file --arg /sdcard/Pictures/skuska-zdielania.png || true')
+  const id = shell(`content query --uri content://media/external/images/media --projection _id:_display_name`).match(/_id=(\d+), _display_name=skuska-zdielania\.png/)?.[1]
+  if (!id) throw new Error('fotka nie je v galérii')
+  return `content://media/external/images/media/${id}`
+}, 20)
+const PRI_FOTKE = 'Fotka-zo-zdieľania'
+spusti('-a', 'android.intent.action.SEND', '-d', fotka, '-t', 'image/png', '--grant-read-uri-permission', '--eu', 'android.intent.extra.STREAM', fotka, '--es', 'android.intent.extra.TEXT', PRI_FOTKE)
+const vPoznamke = () => s.vyhodnot(`document.querySelector('.detail')?.innerText.includes(${JSON.stringify(PRI_FOTKE)}) && document.querySelectorAll('.detail .fotky li img').length`)
+over(await skusaj(async () => { if ((await vPoznamke()) !== 1) throw new Error('nie je') }, 30).then(() => true, () => false), 'zdieľaná fotka má vlastnú poznámku aj s textom')
+snimka('2b-zdielana-fotka')
+over(shell(`dumpsys package ${ID}`).match(/READ_MEDIA|READ_EXTERNAL/) === null, 'a povolenie na fotky v telefóne aplikácia nemá')
+
 // ── nočný režim ──
 shell('cmd uimode night yes')
 await pockaj(2500)

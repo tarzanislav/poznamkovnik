@@ -420,13 +420,22 @@
     obnovPosuny()
   })
 
-  // Text poslaný z inej aplikácie sa otvorí v rýchlom zápise; kam patrí, povie človek.
+  // Text poslaný z inej aplikácie sa otvorí v rýchlom zápise; kam patrí, povie človek. Fotky majú vlastnú poznámku.
   $effect(() =>
-    platforma.priZdielanomTexte?.(({ nazov, text }) => {
-      zdielane = [nazov, text].filter(Boolean).join('\n')
+    platforma.priZdielanomTexte?.(({ nazov, text, fotky }) => {
+      const co = [nazov, text].filter(Boolean).join('\n')
+      if (fotky) return void (prijate = { text: co, fotky })
+      zdielane = co
       zapis = true
     }),
   )
+  let prijate = $state.raw<{ text: string; fotky: Promise<readonly File[]> }>()
+  $effect(() => {
+    if (stav.stav !== 'pripravene' || !prijate) return
+    const { text, fotky } = prijate
+    prijate = undefined
+    void skus(async () => (await import('./moduly/poznamky/fotky/prijate')).zalozPoznamku(text, fotky))
+  })
 
   // Klávesnica na telefóne vyskočí, len ak sa pole zaostrí priamo pri ťuknutí.
   const zapisat = () => flushSync(() => (zapis = true))

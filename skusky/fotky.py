@@ -46,7 +46,7 @@ def sum_(kam: Path, i: int) -> Path:
 
     subor = kam / f"sum-{i}.jpg"
     if not subor.exists():
-        Image.effect_noise((1000, 750), 70 + i).convert("RGB").save(subor, quality=85)
+        Image.effect_noise((1000, 750), 50 + i % 10).convert("RGB").save(subor, quality=85)
     return subor
 
 
@@ -68,6 +68,27 @@ PAMATAJ = """() => {
   window.__obrazky = new Map()
   const vyrob = URL.createObjectURL
   URL.createObjectURL = (b) => { const a = vyrob.call(URL, b); window.__obrazky.set(a, b); return a }
+}"""
+
+
+# Doplnok k náhrade obalu pre Android: najprv vydá text a počet, ďalšími volaniami fotky po jednej (ObalPlugin.kt).
+ZDIELANE_FOTKY = """{
+  const obal = window.__TAURI_INTERNALS__
+  const povodne = obal.invoke
+  let text
+  let caka = []
+  const vydava = []
+  window.zdielajFotky = (t, fotky) => ((text = t), (caka = fotky), window.zdielaj(''))
+  obal.invoke = async (co, udaje) => {
+    if (!co.endsWith('|vezmi_zdielane')) return povodne(co, udaje)
+    if (vydava.length > 0) return { typ: 'image/jpeg', fotka: vydava.shift() }
+    await povodne(co, udaje)
+    if (text === undefined) return {}
+    vydava.push(...caka)
+    const v = { zdielane: { nazov: '', text, fotiek: caka.length } }
+    text = undefined
+    return v
+  }
 }"""
 
 
@@ -235,9 +256,11 @@ def skuska_foto(s) -> None:
         maju(z, 9, 40)
     s.ok("odstránená fotka zmizne všetkým, ostatné ostanú")
     otec.menu("Zmazať")
+    mama.zavri_poznamku()
     cakaj(lambda: not any("Bloček" in p for p in mama.poznamky()), "poznámka v koši u mamy", 40)
     mama.menu("Kôš")
-    mama.tl("Obnoviť: Bloček z potravín").click()
+    # Prvá je tá naposledy zmazaná; druhá je mamina pôvodná, z ktorej vznikla rodinná.
+    mama.s.get_by_role("button", name="Obnoviť: Bloček z potravín").first.click()
     mama.spat()
     otec.ma_poznamku("Bloček z potravín", 40)
     otec.otvor_poznamku("Bloček z potravín")
@@ -276,6 +299,31 @@ def skuska_foto(s) -> None:
     mama.ma_poznamku("Text po fotkách", 60)
     pocitac.vsetko_odoslane()
     s.ok("aj s plným miestom na fotky text aj nákup odídu a stav odosielania nehlási poruchu")
+
+    # Android: fotky poslané z inej aplikácie. Obal tu zastupuje náhrada, skutočný skúša src-tauri/nastroje/skuska_emulator.mjs.
+    from skusky import OBAL_ANDROID, WEB
+
+    d = s.nove("android")
+    d.otvor("/licencie.txt")
+    d.ctx.add_init_script(OBAL_ANDROID)
+    d.ctx.add_init_script(ZDIELANE_FOTKY)
+    d.s.goto(WEB + "/")
+    zdielaj = lambda text, *fotky: d.s.evaluate("([t, f]) => window.zdielajFotky(t, f)", [text, [base64.b64encode(f).decode() for f in fotky]])  # noqa: E731
+    zdielaj("", png.getvalue())
+    d.zacni()
+    maju(d, 1)
+    s.ok("fotka zdieľaná pred prvým spustením počká a po ňom má vlastnú poznámku")
+    zdielaj("Výlet do Tatier\npre babku", a.read_bytes(), png.getvalue(), b"toto nie je fotka")
+    d.s.get_by_text("Výlet do Tatier").first.wait_for()
+    maju(d, 2)
+    d.s.get_by_text("sa nepodarilo otvoriť").first.wait_for()
+    d.vidi("Len ja")
+    s.over("pre babku" in d.telo(), "viac zdieľaných fotiek ide do novej poznámky, ktorú zatiaľ vidím len ja, aj s textom; nečitateľná sa ohlási")
+    d.zavri_poznamku()
+    zdielaj("", b"toto nie je fotka")
+    d.s.get_by_text("sa nepodarilo otvoriť").first.wait_for()
+    d.zavri_poznamku()
+    s.over(len(d.poznamky()) == 2, f"po fotke, ktorá sa neotvorila, neostane prázdna poznámka: {d.poznamky()}")
     s.bez_chyb()
 
 

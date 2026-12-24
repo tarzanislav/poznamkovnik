@@ -2,7 +2,7 @@
 // Platforma: aplikácia pre Android (obal Tauri, src-tauri/).
 
 import { addPluginListener, invoke } from '@tauri-apps/api/core'
-import { Aktualizacie, naChybu, telefonAndroid, ukon, uschovaAndroid, vzhladPozadia, type Volaj } from './android-most'
+import { Aktualizacie, naChybu, telefonAndroid, ukon, uschovaAndroid, vezmiZdielane, vzhladPozadia, type Volaj, type Zdielane } from './android-most'
 import type { ObalPlatformy } from './rozhranie'
 
 const volaj: Volaj = async (prikaz, argumenty) => {
@@ -13,15 +13,9 @@ const volaj: Volaj = async (prikaz, argumenty) => {
   }
 }
 
-export interface ZdielanyText {
-  /** Predmet, ak ho druhá aplikácia poslala; inak prázdny. */
-  readonly nazov: string
-  readonly text: string
-}
-
 export interface PlatformaAndroid extends ObalPlatformy {
-  /** Text zdieľaný z inej aplikácie; aj ten, ktorým sa Poznámkovník práve otvoril. */
-  priZdielanomTexte(prijemca: (zdielane: ZdielanyText) => void): () => void
+  /** Text a fotky zdieľané z inej aplikácie; aj tie, ktorými sa Poznámkovník práve otvoril. */
+  priZdielanomTexte(prijemca: (zdielane: Zdielane) => void): () => void
 }
 
 /** Beží stránka v obale pre Android, nie v prehliadači? */
@@ -177,11 +171,14 @@ export function androidPlatforma(): PlatformaAndroid {
 
     priZdielanomTexte(prijemca) {
       let koniec = false
-      const vezmi = async () => {
-        if (koniec) return
-        const { zdielane } = await volaj<{ zdielane?: ZdielanyText }>('vezmi_zdielane')
-        if (zdielane) prijemca(zdielane)
-      }
+      // Fotky sa vydávajú po jednej za textom, preto ďalšie zdieľanie počká.
+      let rad = Promise.resolve()
+      const vezmi = () =>
+        (rad = rad.then(async () => {
+          const zdielane = koniec ? undefined : await vezmiZdielane(volaj)
+          if (zdielane) prijemca(zdielane)
+          await zdielane?.fotky
+        }).catch(() => {}))
       const posluchac = addPluginListener('obal', 'zdielane', () => void vezmi())
       void posluchac.then(vezmi).catch(() => {})
       return () => {

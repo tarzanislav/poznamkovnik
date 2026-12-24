@@ -11,10 +11,10 @@ export type Kroky = readonly (readonly [strana: number, kvalita: number])[]
 export const KROKY_VELKEJ: Kroky = [[2048, 0.82], [1600, 0.75], [1280, 0.65], [960, 0.6]]
 /**
  * Merané na bločku, ozname, hustom texte a rukopise: 1 600 bodov pri kvalite 0,5 má vo WebP 43 až 77 kB a prečíta sa
- * z neho toľko čo z originálu. iPhone vie zapísať len JPEG, ktorý je väčší, preto sú za tým menšie rozmery. Posledný
- * krok zastupuje najhorší prípad (šum, lístie), nie text.
+ * z neho toľko čo z originálu. iPhone vie zapísať len JPEG, ktorý je väčší, preto sú za tým menšie rozmery. Posledné
+ * kroky zastupujú najhorší prípad (šum, lístie), nie text; na 480 bodov sa do 50 kB zmestí aj čistý šum.
  */
-export const KROKY_NAHLADU: Kroky = [[1600, 0.5], [1600, 0.4], [1400, 0.4], [1280, 0.4], [1280, 0.3], [1024, 0.3], [800, 0.3], [640, 0.2]]
+export const KROKY_NAHLADU: Kroky = [[1600, 0.5], [1600, 0.4], [1400, 0.4], [1280, 0.4], [1280, 0.3], [1024, 0.3], [800, 0.3], [640, 0.2], [480, 0.2]]
 
 /** Naraz a v jednej poznámke. */
 export const NARAZ = 5

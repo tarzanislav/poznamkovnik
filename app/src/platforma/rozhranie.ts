@@ -127,6 +127,6 @@ export interface ObalPlatformy {
   /** Ktoré upozornenia ukázal systém sám, bez otvorenej aplikácie; každé vráti raz. Chýba, kde to nevie. */
   ukazane?(): Promise<readonly UkazaneUpozornenie[]>
 
-  /** Text, ktorý človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
-  priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string }) => void): () => void
+  /** Text alebo fotky, ktoré človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
+  priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string; readonly fotky?: Promise<readonly File[]> }) => void): () => void
 }

@@ -22,6 +22,7 @@
   import type { Nastroj, StavNastrojov } from './editor/Editor.svelte'
   import { obrazky, zoSchranky } from './fotky'
   import { nacitajFotky, nacitajPridanie } from './fotky/nacitaj'
+  import { vezmiPrijate } from './fotky/prijate'
   import { nahlad, nazovZosita } from './logika'
   import OknoKomu from './OknoKomu.svelte'
   import OknoStitkov from './OknoStitkov.svelte'
@@ -148,7 +149,7 @@
     const p = untrack(() => poznamka)
     const kniha = untrack(() => kde)
     // Nová poznámka, do ktorej nič nepribudlo, po sebe nenechá prázdny riadok.
-    if (nova && p && kniha && !p.zmazane && !nazov.trim() && p.prilohy.length === 0) {
+    if ((nova || zdielane) && p && kniha && !p.zmazane && !nazov.trim() && p.prilohy.length === 0) {
       void kniha.text(id).then((t) => (t.trim() ? undefined : kniha.zmaz(id))).catch(() => {})
     }
   })
@@ -189,6 +190,18 @@
     }
     oznamSoSpat(komu === 'ja' ? t.zRodinyHotovo : komu === 'dospeli' ? t.doDospelychHotovo : t.doRodinyHotovo, { vrat }, 'pridane')
   }
+  // Fotky, s ktorými túto poznámku založilo zdieľanie z inej aplikácie.
+  let zdielane = false
+  $effect(() => {
+    const prijate = zije && !lenCitanie ? vezmiPrijate(id) : undefined
+    if (!prijate) return
+    zdielane = true
+    pridavaSa = 1
+    void prijate.then((subory) => {
+      pridavaSa = 0
+      return pridajFotky(subory)
+    })
+  })
   async function pridajFotky(subory: readonly File[]) {
     const p = poznamka
     if (subory.length === 0 || !p || lenCitanie || pridavaSa > 0) return

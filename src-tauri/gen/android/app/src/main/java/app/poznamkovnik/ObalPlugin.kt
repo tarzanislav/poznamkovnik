@@ -99,11 +99,16 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   private val vlaknoVerzie = Executors.newSingleThreadExecutor()
   private val vlaknoStahovania = Executors.newSingleThreadExecutor()
   private val vlaknoBudikov = Executors.newSingleThreadExecutor()
+  /** Fotku z inej aplikácie môže tá aplikácia najprv sťahovať z internetu. */
+  private val vlaknoFotiek = Executors.newSingleThreadExecutor()
   private val uschova = UschovaKlucov(aktivita.applicationContext)
   private val aktualizacia = Aktualizacia(aktivita)
 
   private var web: WebView? = null
   private var zdielane: JSObject? = null
+  private var zdielaneFotky: List<Uri> = emptyList()
+  /** Fotky k textu, ktorý si webová časť už vzala; ďalšie volania ich vydajú po jednej. */
+  private val fotkyNaVydanie = ArrayDeque<Uri>()
   /** Pripomienka z upozornenia, na ktoré človek ťukol; prázdna je zoznam. */
   @Volatile private var otvorit: String? = null
   @Volatile private var ponuka: Aktualizacia.Ponuka? = null
@@ -133,23 +138,43 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
 
   private fun prijmi(zamer: Intent) {
     if (zamer.action == Budiky.OTVOR) return prijmiUpozornenie(zamer.data?.schemeSpecificPart ?: "")
-    if (zamer.action != Intent.ACTION_SEND || zamer.type?.startsWith("text/") != true) return
-    val text = zamer.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()
-    if (text.isNullOrEmpty()) return
+    val fotky = ZdielaneFotky.zo(zamer, aktivita)
+    if (fotky.isEmpty() && (zamer.action != Intent.ACTION_SEND || zamer.type?.startsWith("text/") != true)) return
+    val text = zamer.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim() ?: ""
+    if (fotky.isEmpty() && text.isEmpty()) return
     zdielane = JSObject().apply {
       put("nazov", zamer.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.take(200) ?: "")
       put("text", text.take(NAJVIAC_ZDIELANE))
+      put("fotiek", fotky.size)
     }
+    zdielaneFotky = fotky
     trigger("zdielane", JSObject())
   }
 
-  /** Vydá čakajúci text najviac raz. */
+  /** Vydá čakajúci text najviac raz a po ňom, každým ďalším volaním, jednu z jeho fotiek. */
   @Command
   fun vezmiZdielane(invoke: Invoke) {
+    val fotka = fotkyNaVydanie.removeFirstOrNull()
+    if (fotka != null) return vydajFotku(invoke, fotka)
     val vysledok = JSObject()
     zdielane?.let { vysledok.put("zdielane", it) }
+    fotkyNaVydanie.addAll(zdielaneFotky)
     zdielane = null
+    zdielaneFotky = emptyList()
     invoke.resolve(vysledok)
+  }
+
+  /** Fotka, ktorá sa nedá prečítať, je prázdna; webová časť to povie tak ako pri každej inej. */
+  private fun vydajFotku(invoke: Invoke, adresa: Uri) = praca(invoke, vlaknoFotiek) {
+    val fotka = try {
+      ZdielaneFotky.precitaj(aktivita, adresa)
+    } catch (_: Exception) {
+      ZdielaneFotky.Fotka("image/jpeg", ByteArray(0))
+    }
+    JSObject().apply {
+      put("typ", fotka.typ)
+      put("fotka", Base64.encodeToString(fotka.bajty, Base64.NO_WRAP))
+    }
   }
 
   // ── úschova kľúčov ──
