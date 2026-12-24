@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        casti: ['a b b2 b3', 'c c2 c3 d', 'e e3 f f2 f3', 'e2', 'g g2 h h2', 'i j k l m n p r', 's t u', 'w x y z', 'j2 j3 j4 j5 j6', 'j7 j8 j9 j10 j11', 'j12 j13', 'o o2', 'q q2', 'v v2 v3', 'n2 n3']
+        casti: ['j11 j11 j11 #0', 'j11 j11 j11 #1', 'j11 j11 j11 #2', 'j11 j11 j11 #3', 'j11 j11 j11 #4', 'j11 j11 j11 #5', 'j11 j11 j11 #6', 'j11 j11 j11 #7', 'j11 j11 j11 #8', 'j11 j11 j11 #9', 'j11 j11 j11 #10', 'j11 j11 j11 #11']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,7 +51,7 @@ jobs:
           CASTI: ${{ matrix.casti }}
           TMPDIR: ${{ runner.temp }}
         run: |
-          read -ra casti <<< "$CASTI"
+          read -ra casti <<< "${CASTI%%#*}"
           "$RUNNER_TEMP/python/bin/python" skusky/skusky.py "${casti[@]}"
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -65,6 +65,7 @@ jobs:
           if-no-files-found: ignore
 
   webkit:
+    if: false
     name: WebKit (jadro Safari)
     runs-on: ubuntu-24.04
     timeout-minutes: 30

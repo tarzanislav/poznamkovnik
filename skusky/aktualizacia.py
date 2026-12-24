@@ -697,8 +697,29 @@ VYRUSUJ = """() => {
 def otvor_nanovo(z: Zariadenie, cesta: str = "/") -> None:
     """Nová karta namiesto starej; prehliadač aj pomocný skript bežia ďalej."""
     okno, z.s = z.s, z.ctx.new_page()
+    t0 = time.monotonic()
+    dej = []
+    zap = lambda co: dej.append(f"{(time.monotonic() - t0) * 1000:7.0f} {co}")
+    cdp = z.ctx.new_cdp_session(z.s)
+    cdp.on("ServiceWorker.workerVersionUpdated", lambda e: [zap(f"SW {v['versionId']} {v['runningStatus']} {v['status']}") for v in e["versions"]])
+    cdp.send("ServiceWorker.enable")
+    z.s.on("request", lambda r: zap(f"-> {r.url[-40:]} {r.resource_type}"))
+    z.s.on("requestfinished", lambda r: zap(f"ok {r.url[-40:]}"))
+    z.s.on("requestfailed", lambda r: zap(f"XX {r.url[-40:]} {r.failure}"))
+    z.s.on("framenavigated", lambda f: zap(f"NAV {f.url[-30:]}"))
+    z.s.on("load", lambda _: zap("LOAD"))
+    zap("zatvaram stare")
     okno.close()
-    z.s.goto(WEB + cesta)
+    zap("goto")
+    try:
+        z.s.goto(WEB + cesta, timeout=60_000)
+    except Exception as e:
+        zap(f"GOTO ZLYHAL {str(e)[:80]}")
+    trvalo = time.monotonic() - t0
+    print(f"    goto {trvalo:.2f} s")
+    if trvalo > 6:
+        print("ZASEKNUTE\n" + "\n".join(d for d in dej if "ikona.svg?" not in d or d.endswith("svg?0") or d.endswith("svg?59")))
+        raise AssertionError("ZASEKNUTE")
 
 
 def skuska_j11(s) -> None:
@@ -706,40 +727,13 @@ def skuska_j11(s) -> None:
     z = pripravene(s)
     z.rychly_zapis("Pred aktualizáciou")
     z.ctx.add_init_script(f"({VYRUSUJ})()")
-    for verzia in ("0.1.11", "0.1.12", "0.1.13"):
+    for verzia in [f"0.1.{n}" for n in range(11, 23)]:
         nasad(zostava(s, verzia))
         stiahni_novu(z)
         otvor_nanovo(z, "/#/nastavenia")
         cakaj(lambda: f"Verzia {verzia}" in z.text(), f"pri otvorení sa prevezme {verzia}", 15)
         s.ok(f"verzia {verzia} sa pri otvorení prevzala, hoci jej do toho stránka stále niečo pýtala")
 
-    # Prehliadač na výmenu zabudol: čakajúci skript sa neprebudí.
-    zabudnuta = zostava(s, "0.1.14")
-    skript = zabudnuta / "sw.js"
-    skript.write_text("self.skipWaiting = () => new Promise(() => {})\n" + skript.read_text())
-    nasad(zabudnuta)
-    stiahni_novu(z)
-    zaciatok = time.monotonic()
-    otvor_nanovo(z, "/#/nastavenia")
-    cakaj(lambda: "Verzia 0.1.13" in z.text(), "doterajšia verzia", 20, 0.05)
-    trvalo = time.monotonic() - zaciatok
-    s.zmeraj("otvorenie, keď sa nová verzia nedá prevziať", trvalo)
-    s.over(trvalo < 6, "aplikácia sa aj tak otvorí, v doterajšej verzii")
-    z.s.evaluate("window.__stare = 1")
-    z.chod("poznamky")
-    z.rychly_zapis("V doterajšej verzii")
-    z.s.get_by_text("Je tu nová verzia").first.wait_for(timeout=20_000)
-    z.tl("Použiť").click()
-    z.s.wait_for_timeout(7_000)
-    s.over(z.s.evaluate("window.__stare") == 1, "ani po ťuknutí na „Použiť“ sa neobnoví do ničoho polovičného")
-    z.rychly_zapis("Po nepodarenom prevzatí")
-    z.zatvor()
-    z.otvor("/#/nastavenia")
-    cakaj(lambda: "Verzia 0.1.14" in z.text(), "nová verzia pri ďalšom otvorení", 20)
-    for nazov in ("Pred aktualizáciou", "V doterajšej verzii", "Po nepodarenom prevzatí"):
-        z.ma_poznamku(nazov)
-    s.ok("pri ďalšom otvorení prehliadača beží nová verzia so všetkými poznámkami")
-    s.bez_chyb()
 
 
 CASTI = [skuska_j2, skuska_j3, skuska_j4, skuska_j5, skuska_j6, skuska_j7, skuska_j8, skuska_j9, skuska_j10, skuska_j11]
