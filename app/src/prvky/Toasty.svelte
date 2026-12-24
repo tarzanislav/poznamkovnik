@@ -17,6 +17,15 @@
     if (toasty.parentElement !== kam) kam.append(toasty)
   })
 
+  // Na telefóne je pole na zápis dole a nad ním svietia štítky a návrhy k tomu, čo človek práve píše. Oznam by ich zakryl, preto
+  // je vtedy hore. Dole sa už nevráti: ťuknutie na „Vrátiť“ vezme poľu fokus a tlačidlo by spod prsta odskočilo.
+  let hore = $state(false)
+  const nadPolom = () => document.activeElement?.closest('.pole-pridat') && (hore = true)
+  $effect(() => {
+    if (oznamy.vsetky.length === 0) hore = false
+    else nadPolom()
+  })
+
   // Oznam leží nad koncom zoznamu. Zoznam preto dostane dole toľko miesta (--pod-oznamom), aby sa jeho posledný
   // riadok dal vysunúť nad oznam. Miesto len pribúda a zmizne až na ďalšej obrazovke, aby sa zoznam nepohol pod prstom.
   let miesta = 0
@@ -25,7 +34,8 @@
     const zmeraj = new ResizeObserver(() => {
       // Pri otvorenej klávesnici je oznam hore a koniec zoznamu nezakrýva.
       if (document.documentElement.hasAttribute('data-klavesnica')) return
-      const { top, height } = toasty.getBoundingClientRect()
+      const { top, height, bottom } = toasty.getBoundingClientRect()
+      if (bottom < innerHeight / 2) return
       const lista = document.querySelector('nav')?.getBoundingClientRect()
       // Na počítači je lišta vľavo, nie dole.
       const spodok = lista && lista.height > 0 && lista.width > innerWidth / 2 ? lista.top : innerHeight
@@ -45,7 +55,7 @@
   })
 </script>
 
-<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} />
+<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} onfocusin={() => oznamy.vsetky.length > 0 && nadPolom()} />
 
 {#snippet toast(t: Toast)}
   <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>
@@ -67,7 +77,7 @@
 {/snippet}
 
 <div class="miesto" bind:this={miesto}>
-  <div class="toasty netlacit" class:v-okne={vrchneOkno() !== undefined} bind:this={toasty}>
+  <div class="toasty netlacit" class:v-okne={vrchneOkno() !== undefined} class:hore bind:this={toasty}>
     <!-- Čítačka ohlási, čo do oblasti pribudne: bežný oznam počká, chyba nie. Každý oznam je len v jednej z nich, takže ho prečíta raz. -->
     <div aria-live="polite">{#each oznamy.vsetky.filter((t) => t.druh !== 'chyba') as t (t.id)}{@render toast(t)}{/each}</div>
     <div aria-live="assertive">{#each oznamy.vsetky.filter((t) => t.druh === 'chyba') as t (t.id)}{@render toast(t)}{/each}</div>
@@ -100,6 +110,12 @@
   :global([data-klavesnica]) .toasty {
     top: calc(var(--hore) + var(--m-3));
     bottom: auto;
+  }
+  @media (max-width: 899px) {
+    .hore {
+      top: calc(var(--hore) + var(--m-3));
+      bottom: auto;
+    }
   }
   .toast {
     position: relative;

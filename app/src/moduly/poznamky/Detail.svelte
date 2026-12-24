@@ -62,7 +62,8 @@
   const jeRodinna = $derived(!!poznamka && poznamka.priestor === rodina.hodnota?.info.hodnota().id)
 
   let otvorena = $state.raw<OtvorenaPoznamka>()
-  let chybaOtvorenia = $state(false)
+  /** `obsah`: text v zariadení chýba, jadro si ho pýta znova zo servera. */
+  let chybaOtvorenia = $state<'obsah' | 'ina'>()
   let lenCitanie = $state(false)
   let nastroje = $state.raw<StavNastrojov>()
   let editor = $state<{ pouzi: (n: Nastroj) => void; zaostri: () => void }>()
@@ -80,19 +81,27 @@
 
   // ── otvorenie a zatvorenie ──
   const zije = $derived(!!poznamka && poznamka.zmazane === undefined)
+  const spojenie = sleduj(() => jadro().synchronizacia.stav)
+  /** Keď chýbajúci text príde zo servera, zmení sa záznam poznámky a otvorí sa sama. */
+  let znova = $state(0)
   $effect(() => {
+    void poznamka
+    untrack(() => chybaOtvorenia === 'obsah' && znova++)
+  })
+  $effect(() => {
+    void znova
     const kniha = zije ? untrack(() => kde) : undefined
     if (!kniha) return
     let plati = true
     let moje: OtvorenaPoznamka | undefined
-    chybaOtvorenia = false
     kniha.otvor(id).then(
       (o) => {
         if (!plati) return void o.zatvor()
         moje = o
         otvorena = o
+        chybaOtvorenia = undefined
       },
-      () => plati && (chybaOtvorenia = true),
+      (chyba) => plati && (chybaOtvorenia = kodChyby(chyba) === 'offline' ? 'obsah' : 'ina'),
     )
     return () => {
       plati = false
@@ -192,6 +201,8 @@
     if (!poznamka) return []
     const p = poznamka
     const t = txt().editor
+    // Bez textu by sa skopíroval, poslal alebo rodine ukázal len názov.
+    if (chybaOtvorenia === 'obsah') return []
     const v: PolozkaMenu[] = [{ text: t.fotka, ikona: 'fotka', akcia: () => vyberFotky.click() }]
     if (rodina.hodnota && jadro().sukromny) {
       const lenDospeli = jeRodinna && p.okruh === 'dospeli'
@@ -253,7 +264,7 @@
         aria-label={poznamka.pripnuta ? txt().editor.odopnut : txt().editor.pripnut}
         onclick={() => skus(() => kde!.uprav(id, { pripnuta: !poznamka.pripnuta }))}><Ikona meno={poznamka.pripnuta ? 'pripnute' : 'pripnut'} /></button
       >
-      <Menu popis={txt().spolocne.viac} polozky={menu} />
+      {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
     {/if}
   </header>
 
@@ -269,7 +280,7 @@
           use:rastie={nazov}
           placeholder={txt().editor.nazov}
           aria-label={txt().editor.nazov}
-          readonly={lenCitanie}
+          readonly={lenCitanie || chybaOtvorenia === 'obsah'}
           maxlength="300"
           enterkeyhint="next"
           oninput={pisanyNazov}
@@ -296,7 +307,9 @@
           </div>
         {/if}
 
-        {#if chybaOtvorenia}
+        {#if chybaOtvorenia === 'obsah'}
+          <p class="oznam" role="status"><Ikona meno="info" velkost={22} />{spojenie.hodnota?.stav === 'synchronizovane' ? txt().editor.textNikde : txt().editor.textChyba}</p>
+        {:else if chybaOtvorenia}
           <p class="oznam">{txt().editor.neotvorilaSa}</p>
         {:else if otvorena}
           {#await modulEditora then { default: Editor }}

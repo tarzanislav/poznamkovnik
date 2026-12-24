@@ -156,6 +156,7 @@ export class JadroImpl implements Jadro {
         if (r.druh === 'pripomienky' || r.druh === 'terminy' || r.druh === DOKUMENT_LUDI || r.druh === DOKUMENT_ROZPOCTU || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
         this.#prepocitajStav()
       },
+      chybaObsah: (r) => this.#zlozky.get(r.priestor)?.sync.precitajZnova(r.okruh),
       neulozene: (r) => {
         // Text je len v pamäti a človek už možno nič neurobí; uloženie sa skúša samo, kým sa nepodarí.
         this.#uloz ??= setTimeout(() => {
@@ -317,6 +318,8 @@ export class JadroImpl implements Jadro {
       for (const r of [...m.values()]) {
         if (r.zmazaneTrvalo || r.druh === '' || (r.verziaProjekcie === VERZIA_PROJEKCIE && !chybaVytah(r)) || this.#zatvorene) continue
         await this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, async (d) => {
+          // Z chýbajúceho obsahu by vyšiel prázdny výťah a poznámka by prišla aj o názov v zozname.
+          if (d.neuplny) return
           this.spravca.prepocitaj(d, false)
           await this.#db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
         })

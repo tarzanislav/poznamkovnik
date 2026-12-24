@@ -322,6 +322,12 @@ dialog,
   border-bottom: 1px solid var(--linka);
 }
 
+/* Bez toho by sa slovo dlhšie než riadok (ruština pri dvojnásobnom písme) nezlomilo a okraj karty by ho odrezal. */
+.riadok > .obsah > b {
+  min-width: 0;
+  hyphens: auto;
+}
+
 li:last-child > .riadok > .obsah,
 li.riadok:last-child > .obsah {
   border-bottom-color: transparent;
