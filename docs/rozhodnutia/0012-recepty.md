@@ -101,7 +101,10 @@ Polia sú v 0001 §5 (M13). Čo sa oproti návrhu pridalo a prečo:
 
 - **`mnozstvo.do`** pri surovine: horný koniec rozsahu „2 – 3“.
 - **`nazov` pri jedle v jedálničku**: napísané jedlo („pizza“) a pri recepte jeho názov v tej chvíli. Súkromný recept v spoločnom jedálničku ostatní neotvoria, názov však vidia.
-- **`z_receptov` pri veci na zozname**: `{ jednotka, kolko }`, kde `kolko` je Id receptu → množstvo v gramoch, mililitroch alebo kusoch. Jednotka je vlastná, nie jednotka veci: verzia 0.1.2 pole nepozná a pri zmene kg na g ho nechá, ako je (2 kg by sa potom rátali ako 2 g). Zmena jednotky preto súčet nepokazí ani v novej verzii. Kusy, balenie a gramy sa sčítať nedajú, vtedy na zozname pribudne nová vec.
+- **`z_receptov` pri veci na zozname**: mapa Id receptu → `{ pocet, jednotka }` v gramoch, mililitroch alebo kusoch. Každý recept má vlastný kľúč, preto sa odoslania z dvoch telefónov bez spojenia sčítajú. Časť od človeka je v `mnozstvo.rucne` a **súčet sa ráta pri čítaní** (`packages/jadro/src/moduly/mnozstvo.ts`). `mnozstvo.pocet` je odpis súčtu pre 0.1.2; keď `rucne` chýba, množstvo naposledy zapísala 0.1.2 a jej číslo platí celé.
+- **Zmena jednotky** (kg na g, aj v 0.1.2) súčet nepokazí, lebo príspevky majú vlastnú. Kusy, balenie a gramy sa sčítať nedajú, vtedy na zozname pribudne nová vec.
+- **Tá istá vec z receptov dvakrát** (dvaja ju poslali bez spojenia) je na obrazovke jeden riadok: ten istý recept sa ráta raz a platí väčšie množstvo, rôzne recepty a časti od ľudí sa sčítajú. Nadbytočný záznam zmizne pri ďalšom odoslaní alebo úprave; ostáva vždy najstarší, aby dve zariadenia nezmazali každé iný. Vec napísaná rukou ostane zvlášť.
+- **Známe medze:** kým vec po súbežnom odoslaní niekto v novej verzii nezmení, 0.1.2 pri nej ukazuje menšie množstvo. Keď jeden telefón vec už kúpil a druhý bez spojenia poslal ten istý recept, ostane druhá na zozname nekúpená: radšej vec navyše než skrytá. Keď dvaja naraz prepíšu ručné množstvo, platí jedno z nich, ako doteraz.
 - Odškrtnuté suroviny, porcie a krok sú v nastavení zariadenia `m13.varenie` a platia 12 hodín. Časovače sú v `localStorage`.
 - `kuchyna` sa zatiaľ nezakladá; hodnotenie a história varenia skončia kódom `este_nie_je`.
 

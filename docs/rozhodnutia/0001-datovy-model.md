@@ -151,7 +151,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 
 ### M5 Nákupné zoznamy
 
-- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka }`), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`, `z_receptov` (nedeliteľné `{ jednotka, kolko }`: Id receptu → množstvo vo vlastnej jednotke, 0012)
+- dokument `zoznam`: `hlavicka` { `nazov`, `triedenie`, `obchod`, `zmazane`, **P** }, `polozky` (`LoroMovableList` máp): `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, jednotka, rucne }`; `rucne` je časť od človeka, 0012), `poznamka`, `kategoria`, `odskrtnute`, `odskrtol`, `odskrtnute_kedy`, `beriem`, `pridal`, `recept`, `priloha`, `z_receptov` {Id receptu → nedeliteľné `{ pocet, jednotka }`} (0012)
 - **Predvolený nákupný zoznam** je dokument `zoznam` s **odvodeným Id** (zásada 6, rozlíšenie `predvoleny`) a prázdnym `nazov` (= preložené „Nákup“). Zakladá ho jadro, nie modul; pri spojení účtov sa jeho položky vložia do predvoleného zoznamu cieľa (R3). Ostatné zoznamy majú náhodné Id.
 - `nakup.kategorie` (len vlastné): `nazov`, `ikona`, `poradie`
 - `nakup.obchody`: `nazov`, `retazec`, `mesto`, `poradie_kategorii` (nedeliteľné)

@@ -46,6 +46,7 @@ import { Hodnota } from '../sledovane'
 import { CeleDokumenty, type Surovy } from './cele-dokumenty'
 import { KolekciaLoro, type PopisKolekcie } from './kolekcia'
 import { cisloOkruhu, jedinyDokument, type KontextPriestoru, overPisanie, vratitelne } from './kontext'
+import { type Kolko, napisMnozstvo, naPrispevky, poleMnozstva, pridajPrispevky, rozoberMnozstvo, spojKolko, spojPoznamky, ukazMnozstvo } from './mnozstvo'
 
 export const POPIS_KATEGORII: PopisKolekcie<Kategoria> = {
   dokument: 'nakup',
@@ -71,16 +72,36 @@ export const POPIS_OBCHODOV: PopisKolekcie<Obchod> = {
 const mnozstvo = (x: { readonly mnozstvo?: string | null | undefined; readonly jednotka?: string | null | undefined }): object | undefined =>
   x.mnozstvo == null && x.jednotka == null ? undefined : bezPrazdnych({ pocet: x.mnozstvo ?? undefined, jednotka: x.jednotka ?? undefined })
 
+const surovePrispevky = (m: LoroMap): unknown => (m.get('z_receptov') as LoroMap | undefined)?.toJSON()
+const kolko = (m: LoroMap): Kolko => rozoberMnozstvo(m.get('mnozstvo'), surovePrispevky(m))
+
+/** Príspevky sa zapisujú po receptoch a len rozdiel, aby sa odoslania z dvoch zariadení spojili (moduly/mnozstvo.ts). */
+function zapisKolko(m: LoroMap, k: Kolko): void {
+  m.set('mnozstvo', poleMnozstva(k) as never)
+  if (k.recepty.size === 0 && m.get('z_receptov') === undefined) return
+  const v = m.ensureMergeableMap('z_receptov')
+  for (const id of v.keys()) if (!k.recepty.has(id)) v.delete(id)
+  for (const [id, p] of k.recepty) {
+    const uz = objekt(v.get(id))
+    if (uz['pocet'] !== p.pocet || uz['jednotka'] !== p.jednotka) v.set(id, { ...p })
+  }
+}
+
+/** Nová položka; tú ešte nikto iný nemá, preto pri nej na ručnej časti nezáleží, kým ju neposlal recept. */
+function zapisNove(m: LoroMap, p: Pick<Polozka, 'mnozstvo' | 'jednotka' | 'z_receptov'>): void {
+  const recepty = naPrispevky(p.z_receptov)
+  if (recepty.size === 0) nastavPole(m, 'mnozstvo', mnozstvo(p))
+  else zapisKolko(m, napisMnozstvo(recepty, p.mnozstvo, p.jednotka))
+}
+
 const POLOZKY = 'polozky'
 const JEDNODUCHE = ['nazov', 'poznamka', 'kategoria', 'recept', 'priloha'] as const
 
 function zPolozky(s: Surovy): Polozka {
-  const m = objekt(s['mnozstvo'])
   return bezPrazdnych({
     id: text(s['id']),
     nazov: text(s['nazov']),
-    mnozstvo: textAleboNic(m['pocet']),
-    jednotka: textAleboNic(m['jednotka']) as Jednotka | undefined,
+    ...ukazMnozstvo(s['mnozstvo'], s['z_receptov']),
     poznamka: textAleboNic(s['poznamka']),
     kategoria: textAleboNic(s['kategoria']),
     odskrtnute: s['odskrtnute'] === true,
@@ -90,13 +111,7 @@ function zPolozky(s: Surovy): Polozka {
     pridal: text(s['pridal']),
     recept: textAleboNic(s['recept']),
     priloha: textAleboNic(s['priloha']),
-    z_receptov: zReceptov(objekt(s['z_receptov'])),
   })
-}
-
-function zReceptov({ jednotka, kolko }: Surovy): ZReceptov | undefined {
-  if (typeof jednotka !== 'string') return undefined
-  return { jednotka: jednotka as Jednotka, kolko: Object.fromEntries(Object.entries(objekt(kolko)).filter(([, x]) => typeof x === 'string')) as Record<Id, string> }
 }
 
 const zoznamPoloziek = (doc: LoroDoc): LoroMovableList => doc.getMovableList(POLOZKY)
@@ -343,8 +358,7 @@ export class ZoznamyJadra implements Zoznamy {
         const m = l.insertContainer(l.length, new LoroMap())
         m.set('id', noveId(teraz))
         for (const x of JEDNODUCHE) nastavPole(m, x, p[x])
-        nastavPole(m, 'mnozstvo', mnozstvo(p))
-        nastavPole(m, 'z_receptov', p.z_receptov)
+        zapisNove(m, p)
         m.set('odskrtnute', false)
         m.set('pridal', this.k.ja)
         nastavPole(m, 'zdroj', zdroj)
@@ -371,8 +385,7 @@ export class ZoznamyJadra implements Zoznamy {
         const m = l.insertContainer(l.length, new LoroMap())
         m.set('id', p.id)
         for (const x of JEDNODUCHE) if (typeof p[x] === 'string') m.set(x, p[x])
-        nastavPole(m, 'mnozstvo', mnozstvo(p))
-        if (p.z_receptov !== undefined) m.set('z_receptov', objekt(p.z_receptov) as never)
+        zapisNove(m, p)
         m.set('odskrtnute', p.odskrtnute === true)
         m.set('pridal', this.k.ja)
         pridane++
@@ -392,18 +405,55 @@ export class ZoznamyJadra implements Zoznamy {
   async upravPolozku(zoznam: Id, polozka: Id, zmena: ZmenaPolozky): Promise<void> {
     overVelkost(zmena)
     await this.#zmenPolozku(zoznam, polozka, 'polozka', (m) => {
-      for (const x of ['nazov', 'poznamka', 'kategoria', 'priloha', 'z_receptov'] as const) if (zmena[x] !== undefined) nastavPole(m, x, zmena[x])
-      if (zmena.mnozstvo !== undefined || zmena.jednotka !== undefined) {
-        const teraz = objekt(m.get('mnozstvo'))
-        nastavPole(
-          m,
-          'mnozstvo',
-          mnozstvo({
-            mnozstvo: zmena.mnozstvo === undefined ? textAleboNic(teraz['pocet']) : zmena.mnozstvo,
-            jednotka: zmena.jednotka === undefined ? textAleboNic(teraz['jednotka']) : zmena.jednotka,
-          }),
-        )
-      }
+      for (const x of ['nazov', 'poznamka', 'kategoria', 'priloha'] as const) if (zmena[x] !== undefined) nastavPole(m, x, zmena[x])
+      const teraz = ukazMnozstvo(m.get('mnozstvo'), surovePrispevky(m))
+      const [pocet, jednotka] = [zmena.mnozstvo === undefined ? teraz.mnozstvo : (zmena.mnozstvo ?? undefined), zmena.jednotka === undefined ? teraz.jednotka : (zmena.jednotka ?? undefined)]
+      // Kto zmenil len poznámku, množstvo neprepisuje: niekto iný ho v tej chvíli mohol zmeniť.
+      if (zmena.z_receptov === undefined && pocet === teraz.mnozstvo && jednotka === teraz.jednotka) return
+      zapisKolko(m, napisMnozstvo(zmena.z_receptov === undefined ? kolko(m).recepty : naPrispevky(zmena.z_receptov), pocet, jednotka))
+    })
+  }
+
+  async prispejNaPolozku(zoznam: Id, polozka: Id, z: ZReceptov, jednotka?: Jednotka): Promise<Vratitelne> {
+    overVelkost(z)
+    let pred: Kolko | undefined
+    let po: Kolko | undefined
+    await this.#zmenPolozku(zoznam, polozka, 'polozka', (m) => {
+      pred = kolko(m)
+      po = pridajPrispevky(pred, z, jednotka)
+      zapisKolko(m, po)
+    })
+    return vratitelne(this.k, () =>
+      this.#zmenPolozku(zoznam, polozka, 'polozka', (m) => {
+        const teraz = kolko(m)
+        const recepty = new Map(teraz.recepty)
+        for (const id of Object.keys(z.kolko)) {
+          const bolo = pred!.recepty.get(id)
+          if (bolo === undefined) recepty.delete(id)
+          else recepty.set(id, bolo)
+        }
+        // Čo medzitým zmenil niekto iný, ostane.
+        const rucne = teraz.rucne === po!.rucne ? pred!.rucne : teraz.rucne
+        zapisKolko(m, { jednotka: pred!.jednotka ?? teraz.jednotka, rucne, recepty })
+        if (rucne === undefined && recepty.size === 0) m.delete('mnozstvo')
+      }),
+    )
+  }
+
+  async spojPolozky(zoznam: Id, polozka: Id, ostatne: readonly Id[]): Promise<void> {
+    await this.hlavicky.zmenPolozky(zoznam, 'polozka', (l) => {
+      const mapy = [polozka, ...ostatne.filter((id) => id !== polozka)].flatMap((id) => {
+        const i = indexPolozky(l, id)
+        return i < 0 ? [] : [l.get(i) as LoroMap]
+      })
+      const hlavna = mapy[0]
+      if (hlavna === undefined || hlavna.get('id') !== polozka) throw new Chyba('nenajdene')
+      const zReceptov = mapy.map(kolko).filter((k) => k.recepty.size > 0)
+      if (zReceptov.length > 1) zapisKolko(hlavna, spojKolko(zReceptov))
+      const poznamka = spojPoznamky(mapy.map((m) => textAleboNic(m.get('poznamka'))))
+      if (poznamka !== hlavna.get('poznamka')) nastavPole(hlavna, 'poznamka', poznamka)
+      for (const x of ['kategoria', 'beriem', 'priloha', 'recept']) if (hlavna.get(x) === undefined) nastavPole(hlavna, x, mapy.map((m) => m.get(x)).find((y) => y !== undefined))
+      for (const m of mapy.slice(1)) l.delete(indexPolozky(l, String(m.get('id'))), 1)
     })
   }
 

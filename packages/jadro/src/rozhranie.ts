@@ -343,10 +343,7 @@ export interface Polozka {
   readonly z_receptov?: ZReceptov;
 }
 
-/**
- * Koľko z množstva sem poslali recepty. Mení sa vždy celé a má **vlastnú** jednotku: verzia 0.1.2 toto pole nepozná a pri
- * zmene jednotky veci (kg na g) ho nechá, ako je.
- */
+/** Koľko z množstva pridali recepty. Jednotka je vlastná, nie jednotka veci. */
 export interface ZReceptov {
   readonly jednotka: Jednotka;
   /** Id receptu → koľko. */
@@ -392,6 +389,16 @@ export interface Zoznamy {
   /** `zdroj` je voľný text pre značku pôvodu (napr. "recept", "zachytenie"). */
   pridajPolozky(zoznam: Id, polozky: readonly NovaPolozka[], zdroj?: string): Promise<Vratitelne>;
   upravPolozku(zoznam: Id, polozka: Id, zmena: ZmenaPolozky): Promise<void>;
+  /**
+   * Recepty pošlú na vec, koľko z nej potrebujú. Čo tie isté recepty poslali minule, sa nahradí; čo pridal človek a iné
+   * recepty, ostane. Odoslania z dvoch zariadení bez spojenia sa sčítajú. `jednotka` platí, keď vec množstvo nemala.
+   */
+  prispejNaPolozku(zoznam: Id, polozka: Id, z: ZReceptov, jednotka?: Jednotka): Promise<Vratitelne>;
+  /**
+   * Z rovnakých vecí, ktoré vznikli súbežne, ostane jedna: `polozka` dostane, čo poslali recepty a pridali ľudia pri
+   * ostatných, a tie zmiznú. Ktorá ostane, musí na každom zariadení vyjsť rovnako.
+   */
+  spojPolozky(zoznam: Id, polozka: Id, ostatne: readonly Id[]): Promise<void>;
   odskrtni(zoznam: Id, polozka: Id, odskrtnute: boolean): Promise<void>;
   /**
    * Človek so zoznamom práve chodí po obchode. Kým sa naň nikto iný nepozerá, odškrtnutia sa zbierajú do
