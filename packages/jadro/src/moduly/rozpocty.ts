@@ -17,7 +17,7 @@ import type {
 } from '../rozhranie'
 import { dalsiaSplatnost } from '../rozpocet/platby'
 import { dosiahnuteLimity, KATEGORIE_ROZPOCTU, mesiacRozpoctu, OSTATNE, prehladMesiaca } from '../rozpocet/pocty'
-import { DRUHY_TRANSAKCIE, jeDatumRozpoctu, jeMena, overKategoriu, overPlatbu, overRozpocet, overTransakciu, idVydavkov, POSLEDNY_ROK, PRVY_ROK, vydavokZPlatby } from '../rozpocet/zaznamy'
+import { DRUHY_TRANSAKCIE, idVydavkov, jeDatumRozpoctu, jeMena, overKategoriu, overPlatbu, overRozpocet, overTransakciu, POSLEDNY_ROK, PRVY_ROK, vydavokZPlatby } from '../rozpocet/zaznamy'
 import { Hodnota } from '../sledovane'
 import { KolekciaLoro, type PopisKolekcie } from './kolekcia'
 import { jedinyDokument, type KontextPriestoru, OKRUHY, overPisanie, vratitelne } from './kontext'
