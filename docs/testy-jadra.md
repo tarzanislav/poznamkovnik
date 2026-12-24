@@ -223,6 +223,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R65 | **Pripomenutie nápadu v pláne:** tiché hodiny, zmeškané, zmenený čas, hotový a zmazaný nápad, vypnutý modul; telefón a server. | Ozve sa raz a otvorí nápad; hotový, zmazaný a z vypnutého modulu mlčí; server text nevidí. | 0014 | hotovy |
 | R66 | **Kto nápady vidí a čo prežije:** prvý nápad na dvoch zariadeniach bez internetu, kôš, neplatný zápis, stav z novšej verzie, člen rodiny, záloha a spojenie účtov. | Oba nápady sú v jednom dokumente; rodina nemá dokument ani kľúč; odkaz na poznámku vedie po spojení na tú istú poznámku. | 0014 | hotovy |
 | R67 | **Náhodné série** ako R33 nad nápadmi. Celok: `SERIA=napady SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | Rovnaký `stav` aj to, čo vidno; čo nikto nezmazal, vidno všade; každý nápad raz. | 0014 | hotovy |
+| R68 | **Windows pri hodinách:** dve pripomienky prejdú, kým obal nezvoní; okno je otvorené, potom zavreté; to isté so skrytým textom a v tichých hodinách. | S otvoreným oknom ich systém nehlási, povie to pruh. Po zavretí príde jeden súhrn, raz, a ostane, kým sa okno neotvorí. Plán pre Android sa nemení. | 0015 | hotovy |
 
 ## V – Server
 
@@ -306,6 +307,21 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 | O5 | 21. odkaz z jednej adresy, minutý denný podiel, 501. odkaz, plných 5 MB; popri tom synchronizácia, nový účet a záchranná záloha. | Každé odmietnuté správnym stavom, `brana` nedotknutá, synchronizácia aj autor pracujú ďalej. | – | hotovy |
 | O6 | Údaje o zariadení pri účte, v ktorom je `KANARIK` v poznámke, mene, názve rodiny, zariadenia aj v texte chyby; porovnanie poslaného s tým, čo bolo na obrazovke. | Len šesť vymenovaných riadkov, bez `KANARIK`, Id a modelu telefónu; odíde presne to isté. | – | hotovy |
 | O7 | Prázdny kľúč v `odkazy.json`. | Aplikácia časť neponúkne a nič nepošle, server na `/o/` odpovie 404 a objektu sa nedotkne. | – | hotovy |
+
+## W – Aplikácia pre Windows (0015)
+
+Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`), pod účtom bez práv správcu aj pod prihláseným. Oznámenia vidí len prihlásený účet, preto sa W4 a W5 merajú pod ním.
+
+| # | Vstup | Očakávaný výsledok |
+| --- | --- | --- |
+| W1 | Tichá inštalácia bez práv správcu, prvé spustenie, účet, poznámka, ukončenie, nové spustenie. | Účet sa otvorí z úschovy a telo poznámky je celé. |
+| W2 | Súbor s kľúčom; jeden zmenený bajt v ňom; cesta v mene; príkazy mimo zoznamu. | Súbor je z DPAPI a nie je v ňom čitateľný text. S poškodeným sa aplikácia nespustí, povie to, nový účet neponúkne a súbor nezmení. Ostatné odmietne. |
+| W3 | Druhé spustenie; zavretie okna s účtom a bez neho; `--na-pozadi`; `--ukonci`. | Beží raz. S účtom ostane pri hodinách a prvý raz to povie, bez neho sa ukončí. Po prihlásení je bez okna. Na požiadanie sa uloží a skončí. |
+| W4 | Pripomienka zapísaná v okne, okno sa zavrie. | Zaznie oznámením Windows do 5 s od času, raz, a jadro o tom vie. Po ukončení oznámenie zmizne. |
+| W5 | Ctrl + Shift + Medzerník so zavretým oknom; skratka, ktorú drží iný program; Ctrl + C. | Okno vpredu s kurzorom v rýchlom zápise; „obsadená“; odmietnutá. |
+| W6 | Novšia verzia cez bežiacu staršiu, staršia cez novšiu. | Poznámka, účet aj spúšťanie s Windows ostanú; staršia sa nenainštaluje. |
+| W7 | Odinštalovanie s bežiacou aplikáciou, nová inštalácia, odinštalovanie so zmazaním dát. | Dáta ostanú a po inštalácii sú späť; zmažú sa, len keď sa to zvolí. Spúšťanie s Windows zmizne vždy. |
+| W8 | Mierka 150 a 200 %. | Nič nepreteká; snímky sú v prílohe behu. |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 

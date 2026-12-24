@@ -1,0 +1,51 @@
+# Poznámkovník do počítača s Windows
+
+- Stav: návrh návodu, 24. 12. 2026. **Aplikácia ešte nie je zverejnená.** Inštalácia je vyskúšaná na skutočnom Windows na GitHube. Okná s varovaním tam nevzniknú, ich texty sú zo všeobecných znalostí a na slovenskom Windows ich treba pozrieť. Čo sa overiť nedalo, je na konci.
+- Potrebuješ Windows 10 alebo 11 a pri prvej inštalácii internet. Heslo správcu netreba.
+
+## Najjednoduchšie: bez inštalácie
+
+Otvor odkaz na Poznámkovník v prehliadači Edge alebo Chrome. Všetko je v ňom rovnaké, len pripomienky neprídu, keď je zavretý.
+
+## Inštalácia
+
+**Inštaluj iba z odkazu, ktorý si dostal od človeka, ktorého poznáš, a len vtedy, keď ho čakáš.** Ak ťa niekto súri alebo ti pritom telefonuje, nerob to.
+
+1. Klikni na odkaz a súbor `Poznamkovnik-Windows.exe` si stiahni. Ak prehliadač napíše, že sa bežne nesťahuje, pri súbore cez **…** vyber **Zachovať**.
+2. Súbor otvor. Windows ukáže modré okno „Systém Windows ochránil váš počítač“. Znamená to, že nevie, kto aplikáciu vyrobil, lebo nemáme platený podpis. Nehovorí, že je v nej vírus.
+3. Klikni na **Ďalšie informácie** a potom na **Spustiť aj tak**.
+4. Klikaj na **Ďalej**, kým sa neukáže **Dokončiť**.
+
+### Keď to Windows nedovolí
+
+- **Tlačidlo „Spustiť aj tak“ tam nie je:** počítač má zapnuté Inteligentné riadenie aplikácií, alebo je školský či firemný. Nič nevypínaj a použi Poznámkovník v prehliadači.
+- **Antivírus súbor zmazal alebo označil za škodlivý:** neinštaluj ho a napíš tomu, kto ti poslal odkaz.
+- **Nepodarilo sa nainštalovať WebView2:** skontroluj internet a spusti súbor znova.
+
+## Ako sa používa
+
+- **Zavretím okna sa Poznámkovník neukončí.** Ostane pri hodinách vpravo dole, niekedy pod malou šípkou, a pripomienky zazvonia. Kliknutím na ikonu okno otvoríš.
+- **Ukončíš ho** pravým tlačidlom na ikone a **Ukončiť**. Potom sa pripomienky neozvú, kým ho znova neotvoríš.
+- **Ctrl + Shift + Medzerník** otvorí rýchly zápis, aj keď robíš v inom programe. Skratku zmeníš alebo vypneš v Nastaveniach v časti **Na tomto počítači**. Vo Worde táto skratka robí nezlomiteľnú medzeru; ak ju používaš, zvoľ si v Poznámkovníku inú.
+- **Aby sa pripomienky ozvali aj po zapnutí počítača,** zapni v tej istej časti **Spúšťať s Windows**.
+- **Keď pripomienku nevidno:** Windows ju v režime Nerušiť uloží potichu medzi oznámenia. Otvoríš ich kliknutím na hodiny.
+
+## Nová verzia
+
+Poznámkovník sa vo Windows zatiaľ neobnovuje sám. V **Nastaveniach**, v časti **O aplikácii**, klikni na **Nová verzia**, stiahni nový súbor a spusti ho. Bežiaca aplikácia sa sama uloží a zavrie, nová ju nahradí a poznámky ostanú. Nič netreba odinštalovať.
+
+## Odinštalovanie
+
+**Nastavenia Windows → Aplikácie → Poznámkovník → Odinštalovať.** Poznámky v počítači ostanú a po novej inštalácii sú späť. Ak ich chceš zmazať, zaškrtni **Zmazať aj poznámky a účet z tohto počítača**. Ak nemáš iné zariadenie, najprv si odlož záchranný kód.
+
+## Čo overiť na skutočnom počítači
+
+Na stroji GitHubu sa nedá všetko. Pred zverejnením treba raz prejsť:
+
+1. varovania pri sťahovaní a inštalácii na slovenskom Windows 10 a 11 (texty vyššie);
+2. počítač, ktorý WebView2 nemá;
+3. kliknutie na oznámenie a na **Odložiť o hodinu**, oznámenie na zamknutej obrazovke a v režime Nerušiť;
+4. pripomienku po prebudení zo spánku a po reštarte so zapnutým spúšťaním s Windows;
+5. ikonu a jej ponuku pri hodinách, aj pod šípkou;
+6. fotoaparát pri pripájaní telefónu QR kódom a tlač zoznamu;
+7. dva monitory s rôznou mierkou.
