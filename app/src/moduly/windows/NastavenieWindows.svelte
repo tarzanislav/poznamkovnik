@@ -40,13 +40,17 @@
   let obsadena = $state.raw<Skratka>()
   let nehodiSa = $state(false)
   let caka = $state(false)
-  let tlacidlo = $state<HTMLButtonElement>()
 
   $effect(() => {
     if (ulozena.nacitane && skratka) void windows?.skratka(skratka).then((v) => (obsadena = v === 'obsadena' ? skratka : undefined))
   })
 
   const uloz = (s: Skratka | null) => skus(() => nastavenia.nastavZariadenie(KLUC_SKRATKY, s))
+  /** Prestane čakať na klávesy; čo sa povedalo o neúspešnom pokuse, už neplatí. */
+  function dost() {
+    caka = nehodiSa = false
+    if (obsadena !== skratka) obsadena = undefined
+  }
   async function zapni(ano: boolean) {
     caka = nehodiSa = false
     obsadena = undefined
@@ -57,10 +61,10 @@
   async function klaves(e: KeyboardEvent) {
     if (!caka) return
     // Tab nesmie nikoho uväzniť.
-    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey) return void (caka = false)
+    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey) return dost()
     e.preventDefault()
     e.stopPropagation()
-    if (e.key === 'Escape') return void (caka = false)
+    if (e.key === 'Escape') return dost()
     const nova = zKlavesov(e)
     if (!nova || e.repeat) return
     nehodiSa = !jePlatna(nova)
@@ -83,7 +87,7 @@
       <Prepinac nazov={t.skratka} popis={skratka ? t.skratkaPopis(menoSkratky(skratka)) : ''} zapnute={skratka !== null} zmena={(ano) => void zapni(ano)} />
       {#if skratka}
         <p class="male" class:chyba={obsadena || nehodiSa} role="status">{#if obsadena}{t.obsadena(menoSkratky(obsadena))}{:else if nehodiSa}{t.nehodiSa}{:else if caka}{t.stlac}{/if}</p>
-        <button class="tl" bind:this={tlacidlo} aria-pressed={caka} onclick={() => ((caka = !caka), (nehodiSa = false))} onkeydown={klaves} onblur={() => (caka = false)}>{caka ? txt().spolocne.zrusit : t.zmenit}</button>
+        <button class="tl" aria-pressed={caka} onclick={() => (caka ? dost() : (caka = true))} onkeydown={klaves} onblur={dost}>{caka ? txt().spolocne.zrusit : t.zmenit}</button>
       {/if}
     </div>
   {/if}
