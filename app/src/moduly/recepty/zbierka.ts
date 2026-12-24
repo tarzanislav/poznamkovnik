@@ -14,11 +14,15 @@ export type JazykZbierky = 'sk' | 'cs'
 export const maZbierku = (jazyk: Jazyk): jazyk is JazykZbierky => jazyk === 'sk' || jazyk === 'cs'
 
 export interface UdajeReceptu {
-  readonly druh: 'polievka' | 'hlavne' | 'priloha' | 'sladke' | 'ranajky'
+  readonly druh: 'polievka' | 'hlavne' | 'priloha' | 'pecivo' | 'sladke' | 'ranajky'
   readonly porcie: number
   /** Od začiatku po podávanie aj s čakaním; bez namáčania cez noc, to hovorí `den_vopred`. */
   readonly minut: number
+  /** Koľko z toho človek naozaj robí; ostatné je čakanie. Len tam, kde sa to veľmi líši. */
+  readonly praca?: number
   readonly bez_masa?: boolean
+  /** Vianoce a Veľká noc. */
+  readonly sviatky?: boolean
   readonly den_vopred?: boolean
   /** Uvaril to už niekto podľa tohto zápisu? Mení sa ručne v obsah/recepty/zbierka.json. */
   readonly vyskusane: boolean
@@ -28,16 +32,19 @@ export interface ZnenieReceptu {
   /** Riadky tak, ako by ich napísal človek; rozoberú sa tým istým rozborom. */
   readonly suroviny: readonly string[]
   readonly kroky: readonly string[]
+  /** „Čo sa stalo: čo s tým“, pre toho, kto to robí prvý raz. */
+  readonly rady?: readonly string[]
 }
 export interface ReceptZbierky extends Recept {
   readonly udaje: UdajeReceptu
+  readonly rady: readonly string[]
 }
 
 export const LICENCIA = 'CC BY-SA 4.0'
 
 export function zlozZbierku(udaje: Readonly<Record<string, UdajeReceptu>>, znenia: Readonly<Record<string, ZnenieReceptu>>, zdroj: string): readonly ReceptZbierky[] {
   return Object.entries(udaje).map(([kluc, u]): ReceptZbierky => {
-    const { nazov, suroviny, kroky } = znenia[kluc]!
+    const { nazov, suroviny, kroky, rady = [] } = znenia[kluc]!
     return {
       id: PREDPONA + kluc,
       nazov,
@@ -49,6 +56,7 @@ export function zlozZbierku(udaje: Readonly<Record<string, UdajeReceptu>>, zneni
       zdroj_nazov: zdroj,
       licencia: LICENCIA,
       udaje: u,
+      rady,
       // V jadre nie je, nemá teda ani priestor, ani autora.
       priestor: '',
       okruh: 'vsetci',
@@ -59,11 +67,12 @@ export function zlozZbierku(udaje: Readonly<Record<string, UdajeReceptu>>, zneni
   })
 }
 
-export const STITKY = ['polievky', 'hlavne', 'bez_masa', 'sladke', 'rychle'] as const
+export const STITKY = ['rychle', 'polievky', 'hlavne', 'bez_masa', 'priloha', 'pecivo', 'sladke', 'ranajky', 'sviatky'] as const
 export type Stitok = (typeof STITKY)[number]
 export function maStitok({ udaje: u }: Pick<ReceptZbierky, 'udaje'>, stitok: Stitok): boolean {
   if (stitok === 'polievky') return u.druh === 'polievka'
   if (stitok === 'bez_masa') return u.bez_masa === true
+  if (stitok === 'sviatky') return u.sviatky === true
   if (stitok === 'rychle') return u.minut <= 30 && !u.den_vopred
   return u.druh === stitok
 }
@@ -75,7 +84,8 @@ export const novyZoZbierky = (r: ReceptZbierky): NovyRecept => ({
   nazov: r.nazov,
   porcie: r.porcie,
   suroviny: r.suroviny.map(({ id: _, ...s }) => s),
-  kroky: r.kroky.map(({ text }) => ({ text })),
+  // Vlastný recept rady nemá kam dať, preto idú za posledný krok.
+  kroky: [...r.kroky.map(({ text }) => text), ...r.rady].map((text) => ({ text })),
   jedla_dna: [],
   stitky: [],
   zdroj_nazov: r.zdroj_nazov!,
