@@ -9,6 +9,7 @@ Bezplatná aplikácia na poznámky a nákupné zoznamy pre rodinu, bez reklám. 
 - poznámky so zošitmi, štítkami, hľadaním a košom, nákupné zoznamy s režimom v obchode
 - Prehľad: čo je dnes dôležité, sviatky a meniny; na požiadanie počasie
 - rodina: spoločné zoznamy a poznámky, veci len pre dospelých, spoločné zariadenie (napríklad tablet v kuchyni)
+- pre učiteľov na požiadanie prázdniny a termíny školského roka, porady a odkazy (po slovensky a po česky)
 - bez e-mailu a hesla; ďalšie zariadenie sa pripojí QR kódom, stratené poznámky vráti záchranný kód
 - funguje bez internetu, v slovenčine, češtine, angličtine, nemčine a ruštine
 

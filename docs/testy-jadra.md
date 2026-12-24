@@ -226,6 +226,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R65 | **Pripomenutie nápadu v pláne:** tiché hodiny, zmeškané, zmenený čas, hotový a zmazaný nápad, vypnutý modul; telefón a server. | Ozve sa raz a otvorí nápad; hotový, zmazaný a z vypnutého modulu mlčí; server text nevidí. | 0014 | hotovy |
 | R66 | **Kto nápady vidí a čo prežije:** prvý nápad na dvoch zariadeniach bez internetu, kôš, neplatný zápis, stav z novšej verzie, člen rodiny, záloha a spojenie účtov. | Oba nápady sú v jednom dokumente; rodina nemá dokument ani kľúč; odkaz na poznámku vedie po spojení na tú istú poznámku. | 0014 | hotovy |
 | R67 | **Náhodné série** ako R33 nad nápadmi. Celok: `SERIA=napady SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | Rovnaký `stav` aj to, čo vidno; čo nikto nezmazal, vidno všade; každý nápad raz. | 0014 | hotovy |
+| R75 | **Nastavenie časti pre učiteľov:** na jednom zariadení kraj školy a zapnutie, na druhom súbežne iné nastavenie, potom zrušenie kraja; druhý dospelý v rodine. | Prídu na všetky moje zariadenia, súbežná zmena ostane; druhému členovi rodiny sa nezapne nič. | 0016 | hotovy |
 
 ## V – Server
 

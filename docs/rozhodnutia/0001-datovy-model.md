@@ -211,8 +211,8 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 ### M10 Nastavenia účtu (dokument `ucet`)
 
 - `profil`: `meno`, `farba`
-- `nastavenia`: `mena`, `tiche_hodiny` (nedeliteľné: **zoznam intervalov** `{ od, do, dni }`; rozhranie pre viac intervalov môže prísť neskôr, R2), `rezim_fotiek`, `tyzdenny_prehlad` (nedeliteľné `{ den, cas }`), `skryt_text_upozorneni`, `kroky_narodenin` a `kroky_menin` (nedeliteľné, 0011), `pamatas_si` (M9), `predvoleny_zoznam` (nedeliteľné `{ priestor, zoznam }`; M4, M5) (R5)
-- `moduly`, `uvody`: mergeable mapy Id modulu → áno/nie
+- `nastavenia`: `mena`, `tiche_hodiny` (nedeliteľné: **zoznam intervalov** `{ od, do, dni }`; rozhranie pre viac intervalov môže prísť neskôr, R2), `rezim_fotiek`, `tyzdenny_prehlad` (nedeliteľné `{ den, cas }`), `skryt_text_upozorneni`, `kroky_narodenin` a `kroky_menin` (nedeliteľné, 0011), `pamatas_si` (M9), `predvoleny_zoznam` (nedeliteľné `{ priestor, zoznam }`; M4, M5) (R5), `oblast_skoly` (`SK/BA`, `CZ/Kladno`; 0016)
+- `moduly`, `uvody`: mergeable mapy Id modulu → áno/nie. Chýbajúci modul je zapnutý, len `ucitel` je zapnutý až pri `áno` (0016)
 - `klucenka`: 0003 §3
 
 M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
@@ -228,6 +228,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | ktorý rozpočet je otvorený (`m14.rozpocet`) | na spoločne používanom počítači môže byť iný než v telefóne (0013) |
 | ktoré staršie nápady sa už pripomenuli (`m9.spomienky`), do kedy je odložené týždenné prezretie (`m9.prezretie`) | mení sa samo (0014) |
 | či je pri poli mikrofón a či človek návod už videl (`m3.diktovanie`, `m3.navod`) | každé zariadenie má inú klávesnicu (0014) |
+| ktoré navrhované úlohy človek nechce vidieť (`ucitel.skryte`) | drobnosť, ktorá za synchronizáciu nestojí (0016) |
 | lístky na ploche (poloha, veľkosť, režim) | viazané na monitor; lístky jadro neotvárajú, údaje im posiela hlavné okno (0002 §4.4) |
 | koncept spätnej väzby | neopúšťa zariadenie |
 | projekcia na čítanie, index hľadania a uložené holé texty na hľadanie | dajú sa postaviť znova |
