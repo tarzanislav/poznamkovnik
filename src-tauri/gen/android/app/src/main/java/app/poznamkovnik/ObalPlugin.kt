@@ -72,6 +72,15 @@ internal class VzhladArg {
 }
 
 @InvokeArg
+internal class HlasArg {
+  /** Podľa neho webová časť spozná, ktoré čítanie sa skončilo. */
+  var cislo: Int = 0
+  lateinit var text: String
+  /** Dvojpísmenový kód, napríklad „sk“. */
+  lateinit var jazyk: String
+}
+
+@InvokeArg
 internal class PlanArg {
   /** Celý plán ako JSON; jeho tvar pozná `Budiky`. */
   lateinit var plan: String
@@ -101,6 +110,7 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   private val vlaknoBudikov = Executors.newSingleThreadExecutor()
   private val uschova = UschovaKlucov(aktivita.applicationContext)
   private val aktualizacia = Aktualizacia(aktivita)
+  private val hlas = Hlas(aktivita.applicationContext) { trigger("docitane", JSObject().apply { put("cislo", it) }) }
 
   private var web: WebView? = null
   private var zdielane: JSObject? = null
@@ -128,6 +138,8 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   override fun onRestart(activity: AppCompatActivity) = Budiky.popredie(aktivita, true)
 
   override fun onStop(activity: AppCompatActivity) = Budiky.popredie(aktivita, false)
+
+  override fun onDestroy(activity: AppCompatActivity) = hlas.uvolni()
 
   // ── zdieľanie do aplikácie ──
 
@@ -253,6 +265,38 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     val tlac = aktivita.getSystemService(Context.PRINT_SERVICE) as PrintManager
     val nazov = "Poznámkovník"
     tlac.print(nazov, stranka.createPrintDocumentAdapter(nazov), PrintAttributes.Builder().build())
+    JSObject()
+  }
+
+  // ── čítanie nahlas ──
+
+  /** Splní sa, keď sa čítanie začne; koniec ohlási udalosť „docitane“ s rovnakým číslom. */
+  @Command
+  fun hlasCitaj(invoke: Invoke) {
+    val a = argumenty(invoke, HlasArg::class.java) ?: return
+    hlas.citaj(a.cislo, a.text, a.jazyk) { vysledok ->
+      vysledok.fold(
+        { invoke.resolve(JSObject().apply { put("hlas", it) }) },
+        { odmietni(invoke, it) }
+      )
+    }
+  }
+
+  @Command
+  fun hlasZastav(invoke: Invoke) = praca(invoke, null) {
+    hlas.zastav()
+    JSObject()
+  }
+
+  /** Obrazovka „Prevod textu na reč“ nemá v Androide verejné meno; keď ju telefón nepozná, otvoria sa nastavenia. */
+  @Command
+  fun hlasNastavenia(invoke: Invoke) = praca(invoke, null) {
+    hlas.uvolni()
+    try {
+      aktivita.startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+    } catch (e: Exception) {
+      aktivita.startActivity(Intent(Settings.ACTION_SETTINGS))
+    }
     JSObject()
   }
 
@@ -474,10 +518,11 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     if (kde == null) uloha.run() else kde.execute(uloha)
   }
 
-  private fun odmietni(invoke: Invoke, e: Exception) {
+  private fun odmietni(invoke: Invoke, e: Throwable) {
     val kod = when (e) {
       is UschovaKlucov.Chyba -> e.kod
       is Stahovanie.Chyba -> e.kod
+      is Hlas.Chyba -> "bez_hlasu"
       is IllegalArgumentException -> "neplatne"
       is IOException -> "io"
       else -> "nejde"

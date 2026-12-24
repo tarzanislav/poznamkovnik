@@ -8,7 +8,7 @@
 | Obrazovka | Čo ukáže |
 | --- | --- |
 | Recepty (`#/recepty`) | karty podľa abecedy, hľadanie v názve aj surovinách; prázdna má jeden krátky príklad |
-| nový recept a úprava (`#/recepty/novy`, `#/recepty/<Id>/upravit`) | názov, suroviny po riadkoch, postup po riadkoch, porcie, odkaz na zdroj; „Vložiť celý recept“ |
+| nový recept a úprava (`#/recepty/novy`, `#/recepty/<Id>/upravit`) | názov, suroviny po riadkoch, postup po riadkoch, porcie, odkaz na zdroj; „Vložiť celý recept“ a „Recept z fotky“ |
 | recept (`#/recepty/<Id>`) | všetko na jednej stránke, suroviny sa dajú odškrtávať, plus a mínus pri porciách |
 | Varíme (`#/recepty/<Id>/varit`) | jeden krok veľkým písmom, pri ňom suroviny, ktoré spomína, a bežiace časovače |
 | Zbierka (`#/recepty/zbierka`, recept `#/recepty/zb-…`) | hotové recepty s hľadaním a štítkami; len po slovensky a po česky |
@@ -91,9 +91,39 @@ Všetky recepty prešli ešte raz ako pri kontrole: tekutina a múka, droždie a
 
 ## Čítanie nahlas
 
-Pri kroku je „Prečítať nahlas“, druhé ťuknutie zastaví; „Čítať každý krok“ platí na jedno varenie. Jazyk je podľa písmen receptu (ř, ě, ů je čeština, ľ, ĺ, ŕ slovenčina), inak podľa aplikácie. **Použije sa len hlas, o ktorom prehliadač hovorí, že beží v zariadení** (`localService`); hlas zo siete nikdy, lebo by mu odišiel text receptu. Keď taký nie je, aplikácia to povie aj s tým, kde sa pridáva. Zvonenie časovača čítanie stíši.
+Pri kroku je „Prečítať nahlas“, druhé ťuknutie zastaví; „Čítať každý krok“ platí na jedno varenie. Jazyk je podľa písmen receptu (ř, ě, ů je čeština, ľ, ĺ, ŕ slovenčina), inak podľa aplikácie. **Použije sa len hlas, ktorý beží v zariadení**; hlas zo siete nikdy, lebo by mu odišiel text receptu. Keď taký nie je, aplikácia to povie aj s tým, kde sa pridáva. Zvonenie časovača čítanie stíši.
 
-**Zvyšok:** v aplikácii pre Android tlačidlo nie je. Jej webová časť `speechSynthesis` nemá a systémový hlas by potreboval nový kus doplnku (príkazy, zápis v manifeste a výber hlasu bez siete), čo nie je pár riadkov a nedá sa skontrolovať bez telefónu.
+Obrazovka pozná len `platforma.hlas` (`citaj`, `zastav`), čím sa číta, je vec platformy:
+
+| | Kde | Podľa čoho sa pozná hlas bez siete |
+| --- | --- | --- |
+| prehliadač | `platforma/web-hlas.ts`, `speechSynthesis` | `localService` |
+| aplikácia pre Android | `Hlas.kt`, systémový `TextToSpeech` | `isNetworkConnectionRequired` je nepravda a hlas nie je označený ako nestiahnutý |
+
+V aplikácii pre Android ďalej platí:
+
+- **Žiadne nové povolenie.** V manifeste pribudla len otázka na služby hlasu (`TTS_SERVICE` v `queries`); bez nej Android 11 a novší tvrdí, že v telefóne žiadna nie je.
+- Služba hlasu sa spustí až pri prvom čítaní, mimo hlavného vlákna, a pustí sa pri zavretí aplikácie, pri ceste do nastavení a keď hlas pre jazyk nemá. Po návrate z nastavení sa preto nový hlas nájde hneď.
+- Pri chýbajúcom hlase má oznam tlačidlo **Nastavenia hlasu**. Otvára obrazovku systému `com.android.settings.TTS_SETTINGS`, ktorá nemá verejne sľúbené meno; keď ju telefón nepozná, otvoria sa nastavenia telefónu.
+- Text receptu ani jeho časť sa do záznamov telefónu nedostane.
+
+## Recept z fotky
+
+**Aplikácia fotku sama nečíta.** V novom recepte je „Recept z fotky“: krátky návod, ako text skopírovať funkciou zariadenia, a tlačidlo na jeho vloženie. Ukáže sa návod pre toto zariadenie (iPhone, Android, Windows); kde nie je jasné, všetky tri. Pri Androide hovorí, že cez Objektív fotku spracuje Google. Posledná veta pripomína skontrolovať čísla.
+
+### Prečo sa nečíta v zariadení
+
+Vyskúšané bolo rozpoznanie priamo v zariadení (Tesseract vo WebAssembly, slovenský a český slovník) aj s opravou bežných zámen, oknom s fotkou vedľa textu a sťahovaním až pri prvom použití. Fungovalo, aj bez internetu a bez zmeny pravidiel stránky, ale **neprešlo hranicou zo zadania** (90 % slov a 95 % množstiev), preto zapnuté nie je. Zlé množstvo v recepte je horšie než žiadne.
+
+| Vyrobené ostré fotky strán, podľa ktorých sa neladilo | Slová | Množstvá |
+| --- | --- | --- |
+| druhá sada, 10 fotiek | 98,5 % | 92,3 % (84 z 91) |
+| tretia sada, 10 fotiek | 99,0 % | 90,8 % (79 z 87) |
+| štvrtá sada, 12 fotiek, rozhodujúca | 96,5 % | 92,7 % (76 z 82) |
+
+Po druhej a tretej sade sa opravili odrážky pred číslom. V štvrtej, podľa pravidla určeného vopred zmeranej raz, bolo 11 strán bez chyby v množstvách a na jednej sa zliali dva stĺpce, takže nesedelo žiadne. Skutočné kuchárky by dopadli skôr horšie.
+
+Rozpracované je vo vetve `praca/hlasfoto-rozpoznanie` aj s meraním. Chýba vlastné rozdelenie strany na stĺpce, nová sada a skutočné fotky. Pri zapnutí by sa na webe stiahlo asi 5,7 MB a APK (teraz 22,7 MB) by narástla odhadom o 11 MB, lebo každý z dvoch procesorov má svoju kópiu.
 
 ## Dáta
 
@@ -118,12 +148,14 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 7. Recepty majú vlastné hľadanie, v spoločnom hľadaní v poznámkach zatiaľ nie sú.
 8. Suroviny pri kroku nájde aplikácia podľa slov v texte. Keď si nie je istá, neukáže nič; celý zoznam je vždy na jedno ťuknutie.
 
-9. Zbierka nemá obrázky; vlastné recepty ich tiež nemajú. Označenie „Zatiaľ nevyskúšané“ je len v zbierke, vlastná kópia je už recept toho, kto si ju upravuje.
+9. Čítanie z fotky sa nezaplo, lebo neprešlo hranicou zo zadania; na jeho mieste je návod.
+10. Zbierka nemá obrázky; vlastné recepty ich tiež nemajú. Označenie „Zatiaľ nevyskúšané“ je len v zbierke, vlastná kópia je už recept toho, kto si ju upravuje.
 
 ## Neoverené
 
 - **Recepty zo zbierky** nikto neuvaril.
-- **Čítanie nahlas** je skúšané s náhradným hlasom; skutočný slovenský a český hlas na iPhone, vo Windows a v Chrome na Androide nie. Či Chrome na Androide údaj `localService` hovorí pravdivo aj pri hlasoch Google, treba overiť na telefóne.
+- **Čítanie nahlas:** v aplikácii pre Android ho skúša emulátor so službou Google a jej anglickým hlasom v režime Lietadlo (začiatok, koniec, zastavenie, ticho po odchode) a s chýbajúcim slovenským hlasom až po otvorenie nastavení. **Slovenský a český hlas nepočul nikto** nikde: ani v telefóne s Androidom, ani na iPhone, vo Windows a v Chrome. Neskúšané sú služby hlasu iných výrobcov (Samsung). Či Chrome na Androide údaj `localService` hovorí pravdivo aj pri hlasoch Google, treba overiť na telefóne.
+- **Návody na skopírovanie textu z fotky** (iPhone, Google Fotky, Windows 11) nikto neprešiel na zariadení a mená tlačidiel sa v nich môžu líšiť podľa verzie. Ako dobre tieto funkcie čítajú slovenčinu, nevieme.
 - **Skutočný telefón:** zvuk časovača na iPhone (aj s prepínačom ticha) a na Androide a to, či displej naozaj nezhasne. Skúšané je to v Chrome na počítači.
 - **Tlač v Safari a Firefoxe:** rozmery A5 a A4 sú overené v Chrome. Prehliadač, ktorý veľkosť strany z webu neberie, vytlačí recept na nastavený papier.
 - **Rozbor** je skúšaný na vymyslených textoch podľa zvykov piatich jazykov, nie na väčšej zbierke skutočných stránok.
@@ -133,4 +165,4 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 
 Prvá obrazovka sa nezmenila (strop 95 kB drží). Recepty pridali asi 45 kB, zbierka s čítaním 51 kB; ostatné časti majú spolu 633 kB a strop je 650. Modul aj jeho texty sa načítajú, až keď ho niekto otvorí; texty jedného jazyka aj s Prehľadom.
 
-Strážia to časti `v`, `v2` a `v3` v `skusky/skusky.py`, testy R54 až R57 (`docs/testy-jadra.md`), `app/test/recepty.test.ts`, `app/test/zbierka.test.ts` a náhodná séria `SERIA=recepty`.
+Strážia to časti `v`, `v2`, `v3` a `v4` v `skusky/skusky.py`, `app/test/recept-z-fotky.test.ts`, `src-tauri/nastroje/skuska_hlasu.mjs` v emulátore, testy R54 až R57 (`docs/testy-jadra.md`), `app/test/recepty.test.ts`, `app/test/zbierka.test.ts` a náhodná séria `SERIA=recepty`.
