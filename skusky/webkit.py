@@ -220,8 +220,12 @@ def zapis(priecinok: Path) -> None:
         exif[0x0112] = 6
         Image.new("RGB", (1200, 800), "#3a7").save(fotka, exif=exif)
         a.pis(a.js("return document.querySelector('input[accept=\"image/*\"]')"), str(fotka))
-        rozmer = cakaj(lambda: a.js("const i = document.querySelector('.fotka img'); return i?.naturalWidth ? [i.naturalWidth, i.naturalHeight] : null"), "fotka")
-        ok(rozmer[1] > rozmer[0], "fotka je otočená správne")
+        cakaj(lambda: a.js("return document.querySelector('.detail .fotky li img')?.naturalWidth > 0"), "malá fotka v poznámke")
+        a.klik(a.prvok(".detail .fotky li button"))
+        rozmer = cakaj(lambda: a.js("const i = document.querySelector('.plocha img'); return i?.naturalWidth ? [i.naturalWidth, i.naturalHeight] : null"), "fotka")
+        ok(rozmer[1] > rozmer[0], "fotka je na celej obrazovke otočená správne")
+        a.tl("Zavrieť")
+        cakaj(lambda: a.js("return document.querySelector('.plocha') === null"), "zavretá fotka")
         a.tl("Späť")
 
         a.zapis("Do koša")

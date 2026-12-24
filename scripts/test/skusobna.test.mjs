@@ -6,7 +6,7 @@ import { expect, test } from 'vitest'
 const citaj = (cesta) => readFileSync(new URL(`../../${cesta}`, import.meta.url), 'utf8')
 
 test('Skúšobňa na GitHube púšťa každú časť práve raz', () => {
-  const napisane = ['skusky/skusky.py', 'skusky/aktualizacia.py', 'skusky/prechod.py'].flatMap((s) => [...citaj(s).matchAll(/^def skuska_(\w+)\(/gm)].map((m) => m[1]))
+  const napisane = ['skusky/skusky.py', 'skusky/aktualizacia.py', 'skusky/prechod.py', 'skusky/fotky.py'].flatMap((s) => [...citaj(s).matchAll(/^def skuska_(\w+)\(/gm)].map((m) => m[1]))
   const skupiny = /^ +casti: \[(.+)\]$/m.exec(citaj('.github/workflows/skusobna.yml'))?.[1] ?? ''
   const pustane = [...skupiny.matchAll(/'([^']+)'/g)].flatMap((m) => m[1].split(' '))
   expect(napisane.length).toBeGreaterThan(20)

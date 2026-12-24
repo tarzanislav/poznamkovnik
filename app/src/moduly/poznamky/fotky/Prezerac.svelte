@@ -44,6 +44,7 @@
   /** Pohyb prstom sa kreslí hneď, krok tlačidlom plynulo. */
   let drzi = $state(false)
   let pracuje = $state(false)
+  let vyskaPaty = $state(0)
   const rozmer = $derived(vojdiDo(miesto.sirka, miesto.vyska, fotka, otocenie))
   const p = $derived(zarovnaj(pohlad, rozmer))
 
@@ -211,6 +212,7 @@
 
 <dialog
   bind:this={okno}
+  style:--pata="{vyskaPaty}px"
   aria-label={ftxt().poradie(kde + 1, poznamka.prilohy.length)}
   oncancel={(e) => {
     e.preventDefault()
@@ -260,7 +262,7 @@
     {/if}
   </div>
 
-  <footer>
+  <footer bind:offsetHeight={vyskaPaty}>
     {#if poznamka.prilohy.length > 1}<button class="tl-ikona" aria-label={ftxt().predosla} title={ftxt().predosla} disabled={kde <= 0} onclick={() => ina(-1)}><Ikona meno="dozadu" /></button>{/if}
     <div class="popis">
       {#if stav}<p class="male">{popisStavu(stav, komu, ftxt())}</p>{/if}
@@ -301,6 +303,11 @@
     flex-wrap: wrap;
     padding: calc(var(--hore) + 6px) calc(6px + var(--vpravo)) 6px calc(6px + var(--vlavo));
     border-bottom: 1px solid var(--linka);
+  }
+  /* Oznam inak v oknách býva hore; tu by zakryl Zavrieť. */
+  dialog :global(.toasty) {
+    top: auto;
+    bottom: calc(var(--pata) + var(--m-3));
   }
   .poradie {
     flex: 1;

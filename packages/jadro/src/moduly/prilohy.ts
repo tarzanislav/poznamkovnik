@@ -95,6 +95,7 @@ export class PrilohyJadra implements Prilohy {
     this.#tu.add(id)
     await this.spravca.pouzi(kam, (d) =>
       this.spravca.zmen(d, 'priloha', (doc) => {
+        const posledna = Math.max(0, ...Object.values(objekt(doc.getMap('prilohy_info').toJSON())).map((z) => cislo(objekt(z)['pridane'])))
         const m = doc.getMap('prilohy_info').ensureMergeableMap(id)
         m.set('mime', obsah.type)
         m.set('bajty', obsah.size)
@@ -105,6 +106,8 @@ export class PrilohyJadra implements Prilohy {
         m.set('kluc', naB64(kluc))
         m.set('nahrate', false)
         m.set('zariadenie', this.o.mojeZariadenie)
+        // Za ostatnými, aj keď zariadenie, ktoré pridávalo pred ním, má hodiny popredu.
+        m.set('pridane', Math.max(k.teraz(), posledna + 1))
         if (nahlad.size > 0) m.set('pre_vsetkych', true)
         if (vlastnik.druh === 'poznamka') doc.getMap('hlavicka').ensureMergeableMap('prilohy').set(id, true)
       }),

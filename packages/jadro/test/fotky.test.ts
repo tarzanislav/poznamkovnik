@@ -220,7 +220,14 @@ test('R85 (časť) fotka spred tejto verzie sa neposiela sama, len na pokyn', as
   await pockaj(a.jadro.prilohy.zdielaj(f.id, obrazok(3000), n.id))
   await zosynchronizovane(a, b)
   expect(await vidi(b, f.id, n.id)).toHaveLength(3000)
-  expect(zive(b, r)).toHaveLength(1)
+  // Fotky ostanú v poradí, v akom ich niekto pridal, na každom zariadení.
+  const pridane = [f.id]
+  for (let i = 0; i < 5; i++) {
+    pridane.push((await pridaj(i % 2 === 0 ? a : b, rodinny(i % 2 === 0 ? a : b), n.id)).id)
+    await zosynchronizovane(a, b)
+  }
+  for (const z of [a, b]) expect((await zaznam(rodinny(z), n.id))!.prilohy).toEqual(pridane)
+  expect(zive(b, r)).toHaveLength(6)
 })
 
 test('R86 fotky pridané bez internetu nad miesto počkajú v zariadení, text a nákup odídu; odstránená čakajúca nejde nikam', async () => {

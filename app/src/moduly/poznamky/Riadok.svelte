@@ -38,7 +38,7 @@
   {#if dotaz}{#each useky(text, dotaz) as u, i (i)}{#if u.zhoda}<mark>{u.text}</mark>{:else}{u.text}{/if}{/each}{:else}{text}{/if}
 {/snippet}
 
-<button class="riadok" class:otvorena aria-current={otvorena || undefined} data-poznamka={poznamka.id} onclick={(e) => otvor(e.detail === 0)}>
+<button class="riadok" class:otvorena class:sFotkou={poznamka.prilohy.length > 0} aria-current={otvorena || undefined} data-poznamka={poznamka.id} onclick={(e) => otvor(e.detail === 0)}>
   <span class="okraj">
     <time datetime={new Date(poznamka.upravene).toISOString()} title={datum(poznamka.upravene, txt())}>{naOkraj(poznamka.upravene, teraz, txt())}</time>
     {#if poznamka.pripnuta}<span class="pripnute"><Ikona meno="pripnute" velkost={18} /><span class="len-citacka">{txt().poznamky.pripnute}</span></span>{/if}
@@ -64,6 +64,9 @@
 <style>
   .riadok {
     align-items: stretch;
+  }
+  .riadok.sFotkou {
+    grid-template-columns: var(--okraj) minmax(0, 1fr) auto;
   }
   .riadok.otvorena {
     background: var(--pero-jemne);
