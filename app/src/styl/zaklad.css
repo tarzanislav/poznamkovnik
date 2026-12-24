@@ -325,7 +325,6 @@ dialog,
 /* Bez toho by sa slovo dlhšie než riadok (ruština pri dvojnásobnom písme) nezlomilo a okraj karty by ho odrezal. */
 .riadok > .obsah > b {
   min-width: 0;
-  hyphens: auto;
 }
 
 li:last-child > .riadok > .obsah,
