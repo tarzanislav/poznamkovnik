@@ -29,6 +29,7 @@ import {
   type VysledokObalky,
 } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
+import { jeFotka, velkostFotky, volneNaServeri } from '../dokumenty/fotky'
 import { platneZmazania, zmazaneOd } from '../dokumenty/projekcie'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
 import { nahrobokNesedi } from '../dokumenty/spravca'
@@ -99,6 +100,8 @@ const POMALE_NAJVIAC = 10 * 60_000
 /** Dávka, ktorá trvá dlhšie a nesie menej než 20 kB za sekundu, znamená pomalú sieť. */
 const POMALA_ODPOVED = 2000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
+/** Fotka, ktorá na pomalej sieti neprešla, to skúsi znova najskôr po tomto čase; text a nákupy idú medzitým bez nej. */
+const FOTKA_ZNOVA_PO = 15 * 60_000
 /** Najviac toľko čaká úkon, ktorý potrebuje server, na spojenie. */
 const CAKAJ_NA_SPOJENIE = 8000
 /** Najskôr po akom čase sa server znova opýta, či už dokument z koša zmazal natrvalo. */
@@ -195,6 +198,10 @@ export class SynchronizaciaPriestoru {
   #pomaleOd = 0
   /** Koľko obálok okruhu server má; odpoveď na `daj` môže byť veľká, len keď ich je viac než mám. */
   readonly #naServeri = new Map<CisloOkruhu, number>()
+  /** Fotky, na ktoré na serveri nie je miesto; ostávajú v zariadení. */
+  readonly #bezMiesta = new Set<IdHex>()
+  /** Dokedy sa fotky neposielajú, lebo posledná na pomalej sieti neprešla. */
+  #fotkyOd = 0
   /** Dokument sa do dávky nezmestil celý. */
   #neuplna = false
   #zaznam: CakajuciZaznam | undefined
@@ -221,6 +228,9 @@ export class SynchronizaciaPriestoru {
   }
   get plne(): boolean {
     return this.#plne
+  }
+  bezMiesta(dok: IdHex): boolean {
+    return this.#bezMiesta.has(dok)
   }
   get pripojena(): boolean {
     return this.#vitaj
@@ -543,6 +553,7 @@ export class SynchronizaciaPriestoru {
     clearTimeout(this.#krokNeskorCasovac)
     this.#krokNeskorO = undefined
     this.#blokovane.clear()
+    this.#bezMiesta.clear()
     this.#odmietnute.clear()
     this.#citatOd.clear()
     this.#clenstvoOd = 0
@@ -562,7 +573,10 @@ export class SynchronizaciaPriestoru {
   #koniec(s: Spojenie): void {
     if (this.#spojenie !== s) return
     this.#spojenie = undefined
-    if (s.vyprsalo && this.#vitaj && this.#prenasaSa()) this.#nestihloSa()
+    if (s.vyprsalo && this.#vitaj && this.#prenasaSa()) {
+      this.#nestihloSa()
+      if (this.#vLete?.polozky.some((p) => this.#jeFotka(p.dok))) this.#fotkyOd = this.o.teraz() + FOTKA_ZNOVA_PO
+    }
     if (this.cerstvost.aktualne) void this.#zapisCerstvost(true)
     this.#vitaj = false
     this.#planovac.pritomni = undefined
@@ -749,6 +763,7 @@ export class SynchronizaciaPriestoru {
     this.#naplanujOverenie()
     // Zápis pri minulom spojení mohol zlyhať (plné úložisko); server kľúč, ktorý už mám, znova neponúkne.
     if (this.#nedokonceneKluce !== undefined && this.rodina !== undefined) await this.#noveKluce(this.rodina)
+    this.riadok.kvota = { zmeny: m.kvoty.zmeny, zmeny_max: m.kvoty.zmeny_max }
     this.#serverN = m.clenstvo_n
     for (const x of m.okruhy) {
       this.#serverEpocha.set(x.okruh, x.epocha)
@@ -1234,6 +1249,7 @@ export class SynchronizaciaPriestoru {
 
   async #nove(m: SpravyServera['nove']): Promise<void> {
     this.#naServeri.set(m.okruh, Math.max(this.#naServeri.get(m.okruh) ?? 0, m.od + m.obalky.length - 1))
+    this.#pribudlo(m.obalky)
     // Kým rad čítam, príde to isté aj v odpovedi na `daj`: server spracúva správy v poradí. Keď sa dnes už
     // čítať nedá, použije sa hneď; kurzor počká na doplnenie medzery.
     if (!this.#docitane.has(m.okruh) && (this.#citatOd.get(m.okruh) ?? 0) <= this.#casServera()) return
@@ -1249,6 +1265,36 @@ export class SynchronizaciaPriestoru {
   }
 
   // ───────── Odosielanie ─────────
+
+  #jeFotka(dok: IdHex): boolean {
+    const r = this.o.spravca.riadok(this.id, dok)
+    return r !== undefined && jeFotka(r)
+  }
+  /** Server povie obsadené miesto len pri prihlásení; odvtedy sa k nemu ráta, čo pribudlo. */
+  #pribudlo(obalky: readonly Uint8Array[]): void {
+    const k = this.riadok.kvota
+    if (k !== undefined) this.riadok.kvota = { ...k, zmeny: k.zmeny + obalky.reduce((n, b) => n + b.length, 0) }
+  }
+
+  /**
+   * Text a nákupy majú vždy prednosť (0017): fotky idú až po nich a len kým na serveri ostáva miesto na texty.
+   */
+  #fotkyNaKoniec(riadky: readonly RiadokDokumentu[]): RiadokDokumentu[] {
+    const fotky = riadky.filter((r) => jeFotka(r) && r.spinavy)
+    if (fotky.length === 0) return [...riadky]
+    const cas = this.o.teraz()
+    if (this.#fotkyOd > cas) this.#krokNeskor(this.#fotkyOd - cas + 1)
+    const { kvota } = this.riadok
+    const idu = fotky.filter((r) => {
+      // Čo na serveri už je, je len zmena hlavičky, napríklad odstránenie.
+      if (r.odoslane !== undefined) return true
+      const zmesti = kvota === undefined || velkostFotky(r) <= volneNaServeri(kvota)
+      if (zmesti) this.#bezMiesta.delete(r.dok)
+      else this.#bezMiesta.add(r.dok)
+      return zmesti && this.#fotkyOd <= cas
+    })
+    return [...riadky.filter((r) => !fotky.includes(r)), ...idu]
+  }
 
   #krokNeskorCasovac: ReturnType<typeof setTimeout> | undefined
   /** Kedy budík zazvoní; po chybe 0, vtedy už len čaká na zatvorenie spojenia. */
@@ -1284,7 +1330,7 @@ export class SynchronizaciaPriestoru {
     const doky: IdHex[] = []
     let odmietnute = this.#chyba || this.#plne
     for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) {
-      if (r.okruh !== okruh || !(r.spinavy || r.overNahrobok === true || r.hned_caka === true)) continue
+      if (r.okruh !== okruh || !(r.spinavy || r.overNahrobok === true || r.hned_caka === true) || this.#bezMiesta.has(r.dok)) continue
       pocet++
       // Vyberať podľa druhu nesmie: server by sa dozvedel, ktoré obálky sú zoznamy.
       if (doky.length < LIMITY.dokumentovVPredzvesti) doky.push(r.dok)
@@ -1440,12 +1486,13 @@ export class SynchronizaciaPriestoru {
 
   /** Dokumenty, ktoré majú čo poslať. */
   #naOdoslanie(okruh: CisloOkruhu): RiadokDokumentu[] {
-    return [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])].filter((r) => {
+    const riadky = [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])].filter((r) => {
       if (r.okruh !== okruh || this.#blokovane.has(r.dok)) return false
       if (r.zmazaneTrvalo) return r.hned_caka === true
       if (!r.spinavy && r.overNahrobok !== true && !this.#overitZmazanie.has(r.dok)) return false
       return !this.#planovac.caka(r.dok)
     })
+    return this.#fotkyNaKoniec(riadky)
   }
 
   async #pripravDavku(okruh: CisloOkruhu): Promise<PolozkaOdoslania[]> {
@@ -1467,8 +1514,14 @@ export class SynchronizaciaPriestoru {
     }
 
     await this.o.spravca.vyprazdni()
+    // Fotka, ktorú človek odstránil skôr, než odišla: server ani ostatní o nej nevedia, nemá prečo zaberať miesto.
+    for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) {
+      if (r.okruh === okruh && jeFotka(r) && r.spinavy && r.odoslane === undefined && r.nahrobok === undefined && zmazaneOd(r.hlavicka) !== undefined) await this.prijimac.zmazMiestne(r)
+    }
     for (const r of this.#naOdoslanie(okruh)) {
       if (polozky.length >= LIMITY.obalokVSprave) break
+      // Fotka ide sama: kým odchádza, nákup by na ňu inak čakal.
+      if (polozky.length > 0 && jeFotka(r) && r.spinavy) break
       this.#planovac.uvolni(r.dok)
       if (r.zmazaneTrvalo) {
         if (!pridaj({ dok: r.dok, nahrobok: 3, bajty: zabalDo(r.dok, 3, kodujNahrobok({ zmazane: this.o.teraz(), prilohy: [] }), true) })) break
@@ -1550,6 +1603,7 @@ export class SynchronizaciaPriestoru {
         continue
       }
       this.#odmietnute.delete(p.dok)
+      this.#pribudlo([p.bajty])
       prvePor ??= vysledok.por
       poslednePor = vysledok.por
       posledna = p
@@ -1598,8 +1652,10 @@ export class SynchronizaciaPriestoru {
         this.#krokNeskor(2100)
         return
       case 'plny':
-        this.#plne = true
         this.#blokovane.add(p.dok)
+        // Bez fotky sa na serveri nezastavilo nič, na čom by niekomu chýbal text.
+        if (p.rozsah !== undefined && this.#jeFotka(p.dok)) this.#bezMiesta.add(p.dok)
+        else this.#plne = true
         return
       case 'bez_prava':
       case 'nespravne':

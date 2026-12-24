@@ -9,6 +9,9 @@ import { uryvokTela } from '../telo'
 /** Zvýš pri každej zmene tvaru; staré projekcie sa po štarte postavia znova (0001 §7 bod 7). */
 export const VERZIA_PROJEKCIE = 1
 
+/** Čitateľná fotka k poznámke (0017); obrázok je v koreňovej mape `obrazok`, na zoznamy ide len hlavička. */
+export const DOKUMENT_FOTKY = 'fotka'
+
 export type Polia = Readonly<Record<string, unknown>>
 
 const mapaPoli = (doc: LoroDoc, koren: string): Record<string, unknown> => doc.getMap(koren).toJSON() as Record<string, unknown>
@@ -39,13 +42,15 @@ export function projekcia(druh: string, doc: LoroDoc): Polia | undefined {
       const h = mapaPoli(doc, 'hlavicka')
       return { ...h, jedla_dna: mnozina(h['jedla_dna']), stitky: mnozina(h['stitky']), suroviny: doc.getMovableList('suroviny').toJSON(), kroky: doc.getMovableList('kroky').toJSON(), prilohy_info: mapaPoli(doc, 'prilohy_info') }
     }
+    case DOKUMENT_FOTKY:
+      return mapaPoli(doc, 'hlavicka')
     default:
       return undefined
   }
 }
 
 /** Dokument, ktorý prišiel, kým v zariadení bola staršia verzia aplikácie; jeho druh nepoznala, a preto nemá výťah. */
-export const chybaVytah = (r: { readonly druh: string; readonly hlavicka?: unknown }): boolean => r.druh === 'recept' && r.hlavicka === undefined
+export const chybaVytah = (r: { readonly druh: string; readonly hlavicka?: unknown }): boolean => (r.druh === 'recept' || r.druh === DOKUMENT_FOTKY) && r.hlavicka === undefined
 
 export interface PridelenaUloha {
   readonly komu: string
@@ -69,7 +74,7 @@ export function prideleneHlavicky(zaznamy: Readonly<Record<string, unknown>>): R
 }
 
 /** Dokument, ktorý sa maže celý, s košom a náhrobkom (0001 §8). */
-export const jeCelyDokument = (druh: string): boolean => druh === 'poznamka' || druh === 'zoznam' || druh === 'recept' || druh === 'rozpocet-zaklad'
+export const jeCelyDokument = (druh: string): boolean => druh === 'poznamka' || druh === 'zoznam' || druh === 'recept' || druh === 'rozpocet-zaklad' || druh === DOKUMENT_FOTKY
 
 /** Všetky časy, s ktorými bol dokument niekedy zmazaný, aj keď ho potom niekto obnovil. */
 export function casyZmazani(doc: LoroDoc): ReadonlySet<number> {

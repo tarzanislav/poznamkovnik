@@ -1,43 +1,75 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Fotky (0001 §9, 0004 bod 5). V prvej verzii originál aj náhľad ostávajú len v zariadení, kde
-// vznikli; do dokumentu ide len záznam s kľúčom. Originál je uložený už zašifrovaný a jeho Id je
-// odtlačok šifrotextu, takže keď server začne prílohy prijímať, formát dát sa nezmení.
+// Fotky (0017, 0001 §9). V poznámke je len záznam o fotke. Čitateľná zmenšená fotka je vlastný malý dokument druhu
+// `fotka` v tom istom priestore a okruhu, preto ju dostanú všetci, čo vidia poznámku, text na ňu nečaká a po jej
+// odstránení sa miesto na serveri uvoľní. Originál ostáva zašifrovaný v zariadení, kde vznikol; jeho Id je odtlačok
+// šifrotextu, takže keď server začne prijímať aj originály, formát dát sa nezmení.
 
 import { type IdHex, naB64, spoj, textNaBajty, zB64 } from '@poznamkovnik/protokol'
 import type { LoroDoc } from 'loro-crdt'
 import { Chyba, esteNieJe } from '../chyby'
-import { bezPrazdnych, cislo, cisloAleboNic, objekt, text, textAleboNic } from '../dokumenty/polia'
+import { jeFotka, PODIEL_FOTIEK, REZIA_FOTKY, velkostFotky, volneNaServeri } from '../dokumenty/fotky'
+import { DOKUMENT_FOTKY, zmazaneOd } from '../dokumenty/projekcie'
+import { bezPrazdnych, cislo, cisloAleboNic, nastavPole, objekt, text, textAleboNic } from '../dokumenty/polia'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
-import type { IdPrilohy, Priloha, Prilohy, Sledovane, Vlastnik } from '../rozhranie'
-import { prvych16 } from '../sifrovanie/kluce'
+import type { Id, IdPrilohy, MiestoNaFotky, Priloha, Prilohy, Sledovane, Vlastnik } from '../rozhranie'
+import { idDokumentu, prvych16 } from '../sifrovanie/kluce'
 import { desifruj, DLZKA_NONCE, nahodne, sha256, sifruj } from '../sifrovanie/primitiva'
 import { Hodnota } from '../sledovane'
-import type { RiadokDokumentu } from '../ulozisko/databaza'
+import type { KvotaPriestoru, RiadokDokumentu } from '../ulozisko/databaza'
 import { type KontextPriestoru, najdiDokument, overPisanie } from './kontext'
 
 const NAJVACSIA = 1_000_000
 const NAJVACSI_NAHLAD = 100_000
 const AAD = textNaBajty('pn1-priloha-obsah')
+/** Kým server kvótu nepovedal. */
+const ZAKLADNA_KVOTA = 5_000_000
+
+/** Typ rozhoduje, ako sa fotka otvorí alebo uloží; od iného člena sa neberie nič iné než obrázok. */
+const typFotky = (h: unknown): string => (h === 'image/jpeg' ? h : 'image/webp')
+
+interface Najdena {
+  readonly priloha: Priloha
+  readonly zaznam: Record<string, unknown>
+  readonly riadok: RiadokDokumentu
+}
+
+export interface OkoliePriloh {
+  readonly spravca: SpravcaDokumentov
+  /** Aj priestor účtu, na ktorý sa práve prechádza. */
+  kontext(priestor: IdHex): KontextPriestoru | undefined
+  readonly mojeZariadenie: IdHex
+  /** Kvóta podľa servera a čo z nej je obsadené; chýba, kým sa zariadenie nepripojilo. */
+  kvota(priestor: IdHex): KvotaPriestoru | undefined
+}
 
 export class PrilohyJadra implements Prilohy {
   readonly #tu = new Set<IdPrilohy>()
-  readonly #info = new Map<IdPrilohy, Hodnota<Priloha | undefined>>()
+  readonly #info = new Map<string, { readonly id: IdPrilohy; readonly kde: Id | undefined; readonly h: Hodnota<Priloha | undefined> }>()
+  /** Živé dokumenty s fotkami podľa poznámky a Id fotky. */
+  readonly #fotky = new Map<string, RiadokDokumentu>()
+  readonly #kluce = new Map<RiadokDokumentu, string>()
+  /** Priestory, v ktorých sa mohlo stať niečo, po čom ostala fotka bez poznámky alebo poznámka bez fotky. */
+  readonly #trebaZosuladit = new Set<IdHex>()
 
-  constructor(
-    readonly spravca: SpravcaDokumentov,
-    readonly kontext: (priestor: IdHex) => KontextPriestoru | undefined,
-    readonly mojeZariadenie: IdHex,
-  ) {}
+  constructor(readonly o: OkoliePriloh) {}
+
+  get spravca(): SpravcaDokumentov {
+    return this.o.spravca
+  }
 
   async nacitaj(): Promise<void> {
     for (const id of await this.spravca.db.citaj(['prilohy'], (t) => t.kluce('prilohy'))) this.#tu.add(String(id))
+    for (const [priestor, m] of this.spravca.riadky) {
+      this.#trebaZosuladit.add(priestor)
+      for (const r of m.values()) if (jeFotka(r)) this.#zarad(r)
+    }
   }
 
   async uloz(obsah: Blob, nahlad: Blob, vlastnik: Vlastnik, rozmery?: { readonly sirka: number; readonly vyska: number }): Promise<Priloha> {
     if (obsah.size > NAJVACSIA || nahlad.size > NAJVACSI_NAHLAD) throw new Chyba('plne', 'Fotka je priveľká')
     if (vlastnik.druh !== 'poznamka' && vlastnik.druh !== 'zoznam') throw esteNieJe('Fotky mimo poznámok a zoznamov')
-    const k = this.kontext(vlastnik.priestor)
+    const k = this.o.kontext(vlastnik.priestor)
     if (k === undefined) throw new Chyba('nenajdene')
     const kam = najdiDokument(k, vlastnik.id, vlastnik.druh)
     overPisanie(k, kam.okruh)
@@ -68,17 +100,154 @@ export class PrilohyJadra implements Prilohy {
         }
         m.set('kluc', naB64(kluc))
         m.set('nahrate', false)
-        m.set('zariadenie', this.mojeZariadenie)
+        m.set('zariadenie', this.o.mojeZariadenie)
         if (vlastnik.druh === 'poznamka') doc.getMap('hlavicka').ensureMergeableMap('prilohy').set(id, true)
       }),
     )
-    return this.#najdi(id)!.priloha
+    // Fotka v poznámke už je. Keď sa ostatným poslať nedá, ostane v tomto zariadení a dá sa poslať neskôr (`zdielaj`).
+    if (nahlad.size > 0 && this.miesto(k.id).volne >= nahlad.size) {
+      await this.#vytvorFotku(k, kam, id, riadok.nahlad, nahlad.type).catch((e: unknown) => {
+        if (!(e instanceof Chyba && e.kod === 'plne')) throw e
+      })
+    }
+    return this.#najdi(id, kam.dok)!.priloha
   }
 
-  #najdi(id: IdPrilohy): { readonly priloha: Priloha; readonly zaznam: Record<string, unknown>; readonly riadok: RiadokDokumentu } | undefined {
+  async zdielaj(id: IdPrilohy, nahlad: Blob, kde?: Id): Promise<void> {
+    if (nahlad.size > NAJVACSI_NAHLAD || nahlad.size === 0) throw new Chyba('neplatne', 'Fotka je priveľká')
+    const { riadok } = this.#musiByt(id, kde)
+    const k = this.o.kontext(riadok.priestor)
+    if (k === undefined) throw new Chyba('nenajdene')
+    overPisanie(k, riadok.okruh)
+    if (this.#fotky.has(klucFotky(riadok, id))) return
+    if (this.miesto(k.id).volne < nahlad.size) throw new Chyba('plne', 'Miesto na fotky je plné')
+    await this.#vytvorFotku(k, riadok, id, new Uint8Array(await nahlad.arrayBuffer()), nahlad.type)
+  }
+
+  miesto(priestor: IdHex): MiestoNaFotky {
+    const kvota = this.o.kvota(priestor)
+    const najviac = (kvota?.zmeny_max ?? ZAKLADNA_KVOTA) * PODIEL_FOTIEK
+    let [pocet, pouzite, neposlane] = [0, 0, 0]
+    for (const r of this.spravca.riadky.get(priestor)?.values() ?? []) {
+      // Aj odstránená fotka zaberá miesto, kým ju server po 30 dňoch nezmaže.
+      if (!jeFotka(r) || r.zmazaneTrvalo || r.hlavicka === undefined) continue
+      pouzite += velkostFotky(r)
+      if (r.odoslane === undefined) neposlane += velkostFotky(r)
+      if (zmazaneOd(r.hlavicka) === undefined) pocet++
+    }
+    const podlaServera = kvota === undefined ? Infinity : volneNaServeri(kvota) - neposlane
+    return { pocet, pouzite, najviac, volne: Math.max(0, Math.min(najviac - pouzite, podlaServera) - REZIA_FOTKY) }
+  }
+
+  // ───────── Dokumenty s fotkami ─────────
+
+  /**
+   * Id je odvodené z poznámky a fotky, takže dve zariadenia, ktoré ju doplnia naraz, založia ten istý dokument. Keď je
+   * dokument s tým Id odstránený, použije sa ďalšie vydanie (0001 §3 zásada 6).
+   */
+  async #vytvorFotku(k: KontextPriestoru, kam: Pick<RiadokDokumentu, 'dok' | 'okruh'>, id: IdPrilohy, data: Uint8Array, mime: string): Promise<void> {
+    if (this.#fotky.has(`${k.id}|${kam.dok}|${id}`)) return
+    const semienko = k.semienko(kam.okruh)
+    if (semienko === undefined) throw new Chyba('bez_prava')
+    let dok = ''
+    for (let vydanie = 0; ; vydanie++) {
+      dok = idDokumentu(semienko, DOKUMENT_FOTKY, `${kam.dok}|${id}`, vydanie)
+      const r = this.spravca.riadok(k.id, dok)
+      if (r === undefined || (!r.zmazaneTrvalo && r.nahrobok?.druh !== 3 && zmazaneOd(r.hlavicka) === undefined)) break
+    }
+    await this.spravca.pouzi({ priestor: k.id, dok, okruh: kam.okruh, druh: DOKUMENT_FOTKY }, (d) =>
+      this.spravca.zmen(d, 'fotka', (doc) => {
+        const h = doc.getMap('hlavicka')
+        if (h.get('priloha') !== undefined) return
+        h.set('poznamka', kam.dok)
+        h.set('priloha', id)
+        h.set('mime', typFotky(mime))
+        h.set('bajty', data.length)
+        h.set('vytvorene', k.teraz())
+        h.set('vytvoril', k.ja)
+        h.set('zariadenie', this.o.mojeZariadenie)
+        doc.getMap('obrazok').set('data', data)
+      }),
+    )
+  }
+
+  async #obrazok(r: RiadokDokumentu): Promise<{ readonly data: Uint8Array; readonly mime: string } | undefined> {
+    const data = await this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => d.doc.getMap('obrazok').get('data'))
+    return data instanceof Uint8Array && data.length > 0 ? { data, mime: typFotky(objekt(r.hlavicka)['mime']) } : undefined
+  }
+
+  async #zahodFotku(r: RiadokDokumentu): Promise<void> {
+    await this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) =>
+      this.spravca.zmen(d, 'fotka', (doc) => doc.getMap('hlavicka').set('zmazane', this.spravca.teraz())),
+    )
+  }
+
+  #zarad(r: RiadokDokumentu): void {
+    const bol = this.#kluce.get(r)
+    const { poznamka, priloha } = objekt(r.hlavicka)
+    const zije = !r.zmazaneTrvalo && r.hlavicka !== undefined && zmazaneOd(r.hlavicka) === undefined
+    const ma = zije && typeof poznamka === 'string' && typeof priloha === 'string' ? `${r.priestor}|${poznamka}|${priloha}` : undefined
+    if (bol === ma) return
+    this.#kluce.delete(r)
+    if (bol !== undefined && this.#fotky.get(bol) === r) {
+      // Dve zariadenia mohli tú istú fotku doplniť pod rôznymi vydaniami; platí tá, ktorá ostala.
+      const ina = [...this.#kluce].find(([, k]) => k === bol)?.[0]
+      if (ina === undefined) this.#fotky.delete(bol)
+      else this.#fotky.set(bol, ina)
+    }
+    if (ma !== undefined) {
+      this.#kluce.set(r, ma)
+      if (!this.#fotky.has(ma)) this.#fotky.set(ma, r)
+    }
+    this.#obnovInfo((bol ?? ma)!.split('|')[2]!)
+  }
+
+  /** Dokument fotky pre poznámku, inak ten istý obrázok pri inej (presunutej) poznámke. */
+  #fotka(id: IdPrilohy, n: Najdena | undefined): RiadokDokumentu | undefined {
+    const presne = n === undefined ? undefined : this.#fotky.get(klucFotky(n.riadok, id))
+    if (presne !== undefined) return presne
+    for (const [kluc, r] of this.#fotky) if (kluc.endsWith(`|${id}`)) return r
+    return undefined
+  }
+
+  // ───────── Zosúladenie ─────────
+
+  /**
+   * Volá sa, keď je rad priestoru dočítaný. Fotka, ktorú z poznámky odstránila staršia verzia aplikácie, alebo jej
+   * poznámku server zmazal natrvalo, ide do koša, inak by zaberala miesto navždy. A naopak: poznámke, ktorú staršia
+   * verzia presunula bez fotky, ju doplní zariadenie, kde fotka vznikla.
+   *
+   * Fotka poznámky v koši sa nemaže: poznámku môže obnoviť aj staršia verzia, ktorá o fotkách nevie.
+   */
+  async zosulad(priestor: IdHex): Promise<void> {
+    const k = this.o.kontext(priestor)
+    if (k === undefined || !this.#trebaZosuladit.delete(priestor)) return
+    for (const [kluc, r] of [...this.#fotky]) {
+      const [kde, poznamka, id] = kluc.split('|') as [IdHex, IdHex, IdPrilohy]
+      if (kde !== priestor || !k.smiemPisat(r.okruh)) continue
+      const vlastnik = this.spravca.riadok(priestor, poznamka)
+      if (vlastnik === undefined) continue
+      if (vlastnik.zmazaneTrvalo || objekt(objekt(objekt(vlastnik.hlavicka)['prilohy_info'])[id])['zmazane'] !== undefined) await this.#zahodFotku(r).catch(() => {})
+    }
+    for (const r of [...(this.spravca.riadky.get(priestor)?.values() ?? [])]) {
+      if (r.druh !== 'poznamka' || r.zmazaneTrvalo || zmazaneOd(r.hlavicka) !== undefined || !k.smiemPisat(r.okruh)) continue
+      for (const [id, z] of Object.entries(objekt(objekt(r.hlavicka)['prilohy_info']))) {
+        if (objekt(z)['zmazane'] !== undefined || objekt(z)['zariadenie'] !== this.o.mojeZariadenie || this.#fotky.has(klucFotky(r, id))) continue
+        const ina = this.#fotka(id, undefined)
+        const o = ina === undefined ? undefined : await this.#obrazok(ina).catch(() => undefined)
+        if (o !== undefined && this.miesto(priestor).volne >= o.data.length) await this.#vytvorFotku(k, r, id, o.data, o.mime).catch(() => {})
+      }
+    }
+  }
+
+  // ───────── Čítanie ─────────
+
+  /** Bez `kde` má prednosť poznámka, ktorá nie je v koši: po presune je tá istá fotka pri oboch. */
+  #vsetky(id: IdPrilohy, kde?: Id): Najdena[] {
+    const von: Najdena[] = []
     for (const m of this.spravca.riadky.values()) {
       for (const riadok of m.values()) {
-        if (riadok.zmazaneTrvalo) continue
+        if (riadok.zmazaneTrvalo || jeFotka(riadok)) continue
         const info = objekt(objekt(riadok.hlavicka)['prilohy_info'])
         if (!Object.hasOwn(info, id)) continue
         const z = objekt(info[id])
@@ -91,32 +260,67 @@ export class PrilohyJadra implements Prilohy {
           bajty: cislo(z['bajty']),
           nahrate: z['nahrate'] === true,
           originalTu: this.#tu.has(id),
+          zdielana: this.#fotky.has(klucFotky(riadok, id)),
+          otocenie: otocenie(z['otocenie']) || undefined,
           zariadenie: textAleboNic(z['zariadenie']),
         })
-        return { priloha, zaznam: z, riadok }
+        von.push({ priloha, zaznam: z, riadok })
       }
     }
-    return undefined
+    const poradie = (n: Najdena): number => (n.riadok.dok === kde ? 0 : zmazaneOd(n.riadok.hlavicka) === undefined ? 1 : 2)
+    return von.length < 2 ? von : von.sort((a, b) => poradie(a) - poradie(b))
+  }
+  #najdi(id: IdPrilohy, kde?: Id): Najdena | undefined {
+    return this.#vsetky(id, kde)[0]
+  }
+  #musiByt(id: IdPrilohy, kde?: Id): Najdena {
+    const n = this.#najdi(id, kde)
+    if (n === undefined) throw new Chyba('nenajdene')
+    return n
   }
 
-  info(id: IdPrilohy): Sledovane<Priloha | undefined> {
-    let h = this.#info.get(id)
-    if (h === undefined) {
-      h = new Hodnota<Priloha | undefined>(this.#najdi(id)?.priloha, true)
-      this.#info.set(id, h)
+  info(id: IdPrilohy, kde?: Id): Sledovane<Priloha | undefined> {
+    const kluc = `${id}|${kde ?? ''}`
+    let i = this.#info.get(kluc)
+    if (i === undefined) {
+      i = { id, kde, h: new Hodnota<Priloha | undefined>(this.#najdi(id, kde)?.priloha, true) }
+      this.#info.set(kluc, i)
     }
-    return h
+    return i.h
+  }
+
+  #obnovInfo(id: IdPrilohy): void {
+    for (const i of this.#info.values()) {
+      if (i.id !== id) continue
+      const nova = this.#najdi(id, i.kde)?.priloha
+      if (JSON.stringify(nova) !== JSON.stringify(i.h.nahliadni())) i.h.nastav(nova)
+    }
   }
 
   zmenaRiadku(r: RiadokDokumentu): void {
-    if (this.#info.size === 0) return
+    if (jeFotka(r)) {
+      this.#trebaZosuladit.add(r.priestor)
+      return this.#zarad(r)
+    }
     const maju = objekt(objekt(r.hlavicka)['prilohy_info'])
-    for (const [id, h] of this.#info) if (h.nahliadni() !== undefined || Object.hasOwn(maju, id)) h.nastav(this.#najdi(id)?.priloha)
+    if (r.zmazaneTrvalo || Object.keys(maju).length > 0) this.#trebaZosuladit.add(r.priestor)
+    if (this.#info.size === 0) return
+    for (const id of new Set([...this.#info.values()].map((i) => i.id))) if (Object.hasOwn(maju, id) || r.zmazaneTrvalo) this.#obnovInfo(id)
   }
 
-  async nahlad(id: IdPrilohy): Promise<Blob | undefined> {
+  /** Priestor zo zariadenia zmizol aj s dokumentmi. */
+  zabudniPriestor(priestor: IdHex): void {
+    this.#trebaZosuladit.delete(priestor)
+    for (const [r] of [...this.#kluce]) if (r.priestor === priestor) this.#kluce.delete(r)
+    for (const kluc of [...this.#fotky.keys()]) if (kluc.startsWith(`${priestor}|`)) this.#fotky.delete(kluc)
+  }
+
+  async nahlad(id: IdPrilohy, kde?: Id): Promise<Blob | undefined> {
+    const f = this.#fotka(id, this.#najdi(id, kde))
+    const o = f === undefined ? undefined : await this.#obrazok(f).catch(() => undefined)
+    if (o !== undefined) return new Blob([Uint8Array.from(o.data)], { type: o.mime })
     const r = await this.spravca.db.citaj(['prilohy'], (t) => t.daj('prilohy', id))
-    return r === undefined ? undefined : new Blob([Uint8Array.from(r.nahlad)], { type: r.nahladMime })
+    return r === undefined || r.nahlad.length === 0 ? undefined : new Blob([Uint8Array.from(r.nahlad)], { type: r.nahladMime })
   }
 
   async obsah(id: IdPrilohy): Promise<Blob | undefined> {
@@ -127,30 +331,66 @@ export class PrilohyJadra implements Prilohy {
     return new Blob([bajty], { type: r.mime })
   }
 
-  async zmaz(id: IdPrilohy): Promise<void> {
-    const n = this.#najdi(id)
-    if (n === undefined) return
-    const { priestor, dok, okruh, druh } = n.riadok
-    const k = this.kontext(priestor)
-    if (k === undefined) throw new Chyba('nenajdene')
-    overPisanie(k, okruh)
-    await this.spravca.pouzi({ priestor, dok, okruh, druh }, (d) =>
-      this.spravca.zmen(d, 'priloha', (doc: LoroDoc) => {
-        const m = doc.getMap('prilohy_info').ensureMergeableMap(id)
-        m.set('zmazane', k.teraz())
-        if (m.get('kluc') !== undefined) m.delete('kluc')
-        if (druh === 'poznamka') doc.getMap('hlavicka').ensureMergeableMap('prilohy').set(id, false)
-      }),
-    )
-    this.#tu.delete(id)
-    await this.spravca.db.zapis(['prilohy'], (t) => t.zmaz('prilohy', id))
-    this.#info.get(id)?.nastav(undefined)
+  // ───────── Zmeny ─────────
+
+  async otoc(id: IdPrilohy, kde?: Id): Promise<void> {
+    await this.#zmenZaznam(this.#musiByt(id, kde).riadok, (doc) => {
+      const m = doc.getMap('prilohy_info').ensureMergeableMap(id)
+      nastavPole(m, 'otocenie', (otocenie(m.get('otocenie')) + 90) % 360 || undefined)
+    })
   }
 
-  /** Dokument sa skopíroval inam: originály patria kópii, aby ich zmazanie pôvodného nezobralo. */
+  async #zmenZaznam({ priestor, dok, okruh, druh }: RiadokDokumentu, f: (doc: LoroDoc) => void): Promise<void> {
+    const k = this.o.kontext(priestor)
+    if (k === undefined) throw new Chyba('nenajdene')
+    overPisanie(k, okruh)
+    await this.spravca.pouzi({ priestor, dok, okruh, druh }, (d) => this.spravca.zmen(d, 'priloha', f))
+  }
+
+  async zmaz(id: IdPrilohy, kde?: Id): Promise<void> {
+    const n = this.#najdi(id, kde)
+    if (n === undefined) return
+    const fotka = this.#fotky.get(klucFotky(n.riadok, id))
+    await this.#zmenZaznam(n.riadok, (doc) => {
+      const m = doc.getMap('prilohy_info').ensureMergeableMap(id)
+      m.set('zmazane', this.spravca.teraz())
+      if (m.get('kluc') !== undefined) m.delete('kluc')
+      if (n.riadok.druh === 'poznamka') doc.getMap('hlavicka').ensureMergeableMap('prilohy').set(id, false)
+    })
+    if (fotka !== undefined) await this.#zahodFotku(fotka)
+    // Tú istú fotku môže mať ešte pôvodná poznámka v koši; originál potom patrí jej.
+    const [ina] = this.#vsetky(id)
+    if (ina !== undefined) await this.#prepis(id, ina.riadok)
+    else {
+      this.#tu.delete(id)
+      await this.spravca.db.zapis(['prilohy'], (t) => t.zmaz('prilohy', id))
+    }
+    this.#obnovInfo(id)
+  }
+
+  #prepis(id: IdPrilohy, { priestor, dok }: RiadokDokumentu): Promise<void> {
+    return this.spravca.db.zapis(['prilohy'], async (t) => {
+      const r = await t.daj('prilohy', id)
+      if (r !== undefined) t.uloz('prilohy', { ...r, priestor, dok })
+    })
+  }
+
+  /** Dokument sa skopíroval inam: originály patria kópii, aby ich zmazanie pôvodného nezobralo, a fotky idú s ňou. */
   async presunDo(priestor: IdHex, dok: IdHex, cielPriestor: IdHex, cielDok: IdHex): Promise<void> {
     await this.spravca.db.zapis(['prilohy'], async (t) => {
       for (const r of await t.prilohyDokumentu(priestor, dok)) t.uloz('prilohy', { ...r, priestor: cielPriestor, dok: cielDok })
     })
+    const ciel = this.spravca.riadok(cielPriestor, cielDok)
+    const k = this.o.kontext(cielPriestor)
+    if (ciel === undefined || k === undefined) return
+    // Miesto sa tu neráta: kto poznámku presunul, nesmie o fotku prísť. Čo sa na server nezmestí, počká v zariadení.
+    for (const [kluc, r] of [...this.#fotky]) {
+      if (!kluc.startsWith(`${priestor}|${dok}|`)) continue
+      const o = await this.#obrazok(r)
+      if (o !== undefined) await this.#vytvorFotku(k, ciel, kluc.split('|')[2]!, o.data, o.mime)
+    }
   }
 }
+
+const klucFotky = (r: Pick<RiadokDokumentu, 'priestor' | 'dok'>, id: IdPrilohy): string => `${r.priestor}|${r.dok}|${id}`
+const otocenie = (h: unknown): 0 | 90 | 180 | 270 => (h === 90 || h === 180 || h === 270 ? h : 0)

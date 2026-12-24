@@ -4,8 +4,8 @@
 // ani kľúčenku, ani kľúče fotiek, ani záchranný kód. Obsahuje len priestory, nie dokument `ucet`.
 
 import { Chyba } from '../chyby'
-import { bezPrazdnych, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import type { IdPriestoru, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam, Osoba, Prilezitost, Darcek, Napad, PlanDarcekov, JedloVPlane, NovyRecept, Recept } from '../rozhranie'
+import { bezPrazdnych, cislo, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
+import type { IdPriestoru, MoznostiImportu, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam, Osoba, Prilezitost, Darcek, Napad, PlanDarcekov, JedloVPlane, NovyRecept, Recept } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -27,7 +27,7 @@ interface PriestorZalohy {
   readonly predvolenyZoznam: Id
   readonly zosity: readonly Zosit[]
   readonly stitky: readonly Stitok[]
-  readonly poznamky: readonly (Poznamka & { readonly telo: readonly Blok[] })[]
+  readonly poznamky: readonly (Poznamka & { readonly telo: readonly Blok[]; readonly otocenia?: Readonly<Record<string, number>> })[]
   readonly zoznamy: readonly (Zoznam & { readonly polozky: readonly Polozka[] })[]
   readonly kategorie: readonly Kategoria[]
   readonly obchody: readonly Obchod[]
@@ -81,7 +81,8 @@ export class ZalohaJadra implements Zaloha {
         const obsah = `${n.nazov === '' ? '' : `# ${n.nazov}\n\n`}${markdownBlokov(n.telo)}\n`
         subory.push({ nazov, obsah: kodovac.encode(obsah) })
         for (const id of n.prilohy) {
-          const b = await this.j.prilohy.obsah(id)
+          // Fotku od iného člena alebo z iného zariadenia zastúpi jej čitateľná zmenšenina.
+          const b = (await this.j.prilohy.obsah(id)) ?? (await this.j.prilohy.nahlad(id, n.id))
           if (b !== undefined) subory.push({ nazov: `${PRILOHY}/${id}`, obsah: new Uint8Array(await b.arrayBuffer()) })
         }
       }
@@ -104,8 +105,14 @@ export class ZalohaJadra implements Zaloha {
 
   async #priestor(p: PriestorJadra): Promise<PriestorZalohy> {
     const info = p.info.hodnota()
-    const poznamky: (Poznamka & { telo: readonly Blok[] })[] = []
-    for (const n of await p.poznamky.hlavicky.pripravene()) poznamky.push({ ...n, telo: await p.poznamky.bloky(n.id) })
+    const poznamky: PriestorZalohy['poznamky'][number][] = []
+    for (const n of await p.poznamky.hlavicky.pripravene()) {
+      const otocenia = Object.fromEntries(n.prilohy.flatMap((id) => {
+        const uhol = this.j.prilohy.info(id, n.id).hodnota()?.otocenie
+        return uhol === undefined ? [] : [[id, uhol]]
+      }))
+      poznamky.push({ ...n, telo: await p.poznamky.bloky(n.id), ...(Object.keys(otocenia).length === 0 ? {} : { otocenia }) })
+    }
     const zoznamy: (Zoznam & { polozky: readonly Polozka[] })[] = []
     for (const n of await p.zoznamy.hlavicky.vsetky.pripravene()) zoznamy.push({ ...n, polozky: await p.zoznamy.polozky(n.id).pripravene() })
     const rozpocet = await p.rozpocty.rozpocet?.doZalohy()
@@ -140,7 +147,7 @@ export class ZalohaJadra implements Zaloha {
 
   // ───────── Dovoz ─────────
 
-  async importuj(zip: Blob): Promise<VysledokImportu> {
+  async importuj(zip: Blob, moznosti: MoznostiImportu = {}): Promise<VysledokImportu> {
     const ciel = this.j.sukromny
     if (ciel === undefined) throw new Chyba('neplatne', 'Spoločné zariadenie nemá kam dovážať')
     const subory = new Map((await rozbalZip(zip)).map((s) => [s.nazov, s.obsah]))
@@ -179,7 +186,7 @@ export class ZalohaJadra implements Zaloha {
       ] as const) {
         for (const z of pole(zoznam)) await skus(text(z['nazov']) || text(z['meno']) || text(z['sezona']) || text(z['text']).slice(0, 40), () => dovezZaznam(kolekcia as unknown as KolekciaLoro<Zaznam>, z))
       }
-      for (const n of pole(p['poznamky'])) await skus(text(n['nazov'], 'poznámka'), () => this.#dovezPoznamku(ciel, n, subory))
+      for (const n of pole(p['poznamky'])) await skus(text(n['nazov'], 'poznámka'), () => this.#dovezPoznamku(ciel, n, subory, moznosti))
       for (const n of pole(p['zoznamy'])) await skus(text(n['nazov'], 'zoznam'), () => this.#dovezZoznam(ciel, n, text(p['predvolenyZoznam'])))
       for (const z of pole(p['pripomienky'])) await skus(text(z['nazov']), () => ciel.pripomienky.dovez(z))
       for (const z of pole(p['terminy'])) await skus(text(z['nazov']), () => ciel.terminy.dovez(z))
@@ -209,7 +216,7 @@ export class ZalohaJadra implements Zaloha {
     return undefined
   }
 
-  async #dovezPoznamku(ciel: PriestorJadra, n: Record<string, unknown>, subory: ReadonlyMap<string, Uint8Array<ArrayBuffer>>): Promise<boolean> {
+  async #dovezPoznamku(ciel: PriestorJadra, n: Record<string, unknown>, subory: ReadonlyMap<string, Uint8Array<ArrayBuffer>>, { zmensi }: MoznostiImportu): Promise<boolean> {
     const id = this.#volneId(ciel, text(n['id']))
     if (id === undefined) return false
     const dalsie = bezPrazdnych({
@@ -237,8 +244,10 @@ export class ZalohaJadra implements Zaloha {
       if (obsah === undefined) continue
       const type = obsah[0] === 0xff && obsah[1] === 0xd8 ? 'image/jpeg' : 'image/webp'
       const b = new Blob([obsah], { type })
-      const nahlad = b.size <= 100_000 ? b : new Blob([], { type })
-      await this.j.prilohy.uloz(b, nahlad, { priestor: ciel.kontext.id, druh: 'poznamka', id })
+      const prazdny = new Blob([], { type })
+      const nahlad = b.size <= 100_000 ? b : ((await zmensi?.(b).catch(() => prazdny)) ?? prazdny)
+      const f = await this.j.prilohy.uloz(b, nahlad, { priestor: ciel.kontext.id, druh: 'poznamka', id })
+      for (let uhol = cislo(objekt(n['otocenia'])[p]) % 360; uhol >= 90; uhol -= 90) await this.j.prilohy.otoc(f.id, id)
     }
     return true
   }
