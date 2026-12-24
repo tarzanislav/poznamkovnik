@@ -298,7 +298,8 @@ if (kto === 'prihlaseny') {
   snimka('2-oznamenie')
   const tuknute = naOznameni('Zobrať kostým')
   over(tuknute === 'ano', `oznámenie sa dá otvoriť${tuknute === 'ano' ? '' : `; na obrazovke je ${tuknute}`}`)
-  over(await nastane(async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`location.hash.startsWith('#/pripomienky/') && !!document.querySelector('dialog[open]')`)), 20), `otvorilo sa okno s pripomienkou (${await s.vyhodnot('location.hash')})`)
+  const vOkne = () => s.vyhodnot(`[...document.querySelectorAll('dialog[open] input, dialog[open] textarea')].some((p) => p.value === 'Zobrať kostým')`)
+  over(await nastane(async () => (await viditelna()) === 'visible' && (await vOkne()), 20), 'otvorilo sa okno s tou pripomienkou')
   over(vPopredi() === 'poznamkovnik', `okno je vpredu (${vPopredi()})`)
   snimka('3-otvorena-pripomienka')
   await zavriDialog()
@@ -307,7 +308,13 @@ if (kto === 'prihlaseny') {
   snimka('4-oznamenie-s-tlacidlom')
   const odlozene = naOznameni('Odložiť o hodinu')
   over(odlozene === 'ano', `oznámenie má tlačidlo „Odložiť o hodinu“${odlozene === 'ano' ? '' : `; na obrazovke je ${odlozene}`}`)
-  over(await nastane(() => s.vyhodnot(`document.querySelector('main').innerText.includes('Odložen')`), 20), 'a pripomienka je odložená')
+  /** O koľko minút sa má babka ozvať podľa zoznamu. */
+  const zaMinut = async () => {
+    const [, h, m] = /(\d+):(\d+)/.exec(await s.vyhodnot(`[...document.querySelectorAll('.uloha')].find((u) => u.innerText.includes('Zavolať babke'))?.querySelector('.popis')?.innerText ?? ''`)) ?? []
+    const d = new Date()
+    return h === undefined ? NaN : Number(h) * 60 + Number(m) - d.getHours() * 60 - d.getMinutes()
+  }
+  over(await nastane(async () => (await zaMinut()) > 55, 20) && (await zaMinut()) <= 61, `a pripomienka sa ozve znova o ${await zaMinut()} minút`)
   over((await viditelna()) === 'hidden', 'okno sa pri tom neotvorilo')
 
   s.zavri()
