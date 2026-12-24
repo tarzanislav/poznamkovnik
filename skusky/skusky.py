@@ -3239,8 +3239,9 @@ def skuska_v(s: Skuska) -> None:
     otec.tl("Suroviny na celý týždeň do nákupu").click()
     okno.get_by_role("button", name=re.compile("^Pridať na zoznam")).click()
     otec.chod("nakupy")
-    cakaj(lambda: "Soľ" in kolko(otec), f"nákup po druhom odoslaní: {kolko(otec)}", 15)
-    s.over(len(otec.vsetky_veci()) == len(otec.veci()) == 5 and kolko(otec)["Hladká múka"] == "250 g" and kolko(otec)["Mlieko"] == "1,5 l", f"opakované odoslanie množstvo nahradilo a ručne pridaný liter ostal: {kolko(otec)}")
+    # Nové veci pribudnú skôr, než sa zmenia tie, čo na zozname už sú; počká sa na všetko.
+    cakaj(lambda: "Soľ" in kolko(otec) and kolko(otec)["Hladká múka"] == "250 g" and kolko(otec)["Mlieko"] == "1,5 l", "nákup po druhom odoslaní", 15)
+    s.over(len(otec.vsetky_veci()) == len(otec.veci()) == 5, f"opakované odoslanie množstvo nahradilo a ručne pridaný liter ostal: {kolko(otec)}")
     otec.s.evaluate("location.hash = '#/recepty/jedalnicek'")
     otec.tl("Suroviny na celý týždeň do nákupu").click()
     s.over("Všetko z tohto už na zozname je." in okno.inner_text().replace("\u00a0", " "), "tretíkrát už niet čo pridať")

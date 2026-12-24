@@ -158,6 +158,18 @@ describe('R72 suroviny do nákupu z dvoch telefónov', () => {
     expect(await vidno(l, a, b)).toEqual(['Cibuľa 4', 'Hladká múka 1100g'])
   })
 
+  test('R72 okno so surovinami je otvorené a niekto medzitým na tú istú vec pridá: ručné množstvo sa nestratí', async () => {
+    const { a, b, l } = await dvaja()
+    const { zoznamy } = rodinny(a)
+    await posli(rodinny(a), l, { ...GULAS, krat: 2 })
+    const plan = planReceptov(await polozky(rodinny(a), l), scitajSuroviny([GULAS], 'sk', sk.jednotky, 'sk-SK'), Date.now())
+    const muka = (await polozky(rodinny(a), l)).find((x) => x.nazov === 'Hladká múka')!
+    // Ani na jedno sa nečaká; plán z okna o pridanom kile nevie.
+    await pockaj(Promise.all([zoznamy.upravPolozku(l, muka.id, { mnozstvo: '2' }), posliNaZoznam(zoznamy, l, plan)]))
+    await zosynchronizovane(a, b)
+    expect(await vidno(l, a, b)).toEqual(['Cibuľa 2', 'Hladká múka 1.5kg'])
+  })
+
   test('R72 verzia 0.1.2 vidí celé množstvo a jej úprava platí', async () => {
     const { a, b, l } = await dvaja()
     await pockaj(rodinny(a).zoznamy.pridajPolozky(l, [{ nazov: 'Hladká múka', mnozstvo: '200', jednotka: 'g' }]))
