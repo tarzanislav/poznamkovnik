@@ -15,7 +15,7 @@
 | Dnes varíme | čo je dnes v jedálničku, kto varí; ťuknutie otvorí recept (0012) | na dnes nie je nič napísané |
 | Nákupy | zoznamy, na ktorých niečo ostáva; prvých šesť vecí z prvého sa dá odškrtnúť | všetko je kúpené |
 | Pripnuté poznámky | názov a začiatok textu | nič nie je pripnuté |
-| Pamätáš si? | jeden starší nápad, najviac raz za deň; raz za týždeň karta, že nové nápady čakajú na prezretie (0014) | nič nečaká alebo je pripomínanie vypnuté |
+| Nápady | „Pamätáš si?“: jeden starší nápad, najviac raz za deň; raz za týždeň karta, že nové nápady čakajú na prezretie (0014) | nič nečaká alebo je pripomínanie vypnuté |
 | Rozpočet | koľko tento mesiac ostáva; kto príjmy nezapisuje, vidí, koľko sa minulo (0013) | **kým si ho človek nezapne**: na obrazovku sa pozerajú aj iní |
 
 - **Každá vec je na Prehľade raz.** Čo mešká, je hore; čo mi pridelili, v „Pre mňa“; zvyšok v agende. Vypnutý panel svoje veci pustí ďalej. Čo je pridelené niekomu inému, tu nie je (0009 A2).

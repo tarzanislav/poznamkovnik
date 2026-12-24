@@ -68,7 +68,7 @@ Mikrofón pri poli zameria pole a prvý raz ukáže, kde je diktovanie v tomto z
 6. Mikrofón nie je tam, kde aplikácia nevie povedať, ako sa diktuje (napríklad Linux).
 7. Poznámka z nápadu, ktorú človek presunie do rodiny, stratí spojenie s nápadom: rodina o nápade nemá vedieť. Nápad sa dá rozpracovať znova.
 8. Dva oznamy o uložení nad sebou nie sú; nový nahradí starý. Aj „Poznámka je uložená“ má teraz Vrátiť.
-9. Lišta sa nikomu nepohla. Panel „Pamätáš si?“ je po prvom pripomenutí na svojom mieste v poradí panelov; kto si poradie už zmenil, má ho na konci.
+9. Lišta sa nikomu nepohla. Panel „Nápady“ je v Prehľade za pripnutými poznámkami; kto si poradie panelov už zmenil, má ho na konci.
 10. Strop ostatných obrazoviek v `velkost.ts` je 660 kB (bol 630).
 
 ## Neoverené
