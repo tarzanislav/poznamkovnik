@@ -24,8 +24,8 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    AllowSetForegroundWindow, MsgWaitForMultipleObjects, PeekMessageW, ASFW_ANY, MSG, PM_REMOVE,
-    QS_ALLINPUT, SW_SHOWNORMAL, WM_HOTKEY,
+    AllowSetForegroundWindow, MessageBoxW, MsgWaitForMultipleObjects, PeekMessageW, ASFW_ANY,
+    MB_ICONERROR, MB_SETFOREGROUND, MSG, PM_REMOVE, QS_ALLINPUT, SW_SHOWNORMAL, WM_HOTKEY,
 };
 
 use super::{MENO, NA_POZADI};
@@ -275,6 +275,23 @@ pub fn nastav_spustanie(ano: bool) -> bool {
 }
 
 // ── ostatné ──
+
+/// Aplikácia sa nespustila (napríklad v počítači nie je WebView2) a vlastné okno nemá. Jazyk človeka tu ešte nepoznáme.
+pub fn povedz_ze_sa_nespustila(preco: &str) {
+    let text = format!(
+        "Aplikácia sa nespustila. Nainštaluj ju znova, poznámky v počítači ostanú.\n\n\
+         The app could not start. Install it again, your notes on this computer will stay.\n\n{preco}"
+    );
+    // SAFETY: texty žijú počas volania.
+    unsafe {
+        MessageBoxW(
+            None,
+            &HSTRING::from(text),
+            &HSTRING::from(MENO),
+            MB_ICONERROR | MB_SETFOREGROUND,
+        )
+    };
+}
 
 /// Webovú stránku otvorí v prehliadači človeka. Nič iné: žiadny súbor, program ani iný druh adresy.
 pub fn otvor_odkaz(adresa: &Url) {

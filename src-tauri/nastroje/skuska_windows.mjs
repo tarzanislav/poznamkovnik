@@ -92,7 +92,14 @@ async function pripoj() {
     const strana = strany.find((s) => s.url.startsWith('https://tauri.localhost'))
     if (!strana) throw new Error('stránka ešte nie je načítaná')
     return strana.webSocketDebuggerUrl
-  }, 120)
+  }, 120).catch((chyba) => {
+    snimka('nepripojene')
+    info(ps(`Get-CimInstance Win32_Process -Filter "Name='poznamkovnik.exe' OR Name='msedgewebview2.exe'" | ForEach-Object { "$($_.ProcessId) $($_.Name) $($_.CommandLine)" }
+      Get-Process poznamkovnik -ErrorAction SilentlyContinue | ForEach-Object { "okno: $($_.MainWindowTitle), odpovedá: $($_.Responding)" }
+      Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 1, 2; StartTime = (Get-Date).AddMinutes(-5) } -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }`))
+    info(`dáta: ${existsSync(DATA) ? readdirSync(DATA).join(', ') : 'nie sú'}`)
+    throw chyba
+  })
   const ws = new WebSocket(adresa)
   await new Promise((h, z) => ((ws.onopen = h), (ws.onerror = z)))
   let cislo = 0
@@ -146,6 +153,11 @@ async function napis(pole, text) {
 }
 
 // ── inštalácia bez práv správcu ──
+process.on('uncaughtException', (chyba) => {
+  console.log(`CHYBA       skúška sa zastavila: ${chyba.stack}`)
+  snimka('zastavene')
+  process.exit(1)
+})
 const spravca = ps(`([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)`) === 'True'
 over(kto === 'prihlaseny' || !spravca, `skúša to účet „${kto}“${spravca ? ', je správca' : ' bez práv správcu'}`)
 info(ps(`(Get-CimInstance Win32_OperatingSystem).Caption + ' ' + [Environment]::OSVersion.Version`))

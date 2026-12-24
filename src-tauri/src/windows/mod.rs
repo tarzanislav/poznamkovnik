@@ -84,6 +84,12 @@ pub fn run() {
     let Some(signaly) = system::jedine_spustenie() else {
         return;
     };
+    // Bez konzoly by pád pri štarte nebolo vidieť.
+    std::panic::set_hook(Box::new(|pad| {
+        if std::thread::current().name() == Some("main") {
+            system::povedz_ze_sa_nespustila(&pad.to_string());
+        }
+    }));
     // Bez toho by okno a odkaz v ponuke Štart mali na paneli úloh každý vlastnú ikonu.
     // SAFETY: text žije počas volania.
     let _ = unsafe { SetCurrentProcessExplicitAppUserModelID(&HSTRING::from(ID)) };
