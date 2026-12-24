@@ -53,7 +53,8 @@
   }
   .kedy {
     color: var(--pero);
-    font-size: min(var(--p-6), 9vw);
+    /* Na úzkom telefóne s dvojnásobným písmom nesmie byť menšie než text okolo. */
+    font-size: min(var(--p-6), max(9vw, 1.125rem));
     font-weight: 640;
     line-height: 1.3;
     letter-spacing: -0.014em;
