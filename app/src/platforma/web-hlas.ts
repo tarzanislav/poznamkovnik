@@ -18,7 +18,7 @@ const pockajNaHlasy = (): Promise<unknown> =>
   })
 
 export function hlasWeb(): HlasZariadenia | undefined {
-  if (window.speechSynthesis === undefined || typeof SpeechSynthesisUtterance !== 'function') return undefined
+  if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance !== 'function') return undefined
   let poradie = 0
   /** Prehliadač vetu zahodí, keď na ňu nikto neukazuje, a koniec by neohlásil. */
   let veta: SpeechSynthesisUtterance | undefined
