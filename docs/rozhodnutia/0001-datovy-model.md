@@ -185,7 +185,9 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 
 ### M9 Nápady
 
-- `napady.napady`: `text`, `prilohy` {…}, `stav`, `pripomenut`, `prezrety`, `poznamka_id`
+- `napady.napady`: `text`, `stav` (`novy`, `rozpracovany`, `hotovy`), `pripomenut` (ms), `prezrety` (ms; človek si nápad pri týždennom prezretí nechal), `poznamka_id` (poznámka, ktorá z neho vznikla)
+- Zahodený nápad je zmazaný záznam v koši, vlastný stav nemá. Neznámy stav z novšej verzie sa ukáže medzi novými a v dátach ostane.
+- `prilohy` {…} pribudnú, až keď server začne prílohy prijímať (V5). Pripomienka z nápadu nevzniká, plán si ju odvodí z `pripomenut` (0014).
 
 ### M13 Recepty a jedálniček
 
@@ -224,6 +226,8 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 | stav upozornení (ktoré výskyty zazneli a na ktoré človek zareagoval) | mení sa samo; `miestne`, kľúč `zaznelo`, staršie než mesiac sa zabudne |
 | odškrtnuté suroviny, porcie a krok pri varení (`m13.varenie`, 12 hodín), bežiace časovače | každý varí na svojom zariadení (0012) |
 | ktorý rozpočet je otvorený (`m14.rozpocet`) | na spoločne používanom počítači môže byť iný než v telefóne (0013) |
+| ktoré staršie nápady sa už pripomenuli (`m9.spomienky`), do kedy je odložené týždenné prezretie (`m9.prezretie`) | mení sa samo (0014) |
+| či je pri poli mikrofón a či človek návod už videl (`m3.diktovanie`, `m3.navod`) | každé zariadenie má inú klávesnicu (0014) |
 | lístky na ploche (poloha, veľkosť, režim) | viazané na monitor; lístky jadro neotvárajú, údaje im posiela hlavné okno (0002 §4.4) |
 | koncept spätnej väzby | neopúšťa zariadenie |
 | projekcia na čítanie, index hľadania a uložené holé texty na hľadanie | dajú sa postaviť znova |

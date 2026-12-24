@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R63; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -219,6 +219,10 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R61 | **„Zaplatené“ naraz na dvoch zariadeniach**, vrátenie, zmena dátumu platby, súbežná oprava dátumu výdavku do dvoch rôznych rokov. | Výdavok je jeden a platba sa posunie raz; zápis je vidno práve raz a na všetkých zariadeniach rovnako. | O14, 0013 | hotovy |
 | R62 | **Presun a kópie:** jeden zápis a celý rozpočet medzi dospelých, vlastná kategória, iná mena, spojenie účtov, export a dovoz druhý raz. | Nič sa nestratí ani nezdvojí; suma si nesie svoju menu; menu a začiatok mesiaca, ktoré si niekto zvolil, spojenie účtov neprepíše; druhý dovoz nepridá nič. | 0013 | hotovy |
 | R63 | **Náhodné série** ako R33 nad zápismi (aj opravy dátumu cez rok), kategóriami, limitmi a platbami. Celok: `SERIA=rozpocet SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | Rovnaký `stav` aj to, čo vidno; každý zápis raz, nezmazaný nechýba a súčet mesiacov je súčet všetkých zápisov. | 0013 | hotovy |
+| R64 | **Čo sa z nápadov ukáže:** týždenné prezretie v miestnom čase aj cez zmenu času; „Pamätáš si?“ pri 4 a 5 nápadoch, 30 a 90 dňoch; podobné nápady medzi 2 000. | Hranica týždňa je nedeľa 18:00; najviac jeden nápad za deň a ten istý nie skôr než po 90 dňoch; najviac tri podobné, do 200 ms. | 0014 | hotovy |
+| R65 | **Pripomenutie nápadu v pláne:** tiché hodiny, zmeškané, zmenený čas, hotový a zmazaný nápad, vypnutý modul; telefón a server. | Ozve sa raz a otvorí nápad; hotový, zmazaný a z vypnutého modulu mlčí; server text nevidí. | 0014 | hotovy |
+| R66 | **Kto nápady vidí a čo prežije:** prvý nápad na dvoch zariadeniach bez internetu, kôš, neplatný zápis, stav z novšej verzie, člen rodiny, záloha a spojenie účtov. | Oba nápady sú v jednom dokumente; rodina nemá dokument ani kľúč; odkaz na poznámku vedie po spojení na tú istú poznámku. | 0014 | hotovy |
+| R67 | **Náhodné série** ako R33 nad nápadmi. Celok: `SERIA=napady SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | Rovnaký `stav` aj to, čo vidno; čo nikto nezmazal, vidno všade; každý nápad raz. | 0014 | hotovy |
 
 ## V – Server
 

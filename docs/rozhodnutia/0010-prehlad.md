@@ -15,6 +15,7 @@
 | Dnes varíme | čo je dnes v jedálničku, kto varí; ťuknutie otvorí recept (0012) | na dnes nie je nič napísané |
 | Nákupy | zoznamy, na ktorých niečo ostáva; prvých šesť vecí z prvého sa dá odškrtnúť | všetko je kúpené |
 | Pripnuté poznámky | názov a začiatok textu | nič nie je pripnuté |
+| Pamätáš si? | jeden starší nápad, najviac raz za deň; raz za týždeň karta, že nové nápady čakajú na prezretie (0014) | nič nečaká alebo je pripomínanie vypnuté |
 | Rozpočet | koľko tento mesiac ostáva; kto príjmy nezapisuje, vidí, koľko sa minulo (0013) | **kým si ho človek nezapne**: na obrazovku sa pozerajú aj iní |
 
 - **Každá vec je na Prehľade raz.** Čo mešká, je hore; čo mi pridelili, v „Pre mňa“; zvyšok v agende. Vypnutý panel svoje veci pustí ďalej. Čo je pridelené niekomu inému, tu nie je (0009 A2).
@@ -22,7 +23,7 @@
 - **Nový človek** uvidí dnešok a jednu kartu, čím začať. Prázdne panely nie sú.
 - **Nič neposkočí:** kým nie sú načítané všetky panely, vidno len „Dnes“; ostatné sa ukážu naraz pod ním.
 - **Stĺpce** sa rátajú zo šírky v písme: telefón jeden, tablet dva, počítač tri, pri dvojnásobnom písme menej.
-- Vypnutý modul (Nákupy, Pripomienky, Recepty, Rozpočet) berie so sebou aj svoje panely.
+- Vypnutý modul (Nákupy, Pripomienky, Recepty, Rozpočet, Nápady) berie so sebou aj svoje panely.
 
 **Nový panel** má komponent, funkciu, čo sleduje, a jeden riadok v `app/src/moduly/prehlad/panely.ts`. Kto si už poradie zmenil, má ho na konci. Panel, ktorý má byť najprv vypnutý, dostane `predvoleneVypnuty`; zapnutie sa uloží do poľa `zapnute` v `m15.rozlozenie`.
 
@@ -119,7 +120,7 @@ Po zlúčení s upozorneniami a `praca/cas` (päť behov, striedavo, záťaž 4,
 1. Existujúcim ľuďom sa Prehľad neotvára sám a lišta sa im nepohne; ponúkne ho karta.
 2. Prehľad sa nedá vypnúť ako Nákupy; kto ho nechce, má ho pod „Viac“.
 3. Hlavička je „Prehľad“, pozdrav je v paneli Dnes, aby sa dal vypnúť a presunúť.
-4. „Prehľad dňa“, príslovia, odpočítavanie, nápad na dnes a zápis jedným riadkom z plánu tu nie sú; zapisuje sa tlačidlom „Zapísať“ ako inde.
+4. „Prehľad dňa“, príslovia, odpočítavanie a zápis jedným riadkom z plánu tu nie sú; zapisuje sa tlačidlom „Zapísať“ ako inde.
 5. Poradie panelov sa mení šípkami rovnako ako lišta; ťahanie prstom z plánu nie je, šípky fungujú aj s čítačkou a klávesnicou.
 
 Stráži to časť `z` v `skusky/skusky.py`, `app/test/prehlad.test.ts` a `packages/jadro/test/sviatky.test.ts`.

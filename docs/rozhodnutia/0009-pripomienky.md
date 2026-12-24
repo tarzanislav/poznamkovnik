@@ -16,6 +16,7 @@
 5. **Čo zaznelo, sa nesynchronizuje** (0001 §6). Vybavené a odložené áno, takže po potvrdení na mobile zmizne upozornenie aj na počítači.
 6. **Strážca** používa ten istý plán: predstih podľa kategórie, po 72 hodinách bez odozvy výraznejšie, od 3 dní pred termínom denne o 8:00, po termíne najviac 7 dní.
 7. **Pravidelné platby a limity** (0013) sú v tom istom pláne ako druhy `platba` a `limit`. Limit sa hlási len v otvorenej aplikácii, do telefónu ani na server nejde.
+8. **Pripomenutie nápadu** (0014) je v tom istom pláne ako druh `napad`: raz vo zvolenej chvíli, z poľa `pripomenut`. Hotový a zahodený nápad mlčí.
 
 ## B. Ako sa upozornenie doručí
 
