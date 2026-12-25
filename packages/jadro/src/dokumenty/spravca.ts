@@ -493,6 +493,13 @@ export class SpravcaDokumentov {
     d.strateny = false
     this.#hladajStratu(d)
     this.#pripoj(d)
+    // Riadok mohol popri zlyhanom zápise uložiť niekto iný (príjem, potvrdenie) aj s hlavičkou zmeny, ktorá sa neuložila;
+    // zoznam by potom ukazoval, čo v dokumente nie je. Platí obsah.
+    if (d.verzia().size > 0 && !d.neuplny) {
+      const ulozena = JSON.stringify(d.riadok.hlavicka)
+      this.prepocitaj(d, false)
+      if (JSON.stringify(d.riadok.hlavicka) !== ulozena) void this.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', d.riadok)).catch(() => {})
+    }
     this.odberatel.zmena(d)
     this.odberatel.riadok(d.riadok)
   }

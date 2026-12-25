@@ -356,6 +356,34 @@ describe('miestne úložisko', () => {
     })
   })
 
+  test('U34 zápis zlyhá a riadok zoznamu v tej istej chvíli uloží príjem: zoznam neukáže, čo v poznámke nie je', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    const j = await a.novyUcet()
+    const { poznamky } = j.sukromny!
+    const p = await pockaj(poznamky.vytvor({ nazov: 'pred' }))
+    await dobehni(50)
+    const { db } = j.spravca
+    const povodny = db.zapis.bind(db)
+    const riadok = j.spravca.riadok(j.sukromny!.kontext.id, p.id)!
+    let popri: Promise<unknown> | undefined
+    db.zapis = ((obchody: readonly Obchod[], f: (t: Transakcia) => unknown) => {
+      if (popri !== undefined) return povodny(obchody, f)
+      const zly = povodny(obchody, async (t) => { await f(t); await t.kluce(obchody[0]!); throw new DOMException('plno', 'QuotaExceededError') })
+      popri = povodny(['dokumenty'], (t) => t.uloz('dokumenty', riadok))
+      return zly
+    }) as typeof db.zapis
+    await expect(pockaj(poznamky.uprav(p.id, { nazov: 'neuložené' }))).rejects.toMatchObject({ kod: 'plne' })
+    await pockaj(popri!)
+    await dobehni(50)
+    const vidno = async (): Promise<string[]> => (await pockaj(a.jadro.sukromny!.poznamky.hlavicky.pripravene())).map((x) => x.nazov)
+    expect(await vidno()).toEqual(['pred'])
+    a.zabi()
+    await a.znova()
+    expect(await vidno()).toEqual(['pred'])
+  })
+
   test('U14 zmena odišla na server, ale jej miestny zápis zlyhal: zariadenie si ju prečíta späť', async () => {
     const rozdielne: string[] = []
     let odisli = 0
