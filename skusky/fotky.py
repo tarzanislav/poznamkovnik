@@ -310,7 +310,8 @@ def skuska_foto(s) -> None:
     d.s.goto(WEB + "/")
     zdielaj = lambda text, *fotky: d.s.evaluate("([t, f]) => window.zdielajFotky(t, f)", [text, [base64.b64encode(f).decode() for f in fotky]])  # noqa: E731
     zdielaj("", png.getvalue())
-    d.zacni()
+    # Nie `zacni`: poznámka s fotkou sa otvorí hneď a zoznam sa medzitým nemusí ani ukázať.
+    d.tl("Začať písať").click()
     maju(d, 1)
     s.ok("fotka zdieľaná pred prvým spustením počká a po ňom má vlastnú poznámku")
     d.zavri_poznamku()
