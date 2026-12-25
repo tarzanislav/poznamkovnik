@@ -205,15 +205,21 @@
       await pridajFotky(subory)
     })
   })
-  async function pridajFotky(subory: readonly File[]) {
+  // Čo príde, kým sa predošlé ešte pridáva, počká v rade; zahodiť to bez slova sa nesmie.
+  let radFotiek: Promise<void> = Promise.resolve()
+  function pridajFotky(subory: readonly File[]): Promise<void> {
     const p = poznamka
-    if (subory.length === 0 || !p || lenCitanie || pridavaSa > 0) return
-    pridavaSa = subory.length
-    try {
-      await pocas('fotka', () => skus(async () => (await nacitajPridanie())(subory, p, (n) => (pridavaSa = n))))
-    } finally {
-      pridavaSa = 0
-    }
+    if (subory.length === 0 || !p || lenCitanie) return Promise.resolve()
+    return (radFotiek = radFotiek.then(async () => {
+      pridavaSa = subory.length
+      try {
+        // Počet fotiek sa medzitým zmenil; poznámka však ostáva tá, do ktorej ich človek dal.
+        const teraz = poznamka?.id === p.id ? poznamka : p
+        await pocas('fotka', () => skus(async () => (await nacitajPridanie())(subory, teraz, (n) => (pridavaSa = n))))
+      } finally {
+        pridavaSa = 0
+      }
+    }))
   }
   function vybrane(e: Event) {
     const pole = e.currentTarget as HTMLInputElement

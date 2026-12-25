@@ -11,6 +11,7 @@
 - Ťuknutie ju otvorí na celú obrazovku: priblíženie prstami, dvojitým ťuknutím, kolieskom aj klávesmi, ďalšia a predošlá, **otočenie pre všetkých**, uloženie ako JPEG (na iPhone cez okno zdieľania, odkiaľ sa dá aj rovno poslať) a odstránenie.
 - V zozname poznámok je malý štvorec. Vypočíta sa v zariadení a nikam sa neposiela.
 - Pod fotkami je raz napísané, kto čo uvidí. Keď ešte neodišla alebo pre ňu nie je miesto, je tam namiesto toho pravda o tom.
+- Čo človek vloží, kým sa predošlé fotky ešte pridávajú, počká v rade a pridá sa po nich. Bez slova sa nezahodí nič.
 
 ## Veľkosť podľa merania
 

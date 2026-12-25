@@ -229,9 +229,10 @@ def skuska_foto(s) -> None:
     png = io.BytesIO()
     Image.new("RGB", (900, 600), "#2a6").save(png, "PNG")
     s.over(vloz(pocitac, "paste", [("image.png", "image/png", png.getvalue())]), "Ctrl + V s obrázkom")
-    maju(pocitac, 4)
+    # Hneď za tým, kým sa prvá ešte pridáva: ďalšie počkajú a nestratia sa.
     s.over(vloz(pocitac, "drop", [("a.png", "image/png", png.getvalue()), ("b.png", "image/png", png.getvalue())]), "pri pretiahnutí je vidno, kam súbor pustiť")
     maju(pocitac, 6)
+    s.ok("fotky vložené, kým sa predošlá ešte pridávala, sa nestratili")
     vloz(pocitac, "paste", [("image.png", "image/png", png.getvalue())], "vložený text")
     cakaj(lambda: "vložený text" in pocitac.telo(), "text zo schránky", 5)
     vloz(pocitac, "drop", [("cenník.pdf", "application/pdf", b"%PDF-1.4")])
