@@ -61,7 +61,12 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
       ;(await pockaj(() => pole.form.querySelector('.pridat:not(:disabled)'))).click()
       await pockaj(() => [...document.querySelectorAll('.pripomienky li')].some((r) => r.innerText.includes(${JSON.stringify(nazov)})))
       return true
-    })()`).then(() => over(true, `zapísaná pripomienka na ${cas}`), (e) => over(false, `pripomienka sa nezapísala: ${e.message}`))
+    })()`).then(() => over(true, `zapísaná pripomienka na ${cas}`), async (e) => {
+      over(false, `pripomienka sa nezapísala: ${e.message}`)
+      // Bez toho sa nedá zistiť, na čom aplikácia stála.
+      console.log(await stranka.vyhodnot(`JSON.stringify([location.hash, document.visibilityState, document.querySelectorAll('dialog[open]').length, document.body.innerText.slice(0, 400)])`).catch(String), stranka.konzola.slice(-5))
+      snimka('p-nezapisana')
+    })
   }
   const naPlochu = async () => {
     shell('input keyevent 3')
