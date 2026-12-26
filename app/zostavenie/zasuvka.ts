@@ -9,8 +9,14 @@ import { poSieti, prekroceneStropy, velkosti } from './velkost.ts'
 
 const tu = import.meta.dirname
 
-/** Adresa synchronizácie sa v kóde nepíše, číta sa z adresy.json (0004). */
-export function politika(sync: string): string {
+/**
+ * Jediná cudzia služba: predpoveď počasia. Ozve sa jej len zariadenie toho, kto si počasie zapol a vybral obec
+ * (docs/rozhodnutia/0010-prehlad.md). Rovnaké dve adresy má aj Android v src-tauri/tauri.conf.json.
+ */
+export const POCASIE = 'https://api.open-meteo.com https://geocoding-api.open-meteo.com'
+
+/** Adresa synchronizácie sa v kóde nepíše, číta sa z adresy.json (0004). `obal` je adresa, na ktorej vo Windows počúva Rust. */
+export function politika(sync: string, obal = ''): string {
   const wss = sync.replace(/^http/, 'ws')
   return [
     "default-src 'none'",
@@ -20,7 +26,7 @@ export function politika(sync: string): string {
     "font-src 'self'",
     "img-src 'self' blob: data:",
     "media-src 'self' blob:",
-    `connect-src 'self' ${sync} ${wss}`,
+    `connect-src 'self' ${sync} ${wss} ${POCASIE}${obal && ` ${obal}`}`,
     "manifest-src 'self'",
     "worker-src 'self'",
     "base-uri 'none'",
@@ -83,7 +89,8 @@ export function chybajuceLicencie(moduly: Iterable<string>): string[] {
 
 export function licencie(): string {
   const casti = [
-    'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/',
+    'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, zbierka receptov, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/',
+    readFileSync(join(korenRepozitara, 'obsah/meniny/LICENSE'), 'utf8').trim(),
     `Kometa (niektoré ovládacie prvky a spôsob skladania farieb)\n\n${LICENCIA_KOMETA}`,
   ]
   for (const meno of BALIKY) {
@@ -120,30 +127,50 @@ export function pytajHned(html: string): string {
 
 /**
  * Čo spolu patrí do jedného súboru: založenie účtu (čaká sa naň po prvom ťuknutí), zvyšok jadra s kódom Loro, obrazovka
- * poznámok a všetko ostatné, čo treba na prvú obrazovku. Bez zoskupenia sa pri každom otvorení číta trinásť súborov a na
- * slabom telefóne každý stojí čas. Že sa do prvej obrazovky nedostalo jadro, stráži strop veľkosti.
+ * poznámok, Prehľad a všetko ostatné, čo treba na prvú obrazovku. Bez zoskupenia sa pri každom otvorení číta trinásť súborov a na
+ * slabom telefóne každý stojí čas. Že sa do prvej obrazovky nedostalo jadro, stráži strop veľkosti; že na seba súbory nečakajú
+ * dokola, stráži `vKruhu`.
  */
 export const SKUPINY = [
-  { name: 'ucet', test: /\/node_modules\/@noble\/|\/jadro\/src\/(sifrovanie\/(primitiva|kluce|karta|zachrana)|ucet\/(zariadenie|klucenka)|dokumenty\/hodnoty)\.ts$/ },
-  { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!spojenie)[\w-]+)\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy)\.ts$/ },
-  { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|prvky\/VyberFarby|lib\/(rastie|postupne\.svelte))\.(svelte|ts)(\?|$)/ },
+  { name: 'ucet', test: /\/node_modules\/@noble\/|\/jadro\/src\/(sifrovanie\/(primitiva|kluce|karta|zachrana)|ucet\/(zariadenie|klucenka)|dokumenty\/hodnoty)\.ts$|\/protokol\/src\/(podpisy|typy|konstanty)\.ts$/ },
+  { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!soket)[\w-]+|(dni|rozpocet)\/zaznamy|napady\/(napady|zaznamy)|pripomienky\/(balik|obsah|vyber|dorucovanie|telefon|upozornenia))\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy|spravy|polia|budiky)\.ts$/ },
+  { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|kostra\/NovyPrehlad|prvky\/VyberFarby|lib\/postupne\.svelte)\.(svelte|ts)(\?|$)/ },
+  // Prehľad je u nových ľudí prvá obrazovka; riadky pripomienok potrebuje o chvíľu aj pruh s upozornením.
+  { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/(pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)|dni\/dni|rozpocet\/platby)\.ts$/ },
+  { name: 'prehlad', test: /\/app\/src\/moduly\/(prehlad\/(?!OknoPanelov|OknoObce)|ucitel\/(skola|slovom|zdroje\.svelte)\.)|\/obsah\/meniny\/(sk|cz)\.json|\/jadro\/src\/sviatky\.ts$/ },
 ].map((s) => ({ ...s, priority: 1, includeDependenciesRecursively: false })).concat({ name: 'prva', tags: ['$initial'] } as never)
 
+/**
+ * Súbory zostavy, ktoré sa načítavajú navzájom dokola. O tom, ktorý z nich sa vykoná prvý, by rozhodlo len to, čo sa
+ * stiahne skôr, a pri nesprávnom poradí sa aplikácia neotvorí.
+ */
+export function vKruhu(importy: ReadonlyMap<string, readonly string[]>): readonly string[] {
+  let ostali = [...importy.keys()]
+  for (let pred = -1; pred !== ostali.length; ) {
+    pred = ostali.length
+    const je = new Set(ostali)
+    // Kto už na nikoho nečaká alebo na koho nikto nečaká, v kruhu nie je.
+    const caka = new Set(ostali.flatMap((s) => importy.get(s)!))
+    ostali = ostali.filter((s) => caka.has(s) && importy.get(s)!.some((i) => je.has(i)))
+  }
+  return ostali
+}
+
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
-const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia)-.*\.webp$/
+const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|pocasie)-.*\.webp$/
 
 function suboryPriecinka(kde: string, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))
 }
 
-export function poznamkovnik(sync: string, verzia: string): Plugin {
+export function poznamkovnik(sync: string, verzia: string, windows = false): Plugin {
   return {
     name: 'poznamkovnik',
     transformIndexHtml: {
       order: 'post',
       handler: (html, { bundle }) =>
         // Vo vývoji Vite vkladá štýly priamo do stránky, preto prísne pravidlá platia len v zostave.
-        bundle ? html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${politika(sync)}" />${pytajHned(html)}`) : html,
+        bundle ? html.replace('<meta charset="utf-8" />', `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${politika(sync, windows ? 'https://ipc.localhost' : '')}" />${pytajHned(html)}`) : html,
     },
     configureServer(server) {
       server.middlewares.use('/licencie.txt', (_p, odpoved) => {
@@ -159,9 +186,12 @@ export function poznamkovnik(sync: string, verzia: string): Plugin {
           ...[...this.getModuleIds()].filter((m) => /\.(css|woff2|wasm)(\?|$)/.test(m)),
         ])
         if (nepriznane.length > 0) this.error(`V zozname licencií (BALIKY) chýba: ${nepriznane.join(', ')}`)
+        const kruh = vKruhu(new Map(Object.values(zostava).flatMap((s) => (s.type === 'chunk' ? [[s.fileName, s.imports] as const] : []))))
+        if (kruh.length > 0) this.error(`Súbory zostavy čakajú na seba dokola (SKUPINY v app/zostavenie/zasuvka.ts): ${kruh.join(', ')}`)
         const vstupne = new Set(Object.values(zostava).flatMap((s) => (s.type === 'chunk' && s.isEntry ? [s.fileName, ...s.imports, ...(s.viteMetadata?.importedCss ?? [])] : [])))
         const v = velkosti(new Map(Object.values(zostava).map((s) => [s.fileName, poSieti(s.fileName, Buffer.from(s.type === 'chunk' ? s.code : s.source))])), vstupne)
-        const prerastla = prekroceneStropy(v)
+        // Strop chráni pomalý internet; vo Windows sú súbory v inštalátore a aplikácia ich číta z disku.
+        const prerastla = windows ? undefined : prekroceneStropy(v)
         if (prerastla) this.error(prerastla)
         this.info(`Po sieti: ${v.map((c) => `${c.nazov} ${c.kB}/${c.strop} kB`).join(', ')}`)
         const text = licencie()

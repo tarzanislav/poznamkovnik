@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Kto poznámku uvidí. Otvára sa ťuknutím na vetu pod názvom, ktorá to stále hovorí. -->
+<!-- Kto poznámku alebo recept uvidí. Pri poznámke sa otvára ťuknutím na vetu pod názvom, ktorá to stále hovorí. -->
 <script lang="ts">
   import type { Okruh } from '@poznamkovnik/jadro'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -7,7 +7,7 @@
   import type { MenoIkony } from '../../prvky/ikony'
   import Okno from '../../prvky/Okno.svelte'
 
-  let { teraz, dospeli, zavri, zmen }: { teraz: 'ja' | Okruh; /** Dieťa voľbu pre dospelých nevidí. */ dospeli: boolean; zavri: () => void; zmen: (komu: 'ja' | Okruh) => void } = $props()
+  let { teraz, dospeli, nadpis = txt().editor.komu, zavri, zmen }: { teraz: 'ja' | Okruh; nadpis?: string; /** Dieťa voľbu pre dospelých nevidí. */ dospeli: boolean; zavri: () => void; zmen: (komu: 'ja' | Okruh) => void } = $props()
 
   const moznosti = $derived<readonly { id: 'ja' | Okruh; ikona: MenoIkony; text: string }[]>([
     { id: 'ja', ikona: 'clovek', text: txt().nakupy.lenJa },
@@ -23,7 +23,7 @@
   }
 </script>
 
-<Okno nadpis={txt().editor.komu} {zavri}>
+<Okno {nadpis} {zavri}>
   <ul>
     {#each moznosti as m (m.id)}
       <li>

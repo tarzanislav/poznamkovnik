@@ -21,7 +21,8 @@ const DAVKA = 50
 
 export interface HolyObsah {
   readonly text: string
-  readonly polozky: readonly { readonly id: Id; readonly nazov: string; readonly text: string }[]
+  /** `upravene` majú len pripomienky a termíny; pri zozname je čas v hlavičke dokumentu. */
+  readonly polozky: readonly { readonly id: Id; readonly nazov: string; readonly text: string; readonly upravene?: number | undefined }[]
 }
 interface RiadokTextu extends HolyObsah {
   readonly v: number

@@ -12,7 +12,7 @@ Píšte len vymyslené poznámky. Keď niečo nevyjde, odfoťte obrazovku (nie s
 | 4 | Ťuknite na **Zapísať** a napíšte dva riadky. | Klávesnica vyskočí sama. Pole aj obe tlačidlá sú celé nad ňou a obrazovka sa nepriblíži. | |
 | 5 | Poznámku uložte a otvorte. Píšte v nej, potom počas písania ťuknite na **B** v lište nad klávesnicou a píšte ďalej. | Lišta je tesne nad klávesnicou, klávesnica nezmizne a nový text je tučný. | |
 | 6 | Napíšte poznámke názov dlhý aspoň na tri riadky. | Vidno celý názov. | |
-| 7 | Cez tri bodky zvoľte **Pridať fotku** a odfoťte niečo na výšku. | Fotka v poznámke nie je otočená nabok. | |
+| 7 | Cez tri bodky zvoľte **Odfotiť** a odfoťte niečo na výšku. Ťuknite na fotku. | Fotka v poznámke nie je otočená nabok. | |
 | 8 | V **Nákupy** pridajte tri veci. Keď je klávesnica otvorená, pridajte jednu z nich ešte raz. | Pole, návrhy aj krátky oznam dole sú nad klávesnicou. | |
 | 9 | Ťuknite na **Ísť nakupovať** a nechajte telefón minútu ležať. | Od iOS 18.4 obrazovka nezhasne. Na staršom zhasne, to je chyba iPhonu, nie aplikácie. | |
 | 10 | Zapnite režim Lietadlo, aplikáciu vyhoďte zo zoznamu spustených a otvorte ju znova. Pridajte poznámku a režim vypnite. | Aplikácia sa otvorí aj bez internetu. Poznámka je do minúty aj na počítači. | |

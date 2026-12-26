@@ -46,4 +46,12 @@ Súhrn píše skript, ktorý je sám súčasťou repozitára; kto by sa dostal d
 - **Aplikácia pre Android sa po aktualizácii nespustí vôbec** (hneď sa zavrie, neukáže sa ani „Skúsiť znova“): poznámky sú v telefóne ďalej. Vydajte opravu s vyšším číslom a pošlite človeku odkaz na jej súbor `Poznamkovnik-Android.apk`. Nainštaluje ju **cez starú**, telefón sa opýta „Aktualizovať?“. **Nič predtým neodinštaluje**, prišiel by o poznámky, ktoré sú len v telefóne. Kým oprava nie je, môže si otvoriť webovú verziu a pripojiť ju z iného svojho zariadenia alebo záchranným kódom.
 - **Staršia aplikácia by škodila serveru** (stane sa zriedka): pomocník zvýši `APLIKACIA_MIN`. Staršie verzie potom píšu len do zariadenia a ponúknu „Skontrolovať novú verziu“; po aktualizácii sa všetko odošle.
 
-Vyskúšané pred vydaním: `python3 skusky/skusky.py j j2 j3 j4 j5 j6 j7 j8 j9 j10 j11` a `python3 skusky/webkit.py verzia`. Nevyskúšané naostro: samotné tlačidlá v Cloudflare a na GitHube, skutočný iPhone.
+## Ako sa prechod skúša
+
+- `python3 skusky/skusky.py j j2 j3 j4 j5 j6 j7 j8 j9 j10 j11` a `python3 skusky/webkit.py verzia`: ako sa nová verzia stiahne, ponúkne a prevezme. Obe verzie sú tu zostavené z toho istého kódu.
+- `python3 skusky/skusky.py j12 j13`: **skutočný prechod**. Stará aplikácia aj starý server sú naozaj tie, ktoré majú ľudia. Najprv sa vymení server, potom web, ako pri vydaní. Skúša sa aj zavretie bez internetu, neodoslané a rozpísané veci, záchranný kód zo starej verzie a rodina, v ktorej má jeden starú a druhý novú verziu.
+- Beh **Android (skúšobná APK)**: to isté v emulátore, z vydanej APK tlačidlom aplikácie cez okno systému.
+
+**Po každom vydaní** pomocník prepíše v `skusky/prechod.py` (`STARA, COMMIT`) a v `.github/workflows/android.yml` (`VYDANA`) číslo a commit vydania z `main`; že sú rovnaké, stráži test. Inak by sa ďalej skúšal prechod z verzie, ktorú už nikto nemá.
+
+Nevyskúšané naostro: samotné tlačidlá v Cloudflare a na GitHube, skutočný iPhone.

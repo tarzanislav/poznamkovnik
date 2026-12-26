@@ -11,8 +11,8 @@
     if (!o.ok) throw new Error(String(o.status))
     return o.text()
   }
-  // Súčasti, ktoré má navyše len APK, sú vo vlastnom súbore; web ho nemá.
-  const text = Promise.all([nacitaj('/licencie.txt'), ...(platforma.platforma === 'android' ? [nacitaj('/licencie-android.txt')] : [])]).then((t) => t.join('\n\n'))
+  // Súčasti, ktoré má navyše len aplikácia pre Android alebo Windows, sú vo vlastnom súbore; web ho nemá.
+  const text = Promise.all([nacitaj('/licencie.txt'), ...(platforma.platforma === 'web' ? [] : [nacitaj(`/licencie-${platforma.platforma}.txt`)])]).then((t) => t.join('\n\n'))
 </script>
 
 <Okno nadpis={txt().nastavenia.licencie} siroke {zavri}>

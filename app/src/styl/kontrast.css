@@ -29,6 +29,8 @@
   :root .tl,
   :root .pole,
   :root .pole-pridat,
+  :root .pruh,
+  :root .stitky,
   :root .hladanie,
   :root .toast,
   :root dialog,
@@ -37,7 +39,7 @@
   }
   :root [aria-pressed='true'],
   :root label:has(> :checked),
-  :root nav a[aria-current],
+  :root .polozka[aria-current],
   :root .riadok[aria-current] {
     outline: 3px solid Highlight;
     outline-offset: -3px;

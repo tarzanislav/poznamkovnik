@@ -1,19 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { CASY, dekodujSpravuServera, kodujSpravuKlienta, PING, PONG, type SpravaKlienta, type SpravaServera } from '@poznamkovnik/protokol'
-
-/** Časť WebSocketu, ktorú jadro používa; testy ju nahrádzajú vlastnou sieťou. */
-export interface Soket {
-  binaryType: string
-  onopen: ((e: never) => void) | null
-  onmessage: ((e: { readonly data: unknown }) => void) | null
-  onclose: ((e: { readonly code: number }) => void) | null
-  onerror: ((e: never) => void) | null
-  send(data: Uint8Array<ArrayBuffer> | string): void
-  close(kod?: number): void
-}
-export type OtvorSoket = (url: string) => Soket
-
-export const otvorWebSocket: OtvorSoket = (url) => new WebSocket(url) as unknown as Soket
+import type { OtvorSoket, Soket } from './soket'
 
 /** Pong posiela Cloudflare sám, bez prebudenia objektu; aj s odstupom prvého pokusu je nové spojenie do 10 s. */
 const ODPOVED_NA_PING = CASY.odpoved - 1500

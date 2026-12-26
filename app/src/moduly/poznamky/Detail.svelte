@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Otvorená poznámka: názov, text, fotky a nástroje. Všetko sa ukladá samo. -->
 <script lang="ts">
-  import type { Okruh, OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
+  import type { Napad, Okruh, OtvorenaPoznamka, Poznamka, Poznamky, Stitok, Zosit } from '@poznamkovnik/jadro'
   import { untrack } from 'svelte'
   import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
-  import { cesta, vymen } from '../../lib/cesta.svelte'
-  import { pocas, strazCinnost } from '../../lib/pokoj'
+  import { cesta, chod, vymen } from '../../lib/cesta.svelte'
+  import { sledujListu } from '../../lib/lista.svelte'
+  import { jeOkno, pocas, strazCinnost } from '../../lib/pokoj'
   import { strazRozpisane } from '../../lib/rozpisane'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
@@ -14,13 +15,14 @@
   import { platforma } from '../../platforma'
   import { rastie } from '../../lib/rastie'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Lenivo from '../../prvky/Lenivo.svelte'
   import type { MenoIkony } from '../../prvky/ikony'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
-  import Otazka from '../../prvky/Otazka.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
   import type { Nastroj, StavNastrojov } from './editor/Editor.svelte'
-  import Fotka from './Fotka.svelte'
-  import { pripravFotku } from './fotky'
+  import { obrazky, zoSchranky } from './fotky'
+  import { nacitajFotky, nacitajPridanie } from './fotky/nacitaj'
+  import { vezmiPrijate } from './fotky/prijate'
   import { nahlad, nazovZosita } from './logika'
   import OknoKomu from './OknoKomu.svelte'
   import OknoStitkov from './OknoStitkov.svelte'
@@ -60,14 +62,27 @@
   const jeRodinna = $derived(!!poznamka && poznamka.priestor === rodina.hodnota?.info.hodnota().id)
 
   let otvorena = $state.raw<OtvorenaPoznamka>()
-  let chybaOtvorenia = $state(false)
+  /** `obsah`: text v zariadení chýba, jadro si ho pýta znova zo servera. */
+  let chybaOtvorenia = $state<'obsah' | 'ina'>()
   let lenCitanie = $state(false)
   let nastroje = $state.raw<StavNastrojov>()
   let editor = $state<{ pouzi: (n: Nastroj) => void; zaostri: () => void }>()
   let oknoStitkov = $state(false)
   let oknoKomu = $state(false)
-  let fotkaNaZmazanie = $state<string>()
+  /** Koľko fotiek sa ešte pridáva. */
+  let pridavaSa = $state(0)
+  /** Človek drží nad poznámkou súbor. */
+  let taha = $state(false)
+  /** Názov poznámky, na ktorú sa má pripomenúť. */
+  let pripomina = $state<string>()
+  const lista = sledujListu()
+  const dotykom = matchMedia('(pointer: coarse)').matches
+  let cast: HTMLDivElement
+  /** Nápad, z ktorého poznámka vznikla; odkaz naň má len nápad, poznámka o ňom nevie. */
+  const napady = sleduj<readonly Napad[]>(() => (lista.zapnuty('napady') ? jadro().sukromny?.napady.vsetky : undefined))
+  const zNapadu = $derived(napady.hodnota?.find((n) => n.poznamka_id === id))
   let vyberFotky: HTMLInputElement
+  let fotoaparat: HTMLInputElement
 
   const cakajuce = sleduj(() => otvorena?.cakajuceZmeny)
   // Editor je najväčšia časť aplikácie, preto sa sťahuje až pri prvej poznámke.
@@ -75,19 +90,29 @@
 
   // ── otvorenie a zatvorenie ──
   const zije = $derived(!!poznamka && poznamka.zmazane === undefined)
+  const spojenie = sleduj(() => jadro().synchronizacia.stav)
+  /** Keď chýbajúci text príde zo servera, zmení sa záznam poznámky a otvorí sa sama. */
+  let znova = $state(0)
+  /** Rad zo servera je prečítaný a text v ňom nebol. */
+  const textNikde = $derived(chybaOtvorenia === 'obsah' && spojenie.hodnota?.stav === 'synchronizovane')
   $effect(() => {
+    void poznamka
+    untrack(() => chybaOtvorenia === 'obsah' && znova++)
+  })
+  $effect(() => {
+    void znova
     const kniha = zije ? untrack(() => kde) : undefined
     if (!kniha) return
     let plati = true
     let moje: OtvorenaPoznamka | undefined
-    chybaOtvorenia = false
     kniha.otvor(id).then(
       (o) => {
         if (!plati) return void o.zatvor()
         moje = o
         otvorena = o
+        chybaOtvorenia = undefined
       },
-      () => plati && (chybaOtvorenia = true),
+      (chyba) => plati && (chybaOtvorenia = kodChyby(chyba) === 'offline' ? 'obsah' : 'ina'),
     )
     return () => {
       plati = false
@@ -125,10 +150,15 @@
     void skus(ulozNazov)
     const p = untrack(() => poznamka)
     const kniha = untrack(() => kde)
-    // Nová poznámka, do ktorej nič nepribudlo, po sebe nenechá prázdny riadok.
-    if (nova && p && kniha && !p.zmazane && !nazov.trim() && p.prilohy.length === 0) {
-      void kniha.text(id).then((t) => (t.trim() ? undefined : kniha.zmaz(id))).catch(() => {})
-    }
+    // Nová poznámka, do ktorej nič nepribudlo, po sebe nenechá prázdny riadok. Fotky sa pridávajú aj po odchode,
+    // preto sa až po nich vie, či je prázdna.
+    if (!(nova || zdielane) || !p || !kniha || p.zmazane || nazov.trim()) return
+    void radFotiek
+      .then(async () => {
+        const teraz = await kniha.jedna(id).pripravene()
+        if (teraz && !teraz.zmazane && teraz.prilohy.length === 0 && !(await kniha.text(id)).trim()) await kniha.zmaz(id)
+      })
+      .catch(() => {})
   })
 
   let zaostrene = false
@@ -167,27 +197,78 @@
     }
     oznamSoSpat(komu === 'ja' ? t.zRodinyHotovo : komu === 'dospeli' ? t.doDospelychHotovo : t.doRodinyHotovo, { vrat }, 'pridane')
   }
-  async function pridajFotku(e: Event) {
+  // Fotky, s ktorými túto poznámku založilo zdieľanie z inej aplikácie.
+  let zdielane = false
+  $effect(() => {
+    const prijate = zije && !lenCitanie ? vezmiPrijate(id) : undefined
+    if (!prijate) return
+    zdielane = true
+    untrack(() => pridajFotky(prijate))
+  })
+  // Čo príde, kým sa predošlé ešte pridáva, počká v rade; zahodiť to bez slova sa nesmie.
+  let radFotiek: Promise<void> = Promise.resolve()
+  function pridajFotky(vybrane: readonly File[] | Promise<readonly File[]>): void {
+    const p = poznamka
+    if (!p || lenCitanie) return
+    radFotiek = radFotiek.then(() =>
+      pocas('fotka', async () => {
+        pridavaSa = 1
+        await skus(async () => {
+          const subory = await vybrane
+          if (subory.length === 0) return
+          pridavaSa = subory.length
+          // Počet fotiek sa medzitým zmenil; poznámka však ostáva tá, do ktorej ich človek dal.
+          const teraz = poznamka?.id === p.id ? poznamka : p
+          await (await nacitajPridanie())(subory, teraz, (n) => (pridavaSa = n))
+        })
+        pridavaSa = 0
+      }),
+    )
+  }
+  function vybrane(e: Event) {
     const pole = e.currentTarget as HTMLInputElement
-    const subor = pole.files?.[0]
+    const subory = [...(pole.files ?? [])]
     pole.value = ''
-    if (!subor || !poznamka) return
-    const vlastnik = { priestor: poznamka.priestor, okruh: poznamka.okruh, druh: 'poznamka', id } as const
-    let f: Awaited<ReturnType<typeof pripravFotku>>
-    try {
-      f = await pocas('fotka', () => pripravFotku(subor))
-    } catch {
-      return oznamChybu(txt().editor.fotkaVelka)
-    }
-    // Kde je fotka uložená, hovorí stály text pod ňou.
-    await pocas('fotka', () => skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, vlastnik, { sirka: f.sirka, vyska: f.vyska })))
+    pridajFotky(subory)
+  }
+  /** Ctrl + V: aj keď človek do textu ešte neťukol. Pole v inom mieste aplikácie si vloženie nechá. */
+  function vlozene(e: ClipboardEvent) {
+    const kam = e.target as Element
+    if (!zije || lenCitanie || jeOkno() || !(kam === document.body || cast.contains(kam))) return
+    const subory = zoSchranky(e.clipboardData)
+    if (subory.length === 0) return
+    e.preventDefault()
+    e.stopPropagation()
+    pridajFotky(subory)
+  }
+  const nesieSubor = (e: DragEvent) => e.dataTransfer?.types.includes('Files') === true
+  function nadPoznamkou(e: DragEvent) {
+    if (!nesieSubor(e)) return
+    // Bez toho by prehliadač súbor otvoril namiesto aplikácie.
+    e.preventDefault()
+    e.stopPropagation()
+    if (e.dataTransfer) e.dataTransfer.dropEffect = lenCitanie ? 'none' : 'copy'
+    taha = !lenCitanie
+  }
+  function pustene(e: DragEvent) {
+    taha = false
+    if (!nesieSubor(e)) return
+    e.preventDefault()
+    e.stopPropagation()
+    const subory = [...(e.dataTransfer?.files ?? [])]
+    pridajFotky(obrazky(subory).length > 0 ? obrazky(subory) : subory)
   }
 
   const menu = $derived.by((): readonly PolozkaMenu[] => {
     if (!poznamka) return []
     const p = poznamka
     const t = txt().editor
-    const v: PolozkaMenu[] = [{ text: t.fotka, ikona: 'fotka', akcia: () => vyberFotky.click() }]
+    const zmazat: PolozkaMenu = { text: txt().spolocne.zmazat, ikona: 'kos', nebezpecne: true, akcia: () => zmaz(p) }
+    // Bez textu by sa skopíroval, poslal alebo rodine ukázal len názov. Zmazať sa dá, až keď je isté, že text nemá ani server.
+    if (chybaOtvorenia === 'obsah') return textNikde ? [zmazat] : []
+    const v: PolozkaMenu[] = lenCitanie ? [] : [{ text: t.fotka, ikona: 'obrazok', akcia: () => vyberFotky.click() }]
+    // Výber súboru na Androide fotoaparát už neponúka, preto má vlastnú položku. Na počítači by otvorila to isté okno.
+    if (!lenCitanie && dotykom) v.unshift({ text: t.odfotit, ikona: 'fotka', akcia: () => fotoaparat.click() })
     if (rodina.hodnota && jadro().sukromny) {
       const lenDospeli = jeRodinna && p.okruh === 'dospeli'
       if (!jeRodinna || lenDospeli) v.push({ text: lenDospeli ? t.zDospelych : t.doRodiny, ikona: 'rodina', akcia: () => void presun('vsetci') })
@@ -195,9 +276,10 @@
       if (!lenDospeli && infoRodiny.hodnota?.okruhy.includes('dospeli')) v.push({ text: t.doDospelych, ikona: 'zamok', akcia: () => void presun('dospeli') })
       if (jeRodinna) v.push({ text: t.zRodiny, ikona: 'clovek', akcia: () => void presun('ja') })
     }
+    if (lista.zapnuty('pripomienky')) v.push({ text: txt().zapis.pripomenut, ikona: 'pripomienky', akcia: () => (pripomina = nazov.trim() || nahlad(p, txt()).nazov) })
     if (platforma.vieZdielat) v.push({ text: t.zdielat, ikona: 'zdielat', akcia: () => void posli() })
     v.push({ text: t.kopirovat, ikona: 'poznamky', akcia: () => void kopiruj() })
-    v.push({ text: txt().spolocne.zmazat, ikona: 'kos', nebezpecne: true, akcia: () => zmaz(p) })
+    v.push(zmazat)
     return v
   })
 
@@ -208,7 +290,7 @@
   /** Štítky sa zakladajú v tom istom priestore ako poznámka. */
   const stitkyPriestoru = $derived(stitky.filter((s) => s.priestor === poznamka?.priestor))
 
-  const lista = $derived.by((): readonly { id: Nastroj; ikona: MenoIkony; text: string; zapnute?: boolean; vypnute?: boolean }[] => {
+  const nastrojov = $derived.by((): readonly { id: Nastroj; ikona: MenoIkony; text: string; zapnute?: boolean; vypnute?: boolean }[] => {
     const s = nastroje
     const t = txt().editor
     if (!s) return []
@@ -231,7 +313,19 @@
   })
 </script>
 
-<div class="detail" role="region" aria-label={nazov.trim() || (poznamka ? nahlad(poznamka, txt()).nazov : txt().poznamky.bezNazvu)} data-zaciatok>
+<svelte:document onpastecapture={vlozene} />
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div
+  class="detail"
+  class:taha
+  bind:this={cast}
+  ondragovercapture={nadPoznamkou}
+  ondragleave={(e) => !cast.contains(e.relatedTarget as Node | null) && (taha = false)}
+  ondropcapture={pustene}
+  role="region" aria-label={nazov.trim() || (poznamka ? nahlad(poznamka, txt()).nazov : txt().poznamky.bezNazvu)}
+  data-zaciatok
+>
   <!-- Na telefóne je zoznam aj s nadpisom stránky skrytý; čítačka sa podľa nadpisu dozvie, kde je. -->
   <h1 class="len-citacka len-telefon">{nazov.trim() || (poznamka ? nahlad(poznamka, txt()).nazov : txt().poznamky.bezNazvu)}</h1>
   <header class="horna">
@@ -247,7 +341,7 @@
         aria-label={poznamka.pripnuta ? txt().editor.odopnut : txt().editor.pripnut}
         onclick={() => skus(() => kde!.uprav(id, { pripnuta: !poznamka.pripnuta }))}><Ikona meno={poznamka.pripnuta ? 'pripnute' : 'pripnut'} /></button
       >
-      <Menu popis={txt().spolocne.viac} polozky={menu} />
+      {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
     {/if}
   </header>
 
@@ -263,7 +357,7 @@
           use:rastie={nazov}
           placeholder={txt().editor.nazov}
           aria-label={txt().editor.nazov}
-          readonly={lenCitanie}
+          readonly={lenCitanie || chybaOtvorenia === 'obsah'}
           maxlength="300"
           enterkeyhint="next"
           oninput={pisanyNazov}
@@ -281,16 +375,19 @@
             >
           {:else if jeRodinna}<Ikona meno="rodina" velkost={17} />{txt().poznamky.rodinne}.{/if}
           {txt().editor.upravene(kedy(poznamka.upravene, Date.now(), txt()))}
+          {#if zNapadu}<button class="zNapadu" onclick={() => chod('napady', zNapadu!.id)}><Ikona meno="ziarovka" velkost={18} />{txt().editor.zNapadu}</button>{/if}
         </p>
 
         {#if poznamka.prilohy.length > 0}
           <div class="fotky">
-            {#each poznamka.prilohy as f (f)}<Fotka id={f} mozeZmazat={!lenCitanie} zmaz={() => (fotkaNaZmazanie = f)} />{/each}
-            <p class="male tlmene len-tu"><Ikona meno="info" velkost={18} />{txt().editor.fotkaLenTu}</p>
+            {#await nacitajFotky() then Fotky}<Fotky {poznamka} rodinna={jeRodinna} mozeMenit={!lenCitanie} />{:catch}<p class="male tlmene">{txt().editor.fotkaNadpis}</p>{/await}
           </div>
         {/if}
+        {#if pridavaSa > 0}<p class="oznam" role="status"><Ikona meno="obrazok" velkost={22} />{txt().editor.pridavaSaFotka(pridavaSa)}</p>{/if}
 
-        {#if chybaOtvorenia}
+        {#if chybaOtvorenia === 'obsah'}
+          <p class="oznam" role="status"><Ikona meno="info" velkost={22} />{textNikde ? txt().editor.textNikde : txt().editor.textChyba}</p>
+        {:else if chybaOtvorenia}
           <p class="oznam">{txt().editor.neotvorilaSa}</p>
         {:else if otvorena}
           {#await modulEditora then { default: Editor }}
@@ -308,9 +405,9 @@
       <button class="cakajuce" onclick={() => otvorena?.pouziCakajuce()}>{txt().editor.cakajuce(cakajuce.hodnota ?? 0)}<b>{txt().editor.ukazat}</b></button>
     {/if}
 
-    {#if !lenCitanie && lista.length > 0}
+    {#if !lenCitanie && nastrojov.length > 0}
       <div class="nastroje" role="group" aria-label={txt().editor.nastroje}>
-        {#each lista as n (n.id)}
+        {#each nastrojov as n (n.id)}
           <button
             class="tl-ikona"
             aria-label={n.text}
@@ -329,7 +426,8 @@
   {/if}
 </div>
 
-<input class="len-citacka" type="file" accept="image/*" tabindex="-1" aria-hidden="true" bind:this={vyberFotky} onchange={pridajFotku} />
+<input class="len-citacka" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true" bind:this={vyberFotky} onchange={vybrane} />
+<input class="len-citacka" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" bind:this={fotoaparat} onchange={vybrane} />
 
 {#if oknoStitkov && poznamka && kde}
   <OknoStitkov {poznamka} {kde} {zosity} stitky={stitkyPriestoru} zavri={() => (oknoStitkov = false)} />
@@ -337,15 +435,8 @@
 {#if oknoKomu}
   <OknoKomu teraz={komu} dospeli={infoRodiny.hodnota?.okruhy.includes('dospeli') ?? false} zavri={() => (oknoKomu = false)} zmen={(k) => void presun(k)} />
 {/if}
-{#if fotkaNaZmazanie}
-  {@const f = fotkaNaZmazanie}
-  <Otazka
-    nadpis={txt().editor.zmazatFotkuOtazka}
-    text={txt().editor.zmazatFotkuText}
-    tlacidlo={txt().editor.zmazatFotku}
-    zavri={() => (fotkaNaZmazanie = undefined)}
-    ano={() => void skus(() => jadro().prilohy.zmaz(f))}
-  />
+{#if pripomina !== undefined}
+  <Lenivo nacitaj={() => import('../pripomienky/nacitaj').then((m) => m.nacitajNovu())} vlastnosti={{ text: pripomina, ciel: { druh: 'poznamka', id }, zavri: () => (pripomina = undefined) }} />
 {/if}
 
 <style>
@@ -437,7 +528,8 @@
     padding: 0 var(--m-4) 0 calc(var(--okraj) + var(--m-2));
     color: var(--text-3);
   }
-  .komu {
+  .komu,
+  .zNapadu {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -451,23 +543,20 @@
     font: inherit;
     font-weight: 590;
   }
-  .komu:hover {
+  .zNapadu {
+    margin-left: 0;
+  }
+  .komu:hover,
+  .zNapadu:hover {
     background: var(--papier-2);
   }
   .fotky {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
     padding: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-2));
   }
-  .fotky > p {
-    display: flex;
-    gap: 6px;
-    width: 100%;
-  }
-  /* Kto fotku na tomto zariadení nemá, číta to na jej mieste; druhá veta o tom istom by len mýlila. */
-  .fotky:not(:has(:global(.fotka))) > .len-tu {
-    display: none;
+  /* Kam sa dá súbor pustiť. Slovami to netreba: prehliadač pri kurzore ukáže, že sa súbor skopíruje. */
+  .taha {
+    outline: 3px dashed var(--pero);
+    outline-offset: -6px;
   }
   .oznam,
   .otvara {

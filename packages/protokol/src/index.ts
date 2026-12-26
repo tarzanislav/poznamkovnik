@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 export * from './bajty'
+export * from './budiky'
 export * from './chyba'
 export * from './konstanty'
 export * from './obalka'

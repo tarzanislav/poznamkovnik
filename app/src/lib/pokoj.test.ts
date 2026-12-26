@@ -37,6 +37,16 @@ describe('pokoj', () => {
     expect(aplikacia).toContain('modul.pokoj?.(casti) === true')
   })
 
+  it('v obchode pripomienka zaznie, ponuka novej verzie nie; počas inej činnosti počkajú obe', async () => {
+    const p = await nacitaj()
+    const obchod = p.zacniCinnost('obchod')
+    expect([p.smieUpozornit(), p.smiePonuknut()]).toEqual([true, false])
+    p.zacniCinnost('fotka')
+    expect(p.smieUpozornit()).toBe(false)
+    obchod()
+    expect(p.smieUpozornit()).toBe(false)
+  })
+
   it('prebiehajúce činnosti a stráže; chyba činnosť ukončí', async () => {
     const p = await nacitaj()
     p.ohlasObrazovku(() => true)

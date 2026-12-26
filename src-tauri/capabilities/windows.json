@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "windows",
+  "description": "Okno smie volať len doplnok obal, nič z Tauri.",
+  "platforms": ["windows"],
+  "windows": ["main"],
+  "permissions": ["obal:default"]
+}

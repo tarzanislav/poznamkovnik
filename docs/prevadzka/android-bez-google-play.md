@@ -106,6 +106,21 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
 - **Aktualizácia bez potvrdenia** je od Androidu 12 možná, ak aplikácia aktualizuje samu seba, má povolenie `UPDATE_PACKAGES_WITHOUT_USER_ACTION` a dostatočne nový `targetSdk` (na Androide 16 aspoň 34, na Androide 17 aspoň 35) ([dokumentácia](https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams)). **Nepoužívame ju:** podľa zadania sa nič neinštaluje bez súhlasu a ubudne jedno povolenie.
 - Kontrolný súčet v `verzia.json` chráni pred poškodeným stiahnutím. Pred podvrhnutým vydaním chráni až podpis, lebo útočník s prístupom k vydaniam by zmenil oba súbory.
 
+### Všetky povolenia
+
+`skontroluj_apk.py` neprepustí APK, ktorá má iné povolenia alebo ktorú systém budí na niečo iné. Nové povolenie sa zapíše sem, do skriptu aj do návodu pre ľudí (`android-navod.md`).
+
+| Povolenie | Načo | Vidí ho človek? |
+| --- | --- | --- |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | posielanie zmien, nová verzia; rozozná Wi-Fi od mobilných dát | nie |
+| `CAMERA` | QR kód a fotky | pri prvom použití |
+| `REQUEST_INSTALL_PACKAGES` | vlastná nová verzia | pri prvej aktualizácii |
+| `POST_NOTIFICATIONS` | pripomienky | po ťuknutí na „Zapnúť upozornenia“, od Androidu 13 |
+| `USE_EXACT_ALARM`, na Androide 12 `SCHEDULE_EXACT_ALARM` | pripomienka zvoní na minútu | nie, mimo Google Play sa udelí samo |
+| `RECEIVE_BOOT_COMPLETED` | po reštarte telefónu treba budík nastaviť znova | nie |
+
+Keď je aplikácia zavretá, systém budí jediný prijímač `BudikyPrijimac`, a to po reštarte telefónu, aktualizácii aplikácie, zmene hodín, pásma alebo povolenia. Zvonku ho nik iný zavolať nemôže. Služba na pozadí nebeží žiadna.
+
 ## 6. Podpisový kľúč
 
 **Pri strate** sa nedá vydať aktualizácia pôvodnej aplikácie a Google kľúč neobnoví ([Android – podpisovanie](https://developer.android.com/studio/publish/app-signing)). Ľudia by museli Poznámkovník odinštalovať, čím stratia miestne dáta, a nainštalovať nový. Pri vlastnom šírení nie je žiadna záchrana u Googlu.
@@ -157,6 +172,18 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
   4. ZIP rozbaľ (v telefóne aplikáciou Súbory) a otvor `Poznamkovnik-skuska.apk`. Ďalej podľa `docs/prevadzka/android-navod.md`, bod 3; povolenie dávaš aplikácii, z ktorej súbor otváraš.
 - V telefóne má názov „Poznámkovník skúška“ a Id `app.poznamkovnik.skuska`. Každý beh má iný podpis, preto treba staršiu skúšobnú verziu najprv odinštalovať. **Skutočné poznámky do nej nepatria.** Ľuďom sa neposiela.
 - Po rozšírení overovania vývojárov na Slovensko sa skúšobná APK bez registrácie nainštaluje len cez rozšírený postup alebo z počítača nástrojom ADB.
-- Úloha „Skúška v emulátore“ (Android 15) overuje pôvod stránky, úschovu kľúčov aj po reštarte a poškodení, tlačidlo späť, klávesnicu, zdieľanie, uloženie súboru, fotoaparát a celú aktualizáciu vrátane odmietnutia cudzieho podpisu. V ladiacej zostave sa vydanie číta zo súboru v zariadení; stiahnutie z GitHub Releases sa dá overiť až s prvým vydaním.
+- Úloha „Skúška v emulátore“ (Android 15) overuje pôvod stránky, úschovu kľúčov aj po reštarte a poškodení, tlačidlo späť, klávesnicu, zdieľanie, uloženie súboru, fotoaparát, pripomienky pri zavretej aplikácii (0009 B3, `skuska_pripomienok.mjs`) a celú aktualizáciu vrátane odmietnutia cudzieho podpisu. V ladiacej zostave sa vydanie číta zo súboru v zariadení; stiahnutie z GitHub Releases sa dá overiť až s prvým vydaním.
 
 Skutočný telefón emulátor nenahradí. Pred rozdaním treba vyskúšať aspoň jeden starší telefón (Android 8 až 10, aktualizovaný Android System WebView 111 alebo novší), jeden nový a jeden Samsung.
+
+### Pripomienky na skutočnom telefóne
+
+Emulátor nevie, čo s budíkmi robí úspora batérie jednotlivých výrobcov. Na každom telefóne, najmä Samsung a Xiaomi, stojí za to prejsť toto (spolu asi 15 minút, z toho väčšina čakanie):
+
+1. V **Pripomienkach** zapíš „o 5 minút skúška“ a ťukni na **Zapnúť upozornenia** → **Povoliť**. Keď otvoríš pripomienku, má v nej byť veta „Telefón sa ozve, aj keď je aplikácia zavretá“.
+2. Zavri aplikáciu potiahnutím zo zoznamu posledných aplikácií a telefón zamkni. Má zazvoniť do minúty od zapísaného času.
+3. Na ďalšej pripomienke skús **Odložiť o hodinu** priamo z upozornenia a potom upozornenie inej ťuknutím otvor: má sa ukázať tá pripomienka.
+4. Zapíš pripomienku o 10 minút, telefón **reštartuj**, odomkni ho a aplikáciu neotváraj. Má zazvoniť.
+5. Zapíš pripomienku na zajtra ráno a nechaj telefón cez noc ležať bez nabíjačky.
+
+Keď niektorý krok nezazvoní, v **Nastaveniach** otvor **Keď upozornenia nechodia**, urob, čo tam je, a krok zopakuj. Zapíš si značku, model, verziu Androidu a číslo kroku.

@@ -130,7 +130,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 - Zmena používateľa sa zapíše do `zmeny` (trvanlivosť `strict`) a nastaví `spinavy` skôr, než sa splní `Promise` zápisu.
 - **Miestny snapshot** (po 100 zmenách dokumentu alebo pri jeho zatvorení, ak ich má aspoň 10): jadro exportuje dokument a v jednej transakcii zmaže **len tie riadky `zmeny`, ktoré exportovaný dokument naozaj obsahuje** (podľa zoznamu ich `n`). Riadky, ktoré sú ešte v `odlozene` alebo pri ktorých import ohlásil čakajúce zmeny, ostávajú.
 - Zoznamy číta rozhranie z projekcie v pamäti, ktorá sa pri štarte postaví z poľa `hlavicka`.
-- Pri štarte jadro volá `navigator.storage.persist()`; výsledok je vidieť v „O aplikácii“ (O10; správanie vo WebView2 a WebView Androidu neoverené).
+- Pri štarte jadro volá `navigator.storage.persist()`; výsledok je vidieť v „O aplikácii“ (O10; vo WebView2 vracia `false`, pozri 0015; správanie vo WebView Androidu neoverené).
 - Na Windows a Androide obal raz denne zapíše zálohu (export bez dokumentu `zdravie`) do miestneho priečinka aplikácie (`%LOCALAPPDATA%`, nie cestovný profil); drží posledných 7 (O12).
 
 ### 4.5 Riadiace správy
@@ -145,6 +145,7 @@ Opakovanie je bezpečné bez evidencie na serveri: tá istá zmena prijatá dvak
 | `zablokuj { vyrok }` | účet, ktorému zariadenie patrí (výrok podpísala identita spojenia) | uloží výrok pod dvojicou účet a zariadenie, zavrie spojenia zariadenia |
 | `zmaz_prilohu { id }` | člen | zmaže po 30 dňoch |
 | `zmaz_priestor { vyrok }` | vlastník; v rodine jediný zostávajúci člen | 0003 §7.5 |
+| `budiky { zoznamy, upozornenia }` | účet v súkromnom priestore, len pre vlastné neodpojené zariadenia | uloží hotové šifrované upozornenia a v ich čase ich odovzdá službe prehliadača (0009 B2); všetkým zariadeniam účtu pošle `budiky_mam` |
 | `caka { okruh, doky, pocet, vek, este, kod }` | člen s právom na okruh | len informácia pre ostatných, že zmeny ešte neprišli (0008); nezapisuje sa a nemá odpoveď |
 
 - **Obálky starej epochy server odmieta hneď** (`chyba epocha`). Obálka vzniká až pri odoslaní, takže klientovi stačí získať kľúč a odoslať znova. Ktorou epochou klient šifruje, určuje jeho najvyšší overený balík, nie server (§4.2, P1).
@@ -211,17 +212,17 @@ Veľkosť radov sa číta z `ctx.storage.sql.databaseSize`, nezapisuje sa pri ka
 ### 8.2 Hibernácia a alarmy
 
 - `ctx.acceptWebSocket()`; k spojeniu príloha (do 16 kB): Id zariadenia, identita, rola, verejný kľúč zariadenia.
-- Jeden alarm na objekt `Priestor`: najbližšie trvalé zmazanie. Párovacia schránka do úložiska nezapisuje nič (stav drží príloha spojení), preto nestojí zapísané riadky a nemá čo mazať; po 5 minútach nič neprijme ani neprepošle.
+- Jeden alarm na objekt `Priestor`: najbližšie trvalé zmazanie alebo upozornenie (§8.3), čo je skôr. Obsluha nikdy neskončí chybou a ďalší alarm nastaví skôr, než niečo pošle. Párovacia schránka do úložiska nezapisuje nič (stav drží príloha spojení), preto nestojí zapísané riadky a nemá čo mazať; po 5 minútach nič neprijme ani neprepošle.
 - Budík zvoní o polnoci UTC po uplynutí lehoty, teda najviac o deň neskôr. Všetko, čo sa zmazalo v jeden deň, sa zmaže naraz: `UPDATE zmeny_x SET data = <hlavička obálky> WHERE dok IN (…) AND druh = 1` prečíta celý rad, nech je vecí koľkokoľvek (§9). Riadky ostanú (kvôli `por`, `stopa` a hlavičke), náhrobky ostanú celé. Prílohy z `nahrobky.prilohy` sa zmažú z R2.
 
-### 8.3 Upozornenia pre iPhone (Z35) – odložené na 31. 12.
+### 8.3 Upozornenia do zavretej aplikácie (Z35)
 
-Tabuľky a správy pribudnú až vtedy. Vyhradené: správa `budiky { odber, casy[] }` a tabuľka `budiky(zariadenie PRIMARY KEY, odber, casy, najblizsi) WITHOUT ROWID` – **jeden riadok na zariadenie**, zapisuje sa len pri zmene zoznamu (O7). Alarm pošle Web Push bez obsahu; server pozná čas, nie text.
+Podrobne 0009 B. Správy `budiky` (klient, 14) a `budiky_mam` (server, 77). Celý stav účtu je jeden riadok v `meta` (kľúč `budiky`) jeho súkromného priestoru, zapisuje sa len pri zmene zoznamu a pri doručení (O7). Server pozná čas a adresu, balík neotvorí. Nastavenie servera `UPOZORNENIA` je predvolene `vypnute`; vypnutý server správu `budiky` odmietne a `budiky_mam` nepošle.
 
 ### 8.4 Prílohy a prepínač
 
 - Nastavenie servera `PRILOHY` (premenná Workera): `zapnute` alebo `vypnute`. Klient ho dostane vo `vitaj`. Pri prvom vydaní je `vypnute` (0004).
-- **Vypnuté** (server nemá R2): `PUT` vracia `bez_prava`, klient originál nechá v zariadení (`nahrate = nie`) a nič neskúša. Aplikácia funguje celá; fotka je viditeľná v plnej veľkosti len tam, kde vznikla, inde náhľad (0001 §9). Väzba na R2 vo `wrangler.jsonc` vtedy nie je.
+- **Vypnuté** (server nemá R2): `PUT` vracia `bez_prava`, klient originál nechá v zariadení (`nahrate = nie`) a nič neskúša. Aplikácia funguje celá; väčšia fotka je len tam, kde vznikla, inde je čitateľná zmenšená (0017). Tá ide bežným radom ako dokument druhu `fotka`, nie cez `/p/`. Väzba na R2 vo `wrangler.jsonc` vtedy nie je.
 - **Zapnuté:** `PUT /p/<priestor>/<id>` s hlavičkou podpisu zariadenia nad `"pn1-priloha" | priestor | id | dĺžka | čas`. Worker overí členstvo a kvótu dotazom na `Priestor`, veľkosť ≤ 1 MB a že `id` sedí so SHA-256 tela (`crypto.subtle`). `GET` rovnako. Po zapnutí klienti čakajúce prílohy nahrajú sami.
 - R2 vyžaduje uložený spôsob platby aj v bezplatnom pásme (zistenie kontroly); nad 10 GB sa účtuje samo, preto celkový strop v §9.
 
@@ -283,6 +284,7 @@ Strop: **300 účtov** (ľudí). Jednotka všetkých kvót je účet.
 - **Denný podiel čítania:** plný rad má najviac asi 21 000 riadkov na 5 MB (najmenšia nameraná obálka je 239 B), v rodine šiestich ľudí teda 250 000. Skúška V18 s takouto rodinou, 16 zariadeniami a dvoma úplnými stiahnutiami v jeden deň minula 536 000 z 1 000 000 riadkov. Kto má v rade všetko, dostane odpoveď vždy; komu chýba najviac 500 riadkov, ten čerpá aj z rezervy. Slučka jedného zariadenia tak nezastaví ostatných v rodine, len ďalšie veľké sťahovanie. Nad podielom sa odloží aj okamžité zmazanie (`hned`), lebo číta celý rad.
 - **Počítadlo čítania takmer nezapisuje.** Po každej správe prejde do prílohy spojenia, ktorá uspatie prežije a nestojí zápis; do `meta` sa zapíše po 2 000 riadkoch, pri zatvorení spojenia už od 200. Bráne sa hlási po 10 000 uložených (spolu s hlásením zápisov už od 1 000). Úplné stiahnutie 250 000 riadkov tak stojí asi 150 zapísaných v priestore (merané) a do 50 v bráne (výpočet). Stratiť sa môže najviac to, čo prečíta krátke spojenie pod 200 riadkov a pokusy neprihlásených. Aj toto počítadlo je zámerne približné: o zastavení celej služby sa priestor dozvie až pri svojom ďalšom hlásení.
 - **Odhad bežného dňa** (výpočet z tabuľky, nie meranie v prevádzke): 40 otvorení po 35 riadkov a 60 odoslaní po 25 je asi 3 000 riadkov na účet, pri 300 účtoch okolo milióna, teda pätina limitu. Rodina s plným radom, ktorej všetky zariadenia prečítajú rad odznova v ten istý deň (server vrátený v čase, §11), podiel prekročí a dočíta ho v ďalších dňoch.
+- **Fotky (0017)** smú z kvóty radu zabrať najviac polovicu a posledných 20 % neberú vôbec; stráži to jadro, server o druhu dokumentu nevie. Fotka je jeden zapísaný riadok.
 - Prílohy v koši sa do kvóty počítajú. **Pri plnej kvóte server ďalej prijíma náhrobky** do rezervy 500 kB, z ktorej sa každý deň vráti 50 kB (bez toho by sa plný priestor po jej minutí nedal upratovať už nikdy); veľkosť radu tak kvótu prekročí najviac o rezervu a 50 kB denne. Reťaz členstva a kľúče plná kvóta nezastaví: po odobratí člena kvóta klesne a práve vtedy treba nový kľúč. Miesto príloh sa po trvalom zmazaní uvoľní. **Miesto v rade zmien sa zmazaním malých dokumentov neuvoľní** (kontrola namerala: po vyprázdnení obálok do 4 kB sa veľkosť databázy nezmenila); pri plnej kvóte zmien preto aplikácia neradí mazať poznámky, ale ukáže „Napíšte autorovi“. Skutočné riešenie je zhutňovanie (§6).
 - **Strop účtov (`UCTY_MAX`):** `brana` drží zoznam priestorov s dňom posledného hlásenia. Počet živých si udržiava ako číslo; celý zoznam prejde raz za deň, pričom vyradí prázdne a opraví prípadnú odchýlku. Priestor, do ktorého nikto nič nezapísal, prestane miesto zaberať po dvoch dňoch, opustený po 90 dňoch; jeho údaje sa **nemažú** a po návrate funguje ďalej (aj cez záchranný kód). Strop je preto mäkký: ak sa vráti veľa ľudí naraz, živých účtov môže byť viac než 300. Čo robiť, keď je plno, je v `docs/prevadzka/plny-server.md`.
 - Limit obálok za minútu vracia `pomalsie { skus_po }`; klient počká a pokračuje (zlúčenie účtu s 300 poznámkami potrvá niekoľko minút).

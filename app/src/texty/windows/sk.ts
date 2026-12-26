@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MPL-2.0
+// Texty, ktoré má len aplikácia pre Windows (docs/rozhodnutia/0015); web ani Android ich nemajú. Pravidlá sú rovnaké ako v ../sk.ts.
+
+export const sk = {
+  /** Ponuka ikony pri hodinách; „Zapísať“ je to isté slovo ako na tlačidle v aplikácii. */
+  ponuka: { otvorit: 'Otvoriť', ukoncit: 'Ukončiť (pripomienky sa neozvú)' },
+  /** Raz, keď človek prvý raz zavrie okno. */
+  zavrete: 'Beží ďalej pri hodinách, aby sa pripomienky ozvali. Ukončíš ho pravým tlačidlom na jeho ikone.',
+
+  nastavenie: {
+    nadpis: 'Na tomto počítači',
+    spustanie: 'Spúšťať s Windows',
+    spustaniePopis: 'Po prihlásení sa otvorí potichu pri hodinách a pripomienky sa ozvú.',
+    spustanieNejde: 'Nastaviť sa to nepodarilo. Tento počítač to možno nedovolí.',
+    skratka: 'Zapísať odkiaľkoľvek',
+    skratkaPopis: (skratka: string) => `${skratka} otvorí rýchly zápis, aj keď robíš v inom programe.`,
+    zmenit: 'Zmeniť skratku',
+    stlac: 'Stlač novú skratku: Shift, k nemu Ctrl alebo Alt a ešte písmeno, číslicu alebo medzerník. Esc to zruší.',
+    obsadena: (skratka: string) => `Skratku ${skratka} už používa iný program. Zvoľ si inú.`,
+    nehodiSa: 'Táto skratka nejde. Treba Shift, k nemu Ctrl alebo Alt a ešte písmeno, číslicu alebo medzerník.',
+    priHodinach: 'Zavretím okna sa Poznámkovník neukončí. Ostane pri hodinách, niekedy pod malou šípkou. Ukončíš ho pravým tlačidlom na jeho ikone.',
+    medzernik: 'Medzerník',
+    zInehoProgramu: 'Rýchly zápis z iného programu',
+  },
+
+  verzia: {
+    nadpis: 'Nová verzia',
+    text: 'Vo Windows sa zatiaľ neobnovuje sama. Novšiu stiahneš na našej stránke a nainštaluješ cez túto. Poznámky ostanú.',
+  },
+
+  /** Nahradia rovnomenné texty z ../pripomienky: počítač zvoní, len kým aplikácia beží. */
+  dorucenie: {
+    prepinac: 'Upozorniť, aj keď je okno zavreté',
+    prepinacPopis: 'Kým Poznámkovník beží pri hodinách. Keď ho ukončíš, neozve sa. Platí pre toto zariadenie.',
+    ponuka: 'Poznámkovník ťa vie upozorniť, aj keď máš jeho okno zavreté. Stačí to tu zapnúť.',
+    nepodariloSa: 'Upozornenia sa nepodarilo zapnúť. Skús to znova.',
+    vTelefone: 'Ozve sa, kým Poznámkovník beží, aj so zavretým oknom. Keď ho ukončíš, neozve sa.',
+    vTelefoneNepresne: 'Ozve sa, kým Poznámkovník beží, aj so zavretým oknom. Keď ho ukončíš, neozve sa.',
+    neskor: 'Ozve sa, ak bude Poznámkovník vtedy bežať.',
+    preco: { telefon_odmietnute: 'Upozornenia z Poznámkovníka sú vo Windows vypnuté. Zapneš ich v nastaveniach Windows medzi oznámeniami.' },
+    nastaveniaTelefonu: 'Otvoriť nastavenia Windows',
+    ineZariadenie: 'Pripomienka z iného zariadenia sem príde do štvrť hodiny, keď je internet.',
+  },
+}
+
+export type TextyWindows = typeof sk

@@ -22,7 +22,7 @@ import type { Prostredie } from '../prostredie'
 import type { KodChyby, Parovanie, StavParovania } from '../rozhranie'
 import { cerstvyPar, KanalParovania, type KontrolneKody, kodujQr, kontrolneKody, type ObsahQr, odtlacokUvodu, sediZavazok, type StranaQr, zavazok } from '../sifrovanie/parovanie'
 import { nahodne, rovnakeTajne } from '../sifrovanie/primitiva'
-import type { Soket } from '../siet/spojenie'
+import type { Soket } from '../siet/soket'
 import { Hodnota } from '../sledovane'
 
 export type RolaParovania = 'odovzdava' | 'prijima'

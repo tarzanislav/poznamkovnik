@@ -13,6 +13,7 @@
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
+  import { sledujListu } from '../../lib/lista.svelte'
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
@@ -21,12 +22,13 @@
   import { strateny } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Lenivo from '../../prvky/Lenivo.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
   import Predzvesti from '../../kostra/Predzvesti.svelte'
   import { preZoznam } from '../../lib/predzvest'
   import Cerstvost from './Cerstvost.svelte'
-  import { poradieOddeleni, spojDvojnikov, zorad, zoznamAkoText } from './logika'
+  import { poradieOddeleni, zorad, zoznamAkoText } from './logika'
   import OknoPoradia from './OknoPoradia.svelte'
   import OknoVeci from './OknoVeci.svelte'
   import OknoZoznamu from './OknoZoznamu.svelte'
@@ -34,6 +36,7 @@
   import { naucSaKupene, predvolenyZoznam, pridajNaZoznam } from './pridanie'
   import type { Oddelenie } from './slovnik'
   import Vec from './Vec.svelte'
+  import { nazovZoznamu, spojDvojnikov, zoradZoznamy } from './veci'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -45,12 +48,7 @@
   const obchody = sledujVsetky<Obchod>(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.obchody.vsetky))
   const nastavenia = sleduj(() => jadro().nastavenia.ucet)
 
-  const zoznamy = $derived.by(() => {
-    const predvolene = new Set((priestory.hodnota ?? []).map((p) => p.zoznamy.predvoleny.hodnota()))
-    const idRodiny = rodina.hodnota?.info.hodnota().id
-    const vaha = (z: Zoznam) => (predvolene.has(z.id) ? 0 : 2) + (z.priestor === idRodiny || !idRodiny ? 0 : 1)
-    return [...hlavicky.hodnota].sort((a, b) => vaha(a) - vaha(b) || a.vytvorene - b.vytvorene)
-  })
+  const zoznamy = $derived(zoradZoznamy(hlavicky.hodnota, priestory.hodnota ?? [], rodina.hodnota))
   const vybrany = $derived.by(() => {
     void nastavenia.hodnota
     // Kým nie sú načítané zoznamy zo všetkých priestorov, nevyberá sa. Inak by na chvíľu naskočil môj
@@ -67,8 +65,7 @@
   const spolocny = $derived(priestor !== undefined && priestor === rodina.hodnota)
   const vObchode = $derived(casti[1] === 'obchod')
 
-  /** Predvolený zoznam nemá uložený názov; v rodine sa môj a spoločný musia dať rozoznať. */
-  const nazov = (z: Zoznam) => z.nazov || (rodina.hodnota && z.priestor !== rodina.hodnota.info.hodnota().id ? txt().nakupy.mojNazov : txt().nakupy.predvolenyNazov)
+  const nazov = (z: Zoznam) => nazovZoznamu(z, rodina.hodnota, txt())
 
   /** Práve odškrtnutá vec chvíľu ostane na mieste, aby bolo vidno fajku a dal sa opraviť preklik. */
   const drzane = new SvelteMap<string, ReturnType<typeof setTimeout>>()
@@ -88,8 +85,9 @@
     const kupit = rozdelene.kupit.map((s) => ({ ...s, polozky: vezmi(s.polozky) })).filter((s) => s.polozky.length > 0)
     return { kupit, kupitCele: ostava >= 0, kupene: vezmi(rozdelene.kupene), kupeneCele: ostava >= 0 }
   })
-  const skutocna = $derived(new Map((polozky.hodnota ?? []).map((p) => [p.id, p])))
-  const ostava = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky.filter((p) => !p.odskrtnute).length)
+  const skutocne = $derived(spojDvojnikov(polozky.hodnota ?? []).polozky)
+  const skutocna = $derived(new Map([...(polozky.hodnota ?? []), ...skutocne].map((p) => [p.id, p])))
+  const ostava = $derived(skutocne.filter((p) => !p.odskrtnute).length)
   /** Len čo je odškrtnuté mnou: v dvoch častiach obchodu by som inak „vrátil“ vec, ktorú práve vzal niekto iný. */
   const naposledy = $derived.by(() => {
     const ja = priestor && jadro().ja(priestor.info.hodnota().id)
@@ -97,7 +95,8 @@
     return kupene.reduce<Polozka | undefined>((n, p) => ((p.odskrtnute_kedy ?? 0) > (n?.odskrtnute_kedy ?? 0) ? p : n), undefined)
   })
 
-  let okno = $state<{ druh: 'vec'; id: string } | { druh: 'poradie' | 'novy' | 'premenuj' }>()
+  let okno = $state<{ druh: 'vec'; id: string } | { druh: 'poradie' | 'novy' | 'premenuj' | 'pripomenut' }>()
+  const lista = sledujListu()
   const upravovana = $derived(okno?.druh === 'vec' ? skutocna.get(okno.id) : undefined)
 
   /** Id veci a jej dvojníkov, ktorých riadok zastupuje. */
@@ -218,6 +217,7 @@
       { text: t.podlaPridania, zaskrtnute: triedenie === 'rucne', akcia: () => nastavTriedenie('rucne') },
       { text: t.podlaAbecedy, zaskrtnute: triedenie === 'abeceda', akcia: () => nastavTriedenie('abeceda') },
       { text: t.poradie, ikona: 'obchod', akcia: () => (okno = { druh: 'poradie' }) },
+      ...(lista.zapnuty('pripomienky') ? [{ text: txt().zapis.pripomenut, ikona: 'pripomienky' as const, akcia: () => (okno = { druh: 'pripomenut' }) }] : []),
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
       { text: txt().spolocne.premenovat, ikona: 'pero', akcia: () => (okno = { druh: 'premenuj' }) },
       { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') },
@@ -348,6 +348,8 @@
     {/key}
   {:else if okno?.druh === 'poradie'}
     <OknoPoradia {priestor} zoznam={vybrany} {obchod} zavri={() => (okno = undefined)} />
+  {:else if okno?.druh === 'pripomenut'}
+    <Lenivo nacitaj={() => import('../pripomienky/nacitaj').then((m) => m.nacitajNovu())} vlastnosti={{ text: nazov(vybrany), ciel: { druh: 'zoznam', id: vybrany.id }, zavri: () => (okno = undefined) }} />
   {:else if okno?.druh === 'novy' || okno?.druh === 'premenuj'}
     <OknoZoznamu
       zoznam={okno.druh === 'premenuj' ? vybrany : undefined}

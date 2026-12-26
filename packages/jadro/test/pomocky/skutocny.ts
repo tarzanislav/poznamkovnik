@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import type { Soket } from '../../src/siet/spojenie'
+import type { Soket } from '../../src/siet/soket'
 import type { Siet } from './zariadenie'
 
 export interface RamecSiete {

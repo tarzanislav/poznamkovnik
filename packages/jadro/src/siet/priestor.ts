@@ -20,6 +20,7 @@ import {
   naHex,
   NULOVA_HLAVA,
   type PredzvestServera,
+  type SpravaBudiky,
   type SpravaServera,
   type SpravyServera,
   textAhoj,
@@ -28,6 +29,7 @@ import {
   type VysledokObalky,
 } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
+import { jeFotka, velkostFotky, volneNaServeri } from '../dokumenty/fotky'
 import { platneZmazania, zmazaneOd } from '../dokumenty/projekcie'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
 import { nahrobokNesedi } from '../dokumenty/spravca'
@@ -43,7 +45,8 @@ import { Rad } from '../zamok'
 import { BEZNE_PO, KOD, type Neodoslane, Ohlasovanie, VELKA_DAVKA } from './ohlasovanie'
 import { Planovac, type Trieda } from './planovac'
 import { novyNahrobok, type Prijimac } from './prijimac'
-import { BAJTOV_ZA_MS, type OtvorSoket, Spojenie, VACSIA_DAVKA } from './spojenie'
+import type { OtvorSoket } from './soket'
+import { BAJTOV_ZA_MS, Spojenie, VACSIA_DAVKA } from './spojenie'
 
 export type StavPriestoru = 'offline' | 'synchronizuje' | 'synchronizovane' | 'pozastavene' | 'stara_verzia' | 'chyba'
 
@@ -68,6 +71,9 @@ export interface OkolieSynchronizacie {
   zmenaStavu(): void
   /** Koľko dokumentov okruhu má zmeny, ktoré sa v zariadení nepodarilo uložiť. */
   neulozenych(okruh: CisloOkruhu): number
+  /** Upozornenia, ktoré má server doručiť mojim zariadeniam (0009), a prečo ich zmenu neprijal. */
+  budikyMam(m: SpravyServera['budiky_mam']): void
+  chybaBudikov(kod: KodChybyServera, skusPo: number | undefined): void
   /** Čo server hovorí o neodoslaných zmenách iných zariadení (0008); časy sú v hodinách tohto zariadenia. */
   predzvesti(p: readonly PredzvestServera[]): void
   podozrenie(dovod: string): void
@@ -95,6 +101,8 @@ const POMALE_NAJVIAC = 10 * 60_000
 /** Dávka, ktorá trvá dlhšie a nesie menej než 20 kB za sekundu, znamená pomalú sieť. */
 const POMALA_ODPOVED = 2000
 const NAJMENSI_ODSTUP_RUCNE = 10_000
+/** Fotka, ktorá na pomalej sieti neprešla, to skúsi znova najskôr po tomto čase; text a nákupy idú medzitým bez nej. */
+const FOTKA_ZNOVA_PO = 15 * 60_000
 /** Najviac toľko čaká úkon, ktorý potrebuje server, na spojenie. */
 const CAKAJ_NA_SPOJENIE = 8000
 /** Najskôr po akom čase sa server znova opýta, či už dokument z koša zmazal natrvalo. */
@@ -191,6 +199,10 @@ export class SynchronizaciaPriestoru {
   #pomaleOd = 0
   /** Koľko obálok okruhu server má; odpoveď na `daj` môže byť veľká, len keď ich je viac než mám. */
   readonly #naServeri = new Map<CisloOkruhu, number>()
+  /** Fotky, na ktoré na serveri nie je miesto; ostávajú v zariadení. */
+  readonly #bezMiesta = new Set<IdHex>()
+  /** Dokedy sa fotky neposielajú, lebo posledná na pomalej sieti neprešla. */
+  #fotkyOd = 0
   /** Dokument sa do dávky nezmestil celý. */
   #neuplna = false
   #zaznam: CakajuciZaznam | undefined
@@ -218,8 +230,21 @@ export class SynchronizaciaPriestoru {
   get plne(): boolean {
     return this.#plne
   }
+  bezMiesta(dok: IdHex): boolean {
+    return this.#bezMiesta.has(dok)
+  }
   get pripojena(): boolean {
     return this.#vitaj
+  }
+  /** O koľko ms sú hodiny servera pred hodinami zariadenia. */
+  get posunHodin(): number {
+    return this.#posunHodin
+  }
+  /** Zmena zoznamu upozornení (0009). Odosielanie zmien na ňu nečaká; keď sa stratí, zistí sa to po ďalšom spojení. */
+  posliBudiky(s: SpravaBudiky): boolean {
+    if (!this.#vitaj || this.#spojenie === undefined) return false
+    this.#spojenie.posli({ typ: 'budiky', ...s }, false)
+    return true
   }
   /** Pripojenie je, ale dávky idú celé sekundy. */
   get pomala(): boolean {
@@ -348,6 +373,31 @@ export class SynchronizaciaPriestoru {
     await this.#ulozRiadok().catch(() => {})
   }
 
+  /** Okruhy, ktoré sa od spustenia už raz čítali od začiatku; čo server neposlal vtedy, nepošle ani druhý raz. */
+  readonly #citaneZnova = new Map<CisloOkruhu, 'zacina' | 'cita' | 'precitane'>()
+  /** V zariadení chýba obsah dokumentu, ktorý tu už bol; server ho pošle znova. Bez spojenia sa počká. */
+  precitajZnova(okruh: CisloOkruhu): void {
+    if (this.#citaneZnova.has(okruh)) return
+    this.#citaneZnova.set(okruh, 'zacina')
+    const zacni = (): void => {
+      this.#docitane.delete(okruh)
+      this.#prepocitajStav()
+      this.#naplanujKrok()
+    }
+    zacni()
+    this.prijimac.odZaciatku(okruh).then(
+      () => {
+        this.#citaneZnova.set(okruh, 'cita')
+        zacni()
+      },
+      () => this.#citaneZnova.delete(okruh),
+    )
+  }
+  /** Rad okruhu sa po strate obsahu prečítal znova celý; čo v ňom nebolo, server nemá. */
+  precitaneZnova(okruh: CisloOkruhu): boolean {
+    return this.#citaneZnova.get(okruh) === 'precitane'
+  }
+
   /** Kedy sa na otvorenom spojení naposledy výslovne pýtalo na nové zmeny. */
   #overene = 0
   #overovac: ReturnType<typeof setTimeout> | undefined
@@ -415,6 +465,7 @@ export class SynchronizaciaPriestoru {
   }
   #sietJeDobra(): void {
     this.#pomale = false
+    this.#fotkyOd = 0
     this.#rychlych = 0
     this.#rychlost = BAJTOV_ZA_MS
     if (this.#spojenie !== undefined) this.#spojenie.rychlost = BAJTOV_ZA_MS
@@ -529,6 +580,7 @@ export class SynchronizaciaPriestoru {
     clearTimeout(this.#krokNeskorCasovac)
     this.#krokNeskorO = undefined
     this.#blokovane.clear()
+    this.#bezMiesta.clear()
     this.#odmietnute.clear()
     this.#citatOd.clear()
     this.#clenstvoOd = 0
@@ -548,7 +600,10 @@ export class SynchronizaciaPriestoru {
   #koniec(s: Spojenie): void {
     if (this.#spojenie !== s) return
     this.#spojenie = undefined
-    if (s.vyprsalo && this.#vitaj && this.#prenasaSa()) this.#nestihloSa()
+    if (s.vyprsalo && this.#vitaj && this.#prenasaSa()) {
+      this.#nestihloSa()
+      if (this.#vLete?.polozky.some((p) => this.#jeFotka(p.dok))) this.#fotkyOd = this.o.teraz() + FOTKA_ZNOVA_PO
+    }
     if (this.cerstvost.aktualne) void this.#zapisCerstvost(true)
     this.#vitaj = false
     this.#planovac.pritomni = undefined
@@ -665,6 +720,9 @@ export class SynchronizaciaPriestoru {
         this.o.predzvesti(m.zoznam.filter((p) => p.zariadenie !== ja).map((p) => ({ ...p, od: Math.min(p.od - this.#posunHodin, this.o.teraz()), do: p.do - this.#posunHodin })))
         break
       }
+      case 'budiky_mam':
+        this.o.budikyMam(m)
+        break
       case 'nove_zariadenie':
         this.#mojeIne = true
         this.o.noveZariadenie(m.zariadenie)
@@ -732,6 +790,7 @@ export class SynchronizaciaPriestoru {
     this.#naplanujOverenie()
     // Zápis pri minulom spojení mohol zlyhať (plné úložisko); server kľúč, ktorý už mám, znova neponúkne.
     if (this.#nedokonceneKluce !== undefined && this.rodina !== undefined) await this.#noveKluce(this.rodina)
+    this.riadok.kvota = { zmeny: m.kvoty.zmeny, zmeny_max: m.kvoty.zmeny_max }
     this.#serverN = m.clenstvo_n
     for (const x of m.okruhy) {
       this.#serverEpocha.set(x.okruh, x.epocha)
@@ -785,6 +844,10 @@ export class SynchronizaciaPriestoru {
     if (m.na === 'daj_kluce') this.#kluceVLete.clear()
     // Predzvesť je len informácia; čo na ňu server povie, nesmie zastaviť odosielanie.
     if (m.na === 'caka') return true
+    if (m.na === 'budiky') {
+      this.o.chybaBudikov(m.kod, m.skus_po)
+      return true
+    }
     const kod: KodChybyServera = m.kod
     switch (kod) {
       case 'zablokovane':
@@ -1179,6 +1242,7 @@ export class SynchronizaciaPriestoru {
     }
     if (!m.koniec || otazka !== this.#otazka || this.#docitane.has(m.okruh)) return
     this.#docitane.add(m.okruh)
+    if (this.#citaneZnova.get(m.okruh) === 'cita') this.#citaneZnova.set(m.okruh, 'precitane')
     if (this.cerstvost.aktualne) await this.#zapisCerstvost(false)
     await this.prijimac.poDocitani(m.okruh)
     this.#poLehoteVKosi(m.okruh)
@@ -1213,6 +1277,7 @@ export class SynchronizaciaPriestoru {
 
   async #nove(m: SpravyServera['nove']): Promise<void> {
     this.#naServeri.set(m.okruh, Math.max(this.#naServeri.get(m.okruh) ?? 0, m.od + m.obalky.length - 1))
+    this.#pribudlo(m.obalky)
     // Kým rad čítam, príde to isté aj v odpovedi na `daj`: server spracúva správy v poradí. Keď sa dnes už
     // čítať nedá, použije sa hneď; kurzor počká na doplnenie medzery.
     if (!this.#docitane.has(m.okruh) && (this.#citatOd.get(m.okruh) ?? 0) <= this.#casServera()) return
@@ -1228,6 +1293,36 @@ export class SynchronizaciaPriestoru {
   }
 
   // ───────── Odosielanie ─────────
+
+  #jeFotka(dok: IdHex): boolean {
+    const r = this.o.spravca.riadok(this.id, dok)
+    return r !== undefined && jeFotka(r)
+  }
+  /** Server povie obsadené miesto len pri prihlásení; odvtedy sa k nemu ráta, čo pribudlo. */
+  #pribudlo(obalky: readonly Uint8Array[]): void {
+    const k = this.riadok.kvota
+    if (k !== undefined) this.riadok.kvota = { ...k, zmeny: k.zmeny + obalky.reduce((n, b) => n + b.length, 0) }
+  }
+
+  /**
+   * Text a nákupy majú vždy prednosť (0017): fotky idú až po nich a len kým na serveri ostáva miesto na texty.
+   */
+  #fotkyNaKoniec(riadky: readonly RiadokDokumentu[]): RiadokDokumentu[] {
+    const fotky = riadky.filter((r) => jeFotka(r) && r.spinavy)
+    if (fotky.length === 0) return [...riadky]
+    const cas = this.o.teraz()
+    if (this.#fotkyOd > cas) this.#krokNeskor(this.#fotkyOd - cas + 1)
+    const { kvota } = this.riadok
+    const idu = fotky.filter((r) => {
+      // Čo na serveri už je, je len zmena hlavičky, napríklad odstránenie.
+      if (r.odoslane !== undefined) return true
+      const zmesti = kvota === undefined || velkostFotky(r) <= volneNaServeri(kvota)
+      if (zmesti) this.#bezMiesta.delete(r.dok)
+      else this.#bezMiesta.add(r.dok)
+      return zmesti && this.#fotkyOd <= cas
+    })
+    return [...riadky.filter((r) => !fotky.includes(r)), ...idu]
+  }
 
   #krokNeskorCasovac: ReturnType<typeof setTimeout> | undefined
   /** Kedy budík zazvoní; po chybe 0, vtedy už len čaká na zatvorenie spojenia. */
@@ -1263,7 +1358,7 @@ export class SynchronizaciaPriestoru {
     const doky: IdHex[] = []
     let odmietnute = this.#chyba || this.#plne
     for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) {
-      if (r.okruh !== okruh || !(r.spinavy || r.overNahrobok === true || r.hned_caka === true)) continue
+      if (r.okruh !== okruh || !(r.spinavy || r.overNahrobok === true || r.hned_caka === true) || this.#bezMiesta.has(r.dok)) continue
       pocet++
       // Vyberať podľa druhu nesmie: server by sa dozvedel, ktoré obálky sú zoznamy.
       if (doky.length < LIMITY.dokumentovVPredzvesti) doky.push(r.dok)
@@ -1374,11 +1469,14 @@ export class SynchronizaciaPriestoru {
     if (this.#vLete !== undefined) return
     this.#planovac.uvolniSplatne(this.o.teraz())
     if (!this.#chyba && this.#posielatOd <= this.#casServera()) {
-      for (const okruh of this.#mojeOkruhy()) {
+      const okruhy = this.#mojeOkruhy()
+      // Najprv texty zo všetkých okruhov, až potom fotky: výdavok pre dospelých inak čaká na fotky pre všetkých.
+      const kroky = [...(okruhy.length > 1 ? okruhy.map((okruh) => ({ okruh, ajFotky: false })) : []), ...okruhy.map((okruh) => ({ okruh, ajFotky: true }))]
+      for (const { okruh, ajFotky } of kroky) {
         const stavKluca = this.#stavKluca(okruh)
         // Hlavný účet kľúče nahrá v `#riadenie`; ostatní neposielajú nič, kým to neurobí.
         if (stavKluca !== 'v_poriadku') continue
-        const polozky = await this.#pripravDavku(okruh)
+        const polozky = await this.#pripravDavku(okruh, ajFotky)
         if (polozky.length === 0) continue
         if (s.skoncene) return
         const doky = new Set(polozky.map((p) => p.dok))
@@ -1419,15 +1517,16 @@ export class SynchronizaciaPriestoru {
 
   /** Dokumenty, ktoré majú čo poslať. */
   #naOdoslanie(okruh: CisloOkruhu): RiadokDokumentu[] {
-    return [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])].filter((r) => {
+    const riadky = [...(this.o.spravca.riadky.get(this.id)?.values() ?? [])].filter((r) => {
       if (r.okruh !== okruh || this.#blokovane.has(r.dok)) return false
       if (r.zmazaneTrvalo) return r.hned_caka === true
       if (!r.spinavy && r.overNahrobok !== true && !this.#overitZmazanie.has(r.dok)) return false
       return !this.#planovac.caka(r.dok)
     })
+    return this.#fotkyNaKoniec(riadky)
   }
 
-  async #pripravDavku(okruh: CisloOkruhu): Promise<PolozkaOdoslania[]> {
+  async #pripravDavku(okruh: CisloOkruhu, ajFotky: boolean): Promise<PolozkaOdoslania[]> {
     const polozky: PolozkaOdoslania[] = []
     this.#neuplna = false
     let bajtov = 0
@@ -1446,8 +1545,12 @@ export class SynchronizaciaPriestoru {
     }
 
     await this.o.spravca.vyprazdni()
+    // Fotka, ktorú človek odstránil skôr, než odišla: server ani ostatní o nej nevedia, nemá prečo zaberať miesto.
+    for (const r of this.o.spravca.riadky.get(this.id)?.values() ?? []) if (r.okruh === okruh && r.spinavy && jeFotka(r)) await this.prijimac.zahodNeposlanuFotku(r)
     for (const r of this.#naOdoslanie(okruh)) {
       if (polozky.length >= LIMITY.obalokVSprave) break
+      // Fotka ide sama: kým odchádza, nákup by na ňu inak čakal.
+      if ((polozky.length > 0 || !ajFotky) && jeFotka(r) && r.spinavy) break
       this.#planovac.uvolni(r.dok)
       if (r.zmazaneTrvalo) {
         if (!pridaj({ dok: r.dok, nahrobok: 3, bajty: zabalDo(r.dok, 3, kodujNahrobok({ zmazane: this.o.teraz(), prilohy: [] }), true) })) break
@@ -1466,6 +1569,10 @@ export class SynchronizaciaPriestoru {
           })
         : []
       if (cast === undefined) continue
+      if (cast.length > 0 && jeFotka(r) && r.vyslane !== true) {
+        await this.o.spravca.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', { ...r, vyslane: true }))
+        r.vyslane = true
+      }
       let vsetko = true
       for (const text of cast) {
         if (!pridaj({ dok: r.dok, rozsah: rozsahZmeny(text), bajty: zabalDo(r.dok, 1, text) })) {
@@ -1529,6 +1636,7 @@ export class SynchronizaciaPriestoru {
         continue
       }
       this.#odmietnute.delete(p.dok)
+      this.#pribudlo([p.bajty])
       prvePor ??= vysledok.por
       poslednePor = vysledok.por
       posledna = p
@@ -1577,8 +1685,10 @@ export class SynchronizaciaPriestoru {
         this.#krokNeskor(2100)
         return
       case 'plny':
-        this.#plne = true
         this.#blokovane.add(p.dok)
+        // Bez fotky sa na serveri nezastavilo nič, na čom by niekomu chýbal text.
+        if (p.rozsah !== undefined && this.#jeFotka(p.dok)) this.#bezMiesta.add(p.dok)
+        else this.#plne = true
         return
       case 'bez_prava':
       case 'nespravne':

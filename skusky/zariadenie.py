@@ -16,7 +16,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from playwright.sync_api import Browser, BrowserContext, Page, Playwright, expect
+from playwright.sync_api import Browser, BrowserContext, Page, Playwright, TimeoutError as PlaywrightTimeoutError, expect
 
 # Tri porty za sebou, tie isté ako v sluzby.mjs. Iný prvý port dovolí dve skúšobne naraz.
 PORT = int(os.environ.get("SKUSKY_PORT", 4873))
@@ -54,12 +54,24 @@ def cakaj(podmienka, popis: str, cas: float = 30, krok: float = 0.25):
             raise AssertionError(f"Nedočkal som sa: {popis} (naposledy {posledna!r})")
         time.sleep(krok)
 
+# Odber upozornení namiesto služby prehliadača: Chrome by si ho pýtal od Googlu. Povolenie sa pamätá ako v prehliadači
+# a ráta sa, koľkokrát sa naň stránka opýtala.
+PUSH = """({ adresa, p256dh, auth }) => {
+  const u = localStorage, bajty = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)).buffer
+  const odber = { endpoint: adresa, getKey: (co) => bajty(co === 'auth' ? auth : p256dh), unsubscribe: async () => (u.removeItem('skuska-odber'), true) }
+  PushManager.prototype.getSubscription = async () => (u.getItem('skuska-odber') ? odber : null)
+  PushManager.prototype.subscribe = async () => (u.setItem('skuska-odber', '1'), odber)
+  Object.defineProperty(Notification, 'permission', { get: () => u.getItem('skuska-povolenie') ?? 'default' })
+  Notification.requestPermission = async () => (u.setItem('skuska-otazok', Number(u.getItem('skuska-otazok')) + 1), u.setItem('skuska-povolenie', 'granted'), 'granted')
+}"""
+
 OPIS_PRVE = "Napíš sem 6 čísel z druhého zariadenia"
 
 
 class Zariadenie:
-    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool = False):
+    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool | str = False, push: bool = False):
         self.pw, self.meno, self.telefon, self.hodiny = pw, meno, telefon, hodiny
+        self.odber = ovladaj("odber") if push else None
         self.profil = priecinok / f"profil-{meno}"
         self.kamera = priecinok / f"kamera-{meno}.y4m"
         self.stiahnute = priecinok / f"stiahnute-{meno}"
@@ -76,7 +88,8 @@ class Zariadenie:
 
     # ───────── Život prehliadača ─────────
 
-    def otvor(self, cesta: str = "/") -> "Zariadenie":
+    def otvor(self, cesta: str = "/#/poznamky") -> "Zariadenie":
+        """Bez cesty na poznámkach. Čím sa aplikácia otvorí sama od seba (`/`), skúša časť z a obchod v časti t."""
         agent = "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36" if self.telefon else "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
         self.ctx = self.pw.chromium.launch_persistent_context(
             str(self.profil),
@@ -101,8 +114,11 @@ class Zariadenie:
         )
         self.ctx.set_default_timeout(20_000)
         self.ctx.grant_permissions(["clipboard-read", "clipboard-write", "camera"], origin=WEB)
+        if self.odber:
+            self.ctx.grant_permissions(["notifications"], origin=WEB)
+            self.ctx.add_init_script(f"({PUSH})({json.dumps(self.odber)})")
         if self.hodiny:
-            self.ctx.clock.install()
+            self.ctx.clock.install(**({} if self.hodiny is True else {"time": self.hodiny}))
         self.s = self.ctx.pages[0] if self.ctx.pages else self.ctx.new_page()
         self._sleduj(self.s)
         self.s.goto(WEB + cesta)
@@ -196,25 +212,68 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"poznamky": "Poznámky", "nakupy": "Nákupy", "rodina": "Rodina", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rozpocet": "Rozpočet", "napady": "Nápady", "ucitel": "Pre učiteľov", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
+        lista = self.s.get_by_role("navigation")
+        priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
-        nav = self.s.get_by_role("navigation").get_by_text(nazov, exact=True)
-        if not nav.first.is_visible():
+        if not priamo.first.is_visible() and not viac.is_visible():
             self.tl("Späť").first.click()
-        nav.first.click()
+            lista.get_by_role("link").first.wait_for()
+        if priamo.first.is_visible():
+            priamo.first.click()
+        else:
+            viac.click()
+            self.s.get_by_role("dialog").get_by_role("link", name=re.compile(f"^{nazov}")).click()
         cakaj(lambda: f"#/{modul}" in self.s.url, f"obrazovka {modul}")
+        # Prst na telefóne po ťuknutí neostane; myš by ostala nad oznamom a ten by nezmizol.
+        self.s.mouse.move(1, 1)
 
     def spat(self) -> None:
         self.tl("Späť").first.click()
 
-    def rychly_zapis(self, text: str, kam: str = "Uložiť ako poznámku") -> None:
+    def rychly_zapis(self, text: str, kam: str = "Poznámka") -> None:
+        """`kam`: na ktorý cieľ človek ťukne."""
         tl = self.s.get_by_role("button", name="Zapísať")
         if tl.count() == 0:
             self.chod("poznamky")
         tl.first.click()
         self.s.get_by_label("Čo si chceš zapísať?").fill(text)
-        self.tl(kam).click()
+        self.uloz_zapis(kam)
+
+    def uloz_zapis(self, kam: str | None = "Poznámka") -> None:
+        """Uloží rýchly zápis; bez `kam` tam, kam to navrhla aplikácia. Kým sa ciele nenačítali (a vo verzii 0.1.2 vždy), je tam len „Uložiť ako poznámku“."""
+        okno = self.s.get_by_role("dialog").filter(has=self.s.get_by_label("Čo si chceš zapísať?"))
+        ciele, priamo = okno.get_by_role("radio"), okno.get_by_role("button", name="Uložiť ako poznámku", exact=True)
+        for pokus in range(5):
+            ciele.first.or_(priamo).first.wait_for()
+            try:
+                if ciele.count() == 0:
+                    if kam != "Poznámka" and pokus < 4:
+                        self.s.wait_for_timeout(500)
+                        continue
+                    priamo.click(timeout=1500)
+                else:
+                    if kam:
+                        okno.get_by_role("radio", name=kam, exact=True).click()
+                    okno.get_by_role("button", name="Uložiť", exact=True).click()
+                break
+            except PlaywrightTimeoutError:
+                continue
         self.s.get_by_label("Čo si chceš zapísať?").wait_for(state="hidden")
+
+    def navrh(self) -> str:
+        """Cieľ, ktorý je v rýchlom zápise práve vyznačený."""
+        return self.s.locator("dialog .vybrane").filter(has=self.s.get_by_role("radio")).first.inner_text().strip()
+
+    def zapis_napad(self, veta: str) -> None:
+        pole = self.s.get_by_label("Nový nápad").locator("visible=true")
+        pole.fill(veta)
+        pole.press("Enter")
+        cakaj(lambda: pole.input_value() == "", "zapísaný nápad", 5)
+
+    def napady(self) -> list[str]:
+        """Texty nápadov, ktoré sú práve na zozname."""
+        return [x.replace("\u00a0", " ") for x in self.s.locator("[data-napad] .text").all_inner_texts()]
 
     def poznamky(self) -> list[str]:
         """Názvy poznámok na obrazovke."""
@@ -297,6 +356,105 @@ class Zariadenie:
         riadok = self.s.locator(".vec").filter(has=self.s.locator(".nazov", has_text=re.compile(f"^{re.escape(vec)}$"))).get_by_role("checkbox")
         # Na telefóne prstom, na počítači myšou: pri zmene rozloženia sa správajú inak.
         riadok.tap() if self.telefon else riadok.click()
+
+    # ───────── Pripomienky ─────────
+
+    def pripomen(self, veta: str) -> None:
+        """Zápis jedným riadkom."""
+        self.s.get_by_label("Nová pripomienka").locator("visible=true").fill(veta)
+        self.s.locator(".pripomienky .pridat").locator("visible=true").click()
+
+    def uloha(self, nazov: str):
+        return self.s.locator(".uloha").filter(has=self.s.locator(".nazov", has_text=re.compile(f"^{re.escape(nazov)}$")))
+
+    def ulohy(self) -> dict[str, list[str]]:
+        """Nadpis skupiny → názvy v nej."""
+        return dict(self.s.evaluate("[...document.querySelectorAll('.pripomienky section')].map((s) => [s.querySelector('h2').innerText.replaceAll('\\u00a0', ' '), [...s.querySelectorAll('.uloha .nazov')].map((n) => n.innerText.replaceAll('\\u00a0', ' '))])"))
+
+    # ───────── Recepty ─────────
+
+    def recept(self, nazov: str, suroviny: str, postup: str = "") -> None:
+        """Zapíše nový recept a skončí na jeho čítaní."""
+        self.chod("recepty")
+        self.tl("Nový recept").click()
+        self.s.get_by_label("Názov", exact=True).fill(nazov)
+        self.s.get_by_label("Suroviny").fill(suroviny)
+        self.s.get_by_label("Postup").fill(postup)
+        self.tl("Hotovo").click()
+        self.s.get_by_role("heading", name=nazov, level=1).wait_for()
+
+    def suroviny(self) -> list[str]:
+        """„200 g múky“ tak, ako sú na obrazovke receptu."""
+        return [x.replace("\u00a0", " ").strip() for x in self.s.evaluate("[...document.querySelectorAll('.vsetky [role=checkbox]')].map((b) => [b.querySelector('.miera').textContent, b.querySelector('.co').textContent].filter(Boolean).join(' '))")]
+
+    def jedla(self) -> dict[str, list[str]]:
+        """Deň v jedálničku → čo je naň napísané; prázdne dni vynechá."""
+        return dict(self.s.evaluate("[...document.querySelectorAll('.dni > li')].map((d) => [d.querySelector('h3').textContent, [...d.querySelectorAll('.jedlo')].map((j) => [...j.children].map((x) => x.textContent.replaceAll('\u00a0', ' ')).join(' | '))]).filter(([, j]) => j.length > 0)"))
+
+    # ───────── Dôležité dni ─────────
+
+    def zapis_den(self, riadok: str) -> None:
+        """Človek alebo výročie jedným riadkom."""
+        pole = self.s.get_by_label("Nový človek alebo výročie").locator("visible=true")
+        pole.fill(riadok)
+        pole.press("Enter")
+
+    def zapis_peniaze(self, riadok: str) -> None:
+        """Výdavok alebo príjem jedným riadkom."""
+        pole = self.s.get_by_label("Nový výdavok alebo príjem").locator("visible=true")
+        pole.fill(riadok)
+        pole.press("Enter")
+        cakaj(lambda: pole.input_value() == "", "zápis uložený", 5)
+
+    def cast(self, nazov: str):
+        """Karta na obrazovke podľa názvu."""
+        return self.s.get_by_role("region", name=nazov, exact=True)
+
+    def clovek(self, meno: str) -> None:
+        """Otvorí obrazovku človeka zo zoznamu ľudí."""
+        self.cast("Ľudia").get_by_role("button", name=re.compile(re.escape(meno))).click()
+        self.s.get_by_role("heading", level=1, name=meno).wait_for()
+
+    # ───────── Upozornenia do zavretej aplikácie ─────────
+
+    def odloz(self) -> None:
+        """Zavrie okno aplikácie; prehliadač ostane, ako v telefóne vo vrecku."""
+        okno, self.s = self.s, self.ctx.new_page()
+        okno.close()
+
+    def vytiahni(self, cesta: str = "/") -> None:
+        self._sleduj(self.s)
+        self.s.goto(WEB + cesta)
+
+    def dostane(self, text: str) -> None:
+        """Prehliadač odovzdá pomocnému skriptu, čo prišlo od služby."""
+        cdp = self.ctx.new_cdp_session(self.s)
+        registracie: list[str] = []
+        cdp.on("ServiceWorker.workerRegistrationUpdated", lambda u: registracie.extend(r["registrationId"] for r in u["registrations"] if r["scopeURL"].startswith(WEB)))
+        cdp.send("ServiceWorker.enable")
+        for _ in range(50):
+            if registracie:
+                break
+            self.s.wait_for_timeout(100)
+        cdp.send("ServiceWorker.deliverPushMessage", {"origin": WEB, "registrationId": registracie[0], "data": text})
+        cdp.detach()
+
+    def skript(self, kod: str, udaj=None):
+        """Spustí kód v pomocnom skripte."""
+        return cakaj(lambda: [w for w in self.ctx.service_workers if w.url.startswith(WEB)], "pomocný skript", 20)[-1].evaluate(kod, udaj)
+
+    def upozornenia(self) -> list[dict]:
+        """Čo svieti medzi upozorneniami telefónu."""
+        return self.skript("async () => (await registration.getNotifications()).map(({ title, body, tag, silent, data }) => ({ title, body, tag, silent, data }))")
+
+    def dorucenie(self, nazov: str) -> str | None:
+        """Čo aplikácia tvrdí o upozornení na jednu vec: `pride`, `posiela_sa`, `server`, `nezapnute`…"""
+        self.uloha(nazov).locator(".otvor").click()
+        stav = self.s.get_by_role("dialog").locator("[data-dorucenie]")
+        stav.wait_for()
+        v = stav.get_attribute("data-dorucenie")
+        self.zavri_okno()
+        return v
 
     # ───────── Párovanie ─────────
 
@@ -400,6 +558,73 @@ class Zariadenie:
     def priestory(self) -> dict[str, str]:
         """Druh priestoru → Id."""
         return {r["hodnota"]["druh"]: r["hodnota"]["priestor"] for r in self.databaza("priestory")}
+
+
+# ───────── Postupy viacerých zariadení ─────────
+
+
+def vymen_cisla(odovzdava: Zariadenie, prijima: Zariadenie) -> None:
+    """Človek opíše čísla z pripájaného zariadenia do druhého a potom naopak."""
+    odovzdava.opis_kod(prijima.kontrolny_kod())
+    prijima.opis_druhy_kod(odovzdava.druhy_kod())
+    odovzdava.pripojene()
+    prijima.pripojene()
+
+
+def pripoj_zariadenie(stare: Zariadenie, nove: Zariadenie, *, snima: str = "nove") -> None:
+    """Nové čisté zariadenie k môjmu účtu. `snima`: ktoré zariadenie drží fotoaparát."""
+    nove.tl("Už Poznámkovník používam").click()
+    nove.tl(re.compile("^Moje"), presne=False).click()
+    if snima == "nove":
+        stare.ukaz_kod("zariadenie")
+        nove.nastav_kameru(stare)
+        nove.tl("Nasnímať kód").click()
+    else:
+        nove.tl("Ukázať kód").click()
+        stare.nastav_kameru(nove)
+        stare.chod("rodina")
+        stare.tl("Pridať moje zariadenie").click()
+        stare.tl("Nasnímať kód").click()
+    vymen_cisla(stare, nove)
+
+
+def zaloz_rodinu(z: Zariadenie, meno: str, nazov: str) -> None:
+    z.chod("rodina")
+    z.tl("Založiť rodinu").click()
+    z.s.get_by_label("Ako ťa majú ostatní vidieť?").fill(meno)
+    z.s.get_by_label("Ako sa bude volať?").fill(nazov)
+    z.s.get_by_role("dialog").get_by_role("button", name="Založiť rodinu").click()
+    z.s.get_by_role("heading", name=nazov).wait_for()
+    z.tl("Pridať člena").wait_for()
+
+
+def pridaj_clena(hlavny: Zariadenie, novy: Zariadenie, meno: str, rola: str = "Dospelý") -> None:
+    """Čisté zariadenie nového človeka nasníma kód od toho, kto rodinu spravuje."""
+    novy.tl("Už Poznámkovník používam").click()
+    novy.tl(re.compile("^Pridávam sa k rodine"), presne=False).click()
+    novy.s.get_by_label("Ako ťa má rodina vidieť?").fill(meno)
+    novy.s.get_by_role("radio", name=rola, exact=True).click()
+    novy.tl("Pokračovať").click()
+    hlavny.ukaz_kod("clen")
+    novy.nastav_kameru(hlavny)
+    novy.tl("Nasnímať kód").click()
+    hlavny.s.get_by_role("heading", name=f"Pripája sa {meno}").wait_for()
+    vymen_cisla(hlavny, novy)
+
+
+def precitaj_kod(z: Zariadenie) -> str:
+    skupiny = z.s.locator("dialog .kod .cisla")
+    cakaj(lambda: skupiny.count() == 8, "záchranný kód")
+    return "-".join(skupiny.all_inner_texts())
+
+
+def obnov(z: Zariadenie, kod: str) -> None:
+    pole = z.s.get_by_label("Záchranný kód")
+    if pole.count() == 0:
+        z.tl("Už Poznámkovník používam").click()
+        z.tl(re.compile("^Mám záchranný kód"), presne=False).click()
+    pole.fill(kod)
+    z.tl("Obnoviť poznámky").click()
 
 
 def _listy(x, cesta=""):

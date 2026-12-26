@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
 package app.poznamkovnik
 
+import android.Manifest
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.print.PrintAttributes
 import android.print.PrintManager
@@ -15,9 +17,13 @@ import android.util.Base64
 import android.view.WindowManager
 import android.webkit.WebView
 import androidx.activity.result.ActivityResult
+import androidx.appcompat.app.AppCompatActivity
+import app.tauri.PermissionState
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
+import app.tauri.annotation.Permission
+import app.tauri.annotation.PermissionCallback
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
@@ -26,6 +32,8 @@ import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import org.json.JSONArray
+import org.json.JSONObject
 
 @InvokeArg
 internal class NazovArg {
@@ -63,11 +71,35 @@ internal class VzhladArg {
   lateinit var farba: String
 }
 
+@InvokeArg
+internal class HlasArg {
+  /** Podľa neho webová časť spozná, ktoré čítanie sa skončilo. */
+  var cislo: Int = 0
+  lateinit var text: String
+  /** Dvojpísmenový kód, napríklad „sk“. */
+  lateinit var jazyk: String
+}
+
+@InvokeArg
+internal class PlanArg {
+  /** Celý plán ako JSON; jeho tvar pozná `Budiky`. */
+  lateinit var plan: String
+  /** Číslo poslednej udalosti, ktorú už jadro zapísalo. */
+  var potvrdene: Long = 0
+  var zhasni: List<String> = emptyList()
+}
+
+@InvokeArg
+internal class NastaveniaArg {
+  /** Nastavenia celej aplikácie (batéria), nie jej upozornení. */
+  var aplikacia: Boolean = false
+}
+
 /**
  * Jediné miesto, cez ktoré webová časť volá Android (`app/src/platforma/android.ts`).
  * Chyby majú len krátky kód; obsah poznámok ani kľúče sa do záznamov ani do chýb nedostanú.
  */
-@TauriPlugin
+@TauriPlugin(permissions = [Permission(strings = [Manifest.permission.POST_NOTIFICATIONS], alias = "upozornenia")])
 class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   // Úschova beží v poradí, v akom prišla. Ostatné majú vlastné vlákna: uloženie súboru nesmie čakať na sieť
   // a otázka na novú verziu na jej sťahovanie, ktoré vie trvať aj minúty.
@@ -75,11 +107,20 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   private val vlaknoSuborov = Executors.newSingleThreadExecutor()
   private val vlaknoVerzie = Executors.newSingleThreadExecutor()
   private val vlaknoStahovania = Executors.newSingleThreadExecutor()
+  private val vlaknoBudikov = Executors.newSingleThreadExecutor()
+  /** Fotku z inej aplikácie môže tá aplikácia najprv sťahovať z internetu. */
+  private val vlaknoFotiek = Executors.newSingleThreadExecutor()
   private val uschova = UschovaKlucov(aktivita.applicationContext)
   private val aktualizacia = Aktualizacia(aktivita)
+  private val hlas = Hlas(aktivita.applicationContext) { trigger("docitane", JSObject().apply { put("cislo", it) }) }
 
   private var web: WebView? = null
   private var zdielane: JSObject? = null
+  private var zdielaneFotky: List<Uri> = emptyList()
+  /** Fotky k textu, ktorý si webová časť už vzala; ďalšie volania ich vydajú po jednej. */
+  private val fotkyNaVydanie = ArrayDeque<Uri>()
+  /** Pripomienka z upozornenia, na ktoré človek ťukol; prázdna je zoznam. */
+  @Volatile private var otvorit: String? = null
   @Volatile private var ponuka: Aktualizacia.Ponuka? = null
 
   /** Ako sa človek rozhodol v okne systému; kód chyby alebo `null`. Obe sa menia len na hlavnom vlákne. */
@@ -89,35 +130,63 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
 
   override fun load(webView: WebView) {
     web = webView
+    Budiky.popredie(aktivita, true)
     // Otvorenie zo zoznamu posledných aplikácií by ten istý text prinieslo druhý raz.
     if (aktivita.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) prijmi(aktivita.intent)
   }
 
-  /** Kým doplnok nie je pripravený, zámer si vezme `load`; inak by sa spracoval dva razy. */
+  /** Kým doplnok nie je pripravený, zámer si vezme `load`; dva razy by ťuknutie na upozornenie zabudlo, čo má otvoriť. */
   override fun onNewIntent(intent: Intent) {
     if (web != null) prijmi(intent)
   }
 
+  override fun onRestart(activity: AppCompatActivity) = Budiky.popredie(aktivita, true)
+
+  override fun onStop(activity: AppCompatActivity) = Budiky.popredie(aktivita, false)
+
+  override fun onDestroy(activity: AppCompatActivity) = hlas.uvolni()
+
   // ── zdieľanie do aplikácie ──
 
   private fun prijmi(zamer: Intent) {
-    if (zamer.action != Intent.ACTION_SEND || zamer.type?.startsWith("text/") != true) return
-    val text = zamer.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim()
-    if (text.isNullOrEmpty()) return
+    if (zamer.action == Budiky.OTVOR) return prijmiUpozornenie(zamer.data?.schemeSpecificPart ?: "")
+    val fotky = ZdielaneFotky.zo(zamer, aktivita)
+    if (fotky.isEmpty() && (zamer.action != Intent.ACTION_SEND || zamer.type?.startsWith("text/") != true)) return
+    val text = zamer.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim() ?: ""
+    if (fotky.isEmpty() && text.isEmpty()) return
     zdielane = JSObject().apply {
       put("nazov", zamer.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()?.take(200) ?: "")
       put("text", text.take(NAJVIAC_ZDIELANE))
+      put("fotiek", fotky.size)
     }
+    zdielaneFotky = fotky
     trigger("zdielane", JSObject())
   }
 
-  /** Vydá čakajúci text najviac raz. */
+  /** Vydá čakajúci text najviac raz a po ňom, každým ďalším volaním, jednu z jeho fotiek. */
   @Command
   fun vezmiZdielane(invoke: Invoke) {
+    val fotka = fotkyNaVydanie.removeFirstOrNull()
+    if (fotka != null) return vydajFotku(invoke, fotka)
     val vysledok = JSObject()
     zdielane?.let { vysledok.put("zdielane", it) }
+    fotkyNaVydanie.addAll(zdielaneFotky)
     zdielane = null
+    zdielaneFotky = emptyList()
     invoke.resolve(vysledok)
+  }
+
+  /** Fotka, ktorá sa nedá prečítať, je prázdna; webová časť to povie tak ako pri každej inej. */
+  private fun vydajFotku(invoke: Invoke, adresa: Uri) = praca(invoke, vlaknoFotiek) {
+    val fotka = try {
+      ZdielaneFotky.precitaj(aktivita, adresa)
+    } catch (_: Exception) {
+      ZdielaneFotky.Fotka("image/jpeg", ByteArray(0))
+    }
+    JSObject().apply {
+      put("typ", fotka.typ)
+      put("fotka", Base64.encodeToString(fotka.bajty, Base64.NO_WRAP))
+    }
   }
 
   // ── úschova kľúčov ──
@@ -221,6 +290,38 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     val tlac = aktivita.getSystemService(Context.PRINT_SERVICE) as PrintManager
     val nazov = "Poznámkovník"
     tlac.print(nazov, stranka.createPrintDocumentAdapter(nazov), PrintAttributes.Builder().build())
+    JSObject()
+  }
+
+  // ── čítanie nahlas ──
+
+  /** Splní sa, keď sa čítanie začne; koniec ohlási udalosť „docitane“ s rovnakým číslom. */
+  @Command
+  fun hlasCitaj(invoke: Invoke) {
+    val a = argumenty(invoke, HlasArg::class.java) ?: return
+    hlas.citaj(a.cislo, a.text, a.jazyk) { vysledok ->
+      vysledok.fold(
+        { invoke.resolve(JSObject().apply { put("hlas", it) }) },
+        { odmietni(invoke, it) }
+      )
+    }
+  }
+
+  @Command
+  fun hlasZastav(invoke: Invoke) = praca(invoke, null) {
+    hlas.zastav()
+    JSObject()
+  }
+
+  /** Obrazovka „Prevod textu na reč“ nemá v Androide verejné meno; keď ju telefón nepozná, otvoria sa nastavenia. */
+  @Command
+  fun hlasNastavenia(invoke: Invoke) = praca(invoke, null) {
+    hlas.uvolni()
+    try {
+      aktivita.startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+    } catch (e: Exception) {
+      aktivita.startActivity(Intent(Settings.ACTION_SETTINGS))
+    }
     JSObject()
   }
 
@@ -351,6 +452,73 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     if (kod == null) invoke.resolve(JSObject()) else invoke.reject(kod, kod)
   }
 
+  // ── pripomienky pri zavretej aplikácii ──
+
+  /** Beží pred každou otázkou aplikácie na to, čo zaznelo, lebo majú spoločné vlákno. */
+  private fun prijmiUpozornenie(kluc: String) = vlaknoBudikov.execute {
+    otvorit = runCatching { Budiky.otvorene(aktivita, kluc) }.getOrDefault("")
+    trigger("upozornenie", JSObject())
+  }
+
+  @Command
+  fun budikyStav(invoke: Invoke) = invoke.resolve(stavBudikov())
+
+  /** Opýta sa len raz a len po ťuknutí človeka. Kto odmietol, zapne ich v nastaveniach telefónu. */
+  @Command
+  fun budikyPovolenie(invoke: Invoke) {
+    if (daSaOpytat()) requestPermissionForAlias("upozornenia", invoke, "povolenieVybrane") else invoke.resolve(stavBudikov())
+  }
+
+  @PermissionCallback
+  fun povolenieVybrane(invoke: Invoke) = invoke.resolve(stavBudikov())
+
+  private fun daSaOpytat() =
+    Build.VERSION.SDK_INT >= 33 && !Budiky.suPovolene(aktivita) && getPermissionState("upozornenia") == PermissionState.PROMPT
+
+  private fun stavBudikov() = JSObject().apply {
+    put("povolenie", if (Budiky.suPovolene(aktivita)) "povolene" else if (daSaOpytat()) "mozno" else "odmietnute")
+    put("presne", Budiky.smiePresne(aktivita))
+    put("obmedzene", Budiky.suObmedzene(aktivita))
+    put("vyrobca", Build.MANUFACTURER.lowercase())
+  }
+
+  @Command
+  fun budikyNastavenia(invoke: Invoke) {
+    val a = argumenty(invoke, NastaveniaArg::class.java) ?: return
+    praca(invoke, null) {
+      aktivita.startActivity(
+        if (a.aplikacia) Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${aktivita.packageName}"))
+        else Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, aktivita.packageName)
+      )
+      JSObject()
+    }
+  }
+
+  @Command
+  fun budikyNaplanuj(invoke: Invoke) {
+    val a = argumenty(invoke, PlanArg::class.java) ?: return
+    praca(invoke, vlaknoBudikov) {
+      JSObject().apply { put("presne", Budiky.naplanuj(aktivita, JSONObject(a.plan), a.potvrdene, a.zhasni.toSet())) }
+    }
+  }
+
+  @Command
+  fun budikyZaznelo(invoke: Invoke) = praca(invoke, vlaknoBudikov) {
+    val (udalosti, ukazane) = Budiky.zaznelo(aktivita)
+    JSObject().apply {
+      put("udalosti", JSONArray(udalosti.map(Budiky::naJson)))
+      put("ukazane", JSONArray(ukazane))
+      otvorit?.let { put("otvorit", it) }
+      otvorit = null
+    }
+  }
+
+  @Command
+  fun budikyZmaz(invoke: Invoke) = praca(invoke, vlaknoBudikov) {
+    Budiky.zmaz(aktivita)
+    JSObject()
+  }
+
   // ── spoločné ──
 
   /** Chyba rozboru od Jacksonu cituje vstup, teda aj kľúče. Preto sa nikdy neposiela ďalej. */
@@ -375,10 +543,11 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     if (kde == null) uloha.run() else kde.execute(uloha)
   }
 
-  private fun odmietni(invoke: Invoke, e: Exception) {
+  private fun odmietni(invoke: Invoke, e: Throwable) {
     val kod = when (e) {
       is UschovaKlucov.Chyba -> e.kod
       is Stahovanie.Chyba -> e.kod
+      is Hlas.Chyba -> "bez_hlasu"
       is IllegalArgumentException -> "neplatne"
       is IOException -> "io"
       else -> "nejde"

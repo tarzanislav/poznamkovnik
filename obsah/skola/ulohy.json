@@ -1,0 +1,23 @@
+{
+  "_povod": "Vlastné texty podľa toho, ako zvyčajne plynie školský rok; nie sú to povinnosti zo zákona. „od“ a „do“ je, kedy sa úloha ponúka, „den“ je deň, na ktorý sa pripomienka navrhne. Licencia CC BY-SA 4.0 (obsah/LICENSE).",
+  "skolsky_rok": "2026/2027",
+  "ulohy": [
+    {"id": "do-polroka", "od": "2026-12-21", "do": "2027-01-15", "den": "2027-01-08", "sk": "Rozvrhnúť, čo treba prebrať do konca polroka", "cs": "Rozvrhnout, co je potřeba probrat do konce pololetí"},
+    {"id": "rada-polrok", "od": "2027-01-07", "do": "2027-01-22", "den": "2027-01-18", "sk": "Pripraviť podklady na polročnú pedagogickú radu", "cs": "Připravit podklady na pololetní pedagogickou radu"},
+    {"id": "hodnotenie-polrok", "od": "2027-01-07", "do": "2027-01-27", "den": "2027-01-20", "sk": "Uzavrieť hodnotenie za 1. polrok", "cs": "Uzavřít hodnocení za 1. pololetí"},
+    {"id": "opakovanie-maturita", "krajina": "SK", "od": "2027-01-08", "do": "2027-02-26", "den": "2027-01-25", "sk": "Naplánovať opakovanie pred písomnou maturitou", "cs": "Naplánovat opakování před písemnou maturitou"},
+    {"id": "forma-t9", "krajina": "SK", "od": "2027-01-08", "do": "2027-03-05", "den": "2027-02-10", "sk": "Vyskúšať si s deviatakmi formu Testovania 9", "cs": "Vyzkoušet si s deváťáky formu Testovania 9"},
+    {"id": "dozory-2", "od": "2027-01-25", "do": "2027-02-12", "den": "2027-02-03", "sk": "Zapísať si dozory a porady na 2. polrok", "cs": "Zapsat si dozory a porady na 2. pololetí"},
+    {"id": "plany-2", "od": "2027-01-25", "do": "2027-02-12", "den": "2027-02-04", "sk": "Upraviť tematické plány na 2. polrok", "cs": "Upravit tematické plány na 2. pololetí"},
+    {"id": "rodicia-jar", "od": "2027-03-08", "do": "2027-04-23", "den": "2027-04-07", "sk": "Pripraviť jarné rodičovské združenie", "cs": "Připravit jarní třídní schůzky"},
+    {"id": "vylet", "od": "2027-04-01", "do": "2027-05-21", "den": "2027-04-20", "sk": "Naplánovať koncoročný výlet", "cs": "Naplánovat školní výlet"},
+    {"id": "ucebnice", "od": "2027-04-12", "do": "2027-05-31", "den": "2027-05-05", "sk": "Spísať, aké učebnice a pracovné zošity treba na budúci rok", "cs": "Sepsat, jaké učebnice a pracovní sešity jsou potřeba na příští rok"},
+    {"id": "rada-koniec", "od": "2027-05-31", "do": "2027-06-18", "den": "2027-06-11", "sk": "Pripraviť podklady na koncoročnú pedagogickú radu", "cs": "Připravit podklady na závěrečnou pedagogickou radu"},
+    {"id": "hodnotenie-koniec", "od": "2027-05-31", "do": "2027-06-25", "den": "2027-06-16", "sk": "Uzavrieť hodnotenie za 2. polrok", "cs": "Uzavřít hodnocení za 2. pololetí"},
+    {"id": "vyzbierat", "od": "2027-06-07", "do": "2027-06-29", "den": "2027-06-22", "sk": "Vyzbierať učebnice a požičané veci", "cs": "Vybrat učebnice a zapůjčené věci"},
+    {"id": "kabinet", "od": "2027-06-14", "do": "2027-06-30", "den": "2027-06-28", "sk": "Upratať triedu a kabinet pred prázdninami", "cs": "Uklidit třídu a kabinet před prázdninami"},
+    {"id": "pripravy", "od": "2027-06-21", "do": "2027-07-09", "den": "2027-06-30", "sk": "Odložiť si prípravy, ktoré sa tento rok osvedčili", "cs": "Odložit si přípravy, které se letos osvědčily"},
+    {"id": "plany-rok", "od": "2027-08-16", "do": "2027-08-31", "den": "2027-08-25", "sk": "Pripraviť tematické plány na nový školský rok", "cs": "Připravit tematické plány na nový školní rok"},
+    {"id": "trieda-rok", "od": "2027-08-16", "do": "2027-08-31", "den": "2027-08-27", "sk": "Pripraviť triedu na prvý deň školy", "cs": "Připravit třídu na první den školy"}
+  ]
+}

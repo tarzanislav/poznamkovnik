@@ -26,11 +26,13 @@ import javax.crypto.spec.GCMParameterSpec
  *
  * Nič z obsahu nesmie ísť do záznamov ani do textu chyby.
  */
-internal class UschovaKlucov(kontext: Context) {
+internal class UschovaKlucov(kontext: Context, meno: String = "uschova") {
   /** `kod` uvidí webová časť. */
   class Chyba(val kod: String) : Exception(kod)
 
-  private val priecinok = File(kontext.noBackupFilesDir, "uschova")
+  private val priecinok = File(kontext.noBackupFilesDir, meno)
+  /** Každá úschova má vlastný kľúč: chyba pri pláne upozornení sa nesmie dotknúť kľúčov účtu. */
+  private val alias = "poznamkovnik-$meno"
 
   @Synchronized
   fun uloz(nazov: String, bajty: ByteArray) {
@@ -95,12 +97,12 @@ internal class UschovaKlucov(kontext: Context) {
   private fun aad(nazov: String) = "poznamkovnik-uschova-1|$nazov".toByteArray()
 
   private fun kluc(): SecretKey? =
-    KeyStore.getInstance(ULOZISKO).apply { load(null) }.getKey(ALIAS, null) as SecretKey?
+    KeyStore.getInstance(ULOZISKO).apply { load(null) }.getKey(alias, null) as SecretKey?
 
   private fun novyKluc(): SecretKey =
     KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ULOZISKO).run {
       init(
-        KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+        KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
           .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
           .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
           .setKeySize(256)
@@ -127,12 +129,11 @@ internal class UschovaKlucov(kontext: Context) {
 
   private companion object {
     const val ULOZISKO = "AndroidKeyStore"
-    const val ALIAS = "poznamkovnik-uschova"
     const val SIFRA = "AES/GCM/NoPadding"
     const val VERZIA: Byte = 1
     const val NONCE = 12
     const val ZNACKA = 16
-    const val NAJVIAC = 64 * 1024
+    const val NAJVIAC = 256 * 1024
     val NAZOV = Regex("[a-z0-9_-]{1,64}")
   }
 }

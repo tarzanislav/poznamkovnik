@@ -6,17 +6,22 @@ import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, rovnakeBajty 
 import { LoroDoc } from 'loro-crdt'
 import { Chyba } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
-import { VERZIA_PROJEKCIE } from './dokumenty/projekcie'
+import { chybaVytah, VERZIA_PROJEKCIE } from './dokumenty/projekcie'
 import { type Dok, type Kam, SpravcaDokumentov } from './dokumenty/spravca'
 import { HladanieJadra } from './moduly/hladanie'
+import { DOKUMENT_LUDI } from './moduly/ludia'
+import { DOKUMENT_NAPADOV } from './moduly/napady'
+import { DOKUMENT_ROZPOCTU } from './moduly/rozpocty'
 import { DEN, type KontextPriestoru, OKRUHY } from './moduly/kontext'
 import { NastaveniaZariadenia } from './moduly/nastavenia-zariadenia'
+import { NovePridelenia } from './moduly/nove-pridelenia'
 import { PriestorJadra } from './moduly/priestor'
 import { PrilohyJadra } from './moduly/prilohy'
 import { ZalohaJadra } from './moduly/zaloha'
 import { odkazyJadra, type OdkazyVJadre } from './odkazy'
 import { pamatVDatabaze } from './odkazy/moje'
 import { jeUcetAutora } from './odkazy/obsah'
+import { type UlozeneZaznelo, UpozorneniaZariadenia } from './pripomienky/upozornenia'
 import type { Prostredie } from './prostredie'
 import type {
   Cerstvost,
@@ -42,7 +47,7 @@ import type {
 } from './rozhranie'
 import { overKartu } from './sifrovanie/karta'
 import { idDokumentu, type KluceUctu, nahodneIdDokumentu } from './sifrovanie/kluce'
-import { nahodne } from './sifrovanie/primitiva'
+import { hkdf, nahodne } from './sifrovanie/primitiva'
 import { Retaz } from './sifrovanie/retaz'
 import { vyrokZablokuj, vyrokZmazPriestor } from './sifrovanie/vyroky'
 import { kluceZachrany, kodNaText, novyKod } from './sifrovanie/zachrana'
@@ -70,6 +75,14 @@ const ZAVRI_PO = 300_000
 const ULOZ_ZNOVA_PO = 30_000
 const HODINA = 3_600_000
 const OVER_ZALOHU_PO = 7 * DEN
+/** Kľúč v `miestne`: upozornenia, ktoré na tomto zariadení už zazneli (0001 §6). */
+const ZAZNELO = 'zaznelo'
+/** Kľúč v `miestne`: čo o upozorneniach do zavretej aplikácie potvrdil server (0009 B1). */
+const DORUCOVANIE = 'dorucovanie'
+/** Kľúč v `miestne`: vypol človek na tomto telefóne upozornenia do zavretej aplikácie? */
+const TELEFON_VYPNUTY = 'telefon-vypnuty'
+/** Dokumenty, z ktorých sa rátajú upozornenia. */
+const UPOZORNUJU: readonly string[] = ['pripomienky', 'terminy', DOKUMENT_LUDI, DOKUMENT_NAPADOV, DOKUMENT_ROZPOCTU]
 
 /** Priestor, jeho synchronizácia a pri rodine aj členovia. */
 interface Zlozka {
@@ -94,7 +107,7 @@ export interface VstupJadra {
 }
 
 export class JadroImpl implements Jadro {
-  readonly verziaRozhrania = 1
+  readonly verziaRozhrania = 2
   readonly spravca: SpravcaDokumentov
   readonly prilohy: PrilohyJadra
   readonly hladanie: HladanieJadra
@@ -104,6 +117,7 @@ export class JadroImpl implements Jadro {
   readonly nastavenia: Nastavenia
   readonly synchronizacia: Synchronizacia
   readonly odkazy: OdkazyVJadre
+  readonly upozornenia: UpozorneniaZariadenia
   readonly priestory = new Hodnota<readonly PriestorJadra[]>([], true)
 
   readonly #v: VstupJadra
@@ -129,7 +143,7 @@ export class JadroImpl implements Jadro {
   readonly #zServera = new Map<IdHex, { naposledy: number; zablokovane?: number }>()
   /** Zariadenia, ktoré už boli ohlásené; `undefined` do prvého spojenia (vtedy sa nehlási nič). */
   #zname: Set<IdHex> | undefined
-  readonly #komu = new Map<IdHex, string | undefined>()
+  readonly #novePridelenia = new NovePridelenia(() => this.#z.ucet.idClena, (u) => this.#udalost(u))
   readonly #spojenia = new Map<IdHex, number[]>()
   #nepripajatDo = 0
 
@@ -142,7 +156,13 @@ export class JadroImpl implements Jadro {
       spinavy: (r, ucely) => {
         const triedy = [...ucely].map((ucel) => trieda(r.druh, ucel))
         this.#zlozky.get(r.priestor)?.sync.spinavy(r.dok, triedy.includes('hned') ? 'hned' : triedy.includes('nakup') ? 'nakup' : 'pokojne')
+        if (UPOZORNUJU.includes(r.druh) || (r.druh === 'ucet' && ['nastavenia', 'moduly', 'upozornenia'].some((ucel) => ucely.has(ucel)))) this.upozornenia.server.mojaZmena()
         this.#prepocitajStav()
+      },
+      chybaObsah: (r) => this.#zlozky.get(r.priestor)?.sync.precitajZnova(r.okruh),
+      smieZacatZnova: (r) => {
+        const z = this.#zlozky.get(r.priestor)
+        return z?.sync.precitaneZnova(r.okruh) === true && (r.druh === DOKUMENT_ROZPOCTU || r.dok === z.priestor.zoznamy.hlavicky.predvolenyKam.dok)
       },
       neulozene: (r) => {
         // Text je len v pamäti a človek už možno nič neurobí; uloženie sa skúša samo, kým sa nepodarí.
@@ -154,12 +174,15 @@ export class JadroImpl implements Jadro {
         this.#prepocitajStav()
       },
     }, v.p.teraz)
-    this.prilohy = new PrilohyJadra(this.spravca, (id) => this.#zlozky.get(id)?.priestor.kontext, v.z.kluce.id)
-    this.hladanie = new HladanieJadra(
-      this.spravca,
-      (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota(),
-      (r) => this.#zlozky.get(r.priestor)?.priestor.kontext.vidim(r.okruh) ?? false,
-    )
+    this.prilohy = new PrilohyJadra({
+      spravca: this.spravca,
+      kontext: (id) => this.#najdiPriestor(id)?.kontext,
+      mojeZariadenie: v.z.kluce.id,
+      kvota: (id) => this.#zlozky.get(id)?.sync.riadok.kvota,
+      bezMiesta: (id, dok) => this.#zlozky.get(id)?.sync.bezMiesta(dok) === true,
+      cakaju: (id, dok) => (this.#zlozky.get(id)?.prijimac.cakajuce(dok).hodnota() ?? 0) > 0,
+    })
+    this.hladanie = new HladanieJadra(this.spravca, (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota(), (r) => this.#zlozky.get(r.priestor)?.priestor.vidim(r) === true)
     this.zaloha = new ZalohaJadra(this)
     this.#nastaveniaUctu = new Hodnota<NastaveniaUctu>(new UdajeUctu({ citaj: () => ({}), zmen: async () => {} }, v.p.teraz).nastavenia(), true)
     this.#stavSync = new Hodnota<StavSynchronizacie>(this.#vypocitajStav(), true)
@@ -167,6 +190,32 @@ export class JadroImpl implements Jadro {
     this.rodina = this.#vytvorRodinu()
     this.nastavenia = this.#vytvorNastavenia()
     this.synchronizacia = this.#vytvorSynchronizaciu()
+    this.upozornenia = new UpozorneniaZariadenia({
+      teraz: v.p.teraz,
+      ja: () => this.#z.ucet.idClena,
+      priestory: this.priestory,
+      nastavenia: this.#nastaveniaUctu,
+      nacitaj: async () => objekt(await v.db.citaj(['miestne'], (t) => t.daj('miestne', ZAZNELO))) as UlozeneZaznelo,
+      uloz: (zaznelo) => v.db.zapis(['miestne'], (t) => t.uloz('miestne', zaznelo, ZAZNELO)),
+      dorucovanie: {
+        teraz: () => v.p.teraz() + (this.#sukromny?.sync.posunHodin ?? 0),
+        toto: v.z.kluce.id,
+        spolocne: v.z.spolocne,
+        kluc: hkdf(v.z.ucet.koren, 'pn1-budik'),
+        zariadenia: () => ({ vsetky: this.#udaje.zariadenia(), odpojene: new Set([...this.#zServera].flatMap(([id, z]) => (z.zablokovane === undefined ? [] : [id]))) }),
+        zapis: (zmena) => this.#udaje.zapisUpozornenia(v.z.kluce.id, zmena),
+        posli: (s) => this.#sukromny?.sync.posliBudiky(s) === true,
+        nacitaj: () => v.db.citaj(['miestne'], (t) => t.daj('miestne', DORUCOVANIE)),
+        uloz: (stav) => v.db.zapis(['miestne'], (t) => t.uloz('miestne', stav, DORUCOVANIE)),
+      },
+      ...(v.p.telefon === undefined ? {} : {
+        telefon: {
+          telefon: v.p.telefon,
+          nacitajVypnute: async () => (await v.db.citaj(['miestne'], (t) => t.daj('miestne', TELEFON_VYPNUTY))) === true,
+          ulozVypnute: (vypnute) => v.db.zapis(['miestne'], (t) => t.uloz('miestne', vypnute, TELEFON_VYPNUTY)),
+        },
+      }),
+    })
     this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena, jeAutor })
   }
 
@@ -206,7 +255,7 @@ export class JadroImpl implements Jadro {
 
   async #nacitaj(): Promise<void> {
     await this.spravca.nacitajRiadky()
-    for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.#komu.set(r.dok, komuPatri(r))
+    for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.#novePridelenia.zaciatok(r)
     await this.prilohy.nacitaj()
     const miestne = await this.#db.citaj(['miestne'], async (t) => ({
       zname: await t.daj('miestne', 'zname-zariadenia'),
@@ -281,8 +330,10 @@ export class JadroImpl implements Jadro {
   async #opravProjekcie(): Promise<void> {
     for (const m of this.spravca.riadky.values()) {
       for (const r of [...m.values()]) {
-        if (r.zmazaneTrvalo || r.druh === '' || r.verziaProjekcie === VERZIA_PROJEKCIE || this.#zatvorene) continue
+        if (r.zmazaneTrvalo || r.druh === '' || (r.verziaProjekcie === VERZIA_PROJEKCIE && !chybaVytah(r)) || this.#zatvorene) continue
         await this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, async (d) => {
+          // Z chýbajúceho obsahu by vyšiel prázdny výťah a poznámka by prišla aj o názov v zozname.
+          if (d.neuplny) return
           this.spravca.prepocitaj(d, false)
           await this.#db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', r))
         })
@@ -328,6 +379,14 @@ export class JadroImpl implements Jadro {
         if (z === undefined) throw new Chyba('nenajdene')
         z.sync.hned(await z.prijimac.vratZMiestnehoKosa(dok))
       },
+      stratenyDoKosa: async (dok) => {
+        const z = this.#zlozky.get(id)
+        const r = this.spravca.riadok(id, dok)
+        if (z === undefined || r === undefined || !z.sync.precitaneZnova(r.okruh)) return false
+        const v = await z.prijimac.stratenyDoKosa(dok)
+        if (v) this.#prepocitajStav()
+        return v
+      },
       iny: (p) => this.#najdiPriestor(p),
     }
   }
@@ -357,7 +416,7 @@ export class JadroImpl implements Jadro {
       presunPrilohy: (dok, novy) => kontext.presunPrilohy(dok, id, novy),
       moznaEpocha: (okruh) => stav?.moznaEpocha(okruh) ?? 0,
       zachranKopiu: async (r) => {
-        const zoznam = r.druh === 'poznamka' ? priestor.poznamky : r.druh === 'zoznam' ? priestor.zoznamy.hlavicky : undefined
+        const zoznam = r.druh === 'poznamka' ? priestor.poznamky : r.druh === 'zoznam' ? priestor.zoznamy.hlavicky : r.druh === 'recept' ? priestor.recepty.dokumenty : undefined
         return zoznam?.kopiruj(r.dok, kontext, r.okruh, true)
       },
       poZachrane: (novaKopia) => this.#udalost({ druh: 'obnovene_po_zmazani', novaKopia }),
@@ -397,9 +456,12 @@ export class JadroImpl implements Jadro {
           this.#prepocitajStav()
           // Až po dočítaní: inak by zariadenie so starým kódom vrátilo zálohu, ktorú iné práve zrušilo.
           if (stav === undefined && sync.stav === 'synchronizovane') void this.#overZalohu().catch(() => {})
+          for (const [x, z] of this.#zlozky) if (z.sync.cerstvost.aktualne) void this.prilohy.zosulad(x).catch(() => {})
         },
         podozrenie: (dovod) => this.#udalost({ druh: 'podozrivy_server', dovod }),
         neulozenych: (okruh) => this.spravca.neulozenych(id, okruh),
+        budikyMam: (m) => this.upozornenia.server.budikyMam(m),
+        chybaBudikov: (kod, skusPo) => this.upozornenia.server.chyba(kod, skusPo),
         predzvesti: (p) => predzvesti.prijmi(p),
         ulozKluce: (r) => this.#ulozKluce(r),
         zmenaClenstva: (r, nove) => this.#zmenaClenstva(r, nove),
@@ -434,12 +496,7 @@ export class JadroImpl implements Jadro {
     this.#zlozky.get(r.priestor)?.priestor.zmenaRiadku(r)
     this.prilohy.zmenaRiadku(r)
     this.hladanie.zmena(r.priestor, r.dok)
-    const komu = komuPatri(r)
-    if (komu !== this.#komu.get(r.dok)) {
-      this.#komu.set(r.dok, komu)
-      const pridelil = String(objekt(r.hlavicka)['pridelil'] ?? '')
-      if (komu === this.#z.ucet.idClena && pridelil !== '' && pridelil !== komu) this.#udalost({ druh: 'pridelene_mne', co: 'zoznam', id: r.dok, pridelil })
-    }
+    this.#novePridelenia.zmena(r)
   }
 
   readonly #planovane = new Set<string>()
@@ -465,6 +522,7 @@ export class JadroImpl implements Jadro {
   }
 
   #prepocitajZariadenia(): void {
+    this.upozornenia.server.prehodnot()
     this.#zariadenia.nastav(
       this.#udaje.zariadenia().map((z): Zariadenie => {
         const s = this.#zServera.get(z.id)
@@ -775,6 +833,7 @@ export class JadroImpl implements Jadro {
     const riadky = [...(this.spravca.riadky.get(id)?.values() ?? [])]
     for (const r of riadky) this.spravca.zabudni(id, r.dok)
     this.spravca.riadky.delete(id)
+    this.prilohy.zabudniPriestor(id)
     await this.#db.zapis(['dokumenty', 'snimky', 'zmeny', 'odlozene', 'prilohy', 'priestory', 'clenstvo', 'miestne'], async (t) => {
       for (const r of riadky) {
         await t.zmazObsah(id, r.dok)
@@ -957,6 +1016,7 @@ export class JadroImpl implements Jadro {
 
   async #zmazVsetko(u: UdalostJadra | undefined): Promise<void> {
     this.odkazy.vypni()
+    await this.upozornenia.odhlas()
     for (const x of this.#zlozky.values()) await x.sync.vypni()
     await this.spravca.vyprazdni().catch(() => {})
     for (const m of this.spravca.riadky.values()) for (const r of m.values()) this.spravca.zabudni(r.priestor, r.dok)
@@ -991,6 +1051,7 @@ export class JadroImpl implements Jadro {
         this.#navraty++
         for (const x of this.#zlozky.values()) x.sync.teraz()
         this.odkazy.teraz()
+        this.upozornenia.server.over()
       },
       odosli: () => {
         for (const x of this.#zlozky.values()) x.sync.hned()
@@ -1031,7 +1092,7 @@ export class JadroImpl implements Jadro {
           x.sync.hned()
           return x.sync.pokoj()
         })
-        await Promise.race([Promise.all(vsetky), new Promise((s) => setTimeout(s, 3000))])
+        await Promise.race([Promise.all([...vsetky, this.upozornenia.predPozadim()]), new Promise((s) => setTimeout(s, 3000))])
         // Človek sa mohol vrátiť, kým sa odosielalo; vtedy sa už nezaspáva. Neskorší návrat uspatie zruší.
         if (navraty === this.#navraty) {
           clearTimeout(this.#uspatie)
@@ -1059,9 +1120,13 @@ export class JadroImpl implements Jadro {
     const niktoNeposiela = this.#sukromny?.sync.ukoncena === true || (vsetky.length > 0 && zlozky.length === 0)
     const stavy = new Set(zlozky.map((x) => x.sync.stav))
     const poradie = ['chyba', 'stara_verzia', 'pozastavene', 'offline', 'synchronizuje'] as const
-    let caka = 0
+    let [caka, fotkyBezMiesta] = [0, 0]
     for (const x of zlozky) {
-      for (const r of this.spravca.riadky.get(x.priestor.kontext.id)?.values() ?? []) if (r.spinavy || r.overNahrobok || r.hned_caka) caka++
+      for (const r of this.spravca.riadky.get(x.priestor.kontext.id)?.values() ?? []) {
+        if (!(r.spinavy || r.overNahrobok || r.hned_caka)) continue
+        if (x.sync.bezMiesta(r.dok)) fotkyBezMiesta++
+        else caka++
+      }
     }
     const naposledy = zlozky.map((x) => x.sync.naposledy).filter((x) => x !== undefined)
     const plne = zlozky.some((x) => x.sync.plne)
@@ -1089,6 +1154,7 @@ export class JadroImpl implements Jadro {
       ...(naposledy.length === zlozky.length && naposledy.length > 0 ? { naposledy: Math.min(...naposledy) } : {}),
       nezobrazitelneZmeny: zlozky.some((x) => x.prijimac.odlozenych('verzia') > 0),
       plne,
+      fotkyBezMiesta,
       prilohyNaServeri: false,
       cakaNaKluc,
     }
@@ -1121,9 +1187,18 @@ export class JadroImpl implements Jadro {
         z.predzvesti.prepocitaj()
       }
       this.#prepocitajPredzvesti()
+      this.#ohlasSpojenieDorucovaniu()
       const novy = this.#vypocitajStav()
-      if (JSON.stringify(novy) !== JSON.stringify(this.#stavSync.nahliadni())) this.#stavSync.nastav(novy)
+      const stary = this.#stavSync.nahliadni()
+      if (JSON.stringify(novy) !== JSON.stringify(stary)) this.#stavSync.nastav(novy)
+      if (novy.fotkyBezMiesta !== stary.fotkyBezMiesta) this.prilohy.obnovVsetky()
     })
+  }
+
+  #ohlasSpojenieDorucovaniu(): void {
+    const s = this.#sukromny?.sync
+    const zive = [...this.#zlozky.values()].filter((x) => !x.sync.ukoncena)
+    this.upozornenia.server.spojenie({ pripojene: s?.pripojena === true, sukromny: s?.cerstvost.aktualne === true, vsetky: zive.every((x) => x.sync.cerstvost.aktualne) })
   }
 
   /** Strop nových spojení jedného zariadenia s jedným priestorom (0002 §9). */
@@ -1175,6 +1250,7 @@ export class JadroImpl implements Jadro {
     if (this.#zatvorene) return
     if (typeof window !== 'undefined') window.removeEventListener('online', this.#online)
     this.odkazy.vypni()
+    this.upozornenia.zatvor()
     clearTimeout(this.#uloz)
     try {
       await this.#v.parovanie.zrusVsetko()
@@ -1219,6 +1295,7 @@ export class JadroImpl implements Jadro {
 
   /** Po pripojení k inému účtu: toto jadro končí, obal otvorí nové. */
   async ukonciPoZmeneUctu(): Promise<void> {
+    await this.upozornenia.odhlas()
     await this.zatvor()
     this.#udalost({ druh: 'ucet_zmeneny' })
   }
@@ -1232,11 +1309,6 @@ export class JadroImpl implements Jadro {
   }
 }
 
-const komuPatri = (r: RiadokDokumentu): string | undefined => {
-  const k = objekt(r.hlavicka)['komu']
-  return typeof k === 'string' ? k : undefined
-}
-
 /**
  * Skopíruje obsah jedného okruhu do iného priestoru: dokumenty s náhodným Id ako nové, záznamy
  * dokumentov s odvodeným Id do dokumentov rovnakého druhu v cieli (0001 §3 zásada 5, P6).
@@ -1245,16 +1317,34 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   await zdroj.poznamky.zosity.kopirujDo(ciel.poznamky.zosity)
   await zdroj.poznamky.stitky.kopirujDo(ciel.poznamky.stitky)
   await zdroj.zoznamy.kopirujNakupDo(ciel.zoznamy)
+  await zdroj.pripomienky.kopirujDo(ciel.pripomienky)
+  await zdroj.terminy.kopirujDo(ciel.terminy)
+  if (ciel.mojiLudia !== undefined) await zdroj.mojiLudia?.kopirujDo(ciel.mojiLudia)
+  // Rozpočet dospelých sa z rodiny neodnáša, ako ani ich poznámky.
+  const rozpocet = zdroj.rozpocty.rozpocet
+  if (rozpocet?.okruh === okruh && ciel.rozpocty.rozpocet !== undefined) await rozpocet.kopirujDo(ciel.rozpocty.rozpocet)
   const { spravca, id } = zdroj.kontext
   const nove: Id[] = []
+  const [recepty, poznamky] = [new Map<Id, Id>(), new Map<Id, Id>()]
   const predvoleny = zdroj.zoznamy.hlavicky.predvolenyKam.dok
   const cielovyPredvoleny = ciel.zoznamy.hlavicky.predvolenyKam.dok
   for (const r of [...(spravca.riadky.get(id)?.values() ?? [])]) {
     if (r.okruh !== okruh || r.zmazaneTrvalo || r.hlavicka === undefined || objekt(r.hlavicka)['zmazane'] !== undefined) continue
     if (r.dok === predvoleny) await zdroj.zoznamy.hlavicky.vlozPolozkyDo(predvoleny, ciel.zoznamy.hlavicky, cielovyPredvoleny)
-    else if (r.druh === 'poznamka') nove.push(await zdroj.poznamky.kopiruj(r.dok, ciel.kontext, 0))
+    else if (r.druh === 'poznamka') poznamky.set(r.dok, await zdroj.poznamky.kopiruj(r.dok, ciel.kontext, 0))
     else if (r.druh === 'zoznam') nove.push(await zdroj.zoznamy.hlavicky.kopiruj(r.dok, ciel.kontext, 0))
+    else if (r.druh === 'recept') recepty.set(r.dok, await zdroj.recepty.dokumenty.kopiruj(r.dok, ciel.kontext, 0))
   }
+  // Skopírovaný recept má nové Id a jedálniček sa naň odvoláva.
+  await zdroj.recepty.kopirujJedalnicekDo(ciel.recepty, recepty)
+  // Aj poznámka, ktorá vznikla z nápadu.
+  const napady = zdroj.mojeNapady
+  if (napady !== undefined && ciel.mojeNapady !== undefined && spravca.riadok(id, napady.kam.dok) !== undefined)
+    await napady.kopirujDo(ciel.mojeNapady, undefined, (m) => {
+      const nova = poznamky.get(String(m.get('poznamka_id')))
+      if (nova !== undefined) m.set('poznamka_id', nova)
+    })
+  nove.push(...poznamky.values(), ...recepty.values())
   return nove
 }
 

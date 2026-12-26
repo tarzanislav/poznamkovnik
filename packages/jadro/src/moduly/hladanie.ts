@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Hľadanie v poznámkach, zoznamoch a položkách. Index je len v pamäti: text dokumentu sa načíta
+// Hľadanie v poznámkach, zoznamoch, položkách, pripomienkach a termínoch. Index je len v pamäti: text dokumentu sa načíta
 // pri prvom hľadaní (alebo vopred, keď zariadenie nič nerobí) a po zmene dokumentu sa zahodí. Texty
 // dokumentov, ktoré sa od minula nezmenili, sú uložené (ulozene-texty.ts). Nič z neho neopúšťa zariadenie.
 
 import type { IdHex } from '@poznamkovnik/protokol'
+import type { LoroDoc } from 'loro-crdt'
 import { Chyba } from '../chyby'
 import { objekt, text, zoznamTextov } from '../dokumenty/polia'
+import { jeDokumentUloh } from '../dokumenty/projekcie'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
 import type { Verzia } from '../dokumenty/verzie'
-import { holyText, koren, type Miesto, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from '../hladany-text'
+import { holyText, type Miesto, podobnost, presnaZhoda, slovaTextu, uryvokOkolo, zhodaKorena } from '../hladany-text'
 import type { DruhVysledku, FilterHladania, Hladanie, Id, Poznamka, PriebehHladania, VysledokHladania } from '../rozhranie'
 import { blokyTela, textBlokov } from '../telo'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
 import { type HolyObsah, UlozeneTexty } from './ulozene-texty'
+import { textyUloh } from './ulohy'
 import { polozkyDokumentu } from './zoznamy'
 
 /** Text a jeho holý tvar; holý sa počíta raz, pri prvom použití. */
@@ -26,13 +29,13 @@ class HladanyText {
 }
 interface ObsahDokumentu {
   readonly telo: HladanyText
-  readonly polozky: readonly { readonly id: Id; readonly nazov: string; readonly obsah: HladanyText }[]
+  readonly polozky: readonly { readonly id: Id; readonly nazov: string; readonly upravene?: number | undefined; readonly obsah: HladanyText }[]
 }
 const doHladania = (o: HolyObsah): ObsahDokumentu => ({
   telo: new HladanyText(o.text),
-  polozky: o.polozky.map((p) => ({ id: p.id, nazov: p.nazov, obsah: new HladanyText(p.text) })),
+  polozky: o.polozky.map(({ text, ...p }) => ({ ...p, obsah: new HladanyText(text) })),
 })
-const naUlozenie = (o: ObsahDokumentu) => (): HolyObsah => ({ text: o.telo.text, polozky: o.polozky.map((p) => ({ id: p.id, nazov: p.nazov, text: p.obsah.text })) })
+const naUlozenie = (o: ObsahDokumentu) => (): HolyObsah => ({ text: o.telo.text, polozky: o.polozky.map(({ obsah, ...p }) => ({ ...p, text: obsah.text })) })
 interface Zaznam {
   readonly nacitanie: Promise<ObsahDokumentu>
   obsah?: ObsahDokumentu
@@ -56,6 +59,14 @@ const UKAZ_PO = 250
 
 const hladany = (t: string): HladanyText => new HladanyText(t)
 const PRAZDNY = hladany('')
+
+function textDokumentu(druh: string, doc: LoroDoc): HolyObsah {
+  if (druh === 'poznamka') return { text: textBlokov(blokyTela(doc)), polozky: [] }
+  if (jeDokumentUloh(druh)) return { text: '', polozky: textyUloh(druh, doc) }
+  return { text: '', polozky: polozkyDokumentu(doc).map((p) => ({ id: p.id, nazov: p.nazov, text: p.poznamka === undefined ? p.nazov : `${p.nazov}\n${p.poznamka}` })) }
+}
+
+const druhUlohy = (druh: string): DruhVysledku => (druh === 'terminy' ? 'termin' : 'pripomienka')
 
 function najdi(zaklad: Zaklad, slova: readonly string[], nazov: HladanyText, obsah: HladanyText): Najdene | undefined {
   // Medzi názvom a textom je v spojenom texte jeden znak navyše (nový riadok).
@@ -119,12 +130,8 @@ export class HladanieJadra implements Hladanie {
     if (uz !== undefined) return uz.nacitanie
     const z: Zaznam = {
       nacitanie: this.spravca.pouzi({ priestor: r.priestor, dok: r.dok, okruh: r.okruh, druh: r.druh }, (d) => {
-        const o: HolyObsah =
-          r.druh === 'poznamka'
-            ? { text: textBlokov(blokyTela(d.doc)), polozky: [] }
-            : { text: '', polozky: polozkyDokumentu(d.doc).map((p) => ({ id: p.id, nazov: p.nazov, text: p.poznamka === undefined ? p.nazov : `${p.nazov}\n${p.poznamka}` })) }
         z.neulozene = d.verzia()
-        z.obsah = doHladania(o)
+        z.obsah = doHladania(textDokumentu(r.druh, d.doc))
         this.#skusUlozit(r, z)
         return z.obsah
       }),
@@ -153,7 +160,8 @@ export class HladanieJadra implements Hladanie {
       if (priestor !== undefined && p !== priestor) continue
       for (const r of m.values()) {
         const h = objekt(r.hlavicka)
-        if ((r.druh === 'poznamka' || r.druh === 'zoznam') && r.hlavicka !== undefined && !r.zmazaneTrvalo && h['zmazane'] === undefined && this.vidim(r)) yield { r, h }
+        if (r.zmazaneTrvalo || !this.vidim(r)) continue
+        if (jeDokumentUloh(r.druh) || ((r.druh === 'poznamka' || r.druh === 'zoznam') && r.hlavicka !== undefined && h['zmazane'] === undefined)) yield { r, h }
       }
     }
   }
@@ -176,10 +184,14 @@ export class HladanieJadra implements Hladanie {
       const v =
         r.druh === 'poznamka'
           ? [najdi({ ...dokument, druh: 'poznamka' }, slova, hlava.nazov, obsah?.telo ?? hlava.uryvok)]
-          : [
-              chcem('zoznam') ? najdi({ ...dokument, druh: 'zoznam' }, slova, hlava.nazov, PRAZDNY) : undefined,
-              ...(chcem('polozka') ? (obsah?.polozky ?? []) : []).map((p) => najdi({ ...zaklad, druh: 'polozka', id: p.id, rodic: r.dok, nazov: p.nazov.split('\n')[0]! }, slova, p.obsah, PRAZDNY)),
-            ]
+          : jeDokumentUloh(r.druh)
+            ? (obsah?.polozky ?? [])
+                .filter((p) => filter.od === undefined || p.upravene! >= filter.od)
+                .map((p) => najdi({ priestor: r.priestor, upravene: p.upravene!, druh: druhUlohy(r.druh), id: p.id, nazov: p.nazov }, slova, p.obsah, PRAZDNY))
+            : [
+                chcem('zoznam') ? najdi({ ...dokument, druh: 'zoznam' }, slova, hlava.nazov, PRAZDNY) : undefined,
+                ...(chcem('polozka') ? (obsah?.polozky ?? []) : []).map((p) => najdi({ ...zaklad, druh: 'polozka', id: p.id, rodic: r.dok, nazov: p.nazov.split('\n')[0]! }, slova, p.obsah, PRAZDNY)),
+              ]
       const zhodne = v.filter((x) => x !== undefined)
       if (zhodne.length > 0) najdene.set(r, zhodne)
       else najdene.delete(r)
@@ -195,17 +207,18 @@ export class HladanieJadra implements Hladanie {
     let chybaju: { readonly r: RiadokDokumentu; readonly h: Record<string, unknown> }[] = []
     let spolu = 0
     for (const { r, h } of this.#zive(filter.priestor)) {
-      if (filter.od !== undefined && Number(h['upravene'] ?? 0) < filter.od) continue
+      const ulohy = jeDokumentUloh(r.druh)
+      if (!ulohy && filter.od !== undefined && Number(h['upravene'] ?? 0) < filter.od) continue
       if (r.druh === 'poznamka') {
         if (!chcem('poznamka')) continue
         if (filter.zosit !== undefined && h['zosit'] !== filter.zosit) continue
         if (filter.stitok !== undefined && !zoznamTextov(h['stitky']).includes(filter.stitok)) continue
         if (filter.maPrilohu === true && zoznamTextov(h['prilohy']).length === 0) continue
-      } else if (filter.zosit !== undefined || filter.stitok !== undefined || filter.maPrilohu === true || !(chcem('zoznam') || chcem('polozka'))) continue
+      } else if (filter.zosit !== undefined || filter.stitok !== undefined || filter.maPrilohu === true || !(ulohy ? chcem(druhUlohy(r.druh)) : chcem('zoznam') || chcem('polozka'))) continue
       spolu++
       const obsah = this.#hotovy(r)
       posud(r, h, obsah)
-      if (obsah === undefined && (r.druh === 'poznamka' || chcem('polozka'))) chybaju.push({ r, h })
+      if (obsah === undefined && (r.druh === 'poznamka' || ulohy || chcem('polozka'))) chybaju.push({ r, h })
     }
     if (chybaju.length > 0) {
       const ukaz = (): void => priebeh.priebezne?.({ vysledky: vysledky(), hotove: spolu - ostava, spolu })
@@ -264,15 +277,13 @@ export class HladanieJadra implements Hladanie {
   }
 
   async podobnePoznamky(vzor: string, najviac: number): Promise<readonly Poznamka[]> {
-    const chcem = new Set(slovaTextu(vzor).filter((s) => s.length > 2).map(koren))
+    const podobne = podobnost(vzor, 3)
     const skore: { readonly p: Poznamka; readonly s: number }[] = []
     for (const { r, h } of [...this.#zive()]) {
       if (r.druh !== 'poznamka') continue
-      const ma = new Set(slovaTextu(`${text(h['nazov'])} ${(await this.#daj(r)).telo.text}`).map(koren))
-      let s = 0
-      for (const k of chcem) if (ma.has(k)) s++
+      const s = podobne(`${text(h['nazov'])} ${(await this.#daj(r)).telo.text}`)
       const p = s === 0 ? undefined : this.poznamka(r.priestor, r.dok)
-      if (p !== undefined) skore.push({ p, s: s / Math.sqrt(ma.size) })
+      if (p !== undefined) skore.push({ p, s })
     }
     return skore.sort((a, b) => b.s - a.s).slice(0, najviac).map((x) => x.p)
   }

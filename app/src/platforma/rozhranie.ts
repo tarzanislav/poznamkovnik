@@ -2,9 +2,9 @@
 //
 // Rozhranie platformy: všetko, čo sa v prehliadači, na Androide a vo Windows robí inak.
 // Obrazovky nikdy nevolajú prehliadač ani Tauri priamo, vždy len toto rozhranie.
-// Implementácie: web.ts (prehliadač a iPhone), neskôr tauri.ts (Android, Windows). Výber: index.ts.
+// Implementácie: web.ts (prehliadač a iPhone), android.ts, windows.ts. Výber: index.ts.
 
-import type { Platforma, Uschova } from '@poznamkovnik/jadro'
+import type { BudikyTelefonu, Platforma, PushPrehliadaca, TextUpozornenia, UkazaneUpozornenie, Uschova } from '@poznamkovnik/jadro'
 
 export type VysledokUkonu = 'hotovo' | 'zrusene' | 'nejde'
 /** `treba_tuknut`: systém okno otvorí, len ak oň človek požiada novým ťuknutím. */
@@ -31,9 +31,74 @@ export interface NovaVerzia {
 
 /** Odpoveď na „Skontrolovať novú verziu“. */
 export interface VysledokKontroly {
-  readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene'
+  /** `rucne`: aplikácia to zistiť nevie, človek sa pozrie na stránku (Windows). */
+  readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene' | 'rucne'
   /** Pri „pripravena“: koľko bajtov sa ešte musí stiahnuť. */
   readonly stiahnut?: number
+}
+
+/** Upozornenia, ktoré prehliadač ukáže, aj keď je aplikácia zavretá (docs/rozhodnutia/0009 B1). */
+export interface WebPush {
+  readonly push: PushPrehliadaca & { readonly povod: string }
+  /**
+   * `ukazane` sa zavolá, keď prehliadač nejaké ukázal; `otvor` dostane adresu za mriežkou z upozornenia, na ktoré
+   * človek ťukol. Vracia zrušenie.
+   */
+  pocuvaj(volaj: { ukazane(): void; otvor(kam: string): void }): () => void
+  /** Slová, ktorými pomocný skript vyzve na otvorenie aplikácie, keď prehliadač odber zruší. */
+  ulozVyzvu(text: TextUpozornenia): Promise<void>
+}
+
+/** Budíky pripomienok v telefóne s Androidom (docs/rozhodnutia/0009 B3) a vo Windows (0015). */
+export interface Telefon {
+  /** Pre jadro; čo zaznelo bez aplikácie, si pýta samo. */
+  readonly budiky: BudikyTelefonu
+  /**
+   * `ukazane` sa zavolá, keď sa treba spýtať, čo zaznelo; `otvor` dostane Id veci z upozornenia, na ktoré človek ťukol,
+   * prázdne je zoznam. Ťuknutie, ktorým sa aplikácia otvorila, počká na prvé počúvanie. Vracia zrušenie.
+   */
+  pocuvaj(volaj: { ukazane(): void; otvor(zaznam: string): void }): () => void
+  jeSamsung(): Promise<boolean>
+  /** Otvorí v nastaveniach telefónu upozornenia Poznámkovníka alebo celú jeho stránku, kde je aj batéria. */
+  nastavenia(co: 'upozornenia' | 'aplikacia'): Promise<VysledokUkonu>
+}
+
+/** Skratka, ktorá platí v celom systéme; `kod` je číslo klávesu vo Windows (`KeyboardEvent.keyCode`). */
+export interface Skratka {
+  readonly ctrl: boolean
+  readonly alt: boolean
+  readonly shift: boolean
+  readonly kod: number
+}
+
+/** Čo má navyše aplikácia vo Windows (docs/rozhodnutia/0015). Beží pri hodinách aj so zavretým oknom, kým ju človek neukončí. */
+export interface PocitacWindows {
+  /**
+   * Volaj, kým je otvorený účet; dovtedy zavretie okna aplikáciu ukončí. `slova` má ponuka pri hodinách. Po `koniec` sa
+   * aplikácia ukončí. Opakované volanie len zmení slová a prijímateľov.
+   */
+  pripoj(slova: { readonly otvorit: string; readonly zapisat: string; readonly ukoncit: string }, volaj: { zapis(): void; zavrete(): void; koniec(): Promise<unknown> }): void
+  odpoj(): void
+  /** Ukáže jednu vetu ako oznámenie systému. */
+  povedz(nadpis: string, text: string): Promise<VysledokUkonu>
+  /** Spúšťa sa s Windows? S hodnotou to najprv nastaví. */
+  spustanie(zapnut?: boolean): Promise<boolean>
+  /** Bez skratky ju vypne. Pri „obsadena“ ostala tá doterajšia. */
+  skratka(skratka: Skratka | null): Promise<'hotovo' | 'obsadena' | 'nejde'>
+}
+
+/** Čítanie nahlas. Text pritom neodíde na internet, preto číta len hlas, ktorý beží v zariadení (docs/rozhodnutia/0012). */
+export interface HlasZariadenia {
+  /**
+   * Prečíta text a nahradí, čo sa číta teraz. `koniec` sa zavolá, keď dočíta sám, nie po `zastav`. Vráti `false`, keď
+   * zariadenie pre tento jazyk hlas bez internetu nemá.
+   */
+  citaj(text: string, jazyk: string, koniec: () => void): Promise<boolean>
+  zastav(): void
+  /** Pripraví zoznam hlasov, aby sa prvé čítanie začalo hneď. Kde netreba, chýba. */
+  priprav?(): void
+  /** Otvorí v zariadení nastavenia hlasu. Prehliadač to nevie, tam chýba. */
+  nastavenia?(): Promise<VysledokUkonu>
 }
 
 export interface ObalPlatformy {
@@ -63,6 +128,9 @@ export interface ObalPlatformy {
 
   /** Nechá obrazovku svietiť (režim v obchode). Vrátená funkcia to zruší. */
   nechajSvietit(): Promise<() => void>
+
+  /** Chýba, keď zariadenie čítať nahlas nevie vôbec. */
+  readonly hlas?: HlasZariadenia
 
   /** Prechod do pozadia a späť. Vracia zrušenie. */
   priPozadi(volaj: (vPozadi: boolean) => void): () => void
@@ -94,6 +162,14 @@ export interface ObalPlatformy {
    */
   prejdiNaNovuVerziu(): Promise<{ readonly vysledok: Promise<void> } | void>
 
-  /** Text, ktorý človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
-  priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string }) => void): () => void
+  /** Chýba tam, kde upozornenia nejdú cez prehliadač. */
+  readonly webPush?: WebPush
+  /** Android a Windows. */
+  readonly telefon?: Telefon
+  readonly windows?: PocitacWindows
+  /** Ktoré upozornenia ukázal systém sám, bez otvorenej aplikácie; každé vráti raz. Chýba, kde to nevie. */
+  ukazane?(): Promise<readonly UkazaneUpozornenie[]>
+
+  /** Text alebo fotky, ktoré človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
+  priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string; readonly fotky?: Promise<readonly File[]> }) => void): () => void
 }

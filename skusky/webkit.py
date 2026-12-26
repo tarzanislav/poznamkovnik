@@ -28,6 +28,8 @@ import zipfile
 from pathlib import Path
 
 PORT = int(os.environ.get("SKUSKY_PORT", 4883))
+# V rýchlom zápise ťukne na Poznámka (kým sa ciele nenačítali, netreba) a uloží.
+ULOZ_POZNAMKU = "document.querySelector('dialog input[value=poznamka]')?.click(); document.querySelector('dialog .hlavne').click()"
 WEB, SYNC, OVLADANIE = (f"http://localhost:{PORT + i}" for i in range(3))
 KOREN = Path(__file__).resolve().parent.parent
 AGENT = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1 zariadenie/"
@@ -150,13 +152,23 @@ class Telefon:
         kam.write_bytes(base64.b64decode(self.v("GET", "/screenshot")))
 
     def otvor(self) -> None:
-        self.v("POST", "/url", {"url": WEB + "/"})
+        self.v("POST", "/url", {"url": WEB + "/#/poznamky"})
 
     def obnov(self) -> None:
         self.v("POST", "/refresh")
 
     def chod(self, modul: str) -> None:
-        self.klik(self.prvok(f"nav a[href='#/{modul}']"))
+        odkaz = f"a[href='#/{modul}']"
+        # Po obnovení stránky lišta chvíľu nie je. Čo sa na ňu nezmestí, je pod „Viac“.
+        self.prvok("nav .polozka")
+        if not self.js(f"return document.querySelector(\"nav {odkaz}\")?.checkVisibility() ?? false"):
+            self.klik(self.prvok("nav .len-uzke button"))
+            # Okno sa štvrť sekundy vysúva a oznam v ňom letí s ním; človek ťukne až potom.
+            time.sleep(0.5)
+            odkaz = f"dialog {odkaz}"
+        else:
+            odkaz = f"nav {odkaz}"
+        self.klik(self.prvok(odkaz))
         time.sleep(0.6)
 
     def nazvy(self) -> list[str]:
@@ -165,8 +177,10 @@ class Telefon:
     def zapis(self, text: str) -> None:
         self.tl("Zapísať")
         self.pis(self.prvok("dialog textarea"), text)
-        self.tl("Uložiť ako poznámku")
+        self.js(ULOZ_POZNAMKU)
         cakaj(lambda: text in self.nazvy() and not self.js("return !!document.querySelector('dialog')"), f"poznámka „{text}“")
+        # Oznam s Vrátiť a Otvoriť svieti 9 s a na ďalšej obrazovke leží nad jej koncom; tu ho človek zavrie.
+        self.js("document.querySelectorAll('.toast .zavri').forEach((x) => x.click())")
 
 
 def ok(plati, co: str) -> None:
@@ -206,8 +220,12 @@ def zapis(priecinok: Path) -> None:
         exif[0x0112] = 6
         Image.new("RGB", (1200, 800), "#3a7").save(fotka, exif=exif)
         a.pis(a.js("return document.querySelector('input[accept=\"image/*\"]')"), str(fotka))
-        rozmer = cakaj(lambda: a.js("const i = document.querySelector('.fotka img'); return i?.naturalWidth ? [i.naturalWidth, i.naturalHeight] : null"), "fotka")
-        ok(rozmer[1] > rozmer[0], "fotka je otočená správne")
+        cakaj(lambda: a.js("return document.querySelector('.detail .fotky li img')?.naturalWidth > 0"), "malá fotka v poznámke")
+        a.klik(a.prvok(".detail .fotky li button"))
+        rozmer = cakaj(lambda: a.js("const i = document.querySelector('.plocha img'); return i?.naturalWidth ? [i.naturalWidth, i.naturalHeight] : null"), "fotka")
+        ok(rozmer[1] > rozmer[0], "fotka je na celej obrazovke otočená správne")
+        a.tl("Zavrieť")
+        cakaj(lambda: a.js("return document.querySelector('.plocha') === null"), "zavretá fotka")
         a.tl("Späť")
 
         a.zapis("Do koša")
@@ -371,7 +389,7 @@ def strata(priecinok: Path) -> None:
         ok(js("return (await indexedDB.databases()).length") == 0, "databáza je odpojená")
 
     tl = lambda nazov: js(f"const x = [...document.querySelectorAll('button')].findLast((x) => x.checkVisibility() && x.innerText.trim() === {json.dumps(nazov)}); x?.click(); return !!x")  # noqa: E731
-    zapis_ = lambda text: (tl("Zapísať"), js(f"const t = document.querySelector('dialog textarea'); t.value = {json.dumps(text)}; t.dispatchEvent(new Event('input', {{ bubbles: true }}))"), tl("Uložiť ako poznámku"))  # noqa: E731
+    zapis_ = lambda text: (tl("Zapísať"), js(f"const t = document.querySelector('dialog textarea'); t.value = {json.dumps(text)}; t.dispatchEvent(new Event('input', {{ bubbles: true }}))"), js(ULOZ_POZNAMKU))  # noqa: E731
     nazvy = lambda: js("return [...document.querySelectorAll('.poznamky .harok li .nazov')].map((x) => x.innerText)")  # noqa: E731
     try:
         time.sleep(3)

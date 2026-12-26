@@ -7,3 +7,7 @@ Vektor `balik` bol 22. 12. 2026 raz obnovený, keď balík dostal pole `vznik`; 
 Časť `parovanie` pribudla 23. 12. 2026 spolu s čerstvými kľúčmi v prvých správach (0003 §5.2), tiež pred prvým nasadením.
 
 Odkedy ju niekto používa, súbor sa nemení. Ak ho nejaká zmena kódu zhodí, zmena rozbíja kľúče alebo dáta, ktoré ľudia už majú v zariadeniach. Nový formát dostane nový súbor (`-v2`) a kód musí čítať oba.
+
+`opakovanie.json` drží dátumy opakovania na tri roky a okamihy miestnych časov. Vypočítala ich 23. 12. 2026 iná knižnica (`python-dateutil` 2.9.0 a `zoneinfo`), nie kód jadra; pravidlá sú v súbore vypísané, takže sa dajú kedykoľvek prepočítať aj ručne.
+
+`sviatky.json` drží dni voľna na Slovensku, v Česku, Nemecku a Rakúsku pre roky 2026 až 2030. Sú z balíka `holidays` pre Python, nie z kódu jadra. Keď sa zmení zákon, prepočítajú sa a zmena sa zapíše do `docs/rozhodnutia/0010-prehlad.md`.

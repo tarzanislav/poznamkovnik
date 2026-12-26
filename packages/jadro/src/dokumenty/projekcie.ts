@@ -9,6 +9,9 @@ import { uryvokTela } from '../telo'
 /** Zvýš pri každej zmene tvaru; staré projekcie sa po štarte postavia znova (0001 §7 bod 7). */
 export const VERZIA_PROJEKCIE = 1
 
+/** Čitateľná fotka k poznámke (0017); obrázok je v koreňovej mape `obrazok`, na zoznamy ide len hlavička. */
+export const DOKUMENT_FOTKY = 'fotka'
+
 export type Polia = Readonly<Record<string, unknown>>
 
 const mapaPoli = (doc: LoroDoc, koren: string): Record<string, unknown> => doc.getMap(koren).toJSON() as Record<string, unknown>
@@ -34,13 +37,44 @@ export function projekcia(druh: string, doc: LoroDoc): Polia | undefined {
       for (let i = 0; i < polozky.length; i++) if ((polozky.get(i) as LoroMap).get('odskrtnute') === true) odskrtnute++
       return { ...mapaPoli(doc, 'hlavicka'), pocetPoloziek: polozky.length, pocetOdskrtnutych: odskrtnute, prilohy_info: mapaPoli(doc, 'prilohy_info') }
     }
+    // Recept je malý a zoznam receptov, hľadanie aj jedálniček ho potrebujú celý; otvárať kvôli tomu každý dokument by trvalo.
+    case 'recept': {
+      const h = mapaPoli(doc, 'hlavicka')
+      return { ...h, jedla_dna: mnozina(h['jedla_dna']), stitky: mnozina(h['stitky']), suroviny: doc.getMovableList('suroviny').toJSON(), kroky: doc.getMovableList('kroky').toJSON(), prilohy_info: mapaPoli(doc, 'prilohy_info') }
+    }
+    case DOKUMENT_FOTKY:
+      return mapaPoli(doc, 'hlavicka')
     default:
       return undefined
   }
 }
 
+/** Dokument, ktorý prišiel, kým v zariadení bola staršia verzia aplikácie; jeho druh nepoznala, a preto nemá výťah. */
+export const chybaVytah = (r: { readonly druh: string; readonly hlavicka?: unknown }): boolean => (r.druh === 'recept' || r.druh === DOKUMENT_FOTKY) && r.hlavicka === undefined
+
+export interface PridelenaUloha {
+  readonly komu: string
+  readonly pridelil: string
+  readonly kedy: number
+  readonly videne: boolean
+}
+
+/** Dokument, v ktorom sa záznamy prideľujú jednotlivo. */
+export const jeDokumentUloh = (druh: string): boolean => druh === 'pripomienky' || druh === 'terminy'
+
+/** Pridelené veci, ktoré nikto nezmazal. Aj vybavené: kto ju potom pridelí ďalšiemu, chce, aby sa o tom dozvedel. */
+export function prideleneHlavicky(zaznamy: Readonly<Record<string, unknown>>): Readonly<Record<string, PridelenaUloha>> {
+  const von: Record<string, PridelenaUloha> = {}
+  for (const [id, h] of Object.entries(zaznamy)) {
+    const { komu, pridelil, pridelene, videne, zmazane } = (h ?? {}) as Record<string, unknown>
+    if (typeof komu !== 'string' || zmazane !== undefined) continue
+    von[id] = { komu, pridelil: typeof pridelil === 'string' ? pridelil : '', kedy: typeof pridelene === 'number' ? pridelene : 0, videne: videne !== undefined }
+  }
+  return von
+}
+
 /** Dokument, ktorý sa maže celý, s košom a náhrobkom (0001 §8). */
-export const jeCelyDokument = (druh: string): boolean => druh === 'poznamka' || druh === 'zoznam' || druh === 'recept' || druh === 'rozpocet-zaklad'
+export const jeCelyDokument = (druh: string): boolean => druh === 'poznamka' || druh === 'zoznam' || druh === 'recept' || druh === 'rozpocet-zaklad' || druh === DOKUMENT_FOTKY
 
 /** Všetky časy, s ktorými bol dokument niekedy zmazaný, aj keď ho potom niekto obnovil. */
 export function casyZmazani(doc: LoroDoc): ReadonlySet<number> {

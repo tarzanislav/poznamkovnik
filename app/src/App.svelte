@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
   import type { Jadro, Rozbeh, StavZariadenia, UdalostJadra } from '@poznamkovnik/jadro'
-  import { flushSync, setContext, tick } from 'svelte'
+  import { type Component, flushSync, setContext, tick } from 'svelte'
   import { otvorJadro, UKAZKA, uvodnaObrazovka } from './jadro-zdroj'
   import Navigacia from './kostra/Navigacia.svelte'
   import OknoZapisu from './kostra/OknoZapisu.svelte'
   import { Aktualizacia } from './lib/aktualizacia'
   import { AKTUALIZUJ, type Aktualizovanie, jeSpolocne, kodChyby, nastavJadro, priChybeZapisu, skus } from './lib/app.svelte'
-  import { cesta, chod, nacitajStranku } from './lib/cesta.svelte'
+  import { cesta, chod, nacitajStranku, vymen } from './lib/cesta.svelte'
   import { zaznamenajChybu } from './lib/chyby'
   import { pripravujHladanie } from './lib/hladanie'
   import { pismenoSkratky } from './lib/klavesy'
@@ -16,6 +16,7 @@
   import { presunDoZapisu } from './lib/prvy-zapis'
   import { ulozRozpisane } from './lib/rozpisane'
   import { daSaVratit, nastavPodiel, oznam, vratPosledne, zavriToast } from './lib/toasty.svelte'
+  import { start } from './lib/start.svelte'
   import { nacitajVopred } from './lib/vopred'
   import { smieNacitatZnova, strazUloziska, type StrazUloziska } from './lib/ulozisko'
   import { pripojVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
@@ -31,6 +32,7 @@
   import Toasty from './prvky/Toasty.svelte'
   import PrveSpustenie from './start/PrveSpustenie.svelte'
   import PrvyZapis from './start/PrvyZapis.svelte'
+  import { cestaStranky } from './texty/jazyky'
 
   let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' | 'novsie_ulozisko' }>({ stav: 'otvara' })
   let zapis = $state(false)
@@ -80,10 +82,12 @@
 
   let zrusUdalosti: (() => void) | undefined
   let zrusPripravu: (() => void) | undefined
+  let zrusDorucovanie: (() => void) | undefined
 
   async function otvor() {
     zrusUdalosti?.()
     zrusPripravu?.()
+    zrusDorucovanie?.()
     straz?.zavri()
     straz = undefined
     nastavJadro(undefined)
@@ -96,6 +100,7 @@
         nazovZariadenia: await platforma.nazovZariadenia(),
         uschova: platforma.uschova,
         autor: __AUTOR__,
+        ...(platforma.telefon ? { telefon: platforma.telefon.budiky } : {}),
       }
       let novy = await otvorJadro(moznosti)
       // Po obnovení stránky alebo po zatvorení predošlého jadra drží prehliadač zámok ešte zlomok sekundy.
@@ -103,6 +108,11 @@
       for (let i = 0; i < 5 && novy.stav === 'uz_otvorene'; i++) {
         await new Promise((s) => setTimeout(s, 200))
         novy = await otvorJadro(moznosti)
+      }
+      if (novy.stav === 'prazdne') {
+        // Nové zariadenie: najprv sa píše, Prehľadom sa otvorí až nabudúce, keď má čo ukázať.
+        start.nastav(true)
+        if (['', 'prehlad'].includes(cesta.teraz.modul)) vymen('poznamky')
       }
       if (novy.stav === 'pripravene') await pripravene(novy.jadro)
       // Zvyčajne je zvyšok aplikácie v zariadení a trvá to chvíľku; pri nedokončenom prvom otvorení sa zatiaľ dá písať.
@@ -126,11 +136,26 @@
     stav = { stav: 'rozbehnute', rozbeh }
   }
 
+  /** Upozornenia na pripomienky; načítajú sa až po otvorení aplikácie, aby ju nezdržali. */
+  let Pruh = $state.raw<Component>()
+  const nacitajPruh = async () => (Pruh ??= await import('./moduly/pripomienky/nacitaj').then((m) => m.nacitajPruh()))
+
+  /**
+   * Upozornenia do zavretej aplikácie. Nečaká sa na pokoj ako pri iných častiach: kto zapíše pripomienku a hneď telefón
+   * zamkne, ten ich potrebuje najviac.
+   */
+  async function pripojDorucovanie(jadro: Jadro) {
+    await new Promise((s) => setTimeout(s, 500))
+    const pripoj = await import('./moduly/pripomienky/nacitaj').then((m) => m.nacitajDorucovanie())
+    if (stav.stav === 'pripravene' && stav.jadro === jadro) zrusDorucovanie = pripoj(jadro)
+  }
+
   /** Úložisko už videla novšia verzia; keď je na serveri, prejde sa na ňu hneď. */
   async function najdiNovsiu() {
     const t = txt().verzia
     const { stav: vysledok } = await platforma.skontrolujVerziu()
     if (vysledok === 'pripravena') return void aktualizuj()
+    if (vysledok === 'rucne') return void window.open(__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk))
     oznam(vysledok === 'bez_internetu' ? t.bezInternetu : vysledok === 'najnovsia' ? t.najnovsia : t.nezistene, { ms: 8000 })
   }
 
@@ -150,7 +175,9 @@
     stav = { stav: 'pripravene', jadro }
     zrusPripravu?.()
     zrusPripravu = pripravujHladanie(jadro)
-    void nacitajVopred([...MODULY.map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte')])
+    zrusDorucovanie?.()
+    void pripojDorucovanie(jadro).catch(() => {})
+    void nacitajVopred([nacitajPruh, ...MODULY.filter((m) => !m.predvoleneVypnuty).map((m) => async () => obrazovka(m)), () => import('./moduly/poznamky/editor/Editor.svelte'), () => import('./moduly/pripomienky/nacitaj').then((m) => m.pripravRozpoznanie()), () => import('./kostra/nacitaj').then((m) => m.nacitajCiele())])
     if (!UKAZKA && platforma.platforma === 'web') {
       const nova = await strazUloziska('poznamkovnik').catch(() => undefined)
       if (stav.stav === 'pripravene' && stav.jadro === jadro) {
@@ -395,16 +422,37 @@
     obnovPosuny()
   })
 
-  // Text poslaný z inej aplikácie sa otvorí v rýchlom zápise; kam patrí, povie človek.
+  // Text poslaný z inej aplikácie sa otvorí v rýchlom zápise; kam patrí, povie človek. Fotky majú vlastnú poznámku.
   $effect(() =>
-    platforma.priZdielanomTexte?.(({ nazov, text }) => {
-      zdielane = [nazov, text].filter(Boolean).join('\n')
+    platforma.priZdielanomTexte?.(({ nazov, text, fotky }) => {
+      const co = [nazov, text].filter(Boolean).join('\n')
+      if (fotky) return void (prijate = { text: co, fotky })
+      zdielane = co
       zapis = true
     }),
   )
+  let prijate = $state.raw<{ text: string; fotky: Promise<readonly File[]> }>()
+  $effect(() => {
+    if (stav.stav !== 'pripravene' || !prijate) return
+    const { text, fotky } = prijate
+    prijate = undefined
+    void skus(async () => (await import('./moduly/poznamky/fotky/prijate')).zalozPoznamku(text, fotky))
+  })
 
   // Klávesnica na telefóne vyskočí, len ak sa pole zaostrí priamo pri ťuknutí.
   const zapisat = () => flushSync(() => (zapis = true))
+
+  // Vo Windows aplikácia beží pri hodinách aj so zavretým oknom, kým je otvorený účet.
+  if (__WINDOWS__) {
+    $effect(() => {
+      if (stav.stav !== 'pripravene') return
+      const { jadro } = stav
+      let zrus: (() => void) | undefined
+      let koniec = false
+      void import('./moduly/windows/pripoj.svelte').then((m) => m.pripoj(jadro, zapisat)).then((z) => (koniec ? z() : (zrus = z)), () => {})
+      return () => ((koniec = true), zrus?.())
+    })
+  }
 
   function klaves(e: KeyboardEvent) {
     const ciel = e.target as HTMLElement
@@ -430,6 +478,7 @@
     <a class="preskoc" href="#obsah" onclick={(e) => (e.preventDefault(), document.querySelector<HTMLElement>('#obsah')?.focus())}>{txt().spolocne.preskocit}</a>
     <div class="appka" class:s-ukazkou={UKAZKA} class:cela>
       <main id="obsah" tabindex="-1">
+        <Pruh />
         {#key modul.id}
           <svelte:boundary onerror={(chyba) => (console.error(chyba), zaznamenajChybu(chyba))}>
             {#key pokus}
@@ -586,9 +635,6 @@
     /* Oznam nesmie zakryť návrhy nad poľom na pridávanie. */
     :global(:root:has(.uzke .navrhy)) {
       --nad-listou: 202px;
-    }
-    :global(:root[data-klavesnica]:has(.uzke .navrhy)) {
-      --nad-listou: 136px;
     }
     :global([data-klavesnica]) .zapisat {
       display: none;

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Jediná veta, ktorú telefón povie sám, keď plán upozornení nevie prečítať (0009 B3). Znenie stráži app/test/upozornenie.test.ts. -->
+    <string name="plan_necitatelny">Open Poznámkovník to keep your reminders coming.</string>
+</resources>

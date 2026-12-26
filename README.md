@@ -7,11 +7,13 @@ Bezplatná aplikácia na poznámky a nákupné zoznamy pre rodinu, bez reklám. 
 ## Čo vie
 
 - poznámky so zošitmi, štítkami, hľadaním a košom, nákupné zoznamy s režimom v obchode
+- Prehľad: čo je dnes dôležité, sviatky a meniny; na požiadanie počasie
 - rodina: spoločné zoznamy a poznámky, veci len pre dospelých, spoločné zariadenie (napríklad tablet v kuchyni)
+- pre učiteľov na požiadanie prázdniny a termíny školského roka, porady a odkazy (po slovensky a po česky)
 - bez e-mailu a hesla; ďalšie zariadenie sa pripojí QR kódom, stratené poznámky vráti záchranný kód
 - funguje bez internetu, v slovenčine, češtine, angličtine, nemčine a ruštine
 
-Beží v prehliadači, na iPhone ako aplikácia na ploche a na Androide aj ako APK.
+Beží v prehliadači, na iPhone ako aplikácia na ploche, na Androide aj ako APK a vo Windows aj ako aplikácia pri hodinách.
 
 ## Kde čo je
 
@@ -21,7 +23,7 @@ Beží v prehliadači, na iPhone ako aplikácia na ploche a na Androide aj ako A
 | `packages/jadro/` | ukladanie, šifrovanie, synchronizácia |
 | `packages/protokol/` | formát správ medzi zariadením a serverom |
 | `server/` | Cloudflare Worker; obsah nevidí |
-| `src-tauri/` | obal pre Android |
+| `src-tauri/` | obal pre Android a Windows |
 | `obsah/` | stránka s návodmi a zásadami súkromia |
 | `docs/slovnik.md` | ako sa čo volá v piatich jazykoch |
 | `docs/rozhodnutia/`, `docs/kontroly/`, `docs/prevadzka/` | prečo je čo tak, čo našli kontroly, ako sa to vydáva |
@@ -41,5 +43,5 @@ Potom otvorte `http://localhost:5173/?ukazka`. Ukážka nič neukladá. Kontrola
 
 - aplikácia a spoločné balíky: MPL-2.0 (`LICENSE`)
 - server (`server/`): AGPL-3.0 (`server/LICENSE`)
-- obsah a texty (`obsah/`): CC BY-SA 4.0 (`obsah/LICENSE`)
+- obsah a texty (`obsah/`): CC BY-SA 4.0 (`obsah/LICENSE`); kalendár menín (`obsah/meniny/sk.json`, `cz.json`): MIT (`obsah/meniny/LICENSE`), zdrobneniny vedľa neho sú vlastné
 - použité knižnice a písma: v aplikácii v časti „O aplikácii“, „Licencie“; pre Android aj `src-tauri/licencie-android.txt`

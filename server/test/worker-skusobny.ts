@@ -7,7 +7,7 @@ import { nastavAutora } from '../src/autor'
 import { nastavHodiny } from '../src/hodiny'
 import type { Prostredie } from '../src/prostredie'
 
-const stav = { posun: 0, limit: false, limitPo: 0, zapisane: 0, precitane: 0, instancie: 0 }
+const stav = { posun: 0, limit: false, limitPo: 0, zapisane: 0, precitane: 0, instancie: 0, sluzba: '', budiky: 0 }
 nastavHodiny(() => Date.now() + stav.posun)
 
 /**
@@ -22,8 +22,9 @@ const lenEu = <T extends Rpc.DurableObjectBranded>(ns: DurableObjectNamespace<T>
       return ns
     },
   }) as unknown as DurableObjectNamespace<T>
-const prostredie = (env: Prostredie & { readonly ODKAZY_KLUC?: string }): Prostredie => {
+const prostredie = (env: Prostredie & { readonly ODKAZY_KLUC?: string; readonly SKUSOBNA_SLUZBA?: string }): Prostredie => {
   nastavAutora(env.ODKAZY_KLUC ?? '')
+  stav.sluzba = env.SKUSOBNA_SLUZBA ?? ''
   return { ...env, PRIESTOR: lenEu(env.PRIESTOR), SCHRANKA: lenEu(env.SCHRANKA) }
 }
 
@@ -46,6 +47,15 @@ export class Priestor extends SkutocnyPriestor {
     stav.zapisane += zapisanych
     stav.precitane += precitanych
   }
+  /** Skutočná adresa ide len v hlavičke; bez skúšobnej služby sa nepošle nič. */
+  protected override odovzdaj(adresa: URL, poziadavka: RequestInit): Promise<Response> {
+    if (!stav.sluzba) return Promise.reject(new Error('bez skúšobnej služby'))
+    return fetch(stav.sluzba, { ...poziadavka, headers: { ...(poziadavka.headers as Record<string, string>), 'x-adresa': adresa.href } })
+  }
+  override alarm(): Promise<void> {
+    stav.budiky += 1
+    return super.alarm()
+  }
   skuskaSql(prikaz: string, hodnoty: SqlStorageValue[]): unknown {
     return doJson(this.ctx.storage.sql.exec(prikaz, ...hodnoty).toArray())
   }
@@ -53,6 +63,9 @@ export class Priestor extends SkutocnyPriestor {
     const cas = await this.ctx.storage.getAlarm()
     await this.alarm()
     return cas
+  }
+  skuskaZrusBudik(): Promise<void> {
+    return this.ctx.storage.deleteAlarm()
   }
   skuskaId(): string {
     return this.ctx.id.toString()
@@ -94,7 +107,7 @@ export class Schranka extends SkutocnaSchranka {
 }
 
 interface Prikaz {
-  readonly co: 'hodiny' | 'limit' | 'stav' | 'sql' | 'budik' | 'zabudni' | 'prerus' | 'id'
+  readonly co: 'hodiny' | 'limit' | 'stav' | 'sql' | 'budik' | 'zrus_budik' | 'zabudni' | 'prerus' | 'id'
   readonly meno?: string
   readonly trieda?: 'Priestor' | 'Schranka'
   readonly posun?: number
@@ -120,6 +133,7 @@ async function ovladaj(p: Prikaz, env: Prostredie): Promise<unknown> {
     case 'stav': return stav
     case 'sql': return objekt().skuskaSql(p.prikaz ?? '', p.hodnoty ?? [])
     case 'budik': return objekt().skuskaBudik()
+    case 'zrus_budik': return (await priestor().skuskaZrusBudik()) ?? null
     case 'id': return objekt().skuskaId()
     // `abort` ukončí aj toto volanie, preto chybu nečakáme ako výsledok.
     case 'zabudni': return objekt().skuskaZabudni().catch(() => null)

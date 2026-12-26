@@ -87,3 +87,6 @@ export function velkeZaciatocne(text: string): string {
   const [prvy = '', ...zvysok] = [...text]
   return prvy.toLocaleUpperCase('sk') + zvysok.join('')
 }
+
+/** Názov veci ako meno súboru: bez diakritiky a znakov, ktoré systémy nemajú rady. */
+export const menoSuboru = (text: string): string => normalizuj(text).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60)

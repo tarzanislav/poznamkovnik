@@ -8,6 +8,8 @@ export interface Prostredie {
   readonly SCHRANKA: DurableObjectNamespace<Schranka>
   /** `vypnute`; hodnota `zapnute` zatiaľ nemá v kóde žiadny účinok (0002 §8.4). */
   readonly PRILOHY: string
+  /** `zapnute` = server doručuje upozornenia do zavretej aplikácie (0009 B); čokoľvek iné = vypnuté. */
+  readonly UPOZORNENIA: string
   /** Najstaršia verzia aplikácie, ktorú server prijme (0002 §7). */
   readonly APLIKACIA_MIN: string
   /** Pôvody navyše pre vývoj, oddelené čiarkou; na ostrom serveri prázdne. */

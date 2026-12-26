@@ -4,6 +4,8 @@
 import { uschovaWeb } from '@poznamkovnik/jadro'
 import { loroPripravene } from '../lib/loro'
 import type { Instalacia, ObalPlatformy, VysledokUkonu } from './rozhranie'
+import { hlasWeb } from './web-hlas'
+import { webPush } from './web-push'
 import { PRAVIDELNE, PRI_NAVRATE, WebVerzia } from './web-verzia'
 
 /** Okno Chromu s ponukou inštalácie; v typoch prehliadača chýba. */
@@ -58,7 +60,8 @@ function beziAkoAplikacia(): boolean {
 
 const jeZrusenie = (chyba: unknown) => chyba instanceof DOMException && chyba.name === 'AbortError'
 
-export function webovaPlatforma(): ObalPlatformy {
+/** Obal pre Windows si z nej berie, čo prehliadač robí rovnako; pomocný skript ani web push v ňom nie sú. */
+export function webovaPlatforma(vObale = false): ObalPlatformy {
   let ponuka: PonukaInstalacie | undefined
   const priPonuke = new Set<() => void>()
   addEventListener('beforeinstallprompt', (udalost) => {
@@ -73,7 +76,7 @@ export function webovaPlatforma(): ObalPlatformy {
 
   // ── nová verzia ──
   const verzia =
-    import.meta.env.PROD && 'serviceWorker' in navigator
+    import.meta.env.PROD && !vObale && 'serviceWorker' in navigator
       ? new WebVerzia(navigator.serviceWorker, {
           obnov: () => location.reload(),
           teraz: () => Date.now(),
@@ -197,6 +200,8 @@ export function webovaPlatforma(): ObalPlatformy {
       }
     },
 
+    hlas: hlasWeb(),
+
     priPozadi(volaj) {
       const zmena = () => volaj(document.visibilityState !== 'visible')
       const odchod = () => volaj(true)
@@ -235,6 +240,9 @@ export function webovaPlatforma(): ObalPlatformy {
         return false
       }
     },
+
+    // Bez pomocného skriptu (vývojový server) niet kto by upozornenie ukázal.
+    ...(verzia ? webPush(navigator.serviceWorker, { iphoneBezPlochy: () => jeIphone() && !beziAkoAplikacia(), povod: location.origin }) : {}),
 
     priNovejVerzii: (volaj) => verzia?.priNovej(() => volaj({ sama: true })) ?? (() => {}),
     skontrolujVerziu: async () => ({ stav: (await verzia?.skontroluj()) ?? 'nezistene' }),

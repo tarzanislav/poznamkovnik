@@ -22,7 +22,9 @@ export class NastaveniaZariadenia implements Pick<Nastavenia, 'zariadenie' | 'na
             (v) => {
               if (!nova.nacitane()) nova.nastav(v === undefined ? predvolene : JSON.parse(String(v)))
             },
-            () => nova.nastav(predvolene),
+            () => {
+              if (!nova.nacitane()) nova.nastav(predvolene)
+            },
           )
       })
       h = nova
@@ -31,10 +33,22 @@ export class NastaveniaZariadenia implements Pick<Nastavenia, 'zariadenie' | 'na
     return h as Hodnota<T>
   }
 
+  /**
+   * Nová hodnota platí hneď, zápis dobehne za ňou. Kto rýchlo ťuká na „vyššie“, by inak druhé ťuknutie počítal ešte zo
+   * starého poradia a prvé by sa stratilo. Keď sa zápis nepodarí, vráti sa predošlá hodnota.
+   */
   async nastavZariadenie<T>(kluc: string, hodnota: T): Promise<void> {
     const text = JSON.stringify(hodnota)
     if (text === undefined) throw new Chyba('neplatne', 'Hodnota sa nedá zapísať do JSON')
-    await this.db.zapis(['miestne'], (t) => t.uloz('miestne', text, `n:${kluc}`))
-    this.#hodnoty.get(kluc)?.nastav(JSON.parse(text))
+    const h = this.#hodnoty.get(kluc)
+    const predosla = h?.hodnota()
+    const nova: unknown = JSON.parse(text)
+    h?.nastav(nova)
+    try {
+      await this.db.zapis(['miestne'], (t) => t.uloz('miestne', text, `n:${kluc}`))
+    } catch (chyba) {
+      if (h && Object.is(h.hodnota(), nova)) h.nastav(predosla)
+      throw chyba
+    }
   }
 }

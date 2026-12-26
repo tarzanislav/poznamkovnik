@@ -6,6 +6,7 @@
 import { type LoroDoc, LoroList, LoroMap, LoroText } from 'loro-crdt'
 import { LoroDoc as Dokument } from 'loro-crdt'
 import { describe, expect, test } from 'vitest'
+import { doKalendara } from '../src/pripomienky'
 import { idDokumentu } from '../src/sifrovanie/kluce'
 import { rozbalZip } from '../src/zip'
 import { kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
@@ -15,8 +16,8 @@ import { stav, zosynchronizovane } from './pomocky/zariadenie'
 
 simulovanyCas()
 
-const KORENE = ['meta', 'hlavicka', 'telo', 'polozky', 'zosity', 'stitky', 'kategorie', 'obchody', 'pamat', 'clenovia', 'rodina', 'prilohy_info', 'nakup'] as const
-const KLUCE = ['druh', 'schema', 'citatel_min', 'nazov', 'zmazane', 'stitky', 'prilohy', 'vytvorene', 'upravene', 'vytvoril', 'zosit', 'children', 'nodeName', 'attributes', 'mnozstvo', 'poradie', 'komu', 'id', 'meno', 'farba', '__proto__', 'constructor'] as const
+const KORENE = ['meta', 'hlavicka', 'telo', 'polozky', 'zosity', 'stitky', 'kategorie', 'obchody', 'pamat', 'clenovia', 'rodina', 'prilohy_info', 'nakup', 'pripomienky', 'terminy'] as const
+const KLUCE = ['druh', 'schema', 'citatel_min', 'nazov', 'zmazane', 'stitky', 'prilohy', 'vytvorene', 'upravene', 'vytvoril', 'zosit', 'children', 'nodeName', 'attributes', 'mnozstvo', 'poradie', 'komu', 'id', 'termin', 'do', 'opakovanie', 'predstihy', 'odlozene_do', 'vybavenia', 'prijate', 'videne', 'pridelene', 'hotovo_kedy', 'ciel', 'kategoria', 'meno', 'farba', '__proto__', 'constructor'] as const
 
 /** Hodnota nesprávneho typu alebo rozsahu. */
 const hodnota = (n: Nahoda): unknown => n.vyber([null, true, -1, 1e308, NaN, '', 'x'.repeat(5000), '\u0000\ud800', [], [null, [1]], {}, { a: { b: [] } }, { insert: 5 }, new Uint8Array(3), 'poznamka'])
@@ -44,13 +45,16 @@ describe('obsah od pokazenej aplikácie', () => {
       const { s, a, b, r } = await rodina({ b: 'dospely' })
       const dobra = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'dobrá', text: 'text' }))
       await pockaj(rodinny(a).zoznamy.pridajPolozky(rodinny(a).zoznamy.predvoleny.hodnota(), [{ nazov: 'mlieko' }]))
+      const zajtra = { datum: '2026-12-24', cas: '07:00', pasmo: 'Europe/Bratislava' }
+      const { id: kostym } = await pockaj(rodinny(a).pripomienky.pridaj({ nazov: 'kostým', termin: zajtra, predstihy: [0], stupnovanie: 'bezne', stav: 'aktivna' }))
+      const { id: stk } = await pockaj(rodinny(a).terminy.pridaj({ nazov: 'STK', kategoria: 'stk', do: '2026-12-25' }))
       await zosynchronizovane(a, b)
       const { kluce, semienko: sem } = b.jadro.zlozkaRodiny!.stav!.okruh(0)!
       const posli = (dok: string, text: Uint8Array): void => s.priestor(r).podvrhni(0, podvrhnuta(b, { priestor: r, dok, okruh: 0, epocha: 0, kluc: kluce[0]!.kluc, text }))
       for (let i = 0; i < 60; i++) {
         const doc = new Dokument()
         // Pravdivý druh, aby sa dokument dostal do zoznamov; ostatné je náhoda.
-        const druh = n.vyber(['poznamka', 'zoznam', 'zosity', 'nakup', 'clenovia'] as const)
+        const druh = n.vyber(['poznamka', 'zoznam', 'zosity', 'nakup', 'clenovia', 'pripomienky', 'terminy'] as const)
         doc.getMap('meta').set('druh', druh)
         for (let k = 0; k < 4; k++) pokaz(doc, n)
         if (n.ano(0.8)) doc.getMap('meta').set('druh', druh)
@@ -92,6 +96,15 @@ describe('obsah od pokazenej aplikácie', () => {
           for (const x of await pockaj(k.vsetky.pripravene())) expect(typeof x.nazov).toBe('string')
         }
         await pockaj(p.zoznamy.pamat.pripravene())
+        const [pripomienky, terminy] = [await pockaj(p.pripomienky.vsetky.pripravene()), await pockaj(p.terminy.vsetky.pripravene())]
+        expect(pripomienky.length + terminy.length).toBeGreaterThan(4)
+        for (const x of [...pripomienky, ...terminy]) expect(typeof x.nazov).toBe('string')
+        for (const x of pripomienky) expect(typeof x.termin.datum === 'string' && Array.isArray(x.predstihy)).toBe(true)
+        for (const x of terminy) expect(typeof x.do === 'string' && Array.isArray(x.vybavenia)).toBe(true)
+        expect(doKalendara({ pripomienky, terminy }, { teraz: Date.now() })).toContain('SUMMARY:kostým')
+        const plan = (await pockaj(z.jadro.upozornenia.plan.pripravene())).flatMap((u) => u.polozky.map((x) => x.zaznam.id))
+        expect(plan).toEqual(expect.arrayContaining([kostym, stk]))
+        expect(await pockaj(z.jadro.hladanie.hladaj('kostym'))).toMatchObject([{ druh: 'pripomienka', id: kostym }])
         for (const c of z.jadro.rodina.clenovia.hodnota()) expect(typeof c.meno).toBe('string')
         expect(z.jadro.rodina.clenovia.hodnota()).toHaveLength(2)
         expect((await rozbalZip(await pockaj(z.jadro.zaloha.exportuj()))).length).toBeGreaterThan(2)

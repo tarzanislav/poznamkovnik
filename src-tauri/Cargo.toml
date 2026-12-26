@@ -3,7 +3,7 @@ name = "poznamkovnik"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.89"
-description = "Poznámkovník – obal webovej aplikácie pre Android"
+description = "Poznámkovník – obal webovej aplikácie pre Android a Windows"
 license = "MPL-2.0"
 repository = "https://github.com/tarzanislav/poznamkovnik"
 publish = false
@@ -17,6 +17,27 @@ tauri-build = { version = "=2.8.1", default-features = false, features = [] }
 
 [dependencies]
 tauri = { version = "=2.13.1", default-features = false, features = ["wry"] }
+
+# Len Windows; Android z tohto nič nedostane. Všetko okrem tray-icon (ikona pri hodinách, súčasť Tauri) v strome už bolo,
+# tu je to len pomenované, aby sa to dalo volať priamo.
+[target.'cfg(windows)'.dependencies]
+tauri = { version = "=2.13.1", default-features = false, features = ["wry", "tray-icon"] }
+base64 = "=0.23.1"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+windows = { version = "=0.62.2", features = [
+    "Data_Xml_Dom",
+    "Foundation",
+    "UI_Notifications",
+    "Win32_Graphics_Dwm",
+    "Win32_Security",
+    "Win32_Security_Cryptography",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 [profile.release]
 opt-level = "s"

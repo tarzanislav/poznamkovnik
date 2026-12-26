@@ -11,20 +11,22 @@ interface Adresy {
   readonly autor: string
 }
 const citaj = (subor: string) => JSON.parse(readFileSync(join(korenRepozitara, subor), 'utf8')) as Record<string, string>
-const adresy = { ...citaj('adresy.json'), autor: citaj('odkazy.json')['kluc'] } as unknown as Adresy
-const { version } = JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8')) as { version: string }
+export const adresy = { ...citaj('adresy.json'), autor: citaj('odkazy.json')['kluc'] } as unknown as Adresy
+export const { version } = JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8')) as { version: string }
 
 /**
  * Jediný popis zostavy. Miestne skúšky celku (skusky/) si ho zavolajú s adresou skúšobného servera;
  * bežná zostava nižšie číta len adresy.json a odkazy.json a žiadna voľba ani premenná prostredia ju nezmení.
+ * `windows` zapína len src-tauri/nastroje/web-windows.mjs; na webe a v Androide z toho kódu nie je nič.
  */
-export const zostava = ({ stranka, sync, autor }: Adresy, verzia: string): UserConfig => ({
-  plugins: [svelte(), poznamkovnik(sync, verzia)],
+export const zostava = ({ stranka, sync, autor }: Adresy, verzia: string, windows = false): UserConfig => ({
+  plugins: [svelte(), poznamkovnik(sync, verzia, windows)],
   define: {
     __VERZIA__: JSON.stringify(verzia),
     __SYNC__: JSON.stringify(sync),
     __AUTOR__: JSON.stringify(autor),
     __STRANKA__: JSON.stringify(stranka),
+    __WINDOWS__: JSON.stringify(windows),
   },
   resolve: {
     // Vo vývoji aj v zostave tá istá podoba Loro; dve kópie by editor nespoznal ako tie isté objekty.

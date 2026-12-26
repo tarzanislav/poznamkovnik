@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Jazyk, deň a noc, farba a veľkosť písma. Platia len pre toto zariadenie (0001 §6).
+// Jazyk, deň a noc, farba, veľkosť písma a zápis času. Platia len pre toto zariadenie (0001 §6).
 //
 // Pravdivé miesto je `nastavenia.zariadenie` v jadre. V localStorage je len odtlačok,
 // aby public/vzhlad.js vedel nastaviť farby skôr, než sa jadro otvorí, a aby okno nebliklo.
@@ -13,16 +13,20 @@ import { pripravPismo } from './pismo'
 export const REZIMY = ['auto', 'den', 'noc'] as const
 export const FARBY = ['salvia', 'salvia-tmava', 'pastel', 'vychod', 'vychod-kresba', 'klasik', 'grafit', 'slivka'] as const
 export const PISMA = ['bezne', 'vacsie', 'najvacsie'] as const
+/** „17:00“, alebo „5:00 PM“. */
+export const HODINY = ['24', '12'] as const
 
 export type Rezim = (typeof REZIMY)[number]
 export type Farba = (typeof FARBY)[number]
 export type Pismo = (typeof PISMA)[number]
+export type Hodiny = (typeof HODINY)[number]
 
 export interface Vzhlad {
   readonly jazyk: Jazyk
   readonly rezim: Rezim
   readonly farba: Farba
   readonly pismo: Pismo
+  readonly hodiny: Hodiny
 }
 
 const KLUC = 'm0.vzhlad'
@@ -40,8 +44,18 @@ const nacitane = new Map<Jazyk, Texty>()
 
 const jazykyZariadenia = (): readonly string[] => (typeof navigator === 'undefined' ? [] : (navigator.languages ?? []))
 
+/** Texty modulov, ktoré sa načítali až pri otvorení; po zmene jazyka sa vymenia spolu s ostatnými. */
+const textyModulov: ((jazyk: Jazyk) => Promise<unknown>)[] = []
+
+/** Modul s vlastnými textami ich pred prvým zobrazením takto prihlási. */
+export async function pripojTexty(nacitajModul: (jazyk: Jazyk) => Promise<unknown>): Promise<void> {
+  textyModulov.push(nacitajModul)
+  await Promise.all([...nacitane.keys()].map(nacitajModul))
+}
+
 async function nacitaj(jazyk: Jazyk): Promise<void> {
   if (nacitane.has(jazyk)) return
+  await Promise.all(textyModulov.map((f) => f(jazyk)))
   const texty: Texty = jazyk === 'sk' ? sk : await NACITANIE[jazyk]()
   nacitane.set(jazyk, { ...sNezlomitelnymi(texty, jazyk), kod: kodPreZariadenie(jazyk, texty.kod, jazykyZariadenia()) })
 }
@@ -56,6 +70,7 @@ export function overVzhlad(hodnota: unknown, jazyk: Jazyk): Vzhlad {
     rezim: jeden(REZIMY, h.rezim, 'auto'),
     farba: jeden(FARBY, h.farba, 'salvia'),
     pismo: jeden(PISMA, h.pismo, 'bezne'),
+    hodiny: jeden(HODINY, h.hodiny, '24'),
   }
 }
 

@@ -24,7 +24,7 @@ export const PING = 'ping'
 export const PONG = 'pong'
 
 const MINUTA = 60_000
-const HODINA = 60 * MINUTA
+export const HODINA = 60 * MINUTA
 export const DEN = 24 * HODINA
 
 /** MB je všade milión bajtov. */

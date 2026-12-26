@@ -27,6 +27,34 @@ export function nastavMnozinu(m: LoroMap, kluc: string, prvky: readonly string[]
   for (const p of maju) if (v.get(p) !== true) v.set(p, true)
 }
 
+/**
+ * Mapa záznamov `kľúč → { stav }`. Mení len kľúče, ktoré dostane; `null` záznam odstráni tak, že ho vyprázdni, kľúč sa nemaže
+ * (0001 §3 zásada 7.5).
+ */
+export function zmenZaznamy(m: LoroMap, kluc: string, zmena: Readonly<Record<string, string | null>>, teraz: number): void {
+  const v = m.ensureMergeableMap(kluc)
+  for (const [k, stav] of Object.entries(zmena)) {
+    if (stav === null && v.get(k) === undefined) continue
+    const z = v.ensureMergeableMap(k)
+    if (stav !== null) {
+      if (z.get('stav') !== stav) z.set('stav', stav)
+      nastavPole(z, 'zmazane', undefined)
+    } else if (z.get('zmazane') === undefined) {
+      vyprazdniMapu(z)
+      z.set('zmazane', teraz)
+    }
+  }
+}
+
+/** Vymaže hodnoty mapy. Vnorené mapy ostanú prázdne: ich kľúč sa mazať nesmie (0001 §3 zásada 7.5). */
+export function vyprazdniMapu(m: LoroMap): void {
+  for (const k of m.keys()) {
+    const h = m.get(k)
+    if (h instanceof LoroMap) vyprazdniMapu(h)
+    else m.delete(k)
+  }
+}
+
 /** Skopíruje aktuálny stav mapy (bez histórie) do inej mapy, aj polia, ktoré táto verzia nepozná. */
 export function kopirujMapu(z: LoroMap, do_: LoroMap, bez: ReadonlySet<string> = new Set()): void {
   for (const k of z.keys()) {

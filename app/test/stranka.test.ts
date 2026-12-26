@@ -45,7 +45,7 @@ describe('stránka s návodmi', () => {
   it('návody menujú tlačidlá tak, ako sa volajú v aplikácii', () => {
     for (const [i, t] of [sk, cs, en, de, ru].entries()) {
       const html = stranky.get(STRANY[1]![i]!)!
-      for (const m of [t.moduly.rodina, t.rodina.zalozit, t.rodina.pridatClena, t.start.uzMam, t.pripojenie.clen, t.pripojenie.moje, t.rodina.pridatZariadenie, t.nastavenia.export, t.editor.doRodiny, t.editor.doDospelych, t.pripojenie.pripojInam, t.pripojenie.nasnimat, t.pripojenie.spolocne, t.rodina.pridatSpolocne, t.rodina.kodUkazat, t.rodina.kodNovy, t.odkazy.nadpis, t.odkazy.odoslat, t.odkazy.moje]) expect(html, m).toContain(m)
+      for (const m of [t.moduly.rodina, t.rodina.zalozit, t.rodina.pridatClena, t.start.uzMam, t.pripojenie.clen, t.pripojenie.moje, t.rodina.pridatZariadenie, t.nastavenia.export, t.editor.doRodiny, t.editor.doDospelych, t.pripojenie.pripojInam, t.pripojenie.nasnimat, t.pripojenie.spolocne, t.rodina.pridatSpolocne, t.rodina.kodUkazat, t.rodina.kodNovy, t.odkazy.nadpis, t.odkazy.odoslat, t.odkazy.moje, t.editor.odfotit, t.editor.fotka]) expect(html, m).toContain(m)
     }
   })
   it('riadok sa nekončí jednopísmenovou predložkou ani číslom bez jednotky', () => {

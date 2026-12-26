@@ -49,7 +49,9 @@
   }
 </script>
 
-<li>
+{#if __WINDOWS__}
+  {#await import('../windows/nacitaj').then((m) => m.nacitajVerziu()) then VerziaWindows}<li><VerziaWindows /></li>{:catch}{/await}
+{:else}<li>
   <button class="riadok" disabled={zistuje || stahuje} onclick={skontroluj}>
     <Ikona meno="obnovit" />
     <span class="obsah">
@@ -63,7 +65,7 @@
   {:else if vysledok?.stav === 'pripravena' && !zistuje}
     <div class="pouzit"><button class="tl hlavne" onclick={pouzi}>{vysledok.stiahnut ? txt().verzia.stiahnut : txt().verzia.obnovit}</button></div>
   {/if}
-</li>
+</li>{/if}
 {#if nove}
   <li>
     <button class="riadok" onclick={() => (okno = true)}><Ikona meno="info" /><span class="obsah"><b>{txt().verzia.coJeNove}</b></span></button>

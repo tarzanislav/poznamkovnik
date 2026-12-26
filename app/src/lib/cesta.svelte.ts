@@ -3,6 +3,7 @@
 // a tlačidlo Späť v telefóne funguje samo.
 
 import { rozbehnutyNakup } from './rozbehnuty-nakup'
+import { start } from './start.svelte'
 
 export interface Cesta {
   readonly modul: string
@@ -28,10 +29,11 @@ export function zloz(...casti: readonly string[]): string {
   return '#/' + casti.map(encodeURIComponent).join('/')
 }
 
-// Aplikácia otvorená odznova uprostred nákupu pokračuje v obchode.
+// Aplikácia otvorená odznova uprostred nákupu pokračuje v obchode, inak Prehľadom, ak ho tam človek chce.
 if (typeof location !== 'undefined' && !location.hash) {
   const zoznam = rozbehnutyNakup()
   if (zoznam) history.replaceState(null, '', zloz('nakupy', zoznam, 'obchod'))
+  else if (start.prehladom) history.replaceState(null, '', zloz('prehlad'))
 }
 
 let aktualna = $state.raw<Cesta>(rozober(typeof location === 'undefined' ? '' : location.hash))

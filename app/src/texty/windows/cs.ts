@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MPL-2.0
+import type { TextyWindows } from './sk'
+
+export const cs: TextyWindows = {
+  ponuka: { otvorit: 'Otevřít', ukoncit: 'Ukončit (připomínky se neozvou)' },
+  zavrete: 'Běží dál u hodin, aby se připomínky ozvaly. Ukončíš ho pravým tlačítkem na jeho ikoně.',
+
+  nastavenie: {
+    nadpis: 'Na tomto počítači',
+    spustanie: 'Spouštět s Windows',
+    spustaniePopis: 'Po přihlášení se otevře potichu u hodin a připomínky se ozvou.',
+    spustanieNejde: 'Nepodařilo se to nastavit. Tento počítač to možná nedovolí.',
+    skratka: 'Zapsat odkudkoli',
+    skratkaPopis: (skratka) => `${skratka} otevře rychlý zápis, i když pracuješ v jiném programu.`,
+    zmenit: 'Změnit zkratku',
+    stlac: 'Stiskni novou zkratku: Shift, k němu Ctrl nebo Alt a ještě písmeno, číslici nebo mezerník. Esc to zruší.',
+    obsadena: (skratka) => `Zkratku ${skratka} už používá jiný program. Zvol si jinou.`,
+    nehodiSa: 'Tato zkratka nejde. Je potřeba Shift, k němu Ctrl nebo Alt a ještě písmeno, číslice nebo mezerník.',
+    priHodinach: 'Zavřením okna se Poznámkovník neukončí. Zůstane u hodin, někdy pod malou šipkou. Ukončíš ho pravým tlačítkem na jeho ikoně.',
+    medzernik: 'Mezerník',
+    zInehoProgramu: 'Rychlý zápis z jiného programu',
+  },
+
+  verzia: {
+    nadpis: 'Nová verze',
+    text: 'Ve Windows se zatím neobnovuje sama. Novější stáhneš na naší stránce a nainstaluješ přes tuto. Poznámky zůstanou.',
+  },
+
+  dorucenie: {
+    prepinac: 'Upozornit, i když je okno zavřené',
+    prepinacPopis: 'Dokud Poznámkovník běží u hodin. Když ho ukončíš, neozve se. Platí pro toto zařízení.',
+    ponuka: 'Poznámkovník tě umí upozornit, i když máš jeho okno zavřené. Stačí to tady zapnout.',
+    nepodariloSa: 'Upozornění se nepodařilo zapnout. Zkus to znovu.',
+    vTelefone: 'Ozve se, dokud Poznámkovník běží, i se zavřeným oknem. Když ho ukončíš, neozve se.',
+    vTelefoneNepresne: 'Ozve se, dokud Poznámkovník běží, i se zavřeným oknem. Když ho ukončíš, neozve se.',
+    neskor: 'Ozve se, pokud bude Poznámkovník v tu chvíli běžet.',
+    preco: { telefon_odmietnute: 'Upozornění z Poznámkovníku jsou ve Windows vypnutá. Zapneš je v nastavení Windows mezi oznámeními.' },
+    nastaveniaTelefonu: 'Otevřít nastavení Windows',
+    ineZariadenie: 'Připomínka z jiného zařízení sem dorazí do čtvrt hodiny, když je internet.',
+  },
+}

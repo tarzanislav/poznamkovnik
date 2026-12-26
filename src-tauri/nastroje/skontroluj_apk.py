@@ -16,8 +16,34 @@ POVOLENIA = {
     "android.permission.ACCESS_NETWORK_STATE",
     "android.permission.CAMERA",
     "android.permission.REQUEST_INSTALL_PACKAGES",
+    # Pripomienky pri zavretej aplikácii (0009 B3).
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.USE_EXACT_ALARM",
+    "android.permission.SCHEDULE_EXACT_ALARM",
+    "android.permission.RECEIVE_BOOT_COMPLETED",
     # Vnútorné povolenie knižnice AndroidX, chráni prijímač aktualizácie; systém ho nikomu neukazuje.
     f"{ocakavane_id}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+}
+OKNO = "app.poznamkovnik.MainActivity"
+# Druhý je z knižnice AndroidX (rýchlejší štart); zavolať ho smie len nástroj pre vývojárov s povolením DUMP.
+ZVONKU = {OKNO, "androidx.profileinstaller.ProfileInstallReceiver"}
+# Na čo smie systém aplikáciu zobudiť, keď je zavretá.
+PRIJIMACE = {
+    "app.poznamkovnik.BudikyPrijimac": {
+        "android.intent.action.BOOT_COMPLETED",
+        "android.intent.action.MY_PACKAGE_REPLACED",
+        "android.intent.action.TIME_SET",
+        "android.intent.action.TIMEZONE_CHANGED",
+        "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
+        "android.app.action.APP_BLOCK_STATE_CHANGED",
+        "android.app.action.NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED",
+    },
+    "androidx.profileinstaller.ProfileInstallReceiver": {
+        "androidx.profileinstaller.action.INSTALL_PROFILE",
+        "androidx.profileinstaller.action.SKIP_FILE",
+        "androidx.profileinstaller.action.SAVE_PROFILE",
+        "androidx.profileinstaller.action.BENCHMARK_OPERATION",
+    },
 }
 chyby = []
 
@@ -32,6 +58,14 @@ def over(podmienka, text):
         chyby.append(text)
 
 
+def casti(manifest):
+    """Súčasti aplikácie z výpisu aapt2: (druh, meno, je prístupná zvonku, na čo ju systém budí)."""
+    meno = re.compile(r':name\(0x[0-9a-f]+\)="([^"]+)"')
+    for cast in re.split(r"\n\s*E: (?=(?:activity|receiver|service|provider)\b)", manifest)[1:]:
+        hlava, *deti = re.split(r"\n\s*E: ", cast)
+        yield hlava.split()[0], meno.search(hlava)[1], bool(re.search(r":exported\(0x[0-9a-f]+\)=true", hlava)), {meno.search(d)[1] for d in deti if d.startswith("action")}
+
+
 opis = spusti("aapt2", "dump", "badging", apk)
 balik = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", opis, re.M)
 over(balik and balik[1] == ocakavane_id, f"Id aplikácie {balik and balik[1]}, verzia {balik and balik[3]} ({balik and balik[2]})")
@@ -42,11 +76,17 @@ abi = re.search(r"^native-code: (.*)$", opis, re.M)
 print("            procesory:", abi and abi[1])
 
 povolenia = set(re.findall(r"^uses-permission(?:-sdk-\d+)?: name='([^']+)'", opis, re.M))
-over(povolenia <= POVOLENIA, f"povolenia: {', '.join(sorted(p.rsplit('.', 1)[-1] for p in povolenia))}")
+nove = f", navyše {', '.join(sorted(povolenia - POVOLENIA))}" if povolenia - POVOLENIA else ""
+over(povolenia == POVOLENIA, f"povolenia{nove}: {', '.join(sorted(p.rsplit('.', 1)[-1] for p in povolenia))}")
 
 manifest = spusti("aapt2", "dump", "xmltree", "--file", "AndroidManifest.xml", apk)
 over(re.search(r":allowBackup\(0x[0-9a-f]+\)=false", manifest), "allowBackup=false")
 over(re.search(r":usesCleartextTraffic\(0x[0-9a-f]+\)=false", manifest), "nešifrované spojenia zakázané")
+sucasti = list(casti(manifest))
+print("            súčasti:", *(f"{druh} {meno}" for druh, meno, *_ in sucasti), sep="\n              ")
+over({meno: akcie for _, meno, _, akcie in sucasti if akcie and meno != OKNO} == PRIJIMACE, "systém budí len BudikyPrijimac a len na to, čo má")
+over({meno for _, meno, vonku, _ in sucasti if vonku} == ZVONKU, f"iná aplikácia sa dostane len k {', '.join(m for _, m, vonku, _ in sucasti if vonku)}")
+over(not [1 for druh, *_ in sucasti if druh == "service"], "žiadna služba na pozadí")
 over(":dataExtractionRules(" in manifest and ":fullBackupContent(" in manifest, "pravidlá zálohy a prenosu sú pripojené")
 
 podpis = spusti("apksigner", "verify", "--verbose", "--print-certs", apk)

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // Časť Androidu, ktorá nepotrebuje prehliadač: prevod údajov pre doplnok „obal“
-// (src-tauri/gen/android/app/…/ObalPlugin.kt), úschova kľúčov a postup aktualizácie.
+// (src-tauri/gen/android/app/…/ObalPlugin.kt), úschova kľúčov a postup aktualizácie. Úschovu a budíky používa aj Windows.
 
-import type { Uschova } from '@poznamkovnik/jadro'
-import type { NovaVerzia, VysledokKontroly, VysledokUkonu } from './rozhranie'
+import type { StavTelefonu, UdalostTelefonu, Uschova } from '@poznamkovnik/jadro'
+import type { HlasZariadenia, NovaVerzia, Telefon, VysledokKontroly, VysledokUkonu } from './rozhranie'
 
 /** Zavolá príkaz doplnku. */
 export type Volaj = <T>(prikaz: string, argumenty?: Record<string, unknown>) => Promise<T>
@@ -59,6 +59,114 @@ export async function ukon(praca: Promise<unknown>): Promise<VysledokUkonu> {
     return 'hotovo'
   } catch (chyba) {
     return naChybu(chyba).kod === 'zrusene' ? 'zrusene' : 'nejde'
+  }
+}
+
+/**
+ * Budíky pripomienok (…/Budiky.kt). Názvy pripomienok idú len do príkazu `budiky_naplanuj`. `priTuknuti` ohlási, že
+ * človek ťukol na upozornenie; na čo, povie až `budiky_zaznelo`, aby sa jadro najprv dozvedelo, čo zaznelo.
+ */
+export function telefonAndroid(volaj: Volaj, priTuknuti: (prijemca: () => void) => () => void): Telefon {
+  let otvor: ((zaznam: string) => void) | undefined
+  let caka: string | undefined
+  return {
+    budiky: {
+      stav: () => volaj<StavTelefonu>('budiky_stav'),
+      opytajSa: () => volaj('budiky_povolenie'),
+      async naplanuj(plan, potvrdene, zhasni) {
+        await volaj('budiky_naplanuj', { plan: JSON.stringify(plan), potvrdene, zhasni })
+      },
+      async zaznelo() {
+        const v = await volaj<{ udalosti: UdalostTelefonu[]; ukazane: string[]; otvorit?: string }>('budiky_zaznelo')
+        if (v.otvorit !== undefined) {
+          if (otvor) otvor(v.otvorit)
+          else caka = v.otvorit
+        }
+        return { udalosti: v.udalosti, ukazane: v.ukazane }
+      },
+      async zmaz() {
+        await volaj('budiky_zmaz')
+      },
+    },
+    pocuvaj(prijemca) {
+      otvor = prijemca.otvor
+      if (caka !== undefined) otvor(caka)
+      caka = undefined
+      const zrus = priTuknuti(prijemca.ukazane)
+      prijemca.ukazane()
+      return () => {
+        otvor = undefined
+        zrus()
+      }
+    },
+    jeSamsung: async () => (await volaj<{ vyrobca: string }>('budiky_stav')).vyrobca === 'samsung',
+    nastavenia: (co) => ukon(volaj('budiky_nastavenia', { aplikacia: co === 'aplikacia' })),
+  }
+}
+
+/** Čo človek poslal z inej aplikácie. */
+export interface Zdielane {
+  /** Predmet, ak ho druhá aplikácia poslala; inak prázdny. */
+  readonly nazov: string
+  readonly text: string
+  /** Prečítajú sa až po texte, aby bolo hneď vidno, že sa niečo deje. Nikdy nezlyhá. */
+  readonly fotky?: Promise<readonly File[]>
+}
+
+/** Vezme si, čo čaká na prijatie; telefón to vydá raz. Fotky príkaz vydáva po jednej ďalšími volaniami. */
+export async function vezmiZdielane(volaj: Volaj): Promise<Zdielane | undefined> {
+  type Odpoved = { readonly zdielane?: { nazov: string; text: string; fotiek?: number }; readonly fotka?: string; readonly typ?: string }
+  const vezmi = () => volaj<Odpoved>('vezmi_zdielane')
+  let odpoved = await vezmi()
+  // Zvyšok po stránke, ktorá sa obnovila skôr, než si fotky vzala.
+  while (odpoved.fotka !== undefined) odpoved = await vezmi()
+  if (!odpoved.zdielane) return undefined
+  const { nazov, text, fotiek = 0 } = odpoved.zdielane
+  const precitaj = async () => {
+    const fotky: File[] = []
+    while (fotky.length < fotiek) {
+      const f = await vezmi().catch((): Odpoved => ({}))
+      // Čo sa nedalo prečítať, ostane prázdne a pridanie to povie ako pri každej fotke, ktorá sa neotvorí.
+      fotky.push(new File([zBase64(f.fotka ?? '') as Uint8Array<ArrayBuffer>], 'fotka', { type: f.typ ?? 'image/jpeg' }))
+    }
+    return fotky
+  }
+  return { nazov, text, ...(fotiek > 0 ? { fotky: precitaj() } : {}) }
+}
+
+/**
+ * Systémový hlas (…/Hlas.kt). `priDocitani` ohlási číslo čítania, ktoré telefón dokončil; prihlási sa až pri prvom čítaní a
+ * splní sa, keď už počúva.
+ */
+export function hlasAndroid(volaj: Volaj, priDocitani: (prijemca: (cislo: number) => void) => Promise<unknown>): HlasZariadenia {
+  let cislo = 0
+  let pocuva: Promise<unknown> | undefined
+  let docital: (() => void) | undefined
+  return {
+    async citaj(text, jazyk, koniec) {
+      const moje = ++cislo
+      docital = koniec
+      await (pocuva ??= priDocitani((ktore) => {
+        if (ktore !== cislo) return
+        docital?.()
+        docital = undefined
+      }))
+      if (moje !== cislo) return true
+      try {
+        await volaj('hlas_citaj', { cislo: moje, text, jazyk })
+        return true
+      } catch (chyba) {
+        if (moje === cislo) docital = undefined
+        if (naChybu(chyba).kod === 'bez_hlasu') return false
+        throw chyba
+      }
+    },
+    zastav() {
+      cislo++
+      if (docital) void volaj('hlas_zastav').catch(() => {})
+      docital = undefined
+    },
+    nastavenia: () => ukon(volaj('hlas_nastavenia')),
   }
 }
 

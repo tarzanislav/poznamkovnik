@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <script lang="ts">
+  import type { Component } from 'svelte'
   import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
   import { maKlavesnicu } from '../../lib/klavesy'
@@ -7,9 +8,10 @@
   import { pocas } from '../../lib/pokoj'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
-  import { FARBY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { FARBY, HODINY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Lenivo from '../../prvky/Lenivo.svelte'
   import type { MenoIkony } from '../../prvky/ikony'
   import Segment from '../../prvky/Segment.svelte'
   import VyberJazyka from '../../prvky/VyberJazyka.svelte'
@@ -19,17 +21,29 @@
   import { denSuboru } from '../../lib/cas'
   import { nazvyExportu } from './export'
   import Licencie from './Licencie.svelte'
+  import OknoListy from './OknoListy.svelte'
   import NaPlochu from './NaPlochu.svelte'
   import Skratky from './Skratky.svelte'
   import Verzia from './Verzia.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
+
+  /** Slová aj logika patria k Pripomienkam a načítajú sa s nimi. */
+  let Upozornenia = $state.raw<Component>()
+  void import('../pripomienky/nacitaj').then((m) => m.nacitajNastavenie()).then((o) => (Upozornenia = o), () => {})
+  let Diktovanie = $state.raw<Component>()
+  void import('../napady/nacitaj').then((m) => m.nacitajDiktovanie()).then((o) => (Diktovanie = o), () => {})
+
+  let Ucitel = $state.raw<Component>()
+  void import('../ucitel/nacitaj').then((m) => m.nacitajVypinac()).then((o) => (Ucitel = o), () => {})
+  let Windows = $state.raw<Component>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajNastavenie()).then((o) => (Windows = o), () => {})
 
   let { casti: _casti }: { casti: readonly string[] } = $props()
 
   const IKONY_REZIMU: Readonly<Record<(typeof REZIMY)[number], MenoIkony>> = { auto: 'podla', den: 'slnko', noc: 'mesiac' }
   const meno = $props.id()
 
-  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor'>()
+  let okno = $state<'skratky' | 'licencie' | 'zmazanie' | 'plocha' | 'kod' | 'autor' | 'lista' | 'prehlad'>()
   const { odkazy } = jadro()
   const novaOdpoved = sleduj(() => odkazy.moje)
   const odLudi = sleduj(() => odkazy.autor?.zoznam)
@@ -80,7 +94,7 @@
     pole.value = ''
     if (!subor) return
     try {
-      const v = await pocas('dovoz', () => jadro().zaloha.importuj(subor))
+      const v = await pocas('dovoz', () => jadro().zaloha.importuj(subor, { zmensi: async (f) => (await import('../poznamky/fotky')).zmensi(f) }))
       if (v.pridane === 0 && v.chyby.length > 0) oznamChybu(txt().nastavenia.importZle)
       else oznam(txt().nastavenia.importHotovo(v.pridane))
     } catch {
@@ -123,8 +137,24 @@
         {/each}
       </div>
     </fieldset>
+    <div>
+      <h2>{txt().nastavenia.hodiny}</h2>
+      <Segment popis={txt().nastavenia.hodiny} hodnota={vzhlad.teraz.hodiny} zmena={(hodiny) => nastavVzhlad({ hodiny })} moznosti={HODINY.map((id) => ({ id, text: id === '24' ? '17:00' : '5:00 PM' }))} />
+    </div>
     <VyberJazyka />
+    <div class="lista">
+      <h2>{txt().nastavenia.lista.nadpis}</h2>
+      <div class="casti">
+        <button class="tl" onclick={() => (okno = 'lista')}><Ikona meno="dalsie" velkost={22} />{txt().nastavenia.lista.upravit}</button>
+        <button class="tl" onclick={() => (okno = 'prehlad')}><Ikona meno="prehlad" velkost={22} />{txt().nastavenia.lista.prehlad}</button>
+      </div>
+    </div>
   </section>
+
+  {#if Upozornenia}<Upozornenia />{/if}
+  {#if Diktovanie}<Diktovanie />{/if}
+  {#if Ucitel}<Ucitel />{/if}
+  {#if Windows}<Windows />{/if}
 
   {#if instalacia !== 'netreba'}
     <section class="harok karta plocha">
@@ -206,6 +236,8 @@
   <Skratky zavri={() => (okno = undefined)} />
 {:else if okno === 'licencie'}<Licencie zavri={() => (okno = undefined)} />{/if}
 {#if okno === 'zmazanie'}<ZmazanieUctu {exportuj} zavri={() => (okno = undefined)} />{/if}
+{#if okno === 'lista'}<OknoListy zavri={() => (okno = undefined)} />{/if}
+{#if okno === 'prehlad'}<Lenivo nacitaj={() => import('../prehlad/nacitaj').then((m) => m.nacitajUpravu())} vlastnosti={{ zavri: () => (okno = undefined) }} />{/if}
 {#if okno === 'plocha'}<NaPlochu zavri={() => (okno = undefined)} />{/if}
 
 <style>
@@ -230,7 +262,7 @@
   }
   .farby {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
     gap: 8px;
   }
   label {
@@ -299,6 +331,11 @@
       radial-gradient(ellipse at 78% 124%, var(--k2) 34px, transparent 34.5px),
       radial-gradient(circle at 60% 68%, var(--slnko) 11px, transparent 11.5px),
       linear-gradient(var(--n1), var(--n2) 45%, var(--n3));
+  }
+  .casti {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .plocha {
     gap: var(--m-3);

@@ -7,6 +7,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { nahlad } from './logika'
+  import MalaFotka from './MalaFotka.svelte'
 
   let {
     poznamka,
@@ -37,7 +38,7 @@
   {#if dotaz}{#each useky(text, dotaz) as u, i (i)}{#if u.zhoda}<mark>{u.text}</mark>{:else}{u.text}{/if}{/each}{:else}{text}{/if}
 {/snippet}
 
-<button class="riadok" class:otvorena aria-current={otvorena || undefined} data-poznamka={poznamka.id} onclick={(e) => otvor(e.detail === 0)}>
+<button class="riadok" class:otvorena class:sFotkou={poznamka.prilohy.length > 0} aria-current={otvorena || undefined} data-poznamka={poznamka.id} onclick={(e) => otvor(e.detail === 0)}>
   <span class="okraj">
     <time datetime={new Date(poznamka.upravene).toISOString()} title={datum(poznamka.upravene, txt())}>{naOkraj(poznamka.upravene, teraz, txt())}</time>
     {#if poznamka.pripnuta}<span class="pripnute"><Ikona meno="pripnute" velkost={18} /><span class="len-citacka">{txt().poznamky.pripnute}</span></span>{/if}
@@ -57,11 +58,17 @@
       </span>
     {/if}
   </span>
+  {#if poznamka.prilohy[0]}<span class="fotka"><span class="len-citacka">{txt().poznamky.sFotkou}</span><MalaFotka id={poznamka.prilohy[0]} poznamka={poznamka.id} strana={52} /></span>{/if}
 </button>
 
 <style>
   .riadok {
     align-items: stretch;
+    /* Pri veľkom písme je čas širší než okraj; stĺpec sa roztiahne podľa neho, aby neprešiel cez názov. */
+    grid-template-columns: minmax(var(--okraj), max-content) minmax(0, 1fr);
+  }
+  .riadok.sFotkou {
+    grid-template-columns: minmax(var(--okraj), max-content) minmax(0, 1fr) auto;
   }
   .riadok.otvorena {
     background: var(--pero-jemne);
@@ -71,7 +78,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    padding-top: 15px;
+    padding: 15px 6px 0 0;
     color: var(--text-3);
     font-size: var(--p-1);
     font-weight: 550;
@@ -84,6 +91,10 @@
   }
   .pripnute {
     color: var(--pero);
+  }
+  .fotka {
+    align-self: center;
+    margin-right: var(--m-4);
   }
   .riadok > .obsah {
     flex-direction: column;

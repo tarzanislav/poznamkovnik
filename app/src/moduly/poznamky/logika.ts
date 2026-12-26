@@ -24,11 +24,11 @@ export function riadkyUryvku(uryvok: string): readonly RiadokUkazky[] {
 }
 
 /** Nadpis riadka a dva riadky ukážky. Poznámka bez názvu sa volá podľa prvého riadka. */
-export function nahlad(p: Pick<Poznamka, 'nazov' | 'uryvok'>, t: Texty): { readonly nazov: string; readonly riadky: readonly RiadokUkazky[] } {
+export function nahlad(p: Pick<Poznamka, 'nazov' | 'uryvok'> & Partial<Pick<Poznamka, 'prilohy'>>, t: Texty): { readonly nazov: string; readonly riadky: readonly RiadokUkazky[] } {
   const riadky = riadkyUryvku(p.uryvok)
   if (p.nazov.trim()) return { nazov: p.nazov, riadky: riadky.slice(0, 2) }
   const [prvy, ...ostatne] = riadky
-  return prvy ? { nazov: prvy.text, riadky: ostatne.slice(0, 2) } : { nazov: t.poznamky.prazdna, riadky: [] }
+  return prvy ? { nazov: prvy.text, riadky: ostatne.slice(0, 2) } : { nazov: p.prilohy?.length ? t.editor.fotkaNadpis : t.poznamky.prazdna, riadky: [] }
 }
 
 export interface Filter {

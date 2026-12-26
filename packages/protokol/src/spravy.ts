@@ -7,6 +7,7 @@
 // novšia položka nezhodila celú správu. Rozoberá ich `dekodujObalku`, `dekodujZaznam`, `dekodujBalik`.
 
 import { bajtyNaText, type Bajty, Citac, dekodujZoznam, kodujZoznam, spoj, textNaBajty, Zapisovac } from './bajty'
+import { BUDIKY, DLZKA_BALIKA_UPOZORNENIA, hlavickaBudikov, hlavickaBudikyMam, jeUplna, type SpravaBudiky, type SpravaBudikyMam } from './budiky'
 import { ChybaProtokolu, poskodene, velke } from './chyba'
 import { DEN, LIMITY } from './konstanty'
 import { aleboNic, anoNie, bajty, cislo, hex, id, jedno, mapaId, nepovinne, objekt, type Pole, u32, vzor, zoznam } from './polia'
@@ -103,6 +104,11 @@ export interface SpravyKlienta {
    * `predzvesti`. Je to len informácia; bez odpovede.
    */
   caka: Caka
+  /**
+   * Zmena zoznamu upozornení mojich zariadení (0009 B1), len v súkromnom priestore a len serveru, ktorý poslal
+   * `budiky_mam`. Zmení sa celá alebo vôbec. Odpoveď: `budiky_mam` všetkým spojeniam, alebo `chyba`.
+   */
+  budiky: SpravaBudiky
 }
 
 // ───────────── Server → klient ─────────────
@@ -224,6 +230,11 @@ export interface SpravyServera {
    * keď uplynie `do`.
    */
   predzvesti: { readonly zoznam: readonly PredzvestServera[] }
+  /**
+   * Upozornenia, ktoré má server doručiť. Príde po prihlásení do súkromného priestoru, po každej zmene a po doručení.
+   * Server, ktorý upozornenia nedoručuje (starší alebo s vypnutým nastavením), ju nepošle nikdy.
+   */
+  budiky_mam: SpravaBudikyMam
   /** Riadiaca správa bola vykonaná. */
   hotovo: { readonly na: 'odovzdaj_okruh' | 'zablokuj' }
   chyba: {
@@ -251,13 +262,14 @@ export type SpravaServera = { [K in TypSpravyServera]: { readonly typ: K } & Spr
 
 // ───────────── Popis na sieti ─────────────
 
-type MenoTela = 'obalky' | 'zaznamy' | 'baliky' | 'zaznam' | 'vyrok'
+type MenoTela = 'obalky' | 'zaznamy' | 'baliky' | 'upozornenia' | 'zaznam' | 'vyrok'
 /** Telo, ktoré je zoznam: najviac položiek, najviac bajtov na položku. */
 const ZOZNAMY: Partial<Record<MenoTela, readonly [number, number]>> = {
   // Veľkosť jednotlivej obálky posudzuje `dekodujObalku`, aby odmietnutie patrilo len jej.
   obalky: [LIMITY.obalokVDavke, LIMITY.ramec],
   zaznamy: [LIMITY.zaznamovVSprave, LIMITY.zaznam],
   baliky: [LIMITY.balikovVSprave, LIMITY.balik],
+  upozornenia: [BUDIKY.naZariadenie, DLZKA_BALIKA_UPOZORNENIA],
 }
 
 interface Popis {
@@ -280,7 +292,7 @@ const druhPriestoru: Pole<DruhPriestoruNaSieti> = jedno('sukromny', 'rodina')
 
 const typyKlienta = [
   'ahoj', 'zaloz', 'posli', 'daj', 'clenstvo', 'daj_clenstvo', 'epocha', 'odovzdaj_okruh', 'daj_kluce',
-  'zablokuj', 'zmaz_prilohu', 'zmaz_priestor', 'caka',
+  'zablokuj', 'zmaz_prilohu', 'zmaz_priestor', 'caka', 'budiky',
 ] as const satisfies readonly TypSpravyKlienta[]
 
 const caka = { okruh, doky: zoznam(id, LIMITY.dokumentovVPredzvesti), pocet: u32, kod: cislo(99) }
@@ -306,6 +318,7 @@ const KLIENT: Readonly<Record<TypSpravyKlienta, Popis>> = {
   zmaz_prilohu: popis(11, objekt<SpravyKlienta['zmaz_prilohu']>({ id })),
   zmaz_priestor: popis(12, objekt<Hlavicka<SpravyKlienta['zmaz_priestor']>>({}), 'vyrok'),
   caka: popis(13, objekt<Caka>({ ...caka, vek: cislo(), este: cislo(DEN) })),
+  budiky: popis(14, hlavickaBudikov, 'upozornenia'),
 }
 
 const vysledok: Pole<VysledokObalky> = (() => {
@@ -356,6 +369,7 @@ const SERVER: Readonly<Record<TypSpravyServera, Popis>> = {
   predzvesti: popis(76, objekt<SpravyServera['predzvesti']>({
     zoznam: zoznam(objekt<PredzvestServera>({ ...caka, od: cislo(), do: cislo(), zariadenie: id, clen: id }), LIMITY.predzvesti),
   })),
+  budiky_mam: popis(77, hlavickaBudikyMam),
   hotovo: popis(74, objekt<SpravyServera['hotovo']>({ na: jedno('odovzdaj_okruh', 'zablokuj') })),
   chyba: popis(127, objekt<SpravyServera['chyba']>({
     kod: jedno(
@@ -420,7 +434,11 @@ function dekoduj(cisla: ReadonlyMap<number, readonly [string, Popis]>, ramec: Ui
 
 export const kodujSpravuKlienta = (s: SpravaKlienta): Bajty => koduj(KLIENT[s.typ], s)
 export const kodujSpravuServera = (s: SpravaServera): Bajty => koduj(SERVER[s.typ], s)
-export const dekodujSpravuKlienta = (ramec: Uint8Array): SpravaKlienta => dekoduj(KLIENT_CISLA, ramec) as SpravaKlienta
+export const dekodujSpravuKlienta = (ramec: Uint8Array): SpravaKlienta => {
+  const s = dekoduj(KLIENT_CISLA, ramec) as SpravaKlienta
+  if (s.typ === 'budiky' && !jeUplna(s)) throw poskodene('budíky')
+  return s
+}
 export const dekodujSpravuServera = (ramec: Uint8Array): SpravaServera => dekoduj(SERVER_CISLA, ramec) as SpravaServera
 
 /** Dĺžka, ktorú obálky zaberú v tele správy `posli`; klient podľa nej delí odosielanie na dávky. */

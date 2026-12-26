@@ -4,7 +4,7 @@
   import { untrack } from 'svelte'
   import { cesta } from '../lib/cesta.svelte'
   import { vrchneOkno } from '../lib/okna.svelte'
-  import { oznamy, podrzToast, pustToast, type Toast, upracOznamy, zavriToast } from '../lib/toasty.svelte'
+  import { oznamy, podrzToast, poPrechode, pustToast, type Toast, upracOznamy, zavriPridane, zavriToast } from '../lib/toasty.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import Ikona from './Ikona.svelte'
 
@@ -23,6 +23,8 @@
   $effect(() => {
     if (oznamy.vsetky.length === 0 || vrchneOkno()) return
     const zmeraj = new ResizeObserver(() => {
+      // Pri otvorenej klávesnici je oznam hore a koniec zoznamu nezakrýva.
+      if (document.documentElement.hasAttribute('data-klavesnica')) return
       const { top, height } = toasty.getBoundingClientRect()
       const lista = document.querySelector('nav')?.getBoundingClientRect()
       // Na počítači je lišta vľavo, nie dole.
@@ -37,28 +39,31 @@
   })
   $effect(() => {
     void cesta.teraz
+    untrack(poPrechode)
     if (untrack(() => oznamy.vsetky.length) > 0) return
     miesta = 0
     document.documentElement.style.removeProperty('--pod-oznamom')
   })
 </script>
 
-<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} />
+<svelte:document onvisibilitychange={() => document.visibilityState === 'visible' && upracOznamy()} oninput={(e) => (e.target as Element).closest('.pole-pridat, .telo-poznamky') && zavriPridane()} />
 
 {#snippet toast(t: Toast)}
-  <div class="toast" class:chyba={t.druh === 'chyba'} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>
+  <div class="toast" class:chyba={t.druh === 'chyba'} class:dve={t.dalsia !== undefined} role="presentation" onpointerenter={() => podrzToast(t.id, 'ukazovatel')} onpointerleave={() => pustToast(t.id, 'ukazovatel')} onfocusin={() => podrzToast(t.id, 'fokus')} onfocusout={() => pustToast(t.id, 'fokus')}>
     {#if t.druh === 'chyba'}<Ikona meno="pozor" velkost={22} />{/if}
     <!-- Percentá len pre oči: čítačka by inak čítala každú zmenu. Text povie, čo sa deje. -->
     <p>{t.text}{#if t.podiel !== undefined}&nbsp;<span class="podiel" aria-hidden="true">{Math.floor(t.podiel * 100)} %</span>{/if}</p>
-    {#if t.akcia}
-      <button
-        class="akcia"
-        onclick={() => {
-          t.akcia?.spusti()
-          zavriToast(t.id)
-        }}>{t.akcia.text}</button
-      >
-    {/if}
+    {#each [t.akcia, t.dalsia] as a, i (i)}
+      {#if a}
+        <button
+          class="akcia"
+          onclick={() => {
+            a.spusti()
+            zavriToast(t.id)
+          }}>{a.text}</button
+        >
+      {/if}
+    {/each}
     {#if t.podiel !== undefined}<i class="ciara" aria-hidden="true" style:width="{t.podiel * 100}%"></i>{/if}
     <button class="zavri" aria-label={txt().spolocne.zavrietOznam} onclick={() => zavriToast(t.id)}><Ikona meno="zavriet" velkost={18} /></button>
   </div>
@@ -92,8 +97,10 @@
     padding: 0 var(--m-3);
     pointer-events: none;
   }
-  /* Okno na telefóne vychádza zdola a tlačidlá má dole, preto je v ňom oznam hore. */
-  .v-okne {
+  /* Okno na telefóne vychádza zdola a tlačidlá má dole, preto je v ňom oznam hore. Pri otvorenej klávesnici je hore
+     stále: nad klávesnicou by na malom telefóne zakryl skoro celý zoznam aj to, čo človek práve píše. */
+  .v-okne,
+  :global([data-klavesnica]) .toasty {
     top: calc(var(--hore) + var(--m-3));
     bottom: auto;
   }
@@ -152,6 +159,20 @@
     text-underline-offset: 4px;
     font-weight: 620;
     font-size: var(--p-2);
+  }
+  /* Dve tlačidlá sú pod textom, inak by mu na úzkom telefóne ostali dve slová na riadok. */
+  .dve {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .dve p {
+    order: -2;
+    flex-basis: calc(100% - var(--dotyk) - var(--m-2));
+    padding: 10px 0 0;
+  }
+  .dve .zavri {
+    order: -1;
+    align-self: flex-start;
   }
   .toast button:focus-visible {
     outline-color: currentColor;

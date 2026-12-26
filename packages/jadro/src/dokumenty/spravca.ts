@@ -15,7 +15,7 @@ import { NAJDLHSI_TEXT } from '../sifrovanie/obalky'
 import { nastavZnacky } from '../telo'
 import type { Databaza, RiadokDokumentu, Transakcia } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
-import { jeCelyDokument, projekcia, VERZIA_PROJEKCIE, zmazaneOd } from './projekcie'
+import { jeCelyDokument, jeDokumentUloh, prideleneHlavicky, projekcia, VERZIA_PROJEKCIE, zmazaneOd } from './projekcie'
 import { doBajtov, pokryva, type RozsahZmeny, rozsahZmeny, spojRozsah, type Verzia, verziaDokumentu, zBajtov } from './verzie'
 
 /** Verzia schémy, ktorú píše táto verzia jadra, a najvyšší `citatel_min`, ktorý vie upravovať (0001 §7). */
@@ -62,8 +62,14 @@ export class Dok {
   plne = false
   /** Verzia, ktorú má dokument mať, keď uložené zmeny stoja na niečom, čo v zariadení chýba. */
   chyba: Verzia | undefined
+  /** V úložisku z dokumentu neostalo nič, hoci jeho riadok hovorí, že tu bol. */
+  strateny = false
   /** Koľko miestnych zmien čaká na zápis alebo sa práve zapisuje. */
   zapisujeSa = 0
+  /** Posledná miestna zmena, ktorá sa ešte ukladá. */
+  poslednyZapis: Promise<void> | undefined
+  /** Práve bežiace zhustenie; druhé popri ňom by len čakalo na to isté. */
+  zhustuje: Promise<void> | undefined
   /** V pamäti je zmena, ktorá sa neuložila; pred ďalším použitím sa dokument načíta znova. */
   pokazeny = false
   zrusOdber: () => void = () => {}
@@ -85,11 +91,24 @@ export class Dok {
   }
   /**
    * Základ sa neuložil (plné úložisko pri príjme), zmena na ňom postavená áno. Obsah sa preto nedá zobraziť ani
-   * meniť, kým ho server nepošle znova; dokument by vyzeral prázdny.
+   * meniť, kým ho server nepošle znova; dokument by vyzeral prázdny. To isté platí, keď sa obsah z úložiska stratil.
    */
   get neuplny(): boolean {
-    if (this.chyba !== undefined && pokryva(this.verzia(), this.chyba)) this.chyba = undefined
-    return this.chyba !== undefined
+    if (this.chyba === undefined && !this.strateny) return false
+    const mam = this.verzia()
+    if (this.chyba !== undefined && pokryva(mam, this.chyba)) this.chyba = undefined
+    if (mam.size > 0) this.strateny = false
+    return this.chyba !== undefined || this.strateny
+  }
+  /** Z obsahu v zariadení neostalo vôbec nič, ani zmena, ktorá by čakala na chýbajúci základ. */
+  get bezObsahu(): boolean {
+    return this.neuplny && this.strateny && this.riadkov === 0
+  }
+  /** Obsah už nikde nie je; píše sa do prázdneho. Čo by z pôvodného ešte niekto poslal, sa s novým spojí. */
+  zacniZnova(): void {
+    this.strateny = false
+    this.chyba = undefined
+    delete this.riadok.odoslane
   }
   get lenNaCitanie(): boolean {
     const min = this.doc.getMap('meta').get('citatel_min')
@@ -109,6 +128,10 @@ export interface OdberatelZmien {
   spinavy(riadok: RiadokDokumentu, ucely: ReadonlySet<string>): void
   /** Rozpísaný text sa nepodarilo uložiť; ostáva v pamäti a skúsi sa znova. */
   neulozene(riadok: RiadokDokumentu): void
+  /** Obsah dokumentu, ktorý tu už bol, v úložisku nie je; server ho má poslať znova. */
+  chybaObsah(riadok: RiadokDokumentu): void
+  /** Obsah nemá ani server a dokument sa nedá zmazať, lebo musí byť vždy (predvolený zoznam); smie sa začať prázdny. */
+  smieZacatZnova(riadok: RiadokDokumentu): boolean
 }
 
 /** Účel zmeny, ktorú do dokumentu zapísal editor. */
@@ -213,8 +236,25 @@ export class SpravcaDokumentov {
     const d = new Dok({ ...kam, okruh: riadok.okruh, druh: riadok.druh || kam.druh }, riadok, doc)
     d.riadkov = riadkov
     d.chyba = chyba
+    this.#hladajStratu(d)
     this.#pripoj(d)
     return d
+  }
+
+  /** Riadok a obsah sa ukladajú spolu. Keď riadok niečo opisuje a obsah je prázdny, stratil sa; prázdny dokument by ho prekryl. */
+  #hladajStratu(d: Dok): void {
+    const { riadok: r } = d
+    if (r.zmazaneTrvalo || d.verzia().size > 0) return
+    const odoslane = zBajtov(r.odoslane)
+    const opisany = typeof (r.hlavicka as { vytvorene?: unknown } | undefined)?.vytvorene === 'number'
+    if (!opisany && odoslane.size === 0) return
+    // Ostatné dokumenty (pripomienky, zošity…) sú spoločné pre veľa vecí. Písať sa do nich dá ďalej, server zmeny spojí.
+    if (jeCelyDokument(d.druh)) {
+      d.strateny = true
+      if (odoslane.size > 0) d.chyba = odoslane
+    }
+    // Čo je v miestnom koši, to už server celé poslal a text medzi tým nebol.
+    if (r.vKosiOd === undefined) this.odberatel.chybaObsah(r)
   }
 
   #pripoj(d: Dok): void {
@@ -227,7 +267,19 @@ export class SpravcaDokumentov {
     })
   }
 
+  #upratuje = false
+  /** Pýta si ho každé uvoľnenie dokumentu, beží však vždy len jedno: inak by pomalé úložisko zahltili stovky rovnakých zápisov. */
   async #upratVolne(): Promise<void> {
+    if (this.#upratuje) return
+    this.#upratuje = true
+    try {
+      await this.#zatvorVolne()
+    } finally {
+      this.#upratuje = false
+    }
+  }
+
+  async #zatvorVolne(): Promise<void> {
     const volne = [...this.#hotove.values()].filter((d) => d.drzane === 0 && d.neulozene.length === 0).sort((a, b) => a.poslednePouzitie - b.poslednePouzitie)
     for (const d of volne.slice(0, Math.max(0, volne.length - NAJVIAC_VOLNYCH / 2))) await this.#zatvorDok(d)
   }
@@ -272,7 +324,10 @@ export class SpravcaDokumentov {
       if (d.pokazeny) await this.#nacitajZnova(d)
       if (d.riadok.zmazaneTrvalo) throw new Chyba('nenajdene')
       if (d.lenNaCitanie) throw new Chyba('len_na_citanie')
-      if (d.neuplny) throw new Chyba('offline', 'časť dokumentu v zariadení chýba, treba ju stiahnuť znova')
+      if (d.neuplny) {
+        if (!d.bezObsahu || !this.odberatel.smieZacatZnova(d.riadok)) throw new Chyba('offline', 'časť dokumentu v zariadení chýba, treba ju stiahnuť znova')
+        d.zacniZnova()
+      }
       // Rozpracovaná transakcia editora patrí jemu, nie tomuto zápisu.
       d.doc.commit()
       const zachytene: Uint8Array[] = (d.zachytene = [])
@@ -297,7 +352,9 @@ export class SpravcaDokumentov {
         }
         throw chyba.e
       }
-      ulozene = Promise.all(zachytene.map((b) => this.#zarad(d, b, ucel)))
+      // Keď netreba nič zmeniť, lebo to isté práve ukladá zápis pred týmto, platí to až s ním; keď zlyhá, nie je uložené ani toto.
+      // Pri otvorenej poznámke zmena, ktorá sa uložiť nedala, čaká v pamäti; `ulozZvysok` ju skúsi znova.
+      ulozene = zachytene.length === 0 ? (d.poslednyZapis ?? (d.neulozene.length > 0 ? this.ulozZvysok(d) : Promise.resolve())) : Promise.all(zachytene.map((b) => this.#zarad(d, b, ucel)))
       // Chybu uloženia oznamuje `await` nižšie; tu len nesmie ostať neodchytená.
       ulozene.catch(() => {})
       if (chyba !== undefined) throw chyba.e
@@ -317,6 +374,12 @@ export class SpravcaDokumentov {
       })
     for (const b of d.neulozene.splice(0)) vloz(b, EDITOR).catch(() => {})
     const v = vloz(bajty, ucelZmeny)
+    // Rozpísaný text sa po zlyhaní nezahodí a skúša sa znova, preto naň nikto iný nečaká.
+    if (ucelZmeny !== EDITOR) {
+      d.poslednyZapis = v
+      const hotovo = (): void => void (d.poslednyZapis === v && (d.poslednyZapis = undefined))
+      v.then(hotovo, hotovo)
+    }
     d.riadok.spinavy = true
     this.odberatel.zmena(d)
     this.#zapisuje ??= Promise.resolve().then(() => this.#zapisujDavky())
@@ -428,7 +491,16 @@ export class SpravcaDokumentov {
     const novy = riadok ?? { priestor: d.kam.priestor, dok: d.kam.dok, okruh: d.kam.okruh, druh: d.druh, spinavy: false }
     for (const k of Object.keys(d.riadok)) if (!(k in novy)) delete (d.riadok as unknown as Record<string, unknown>)[k]
     Object.assign(d.riadok, novy)
+    d.strateny = false
+    this.#hladajStratu(d)
     this.#pripoj(d)
+    // Riadok mohol popri zlyhanom zápise uložiť niekto iný (príjem, potvrdenie) aj s hlavičkou zmeny, ktorá sa neuložila;
+    // zoznam by potom ukazoval, čo v dokumente nie je. Platí obsah.
+    if (d.verzia().size > 0 && !d.neuplny) {
+      const ulozena = JSON.stringify(d.riadok.hlavicka)
+      this.prepocitaj(d, false)
+      if (JSON.stringify(d.riadok.hlavicka) !== ulozena) void this.db.zapis(['dokumenty'], (t) => t.uloz('dokumenty', d.riadok)).catch(() => {})
+    }
     this.odberatel.zmena(d)
     this.odberatel.riadok(d.riadok)
   }
@@ -456,10 +528,12 @@ export class SpravcaDokumentov {
     const r = d.riadok
     if (r.zmazaneTrvalo) return
     const druh = d.doc.getMap('meta').get('druh')
-    if (typeof druh === 'string') r.druh = druh
+    // Prázdny druh zapísala len pokazená aplikácia; čo o dokumente vieme, platí ďalej.
+    if (typeof druh === 'string' && druh !== '') r.druh = druh
     const h = projekcia(r.druh, d.doc)
     if (h === undefined) delete r.hlavicka
     else r.hlavicka = r.vKosiOd === undefined ? h : { ...h, zmazane: r.vKosiOd }
+    if (jeDokumentUloh(r.druh)) r.pridelene = prideleneHlavicky(d.doc.getMap(r.druh).toJSON() as Record<string, unknown>)
     r.verziaProjekcie = VERZIA_PROJEKCIE
     const zmazane = zmazaneOd(h)
     if (zmazane === undefined) delete r.videneZmazanie
@@ -539,7 +613,11 @@ export class SpravcaDokumentov {
    * Miestny snapshot. V jednej transakcii sa zmažú len riadky, ktoré exportovaný dokument naozaj
    * obsahuje; zmena, ktorá pribudla medzitým alebo čaká na inú, ostáva.
    */
-  async zhusti(d: Dok): Promise<void> {
+  zhusti(d: Dok): Promise<void> {
+    return (d.zhustuje ??= this.#zhusti(d).finally(() => (d.zhustuje = undefined)))
+  }
+
+  async #zhusti(d: Dok): Promise<void> {
     if (d.pokazeny || d.riadok.zmazaneTrvalo) return
     await this.vyprazdni()
     if (d.pokazeny || d.riadok.zmazaneTrvalo) return
@@ -571,6 +649,17 @@ export class SpravcaDokumentov {
     })
     d.zrusOdber()
     d.zrusOdber = () => {}
+  }
+
+  /** Zahodí dokument aj s riadkom, akoby tu nikdy nebol: čo z neho ešte niekto pošle, založí ho znova. */
+  async zabudniUplne(r: RiadokDokumentu): Promise<void> {
+    this.zabudni(r.priestor, r.dok)
+    await this.db.zapis(['snimky', 'zmeny', 'odlozene', 'prilohy', 'dokumenty', 'miestne'], async (t) => {
+      await t.zmazObsah(r.priestor, r.dok)
+      t.zmaz('dokumenty', [r.priestor, r.dok])
+    })
+    this.riadky.get(r.priestor)?.delete(r.dok)
+    this.odberatel.riadok(r)
   }
 
   uloz(t: Transakcia, r: RiadokDokumentu): void {

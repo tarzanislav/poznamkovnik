@@ -67,9 +67,17 @@ describe(`nemenné hodnoty`, () => {
     expect(json('app/public/manifest.webmanifest')).toMatchObject({ id: '/', start_url: '/', scope: '/' })
     vDokumente('`id` = `/`, `start_url` = `/`, `scope` = `/`', '`/sw.js`')
     vDokumente('`prevezmi`, `vrat`, `stav`', '`poznamkovnik-pokoj`', '`poznamkovnik-okno`', '`uloziste-citatel-min`')
-    for (const s of ["'prevezmi'", "'vrat'", "'stav'", 'doplnit', "'aktivna'", "'predosla'", "'pouzi'"]) expect(text('app/zostavenie/sw.js'), s).toContain(s)
+    for (const s of ["'prevezmi'", "'vrat'", "'stav'", 'doplnit', "'aktivna'", "'predosla'", "'pouzi'", "'ukazane'", "'vyzva'", 'otvor:']) expect(text('app/zostavenie/sw.js'), s).toContain(s)
     expect(text('packages/jadro/src/ulozisko/databaza.ts')).toContain("CITATEL_MIN = 'uloziste-citatel-min'")
     expect(text('app/src/platforma/web-verzia.ts')).toMatch(/\.register\('\/sw\.js', \{ scope: '\/'/)
+
+    // Upozornenia do zavretej aplikácie: zariadenia a server s rôznou verziou si ich posielajú navzájom.
+    vDokumente('`ukazane`, `{ vyzva }`', '`{ otvor }`', '`dorucovanie`', '`odber` a `odozvy`', '`pn1-budik`', '`budiky` (14) a `budiky_mam` (77)', 'balík 1 126 bajtov, text doplnený na 1 024')
+    expect(text('packages/protokol/src/budiky.ts')).toContain('DLZKA_TEXTU_UPOZORNENIA = 1024\nexport const DLZKA_BALIKA_UPOZORNENIA = 86 + DLZKA_TEXTU_UPOZORNENIA + 16\n')
+    expect(text('packages/protokol/src/spravy.ts')).toMatch(/budiky: popis\(14, [^]*budiky_mam: popis\(77, /)
+    expect(text('packages/jadro/src/jadro.ts')).toContain("'pn1-budik'")
+    expect(text('packages/jadro/src/jadro.ts')).toContain("DORUCOVANIE = 'dorucovanie'")
+    expect(text('server/src/priestor.ts')).toContain("BUDIKY_UCTU = 'budiky'")
 
     // Miestne úložisko.
     vDokumente('**`poznamkovnik`**', '`poznamkovnik-jadro`', ...OBCHODY.map((o) => `\`${o}\``))
@@ -78,13 +86,22 @@ describe(`nemenné hodnoty`, () => {
       for (const o of OBCHODY) expect(jadro, o).toMatch(new RegExp(`['"\\s{,]${o}['"]?\\b`))
     }
 
-    // Obal pre Android (a neskôr Windows).
+    // Obal pre Android a Windows.
     vDokumente('**`app.poznamkovnik`**', '`allowBackup="false"`')
     if (je(TAURI)) {
       const t = json(TAURI)
       expect(t).toMatchObject({ identifier: 'app.poznamkovnik', productName: 'Poznámkovník' })
       for (const okno of t.app.windows) expect(okno.useHttpsScheme).toBe(true)
       expect(text(TAURI)).not.toContain('androidTauriProtocolHostname')
+
+      const w = json('src-tauri/tauri.windows.conf.json')
+      expect([w.identifier, w.productName, w.version]).toEqual([undefined, undefined, undefined])
+      expect(w).toMatchObject({ mainBinaryName: 'poznamkovnik', bundle: { publisher: 'Poznámkovník', windows: { allowDowngrades: false, nsis: { installMode: 'currentUser' } } } })
+      expect(w.app.windows.map((o) => [o.label, o.useHttpsScheme])).toEqual([['main', true]])
+      // Rust si meno a Id drží sám: podľa nich hľadá kľúče, bežiacu aplikáciu, spúšťanie s Windows a posiela oznámenia.
+      const rust = ['mod', 'system', 'uschova'].map((m) => text(`src-tauri/src/windows/${m}.rs`)).join('\n')
+      for (const s of [`const ID: &str = "${t.identifier}"`, `const MENO: &str = "${t.productName}"`, 'const POVOD: &str = "https://tauri.localhost"', '.join("uschova")', '"poznamkovnik-uschova-1|{nazov}"', '"{nazov}.bin"', 'const NA_POZADI: &str = "--na-pozadi"', 'const UKONCI: &str = "--ukonci"', String.raw`w!("Local\\app.poznamkovnik")`]) expect(rust, s).toContain(s)
+      vDokumente('`mainBinaryName`', '(`currentUser`)', String.raw`\uschova\<meno>.bin`, '`poznamkovnik-uschova-1|<meno>`', String.raw`Local\app.poznamkovnik`, '`--na-pozadi`', '`--ukonci`', '`m12.skratka`')
     }
     if (je(MANIFEST_ANDROID)) {
       expect(text(MANIFEST_ANDROID)).toContain('android:allowBackup="false"')

@@ -5,6 +5,7 @@
 
 import type { IdHex } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
+import type { PridelenaUloha } from '../dokumenty/projekcie'
 
 export const MENO_DATABAZY = 'poznamkovnik'
 export const MENO_ZAMKU = 'poznamkovnik-jadro'
@@ -50,9 +51,13 @@ export interface RiadokDokumentu {
   druh: string
   /** Kópia údajov na zoznamy; odvodená z obsahu, dá sa kedykoľvek postaviť znova. */
   hlavicka?: unknown
+  /** Pri pripomienkach a termínoch: komu ktorá patrí. Tiež len odpis z obsahu. */
+  pridelene?: Readonly<Record<string, PridelenaUloha>>
   verziaProjekcie?: number
   /** Verzia Loro (kódovaný VersionVector), o ktorej viem, že je na serveri. */
   odoslane?: Uint8Array
+  /** Obsah fotky už raz odchádzal. Potvrdenie sa mohlo stratiť, preto `odoslane` samo nedokazuje, že ju server nemá. */
+  vyslane?: true
   /** Má zmeny, ktoré na serveri nie sú. */
   spinavy: boolean
   nahrobok?: StavNahrobku
@@ -122,6 +127,12 @@ export interface ZaciatokEpochy {
   readonly znacka: string
 }
 
+/** Kvóta zmien priestoru podľa servera, v bajtoch. */
+export interface KvotaPriestoru {
+  readonly zmeny: number
+  readonly zmeny_max: number
+}
+
 export interface RiadokPriestoru {
   readonly priestor: IdHex
   readonly druh: 'sukromny' | 'rodina'
@@ -131,6 +142,8 @@ export interface RiadokPriestoru {
   docitaneK?: number
   /** Overený výrok o zmazaní priestoru; synchronizácia je natrvalo zastavená. */
   zmazany?: number
+  /** Koľko miesta má priestor na serveri a koľko je z neho obsadené; aj bez signálu treba vedieť, či sa fotka zmestí. */
+  kvota?: KvotaPriestoru
 }
 
 export interface RiadokClenstva {

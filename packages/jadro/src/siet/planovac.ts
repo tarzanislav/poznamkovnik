@@ -40,8 +40,8 @@ export const CASY_ODOSLANIA = {
 export const DOPISANE_PO = 5000
 
 const POKOJNE: Readonly<Record<string, (ucel: string) => boolean>> = {
-  // Presun je zdieľanie s rodinou alebo jeho zrušenie; na to niekto čaká.
-  poznamka: (ucel) => ucel !== 'presun',
+  // Presun je zdieľanie s rodinou alebo jeho zrušenie, fotka býva bloček alebo oznam pre ostatných; na to niekto čaká.
+  poznamka: (ucel) => ucel !== 'presun' && ucel !== 'priloha',
   zosity: (ucel) => ucel !== 'presun',
   // Našepkávač položiek; samotná položka ide v dokumente zoznamu.
   nakup: (ucel) => ucel === 'pamat',

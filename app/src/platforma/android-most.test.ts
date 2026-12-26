@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { Aktualizacie, ChybaObalu, KONTROLA, naBase64, naChybu, NAVRAT, ODSTUPY, PONUKA, ukon, uschovaAndroid, vzhladPozadia, zBase64, type Volaj } from './android-most'
+import { Aktualizacie, ChybaObalu, hlasAndroid, KONTROLA, naBase64, naChybu, NAVRAT, ODSTUPY, PONUKA, ukon, telefonAndroid, uschovaAndroid, vezmiZdielane, vzhladPozadia, zBase64, type Volaj } from './android-most'
 
 function falosny(odpovede: Record<string, (a: Record<string, unknown>) => unknown>) {
   const volania: string[] = []
@@ -52,6 +52,94 @@ describe('chyby', () => {
     expect(await ukon(Promise.reject({ code: 'zrusene' }))).toBe('zrusene')
     expect(await ukon(Promise.reject({ code: 'io' }))).toBe('nejde')
     expect(await ukon(Promise.resolve())).toBe('hotovo')
+  })
+})
+
+describe('zdieľanie z inej aplikácie', () => {
+  const telefon = (...odpovede: unknown[]) => {
+    const { volaj, volania } = falosny({ vezmi_zdielane: () => odpovede.shift() ?? {} })
+    return { volaj, volania }
+  }
+
+  it('text príde sám, bez fotiek', async () => {
+    expect(await vezmiZdielane(telefon().volaj)).toBeUndefined()
+    expect(await vezmiZdielane(telefon({ zdielane: { nazov: 'Recept', text: 'x' } }).volaj)).toEqual({ nazov: 'Recept', text: 'x' })
+    expect(await vezmiZdielane(telefon({ zdielane: { nazov: '', text: 'x', fotiek: 0 } }).volaj)).toEqual({ nazov: '', text: 'x' })
+  })
+
+  it('fotky prídu po jednej až po texte; nečitateľná je prázdna a neprekazí ostatné', async () => {
+    const { volaj, volania } = telefon({ zdielane: { nazov: '', text: 'výlet', fotiek: 3 } }, { typ: 'image/png', fotka: naBase64(new Uint8Array([1, 2])) }, { typ: 'image/jpeg', fotka: '' })
+    const z = await vezmiZdielane(volaj)
+    expect(z?.text).toBe('výlet')
+    const fotky = await z!.fotky!
+    expect(fotky.map((f) => [f.type, f.size])).toEqual([['image/png', 2], ['image/jpeg', 0], ['image/jpeg', 0]])
+    expect(volania).toHaveLength(4)
+  })
+
+  it('fotky, ktoré si predošlá stránka nestihla vziať, sa k novému textu neprimiešajú', async () => {
+    const z = await vezmiZdielane(telefon({ typ: 'image/png', fotka: 'AQI=' }, { zdielane: { nazov: '', text: 'nové' } }).volaj)
+    expect(z).toEqual({ nazov: '', text: 'nové' })
+  })
+})
+
+describe('čítanie nahlas', () => {
+  function priprava(odpovede: Parameters<typeof falosny>[0] = {}) {
+    let docitane!: (cislo: number) => void
+    const prihlas = vi.fn(async (prijemca: typeof docitane) => void (docitane = prijemca))
+    const { volaj, volania } = falosny(odpovede)
+    return { hlas: hlasAndroid(volaj, prihlas), volania, prihlas, docitane: (n: number) => docitane(n) }
+  }
+
+  it('pošle text s jazykom, koniec ohlási raz a na udalosti sa prihlási len raz', async () => {
+    const poslane: unknown[] = []
+    const { hlas, docitane, prihlas } = priprava({ hlas_citaj: (a) => void poslane.push(a) })
+    const koniec = vi.fn()
+    expect(await hlas.citaj('Osoľ vodu.', 'sk', koniec)).toBe(true)
+    expect(poslane).toEqual([{ cislo: 1, text: 'Osoľ vodu.', jazyk: 'sk' }])
+    docitane(1)
+    docitane(1)
+    expect(koniec).toHaveBeenCalledTimes(1)
+    await hlas.citaj('Vlož cestoviny.', 'sk', koniec)
+    expect(prihlas).toHaveBeenCalledTimes(1)
+  })
+
+  it('nové čítanie nahradí staré a oneskorený koniec starého nič neohlási', async () => {
+    const { hlas, docitane } = priprava()
+    const [stare, nove] = [vi.fn(), vi.fn()]
+    await hlas.citaj('a', 'sk', stare)
+    await hlas.citaj('b', 'sk', nove)
+    docitane(1)
+    expect([stare.mock.calls.length, nove.mock.calls.length]).toEqual([0, 0])
+    docitane(2)
+    expect([stare.mock.calls.length, nove.mock.calls.length]).toEqual([0, 1])
+  })
+
+  it('zastaví sa len to, čo sa číta, a koniec sa po zastavení neohlási', async () => {
+    const { hlas, volania, docitane } = priprava()
+    const koniec = vi.fn()
+    hlas.zastav()
+    expect(volania).toEqual([])
+    await hlas.citaj('a', 'sk', koniec)
+    hlas.zastav()
+    hlas.zastav()
+    docitane(1)
+    expect(volania).toEqual(['hlas_citaj', 'hlas_zastav'])
+    expect(koniec).not.toHaveBeenCalled()
+  })
+
+  it('zastavenie skôr, než sa čítanie stihlo začať, ho nezačne', async () => {
+    const { hlas, volania } = priprava()
+    const citanie = hlas.citaj('a', 'sk', () => {})
+    hlas.zastav()
+    expect(await citanie).toBe(true)
+    expect(volania).not.toContain('hlas_citaj')
+  })
+
+  it('chýbajúci hlas je odpoveď, iná chyba je chyba', async () => {
+    const bez = priprava({ hlas_citaj: () => { throw new ChybaObalu('bez_hlasu') } }).hlas
+    expect(await bez.citaj('a', 'sk', () => {})).toBe(false)
+    const zle = priprava({ hlas_citaj: () => { throw new ChybaObalu('nejde') } }).hlas
+    await expect(zle.citaj('a', 'sk', () => {})).rejects.toMatchObject({ kod: 'nejde' })
   })
 })
 
@@ -313,4 +401,56 @@ describe('aktualizácie', () => {
 it('ikony v lištách podľa jasu pozadia', () => {
   expect(vzhladPozadia(255, 255, 255)).toEqual({ tmavy: false, farba: '#ffffff' })
   expect(vzhladPozadia(18, 20, 23)).toEqual({ tmavy: true, farba: '#121417' })
+})
+
+describe('budíky v telefóne', () => {
+  const plan = { budiky: [], ticho: [], slova: { kanal: 'Pripomienky', odlozit: '', zmeskane: '', zmeskaneNadpis: '', zmeskaneText: '' } }
+  function telefon(odpovede: Record<string, unknown> = {}) {
+    const volania: [string, unknown][] = []
+    let tuknutie: (() => void) | undefined
+    const volaj = (async (prikaz: string, argumenty?: unknown) => {
+      volania.push([prikaz, argumenty])
+      return odpovede[prikaz] ?? {}
+    }) as Volaj
+    const t = telefonAndroid(volaj, (prijemca) => ((tuknutie = prijemca), () => void (tuknutie = undefined)))
+    return { t, volania, tukni: () => tuknutie?.(), pocuva: () => tuknutie !== undefined }
+  }
+
+  it('plán ide ako text spolu s tým, čo jadro už vie a čo má zhasnúť', async () => {
+    const { t, volania } = telefon()
+    await t.budiky.naplanuj(plan, 7, ['a|d|0'])
+    expect(volania).toEqual([['budiky_naplanuj', { plan: JSON.stringify(plan), potvrdene: 7, zhasni: ['a|d|0'] }]])
+  })
+  it('chyba telefónu sa dostane k jadru, aby nič nesľúbilo', async () => {
+    const t = telefonAndroid(async () => { throw new ChybaObalu('uschova_nedostupna') }, () => () => {})
+    await expect(t.budiky.naplanuj(plan, 0, [])).rejects.toMatchObject({ kod: 'uschova_nedostupna' })
+    expect(await t.nastavenia('aplikacia')).toBe('nejde')
+  })
+  it('ťuknutie, ktorým sa aplikácia otvorila, počká na obrazovku a otvorí sa raz', async () => {
+    const udalosti = [{ cislo: 1, druh: 'zaznelo', kedy: 5, kluce: ['a|d|0'], zaznam: '', dokedy: 0 }]
+    const odpovede: Record<string, unknown> = { budiky_zaznelo: { udalosti, ukazane: ['b|d|0'], otvorit: 'a' } }
+    const { t, tukni, pocuva } = telefon(odpovede)
+    expect(await t.budiky.zaznelo()).toEqual({ udalosti, ukazane: ['b|d|0'] })
+    const otvorene: string[] = []
+    let otazok = 0
+    const zrus = t.pocuvaj({ ukazane: () => otazok++, otvor: (id) => otvorene.push(id) })
+    expect([otvorene, otazok]).toEqual([['a'], 1])
+    // Ďalšie ťuknutie pri bežiacej aplikácii: najprv sa ohlási, potom sa povie, čo otvoriť; prázdne je zoznam.
+    tukni()
+    expect([otvorene, otazok]).toEqual([['a'], 2])
+    odpovede.budiky_zaznelo = { udalosti: [], ukazane: [], otvorit: '' }
+    await t.budiky.zaznelo()
+    odpovede.budiky_zaznelo = { udalosti: [], ukazane: [] }
+    await t.budiky.zaznelo()
+    expect(otvorene).toEqual(['a', ''])
+    zrus()
+    expect(pocuva()).toBe(false)
+  })
+  it('nastavenia telefónu: upozornenia, alebo celá stránka aplikácie s batériou', async () => {
+    const { t, volania } = telefon({ budiky_stav: { vyrobca: 'samsung' } })
+    await t.nastavenia('upozornenia')
+    await t.nastavenia('aplikacia')
+    expect(volania.map(([, a]) => a)).toEqual([{ aplikacia: false }, { aplikacia: true }])
+    expect(await t.jeSamsung()).toBe(true)
+  })
 })

@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 import { esteNieJe } from '../chyby'
+import { jeDokumentUloh } from '../dokumenty/projekcie'
 import type { Dok } from '../dokumenty/spravca'
-import type { InfoPriestoru, Priestor } from '../rozhranie'
+import type { InfoPriestoru, Napad, Priestor } from '../rozhranie'
 import { Hodnota } from '../sledovane'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
 import type { KontextPriestoru } from './kontext'
+import type { KolekciaLoro } from './kolekcia'
+import { LudiaJadra } from './ludia'
+import { napadyJadra } from './napady'
 import { type OdlozenePriPisani, PoznamkyJadra } from './poznamky'
+import { ReceptyJadra } from './recepty'
+import { RozpoctyJadra } from './rozpocty'
+import { PripomienkyJadra, TerminyJadra } from './ulohy'
 import { ZoznamyJadra } from './zoznamy'
 
 /** Údaje jedného priestoru pre rozhranie. */
@@ -13,6 +20,14 @@ export class PriestorJadra implements Priestor {
   readonly info: Hodnota<InfoPriestoru>
   readonly poznamky: PoznamkyJadra
   readonly zoznamy: ZoznamyJadra
+  readonly pripomienky: PripomienkyJadra
+  readonly terminy: TerminyJadra
+  readonly recepty: ReceptyJadra
+  readonly rozpocty: RozpoctyJadra
+  /** Osoby a darčeky; len v súkromnom priestore, rodina ich nemá odkiaľ vidieť. */
+  readonly mojiLudia: LudiaJadra | undefined
+  /** Nápady; tiež len v súkromnom priestore. */
+  readonly mojeNapady: KolekciaLoro<Napad> | undefined
 
   constructor(
     readonly kontext: KontextPriestoru,
@@ -23,6 +38,18 @@ export class PriestorJadra implements Priestor {
     this.info = new Hodnota(info, true)
     this.poznamky = new PoznamkyJadra(kontext, (p) => iny(p)?.poznamky, odlozene)
     this.zoznamy = new ZoznamyJadra(kontext, (p) => iny(p)?.zoznamy)
+    this.pripomienky = new PripomienkyJadra(kontext, (p) => iny(p)?.pripomienky)
+    this.terminy = new TerminyJadra(kontext, (p) => iny(p)?.terminy)
+    this.recepty = new ReceptyJadra(kontext)
+    this.rozpocty = new RozpoctyJadra(kontext, (p) => iny(p)?.rozpocty)
+    this.mojiLudia = kontext.druh === 'sukromny' ? new LudiaJadra(kontext, (p) => iny(p)?.mojiLudia) : undefined
+    this.mojeNapady = kontext.druh === 'sukromny' ? napadyJadra(kontext, (p) => iny(p)?.mojeNapady) : undefined
+  }
+
+  /** Je dokument na niektorej obrazovke? Dokument úloh s cudzím Id nie je, aj keby ho niekto podstrčil. */
+  vidim(r: RiadokDokumentu): boolean {
+    if (!this.kontext.vidim(r.okruh)) return false
+    return !jeDokumentUloh(r.druh) || (r.druh === 'terminy' ? this.terminy : this.pripomienky).cast(r.okruh)?.kam.dok === r.dok
   }
 
   zmena(d: Dok): void {
@@ -31,36 +58,39 @@ export class PriestorJadra implements Priestor {
       this.poznamky.stitky.zmena(d)
     }
     this.zoznamy.zmena(d)
+    this.pripomienky.zmena(d)
+    this.terminy.zmena(d)
+    this.recepty.zmena(d)
+    this.rozpocty.zmena(d)
+    this.mojiLudia?.zmena(d)
+    if (d.kam.dok === this.mojeNapady?.kam.dok) this.mojeNapady.zmena(d)
   }
   zmenaRiadku(r: RiadokDokumentu): void {
     this.poznamky.zmenaRiadku(r)
     this.zoznamy.hlavicky.zmenaRiadku(r)
+    this.recepty.dokumenty.zmenaRiadku(r)
   }
   /** Zmenila sa rola alebo kľúče: iné okruhy, iné dokumenty na zoznamoch. */
   obnovZoznamy(): void {
     this.poznamky.obnovZoznam()
     this.zoznamy.hlavicky.obnovZoznam()
+    this.pripomienky.obnovZoznam()
+    this.terminy.obnovZoznam()
+    this.recepty.dokumenty.obnovZoznam()
+    this.rozpocty.obnovZoznam()
   }
 
-  // Moduly mimo prvej verzie; ich rozhranie ostáva (rozhranie.ts).
-  get pripomienky(): never {
-    throw esteNieJe('Pripomienky')
+  get ludia(): LudiaJadra {
+    if (this.mojiLudia === undefined) throw esteNieJe('Dôležité dni v rodine')
+    return this.mojiLudia
   }
-  get terminy(): never {
-    throw esteNieJe('Termíny')
+
+  get napady(): KolekciaLoro<Napad> {
+    if (this.mojeNapady === undefined) throw esteNieJe('Nápady v rodine')
+    return this.mojeNapady
   }
-  get ludia(): never {
-    throw esteNieJe('Dôležité dni')
-  }
-  get napady(): never {
-    throw esteNieJe('Nápady')
-  }
-  get recepty(): never {
-    throw esteNieJe('Recepty')
-  }
-  get rozpocty(): never {
-    throw esteNieJe('Rozpočet')
-  }
+
+  // Moduly, ktoré ešte nie sú; ich rozhranie ostáva (rozhranie.ts).
   get zdravie(): never {
     throw esteNieJe('Zdravie')
   }
