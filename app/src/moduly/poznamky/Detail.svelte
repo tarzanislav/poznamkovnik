@@ -150,10 +150,15 @@
     void skus(ulozNazov)
     const p = untrack(() => poznamka)
     const kniha = untrack(() => kde)
-    // Nová poznámka, do ktorej nič nepribudlo, po sebe nenechá prázdny riadok.
-    if ((nova || zdielane) && p && kniha && !p.zmazane && !nazov.trim() && p.prilohy.length === 0) {
-      void kniha.text(id).then((t) => (t.trim() ? undefined : kniha.zmaz(id))).catch(() => {})
-    }
+    // Nová poznámka, do ktorej nič nepribudlo, po sebe nenechá prázdny riadok. Fotky sa pridávajú aj po odchode,
+    // preto sa až po nich vie, či je prázdna.
+    if (!(nova || zdielane) || !p || !kniha || p.zmazane || nazov.trim()) return
+    void radFotiek
+      .then(async () => {
+        const teraz = await kniha.jedna(id).pripravene()
+        if (teraz && !teraz.zmazane && teraz.prilohy.length === 0 && !(await kniha.text(id)).trim()) await kniha.zmaz(id)
+      })
+      .catch(() => {})
   })
 
   let zaostrene = false
@@ -198,34 +203,33 @@
     const prijate = zije && !lenCitanie ? vezmiPrijate(id) : undefined
     if (!prijate) return
     zdielane = true
-    pridavaSa = 1
-    void pocas('fotka', async () => {
-      const subory = await prijate
-      pridavaSa = 0
-      await pridajFotky(subory)
-    })
+    untrack(() => pridajFotky(prijate))
   })
   // Čo príde, kým sa predošlé ešte pridáva, počká v rade; zahodiť to bez slova sa nesmie.
   let radFotiek: Promise<void> = Promise.resolve()
-  function pridajFotky(subory: readonly File[]): Promise<void> {
+  function pridajFotky(vybrane: readonly File[] | Promise<readonly File[]>): void {
     const p = poznamka
-    if (subory.length === 0 || !p || lenCitanie) return Promise.resolve()
-    return (radFotiek = radFotiek.then(async () => {
-      pridavaSa = subory.length
-      try {
-        // Počet fotiek sa medzitým zmenil; poznámka však ostáva tá, do ktorej ich človek dal.
-        const teraz = poznamka?.id === p.id ? poznamka : p
-        await pocas('fotka', () => skus(async () => (await nacitajPridanie())(subory, teraz, (n) => (pridavaSa = n))))
-      } finally {
+    if (!p || lenCitanie) return
+    radFotiek = radFotiek.then(() =>
+      pocas('fotka', async () => {
+        pridavaSa = 1
+        await skus(async () => {
+          const subory = await vybrane
+          if (subory.length === 0) return
+          pridavaSa = subory.length
+          // Počet fotiek sa medzitým zmenil; poznámka však ostáva tá, do ktorej ich človek dal.
+          const teraz = poznamka?.id === p.id ? poznamka : p
+          await (await nacitajPridanie())(subory, teraz, (n) => (pridavaSa = n))
+        })
         pridavaSa = 0
-      }
-    }))
+      }),
+    )
   }
   function vybrane(e: Event) {
     const pole = e.currentTarget as HTMLInputElement
     const subory = [...(pole.files ?? [])]
     pole.value = ''
-    void pridajFotky(subory)
+    pridajFotky(subory)
   }
   /** Ctrl + V: aj keď človek do textu ešte neťukol. Pole v inom mieste aplikácie si vloženie nechá. */
   function vlozene(e: ClipboardEvent) {
@@ -235,7 +239,7 @@
     if (subory.length === 0) return
     e.preventDefault()
     e.stopPropagation()
-    void pridajFotky(subory)
+    pridajFotky(subory)
   }
   const nesieSubor = (e: DragEvent) => e.dataTransfer?.types.includes('Files') === true
   function nadPoznamkou(e: DragEvent) {
@@ -252,7 +256,7 @@
     e.preventDefault()
     e.stopPropagation()
     const subory = [...(e.dataTransfer?.files ?? [])]
-    void pridajFotky(obrazky(subory).length > 0 ? obrazky(subory) : subory)
+    pridajFotky(obrazky(subory).length > 0 ? obrazky(subory) : subory)
   }
 
   const menu = $derived.by((): readonly PolozkaMenu[] => {

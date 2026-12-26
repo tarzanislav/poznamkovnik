@@ -81,7 +81,12 @@ ZDIELANE_FOTKY = """{
   window.zdielajFotky = (t, fotky) => ((text = t), (caka = fotky), window.zdielaj(''))
   obal.invoke = async (co, udaje) => {
     if (!co.endsWith('|vezmi_zdielane')) return povodne(co, udaje)
-    if (vydava.length > 0) return { typ: 'image/jpeg', fotka: vydava.shift() }
+    if (vydava.length > 0) {
+      const fotka = vydava.shift()
+      // Fotka z cloudu sa z telefónu číta aj sekundy.
+      await new Promise((s) => setTimeout(s, window.brzdaFotiek ?? 0))
+      return { typ: 'image/jpeg', fotka }
+    }
     await povodne(co, udaje)
     if (text === undefined) return {}
     vydava.push(...caka)
@@ -327,6 +332,17 @@ def skuska_foto(s) -> None:
     d.zavri_poznamku()
     cakaj(lambda: len(d.poznamky()) == 2 and any("Výlet do Tatier" in x for x in d.poznamky()), "dve poznámky v zozname", 10)
     s.ok("po fotke, ktorá sa neotvorila, neostane prázdna poznámka")
+    # Kto z poznámky odíde skôr, než sa fotky prečítajú, ich nájde v zozname, nie v koši.
+    d.s.evaluate("window.brzdaFotiek = 1500")
+    zdielaj("", a.read_bytes(), png.getvalue())
+    d.s.get_by_text("Pridáva sa").first.wait_for()
+    d.zavri_poznamku()
+    s.over(d.s.locator(".detail .fotky img").count() == 0, "človek odišiel, kým sa fotky ešte čítali")
+    d.s.wait_for_timeout(5000)
+    cakaj(lambda: len(d.poznamky()) == 3, f"tri poznámky v zozname: {d.poznamky()}", 20)
+    d.s.locator("[data-poznamka]").first.click()
+    maju(d, 2)
+    s.ok("fotky poslané z inej aplikácie sa pridajú aj po odchode z poznámky a poznámka ostane v zozname")
     s.bez_chyb()
 
 
