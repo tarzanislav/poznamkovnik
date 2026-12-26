@@ -14,7 +14,7 @@
 
   const lista = sledujListu()
   const rozlozenie = sledujRozlozenie()
-  const zapnute = $derived(rozlozenie.panely.filter((p) => rozlozenie.zapnuty(p.id) && (p.modul === undefined || lista.zapnuty(p.modul))))
+  const zapnute = $derived(rozlozenie.mozne.filter(rozlozenie.zapnuty))
   let upravuje = $state(false)
 </script>
 

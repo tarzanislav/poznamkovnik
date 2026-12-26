@@ -2,7 +2,6 @@
 <!-- Celý školský rok pod sebou: prvý deň, prázdniny, polrok, posledný deň. Z počítača sa dá vytlačiť na jednu stranu. -->
 <script lang="ts">
   import type { Datum } from '@poznamkovnik/jadro'
-  import { spat } from '../../lib/cesta.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -17,7 +16,7 @@
   import VyberOblasti from './VyberOblasti.svelte'
   import type { ZdrojOblasti } from './zdroje.svelte'
 
-  let { zdroj, dnes }: { zdroj: ZdrojOblasti; dnes: Datum } = $props()
+  let { zdroj, dnes, dozadu }: { zdroj: ZdrojOblasti; dnes: Datum; dozadu: () => void } = $props()
 
   const t = $derived(utxt())
   const vsetky = $derived(obdobia(zdroj.krajina, zdroj.oblast?.oblast))
@@ -30,7 +29,7 @@
   }
 </script>
 
-<Obrazovka nadpis={t.rok.nadpis(ROK.nazov)} podnadpis={zdroj.oblast ? menoOblasti(zdroj.oblast) : t.oblast.krajiny[zdroj.krajina]} dozadu={() => spat('ucitel')}>
+<Obrazovka nadpis={t.rok.nadpis(ROK.nazov)} podnadpis={zdroj.oblast ? menoOblasti(zdroj.oblast) : t.oblast.krajiny[zdroj.krajina]} {dozadu}>
   {#if naTlac()}<button class="tl tlac" onclick={() => void platforma.vytlac()}><Ikona meno="tlacit" velkost={22} />{t.rok.vytlacit}</button>{/if}
   {#if zdroj.nacitane && !zdroj.oblast}
     <section class="harok vyber"><p>{t.rok.bezOblasti}</p><VyberOblasti {zdroj} /></section>

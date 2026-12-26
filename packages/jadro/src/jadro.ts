@@ -180,6 +180,7 @@ export class JadroImpl implements Jadro {
       mojeZariadenie: v.z.kluce.id,
       kvota: (id) => this.#zlozky.get(id)?.sync.riadok.kvota,
       bezMiesta: (id, dok) => this.#zlozky.get(id)?.sync.bezMiesta(dok) === true,
+      cakaju: (id, dok) => (this.#zlozky.get(id)?.prijimac.cakajuce(dok).hodnota() ?? 0) > 0,
     })
     this.hladanie = new HladanieJadra(this.spravca, (priestor, id) => this.#zlozky.get(priestor)?.priestor.poznamky.jedna(id).hodnota(), (r) => this.#zlozky.get(r.priestor)?.priestor.vidim(r) === true)
     this.zaloha = new ZalohaJadra(this)

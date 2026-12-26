@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { Chyba } from './chyby'
 import type { BudikyTelefonu, MoznostiJadra, Uschova } from './rozhranie'
-import { type OtvorSoket, otvorWebSocket } from './siet/spojenie'
+import { type OtvorSoket, otvorWebSocket } from './siet/soket'
 import { MENO_ZAMKU } from './ulozisko/databaza'
 
 /** Čo sa dá v testoch nahradiť; v aplikácii platia objekty prehliadača. */

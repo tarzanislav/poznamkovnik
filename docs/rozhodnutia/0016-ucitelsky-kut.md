@@ -14,9 +14,10 @@
 | Dôležité termíny | maturita, prijímačky, Testovanie 9: deň, odkaz na oficiálny zdroj, deň overenia a zvonček, ktorý z termínu urobí pripomienku. Prešlé tam nie sú. Len pre Slovensko. |
 | Celý školský rok (`#/ucitel/rok`) | všetky obdobia pod sebou, jarné prázdniny všetkých krajov alebo okresov; z počítača tlač na jednu stranu A4 |
 | Odkazy pre učiteľov (`#/ucitel/odkazy`) | 32 odkazov s hľadaním, oblasťou a krátkym vlastným opisom |
-| Prehľad, panel „Prázdniny“ | „Polročné prázdniny, o 20 dní“, počas nich „do školy o 3 dni“ |
+| Prehľad, panel „Prázdniny“ | „Polročné prázdniny, o 20 dní“, počas nich „do školy o 3 dni“; má ho aj rodič, pozri nižšie |
 
 - **Kraj alebo okres sa vyberá raz** a platí na všetkých zariadeniach účtu. Kým nie je zvolený, jarné prázdniny sa neukážu a obrazovka aj panel povedia prečo; cudzie by mýlili.
+- **Prázdniny pre rodičov (26. 12. 2026):** panel si v „Upraviť Prehľad“ zapne ktokoľvek so slovenčinou alebo češtinou, aj dieťa; učiteľská časť na to netreba. Sám sa neukáže a aplikácia sa naň nepýta. Kraj sa vyberá hneď pod prepínačom, ako obec pri počasí. Z panela sa ide na celý školský rok. Učiteľ má panel zapnutý hneď a vypnúť ho môže. Na spoločnom zariadení nie je, lebo kraj je v nastavení účtu.
 - **Do školy** sa ráta: prvý deň po prázdninách, ktorý nie je víkend, sviatok ani ďalšie prázdniny. Pre Slovensko to test porovnáva s dňami nástupu od ministerstva. Víkend na konci prázdnin sa ráta ešte k nim.
 - **Tlač** má dvanásť mesiacov, vyznačené prázdniny, sviatky a koniec polroka a pod nimi dátumy. Rozlíši sa to aj na čiernobielej tlačiarni. Porady človeka na papieri nie sú, lebo býva na nástenke.
 

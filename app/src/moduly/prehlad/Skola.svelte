@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- „Jarné prázdniny o 12 dní“, počas nich „do školy o 3 dni“. Panel je len u toho, kto si zapol časť pre učiteľov. -->
+<!-- „Jarné prázdniny o 12 dní“, počas nich „do školy o 3 dni“. Učiteľ ide z panela do svojej časti, rodič na
+     celý školský rok, kde si aj vyberie kraj. -->
 <script lang="ts">
   import { chod } from '../../lib/cesta.svelte'
+  import { sledujListu } from '../../lib/lista.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
@@ -10,6 +12,8 @@
   import type { sledujSkolu, Spolocne } from './zdroje.svelte'
 
   let { zdroj, spolocne, nazov }: { zdroj: ReturnType<typeof sledujSkolu>; spolocne: Spolocne; nazov: string } = $props()
+  const lista = sledujListu()
+  const dalej = () => (lista.zapnuty('ucitel') ? chod('ucitel') : chod('ucitel', 'rok'))
   const o = $derived(zdroj.teraz.prebiehaju ?? zdroj.teraz.dalsie)
 </script>
 
@@ -18,14 +22,14 @@
   <ul>
     {#if o}
       <li>
-        <button class="riadok" data-prazdniny={o.druh} onclick={() => chod('ucitel')}>
+        <button class="riadok" data-prazdniny={o.druh} onclick={dalej}>
           <Ikona meno="skola" />
           <span class="obsah"><span class="co"><b>{utxt().prazdniny.druhy[o.druh]}</b><span class="male">{trvanie(o, txt())}</span></span><b class="cisla">{zdroj.teraz.prebiehaju ? utxt().prazdniny.doSkoly(oKolko(spolocne.dnes, o.skola, ptxt())) : oKolko(spolocne.dnes, o.od, ptxt())}</b></span>
         </button>
       </li>
     {/if}
     <!-- Bez kraja by panel jarné prázdniny zamlčal. -->
-    {#if !zdroj.vybrana}<li><button class="riadok" onclick={() => chod('ucitel')}><Ikona meno="pozor" /><span class="obsah">{utxt().rok.bezOblasti}</span></button></li>{/if}
+    {#if !zdroj.vybrana}<li><button class="riadok" onclick={dalej}><Ikona meno="pozor" /><span class="obsah">{utxt().rok.bezOblasti}</span></button></li>{/if}
   </ul>
 </section>
 

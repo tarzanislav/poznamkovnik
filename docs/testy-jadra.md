@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10, U30–U34; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R80–R94; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10, U30–U35; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R80–R99; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -29,7 +29,7 @@ Vitest; klient s `fake-indexeddb` a náhradou `navigator.locks`, server je skuto
 
 **S2** beží v troch režimoch: *pôvodné časovanie* (rýchlosť úložiska závisí od stroja), *riadené plánovanie* (celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa dá presne zopakovať; `test/pomocky/plan.ts`) a *zlyhávajúce úložisko* (to isté, ale 2 % zápisov zlyhá pri potvrdení). Bežné spustenie berie prvé dve semienka. Celok sa spúšťa po každej zmene synchronizácie alebo dokumentov a pred každým vydaním: `SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts` (jedno semienko: `SEMIENKO=17 SEMIENOK=1`, jeden režim: `PLAN=povodny`, `riadeny` alebo `zlyhania`).
 
-**Pred vydaním 0.2.0** (24. 12. 2026) na kóde 3c8328a prešli semienka 1 až 14 vo všetkých sériách (S2, R33, R53, R57, R63, R67; 2 aj 4 zariadenia, spolu 364 testov), chyba sa nenašla. Semienka 15 až 50 vtedy nebežali: miestny stroj bol preťažený a séria sa ukončila. Celých 50 treba pustiť nad konečným spojeným kódom. Zmeny po 3c8328a (U31, R72) táto séria neskúšala; z R57 s nákupom prešli semienka 101 a 102.
+**Pred vydaním 0.2.0** (24. 12. 2026) na kóde 3c8328a prešli semienka 1 až 14 vo všetkých sériách (S2, R33, R53, R57, R63, R67; 2 aj 4 zariadenia, spolu 364 testov), chyba sa nenašla. Semienka 15 až 50 vtedy nebežali: miestny stroj bol preťažený a séria sa ukončila. **25. 12. 2026 nad spojeným celkom** (e125a99, všetky moduly aj fotky) prešli na GitHube semienka 1 až 50 a 201 až 218 vo všetkých sériách. Predtým dlhá séria našla štyri chyby, ktoré bežné skúšky nezachytili: U32, U33, U34 a R94.
 
 **Skutočný prechod** (časti j12 a j13 Skúšobne, `skusky/prechod.py`) dopĺňa vzorky z testu S7: aplikácia aj server sa zostavia z kódu vydania, ktoré majú ľudia (commit je v súbore napevno), cez obrazovku sa v nich vyrobí všetko, čo vedia, a na tej istej adrese sa nasadí tento kód. Porovnáva sa telo každej poznámky aj s úpravou textu, každá vec na každom zozname, zošity a kôš, tiež bez internetu. Časť j13 drží v rodine obe verzie naraz. To isté v obale pre Android skúša emulátor (`src-tauri/nastroje/skuska_emulator.mjs`, krok „skutočný prechod“).
 
@@ -137,6 +137,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U32 | **Dve rovnaké zmeny naraz** a zápis zlyhá (dvojité ťuknutie pri plnom zariadení); to isté, keď miesto je. | Potvrdená nie je ani jedna: druhá nemala čo zmeniť, ale stála na zápise, ktorý sa neuložil. | zbiehanie, semienko 9 | hotovy |
 | U33 | **Veľa otvorených dokumentov a pomalé úložisko:** 60 poznámok s neuprataným obsahom, 600 čítaní po sebe. | Každý dokument sa pri upratovaní pamäte zhustí najviac raz; synchronizácia nečaká za stovkami rovnakých zápisov. | zbiehanie, R89 semienko 49 | hotovy |
 | U34 | **Zápis zlyhá a riadok zoznamu v tej istej chvíli uloží iný zápis** (príjem, potvrdenie). | Zoznam ukazuje, čo je v poznámke naozaj, hneď aj po páde; neuložená zmena v ňom neostane. | R57 semienko 8 | hotovy |
+| U35 | **U32 pri otvorenej poznámke:** prvá zmena sa neuloží a čaká v pamäti, tá istá sa urobí znova. | Druhá je potvrdená, až keď je uložená aj prvá. | KONTROLA-8, M10 | hotovy |
 
 ## P – Párovanie a záchrana
 
@@ -250,6 +251,11 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R92 | **Spoločný rozpočet začnú dvaja v inej mene:** obaja bez internetu, jeden skôr a online; zmena meny hneď po prvých zápisoch. | Každá suma sa ráta v mene, v ktorej ju človek napísal, a mena rozpočtu je tá skoršia; kto začal sám, tomu zápisy po zmene meny v súčtoch ostanú. | 0013 | hotovy |
 | R93 | **Dátum zo staršej verzie:** „Hotovo“ v novej verzii a potom skorší aj neskorší dátum z 0.1.x, ďalšie „Hotovo“ a vrátenie; oprava dátumu v novej verzii súbežne s „Hotovo“. | Všade je dátum, ktorý človek napísal, a ďalšie „Hotovo“ ráta od neho; súbežné „Hotovo“ v novej verzii platí ako v R32. | 0001 M7, 0009 | hotovy |
 | R94 | **Fotka odišla, potvrdenie sa v zariadení neuložilo** a človek ju potom odstránil; fotka, ktorá naozaj neodišla. | O odstránení sa dozvedia všetci. Po fotke, ktorá neodišla, neostane nič. | R89 semienko 17, 0017 | hotovy |
+| R95 | **Originál fotky:** poznámku presunie iné zariadenie než to, kde fotka vznikla, a prejde mesiac; fotku odstráni niekto iný; pridanie sa pre plné zariadenie neuloží. | Originál patrí živej kópii a ostane. S odstránenou fotkou zmizne zo zariadenia tiež. Po nevydarenom pridaní neostane nič. | KONTROLA-8, M1, M5 | hotovy |
+| R96 | **Fotka spred 0.2.0** v rodinnej poznámke v koši a tá istá v mojej kópii poslaná na moje zariadenia; niekto pôvodnú vráti. | Rodine sa sama nepošle. | KONTROLA-8, M3 | hotovy |
+| R97 | **Jeden fotku odstráni, druhý bez internetu poznámku presunie** z dospelých medzi všetkých. | Fotka zmizne aj z kópie, dieťa ju nemá; ostatné fotky ostanú. | KONTROLA-8, M4 | hotovy |
+| R98 | **Dva dni bez internetu a hneď písanie** do poznámky, do ktorej medzitým pribudla fotka. | Fotka ostane všetkým; zápis o nej čaká, kým človek dopíše. | KONTROLA-8, M6 | hotovy |
+| R99 | **Pomalá sieť, päť fotiek pre všetkých a text pre dospelých.** | Text príde skôr než fotky. | KONTROLA-8, M7 | hotovy |
 
 ## V – Server
 

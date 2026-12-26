@@ -245,7 +245,8 @@ export class ZalohaJadra implements Zaloha {
       const type = obsah[0] === 0xff && obsah[1] === 0xd8 ? 'image/jpeg' : 'image/webp'
       const b = new Blob([obsah], { type })
       const prazdny = new Blob([], { type })
-      const nahlad = b.size <= 100_000 ? b : ((await zmensi?.(b).catch(() => prazdny)) ?? prazdny)
+      // Ostatným ide vždy prekreslená: do súboru zálohy mohol niekto vložiť fotku aj s polohou.
+      const nahlad = zmensi === undefined ? (b.size <= 100_000 ? b : prazdny) : await zmensi(b).catch(() => prazdny)
       const f = await this.j.prilohy.uloz(b, nahlad, { priestor: ciel.kontext.id, druh: 'poznamka', id })
       for (let uhol = cislo(objekt(n['otocenia'])[p]) % 360; uhol >= 90; uhol -= 90) await this.j.prilohy.otoc(f.id, id)
     }

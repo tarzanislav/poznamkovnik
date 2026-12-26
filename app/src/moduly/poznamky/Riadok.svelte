@@ -64,9 +64,11 @@
 <style>
   .riadok {
     align-items: stretch;
+    /* Pri veľkom písme je čas širší než okraj; stĺpec sa roztiahne podľa neho, aby neprešiel cez názov. */
+    grid-template-columns: minmax(var(--okraj), max-content) minmax(0, 1fr);
   }
   .riadok.sFotkou {
-    grid-template-columns: var(--okraj) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(var(--okraj), max-content) minmax(0, 1fr) auto;
   }
   .riadok.otvorena {
     background: var(--pero-jemne);
@@ -76,7 +78,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    padding-top: 15px;
+    padding: 15px 6px 0 0;
     color: var(--text-3);
     font-size: var(--p-1);
     font-weight: 550;

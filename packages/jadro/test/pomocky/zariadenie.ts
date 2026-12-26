@@ -7,7 +7,7 @@ import type { JadroImpl } from '../../src/jadro'
 import { otvorSNapojenim } from '../../src/otvor'
 import type { BudikyTelefonu, Jadro, Kniznica, MoznostiJadra, Parovanie, Platforma, StavZariadenia, UdalostJadra, Uschova, Zaciatok } from '../../src/rozhranie'
 import { sha256 } from '../../src/sifrovanie/primitiva'
-import type { Soket } from '../../src/siet/spojenie'
+import type { Soket } from '../../src/siet/soket'
 import { uschovaVPamati } from '../../src/ulozisko/uschova'
 import { dobehni, jeSkutocnyCas, kym, pockaj, posun } from './cas'
 
