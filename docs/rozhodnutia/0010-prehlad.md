@@ -17,7 +17,7 @@
 | Pripnuté poznámky | názov a začiatok textu | nič nie je pripnuté |
 | Nápady | „Pamätáš si?“: jeden starší nápad, najviac raz za deň; raz za týždeň karta, že nové nápady čakajú na prezretie (0014) | nič nečaká alebo je pripomínanie vypnuté |
 | Rozpočet | koľko tento mesiac ostáva; kto príjmy nezapisuje, vidí, koľko sa minulo (0013) | **kým si ho človek nezapne**: na obrazovku sa pozerajú aj iní |
-| Prázdniny | najbližšie školské prázdniny a o koľko dní sú, počas nich kedy do školy (0016) | časť Pre učiteľov nie je zapnutá alebo sa školský rok skončil |
+| Prázdniny | najbližšie školské prázdniny a o koľko dní sú, počas nich kedy do školy (0016) | **kým si ho človek nezapne** (učiteľ ho má hneď), v iných jazykoch než slovenčina a čeština, a keď sa školský rok skončil |
 
 - **Každá vec je na Prehľade raz.** Čo mešká, je hore; čo mi pridelili, v „Pre mňa“; zvyšok v agende. Vypnutý panel svoje veci pustí ďalej. Čo je pridelené niekomu inému, tu nie je (0009 A2).
 - **Opakovaná pripomienka** je tu raz, najbližším výskytom. Lieky trikrát denne by inak z týždňa urobili dvadsať riadkov.
