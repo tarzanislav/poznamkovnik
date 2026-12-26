@@ -24,9 +24,9 @@
 - **Nový človek** uvidí dnešok a jednu kartu, čím začať. Prázdne panely nie sú.
 - **Nič neposkočí:** kým nie sú načítané všetky panely, vidno len „Dnes“; ostatné sa ukážu naraz pod ním.
 - **Stĺpce** sa rátajú zo šírky v písme: telefón jeden, tablet dva, počítač tri, pri dvojnásobnom písme menej.
-- Vypnutý modul (Nákupy, Pripomienky, Recepty, Rozpočet, Nápady, Pre učiteľov) berie so sebou aj svoje panely.
+- Vypnutý modul (Nákupy, Pripomienky, Recepty, Rozpočet, Nápady) berie so sebou aj svoje panely. Prázdniny na časti pre učiteľov nezávisia: učiteľ ich má hneď, rodič si ich zapne (0016).
 
-**Nový panel** má komponent, funkciu, čo sleduje, a jeden riadok v `app/src/moduly/prehlad/panely.ts`. Kto si už poradie zmenil, má ho na konci. Panel, ktorý má byť najprv vypnutý, dostane `predvoleneVypnuty`; zapnutie sa uloží do poľa `zapnute` v `m15.rozlozenie`.
+**Nový panel** má komponent, funkciu, čo sleduje, a jeden riadok v `app/src/moduly/prehlad/panely.ts`. Kto si už poradie zmenil, má ho na konci. Panel, ktorý má byť najprv vypnutý, dostane `predvoleneVypnuty`; zapnutie sa uloží do poľa `zapnute` v `m15.rozlozenie`. So `spoluS` je zapnutý tomu, kto má daný modul; voľba človeka má vždy prednosť.
 
 ## Lišta a otvorenie
 

@@ -4,13 +4,15 @@
 <script lang="ts">
   import { KRAJINY } from '@poznamkovnik/jadro'
   import { jadro, skus } from '../../lib/app.svelte'
-  import { sledujListu } from '../../lib/lista.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { start } from '../../lib/start.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import Prepinac from '../../prvky/Prepinac.svelte'
+  import { pripravTexty as pripravTextySkoly } from '../ucitel/texty.svelte'
+  import VyberOblasti from '../ucitel/VyberOblasti.svelte'
+  import { sledujOblast } from '../ucitel/zdroje.svelte'
   import { KLUC_KRAJINY } from './logika'
   import OknoObce from './OknoObce.svelte'
   import { KLUC_OBCE, KLUC_PREDPOVEDE, type Obec } from './pocasie'
@@ -20,16 +22,16 @@
 
   let { zavri }: { zavri: () => void } = $props()
 
-  const lista = sledujListu()
   const rozlozenie = sledujRozlozenie()
   const krajina = sledujKrajinu()
   const t = $derived(htxt().uprava)
   const id = $props.id()
   const obec = sleduj(() => jadro().nastavenia.zariadenie<Obec | null>(KLUC_OBCE, null))
+  const oblast = sledujOblast()
   let vybera = $state(false)
-  /** Panel vypnutého modulu by sa neukázal ani zapnutý; počasie má namiesto prepínača výber obce. */
-  const mozne = $derived(rozlozenie.panely.filter((p) => (p.modul === undefined || lista.zapnuty(p.modul)) && (p.id !== 'pocasie' || obec.hodnota)))
-  const zapnute = $derived(mozne.filter((p) => rozlozenie.zapnuty(p.id)))
+  /** Počasie má namiesto prepínača výber obce. */
+  const mozne = $derived(rozlozenie.mozne.filter((p) => p.id !== 'pocasie' || obec.hodnota))
+  const zapnute = $derived(mozne.filter(rozlozenie.zapnuty))
 
   /** Vymení panel so susedom, ktorého človek vidí; vypnuté medzi nimi sa preskočia. */
   function vymen(i: number, o: -1 | 1) {
@@ -56,7 +58,10 @@
   </ol>
   <h3>{t.ukazat}</h3>
   {#each mozne.filter((p) => p.id !== 'pocasie') as p (p.id)}
-    <Prepinac nazov={p.nazov(htxt())} zapnute={rozlozenie.zapnuty(p.id)} zmena={(ano) => rozlozenie.zapni(p.id, ano)} />
+    <Prepinac nazov={p.nazov(htxt())} zapnute={rozlozenie.zapnuty(p)} zmena={(ano) => rozlozenie.zapni(p, ano)} />
+    {#if p.id === 'skola' && rozlozenie.zapnuty(p) && oblast.nacitane}
+      {#await pripravTextySkoly() then}<div class="kraj"><VyberOblasti zdroj={oblast} /></div>{:catch}{/await}
+    {/if}
   {/each}
   <h3>{htxt().panely.pocasie}{#if obec.hodnota}: {obec.hodnota.nazov}{/if}</h3>
   <div class="tlacidla">

@@ -1948,6 +1948,16 @@ def skuska_r(s: Skuska) -> None:
     z.otvor_poznamku("Recept na koláč")
     z.tl("Pripnúť navrch").click()
     z.zavri_poznamku()
+    # Najširšie, čo môže stáť na okraji: dátum a čas s „PM“.
+    medzera = """(cas) => {
+      const r = document.querySelector('[data-poznamka]')
+      r.querySelector('time').firstChild.data = cas
+      return r.querySelector('.nazov').getBoundingClientRect().left - r.querySelector('time').getBoundingClientRect().right
+    }"""
+    for sirka in (390, 320):
+        z.s.set_viewport_size({"width": sirka, "height": 844})
+        zle.extend(f"{sirka} bodov, {cas}: {m:.0f}" for cas in ("28. 12.", "10:00 PM") if (m := z.s.evaluate(medzera, cas)) < 4)
+    s.over(zle == [], "čas pri poznámke neprejde cez jej názov" + ("" if not zle else ": " + "; ".join(zle)))
     z.chod("nakupy")
     z.pridaj_vec("Mlieko 2 l", "Chlieb")
     z.odskrtni("Chlieb")
@@ -4533,8 +4543,41 @@ def zapni_ucitela(z: Zariadenie) -> None:
 
 
 def skuska_u2(s: Skuska) -> None:
-    """Pre učiteľov: vypnuté, kým si to učiteľ nezapne; kraj sa vyberie raz pre všetky zariadenia; z termínu, návrhu a porady je obyčajná pripomienka."""
+    """Prázdniny v Prehľade aj pre rodiča. Pre učiteľov: vypnuté, kým si to učiteľ nezapne; kraj sa vyberie raz pre všetky zariadenia; z termínu, návrhu a porady je obyčajná pripomienka."""
     cisto = lambda x: re.sub("[\u00a0\u202f]", " ", x)  # noqa: E731
+
+    # Rodič si zapne len panel; kraj si vyberie hneď pri ňom a z panela ide na celý školský rok.
+    m = s.nove("mama", hodiny=SKOLSKY_DEN).otvor()
+    m.zacni()
+    m.chod("prehlad")
+    uprava = m.s.locator(".uprava")
+    uprava.click()
+    okno = m.s.get_by_role("dialog")
+    okno.get_by_role("switch", name="Prázdniny").click()
+    okno.get_by_label("Kraj alebo okres školy").select_option(label="Košický kraj")
+    cakaj(lambda: "Košický kraj" in okno.locator(".zvolena").inner_text(), "zvolený kraj", 5)
+    m.fot(str(s.priecinok / "u2-rodic-uprava.png"))
+    okno.get_by_role("button", name="Hotovo").click()
+    panel = m.cast("Prázdniny")
+    panel.wait_for()
+    s.over("Polročné prázdniny" in panel.inner_text() and "o 20 dní" in cisto(panel.inner_text()) and "Vyber kraj" not in cisto(panel.inner_text()), "rodič si v Prehľade zapne prázdniny a pri tom vyberie kraj")
+    m.fot(str(s.priecinok / "u2-rodic.png"))
+    panel.get_by_role("button").click()
+    cakaj(lambda: "22. – 26. februára" in cisto(m.s.locator("[data-obdobie=jarne]").inner_text()), "jarné prázdniny kraja", 5)
+    m.spat()
+    panel.wait_for()
+    s.over(m.s.evaluate("location.hash") == "#/prehlad", "z panela sa otvorí celý školský rok a späť je Prehľad")
+    m.s.evaluate("location.replace('#/ucitel/rok')")
+    m.s.locator("[data-obdobie=letne]").wait_for()
+    m.s.evaluate("location.hash = '#/nastavenia'")
+    m.s.get_by_role("radio", name="English", exact=True).check(force=True)
+    cakaj(lambda: m.s.evaluate("document.documentElement.lang") == "en", "angličtina", 5)
+    m.s.evaluate("location.hash = '#/prehlad'")
+    uprava.click()
+    okno.get_by_role("switch").first.wait_for()
+    s.over(okno.get_by_role("switch", name="School holidays").count() == 0, "v jazyku, pre ktorý údaje nie sú, sa panel neponúka")
+    m.s.wait_for_timeout(1000)
+    m.zatvor()
     z = s.nove("eva", hodiny=SKOLSKY_DEN).otvor()
     z.zacni()
     ponuka = lambda k: k.s.evaluate("[...document.querySelectorAll('nav a, dialog a')].map((a) => a.textContent.trim())")  # noqa: E731
@@ -4665,7 +4708,13 @@ def skuska_u3(s: Skuska) -> None:
     z.chod("prehlad")
     panel = z.cast("Prázdniny")
     panel.wait_for()
-    s.over("Polročné prázdniny" in panel.inner_text() and "o 20 dní" in cisto(panel.inner_text()), "Prehľad hovorí, o koľko dní sú prázdniny")
+    s.over("Polročné prázdniny" in panel.inner_text() and "o 20 dní" in cisto(panel.inner_text()), "Prehľad učiteľa hovorí, o koľko dní sú prázdniny, aj bez zapínania")
+    prepni = lambda: (z.s.locator(".uprava").click(), z.s.get_by_role("dialog").get_by_role("switch", name="Prázdniny").click(), z.s.get_by_role("button", name="Hotovo").click())  # noqa: E731
+    prepni()
+    panel.wait_for(state="detached")
+    prepni()
+    panel.wait_for()
+    s.ok("aj učiteľ ho vypne a znova zapne")
     panel.get_by_role("button").click()
 
     # Česko a veľké písmo; údaje sú po česky a termíny slovenských skúšok sa nepletú.

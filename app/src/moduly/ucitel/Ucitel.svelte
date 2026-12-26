@@ -5,7 +5,7 @@
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro } from '../../lib/app.svelte'
   import { denSuboru } from '../../lib/cas'
-  import { chod } from '../../lib/cesta.svelte'
+  import { chod, spat } from '../../lib/cesta.svelte'
   import { sledujListu } from '../../lib/lista.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -51,7 +51,8 @@
 </script>
 
 {#if casti[0] === 'rok' && plati}
-  <Rok {zdroj} {dnes} />
+  <!-- Sem príde z Prehľadu aj rodič, ktorý časť pre učiteľov zapnutú nemá. -->
+  <Rok {zdroj} {dnes} dozadu={() => spat(lista.zapnuty('ucitel') ? 'ucitel' : 'prehlad')} />
 {:else if casti[0] === 'odkazy'}
   <Odkazy krajina={zdroj.krajina} />
 {:else}

@@ -4,6 +4,7 @@
 // nezmení; panel, ktorý pribudol neskôr, ide na koniec.
 
 import type { Component } from 'svelte'
+import type { Jazyk } from '../../texty/jazyky'
 import type { TextyPrehladu } from '../../texty/prehlad/sk'
 import Agenda from './Agenda.svelte'
 import Dni from './Dni.svelte'
@@ -24,8 +25,14 @@ export interface Panel<T extends ZdrojPanelu = ZdrojPanelu> {
   readonly nazov: (t: TextyPrehladu) => string
   /** S vypnutým modulom zmizne aj panel. */
   readonly modul?: string
-  /** Kým si ho človek nezapne, neukáže sa: na obrazovku sa pozerajú aj iní. */
+  /** Kým si ho človek nezapne, neukáže sa. */
   readonly predvoleneVypnuty?: true
+  /** Komu je tento modul zapnutý, tomu sa panel ukáže aj bez zapnutia. */
+  readonly spoluS?: string
+  /** V iných jazykoch sa neponúka. */
+  readonly jazyky?: readonly Jazyk[]
+  /** Na spoločnom rodinnom zariadení sa neponúka: opiera sa o nastavenie účtu. */
+  readonly lenSukromne?: true
   /** Volá sa raz, pri otvorení Prehľadu. */
   readonly sleduj: (spolocne: Spolocne) => T
   readonly Obsah: Component<{ zdroj: T; spolocne: Spolocne; nazov: string }>
@@ -92,9 +99,10 @@ export const PANELY: readonly Panel[] = [
   panel({ id: 'pripnute', nazov: (t) => t.panely.pripnute, sleduj: sledujPripnute, Obsah: Pripnute }),
   // Nápady na prezretie raz za týždeň a jeden starší za deň; inak sa panel neukáže.
   panel({ id: 'napady', nazov: (t) => t.panely.napady, modul: 'napady', sleduj: sledujNapadyDna, Obsah: Napady }),
+  // Na obrazovku sa pozerajú aj iní, preto peniaze ukáže, len kto chce.
   panel({ id: 'rozpocet', nazov: (t) => t.panely.rozpocet, modul: 'rozpocet', predvoleneVypnuty: true, sleduj: sledujPeniaze, Obsah: Rozpocet }),
-  // Najbližšie školské prázdniny; modul je vypnutý, kým si ho učiteľ nezapne.
-  panel({ id: 'skola', nazov: (t) => t.panely.skola, modul: 'ucitel', sleduj: sledujSkolu, Obsah: Skola }),
+  // Najbližšie školské prázdniny. Učiteľ ich má hneď, rodič si ich zapne; kraj sa vyberá pri zapnutí (OknoPanelov.svelte).
+  panel({ id: 'skola', nazov: (t) => t.panely.skola, predvoleneVypnuty: true, spoluS: 'ucitel', jazyky: ['sk', 'cs'], lenSukromne: true, sleduj: sledujSkolu, Obsah: Skola }),
 ]
 
 function ulohy(s: Spolocne, veci: () => Spolocne['rozdelene']['moje']) {
