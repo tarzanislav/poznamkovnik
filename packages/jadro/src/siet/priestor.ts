@@ -1469,11 +1469,14 @@ export class SynchronizaciaPriestoru {
     if (this.#vLete !== undefined) return
     this.#planovac.uvolniSplatne(this.o.teraz())
     if (!this.#chyba && this.#posielatOd <= this.#casServera()) {
-      for (const okruh of this.#mojeOkruhy()) {
+      const okruhy = this.#mojeOkruhy()
+      // Najprv texty zo všetkých okruhov, až potom fotky: výdavok pre dospelých inak čaká na fotky pre všetkých.
+      const kroky = [...(okruhy.length > 1 ? okruhy.map((okruh) => ({ okruh, ajFotky: false })) : []), ...okruhy.map((okruh) => ({ okruh, ajFotky: true }))]
+      for (const { okruh, ajFotky } of kroky) {
         const stavKluca = this.#stavKluca(okruh)
         // Hlavný účet kľúče nahrá v `#riadenie`; ostatní neposielajú nič, kým to neurobí.
         if (stavKluca !== 'v_poriadku') continue
-        const polozky = await this.#pripravDavku(okruh)
+        const polozky = await this.#pripravDavku(okruh, ajFotky)
         if (polozky.length === 0) continue
         if (s.skoncene) return
         const doky = new Set(polozky.map((p) => p.dok))
@@ -1523,7 +1526,7 @@ export class SynchronizaciaPriestoru {
     return this.#fotkyNaKoniec(riadky)
   }
 
-  async #pripravDavku(okruh: CisloOkruhu): Promise<PolozkaOdoslania[]> {
+  async #pripravDavku(okruh: CisloOkruhu, ajFotky: boolean): Promise<PolozkaOdoslania[]> {
     const polozky: PolozkaOdoslania[] = []
     this.#neuplna = false
     let bajtov = 0
@@ -1547,7 +1550,7 @@ export class SynchronizaciaPriestoru {
     for (const r of this.#naOdoslanie(okruh)) {
       if (polozky.length >= LIMITY.obalokVSprave) break
       // Fotka ide sama: kým odchádza, nákup by na ňu inak čakal.
-      if (polozky.length > 0 && jeFotka(r) && r.spinavy) break
+      if ((polozky.length > 0 || !ajFotky) && jeFotka(r) && r.spinavy) break
       this.#planovac.uvolni(r.dok)
       if (r.zmazaneTrvalo) {
         if (!pridaj({ dok: r.dok, nahrobok: 3, bajty: zabalDo(r.dok, 3, kodujNahrobok({ zmazane: this.o.teraz(), prilohy: [] }), true) })) break

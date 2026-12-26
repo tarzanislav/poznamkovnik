@@ -353,7 +353,8 @@ export class SpravcaDokumentov {
         throw chyba.e
       }
       // Keď netreba nič zmeniť, lebo to isté práve ukladá zápis pred týmto, platí to až s ním; keď zlyhá, nie je uložené ani toto.
-      ulozene = zachytene.length === 0 ? (d.poslednyZapis ?? Promise.resolve()) : Promise.all(zachytene.map((b) => this.#zarad(d, b, ucel)))
+      // Pri otvorenej poznámke zmena, ktorá sa uložiť nedala, čaká v pamäti; `ulozZvysok` ju skúsi znova.
+      ulozene = zachytene.length === 0 ? (d.poslednyZapis ?? (d.neulozene.length > 0 ? this.ulozZvysok(d) : Promise.resolve())) : Promise.all(zachytene.map((b) => this.#zarad(d, b, ucel)))
       // Chybu uloženia oznamuje `await` nižšie; tu len nesmie ostať neodchytená.
       ulozene.catch(() => {})
       if (chyba !== undefined) throw chyba.e

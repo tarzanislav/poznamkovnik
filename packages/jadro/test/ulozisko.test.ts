@@ -322,6 +322,25 @@ describe('miestne úložisko', () => {
     expect((await pockaj(a.jadro.sukromny!.poznamky.jedna(p.id).pripravene()))!.farba).toBe(3)
   })
 
+  test('U35 to isté pri otvorenej poznámke: zmena, ktorá sa neuložila, čaká v pamäti; druhá rovnaká je potvrdená, až keď je uložená', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    const j = await a.novyUcet()
+    const { poznamky, kontext } = j.sukromny!
+    const p = await pockaj(poznamky.vytvor({ nazov: 'nákup' }))
+    await pockaj(poznamky.otvor(p.id))
+    await dobehni(50)
+    // Priamo cez správcu: `uprav` zapisuje aj čas, takže dve jeho zmeny nikdy nie sú rovnaké.
+    const farba = () => pockaj(j.spravca.pouzi({ priestor: kontext.id, dok: p.id, okruh: 0, druh: 'poznamka' }, (d) => j.spravca.zmen(d, 'priloha', (doc) => void doc.getMap('hlavicka').set('farba', 3))))
+    pokazZapisy(a, 0, 1)
+    await expect(farba()).rejects.toMatchObject({ kod: 'plne' })
+    await farba()
+    a.zabi()
+    await a.znova()
+    expect((await pockaj(a.jadro.sukromny!.poznamky.jedna(p.id).pripravene()))!.farba).toBe(3)
+  })
+
   test('U33 veľa otvorených dokumentov a pomalé úložisko: každý sa pri upratovaní pamäte zhustí raz, nie stokrát', async () => {
     await riadene(33, async (plan) => {
       const s = new ServerVPamati()

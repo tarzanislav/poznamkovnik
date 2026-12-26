@@ -118,6 +118,22 @@ test('V5 (časť) prílohy vypnuté: originál ostáva v zariadení, inde je zme
   await expect(pockaj(a.jadro.prilohy.uloz(velka, new Blob([]), { priestor: sukromny(a).kontext.id, druh: 'poznamka', id: nova }))).rejects.toMatchObject({ kod: 'plne' })
 })
 
+test('fotka zo zálohy ide ostatným vždy prekreslená, aj malá: v súbore mohla byť poloha', async () => {
+  const a = new Zariadenie('A', new ServerVPamati())
+  await a.novyUcet('Mama')
+  const p = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 's fotkou' }))
+  await pockaj(a.jadro.prilohy.uloz(new Blob([jpeg], { type: 'image/jpeg' }), new Blob([jpeg.slice(0, 50)], { type: 'image/jpeg' }), { priestor: sukromny(a).kontext.id, druh: 'poznamka', id: p.id }))
+  const subor = await pockaj(a.jadro.zaloha.exportuj())
+  const c = new Zariadenie('C', new ServerVPamati())
+  await c.novyUcet('Otec')
+  const prekreslene = new Uint8Array([0xff, 0xd8, 1, 2, 3])
+  const dostalo: number[] = []
+  await pockaj(c.jadro.zaloha.importuj(subor, { zmensi: async (f) => (dostalo.push(f.size), new Blob([prekreslene], { type: 'image/jpeg' })) }))
+  expect(dostalo).toEqual([900])
+  const [n] = await pockaj(sukromny(c).poznamky.hlavicky.pripravene())
+  expect(new Uint8Array(await (await pockaj(c.jadro.prilohy.nahlad(n!.prilohy[0]!, n!.id)))!.arrayBuffer())).toEqual(prekreslene)
+})
+
 test('nečitateľná úschova je chyba, nie prázdne zariadenie', async () => {
   const s = new ServerVPamati()
   const a = new Zariadenie('A', s)

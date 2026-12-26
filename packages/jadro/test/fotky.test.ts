@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Fotky pre rodinu (0017): R80 až R88 z docs/testy-jadra.md.
+// Fotky pre rodinu (0017): R80 až R88 a R94 až R99 z docs/testy-jadra.md.
 
 import { dekodujObalku } from '@poznamkovnik/protokol'
 import { expect, test } from 'vitest'
@@ -8,7 +8,7 @@ import { PODIEL_FOTIEK } from '../src/dokumenty/fotky'
 import { objekt } from '../src/dokumenty/hodnoty'
 import type { IdPrilohy, Poznamka } from '../src/rozhranie'
 import { kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
-import { dveZariadenia, nazvy, rodina, rodinny, sukromny } from './pomocky/scenare'
+import { dveZariadenia, nazvy, pis, rodina, rodinny, sukromny } from './pomocky/scenare'
 import type { ServerVPamati } from './pomocky/server'
 import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
 
@@ -382,4 +382,125 @@ test('R88 (časť) zápis prerušený uprostred: fotka bez poznámky ide do koš
   await kym(() => b.jadro.prilohy.info(f.id, uB).hodnota()?.zdielana === true, 'fotka pri presunutej poznámke', 60_000)
   expect(await vidi(b, f.id, uB)).toEqual(f.mala)
   await zosynchronizovane(a, b)
+})
+
+const originalTu = async (z: Zariadenie, id: IdPrilohy) => (await pockaj(z.jadro.prilohy.obsah(id))) !== undefined
+const odlozenych = (z: Zariadenie) => z.jadro.spravca.db.citaj(['prilohy'], async (t) => (await t.kluce('prilohy')).length)
+
+test('R95 originál ostáva v zariadení, kde vznikol, aj keď poznámku presunie iné zariadenie; s odstránenou fotkou zmizne', async () => {
+  const { s, a, b, r } = await rodina({ b: 'dospely' })
+  const nova = await sFotkou(a, rodinny(a), obrazok(4000))
+  // Fotka spred 0.2.0 je len tu; keby sa zmazala s pôvodnou poznámkou, nemal by ju nikto.
+  const stara = await pridaj(a, rodinny(a), nova.n.id, new Blob([]))
+  await zosynchronizovane(a, b)
+  const dospeli = await pockaj(rodinny(b).poznamky.presun(nova.n.id, { priestor: r, okruh: 'dospeli' }))
+  await zosynchronizovane(a, b)
+  await dni(33, s, a, b)
+  await a.restart()
+  await zosynchronizovane(a, b)
+  expect(a.jadro.spravca.riadok(r, nova.n.id)?.zmazaneTrvalo).toBe(true)
+  expect([await originalTu(a, nova.id), await originalTu(a, stara.id)]).toEqual([true, true])
+  // Odstráni ju niekto iný: nesmie ostať ani v zariadení, kde vznikla.
+  await pockaj(b.jadro.prilohy.zmaz(nova.id, dospeli))
+  await zosynchronizovane(a, b)
+  await kym(async () => (await odlozenych(a)) === 1, 'originál odstránenej fotky je preč')
+  expect(await originalTu(a, stara.id)).toBe(true)
+})
+
+test('R95 (časť) pridanie, ktoré sa pre plné zariadenie neuložilo, po sebe nenechá fotku bez poznámky', async () => {
+  const { a } = await dveZariadenia()
+  const n = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'bloček' }))
+  const { db } = a.jadro.spravca
+  const povodny = db.zapis.bind(db)
+  let i = 0
+  db.zapis = ((obchody: never, f: (t: never) => unknown) =>
+    povodny(obchody, (i++ === 1 ? async (t: { kluce(o: string): Promise<unknown> }) => { await f(t as never); await t.kluce(obchody[0]); throw new DOMException('plno', 'QuotaExceededError') } : f) as never)) as typeof db.zapis
+  await expect(pridaj(a, sukromny(a), n.id)).rejects.toMatchObject({ kod: 'plne' })
+  db.zapis = povodny
+  expect((await zaznam(sukromny(a), n.id))!.prilohy).toEqual([])
+  expect(await odlozenych(a)).toBe(0)
+})
+
+test('R96 fotka spred 0.2.0 sa rodine nepošle sama, ani keď ju mám pri inej poznámke poslanú na svoje zariadenia', async () => {
+  const { a, b, r } = await rodina({ b: 'dospely' })
+  const n = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'stará' }))
+  const f = await pridaj(a, rodinny(a), n.id, new Blob([]))
+  await zosynchronizovane(a, b)
+  const moja = await pockaj(rodinny(a).poznamky.presun(n.id, { priestor: sukromny(a).kontext.id }))
+  await pockaj(a.jadro.prilohy.zdielaj(f.id, obrazok(3000), moja))
+  await zosynchronizovane(a, b)
+  await pockaj(rodinny(b).poznamky.obnov(n.id))
+  await zosynchronizovane(a, b)
+  await a.restart()
+  await zosynchronizovane(a, b)
+  await posun(10_000)
+  await zosynchronizovane(a, b)
+  expect(await vidi(b, f.id, n.id)).toBeUndefined()
+  expect(riadkyFotiek(b, r)).toHaveLength(0)
+  expect(await vidi(a, f.id, moja)).toBeDefined()
+})
+
+test('R97 jeden fotku odstráni, druhý bez internetu poznámku presunie medzi všetkých: z kópie zmizne tiež', async () => {
+  const { a, b, d, r } = await rodina({ b: 'dospely', d: 'dieta' })
+  const f = await sFotkou(a, rodinny(a), obrazok(4000), 'len pre dospelých', 'dospeli')
+  const druha = await pridaj(a, rodinny(a), f.n.id, obrazok(4000))
+  await zosynchronizovane(a, b, d)
+  b.vypniSiet()
+  await pockaj(a.jadro.prilohy.zmaz(f.id, f.n.id))
+  await zosynchronizovane(a, d)
+  const kopia = await pockaj(rodinny(b).poznamky.presun(f.n.id, { priestor: r, okruh: 'vsetci' }))
+  b.zapniSiet()
+  await zosynchronizovane(a, b, d)
+  await posun(5000)
+  await zosynchronizovane(a, b, d)
+  for (const z of [a, b, d]) {
+    expect((await zaznam(rodinny(z), kopia))!.prilohy).toEqual([druha.id])
+    expect(await vidi(z, f.id, kopia)).toBeUndefined()
+    expect(await vidi(z, druha.id, kopia)).toBeDefined()
+  }
+})
+
+test('R98 kto bol dlho bez internetu a hneď píše do poznámky, cudziu fotku v nej nezahodí', async () => {
+  const { a, b, r } = await rodina({ b: 'dospely' })
+  const n = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'výlet', text: 'text' }))
+  await zosynchronizovane(a, b)
+  b.vypniSiet()
+  const f = await pridaj(a, rodinny(a), n.id)
+  await zosynchronizovane(a)
+  a.vypniSiet()
+  await posun(2 * DEN, 3_600_000)
+  await b.restart()
+  const o = await pockaj(rodinny(b).poznamky.otvor(n.id))
+  b.zapniSiet()
+  for (let i = 0; i < 8; i++) {
+    pis(o, 'x')
+    o.oznamPisanie()
+    await posun(1000)
+  }
+  expect(riadkyFotiek(b, r)).toHaveLength(1)
+  expect(zive(b, r)).toHaveLength(1)
+  await pockaj(o.zatvor())
+  await zosynchronizovane(b)
+  await posun(10_000)
+  expect((await zaznam(rodinny(b), n.id))!.prilohy).toEqual([f.id])
+  expect(await vidi(b, f.id, n.id)).toBeDefined()
+})
+
+test('R99 pomalá sieť: text pre dospelých nečaká na fotky pre všetkých', async () => {
+  const { s, a, b, r } = await rodina({ b: 'dospely' })
+  a.vypniSiet()
+  const n = await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'fotky' }))
+  for (let i = 0; i < 5; i++) await pridaj(a, rodinny(a), n.id, obrazok(80_000))
+  await pockaj(rodinny(a).poznamky.vytvor({ nazov: 'pre dospelých' }, { okruh: 'dospeli' }))
+  s.pomali.add('A')
+  s.rychlost = 5
+  a.zapniSiet()
+  await kym(async () => (await pockaj(rodinny(b).poznamky.hlavicky.pripravene())).some((x) => x.nazov === 'pre dospelých'), 'text pre dospelých', 60_000)
+  expect(riadkyFotiek(b, r)).toHaveLength(0)
+  s.rychlost = 0
+  s.pomali.clear()
+  // Fotka, ktorá na slabej sieti neprešla, sa skúsi znova o štvrť hodiny.
+  await posun(16 * 60_000)
+  await zosynchronizovane(a, b)
+  expect(zive(b, r)).toHaveLength(5)
 })
