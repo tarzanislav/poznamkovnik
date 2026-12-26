@@ -255,7 +255,8 @@ const vykonajRecepty: typeof vykonajBezne = async (z, p, n, m, _dvaOkruhy, prida
     const davka = m.meno('davka')
     const zReceptov = { jednotka: 'g', kolko: { [davka]: String(10 + n.cele(90)) } } as const
     if (veci.length < 3) await zoznamy.pridajPolozky(l, [{ nazov: 'Múka', mnozstvo: '200', jednotka: 'g', z_receptov: zReceptov }], 'recept')
-    else if (n.ano(0.3)) return zoznamy.upravPolozku(l, n.vyber(veci).id, n.vyber([{ mnozstvo: String(n.cele(900)) }, { mnozstvo: '1', jednotka: 'kg' }, { poznamka: `pozn. ${n.cele(9)}` }]))
+    // Nie nula: kto množstvo vynuluje, tomu ďalší recept začne počítať odznova a to, čo poslali predošlé, neplatí (0012).
+    else if (n.ano(0.3)) return zoznamy.upravPolozku(l, n.vyber(veci).id, n.vyber([{ mnozstvo: String(1 + n.cele(900)) }, { mnozstvo: '1', jednotka: 'kg' }, { poznamka: `pozn. ${n.cele(9)}` }]))
     else {
       const v = await zoznamy.prispejNaPolozku(l, n.vyber(veci).id, zReceptov, 'g')
       if (n.ano(0.2)) {
