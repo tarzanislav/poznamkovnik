@@ -45,7 +45,8 @@ import { Rad } from '../zamok'
 import { BEZNE_PO, KOD, type Neodoslane, Ohlasovanie, VELKA_DAVKA } from './ohlasovanie'
 import { Planovac, type Trieda } from './planovac'
 import { novyNahrobok, type Prijimac } from './prijimac'
-import { BAJTOV_ZA_MS, type OtvorSoket, Spojenie, VACSIA_DAVKA } from './spojenie'
+import type { OtvorSoket } from './soket'
+import { BAJTOV_ZA_MS, Spojenie, VACSIA_DAVKA } from './spojenie'
 
 export type StavPriestoru = 'offline' | 'synchronizuje' | 'synchronizovane' | 'pozastavene' | 'stara_verzia' | 'chyba'
 

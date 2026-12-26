@@ -128,16 +128,33 @@ export function pytajHned(html: string): string {
 /**
  * Čo spolu patrí do jedného súboru: založenie účtu (čaká sa naň po prvom ťuknutí), zvyšok jadra s kódom Loro, obrazovka
  * poznámok, Prehľad a všetko ostatné, čo treba na prvú obrazovku. Bez zoskupenia sa pri každom otvorení číta trinásť súborov a na
- * slabom telefóne každý stojí čas. Že sa do prvej obrazovky nedostalo jadro, stráži strop veľkosti.
+ * slabom telefóne každý stojí čas. Že sa do prvej obrazovky nedostalo jadro, stráži strop veľkosti; že na seba súbory nečakajú
+ * dokola, stráži `vKruhu`.
  */
 export const SKUPINY = [
-  { name: 'ucet', test: /\/node_modules\/@noble\/|\/jadro\/src\/(sifrovanie\/(primitiva|kluce|karta|zachrana)|ucet\/(zariadenie|klucenka)|dokumenty\/hodnoty)\.ts$/ },
-  { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!spojenie)[\w-]+)\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy)\.ts$/ },
-  { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|prvky\/VyberFarby|lib\/postupne\.svelte)\.(svelte|ts)(\?|$)/ },
+  { name: 'ucet', test: /\/node_modules\/@noble\/|\/jadro\/src\/(sifrovanie\/(primitiva|kluce|karta|zachrana)|ucet\/(zariadenie|klucenka)|dokumenty\/hodnoty)\.ts$|\/protokol\/src\/(podpisy|typy|konstanty)\.ts$/ },
+  { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!soket)[\w-]+|(dni|rozpocet)\/zaznamy|napady\/(napady|zaznamy)|pripomienky\/(balik|obsah|vyber|dorucovanie|telefon|upozornenia))\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy|spravy|polia|budiky)\.ts$/ },
+  { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|kostra\/NovyPrehlad|prvky\/VyberFarby|lib\/postupne\.svelte)\.(svelte|ts)(\?|$)/ },
   // Prehľad je u nových ľudí prvá obrazovka; riadky pripomienok potrebuje o chvíľu aj pruh s upozornením.
-  { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)\.ts$/ },
-  { name: 'prehlad', test: /\/app\/src\/moduly\/prehlad\/(?!OknoPanelov|OknoObce|nacitaj)|\/obsah\/meniny\/(sk|cz)\.json|\/jadro\/src\/sviatky\.ts$/ },
+  { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/(pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)|dni\/dni|rozpocet\/platby)\.ts$/ },
+  { name: 'prehlad', test: /\/app\/src\/moduly\/(prehlad\/(?!OknoPanelov|OknoObce)|ucitel\/(skola|slovom|zdroje\.svelte)\.)|\/obsah\/meniny\/(sk|cz)\.json|\/jadro\/src\/sviatky\.ts$/ },
 ].map((s) => ({ ...s, priority: 1, includeDependenciesRecursively: false })).concat({ name: 'prva', tags: ['$initial'] } as never)
+
+/**
+ * Súbory zostavy, ktoré sa načítavajú navzájom dokola. O tom, ktorý z nich sa vykoná prvý, by rozhodlo len to, čo sa
+ * stiahne skôr, a pri nesprávnom poradí sa aplikácia neotvorí.
+ */
+export function vKruhu(importy: ReadonlyMap<string, readonly string[]>): readonly string[] {
+  let ostali = [...importy.keys()]
+  for (let pred = -1; pred !== ostali.length; ) {
+    pred = ostali.length
+    const je = new Set(ostali)
+    // Kto už na nikoho nečaká alebo na koho nikto nečaká, v kruhu nie je.
+    const caka = new Set(ostali.flatMap((s) => importy.get(s)!))
+    ostali = ostali.filter((s) => caka.has(s) && importy.get(s)!.some((i) => je.has(i)))
+  }
+  return ostali
+}
 
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
 const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|pocasie)-.*\.webp$/
@@ -169,6 +186,8 @@ export function poznamkovnik(sync: string, verzia: string, windows = false): Plu
           ...[...this.getModuleIds()].filter((m) => /\.(css|woff2|wasm)(\?|$)/.test(m)),
         ])
         if (nepriznane.length > 0) this.error(`V zozname licencií (BALIKY) chýba: ${nepriznane.join(', ')}`)
+        const kruh = vKruhu(new Map(Object.values(zostava).flatMap((s) => (s.type === 'chunk' ? [[s.fileName, s.imports] as const] : []))))
+        if (kruh.length > 0) this.error(`Súbory zostavy čakajú na seba dokola (SKUPINY v app/zostavenie/zasuvka.ts): ${kruh.join(', ')}`)
         const vstupne = new Set(Object.values(zostava).flatMap((s) => (s.type === 'chunk' && s.isEntry ? [s.fileName, ...s.imports, ...(s.viteMetadata?.importedCss ?? [])] : [])))
         const v = velkosti(new Map(Object.values(zostava).map((s) => [s.fileName, poSieti(s.fileName, Buffer.from(s.type === 'chunk' ? s.code : s.source))])), vstupne)
         // Strop chráni pomalý internet; vo Windows sú súbory v inštalátore a aplikácia ich číta z disku.

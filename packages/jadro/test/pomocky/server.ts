@@ -47,7 +47,7 @@ import { overKartu, overOsvedcenie } from '../../src/sifrovanie/karta'
 import { idClena, idSukromnehoPriestoru, idZariadenia } from '../../src/sifrovanie/kluce'
 import { nahodne, overPodpis, sha256 } from '../../src/sifrovanie/primitiva'
 import { Retaz } from '../../src/sifrovanie/retaz'
-import type { Soket } from '../../src/siet/spojenie'
+import type { Soket } from '../../src/siet/soket'
 
 export type Smer = 'na_server' | 'od_servera'
 export interface Ramec {
