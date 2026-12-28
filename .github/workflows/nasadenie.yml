@@ -120,7 +120,7 @@ jobs:
     needs: [rozhodni, zostav]
     if: needs.rozhodni.outputs.co != 'nic' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 60
     environment: release
     env:
       CO: ${{ needs.rozhodni.outputs.co }}
@@ -179,7 +179,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy "$PWD/zostava/sync-skuska/index.js" --no-bundle --no-autoconfig --config "$PWD/server/wrangler.skuska.jsonc"
+        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy "$PWD/zostava/sync-skuska/index.js" --no-bundle --no-autoconfig --config "$PWD/server/wrangler.skuska.jsonc" --domains "$(jq -r '.syncSkuska | ltrimstr("https://")' adresy.json)"
       - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
         name: Overenie skúšobného servera
         run: node scripts/nasadenie.mjs over "$(jq -r .syncSkuska adresy.json)" "$(jq -r .web adresy.json)"
@@ -189,7 +189,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy "$PWD/zostava/sync/index.js" --no-bundle --no-autoconfig --config "$PWD/server/wrangler.jsonc"
+        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy "$PWD/zostava/sync/index.js" --no-bundle --no-autoconfig --config "$PWD/server/wrangler.jsonc" --domains "$(jq -r '.sync | ltrimstr("https://")' adresy.json)"
       - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
         name: Overenie servera
         run: node scripts/nasadenie.mjs over "$(jq -r .sync adresy.json)" "$(jq -r .web adresy.json)"
@@ -199,13 +199,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy --assets "$PWD/zostava/web" --no-autoconfig --config "$PWD/server/web/wrangler.jsonc"
+        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy --assets "$PWD/zostava/web" --no-autoconfig --config "$PWD/server/web/wrangler.jsonc" --domains "$(jq -r '.web | ltrimstr("https://")' adresy.json)"
       - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie' && needs.rozhodni.outputs.stranka == 'ano'
         name: 4. Stránka s odkazmi
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy --assets "$PWD/zostava/stranka" --no-autoconfig --config "$PWD/server/stranka/wrangler.jsonc"
+        run: pnpm --filter @poznamkovnik/nasadenie exec wrangler deploy --assets "$PWD/zostava/stranka" --no-autoconfig --config "$PWD/server/stranka/wrangler.jsonc" --domains "$(jq -r '.stranka | ltrimstr("https://")' adresy.json)"
       - if: steps.kluc.outputs.ma == 'true' && env.CO == 'vydanie'
         name: Overenie webu
         env:
