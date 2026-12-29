@@ -5,7 +5,7 @@
 
 ## Najjednoduchšie: bez inštalácie
 
-Otvor odkaz na Poznámkovník v prehliadači Edge alebo Chrome. Všetko je v ňom rovnaké, len pripomienky neprídu, keď je zavretý.
+Otvor odkaz na Poznámkovník v prehliadači Edge alebo Chrome. Ukáže ti, ako si ho pridať na plochu. Všetko je v ňom rovnaké. Pripomienky prídu, aj keď je zavretý, ak si ich zapneš a prehliadač beží na pozadí; najistejšie zvonia v telefóne.
 
 ## Inštalácia
 

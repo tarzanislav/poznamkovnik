@@ -20,7 +20,7 @@
 
 ## B. Ako sa upozornenie doručí
 
-Prepracované 23. 12. 2026 podľa nezávislej kontroly (docs/kontroly/2026-12-23-start-a-upozornenia.md); v zátvorke je číslo nálezu, ktorý bod zatvára. Web a server sú hotové (vetva `praca/upozornenia-web`), **server ich doručuje, až keď sa zapne** (B6). Čo sa pri stavbe spresnilo, je priamo v bodoch; prečo, je v B7. Hotový kód prešiel ďalšou kontrolou v ten istý deň (docs/kontroly/2026-12-23-upozornenia-kod.md, nálezy K1 až K10); čo sa podľa nej opravilo, je v bodoch tiež.
+Prepracované 23. 12. 2026 podľa nezávislej kontroly (docs/kontroly/2026-12-23-start-a-upozornenia.md); v zátvorke je číslo nálezu, ktorý bod zatvára. Web a server sú hotové (vetva `praca/upozornenia-web`), **server ich doručuje od prvého zverejnenia** (B6). Čo sa pri stavbe spresnilo, je priamo v bodoch; prečo, je v B7. Hotový kód prešiel ďalšou kontrolou v ten istý deň (docs/kontroly/2026-12-23-upozornenia-kod.md, nálezy K1 až K10); čo sa podľa nej opravilo, je v bodoch tiež.
 
 | Kde | Ako | Bez internetu | Zavretá aplikácia |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Zariadenie pošle len rozdiel, zvyčajne jeden balík (1,4 kB). Kto zmenu urobil
 - **Adresa odberu** (U11): rozobrať, žiadať `https` bez mena, hesla a portu, hostiteľ presne alebo s príponou z pevného zoznamu (Google, Mozilla, Apple, Microsoft). Volá sa rozobratá adresa, presmerovania sa nenasledujú, odpoveď služby sa klientovi nepošle.
 - **Obsluha budíka** (U12) nikdy nevyhodí chybu, ďalší budík nastaví skôr, než volá službu, a pri každom prihlásení sa skontroluje. Chyba siete alebo 5xx: ešte dva pokusy po 1 a 5 minútach. 401, 403, 404, 410: odber a zoznam sa zmažú, ostane len odtlačok adresy a zariadenie si vypýta nový odber (dostane to v `budiky_mam`). Na službu sa čaká najviac 10 s a mimo radu, takže synchronizáciu nezdrží. Jedno zvonenie odovzdá najviac 40 upozornení (bezplatný plán dovolí 50 odchádzajúcich požiadaviek), zvyšok ďalšie. Upozornenie pre službu, ktorú server už nepozná, sa zahodí ako pri zrušenom odbere; keď nebolo čo odovzdať, ďalší budík je najskôr o minútu (K7).
 - Po odpojení zariadenia a po zmazaní účtu zmiznú hneď; po 60 dňoch bez pripojenia ktoréhokoľvek zariadenia účtu tiež.
-- **Vypínač:** premenná servera `UPOZORNENIA` (`zapnute`, inak vypnuté; predvolene `vypnute`). Vypnutý server budíky neohlási, neprijme, nedoručí a čo mal, zahodí. Po zapnutí si zariadenia zoznamy nahrajú samy.
+- **Vypínač:** premenná servera `UPOZORNENIA` (`zapnute`, inak vypnuté). Vypnutý server budíky neohlási, neprijme, nedoručí a čo mal, zahodí. Po zapnutí si zariadenia zoznamy nahrajú samy.
 
 **Rozpočet, namerané 23. 12. 2026** skúškou E16 v miestnom workerd (na účet a deň, aj so zápisom budíka objektu):
 
@@ -100,7 +100,7 @@ Hotové 23. 12. 2026, overené v emulátore s Androidom 15. Na skutočných tele
 
 Server: „kedy v najbližších 30 dňoch má ktoré zariadenie dostať upozornenie, koľko ich je a adresu, na ktorú ho poslať. Čo v ňom je, nevidí.“ Google, Apple, Mozilla alebo Microsoft, podľa prehliadača: že z Poznámkovníka prišlo upozornenie a kedy. Obsah nevidia. Pri Androide (B3) sa o pripomienkach nedozvie nikto, zvoní sám telefón.
 
-Vety pre stránku Súkromie sú hotové, **na stránku sa dajú až pri zapnutí** (dovtedy by sľubovali niečo, čo nie je):
+Vety na stránke Súkromie:
 
 | | „Server vidí“ (nový bod) | „Kde to je“ (na koniec odseku) | „Ako dlho“ (nový bod) |
 | --- | --- | --- | --- |
@@ -110,18 +110,31 @@ Vety pre stránku Súkromie sú hotové, **na stránku sa dajú až pri zapnutí
 | de | wenn du Mitteilungen für die geschlossene App einschaltest: wann in den nächsten 30 Tagen welches deiner Geräte dich erinnern soll, wie viele Mitteilungen das sind und die Adresse, an die sie gehen. Was darin steht, sieht er nicht, | Eine Mitteilung an die geschlossene App stellt der Hersteller deines Browsers zu: Google, Apple, Mozilla oder Microsoft. Er sieht, dass etwas von Poznámkovník kam und wann. Der Text ist verschlüsselt und nur dein Gerät kann ihn öffnen. | Eine vorbereitete Mitteilung bleibt auf dem Server, bis sie zugestellt ist oder bis du die Erinnerung erledigst. Wenn du Mitteilungen ausschaltest, das Gerät trennst oder das Konto löschst, vergisst der Server die Adresse sofort. Verbindet sich 60 Tage lang keines deiner Geräte, vergisst er sie auch. |
 | ru | если ты включишь уведомления для закрытого приложения: когда в ближайшие 30 дней какое твоё устройство должно напомнить, сколько таких уведомлений и адрес, на который их отправить. Что в них написано, он не видит, | Уведомление в закрытое приложение доставляет производитель твоего браузера: Google, Apple, Mozilla или Microsoft. Он видит, что из Poznámkovník что-то пришло и когда. Текст зашифрован, и открыть его может только твоё устройство. | Подготовленное уведомление лежит на сервере, пока его не доставят или пока ты не выполнишь напоминание. Если ты выключишь уведомления, отключишь устройство или удалишь аккаунт, сервер сразу забудет адрес. Если 60 дней не подключится ни одно твоё устройство, он тоже его забудет. |
 
-### B6. Skôr než sa to zapne
+### B6. Zapnuté od prvého zverejnenia
 
-Vlastná doména musí byť rozhodnutá skôr, než upozornenia dostane rodina: odber patrí adrese stránky a po jej zmene zanikne. Na skúšobnom serveri treba overiť (miestne to skúša len náhrada služby, skutočnej sa nič neposlalo):
+Vlastník 29. 12. 2026 súhlasil, aby sa pripomienky pri zavretej aplikácii dokončili pred prvými ľuďmi. Doména je rozhodnutá, takže odbery nezaniknú. `UPOZORNENIA` je `zapnute` v oboch konfiguráciách a vety z B5 sú na stránke Súkromie.
 
-1. Vopred podpísaný lístok prijme Google, Mozilla, Apple aj Microsoft: hneď, po troch týždňoch a s platnosťou do 12 h po upozornení. Podľa RFC 8292 smie platiť najviac 24 hodín od požiadavky; táto podmienka splnená je.
-2. iPhone z plochy: upozornenie príde do zavretej aplikácie, opakované nezazvoní druhý raz, `mutable` dovolí pomocnému skriptu doplniť „Zmeškané“ a ťuknutie otvorí pripomienku.
-3. Prehliadače naozaj dávajú adresy len z pevného zoznamu; `jmt17.google.com` je v zozname navyše, nevideli sme ho ani overiť nevedeli.
-4. Budík objektu pri vyčerpanom dennom limite: zazvoní po polnoci alebo pri najbližšom prihlásení.
-5. Cloudflare pridáva k odchádzajúcej požiadavke hlavičku `cf-worker` s doménou účtu. Služba prehliadača tak vidí, z ktorého servera to prišlo, nič viac.
-6. Android po reštarte aspoň na dvoch značkách telefónov (B3).
+**Overené 29. 12. 2026 so skutočnými službami** (beh 52483067864 a 52483975210 na stroji GitHubu, server v miestnom workerd): aplikácia zapísala pripomienku, zavrela sa a server ju v pravý čas odovzdal.
 
-**Ako sa to zapne:** `UPOZORNENIA` na `zapnute` vo `server/wrangler.skuska.jsonc`, po overení vo `server/wrangler.jsonc`; v tom istom vydaní vety z B5 na stránku. **Vypnúť** sa dá hneď aj v paneli Cloudflare (Variables), aplikácia to do minúty po najbližšom pripojení povie.
+| Prehliadač | Služba | Čo sa stalo |
+| --- | --- | --- |
+| Chrome | `fcm.googleapis.com` | 201, upozornenie sa ukázalo |
+| Edge | `wns2-….notify.windows.com` | 201, upozornenie sa ukázalo |
+| Firefox | `updates.push.services.mozilla.com` | FIREFOX |
+| iPhone | `web.push.apple.com` | náš lístok prijal: na vymyslenú adresu odpovie `BadWebPushToken`, na pokazený lístok `BadJwtToken`, na starý `ExpiredProviderToken` |
+
+Kedy bol lístok podpísaný, v ňom nie je, služba teda nespozná, že vznikol o týždne skôr. Dôležitý je len čas platnosti a ten je vždy do 12 hodín od odovzdania.
+
+**Ostáva na skutočných zariadeniach a v Cloudflare:**
+
+1. iPhone z plochy: upozornenie do zavretej aplikácie, opakované bez druhého zvonenia, „Zmeškané“ a ťuknutie na pripomienku (docs/prevadzka/skuska-iphone.md). Kým to neprejde, kamarátom s iPhonom to nesľubujeme.
+2. Android: webová aplikácia so zavretým Chrome a zamknutým telefónom (docs/prevadzka/skuska-vlastnik.md).
+3. Budík objektu pri vyčerpanom dennom limite: zazvoní po polnoci alebo pri najbližšom prihlásení.
+4. Cloudflare pridáva k odchádzajúcej požiadavke hlavičku `cf-worker` s doménou. Služba prehliadača tak vidí, z ktorého servera to prišlo, nič viac.
+5. `jmt17.google.com` je v zozname navyše, nevideli sme ho.
+6. APK po reštarte aspoň na dvoch značkách telefónov (B3).
+
+**Vypnúť** sa dá hneď v paneli Cloudflare (Variables, `UPOZORNENIA` na `vypnute`), aplikácia to do minúty po najbližšom pripojení povie. Ďalšie nasadenie hodnotu vráti na tú z repozitára.
 
 ### B7. Prečo sa niečo urobilo inak, než bolo v návrhu
 

@@ -50,6 +50,19 @@ Ak fotoaparát nejde, dá sa to naopak: na telefóne dajte **Ukázať kód** a n
 
 Toto je najdôležitejšia časť skúšky. Ak sa zoznamy líšia aj po dvoch minútach, odfoťte obe obrazovky.
 
+## 3b. Pripomienka, keď je aplikácia zavretá (12 minút, väčšinou čakanie)
+
+Skúšajte cez deň, v noci platia tiché hodiny.
+
+| # | Čo urobiť | Čo má byť vidieť | ✓ |
+| --- | --- | --- | --- |
+| P1 | V telefóne otvorte **Pripomienky**, napíšte `o 5 minút skúška` a pridajte ju. Ťuknite na **Zapnúť upozornenia** a povoľte ich. | Telefón sa opýta až po ťuknutí. Keď pripomienku otvoríte, je pri nej „Príde, aj keď je aplikácia zavretá.“ | |
+| P2 | Aplikáciu vyhoďte zo zoznamu spustených a telefón zamknite. | O päť minút upozornenie „Skúška“ na zamknutej obrazovke. | |
+| P3 | Ťuknite naň. | Otvorí sa rovno tá pripomienka. | |
+| P4 | Telefón znova zavrite. Na počítači napíšte pripomienku `o 5 minút z počítača`. | Zazvoní aj telefón, hoci ste na ňom nič neotvorili. | |
+
+Ak neprišlo nič, zapíšte si značku telefónu a prehliadač.
+
 ## 4. Rodina (8 minút)
 
 | # | Čo urobiť | Čo má byť vidieť | ✓ |
