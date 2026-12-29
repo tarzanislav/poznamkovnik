@@ -120,7 +120,7 @@ Vlastník 29. 12. 2026 súhlasil, aby sa pripomienky pri zavretej aplikácii dok
 | --- | --- | --- |
 | Chrome | `fcm.googleapis.com` | 201, upozornenie sa ukázalo |
 | Edge | `wns2-….notify.windows.com` | 201, upozornenie sa ukázalo |
-| Firefox | `updates.push.services.mozilla.com` | FIREFOX |
+| Firefox | `updates.push.services.mozilla.com` | 201, upozornenie sa ukázalo |
 | iPhone | `web.push.apple.com` | náš lístok prijal: na vymyslenú adresu odpovie `BadWebPushToken`, na pokazený lístok `BadJwtToken`, na starý `ExpiredProviderToken` |
 
 Kedy bol lístok podpísaný, v ňom nie je, služba teda nespozná, že vznikol o týždne skôr. Dôležitý je len čas platnosti a ten je vždy do 12 hodín od odovzdania.

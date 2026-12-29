@@ -89,11 +89,20 @@ $apk = Join-Path $Pracovny 'skuska.apk'
 Spusti "$nastroje\aapt2.exe" @('link', '-o', "$Pracovny\surova.apk", '--manifest', $manifest, '-I', $jar) | Out-Null
 Spusti "$nastroje\zipalign.exe" @('-P', '16', '4', "$Pracovny\surova.apk", $apk) | Out-Null
 $env:HESLO = $heslo
-try { Spusti "$nastroje\apksigner.bat" @('sign', '--v4-signing-enabled', 'false', '--ks', $zGithubu, '--ks-type', 'PKCS12', '--ks-pass', 'env:HESLO', $apk) | Out-Null }
+try { Spusti "$nastroje\apksigner.bat" @('sign', '--v4-signing-enabled', 'false', '--ks', $zGithubu, '--ks-type', 'PKCS12', '--ks-pass', 'env:HESLO', $apk) | Out-Null
+  # Tým istým kľúčom sa podpisuje aj nová verzia pre Windows.
+  $koren = Split-Path (Split-Path $PSScriptRoot)
+  Push-Location $koren
+  try { Spusti 'node' @('scripts/vydanie-android.mjs', 'podpis-windows', $zGithubu, $apk, "$Pracovny\windows.json", '1.2.3') | Out-Null } finally { Pop-Location }
+}
 finally { Remove-Item Env:HESLO }
 $podpis = (Spusti "$nastroje\apksigner.bat" @('verify', '--verbose', '--print-certs', $apk)) -join "`n"
 Over ($podpis -match "certificate SHA-256 digest: $odtlacok") 'apksigner kľúčom podpísal APK a odtlačok sa zhoduje'
 Over ($podpis -match 'key size \(bits\): 4096' -and $podpis -match 'v2 scheme \(APK Signature Scheme v2\): true') 'RSA 4096, podpis v2'
+$windows = [IO.File]::ReadAllText("$Pracovny\windows.json") | ConvertFrom-Json
+$certWindows = [Convert]::FromBase64String($windows.certifikat)
+$odtlacokWindows = ([BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash($certWindows)) -replace '-', '').ToLowerInvariant()
+Over ($odtlacokWindows -eq $odtlacok -and [Convert]::FromBase64String($windows.podpis).Length -eq 512) 'ten istý kľúč podpíše aj verziu pre Windows'
 Write-Host $podpis
 
 $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 @($subor, $heslo)

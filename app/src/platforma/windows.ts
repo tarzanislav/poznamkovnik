@@ -4,7 +4,7 @@
 
 import { Channel } from '@tauri-apps/api/core'
 import { sledujVzhlad, volaj } from './android'
-import { naChybu, telefonAndroid, ukon, uschovaAndroid } from './android-most'
+import { Aktualizacie, naChybu, telefonAndroid, ukon, uschovaAndroid, type Volaj } from './android-most'
 import type { ObalPlatformy } from './rozhranie'
 import { webovaPlatforma } from './web'
 
@@ -12,8 +12,33 @@ type Sprava = 'upozornenie' | 'zapis' | 'zavrete' | 'koniec'
 
 export const jeObalWindows = (): boolean => '__TAURI_INTERNALS__' in window
 
+interface Informacie {
+  readonly zariadenie: string
+  readonly aktualizuje_sa: boolean
+}
+
 export function windowsPlatforma(): ObalPlatformy {
   sledujVzhlad()
+
+  const informacie = volaj<Informacie>('informacie')
+  const aktualizujeSa = () => informacie.then((i) => i.aktualizuje_sa, () => false)
+  let postup: ((podiel: number) => void) | undefined
+  const stiahni = () => volaj('aktualizacia_stiahni', { postup: new Channel<number>((podiel) => postup?.(podiel)) })
+  const aktualizacie = new Aktualizacie(((prikaz, udaje) => (prikaz === 'aktualizacia_stiahni' ? stiahni() : volaj(prikaz, udaje))) as Volaj, {
+    teraz: () => Date.now(),
+    navrat: async () => {},
+    pamat: localStorage,
+    priPostupe(prijemca) {
+      postup = prijemca
+      return () => (postup = undefined)
+    },
+    sama: true,
+  })
+  const skontroluj = async () => void ((await aktualizujeSa()) && (await aktualizacie.skontroluj()))
+  setTimeout(() => void skontroluj(), 5_000)
+  // Aplikácia beží pri hodinách aj celé dni; častejšie než raz za niekoľko hodín sa nepýta (android-most.ts).
+  setInterval(() => void skontroluj(), 30 * 60_000)
+
   const prijemcovia: Partial<Record<Sprava, () => unknown>> = {}
   const telefon = telefonAndroid(volaj, (prijemca) => {
     prijemcovia.upozornenie = prijemca
@@ -24,7 +49,7 @@ export function windowsPlatforma(): ObalPlatformy {
     ...webovaPlatforma(true),
     platforma: 'windows',
     async nazovZariadenia() {
-      const { zariadenie } = await volaj<{ zariadenie: string }>('informacie')
+      const { zariadenie } = await informacie
       return zariadenie ? `Windows, ${zariadenie}` : 'Windows'
     },
     uschova: uschovaAndroid(volaj),
@@ -32,9 +57,10 @@ export function windowsPlatforma(): ObalPlatformy {
     zdielaj: async () => 'nejde',
     instalacia: () => 'netreba',
 
-    priNovejVerzii: () => () => {},
-    skontrolujVerziu: async () => ({ stav: 'rucne' }),
-    prejdiNaNovuVerziu: async () => {},
+    priNovejVerzii: (prijemca) => aktualizacie.priNovej(prijemca),
+    skontrolujVerziu: async () => ((await aktualizujeSa()) ? aktualizacie.skontrolujHned() : { stav: 'rucne' }),
+    pripravNovuVerziu: (prijemca, zrus) => aktualizacie.priprav(prijemca, zrus),
+    prejdiNaNovuVerziu: () => aktualizacie.prejdi(),
 
     telefon: { ...telefon, budiky: { ...telefon.budiky, zmeskane: () => document.visibilityState !== 'visible' } },
 
@@ -47,6 +73,7 @@ export function windowsPlatforma(): ObalPlatformy {
         void volaj('pocuvaj', { kanal: new Channel<Sprava>((co) => void prijemcovia[co]?.()), slova }).catch(() => {})
       },
       odpoj: () => void volaj('odpoj').catch(() => {}),
+      aktualizujeSa,
       povedz: (nadpis, text) => ukon(volaj('povedz', { nadpis, text })),
       spustanie: (zapnut) => volaj<boolean>('spustanie', { zapnut }),
       skratka: (skratka) =>

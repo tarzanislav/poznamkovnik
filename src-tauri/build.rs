@@ -52,6 +52,11 @@ const WINDOWS: &[&str] = &[
     "skratka",
     "spustanie",
     "ukonci",
+    "aktualizacia_zisti",
+    "aktualizacia_stiahni",
+    "aktualizacia_zrus",
+    "aktualizacia_nainstaluj",
+    "aktualizacia_vysledok",
 ];
 
 fn main() {

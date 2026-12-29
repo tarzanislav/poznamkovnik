@@ -193,6 +193,8 @@ export interface Prostredie {
   readonly priPostupe: (volaj: (podiel: number) => void) => () => void
   /** Čo sa má zachovať, aj keď sa aplikácia zatvorí: kedy sme čo ponúkli a čo sa nepodarilo stiahnuť. */
   readonly pamat: Pick<Storage, 'getItem' | 'setItem'>
+  /** Stiahnutá verzia sa v pokoji smie použiť sama; systém sa na nič nepýta (Windows). */
+  readonly sama?: boolean
 }
 
 interface Zistene {
@@ -219,6 +221,7 @@ interface Neuspech {
 
 const KLUC_PONUKY = 'poznamkovnik-ponuka'
 const KLUC_NEUSPECHU = 'poznamkovnik-stahovanie'
+const KLUC_POKUSU = 'poznamkovnik-pokus'
 const pockaj = (ms: number) => new Promise<void>((h) => setTimeout(h, ms))
 
 /**
@@ -249,8 +252,11 @@ export class Aktualizacie {
       this.verzia = z.verzia
       const potichu = !z.stiahnute && !z.merane
       if (potichu && !(await this.stiahniPotichu(z))) return
-      if (!this.smiePonuknut(z.verzia)) return
-      this.ohlas(z.stiahnute || potichu ? {} : { stiahnut: zostava(z) })
+      const hotova = z.stiahnute || potichu
+      // Čo sa použije samo, nemá čo čakať na ďalšiu ponuku o tri dni.
+      const sama = this.okolie.sama === true && hotova && !this.uzSkusala(z.verzia)
+      if (!this.smiePonuknut(z.verzia) && !sama) return
+      this.ohlas(sama, hotova ? {} : { stiahnut: zostava(z) })
     } catch (chyba) {
       // Samotné zistenie je pár bajtov, preto sa skúsi hneď pri ďalšej príležitosti.
       if (naChybu(chyba).kod === 'io') this.najskor = -Infinity
@@ -340,8 +346,17 @@ export class Aktualizacie {
     }
   }
 
-  private ohlas(nova: { stiahnut?: number }): void {
-    this.nova = { sama: false, ...nova }
+  /** Túto verziu už inštalovala a stále beží stará. Druhý raz to sama neskúša, inak by sa vypínala dookola. */
+  private uzSkusala(verzia: string): boolean {
+    try {
+      return this.okolie.pamat.getItem(KLUC_POKUSU) === verzia
+    } catch {
+      return true
+    }
+  }
+
+  private ohlas(sama: boolean, nova: { stiahnut?: number }): void {
+    this.nova = { sama, ...nova }
     for (const f of this.prijemcovia) f(this.nova)
   }
 
@@ -388,6 +403,7 @@ export class Aktualizacie {
   /** Odovzdá hotový súbor systému. Na rozhodnutie človeka v okne systému sa nečaká, to povie `vysledok`. */
   async prejdi(): Promise<{ readonly vysledok: Promise<void> }> {
     try {
+      if (this.okolie.sama && this.verzia) this.okolie.pamat.setItem(KLUC_POKUSU, this.verzia)
       await Promise.race([
         this.volaj('aktualizacia_nainstaluj'),
         pockaj(OTVORENIE).then(() => { throw new ChybaObalu('nejde') }),

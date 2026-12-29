@@ -1,14 +1,29 @@
 // SPDX-License-Identifier: MPL-2.0
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { afterEach, describe, expect, it } from 'vitest'
-import { cisloVerzie, najvyssieVydane, pockajNaWeb, rozhodniVydanie, zverejni } from '../vydanie-android.mjs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterAll, afterEach, describe, expect, it } from 'vitest'
+import { cisloVerzie, najvyssieVydane, overWindows, pockajNaWeb, podpisWindows, rozhodniVydanie, textWindows, zverejni } from '../vydanie-android.mjs'
 
 const koren = new URL('../../', import.meta.url)
 const APK = Buffer.from('nie je to APK, len bajty na skúšku')
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 const REPO = 'niekto/poznamkovnik'
+
+/** Kľúč ako z podpisovy-kluc.ps1: súbor .p12 so staršími šiframi, aké používa Windows. */
+const praca = mkdtempSync(join(tmpdir(), 'vydanie-'))
+afterAll(() => rmSync(praca, { recursive: true }))
+const openssl = (...a) => execFileSync('openssl', a, { cwd: praca, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+openssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', 'k.pem', '-out', 'c.pem', '-subj', '/CN=Poznamkovnik', '-days', '2', '-sha256')
+openssl('pkcs12', '-export', '-legacy', '-certpbe', 'PBE-SHA1-RC2-40', '-keypbe', 'PBE-SHA1-3DES', '-inkey', 'k.pem', '-in', 'c.pem', '-out', 'kluc.p12', '-passout', 'pass:heslo z testu')
+const PEM = readFileSync(join(praca, 'c.pem'), 'utf8') + readFileSync(join(praca, 'k.pem'), 'utf8')
+const EXE = Buffer.from('nie je to inštalátor, len bajty na skúšku')
+const WINDOWS = podpisWindows(PEM, '0.2.0', EXE)
+const ODTLACOK = sha(Buffer.from(WINDOWS.certifikat, 'base64'))
 
 /** Náhrada GitHubu v pamäti: vydania, koncepty, súbory a verejná adresa posledného vydania. */
 let zastav
@@ -61,12 +76,12 @@ async function github({ vydania = [], pokaz = () => undefined } = {}) {
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
   const adresa = `http://127.0.0.1:${server.address().port}`
   zastav = () => { server.closeAllConnections(); server.close() }
-  const vydaj = (navyse = {}) => zverejni({ apiUrl: adresa, repo: REPO, token: 't', commit: 'c'.repeat(40), verzia: '0.2.0', minSdk: 26, apk: APK, text: '- niečo', verejne: adresa, odstup: 1, ...navyse })
+  const vydaj = (navyse = {}) => zverejni({ apiUrl: adresa, repo: REPO, token: 't', commit: 'c'.repeat(40), verzia: '0.2.0', minSdk: 26, apk: APK, instalator: EXE, windows: WINDOWS, odtlacok: ODTLACOK, text: '- niečo', verejne: adresa, odstup: 1, ...navyse })
   return { stav, vydaj, verejne: () => stav.vydania.filter((v) => !v.draft).map((v) => v.tag_name) }
 }
 const STARE = { tag_name: 'v0.1.0', draft: false, latest: true }
 
-describe('vydanie pre Android', () => {
+describe('vydanie pre Android a Windows', () => {
   it('číslo verzie počíta ako Tauri a nikdy neklesá', () => {
     expect(['0.1.0', '0.2.0', '1.0.0', '12.34.56'].map(cisloVerzie)).toEqual([1000, 2000, 1_000_000, 12_034_056])
     for (const zle of ['0.1', '0.1.1000', '0.1.0-a', undefined]) expect(() => cisloVerzie(zle)).toThrow()
@@ -89,19 +104,22 @@ describe('vydanie pre Android', () => {
     }
   })
 
-  it('zverejní oba súbory naraz a verzia.json má tvar, ktorý číta aplikácia', async () => {
+  it('zverejní všetky súbory naraz a verzia.json má tvar, ktorý číta aplikácia', async () => {
     const g = await github({ vydania: [STARE] })
-    const { android } = await g.vydaj()
+    const { android, windows } = await g.vydaj()
     expect(android).toEqual({ verzia: '0.2.0', cislo: 2000, velkost: APK.length, sha256: sha(APK), minSdk: 26 })
+    expect(windows).toEqual(WINDOWS)
+    expect(Object.keys(windows).sort()).toEqual(['certifikat', 'podpis', 'sha256', 'velkost', 'verzia'])
     expect(g.stav.vydania[0]).toMatchObject({ tag_name: 'v0.2.0', draft: false, latest: true, target_commitish: 'c'.repeat(40) })
-    expect(g.stav.vydania[0].assets.map((a) => a.name).sort()).toEqual(['Poznamkovnik-Android.apk', 'verzia.json'])
-    // Zverejnenie je až po oboch súboroch a po ich kontrole.
+    expect(g.stav.vydania[0].assets.map((a) => a.name).sort()).toEqual(['Poznamkovnik-Android.apk', 'Poznamkovnik-Windows.exe', 'verzia.json'])
+    // Zverejnenie je až po všetkých súboroch a po ich kontrole.
     const poradie = g.stav.volania.filter((v) => /^(POST|PATCH|GET \/releases\/\d)/.test(v)).map((v) => v.replace(/\d+/, 'N'))
-    expect(poradie).toEqual(['POST /releases', 'POST /releases/N/assets Poznamkovnik-Android.apk', 'POST /releases/N/assets verzia.json', 'GET /releases/N', 'PATCH /releases/N'])
+    expect(poradie).toEqual(['POST /releases', 'POST /releases/N/assets Poznamkovnik-Android.apk', 'POST /releases/N/assets Poznamkovnik-Windows.exe', 'POST /releases/N/assets verzia.json', 'GET /releases/N', 'PATCH /releases/N'])
   })
 
   it.each([
     ['súbor APK sa nenahral', (v) => (/assets .*apk/.test(v) ? 500 : undefined)],
+    ['inštalátor sa nenahral', (v) => (/assets .*exe/.test(v) ? 500 : undefined)],
     ['verzia.json sa nenahrala', (v) => (/assets verzia/.test(v) ? 500 : undefined)],
     ['spojenie spadlo pri APK', (v) => (/assets .*apk/.test(v) ? 'odpoj' : undefined)],
     ['APK prišla skrátená', (v) => (/assets .*apk/.test(v) ? 'skrat' : undefined)],
@@ -128,8 +146,29 @@ describe('vydanie pre Android', () => {
     // Druhý raz to isté číslo a nižšie číslo neprejdú, ani keď sa schválenie oneskorilo.
     const volania = g.stav.volania.length
     await expect(g.vydaj()).rejects.toThrow(/nie je vyššia/)
-    await expect(g.vydaj({ verzia: '0.1.9' })).rejects.toThrow(/nie je vyššia/)
+    await expect(g.vydaj({ verzia: '0.1.9', windows: podpisWindows(PEM, '0.1.9', EXE) })).rejects.toThrow(/nie je vyššia/)
     expect(g.stav.volania.slice(volania)).toEqual(['GET /releases', 'GET /releases'])
+  })
+
+  it('verziu pre Windows podpíše priamo zo súboru kľúča a nič tajné z neho neprezradí', () => {
+    writeFileSync(join(praca, 'i.exe'), EXE)
+    const spusti = (heslo) => execFileSync(process.execPath, [fileURLToPath(new URL('scripts/vydanie-android.mjs', koren)), 'podpis-windows', join(praca, 'kluc.p12'), join(praca, 'i.exe'), join(praca, 'von.json'), '0.2.0'], { cwd: fileURLToPath(koren), env: { ...process.env, HESLO: heslo }, encoding: 'utf8', stdio: 'pipe' })
+    expect(spusti('heslo z testu')).toBe('')
+    // Podpis RSA s výplňou PKCS #1 v1.5 je pre rovnaký text vždy rovnaký.
+    expect(JSON.parse(readFileSync(join(praca, 'von.json'), 'utf8'))).toEqual(WINDOWS)
+    expect(() => spusti('zlé')).toThrow()
+  })
+
+  it('zlý podpis pre Windows sa nezverejní', async () => {
+    const g = await github({ vydania: [STARE] })
+    const dobry = (navyse) => ({ ...WINDOWS, ...navyse })
+    expect(() => overWindows(WINDOWS, EXE, '0.2.0', ODTLACOK)).not.toThrow()
+    for (const [zmena, dovod] of [
+      [{ windows: dobry({ verzia: '0.3.0' }) }, /inej verzii/], [{ windows: podpisWindows(PEM, '0.1.0', EXE) }, /inej verzii/],
+      [{ instalator: Buffer.from('iný') }, /inému súboru/], [{ odtlacok: 'a'.repeat(64) }, /iný kľúč/], [{ odtlacok: '' }, /iný kľúč/],
+      [{ windows: dobry({ podpis: `AAAA${WINDOWS.podpis.slice(4)}` }) }, /neplatí/],
+    ]) await expect(g.vydaj(zmena), JSON.stringify(dovod.source)).rejects.toThrow(dovod)
+    expect(g.stav.volania).toEqual([])
   })
 
   it('čaká na web a po čase povie, čo treba schváliť', async () => {
@@ -148,6 +187,15 @@ describe('vydanie pre Android', () => {
     const wf = text('.github/workflows/android-vydanie.yml')
     const kotlin = text('src-tauri/gen/android/app/src/main/java/app/poznamkovnik/Aktualizacia.kt')
     for (const meno of ['Poznamkovnik-Android.apk', 'verzia.json']) expect(kotlin).toContain(`"${meno}"`)
+    const rust = text('src-tauri/src/windows/aktualizacia.rs')
+    for (const meno of ['Poznamkovnik-Windows.exe', 'verzia.json']) expect(rust).toContain(`"${meno}"`)
+    // Aplikácia aj vydanie podpisujú a overujú ten istý text; adresa vydaní je v oboch aplikáciách rovnaká.
+    const [, vzor] = /format!\(\s*"(poznamkovnik-windows-1[^"]+)"/.exec(rust)
+    const hodnoty = ['0.2.0', '7', 'ab']
+    expect(textWindows({ verzia: '0.2.0', velkost: 7, sha256: 'ab' })).toBe(vzor.replaceAll('\\n', '\n').replace(/\{\}/g, () => hodnoty.shift()))
+    const adresa = 'https://github.com/tarzanislav/poznamkovnik/releases/latest/download/'
+    for (const t of [kotlin, text('src-tauri/src/windows/stahovanie.rs')]) expect(t).toContain(`"${adresa}"`)
+    expect(wf).toContain('vydanie/Poznamkovnik-Windows.exe')
     expect(wf).toContain('vydanie/Poznamkovnik-Android.apk')
     const ps = text('src-tauri/nastroje/podpisovy-kluc.ps1')
     for (const meno of ['ANDROID_KLUC_BASE64', 'ANDROID_KLUC_HESLO']) { expect(wf).toContain(`secrets.${meno}`); expect(ps).toContain(meno) }

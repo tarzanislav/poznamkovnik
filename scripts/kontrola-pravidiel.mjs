@@ -106,7 +106,7 @@ const ULOHY_S_KLUCOM = {
     tajomstva: ['ANDROID_KLUC_BASE64', 'ANDROID_KLUC_HESLO'],
     // Jediné právo na zápis v repozitári: vydanie na GitHube.
     zapis: 'contents: write',
-    odtlacok: '5cef5d01445845152cc6a70178122320672d3f5370abf4a72fe87c74df9809ae',
+    odtlacok: '99c477b1efa3a62a27f082a843eab7bbdb25b2709a4c20bfabdc540cae400962',
   },
 }
 
@@ -367,6 +367,8 @@ function skontrolujWorkflow(cesta, text, chyba) {
   for (const zle of ['pull_request_target', 'workflow_run', 'self-hosted', 'secrets: inherit', 'write-all', 'ACTIONS_ALLOW']) {
     if (text.includes(zle)) chyba(cesta, `${zle} nie je povolené`)
   }
+  // Zostava s touto premennou berie nové verzie z iného miesta; ľudia ju dostať nesmú.
+  if (cesta !== '.github/workflows/windows.yml' && text.includes('POZNAMKOVNIK_SKUSOBNE')) chyba(cesta, 'skúšobné vydania smie použiť len windows.yml')
   if (!/^permissions:\n {2}contents: read\n(?! {2}\S)/m.test(text)) chyba(cesta, 'na začiatku musí byť len „permissions: contents: read“')
   // Presne povolená úloha sa z ďalších troch zákazov vynechá; zvyšok jej workflowu platí ako pre každý iný.
   const zvysok = Object.hasOwn(ULOHY_S_KLUCOM, cesta) ? bezUlohySKlucom(cesta, text, chyba) : text
