@@ -189,6 +189,19 @@ export const sk = {
   },
 
   /** Upozornenie na zamknutej obrazovke. */
+  /** Nová vec v spoločnom nákupe (0019). Bez slovies v rode: pridať ju mohol ktokoľvek. */
+  nakup: {
+    balik: { nadpis: 'Nákup', text: 'Do spoločného nákupu pribudlo niečo nové.' },
+    skryte: 'Máš niečo nové v rodine',
+    pribudlo: (veci: string, dalsich: number, kto: string) => `Do nákupu pribudlo: ${veci}${dalsich > 0 ? ` a ešte ${dalsich}` : ''}${kto ? ` (${kto})` : ''}`,
+    pozriet: 'Pozrieť',
+    upozornit: 'Upozorniť na nové veci v nákupe',
+    upozornitPopis: 'Keď niekto z rodiny pridá do spoločného zoznamu. Platí pre toto zariadenie.',
+    opakovat: 'Pripomínať každú polhodinu, kým zoznam neotvorím',
+    opakovatPopis: 'V tichých hodinách sa neozve.',
+    ponuka: 'Chceš o nových veciach vedieť, aj keď je aplikácia zavretá?',
+  },
+
   balik: {
     skryte: 'Máš pripomienku',
     viac: (n: number) => sPoctom(n, 'pripomienka', 'pripomienky', 'pripomienok'),

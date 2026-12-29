@@ -45,7 +45,7 @@ import { nahodneIdDokumentu } from '../sifrovanie/kluce'
 import { Hodnota } from '../sledovane'
 import { CeleDokumenty, type Surovy } from './cele-dokumenty'
 import { KolekciaLoro, type PopisKolekcie } from './kolekcia'
-import { cisloOkruhu, jedinyDokument, type KontextPriestoru, overPisanie, vratitelne } from './kontext'
+import { cisloOkruhu, jedinyDokument, type KontextPriestoru, najdiDokument, overPisanie, vratitelne } from './kontext'
 import { type Kolko, napisMnozstvo, naPrispevky, poleMnozstva, pridajPrispevky, rozoberMnozstvo, spojKolko, spojPoznamky, ukazMnozstvo } from './mnozstvo'
 
 export const POPIS_KATEGORII: PopisKolekcie<Kategoria> = {
@@ -365,6 +365,7 @@ export class ZoznamyJadra implements Zoznamy {
         return m.id
       }),
     )
+    if (kontajnery.length > 0) this.k.pridane(zoznam, najdiDokument(this.k, zoznam, 'zoznam').okruh)
     return vratitelne(this.k, () =>
       this.hlavicky.zmenPolozky(zoznam, 'pridaj', (l) => {
         for (let i = l.length - 1; i >= 0; i--) if (kontajnery.includes((l.get(i) as LoroMap).id)) l.delete(i, 1)

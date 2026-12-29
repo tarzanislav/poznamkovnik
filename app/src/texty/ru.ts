@@ -294,6 +294,8 @@ export const ru: Texty = {
     prazdnyNadpis: 'Список пуст',
     prazdnyText: 'Можно написать сразу несколько товаров через запятую.',
     sRodinou: 'Покупать с семьёй',
+    noveVeci: (n) => `новое: ${veci(n)}`,
+    nova: 'новое',
     pribudlo: (co) => `Новое в списке: ${co}`,
     pribudloViac: (n) => `Новое в списке: ${veci(n)}`,
     vsetkoKupene: 'Всё куплено',

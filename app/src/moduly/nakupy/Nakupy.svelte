@@ -9,7 +9,7 @@
 <script lang="ts">
   import type { Id, NovaPolozka, Obchod, Polozka, Triedenie, Zoznam } from '@poznamkovnik/jadro'
   import { tick, untrack } from 'svelte'
-  import { SvelteMap } from 'svelte/reactivity'
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, jeSpolocne, skus } from '../../lib/app.svelte'
   import { chod, spat, vymen } from '../../lib/cesta.svelte'
@@ -47,6 +47,7 @@
   const hlavicky = sledujVsetky<Zoznam>(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.hlavicky.vsetky))
   const obchody = sledujVsetky<Obchod>(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.obchody.vsetky))
   const nastavenia = sleduj(() => jadro().nastavenia.ucet)
+  const nakup = sleduj(() => jadro().nakup.nove)
 
   const zoznamy = $derived(zoradZoznamy(hlavicky.hodnota, priestory.hodnota ?? [], rodina.hodnota))
   const vybrany = $derived.by(() => {
@@ -186,6 +187,28 @@
     return priestor.zoznamy.vObchode(idZoznamu)
   })
 
+  /** Čo od posledného pohľadu pridali ostatní; označené ostane, kým sa človek na zoznam pozerá. */
+  const novinky = new SvelteSet<string>()
+  let viditelne = $state(document.visibilityState === 'visible')
+  $effect(() => {
+    const zmena = () => {
+      if (!viditelne) novinky.clear()
+      viditelne = document.visibilityState === 'visible'
+    }
+    document.addEventListener('visibilitychange', zmena)
+    return () => document.removeEventListener('visibilitychange', zmena)
+  })
+  $effect(() => {
+    if (!viditelne || !spolocny || !idZoznamu || !polozky.nacitane) return
+    const zoznam = idZoznamu
+    const pribudli = (nakup.hodnota ?? []).find((n) => n.zoznam === zoznam)?.polozky ?? []
+    untrack(() => {
+      for (const p of pribudli) novinky.add(p.id)
+      void jadro().nakup.videne(zoznam).catch(() => {})
+      void platforma.webPush?.zhasni('nakup').catch(() => {})
+    })
+  })
+
   // Kto chodí po obchode, má sa dozvedieť, že mu doma niekto ešte niečo pripísal; oddelenie už môže mať za sebou.
   let videne: Set<string> | undefined
   $effect(() => {
@@ -251,7 +274,7 @@
       <ul>
         {#each s.polozky as p (p.id)}
           {@const q = skutocna.get(p.id) ?? p}
-          <li><Vec polozka={q} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} {vObchode} prepni={() => prepni(q)} uprav={vObchode ? undefined : () => (okno = { druh: 'vec', id: p.id })} /></li>
+          <li><Vec polozka={q} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} {vObchode} nova={!q.odskrtnute && zastupuje(p.id).some((id) => novinky.has(id))} prepni={() => prepni(q)} uprav={vObchode ? undefined : () => (okno = { druh: 'vec', id: p.id })} /></li>
         {/each}
       </ul>
     </section>
@@ -301,6 +324,7 @@
             <button aria-pressed={z.id === vybrany.id} onclick={() => vymen('nakupy', z.id)}>
               {#if rodina.hodnota}<Ikona meno={z.priestor === rodina.hodnota.info.hodnota().id ? 'rodina' : 'clovek'} velkost={18} />{/if}
               {nazov(z)}{#if n > 0}<span class="pocet cisla">{n}</span>{/if}
+              {#if z.id !== vybrany.id && (nakup.hodnota ?? []).some((x) => x.zoznam === z.id)}<span class="nova"></span><span class="len-citacka">{txt().nakupy.nova}</span>{/if}
             </button>
           {/each}
           <button class="novy" onclick={() => (okno = { druh: 'novy' })}><Ikona meno="plus" velkost={18} />{txt().nakupy.novyZoznam}</button>
@@ -309,6 +333,7 @@
         <div class="pridavanie siroke"><Pridavanie naPocitaci polozky={polozky.hodnota ?? []} {pridaj} /></div>
 
         {@render meskajuce(vybrany.id)}
+        {#if novinky.size > 0}{#await import('./PonukaZvonenia.svelte') then { default: PonukaZvonenia }}<PonukaZvonenia />{:catch}{/await}{/if}
         {#if polozky.nacitane}
           <div class="stav-zoznamu">
             <div>
@@ -417,6 +442,12 @@
   }
   .zoznamy .novy {
     background: none;
+  }
+  .zoznamy .nova {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--chyba);
   }
   .pocet {
     font-weight: 640;

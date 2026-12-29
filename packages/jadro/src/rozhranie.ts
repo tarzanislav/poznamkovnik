@@ -638,6 +638,8 @@ export interface TextyUpozorneni {
   upozornenie(u: Upozornenie, kde: { readonly pasmo: string; readonly skryty: boolean }): TextUpozornenia;
   /** „Otvor Poznámkovník, aby pripomienky chodili ďalej.“ */
   readonly vyzva: TextUpozornenia;
+  /** V spoločnom nákupe pribudlo niečo nové; čo, to upozornenie nevie. */
+  nakup(skryty: boolean): TextUpozornenia;
   /** Pred nadpis upozornenia, ktoré prišlo neskoro. */
   readonly zmeskane: string;
   /** Slová, ktoré telefón s Androidom ukáže bez aplikácie. Skloňovať podľa počtu nevie. */
@@ -761,6 +763,27 @@ export interface Dorucovanie {
   vypni(): Promise<void>;
   /** Ohlási, čo na tomto zariadení ukázal pomocný skript (telefónu sa jadro opýta samo); v otvorenej aplikácii už nezaznie. */
   ukazane(co: readonly UkazaneUpozornenie[]): Promise<void>;
+}
+
+// Zvonček nákupu (0019).
+
+/** Veci, ktoré do jedného zoznamu pridali ostatní a človek ich na tomto zariadení ešte nevidel. */
+export interface NoveVNakupe {
+  readonly zoznam: Id;
+  readonly priestor: IdPriestoru;
+  readonly polozky: readonly Polozka[];
+}
+/** Má toto zariadenie zazvoniť, keď niekto pridá do nákupu? `opakovane`: každú polhodinu, kým sa človek nepozrie. */
+export type VolbaNakupu = 'nie' | 'raz' | 'opakovane';
+/** Kľúč, pod ktorým je `VolbaNakupu` v nastaveniach zariadenia; predvolene `raz`. */
+export const NASTAVENIE_NAKUPU = 'nakup-zvoni';
+
+export interface ZvoncekNakupu {
+  readonly nove: Sledovane<readonly NoveVNakupe[]>;
+  /** Človek má zoznam na očiach: nové veci v ňom už nie sú nové a na žiadnom jeho zariadení kvôli nim nezazvoní. */
+  videne(zoznam: Id): Promise<void>;
+  /** Človek sa o nových veciach dozvedel inak (oznam v aplikácii); nové ostávajú, len už nezazvonia. */
+  zbadane(): void;
 }
 
 export interface MoznostiKalendara {
@@ -1787,6 +1810,7 @@ export interface Jadro {
   readonly hladanie: Hladanie;
   readonly nastavenia: Nastavenia;
   readonly upozornenia: Upozornenia;
+  readonly nakup: ZvoncekNakupu;
   readonly zaloha: Zaloha;
   readonly odkazy: Odkazy;
   /**

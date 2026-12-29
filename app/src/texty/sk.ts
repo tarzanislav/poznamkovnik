@@ -294,6 +294,9 @@ export const sk = {
     prazdnyNadpis: 'Zoznam je prázdny',
     prazdnyText: 'Napíš viac vecí naraz, oddeľ ich čiarkou.',
     sRodinou: 'Nakupovať s rodinou',
+    /** Bodka s číslom pri Nákupoch, pre čítačku. */
+    noveVeci: (n: number) => sPoctom(n, 'nová vec', 'nové veci', 'nových vecí'),
+    nova: 'nové',
     pribudlo: (co: string) => `Pribudlo: ${co}`,
     pribudloViac: (n: number) => `Na zozname pribudlo: ${sPoctom(n, 'vec', 'veci', 'vecí')}`,
     vsetkoKupene: 'Všetko je kúpené',

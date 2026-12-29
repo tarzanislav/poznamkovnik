@@ -292,6 +292,8 @@ export const de: Texty = {
     prazdnyNadpis: 'Die Liste ist leer',
     prazdnyText: 'Schreib mehrere Sachen auf einmal, mit Komma getrennt.',
     sRodinou: 'Zusammen einkaufen',
+    noveVeci: (n) => poc(n, 'neue Sache', 'neue Sachen'),
+    nova: 'neu',
     pribudlo: (co) => `Neu auf der Liste: ${co}`,
     pribudloViac: (n) => `Neu auf der Liste: ${poc(n, 'Sache', 'Sachen')}`,
     vsetkoKupene: 'Alles gekauft',

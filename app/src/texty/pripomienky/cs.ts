@@ -181,6 +181,18 @@ export const cs: TextyPripomienok = {
     },
   },
 
+  nakup: {
+    balik: { nadpis: 'Nákup', text: 'Do společného nákupu přibylo něco nového.' },
+    skryte: 'Máš něco nového v rodině',
+    pribudlo: (veci, dalsich, kto) => `Do nákupu přibylo: ${veci}${dalsich > 0 ? ` a ještě ${dalsich}` : ''}${kto ? ` (${kto})` : ''}`,
+    pozriet: 'Podívat se',
+    upozornit: 'Upozornit na nové věci v nákupu',
+    upozornitPopis: 'Když někdo z rodiny přidá do společného seznamu. Platí pro toto zařízení.',
+    opakovat: 'Připomínat každou půlhodinu, dokud seznam neotevřu',
+    opakovatPopis: 'V tichých hodinách se neozve.',
+    ponuka: 'Chceš o nových věcech vědět, i když je aplikace zavřená?',
+  },
+
   balik: {
     skryte: 'Máš připomínku',
     viac: (n: number) => sPoctom(n, 'připomínka', 'připomínky', 'připomínek'),

@@ -180,6 +180,18 @@ export const en: TextyPripomienok = {
     },
   },
 
+  nakup: {
+    balik: { nadpis: 'Shopping', text: 'Something new is on the shared shopping list.' },
+    skryte: 'Something new in your family',
+    pribudlo: (veci, dalsich, kto) => `New on the shopping list: ${veci}${dalsich > 0 ? ` and ${dalsich} more` : ''}${kto ? ` (${kto})` : ''}`,
+    pozriet: 'View',
+    upozornit: 'Notify me about new shopping items',
+    upozornitPopis: 'When someone in the family adds to a shared list. Applies to this device.',
+    opakovat: 'Remind me every half hour until I open the list',
+    opakovatPopis: 'It stays silent during quiet hours.',
+    ponuka: 'Do you want to know about new items even when the app is closed?',
+  },
+
   balik: {
     skryte: 'You have a reminder',
     viac: (n: number) => `${n} ${tvarDvoch(n, 'reminder', 'reminders')}`,

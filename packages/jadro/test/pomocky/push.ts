@@ -8,6 +8,7 @@ import type { Zariadenie } from './zariadenie'
 export const texty = (jazyk: string): TextyUpozorneni => ({
   upozornenie: (u, { skryty }) => ({ nadpis: skryty ? `skryté ${jazyk}` : u.polozky.map((p) => p.zaznam.nazov).join(' + '), text: `${u.druh} ${u.polozky.map((p) => `${p.vyskyt.datum} ${p.vyskyt.cas ?? ''}`.trim()).join(', ')}` }),
   vyzva: { nadpis: 'Poznámkovník', text: `výzva ${jazyk}` },
+  nakup: (skryty) => ({ nadpis: skryty ? `skryté ${jazyk}` : `Nákup ${jazyk}`, text: 'Pribudlo niečo nové' }),
   zmeskane: `zmeškané ${jazyk}`,
   telefon: { kanal: `kanál ${jazyk}`, odlozit: 'o hodinu', zmeskaneNadpis: 'zmeškané', zmeskaneText: 'otvor' },
 })

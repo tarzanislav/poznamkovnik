@@ -3,11 +3,13 @@
 // Čo je v balíku upozornenia (0009 B1) a podľa čoho sa pozná, že ho server už má.
 
 import { type Bajty, DLZKA_TEXTU_UPOZORNENIA, type IdBudika, type IdHex, naHex, textNaBajty } from '@poznamkovnik/protokol'
-import type { Cas, TextyUpozorneni, Upozornenie } from '../rozhranie'
+import type { Cas, TextUpozornenia, TextyUpozorneni, Upozornenie } from '../rozhranie'
 import { hmac } from '../sifrovanie/primitiva'
 import type { Odber } from '../ucet/dokument'
 import { jeTiche, kamVedie } from './plan'
 
+/** Kľúč zvončeka nákupu (0019). Ten istý balík zvoní viackrát, preto sa naň pomocný skript pozerá inak než na pripomienku. */
+export const NAKUP = 'nakup'
 /** Kľúč výzvy „Otvor Poznámkovník“; v zázname o tom, čo zaznelo, nič neznamená. */
 export const VYZVA = 'vyzva'
 /** Tvar deklaratívneho Web Push: iPhone ho ukáže, aj keď pomocný skript zlyhá. */
@@ -58,6 +60,14 @@ export function obsahBalika(b: Budik, odber: Pick<Odber, 'povod' | 'jazyk' | 'pa
     if (von.length < DLZKA_TEXTU_UPOZORNENIA) return von
   }
 }
+
+/** Zvonček nákupu; bez času, lebo server ho odovzdá, až keď niekto niečo pridá. */
+export const obsahZvonceka = (odber: Pick<Odber, 'povod' | 'jazyk'>, { nadpis, text }: TextUpozornenia): Bajty =>
+  textNaBajty(JSON.stringify({
+    web_push: DEKLARATIVNY,
+    mutable: true,
+    notification: { title: skrat(nadpis, NADPIS), body: skrat(text, TEXT), lang: odber.jazyk, navigate: `${odber.povod}/#/nakupy`, tag: NAKUP, renotify: true, data: { kluc: NAKUP } },
+  }))
 
 function skrat(text: string, najviac: number): string {
   const znaky = [...text]

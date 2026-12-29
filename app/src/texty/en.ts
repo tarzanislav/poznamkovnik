@@ -292,6 +292,8 @@ export const en: Texty = {
     prazdnyNadpis: 'The list is empty',
     prazdnyText: 'Type several items at once, separated by commas.',
     sRodinou: 'Shop with family',
+    noveVeci: (n) => poc(n, 'new item', 'new items'),
+    nova: 'new',
     pribudlo: (co) => `New on the list: ${co}`,
     pribudloViac: (n) => `New on the list: ${poc(n, 'item', 'items')}`,
     vsetkoKupene: 'Everything’s bought',
