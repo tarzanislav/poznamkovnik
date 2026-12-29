@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: MPL-2.0
+import json, html, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+from jedla import J
+R = Path(__file__).resolve().parents[3]
+z = json.load(open(R/'obsah/recepty/zbierka.json')); z = z.get('recepty', z)
+sk = json.load(open(R/'obsah/recepty/sk.json')); sk = sk.get('recepty', sk)
+druh = {k: v['druh'] for k, v in z.items()} if isinstance(z, dict) else {x['id']: x['druh'] for x in z}
+
+FARBY = {'sage green':'#a9bf9f','butter yellow':'#f0d58a','dusty blue':'#a7bccb','soft terracotta':'#e0a78c','warm cream':'#efe3cb','pale plum':'#c9adc0'}
+PORADIE = [['sage green','butter yellow','dusty blue','soft terracotta','warm cream','pale plum'],
+           ['dusty blue','soft terracotta','warm cream','pale plum','sage green','butter yellow'],
+           ['butter yellow','pale plum','sage green','warm cream','dusty blue','soft terracotta']]
+MIESTA6 = ['Top row, left','Top row, middle','Top row, right','Bottom row, left','Bottom row, middle','Bottom row, right']
+MIESTA8 = [f'{r} row, {n}' for r in ('Top','Bottom') for n in ('1st','2nd','3rd','4th')]
+
+STYL = """ART DIRECTION (identical in every picture of the whole set)
+- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.
+- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.
+- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.
+- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones."""
+NIE = "No text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image."
+JEDLO = f"""TASK
+Create ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.
+
+LAYOUT
+- Exactly 3 columns and 2 rows. All six squares have exactly the same size.
+- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.
+- Each square has one flat, soft background colour, given below, filling it completely to its edges.
+
+{STYL}
+- Camera: looking down at about 45 degrees, the same in all six squares.
+- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.
+- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.
+
+{NIE}
+
+THE SIX PICTURES
+"""
+IKONA = f"""TASK
+Create ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of EIGHT separate small paintings that will be used as coloured symbols in a mobile app.
+
+LAYOUT
+- Exactly 4 columns and 2 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of it.
+- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.
+
+{STYL}
+- Every picture is one compact object or one tight little group with the same visual size and weight as the others.
+- They are shown as small as 40 pixels, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.
+- Slight three-quarter view, the same in all eight. No ground, no cast shadow outside the object, no background shape, no white outline or glow.
+
+{NIE}
+
+THE EIGHT PICTURES
+"""
+SCENA = f"""TASK
+Create ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of SIX separate small still lifes that will be shown in a mobile app on screens that are still empty.
+
+LAYOUT
+- Exactly 3 columns and 2 rows, evenly spaced. Every still life sits in the middle of its own cell, is a little wider than tall and fills about 75% of the cell.
+- Wide empty transparent space between them. Nothing touches, overlaps or leaves its cell.
+
+{STYL}
+- Mood: friendly, calm, tidy, inviting to begin. All six have the same visual size.
+- They are shown on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there. No background shape, no white outline or glow, only a small soft contact shadow directly under the objects.
+
+{NIE}
+
+THE SIX PICTURES
+"""
+harky = []
+def harok(skupina, druh_, nazov, polozky):
+    """polozky: [(id, slovensky, anglicky)]"""
+    n = len(harky) + 1
+    if druh_ == 'jedlo':
+        f = PORADIE[n % 3]; miesta = MIESTA6
+        telo = '\n'.join(f'{miesta[i]}: {a}. Background: {f[i]}.' for i, (_, _, a) in enumerate(polozky)); uvod = JEDLO
+    else:
+        miesta = MIESTA8 if druh_ == 'ikona' else MIESTA6; f = None
+        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = IKONA if druh_ == 'ikona' else SCENA
+    harky.append({'cislo': n, 'skupina': skupina, 'druh': druh_, 'nazov': nazov, 'policka': [{'id': i, 'nazov': s, **({'pozadie': FARBY[f[k]]} if f else {})} for k, (i, s, _) in enumerate(polozky)], 'prompt': uvod + telo})
+
+jedlo = lambda k: (k, sk[k]['nazov'], J[k])
+prvy = ['bryndzove-halusky','kuraci-vyvar','vyprazane-rezne','palacinky','chlieb-z-hrnca','grecky-salat']
+harok('Skúška štýlu', 'jedlo', 'Šesť rôznych jedál na skúšku', [jedlo(k) for k in prvy])
+for skupina, nazov, d in [('Recepty','Polievky','polievka'),('Recepty','Hlavné jedlá','hlavne'),('Recepty','Prílohy a šaláty','priloha'),('Recepty','Raňajky a nátierky','ranajky'),('Recepty','Chlieb a pečivo','pecivo'),('Recepty','Sladké','sladke')]: pass
+zvysok = [(k, d) for d in ['polievka','hlavne','priloha','ranajky','pecivo','sladke'] for k in sk if druh[k] == d and k not in prvy]
+MENA = {'polievka':'polievky','hlavne':'hlavné jedlá','priloha':'prílohy a šaláty','ranajky':'raňajky a nátierky','pecivo':'chlieb a pečivo','sladke':'sladké'}
+vseob = [('vlastny-hlavne','Vlastný recept: varené','a closed red enamel cooking pot with a little steam, a wooden spoon beside it'),('vlastny-sladke','Vlastný recept: sladké','a mixing bowl with whisk, eggs, flour and a few strawberries, ready for baking'),('vlastny-priloha','Vlastný recept: šalát','a wooden board with a knife, tomato, cucumber and fresh herbs'),('vlastny-pecivo','Vlastný recept: pečivo','a ball of bread dough in a floured bowl with a rolling pin')]
+for i in range(0, len(zvysok), 6):
+    cast = zvysok[i:i+6]; ds = list(dict.fromkeys(d for _, d in cast)); p = [jedlo(k) for k, _ in cast]
+    if len(p) < 6: p += vseob[:6-len(p)]
+    nazov = ' a '.join(MENA[d] for d in ds) if len(ds) < 3 else ', '.join(MENA[d] for d in ds)
+    harok('Recepty', 'jedlo', nazov[0].upper() + nazov[1:], p)
+harok('Nákupy', 'ikona', 'Oddelenia obchodu, prvá časť', [
+ ('ovocie','Ovocie a zelenina','a red apple, a bunch of carrots with green leaves and a yellow pepper'),
+ ('pecivo','Pečivo','a crusty loaf of bread and two golden rolls'),
+ ('maso','Mäso a údeniny','a raw steak and a ring of smoked sausage'),
+ ('mliecne','Mliečne a vajcia','a glass bottle of milk, a wedge of yellow cheese and two brown eggs'),
+ ('mrazene','Mrazené','an icy blue frozen food box with a big snowflake and green peas'),
+ ('trvanlive','Trvanlivé','a jar of dry pasta, a paper bag of flour and a plain tin can'),
+ ('korenie','Koreniny a omáčky','a pepper mill, a small jar of red paprika and a bottle of tomato sauce'),
+ ('sladke','Sladké a slané','a broken chocolate bar and a few pretzels')])
+harok('Nákupy', 'ikona', 'Oddelenia obchodu, druhá časť', [
+ ('napoje','Nápoje','a bottle of orange juice and a bottle of water'),
+ ('dieta','Pre deti','a baby bottle, a yellow rubber duck and a stack of nappies'),
+ ('zvierata','Pre zvieratá','a pet food bowl with kibble, a bone and a small ball'),
+ ('drogeria','Drogéria','a soap dispenser, a toothbrush in a cup and a sponge'),
+ ('domacnost','Domácnosť','a light bulb, a roll of kitchen paper and a cleaning brush'),
+ ('ostatne','Ostatné','a plain cardboard box tied with string'),
+ ('kosik-prazdny','Prázdny košík','an empty woven shopping basket'),
+ ('kosik-plny','Plný košík','the same woven shopping basket filled with vegetables, bread and milk')])
+harok('Prázdne obrazovky', 'scena', 'Prvá časť', [
+ ('poznamky','Poznámky','an open blank notebook with a pencil, two colourful sticky notes and a green leaf'),
+ ('nakupy','Nákupy','an empty woven shopping basket with a small blank paper list and a pencil'),
+ ('vsetko-kupene','Všetko kúpené','a full paper shopping bag with a baguette, vegetables and flowers, on a kitchen table'),
+ ('vybavene','Všetko vybavené','a small round alarm clock without numerals beside a steaming cup of tea and a folded blanket'),
+ ('dni','Dôležité dni','a wrapped present with a ribbon, a few balloons and a small cupcake with one candle'),
+ ('recepty','Recepty','an open blank cookbook with a wooden spoon, eggs and a small pot')])
+harok('Prázdne obrazovky', 'scena', 'Druhá časť', [
+ ('rozpocet','Rozpočet','a ceramic piggy bank with a few plain gold coins and a small plant'),
+ ('napady','Nápady','a glass jar with a glowing light bulb and small stars, and a pencil'),
+ ('fotky','Fotky','three instant photos showing a lake, a mountain and a flower, with a small camera'),
+ ('rodina','Rodina','four different colourful mugs around one shared open notebook on a round table'),
+ ('nic-sa-nenaslo','Nič sa nenašlo','a magnifying glass on a blank sheet of paper and a sleeping ginger cat'),
+ ('ucitel','Učiteľský kútik','a small green chalkboard without writing, a red apple, chalk and a stack of books')])
+harok('Rozpočet', 'ikona', 'Kategórie, prvá časť', [
+ ('potraviny','Potraviny','a paper bag with bread, an apple and leek'),('byvanie','Bývanie','a small house with a red roof and a tree'),
+ ('energie','Energie a služby','a light bulb with a small yellow lightning bolt and a blue water drop'),('doprava','Doprava','a small generic red car'),
+ ('deti','Deti','a teddy bear and two toy blocks without letters'),('zdravie','Zdravie','a red heart with a stethoscope'),
+ ('oblecenie','Oblečenie','a folded blue jumper and a pair of shoes'),('volny_cas','Voľný čas','a football, a book and a pair of sunglasses')])
+harok('Rozpočet', 'ikona', 'Kategórie, druhá časť', [
+ ('darceky','Darčeky','a wrapped present with a red ribbon'),('skola','Škola','a school bag with pencils sticking out'),
+ ('zvierata','Zvieratá','a friendly dog and a cat sitting side by side'),('sporenie','Sporenie','a pink ceramic piggy bank'),
+ ('ostatne','Ostatné','three plain wooden drawers, one of them slightly open'),('mzda','Mzda','a leather wallet with blank banknotes'),
+ ('prispevky','Príspevky','an envelope with plain gold coins'),('ine_prijmy','Iné príjmy','a small green plant growing from a pot of gold coins')])
+harok('Dôležité dni', 'ikona', 'Sviatky a výročia', [
+ ('narodeniny','Narodeniny','a birthday cake with three lit candles'),('meniny','Meniny','a bouquet of colourful meadow flowers tied with a ribbon'),
+ ('vyrocie','Výročie','two golden wedding rings with a small red rose'),('pamiatka','Pamiatka','a burning candle in a glass lantern with a white lily'),
+ ('dieta','Narodenie dieťaťa','a pair of tiny baby shoes and a rattle'),('vianoce','Vianoce','a small decorated Christmas tree'),
+ ('velka-noc','Veľká noc','a nest with three painted eggs and willow catkins'),('vlastna','Iný deň','a small bunting garland with a gold star')])
+harok('Pripomienky', 'ikona', 'Druhy termínov', [
+ ('lekar','Lekár','a stethoscope and a small first aid box with a heart'),('zubar','Zubár','a smiling clean white-blue tooth with a toothbrush'),
+ ('veterinar','Veterinár','a small dog with a bandaged paw'),('zaruka','Záruka','a toaster with a blank paper tag'),
+ ('licencia','Licencia','a golden key on a ring with a blank tag'),('poistka','Poistka','an open umbrella over a small house'),
+ ('stk','STK a emisná kontrola','a small generic blue car on a workshop lift'),('doklad','Doklad','a blank identity card and a blank dark red booklet')])
+
+json.dump(harky, open(Path(__file__).parents[1]/'harky.json','w'), ensure_ascii=False, indent=1)
+if __name__ == '__main__':
+    print(len(harky)); [print(h['cislo'], h['skupina'], '|', h['nazov'], '|', len(h['policka']), len(h['prompt'])) for h in harky]
+    ids=[p['id'] for h in harky if h['druh']=='jedlo' for p in h['policka']]; print(len(ids), len(set(ids)), set(J)-set(ids)); print(harky[0]['prompt'])

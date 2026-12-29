@@ -15,6 +15,7 @@
   import { dlzka } from './cas'
   import Casovace from './Casovace.svelte'
   import Krok from './Krok.svelte'
+  import ObrazokJedla from './ObrazokJedla.svelte'
   import OknoJedla from './OknoJedla.svelte'
   import OknoNakupu from './OknoNakupu.svelte'
   import Porcie from './Porcie.svelte'
@@ -100,20 +101,25 @@
     <Menu popis={txt().spolocne.viac} polozky={menu} />
   </header>
 
-  <h1>{recept.nazov}</h1>
-  <p class="meta">
-    {#if volbaKomu}<span><Ikona meno={spolocny ? 'rodina' : 'clovek'} velkost={18} />{spolocny ? txt().nakupy.vidiRodina : txt().nakupy.lenJa}</span>{/if}
-    {#if zoZbierky}<span><Ikona meno="hodiny" velkost={18} />{[dlzka(zoZbierky.udaje.minut), zoZbierky.udaje.praca && `${ztxt()?.praca} ${dlzka(zoZbierky.udaje.praca)}`, zoZbierky.udaje.den_vopred && ztxt()?.denVopred].filter(Boolean).join(', ')}</span>{/if}
-    {#if recept.zdroj_nazov}<span>{[recept.zdroj_nazov, recept.licencia].filter(Boolean).join(', ')}</span>{/if}
-    {#if recept.zdroj_odkaz}<a href={recept.zdroj_odkaz} target="_blank" rel="noreferrer noopener">{rtxt().detail.zdroj}: {new URL(recept.zdroj_odkaz).host}</a>{/if}
-  </p>
-  {#if zoZbierky && !zoZbierky.udaje.vyskusane && ztxt()}
-    <p class="pozor nevyskusane"><Ikona meno="info" velkost={22} /><span><b>{ztxt()!.nevyskusane}.</b> {ztxt()!.nevyskusaneText}</span></p>
-  {/if}
-  <div class="akcie">
-    {#if recept.kroky.length > 0}<button class="tl hlavne" onclick={() => chod('recepty', recept.id, 'varit')}><Ikona meno="recepty" velkost={22} />{rtxt().detail.varit}</button>{/if}
-    {#if zoZbierky && ztxt()}<button class="tl" onclick={() => void pridaj()}><Ikona meno={mojaKopia ? 'recepty' : 'plus'} velkost={22} />{mojaKopia ? ztxt()!.otvorit : ztxt()!.pridat}</button>{/if}
-    {#if recept.suroviny.length > 0 && lista.zapnuty('nakupy')}<button class="tl" onclick={() => (okno = 'nakup')}><Ikona meno="nakupy" velkost={22} />{rtxt().detail.doNakupu}</button>{/if}
+  <div class="uvod">
+    <ObrazokJedla {recept} velky />
+    <div>
+      <h1>{recept.nazov}</h1>
+      <p class="meta">
+        {#if volbaKomu}<span><Ikona meno={spolocny ? 'rodina' : 'clovek'} velkost={18} />{spolocny ? txt().nakupy.vidiRodina : txt().nakupy.lenJa}</span>{/if}
+        {#if zoZbierky}<span><Ikona meno="hodiny" velkost={18} />{[dlzka(zoZbierky.udaje.minut), zoZbierky.udaje.praca && `${ztxt()?.praca} ${dlzka(zoZbierky.udaje.praca)}`, zoZbierky.udaje.den_vopred && ztxt()?.denVopred].filter(Boolean).join(', ')}</span>{/if}
+        {#if recept.zdroj_nazov}<span>{[recept.zdroj_nazov, recept.licencia].filter(Boolean).join(', ')}</span>{/if}
+        {#if recept.zdroj_odkaz}<a href={recept.zdroj_odkaz} target="_blank" rel="noreferrer noopener">{rtxt().detail.zdroj}: {new URL(recept.zdroj_odkaz).host}</a>{/if}
+      </p>
+      {#if zoZbierky && !zoZbierky.udaje.vyskusane && ztxt()}
+        <p class="pozor nevyskusane"><Ikona meno="info" velkost={22} /><span><b>{ztxt()!.nevyskusane}.</b> {ztxt()!.nevyskusaneText}</span></p>
+      {/if}
+      <div class="akcie">
+        {#if recept.kroky.length > 0}<button class="tl hlavne" onclick={() => chod('recepty', recept.id, 'varit')}><Ikona meno="recepty" velkost={22} />{rtxt().detail.varit}</button>{/if}
+        {#if zoZbierky && ztxt()}<button class="tl" onclick={() => void pridaj()}><Ikona meno={mojaKopia ? 'recepty' : 'plus'} velkost={22} />{mojaKopia ? ztxt()!.otvorit : ztxt()!.pridat}</button>{/if}
+        {#if recept.suroviny.length > 0 && lista.zapnuty('nakupy')}<button class="tl" onclick={() => (okno = 'nakup')}><Ikona meno="nakupy" velkost={22} />{rtxt().detail.doNakupu}</button>{/if}
+      </div>
+    </div>
   </div>
   <Casovace />
 
@@ -172,6 +178,12 @@
   }
   .volne {
     flex: 1;
+  }
+  .uvod {
+    --strana: clamp(150px, 26vh, 210px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--m-3);
   }
   h1 {
     margin-top: 2px;
@@ -317,6 +329,12 @@
   }
   /* Vedľa seba, len keď sa oba stĺpce zmestia aj pri väčšom písme. */
   @media (min-width: 48rem) {
+    .uvod {
+      --strana: 240px;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--m-5);
+      align-items: start;
+    }
     .dva {
       grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
     }

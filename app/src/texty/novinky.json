@@ -1,44 +1,159 @@
 {
   "0.3.0": {
-    "sk": ["Keď niekto z rodiny pridá do spoločného nákupu, dozvieš sa to hneď a nové veci sú v zozname označené.", "Telefón zazvoní aj so zavretou aplikáciou. Zapneš to v Nastaveniach.", "Kto chce, dá si nákup pripomínať každú polhodinu, kým sa naň nepozrie."],
-    "cs": ["Když někdo z rodiny přidá do společného nákupu, dozvíš se to hned a nové věci jsou v seznamu označené.", "Telefon zazvoní i se zavřenou aplikací. Zapneš to v Nastavení.", "Kdo chce, nechá si nákup připomínat každou půlhodinu, dokud se na něj nepodívá."],
-    "en": ["When someone in the family adds to the shared list, you find out right away and new items are marked.", "Your phone can ring even when the app is closed. Turn it on in Settings.", "If you like, it reminds you every half hour until you look at the list."],
-    "de": ["Setzt jemand aus der Familie etwas auf die Einkaufsliste, erfährst du es sofort. Neues ist markiert.", "Dein Handy meldet sich auch bei geschlossener App. Einschalten kannst du das in den Einstellungen.", "Wenn du willst, erinnert es dich jede halbe Stunde, bis du auf die Liste schaust."],
-    "ru": ["Когда кто-то из семьи добавит в общие покупки, ты узнаешь об этом сразу, а новое в списке отмечено.", "Телефон позвонит, даже когда приложение закрыто. Включается в настройках.", "При желании напомнит каждые полчаса, пока не посмотришь список."]
+    "sk": [
+      "Keď niekto z rodiny pridá do spoločného nákupu, dozvieš sa to hneď a nové veci sú v zozname označené.",
+      "Telefón zazvoní aj so zavretou aplikáciou, na želanie každú polhodinu. Zapneš to v Nastaveniach.",
+      "Recepty majú farebné obrázky."
+    ],
+    "cs": [
+      "Když někdo z rodiny přidá do společného nákupu, dozvíš se to hned a nové věci jsou v seznamu označené.",
+      "Telefon zazvoní i se zavřenou aplikací, na přání každou půlhodinu. Zapneš to v Nastavení.",
+      "Recepty mají barevné obrázky."
+    ],
+    "en": [
+      "When someone in the family adds to the shared list, you find out right away and new items are marked.",
+      "Your phone can ring even when the app is closed, every half hour if you like. Turn it on in Settings.",
+      "Recipes now have colourful pictures."
+    ],
+    "de": [
+      "Setzt jemand aus der Familie etwas auf die Einkaufsliste, erfährst du es sofort. Neues ist markiert.",
+      "Dein Handy meldet sich auch bei geschlossener App, wenn du willst, jede halbe Stunde (Einstellungen).",
+      "Die Rezepte haben jetzt bunte Bilder."
+    ],
+    "ru": [
+      "Когда кто-то из семьи добавит в общие покупки, ты узнаешь об этом сразу, а новое в списке отмечено.",
+      "Телефон позвонит, даже когда приложение закрыто, при желании каждые полчаса. Включается в настройках.",
+      "У рецептов теперь есть красочные картинки."
+    ]
   },
   "0.2.1": {
-    "sk": ["Riadky v Nákupoch, Prehľade aj inde sú nižšie, na obrazovku sa zmestí o polovicu viac.", "V Nastaveniach si vyberieš výšku riadkov: nízke, bežné alebo vysoké.", "Kontrola novej verzie je v Nastaveniach hneď hore."],
-    "cs": ["Řádky v Nákupech, Přehledu i jinde jsou nižší, na obrazovku se vejde o polovinu víc.", "V Nastavení si vybereš výšku řádků: nízké, běžné nebo vysoké.", "Kontrola nové verze je v Nastavení hned nahoře."],
-    "en": ["Rows in Shopping, the Overview and elsewhere are lower, so half as much again fits on the screen.", "In Settings you can choose the row height: compact, normal or tall.", "Checking for a new version is now right at the top of Settings."],
-    "de": ["Die Zeilen im Einkauf, in der Übersicht und anderswo sind niedriger, es passt um die Hälfte mehr auf den Bildschirm.", "In den Einstellungen wählst du die Zeilenhöhe: niedrig, normal oder hoch.", "Die Suche nach einer neuen Version steht in den Einstellungen jetzt ganz oben."],
-    "ru": ["Строки в Покупках, Обзоре и других разделах стали ниже, на экран помещается в полтора раза больше.", "В Настройках можно выбрать высоту строк: низкие, обычные или высокие.", "Проверка новой версии теперь в самом верху Настроек."]
+    "sk": [
+      "Riadky v Nákupoch, Prehľade aj inde sú nižšie, na obrazovku sa zmestí o polovicu viac.",
+      "V Nastaveniach si vyberieš výšku riadkov: nízke, bežné alebo vysoké.",
+      "Kontrola novej verzie je v Nastaveniach hneď hore."
+    ],
+    "cs": [
+      "Řádky v Nákupech, Přehledu i jinde jsou nižší, na obrazovku se vejde o polovinu víc.",
+      "V Nastavení si vybereš výšku řádků: nízké, běžné nebo vysoké.",
+      "Kontrola nové verze je v Nastavení hned nahoře."
+    ],
+    "en": [
+      "Rows in Shopping, the Overview and elsewhere are lower, so half as much again fits on the screen.",
+      "In Settings you can choose the row height: compact, normal or tall.",
+      "Checking for a new version is now right at the top of Settings."
+    ],
+    "de": [
+      "Die Zeilen im Einkauf, in der Übersicht und anderswo sind niedriger, es passt um die Hälfte mehr auf den Bildschirm.",
+      "In den Einstellungen wählst du die Zeilenhöhe: niedrig, normal oder hoch.",
+      "Die Suche nach einer neuen Version steht in den Einstellungen jetzt ganz oben."
+    ],
+    "ru": [
+      "Строки в Покупках, Обзоре и других разделах стали ниже, на экран помещается в полтора раза больше.",
+      "В Настройках можно выбрать высоту строк: низкие, обычные или высокие.",
+      "Проверка новой версии теперь в самом верху Настроек."
+    ]
   },
   "0.2.0": {
-    "sk": ["Napíš čokoľvek na jedno miesto: aplikácia sama navrhne, či je to pripomienka, nákup, nápad, výdavok alebo poznámka.", "Prehľad ukáže na jednej obrazovke dnešok, pripomienky aj pre iných z rodiny, nákup, sviatky a meniny.", "Fotku v poznámke prečíta aj rodina. Pribudli recepty, rozpočet, darčeky a nápady. Posledné dve vidíš len ty."],
-    "cs": ["Napiš cokoli na jedno místo: aplikace sama navrhne, jestli je to připomínka, nákup, nápad, výdaj nebo poznámka.", "Přehled ukáže na jedné obrazovce dnešek, připomínky i pro ostatní z rodiny, nákup, svátky a jmeniny.", "Fotku v poznámce přečte i rodina. Přibyly recepty, rozpočet, dárky a nápady. Poslední dvě věci vidíš jen ty."],
-    "en": ["Write anything in one place: the app suggests whether it’s a reminder, shopping, an idea, an expense or a note.", "The Overview shows today, reminders, also for others in the family, shopping, holidays and name days on one screen.", "Your family can read photos in shared notes. New: recipes, a budget, presents and ideas. Only you see the last two."],
-    "de": ["Schreib alles an einer Stelle: Die App schlägt vor, ob es Erinnerung, Einkauf, Idee, Ausgabe oder Notiz ist.", "Die Übersicht zeigt heute, Erinnerungen, auch für andere in der Familie, Einkauf, Feiertage und Namenstage.", "Fotos in Notizen kann auch die Familie lesen. Neu: Rezepte, Budget, Geschenke, Ideen. Die letzten zwei siehst nur du."],
-    "ru": ["Пиши всё в одном месте: приложение само подскажет, напоминание это, покупки, идея, расход или заметка.", "Обзор покажет на одном экране сегодняшний день, напоминания, в том числе для семьи, покупки и праздники.", "Фото в общей заметке прочитает и семья. Новое: рецепты, бюджет, подарки и идеи. Последние два видишь только ты."]
+    "sk": [
+      "Napíš čokoľvek na jedno miesto: aplikácia sama navrhne, či je to pripomienka, nákup, nápad, výdavok alebo poznámka.",
+      "Prehľad ukáže na jednej obrazovke dnešok, pripomienky aj pre iných z rodiny, nákup, sviatky a meniny.",
+      "Fotku v poznámke prečíta aj rodina. Pribudli recepty, rozpočet, darčeky a nápady. Posledné dve vidíš len ty."
+    ],
+    "cs": [
+      "Napiš cokoli na jedno místo: aplikace sama navrhne, jestli je to připomínka, nákup, nápad, výdaj nebo poznámka.",
+      "Přehled ukáže na jedné obrazovce dnešek, připomínky i pro ostatní z rodiny, nákup, svátky a jmeniny.",
+      "Fotku v poznámce přečte i rodina. Přibyly recepty, rozpočet, dárky a nápady. Poslední dvě věci vidíš jen ty."
+    ],
+    "en": [
+      "Write anything in one place: the app suggests whether it’s a reminder, shopping, an idea, an expense or a note.",
+      "The Overview shows today, reminders, also for others in the family, shopping, holidays and name days on one screen.",
+      "Your family can read photos in shared notes. New: recipes, a budget, presents and ideas. Only you see the last two."
+    ],
+    "de": [
+      "Schreib alles an einer Stelle: Die App schlägt vor, ob es Erinnerung, Einkauf, Idee, Ausgabe oder Notiz ist.",
+      "Die Übersicht zeigt heute, Erinnerungen, auch für andere in der Familie, Einkauf, Feiertage und Namenstage.",
+      "Fotos in Notizen kann auch die Familie lesen. Neu: Rezepte, Budget, Geschenke, Ideen. Die letzten zwei siehst nur du."
+    ],
+    "ru": [
+      "Пиши всё в одном месте: приложение само подскажет, напоминание это, покупки, идея, расход или заметка.",
+      "Обзор покажет на одном экране сегодняшний день, напоминания, в том числе для семьи, покупки и праздники.",
+      "Фото в общей заметке прочитает и семья. Новое: рецепты, бюджет, подарки и идеи. Последние два видишь только ты."
+    ]
   },
   "0.1.2": {
-    "sk": ["Prechod na novú verziu v prehliadači Chrome sa už nezasekne.", "Na Androide sa text zdieľaný do Poznámkovníka nestratí, ani keď telefón aplikáciu medzitým zavrel."],
-    "cs": ["Přechod na novou verzi v prohlížeči Chrome se už nezasekne.", "Na Androidu se text sdílený do Poznámkovníku neztratí, ani když telefon aplikaci mezitím zavřel."],
-    "en": ["Switching to a new version in Chrome no longer gets stuck.", "On Android, text shared to Poznámkovník is no longer lost if the phone has closed the app in the meantime."],
-    "de": ["Der Wechsel zu einer neuen Version bleibt in Chrome nicht mehr hängen.", "Auf Android geht geteilter Text nicht verloren, auch wenn das Handy die App inzwischen geschlossen hat."],
-    "ru": ["Переход на новую версию в Chrome больше не зависает.", "На Android текст, отправленный в Poznámkovník, больше не теряется, даже если телефон тем временем закрыл приложение."]
+    "sk": [
+      "Prechod na novú verziu v prehliadači Chrome sa už nezasekne.",
+      "Na Androide sa text zdieľaný do Poznámkovníka nestratí, ani keď telefón aplikáciu medzitým zavrel."
+    ],
+    "cs": [
+      "Přechod na novou verzi v prohlížeči Chrome se už nezasekne.",
+      "Na Androidu se text sdílený do Poznámkovníku neztratí, ani když telefon aplikaci mezitím zavřel."
+    ],
+    "en": [
+      "Switching to a new version in Chrome no longer gets stuck.",
+      "On Android, text shared to Poznámkovník is no longer lost if the phone has closed the app in the meantime."
+    ],
+    "de": [
+      "Der Wechsel zu einer neuen Version bleibt in Chrome nicht mehr hängen.",
+      "Auf Android geht geteilter Text nicht verloren, auch wenn das Handy die App inzwischen geschlossen hat."
+    ],
+    "ru": [
+      "Переход на новую версию в Chrome больше не зависает.",
+      "На Android текст, отправленный в Poznámkovník, больше не теряется, даже если телефон тем временем закрыл приложение."
+    ]
   },
   "0.1.1": {
-    "sk": ["Prvé otvorenie je rýchlejšie a písať môžeš, ešte kým sa zvyšok aplikácie sťahuje.", "Prvé hľadanie v poznámkach po otvorení je oveľa rýchlejšie.", "Rýchly zápis sa uloží medzi poznámky, aj keď okno len zavrieš."],
-    "cs": ["První otevření je rychlejší a psát můžeš, ještě než se stáhne zbytek aplikace.", "První hledání v poznámkách po otevření je mnohem rychlejší.", "Rychlý zápis se uloží mezi poznámky, i když okno jen zavřeš."],
-    "en": ["The first start is faster, and you can write while the rest of the app is still downloading.", "The first search in your notes after opening is much faster.", "A quick note is saved to your notes even if you just close the window."],
-    "de": ["Der erste Start ist schneller, und du kannst schreiben, während der Rest der App noch lädt.", "Die erste Suche in den Notizen nach dem Öffnen ist viel schneller.", "Eine Schnellnotiz wird gespeichert, auch wenn du das Fenster nur schließt."],
-    "ru": ["Первый запуск стал быстрее, и писать можно, пока остальное приложение ещё загружается.", "Первый поиск в заметках после открытия стал намного быстрее.", "Быстрая запись сохранится в заметках, даже если просто закрыть окно."]
+    "sk": [
+      "Prvé otvorenie je rýchlejšie a písať môžeš, ešte kým sa zvyšok aplikácie sťahuje.",
+      "Prvé hľadanie v poznámkach po otvorení je oveľa rýchlejšie.",
+      "Rýchly zápis sa uloží medzi poznámky, aj keď okno len zavrieš."
+    ],
+    "cs": [
+      "První otevření je rychlejší a psát můžeš, ještě než se stáhne zbytek aplikace.",
+      "První hledání v poznámkách po otevření je mnohem rychlejší.",
+      "Rychlý zápis se uloží mezi poznámky, i když okno jen zavřeš."
+    ],
+    "en": [
+      "The first start is faster, and you can write while the rest of the app is still downloading.",
+      "The first search in your notes after opening is much faster.",
+      "A quick note is saved to your notes even if you just close the window."
+    ],
+    "de": [
+      "Der erste Start ist schneller, und du kannst schreiben, während der Rest der App noch lädt.",
+      "Die erste Suche in den Notizen nach dem Öffnen ist viel schneller.",
+      "Eine Schnellnotiz wird gespeichert, auch wenn du das Fenster nur schließt."
+    ],
+    "ru": [
+      "Первый запуск стал быстрее, и писать можно, пока остальное приложение ещё загружается.",
+      "Первый поиск в заметках после открытия стал намного быстрее.",
+      "Быстрая запись сохранится в заметках, даже если просто закрыть окно."
+    ]
   },
   "0.1.0": {
-    "sk": ["Prvá verzia: poznámky, nákupný zoznam a spoločný priestor pre rodinu.", "Všetko sa zašifruje skôr, než to opustí tvoje zariadenie.", "Funguje aj bez internetu."],
-    "cs": ["První verze: poznámky, nákupní seznam a společný prostor pro rodinu.", "Všechno se zašifruje dřív, než to opustí tvoje zařízení.", "Funguje i bez internetu."],
-    "en": ["First version: notes, a shopping list and a shared space for your family.", "Everything is encrypted before it leaves your device.", "It works without internet, too."],
-    "de": ["Erste Version: Notizen, Einkaufsliste und ein gemeinsamer Bereich für die Familie.", "Alles wird verschlüsselt, bevor es dein Gerät verlässt.", "Funktioniert auch ohne Internet."],
-    "ru": ["Первая версия: заметки, список покупок и общее место для семьи.", "Всё шифруется ещё до того, как покинет твоё устройство.", "Работает и без интернета."]
+    "sk": [
+      "Prvá verzia: poznámky, nákupný zoznam a spoločný priestor pre rodinu.",
+      "Všetko sa zašifruje skôr, než to opustí tvoje zariadenie.",
+      "Funguje aj bez internetu."
+    ],
+    "cs": [
+      "První verze: poznámky, nákupní seznam a společný prostor pro rodinu.",
+      "Všechno se zašifruje dřív, než to opustí tvoje zařízení.",
+      "Funguje i bez internetu."
+    ],
+    "en": [
+      "First version: notes, a shopping list and a shared space for your family.",
+      "Everything is encrypted before it leaves your device.",
+      "It works without internet, too."
+    ],
+    "de": [
+      "Erste Version: Notizen, Einkaufsliste und ein gemeinsamer Bereich für die Familie.",
+      "Alles wird verschlüsselt, bevor es dein Gerät verlässt.",
+      "Funktioniert auch ohne Internet."
+    ],
+    "ru": [
+      "Первая версия: заметки, список покупок и общее место для семьи.",
+      "Всё шифруется ещё до того, как покинет твоё устройство.",
+      "Работает и без интернета."
+    ]
   }
 }

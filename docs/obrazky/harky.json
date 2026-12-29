@@ -1,0 +1,1016 @@
+[
+ {
+  "cislo": 1,
+  "skupina": "Skúška štýlu",
+  "druh": "jedlo",
+  "nazov": "Šesť rôznych jedál na skúšku",
+  "policka": [
+   {
+    "id": "bryndzove-halusky",
+    "nazov": "Bryndzové halušky so slaninou",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "kuraci-vyvar",
+    "nazov": "Kurací vývar s rezancami",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "vyprazane-rezne",
+    "nazov": "Vyprážané bravčové rezne",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "palacinky",
+    "nazov": "Palacinky s džemom",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "chlieb-z-hrnca",
+    "nazov": "Chlieb z hrnca bez miesenia",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "grecky-salat",
+    "nazov": "Grécky šalát",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: Slovak bryndzové halušky: small irregular white potato dumplings (like tiny gnocchi, not pasta) coated in creamy white sheep cheese, topped with many crisp fried bacon cubes and a little bacon fat, in a deep wooden or ceramic plate. Background: dusty blue.\nTop row, middle: clear golden chicken broth in a deep white bowl with fine egg noodles, slices of carrot, a small chicken drumstick and a little parsley. Background: soft terracotta.\nTop row, right: two golden crisp breaded pork schnitzels on a plate with boiled potatoes with parsley and a wedge of lemon. Background: warm cream.\nBottom row, left: three thin crepes rolled up with red strawberry jam inside, dusted with icing sugar, on a plate. Background: pale plum.\nBottom row, middle: a rustic round loaf of bread with a dark crackled floury crust in an open cast-iron pot. Background: sage green.\nBottom row, right: Greek salad in a bowl: chunks of tomato, cucumber, green pepper, red onion, black olives and a slab of white feta with oregano. Background: butter yellow."
+ },
+ {
+  "cislo": 2,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Polievky",
+  "policka": [
+   {
+    "id": "gulasova-polievka",
+    "nazov": "Gulášová polievka",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "sosovicova-polievka",
+    "nazov": "Šošovicová polievka",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "fazulova-polievka",
+    "nazov": "Fazuľová polievka s údeným mäsom",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "zemiakova-polievka",
+    "nazov": "Zemiaková polievka",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "kapustnica",
+    "nazov": "Vianočná kapustnica",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "paradajkova-polievka",
+    "nazov": "Paradajková polievka",
+    "pozadie": "#e0a78c"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: thick red-brown Slovak goulash soup in a bowl with cubes of beef and potatoes, a slice of dark bread beside it. Background: butter yellow.\nTop row, middle: brown lentil soup in a bowl with whole lentils and small carrot cubes, a bay leaf on top. Background: pale plum.\nTop row, right: thick reddish bean soup in a bowl with large white beans, carrot slices and pieces of smoked pork. Background: sage green.\nBottom row, left: thick creamy-beige potato soup in a bowl with potato cubes, carrot, mushroom slices and marjoram. Background: warm cream.\nBottom row, middle: Slovak Christmas sauerkraut soup, red-orange, in a rustic bowl with sauerkraut strands, slices of smoked sausage, a dried plum and a spoon of sour cream. Background: dusty blue.\nBottom row, right: smooth bright red tomato soup in a bowl with thin noodles. Background: soft terracotta."
+ },
+ {
+  "cislo": 3,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Polievky",
+  "policka": [
+   {
+    "id": "cesnakova-polievka",
+    "nazov": "Cesnaková polievka",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "hrachova-polievka",
+    "nazov": "Hrachová polievka",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "brokolicova-polievka",
+    "nazov": "Brokolicová krémová polievka",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "tekvicova-polievka",
+    "nazov": "Tekvicová krémová polievka",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "rascova-polievka",
+    "nazov": "Rascová polievka s vajcom",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "koprova-polievka",
+    "nazov": "Kyslá zemiaková polievka s kôprom",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: pale golden garlic soup with potato cubes in a bowl, topped with crisp bread croutons and melting grated cheese, two garlic cloves beside it. Background: sage green.\nTop row, middle: thick yellow split-pea soup in a bowl with small carrot cubes, golden fried onion on top. Background: butter yellow.\nTop row, right: smooth green cream of broccoli soup in a bowl with a swirl of cream and one small broccoli floret. Background: dusty blue.\nBottom row, left: smooth deep orange pumpkin cream soup in a bowl with a swirl of cream and green pumpkin seeds. Background: soft terracotta.\nBottom row, middle: simple light brown caraway soup in a bowl with soft ribbons of cooked egg and caraway seeds. Background: warm cream.\nBottom row, right: white creamy sour potato soup with dill in a bowl, with potato cubes, mushroom slices, half a boiled egg and plenty of fresh dill. Background: pale plum."
+ },
+ {
+  "cislo": 4,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Hlavné jedlá",
+  "policka": [
+   {
+    "id": "hovadzi-gulas",
+    "nazov": "Hovädzí guláš",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "segedinsky-gulas",
+    "nazov": "Segedínsky guláš",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "kuraci-paprikas",
+    "nazov": "Kurací paprikáš",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "svieckova",
+    "nazov": "Sviečková na smotane",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "kuracie-rizoto",
+    "nazov": "Kuracie rizoto",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "pecene-bravcove",
+    "nazov": "Pečené bravčové pliecko",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: beef goulash: tender beef cubes in thick dark red paprika sauce on a plate, with four slices of steamed white bread dumpling. Background: dusty blue.\nTop row, middle: Szeged goulash: pork cubes and sauerkraut in a creamy orange-pink paprika sauce on a plate, with slices of steamed white bread dumpling. Background: soft terracotta.\nTop row, right: chicken leg covered in smooth creamy orange paprika sauce on a plate, with small home-made egg dumplings (spaetzle). Background: warm cream.\nBottom row, left: svíčková: two slices of braised beef in smooth pale orange-yellow creamy root-vegetable sauce, with slices of steamed bread dumpling, a slice of lemon and a spoon of cranberries. Background: pale plum.\nBottom row, middle: home-style rice with small pieces of chicken, green peas and carrot cubes on a plate, sprinkled with grated cheese. Background: sage green.\nBottom row, right: slices of roast pork shoulder with a brown crust and roasting juices, onion and caraway, on an oval plate. Background: butter yellow."
+ },
+ {
+  "cislo": 5,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Hlavné jedlá",
+  "policka": [
+   {
+    "id": "fasirky",
+    "nazov": "Fašírky",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "plnena-paprika",
+    "nazov": "Plnená paprika v paradajkovej omáčke",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "bolonske-spagety",
+    "nazov": "Bolonské špagety",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "pecene-kura",
+    "nazov": "Pečené kurča",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "francuzske-zemiaky",
+    "nazov": "Francúzske zemiaky",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "vyprazany-kapor",
+    "nazov": "Vyprážaný vianočný kapor",
+    "pozadie": "#e0a78c"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: five round golden-brown fried meat patties (Slovak fašírky) on a plate, one cut open to show the juicy inside. Background: butter yellow.\nTop row, middle: two whole pale green-yellow peppers stuffed with minced meat and rice in smooth sweet red tomato sauce, with slices of steamed bread dumpling. Background: pale plum.\nTop row, right: spaghetti with thick bolognese meat sauce and grated parmesan on a deep plate, one basil leaf. Background: sage green.\nBottom row, left: whole roast chicken with crisp golden-brown skin in a ceramic baking dish with roasting juices. Background: warm cream.\nBottom row, middle: baked layered potatoes in a ceramic dish: sliced potatoes, slices of boiled egg and smoked sausage, sour cream and golden melted cheese on top. Background: dusty blue.\nBottom row, right: two crisp golden breaded pieces of carp fillet on a plate with a lemon wedge and a small sprig of fir beside the plate. Background: soft terracotta."
+ },
+ {
+  "cislo": 6,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Hlavné jedlá",
+  "policka": [
+   {
+    "id": "lokse",
+    "nazov": "Zemiakové lokše",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "zemiakove-placky",
+    "nazov": "Zemiakové placky",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "sulance",
+    "nazov": "Šúľance s makom",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "sosovica-na-kyslo",
+    "nazov": "Šošovica na kyslo s vajcom",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "vyprazany-syr",
+    "nazov": "Vyprážaný syr",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "leco",
+    "nazov": "Lečo s vajcami",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: Slovak lokše: a stack of thin soft round potato flatbreads with brown pan spots, brushed with goose fat, some of them rolled up. Background: sage green.\nTop row, middle: three crisp golden-brown potato pancakes with lacy edges on a plate, a garlic clove beside it. Background: butter yellow.\nTop row, right: Slovak šúľance with poppy seed: short thick finger-shaped potato dumplings covered with dark ground poppy seed, icing sugar and melted butter. Background: dusty blue.\nBottom row, left: thick brown sour lentils on a plate with a fried egg on top and a small pickled gherkin beside it. Background: soft terracotta.\nBottom row, middle: two thick golden breaded slices of fried cheese, one cut open with melted yellow cheese flowing out, with boiled potatoes and a spoon of white tartar sauce. Background: warm cream.\nBottom row, right: lečo: stewed red, yellow and green peppers with tomatoes and onion mixed with soft scrambled egg, in a deep plate with a slice of bread. Background: pale plum."
+ },
+ {
+  "cislo": 7,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Hlavné jedlá",
+  "policka": [
+   {
+    "id": "kapustove-fliacky",
+    "nazov": "Kapustové fliačky",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "sekana",
+    "nazov": "Sekaná",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "moravsky-vrabec",
+    "nazov": "Moravský vrabec",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "spanielsky-vtacik",
+    "nazov": "Španielsky vtáčik",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "kura-na-smotane",
+    "nazov": "Kuracie prsia na smotane",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "knedle-s-udenym",
+    "nazov": "Zemiakové knedle plnené údeným",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: small square flat pasta pieces mixed with golden-brown caramelised white cabbage and black pepper on a plate. Background: dusty blue.\nTop row, middle: Czech and Slovak meatloaf (sekaná) with a brown crust, a loaf on a board with three slices cut off. Background: soft terracotta.\nTop row, right: Moravian sparrow: chunky pieces of roast pork with a crisp brown crust, caraway and onion juices, with braised white cabbage and slices of bread dumpling. Background: warm cream.\nBottom row, left: Spanish bird: a braised beef roll cut across to show the filling of boiled egg, sausage, bacon and gherkin, in smooth brown gravy with a portion of white rice. Background: pale plum.\nBottom row, middle: chicken breast pieces in a creamy white mushroom sauce with visible mushroom slices, with a portion of white rice. Background: sage green.\nBottom row, right: four round potato dumplings, one cut open to show the filling of chopped smoked meat, topped with golden fried onion. Background: butter yellow."
+ },
+ {
+  "cislo": 8,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Hlavné jedlá",
+  "policka": [
+   {
+    "id": "zapekane-cestoviny",
+    "nazov": "Zapekané cestoviny so šunkou",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "lazane",
+    "nazov": "Lazane s mletým mäsom",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "chili-con-carne",
+    "nazov": "Chili con carne",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "kuracie-kari",
+    "nazov": "Kuracie kari s ryžou",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "peceny-losos",
+    "nazov": "Pečený losos s citrónom",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "cezar-salat",
+    "nazov": "Cézar šalát s kuracím mäsom",
+    "pozadie": "#e0a78c"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: baked short pasta with pink ham cubes and golden melted cheese crust in a rectangular ceramic dish, one portion scooped out. Background: butter yellow.\nTop row, middle: a square portion of lasagne on a plate with clearly visible layers of pasta, meat ragu and white béchamel, golden cheese on top. Background: pale plum.\nTop row, right: chili con carne in a bowl: minced beef, red kidney beans, red pepper and thick tomato sauce, with a spoon of sour cream. Background: sage green.\nBottom row, left: yellow chicken curry with coconut milk and red pepper strips beside a mound of white rice in a bowl. Background: warm cream.\nBottom row, middle: a baked pink salmon fillet with lemon slices, dill and melted garlic butter on an oval plate. Background: dusty blue.\nBottom row, right: Caesar salad in a wide bowl: romaine lettuce, sliced grilled chicken breast, golden croutons, creamy dressing and shaved parmesan. Background: soft terracotta."
+ },
+ {
+  "cislo": 9,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Hlavné jedlá",
+  "policka": [
+   {
+    "id": "tortilly-s-kuracim",
+    "nazov": "Tortilly s kuracím mäsom",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "pizza",
+    "nazov": "Domáca pizza so šunkou",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "koprova-omacka",
+    "nazov": "Kôprová omáčka s vajcom",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "bryndzove-pirohy",
+    "nazov": "Bryndzové pirohy",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "granadir",
+    "nazov": "Granadír",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "rizoto-so-sampinonmi",
+    "nazov": "Krémové rizoto so šampiňónmi",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: two soft wheat tortillas folded around strips of chicken, colourful peppers and onion with sour cream and grated cheese. Background: sage green.\nTop row, middle: a whole round home-made pizza with tomato sauce, melted mozzarella and slices of ham, one slice slightly pulled away. Background: butter yellow.\nTop row, right: thick white creamy dill sauce with lots of chopped dill on a deep plate, with two halves of a boiled egg and slices of steamed bread dumpling. Background: dusty blue.\nBottom row, left: Slovak bryndza pierogi: half-moon boiled dumplings with crimped edges, topped with melted butter, chives and a little sour cream, one cut open to show white sheep-cheese filling. Background: soft terracotta.\nBottom row, middle: Slovak grenadier march: small square pasta pieces mixed with potato cubes, golden fried onion and red paprika on a plate, a pickled gherkin beside it. Background: warm cream.\nBottom row, right: creamy Italian risotto with browned mushroom slices and shaved parmesan on a flat round plate. Background: pale plum."
+ },
+ {
+  "cislo": 10,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Hlavné jedlá a prílohy a šaláty",
+  "policka": [
+   {
+    "id": "zapekana-zelenina",
+    "nazov": "Zapekaná zelenina s mozzarellou",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "cestoviny-s-tuniakom",
+    "nazov": "Cestoviny s tuniakom",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "spagety-s-cesnakom",
+    "nazov": "Špagety s cesnakom pre jedného",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "karfiolovy-mozocek",
+    "nazov": "Karfiolový mozoček",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "velkonocna-plnka",
+    "nazov": "Veľkonočná plnka",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "knedla",
+    "nazov": "Kysnutá knedľa",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: baked slices of courgette, aubergine, tomato and pepper arranged in overlapping rows in a ceramic dish with melted mozzarella. Background: dusty blue.\nTop row, middle: penne pasta with tomato sauce, flakes of tuna and oregano in a deep plate. Background: soft terracotta.\nTop row, right: a small nest of spaghetti aglio e olio with thin golden garlic slices, red chilli flakes, parsley and olive oil. Background: warm cream.\nBottom row, left: soft scrambled eggs with finely crumbled cauliflower and onion, pale yellow, on a plate with a slice of bread. Background: pale plum.\nBottom row, middle: Slovak Easter stuffing baked in a loaf dish: golden bread-and-egg bake with cubes of smoked ham and plenty of green herbs, two slices cut to show the green-speckled inside. Background: sage green.\nBottom row, right: a steamed white bread dumpling loaf on a wooden board, half of it cut into round fluffy slices, a sewing thread used for cutting beside it. Background: butter yellow."
+ },
+ {
+  "cislo": 11,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Prílohy a šaláty",
+  "policka": [
+   {
+    "id": "zemiakova-kasa",
+    "nazov": "Zemiaková kaša",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "zemiakovy-salat",
+    "nazov": "Vianočný zemiakový šalát",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "uhorkovy-salat",
+    "nazov": "Uhorkový šalát",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "dusena-kapusta",
+    "nazov": "Dusená kyslá kapusta",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "tzatziki",
+    "nazov": "Tzatziki",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "dusena-ryza",
+    "nazov": "Dusená ryža",
+    "pozadie": "#e0a78c"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a bowl of smooth buttery mashed potatoes with a melting piece of butter in the middle. Background: butter yellow.\nTop row, middle: Slovak Christmas potato salad with mayonnaise: small cubes of potato, carrot, egg, gherkin and peas in a glass bowl. Background: pale plum.\nTop row, right: very thin cucumber slices in a light clear sweet-and-sour dressing in a small glass bowl. Background: sage green.\nBottom row, left: glossy golden-brown braised sauerkraut with caraway seeds in a small bowl. Background: warm cream.\nBottom row, middle: thick white tzatziki dip with grated cucumber in a small bowl, a drizzle of olive oil and one sprig of dill. Background: dusty blue.\nBottom row, right: a bowl of loose fluffy white rice shaped into a neat dome. Background: soft terracotta."
+ },
+ {
+  "cislo": 12,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Raňajky a nátierky",
+  "policka": [
+   {
+    "id": "prazenica",
+    "nazov": "Praženica",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "vajickova-natierka",
+    "nazov": "Vajíčková nátierka",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "bryndzova-natierka",
+    "nazov": "Bryndzová nátierka",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "ovsena-kasa",
+    "nazov": "Ovsená kaša s jablkom",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "tortilla-so-syrom",
+    "nazov": "Tortilla so syrom pre jedného",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "chlieb-vo-vajci",
+    "nazov": "Chlieb vo vajci",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: soft yellow scrambled eggs with onion and chives on a plate with a slice of buttered bread. Background: sage green.\nTop row, middle: egg spread with chives in a small bowl beside a slice of bread thickly covered with it. Background: butter yellow.\nTop row, right: pale orange-pink sheep-cheese spread with paprika and chives in a small bowl, a slice of bread covered with it and a few radishes. Background: dusty blue.\nBottom row, left: creamy oat porridge in a bowl topped with apple cubes, cinnamon and a thread of honey. Background: soft terracotta.\nBottom row, middle: a toasted wheat tortilla folded into a triangle, cut in half, with melted cheese, sweetcorn and spring onion inside. Background: warm cream.\nBottom row, right: three slices of bread fried in egg, golden yellow with brown edges, on a plate with a few slices of tomato. Background: pale plum."
+ },
+ {
+  "cislo": 13,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Raňajky a nátierky",
+  "policka": [
+   {
+    "id": "omeleta",
+    "nazov": "Omeleta so syrom pre jedného",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "hummus",
+    "nazov": "Hummus",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "tvarohova-natierka",
+    "nazov": "Tvarohová nátierka s cibuľkou",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "bananovy-chlieb",
+    "nazov": "Banánový chlebíček",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "syrove-muffiny",
+    "nazov": "Slané syrové muffiny",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "krupicova-kasa",
+    "nazov": "Krupicová kaša",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a folded golden omelette with melted cheese at the edge on a plate, a few chives. Background: dusty blue.\nTop row, middle: smooth beige hummus in a shallow bowl with a swirl filled with olive oil, whole chickpeas and paprika, pieces of flatbread beside it. Background: soft terracotta.\nTop row, right: white fresh curd cheese spread with spring onion and chives in a small bowl beside a slice of dark bread covered with it. Background: warm cream.\nBottom row, left: a banana bread loaf with walnuts and a cracked golden-brown top on a board, two slices cut, half a banana beside it. Background: pale plum.\nBottom row, middle: four savoury cheese muffins with sweetcorn, golden with melted cheese on top. Background: sage green.\nBottom row, right: smooth white semolina porridge in a deep plate, sprinkled with cocoa and sugar, melted butter in the middle. Background: butter yellow."
+ },
+ {
+  "cislo": 14,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Chlieb a pečivo",
+  "policka": [
+   {
+    "id": "chlieb-z-formy",
+    "nazov": "Jednoduchý chlieb z formy",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "psenicno-razny-chlieb",
+    "nazov": "Pšenično-ražný chlieb s rascou",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "zemiakovy-chlieb",
+    "nazov": "Zemiakový chlieb",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "domace-zemle",
+    "nazov": "Domáce žemle",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "chlebove-placky",
+    "nazov": "Chlebové placky z panvice",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "syrove-tycinky",
+    "nazov": "Syrové tyčinky z lístkového cesta",
+    "pozadie": "#e0a78c"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a simple golden tin loaf of white bread on a board with two slices cut. Background: butter yellow.\nTop row, middle: an oval brown wheat-and-rye loaf with caraway seeds and three cuts on top, one slice cut to show the crumb. Background: pale plum.\nTop row, right: a round golden potato bread with a soft crumb, cut in half, one small potato beside it. Background: sage green.\nBottom row, left: five round golden shiny home-made bread rolls in a small basket with a cloth. Background: warm cream.\nBottom row, middle: a stack of soft round flatbreads with brown pan spots on a board, a small bowl of yogurt beside them. Background: dusty blue.\nBottom row, right: long twisted puff-pastry cheese sticks with caraway seeds standing in a glass. Background: soft terracotta."
+ },
+ {
+  "cislo": 15,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Chlieb a pečivo a sladké",
+  "policka": [
+   {
+    "id": "vianocka",
+    "nazov": "Vianočka",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "babovka",
+    "nazov": "Mramorová bábovka",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "jablkovy-zavin",
+    "nazov": "Jablkový závin z lístkového cesta",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "medovniky",
+    "nazov": "Vianočné medovníčky",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "vanilkove-rozky",
+    "nazov": "Vanilkové rožky",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "linecke",
+    "nazov": "Linecké koláčiky",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: vianočka: a braided golden-brown sweet Christmas bread with raisins, dusted with sugar, one slice cut. Background: sage green.\nTop row, middle: a marble bundt cake with a hole in the middle, dusted with icing sugar, one slice cut to show the swirl of light and cocoa dough. Background: butter yellow.\nTop row, right: a long golden puff-pastry apple strudel dusted with icing sugar, with slices cut to show apples, cinnamon and walnuts. Background: dusty blue.\nBottom row, left: Slovak Christmas gingerbread biscuits in the shapes of a heart, star and little tree, decorated with fine white icing lines. Background: soft terracotta.\nBottom row, middle: many small crescent-shaped vanilla walnut biscuits covered in icing sugar on a plate. Background: warm cream.\nBottom row, right: Linzer biscuits: round sandwich biscuits with a small hole showing red currant jam, dusted with icing sugar. Background: pale plum."
+ },
+ {
+  "cislo": 16,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Sladké",
+  "policka": [
+   {
+    "id": "bublanina",
+    "nazov": "Bublanina s čerešňami",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "pernik",
+    "nazov": "Jednoduchý perník",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "zemlovka",
+    "nazov": "Žemľovka s jablkami a tvarohom",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "cucoriedkove-muffiny",
+    "nazov": "Čučoriedkové muffiny",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "brownies",
+    "nazov": "Brownies",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "tvarohovy-kolac",
+    "nazov": "Tvarohový koláč s posýpkou",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: bublanina: a light yellow sponge tray cake with whole dark cherries baked in, cut into squares and dusted with icing sugar. Background: dusty blue.\nTop row, middle: squares of dark brown gingerbread tray cake with a layer of plum jam and icing sugar on top. Background: soft terracotta.\nTop row, right: žemľovka: a baked bread pudding in a ceramic dish with layers of sliced white rolls, apples and curd cheese, golden on top, one portion taken out. Background: warm cream.\nBottom row, left: four golden blueberry muffins in paper cases with burst blueberries on top, a few blueberries beside them. Background: pale plum.\nBottom row, middle: a small stack of dark fudgy chocolate brownies with a thin cracked top. Background: sage green.\nBottom row, right: a square piece of curd cheese cake with golden crumble on top and a thick white filling, the rest of the tray behind it. Background: butter yellow."
+ },
+ {
+  "cislo": 17,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Sladké",
+  "policka": [
+   {
+    "id": "piskotova-rolada",
+    "nazov": "Piškótová roláda s džemom",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "lievance",
+    "nazov": "Rýchle lievance",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "jablkovy-kolac",
+    "nazov": "Strúhaný jablkový koláč",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "ovocne-knedle",
+    "nazov": "Tvarohové knedle so slivkami",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "velkonocny-baranok",
+    "nazov": "Veľkonočný baránok",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "kokosove-rozteky",
+    "nazov": "Kokosové rožky",
+    "pozadie": "#e0a78c"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a yellow sponge roll filled with red jam, dusted with icing sugar, two slices cut to show the spiral. Background: butter yellow.\nTop row, middle: a stack of small thick round pancakes (Slovak lievance) with red jam on top. Background: pale plum.\nTop row, right: a square piece of grated apple pie with golden shortcrust above and below a juicy cinnamon apple layer. Background: sage green.\nBottom row, left: four round white curd dumplings, one cut open to show a whole purple plum, covered with buttered golden breadcrumbs and icing sugar. Background: warm cream.\nBottom row, middle: a traditional sponge cake baked in the shape of a small lying Easter lamb, dusted with icing sugar, with a thin red ribbon around its neck. Background: dusty blue.\nBottom row, right: small crescent-shaped coconut biscuits covered in icing sugar, a piece of coconut beside them. Background: soft terracotta."
+ },
+ {
+  "cislo": 18,
+  "skupina": "Recepty",
+  "druh": "jedlo",
+  "nazov": "Sladké",
+  "policka": [
+   {
+    "id": "iselske-kolaciky",
+    "nazov": "Išelské koláčiky",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "opekance",
+    "nazov": "Opekance s makom",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "vlastny-hlavne",
+    "nazov": "Vlastný recept: varené",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "vlastny-sladke",
+    "nazov": "Vlastný recept: sladké",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "vlastny-priloha",
+    "nazov": "Vlastný recept: šalát",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "vlastny-pecivo",
+    "nazov": "Vlastný recept: pečivo",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: round nut sandwich biscuits filled with red jam, the top dipped in shiny dark chocolate. Background: sage green.\nTop row, middle: Slovak Christmas bobáľky: small round golden baked balls of yeast dough covered with ground poppy seed, icing sugar and melted butter in a bowl. Background: butter yellow.\nTop row, right: a closed red enamel cooking pot with a little steam, a wooden spoon beside it. Background: dusty blue.\nBottom row, left: a mixing bowl with whisk, eggs, flour and a few strawberries, ready for baking. Background: soft terracotta.\nBottom row, middle: a wooden board with a knife, tomato, cucumber and fresh herbs. Background: warm cream.\nBottom row, right: a ball of bread dough in a floured bowl with a rolling pin. Background: pale plum."
+ },
+ {
+  "cislo": 19,
+  "skupina": "Nákupy",
+  "druh": "ikona",
+  "nazov": "Oddelenia obchodu, prvá časť",
+  "policka": [
+   {
+    "id": "ovocie",
+    "nazov": "Ovocie a zelenina"
+   },
+   {
+    "id": "pecivo",
+    "nazov": "Pečivo"
+   },
+   {
+    "id": "maso",
+    "nazov": "Mäso a údeniny"
+   },
+   {
+    "id": "mliecne",
+    "nazov": "Mliečne a vajcia"
+   },
+   {
+    "id": "mrazene",
+    "nazov": "Mrazené"
+   },
+   {
+    "id": "trvanlive",
+    "nazov": "Trvanlivé"
+   },
+   {
+    "id": "korenie",
+    "nazov": "Koreniny a omáčky"
+   },
+   {
+    "id": "sladke",
+    "nazov": "Sladké a slané"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of EIGHT separate small paintings that will be used as coloured symbols in a mobile app.\n\nLAYOUT\n- Exactly 4 columns and 2 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of it.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Every picture is one compact object or one tight little group with the same visual size and weight as the others.\n- They are shown as small as 40 pixels, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n- Slight three-quarter view, the same in all eight. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE EIGHT PICTURES\nTop row, 1st: a red apple, a bunch of carrots with green leaves and a yellow pepper.\nTop row, 2nd: a crusty loaf of bread and two golden rolls.\nTop row, 3rd: a raw steak and a ring of smoked sausage.\nTop row, 4th: a glass bottle of milk, a wedge of yellow cheese and two brown eggs.\nBottom row, 1st: an icy blue frozen food box with a big snowflake and green peas.\nBottom row, 2nd: a jar of dry pasta, a paper bag of flour and a plain tin can.\nBottom row, 3rd: a pepper mill, a small jar of red paprika and a bottle of tomato sauce.\nBottom row, 4th: a broken chocolate bar and a few pretzels."
+ },
+ {
+  "cislo": 20,
+  "skupina": "Nákupy",
+  "druh": "ikona",
+  "nazov": "Oddelenia obchodu, druhá časť",
+  "policka": [
+   {
+    "id": "napoje",
+    "nazov": "Nápoje"
+   },
+   {
+    "id": "dieta",
+    "nazov": "Pre deti"
+   },
+   {
+    "id": "zvierata",
+    "nazov": "Pre zvieratá"
+   },
+   {
+    "id": "drogeria",
+    "nazov": "Drogéria"
+   },
+   {
+    "id": "domacnost",
+    "nazov": "Domácnosť"
+   },
+   {
+    "id": "ostatne",
+    "nazov": "Ostatné"
+   },
+   {
+    "id": "kosik-prazdny",
+    "nazov": "Prázdny košík"
+   },
+   {
+    "id": "kosik-plny",
+    "nazov": "Plný košík"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of EIGHT separate small paintings that will be used as coloured symbols in a mobile app.\n\nLAYOUT\n- Exactly 4 columns and 2 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of it.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Every picture is one compact object or one tight little group with the same visual size and weight as the others.\n- They are shown as small as 40 pixels, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n- Slight three-quarter view, the same in all eight. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE EIGHT PICTURES\nTop row, 1st: a bottle of orange juice and a bottle of water.\nTop row, 2nd: a baby bottle, a yellow rubber duck and a stack of nappies.\nTop row, 3rd: a pet food bowl with kibble, a bone and a small ball.\nTop row, 4th: a soap dispenser, a toothbrush in a cup and a sponge.\nBottom row, 1st: a light bulb, a roll of kitchen paper and a cleaning brush.\nBottom row, 2nd: a plain cardboard box tied with string.\nBottom row, 3rd: an empty woven shopping basket.\nBottom row, 4th: the same woven shopping basket filled with vegetables, bread and milk."
+ },
+ {
+  "cislo": 21,
+  "skupina": "Prázdne obrazovky",
+  "druh": "scena",
+  "nazov": "Prvá časť",
+  "policka": [
+   {
+    "id": "poznamky",
+    "nazov": "Poznámky"
+   },
+   {
+    "id": "nakupy",
+    "nazov": "Nákupy"
+   },
+   {
+    "id": "vsetko-kupene",
+    "nazov": "Všetko kúpené"
+   },
+   {
+    "id": "vybavene",
+    "nazov": "Všetko vybavené"
+   },
+   {
+    "id": "dni",
+    "nazov": "Dôležité dni"
+   },
+   {
+    "id": "recepty",
+    "nazov": "Recepty"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of SIX separate small still lifes that will be shown in a mobile app on screens that are still empty.\n\nLAYOUT\n- Exactly 3 columns and 2 rows, evenly spaced. Every still life sits in the middle of its own cell, is a little wider than tall and fills about 75% of the cell.\n- Wide empty transparent space between them. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Mood: friendly, calm, tidy, inviting to begin. All six have the same visual size.\n- They are shown on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there. No background shape, no white outline or glow, only a small soft contact shadow directly under the objects.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: an open blank notebook with a pencil, two colourful sticky notes and a green leaf.\nTop row, middle: an empty woven shopping basket with a small blank paper list and a pencil.\nTop row, right: a full paper shopping bag with a baguette, vegetables and flowers, on a kitchen table.\nBottom row, left: a small round alarm clock without numerals beside a steaming cup of tea and a folded blanket.\nBottom row, middle: a wrapped present with a ribbon, a few balloons and a small cupcake with one candle.\nBottom row, right: an open blank cookbook with a wooden spoon, eggs and a small pot."
+ },
+ {
+  "cislo": 22,
+  "skupina": "Prázdne obrazovky",
+  "druh": "scena",
+  "nazov": "Druhá časť",
+  "policka": [
+   {
+    "id": "rozpocet",
+    "nazov": "Rozpočet"
+   },
+   {
+    "id": "napady",
+    "nazov": "Nápady"
+   },
+   {
+    "id": "fotky",
+    "nazov": "Fotky"
+   },
+   {
+    "id": "rodina",
+    "nazov": "Rodina"
+   },
+   {
+    "id": "nic-sa-nenaslo",
+    "nazov": "Nič sa nenašlo"
+   },
+   {
+    "id": "ucitel",
+    "nazov": "Učiteľský kútik"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of SIX separate small still lifes that will be shown in a mobile app on screens that are still empty.\n\nLAYOUT\n- Exactly 3 columns and 2 rows, evenly spaced. Every still life sits in the middle of its own cell, is a little wider than tall and fills about 75% of the cell.\n- Wide empty transparent space between them. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Mood: friendly, calm, tidy, inviting to begin. All six have the same visual size.\n- They are shown on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there. No background shape, no white outline or glow, only a small soft contact shadow directly under the objects.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a ceramic piggy bank with a few plain gold coins and a small plant.\nTop row, middle: a glass jar with a glowing light bulb and small stars, and a pencil.\nTop row, right: three instant photos showing a lake, a mountain and a flower, with a small camera.\nBottom row, left: four different colourful mugs around one shared open notebook on a round table.\nBottom row, middle: a magnifying glass on a blank sheet of paper and a sleeping ginger cat.\nBottom row, right: a small green chalkboard without writing, a red apple, chalk and a stack of books."
+ },
+ {
+  "cislo": 23,
+  "skupina": "Rozpočet",
+  "druh": "ikona",
+  "nazov": "Kategórie, prvá časť",
+  "policka": [
+   {
+    "id": "potraviny",
+    "nazov": "Potraviny"
+   },
+   {
+    "id": "byvanie",
+    "nazov": "Bývanie"
+   },
+   {
+    "id": "energie",
+    "nazov": "Energie a služby"
+   },
+   {
+    "id": "doprava",
+    "nazov": "Doprava"
+   },
+   {
+    "id": "deti",
+    "nazov": "Deti"
+   },
+   {
+    "id": "zdravie",
+    "nazov": "Zdravie"
+   },
+   {
+    "id": "oblecenie",
+    "nazov": "Oblečenie"
+   },
+   {
+    "id": "volny_cas",
+    "nazov": "Voľný čas"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of EIGHT separate small paintings that will be used as coloured symbols in a mobile app.\n\nLAYOUT\n- Exactly 4 columns and 2 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of it.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Every picture is one compact object or one tight little group with the same visual size and weight as the others.\n- They are shown as small as 40 pixels, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n- Slight three-quarter view, the same in all eight. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE EIGHT PICTURES\nTop row, 1st: a paper bag with bread, an apple and leek.\nTop row, 2nd: a small house with a red roof and a tree.\nTop row, 3rd: a light bulb with a small yellow lightning bolt and a blue water drop.\nTop row, 4th: a small generic red car.\nBottom row, 1st: a teddy bear and two toy blocks without letters.\nBottom row, 2nd: a red heart with a stethoscope.\nBottom row, 3rd: a folded blue jumper and a pair of shoes.\nBottom row, 4th: a football, a book and a pair of sunglasses."
+ },
+ {
+  "cislo": 24,
+  "skupina": "Rozpočet",
+  "druh": "ikona",
+  "nazov": "Kategórie, druhá časť",
+  "policka": [
+   {
+    "id": "darceky",
+    "nazov": "Darčeky"
+   },
+   {
+    "id": "skola",
+    "nazov": "Škola"
+   },
+   {
+    "id": "zvierata",
+    "nazov": "Zvieratá"
+   },
+   {
+    "id": "sporenie",
+    "nazov": "Sporenie"
+   },
+   {
+    "id": "ostatne",
+    "nazov": "Ostatné"
+   },
+   {
+    "id": "mzda",
+    "nazov": "Mzda"
+   },
+   {
+    "id": "prispevky",
+    "nazov": "Príspevky"
+   },
+   {
+    "id": "ine_prijmy",
+    "nazov": "Iné príjmy"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of EIGHT separate small paintings that will be used as coloured symbols in a mobile app.\n\nLAYOUT\n- Exactly 4 columns and 2 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of it.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Every picture is one compact object or one tight little group with the same visual size and weight as the others.\n- They are shown as small as 40 pixels, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n- Slight three-quarter view, the same in all eight. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE EIGHT PICTURES\nTop row, 1st: a wrapped present with a red ribbon.\nTop row, 2nd: a school bag with pencils sticking out.\nTop row, 3rd: a friendly dog and a cat sitting side by side.\nTop row, 4th: a pink ceramic piggy bank.\nBottom row, 1st: three plain wooden drawers, one of them slightly open.\nBottom row, 2nd: a leather wallet with blank banknotes.\nBottom row, 3rd: an envelope with plain gold coins.\nBottom row, 4th: a small green plant growing from a pot of gold coins."
+ },
+ {
+  "cislo": 25,
+  "skupina": "Dôležité dni",
+  "druh": "ikona",
+  "nazov": "Sviatky a výročia",
+  "policka": [
+   {
+    "id": "narodeniny",
+    "nazov": "Narodeniny"
+   },
+   {
+    "id": "meniny",
+    "nazov": "Meniny"
+   },
+   {
+    "id": "vyrocie",
+    "nazov": "Výročie"
+   },
+   {
+    "id": "pamiatka",
+    "nazov": "Pamiatka"
+   },
+   {
+    "id": "dieta",
+    "nazov": "Narodenie dieťaťa"
+   },
+   {
+    "id": "vianoce",
+    "nazov": "Vianoce"
+   },
+   {
+    "id": "velka-noc",
+    "nazov": "Veľká noc"
+   },
+   {
+    "id": "vlastna",
+    "nazov": "Iný deň"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of EIGHT separate small paintings that will be used as coloured symbols in a mobile app.\n\nLAYOUT\n- Exactly 4 columns and 2 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of it.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Every picture is one compact object or one tight little group with the same visual size and weight as the others.\n- They are shown as small as 40 pixels, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n- Slight three-quarter view, the same in all eight. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE EIGHT PICTURES\nTop row, 1st: a birthday cake with three lit candles.\nTop row, 2nd: a bouquet of colourful meadow flowers tied with a ribbon.\nTop row, 3rd: two golden wedding rings with a small red rose.\nTop row, 4th: a burning candle in a glass lantern with a white lily.\nBottom row, 1st: a pair of tiny baby shoes and a rattle.\nBottom row, 2nd: a small decorated Christmas tree.\nBottom row, 3rd: a nest with three painted eggs and willow catkins.\nBottom row, 4th: a small bunting garland with a gold star."
+ },
+ {
+  "cislo": 26,
+  "skupina": "Pripomienky",
+  "druh": "ikona",
+  "nazov": "Druhy termínov",
+  "policka": [
+   {
+    "id": "lekar",
+    "nazov": "Lekár"
+   },
+   {
+    "id": "zubar",
+    "nazov": "Zubár"
+   },
+   {
+    "id": "veterinar",
+    "nazov": "Veterinár"
+   },
+   {
+    "id": "zaruka",
+    "nazov": "Záruka"
+   },
+   {
+    "id": "licencia",
+    "nazov": "Licencia"
+   },
+   {
+    "id": "poistka",
+    "nazov": "Poistka"
+   },
+   {
+    "id": "stk",
+    "nazov": "STK a emisná kontrola"
+   },
+   {
+    "id": "doklad",
+    "nazov": "Doklad"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of EIGHT separate small paintings that will be used as coloured symbols in a mobile app.\n\nLAYOUT\n- Exactly 4 columns and 2 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of it.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Every picture is one compact object or one tight little group with the same visual size and weight as the others.\n- They are shown as small as 40 pixels, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n- Slight three-quarter view, the same in all eight. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE EIGHT PICTURES\nTop row, 1st: a stethoscope and a small first aid box with a heart.\nTop row, 2nd: a smiling clean white-blue tooth with a toothbrush.\nTop row, 3rd: a small dog with a bandaged paw.\nTop row, 4th: a toaster with a blank paper tag.\nBottom row, 1st: a golden key on a ring with a blank tag.\nBottom row, 2nd: an open umbrella over a small house.\nBottom row, 3rd: a small generic blue car on a workshop lift.\nBottom row, 4th: a blank identity card and a blank dark red booklet."
+ }
+]

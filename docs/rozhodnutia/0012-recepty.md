@@ -152,7 +152,7 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 8. Suroviny pri kroku nájde aplikácia podľa slov v texte. Keď si nie je istá, neukáže nič; celý zoznam je vždy na jedno ťuknutie.
 
 9. Čítanie z fotky sa nezaplo, lebo neprešlo hranicou zo zadania; na jeho mieste je návod.
-10. Zbierka nemá obrázky; vlastné recepty ich tiež nemajú. Označenie „Zatiaľ nevyskúšané“ je len v zbierke, vlastná kópia je už recept toho, kto si ju upravuje.
+10. Každý recept má maľovaný obrázok (od 29. 12. 2026, `docs/obrazky/README.md`): zo zbierky a jeho kópia svoj vlastný, ostatné jeden zo štyroch všeobecných podľa názvu a surovín (`recepty/obrazok.ts`). Označenie „Zatiaľ nevyskúšané“ je len v zbierke, vlastná kópia je už recept toho, kto si ju upravuje.
 
 ## Neoverené
 
