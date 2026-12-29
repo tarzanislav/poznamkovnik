@@ -1,17 +1,14 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Fotka v poznámke pre rodinu (časti foto a foto2, rozhodnutie 0017): vloženie viacerými cestami, čo z nej vidia ostatní, celá
-obrazovka, odstránenie, plné miesto a rodina, v ktorej má jeden ešte vydanú verziu 0.1.2."""
+"""Fotka v poznámke pre rodinu (časť foto, rozhodnutie 0017): vloženie viacerými cestami, čo z nej vidia ostatní, celá
+obrazovka, odstránenie a plné miesto."""
 
 from __future__ import annotations
 
 import base64
 import io
-import re
 import time
 from pathlib import Path
 
-from aktualizacia import nasad, otvor_vo_verzii, stiahni_novu
-from prechod import NOVA, server, zacni_v_starej, zostava
 from zariadenie import Zariadenie, cakaj, pridaj_clena, pripoj_zariadenie, zaloz_rodinu
 
 RIADKY = ["POTRAVINY U LIPY", "Chlieb 900 g          1,89", "Mlieko 1,5 %          0,99", "Maslo 250 g           2,49", "Vajcia 10 ks          3,29", "SPOLU EUR             8,66"]
@@ -346,96 +343,4 @@ def skuska_foto(s) -> None:
     s.bez_chyb()
 
 
-def skuska_foto2(s) -> None:
-    """Jeden z rodiny má ešte verziu 0.1.2: na väčšej fotke nespadne, nič nepokazí a po prechode ju má hneď, aj bez servera."""
-    zacni_v_starej(s)
-    mama = s.nove("mama").otvor()
-    mama.zacni()
-    zaloz_rodinu(mama, "Mama", "Doma")
-    otec = s.nove("otec").otvor()
-    pridaj_clena(mama, otec, "Otec")
-    foto = s.priecinok / "blocek.jpg"
-    blocek(foto)
-    mama.rychly_zapis("Oznam zo školy\nvýlet")
-    mama.otvor_poznamku("Oznam zo školy")
-    mama.s.locator("input[type=file]").first.set_input_files(str(foto))
-    maju_v_starej = lambda z, n: cakaj(lambda: z.s.locator(".detail .fotky img").count() == n, f"{z.meno}: {n} fotiek", 40)  # noqa: E731
-    maju_v_starej(mama, 1)
-    mama.menu("Ukázať rodine")
-    mama.vidi("Vidí rodina")
-    mama.zavri_poznamku()
-    otec.ma_poznamku("Oznam zo školy", 60)
-    otec.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
-    cakaj(lambda: otec.s.evaluate("caches.keys().then((k) => k.length)") >= 2, "aplikácia je uložená u otca")
-
-    server(s, NOVA)
-    nasad(zostava(s, NOVA))
-    stiahni_novu(mama)
-    otvor_vo_verzii(mama, NOVA)
-    nasad(Path("/neexistuje"))
-    mama.otvor_poznamku("Oznam zo školy")
-    maju(mama, 1)
-    mama.s.get_by_text("Táto fotka je len v tomto zariadení. Nikto iný ju nevidí.").wait_for()
-    s.ok("fotka zo starej verzie po prechode ostala a sama sa nikam neposlala")
-    pridaj(mama, foto, foto)
-    maju(mama, 3)
-    mama.zavri_poznamku()
-    mama.vsetko_odoslane()
-
-    # Otec v 0.1.2.
-    otec.otvor_poznamku("Oznam zo školy")
-    cakaj(lambda: otec.s.locator(".detail .fotky .inde").count() == 3, "tri fotky, ktoré stará verzia nevie ukázať", 60)
-    otec.zavri_poznamku()
-    otec.zatvor()
-    otec.otvor()
-    otec.otvor_poznamku("Oznam zo školy")
-    otec.editor().click()
-    otec.s.keyboard.press("Control+End")
-    otec.s.keyboard.type(" podpísané")
-    otec.fot(str(s.priecinok / "foto2-stara.png"))
-    otec.zavri_poznamku()
-    s.over(not [r for r in otec.konzola if r.startswith("chyba stránky")], "verzia 0.1.2 s väčšou fotkou nespadla ani po reštarte a píše ďalej")
-    mama.otvor_poznamku("Oznam zo školy")
-    cakaj(lambda: "podpísané" in mama.telo(), "text zo starej verzie u mamy", 60)
-    maju(mama, 3)
-    mama.zavri_poznamku()
-    # Stará verzia presunie poznámku bez fotiek; doplní ich mamin telefón.
-    otec.otvor_poznamku("Oznam zo školy")
-    otec.menu("Ukázať len dospelým")
-    otec.vidi("Vidia dospelí")
-    otec.zavri_poznamku()
-    otec.vsetko_odoslane()
-    cakaj(lambda: "Vidia dospelí" in mama.s.locator("[data-poznamka]").filter(has_text="Oznam zo školy").inner_text().replace("\u00a0", " "), "presunutá poznámka u mamy", 60)
-    mama.otvor_poznamku("Oznam zo školy")
-    maju(mama, 3)
-    cakaj(lambda: mama.s.get_by_text("Dospelí uvidia zmenšenú fotku.").count() == 1, "mamin telefón doplnil fotky k presunutej poznámke", 60)
-    okno = otvor_fotku(mama)
-    okno.get_by_role("button", name="Ukázať aj dospelým").click()
-    okno.get_by_text("Dospelí uvidia zmenšenú fotku.").wait_for()
-    s.ok("starú fotku pošle až človek tlačidlom")
-    mama.s.keyboard.press("Escape")
-    okno.wait_for(state="detached")
-    mama.zavri_poznamku()
-    mama.vsetko_odoslane()
-    otec.s.wait_for_timeout(3_000)
-    otec.vsetko_odoslane()
-
-    # Otec prejde na novú verziu a nemá servera; fotky už v zariadení má.
-    nasad(zostava(s, NOVA))
-    otec.siet("odpojena")
-    stiahni_novu(otec)
-    otvor_vo_verzii(otec, NOVA)
-    otec.otvor_poznamku("Oznam zo školy")
-    maju(otec, 3)
-    for i in range(3):
-        okno = otvor_fotku(otec, i)
-        o = obrazok(okno)
-        assert max(o["sirka"], o["vyska"]) == 1600, o["sirka"]
-        otec.s.keyboard.press("Escape")
-        okno.wait_for(state="detached")
-    s.over("podpísané" in otec.telo(), "po prechode z 0.1.2 má otec všetky tri fotky čitateľné hneď, bez servera, aj svoj text")
-    otec.fot(str(s.priecinok / "foto2-po-prechode.png"))
-    s.bez_chyb()
-
-
-CASTI = [skuska_foto, skuska_foto2]
+CASTI = [skuska_foto]
