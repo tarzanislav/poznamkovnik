@@ -61,7 +61,7 @@
     grid-template-columns: var(--okraj) minmax(0, 1fr);
     align-items: center;
     min-width: 0;
-    min-height: 58px;
+    min-height: var(--riadok);
     padding: 0;
     border: 0;
     background: none;
@@ -73,7 +73,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 9px 8px 9px 0;
+    padding: var(--rv) 8px var(--rv) 0;
   }
   .riadok-1 {
     display: flex;
@@ -85,9 +85,9 @@
     /* Kým je na názov aspoň toľko miesta, množstvo je vedľa neho; pri veľkom písme prejde pod názov. */
     flex: 1 1 min(5.5em, 100%);
     min-width: 0;
-    font-size: 1.125rem;
+    font-size: var(--p-3);
     font-weight: 550;
-    line-height: 1.3;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .mnozstvo {
@@ -98,7 +98,7 @@
   .popis {
     color: var(--text-3);
     font-size: var(--p-2);
-    line-height: 1.35;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .berie {
@@ -124,16 +124,16 @@
   }
 
   .velka {
-    --stvorcek: 40px;
+    --stvorcek: 32px;
   }
   .velka .hlavne {
-    min-height: 74px;
+    min-height: var(--riadok-obchod);
   }
   .velka .nazov {
-    font-size: 1.42rem;
+    font-size: var(--p-4);
   }
   .velka .mnozstvo {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
   .velka .popis {
     font-size: var(--p-3);

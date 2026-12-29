@@ -563,6 +563,8 @@ export const ru: Texty = {
     farby: { salvia: 'Шалфей', 'salvia-tmava': 'Шалфей, ночь темнее', pastel: 'Абстракция', vychod: 'Рассвет', 'vychod-kresba': 'Рассвет, рисунок', klasik: 'Чёрно-белый', grafit: 'Графит', slivka: 'Слива' },
     pismo: 'Размер текста',
     pisma: { bezne: 'Обычный', vacsie: 'Крупнее', najvacsie: 'Самый крупный' },
+    riadky: 'Высота строк',
+    vyskyRiadkov: { nizke: 'Низкие', bezne: 'Обычные', vysoke: 'Высокие' },
     hodiny: 'Формат времени',
     lista: {
       nadpis: 'Что на панели',

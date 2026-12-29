@@ -137,7 +137,7 @@
   .dalsie .polozka {
     flex-direction: row;
     gap: var(--m-3);
-    min-height: 56px;
+    min-height: var(--riadok-2);
     border-radius: var(--r-ovladac);
     color: var(--text);
     font-size: var(--p-3);
@@ -210,7 +210,7 @@
     nav .polozka {
       flex-direction: row;
       gap: var(--m-3);
-      min-height: 48px;
+      min-height: var(--riadok-2);
       padding: 0 var(--m-4);
       border-radius: var(--r-ovladac);
       color: var(--text-2);

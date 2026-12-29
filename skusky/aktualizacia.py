@@ -37,6 +37,11 @@ def pripravene(s, meno: str = "telefon", **volby) -> Zariadenie:
     return z
 
 
+def skontroluj(z) -> None:
+    """Tlačidlo má v mene aj číslo verzie."""
+    z.s.get_by_role("button", name=re.compile("^Skontrolovať novú verziu")).click()
+
+
 def stiahni_novu(z: Zariadenie, strana=None) -> None:
     """Prehliadač zistí a stiahne novú verziu; tá potom čaká."""
     (strana or z.s).evaluate("""navigator.serviceWorker.getRegistration().then(async (r) => {
@@ -293,13 +298,13 @@ def skuska_j3(s) -> None:
     z.chod("nastavenia")
     cakaj(lambda: "Verzia 0.1.1" in z.text(), "beží nová verzia")
     s.ok("beží nová verzia")
-    z.tl("Skontrolovať novú verziu").click()
+    skontroluj(z)
     z.s.get_by_text("Máš najnovšiu verziu.").wait_for()
     s.ok("„Skontrolovať novú verziu“ povie, že je najnovšia")
 
     # Pri štarte: verzia stiahnutá minule sa použije bez otázky a skôr, než človek niečo uvidí.
     nasad(zostava(s, "0.1.2"))
-    z.tl("Skontrolovať novú verziu").click()
+    skontroluj(z)
     z.s.get_by_text("Nová verzia je stiahnutá.").wait_for(timeout=40_000)
     s.over(z.tl("Použiť").first.is_visible(), "„Skontrolovať novú verziu“ stiahne novú a ponúkne „Použiť“")
     z.zatvor()
@@ -312,7 +317,7 @@ def skuska_j3(s) -> None:
     nasad(Path("/neexistuje"))
     z.s.reload()
     cakaj(lambda: "Verzia 0.1.2" in z.text(), "nastavenia bez internetu")
-    z.tl("Skontrolovať novú verziu").click()
+    skontroluj(z)
     z.s.get_by_text("Nie je internet.").wait_for(timeout=20_000)
     s.ok("bez internetu to povie a ďalej funguje")
     s.bez_chyb()
@@ -417,10 +422,10 @@ def skuska_j5(s) -> None:
     a.s.goto(f"{WEB}/")
     a.s.get_by_role("heading", name="Poznámkovník sa nespustil").wait_for(timeout=30_000)
     s.over(a.tl("Použiť predošlú verziu").count() == 0, "v telefóne sa neponúka predošlá verzia, tú Android nedovolí")
-    a.tl("Skontrolovať novú verziu").click()
+    skontroluj(a)
     a.s.get_by_text("Novšiu verziu sa nepodarilo nájsť.").wait_for()
     a.s.evaluate("window.vydajOpravu()")
-    a.tl("Skontrolovať novú verziu").click()
+    skontroluj(a)
     cakaj(lambda: a.s.evaluate("window.volania") == ["zisti", "zisti", "stiahni", "nainstaluj"], "oprava sa stiahla a odovzdala systému")
     s.ok("aj pokazená aplikácia v telefóne si vie stiahnuť opravu")
 
@@ -438,11 +443,11 @@ def skuska_j6(s) -> None:
     kod.write_bytes(kod.read_bytes()[:-1000])
     nasad(zla)
     z.chod("nastavenia")
-    z.tl("Skontrolovať novú verziu").click()
+    skontroluj(z)
     z.s.get_by_text("Teraz sa to nedá zistiť.").wait_for(timeout=40_000)
     s.over(z.s.get_by_text("Je tu nová verzia").count() == 0, "poškodenú verziu neponúkne a povie, že sa to nedá zistiť")
     kod.unlink()
-    z.tl("Skontrolovať novú verziu").click()
+    skontroluj(z)
     z.s.get_by_text("Teraz sa to nedá zistiť.").wait_for(timeout=40_000)
     nasad(Path("/neexistuje"))
     z.zatvor()
@@ -592,12 +597,12 @@ def skuska_j8(s) -> None:
     z.otvor()
     z.s.get_by_role("heading", name="Treba novšiu verziu").wait_for(timeout=30_000)
     s.over("Nič sa nezmazalo" in z.text(), "stará verzia povie, že úložisko nevie čítať, a že sa nič nezmazalo")
-    z.tl("Skontrolovať novú verziu").click()
+    skontroluj(z)
     z.s.get_by_text("Máš najnovšiu verziu.").wait_for()
     z.fot(str(s.priecinok / "treba-novsiu.png"))
     s.over(schema(z)[0] == 2 and len(z.databaza("dokumenty")) > 1, "úložisko ostalo nedotknuté")
     nasad(zostava(s, "0.3.1", "citatel"))
-    z.tl("Skontrolovať novú verziu").click()
+    skontroluj(z)
     z.s.get_by_role("heading", name="Poznámky", exact=True).wait_for(timeout=40_000)
     z.ma_poznamku("Dôležitá")
     z.ma_poznamku("Z verzie 0.3")

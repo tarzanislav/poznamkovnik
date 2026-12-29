@@ -561,6 +561,8 @@ export const en: Texty = {
     farby: { salvia: 'Sage', 'salvia-tmava': 'Sage, darker night', pastel: 'Abstract', vychod: 'Sunrise', 'vychod-kresba': 'Sunrise, drawn', klasik: 'Black and white', grafit: 'Graphite', slivka: 'Plum' },
     pismo: 'Text size',
     pisma: { bezne: 'Normal', vacsie: 'Larger', najvacsie: 'Largest' },
+    riadky: 'Row height',
+    vyskyRiadkov: { nizke: 'Compact', bezne: 'Normal', vysoke: 'Tall' },
     hodiny: 'Time format',
     lista: {
       nadpis: 'What’s on the bar',

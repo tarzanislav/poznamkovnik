@@ -105,16 +105,16 @@
     align-items: center;
     gap: 0 8px;
     width: 100%;
-    min-height: 52px;
-    padding: 6px 0;
+    min-height: var(--riadok);
+    padding: var(--rv) 0;
     border: 0;
     background: none;
-    line-height: 1.3;
+    line-height: 1.25;
     text-align: left;
   }
   .su li {
     grid-template-columns: minmax(0, 1fr) auto;
-    min-height: 40px;
+    min-height: var(--riadok);
     color: var(--text-2);
   }
   .telo {

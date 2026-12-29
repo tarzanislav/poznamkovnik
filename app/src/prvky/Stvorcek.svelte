@@ -11,18 +11,18 @@
     display: grid;
     place-items: center;
     justify-self: start;
-    width: var(--stvorcek, 28px);
-    height: var(--stvorcek, 28px);
+    width: var(--stvorcek);
+    height: var(--stvorcek);
     margin-left: var(--vnutro);
     border: 1.75px solid var(--obrys);
-    border-radius: 8px;
+    border-radius: 7px;
     transition:
       background-color var(--rychlo),
       border-color var(--rychlo);
   }
   svg {
-    width: 23px;
-    height: 23px;
+    width: 82%;
+    height: 82%;
   }
   path {
     fill: none;

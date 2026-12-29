@@ -165,10 +165,10 @@
   li button {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    gap: 2px;
     width: 100%;
-    min-height: 60px;
-    padding: var(--m-3) var(--m-4);
+    min-height: var(--riadok-2);
+    padding: calc(var(--rv) + 3px) var(--m-4);
     border: 0;
     background: none;
     text-align: left;

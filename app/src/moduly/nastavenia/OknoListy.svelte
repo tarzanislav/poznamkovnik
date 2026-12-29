@@ -58,7 +58,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: 2px;
-    min-height: 50px;
+    min-height: var(--riadok-2);
     border-bottom: 1px solid var(--linka);
   }
   .cast > :global(svg) {

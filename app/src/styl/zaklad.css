@@ -232,6 +232,11 @@ strong {
   cursor: default;
 }
 
+/* V riadku zoznamu tlačidlo riadok nezvyšuje, na šírku ostáva pre prst dosť. */
+li .tl-ikona {
+  height: min(var(--dotyk), var(--riadok));
+}
+
 @media (hover: hover) {
   .tl:hover:not(:disabled):not(.hlavne) {
     background: var(--stlacene);
@@ -292,6 +297,11 @@ dialog,
   background: var(--papier);
 }
 
+/* Posledný riadok sa pri nízkych riadkoch nesmie dotýkať zaobleného okraja. */
+.harok > ul:last-child {
+  padding-bottom: 5px;
+}
+
 /* riadok na hárku: vľavo ikona alebo stav, vpravo obsah */
 .riadok {
   font-size: min(var(--p-3), 9.6vw);
@@ -299,7 +309,7 @@ dialog,
   grid-template-columns: var(--okraj) minmax(0, 1fr);
   align-items: center;
   width: 100%;
-  min-height: 60px;
+  min-height: var(--riadok-2);
   padding: 0;
   border: 0;
   background: none;
@@ -317,8 +327,8 @@ dialog,
   align-items: center;
   gap: var(--m-3);
   min-width: 0;
-  min-height: 60px;
-  padding: var(--m-3) var(--m-4) var(--m-3) 0;
+  min-height: var(--riadok-2);
+  padding: calc(var(--rv) + 2px) var(--m-4) calc(var(--rv) + 2px) 0;
   border-bottom: 1px solid var(--linka);
 }
 

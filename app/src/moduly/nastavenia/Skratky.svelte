@@ -78,8 +78,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 4px var(--m-4);
-    min-height: 44px;
-    padding: 6px 0;
+    min-height: var(--riadok);
+    padding: var(--rv) 0;
     border-bottom: 1px solid var(--linka);
   }
   dd {

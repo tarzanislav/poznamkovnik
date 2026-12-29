@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- „O aplikácii“: číslo verzie, kontrola novej verzie s jasnou odpoveďou a čo je nové. Dva riadky zoznamu. -->
+<!-- Číslo verzie, kontrola novej verzie s jasnou odpoveďou a čo je nové. Dva riadky zoznamu hore v Nastaveniach. -->
 <script lang="ts">
   import { getContext } from 'svelte'
   import { AKTUALIZUJ, type Aktualizovanie } from '../../lib/app.svelte'
@@ -59,8 +59,7 @@
     <Ikona meno="obnovit" />
     <span class="obsah">
       <b>{txt().verzia.skontrolovat}</b>
-      <!-- Číslo verzie je hneď pod zoznamom. -->
-      <span class="male tlmene"><span role="status">{odpoved ?? ''}</span>{#if stahuje}&nbsp;<span aria-hidden="true">{Math.floor((stahovanie() ?? 0) * 100)} %</span>{/if}</span>
+      <span class="male tlmene">{#if !odpoved}{txt().nastavenia.verzia(platforma.verzia)}{/if}<span role="status">{odpoved ?? ''}</span>{#if stahuje}&nbsp;<span aria-hidden="true">{Math.floor((stahovanie() ?? 0) * 100)} %</span>{/if}</span>
     </span>
   </button>
   {#if stahuje}

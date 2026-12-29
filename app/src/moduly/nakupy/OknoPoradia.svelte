@@ -56,7 +56,7 @@
   li {
     display: flex;
     align-items: center;
-    min-height: 50px;
+    min-height: var(--riadok-2);
     border-bottom: 1px solid var(--linka);
   }
   .nazov {

@@ -42,7 +42,7 @@ Vyrobené fotky 12 Mpx (bloček, školský oznam, husto písaný text, rukopis, 
 - `Id` = odvodené (`fotka`, rozlíšenie `<Id poznámky>|<Id fotky>`) s číslom vydania. Dve zariadenia, ktoré tú istú fotku doplnia naraz, založia ten istý dokument.
 - Mapa `hlavicka`: `poznamka`, `priloha`, `mime`, `bajty`, `vytvorene`, `vytvoril`, `zariadenie`, `zmazane`. Mapa `obrazok`: `data`.
 - V poznámke pribudli do `prilohy_info` voliteľné polia: `pre_vsetkych` (má ísť aj ostatným), `pridane` (poradie) a `otocenie` (90, 180, 270).
-- **Verzia 0.1.2 v rodine:** dokument neznámeho druhu len prenesie, nič neukáže a nespadne (S38); nové polia zachová. Po prechode na 0.2.0 má fotky hneď, aj bez internetu. Skúša to časť `foto2` so skutočnou 0.1.2.
+- **Verzia 0.1.2 v rodine:** dokument neznámeho druhu len prenesie, nič neukáže a nespadne (S38); nové polia zachová. Po prechode na 0.2.0 má fotky hneď, aj bez internetu. Skúša to časť `foto2` so skutočnou 0.1.2. Do 29. 12. 2026 to strážila skúška `foto2`. K ľuďom sa dostala až 0.2.0, preto sa odvtedy skúša prechod z nej (j12, j13) a `foto2` už nie je.
 
 **Zosúladenie.** Fotka a poznámka sú dva dokumenty, preto sa môžu rozísť: staršia verzia odstráni alebo presunie len záznam, telefón sa vypne uprostred zápisu, niekto si poznámku vezme skôr, než fotka príde. Zariadenie po dočítaní zmien fotku bez poznámky dá do koša a chýbajúcu doplní. Hneď koná len to, kde fotka vznikla, ostatné až po ďalšom spustení; nikdy sa pritom nič nemaže natrvalo.
 

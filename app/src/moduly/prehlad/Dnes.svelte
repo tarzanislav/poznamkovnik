@@ -45,7 +45,8 @@
     display: grid;
     gap: 2px;
     justify-items: start;
-    padding: var(--m-4) var(--m-4) var(--m-4) var(--vnutro);
+    line-height: 1.4;
+    padding: var(--m-3) var(--m-4) var(--m-3) var(--vnutro);
   }
   .pozdrav,
   .zajtra {
@@ -55,8 +56,8 @@
     font-size: min(var(--p-5), 9vw);
   }
   .meniny {
-    margin-top: var(--m-2);
-    font-size: 1.125rem;
+    margin-top: 2px;
+    font-size: var(--p-3);
     font-weight: 550;
   }
   .sviatok {
