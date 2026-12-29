@@ -26,7 +26,7 @@ import { idClena, idSukromneho, idZariadenia, overKartu, overOsvedcenie, overPod
 import { nastavenie, objektBrana, type Prostredie } from './prostredie'
 import { BEZ_OBMEDZENIA } from './schranka'
 import {
-  bezZvoncekov, dnesnyStav, konciNajskor, mamZvoncek, poZvoneni, prazdnyStav, skoncene, splatneZvonenia, type StavZvonceka, videne, zazvon, type Zazvonenie, zoSpravy,
+  bezZvoncekov, dnesnyStav, konciNajskor, mamZvoncek, poVymene, poZvoneni, prazdnyStav, skoncene, splatneZvonenia, type StavZvonceka, videne, zazvon, type Zazvonenie, zoSpravy,
   type Zvoncek, type Zvonceky, zvoniNajskor,
 } from './zvoncek'
 
@@ -873,9 +873,12 @@ export class Priestor extends DurableObject<Prostredie> {
         if (!this.druh()) return
         this.budik = undefined
         const { zmazat = 0 } = this.stavBudikov() ?? this.stavZvoneni() ?? {}
-        if (zmazat !== null && zmazat <= teraz()) this.zmazNatrvalo()
+        const maze = zmazat !== null && zmazat <= teraz()
+        if (maze) this.zmazNatrvalo()
         komu = this.pripravDorucenie()
         zvonit = this.pripravZvonenie()
+        // Budík bez práce mohol nastaviť náhrobok, o ktorom zápis zvonenia nevie: prijala ho staršia verzia servera.
+        if (!maze && komu.length === 0 && zvonit.length === 0) this.naplanujZmazanie(this.najblizsieZmazanie())
         this.odlozCitanie()
         await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
       })
@@ -1125,8 +1128,7 @@ export class Priestor extends DurableObject<Prostredie> {
       const novy = zoSpravy(s, ja.clen, ja.zariadenie, this.zvonceky(), cas)
       if (typeof novy === 'string') return { kod: novy }
       if (this.zostavaRiadkov('zmena') <= 0) return { kod: 'preplnene', skus_po: najblizsiaPolnoc(cas) }
-      const { zruseny: _, ...doteraz } = stav.zariadenia[ja.zariadenie] ?? {}
-      this.zmenZvonceky({ ...stav, zariadenia: { ...stav.zariadenia, [ja.zariadenie]: doteraz } }, [], [ja.zariadenie, novy])
+      this.zmenZvonceky({ ...stav, zariadenia: { ...stav.zariadenia, [ja.zariadenie]: poVymene(stav.zariadenia[ja.zariadenie], novy) } }, [], [ja.zariadenie, novy])
     }
     this.ohlasZvoncek(ws, ja.zariadenie)
     return undefined

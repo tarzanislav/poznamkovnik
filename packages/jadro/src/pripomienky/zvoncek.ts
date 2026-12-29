@@ -22,6 +22,11 @@ const DOPLN_POD = 20 * DEN
 const SKOR = 5 * 60_000
 const ODPOVED = 30_000
 const PO_ODMIETNUTI = HODINA
+/** „Videné“ odíde toľko po poslednom pohľade a najneskôr toľko po prvom. */
+export const [VIDENE_PO, VIDENE_NAJNESKOR] = [3_000, 10_000]
+const BEZ_ZVONCEKA = { typ: 'zvoncek', podpis: '0'.repeat(16), adresa: null, kluc: null, opakovat: false, okna: [], upozornenia: [] } as const
+/** Modul v nastaveniach účtu. */
+const NAKUPY = 'nakupy'
 /** Viac Id si netreba pamätať ani pri najdlhšom zozname. */
 const PAMATAJ = 2_000
 /** Podpis zvončeka: odtlačok všetkého, od čoho závisí, a deň, keď vznikol. */
@@ -46,7 +51,7 @@ export interface OkolieZvonceka {
   odberNeplati(adresa: string): void
   texty(jazyk: string): Promise<TextyUpozorneni> | undefined
   readonly volba: Sledovane<VolbaNakupu>
-  nastavenia(): Pick<NastaveniaUctu, 'tiche_hodiny' | 'skryt_text_upozorneni'>
+  nastavenia(): Pick<NastaveniaUctu, 'tiche_hodiny' | 'skryt_text_upozorneni' | 'moduly'>
   readonly rodina: Sledovane<PriestorNakupu | undefined>
   /** Rodina je dočítaná: čo v nej je, je naozaj všetko. */
   docitana(): boolean
@@ -79,7 +84,6 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
   #pripojene = false
   #vLete = 0
   #pauzaDo = 0
-  #videneCaka = false
   #casovac: ReturnType<typeof setTimeout> | undefined
   #zatvorene = false
   #priestor: PriestorNakupu | undefined
@@ -102,9 +106,16 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
     void this.#nacitanie.then(() => this.o.uloz(this.#u)).catch(() => {})
   }
 
+  /** Účet z tohto zariadenia odchádza: server má zvonček zabudnúť hneď, nie až keď odber odmietne služba. */
+  odhlas(): void {
+    if (this.#server !== undefined && this.#server.podpis !== null) this.#posli(BEZ_ZVONCEKA)
+    this.zatvor()
+  }
+
   zatvor(): void {
     this.#zatvorene = true
     clearTimeout(this.#casovac)
+    clearTimeout(this.#videneCasovac)
     this.#zrusHlavicky?.()
     for (const zrus of this.#odbery.values()) zrus()
   }
@@ -189,19 +200,23 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
     this.#porovnaj()
   }
 
-  #zbadane = 0
+  /** Odkedy čaká, že sa človek pozrel. */
+  #videneOd: Cas | undefined
+  #videneCasovac: ReturnType<typeof setTimeout> | undefined
   zbadane(): void {
-    if (this.o.spolocne) return
-    // Server zahadzuje, čo na zazvonenie čaká; pri prezeraní zoznamu to netreba hovoriť každú sekundu.
+    if (this.o.spolocne || this.#zatvorene) return
+    // Vec príde skôr, než sa ten, kto ju pridal, dozvie, že ju server má, a zazvoní. „Videné“ preto musí chvíľu počkať, inak
+    // by nemalo čo zrušiť. Pri prezeraní zoznamu tak stačí jedno; server so zvonením čaká minútu.
     const cas = this.o.teraz()
-    if (Math.abs(cas - this.#zbadane) < 5_000 && !this.#videneCaka) return
-    this.#videneCaka = true
-    this.#skusVidene()
+    this.#videneOd ??= cas
+    clearTimeout(this.#videneCasovac)
+    this.#videneCasovac = setTimeout(() => this.#skusVidene(), Math.max(0, Math.min(VIDENE_PO, this.#videneOd + VIDENE_NAJNESKOR - cas)))
   }
   #skusVidene(): void {
-    if (!this.#videneCaka || this.#server === undefined || !this.o.posli({ typ: 'videne' })) return
-    this.#videneCaka = false
-    this.#zbadane = this.o.teraz()
+    clearTimeout(this.#videneCasovac)
+    this.#videneCasovac = undefined
+    if (this.#videneOd === undefined || this.#server === undefined || !this.o.posli({ typ: 'videne' })) return
+    this.#videneOd = undefined
   }
 
   // ───────── Zazvonenie ostatným ─────────
@@ -240,7 +255,8 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
     this.#server = m
     this.#pripojene = true
     this.#vLete = 0
-    this.#skusVidene()
+    // Čo sa nepodarilo povedať bez spojenia. Keď časovač beží, povie to on.
+    if (this.#videneCasovac === undefined) this.#skusVidene()
     this.prehodnot()
   }
 
@@ -255,8 +271,9 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
     clearTimeout(this.#casovac)
     this.#casovac = setTimeout(() => void this.#posud().catch(() => {}), 50)
   }
-  /** Aplikácia odchádza: čo sa pridalo, už server má; zazvoniť treba hneď. */
+  /** Aplikácia odchádza: čo sa pridalo, už server má; zazvoniť treba hneď a povedať aj, že sa človek pozrel. */
   predPozadim(): Promise<void> {
+    this.#skusVidene()
     return this.#posud().catch(() => {})
   }
 
@@ -274,9 +291,11 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
     const odber = this.o.odber()
     if (odber === undefined) return
     const volba = await this.o.volba.pripravene()
-    const okna = odber === null || volba === 'nie' ? [] : this.#okna(cas, odber.pasmo)
+    // Kto si Nákupy vypol, v aplikácii by nemal ako zvonenie zastaviť.
+    const vypnute = volba === 'nie' || this.o.nastavenia().moduly[NAKUPY] === false
+    const okna = odber === null || vypnute ? [] : this.#okna(cas, odber.pasmo)
     if (odber === null || okna.length === 0) {
-      if (server.podpis !== null) this.#posli({ typ: 'zvoncek', podpis: '0'.repeat(16), adresa: null, kluc: null, opakovat: false, okna: [], upozornenia: [] })
+      if (server.podpis !== null) this.#posli(BEZ_ZVONCEKA)
       return
     }
     if (server.zruseny && this.#u.adresa === odber.adresa) return this.o.odberNeplati(odber.adresa)
@@ -286,14 +305,15 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
     const text = texty.nakup(skryty)
     const opakovat = volba === 'opakovane'
     const odtlacok = naHex(hmac(this.o.kluc, textNaBajty(JSON.stringify([1, odber.adresa, odber.od, odber.jazyk, odber.pasmo, odber.povod, text, opakovat, tiche_hodiny]))).subarray(0, 8)).slice(0, DLZKA_ODTLACKU)
-    if (server.podpis?.startsWith(odtlacok) === true && server.do - cas >= DOPLN_POD) return
+    const podpis = odtlacok + (Math.floor(cas / DEN) & 0xffff).toString(16).padStart(4, '0')
+    // Dnešné lístky sú najdlhšie, aké sa dajú vyrobiť; pri mnohých tichých hodinách nemusia vystačiť ani na `DOPLN_POD`.
+    if (server.podpis === podpis || (server.podpis?.startsWith(odtlacok) === true && server.do - cas >= DOPLN_POD)) return
     const listok = await podpisovacListkov({ verejny: odber.kluc, tajny: odber.tajny }, odber.adresa, odber.povod)
     const balik = await zasifrujUpozornenie({ p256dh: zB64(odber.p256dh), auth: zB64(odber.auth) }, obsahZvonceka(odber, text))
     const hotove = await Promise.all(okna.map(async (o) => ({ ...o, listok: await listok(o.od, ZVONCEK.listok) })))
     // Kým sa podpisovalo, spojenie mohlo spadnúť; po ďalšom sa začne odznova.
     if (this.#server === undefined) return
-    const den = (Math.floor(cas / DEN) & 0xffff).toString(16).padStart(4, '0')
-    if (this.#posli({ typ: 'zvoncek', podpis: odtlacok + den, adresa: odber.adresa, kluc: zB64(odber.kluc), opakovat, okna: hotove, upozornenia: [balik] })) this.#zapamataj({ adresa: odber.adresa })
+    if (this.#posli({ typ: 'zvoncek', podpis, adresa: odber.adresa, kluc: zB64(odber.kluc), opakovat, okna: hotove, upozornenia: [balik] })) this.#zapamataj({ adresa: odber.adresa })
   }
 
   #posli(s: { readonly typ: 'zvoncek' } & SpravyKlienta['zvoncek']): boolean {

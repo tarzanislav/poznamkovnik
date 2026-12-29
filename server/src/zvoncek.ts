@@ -80,6 +80,14 @@ export function zoSpravy(s: SpravaZvoncek, clen: IdHex, zariadenie: IdHex, ostat
   return { clen, podpis: s.podpis, adresa: s.adresa, kluc: naB64(s.kluc), opakovat: s.opakovat, okna: s.okna, balik: naB64(s.upozornenia[0]!) }
 }
 
+/** Zariadenie si zvonček vymenilo: čo malo zazvoniť, ostáva; opakovanie len vtedy, keď ho človek stále chce. */
+export function poVymene(doteraz: Zvonenie | undefined, novy: Zvoncek): Zvonenie {
+  const { zruseny: _, ...z } = doteraz ?? {}
+  if (z.este === undefined || novy.opakovat) return z
+  const { este: __, kedy: ___, ...bezOpakovania } = z
+  return bezOpakovania
+}
+
 /** Najbližšia chvíľa od `cas`, na ktorú má zariadenie lístok; na tiché hodiny ho nemá. */
 const vOkne = (z: Zvoncek, cas: number): number | undefined => {
   const o = z.okna.find((x) => x.do > cas)
@@ -152,8 +160,8 @@ export function splatneZvonenia(doteraz: StavZvonceka, zvonceky: Zvonceky, cas: 
         // V tichých hodinách nepríde ani to, čo služba nestihla doručiť skôr.
         ttl: String(Math.floor(Math.min(PLATNOST, okno.do - cas) / 1000)),
         urgency: 'high',
-        // Kým je telefón vypnutý, u služby čaká len posledné.
-        topic: 'nakup',
+        // Kým je telefón vypnutý, u služby čaká len posledné. Hodnota nesmie službe povedať, o čo ide, tá ju vidí nezašifrovanú.
+        topic: z.podpis,
       },
     })
   }

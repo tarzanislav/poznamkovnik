@@ -98,7 +98,9 @@ describe('zvonček', () => {
     expect(clenovia.map((c) => c.zvoni())).toEqual([1, 0, 1])
     const doslo = sluzba.prijate.find((x) => x.adresa === mama.adresa)!
     expect(doslo.balik).toEqual(new Uint8Array(zvonceky[0]!.upozornenia[0]!))
-    expect(doslo.hlavicky).toMatchObject({ authorization: `vapid t=${zvonceky[0]!.okna[0]!.listok}, k=${naB64(mama.kluc)}`, 'content-encoding': 'aes128gcm', urgency: 'high', topic: 'nakup' })
+    expect(doslo.hlavicky).toMatchObject({ authorization: `vapid t=${zvonceky[0]!.okna[0]!.listok}, k=${naB64(mama.kluc)}`, 'content-encoding': 'aes128gcm', urgency: 'high', topic: zvonceky[0]!.podpis })
+    // Čo služba vidí nezašifrované, nesmie povedať, o čo ide.
+    expect(JSON.stringify(doslo.hlavicky)).not.toMatch(/nakup|nákup/i)
     expect(Number(doslo.hlavicky['ttl'])).toBeLessThanOrEqual(4 * 3600)
     // Okruh dospelých dieťaťu nezvoní a dieťa ním zvoniť nesmie.
     otec.s.posli({ typ: 'zazvon', okruh: 1 })
@@ -164,11 +166,26 @@ describe('zvonček', () => {
     await o(3 * HODINA, r.id)
     expect(mama.zvoni()).toBe(3)
 
+    // Kto opakovanie vypne, tomu už ďalšie nepríde; prvé zvonenie, ktoré ešte len čaká, áno.
+    await otec.posli({ typ: 'zazvon', okruh: 0 })
+    await mama.posli(mama.sprava({ opakovat: false }))
+    await o(3 * HODINA + 2 * MINUTA, r.id)
+    expect(mama.zvoni()).toBe(4)
+    await mama.posli(mama.sprava({ opakovat: true }))
+    await otec.posli({ typ: 'zazvon', okruh: 0 })
+    await o(3 * HODINA + 15 * MINUTA, r.id)
+    expect(mama.zvoni()).toBe(5)
+    await mama.posli(mama.sprava({ opakovat: false }))
+    await o(5 * HODINA, r.id)
+    expect(mama.zvoni()).toBe(5)
+    await mama.posli(mama.sprava({ opakovat: true }))
+    const [predtym, doteraz] = [mama.zvoni(), tablet.zvoni()]
+
     // Nikto sa nepozrel: raz a desať opakovaní.
     await otec.posli({ typ: 'zazvon', okruh: 0 })
-    for (let i = 0; i < 20; i++) await o(3 * HODINA + 2 * MINUTA + i * 31 * MINUTA, r.id)
-    expect(mama.zvoni()).toBe(3 + 11)
-    expect(tablet.zvoni()).toBe(2)
+    for (let i = 0; i < 20; i++) await o(5 * HODINA + 2 * MINUTA + i * 31 * MINUTA, r.id)
+    expect(mama.zvoni()).toBe(predtym + 11)
+    expect(tablet.zvoni()).toBe(doteraz + 1)
   })
 
   it('R102 (Z4) v tichých hodinách nezvoní nič, ozve sa na začiatku ďalšieho okna', async () => {
@@ -291,6 +308,21 @@ describe('zvonček', () => {
     expect(mama.zvoni()).toBe(1)
     expect((await server.sql<{ hotovo: number }>(r.id, 'SELECT hotovo FROM nahrobky'))[0]).toEqual({ hotovo: 0 })
     await o(32 * DEN, r.id)
+    expect((await server.sql<{ hotovo: number }>(r.id, 'SELECT hotovo FROM nahrobky'))[0]).toEqual({ hotovo: 1 })
+  })
+
+  it('R102 (Z11) náhrobok, o ktorom zápis zvonenia nevie, sa zmaže načas aj po návrate zo staršej verzie servera', async () => {
+    const { r, clenovia: [mama, otec] } = await rodina('dospely')
+    await mama.posli(mama.sprava())
+    const dok = randomBytes(16).toString('hex')
+    await otec.s.posliObalky(0, otec.z.obalka(r.id, { dok }))
+    await otec.s.posliObalky(0, otec.z.obalka(r.id, { dok, druh: 3 }))
+    // Staršia verzia náhrobok prijala a budík nastavila, ale do zápisu zvonenia nič nenapísala.
+    await server.sql(r.id, "UPDATE meta SET v = json_set(v, '$.zmazat', NULL) WHERE k = 'zvonenia'")
+    await server.uspi?.(r.id)
+    await o(32 * DEN, r.id)
+    await server.budik(r.id)
+    await server.budik(r.id)
     expect((await server.sql<{ hotovo: number }>(r.id, 'SELECT hotovo FROM nahrobky'))[0]).toEqual({ hotovo: 1 })
   })
 

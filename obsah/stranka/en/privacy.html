@@ -38,7 +38,7 @@
         <h2>The server can’t see</h2>
         <ul>
           <li>the text or titles of your notes, shopping items, notebooks and tags,</li>
-          <li>whether an envelope holds a note or a shopping list,</li>
+          <li>whether an envelope holds a note or a shopping list; it can, however, guess the family’s shared shopping list from the timing,</li>
           <li>your name, the names of family members or the name of your family,</li>
           <li>what’s in your photos; because the envelope is larger, though, it can guess that there’s probably a photo inside,</li>
           <li>your keys and your recovery code.</li>
@@ -53,7 +53,8 @@
           <li>whether an envelope is for the whole family or for adults only, and whether it was used to delete something,</li>
           <li>how many changes a device hasn’t sent yet, which envelopes they concern and why; it tells your devices and those in the family the changes are meant for, so they know something is missing. If a device disconnects before sending everything, the server remembers that until the changes arrive, for 30&nbsp;days at most,</li>
           <li>if you turn on alerts for when the app is closed: when in the next 30&nbsp;days each of your devices should alert you, how many alerts there are and the address to send them to. It can’t see what they say,</li>
-          <li>if you keep alerts about new shopping items turned on in your family: that someone in the family has just added something, and which devices to alert. It does not see what was added, and the alert does not say it,</li>
+          <li>when someone in the family adds to the shared shopping list or looks at it: their account number and when it happened, so that it knows whom to alert and whom no longer. It can’t see what’s on the list or what was added,</li>
+          <li>if you have alerts turned on, including those about new shopping items: the address to send them to, whether to repeat them and during which hours to stay quiet. The alert doesn’t say what was added,</li>
           <li>the internet address (IP) you connect from, and the version of the app.</li>
         </ul>
         <p>The server also holds an encrypted copy of your key. Only your recovery code can open it.</p>
@@ -66,7 +67,7 @@
         </ul>
 
         <h2>Where it is</h2>
-        <p>The server runs at a company called Cloudflare. It carries the connection, so it sees your internet address, but not the content of your notes. We ask Cloudflare to keep the stored envelopes in the European Union. The technical number of the storage may also be recorded outside it; it reveals nothing about you. The Android app that you install from a file looks for a new version on GitHub, when you open it and then a few times a day. GitHub sees your internet address then, and nothing about your notes. An alert to the closed app is delivered by the maker of your browser: Google, Apple, Mozilla or Microsoft. They see that something came from Poznámkovník and when. The text is encrypted and only your device can open it.</p>
+        <p>The server runs at a company called Cloudflare. It carries the connection, so it sees your internet address, but not the content of your notes. We ask Cloudflare to keep the stored envelopes in the European Union. The technical number of the storage may also be recorded outside it; it reveals nothing about you. The Android app that you install from a file looks for a new version on GitHub, when you open it and then a few times a day. GitHub sees your internet address then, and nothing about your notes. An alert to the closed app is delivered by the maker of your browser: Google, Apple, Mozilla or Microsoft. They see that something came from Poznámkovník and when, and they can guess that it’s about shopping. The text is encrypted and only your device can open it.</p>
         <p>Weather is off until you turn it on in the Overview. Your device then asks the Swiss service Open-Meteo for the forecast directly. It sees the town you choose and your internet address; its own policy says it keeps such logs for 90&nbsp;days. We don’t look up your location, and our server doesn’t learn which town you chose.</p>
 
         <h2>For how long</h2>

@@ -14,7 +14,7 @@ import type { Odber, ZaznamZariadenia } from '../ucet/dokument'
 import { Rad } from '../zamok'
 import { novyKlucListkov, podpisovacListkov, zasifrujUpozornenie } from './balik'
 import { DEN, pasmoZariadenia } from './cas'
-import { type Budik, budik, obsahBalika, VYZVA } from './obsah'
+import { type Budik, budik, NAKUP, obsahBalika, VYZVA } from './obsah'
 import { planUpozorneni } from './plan'
 import { type Vyber, vyberNaServer } from './vyber'
 
@@ -321,7 +321,7 @@ export class DorucovanieZariadenia implements Dorucovanie {
   /** Kľúče toho, čo upozornenie ukázalo; súhrn sa rozloží podľa plánu z času, keď zaznel. */
   #rozloz({ kluc, kedy }: UkazaneUpozornenie): readonly string[] {
     const plan = planUpozorneni(kedy, this.#zaznamy ?? NIC, { ja: this.o.ja(), pasmo: pasmoZariadenia(), tiche_hodiny: this.o.nastavenia().tiche_hodiny, zaznelo: this.#odozvy(this.o.toto), dopredu: 0, lenBuduce: true })
-    return kluc === VYZVA ? [] : (plan.find((u) => u.kluc === kluc)?.kluce ?? [kluc])
+    return kluc === VYZVA || kluc === NAKUP ? [] : (plan.find((u) => u.kluc === kluc)?.kluce ?? [kluc])
   }
 
   /** Odozvu ostatné moje zariadenia potrebujú, len keď od nej závisí ďalšie upozornenie. */
@@ -373,7 +373,9 @@ export class DorucovanieZariadenia implements Dorucovanie {
   odberZvonceka(): Odber | null | undefined {
     const mam = this.#mojOdber()
     if (mam === undefined) return null
-    return this.stav.nahliadni().stav === 'zapnute' ? mam : undefined
+    const s = this.stav.nahliadni()
+    // Keď služba odmietla už viac odberov, tento je nový a skúsiť ho treba; inak by sa nikdy nezistilo, že už platí.
+    return s.stav === 'zapnute' || s.preco === 'sluzba' ? mam : undefined
   }
   texty(jazyk: string): Promise<TextyUpozorneni> | undefined {
     return this.#obal?.texty(jazyk)
