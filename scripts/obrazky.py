@@ -1,0 +1,135 @@
+# SPDX-License-Identifier: MPL-2.0
+"""Rozstrihá hárky z ChatGPT na hotové obrázky (docs/obrazky/README.md).
+
+    python3 scripts/obrazky.py <priečinok s hárkami> <kam všetko> [--do-aplikacie]
+
+Hárok spozná podľa čísla na začiatku mena („07-….png“). Políčka si nájde sám podľa medzier, lebo rozmery nebývajú
+presné; keď ich nenájde toľko, koľko má mať, skončí chybou. Obrázok „05-3.png“ nahradí tretie políčko hárku 5.
+S `--do-aplikacie` zapíše jedlá aj do app/src/obrazky a farby ich pozadia do app/src/moduly/recepty/jedla.json.
+Potrebuje Python s balíkmi pillow a numpy (do projektu nepatria, rovnako ako pri skúškach)."""
+
+from __future__ import annotations
+
+import io
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+KOREN = Path(__file__).resolve().parent.parent
+#          strana, najviac bajtov
+VELKE = (440, 25_000)
+MALE = (160, 6_000)
+IKONA = (128, 9_000)
+SCENA = (640, 45_000)
+STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3}
+#: Koľko bodov sa z okraja štvorca odreže, aby v ňom neostala rozmazaná biela hrana.
+OKRAJ = 4
+
+
+def useky(plne: np.ndarray, najmenej: int) -> list[tuple[int, int]]:
+    """Súvislé úseky, v ktorých niečo je; drobné smeti sa nerátajú."""
+    hrany = np.flatnonzero(np.diff(np.concatenate(([0], plne.astype(np.int8), [0]))))
+    return [(a, b) for a, b in zip(hrany[::2], hrany[1::2]) if b - a >= najmenej]
+
+
+def policka(obrazok: Image.Image, druh: str, kolko: int) -> list[tuple[int, int, int, int]]:
+    """Obdĺžniky políčok zľava doprava a zhora dole."""
+    if druh == "jedlo":
+        plne = np.asarray(obrazok.convert("RGB")).min(axis=2) < 235
+        # Medzera je biela po celej dĺžke, štvorec má farbu pozadia aspoň v tretine.
+        podiel, najmenej = 0.3, 200
+    else:
+        plne = np.asarray(obrazok.getchannel("A")) > 24
+        podiel, najmenej = 0.0, 60
+    najdene = []
+    for y0, y1 in useky(plne.mean(axis=1) > podiel, najmenej):
+        pas = plne[y0:y1]
+        for x0, x1 in useky(pas.mean(axis=0) > podiel, najmenej):
+            riadky = np.flatnonzero(pas[:, x0:x1].mean(axis=1) > podiel)
+            najdene.append((int(x0), int(y0 + riadky[0]), int(x1), int(y0 + riadky[-1] + 1)))
+    stlpcov = STLPCE[druh]
+    v_riadku = [sum(1 for p in najdene if (p[1] + p[3]) / 2 // (obrazok.height / 2) == r) for r in (0, 1)]
+    if len(najdene) != kolko or v_riadku != [stlpcov, kolko - stlpcov]:
+        raise SystemExit(f"Našlo sa {len(najdene)} políčok (v riadkoch {v_riadku}), má ich byť {kolko}.")
+    return najdene
+
+
+def webp(obrazok: Image.Image, najviac: int) -> bytes:
+    """Najlepšia kvalita, ktorá sa zmestí. Údaje o pôvode sa neprenášajú: obrázok sa kreslí nanovo z bodov."""
+    cisty = Image.fromarray(np.asarray(obrazok))
+    for kvalita in range(86, 30, -4):
+        von = io.BytesIO()
+        cisty.save(von, "WEBP", quality=kvalita, method=6, alpha_quality=80)
+        if von.tell() <= najviac:
+            return von.getvalue()
+    raise SystemExit("Obrázok sa nezmestí ani v najnižšej kvalite.")
+
+
+def stvorec(obrazok: Image.Image) -> Image.Image:
+    strana = min(obrazok.size)
+    x, y = (obrazok.width - strana) // 2, (obrazok.height - strana) // 2
+    return obrazok.convert("RGB").crop((x, y, x + strana, y + strana))
+
+
+def farba_okraja(obrazok: Image.Image) -> str:
+    """Pozadie jedla: stredná hodnota ľavého horného rohu, kam nesiaha jedlo ani tieň."""
+    roh = np.asarray(obrazok)[: obrazok.height // 16, : obrazok.width // 16].reshape(-1, 3)
+    return "#" + "".join(f"{int(v):02x}" for v in np.median(roh, axis=0))
+
+
+def kresba(obrazok: Image.Image, strana: int, na_stvorec: bool) -> Image.Image:
+    """Orezaná kresba na priehľadnom pozadí; ikona je vycentrovaná v štvorci."""
+    if na_stvorec:
+        s = max(obrazok.size)
+        plocha = Image.new("RGBA", (s, s))
+        plocha.paste(obrazok, ((s - obrazok.width) // 2, (s - obrazok.height) // 2))
+        obrazok = plocha
+    if obrazok.width > strana:
+        # Zmenšuje sa s vynásobenou priehľadnosťou, inak by okolo kresby ostal svetlý lem.
+        obrazok = obrazok.convert("RGBa").resize((strana, round(obrazok.height * strana / obrazok.width)), Image.Resampling.LANCZOS).convert("RGBA")
+    return obrazok
+
+
+def main() -> None:
+    volby = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if len(volby) != 2:
+        raise SystemExit(__doc__)
+    odkial, kam = map(Path, volby)
+    do_aplikacie = "--do-aplikacie" in sys.argv
+    subory = sorted(odkial.glob("*.png"))
+    nahrady = {(int(m[1]), int(m[2])): s for s in subory if (m := re.fullmatch(r"(\d\d)-(\d)\.png", s.name))}
+    farby: dict[str, str] = {}
+    for h in json.loads((KOREN / "docs/obrazky/harky.json").read_text("utf-8")):
+        zdroj = next((s for s in subory if s.name.startswith(f"{h['cislo']:02d}-") and s not in nahrady.values()), None)
+        if zdroj is None:
+            print(f"{h['cislo']:02d}: hárok chýba")
+            continue
+        druh = h["druh"]
+        harok = Image.open(zdroj)
+        priecinok = kam / {"jedlo": "jedla", "ikona": f"ikony/{h['cislo']:02d}", "scena": "prazdne-obrazovky"}[druh]
+        priecinok.mkdir(parents=True, exist_ok=True)
+        for i, (p, (x0, y0, x1, y1)) in enumerate(zip(h["policka"], policka(harok, druh, len(h["policka"])), strict=True), 1):
+            nahrada = nahrady.get((h["cislo"], i))
+            if druh == "jedlo":
+                vyrez = stvorec(Image.open(nahrada) if nahrada else harok.crop((x0 + OKRAJ, y0 + OKRAJ, x1 - OKRAJ, y1 - OKRAJ)))
+                farby[p["id"]] = farba_okraja(vyrez)
+                hotove = {f"jedlo-{p['id']}{pripona}.webp": webp(vyrez.resize((strana, strana), Image.Resampling.LANCZOS), najviac) for pripona, (strana, najviac) in (("", VELKE), ("-male", MALE))}
+            else:
+                strana, najviac = IKONA if druh == "ikona" else SCENA
+                cela = Image.open(nahrada).convert("RGBA") if nahrada else harok.crop((x0, y0, x1, y1))
+                hotove = {f"{p['id']}.webp": webp(kresba(cela, strana, druh == "ikona"), najviac)}
+            for meno, bajty in hotove.items():
+                (priecinok / meno).write_bytes(bajty)
+                if druh == "jedlo" and do_aplikacie:
+                    (KOREN / "app/src/obrazky" / meno).write_bytes(bajty)
+        print(f"{h['cislo']:02d}: {len(h['policka'])} políčok" + "".join(f", {i}. je nahradené" for c, i in nahrady if c == h["cislo"]))
+    if do_aplikacie:
+        (KOREN / "app/src/moduly/recepty/jedla.json").write_text(json.dumps(dict(sorted(farby.items())), indent=1) + "\n", "utf-8")
+
+
+if __name__ == "__main__":
+    main()

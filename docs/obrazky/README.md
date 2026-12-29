@@ -6,6 +6,15 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
 - `druh`: `jedlo` = štvorce s farebným pozadím a bielou medzerou, `ikona` a `scena` = kresby na priehľadnom pozadí.
 - Pôvodné hárky do repozitára nejdú, len hotové výrezy.
 
+## Strihanie
+
+    python3 scripts/obrazky.py <priečinok s hárkami> <kam všetko> [--do-aplikacie]
+
+- Políčka si nájde samo podľa medzier. Keď ich je iný počet, skončí chybou a nič nehádá.
+- Opravený obrázok s menom `05-3.png` nahradí tretie políčko hárku 5.
+- Jedlo je v dvoch veľkostiach: `jedlo-<id>.webp` (440 bodov, do 25 kB) do receptu a `jedlo-<id>-male.webp` (160 bodov, do 6 kB) do zoznamu. Farba pozadia ide do `app/src/moduly/recepty/jedla.json`.
+- Kresby z hárkov 19 až 26 sa do aplikácie pridajú, až keď budú mať svoju obrazovku.
+
 ## Čo musí platiť
 
 1. Obrázok nič nezdržiava: do prvej obrazovky ani do základnej inštalácie nepribudne nič, sťahuje sa, až keď ho treba (tak ako `pocasie-*.webp`), a bez internetu ostane miesto s farbou pozadia.

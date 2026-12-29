@@ -3488,8 +3488,10 @@ def skuska_v3(s: Skuska) -> None:
     z.tl("Všetko").click()
     z.s.get_by_label("Hľadať v zbierke").fill("bryndza")
     cakaj(lambda: karty() == ["Bryndzová nátierka", "Bryndzové halušky so slaninou", "Bryndzové pirohy"], f"hľadanie v zbierke: {karty()}", 5)
+    nakreslene = lambda: z.s.evaluate("[...document.querySelectorAll('.obrazok-jedla img')].map((o) => o.complete && o.naturalWidth > 0)")  # noqa: E731
+    cakaj(lambda: nakreslene() == [True] * 3, f"obrázky v zbierke: {nakreslene()}", 10)
     z.fot(str(s.priecinok / "v3-zbierka.png"))
-    s.ok("zbierka má štítky a hľadá aj v surovinách")
+    s.ok("zbierka má štítky, hľadá aj v surovinách a každý recept má obrázok")
     z.s.get_by_label("Hľadať v zbierke").fill("")
     z.tl("Chlieb a pečivo").click()
     cakaj(lambda: "Chlieb z hrnca bez miesenia" in karty() and "Praženica" not in karty(), f"chleby: {karty()}", 5)
@@ -3555,6 +3557,9 @@ def skuska_v3(s: Skuska) -> None:
     z.tl("Vybrať zo zbierky").click()
     cakaj(lambda: len(karty()) > 10, "zbierka bez internetu", 10)
     s.ok("zbierka je aj bez internetu")
+    z.s.get_by_label("Hľadať v zbierke").fill("bryndza")
+    cakaj(lambda: nakreslene() == [True] * 3, f"videné obrázky bez internetu: {nakreslene()}", 10)
+    s.ok("obrázky, ktoré už človek videl, má aj bez internetu")
     z.so_sietou()
 
     # Dvojnásobné písmo v oboch jazykoch zbierky; v ostatných o nej nie je nič.
