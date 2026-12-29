@@ -14,7 +14,7 @@
 
 ## Adresy a zdroje
 
-`<doména>` je vlastná doména, registrovaná a spravovaná v tom istom účte Cloudflare ako Workery. Po prvom vydaní sa nemení.
+`<doména>` je `poznamkovnik.app`, vlastná doména registrovaná a spravovaná v tom istom účte Cloudflare ako Workery. Po prvom vydaní sa nemení.
 
 | Adresa | Čo tam je | Worker |
 | --- | --- | --- |

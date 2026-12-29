@@ -64,7 +64,7 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
     })()`).then(() => over(true, `zapísaná pripomienka na ${cas}`), async (e) => {
       over(false, `pripomienka sa nezapísala: ${e.message}`)
       // Bez toho sa nedá zistiť, na čom aplikácia stála.
-      console.log(await stranka.vyhodnot(`JSON.stringify([location.hash, document.visibilityState, document.querySelectorAll('dialog[open]').length, document.body.innerText.slice(0, 400)])`).catch(String), stranka.konzola.slice(-5))
+      console.log(await stranka.vyhodnot(`JSON.stringify([location.hash, document.visibilityState, document.querySelectorAll('dialog[open]').length, document.body.innerText.slice(0, 400)])`).catch(String), stranka.konzola.filter((r) => !/WebSocket connection/.test(r)).slice(-5))
       snimka('p-nezapisana')
     })
   }

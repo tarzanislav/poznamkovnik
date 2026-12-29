@@ -1,17 +1,17 @@
 # Nemenné hodnoty
 
-- Stav: 23. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
+- Stav: 29. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
 - **Kým aplikáciu nedostane rodina, tieto hodnoty sa smú zmeniť; potom už nie.** Zmena vymaže ľuďom miestne dáta alebo im znemožní aktualizáciu.
-- Riadky označené (A) závisia od vlastnej domény, ktorú vlastník kupuje pred prvým vydaním (0004). Čítajú sa z `adresy.json`. **Doména sa musí každý rok predĺžiť;** keby prepadla, prestane fungovať všetko nižšie a cudzí by na nej mohol podávať vlastnú aplikáciu.
+- Riadky označené (A) závisia od vlastnej domény `poznamkovnik.app`, kúpenej 28. 12. 2026 (0004). Čítajú sa z `adresy.json`. **Doména sa musí každý rok predĺžiť;** keby prepadla, prestane fungovať všetko nižšie a cudzí by na nej mohol podávať vlastnú aplikáciu.
 
 ## Adresy
 
 | Hodnota | Kde sa nastavuje | Čo sa stane pri zmene |
 | --- | --- | --- |
-| (A) webová aplikácia: `https://app.<doména>` | Worker `poznamkovnik-app` | **iPhone a prehliadače začnú s prázdnou aplikáciou** (IndexedDB je viazaná na pôvod); vráti sa len to, čo bolo synchronizované |
-| (A) synchronizácia: `https://sync.<doména>` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
-| (A) stránka s odkazmi: `https://<doména>` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
-| (A) skúšobný server: `https://sync-skuska.<doména>` | len skúšobné zostavy | nič pre používateľov |
+| (A) webová aplikácia: `https://app.poznamkovnik.app` | Worker `poznamkovnik-app` | **iPhone a prehliadače začnú s prázdnou aplikáciou** (IndexedDB je viazaná na pôvod); vráti sa len to, čo bolo synchronizované |
+| (A) synchronizácia: `https://sync.poznamkovnik.app` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
+| (A) stránka s odkazmi: `https://poznamkovnik.app` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
+| (A) skúšobný server: `https://sync-skuska.poznamkovnik.app` | len skúšobné zostavy | nič pre používateľov |
 | cesty synchronizácie: `/s/`, `/k/`, `/p/`, `/o/` (odkazy autorovi, 0005) | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
 | Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | `Aktualizacia.kt`, `src-tauri/src/windows/stahovanie.rs` | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
 

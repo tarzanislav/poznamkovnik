@@ -1,7 +1,7 @@
 {
-  "_poznamka": "Vlastná doména ešte nie je kúpená (0004). Do prvého nasadenia sa tu používa doména .invalid, ktorá nikdy neexistuje. Web je na podadrese app, synchronizácia na sync a sync-skuska, stránka s odkazmi priamo na doméne.",
-  "stranka": "https://domena.invalid",
-  "web": "https://app.domena.invalid",
-  "sync": "https://sync.domena.invalid",
-  "syncSkuska": "https://sync-skuska.domena.invalid"
+  "_poznamka": "Vlastná doména (0004). Po prvom ostrom vydaní sa už nemení (docs/nemenne-hodnoty.md). Web je na podadrese app, synchronizácia na sync a sync-skuska, stránka s odkazmi priamo na doméne.",
+  "stranka": "https://poznamkovnik.app",
+  "web": "https://app.poznamkovnik.app",
+  "sync": "https://sync.poznamkovnik.app",
+  "syncSkuska": "https://sync-skuska.poznamkovnik.app"
 }

@@ -149,7 +149,7 @@ Robí sa raz a spúšťate ho ručne. Začnite, až keď prešla skúška zámku
 6. Zelený beh má v súhrne „Hotovo“ a adresu aplikácie. Otvorte ju a prejdite [skúšku pre vlastníka](skuska-vlastnik.md), na iPhone aj [skúšku iPhonu](skuska-iphone.md). Rodine adresu pošlite, až keď obe prejdú.
 
 7. **Pravidlo proti zahlteniu.** Cloudflare → doména → **Security** → **Security rules** → **Create rule** → **Rate limiting rules**. Cesta (**URI Path**) sa začína na `/s/`, najviac `100` požiadaviek za `10 seconds` z jednej adresy, potom **Block**. Bezplatný plán má jedno také pravidlo.
-8. **Užší kľúč.** Vytvorte nový podľa časti C s jediným rozdielom: v účte namiesto **Workers Scripts: Edit** zvoľte rolu **Editor** len pre Workery `poznamkovnik-app`, `poznamkovnik-sync`, `poznamkovnik-sync-skuska` a `poznamkovnik`, platnosť **1 year**. V prostredí `release` ním nahraďte `CLOUDFLARE_API_TOKEN` a starý kľúč v Cloudflare zmažte. Či s ním nasadenie prejde, ukáže najbližšie vydanie; dokumentácia to výslovne nehovorí. Keby neprešlo, nič sa nepokazí a vrátite sa k širšiemu.
+8. **Užší kľúč.** Vytvorte nový podľa časti C s jediným rozdielom: v účte namiesto **Workers Scripts: Edit** zvoľte rolu **Editor** len pre Workery `poznamkovnik-app`, `poznamkovnik-sync`, `poznamkovnik-sync-skuska` a `poznamkovnik`, platnosť **1 year**. V prostredí `release` ním nahraďte `CLOUDFLARE_API_TOKEN`. **Starý kľúč v Cloudflare zmažte, až keď s novým prejde celé nasadenie.** Dokumentácia Cloudflare si pri vlastných doménach protirečí, takže s užším kľúčom môže zlyhať; vtedy sa nič nepokazí a vrátite sa k širšiemu.
 
 Keď beh skončí červeno, nič sa nikomu nestalo, aplikáciu ešte nikto nemá. Pošlite pomocníkovi obrázok chyby.
 

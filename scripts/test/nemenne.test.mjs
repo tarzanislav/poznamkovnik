@@ -38,7 +38,7 @@ describe(`nemenné hodnoty`, () => {
       [syncSkuska]: 'server/wrangler.skuska.jsonc', [stranka]: 'server/stranka/wrangler.jsonc',
     }
     const domena = new URL(stranka).hostname
-    expect(domena).toMatch(/^[a-z0-9-]+\.[a-z]+$/)
+    expect(domena).toBe('poznamkovnik.app')
     const podadresy = { [web]: 'app.', [sync]: 'sync.', [syncSkuska]: 'sync-skuska.', [stranka]: '' }
     for (const [adresa, konfiguracia] of Object.entries(workery)) {
       const u = new URL(adresa)
@@ -46,7 +46,7 @@ describe(`nemenné hodnoty`, () => {
       expect(u.protocol).toBe('https:')
       expect(u.hostname).toBe(podadresy[adresa] + domena)
       expect(jsonc(konfiguracia).workers_dev).toBe(false)
-      vDokumente(`https://${podadresy[adresa]}<doména>`)
+      vDokumente(`https://${podadresy[adresa]}${domena}`)
     }
     vDokumente('`/s/`, `/k/`, `/p/`, `/o/`')
     expect(text('packages/protokol/src/konstanty.ts')).toContain("CESTY = { priestor: '/s/', schranka: '/k/', priloha: '/p/', odkazy: '/o/' }")

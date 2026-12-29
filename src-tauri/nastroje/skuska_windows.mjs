@@ -173,6 +173,8 @@ async function pripoj() {
     const m = JSON.parse(data)
     if (m.id) cakaju.get(m.id)?.(m)
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') konzola.push(m.params.entry.text)
+    // Pád obrazovky zachytí aplikácia sama a chybu len vypíše.
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') konzola.push(m.params.args.map((x) => x.description ?? String(x.value)).join(' '))
     if (m.method === 'Runtime.exceptionThrown') konzola.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text)
   }
   const posli = (method, params = {}) => new Promise((h) => (cakaju.set(++cislo, h), ws.send(JSON.stringify({ id: cislo, method, params }))))
@@ -291,11 +293,14 @@ if (kto === 'prihlaseny') {
   over(await nastane(rychlyZapis, 20), '„Zapísať“ otvorí okno s rýchlym zápisom')
   await zavriDialog()
 
-  // Stroj má zapnutý režim Nerušiť, v ktorom oznámenie nesvieti, len čaká v zozname.
+  // V režime Nerušiť oznámenie nesvieti, len čaká v zozname. Stroj ho niekedy má zapnutý, preto sa číta jeho stav.
   stlac('0x5B', '0x4E')
-  const zamerane = ps(`Start-Sleep 2; ${MYS} Meno $a::FocusedElement`)
-  info(`zoznam oznámení otvorený, zamerané je „${zamerane}“`)
-  if (/disturb/i.test(zamerane)) stlac('0x20')
+  const nerusit = ps(`Start-Sleep 2; ${MYS} $f = $a::FocusedElement; $m = Meno $f
+    if ($m -notmatch 'disturb') { $m; exit 0 }
+    $t = $f.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern); $bolo = $t.Current.ToggleState
+    for ($i = 0; $i -lt 5 -and $t.Current.ToggleState -ne 'Off'; $i++) { $t.Toggle(); Start-Sleep 1 }
+    "$m $bolo, teraz $($t.Current.ToggleState)"`)
+  info(`zoznam oznámení otvorený: ${nerusit}`)
   stlac('0x1B')
   await pripomienka('zobrať kostým', 'Zobrať kostým')
   snimka('2-oznamenie')
@@ -567,6 +572,9 @@ over(await nastane(() => vydanie.poziadavky.length === 1, 20), 'sťahuje sa')
 zavriOkno()
 over(await nastane(async () => (await viditelna()) === 'hidden' && !maOkno(), 20), 'okno sa počas sťahovania zavrelo')
 pusti()
+over(await nastane(async () => (await s.volaj('plugin:obal|aktualizacia_zisti')).ok?.stiahnute === true, 40), 'dosťahuje sa aj tak')
+over(verziaVoWindows() !== VERZIA_NOVEJ && beziace() === 1, 'hneď po zavretí okna sa nevymení, najprv štvrť hodiny počká')
+void s.volaj('plugin:obal|aktualizacia_nainstaluj')
 over(await aktualizovana(), `aj so zavretým oknom sa vymení a beží ďalej (${verziaVoWindows()}, beží ${beziace()})`)
 await pockaj(3000)
 over(!maOkno(), 'okno pri tom nevyskočilo')
