@@ -60,7 +60,7 @@ export interface OkolieZvonceka {
 /** Čo si zariadenie pamätá len u seba (`miestne`, kľúč `zvoncek`). */
 interface Ulozene {
   /** Rodina, ktorej patrí `videne`; v inej sa začína odznova. */
-  readonly rodina: IdHex
+  readonly prePriestor: IdHex
   /** Veci, ktoré človek v zozname už videl. */
   readonly videne: Readonly<Record<Id, readonly Id[]>>
   /** Zoznamy, do ktorých som pridal a na ktoré ešte treba zazvoniť, s číslom okruhu. */
@@ -71,7 +71,7 @@ interface Ulozene {
 
 export class ZvoncekZariadenia implements ZvoncekNakupu {
   readonly nove = new Hodnota<readonly NoveVNakupe[]>([], false, () => void this.#sleduj())
-  #u: Ulozene = { rodina: '', videne: {}, zazvonit: {}, adresa: '' }
+  #u: Ulozene = { prePriestor: '', videne: {}, zazvonit: {}, adresa: '' }
   readonly #nacitanie: Promise<void>
   readonly #rad = new Rad()
   /** Čo má server; `undefined`, kým to na tomto spojení nepovedal, a navždy pri tom, ktorý zvončeky nepozná. */
@@ -92,7 +92,7 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
       const videne = Object.fromEntries(Object.entries(objekt(u['videne'])).map(([k, v]) => [k, zoznamTextov(v)]))
       const zazvonit = Object.fromEntries(Object.entries(objekt(u['zazvonit'])).flatMap(([k, v]) => (v === 0 || v === 1 ? [[k, v] as const] : [])))
       // Čo sa medzitým pridalo, má prednosť pred uloženým.
-      this.#u = { rodina: String(u['rodina'] ?? ''), videne, adresa: String(u['adresa'] ?? ''), zazvonit: { ...zazvonit, ...this.#u.zazvonit } }
+      this.#u = { prePriestor: String(u['prePriestor'] ?? ''), videne, adresa: String(u['adresa'] ?? ''), zazvonit: { ...zazvonit, ...this.#u.zazvonit } }
     })
     if (!o.spolocne) o.volba.subscribe(() => this.prehodnot())
   }
@@ -162,9 +162,9 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
     if (p === undefined) return this.#nastavNove([])
     const zoznamy = p.zoznamy.hlavicky.vsetky.hodnota().filter((z) => z.zmazane === undefined)
     if (!p.zoznamy.hlavicky.vsetky.nacitane() || zoznamy.some((z) => !p.zoznamy.polozky(z.id).nacitane())) return
-    if (this.#u.rodina !== p.kontext.id) {
+    if (this.#u.prePriestor !== p.kontext.id) {
       // Kto do rodiny práve vstúpil alebo aplikáciu práve aktualizoval, nemá mať nové všetko, čo tam už bolo.
-      if (this.o.docitana()) this.#zapamataj({ rodina: p.kontext.id, videne: Object.fromEntries(zoznamy.map((z) => [z.id, this.#cudzie(p, z.id).map((x) => x.id)])) })
+      if (this.o.docitana()) this.#zapamataj({ prePriestor: p.kontext.id, videne: Object.fromEntries(zoznamy.map((z) => [z.id, this.#cudzie(p, z.id).map((x) => x.id)])) })
       return this.#nastavNove([])
     }
     this.#nastavNove(zoznamy.flatMap((z) => {
@@ -182,7 +182,7 @@ export class ZvoncekZariadenia implements ZvoncekNakupu {
     const p = this.#priestor
     if (p === undefined || !p.zoznamy.hlavicky.vsetky.hodnota().some((z) => z.id === zoznam)) return
     this.zbadane()
-    if (!this.nove.nahliadni().some((n) => n.zoznam === zoznam) || this.#u.rodina !== p.kontext.id) return
+    if (!this.nove.nahliadni().some((n) => n.zoznam === zoznam) || this.#u.prePriestor !== p.kontext.id) return
     const zive = new Set(p.zoznamy.hlavicky.vsetky.hodnota().map((z) => z.id))
     const doteraz = Object.fromEntries(Object.entries(this.#u.videne).filter(([id]) => zive.has(id)))
     this.#zapamataj({ videne: { ...doteraz, [zoznam]: this.#cudzie(p, zoznam).map((x) => x.id).slice(-PAMATAJ) } })
