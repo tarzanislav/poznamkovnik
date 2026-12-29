@@ -19,6 +19,7 @@
   import OknoOdlozenia from './OknoOdlozenia.svelte'
   import { ptxt } from './texty.svelte'
   import { jePripomienka, slovom, type Uloha, vybav } from './ukony'
+  import Zvonenie from '../nakupy/Zvonenie.svelte'
   import { KLUC_ROZPOCTU } from '../rozpocet/zdroje.svelte'
   import { sledujNapady } from '../napady/zdroje.svelte'
   import { nazovLimitu, vetaDna, vetaLimitu, vetaPlatby } from './upozornenie'
@@ -220,6 +221,7 @@
   {/if}
 </div>
 
+<Zvonenie />
 {#if odklada}<OknoOdlozenia pripomienka={odklada} zavri={() => (odklada = undefined)} />{/if}
 
 <style>

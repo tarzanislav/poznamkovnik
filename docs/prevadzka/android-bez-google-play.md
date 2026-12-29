@@ -98,7 +98,7 @@ Zdroje: [šírenie z webu a povolenie pre jeden zdroj](https://developer.android
    - Prerušené sťahovanie pokračuje tam, kde skončilo. Najprv sa overí, či je v telefóne dosť miesta (dvojnásobok APK, kópiu si pri inštalácii robí aj systém).
    - Po výpadku alebo pri plnom mieste skúša potichu znova po 15 minútach, 1, 4 a potom vždy po 24 hodinách. Súbor so zlým odtlačkom alebo podpisom potichu nesťahuje druhý raz, kým sa `verzia.json` nezmení.
 3. Overí SHA-256 z `verzia.json`, názov balíka, vyššie číslo verzie a zhodu podpisu s nainštalovanou aplikáciou. Čo nesedí, sa zahodí a neponúkne.
-4. Ponuku ukáže, keď človek nič nerobí, a tú istú verziu najskôr znova po troch dňoch. V „O aplikácii“ sa dá skontrolovať kedykoľvek.
+4. Ponuku ukáže, keď človek nič nerobí, a tú istú verziu najskôr znova po troch dňoch. V Nastaveniach sa dá skontrolovať kedykoľvek.
 5. Po ťuknutí uloží rozpísané a odovzdá ju systému. Obrazovka je zmrazená len na túto chvíľu; na povolenie ani na odpoveď v okne systému nečaká. **Potvrdenie vždy ukáže Android.** Prvýkrát požiada aj o povolenie, aby Poznámkovník smel inštalovať aplikácie.
 6. Keď človek z okna systému odíde, beží stará verzia ďalej, ponuka sa vráti a ďalšie ťuknutie okno otvorí znova. Keď sa sťahovanie skončí, kým človek píše alebo je inde, okno sa samo neotvorí, len sa ponúkne.
 
@@ -146,12 +146,12 @@ Keď je aplikácia zavretá, systém budí jediný prijímač `BudikyPrijimac`, 
    - porovná súčet a počká, kým web, a teda aj server, beží v tej istej verzii;
    - podpíše APK nástrojmi `zipalign` a `apksigner` zo sady Androidu. **Nespúšťa kód aplikácie ani neinštaluje závislosti.** Kľúč je len v dočasnom súbore jediného kroku, heslo v premennej prostredia;
    - skontroluje Id, povolenia, číslo verzie a či odtlačok podpisu sedí s `src-tauri/podpis.json`;
-   - založí skrytý koncept vydania, nahrá doň `Poznamkovnik-Android.apk` aj `verzia.json`, skontroluje ich a zverejní naraz. Pri chybe koncept zmaže a ľudia ďalej vidia staré vydanie. Nakoniec si oba súbory stiahne z adresy, ktorú číta aplikácia.
+   - založí skrytý koncept vydania, nahrá doň `Poznamkovnik-Android.apk`, `Poznamkovnik-Windows.exe` aj `verzia.json`, skontroluje ich a zverejní naraz. Pri chybe koncept zmaže a ľudia ďalej vidia staré vydanie. Nakoniec si všetky súbory stiahne z adresy, ktorú číta aplikácia.
 
 - Číslo verzie pre Android je `major × 1 000 000 + minor × 1 000 + patch` z `package.json`. Nižšie alebo rovnaké číslo neprejde ani vtedy, keď sa schválenie oneskorí.
 - `vydaj` je jediná úloha v repozitári s právom na zápis. `scripts/kontrola-pravidiel.mjs` pozná jej presný text; každá zmena musí zmeniť aj odtlačok v kontrole.
 - Každá knižnica Androidu má odtlačok SHA-256 v `gen/android/gradle/verification-metadata.xml`; čo v ňom nie je alebo nesedí, zostavenie zastaví. Po zmene verzie knižnice alebo Gradle treba nové: `gh workflow run android.yml --ref <vetva> -f odtlacky=true`. Súbor je potom v prílohe behu `odtlacky-android` a aj vo výpise kroku „Nové odtlačky knižníc“. V žiadosti sa má zmeniť len to, čo sa zmeniť malo.
-- Neskôr, s Windows: `verzia.json` musí v každom vydaní obsahovať časť `android` aj časť pre Windows, lebo aplikácie čítajú vždy len posledné vydanie.
+- **Windows ide v tom istom vydaní.** Úloha `windows` zostaví inštalátor bez tajomstiev, `vydaj` ho podpíše tým istým kľúčom (0015, Aktualizácie) a zverejní spolu s APK. Časti `android` aj `windows` sú vo `verzia.json` vždy obe, lebo aplikácie čítajú len posledné vydanie.
 - **Nemennosť vydaní** (Settings → General → Releases → **Enable release immutability**) zapína vlastník v návode, časť E. Zverejnené súbory sa potom nedajú vymeniť ani pridať. Vydania samotné za schválením nie sú: kto smie do repozitára zapisovať, vie pridať **nové** vydanie. Nainštalovaná aplikácia cudzí podpis odmietne, ale človek pri prvej inštalácii nemá s čím porovnať.
 - **Odkaz na prvú inštaláciu** preto na stránke vedie na konkrétne schválené vydanie (`…/releases/download/v<verzia>/Poznamkovnik-Android.apk`), nikdy nie na „latest“. Adresa sa mení v žiadosti, ktorou sa nasadzuje stránka, teda až po schválení.
 - Vyskúšané: celý postup okrem skutočného zverejnenia. Podpis a kontrola ostrej APK bežia v `android.yml` nanečisto, zverejnenie proti náhrade GitHubu (`scripts/test/vydanie-android.test.mjs`). Prvé vydanie treba sledovať.

@@ -292,6 +292,8 @@ export const de: Texty = {
     prazdnyNadpis: 'Die Liste ist leer',
     prazdnyText: 'Schreib mehrere Sachen auf einmal, mit Komma getrennt.',
     sRodinou: 'Zusammen einkaufen',
+    noveVeci: (n) => poc(n, 'neue Sache', 'neue Sachen'),
+    nova: 'neu',
     pribudlo: (co) => `Neu auf der Liste: ${co}`,
     pribudloViac: (n) => `Neu auf der Liste: ${poc(n, 'Sache', 'Sachen')}`,
     vsetkoKupene: 'Alles gekauft',
@@ -561,6 +563,8 @@ export const de: Texty = {
     farby: { salvia: 'Salbei', 'salvia-tmava': 'Salbei, dunklere Nacht', pastel: 'Abstrakt', vychod: 'Sonnenaufgang', 'vychod-kresba': 'Sonnenaufgang, gezeichnet', klasik: 'Schwarz-Weiß', grafit: 'Graphit', slivka: 'Pflaume' },
     pismo: 'Schriftgröße',
     pisma: { bezne: 'Normal', vacsie: 'Größer', najvacsie: 'Am größten' },
+    riadky: 'Zeilenhöhe',
+    vyskyRiadkov: { nizke: 'Niedrig', bezne: 'Normal', vysoke: 'Hoch' },
     hodiny: 'Uhrzeit',
     lista: {
       nadpis: 'Was in der Leiste ist',

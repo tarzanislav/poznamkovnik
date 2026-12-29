@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: MPL-2.0
 // Skúška inštalátora a aplikácie na skutočnom Windows (0015). Na stránku sa pripája cez ladiace rozhranie WebView2, ktoré
 // zapína premenná prostredia alebo politika stroja, nie zmena aplikácie.
-//   node skuska_windows.mjs <inštalátor> <inštalátor novšej verzie> <priečinok na snímky> <bezny | prihlaseny>
+//   node skuska_windows.mjs <inštalátor> <skúšobné zostavy> <priečinok na snímky> <bezny | prihlaseny>
+// Skúšobné zostavy (windows.yml): stara.exe, nova.exe a windows.json. Poznajú skúšobný kľúč a vydania si berú z tohto stroja.
 // Beží dvakrát (skuska-windows.ps1): „bezny“ je nový účet bez práv správcu a prejde všetko; „prihlaseny“ je ten, ktorému patrí
 // obrazovka stroja, a skúša len to, na čo treba myš: ikonu pri hodinách a ťuknutie na oznámenie.
 
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { join } from 'node:path'
 
-const [instalator, novsi, snimky, kto] = process.argv.slice(2)
+const [instalator, skusobne, snimky, kto] = process.argv.slice(2)
+const novsi = join(skusobne, 'nova.exe')
 const { LOCALAPPDATA, APPDATA } = process.env
 /** Rovnaká ako v kroku „Zostavenie“ vo windows.yml; vyššia než každá skutočná. */
 const VERZIA_NOVEJ = '99.0.0'
@@ -170,6 +173,8 @@ async function pripoj() {
     const m = JSON.parse(data)
     if (m.id) cakaju.get(m.id)?.(m)
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') konzola.push(m.params.entry.text)
+    // Pád obrazovky zachytí aplikácia sama a chybu len vypíše.
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') konzola.push(m.params.args.map((x) => x.description ?? String(x.value)).join(' '))
     if (m.method === 'Runtime.exceptionThrown') konzola.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text)
   }
   const posli = (method, params = {}) => new Promise((h) => (cakaju.set(++cislo, h), ws.send(JSON.stringify({ id: cislo, method, params }))))
@@ -288,11 +293,14 @@ if (kto === 'prihlaseny') {
   over(await nastane(rychlyZapis, 20), '„Zapísať“ otvorí okno s rýchlym zápisom')
   await zavriDialog()
 
-  // Stroj má zapnutý režim Nerušiť, v ktorom oznámenie nesvieti, len čaká v zozname.
+  // V režime Nerušiť oznámenie nesvieti, len čaká v zozname. Stroj ho niekedy má zapnutý, preto sa číta jeho stav.
   stlac('0x5B', '0x4E')
-  const zamerane = ps(`Start-Sleep 2; ${MYS} Meno $a::FocusedElement`)
-  info(`zoznam oznámení otvorený, zamerané je „${zamerane}“`)
-  if (/disturb/i.test(zamerane)) stlac('0x20')
+  const nerusit = ps(`Start-Sleep 2; ${MYS} $f = $a::FocusedElement; $m = Meno $f
+    if ($m -notmatch 'disturb') { $m; exit 0 }
+    $t = $f.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern); $bolo = $t.Current.ToggleState
+    for ($i = 0; $i -lt 5 -and $t.Current.ToggleState -ne 'Off'; $i++) { $t.Toggle(); Start-Sleep 1 }
+    "$m $bolo, teraz $($t.Current.ToggleState)"`)
+  info(`zoznam oznámení otvorený: ${nerusit}`)
   stlac('0x1B')
   await pripomienka('zobrať kostým', 'Zobrať kostým')
   snimka('2-oznamenie')
@@ -331,9 +339,12 @@ const VZOR = Buffer.from('01000000d08c9ddf0115d1118c7a00c04fc297eb', 'hex')
 over(kluc[0] === 1 && kluc.subarray(1, 21).equals(VZOR), `súbor s kľúčom je z DPAPI (${kluc.length} bajtov; ${readdirSync(join(DATA, 'uschova')).join(', ')})`)
 over(!/[\x20-\x7e]{16}/.test(kluc.toString('latin1')), 'v súbore s kľúčom nie je čitateľný text')
 over((await s.volaj('plugin:obal|uschova_uloz', { nazov: '../von', bajty: 'QQ==' })).kod === 'neplatne', 'cesta v názve sa odmietne')
-for (const prikaz of ['plugin:app|app_hide', 'plugin:event|emit', 'plugin:window|close', 'plugin:webview|webview_close', 'plugin:obal|aktualizacia_zisti', 'plugin:obal|nic']) {
+for (const prikaz of ['plugin:app|app_hide', 'plugin:event|emit', 'plugin:window|close', 'plugin:webview|webview_close', 'plugin:obal|aktualizacia_povolenie', 'plugin:obal|nic']) {
   over('kod' in (await s.volaj(prikaz)), `odmietnuté ${prikaz}`)
 }
+
+const bezKluca = JSON.parse(readFileSync(join(skusobne, 'podpis.json'), 'utf8')).androidSha256 === ''
+over((await s.volaj('plugin:obal|informacie')).ok?.aktualizuje_sa === !bezKluca, bezKluca ? 'bez podpisového kľúča sa aplikácia sama neaktualizuje' : 'aplikácia sa vie aktualizovať')
 
 // ── poznámka, tak ako ju píše človek ──
 await s.vyhodnot(`(async () => {
@@ -436,6 +447,26 @@ let kod = 0
 try { execFileSync(instalator, ['/S'], { stdio: 'ignore' }) } catch (e) { kod = e.status }
 over(verziaVoWindows() === VERZIA_NOVEJ, `staršia verzia sa cez novšiu nenainštaluje (kód ${kod})`)
 
+// ── tichá výmena, ktorá sa nepodarí ──
+const potichu = (subor) => {
+  try { execFileSync(subor, ['/S', '/UPDATE', '/R', '/ARGS', '--na-pozadi'], { stdio: 'ignore' }) } catch (e) { return e.status }
+  return 0
+}
+const proces = () => ps('(Get-Process poznamkovnik -ErrorAction SilentlyContinue).Id -join ","')
+spusti(['--na-pozadi'])
+s = await pripoj()
+await maUcet()
+s.zavri()
+const bezal = proces()
+kod = potichu(instalator)
+over(kod === 2 && proces() === bezal, `staršia verzia bežiacu aplikáciu ani neukončí (kód ${kod}, ${bezal} → ${proces()})`)
+// Táto zostava skončí chybou vo chvíli, keď už aplikáciu ukončila (windows.yml).
+kod = potichu(join(skusobne, 'zlyha.exe'))
+over(kod === 2 && (await nastane(() => beziace() === 1, 20)) && proces() !== bezal, `po nepodarenej výmene sa spustí tá, ktorá tam je (kód ${kod}, ${bezal} → ${proces()})`)
+await pockaj(3000)
+over(!maOkno(), 'a ostane pri hodinách, bez okna')
+await ukonci()
+
 // ── kľúč, ktorý sa nedá prečítať ──
 const poskodeny = Buffer.from(readFileSync(KLUC))
 poskodeny[poskodeny.length - 20] ^= 1
@@ -474,10 +505,83 @@ odinstaluj()
 over(!existsSync(EXE) && !existsSync(START) && beziace() === 0 && verziaVoWindows() === '', 'odinštalovaná aj s bežiacou aplikáciou a odkazom')
 over(register('Run', 'Poznámkovník') === '', 'spúšťanie s Windows zmizlo')
 over(existsSync(KLUC) && existsSync(join(DATA, 'EBWebView')), 'poznámky a kľúč po odinštalovaní ostali')
-execFileSync(novsi, ['/S'])
+
+// ── aplikácia sa aktualizuje sama ──
+const pravaPonuka = JSON.parse(readFileSync(join(skusobne, 'windows.json'), 'utf8'))
+const subor = readFileSync(novsi)
+const vydanie = { windows: { ...pravaPonuka, verzia: '100.0.0' }, prerus: 0, pusti: undefined, poziadavky: [] }
+createServer((p, o) => {
+  if (p.url === '/verzia.json') return o.end(JSON.stringify({ android: { verzia: '1.0.0' }, windows: vydanie.windows }))
+  if (p.url !== '/Poznamkovnik-Windows.exe') return o.writeHead(404).end()
+  const od = Number(/^bytes=(\d+)-$/.exec(p.headers.range ?? '')?.[1] ?? 0)
+  vydanie.poziadavky.push(od)
+  o.writeHead(od ? 206 : 200, { 'content-length': subor.length - od, ...(od ? { 'content-range': `bytes ${od}-${subor.length - 1}/${subor.length}` } : {}) })
+  const kolko = vydanie.prerus
+  vydanie.prerus = 0
+  if (kolko) return o.write(subor.subarray(od, od + kolko), () => setTimeout(() => o.destroy(), 500))
+  // Zvyšok pošle, až keď mu to skúška povie.
+  o.write(subor.subarray(od, od + 1_000_000))
+  void Promise.resolve(vydanie.pusti).then(() => o.end(subor.subarray(od + 1_000_000)))
+}).listen(47611, '127.0.0.1')
+const naObrazovke = (text) => s.vyhodnot(`document.body.innerText.replaceAll('\\u00a0', ' ').includes(${JSON.stringify(text)})`)
+const aktualizovana = () => nastane(() => verziaVoWindows() === VERZIA_NOVEJ && beziace() === 1, 120)
+
+execFileSync(join(skusobne, 'stara.exe'), ['/S'])
 spusti()
 s = await pripoj()
 over((await maUcet()) && (await precitajTelo()), 'po novej inštalácii je účet aj telo poznámky späť')
+over((await s.volaj('plugin:obal|informacie')).ok?.aktualizuje_sa === true, 'zostava s podpisovým kľúčom sa vie aktualizovať')
+await pockaj(6000)
+const podvrhnuta = await s.volaj('plugin:obal|aktualizacia_zisti')
+over(podvrhnuta.kod === 'iny_podpis' && vydanie.poziadavky.length === 0 && !(await naObrazovke('Je tu nová verzia')), `verziu, ktorá nesedí s podpisom, neponúkne ani nestiahne (${JSON.stringify(podvrhnuta)})`)
+
+vydanie.windows = pravaPonuka
+vydanie.prerus = 1_000_000
+await chod('nastavenia')
+await klikni('^Skontrolovať novú verziu')
+over(await nastane(() => naObrazovke('Je tu nová verzia, stiahne sa'), 40), 'na požiadanie novú verziu nájde')
+await s.obrazok('10-nova-verzia')
+await klikni('^Stiahnuť$')
+over(await nastane(() => naObrazovke('Sťahovanie sa prerušilo'), 60), 'keď vypadne internet, povie to')
+await klikni('^Pokračovať$')
+over(await aktualizovana(), `stiahne zvyšok, nainštaluje sa a znova sa spustí (${verziaVoWindows()}, beží ${beziace()})`)
+over(vydanie.poziadavky.length === 2 && vydanie.poziadavky[1] > 0, `pokračovala tam, kde skončila (${vydanie.poziadavky.join(', ')} z ${subor.length})`)
+over(await nastane(maOkno, 20), 'okno je späť')
+snimka('11-po-aktualizacii')
+await ukonci()
+spusti()
+s = await pripoj()
+over((await maUcet()) && (await precitajTelo()), 'účet aj telo poznámky po aktualizácii ostali')
+over(await nastane(() => !existsSync(join(DATA, 'aktualizacia')), 40), 'stiahnutý inštalátor po sebe uprace')
+
+// Skryté okno: potichu a nová verzia ostane pri hodinách. Kedy sa to smie stať samo, skúša lib/aktualizacia.test.ts.
+await ukonci()
+odinstaluj()
+execFileSync(join(skusobne, 'stara.exe'), ['/S'])
+spusti()
+s = await pripoj()
+await maUcet()
+let pusti
+vydanie.pusti = new Promise((h) => { pusti = h })
+vydanie.poziadavky.length = 0
+await chod('nastavenia')
+await klikni('^Skontrolovať novú verziu')
+await nastane(() => naObrazovke('Je tu nová verzia, stiahne sa'), 40)
+await klikni('^Stiahnuť$')
+over(await nastane(() => vydanie.poziadavky.length === 1, 20), 'sťahuje sa')
+zavriOkno()
+over(await nastane(async () => (await viditelna()) === 'hidden' && !maOkno(), 20), 'okno sa počas sťahovania zavrelo')
+pusti()
+over(await nastane(async () => (await s.volaj('plugin:obal|aktualizacia_zisti')).ok?.stiahnute === true, 40), 'dosťahuje sa aj tak')
+over(verziaVoWindows() !== VERZIA_NOVEJ && beziace() === 1, 'hneď po zavretí okna sa nevymení, najprv štvrť hodiny počká')
+void s.volaj('plugin:obal|aktualizacia_nainstaluj')
+over(await aktualizovana(), `aj so zavretým oknom sa vymení a beží ďalej (${verziaVoWindows()}, beží ${beziace()})`)
+await pockaj(3000)
+over(!maOkno(), 'okno pri tom nevyskočilo')
+await ukonci()
+spusti()
+s = await pripoj()
+over((await maUcet()) && (await precitajTelo()), 'účet aj telo poznámky ostali aj po tichej aktualizácii')
 await ukonci()
 odinstaluj('/DELETEAPPDATA')
 over(await nastane(() => !existsSync(DATA), 20), 'keď si to človek zvolí, odinštalovanie zmaže aj poznámky a kľúč')

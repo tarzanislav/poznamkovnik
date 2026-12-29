@@ -140,9 +140,9 @@
     align-items: baseline;
     gap: 0 12px;
     min-width: 0;
-    min-height: 56px;
+    min-height: var(--riadok-2);
     align-content: center;
-    padding: 6px 0 6px var(--m-4);
+    padding: var(--rv) 0 var(--rv) var(--m-4);
     border: 0;
     background: none;
     text-align: left;

@@ -22,6 +22,7 @@ import { odkazyJadra, type OdkazyVJadre } from './odkazy'
 import { pamatVDatabaze } from './odkazy/moje'
 import { jeUcetAutora } from './odkazy/obsah'
 import { type UlozeneZaznelo, UpozorneniaZariadenia } from './pripomienky/upozornenia'
+import { ZvoncekZariadenia } from './pripomienky/zvoncek'
 import type { Prostredie } from './prostredie'
 import type {
   Cerstvost,
@@ -42,9 +43,11 @@ import type {
   Synchronizacia,
   Ucet,
   UdalostJadra,
+  VolbaNakupu,
   Zaciatok,
   Zariadenie,
 } from './rozhranie'
+import { NASTAVENIE_NAKUPU } from './rozhranie'
 import { overKartu } from './sifrovanie/karta'
 import { idDokumentu, type KluceUctu, nahodneIdDokumentu } from './sifrovanie/kluce'
 import { hkdf, nahodne } from './sifrovanie/primitiva'
@@ -79,6 +82,8 @@ const OVER_ZALOHU_PO = 7 * DEN
 const ZAZNELO = 'zaznelo'
 /** Kľúč v `miestne`: čo o upozorneniach do zavretej aplikácie potvrdil server (0009 B1). */
 const DORUCOVANIE = 'dorucovanie'
+/** Kľúč v `miestne`: čo je v nákupe nové a čo zo zvonenia ešte treba dokončiť (0019). */
+const ZVONCEK_NAKUPU = 'zvoncek'
 /** Kľúč v `miestne`: vypol človek na tomto telefóne upozornenia do zavretej aplikácie? */
 const TELEFON_VYPNUTY = 'telefon-vypnuty'
 /** Dokumenty, z ktorých sa rátajú upozornenia. */
@@ -118,6 +123,7 @@ export class JadroImpl implements Jadro {
   readonly synchronizacia: Synchronizacia
   readonly odkazy: OdkazyVJadre
   readonly upozornenia: UpozorneniaZariadenia
+  readonly nakup: ZvoncekZariadenia
   readonly priestory = new Hodnota<readonly PriestorJadra[]>([], true)
 
   readonly #v: VstupJadra
@@ -216,6 +222,24 @@ export class JadroImpl implements Jadro {
         },
       }),
     })
+    this.nakup = new ZvoncekZariadenia({
+      teraz: () => v.p.teraz() + (this.#rodina?.sync.posunHodin ?? 0),
+      spolocne: v.z.spolocne,
+      kluc: hkdf(v.z.ucet.koren, 'pn1-zvoncek'),
+      ja: () => this.#z.ucet.idClena,
+      odber: () => this.upozornenia.server.odberZvonceka(),
+      odberNeplati: (adresa) => this.upozornenia.server.odberNeplati(adresa),
+      texty: (jazyk) => this.upozornenia.server.texty(jazyk),
+      volba: this.#nastaveniaZariadenia.zariadenie<VolbaNakupu>(NASTAVENIE_NAKUPU, 'raz'),
+      nastavenia: () => this.#nastaveniaUctu.hodnota(),
+      rodina: this.#priestorRodiny,
+      docitana: () => this.#rodina?.sync.cerstvost.aktualne === true,
+      odoslany: (zoznam) => this.#rodina !== undefined && this.spravca.riadok(this.#rodina.priestor.kontext.id, zoznam)?.spinavy !== true,
+      posli: (s) => this.#rodina?.sync.posliZvoncek(s) === true,
+      nacitaj: () => v.db.citaj(['miestne'], (t) => t.daj('miestne', ZVONCEK_NAKUPU)),
+      uloz: (stav) => v.db.zapis(['miestne'], (t) => t.uloz('miestne', stav, ZVONCEK_NAKUPU)),
+    })
+    this.upozornenia.server.stav.subscribe(() => this.nakup.prehodnot())
     this.odkazy = odkazyJadra(v.p, pamatVDatabaze(v.db), v.z.spolocne ? undefined : { koren: v.z.ucet.koren, id: v.z.ucet.idClena, jeAutor })
   }
 
@@ -374,6 +398,7 @@ export class JadroImpl implements Jadro {
       smiemPisat: (okruh) => (druh === 'sukromny' ? okruh === 0 : !odobraty() && pravo(okruh) && stav()?.okruh(okruh) !== undefined),
       presunPrilohy: (dok, cielPriestor, cielDok) => this.prilohy.presunDo(id, dok, cielPriestor, cielDok),
       odosli: () => this.#zlozky.get(id)?.sync.hned(),
+      pridane: (zoznam, okruh) => void (druh === 'rodina' && this.nakup.pridane(zoznam, okruh)),
       vratZMiestnehoKosa: async (dok) => {
         const z = this.#zlozky.get(id)
         if (z === undefined) throw new Chyba('nenajdene')
@@ -461,6 +486,8 @@ export class JadroImpl implements Jadro {
         podozrenie: (dovod) => this.#udalost({ druh: 'podozrivy_server', dovod }),
         neulozenych: (okruh) => this.spravca.neulozenych(id, okruh),
         budikyMam: (m) => this.upozornenia.server.budikyMam(m),
+        zvoncekMam: (m) => this.nakup.mam(m),
+        chybaZvonceka: (kod, skusPo) => this.nakup.chyba(kod, skusPo),
         chybaBudikov: (kod, skusPo) => this.upozornenia.server.chyba(kod, skusPo),
         predzvesti: (p) => predzvesti.prijmi(p),
         ulozKluce: (r) => this.#ulozKluce(r),
@@ -523,6 +550,7 @@ export class JadroImpl implements Jadro {
 
   #prepocitajZariadenia(): void {
     this.upozornenia.server.prehodnot()
+    this.nakup.prehodnot()
     this.#zariadenia.nastav(
       this.#udaje.zariadenia().map((z): Zariadenie => {
         const s = this.#zServera.get(z.id)
@@ -1092,7 +1120,7 @@ export class JadroImpl implements Jadro {
           x.sync.hned()
           return x.sync.pokoj()
         })
-        await Promise.race([Promise.all([...vsetky, this.upozornenia.predPozadim()]), new Promise((s) => setTimeout(s, 3000))])
+        await Promise.race([Promise.all([...vsetky, this.upozornenia.predPozadim()]).then(() => this.nakup.predPozadim()), new Promise((s) => setTimeout(s, 3000))])
         // Človek sa mohol vrátiť, kým sa odosielalo; vtedy sa už nezaspáva. Neskorší návrat uspatie zruší.
         if (navraty === this.#navraty) {
           clearTimeout(this.#uspatie)
@@ -1199,6 +1227,7 @@ export class JadroImpl implements Jadro {
     const s = this.#sukromny?.sync
     const zive = [...this.#zlozky.values()].filter((x) => !x.sync.ukoncena)
     this.upozornenia.server.spojenie({ pripojene: s?.pripojena === true, sukromny: s?.cerstvost.aktualne === true, vsetky: zive.every((x) => x.sync.cerstvost.aktualne) })
+    this.nakup.spojenie(this.#rodina?.sync.pripojena === true)
   }
 
   /** Strop nových spojení jedného zariadenia s jedným priestorom (0002 §9). */
@@ -1251,6 +1280,7 @@ export class JadroImpl implements Jadro {
     if (typeof window !== 'undefined') window.removeEventListener('online', this.#online)
     this.odkazy.vypni()
     this.upozornenia.zatvor()
+    this.nakup.zatvor()
     clearTimeout(this.#uloz)
     try {
       await this.#v.parovanie.zrusVsetko()

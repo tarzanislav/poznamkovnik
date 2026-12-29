@@ -98,7 +98,7 @@ const ULOHY_S_KLUCOM = {
     uloha: 'nasad',
     prostredie: 'release',
     tajomstva: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'],
-    odtlacok: 'a07c1fbaa20de75261896e43c037057add726bce5c63371ff633b677e9d4bf47',
+    odtlacok: '2f44490a6dd8a5523005ad4dd5ad40fab33a5f6479543710d7fe55f98bc5722e',
   },
   '.github/workflows/android-vydanie.yml': {
     uloha: 'vydaj',
@@ -106,13 +106,14 @@ const ULOHY_S_KLUCOM = {
     tajomstva: ['ANDROID_KLUC_BASE64', 'ANDROID_KLUC_HESLO'],
     // Jediné právo na zápis v repozitári: vydanie na GitHube.
     zapis: 'contents: write',
-    odtlacok: '5cef5d01445845152cc6a70178122320672d3f5370abf4a72fe87c74df9809ae',
+    odtlacok: '99c477b1efa3a62a27f082a843eab7bbdb25b2709a4c20bfabdc540cae400962',
   },
 }
 
+/** Adresu na workers.dev nemajú: na vlastnú doménu ich pripojí nasadenie podľa adresy.json (0004). */
 const ZAKLAD_WORKERA = {
   compatibility_date: /^20\d\d-\d\d-\d\d$/,
-  workers_dev: true,
+  workers_dev: false,
   preview_urls: false,
   send_metrics: false,
   observability: { enabled: false },
@@ -136,7 +137,8 @@ export const WORKERY = {
   'server/web/wrangler.jsonc': { ...ZAKLAD_WORKERA, name: 'poznamkovnik-app', assets: { directory: '../../app/dist' } },
   'server/stranka/wrangler.jsonc': { ...ZAKLAD_WORKERA, name: 'poznamkovnik', assets: { directory: '../../obsah/stranka' } },
   'server/skuska/wrangler.jsonc': {
-    ...ZAKLAD_WORKERA, name: 'poznamkovnik-skuska', main: 'index.ts',
+    // Skúša sa skôr, než je doména, a potom sa zmaže.
+    ...ZAKLAD_WORKERA, workers_dev: true, name: 'poznamkovnik-skuska', main: 'index.ts',
     durable_objects: { bindings: [{ name: 'SKUSKA', class_name: 'Skuska' }] },
     migrations: [{ tag: 'v1', new_sqlite_classes: ['Skuska'] }],
   },
@@ -365,6 +367,8 @@ function skontrolujWorkflow(cesta, text, chyba) {
   for (const zle of ['pull_request_target', 'workflow_run', 'self-hosted', 'secrets: inherit', 'write-all', 'ACTIONS_ALLOW']) {
     if (text.includes(zle)) chyba(cesta, `${zle} nie je povolené`)
   }
+  // Zostava s touto premennou berie nové verzie z iného miesta; ľudia ju dostať nesmú.
+  if (cesta !== '.github/workflows/windows.yml' && text.includes('POZNAMKOVNIK_SKUSOBNE')) chyba(cesta, 'skúšobné vydania smie použiť len windows.yml')
   if (!/^permissions:\n {2}contents: read\n(?! {2}\S)/m.test(text)) chyba(cesta, 'na začiatku musí byť len „permissions: contents: read“')
   // Presne povolená úloha sa z ďalších troch zákazov vynechá; zvyšok jej workflowu platí ako pre každý iný.
   const zvysok = Object.hasOwn(ULOHY_S_KLUCOM, cesta) ? bezUlohySKlucom(cesta, text, chyba) : text

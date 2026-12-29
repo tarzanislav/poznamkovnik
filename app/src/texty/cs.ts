@@ -290,6 +290,8 @@ export const cs: Texty = {
     prazdnyNadpis: 'Seznam je prázdný',
     prazdnyText: 'Napiš víc věcí najednou, odděl je čárkou.',
     sRodinou: 'Nakupovat s rodinou',
+    noveVeci: (n) => sPoctom(n, 'nová věc', 'nové věci', 'nových věcí'),
+    nova: 'nové',
     pribudlo: (co) => `Přibylo: ${co}`,
     pribudloViac: (n) => `Na seznamu přibylo: ${sPoctom(n, 'věc', 'věci', 'věcí')}`,
     vsetkoKupene: 'Všechno je koupené',
@@ -559,6 +561,8 @@ export const cs: Texty = {
     farby: { salvia: 'Šalvěj', 'salvia-tmava': 'Šalvěj, tmavší noc', pastel: 'Abstrakce', vychod: 'Východ slunce', 'vychod-kresba': 'Východ slunce, kreslený', klasik: 'Černobílá', grafit: 'Grafit', slivka: 'Švestka' },
     pismo: 'Velikost písma',
     pisma: { bezne: 'Běžné', vacsie: 'Větší', najvacsie: 'Největší' },
+    riadky: 'Výška řádků',
+    vyskyRiadkov: { nizke: 'Nízké', bezne: 'Běžné', vysoke: 'Vysoké' },
     hodiny: 'Zápis času',
     lista: {
       nadpis: 'Co je na liště',

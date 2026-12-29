@@ -329,7 +329,7 @@ Zhrnutie v 0003 §9. Oproti prvej verzii návrhu vidí navyše Id dokumentu pri 
 
 ## 13. Nasadenie a veci, ktoré sa nesmú zmeniť (O10)
 
-- `wrangler.jsonc`: `durable_objects` (`Priestor`, `Schranka`), `migrations` s `new_sqlite_classes`, voliteľne `r2_buckets` (väzba `SUBORY`) s `jurisdiction: "eu"`, `workers_dev: true`, `preview_urls: false`, `send_metrics: false`. V kóde `env.PRIESTOR.jurisdiction("eu").idFromName(priestor)`. Či je jurisdikcia dostupná v bezplatnom pláne, **overiť pri prvom nasadení** (`server/skuska/`); miestny workerd ju nepozná, takže testy ju len napodobňujú.
+- `wrangler.jsonc`: `durable_objects` (`Priestor`, `Schranka`), `migrations` s `new_sqlite_classes`, voliteľne `r2_buckets` (väzba `SUBORY`) s `jurisdiction: "eu"`, `workers_dev: false`, `preview_urls: false`, `send_metrics: false`. V kóde `env.PRIESTOR.jurisdiction("eu").idFromName(priestor)`. Či je jurisdikcia dostupná v bezplatnom pláne, **overiť pri prvom nasadení** (`server/skuska/`); miestny workerd ju nepozná, takže testy ju len napodobňujú.
 - Worker povolí len pôvody z `docs/nemenne-hodnoty.md`: adresu webovej aplikácie (z `adresy.json`) a pôvod WebView Tauri.
 - **Nemenné hodnoty** (adresy, `identifier`, `useHttpsScheme`, `androidTauriProtocolHostname`, mená databáz) sú v pripnutom súbore `docs/nemenne-hodnoty.md`. Zmena ktorejkoľvek po prvej inštalácii vymaže miestne dáta (IndexedDB je viazaná na pôvod). Test V10 porovná nastavenie projektu s týmto súborom.
 - Android: `android:allowBackup="false"` a `dataExtractionRules`, ktoré vylúčia všetko zo zálohy do cloudu aj z prenosu medzi telefónmi (0003 §8).

@@ -33,6 +33,7 @@ import {
   STAV_ZALOHY,
   type SpravaKlienta,
   type SpravaServera,
+  type SpravaZvoncek,
   textNaBajty,
   textAhoj,
   textBalika,
@@ -108,6 +109,15 @@ export class PriestorNaServeri {
   budiky = new Map<IdHex, ZoznamBudikov>()
   zapisovBudikov = 0
   #zvoni: ReturnType<typeof setTimeout> | undefined
+  /** Zvončeky zariadení (0019); kedy zvoniť, skúša skutočný server, tu sa len zapíše, čo prišlo. */
+  readonly zvonceky = new Map<IdHex, SpravaZvoncek>()
+  readonly zazvonene: { readonly kto: IdHex; readonly okruh: CisloOkruhu }[] = []
+  readonly videli: IdHex[] = []
+  readonly zruseneZvonceky = new Set<IdHex>()
+  ohlasZvoncek(p: Prihlasene): void {
+    const z = this.zvonceky.get(p.zariadenie!)
+    this.posli(p, { typ: 'zvoncek_mam', podpis: z?.podpis ?? null, do: z?.okna.at(-1)?.do ?? 0, zruseny: this.zruseneZvonceky.has(p.zariadenie!) })
+  }
   /** Predzvesti zariadení, ktoré odišli (0008). */
   zanechane = new Map<string, PredzvestServera>()
 
@@ -344,6 +354,7 @@ export class PriestorNaServeri {
     for (const [k, z] of this.zanechane) if (z.od + CASY.predzvest < this.s.teraz()) this.zanechane.delete(k)
     this.#ohlasPredzvesti()
     if (this.druh === 'sukromny' && this.s.dorucuje) this.ohlasBudiky([p])
+    if (this.druh === 'rodina' && this.s.dorucuje) this.ohlasZvoncek(p)
   }
 
   #chybajuKluce(): { clen: IdHex; okruh: CisloOkruhu }[] {
@@ -385,6 +396,16 @@ export class PriestorNaServeri {
         const kod = this.#budiky(m)
         return kod === undefined ? undefined : chyba(kod, kod === 'preplnene' ? { skus_po: (Math.floor(this.s.teraz() / 86_400_000) + 1) * 86_400_000 } : {})
       }
+      case 'zvoncek':
+        if (this.druh !== 'rodina' || !this.s.dorucuje) return chyba('bez_prava')
+        if (m.adresa === null) this.zvonceky.delete(p.zariadenie!)
+        else this.zvonceky.set(p.zariadenie!, m)
+        this.zruseneZvonceky.delete(p.zariadenie!)
+        return this.ohlasZvoncek(p)
+      case 'zazvon':
+        return void this.zazvonene.push({ kto: p.zariadenie!, okruh: m.okruh })
+      case 'videne':
+        return void this.videli.push(p.zariadenie!)
       case 'daj': {
         if (!smie(m.okruh)) return chyba('bez_prava', { okruh: m.okruh })
         const rad = this.rady[m.okruh]

@@ -34,7 +34,7 @@ export function udajeOZariadeni(u: VstupUdajov, t: Texty): string {
     [n.verzia, `${u.verzia} (${u.platforma})`],
     [n.system, systemAPrehliadac(u.agent, u.dotyk)],
     [n.jazyk, u.vzhlad.jazyk],
-    [n.vzhlad, `${u.vzhlad.farba}, ${u.vzhlad.rezim}, ${u.vzhlad.pismo}`],
+    [n.vzhlad, `${u.vzhlad.farba}, ${u.vzhlad.rezim}, ${u.vzhlad.pismo}, ${u.vzhlad.riadky}`],
     [n.odosielanie, sync || n.ziadne],
     [n.chyby, u.chyby.join('; ') || n.ziadne],
   ]

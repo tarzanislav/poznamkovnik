@@ -136,8 +136,8 @@
     gap: 12px;
     align-items: center;
     width: 100%;
-    min-height: 60px;
-    padding: 10px var(--m-4);
+    min-height: var(--riadok-2);
+    padding: var(--rv) var(--m-4);
     border: 0;
     text-align: left;
   }

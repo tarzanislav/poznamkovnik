@@ -57,16 +57,16 @@ export async function novyKlucListkov(): Promise<KlucListkov> {
 }
 
 /** Podpisovač lístkov jedného odberu. `kontakt` je adresa aplikácie; komu má služba písať, keď je niečo zle. */
-export async function podpisovacListkov(k: KlucListkov, adresa: string, kontakt: string): Promise<(kedy: number) => Promise<string>> {
+export async function podpisovacListkov(k: KlucListkov, adresa: string, kontakt: string): Promise<(kedy: number, platnost?: number) => Promise<string>> {
   const verejny = zB64(k.verejny, DLZKA_KLUCA_ODBERU)
   const jwk = { kty: 'EC', crv: 'P-256', x: naB64(verejny.subarray(1, 33)), y: naB64(verejny.subarray(33)), d: k.tajny }
   const kluc = await crypto.subtle.importKey('jwk', jwk, ES256, false, ['sign'])
   const cast = (o: object): string => naB64(textNaBajty(JSON.stringify(o)))
   const hlava = cast({ typ: 'JWT', alg: 'ES256' })
   const aud = new URL(adresa).origin
-  return async (kedy) => {
+  return async (kedy, platnost = BUDIKY.platnost) => {
     // Služba berie lístok najviac deň dopredu, a server ho použije až v čase upozornenia.
-    const text = `${hlava}.${cast({ aud, exp: Math.floor((kedy + BUDIKY.platnost) / 1000), sub: kontakt })}`
+    const text = `${hlava}.${cast({ aud, exp: Math.floor((kedy + platnost) / 1000), sub: kontakt })}`
     return `${text}.${naB64(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kluc, textNaBajty(text))))}`
   }
 }

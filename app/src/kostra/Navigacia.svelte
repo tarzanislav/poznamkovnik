@@ -26,7 +26,9 @@
   const sirkaNazvov = $derived([...naListe.map((m) => m.nazov(txt())), txt().moduly.viac].reduce((n, x) => n + x.length, 0) * 0.64)
 
   /** Prečo má časť bodku; prázdne = nemá. */
-  const bodka = (m: Modul) => (m.id === 'nastavenia' && novinky.hodnota ? txt().odkazy.novinka : m.id === 'pripomienky' && caka.nieco ? txt().moduly.caka : '')
+  const bodka = (m: Modul) => (m.id === 'nastavenia' && novinky.hodnota ? txt().odkazy.novinka : m.id === 'pripomienky' && caka.nieco ? txt().moduly.caka : m.id === 'nakupy' && caka.nakup > 0 ? txt().nakupy.noveVeci(caka.nakup) : '')
+  /** Pri Nákupoch je v bodke počet. */
+  const cislo = (m: Modul) => (m.id === 'nakupy' && caka.nakup > 0 ? (caka.nakup > 99 ? '99' : String(caka.nakup)) : '')
   const bodkaDalsich = $derived(dalsie.map(bodka).find(Boolean))
 
   function prejdi(e: MouseEvent, id: string) {
@@ -59,7 +61,7 @@
 
 {#snippet odkaz(m: Modul)}
   <a class="polozka" href={zloz(m.id)} aria-current={m.id === modul.id ? 'page' : undefined} onclick={(e) => prejdi(e, m.id)}>
-    <span class="ikona"><Ikona meno={m.ikona} />{#if bodka(m)}<span class="bodka"></span>{/if}</span>
+    <span class="ikona"><Ikona meno={m.ikona} />{#if bodka(m)}<span class="bodka" class:s-cislom={cislo(m) !== ''} aria-hidden="true">{cislo(m)}</span>{/if}</span>
     <span class="nazov">{m.nazov(txt())}</span>
     {#if bodka(m)}<span class="len-citacka">{bodka(m)}</span>{/if}
   </a>
@@ -124,6 +126,21 @@
     border-radius: 50%;
     background: var(--chyba);
   }
+  .s-cislom {
+    top: -1px;
+    display: grid;
+    place-items: center;
+    width: auto;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 4px;
+    border-radius: 999px;
+    color: var(--stol);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
   .polozka[aria-current] {
     color: var(--pero);
     font-weight: 680;
@@ -137,7 +154,7 @@
   .dalsie .polozka {
     flex-direction: row;
     gap: var(--m-3);
-    min-height: 56px;
+    min-height: var(--riadok-2);
     border-radius: var(--r-ovladac);
     color: var(--text);
     font-size: var(--p-3);
@@ -210,7 +227,7 @@
     nav .polozka {
       flex-direction: row;
       gap: var(--m-3);
-      min-height: 48px;
+      min-height: var(--riadok-2);
       padding: 0 var(--m-4);
       border-radius: var(--r-ovladac);
       color: var(--text-2);

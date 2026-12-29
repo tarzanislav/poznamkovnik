@@ -33,8 +33,8 @@
     justify-content: space-between;
     gap: 0 var(--m-3);
     width: 100%;
-    min-height: 56px;
-    padding: 8px var(--m-4);
+    min-height: var(--riadok-2);
+    padding: var(--rv) var(--m-4);
     border: 0;
     background: none;
     text-align: left;
@@ -43,7 +43,7 @@
     display: grid;
     flex: 1 1 8rem;
     min-width: 0;
-    line-height: 1.3;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .nazov {

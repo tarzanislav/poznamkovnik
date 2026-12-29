@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import os
 os.environ["SKUSKY_SLUZBA"] = "naozaj"
 from playwright.sync_api import sync_playwright
-from zariadenie import KOREN, PLOCHA, SYNC, WEB, Zariadenie, cakaj, ovladaj, server
+from zariadenie import KOREN, PLOCHA, SYNC, WEB, Zariadenie, cakaj, ovladaj, pridaj_clena, server, zaloz_rodinu
 
 PREHLIADAC = sys.argv[1]
 CESTY = {"chrome": "/usr/bin/google-chrome", "edge": "/usr/bin/microsoft-edge"}
@@ -28,29 +28,41 @@ class Skutocne(Zariadenie):
 
 
 def chromium():
+    """Celá cesta zvončeka: otec v inom prehliadači pridá vec, mamin zavretý prehliadač zazvoní cez skutočnú službu."""
     with sync_playwright() as pw:
         z = Skutocne(pw, "naozaj", praca, telefon=False).otvor()
+        otec = Zariadenie(pw, "otec", praca).otvor()
         try:
             z.zacni()
             z.chod("pripomienky")
-            z.pripomen("o 3 minúty vypnúť rúru")
-            z.tl("Zapnúť upozornenia").click()
-            try:
-                print("adresa odberu:", cakaj(lambda: z.s.evaluate("navigator.serviceWorker.getRegistration().then((r) => r.pushManager.getSubscription()).then((s) => s && new URL(s.endpoint).host)"), "odber", 60, 1))
-                cakaj(lambda: z.dorucenie("Vypnúť rúru") == "pride", "server má pripomienku", 60, 2)
-                print("aplikácia tvrdí: príde, aj keď je zavretá")
-            except AssertionError:
-                print("aplikácia tvrdí:", z.dorucenie("Vypnúť rúru"), z.konzola[-10:])
-                raise
+            z.menu("Tiché hodiny")
+            z.s.get_by_role("switch", name="Neruší ma v noci").click()
+            z.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+            zaloz_rodinu(z, "Mama", "Doma")
+            pridaj_clena(z, otec, "Otec")
+            otec.s.get_by_role("navigation").get_by_role("link").first.wait_for()
+            z.chod("nastavenia")
+            z.s.get_by_role("switch", name="Upozorniť, aj keď je aplikácia zavretá").click()
+            print("adresa odberu:", cakaj(lambda: z.s.evaluate("navigator.serviceWorker.getRegistration().then((r) => r.pushManager.getSubscription()).then((s) => s && new URL(s.endpoint).host)"), "odber", 60, 1))
+            r = z.priestory()["rodina"]
+            cakaj(lambda: server("sql", r, "SELECT k FROM meta WHERE k LIKE 'zvoncek:%'"), "zvonček na serveri", 60, 2)
             z.s.goto("about:blank")
             print("aplikácia zavretá")
-            print("odpoveď služby:", cakaj(odpovede, "server upozornenie odovzdal", 240, 1))
+            otec.chod("nakupy")
+            otec.pridaj_vec("horčica")
+            print("odpoveď služby:", cakaj(odpovede, "server zazvonil", 150, 1))
             u = cakaj(z.upozornenia, "upozornenie v prehliadači", 90, 1)
             print("svieti:", json.dumps(u, ensure_ascii=False))
-            assert u[0]["title"] == "Vypnúť rúru"
+            assert u[0]["title"] == "Nákup" and not u[0]["silent"]
+            # Druhé zvonenie tým istým balíkom.
+            otec.pridaj_vec("chlieb")
+            ovladaj("server", co="posunHodiny", udaje=[11 * 60_000])
+            ovladaj("server", co="budik", udaje=[r])
+            print("druhé zvonenie:", cakaj(lambda: len(odpovede()) > 1 and odpovede(), "druhé zvonenie", 90, 1))
         finally:
             z.s.screenshot(path=str(praca / f"{PREHLIADAC}.png"))
             z.zatvor()
+            otec.zatvor()
 
 
 def firefox():
@@ -59,7 +71,8 @@ def firefox():
     o = webdriver.FirefoxOptions()
     for k, v in {"permissions.default.desktop-notification": 1, "dom.push.connection.enabled": True, "dom.push.enabled": True, "alerts.useSystemBackend": False, "dom.push.serverURL": "wss://push.services.mozilla.com/", "intl.accept_languages": "sk-SK, sk", "network.captive-portal-service.enabled": False}.items():
         o.set_preference(k, v)
-    os.environ["TZ"] = "Europe/Bratislava"
+    # Tam, kde je deň: v noci by pripomienku odložili tiché hodiny.
+    os.environ["TZ"] = "America/New_York"
     d = webdriver.Firefox(options=o)
     d.set_script_timeout(30)
     tl = lambda t: next(b for b in d.find_elements(By.TAG_NAME, "button") if b.is_displayed() and b.text.replace("\u00a0", " ").strip() == t)

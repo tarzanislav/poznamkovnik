@@ -14,9 +14,9 @@ for (const host of ['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.se
   const stary = await podpis(Date.now() - 30 * 3_600_000)
   const [h, t] = dobry.split('.')
   const pokazeny = `${h}.${t}.${Buffer.alloc(64, 7).toString('base64url')}`
-  for (const [meno, listok] of Object.entries({ dobry, pokazeny, cudzi, stary })) {
+  for (const [meno, listok, tema] of [['bez temy', dobry], ['s temou', dobry, 'nakup'], ['pokazeny s temou', pokazeny, 'nakup']]) {
     try {
-      const r = await fetch(adresa, { method: 'POST', headers: { authorization: `vapid t=${listok}, k=${kluc.verejny}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '43200', urgency: 'high' }, body: await zasifrujUpozornenie(o, new TextEncoder().encode('{}')) })
+      const r = await fetch(adresa, { method: 'POST', headers: { authorization: `vapid t=${listok}, k=${kluc.verejny}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '14400', urgency: 'high', ...(tema ? { topic: tema } : {}) }, body: await zasifrujUpozornenie(o, new TextEncoder().encode('{}')) })
       console.log(host, meno, r.status, (await r.text()).slice(0, 160).replaceAll('\n', ' '))
     } catch (e) { console.log(host, meno, 'chyba', String(e.cause ?? e)) }
   }

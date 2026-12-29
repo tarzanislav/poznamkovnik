@@ -33,7 +33,7 @@ export type Instalacia =
 
 /** Novšia verzia, ktorú možno použiť. */
 export interface NovaVerzia {
-  /** V pokoji sa smie použiť sama. Na Androide nikdy: tam ju potvrdzuje človek v okne systému. */
+  /** V pokoji sa smie použiť sama (web, Windows). Na Androide nikdy: tam ju potvrdzuje človek v okne systému. */
   readonly sama: boolean
   /** Koľko bajtov sa ešte musí stiahnuť. Chýba, keď je nová verzia už celá v zariadení. */
   readonly stiahnut?: number
@@ -41,7 +41,7 @@ export interface NovaVerzia {
 
 /** Odpoveď na „Skontrolovať novú verziu“. */
 export interface VysledokKontroly {
-  /** `rucne`: aplikácia to zistiť nevie, človek sa pozrie na stránku (Windows). */
+  /** `rucne`: aplikácia to zistiť nevie, človek sa pozrie na stránku (zostava pre Windows bez podpisového kľúča). */
   readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene' | 'rucne'
   /** Pri „pripravena“: koľko bajtov sa ešte musí stiahnuť. */
   readonly stiahnut?: number
@@ -57,6 +57,8 @@ export interface WebPush {
   pocuvaj(volaj: { ukazane(): void; otvor(kam: string): void }): () => void
   /** Slová, ktorými pomocný skript vyzve na otvorenie aplikácie, keď prehliadač odber zruší. */
   ulozVyzvu(text: TextUpozornenia): Promise<void>
+  /** Zavrie na zamknutej obrazovke upozornenia s touto značkou; človek už videl, čoho sa týkali. */
+  zhasni(znacka: string): Promise<void>
 }
 
 /** Budíky pripomienok v telefóne s Androidom (docs/rozhodnutia/0009 B3) a vo Windows (0015). */
@@ -93,6 +95,8 @@ export interface PocitacWindows {
   povedz(nadpis: string, text: string): Promise<VysledokUkonu>
   /** Spúšťa sa s Windows? S hodnotou to najprv nastaví. */
   spustanie(zapnut?: boolean): Promise<boolean>
+  /** Vie si táto zostava nájsť a nainštalovať novú verziu? Bez podpisového kľúča nie. */
+  aktualizujeSa(): Promise<boolean>
   /** Bez skratky ju vypne. Pri „obsadena“ ostala tá doterajšia. */
   skratka(skratka: Skratka | null): Promise<'hotovo' | 'obsadena' | 'nejde'>
 }
@@ -171,6 +175,9 @@ export interface ObalPlatformy {
    * Ako sa v ňom človek rozhodol, povie `vysledok`; keď z okna odíde, nemusí prísť nikdy.
    */
   prejdiNaNovuVerziu(): Promise<{ readonly vysledok: Promise<void> } | void>
+
+  /** Číslo na ikone na ploche; 0 ho zruší. Chýba, kde to systém nevie. */
+  odznak?(pocet: number): void
 
   /** Chýba tam, kde upozornenia nejdú cez prehliadač. */
   readonly webPush?: WebPush

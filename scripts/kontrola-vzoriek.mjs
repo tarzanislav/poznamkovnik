@@ -20,9 +20,18 @@ export function odtlackyVzoriek(koren) {
   )
 }
 
-/** @returns {string[]} chyby */
-export function skontrolujVzorky(koren, zaklad) {
+const verziaV = (kde) => (existsSync(join(kde, 'package.json')) ? JSON.parse(readFileSync(join(kde, 'package.json'), 'utf8')).version : undefined)
+
+/**
+ * `ziadost`: ide o žiadosť o zlúčenie. Nová verzia vtedy musí mať vzorku, inak by sa po zlúčení nasadenie samo zastavilo.
+ * @returns {string[]} chyby
+ */
+export function skontrolujVzorky(koren, zaklad, ziadost = false) {
   const chyby = []
+  const nova = verziaV(koren)
+  if (ziadost && nova !== undefined && zaklad && nova !== verziaV(zaklad) && !existsSync(join(koren, VZORKY, nova))) {
+    chyby.push(`${nova}: nová verzia nemá vzorku dát. Vyrobí ju node scripts/nova-vzorka.mjs.`)
+  }
   const su = odtlackyVzoriek(koren)
   const zapisane = existsSync(join(koren, ODTLACKY)) ? JSON.parse(readFileSync(join(koren, ODTLACKY), 'utf8')) : {}
   for (const s of new Set([...Object.keys(su), ...Object.keys(zapisane)])) {
@@ -38,7 +47,7 @@ export function skontrolujVzorky(koren, zaklad) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [koren = '.', zaklad] = process.argv.slice(2)
-  const chyby = skontrolujVzorky(koren, zaklad)
+  const chyby = skontrolujVzorky(koren, zaklad, process.env.GITHUB_EVENT_NAME === 'pull_request')
   for (const ch of chyby) console.error(`✗ ${ch}`)
   if (chyby.length > 0) process.exit(1)
   console.log(`✓ Vzorky vydaných verzií: ${Object.keys(odtlackyVzoriek(koren)).length} súborov nezmenených`)

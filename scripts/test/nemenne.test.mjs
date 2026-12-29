@@ -31,23 +31,23 @@ const maUlozisko = /['"]poznamkovnik-jadro['"]/.test(jadro)
 const uplny = je(TAURI) && je(MANIFEST_ANDROID) && maUlozisko
 describe(`nemenné hodnoty`, () => {
   it(`V10 ${uplny ? '' : '(server) '}adresy, Workery, web, úložisko a Android sa zhodujú s dokumentom`, () => {
-    // Adresy: každá patrí svojmu Workeru a všetky majú rovnaký koniec.
+    // Adresy: na jednej vlastnej doméne, každá so svojou podadresou; Worker sám žiadnu inú nemá.
     const { stranka, web, sync, syncSkuska } = json('adresy.json')
     const workery = {
       [web]: 'server/web/wrangler.jsonc', [sync]: 'server/wrangler.jsonc',
       [syncSkuska]: 'server/wrangler.skuska.jsonc', [stranka]: 'server/stranka/wrangler.jsonc',
     }
-    const konce = new Set()
+    const domena = new URL(stranka).hostname
+    expect(domena).toBe('poznamkovnik.app')
+    const podadresy = { [web]: 'app.', [sync]: 'sync.', [syncSkuska]: 'sync-skuska.', [stranka]: '' }
     for (const [adresa, konfiguracia] of Object.entries(workery)) {
       const u = new URL(adresa)
       expect(u.origin).toBe(adresa)
       expect(u.protocol).toBe('https:')
-      const [meno, ...koniec] = u.hostname.split('.')
-      expect(meno).toBe(jsonc(konfiguracia).name)
-      konce.add(koniec.join('.'))
-      vDokumente(`https://${meno}.<podadresa>.workers.dev`)
+      expect(u.hostname).toBe(podadresy[adresa] + domena)
+      expect(jsonc(konfiguracia).workers_dev).toBe(false)
+      vDokumente(`https://${podadresy[adresa]}${domena}`)
     }
-    expect(konce.size).toBe(1)
     vDokumente('`/s/`, `/k/`, `/p/`, `/o/`')
     expect(text('packages/protokol/src/konstanty.ts')).toContain("CESTY = { priestor: '/s/', schranka: '/k/', priloha: '/p/', odkazy: '/o/' }")
 

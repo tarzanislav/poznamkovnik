@@ -173,6 +173,7 @@ export function splatne(b: StavUctu, cas: number): Dorucenie[] {
           'content-encoding': 'aes128gcm',
           ttl: String(Math.floor((x.kedy + BUDIKY.platnost - cas) / 1000)),
           urgency: 'high',
+          topic: 'nakup',
         },
       })
     }

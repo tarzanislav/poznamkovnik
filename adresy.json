@@ -1,7 +1,7 @@
 {
-  "_poznamka": "Podadresa účtu na workers.dev ešte nie je určená (0004). Do prvého nasadenia sa tu používa doména .invalid, ktorá nikdy neexistuje.",
-  "stranka": "https://poznamkovnik.podadresa.invalid",
-  "web": "https://poznamkovnik-app.podadresa.invalid",
-  "sync": "https://poznamkovnik-sync.podadresa.invalid",
-  "syncSkuska": "https://poznamkovnik-sync-skuska.podadresa.invalid"
+  "_poznamka": "Vlastná doména (0004). Po prvom ostrom vydaní sa už nemení (docs/nemenne-hodnoty.md). Web je na podadrese app, synchronizácia na sync a sync-skuska, stránka s odkazmi priamo na doméne.",
+  "stranka": "https://poznamkovnik.app",
+  "web": "https://app.poznamkovnik.app",
+  "sync": "https://sync.poznamkovnik.app",
+  "syncSkuska": "https://sync-skuska.poznamkovnik.app"
 }

@@ -1,6 +1,6 @@
 # Skúška na iPhone
 
-Asi 20 minút. Treba iPhone so systémom iOS 17.4 alebo novším (Nastavenia → Všeobecné → Informácie), adresu aplikácie a jedno ďalšie zariadenie s Poznámkovníkom, napríklad počítač. Aplikáciu sme skúšali v prehliadači s rovnakým jadrom, aké má Safari, na skutočnom iPhone ešte nie.
+Asi 25 minút. Treba iPhone so systémom iOS 17.4 alebo novším (Nastavenia → Všeobecné → Informácie), adresu aplikácie a jedno ďalšie zariadenie s Poznámkovníkom, napríklad počítač. Aplikáciu sme skúšali v prehliadači s rovnakým jadrom, aké má Safari, na skutočnom iPhone ešte nie.
 
 Píšte len vymyslené poznámky. Keď niečo nevyjde, odfoťte obrazovku (nie so záchranným kódom), zapíšte číslo kroku a choďte ďalej.
 
@@ -15,6 +15,8 @@ Píšte len vymyslené poznámky. Keď niečo nevyjde, odfoťte obrazovku (nie s
 | 7 | Cez tri bodky zvoľte **Odfotiť** a odfoťte niečo na výšku. Ťuknite na fotku. | Fotka v poznámke nie je otočená nabok. | |
 | 8 | V **Nákupy** pridajte tri veci. Keď je klávesnica otvorená, pridajte jednu z nich ešte raz. | Pole, návrhy aj krátky oznam dole sú nad klávesnicou. | |
 | 9 | Ťuknite na **Ísť nakupovať** a nechajte telefón minútu ležať. | Od iOS 18.4 obrazovka nezhasne. Na staršom zhasne, to je chyba iPhonu, nie aplikácie. | |
+| 9a | V **Pripomienky** napíšte `o 5 minút skúška`, ťuknite na **Zapnúť upozornenia** a povoľte ich. Pripomienku otvorte. | „Príde, aj keď je aplikácia zavretá.“ | |
+| 9b | Aplikáciu vyhoďte zo zoznamu spustených, iPhone zamknite a päť minút počkajte. Potom ťuknite na upozornenie. | Upozornenie „Skúška“ príde raz a otvorí rovno tú pripomienku. Skúšajte cez deň, v noci platia tiché hodiny. | |
 | 10 | Zapnite režim Lietadlo, aplikáciu vyhoďte zo zoznamu spustených a otvorte ju znova. Pridajte poznámku a režim vypnite. | Aplikácia sa otvorí aj bez internetu. Poznámka je do minúty aj na počítači. | |
 | 11 | **Nastavenia** → **Stiahnuť všetky poznámky**. | Okno iPhonu, v ktorom sa dá zvoliť „Uložiť do Súborov“. Ak sa neotvorí, dole je „Súbor je pripravený“ s tlačidlom **Uložiť**. | |
 | 12 | **Nastavenia** → **Vrátiť poznámky zo súboru** a vyberte ten istý súbor. | „Všetko z tohto súboru tu už je“, nič nie je dvakrát. | |

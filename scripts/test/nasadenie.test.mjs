@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 import { spustiSkusobnyServer } from '../../server/test/skusobny.ts'
 import { describe, expect, it } from 'vitest'
-import { chybaProstredia, overServer, rozhodni, zvysilaSa } from '../nasadenie.mjs'
+import { createServer } from 'node:http'
+import { chybaProstredia, overServer, pockajNaAdresu, rozhodni, zvysilaSa } from '../nasadenie.mjs'
 
-const adresy = { _poznamka: 'x', web: 'https://poznamkovnik-app.meno.workers.dev' }
+const adresy = { _poznamka: 'x', web: 'https://app.priklad.app' }
 const dobre = {
   protection_rules: [{ type: 'required_reviewers', reviewers: [{}] }, { type: 'branch_policy' }],
   deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }, can_admins_bypass: false,
@@ -64,5 +65,18 @@ describe('nasadenie', () => {
       await server.zastav()
     }
     await expect(overServer(server.url, 'https://tauri.localhost', 'miestna', 1)).rejects.toThrow()
+  })
+  it('na novú adresu sa čaká, kým neodpovie čokoľvek; keď neodpovie nikdy, povie, čo pozrieť', async () => {
+    const server = createServer((_, o) => o.writeHead(503).end())
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+    const { port } = server.address()
+    await new Promise((ok) => server.close(ok))
+    const adresa = `http://127.0.0.1:${port}`
+    await expect(pockajNaAdresu(adresa, { najviac: 60, odstup: 20 })).rejects.toThrow('ECONNREFUSED')
+    const caka = pockajNaAdresu(adresa, { najviac: 10_000, odstup: 20 })
+    await new Promise((ok) => setTimeout(ok, 60))
+    await new Promise((ok) => server.listen(port, '127.0.0.1', ok))
+    await caka
+    server.close()
   })
 })

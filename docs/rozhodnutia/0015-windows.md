@@ -2,7 +2,7 @@
 
 - Stav: návrh z 24. 12. 2026, čaká na súhlas koordinátora. Kde zadanie nechalo voľnosť, rozhodol pomocník WINDOWS; také miesta sú v časti „Rozhodnuté bez vlastníka“.
 - Súvisí: 0003 §8 (kľúče), 0006 (kedy sa zariadenie pripája), 0009 B3 (budíky), 0014 (rýchly zápis), [nemenné hodnoty](../nemenne-hodnoty.md), [návod](../prevadzka/windows-navod.md).
-- **Teraz v nej nie sú:** lístky na ploche, samočinná aktualizácia, podpis kódu, Microsoft Store, Linux a Mac.
+- **Teraz v nej nie sú:** lístky na ploche, podpis kódu, Microsoft Store, Linux a Mac.
 
 ## Čo človek dostane
 
@@ -62,7 +62,7 @@ Rozhranie je to isté ako v Androide (`BudikyTelefonu`), len jadro celý čas be
 
 ## Práva okna
 
-- Stránka smie volať 17 vymenovaných príkazov doplnku `obal`, nič iné z Tauri. Zoznam je v `build.rs` a test stráži, že sedí s Rustom aj so stránkou.
+- Stránka smie volať 22 vymenovaných príkazov doplnku `obal`, nič iné z Tauri. Zoznam je v `build.rs` a test stráži, že sedí s Rustom aj so stránkou.
 - Pravidlá stránky (CSP) povoľujú navyše len `https://ipc.localhost`, na ktorej Rust príkazy prijíma; na webe a v Androide táto adresa nie je.
 - Vstupy overuje Rust: mená tajomstiev, veľkosť, tvar plánu, skratku.
 - Okno neopustí `https://tauri.localhost`. Odkaz `http` alebo `https` otvorí prehliadač človeka, iné druhy adries sa ignorujú. Okrem toho obal otvára len jednu pevnú adresu, nastavenia oznámení Windows. Programy ani súbory nespúšťa.
@@ -78,20 +78,25 @@ Rozhranie je to isté ako v Androide (`BudikyTelefonu`), len jadro celý čas be
 5. Je jediná zostava, nie zvlášť skúšobná ako v Androide. Bez podpisu niet čo rozlišovať a neskoršie vydanie sa nainštaluje cez ňu.
 6. Veľkosť a poloha okna sa medzi spusteniami nepamätajú. Kým aplikácia beží, okno sa vráti tam, kde bolo. Patrí to k práci s monitormi pri lístkoch.
 
-## Aktualizácie: návrh, nič z toho zatiaľ nie je
+## Aktualizácie
 
-**Dnes:** aplikácia v „O aplikácii“ povie, že vo Windows sa neobnovuje sama, a otvorí stránku. Človek stiahne nový inštalátor a spustí ho; poznámky aj nastavenia ostanú.
+Hotové 29. 12. 2026. Kým v `src-tauri/podpis.json` nie je odtlačok kľúča, aplikácia v „O aplikácii“ povie, že sa sama neobnovuje, a otvorí stránku; s kľúčom sa to zapne samo, bez zmeny kódu.
 
-**Ako by to bolo samo:** oficiálny doplnok `tauri-plugin-updater` si raz za čas prečíta `verzia.json` z vydania na GitHube, stiahne inštalátor a prijme ho, len ak ho podpísal náš kľúč. Overovanie podpisu sa v ňom vypnúť nedá. Ponuka by vyzerala ako v Androide a prvá inštalácia by ostala ručná.
+**Čo človek uvidí.** Prvú inštaláciu urobí ručne. Potom sa aplikácia pýta raz za šesť hodín, novú verziu stiahne potichu (cez pripojenie platené podľa objemu až po súhlase) a ponúkne ju nenápadným pruhom. Keď je okno štvrť hodiny zavreté a nič sa nedeje, vymení sa sama a ostane pri hodinách. Po ťuknutí na „Použiť“ sa ukáže malé okno inštalátora a aplikácia sa znova otvorí. Vždy sa najprv všetko uloží.
 
-| Kto | Čo |
+| Vec | Rozhodnutie |
 | --- | --- |
-| vlastník, raz, asi 15 minút | vytvorí dvojicu kľúčov príkazom `tauri signer generate`, tajný aj s heslom uloží na dve miesta a do prostredia `release-windows` na GitHube so schválením ako pri Androide |
-| my | verejný kľúč do `tauri.windows.conf.json` (potom sa už nikdy nesmie zmeniť), workflow vydania podľa `android-vydanie.yml`, časť pre Windows vo `verzia.json`, skúška s cudzím podpisom a so starším číslom |
+| kľúč | **ten istý, ktorým sa podpisuje APK.** Vlastník nemusí vytvárať, ukladať ani zálohovať druhý a vydanie pre obe aplikácie schvaľuje raz. Pri úniku by sa museli meniť oba aj inak, lebo by boli na tom istom mieste. |
+| čo sa podpisuje | text `poznamkovnik-windows-1`, verzia, veľkosť a SHA-256 inštalátora. Verzia je v podpise, preto sa pravý starší inštalátor nedá vydávať za novší. |
+| kde to je | časť `windows` vo `verzia.json` s certifikátom a podpisom; aplikácia pozná odtlačok certifikátu |
+| čím sa overuje | službami Windows (WinHTTP, CryptoAPI, CNG), asi 800 riadkov aj s testami. `tauri-plugin-updater` by pridal vlastnú sieťovú aj šifrovaciu knižnicu s desiatkami ďalších, chcel by druhý kľúč a verziu v podpise nemá. |
+| odkiaľ | len `github.com` a jeho úložisko cez HTTPS; každé presmerovanie sa posúdi |
+| prerušenie | pokračuje tam, kde skončilo; zlý súbor sa zmaže a druhý raz nesťahuje |
+| spustenie | súbor sa tesne pred spustením overí znova a kým sa nespustí, nikto ho nemôže zmeniť |
+| nepodarená výmena | spustí sa verzia, ktorá v priečinku je; tú istú novú už sama neskúša, len ponúka |
+| návrat na staršiu | nejde, staršia aplikácia by nemusela rozumieť novším dátam. Opravou je vyššia verzia. |
 
-Je to iný kľúč než podpis kódu nižšie: varovanie Windows neodstráni.
-
-**Čo sa stane bez toho:** každý si musí nové vydanie stiahnuť sám. Kto to neurobí, ostane na starej verzii; dáta si s novšími zariadeniami vymieňať vie (testy A1 až A9), len nové časti neuvidí. Odporúčame to mať skôr, než Windows dostane niekto mimo rodiny.
+Podpis sa týka len aktualizácií. Varovanie Windows pri prvej inštalácii neodstráni.
 
 ## Varovanie Windows
 
@@ -117,4 +122,4 @@ Jadro smie bežať v zariadení len raz (0002 §4.1), lístok ho preto neotvára
 
 ## Skúška
 
-`windows.yml` beží na `windows-latest`, bez tajomstiev, na `vyvoj` a ručne: testy Rustu (plán, DPAPI, oznámenie, register), zostavenie, potom `skuska_windows.mjs` dvakrát. Pod novým účtom **bez práv správcu** prejde všetko, pod prihláseným účtom stroja to, na čo treba myš: ponuka pri hodinách a ťuknutie na oznámenie. Skúša sa presne ten inštalátor, ktorý je v prílohe behu; na stránku sa skúška pripája cez ladiace rozhranie WebView2, ktoré zapína premenná prostredia alebo politika stroja, nie zmena aplikácie. Prvý celý zelený beh je 51672028011: inštalátor má 5,7 MB, program 11,6 MB, pripomienka zaznela do pol sekundy a so zavretým oknom má aplikácia s prehliadačom vnútri asi 150 MB pamäte. Na stroji je počas skúšky vždy deň, inak by ju menili tiché hodiny. Čo sa v nej overuje, je v [zozname testov](../testy-jadra.md) (časť W). Čo sa overiť nedalo, je v závere [návodu](../prevadzka/windows-navod.md).
+`windows.yml` beží na `windows-latest`, bez tajomstiev, na `vyvoj` a ručne: testy Rustu (plán, DPAPI, oznámenie, register, podpis novej verzie), zostavenie, potom `skuska_windows.mjs` dvakrát. Pod novým účtom **bez práv správcu** prejde všetko, pod prihláseným účtom stroja to, na čo treba myš: ponuka pri hodinách a ťuknutie na oznámenie. Skúša sa presne ten inštalátor, ktorý je v prílohe behu; na stránku sa skúška pripája cez ladiace rozhranie WebView2, ktoré zapína premenná prostredia alebo politika stroja, nie zmena aplikácie. Aktualizácia sa skúša na dvoch zostavách navyše: majú kľúč, ktorý vznikne v behu, a vydania si berú z toho istého stroja; inak sú rovnaké ako tá v prílohe. Prvý celý zelený beh je 51672028011: inštalátor má 5,7 MB, program 11,6 MB, pripomienka zaznela do pol sekundy a so zavretým oknom má aplikácia s prehliadačom vnútri asi 150 MB pamäte. Na stroji je počas skúšky vždy deň, inak by ju menili tiché hodiny. Čo sa v nej overuje, je v [zozname testov](../testy-jadra.md) (časť W). Čo sa overiť nedalo, je v závere [návodu](../prevadzka/windows-navod.md).

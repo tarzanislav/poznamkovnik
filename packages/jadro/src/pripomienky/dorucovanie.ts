@@ -7,7 +7,7 @@
 import { adresaSluzby, BUDIKY, type IdHex, naB64, naHex, type SpravaBudiky, type SpravaBudikyMam, type StavBudikov, textNaBajty, zB64, type ZmenaBudikov } from '@poznamkovnik/protokol'
 import { cislo, objekt, textAleboNic, zoznamTextov } from '../dokumenty/hodnoty'
 import { Chyba } from '../chyby'
-import type { Cas, Dorucenie, Dorucovanie, DovodNedorucenia, Id, IdClena, NastaveniaUctu, ObalUpozorneni, Sledovane, StavDorucovania, UkazaneUpozornenie, Upozornenie, Zaznelo, ZaznamyPlanu } from '../rozhranie'
+import type { Cas, Dorucenie, Dorucovanie, DovodNedorucenia, Id, IdClena, NastaveniaUctu, ObalUpozorneni, Sledovane, StavDorucovania, TextyUpozorneni, UkazaneUpozornenie, Upozornenie, Zaznelo, ZaznamyPlanu } from '../rozhranie'
 import { nahodne, sha256 } from '../sifrovanie/primitiva'
 import { Hodnota } from '../sledovane'
 import type { Odber, ZaznamZariadenia } from '../ucet/dokument'
@@ -278,7 +278,7 @@ export class DorucovanieZariadenia implements Dorucovanie {
     const odpojene = [...this.o.zariadenia().odpojene]
     const { odpojene: zname, odmietnuti } = this.#ulozene
     const skutocny = await push.odber().catch(() => undefined)
-    const zrusilaSluzba = mam !== undefined && this.#zoServera(this.o.toto, mam)?.zruseny === true
+    const zrusilaSluzba = mam !== undefined && (mam.adresa === this.#odmietnuta || this.#zoServera(this.o.toto, mam)?.zruseny === true)
     const plati =
       mam !== undefined && skutocny !== undefined && !zrusilaSluzba && odpojene.every((id) => zname.includes(id)) &&
       skutocny.adresa === mam.adresa && naB64(skutocny.p256dh) === mam.p256dh && naB64(skutocny.auth) === mam.auth
@@ -368,6 +368,22 @@ export class DorucovanieZariadenia implements Dorucovanie {
   }
 
   // ───────── Porovnanie a odoslanie ─────────
+
+  /** Odber pre zvonček nákupu (0019): `null` = upozornenia tu zapnuté nie sú, `undefined` = ešte sa to nevie. */
+  odberZvonceka(): Odber | null | undefined {
+    const mam = this.#mojOdber()
+    if (mam === undefined) return null
+    return this.stav.nahliadni().stav === 'zapnute' ? mam : undefined
+  }
+  texty(jazyk: string): Promise<TextyUpozorneni> | undefined {
+    return this.#obal?.texty(jazyk)
+  }
+  /** Služba odber odmietla pri zvončeku nákupu; tento priestor by sa o tom dozvedel až pri ďalšej pripomienke. */
+  odberNeplati(adresa: string): void {
+    this.#odmietnuta = adresa
+    this.over()
+  }
+  #odmietnuta = ''
 
   /** Človek sa vrátil do aplikácie; prehliadač mohol odber medzitým vymeniť alebo zrušiť. */
   over(): void {

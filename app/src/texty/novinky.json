@@ -1,4 +1,18 @@
 {
+  "0.3.0": {
+    "sk": ["Keď niekto z rodiny pridá do spoločného nákupu, dozvieš sa to hneď a nové veci sú v zozname označené.", "Telefón zazvoní aj so zavretou aplikáciou. Zapneš to v Nastaveniach.", "Kto chce, dá si nákup pripomínať každú polhodinu, kým sa naň nepozrie."],
+    "cs": ["Když někdo z rodiny přidá do společného nákupu, dozvíš se to hned a nové věci jsou v seznamu označené.", "Telefon zazvoní i se zavřenou aplikací. Zapneš to v Nastavení.", "Kdo chce, nechá si nákup připomínat každou půlhodinu, dokud se na něj nepodívá."],
+    "en": ["When someone in the family adds to the shared list, you find out right away and new items are marked.", "Your phone can ring even when the app is closed. Turn it on in Settings.", "If you like, it reminds you every half hour until you look at the list."],
+    "de": ["Setzt jemand aus der Familie etwas auf die Einkaufsliste, erfährst du es sofort. Neues ist markiert.", "Dein Handy meldet sich auch bei geschlossener App. Einschalten kannst du das in den Einstellungen.", "Wenn du willst, erinnert es dich jede halbe Stunde, bis du auf die Liste schaust."],
+    "ru": ["Когда кто-то из семьи добавит в общие покупки, ты узнаешь об этом сразу, а новое в списке отмечено.", "Телефон позвонит, даже когда приложение закрыто. Включается в настройках.", "При желании напомнит каждые полчаса, пока не посмотришь список."]
+  },
+  "0.2.1": {
+    "sk": ["Riadky v Nákupoch, Prehľade aj inde sú nižšie, na obrazovku sa zmestí o polovicu viac.", "V Nastaveniach si vyberieš výšku riadkov: nízke, bežné alebo vysoké.", "Kontrola novej verzie je v Nastaveniach hneď hore."],
+    "cs": ["Řádky v Nákupech, Přehledu i jinde jsou nižší, na obrazovku se vejde o polovinu víc.", "V Nastavení si vybereš výšku řádků: nízké, běžné nebo vysoké.", "Kontrola nové verze je v Nastavení hned nahoře."],
+    "en": ["Rows in Shopping, the Overview and elsewhere are lower, so half as much again fits on the screen.", "In Settings you can choose the row height: compact, normal or tall.", "Checking for a new version is now right at the top of Settings."],
+    "de": ["Die Zeilen im Einkauf, in der Übersicht und anderswo sind niedriger, es passt um die Hälfte mehr auf den Bildschirm.", "In den Einstellungen wählst du die Zeilenhöhe: niedrig, normal oder hoch.", "Die Suche nach einer neuen Version steht in den Einstellungen jetzt ganz oben."],
+    "ru": ["Строки в Покупках, Обзоре и других разделах стали ниже, на экран помещается в полтора раза больше.", "В Настройках можно выбрать высоту строк: низкие, обычные или высокие.", "Проверка новой версии теперь в самом верху Настроек."]
+  },
   "0.2.0": {
     "sk": ["Napíš čokoľvek na jedno miesto: aplikácia sama navrhne, či je to pripomienka, nákup, nápad, výdavok alebo poznámka.", "Prehľad ukáže na jednej obrazovke dnešok, pripomienky aj pre iných z rodiny, nákup, sviatky a meniny.", "Fotku v poznámke prečíta aj rodina. Pribudli recepty, rozpočet, darčeky a nápady. Posledné dve vidíš len ty."],
     "cs": ["Napiš cokoli na jedno místo: aplikace sama navrhne, jestli je to připomínka, nákup, nápad, výdaj nebo poznámka.", "Přehled ukáže na jedné obrazovce dnešek, připomínky i pro ostatní z rodiny, nákup, svátky a jmeniny.", "Fotku v poznámce přečte i rodina. Přibyly recepty, rozpočet, dárky a nápady. Poslední dvě věci vidíš jen ty."],

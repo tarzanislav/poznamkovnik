@@ -524,4 +524,45 @@ describe('upozornenia do zavretej aplikácie a skutočný Worker', () => {
       await sluzba.zavri()
     }
   })
+
+  test('zvonček nákupu (0019): vec od otca zazvoní na zavretom telefóne mamy raz a nikto cestou nevie, čo to je', async () => {
+    const sluzba = await spustiSkusobnuSluzbu()
+    const zapnuty = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '1000', UPOZORNENIA: 'zapnute', SKUSOBNA_SLUZBA: sluzba.url } })
+    try {
+      siet = new SkutocnaSiet(zapnuty.url)
+      const [mama, otec] = [zariadenie('mama'), zariadenie('otec')]
+      await mama.novyUcet('Mama')
+      await pockaj(mama.jadro.rodina.zaloz('Naša rodina'))
+      await zosynchronizovane(mama)
+      await pridajClena(mama, otec, 'Otec', 'dospely')
+      await zosynchronizovane(mama, otec)
+      const r = rodinny(mama).kontext.id
+      await pockaj(mama.jadro.nastavenia.upravUcet({ tiche_hodiny: [] }))
+      const push = new SkusobnyPush('mozno').pripoj(mama)
+      await kym(() => mama.jadro.upozornenia.dorucovanie.stav.nacitane(), 'stav')
+      expect(await pockaj(mama.jadro.upozornenia.dorucovanie.zapni())).toEqual({ stav: 'zapnute' })
+      const ulozene = async () => (await zapnuty.sql<{ v: string }>(r, "SELECT v FROM meta WHERE k LIKE 'zvon%'")).map((x) => x.v).join('\n')
+      await kym(async () => (await ulozene()).includes(push.aktualny!.adresa), 'zvonček na serveri')
+      await pockaj(mama.jadro.zatvor())
+
+      for (const nazov of ['KANARIK mlieko', 'KANARIK chlieb']) await pockaj(rodinny(otec).zoznamy.pridajPolozky(rodinny(otec).zoznamy.predvoleny.hodnota(), [{ nazov }]))
+      await zosynchronizovane(otec)
+      await kym(async () => (await ulozene()).includes('"kedy"'), 'zvonenie naplánované')
+      await zapnuty.posunHodiny(2 * 60_000)
+      await zapnuty.budik(r)
+      await zapnuty.posunHodiny(3_600_000)
+      await zapnuty.budik(r)
+      expect(sluzba.prijate).toHaveLength(1)
+      const [doslo] = sluzba.prijate
+      expect(await push.otvor(doslo!)).toMatchObject({ title: 'Nákup sk', data: { kluc: 'nakup' } })
+      expect(`${await ulozene()}${JSON.stringify(doslo!.hlavicky)}`).not.toContain('KANARIK')
+      const [, listok, kluc] = /^vapid t=([^,]+), k=(.+)$/u.exec(doslo!.hlavicky['authorization']!)!
+      expect(await overListok(listok!, zB64(kluc!))).toMatchObject({ aud: 'https://fcm.googleapis.com', sub: 'https://app.example' })
+    } finally {
+      for (const z of otvorene) await z.jadro?.zatvor().catch(() => {})
+      otvorene = []
+      await zapnuty.zastav()
+      await sluzba.zavri()
+    }
+  })
 })

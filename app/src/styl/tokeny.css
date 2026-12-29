@@ -400,6 +400,14 @@
   --okraj: calc(44px + var(--vnutro));
   --dotyk: 44px;
 
+  /* Výška riadkov v zoznamoch: jeden text, dva texty a riadok v obchode; --rv je miesto nad textom a pod ním.
+     Volí si ju človek v Nastaveniach, preto ju žiadna časť nepíše číslom. */
+  --riadok: 38px;
+  --riadok-2: 46px;
+  --riadok-obchod: 52px;
+  --rv: 4px;
+  --stvorcek: 24px;
+
   --rychlo: 140ms;
   --pohyb: 240ms;
   --krivka: cubic-bezier(0.2, 0.75, 0.25, 1);
@@ -415,6 +423,21 @@
     --rychlo: 0.01ms;
     --pohyb: 0.01ms;
   }
+}
+
+[data-riadky='nizke'] {
+  --riadok: 33px;
+  --riadok-2: 40px;
+  --riadok-obchod: 46px;
+  --rv: 2px;
+  --stvorcek: 22px;
+}
+[data-riadky='vysoke'] {
+  --riadok: 56px;
+  --riadok-2: 62px;
+  --riadok-obchod: 72px;
+  --rv: 9px;
+  --stvorcek: 28px;
 }
 
 [data-pismo='vacsie'] { --zvacsenie: 1.125; }

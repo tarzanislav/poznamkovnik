@@ -5,6 +5,7 @@
 
 import { strazCinnost } from '../../lib/pokoj'
 import { oznam, oznamy, zavriToast } from '../../lib/toasty.svelte'
+import { pipni, pripravZvuk } from '../../lib/zvuk'
 import { zastavCitanie } from './citanie.svelte'
 import { rtxt } from './texty.svelte'
 
@@ -45,8 +46,6 @@ let bezia = $state.raw<readonly Casovac[]>(zUlozenych(precitaj(), Date.now()))
 let teraz = $state(Date.now())
 let tik: ReturnType<typeof setInterval> | undefined
 
-/** Zvuk smie prehliadač púšťať, len keď vznikol pri ťuknutí; preto sa pripraví pri spustení časovača. */
-let zvuk: AudioContext | undefined
 /** Oznam o skončenom časovači → dokedy pri ňom zvoniť. */
 const zvonia = new Map<number, number>()
 
@@ -74,32 +73,16 @@ function uloz(nove: readonly Casovac[]): void {
 /** Druhé ťuknutie na ten istý čas nespustí druhý časovač. */
 export function spusti(c: Omit<Casovac, 'id' | 'koniec'>, sekund: number): void {
   if (casovace.bezi(c.recept, c.krok, c.cas)) return
-  try {
-    zvuk ??= new AudioContext()
-    void zvuk.resume()
-  } catch {
-    // Bez zvuku ostane oznam a vibrovanie.
-  }
+  pripravZvuk()
   teraz = Date.now()
   uloz([...bezia, { ...c, id: crypto.randomUUID(), koniec: teraz + sekund * 1000 }].sort((a, b) => a.koniec - b.koniec))
 }
 
 export const zrus = (id: string): void => uloz(bezia.filter((c) => c.id !== id))
 
-function pipni(): void {
+function zazvon(): void {
   navigator.vibrate?.([300, 150, 300])
-  if (zvuk?.state !== 'running') return
-  for (const posun of [0, 0.25, 0.5]) {
-    const [ton, hlasitost] = [zvuk.createOscillator(), zvuk.createGain()]
-    const od = zvuk.currentTime + posun
-    ton.frequency.value = 880
-    hlasitost.gain.setValueAtTime(0.0001, od)
-    hlasitost.gain.exponentialRampToValueAtTime(0.35, od + 0.02)
-    hlasitost.gain.exponentialRampToValueAtTime(0.0001, od + 0.2)
-    ton.connect(hlasitost).connect(zvuk.destination)
-    ton.start(od)
-    ton.stop(od + 0.22)
-  }
+  void pipni(3, 0.35)
 }
 
 function krok(): void {
@@ -116,7 +99,7 @@ function krok(): void {
   }
   // Zvoní, kým človek oznam nezavrie. Viac časovačov naraz znie ako jeden.
   for (const [id, dokedy] of [...zvonia]) if (teraz > dokedy || !oznamy.vsetky.some((o) => o.id === id)) zvonia.delete(id)
-  if (zvonia.size > 0 && Math.floor(teraz / 1000) % 2 === 0) pipni()
+  if (zvonia.size > 0 && Math.floor(teraz / 1000) % 2 === 0) zazvon()
   if (bezia.length === 0 && zvonia.size === 0) {
     clearInterval(tik)
     tik = undefined

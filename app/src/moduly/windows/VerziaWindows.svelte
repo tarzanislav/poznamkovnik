@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Vo Windows sa aplikácia zatiaľ neobnovuje sama a novšiu verziu zistiť nevie; povie to a ukáže, kde ju nájsť (0015). -->
+<!-- Zostava bez podpisového kľúča sa neobnovuje sama a novšiu verziu zistiť nevie; povie to a ukáže, kde ju nájsť (0015). -->
 <script lang="ts">
   import { vzhlad } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'

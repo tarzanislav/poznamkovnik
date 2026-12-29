@@ -21,6 +21,7 @@ import {
   NULOVA_HLAVA,
   type PredzvestServera,
   type SpravaBudiky,
+  type SpravaKlienta,
   type SpravaServera,
   type SpravyServera,
   textAhoj,
@@ -72,6 +73,9 @@ export interface OkolieSynchronizacie {
   /** Koľko dokumentov okruhu má zmeny, ktoré sa v zariadení nepodarilo uložiť. */
   neulozenych(okruh: CisloOkruhu): number
   /** Upozornenia, ktoré má server doručiť mojim zariadeniam (0009), a prečo ich zmenu neprijal. */
+  /** Zvonček nákupu (0019); len v rodine. */
+  zvoncekMam(m: SpravyServera['zvoncek_mam']): void
+  chybaZvonceka(kod: KodChybyServera, skusPo: number | undefined): void
   budikyMam(m: SpravyServera['budiky_mam']): void
   chybaBudikov(kod: KodChybyServera, skusPo: number | undefined): void
   /** Čo server hovorí o neodoslaných zmenách iných zariadení (0008); časy sú v hodinách tohto zariadenia. */
@@ -244,6 +248,12 @@ export class SynchronizaciaPriestoru {
   posliBudiky(s: SpravaBudiky): boolean {
     if (!this.#vitaj || this.#spojenie === undefined) return false
     this.#spojenie.posli({ typ: 'budiky', ...s }, false)
+    return true
+  }
+  /** Správa zvončeka nákupu (0019); ani na ňu odosielanie zmien nečaká. */
+  posliZvoncek(s: Extract<SpravaKlienta, { typ: 'zvoncek' | 'zazvon' | 'videne' }>): boolean {
+    if (!this.#vitaj || this.#spojenie === undefined) return false
+    this.#spojenie.posli(s, false)
     return true
   }
   /** Pripojenie je, ale dávky idú celé sekundy. */
@@ -723,6 +733,9 @@ export class SynchronizaciaPriestoru {
       case 'budiky_mam':
         this.o.budikyMam(m)
         break
+      case 'zvoncek_mam':
+        this.o.zvoncekMam(m)
+        break
       case 'nove_zariadenie':
         this.#mojeIne = true
         this.o.noveZariadenie(m.zariadenie)
@@ -846,6 +859,10 @@ export class SynchronizaciaPriestoru {
     if (m.na === 'caka') return true
     if (m.na === 'budiky') {
       this.o.chybaBudikov(m.kod, m.skus_po)
+      return true
+    }
+    if (m.na === 'zvoncek' || m.na === 'zazvon' || m.na === 'videne') {
+      this.o.chybaZvonceka(m.kod, m.skus_po)
       return true
     }
     const kod: KodChybyServera = m.kod

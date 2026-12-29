@@ -46,9 +46,22 @@ Ak fotoaparát nejde, dá sa to naopak: na telefóne dajte **Ukázať kód** a n
 | 12 | Na počítači otvorte **Nákupy** a napíšte `mlieko 2 l, chlieb, 6 vajec`, potom Enter. | Tri veci roztriedené podľa oddelení, o chvíľu aj v telefóne. | |
 | 13 | V telefóne zapnite **režim Lietadlo**. Odškrtnite chlieb a pridajte `maslo`. | Ide to aj bez internetu. | |
 | 14 | Kým je telefón v režime Lietadlo, na počítači odškrtnite mlieko a pridajte `soľ`. | V telefóne sa zatiaľ nič nezmení. | |
-| 15 | Telefón úplne zavrite (vyhoďte ho aj zo zoznamu spustených aplikácií), otvorte znova a vypnite režim Lietadlo. | Do minúty majú počítač aj telefón **rovnaký zoznam**: chlieb a mlieko kúpené, maslo a soľ pridané, nič dvakrát. | |
+| 15 | Aplikáciu v telefóne úplne zavrite: ťuknite dole na štvorček alebo tri čiarky (keď tam nie sú, potiahnite prstom zospodu nahor a podržte), nájdite Poznámkovník a potiahnite ho nahor. Otvorte ho znova a vypnite režim Lietadlo. | Do minúty majú počítač aj telefón **rovnaký zoznam**: chlieb a mlieko kúpené, maslo a soľ pridané, nič dvakrát. | |
 
 Toto je najdôležitejšia časť skúšky. Ak sa zoznamy líšia aj po dvoch minútach, odfoťte obe obrazovky.
+
+## 3b. Pripomienka, keď je aplikácia zavretá (12 minút, väčšinou čakanie)
+
+Skúšajte cez deň, v noci platia tiché hodiny.
+
+| # | Čo urobiť | Čo má byť vidieť | ✓ |
+| --- | --- | --- | --- |
+| P1 | V telefóne otvorte **Pripomienky**, napíšte `o 5 minút skúška` a pridajte ju. Ťuknite na **Zapnúť upozornenia** a povoľte ich. | Telefón sa opýta až po ťuknutí. Keď pripomienku otvoríte, je pri nej „Príde, aj keď je aplikácia zavretá.“ | |
+| P2 | Aplikáciu vyhoďte zo zoznamu spustených a telefón zamknite. | O päť minút upozornenie „Skúška“ na zamknutej obrazovke. | |
+| P3 | Ťuknite naň. | Otvorí sa rovno tá pripomienka. | |
+| P4 | Telefón znova zavrite. Na počítači napíšte pripomienku `o 5 minút z počítača`. | Zazvoní aj telefón, hoci ste na ňom nič neotvorili. | |
+
+Ak neprišlo nič, zapíšte si značku telefónu a prehliadač.
 
 ## 4. Rodina (8 minút)
 

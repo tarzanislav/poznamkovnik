@@ -51,7 +51,7 @@
 
 <style>
   h3 {
-    padding: 10px var(--m-4) 0 var(--vnutro);
+    padding: calc(var(--rv) + 2px) var(--m-4) 0 var(--vnutro);
     color: var(--text-2);
     font-size: var(--p-2);
   }
@@ -66,8 +66,8 @@
     display: grid;
     grid-template-columns: var(--okraj) minmax(0, 1fr);
     align-items: center;
-    min-height: 52px;
-    padding: 6px 8px 8px 0;
+    min-height: var(--riadok-2);
+    padding: var(--rv) 8px var(--rv) 0;
   }
   button.sviatok {
     width: 100%;
@@ -85,7 +85,7 @@
   }
   .sviatok span {
     display: grid;
-    line-height: 1.3;
+    line-height: 1.25;
   }
   .sviatok .male {
     color: var(--text-2);

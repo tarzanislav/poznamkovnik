@@ -343,7 +343,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 
 ## W – Aplikácia pre Windows (0015)
 
-Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 pod novým účtom bez práv správcu, W9 myšou pod prihláseným, ktorému patrí obrazovka.
+Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 a W10 pod novým účtom bez práv správcu, W9 myšou pod prihláseným, ktorému patrí obrazovka.
 
 | # | Vstup | Očakávaný výsledok |
 | --- | --- | --- |
@@ -356,6 +356,7 @@ Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows
 | W7 | Odinštalovanie s bežiacou aplikáciou, nová inštalácia, odinštalovanie so zmazaním dát. | Dáta ostanú a po inštalácii sú späť; zmažú sa, len keď sa to zvolí. Spúšťanie s Windows zmizne vždy. |
 | W8 | Mierka 150 a 200 %. | Nič nepreteká; snímky sú v prílohe behu. |
 | W9 | Pravé tlačidlo na ikone pri hodinách a „Zapísať“; ťuknutie na oznámenie; „Odložiť o hodinu“; „Ukončiť“. | Ponuka je v jazyku aplikácie a otvorí rýchly zápis; ťuknutie otvorí okno s tou pripomienkou; odložená sa odloží bez otvorenia okna; aplikácia sa ukončí. |
+| W10 | Nová verzia: podvrhnuté číslo pri pravom podpise; výpadok uprostred sťahovania; „Použiť“ s otvoreným oknom; výmena so zavretým oknom; nepodarená tichá inštalácia. | Podvrhnutú neponúkne ani nestiahne. Sťahovanie pokračuje tam, kde skončilo. Po výmene beží nová verzia raz, so zavretým oknom ostane zavretá, účet aj telo poznámky sú celé. Po nepodarenej sa spustí doterajšia. |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 

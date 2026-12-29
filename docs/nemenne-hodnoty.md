@@ -1,19 +1,19 @@
 # Nemenné hodnoty
 
-- Stav: 23. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
+- Stav: 29. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
 - **Kým aplikáciu nedostane rodina, tieto hodnoty sa smú zmeniť; potom už nie.** Zmena vymaže ľuďom miestne dáta alebo im znemožní aktualizáciu.
-- Riadky označené (A) závisia od podadresy účtu na `workers.dev` alebo od vlastnej domény, o ktorej sa rozhodne pred rodinou (0004). Čítajú sa z `adresy.json`.
+- Riadky označené (A) závisia od vlastnej domény `poznamkovnik.app`, kúpenej 28. 12. 2026 (0004). Čítajú sa z `adresy.json`. **Doména sa musí každý rok predĺžiť;** keby prepadla, prestane fungovať všetko nižšie a cudzí by na nej mohol podávať vlastnú aplikáciu.
 
 ## Adresy
 
 | Hodnota | Kde sa nastavuje | Čo sa stane pri zmene |
 | --- | --- | --- |
-| (A) webová aplikácia: `https://poznamkovnik-app.<podadresa>.workers.dev` | Worker `poznamkovnik-app` | **iPhone a prehliadače začnú s prázdnou aplikáciou** (IndexedDB je viazaná na pôvod); vráti sa len to, čo bolo synchronizované |
-| (A) synchronizácia: `https://poznamkovnik-sync.<podadresa>.workers.dev` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
-| (A) stránka s odkazmi: `https://poznamkovnik.<podadresa>.workers.dev` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
-| (A) skúšobný server: `https://poznamkovnik-sync-skuska.<podadresa>.workers.dev` | len skúšobné zostavy | nič pre používateľov |
+| (A) webová aplikácia: `https://app.poznamkovnik.app` | Worker `poznamkovnik-app` | **iPhone a prehliadače začnú s prázdnou aplikáciou** (IndexedDB je viazaná na pôvod); vráti sa len to, čo bolo synchronizované |
+| (A) synchronizácia: `https://sync.poznamkovnik.app` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
+| (A) stránka s odkazmi: `https://poznamkovnik.app` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
+| (A) skúšobný server: `https://sync-skuska.poznamkovnik.app` | len skúšobné zostavy | nič pre používateľov |
 | cesty synchronizácie: `/s/`, `/k/`, `/p/`, `/o/` (odkazy autorovi, 0005) | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
-| neskôr, Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | updater v aplikácii | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
+| Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | `Aktualizacia.kt`, `src-tauri/src/windows/stahovanie.rs` | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
 
 ## Aplikácia (Tauri: Windows a Android) – až po prvej, webovej verzii
 
@@ -31,8 +31,8 @@
 | Windows, jedna bežiaca aplikácia: zámok `Local\app.poznamkovnik`, značky s príponou `.ukaz` a `.ukonci`, prepínače `--na-pozadi` a `--ukonci` | `src-tauri/src/windows/system.rs`, `src-tauri/nsis/ukony.nsh` | nová verzia by sa otvorila popri starej a inštalátor by starú nevedel ukončiť; `--na-pozadi` je zapísaný v počítači každého, kto si zapol spúšťanie s Windows |
 | Windows, spúšťanie po prihlásení: hodnota `Poznámkovník` v kľúči registra `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` | `src-tauri/src/windows/system.rs` | staré spúšťanie by ostalo; odinštalovanie maže práve túto hodnotu |
 | Windows, nastavenia zariadenia `m12.skratka` (`{ ctrl, alt, shift, kod }` alebo `null`), `m12.obsadena`, `m12.zavrete` | `app/src/moduly/windows` | vlastná skratka by sa vrátila na predvolenú a vypnutá by sa zapla |
-| podpisový kľúč Androidu | prostredie `release-android`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android nedá aktualizovať |
-| verejný kľúč aktualizácií Windows | `tauri.conf.json` (updater) | aplikácie s iným kľúčom aktualizáciu odmietnu |
+| podpisový kľúč Androidu aj verzií pre Windows | prostredie `release-android`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android ani Windows nedá aktualizovať |
+| Windows, nová verzia: časť `windows` vo `verzia.json` (`verzia`, `velkost`, `sha256`, `certifikat`, `podpis`), podpísaný text `poznamkovnik-windows-1\n<verzia>\n<veľkosť>\n<sha256>\n`, RSA PKCS #1 v1.5 so SHA-256; súbor `Poznamkovnik-Windows.exe` | `src-tauri/src/windows/aktualizacia.rs`, `scripts/vydanie-android.mjs` | nainštalované aplikácie by novú verziu odmietli a každý by ju musel inštalovať ručne |
 | Android: `allowBackup="false"` a pravidlá, ktoré vylúčia všetko zo zálohy aj z prenosu | manifest Androidu | zapnutie by skopírovalo kľúče do zálohy Google (0003 §8) |
 
 ## Webová aplikácia (iPhone, prehliadač)
@@ -66,6 +66,9 @@
 | upozornenia do zavretej aplikácie: kľúč `dorucovanie` v obchode `miestne`; polia `odber` a `odozvy` v zázname zariadenia v dokumente `ucet`; Id budíka = prvých 8 bajtov HMAC kľúčom `pn1-budik` | jadro (`pripomienky/dorucovanie.ts`, `ucet/dokument.ts`), 0009 B1 | ostatné zariadenia účtu by odber nenašli a pripomienky by na zavretý telefón prestali chodiť; iné Id by si dve verzie prepisovali dookola |
 | správy `budiky` (14) a `budiky_mam` (77); zoznam hostiteľov služieb prehliadačov sa smie len rozširovať | `packages/protokol/src/spravy.ts`, `budiky.ts` | staršie aplikácie a server by si nerozumeli; po odobratí hostiteľa by odbery na ňom prestali platiť |
 | riadok `budiky` v tabuľke `meta` súkromného priestoru a jeho tvar | server (`budiky.ts`) | po zmene by server uložené upozornenia nedoručil; aplikácie by ich nahrali až pri ďalšom otvorení |
+| zvonček nákupu (0019): správy `zvoncek` (15), `zazvon` (16), `videne` (17) a `zvoncek_mam` (78); kľúč upozornenia `nakup` v balíku | `packages/protokol/src/spravy.ts`, `zvoncek.ts`, `sw.js` | server a staršie aplikácie by si nerozumeli; balík na serveri vznikol v predošlej verzii a musí mu rozumieť aj ďalší pomocný skript |
+| riadky `zvoncek:<zariadenie>` a `zvonenia` v tabuľke `meta` rodiny a ich tvar | server (`zvoncek.ts`) | po zmene by zavreté telefóny prestali zvoniť, kým sa aplikácia znova neotvorí |
+| kľúč `zvoncek` v obchode `miestne` a kľúče nastavení zariadenia `nakup-zvoni` (`nie`, `raz`, `opakovane`) a `nakup-ponuka`; odtlačok zvončeka kľúčom `pn1-zvoncek` | jadro (`pripomienky/zvoncek.ts`) | videné veci by boli zase nové, vypnuté zvonenie by sa zaplo a každé zariadenie by zvonček nahralo znova |
 | pripomienky a termíny: druhy dokumentov `pripomienky` a `terminy`, rovnomenné koreňové mapy, mená polí, časti RRULE, hodnoty `true` a `false` v `posunute_na` a `zmazane = 1` a `2` pri presunutom zázname | 0001 §4.2, §4.3 a §5 (M7) | staršie zariadenia v rodine by záznamy nečítali alebo pokazili; nový význam dostane nové pole |
 | dôležité dni: druh dokumentu `ludia` len v súkromnom priestore, koreňové mapy `osoby`, `prilezitosti`, `darceky`, `plany`, mená polí a hodnoty `druh` a `stav`; Id modulu `dni`; cesty `#/dni/<Id>` a `#/dni/plan/<Id>` | 0001 §5 (M8), 0011 | staršie zariadenia by záznamy nečítali alebo pokazili; staršie upozornenie by po ťuknutí nikam neviedlo |
 | `UID` v súbore .ics: `<id>@poznamkovnik` | jadro (`pripomienky/ics.ts`) | pri ďalšom vývoze by sa veci v kalendári človeka zdvojili |

@@ -34,6 +34,7 @@ import {
   type KamUlozit,
   type Kategoria,
   type NastaveniaUctu,
+  type NoveVNakupe,
   type NovaPolozka,
   type Obchod,
   type Okruh,
@@ -785,6 +786,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       // Náhrada nemá server, preto upozornenia do zavretej aplikácie nesľubuje.
       dorucovanie: { teraz: p.teraz, toto: '', spolocne: false, kluc: new Uint8Array(32), zariadenia: () => ({ vsetky: [], odpojene: new Set() }), zapis: async () => {}, posli: () => false, nacitaj: async () => ({}), uloz: async () => {} },
     }),
+    nakup: { nove: new Hodnota<readonly NoveVNakupe[]>([], true), videne: () => p.pockaj(), zbadane: () => {} },
     zaloha: {
       exportuj: async () => {
         await p.pockaj(p.oneskorenie * 5)

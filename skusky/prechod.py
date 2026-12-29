@@ -17,7 +17,7 @@ from zariadenie import (
 
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
-STARA, COMMIT = "0.1.2", "2803ac79521c424ab91cb6a9c634dcc1903585c1"
+STARA, COMMIT = "0.2.0", "4b7652095050498ea085625e87eccffc63e08958"
 NOVA = json.loads((KOREN / "package.json").read_text())["version"]
 
 
@@ -384,6 +384,8 @@ def skuska_j12(s) -> None:
     mama.s.locator("nav").first.wait_for()
     # Offline režim prehliadača patrí oknu, po novom otvorení ho treba zapnúť znova.
     mama.bez_siete()
+    # Aplikácia sa otvorí tam, kde bola, a to sú teraz Poznámky; zoznam sa najprv načíta zo zariadenia.
+    mama.ma_poznamku("Rozvrh")
     mama.fot(str(s.priecinok / "j12-prehlad.png"))
     rovnake(s, pred, mama, "bez internetu sa po prechode otvorí to isté, telo po tele")
     mama.chod("poznamky")
@@ -402,9 +404,9 @@ def skuska_j12(s) -> None:
     novy.chod("pripomienky")
     cakaj(lambda: novy.uloha("Zobrať kostým").count() == 1, "pripomienka po obnove", 60)
     pred = vsetko(mama)
-    # Fotka ostáva len v zariadení, kde vznikla (0002 §8.4), a poradie zoznamov otvorením nezávisí od zariadenia.
-    pred["poznamky"]["Čo zbaliť"]["fotky"] = 0
     cakaj(lambda: len(novy.poznamky()) == len(pred["poznamky"]), "všetky poznámky po obnove", 60)
+    # Od 0.2.0 ide na moje zariadenia aj fotka, len príde až po textoch (0017).
+    cakaj(lambda: poznamka(novy, "Čo zbaliť")["fotky"] == pred["poznamky"]["Čo zbaliť"]["fotky"], "fotka po obnove", 60, 1)
     rovnake(s, pred, novy, "záchranný kód odpísaný v starej verzii vráti v novej všetko")
     s.over(telo(novy_otvor(novy, "Kronika")).count("<p") > 150 and "Dopísané bez internetu." in novy.telo(), "dlhá poznámka je celá aj s dopísaným")
     # Čo išlo do koša v starej verzii, vráti sa v novej aj s textom.
@@ -447,7 +449,7 @@ def spolocne(v: dict) -> dict:
 
 
 def skuska_j13(s) -> None:
-    """Rodina s dvoma verziami: jeden v 0.1.2, druhý už v tejto. Upravujú naraz to isté a nové časti pri tom nikto nepokazí."""
+    """Rodina s dvoma verziami: jeden v poslednej vydanej, druhý už v tejto. Upravujú naraz to isté a nové časti pri tom nikto nepokazí."""
     zacni_v_starej(s)
     mama = s.nove("mama").otvor()
     mama.zacni()

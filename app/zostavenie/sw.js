@@ -194,6 +194,12 @@ self.addEventListener('push', (udalost) => {
         // iPhone rozobral správu sám (deklaratívne upozornenie), ostatné prehliadače ju dajú celú.
         const { title, body, lang, tag, navigate, data, silent } = udalost.notification ?? udalost.data.json().notification
         if (!title || !data) throw new Error('iný tvar')
+        // Zvonček nákupu (0019): ten istý balík príde viackrát a zakaždým má zaznieť. Zmeškaný ani druhý raz nikdy nie je.
+        if (data.kluc === 'nakup') {
+          // Koľko vecí pribudlo, sa tu nevie; číslo doplní aplikácia, keď sa otvorí.
+          await self.navigator.setAppBadge?.().catch(() => {})
+          return await ukaz(title, { body, lang, tag, renotify: true, timestamp: Date.now(), data: { ...data, navigate } })
+        }
         const uzZaznelo = await zapamataj(data, false).catch(() => false)
         // Pamätný deň je bez zvuku a nikdy nie je „zmeškaný“.
         const ticho = silent === true

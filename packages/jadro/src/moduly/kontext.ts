@@ -30,6 +30,8 @@ export interface KontextPriestoru {
   presunPrilohy(dok: IdHex, cielPriestor: IdHex, cielDok: IdHex): Promise<void>
   /** Človek vec zavrel: čo v priestore čaká na spoločnú dávku, má odísť (0006). */
   odosli(): void
+  /** Do zoznamu rodiny pribudla vec; ostatným to má zazvoniť (0019). */
+  pridane(zoznam: IdHex, okruh: 0 | 1): void
   /** Vráti dokument z miestneho koša (0001 §8); pokračuje pod novým Id. */
   vratZMiestnehoKosa(dok: IdHex): Promise<void>
   /** Dokument, ktorého obsah nie je v zariadení ani na serveri, dá do miestneho koša; `false`, keď to tak nie je. */

@@ -52,6 +52,7 @@ function text(u: Upozornenie, pasmo: string, skryty: boolean, kod: string, t: Te
 export const slovaUpozorneni = (t: TextyPripomienok, kod: string): TextyUpozorneni => ({
   upozornenie: (u, { pasmo, skryty }) => text(u, pasmo, skryty, kod, t),
   vyzva: { nadpis: 'Poznámkovník', text: t.balik.vyzva },
+  nakup: (skryty) => (skryty ? { nadpis: t.nakup.skryte, text: '' } : t.nakup.balik),
   zmeskane: t.balik.zmeskane,
   telefon: { kanal: t.pripomienky, odlozit: t.balik.odlozit, zmeskaneNadpis: t.balik.zmeskaneViac, zmeskaneText: t.balik.zmeskaneSkryte },
 })

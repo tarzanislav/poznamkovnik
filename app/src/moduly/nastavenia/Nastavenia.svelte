@@ -8,7 +8,7 @@
   import { pocas } from '../../lib/pokoj'
   import { ulozRozpisane } from '../../lib/rozpisane'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
-  import { FARBY, HODINY, nastavVzhlad, PISMA, REZIMY, txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { FARBY, HODINY, nastavVzhlad, PISMA, REZIMY, RIADKY, txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
   import Lenivo from '../../prvky/Lenivo.svelte'
@@ -111,10 +111,17 @@
 <div class="stranka">
   <header><h1>{txt().moduly.nastavenia}</h1></header>
 
+  <!-- Kým sa Poznámkovník často mení, je nová verzia hneď hore (vlastník 29. 12. 2026). -->
+  <ul class="harok"><Verzia /></ul>
+
   <section class="harok karta" aria-label={txt().nastavenia.vzhlad}>
     <div>
       <h2>{txt().nastavenia.pismo}</h2>
       <Segment popis={txt().nastavenia.pismo} hodnota={vzhlad.teraz.pismo} zmena={(pismo) => nastavVzhlad({ pismo })} moznosti={PISMA.map((id) => ({ id, text: txt().nastavenia.pisma[id] }))} />
+    </div>
+    <div>
+      <h2>{txt().nastavenia.riadky}</h2>
+      <Segment popis={txt().nastavenia.riadky} hodnota={vzhlad.teraz.riadky} zmena={(riadky) => nastavVzhlad({ riadky })} moznosti={RIADKY.map((id) => ({ id, text: txt().nastavenia.vyskyRiadkov[id] }))} />
     </div>
     <div>
       <h2>{txt().nastavenia.rezim}</h2>
@@ -211,7 +218,6 @@
   <section aria-labelledby="{meno}-o">
     <h2 id="{meno}-o">{txt().nastavenia.oAplikacii}</h2>
     <ul class="harok">
-      <Verzia />
       <li>
         <a class="riadok" href={__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk)} target="_blank" rel="noopener noreferrer"><Ikona meno="info" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
       </li>

@@ -116,17 +116,17 @@ export class Aktualizacia {
     if (o.coRobi() || o.dotyk() !== dotyk) return
     if (!zapisSamocinne(o.pamat, o.teraz())) return
     // Neúspech nevadí: stará verzia beží ďalej a ponuka ostáva.
-    await this.prejdi().catch(() => {})
+    await this.prejdi(true).catch(() => {})
   }
 
   /** Prechod na novú verziu, samočinný aj po ťuknutí na „Použiť“. Pri chybe ostáva všetko tak, ako bolo. */
-  async prejdi(): Promise<void> {
+  async prejdi(sama = false): Promise<void> {
     if (this.#prechadza) return
     this.#prechadza = true
     clearInterval(this.#casovacOkna)
     let ponukni = false
     try {
-      if (this.o.platforma.pripravNovuVerziu && !(await this.#priprav())) ponukni = true
+      if (this.o.platforma.pripravNovuVerziu && !(await this.#priprav(sama))) ponukni = true
       else await this.#odovzdaj()
     } finally {
       this.#prechadza = false
@@ -140,7 +140,7 @@ export class Aktualizacia {
   }
 
   /** Stiahne novú verziu, kým človek pokračuje v práci. Vráti, či smie hneď pokračovať oknom systému. */
-  async #priprav(): Promise<boolean> {
+  async #priprav(sama: boolean): Promise<boolean> {
     const { o } = this
     const dotyk = o.dotyk()
     const zrusenie = (this.#zrusenie = new AbortController())
@@ -159,9 +159,9 @@ export class Aktualizacia {
       this.#zrusenie = undefined
       if (ukazane) o.stahuje(undefined)
     }
-    this.#nova = { sama: false }
-    // Kým sa sťahovalo, človek mohol začať písať alebo odísť. Okno systému mu vtedy do toho neskočí, len sa ponúkne.
-    return o.dotyk() === dotyk && !this.#vPozadi
+    this.#nova = { sama: this.#nova?.sama ?? false }
+    // Kým sa sťahovalo, človek mohol začať písať, odísť alebo sa vrátiť. Do toho mu nič neskočí, len sa ponúkne.
+    return o.dotyk() === dotyk && this.#vPozadi === sama
   }
 
   async #odovzdaj(): Promise<void> {

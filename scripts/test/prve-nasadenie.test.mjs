@@ -23,7 +23,7 @@ it('prvé nasadenie podľa návodu: najprv skúška, ostré len ručne, druhé u
   upratat.push(() => rmSync(koren, { recursive: true, force: true }))
   const git = (...a) => execFileSync('git', ['-c', 'user.name=k', '-c', 'user.email=k@example.invalid', ...a], { cwd: koren, encoding: 'utf8' }).trim()
   const zapis = (cesta, text) => { mkdirSync(dirname(join(koren, cesta)), { recursive: true }); writeFileSync(join(koren, cesta), text) }
-  const adresy = (podadresa) => zapis('adresy.json', JSON.stringify({ web: `https://poznamkovnik-app.${podadresa}`, sync: `https://poznamkovnik-sync.${podadresa}` }))
+  const adresy = (domena) => zapis('adresy.json', JSON.stringify({ web: `https://app.${domena}`, sync: `https://sync.${domena}` }))
   const verzia = (v) => { zapis('package.json', JSON.stringify({ version: v })); zapis(`${VZORKY}${v}/zaklad.json`, '{}') }
   /** Žiadosť zlúčená do main. */
   const zluc = (meno, praca) => { git('checkout', '-q', '-b', meno); praca(); git('add', '-A'); git('commit', '-q', '-m', meno); git('checkout', '-q', 'main'); git('merge', '-q', '--no-ff', meno, '-m', `Zlúčenie ${meno}`) }
@@ -62,7 +62,7 @@ it('prvé nasadenie podľa návodu: najprv skúška, ostré len ručne, druhé u
   zapis('README.md', 'x')
   git('add', '-A')
   git('commit', '-q', '-m', 'Základ')
-  zluc('prva', () => { verzia('0.1.0'); adresy('podadresa.invalid') })
+  zluc('prva', () => { verzia('0.1.0'); adresy('domena.invalid') })
   expect(await beh()).toMatchObject({ co: 'nic', suhrn: expect.stringContaining('prostredie release ešte neexistuje') })
   prostredie = CHRANENE
   expect(await beh()).toMatchObject({ co: 'nic', suhrn: expect.stringContaining('Adresy služby ešte nie sú určené') })
@@ -71,7 +71,7 @@ it('prvé nasadenie podľa návodu: najprv skúška, ostré len ručne, druhé u
   expect(await beh('skuska')).toMatchObject({ co: 'skuska', suhrn: expect.stringContaining('neviem povedať') })
 
   // G: skutočné adresy. Zlúčenie samo nič nepripraví a povie, čo ďalej.
-  zluc('adresy', () => adresy('slovo.workers.dev'))
+  zluc('adresy', () => adresy('priklad.app'))
   expect(await beh()).toMatchObject({ co: 'nic', suhrn: expect.stringContaining('Run workflow → vydanie') })
   expect(await beh('vydanie')).toMatchObject({ co: 'vydanie', suhrn: expect.stringContaining('neviem povedať') })
 

@@ -292,6 +292,8 @@ export const en: Texty = {
     prazdnyNadpis: 'The list is empty',
     prazdnyText: 'Type several items at once, separated by commas.',
     sRodinou: 'Shop with family',
+    noveVeci: (n) => poc(n, 'new item', 'new items'),
+    nova: 'new',
     pribudlo: (co) => `New on the list: ${co}`,
     pribudloViac: (n) => `New on the list: ${poc(n, 'item', 'items')}`,
     vsetkoKupene: 'Everything’s bought',
@@ -561,6 +563,8 @@ export const en: Texty = {
     farby: { salvia: 'Sage', 'salvia-tmava': 'Sage, darker night', pastel: 'Abstract', vychod: 'Sunrise', 'vychod-kresba': 'Sunrise, drawn', klasik: 'Black and white', grafit: 'Graphite', slivka: 'Plum' },
     pismo: 'Text size',
     pisma: { bezne: 'Normal', vacsie: 'Larger', najvacsie: 'Largest' },
+    riadky: 'Row height',
+    vyskyRiadkov: { nizke: 'Compact', bezne: 'Normal', vysoke: 'Tall' },
     hodiny: 'Time format',
     lista: {
       nadpis: 'What’s on the bar',

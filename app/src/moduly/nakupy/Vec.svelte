@@ -13,12 +13,15 @@
     polozka,
     clenovia,
     vObchode = false,
+    nova = false,
     prepni,
     uprav,
   }: {
     polozka: Polozka
     clenovia: readonly Clen[]
     vObchode?: boolean
+    /** Pridal ju niekto iný a človek ju vidí prvý raz. */
+    nova?: boolean
     prepni: () => void
     uprav?: () => void
   } = $props()
@@ -36,12 +39,12 @@
     class="hlavne"
     role="checkbox"
     aria-checked={polozka.odskrtnute}
-    aria-label={[polozka.nazov, mnozstvo, polozka.poznamka, ktoBerie, cudzi && txt().nakupy.pridal(cudzi.meno)].filter(Boolean).join(', ')}
+    aria-label={[polozka.nazov, nova && txt().nakupy.nova, mnozstvo, polozka.poznamka, ktoBerie, cudzi && txt().nakupy.pridal(cudzi.meno)].filter(Boolean).join(', ')}
     onclick={prepni}
   >
     <Stvorcek zaskrtnuty={polozka.odskrtnute} />
     <span class="telo">
-      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
+      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if nova}<span class="nova">{txt().nakupy.nova}</span>{/if}{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
       {#if polozka.poznamka}<span class="popis">{polozka.poznamka}</span>{/if}
       {#if ktoBerie}<span class="popis berie">{ktoBerie}</span>{/if}
     </span>
@@ -61,7 +64,7 @@
     grid-template-columns: var(--okraj) minmax(0, 1fr);
     align-items: center;
     min-width: 0;
-    min-height: 58px;
+    min-height: var(--riadok);
     padding: 0;
     border: 0;
     background: none;
@@ -73,7 +76,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 9px 8px 9px 0;
+    padding: var(--rv) 8px var(--rv) 0;
   }
   .riadok-1 {
     display: flex;
@@ -85,10 +88,21 @@
     /* Kým je na názov aspoň toľko miesta, množstvo je vedľa neho; pri veľkom písme prejde pod názov. */
     flex: 1 1 min(5.5em, 100%);
     min-width: 0;
-    font-size: 1.125rem;
+    font-size: var(--p-3);
     font-weight: 550;
-    line-height: 1.3;
+    line-height: 1.25;
     overflow-wrap: anywhere;
+  }
+  .nova {
+    flex: none;
+    align-self: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--pero-jemne);
+    color: var(--pero);
+    font-size: var(--p-1);
+    font-weight: 650;
+    line-height: 1.35;
   }
   .mnozstvo {
     flex: none;
@@ -98,7 +112,7 @@
   .popis {
     color: var(--text-3);
     font-size: var(--p-2);
-    line-height: 1.35;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .berie {
@@ -124,16 +138,16 @@
   }
 
   .velka {
-    --stvorcek: 40px;
+    --stvorcek: 32px;
   }
   .velka .hlavne {
-    min-height: 74px;
+    min-height: var(--riadok-obchod);
   }
   .velka .nazov {
-    font-size: 1.42rem;
+    font-size: var(--p-4);
   }
   .velka .mnozstvo {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
   .velka .popis {
     font-size: var(--p-3);

@@ -294,6 +294,8 @@ export const ru: Texty = {
     prazdnyNadpis: 'Список пуст',
     prazdnyText: 'Можно написать сразу несколько товаров через запятую.',
     sRodinou: 'Покупать с семьёй',
+    noveVeci: (n) => `новое: ${veci(n)}`,
+    nova: 'новое',
     pribudlo: (co) => `Новое в списке: ${co}`,
     pribudloViac: (n) => `Новое в списке: ${veci(n)}`,
     vsetkoKupene: 'Всё куплено',
@@ -563,6 +565,8 @@ export const ru: Texty = {
     farby: { salvia: 'Шалфей', 'salvia-tmava': 'Шалфей, ночь темнее', pastel: 'Абстракция', vychod: 'Рассвет', 'vychod-kresba': 'Рассвет, рисунок', klasik: 'Чёрно-белый', grafit: 'Графит', slivka: 'Слива' },
     pismo: 'Размер текста',
     pisma: { bezne: 'Обычный', vacsie: 'Крупнее', najvacsie: 'Самый крупный' },
+    riadky: 'Высота строк',
+    vyskyRiadkov: { nizke: 'Низкие', bezne: 'Обычные', vysoke: 'Высокие' },
     hodiny: 'Формат времени',
     lista: {
       nadpis: 'Что на панели',

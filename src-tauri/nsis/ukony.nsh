@@ -30,4 +30,19 @@
       ${EndIf}
     ${EndIf}
   FunctionEnd
+
+  ; Tichá alebo samočinná aktualizácia sa nepodarila a aplikácia už skončila: spustí sa tá, ktorá v priečinku je, aby sa
+  ; pripomienky ozývali ďalej.
+  Function .onInstFailed
+    ${If} $PassiveMode = 1
+    ${OrIf} ${Silent}
+      ClearErrors
+      ${GetOptions} $CMDLINE "/R" $R0
+      ${IfNot} ${Errors}
+      ${AndIf} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+        ${GetOptions} $CMDLINE "/ARGS" $R0
+        nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" "$R0"
+      ${EndIf}
+    ${EndIf}
+  FunctionEnd
 !macroend
