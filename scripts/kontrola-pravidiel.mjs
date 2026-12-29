@@ -98,7 +98,7 @@ const ULOHY_S_KLUCOM = {
     uloha: 'nasad',
     prostredie: 'release',
     tajomstva: ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'],
-    odtlacok: 'a07c1fbaa20de75261896e43c037057add726bce5c63371ff633b677e9d4bf47',
+    odtlacok: '2f44490a6dd8a5523005ad4dd5ad40fab33a5f6479543710d7fe55f98bc5722e',
   },
   '.github/workflows/android-vydanie.yml': {
     uloha: 'vydaj',
@@ -110,9 +110,10 @@ const ULOHY_S_KLUCOM = {
   },
 }
 
+/** Adresu na workers.dev nemajú: na vlastnú doménu ich pripojí nasadenie podľa adresy.json (0004). */
 const ZAKLAD_WORKERA = {
   compatibility_date: /^20\d\d-\d\d-\d\d$/,
-  workers_dev: true,
+  workers_dev: false,
   preview_urls: false,
   send_metrics: false,
   observability: { enabled: false },
@@ -136,7 +137,8 @@ export const WORKERY = {
   'server/web/wrangler.jsonc': { ...ZAKLAD_WORKERA, name: 'poznamkovnik-app', assets: { directory: '../../app/dist' } },
   'server/stranka/wrangler.jsonc': { ...ZAKLAD_WORKERA, name: 'poznamkovnik', assets: { directory: '../../obsah/stranka' } },
   'server/skuska/wrangler.jsonc': {
-    ...ZAKLAD_WORKERA, name: 'poznamkovnik-skuska', main: 'index.ts',
+    // Skúša sa skôr, než je doména, a potom sa zmaže.
+    ...ZAKLAD_WORKERA, workers_dev: true, name: 'poznamkovnik-skuska', main: 'index.ts',
     durable_objects: { bindings: [{ name: 'SKUSKA', class_name: 'Skuska' }] },
     migrations: [{ tag: 'v1', new_sqlite_classes: ['Skuska'] }],
   },

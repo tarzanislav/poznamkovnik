@@ -106,7 +106,7 @@ describe('kontrola pravidiel repozitára', () => {
       (o) => { o.routes = ['example.sk/*'] },
       (o) => { o.build = { command: 'x' } },
       (o) => { o.r2_buckets = [] },
-      (o) => { o.workers_dev = false },
+      (o) => { o.workers_dev = !o.workers_dev },
       (o) => { o.preview_urls = true },
       (o) => { o.observability.enabled = true },
       (o) => { o.name = 'iny' },

@@ -1,32 +1,32 @@
 # 0004 – Prevádzka
 
-- Stav: **podľa rozhodnutia vlastníka z 22. 12. 2026 večer** (bezplatná prevádzka; nahrádza predošlý návrh s vlastnou doménou)
+- Stav: **podľa rozhodnutí vlastníka z 22. 12. 2026** (bezplatná prevádzka) **a z 28. 12. 2026** (vlastná platená doména hneď, ešte pred prvým vydaním)
 - Súvisí: 0002 (server), 0003 (šifrovanie), `docs/nemenne-hodnoty.md`
 
 ## Rozhodnutie
 
-1. Prevádzka nestojí nič. Beží na **druhom, bezplatnom účte Cloudflare** vlastníka bez platobných údajov. Účet aj jeho podadresa na `workers.dev` majú všeobecný názov; účet použije aj iný projekt vlastníka.
+1. Prevádzka nestojí nič, platí sa len ročný poplatok za doménu. Beží na **druhom účte Cloudflare** vlastníka v bezplatnom pláne Workers. Účet má všeobecný názov; používajú ho aj iné projekty vlastníka.
 2. Poznámkovník má vlastné Workery, vlastné úložisko, vlastný repozitár a vlastný kľúč na nasadenie. S iným projektom nezdieľa kód ani dáta. Spoločný je denný limit účtu.
-3. Vývoj a skúšky bežia na `workers.dev`. **O vlastnej doméne rozhodne vlastník skôr, než aplikáciu dostane rodina** (dôvod nižšie).
+3. **Aplikácia beží na vlastnej doméne od prvého vydania** (dôvod nižšie). Na `workers.dev` je len skúšobný program jurisdikcie EÚ; ostatné Workery tam adresu nemajú.
 4. Prvá verzia je webová aplikácia pre prehliadač a iPhone. Windows a Android prídu neskôr; ich inštalátory a zisťovanie novej verzie pôjdu z GitHub Releases.
 5. Prílohy na serveri sú `vypnute` (0002 §8.4), väčšia fotka ostáva v zariadení, kde vznikla. **Od 0.2.0 dostanú ostatní čitateľnú zmenšenú fotku** bežnou synchronizáciou (0017); do 0.1.2 sa neprenášal ani náhľad. Aplikácia pri fotke napíše, čo kde je, aby si nikto nemyslel, že je zálohovaná celá.
 6. Nasadzuje sa len z vetvy `main`, cez GitHub Actions, po schválení vlastníkom v prostredí `release`.
 
 ## Adresy a zdroje
 
-`<podadresa>` je meno účtu na `workers.dev`. Vyberie ho vlastník raz, pri založení účtu, a nemení sa.
+`<doména>` je vlastná doména, registrovaná a spravovaná v tom istom účte Cloudflare ako Workery. Po prvom vydaní sa nemení.
 
 | Adresa | Čo tam je | Worker |
 | --- | --- | --- |
-| `poznamkovnik-app.<podadresa>.workers.dev` | webová aplikácia; pôvod, na ktorý sa viažu miestne dáta | `poznamkovnik-app` – len statické súbory |
-| `poznamkovnik-sync.<podadresa>.workers.dev` | synchronizácia: `/s/`, `/k/`, `/p/` | `poznamkovnik-sync` – väzby `PRIESTOR`, `SCHRANKA` (Durable Objects, `eu`) |
-| `poznamkovnik-sync-skuska.<podadresa>.workers.dev` | skúšobný server bez údajov ľudí | `poznamkovnik-sync-skuska` |
-| `poznamkovnik.<podadresa>.workers.dev` | stránka s odkazmi, návody, zásady súkromia | `poznamkovnik` – len statické súbory |
+| `app.<doména>` | webová aplikácia; pôvod, na ktorý sa viažu miestne dáta | `poznamkovnik-app` – len statické súbory |
+| `sync.<doména>` | synchronizácia: `/s/`, `/k/`, `/p/` | `poznamkovnik-sync` – väzby `PRIESTOR`, `SCHRANKA` (Durable Objects, `eu`) |
+| `sync-skuska.<doména>` | skúšobný server bez údajov ľudí | `poznamkovnik-sync-skuska` |
+| `<doména>` | stránka s odkazmi, návody, zásady súkromia | `poznamkovnik` – len statické súbory |
 | `github.com/tarzanislav/poznamkovnik/releases/latest/download/…` | neskôr: `verzia.json`, inštalátor Windows, APK | – |
 
 - Webová aplikácia a stránka s odkazmi sú dva pôvody. Na pôvode, ktorý drží kľúče, nie je nič iné než aplikácia.
-- Aplikácia nepoužíva cookies; na spoločnej podadrese by ich mohol nastaviť aj susedný Worker.
-- **Adresy sa v kóde nepíšu napevno.** Sú v jedinom súbore `adresy.json` v koreni repozitára; číta ho zostavenie aplikácie, webu aj servera a stráži ho test V10.
+- Aplikácia nepoužíva cookies. Na doméne nesmie bežať nič iné než tieto štyri Workery.
+- **Adresy sa v kóde nepíšu napevno.** Sú v jedinom súbore `adresy.json` v koreni repozitára; číta ho zostavenie aplikácie, webu aj servera a stráži ho test V10. Z neho berie doménu aj nasadenie (`wrangler deploy --domains`), v konfigurácii Workerov nie je. Nástroj pri každom nasadení pripojí Worker na jeho adresu, záznam v DNS a certifikát založí Cloudflare a adresu na `workers.dev` vypne.
 - Mená súborov vo vydaní budú stále: `verzia.json`, `Poznamkovnik-Windows.exe`, `Poznamkovnik-Android.apk`.
 
 ## Čo bezplatná prevádzka znamená
@@ -34,18 +34,20 @@
 | Vlastnosť | Následok | Čo s tým robíme |
 | --- | --- | --- |
 | Po dosiahnutí denného limitu (100 000 požiadaviek, 100 000 zapísaných a 5 miliónov prečítaných riadkov) požiadavky zlyhajú do polnoci UTC. Nič sa neúčtuje. | Synchronizácia sa zastaví, aplikácia beží ďalej. | Klient prejde do stavu `pozastavene` a nič nestratí (0002 §5, §10). |
-| Adresa na `workers.dev` nemá zónu, teda ani pravidlá firewallu a obmedzenie požiadaviek. | Kto pošle 100 000 požiadaviek, vypne synchronizáciu do polnoci UTC. Dáta tým nezíska ani nepokazí. | Prijaté riziko. Worker odmieta chybné požiadavky skôr, než sa dotkne objektu. Obmedzenie podľa adresy vo Workeri chráni zapísané riadky, nie počet požiadaviek. |
+| Kto pošle 100 000 požiadaviek, vypne synchronizáciu do polnoci UTC. | Dáta tým nezíska ani nepokazí. | Vlastná doména má firewall pred Workerom: v bezplatnom pláne jedno pravidlo na počet požiadaviek z jednej adresy za 10 sekúnd (návod, časť G). Zastaví jeden počítač, nie útok z mnohých adries; to ostáva prijaté riziko. Worker odmieta chybné požiadavky skôr, než sa dotkne objektu. |
 | Denný limit je spoločný s iným projektom na účte. | Jeden projekt môže zastaviť druhý do polnoci UTC. | Úsporná synchronizácia (posielajú sa len zmeny, v dávkach, bez pravidelného pýtania), strop zapísaných riadkov (0002 §9), strop spojení na zariadenie (0002 §9). Hranica 80 000 riadkov sa zníži, ak ju druhý projekt bude potrebovať. |
-| Kľúč na nasadenie platí pre všetky Workery účtu; na jeden Worker sa obmedziť nedá. | Kto získa kľúč druhého projektu, vie prepísať aj webovú aplikáciu, ktorej ľudia dôverujú svoje kľúče. | Oba kľúče sú len v prostrediach s povinným schválením. Ak to vlastník bude chcieť vylúčiť úplne, Poznámkovník dostane ešte jeden bezplatný účet; kód sa nemení. |
+| Kľúč s právom na všetky Workery účtu vie prepísať aj Workery iného projektu. | Kto získa kľúč druhého projektu, vie prepísať aj webovú aplikáciu, ktorej ľudia dôverujú svoje kľúče. | Cloudflare od 15. 9. 2026 dovoľuje kľúč obmedziť na vybrané, už existujúce Workery ([roly](https://developers.cloudflare.com/workers/authorization/workers/)). Vlastník 28. 12. 2026 rozhodol, že kľúče ostatných projektov takto obmedzí **pred prvým ostrým vydaním**; kľúč Poznámkovníka hneď po ňom (Worker vie vytvoriť len širší kľúč). Všetky kľúče sú v prostrediach s povinným schválením. |
 | Čas procesora 10 ms na požiadavku. | Overenie podpisov a parsovanie musí byť lacné. | Merať na skúšobnom serveri. |
-| Vypnutie v núdzi | | Vlastník v paneli Cloudflare vypne Workeru `poznamkovnik-sync` adresu `workers.dev`. |
+| Vypnutie v núdzi | | Vlastník v paneli Cloudflare odpojí Workeru `poznamkovnik-sync` jeho adresu. |
 | Bez R2 | Väčšia fotka ostáva v zariadení, kde vznikla. | Ostatní majú čitateľnú zmenšenú (0017) a aplikácia to pri fotke napíše. |
-| Niektoré školské siete môžu `workers.dev` blokovať. | Synchronizácia tam nepôjde. | Aplikácia beží offline a dobehne to inde. |
+| Niektoré školské siete môžu novú doménu alebo spojenie WebSocket blokovať. | Synchronizácia tam nepôjde. | Aplikácia beží offline a dobehne to inde. |
 
 ## Vlastná doména
 
-- **Rozhoduje sa pred rodinou, nie po nej.** V prehliadači a na iPhone sú miestne dáta viazané na adresu. Po zmene adresy si človek aplikáciu pridá na plochu znova a spáruje ju QR kódom alebo záchranným kódom; vráti sa to, čo bolo synchronizované. Nesynchronizované zmeny a fotky v plnej veľkosti by stratil.
+- **Vlastník o nej rozhodol 28. 12. 2026**, ešte pred prvým vydaním. V prehliadači a na iPhone sú miestne dáta viazané na adresu. Po zmene adresy si človek aplikáciu pridá na plochu znova a spáruje ju QR kódom alebo záchranným kódom; vráti sa to, čo bolo synchronizované. Nesynchronizované zmeny a fotky v plnej veľkosti by stratil.
 - Ak by sa adresa predsa menila neskôr, stará pobeží súbežne a aplikácia na nej ukáže návod a ponúkne export.
+- **Doména sa nesmie stratiť.** Automatické predĺženie je zapnuté a platobná karta platná. Kto by získal prepadnutú doménu, podával by ľuďom vlastnú aplikáciu na adrese, ktorej dôverujú.
+- **Cloudflare nesmie stránky na ceste meniť.** Meranie návštevnosti, skrývanie e-mailových adries, Rocket Loader a ochrana pred robotmi vkladajú do stránky vlastný kód. V doméne sú vypnuté (návod, časť A2). Keby niektoré ostalo zapnuté, politika obsahu cudzí skript nespustí a overenie webu po nasadení skončí červeno.
 - Neskoršie aplikácie pre Windows a Android od adresy webu nezávisia, novú dostanú aktualizáciou.
 - Stará aj nová adresa môžu viesť na ten istý Worker, rady obálok ostanú.
 
@@ -69,13 +71,13 @@ Nastavenie GitHubu robí vlastník:
 - Vetva `main`: len cez žiadosť, povinná kontrola, zákaz prepisovania histórie a mazania, automatické zlúčenie vypnuté.
 - Secret scanning a Push protection zapnuté, akcie pripnuté na celý SHA, predvolený token úloh len na čítanie.
 
-Kľúč na nasadenie patrí účtu, nie osobe (Account API token), a má jediné oprávnenie Workers Scripts: Edit. Pomocníci prístup k účtu Cloudflare nemajú.
+Kľúč na nasadenie patrí účtu, nie osobe (Account API token), a má dve oprávnenia: Workers Scripts: Edit pre účet a Workers Routes: Edit len pre vlastnú doménu. Druhé treba pri každom nasadení, nielen pri prvom. Iné nepotrebuje: overené 28. 12. 2026 podľa dokumentácie a podľa volaní, ktoré nástroj naozaj robí. Pomocníci prístup k účtu Cloudflare nemajú.
 
 Návrat späť: vrátením nasadenia v Cloudflare. Nová, premenovaná alebo zmazaná trieda Durable Object sa vrátiť nedá.
 
 ## Pravidlá konfigurácie
 
-- `workers_dev: true`, `preview_urls: false`, `send_metrics: false`, žiadne `routes`, žiadna väzba okrem `PRIESTOR` a `SCHRANKA` (a `SKUSKA` v skúšobnom programe).
+- `workers_dev: false` (len skúšobný program `true`), `preview_urls: false`, `send_metrics: false`, žiadne `routes`, žiadna väzba okrem `PRIESTOR` a `SCHRANKA` (a `SKUSKA` v skúšobnom programe).
 - Prepínače `PRILOHY` a `UPOZORNENIA` sú `zapnute` alebo `vypnute`, predvolene `vypnute`. Zapnutie upozornení má vlastný postup (0009 B6).
 - Limity (`UCTY_MAX`, `VELKOST_MAX_MB`, `RIADKY_MAX`, `CITANIE_MAX`, `PRIESTORY_ADRESA_MAX`, `CERSTVE_DNI`) sú premenné Workera. V núdzi sa dajú zmeniť v paneli Cloudflare hneď; ďalšie nasadenie ich vráti na hodnotu z repozitára.
 - CI porovná každý `wrangler.jsonc` s bielym zoznamom mien, väzieb a tried; neznámy kľúč je chyba.
@@ -96,7 +98,7 @@ Návrat späť: vrátením nasadenia v Cloudflare. Nová, premenovaná alebo zma
 
 ## Zvažované a zavrhnuté
 
-- **Vlastná doména hneď:** krajšia adresa a pravidlá zóny, ale ročný poplatok. Rozhodne sa pred rodinou.
+- **Natrvalo `workers.dev`:** bez poplatku, ale bez firewallu pred Workerom, s adresou spoločnou pre všetky projekty účtu a s rizikom, že ju školské siete blokujú.
 - **Hlavný účet vlastníka, na ktorom beží jeho väčší projekt:** spoločné limity a kľúč platný pre oba projekty na mieste, kde záleží najviac.
 - **`verzia.json` na Cloudflare:** adresa by sa musela navždy udržiavať a poradie nasadenia by bolo zložitejšie.
 - **Workers Builds:** nasadzuje hneď po zlúčení, bez schválenia, a nezaručí poradie server → web → aplikácie.
