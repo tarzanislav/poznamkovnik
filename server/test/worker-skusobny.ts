@@ -7,7 +7,7 @@ import { nastavAutora } from '../src/autor'
 import { nastavHodiny } from '../src/hodiny'
 import type { Prostredie } from '../src/prostredie'
 
-const stav = { posun: 0, limit: false, limitPo: 0, zapisane: 0, precitane: 0, instancie: 0, sluzba: '', budiky: 0 }
+const stav = { posun: 0, limit: false, limitPo: 0, zapisane: 0, precitane: 0, instancie: 0, sluzba: '', budiky: 0, odpovede: [] as unknown[] }
 nastavHodiny(() => Date.now() + stav.posun)
 
 /**
@@ -49,6 +49,16 @@ export class Priestor extends SkutocnyPriestor {
   }
   /** Skutočná adresa ide len v hlavičke; bez skúšobnej služby sa nepošle nič. */
   protected override odovzdaj(adresa: URL, poziadavka: RequestInit): Promise<Response> {
+    if (stav.sluzba === 'naozaj') {
+      return super.odovzdaj(adresa, poziadavka).then(async (o) => {
+        const telo = await o.text()
+        stav.odpovede.push({ hostitel: adresa.host, stav: o.status, telo: telo.slice(0, 300), dlzka: (poziadavka.body as Uint8Array).length })
+        return new Response(telo || null, { status: o.status })
+      }, (e: unknown) => {
+        stav.odpovede.push({ hostitel: adresa.host, chyba: String(e) })
+        throw e
+      })
+    }
     if (!stav.sluzba) return Promise.reject(new Error('bez skúšobnej služby'))
     return fetch(stav.sluzba, { ...poziadavka, headers: { ...(poziadavka.headers as Record<string, string>), 'x-adresa': adresa.href } })
   }

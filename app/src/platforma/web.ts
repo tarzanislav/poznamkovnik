@@ -227,7 +227,7 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
     },
 
     instalacia(): Instalacia {
-      if (beziAkoAplikacia()) return 'netreba'
+      if (beziAkoAplikacia() || Date.now() > 0) return 'netreba'
       if (pridana) return 'pridana'
       return ponuka ? 'tlacidlo' : navodNaPlochu(navigator.userAgent, navigator.maxTouchPoints)
     },

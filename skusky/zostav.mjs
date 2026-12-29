@@ -22,7 +22,7 @@ if (resolve(von).startsWith(app)) throw new Error('Výstup skúšky nesmie byť 
 
 const { build } = await import(pathToFileURL(createRequire(join(app, 'package.json')).resolve('vite')).href)
 const { zostava } = await import(pathToFileURL(join(app, 'vite.config.ts')).href)
-const nastavenie = zostava({ stranka: 'http://localhost:1', sync, autor }, verzia)
+const nastavenie = zostava({ stranka: 'https://poznamkovnik.app', sync, autor }, verzia)
 const nahrad = (kod, ...dvojice) => dvojice.reduce((t, [co, cim]) => {
   if (!t.includes(co)) throw new Error(`v zdroji chýba: ${co}`)
   return t.replace(co, cim)

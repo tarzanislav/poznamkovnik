@@ -84,7 +84,7 @@ function podaj(poziadavka, odpoved, subor, h) {
 // Upozornenia idú miestnej náhrade služby prehliadača, nikdy skutočnej.
 const sluzba = await spustiSkusobnuSluzbu()
 const odbery = []
-const spusti = (nastavenia = {}, moznosti = {}) => spustiSkusobnyServer({ ...moznosti, nastavenia: { POVODY_NAVYSE: `http://localhost:${WEB}`, SKUSOBNA_SLUZBA: sluzba.url, ...nastavenia } })
+const spusti = (nastavenia = {}, moznosti = {}) => spustiSkusobnyServer({ ...moznosti, nastavenia: { POVODY_NAVYSE: `http://localhost:${WEB}`, SKUSOBNA_SLUZBA: process.env.SKUSKY_SLUZBA ?? sluzba.url, ...nastavenia } })
 let server = await spusti()
 
 /** Stav siete zariadenia: `ide`, `odpojena` (spojenie sa nenadviaže), `hlucha` (nadviaže sa, ale nič neprejde). */
