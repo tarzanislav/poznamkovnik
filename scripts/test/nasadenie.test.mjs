@@ -66,6 +66,12 @@ describe('nasadenie', () => {
     }
     await expect(overServer(server.url, 'https://tauri.localhost', 'miestna', 1)).rejects.toThrow()
   })
+  it('server, ku ktorému niekto pridal cookie alebo hlásenie návštev, neprejde a ďalej sa nenasadzuje', async () => {
+    const server = createServer((_, o) => o.writeHead(426, { nel: '{}' }).end())
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+    await expect(overServer(`http://127.0.0.1:${server.address().port}`, 'https://x.example', 'a', 1)).rejects.toThrow('hlavička nel')
+    server.close()
+  })
   it('na novú adresu sa čaká, kým neodpovie čokoľvek; keď neodpovie nikdy, povie, čo pozrieť', async () => {
     const server = createServer((_, o) => o.writeHead(503).end())
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
