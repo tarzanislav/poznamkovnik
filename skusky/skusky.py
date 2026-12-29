@@ -2418,7 +2418,11 @@ def skuska_t(s: Skuska) -> None:
     cakaj(lambda: komu.inner_text().strip() == "Len ja", "poznámka znova len moja")
     cakaj(lambda: not any("klinci 0" in p for p in otec.poznamky()), "poznámka u otca zmizla", 40)
     mama.zavri_poznamku()
-    s.over(sum("klinci 0" in p for p in mama.poznamky()) == 1, "ukázanie rodine sa dá jedným ťuknutím vziať späť a poznámka je stále jedna")
+    # Zoznam sa po zavretí poznámky ešte vykresľuje; dvakrát však nesmie byť ani potom.
+    mama.ma_poznamku("klinci 0")
+    mama.s.wait_for_timeout(1_500)
+    kolko = sum("klinci 0" in p for p in mama.poznamky())
+    s.over(kolko == 1, f"ukázanie rodine sa dá jedným ťuknutím vziať späť a poznámka je stále jedna (v zozname {kolko}×)")
 
     # Pod fotkou je jedna veta o tom, kto ju uvidí a kde ostáva väčšia; podrobne to skúša časť foto.
     from PIL import Image
