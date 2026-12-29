@@ -44,7 +44,7 @@
   >
     <Stvorcek zaskrtnuty={polozka.odskrtnute} />
     <span class="telo">
-      <span class="riadok-1"><span class="nazov">{polozka.nazov}{#if nova}<span class="nova">{txt().nakupy.nova}</span>{/if}</span>{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
+      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if nova}<span class="nova">{txt().nakupy.nova}</span>{/if}{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
       {#if polozka.poznamka}<span class="popis">{polozka.poznamka}</span>{/if}
       {#if ktoBerie}<span class="popis berie">{ktoBerie}</span>{/if}
     </span>
@@ -94,8 +94,8 @@
     overflow-wrap: anywhere;
   }
   .nova {
-    display: inline-block;
-    margin-left: 8px;
+    flex: none;
+    align-self: center;
     padding: 1px 7px;
     border-radius: 999px;
     background: var(--pero-jemne);
@@ -103,7 +103,6 @@
     font-size: var(--p-1);
     font-weight: 650;
     line-height: 1.35;
-    vertical-align: 0.1em;
   }
   .mnozstvo {
     flex: none;
