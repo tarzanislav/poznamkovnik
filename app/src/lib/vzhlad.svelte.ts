@@ -47,14 +47,30 @@ const jazykyZariadenia = (): readonly string[] => (typeof navigator === 'undefin
 /** Texty modulov, ktoré sa načítali až pri otvorení; po zmene jazyka sa vymenia spolu s ostatnými. */
 const textyModulov: ((jazyk: Jazyk) => Promise<unknown>)[] = []
 
+/** Jazyky, ktoré sa práve načítavajú. */
+const nacitavane = new Set<Promise<void>>()
+
 /** Modul s vlastnými textami ich pred prvým zobrazením takto prihlási. */
 export async function pripojTexty(nacitajModul: (jazyk: Jazyk) => Promise<unknown>): Promise<void> {
   textyModulov.push(nacitajModul)
-  await Promise.all([...nacitane.keys()].map(nacitajModul))
+  // Načítavanie, ktoré začalo skôr, o tomto module nevie; bez čakania by sa zobrazil bez textov.
+  await Promise.allSettled(nacitavane)
+  // Keď sa zvolený jazyk načítať nedá, celá aplikácia je po slovensky (`txt`).
+  await Promise.all([...(nacitane.size > 0 ? nacitane.keys() : (['sk'] as const))].map(nacitajModul))
 }
 
 async function nacitaj(jazyk: Jazyk): Promise<void> {
   if (nacitane.has(jazyk)) return
+  const praca = nacitajVsetky(jazyk)
+  nacitavane.add(praca)
+  try {
+    await praca
+  } finally {
+    nacitavane.delete(praca)
+  }
+}
+
+async function nacitajVsetky(jazyk: Jazyk): Promise<void> {
   await Promise.all(textyModulov.map((f) => f(jazyk)))
   const texty: Texty = jazyk === 'sk' ? sk : await NACITANIE[jazyk]()
   nacitane.set(jazyk, { ...sNezlomitelnymi(texty, jazyk), kod: kodPreZariadenie(jazyk, texty.kod, jazykyZariadenia()) })

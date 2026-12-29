@@ -224,8 +224,8 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   // ── plán, ktorý sa nedá prečítať ──
   const VYZVA = 'Open Poznámkovník to keep your reminders coming.'
   shell(`run-as ${ID} sh -c 'echo pokazene > ${SUBOR}'`)
-  // Systém o zmene hodín povie aplikácii a tá chce z plánu určiť ďalší budík.
-  await nastavCas(teraz() + 2000)
+  // Systém o zmene hodín povie aplikácii a tá chce z plánu určiť ďalší budík. Posun do sekundy systém neohlási.
+  await nastavCas(teraz() + 4000)
   const vyzvy = await prideOznamenie((o) => o.text === VYZVA, 60).catch((e) => (console.log(e.message), []))
   over(vyzvy.some((o) => o.text === VYZVA && o.nadpis === 'Poznámkovník'), `keď sa plán nedá prečítať, telefón vyzve otvoriť aplikáciu ${JSON.stringify(vyzvy)}`)
   snimka('p7-necitatelny-plan')
