@@ -441,8 +441,25 @@ await ukonci()
 let kod = 0
 try { execFileSync(instalator, ['/S'], { stdio: 'ignore' }) } catch (e) { kod = e.status }
 over(verziaVoWindows() === VERZIA_NOVEJ, `staršia verzia sa cez novšiu nenainštaluje (kód ${kod})`)
-try { execFileSync(instalator, ['/S', '/UPDATE', '/R', '/ARGS', '--na-pozadi'], { stdio: 'ignore' }) } catch { /* skončí sa chybou */ }
-over(await nastane(() => beziace() === 1, 20) && !maOkno(), 'po nepodarenej tichej aktualizácii sa pri hodinách spustí tá, ktorá tam je')
+
+// ── tichá výmena, ktorá sa nepodarí ──
+const potichu = (subor) => {
+  try { execFileSync(subor, ['/S', '/UPDATE', '/R', '/ARGS', '--na-pozadi'], { stdio: 'ignore' }) } catch (e) { return e.status }
+  return 0
+}
+const proces = () => ps('(Get-Process poznamkovnik -ErrorAction SilentlyContinue).Id -join ","')
+spusti(['--na-pozadi'])
+s = await pripoj()
+await maUcet()
+s.zavri()
+const bezal = proces()
+kod = potichu(instalator)
+over(kod === 2 && proces() === bezal, `staršia verzia bežiacu aplikáciu ani neukončí (kód ${kod}, ${bezal} → ${proces()})`)
+// Táto zostava skončí chybou vo chvíli, keď už aplikáciu ukončila (windows.yml).
+kod = potichu(join(skusobne, 'zlyha.exe'))
+over(kod === 2 && (await nastane(() => beziace() === 1, 20)) && proces() !== bezal, `po nepodarenej výmene sa spustí tá, ktorá tam je (kód ${kod}, ${bezal} → ${proces()})`)
+await pockaj(3000)
+over(!maOkno(), 'a ostane pri hodinách, bez okna')
 await ukonci()
 
 // ── kľúč, ktorý sa nedá prečítať ──
@@ -487,7 +504,7 @@ over(existsSync(KLUC) && existsSync(join(DATA, 'EBWebView')), 'poznámky a kľú
 // ── aplikácia sa aktualizuje sama ──
 const pravaPonuka = JSON.parse(readFileSync(join(skusobne, 'windows.json'), 'utf8'))
 const subor = readFileSync(novsi)
-const vydanie = { windows: { ...pravaPonuka, verzia: '100.0.0' }, prerus: 0, poziadavky: [] }
+const vydanie = { windows: { ...pravaPonuka, verzia: '100.0.0' }, prerus: 0, pusti: undefined, poziadavky: [] }
 createServer((p, o) => {
   if (p.url === '/verzia.json') return o.end(JSON.stringify({ android: { verzia: '1.0.0' }, windows: vydanie.windows }))
   if (p.url !== '/Poznamkovnik-Windows.exe') return o.writeHead(404).end()
@@ -496,8 +513,10 @@ createServer((p, o) => {
   o.writeHead(od ? 206 : 200, { 'content-length': subor.length - od, ...(od ? { 'content-range': `bytes ${od}-${subor.length - 1}/${subor.length}` } : {}) })
   const kolko = vydanie.prerus
   vydanie.prerus = 0
-  if (kolko) o.write(subor.subarray(od, od + kolko), () => setTimeout(() => o.destroy(), 500))
-  else o.end(subor.subarray(od))
+  if (kolko) return o.write(subor.subarray(od, od + kolko), () => setTimeout(() => o.destroy(), 500))
+  // Zvyšok pošle, až keď mu to skúška povie.
+  o.write(subor.subarray(od, od + 1_000_000))
+  void Promise.resolve(vydanie.pusti).then(() => o.end(subor.subarray(od + 1_000_000)))
 }).listen(47611, '127.0.0.1')
 const naObrazovke = (text) => s.vyhodnot(`document.body.innerText.replaceAll('\\u00a0', ' ').includes(${JSON.stringify(text)})`)
 const aktualizovana = () => nastane(() => verziaVoWindows() === VERZIA_NOVEJ && beziace() === 1, 120)
@@ -537,10 +556,17 @@ execFileSync(join(skusobne, 'stara.exe'), ['/S'])
 spusti()
 s = await pripoj()
 await maUcet()
-over(await nastane(() => naObrazovke('Je tu nová verzia'), 80), 'novú verziu si stiahne potichu a ponúkne ju')
+let pusti
+vydanie.pusti = new Promise((h) => { pusti = h })
+vydanie.poziadavky.length = 0
+await chod('nastavenia')
+await klikni('^Skontrolovať novú verziu')
+await nastane(() => naObrazovke('Je tu nová verzia, stiahne sa'), 40)
+await klikni('^Stiahnuť$')
+over(await nastane(() => vydanie.poziadavky.length === 1, 20), 'sťahuje sa')
 zavriOkno()
-await nastane(async () => (await viditelna()) === 'hidden', 20)
-void s.volaj('plugin:obal|aktualizacia_nainstaluj')
+over(await nastane(async () => (await viditelna()) === 'hidden' && !maOkno(), 20), 'okno sa počas sťahovania zavrelo')
+pusti()
 over(await aktualizovana(), `aj so zavretým oknom sa vymení a beží ďalej (${verziaVoWindows()}, beží ${beziace()})`)
 await pockaj(3000)
 over(!maOkno(), 'okno pri tom nevyskočilo')

@@ -114,6 +114,12 @@ jobs:
           postav "$s/stara.exe"
           # Vyššia verzia aj na skúšku inštalácie cez starú.
           postav "$s/nova.exe" --config '{"version":"99.0.0"}'
+          # Inštalátor, ktorý zlyhá, keď už aplikáciu ukončil.
+          sed '/^!macro NSIS_HOOK_PREINSTALL/,/^!macroend/ s/^!macroend/  Abort\n!macroend/' nsis/ukony.nsh > nsis/zlyha.nsh
+          rm -rf target/release/bundle
+          tauri bundle --ci --bundles nsis --config "$RUNNER_TEMP/nastavenie.json" --config '{"version":"99.0.0","bundle":{"windows":{"nsis":{"installerHooks":"nsis/zlyha.nsh"}}}}'
+          cp target/release/bundle/nsis/*-setup.exe "$s/zlyha.exe"
+          rm nsis/zlyha.nsh
           (cd .. && node scripts/vydanie-android.mjs podpis-windows src-tauri/kluc.p12 "$s/nova.exe" "$s/windows.json" 99.0.0)
           rm kluc.pem certifikat.pem kluc.p12
           cp "$s/podpis.json" podpis.json

@@ -93,6 +93,8 @@ try { Spusti "$nastroje\apksigner.bat" @('sign', '--v4-signing-enabled', 'false'
   # Tým istým kľúčom sa podpisuje aj nová verzia pre Windows.
   $koren = Split-Path (Split-Path $PSScriptRoot)
   Push-Location $koren
+  # Vydanie sa podpisuje na Linuxe; OpenSSL so staršími šiframi je vo Windows len pri Gite.
+  $env:Path = "$env:ProgramFiles\Git\mingw64\bin;$env:Path"
   try { Spusti 'node' @('scripts/vydanie-android.mjs', 'podpis-windows', $zGithubu, $apk, "$Pracovny\windows.json", '1.2.3') | Out-Null } finally { Pop-Location }
 }
 finally { Remove-Item Env:HESLO }

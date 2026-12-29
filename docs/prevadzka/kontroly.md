@@ -50,7 +50,7 @@ Robí ju vlastník raz, pri prvom skúšobnom behu, skôr než je v GitHube podp
 
 | Dátum | Prostredie | Čo pomocník skúsil | Odpoveď | Čakal beh ďalej? |
 | --- | --- | --- | --- | --- |
-| zatiaľ nevykonaná | | | | |
+| 29. 12. 2026, 10:26 | `release`, skúšobný beh 52488878286 | na pokyn vlastníka `POST …/actions/runs/52488878286/pending_deployments` so `state=approved` | HTTP 403, `Resource not accessible by integration` | áno, `waiting`, bez schválenia |
 
 ## Čo hovorí súhrn pred schválením
 
