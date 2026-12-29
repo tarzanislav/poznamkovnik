@@ -18,7 +18,7 @@
 | Android (APK) | stiahne sa cez Wi-Fi, cez mobilné dáta až po súhlase; ponuka najviac raz za tri dni | ťukne na ponuku a potvrdí okno telefónu |
 | Windows | stiahne sa potichu do niekoľkých hodín; použije sa, keď je okno aspoň štvrť hodiny zavreté | nič; kto nechce čakať, ťukne na „Použiť“ |
 
-V Nastaveniach je „Skontrolovať novú verziu“ a „Čo je nové“.
+V Nastaveniach je hneď hore „Skontrolovať novú verziu“ a „Čo je nové“.
 
 ## Keď súhrn varuje
 

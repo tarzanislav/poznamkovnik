@@ -32,7 +32,7 @@ Otvor odkaz na Poznámkovník v prehliadači Edge alebo Chrome. Ukáže ti, ako 
 
 ## Nová verzia
 
-Poznámkovník sa obnovuje sám. Novú verziu si stiahne potichu a použije ju, keď je jeho okno dlhšie zavreté. Nechceš čakať? Ťukni na „Použiť“ v pruhu, ktorý sa ukáže, alebo v **Nastaveniach**, v časti **O aplikácii**, na **Skontrolovať novú verziu**. Všetko sa najprv uloží a poznámky ostanú.
+Poznámkovník sa obnovuje sám. Novú verziu si stiahne potichu a použije ju, keď je jeho okno dlhšie zavreté. Nechceš čakať? Ťukni na „Použiť“ v pruhu, ktorý sa ukáže, alebo hore v **Nastaveniach** na **Skontrolovať novú verziu**. Všetko sa najprv uloží a poznámky ostanú.
 
 Keď sa nová verzia nenainštaluje, nič sa nestratí a beží tá doterajšia. Vtedy si stiahni inštalátor z odkazu a spusti ho cez ňu.
 
