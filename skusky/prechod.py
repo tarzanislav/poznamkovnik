@@ -17,7 +17,7 @@ from zariadenie import (
 
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
-STARA, COMMIT = "0.2.0", "4b7652095050498ea085625e87eccffc63e08958"
+STARA, COMMIT = "0.2.1", "48beec63a2e1b865744b29a6a4ec8721bf55f573"
 NOVA = json.loads((KOREN / "package.json").read_text())["version"]
 
 
