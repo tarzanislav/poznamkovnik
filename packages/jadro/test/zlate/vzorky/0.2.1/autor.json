@@ -1,0 +1,339 @@
+{
+ "platforma": "web",
+ "vidno": {
+  "sukromny": {
+   "info": {
+    "id": "90098fbc9721917708e007f20ea8c0e8",
+    "druh": "sukromny",
+    "nazov": "",
+    "mojaRola": "hlavny",
+    "okruhy": [
+     "vsetci"
+    ]
+   },
+   "predvoleny": "7be8381d752b002ffb0951f05d686765",
+   "zosity": {
+    "zosit-domov": {
+     "nazov": "",
+     "poradie": "4",
+     "id": "zosit-domov",
+     "vytvorene": 0,
+     "upravene": 0,
+     "vytvoril": "e8fea2a760333e8b97e1f4a21f6f159e",
+     "priestor": "90098fbc9721917708e007f20ea8c0e8",
+     "okruh": "vsetci"
+    }
+   },
+   "stitky": {},
+   "poznamky": {},
+   "zoznamy": {
+    "7be8381d752b002ffb0951f05d686765": {
+     "nazov": "",
+     "triedenie": "kategoria",
+     "pocetPoloziek": 0,
+     "pocetOdskrtnutych": 0,
+     "id": "7be8381d752b002ffb0951f05d686765",
+     "vytvorene": 0,
+     "upravene": 0,
+     "vytvoril": "e8fea2a760333e8b97e1f4a21f6f159e",
+     "priestor": "90098fbc9721917708e007f20ea8c0e8",
+     "okruh": "vsetci",
+     "polozky": {}
+    }
+   },
+   "kategorie": {},
+   "obchody": {},
+   "pamat": {},
+   "pripomienky": {},
+   "terminy": {},
+   "recepty": {},
+   "jedalnicek": {},
+   "rozpocet": {
+    "hlavicka": {
+     "id": "e41689c85fff45ee266e530a3784e367",
+     "nazov": "",
+     "mena": "EUR",
+     "zaciatok_mesiaca": 1,
+     "vytvorene": 0,
+     "upravene": 0,
+     "vytvoril": "e8fea2a760333e8b97e1f4a21f6f159e",
+     "priestor": "90098fbc9721917708e007f20ea8c0e8",
+     "okruh": "vsetci"
+    },
+    "kategorie": {},
+    "platby": {},
+    "transakcie": {}
+   },
+   "napady": {}
+  },
+  "rodina": null,
+  "clenovia": {},
+  "profil": {
+   "meno": "",
+   "farba": 0
+  },
+  "zariadenia": {
+   "46939aa483fa574e5c1d6408fe7fd23c": {
+    "id": "46939aa483fa574e5c1d6408fe7fd23c",
+    "nazov": "Autor",
+    "platforma": "web",
+    "pridane": 1798577362386,
+    "totoZariadenie": true
+   }
+  },
+  "nastavenia": {
+   "mena": "EUR",
+   "tiche_hodiny": [
+    {
+     "od": "22:00",
+     "do": "07:00",
+     "dni": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ]
+    }
+   ],
+   "pamatas_si": true,
+   "rezim_fotiek": "vyvazene",
+   "tyzdenny_prehlad": {
+    "den": 7,
+    "cas": "18:00"
+   },
+   "skryt_text_upozorneni": false,
+   "kroky_narodenin": [
+    14,
+    1,
+    0
+   ],
+   "kroky_menin": [
+    0
+   ],
+   "moduly": {},
+   "uvody": {}
+  },
+  "zariadenie": "nič",
+  "odkazy": {},
+  "odLudi": {
+   "04c69c6fbc9f178d93a5192f162e6ce6": {
+    "id": "04c69c6fbc9f178d93a5192f162e6ce6",
+    "prislo": 1798577364793,
+    "druh": "chyba",
+    "text": "Zoznam skočí na začiatok.",
+    "udaje": "Verzia: skúšobná",
+    "precitane": true,
+    "odpovedane": true,
+    "odpoved": "Ďakujem, opravím to.",
+    "vybavene": false
+   }
+  },
+  "kodOdlozeny": false,
+  "zachrannyKod": "2TF6-444J-WYY0-VVDB-MHNB-A0HK-QKCG-F5XZ"
+ },
+ "databaza": {
+  "verzia": 1,
+  "obchody": {
+   "clenstvo": {
+    "keyPath": [
+     "priestor",
+     "n"
+    ],
+    "autoIncrement": false,
+    "indexy": {},
+    "riadky": []
+   },
+   "dokumenty": {
+    "keyPath": [
+     "priestor",
+     "dok"
+    ],
+    "autoIncrement": false,
+    "indexy": {},
+    "riadky": [
+     [
+      [
+       "90098fbc9721917708e007f20ea8c0e8",
+       "33c4739a758c013b5bed1531bc2e1750"
+      ],
+      {
+       "priestor": "90098fbc9721917708e007f20ea8c0e8",
+       "dok": "33c4739a758c013b5bed1531bc2e1750",
+       "okruh": 0,
+       "druh": "ucet",
+       "spinavy": false,
+       "verziaProjekcie": 1,
+       "odoslane": {
+        "$b": "AbqXiOjXr6DEWxI"
+       }
+      }
+     ]
+    ]
+   },
+   "kluce": {
+    "keyPath": null,
+    "autoIncrement": false,
+    "indexy": {},
+    "riadky": []
+   },
+   "miestne": {
+    "keyPath": null,
+    "autoIncrement": false,
+    "indexy": {},
+    "riadky": [
+     [
+      "odkazy-autor:e8fea2a760333e8b97e1f4a21f6f159e",
+      {
+       "odkazy": [
+        {
+         "id": "04c69c6fbc9f178d93a5192f162e6ce6",
+         "prislo": 1798577364793,
+         "obsah": {
+          "druh": "chyba",
+          "text": "Zoznam skočí na začiatok.",
+          "udaje": "Verzia: skúšobná",
+          "odpovedPk": {
+           "$b": "OCMxfFFysVP2YrJk3xA8GMaQ4yO0d3w301k-QjsAgHA"
+          }
+         },
+         "naServeri": true,
+         "odpovedane": true,
+         "odpoved": "Ďakujem, opravím to.",
+         "precitane": true
+        }
+       ],
+       "naposledy": 1798577364849
+      }
+     ],
+     [
+      "spojenia",
+      [
+       [
+        "90098fbc9721917708e007f20ea8c0e8",
+        [
+         1798577364743
+        ]
+       ]
+      ]
+     ],
+     [
+      "zaloha",
+      {
+       "id": "ab6ec3880dd49bf6495b2e8bac6a9433",
+       "cas": 1798577364962
+      }
+     ],
+     [
+      "zname-zariadenia",
+      [
+       "46939aa483fa574e5c1d6408fe7fd23c"
+      ]
+     ]
+    ]
+   },
+   "odlozene": {
+    "keyPath": [
+     "priestor",
+     "okruh",
+     "por"
+    ],
+    "autoIncrement": false,
+    "indexy": {
+     "dokument": [
+      "priestor",
+      "dok"
+     ]
+    },
+    "riadky": []
+   },
+   "priestory": {
+    "keyPath": "priestor",
+    "autoIncrement": false,
+    "indexy": {},
+    "riadky": [
+     [
+      "90098fbc9721917708e007f20ea8c0e8",
+      {
+       "priestor": "90098fbc9721917708e007f20ea8c0e8",
+       "druh": "sukromny",
+       "generacia": "c1707ac080f5f9bd8b5b39f99917698e",
+       "okruhy": {
+        "0": {
+         "kurzor": 1,
+         "stopa": "919939a15168f232",
+         "epochy": []
+        }
+       },
+       "kvota": {
+        "zmeny": 37436,
+        "zmeny_max": 5000000
+       },
+       "docitaneK": 1798577375338
+      }
+     ]
+    ]
+   },
+   "prilohy": {
+    "keyPath": "id",
+    "autoIncrement": false,
+    "indexy": {
+     "dokument": [
+      "priestor",
+      "dok"
+     ]
+    },
+    "riadky": []
+   },
+   "snimky": {
+    "keyPath": [
+     "priestor",
+     "dok"
+    ],
+    "autoIncrement": false,
+    "indexy": {},
+    "riadky": []
+   },
+   "zmeny": {
+    "keyPath": "n",
+    "autoIncrement": true,
+    "indexy": {
+     "dokument": [
+      "priestor",
+      "dok"
+     ]
+    },
+    "riadky": [
+     [
+      1,
+      {
+       "priestor": "90098fbc9721917708e007f20ea8c0e8",
+       "dok": "33c4739a758c013b5bed1531bc2e1750",
+       "data": {
+        "$b": "bG9ybwAAAAAAAAAAAAAAANOKwD8ABO4BAAUABQEQAboLAn19gYhbAQEAAAAAAAUBAAABAAsCBAEAAAoEAQAADCoEZHJ1aAZzY2hlbWECaWQIemFiYWxlbnkDY2FzBG1ldGEIemFjaHJhbmEAFAEEBgQAAQIEAAQBAAgCAgoLAgoBAIIBBQR1Y2V0AwEFIGFiNmVjMzg4MGRkNDliZjY0OTViMmU4YmFjNmE5NDMzBU9YM01lZXZvc0MybUtLb0daT2NnS2MySHIwc3VyRUQ0MXA1SUIyazNHMy13T2pISUJwN0w4NnRRakJPQzVnZG5XdE50WVFYQlB6dGY5eW53A_-9wpysNA"
+       },
+       "n": 1
+      }
+     ],
+     [
+      2,
+      {
+       "priestor": "90098fbc9721917708e007f20ea8c0e8",
+       "dok": "33c4739a758c013b5bed1531bc2e1750",
+       "data": {
+        "$b": "bG9ybwAAAAAAAAAAAAAAAJMPAkAABNQBBQQFBAERAboLAn19gYhbAAEBAAAAAAAFAQAAAQALAgQBAAAIBAEAAAp2IDQ2OTM5YWE0ODNmYTU3NGU1YzFkNjQwOGZlN2ZkMjNjBW5hem92CXBsYXRmb3JtYQdwcmlkYW5lCnphcmlhZGVuaWEx8J-knTokemFyaWFkZW5pYT40NjkzOWFhNDgzZmE1NzRlNWMxZDY0MDhmZTdmZDIzYwATAQQFAwACBAAEAQAGAgIICwIIAQAdBggATE0BAEFKggUFQXV0b3IFA3dlYgPSq8KcrDQ"
+       },
+       "n": 2
+      }
+     ]
+    ]
+   }
+  }
+ },
+ "uschova": {
+  "zachranny-kod": "Fp5iEJLnvA3tq6RqtQIzvNkHlA",
+  "zariadenie": "eyJ2IjoxLCJrb3JlbiI6IlZCai03VHhkZHBabFZxT200bGUxVHdwNi1PRTlST2hMTmZkbGdZM1FTOWMiLCJwb2RwaXMiOiJmaTExdHFKVWcwNnFqdi1PcW5mMUl1Z0J3Z2xZQ0FiNEJzWG5YbkM0Rk1vIiwia3giOiJ4QjJlOUNudVRpZDlfY25kTGtXS1NWbG5jODR5WFgyTWgwY0trOW9LRnVBIiwib3N2ZWRjZW5pZSI6IkFXX1dVeUNWQnVCQ0FKZkZPU2xlcXdNMHRVOE8tLTV1Q3lrNUpNeHZ3Y0xyV0VWTTBvV0lONmhkMWFtZWhiRFhCQVppM1NhMXR4YmpqOUY2bWZsOE5IbE8zVGZyaU41N3BoOHhoREEteTRHNHM4Qjcwb3lITEJORUVQYWNhNFB1YVFNQUFBR2l3NUNWMGhRdWFmVVFMUGwySFlXMmU2bk9RVFMzaWFZbVhOWm1FRV8zcE1iTms0SE1ldU5FOGM3QUgwYmkzdnJZVGZ4ZVBmVjFqQXNrSUxZOTVUdVVnR1F2ZUFZIiwia2FydGEiOiJBVTdkTi11STNudW1IekdFTUQ3TGdiaXp3SHZTakljc0UwUVE5cHhyZy01cFJ1c1gxRjZyd2RIWVFlMWxzb2FRaVN5OUFxLWlZV2thWHRjVUZDTmZuUmtBQUFHaXc1Q1YwaGRWN0FuSldPd1JVQTgzMnU3ZXUtT19FQnJPLVVpR0owbGFuaVNhaXN0ZmF3X3ZqdVdvQmRBbTU3NjRHbmxkR3NacjhyQ3B0Rk9DZVhuSEdJaUxJZzgiLCJzcG9sb2NuZSI6ZmFsc2UsInByaWRhbmUiOjE3OTg1NzczNjIzODYsIm5vdnlfa29kIjoiYWI2ZWMzODgwZGQ0OWJmNjQ5NWIyZThiYWM2YTk0MzMifQ"
+ }
+}
