@@ -20,7 +20,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
 | **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10, U30–U36; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R80–R99; V5 (vypnuté prílohy), V8, V13 |
-| pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; R100–R105 (0019); V23–V28; E16 |
+| pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; R100–R104 (0019, celú cestu v prehliadači skúša časť `y2` Skúšobne); V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
 ## Ako testy bežia
@@ -262,7 +262,6 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R102 | **Koľko sa zvoní** (server Z1–Z4, Z8, Z9): desať vecí po sebe, ďalšie do desiatich minút, celý deň pridávania, tiché hodiny, opakovanie každú polhodinu. | Jedno zazvonenie všetkým ostatným, nikdy tomu, kto pridal; odstup 10 minút, najviac 20 za deň; v tichých hodinách nič; opakovanie skončí pohľadom na zoznam alebo samo. Zazvonenie stojí pár riadkov a trvalé mazanie neposúva. | 0019 | hotovy |
 | R103 | **Čo ostane na serveri** (Z5, Z6, Z10): odobratý člen, odpojené zariadenie, vypnutie, koniec lístkov, odmietnutý odber, server bez doručovania. | Nič. Odmietnutý odber sa zariadeniu ohlási, vymení sa a ten istý sa nevráti. | 0019 | hotovy |
 | R104 | **Pokazená správa a zazvonenie bez práva** (Z7), šieste zariadenie člena. | Odmietne sa, nikomu nezazvoní. | 0019 | hotovy |
-| R105 | **Celá cesta v prehliadači** (časť `y2` Skúšobne): otec pridá, mame so zavretou aplikáciou zazvoní, ťuknutie otvorí Nákupy; opakovanie sa dá zapnúť a vypnúť. | Text oznámenia nemá názov veci ani meno; na zozname je „nové“ a po pohľade zmizne. | 0019 | hotovy |
 
 ## V – Server
 

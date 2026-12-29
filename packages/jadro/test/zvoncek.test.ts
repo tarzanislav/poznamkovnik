@@ -46,7 +46,7 @@ async function dvaja(push: SkusobnyPush['stav'] = 'povolene') {
 }
 
 describe('nové veci v nákupe', () => {
-  test('nové je len to, čo pridal niekto iný po prvom spustení, a po pohľade na zoznam už nie je', async () => {
+  test('R100 nové je len to, čo pridal niekto iný po prvom spustení, a po pohľade na zoznam už nie je', async () => {
     const { a, B: b } = await rodina({ B: 'dospely' })
     await pridaj(a, 'staré')
     await zosynchronizovane(a, b)
@@ -74,7 +74,7 @@ describe('nové veci v nákupe', () => {
     expect(nove(b)).toEqual(['maslo'])
   })
 
-  test('v súkromnom nákupe nič nové nie je a server sa o ňom nedozvie', async () => {
+  test('R100 v súkromnom nákupe nič nové nie je a server sa o ňom nedozvie', async () => {
     const { s, a } = await dvaja()
     const p = sukromny(a).zoznamy
     await pockaj(p.pridajPolozky(p.predvoleny.hodnota(), [{ nazov: 'darček' }]))
@@ -85,7 +85,7 @@ describe('nové veci v nákupe', () => {
 })
 
 describe('zazvonenie ostatným', () => {
-  test('zvoní sa až po potvrdení zmeny; čo sa pridalo bez internetu, zazvoní po pripojení aj po reštarte', async () => {
+  test('R101 zvoní sa až po potvrdení zmeny; čo sa pridalo bez internetu, zazvoní po pripojení aj po reštarte', async () => {
     const { s, a, b } = await dvaja()
     await pridaj(a, 'mlieko')
     expect(zvonili(s, a)).toEqual([])
@@ -110,7 +110,7 @@ describe('zazvonenie ostatným', () => {
     expect(nove(b)).toEqual(['z výťahu'])
   })
 
-  test('odchod z aplikácie hneď po pridaní zvonenie nestratí', async () => {
+  test('R101 odchod z aplikácie hneď po pridaní zvonenie nestratí', async () => {
     const { s, a } = await dvaja()
     await pridaj(a, 'mlieko')
     await pockaj(a.jadro.synchronizacia.predPozadim())
@@ -118,7 +118,7 @@ describe('zazvonenie ostatným', () => {
     expect(zvonili(s, a)).toEqual([0])
   })
 
-  test('zoznam dospelých zvoní len ich okruhu', async () => {
+  test('R101 zoznam dospelých zvoní len ich okruhu', async () => {
     const { s, a } = await dvaja()
     const z = await pockaj(rodinny(a).zoznamy.hlavicky.pridaj({ nazov: 'Darčeky', triedenie: 'rucne' } as never, { okruh: 'dospeli' }))
     await pockaj(rodinny(a).zoznamy.pridajPolozky(z.id, [{ nazov: 'kniha' }]))
@@ -127,7 +127,7 @@ describe('zazvonenie ostatným', () => {
     expect(zvonili(s, a)).toEqual([1])
   })
 
-  test('starší server o zvončekoch nevie: nič sa mu neposiela a nič nezostane visieť', async () => {
+  test('R101 starší server o zvončekoch nevie: nič sa mu neposiela a nič nezostane visieť', async () => {
     const { s, a, B: b } = await rodina({ B: 'dospely' })
     new SkusobnyPush().pripoj(b)
     await pridaj(a, 'mlieko')
@@ -144,7 +144,7 @@ describe('zazvonenie ostatným', () => {
     expect(zvonili(s, a)).toEqual([])
   })
 
-  test('kto sa na zoznam pozrel, povie to serveru raz a po výpadku siete hneď po pripojení', async () => {
+  test('R102 kto sa na zoznam pozrel, povie to serveru raz a po výpadku siete hneď po pripojení', async () => {
     const { s, a, b } = await dvaja()
     await pridaj(a, 'mlieko')
     await zosynchronizovane(a, b)
@@ -166,7 +166,7 @@ describe('zazvonenie ostatným', () => {
 })
 
 describe('zvonček tohto zariadenia', () => {
-  test('kým človek upozornenia nezapne, server o zariadení nič nemá; potom má balík a lístky na mesiac', async () => {
+  test('R103 kým človek upozornenia nezapne, server o zariadení nič nemá; potom má balík a lístky na mesiac', async () => {
     const { s, b, pb } = await dvaja('mozno')
     await posun(10_000)
     expect(zvoncek(s, b)).toBeUndefined()
@@ -229,7 +229,7 @@ describe('zvonček tohto zariadenia', () => {
     expect(zvoncek(s, b)).toBeUndefined()
   })
 
-  test('odber, ktorý služba odmietla, sa vymení a zvonček sa nahrá s novým', async () => {
+  test('R103 odber, ktorý služba odmietla, sa vymení a zvonček sa nahrá s novým', async () => {
     const { s, b, pb } = await dvaja()
     await pockaj(b.jadro.upozornenia.dorucovanie.zapni())
     await kym(() => zvoncek(s, b) !== undefined, 'zvonček')
