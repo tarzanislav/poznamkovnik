@@ -65,6 +65,7 @@ describe('uloženie súboru na iPhone', () => {
     vi.stubGlobal('addEventListener', () => {})
     vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5, canShare: () => true, share })
     vi.stubGlobal('indexedDB', new IDBFactory())
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {} }))
     vi.stubGlobal('__VERZIA__', '0')
     return webovaPlatforma().ulozSubor('a.zip', new Blob(['x'], { type: 'application/zip' }))
   }

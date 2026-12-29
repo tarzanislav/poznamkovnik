@@ -1,13 +1,15 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Jediná obrazovka pred písaním. Nič nevyžaduje, len povie to dôležité. -->
+<!-- Jediná obrazovka pred písaním. V prehliadači ju predchádza pridanie na plochu, bez neho sa nezačína (0018). -->
 <script lang="ts">
   import type { Jadro, Rozbeh, Zaciatok } from '@poznamkovnik/jadro'
-  import { oznamChybu } from '../lib/toasty.svelte'
+  import { oznam, oznamChybu } from '../lib/toasty.svelte'
   import { vymen } from '../lib/cesta.svelte'
   import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
   import Kroky from '../moduly/nastavenia/Kroky.svelte'
+  import { krokyNaPlochu } from '../moduly/nastavenia/na-plochu'
   import { nadpisKroku } from '../lib/zameraj'
   import { platforma } from '../platforma'
+  import { menoProstredia } from '../platforma/web'
   import Ikona from '../prvky/Ikona.svelte'
   import Logo from '../prvky/Logo.svelte'
   import Menu from '../prvky/Menu.svelte'
@@ -17,10 +19,21 @@
   const modulPripojenia = import('./Pripojenie.svelte')
   modulPripojenia.catch(() => {})
 
-  let { zaciatok, hotovo, rozbehnute }: { zaciatok: Zaciatok; hotovo: (j: Jadro) => void; rozbehnute: (r: Rozbeh) => Promise<void> } = $props()
+  let { zaciatok, zPlochy, hotovo, rozbehnute }: {
+    /** Chýba, kým aplikácia nie je na ploche. */
+    zaciatok?: Zaciatok
+    zPlochy: () => void
+    hotovo: (j: Jadro) => void
+    rozbehnute: (r: Rozbeh) => Promise<void>
+  } = $props()
 
-  /** Na iPhone má aplikácia na ploche iné úložisko než Safari, preto treba začať až v nej. */
-  let ukazat = $state<'uvod' | 'plocha' | 'pripojenie'>(platforma.instalacia() === 'navod_iphone' ? 'plocha' : 'uvod')
+  let ukazat = $state<'uvod' | 'pripojenie'>('uvod')
+  let instalacia = $state(platforma.instalacia())
+  $effect(() => platforma.priInstalacii(() => {
+    instalacia = platforma.instalacia()
+    // V počítači sa karta po pridaní sama zmenila na okno aplikácie.
+    if (!zaciatok && instalacia === 'netreba') zPlochy()
+  }))
   /** Pozvaný do rodiny ide rovno na svoje meno, na otázku „Čie je toto zariadenie?“ už odpovedal. */
   let rovnoClen = $state(false)
   let bezi = $state(false)
@@ -32,12 +45,17 @@
     if (!(await nastavVzhlad({ jazyk }))) oznamChybu()
   }
 
+  async function skopirujAdresu() {
+    if ((await platforma.skopiruj(location.origin)) === 'hotovo') oznam(txt().spolocne.skopirovane)
+    else oznamChybu()
+  }
+
   async function zacni() {
     bezi = true
     chyba = false
     const casovac = setTimeout(() => (dlho = true), 3000)
     try {
-      await rozbehnute(await zaciatok.rozbehni())
+      await rozbehnute(await zaciatok!.rozbehni())
     } catch {
       chyba = true
       bezi = false
@@ -67,18 +85,29 @@
       </span>
     </div>
 
-    <div class="obsah" class:vyssie={ukazat === 'pripojenie'}>
-      {#if ukazat === 'plocha'}
-        <h1>{txt().start.iphoneNadpis}</h1>
-        <p>{txt().start.iphoneText}</p>
-        <Kroky kroky={txt().nastavenia.naPlochuIphone} />
-        <button class="tl tiche" onclick={() => (ukazat = 'uvod')}>{txt().start.pokracovatTu}</button>
+    <div class="obsah" class:vyssie={ukazat === 'pripojenie' || !zaciatok}>
+      {#if !zaciatok && instalacia === 'pridana'}
+        <h1 use:nadpisKroku>{txt().start.plochaHotovo}</h1>
+        <p>{txt().start.plochaOtvor}</p>
+      {:else if !zaciatok}
+        <h1>{txt().start.plochaNadpis}</h1>
+        <p>{txt().start.plochaText}</p>
+        {#if instalacia === 'iny_prehliadac'}
+          <p>{txt().start.plochaIny}</p>
+          <Kroky kroky={txt().start.plochaInyKroky(/iPhone|iPad/.test(menoProstredia(navigator.userAgent, navigator.maxTouchPoints)) ? 'Safari' : 'Chrome')} />
+          <button class="tl hlavne velke" onclick={skopirujAdresu}>{txt().start.plochaAdresa}</button>
+        {:else if instalacia === 'tlacidlo'}
+          <button class="tl hlavne velke" onclick={() => void platforma.nainstaluj()}>{txt().nastavenia.naPlochu}</button>
+        {:else}
+          <Kroky kroky={[...krokyNaPlochu(instalacia), txt().start.plochaNakoniec]} />
+        {/if}
+        <p class="tlmene">{txt().start.plochaUz}</p>
       {:else if ukazat === 'pripojenie'}
         {#await modulPripojenia}
           <p class="tlmene" aria-live="polite">{txt().spolocne.nacitavaSa}…</p>
         {:then { default: Pripojenie }}
           <Pripojenie
-            zaciatok={() => zaciatok}
+            zaciatok={() => zaciatok!}
             {rovnoClen}
             hotovo={(j, kto) => {
               if (!j) return

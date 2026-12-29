@@ -6,8 +6,8 @@ Píšte len vymyslené poznámky. Keď niečo nevyjde, odfoťte obrazovku (nie s
 
 | # | Čo urobiť | Čo má byť vidieť | ✓ |
 | --- | --- | --- | --- |
-| 1 | Otvorte adresu v Safari. | „Najprv si ho pridaj na plochu“ a tri kroky. | |
-| 2 | Urobte tie tri kroky a otvorte Poznámkovník z plochy. | Zelená ikona na ploche. Aplikácia je na celej obrazovke, bez adresy, a hodiny hore nič nezakrývajú. | |
+| 1 | Otvorte adresu v Safari. | „Najprv si ho pridaj na plochu“ a štyri kroky. Začať písať sa tu nedá. | |
+| 2 | Urobte tie kroky a otvorte Poznámkovník z plochy. | Zelená ikona na ploche. Aplikácia je na celej obrazovke, bez adresy, a hodiny hore nič nezakrývajú. | |
 | 3 | Ťuknite na **Už Poznámkovník používam** → **Moje** → **Nasnímať kód** a povoľte fotoaparát. Na počítači otvorte **Rodina** → **Pridať moje zariadenie** a dokončite pripojenie. | Obraz z fotoaparátu, potom „Pripojené“ a poznámky z počítača. | |
 | 4 | Ťuknite na **Zapísať** a napíšte dva riadky. | Klávesnica vyskočí sama. Pole aj obe tlačidlá sú celé nad ňou a obrazovka sa nepriblíži. | |
 | 5 | Poznámku uložte a otvorte. Píšte v nej, potom počas písania ťuknite na **B** v lište nad klávesnicou a píšte ďalej. | Lišta je tesne nad klávesnicou, klávesnica nezmizne a nový text je tučný. | |

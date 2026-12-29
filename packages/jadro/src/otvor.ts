@@ -51,7 +51,7 @@ export async function otvorSNapojenim(moznosti: MoznostiJadra, napojenie: Napoje
     }
 
     const zaznam = await p.uschova.nacitaj(USCHOVA.zariadenie)
-    if (zaznam === undefined) return { stav: 'prazdne', zaciatok: zaciatok(rozbeh, zloz, p) }
+    if (zaznam === undefined) return { stav: 'prazdne', zaciatok: zaciatok(rozbeh, zloz, p), zavri: () => (databaza.zatvor(), uvolni()) }
     if (kniznica !== undefined && !kniznica.pripravena()) return { stav: 'rozbehnute', rozbeh: rozbeh(zaznam) }
     return { stav: 'pripravene', jadro: await otvorUlozene(zaznam) }
   } catch (e) {

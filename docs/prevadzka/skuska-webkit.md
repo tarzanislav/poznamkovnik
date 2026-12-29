@@ -17,8 +17,8 @@ Zostaví aplikáciu, spustí skutočný Worker a prejde ju v okne širokom 390 p
 
 | Vec | Čo platí | Čo s tým robí aplikácia |
 | --- | --- | --- |
-| Mazanie po 7 dňoch | Safari zmaže IndexedDB aj pomocný skript webu, ktorého sa človek 7 dní nedotkol; pre aplikáciu na ploche to neplatí ([WebKit](https://webkit.org/tracking-prevention/)). | Povie to pri prvom spustení aj v Nastaveniach. |
-| Oddelené úložisko | Aplikácia na ploche nevidí dáta zo Safari ([WebKit](https://webkit.org/tracking-prevention/), [prehľad](https://firt.dev/notes/pwa-ios/)). | Na iPhone najprv ponúkne pridanie na plochu; neskorší návod vysvetlí prenos záchranným kódom. |
+| Mazanie po 7 dňoch | Safari zmaže IndexedDB aj pomocný skript webu, ktorého sa človek 7 dní nedotkol; pre aplikáciu na ploche to neplatí ([WebKit](https://webkit.org/tracking-prevention/)). | V prehliadači sa nezačína, len z plochy (0018). |
+| Oddelené úložisko | Aplikácia na ploche nevidí dáta zo Safari ([WebKit](https://webkit.org/tracking-prevention/), [prehľad](https://firt.dev/notes/pwa-ios/)). | Na iPhone sa začína až z plochy (0018). |
 | `storage.persist()` | WebKit ho povoľuje podľa vlastného uváženia, napríklad aplikácii na ploche ([WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/)). | Text v Nastaveniach sa riadi odpoveďou. |
 | Odpojená databáza | Od iOS 17.4 hlásená chyba „Connection to Indexed Database server lost“; pomáha nové načítanie ([277615](https://bugs.webkit.org/show_bug.cgi?id=277615), oprava [309386](https://bugs.webkit.org/show_bug.cgi?id=309386)). | `app/src/lib/ulozisko.ts` |
 | Svietiaca obrazovka | V aplikácii na ploche až od iOS 18.4 ([254545](https://bugs.webkit.org/show_bug.cgi?id=254545)). | Na staršom zhasne, nič iné sa nestane. |

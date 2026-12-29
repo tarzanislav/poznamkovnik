@@ -91,9 +91,15 @@ export const sk = {
     otvoritTu: 'Otvoriť tu',
     novsieNadpis: 'Treba novšiu verziu',
     novsieText: 'Poznámky v tomto zariadení už otvorila novšia verzia Poznámkovníka a táto ich nevie prečítať. Nič sa nezmazalo.',
-    iphoneNadpis: 'Najprv si ho pridaj na plochu',
-    iphoneText: 'Na iPhone má aplikácia na ploche vlastné miesto na poznámky. Ak začneš tu v prehliadači, na ploche ich neuvidíš. A keď ho tu týždeň neotvoríš, prehliadač ti ich môže vymazať.',
-    pokracovatTu: 'Aj tak pokračovať tu',
+    plochaNadpis: 'Najprv si ho pridaj na plochu',
+    plochaText: 'Poznámkovník sa otvára ikonou na ploche ako každá iná aplikácia. Bez nej sa nespustí. Je to raz a na chvíľu.',
+    plochaNakoniec: 'Zavri túto stránku a otvor Poznámkovník ikonou na ploche.',
+    plochaUz: 'Už ho na ploche máš? Otvor ho odtiaľ.',
+    plochaHotovo: 'Hotovo, teraz ho otvor z plochy',
+    plochaOtvor: 'Ikona Poznámkovníka bude o chvíľu na ploche. Túto stránku zavri a ťukni na ňu.',
+    plochaIny: 'V tomto okne to nejde, treba na to iný prehliadač:',
+    plochaInyKroky: (kde: string) => ['Ťukni nižšie na „Skopírovať adresu“.', `Otvor si ${kde}.`, 'Vlož adresu hore do riadka a otvor ju.'],
+    plochaAdresa: 'Skopírovať adresu',
     pisNadpis: 'Môžeš už písať',
     pisText: 'Zvyšok aplikácie sa ešte sťahuje. Na pomalom internete to trvá aj minútu, ale len tento raz.',
     pisUlozene: 'Text je uložený v tomto zariadení',
@@ -577,7 +583,10 @@ export const sk = {
     naPlochuText: 'Otvorí sa rýchlejšie, na celú obrazovku a aj bez internetu.',
     naPlochuIphone: ['Ťukni na „Zdieľať“ (štvorec so šípkou nahor). Ak ho nevidíš, najprv ťukni na tri bodky.', 'Vyber „Pridať na plochu“.', 'Potvrď „Pridať“.'],
     naPlochuPrazdna: 'Aplikácia na ploche začne prázdna, lebo iPhone jej dá vlastné miesto. Poznámky odtiaľto do nej dostaneš takto: otvor si tu „Záchranný kód“ a skopíruj ho, v aplikácii na ploche potom vyber „Už Poznámkovník používam“ a „Mám záchranný kód“.',
-    naPlochuAndroid: ['Otvor ponuku prehliadača (tri bodky).', 'Vyber „Pridať na plochu“ alebo „Nainštalovať aplikáciu“.', 'Potvrď.'],
+    naPlochuAndroid: ['Ťukni na tri bodky (⋮) vpravo vedľa adresy.', 'Vyber „Inštalovať a vytvoriť odkaz“ alebo „Pridať na plochu“.', 'Potvrď „Inštalovať“.'],
+    naPlochuSamsung: ['Hore v riadku s adresou ťukni na šípku nadol. Ak ju nevidíš, ťukni v ponuke dole na „Pridať na“.', 'Potvrď.'],
+    naPlochuPocitac: ['Hore v riadku s adresou klikni vpravo na znak „Inštalovať“ (obrazovka so šípkou).', 'Potvrď „Inštalovať“.'],
+    naPlochuMac: ['Hore v lište klikni na „Súbor“.', 'Vyber „Pridať do Docku“.', 'Potvrď „Pridať“.'],
     data: 'Moje poznámky',
     export: 'Stiahnuť všetky poznámky',
     exportText: 'Dostaneš súbor so všetkými poznámkami a zoznamami. Nie je zašifrovaný, preto si ho ulož na bezpečné miesto.',
@@ -695,6 +704,8 @@ type Rozsir<T> = T extends string
   ? string
   : T extends (...a: infer A) => string
     ? (...a: A) => string
+    : T extends (...a: infer A) => readonly string[]
+    ? (...a: A) => readonly string[]
     : T extends readonly string[]
       ? readonly string[]
       : { readonly [K in keyof T]: Rozsir<T[K]> }

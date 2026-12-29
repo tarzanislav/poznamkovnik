@@ -5,10 +5,11 @@
   import { platforma } from '../../platforma'
   import Okno from '../../prvky/Okno.svelte'
   import Kroky from './Kroky.svelte'
+  import { krokyNaPlochu } from './na-plochu'
 
   let { zavri }: { zavri: () => void } = $props()
   const iphone = platforma.instalacia() === 'navod_iphone'
-  const kroky = $derived(iphone ? txt().nastavenia.naPlochuIphone : txt().nastavenia.naPlochuAndroid)
+  const kroky = $derived(krokyNaPlochu(platforma.instalacia()))
 </script>
 
 <Okno nadpis={txt().nastavenia.naPlochu} {zavri}><Kroky {kroky} />{#if iphone}<p>{txt().nastavenia.naPlochuPrazdna}</p>{/if}</Okno>

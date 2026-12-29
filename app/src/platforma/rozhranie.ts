@@ -12,7 +12,7 @@ export type VysledokUlozenia = VysledokUkonu | 'treba_tuknut'
 
 /** Ako sa dá aplikácia pridať na plochu. */
 export type Instalacia =
-  /** Už beží ako aplikácia, alebo sa pridať nedá. */
+  /** Už beží ako aplikácia. */
   | 'netreba'
   /** Prehliadač ponúkne vlastné okno; zavolaj `nainstaluj()`. */
   | 'tlacidlo'
@@ -20,6 +20,16 @@ export type Instalacia =
   | 'navod_iphone'
   /** Android bez vlastnej ponuky: cez ponuku prehliadača. */
   | 'navod_android'
+  /** Samsung Internet: šípka v riadku s adresou. */
+  | 'navod_samsung'
+  /** Chrome alebo Edge v počítači bez vlastnej ponuky: znak v riadku s adresou. */
+  | 'navod_pocitac'
+  /** Safari na Macu: Súbor → Pridať do Docku. */
+  | 'navod_mac'
+  /** Tu sa pridať nedá: Firefox v počítači alebo okno vnútri inej aplikácie (Messenger, Instagram). */
+  | 'iny_prehliadac'
+  /** Práve sa pridala, treba ju otvoriť z plochy. */
+  | 'pridana'
 
 /** Novšia verzia, ktorú možno použiť. */
 export interface NovaVerzia {

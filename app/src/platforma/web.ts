@@ -50,12 +50,21 @@ export function menoProstredia(agent: string, dotyk = 0): string {
   return prehliadac ? `${system}, ${prehliadac}` : system
 }
 
+const REZIMY_OKNA = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].map((r) => `(display-mode: ${r})`)
+
 function beziAkoAplikacia(): boolean {
-  return (
-    matchMedia('(display-mode: standalone)').matches ||
-    matchMedia('(display-mode: fullscreen)').matches ||
-    (navigator as { standalone?: boolean }).standalone === true
-  )
+  return REZIMY_OKNA.some((r) => matchMedia(r).matches) || (navigator as { standalone?: boolean }).standalone === true
+}
+
+/** Ako sa v tomto prehliadači pridáva na plochu, keď sám okno neponúkne. */
+export function navodNaPlochu(agent: string, dotyk = 0): Instalacia {
+  const iphone = jeIphone(agent, dotyk)
+  // Okno vnútri Messengera, Instagramu a podobne. Na iPhone sa pozná podľa toho, že sa nehlási ako Safari.
+  if (/; wv\)|FBA[NV]|FB_IAB|Instagram/.test(agent) || (iphone && !/Safari\//.test(agent))) return 'iny_prehliadac'
+  if (iphone) return 'navod_iphone'
+  if (/Android/.test(agent)) return /SamsungBrowser\//.test(agent) ? 'navod_samsung' : 'navod_android'
+  if (/Chrome\//.test(agent)) return 'navod_pocitac'
+  return /Macintosh/.test(agent) && /Safari\//.test(agent) ? 'navod_mac' : 'iny_prehliadac'
 }
 
 const jeZrusenie = (chyba: unknown) => chyba instanceof DOMException && chyba.name === 'AbortError'
@@ -63,6 +72,7 @@ const jeZrusenie = (chyba: unknown) => chyba instanceof DOMException && chyba.na
 /** Obal pre Windows si z nej berie, čo prehliadač robí rovnako; pomocný skript ani web push v ňom nie sú. */
 export function webovaPlatforma(vObale = false): ObalPlatformy {
   let ponuka: PonukaInstalacie | undefined
+  let pridana = false
   const priPonuke = new Set<() => void>()
   addEventListener('beforeinstallprompt', (udalost) => {
     udalost.preventDefault()
@@ -71,8 +81,11 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
   })
   addEventListener('appinstalled', () => {
     ponuka = undefined
+    pridana = true
     priPonuke.forEach((f) => f())
   })
+  // V počítači sa táto karta po pridaní sama zmení na okno aplikácie.
+  for (const r of REZIMY_OKNA) matchMedia(r).addEventListener('change', () => priPonuke.forEach((f) => f()))
 
   // ── nová verzia ──
   const verzia =
@@ -215,9 +228,8 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
 
     instalacia(): Instalacia {
       if (beziAkoAplikacia()) return 'netreba'
-      if (jeIphone()) return 'navod_iphone'
-      if (ponuka) return 'tlacidlo'
-      return /Android/.test(navigator.userAgent) ? 'navod_android' : 'netreba'
+      if (pridana) return 'pridana'
+      return ponuka ? 'tlacidlo' : navodNaPlochu(navigator.userAgent, navigator.maxTouchPoints)
     },
     priInstalacii(volaj) {
       priPonuke.add(volaj)
@@ -229,6 +241,7 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
       ponuka = undefined
       await okno.prompt()
       const { outcome } = await okno.userChoice
+      pridana ||= outcome === 'accepted'
       priPonuke.forEach((f) => f())
       return outcome === 'accepted' ? 'hotovo' : 'zrusene'
     },

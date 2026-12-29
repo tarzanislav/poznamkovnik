@@ -133,7 +133,7 @@ describe('preklady', () => {
     for (const [k, h] of L.en) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-Z]/u)
     for (const [k, h] of L.de) expect(bezMena(h), k).not.toMatch(/[^\p{Script=Common}a-zA-ZäöüßÄÖÜ]/u)
     // V ruštine smie byť latinkou len meno zariadenia, systému alebo služby, kláves, súbor a značka jazyka.
-    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Open-Meteo(\.com)?|Google|Windows( и H\b)?|Win \+ Shift \+ T|\b(Shift|Ctrl|Alt|Esc)\b/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
+    for (const [k, h] of L.ru) if (!['kod', 'rodina.kodSubor'].includes(k)) expect(bezMena(h).replace(/iPhone|iPad|Safari|Chrome|Poznámkovník|\bDock\b|Open-Meteo(\.com)?|Google|Windows( и H\b)?|Win \+ Shift \+ T|\b(Shift|Ctrl|Alt|Esc)\b/g, ''), k).not.toMatch(/\p{Script=Latin}/u)
   })
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
@@ -187,7 +187,7 @@ describe('preklady', () => {
       [
         31,
         (t) => [
-          t.start.zacat, t.start.uzMam, t.start.pokracovatTu, t.start.otvoritTu, t.start.skusitZnova, t.pripojenie.nasnimat, t.pripojenie.ukazat, t.pripojenie.obnovaHotovo,
+          t.start.zacat, t.start.uzMam, t.start.plochaAdresa, t.start.otvoritTu, t.start.skusitZnova, t.pripojenie.nasnimat, t.pripojenie.ukazat, t.pripojenie.obnovaHotovo,
           t.parovanie.potvrdit, t.parovanie.novyKod, t.rodina.zalozit, t.rodina.pripojitSa, t.rodina.pridatClena, t.rodina.pridatZariadenie, t.rodina.odobrat, t.rodina.odist,
           t.rodina.odistSKopiou, t.rodina.odistBez, t.rodina.zmazatRodinu, t.rodina.odpojit, t.rodina.kodUkazat, t.rodina.kodUlozit, t.rodina.kodVytlacit, t.rodina.kodSkopirovat,
           t.rodina.kodOdlozilSom, t.rodina.kodNovy, t.rodina.pridatSpolocne, t.rodina.spolocneOdpojit, t.rodina.spolocneVymazat, t.nastavenia.naPlochu, t.nastavenia.zmazatTlacidlo, t.nastavenia.zmazatNajprvExport, t.sync.teraz, t.odkazy.odoslat, t.odkazy.napisatOTom, t.odkazy.autor.vybavit, t.odkazy.autor.odpovedat,

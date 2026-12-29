@@ -22,6 +22,8 @@ const PRED_POLNOCOU = 20 * 60_000
 const skutocnyCas = Date.now
 const posunBehu = DEN - (skutocnyCas() % DEN) < PRED_POLNOCOU ? PRED_POLNOCOU : 0
 if (posunBehu > 0) Date.now = () => skutocnyCas() + posunBehu
+/** Budík objektu zvoní podľa skutočných hodín. S posunutým behom by prišiel o 20 minút neskôr, preto sa vtedy testy, ktoré naň čakajú, vynechajú. */
+export const BUDIK_ZVONI_NACAS = posunBehu === 0
 
 const VSTUP = fileURLToPath(new URL('./worker-skusobny.ts', import.meta.url))
 const zostavy = new Map<string, Promise<string>>()

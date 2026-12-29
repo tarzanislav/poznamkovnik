@@ -194,9 +194,13 @@ def zapis(priecinok: Path) -> None:
 
     with Telefon("a", priecinok, PORT + 3) as a:
         a.otvor()
+        a.je("Začať písať")
+        a.js("localStorage.setItem('skuska-prehliadac', '1')")
+        a.obnov()
         a.je("Najprv si ho pridaj na plochu")
-        ok("týždeň neotvoríš" in a.text(), "na iPhone najprv povie, že aplikácia na ploche má vlastné miesto")
-        a.tl("Aj tak pokračovať tu")
+        ok("Ťukni na „Zdieľať“" in a.text() and "Začať písať" not in a.text(), "na iPhone v Safari ukáže kroky na pridanie na plochu a inak sa nezačne")
+        a.js("localStorage.removeItem('skuska-prehliadac')")
+        a.obnov()
         a.tl("Začať písať")
         a.zapis("Výlet")
         a.klik(a.prvok(".poznamky .harok li button, .poznamky .harok li a"))
@@ -318,14 +322,12 @@ def dve(priecinok: Path) -> None:
     cisla = lambda z: cakaj(lambda: re.sub(r"\D", "", z.js("return document.querySelector('.parovanie .cislice')?.innerText ?? ''")), f"{z.meno}: čísla", 40)  # noqa: E731
     with Telefon("b", priecinok, PORT + 3) as b, Telefon("c", priecinok, PORT + 4) as c:
         b.otvor()
-        b.tl("Aj tak pokračovať tu")
         b.tl("Začať písať")
         b.zapis("Zo starého")
         b.chod("rodina")
         b.tl("Pridať moje zariadenie")
         kod = cakaj(lambda: b.js(QR), "QR kód")
         c.otvor()
-        c.tl("Aj tak pokračovať tu")
         c.tl("Už Poznámkovník používam")
         c.tl("Moje")
         c.js(KAMERA, kod)
@@ -353,7 +355,6 @@ def dve(priecinok: Path) -> None:
         zachranny = cakaj(lambda: (lambda t: t if len(t) == 39 else None)("-".join(b.js("return document.querySelector('.kod')?.innerText ?? ''").split())), "záchranný kód")
     with Telefon("d", priecinok, PORT + 3) as d:
         d.otvor()
-        d.tl("Aj tak pokračovať tu")
         d.tl("Už Poznámkovník používam")
         d.tl("Mám záchranný kód")
         d.pis(d.prvok("textarea.kod"), zachranny)
@@ -393,7 +394,6 @@ def strata(priecinok: Path) -> None:
     nazvy = lambda: js("return [...document.querySelectorAll('.poznamky .harok li .nazov')].map((x) => x.innerText)")  # noqa: E731
     try:
         time.sleep(3)
-        cakaj(lambda: tl("Aj tak pokračovať tu"), "prvé spustenie")
         cakaj(lambda: tl("Začať písať"), "Začať písať")
         cakaj(lambda: js("return !!document.querySelector('nav a')"), "nový účet")
         zapis_("Pred stratou")
@@ -433,7 +433,6 @@ def verzia(priecinok: Path) -> None:
     caka_nova = "const r = (window.reg ??= {}); navigator.serviceWorker.getRegistration().then((x) => (r.v = !!x?.waiting && !!x.active)); return r.v === true"
     with Telefon("v", priecinok, PORT + 3) as z:
         z.otvor()
-        z.tl("Aj tak pokračovať tu")
         z.tl("Začať písať")
         z.zapis("Z prvej verzie")
         z.js("window.prvaStranka = true")

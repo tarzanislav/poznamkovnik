@@ -30,7 +30,7 @@ import aktualizacia  # noqa: E402
 import fotky  # noqa: E402
 import prechod  # noqa: E402
 from zariadenie import (  # noqa: E402
-    KOREN, OPIS_PRVE, SYNC, WEB, Zariadenie, cakaj, obnov, ovladaj, precitaj_kod, pridaj_clena, pripoj_zariadenie, server, vymen_cisla, zaloz_rodinu,
+    KOREN, OPIS_PRVE, PLOCHA, SYNC, WEB, Zariadenie, cakaj, obnov, ovladaj, precitaj_kod, pridaj_clena, pripoj_zariadenie, server, vymen_cisla, zaloz_rodinu,
 )
 
 MINUTA = 60_000
@@ -2265,8 +2265,6 @@ def skuska_s(s: Skuska) -> None:
         if meno == "iphone":
             z.ctx.add_init_script(iphone)
         z.s.goto(WEB)
-        if meno == "iphone":
-            z.tl("Aj tak pokračovať tu").click()
         z.zacni()
         z.rychly_zapis("Zbaliť\nstan")
         z.otvor_poznamku("Zbaliť")
@@ -2309,6 +2307,42 @@ def skuska_t(s: Skuska) -> None:
         n = z.s.evaluate("window.tuknuti ?? 0")
         s.over(n <= kolko, f"{co}: {n} ťuknutí (najviac {kolko})")
         z.s.evaluate("window.tuknuti = 0")
+
+    # Odkaz otvorený v prehliadači: presné kroky, a kým aplikácia nie je na ploche, nezačne sa.
+    odkaz = s.nove("odkaz", plocha=False).otvor("/")
+    cakaj(lambda: odkaz.tl("Pridať na plochu").count() == 1, "ponuka prehliadača", 40)
+    s.over(odkaz.tl("Začať písať").count() == 0, "prehliadač aplikáciu uzná za inštalovateľnú a prvé otvorenie odkazu ukáže jedno veľké tlačidlo")
+    odkaz.ctx.add_init_script("addEventListener('beforeinstallprompt', (e) => e.isTrusted && e.stopImmediatePropagation())")
+    odkaz.s.reload()
+    cakaj(lambda: "Najprv si ho pridaj na plochu" in odkaz.text(), "výzva na pridanie na plochu")
+    cakaj(lambda: "Ťukni na tri bodky" in odkaz.text(), "kroky")
+    s.over("Ťukni na tri bodky (⋮) vpravo vedľa adresy." in odkaz.text() and "otvor Poznámkovník ikonou na ploche" in odkaz.text(), "kde prehliadač vlastné okno neponúkne, sú tam presné kroky")
+    s.over(odkaz.tl("Začať písať").count() == 0 and odkaz.tl("Už Poznámkovník používam").count() == 0, "bez pridania na plochu sa začať nedá")
+    ponuka = "(v) => dispatchEvent(Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { window.pytal = (window.pytal ?? 0) + 1 }, userChoice: Promise.resolve({ outcome: v }) }))"
+    odkaz.s.evaluate(ponuka, "dismissed")
+    odkaz.tl("Pridať na plochu").click()
+    cakaj(lambda: "Ťukni na tri bodky" in odkaz.text() and odkaz.tl("Začať písať").count() == 0, "po odmietnutí ostáva výzva")
+    odkaz.s.evaluate(ponuka, "accepted")
+    odkaz.tl("Pridať na plochu").click()
+    cakaj(lambda: "Hotovo, teraz ho otvor z plochy" in odkaz.text() and odkaz.tl("Začať písať").count() == 0, "po pridaní")
+    s.over(odkaz.s.evaluate("window.pytal") == 2, "jedno ťuknutie otvorí okno prehliadača a po pridaní aplikácia pošle človeka na plochu")
+    # Pohodlný človek kartu nezavrie; aplikácia z plochy napriek tomu nesmie hlásiť, že už beží inde.
+    ikona = odkaz.ctx.new_page()
+    ikona.add_init_script(PLOCHA)
+    ikona.goto(WEB)
+    ikona.get_by_role("button", name="Začať písať").wait_for()
+    s.ok("aplikácia z plochy sa otvorí, aj keď karta s výzvou ostala otvorená")
+    odkaz.zatvor()
+    # Ten istý profil otvorený z plochy a potom znova z odkazu: k svojim poznámkam sa človek dostane vždy.
+    odkaz.plocha = True
+    odkaz.otvor().zacni()
+    odkaz.rychly_zapis("Z plochy")
+    odkaz.zatvor()
+    odkaz.plocha = False
+    odkaz.otvor()
+    cakaj(lambda: odkaz.poznamky() == ["Z plochy"], "poznámky v prehliadači")
+    s.ok("kto už poznámky má, dostane sa k nim aj cez odkaz v prehliadači")
+    odkaz.zatvor()
 
     # Rýchly zápis: okno sa dá zavrieť štyrmi spôsobmi a text vždy ostane medzi poznámkami, práve raz.
     mama = s.nove("mama").otvor()
