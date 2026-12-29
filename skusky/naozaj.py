@@ -57,7 +57,7 @@ def firefox():
     from selenium import webdriver
     from selenium.webdriver.common.by import By
     o = webdriver.FirefoxOptions()
-    for k, v in {"permissions.default.desktop-notification": 1, "dom.push.connection.enabled": True, "dom.push.enabled": True, "dom.push.serverURL": "wss://push.services.mozilla.com/", "intl.accept_languages": "sk-SK, sk", "network.captive-portal-service.enabled": False}.items():
+    for k, v in {"permissions.default.desktop-notification": 1, "dom.push.connection.enabled": True, "dom.push.enabled": True, "alerts.useSystemBackend": False, "dom.push.serverURL": "wss://push.services.mozilla.com/", "intl.accept_languages": "sk-SK, sk", "network.captive-portal-service.enabled": False}.items():
         o.set_preference(k, v)
     os.environ["TZ"] = "Europe/Bratislava"
     d = webdriver.Firefox(options=o)
@@ -85,11 +85,10 @@ def firefox():
             return v == "pride"
         cakaj(stav, "server má pripomienku", 60, 2)
         print("aplikácia tvrdí: príde, aj keď je zavretá")
-        d.get("about:blank")
-        print("odpoveď služby:", cakaj(odpovede, "server upozornenie odovzdal", 240, 1))
-        time.sleep(10)
+        # Stránka tej istej adresy, ale nie aplikácia. Okienko Firefoxu bez systémovej služby samo zmizne, preto sa pozerá stále.
         d.get(WEB + "/manifest.webmanifest")
-        u = cakaj(lambda: asyn("const r = await navigator.serviceWorker.getRegistration('/'); return (await r.getNotifications()).map((n) => ({ title: n.title, body: n.body }))"), "upozornenie v prehliadači", 60, 2)
+        u = cakaj(lambda: asyn("const r = await navigator.serviceWorker.getRegistration('/'); return (await r.getNotifications()).map((n) => ({ title: n.title, body: n.body }))"), "upozornenie v prehliadači", 270, 0.3)
+        print("odpoveď služby:", odpovede())
         print("svieti:", json.dumps(u, ensure_ascii=False))
         assert isinstance(u, list) and u[0]["title"] == "Vypnúť rúru"
     finally:
