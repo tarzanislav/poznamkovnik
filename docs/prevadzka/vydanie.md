@@ -12,6 +12,8 @@
 3. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia. Najprv sa nasadí server, potom web. Beh nakoniec overí, že beží práve nová verzia servera a že web podáva každý súbor aj ochranné hlavičky presne tak, ako sa zostavili.
 4. To isté pri behu **Android a Windows (ostré vydanie)**, prostredie sa volá `release-android`. Ak web ešte nie je hotový, beh naň počká.
 
+Beh sa spustí sám, len keď zlúčenie zvýšilo číslo verzie. Zelený beh ešte neznamená, že je verzia vonku: úloha **Nasadenie po schválení** musí byť hotová, nie preskočená. Keď je preskočená a verzia vonku má byť, spustí sa ručne: **Actions** → **Nasadenie** → **Run workflow** → `vydanie`. Schválenie si vypýta rovnako.
+
 | Kde | Kedy to človek dostane | Čo urobí |
 | --- | --- | --- |
 | Prehliadač, iPhone | stiahne sa na pozadí do niekoľkých hodín; použije sa pri ďalšom otvorení | nič |
