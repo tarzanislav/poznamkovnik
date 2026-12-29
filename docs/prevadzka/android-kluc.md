@@ -1,8 +1,8 @@
-# Podpisový kľúč pre Android
+# Podpisový kľúč pre Android a Windows
 
 Robí sa raz, na vašom počítači s Windows, asi 20 minút. Skript je vyskúšaný vo Windows PowerShell 5.1 a jeho kľúčom sa naozaj dá podpísať APK. Kroky na stránkach GitHubu sú podľa dokumentácie.
 
-**Prečo na tom záleží.** Telefón prijme novú verziu, len ak ju podpísal ten istý kľúč. Keď sa kľúč alebo heslo stratí, ľudia by museli Poznámkovník odinštalovať a prišli by o poznámky, ktoré sú len v telefóne. Keď ho získa niekto cudzí, vie podstrčiť falošnú verziu.
+**Prečo na tom záleží.** Telefón aj počítač s Windows prijmú novú verziu, len ak ju podpísal ten istý kľúč. Je jeden pre obe aplikácie, druhý netreba. Keď sa kľúč alebo heslo stratí, ľudia by museli Poznámkovník odinštalovať a prišli by o poznámky, ktoré sú len v telefóne. Keď ho získa niekto cudzí, vie podstrčiť falošnú verziu.
 
 **Heslo ani súbor kľúča nikdy nedávajte do rozhovoru s pomocníkom**, do e-mailu ani do repozitára. Pomocník potrebuje jedinú vec: odtlačok z kroku 8.
 
@@ -16,7 +16,7 @@ Podpisový kľúč nesmie byť v prostredí `release` pri kľúči od Cloudflare
 2. Repozitár na GitHube → **Settings** → **Environments** → **New environment**. Názov presne `release-android` → **Configure environment**.
 3. Nastavte to isté, čo má `release` (časť B, kroky 4 až 8): **Required reviewers** ste vy, **Prevent self-review** nezaškrtnuté, **Allow administrators to bypass** odškrtnuté, **Save protection rules**, povolená len vetva `main`.
 
-Keď niečo z toho chýba, beh **Android (ostré vydanie)** to napíše a nič nevydá.
+Keď niečo z toho chýba, beh **Android a Windows (ostré vydanie)** to napíše a nič nevydá.
 
 ## Kľúč
 

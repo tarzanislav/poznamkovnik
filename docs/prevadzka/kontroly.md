@@ -79,9 +79,9 @@ Pri serveri sa najprv porovná commit, ktorý vráti adresa `/verzia`, s commito
 
 Hranica tejto ochrany: súčty dokazujú, že sa zostava cestou nezmenila, nie že je dobrá. Vznikla z kódu a závislostí v `main`.
 
-## Vydanie pre Android
+## Vydanie pre Android a Windows
 
-Workflow **Android (ostré vydanie)** má rovnaké podmienky, **vlastné prostredie `release-android`** s podpisovým kľúčom a navyše odtlačok kľúča v `src-tauri/podpis.json` (podrobne `android-bez-google-play.md` §7). Schválenie webu mu kľúč nesprístupní a naopak. Jeho úloha `vydaj` je jediná, ktorá smie zapisovať do repozitára, a len vydania na GitHube. Kontrola pozná odtlačok jej presného textu aj hlavičky workflowu: iná úloha, iný súbor, chýbajúce schválenie alebo krok navyše neprejdú. Keď sa úloha `vydaj` alebo `nasad` mení zámerne, nový odtlačok vypíše `node scripts/kontrola-pravidiel.mjs .` a zapíše sa do `ULOHY_S_KLUCOM`. Tajomstvá, prostredie a právo na zápis sa kontrolujú zvlášť, takže samotný nový odtlačok na ne nestačí.
+Workflow **Android a Windows (ostré vydanie)** má rovnaké podmienky, **vlastné prostredie `release-android`** s podpisovým kľúčom a navyše odtlačok kľúča v `src-tauri/podpis.json` (podrobne `android-bez-google-play.md` §7). Schválenie webu mu kľúč nesprístupní a naopak. Jeho úloha `vydaj` je jediná, ktorá smie zapisovať do repozitára, a len vydania na GitHube. Inštalátor pre Windows zostaví úloha bez kľúča, `vydaj` porovná jeho súčet a podpíše ho. Kontrola pozná odtlačok jej presného textu aj hlavičky workflowu: iná úloha, iný súbor, chýbajúce schválenie alebo krok navyše neprejdú. Keď sa úloha `vydaj` alebo `nasad` mení zámerne, nový odtlačok vypíše `node scripts/kontrola-pravidiel.mjs .` a zapíše sa do `ULOHY_S_KLUCOM`. Tajomstvá, prostredie a právo na zápis sa kontrolujú zvlášť, takže samotný nový odtlačok na ne nestačí.
 
 ## Pred každým vydaním (robí pomocník)
 

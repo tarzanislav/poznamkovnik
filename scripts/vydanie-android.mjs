@@ -81,7 +81,7 @@ export async function pockajNaWeb(web, verzia, { pokusov = 60, odstup = 15_000 }
 }
 
 /**
- * Presný text, ktorý podpisuje kľúč a overuje aplikácia vo Windows (src-tauri/src/windows/aktualizacia.rs). Je v ňom aj
+ * Presný text, ktorý podpisuje kľúč a overuje aplikácia vo Windows (0015, Aktualizácie). Je v ňom aj
  * verzia, aby sa pravý starší inštalátor nedal vydávať za novší. Nemenná hodnota.
  */
 export const textWindows = ({ verzia, velkost, sha256: sucet }) => `poznamkovnik-windows-1\n${verzia}\n${velkost}\n${sucet}\n`

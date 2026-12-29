@@ -159,7 +159,7 @@ Keď beh skončí červeno, nič sa nikomu nestalo, aplikáciu ešte nikto nemá
 2. Beh **Nasadenie** pripraví všetko sám a počká na vás.
 3. V súhrne behu si prečítate, čo sa mení. Prvá veta musí byť „Spôsob kontroly, zostavenia a nasadenia sa … nemení“. **Keď sa začína slovom „Pozor“,** postupujte podľa [„Keď súhrn varuje“](vydanie.md#keď-súhrn-varuje). Ak ste nič nečakali, neschvaľujte. Potom urobte [nezávislú kontrolu](vydanie.md#nezávislá-kontrola-pri-každom-vydaní), trvá pol minúty.
 4. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia.
-5. Aplikácia pre Android má vlastný beh **Android (ostré vydanie)** a schvaľuje sa rovnako, až po webe, v prostredí `release-android`. Najprv treba [podpisový kľúč](android-kluc.md).
+5. Aplikácia pre Android má vlastný beh **Android a Windows (ostré vydanie)** a schvaľuje sa rovnako, až po webe, v prostredí `release-android`. Najprv treba [podpisový kľúč](android-kluc.md).
 
 Ako sa verzia dostane do telefónov a čo robiť, keď je zlá, je na jednej strane v [vydanie.md](vydanie.md).
 

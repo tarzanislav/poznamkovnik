@@ -1,6 +1,6 @@
 # Poznámkovník do počítača s Windows
 
-- Stav: návrh návodu, 24. 12. 2026. **Aplikácia ešte nie je zverejnená.** Inštalácia, pripomienky, ponuka pri hodinách aj odinštalovanie sú vyskúšané na skutočnom Windows na GitHube (Windows Server 2025, rovnaký základ ako Windows 11). Okná s varovaním tam nevzniknú, ich texty sú zo všeobecných znalostí a na slovenskom Windows ich treba pozrieť. Čo sa overiť nedalo, je na konci.
+- Stav: návrh návodu, 29. 12. 2026. **Aplikácia ešte nie je zverejnená.** Inštalácia, aktualizácia, pripomienky, ponuka pri hodinách aj odinštalovanie sú vyskúšané na skutočnom Windows na GitHube (Windows Server 2025, rovnaký základ ako Windows 11). Okná s varovaním tam nevzniknú, ich texty sú zo všeobecných znalostí a na slovenskom Windows ich treba pozrieť. Čo sa overiť nedalo, je na konci.
 - Potrebuješ Windows 10 alebo 11 a pri prvej inštalácii internet. Heslo správcu netreba.
 
 ## Najjednoduchšie: bez inštalácie
@@ -32,7 +32,9 @@ Otvor odkaz na Poznámkovník v prehliadači Edge alebo Chrome. Ukáže ti, ako 
 
 ## Nová verzia
 
-Poznámkovník sa vo Windows zatiaľ neobnovuje sám. V **Nastaveniach**, v časti **O aplikácii**, klikni na **Nová verzia**, stiahni nový súbor a spusti ho. Bežiaca aplikácia sa sama uloží a zavrie, nová ju nahradí a poznámky ostanú. Nič netreba odinštalovať.
+Poznámkovník sa obnovuje sám. Novú verziu si stiahne potichu a použije ju, keď je jeho okno dlhšie zavreté. Nechceš čakať? Ťukni na „Použiť“ v pruhu, ktorý sa ukáže, alebo v **Nastaveniach**, v časti **O aplikácii**, na **Skontrolovať novú verziu**. Všetko sa najprv uloží a poznámky ostanú.
+
+Keď sa nová verzia nenainštaluje, nič sa nestratí a beží tá doterajšia. Vtedy si stiahni inštalátor z odkazu a spusti ho cez ňu.
 
 ## Odinštalovanie
 

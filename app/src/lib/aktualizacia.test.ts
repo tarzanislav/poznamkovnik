@@ -72,6 +72,19 @@ describe('inteligentná aktualizácia', () => {
     expect(p.kroky).toEqual(['ponuka', ...PRESLO])
   })
 
+  it('vo Windows sa v pozadí najprv overí stiahnutý súbor a potom sa prejde; kto sa medzitým vrátil, tomu sa len ponúkne', async () => {
+    for (const vrati of [false, true]) {
+      const p = priprava()
+      const o = (p.a as unknown as { o: { platforma: { pripravNovuVerziu?: () => Promise<void> } } }).o
+      o.platforma.pripravNovuVerziu = async () => (p.kroky.push('priprav'), vrati && p.pozadie(false), undefined)
+      p.nova()
+      p.pozadie(true)
+      await vi.advanceTimersByTimeAsync(DLHO + 2_000)
+      expect(p.kroky, String(vrati)).toEqual(vrati ? ['ponuka', 'priprav', 'ponuka'] : ['ponuka', 'priprav', ...PRESLO])
+      p.a.zatvor()
+    }
+  })
+
   it('verzia, ktorá sa stiahla až počas dlhého pobytu na pozadí, sa použije tiež', async () => {
     const p = priprava()
     p.pozadie(true)

@@ -144,14 +144,14 @@ describe('čítanie nahlas', () => {
 })
 
 describe('aktualizácie', () => {
-  function priprava(odpovede: Parameters<typeof falosny>[0], sklad = new Map<string, string>()) {
+  function priprava(odpovede: Parameters<typeof falosny>[0], sklad = new Map<string, string>(), sama = false) {
     const cas = { teraz: 1_000_000_000 }
     const { volaj, volania } = falosny(odpovede)
     const navrat = vi.fn(async () => {})
     const pamat = { getItem: (k: string) => sklad.get(k) ?? null, setItem: (k: string, v: string) => void sklad.set(k, v) }
     let postup: ((podiel: number) => void) | undefined
     const priPostupe = (f: (podiel: number) => void) => ((postup = f), () => void (postup = undefined))
-    const a = new Aktualizacie(volaj, { teraz: () => cas.teraz, navrat, pamat, priPostupe })
+    const a = new Aktualizacie(volaj, { teraz: () => cas.teraz, navrat, pamat, priPostupe, sama })
     const nova = vi.fn()
     a.priNovej(nova)
     /** Človek ťukol na „Použiť“: stiahnuť, povoliť, otvoriť okno systému. */
@@ -160,6 +160,35 @@ describe('aktualizácie', () => {
     return { a, cas, volania, navrat, nova, sklad, pouzi, stiahnuti, postup: (p: number) => postup?.(p) }
   }
   const NOVA = { verzia: '0.2.0', sucet: 'a', velkost: 11_000_000, mame: 0, stiahnute: false, merane: false }
+
+  it('vo Windows sa stiahnutá verzia smie použiť sama; po nepodarenom pokuse sa už len ponúka', async () => {
+    const sklad = new Map<string, string>()
+    const odpovede = { aktualizacia_zisti: () => NOVA, aktualizacia_stiahni: () => ({ povolenie: true }), aktualizacia_vysledok: () => new Promise(() => {}) }
+    const prvy = priprava(odpovede, sklad, true)
+    await prvy.a.skontroluj()
+    expect(prvy.nova.mock.calls).toEqual([[{ sama: true }]])
+    // Nové spustenie o chvíľu: ponuka spred pár minút ju nezdrží.
+    const druhy = priprava(odpovede, sklad, true)
+    await druhy.a.skontroluj()
+    expect(druhy.nova.mock.calls).toEqual([[{ sama: true }]])
+    await druhy.a.prejdi()
+    // Aplikácia sa znova spustila a stále je stará. Sama to viac neskúša, ponúkne ju ako inokedy.
+    const treti = priprava(odpovede, sklad, true)
+    await treti.a.skontroluj()
+    expect(treti.nova).not.toHaveBeenCalled()
+    treti.cas.teraz += PONUKA
+    await treti.a.skontroluj()
+    expect(treti.nova.mock.calls).toEqual([[{ sama: false }]])
+    // Ďalšia verzia má znova čisté konto.
+    const dalsi = priprava({ ...odpovede, aktualizacia_zisti: () => ({ ...NOVA, verzia: '0.3.0' }) }, sklad, true)
+    await dalsi.a.skontroluj()
+    expect(dalsi.nova.mock.calls).toEqual([[{ sama: true }]])
+  })
+  it('kým sa má sťahovať cez platené pripojenie, sama sa nepoužije ani vo Windows', async () => {
+    const { a, nova } = priprava({ aktualizacia_zisti: () => ({ ...NOVA, merane: true }) }, new Map(), true)
+    await a.skontroluj()
+    expect(nova.mock.calls).toEqual([[{ sama: false, stiahnut: NOVA.velkost }]])
+  })
 
   it('pýta sa raz za niekoľko hodín, aj keď aplikácia ostáva otvorená', async () => {
     const { a, cas, volania } = priprava({})

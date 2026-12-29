@@ -13,7 +13,7 @@
 | (A) stránka s odkazmi: `https://<doména>` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
 | (A) skúšobný server: `https://sync-skuska.<doména>` | len skúšobné zostavy | nič pre používateľov |
 | cesty synchronizácie: `/s/`, `/k/`, `/p/`, `/o/` (odkazy autorovi, 0005) | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
-| neskôr, Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | updater v aplikácii | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
+| Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | `Aktualizacia.kt`, `src-tauri/src/windows/stahovanie.rs` | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
 
 ## Aplikácia (Tauri: Windows a Android) – až po prvej, webovej verzii
 
@@ -31,8 +31,8 @@
 | Windows, jedna bežiaca aplikácia: zámok `Local\app.poznamkovnik`, značky s príponou `.ukaz` a `.ukonci`, prepínače `--na-pozadi` a `--ukonci` | `src-tauri/src/windows/system.rs`, `src-tauri/nsis/ukony.nsh` | nová verzia by sa otvorila popri starej a inštalátor by starú nevedel ukončiť; `--na-pozadi` je zapísaný v počítači každého, kto si zapol spúšťanie s Windows |
 | Windows, spúšťanie po prihlásení: hodnota `Poznámkovník` v kľúči registra `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` | `src-tauri/src/windows/system.rs` | staré spúšťanie by ostalo; odinštalovanie maže práve túto hodnotu |
 | Windows, nastavenia zariadenia `m12.skratka` (`{ ctrl, alt, shift, kod }` alebo `null`), `m12.obsadena`, `m12.zavrete` | `app/src/moduly/windows` | vlastná skratka by sa vrátila na predvolenú a vypnutá by sa zapla |
-| podpisový kľúč Androidu | prostredie `release-android`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android nedá aktualizovať |
-| verejný kľúč aktualizácií Windows | `tauri.conf.json` (updater) | aplikácie s iným kľúčom aktualizáciu odmietnu |
+| podpisový kľúč Androidu aj verzií pre Windows | prostredie `release-android`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android ani Windows nedá aktualizovať |
+| Windows, nová verzia: časť `windows` vo `verzia.json` (`verzia`, `velkost`, `sha256`, `certifikat`, `podpis`), podpísaný text `poznamkovnik-windows-1\n<verzia>\n<veľkosť>\n<sha256>\n`, RSA PKCS #1 v1.5 so SHA-256; súbor `Poznamkovnik-Windows.exe` | `src-tauri/src/windows/aktualizacia.rs`, `scripts/vydanie-android.mjs` | nainštalované aplikácie by novú verziu odmietli a každý by ju musel inštalovať ručne |
 | Android: `allowBackup="false"` a pravidlá, ktoré vylúčia všetko zo zálohy aj z prenosu | manifest Androidu | zapnutie by skopírovalo kľúče do zálohy Google (0003 §8) |
 
 ## Webová aplikácia (iPhone, prehliadač)
