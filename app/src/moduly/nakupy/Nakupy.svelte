@@ -19,6 +19,7 @@
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
   import { skonciNakup, zapisNakup } from '../../lib/rozbehnuty-nakup'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { kedTuBude } from '../../lib/pokoj'
   import { strateny } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -204,6 +205,9 @@
     const pribudli = (nakup.hodnota ?? []).find((n) => n.zoznam === zoznam)?.polozky ?? []
     untrack(() => {
       for (const p of pribudli) novinky.add(p.id)
+    })
+    // Zoznam, ktorý svieti na počítači a nikto pri ňom nie je, ešte nikto nevidel.
+    return kedTuBude(() => {
       void jadro().nakup.videne(zoznam).catch(() => {})
       void platforma.webPush?.zhasni('nakup').catch(() => {})
     })

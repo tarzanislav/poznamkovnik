@@ -3,7 +3,7 @@
 // Zvonček nákupu (0019): ako sa rodina dozvie o novej veci v spoločnom zozname aj so zavretou aplikáciou. Zariadenie si
 // uloží na server vlastný zašifrovaný balík s pevnou vetou; kto do zoznamu pridá, pošle len „zazvoň“.
 
-import { BUDIKY, DLZKA_BALIKA_UPOZORNENIA, DLZKA_KLUCA_ODBERU, LISTOK, NAJDLHSIA_ADRESA } from './budiky'
+import { DLZKA_BALIKA_UPOZORNENIA, DLZKA_KLUCA_ODBERU, LISTOK, NAJDLHSIA_ADRESA } from './budiky'
 import { DEN, HODINA } from './konstanty'
 import { aleboNic, anoNie, bajty, cislo, hex, objekt, type Pole, vzor, zoznam } from './polia'
 
@@ -61,6 +61,3 @@ export const jeUplnyZvoncek = (s: SpravaZvoncek): boolean =>
     ? s.kluc === null && s.okna.length === 0 && s.upozornenia.length === 0
     : s.kluc !== null && s.okna.length > 0 && s.upozornenia.length === 1 && s.upozornenia[0]!.length === DLZKA_BALIKA_UPOZORNENIA &&
       s.okna.every((o, i) => o.od < o.do && o.do - o.od <= ZVONCEK.okno && (i === 0 || s.okna[i - 1]!.do <= o.od))
-
-/** Upozornenie sa neodovzdá neskôr, než pripomienka. */
-export const TTL_ZVONCEKA = BUDIKY.platnost / 3

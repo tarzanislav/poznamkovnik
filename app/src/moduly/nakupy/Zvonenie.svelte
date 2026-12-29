@@ -6,7 +6,7 @@
   import { jadro, najdiClena } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
   import { sledujListu } from '../../lib/lista.svelte'
-  import { smieUpozornit } from '../../lib/pokoj'
+  import { jeTu, smieUpozornit } from '../../lib/pokoj'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam } from '../../lib/toasty.svelte'
   import { caka } from '../../lib/upozornenia.svelte'
@@ -60,8 +60,8 @@
         ms: 15_000,
         akcia: { text: t.pozriet, spusti: () => chod('nakupy', ine[0]!.zoznam) },
       })
-      // Človek o nich už vie, na zavretom telefóne preto netreba zvoniť.
-      nakup.zbadane()
+      // Kto sedí pri otvorenej aplikácii, o nich už vie. Počítač, pri ktorom nikto nie je, telefón umlčať nesmie.
+      if (jeTu()) nakup.zbadane()
       if (koniecTichychHodin(Date.now(), ucet.hodnota?.tiche_hodiny ?? [], pasmoZariadenia()) !== undefined) return
       navigator.vibrate?.([60, 80, 60])
       void pipni(2, 0.15)
