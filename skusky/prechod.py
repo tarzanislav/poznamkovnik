@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Skutočný prechod na novú verziu (časti j12 a j13). Stará aplikácia aj starý server sa zostavia z kódu vydania, ktoré majú ľudia,
+"""Skutočný prechod na novú verziu (časti j12 a j13) a návrat servera (j14). Stará aplikácia aj starý server sa zostavia z kódu vydania, ktoré majú ľudia,
 nie z tohto stromu; všetko sa v nich vyrobí cez obrazovku a po prechode sa porovná telo každej poznámky a každá vec."""
 
 from __future__ import annotations
@@ -51,10 +51,10 @@ def zostava(s, verzia: str) -> Path:
     return kam
 
 
-def server(s, verzia: str) -> None:
+def server(s, verzia: str, **nastavenia: str) -> None:
     """Starý alebo nový server nad tými istými uloženými údajmi, ako po nasadení."""
     vstup = {"vstup": str(stary_strom(s) / "server/test/worker-skusobny.ts")} if verzia == STARA else {}
-    ovladaj("novy", kam=str(s.priecinok / f"server-{s.meno}"), **vstup)
+    ovladaj("novy", kam=str(s.priecinok / f"server-{s.meno}"), nastavenia=nastavenia, **vstup)
 
 
 def zacni_v_starej(s) -> None:
@@ -621,4 +621,90 @@ def skuska_j13(s) -> None:
     s.bez_chyb()
 
 
-CASTI = [skuska_j12, skuska_j13]
+def skuska_j14(s) -> None:
+    """Vydanie sa pokazilo: server sa vráti na poslednú vydanú verziu a potom zasa na túto. Nič sa nestratí a odpojenému telefónu nezazvoní."""
+    zapnute = {"UPOZORNENIA": "zapnute"}
+    nasad(zostava(s, NOVA))
+    server(s, NOVA, **zapnute)
+    mama = s.nove("mama", push=True).otvor()
+    mama.zacni()
+    mama.chod("pripomienky")
+    mama.menu("Tiché hodiny")
+    mama.s.get_by_role("switch", name="Neruší ma v noci").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    otec.s.get_by_role("navigation").get_by_role("link").first.wait_for()
+    tablet = s.nove("tablet", push=True).otvor()
+    pripoj_zariadenie(mama, tablet)
+    tablet.s.get_by_role("navigation").get_by_role("link").first.wait_for()
+    for z in (mama, tablet):
+        z.zavri_okno() if z.s.get_by_role("dialog").count() else None
+        z.chod("nastavenia")
+        z.s.get_by_role("switch", name="Upozorniť, aj keď je aplikácia zavretá").click()
+    r = mama.priestory()["rodina"]
+    sql = lambda prikaz: ovladaj("server", co="sql", udaje=[r, prikaz])  # noqa: E731
+    adresy = lambda: sorted(json.loads(x["h"])["adresa"] for x in sql("SELECT CAST(v AS TEXT) h FROM meta WHERE k LIKE 'zvoncek:%'"))  # noqa: E731
+    obe = sorted([mama.odber["adresa"], tablet.odber["adresa"]])
+    cakaj(lambda: adresy() == obe, "zvončeky oboch maminých zariadení", 60, 1)
+    zvonilo = lambda z: len(ovladaj("prijate", adresa=z.odber["adresa"]))  # noqa: E731
+
+    def zazvon(minut: int) -> None:
+        """Server čaká so zvonením minútu a druhé pustí po desiatich; hodiny sa posunú."""
+        cakaj(lambda: "kedy" in sql("SELECT CAST(v AS TEXT) h FROM meta WHERE k = 'zvonenia'")[0]["h"], "zvonenie čaká", 40, 0.5)
+        ovladaj("server", co="posunHodiny", udaje=[minut * 60_000])
+        ovladaj("server", co="budik", udaje=[r])
+
+    otec.rychly_zapis("Na zmazanie\ntext, ktorý má zo servera zmiznúť")
+    otec.otvor_poznamku("Na zmazanie")
+    otec.menu("Ukázať rodine")
+    otec.vidi("Vidí rodina")
+    otec.zavri_poznamku()
+    otec.chod("nakupy")
+    otec.pridaj_vec("mlieko")
+    mama.odloz()
+    tablet.odloz()
+    otec.pridaj_vec("chlieb")
+    zazvon(2)
+    cakaj(lambda: (zvonilo(mama), zvonilo(tablet)) == (1, 1), "zvonenie pred návratom", 20)
+
+    server(s, STARA, **zapnute)
+    mama.vytiahni()
+    tablet.vytiahni()
+    mama.ma_poznamku("Na zmazanie", 60)
+    s.ok(f"nová aplikácia pracuje ďalej so serverom {STARA}")
+    otec.chod("poznamky")
+    otec.otvor_poznamku("Na zmazanie")
+    otec.menu("Zmazať")
+    mama.chod("rodina")
+    mama.s.locator("[aria-labelledby=moje-zariadenia] button.riadok").filter(has=mama.s.locator(".nazov")).filter(has_not_text="toto zariadenie").first.click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Odpojiť zariadenie").click()
+    tablet.s.get_by_role("heading", name="Toto zariadenie bolo odpojené od účtu").wait_for(timeout=30_000)
+    otec.chod("nakupy")
+    otec.pridaj_vec("maslo")
+    mama.chod("nakupy")
+    cakaj(lambda: "Maslo" in mama.veci(), "vec poslaná cez starší server", 40)
+    s.ok("nákup, mazanie aj odpojenie zariadenia idú, aj keď o zvončeku server nevie")
+    otec.vsetko_odoslane()
+    s.over(adresy() == obe, "starší server nové riadky nechal tak")
+    s.bez_chyb()
+
+    server(s, NOVA, **zapnute)
+    mama.odloz()
+    otec.pridaj_vec("vajcia")
+    otec.vsetko_odoslane()
+    zazvon(30)
+    cakaj(lambda: zvonilo(mama) == 2, "zvonenie po návrate novej verzie", 20)
+    s.over(zvonilo(tablet) == 1 and adresy() == [mama.odber["adresa"]], "odpojenému zariadeniu sa už neozve a jeho adresu server zabudol")
+    s.over(sql("SELECT count(*) n FROM nahrobky WHERE hotovo = 0")[0]["n"] == 1, "zmazaná poznámka čaká na serveri 30 dní")
+    otec.odloz()
+    ovladaj("server", co="posunHodiny", udaje=[32 * 24 * 60 * 60_000])
+    for _ in range(3):
+        ovladaj("server", co="budik", udaje=[r])
+    s.over(sql("SELECT count(*) n FROM nahrobky WHERE hotovo = 0")[0]["n"] == 0, "a potom sa jej obsah zmaže, aj keď ju zmazali pri staršej verzii servera")
+    s.over(adresy() == [], "adresu zariadenia, ktoré sa 30 dní neozvalo, server zabudol")
+    ovladaj("server", co="posunHodiny", udaje=[0])
+
+
+CASTI = [skuska_j12, skuska_j13, skuska_j14]

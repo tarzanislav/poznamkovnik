@@ -326,6 +326,45 @@ describe('zvonček', () => {
     expect((await server.sql<{ hotovo: number }>(r.id, 'SELECT hotovo FROM nahrobky'))[0]).toEqual({ hotovo: 1 })
   })
 
+  it('R103 (Z12) čo staršia verzia servera po odpojení a odobratí nechala, tomu nezazvoní a zmizne to; skončený zvonček sa zabudne, aj keď sa budík stratil', async () => {
+    const { r, clenovia: [mama, otec, dcera] } = (await rodina('dospely', 'dieta')) as unknown as { r: Rodina; clenovia: [Clen, Clen, Clen] }
+    const tablet = await new Clen(mama.z.ucet.zariadenie(), r.id).pripoj()
+    for (const c of [mama, tablet, dcera]) await c.posli(c.sprava())
+    const maju = async () => (await server.sql<{ k: string }>(r.id, "SELECT k FROM meta WHERE k LIKE 'zvoncek:%'")).map((x) => x.k.slice(8)).sort()
+    expect(await maju()).toEqual([mama, tablet, dcera].map((c) => c.z.id).sort())
+    // Výrok zapísala staršia verzia, zvonček nechala tak. Cudzí výrok s tým istým číslom zariadenia neplatí.
+    await server.sql(r.id, "INSERT INTO zablokovane(clen, zariadenie, vyrok) VALUES(?, ?, unhex(?)), (?, ?, unhex(?))",
+      ...[[mama, tablet], [otec, dcera]].flatMap(([kto, koho]) => [kto!.z.ucet.clen, koho!.z.id, Buffer.from(kto!.z.ucet.vyrokZablokuj(koho!.z.id)).toString('hex')]))
+    await otec.posli({ typ: 'zazvon', okruh: 0 })
+    await o(2 * MINUTA, r.id)
+    expect([mama.zvoni(), tablet.zvoni(), dcera.zvoni()]).toEqual([1, 0, 1])
+    expect(await maju()).toEqual([mama, dcera].map((c) => c.z.id).sort())
+
+    await server.zrusBudik(r.id)
+    await server.prerus(r.id)
+    await otec.pripoj()
+    await o(32 * DEN, r.id)
+    expect(await maju()).toEqual([])
+  })
+
+  it('R102 (Z13) riadky z minulých dní sa po návrate zo staršej verzie nepripočítajú k dnešku', async () => {
+    const { r, clenovia: [mama, otec] } = await rodina('dospely')
+    await mama.posli(mama.sprava())
+    const cislo = async (k: string) => Number((await server.sql<{ v: string }>(r.id, 'SELECT CAST(v AS TEXT) AS v FROM meta WHERE k = ?', k))[0]!.v)
+    const vZvoneni = async () => (JSON.parse((await server.sql<{ v: string }>(r.id, "SELECT CAST(v AS TEXT) AS v FROM meta WHERE k = 'zvonenia'"))[0]!.v) as { riadkov: number }).riadkov
+    const spolu: number[] = []
+    for (let den = 0; den < 6; den++) {
+      await server.posunHodiny(den * DEN)
+      await otec.posli({ typ: 'zazvon', okruh: 0 })
+      await o(den * DEN + 2 * MINUTA, r.id)
+      spolu.push((await cislo('ine')) + (await vZvoneni()))
+    }
+    expect(mama.zvoni()).toBe(6)
+    expect(await vZvoneni()).toBeLessThanOrEqual(8)
+    // Spolu sa nič nestratilo: každý deň pribudne to, čo sa naozaj zapísalo.
+    for (let i = 1; i < 6; i++) expect(spolu[i]! - spolu[i - 1]!).toBeGreaterThanOrEqual(4)
+  })
+
   it('R103 (Z10) server s vypnutým doručovaním o zvončekoch nehovorí a staré zabudne', async () => {
     const vypnuty = await spustiSkusobnyServer()
     try {

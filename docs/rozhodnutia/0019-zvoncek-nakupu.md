@@ -31,6 +31,7 @@
 | člen, ktorý zvoní naschvál | nič viac než pevná veta; odstup 10 minút, 20 za deň, voľba sa dá vypnúť na zariadení |
 | odobratý člen | server jeho zvončeky zmaže v tom istom kroku ako jeho zariadenia a `zazvon` od neho neprijme |
 | odpojené zariadenie | zmizne spolu s výrokom `zablokuj` |
+| návrat servera na verziu bez zvončeka a zasa späť | nové riadky staršia verzia nechá tak; po návrate sa pred každým zvonením vyradí, koho medzitým odobrali alebo odpojili |
 | server by zvonil sám | vie len zopakovať, čo má: pevnú vetu, najviac 30 dní od posledného doplnenia lístkov. Lístky zvončeka platia pre ten istý odber, vedel by nimi teda znova poslať aj balík pripomienky, ktorý si schoval; text sa nedozvie a zariadenie ho ukáže ako zmeškaný |
 | ten istý balík viackrát | rovnaký text, rovnaký šifrotext; nič nové neprezradí |
 | zabudnutá adresa | po poslednom okne (najviac 30 dní) server adresu aj balík zmaže |
@@ -56,7 +57,7 @@
 | ponuka zapnúť upozornenia pri prvej novej veci | `app/src/moduly/nakupy/PonukaZvonenia.svelte` |
 | upozornenie na zavretom telefóne | `app/zostavenie/sw.js` |
 
-Strážia to `server/test/zvoncek.test.ts` (Z1 až Z11), `packages/jadro/test/zvoncek.test.ts`, `packages/protokol/test/zvoncek.test.ts`, test proti skutočnému serveru a časť `y2` v `skusky/skusky.py`.
+Strážia to `server/test/zvoncek.test.ts` (Z1 až Z13), `packages/jadro/test/zvoncek.test.ts`, `packages/protokol/test/zvoncek.test.ts`, test proti skutočnému serveru časť `y2` v `skusky/skusky.py` a pri návrate servera na staršiu verziu časť `j14`.
 
 ## Nezávislá kontrola pred vydaním (29. 12. 2026)
 
