@@ -38,5 +38,13 @@
   "0.2.1/otec.json": "7813faa94ea847af47c1b3cbd5edbe0190bbdd792142d22bd5f8944805ac213c",
   "0.2.1/server.json": "542865a429a72b72354a4e62e083e6ecea23c3c663e9839ad0d83682d032ad72",
   "0.2.1/telefon.json": "d7fe82211f7c73c14309df4cd34467ee2a60a249f4972178d14e5dc12faa36b7",
-  "0.2.1/zaklad.json": "4571577a2ffc58aa9d882392dc5d667d5331960c8dacb50c264ea0c9ff27f3a3"
+  "0.2.1/zaklad.json": "4571577a2ffc58aa9d882392dc5d667d5331960c8dacb50c264ea0c9ff27f3a3",
+  "0.3.0/autor.json": "1ac5df65ef70bebac3e04f8d25d1070766079dcd7a8b135f584c1b734983b350",
+  "0.3.0/dieta.json": "3b8bcb275d95d98600b1ae3fb8a4c0919a38c52fae2e11d4408b79dc184d9e71",
+  "0.3.0/kuchyna.json": "a4dfcfa17da710c082f3c80925c7adbebe3d04f9c6597ab5ca9fe6ed625ea5d7",
+  "0.3.0/notebook.json": "8f0acb3652498165c2d9bfd8bcae9ab3f4eed3b4254b9aaf6d6097f8dc838d51",
+  "0.3.0/otec.json": "6393292eeda442d4cecba0750961400eeae83f2e551c20daf5b53d8de3e5a76f",
+  "0.3.0/server.json": "2fca7ba049c6043a8ee9ef451957137a338b8a2fb37417224a22a5e7dc745b3f",
+  "0.3.0/telefon.json": "d94c5ab4faa43f8c53403f2d402cb1740aa56cc159b918b4db5b7fb42546ef98",
+  "0.3.0/zaklad.json": "2b49856bd0338f83fe7dbec7af33127d460184ad75fcf3f54a5fb8bbd2c30f4b"
 }
