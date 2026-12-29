@@ -56,7 +56,8 @@ def chromium():
             assert u[0]["title"] == "Nákup" and not u[0]["silent"]
             # Druhé zvonenie tým istým balíkom.
             otec.pridaj_vec("chlieb")
-            ovladaj("server", co="posunHodiny", udaje=[11 * 60_000])
+            time.sleep(8)
+            ovladaj("server", co="posunHodiny", udaje=[12 * 60_000])
             ovladaj("server", co="budik", udaje=[r])
             print("druhé zvonenie:", cakaj(lambda: len(odpovede()) > 1 and odpovede(), "druhé zvonenie", 90, 1))
         finally:
