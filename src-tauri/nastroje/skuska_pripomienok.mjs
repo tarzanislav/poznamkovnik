@@ -155,6 +155,35 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   await jedenBudik(odlozene?.kedy, 'po otvorení aplikácie platí to isté odloženie')
   over(((await s.volaj('plugin:obal|budiky_zaznelo')).ok?.udalosti ?? [1]).length === 0, 'jadro odloženie prevzalo')
 
+  // ── DOČASNE: hľadá sa pád obrazovky po reštarte ──
+  for (let kolo = 0; kolo < 6; kolo++) {
+    const kedyZvoni = minuta(5 * MINUTA)
+    await zapis(kostym, kedyZvoni)
+    await zavri()
+    adb('reboot')
+    await pockaj(5000)
+    adb('wait-for-device')
+    await skusaj(async () => { if (shell('getprop sys.boot_completed').trim() !== '1') throw new Error('emulátor ešte štartuje') }, 240)
+    shell('input keyevent 82; settings put global hide_error_dialogs 1')
+    await skusaj(async () => { if (budiky().length !== 1) throw new Error('budík ešte nie je') }, 120).catch(() => {})
+    await nastavCas(kedyZvoni - 40_000)
+    await prideOznamenie((o) => o.nadpis === kostym, 90).catch((e) => console.log(e.message))
+    for (let i = 0; i < 5; i++) {
+      spusti()
+      s = await pripoj()
+      await maUcet()
+      if (i % 2 === 0) await pockaj(3000)
+      await s.vyhodnot(`(location.hash = '#/pripomienky', true)`)
+      await pockaj(9000)
+      const text = await s.vyhodnot('document.body.innerText')
+      const pad = text.includes('Something went wrong')
+      console.log(`KOLO ${kolo}.${i} ${pad ? 'PAD' : 'dobre'}`, JSON.stringify(text.slice(0, 160)), s.konzola.filter((r) => !/WebSocket/.test(r)).slice(-6))
+      await zavri()
+    }
+    await otvor()
+  }
+  throw new Error('koniec hľadania')
+
   // ── reštart telefónu ──
   const poRestarte = minuta(25 * MINUTA)
   await zapis(kostym, poRestarte)
