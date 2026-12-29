@@ -197,8 +197,8 @@
     flex-wrap: wrap;
     gap: 0 8px;
     align-items: center;
-    min-height: 52px;
-    padding: 4px 6px 4px var(--m-4);
+    min-height: var(--riadok-2);
+    padding: 0 6px 0 var(--m-4);
   }
   .den h3::first-letter {
     text-transform: uppercase;
@@ -219,7 +219,7 @@
     font-weight: 640;
   }
   .den + ul {
-    padding-bottom: 6px;
+    padding-bottom: 2px;
   }
   .den + ul li {
     display: flex;
@@ -232,8 +232,8 @@
     flex: 1;
     align-content: center;
     min-width: 0;
-    min-height: 54px;
-    padding: 7px 4px 7px var(--m-4);
+    min-height: var(--riadok-2);
+    padding: var(--rv) 4px var(--rv) var(--m-4);
     border: 0;
     background: none;
     line-height: 1.3;
@@ -241,7 +241,7 @@
     overflow-wrap: anywhere;
   }
   .nazov {
-    font-size: 1.125rem;
+    font-size: var(--p-3);
     font-weight: 590;
   }
   .jedlo .male {

@@ -567,6 +567,8 @@ export const sk = {
     farby: { salvia: 'Šalvia', 'salvia-tmava': 'Šalvia, tmavšia noc', pastel: 'Abstrakcia', vychod: 'Východ slnka', 'vychod-kresba': 'Východ slnka, kreslený', klasik: 'Čiernobiela', grafit: 'Grafit', slivka: 'Slivka' },
     pismo: 'Veľkosť písma',
     pisma: { bezne: 'Bežné', vacsie: 'Väčšie', najvacsie: 'Najväčšie' },
+    riadky: 'Výška riadkov',
+    vyskyRiadkov: { nizke: 'Nízke', bezne: 'Bežné', vysoke: 'Vysoké' },
     hodiny: 'Zápis času',
     lista: {
       nadpis: 'Čo je na lište',

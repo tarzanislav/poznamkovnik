@@ -78,7 +78,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    padding: 15px 6px 0 0;
+    padding: calc(var(--rv) + 7px) 6px 0 0;
     color: var(--text-3);
     font-size: var(--p-1);
     font-weight: 550;
@@ -101,14 +101,14 @@
     align-items: stretch;
     justify-content: center;
     gap: 1px;
-    min-height: 64px;
-    padding: 12px var(--m-4) 13px 0;
+    min-height: var(--riadok-2);
+    padding: calc(var(--rv) + 2px) var(--m-4) calc(var(--rv) + 3px) 0;
   }
   .nazov {
     display: -webkit-box;
     overflow: hidden;
     font-weight: 620;
-    line-height: 1.32;
+    line-height: 1.27;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -121,7 +121,7 @@
     min-width: 0;
     color: var(--text-2);
     font-size: var(--p-2);
-    line-height: 1.45;
+    line-height: 1.35;
   }
   .ukazka span {
     overflow: hidden;

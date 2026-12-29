@@ -46,7 +46,7 @@ Ak fotoaparát nejde, dá sa to naopak: na telefóne dajte **Ukázať kód** a n
 | 12 | Na počítači otvorte **Nákupy** a napíšte `mlieko 2 l, chlieb, 6 vajec`, potom Enter. | Tri veci roztriedené podľa oddelení, o chvíľu aj v telefóne. | |
 | 13 | V telefóne zapnite **režim Lietadlo**. Odškrtnite chlieb a pridajte `maslo`. | Ide to aj bez internetu. | |
 | 14 | Kým je telefón v režime Lietadlo, na počítači odškrtnite mlieko a pridajte `soľ`. | V telefóne sa zatiaľ nič nezmení. | |
-| 15 | Telefón úplne zavrite (vyhoďte ho aj zo zoznamu spustených aplikácií), otvorte znova a vypnite režim Lietadlo. | Do minúty majú počítač aj telefón **rovnaký zoznam**: chlieb a mlieko kúpené, maslo a soľ pridané, nič dvakrát. | |
+| 15 | Aplikáciu v telefóne úplne zavrite: ťuknite dole na štvorček alebo tri čiarky (keď tam nie sú, potiahnite prstom zospodu nahor a podržte), nájdite Poznámkovník a potiahnite ho nahor. Otvorte ho znova a vypnite režim Lietadlo. | Do minúty majú počítač aj telefón **rovnaký zoznam**: chlieb a mlieko kúpené, maslo a soľ pridané, nič dvakrát. | |
 
 Toto je najdôležitejšia časť skúšky. Ak sa zoznamy líšia aj po dvoch minútach, odfoťte obe obrazovky.
 

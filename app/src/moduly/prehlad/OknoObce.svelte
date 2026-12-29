@@ -76,9 +76,9 @@
   li button {
     display: grid;
     width: 100%;
-    min-height: 56px;
+    min-height: var(--riadok-2);
     align-content: center;
-    padding: 8px 0;
+    padding: var(--rv) 0;
     border: 0;
     background: none;
     line-height: 1.3;

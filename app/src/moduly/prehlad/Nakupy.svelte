@@ -64,8 +64,8 @@
     grid-template-columns: var(--okraj) minmax(0, 1fr) auto;
     align-items: center;
     width: 100%;
-    min-height: 56px;
-    padding: 6px 12px 6px 0;
+    min-height: var(--riadok-2);
+    padding: var(--rv) 12px var(--rv) 0;
     border: 0;
     background: none;
     text-align: left;
@@ -80,7 +80,7 @@
   .zoznam span {
     display: grid;
     min-width: 0;
-    line-height: 1.3;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .zoznam .male {

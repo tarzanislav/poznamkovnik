@@ -28,8 +28,8 @@
     align-items: center;
     gap: 4px 12px;
     width: 100%;
-    min-height: 64px;
-    padding: 8px var(--m-3) 8px var(--m-3);
+    min-height: var(--riadok-2);
+    padding: var(--rv) var(--m-3);
     border: 0;
     background: none;
     text-align: left;
@@ -40,17 +40,17 @@
     place-items: center;
     align-content: center;
     width: 3.1rem;
-    min-height: 3.1rem;
-    padding: 3px 2px;
+    min-height: 2.5rem;
+    padding: 2px;
     border-radius: 10px;
     background: var(--papier-2);
     color: var(--text-2);
     font-size: 0.8125rem;
-    line-height: 1.15;
+    line-height: 1.1;
   }
   .listok b {
     color: var(--text);
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-variant-numeric: tabular-nums;
   }
   .dnes .listok,
@@ -69,7 +69,7 @@
     flex: 1 1 7rem;
     flex-direction: column;
     min-width: 0;
-    line-height: 1.3;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .nazov {
@@ -88,7 +88,7 @@
   }
   .ostava {
     flex: none;
-    padding: 4px 11px;
+    padding: 2px 10px;
     border-radius: 999px;
     background: var(--papier-2);
     color: var(--text-2);

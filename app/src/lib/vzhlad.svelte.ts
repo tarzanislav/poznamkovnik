@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Jazyk, deň a noc, farba, veľkosť písma a zápis času. Platia len pre toto zariadenie (0001 §6).
+// Jazyk, deň a noc, farba, veľkosť písma, výška riadkov a zápis času. Platia len pre toto zariadenie (0001 §6).
 //
 // Pravdivé miesto je `nastavenia.zariadenie` v jadre. V localStorage je len odtlačok,
 // aby public/vzhlad.js vedel nastaviť farby skôr, než sa jadro otvorí, a aby okno nebliklo.
@@ -13,12 +13,15 @@ import { pripravPismo } from './pismo'
 export const REZIMY = ['auto', 'den', 'noc'] as const
 export const FARBY = ['salvia', 'salvia-tmava', 'pastel', 'vychod', 'vychod-kresba', 'klasik', 'grafit', 'slivka'] as const
 export const PISMA = ['bezne', 'vacsie', 'najvacsie'] as const
+/** Výška riadkov v zoznamoch (styl/tokeny.css). */
+export const RIADKY = ['nizke', 'bezne', 'vysoke'] as const
 /** „17:00“, alebo „5:00 PM“. */
 export const HODINY = ['24', '12'] as const
 
 export type Rezim = (typeof REZIMY)[number]
 export type Farba = (typeof FARBY)[number]
 export type Pismo = (typeof PISMA)[number]
+export type Riadky = (typeof RIADKY)[number]
 export type Hodiny = (typeof HODINY)[number]
 
 export interface Vzhlad {
@@ -26,6 +29,7 @@ export interface Vzhlad {
   readonly rezim: Rezim
   readonly farba: Farba
   readonly pismo: Pismo
+  readonly riadky: Riadky
   readonly hodiny: Hodiny
 }
 
@@ -86,6 +90,7 @@ export function overVzhlad(hodnota: unknown, jazyk: Jazyk): Vzhlad {
     rezim: jeden(REZIMY, h.rezim, 'auto'),
     farba: jeden(FARBY, h.farba, 'salvia'),
     pismo: jeden(PISMA, h.pismo, 'bezne'),
+    riadky: jeden(RIADKY, h.riadky, 'bezne'),
     hodiny: jeden(HODINY, h.hodiny, '24'),
   }
 }
@@ -119,6 +124,7 @@ function pouzi(v: Vzhlad): void {
   koren.dataset.rezim = noc ? 'noc' : 'den'
   koren.dataset.farba = v.farba
   koren.dataset.pismo = v.pismo
+  koren.dataset.riadky = v.riadky
   // Lišta telefónu má farbu plochy pod papierom.
   const lista = document.querySelector('meta[name="theme-color"]')
   lista?.setAttribute('content', getComputedStyle(document.body).backgroundColor)

@@ -38,7 +38,7 @@
 
 <style>
   h3 {
-    padding: 14px var(--m-4) 2px var(--vnutro);
+    padding: calc(var(--rv) + 4px) var(--m-4) 0 var(--vnutro);
     color: var(--text-2);
     font-size: var(--p-2);
   }
@@ -51,11 +51,11 @@
     gap: 0 10px;
     align-items: center;
     width: 100%;
-    min-height: 50px;
-    padding: 6px var(--m-4) 6px 0;
+    min-height: var(--riadok);
+    padding: var(--rv) var(--m-4) var(--rv) 0;
     border: 0;
     background: none;
-    line-height: 1.3;
+    line-height: 1.25;
     text-align: left;
   }
   button:active {

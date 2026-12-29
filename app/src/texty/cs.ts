@@ -559,6 +559,8 @@ export const cs: Texty = {
     farby: { salvia: 'Šalvěj', 'salvia-tmava': 'Šalvěj, tmavší noc', pastel: 'Abstrakce', vychod: 'Východ slunce', 'vychod-kresba': 'Východ slunce, kreslený', klasik: 'Černobílá', grafit: 'Grafit', slivka: 'Švestka' },
     pismo: 'Velikost písma',
     pisma: { bezne: 'Běžné', vacsie: 'Větší', najvacsie: 'Největší' },
+    riadky: 'Výška řádků',
+    vyskyRiadkov: { nizke: 'Nízké', bezne: 'Běžné', vysoke: 'Vysoké' },
     hodiny: 'Zápis času',
     lista: {
       nadpis: 'Co je na liště',

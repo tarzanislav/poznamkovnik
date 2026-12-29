@@ -392,7 +392,7 @@
   .zoznamy {
     display: flex;
     gap: 8px;
-    margin: 0 calc(-1 * var(--kraj)) 12px;
+    margin: 0 calc(-1 * var(--kraj)) 6px;
     padding: 3px var(--kraj);
     overflow-x: auto;
     scrollbar-width: none;
@@ -428,7 +428,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 4px var(--m-3);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
   .meskajuce {
     margin-bottom: var(--m-3);
@@ -447,9 +447,9 @@
     font-size: var(--p-3);
   }
   .oddelenie {
-    padding: 14px var(--m-4) 0 var(--okraj);
+    padding: calc(var(--rv) + 4px) var(--m-4) 0 var(--okraj);
     color: var(--text-3);
-    font-size: var(--p-2);
+    font-size: var(--p-1);
     font-weight: 620;
     letter-spacing: 0;
   }

@@ -11,5 +11,6 @@
   koren.dataset.rezim = noc ? 'noc' : 'den'
   if (/^(salvia|salvia-tmava|pastel|vychod|vychod-kresba|klasik|grafit|slivka)$/.test(v.farba)) koren.dataset.farba = v.farba
   if (/^(bezne|vacsie|najvacsie)$/.test(v.pismo)) koren.dataset.pismo = v.pismo
+  if (/^(nizke|bezne|vysoke)$/.test(v.riadky)) koren.dataset.riadky = v.riadky
   if (/^(sk|cs|en|de|ru)$/.test(v.jazyk)) koren.lang = v.jazyk
 })()

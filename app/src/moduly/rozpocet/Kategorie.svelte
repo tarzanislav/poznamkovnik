@@ -38,8 +38,8 @@
     justify-content: space-between;
     gap: 0 var(--m-3);
     width: 100%;
-    min-height: 52px;
-    padding: 6px var(--m-4);
+    min-height: var(--riadok-2);
+    padding: var(--rv) var(--m-4);
     border: 0;
     background: none;
     text-align: left;

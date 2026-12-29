@@ -35,7 +35,7 @@ describe('údaje o zariadení', () => {
         'Verzia: 0.1.0 (web)',
         'Systém: Android 16, Chrome 158',
         'Jazyk: sk',
-        'Vzhľad: pastel, noc, vacsie',
+        'Vzhľad: pastel, noc, vacsie, bezne',
         'Odosielanie: offline, 3',
         'Posledné chyby: Error index-Dx3k_1.js:12:3456; plne; ine; ine; ine; Error/QuotaExceededError',
       ].join('\n'),

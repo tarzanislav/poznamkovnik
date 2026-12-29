@@ -41,11 +41,11 @@
     flex: 1 1 11rem;
     align-content: center;
     min-width: 0;
-    min-height: 56px;
-    padding: 8px 4px 8px var(--m-4);
+    min-height: var(--riadok-2);
+    padding: var(--rv) 4px var(--rv) var(--m-4);
     border: 0;
     background: none;
-    line-height: 1.35;
+    line-height: 1.27;
     text-align: left;
   }
   .hore {

@@ -172,7 +172,7 @@ describe('ostatné', () => {
     expect(rozober(zloz('nakupy', 'ž/1')).casti).toEqual(['ž/1'])
   })
   it('vzhľad z neznámych údajov', () => {
-    expect(overVzhlad({ rezim: 'zlý', farba: 'slivka', pismo: 5 }, 'cs')).toEqual({ jazyk: 'cs', rezim: 'auto', farba: 'slivka', pismo: 'bezne', hodiny: '24' })
+    expect(overVzhlad({ rezim: 'zlý', farba: 'slivka', pismo: 5 }, 'cs')).toEqual({ jazyk: 'cs', rezim: 'auto', farba: 'slivka', pismo: 'bezne', riadky: 'bezne', hodiny: '24' })
     expect(overVzhlad(null, 'sk').rezim).toBe('auto')
     expect(overVzhlad({ jazyk: 'ru' }, 'sk').jazyk).toBe('ru')
     expect(overVzhlad({ jazyk: 'fr' }, 'de').jazyk).toBe('de')

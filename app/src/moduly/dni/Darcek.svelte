@@ -36,7 +36,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: 0 8px;
-    padding: 4px var(--m-3) 6px var(--m-4);
+    padding: 0 var(--m-3) 0 var(--m-4);
   }
   .otvor {
     display: flex;
@@ -44,11 +44,11 @@
     flex-direction: column;
     justify-content: center;
     min-width: 0;
-    min-height: 52px;
-    padding: 4px 0;
+    min-height: var(--riadok-2);
+    padding: var(--rv) 0;
     border: 0;
     background: none;
-    line-height: 1.3;
+    line-height: 1.25;
     text-align: left;
     overflow-wrap: anywhere;
   }

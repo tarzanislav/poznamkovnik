@@ -117,9 +117,9 @@
     gap: 12px;
     align-items: center;
     width: 100%;
-    min-height: 52px;
+    min-height: var(--riadok-2);
     margin-bottom: var(--m-3);
-    padding: 8px 12px 8px var(--m-4);
+    padding: var(--rv) 12px var(--rv) var(--m-4);
     border: 0;
     color: var(--pero);
     font-weight: 590;

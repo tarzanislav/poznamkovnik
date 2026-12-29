@@ -23,10 +23,10 @@
 <style>
   button {
     display: grid;
-    gap: 6px;
+    gap: 4px;
     width: 100%;
-    min-height: 56px;
-    padding: 10px var(--m-4) 12px;
+    min-height: var(--riadok-2);
+    padding: calc(var(--rv) + 2px) var(--m-4) calc(var(--rv) + 4px);
     border: 0;
     background: none;
     text-align: left;

@@ -62,7 +62,7 @@
 <div class="uloha" class:hotova data-uloha={uloha.id}>
   <button class="fajka" role="checkbox" aria-checked={hotova || prave} aria-label={hotova ? ptxt().ukony.vratit(uloha.nazov) : ptxt().ukony.vybavit(uloha.nazov)} onclick={prepni}><Stvorcek zaskrtnuty={hotova || prave} /></button>
   <div class="telo">
-    <button class="otvor" onclick={otvor}>
+    <button class="otvor" class:vRiadku={(skupina === 'dnes' || skupina === 'zajtra') && !hotova} onclick={otvor}>
       <span class="hore">
         <span class="nazov">{uloha.nazov}</span>
         {#if dni !== undefined && !hotova}<span class="ostava {naliehavost(dni)}">{dni < 0 ? ptxt().cas.po(-dni) : ptxt().cas.ostava(dni)}</span>{/if}
@@ -80,14 +80,14 @@
   .uloha {
     display: flex;
     align-items: flex-start;
-    padding: 4px 8px 4px 0;
+    padding-right: 8px;
   }
   .fajka {
     display: grid;
     flex: none;
     align-items: center;
     width: var(--okraj);
-    min-height: 52px;
+    min-height: var(--riadok-2);
     padding: 0;
     border: 0;
     background: none;
@@ -95,15 +95,15 @@
   .telo {
     flex: 1;
     min-width: 0;
-    padding: 2px 4px 6px 0;
+    padding-right: 4px;
   }
   .otvor {
     display: flex;
     flex-direction: column;
     justify-content: center;
     width: 100%;
-    min-height: var(--dotyk);
-    padding: 4px 0;
+    min-height: var(--riadok-2);
+    padding: var(--rv) 0;
     border: 0;
     background: none;
     text-align: left;
@@ -118,15 +118,33 @@
     /* Pri veľkom písme prejde lehota pod názov. */
     flex: 1 1 min(5.5em, 100%);
     min-width: 0;
-    font-size: 1.125rem;
+    font-size: var(--p-3);
     font-weight: 550;
-    line-height: 1.3;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
   .popis {
     color: var(--text-2);
     font-size: var(--p-2);
-    line-height: 1.35;
+    line-height: 1.3;
+  }
+  /* Samotný čas stojí za názvom ako množstvo v nákupe; dlhší údaj prejde pod názov. */
+  .vRiadku {
+    flex-flow: row wrap;
+    gap: 0 10px;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: var(--riadok);
+  }
+  .vRiadku .hore {
+    flex: 1 1 min(7em, 100%);
+  }
+  .vRiadku .popis {
+    flex: 0 1 auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .fajka:has(+ .telo > .vRiadku) {
+    min-height: var(--riadok);
   }
   .neskoro {
     color: var(--chyba);
@@ -141,7 +159,7 @@
   .ostava {
     flex: none;
     max-width: 100%;
-    padding: 4px 11px;
+    padding: 2px 10px;
     border-radius: 999px;
     background: var(--papier-2);
     color: var(--text-2);

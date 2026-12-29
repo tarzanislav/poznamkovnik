@@ -92,8 +92,8 @@
     gap: 10px;
     align-items: center;
     width: 100%;
-    min-height: 52px;
-    padding: 8px var(--m-4);
+    min-height: var(--riadok-2);
+    padding: var(--rv) var(--m-4);
     border: 0;
     border-top: 1px solid var(--linka);
     border-radius: 0 0 var(--r-harok) var(--r-harok);
