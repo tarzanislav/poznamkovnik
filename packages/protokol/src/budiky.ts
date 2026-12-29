@@ -72,8 +72,8 @@ export interface SpravaBudikyMam {
 const DLZKA_ID = 8
 export const DLZKA_ODTLACKU_ADRESY = 8
 const idBudika = hex(DLZKA_ID)
-const NAJDLHSIA_ADRESA = 1024
-const LISTOK = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$/
+export const NAJDLHSIA_ADRESA = 1024
+export const LISTOK = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$/
 
 export const hlavickaBudikov: Pole<Omit<SpravaBudiky, 'upozornenia'>> = objekt({
   zoznamy: zoznam(objekt<ZmenaBudikov>({
