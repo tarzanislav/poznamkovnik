@@ -1850,8 +1850,11 @@ export type StavZariadenia =
   | { readonly stav: 'pripravene'; readonly jadro: Jadro }
   /** Účet v zariadení je, ale knižnica dokumentov (`MoznostiJadra.kniznica`) ešte nie je pripravená. */
   | { readonly stav: 'rozbehnute'; readonly rozbeh: Rozbeh }
-  /** Čisté zariadenie. Rozhranie rozhodne: nový účet, QR kód, alebo záchranný kód. */
-  | { readonly stav: 'prazdne'; readonly zaciatok: Zaciatok }
+  /**
+   * Čisté zariadenie. Rozhranie rozhodne: nový účet, QR kód, alebo záchranný kód. Keď sa v tomto okne začínať nemá,
+   * `zavri` zariadenie pustí, aby ho mohlo otvoriť iné okno; `zaciatok` sa potom nepoužije.
+   */
+  | { readonly stav: 'prazdne'; readonly zaciatok: Zaciatok; zavri(): void }
   /** Jadro už beží v inom okne alebo záložke tohto zariadenia. */
   | { readonly stav: 'uz_otvorene' };
 

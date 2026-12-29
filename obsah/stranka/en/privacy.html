@@ -52,6 +52,7 @@
           <li>which devices are connected right now; it tells the rest of the family how many, so that changes arrive faster,</li>
           <li>whether an envelope is for the whole family or for adults only, and whether it was used to delete something,</li>
           <li>how many changes a device hasn’t sent yet, which envelopes they concern and why; it tells your devices and those in the family the changes are meant for, so they know something is missing. If a device disconnects before sending everything, the server remembers that until the changes arrive, for 30&nbsp;days at most,</li>
+          <li>if you turn on alerts for when the app is closed: when in the next 30&nbsp;days each of your devices should alert you, how many alerts there are and the address to send them to. It can’t see what they say,</li>
           <li>the internet address (IP) you connect from, and the version of the app.</li>
         </ul>
         <p>The server also holds an encrypted copy of your key. Only your recovery code can open it.</p>
@@ -64,7 +65,7 @@
         </ul>
 
         <h2>Where it is</h2>
-        <p>The server runs at a company called Cloudflare. It carries the connection, so it sees your internet address, but not the content of your notes. We ask Cloudflare to keep the stored envelopes in the European Union. The technical number of the storage may also be recorded outside it; it reveals nothing about you. The Android app that you install from a file looks for a new version on GitHub, when you open it and then a few times a day. GitHub sees your internet address then, and nothing about your notes.</p>
+        <p>The server runs at a company called Cloudflare. It carries the connection, so it sees your internet address, but not the content of your notes. We ask Cloudflare to keep the stored envelopes in the European Union. The technical number of the storage may also be recorded outside it; it reveals nothing about you. The Android app that you install from a file looks for a new version on GitHub, when you open it and then a few times a day. GitHub sees your internet address then, and nothing about your notes. An alert to the closed app is delivered by the maker of your browser: Google, Apple, Mozilla or Microsoft. They see that something came from Poznámkovník and when. The text is encrypted and only your device can open it.</p>
         <p>Weather is off until you turn it on in the Overview. Your device then asks the Swiss service Open-Meteo for the forecast directly. It sees the town you choose and your internet address; its own policy says it keeps such logs for 90&nbsp;days. We don’t look up your location, and our server doesn’t learn which town you chose.</p>
 
         <h2>For how long</h2>
@@ -75,6 +76,7 @@
           <li>What you shared with your family stays with the family, even after you leave or delete your account. The server still remembers your account number and that you were in that family. It doesn’t know your name.</li>
           <li>Whoever leaves the family won’t see new things. What they already had on their device stays there.</li>
           <li>When you send us a message with “Write to us”, the encrypted text goes out and, for a problem, also the details about your device that you see before sending. Your account number isn’t in it, and only the author of the app can read it. It stays on the server until the author deals with it, for 90&nbsp;days at most. A reply is deleted once your device picks it up, after 90&nbsp;days at the latest. The author keeps the message on their own device.</li>
+          <li>A prepared alert stays on the server until it is delivered or until you complete the reminder. When you turn alerts off, disconnect the device or delete your account, the server forgets the address right away. If none of your devices connects for 60&nbsp;days, it forgets it too.</li>
         </ul>
 
         <h2>What we can’t protect you from</h2>

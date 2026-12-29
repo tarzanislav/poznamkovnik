@@ -12,7 +12,7 @@ export type VysledokUlozenia = VysledokUkonu | 'treba_tuknut'
 
 /** Ako sa dá aplikácia pridať na plochu. */
 export type Instalacia =
-  /** Už beží ako aplikácia, alebo sa pridať nedá. */
+  /** Už beží ako aplikácia. */
   | 'netreba'
   /** Prehliadač ponúkne vlastné okno; zavolaj `nainstaluj()`. */
   | 'tlacidlo'
@@ -20,10 +20,20 @@ export type Instalacia =
   | 'navod_iphone'
   /** Android bez vlastnej ponuky: cez ponuku prehliadača. */
   | 'navod_android'
+  /** Samsung Internet: šípka v riadku s adresou. */
+  | 'navod_samsung'
+  /** Chrome alebo Edge v počítači bez vlastnej ponuky: znak v riadku s adresou. */
+  | 'navod_pocitac'
+  /** Safari na Macu: Súbor → Pridať do Docku. */
+  | 'navod_mac'
+  /** Tu sa pridať nedá: Firefox v počítači alebo okno vnútri inej aplikácie (Messenger, Instagram). */
+  | 'iny_prehliadac'
+  /** Práve sa pridala, treba ju otvoriť z plochy. */
+  | 'pridana'
 
 /** Novšia verzia, ktorú možno použiť. */
 export interface NovaVerzia {
-  /** V pokoji sa smie použiť sama. Na Androide nikdy: tam ju potvrdzuje človek v okne systému. */
+  /** V pokoji sa smie použiť sama (web, Windows). Na Androide nikdy: tam ju potvrdzuje človek v okne systému. */
   readonly sama: boolean
   /** Koľko bajtov sa ešte musí stiahnuť. Chýba, keď je nová verzia už celá v zariadení. */
   readonly stiahnut?: number
@@ -31,7 +41,7 @@ export interface NovaVerzia {
 
 /** Odpoveď na „Skontrolovať novú verziu“. */
 export interface VysledokKontroly {
-  /** `rucne`: aplikácia to zistiť nevie, človek sa pozrie na stránku (Windows). */
+  /** `rucne`: aplikácia to zistiť nevie, človek sa pozrie na stránku (zostava pre Windows bez podpisového kľúča). */
   readonly stav: 'najnovsia' | 'pripravena' | 'bez_internetu' | 'nezistene' | 'rucne'
   /** Pri „pripravena“: koľko bajtov sa ešte musí stiahnuť. */
   readonly stiahnut?: number
@@ -83,6 +93,8 @@ export interface PocitacWindows {
   povedz(nadpis: string, text: string): Promise<VysledokUkonu>
   /** Spúšťa sa s Windows? S hodnotou to najprv nastaví. */
   spustanie(zapnut?: boolean): Promise<boolean>
+  /** Vie si táto zostava nájsť a nainštalovať novú verziu? Bez podpisového kľúča nie. */
+  aktualizujeSa(): Promise<boolean>
   /** Bez skratky ju vypne. Pri „obsadena“ ostala tá doterajšia. */
   skratka(skratka: Skratka | null): Promise<'hotovo' | 'obsadena' | 'nejde'>
 }

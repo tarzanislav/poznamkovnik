@@ -47,8 +47,14 @@ f(W, "webkit_web_context_set_automation_allowed", None, P, I)(kontext, 1)
 f(W, "webkit_web_context_set_preferred_languages", None, P, P)(kontext, (S * 3)(b"sk-SK", b"sk", None))
 
 
+# Aplikácia otvorená z plochy; s `skuska-prehliadac` v úložisku stránky obyčajný prehliadač.
+PLOCHA = b"Object.defineProperty(Navigator.prototype, 'standalone', { get: () => localStorage.getItem('skuska-prehliadac') === null })"
+
+
 def okno(ovladane):
-    v = novy("webkit_web_view_get_type", (b"web-context", kontext), (b"is-controlled-by-automation", int(ovladane)))
+    skripty = f(W, "webkit_user_content_manager_new", P)()
+    f(W, "webkit_user_content_manager_add_script", None, P, P)(skripty, f(W, "webkit_user_script_new", P, S, I, I, P, P)(PLOCHA, 0, 0, None, None))
+    v = novy("webkit_web_view_get_type", (b"web-context", kontext), (b"user-content-manager", skripty), (b"is-controlled-by-automation", int(ovladane)))
     n = f(W, "webkit_web_view_get_settings", P, P)(v)
     f(W, "webkit_settings_set_enable_write_console_messages_to_stdout", None, P, I)(n, 1)
     f(W, "webkit_settings_set_user_agent", None, P, S)(n, volby["agent"].encode())

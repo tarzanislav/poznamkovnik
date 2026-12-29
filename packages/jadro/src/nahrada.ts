@@ -107,7 +107,7 @@ export async function otvorNahradu(moznosti: MoznostiNahrady = {}): Promise<Stav
   const p = new Prostredie(moznosti)
   await p.pockaj()
   if (moznosti.zaciatok === 'uz_otvorene') return { stav: 'uz_otvorene' }
-  if (moznosti.zaciatok === 'prazdne') return { stav: 'prazdne', zaciatok: zaciatokNahrady(p) }
+  if (moznosti.zaciatok === 'prazdne') return { stav: 'prazdne', zaciatok: zaciatokNahrady(p), zavri: () => {} }
   return { stav: 'pripravene', jadro: vytvorJadro(p, { ukazka: true, rodina: true, spolocne: moznosti.zaciatok === 'spolocne', autor: moznosti.zaciatok === 'autor' }) }
 }
 

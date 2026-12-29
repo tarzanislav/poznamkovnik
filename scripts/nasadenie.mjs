@@ -56,7 +56,7 @@ export function rozhodni({ udalost, vetva, ziadane, staraVerzia, novaVerzia, adr
   if (udalost === 'workflow_dispatch' && ziadane === 'skuska') return { co: 'skuska', dovod: 'Skúšobný program jurisdikcie EÚ.' }
   if (udalost === 'workflow_dispatch' && ziadane !== 'vydanie') return nic('Neznáma voľba.')
   if (Object.values(adresy).some((a) => String(a).startsWith('https://') && String(a).endsWith('.invalid'))) {
-    return nic('Adresy služby ešte nie sú určené (adresy.json). Najprv treba podadresu účtu Cloudflare.')
+    return nic('Adresy služby ešte nie sú určené (adresy.json). Najprv treba vlastnú doménu.')
   }
   // Bez vzorky by ďalšia verzia nevedela overiť, že dáta tejto otvorí (docs/testy-jadra.md, S7).
   if (!maVzorku) return nic(`Chýba vzorka dát verzie ${novaVerzia}. Vyrobí ju node scripts/nova-vzorka.mjs.`)
@@ -193,6 +193,21 @@ async function spustiRozhodnutie(env) {
 }
 
 /**
+ * Nová adresa na vlastnej doméne začne odpovedať, až keď Cloudflare vystaví certifikát; pri prvom vydaní to môže trvať
+ * minúty. Dovtedy sa spojenie ani nenadviaže. Akákoľvek odpoveď stačí, obsah sa overuje potom.
+ */
+export async function pockajNaAdresu(adresa, { najviac = 600_000, odstup = 5_000 } = {}) {
+  for (const zaciatok = Date.now(); ; ) {
+    try {
+      return void (await fetch(adresa, { method: 'HEAD', redirect: 'manual', cache: 'no-store' }))
+    } catch (e) {
+      if (Date.now() - zaciatok >= najviac) throw new Error(`${adresa} neodpovedá ani po ${Math.round(najviac / 60_000)} minútach (${e.cause?.code ?? e.message}). Pozrite, či je doména v účte aktívna; beh sa potom dá spustiť znova.`)
+      await new Promise((ok) => setTimeout(ok, odstup))
+    }
+  }
+}
+
+/**
  * Skutočné spojenie: server musí byť z commitu `zostava`, poslať výzvu a priestor s náhodným Id nesmie existovať.
  * Nič sa nezapíše.
  */
@@ -201,7 +216,7 @@ export async function overServer(adresa, povod, zostava, pokusov = 20) {
   const stav = async (hlavicky) => (await fetch(`${adresa}/s/${id}`, { headers: hlavicky })).status
   let posledna
   for (let i = 0; i < pokusov; i++) {
-    // Nová adresa na workers.dev začne odpovedať až po chvíli.
+    // Po serveroch Cloudflare sa nová verzia rozchádza niekoľko sekúnd.
     if (i > 0) await new Promise((ok) => setTimeout(ok, 3_000))
     try {
       const [dobry, cudzi] = [await stav({ origin: povod }), await stav({ origin: 'https://cudzi.example' })]
@@ -299,6 +314,7 @@ export async function overWeb(adresa, zostava, { pokusov = 20, odstup = 3_000 } 
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [co, adresa, povod] = process.argv.slice(2)
+  if (co === 'over' || co === 'over-web') await pockajNaAdresu(adresa)
   if (co === 'rozhodni') await spustiRozhodnutie(process.env)
   else if (co === 'over') {
     const { GITHUB_SHA } = process.env

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { Kniznica, Rozbeh } from '../src/rozhranie'
 import { kodNaText, novyKod } from '../src/sifrovanie/zachrana'
 import { Databaza } from '../src/ulozisko/databaza'
-import { kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { dobehni, kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
 import { sukromny } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
 import { Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
@@ -97,6 +97,22 @@ describe('účet bez čakania na knižnicu dokumentov', () => {
     expect(vysledky.get('prazdne')).toBeGreaterThan(1)
     expect(vysledky.get('pripravene')).toBeGreaterThan(2)
   }, 120_000)
+
+  test('U36 okno, v ktorom sa nezačína, zariadenie pustí a nič v ňom nenechá', async () => {
+    const s = new ServerVPamati()
+    const a = new Zariadenie('A', s)
+    const karta = await pockaj(a.otvor())
+    expect((await pockaj(a.otvor())).stav, 'kým ho drží').toBe('uz_otvorene')
+    if (karta.stav !== 'prazdne') throw new Error(karta.stav)
+    karta.zavri()
+    expect(a.uschova.obsah.size).toBe(0)
+    // Zámok sa uvoľní až o chvíľku; aplikácia to pri otváraní skúša viackrát.
+    await dobehni()
+    const plocha = await pockaj(a.otvor())
+    if (plocha.stav !== 'prazdne') throw new Error(plocha.stav)
+    a.prevezmi(await pockaj(plocha.zaciatok.novyUcet()))
+    await overUcet(s, a, 'z plochy')
+  })
 
   test('U22 kým sa knižnica sťahuje, účet je uložený, text prežije pád a po výpadku sa pokračuje', async () => {
     const s = new ServerVPamati()

@@ -28,8 +28,10 @@ serde_json = "=1.0.157"
 windows = { version = "=0.62.2", features = [
     "Data_Xml_Dom",
     "Foundation",
+    "Networking_Connectivity",
     "UI_Notifications",
     "Win32_Graphics_Dwm",
+    "Win32_Networking_WinHttp",
     "Win32_Security",
     "Win32_Security_Cryptography",
     "Win32_System_Registry",

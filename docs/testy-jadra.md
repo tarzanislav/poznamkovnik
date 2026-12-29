@@ -19,7 +19,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10, U30–U35; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R80–R99; V5 (vypnuté prílohy), V8, V13 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10, U30–U36; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R80–R99; V5 (vypnuté prílohy), V8, V13 |
 | pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
@@ -138,6 +138,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U33 | **Veľa otvorených dokumentov a pomalé úložisko:** 60 poznámok s neuprataným obsahom, 600 čítaní po sebe. | Každý dokument sa pri upratovaní pamäte zhustí najviac raz; synchronizácia nečaká za stovkami rovnakých zápisov. | zbiehanie, R89 semienko 49 | hotovy |
 | U34 | **Zápis zlyhá a riadok zoznamu v tej istej chvíli uloží iný zápis** (príjem, potvrdenie). | Zoznam ukazuje, čo je v poznámke naozaj, hneď aj po páde; neuložená zmena v ňom neostane. | R57 semienko 8 | hotovy |
 | U35 | **U32 pri otvorenej poznámke:** prvá zmena sa neuloží a čaká v pamäti, tá istá sa urobí znova. | Druhá je potvrdená, až keď je uložená aj prvá. | KONTROLA-8, M10 | hotovy |
+| U36 | **Okno, v ktorom sa nezačína:** karta v prehliadači čaká na pridanie na plochu a pustí zariadenie. | Iné okno ho otvorí čisté a založí účet; karta v ňom nič nenechala. | 0018 | hotovy |
 
 ## P – Párovanie a záchrana
 
@@ -342,7 +343,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 
 ## W – Aplikácia pre Windows (0015)
 
-Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 pod novým účtom bez práv správcu, W9 myšou pod prihláseným, ktorému patrí obrazovka.
+Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 a W10 pod novým účtom bez práv správcu, W9 myšou pod prihláseným, ktorému patrí obrazovka.
 
 | # | Vstup | Očakávaný výsledok |
 | --- | --- | --- |
@@ -355,6 +356,7 @@ Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows
 | W7 | Odinštalovanie s bežiacou aplikáciou, nová inštalácia, odinštalovanie so zmazaním dát. | Dáta ostanú a po inštalácii sú späť; zmažú sa, len keď sa to zvolí. Spúšťanie s Windows zmizne vždy. |
 | W8 | Mierka 150 a 200 %. | Nič nepreteká; snímky sú v prílohe behu. |
 | W9 | Pravé tlačidlo na ikone pri hodinách a „Zapísať“; ťuknutie na oznámenie; „Odložiť o hodinu“; „Ukončiť“. | Ponuka je v jazyku aplikácie a otvorí rýchly zápis; ťuknutie otvorí okno s tou pripomienkou; odložená sa odloží bez otvorenia okna; aplikácia sa ukončí. |
+| W10 | Nová verzia: podvrhnuté číslo pri pravom podpise; výpadok uprostred sťahovania; „Použiť“ s otvoreným oknom; výmena so zavretým oknom; nepodarená tichá inštalácia. | Podvrhnutú neponúkne ani nestiahne. Sťahovanie pokračuje tam, kde skončilo. Po výmene beží nová verzia raz, so zavretým oknom ostane zavretá, účet aj telo poznámky sú celé. Po nepodarenej sa spustí doterajšia. |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 

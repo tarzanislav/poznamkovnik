@@ -2,10 +2,10 @@
 # Spusti skuska_windows.mjs na stroji GitHubu: pod novym beznym uctom bez prav spravcu, alebo pod prihlasenym, ktoremu patri
 # obrazovka. Ten je vzdy spravca; premennu prostredia na ladenie mu WebView2 ignoruje, politiku stroja nie.
 # Texty su bez diakritiky, aby ich precital aj Windows PowerShell 5.1.
-#   .\skuska-windows.ps1 -Instalator <exe> -Novsi <exe> -Snimky <priecinok> -Ucet bezny|prihlaseny
+#   .\skuska-windows.ps1 -Instalator <exe> -Skusobne <priecinok> -Snimky <priecinok> -Ucet bezny|prihlaseny
 param(
   [Parameter(Mandatory)][string]$Instalator,
-  [Parameter(Mandatory)][string]$Novsi,
+  [Parameter(Mandatory)][string]$Skusobne,
   [Parameter(Mandatory)][string]$Snimky,
   [Parameter(Mandatory)][ValidateSet('bezny', 'prihlaseny')][string]$Ucet,
   [switch]$Vnutri
@@ -21,7 +21,7 @@ if ($Vnutri) {
   $env:TEMP = $env:TMP = Join-Path $env:LOCALAPPDATA 'Temp'
   New-Item -ItemType Directory -Force $env:TEMP | Out-Null
   $node = Get-Content "$PSScriptRoot\node.txt"
-  cmd /c "`"$node`" `"$PSScriptRoot\skuska_windows.mjs`" `"$Instalator`" `"$Novsi`" `"$Snimky`" $Ucet > `"$PSScriptRoot\vystup.txt`" 2>&1"
+  cmd /c "`"$node`" `"$PSScriptRoot\skuska_windows.mjs`" `"$Instalator`" `"$Skusobne`" `"$Snimky`" $Ucet > `"$PSScriptRoot\vystup.txt`" 2>&1"
   Set-Content "$PSScriptRoot\kod.txt" $LASTEXITCODE
   exit
 }
@@ -32,11 +32,11 @@ Set-TimeZone -Id $(if ($hodina -lt 7) { 'UTC+12' } elseif ($hodina -lt 18) { 'UT
 $kde = "C:\skuska-$Ucet"
 New-Item -ItemType Directory -Force $kde, "$kde\snimky" | Out-Null
 Copy-Item $PSScriptRoot\skuska-windows.ps1, $PSScriptRoot\skuska_windows.mjs $kde
-Copy-Item $Instalator "$kde\stara.exe"
-Copy-Item $Novsi "$kde\nova.exe"
+Copy-Item $Instalator "$kde\instalator.exe"
+Copy-Item $Skusobne "$kde\skusobne" -Recurse
 Set-Content "$kde\node.txt" $node
 Set-Content "$kde\vystup.txt" ''
-$prepinace = "-NoProfile -ExecutionPolicy Bypass -File $kde\skuska-windows.ps1 -Instalator $kde\stara.exe -Novsi $kde\nova.exe -Snimky $kde\snimky -Ucet $Ucet -Vnutri"
+$prepinace = "-NoProfile -ExecutionPolicy Bypass -File $kde\skuska-windows.ps1 -Instalator $kde\instalator.exe -Skusobne $kde\skusobne -Snimky $kde\snimky -Ucet $Ucet -Vnutri"
 if ($Ucet -eq 'bezny') {
   # Heslo vznikne tu a nikam sa nezapise; ucet zanikne aj so strojom.
   $heslo = ConvertTo-SecureString ([guid]::NewGuid().ToString() + 'aB1!') -AsPlainText -Force

@@ -13,7 +13,7 @@ Bezplatná aplikácia na poznámky a nákupné zoznamy pre rodinu, bez reklám. 
 - bez e-mailu a hesla; ďalšie zariadenie sa pripojí QR kódom, stratené poznámky vráti záchranný kód
 - funguje bez internetu, v slovenčine, češtine, angličtine, nemčine a ruštine
 
-Beží v prehliadači, na iPhone ako aplikácia na ploche, na Androide aj ako APK a vo Windows aj ako aplikácia pri hodinách.
+Je to webová aplikácia, ktorá sa pridáva na plochu telefónu alebo počítača; na Androide je aj ako APK a vo Windows aj ako aplikácia pri hodinách.
 
 ## Kde čo je
 

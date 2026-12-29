@@ -4,7 +4,7 @@
   "name": "poznamkovnik-sync-skuska",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
   "send_metrics": false,
   "observability": {
@@ -33,7 +33,7 @@
   ],
   "vars": {
     "PRILOHY": "vypnute",
-    "UPOZORNENIA": "vypnute",
+    "UPOZORNENIA": "zapnute",
     "APLIKACIA_MIN": "0.1.0",
     "POVODY_NAVYSE": "http://localhost:5173",
     "UCTY_MAX": "300",

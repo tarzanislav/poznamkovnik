@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { randomBytes } from 'node:crypto'
 import { BUDIKY, DLZKA_BALIKA_UPOZORNENIA, naB64, type SpravaKlienta, type ZmenaBudikov } from '@poznamkovnik/protokol'
 import { b, chvilu, nahodneId, prihlas, Rodina, sha, Spojenie, Ucet, type Zariadenie, zaloz } from './klient'
-import { spustiSkusobnuSluzbu, spustiSkusobnyServer } from './skusobny'
+import { BUDIK_ZVONI_NACAS, spustiSkusobnuSluzbu, spustiSkusobnyServer } from './skusobny'
 import type { SkusobnaSluzba, SkusobnyServer } from './skusobny-typy'
 
 const [MINUTA, HODINA, DEN] = [60_000, 3_600_000, 86_400_000]
@@ -73,7 +73,7 @@ const pockaj = async (co: () => boolean | Promise<boolean>) => {
 }
 
 describe('budíky', () => {
-  it('V23 uloží, potvrdí všetkým zariadeniam a v pravý čas odovzdá službe presne to, čo dostal', async () => {
+  it.runIf(BUDIK_ZVONI_NACAS)('V23 uloží, potvrdí všetkým zariadeniam a v pravý čas odovzdá službe presne to, čo dostal', async () => {
     const { ucet, z, s, p, o } = await novyUcet()
     expect(await mam(s)).toEqual({ typ: 'budiky_mam', zapisov: 0, zariadenia: [] })
     const druhe = ucet.zariadenie()
@@ -354,7 +354,7 @@ describe('budíky', () => {
     }
   })
 
-  it('V25 pretrhnutá reťaz budíkov sa pri prihlásení obnoví; pád uprostred doručovania upozornenie nestratí', async () => {
+  it.runIf(BUDIK_ZVONI_NACAS)('V25 pretrhnutá reťaz budíkov sa pri prihlásení obnoví; pád uprostred doručovania upozornenie nestratí', async () => {
     const { z, s, o, p } = await novyUcet()
     const zmena = o.zmena([Date.now() + 2_000])
     s.posli(sprava(zmena))
@@ -411,7 +411,7 @@ describe('budíky', () => {
     expect(presne(o.adresa)).toHaveLength(doteraz + 1)
   }, 30_000)
 
-  it('V25 upozornenie na adresu, ktorú server už nepozná, sa zahodí a budík sa netočí dookola', async () => {
+  it.runIf(BUDIK_ZVONI_NACAS)('V25 upozornenie na adresu, ktorú server už nepozná, sa zahodí a budík sa netočí dookola', async () => {
     const { s, o, p, z } = await novyUcet()
     s.posli(sprava(o.zmena([Date.now() + 1_000])))
     await s.daj(0)

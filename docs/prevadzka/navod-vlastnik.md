@@ -1,14 +1,14 @@
 # Návod pre vlastníka: Cloudflare a GitHub krok za krokom
 
-Overené podľa dokumentácie Cloudflare a GitHubu 22. 12. 2026. Spolu asi 45 minút, robí sa to raz. Názvy tlačidiel sú po anglicky, tak ako ich uvidíte; stránky sa občas menia, takže drobný rozdiel nevadí. Podľa dokumentácie neoverené sú len mazanie Workera, vrátenie predošlej verzie, presný názov voľby predvolenej vetvy v časti D a nemennosť vydaní v časti E.
+Overené podľa dokumentácie Cloudflare a GitHubu 22. 12. 2026, doména a kľúč 28. 12. 2026. Spolu asi 45 minút, robí sa to raz. Názvy tlačidiel sú po anglicky, tak ako ich uvidíte; stránky sa občas menia, takže drobný rozdiel nevadí. Podľa dokumentácie neoverené sú len mazanie Workera, vrátenie predošlej verzie, presný názov voľby predvolenej vetvy v časti D a nemennosť vydaní v časti E.
 
 **Tri pravidlá, ktoré platia celý čas**
 
 1. **Heslo ani kľúč nikdy nikomu neposielajte**, ani pomocníkovi do rozhovoru. Kľúč skopírujete z Cloudflare rovno do GitHubu a nikam inam. Keby si ho niekto od vás pýtal, je to chyba.
-2. **Nikde nezadávajte platobnú kartu.** Ak ju stránka žiada, ste na zlom mieste; vráťte sa späť.
+2. **Platobnú kartu zadávate jediný raz, pri kúpe domény** (časť A2). Workers ostávajú v bezplatnom pláne (**Free**). Ak kartu žiada iná stránka alebo vám ponúka platený plán, vráťte sa späť.
 3. Ak niečo vyzerá inak než tu, nič nepotvrdzujte a pošlite obrázok obrazovky (bez kľúča).
 
-Pomocníkovi na konci napíšete jedinú vec: **podadresu** z časti A, krok 2. Tá nie je tajná. Do aplikácie ju doplní až po skúške zámku (časť G).
+Pomocníkovi na konci napíšete jedinú vec: **meno domény** z časti A2. Nie je tajné. Do aplikácie ho doplní až po skúške zámku (časť G).
 
 ## A. Druhý bezplatný účet Cloudflare (asi 10 minút)
 
@@ -19,13 +19,25 @@ Netreba nový e-mail ani nové heslo. Cloudflare dovoľuje pod jedným prihláse
    - Otvorte zoznam účtov (**Accounts**, alebo názov účtu vľavo hore) a kliknite na **Create Account**.
    - Do názvu napíšte niečo všeobecné, napríklad `Domáce projekty`. Nedávajte tam meno, priezvisko ani názov aplikácie.
    - Potvrďte **Create Account**. Vľavo hore teraz musí byť názov nového účtu. **Skontrolujte to pred každým ďalším krokom.**
-2. **Vyberte podadresu.** Je to časť internetovej adresy, ktorú uvidia všetci používatelia, a neskôr sa už nemení.
+2. **Vyberte podadresu.** Beží na nej len skúšobný program z časti F. Ak v účte už niečo beží, nemeňte ju a pokračujte ďalej.
    - V ponuke vľavo kliknite na **Workers & Pages**.
    - Vpravo nájdite **Your subdomain** a kliknite na **Change**. (Pri prvom otvorení sa vás na ňu stránka môže opýtať sama.)
    - Zadajte krátke všeobecné slovo malými písmenami bez diakritiky, napríklad dve slová s pomlčkou. **Žiadne meno ani priezvisko.** Ak je obsadené, skúste iné.
-   - Adresa aplikácie bude `poznamkovnik-app.VAŠE-SLOVO.workers.dev`.
 3. **Odložte si číslo účtu.** Na tej istej stránke **Workers & Pages** je časť **Account Details** a v nej **Account ID** s tlačidlom na kopírovanie. Budete ho potrebovať v časti B. Nie je to heslo, ale zverejňovať ho netreba.
 4. **Zapnite dvojstupňové prihlásenie**, ak ho ešte nemáte (ikona profilu → nastavenia prihlásenia, **Two-factor authentication**). Kto sa dostane do tohto účtu, vie vymeniť aplikáciu, ktorej ľudia dôverujú.
+
+## A2. Vlastná doména (asi 15 minút)
+
+Na tejto adrese aplikácia ostane navždy. V prehliadači a na iPhone sú poznámky viazané na ňu, preto meno dobre zvážte.
+
+1. **Kúpte ju** v novom účte (vľavo hore musí byť jeho názov): **Domain Registration** → **Register Domains**. Doména aj aplikácia musia byť v tom istom účte.
+2. **Zapnite automatické predlžovanie** (**Auto-renew**) a raz za rok skontrolujte, či karta ešte platí. Keby doména prepadla, kúpi ju niekto cudzí a podá ľuďom vlastnú aplikáciu.
+3. Počkajte, kým má doména stav **Active**.
+4. **Vypnite všetko, čo by stránku po ceste menilo.** Pri doméne skontrolujte:
+   - **Web Analytics** (meranie návštevnosti): vypnuté. Ľuďom sľubujeme, že nič nemeriame.
+   - **Email Address Obfuscation** (Security → Settings): vypnuté; Cloudflare ho zapína samo.
+   - **Rocket Loader** a **Bot Fight Mode**: vypnuté.
+5. Do záznamov DNS nič nepridávajte. Štyri adresy (`app`, `sync`, `sync-skuska` a samotná doména) založí až nasadenie.
 
 ## B. Prostredie `release` na GitHube (asi 10 minút)
 
@@ -44,16 +56,19 @@ Stránku nezatvárajte, kľúč sa vkladá sem.
 
 ## C. Kľúč na nasadenie (asi 10 minút)
 
-Kľúč dovolí GitHubu nahrať aplikáciu do vášho nového účtu Cloudflare. Nič iné nevie. Otvorte si dve karty prehliadača: Cloudflare a GitHub z časti B.
+Kľúč dovolí GitHubu nahrať aplikáciu do vášho nového účtu Cloudflare a pripojiť ju na vašu doménu. Nič iné nevie. Otvorte si dve karty prehliadača: Cloudflare a GitHub z časti B.
 
 **V Cloudflare** (vľavo hore musí byť nový účet):
 
 1. Otvorte **Manage account** → **Settings** → **Access management** → **Account API tokens** a kliknite na **Create token**. Dôležité je slovo **Account**: taký kľúč patrí len novému účtu a vášho pôvodného sa netýka.
 2. Názov: `poznamkovnik nasadenie`.
 3. Pri oprávneniach (**Policies**) zvoľte **Start from scratch** → **Start with an Account policy**.
-4. Nájdite **Workers Scripts** a nastavte **Edit**. **Nič iné nepridávajte.** Hotové šablóny nepoužívajte, dávajú kľúču viac práv, než treba.
-5. Platnosť (**Token expiration**): **1 year**.
-6. Kliknite na **Continue to summary**. V súhrne má byť jediné oprávnenie. Potom **Create token**.
+4. Nastavte presne dve oprávnenia, **nič iné nepridávajte.** Hotové šablóny nepoužívajte, dávajú kľúču viac práv, než treba.
+   - pre účet: **Workers Scripts** → **Edit**
+   - pre doménu (**Zone**), a to len pre tú vašu: **Workers Routes** → **Edit** (niekde sa to isté volá **Write**)
+   - Ak doménu ešte nemáte, stačí na časť F prvé. Druhé potom pridáte tomu istému kľúču úpravou.
+5. Platnosť (**Token expiration**): **30 dní**. Tento kľúč vie prepísať aj iné veci vo vašom účte, preto ho po prvom vydaní nahradíte užším (časť G, krok 8).
+6. Kliknite na **Continue to summary**. V súhrne majú byť len tieto oprávnenia. Potom **Create token**.
 7. Zobrazí sa dlhý text, ktorý sa začína `cfat_`. Ukáže sa **len raz**. Skopírujte ho a hneď prejdite do druhej karty.
 
 **V GitHube** (Settings → Environments → `release`), časť **Environment secrets**:
@@ -125,12 +140,16 @@ Ak je tam ❌ pri „jurisdikcii EÚ“, nič sa nestalo, len treba upraviť ná
 
 Robí sa raz a spúšťate ho ručne. Začnite, až keď prešla skúška zámku (časť F, krok 4) a na skúšobnej stránke boli samé ✅.
 
-1. Napíšte pomocníkovi: „Skúška zámku prešla, doplň skutočné adresy.“ Pripraví žiadosť, v ktorej sa menia len adresy; číslo verzie ostáva `0.1.0`. **Skôr tam adresy byť nemajú.**
+1. Napíšte pomocníkovi: „Skúška zámku prešla, doplň skutočné adresy.“ Pripraví žiadosť, v ktorej je meno domény; číslo verzie sa nemení. **Skôr tam adresy byť nemajú.**
 2. Žiadosť zlúčte (**Merge pull request**, len ak je pri nej zelená značka). Beh **Nasadenie** sa spustí sám a napíše, že sa nič nenasadí a prvé vydanie sa spúšťa ručne. Je to správne.
 3. **Actions** → **Nasadenie** → **Run workflow**. **Branch** nechajte `main`, pri **Čo nasadiť** vyberte `vydanie` a potvrďte **Run workflow**.
 4. Keď beh čaká (**Waiting**), prečítajte si súhrn. Napíše „neviem povedať, či sa zmenil spôsob nasadenia“. Pri prvom vydaní je to správne, ešte nie je s čím porovnať.
 5. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia.
+   Prvý raz beh trvá aj desiatky minút: čaká, kým Cloudflare vystaví certifikáty pre nové adresy.
 6. Zelený beh má v súhrne „Hotovo“ a adresu aplikácie. Otvorte ju a prejdite [skúšku pre vlastníka](skuska-vlastnik.md), na iPhone aj [skúšku iPhonu](skuska-iphone.md). Rodine adresu pošlite, až keď obe prejdú.
+
+7. **Pravidlo proti zahlteniu.** Cloudflare → doména → **Security** → **Security rules** → **Create rule** → **Rate limiting rules**. Cesta (**URI Path**) sa začína na `/s/`, najviac `100` požiadaviek za `10 seconds` z jednej adresy, potom **Block**. Bezplatný plán má jedno také pravidlo.
+8. **Užší kľúč.** Vytvorte nový podľa časti C s jediným rozdielom: v účte namiesto **Workers Scripts: Edit** zvoľte rolu **Editor** len pre Workery `poznamkovnik-app`, `poznamkovnik-sync`, `poznamkovnik-sync-skuska` a `poznamkovnik`, platnosť **1 year**. V prostredí `release` ním nahraďte `CLOUDFLARE_API_TOKEN`. **Starý kľúč v Cloudflare zmažte, až keď s novým prejde celé nasadenie.** Dokumentácia Cloudflare si pri vlastných doménach protirečí, takže s užším kľúčom môže zlyhať; vtedy sa nič nepokazí a vrátite sa k širšiemu.
 
 Keď beh skončí červeno, nič sa nikomu nestalo, aplikáciu ešte nikto nemá. Pošlite pomocníkovi obrázok chyby.
 
@@ -140,13 +159,13 @@ Keď beh skončí červeno, nič sa nikomu nestalo, aplikáciu ešte nikto nemá
 2. Beh **Nasadenie** pripraví všetko sám a počká na vás.
 3. V súhrne behu si prečítate, čo sa mení. Prvá veta musí byť „Spôsob kontroly, zostavenia a nasadenia sa … nemení“. **Keď sa začína slovom „Pozor“,** postupujte podľa [„Keď súhrn varuje“](vydanie.md#keď-súhrn-varuje). Ak ste nič nečakali, neschvaľujte. Potom urobte [nezávislú kontrolu](vydanie.md#nezávislá-kontrola-pri-každom-vydaní), trvá pol minúty.
 4. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia.
-5. Aplikácia pre Android má vlastný beh **Android (ostré vydanie)** a schvaľuje sa rovnako, až po webe, v prostredí `release-android`. Najprv treba [podpisový kľúč](android-kluc.md).
+5. Aplikácia pre Android má vlastný beh **Android a Windows (ostré vydanie)** a schvaľuje sa rovnako, až po webe, v prostredí `release-android`. Najprv treba [podpisový kľúč](android-kluc.md).
 
 Ako sa verzia dostane do telefónov a čo robiť, keď je zlá, je na jednej strane v [vydanie.md](vydanie.md).
 
 ## Keď treba niečo rýchlo vypnúť
 
-- **Synchronizácia:** Cloudflare → **Workers & Pages** → `poznamkovnik-sync` → **Settings** → **Domains & Routes** → pri `workers.dev` **Disable**. Ľuďom aplikácia funguje ďalej, len sa medzi zariadeniami nič neprenáša a nič sa nestratí. Najbližšie vydanie adresu znova zapne.
+- **Synchronizácia:** Cloudflare → **Workers & Pages** → `poznamkovnik-sync` → **Settings** → **Domains & Routes** → pri adrese `sync` odpojiť (**Remove**). Ľuďom aplikácia funguje ďalej, len sa medzi zariadeniami nič neprenáša a nič sa nestratí. Najbližšie vydanie adresu znova zapne.
 - **Kľúč sa niekomu dostal do rúk:** Cloudflare → **Account API tokens** → pri kľúči zmazať (**Delete**), potom zopakovať časť C.
 - **Vrátiť predošlú verziu:** Cloudflare → **Workers & Pages** → príslušná časť → **Deployments** → tri bodky pri predošlej verzii → **Rollback**. Poznámky to nikomu nezmaže; podrobne vo [vydanie.md](vydanie.md).
 
@@ -154,7 +173,7 @@ Ako sa verzia dostane do telefónov a čo robiť, keď je zlá, je na jednej str
 
 ## Čo si zapísať
 
-- názov nového účtu Cloudflare a zvolenú podadresu,
-- dátum, dokedy platí kľúč (o rok treba spraviť nový podľa časti C).
+- názov nového účtu Cloudflare, meno domény a deň, keď sa predlžuje,
+- dátum, dokedy platí kľúč (potom treba spraviť nový podľa časti G, krok 8).
 
-Zdroje: Cloudflare – [založenie účtu](https://developers.cloudflare.com/fundamentals/account/create-account/), [kľúče účtu](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/), [podadresa workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/), [číslo účtu](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/); GitHub – [prostredia](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [pravidlá vetiev](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository), [ochrana pred uložením kľúčov](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection), [schvaľovanie](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments).
+Zdroje: Cloudflare – [založenie účtu](https://developers.cloudflare.com/fundamentals/account/create-account/), [kľúče účtu](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/), [podadresa workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/), [vlastná doména](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), [roly kľúčov](https://developers.cloudflare.com/workers/authorization/workers/), [číslo účtu](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/); GitHub – [prostredia](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [pravidlá vetiev](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository), [ochrana pred uložením kľúčov](https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection), [schvaľovanie](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments).

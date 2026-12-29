@@ -59,7 +59,7 @@ jobs:
     name: Inštalátor a skúška
     needs: web
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     defaults:
       run:
         shell: bash
@@ -101,8 +101,29 @@ jobs:
             tauri build --ci --bundles nsis --config "$RUNNER_TEMP/nastavenie.json" "${@:2}" -- --locked
             cp target/release/bundle/nsis/*-setup.exe "$1"
           }
-          # Vyššia verzia na skúšku inštalácie cez starú.
-          postav "$RUNNER_TEMP/nova.exe" --config '{"version":"99.0.0"}'
+          # Skúšobné zostavy na skúšku aktualizácie: kľúč z tohto behu a vydania z tohto stroja, inak to isté.
+          s="$RUNNER_TEMP/skusobne"
+          mkdir -p "$s"
+          cp podpis.json "$s/podpis.json"
+          export HESLO="$(openssl rand -hex 24)"
+          MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:4096 -nodes -keyout kluc.pem -out certifikat.pem -subj '/CN=Poznamkovnik skuska' -days 2 -sha256
+          openssl pkcs12 -export -inkey kluc.pem -in certifikat.pem -out kluc.p12 -passout env:HESLO
+          odtlacok="$(openssl x509 -in certifikat.pem -outform DER | sha256sum | cut -d ' ' -f 1)"
+          jq --arg o "$odtlacok" '.androidSha256 = $o' "$s/podpis.json" > podpis.json
+          export POZNAMKOVNIK_SKUSOBNE_VYDANIA='http://127.0.0.1:47611/'
+          postav "$s/stara.exe"
+          # Vyššia verzia aj na skúšku inštalácie cez starú.
+          postav "$s/nova.exe" --config '{"version":"99.0.0"}'
+          # Inštalátor, ktorý zlyhá, keď už aplikáciu ukončil.
+          sed '/^!macro NSIS_HOOK_PREINSTALL/,/^!macroend/ s/^!macroend/  Abort\n!macroend/' nsis/ukony.nsh > nsis/zlyha.nsh
+          rm -rf target/release/bundle
+          tauri bundle --ci --bundles nsis --config "$RUNNER_TEMP/nastavenie.json" --config '{"version":"99.0.0","bundle":{"windows":{"nsis":{"installerHooks":"nsis/zlyha.nsh"}}}}'
+          cp target/release/bundle/nsis/*-setup.exe "$s/zlyha.exe"
+          rm nsis/zlyha.nsh
+          (cd .. && node scripts/vydanie-android.mjs podpis-windows src-tauri/kluc.p12 "$s/nova.exe" "$s/windows.json" 99.0.0)
+          rm kluc.pem certifikat.pem kluc.p12
+          cp "$s/podpis.json" podpis.json
+          unset POZNAMKOVNIK_SKUSOBNE_VYDANIA HESLO
           postav ../vysledok/Poznamkovnik-Windows.exe
           cd ../vysledok
           sha256sum Poznamkovnik-Windows.exe | tee Poznamkovnik-Windows.exe.sha256
@@ -110,12 +131,12 @@ jobs:
 
       - name: Skúška pod novým účtom bez práv správcu
         shell: powershell
-        run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Novsi "$env:RUNNER_TEMP\nova.exe" -Snimky snimky\bezny -Ucet bezny
+        run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Skusobne "$env:RUNNER_TEMP\skusobne" -Snimky snimky\bezny -Ucet bezny
 
       - name: Skúška myšou pod prihláseným účtom
         if: ${{ !cancelled() }}
         shell: powershell
-        run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Novsi "$env:RUNNER_TEMP\nova.exe" -Snimky snimky\prihlaseny -Ucet prihlaseny
+        run: .\src-tauri\nastroje\skuska-windows.ps1 -Instalator vysledok\Poznamkovnik-Windows.exe -Skusobne "$env:RUNNER_TEMP\skusobne" -Snimky snimky\prihlaseny -Ucet prihlaseny
 
       # Prílohu behu si pomocníci stiahnuť nevedia, výpis áno: base64 --decode.
       - name: Zmenšené snímky do výpisu

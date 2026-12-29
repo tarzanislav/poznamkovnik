@@ -65,13 +65,20 @@ PUSH = """({ adresa, p256dh, auth }) => {
   Notification.requestPermission = async () => (u.setItem('skuska-otazok', Number(u.getItem('skuska-otazok')) + 1), u.setItem('skuska-povolenie', 'granted'), 'granted')
 }"""
 
+# Aplikácia otvorená z plochy. Prehliadač bez hlavy ju pridať nevie, preto sa len ohlási jej okno.
+PLOCHA = """(() => {
+  const povodne = matchMedia.bind(window)
+  window.matchMedia = (q) => q === '(display-mode: standalone)' ? povodne('all') : povodne(q)
+})()"""
+
 OPIS_PRVE = "Napíš sem 6 čísel z druhého zariadenia"
 
 
 class Zariadenie:
-    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool | str = False, push: bool = False):
+    def __init__(self, pw: Playwright, meno: str, priecinok: Path, telefon: bool = True, hodiny: bool | str = False, push: bool = False, plocha: bool = True):
         self.pw, self.meno, self.telefon, self.hodiny = pw, meno, telefon, hodiny
         self.odber = ovladaj("odber") if push else None
+        self.plocha = plocha
         self.profil = priecinok / f"profil-{meno}"
         self.kamera = priecinok / f"kamera-{meno}.y4m"
         self.stiahnute = priecinok / f"stiahnute-{meno}"
@@ -114,6 +121,8 @@ class Zariadenie:
         )
         self.ctx.set_default_timeout(20_000)
         self.ctx.grant_permissions(["clipboard-read", "clipboard-write", "camera"], origin=WEB)
+        if self.plocha:
+            self.ctx.add_init_script(PLOCHA)
         if self.odber:
             self.ctx.grant_permissions(["notifications"], origin=WEB)
             self.ctx.add_init_script(f"({PUSH})({json.dumps(self.odber)})")

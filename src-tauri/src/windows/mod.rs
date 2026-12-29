@@ -2,8 +2,10 @@
 //! Obal pre Windows (0015): okno, ikona pri hodinách, upozornenia a príkazy pre `app/src/platforma/windows.ts`.
 //! Aplikácia beží aj so zavretým oknom, kým ju človek neukončí.
 
+mod aktualizacia;
 mod budiky;
 mod oznamenia;
+mod stahovanie;
 mod system;
 mod uschova;
 
@@ -25,6 +27,7 @@ use tauri::{
 use windows::core::HSTRING;
 use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 
+use aktualizacia::Aktualizacia;
 use budiky::{Plan, Rozvrh, Udalost};
 use oznamenia::{Odozva, Oznamenia, Oznamenie};
 use system::{Pocuvac, Skratka};
@@ -75,6 +78,7 @@ struct Obal {
     oznamenia: Oznamenia,
     uschova: Uschova,
     pocuvac: Pocuvac,
+    aktualizacia: Aktualizacia,
 }
 
 fn teraz() -> i64 {
@@ -105,6 +109,7 @@ pub fn run() {
                 MenuItem::with_id(app, "zapisat", "Zapísať", true, None::<&str>)?,
                 MenuItem::with_id(app, "ukoncit", "Ukončiť", true, None::<&str>)?,
             ];
+            let udaje = app.path().app_local_data_dir()?;
             app.manage(Obal {
                 kanal: Mutex::default(),
                 caka_zapis: AtomicBool::new(false),
@@ -117,8 +122,9 @@ pub fn run() {
                 }),
                 zmena: Condvar::new(),
                 oznamenia: Oznamenia::default(),
-                uschova: Uschova::nova(app.path().app_local_data_dir()?.join("uschova")),
+                uschova: Uschova::nova(udaje.join("uschova")),
                 pocuvac: Pocuvac::spusti(app, signaly)?,
+                aktualizacia: Aktualizacia::nova(udaje.join("aktualizacia")),
             });
             // Po páde mohli ostať oznámenia, na ktoré už nemá kto odpovedať.
             app.state::<Obal>().oznamenia.zhasni_vsetky();
@@ -391,6 +397,11 @@ fn doplnok() -> TauriPlugin<Wry> {
             skratka,
             spustanie,
             ukonci,
+            aktualizacia_zisti,
+            aktualizacia_stiahni,
+            aktualizacia_zrus,
+            aktualizacia_nainstaluj,
+            aktualizacia_vysledok,
         ])
         .build()
 }
@@ -426,6 +437,8 @@ fn uschova_zmaz(obal: State<Obal>, nazov: String) -> Vysledok<()> {
 struct Informacie {
     zariadenie: String,
     verzia: String,
+    /// Vie sa táto zostava aktualizovať sama?
+    aktualizuje_sa: bool,
 }
 
 #[tauri::command(async)]
@@ -433,6 +446,7 @@ fn informacie(app: AppHandle) -> Informacie {
     Informacie {
         zariadenie: std::env::var("COMPUTERNAME").unwrap_or_default(),
         verzia: app.package_info().version.to_string(),
+        aktualizuje_sa: aktualizacia::vie(),
     }
 }
 
@@ -612,4 +626,84 @@ fn ukonci(app: AppHandle, obal: State<Obal>) {
     if obal.konci.load(Relaxed) {
         app.exit(0);
     }
+}
+
+// ── nová verzia ──
+
+/// Sieť a disk vedia trvať aj minúty; medzitým nesmie stáť nič iné.
+async fn popri<T: Send + 'static>(
+    app: AppHandle,
+    praca: impl FnOnce(&AppHandle, &Aktualizacia) -> Vysledok<T> + Send + 'static,
+) -> Vysledok<T> {
+    tauri::async_runtime::spawn_blocking(move || praca(&app, &app.state::<Obal>().aktualizacia))
+        .await
+        .map_err(|_| chyba("nejde"))?
+}
+
+/// Tvar je `Zistene` v android-most.ts. Bez verzie nie je nič nové.
+#[derive(Default, Serialize)]
+struct Zistene {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    verzia: Option<String>,
+    sucet: String,
+    velkost: u64,
+    mame: u64,
+    stiahnute: bool,
+    merane: bool,
+}
+
+#[tauri::command]
+async fn aktualizacia_zisti(app: AppHandle) -> Vysledok<Zistene> {
+    popri(app, |app, a| {
+        let Some(p) = a.zisti(&app.package_info().version.to_string())? else {
+            return Ok(Zistene::default());
+        };
+        let (mame, stiahnute) = a.mame(&p);
+        Ok(Zistene {
+            verzia: Some(p.verzia),
+            sucet: p.sha256,
+            velkost: p.velkost,
+            mame,
+            stiahnute,
+            merane: aktualizacia::merane_pripojenie(),
+        })
+    })
+    .await
+}
+
+#[derive(Serialize)]
+struct Stiahnute {
+    /// Windows sa na povolenie inštalovať nepýta.
+    povolenie: bool,
+}
+
+#[tauri::command]
+async fn aktualizacia_stiahni(app: AppHandle, postup: Channel<f64>) -> Vysledok<Stiahnute> {
+    // Zapamätá sa už tu: keď človek zruší sťahovanie, ktoré ešte len čaká, nezačne sa.
+    let pred = app.state::<Obal>().aktualizacia.zruseni();
+    popri(app, move |_, a| {
+        a.stiahni(pred, |p| {
+            let _ = postup.send(p);
+        })?;
+        Ok(Stiahnute { povolenie: true })
+    })
+    .await
+}
+
+#[tauri::command(async)]
+fn aktualizacia_zrus(obal: State<Obal>) {
+    obal.aktualizacia.zrus();
+}
+
+#[tauri::command]
+async fn aktualizacia_nainstaluj(app: AppHandle) -> Vysledok<()> {
+    popri(app, |app, a| {
+        a.nainstaluj(app.state::<Obal>().vidno.load(Relaxed))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn aktualizacia_vysledok(app: AppHandle) -> Vysledok<()> {
+    popri(app, |_, a| a.vysledok()).await
 }

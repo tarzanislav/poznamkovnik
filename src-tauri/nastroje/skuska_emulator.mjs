@@ -61,6 +61,8 @@ async function pripoj() {
     const m = JSON.parse(data)
     if (m.id) cakaju.get(m.id)?.(m)
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') konzola.push(m.params.entry.text)
+    // Pád obrazovky zachytí aplikácia sama a chybu len vypíše.
+    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') konzola.push(m.params.args.map((x) => x.description ?? String(x.value)).join(' '))
     if (m.method === 'Runtime.exceptionThrown') konzola.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text)
   }
   const posli = (method, params = {}) =>

@@ -16,6 +16,9 @@
   let zistuje = $state(false)
   let vysledok = $state.raw<VysledokKontroly>()
   let okno = $state(false)
+  /** Zostava pre Windows bez podpisového kľúča novú verziu nájsť nevie, len ukáže, kde je (0015). */
+  let rucne = $state(__WINDOWS__)
+  if (__WINDOWS__) void platforma.windows?.aktualizujeSa().then((ano) => (rucne = !ano))
 
   const stahuje = $derived(stahovanie() !== undefined)
   // Dosťahované alebo prerušené: odpoveď spred sťahovania už neplatí.
@@ -49,7 +52,7 @@
   }
 </script>
 
-{#if __WINDOWS__}
+{#if __WINDOWS__ && rucne}
   {#await import('../windows/nacitaj').then((m) => m.nacitajVerziu()) then VerziaWindows}<li><VerziaWindows /></li>{:catch}{/await}
 {:else}<li>
   <button class="riadok" disabled={zistuje || stahuje} onclick={skontroluj}>

@@ -1,19 +1,19 @@
 # Nemenné hodnoty
 
-- Stav: 23. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
+- Stav: 29. 12. 2026 · stráži ho test V10 (`docs/testy-jadra.md`)
 - **Kým aplikáciu nedostane rodina, tieto hodnoty sa smú zmeniť; potom už nie.** Zmena vymaže ľuďom miestne dáta alebo im znemožní aktualizáciu.
-- Riadky označené (A) závisia od podadresy účtu na `workers.dev` alebo od vlastnej domény, o ktorej sa rozhodne pred rodinou (0004). Čítajú sa z `adresy.json`.
+- Riadky označené (A) závisia od vlastnej domény `poznamkovnik.app`, kúpenej 28. 12. 2026 (0004). Čítajú sa z `adresy.json`. **Doména sa musí každý rok predĺžiť;** keby prepadla, prestane fungovať všetko nižšie a cudzí by na nej mohol podávať vlastnú aplikáciu.
 
 ## Adresy
 
 | Hodnota | Kde sa nastavuje | Čo sa stane pri zmene |
 | --- | --- | --- |
-| (A) webová aplikácia: `https://poznamkovnik-app.<podadresa>.workers.dev` | Worker `poznamkovnik-app` | **iPhone a prehliadače začnú s prázdnou aplikáciou** (IndexedDB je viazaná na pôvod); vráti sa len to, čo bolo synchronizované |
-| (A) synchronizácia: `https://poznamkovnik-sync.<podadresa>.workers.dev` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
-| (A) stránka s odkazmi: `https://poznamkovnik.<podadresa>.workers.dev` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
-| (A) skúšobný server: `https://poznamkovnik-sync-skuska.<podadresa>.workers.dev` | len skúšobné zostavy | nič pre používateľov |
+| (A) webová aplikácia: `https://app.poznamkovnik.app` | Worker `poznamkovnik-app` | **iPhone a prehliadače začnú s prázdnou aplikáciou** (IndexedDB je viazaná na pôvod); vráti sa len to, čo bolo synchronizované |
+| (A) synchronizácia: `https://sync.poznamkovnik.app` (`wss://` pre spojenia) | Worker `poznamkovnik-sync`; `MoznostiJadra.server` | staršie verzie aplikácie sa nepripoja, kým sa neaktualizujú; stará adresa musí bežať súbežne |
+| (A) stránka s odkazmi: `https://poznamkovnik.app` | Worker `poznamkovnik` | prestanú platiť rozoslané odkazy |
+| (A) skúšobný server: `https://sync-skuska.poznamkovnik.app` | len skúšobné zostavy | nič pre používateľov |
 | cesty synchronizácie: `/s/`, `/k/`, `/p/`, `/o/` (odkazy autorovi, 0005) | Worker `poznamkovnik-sync` | staršie verzie sa nepripoja |
-| neskôr, Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | updater v aplikácii | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
+| Windows a Android – informácia o verzii: `https://github.com/tarzanislav/poznamkovnik/releases/latest/download/verzia.json` | `Aktualizacia.kt`, `src-tauri/src/windows/stahovanie.rs` | nainštalované aplikácie sa prestanú aktualizovať; preto sa repozitár nepremenuje ani nepresunie |
 
 ## Aplikácia (Tauri: Windows a Android) – až po prvej, webovej verzii
 
@@ -31,8 +31,8 @@
 | Windows, jedna bežiaca aplikácia: zámok `Local\app.poznamkovnik`, značky s príponou `.ukaz` a `.ukonci`, prepínače `--na-pozadi` a `--ukonci` | `src-tauri/src/windows/system.rs`, `src-tauri/nsis/ukony.nsh` | nová verzia by sa otvorila popri starej a inštalátor by starú nevedel ukončiť; `--na-pozadi` je zapísaný v počítači každého, kto si zapol spúšťanie s Windows |
 | Windows, spúšťanie po prihlásení: hodnota `Poznámkovník` v kľúči registra `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` | `src-tauri/src/windows/system.rs` | staré spúšťanie by ostalo; odinštalovanie maže práve túto hodnotu |
 | Windows, nastavenia zariadenia `m12.skratka` (`{ ctrl, alt, shift, kod }` alebo `null`), `m12.obsadena`, `m12.zavrete` | `app/src/moduly/windows` | vlastná skratka by sa vrátila na predvolenú a vypnutá by sa zapla |
-| podpisový kľúč Androidu | prostredie `release-android`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android nedá aktualizovať |
-| verejný kľúč aktualizácií Windows | `tauri.conf.json` (updater) | aplikácie s iným kľúčom aktualizáciu odmietnu |
+| podpisový kľúč Androidu aj verzií pre Windows | prostredie `release-android`, dve zálohy u vlastníka ([android-kluc.md](prevadzka/android-kluc.md)); odtlačok certifikátu v `src-tauri/podpis.json` (zatiaľ prázdny) | bez neho sa Android ani Windows nedá aktualizovať |
+| Windows, nová verzia: časť `windows` vo `verzia.json` (`verzia`, `velkost`, `sha256`, `certifikat`, `podpis`), podpísaný text `poznamkovnik-windows-1\n<verzia>\n<veľkosť>\n<sha256>\n`, RSA PKCS #1 v1.5 so SHA-256; súbor `Poznamkovnik-Windows.exe` | `src-tauri/src/windows/aktualizacia.rs`, `scripts/vydanie-android.mjs` | nainštalované aplikácie by novú verziu odmietli a každý by ju musel inštalovať ručne |
 | Android: `allowBackup="false"` a pravidlá, ktoré vylúčia všetko zo zálohy aj z prenosu | manifest Androidu | zapnutie by skopírovalo kľúče do zálohy Google (0003 §8) |
 
 ## Webová aplikácia (iPhone, prehliadač)

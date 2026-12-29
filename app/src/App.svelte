@@ -34,7 +34,7 @@
   import PrvyZapis from './start/PrvyZapis.svelte'
   import { cestaStranky } from './texty/jazyky'
 
-  let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'chyba' | 'zablokovane' | 'novsie_ulozisko' }>({ stav: 'otvara' })
+  let stav = $state.raw<StavZariadenia | { stav: 'otvara' | 'plocha' | 'chyba' | 'zablokovane' | 'novsie_ulozisko' }>({ stav: 'otvara' })
   let zapis = $state(false)
   let zdielane = $state('')
   /** Priestor, ktorý jeho vlastník zmazal na serveri; o miestnych dátach rozhodne človek. */
@@ -108,6 +108,12 @@
       for (let i = 0; i < 5 && novy.stav === 'uz_otvorene'; i++) {
         await new Promise((s) => setTimeout(s, 200))
         novy = await otvorJadro(moznosti)
+      }
+      // V prehliadači sa nezačína (0018). Zariadenie sa pustí, aby ho aplikácia z plochy našla voľné, aj keď táto karta ostane otvorená.
+      if (novy.stav === 'prazdne' && !import.meta.env.DEV && platforma.instalacia() !== 'netreba') {
+        novy.zavri()
+        stav = { stav: 'plocha' }
+        return
       }
       if (novy.stav === 'prazdne') {
         // Nové zariadenie: najprv sa píše, Prehľadom sa otvorí až nabudúce, keď má čo ukázať.
@@ -312,7 +318,7 @@
   $effect(() => ohlasObrazovku(() => {
     if (stav.stav === 'pripravene') return !zapis && !zmazany && modul.pokoj?.(casti) === true
     // Tu sa nič písať nedá a nová verzia môže byť práve oprava.
-    return stav.stav === 'chyba' || stav.stav === 'novsie_ulozisko' || stav.stav === 'uz_otvorene'
+    return stav.stav === 'plocha' || stav.stav === 'chyba' || stav.stav === 'novsie_ulozisko' || stav.stav === 'uz_otvorene'
   }))
   // Len keď niečo naozaj odchádza. Samotné pripájanie po návrate do telefónu nie je činnosť človeka a nová verzia by sa pre ňu nikdy nepoužila sama.
   $effect(() => strazCinnost(() => {
@@ -516,9 +522,9 @@
       />
     {/if}
   {/key}
-{:else if stav.stav === 'prazdne'}
+{:else if stav.stav === 'prazdne' || stav.stav === 'plocha'}
   <!-- Keď sa jadro neotvorí, účet už v zariadení je; druhý pokus ho otvorí, nezaloží ďalší. -->
-  <PrveSpustenie zaciatok={stav.zaciatok} hotovo={pripravene} rozbehnute={(r) => pokracuj(r, 600).catch(otvor)} />
+  <PrveSpustenie zaciatok={stav.stav === 'prazdne' ? stav.zaciatok : undefined} zPlochy={otvor} hotovo={pripravene} rozbehnute={(r) => pokracuj(r, 600).catch(otvor)} />
 {:else if stav.stav === 'rozbehnute'}
   <PrvyZapis rozbeh={stav.rozbeh} hotovo={pripravene} zlyhalo={otvor} />
 {:else if stav.stav === 'uz_otvorene'}

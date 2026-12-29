@@ -156,7 +156,7 @@
   {#if Ucitel}<Ucitel />{/if}
   {#if Windows}<Windows />{/if}
 
-  {#if instalacia !== 'netreba'}
+  {#if !['netreba', 'pridana', 'iny_prehliadac'].includes(instalacia)}
     <section class="harok karta plocha">
       <div><h2>{txt().nastavenia.naPlochu}</h2><p class="male tlmene">{txt().nastavenia.naPlochuText}</p></div>
       <button class="tl" onclick={naPlochu}><Ikona meno="telefon" velkost={22} />{txt().nastavenia.naPlochu}</button>

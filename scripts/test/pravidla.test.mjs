@@ -106,7 +106,7 @@ describe('kontrola pravidiel repozitára', () => {
       (o) => { o.routes = ['example.sk/*'] },
       (o) => { o.build = { command: 'x' } },
       (o) => { o.r2_buckets = [] },
-      (o) => { o.workers_dev = false },
+      (o) => { o.workers_dev = !o.workers_dev },
       (o) => { o.preview_urls = true },
       (o) => { o.observability.enabled = true },
       (o) => { o.name = 'iny' },
@@ -137,6 +137,7 @@ describe('kontrola pravidiel repozitára', () => {
     ['prostredie', (t) => `${t}\n    environment: release\n`],
     ['výraz v príkaze', (t) => `${t}\n      - run: echo \${{ github.head_ref }}\n`],
     ['výraz vo viacriadkovom príkaze', (t) => `${t}\n      - run: |\n          echo ok\n          echo \${{ github.head_ref }}\n`],
+    ['skúšobné vydania mimo windows.yml', (t) => `${t}\n# POZNAMKOVNIK_SKUSOBNE_VYDANIA\n`],
     ['vlastný počítač', (t) => t.replace(/runs-on: .*/, 'runs-on: self-hosted')],
     ['únikové znaky', (t) => `${t}\n"\\x70ull": 1\n`],
   ])('workflow: odmietne %s', (_, zmena) => {
