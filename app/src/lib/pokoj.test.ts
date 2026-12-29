@@ -7,7 +7,7 @@ import aplikacia from '../App.svelte?raw'
 let okien = 1
 beforeEach(() => {
   okien = 1
-  vi.stubGlobal('document', { activeElement: null, querySelector: () => null, querySelectorAll: () => [] })
+  vi.stubGlobal('document', { activeElement: null, querySelector: () => null, querySelectorAll: () => [], addEventListener: () => {} })
   vi.stubGlobal('navigator', {
     locks: {
       request: async (_m: string, _v: object, f: () => Promise<void>) => f(),

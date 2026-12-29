@@ -1044,6 +1044,7 @@ export class JadroImpl implements Jadro {
 
   async #zmazVsetko(u: UdalostJadra | undefined): Promise<void> {
     this.odkazy.vypni()
+    this.nakup.odhlas()
     await this.upozornenia.odhlas()
     for (const x of this.#zlozky.values()) await x.sync.vypni()
     await this.spravca.vyprazdni().catch(() => {})
@@ -1325,6 +1326,7 @@ export class JadroImpl implements Jadro {
 
   /** Po pripojení k inému účtu: toto jadro končí, obal otvorí nové. */
   async ukonciPoZmeneUctu(): Promise<void> {
+    this.nakup.odhlas()
     await this.upozornenia.odhlas()
     await this.zatvor()
     this.#udalost({ druh: 'ucet_zmeneny' })

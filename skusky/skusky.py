@@ -2936,7 +2936,7 @@ def skuska_y2(s: Skuska) -> None:
     prislo = cakaj(lambda: ovladaj("prijate", adresa=adresa), "zvonenie u služby prehliadača", 120, 1)
     time.sleep(3)
     prislo = ovladaj("prijate", adresa=adresa)
-    s.over(len(prislo) == 1 and prislo[0]["dlzka"] == 1126 and prislo[0]["hlavicky"]["topic"] == "nakup", "dve veci po sebe sú jedno zvonenie, dlhé ako každé iné upozornenie")
+    s.over(len(prislo) == 1 and prislo[0]["dlzka"] == 1126 and prislo[0]["hlavicky"]["topic"] == moj["podpis"], "dve veci po sebe sú jedno zvonenie, dlhé ako každé iné upozornenie")
     vsetko = json.dumps(zvonceky()) + prislo[0]["text"]
     s.over(not any(x in vsetko.lower() for x in ("horčica", "horcica", "banány", "otec")), "čo pribudlo a kto to pridal, na serveri ani v upozornení nie je")
     mama.dostane(prislo[0]["text"])

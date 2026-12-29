@@ -83,7 +83,7 @@ async function o(ms: number, p: string): Promise<void> {
 const ulozene = async (p: string) => JSON.stringify(await server.sql(p, "SELECT k, v FROM meta WHERE k LIKE 'zvon%'"))
 
 describe('zvonček', () => {
-  it('Z1 desať vecí po sebe je jedno zazvonenie všetkým ostatným a nikdy tomu, kto pridal', async () => {
+  it('R102 (Z1) desať vecí po sebe je jedno zazvonenie všetkým ostatným a nikdy tomu, kto pridal', async () => {
     const { r, clenovia } = await rodina('dospely', 'dieta')
     const [mama, otec, dieta] = clenovia as unknown as [Clen, Clen, Clen]
     const zvonceky = clenovia.map((c) => c.sprava())
@@ -98,7 +98,9 @@ describe('zvonček', () => {
     expect(clenovia.map((c) => c.zvoni())).toEqual([1, 0, 1])
     const doslo = sluzba.prijate.find((x) => x.adresa === mama.adresa)!
     expect(doslo.balik).toEqual(new Uint8Array(zvonceky[0]!.upozornenia[0]!))
-    expect(doslo.hlavicky).toMatchObject({ authorization: `vapid t=${zvonceky[0]!.okna[0]!.listok}, k=${naB64(mama.kluc)}`, 'content-encoding': 'aes128gcm', urgency: 'high', topic: 'nakup' })
+    expect(doslo.hlavicky).toMatchObject({ authorization: `vapid t=${zvonceky[0]!.okna[0]!.listok}, k=${naB64(mama.kluc)}`, 'content-encoding': 'aes128gcm', urgency: 'high', topic: zvonceky[0]!.podpis })
+    // Čo služba vidí nezašifrované, nesmie povedať, o čo ide.
+    expect(JSON.stringify(doslo.hlavicky)).not.toMatch(/nakup|nákup/i)
     expect(Number(doslo.hlavicky['ttl'])).toBeLessThanOrEqual(4 * 3600)
     // Okruh dospelých dieťaťu nezvoní a dieťa ním zvoniť nesmie.
     otec.s.posli({ typ: 'zazvon', okruh: 1 })
@@ -109,7 +111,7 @@ describe('zvonček', () => {
     expect(clenovia.map((c) => c.zvoni())).toEqual([2, 0, 1])
   })
 
-  it('Z2 odstup desať minút a najviac dvadsať za deň', async () => {
+  it('R102 (Z2) odstup desať minút a najviac dvadsať za deň', async () => {
     const { r, clenovia: [mama, otec] } = await rodina('dospely')
     await mama.posli(mama.sprava())
     // Uprostred dňa UTC, aby sa počítadlo počas testu nevynulovalo.
@@ -138,7 +140,7 @@ describe('zvonček', () => {
     expect(mama.zvoni()).toBe(21)
   })
 
-  it('Z3 kto zoznam videl, tomu už nezvoní; opakovanie ide po pol hodine a samo skončí', async () => {
+  it('R102 (Z3) kto zoznam videl, tomu už nezvoní; opakovanie ide po pol hodine a samo skončí', async () => {
     const { r, clenovia: [mama, otec] } = await rodina('dospely')
     const tablet = await new Clen(mama.z.ucet.zariadenie(), r.id).pripoj()
     await mama.posli(mama.sprava({ opakovat: true }))
@@ -164,14 +166,29 @@ describe('zvonček', () => {
     await o(3 * HODINA, r.id)
     expect(mama.zvoni()).toBe(3)
 
+    // Kto opakovanie vypne, tomu už ďalšie nepríde; prvé zvonenie, ktoré ešte len čaká, áno.
+    await otec.posli({ typ: 'zazvon', okruh: 0 })
+    await mama.posli(mama.sprava({ opakovat: false }))
+    await o(3 * HODINA + 2 * MINUTA, r.id)
+    expect(mama.zvoni()).toBe(4)
+    await mama.posli(mama.sprava({ opakovat: true }))
+    await otec.posli({ typ: 'zazvon', okruh: 0 })
+    await o(3 * HODINA + 15 * MINUTA, r.id)
+    expect(mama.zvoni()).toBe(5)
+    await mama.posli(mama.sprava({ opakovat: false }))
+    await o(5 * HODINA, r.id)
+    expect(mama.zvoni()).toBe(5)
+    await mama.posli(mama.sprava({ opakovat: true }))
+    const [predtym, doteraz] = [mama.zvoni(), tablet.zvoni()]
+
     // Nikto sa nepozrel: raz a desať opakovaní.
     await otec.posli({ typ: 'zazvon', okruh: 0 })
-    for (let i = 0; i < 20; i++) await o(3 * HODINA + 2 * MINUTA + i * 31 * MINUTA, r.id)
-    expect(mama.zvoni()).toBe(3 + 11)
-    expect(tablet.zvoni()).toBe(2)
+    for (let i = 0; i < 20; i++) await o(5 * HODINA + 2 * MINUTA + i * 31 * MINUTA, r.id)
+    expect(mama.zvoni()).toBe(predtym + 11)
+    expect(tablet.zvoni()).toBe(doteraz + 1)
   })
 
-  it('Z4 v tichých hodinách nezvoní nič, ozve sa na začiatku ďalšieho okna', async () => {
+  it('R102 (Z4) v tichých hodinách nezvoní nič, ozve sa na začiatku ďalšieho okna', async () => {
     const { r, clenovia: [mama, otec] } = await rodina('dospely')
     const cas = Date.now()
     const vOkne = [{ od: cas - HODINA, do: cas + 10 * MINUTA, listok: listok() }, { od: cas + 9 * HODINA, do: cas + 20 * HODINA, listok: listok() }]
@@ -188,7 +205,7 @@ describe('zvonček', () => {
     expect(sluzba.prijate.at(-1)!.hlavicky['authorization']).toContain(vOkne[1]!.listok)
   })
 
-  it('Z5 odobratý člen, odpojené zariadenie, vypnutie a koniec lístkov po sebe na serveri nič nenechajú', async () => {
+  it('R103 (Z5) odobratý člen, odpojené zariadenie, vypnutie a koniec lístkov po sebe na serveri nič nenechajú', async () => {
     const { r, ucty, clenovia } = await rodina('dospely', 'dospely')
     const [mama, otec, babka] = clenovia as unknown as [Clen, Clen, Clen]
     for (const c of clenovia) await c.posli(c.sprava())
@@ -212,7 +229,7 @@ describe('zvonček', () => {
     expect(mama.zvoni() + otec.zvoni() + babka.zvoni() + druhy.zvoni()).toBe(0)
   })
 
-  it('Z6 odmietnutý odber: adresa zmizne, zariadenie sa to dozvie a ten istý zvonček sa nevráti', async () => {
+  it('R103 (Z6) odmietnutý odber: adresa zmizne, zariadenie sa to dozvie a ten istý zvonček sa nevráti', async () => {
     const { r, clenovia: [mama, otec] } = await rodina('dospely')
     const co = mama.sprava()
     await mama.posli(co)
@@ -241,7 +258,7 @@ describe('zvonček', () => {
     expect(await ulozene(r.id)).toContain('"dnes\\":2')
   })
 
-  it('Z7 pokazená správa sa odmietne, zazvonenie bez práva nič neurobí a šieste zariadenie sa nezmestí', async () => {
+  it('R104 (Z7) pokazená správa sa odmietne, zazvonenie bez práva nič neurobí a šieste zariadenie sa nezmestí', async () => {
     const { r, ucty, clenovia: [mama, otec] } = await rodina('dospely')
     const cas = Date.now()
     expect(await mama.posli(mama.sprava({ adresa: 'https://fcm.googleapis.com@zly.example/' }))).toMatchObject({ typ: 'chyba', kod: 'nespravne', na: 'zvoncek' })
@@ -260,7 +277,7 @@ describe('zvonček', () => {
     expect((await s.chyba()).kod).toBe('bez_prava')
   })
 
-  it('Z8 zvonenie stojí pár riadkov, nech je zariadení koľkokoľvek, a pridávanie počas čakania nič', async () => {
+  it('R102 (Z8) zvonenie stojí pár riadkov, nech je zariadení koľkokoľvek, a pridávanie počas čakania nič', async () => {
     const { r, clenovia } = await rodina('dospely', 'dospely', 'dospely')
     for (const c of clenovia) await c.posli(c.sprava())
     const otec = clenovia[1]!
@@ -280,7 +297,7 @@ describe('zvonček', () => {
     expect(await po()).toBeLessThanOrEqual(3)
   })
 
-  it('Z9 náhrobky sa natrvalo mažú, len keď na ne príde čas, nie pri každom zazvonení', async () => {
+  it('R102 (Z9) náhrobky sa natrvalo mažú, len keď na ne príde čas, nie pri každom zazvonení', async () => {
     const { r, clenovia: [mama, otec] } = await rodina('dospely')
     await mama.posli(mama.sprava())
     const dok = randomBytes(16).toString('hex')
@@ -294,7 +311,61 @@ describe('zvonček', () => {
     expect((await server.sql<{ hotovo: number }>(r.id, 'SELECT hotovo FROM nahrobky'))[0]).toEqual({ hotovo: 1 })
   })
 
-  it('Z10 server s vypnutým doručovaním o zvončekoch nehovorí a staré zabudne', async () => {
+  it('R102 (Z11) náhrobok, o ktorom zápis zvonenia nevie, sa zmaže načas aj po návrate zo staršej verzie servera', async () => {
+    const { r, clenovia: [mama, otec] } = await rodina('dospely')
+    await mama.posli(mama.sprava())
+    const dok = randomBytes(16).toString('hex')
+    await otec.s.posliObalky(0, otec.z.obalka(r.id, { dok }))
+    await otec.s.posliObalky(0, otec.z.obalka(r.id, { dok, druh: 3 }))
+    // Staršia verzia náhrobok prijala a budík nastavila, ale do zápisu zvonenia nič nenapísala.
+    await server.sql(r.id, "UPDATE meta SET v = json_set(v, '$.zmazat', NULL) WHERE k = 'zvonenia'")
+    await server.uspi?.(r.id)
+    await o(32 * DEN, r.id)
+    await server.budik(r.id)
+    await server.budik(r.id)
+    expect((await server.sql<{ hotovo: number }>(r.id, 'SELECT hotovo FROM nahrobky'))[0]).toEqual({ hotovo: 1 })
+  })
+
+  it('R103 (Z12) čo staršia verzia servera po odpojení a odobratí nechala, tomu nezazvoní a zmizne to; skončený zvonček sa zabudne, aj keď sa budík stratil', async () => {
+    const { r, clenovia: [mama, otec, dcera] } = (await rodina('dospely', 'dieta')) as unknown as { r: Rodina; clenovia: [Clen, Clen, Clen] }
+    const tablet = await new Clen(mama.z.ucet.zariadenie(), r.id).pripoj()
+    for (const c of [mama, tablet, dcera]) await c.posli(c.sprava())
+    const maju = async () => (await server.sql<{ k: string }>(r.id, "SELECT k FROM meta WHERE k LIKE 'zvoncek:%'")).map((x) => x.k.slice(8)).sort()
+    expect(await maju()).toEqual([mama, tablet, dcera].map((c) => c.z.id).sort())
+    // Výrok zapísala staršia verzia, zvonček nechala tak. Cudzí výrok s tým istým číslom zariadenia neplatí.
+    await server.sql(r.id, "INSERT INTO zablokovane(clen, zariadenie, vyrok) VALUES(?, ?, unhex(?)), (?, ?, unhex(?))",
+      ...[[mama, tablet], [otec, dcera]].flatMap(([kto, koho]) => [kto!.z.ucet.clen, koho!.z.id, Buffer.from(kto!.z.ucet.vyrokZablokuj(koho!.z.id)).toString('hex')]))
+    await otec.posli({ typ: 'zazvon', okruh: 0 })
+    await o(2 * MINUTA, r.id)
+    expect([mama.zvoni(), tablet.zvoni(), dcera.zvoni()]).toEqual([1, 0, 1])
+    expect(await maju()).toEqual([mama, dcera].map((c) => c.z.id).sort())
+
+    await server.zrusBudik(r.id)
+    await server.prerus(r.id)
+    await otec.pripoj()
+    await o(32 * DEN, r.id)
+    expect(await maju()).toEqual([])
+  })
+
+  it('R102 (Z13) riadky z minulých dní sa po návrate zo staršej verzie nepripočítajú k dnešku', async () => {
+    const { r, clenovia: [mama, otec] } = await rodina('dospely')
+    await mama.posli(mama.sprava())
+    const cislo = async (k: string) => Number((await server.sql<{ v: string }>(r.id, 'SELECT CAST(v AS TEXT) AS v FROM meta WHERE k = ?', k))[0]!.v)
+    const vZvoneni = async () => (JSON.parse((await server.sql<{ v: string }>(r.id, "SELECT CAST(v AS TEXT) AS v FROM meta WHERE k = 'zvonenia'"))[0]!.v) as { riadkov: number }).riadkov
+    const spolu: number[] = []
+    for (let den = 0; den < 6; den++) {
+      await server.posunHodiny(den * DEN)
+      await otec.posli({ typ: 'zazvon', okruh: 0 })
+      await o(den * DEN + 2 * MINUTA, r.id)
+      spolu.push((await cislo('ine')) + (await vZvoneni()))
+    }
+    expect(mama.zvoni()).toBe(6)
+    expect(await vZvoneni()).toBeLessThanOrEqual(8)
+    // Spolu sa nič nestratilo: každý deň pribudne to, čo sa naozaj zapísalo.
+    for (let i = 1; i < 6; i++) expect(spolu[i]! - spolu[i - 1]!).toBeGreaterThanOrEqual(4)
+  })
+
+  it('R103 (Z10) server s vypnutým doručovaním o zvončekoch nehovorí a staré zabudne', async () => {
     const vypnuty = await spustiSkusobnyServer()
     try {
       const u = new Ucet()

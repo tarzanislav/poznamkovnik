@@ -12,6 +12,8 @@
 3. **Review deployments** → `release` → **Approve and deploy**, z telefónu alebo z prehliadača, do ktorého pomocníci nevidia. Najprv sa nasadí server, potom web. Beh nakoniec overí, že beží práve nová verzia servera a že web podáva každý súbor aj ochranné hlavičky presne tak, ako sa zostavili.
 4. To isté pri behu **Android a Windows (ostré vydanie)**, prostredie sa volá `release-android`. Ak web ešte nie je hotový, beh naň počká.
 
+Beh sa spustí sám, len keď zlúčenie zvýšilo číslo verzie. Zelený beh ešte neznamená, že je verzia vonku: úloha **Nasadenie po schválení** musí byť hotová, nie preskočená. Keď je preskočená a verzia vonku má byť, spustí sa ručne: **Actions** → **Nasadenie** → **Run workflow** → `vydanie`. Schválenie si vypýta rovnako.
+
 | Kde | Kedy to človek dostane | Čo urobí |
 | --- | --- | --- |
 | Prehliadač, iPhone | stiahne sa na pozadí do niekoľkých hodín; použije sa pri ďalšom otvorení | nič |
@@ -50,7 +52,7 @@ Súhrn píše skript, ktorý je sám súčasťou repozitára; kto by sa dostal d
 ## Ako sa prechod skúša
 
 - `python3 skusky/skusky.py j j2 j3 j4 j5 j6 j7 j8 j9 j10 j11` a `python3 skusky/webkit.py verzia`: ako sa nová verzia stiahne, ponúkne a prevezme. Obe verzie sú tu zostavené z toho istého kódu.
-- `python3 skusky/skusky.py j12 j13`: **skutočný prechod**. Stará aplikácia aj starý server sú naozaj tie, ktoré majú ľudia. Najprv sa vymení server, potom web, ako pri vydaní. Skúša sa aj zavretie bez internetu, neodoslané a rozpísané veci, záchranný kód zo starej verzie a rodina, v ktorej má jeden starú a druhý novú verziu.
+- `python3 skusky/skusky.py j12 j13 j14`: **skutočný prechod** a v časti j14 návrat servera. Stará aplikácia aj starý server sú naozaj tie, ktoré majú ľudia. Najprv sa vymení server, potom web, ako pri vydaní. Skúša sa aj zavretie bez internetu, neodoslané a rozpísané veci, záchranný kód zo starej verzie a rodina, v ktorej má jeden starú a druhý novú verziu.
 - Beh **Windows (skúšobný inštalátor)**: aplikácia na skutočnom Windows odmietne verziu so zlým podpisom, pravú stiahne aj po výpadku, vymení sa po ťuknutí aj potichu a poznámky ostanú.
 - Beh **Android (skúšobná APK)**: to isté v emulátore, z vydanej APK tlačidlom aplikácie cez okno systému.
 

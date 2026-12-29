@@ -26,7 +26,7 @@ import { idClena, idSukromneho, idZariadenia, overKartu, overOsvedcenie, overPod
 import { nastavenie, objektBrana, type Prostredie } from './prostredie'
 import { BEZ_OBMEDZENIA } from './schranka'
 import {
-  bezZvoncekov, dnesnyStav, konciNajskor, mamZvoncek, poZvoneni, prazdnyStav, skoncene, splatneZvonenia, type StavZvonceka, videne, zazvon, type Zazvonenie, zoSpravy,
+  bezZvoncekov, dnesnyStav, konciNajskor, mamZvoncek, poVymene, poZvoneni, prazdnyStav, skoncene, splatneZvonenia, type StavZvonceka, videne, zazvon, type Zazvonenie, zoSpravy,
   type Zvoncek, type Zvonceky, zvoniNajskor,
 } from './zvoncek'
 
@@ -873,9 +873,13 @@ export class Priestor extends DurableObject<Prostredie> {
         if (!this.druh()) return
         this.budik = undefined
         const { zmazat = 0 } = this.stavBudikov() ?? this.stavZvoneni() ?? {}
-        if (zmazat !== null && zmazat <= teraz()) this.zmazNatrvalo()
+        const maze = zmazat !== null && zmazat <= teraz()
+        if (maze) this.zmazNatrvalo()
         komu = this.pripravDorucenie()
+        await this.upracZvonceky()
         zvonit = this.pripravZvonenie()
+        // Budík bez práce mohol nastaviť náhrobok, o ktorom zápis zvonenia nevie: prijala ho staršia verzia servera.
+        if (!maze && komu.length === 0 && zvonit.length === 0) this.naplanujZmazanie(this.najblizsieZmazanie())
         this.odlozCitanie()
         await this.ohlasRiadky(RIADKOV_NA_HLASENIE)
       })
@@ -1048,8 +1052,9 @@ export class Priestor extends DurableObject<Prostredie> {
   private async zabezpecDorucovanie(): Promise<void> {
     const b = this.stavBudikov()
     const z = this.stavZvoneni()
-    const cas = b ? najblizsi(b) : z && zvoniNajskor(z)
-    if (typeof cas !== 'number' || this.dorucujem.size > 0) return
+    // Aj zabudnutie skončeného zvončeka: budík, ktorý ho mal na starosti, mohla spotrebovať staršia verzia servera.
+    const cas = b ? najblizsi(b) : z && Math.min(zvoniNajskor(z) ?? Infinity, konciNajskor(this.zvonceky()) ?? Infinity)
+    if (typeof cas !== 'number' || cas === Infinity || this.dorucujem.size > 0) return
     const nastaveny = await this.ctx.storage.getAlarm()
     if (nastaveny !== null && nastaveny <= cas + POISTKA_DORUCENIA) return
     this.budik = undefined
@@ -1071,6 +1076,13 @@ export class Priestor extends DurableObject<Prostredie> {
     ))
   }
   private ulozZvonenia(s: StavZvonceka): void {
+    // Súčet z minulých dní patrí medzi ostatné riadky priestoru. Keby rástol tu, po dočasnom návrate na verziu, ktorá
+    // o zvončeku nevie, by sa celý započítal do jediného dňa a rodina by do polnoci nesmela zapisovať.
+    if ((this.stavZvoneni()?.den ?? s.den) !== s.den) {
+      this.ineRiadky += s.riadkov
+      this.ulozIne()
+      s = { ...s, riadkov: 0 }
+    }
     const novy = { ...s, riadkov: s.riadkov + this.ineRiadky + 1 }
     this.nastav(ZVONENIA, JSON.stringify(novy))
     this.ineRiadky = 0
@@ -1125,8 +1137,7 @@ export class Priestor extends DurableObject<Prostredie> {
       const novy = zoSpravy(s, ja.clen, ja.zariadenie, this.zvonceky(), cas)
       if (typeof novy === 'string') return { kod: novy }
       if (this.zostavaRiadkov('zmena') <= 0) return { kod: 'preplnene', skus_po: najblizsiaPolnoc(cas) }
-      const { zruseny: _, ...doteraz } = stav.zariadenia[ja.zariadenie] ?? {}
-      this.zmenZvonceky({ ...stav, zariadenia: { ...stav.zariadenia, [ja.zariadenie]: doteraz } }, [], [ja.zariadenie, novy])
+      this.zmenZvonceky({ ...stav, zariadenia: { ...stav.zariadenia, [ja.zariadenie]: poVymene(stav.zariadenia[ja.zariadenie], novy) } }, [], [ja.zariadenie, novy])
     }
     this.ohlasZvoncek(ws, ja.zariadenie)
     return undefined
@@ -1137,6 +1148,7 @@ export class Priestor extends DurableObject<Prostredie> {
     if (this.druh() !== 'rodina' || !this.dorucuje() || !this.smieOkruh(ja, s.okruh) || this.zvonceky().size === 0) return
     if (this.zaMinutu(`z|${ja.zariadenie}`, 1, ZVONCEKOV_ZA_MINUTU) || this.zostavaRiadkov('zmena') <= 0) return
     const { clenovia } = await this.nacitajRetaz()
+    await this.upracZvonceky()
     const doteraz = this.zakladZvoneni(teraz())
     const v = zazvon(doteraz, this.zvonceky(), (clen) => {
       const rola = clenovia.get(clen)?.rola
@@ -1173,6 +1185,13 @@ export class Priestor extends DurableObject<Prostredie> {
     for (const [ws, kto] of this.prihlasene()) if (zrusene.includes(kto.zariadenie)) this.ohlasZvoncek(ws, kto.zariadenie)
   }
 
+  /** Kým bežala staršia verzia servera, odobratie člena ani odpojenie zariadenia zvonček nezmazalo. */
+  private async upracZvonceky(): Promise<void> {
+    if (this.zvonceky().size === 0) return
+    const { clenovia } = await this.nacitajRetaz()
+    const odpojene = new Set(this.sql<{ kto: string }>("SELECT clen || '|' || zariadenie AS kto FROM zablokovane").map((x) => x.kto))
+    this.zabudniZvonceky((zariadenie, clen) => !clenovia.has(clen) || odpojene.has(`${clen}|${zariadenie}`))
+  }
   /** Zvončeky toho, kto už v rodine nie je, alebo zariadenia, ktoré jeho účet odpojil. */
   private zabudniZvonceky(ktore: (zariadenie: IdHex, clen: IdHex) => boolean): void {
     const stav = this.stavZvoneni()

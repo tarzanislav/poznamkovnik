@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Upozornenia v Nastaveniach. Kým ich server nedoručuje, niet čo nastaviť a nič sa neukáže. -->
+<!-- Upozornenia v Nastaveniach. Kde sa do zavretej aplikácie doručiť nedajú, ostane len voľba o nových veciach v nákupe:
+     oznam a pípnutie v otvorenej aplikácii sa musí dať vypnúť všade. -->
 <script lang="ts">
   import { NASTAVENIE_NAKUPU, type VolbaNakupu } from '@poznamkovnik/jadro'
   import { jadro, skus } from '../../lib/app.svelte'
@@ -41,12 +42,22 @@
   }
 </script>
 
-{#if stav.nacitane && preco !== 'server' && preco !== 'spolocne' && (sNakupom || ['pripomienky', 'dni', 'napady'].some((m) => ucet.hodnota?.moduly[m] !== false))}
+{#snippet oNakupe()}
+  {#if sNakupom}
+    <Prepinac nazov={ptxt().nakup.upozornit} popis={ptxt().nakup.upozornitPopis} zapnute={nakup.hodnota !== 'nie'} zmena={(ano) => nastavNakup(ano ? 'raz' : 'nie')} />
+    {#if nakup.hodnota !== 'nie'}
+      <Prepinac nazov={ptxt().nakup.opakovat} popis={ptxt().nakup.opakovatPopis} zapnute={nakup.hodnota === 'opakovane'} zmena={(ano) => nastavNakup(ano ? 'opakovane' : 'raz')} />
+    {/if}
+  {/if}
+{/snippet}
+
+{#if stav.nacitane && preco !== 'spolocne' && (sNakupom || (preco !== 'server' && ['pripomienky', 'dni', 'napady'].some((m) => ucet.hodnota?.moduly[m] !== false)))}
   <section class="harok" aria-label={ptxt().dorucenie.nadpis}>
-    {#if preco === 'plocha' || preco === 'nevie'}
+    {#if preco === 'plocha' || preco === 'nevie' || preco === 'server'}
       <h2>{ptxt().dorucenie.nadpis}</h2>
-      <p class="tlmene">{ptxt().dorucenie.preco[preco]}</p>
+      {#if preco !== 'server'}<p class="tlmene">{ptxt().dorucenie.preco[preco]}</p>{/if}
       {#if preco === 'plocha'}<ZapnutUpozornenia {preco} />{/if}
+      {@render oNakupe()}
     {:else}
       <div>
         <Prepinac nazov={ptxt().dorucenie.prepinac} popis={ptxt().dorucenie.prepinacPopis} bind:zapnute zmena={(ano) => void prepni(ano)} />
@@ -59,12 +70,7 @@
       {#if platforma.telefon && !__WINDOWS__ && zapnute}
         <button class="tl tiche" onclick={() => (navod = true)}>{ptxt().dorucenie.navod.nadpis}</button>
       {/if}
-      {#if sNakupom}
-        <Prepinac nazov={ptxt().nakup.upozornit} popis={ptxt().nakup.upozornitPopis} zapnute={nakup.hodnota !== 'nie'} zmena={(ano) => nastavNakup(ano ? 'raz' : 'nie')} />
-        {#if nakup.hodnota !== 'nie'}
-          <Prepinac nazov={ptxt().nakup.opakovat} popis={ptxt().nakup.opakovatPopis} zapnute={nakup.hodnota === 'opakovane'} zmena={(ano) => nastavNakup(ano ? 'opakovane' : 'raz')} />
-        {/if}
-      {/if}
+      {@render oNakupe()}
       {#if ucet.hodnota}
         <Prepinac nazov={ptxt().dorucenie.skryt} popis={ptxt().dorucenie.skrytPopis} zapnute={ucet.hodnota.skryt_text_upozorneni} zmena={(ano) => void skus(() => nastavenia.upravUcet({ skryt_text_upozorneni: ano }))} />
       {/if}

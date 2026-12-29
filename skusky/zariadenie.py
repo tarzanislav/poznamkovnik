@@ -446,6 +446,8 @@ class Zariadenie:
                 break
             self.s.wait_for_timeout(100)
         cdp.send("ServiceWorker.deliverPushMessage", {"origin": WEB, "registrationId": registracie[0], "data": text})
+        # Skript sa môže ešte len rozbiehať; bez spojenia by mu správa nemusela prísť.
+        self.s.wait_for_timeout(500)
         cdp.detach()
 
     def skript(self, kod: str, udaj=None):
