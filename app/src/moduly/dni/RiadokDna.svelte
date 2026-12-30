@@ -69,7 +69,7 @@
   .text {
     position: relative;
     display: flex;
-    flex: 1 1 6rem;
+    flex: 1 1 7rem;
     flex-direction: column;
     min-width: 0;
     line-height: 1.25;
@@ -78,6 +78,11 @@
   .nazov {
     font-size: 1.0625rem;
     font-weight: 600;
+  }
+  @container den (width >= 18.5rem) {
+    .text {
+      flex-basis: 6rem;
+    }
   }
   /* Na najužšom telefóne a pri veľkom písme potrebuje miesto text. */
   @container den (width < 18.5rem) {
