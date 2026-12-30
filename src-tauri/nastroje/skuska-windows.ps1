@@ -33,7 +33,13 @@ if ($env:GITHUB_ACTIONS) {
   Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" (($mena | ForEach-Object { "`r`n0.0.0.0 $_" }) -join '')
   Clear-DnsClientCache
   foreach ($meno in $mena) {
-    if ([Net.Dns]::GetHostAddresses($meno).IPAddressToString -ne '0.0.0.0') { throw "Adresa $meno je z tohto stroja dostupna." }
+    # Pre meno, ktore vedie na 0.0.0.0, hlasi system chybu "ziadny udaj"; aj to znamena, ze nikam nevedie. Preto rozhoduje
+    # adresa, ak nejaka je, a pokus o spojenie. To iste si pred zalozenim uctu overi skuska priamo v aplikacii.
+    $adresa = try { [Net.Dns]::GetHostAddresses($meno).IPAddressToString } catch [Net.Sockets.SocketException] { $null }
+    $spojenie = New-Object Net.Sockets.TcpClient
+    $ide = try { $spojenie.ConnectAsync($meno, 443).Wait(5000) } catch { $false } finally { $spojenie.Dispose() }
+    if ($ide -or ($adresa | Where-Object { $_ -ne '0.0.0.0' })) { throw "Adresa $meno je z tohto stroja dostupna." }
+    Write-Host "Adresa $meno z tohto stroja nikam nevedie."
   }
 }
 

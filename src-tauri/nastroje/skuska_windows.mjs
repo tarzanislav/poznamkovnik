@@ -272,6 +272,11 @@ const zaklad = await s.vyhodnot(`(async () => ({
 info(JSON.stringify(zaklad))
 over(zaklad.povod === 'https://tauri.localhost' && zaklad.bezpecny && zaklad.zamky, `pôvod ${zaklad.povod}, bezpečný kontext, zámky`)
 over(!(await s.vyhodnot(`!!document.querySelector('.appka')`)), 'čistá inštalácia ukáže uvítanie')
+// Účet na ostrom serveri zaberá miesto ľuďom. Skúška ho založí, len keď aplikácia na tomto stroji server nenájde (skuska-windows.ps1).
+const server = await s.vyhodnot(`(async () => { const adresa = /https:\\/\\/sync[^ ;]*/.exec(document.querySelector('meta[http-equiv=Content-Security-Policy]').content)[0]
+  return { adresa, ide: await fetch(adresa, { mode: 'no-cors' }).then(() => true, () => false) } })()`)
+if (server.ide) throw new Error(`${server.adresa} je z tohto stroja dostupná, účet sa nezaloží`)
+over(true, `${server.adresa} z aplikácie dostupná nie je`)
 await s.vyhodnot(`(document.querySelector('button.hlavne.velke').click(), true)`)
 over(await maUcet(), 'nový účet vznikol')
 // Server synchronizácie skúška nemá, nedostupná adresa preto nie je chyba obalu.
