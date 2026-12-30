@@ -78,12 +78,19 @@ const tukni = (text) => skusaj(async () => {
   const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
   shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
 }, 25)
-const domov = async () => { shell('input keyevent 3'); await pockaj(2500) }
+/** Plocha telefónu na strane, kde nákup je; systém ho mohol dať na druhú. */
+async function domov() {
+  shell('input keyevent 3')
+  await pockaj(2500)
+  if (await skusaj(async () => texty().includes('Shopping'), 5)) return
+  shell('input swipe 950 1200 100 1200 150')
+  await pockaj(1500)
+}
 /** Čo je napísané na ploche telefónu, kým to nesedí s očakávaním. */
 const naPloche = (sedi, popis) => skusaj(async () => { const t = texty(); if (!sedi(t)) throw new Error(t.join(' | ')); return t }, 20)
   .then((t) => over(true, `${popis}: ${t.join(' | ')}`), (e) => over(false, `${popis}: ${e.message}`))
 const ma = (...veci) => (t) => veci.every((v) => t.includes(v))
-const uloha = () => /#u0a\d+\/7|\/7: /.test(shell(`dumpsys jobscheduler ${ID}`))
+const uloha = () => /JOB #u0a\d+\/7:/.test(shell(`dumpsys jobscheduler ${ID}`))
 const subory = () => shell(`run-as ${ID} ls no_backup/plocha 2>/dev/null || true`).trim()
 
 adb('reverse', 'tcp:5400', 'tcp:5400')
@@ -142,6 +149,7 @@ for (let i = 0; i < 3; i++) {
   over(/"stav":"hotovo"/.test(v) && /"aktualne":1/.test(v), v)
 }
 console.log(shell(`dumpsys meminfo ${ID}`).split('\n').filter((r) => /TOTAL PSS|TOTAL:|WebView/.test(r)).slice(0, 3).join('\n'))
+await domov()
 await naPloche(ma('Milk', 'Soap'), 'po zobudení je na ploche to isté')
 
 // ── vzhľad v noci a s veľkým písmom ──
@@ -155,6 +163,7 @@ await pockaj(3000)
 
 // ── ťuknutie otvorí zoznam ──
 await zabi().catch(() => {})
+await domov()
 await tukni('Milk')
 s = await pripoj()
 over(await skusaj(async () => { const v = await s.vyhodnot(`location.hash + ' ' + document.querySelectorAll('.vec').length`); if (!/^#\/nakupy\/.+ [23]$/.test(v)) throw new Error(v); return true }, 40, 500).catch((e) => (console.log(e.message), false)), 'ťuknutie na plochu otvorí ten istý zoznam')

@@ -2,7 +2,7 @@
 // Nákup na ploche telefónu s Androidom (0020): čo na ňom je a čo na ňom nikdy byť nesmie.
 import type { Jadro, Polozka, Priestor, Zoznam } from '@poznamkovnik/jadro'
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { casPlochy, obnovPlochu, obsahPlochy, type VstupPlochy, zlozPlochu, zoznamNaPlochu } from '../src/lib/nakup-na-ploche'
 import { plochaAndroid, ukazPlochu, type Volaj } from '../src/platforma/android-most'
 import type { ObsahPlochy } from '../src/platforma/rozhranie'
@@ -87,11 +87,28 @@ describe('ktorý zoznam', () => {
     const r = priestor('r', [{ id: 'spolocny' }], 'spolocny', { spolocny: [vec('Mlieko')] })
     expect(await obsahPlochy(jadro(moj, r, undefined, false), slova)).toMatchObject({ kedy: '30. 12. 17:05', veci: [{ nazov: 'Mlieko', mnozstvo: '' }] })
   })
-  it('zobudenie nakreslí najprv to, čo v zariadení je, a po dotiahnutí znova', async () => {
-    const kreslene: (ObsahPlochy | undefined)[] = []
-    const r = priestor('r', [{ id: 'spolocny' }], 'spolocny', { spolocny: [vec('Mlieko')] })
-    expect(await obnovPlochu(jadro(moj, r), { ukaz: async (o) => void kreslene.push(o) }, slova)).toBe(2)
-    expect(kreslene.map((o) => o?.spolu)).toEqual([1, 1])
+  it('zobudenie kreslí raz; bez odpovede servera najprv to, čo v zariadení je, a len ak sa potom niečo zmenilo, znova', async () => {
+    const kreslene: (number | undefined)[] = []
+    const plocha = { ukaz: async (o: ObsahPlochy | undefined) => void kreslene.push(o?.spolu) }
+    const veci = [vec('Mlieko')]
+    const r = priestor('r', [{ id: 'spolocny' }], 'spolocny', { spolocny: veci })
+    expect(await obnovPlochu(jadro(moj, r), plocha, slova)).toBe(2)
+    expect(kreslene).toEqual([1])
+
+    vi.useFakeTimers()
+    const pomaly = (potom: () => void) => {
+      const j = jadro(moj, r, undefined, false)
+      Object.assign(j.synchronizacia, { dotiahni: () => new Promise((s) => setTimeout(() => (potom(), s(false)), 20_000)) })
+      return j
+    }
+    const bezNovinky = obnovPlochu(pomaly(() => {}), plocha, slova)
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect([await bezNovinky, ...kreslene]).toEqual([0, 1, 1])
+    const sNovinkou = obnovPlochu(pomaly(() => veci.push(vec('Chlieb', { id: 'c' }))), plocha, slova)
+    await vi.advanceTimersByTimeAsync(20_000)
+    await sNovinkou
+    expect(kreslene).toEqual([1, 1, 1, 2])
+    vi.useRealTimers()
   })
 })
 

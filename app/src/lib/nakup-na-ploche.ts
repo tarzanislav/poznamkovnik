@@ -16,6 +16,8 @@ const NAJVIAC = 40
 const NAZOV = 80
 /** Toľko sa pri zobudení čaká na server. */
 const CAKAJ = 20_000
+/** Keď server neodpovie dovtedy, nakreslí sa najprv to, čo v zariadení je. */
+const HNED = 1_500
 
 /** Ako má byť text na ploche napísaný. */
 export interface Slova {
@@ -83,13 +85,22 @@ export async function obsahPlochy(jadro: Jadro, slova: Slova): Promise<ObsahPloc
   }, slova)
 }
 
-/** Nakreslí plochu, dotiahne novinky a prekreslí ju. Vráti, pri koľkých priestoroch to server stihol potvrdiť. */
+/** Dotiahne novinky a nakreslí plochu. Vráti, pri koľkých priestoroch to server stihol potvrdiť. */
 export async function obnovPlochu(jadro: Jadro, plocha: Pick<PlochaTelefonu, 'ukaz'>, slova: Slova): Promise<number> {
-  // Kto si nákup na plochu práve pridal a je bez internetu, nemá pozerať do prázdna.
-  await plocha.ukaz(await obsahPlochy(jadro, slova))
   const priestory = await jadro.priestory.pripravene()
-  const hotove = await Promise.all(priestory.map((p) => jadro.synchronizacia.dotiahni(p.info.hodnota().id, CAKAJ)))
-  await plocha.ukaz(await obsahPlochy(jadro, slova))
+  let naPloche = ''
+  const nakresli = async () => {
+    const obsah = await obsahPlochy(jadro, slova)
+    const text = JSON.stringify(obsah) ?? '-'
+    if (text !== naPloche) await plocha.ukaz(obsah)
+    naPloche = text
+  }
+  const dotiahnute = Promise.all(priestory.map((p) => jadro.synchronizacia.dotiahni(p.info.hodnota().id, CAKAJ)))
+  // Kto si nákup na plochu práve pridal a je bez internetu, nemá dlho pozerať do prázdna.
+  const vcas = await Promise.race([dotiahnute.then(() => true), new Promise<boolean>((s) => setTimeout(() => s(false), HNED))])
+  if (!vcas) await nakresli()
+  const hotove = await dotiahnute
+  await nakresli()
   return hotove.filter(Boolean).length
 }
 

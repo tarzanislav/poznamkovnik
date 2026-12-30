@@ -45,20 +45,25 @@ internal object Plocha {
     // Zariadenie bez účtu nemá čo ukazovať, ani keby to jadro stihlo poslať tesne pred odhlásením.
     if (obsah.isEmpty() || !je(k) || !UschovaKlucov(k).je("zariadenie")) return zmaz(k)
     uschova(k).uloz(OBSAH, obsah.toByteArray())
-    kresli(k)
+    kresli(k, JSONObject(obsah))
   }
 
   @Synchronized
   fun zmaz(k: Context) {
     uschova(k).zmaz(OBSAH)
-    kresli(k)
+    kresli(k, null)
   }
 
+  /** Nakreslí znova to, čo je uložené: po reštarte, po zmene veľkosti, pri ďalšom okienku. */
   @Synchronized
   fun kresli(k: Context) {
-    val spravca = AppWidgetManager.getInstance(k) ?: return
+    if (!je(k)) return
     // Pred prvým odomknutím po reštarte alebo po poškodení sa obsah prečítať nedá; výzva ostane, kým ho aplikácia nepošle znova.
-    val obsah = runCatching { uschova(k).nacitaj(OBSAH)?.let { JSONObject(String(it)) } }.getOrNull()
+    kresli(k, runCatching { uschova(k).nacitaj(OBSAH)?.let { JSONObject(String(it)) } }.getOrNull())
+  }
+
+  private fun kresli(k: Context, obsah: JSONObject?) {
+    val spravca = AppWidgetManager.getInstance(k) ?: return
     for (id in ktore(k)) {
       val m = spravca.getAppWidgetOptions(id)
       // Na výšku platí väčšia výška, na šírku menšia; systém si z dvojice vyberie sám.
