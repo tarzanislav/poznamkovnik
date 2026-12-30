@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:baselineAligned="true"
     android:orientation="horizontal"
-    android:paddingVertical="4dp">
+    android:paddingVertical="5dp">
 
     <TextView
         android:id="@+id/plocha_vec"

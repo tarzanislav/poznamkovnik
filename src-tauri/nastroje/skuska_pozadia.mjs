@@ -152,12 +152,27 @@ console.log(shell(`dumpsys meminfo ${ID}`).split('\n').filter((r) => /TOTAL PSS|
 await domov()
 await naPloche(ma('Milk', 'Soap'), 'po zobudení je na ploche to isté')
 
+// ── dlhý zoznam: čo sa nezmestí, je v počte ──
+spusti()
+s = await pripoj()
+const este = ['apples', 'bananas', 'butter', 'cheese', 'coffee', 'eggs', 'flour', 'honey', 'juice', 'onions', 'oranges', 'pasta', 'potatoes', 'rice', 'salt', 'sugar', 'tea', 'tomatoes', 'very long name of something nobody can remember exactly 2 kg', 'yogurt']
+await skusaj(() => zapisVeci(s, este.join('\n'), 23), 3)
+s.zavri()
+await domov()
+await naPloche((t) => {
+  const [od, po] = [t.indexOf('Shopping') + 2, t.findIndex((x) => /^\+ \d+$/.test(x))]
+  if (po < 0) return false
+  const riadkov = t.slice(od, po).filter((x) => !/^\d+( \w+|×)$/.test(x)).length
+  return riadkov >= 5 && riadkov + Number(t[po].slice(2)) === 22
+}, 'dlhý zoznam ukáže začiatok a počet ostatných')
+snimka('3-dlhy')
+
 // ── vzhľad v noci a s veľkým písmom ──
 shell('cmd uimode night yes; settings put system font_scale 1.5')
 await pockaj(4000)
 await zobud().catch(() => {})
 await domov()
-snimka('3-noc-velke-pismo')
+snimka('4-noc-velke-pismo')
 shell('cmd uimode night no; settings put system font_scale 1.0')
 await pockaj(3000)
 
@@ -166,7 +181,7 @@ await zabi().catch(() => {})
 await domov()
 await tukni('Milk')
 s = await pripoj()
-over(await skusaj(async () => { const v = await s.vyhodnot(`location.hash + ' ' + document.querySelectorAll('.vec').length`); if (!/^#\/nakupy\/.+ [23]$/.test(v)) throw new Error(v); return true }, 40, 500).catch((e) => (console.log(e.message), false)), 'ťuknutie na plochu otvorí ten istý zoznam')
+over(await skusaj(async () => { const v = await s.vyhodnot(`location.hash + ' ' + document.querySelectorAll('.vec').length`); if (!/^#\/nakupy\/.+ \d+$/.test(v)) throw new Error(v); return true }, 40, 500).catch((e) => (console.log(e.message), false)), 'ťuknutie na plochu otvorí ten istý zoznam')
 s.zavri()
 
 // ── aplikácia otvorená uprostred zobudenia ──
@@ -190,6 +205,6 @@ s.zavri()
 await domov()
 await naPloche((t) => t.some((x) => /Tap to open/.test(x)) && !t.includes('Milk'), 'po odhlásení na ploche nič neostalo')
 over(subory() === '', 'ani v telefóne')
-snimka('4-odhlasene')
+snimka('5-odhlasene')
 console.log(chyby ? `\nChýb: ${chyby}` : '\nVšetko v poriadku')
 process.exit(chyby ? 1 : 0)
