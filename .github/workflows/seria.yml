@@ -1,0 +1,36 @@
+name: Dlhá séria zbiehania (jednorazová)
+# Dočasná vetva: dlhá séria zbiehania rozdelená na stroje. Nezlučovať.
+on:
+  push:
+    branches: ['skuska/seria-030']
+permissions:
+  contents: read
+jobs:
+  seria:
+    name: séria ${{ matrix.b.seria || 'základná' }} ${{ matrix.b.od }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      # Ostatné skúšky nesmú čakať.
+      max-parallel: 6
+      matrix:
+        b: [{"seria": "", "od": 301, "pocet": 3}, {"seria": "", "od": 304, "pocet": 3}, {"seria": "", "od": 307, "pocet": 3}, {"seria": "", "od": 310, "pocet": 3}, {"seria": "", "od": 313, "pocet": 3}, {"seria": "", "od": 316, "pocet": 3}, {"seria": "", "od": 319, "pocet": 3}, {"seria": "", "od": 322, "pocet": 3}, {"seria": "", "od": 325, "pocet": 3}, {"seria": "", "od": 328, "pocet": 3}, {"seria": "", "od": 331, "pocet": 3}, {"seria": "", "od": 334, "pocet": 3}, {"seria": "", "od": 337, "pocet": 3}, {"seria": "", "od": 340, "pocet": 3}, {"seria": "", "od": 343, "pocet": 3}, {"seria": "", "od": 346, "pocet": 3}]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - env:
+          SERIA: ${{ matrix.b.seria }}
+          SEMIENKO: ${{ matrix.b.od }}
+          SEMIENOK: ${{ matrix.b.pocet }}
+        run: |
+          [ -n "$SERIA" ] || unset SERIA
+          pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts --reporter=verbose
