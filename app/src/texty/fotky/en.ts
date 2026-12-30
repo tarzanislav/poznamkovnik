@@ -27,13 +27,22 @@ export const en: TextyFotiek = {
   poslana: 'The photo is being sent to the others',
 
   odstranit: 'Remove photo',
-  odstranitOtazka: 'Remove the photo from the note?',
+  odstranitOtazka: 'Remove the photo?',
   odstranitText: 'It will disappear for the others too, and you can’t undo this.',
+
+  fotkaReceptu: 'Recipe photo',
+  pridat: 'Add a photo',
+  vybrat: 'Choose a photo',
+  odfotitInu: 'Take another photo',
+  vybratInu: 'Choose another photo',
+  vymenitOtazka: 'Replace the photo?',
+  vymenitText: 'The current one will disappear for the others too, and you can’t undo this.',
+  vymenit: 'Replace',
 
   neotvorila: 'Couldn’t open the photo. Try taking it again or pick another one.',
   naraz: (n) => `You can add up to ${n} ${tvarDvoch(n, 'photo', 'photos')} at once. Add the rest afterwards.`,
   vPoznamke: (n) => `A note can have up to ${n} ${tvarDvoch(n, 'photo', 'photos')}.`,
   lenObrazky: 'Only photos and pictures can be added here.',
   plno: 'The space for photos is full. The photo stayed on this device and will be sent to the others once there’s room.',
-  plnoRada: 'Removing old photos from notes helps. The space is freed after 30 days.',
+  plnoRada: 'Removing old photos from notes and recipes helps. The space is freed after 30 days.',
 }

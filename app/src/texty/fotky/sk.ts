@@ -29,15 +29,25 @@ export const sk = {
   poslana: 'Fotka sa posiela ostatným',
 
   odstranit: 'Odstrániť fotku',
-  odstranitOtazka: 'Odstrániť fotku z poznámky?',
+  odstranitOtazka: 'Odstrániť fotku?',
   odstranitText: 'Zmizne aj ostatným a nedá sa vrátiť.',
+
+  /** Fotka pri recepte (0021). */
+  fotkaReceptu: 'Fotka receptu',
+  pridat: 'Pridať fotku',
+  vybrat: 'Vybrať fotku',
+  odfotitInu: 'Odfotiť inú',
+  vybratInu: 'Vybrať inú',
+  vymenitOtazka: 'Vymeniť fotku?',
+  vymenitText: 'Doterajšia zmizne aj ostatným a nedá sa vrátiť.',
+  vymenit: 'Vymeniť',
 
   neotvorila: 'Fotku sa nepodarilo otvoriť. Skús ju znova odfotiť alebo vyber inú.',
   naraz: (n: number) => `Naraz sa ${tvar(n, 'dá', 'dajú', 'dá')} pridať najviac ${sPoctom(n, 'fotka', 'fotky', 'fotiek')}. Zvyšné pridaj potom.`,
   vPoznamke: (n: number) => `V poznámke môže byť najviac ${sPoctom(n, 'fotka', 'fotky', 'fotiek')}.`,
   lenObrazky: 'Sem sa dajú pridať len fotky a obrázky.',
   plno: 'Miesto na fotky je plné. Fotka ostala v tomto zariadení a ostatným odíde, keď sa miesto uvoľní.',
-  plnoRada: 'Pomôže odstrániť staré fotky z poznámok. Miesto sa uvoľní po 30 dňoch.',
+  plnoRada: 'Pomôže odstrániť staré fotky z poznámok a receptov. Miesto sa uvoľní po 30 dňoch.',
 }
 
 type Tvar<T> = T extends (...a: infer A) => string ? (...a: A) => string : T extends string ? string : { readonly [K in keyof T]: Tvar<T[K]> }

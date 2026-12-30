@@ -44,6 +44,7 @@ export const en: TextyReceptov = {
     android: 'Open the photo in Google Photos, tap Lens, select the text and copy it. Google processes the photo when you do this.',
     windows: 'Open the photo on the screen; in Windows 11 press Win + Shift + T, select the text and copy it. The Snipping Tool can do it too.',
     potom: 'Then paste the copied text here; ingredients and method are split for you. Check the numbers against the photo.',
+    odlozit: 'You can also keep the cookbook page as a photo: save the recipe and tap the camera on its picture.',
   },
 
   detail: {

@@ -44,6 +44,7 @@ export const de: TextyReceptov = {
     android: 'Öffne das Foto in Google Fotos, tippe auf Lens, wähle den Text aus und kopiere ihn. Das Foto wird dabei von Google verarbeitet.',
     windows: 'Öffne das Foto auf dem Bildschirm, drücke in Windows 11 Win + Umschalt + T, markiere den Text und kopiere ihn. Das geht auch im Snipping Tool.',
     potom: 'Füge den kopierten Text dann hier ein; Zutaten und Zubereitung werden von selbst getrennt. Vergleiche die Zahlen mit dem Foto.',
+    odlozit: 'Du kannst die Kochbuchseite auch als Foto beim Rezept ablegen: Speichere es und tippe auf die Kamera im Bild.',
   },
 
   detail: {

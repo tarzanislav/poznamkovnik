@@ -3,7 +3,6 @@ import type { LoroDoc, LoroMap } from 'loro-crdt'
 import {
   anoAleboNic,
   bezPrazdnych,
-  cislo,
   cisloAleboNic,
   kopirujMapu,
   nastavMnozinu,
@@ -15,6 +14,7 @@ import {
   zoznamTextov,
 } from '../dokumenty/polia'
 import { Chyba } from '../chyby'
+import { podlaPridania } from '../dokumenty/fotky'
 import type { Dok } from '../dokumenty/spravca'
 import { poradieMedzi } from '../pomocky'
 import {
@@ -75,12 +75,6 @@ export const POPIS_STITKOV: PopisKolekcie<Stitok> = {
 export interface OdlozenePriPisani {
   pocet(priestor: string, dok: string): Sledovane<number>
   pouzi(priestor: string, dok: string): Promise<void>
-}
-
-/** Fotky v poradí, v akom ich niekto pridal; množina v dokumente poradie nemá. Staršie čas nemajú a sú prvé. */
-function podlaPridania(fotky: readonly string[], info: Readonly<Record<string, unknown>>): string[] {
-  const kedy = (id: string): number => cislo(objekt(info[id])['pridane'])
-  return [...fotky].sort((a, b) => kedy(a) - kedy(b) || (a < b ? -1 : 1))
 }
 
 const POLIA_HLAVICKY = ['nazov', 'zosit', 'pripnuta', 'farba', 'zdroj', 'archivovana'] as const

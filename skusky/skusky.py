@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -3697,6 +3698,164 @@ HLAS_OBALU = """{
 }"""
 
 
+# Farba stredu obrázka tak, ako ho vidí človek (aj otočený); podľa nej sa spozná, ktorá fotka to je.
+STRED = """(co) => {
+  const i = [...document.querySelectorAll(co)].at(-1)
+  if (!i || !i.complete || !i.naturalWidth || !i.src.startsWith('blob:')) return null
+  const p = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')
+  p.drawImage(i, i.naturalWidth / 2 - 5, i.naturalHeight / 2 - 5, 10, 10, 0, 0, 1, 1)
+  const [r, g, b] = p.getImageData(0, 0, 1, 1).data
+  return r > g + 40 && r > b + 40 ? 'cervena' : g > r + 40 && g > b + 40 ? 'zelena' : b > r + 40 && b > g + 20 ? 'modra' : [r, g, b].join()
+}"""
+V_RECEPTE, V_KARTE, V_PREHLADE = ".ram .fotka img", ".karta .mala img", "section[aria-label='Dnes varíme'] .mala img"
+FOTO_FARBY = {"cervena": "#c33a2c", "zelena": "#3f9b46", "modra": "#2f62c4"}
+
+
+def fotka_receptu(s: Skuska) -> None:
+    """Vlastná fotka pri recepte (0021): pridanie, rodina, výmena, otočenie, dvaja naraz bez internetu, presun a odstránenie."""
+    from PIL import Image
+
+    subory = {f: s.priecinok / f"jedlo-{f}.jpg" for f in FOTO_FARBY}
+    for f, subor in subory.items():
+        fotky.blocek(subor, farba=FOTO_FARBY[f], sirka=2400, vyska=3200)
+    mama = ucet(s, "kucharka")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("kuchar", telefon=False).otvor()
+    pridaj_clena(mama, otec, "Otec")
+    fotka = lambda z, kde=V_RECEPTE: z.s.evaluate(STRED, kde)  # noqa: E731
+    ma = lambda z, f, kde=V_RECEPTE, cas=40: cakaj(lambda: fotka(z, kde) == f, f"{z.meno}: {f} fotka v {kde}, je {fotka(z, kde)}", cas)  # noqa: E731
+    malovany = lambda z: z.s.locator(".ram .obrazok-jedla img").is_visible() and z.s.locator(V_RECEPTE).count() == 0  # noqa: E731
+    vyber = lambda z, f: z.s.locator("input[type=file]:not([capture])").set_input_files(str(subory[f]))  # noqa: E731
+    otazka = lambda z, tl: z.s.get_by_role("dialog").last.get_by_role("button", name=tl, exact=True).click()  # noqa: E731
+
+    def otvor(z: Zariadenie) -> None:
+        z.chod("recepty")
+        z.s.locator(".karta").filter(has_text="Lívance").click()
+        z.s.get_by_role("heading", name="Lívance", level=1).wait_for()
+
+    def ponuka(z: Zariadenie, co: str) -> None:
+        z.tl("Fotka receptu").click()
+        z.s.get_by_role("menuitem", name=co, exact=True).click()
+
+    mama.recept("Lívance", "250 g múky\n400 ml mlieka", "Vymiešaj cesto.\nPeč z oboch strán.")
+    cakaj(lambda: malovany(mama), "maľovaný obrázok", 10)
+    mama.tl("Fotka receptu").click()
+    s.over([x.strip() for x in mama.s.get_by_role("menuitem").all_inner_texts()] == ["Odfotiť", "Vybrať fotku"] and mama.s.locator("input[capture=environment]").count() == 1, "v telefóne sa recept dá odfotiť aj vybrať hotová fotka")
+    mama.s.keyboard.press("Escape")
+    s.over(mama.s.evaluate("document.activeElement.getAttribute('aria-label')") == "Fotka receptu", "Esc ponuku zavrie a kurzor ostane na jej tlačidle")
+    pokazeny = s.priecinok / "pokazena.jpg"
+    pokazeny.write_bytes(b"toto nie je fotka")
+    mama.s.locator("input[type=file]:not([capture])").set_input_files(str(pokazeny))
+    mama.s.get_by_text("sa nepodarilo otvoriť").first.wait_for()
+    s.over(malovany(mama), "súbor, ktorý nie je fotka, sa odmietne s vysvetlením a obrázok ostane")
+    vyber(mama, "cervena")
+    ma(mama, "cervena")
+    otvor(otec)
+    ma(otec, "cervena")
+    s.ok("fotka od mamy je v recepte aj u otca")
+    s.over(otec.s.locator(".ram .obrazok-jedla img").is_visible() is False, "maľovaný obrázok pod ňou nepresvitá")
+
+    # Čo k otcovi naozaj prišlo.
+    otec.s.evaluate(fotky.PAMATAJ)
+    otec.tl("Otvoriť fotku").click()
+    okno = otec.s.locator("dialog:has(.plocha)")
+    okno.get_by_text("Toto je zmenšená fotka.").wait_for()
+    cakaj(lambda: okno.locator("img").evaluate("(i) => i.complete && i.naturalWidth > 0"), "fotka na celej obrazovke", 20)
+    o = fotky.obrazok(okno)
+    data = base64.b64decode(o.pop("data"))
+    s.over(o["vyska"] == 1600 and o["bajtov"] <= 80_000 and b"Exif" not in data and b"KANARIK" not in data and not dict(Image.open(io.BytesIO(data)).getexif()), f"je čitateľná, do 80 kB a bez miesta, času a modelu telefónu: {o}")
+    okno.get_by_role("button", name="Zavrieť", exact=True).click()
+    okno.wait_for(state="detached")
+    otec.chod("recepty")
+    ma(otec, "cervena", V_KARTE)
+    strana = otec.s.locator(V_KARTE).evaluate("(i) => [i.naturalWidth, i.getBoundingClientRect().width * devicePixelRatio]")
+    s.over(strana[0] <= strana[1] * 1.1, f"v zozname je malý štvorec vypočítaný v zariadení: {strana}")
+    otvor(otec)
+    otec.menu("Dať do jedálnička")
+    otazka(otec, "Uložiť")
+    mama.chod("prehlad")
+    ma(mama, "cervena", V_PREHLADE, 60)
+    s.ok("fotka je aj v „Dnes varíme“ na Prehľade")
+    mama.fot(str(s.priecinok / "v4-prehlad.png"))
+
+    # Otočenie a výmena.
+    ponuka(otec, "Otočiť doprava")
+    otvor(mama)
+    ma(mama, "cervena")
+    cakaj(lambda: mama.s.locator(V_RECEPTE).evaluate("(i) => i.style.rotate") == "90deg", "otočenie u mamy", 40)
+    rozmer = mama.s.evaluate("(c) => { const [i, r] = [document.querySelector(c), document.querySelector('.ram')].map((e) => e.getBoundingClientRect()); return [i.width - r.width, i.height - r.height] }", V_RECEPTE)
+    s.over(all(abs(x) < 2 for x in rozmer), f"otočenie platí pre všetkých a otočená fotka vyplní svoje miesto: {rozmer}")
+    vyber(mama, "zelena")
+    mama.s.get_by_text("Doterajšia zmizne aj ostatným a nedá sa vrátiť.").wait_for()
+    otazka(mama, "Zrušiť")
+    s.over(fotka(mama) == "cervena", "kto výmenu zruší, má svoju fotku ďalej")
+    vyber(mama, "zelena")
+    otazka(mama, "Vymeniť")
+    for z in (mama, otec):
+        ma(z, "zelena", cas=60)
+    s.ok("vymenená fotka je u oboch nová")
+    mama.obnov_stranku()
+    ma(mama, "zelena")
+
+    # Obaja naraz bez internetu: nič sa bez slova nestratí.
+    for z in (mama, otec):
+        z.vsetko_odoslane()
+    for z, f in ((mama, "cervena"), (otec, "modra")):
+        z.bez_siete()
+        vyber(z, f)
+        otazka(z, "Vymeniť")
+        ma(z, f)
+    for z in (mama, otec):
+        z.so_sietou()
+    for z in (mama, otec):
+        ma(z, "modra", cas=60)
+    mama.tl("Otvoriť fotku 2 z 2").click()
+    okno = mama.s.locator("dialog:has(.plocha)")
+    okno.get_by_text("2 / 2").wait_for()
+    okno.get_by_role("button", name="Odstrániť fotku").click()
+    otazka(mama, "Odstrániť fotku")
+    okno.wait_for(state="detached")
+    for z in (mama, otec):
+        ma(z, "cervena", cas=60)
+        z.tl("Otvoriť fotku").wait_for()
+    s.ok("keď fotku bez internetu vymenia dvaja, ostanú obe, všade je hlavná tá istá a prebytočná sa dá odstrániť")
+
+    # Presun k sebe a späť do rodiny.
+    mama.menu("Kto ho uvidí?")
+    otazka(mama, "Len ja")
+    cakaj(lambda: "Len ja" in mama.text(), "recept len pre mamu", 10)
+    ma(mama, "cervena")
+    otec.s.get_by_text("Tento recept tu už nie je").wait_for(timeout=60_000)
+    mama.menu("Kto ho uvidí?")
+    otazka(mama, "Celá rodina")
+    cakaj(lambda: "Celá rodina" in mama.text(), "recept zase pre rodinu", 10)
+    ma(mama, "cervena")
+    cakaj(lambda: (otec.chod("recepty"), fotka(otec, V_KARTE))[1] == "cervena", "fotka po presune", 60, 1)
+    s.ok("fotka ide s receptom k sebe aj späť do rodiny")
+
+    # Vzhľad: deň, noc, telefón aj počítač.
+    otvor(otec)
+    ma(otec, "cervena")
+    for z in (mama, otec):
+        for rezim in ("light", "dark"):
+            z.s.emulate_media(color_scheme=rezim)
+            z.s.wait_for_timeout(300)
+            z.fot(str(s.priecinok / f"v4-fotka-{'telefon' if z is mama else 'pocitac'}-{rezim}.png"))
+        z.s.emulate_media(color_scheme="light")
+
+    # Odstránenie klávesnicou.
+    otec.tl("Fotka receptu").focus()
+    otec.s.keyboard.press("Enter")
+    s.over([x.strip() for x in otec.s.get_by_role("menuitem").all_inner_texts()] == ["Vybrať inú", "Otočiť doprava", "Odstrániť fotku"], "na počítači sa Odfotiť neponúka")
+    otec.s.keyboard.press("End")
+    otec.s.keyboard.press("Enter")
+    otec.s.get_by_text("Zmizne aj ostatným a nedá sa vrátiť.").wait_for()
+    otazka(otec, "Odstrániť fotku")
+    for z in (otec, mama):
+        cakaj(lambda: malovany(z), f"{z.meno}: maľovaný obrázok", 60)  # noqa: B023
+    s.over(otec.tl("Pridať fotku").count() == 1, "po odstránení je u oboch zase maľovaný obrázok a fotka sa dá pridať znova")
+
+
 def skuska_v4(s: Skuska) -> None:
     """Čítanie nahlas hlasom telefónu v aplikácii pre Android a návod, ako dostať recept z fotky."""
     # ── v aplikácii pre Android číta hlas telefónu ──
@@ -3764,6 +3923,9 @@ def skuska_v4(s: Skuska) -> None:
         z.s.keyboard.press("Escape")
         z.s.locator("dialog[open]").wait_for(state="detached")
     s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+
+    # Vlastná časť by musela pribudnúť aj v skusobna.yml; dovtedy beží tu.
+    fotka_receptu(s)
     s.bez_chyb()
 
 

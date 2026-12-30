@@ -14,6 +14,7 @@
   import OknoKomu from '../poznamky/OknoKomu.svelte'
   import { dlzka } from './cas'
   import Casovace from './Casovace.svelte'
+  import FotkaReceptu from './FotkaReceptu.svelte'
   import Krok from './Krok.svelte'
   import ObrazokJedla from './ObrazokJedla.svelte'
   import OknoJedla from './OknoJedla.svelte'
@@ -102,7 +103,7 @@
   </header>
 
   <div class="uvod">
-    <ObrazokJedla {recept} velky />
+    {#if zoZbierky}<ObrazokJedla {recept} velky />{:else}<FotkaReceptu {recept} komu={spolocny ? 'vsetci' : 'ja'}><ObrazokJedla {recept} velky /></FotkaReceptu>{/if}
     <div>
       <h1>{recept.nazov}</h1>
       <p class="meta">

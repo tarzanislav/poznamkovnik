@@ -27,13 +27,22 @@ export const de: TextyFotiek = {
   poslana: 'Das Foto wird an die anderen gesendet',
 
   odstranit: 'Foto entfernen',
-  odstranitOtazka: 'Foto aus der Notiz entfernen?',
+  odstranitOtazka: 'Foto entfernen?',
   odstranitText: 'Es verschwindet auch bei den anderen und lässt sich nicht zurückholen.',
+
+  fotkaReceptu: 'Foto zum Rezept',
+  pridat: 'Foto hinzufügen',
+  vybrat: 'Foto auswählen',
+  odfotitInu: 'Anderes Foto aufnehmen',
+  vybratInu: 'Anderes Foto auswählen',
+  vymenitOtazka: 'Foto ersetzen?',
+  vymenitText: 'Das bisherige verschwindet auch bei den anderen und lässt sich nicht zurückholen.',
+  vymenit: 'Ersetzen',
 
   neotvorila: 'Das Foto ließ sich nicht öffnen. Nimm es noch einmal auf oder wähle ein anderes.',
   naraz: (n) => `Auf einmal gehen höchstens ${n} ${tvarDvoch(n, 'Foto', 'Fotos')}. Füge die übrigen danach hinzu.`,
   vPoznamke: (n) => `In einer Notiz können höchstens ${n} ${tvarDvoch(n, 'Foto', 'Fotos')} sein.`,
   lenObrazky: 'Hier lassen sich nur Fotos und Bilder hinzufügen.',
   plno: 'Der Platz für Fotos ist voll. Das Foto ist auf diesem Gerät geblieben und wird an die anderen gesendet, sobald Platz frei wird.',
-  plnoRada: 'Es hilft, alte Fotos aus Notizen zu entfernen. Der Platz wird nach 30 Tagen frei.',
+  plnoRada: 'Es hilft, alte Fotos aus Notizen und Rezepten zu entfernen. Der Platz wird nach 30 Tagen frei.',
 }

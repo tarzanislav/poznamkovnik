@@ -42,7 +42,7 @@ export class ReceptyNahrady implements Recepty {
     return { ...r, ...(r.suroviny === undefined ? {} : { suroviny: r.suroviny.map(id) }), ...(r.kroky === undefined ? {} : { kroky: r.kroky.map(id) }) } as Partial<Recept>
   }
   vloz(r: NovyRecept, cas = this.p.teraz()): Recept {
-    const z = { ...this.#sId(r), id: noveId(cas).replaceAll('-', ''), vytvorene: cas, upravene: cas, vytvoril: this.priestor.ja, priestor: this.priestor.id, okruh: 'vsetci' } as Recept
+    const z = { prilohy: [], ...this.#sId(r), id: noveId(cas).replaceAll('-', ''), vytvorene: cas, upravene: cas, vytvoril: this.priestor.ja, priestor: this.priestor.id, okruh: 'vsetci' } as Recept
     this.sklad.uloz(z)
     return z
   }

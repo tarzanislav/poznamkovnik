@@ -53,6 +53,7 @@ export function zlozZbierku(udaje: Readonly<Record<string, UdajeReceptu>>, zneni
       kroky: kroky.map((text, i) => ({ id: `k${i}`, text })),
       jedla_dna: [],
       stitky: [],
+      prilohy: [],
       zdroj_nazov: zdroj,
       licencia: LICENCIA,
       udaje: u,

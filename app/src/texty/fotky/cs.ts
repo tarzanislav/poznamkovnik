@@ -27,13 +27,22 @@ export const cs: TextyFotiek = {
   poslana: 'Fotka se posílá ostatním',
 
   odstranit: 'Odstranit fotku',
-  odstranitOtazka: 'Odstranit fotku z poznámky?',
+  odstranitOtazka: 'Odstranit fotku?',
   odstranitText: 'Zmizí i ostatním a nejde vrátit.',
+
+  fotkaReceptu: 'Fotka receptu',
+  pridat: 'Přidat fotku',
+  vybrat: 'Vybrat fotku',
+  odfotitInu: 'Vyfotit jinou',
+  vybratInu: 'Vybrat jinou',
+  vymenitOtazka: 'Vyměnit fotku?',
+  vymenitText: 'Dosavadní zmizí i ostatním a nejde vrátit.',
+  vymenit: 'Vyměnit',
 
   neotvorila: 'Fotku se nepovedlo otevřít. Zkus ji znovu vyfotit nebo vyber jinou.',
   naraz: (n) => `Najednou ${tvar(n, 'jde', 'jdou', 'jde')} přidat nejvýš ${sPoctom(n, 'fotka', 'fotky', 'fotek')}. Zbylé přidej potom.`,
   vPoznamke: (n) => `V poznámce může být nejvýš ${sPoctom(n, 'fotka', 'fotky', 'fotek')}.`,
   lenObrazky: 'Sem jdou přidat jen fotky a obrázky.',
   plno: 'Místo na fotky je plné. Fotka zůstala v tomto zařízení a ostatním odejde, až se místo uvolní.',
-  plnoRada: 'Pomůže odstranit staré fotky z poznámek. Místo se uvolní po 30 dnech.',
+  plnoRada: 'Pomůže odstranit staré fotky z poznámek a receptů. Místo se uvolní po 30 dnech.',
 }
