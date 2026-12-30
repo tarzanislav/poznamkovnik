@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Zvonček nákupu na serveri (0019). Balíky sú tu náhodné bajty; všetko odchádza do miestnej náhrady služby.
+// Zvonček nákupu (0019) a pridelenej pripomienky (0022) na serveri. Balíky sú tu náhodné bajty; všetko odchádza do miestnej náhrady služby.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { randomBytes } from 'node:crypto'
 import { DLZKA_BALIKA_UPOZORNENIA, naB64, type OknoZvonceka, type RolaClena, type SpravaKlienta, type SpravaServera, ZVONCEK } from '@poznamkovnik/protokol'
@@ -44,16 +44,24 @@ class Clen {
       upozornenia: [b(randomBytes(DLZKA_BALIKA_UPOZORNENIA))], ...co,
     }
   }
+  /** Druhý zvonček toho istého zariadenia, na pridelené pripomienky. */
+  pripomienky(co: Partial<Extract<SpravaKlienta, { typ: 'zvoncek' }>> = {}): Extract<SpravaKlienta, { typ: 'zvoncek_pripomienky' }> {
+    return { ...this.sprava(co), typ: 'zvoncek_pripomienky' }
+  }
   async posli(co: SpravaKlienta): Promise<SpravaServera | undefined> {
     this.s.prijate.splice(0)
     this.s.posli(co)
     await this.s.daj(0)
-    const von = this.s.prijate.filter((x) => x.typ === 'zvoncek_mam' || x.typ === 'chyba').at(-1)
+    const von = this.s.prijate.filter((x) => x.typ === 'zvoncek_mam' || x.typ === 'zvoncek_pripomienky_mam' || x.typ === 'chyba').at(-1)
     this.s.prijate.splice(0)
     return von
   }
   zvoni(): number {
     return sluzba.prijate.filter((x) => x.adresa === this.adresa).length
+  }
+  /** Koľkokrát prišiel práve tento balík. */
+  zvonilo(s: { readonly upozornenia: readonly Uint8Array[] }): number {
+    return sluzba.prijate.filter((x) => x.adresa === this.adresa && naB64(x.balik) === naB64(s.upozornenia[0]!)).length
   }
 }
 const zrusenie = { typ: 'zvoncek', podpis: '00'.repeat(8), adresa: null, kluc: null, opakovat: false, okna: [], upozornenia: [] } as const
@@ -376,6 +384,193 @@ describe('zvonček', () => {
       expect(s.prijate.some((x) => x.typ === 'zvoncek_mam')).toBe(false)
       s.posli(new Clen(u.zariadenie(), r.id).sprava())
       expect((await s.chyba()).kod).toBe('bez_prava')
+    } finally {
+      await vypnuty.zastav()
+    }
+  })
+})
+
+describe('zvonček pridelenej pripomienky', () => {
+  it('R123 (P1) viac pridelení naraz je jedno zazvonenie, len vybraným členom, nikdy tomu, kto pridelil, a kto to bol, na serveri neostane', async () => {
+    const { r, clenovia } = await rodina('dospely', 'dieta')
+    const [mama, otec, dieta] = clenovia as unknown as [Clen, Clen, Clen]
+    const nakup = clenovia.map((c) => c.sprava())
+    const pridelene = clenovia.map((c) => c.pripomienky())
+    for (const [i, c] of clenovia.entries()) {
+      expect(await c.posli(nakup[i]!)).toMatchObject({ typ: 'zvoncek_mam', podpis: nakup[i]!.podpis })
+      expect(await c.posli(pridelene[i]!)).toMatchObject({ typ: 'zvoncek_pripomienky_mam', podpis: pridelene[i]!.podpis, zruseny: false, do: pridelene[i]!.okna.at(-1)!.do })
+    }
+    const zvonilo = () => clenovia.map((c, i) => c.zvonilo(pridelene[i]!))
+    // Mama pridelí otcovi tri veci. Seba ani cudzí účet zazvoniť nemôže, aj keby ich vymenovala.
+    for (let i = 0; i < 3; i++) mama.s.posli({ typ: 'pridelene', komu: [otec.z.ucet.clen, mama.z.ucet.clen, new Ucet().clen] })
+    await mama.s.daj(0)
+    // Kto pridelil, si server nepoznačí: v riadku zvonení je len ten, komu sa má zvoniť.
+    const [zvonenia] = await server.sql<{ v: string }>(r.id, "SELECT CAST(v AS TEXT) AS v FROM meta WHERE k = 'zvonenia'")
+    expect(zvonenia!.v).toContain(`p:${otec.z.id}`)
+    expect(Object.entries((JSON.parse(zvonenia!.v) as { zariadenia: Record<string, object> }).zariadenia).filter(([, z]) => Object.keys(z).length > 0).map(([k]) => k)).toEqual([`p:${otec.z.id}`])
+    await o(30_000, r.id)
+    expect(zvonilo()).toEqual([0, 0, 0])
+    await o(MINUTA + 5_000, r.id)
+    expect(zvonilo()).toEqual([0, 1, 0])
+    await o(HODINA, r.id)
+    expect(clenovia.map((c) => c.zvoni())).toEqual([0, 1, 0])
+    const doslo = sluzba.prijate.find((x) => x.adresa === otec.adresa)!
+    expect(doslo.hlavicky).toMatchObject({ authorization: `vapid t=${pridelene[1]!.okna[0]!.listok}, k=${naB64(otec.kluc)}`, topic: pridelene[1]!.podpis, urgency: 'high' })
+    expect(JSON.stringify(doslo.hlavicky)).not.toMatch(/pridel|pripom/i)
+    // Vypnutý telefón sa to dozvie aj neskoro poobede; pri nákupe by po štyroch hodinách bolo neskoro.
+    expect(Number(doslo.hlavicky['ttl'])).toBeGreaterThan(12 * 3600)
+
+    // Dieťa smie prideliť rodičom, a prideliť sa dá aj jemu.
+    await dieta.posli({ typ: 'pridelene', komu: [mama.z.ucet.clen, otec.z.ucet.clen] })
+    await otec.posli({ typ: 'pridelene', komu: [dieta.z.ucet.clen] })
+    await o(HODINA + 2 * MINUTA, r.id)
+    expect(zvonilo()).toEqual([1, 2, 1])
+    // Nákup ide svojou cestou.
+    expect(clenovia.map((c, i) => c.zvonilo(nakup[i]!))).toEqual([0, 0, 0])
+  })
+
+  it('R123 (P2) nákup a pridelené si navzájom neberú odstup, denný počet ani „videné“', async () => {
+    const { r, clenovia: [mama, otec] } = await rodina('dospely')
+    const [nakup, pridelene] = [mama.sprava(), mama.pripomienky()]
+    await mama.posli(nakup)
+    await mama.posli(pridelene)
+    const oboje = async () => {
+      await otec.posli({ typ: 'zazvon', okruh: 0 })
+      await otec.posli({ typ: 'pridelene', komu: [mama.z.ucet.clen] })
+    }
+    const zvonilo = () => [mama.zvonilo(nakup), mama.zvonilo(pridelene)]
+    await oboje()
+    await o(2 * MINUTA, r.id)
+    expect(zvonilo()).toEqual([1, 1])
+    await oboje()
+    await mama.posli({ typ: 'videne' })
+    await o(20 * MINUTA, r.id)
+    expect(zvonilo()).toEqual([1, 2])
+    await oboje()
+    await mama.posli({ typ: 'pridelene_videne' })
+    // Cudzie „videné“ nič neruší.
+    await otec.posli({ typ: 'videne' })
+    await o(40 * MINUTA, r.id)
+    expect(zvonilo()).toEqual([2, 2])
+
+    // Odstup desať minút a dvadsať za deň platí aj tu; nákup medzitým zvoní ďalej.
+    const den = (Math.floor(Date.now() / DEN) + 1) * DEN - Date.now()
+    const [n, p] = zvonilo() as [number, number]
+    for (let i = 0; i < 50; i++) {
+      await server.posunHodiny(den + i * 5 * MINUTA)
+      await otec.posli({ typ: 'pridelene', komu: [mama.z.ucet.clen] })
+      await o(den + i * 5 * MINUTA + 61_000, r.id)
+    }
+    expect(mama.zvonilo(pridelene)).toBe(p + 20)
+    await oboje()
+    await o(den + 5 * HODINA, r.id)
+    expect(zvonilo()).toEqual([n + 1, p + 20])
+  })
+
+  it('R123 (P3) v tichých hodinách nezvoní; pridelenie a zazvonenie stoja pár riadkov a ďalšie počas čakania nič', async () => {
+    const { r, clenovia } = await rodina('dospely', 'dospely', 'dospely')
+    const [mama, otec, ...deti] = clenovia
+    const cas = Date.now()
+    const vOkne = [{ od: cas - HODINA, do: cas + 10 * MINUTA, listok: listok() }, { od: cas + 9 * HODINA, do: cas + 20 * HODINA, listok: listok() }]
+    for (const c of clenovia) await c.posli(c.pripomienky({ okna: vOkne }))
+    let { zapisane } = await server.stav()
+    const po = async () => {
+      const teraz = (await server.stav()).zapisane
+      const von = teraz - zapisane
+      zapisane = teraz
+      return von
+    }
+    const vsetkym = { typ: 'pridelene', komu: clenovia.map((c) => c.z.ucet.clen) } as const
+    await otec.posli(vsetkym)
+    expect(await po()).toBeLessThanOrEqual(3)
+    for (let i = 0; i < 5; i++) await otec.posli(vsetkym)
+    expect(await po()).toBe(0)
+    await o(2 * MINUTA, r.id)
+    expect([mama, ...deti].map((c) => c.zvoni())).toEqual([1, 1, 1])
+    expect(await po()).toBeLessThanOrEqual(3)
+    await server.posunHodiny(11 * MINUTA)
+    await otec.posli(vsetkym)
+    for (const h of [1, 4, 8.9]) await o(h * HODINA, r.id)
+    expect(mama.zvoni()).toBe(1)
+    await o(9 * HODINA + MINUTA, r.id)
+    expect(mama.zvoni()).toBe(2)
+  })
+
+  it('R124 (P4) odobratý člen, odpojené zariadenie, vypnutie a koniec lístkov nenechajú ani druhý zvonček; odobratý už nezazvoní', async () => {
+    const { r, ucty, clenovia } = await rodina('dospely', 'dospely')
+    const [mama, otec, babka] = clenovia as unknown as [Clen, Clen, Clen]
+    const tablet = await new Clen(ucty[1]!.zariadenie(), r.id).pripoj()
+    for (const c of [...clenovia, tablet]) for (const s of [c.sprava(), c.pripomienky()]) await c.posli(s)
+    const riadky = async (c: Clen) => (await server.sql<{ k: string }>(r.id, "SELECT k FROM meta WHERE k LIKE '%:' || ?", c.z.id)).map((x) => x.k.split(':')[0]).sort()
+    expect(await riadky(babka)).toEqual(['zvoncek', 'zvoncek-pripomienky'])
+    await babka.posli({ typ: 'pridelene', komu: [mama.z.ucet.clen] })
+    await pridajZaznam(mama.s, r, r.zaznam(ucty[0]!, { ukon: 'odober', clen: ucty[2]!.clen }))
+    expect(await riadky(babka)).toEqual([])
+    otec.s.posli({ typ: 'zablokuj', vyrok: ucty[1]!.vyrokZablokuj(tablet.z.id) })
+    await otec.s.daj(0)
+    expect(await riadky(tablet)).toEqual([])
+    // Čo odobratý stihol pred odobratím, zazvoní; jemu samému a odpojenému tabletu nie.
+    await otec.posli({ typ: 'pridelene', komu: [babka.z.ucet.clen] })
+    await mama.posli({ typ: 'pridelene', komu: [otec.z.ucet.clen, babka.z.ucet.clen] })
+    await o(2 * MINUTA, r.id)
+    expect([mama.zvoni(), otec.zvoni(), babka.zvoni(), tablet.zvoni()]).toEqual([1, 1, 0, 0])
+
+    // Kto vypne pridelené, tomu ostane nákup, a naopak.
+    expect(await otec.posli({ ...zrusenie, typ: 'zvoncek_pripomienky' })).toMatchObject({ typ: 'zvoncek_pripomienky_mam', podpis: null, do: 0, zruseny: false })
+    expect(await riadky(otec)).toEqual(['zvoncek'])
+    expect(await mama.posli(zrusenie)).toMatchObject({ typ: 'zvoncek_mam', podpis: null })
+    expect(await riadky(mama)).toEqual(['zvoncek-pripomienky'])
+    await o(30 * DEN + HODINA, r.id)
+    expect([...(await riadky(mama)), ...(await riadky(otec))]).toEqual([])
+  })
+
+  it('R124 (P5) odmietnutý odber sa ohlási správou toho druhu, ktorého sa týka', async () => {
+    const { r, clenovia: [mama, otec] } = await rodina('dospely')
+    const nakup = mama.sprava()
+    const pridelene = mama.pripomienky()
+    await mama.posli(nakup)
+    await mama.posli(pridelene)
+    sluzba.odpovedaj(() => 410)
+    await otec.posli({ typ: 'pridelene', komu: [mama.z.ucet.clen] })
+    mama.s.prijate.splice(0)
+    await o(2 * MINUTA, r.id)
+    await mama.s.daj(0)
+    expect(mama.s.prijate.filter((x) => x.typ.startsWith('zvoncek'))).toEqual([{ typ: 'zvoncek_pripomienky_mam', podpis: null, do: 0, zruseny: true }])
+    expect(await mama.posli(pridelene)).toMatchObject({ typ: 'zvoncek_pripomienky_mam', podpis: null, zruseny: true })
+    expect(await mama.posli(nakup)).toMatchObject({ typ: 'zvoncek_mam', podpis: nakup.podpis, zruseny: false })
+  })
+
+  it('R125 (P6) po prihlásení sa server ohlási oboma správami; vypnutý žiadnou; strop piatich zariadení platí pre každý druh zvlášť', async () => {
+    const { r, ucty, clenovia: [mama] } = await rodina()
+    for (let i = 0; i < 5; i++) {
+      const c = await new Clen(ucty[0]!.zariadenie(), r.id).pripoj()
+      await c.s.daj(0)
+      expect(c.s.prijate.filter((x) => x.typ.startsWith('zvoncek')).map((x) => x.typ)).toEqual(['zvoncek_mam', 'zvoncek_pripomienky_mam'])
+      expect(await c.posli(c.sprava())).toMatchObject({ typ: 'zvoncek_mam' })
+      expect(await c.posli(c.pripomienky())).toMatchObject({ typ: 'zvoncek_pripomienky_mam' })
+    }
+    expect(await mama.posli(mama.pripomienky())).toMatchObject({ typ: 'chyba', kod: 'plny', na: 'zvoncek_pripomienky' })
+    expect(await mama.posli(mama.pripomienky({ adresa: 'https://fcm.googleapis.com@zly.example/' }))).toMatchObject({ typ: 'chyba', kod: 'nespravne', na: 'zvoncek_pripomienky' })
+    // Verzia 0.3.0 berie za zvonček nákupu každý riadok, ktorý sa takto začína; po návrate na ňu by zvonila na nákup.
+    const riadky = (await server.sql<{ k: string; v: string }>(r.id, "SELECT k, CAST(v AS TEXT) AS v FROM meta WHERE k LIKE 'zvoncek%'"))
+    expect(riadky.filter((x) => x.k.startsWith('zvoncek:'))).toHaveLength(5)
+    expect(riadky.filter((x) => x.k.startsWith('zvoncek-pripomienky:'))).toHaveLength(5)
+
+    const { s } = await zaloz(server.url, ucty[0]!.zariadenie(), ucty[0]!.sukromny)
+    s.posli(mama.pripomienky())
+    expect((await s.chyba()).kod).toBe('bez_prava')
+
+    const vypnuty = await spustiSkusobnyServer()
+    try {
+      const u = new Ucet()
+      const inde = new Rodina(u)
+      const { s: s2 } = await zaloz(vypnuty.url, u.zariadenie(), inde.id, inde.retaz)
+      s2.posli({ typ: 'pridelene', komu: [u.clen] })
+      s2.posli({ typ: 'pridelene_videne' })
+      await s2.daj(0)
+      expect(s2.prijate.some((x) => x.typ.startsWith('zvoncek'))).toBe(false)
+      s2.posli(new Clen(u.zariadenie(), inde.id).pripomienky())
+      expect((await s2.chyba()).kod).toBe('bez_prava')
     } finally {
       await vypnuty.zastav()
     }

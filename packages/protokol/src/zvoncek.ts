@@ -2,6 +2,8 @@
 //
 // Zvonček nákupu (0019): ako sa rodina dozvie o novej veci v spoločnom zozname aj so zavretou aplikáciou. Zariadenie si
 // uloží na server vlastný zašifrovaný balík s pevnou vetou; kto do zoznamu pridá, pošle len „zazvoň“.
+// Zvonček pridelenej pripomienky (0022) je druhý, rovnakého tvaru, s vlastnými správami: hlavičky sú prísne a verzia 0.3.0
+// by nové pole v správe nákupu odmietla.
 
 import { DLZKA_BALIKA_UPOZORNENIA, DLZKA_KLUCA_ODBERU, LISTOK, NAJDLHSIA_ADRESA } from './budiky'
 import { DEN, HODINA } from './konstanty'
