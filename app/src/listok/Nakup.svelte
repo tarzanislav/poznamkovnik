@@ -25,6 +25,13 @@
     povedz({ co: 'odskrtni', id: v.id, ano })
   }
 
+  let pole: HTMLInputElement
+  $effect(() => {
+    const zaostri = () => document.activeElement === document.body && pole.focus()
+    addEventListener('focus', zaostri)
+    return () => removeEventListener('focus', zaostri)
+  })
+
   let text = $state('')
   // Čo sa nepridalo, ostane napísané.
   $effect(() => {
@@ -58,7 +65,7 @@
   {#if kupene.length > 0}<ul class="kupene" aria-label={txt().nakupy.odskrtnute}>{@render zoznam(kupene)}</ul>{/if}
 </div>
 <form onsubmit={pridaj}>
-  <input class="pole" bind:value={text} maxlength="2000" placeholder={txt().nakupy.pridat} aria-label={txt().nakupy.pridat} autocomplete="off" />
+  <input class="pole" bind:this={pole} bind:value={text} maxlength="2000" placeholder={txt().nakupy.pridat} aria-label={txt().nakupy.pridat} autocomplete="off" />
   <button class="tl-ikona" aria-label={txt().spolocne.pridat}><Ikona meno="plus" velkost={20} /></button>
 </form>
 

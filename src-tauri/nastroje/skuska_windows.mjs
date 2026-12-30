@@ -531,7 +531,7 @@ await nastane(async () => (await viditelna()) === 'visible', 20)
 over(await precitajTelo(), 'poznámka na lístok je otvorená')
 await zMenu('Prilepiť na plochu')
 let l = await listok(TELO)
-over(await nastane(() => l.vyhodnot('document.hasFocus()'), 20), 'prilepená poznámka je na ploche a dá sa do nej hneď písať')
+over(await nastane(() => l.vyhodnot(`document.hasFocus() && document.activeElement.matches('.telo-poznamky')`), 20), 'prilepená poznámka je na ploche a dá sa do nej hneď písať')
 const zakazane = [['uschova_nacitaj', { nazov: 'zariadenie' }], ['uschova_uloz', { nazov: 'x', bajty: 'QQ==' }], ['informacie'], ['ukonci'], ['listok_zavri', { cislo: 1 }], ['listok_posli', { cislo: 1, text: '{}' }], ['pocuvaj', {}]].map(([p, u]) => [`plugin:obal|${p}`, u])
 const preslo = []
 for (const [prikaz, udaje] of [...zakazane, ['plugin:window|close'], ['plugin:event|emit', { event: 'x' }]]) if (!/not allowed/i.test((await l.volaj(prikaz, udaje)).kod ?? '')) preslo.push(prikaz)

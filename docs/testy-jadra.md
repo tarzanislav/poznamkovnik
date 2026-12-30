@@ -349,7 +349,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 
 ## W – Aplikácia pre Windows (0015)
 
-Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 a W10 pod novým účtom bez práv správcu, W9 myšou pod prihláseným, ktorému patrí obrazovka.
+Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 a W10 až W14 pod novým účtom bez práv správcu, W9 a W15 myšou pod prihláseným, ktorému patrí obrazovka.
 
 | # | Vstup | Očakávaný výsledok |
 | --- | --- | --- |
@@ -363,6 +363,11 @@ Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows
 | W8 | Mierka 150 a 200 %. | Nič nepreteká; snímky sú v prílohe behu. |
 | W9 | Pravé tlačidlo na ikone pri hodinách a „Zapísať“; ťuknutie na oznámenie; „Odložiť o hodinu“; „Ukončiť“. | Ponuka je v jazyku aplikácie a otvorí rýchly zápis; ťuknutie otvorí okno s tou pripomienkou; odložená sa odloží bez otvorenia okna; aplikácia sa ukončí. |
 | W10 | Nová verzia: podvrhnuté číslo pri pravom podpise; výpadok uprostred sťahovania; „Použiť“ s otvoreným oknom; výmena so zavretým oknom; nepodarená tichá inštalácia. | Podvrhnutú neponúkne ani nestiahne. Sťahovanie pokračuje tam, kde skončilo. Po výmene beží nová verzia raz, so zavretým oknom ostane zavretá, účet aj telo poznámky sú celé. Po nepodarenej sa spustí doterajšia. |
+| W11 | Lístok na ploche (0023): poznámka prilepená z ponuky; z jeho okna sa volá úschova a ďalšie príkazy hlavného okna, hľadá databáza, hlavná stránka a internet. | Dá sa doň hneď písať. Každý príkaz okrem vlastných štyroch je odmietnutý, databázu ani internet nevidí. |
+| W12 | Hlavné okno zavreté: písanie do lístka, odškrtnutie a pridanie na nákupnom lístku, potom násilné ukončenie aplikácie. | Text je v skrytom hlavnom okne do 100 ms, po novom spustení je v poznámke aj v nákupe všetko. |
+| W13 | Lístok posunutý myšou a šípkami, potom `--na-pozadi`; nové načítanie hlavnej stránky. | Je na tom istom mieste a rovnako veľký do 8 s aj s textom, hlavné okno sa neukáže a klávesnicu nevezme. Po načítaní je každý raz. |
+| W14 | Zmazaná poznámka a „Vrátiť“; kliknutie do lístka; Alt + F4; krížik. | Zmazaná z plochy zmizne a po vrátení je späť na mieste. Alt + F4 aj krížik lístok zložia, aplikácia beží a poznámka ostane. |
+| W15 | Desať lístkov: pamäť; hlavné okno cez ne a „Ukázať lístky“; Windows + D tam a späť; menšie rozlíšenie a návrat. | Najviac o 250 MB viac. Lístky idú pred okná, ale nie natrvalo. Po zobrazení plochy na nej ostanú a po návrate okien nezavadzajú. Na menšej obrazovke ich vidno celé a potom sú na svojom mieste. |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 

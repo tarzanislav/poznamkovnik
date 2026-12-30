@@ -34,6 +34,8 @@ export type DoListka =
 /** Lístok → hlavné okno. */
 export type OdListka =
   | { readonly co: 'som_tu' }
+  /** Obsah je na papieri, okno sa môže ukázať. */
+  | { readonly co: 'nakreslene' }
   | { readonly co: 'zmena'; readonly zmeny: string; readonly verzia: string }
   | { readonly co: 'pise' }
   | { readonly co: 'dopisane' }
@@ -61,6 +63,7 @@ export function precitaj(text: string): OdListka | undefined {
   const [slovo, ano] = [(x: unknown): x is string => typeof x === 'string', (x: unknown): x is boolean => typeof x === 'boolean']
   switch (s.co) {
     case 'som_tu':
+    case 'nakreslene':
     case 'pise':
     case 'dopisane':
     case 'otvor':

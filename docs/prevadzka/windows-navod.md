@@ -52,4 +52,5 @@ Na stroji GitHubu sa nedá všetko. Pred zverejnením treba raz prejsť:
 4. pripomienku po prebudení zo spánku a po reštarte so zapnutým spúšťaním s Windows;
 5. Windows 10 (skúška beží na novšom);
 6. fotoaparát pri pripájaní telefónu QR kódom, tlač zoznamu a čítanie receptu nahlas;
-7. dva monitory s rôznou mierkou.
+7. dva monitory s rôznou mierkou;
+8. lístky na ploche: Windows + D na Windows 10 a 11, odpojenie a pripojenie monitora, presun medzi monitormi s mierkou 100 a 200 %, spánok a prihlásenie po zapnutí počítača (0023).

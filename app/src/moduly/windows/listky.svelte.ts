@@ -22,6 +22,7 @@ import { wtxt } from './texty.svelte'
 const { windows } = platforma
 /** Koľko má lístok na odovzdanie posledných písmen, keď sa aplikácia ukončuje alebo obnovuje. */
 const NA_DOPISANIE = 1_500
+const NAJNESKOR_UKAZ = 3_000
 
 type Uprava = (listky: readonly Listok[]) => readonly Listok[]
 
@@ -80,6 +81,7 @@ interface Otvoreny {
   readonly id: string
   readonly obsah: Obsah
   readonly posli: (s: DoListka) => Promise<boolean>
+  vidno: boolean
   /** Človek má v lístku kurzor. */
   pracuje: boolean
   /** V poli na pridanie je text, ktorý ešte nikto neuložil. */
@@ -107,6 +109,13 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
   pocuva.catch(() => {})
   const ulozeny = (cislo: number) => listky.find((l) => l.cislo === cislo)
 
+  function ukaz(cislo: number, o: Otvoreny) {
+    if (o.vidno || otvorene.get(cislo) !== o) return
+    o.vidno = true
+    void okna.ukaz(cislo, novy === cislo).catch(() => {})
+    if (novy === cislo) novy = undefined
+  }
+
   function udalost(u: UdalostListka) {
     const { cislo } = u
     if (u.co === 'posunuty') return void uprav?.((l) => zmen(l, cislo, { miesto: u.miesto })).catch(() => {})
@@ -116,10 +125,11 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     switch (s.co) {
       case 'som_tu':
         o.obsah.zacni()
-        // Ukáže sa, až keď má čo ukázať; dovtedy by na ploche bol prázdny papier.
-        void okna.ukaz(cislo, novy === cislo).catch(() => {})
-        if (novy === cislo) novy = undefined
+        // Keby sa obsah nemal ako ukázať, prázdny lístok je lepší než žiadny.
+        setTimeout(() => ukaz(cislo, o), NAJNESKOR_UKAZ)
         return
+      case 'nakreslene':
+        return ukaz(cislo, o)
       case 'farba':
         return void skus(async () => uprav?.((l) => zmen(l, cislo, { farba: s.farba })))
       case 'zloz':
@@ -145,7 +155,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     const { obsahListka } = await import('./obsah.svelte')
     const posli = poRade((s: DoListka) => okna.posli(l.cislo, JSON.stringify(s)))
     const obsah = obsahListka(jadro, l, () => ulozeny(l.cislo)?.farba ?? l.farba, (s) => void posli(s))
-    otvorene.set(l.cislo, { id: l.id, obsah, posli, pracuje: false, rozpisane: false })
+    otvorene.set(l.cislo, { id: l.id, obsah, posli, vidno: false, pracuje: false, rozpisane: false })
     try {
       await pocuva
       await okna.otvor({ cislo: l.cislo, nadpis: wtxt().listok.meno, ...(l.miesto ? { miesto: l.miesto } : {}) }, vzhladListka(l.farba))

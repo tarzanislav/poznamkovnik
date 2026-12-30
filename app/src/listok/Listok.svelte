@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Lístok na ploche: hlavička, za ktorú sa posúva, a pod ňou poznámka alebo nákup (docs/rozhodnutia/0023). -->
 <script lang="ts">
+  import { tick } from 'svelte'
   import Ikona from '../prvky/Ikona.svelte'
   import VyberFarby from '../prvky/VyberFarby.svelte'
   import { txt } from '../lib/vzhlad.svelte'
@@ -16,6 +17,12 @@
     if (!stav.caka) return void (dlho = false)
     const casovac = setTimeout(() => (dlho = true), 4_000)
     return () => clearTimeout(casovac)
+  })
+
+  // Prázdny papier by na ploche len preblikol; okno sa ukáže, až keď je na ňom obsah alebo veta, prečo chýba.
+  const jeCo = $derived(stav.text !== undefined || stav.veci !== undefined || stav.nejde !== undefined)
+  $effect(() => {
+    if (jeCo) void tick().then(() => povedz({ co: 'nakreslene' }))
   })
 
   // Ťahať sa začne, až keď sa myš so stlačeným tlačidlom pohne; samotné kliknutie nesmie okno chytiť.

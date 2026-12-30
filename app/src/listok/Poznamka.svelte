@@ -8,13 +8,20 @@
 
   let { fotiek }: { fotiek: number } = $props()
   let lenCitanie = $state(false)
+  let editor = $state<{ zaostri: () => void }>()
+  // Kto lístok práve prilepil alebo naň prešiel klávesnicou, môže hneď písať. Kurzor, ktorý už niekde je, ostane tam.
+  $effect(() => {
+    const zaostri = () => document.activeElement === document.body && editor?.zaostri()
+    addEventListener('focus', zaostri)
+    return () => removeEventListener('focus', zaostri)
+  })
 </script>
 
 {#if lenCitanie}<p class="oznam male">{txt().editor.lenNaCitanie}</p>{/if}
 {#if fotiek > 0}<button class="fotky" onclick={() => povedz({ co: 'otvor' })}>{wtxt().listok.fotky(fotiek)}</button>{/if}
 <div class="text">
   {#if stav.text}
-    <Editor otvorena={stav.text.otvorena} nastroje={() => {}} lenCitanie={(a) => (lenCitanie = a)} />
+    <Editor bind:this={editor} otvorena={stav.text.otvorena} nastroje={() => {}} lenCitanie={(a) => (lenCitanie = a)} />
   {:else if stav.nejde}
     <p class="oznam male">{stav.nejde === 'obsah' ? txt().editor.textChyba : txt().editor.neotvorilaSa}</p>
   {/if}
