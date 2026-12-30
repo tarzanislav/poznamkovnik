@@ -149,11 +149,11 @@ async function ukonci() {
   rmSync(PORT, { force: true })
 }
 
+const strany = async () => (await fetch(`http://127.0.0.1:${ladenie()?.port ?? 1}/json`)).json()
 /** Pripojí sa na bežiacu stránku. */
 async function pripoj() {
   const adresa = await skusaj(async () => {
-    const strany = await (await fetch(`http://127.0.0.1:${ladenie()?.port ?? 1}/json`)).json()
-    const strana = strany.find((s) => s.url.startsWith('https://tauri.localhost'))
+    const strana = (await strany()).find((s) => s.url.startsWith('https://tauri.localhost'))
     if (!strana) throw new Error('stránka ešte nie je načítaná')
     return strana.webSocketDebuggerUrl
   }, 120).catch((chyba) => {
@@ -164,6 +164,11 @@ async function pripoj() {
     for (const kde of [DATA, join(DATA, 'EBWebView')]) info(`${kde}: ${existsSync(kde) ? readdirSync(kde).join(', ') : 'nie je'}`)
     throw chyba
   })
+  const strana = await pripojStranu(adresa)
+  await skusaj(async () => { if (!(await strana.vyhodnot(`document.readyState === 'complete' && document.querySelector('#app')?.childElementCount > 0`))) throw new Error('rozhranie sa nevykreslilo') })
+  return strana
+}
+async function pripojStranu(adresa) {
   const ws = new WebSocket(adresa)
   await new Promise((h, z) => ((ws.onopen = h), (ws.onerror = z)))
   let cislo = 0
@@ -185,13 +190,12 @@ async function pripoj() {
     if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails.exception ?? result.exceptionDetails.text))
     return result.result.value
   }
-  await skusaj(async () => { if (!(await vyhodnot(`document.readyState === 'complete' && document.querySelector('#app')?.childElementCount > 0`))) throw new Error('rozhranie sa nevykreslilo') })
   /** Vráti `{ ok }` alebo `{ kod }`. */
   const volaj = (prikaz, argumenty = {}) =>
     vyhodnot(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(prikaz)}, ${JSON.stringify(argumenty)}).then((ok) => ({ ok }), (e) => ({ kod: e?.code ?? String(e) }))`)
   /** Len obsah okna, ostrý aj pri inej mierke. */
   const obrazok = async (meno) => writeFileSync(join(snimky, `${meno}.png`), Buffer.from((await posli('Page.captureScreenshot')).result.data, 'base64'))
-  return { vyhodnot, volaj, konzola, obrazok, zavri: () => ws.close() }
+  return { posli, vyhodnot, volaj, konzola, obrazok, zavri: () => ws.close() }
 }
 let s
 const klikni = (text) => skusaj(() => s.vyhodnot(`(() => {

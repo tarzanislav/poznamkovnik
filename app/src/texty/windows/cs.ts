@@ -2,8 +2,19 @@
 import type { TextyWindows } from './sk'
 
 export const cs: TextyWindows = {
-  ponuka: { otvorit: 'Otevřít', ukoncit: 'Ukončit (připomínky se neozvou)' },
+  ponuka: { otvorit: 'Otevřít', listky: 'Ukázat lístky', ukoncit: 'Ukončit (připomínky se neozvou)' },
   zavrete: 'Běží dál u hodin, aby se připomínky ozvaly. Ukončíš ho pravým tlačítkem na jeho ikoně.',
+
+  listok: {
+    prilepit: 'Přilepit na plochu',
+    zlozit: 'Sundat z plochy',
+    plno: (n) => `Na plochu se vejde nejvýš ${n} lístků. Nejdřív některý sundej.`,
+    meno: 'Lístek na ploše',
+    posunut: 'Posunout lístek. Šipkami ho posuneš, se Shiftem změníš jeho velikost.',
+    nastavenie: 'Barva a další možnosti',
+    otvorit: 'Otevřít v Poznámkovníku',
+    fotky: (n) => (n === 1 ? 'Fotka je v Poznámkovníku' : `Fotky (${n}) jsou v Poznámkovníku`),
+  },
 
   nastavenie: {
     nadpis: 'Na tomto počítači',

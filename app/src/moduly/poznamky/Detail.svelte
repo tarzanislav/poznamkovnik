@@ -76,6 +76,9 @@
   /** Názov poznámky, na ktorú sa má pripomenúť. */
   let pripomina = $state<string>()
   const lista = sledujListu()
+  /** Lístok na ploche má len aplikácia vo Windows. */
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
   const dotykom = matchMedia('(pointer: coarse)').matches
   let cast: HTMLDivElement
   /** Nápad, z ktorého poznámka vznikla; odkaz naň má len nápad, poznámka o ňom nevie. */
@@ -189,10 +192,12 @@
     await skus(ulozNazov)
     const noveId = await skus(() => kde!.presun(id, { priestor: ciel.info.hodnota().id, ...(komu === 'ja' ? {} : { okruh: komu }) }))
     if (!noveId) return
+    listky?.presunuty(id, noveId)
     vymen('poznamky', noveId)
     const t = txt().editor
     const vrat = async () => {
       const spat = await ciel.poznamky.presun(noveId, predtym)
+      listky?.presunuty(noveId, spat)
       if (cesta.teraz.casti[0] === noveId) vymen('poznamky', spat)
     }
     oznamSoSpat(komu === 'ja' ? t.zRodinyHotovo : komu === 'dospeli' ? t.doDospelychHotovo : t.doRodinyHotovo, { vrat }, 'pridane')
@@ -276,6 +281,7 @@
       if (!lenDospeli && infoRodiny.hodnota?.okruhy.includes('dospeli')) v.push({ text: t.doDospelych, ikona: 'zamok', akcia: () => void presun('dospeli') })
       if (jeRodinna) v.push({ text: t.zRodiny, ikona: 'clovek', akcia: () => void presun('ja') })
     }
+    if (listky) v.push(listky.polozkaMenu('poznamka', id))
     if (lista.zapnuty('pripomienky')) v.push({ text: txt().zapis.pripomenut, ikona: 'pripomienky', akcia: () => (pripomina = nazov.trim() || nahlad(p, txt()).nazov) })
     if (platforma.vieZdielat) v.push({ text: t.zdielat, ikona: 'zdielat', akcia: () => void posli() })
     v.push({ text: t.kopirovat, ikona: 'poznamky', akcia: () => void kopiruj() })

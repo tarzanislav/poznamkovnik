@@ -10,6 +10,7 @@ import { oznam } from '../../lib/toasty.svelte'
 import { txt } from '../../lib/vzhlad.svelte'
 import { platforma } from '../../platforma'
 import type { Skratka } from '../../platforma'
+import { spustiListky } from './listky.svelte'
 import { klavesy, KLUC_SKRATKY, PREDVOLENA } from './skratka'
 import { pripravTexty, wtxt } from './texty.svelte'
 
@@ -37,6 +38,14 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
     if ((await windows!.povedz(txt().aplikacia, wtxt().zavrete)) !== 'hotovo') oznam(wtxt().zavrete, { trvaly: true })
   }
 
+  const listky = spustiListky(jadro, {
+    otvorHlavne({ druh, id }) {
+      chod(druh === 'poznamka' ? 'poznamky' : 'nakupy', id)
+      void windows.ukazOkno().catch(() => {})
+    },
+    pozriSa: () => void pozriSa().catch(() => {}),
+  })
+
   const zrusSlova = $effect.root(() => {
     $effect(() => {
       windows.pripoj(
@@ -44,6 +53,7 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
         {
           zapis: zapisat,
           zavrete: () => void prveZavretie().catch(() => {}),
+          listky: listky.zmeny,
           // Rozpísané sa uloží do zariadenia vždy; odoslanie má najviac tri sekundy, zvyšok odíde nabudúce.
           koniec: () => Promise.race([ulozRozpisane(), pockaj(3000)]).then(() => synchronizacia.predPozadim({ zavriPo: 0 })),
         },
@@ -74,6 +84,7 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
 
   return () => {
     clearInterval(navstevy)
+    listky.koniec()
     zrusSlova()
     windows.odpoj()
   }

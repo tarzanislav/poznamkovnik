@@ -99,6 +99,9 @@
 
   let okno = $state<{ druh: 'vec'; id: string } | { druh: 'poradie' | 'novy' | 'premenuj' | 'pripomenut' }>()
   const lista = sledujListu()
+  /** Lístok na ploche má len aplikácia vo Windows. */
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
   const upravovana = $derived(okno?.druh === 'vec' ? skutocna.get(okno.id) : undefined)
 
   /** Id veci a jej dvojníkov, ktorých riadok zastupuje. */
@@ -244,6 +247,7 @@
       { text: t.podlaPridania, zaskrtnute: triedenie === 'rucne', akcia: () => nastavTriedenie('rucne') },
       { text: t.podlaAbecedy, zaskrtnute: triedenie === 'abeceda', akcia: () => nastavTriedenie('abeceda') },
       { text: t.poradie, ikona: 'obchod', akcia: () => (okno = { druh: 'poradie' }) },
+      ...(listky ? [listky.polozkaMenu('zoznam', vybrany.id)] : []),
       ...(lista.zapnuty('pripomienky') ? [{ text: txt().zapis.pripomenut, ikona: 'pripomienky' as const, akcia: () => (okno = { druh: 'pripomenut' }) }] : []),
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
       { text: txt().spolocne.premenovat, ikona: 'pero', akcia: () => (okno = { druh: 'premenuj' }) },

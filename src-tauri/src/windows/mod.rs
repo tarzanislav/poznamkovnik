@@ -4,6 +4,7 @@
 
 mod aktualizacia;
 mod budiky;
+mod listky;
 mod oznamenia;
 mod stahovanie;
 mod system;
@@ -29,6 +30,7 @@ use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 
 use aktualizacia::Aktualizacia;
 use budiky::{Plan, Rozvrh, Udalost};
+use listky::{Miesto, Posun};
 use oznamenia::{Odozva, Oznamenia, Oznamenie};
 use system::{Pocuvac, Skratka};
 use uschova::Uschova;
@@ -72,7 +74,10 @@ struct Obal {
     konci: AtomicBool,
     /// Vie stránka, že na ňu vidno?
     vidno: AtomicBool,
-    ponuka: [MenuItem<Wry>; 3],
+    /// Ponuka pri hodinách; „Ukázať lístky“ je v nej, len kým nejaké sú.
+    menu: Menu<Wry>,
+    ponuka: [MenuItem<Wry>; 4],
+    listkov: AtomicBool,
     hodinar: Mutex<Hodinar>,
     zmena: Condvar,
     oznamenia: Oznamenia,
@@ -107,15 +112,20 @@ pub fn run() {
             let ponuka = [
                 MenuItem::with_id(app, "otvorit", "Otvoriť", true, None::<&str>)?,
                 MenuItem::with_id(app, "zapisat", "Zapísať", true, None::<&str>)?,
+                MenuItem::with_id(app, "listky", "Ukázať lístky", true, None::<&str>)?,
                 MenuItem::with_id(app, "ukoncit", "Ukončiť", true, None::<&str>)?,
             ];
+            let [otvorit, zapisat, _, ukoncit] = &ponuka;
+            let menu = Menu::with_items(app, &[otvorit, zapisat, ukoncit])?;
             let udaje = app.path().app_local_data_dir()?;
             app.manage(Obal {
                 kanal: Mutex::default(),
                 caka_zapis: AtomicBool::new(false),
                 konci: AtomicBool::new(false),
                 vidno: AtomicBool::new(true),
-                ponuka: ponuka.clone(),
+                menu: menu.clone(),
+                ponuka,
+                listkov: AtomicBool::new(false),
                 hodinar: Mutex::new(Hodinar {
                     rozvrh: Rozvrh::default(),
                     ohlas: None,
@@ -129,13 +139,16 @@ pub fn run() {
             // Po páde mohli ostať oznámenia, na ktoré už nemá kto odpovedať.
             app.state::<Obal>().oznamenia.zhasni_vsetky();
             vytvor_okno(app)?;
-            vytvor_ikonu(app, &ponuka)?;
+            vytvor_ikonu(app, &menu)?;
             let app = app.clone();
             std::thread::spawn(move || strazca(&app));
             Ok(())
         })
         .on_window_event(|okno, udalost| {
             let app = okno.app_handle();
+            if let Some(cislo) = listky::cislo(okno.label()) {
+                return listky::udalost(app, cislo, udalost);
+            }
             match udalost {
                 WindowEvent::CloseRequested { api, .. } if ohlas(app, "zavrete") => {
                     api.prevent_close();
@@ -173,14 +186,20 @@ fn vytvor_okno(app: &AppHandle) -> tauri::Result<()> {
             }
             nase
         })
-        .on_new_window(|adresa, _| {
-            system::otvor_odkaz(&adresa);
-            NewWindowResponse::Deny
+        .on_new_window({
+            let app = app.clone();
+            move |adresa, vlastnosti| {
+                listky::nove_okno(&app, &adresa, vlastnosti).unwrap_or_else(|| {
+                    system::otvor_odkaz(&adresa);
+                    NewWindowResponse::Deny
+                })
+            }
         })
         .on_page_load(|okno, stranka| {
-            // Stará stránka už nepočúva; nová sa prihlási sama.
+            // Stará stránka už nepočúva; nová sa prihlási sama a lístky otvorí znova.
             if stranka.event() == PageLoadEvent::Started {
                 odpoj_kanal(okno.app_handle());
+                listky::zavri_vsetky(okno.app_handle());
             }
         })
         .build()?;
@@ -275,15 +294,15 @@ fn odpoj_kanal(app: &AppHandle) {
 
 // ── ikona pri hodinách ──
 
-fn vytvor_ikonu(app: &AppHandle, ponuka: &[MenuItem<Wry>; 3]) -> tauri::Result<()> {
-    let [otvorit, zapisat, ukoncit] = ponuka;
+fn vytvor_ikonu(app: &AppHandle, menu: &Menu<Wry>) -> tauri::Result<()> {
     let mut ikona = TrayIconBuilder::with_id("hodiny")
         .tooltip(MENO)
-        .menu(&Menu::with_items(app, &[otvorit, zapisat, ukoncit])?)
+        .menu(menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
             "otvorit" => ukaz_okno(app),
             "zapisat" => zapis(app),
+            "listky" => listky::dopredu(),
             "ukoncit" => skonci(app),
             _ => {}
         })
@@ -302,6 +321,19 @@ fn vytvor_ikonu(app: &AppHandle, ponuka: &[MenuItem<Wry>; 3]) -> tauri::Result<(
     }
     ikona.build(app)?;
     Ok(())
+}
+
+/// „Ukázať lístky“ je v ponuke, len kým je na ploche aspoň jeden.
+fn listky_v_ponuke(app: &AppHandle, ano: bool) {
+    let obal = app.state::<Obal>();
+    if obal.listkov.swap(ano, Relaxed) == ano {
+        return;
+    }
+    let _ = if ano {
+        obal.menu.insert(&obal.ponuka[2], 2)
+    } else {
+        obal.menu.remove(&obal.ponuka[2])
+    };
 }
 
 // ── upozornenia ──
@@ -397,6 +429,14 @@ fn doplnok() -> TauriPlugin<Wry> {
             skratka,
             spustanie,
             ukonci,
+            ukaz,
+            listok_priprav,
+            listok_ukaz,
+            listok_vzhlad,
+            listok_tahaj,
+            listok_posun,
+            listok_zavri,
+            listky_zmeny,
             aktualizacia_zisti,
             aktualizacia_stiahni,
             aktualizacia_zrus,
@@ -453,15 +493,19 @@ fn informacie(app: AppHandle) -> Informacie {
 /// `farba` je `#rrggbb`.
 #[tauri::command(async)]
 fn vzhlad(okno: WebviewWindow, tmavy: bool, farba: String) -> Vysledok<()> {
+    let hwnd = okno.hwnd().map_err(|_| chyba("nejde"))?;
+    system::ofarbi(hwnd, tmavy, rgb(&farba)?);
+    Ok(())
+}
+
+fn rgb(farba: &str) -> Vysledok<[u8; 3]> {
     let cislo = farba
         .strip_prefix('#')
         .filter(|f| f.len() == 6)
         .and_then(|f| u32::from_str_radix(f, 16).ok())
         .ok_or(chyba("neplatne"))?;
     let [_, r, g, b] = cislo.to_be_bytes();
-    let hwnd = okno.hwnd().map_err(|_| chyba("nejde"))?;
-    system::ofarbi(hwnd, tmavy, [r, g, b]);
-    Ok(())
+    Ok([r, g, b])
 }
 
 #[derive(Serialize)]
@@ -551,16 +595,17 @@ fn budiky_zmaz(obal: State<Obal>) -> Vysledok<()> {
 struct Slova {
     otvorit: String,
     zapisat: String,
+    listky: String,
     ukoncit: String,
 }
 
 /// Účet je otvorený a stránka chce vedieť, čo sa v obale deje. Opakované volanie vymení slová aj kanál.
 #[tauri::command(async)]
 fn pocuvaj(obal: State<Obal>, kanal: Channel<&'static str>, slova: Slova) -> Vysledok<()> {
-    for (polozka, slovo) in obal
-        .ponuka
-        .iter()
-        .zip([slova.otvorit, slova.zapisat, slova.ukoncit])
+    for (polozka, slovo) in
+        obal.ponuka
+            .iter()
+            .zip([slova.otvorit, slova.zapisat, slova.listky, slova.ukoncit])
     {
         // V ponuke Windows znak & podčiarkuje ďalšie písmeno.
         let _ = polozka.set_text(slovo.replace('&', "&&"));
@@ -626,6 +671,52 @@ fn ukonci(app: AppHandle, obal: State<Obal>) {
     if obal.konci.load(Relaxed) {
         app.exit(0);
     }
+}
+
+#[tauri::command(async)]
+fn ukaz(app: AppHandle) {
+    ukaz_okno(&app);
+}
+
+// ── lístky na ploche ──
+
+#[tauri::command(async)]
+fn listok_priprav(cislo: u8, miesto: Option<Miesto>, tmavy: bool, farba: String) -> Vysledok<()> {
+    listky::priprav(cislo, miesto, tmavy, rgb(&farba)?)
+}
+
+#[tauri::command(async)]
+fn listok_ukaz(app: AppHandle, cislo: u8, dopredu: bool) -> Vysledok<()> {
+    listky::ukaz(&app, cislo, dopredu)?;
+    listky_v_ponuke(&app, true);
+    Ok(())
+}
+
+#[tauri::command(async)]
+fn listok_vzhlad(app: AppHandle, cislo: u8, tmavy: bool, farba: String) -> Vysledok<()> {
+    listky::vzhlad(&app, cislo, tmavy, rgb(&farba)?)
+}
+
+#[tauri::command(async)]
+fn listok_tahaj(app: AppHandle, cislo: u8) -> Vysledok<()> {
+    listky::tahaj(&app, cislo)
+}
+
+#[tauri::command(async)]
+fn listok_posun(app: AppHandle, cislo: u8, o: Posun) -> Vysledok<()> {
+    listky::posun(&app, cislo, o)
+}
+
+#[tauri::command(async)]
+fn listok_zavri(app: AppHandle, cislo: u8) -> Vysledok<()> {
+    let v = listky::zavri(&app, cislo);
+    listky_v_ponuke(&app, listky::su());
+    v
+}
+
+#[tauri::command(async)]
+fn listky_zmeny() -> listky::Zmeny {
+    listky::zmeny()
 }
 
 // ── nová verzia ──

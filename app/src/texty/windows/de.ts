@@ -2,8 +2,19 @@
 import type { TextyWindows } from './sk'
 
 export const de: TextyWindows = {
-  ponuka: { otvorit: 'Öffnen', ukoncit: 'Beenden (Erinnerungen melden sich nicht)' },
+  ponuka: { otvorit: 'Öffnen', listky: 'Zettel anzeigen', ukoncit: 'Beenden (Erinnerungen melden sich nicht)' },
   zavrete: 'Läuft neben der Uhr weiter, damit sich Erinnerungen melden. Zum Beenden klicke mit der rechten Maustaste auf das Symbol.',
+
+  listok: {
+    prilepit: 'An den Desktop heften',
+    zlozit: 'Vom Desktop nehmen',
+    plno: (n) => `Auf den Desktop passen höchstens ${n} Zettel. Nimm zuerst einen ab.`,
+    meno: 'Zettel auf dem Desktop',
+    posunut: 'Zettel verschieben. Mit den Pfeiltasten verschiebst du ihn, mit Umschalt änderst du seine Größe.',
+    nastavenie: 'Farbe und weitere Optionen',
+    otvorit: 'In Poznámkovník öffnen',
+    fotky: (n) => (n === 1 ? 'Das Foto ist in Poznámkovník' : `Die Fotos (${n}) sind in Poznámkovník`),
+  },
 
   nastavenie: {
     nadpis: 'Auf diesem Computer',

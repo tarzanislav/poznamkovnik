@@ -589,6 +589,18 @@ export class SpravcaDokumentov {
     return { stavy, mam }
   }
 
+  /**
+   * Zmena z druhej kópie dokumentu v tomto istom zariadení. Pre dokument v pamäti je cudzia, preto ju `subscribeLocalUpdates`
+   * neohlási; uložiť a odoslať sa musí rovnako ako zmena editora.
+   */
+  async prijmiMiestnu(d: Dok, bajty: Uint8Array): Promise<void> {
+    if (d.riadok.zmazaneTrvalo) throw new Chyba('nenajdene')
+    if (d.lenNaCitanie) throw new Chyba('len_na_citanie')
+    d.doc.commit()
+    if (this.importuj(d, [bajty], false).stavy[0] !== 'prijata') throw new Chyba('neplatne')
+    await this.#zarad(d, Uint8Array.from(bajty), EDITOR)
+  }
+
   /** Volá sa po trvalom uložení prijatých zmien. */
   pribudloRiadkov(d: Dok, kolko: number): void {
     d.riadkov += kolko

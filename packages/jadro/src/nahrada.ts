@@ -242,6 +242,7 @@ class PoznamkyNahrady implements Poznamky {
         clearTimeout(casovac)
         casovac = setTimeout(pouzi, 3000)
       },
+      prijmi: async (zmeny) => void d.import(zmeny),
       zatvor: async () => {
         clearTimeout(casovac)
         d.commit()
