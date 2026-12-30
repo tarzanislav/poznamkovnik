@@ -84,8 +84,8 @@ export function windowsPlatforma(): ObalPlatformy {
         ),
       ukazOkno: () => volaj('ukaz'),
       listky: {
-        async otvor(cislo, miesto, vzhlad) {
-          await volaj('listok_priprav', { cislo, miesto, ...vzhlad })
+        async otvor(cislo, nadpis, miesto, vzhlad) {
+          await volaj('listok_priprav', { cislo, nadpis, miesto, ...vzhlad })
           // Obal pustí len to okno, ktoré sa práve pripravilo (listky.rs). Adresu nemá, aby v ňom nebežal žiadny vlastný kód.
           const okno = window.open('', '_blank', 'popup')
           if (!okno) throw naChybu({ code: 'nejde' })

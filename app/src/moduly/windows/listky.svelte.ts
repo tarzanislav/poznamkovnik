@@ -127,7 +127,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     const teraz = () => listky.find((x) => x.cislo === l.cislo) ?? l
     /** Okraj okna a farba, ktorú vidno pri zväčšovaní, kým sa stránka neprekreslí. */
     const ofarbi = () => void okna.vzhlad(l.cislo, vzhladListka(teraz().farba)).catch(() => {})
-    const okno = await okna.otvor(l.cislo, l.miesto, vzhladListka(l.farba))
+    const okno = await okna.otvor(l.cislo, wtxt().listok.meno, l.miesto, vzhladListka(l.farba))
     const zrusOdpis = pripravDokument(okno, ofarbi)
     const zrusPokoj = sledujDruheOkno(okno)
     okno.addEventListener('keydown', strazKlavesy, { capture: true })

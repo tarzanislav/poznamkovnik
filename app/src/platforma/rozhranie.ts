@@ -97,8 +97,11 @@ export interface MiestoListka {
  * táto stránka a okno samo žiadny príkaz obalu zavolať nemôže.
  */
 export interface OknaListkov {
-  /** Otvorí prázdne okno; kým ho `ukaz` neukáže, nevidno ho. Bez miesta ho vyberie obal. `farba` je `#rrggbb`. */
-  otvor(cislo: number, miesto: MiestoListka | undefined, vzhlad: { readonly tmavy: boolean; readonly farba: string }): Promise<Window>
+  /**
+   * Otvorí prázdne okno; kým ho `ukaz` neukáže, nevidno ho. Bez miesta ho vyberie obal. `farba` je `#rrggbb`. `nadpis` okna
+   * vidia aj iné programy, nesmie v ňom byť nič z poznámky.
+   */
+  otvor(cislo: number, nadpis: string, miesto: MiestoListka | undefined, vzhlad: { readonly tmavy: boolean; readonly farba: string }): Promise<Window>
   /** `dopredu`: dá sa doň hneď písať. Inak sa ukáže a nikomu nevezme klávesnicu. */
   ukaz(cislo: number, dopredu: boolean): Promise<void>
   vzhlad(cislo: number, vzhlad: { readonly tmavy: boolean; readonly farba: string }): Promise<void>

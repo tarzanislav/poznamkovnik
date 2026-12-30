@@ -30,7 +30,7 @@ use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 
 use aktualizacia::Aktualizacia;
 use budiky::{Plan, Rozvrh, Udalost};
-use listky::{Miesto, Posun};
+use listky::{Miesto, Posun, Priprava};
 use oznamenia::{Odozva, Oznamenia, Oznamenie};
 use system::{Pocuvac, Skratka};
 use uschova::Uschova;
@@ -684,8 +684,14 @@ fn ukaz(app: AppHandle) {
 // ── lístky na ploche ──
 
 #[tauri::command(async)]
-fn listok_priprav(cislo: u8, miesto: Option<Miesto>, tmavy: bool, farba: String) -> Vysledok<()> {
-    listky::priprav(cislo, miesto, tmavy, rgb(&farba)?)
+fn listok_priprav(
+    cislo: u8,
+    nadpis: String,
+    miesto: Option<Miesto>,
+    tmavy: bool,
+    farba: String,
+) -> Vysledok<()> {
+    listky::priprav(Priprava::nova(cislo, nadpis, miesto, tmavy, rgb(&farba)?)?)
 }
 
 #[tauri::command(async)]

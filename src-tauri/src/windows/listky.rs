@@ -29,7 +29,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
 };
 
-use super::{chyba, listky_v_ponuke, ohlas, system, Vysledok, MENO};
+use super::{chyba, listky_v_ponuke, ohlas, system, Vysledok};
 
 /// Rovnaký strop má stránka (app/src/moduly/windows/listky.ts).
 const NAJVIAC: u8 = 10;
@@ -149,8 +149,9 @@ fn miesto_okna(okno: Plocha, monitory: &[Monitor]) -> Option<Miesto> {
     })
 }
 
-struct Priprava {
+pub struct Priprava {
     cislo: u8,
+    nadpis: String,
     miesto: Option<Miesto>,
     tmavy: bool,
     farba: [u8; 3],
@@ -270,21 +271,34 @@ fn over(cislo: u8) -> Vysledok<()> {
         .ok_or(chyba("neplatne"))
 }
 
-pub fn priprav(cislo: u8, miesto: Option<Miesto>, tmavy: bool, farba: [u8; 3]) -> Vysledok<()> {
-    over(cislo)?;
-    if miesto.as_ref().is_some_and(|m| !m.platne()) {
-        return Err(chyba("neplatne"));
+impl Priprava {
+    pub fn nova(
+        cislo: u8,
+        nadpis: String,
+        miesto: Option<Miesto>,
+        tmavy: bool,
+        farba: [u8; 3],
+    ) -> Vysledok<Self> {
+        over(cislo)?;
+        if nadpis.len() > 200 || miesto.as_ref().is_some_and(|m| !m.platne()) {
+            return Err(chyba("neplatne"));
+        }
+        Ok(Self {
+            cislo,
+            nadpis,
+            miesto,
+            tmavy,
+            farba,
+        })
     }
+}
+
+pub fn priprav(p: Priprava) -> Vysledok<()> {
     let mut s = stav();
-    if s.otvorene.contains_key(&cislo) {
+    if s.otvorene.contains_key(&p.cislo) {
         return Err(chyba("nejde"));
     }
-    s.caka = Some(Priprava {
-        cislo,
-        miesto,
-        tmavy,
-        farba,
-    });
+    s.caka = Some(p);
     Ok(())
 }
 
@@ -312,7 +326,7 @@ fn vytvor(
     let meno = format!("{PREDPONA}{}", p.cislo);
     let okno = WebviewWindowBuilder::new(app, meno, WebviewUrl::External(prazdna.clone()))
         .window_features(vlastnosti)
-        .title(MENO)
+        .title(&p.nadpis)
         .use_https_scheme(true)
         .visible(false)
         .focused(false)
@@ -745,8 +759,9 @@ mod skusky {
 
     #[test]
     fn otvorit_sa_da_len_pripravene_cislo() {
-        assert!(priprav(0, None, false, [0; 3]).is_err());
-        assert!(priprav(NAJVIAC + 1, None, false, [0; 3]).is_err());
+        let p = |cislo| Priprava::nova(cislo, "x".into(), None, false, [0; 3]);
+        assert!(p(0).is_err() && p(NAJVIAC + 1).is_err());
+        assert!(p(1).is_ok() && p(NAJVIAC).is_ok());
         assert_eq!(cislo("listok-7"), Some(7));
         assert_eq!(cislo("main"), None);
     }
