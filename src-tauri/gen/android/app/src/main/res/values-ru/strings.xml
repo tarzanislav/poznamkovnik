@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plan_necitatelny">Открой Poznámkovník, чтобы напоминания приходили и дальше.</string>
+    <!-- Nákup na ploche (0020): názov v ponuke okienok, opis a veta, kým nie je čo ukázať. -->
+    <string name="plocha_nazov">Покупки</string>
+    <string name="plocha_opis">Список покупок из Poznámkovník</string>
+    <string name="plocha_otvor">Нажми и открой Poznámkovník, и список появится здесь.</string>
+    <string name="plocha_ukazka_1">Молоко</string>
+    <string name="plocha_ukazka_2">Хлеб</string>
+    <string name="plocha_ukazka_3">Яблоки</string>
 </resources>

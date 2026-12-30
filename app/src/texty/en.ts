@@ -332,6 +332,7 @@ export const en: Texty = {
     podlaPridania: 'As added',
     podlaAbecedy: 'A to Z',
     zmazatZoznam: 'Delete list',
+    naPlochu: 'Put it on the home screen',
     zoznamZmazany: 'The list is in the trash',
     zoznamObnoveny: 'The list is back',
     zoznam: 'Shopping list',

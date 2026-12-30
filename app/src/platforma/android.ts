@@ -2,7 +2,7 @@
 // Platforma: aplikácia pre Android (obal Tauri, src-tauri/).
 
 import { addPluginListener, invoke } from '@tauri-apps/api/core'
-import { Aktualizacie, hlasAndroid, naChybu, telefonAndroid, ukon, uschovaAndroid, vezmiZdielane, vzhladPozadia, type Volaj, type Zdielane } from './android-most'
+import { Aktualizacie, hlasAndroid, naChybu, plochaAndroid, telefonAndroid, ukon, uschovaAndroid, vezmiZdielane, vzhladPozadia, type Volaj, type Zdielane } from './android-most'
 import type { ObalPlatformy } from './rozhranie'
 
 /** Zavolá príkaz obalu; rovnako v Androide aj vo Windows. */
@@ -173,6 +173,11 @@ export function androidPlatforma(): PlatformaAndroid {
 
     telefon: telefonAndroid(volaj, (prijemca) => {
       const posluchac = addPluginListener('obal', 'upozornenie', prijemca)
+      return () => void posluchac.then((p) => p.unregister()).catch(() => {})
+    }),
+
+    plocha: plochaAndroid(volaj, (prijemca) => {
+      const posluchac = addPluginListener('obal', 'zobudenie', prijemca)
       return () => void posluchac.then((p) => p.unregister()).catch(() => {})
     }),
 

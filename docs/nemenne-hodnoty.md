@@ -80,6 +80,7 @@
 | fotky: druh dokumentu `fotka`, rozlíšenie `<Id poznámky>\|<Id fotky>` a číslo vydania, koreňové mapy `hlavicka` a `obrazok` a mená polí; polia `pre_vsetkych`, `pridane` a `otocenie` v `prilohy_info` | 0001 §9, 0017 | staršie zariadenia v rodine by fotku nenašli, a s iným rozlíšením by tá istá fotka zabrala miesto dvakrát |
 | fotka pri recepte: mapa `prilohy_info` v dokumente `recept` s tými istými poľami ako v poznámke; v dokumente `fotka` je v poli `poznamka` a v rozlíšení Id receptu; hlavná je fotka s najväčším `pridane`, ktorá nemá `zmazane`; pole `hlavicka.priloha` receptu je vyhradené a prázdne | 0001 §5 (M13), 0021 | staršie zariadenia v rodine by fotku nenašli alebo by ju dali do koša ako opustenú; s iným pravidlom by každý videl pri recepte inú |
 | kľúč `poznamkovnik-casovace` v `localStorage`, nastavenie zariadenia `m13.varenie`, Id panela `varime` | 0012 | bežiaci časovač a rozrobené varenie by sa po aktualizácii stratili |
+| Android: prijímač `app.poznamkovnik.PlochaNakup`, služba `app.poznamkovnik.PozadieSluzba` s úlohami 7 a 8, úschova `plocha` so záznamom `obsah` | 0020 | nákup by po aktualizácii zmizol z plochy telefónu a zašifrovaný zoznam by v ňom ostal ležať |
 | triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 
 ## Čo treba overiť pred prvou inštaláciou

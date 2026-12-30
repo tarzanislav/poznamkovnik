@@ -6,19 +6,9 @@
 import type { Jadro } from '@poznamkovnik/jadro'
 import { chod, rozober } from '../../lib/cesta.svelte'
 import { jeOkno } from '../../lib/pokoj'
-import { txt, vzhlad } from '../../lib/vzhlad.svelte'
+import { vzhlad } from '../../lib/vzhlad.svelte'
 import { platforma } from '../../platforma'
-import { type Jazyk, JAZYKY } from '../../texty/jazyky'
-import { textyV } from './texty.svelte'
-import { slovaUpozorneni } from './upozornenie'
-
-const KODY: Readonly<Record<Jazyk, string>> = { sk: 'sk-SK', cs: 'cs-CZ', en: 'en-GB', de: 'de-DE', ru: 'ru-RU' }
-
-/** Jazyk, ktorý táto verzia nepozná, má zariadenie s novšou; lepšie po anglicky než nič. */
-async function slova(jazyk: string) {
-  const znamy = JAZYKY.find((j) => j === jazyk) ?? 'en'
-  return slovaUpozorneni(await textyV(znamy), znamy === vzhlad.teraz.jazyk ? txt().kod : KODY[znamy])
-}
+import { slova } from './slova'
 
 let ohlasovanie = Promise.resolve()
 /** Povie jadru, čo ukázal systém bez aplikácie, aby to nezaznelo druhý raz. Kto sa opýta uprostred, počká. */

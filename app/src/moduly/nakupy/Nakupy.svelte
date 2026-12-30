@@ -233,6 +233,13 @@
     return () => clearTimeout(casovac)
   })
 
+  /** Android vie zoznam dať na plochu telefónu; ponúkne sa len pri tom, ktorý tam naozaj bude (lib/nakup-na-ploche.ts). */
+  let naPlochu = $state(false)
+  $effect(() => {
+    if (viditelne) void platforma.plocha?.stav().then((s) => (naPlochu = s.daSa && !s.pridany), () => {})
+  })
+  const patriNaPlochu = $derived((void nastavenia.hodnota, vybrany?.okruh === 'vsetci' && vybrany.id === predvolenyZoznam()?.zoznam))
+
   const nastavTriedenie = (triedenie: Triedenie) => void skus(() => priestor!.zoznamy.hlavicky.uprav(vybrany!.id, { triedenie }))
 
   const menu = $derived.by((): readonly PolozkaMenu[] => {
@@ -246,6 +253,7 @@
       { text: t.poradie, ikona: 'obchod', akcia: () => (okno = { druh: 'poradie' }) },
       ...(lista.zapnuty('pripomienky') ? [{ text: txt().zapis.pripomenut, ikona: 'pripomienky' as const, akcia: () => (okno = { druh: 'pripomenut' }) }] : []),
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
+      ...(naPlochu && patriNaPlochu ? [{ text: t.naPlochu, ikona: 'telefon' as const, akcia: () => void platforma.plocha?.pridaj() }] : []),
       { text: txt().spolocne.premenovat, ikona: 'pero', akcia: () => (okno = { druh: 'premenuj' }) },
       { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') },
       ...(vybrany.id === priestor.zoznamy.predvoleny.hodnota() ? [] : [{ text: t.zmazatZoznam, ikona: 'kos' as const, nebezpecne: true, akcia: () => void zmazZoznam() }]),

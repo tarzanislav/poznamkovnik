@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plan_necitatelny">Öffne Poznámkovník, damit deine Erinnerungen weiter ankommen.</string>
+    <!-- Nákup na ploche (0020): názov v ponuke okienok, opis a veta, kým nie je čo ukázať. -->
+    <string name="plocha_nazov">Einkauf</string>
+    <string name="plocha_opis">Deine Einkaufsliste aus Poznámkovník</string>
+    <string name="plocha_otvor">Tippe und öffne Poznámkovník, dann erscheint die Liste hier.</string>
+    <string name="plocha_ukazka_1">Milch</string>
+    <string name="plocha_ukazka_2">Brot</string>
+    <string name="plocha_ukazka_3">Äpfel</string>
 </resources>

@@ -153,7 +153,11 @@
   async function pripojDorucovanie(jadro: Jadro) {
     await new Promise((s) => setTimeout(s, 500))
     const pripoj = await import('./moduly/pripomienky/nacitaj').then((m) => m.nacitajDorucovanie())
-    if (stav.stav === 'pripravene' && stav.jadro === jadro) zrusDorucovanie = pripoj(jadro)
+    const { plocha } = platforma
+    const naPloche = plocha && (await import('./lib/nakup-na-ploche'))
+    if (stav.stav !== 'pripravene' || stav.jadro !== jadro) return
+    const zrus = [pripoj(jadro), plocha && naPloche?.drzPlochu(jadro, plocha, () => ({ t: txt(), jazyk: vzhlad.teraz.jazyk, hodiny: vzhlad.teraz.hodiny }), () => document.visibilityState === 'hidden')]
+    zrusDorucovanie = () => zrus.forEach((f) => f?.())
   }
 
   /** Úložisko už videla novšia verzia; keď je na serveri, prejde sa na ňu hneď. */

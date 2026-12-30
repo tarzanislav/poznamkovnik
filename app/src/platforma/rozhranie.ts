@@ -75,6 +75,32 @@ export interface Telefon {
   nastavenia(co: 'upozornenia' | 'aplikacia'): Promise<VysledokUkonu>
 }
 
+/** Čo je na ploche telefónu (0020). Rovnaký tvar pozná Plocha.kt. */
+export interface ObsahPlochy {
+  readonly nadpis: string
+  /** Kedy zariadenie naposledy malo všetko zo servera: „30. 12. 17:05“. Prázdne = ešte nikdy. */
+  readonly kedy: string
+  readonly veci: readonly { readonly nazov: string; readonly mnozstvo: string }[]
+  /** Koľko vecí treba kúpiť spolu, aj tých, ktoré v `veci` už nie sú. */
+  readonly spolu: number
+  /** Jedna veta namiesto vecí: všetko je kúpené, zoznam je prázdny alebo ho človek nechce ukazovať. */
+  readonly veta: string
+  /** Adresa za mriežkou, ktorá sa otvorí po ťuknutí. */
+  readonly kam: string
+}
+
+/** Nákup na ploche telefónu s Androidom (docs/rozhodnutia/0020). */
+export interface PlochaTelefonu {
+  /** `daSa`: telefón ho vie pridať z aplikácie; `pridany`: aspoň jeden už na ploche je. */
+  stav(): Promise<{ readonly daSa: boolean; readonly pridany: boolean }>
+  /** Telefón sa ešte opýta sám; ako sa človek rozhodol, nepovie. */
+  pridaj(): Promise<VysledokUkonu>
+  /** Kto si ho na plochu nedal, tomu sa nič neuloží ani nenakreslí. Bez obsahu ukáže len „Otvor Poznámkovník“. */
+  ukaz(obsah: ObsahPlochy | undefined): Promise<void>
+  /** Telefón aplikáciu na pozadí na chvíľu zobudil; po splnení ju zase uspí. Vracia zrušenie. */
+  priZobudeni(praca: () => Promise<void>): () => void
+}
+
 /** Skratka, ktorá platí v celom systéme; `kod` je číslo klávesu vo Windows (`KeyboardEvent.keyCode`). */
 export interface Skratka {
   readonly ctrl: boolean
@@ -183,6 +209,8 @@ export interface ObalPlatformy {
   readonly webPush?: WebPush
   /** Android a Windows. */
   readonly telefon?: Telefon
+  /** Len Android. */
+  readonly plocha?: PlochaTelefonu
   readonly windows?: PocitacWindows
   /** Ktoré upozornenia ukázal systém sám, bez otvorenej aplikácie; každé vráti raz. Chýba, kde to nevie. */
   ukazane?(): Promise<readonly UkazaneUpozornenie[]>

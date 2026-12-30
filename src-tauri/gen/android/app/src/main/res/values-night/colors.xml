@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="pozadie">#FF1F2621</color>
+    <color name="plocha_podklad">#FF29322C</color>
+    <color name="plocha_text">#FFEDF2EE</color>
+    <color name="plocha_tichy">#FFB4C0B8</color>
+    <color name="plocha_pero">#FFA9D3BB</color>
 </resources>
