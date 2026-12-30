@@ -27,8 +27,9 @@
 
   let pole: HTMLInputElement
   $effect(() => {
-    const zaostri = () => document.activeElement === document.body && pole.focus()
+    const zaostri = () => document.hasFocus() && document.activeElement === document.body && pole.focus()
     addEventListener('focus', zaostri)
+    zaostri()
     return () => removeEventListener('focus', zaostri)
   })
 

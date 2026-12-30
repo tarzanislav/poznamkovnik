@@ -11,9 +11,11 @@
   let editor = $state<{ zaostri: () => void }>()
   // Kto lístok práve prilepil alebo naň prešiel klávesnicou, môže hneď písať. Kurzor, ktorý už niekde je, ostane tam.
   $effect(() => {
-    const zaostri = () => document.activeElement === document.body && editor?.zaostri()
+    const zaostri = () => document.hasFocus() && document.activeElement === document.body && editor?.zaostri()
     addEventListener('focus', zaostri)
-    return () => removeEventListener('focus', zaostri)
+    // Okno mohlo dostať klávesnicu skôr, než editor načítal text.
+    const casovac = editor && setTimeout(zaostri, 50)
+    return () => (removeEventListener('focus', zaostri), clearTimeout(casovac))
   })
 </script>
 
