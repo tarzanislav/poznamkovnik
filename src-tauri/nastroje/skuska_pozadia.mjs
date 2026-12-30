@@ -195,9 +195,9 @@ await skusaj(async () => { if (!budik()) throw new Error('budík nie je') }, 10)
 spusti()
 s = await pripoj()
 await skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector('.appka')`))) throw new Error('aplikácia sa neotvorila') })
-const ohlas = () => s.vyhodnot(`window.__TAURI_INTERNALS__.invoke('plugin:obal|budiky_ohlas', { obsah: JSON.stringify({ kanal: 'News', hlasenia: [
+const ohlas = (kolko = 2) => s.vyhodnot(`window.__TAURI_INTERNALS__.invoke('plugin:obal|budiky_ohlas', { obsah: JSON.stringify({ kanal: 'News', hlasenia: [
   { kluc: 'nakup', nadpis: 'Nakupskusobny', text: 'Textskusobny', verejny: 'Verejneskusobne', kam: 'nakupy/skusobny' },
-  { kluc: 'pridelene', nadpis: 'Pridelskusobne', text: 'x', verejny: 'y', kam: 'pripomienky/' }] }) }).then(() => true)`)
+  { kluc: 'pridelene', nadpis: 'Pridelskusobne', text: 'x', verejny: 'y', kam: 'pripomienky/' }].slice(0, ${kolko}) }) }).then(() => true)`)
 const oznamenia = () => shell('dumpsys notification --noredact').split('Notification List:')[1]?.split(/\n {2}\S/)[0] ?? ''
 await ohlas()
 await pockaj(1500)
@@ -209,6 +209,15 @@ await skusaj(async () => { if (!/Nakupskusobny/.test(oznamenia()) || !/Pridelsku
 shell('cmd statusbar expand-notifications')
 await pockaj(2000)
 snimka('4-novinky')
+// Dve naraz telefón zbalí do jedného a ťuknutie na ne len otvorí aplikáciu; preto sa skúša jedna.
+shell('cmd statusbar collapse')
+spusti()
+await pockaj(2500)
+await domov()
+await ohlas(1)
+await pockaj(1500)
+shell('cmd statusbar expand-notifications')
+await pockaj(2000)
 await tukni('Nakupskusobny')
 await skusaj(async () => { const h = await s.vyhodnot('location.hash'); if (!h.startsWith('#/nakupy')) throw new Error(h) }, 20, 500).then(() => over(true, 'ťuknutie otvorí nákup'), (e) => over(false, `ťuknutie: ${e.message}`))
 await pockaj(1000)
