@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Upozornenia v Nastaveniach. Kde sa do zavretej aplikácie doručiť nedajú, ostane len voľba o nových veciach v nákupe:
-     oznam a pípnutie v otvorenej aplikácii sa musí dať vypnúť všade. -->
+<!-- Upozornenia v Nastaveniach. Kde sa do zavretej aplikácie doručiť nedajú, ostanú len voľby o tom, čo urobí niekto
+     z rodiny: oznam a pípnutie v otvorenej aplikácii sa musí dať vypnúť všade. -->
 <script lang="ts">
-  import { NASTAVENIE_NAKUPU, type VolbaNakupu } from '@poznamkovnik/jadro'
+  import { NASTAVENIE_NAKUPU, NASTAVENIE_PRIDELENYCH, type VolbaNakupu } from '@poznamkovnik/jadro'
   import { jadro, skus } from '../../lib/app.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznamChybu } from '../../lib/toasty.svelte'
@@ -28,7 +28,9 @@
   const priestorRodiny = sleduj(() => rodina.priestor)
   const nakup = sleduj(() => nastavenia.zariadenie<VolbaNakupu>(NASTAVENIE_NAKUPU, 'raz'))
   const sNakupom = $derived(priestorRodiny.hodnota !== undefined && ucet.hodnota?.moduly['nakupy'] !== false && nakup.nacitane)
-  const nastavNakup = (v: VolbaNakupu) => void skus(() => nastavenia.nastavZariadenie(NASTAVENIE_NAKUPU, v))
+  const pridelene = sleduj(() => nastavenia.zariadenie<VolbaNakupu>(NASTAVENIE_PRIDELENYCH, 'raz'))
+  const sPridelenymi = $derived(priestorRodiny.hodnota !== undefined && ucet.hodnota?.moduly['pripomienky'] !== false && pridelene.nacitane)
+  const nastav = (kluc: string, v: VolbaNakupu) => void skus(() => nastavenia.nastavZariadenie(kluc, v))
 
   async function prepni(ano: boolean) {
     try {
@@ -42,22 +44,25 @@
   }
 </script>
 
-{#snippet oNakupe()}
+{#snippet oRodine()}
+  {#if sPridelenymi}
+    <Prepinac nazov={ptxt().pridelene.upozornit} popis={ptxt().dorucenie.prepinacPopis} zapnute={pridelene.hodnota !== 'nie'} zmena={(ano) => nastav(NASTAVENIE_PRIDELENYCH, ano ? 'raz' : 'nie')} />
+  {/if}
   {#if sNakupom}
-    <Prepinac nazov={ptxt().nakup.upozornit} popis={ptxt().nakup.upozornitPopis} zapnute={nakup.hodnota !== 'nie'} zmena={(ano) => nastavNakup(ano ? 'raz' : 'nie')} />
+    <Prepinac nazov={ptxt().nakup.upozornit} popis={ptxt().nakup.upozornitPopis} zapnute={nakup.hodnota !== 'nie'} zmena={(ano) => nastav(NASTAVENIE_NAKUPU, ano ? 'raz' : 'nie')} />
     {#if nakup.hodnota !== 'nie'}
-      <Prepinac nazov={ptxt().nakup.opakovat} popis={ptxt().nakup.opakovatPopis} zapnute={nakup.hodnota === 'opakovane'} zmena={(ano) => nastavNakup(ano ? 'opakovane' : 'raz')} />
+      <Prepinac nazov={ptxt().nakup.opakovat} popis={ptxt().nakup.opakovatPopis} zapnute={nakup.hodnota === 'opakovane'} zmena={(ano) => nastav(NASTAVENIE_NAKUPU, ano ? 'opakovane' : 'raz')} />
     {/if}
   {/if}
 {/snippet}
 
-{#if stav.nacitane && preco !== 'spolocne' && (sNakupom || (preco !== 'server' && ['pripomienky', 'dni', 'napady'].some((m) => ucet.hodnota?.moduly[m] !== false)))}
+{#if stav.nacitane && preco !== 'spolocne' && (sNakupom || sPridelenymi || (preco !== 'server' && ['pripomienky', 'dni', 'napady'].some((m) => ucet.hodnota?.moduly[m] !== false)))}
   <section class="harok" aria-label={ptxt().dorucenie.nadpis}>
     {#if preco === 'plocha' || preco === 'nevie' || preco === 'server'}
       <h2>{ptxt().dorucenie.nadpis}</h2>
       {#if preco !== 'server'}<p class="tlmene">{ptxt().dorucenie.preco[preco]}</p>{/if}
       {#if preco === 'plocha'}<ZapnutUpozornenia {preco} />{/if}
-      {@render oNakupe()}
+      {@render oRodine()}
     {:else}
       <div>
         <Prepinac nazov={ptxt().dorucenie.prepinac} popis={ptxt().dorucenie.prepinacPopis} bind:zapnute zmena={(ano) => void prepni(ano)} />
@@ -70,7 +75,7 @@
       {#if platforma.telefon && !__WINDOWS__ && zapnute}
         <button class="tl tiche" onclick={() => (navod = true)}>{ptxt().dorucenie.navod.nadpis}</button>
       {/if}
-      {@render oNakupe()}
+      {@render oRodine()}
       {#if ucet.hodnota}
         <Prepinac nazov={ptxt().dorucenie.skryt} popis={ptxt().dorucenie.skrytPopis} zapnute={ucet.hodnota.skryt_text_upozorneni} zmena={(ano) => void skus(() => nastavenia.upravUcet({ skryt_text_upozorneni: ano }))} />
       {/if}

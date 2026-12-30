@@ -1,6 +1,6 @@
 # 0021 – Vlastná fotka pri recepte
 
-- Stav: návrh z 30. 12. 2026, čaká na súhlas koordinátora. Kde zadanie nechalo voľnosť, rozhodol pomocník; také miesta sú v časti „Rozhodnuté bez vlastníka“.
+- Stav: hotové 30. 12. 2026. Kde zadanie nechalo voľnosť, rozhodol pomocník; také miesta sú v časti „Rozhodnuté bez vlastníka“.
 - Nahrádza bod 1 v „Rozhodnuté bez vlastníka“ v 0012 („Fotka jedla nie je“). Stavia na 0017: fotka receptu je tá istá vec ako fotka v poznámke, len jej vlastníkom je recept.
 - **Server ani protokol sa nemenia.**
 
@@ -84,4 +84,4 @@ Platí všetko z 0017 a robí to ten istý kód (`packages/jadro/src/moduly/pril
 | fotka v otvorenom recepte a jej ponuka | `app/src/moduly/recepty/FotkaReceptu.svelte`, `fotka.ts` |
 | fotka v zozname a na Prehľade | `app/src/moduly/recepty/ObrazokJedla.svelte` |
 
-Strážia to R110 až R116 (`packages/jadro/test/fotka-receptu.test.ts`, séria `SERIA=fotky-receptov` v `zbiehanie.test.ts`), `app/test/fotka-receptu.test.ts` a `fotka_receptu` v časti `v4` v `skusky/skusky.py`.
+Strážia to R110 až R116 (`packages/jadro/test/fotka-receptu.test.ts`, séria `SERIA=fotky-receptov` v `zbiehanie.test.ts`), `app/test/fotka-receptu.test.ts` a časť `v5` Skúšobne.

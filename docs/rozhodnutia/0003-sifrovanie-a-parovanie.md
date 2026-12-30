@@ -321,6 +321,7 @@ Miestne dokumenty nie sú šifrované vlastným kľúčom; chráni ich zariadeni
 | kto kedy píše, koľko bajtov; adresy IP, verziu aplikácie | záchranný kód, `koren`, kľúče a semienka |
 | Id a veľkosti príloh; zoznam príloh v náhrobku | obsah príloh |
 | po zapnutí upozornení (0009): adresu odberu každého zariadenia, časy a počet upozornení, lístky VAPID a ich verejný kľúč | text upozornení, kľúče odberu `p256dh` a `auth`, tajný kľúč lístkov |
+| zvončeky rodiny (0019, 0022): ktorý člen a kedy pridal do nákupu alebo komu pridelil pripomienku a kto a kedy sa na to pozrel | čo pribudlo a čo sa pripomína |
 
 ## 10. Miesto pre neskoršie veci – bez implementácie
 

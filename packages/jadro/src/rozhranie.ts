@@ -640,6 +640,8 @@ export interface TextyUpozorneni {
   readonly vyzva: TextUpozornenia;
   /** V spoločnom nákupe pribudlo niečo nové; čo, to upozornenie nevie. */
   nakup(skryty: boolean): TextUpozornenia;
+  /** Niekto z rodiny mi pridelil pripomienku; ktorú a kto, to upozornenie nevie. */
+  pridelene(skryty: boolean): TextUpozornenia;
   /** Pred nadpis upozornenia, ktoré prišlo neskoro. */
   readonly zmeskane: string;
   /** Slová, ktoré telefón s Androidom ukáže bez aplikácie. Skloňovať podľa počtu nevie. */
@@ -783,6 +785,16 @@ export interface ZvoncekNakupu {
   /** Človek má zoznam na očiach: nové veci v ňom už nie sú nové a na žiadnom jeho zariadení kvôli nim nezazvoní. */
   videne(zoznam: Id): Promise<void>;
   /** Človek sa o nových veciach dozvedel inak (oznam v aplikácii); nové ostávajú, len už nezazvonia. */
+  zbadane(): void;
+}
+
+// Zvonček pridelenej pripomienky (0022).
+
+/** Kľúč v nastaveniach zariadenia: má sa ozvať, keď mi niekto pridelí pripomienku? `nie` alebo predvolené `raz`. */
+export const NASTAVENIE_PRIDELENYCH = 'pridelene-zvoni';
+
+export interface ZvoncekPridelenych {
+  /** Človek o tom, čo mu niekto pridelil, už vie; na žiadnom jeho zariadení kvôli tomu nezazvoní. */
   zbadane(): void;
 }
 
@@ -1815,6 +1827,7 @@ export interface Jadro {
   readonly nastavenia: Nastavenia;
   readonly upozornenia: Upozornenia;
   readonly nakup: ZvoncekNakupu;
+  readonly pridelene: ZvoncekPridelenych;
   readonly zaloha: Zaloha;
   readonly odkazy: Odkazy;
   /**

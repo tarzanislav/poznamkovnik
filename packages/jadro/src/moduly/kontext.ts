@@ -2,7 +2,7 @@
 import type { IdHex } from '@poznamkovnik/protokol'
 import { Chyba } from '../chyby'
 import type { Kam, SpravcaDokumentov } from '../dokumenty/spravca'
-import { type Okruh, type Rola, VRATIT_DO_MS, type Vratitelne } from '../rozhranie'
+import { type Id, type Okruh, type Rola, VRATIT_DO_MS, type Vratitelne } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import type { RiadokDokumentu } from '../ulozisko/databaza'
 
@@ -32,6 +32,10 @@ export interface KontextPriestoru {
   odosli(): void
   /** Do zoznamu rodiny pribudla vec; ostatným to má zazvoniť (0019). */
   pridane(zoznam: IdHex, okruh: 0 | 1): void
+  /** Vec v dokumente som niekomu pridelil; jemu to má zazvoniť (0022). */
+  pridelene(dok: IdHex, vec: Id): void
+  /** Vec, ktorú mi niekto pridelil, som práve videl. */
+  pridelenaVidena(): void
   /** Vráti dokument z miestneho koša (0001 §8); pokračuje pod novým Id. */
   vratZMiestnehoKosa(dok: IdHex): Promise<void>
   /** Dokument, ktorého obsah nie je v zariadení ani na serveri, dá do miestneho koša; `false`, keď to tak nie je. */

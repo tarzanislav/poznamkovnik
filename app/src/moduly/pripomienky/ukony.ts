@@ -37,7 +37,11 @@ export async function vybav(z: Uloha): Promise<void> {
 
 export const vratMedziNevybavene = (z: Uloha) => skus(() => kolekcia(z).zrusHotovo(z.id))
 export const prijmi = (z: Uloha) => skus(() => kolekcia(z).prijmi(z.id))
-export const oznacVidene = (z: Uloha) => void kolekcia(z).oznacVidene(z.id).catch(() => {})
+/** Vec, ktorú mi niekto pridelil, mám pred očami; upozornenie na ňu na zamknutej obrazovke už netreba. */
+export const oznacVidene = (z: Uloha) => {
+  void kolekcia(z).oznacVidene(z.id).catch(() => {})
+  void platforma.webPush?.zhasni('pridelene').catch(() => {})
+}
 
 export async function zmaz(z: Uloha): Promise<void> {
   const v = await skus(() => kolekcia(z).zmaz(z.id))

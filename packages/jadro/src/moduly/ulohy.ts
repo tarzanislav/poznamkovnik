@@ -351,8 +351,11 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
     return true
   }
 
-  protected async zapis(id: Id, ucel: string, f: (zaznam: T) => Zapis): Promise<void> {
-    await (await this.#najdi(id)).zmenZaznam(id, ucel, (m, zaznam) => zapisDo(m, f(zaznam)))
+  /** Vráti dokument, v ktorom záznam je. */
+  protected async zapis(id: Id, ucel: string, f: (zaznam: T) => Zapis): Promise<Id> {
+    const c = await this.#najdi(id)
+    await c.zmenZaznam(id, ucel, (m, zaznam) => zapisDo(m, f(zaznam)))
+    return c.kam.dok
   }
 
   /** Zápis, ktorý sa dá vrátiť. Vráti sa len to, čo odvtedy nezmenil nikto iný. */
@@ -374,16 +377,19 @@ abstract class Ulohy<T extends Zaznam & Pridelenie> implements KolekciaUloh<T> {
   }
 
   async pridel(id: Id, komu: IdClena | undefined): Promise<void> {
-    await this.zapis(id, 'pridel', () => pridelenie(komu, this.k.ja, this.k.teraz()))
+    this.k.pridelene(await this.zapis(id, 'pridel', () => pridelenie(komu, this.k.ja, this.k.teraz())), id)
   }
   async prijmi(id: Id): Promise<void> {
     await this.zapis(id, 'prijmi', (z) => prijatie(z, this.k.ja, this.k.teraz()))
+    this.k.pridelenaVidena()
   }
   async oznacVidene(id: Id): Promise<void> {
     const c = await this.#najdi(id)
     // Najprv sa pozrie, aby otvorenie zoznamu nezapisovalo nič, čo netreba.
     const z = await c.jeden(id).pripravene()
-    if (z !== undefined && zobrazenie(z, this.k.ja, this.k.teraz()) !== undefined) await c.zmenZaznam(id, 'videne', (m, teraz) => zapisDo(m, zobrazenie(teraz, this.k.ja, this.k.teraz()) ?? {}))
+    if (z === undefined || zobrazenie(z, this.k.ja, this.k.teraz()) === undefined) return
+    await c.zmenZaznam(id, 'videne', (m, teraz) => zapisDo(m, zobrazenie(teraz, this.k.ja, this.k.teraz()) ?? {}))
+    this.k.pridelenaVidena()
   }
   hotovo(id: Id): Promise<Vratitelne> {
     return this.vybav(id)

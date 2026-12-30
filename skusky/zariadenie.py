@@ -380,6 +380,15 @@ class Zariadenie:
         self.s.get_by_label("Nová pripomienka").locator("visible=true").fill(veta)
         self.s.locator(".pripomienky .pridat").locator("visible=true").click()
 
+    def pridel(self, veta: str, nazov: str, komu: str) -> None:
+        """Zapíše pripomienku a v jej okne ju pridelí členovi."""
+        self.pripomen(veta)
+        self.uloha(nazov).locator(".otvor").click()
+        okno = self.s.get_by_role("dialog")
+        okno.locator("label").filter(has_text=komu).click()
+        okno.get_by_role("button", name="Uložiť").click()
+        okno.wait_for(state="detached")
+
     def uloha(self, nazov: str):
         return self.s.locator(".uloha").filter(has=self.s.locator(".nazov", has_text=re.compile(f"^{re.escape(nazov)}$")))
 

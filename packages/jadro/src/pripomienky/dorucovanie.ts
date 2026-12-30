@@ -14,7 +14,7 @@ import type { Odber, ZaznamZariadenia } from '../ucet/dokument'
 import { Rad } from '../zamok'
 import { novyKlucListkov, podpisovacListkov, zasifrujUpozornenie } from './balik'
 import { DEN, pasmoZariadenia } from './cas'
-import { type Budik, budik, NAKUP, obsahBalika, VYZVA } from './obsah'
+import { type Budik, budik, NAKUP, obsahBalika, PRIDELENE, VYZVA } from './obsah'
 import { planUpozorneni } from './plan'
 import { type Vyber, vyberNaServer } from './vyber'
 
@@ -321,7 +321,7 @@ export class DorucovanieZariadenia implements Dorucovanie {
   /** Kľúče toho, čo upozornenie ukázalo; súhrn sa rozloží podľa plánu z času, keď zaznel. */
   #rozloz({ kluc, kedy }: UkazaneUpozornenie): readonly string[] {
     const plan = planUpozorneni(kedy, this.#zaznamy ?? NIC, { ja: this.o.ja(), pasmo: pasmoZariadenia(), tiche_hodiny: this.o.nastavenia().tiche_hodiny, zaznelo: this.#odozvy(this.o.toto), dopredu: 0, lenBuduce: true })
-    return kluc === VYZVA || kluc === NAKUP ? [] : (plan.find((u) => u.kluc === kluc)?.kluce ?? [kluc])
+    return [VYZVA, NAKUP, PRIDELENE].includes(kluc) ? [] : (plan.find((u) => u.kluc === kluc)?.kluce ?? [kluc])
   }
 
   /** Odozvu ostatné moje zariadenia potrebujú, len keď od nej závisí ďalšie upozornenie. */
@@ -369,7 +369,7 @@ export class DorucovanieZariadenia implements Dorucovanie {
 
   // ───────── Porovnanie a odoslanie ─────────
 
-  /** Odber pre zvonček nákupu (0019): `null` = upozornenia tu zapnuté nie sú, `undefined` = ešte sa to nevie. */
+  /** Odber pre zvončeky (0019, 0022): `null` = upozornenia tu zapnuté nie sú, `undefined` = ešte sa to nevie. */
   odberZvonceka(): Odber | null | undefined {
     const mam = this.#mojOdber()
     if (mam === undefined) return null
@@ -380,7 +380,7 @@ export class DorucovanieZariadenia implements Dorucovanie {
   texty(jazyk: string): Promise<TextyUpozorneni> | undefined {
     return this.#obal?.texty(jazyk)
   }
-  /** Služba odber odmietla pri zvončeku nákupu; tento priestor by sa o tom dozvedel až pri ďalšej pripomienke. */
+  /** Služba odber odmietla pri zvončeku; tento priestor by sa o tom dozvedel až pri ďalšej pripomienke. */
   odberNeplati(adresa: string): void {
     this.#odmietnuta = adresa
     this.over()

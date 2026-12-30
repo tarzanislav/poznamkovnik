@@ -565,4 +565,52 @@ describe('upozornenia do zavretej aplikácie a skutočný Worker', () => {
       await sluzba.zavri()
     }
   })
+
+  test('R125 zvonček pridelenej pripomienky (0022): čo otec pridelí mame, zazvoní na jej zavretom telefóne raz a nikto cestou nevie, čo to je ani od koho', async () => {
+    const sluzba = await spustiSkusobnuSluzbu()
+    const zapnuty = await spustiSkusobnyServer({ nastavenia: { UCTY_MAX: '1000', UPOZORNENIA: 'zapnute', SKUSOBNA_SLUZBA: sluzba.url } })
+    try {
+      siet = new SkutocnaSiet(zapnuty.url)
+      const [mama, otec] = [zariadenie('mama'), zariadenie('otec')]
+      await mama.novyUcet('Mama')
+      await pockaj(mama.jadro.rodina.zaloz('Naša rodina'))
+      await zosynchronizovane(mama)
+      await pridajClena(mama, otec, 'Otec', 'dospely')
+      await zosynchronizovane(mama, otec)
+      const r = rodinny(mama).kontext.id
+      const otecZariadenie = otec.jadro.toto.kluce.id
+      await pockaj(mama.jadro.nastavenia.upravUcet({ tiche_hodiny: [] }))
+      const push = new SkusobnyPush('mozno').pripoj(mama)
+      await kym(() => mama.jadro.upozornenia.dorucovanie.stav.nacitane(), 'stav')
+      expect(await pockaj(mama.jadro.upozornenia.dorucovanie.zapni())).toEqual({ stav: 'zapnute' })
+      const ulozene = async () => (await zapnuty.sql<{ v: string }>(r, "SELECT v FROM meta WHERE k LIKE 'zvon%'")).map((x) => x.v).join('\n')
+      await kym(async () => (await ulozene()).includes(push.aktualny!.adresa), 'zvonček na serveri')
+      await pockaj(mama.jadro.zatvor())
+
+      const { pripomienky } = rodinny(otec)
+      for (const nazov of ['KANARIK kostým', 'KANARIK chlieb']) {
+        const { id } = await pockaj(pripomienky.pridaj({ nazov, termin: { datum: '2030-01-01', cas: '07:00', pasmo: 'Europe/Bratislava' }, predstihy: [0], stupnovanie: 'vypnute', stav: 'aktivna' }))
+        await pockaj(pripomienky.pridel(id, idClena(mama)))
+      }
+      await zosynchronizovane(otec)
+      const zvonenia = async () => (await zapnuty.sql<{ v: string }>(r, "SELECT CAST(v AS TEXT) AS v FROM meta WHERE k = 'zvonenia'"))[0]?.v ?? ''
+      await kym(async () => (await zvonenia()).includes('"kedy"'), 'zvonenie naplánované')
+      expect(await zvonenia()).not.toContain(otecZariadenie)
+      await zapnuty.posunHodiny(2 * 60_000)
+      await zapnuty.budik(r)
+      await zapnuty.posunHodiny(3_600_000)
+      await zapnuty.budik(r)
+      expect(sluzba.prijate).toHaveLength(1)
+      const [doslo] = sluzba.prijate
+      expect(await push.otvor(doslo!)).toMatchObject({ title: 'Pripomienky sk', body: 'Niekto ti pridelil pripomienku', data: { kluc: 'pridelene' } })
+      expect(`${await ulozene()}${JSON.stringify(doslo!.hlavicky)}`).not.toContain('KANARIK')
+      const [, listok, kluc] = /^vapid t=([^,]+), k=(.+)$/u.exec(doslo!.hlavicky['authorization']!)!
+      expect(await overListok(listok!, zB64(kluc!))).toMatchObject({ aud: 'https://fcm.googleapis.com', sub: 'https://app.example' })
+    } finally {
+      for (const z of otvorene) await z.jadro?.zatvor().catch(() => {})
+      otvorene = []
+      await zapnuty.zastav()
+      await sluzba.zavri()
+    }
+  })
 })

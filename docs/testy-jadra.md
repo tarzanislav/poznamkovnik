@@ -20,7 +20,7 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
 | **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10, U30–U36; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R80–R99, R110–R116; V5 (vypnuté prílohy), V8, V13 |
-| pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; R100–R104 (0019, celú cestu v prehliadači skúša časť `y2` Skúšobne); V23–V28; E16 |
+| pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; R100–R104 (0019, celú cestu v prehliadači skúša časť `y2` Skúšobne); R120–R125 (0022, časť `y3`); V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
 ## Ako testy bežia
@@ -31,7 +31,7 @@ Vitest; klient s `fake-indexeddb` a náhradou `navigator.locks`, server je skuto
 
 **Pred vydaním 0.2.0** (24. 12. 2026) na kóde 3c8328a prešli semienka 1 až 14 vo všetkých sériách (S2, R33, R53, R57, R63, R67; 2 aj 4 zariadenia, spolu 364 testov), chyba sa nenašla. Semienka 15 až 50 vtedy nebežali: miestny stroj bol preťažený a séria sa ukončila. **25. 12. 2026 nad spojeným celkom** (e125a99, všetky moduly aj fotky) prešli na GitHube semienka 1 až 50 a 201 až 218 vo všetkých sériách. Predtým dlhá séria našla štyri chyby, ktoré bežné skúšky nezachytili: U32, U33, U34 a R94. **26. 12. 2026 po nezávislej kontrole fotiek** (204b7e1) tie isté semienka znova: prešlo všetko okrem jedného prípadu receptov (semienko 24), v ktorom skúška sama napísala množstvo „0“ a potom čakala, že staršie príspevky receptov platia ďalej. Vstup skúšky je opravený, aplikácia sa nemenila.
 
-**Skutočný prechod** (časti j12 až j14 Skúšobne, `skusky/prechod.py`) dopĺňa vzorky z testu S7: aplikácia aj server sa zostavia z kódu vydania, ktoré majú ľudia (commit je v súbore napevno), cez obrazovku sa v nich vyrobí všetko, čo vedia, a na tej istej adrese sa nasadí tento kód. Porovnáva sa telo každej poznámky aj s úpravou textu, každá vec na každom zozname, zošity a kôš, tiež bez internetu. Časť j13 drží v rodine obe verzie naraz, časť j14 vráti server na vydanú verziu a zasa späť. To isté v obale pre Android skúša emulátor (`src-tauri/nastroje/skuska_emulator.mjs`, krok „skutočný prechod“).
+**Skutočný prechod** (časti j12 až j15 Skúšobne, `skusky/prechod.py`) dopĺňa vzorky z testu S7: aplikácia aj server sa zostavia z kódu vydania, ktoré majú ľudia (commit je v súbore napevno), cez obrazovku sa v nich vyrobí všetko, čo vedia, a na tej istej adrese sa nasadí tento kód. Porovnáva sa telo každej poznámky aj s úpravou textu, každá vec na každom zozname, zošity a kôš, tiež bez internetu. Časť j13 drží v rodine obe verzie naraz, časť j14 vráti server na vydanú verziu a zasa späť, časť j15 to isté urobí s verziou, z ktorej vyšiel zvonček pridelených pripomienok (0022). To isté v obale pre Android skúša emulátor (`src-tauri/nastroje/skuska_emulator.mjs`, krok „skutočný prechod“).
 
 `stav(Z)` = kanonický JSON všetkých dokumentov zariadenia a jeho SHA-256.
 
@@ -269,6 +269,12 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R114 | **Staršia verzia v rodine:** fotku receptu odstráni len v zázname, recept presunie bez obrázka; neznáme pole pri fotke. | Obrázok bez záznamu ide do koša, chýbajúci sa doplní, neznáme pole prežije. | S7, 0021 | hotovy |
 | R115 | **Záloha s fotkou receptu**, ktorú robí ten, kto fotku nepridal; dovoz na iný účet dvakrát. | Fotka aj otočenie sa vrátia, ostatným ide prekreslená, druhý dovoz nepridá nič. | U6, 0021 | hotovy |
 | R116 | **Náhodné série** ako R89 nad receptmi (pridanie s výmenou, odstránenie, otočenie, kôš, presun). Celok: `SERIA=fotky-receptov SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | To isté ako R89. | 0021 | hotovy |
+| R120 | **Komu zazvoní pridelená pripomienka:** pridelenie, zmena príjemcu, zrušenie, premenovanie, „Beriem“, vybavenie, zmazanie a vrátenie, vec len pre dospelých, môj priestor; bez internetu, po odchode z aplikácie a po reštarte. | Len tomu, komu vec patrí vo chvíli odoslania, raz a až po potvrdení zmeny; nikdy sebe, dieťaťu na vec dospelých ani za zmenu, ktorá sa pridelenia netýka. | 0022 | hotovy |
+| R121 | **Pridelené som videl:** na zozname, ťuknutím na „Beriem“, v ozname, bez internetu; vec otvorí ten, komu nepatrí. | Server sa to dozvie raz a až po zazvonení, o nákupe tým nepovie nič. Cudzie otvorenie nikoho neumlčí. | 0022 | hotovy |
+| R122 | **Druhý zvonček zariadenia:** zapnutie, vypnutie voľby, modulu a nákupu, skrytý text, odchod z účtu. | Balík má pevnú vetu a otvorí Pripomienky; oba zvončeky sú od seba nezávislé, bez zmeny sa nič neposiela a po vypnutí server zabudne. | 0022 | hotovy |
+| R123 | **Koľko zvoní pridelené** (server P1–P3): viac pridelení naraz, viac príjemcov, pridelenie sebe a cudziemu účtu, celý deň prideľovania popri nákupe, tiché hodiny. | Jedno zazvonenie každému vybranému; odstup 10 minút a 20 za deň zvlášť pre každý druh; kto pridelil, na serveri neostane; pár riadkov bez ohľadu na počet zariadení. | 0022 | hotovy |
+| R124 | **Čo z druhého zvončeka ostane na serveri** (P4, P5): odobratý člen, odpojené zariadenie, vypnutie jedného z dvoch, koniec lístkov, odmietnutý odber. | Nič; odmietnutie sa ohlási správou toho druhu, ktorého sa týka. | 0022 | hotovy |
+| R125 | **Rôzne verzie** (P6 a skutočný server): server 0.3.0, server bez doručovania, mená riadkov, šieste zariadenie. | Staršiemu serveru sa nepošle nič nové, nákup zvoní ďalej a po aktualizácii sa staré pridelenia neohlásia. Skutočný návrat servera skúšajú časti `j14` a `j15`. | 0022 | hotovy |
 
 ## V – Server
 
