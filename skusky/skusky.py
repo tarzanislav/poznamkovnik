@@ -2965,16 +2965,6 @@ def skuska_y2(s: Skuska) -> None:
     s.bez_chyb()
 
 
-def pridel_clenovi(z: Zariadenie, veta: str, nazov: str, komu: str) -> None:
-    """Zapíše pripomienku a v jej okne ju pridelí členovi."""
-    z.pripomen(veta)
-    z.uloha(nazov).locator(".otvor").click()
-    okno = z.s.get_by_role("dialog")
-    okno.locator("label").filter(has_text=komu).click()
-    okno.get_by_role("button", name="Uložiť").click()
-    okno.wait_for(state="detached")
-
-
 def skuska_y3(s: Skuska) -> None:
     """Zvonček pridelenej pripomienky: otvorená aplikácia povie, čo a od koho, zavretý telefón zazvoní len tomu, komu vec patrí; server ani služba nevedia, čo to je."""
     ovladaj("novy", nastavenia={"UPOZORNENIA": "zapnute"})
@@ -2991,8 +2981,11 @@ def skuska_y3(s: Skuska) -> None:
     otec.s.get_by_role("navigation").get_by_role("link").first.wait_for()
     otec.chod("pripomienky")
 
-    # Otvorená aplikácia na inej obrazovke. Prehliadač pustí zvuk, až keď sa človek stránky dotkol.
+    # Otvorená aplikácia na inej obrazovke. Prehliadač pustí zvuk, len keď sa človek stránky dotkol po tom, čo sa načítala
+    # časť s upozorneniami; tá príde až chvíľu po otvorení, aby ho nezdržala.
     mama.chod("poznamky")
+    mama.s.locator("main > .miesto").first.wait_for(state="attached", timeout=30_000)
+    mama.s.wait_for_timeout(1_000)
     mama.s.get_by_role("heading", level=1).first.click()
     mama.s.evaluate("""() => {
       window.pipnuti = 0
@@ -3005,7 +2998,7 @@ def skuska_y3(s: Skuska) -> None:
     okno.locator("label").filter(has_text="Mama").click()
     veta = okno.get_by_role("group", name="Komu").inner_text().replace("\u00a0", " ")
     otec.fot(str(s.priecinok / "y3-komu.png"))
-    s.over("telefón zvyčajne ozve o chvíľu" in veta and "môže zazvoniť aj tak" in veta, "pri „Komu“ je napísané, že tomu, kto má upozornenia zapnuté, telefón zazvoní")
+    s.over("telefón sa mu o chvíľu ozve" in veta and "Inak to uvidí, keď Poznámkovník otvorí" in veta, "pri „Komu“ je napísané, že tomu, kto má upozornenia zapnuté, telefón zazvoní")
     okno.get_by_role("button", name="Uložiť").click()
     oznam = mama.s.locator(".toast").filter(has_text="Od: Otec: Zobrať kostým")
     oznam.wait_for(timeout=40_000)
@@ -3031,8 +3024,8 @@ def skuska_y3(s: Skuska) -> None:
     # Zavretá aplikácia. Dve pridelenia za sebou, potom zmeny, ktoré sa pridelenia netýkajú.
     otec.chod("pripomienky")
     mama.odloz()
-    pridel_clenovi(otec, "zajtra 8:00 zaplatiť krúžok", "Zaplatiť krúžok", "Mama")
-    pridel_clenovi(otec, "zajtra 9:00 kúpiť lepidlo", "Kúpiť lepidlo", "Mama")
+    otec.pridel("zajtra 8:00 zaplatiť krúžok", "Zaplatiť krúžok", "Mama")
+    otec.pridel("zajtra 9:00 kúpiť lepidlo", "Kúpiť lepidlo", "Mama")
     stav = json.dumps(cakaj(lambda: (x := riadky("zvonenia")) and "kedy" in json.dumps(x) and x, "zvonenie čaká", 40, 0.5))
     adresa = mama.odber["adresa"]
     cakaj(lambda: ovladaj("prijate", adresa=adresa), "zvonenie u služby prehliadača", 120, 1)
@@ -3054,12 +3047,24 @@ def skuska_y3(s: Skuska) -> None:
     s.over(len(u) == 1 and (u[0]["title"], u[0]["body"].replace("\u00a0", " "), u[0]["silent"]) == ("Pripomienky", "Niekto z rodiny ti pridelil pripomienku.", False), f"zavretý telefón ukáže pevnú vetu a zapípa: {u[0]['body']}")
     mama.dostane(prislo[0]["text"])
     mama.s.wait_for_timeout(1_000)
-    s.over(len(mama.upozornenia()) == 1 and not mama.upozornenia()[0]["silent"], "ďalšie zvonenie zapípa znova a na obrazovke ostane jedno")
+    znova = mama.skript("async () => (await registration.getNotifications()).map((n) => [n.silent, n.renotify])")
+    s.over(znova == [[False, True]], "ďalšie zvonenie zapípa znova a na obrazovke ostane jedno")
     mama.vytiahni(u[0]["data"]["navigate"].removeprefix(WEB))
     cakaj(lambda: "Kúpiť lepidlo a nožnice" in str(mama.ulohy()), "pridelené po otvorení", 40)
     cakaj(lambda: mama.upozornenia() == [], "upozornenie zhasne", 15)
     s.ok("ťuknutie otvorí Pripomienky, pridelené sú v zozname a upozornenie zhasne")
     cakaj(lambda: "Mama: videné" in otec.uloha("Kúpiť lepidlo a nožnice").inner_text().replace("\u00a0", " "), "videné u otca", 40)
+
+    # Zoznam svieti na stole a nikto pri ňom nie je: minúta bez dotyku.
+    mama.s.wait_for_timeout(62_000)
+    otec.pridel("zajtra 10:30 vyzdvihnúť balík", "Vyzdvihnúť balík", "Mama")
+    mama.s.locator(".toast").filter(has_text="Vyzdvihnúť balík").wait_for(timeout=40_000)
+    mama.s.wait_for_timeout(6_000)
+    caka = lambda: "kedy" in json.dumps(riadky("zvonenia"))  # noqa: E731
+    s.over(caka() and "Mama: zatiaľ nevidené" in otec.uloha("Vyzdvihnúť balík").inner_text().replace("\u00a0", " "), "kým sa zariadenia nikto nedotkne, vec videná nie je a telefón sa má ozvať")
+    mama.s.get_by_role("heading", level=1).first.click()
+    cakaj(lambda: not caka() and "Mama: videné" in otec.uloha("Vyzdvihnúť balík").inner_text().replace("\u00a0", " "), "videné po dotyku", 40)
+    s.ok("po dotyku je videná a zvonenie sa zruší")
 
     # Nastavenie tohto zariadenia.
     mama.chod("nastavenia")
@@ -3070,7 +3075,7 @@ def skuska_y3(s: Skuska) -> None:
     prepinac.click()
     cakaj(lambda: not pridelene(mama), "server na zvonček zabudol", 30, 1)
     s.over(len(riadky("zvoncek:%")) == 2 and len(pridelene(otec)) == 1, "po vypnutí server zabudne len tento zvonček; nákup aj otcov ostali")
-    pridel_clenovi(otec, "zajtra 10:00 zavolať babke", "Zavolať babke", "Mama")
+    otec.pridel("zajtra 10:00 zavolať babke", "Zavolať babke", "Mama")
     mama.s.locator("nav .bodka").first.wait_for(timeout=40_000)
     mama.s.wait_for_timeout(5_000)
     s.over(mama.s.locator(".toast").filter(has_text="Zavolať babke").count() == 0, "kto si to vypol, vidí len bodku na lište")

@@ -174,7 +174,7 @@ export const sk = {
     /** Pri „Komu“, keď vec patrí celej rodine. */
     inemu: 'Kto má Poznámkovník zavretý, dozvie sa o tom, až keď ho otvorí. Keď to medzitým niekto vybaví, ostatným môže telefón zazvoniť aj tak.',
     /** To isté, keď patrí niekomu inému: jemu zazvoní hneď (0022), ale len keď to má zapnuté. */
-    clenovi: 'Kto má zapnuté upozornenia, tomu sa telefón zvyčajne ozve o chvíľu, aj keď má Poznámkovník zavretý. Inak sa to dozvie, až keď ho otvorí. Keď to medzitým niekto vybaví, telefón môže zazvoniť aj tak.',
+    clenovi: 'Ak má zapnuté upozornenia, telefón sa mu o chvíľu ozve. Inak to uvidí, keď Poznámkovník otvorí.',
     nastaveniaTelefonu: 'Otvoriť nastavenia telefónu',
     ineZariadenie: 'Pripomienku zapísanú na inom zariadení telefón oznámi, až keď na ňom Poznámkovník otvoríš.',
     /** Zavreté zariadenie sa o tom nemá ako dozvedieť (0009 B1 bod 5); platí v telefóne aj v prehliadači. */

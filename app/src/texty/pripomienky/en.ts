@@ -167,7 +167,7 @@ export const en: TextyPripomienok = {
       telefon_obmedzene: 'This phone doesn’t let Poznámkovník run in the background. You can change that in the phone’s settings.',
     },
     inemu: 'Anyone who has Poznámkovník closed will find out when they open it. If someone gets it done first, the others’ phones may still ring.',
-    clenovi: 'If they have notifications turned on, their phone usually alerts them within a moment, even when Poznámkovník is closed. Otherwise they’ll find out when they open it. If someone gets it done first, the phone may still ring.',
+    clenovi: 'If they have notifications on, their phone will alert them in a moment. Otherwise they’ll see it when they open Poznámkovník.',
     nastaveniaTelefonu: 'Open phone settings',
     ineZariadenie: 'The phone will only tell you about a reminder written on another device once you open Poznámkovník on it.',
     vybaveneInde: 'If someone else gets a reminder done first, or you do on another device, the alert may still come. Open it to see whether it’s done.',
