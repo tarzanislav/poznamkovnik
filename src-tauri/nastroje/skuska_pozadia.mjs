@@ -196,7 +196,7 @@ spusti()
 s = await pripoj()
 await skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector('.appka')`))) throw new Error('aplikácia sa neotvorila') })
 const ohlas = () => s.vyhodnot(`window.__TAURI_INTERNALS__.invoke('plugin:obal|budiky_ohlas', { obsah: JSON.stringify({ kanal: 'News', hlasenia: [
-  { kluc: 'nakup', nadpis: 'Nakupskusobny', text: 'Textskusobny', verejny: 'Verejneskusobne', kam: 'nakupy' },
+  { kluc: 'nakup', nadpis: 'Nakupskusobny', text: 'Textskusobny', verejny: 'Verejneskusobne', kam: 'nakupy/skusobny' },
   { kluc: 'pridelene', nadpis: 'Pridelskusobne', text: 'x', verejny: 'y', kam: 'pripomienky/' }] }) }).then(() => true)`)
 const oznamenia = () => shell('dumpsys notification --noredact').split('Notification List:')[1]?.split(/\n {2}\S/)[0] ?? ''
 await ohlas()
@@ -220,14 +220,14 @@ shell('cmd uimode night yes; settings put system font_scale 1.5')
 await pockaj(4000)
 await zobud().catch(() => {})
 await domov()
-snimka('4-noc-velke-pismo')
+snimka('6-noc-velke-pismo')
 shell('cmd uimode night no; settings put system font_scale 1.0')
 await pockaj(3000)
 
 // ── ťuknutie otvorí zoznam ──
 await zabi().catch(() => {})
 await domov()
-await tukni('Milk')
+await tukni('Apples')
 s = await pripoj()
 over(await skusaj(async () => { const v = await s.vyhodnot(`location.hash + ' ' + document.querySelectorAll('.vec').length`); if (!/^#\/nakupy\/.+ \d+$/.test(v)) throw new Error(v); return true }, 40, 500).catch((e) => (console.log(e.message), false)), 'ťuknutie na plochu otvorí ten istý zoznam')
 s.zavri()
@@ -253,6 +253,6 @@ s.zavri()
 await domov()
 await naPloche((t) => t.some((x) => /Tap to open/.test(x)) && !t.includes('Milk'), 'po odhlásení na ploche nič neostalo')
 over(subory() === '', 'ani v telefóne')
-snimka('5-odhlasene')
+snimka('7-odhlasene')
 console.log(chyby ? `\nChýb: ${chyby}` : '\nVšetko v poriadku')
 process.exit(chyby ? 1 : 0)
