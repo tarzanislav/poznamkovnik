@@ -4,8 +4,9 @@
   import type { Clen, KategoriaRozpoctu, Mena, Transakcia } from '@poznamkovnik/jadro'
   import { najdiClena } from '../../lib/app.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
-  import { nazovKategorie, sumaZapisu } from './logika'
+  import { nazovKategorie, obrazKategorie, sumaZapisu } from './logika'
   import { btxt } from './texty.svelte'
 
   let { zapis, kategoria, mena, clenovia, bezKategorie = false, otvor }: { zapis: Transakcia; kategoria: KategoriaRozpoctu; mena: Mena; clenovia: readonly Clen[]; bezKategorie?: boolean; otvor: () => void } = $props()
@@ -21,6 +22,7 @@
 </script>
 
 <button class="zapis" data-zapis={zapis.id} onclick={otvor}>
+  <Kresba meno={obrazKategorie(kategoria)} velkost={32} />
   <span class="co"><span class="nazov">{zapis.poznamka ?? nazov}</span>{#if podtym.length > 0}<span class="male">{podtym.join(' · ')}</span>{/if}</span>
   <span class="suma cisla">{sumaZapisu(zapis, mena, txt().kod)}</span>
 </button>

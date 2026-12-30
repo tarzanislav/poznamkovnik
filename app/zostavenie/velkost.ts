@@ -13,6 +13,7 @@ export interface Cast {
 }
 
 const JEDLO = /(^|\/)jedlo-[^/]*\.webp$/
+const KRESBA = /(^|\/)kresba-[^/]*\.webp$/
 
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
 export const CASTI: readonly Cast[] = [
@@ -30,10 +31,12 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
-  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s), strop: 820 },
+  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s), strop: 820 },
   // 104 receptov zbierky a štyri všeobecné, každý v dvoch veľkostiach: malý má najviac 6 kB, veľký 25 kB. Nikto ich
   // nesťahuje dopredu; prídu, až keď ich má človek pred sebou. Strop chráni inštalátor a aplikáciu pre Android.
   { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 3300 },
+  // Znaky oddelení, kategórií, dní a termínov a obrázky prázdnych obrazoviek; tiež až keď ich človek vidí.
+  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 660 },
 ]
 
 /** Koľko bajtov naozaj príde: text a WebAssembly stlačí Cloudflare (brotli 4), písmo a obrázky už stlačené sú. */

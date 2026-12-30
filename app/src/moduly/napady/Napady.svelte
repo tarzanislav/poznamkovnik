@@ -86,7 +86,7 @@
 
     {#if napady.nacitane}
       {#if napady.vsetky.length === 0}
-        <Prazdne nadpis={ntxt().prazdne.nadpis} text={ntxt().prazdne.text} />
+        <Prazdne obraz="napady" nadpis={ntxt().prazdne.nadpis} text={ntxt().prazdne.text} />
       {:else}
         {#if prezretie.cakaju.length > 0}<Prezretie cakaju={prezretie.cakaju} hranica={prezretie.hranica} />{/if}
         <div class="prepinac">

@@ -62,7 +62,7 @@
       <p class="nic" aria-live="polite">{rtxt().zoznam.nic}</p>
     {:else}
       {@const p = rtxt().zoznam.priklad}
-      <Prazdne nadpis={rtxt().zoznam.prazdnyNadpis} text={rtxt().zoznam.prazdnyText} />
+      <Prazdne obraz="recepty" nadpis={rtxt().zoznam.prazdnyNadpis} text={rtxt().zoznam.prazdnyText} />
       <figure class="harok">
         <figcaption class="male">{rtxt().zoznam.napriklad}</figcaption>
         <h2>{p.nazov}</h2>

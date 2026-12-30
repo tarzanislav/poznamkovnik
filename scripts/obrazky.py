@@ -5,7 +5,7 @@
 
 Hárok spozná podľa čísla na začiatku mena („07-….png“). Políčka si nájde sám podľa medzier, lebo rozmery nebývajú
 presné; keď ich nenájde toľko, koľko má mať, skončí chybou. Obrázok „05-3.png“ nahradí tretie políčko hárku 5.
-S `--do-aplikacie` zapíše jedlá aj do app/src/obrazky a farby ich pozadia do app/src/moduly/recepty/jedla.json.
+S `--do-aplikacie` ich zapíše aj do app/src/obrazky a farby pozadia jedál do app/src/moduly/recepty/jedla.json.
 Potrebuje Python s balíkmi pillow a numpy (do projektu nepatria, rovnako ako pri skúškach)."""
 
 from __future__ import annotations
@@ -24,8 +24,12 @@ KOREN = Path(__file__).resolve().parent.parent
 VELKE = (440, 25_000)
 MALE = (160, 6_000)
 IKONA = (128, 9_000)
-SCENA = (640, 45_000)
+SCENA = (480, 32_000)
 STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3}
+#: Kresby v aplikácii majú meno `kresba-<skupina>-<id>.webp`; to isté id je vo viacerých skupinách.
+SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin"}
+#: Nakreslené, ale žiadna obrazovka ich zatiaľ nepoužíva.
+BEZ_OBRAZOVKY = {"nakup-kosik-prazdny", "nakup-kosik-plny", "prazdne-fotky", "prazdne-ucitel", "den-dieta"}
 #: Koľko bodov sa z okraja štvorca odreže, aby v ňom neostala rozmazaná biela hrana.
 OKRAJ = 4
 
@@ -124,8 +128,9 @@ def main() -> None:
                 hotove = {f"{p['id']}.webp": webp(kresba(cela, strana, druh == "ikona"), najviac)}
             for meno, bajty in hotove.items():
                 (priecinok / meno).write_bytes(bajty)
-                if druh == "jedlo" and do_aplikacie:
-                    (KOREN / "app/src/obrazky" / meno).write_bytes(bajty)
+                kluc = f"{SKUPINY.get(h['cislo'])}-{p['id']}"
+                if do_aplikacie and kluc not in BEZ_OBRAZOVKY:
+                    (KOREN / "app/src/obrazky" / (meno if druh == "jedlo" else f"kresba-{kluc}.webp")).write_bytes(bajty)
         print(f"{h['cislo']:02d}: {len(h['policka'])} políčok" + "".join(f", {i}. je nahradené" for c, i in nahrady if c == h["cislo"]))
     if do_aplikacie:
         (KOREN / "app/src/moduly/recepty/jedla.json").write_text(json.dumps(dict(sorted(farby.items())), indent=1) + "\n", "utf-8")

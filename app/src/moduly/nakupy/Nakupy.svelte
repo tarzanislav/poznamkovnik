@@ -23,6 +23,7 @@
   import { strateny } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import Lenivo from '../../prvky/Lenivo.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
@@ -282,7 +283,7 @@
 {#snippet skupiny()}
   {#each vidno.kupit as s (s.oddelenie ?? '')}
     <section aria-label={s.oddelenie ? txt().nakupy.kategorie[s.oddelenie as Oddelenie] : undefined}>
-      {#if s.oddelenie}<h2 class="oddelenie">{txt().nakupy.kategorie[s.oddelenie as Oddelenie]}</h2>{/if}
+      {#if s.oddelenie}<h2 class="oddelenie"><Kresba meno="nakup-{s.oddelenie}" velkost={vObchode ? 40 : 32} />{txt().nakupy.kategorie[s.oddelenie as Oddelenie]}</h2>{/if}
       <ul>
         {#each s.polozky as p (p.id)}
           {@const q = skutocna.get(p.id) ?? p}
@@ -310,7 +311,7 @@
         {#if rozdelene.kupit.length > 0}
           <div class="harok">{@render skupiny()}</div>
         {:else}
-          <Prazdne nadpis={txt().nakupy.vsetkoKupene} />
+          <Prazdne obraz="vsetko-kupene" nadpis={txt().nakupy.vsetkoKupene} />
         {/if}
       </div>
       {#if naposledy}
@@ -370,7 +371,7 @@
             {#if !vidno.kupeneCele}<div class="este" use:riadky.koniec></div>{/if}
           {/if}
         {:else if polozky.nacitane}
-          <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText}>
+          <Prazdne obraz="nakupy" nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText}>
             {#if rodina.nacitane && !rodina.hodnota && !jeSpolocne()}<button class="tl tiche" onclick={() => chod('rodina')}><Ikona meno="rodina" velkost={22} />{txt().nakupy.sRodinou}</button>{/if}
           </Prazdne>
         {/if}
@@ -489,12 +490,22 @@
   .kupene-hlava h2 {
     font-size: var(--p-3);
   }
+  /* Obrázok stojí v stĺpci štvorčekov, názov oddelenia nad názvami vecí. */
   .oddelenie {
-    padding: calc(var(--rv) + 4px) var(--m-4) 0 var(--okraj);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 6px var(--m-4) 0 var(--okraj);
     color: var(--text-3);
     font-size: var(--p-1);
     font-weight: 620;
     letter-spacing: 0;
+  }
+  .oddelenie > :global(.kresba) {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--vnutro) - 4px);
   }
   section:not(:first-child) {
     border-top: 1px solid var(--linka);
@@ -516,6 +527,9 @@
   /* ── v obchode ── */
   .obchod {
     --okraj: 76px;
+  }
+  .obchod .oddelenie {
+    min-height: 50px;
   }
   .obchod header {
     flex-wrap: wrap;
