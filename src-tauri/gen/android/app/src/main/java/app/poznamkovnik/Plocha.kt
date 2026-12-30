@@ -116,7 +116,8 @@ internal object Plocha {
   /** Koľko riadkov sa zmestí pod nadpis; s väčším písmom telefónu menej. Rozmery sedia s layout/plocha*.xml. */
   private fun miesta(k: Context, vyska: Int): Int {
     val miera = k.resources.displayMetrics
-    val riadok = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 19f, miera) / miera.density + 10
+    // Väčšie písmo Android nezväčšuje rovnomerne, preto sa prepočíta veľkosť písma a až z nej výška riadka.
+    val riadok = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, miera) / miera.density * 1.2f + 10
     // Nadpis je vysoký ako jeden riadok, 24 dp sú okraje.
     return ((vyska - 24) / riadok - 1).toInt().coerceIn(1, 40)
   }
