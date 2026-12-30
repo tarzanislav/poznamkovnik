@@ -1,18 +1,23 @@
 // SPDX-License-Identifier: MPL-2.0
-//! Okná lístkov na ploche (0023). Obal ich otvára, ukladá na miesto a zatvára; obsah do nich kreslí stránka hlavného okna.
-//! Okno lístka nemá v `capabilities` nič, takže žiadny príkaz zavolať nemôže.
+//! Okná lístkov na ploche (0023). Každé má vlastnú malú stránku z vlastnej adresy, takže sa nedostane k úložisku hlavného
+//! okna, a smie zavolať len štyri príkazy doplnku `listok`. Obsah mu posiela a zápisy od neho berie hlavné okno; obal správy
+//! len podáva ďalej a nečíta ich.
 
 use std::collections::HashMap;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use tauri::webview::{Color, NewWindowFeatures, NewWindowResponse};
+use tauri::http::{Request, Response};
+use tauri::ipc::Channel;
+use tauri::plugin::{Builder, TauriPlugin};
+use tauri::webview::{Color, NewWindowResponse};
 use tauri::{
     AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
 };
 use windows::core::{BOOL, HSTRING};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows::Win32::Graphics::Gdi::{
     EnumDisplayDevicesW, EnumDisplayMonitors, GetMonitorInfoW, DISPLAY_DEVICEW, HDC, HMONITOR,
     MONITORINFO, MONITORINFOEXW,
@@ -29,13 +34,22 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
 };
 
-use super::{chyba, listky_v_ponuke, ohlas, system, Vysledok};
+use super::{chyba, listky_v_ponuke, system, Vysledok};
 
 /// Rovnaký strop má stránka (app/src/moduly/windows/listky.ts).
 const NAJVIAC: u8 = 10;
 const PREDPONA: &str = "listok-";
-/// Okno lístka nič nenačítava ani nikam neodíde.
-const PRAZDNA: &str = "about:blank";
+/// Vlastná adresa lístkov. S `use_https_scheme` je to vo WebView2 `https://listok.localhost`.
+pub const ADRESA: &str = "listok";
+const STRANKA: &str = "listok://localhost/listok.html";
+const POVOD: &str = "https://listok.localhost/";
+/// Lístok nevidí na internet ani na hlavné okno: vlastné súbory a príkazy obalu, nič iné.
+const PRAVIDLA: &str =
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; \
+    font-src 'self'; img-src 'self' data:; connect-src 'self' https://ipc.localhost; \
+    base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+/// Najdlhšia správa medzi lístkom a hlavným oknom; jeden zápis do poznámky smie mať 4 MB.
+const NAJDLHSIA: usize = 8 << 20;
 /// Prvé miesto a najmenšia veľkosť, v bodoch bez mierky.
 const SIRKA: f64 = 300.0;
 const VYSKA: f64 = 320.0;
@@ -149,22 +163,29 @@ fn miesto_okna(okno: Plocha, monitory: &[Monitor]) -> Option<Miesto> {
     })
 }
 
-pub struct Priprava {
-    cislo: u8,
-    nadpis: String,
+struct Otvoreny {
+    hwnd: isize,
+    /// Kde ho chce mať človek; keď Windows okno presunie sám, toto sa nemení.
     miesto: Option<Miesto>,
-    tmavy: bool,
-    farba: [u8; 3],
+    kanal: Option<Channel<String>>,
+}
+
+/// Čo sa hlavné okno dozvie o lístku.
+#[derive(Clone, Serialize)]
+#[serde(tag = "co", rename_all = "lowercase")]
+pub enum Udalost {
+    /// Lístok niečo hovorí; tvar správy pozná len stránka (app/src/listok/spravy.ts).
+    Sprava { cislo: u8, text: String },
+    /// Človek ho posunul alebo zväčšil.
+    Posunuty { cislo: u8, miesto: Miesto },
+    /// Zavrel ho cez systém (Alt + F4).
+    Zavrety { cislo: u8 },
 }
 
 #[derive(Default)]
 struct Stav {
-    /// Jediné okno, ktoré sa smie otvoriť; pripravil ho príkaz tesne predtým.
-    caka: Option<Priprava>,
-    /// Otvorené okná (HWND) a miesto, na ktorom ich chce mať človek.
-    otvorene: HashMap<u8, (isize, Option<Miesto>)>,
-    posunute: HashMap<u8, Miesto>,
-    zavrete: Vec<u8>,
+    hlavne: Option<Channel<Udalost>>,
+    otvorene: HashMap<u8, Otvoreny>,
     /// Lístky sú navrchu, lebo človek si zobrazil plochu.
     zdvihnute: bool,
 }
@@ -185,11 +206,17 @@ fn hwnd(cislo: isize) -> HWND {
 }
 
 fn okna() -> Vec<HWND> {
-    stav().otvorene.values().map(|(h, _)| hwnd(*h)).collect()
+    stav().otvorene.values().map(|o| hwnd(o.hwnd)).collect()
 }
 
 pub fn su() -> bool {
     !stav().otvorene.is_empty()
+}
+
+/// `false`: hlavné okno práve nepočúva.
+fn povedz_hlavnemu(u: Udalost) -> bool {
+    let kanal = stav().hlavne.clone();
+    kanal.is_some_and(|k| k.send(u).is_ok())
 }
 
 /// Číslo lístka z mena okna; hlavné okno ho nemá.
@@ -262,71 +289,120 @@ fn meno_monitora(zariadenie: &[u16]) -> String {
     }
 }
 
-// ── príkazy ──
+// ── stránka lístka ──
 
-fn over(cislo: u8) -> Vysledok<()> {
-    (1..=NAJVIAC)
-        .contains(&cislo)
-        .then_some(())
-        .ok_or(chyba("neplatne"))
-}
-
-impl Priprava {
-    pub fn nova(
-        cislo: u8,
-        nadpis: String,
-        miesto: Option<Miesto>,
-        tmavy: bool,
-        farba: [u8; 3],
-    ) -> Vysledok<Self> {
-        over(cislo)?;
-        if nadpis.len() > 200 || miesto.as_ref().is_some_and(|m| !m.platne()) {
-            return Err(chyba("neplatne"));
-        }
-        Ok(Self {
-            cislo,
-            nadpis,
-            miesto,
-            tmavy,
-            farba,
-        })
+/// Vydá len stránku lístka a súbory, ktoré potrebuje; nič iné z aplikácie.
+pub fn subor(app: &AppHandle, okno: &str, ziadost: &Request<Vec<u8>>) -> Response<Vec<u8>> {
+    let cesta = ziadost.uri().path();
+    let stranka = cesta == "/listok.html";
+    let najdeny = (cislo(okno).is_some() && (stranka || cesta.starts_with("/assets/")))
+        .then(|| app.asset_resolver().get_for_scheme(cesta.to_string(), true))
+        .flatten()
+        // Namiesto súboru, ktorý nie je, dáva Tauri hlavnú stránku.
+        .filter(|a| (a.mime_type == "text/html") == stranka);
+    let odpoved = Response::builder()
+        .header("X-Content-Type-Options", "nosniff")
+        .header("Content-Security-Policy", PRAVIDLA);
+    match najdeny {
+        Some(a) => odpoved.header("Content-Type", a.mime_type).body(a.bytes),
+        None => odpoved.status(404).body(Vec::new()),
     }
+    .unwrap_or_default()
 }
 
-pub fn priprav(p: Priprava) -> Vysledok<()> {
+/// Príkazy, ktoré smie volať okno lístka. Každý sa týka len okna, z ktorého prišiel. Zoznam je aj v build.rs.
+pub fn doplnok() -> TauriPlugin<Wry> {
+    Builder::new("listok")
+        .invoke_handler(tauri::generate_handler![pripoj, povedz, tahaj, posun])
+        .build()
+}
+
+/// Lístok je načítaný a chce počúvať, čo mu hlavné okno pošle.
+#[tauri::command(async)]
+fn pripoj(okno: WebviewWindow, kanal: Channel<String>) -> Vysledok<()> {
+    let c = cislo(okno.label()).ok_or(chyba("nejde"))?;
     let mut s = stav();
-    if s.otvorene.contains_key(&p.cislo) {
-        return Err(chyba("nejde"));
-    }
-    s.caka = Some(p);
+    s.otvorene.get_mut(&c).ok_or(chyba("nejde"))?.kanal = Some(kanal);
     Ok(())
 }
 
-/// Stránka hlavného okna otvára okno. `None`: nie je to pripravený lístok.
-pub fn nove_okno(
-    app: &AppHandle,
-    adresa: &Url,
-    vlastnosti: NewWindowFeatures,
-) -> Option<NewWindowResponse<Wry>> {
-    if adresa.as_str() != PRAZDNA {
-        return None;
+#[tauri::command(async)]
+fn povedz(okno: WebviewWindow, text: String) -> Vysledok<()> {
+    let cislo = cislo(okno.label()).ok_or(chyba("nejde"))?;
+    if text.len() > NAJDLHSIA {
+        return Err(chyba("neplatne"));
     }
-    let p = stav().caka.take()?;
-    let window = vytvor(app, &p, adresa, vlastnosti).ok()?;
-    Some(NewWindowResponse::Create { window })
+    povedz_hlavnemu(Udalost::Sprava { cislo, text })
+        .then_some(())
+        .ok_or(chyba("nejde"))
 }
 
-fn vytvor(
-    app: &AppHandle,
-    p: &Priprava,
-    prazdna: &Url,
-    vlastnosti: NewWindowFeatures,
-) -> tauri::Result<WebviewWindow> {
+/// Volá sa, kým je stlačené tlačidlo myši; ďalej ťahá okno Windows.
+#[tauri::command(async)]
+fn tahaj(okno: WebviewWindow) -> Vysledok<()> {
+    okno.start_dragging().map_err(|_| chyba("nejde"))
+}
+
+#[tauri::command(async)]
+fn posun(okno: WebviewWindow, o: Posun) -> Vysledok<()> {
+    let c = cislo(okno.label()).ok_or(chyba("nejde"))?;
+    let h = okno.hwnd().map_err(|_| chyba("nejde"))?;
+    let monitory = monitory();
+    let mut m = kde_je(h)
+        .and_then(|p| miesto_okna(p, &monitory))
+        .ok_or(chyba("nejde"))?;
+    m.x += o.x;
+    m.y += o.y;
+    m.sirka += o.sirka;
+    m.vyska += o.vyska;
+    if !m.platne() {
+        return Err(chyba("neplatne"));
+    }
+    presun(h, umiestni(c, Some(&m), &monitory).ok_or(chyba("nejde"))?);
+    zapamataj(c);
+    Ok(())
+}
+
+// ── príkazy hlavného okna (mod.rs) ──
+
+pub fn pocuvaj(kanal: Channel<Udalost>) {
+    stav().hlavne = Some(kanal);
+}
+
+/// Čo treba na otvorenie okna.
+#[derive(Deserialize)]
+pub struct Novy {
+    cislo: u8,
+    /// Názov okna vidia aj iné programy; z poznámky v ňom nič nie je.
+    nadpis: String,
+    miesto: Option<Miesto>,
+}
+
+impl Novy {
+    fn platny(&self) -> bool {
+        (1..=NAJVIAC).contains(&self.cislo)
+            && self.nadpis.len() <= 200
+            && self.miesto.as_ref().is_none_or(Miesto::platne)
+    }
+}
+
+/// Otvorí okno, ešte skryté. Nesmie sa volať z hlavného vlákna, WebView2 by sa zasekol.
+pub fn otvor(app: &AppHandle, n: Novy, tmavy: bool, rgb: [u8; 3]) -> Vysledok<()> {
+    if !n.platny() {
+        return Err(chyba("neplatne"));
+    }
+    if stav().otvorene.contains_key(&n.cislo) {
+        return Err(chyba("nejde"));
+    }
+    let adresa = STRANKA.parse().map_err(|_| chyba("nejde"))?;
+    vytvor(app, adresa, n, tmavy, rgb).map_err(|_| chyba("nejde"))
+}
+
+fn vytvor(app: &AppHandle, adresa: Url, n: Novy, tmavy: bool, rgb: [u8; 3]) -> tauri::Result<()> {
     let _ = APP.set(app.clone());
-    let meno = format!("{PREDPONA}{}", p.cislo);
-    let okno = WebviewWindowBuilder::new(app, meno, WebviewUrl::External(prazdna.clone()))
-        .window_features(vlastnosti)
-        .title(&p.nadpis)
+    let meno = format!("{PREDPONA}{}", n.cislo);
+    let okno = WebviewWindowBuilder::new(app, meno, WebviewUrl::CustomProtocol(adresa))
+        .title(&n.nadpis)
         .use_https_scheme(true)
         .visible(false)
         .focused(false)
@@ -336,34 +412,47 @@ fn vytvor(
         .maximizable(false)
         .minimizable(false)
         .min_inner_size(NAJMENEJ, NAJMENEJ)
-        .background_color(farba(p.farba))
+        .background_color(farba(rgb))
         .disable_drag_drop_handler()
         .zoom_hotkeys_enabled(true)
         .general_autofill_enabled(false)
-        .on_navigation(|a| a.as_str() == PRAZDNA)
-        .on_new_window(|adresa, _| {
-            system::otvor_odkaz(&adresa);
-            NewWindowResponse::Deny
-        })
+        .on_navigation(|a| a.as_str().starts_with(POVOD))
+        .on_new_window(|_, _| NewWindowResponse::Deny)
         .build()?;
     let h = okno.hwnd()?;
-    // SAFETY: okno práve vzniklo na tomto vlákne. Okno nástrojov nie je na paneli úloh ani v prepínaní Alt + Tab.
+    let hodnota = h.0 as isize;
+    let cislo = n.cislo;
+    // Odchytiť správy okna a sledovať popredie sa dá len z vlákna, ktorému okná patria.
+    okno.run_on_main_thread(move || {
+        // SAFETY: platné okno; keby medzitým zaniklo, volanie len zlyhá.
+        let _ = unsafe { SetWindowSubclass(hwnd(hodnota), Some(odchyt), 1, usize::from(cislo)) };
+        sleduj_plochu();
+    })?;
+    // SAFETY: bez ukazovateľov. Okno nástrojov nie je na paneli úloh ani v prepínaní Alt + Tab.
     unsafe {
         let styl = GetWindowLongPtrW(h, GWL_EXSTYLE);
         let bez = styl & !(WS_EX_APPWINDOW.0 as isize);
         SetWindowLongPtrW(h, GWL_EXSTYLE, bez | WS_EX_TOOLWINDOW.0 as isize);
-        let _ = SetWindowSubclass(h, Some(odchyt), 1, usize::from(p.cislo));
     }
-    system::ofarbi(h, p.tmavy, p.farba);
+    system::ofarbi(h, tmavy, rgb);
     let monitory = monitory();
-    let mut miesto = p.miesto.clone();
-    if let Some(kam) = umiestni(p.cislo, miesto.as_ref(), &monitory) {
+    let mut miesto = n.miesto;
+    if let Some(kam) = umiestni(cislo, miesto.as_ref(), &monitory) {
         presun(h, kam);
         miesto = miesto.or_else(|| miesto_okna(kam, &monitory));
     }
-    sleduj_plochu();
-    stav().otvorene.insert(p.cislo, (h.0 as isize, miesto));
-    Ok(okno)
+    let otvoreny = Otvoreny {
+        hwnd: hodnota,
+        miesto,
+        kanal: None,
+    };
+    stav().otvorene.insert(cislo, otvoreny);
+    Ok(())
+}
+
+pub fn posli(cislo: u8, text: String) -> Vysledok<()> {
+    let kanal = stav().otvorene.get(&cislo).and_then(|o| o.kanal.clone());
+    kanal.and_then(|k| k.send(text).ok()).ok_or(chyba("nejde"))
 }
 
 fn farba([r, g, b]: [u8; 3]) -> Color {
@@ -408,45 +497,12 @@ pub fn vzhlad(app: &AppHandle, cislo: u8, tmavy: bool, rgb: [u8; 3]) -> Vysledok
         .map_err(|_| chyba("nejde"))
 }
 
-pub fn tahaj(app: &AppHandle, cislo: u8) -> Vysledok<()> {
-    okno(app, cislo)?
-        .start_dragging()
-        .map_err(|_| chyba("nejde"))
-}
-
-pub fn posun(app: &AppHandle, cislo: u8, o: Posun) -> Vysledok<()> {
-    over(cislo)?;
-    let h = okno(app, cislo)?.hwnd().map_err(|_| chyba("nejde"))?;
-    let monitory = monitory();
-    let mut m = kde_je(h)
-        .and_then(|p| miesto_okna(p, &monitory))
-        .ok_or(chyba("nejde"))?;
-    m.x += o.x;
-    m.y += o.y;
-    m.sirka += o.sirka;
-    m.vyska += o.vyska;
-    if !m.platne() {
-        return Err(chyba("neplatne"));
-    }
-    presun(
-        h,
-        umiestni(cislo, Some(&m), &monitory).ok_or(chyba("nejde"))?,
-    );
-    zapamataj(cislo);
-    Ok(())
-}
-
 pub fn zavri(app: &AppHandle, cislo: u8) -> Vysledok<()> {
-    {
-        let mut s = stav();
-        s.otvorene.remove(&cislo);
-        s.posunute.remove(&cislo);
-        s.zavrete.retain(|c| *c != cislo);
-    }
+    stav().otvorene.remove(&cislo);
     okno(app, cislo)?.destroy().map_err(|_| chyba("nejde"))
 }
 
-/// Stránka, ktorá do nich kreslila, skončila; ostali by v nich mŕtve obrázky.
+/// Hlavná stránka skončila alebo už nemá účet. Bez nej by lístky ukazovali, čo už nemusí platiť, a nemal by kto ukladať.
 pub fn zavri_vsetky(app: &AppHandle) {
     let cisla: Vec<u8> = stav().otvorene.keys().copied().collect();
     for c in cisla {
@@ -456,35 +512,10 @@ pub fn zavri_vsetky(app: &AppHandle) {
     listky_v_ponuke(app, false);
 }
 
-#[derive(Serialize)]
-pub struct Posunuty {
-    cislo: u8,
-    miesto: Miesto,
-}
-
-/// Čo s lístkami urobil človek od posledného opýtania.
-#[derive(Serialize)]
-pub struct Zmeny {
-    miesta: Vec<Posunuty>,
-    zavrete: Vec<u8>,
-}
-
-pub fn zmeny() -> Zmeny {
-    let mut s = stav();
-    let posunute = std::mem::take(&mut s.posunute).into_iter();
-    Zmeny {
-        miesta: posunute
-            .map(|(cislo, miesto)| Posunuty { cislo, miesto })
-            .collect(),
-        zavrete: std::mem::take(&mut s.zavrete),
-    }
-}
-
 /// Udalosť okna lístka. Alt + F4 lístok zloží z plochy; zavrie ho stránka, keď si to zapíše.
-pub fn udalost(app: &AppHandle, cislo: u8, udalost: &WindowEvent) {
+pub fn udalost(cislo: u8, udalost: &WindowEvent) {
     if let WindowEvent::CloseRequested { api, .. } = udalost {
-        stav().zavrete.push(cislo);
-        if ohlas(app, "listky") {
+        if povedz_hlavnemu(Udalost::Zavrety { cislo }) {
             api.prevent_close();
         }
     }
@@ -501,33 +532,30 @@ fn kde_je(h: HWND) -> Option<Plocha> {
 
 /// Človek lístok posunul alebo zväčšil: toto miesto platí, kým ho nezmení znova.
 fn zapamataj(cislo: u8) {
-    let h = stav().otvorene.get(&cislo).map(|(h, _)| *h);
-    let Some(m) = h
+    let h = stav().otvorene.get(&cislo).map(|o| o.hwnd);
+    let Some(miesto) = h
         .and_then(|h| kde_je(hwnd(h)))
         .and_then(|p| miesto_okna(p, &monitory()))
     else {
         return;
     };
-    {
-        let mut s = stav();
-        if let Some(o) = s.otvorene.get_mut(&cislo) {
-            o.1 = Some(m.clone());
-        }
-        s.posunute.insert(cislo, m);
+    if let Some(o) = stav().otvorene.get_mut(&cislo) {
+        o.miesto = Some(miesto.clone());
     }
-    if let Some(app) = APP.get() {
-        ohlas(app, "listky");
-    }
+    povedz_hlavnemu(Udalost::Posunuty { cislo, miesto });
 }
 
 /// Pribudol alebo zmizol monitor, zmenilo sa rozlíšenie alebo mierka. Uložené miesto sa nemení, preto sa po pripojení
 /// monitora lístok vráti.
 fn uloz_na_miesto(cislo: u8) {
-    let Some((h, miesto)) = stav().otvorene.get(&cislo).cloned() else {
-        return;
-    };
-    if let Some(kam) = miesto.and_then(|m| umiestni(cislo, Some(&m), &monitory())) {
-        presun(hwnd(h), kam);
+    let kde = stav()
+        .otvorene
+        .get(&cislo)
+        .and_then(|o| Some((o.hwnd, o.miesto.clone()?)));
+    if let Some((h, miesto)) = kde {
+        if let Some(kam) = umiestni(cislo, Some(&miesto), &monitory()) {
+            presun(hwnd(h), kam);
+        }
     }
 }
 
@@ -604,32 +632,36 @@ unsafe extern "system" fn popredie(
     if moje.is_empty() {
         return;
     }
-    if je_plocha(h) {
-        std::thread::spawn(|| {
-            // Plocha ide navrch až chvíľu po tom, čo dostane klávesnicu.
-            for cakaj in [0, 60, 150, 300, 600] {
-                std::thread::sleep(Duration::from_millis(cakaj));
-                if zdvihni() {
-                    break;
-                }
-            }
-        });
-    } else if !moje.contains(&h) {
-        spusti_pod(h);
+    let plocha = je_plocha(h);
+    if !plocha && !stav().zdvihnute {
+        return;
     }
+    // Poradie okien sa mení až chvíľu po tom, čo okno dostane klávesnicu.
+    let popredne = h.0 as isize;
+    std::thread::spawn(move || {
+        for cakaj in [0, 60, 150, 300, 600] {
+            std::thread::sleep(Duration::from_millis(cakaj));
+            let hotovo = if plocha {
+                zdvihni()
+            } else {
+                spusti_pod(hwnd(popredne))
+            };
+            if hotovo {
+                break;
+            }
+        }
+    });
 }
 
-/// Zakrýva plocha lístky? Okná idú za sebou zhora nadol.
-fn zakryte(moje: &[HWND]) -> bool {
+/// Je plocha nad všetkými obyčajnými oknami, teda zobrazená? Okná idú za sebou zhora nadol, tie navrchu a `okrem` sa preskočia.
+fn plocha_je_zobrazena(okrem: &[HWND]) -> bool {
     // SAFETY: bez ukazovateľov; okno, ktoré medzitým zaniklo, prechod len skončí.
     unsafe {
         let mut h = GetTopWindow(None);
         while let Ok(o) = h {
-            if moje.contains(&o) {
-                return IsIconic(o).as_bool();
-            }
-            if IsWindowVisible(o).as_bool() && je_plocha(o) {
-                return true;
+            let obycajne = IsWindowVisible(o).as_bool() && !IsIconic(o).as_bool() && !navrchu(o);
+            if obycajne && !okrem.contains(&o) && !zahalene(o) {
+                return je_plocha(o);
             }
             h = GetWindow(o, GW_HWNDNEXT);
         }
@@ -637,9 +669,22 @@ fn zakryte(moje: &[HWND]) -> bool {
     false
 }
 
+fn navrchu(h: HWND) -> bool {
+    // SAFETY: bez ukazovateľov.
+    unsafe { GetWindowLongPtrW(h, GWL_EXSTYLE) & WS_EX_TOPMOST.0 as isize != 0 }
+}
+
+/// Windows drží niektoré okná aplikácií z obchodu pripravené, ale nekreslí ich; človek ich nevidí.
+fn zahalene(h: HWND) -> bool {
+    let mut v = 0u32;
+    // SAFETY: vlastnosť sú štyri bajty.
+    let ano = unsafe { DwmGetWindowAttribute(h, DWMWA_CLOAKED, (&raw mut v).cast(), 4) };
+    ano.is_ok() && v != 0
+}
+
 fn zdvihni() -> bool {
     let moje = okna();
-    if !zakryte(&moje) {
+    if !plocha_je_zobrazena(&moje) {
         return false;
     }
     stav().zdvihnute = true;
@@ -660,19 +705,19 @@ fn navrch(moje: &[HWND], kam: HWND) {
     }
 }
 
-/// Človek prešel do iného okna; lístky už nie sú navrchu.
-fn spusti_pod(okno: HWND) {
-    if !std::mem::take(&mut stav().zdvihnute) {
-        return;
-    }
+/// Plocha už zobrazená nie je; lístky idú späť medzi okná, pod to, do ktorého človek prešiel. `false`: ešte je.
+fn spusti_pod(okno: HWND) -> bool {
     let moje = okna();
-    navrch(&moje, HWND_NOTOPMOST);
-    // SAFETY: bez ukazovateľov.
-    let stale_navrchu =
-        unsafe { GetWindowLongPtrW(okno, GWL_EXSTYLE) } & WS_EX_TOPMOST.0 as isize != 0;
-    if !stale_navrchu {
-        navrch(&moje, okno);
+    if plocha_je_zobrazena(&moje) {
+        return false;
     }
+    if std::mem::take(&mut stav().zdvihnute) {
+        navrch(&moje, HWND_NOTOPMOST);
+        if !moje.contains(&okno) && !navrchu(okno) {
+            navrch(&moje, okno);
+        }
+    }
+    true
 }
 
 /// „Ukázať lístky“ v ponuke pri hodinách: pred ostatné okná, ale nie natrvalo.
@@ -758,10 +803,14 @@ mod skusky {
     }
 
     #[test]
-    fn otvorit_sa_da_len_pripravene_cislo() {
-        let p = |cislo| Priprava::nova(cislo, "x".into(), None, false, [0; 3]);
-        assert!(p(0).is_err() && p(NAJVIAC + 1).is_err());
-        assert!(p(1).is_ok() && p(NAJVIAC).is_ok());
+    fn cislo_okna_a_nazov_maju_hranice() {
+        let p = |cislo, dlzka| Novy {
+            cislo,
+            nadpis: "x".repeat(dlzka),
+            miesto: None,
+        };
+        assert!(!p(0, 1).platny() && !p(NAJVIAC + 1, 1).platny() && !p(1, 201).platny());
+        assert!(p(1, 1).platny() && p(NAJVIAC, 200).platny());
         assert_eq!(cislo("listok-7"), Some(7));
         assert_eq!(cislo("main"), None);
     }

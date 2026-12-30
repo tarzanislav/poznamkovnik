@@ -59,7 +59,6 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
         {
           zapis: zapisat,
           zavrete: () => void prveZavretie().catch(() => {}),
-          listky: listky.zmeny,
           // Rozpísané sa uloží do zariadenia vždy; odoslanie má najviac tri sekundy, zvyšok odíde nabudúce.
           koniec: () => Promise.race([ulozRozpisane(), pockaj(3000)]).then(() => synchronizacia.predPozadim({ zavriPo: 0 })),
         },

@@ -5,10 +5,10 @@
 import { Channel } from '@tauri-apps/api/core'
 import { sledujVzhlad, volaj } from './android'
 import { Aktualizacie, naChybu, telefonAndroid, ukon, uschovaAndroid, type Volaj } from './android-most'
-import type { ObalPlatformy } from './rozhranie'
+import type { ObalPlatformy, UdalostListka } from './rozhranie'
 import { webovaPlatforma } from './web'
 
-type Sprava = 'upozornenie' | 'zapis' | 'zavrete' | 'listky' | 'koniec'
+type Sprava = 'upozornenie' | 'zapis' | 'zavrete' | 'koniec'
 
 export const jeObalWindows = (): boolean => '__TAURI_INTERNALS__' in window
 
@@ -65,10 +65,9 @@ export function windowsPlatforma(): ObalPlatformy {
     telefon: { ...telefon, budiky: { ...telefon.budiky, zmeskane: () => document.visibilityState !== 'visible' } },
 
     windows: {
-      pripoj(slova, { zapis, zavrete, listky, koniec }) {
+      pripoj(slova, { zapis, zavrete, koniec }) {
         prijemcovia.zapis = zapis
         prijemcovia.zavrete = zavrete
-        prijemcovia.listky = listky
         prijemcovia.koniec = () => koniec().catch(() => {}).then(() => volaj('ukonci'))
         // Kanál je na jedno použitie: keď obal dostane nový, starý ukončí.
         void volaj('pocuvaj', { kanal: new Channel<Sprava>((co) => void prijemcovia[co]?.()), slova }).catch(() => {})
@@ -84,19 +83,12 @@ export function windowsPlatforma(): ObalPlatformy {
         ),
       ukazOkno: () => volaj('ukaz'),
       listky: {
-        async otvor(cislo, nadpis, miesto, vzhlad) {
-          await volaj('listok_priprav', { cislo, nadpis, miesto, ...vzhlad })
-          // Obal pustí len to okno, ktoré sa práve pripravilo (listky.rs). Adresu nemá, aby v ňom nebežal žiadny vlastný kód.
-          const okno = window.open('', '_blank', 'popup')
-          if (!okno) throw naChybu({ code: 'nejde' })
-          return okno
-        },
+        pocuvaj: (prijemca) => volaj('listky_pocuvaj', { kanal: new Channel<UdalostListka>(prijemca) }),
+        otvor: (novy, vzhlad) => volaj('listok_otvor', { novy, ...vzhlad }),
+        posli: (cislo, text) => volaj('listok_posli', { cislo, text }),
         ukaz: (cislo, dopredu) => volaj('listok_ukaz', { cislo, dopredu }),
         vzhlad: (cislo, vzhlad) => volaj('listok_vzhlad', { cislo, ...vzhlad }),
-        tahaj: (cislo) => volaj('listok_tahaj', { cislo }),
-        posun: (cislo, { x = 0, y = 0, sirka = 0, vyska = 0 }) => volaj('listok_posun', { cislo, o: { x, y, sirka, vyska } }),
         zavri: (cislo) => volaj('listok_zavri', { cislo }),
-        zmeny: () => volaj('listky_zmeny'),
       },
     },
   }

@@ -13,6 +13,9 @@ export const ru: TextyWindows = {
     posunut: 'Передвинуть листок. Стрелки его двигают, а с Shift меняют размер.',
     nastavenie: 'Цвет и другие настройки',
     otvorit: 'Открыть в Poznámkovník',
+    poZapnuti: 'После включения компьютера листки появятся на столе, только если Poznámkovník запускается вместе с Windows.',
+    zapnut: 'Включить',
+    neulozene: 'Это ещё не сохранено. Оставь листок на столе, попытки продолжаются.',
     fotky: (n) => (n === 1 ? 'Фото — в Poznámkovník' : `Фото (${n}) — в Poznámkovník`),
   },
 

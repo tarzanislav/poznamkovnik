@@ -13,6 +13,9 @@ export const cs: TextyWindows = {
     posunut: 'Posunout lístek. Šipkami ho posuneš, se Shiftem změníš jeho velikost.',
     nastavenie: 'Barva a další možnosti',
     otvorit: 'Otevřít v Poznámkovníku',
+    poZapnuti: 'Po zapnutí počítače budou lístky na ploše, jen když se Poznámkovník spouští s Windows.',
+    zapnut: 'Zapnout',
+    neulozene: 'Ještě se to neuložilo. Nech lístek na ploše, zkouší se to znovu.',
     fotky: (n) => (n === 1 ? 'Fotka je v Poznámkovníku' : `Fotky (${n}) jsou v Poznámkovníku`),
   },
 

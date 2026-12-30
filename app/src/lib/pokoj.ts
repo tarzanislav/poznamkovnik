@@ -114,28 +114,21 @@ let mojZamok: Promise<boolean> | undefined
 
 type Sprava = { readonly otazka: string } | { readonly odpoved: string; readonly robi: string | null }
 
-function pocuvajDotyky(okno: Pick<Window, 'addEventListener'>): void {
-  const dotyk = () => (poslednyDotyk = poslednaPritomnost = Date.now())
-  for (const u of ['pointerdown', 'keydown', 'wheel', 'touchmove']) okno.addEventListener(u, dotyk, { capture: true, passive: true })
-  okno.addEventListener('input', () => (poslednePisanie = Date.now()), { capture: true, passive: true })
-}
+const dotyk = () => (poslednyDotyk = poslednaPritomnost = Date.now())
+const pisanie = () => (poslednePisanie = Date.now())
 
-/** Okno, do ktorého kreslí táto stránka (lístok na ploche vo Windows): čo v ňom človek robí, robí v aplikácii. Vracia odhlásenie. */
-export function sledujDruheOkno(okno: Window): () => void {
-  pocuvajDotyky(okno)
-  return strazCinnost(() => {
-    const { document: d } = okno
-    const pole = d.activeElement?.closest<HTMLInputElement>(TEXTOVE)
-    // Kurzor ostáva v lístku, aj keď človek dávno robí inde; vtedy preruší len to, čo sa ešte neuložilo.
-    return pole != null && (d.hasFocus() || !!pole.value) && 'pise'
-  })
+/** Človek robí v lístku na ploche (Windows). Je to iné okno, ale tá istá aplikácia. */
+export function dotykInde(): void {
+  dotyk()
+  pisanie()
 }
 
 /** Zavolá sa raz pri štarte: okno odteraz odpovedá ostatným a dá o sebe vedieť. */
 export function spustiPokoj(): void {
   // Aplikáciu si práve otvoril alebo sa k nej vrátil, napríklad ťuknutím na upozornenie.
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && (poslednaPritomnost = Date.now()))
-  pocuvajDotyky(globalThis)
+  for (const u of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(u, dotyk, { capture: true, passive: true })
+  addEventListener('input', pisanie, { capture: true, passive: true })
   // Výber súboru alebo fotky: v telefóne je vtedy navrchu iná aplikácia, hoci človek je uprostred práce.
   addEventListener(
     'click',

@@ -17,6 +17,10 @@ export const sk = {
     posunut: 'Posunúť lístok. Šípkami ho posunieš, so Shiftom zmeníš jeho veľkosť.',
     nastavenie: 'Farba a ďalšie možnosti',
     otvorit: 'Otvoriť v Poznámkovníku',
+    /** Pri prvom lístku, keď je „Spúšťať s Windows“ vypnuté. */
+    poZapnuti: 'Po zapnutí počítača budú lístky na ploche, len keď sa Poznámkovník spúšťa s Windows.',
+    zapnut: 'Zapnúť',
+    neulozene: 'Ešte sa to neuložilo. Nechaj lístok na ploche, skúša sa to znova.',
     fotky: (n: number) => (n === 1 ? 'Fotka je v Poznámkovníku' : `Fotky (${n}) sú v Poznámkovníku`),
   },
 

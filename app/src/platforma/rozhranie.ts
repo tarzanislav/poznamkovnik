@@ -92,26 +92,33 @@ export interface MiestoListka {
   readonly vyska: number
 }
 
-/**
- * Okná lístkov na ploche (docs/rozhodnutia/0023). Obal ich len otvára, ukladá na miesto a zatvára; obsah do nich kreslí
- * táto stránka a okno samo žiadny príkaz obalu zavolať nemôže.
- */
+export interface VzhladOkna {
+  readonly tmavy: boolean
+  /** `#rrggbb` */
+  readonly farba: string
+}
+
+/** Čo sa hlavné okno dozvie o lístku. */
+export type UdalostListka =
+  /** Text správy pozná len app/src/listok/spravy.ts. */
+  | { readonly co: 'sprava'; readonly cislo: number; readonly text: string }
+  | { readonly co: 'posunuty'; readonly cislo: number; readonly miesto: MiestoListka }
+  /** Človek ho zavrel cez systém (Alt + F4). */
+  | { readonly co: 'zavrety'; readonly cislo: number }
+
+/** Okná lístkov na ploche (docs/rozhodnutia/0023). Obal ich otvára, ukladá na miesto a podáva správy; obsah im posiela táto stránka. */
 export interface OknaListkov {
+  pocuvaj(prijemca: (u: UdalostListka) => void): Promise<void>
   /**
-   * Otvorí prázdne okno; kým ho `ukaz` neukáže, nevidno ho. Bez miesta ho vyberie obal. `farba` je `#rrggbb`. `nadpis` okna
-   * vidia aj iné programy, nesmie v ňom byť nič z poznámky.
+   * Otvorí okno lístka; kým ho `ukaz` neukáže, nevidno ho. Bez miesta ho vyberie obal. `nadpis` okna vidia aj iné programy,
+   * nesmie v ňom byť nič z poznámky.
    */
-  otvor(cislo: number, nadpis: string, miesto: MiestoListka | undefined, vzhlad: { readonly tmavy: boolean; readonly farba: string }): Promise<Window>
+  otvor(novy: { readonly cislo: number; readonly nadpis: string; readonly miesto?: MiestoListka }, vzhlad: VzhladOkna): Promise<void>
+  posli(cislo: number, text: string): Promise<void>
   /** `dopredu`: dá sa doň hneď písať. Inak sa ukáže a nikomu nevezme klávesnicu. */
   ukaz(cislo: number, dopredu: boolean): Promise<void>
-  vzhlad(cislo: number, vzhlad: { readonly tmavy: boolean; readonly farba: string }): Promise<void>
-  /** Volaj, kým človek drží tlačidlo myši; ďalej ťahá okno systém. */
-  tahaj(cislo: number): Promise<void>
-  /** Posunie alebo zväčší okno o toľko bodov (klávesnicou). */
-  posun(cislo: number, o: { readonly x?: number; readonly y?: number; readonly sirka?: number; readonly vyska?: number }): Promise<void>
+  vzhlad(cislo: number, vzhlad: VzhladOkna): Promise<void>
   zavri(cislo: number): Promise<void>
-  /** Čo s nimi človek urobil od posledného opýtania: kam ich posunul a ktoré zavrel cez systém (Alt + F4). */
-  zmeny(): Promise<{ readonly miesta: readonly { readonly cislo: number; readonly miesto: MiestoListka }[]; readonly zavrete: readonly number[] }>
 }
 
 /** Čo má navyše aplikácia vo Windows (docs/rozhodnutia/0015). Beží pri hodinách aj so zavretým oknom, kým ju človek neukončí. */
@@ -120,7 +127,7 @@ export interface PocitacWindows {
    * Volaj, kým je otvorený účet; dovtedy zavretie okna aplikáciu ukončí. `slova` má ponuka pri hodinách. Po `koniec` sa
    * aplikácia ukončí. Opakované volanie len zmení slová a prijímateľov.
    */
-  pripoj(slova: { readonly otvorit: string; readonly zapisat: string; readonly listky: string; readonly ukoncit: string }, volaj: { zapis(): void; zavrete(): void; listky(): void; koniec(): Promise<unknown> }): void
+  pripoj(slova: { readonly otvorit: string; readonly zapisat: string; readonly listky: string; readonly ukoncit: string }, volaj: { zapis(): void; zavrete(): void; koniec(): Promise<unknown> }): void
   odpoj(): void
   /** Ukáže jednu vetu ako oznámenie systému. */
   povedz(nadpis: string, text: string): Promise<VysledokUkonu>

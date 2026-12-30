@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // Lístky na ploche bez okien: čo je prilepené, kde a akej farby (docs/rozhodnutia/0023). Platí pre toto zariadenie.
 
+import type { DruhListka } from '../../listok/spravy'
 import type { MiestoListka } from '../../platforma/rozhranie'
-
-export type DruhListka = 'poznamka' | 'zoznam'
 
 export interface Listok {
   /** Číslo okna; medzi prilepenými sa neopakuje. */

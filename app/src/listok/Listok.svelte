@@ -1,56 +1,22 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Obsah okna lístka na ploche: hlavička, za ktorú sa posúva, a pod ňou poznámka alebo nákup (docs/rozhodnutia/0023). -->
+<!-- Lístok na ploche: hlavička, za ktorú sa posúva, a pod ňou poznámka alebo nákup (docs/rozhodnutia/0023). -->
 <script lang="ts">
-  import type { Zoznam, Poznamka } from '@poznamkovnik/jadro'
-  import { jadro } from '../../lib/app.svelte'
-  import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
-  import { txt } from '../../lib/vzhlad.svelte'
-  import type { OknaListkov } from '../../platforma/rozhranie'
-  import Ikona from '../../prvky/Ikona.svelte'
-  import VyberFarby from '../../prvky/VyberFarby.svelte'
-  import { nazovZoznamu } from '../nakupy/veci'
-  import { nahlad } from '../poznamky/logika'
-  import type { DruhListka } from './listky'
-  import ListokNakupu from './ListokNakupu.svelte'
-  import ListokPoznamky from './ListokPoznamky.svelte'
-  import { wtxt } from './texty.svelte'
+  import Ikona from '../prvky/Ikona.svelte'
+  import VyberFarby from '../prvky/VyberFarby.svelte'
+  import { txt } from '../lib/vzhlad.svelte'
+  import { wtxt } from '../moduly/windows/texty.svelte'
+  import Nakup from './Nakup.svelte'
+  import { posun, povedz, stav, tahaj } from './stav.svelte'
 
-  let {
-    okno,
-    druh,
-    id,
-    farba,
-    zmenFarbu,
-    zavri,
-    otvorHlavne,
-    tahaj,
-    posun,
-  }: {
-    okno: Window
-    druh: DruhListka
-    id: string
-    farba: () => number
-    zmenFarbu: (f: number) => void
-    zavri: () => void
-    otvorHlavne: () => void
-    tahaj: () => void
-    posun: (o: Parameters<OknaListkov['posun']>[1]) => void
-  } = $props()
-
-  const priestory = sleduj(() => jadro().priestory)
-  const rodina = sleduj(() => jadro().rodina.priestor)
-  const poznamky = sledujVsetky<Poznamka>(() => (druh === 'poznamka' ? (priestory.hodnota ?? []).map((p) => p.poznamky.hlavicky) : []))
-  const zoznamy = sledujVsetky<Zoznam>(() => (druh === 'zoznam' ? (priestory.hodnota ?? []).map((p) => p.zoznamy.hlavicky.vsetky) : []))
-  const poznamka = $derived(poznamky.hodnota.find((p) => p.id === id))
-  const zoznam = $derived(zoznamy.hodnota.find((z) => z.id === id))
-  const nazov = $derived(zoznam ? nazovZoznamu(zoznam, rodina.hodnota, txt()) : (poznamka?.nazov.trim() ?? ''))
-  /** Meno okna pre čítačku a prepínanie okien; poznámka bez názvu sa volá podľa prvého riadka. */
-  const meno = $derived(nazov || (poznamka ? nahlad(poznamka, txt()).nazov : ''))
-  $effect(() => void (okno.document.title = meno))
-
+  const nadpis = $derived(stav.hlavicka?.nazov ?? '')
   let nastavenie = $state(false)
-  let chyba = $state('')
-  const f = $derived(farba())
+  /** Uloženie trvá chvíľku pri každom písmene; povie sa o ňom, až keď sa nedarí. */
+  let dlho = $state(false)
+  $effect(() => {
+    if (!stav.caka) return void (dlho = false)
+    const casovac = setTimeout(() => (dlho = true), 4_000)
+    return () => clearTimeout(casovac)
+  })
 
   // Ťahať sa začne, až keď sa myš so stlačeným tlačidlom pohne; samotné kliknutie nesmie okno chytiť.
   let od: { readonly x: number; readonly y: number } | undefined
@@ -67,31 +33,35 @@
     e.preventDefault()
     posun(e.shiftKey ? { sirka: smer[0], vyska: smer[1] } : { x: smer[0], y: smer[1] })
   }
-  /** Oznamy aplikácie sú v hlavnom okne, ktoré môže byť zavreté; čo sa nepodarilo tu, povie lístok. */
-  const zlyhalo = () => (chyba = txt().spolocne.nepodariloSa)
 </script>
 
-<main class="listok f{f}" aria-label={meno || wtxt().listok.meno}>
-  <header class:nastavenie>
+<main class="listok f{stav.farba}" aria-label={stav.hlavicka?.meno || wtxt().listok.meno}>
+  <header>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="tahadlo" onpointerdown={(e) => e.button === 0 && (od = { x: e.screenX, y: e.screenY })} onpointermove={pohyb} onpointerup={() => (od = undefined)}>
       <button class="uchyt" aria-label={wtxt().listok.posunut} title={wtxt().listok.posunut} onkeydown={klaves}></button>
-      <h1 title={nazov}>{nazov}</h1>
+      <h1 title={nadpis}>{nadpis}</h1>
     </div>
     <button class="tl-ikona" aria-label={wtxt().listok.nastavenie} aria-expanded={nastavenie} onclick={() => (nastavenie = !nastavenie)}><Ikona meno="viac" velkost={20} /></button>
-    <button class="tl-ikona" aria-label={wtxt().listok.zlozit} title={wtxt().listok.zlozit} onclick={zavri}><Ikona meno="zavriet" velkost={18} /></button>
+    <button class="tl-ikona" aria-label={wtxt().listok.zlozit} title={wtxt().listok.zlozit} onclick={() => povedz({ co: 'zloz' })}><Ikona meno="zavriet" velkost={18} /></button>
   </header>
   {#if nastavenie}
     <div class="ponuka">
-      <VyberFarby farba={f} zmena={zmenFarbu} />
-      <button class="tl" onclick={() => ((nastavenie = false), otvorHlavne())}><Ikona meno="von" velkost={20} />{wtxt().listok.otvorit}</button>
+      <VyberFarby farba={stav.farba} zmena={(farba) => povedz({ co: 'farba', farba })} />
+      <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'otvor' }))}><Ikona meno="von" velkost={20} />{wtxt().listok.otvorit}</button>
     </div>
   {/if}
-  {#if chyba}<p class="chyba" role="alert">{chyba}<button class="tl-ikona" aria-label={txt().spolocne.zavrietOznam} onclick={() => (chyba = '')}><Ikona meno="zavriet" velkost={16} /></button></p>{/if}
-  {#if poznamka}
-    <ListokPoznamky {poznamka} {zlyhalo} {otvorHlavne} />
-  {:else if zoznam}
-    <ListokNakupu {zoznam} {zlyhalo} />
+  {#if stav.zlyhalo || dlho}
+    <p class="chyba" role="alert">
+      {stav.caka ? wtxt().listok.neulozene : txt().spolocne.nepodariloSa}
+      {#if !stav.caka}<button class="tl-ikona" aria-label={txt().spolocne.zavrietOznam} onclick={() => (stav.zlyhalo = false)}><Ikona meno="zavriet" velkost={16} /></button>{/if}
+    </p>
+  {/if}
+  {#if stav.hlavicka?.druh === 'zoznam'}
+    <Nakup />
+  {:else if stav.hlavicka}
+    <!-- Editor je veľký, nákupný lístok ho nenačítava. -->
+    {#await import('./Poznamka.svelte') then { default: Poznamka }}<Poznamka fotiek={stav.hlavicka.fotiek} />{/await}
   {/if}
 </main>
 

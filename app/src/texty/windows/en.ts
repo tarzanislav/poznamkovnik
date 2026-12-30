@@ -13,6 +13,9 @@ export const en: TextyWindows = {
     posunut: 'Move the note. Use the arrow keys to move it, with Shift to resize it.',
     nastavenie: 'Colour and more options',
     otvorit: 'Open in Poznámkovník',
+    poZapnuti: 'After you turn on the computer, your notes will be on the desktop only if Poznámkovník starts with Windows.',
+    zapnut: 'Turn on',
+    neulozene: 'This is not saved yet. Leave the note on the desktop, it keeps trying.',
     fotky: (n) => (n === 1 ? 'The photo is in Poznámkovník' : `The photos (${n}) are in Poznámkovník`),
   },
 

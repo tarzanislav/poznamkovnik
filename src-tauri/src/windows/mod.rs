@@ -30,7 +30,7 @@ use windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID;
 
 use aktualizacia::Aktualizacia;
 use budiky::{Plan, Rozvrh, Udalost};
-use listky::{Miesto, Posun, Priprava};
+use listky::Novy;
 use oznamenia::{Odozva, Oznamenia, Oznamenie};
 use system::{Pocuvac, Skratka};
 use uschova::Uschova;
@@ -107,6 +107,10 @@ pub fn run() {
     let _ = unsafe { SetCurrentProcessExplicitAppUserModelID(&HSTRING::from(ID)) };
     tauri::Builder::default()
         .plugin(doplnok())
+        .plugin(listky::doplnok())
+        .register_uri_scheme_protocol(listky::ADRESA, |ctx, ziadost| {
+            listky::subor(ctx.app_handle(), ctx.webview_label(), &ziadost)
+        })
         .setup(move |app| {
             let app = app.handle();
             let ponuka = [
@@ -147,7 +151,7 @@ pub fn run() {
         .on_window_event(|okno, udalost| {
             let app = okno.app_handle();
             if let Some(cislo) = listky::cislo(okno.label()) {
-                return listky::udalost(app, cislo, udalost);
+                return listky::udalost(cislo, udalost);
             }
             match udalost {
                 WindowEvent::CloseRequested { api, .. } if ohlas(app, "zavrete") => {
@@ -186,14 +190,9 @@ fn vytvor_okno(app: &AppHandle) -> tauri::Result<()> {
             }
             nase
         })
-        .on_new_window({
-            let app = app.clone();
-            move |adresa, vlastnosti| {
-                listky::nove_okno(&app, &adresa, vlastnosti).unwrap_or_else(|| {
-                    system::otvor_odkaz(&adresa);
-                    NewWindowResponse::Deny
-                })
-            }
+        .on_new_window(|adresa, _| {
+            system::otvor_odkaz(&adresa);
+            NewWindowResponse::Deny
         })
         .on_page_load(|okno, stranka| {
             // Stará stránka už nepočúva; nová sa prihlási sama a lístky otvorí znova.
@@ -430,16 +429,12 @@ fn doplnok() -> TauriPlugin<Wry> {
             spustanie,
             ukonci,
             ukaz,
-            listok_priprav,
+            listky_pocuvaj,
+            listok_otvor,
+            listok_posli,
             listok_ukaz,
             listok_vzhlad,
-            listok_tahaj,
-            listok_posun,
             listok_zavri,
-            listky_zmeny,
-            prototyp_okno,
-            prototyp_pocuvaj,
-            prototyp_posli,
             aktualizacia_zisti,
             aktualizacia_stiahni,
             aktualizacia_zrus,
@@ -624,6 +619,7 @@ fn pocuvaj(obal: State<Obal>, kanal: Channel<&'static str>, slova: Slova) -> Vys
 #[tauri::command(async)]
 fn odpoj(app: AppHandle) {
     odpoj_kanal(&app);
+    listky::zavri_vsetky(&app);
 }
 
 /// Jedna veta od aplikácie, keď na ňu človek nevidí. Ťuknutie otvorí okno.
@@ -683,15 +679,24 @@ fn ukaz(app: AppHandle) {
 
 // ── lístky na ploche ──
 
+/// Kam idú správy z lístkov. Kým stránka nepočúva, lístky nie sú.
 #[tauri::command(async)]
-fn listok_priprav(
-    cislo: u8,
-    nadpis: String,
-    miesto: Option<Miesto>,
-    tmavy: bool,
-    farba: String,
-) -> Vysledok<()> {
-    listky::priprav(Priprava::nova(cislo, nadpis, miesto, tmavy, rgb(&farba)?)?)
+fn listky_pocuvaj(kanal: Channel<listky::Udalost>) {
+    listky::pocuvaj(kanal);
+}
+
+/// Otvorí okno lístka, ešte skryté. Mimo hlavného vlákna, inak by sa WebView2 zasekol.
+#[tauri::command]
+async fn listok_otvor(app: AppHandle, novy: Novy, tmavy: bool, farba: String) -> Vysledok<()> {
+    let farba = rgb(&farba)?;
+    tauri::async_runtime::spawn_blocking(move || listky::otvor(&app, novy, tmavy, farba))
+        .await
+        .map_err(|_| chyba("nejde"))?
+}
+
+#[tauri::command(async)]
+fn listok_posli(cislo: u8, text: String) -> Vysledok<()> {
+    listky::posli(cislo, text)
 }
 
 #[tauri::command(async)]
@@ -707,57 +712,10 @@ fn listok_vzhlad(app: AppHandle, cislo: u8, tmavy: bool, farba: String) -> Vysle
 }
 
 #[tauri::command(async)]
-fn listok_tahaj(app: AppHandle, cislo: u8) -> Vysledok<()> {
-    listky::tahaj(&app, cislo)
-}
-
-#[tauri::command(async)]
-fn listok_posun(app: AppHandle, cislo: u8, o: Posun) -> Vysledok<()> {
-    listky::posun(&app, cislo, o)
-}
-
-#[tauri::command(async)]
 fn listok_zavri(app: AppHandle, cislo: u8) -> Vysledok<()> {
     let v = listky::zavri(&app, cislo);
     listky_v_ponuke(&app, listky::su());
     v
-}
-
-#[tauri::command(async)]
-fn listky_zmeny() -> listky::Zmeny {
-    listky::zmeny()
-}
-
-// ── DOČASNÉ: meranie samostatných okien ──
-
-static KANALY: Mutex<Vec<(String, Channel<String>)>> = Mutex::new(Vec::new());
-
-#[tauri::command]
-async fn prototyp_okno(app: AppHandle, cislo: u8) -> Vysledok<()> {
-    let adresa = tauri::WebviewUrl::App("prototyp.html".into());
-    WebviewWindowBuilder::new(&app, format!("proto-{cislo}"), adresa)
-        .use_https_scheme(true)
-        .inner_size(300.0, 320.0)
-        .position(f64::from(cislo) * 40.0, f64::from(cislo) * 40.0)
-        .decorations(false)
-        .build()
-        .map(|_| ())
-        .map_err(|_| chyba("nejde"))
-}
-
-#[tauri::command(async)]
-fn prototyp_pocuvaj(okno: WebviewWindow, kanal: Channel<String>) {
-    KANALY
-        .lock()
-        .unwrap()
-        .push((okno.label().to_string(), kanal));
-}
-
-#[tauri::command(async)]
-fn prototyp_posli(komu: String, text: String) {
-    for (_, k) in KANALY.lock().unwrap().iter().filter(|(m, _)| *m == komu) {
-        let _ = k.send(text.clone());
-    }
 }
 
 // ── nová verzia ──
