@@ -104,7 +104,7 @@ describe('ktorý zoznam', () => {
     const bezNovinky = obnovPlochu(pomaly(() => {}), plocha, slova)
     await vi.advanceTimersByTimeAsync(20_000)
     expect([await bezNovinky, ...kreslene]).toEqual([0, 1, 1])
-    const sNovinkou = obnovPlochu(pomaly(() => veci.push(vec('Chlieb', { id: 'c' }))), plocha, slova)
+    const sNovinkou = obnovPlochu(pomaly(() => (veci[1] = vec('Chlieb'))), plocha, slova)
     await vi.advanceTimersByTimeAsync(20_000)
     await sNovinkou
     expect(kreslene).toEqual([1, 1, 1, 2])
