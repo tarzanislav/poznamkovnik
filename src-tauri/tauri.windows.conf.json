@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "capabilities": ["windows", "prototyp"]
+      "capabilities": ["windows"]
     }
   },
   "bundle": {

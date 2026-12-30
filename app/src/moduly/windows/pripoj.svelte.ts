@@ -43,7 +43,13 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
       chod(druh === 'poznamka' ? 'poznamky' : 'nakupy', id)
       void windows.ukazOkno().catch(() => {})
     },
-    pozriSa: () => void pozriSa().catch(() => {}),
+    // Kto má kurzor v lístku, používa aplikáciu, aj keď je hlavné okno zavreté: spojenie sa otvorí a po odchode zavrie
+    // ako po zavretí okna (App.svelte). Inak by nákup z lístka odišiel až o štvrť hodiny.
+    priPraci(zacal) {
+      if (!skryte()) return
+      if (zacal) synchronizacia.teraz()
+      else void ulozRozpisane().then(() => synchronizacia.predPozadim()).catch(() => {})
+    },
   })
 
   const zrusSlova = $effect.root(() => {
@@ -75,10 +81,10 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
   const skryte = () => document.visibilityState !== 'visible'
   /** Krátka návšteva servera, aby zazvonila aj pripomienka z telefónu. Potom sa spojenie zavrie. */
   async function pozriSa() {
-    if (!skryte() || !navigator.onLine) return
+    if (!skryte() || listky.pracuje() || !navigator.onLine) return
     synchronizacia.teraz()
     await Promise.all(jadro.priestory.hodnota().map((p) => synchronizacia.dotiahni(p.info.hodnota().id, NAJDLHSIA_NAVSTEVA)))
-    if (skryte()) await synchronizacia.predPozadim({ zavriPo: 0 })
+    if (skryte() && !listky.pracuje()) await synchronizacia.predPozadim({ zavriPo: 0 })
   }
   const navstevy = setInterval(() => void pozriSa().catch(() => {}), NAVSTEVA)
 

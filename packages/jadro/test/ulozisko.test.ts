@@ -1027,6 +1027,63 @@ describe('miestne úložisko', () => {
     expect(await u.nacitaj('zariadenie')).toBeUndefined()
   })
 
+  test('U37 druhá kópia otvorenej poznámky: čo sa do nej napíše, je uložené, odíde a s prvou sa zlúči', async () => {
+    const { a, b } = await dveZariadenia()
+    const { poznamky } = a.jadro.sukromny!
+    const p = await pockaj(poznamky.vytvor({ nazov: 'lístok' }))
+    await zosynchronizovane(a, b)
+    const o = await pockaj(poznamky.otvor(p.id))
+    const hlavny = o.dokument as LoroDoc
+    const doc = new LoroDoc()
+    doc.import(hlavny.export({ mode: 'snapshot' }))
+    const kopia = { ...o, dokument: doc, kontajner: doc.getMap('telo') }
+
+    // Obaja píšu naraz a o druhom ešte nevedia.
+    const novinky = () => doc.export({ mode: 'update', from: hlavny.oplogVersion() })
+    pis(kopia, 'z kópie')
+    pis(o, 'z okna')
+    await posun(120_000)
+    const zapis = o.prijmi(novinky())
+    await pockaj(zapis)
+    const spolu = await pockaj(poznamky.text(p.id))
+    expect([...spolu].sort().join('')).toBe([...'z kópiez okna'].sort().join(''))
+    expect((await pockaj(poznamky.jedna(p.id).pripravene()))!.upravene).toBeGreaterThan(p.upravene + 100_000)
+
+    // Splnený `Promise` znamená uložené: pád hneď po ňom nič nezoberie a zmena odíde aj na druhé zariadenie.
+    a.zabi()
+    await a.znova()
+    expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe(spolu)
+    await zosynchronizovane(a, b)
+    expect(await pockaj(b.jadro.sukromny!.poznamky.text(p.id))).toBe(spolu)
+  })
+
+  test('U37 druhá kópia: zmena bez základu, plné úložisko a zatvorená poznámka', async () => {
+    const s = new ServerVPamati()
+    s.offline.add('A')
+    const a = new Zariadenie('A', s)
+    const { poznamky } = (await a.novyUcet()).sukromny!
+    const p = await pockaj(poznamky.vytvor({ nazov: 'lístok' }))
+    const o = await pockaj(poznamky.otvor(p.id))
+    const doc = new LoroDoc()
+    doc.import((o.dokument as LoroDoc).export({ mode: 'snapshot' }))
+    const kopia = { ...o, dokument: doc, kontajner: doc.getMap('telo') }
+    const odZaciatku = doc.version()
+    pis(kopia, 'jeden')
+    const poPrvej = doc.version()
+    pis(kopia, ' dva')
+    await expect(o.prijmi(doc.export({ mode: 'update', from: poPrvej }))).rejects.toMatchObject({ kod: 'neplatne' })
+    await expect(o.prijmi(new Uint8Array([1, 2, 3]))).rejects.toMatchObject({ kod: 'neplatne' })
+
+    // Neuložené ostáva v pamäti a zatvorenie to povie; po uvoľnení miesta sa uloží.
+    pokazZapisy(a, 0, 1)
+    await expect(pockaj(o.prijmi(doc.export({ mode: 'update', from: odZaciatku })))).rejects.toMatchObject({ kod: 'plne' })
+    await pockaj(o.zatvor())
+    await expect(o.prijmi(doc.export({ mode: 'update', from: odZaciatku }))).rejects.toMatchObject({ kod: 'zrusene' })
+    a.zabi()
+    await a.znova()
+    expect(await pockaj(a.jadro.sukromny!.poznamky.text(p.id))).toBe('jeden dva')
+  })
+
   test('ZIP: kontrolný súčet a poškodený súbor', async () => {
     expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926)
     await expect(rozbalZip(new Blob(['toto nie je zip, len dosť dlhý text']))).rejects.toMatchObject({ kod: 'neplatne' })

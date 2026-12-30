@@ -76,7 +76,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="tahadlo" onpointerdown={(e) => e.button === 0 && (od = { x: e.screenX, y: e.screenY })} onpointermove={pohyb} onpointerup={() => (od = undefined)}>
       <button class="uchyt" aria-label={wtxt().listok.posunut} title={wtxt().listok.posunut} onkeydown={klaves}></button>
-      <h1>{nazov}</h1>
+      <h1 title={nazov}>{nazov}</h1>
     </div>
     <button class="tl-ikona" aria-label={wtxt().listok.nastavenie} aria-expanded={nastavenie} onclick={() => (nastavenie = !nastavenie)}><Ikona meno="viac" velkost={20} /></button>
     <button class="tl-ikona" aria-label={wtxt().listok.zlozit} title={wtxt().listok.zlozit} onclick={zavri}><Ikona meno="zavriet" velkost={18} /></button>
@@ -97,12 +97,13 @@
 
 <style>
   .listok {
-    /* Celý lístok je jeden nepriehľadný papier; vedľajší text je na ňom o stupeň tmavší, aby mal dosť kontrastu. */
+    /* Celý lístok je jeden nepriehľadný papier; vedľajší text a obrysy sú na ňom o stupeň výraznejšie, aby mali dosť kontrastu. */
     --papier: var(--f-plocha);
     --papier-2: color-mix(in oklab, var(--f-plocha) 88%, var(--text));
     --stlacene: color-mix(in oklab, var(--f-plocha) 82%, var(--text));
     --linka: color-mix(in oklab, var(--f-plocha) 80%, var(--text));
     --text-3: var(--text-2);
+    --obrys: var(--text-2);
     --pole: var(--f-plocha);
     --okraj: 40px;
     --vnutro: 10px;
@@ -135,13 +136,12 @@
     width: 22px;
     height: 32px;
     margin-left: 4px;
-    padding: 0;
+    padding: 5px 4px;
     border: 0;
     border-radius: 6px;
     background: radial-gradient(circle, var(--obrys) 1.5px, transparent 2px) 50% 50% / 7px 7px;
     background-clip: content-box;
     cursor: grab;
-    padding: 5px 4px;
   }
   h1 {
     overflow: hidden;
@@ -154,6 +154,11 @@
   }
   .ponuka {
     display: grid;
+    /* Aj na najmenšom lístku sa k farbám a tlačidlu dá dostať posunutím. */
+    grid-template-columns: minmax(0, 1fr);
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     gap: var(--m-3);
     justify-items: start;
     padding: var(--m-2) var(--m-4) var(--m-3);

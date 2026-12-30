@@ -9,7 +9,6 @@ import { skus } from '../../lib/app.svelte'
 import { sledujDruheOkno } from '../../lib/pokoj'
 import { sledujVsetky, sleduj } from '../../lib/sleduj.svelte'
 import { oznam } from '../../lib/toasty.svelte'
-import { vzhlad } from '../../lib/vzhlad.svelte'
 import { platforma } from '../../platforma'
 import { farbaPlochy } from '../../platforma/android'
 import type { PolozkaMenu } from '../../prvky/Menu.svelte'
@@ -23,13 +22,16 @@ interface Otvorene {
   readonly zavri: () => Promise<void>
 }
 
+type Uprava = (listky: readonly Zaznam[]) => readonly Zaznam[]
+
 /** Prilepené lístky tak, ako sú uložené. */
 let listky = $state.raw<readonly Zaznam[]>([])
-let uloz: ((nove: readonly Zaznam[]) => Promise<unknown>) | undefined
+/** Zmení uložené lístky; vždy podľa toho, čo je uložené teraz, aby sa dve rýchle zmeny neprepísali. */
+let uprav: ((zmena: Uprava) => Promise<void>) | undefined
+/** Id vecí, ktoré sú na zoznamoch, teda nie v koši. */
+let zive: ReadonlySet<string> = new Set()
 /** Lístok, ktorý si človek práve prilepil; do toho jediného sa hneď píše. */
 let novy: number | undefined
-
-export const pocetListkov = (): number => listky.length
 
 /** Položka do ponuky poznámky alebo nákupu. Volať v `$derived`, aby sa po prilepení zmenila. */
 export function polozkaMenu(druh: DruhListka, id: string): PolozkaMenu {
@@ -38,18 +40,23 @@ export function polozkaMenu(druh: DruhListka, id: string): PolozkaMenu {
   return je ? { text: t.zlozit, ikona: 'pripnute', akcia: () => void odlep(je.cislo) } : { text: t.prilepit, ikona: 'pripnut', akcia: () => void prilepTeraz(druh, id) }
 }
 
-async function prilepTeraz(druh: DruhListka, id: string) {
-  const nove = prilep(listky, druh, id, PREDVOLENA_FARBA)
-  if (!nove) return void (listky.length >= NAJVIAC_LISTKOV && oznam(wtxt().listok.plno(NAJVIAC_LISTKOV)))
-  novy = nove.at(-1)!.cislo
-  await skus(async () => uloz?.(nove))
-}
-const odlep = (cislo: number) => skus(async () => uloz?.(listky.filter((l) => l.cislo !== cislo)))
+const prilepTeraz = (druh: DruhListka, id: string) =>
+  skus(async () => {
+    let plno = false
+    await uprav?.((l) => {
+      // Lístok veci, ktorá je v koši alebo už nie je, nevidno; miesto novému uvoľní.
+      const nove = prilep(l, druh, id, PREDVOLENA_FARBA) ?? prilep(l.filter((x) => zive.has(x.id)), druh, id, PREDVOLENA_FARBA)
+      plno = !nove
+      novy = nove?.at(-1)!.cislo
+      return nove ?? l
+    })
+    if (plno) oznam(wtxt().listok.plno(NAJVIAC_LISTKOV))
+  })
+const odlep = (cislo: number) => skus(async () => uprav?.((l) => l.filter((x) => x.cislo !== cislo)))
 
 /** Poznámka sa presunula k rodine alebo späť a má nové Id; lístok ide s ňou. */
 export function presunuty(id: string, noveId: string): void {
-  const l = listky.find((x) => x.druh === 'poznamka' && x.id === id)
-  if (l) void uloz?.(zmen(listky, l.cislo, { id: noveId })).catch(() => {})
+  void uprav?.((l) => l.map((x) => (x.druh === 'poznamka' && x.id === id ? { ...x, id: noveId } : x))).catch(() => {})
 }
 
 /** Farba papiera lístka v teraz zvolenom vzhľade. */
@@ -63,8 +70,8 @@ function vzhladListka(farba: number): { tmavy: boolean; farba: string } {
   return v ?? { tmavy: false, farba: '#ffffff' }
 }
 
-/** Prázdne okno dostane štýly, jazyk a vzhľad aplikácie; vráti, čím sa sledovanie skončí. */
-function pripravDokument(okno: Window): () => void {
+/** Prázdne okno dostane štýly, jazyk a vzhľad aplikácie; `zmena` sa zavolá, keď sa vzhľad zmení. Vráti, čím sa sledovanie skončí. */
+function pripravDokument(okno: Window, zmena: () => void): () => void {
   const { document: ciel } = okno
   const [zdroj, koren] = [document.documentElement, ciel.documentElement]
   const odpis = () => {
@@ -84,7 +91,7 @@ function pripravDokument(okno: Window): () => void {
   }
   odpis()
   styly()
-  const [vzhladu, stylu] = [new MutationObserver(odpis), new MutationObserver(styly)]
+  const [vzhladu, stylu] = [new MutationObserver(() => (odpis(), zmena())), new MutationObserver(styly)]
   vzhladu.observe(zdroj, { attributes: true })
   stylu.observe(document.head, { childList: true })
   return () => (vzhladu.disconnect(), stylu.disconnect())
@@ -99,27 +106,35 @@ function strazKlavesy(e: KeyboardEvent) {
 const { windows } = platforma
 
 /**
- * Drží okná v súlade s tým, čo je prilepené. `pozriSa` sa zavolá, keď sa človek lístka dotkol a hlavné okno je zavreté:
- * vtedy so serverom nie je spojenie. Vracia prijímateľa správy obalu a ukončenie, ktoré lístky zavrie.
+ * Drží okná v súlade s tým, čo je prilepené. `priPraci` povie, že človek do lístka vošiel alebo z neho odišiel. Vracia
+ * prijímateľa správy obalu, či sa práve v niektorom lístku pracuje, a ukončenie, ktoré ich zavrie.
  */
-export function spustiListky(jadro: Jadro, { otvorHlavne, pozriSa }: { otvorHlavne: (l: Zaznam) => void; pozriSa: () => void }): { readonly zmeny: () => void; readonly koniec: () => void } {
+export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHlavne: (l: Zaznam) => void; priPraci: (zacal: boolean) => void }): { readonly zmeny: () => void; readonly pracuje: () => boolean; readonly koniec: () => void } {
   const { nastavenia } = jadro
   const okna = windows!.listky
   const otvorene = new Map<number, Otvorene>()
   let konci = false
-  uloz = (nove) => nastavenia.nastavZariadenie(KLUC_LISTKOV, nove)
+  uprav = async (zmena) => {
+    const ulozene = nastavenia.zariadenie<unknown>(KLUC_LISTKOV, [])
+    // Kým sa nenačítali, zoznam je prázdny a zápis by všetky zmazal.
+    await ulozene.pripravene()
+    await nastavenia.nastavZariadenie(KLUC_LISTKOV, zmena(overListky(ulozene.hodnota())))
+  }
 
   async function otvor(l: Zaznam): Promise<void> {
     const dopredu = novy === l.cislo
     if (dopredu) novy = undefined
+    const teraz = () => listky.find((x) => x.cislo === l.cislo) ?? l
+    /** Okraj okna a farba, ktorú vidno pri zväčšovaní, kým sa stránka neprekreslí. */
+    const ofarbi = () => void okna.vzhlad(l.cislo, vzhladListka(teraz().farba)).catch(() => {})
     const okno = await okna.otvor(l.cislo, l.miesto, vzhladListka(l.farba))
-    const zrusOdpis = pripravDokument(okno)
+    const zrusOdpis = pripravDokument(okno, ofarbi)
     const zrusPokoj = sledujDruheOkno(okno)
     okno.addEventListener('keydown', strazKlavesy, { capture: true })
     // V ponuke pravého tlačidla je aj „Obnoviť“; pri písaní je v nej kopírovanie, tam ostáva.
     okno.addEventListener('contextmenu', (e) => !(e.target as Element).closest?.('input, [contenteditable=true]') && e.preventDefault())
-    okno.addEventListener('focus', () => document.visibilityState !== 'visible' && pozriSa())
-    const teraz = () => listky.find((x) => x.cislo === l.cislo) ?? l
+    okno.addEventListener('focus', () => priPraci(true))
+    okno.addEventListener('blur', () => priPraci(false))
     const obsah = mount(Listok, {
       target: okno.document.body,
       props: {
@@ -127,7 +142,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, pozriSa }: { otvorHlav
         druh: l.druh,
         id: l.id,
         farba: () => teraz().farba,
-        zmenFarbu: (farba: number) => void skus(async () => uloz?.(zmen(listky, l.cislo, { farba }))),
+        zmenFarbu: (farba: number) => void skus(async () => uprav?.((v) => zmen(v, l.cislo, { farba }))).then(ofarbi),
         zavri: () => void odlep(l.cislo),
         otvorHlavne: () => otvorHlavne(teraz()),
         tahaj: () => void okna.tahaj(l.cislo).catch(() => {}),
@@ -175,31 +190,26 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, pozriSa }: { otvorHlav
     $effect.pre(() => void (listky = overListky(ulozene.hodnota)))
     const nacitane = $derived(ulozene.nacitane && priestory.nacitane && poznamky.nacitane && zoznamy.nacitane)
     /** Čo je v koši, sa neukazuje, ale prilepené ostáva: po vrátení z koša je lístok späť. */
-    const zive = $derived(new Set([...poznamky.hodnota, ...zoznamy.hodnota].map((x) => x.id)))
-    const ukazat = $derived(nacitane ? listky.filter((l) => zive.has(l.id)) : undefined)
+    const suTu = $derived(new Set([...poznamky.hodnota, ...zoznamy.hodnota].map((x) => x.id)))
+    $effect.pre(() => void (zive = suTu))
+    const ukazat = $derived(nacitane ? listky.filter((l) => suTu.has(l.id)) : undefined)
     $effect(() => {
       if (!ukazat) return
       chcene = ukazat
       zosulad()
     })
-    $effect(() => {
-      void vzhlad.teraz
-      for (const l of listky) {
-        const v = vzhladListka(l.farba)
-        if (otvorene.has(l.cislo)) void okna.vzhlad(l.cislo, v).catch(() => {})
-      }
-    })
   })
 
   return {
     zmeny: () =>
-      void okna.zmeny().then(({ miesta, zavrete }) => {
-        const nove = miesta.reduce((v, { cislo, miesto }) => zmen(v, cislo, { miesto }), listky).filter((l) => !zavrete.includes(l.cislo))
-        return uloz?.(nove)
-      }, () => {}),
+      void okna
+        .zmeny()
+        .then(({ miesta, zavrete }) => uprav?.((l) => miesta.reduce((v, { cislo, miesto }) => zmen(v, cislo, { miesto }), l).filter((x) => !zavrete.includes(x.cislo))))
+        .catch(() => {}),
+    pracuje: () => [...otvorene.values()].some(({ okno }) => okno.document.hasFocus()),
     koniec() {
       konci = true
-      uloz = undefined
+      uprav = undefined
       zrus()
       listky = []
       zosulad()

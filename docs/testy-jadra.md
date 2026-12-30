@@ -139,6 +139,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U34 | **Zápis zlyhá a riadok zoznamu v tej istej chvíli uloží iný zápis** (príjem, potvrdenie). | Zoznam ukazuje, čo je v poznámke naozaj, hneď aj po páde; neuložená zmena v ňom neostane. | R57 semienko 8 | hotovy |
 | U35 | **U32 pri otvorenej poznámke:** prvá zmena sa neuloží a čaká v pamäti, tá istá sa urobí znova. | Druhá je potvrdená, až keď je uložená aj prvá. | KONTROLA-8, M10 | hotovy |
 | U36 | **Okno, v ktorom sa nezačína:** karta v prehliadači čaká na pridanie na plochu a pustí zariadenie. | Iné okno ho otvorí čisté a založí účet; karta v ňom nič nenechala. | 0018 | hotovy |
+| U37 | **Druhá kópia otvorenej poznámky** (lístok na ploche): píše sa do kópie aj do okna naraz; pád hneď po potvrdení; zmena bez základu, plné úložisko, zatvorená poznámka. | Oba texty ostanú, sú uložené a odídu na druhé zariadenie; čas úpravy sa zmení. Zmena bez základu sa odmietne; neuložená ostane v pamäti a uloží sa neskôr. | 0023 | hotovy |
 
 ## P – Párovanie a záchrana
 

@@ -114,7 +114,7 @@ let mojZamok: Promise<boolean> | undefined
 
 type Sprava = { readonly otazka: string } | { readonly odpoved: string; readonly robi: string | null }
 
-function pocuvajDotyky(okno: Window): void {
+function pocuvajDotyky(okno: Pick<Window, 'addEventListener'>): void {
   const dotyk = () => (poslednyDotyk = poslednaPritomnost = Date.now())
   for (const u of ['pointerdown', 'keydown', 'wheel', 'touchmove']) okno.addEventListener(u, dotyk, { capture: true, passive: true })
   okno.addEventListener('input', () => (poslednePisanie = Date.now()), { capture: true, passive: true })
@@ -135,7 +135,7 @@ export function sledujDruheOkno(okno: Window): () => void {
 export function spustiPokoj(): void {
   // Aplikáciu si práve otvoril alebo sa k nej vrátil, napríklad ťuknutím na upozornenie.
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && (poslednaPritomnost = Date.now()))
-  pocuvajDotyky(window)
+  pocuvajDotyky(globalThis)
   // Výber súboru alebo fotky: v telefóne je vtedy navrchu iná aplikácia, hoci človek je uprostred práce.
   addEventListener(
     'click',

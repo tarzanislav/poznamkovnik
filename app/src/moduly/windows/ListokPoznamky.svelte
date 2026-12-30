@@ -61,6 +61,7 @@
 
 <style>
   .text {
+    --okraj: 46px;
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -78,10 +79,10 @@
     padding-left: 14px;
   }
   .text :global(.telo-poznamky > .bod) {
-    padding-left: 32px;
+    padding-left: 38px;
   }
   .text :global(.telo-poznamky > .uloha) {
-    padding-left: 42px;
+    padding-left: 46px;
   }
   .text :global(.telo-poznamky > .prazdny::before) {
     left: 14px;

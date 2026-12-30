@@ -437,9 +437,6 @@ fn doplnok() -> TauriPlugin<Wry> {
             listok_posun,
             listok_zavri,
             listky_zmeny,
-            prototyp_okno,
-            prototyp_pocuvaj,
-            prototyp_posli,
             aktualizacia_zisti,
             aktualizacia_stiahni,
             aktualizacia_zrus,
@@ -720,38 +717,6 @@ fn listok_zavri(app: AppHandle, cislo: u8) -> Vysledok<()> {
 #[tauri::command(async)]
 fn listky_zmeny() -> listky::Zmeny {
     listky::zmeny()
-}
-
-// ── DOČASNÉ: meranie samostatných okien ──
-
-static KANALY: Mutex<Vec<(String, Channel<String>)>> = Mutex::new(Vec::new());
-
-#[tauri::command]
-async fn prototyp_okno(app: AppHandle, cislo: u8) -> Vysledok<()> {
-    let adresa = tauri::WebviewUrl::App("prototyp.html".into());
-    WebviewWindowBuilder::new(&app, format!("proto-{cislo}"), adresa)
-        .use_https_scheme(true)
-        .inner_size(300.0, 320.0)
-        .position(f64::from(cislo) * 40.0, f64::from(cislo) * 40.0)
-        .decorations(false)
-        .build()
-        .map(|_| ())
-        .map_err(|_| chyba("nejde"))
-}
-
-#[tauri::command(async)]
-fn prototyp_pocuvaj(okno: WebviewWindow, kanal: Channel<String>) {
-    KANALY
-        .lock()
-        .unwrap()
-        .push((okno.label().to_string(), kanal));
-}
-
-#[tauri::command(async)]
-fn prototyp_posli(komu: String, text: String) {
-    for (_, k) in KANALY.lock().unwrap().iter().filter(|(m, _)| *m == komu) {
-        let _ = k.send(text.clone());
-    }
 }
 
 // ── nová verzia ──
