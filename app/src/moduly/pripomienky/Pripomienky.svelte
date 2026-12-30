@@ -107,9 +107,9 @@
     {#if ulohy.nacitane && skupiny.length === 0}
       {@const terminova = cast === 'termin'}
       {#if vybavene.length > 0}
-        <Prazdne nadpis={ptxt().vsetkoVybavene} />
+        <Prazdne obraz="vybavene" nadpis={ptxt().vsetkoVybavene} />
       {:else}
-        <Prazdne nadpis={terminova ? ptxt().prazdneTerminyNadpis : ptxt().prazdneNadpis} text={terminova ? ptxt().prazdneTerminyText : ptxt().prazdneText} />
+        <Prazdne obraz="vybavene" nadpis={terminova ? ptxt().prazdneTerminyNadpis : ptxt().prazdneNadpis} text={terminova ? ptxt().prazdneTerminyText : ptxt().prazdneText} />
       {/if}
     {/if}
 

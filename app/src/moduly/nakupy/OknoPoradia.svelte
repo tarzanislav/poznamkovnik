@@ -5,6 +5,7 @@
   import { skus } from '../../lib/app.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import { poradieOddeleni } from './logika'
   import type { Oddelenie } from './slovnik'
@@ -40,6 +41,7 @@
   <ol>
     {#each poradie as id, i (id)}
       <li>
+        <Kresba meno="nakup-{id}" velkost={32} />
         <span class="nazov">{nazov(id)}</span>
         <button class="tl-ikona" disabled={i === 0} aria-label={txt().nakupy.vyssie(nazov(id))} onclick={() => posun(i, -1)}><Ikona meno="nahor" /></button>
         <button class="tl-ikona" disabled={i === poradie.length - 1} aria-label={txt().nakupy.nizsie(nazov(id))} onclick={() => posun(i, 1)}><Ikona meno="nadol" /></button>
@@ -55,6 +57,7 @@
   }
   li {
     display: flex;
+    gap: 10px;
     align-items: center;
     min-height: var(--riadok-2);
     border-bottom: 1px solid var(--linka);

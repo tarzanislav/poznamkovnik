@@ -14,6 +14,8 @@ const NAPOSLEDY = 3
 
 /** Vstavaná kategória svoj názov nemá, povie sa v jazyku toho, kto sa pozerá. */
 export const nazovKategorie = (k: Pick<KategoriaRozpoctu, 'id' | 'nazov'>, t: TextyPripomienok): string => k.nazov || (t.kategorieRozpoctu[k.id as keyof typeof KATEGORIE_ROZPOCTU] ?? t.kategorieRozpoctu.ostatne)
+/** Vlastná kategória má znak „ostatných“: zásuvky pri výdavku, mince v kvetináči pri príjme. */
+export const obrazKategorie = (k: Pick<KategoriaRozpoctu, 'id' | 'druh'>): string => `rozpocet-${jeVstavana(k.id) ? k.id : k.druh === 'prijem' ? 'ine_prijmy' : 'ostatne'}`
 export const jeVstavana = (id: Id): boolean => Object.hasOwn(KATEGORIE_ROZPOCTU, id)
 
 /** Vstavané v poradí ponuky, vlastné za nimi podľa mena; Ostatné sú posledné. */

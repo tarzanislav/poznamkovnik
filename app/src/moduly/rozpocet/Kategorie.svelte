@@ -5,10 +5,11 @@
   import { spat } from '../../lib/cesta.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import Obrazovka from '../dni/Obrazovka.svelte'
   import { sumaSlovom } from '../dni/logika'
   import { ptxt } from '../pripomienky/texty.svelte'
-  import { nazovKategorie, zoradKategorie } from './logika'
+  import { nazovKategorie, obrazKategorie, zoradKategorie } from './logika'
   import { btxt } from './texty.svelte'
   import type { ZdrojRozpoctu } from './zdroje.svelte'
 
@@ -22,7 +23,7 @@
       <h2>{druh === 'vydavok' ? btxt().kategorie.vydavky : btxt().kategorie.prijmy}</h2>
       <ul>
         {#each zoradene.filter((k) => k.druh === druh) as k (k.id)}
-          <li><button class="kategoria" data-kategoria={k.id} onclick={() => otvor(k)}><span class="nazov">{nazovKategorie(k, ptxt())}</span>{#if druh === 'vydavok'}<span class="male">{k.limit === undefined ? btxt().kategorie.bezLimitu : btxt().kategorie.limitSuma(sumaSlovom(k.limit, zdroj.mena, txt().kod))}</span>{/if}</button></li>
+          <li><button class="kategoria" data-kategoria={k.id} onclick={() => otvor(k)}><Kresba meno={obrazKategorie(k)} velkost={32} /><span class="nazov">{nazovKategorie(k, ptxt())}</span>{#if druh === 'vydavok'}<span class="male">{k.limit === undefined ? btxt().kategorie.bezLimitu : btxt().kategorie.limitSuma(sumaSlovom(k.limit, zdroj.mena, txt().kod))}</span>{/if}</button></li>
         {/each}
       </ul>
     </section>
@@ -45,6 +46,8 @@
     text-align: left;
   }
   .nazov {
+    flex: 1 1 8rem;
+    min-width: 0;
     font-weight: 550;
     overflow-wrap: anywhere;
   }

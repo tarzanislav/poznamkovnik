@@ -5,6 +5,7 @@
   import { denSlovne, menoMesiaca } from '../../lib/cas'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
   import { popisDna } from './logika'
 
@@ -13,6 +14,7 @@
 
 <button class="den" class:dnes={v.o === 0} class:ticho={v.den.ticho} data-druh={v.den.druh} onclick={otvor}>
   <span class="listok" aria-hidden="true"><b>{Number(v.datum.slice(8))}</b><span>{menoMesiaca(Number(v.datum.slice(5, 7)), txt(), true)}</span></span>
+  <Kresba meno="den-{v.den.druh}" />
   <span class="text">
     {#if !sam}<span class="nazov">{v.den.nazov}</span>{/if}
     <span class={sam ? 'nazov' : 'popis'}>{#if v.jubileum}<Ikona meno="hviezda" velkost={18} />{/if}{popisDna(v, ptxt())}</span>
@@ -24,6 +26,7 @@
 <style>
   .den {
     display: flex;
+    container: den / inline-size;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 12px;
@@ -66,7 +69,7 @@
   .text {
     position: relative;
     display: flex;
-    flex: 1 1 7rem;
+    flex: 1 1 6rem;
     flex-direction: column;
     min-width: 0;
     line-height: 1.25;
@@ -75,6 +78,12 @@
   .nazov {
     font-size: 1.0625rem;
     font-weight: 600;
+  }
+  /* Na najužšom telefóne a pri veľkom písme potrebuje miesto text. */
+  @container den (width < 18.5rem) {
+    .den > :global(.kresba) {
+      display: none;
+    }
   }
   .popis {
     color: var(--text-2);

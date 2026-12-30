@@ -13,12 +13,12 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
 - Políčka si nájde samo podľa medzier. Keď ich je iný počet, skončí chybou a nič nehádá.
 - Opravený obrázok s menom `05-3.png` nahradí tretie políčko hárku 5.
 - Jedlo je v dvoch veľkostiach: `jedlo-<id>.webp` (440 bodov, do 25 kB) do receptu a `jedlo-<id>-male.webp` (160 bodov, do 6 kB) do zoznamu. Farba pozadia ide do `app/src/moduly/recepty/jedla.json`.
-- Kresby z hárkov 19 až 26 sa do aplikácie pridajú, až keď budú mať svoju obrazovku.
+- Kresby z hárkov 19 až 26 majú meno `kresba-<skupina>-<id>.webp` a ukazuje ich `app/src/prvky/Kresba.svelte`: ikona 128 bodov, obrázok prázdnej obrazovky 480 na šírku. Ktoré zatiaľ nemajú obrazovku, hovorí `BEZ_OBRAZOVKY` v skripte; do aplikácie nejdú.
 
 ## Čo musí platiť
 
 1. Obrázok nič nezdržiava: do prvej obrazovky ani do základnej inštalácie nepribudne nič, sťahuje sa, až keď ho treba (tak ako `pocasie-*.webp`), a bez internetu ostane miesto s farbou pozadia.
-2. Výrez jedla najviac 480 × 480 bodov a asi 25 kB, ikona 128 × 128, kresba prázdnej obrazovky najviac 640 na šírku. WebP bez údajov o pôvode v súbore.
+2. Výrez jedla najviac 480 × 480 bodov a asi 25 kB, ikona 128 × 128, kresba prázdnej obrazovky najviac 480 na šírku. WebP bez údajov o pôvode v súbore.
 3. Text nikdy nestojí na obrázku.
 4. Obrázok je ozdoba: čítačka ho preskočí (`alt=""`) a nič sa nedá zistiť len z neho.
 5. Dobre vyzerá vo dne aj v noci, na telefóne 320 bodov aj na počítači.

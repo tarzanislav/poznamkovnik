@@ -5,6 +5,7 @@
   import { jadro } from '../../lib/app.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import Stvorcek from '../../prvky/Stvorcek.svelte'
   import { denSlovom, hodinaSlovom, kedyPripomienky, kedySlovom, naliehavost, opakovanieSlovom, type Skupina } from './logika'
   import StavPridelenia from './StavPridelenia.svelte'
@@ -71,6 +72,7 @@
     </button>
     <StavPridelenia {uloha} {clenovia} hotovo={prepni} />
   </div>
+  {#if !jePripomienka(uloha) && uloha.kategoria !== 'ine' && !hotova}<div class="znak"><Kresba meno="termin-{uloha.kategoria === 'ek' ? 'stk' : uloha.kategoria}" /></div>{/if}
   {#if odloz && !hotova}
     <button class="tl-ikona" aria-label={ptxt().ukony.odlozitCo(uloha.nazov)} onclick={odloz}><Ikona meno="hodiny" /></button>
   {/if}
@@ -145,6 +147,10 @@
   }
   .fajka:has(+ .telo > .vRiadku) {
     min-height: var(--riadok);
+  }
+  .znak {
+    align-self: center;
+    padding: 4px 4px 4px 6px;
   }
   .neskoro {
     color: var(--chyba);

@@ -155,7 +155,7 @@
 
       {#if nacitane}
         {#if nic}
-          <Prazdne nadpis={btxt().prazdneNadpis} text={btxt().prazdneText} />
+          <Prazdne obraz="rozpocet" nadpis={btxt().prazdneNadpis} text={btxt().prazdneText} />
         {:else}
           <div class="stlpce">
             <div>

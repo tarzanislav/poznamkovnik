@@ -59,3 +59,7 @@ export const sumySlovom = (sumy: readonly { readonly suma: Suma; readonly mena: 
 /** Suma do poľa na písanie: „24,90“. */
 export const sumaDoPola = (suma: Suma | undefined, kod: string): string =>
   suma === undefined ? '' : new Intl.NumberFormat(kod, { useGrouping: false, minimumFractionDigits: suma % 100 === 0 ? 0 : 2 }).format(suma / 100)
+
+/** Plán darčekov má v názve sviatok v ktoromkoľvek z piatich jazykov; iný plán má darček. */
+export const obrazPlanu = (nazov: string): string =>
+  /vianoc|vánoc|christmas|xmas|weihnacht|рождеств|новый год|новому году/i.test(nazov) ? 'den-vianoce' : /veľk(á|ú|ej) noc|velikonoc|easter|ostern|пасх/i.test(nazov) ? 'den-velka-noc' : 'rozpocet-darceky'
