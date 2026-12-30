@@ -24,6 +24,7 @@ import {
   type SpravaKlienta,
   type SpravaServera,
   type SpravyServera,
+  type TypSpravyKlienta,
   textAhoj,
   textZaloz,
   VERZIA_PROTOKOLU,
@@ -35,6 +36,7 @@ import { platneZmazania, zmazaneOd } from '../dokumenty/projekcie'
 import type { SpravcaDokumentov } from '../dokumenty/spravca'
 import { nahrobokNesedi } from '../dokumenty/spravca'
 import { exportPoCastiach, pokryva, type RozsahZmeny, rozsahZmeny, zBajtov } from '../dokumenty/verzie'
+import type { SpravaZvonceka } from '../pripomienky/zvoncek-servera'
 import type { KlucOkruhu } from '../sifrovanie/balik'
 import type { KluceUctu, KluceZariadenia } from '../sifrovanie/kluce'
 import { kodujNahrobok, NAJDLHSI_TEXT, zabal } from '../sifrovanie/obalky'
@@ -73,9 +75,9 @@ export interface OkolieSynchronizacie {
   /** Koľko dokumentov okruhu má zmeny, ktoré sa v zariadení nepodarilo uložiť. */
   neulozenych(okruh: CisloOkruhu): number
   /** Upozornenia, ktoré má server doručiť mojim zariadeniam (0009), a prečo ich zmenu neprijal. */
-  /** Zvonček nákupu (0019); len v rodine. */
-  zvoncekMam(m: SpravyServera['zvoncek_mam']): void
-  chybaZvonceka(kod: KodChybyServera, skusPo: number | undefined): void
+  /** Zvonček nákupu (0019) a pridelených pripomienok (0022); len v rodine. */
+  zvoncekMam(druh: DruhZvonceka, m: SpravyServera['zvoncek_mam']): void
+  chybaZvonceka(druh: DruhZvonceka, kod: KodChybyServera, skusPo: number | undefined): void
   budikyMam(m: SpravyServera['budiky_mam']): void
   chybaBudikov(kod: KodChybyServera, skusPo: number | undefined): void
   /** Čo server hovorí o neodoslaných zmenách iných zariadení (0008); časy sú v hodinách tohto zariadenia. */
@@ -92,6 +94,12 @@ export interface OkolieSynchronizacie {
   zablokovane(): Promise<void>
   /** Overený výrok: priestor zmazal jeho vlastník. */
   priestorZmazany(): void
+}
+
+type DruhZvonceka = 'nakup' | 'pripomienky'
+/** Ktorému zvončeku patrí odpoveď servera na správu. */
+const ZVONCEKY: Partial<Record<TypSpravyKlienta, DruhZvonceka>> = {
+  zvoncek: 'nakup', zazvon: 'nakup', videne: 'nakup', zvoncek_pripomienky: 'pripomienky', pridelene: 'pripomienky', pridelene_videne: 'pripomienky',
 }
 
 /** Pokusy o spojenie po neúspechu (0002 §5). */
@@ -250,8 +258,8 @@ export class SynchronizaciaPriestoru {
     this.#spojenie.posli({ typ: 'budiky', ...s }, false)
     return true
   }
-  /** Správa zvončeka nákupu (0019); ani na ňu odosielanie zmien nečaká. */
-  posliZvoncek(s: Extract<SpravaKlienta, { typ: 'zvoncek' | 'zazvon' | 'videne' }>): boolean {
+  /** Správa zvončeka (0019, 0022); ani na ňu odosielanie zmien nečaká. */
+  posliZvoncek(s: SpravaZvonceka): boolean {
     if (!this.#vitaj || this.#spojenie === undefined) return false
     this.#spojenie.posli(s, false)
     return true
@@ -734,7 +742,10 @@ export class SynchronizaciaPriestoru {
         this.o.budikyMam(m)
         break
       case 'zvoncek_mam':
-        this.o.zvoncekMam(m)
+        this.o.zvoncekMam('nakup', m)
+        break
+      case 'zvoncek_pripomienky_mam':
+        this.o.zvoncekMam('pripomienky', m)
         break
       case 'nove_zariadenie':
         this.#mojeIne = true
@@ -861,8 +872,9 @@ export class SynchronizaciaPriestoru {
       this.o.chybaBudikov(m.kod, m.skus_po)
       return true
     }
-    if (m.na === 'zvoncek' || m.na === 'zazvon' || m.na === 'videne') {
-      this.o.chybaZvonceka(m.kod, m.skus_po)
+    const zvoncek = m.na && ZVONCEKY[m.na]
+    if (zvoncek) {
+      this.o.chybaZvonceka(zvoncek, m.kod, m.skus_po)
       return true
     }
     const kod: KodChybyServera = m.kod

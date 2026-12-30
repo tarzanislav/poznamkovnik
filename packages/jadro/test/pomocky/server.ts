@@ -118,6 +118,14 @@ export class PriestorNaServeri {
     const z = this.zvonceky.get(p.zariadenie!)
     this.posli(p, { typ: 'zvoncek_mam', podpis: z?.podpis ?? null, do: z?.okna.at(-1)?.do ?? 0, zruseny: this.zruseneZvonceky.has(p.zariadenie!) })
   }
+  /** To isté pre pridelené pripomienky (0022). */
+  readonly zvoncekyPripomienok = new Map<IdHex, SpravaZvoncek>()
+  readonly pridelene: { readonly kto: IdHex; readonly komu: readonly IdHex[] }[] = []
+  readonly videliPridelene: IdHex[] = []
+  ohlasZvoncekPripomienok(p: Prihlasene): void {
+    const z = this.zvoncekyPripomienok.get(p.zariadenie!)
+    this.posli(p, { typ: 'zvoncek_pripomienky_mam', podpis: z?.podpis ?? null, do: z?.okna.at(-1)?.do ?? 0, zruseny: false })
+  }
   /** Predzvesti zariadení, ktoré odišli (0008). */
   zanechane = new Map<string, PredzvestServera>()
 
@@ -355,6 +363,7 @@ export class PriestorNaServeri {
     this.#ohlasPredzvesti()
     if (this.druh === 'sukromny' && this.s.dorucuje) this.ohlasBudiky([p])
     if (this.druh === 'rodina' && this.s.dorucuje) this.ohlasZvoncek(p)
+    if (this.druh === 'rodina' && this.s.dorucuje && !this.s.bezPridelenych) this.ohlasZvoncekPripomienok(p)
   }
 
   #chybajuKluce(): { clen: IdHex; okruh: CisloOkruhu }[] {
@@ -406,6 +415,15 @@ export class PriestorNaServeri {
         return void this.zazvonene.push({ kto: p.zariadenie!, okruh: m.okruh })
       case 'videne':
         return void this.videli.push(p.zariadenie!)
+      case 'zvoncek_pripomienky':
+        if (this.druh !== 'rodina' || !this.s.dorucuje || this.s.bezPridelenych) return chyba('bez_prava')
+        if (m.adresa === null) this.zvoncekyPripomienok.delete(p.zariadenie!)
+        else this.zvoncekyPripomienok.set(p.zariadenie!, m)
+        return this.ohlasZvoncekPripomienok(p)
+      case 'pridelene':
+        return void this.pridelene.push({ kto: p.zariadenie!, komu: m.komu })
+      case 'pridelene_videne':
+        return void this.videliPridelene.push(p.zariadenie!)
       case 'daj': {
         if (!smie(m.okruh)) return chyba('bez_prava', { okruh: m.okruh })
         const rad = this.rady[m.okruh]
@@ -632,6 +650,8 @@ export class ServerVPamati {
   readonly zruseneAdresy = new Set<string>()
   /** Starší server, ktorý o predzvestiach nevie. */
   bezPredzvesti = false
+  /** Server 0.3.0: zvonček nákupu pozná, zvonček pridelených pripomienok nie (0022). */
+  bezPridelenych = false
   /** Priepustnosť spojenia v bajtoch za ms v každom smere; 0 = bez obmedzenia. */
   rychlost = 0
   readonly #otvorene = new Set<{ readonly kto: string; pretrhni(): void }>()
