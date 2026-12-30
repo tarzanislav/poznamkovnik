@@ -2,7 +2,8 @@
 <!-- Komu vec patrí. Kto rodinu nemá, o tejto voľbe sa vôbec nedozvie. -->
 <script lang="ts">
   import type { Clen } from '@poznamkovnik/jadro'
-  import { jeSpolocne } from '../../lib/app.svelte'
+  import { jadro, jeSpolocne } from '../../lib/app.svelte'
+  import { sleduj } from '../../lib/sleduj.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Znak from '../../prvky/Znak.svelte'
@@ -11,6 +12,9 @@
 
   let { komu = $bindable(), clenovia, lenRodina }: { komu: Komu; clenovia: readonly Clen[]; /** Vec sa z rodiny vziať nesmie. */ lenRodina: boolean } = $props()
   const meno = $props.id()
+  const stav = sleduj(() => jadro().upozornenia.dorucovanie.stav)
+  /** Členovi zazvoní hneď (0022), celej rodine nie. Kde server upozornenia nedoručuje, sľubovať sa to nesmie. */
+  const zazvoni = $derived(komu !== 'rodina' && !(stav.hodnota?.stav === 'vypnute' && stav.hodnota.preco === 'server'))
   /** Tablet v kuchyni nič nevybaví. Seba tu človek vidí, len keď si vec už vzal: „Len mne“ a jeho meno vedľa seba by mýlili. */
   const ludia = $derived(clenovia.filter((c) => c.rola !== 'zariadenie' && (!c.somToJa || komu === c.id)))
 </script>
@@ -30,7 +34,7 @@
     {@render volba('rodina', ptxt().komu.rodina)}
     {#each ludia as c (c.id)}{@render volba(c.id, c.somToJa ? `${c.meno}, ${txt().spolocne.ja}` : c.meno, c)}{/each}
   </div>
-  {#if komu !== 'ja' && !clenovia.some((c) => c.somToJa && c.id === komu)}<p class="male tlmene">{ptxt().dorucenie.inemu}</p>{/if}
+  {#if komu !== 'ja' && !clenovia.some((c) => c.somToJa && c.id === komu)}<p class="male tlmene">{zazvoni ? ptxt().dorucenie.clenovi : ptxt().dorucenie.inemu}</p>{/if}
 </fieldset>
 
 <style>

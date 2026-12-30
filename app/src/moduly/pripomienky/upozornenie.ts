@@ -53,6 +53,7 @@ export const slovaUpozorneni = (t: TextyPripomienok, kod: string): TextyUpozorne
   upozornenie: (u, { pasmo, skryty }) => text(u, pasmo, skryty, kod, t),
   vyzva: { nadpis: 'Poznámkovník', text: t.balik.vyzva },
   nakup: (skryty) => (skryty ? { nadpis: t.nakup.skryte, text: '' } : t.nakup.balik),
+  pridelene: (skryty) => (skryty ? { nadpis: t.balik.skryte, text: '' } : { nadpis: t.pripomienky, text: t.pridelene.balik }),
   zmeskane: t.balik.zmeskane,
   telefon: { kanal: t.pripomienky, odlozit: t.balik.odlozit, zmeskaneNadpis: t.balik.zmeskaneViac, zmeskaneText: t.balik.zmeskaneSkryte },
 })

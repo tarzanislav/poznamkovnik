@@ -3,6 +3,7 @@
 <script lang="ts">
   import { type Clen, oKolkoDni } from '@poznamkovnik/jadro'
   import { jadro } from '../../lib/app.svelte'
+  import { kedTuBude } from '../../lib/pokoj'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Stvorcek from '../../prvky/Stvorcek.svelte'
@@ -50,12 +51,17 @@
     return uloha.opakovanie ? `${cas} · ${opakovanieSlovom(uloha.termin, uloha.opakovanie, t)}` : cas
   })
 
-  // „Videné“ zapíše zariadenie toho, komu vec patrí, keď ju naozaj ukáže; preblesknutie pri posúvaní nestačí.
+  // „Videné“ zapíše zariadenie toho, komu vec patrí, keď ju naozaj ukáže; preblesknutie pri posúvaní nestačí. Zoznam, ktorý
+  // svieti na počítači a nikto pri ňom nie je, ešte nikto nevidel a telefón sa má ozvať (0022).
   $effect(() => {
     if (uloha.videne !== undefined || uloha.komu === undefined || uloha.komu !== jadro().ja(uloha.priestor)) return
     const u = uloha
-    const casovac = setTimeout(() => document.visibilityState === 'visible' && oznacVidene(u), 1000)
-    return () => clearTimeout(casovac)
+    let zrus = () => {}
+    const casovac = setTimeout(() => (zrus = kedTuBude(() => oznacVidene(u))), 1000)
+    return () => {
+      clearTimeout(casovac)
+      zrus()
+    }
   })
 </script>
 

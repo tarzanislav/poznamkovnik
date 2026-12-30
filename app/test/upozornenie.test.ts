@@ -76,6 +76,17 @@ describe('upozornenie na zamknutej obrazovke', () => {
     expect(([[cs, 'cs-CZ'], [en, 'en-GB'], [de, 'de-DE'], [ru, 'ru-RU']] as const).map(v)).toEqual(['Zítra 7:00', 'Tomorrow 7:00', 'Morgen 7:00', 'Завтра 7:00'])
     expect([1, 2, 5, 21].map(ru.balik.viac)).toEqual(['1 напоминание', '2 напоминания', '5 напоминаний', '21 напоминание'])
   })
+  it('zvončeky majú pevnú vetu: o nákupe a o pridelenej pripomienke sa dozviem, čo ani od koho nie; skryté nepovie ani to', () => {
+    const v = (t: Parameters<typeof slovaUpozorneni>[0], skryty: boolean) => slovaUpozorneni(t, 'sk-SK').pridelene(skryty)
+    expect([sk, cs, en, de, ru].map((t) => v(t, false))).toEqual([
+      { nadpis: 'Pripomienky', text: 'Niekto z rodiny ti pridelil pripomienku.' },
+      { nadpis: 'Připomínky', text: 'Někdo z rodiny ti přidělil připomínku.' },
+      { nadpis: 'Reminders', text: 'Someone in your family gave you a reminder.' },
+      { nadpis: 'Erinnerungen', text: 'Jemand aus der Familie hat dir eine Erinnerung zugeteilt.' },
+      { nadpis: 'Напоминания', text: 'Кто-то из семьи назначил тебе напоминание.' },
+    ])
+    expect(v(sk, true)).toEqual({ nadpis: 'Máš pripomienku', text: '' })
+  })
 })
 
 describe('Web Push v prehliadači', () => {
