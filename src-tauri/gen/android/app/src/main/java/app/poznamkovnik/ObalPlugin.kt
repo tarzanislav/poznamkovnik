@@ -90,6 +90,12 @@ internal class PlanArg {
 }
 
 @InvokeArg
+internal class PlochaArg {
+  /** Čo má byť na ploche, ako JSON; jeho tvar pozná `Plocha`. Prázdne = nič. */
+  lateinit var obsah: String
+}
+
+@InvokeArg
 internal class NastaveniaArg {
   /** Nastavenia celej aplikácie (batéria), nie jej upozornení. */
   var aplikacia: Boolean = false
@@ -110,6 +116,7 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   private val vlaknoBudikov = Executors.newSingleThreadExecutor()
   /** Fotku z inej aplikácie môže tá aplikácia najprv sťahovať z internetu. */
   private val vlaknoFotiek = Executors.newSingleThreadExecutor()
+  private val vlaknoPlochy = Executors.newSingleThreadExecutor()
   private val uschova = UschovaKlucov(aktivita.applicationContext)
   private val aktualizacia = Aktualizacia(aktivita)
   private val hlas = Hlas(aktivita.applicationContext) { trigger("docitane", JSObject().apply { put("cislo", it) }) }
@@ -130,6 +137,7 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
 
   override fun load(webView: WebView) {
     web = webView
+    Pozadie.pripoj(this)
     Budiky.popredie(aktivita, true)
     // Otvorenie zo zoznamu posledných aplikácií by ten istý text prinieslo druhý raz.
     if (aktivita.intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) prijmi(aktivita.intent)
@@ -144,12 +152,16 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
 
   override fun onStop(activity: AppCompatActivity) = Budiky.popredie(aktivita, false)
 
-  override fun onDestroy(activity: AppCompatActivity) = hlas.uvolni()
+  override fun onDestroy(activity: AppCompatActivity) {
+    Pozadie.odpoj(this)
+    hlas.uvolni()
+  }
 
   // ── zdieľanie do aplikácie ──
 
   private fun prijmi(zamer: Intent) {
     if (zamer.action == Budiky.OTVOR) return prijmiUpozornenie(zamer.data?.schemeSpecificPart ?: "")
+    if (zamer.action == Plocha.OTVOR) return prijmiPlochu(zamer.data?.schemeSpecificPart ?: "")
     val fotky = ZdielaneFotky.zo(zamer, aktivita)
     if (fotky.isEmpty() && (zamer.action != Intent.ACTION_SEND || zamer.type?.startsWith("text/") != true)) return
     val text = zamer.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim() ?: ""
@@ -222,7 +234,7 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   fun uschovaZmaz(invoke: Invoke) {
     val a = argumenty(invoke, NazovArg::class.java) ?: return
     praca(invoke, vlaknoUschovy) {
-      uschova.zmaz(a.nazov)
+      Pozadie.zmazTajomstvo(aktivita.applicationContext, a.nazov)
       JSObject()
     }
   }
@@ -517,6 +529,46 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   fun budikyZmaz(invoke: Invoke) = praca(invoke, vlaknoBudikov) {
     Budiky.zmaz(aktivita)
     JSObject()
+  }
+
+  // ── nákup na ploche a krátke zobudenie ──
+
+  /** Ťuknutie na plochu; bez obsahu len otvorí aplikáciu. Cestu si webová časť prevezme ako z upozornenia. */
+  private fun prijmiPlochu(kam: String) {
+    if (kam.isEmpty()) return
+    otvorit = kam
+    trigger("upozornenie", JSObject())
+  }
+
+  fun zobud() = trigger("zobudenie", JSObject())
+
+  @Command
+  fun pozadieHotovo(invoke: Invoke) = praca(invoke, null) {
+    Pozadie.hotovo()
+    JSObject()
+  }
+
+  @Command
+  fun plochaStav(invoke: Invoke) = praca(invoke, vlaknoPlochy) {
+    JSObject().apply {
+      put("daSa", Plocha.daSaPridat(aktivita))
+      put("pridany", Plocha.je(aktivita))
+    }
+  }
+
+  @Command
+  fun plochaPridaj(invoke: Invoke) = praca(invoke, null) {
+    if (!Plocha.pridaj(aktivita)) throw IllegalStateException()
+    JSObject()
+  }
+
+  @Command
+  fun plochaUkaz(invoke: Invoke) {
+    val a = argumenty(invoke, PlochaArg::class.java) ?: return
+    praca(invoke, vlaknoPlochy) {
+      Plocha.ukaz(aktivita.applicationContext, a.obsah)
+      JSObject()
+    }
   }
 
   // ── spoločné ──

@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Nákup na ploche telefónu s Androidom (0020). Tu sa len skladá, čo na ňom má byť; kreslí ho Plocha.kt. To isté volá otvorená
+// aplikácia pri odchode z nej aj krátke zobudenie na pozadí (pozadie.ts).
+
+import type { Jadro, NastaveniaUctu, PamatPolozky, Polozka, Priestor, Zoznam } from '@poznamkovnik/jadro'
+import { poradieOddeleni, zorad } from '../moduly/nakupy/logika'
+import { nazovZoznamu, spojDvojnikov, textMnozstva } from '../moduly/nakupy/veci'
+import type { ObsahPlochy, PlochaTelefonu } from '../platforma/rozhranie'
+import type { Jazyk } from '../texty/jazyky'
+import type { Texty } from '../texty/sk'
+
+/** Viac sa ani na najväčšiu plochu nezmestí; ostatné je „+ 30“. */
+const NAJVIAC = 40
+/** Dlhší názov sa do riadka nezmestí. */
+const NAZOV = 80
+/** Toľko sa pri zobudení čaká na server. */
+const CAKAJ = 20_000
+
+/** Ako má byť text na ploche napísaný. */
+export interface Slova {
+  readonly t: Texty
+  readonly jazyk: Jazyk
+  readonly hodiny: '12' | '24'
+}
+
+export interface VstupPlochy {
+  readonly zoznam: Pick<Zoznam, 'id' | 'nazov' | 'triedenie' | 'priestor'>
+  readonly polozky: readonly Polozka[]
+  readonly poradie?: readonly string[] | undefined
+  readonly pamat?: ReadonlyMap<string, PamatPolozky> | undefined
+  /** „Neukazovať, o čo ide“ z nastavení upozornení: na ploche je potom len počet. */
+  readonly skryte: boolean
+  readonly rodina: Priestor | undefined
+  /** Kedy zariadenie naposledy malo všetko zo servera. */
+  readonly kedy: number | undefined
+}
+
+/** „30. 12. 17:05“. Deň je tu vždy: telefón text sám neprepíše a „17:05“ by bolo zajtra nepravda. */
+export function casPlochy(kedy: number, { t, hodiny }: Pick<Slova, 't' | 'hodiny'>): string {
+  const den = new Intl.DateTimeFormat(t.kod, { day: 'numeric', month: t.kod.startsWith('en') ? 'short' : 'numeric' })
+  const cas = new Intl.DateTimeFormat(hodiny === '12' ? 'en-US' : t.kod, { hour: 'numeric', minute: '2-digit', hourCycle: hodiny === '12' ? 'h12' : 'h23' })
+  return `${den.format(kedy)} ${cas.format(kedy)}`
+}
+
+export function zlozPlochu(v: VstupPlochy, s: Slova): ObsahPlochy {
+  const { t } = s
+  const { kupit, kupene } = zorad(spojDvojnikov(v.polozky).polozky, v.zoznam.triedenie, poradieOddeleni(v.poradie), v.pamat, s.jazyk)
+  const veci = kupit.flatMap((x) => x.polozky)
+  const veta = veci.length === 0 ? (kupene.length > 0 ? t.nakupy.vsetkoKupene : t.nakupy.prazdnyNadpis) : v.skryte ? t.nakupy.ostava(veci.length) : ''
+  return {
+    nadpis: nazovZoznamu(v.zoznam as Zoznam, v.rodina, t),
+    kedy: v.kedy === undefined ? '' : casPlochy(v.kedy, s),
+    veci: veta ? [] : veci.slice(0, NAJVIAC).map((p) => ({ nazov: p.nazov.slice(0, NAZOV), mnozstvo: textMnozstva(p, t) })),
+    spolu: veta ? 0 : veci.length,
+    veta,
+    kam: `nakupy/${v.zoznam.id}`,
+  }
+}
+
+/** Zoznam, ktorý patrí na plochu: zvolený v nastaveniach, inak rodinný, inak môj. Len pre dospelých nikdy, býva v ňom darček. */
+export async function zoznamNaPlochu(jadro: Jadro, zvoleny: NastaveniaUctu['predvoleny_zoznam']): Promise<{ readonly priestor: Priestor; readonly zoznam: Zoznam } | undefined> {
+  const hladaj = async (priestor: Priestor | undefined, id?: string) => {
+    if (priestor === undefined) return undefined
+    const chcem = id ?? (await priestor.zoznamy.predvoleny.pripravene())
+    const zoznam = (await priestor.zoznamy.hlavicky.vsetky.pripravene()).find((z) => z.id === chcem && z.okruh === 'vsetci')
+    return zoznam && { priestor, zoznam }
+  }
+  return (zvoleny && (await hladaj(jadro.priestor(zvoleny.priestor), zvoleny.zoznam))) ?? (await hladaj((await jadro.rodina.priestor.pripravene()) ?? jadro.sukromny))
+}
+
+/** `undefined` = niet čo ukázať. */
+export async function obsahPlochy(jadro: Jadro, slova: Slova): Promise<ObsahPlochy | undefined> {
+  const ucet = await jadro.nastavenia.ucet.pripravene()
+  const kde = await zoznamNaPlochu(jadro, ucet.predvoleny_zoznam)
+  if (kde === undefined) return undefined
+  const { zoznam, priestor } = kde
+  const [polozky, pamat, obchody] = await Promise.all([priestor.zoznamy.polozky(zoznam.id).pripravene(), priestor.zoznamy.pamat.pripravene(), priestor.zoznamy.obchody.vsetky.pripravene()])
+  const cerstvost = jadro.synchronizacia.cerstvost(zoznam.priestor).hodnota()
+  return zlozPlochu({
+    zoznam, polozky, pamat, poradie: obchody.find((o) => o.id === zoznam.obchod)?.poradie_kategorii,
+    skryte: ucet.skryt_text_upozorneni, rodina: jadro.rodina.priestor.hodnota(), kedy: cerstvost.aktualne ? Date.now() : cerstvost.k,
+  }, slova)
+}
+
+/** Nakreslí plochu, dotiahne novinky a prekreslí ju. Vráti, pri koľkých priestoroch to server stihol potvrdiť. */
+export async function obnovPlochu(jadro: Jadro, plocha: Pick<PlochaTelefonu, 'ukaz'>, slova: Slova): Promise<number> {
+  // Kto si nákup na plochu práve pridal a je bez internetu, nemá pozerať do prázdna.
+  await plocha.ukaz(await obsahPlochy(jadro, slova))
+  const priestory = await jadro.priestory.pripravene()
+  const hotove = await Promise.all(priestory.map((p) => jadro.synchronizacia.dotiahni(p.info.hodnota().id, CAKAJ)))
+  await plocha.ukaz(await obsahPlochy(jadro, slova))
+  return hotove.filter(Boolean).length
+}
+
+/**
+ * Kým aplikácia žije. Plochu vidno, až keď človek z aplikácie odíde, preto sa kreslí vtedy, nie po každej zmene. Zobudenie
+ * príde, keď aplikácia čaká na pozadí a druhé jadro sa otvoriť nesmie (0002 §4.1). Vracia odpojenie.
+ */
+export function drzPlochu(jadro: Jadro, plocha: PlochaTelefonu, slova: () => Slova, vPozadi: () => boolean): () => void {
+  let koniec = false
+  const ukaz = async () => {
+    const obsah = await obsahPlochy(jadro, slova())
+    if (!koniec) await plocha.ukaz(obsah)
+  }
+  const zmena = () => void (vPozadi() && ukaz().catch(() => {}))
+  document.addEventListener('visibilitychange', zmena)
+  const zrus = plocha.priZobudeni(async () => {
+    if (koniec) return
+    if (!vPozadi()) return ukaz()
+    await obnovPlochu(jadro, plocha, slova())
+    // Človek sa mohol medzitým vrátiť; vtedy sa spojenie nezatvára.
+    if (vPozadi()) await jadro.synchronizacia.predPozadim({ zavriPo: 0 })
+  })
+  return () => {
+    koniec = true
+    document.removeEventListener('visibilitychange', zmena)
+    zrus()
+  }
+}

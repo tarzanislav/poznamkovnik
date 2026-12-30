@@ -79,6 +79,7 @@
 | nápady: druh dokumentu a koreňová mapa `napady` len v súkromnom priestore, mená polí a hodnoty `stav`; kľúč upozornenia `<Id nápadu>\|<chvíľa v ms>\|0`; Id modulu a panela `napady`, cesta `#/napady/<Id>`; nastavenia zariadenia `m9.prezretie`, `m9.spomienky`, `m3.diktovanie`, `m3.navod` | 0001 §5 (M9), 0014 | staršie zariadenia by nápady nečítali, pripomenutý nápad by sa ozval znova a vypnutý mikrofón by sa vrátil |
 | fotky: druh dokumentu `fotka`, rozlíšenie `<Id poznámky>\|<Id fotky>` a číslo vydania, koreňové mapy `hlavicka` a `obrazok` a mená polí; polia `pre_vsetkych`, `pridane` a `otocenie` v `prilohy_info` | 0001 §9, 0017 | staršie zariadenia v rodine by fotku nenašli, a s iným rozlíšením by tá istá fotka zabrala miesto dvakrát |
 | kľúč `poznamkovnik-casovace` v `localStorage`, nastavenie zariadenia `m13.varenie`, Id panela `varime` | 0012 | bežiaci časovač a rozrobené varenie by sa po aktualizácii stratili |
+| Android: prijímač `app.poznamkovnik.PlochaNakup`, služba `app.poznamkovnik.PozadieSluzba` s úlohami 7 a 8, úschova `plocha` so záznamom `obsah` | 0020 | nákup by po aktualizácii zmizol z plochy telefónu a zašifrovaný zoznam by v ňom ostal ležať |
 | triedy Durable Objects `Priestor`, `Schranka`; objekty `brana` a `odkazy`; mená objektov `<priestor>`, `z:<id>` | server | premenovanie triedy alebo mena objektu = server začne prázdny (obnova zdola, 0002 §11) |
 
 ## Čo treba overiť pred prvou inštaláciou

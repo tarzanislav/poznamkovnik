@@ -4,15 +4,15 @@
 // to isté jadro ako aplikácia, dotiahne novinky, odovzdá telefónu, čo má byť na ploche, a hneď zariadenie pustí. Beží len
 // vtedy, keď aplikácia otvorená nie je; jadro smie bežať v zariadení raz (0002 §4.1).
 
-import { otvorJadro } from '@poznamkovnik/jadro'
+import { otvorJadro, type Jadro } from '@poznamkovnik/jadro'
 import { kniznica } from './lib/loro'
-import { type Volaj, uschovaAndroid } from './platforma/android-most'
+import { obnovPlochu, type Slova } from './lib/nakup-na-ploche'
+import { ukazPlochu, type Volaj, uschovaAndroid } from './platforma/android-most'
+import { type Jazyk, JAZYKY, jazykZariadenia, kodPreZariadenie } from './texty/jazyky'
+import { sk, type Texty } from './texty/sk'
 
 /** Objekt, ktorý stránke dáva Pozadie.kt; iná adresa ho nedostane. */
 declare const obal: { postMessage(sprava: string): void; onmessage: ((s: { readonly data: string }) => void) | null }
-
-/** Toľko sa čaká na server. Celé zobudenie ukončí po 45 sekundách telefón. */
-const NAJVIAC = 20_000
 
 const cakaju = new Map<number, { ok(v: unknown): void; zle(e: unknown): void }>()
 let cislo = 0
@@ -29,31 +29,37 @@ const volaj: Volaj = <T>(prikaz: string, argumenty?: Record<string, unknown>) =>
     obal.postMessage(JSON.stringify({ id: cislo, prikaz, argumenty }))
   })
 
+const TEXTY: Readonly<Record<Exclude<Jazyk, 'sk'>, () => Promise<Texty>>> = {
+  cs: () => import('./texty/cs').then((m) => m.cs),
+  en: () => import('./texty/en').then((m) => m.en),
+  de: () => import('./texty/de').then((m) => m.de),
+  ru: () => import('./texty/ru').then((m) => m.ru),
+}
+
+/** Jazyk a zápis času, aké má človek v aplikácii (`m0.vzhlad` v lib/vzhlad.svelte.ts). */
+async function slova(jadro: Jadro): Promise<Slova> {
+  const v = ((await jadro.nastavenia.zariadenie<unknown>('m0.vzhlad', null).pripravene()) ?? {}) as { readonly jazyk?: unknown; readonly hodiny?: unknown }
+  const jazyk = JAZYKY.find((j) => j === v.jazyk) ?? jazykZariadenia(navigator.languages)
+  const t = jazyk === 'sk' ? sk : await TEXTY[jazyk]()
+  return { t: { ...t, kod: kodPreZariadenie(jazyk, t.kod, navigator.languages) }, jazyk, hodiny: v.hodiny === '12' ? '12' : '24' }
+}
+
 async function praca(): Promise<Record<string, unknown>> {
-  const zaciatok = performance.now()
-  const cas = () => Math.round(performance.now() - zaciatok)
   await kniznica.priprav()
-  const kniznicaMs = cas()
   const stav = await otvorJadro({ server: __SYNC__, platforma: 'android', verziaAplikacie: __VERZIA__, nazovZariadenia: 'Android', uschova: uschovaAndroid(volaj), autor: '', kniznica })
   if (stav.stav === 'prazdne') stav.zavri()
-  if (stav.stav !== 'pripravene') return { stav: stav.stav, ms: cas() }
+  if (stav.stav !== 'pripravene') return { stav: stav.stav }
   const { jadro } = stav
-  const jadroMs = cas()
   try {
-    const priestory = await jadro.priestory.pripravene()
-    const aktualne = await Promise.all(priestory.map((p) => jadro.synchronizacia.dotiahni(p.kontext.id, NAJVIAC)))
-    const siet = cas()
-    const p = jadro.rodina.priestor.hodnota() ?? jadro.sukromny
-    const zoznam = p?.zoznamy.predvoleny.hodnota()
-    const veci = p === undefined || zoznam === undefined ? [] : await p.zoznamy.polozky(zoznam).pripravene()
-    await volaj('plocha', { veci: veci.filter((v) => !v.odskrtnute).map((v) => v.nazov) })
+    const aktualne = await obnovPlochu(jadro, { ukaz: ukazPlochu(volaj) }, await slova(jadro))
     await jadro.synchronizacia.predPozadim({ zavriPo: 0 })
-    return { stav: 'hotovo', kniznicaMs, jadroMs, siet, aktualne, veci: veci.length }
+    return { stav: 'hotovo', aktualne }
   } finally {
     await jadro.zatvor()
   }
 }
 
+// Výsledok ide do záznamov telefónu, preto v ňom nikdy nie je obsah.
 void praca()
   .catch((e: unknown) => ({ stav: 'chyba', kod: (e as { kod?: string }).kod ?? (e as Error).name }))
   .then((vysledok) => volaj('hotovo', { vysledok: JSON.stringify(vysledok) }))

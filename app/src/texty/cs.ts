@@ -330,6 +330,7 @@ export const cs: Texty = {
     podlaPridania: 'Jak se přidávalo',
     podlaAbecedy: 'Podle abecedy',
     zmazatZoznam: 'Smazat seznam',
+    naPlochu: 'Dát nákup na plochu telefonu',
     zoznamZmazany: 'Seznam je v koši',
     zoznamObnoveny: 'Seznam je zpátky',
     zoznam: 'Nákupní seznam',

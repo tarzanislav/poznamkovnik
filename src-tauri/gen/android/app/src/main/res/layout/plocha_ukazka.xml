@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ako nákup na ploche vyzerá, kým si ho človek len vyberá. Vymyslené veci, nie jeho. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/plocha_podklad"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
+
+    <TextView
+        style="@style/PlochaUkazka"
+        android:text="@string/plocha_nazov"
+        android:textColor="@color/plocha_pero"
+        android:textStyle="bold" />
+
+    <TextView
+        style="@style/PlochaUkazka"
+        android:text="@string/plocha_ukazka_1" />
+
+    <TextView
+        style="@style/PlochaUkazka"
+        android:text="@string/plocha_ukazka_2" />
+
+    <TextView
+        style="@style/PlochaUkazka"
+        android:text="@string/plocha_ukazka_3" />
+</LinearLayout>

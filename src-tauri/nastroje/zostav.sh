@@ -12,6 +12,9 @@ trap 'rm -f "$zaznam" "$zrkadlo"' EXIT
 # Licencie súčastí, ktoré sú len v APK; web ich nemá a nesťahuje.
 cp "$(dirname "$0")/../licencie-android.txt" "$(dirname "$0")/../../app/dist/licencie-android.txt" || exit 1
 
+# Stránka pre krátke zobudenie na pozadí (0020). Skúška s miestnym serverom si ju pripraví vopred.
+[ -f "$(dirname "$0")/../gen/android/app/src/main/assets/pozadie/pozadie.html" ] || node "$(dirname "$0")/web-pozadie.mjs" || exit 1
+
 for cakanie in 10 300 0; do
   tauri android build "$@" 2>&1 | tee "$zaznam"
   stav=${PIPESTATUS[0]}

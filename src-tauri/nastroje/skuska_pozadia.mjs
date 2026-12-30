@@ -64,6 +64,27 @@ async function zobud() {
   console.log('            ', shell(`cmd jobscheduler run -f ${ID} 7`).trim())
   return skusaj(async () => { const [r] = zaznamy(); if (!r) throw new Error('zobudenie sa neskončilo'); return r.slice(r.indexOf('pozadie ')) }, 60)
 }
+/** Popis obrazovky; starý sa zmaže, lebo keď sa obrazovka hýbe, nový nevznikne. */
+function okno() {
+  shell('rm -f /data/local/tmp/okno.xml; uiautomator dump /data/local/tmp/okno.xml >/dev/null 2>&1 || true')
+  const popis = shell('cat /data/local/tmp/okno.xml 2>/dev/null || true')
+  if (!popis.includes('<hierarchy')) throw new Error('popis obrazovky nevznikol')
+  return popis
+}
+const texty = () => [...okno().matchAll(/ text="([^"]+)"/g)].map((m) => m[1])
+const tukni = (text) => skusaj(async () => {
+  const uzol = okno().match(new RegExp(`text="(?:${text})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
+  if (!uzol) throw new Error(`na obrazovke nie je ${text}: ${texty().join(' | ')}`)
+  const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
+  shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
+}, 25)
+const domov = async () => { shell('input keyevent 3'); await pockaj(2500) }
+/** Čo je napísané na ploche telefónu, kým to nesedí s očakávaním. */
+const naPloche = (sedi, popis) => skusaj(async () => { const t = texty(); if (!sedi(t)) throw new Error(t.join(' | ')); return t }, 20)
+  .then((t) => over(true, `${popis}: ${t.join(' | ')}`), (e) => over(false, `${popis}: ${e.message}`))
+const ma = (...veci) => (t) => veci.every((v) => t.includes(v))
+const uloha = () => /#u0a\d+\/7|\/7: /.test(shell(`dumpsys jobscheduler ${ID}`))
+const subory = () => shell(`run-as ${ID} ls no_backup/plocha 2>/dev/null || true`).trim()
 
 adb('reverse', 'tcp:5400', 'tcp:5400')
 shell('settings put global private_dns_specifier nikde.invalid; settings put global private_dns_mode hostname')
@@ -74,18 +95,70 @@ await skusaj(() => s.vyhodnot(`(document.querySelector('button.hlavne.velke').cl
 await skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector('.appka')`))) throw new Error('účet nie je') }, 40)
 await zapisVeci(s, 'milk 2 l, bread, soap', 3)
 await pockaj(5000)
-over(/JOB.*\/7|#u0a\d+\/7/.test(shell(`dumpsys jobscheduler ${ID}`)), 'hodinové zobudenie je naplánované')
-snimka('1-nakup')
-s.zavri()
+over(!uloha(), 'bez nákupu na ploche sa telefón nezobúdza')
+await domov()
+over(subory() === '', 'a nič sa preň neukladá')
+
+// ── pridanie z aplikácie ──
+spusti()
+await skusaj(async () => { if (!(await s.vyhodnot(`document.visibilityState === 'visible'`))) throw new Error('aplikácia nie je vpredu') })
+await s.vyhodnot(`(async () => {
+  ${POCKAJ}
+  await new Promise((h) => setTimeout(h, 1000))
+  const tlacidla = () => [...document.querySelectorAll('button')].filter((b) => b.checkVisibility())
+  ;(await pockaj(() => tlacidla().find((b) => b.getAttribute('aria-haspopup') === 'menu' && b.getAttribute('aria-label') === 'More options'))).click()
+  ;(await pockaj(() => tlacidla().find((b) => /home screen/i.test(b.textContent)))).click()
+  return true })()`)
+await pockaj(2000)
+snimka('1-telefon-sa-pyta')
+await tukni('Add to home screen|Add automatically|Add')
+await domov()
+await naPloche(ma('Shopping', 'Milk', '2 l', 'Bread', 'Soap'), 'nákup je na ploche hneď po pridaní')
+snimka('2-plocha')
+over(uloha(), 'odteraz sa telefón raz za hodinu zobudí')
+over(subory() !== '' && !/milk/i.test(shell(`run-as ${ID} cat no_backup/plocha/obsah.bin | strings`)), 'uložený zoznam je zašifrovaný')
+
+// ── zmena v aplikácii je na ploche hneď po odchode ──
+spusti()
+await pockaj(1500)
+await s.vyhodnot(`(async () => {
+  ${POCKAJ}
+  const vec = await pockaj(() => [...document.querySelectorAll('.vec')].find((v) => /Bread/.test(v.textContent)))
+  ;(vec.querySelector('[role=checkbox], input[type=checkbox], button')).click()
+  await new Promise((h) => setTimeout(h, 800))
+  return true })()`)
+await domov()
+await naPloche((t) => ma('Milk', 'Soap')(t) && !t.includes('Bread'), 'odškrtnutá vec z plochy zmizla')
+
+// ── zobudenie, kým aplikácia čaká na pozadí ──
+const v0 = await zobud().catch((e) => e.message)
+over(/aplikacia/.test(v0), `zobudenie pri aplikácii na pozadí: ${v0}`)
 
 // ── zobudenie bez aplikácie ──
-await zabi()
+s.zavri()
 for (let i = 0; i < 3; i++) {
+  await zabi().catch(() => {})
   const v = await zobud().catch((e) => `${e.message}\n${adb('logcat', '-d', '-t', '120', '*:W')}`)
-  over(/"stav":"hotovo"/.test(v) && /"veci":3/.test(v) && /"aktualne":\[true\]/.test(v), v)
+  over(/"stav":"hotovo"/.test(v) && /"aktualne":1/.test(v), v)
 }
 console.log(shell(`dumpsys meminfo ${ID}`).split('\n').filter((r) => /TOTAL PSS|TOTAL:|WebView/.test(r)).slice(0, 3).join('\n'))
-over(!shell('dumpsys activity activities').match(/ResumedActivity:? .*/)?.[0]?.includes(ID), 'na obrazovke sa nič neukázalo')
+await naPloche(ma('Milk', 'Soap'), 'po zobudení je na ploche to isté')
+
+// ── vzhľad v noci a s veľkým písmom ──
+shell('cmd uimode night yes; settings put system font_scale 1.5')
+await pockaj(4000)
+await zobud().catch(() => {})
+await domov()
+snimka('3-noc-velke-pismo')
+shell('cmd uimode night no; settings put system font_scale 1.0')
+await pockaj(3000)
+
+// ── ťuknutie otvorí zoznam ──
+await zabi().catch(() => {})
+await tukni('Milk')
+s = await pripoj()
+over(await skusaj(async () => { const v = await s.vyhodnot(`location.hash + ' ' + document.querySelectorAll('.vec').length`); if (!/^#\/nakupy\/.+ [23]$/.test(v)) throw new Error(v); return true }, 40, 500).catch((e) => (console.log(e.message), false)), 'ťuknutie na plochu otvorí ten istý zoznam')
+s.zavri()
 
 // ── aplikácia otvorená uprostred zobudenia ──
 for (const odstup of [0, 300, 1000, 2000]) {
@@ -96,10 +169,18 @@ for (const odstup of [0, 300, 1000, 2000]) {
   const od = Date.now()
   spusti()
   s = await pripoj()
-  const ako = await skusaj(async () => { const v = await s.vyhodnot(`(location.hash = '#/nakupy', document.querySelectorAll('.vec').length)`); if (v !== 3) throw new Error(`vecí ${v}: ${await s.vyhodnot('document.body.innerText.slice(0, 200)')}`); return v }, 40, 500).catch((e) => e.message)
-  over(ako === 3, `otvorenie ${odstup} ms po začiatku zobudenia: ${ako === 3 ? `zoznam celý do ${Date.now() - od} ms` : ako}`)
+  const ako = await skusaj(async () => { const v = await s.vyhodnot(`(location.hash = '#/nakupy', document.querySelectorAll('.vec').length)`); if (v < 2) throw new Error(`vecí ${v}: ${await s.vyhodnot('document.body.innerText.slice(0, 200)')}`); return v }, 40, 500).catch((e) => e.message)
+  over(ako >= 2, `otvorenie ${odstup} ms po začiatku zobudenia: ${ako >= 2 ? `zoznam celý do ${Date.now() - od} ms` : ako}`)
   s.zavri()
 }
-snimka('2-po-zobudeni')
+
+// ── odhlásené zariadenie ──
+s = await pripoj()
+await s.vyhodnot(`window.__TAURI_INTERNALS__.invoke('plugin:obal|uschova_zmaz', { nazov: 'zariadenie' }).then(() => true)`)
+s.zavri()
+await domov()
+await naPloche((t) => t.some((x) => /Tap to open/.test(x)) && !t.includes('Milk'), 'po odhlásení na ploche nič neostalo')
+over(subory() === '', 'ani v telefóne')
+snimka('4-odhlasene')
 console.log(chyby ? `\nChýb: ${chyby}` : '\nVšetko v poriadku')
 process.exit(chyby ? 1 : 0)

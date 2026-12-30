@@ -31,6 +31,10 @@ const ANDROID: &[&str] = &[
     "budiky_naplanuj",
     "budiky_zaznelo",
     "budiky_zmaz",
+    "plocha_stav",
+    "plocha_pridaj",
+    "plocha_ukaz",
+    "pozadie_hotovo",
 ];
 
 /// To isté pre Windows (src/windows/mod.rs).

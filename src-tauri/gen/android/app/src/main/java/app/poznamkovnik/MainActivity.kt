@@ -18,7 +18,7 @@ class MainActivity : TauriActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     // Skôr než sa začne otvárať jadro: smie bežať len raz.
-    Pozadie.aplikacia(true)
+    Pozadie.otvaraSa()
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     Pozadie.naplanuj(applicationContext)
@@ -40,7 +40,7 @@ class MainActivity : TauriActivity() {
 
   override fun onDestroy() {
     super.onDestroy()
-    Pozadie.aplikacia(false)
+    Pozadie.zatvorilaSa()
   }
 
   /**

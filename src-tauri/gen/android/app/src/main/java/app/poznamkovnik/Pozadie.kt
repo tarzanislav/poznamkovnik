@@ -8,6 +8,7 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
@@ -31,7 +32,8 @@ import org.json.JSONObject
  * Do záznamov ide len to, ako dlho to trvalo a koľko vecí bolo, nikdy obsah.
  */
 internal object Pozadie {
-  private const val ULOHA = 7
+  private const val KAZDU_HODINU = 7
+  private const val HNED = 8
   private const val HODINA = 60 * 60_000L
   /** Dlhšie zobudenie by míňalo batériu; čo sa nestihlo, dobehne nabudúce. */
   private const val NAJVIAC = 45_000L
@@ -40,17 +42,22 @@ internal object Pozadie {
   private val hlavne = Handler(Looper.getMainLooper())
   /** Úschova a kreslenie nesmú zdržať hlavné vlákno. */
   private val vlakno = Executors.newSingleThreadExecutor()
-  @Volatile private var aplikacia = false
+  /** Koľko obrazoviek aplikácie žije; pri rýchlom znovuotvorení vznikne nová skôr, než stará zanikne. */
+  private var obrazovky = 0
+  /** Aplikácia, ktorá už vie na zobudenie odpovedať. */
+  private var ziva: ObalPlugin? = null
   private var beh: Beh? = null
 
-  private class Beh(val web: WebView, val koniec: (Boolean) -> Unit)
+  /** `web` chýba, keď prácu robí aplikácia, ktorá čaká na pozadí. */
+  private class Beh(val web: WebView?, val koniec: (Boolean) -> Unit)
 
-  /** Raz za hodinu, keď je internet. Opakované volanie nič nemení. */
+  /** Raz za hodinu, keď je internet, a len pre toho, kto má nákup na ploche. Opakované volanie nič nemení. */
   fun naplanuj(k: Context) {
     val planovac = k.getSystemService(JobScheduler::class.java)
-    if (planovac.getPendingJob(ULOHA) != null) return
+    if (!Plocha.je(k)) return planovac.cancel(KAZDU_HODINU)
+    if (planovac.getPendingJob(KAZDU_HODINU) != null) return
     planovac.schedule(
-      JobInfo.Builder(ULOHA, ComponentName(k, PozadieSluzba::class.java))
+      uloha(k, KAZDU_HODINU)
         .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
         .setRequiresBatteryNotLow(true)
         .setPersisted(true)
@@ -59,19 +66,51 @@ internal object Pozadie {
     )
   }
 
-  /** Volať z hlavného vlákna, skôr než sa začne otvárať aplikácia. */
-  fun aplikacia(otvorena: Boolean) {
-    aplikacia = otvorena
-    if (otvorena) zastav(false)
+  /** Raz a čo najskôr, aj bez internetu: človek si práve dal nákup na plochu a pozerá naň. */
+  fun hned(k: Context) {
+    val u = uloha(k, HNED)
+    if (Build.VERSION.SDK_INT >= 31) u.setExpedited(true) else u.setOverrideDeadline(0)
+    k.getSystemService(JobScheduler::class.java).schedule(u.build())
   }
 
-  /** Volať z hlavného vlákna. Vráti `false`, keď niet čo robiť. */
+  private fun uloha(k: Context, cislo: Int) = JobInfo.Builder(cislo, ComponentName(k, PozadieSluzba::class.java))
+
+  /** Volať z hlavného vlákna, skôr než sa začne otvárať jadro aplikácie. */
+  fun otvaraSa() {
+    obrazovky++
+    zastav(false)
+  }
+
+  fun zatvorilaSa() {
+    obrazovky--
+    if (beh != null && beh?.web == null) zastav(false)
+  }
+
+  fun pripoj(a: ObalPlugin) {
+    ziva = a
+  }
+
+  fun odpoj(a: ObalPlugin) {
+    if (ziva === a) ziva = null
+  }
+
+  /** Volať z hlavného vlákna. `koniec` povie, či sa to podarilo; keď nie, systém to po chvíli skúsi znova. */
+  fun spusti(k: Context, koniec: (Boolean) -> Unit) {
+    if (beh != null) return koniec(false)
+    val b = if (obrazovky > 0) {
+      val a = ziva ?: return koniec(false)
+      Beh(null, koniec).also { beh = it; a.zobud() }
+    } else {
+      if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return koniec(true)
+      Beh(stranka(k), koniec).also { beh = it; it.web?.loadUrl("$STRANKA/pozadie/pozadie.html") }
+    }
+    hlavne.postDelayed({ if (beh === b) zastav(false) }, NAJVIAC)
+  }
+
   @SuppressLint("SetJavaScriptEnabled")
-  fun spusti(k: Context, koniec: (Boolean) -> Unit): Boolean {
-    if (aplikacia || beh != null || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return false
+  private fun stranka(k: Context): WebView {
     val zaciatok = System.currentTimeMillis()
     val web = WebView(k)
-    beh = Beh(web, koniec)
     web.settings.javaScriptEnabled = true
     web.settings.domStorageEnabled = true
     web.settings.blockNetworkLoads = false
@@ -92,17 +131,22 @@ internal object Pozadie {
       if (hlavnyRam) sprava.data?.let { prikaz(k, it, odpoved, zaciatok) }
     }
     web.resumeTimers()
-    web.loadUrl("$STRANKA/pozadie/pozadie.html")
-    hlavne.postDelayed({ if (beh?.web === web) zastav(false) }, NAJVIAC)
-    return true
+    return web
+  }
+
+  /** Aplikácia na pozadí skončila prácu, o ktorú ju požiadalo zobudenie. Volať z hlavného vlákna. */
+  fun hotovo() {
+    if (beh == null || beh?.web != null) return
+    Log.i("Poznamkovnik", "pozadie aplikacia")
+    zastav(true)
   }
 
   /** Volať z hlavného vlákna. */
   fun zastav(uspech: Boolean) {
     val b = beh ?: return
     beh = null
-    b.web.stopLoading()
-    b.web.destroy()
+    b.web?.stopLoading()
+    b.web?.destroy()
     b.koniec(uspech)
   }
 
@@ -131,9 +175,15 @@ internal object Pozadie {
     "uschova_nacitaj" -> JSONObject().apply {
       UschovaKlucov(k).nacitaj(a.getString("nazov"))?.let { put("bajty", Base64.encodeToString(it, Base64.NO_WRAP)); it.fill(0) }
     }
-    "uschova_zmaz" -> JSONObject().also { UschovaKlucov(k).zmaz(a.getString("nazov")) }
-    "plocha" -> JSONObject()
+    "uschova_zmaz" -> JSONObject().also { zmazTajomstvo(k, a.getString("nazov")) }
+    "plocha_ukaz" -> JSONObject().also { Plocha.ukaz(k, a.getString("obsah")) }
     else -> throw UschovaKlucov.Chyba("nejde")
+  }
+
+  /** S účtom zmizne aj to, čo z neho visí na ploche. */
+  fun zmazTajomstvo(k: Context, nazov: String) {
+    UschovaKlucov(k).zmaz(nazov)
+    if (nazov == "zariadenie") Plocha.zmaz(k)
   }
 
   /** `application/wasm` vyžaduje prehliadač, aby súbor prekladal už počas čítania. */
@@ -154,7 +204,10 @@ internal object Pozadie {
 
 /** Systém ju spúšťa podľa `Pozadie.naplanuj`; nikto iný ju zavolať nesmie. */
 class PozadieSluzba : JobService() {
-  override fun onStartJob(uloha: JobParameters): Boolean = Pozadie.spusti(applicationContext) { uspech -> jobFinished(uloha, !uspech) }
+  override fun onStartJob(uloha: JobParameters): Boolean {
+    Pozadie.spusti(applicationContext) { uspech -> jobFinished(uloha, !uspech) }
+    return true
+  }
 
   override fun onStopJob(uloha: JobParameters): Boolean {
     Pozadie.zastav(false)

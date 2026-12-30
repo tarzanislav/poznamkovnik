@@ -3,7 +3,7 @@
 // (src-tauri/gen/android/app/…/ObalPlugin.kt), úschova kľúčov a postup aktualizácie. Úschovu a budíky používa aj Windows.
 
 import type { StavTelefonu, UdalostTelefonu, Uschova } from '@poznamkovnik/jadro'
-import type { HlasZariadenia, NovaVerzia, Telefon, VysledokKontroly, VysledokUkonu } from './rozhranie'
+import type { HlasZariadenia, NovaVerzia, PlochaTelefonu, Telefon, VysledokKontroly, VysledokUkonu } from './rozhranie'
 
 /** Zavolá príkaz doplnku. */
 export type Volaj = <T>(prikaz: string, argumenty?: Record<string, unknown>) => Promise<T>
@@ -101,6 +101,19 @@ export function telefonAndroid(volaj: Volaj, priTuknuti: (prijemca: () => void) 
     },
     jeSamsung: async () => (await volaj<{ vyrobca: string }>('budiky_stav')).vyrobca === 'samsung',
     nastavenia: (co) => ukon(volaj('budiky_nastavenia', { aplikacia: co === 'aplikacia' })),
+  }
+}
+
+/** Nákup na ploche (…/Plocha.kt). Bez obsahu telefón uložené zmaže. */
+export const ukazPlochu = (volaj: Volaj): PlochaTelefonu['ukaz'] => async (obsah) => void (await volaj('plocha_ukaz', { obsah: obsah ? JSON.stringify(obsah) : '' }))
+
+export function plochaAndroid(volaj: Volaj, priZobudeni: (prijemca: () => void) => () => void): PlochaTelefonu {
+  return {
+    stav: () => volaj('plocha_stav'),
+    pridaj: () => ukon(volaj('plocha_pridaj')),
+    ukaz: ukazPlochu(volaj),
+    // Telefón čaká na odpoveď, aby aplikáciu mohol zase uspať, preto príde aj po chybe.
+    priZobudeni: (praca) => priZobudeni(() => void praca().catch(() => {}).then(() => volaj('pozadie_hotovo')).catch(() => {})),
   }
 }
 

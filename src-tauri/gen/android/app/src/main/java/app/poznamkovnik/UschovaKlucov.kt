@@ -74,6 +74,10 @@ internal class UschovaKlucov(kontext: Context, meno: String = "uschova") {
     return desifruj(nazov, obsah)
   }
 
+  /** Bez čítania obsahu; stačí na otázku, či je v zariadení účet. */
+  @Synchronized
+  fun je(nazov: String): Boolean = subor(nazov).let { it.baseFile.exists() || File(it.baseFile.path + ".bak").exists() }
+
   @Synchronized
   fun zmaz(nazov: String) = subor(nazov).delete()
 

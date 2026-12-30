@@ -334,6 +334,7 @@ export const ru: Texty = {
     podlaPridania: 'В порядке добавления',
     podlaAbecedy: 'По алфавиту',
     zmazatZoznam: 'Удалить список',
+    naPlochu: 'Поместить на главный экран',
     zoznamZmazany: 'Список в корзине',
     zoznamObnoveny: 'Список снова на месте',
     zoznam: 'Список покупок',

@@ -332,6 +332,7 @@ export const de: Texty = {
     podlaPridania: 'Wie hinzugefügt',
     podlaAbecedy: 'Von A bis Z',
     zmazatZoznam: 'Liste löschen',
+    naPlochu: 'Auf den Startbildschirm legen',
     zoznamZmazany: 'Die Liste ist im Papierkorb',
     zoznamObnoveny: 'Die Liste ist wieder da',
     zoznam: 'Einkaufsliste',

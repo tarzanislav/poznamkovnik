@@ -4,4 +4,9 @@
     <color name="pozadie">#FFF1F4F1</color>
     <!-- Pozadie ikony; popredie je drawable/ikona_popredie. -->
     <color name="ikona_pozadie">#FF25513F</color>
+    <!-- Nákup na ploche: papier, text a pero vzhľadu Šalvia (app/src/styl/tokeny.css). -->
+    <color name="plocha_podklad">#FFFDFEFD</color>
+    <color name="plocha_text">#FF1C2420</color>
+    <color name="plocha_tichy">#FF56615A</color>
+    <color name="plocha_pero">#FF235640</color>
 </resources>

@@ -335,6 +335,7 @@ export const sk = {
     podlaPridania: 'Ako sa pridávalo',
     podlaAbecedy: 'Podľa abecedy',
     zmazatZoznam: 'Zmazať zoznam',
+    naPlochu: 'Dať nákup na plochu telefónu',
     zoznamZmazany: 'Zoznam je v koši',
     zoznamObnoveny: 'Zoznam je späť',
     zoznam: 'Nákupný zoznam',
