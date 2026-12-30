@@ -122,6 +122,9 @@ const klikni = (text) => skusaj(() => s.vyhodnot(`(() => {
 const spusti = (...navyse) => adb('shell', 'am', 'start', '-W', '-n', OKNO, ...navyse)
 
 // ── prvé spustenie ──
+// Skúška nesmie zakladať účty na ostrom serveri: miesto na ňom patrí ľuďom. Telefón preto žiadne meno na internete nenájde.
+shell('settings put global private_dns_specifier nikde.invalid; settings put global private_dns_mode hostname')
+await skusaj(async () => { if (!/unknown host/i.test(shell(`ping -c 1 -W 2 ${new URL(JSON.parse(readFileSync(new URL('../../adresy.json', import.meta.url), 'utf8')).sync).host} 2>&1 || true`))) throw new Error('ostrý server je z emulátora dostupný') }, 30)
 adb('install', '-r', apk)
 adb('logcat', '-c')
 spusti()
