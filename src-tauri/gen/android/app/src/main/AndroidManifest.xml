@@ -87,6 +87,12 @@
             </intent-filter>
         </receiver>
 
+        <!-- Krátke zobudenie na pozadí (0020); spustiť ho smie len systém. -->
+        <service
+            android:name=".PozadieSluzba"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

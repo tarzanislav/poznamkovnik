@@ -17,8 +17,11 @@ class MainActivity : TauriActivity() {
   private var vzhladAplikacie: Pair<Boolean, Int>? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Skôr než sa začne otvárať jadro: smie bežať len raz.
+    Pozadie.aplikacia(true)
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    Pozadie.naplanuj(applicationContext)
 
     // Obsah odsúvame od líšt, výrezu a klávesnice tu, nie v CSS: starší WebView
     // `env(safe-area-inset-*)` pre lišty nepozná. Webová časť dostane nuly, nič sa nezdvojí.
@@ -33,6 +36,11 @@ class MainActivity : TauriActivity() {
       WindowInsetsCompat.CONSUMED
     }
     obnovListy()
+  }
+
+  override fun onDestroy() {
+    super.onDestroy()
+    Pozadie.aplikacia(false)
   }
 
   /**
