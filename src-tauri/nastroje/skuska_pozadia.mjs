@@ -167,6 +167,30 @@ await naPloche((t) => {
 }, 'dlhý zoznam ukáže začiatok a počet ostatných')
 snimka('3-dlhy')
 
+// ── plán pripomienok sa obnoví aj bez otvorenia aplikácie ──
+const budik = () => /tag=\*walarm\*:app\.poznamkovnik\.ZVONI/.test(shell('dumpsys alarm').split(/Past-due|Top Alarms/)[0])
+shell(`pm grant ${ID} android.permission.POST_NOTIFICATIONS`)
+spusti()
+s = await pripoj()
+await skusaj(() => s.vyhodnot(`(async () => {
+  ${POCKAJ}
+  location.hash = '#/pripomienky'
+  const pole = await pockaj(() => [...document.querySelectorAll('.pripomienky form textarea')].find((x) => x.checkVisibility()))
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, 'tomorrow 12:00 dentist')
+  pole.dispatchEvent(new Event('input', { bubbles: true }))
+  await new Promise((h) => setTimeout(h, 500))
+  ;(await pockaj(() => pole.form.querySelector('.pridat:not(:disabled)'))).click()
+  await pockaj(() => /Dentist/.test(document.querySelector('.pripomienky').innerText))
+  return true })()`), 2)
+await skusaj(async () => { if (!budik()) throw new Error('budík nie je') }, 20).then(() => over(true, 'aplikácia naplánovala budík pripomienky'), (e) => over(false, e.message))
+await s.vyhodnot(`window.__TAURI_INTERNALS__.invoke('plugin:obal|budiky_zmaz').then(() => true)`)
+over(!budik(), 'budík zmazaný pre skúšku')
+s.zavri()
+await zabi().catch(() => {})
+const v1 = await zobud().catch((e) => e.message)
+over(/"upozorneni":1/.test(v1), v1)
+await skusaj(async () => { if (!budik()) throw new Error('budík nie je') }, 10).then(() => over(true, 'zobudenie ho naplánovalo znova'), (e) => over(false, `zobudenie ho nenaplánovalo: ${e.message}`))
+
 // ── vzhľad v noci a s veľkým písmom ──
 shell('cmd uimode night yes; settings put system font_scale 1.5')
 await pockaj(4000)

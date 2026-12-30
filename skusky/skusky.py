@@ -2965,6 +2965,113 @@ def skuska_y2(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# Telefón s Androidom okolo stránky, ktorá beží na pozadí (Pozadie.kt): kľúče zo svojej úschovy jej prečíta a zapíše si, čo od neho chcela.
+OBAL = """({ kluce, zaznelo }) => {
+  window.prikazy = []
+  window.obal = { onmessage: null, postMessage(text) {
+    const { id, prikaz, argumenty = {} } = JSON.parse(text)
+    const ok = prikaz === 'uschova_nacitaj' ? (kluce[argumenty.nazov] ? { bajty: kluce[argumenty.nazov] } : {})
+      : prikaz === 'budiky_stav' ? { povolenie: 'povolene', presne: true, obmedzene: false }
+      : prikaz === 'budiky_zaznelo' ? zaznelo : {}
+    if (prikaz !== 'uschova_nacitaj') window.prikazy.push([prikaz, argumenty])
+    setTimeout(() => window.obal.onmessage({ data: JSON.stringify({ id, ok }) }))
+  } }
+}"""
+
+
+def skuska_y4(s: Skuska) -> None:
+    """Krátke zobudenie telefónu s Androidom: bez otvorenia aplikácie sa dozvie, čo medzitým pridal a pridelil otec."""
+    subprocess.run(["node", str(KOREN / "src-tauri/nastroje/web-pozadie.mjs"), SYNC, str(ZOSTAVA / "pozadie")], check=True, stdout=subprocess.DEVNULL)
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    tablet = s.nove("tablet", telefon=False).otvor()
+    pripoj_zariadenie(mama, tablet)
+    otec.s.get_by_role("navigation").get_by_role("link").first.wait_for()
+    mama.chod("nakupy")
+    mama.pridaj_vec("chlieb")
+    mama.chod("pripomienky")
+    mama.pripomen("zajtra 7:00 vyniesť smeti")
+    mama.uloha("Vyniesť smeti").wait_for()
+    otec.chod("nakupy")
+    cakaj(lambda: "Chlieb" in otec.veci(), "vec u otca", 40)
+    mama.vsetko_odoslane()
+
+    # Úschova prehliadača je iná než v Androide, obsah majú rovnaký.
+    kluce = mama.s.evaluate("""async () => {
+      const db = await new Promise((s) => { const r = indexedDB.open('poznamkovnik'); r.onsuccess = () => s(r.result) })
+      const slub = (r) => new Promise((s, z) => { r.onsuccess = () => s(r.result); r.onerror = () => z(r.error) })
+      const o = db.transaction(['kluce']).objectStore('kluce')
+      const [mena, h] = await Promise.all([slub(o.getAllKeys()), slub(o.getAll())])
+      db.close()
+      const von = {}
+      for (const [i, m] of mena.entries()) {
+        if (!String(m).startsWith('t:')) continue
+        const b = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: h[i].iv, additionalData: new TextEncoder().encode('pn1-uschova|' + m.slice(2)) }, h[mena.indexOf('obal-v1')], h[i].data)
+        von[m.slice(2)] = btoa(String.fromCharCode(...new Uint8Array(b)))
+      }
+      // Pomocný skript webu by namiesto stránky na pozadí podal aplikáciu; v Androide nie je.
+      await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()))
+      return von
+    }""")
+
+    def zobud(zaznelo: dict | None = None, server_ide: bool = True) -> tuple[dict, dict[str, dict]]:
+        """Čo o sebe stránka povedala a posledné, čo telefónu odovzdala."""
+        p = mama.ctx.new_page()
+        mama._sleduj(p)
+        p.add_init_script(f"({OBAL})({json.dumps({'kluce': kluce, 'zaznelo': zaznelo or {'udalosti': [], 'ukazane': []}})})")
+        if not server_ide:
+            # Spojenie, ktoré sa nenadviaže.
+            p.add_init_script("window.WebSocket = class extends EventTarget { constructor() { super(); setTimeout(() => { for (const t of ['error', 'close']) { const e = new Event(t); this['on' + t]?.(e); this.dispatchEvent(e) } }, 50) } send() {} close() {} }")
+            p.route(SYNC + "/**", lambda r: r.abort())
+        p.goto(WEB + "/pozadie/pozadie.html")
+        prikazy = lambda: p.evaluate("window.prikazy")  # noqa: E731
+        cakaj(lambda: any(k == "hotovo" for k, _ in prikazy()), "zobudenie skončí", 45)
+        v = dict(prikazy())
+        p.close()
+        return json.loads(v["hotovo"]["vysledok"]), v
+
+    def nazvy(v: dict) -> list[str]:
+        return [b["nadpis"] for b in json.loads(v["budiky_naplanuj"]["plan"])["budiky"]]
+
+    # Aplikácia nebeží; otec medzitým nakupuje a prideľuje.
+    mama.s.goto("about:blank")
+    otec.pridaj_vec("mlieko 2 l")
+    otec.chod("pripomienky")
+    otec.pripomen("zajtra 8:00 zaplatiť krúžok")
+    otec.uloha("Zaplatiť krúžok").locator(".otvor").click()
+    okno = otec.s.get_by_role("dialog")
+    okno.locator("label").filter(has_text="Mama").click()
+    okno.get_by_role("button", name="Uložiť").click()
+    otec.vsetko_odoslane()
+    vysledok, v = zobud()
+    s.over(vysledok["stav"] == "hotovo" and vysledok["aktualne"] == 2, f"telefón sa zobudil a dotiahol môj aj rodinný priestor: {vysledok}")
+    plocha = json.loads(v["plocha_ukaz"]["obsah"])
+    s.over([(x["nazov"], x["mnozstvo"].replace("\u00a0", " ")) for x in plocha["veci"]] == [("Chlieb", ""), ("Mlieko", "2 l")] and plocha["nadpis"] == "Nákup", f"na ploche je aj to, čo otec pridal medzitým: {plocha}")
+    s.over(sorted(nazvy(v)) == ["Vyniesť smeti", "Zaplatiť krúžok"], "a telefón zazvoní aj na pripomienku, ktorú mame medzitým pridelil")
+    s.over(not any(x in json.dumps(vysledok) for x in ("Mlieko", "Chlieb", "krúžok")), "do záznamov telefónu nejde nič z obsahu")
+
+    # Čo človek urobil na upozornení bez aplikácie, sa dozvie aj jeho tablet.
+    vynes = next(b for b in json.loads(v["budiky_naplanuj"]["plan"])["budiky"] if b["nadpis"] == "Vyniesť smeti")
+    # Zajtra na poludnie, aby čas neposunuli tiché hodiny.
+    dokedy = mama.s.evaluate("() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12).getTime() }")
+    _, v = zobud({"udalosti": [{"cislo": 1, "druh": "odlozene", "kedy": int(time.time() * 1000), "kluce": vynes["kluce"], "zaznam": vynes["zaznam"], "dokedy": dokedy}], "ukazane": []})
+    s.over(v["budiky_naplanuj"]["potvrdene"] == 1 and any(b["nadpis"] == "Vyniesť smeti" and abs(b["kedy"] - dokedy) < 60_000 for b in json.loads(v["budiky_naplanuj"]["plan"])["budiky"]), "odloženie z upozornenia sa zapíše a telefón dostane nový čas")
+    tablet.chod("pripomienky")
+    cakaj(lambda: "12:00" in tablet.uloha("Vyniesť smeti").inner_text(), "nový čas na tablete", 30)
+
+    # Bez internetu.
+    vysledok, v = zobud(server_ide=False)
+    s.over(vysledok["aktualne"] == 0 and [x["nazov"] for x in json.loads(v["plocha_ukaz"]["obsah"])["veci"]] == ["Chlieb", "Mlieko"] and "Zaplatiť krúžok" in nazvy(v), "bez internetu ostane na ploche aj v pláne to, čo v telefóne je")
+
+    # Aplikácia po zobudeniach.
+    mama.s.goto(WEB + "/#/nakupy")
+    cakaj(lambda: set(mama.veci()) == {"Chlieb", "Mlieko"}, "zoznam po otvorení", 40)
+    s.ok("aplikácia sa potom otvorí normálne a má všetko")
+    s.bez_chyb()
+
+
 # ───────── z) Prehľad ─────────
 
 # Odpovede Open-Meteo; skutočná služba sa v skúškach nevolá.
@@ -4907,7 +5014,7 @@ def skuska_u3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y4, skuska_z,
 )}
 ZOSTAVA = Path()
 

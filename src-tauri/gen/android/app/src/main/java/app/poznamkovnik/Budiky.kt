@@ -37,8 +37,12 @@ internal object Budiky {
     uloz(k, rozvrh)
     (zhasni + NECITATELNY).forEach { oznamenia(k).cancel(it, CISLO) }
     nastavBudik(k, rozvrh)
+    Pozadie.naplanuj(k)
     return smiePresne(k)
   }
+
+  /** Chce človek pripomienky v tomto telefóne? Kto áno, tomu sa plán raz za hodinu obnoví aj bez otvorenia aplikácie. */
+  fun suZapnute(k: Context): Boolean = suPovolene(k) && uschova(k).je(PLAN)
 
   /** Človek sa odhlásil alebo zmazal všetko. */
   @Synchronized
@@ -46,6 +50,7 @@ internal object Budiky {
     uschova(k).zmaz(PLAN)
     budiky(k).cancel(zvonenie(k))
     oznamenia(k).cancelAll()
+    Pozadie.naplanuj(k)
   }
 
   /** Čo sa stalo, kým jadro nebežalo, a čo ešte v telefóne visí. */
@@ -53,6 +58,12 @@ internal object Budiky {
   fun zaznelo(k: Context): Pair<List<Udalost>, List<String>> {
     val r = nacitaj(k) ?: return emptyList<Udalost>() to emptyList()
     return r.udalosti to r.ukazane.map { it.kluc }
+  }
+
+  /** To isté tak, ako to číta jadro (android-most.ts). */
+  fun zazneloJson(k: Context): JSONObject {
+    val (udalosti, ukazane) = zaznelo(k)
+    return JSONObject().put("udalosti", JSONArray(udalosti.map(::naJson))).put("ukazane", JSONArray(ukazane))
   }
 
   /** Človek ťukol na upozornenie; vráti, čo sa má otvoriť. */

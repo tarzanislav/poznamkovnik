@@ -32,7 +32,6 @@ import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import org.json.JSONArray
 import org.json.JSONObject
 
 @InvokeArg
@@ -516,10 +515,7 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
 
   @Command
   fun budikyZaznelo(invoke: Invoke) = praca(invoke, vlaknoBudikov) {
-    val (udalosti, ukazane) = Budiky.zaznelo(aktivita)
-    JSObject().apply {
-      put("udalosti", JSONArray(udalosti.map(Budiky::naJson)))
-      put("ukazane", JSONArray(ukazane))
+    JSObject.fromJSONObject(Budiky.zazneloJson(aktivita)).apply {
       otvorit?.let { put("otvorit", it) }
       otvorit = null
     }

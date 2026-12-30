@@ -51,10 +51,10 @@ internal object Pozadie {
   /** `web` chýba, keď prácu robí aplikácia, ktorá čaká na pozadí. */
   private class Beh(val web: WebView?, val koniec: (Boolean) -> Unit)
 
-  /** Raz za hodinu, keď je internet, a len pre toho, kto má nákup na ploche. Opakované volanie nič nemení. */
+  /** Raz za hodinu, keď je internet, a len pre toho, kto má nákup na ploche alebo pripomienky v telefóne. Opakované volanie nič nemení. */
   fun naplanuj(k: Context) {
     val planovac = k.getSystemService(JobScheduler::class.java)
-    if (!Plocha.je(k)) return planovac.cancel(KAZDU_HODINU)
+    if (!Plocha.je(k) && !Budiky.suZapnute(k)) return planovac.cancel(KAZDU_HODINU)
     if (planovac.getPendingJob(KAZDU_HODINU) != null) return
     planovac.schedule(
       uloha(k, KAZDU_HODINU)
@@ -177,6 +177,18 @@ internal object Pozadie {
     }
     "uschova_zmaz" -> JSONObject().also { zmazTajomstvo(k, a.getString("nazov")) }
     "plocha_ukaz" -> JSONObject().also { Plocha.ukaz(k, a.getString("obsah")) }
+    // Na povolenie sa bez obrazovky opýtať nedá; „mozno“ aj „odmietnute“ znamená, že telefón zatiaľ nezvoní.
+    "budiky_stav" -> JSONObject()
+      .put("povolenie", if (Budiky.suPovolene(k)) "povolene" else "odmietnute")
+      .put("presne", Budiky.smiePresne(k))
+      .put("obmedzene", Budiky.suObmedzene(k))
+    "budiky_zaznelo" -> Budiky.zazneloJson(k)
+    "budiky_naplanuj" -> {
+      val zhasni = a.getJSONArray("zhasni")
+      val presne = Budiky.naplanuj(k, JSONObject(a.getString("plan")), a.getLong("potvrdene"), (0 until zhasni.length()).map(zhasni::getString).toSet())
+      JSONObject().put("presne", presne)
+    }
+    "budiky_zmaz" -> JSONObject().also { Budiky.zmaz(k) }
     else -> throw UschovaKlucov.Chyba("nejde")
   }
 

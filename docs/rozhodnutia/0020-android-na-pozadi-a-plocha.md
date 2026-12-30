@@ -9,7 +9,7 @@ Zoznam na ploche, ktorý ukazuje stav z posledného otvorenia aplikácie, by v o
 
 ## Ako sa telefón zobudí
 
-1. Systém raz za hodinu, keď je internet a batéria nie je takmer prázdna, spustí `PozadieSluzba` (`JobScheduler`, bez novej závislosti). Kým to potrebuje len plocha, platí to **len pre toho, kto si na ňu nákup dal**; ostatným sa telefón nezobúdza vôbec.
+1. Systém raz za hodinu, keď je internet a batéria nie je takmer prázdna, spustí `PozadieSluzba` (`JobScheduler`, bez novej závislosti). Platí to **len pre toho, kto má nákup na ploche alebo v telefóne zapnuté pripomienky**; ostatným sa telefón nezobúdza vôbec.
 2. Tá vytvorí stránku bez obrazovky (`pozadie.html`), ktorá otvorí **to isté jadro nad tými istými údajmi** ako aplikácia. Druhá synchronizácia napísaná v Kotline by bola druhé miesto, kde sa dá pokaziť šifrovanie aj údaje.
 3. Jadro dotiahne novinky, telefónu odovzdá, čo má byť na ploche a kedy čo zazvoní, uloží sa a zatvorí. Najviac 45 sekúnd, potom ju telefón ukončí.
 4. Jadro smie bežať raz (0002 §4.1). Otvorená aplikácia má vždy prednosť: skôr než sa začne otvárať, stránka na pozadí zanikne. Keď aplikácia žije na pozadí ďalej, telefón druhé jadro nespúšťa a požiada o to isté ju. Otvorená aplikácia plochu prekreslí sama, keď z nej človek odíde.
@@ -47,7 +47,7 @@ Zoznam na ploche je rozšifrovaný text mimo aplikácie. Kreslí ho systém a pr
 | odhlásenie, zmazanie účtu, odpojenie zariadenia iným | súbor sa zmaže a na ploche ostane „Otvor Poznámkovník“; odpojený telefón sa to vďaka zobudeniu dozvie aj bez otvorenia aplikácie |
 | záznamy telefónu | len trvanie a počet vecí |
 
-Stránka na pozadí má prísnejšie pravidlá než aplikácia: spustí len vlastný kód a hovorí s jediným serverom. Kľúče smie prečítať a po odpojení zmazať, zapísať nikdy.
+Stránka na pozadí má prísnejšie pravidlá než aplikácia: spustí len vlastný kód a hovorí s jediným serverom. Kľúče smie prečítať a po odpojení zmazať, zapísať nikdy. Celú cestu s dvoma ďalšími zariadeniami skúša časť `y4` Skúšobne, telefón samotný `src-tauri/nastroje/skuska_pozadia.mjs`.
 
 **Server** sa nedozvie nič nové. Vidí jedno krátke pripojenie za hodinu navyše, také isté ako pri otvorení aplikácie. Pri 50 zariadeniach je to 1 200 pripojení denne, asi percento bezplatného limitu.
 
@@ -57,9 +57,9 @@ Kotlin do údajov nezapisuje. Ťuknutie sa uloží do zašifrovaného radu (Id v
 
 ## Poradie
 
-1. zobudenie a nákup na ploche len na čítanie,
-2. zobudenie prepočíta aj plán pripomienok (0009 B3): pripomienka pridelená alebo vybavená inde sa v telefóne prejaví do hodiny,
-3. miestne upozornenie na novú vec v nákupe,
+1. zobudenie a nákup na ploche len na čítanie – hotové,
+2. zobudenie prepočíta aj plán pripomienok (0009 B3): pripomienka pridelená, vybavená alebo odložená inde sa v telefóne prejaví spravidla do hodiny a odloženie z upozornenia sa dostane na ostatné moje zariadenia – hotové,
+3. miestne upozornenie na novú vec v nákupe a na pridelenú pripomienku (0019, 0022),
 4. odškrtávanie z plochy.
 
 ## Čo treba overiť na skutočnom telefóne
