@@ -126,6 +126,21 @@ describe('komu a kedy zazvoniť', () => {
     expect(zvonilo(s, b)).toHaveLength(1)
   })
 
+  test('R120 kým server pridelenie nepotvrdí, nezvoní sa: kto by aplikáciu otvoril, nič nové by v nej nenašiel', async () => {
+    const { s, a, b } = await traja()
+    // Potvrdenie sa cestou stráca.
+    s.upravSpravu = (m) => (m.typ === 'prijate' ? undefined : m)
+    await prideleny(a, 'kostým', b)
+    await posun(8_000)
+    expect(s.spravy.some((x) => x.kto === 'A' && x.m.typ === 'posli')).toBe(true)
+    expect(zvonilo(s, a)).toEqual([])
+    s.upravSpravu = undefined
+    await posun(MINUTA)
+    await zosynchronizovane(a, b)
+    await posun(200)
+    expect(zvonilo(s, a)).toEqual([[clen(b)]])
+  })
+
   test('R120 odchod z aplikácie hneď po pridelení zvonenie nestratí', async () => {
     const { s, a, b } = await traja()
     await prideleny(a, 'kostým', b)
@@ -156,6 +171,7 @@ describe('komu a kedy zazvoniť', () => {
     await prideleny(a, 'kostým', b)
     await zosynchronizovane(a, b, c)
     await pockaj(rodinny(b).pripomienky.oznacVidene((await pockaj(rodinny(b).pripomienky.vsetky.pripravene()))[0]!.id))
+    await prideleny(a, 'nevidená', b)
     await pockaj(rodinny(a).zoznamy.pridajPolozky(rodinny(a).zoznamy.predvoleny.hodnota(), [{ nazov: 'mlieko' }]))
     await zosynchronizovane(a, b, c)
     await posun(MINUTA)

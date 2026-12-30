@@ -1,6 +1,6 @@
 # 0022 – Zvonček pridelenej pripomienky
 
-- Stav: návrh 30. 12. 2026. Keď mi niekto z rodiny pridelí pripomienku, telefón sa ozve, aj keď je aplikácia zavretá. Dovtedy som sa to dozvedel, až keď som ju otvoril (0009 B1 bod 5).
+- Stav: urobené 30. 12. 2026. Keď mi niekto z rodiny pridelí pripomienku, telefón sa ozve, aj keď je aplikácia zavretá. Dovtedy som sa to dozvedel, až keď som ju otvoril (0009 B1 bod 5).
 - Stavia na zvončeku nákupu (0019) a preberá z neho všetko, čo sa dá: zásadu, okná, lístky, stropy aj odovzdávanie. Tu je len to, čo je iné.
 
 ## Zásada
@@ -21,7 +21,7 @@ Kedy pribudla zmena v dokumente s pripomienkami, vidí server aj bez toho; po no
 
 **Čo sme zvážili a neurobili:** *Zazvoniť všetkým a nechať telefón, nech sa rozhodne sám*: príjemcu by to skrylo, ale prehliadač musí každé prijaté upozornenie ukázať, takže by zvonilo aj tým, ktorých sa to netýka. *Náhodné číslo namiesto čísla účtu*: server aj tak vie, ktorý telefón ku ktorému účtu patrí, nič by sa neskrylo. *Poslať s oneskorením*: nezmyselné pri veci, ktorá sa má ozvať hneď.
 
-Výrobca prehliadača vidí to isté ako pri nákupe: že prišlo upozornenie a kedy. Pridelenie od nákupu nerozozná.
+Výrobca prehliadača vidí to isté ako pri nákupe: že prišlo upozornenie a kedy. Text nevidí. Vidí však, ako dlho má upozornenie na vypnutý telefón čakať, a to je pri pridelenej pripomienke dlhšie než pri nákupe; vie teda uhádnuť, o ktoré z nich ide. Stránka o súkromí to hovorí.
 
 ## Ako to funguje
 
