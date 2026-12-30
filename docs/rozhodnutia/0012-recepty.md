@@ -142,7 +142,7 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 
 ## Rozhodnuté bez vlastníka
 
-1. **Fotka jedla nie je.** Server prílohy zatiaľ neprijíma (V5) a fotka by ostala len v jednom telefóne.
+1. **Vlastnú fotku** si človek pridá v otvorenom recepte (od 30. 12. 2026, 0021). Dovtedy nebola: server prílohy neprijíma (V5) a ostala by len v jednom telefóne.
 2. Modul je pod „Viac“, lišta sa nikomu nepohne. Dá sa vypnúť; s ním zmizne aj panel na Prehľade, údaje ostanú.
 3. Kto má rodinu, tomu sa nový recept ponúkne pre ňu; „Len ja“ je jedno ťuknutie. Nový recept má štyri porcie.
 4. Deň má raňajky, obed, večeru a iné, na každom mieste jedno jedlo. Prvé voľné sa vyberie samo: obed, potom večera.

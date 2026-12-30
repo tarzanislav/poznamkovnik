@@ -160,6 +160,13 @@ test('R112 bez internetu vymenia fotku dvaja naraz: ostanú obe nové, všade t�
   // Vymenená fotka uvoľní miesto na serveri.
   await dni(33, s, a, b)
   expect(a.jadro.prilohy.miesto(r).pouzite).toBeLessThan(12_000)
+  // Poradie, a teda aj ktorá je hlavná, určuje pridanie, nie náhodné Id.
+  const vsetky = [odA, neskora.id]
+  for (const z of [a, b, a, b, a]) {
+    vsetky.push((await pridaj(z, rodinny(z), f.r.id)).id)
+    await zosynchronizovane(a, b)
+  }
+  for (const z of [a, b]) expect(await prilohy(rodinny(z), f.r.id)).toEqual(vsetky)
   expect((await stav(a, { priestor: r })).odtlacok).toBe((await stav(b, { priestor: r })).odtlacok)
 })
 
