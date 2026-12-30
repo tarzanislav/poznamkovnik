@@ -20,6 +20,7 @@ if ((sync !== undefined) !== (resolve(von) !== OSTRY) || (sync !== undefined && 
 const { build } = await import(pathToFileURL(createRequire(join(app, 'package.json')).resolve('vite')).href)
 const { adresy, version, zostava } = await import(pathToFileURL(join(app, 'vite.config.ts')).href)
 const nastavenie = zostava(sync ? { ...adresy, sync } : adresy, version, true)
+nastavenie.build.rolldownOptions.input = { index: join(app, 'index.html'), prototyp: join(app, 'prototyp.html') }
 await build({ ...nastavenie, configFile: false, root: app, build: { ...nastavenie.build, outDir: resolve(von), emptyOutDir: true } })
 // Licencie súčastí, ktoré sú len v aplikácii pre Windows.
 copyFileSync(join(tauri, 'licencie-windows.txt'), join(resolve(von), 'licencie-windows.txt'))
