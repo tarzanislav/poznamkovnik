@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "prototyp",
+  "description": "Dočasné, len na meranie.",
+  "platforms": ["windows"],
+  "windows": ["proto-*"],
+  "permissions": ["obal:allow-prototyp-pocuvaj", "obal:allow-prototyp-posli"]
+}
