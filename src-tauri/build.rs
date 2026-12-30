@@ -31,6 +31,7 @@ const ANDROID: &[&str] = &[
     "budiky_naplanuj",
     "budiky_zaznelo",
     "budiky_zmaz",
+    "budiky_ohlas",
     "plocha_stav",
     "plocha_pridaj",
     "plocha_ukaz",

@@ -58,6 +58,7 @@ export class ZvoncekZariadenia extends ZvoncekNaServeri<OkolieNakupu, Ulozene> i
   async #sleduj(): Promise<void> {
     if (this.o.spolocne) return this.nove.nastav([])
     await this.nacitanie
+    this.#zacate = true
     this.o.rodina.subscribe((p) => {
       if (p === this.#priestor && this.#zrusHlavicky !== undefined) return
       this.#zrusHlavicky?.()
@@ -78,6 +79,7 @@ export class ZvoncekZariadenia extends ZvoncekNaServeri<OkolieNakupu, Ulozene> i
         for (const id of zive) if (!this.#odbery.has(id)) this.#odbery.set(id, p.zoznamy.polozky(id).subscribe(() => this.#prepocitaj()))
         this.#prepocitaj()
       })
+      this.#prepocitaj()
     })
   }
 
@@ -91,8 +93,10 @@ export class ZvoncekZariadenia extends ZvoncekNaServeri<OkolieNakupu, Ulozene> i
       if (!this.zatvorene) this.#porovnaj()
     })
   }
+  /** Kým sa rodina nečíta, „nič nové“ by bola nepravda; kto sa opýta prvý raz (práca na pozadí v Androide), dostal by ju. */
+  #zacate = false
   get #sledujeSa(): boolean {
-    return this.#zrusHlavicky !== undefined || this.#priestor === undefined
+    return this.#zacate && (this.#zrusHlavicky !== undefined || this.#priestor === undefined)
   }
 
   /** Veci, ktoré ešte treba kúpiť a pridal ich niekto iný. */

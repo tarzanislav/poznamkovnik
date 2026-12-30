@@ -2983,6 +2983,11 @@ def skuska_y4(s: Skuska) -> None:
     """Krátke zobudenie telefónu s Androidom: bez otvorenia aplikácie sa dozvie, čo medzitým pridal a pridelil otec."""
     subprocess.run(["node", str(KOREN / "src-tauri/nastroje/web-pozadie.mjs"), SYNC, str(ZOSTAVA / "pozadie")], check=True, stdout=subprocess.DEVNULL)
     mama = ucet(s, "mama")
+    mama.chod("pripomienky")
+    # V noci by telefón mlčal.
+    mama.menu("Tiché hodiny")
+    mama.s.get_by_role("switch", name="Neruší ma v noci").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
     zaloz_rodinu(mama, "Mama", "Doma")
     otec = s.nove("otec").otvor()
     pridaj_clena(mama, otec, "Otec")
@@ -3050,6 +3055,9 @@ def skuska_y4(s: Skuska) -> None:
     plocha = json.loads(v["plocha_ukaz"]["obsah"])
     s.over([(x["nazov"], x["mnozstvo"].replace("\u00a0", " ")) for x in plocha["veci"]] == [("Chlieb", ""), ("Mlieko", "2 l")] and plocha["nadpis"] == "Nákup", f"na ploche je aj to, čo otec pridal medzitým: {plocha}")
     s.over(sorted(nazvy(v)) == ["Vyniesť smeti", "Zaplatiť krúžok"], "a telefón zazvoní aj na pripomienku, ktorú mame medzitým pridelil")
+    hlasenia = {h["kluc"]: h for h in json.loads(v["budiky_ohlas"]["obsah"])["hlasenia"]}
+    s.over(hlasenia["nakup"]["text"].replace("\u00a0", " ") == "Do nákupu pribudlo: Mlieko (Otec)" and hlasenia["nakup"]["kam"] == plocha["kam"] and (hlasenia["pridelene"]["nadpis"], hlasenia["pridelene"]["text"].replace("\u00a0", " ")) == ("Zaplatiť krúžok", "Od: Otec"), f"telefón povie, čo otec pridal a čo jej pridelil: {hlasenia}")
+    s.over(not any(x in json.dumps([h["verejny"] for h in hlasenia.values()]) for x in ("Mlieko", "Otec", "krúžok")), "na zamknutej obrazovke so skrytým obsahom to nie je")
     s.over(not any(x in json.dumps(vysledok) for x in ("Mlieko", "Chlieb", "krúžok")), "do záznamov telefónu nejde nič z obsahu")
 
     # Čo človek urobil na upozornení bez aplikácie, sa dozvie aj jeho tablet.
@@ -3057,6 +3065,7 @@ def skuska_y4(s: Skuska) -> None:
     # Zajtra na poludnie, aby čas neposunuli tiché hodiny.
     dokedy = mama.s.evaluate("() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12).getTime() }")
     _, v = zobud({"udalosti": [{"cislo": 1, "druh": "odlozene", "kedy": int(time.time() * 1000), "kluce": vynes["kluce"], "zaznam": vynes["zaznam"], "dokedy": dokedy}], "ukazane": []})
+    s.over("budiky_ohlas" not in v, "to isté druhý raz nepovie")
     s.over(v["budiky_naplanuj"]["potvrdene"] == 1 and any(b["nadpis"] == "Vyniesť smeti" and abs(b["kedy"] - dokedy) < 60_000 for b in json.loads(v["budiky_naplanuj"]["plan"])["budiky"]), "odloženie z upozornenia sa zapíše a telefón dostane nový čas")
     tablet.chod("pripomienky")
     cakaj(lambda: "12:00" in tablet.uloha("Vyniesť smeti").inner_text(), "nový čas na tablete", 30)

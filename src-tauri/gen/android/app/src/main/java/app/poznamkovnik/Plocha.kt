@@ -122,7 +122,8 @@ internal object Plocha {
     return ((vyska - 24) / riadok - 1).toInt().coerceIn(1, 40)
   }
 
-  private fun otvorenie(k: Context, kam: String): PendingIntent {
+  /** Zámer, ktorý otvorí aplikáciu na danom mieste. */
+  fun otvorenie(k: Context, kam: String): PendingIntent {
     val zamer = Intent(k, MainActivity::class.java).setAction(OTVOR).setData(Uri.fromParts("plocha", kam, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     return PendingIntent.getActivity(k, 0, zamer, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }

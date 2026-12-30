@@ -51,6 +51,15 @@ Stránka na pozadí má prísnejšie pravidlá než aplikácia: spustí len vlas
 
 **Server** sa nedozvie nič nové. Vidí jedno krátke pripojenie za hodinu navyše, také isté ako pri otvorení aplikácie. Pri 50 zariadeniach je to 1 200 pripojení denne, asi percento bezplatného limitu.
 
+## Novinky od rodiny
+
+Webovej aplikácii povie o novej veci v nákupe a o pridelenej pripomienke server zazvonením (0019, 0022). Aplikácia z APK Web Push nemá, preto sa po zobudení pozrie sama.
+
+- **Povie, o čo ide a od koho** („Do nákupu pribudlo: Mlieko (Otec)“). Smie to, lebo text vznikne až v telefóne a nikam neodíde; server ani Google sa ho nedozvedia. Pri „Neukazovať, o čo ide“ je všeobecný a na zamknutej obrazovke so skrytým obsahom tiež.
+- **To isté nepovie dvakrát.** Čo bolo v otvorenej aplikácii, to po odchode z nej nehlási vôbec. Kto má zapnuté pripomínanie nákupu, tomu sa pripomína pri každom zobudení, kým zoznam neotvorí.
+- Platia tie isté prepínače, moduly a tiché hodiny ako inde. V telefóne má vlastný druh upozornení „Novinky od rodiny“, bez neodbytného okna.
+- Je to spravidla do hodiny, nie hneď.
+
 ## Odškrtávanie z plochy (ďalší krok)
 
 Kotlin do údajov nezapisuje. Ťuknutie sa uloží do zašifrovaného radu (Id veci, čas), riadok sa hneď preškrtne a telefón požiada o zobudenie. Jadro si rad pri najbližšom otvorení prevezme: odškrtne vec, ak existuje a od ťuknutia sa nezmenila, a až potom ju z radu zmaže. To isté dvakrát neprekáža. Kým to nie je hotové, plocha odškrtávanie neponúka.
@@ -59,7 +68,7 @@ Kotlin do údajov nezapisuje. Ťuknutie sa uloží do zašifrovaného radu (Id v
 
 1. zobudenie a nákup na ploche len na čítanie – hotové,
 2. zobudenie prepočíta aj plán pripomienok (0009 B3): pripomienka pridelená, vybavená alebo odložená inde sa v telefóne prejaví spravidla do hodiny a odloženie z upozornenia sa dostane na ostatné moje zariadenia – hotové,
-3. miestne upozornenie na novú vec v nákupe a na pridelenú pripomienku (0019, 0022),
+3. miestne upozornenie na novú vec v nákupe a na pridelenú pripomienku – hotové, opis nižšie,
 4. odškrtávanie z plochy.
 
 ## Čo treba overiť na skutočnom telefóne

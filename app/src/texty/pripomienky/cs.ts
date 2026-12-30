@@ -195,6 +195,7 @@ export const cs: TextyPripomienok = {
   },
 
   pridelene: {
+    kanal: 'Novinky od rodiny',
     balik: 'Někdo z rodiny ti přidělil připomínku.',
     upozornit: 'Upozornit, když mi někdo přidělí připomínku',
   },

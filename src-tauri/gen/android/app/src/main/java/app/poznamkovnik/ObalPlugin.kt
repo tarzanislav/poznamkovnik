@@ -90,7 +90,7 @@ internal class PlanArg {
 
 @InvokeArg
 internal class PlochaArg {
-  /** Čo má byť na ploche, ako JSON; jeho tvar pozná `Plocha`. Prázdne = nič. */
+  /** Čo má byť na ploche alebo v upozornení, ako JSON; jeho tvar pozná `Plocha` a `Budiky.ohlas`. */
   lateinit var obsah: String
 }
 
@@ -556,6 +556,15 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
   fun plochaPridaj(invoke: Invoke) = praca(invoke, null) {
     if (!Plocha.pridaj(aktivita)) throw IllegalStateException()
     JSObject()
+  }
+
+  @Command
+  fun budikyOhlas(invoke: Invoke) {
+    val a = argumenty(invoke, PlochaArg::class.java) ?: return
+    praca(invoke, vlaknoBudikov) {
+      Budiky.ohlas(aktivita.applicationContext, JSONObject(a.obsah))
+      JSObject()
+    }
   }
 
   @Command

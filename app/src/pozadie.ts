@@ -6,10 +6,10 @@
 
 import { otvorJadro } from '@poznamkovnik/jadro'
 import { kniznica } from './lib/loro'
-import { obnovPlochu } from './lib/nakup-na-ploche'
 import { pripojVzhlad, spustiVzhlad, txt, vzhlad } from './lib/vzhlad.svelte'
+import { poZobudeni } from './lib/zobudenie'
 import { slova } from './moduly/pripomienky/slova'
-import { telefonAndroid, ukazPlochu, type Volaj, uschovaAndroid } from './platforma/android-most'
+import { telefonAndroid, type Volaj, uschovaAndroid, vystupAndroid } from './platforma/android-most'
 
 /** Objekt, ktorý stránke dáva Pozadie.kt; iná adresa ho nedostane. */
 declare const obal: { postMessage(sprava: string): void; onmessage: ((s: { readonly data: string }) => void) | null }
@@ -48,11 +48,11 @@ async function praca(): Promise<Record<string, unknown>> {
     // Čo zaznelo alebo odložil človek bez aplikácie, sa tým dozvedia aj jeho ostatné zariadenia.
     await dorucovanie.ukazane([]).catch(() => {})
     const { jazyk, hodiny } = vzhlad.teraz
-    const aktualne = await obnovPlochu(jadro, { ukaz: ukazPlochu(volaj) }, { t: txt(), jazyk, hodiny })
+    const vysledok = await poZobudeni(jadro, vystupAndroid(volaj), { t: txt(), jazyk, hodiny })
     // Neúplný plán by pripomienky z telefónu zmazal, preto sa čaká na všetky záznamy; odovzdá ho až predPozadim.
     const upozorneni = (await plan.pripravene()).length
     await jadro.synchronizacia.predPozadim({ zavriPo: 0 })
-    return { stav: 'hotovo', aktualne, upozorneni }
+    return { stav: 'hotovo', ...vysledok, upozorneni }
   } finally {
     await jadro.zatvor()
   }

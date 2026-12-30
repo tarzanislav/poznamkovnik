@@ -119,10 +119,33 @@ internal object Budiky {
     oznamenia(k).notify(NECITATELNY, CISLO, oznamenie.build())
   }
 
+  /**
+   * Nové od rodiny po krátkom zobudení (0020). Ukáže sa hneď a plánu pripomienok sa netýka. Tvar pozná android-most.ts.
+   */
+  fun ohlas(k: Context, o: JSONObject) {
+    if (vPopredi) return
+    oznamenia(k).createNotificationChannel(NotificationChannel(RODINA, o.getString("kanal"), NotificationManager.IMPORTANCE_DEFAULT))
+    o.getJSONArray("hlasenia").objekty {
+      fun stavba() = stavba(k, RODINA)
+      stavba()
+        .setContentTitle(it.getString("nadpis"))
+        .setContentText(it.getString("text"))
+        .setStyle(Notification.BigTextStyle().bigText(it.getString("text")))
+        .setCategory(Notification.CATEGORY_SOCIAL)
+        .setAutoCancel(true)
+        .setContentIntent(Plocha.otvorenie(k, it.getString("kam")))
+        .setVisibility(Notification.VISIBILITY_PRIVATE)
+        .setPublicVersion(stavba().setContentTitle(it.getString("verejny")).build())
+        .let { n -> oznamenia(k).notify(it.getString("kluc"), RODINNE, n.build()) }
+    }
+  }
+
   /** Aplikácia prišla na obrazovku alebo z nej odišla. Čo nestihla ukázať, ukáže o chvíľu telefón. */
   fun popredie(k: Context, ano: Boolean) {
     if (vPopredi == ano) return
     vPopredi = ano
+    // Novinky od rodiny povie odteraz aplikácia sama.
+    if (ano) oznamenia(k).activeNotifications.filter { it.id == RODINNE }.forEach { oznamenia(k).cancel(it.tag, it.id) }
     if (!ano) synchronized(this) { runCatching { nacitaj(k)?.let { nastavBudik(k, it) } } }
   }
 
@@ -182,7 +205,7 @@ internal object Budiky {
     oznamenia(k).createNotificationChannel(kanal)
   }
 
-  private fun stavba(k: Context) = Notification.Builder(k, KANAL)
+  private fun stavba(k: Context, kanal: String = KANAL) = Notification.Builder(k, kanal)
     .setSmallIcon(R.drawable.ikona_upozornenia)
     .setColor(k.getColor(R.color.ikona_pozadie))
     .setShowWhen(true)
@@ -278,6 +301,8 @@ internal object Budiky {
   private const val PLAN = "plan"
   private const val NECITATELNY = "plan_necitatelny"
   private const val CISLO = 1
+  private const val RODINA = "rodina"
+  private const val RODINNE = 2
   private const val PO_ODCHODE = 3_000L
   private const val PO_CHYBE = 10 * 60_000L
   private const val POKUSOV = 5

@@ -74,6 +74,16 @@ describe('nové veci v nákupe', () => {
     expect(nove(b)).toEqual(['maslo'])
   })
 
+  test('R100 kto sa na nové opýta až po pripojení (práca na pozadí v Androide), dostane ich na prvý raz', async () => {
+    const { a, b } = await dvaja()
+    await pockaj(b.restart())
+    await pridaj(a, 'mlieko')
+    await zosynchronizovane(a, b)
+    await posun(5_000)
+    const [n] = await pockaj(b.jadro.nakup.nove.pripravene())
+    expect(n?.polozky.map((p) => p.nazov)).toEqual(['mlieko'])
+  })
+
   test('R100 v súkromnom nákupe nič nové nie je a server sa o ňom nedozvie', async () => {
     const { s, a } = await dvaja()
     const p = sukromny(a).zoznamy

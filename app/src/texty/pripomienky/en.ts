@@ -194,6 +194,7 @@ export const en: TextyPripomienok = {
   },
 
   pridelene: {
+    kanal: 'News from the family',
     balik: 'Someone in your family gave you a reminder.',
     upozornit: 'Notify me when someone gives me a reminder',
   },

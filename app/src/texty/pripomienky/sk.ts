@@ -205,6 +205,8 @@ export const sk = {
   },
 
   pridelene: {
+    /** Druh upozornení v nastaveniach telefónu s Androidom; patrí sem aj nákup. */
+    kanal: 'Novinky od rodiny',
     balik: 'Niekto z rodiny ti pridelil pripomienku.',
     upozornit: 'Upozorniť, keď mi niekto pridelí pripomienku',
   },

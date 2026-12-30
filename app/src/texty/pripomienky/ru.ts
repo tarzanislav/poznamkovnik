@@ -198,6 +198,7 @@ export const ru: TextyPripomienok = {
   },
 
   pridelene: {
+    kanal: 'Новости от семьи',
     balik: 'Кто-то из семьи назначил тебе напоминание.',
     upozornit: 'Сообщать, когда мне назначают напоминание',
   },

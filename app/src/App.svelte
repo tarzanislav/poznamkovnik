@@ -154,9 +154,9 @@
     await new Promise((s) => setTimeout(s, 500))
     const pripoj = await import('./moduly/pripomienky/nacitaj').then((m) => m.nacitajDorucovanie())
     const { plocha } = platforma
-    const naPloche = plocha && (await import('./lib/nakup-na-ploche'))
+    const zobudenie = plocha && (await import('./lib/zobudenie'))
     if (stav.stav !== 'pripravene' || stav.jadro !== jadro) return
-    const zrus = [pripoj(jadro), plocha && naPloche?.drzPlochu(jadro, plocha, () => ({ t: txt(), jazyk: vzhlad.teraz.jazyk, hodiny: vzhlad.teraz.hodiny }), () => document.visibilityState === 'hidden')]
+    const zrus = [pripoj(jadro), plocha && zobudenie?.drzPlochu(jadro, plocha, () => ({ t: txt(), jazyk: vzhlad.teraz.jazyk, hodiny: vzhlad.teraz.hodiny }), () => document.visibilityState === 'hidden')]
     zrusDorucovanie = () => zrus.forEach((f) => f?.())
   }
 

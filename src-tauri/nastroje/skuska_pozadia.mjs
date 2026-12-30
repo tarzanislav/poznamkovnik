@@ -191,6 +191,30 @@ const v1 = await zobud().catch((e) => e.message)
 over(/"upozorneni":1/.test(v1), v1)
 await skusaj(async () => { if (!budik()) throw new Error('budík nie je') }, 10).then(() => over(true, 'zobudenie ho naplánovalo znova'), (e) => over(false, `zobudenie ho nenaplánovalo: ${e.message}`))
 
+// ── novinky od rodiny ──
+spusti()
+s = await pripoj()
+await skusaj(async () => { if (!(await s.vyhodnot(`!!document.querySelector('.appka')`))) throw new Error('aplikácia sa neotvorila') })
+const ohlas = () => s.vyhodnot(`window.__TAURI_INTERNALS__.invoke('plugin:obal|budiky_ohlas', { obsah: JSON.stringify({ kanal: 'News', hlasenia: [
+  { kluc: 'nakup', nadpis: 'Nakupskusobny', text: 'Textskusobny', verejny: 'Verejneskusobne', kam: 'nakupy' },
+  { kluc: 'pridelene', nadpis: 'Pridelskusobne', text: 'x', verejny: 'y', kam: 'pripomienky/' }] }) }).then(() => true)`)
+const oznamenia = () => shell('dumpsys notification --noredact').split('Notification List:')[1]?.split(/\n {2}\S/)[0] ?? ''
+await ohlas()
+await pockaj(1500)
+over(!/skusobn/.test(oznamenia()), 'kým je aplikácia otvorená, telefón novinky nehlási')
+await domov()
+await ohlas()
+await skusaj(async () => { if (!/Nakupskusobny/.test(oznamenia()) || !/Pridelskusobne/.test(oznamenia())) throw new Error(oznamenia().slice(0, 600)) }, 10)
+  .then(() => over(/vis=PRIVATE/.test(oznamenia()) && /Verejneskusobne/.test(oznamenia()), 'novinky sú v lište a majú verejnú podobu'), (e) => over(false, `novinky v lište nie sú: ${e.message}`))
+shell('cmd statusbar expand-notifications')
+await pockaj(2000)
+snimka('4-novinky')
+await tukni('Nakupskusobny')
+await skusaj(async () => { const h = await s.vyhodnot('location.hash'); if (!h.startsWith('#/nakupy')) throw new Error(h) }, 20, 500).then(() => over(true, 'ťuknutie otvorí nákup'), (e) => over(false, `ťuknutie: ${e.message}`))
+await pockaj(1000)
+over(!/skusobn/.test(oznamenia()), 'po otvorení aplikácie novinky z lišty zmiznú')
+s.zavri()
+
 // ── vzhľad v noci a s veľkým písmom ──
 shell('cmd uimode night yes; settings put system font_scale 1.5')
 await pockaj(4000)

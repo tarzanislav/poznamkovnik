@@ -188,6 +188,7 @@ internal object Pozadie {
       val presne = Budiky.naplanuj(k, JSONObject(a.getString("plan")), a.getLong("potvrdene"), (0 until zhasni.length()).map(zhasni::getString).toSet())
       JSONObject().put("presne", presne)
     }
+    "budiky_ohlas" -> JSONObject().also { Budiky.ohlas(k, JSONObject(a.getString("obsah"))) }
     "budiky_zmaz" -> JSONObject().also { Budiky.zmaz(k) }
     else -> throw UschovaKlucov.Chyba("nejde")
   }

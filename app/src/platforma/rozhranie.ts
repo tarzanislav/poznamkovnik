@@ -89,7 +89,18 @@ export interface ObsahPlochy {
   readonly kam: string
 }
 
-/** Nákup na ploche telefónu s Androidom (docs/rozhodnutia/0020). */
+/** Upozornenie, ktoré telefón ukáže hneď po krátkom zobudení. Rovnaký tvar pozná Budiky.kt. */
+export interface Hlasenie {
+  /** Novšie s tým istým kľúčom nahradí staršie. */
+  readonly kluc: 'nakup' | 'pridelene'
+  readonly nadpis: string
+  readonly text: string
+  /** Čo ukáže zamknutá obrazovka, keď v telefóne človek skrýva citlivý obsah. */
+  readonly verejny: string
+  readonly kam: string
+}
+
+/** Čo robí aplikácia pre Android, keď otvorená nie je: nákup na ploche a krátke zobudenie (docs/rozhodnutia/0020). */
 export interface PlochaTelefonu {
   /** `daSa`: telefón ho vie pridať z aplikácie; `pridany`: aspoň jeden už na ploche je. */
   stav(): Promise<{ readonly daSa: boolean; readonly pridany: boolean }>
@@ -97,6 +108,8 @@ export interface PlochaTelefonu {
   pridaj(): Promise<VysledokUkonu>
   /** Kto si ho na plochu nedal, tomu sa nič neuloží ani nenakreslí. Bez obsahu ukáže len „Otvor Poznámkovník“. */
   ukaz(obsah: ObsahPlochy | undefined): Promise<void>
+  /** `kanal`: ako sa druh týchto upozornení volá v nastaveniach telefónu. Bez povolenia telefón neukáže nič. */
+  ohlas(co: { readonly kanal: string; readonly hlasenia: readonly Hlasenie[] }): Promise<void>
   /** Telefón aplikáciu na pozadí na chvíľu zobudil; po splnení ju zase uspí. Vracia zrušenie. */
   priZobudeni(praca: () => Promise<void>): () => void
 }

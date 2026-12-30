@@ -192,6 +192,7 @@ export const de: TextyPripomienok = {
   },
 
   pridelene: {
+    kanal: 'Neues von der Familie',
     balik: 'Jemand aus der Familie hat dir eine Erinnerung zugeteilt.',
     upozornit: 'Benachrichtigen, wenn mir jemand eine Erinnerung zuteilt',
   },

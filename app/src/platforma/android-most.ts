@@ -104,14 +104,17 @@ export function telefonAndroid(volaj: Volaj, priTuknuti: (prijemca: () => void) 
   }
 }
 
-/** Nákup na ploche (…/Plocha.kt). Bez obsahu telefón uložené zmaže. */
-export const ukazPlochu = (volaj: Volaj): PlochaTelefonu['ukaz'] => async (obsah) => void (await volaj('plocha_ukaz', { obsah: obsah ? JSON.stringify(obsah) : '' }))
+/** Nákup na ploche (…/Plocha.kt) a upozornenie po zobudení (…/Budiky.kt). Bez obsahu telefón uložené zmaže. */
+export const vystupAndroid = (volaj: Volaj): Pick<PlochaTelefonu, 'ukaz' | 'ohlas'> => ({
+  ukaz: async (obsah) => void (await volaj('plocha_ukaz', { obsah: obsah ? JSON.stringify(obsah) : '' })),
+  ohlas: async (co) => void (await volaj('budiky_ohlas', { obsah: JSON.stringify(co) })),
+})
 
 export function plochaAndroid(volaj: Volaj, priZobudeni: (prijemca: () => void) => () => void): PlochaTelefonu {
   return {
     stav: () => volaj('plocha_stav'),
     pridaj: () => ukon(volaj('plocha_pridaj')),
-    ukaz: ukazPlochu(volaj),
+    ...vystupAndroid(volaj),
     // Telefón čaká na odpoveď, aby aplikáciu mohol zase uspať, preto príde aj po chybe.
     priZobudeni: (praca) => priZobudeni(() => void praca().catch(() => {}).then(() => volaj('pozadie_hotovo')).catch(() => {})),
   }

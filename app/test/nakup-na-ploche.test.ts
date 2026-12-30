@@ -4,7 +4,7 @@ import type { Jadro, Polozka, Priestor, Zoznam } from '@poznamkovnik/jadro'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { casPlochy, obnovPlochu, obsahPlochy, type VstupPlochy, zlozPlochu, zoznamNaPlochu } from '../src/lib/nakup-na-ploche'
-import { plochaAndroid, ukazPlochu, type Volaj } from '../src/platforma/android-most'
+import { plochaAndroid, type Volaj, vystupAndroid } from '../src/platforma/android-most'
 import type { ObsahPlochy } from '../src/platforma/rozhranie'
 import { cs } from '../src/texty/cs'
 import { de } from '../src/texty/de'
@@ -115,7 +115,7 @@ describe('ktorý zoznam', () => {
 describe('príkazy telefónu', () => {
   it('bez obsahu telefón uložené zmaže', async () => {
     const volania: unknown[] = []
-    const ukaz = ukazPlochu((async (prikaz: string, a: unknown) => void volania.push([prikaz, a])) as Volaj)
+    const { ukaz } = vystupAndroid((async (prikaz: string, a: unknown) => void volania.push([prikaz, a])) as Volaj)
     await ukaz(undefined)
     await ukaz({ nadpis: 'Nákup' } as ObsahPlochy)
     expect(volania).toEqual([['plocha_ukaz', { obsah: '' }], ['plocha_ukaz', { obsah: '{"nadpis":"Nákup"}' }]])
