@@ -2,23 +2,28 @@
   "0.4.0": {
     "sk": [
       "Keď ti niekto z rodiny pridelí pripomienku, telefón sa ozve, aj keď je aplikácia zavretá.",
-      "K vlastnému receptu si pridáš fotku jedla alebo strany z kuchárky."
+      "K vlastnému receptu si pridáš fotku jedla alebo strany z kuchárky.",
+      "Nákupy, Rozpočet, Dôležité dni a prázdne obrazovky majú farebné obrázky."
     ],
     "cs": [
       "Když ti někdo z rodiny přidělí připomínku, telefon se ozve, i když je aplikace zavřená.",
-      "K vlastnímu receptu si přidáš fotku jídla nebo strany z kuchařky."
+      "K vlastnímu receptu si přidáš fotku jídla nebo strany z kuchařky.",
+      "Nákupy, Rozpočet, Důležité dny a prázdné obrazovky mají barevné obrázky."
     ],
     "en": [
       "When someone in the family gives you a reminder, your phone lets you know, even when the app is closed.",
-      "You can add a photo to your own recipe, of the dish or a cookbook page."
+      "You can add a photo to your own recipe, of the dish or a cookbook page.",
+      "Shopping, Budget, Important days and empty screens now have colourful pictures."
     ],
     "de": [
       "Teilt dir jemand aus der Familie eine Erinnerung zu, meldet sich dein Handy, auch bei geschlossener App.",
-      "Zu deinem eigenen Rezept kannst du ein Foto hinzufügen: vom Gericht oder einer Kochbuchseite."
+      "Zu deinem eigenen Rezept kannst du ein Foto hinzufügen: vom Gericht oder einer Kochbuchseite.",
+      "Einkauf, Budget, wichtige Tage und leere Seiten haben jetzt bunte Bilder."
     ],
     "ru": [
       "Когда кто-то из семьи назначит тебе напоминание, телефон подаст сигнал, даже если приложение закрыто.",
-      "К своему рецепту можно добавить фото блюда или страницы из кулинарной книги."
+      "К своему рецепту можно добавить фото блюда или страницы из кулинарной книги.",
+      "В Покупках, Бюджете, Важных днях и на пустых экранах появились красочные картинки."
     ]
   },
   "0.3.0": {

@@ -144,6 +144,11 @@ describe('návrh z jedného riadka', () => {
   it('druh termínu podľa názvu, inak „iné“', () => {
     expect(['STK auto', 'Pas dieťa', 'Pasta', 'Poistenie domu', 'Zubárka', 'TÜV', 'техосмотр', 'Mäsiarstvo'].map(kategoriaPodlaNazvu)).toEqual(['stk', 'doklad', 'ine', 'poistka', 'zubar', 'stk', 'stk', 'ine'])
   })
+  it('očkovanie zvieraťa patrí veterinárovi, človeka lekárovi', () => {
+    expect(['očkovanie psa', 'Prehliadka mačky', 'očkování kočky', 'dog vaccination', 'Impfung Hund', 'прививка собаке'].map(kategoriaPodlaNazvu)).toEqual(Array(6).fill('veterinar'))
+    expect(['očkovanie', 'očkovanie Petra', 'preventívna prehliadka', 'прививка котлеты', 'vaccination'].map(kategoriaPodlaNazvu)).toEqual(Array(5).fill('lekar'))
+    expect(['krmivo pre psa', 'zubár a pes'].map(kategoriaPodlaNazvu)).toEqual(['ine', 'zubar'])
+  })
 })
 
 describe('lišta', () => {

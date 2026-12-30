@@ -175,6 +175,9 @@ export const uzBolo = (datum: Datum, cas: CasDna | undefined, teraz: Cas): boole
 
 // ─────────── druh termínu podľa napísaného ───────────
 
+/** „Očkovanie psa“ patrí veterinárovi, nie lekárovi. */
+const ZVIERA = /\b(pes|ps[aou]|psik\w*|psovi|mack\w*|kock\w*|kocur\w*|kralik\w*|dogs?|puppy|cats?|kitten|rabbit|hund\w*|katze\w*|kaninchen)\b|собак|щен|кошк|кота(?!\p{L})|кролик/u
+
 /** Slová zo všetkých jazykov naraz, bez diakritiky; hľadajú sa na začiatku slova. */
 const SLOVA_KATEGORII: readonly (readonly [KategoriaTerminu, RegExp])[] = [
   ['zubar', /zubar|zubni|dentist|zahnarzt|стоматолог|зубн/u],
@@ -187,7 +190,11 @@ const SLOVA_KATEGORII: readonly (readonly [KategoriaTerminu, RegExp])[] = [
   ['doklad', /\bpas\b|\bpasu\b|cestovn|obciansk|obcansk|vodicak|ridicak|ridicsk|passport|driving licence|\bid card|reisepass|personalausweis|fuhrerschein|паспорт|права(?!\p{L})/u],
   ['lekar', /lekar|doktor|ockovan|prehliadk|prohlidk|doctor|vaccin|check-up|arzt|impf|врач|прививк|осмотр/u],
 ]
-export const kategoriaPodlaNazvu = (nazov: string): KategoriaTerminu => SLOVA_KATEGORII.find(([, re]) => re.test(normalizuj(nazov)))?.[0] ?? 'ine'
+export function kategoriaPodlaNazvu(nazov: string): KategoriaTerminu {
+  const text = normalizuj(nazov)
+  const kategoria = SLOVA_KATEGORII.find(([, re]) => re.test(text))?.[0] ?? 'ine'
+  return kategoria === 'lekar' && ZVIERA.test(text) ? 'veterinar' : kategoria
+}
 export const KATEGORIE: readonly KategoriaTerminu[] = ['lekar', 'zubar', 'veterinar', 'stk', 'ek', 'poistka', 'doklad', 'zaruka', 'licencia', 'ine']
 
 // ─────────── komu ───────────
