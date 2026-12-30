@@ -26,6 +26,17 @@ if ($Vnutri) {
   exit
 }
 
+# Skuska nesmie zakladat ucty na ostrom serveri: miesto na nom patri ludom. Jeho mena na stroji GitHubu nikam nevedu.
+if ($env:GITHUB_ACTIONS) {
+  $adresy = Get-Content "$PSScriptRoot\..\..\adresy.json" -Raw | ConvertFrom-Json
+  $mena = @($adresy.sync, $adresy.syncSkuska) | ForEach-Object { ([Uri]$_).Host }
+  Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" (($mena | ForEach-Object { "`r`n0.0.0.0 $_" }) -join '')
+  Clear-DnsClientCache
+  foreach ($meno in $mena) {
+    if ([Net.Dns]::GetHostAddresses($meno).IPAddressToString -ne '0.0.0.0') { throw "Adresa $meno je z tohto stroja dostupna." }
+  }
+}
+
 # Nech je na stroji den: v tichych hodinach (22:00 az 7:00) pripomienky spravne nezvonia a vecer sa neda odlozit o hodinu.
 $hodina = [DateTime]::UtcNow.Hour
 Set-TimeZone -Id $(if ($hodina -lt 7) { 'UTC+12' } elseif ($hodina -lt 18) { 'UTC' } else { 'UTC-08' })
