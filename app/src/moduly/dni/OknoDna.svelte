@@ -3,6 +3,7 @@
 <script lang="ts">
   import type { Id, Novy, Prilezitost, Zmena } from '@poznamkovnik/jadro'
   import { jadro, skus } from '../../lib/app.svelte'
+  import { sledujListu } from '../../lib/lista.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { velkeZaciatocne } from '../../lib/text'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -21,6 +22,7 @@
   const povodny = zaznam
   /* svelte-ignore state_referenced_locally */
   const z: Partial<Prilezitost> = povodny ?? predloha ?? {}
+  const lista = sledujListu()
   const nastavenia = sleduj(() => jadro().nastavenia.ucet)
 
   let nazov = $state(z.nazov ?? '')
@@ -71,6 +73,7 @@
     </div>
     {#if hlaska}<p class="zle" role="alert">{hlaska}</p>{/if}
     <button class="tl hlavne siroke">{txt().spolocne.ulozit}</button>
+    {#if povodny && lista.zapnuty('nastenka')}<button type="button" class="tl tiche dole" onclick={() => (zavri(), void import('../nastenka/nacitaj').then((m) => m.nacitajUkony()).then((m) => m.pripni(povodny, 'osoba')))}><Ikona meno="nastenka" velkost={20} />{txt().moduly.pripnutNaNastenku}</button>{/if}
     {#if povodny}<button type="button" class="tl tiche dole" onclick={() => (zavri(), void zmaz(ludia().prilezitosti, povodny.id, povodny.nazov))}><Ikona meno="kos" velkost={20} />{txt().spolocne.zmazat}</button>{/if}
   </form>
 </Okno>

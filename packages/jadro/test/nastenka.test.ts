@@ -5,7 +5,7 @@
 
 import { describe, expect, test } from 'vitest'
 import { adresaOdkazu, kamVedieOdkaz } from '../src/nastenka'
-import type { Karticka, Novy, Odkaz } from '../src/rozhranie'
+import { type Karticka, type Novy, type Odkaz, PRIPNUTY_JEDALNICEK } from '../src/rozhranie'
 import { rozbalZip } from '../src/zip'
 import { pockaj, simulovanyCas } from './pomocky/cas'
 import { dveZariadenia, polozky, rodina, rodinny, sukromny } from './pomocky/scenare'
@@ -139,6 +139,8 @@ describe('Nástenka', () => {
     await pockaj(f.zoznamy.pridajPolozky(f.zoznamy.predvoleny.hodnota(), [{ nazov: 'mlieko' }]))
     for (const [nazov, vec_druh, vec_id] of [['p', 'poznamka', poznamka.id], ['z', 'zoznam', zoznam.id], ['n', 'zoznam', f.zoznamy.predvoleny.hodnota()]] as const) await pockaj(f.nastenky.karticky.pridaj(karticka(nazov, { druh: 'vec', vec_druh, vec_id })))
     await pockaj(sukromny(b).nastenky.karticky.pridaj(karticka('moja', { druh: 'vec', vec_druh: 'poznamka', vec_id: poznamka.id, vec_kde: 'rodina' })))
+    await pockaj(f.recepty.nastavJedlo('2027-01-05', 'obed', { datum: '2027-01-05', jedlo: 'obed', pre: [], poznamka: 'Pizza' }))
+    await pockaj(sukromny(b).nastenky.karticky.pridaj(karticka('plan', { druh: 'vec', vec_druh: 'jedalnicek', vec_id: PRIPNUTY_JEDALNICEK, vec_kde: 'rodina' })))
     await zosynchronizovane(a, b)
     await pockaj(rodinny(b).nastenky.karticky.vsetky.pripravene())
     await pockaj(b.jadro.rodina.opusti({ kopia: true }))
@@ -149,6 +151,9 @@ describe('Nástenka', () => {
     expect(kam['n']).toBe(m.zoznamy.predvoleny.hodnota())
     expect(kam['moja'], 'aj kartička, ktorú mal na svojej nástenke').toBe(kam['p'])
     expect((await polozky(m)).map((x) => x.nazov)).toEqual(['mlieko'])
+    const plan = (await pockaj(m.nastenky.karticky.vsetky.pripravene())).find((k) => k.nazov === 'plan')!
+    expect([plan.vec_druh, plan.vec_kde], 'pripnutý rodinný jedálniček je potom môj').toEqual(['jedalnicek', undefined])
+    expect((await pockaj(m.recepty.tyzden('2027-01-04').pripravene())).map((j) => j.poznamka)).toEqual(['Pizza'])
   })
   test('N6 záloha a dovoz do nového účtu', async () => {
     const { a, b } = await rodina({ b: 'dospely' })

@@ -1007,6 +1007,8 @@ export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec';
 export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec'];
 export type DruhPripnutej = 'zoznam' | 'poznamka' | 'pripomienka' | 'termin' | 'osoba' | 'recept' | 'jedalnicek';
 export const DRUHY_PRIPNUTYCH: readonly DruhPripnutej[] = ['zoznam', 'poznamka', 'pripomienka', 'termin', 'osoba', 'recept', 'jedalnicek'];
+/** `vec_id` pripnutého jedálnička. Priestor má práve jeden a vlastné Id nemá (0025). */
+export const PRIPNUTY_JEDALNICEK = 'jedalnicek';
 export type TypKodu = 'qr' | 'code128' | 'ean13' | 'ean8';
 export const TYPY_KODOV: readonly TypKodu[] = ['qr', 'code128', 'ean13', 'ean8'];
 
@@ -1022,6 +1024,7 @@ export interface Karticka extends Zaznam {
   /** Len pri `kod`. */
   readonly typ_kodu?: TypKodu;
   readonly vec_druh?: DruhPripnutej;
+  /** Pri `osoba` Id človeka alebo príležitosti, pri `jedalnicek` vždy `PRIPNUTY_JEDALNICEK`. */
   readonly vec_id?: Id;
   /** `rodina`: kartička na mojej nástenke ukazuje na vec v rodine. Inak je vec v tom istom priestore ako kartička. */
   readonly vec_kde?: 'rodina';

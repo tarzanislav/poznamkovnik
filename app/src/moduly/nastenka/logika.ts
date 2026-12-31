@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Nástenka bez obrazovky a bez jadra: poradie, platnosť a z čoho je aká kartička.
 
-import type { Datum, DruhPripnutej, Karticka, TypKodu } from '@poznamkovnik/jadro'
+import type { Datum, DenRoka, DruhPripnutej, Id, Karticka, TypKodu } from '@poznamkovnik/jadro'
 import { adresaOdkazu } from '@poznamkovnik/jadro/nastenka'
 import { nazovDlazdice, odkazZTextu } from '../../lib/dlazdice'
 import type { MenoSymbolu } from '../../lib/symboly'
@@ -45,6 +45,10 @@ export const VZHLAD_VECI: Readonly<Record<DruhPripnutej, { readonly symbol: Meno
   recept: { symbol: 'restauracia', farba: 1 },
   jedalnicek: { symbol: 'restauracia', farba: 1 },
 }
+/** Časť aplikácie, v ktorej pripnutá vec býva. */
+export const MODUL_VECI: Readonly<Record<DruhPripnutej, string>> = { zoznam: 'nakupy', poznamka: 'poznamky', pripomienka: 'pripomienky', termin: 'pripomienky', osoba: 'dni', recept: 'recepty', jedalnicek: 'recepty' }
+/** Čo sa z dôležitého dňa pripne: človek (na kartičke má svoj najbližší deň) alebo príležitosť. */
+export const idDna = (d: Pick<DenRoka, 'id'>): Id => d.id.split(':')[0]!
 /** Farba oznamu: iná než má posledná kartička. */
 export const inaFarba = (posledna: number | undefined, nahoda: () => number = Math.random): number => {
   const volne = [0, 1, 3, 4, 5, 6].filter((f) => f !== posledna)

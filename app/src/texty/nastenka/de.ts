@@ -37,6 +37,7 @@ export const de: TextyNastenky = {
   ukazatKod: 'Code zeigen',
   este: (n) => `noch ${n}`,
   nicNekupit: 'Alles ist gekauft.',
+  nicNaplanovane: 'Für die nächsten Tage ist nichts geplant.',
   vybavene: 'Erledigt',
   skoncene: (n) => `Abgelaufen (${n})`,
   odobratSkoncene: 'Abgelaufene entfernen',
@@ -52,5 +53,5 @@ export const de: TextyNastenky = {
   rodinnaText: 'Auf der Tafel oder dem Beamer sieht man alles von der gemeinsamen Pinnwand, auch den angehefteten Einkauf.',
   ukazat: 'Zeigen',
   prazdnaTabula: 'An dieser Pinnwand hängt nichts.',
-  druhVeci: { zoznam: 'Einkäufe', poznamka: 'Notizen', pripomienka: 'Erinnerungen', recept: 'Rezepte' },
+  druhVeci: { zoznam: 'Einkäufe', poznamka: 'Notizen', pripomienka: 'Erinnerungen', recept: 'Rezepte', osoba: 'Wichtige Tage', jedalnicek: 'Essensplan' },
 }

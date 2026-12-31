@@ -2,7 +2,7 @@
 <!-- Nástenka na tabuli alebo projektore: celá obrazovka, len jej kartičky, žiadna ponuka ani oznámenia (0025). Jedna kartička
      má veľký QR kód, ktorý si žiaci odfotia; účet ani aplikáciu na to nepotrebujú. -->
 <script lang="ts">
-  import type { Karticka } from '@poznamkovnik/jadro'
+  import type { Datum, Karticka } from '@poznamkovnik/jadro'
   import { kamVedieOdkaz } from '@poznamkovnik/jadro/nastenka'
   import { untrack } from 'svelte'
   import { spat, vymen } from '../../lib/cesta.svelte'
@@ -16,7 +16,7 @@
   import { natxt } from './texty.svelte'
   import type { VidenaNastenka } from './zdroje.svelte'
 
-  let { videna, nadpis, karticky, jedna }: { videna: VidenaNastenka; nadpis: string; /** Platné, v poradí. */ karticky: readonly Karticka[]; /** Id kartičky na celej obrazovke. */ jedna: string | undefined } = $props()
+  let { videna, nadpis, karticky, dnes, jedna }: { videna: VidenaNastenka; nadpis: string; /** Platné, v poradí. */ karticky: readonly Karticka[]; dnes: Datum; /** Id kartičky na celej obrazovke. */ jedna: string | undefined } = $props()
 
   const k = $derived(karticky.find((x) => x.id === jedna))
   const i = $derived(k ? karticky.indexOf(k) : -1)
@@ -69,7 +69,7 @@
       {/if}
       <div class="slova">
         {#if k.druh === 'vec'}
-          <div class="vec"><PripnutaVec karticka={k} priestor={videna.priestor} velka /></div>
+          <div class="vec"><PripnutaVec karticka={k} priestor={videna.priestor} {dnes} velka /></div>
         {:else}
           {#if k.symbol}<span class="znak"><Symbol meno={k.symbol} farba={k.farba} /></span>{/if}
           <h2>{nazov(k)}</h2>
@@ -89,7 +89,7 @@
         <li class="pastel{x.farba ?? 7}" class:siroka={x.druh === 'vec'}>
           <span class="paska" aria-hidden="true"></span>
           {#if x.druh === 'vec'}
-            <div class="vec"><PripnutaVec karticka={x} priestor={videna.priestor} otvor={() => ukaz(x)} /></div>
+            <div class="vec"><PripnutaVec karticka={x} priestor={videna.priestor} {dnes} otvor={() => ukaz(x)} /></div>
           {:else}
             {#if x.druh === 'odkaz'}<a class="dlazdica" href={x.adresa} target="_blank" rel="noopener noreferrer">{@render vnutro(x)}</a>{:else}<button class="dlazdica" onclick={() => ukaz(x)}>{@render vnutro(x)}</button>{/if}
             {#if x.druh === 'odkaz'}<button class="tl-ikona qr" aria-label="{natxt().ukazatKod}: {nazov(x)}" title={natxt().ukazatKod} onclick={() => ukaz(x)}><Ikona meno="qr" velkost={30} /></button>{/if}

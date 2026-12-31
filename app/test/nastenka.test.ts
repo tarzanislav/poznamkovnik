@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { mriezkaQr } from '../src/moduly/rodina/qr'
 import { ciary, platnyEan, typKodu } from '../src/moduly/nastenka/kody'
 import { kartickaZTextu } from '../src/moduly/nastenka/ukony'
-import { castiOznamu, druhZapisu, inaFarba, jePlatna, menoWifi, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
+import { castiOznamu, druhZapisu, idDna, inaFarba, jePlatna, menoWifi, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
 
 describe('čo je napísaný text', () => {
   it('odkaz, kód alebo oznam', () => {
@@ -38,6 +38,9 @@ describe('poradie, platnosť a farba', () => {
     expect(jePlatna(k('1', 'a', '2026-12-31'), '2026-12-31' as never)).toBe(true)
     expect(jePlatna(k('1', 'a', '2026-12-30'), '2026-12-31' as never)).toBe(false)
     expect(jePlatna(k('1', 'a'), '2026-12-31' as never)).toBe(true)
+  })
+  it('z dôležitého dňa sa pripne človek alebo príležitosť', () => {
+    expect(['o1:narodeniny', 'o1:meniny', 'p7'].map((id) => idDna({ id }))).toEqual(['o1', 'o1', 'p7'])
   })
   it('dve kartičky za sebou nemajú rovnakú farbu', () => {
     for (let i = 0; i < 1; i += 0.05) expect(inaFarba(3, () => i)).not.toBe(3)

@@ -37,6 +37,7 @@ export const en: TextyNastenky = {
   ukazatKod: 'Show the code',
   este: (n) => `${n} more`,
   nicNekupit: 'Everything’s been bought.',
+  nicNaplanovane: 'Nothing planned for the next few days.',
   vybavene: 'Done',
   skoncene: (n) => `Ended (${n})`,
   odobratSkoncene: 'Remove ended cards',
@@ -52,5 +53,5 @@ export const en: TextyNastenky = {
   rodinnaText: 'The big screen will show everything on the shared board, including a pinned shopping list.',
   ukazat: 'Show',
   prazdnaTabula: 'There’s nothing on this board.',
-  druhVeci: { zoznam: 'Shopping', poznamka: 'Notes', pripomienka: 'Reminders', recept: 'Recipes' },
+  druhVeci: { zoznam: 'Shopping', poznamka: 'Notes', pripomienka: 'Reminders', recept: 'Recipes', osoba: 'Special days', jedalnicek: 'Meal plan' },
 }

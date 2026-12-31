@@ -391,7 +391,7 @@ def skuska_b5(s: Skuska) -> None:
         okno.get_by_role("button", name="Uložiť").click()
         okno.wait_for(state="detached")
 
-    karticky = lambda z: [x.replace("\n", " ").strip() for x in z.s.locator(".karticky .karticka").all_inner_texts()]  # noqa: E731
+    karticky = lambda z: [x.replace("\n", " ").replace("\u00a0", " ").strip() for x in z.s.locator(".karticky .karticka").all_inner_texts()]  # noqa: E731
     ma = lambda z, *slova: cakaj(lambda: all(any(x in k for k in karticky(z)) for x in slova), f"na nástenke je {slova}", 40)  # noqa: E731
 
     nastenka(mama, "Moja")
@@ -517,7 +517,48 @@ def skuska_b5(s: Skuska) -> None:
     ma(mama, "Plavky v piatok")
     s.ok("odobratá kartička sa dá vrátiť")
 
-    slova = [b for x in ("kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
+    # Dôležitý deň vidím len ja, preto na spoločnú nejde; rodinný jedálniček áno.
+    mama.chod("dni")
+    mama.zapis_den("Skúšobníčka, teta, " + mama.s.evaluate("((d) => `${d.getDate()}. ${d.getMonth() + 1}. 1985`)(new Date(Date.now() + 5 * 864e5))"))
+    mama.clovek("Skúšobníčka")
+    mama.menu("Pripnúť na nástenku")
+    mama.s.locator(".toast").filter(has_text="Pripnuté na nástenku").wait_for()
+    nastenka(mama, "Moja")
+    cakaj(lambda: any("Skúšobníčka" in k and "narodeniny" in k and "o 5 dní" in k for k in karticky(mama)), "dôležitý deň na mojej nástenke", 10)
+    s.ok("pripnutý dôležitý deň ukáže meno a o koľko dní je")
+    mama.s.evaluate("location.hash = '#/recepty/jedalnicek'")
+    mama.s.locator(".dni .dnes").get_by_role("button", name=re.compile("^Pridať jedlo")).click()
+    okno = mama.s.get_by_role("dialog")
+    okno.get_by_label("Jedlo alebo recept").fill("Skúšobná pizza")
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    mama.menu("Pripnúť na nástenku")
+    nastenka(dcera, "Spoločná")
+    cakaj(lambda: any("Jedálniček" in k and "Dnes" in k and "Skúšobná pizza Obed" in k for k in karticky(dcera)), "pripnutý jedálniček u dcéry", 40)
+    s.over(not any("Skúšobníčka" in k for k in karticky(dcera)), "rodinný jedálniček je na spoločnej nástenke, môj dôležitý deň nie")
+
+    def z_aplikacie(druh: str) -> None:
+        mama.tl("Pridať na nástenku").click()
+        okno.get_by_role("button", name="Pripnúť z aplikácie").click()
+        okno.get_by_role("radio", name=druh).check(force=True)
+
+    nastenka(mama, "Spoločná")
+    z_aplikacie("Jedálniček")
+    s.over(okno.get_by_role("radio", name="Dôležité dni").count() == 0 and okno.get_by_role("button", name="Jedálniček").is_disabled(), "na spoločnú sa dôležité dni neponúkajú a jedálniček sa druhý raz nepripne")
+    mama.zavri_okno()
+    nastenka(mama, "Moja")
+    z_aplikacie("Dôležité dni")
+    cakaj(lambda: okno.get_by_role("button", name="Skúšobníčka").is_disabled(), "dôležitý deň v ponuke", 10)
+    okno.get_by_role("radio", name="Jedálniček").check(force=True)
+    okno.get_by_role("button", name="Spoločný").click()
+    cakaj(lambda: any("Skúšobná pizza" in k for k in karticky(mama)), "rodinný jedálniček na mojej nástenke", 10)
+    mama.fot(str(s.priecinok / "b5-moja.png"))
+    mama.s.locator(".karticka").filter(has_text="Skúšobná pizza").locator("button.hlava").click()
+    mama.s.get_by_role("heading", name="Jedálniček", level=1).wait_for()
+    cakaj(lambda: "Skúšobná pizza" in mama.text(), "jedálniček z kartičky", 10)
+    s.ok("rodinný jedálniček sa dá mať aj na mojej nástenke a ťuknutie ho otvorí")
+
+    slova = [b for x in ("Skúšobníčka", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
     poslane = [d for x in (mama, dcera) for (smer, _, d) in x.ramce if smer == "von"]
     s.over(len(mama.ramce) > pred and len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z nástenky neodišlo čitateľné")
     s.bez_chyb()

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Jedna kartička. Odkaz sa ťuknutím otvorí, kód sa ukáže veľký, oznam tiež; pripnutá vec sa správa ako vo svojej časti. -->
 <script lang="ts">
-  import { type Karticka, type Priestor } from '@poznamkovnik/jadro'
+  import type { Datum, Karticka, Priestor } from '@poznamkovnik/jadro'
   import { kamVedieOdkaz } from '@poznamkovnik/jadro/nastenka'
   import { denSlovne } from '../../lib/cas'
   import { textyDlazdic } from '../../lib/dlazdice'
@@ -12,11 +12,11 @@
   import PripnutaVec from './PripnutaVec.svelte'
   import { natxt } from './texty.svelte'
 
-  let { karticka: k, priestor, ukaz, otvorVec, uprav }: { karticka: Karticka; priestor: Priestor; ukaz: () => void; otvorVec: () => void; uprav: () => void } = $props()
+  let { karticka: k, priestor, dnes, ukaz, otvorVec, uprav }: { karticka: Karticka; priestor: Priestor; dnes: Datum; ukaz: () => void; otvorVec: () => void; uprav: () => void } = $props()
 
   const nazov = $derived(k.nazov || (k.druh === 'kod' ? (menoWifi(k.text ?? '') ?? natxt().druhy.kod) : k.adresa ? kamVedieOdkaz(k.adresa) : ''))
   const popis = $derived(k.druh === 'odkaz' ? kamVedieOdkaz(k.adresa!) : k.druh === 'kod' ? natxt().ukazatKod : (k.text ?? ''))
-  const siroka = $derived(k.vec_druh === 'zoznam' || (k.druh === 'oznam' && nazov.length + popis.length > 90))
+  const siroka = $derived(k.vec_druh === 'zoznam' || k.vec_druh === 'jedalnicek' || (k.druh === 'oznam' && nazov.length + popis.length > 90))
 </script>
 
 {#snippet obsah()}
@@ -29,7 +29,7 @@
 <li class="karticka pastel{k.farba ?? 7}" class:siroka data-karticka={k.id}>
   <span class="paska" aria-hidden="true"></span>
   {#if k.druh === 'vec'}
-    <div class="telo"><PripnutaVec karticka={k} {priestor} otvor={otvorVec} /></div>
+    <div class="telo"><PripnutaVec karticka={k} {priestor} {dnes} otvor={otvorVec} /></div>
   {:else if k.druh === 'odkaz'}
     <a class="telo" href={k.adresa} target={/^https?:/.test(k.adresa!) ? '_blank' : undefined} rel="noopener noreferrer">{@render obsah()}</a>
   {:else}

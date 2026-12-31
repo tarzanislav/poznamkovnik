@@ -37,6 +37,7 @@ export const ru: TextyNastenky = {
   ukazatKod: 'Показать код',
   este: (n) => `ещё ${n}`,
   nicNekupit: 'Всё куплено.',
+  nicNaplanovane: 'На ближайшие дни ничего не запланировано.',
   vybavene: 'Готово',
   skoncene: (n) => `Закончились (${n})`,
   odobratSkoncene: 'Убрать закончившиеся',
@@ -52,5 +53,5 @@ export const ru: TextyNastenky = {
   rodinnaText: 'На экране будет видно всё, что есть на общей доске, в том числе закреплённые покупки.',
   ukazat: 'Показать',
   prazdnaTabula: 'На этой доске ничего нет.',
-  druhVeci: { zoznam: 'Покупки', poznamka: 'Заметки', pripomienka: 'Напоминания', recept: 'Рецепты' },
+  druhVeci: { zoznam: 'Покупки', poznamka: 'Заметки', pripomienka: 'Напоминания', recept: 'Рецепты', osoba: 'Важные дни', jedalnicek: 'Меню' },
 }

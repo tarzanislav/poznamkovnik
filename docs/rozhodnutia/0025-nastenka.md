@@ -9,7 +9,9 @@
 1. **Odkaz** na stránku. Ťuknutím sa otvorí v prehliadači, na tabuli sa ukáže ako veľký QR kód. Pravidlá pre adresy sú z 0024.
 2. **Kód:** QR (Wi-Fi, vstupenka) alebo čiarový (karta do obchodu; EAN-13, EAN-8, Code 128). Uložený je text kódu, nie obrázok; kód sa z neho nakreslí znova. Text QR kódu sa na obrazovke nevypisuje, lebo v kóde Wi-Fi je aj heslo.
 3. **Oznam:** krátky text, prvý riadok je veľký.
-4. **Pripnutá vec z aplikácie:** nákupný zoznam, poznámka, pripomienka alebo recept. Kartička je **odkaz na tú istú vec, nie kópia**: zmena na jednom mieste je hneď aj na druhom a odškrtnúť sa dá priamo na nej. Odobratie kartičky vec nezmaže.
+4. **Pripnutá vec z aplikácie:** nákupný zoznam, poznámka, pripomienka, recept, jedálniček alebo dôležitý deň. Kartička je **odkaz na tú istú vec, nie kópia**: zmena na jednom mieste je hneď aj na druhom a odškrtnúť sa dá priamo na nej. Odobratie kartičky vec nezmaže.
+   - **Jedálniček** ukáže dnešok a dva ďalšie dni, na celej obrazovke týždeň. Recept, ktorý nevidí celá rodina, má na spoločnej nástenke názov, aký má v jedálničku.
+   - **Dôležitý deň** ukáže názov, deň a „o 5 dní“, vek nie. Pripína sa človek (na kartičke je jeho najbližší sviatok) alebo príležitosť.
 
 Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktorom sa presunie medzi skončené. Čo z textu bude, rozozná aplikácia sama a dá sa to jedným ťuknutím zmeniť. Pod názvom odkazu je vždy vidno koniec skutočnej domény, lebo ten hovorí, komu stránka patrí.
 
@@ -18,6 +20,7 @@ Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktoro
 - Prepínač **Moja – Spoločná**. Každá je v dokumente svojho priestoru (0001 §5, M16), takže o tom, kto ju prečíta, rozhoduje šifrovanie, nie obrazovka.
 - Na Spoločnú sa z aplikácie pripne len to, čo vidí celá rodina. Pripnutie nikdy nič neodomkne: kartička nesie len druh a Id. Čo vidia iba dospelí, sa ponukou pri veci pripne na moju nástenku.
 - Na mojej môžu byť aj rodinné veci (`vec_kde`).
+- Dôležité dni má každý len pre seba, preto sa dajú pripnúť iba na moju nástenku. Na spoločnej sa neukážu, ani keby ich tam zapísala upravená aplikácia.
 - Vec, ktorú medzitým niekto nechal len dospelým, na Spoločnej už neukáže nikomu, ani dospelým: na tabuli by ju videli aj deti.
 - Zmazaná nástenka aj odobraná kartička sú 30 dní v koši.
 - Rozdiel oproti Prehľadu: Prehľad skladá aplikácia sama a každý má svoj. Na Nástenke je len to, čo tam niekto dal, a vidia to všetci rovnako.
@@ -55,11 +58,12 @@ Nástenka sa dá prilepiť na plochu Windows ako lístok (druh `nastenka`). Čo 
 
 - Skupiny mimo rodiny (kamaráti, kolegovia): účet je dnes najviac v jednej rodine (0001), je to zásah do šifrovania.
 - Samostatná aplikácia pre Android TV; dovtedy obraz z počítača.
-- Odpočet na tabuli, fotka ako kartička, pripnutý dôležitý deň a jedálniček (údaje na to miesto majú).
+- Odpočet na tabuli a fotka ako kartička.
 - Prenos dokumentov PDF, Word a Excel: vlastník ho zatiaľ nechce.
 
 ## Overené
 
+- Verzia 0.5.0 druhy `osoba` a `jedalnicek` pozná a prijme, len ich nevie ukázať: na kartičke píše „Táto vec tu už nie je.“, v údajoch ostane všetko.
 - Verzia 0.4.0 v rodine nový dokument nečíta, ale nezmaže ho; po jej aktualizácii sú kartičky na mieste (`skusky/prechod.py`, j13).
 - Všetky tri druhy čiarových kódov prečítala nezávislá čítačka (512 náhodných a vybraných kódov, 31. 12.).
 - Celá cesta medzi dvoma telefónmi vrátane skenovania z tabule: `skusky/skusky.py`, časť b5.

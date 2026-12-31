@@ -37,6 +37,7 @@ export const cs: TextyNastenky = {
   ukazatKod: 'Ukázat kód',
   este: (n) => `ještě ${n}`,
   nicNekupit: 'Všechno je koupené.',
+  nicNaplanovane: 'Na nejbližší dny v něm nic není.',
   vybavene: 'Vyřízeno',
   skoncene: (n) => `Skončené (${n})`,
   odobratSkoncene: 'Odebrat skončené',
@@ -52,5 +53,5 @@ export const cs: TextyNastenky = {
   rodinnaText: 'Na tabuli nebo projektoru bude vidět všechno, co je na společné nástěnce, i připnutý nákup.',
   ukazat: 'Ukázat',
   prazdnaTabula: 'Na téhle nástěnce nic není.',
-  druhVeci: { zoznam: 'Nákupy', poznamka: 'Poznámky', pripomienka: 'Připomínky', recept: 'Recepty' },
+  druhVeci: { zoznam: 'Nákupy', poznamka: 'Poznámky', pripomienka: 'Připomínky', recept: 'Recepty', osoba: 'Důležité dny', jedalnicek: 'Jídelníček' },
 }
