@@ -99,7 +99,9 @@
   }
   .naPocitaci .navrhy {
     flex-wrap: wrap;
-    max-height: 57px;
+    /* Tieň sa zmestí, druhý riadok ešte nevykukne. */
+    max-height: 54px;
+    margin-bottom: -4px;
     overflow: hidden;
   }
   .pole-pridat {

@@ -103,7 +103,7 @@
     background: none;
     color: var(--text-2);
     /* Názvy musia ostať vedľa seba celé aj pri dvojnásobnom písme na úzkom telefóne. */
-    font-size: min(0.8125rem, calc((100vw - 24px) / var(--sirka-nazvov, 17)));
+    font-size: min(0.8125rem, calc((100vw - 34px) / var(--sirka-nazvov, 17)));
     font-weight: 550;
     line-height: 1.2;
     text-decoration: none;
@@ -181,6 +181,10 @@
     nav {
       position: relative;
       box-shadow: 0 -1px 0 var(--linka), 0 -10px 24px -14px oklch(20% 0.03 var(--h) / 0.28);
+    }
+    /* Bodka na poslednej dlaždici sa musí zmestiť na obrazovku. */
+    nav ul {
+      padding: 0 5px;
     }
     nav .polozka[aria-current]::before {
       top: 0;

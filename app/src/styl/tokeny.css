@@ -389,6 +389,15 @@
   --chyba-jemne: oklch(38% 0.045 22);
 }
 
+/* Grafit je čistý list papiera: ležiace plochy nemá od čoho oddeliť, preto nemajú tieň ani prechod. Hĺbku majú tlačidlá,
+ * vybrané položky a okná. */
+[data-rezim][data-farba='grafit'],
+[data-rezim] [data-farba][data-farba='grafit'] {
+  --povrch: none;
+  --ziara: transparent;
+  --stol-dole: var(--stol);
+}
+
 /* ─────────── odtiene zošitov, ľudí a štítkov (0–7) ─────────── */
 .f0 { --odtien: var(--hz0); }
 .f1 { --odtien: var(--hz1); }

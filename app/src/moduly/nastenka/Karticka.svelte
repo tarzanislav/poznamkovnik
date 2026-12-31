@@ -48,7 +48,7 @@
     min-width: 0;
     border-radius: 10px;
     background: var(--f-listok);
-    box-shadow: 0 1px 2px oklch(0% 0 0 / 0.14), 0 4px 12px oklch(0% 0 0 / 0.06);
+    box-shadow: var(--tien-1);
   }
   .siroka {
     grid-column: 1 / -1;
