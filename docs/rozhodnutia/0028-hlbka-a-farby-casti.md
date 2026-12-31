@@ -1,4 +1,4 @@
-# 0026 – Hĺbka, farebné znaky častí a vzhľad Krajina
+# 0028 – Hĺbka, farebné znaky častí a vzhľad Krajina
 
 - Stav: želanie vlastníka z 31. 12. 2026, hotové vo vetve verzie 0.6.0.
 - **Povedal vlastník:** aplikácia je plochá a málo farebná. Hlavné menu má byť svieže a krásne, textové bloky plastickejšie s jemným tieňom, „ale nie taký, že tam bude príliš veľa farieb, tak akurát“. Obrázky k tomu nakreslil ChatGPT podľa našich zadaní (`docs/obrazky/`).
