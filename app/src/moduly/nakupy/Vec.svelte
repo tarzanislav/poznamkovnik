@@ -44,9 +44,9 @@
   >
     <Stvorcek zaskrtnuty={polozka.odskrtnute} />
     <span class="telo">
-      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if nova}<span class="nova">{txt().nakupy.nova}</span>{/if}{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} velkost={24} /></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
+      <span class="riadok-1"><span class="nazov">{polozka.nazov}</span>{#if nova}<span class="nova">{txt().nakupy.nova}</span>{/if}{#if cudzi}<span class="kto" title={txt().nakupy.pridal(cudzi.meno)}><Znak meno={cudzi.meno} farba={cudzi.farba} zviera={cudzi.zviera} velkost={24} /></span>{/if}{#if mnozstvo}<span class="mnozstvo cisla">{mnozstvo}</span>{/if}</span>
       {#if polozka.poznamka}<span class="popis">{polozka.poznamka}</span>{/if}
-      {#if ktoBerie}<span class="popis berie">{ktoBerie}</span>{/if}
+      {#if ktoBerie}<span class="popis berie">{#if berie?.zviera && berie !== cudzi}<Znak {...berie} vTexte />{/if}{ktoBerie}</span>{/if}
     </span>
   </button>
   {#if uprav}<button class="tl-ikona" aria-label={txt().nakupy.upravit(polozka.nazov)} onclick={uprav}><Ikona meno="viac" velkost={22} /></button>{/if}

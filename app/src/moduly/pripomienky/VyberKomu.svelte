@@ -22,7 +22,7 @@
 {#snippet volba(id: Komu, text: string, clen?: Clen)}
   <label>
     <input type="radio" name={meno} checked={komu === id} onchange={() => (komu = id)} />
-    {#if clen}<Znak meno={clen.meno} farba={clen.farba} velkost={26} />{:else}<Ikona meno={id === 'ja' ? 'zamok' : 'rodina'} velkost={22} />{/if}
+    {#if clen}<Znak meno={clen.meno} farba={clen.farba} zviera={clen.zviera} velkost={26} />{:else}<Ikona meno={id === 'ja' ? 'zamok' : 'rodina'} velkost={22} />{/if}
     <span>{text}</span>
   </label>
 {/snippet}

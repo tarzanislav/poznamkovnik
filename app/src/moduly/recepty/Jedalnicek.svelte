@@ -10,6 +10,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Znak from '../../prvky/Znak.svelte'
   import Menu from '../../prvky/Menu.svelte'
   import { sledujDnes } from './dnes.svelte'
   import Casovace from './Casovace.svelte'
@@ -95,7 +96,7 @@
               <li>
                 <button class="jedlo" onclick={() => (recept ? chod('recepty', recept.id) : (okno = { druh: 'jedlo', datum: d, jedlo: j }))}>
                   <span class="nazov">{nazov}</span>
-                  <span class="male">{[rtxt().jedla[j.jedlo], vari && rtxt().plan.vari(vari.meno), poznamkaJedla(j)].filter(Boolean).join(' · ')}</span>
+                  <span class="male">{rtxt().jedla[j.jedlo]}{#if vari}{' · '}{#if vari.zviera}<Znak {...vari} vTexte />{/if}{rtxt().plan.vari(vari.meno)}{/if}{#if poznamkaJedla(j)}{' · '}{poznamkaJedla(j)}{/if}</span>
                 </button>
                 <button class="tl-ikona" aria-label={rtxt().plan.upravit(nazov)} onclick={() => (okno = { druh: 'jedlo', datum: d, jedlo: j })}><Ikona meno="viac" velkost={20} /></button>
               </li>

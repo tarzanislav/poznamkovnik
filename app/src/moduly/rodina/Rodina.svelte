@@ -107,7 +107,7 @@
         {#each clenovia as c (c.id)}
           <li>
             <button class="riadok" onclick={() => (clen = c)}>
-              <Znak meno={c.meno} farba={c.farba} />
+              <Znak meno={c.meno} farba={c.farba} zviera={c.zviera} />
               <span class="obsah">
                 <span class="text"><span class="nazov">{c.meno}{#if c.somToJa}<span class="tlmene">, {spolocne ? txt().rodina.toto : txt().spolocne.ja}</span>{/if}</span><span class="male tlmene">{txt().rodina.roly[c.rola]}</span></span>
                 <Ikona meno="dalej" velkost={20} />

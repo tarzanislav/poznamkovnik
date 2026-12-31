@@ -4,6 +4,7 @@
   import { najdiClena } from '../../lib/app.svelte'
   import { chod } from '../../lib/cesta.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Znak from '../../prvky/Znak.svelte'
   import { rtxt } from '../recepty/texty.svelte'
   import { nazovJedla, poznamkaJedla } from '../recepty/tyzden'
   import type { sledujVarime, Spolocne } from './zdroje.svelte'
@@ -23,7 +24,7 @@
             <!-- Zoznam obrázkov sa načíta, až keď je dnes čo variť; prvá obrazovka naň nečaká. -->
             {#await import('../recepty/ObrazokJedla.svelte')}<span class="miesto"></span>{:then { default: ObrazokJedla }}<ObrazokJedla {recept} strana={44} />{:catch}<Ikona meno="recepty" />{/await}
           {:else}<Ikona meno="recepty" />{/if}
-          <span class="obsah"><b>{nazovJedla(jedlo, recept)}</b><span class="male">{[rtxt().jedla[jedlo.jedlo], vari && rtxt().plan.vari(vari.meno), poznamkaJedla(jedlo)].filter(Boolean).join(' · ')}</span></span>
+          <span class="obsah"><b>{nazovJedla(jedlo, recept)}</b><span class="male">{rtxt().jedla[jedlo.jedlo]}{#if vari}{' · '}{#if vari.zviera}<Znak {...vari} vTexte />{/if}{rtxt().plan.vari(vari.meno)}{/if}{#if poznamkaJedla(jedlo)}{' · '}{poznamkaJedla(jedlo)}{/if}</span></span>
         </button>
       </li>
     {/each}
