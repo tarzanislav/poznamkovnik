@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MPL-2.0
+import { slh_dsa_sha2_128s as noble } from '@noble/post-quantum/slh-dsa.js'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
+import { OPENSSL, plati2, podpis2, UCEL } from '../podpis2.mjs'
 import { cisloVerzie, najvyssieVydane, overWindows, pockajNaWeb, podpisWindows, rozhodniVydanie, textWindows, zverejni } from '../vydanie-android.mjs'
 
 const koren = new URL('../../', import.meta.url)
@@ -22,7 +24,20 @@ openssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', 'k.pem', '-o
 openssl('pkcs12', '-export', '-legacy', '-certpbe', 'PBE-SHA1-RC2-40', '-keypbe', 'PBE-SHA1-3DES', '-inkey', 'k.pem', '-in', 'c.pem', '-out', 'kluc.p12', '-passout', 'pass:heslo z testu')
 const PEM = readFileSync(join(praca, 'c.pem'), 'utf8') + readFileSync(join(praca, 'k.pem'), 'utf8')
 const EXE = Buffer.from('nie je to inštalátor, len bajty na skúšku')
-const WINDOWS = podpisWindows(PEM, '0.2.0', EXE)
+/**
+ * Druhý kľúč na jeden beh. Podpisovať ním vie až Node 24, testy bežia aj na staršom, preto tu ráta @noble/post-quantum;
+ * že obe dávajú to isté, overí test nižšie. Súbor je v tvare, aký robí podpisovy-kluc.ps1.
+ */
+const NOBLE = {
+  podpis: (tajny, text) => noble.sign(text, tajny, { context: UCEL }),
+  over: (verejny, text, podpis) => noble.verify(podpis, text, verejny, { context: UCEL }),
+}
+const NODE_24 = Number(process.versions.node.split('.')[0]) >= 24
+const druhy = noble.keygen()
+const [DRUHY, KLUC2] = [Buffer.from(druhy.secretKey), Buffer.from(druhy.publicKey).toString('hex')]
+writeFileSync(join(praca, 'k2.bin'), DRUHY)
+openssl('enc', '-aes-256-cbc', '-pbkdf2', '-iter', '100000', '-md', 'sha256', '-in', 'k2.bin', '-out', 'kluc2.enc', '-pass', 'pass:heslo z testu')
+const WINDOWS = podpisWindows(PEM, DRUHY, '0.2.0', EXE, NOBLE)
 const ODTLACOK = sha(Buffer.from(WINDOWS.certifikat, 'base64'))
 
 /** Náhrada GitHubu v pamäti: vydania, koncepty, súbory a verejná adresa posledného vydania. */
@@ -76,7 +91,7 @@ async function github({ vydania = [], pokaz = () => undefined } = {}) {
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
   const adresa = `http://127.0.0.1:${server.address().port}`
   zastav = () => { server.closeAllConnections(); server.close() }
-  const vydaj = (navyse = {}) => zverejni({ apiUrl: adresa, repo: REPO, token: 't', commit: 'c'.repeat(40), verzia: '0.2.0', minSdk: 26, apk: APK, instalator: EXE, windows: WINDOWS, odtlacok: ODTLACOK, text: '- niečo', verejne: adresa, odstup: 1, ...navyse })
+  const vydaj = (navyse = {}) => zverejni({ apiUrl: adresa, repo: REPO, token: 't', commit: 'c'.repeat(40), verzia: '0.2.0', minSdk: 26, apk: APK, instalator: EXE, windows: WINDOWS, odtlacok: ODTLACOK, kluc2: KLUC2, slh: NOBLE, text: '- niečo', verejne: adresa, odstup: 1, ...navyse })
   return { stav, vydaj, verejne: () => stav.vydania.filter((v) => !v.draft).map((v) => v.tag_name) }
 }
 const STARE = { tag_name: 'v0.1.0', draft: false, latest: true }
@@ -90,11 +105,12 @@ describe('vydanie pre Android a Windows', () => {
   })
 
   it('kým niečo chýba, zrozumiteľne sa preskočí', () => {
-    const zaklad = { udalost: 'push', vetva: 'refs/heads/main', staraVerzia: '0.1.0', novaVerzia: '0.2.0', najvyssie: 1000, adresy: { web: 'https://x.workers.dev' }, odtlacok: 'a'.repeat(64) }
+    const zaklad = { udalost: 'push', vetva: 'refs/heads/main', staraVerzia: '0.1.0', novaVerzia: '0.2.0', najvyssie: 1000, adresy: { web: 'https://x.workers.dev' }, odtlacok: 'a'.repeat(64), kluc2: 'b'.repeat(64) }
     expect(rozhodniVydanie(zaklad).co).toBe('vydanie')
     expect(rozhodniVydanie({ ...zaklad, udalost: 'workflow_dispatch', staraVerzia: '0.2.0' }).co).toBe('vydanie')
     for (const [zmena, dovod] of [
       [{ odtlacok: '' }, /android-kluc\.md/], [{ odtlacok: undefined }, /android-kluc\.md/], [{ odtlacok: 'A'.repeat(64) }, /odtlačok/],
+      [{ kluc2: '' }, /druhý.*android-kluc\.md/], [{ kluc2: undefined }, /druhý/], [{ kluc2: 'b'.repeat(63) }, /druhý/],
       [{ chyba: 'prostredie release ešte neexistuje' }, /neexistuje/], [{ vetva: 'refs/heads/vyvoj' }, /main/], [{ udalost: 'pull_request' }, /spustenia/],
       [{ staraVerzia: '0.2.0' }, /nezvýšilo/], [{ najvyssie: 2000 }, /už je vydaná/], [{ najvyssie: 3000 }, /nižšia/], [{ adresy: { web: 'https://x.invalid' } }, /Adresy/],
     ]) {
@@ -109,7 +125,7 @@ describe('vydanie pre Android a Windows', () => {
     const { android, windows } = await g.vydaj()
     expect(android).toEqual({ verzia: '0.2.0', cislo: 2000, velkost: APK.length, sha256: sha(APK), minSdk: 26 })
     expect(windows).toEqual(WINDOWS)
-    expect(Object.keys(windows).sort()).toEqual(['certifikat', 'podpis', 'sha256', 'velkost', 'verzia'])
+    expect(Object.keys(windows).sort()).toEqual(['certifikat', 'podpis', 'podpis2', 'sha256', 'velkost', 'verzia'])
     expect(g.stav.vydania[0]).toMatchObject({ tag_name: 'v0.2.0', draft: false, latest: true, target_commitish: 'c'.repeat(40) })
     expect(g.stav.vydania[0].assets.map((a) => a.name).sort()).toEqual(['Poznamkovnik-Android.apk', 'Poznamkovnik-Windows.exe', 'verzia.json'])
     // Zverejnenie je až po všetkých súboroch a po ich kontrole.
@@ -146,29 +162,55 @@ describe('vydanie pre Android a Windows', () => {
     // Druhý raz to isté číslo a nižšie číslo neprejdú, ani keď sa schválenie oneskorilo.
     const volania = g.stav.volania.length
     await expect(g.vydaj()).rejects.toThrow(/nie je vyššia/)
-    await expect(g.vydaj({ verzia: '0.1.9', windows: podpisWindows(PEM, '0.1.9', EXE) })).rejects.toThrow(/nie je vyššia/)
+    await expect(g.vydaj({ verzia: '0.1.9', windows: podpisWindows(PEM, DRUHY, '0.1.9', EXE, NOBLE) })).rejects.toThrow(/nie je vyššia/)
     expect(g.stav.volania.slice(volania)).toEqual(['GET /releases', 'GET /releases'])
   })
 
-  it('verziu pre Windows podpíše priamo zo súboru kľúča a nič tajné z neho neprezradí', () => {
+  it('verziu pre Windows podpíše priamo zo súborov kľúčov a nič tajné z nich neprezradí', () => {
     writeFileSync(join(praca, 'i.exe'), EXE)
-    const spusti = (heslo) => execFileSync(process.execPath, [fileURLToPath(new URL('scripts/vydanie-android.mjs', koren)), 'podpis-windows', join(praca, 'kluc.p12'), join(praca, 'i.exe'), join(praca, 'von.json'), '0.2.0'], { cwd: fileURLToPath(koren), env: { ...process.env, HESLO: heslo }, encoding: 'utf8', stdio: 'pipe' })
-    expect(spusti('heslo z testu')).toBe('')
-    // Podpis RSA s výplňou PKCS #1 v1.5 je pre rovnaký text vždy rovnaký.
-    expect(JSON.parse(readFileSync(join(praca, 'von.json'), 'utf8'))).toEqual(WINDOWS)
+    const von = join(praca, 'von.json')
+    const spusti = (heslo, kluc2 = 'kluc2.enc') => execFileSync(process.execPath, [fileURLToPath(new URL('scripts/vydanie-android.mjs', koren)), 'podpis-windows', join(praca, 'kluc.p12'), join(praca, kluc2), join(praca, 'i.exe'), von, '0.2.0'], { cwd: fileURLToPath(koren), env: { ...process.env, HESLO: heslo }, encoding: 'utf8', stdio: 'pipe' })
+    if (NODE_24) {
+      expect(spusti('heslo z testu')).toBe('')
+      const windows = JSON.parse(readFileSync(von, 'utf8'))
+      // Podpis RSA s výplňou PKCS #1 v1.5 je pre rovnaký text vždy rovnaký, v druhom je zakaždým nová náhoda.
+      expect({ ...windows, podpis2: WINDOWS.podpis2 }).toEqual(WINDOWS)
+      expect(() => overWindows(windows, EXE, '0.2.0', ODTLACOK, KLUC2, NOBLE)).not.toThrow()
+      rmSync(von)
+    } else expect(() => spusti('heslo z testu')).toThrow(/potrebuje Node 24/)
     expect(() => spusti('zlé')).toThrow()
+    writeFileSync(join(praca, 'zly.enc'), readFileSync(join(praca, 'kluc2.enc')).subarray(0, -16))
+    expect(() => spusti('heslo z testu', 'zly.enc')).toThrow()
+    expect(existsSync(von)).toBe(false)
   })
 
-  it('zlý podpis pre Windows sa nezverejní', async () => {
+  it.runIf(NODE_24)('druhý podpis z OpenSSL overí aj nezávislá knižnica a naopak', () => {
+    const [text, iny] = [textWindows(WINDOWS), textWindows({ ...WINDOWS, verzia: '0.2.1' })]
+    const nas = podpis2(DRUHY, text)
+    for (const p of [nas, WINDOWS.podpis2]) for (const slh of [OPENSSL, NOBLE]) {
+      expect(plati2(KLUC2, text, p, slh)).toBe(true)
+      expect(plati2(KLUC2, iny, p, slh)).toBe(false)
+    }
+    // Ten istý kľúč a text, ale iný účel.
+    const inyUcel = Buffer.from(noble.sign(Buffer.from(text), DRUHY)).toString('base64')
+    expect(plati2(KLUC2, text, inyUcel)).toBe(false)
+  })
+
+  it('zlý podpis pre Windows sa nezverejní, aj keď je druhý z nich dobrý', async () => {
     const g = await github({ vydania: [STARE] })
     const dobry = (navyse) => ({ ...WINDOWS, ...navyse })
-    expect(() => overWindows(WINDOWS, EXE, '0.2.0', ODTLACOK)).not.toThrow()
+    const cudzi = Buffer.from(noble.keygen().publicKey).toString('hex')
+    expect(() => overWindows(WINDOWS, EXE, '0.2.0', ODTLACOK, KLUC2, NOBLE)).not.toThrow()
     for (const [zmena, dovod] of [
-      [{ windows: dobry({ verzia: '0.3.0' }) }, /inej verzii/], [{ windows: podpisWindows(PEM, '0.1.0', EXE) }, /inej verzii/],
+      [{ windows: dobry({ verzia: '0.3.0' }) }, /inej verzii/], [{ windows: dobry({ verzia: '0.1.0' }) }, /inej verzii/],
       [{ instalator: Buffer.from('iný') }, /inému súboru/], [{ odtlacok: 'a'.repeat(64) }, /iný kľúč/], [{ odtlacok: '' }, /iný kľúč/],
-      [{ windows: dobry({ podpis: `AAAA${WINDOWS.podpis.slice(4)}` }) }, /neplatí/],
+      [{ windows: dobry({ podpis: `AAAA${WINDOWS.podpis.slice(4)}` }) }, /Windows neplatí\./],
+      ...[undefined, '', WINDOWS.podpis, `AAAA${WINDOWS.podpis2.slice(4)}`, WINDOWS.podpis2.slice(0, -4), `${WINDOWS.podpis2}\n`, `${WINDOWS.podpis2.slice(0, -1)}B`]
+        .map((p) => [{ windows: dobry({ podpis2: p }) }, /Druhý podpis/]),
+      ...[undefined, '', KLUC2.toUpperCase(), cudzi].map((k) => [{ kluc2: k }, /Druhý podpis/]),
     ]) await expect(g.vydaj(zmena), JSON.stringify(dovod.source)).rejects.toThrow(dovod)
     expect(g.stav.volania).toEqual([])
+    for (const zly of [Buffer.alloc(0), DRUHY.subarray(1)]) expect(() => podpisWindows(PEM, zly, '0.2.0', EXE, NOBLE)).toThrow(/druhého kľúča/)
   })
 
   it('čaká na web a po čase povie, čo treba schváliť', async () => {
@@ -193,15 +235,21 @@ describe('vydanie pre Android a Windows', () => {
     const [, vzor] = /format!\(\s*"(poznamkovnik-windows-1[^"]+)"/.exec(rust)
     const hodnoty = ['0.2.0', '7', 'ab']
     expect(textWindows({ verzia: '0.2.0', velkost: 7, sha256: 'ab' })).toBe(vzor.replaceAll('\\n', '\n').replace(/\{\}/g, () => hodnoty.shift()))
+    // Rovnaký účel druhého podpisu.
+    expect(text('src-tauri/src/windows/podpis2.rs')).toContain(`const UCEL: &[u8] = b"${UCEL}";`)
     const adresa = 'https://github.com/tarzanislav/poznamkovnik/releases/latest/download/'
     for (const t of [kotlin, text('src-tauri/src/windows/stahovanie.rs')]) expect(t).toContain(`"${adresa}"`)
     expect(wf).toContain('vydanie/Poznamkovnik-Windows.exe')
     expect(wf).toContain('vydanie/Poznamkovnik-Android.apk')
     const ps = text('src-tauri/nastroje/podpisovy-kluc.ps1')
-    for (const meno of ['ANDROID_KLUC_BASE64', 'ANDROID_KLUC_HESLO']) { expect(wf).toContain(`secrets.${meno}`); expect(ps).toContain(meno) }
-    const { androidSha256 } = JSON.parse(text('src-tauri/podpis.json'))
-    expect(androidSha256).toMatch(/^([0-9a-f]{64})?$/)
-    // Keď odtlačok pribudne, musí byť aj medzi nemennými hodnotami.
-    if (androidSha256) expect(text('docs/nemenne-hodnoty.md')).toContain(androidSha256)
+    for (const meno of ['ANDROID_KLUC_BASE64', 'WINDOWS_KLUC_BASE64', 'ANDROID_KLUC_HESLO']) { expect(wf).toContain(`secrets.${meno}`); expect(ps).toContain(meno) }
+    // Druhý kľúč robí a číta skript vlastníka, podpisuje ním vydanie: ten istý tvar súboru.
+    expect(ps).toContain('$OPAKOVANI = 100000')
+    const { androidSha256, windowsSlhDsa } = JSON.parse(text('src-tauri/podpis.json'))
+    for (const hodnota of [androidSha256, windowsSlhDsa]) {
+      expect(hodnota).toMatch(/^([0-9a-f]{64})?$/)
+      // Keď pribudne, musí byť aj medzi nemennými hodnotami.
+      if (hodnota) expect(text('docs/nemenne-hodnoty.md')).toContain(hodnota)
+    }
   })
 })

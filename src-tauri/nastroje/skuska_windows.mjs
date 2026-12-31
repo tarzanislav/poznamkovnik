@@ -773,6 +773,9 @@ over((await s.volaj('plugin:obal|informacie')).ok?.aktualizuje_sa === true, 'zos
 await pockaj(6000)
 const podvrhnuta = await s.volaj('plugin:obal|aktualizacia_zisti')
 over(podvrhnuta.kod === 'iny_podpis' && vydanie.poziadavky.length === 0 && !(await naObrazovke('Je tu nová verzia')), `verziu, ktorá nesedí s podpisom, neponúkne ani nestiahne (${JSON.stringify(podvrhnuta)})`)
+vydanie.windows = { ...pravaPonuka, podpis2: `AAAA${pravaPonuka.podpis2.slice(4)}` }
+const bezDruheho = await s.volaj('plugin:obal|aktualizacia_zisti')
+over(bezDruheho.kod === 'iny_podpis' && vydanie.poziadavky.length === 0, `jeden dobrý podpis nestačí (${JSON.stringify(bezDruheho)})`)
 
 vydanie.windows = pravaPonuka
 vydanie.prerus = 1_000_000
