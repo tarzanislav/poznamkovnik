@@ -3115,9 +3115,9 @@ def skuska_x(s: Skuska) -> None:
     z.chod("nastavenia")
     s.over(z.s.locator("nav [aria-current]").locator("visible=true").inner_text().strip() == "Viac", "na obrazovke spod „Viac“ je na lište vyznačené Viac")
     z.tl("Upraviť lištu").click()
-    for _ in range(10):
+    for _ in range(11):
         z.tl("Nastavenia vyššie").click()
-    for modul in ("Nákupy", "Pripomienky", "Nástenka", "Dôležité dni", "Recepty", "Rozpočet", "Nápady"):
+    for modul in ("Nákupy", "Pripomienky", "Nástenka", "Dôležité dni", "Recepty", "Rozpočet", "Nápady", "Hry"):
         z.s.get_by_role("switch", name=modul).click()
     z.fot(str(s.priecinok / "x-lista.png"))
     z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
@@ -5948,6 +5948,30 @@ def skuska_hry(s: Skuska) -> None:
     z.s.get_by_role("dialog").get_by_text("Had si zdriemol").wait_for(timeout=15_000)
     s.ok("had, ktorého nikto neotočí, narazí do plota a hra sa skončí výsledkom")
     z.s.wait_for_timeout(1500)
+
+    # Dvojnásobné písmo v piatich jazykoch: úvod a voľby každej hry.
+    z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
+    zle: list[str] = []
+    for jazyk, meno in JAZYKY.items():
+        z.s.evaluate("location.hash = '#/nastavenia'")
+        z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
+        cakaj(lambda: z.s.evaluate("document.documentElement.lang") == jazyk, f"jazyk {jazyk}", 5)
+        for hra in ("", "had", "mahjong", "sudoku", "pexeso"):
+            z.s.evaluate(f"location.hash = '#/hry/{hra}'")
+            z.s.locator(".vstup" if hra else ".hry .karta").first.wait_for()
+            for sirka in (390, 360, 320):
+                z.s.set_viewport_size({"width": sirka, "height": 740})
+                z.s.wait_for_timeout(80)
+                zle.extend(f"{jazyk} {hra or 'úvod'}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
+            if hra and jazyk == "de":
+                z.s.locator(".vstup .dole .hlavne").click()
+                z.s.locator(".stol :is(canvas, .doska, .mriezka)").first.wait_for()
+                z.s.wait_for_timeout(300)
+                zle.extend(f"{jazyk} {hra} pri hre: {x}" for x in z.s.evaluate(VELKE_PISMO))
+    s.over(zle == [], "dvojnásobné písmo v piatich jazykoch: " + ("všetko sa zmestí" if not zle else "; ".join(sorted(set(zle)))))
+    z.s.evaluate("location.hash = '#/nastavenia'")
+    z.s.get_by_role("radio", name="Slovenčina", exact=True).check(force=True)
+    z.s.wait_for_timeout(1000)
     z.zatvor()
 
     # Bez internetu: čo raz otvoril, to ide; hra sa nikam neposielala.

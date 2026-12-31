@@ -163,6 +163,15 @@
     align-self: stretch;
     width: 92px;
   }
+  /* Pri veľkom písme patrí celé miesto názvu. */
+  @container (width < 17rem) {
+    .maly {
+      display: none;
+    }
+    .pas {
+      padding-left: var(--m-4);
+    }
+  }
   .popis {
     display: flex;
     flex: 1;
