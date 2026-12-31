@@ -38,7 +38,7 @@
   import { naucSaKupene, predvolenyZoznam, pridajNaZoznam } from './pridanie'
   import type { Oddelenie } from './slovnik'
   import Vec from './Vec.svelte'
-  import { nazovZoznamu, spojDvojnikov, zoradZoznamy } from './veci'
+  import { nazovZoznamu, spojDvojnikov, zastupuje, zoradZoznamy } from './veci'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -105,12 +105,6 @@
   if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
   const upravovana = $derived(okno?.druh === 'vec' ? skutocna.get(okno.id) : undefined)
 
-  /** Id veci a jej dvojníkov, ktorých riadok zastupuje. */
-  const zastupuje = (id: string): readonly string[] => {
-    for (const [prvy, ostatne] of spojene.dvojnici) if (prvy === id || ostatne.includes(id)) return [prvy, ...ostatne]
-    return [id]
-  }
-
   /** Vec prejde medzi kúpené a fokus, ktorý bol na nej, pokračuje na ďalšej, aby sa dalo odškrtávať ďalej. */
   function presun(id: string) {
     const riadky = [...document.querySelectorAll<HTMLElement>('.vec [role=checkbox]')]
@@ -121,7 +115,7 @@
 
   function prepni(p: Polozka) {
     const nove = !p.odskrtnute
-    const ids = zastupuje(p.id)
+    const ids = zastupuje(spojene.dvojnici, p.id)
     for (const id of ids) {
       videne?.add(id)
       clearTimeout(drzane.get(id))
@@ -292,7 +286,7 @@
       <ul>
         {#each s.polozky as p (p.id)}
           {@const q = skutocna.get(p.id) ?? p}
-          <li><Vec polozka={q} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} {vObchode} nova={!q.odskrtnute && zastupuje(p.id).some((id) => novinky.has(id))} prepni={() => prepni(q)} uprav={vObchode ? undefined : () => (okno = { druh: 'vec', id: p.id })} /></li>
+          <li><Vec polozka={q} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} {vObchode} nova={!q.odskrtnute && zastupuje(spojene.dvojnici, p.id).some((id) => novinky.has(id))} prepni={() => prepni(q)} uprav={vObchode ? undefined : () => (okno = { druh: 'vec', id: p.id })} /></li>
         {/each}
       </ul>
     </section>
@@ -387,7 +381,7 @@
 
   {#if upravovana}
     {#key upravovana.id}
-      <OknoVeci polozka={upravovana} dvojnici={zastupuje(upravovana.id).filter((id) => id !== upravovana.id)} {priestor} zoznam={vybrany.id} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} pamat={pamat.hodnota} zavri={() => (okno = undefined)} />
+      <OknoVeci polozka={upravovana} dvojnici={zastupuje(spojene.dvojnici, upravovana.id).filter((id) => id !== upravovana.id)} {priestor} zoznam={vybrany.id} clenovia={spolocny ? (clenovia.hodnota ?? []) : []} pamat={pamat.hodnota} zavri={() => (okno = undefined)} />
     {/key}
   {:else if okno?.druh === 'poradie'}
     <OknoPoradia {priestor} zoznam={vybrany} {obchod} zavri={() => (okno = undefined)} />
