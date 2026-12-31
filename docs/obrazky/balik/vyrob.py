@@ -3,7 +3,7 @@ import json, html, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from jedla import J
-from menu import MENU, POZADIA, SCENY_OBRAZOVIEK
+from menu import CASTI_A_RODINA, MENU, OBDOBIA, POZADIA, SCENY_OBRAZOVIEK
 from symboly import BIELE, FAREBNE, SCENY
 R = Path(__file__).resolve().parents[3]
 z = json.load(open(R/'obsah/recepty/zbierka.json')); z = z.get('recepty', z)
@@ -124,6 +124,7 @@ MENU_IKONA = f"""{SYMBOL_ROZLOZENIE}
 
 THE TWELVE PICTURES
 """
+IKONA_PLASTICKA = MENU_IKONA.replace("- They are the main menu of the app and stand side by side, so together", "- They stand side by side, so together")
 SCENA_PLASTICKA = SCENA.replace(STYL, PLASTICKE).replace("on screens that are still empty", "beside a greeting or a short text")
 POZADIE = f"""TASK
 Create ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.
@@ -147,8 +148,8 @@ def harok(skupina, druh_, nazov, polozky):
         telo = '\n'.join(f'{miesta[i]}: {a}. Background: {f[i]}.' for i, (_, _, a) in enumerate(polozky)); uvod = JEDLO
     else:
         miesta = {'ikona': MIESTA8, 'scena': MIESTA6, 'pozadie': ['Whole image']}.get('scena' if druh_ == 'scena-plasticka' else druh_, MIESTA12); f = None
-        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = {'ikona': IKONA, 'scena': SCENA, 'symbol': SYMBOL, 'symbol-biely': SYMBOL_BIELY, 'menu': MENU_IKONA, 'scena-plasticka': SCENA_PLASTICKA, 'pozadie': POZADIE}[druh_]
-    harky.append({'cislo': n, 'skupina': skupina, 'druh': 'scena' if druh_ == 'scena-plasticka' else druh_, 'nazov': nazov, 'policka': [{'id': i, 'nazov': s, **({'pozadie': FARBY[f[k]]} if f else {})} for k, (i, s, _) in enumerate(polozky)], 'prompt': uvod + telo})
+        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = {'ikona': IKONA, 'scena': SCENA, 'symbol': SYMBOL, 'symbol-biely': SYMBOL_BIELY, 'menu': MENU_IKONA, 'ikona-plasticka': IKONA_PLASTICKA, 'scena-plasticka': SCENA_PLASTICKA, 'pozadie': POZADIE}[druh_]
+    harky.append({'cislo': n, 'skupina': skupina, 'druh': {'scena-plasticka': 'scena', 'ikona-plasticka': 'menu'}.get(druh_, druh_), 'nazov': nazov, 'policka': [{'id': i, 'nazov': s, **({'pozadie': FARBY[f[k]]} if f else {})} for k, (i, s, _) in enumerate(polozky)], 'prompt': uvod + telo})
 
 jedlo = lambda k: (k, sk[k]['nazov'], J[k])
 prvy = ['bryndzove-halusky','kuraci-vyvar','vyprazane-rezne','palacinky','chlieb-z-hrnca','grecky-salat']
@@ -221,6 +222,8 @@ for nazov, polozky in SCENY: harok('Kresby na lístok', 'scena', nazov, polozky)
 for nazov, polozky in MENU: harok('Ikony aplikácie', 'menu', nazov, polozky)
 for nazov, polozky in SCENY_OBRAZOVIEK: harok('Kresby obrazoviek', 'scena-plasticka', nazov, polozky)
 for nazov, id_, popis in POZADIA: harok('Pozadia', 'pozadie', nazov, [(id_, nazov, popis)])
+for nazov, polozky in CASTI_A_RODINA: harok('Farebné ikony', 'ikona-plasticka', nazov, polozky)
+for nazov, id_, popis in OBDOBIA: harok('Ročné obdobia', 'pozadie', nazov, [(id_, nazov, popis)])
 
 #: Hárky, ktoré sú už nakreslené, sa nikdy neprepisujú, ani keď sa zmení poradie receptov v zbierke.
 NAKRESLENE = 38
