@@ -749,12 +749,23 @@ export class JadroImpl implements Jadro {
   /** Čísla záznamov, ktoré poslalo toto zariadenie; sebe ich neoznamuje. */
   readonly #vlastneZmeny = new Set<number>()
 
-  /** Podpíše a pošle zmenu členstva. Ak ma predbehol iný hlavný účet, rozhodne sa znova nad novou reťazou. */
+  #meniClenstvo: Promise<void> = Promise.resolve()
+
+  /**
+   * Podpíše a pošle zmenu členstva. Ak ma predbehol iný hlavný účet, rozhodne sa znova nad novou reťazou. Zmeny idú po
+   * jednej: prechod na ochranu 2 sa posiela sám a človek práve vtedy môže dokončovať párovanie.
+   */
   async zmenClenstvo(navrh: (stav: StavRodiny) => Parameters<Retaz['vyrob']>[0] | undefined): Promise<void> {
     const z = this.#rodina
     if (z?.stav === undefined) throw new Chyba('nenajdene', 'Účet nie je v rodine')
     // Najprv, či je čo a či sa smie: odmietnutie nemá čakať na server. Po čakaní sa rozhoduje znova.
     if (navrh(z.stav) === undefined) return
+    const v = this.#meniClenstvo.then(() => this.#posliClenstvo({ sync: z.sync, stav: z.stav! }, navrh))
+    this.#meniClenstvo = v.catch(() => {})
+    return v
+  }
+
+  async #posliClenstvo(z: { readonly sync: SynchronizaciaPriestoru; readonly stav: StavRodiny }, navrh: Parameters<JadroImpl['zmenClenstvo']>[0]): Promise<void> {
     await z.sync.spojenie()
     for (let pokus = 0; pokus < 5; pokus++) {
       const ukon = navrh(z.stav)

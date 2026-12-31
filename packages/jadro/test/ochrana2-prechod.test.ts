@@ -398,3 +398,139 @@ describe('ochrana 2: prechod rodiny v nepohode', () => {
     bezPodozrenia(b, d)
   })
 })
+
+// ───────── Zlúčenie, zmazanie a rodina, ktorá prejde počas párovania ─────────
+
+describe('ochrana 2: zlúčenie účtov a zmazanie účtu', () => {
+  /** Zariadenie `e` s účtom prejde na účet zariadenia `a` a prinesie si svoje poznámky. */
+  async function zluc(a: Zariadenie, e: Zariadenie): Promise<void> {
+    const { odovzdava, prijima, dokoncene } = await spojQr(a, e.jadro.ucet.pripojInam(), 'zariadenie', { kto: 'moje' })
+    await dokonciParovanie(odovzdava, prijima)
+    await pockaj(dokoncene)
+    await kym(() => e.udalost('ucet_zmeneny').length === 1, 'zmena účtu')
+    await e.znova()
+    await zosynchronizovane(a, e)
+  }
+  const naServeri = async (id: string) => (await server.sql<{ v: number }>(id, "SELECT v FROM meta WHERE k = 'ochrana'"))[0]?.v ?? 1
+
+  for (const [doterajsia, cielova] of [[2, 1], [1, 2], [2, 2]] as const) {
+    test(`účet s ochranou ${doterajsia} sa zlúči do účtu s ochranou ${cielova}: poznámky sú spolu a ochrana je tá, ktorú má cieľ`, async () => {
+      siet = new StrazenaSiet(server.url)
+      const [a, e] = [await ucet('A', 'od A'), await ucet('E', 'od E')]
+      if (doterajsia === 2) await prejdi(e)
+      if (cielova === 2) await prejdi(a)
+      await zosynchronizovane(a, e)
+      await zluc(a, e)
+      const { id } = sukromny(a).kontext
+      expect([ochranaUctu(a), ochranaUctu(e), await naServeri(id)]).toEqual([cielova, cielova, cielova])
+      for (const z of [a, e]) expect(await poznamky(sukromny(z))).toEqual(['od A', 'od E'])
+      expect(await stav(e, { priestor: id })).toEqual(await stav(a))
+      // Účet, ktorý ešte neprešiel, prejde aj zo zariadenia, čo si pamätá ochranu svojho starého účtu.
+      await prejdi(e)
+      await zosynchronizovane(a, e)
+      expect([ochranaUctu(a), ochranaUctu(e), await naServeri(id)]).toEqual([2, 2, 2])
+      await a.restart()
+      await e.restart()
+      await pockaj(sukromny(e).poznamky.vytvor({ nazov: 'potom' }))
+      await zosynchronizovane(a, e)
+      await kym(async () => (await poznamky(sukromny(a))).includes('potom'), 'nová poznámka')
+      bezPodozrenia(a, e)
+    })
+  }
+
+  test('zmazanie účtu s ochranou 2: na serveri nič neostane a dôkaz prijme aj zariadenie, ktoré o prechode ešte nevie', async () => {
+    siet = new StrazenaSiet(server.url)
+    const a = await ucet('A', 'moja')
+    const [b, c] = [zariadenie('B'), zariadenie('C')]
+    await sparuj(a, b)
+    await sparuj(a, c)
+    await zosynchronizovane(a, b, c)
+    const { id } = sukromny(a).kontext
+    const zaloha = `${server.url}${cestaZachrany(a.jadro.udaje.zachrana().id!)}`
+    await kym(async () => (await fetch(zaloha)).ok, 'záloha')
+    siet.vypni('C')
+    await prejdi(a)
+    await zosynchronizovane(a, b)
+    expect([ochranaUctu(b), ochranaUctu(c)]).toEqual([2, 1])
+    await pockaj(a.jadro.ucet.zmazUcet())
+    expect(await zoServera(id, 'SELECT * FROM zmeny_0')).toEqual([])
+    expect((await fetch(zaloha)).ok).toBe(false)
+    expect(a.uschova.obsah.size).toBe(0)
+    await kym(() => b.udalost('priestor_zmazany').length === 1, 'oznam na druhom zariadení')
+    c.zapniSiet()
+    await kym(() => c.udalost('priestor_zmazany').length + c.udalost('podozrivy_server').length > 0, 'oznam na zariadení, ktoré bolo preč')
+    bezPodozrenia(b, c)
+    expect(c.udalost('priestor_zmazany')).toHaveLength(1)
+  })
+
+  test('zmazanie účtu, ktorý je v rodine s ochranou 2: z rodiny odíde a ostatní si vymenia kľúče', async () => {
+    const { a, b, r } = await rodina({ b: 'dospely' })
+    await prejdi(a)
+    await prejdi(b)
+    await presli(r, [a, b], 1)
+    await pockaj(b.jadro.ucet.zmazUcet())
+    expect(b.uschova.obsah.size).toBe(0)
+    await presli(r, [a], 2)
+    expect([...stavRodiny(a).retaz.stav.clenovia.keys()]).toEqual([idClena(a)])
+    bezPodozrenia(a, b)
+  })
+})
+
+describe('ochrana 2: rodina prejde počas párovania nového člena', () => {
+  for (const [stara, snima] of [[false, 'nove'], [false, 'stare'], [true, 'nove']] as const) {
+    test(`medzi číslicami a odovzdaním (sníma ${snima === 'nove' ? 'nový' : 'hlavný'}, nový člen má ${stara ? 'starú' : 'novú'} verziu)`, async () => {
+      const { a, b, r } = await rodina({ b: 'dospely' })
+      await prejdi(a)
+      await cakaNa([a, b], [b])
+      const spravy = kanal(stara ? { stara: 'prijima' } : {})
+      const n = zariadenie('N')
+      const x = await zacniParovanie(a, n, 'clen', snima)
+      const { kontrolnyKod } = await naKrok(x.prijima, 'caka_na_potvrdenie')
+      await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+      await prejdi(b)
+      await presli(r, [a, b], 1)
+      if (stara) {
+        // Číslice sedia, človek ich opísal, no rodina už starú kartu neprijme.
+        await pockaj(x.odovzdava.potvrd({ kod: kontrolnyKod! }))
+        await pockaj(x.prijima.potvrd({ kod: (await naKrok(x.odovzdava, 'caka_na_opisanie')).kontrolnyKod }))
+        await kym(() => x.odovzdava.stav.hodnota().krok === 'zlyhalo', 'odmietnutie')
+        expect(x.odovzdava.stav.hodnota()).toEqual({ krok: 'zlyhalo', kod: 'stara_druha_strana' })
+        expect(spravy.map((m) => m['typ'])).not.toContain('tajomstva')
+        expect([n.uschova.obsah.size, stavRodiny(a).retaz.stav.clenovia.size]).toEqual([0, 2])
+        return
+      }
+      await dokonciParovanie(x.odovzdava, x.prijima)
+      n.prevezmi(await pockaj(x.dokoncene))
+      await presli(r, [a, b, n], 1)
+      await kym(() => ochranaUctu(n) === 2, 'účet nového člena')
+      expect(await poznamky(rodinny(n))).toEqual(['pre dospelých', 'spred prechodu'])
+      bezPodozrenia(a, b, n)
+    })
+  }
+
+  test('záznam o prechode je práve na ceste, keď človek dokončí párovanie: nový člen v rodine bude', async () => {
+    const { a, b, r } = await rodina({ b: 'dospely' })
+    await prejdi(a)
+    await cakaNa([a, b], [b])
+    const n = zariadenie('N')
+    const x = await zacniParovanie(a, n, 'clen')
+    const { kontrolnyKod } = await naKrok(x.prijima, 'caka_na_potvrdenie')
+    await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+    let pusti: (() => void) | undefined
+    siet.straz = (kto, m, posli) => {
+      if (kto === 'A' && jePovys(m) && pusti === undefined) pusti = posli
+      else posli()
+    }
+    await prejdi(b)
+    await kym(() => pusti !== undefined, 'prechod na ceste')
+    await pockaj(x.odovzdava.potvrd({ kod: kontrolnyKod! }))
+    const o = await naKrok(x.odovzdava, 'caka_na_opisanie')
+    await pockaj(x.prijima.potvrd({ kod: o.kontrolnyKod }))
+    await kym(() => x.odovzdava.stav.hodnota().krok !== 'caka_na_opisanie', 'súhlas')
+    pusti!()
+    await naKrok(x.odovzdava, 'hotovo')
+    n.prevezmi(await pockaj(x.dokoncene))
+    await presli(r, [a, b, n], 1)
+    bezPodozrenia(a, b, n)
+  })
+})

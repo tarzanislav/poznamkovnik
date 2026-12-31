@@ -3,7 +3,7 @@
 // Ochrana 2 na serveri (0026 §4): prechod účtu a rodiny, prihlásenie protokolom 2 a to, že po prechode už nič
 // podpísané po starom neplatí. Kto pozná len krivku (`zlodej`), sa nesmie dostať nikam.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { dekodujZaznam, textAhoj, ZATVORENIE } from '@poznamkovnik/protokol'
+import { dekodujZaznam, LIMITY, textAhoj, ZATVORENIE } from '@poznamkovnik/protokol'
 import { ahoj, prihlas, Rodina, Spojenie, spravaZaloz, Ucet, zaloz } from './klient'
 import { ahoj2, prihlas2, Ucet2, zaloz2 } from './klient2'
 import { spustiSkusobnyServer } from './skusobny'
@@ -284,5 +284,40 @@ describe('ochrana 2: rodina', () => {
     const y = await Spojenie.otvor(url, r.id)
     y.posli(ahoj2(new Ucet2(H).zariadenie(), r.id, (await y.cakaj('vyzva')).nonce))
     expect(await y.chyba()).toMatchObject(chyba('neznamy_clen'))
+  })
+
+  it('rodina s 12 členmi: prechod, výmena kľúčov pre všetkých aj obnova po strate servera prejdú limitmi správ', async () => {
+    const ucty = Array.from({ length: LIMITY.clenovRodiny }, () => new Ucet())
+    const H = ucty[0]!
+    const r = new Rodina(H)
+    for (const u of ucty.slice(1)) r.retaz.push(r.pridaj(H, u, 'dospely'))
+    const zh = H.zariadenie()
+    const { s } = await zaloz(url, zh, r.id, r.retaz)
+    const u2 = ucty.map((u) => new Ucet2(u))
+    const [H2, posledny] = [u2[0]!, u2.at(-1)!]
+    const povys = H2.povys(r, u2)
+    expect(povys.length).toBeGreaterThan(75_000)
+    s.posli({ typ: 'clenstvo', n: 12, zaznam: povys })
+    expect((await s.cakaj('zaznamy')).zaznamy).toEqual([new Uint8Array(povys)])
+    await s.zatvorene
+    r.retaz.push(povys)
+    const zh2 = H2.zariadenie(zh)
+    const { s: h } = await prihlas2(url, zh2, r.id)
+    const baliky = u2.map((u) => H2.balik(r, 0, 1, u))
+    h.posli({ typ: 'epocha', okruh: 0, nova: 1, n: 12, baliky })
+    expect(await h.cakaj('nova_epocha')).toMatchObject({ okruh: 0, epocha: 1 })
+    const over = async () => {
+      const { s: p, odpoved } = await prihlas2(url, posledny.zariadenie(), r.id)
+      expect(odpoved).toMatchObject({ typ: 'vitaj', rola: 'dospely', clenstvo_n: 12 })
+      p.posli({ typ: 'daj_clenstvo', od: 0 })
+      expect((await p.cakaj('zaznamy')).zaznamy).toHaveLength(13)
+      return p
+    }
+    const p = await over()
+    p.posli({ typ: 'daj_kluce', okruh: 0 })
+    expect((await p.cakaj('kluce')).baliky).toEqual([new Uint8Array(baliky.at(-1)!)])
+    await server.zabudni(r.id)
+    expect((await zaloz2(url, zh2, r.id, r.retaz, H.karta)).odpoved).toMatchObject({ typ: 'vitaj', rola: 'hlavny', clenstvo_n: 12 })
+    await over()
   })
 })
