@@ -25,7 +25,9 @@ VELKE = (440, 25_000)
 MALE = (160, 6_000)
 IKONA = (128, 9_000)
 SCENA = (480, 32_000)
-STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3}
+STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3, "symbol": 4, "symbol-biely": 4}
+#: Kde sú hárky v priečinku s výsledkami.
+PRIECINKY = {"jedlo": "jedla", "ikona": "ikony/{:02d}", "scena": "prazdne-obrazovky", "symbol": "symboly", "symbol-biely": "symboly-na-zafarbenie"}
 #: Kresby v aplikácii majú meno `kresba-<skupina>-<id>.webp`; to isté id je vo viacerých skupinách.
 SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin"}
 #: Nakreslené, ale žiadna obrazovka ich zatiaľ nepoužíva.
@@ -56,8 +58,9 @@ def policka(obrazok: Image.Image, druh: str, kolko: int) -> list[tuple[int, int,
             riadky = np.flatnonzero(pas[:, x0:x1].mean(axis=1) > podiel)
             najdene.append((int(x0), int(y0 + riadky[0]), int(x1), int(y0 + riadky[-1] + 1)))
     stlpcov = STLPCE[druh]
-    v_riadku = [sum(1 for p in najdene if (p[1] + p[3]) / 2 // (obrazok.height / 2) == r) for r in (0, 1)]
-    if len(najdene) != kolko or v_riadku != [stlpcov, kolko - stlpcov]:
+    riadkov = -(-kolko // stlpcov)
+    v_riadku = [sum(1 for p in najdene if (p[1] + p[3]) / 2 // (obrazok.height / riadkov) == r) for r in range(riadkov)]
+    if len(najdene) != kolko or v_riadku != [stlpcov] * (riadkov - 1) + [kolko - stlpcov * (riadkov - 1)]:
         raise SystemExit(f"Našlo sa {len(najdene)} políčok (v riadkoch {v_riadku}), má ich byť {kolko}.")
     return najdene
 
@@ -98,6 +101,19 @@ def kresba(obrazok: Image.Image, strana: int, na_stvorec: bool) -> Image.Image:
     return obrazok
 
 
+def bielosiva(obrazok: Image.Image) -> Image.Image:
+    """Symbol, ktorý farbí až aplikácia: bez zvyšku farby a rovnako svetlý ako ostatné, nech je sova či srdce na každom hárku."""
+    body = np.asarray(obrazok).astype(float)
+    svetlost = body[..., :3] @ (0.2126, 0.7152, 0.0722)
+    plne = body[..., 3] > 200
+    if not plne.any():
+        raise SystemExit("Symbol je prázdny.")
+    # Najsvetlejších pár bodov je lesk; farba sa ráta od plochy, ktorej je najviac.
+    hore, dole = np.percentile(svetlost[plne], (80, 1))
+    svetlost = np.clip(255 - (hore - svetlost) * (165 / max(hore - dole, 60)), 60, 255)
+    return Image.fromarray(np.dstack([svetlost] * 3 + [body[..., 3]]).astype(np.uint8), "RGBA")
+
+
 def main() -> None:
     volby = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(volby) != 2:
@@ -105,7 +121,7 @@ def main() -> None:
     odkial, kam = map(Path, volby)
     do_aplikacie = "--do-aplikacie" in sys.argv
     subory = sorted(odkial.glob("*.png"))
-    nahrady = {(int(m[1]), int(m[2])): s for s in subory if (m := re.fullmatch(r"(\d\d)-(\d)\.png", s.name))}
+    nahrady = {(int(m[1]), int(m[2])): s for s in subory if (m := re.fullmatch(r"(\d\d)-(\d\d?)\.png", s.name))}
     farby: dict[str, str] = {}
     for h in json.loads((KOREN / "docs/obrazky/harky.json").read_text("utf-8")):
         zdroj = next((s for s in subory if s.name.startswith(f"{h['cislo']:02d}-") and s not in nahrady.values()), None)
@@ -113,8 +129,8 @@ def main() -> None:
             print(f"{h['cislo']:02d}: hárok chýba")
             continue
         druh = h["druh"]
-        harok = Image.open(zdroj)
-        priecinok = kam / {"jedlo": "jedla", "ikona": f"ikony/{h['cislo']:02d}", "scena": "prazdne-obrazovky"}[druh]
+        harok = Image.open(zdroj) if druh == "jedlo" else Image.open(zdroj).convert("RGBA")
+        priecinok = kam / PRIECINKY[druh].format(h["cislo"])
         priecinok.mkdir(parents=True, exist_ok=True)
         for i, (p, (x0, y0, x1, y1)) in enumerate(zip(h["policka"], policka(harok, druh, len(h["policka"])), strict=True), 1):
             nahrada = nahrady.get((h["cislo"], i))
@@ -123,13 +139,13 @@ def main() -> None:
                 farby[p["id"]] = farba_okraja(vyrez)
                 hotove = {f"jedlo-{p['id']}{pripona}.webp": webp(vyrez.resize((strana, strana), Image.Resampling.LANCZOS), najviac) for pripona, (strana, najviac) in (("", VELKE), ("-male", MALE))}
             else:
-                strana, najviac = IKONA if druh == "ikona" else SCENA
+                strana, najviac = SCENA if druh == "scena" else IKONA
                 cela = Image.open(nahrada).convert("RGBA") if nahrada else harok.crop((x0, y0, x1, y1))
-                hotove = {f"{p['id']}.webp": webp(kresba(cela, strana, druh == "ikona"), najviac)}
+                hotove = {f"{p['id']}.webp": webp(kresba(bielosiva(cela) if druh == "symbol-biely" else cela, strana, druh != "scena"), najviac)}
             for meno, bajty in hotove.items():
                 (priecinok / meno).write_bytes(bajty)
                 kluc = f"{SKUPINY.get(h['cislo'])}-{p['id']}"
-                if do_aplikacie and kluc not in BEZ_OBRAZOVKY:
+                if do_aplikacie and h["cislo"] < 27 and kluc not in BEZ_OBRAZOVKY:
                     (KOREN / "app/src/obrazky" / (meno if druh == "jedlo" else f"kresba-{kluc}.webp")).write_bytes(bajty)
         print(f"{h['cislo']:02d}: {len(h['policka'])} políčok" + "".join(f", {i}. je nahradené" for c, i in nahrady if c == h["cislo"]))
     if do_aplikacie:

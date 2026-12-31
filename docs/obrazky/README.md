@@ -12,8 +12,9 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
     python3 scripts/obrazky.py <priečinok s hárkami> <kam všetko> [--do-aplikacie]
 
 - Políčka si nájde samo podľa medzier. Keď ich je iný počet, skončí chybou a nič nehádá.
-- Opravený obrázok s menom `05-3.png` nahradí tretie políčko hárku 5.
+- Opravený obrázok s menom `05-3.png` nahradí tretie políčko hárku 5. Pri symboloch má políčko dve číslice: `27-05.png`.
 - Jedlo je v dvoch veľkostiach: `jedlo-<id>.webp` (440 bodov, do 25 kB) do receptu a `jedlo-<id>-male.webp` (160 bodov, do 6 kB) do zoznamu. Farba pozadia ide do `app/src/moduly/recepty/jedla.json`.
+- Symboly (hárky 27 až 36) sú 128 bodov. Tie na zafarbenie skript zbaví zvyšku farby a zrovná im svetlosť. Do aplikácie sa samy nezapíšu, zatiaľ ich nemá čo ukázať.
 - Kresby z hárkov 19 až 26 majú meno `kresba-<skupina>-<id>.webp` a ukazuje ich `app/src/prvky/Kresba.svelte`: ikona 128 bodov, obrázok prázdnej obrazovky 480 na šírku. Ktoré zatiaľ nemajú obrazovku, hovorí `BEZ_OBRAZOVKY` v skripte; do aplikácie nejdú.
 
 ## Čo musí platiť
