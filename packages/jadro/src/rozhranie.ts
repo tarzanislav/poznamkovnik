@@ -1004,10 +1004,15 @@ export interface Nastenka extends Zaznam {
 
 /**
  * `vec` je pripnutá vec z aplikácie: kartička na ňu len ukazuje, nič z nej neopisuje. `pochvala` je pre jedného člena rodiny;
- * verzia, ktorá ju nepozná, ju ukáže ako oznam, preto má vždy aj `nazov` a `symbol`.
+ * verzia, ktorá ju nepozná, ju ukáže ako oznam, preto má vždy aj `nazov` a `symbol`. To isté platí o `vyzva`: úlohy na pár dní,
+ * za každú nálepka.
  */
-export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec' | 'pochvala';
-export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec', 'pochvala'];
+export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec' | 'pochvala' | 'vyzva';
+export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec', 'pochvala', 'vyzva'];
+/** `vyzva` pri vlastnej výzve: jej úlohy sú riadky v `text` a Id úlohy je číslo riadku od 1. */
+export const VLASTNA_VYZVA = 'vlastna';
+/** Člen → miesto na cestičke (Id úlohy, ktorá tam bola na začiatku) → Id nálepky alebo inej úlohy. */
+export type PriebehVyzvy = Readonly<Record<IdClena, Readonly<Record<Id, string>>>>;
 export type DruhPripnutej = 'zoznam' | 'poznamka' | 'pripomienka' | 'termin' | 'osoba' | 'recept' | 'jedalnicek';
 export const DRUHY_PRIPNUTYCH: readonly DruhPripnutej[] = ['zoznam', 'poznamka', 'pripomienka', 'termin', 'osoba', 'recept', 'jedalnicek'];
 /** `vec_id` pripnutého jedálnička. Priestor má práve jeden a vlastné Id nemá (0025). */
@@ -1020,7 +1025,7 @@ export interface Karticka extends Zaznam {
   readonly druh: DruhKarticky;
   /** Pri pripnutej veci smie byť prázdny: ukáže sa jej vlastný. */
   readonly nazov: string;
-  /** Text oznamu alebo obsah kódu. */
+  /** Text oznamu, obsah kódu alebo úlohy vlastnej výzvy po riadkoch. */
   readonly text?: string;
   /** Len pri `odkaz`. */
   readonly adresa?: string;
@@ -1037,6 +1042,12 @@ export interface Karticka extends Zaznam {
   readonly komu?: IdClena;
   /** Len pri `pochvala`: Id obrázka. Môže ho poznať len novšia verzia. */
   readonly pochvala?: string;
+  /** Len pri `vyzva`: Id výzvy alebo `VLASTNA_VYZVA`. Môže ho poznať len novšia verzia. */
+  readonly vyzva?: string;
+  /** Len pri `vyzva`: čo je hotové. Mení sa cez `Nastenky.nalep`, `uprav` ho nemení. */
+  readonly nalepky?: PriebehVyzvy;
+  /** Len pri `vyzva`: ktorú úlohu si kto vymenil za inú. Mení sa cez `Nastenky.vymenUlohu`. */
+  readonly vymenene?: PriebehVyzvy;
   readonly symbol?: string;
   readonly farba?: number;
   readonly poradie: string;
@@ -1047,6 +1058,12 @@ export interface Karticka extends Zaznam {
 export interface Nastenky {
   readonly nastenky: Kolekcia<Nastenka>;
   readonly karticky: Kolekcia<Karticka>;
+  /** Moje Id v tomto priestore; pod ním sú moje nálepky. */
+  readonly ja: IdClena;
+  /** Úloha výzvy je hotová a má nálepku; `null` ju odlepí. Každý člen a každá úloha je samostatný zápis, preto sa súbežné spoja. */
+  nalep(karticka: Id, clen: IdClena, miesto: Id, nalepka: string | null): Promise<void>;
+  /** Namiesto úlohy na tomto mieste bude iná; `null` vráti pôvodnú. */
+  vymenUlohu(karticka: Id, clen: IdClena, miesto: Id, uloha: Id | null): Promise<void>;
 }
 
 // ───────────────────────── M13 Recepty a jedálniček ─────────────────────────

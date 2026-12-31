@@ -3,7 +3,8 @@
 // Čo sa pri odkaze, nástenke a kartičke nesmie zapísať; rovnaké v jadre aj v jeho náhrade.
 
 import { Chyba } from '../chyby'
-import { DRUHY_KARTICIEK, DRUHY_PRIPNUTYCH, type Odkaz, TYPY_KODOV } from '../rozhranie'
+import { objekt } from '../dokumenty/hodnoty'
+import { DRUHY_KARTICIEK, DRUHY_PRIPNUTYCH, type Odkaz, type PriebehVyzvy, TYPY_KODOV, VLASTNA_VYZVA } from '../rozhranie'
 import { adresaOdkazu } from './adresa'
 
 export const NAJDLHSI_NAZOV_KARTICKY = 120
@@ -25,6 +26,22 @@ function overVzhlad(z: Surovy): void {
   if (!chyba(z['symbol']) && !jeMenoSymbolu(z['symbol'])) zle('symbol')
   if (!chyba(z['farba']) && !jeFarba(z['farba'])) zle('farba')
   if (!chyba(z['poradie']) && !jeText(z['poradie'], 200)) zle('poradie')
+}
+
+/** Id člena je z identity zariadenia, nie z klávesnice; mapa s kľúčom `__proto__` z neho nevznikne. */
+const jeClen = (h: unknown): h is string => typeof h === 'string' && /^[\da-z-]{1,100}$/iu.test(h)
+export function overPriebeh(clen: unknown, miesto: unknown, hodnota: unknown): void {
+  if (!jeClen(clen)) zle('clen')
+  if (!jeMenoSymbolu(miesto)) zle('miesto')
+  if (hodnota !== null && !jeMenoSymbolu(hodnota)) zle('hodnota')
+}
+/** Priebeh z dokumentu: čo nemá správny tvar, sa neukáže. */
+export function priebeh(h: unknown): PriebehVyzvy | undefined {
+  const clenovia = Object.entries(objekt(h)).flatMap(([clen, co]) => {
+    const miesta = Object.entries(objekt(co)).filter((x): x is [string, string] => jeMenoSymbolu(x[0]) && jeMenoSymbolu(x[1]))
+    return jeClen(clen) && miesta.length > 0 ? [[clen, Object.fromEntries(miesta)] as const] : []
+  })
+  return clenovia.length === 0 ? undefined : Object.fromEntries(clenovia)
 }
 
 export function overOdkaz(o: Omit<Odkaz, 'id'>): void {
@@ -55,6 +72,9 @@ export function overKarticku(z: Surovy, nova: boolean): void {
   // Koho pochvala chváli, sa po založení nemení na nikoho; obrázok môže byť aj z novšej verzie.
   if (nova ? druh === 'pochvala' : z['komu'] !== undefined) if (!jeText(z['komu'], 100) || z['komu'] === '') zle('komu')
   if (nova ? druh === 'pochvala' : z['pochvala'] !== undefined) if (!jeMenoSymbolu(z['pochvala'])) zle('pochvala')
+  // Ktorá výzva to je, sa po založení nemení; vlastná má úlohy v texte.
+  if (nova ? druh === 'vyzva' : z['vyzva'] !== undefined) if (!jeMenoSymbolu(z['vyzva'])) zle('vyzva')
+  if (nova && z['vyzva'] === VLASTNA_VYZVA && (chyba(text) || text === '')) zle('text')
   if (!chyba(z['do']) && !/^\d{4}-\d{2}-\d{2}$/u.test(String(z['do']))) zle('do')
   overVzhlad(z)
 }
