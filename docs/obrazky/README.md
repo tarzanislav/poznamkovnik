@@ -6,6 +6,8 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
 - `druh`: `jedlo` = štvorce s farebným pozadím a bielou medzerou, `ikona` a `scena` = kresby na priehľadnom pozadí.
 - Pôvodné hárky do repozitára nejdú, len hotové výrezy.
 - **Symboly** (hárky 27 až 36, po dvanástich) sú pre odkazy, súbory a lístky. `symbol-biely` je namaľovaný v bielosivej a farbu mu dá až aplikácia, takže jeden súbor má osem farieb. `docs/obrazky/balik/balik_symboly.py` z nich zloží balík pre ChatGPT.
+- **Ikony aplikácie, kresby obrazoviek a pozadia** (hárky 39 až 44) sú plastickejšie a majú vlastný balík, `docs/obrazky/balik/balik_menu.py`. Hárok 39 je hlavné menu a do aplikácie ide ako `menu-<id>.webp`.
+- Hárky, ktoré sú už nakreslené, `vyrob.py` neprepisuje (`NAKRESLENE`), ani keď sa zmení poradie receptov.
 
 ## Strihanie
 

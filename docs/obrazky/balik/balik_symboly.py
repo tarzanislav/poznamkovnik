@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Balík pre ChatGPT len so symbolmi a kresbami na lístok (hárky 27 a vyššie): python3 balik_symboly.py <kam.zip>"""
+"""Balík pre ChatGPT len so symbolmi a kresbami na lístok (hárky 27 až 38): python3 balik_symboly.py <kam.zip>"""
 import io, json, re, sys, unicodedata, zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 TU = Path(__file__).parent
 KRESBY = TU.parents[2] / 'app/src/obrazky'
-H = [h for h in json.load(open(TU.parent / 'harky.json')) if h['cislo'] >= 27]
+H = [h for h in json.load(open(TU.parent / 'harky.json')) if 27 <= h['cislo'] <= 38]
 PRVY, POSLEDNY = H[0]['cislo'], H[-1]['cislo']
 FAREBNY = next(h['cislo'] for h in H if h['druh'] == 'symbol')
 slug = lambda t: re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', t.lower()).encode('ascii', 'ignore').decode()).strip('-')
@@ -70,13 +70,14 @@ Generate that single picture alone as a square 1024 x 1024 in the same style on 
 LIST OF SHEETS
 {ZOZNAM}
 '''
-with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
-    z.writestr('START.txt', START)
-    for h in H:
-        mena = '\n'.join(f"{i}. {p['nazov']}" for i, p in enumerate(h['policka'], 1))
-        z.writestr(f'prompty/{meno(h)}.txt', f"SHEET {h['cislo']}\nFile name of the image: {meno(h)}.png\nLayout template: rozlozenie/{vzor(h)}\nStyle reference: ukazky/{'styl-kresby.png' if h['druh'] == 'scena' else 'styl-ikony.png'}\n\n{h['prompt']}\n\n(Slovak names of the pictures, for information only, never write them into the image:\n{mena})\n")
-    z.writestr('rozlozenie/12-symbolov.png', png(rozlozenie()))
-    z.write(TU / 'rozlozenie/6-kresieb.png', 'rozlozenie/6-kresieb.png')
-    z.writestr('ukazky/styl-ikony.png', png(styl(['rozpocet-doprava', 'rozpocet-deti', 'rozpocet-skola', 'rozpocet-sporenie', 'nakup-ovocie', 'nakup-zvierata', 'den-narodeniny', 'den-meniny', 'rozpocet-byvanie', 'termin-licencia', 'termin-poistka', 'den-vianoce'], 4, 256)))
-    z.writestr('ukazky/styl-kresby.png', png(styl(['prazdne-poznamky', 'prazdne-napady', 'prazdne-rodina', 'prazdne-nic-sa-nenaslo', 'prazdne-vybavene', 'prazdne-dni'], 3, 440)))
-print(len(H), 'hárkov,', sum(len(h['policka']) for h in H), 'obrázkov')
+if __name__ == '__main__':
+    with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('START.txt', START)
+        for h in H:
+            mena = '\n'.join(f"{i}. {p['nazov']}" for i, p in enumerate(h['policka'], 1))
+            z.writestr(f'prompty/{meno(h)}.txt', f"SHEET {h['cislo']}\nFile name of the image: {meno(h)}.png\nLayout template: rozlozenie/{vzor(h)}\nStyle reference: ukazky/{'styl-kresby.png' if h['druh'] == 'scena' else 'styl-ikony.png'}\n\n{h['prompt']}\n\n(Slovak names of the pictures, for information only, never write them into the image:\n{mena})\n")
+        z.writestr('rozlozenie/12-symbolov.png', png(rozlozenie()))
+        z.write(TU / 'rozlozenie/6-kresieb.png', 'rozlozenie/6-kresieb.png')
+        z.writestr('ukazky/styl-ikony.png', png(styl(['rozpocet-doprava', 'rozpocet-deti', 'rozpocet-skola', 'rozpocet-sporenie', 'nakup-ovocie', 'nakup-zvierata', 'den-narodeniny', 'den-meniny', 'rozpocet-byvanie', 'termin-licencia', 'termin-poistka', 'den-vianoce'], 4, 256)))
+        z.writestr('ukazky/styl-kresby.png', png(styl(['prazdne-poznamky', 'prazdne-napady', 'prazdne-rodina', 'prazdne-nic-sa-nenaslo', 'prazdne-vybavene', 'prazdne-dni'], 3, 440)))
+    print(len(H), 'hárkov,', sum(len(h['policka']) for h in H), 'obrázkov')
