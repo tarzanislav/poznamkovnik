@@ -27,7 +27,9 @@ Otvor odkaz na Poznámkovník v prehliadači Edge alebo Chrome. Ukáže ti, ako 
 - **Zavretím okna sa Poznámkovník neukončí.** Ostane pri hodinách vpravo dole, niekedy pod malou šípkou, a pripomienky zazvonia. Kliknutím na ikonu okno otvoríš.
 - **Ukončíš ho** pravým tlačidlom na ikone a **Ukončiť**. Potom sa pripomienky neozvú, kým ho znova neotvoríš.
 - **Ctrl + Shift + Medzerník** otvorí rýchly zápis, aj keď robíš v inom programe. Skratku zmeníš alebo vypneš v Nastaveniach v časti **Na tomto počítači**. Vo Worde táto skratka robí nezlomiteľnú medzeru; ak ju používaš, zvoľ si v Poznámkovníku inú.
-- **Aby sa pripomienky ozvali aj po zapnutí počítača,** zapni v tej istej časti **Spúšťať s Windows**.
+- **Lístok na ploche:** otvor poznámku alebo nákup, ťukni na tri bodky a vyber **Prilepiť na plochu**. Do lístka sa dá písať a odškrtávať v ňom, aj keď je okno Poznámkovníka zavreté. Posunieš ho za hlavičku, zväčšíš za okraj, farbu zmeníš cez tri bodky na ňom. Krížik ho z plochy zloží, poznámka ostane. Zmestí sa ich päť.
+- **Keď lístky zakryjú iné okná,** stlač Windows + D, alebo klikni pravým tlačidlom na ikonu pri hodinách a vyber **Ukázať lístky**.
+- **Aby lístky boli na ploche aj po zapnutí počítača a pripomienky sa ozvali,** zapni v tej istej časti **Spúšťať s Windows**.
 - **Keď pripomienku nevidno:** Windows ju v režime Nerušiť uloží potichu medzi oznámenia. Otvoríš ich kliknutím na hodiny.
 
 ## Nová verzia
@@ -50,4 +52,5 @@ Na stroji GitHubu sa nedá všetko. Pred zverejnením treba raz prejsť:
 4. pripomienku po prebudení zo spánku a po reštarte so zapnutým spúšťaním s Windows;
 5. Windows 10 (skúška beží na novšom);
 6. fotoaparát pri pripájaní telefónu QR kódom, tlač zoznamu a čítanie receptu nahlas;
-7. dva monitory s rôznou mierkou.
+7. dva monitory s rôznou mierkou;
+8. lístky na ploche: Windows + D na Windows 10 a 11, odpojenie a pripojenie monitora, presun medzi monitormi s mierkou 100 a 200 %, spánok a prihlásenie po zapnutí počítača (0023).

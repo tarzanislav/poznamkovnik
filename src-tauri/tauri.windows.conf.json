@@ -24,7 +24,7 @@
       }
     ],
     "security": {
-      "capabilities": ["windows"]
+      "capabilities": ["windows", "listok"]
     }
   },
   "bundle": {

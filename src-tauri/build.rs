@@ -57,6 +57,13 @@ const WINDOWS: &[&str] = &[
     "skratka",
     "spustanie",
     "ukonci",
+    "ukaz",
+    "listky_pocuvaj",
+    "listok_otvor",
+    "listok_posli",
+    "listok_ukaz",
+    "listok_vzhlad",
+    "listok_zavri",
     "aktualizacia_zisti",
     "aktualizacia_stiahni",
     "aktualizacia_zrus",
@@ -64,11 +71,20 @@ const WINDOWS: &[&str] = &[
     "aktualizacia_vysledok",
 ];
 
+/// Okno lístka na ploche (src/windows/listky.rs) má vlastný doplnok, aby sa k príkazom hlavného okna nedostalo ani omylom.
+const LISTOK: &[&str] = &["pripoj", "povedz", "tahaj", "posun"];
+
 fn main() {
     let windows = std::env::var_os("CARGO_CFG_WINDOWS").is_some();
     let obal = tauri_build::InlinedPlugin::new()
         .commands(if windows { WINDOWS } else { ANDROID })
         .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands);
-    tauri_build::try_build(tauri_build::Attributes::new().plugin("obal", obal))
-        .expect("nastavenie Tauri je chybné");
+    let mut vlastnosti = tauri_build::Attributes::new().plugin("obal", obal);
+    if windows {
+        let listok = tauri_build::InlinedPlugin::new()
+            .commands(LISTOK)
+            .default_permission(tauri_build::DefaultPermissionRule::AllowAllCommands);
+        vlastnosti = vlastnosti.plugin("listok", listok);
+    }
+    tauri_build::try_build(vlastnosti).expect("nastavenie Tauri je chybné");
 }

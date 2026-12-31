@@ -21,5 +21,23 @@ const { build } = await import(pathToFileURL(createRequire(join(app, 'package.js
 const { adresy, version, zostava } = await import(pathToFileURL(join(app, 'vite.config.ts')).href)
 const nastavenie = zostava(sync ? { ...adresy, sync } : adresy, version, true)
 await build({ ...nastavenie, configFile: false, root: app, build: { ...nastavenie.build, outDir: resolve(von), emptyOutDir: true } })
+// Lístok na ploche je samostatná stránka s vlastným, oveľa menším kódom (0023). Spoločné súbory (písmo, knižnica dokumentov)
+// majú rovnaký obsah aj meno, preto sú v aplikácii raz.
+await build({
+  configFile: false,
+  root: app,
+  publicDir: false,
+  plugins: [nastavenie.plugins[0]],
+  define: nastavenie.define,
+  resolve: nastavenie.resolve,
+  build: {
+    target: nastavenie.build.target,
+    assetsInlineLimit: 0,
+    modulePreload: { polyfill: false },
+    rolldownOptions: { input: join(app, 'listok.html'), treeshake: nastavenie.build.rolldownOptions.treeshake },
+    outDir: resolve(von),
+    emptyOutDir: false,
+  },
+})
 // Licencie súčastí, ktoré sú len v aplikácii pre Windows.
 copyFileSync(join(tauri, 'licencie-windows.txt'), join(resolve(von), 'licencie-windows.txt'))

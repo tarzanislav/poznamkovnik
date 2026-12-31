@@ -2,8 +2,22 @@
 import type { TextyWindows } from './sk'
 
 export const en: TextyWindows = {
-  ponuka: { otvorit: 'Open', ukoncit: 'Quit (reminders won’t ring)' },
+  ponuka: { otvorit: 'Open', listky: 'Show desktop notes', ukoncit: 'Quit (reminders won’t ring)' },
   zavrete: 'Still running next to the clock so your reminders can ring. To quit, right-click its icon.',
+
+  listok: {
+    prilepit: 'Stick to the desktop',
+    zlozit: 'Take off the desktop',
+    plno: (n) => `The desktop holds up to ${n} notes. Take one off first.`,
+    meno: 'Desktop note',
+    posunut: 'Move the note. Use the arrow keys to move it, with Shift to resize it.',
+    nastavenie: 'Colour and more options',
+    otvorit: 'Open in Poznámkovník',
+    poZapnuti: 'After you turn on the computer, your notes will be on the desktop only if Poznámkovník starts with Windows.',
+    zapnut: 'Turn on',
+    neulozene: 'This is not saved yet. Leave the note on the desktop, it keeps trying.',
+    fotky: (n) => (n === 1 ? 'The photo is in Poznámkovník' : `The photos (${n}) are in Poznámkovník`),
+  },
 
   nastavenie: {
     nadpis: 'On this computer',

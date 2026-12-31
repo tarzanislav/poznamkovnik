@@ -191,6 +191,12 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
           void pouzi().catch(() => {})
         }, PRESTAVKA_V_PISANI)
       },
+      prijmi: async (zmeny) => {
+        if (zatvorena) throw new Chyba('zrusene')
+        overPisanie(this.k, kam.okruh)
+        cas.zmenene()
+        await this.k.spravca.prijmiMiestnu(d, zmeny)
+      },
       zatvor: async () => {
         if (zatvorena) return
         zatvorena = true
@@ -211,7 +217,7 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
   }
 
   /** Pri písaní sa čas úpravy v hlavičke zapíše najviac raz za minútu a pri zatvorení. */
-  #zapisujCasUpravy(d: Dok): { dokonci(): Promise<void> } {
+  #zapisujCasUpravy(d: Dok): { zmenene(): void; dokonci(): Promise<void> } {
     let zapisane = 0
     let treba = false
     const zapis = async (): Promise<void> => {
@@ -219,12 +225,15 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
       zapisane = this.k.teraz()
       await this.k.spravca.zmen(d, 'cas', (doc) => doc.getMap('hlavicka').set('upravene', zapisane))
     }
-    const zrus = d.doc.subscribe((e) => {
-      if (e.by !== 'local' || e.origin?.startsWith('jadro:')) return
+    const zmenene = (): void => {
       treba = true
       if (this.k.teraz() - zapisane >= ULOZ_CAS_UPRAVY) queueMicrotask(() => void (treba && zapis().catch(() => {})))
+    }
+    const zrus = d.doc.subscribe((e) => {
+      if (e.by === 'local' && !e.origin?.startsWith('jadro:')) zmenene()
     })
     return {
+      zmenene,
       dokonci: async () => {
         zrus()
         if (treba) await zapis()

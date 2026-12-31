@@ -43,21 +43,24 @@ function doBase64(obsah: Blob): Promise<string> {
   })
 }
 
+/** Farba, ktorú naozaj vidno pod prvkami položenými na seba; `undefined`, kým nie je nepriehľadná. */
+export function farbaPlochy(...prvky: readonly Element[]): ReturnType<typeof vzhladPozadia> | undefined {
+  const platno = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!platno) return undefined
+  for (const prvok of prvky) {
+    platno.fillStyle = getComputedStyle(prvok).backgroundColor
+    platno.fillRect(0, 0, 1, 1)
+  }
+  const [r = 0, g = 0, b = 0, a = 0] = platno.getImageData(0, 0, 1, 1).data
+  return a < 255 ? undefined : vzhladPozadia(r, g, b)
+}
+
 /** Lišty telefónu a horný pás okna majú farbu pozadia stránky, aj keď si človek v aplikácii vybral iný vzhľad než systém. */
 export function sledujVzhlad(): void {
-  const platno = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
   let posledna = ''
   const zisti = () => {
-    if (!platno) return
-    platno.clearRect(0, 0, 1, 1)
-    for (const prvok of [document.documentElement, document.body]) {
-      platno.fillStyle = getComputedStyle(prvok).backgroundColor
-      platno.fillRect(0, 0, 1, 1)
-    }
-    const [r = 0, g = 0, b = 0, a = 0] = platno.getImageData(0, 0, 1, 1).data
-    if (a < 255) return
-    const vzhlad = vzhladPozadia(r, g, b)
-    if (vzhlad.farba === posledna) return
+    const vzhlad = farbaPlochy(document.documentElement, document.body)
+    if (!vzhlad || vzhlad.farba === posledna) return
     posledna = vzhlad.farba
     void volaj('vzhlad', vzhlad).catch(() => {})
   }

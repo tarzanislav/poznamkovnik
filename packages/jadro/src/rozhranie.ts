@@ -282,6 +282,11 @@ export interface OtvorenaPoznamka {
   pouziCakajuce(): Promise<void>;
   /** Editor volá pri každom stlačení klávesu; jadro podľa toho odkladá vzdialené zmeny. */
   oznamPisanie(): void;
+  /**
+   * Zmeny z druhej kópie toho istého dokumentu v tomto zariadení (lístok na ploche, 0023). Uložia sa a odošlú, akoby
+   * vznikli v `dokument`; splní sa po trvalom uložení. Čo nenadväzuje, odmietne (`neplatne`).
+   */
+  prijmi(zmeny: Uint8Array): Promise<void>;
   /** Uloží a uvoľní dokument. */
   zatvor(): Promise<void>;
 }

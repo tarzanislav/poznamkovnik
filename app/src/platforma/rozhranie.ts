@@ -122,13 +122,51 @@ export interface Skratka {
   readonly kod: number
 }
 
+/** Kde je lístok na ploche: v bodoch bez mierky od ľavého horného rohu monitora, na ktorom ho človek nechal. */
+export interface MiestoListka {
+  readonly monitor: string
+  readonly x: number
+  readonly y: number
+  readonly sirka: number
+  readonly vyska: number
+}
+
+export interface VzhladOkna {
+  readonly tmavy: boolean
+  /** `#rrggbb` */
+  readonly farba: string
+}
+
+/** Čo sa hlavné okno dozvie o lístku. */
+export type UdalostListka =
+  /** Text správy pozná len app/src/listok/spravy.ts. */
+  | { readonly co: 'sprava'; readonly cislo: number; readonly text: string }
+  | { readonly co: 'posunuty'; readonly cislo: number; readonly miesto: MiestoListka }
+  /** Človek ho zavrel cez systém (Alt + F4). */
+  | { readonly co: 'zavrety'; readonly cislo: number }
+
+/** Okná lístkov na ploche (docs/rozhodnutia/0023). Obal ich otvára, ukladá na miesto a podáva správy; obsah im posiela táto stránka. */
+export interface OknaListkov {
+  pocuvaj(prijemca: (u: UdalostListka) => void): Promise<void>
+  /**
+   * Otvorí okno lístka; kým ho `ukaz` neukáže, nevidno ho. Bez miesta ho vyberie obal. `nadpis` okna vidia aj iné programy,
+   * nesmie v ňom byť nič z poznámky.
+   */
+  otvor(novy: { readonly cislo: number; readonly nadpis: string; readonly miesto?: MiestoListka }, vzhlad: VzhladOkna): Promise<void>
+  posli(cislo: number, text: string): Promise<void>
+  /** `dopredu`: dá sa doň hneď písať. Inak sa ukáže a nikomu nevezme klávesnicu. */
+  ukaz(cislo: number, dopredu: boolean): Promise<void>
+  vzhlad(cislo: number, vzhlad: VzhladOkna): Promise<void>
+  zavri(cislo: number): Promise<void>
+}
+
 /** Čo má navyše aplikácia vo Windows (docs/rozhodnutia/0015). Beží pri hodinách aj so zavretým oknom, kým ju človek neukončí. */
 export interface PocitacWindows {
   /**
    * Volaj, kým je otvorený účet; dovtedy zavretie okna aplikáciu ukončí. `slova` má ponuka pri hodinách. Po `koniec` sa
    * aplikácia ukončí. Opakované volanie len zmení slová a prijímateľov.
    */
-  pripoj(slova: { readonly otvorit: string; readonly zapisat: string; readonly ukoncit: string }, volaj: { zapis(): void; zavrete(): void; koniec(): Promise<unknown> }): void
+  pripoj(slova: { readonly otvorit: string; readonly zapisat: string; readonly listky: string; readonly ukoncit: string }, volaj: { zapis(): void; zavrete(): void; koniec(): Promise<unknown> }): void
   odpoj(): void
   /** Ukáže jednu vetu ako oznámenie systému. */
   povedz(nadpis: string, text: string): Promise<VysledokUkonu>
@@ -138,6 +176,9 @@ export interface PocitacWindows {
   aktualizujeSa(): Promise<boolean>
   /** Bez skratky ju vypne. Pri „obsadena“ ostala tá doterajšia. */
   skratka(skratka: Skratka | null): Promise<'hotovo' | 'obsadena' | 'nejde'>
+  /** Ukáže hlavné okno a dá ho dopredu. */
+  ukazOkno(): Promise<void>
+  readonly listky: OknaListkov
 }
 
 /** Čítanie nahlas. Text pritom neodíde na internet, preto číta len hlas, ktorý beží v zariadení (docs/rozhodnutia/0012). */

@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Čo si hovoria hlavné okno a lístok na ploche (docs/rozhodnutia/0023). Obe strany sú vždy z tej istej verzie aplikácie, tvar
+// sa preto smie meniť. Hlavné okno lístku neverí: robí len to, čo je tu, a len s tou jednou vecou, ktorá je na lístku.
+
+import type { Vzhlad } from '../lib/vzhlad.svelte'
+
+export type DruhListka = 'poznamka' | 'zoznam'
+
+export interface VecNaListku {
+  readonly id: string
+  readonly nazov: string
+  readonly mnozstvo: string
+  readonly poznamka: string
+  readonly odskrtnute: boolean
+}
+
+/** Hlavné okno → lístok. Bajty Loro idú ako base64. */
+export type DoListka =
+  | { readonly co: 'vzhlad'; readonly vzhlad: Vzhlad; readonly farba: number }
+  /** `meno` je názov pre čítačku; poznámka bez názvu sa volá podľa prvého riadka. */
+  | { readonly co: 'hlavicka'; readonly druh: DruhListka; readonly nazov: string; readonly meno: string; readonly fotiek: number }
+  /** Prvý raz celá poznámka, potom len to, čo v nej pribudlo inde. */
+  | { readonly co: 'text'; readonly zmeny: string; readonly lenCitanie: boolean }
+  /** Všetko po túto verziu je uložené v zariadení. */
+  | { readonly co: 'ulozene'; readonly verzia: string }
+  | { readonly co: 'nejde'; readonly preco: 'obsah' | 'ina' }
+  | { readonly co: 'nakup'; readonly veci: readonly VecNaListku[] }
+  /** Čo sa z lístka nepodarilo urobiť; `text` je nenapísaná vec, ktorá sa má vrátiť do poľa. */
+  | { readonly co: 'zlyhalo'; readonly text?: string }
+  /** Aplikácia sa ide ukončiť alebo obnoviť: pošli, čo ešte neodišlo, a odpovedz `dopisane`. */
+  | { readonly co: 'dopis' }
+
+/** Lístok → hlavné okno. */
+export type OdListka =
+  | { readonly co: 'som_tu' }
+  /** Obsah je na papieri, okno sa môže ukázať. */
+  | { readonly co: 'nakreslene' }
+  | { readonly co: 'zmena'; readonly zmeny: string; readonly verzia: string }
+  | { readonly co: 'pise' }
+  | { readonly co: 'dopisane' }
+  | { readonly co: 'odskrtni'; readonly id: string; readonly ano: boolean }
+  | { readonly co: 'pridaj'; readonly text: string }
+  | { readonly co: 'farba'; readonly farba: number }
+  | { readonly co: 'otvor' }
+  | { readonly co: 'zloz' }
+  /** Človek do lístka vošiel alebo z neho odišiel. */
+  | { readonly co: 'praca'; readonly zacal: boolean }
+  /** Človek sa lístka dotkol; `rozpisane` je text v poli, ktorý ešte nikto neuložil. */
+  | { readonly co: 'dotyk'; readonly rozpisane: boolean }
+
+const NAJDLHSIA_VEC = 2000
+
+/** Prečíta správu z lístka; čomu nerozumie, to neplatí. */
+export function precitaj(text: string): OdListka | undefined {
+  let s: Record<string, unknown>
+  try {
+    s = JSON.parse(text) as Record<string, unknown>
+  } catch {
+    return undefined
+  }
+  if (typeof s !== 'object' || s === null) return undefined
+  const [slovo, ano] = [(x: unknown): x is string => typeof x === 'string', (x: unknown): x is boolean => typeof x === 'boolean']
+  switch (s.co) {
+    case 'som_tu':
+    case 'nakreslene':
+    case 'pise':
+    case 'dopisane':
+    case 'otvor':
+    case 'zloz':
+      return { co: s.co }
+    case 'zmena':
+      return slovo(s.zmeny) && slovo(s.verzia) ? { co: 'zmena', zmeny: s.zmeny, verzia: s.verzia } : undefined
+    case 'odskrtni':
+      return slovo(s.id) && ano(s.ano) ? { co: 'odskrtni', id: s.id, ano: s.ano } : undefined
+    case 'pridaj':
+      return slovo(s.text) && s.text.length <= NAJDLHSIA_VEC ? { co: 'pridaj', text: s.text } : undefined
+    case 'farba':
+      return Number.isInteger(s.farba) && (s.farba as number) >= 0 && (s.farba as number) <= 7 ? { co: 'farba', farba: s.farba as number } : undefined
+    case 'praca':
+      return ano(s.zacal) ? { co: 'praca', zacal: s.zacal } : undefined
+    case 'dotyk':
+      return ano(s.rozpisane) ? { co: 'dotyk', rozpisane: s.rozpisane } : undefined
+    default:
+      return undefined
+  }
+}
+
+/** Správy jedným smerom chodia po poradí: ďalšia odíde, až keď je predošlá odovzdaná. */
+export function poRade<T>(posli: (sprava: T) => Promise<unknown>): (sprava: T) => Promise<boolean> {
+  let predosla: Promise<unknown> = Promise.resolve()
+  return (sprava) => {
+    const tato = predosla.then(() => posli(sprava)).then(() => true, () => false)
+    predosla = tato
+    return tato
+  }
+}

@@ -3,9 +3,26 @@
 
 export const sk = {
   /** Ponuka ikony pri hodinách; „Zapísať“ je to isté slovo ako na tlačidle v aplikácii. */
-  ponuka: { otvorit: 'Otvoriť', ukoncit: 'Ukončiť (pripomienky sa neozvú)' },
+  ponuka: { otvorit: 'Otvoriť', listky: 'Ukázať lístky', ukoncit: 'Ukončiť (pripomienky sa neozvú)' },
   /** Raz, keď človek prvý raz zavrie okno. */
   zavrete: 'Beží ďalej pri hodinách, aby sa pripomienky ozvali. Ukončíš ho pravým tlačidlom na jeho ikone.',
+
+  /** Lístok na ploche: poznámka alebo nákup v malom okne (docs/rozhodnutia/0023). */
+  listok: {
+    prilepit: 'Prilepiť na plochu',
+    zlozit: 'Zložiť z plochy',
+    plno: (n: number) => `Na plochu sa zmestí najviac ${n} lístkov. Najprv niektorý zlož.`,
+    meno: 'Lístok na ploche',
+    /** Držiak v rohu lístka; povie ho čítačka. */
+    posunut: 'Posunúť lístok. Šípkami ho posunieš, so Shiftom zmeníš jeho veľkosť.',
+    nastavenie: 'Farba a ďalšie možnosti',
+    otvorit: 'Otvoriť v Poznámkovníku',
+    /** Pri prvom lístku, keď je „Spúšťať s Windows“ vypnuté. */
+    poZapnuti: 'Po zapnutí počítača budú lístky na ploche, len keď sa Poznámkovník spúšťa s Windows.',
+    zapnut: 'Zapnúť',
+    neulozene: 'Ešte sa to neuložilo. Nechaj lístok na ploche, skúša sa to znova.',
+    fotky: (n: number) => (n === 1 ? 'Fotka je v Poznámkovníku' : `Fotky (${n}) sú v Poznámkovníku`),
+  },
 
   nastavenie: {
     nadpis: 'Na tomto počítači',
