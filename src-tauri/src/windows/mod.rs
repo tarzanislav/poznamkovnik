@@ -181,7 +181,10 @@ pub fn run() {
 fn vytvor_okno(app: &AppHandle) -> tauri::Result<()> {
     let nastavenie = app.config().app.windows.iter().find(|o| o.label == OKNO);
     let nastavenie = nastavenie.ok_or(tauri::Error::WindowNotFound)?;
+    let na_pozadi = std::env::args().any(|a| a == NA_POZADI);
     let okno = WebviewWindowBuilder::from_config(app, nastavenie)?
+        // Aj skryté okno by si klávesnicu vzalo programu, v ktorom človek po prihlásení už píše.
+        .focused(!na_pozadi)
         .on_navigation(|adresa| {
             let nase = adresa.as_str().trim_start_matches("blob:");
             let nase = nase == POVOD || nase.starts_with(&format!("{POVOD}/"));
@@ -210,7 +213,7 @@ fn vytvor_okno(app: &AppHandle) -> tauri::Result<()> {
         Color(241, 244, 241, 255)
     };
     let _ = okno.set_background_color(Some(farba));
-    if std::env::args().any(|a| a == NA_POZADI) {
+    if na_pozadi {
         vidno(app, false);
     } else {
         ukaz_okno(app);

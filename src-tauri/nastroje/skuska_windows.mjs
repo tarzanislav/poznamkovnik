@@ -406,6 +406,7 @@ if (kto === 'prihlaseny') {
     await nastane(() => s.vyhodnot(`document.querySelector('.telo-poznamky')?.innerText.includes('druhý')`), 20)
     await zMenu('Prilepiť na plochu')
     await nastane(async () => (await okienka()).length === i, 40, 100)
+    if (i === 5) info(`s piatimi lístkami ${await pockaj(5000).then(pamat)} MB`)
   }
   const desiaty = await listok('Lístok 10')
   await nastane(async () => (await desiaty.vyhodnot('document.body.innerText')).includes('druhý'), 40)
@@ -436,21 +437,6 @@ if (kto === 'prihlaseny') {
   ps('Set-DisplayResolution -Width 1024 -Height 768 -Force')
   over(await nastane(async () => (await kdeJe(desiaty)) === ichMiesto, 20), `po návrate rozlíšenia je na svojom mieste (${await kdeJe(desiaty)})`)
   desiaty.zavri()
-  // DOČASNÉ: koľko pamäte by ušetril spoločný proces a ako rýchlo sú lístky na mieste.
-  for (const volba of ['', '--process-per-site']) {
-    await ukonci()
-    const od = Date.now()
-    spusti(['--na-pozadi'], volba)
-    s = await pripoj()
-    await nastane(async () => (await okienka()).length === 10, 100, 100)
-    const okien = Date.now() - od
-    const posledny = await listok('druhý riadok', 100)
-    info(`MERANIE ${volba || 'bez volby'}: stránka a 10 okien ${okien} ms, text ${Date.now() - od} ms`)
-    posledny.zavri()
-    await pockaj(8000)
-    info(`MERANIE ${volba || 'bez volby'}: pamäť ${pamat()} MB, kreslí procesov ${ps("@(Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Where-Object { $_.CommandLine -match '--type=renderer' }).Count")}`)
-  }
-
   s.zavri()
   stlac('0x1B')
   zPonuky('Ukončiť')
@@ -606,7 +592,8 @@ l = await listok(VSETKO, 100)
 const naMieste = Date.now() - prihlasenie
 over(naMieste < 8000, `po prihlásení je lístok aj s textom na ploche do ${naMieste} ms; násilné ukončenie nič nezobralo`)
 over((await kdeJe(l)) === miesto, `na tom istom mieste a rovnako veľký (${await kdeJe(l)})`)
-over(!maOkno() && vPopredi() === vpredu, `hlavné okno sa neukázalo a klávesnica ostala tam, kde bola (${vPopredi()})`)
+over(!maOkno(), 'hlavné okno sa neukázalo')
+over(vPopredi() === vpredu, `klávesnica ostala tam, kde bola (${vpredu} → ${vPopredi()})`)
 over((await nastane(async () => (await okienka()).length === 2, 40)) && (await stavNakupu(await listok('Mlieko'))) === 'Chlieb+ Mlieko- Syr-', 'nákup je tam tiež a je v ňom všetko')
 info(`pamäť s dvomi lístkami a zavretým oknom ${pamat()} MB`)
 
@@ -805,7 +792,8 @@ over(await nastane(async () => (await viditelna()) === 'hidden' && !maOkno(), 20
 pusti()
 over(await nastane(async () => (await s.volaj('plugin:obal|aktualizacia_zisti')).ok?.stiahnute === true, 40), 'dosťahuje sa aj tak')
 over(verziaVoWindows() !== VERZIA_NOVEJ && beziace() === 1, 'hneď po zavretí okna sa nevymení, najprv štvrť hodiny počká')
-void s.volaj('plugin:obal|aktualizacia_nainstaluj')
+// Stránka pri výmene zanikne skôr, než odpovie.
+s.volaj('plugin:obal|aktualizacia_nainstaluj').catch(() => {})
 over(await aktualizovana(), `aj so zavretým oknom sa vymení a beží ďalej (${verziaVoWindows()}, beží ${beziace()})`)
 await pockaj(3000)
 over(!maOkno(), 'okno pri tom nevyskočilo')
