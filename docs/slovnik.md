@@ -57,6 +57,9 @@
 | zbierka (hotových receptov) | sbírka | – | – | – |
 | recept z fotky | recept z fotky | recipe from a photo | Rezept vom Foto | рецепт с фото |
 | nastavenia hlasu | nastavení hlasu | voice settings | Stimme einstellen (tlačidlo) | настройки голоса |
+| výzva (na nástenke) | výzva | challenge | Challenge | челлендж |
+| úloha (vo výzve) | úkol | task | Aufgabe | задание |
+| nálepka (za úlohu) | nálepka | sticker | Sticker | наклейка |
 | Rozpočet (časť aplikácie) | Rozpočet | Budget | Budget | Бюджет |
 | výdavok, príjem | výdaj, příjem | expense, income | Ausgabe, Einnahme | расход, доход |
 | vratka | vratka | refund | Erstattung | возврат |
