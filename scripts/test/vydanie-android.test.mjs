@@ -184,16 +184,17 @@ describe('vydanie pre Android a Windows', () => {
     expect(existsSync(von)).toBe(false)
   })
 
-  it.runIf(NODE_24)('druhý podpis z OpenSSL overí aj nezávislá knižnica a naopak', () => {
+  it('druhý podpis overí aj nezávislá knižnica a naopak; v Node 24 je druhou stranou OpenSSL', () => {
     const [text, iny] = [textWindows(WINDOWS), textWindows({ ...WINDOWS, verzia: '0.2.1' })]
-    const nas = podpis2(DRUHY, text)
-    for (const p of [nas, WINDOWS.podpis2]) for (const slh of [OPENSSL, NOBLE]) {
+    // Staršie Node tento podpis v OpenSSL nemá. `WINDOWS.podpis2` vznikol v Node 24, preto sa obe strany stretnú aj bez neho.
+    const strany = NODE_24 ? [OPENSSL, NOBLE] : [NOBLE]
+    for (const p of [...strany.map((slh) => podpis2(DRUHY, text, slh)), WINDOWS.podpis2]) for (const slh of strany) {
       expect(plati2(KLUC2, text, p, slh)).toBe(true)
       expect(plati2(KLUC2, iny, p, slh)).toBe(false)
     }
     // Ten istý kľúč a text, ale iný účel.
     const inyUcel = Buffer.from(noble.sign(Buffer.from(text), DRUHY)).toString('base64')
-    expect(plati2(KLUC2, text, inyUcel)).toBe(false)
+    for (const slh of strany) expect(plati2(KLUC2, text, inyUcel, slh)).toBe(false)
   })
 
   it('zlý podpis pre Windows sa nezverejní, aj keď je druhý z nich dobrý', async () => {
