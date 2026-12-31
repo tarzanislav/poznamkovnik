@@ -3240,7 +3240,8 @@ def skuska_y2(s: Skuska) -> None:
     prislo = ovladaj("prijate", adresa=adresa)
     s.over(len(prislo) == 1 and prislo[0]["dlzka"] == 1126 and prislo[0]["hlavicky"]["topic"] == moj["podpis"], "dve veci po sebe sú jedno zvonenie, dlhé ako každé iné upozornenie")
     vsetko = json.dumps(zvonceky()) + prislo[0]["text"]
-    s.over(not any(x in vsetko.lower() for x in ("horčica", "horcica", "banány", "otec")), "čo pribudlo a kto to pridal, na serveri ani v upozornení nie je")
+    # Celé slová: v dlhých šifrovaných textoch sa štyri písmená za sebou nájdu aj náhodou.
+    s.over(not re.search(r"\b(horčica|horcica|banány|otec)\b", vsetko.lower()), "čo pribudlo a kto to pridal, na serveri ani v upozornení nie je")
     mama.dostane(prislo[0]["text"])
     u = cakaj(mama.upozornenia, "upozornenie na telefóne", 20)
     s.over(len(u) == 1 and u[0]["title"] == "Nákup" and not u[0]["silent"], "zavretý telefón ukáže „Nákup“ a zapípa")

@@ -133,6 +133,8 @@
   h1 {
     flex: 1;
     min-width: 0;
+    /* Ako v Pripomienkach: pri dvojnásobnom písme sa vedľa stavu a ponuky musí zmestiť celé slovo. */
+    font-size: min(var(--p-6), 8.6vw);
   }
   .ktory {
     display: flex;
