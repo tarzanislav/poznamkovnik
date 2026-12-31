@@ -2827,9 +2827,9 @@ def skuska_x(s: Skuska) -> None:
     z.chod("nastavenia")
     s.over(z.s.locator("nav [aria-current]").locator("visible=true").inner_text().strip() == "Viac", "na obrazovke spod „Viac“ je na lište vyznačené Viac")
     z.tl("Upraviť lištu").click()
-    for _ in range(9):
+    for _ in range(10):
         z.tl("Nastavenia vyššie").click()
-    for modul in ("Nákupy", "Pripomienky", "Dôležité dni", "Recepty", "Rozpočet", "Nápady"):
+    for modul in ("Nákupy", "Pripomienky", "Nástenka", "Dôležité dni", "Recepty", "Rozpočet", "Nápady"):
         z.s.get_by_role("switch", name=modul).click()
     z.fot(str(s.priecinok / "x-lista.png"))
     z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
