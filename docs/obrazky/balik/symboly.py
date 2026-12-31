@@ -89,7 +89,7 @@ FAREBNE = [
         ('informatika', 'Informatika', 'a small friendly toy robot with an antenna beside a laptop'),
         ('hudobna', 'Hudobná výchova', 'an acoustic guitar with a small drum'),
         ('vytvarna', 'Výtvarná výchova', 'a wooden palette with colourful paint and two brushes'),
-        ('telesna', 'Telesná výchova', 'a basketball with a whistle and a trainer'),
+        ('telesna', 'Telesná výchova', 'a basketball with a whistle and a plain single-colour trainer without any stripes or marks on its side'),
         ('rozvrh', 'Rozvrh', 'a colourful empty timetable grid of square blocks on a pinned sheet of paper'),
     ]),
     ('Domácnosť a úrady', [

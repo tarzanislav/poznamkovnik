@@ -1,6 +1,6 @@
 # 0024 – Nástenka: odkazy, súbory a fotky so symbolmi
 
-- Stav: návrh z 31. 12. 2026 pre verziu 0.5.0. Vlastník 31. 12. súhlasil s rozdelením (0.4.0 lístky, 0.5.0 nástenka) a s kresbou na lístku. Programovať sa začne, keď schváli plán na 1. až 4. 1.
+- Stav: návrh z 31. 12. 2026 pre verziu 0.5.0. Vlastník 31. 12. súhlasil s rozdelením (0.4.0 lístky, 0.5.0 nástenka) a s kresbou na lístku. Plán na 1. až 4. 1. schválil.
 - Želanie vlastníka: na lístku majú byť aj odkazy a súbory „s peknou ikonkou a názvom“ vo viacerých stĺpcoch.
 - **Rozhodol vlastník:** symboly sa inštalujú s aplikáciou a medzi zariadeniami ide len meno symbolu. Súbory (PDF, Word, Excel) ostávajú len v počítači a neprenášajú sa. Kresba na lístku ostáva; keď dlaždíc pribudne, sama zmizne.
 - **Rozhodol vlastník:** medzi zariadeniami ide len krátky text a odkaz na to, čo už v aplikácii je. Platí to pre symboly aj pre zvuky: keby pribudol výber zvonenia, zvuky budú v inštalácii a prenesie sa len meno zvuku.
@@ -44,7 +44,7 @@
 ## Symboly
 
 - 60 na zafarbenie (jeden súbor, osem farieb) a 60 farebných podľa hárkov 27 až 36, k nim 45 malých kresieb, ktoré už v aplikácii sú. Zadania sú v `docs/obrazky`.
-- **Zafarbenie:** obrázok je bielosivý, farba sa naň vynásobí v prehliadači (`mix-blend-mode: multiply` cez masku z toho istého súboru). Tieň aj ťahy štetcom ostanú.
+- **Zafarbenie:** obrázok je bielosivý, pod ním je plocha vo zvolenej farbe orezaná maskou z toho istého súboru a obrázok sa na ňu vynásobí (`mix-blend-mode: multiply`). Farba musí byť dole, inak v noci ostane okolo symbolu svetlý lem. Tieň aj ťahy štetcom ostanú.
 - **Veľkosť:** jeden má asi 6 kB, 120 je asi 0,75 MB. V prehliadači sa sťahuje, len ktorý treba; v Androide a vo Windows je v inštalácii.
 - Logá firiem tu nie sú.
 
