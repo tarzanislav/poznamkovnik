@@ -50,6 +50,8 @@ export interface Vysledok {
   readonly vyhra: boolean
   /** Body alebo ťahy; pri čase netreba, meria ho obal. */
   readonly hodnota?: number
+  /** Koľkokrát si dal človek pomôcť; taký výsledok sa medzi najlepšie neráta a obal to povie. */
+  readonly pomoci?: number
   /** Vlastný nadpis, napr. „Vyhrala Zuzka“ alebo „Remíza“. Bez neho povie obal svoje. */
   readonly nadpis?: string
   /** Veta pod nadpisom. */

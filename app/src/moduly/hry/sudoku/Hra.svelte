@@ -111,7 +111,7 @@
       vybrane = undefined
       vlna(i, tvar.susedia.map((_, j) => j), 38)
       zahrajSilno('hviezda', [20, 40, 20])
-      return stol.koniec({ vyhra: true }, 1250)
+      return stol.koniec({ vyhra: true, pomoci: stav.pomoci }, 1250)
     }
     const celky = kontrola ? doplneneCelky(stav, i) : []
     if (celky.length > 0) {

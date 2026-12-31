@@ -138,7 +138,7 @@
     const hodnota = hra.vysledok === 'cas' ? sekund : v.hodnota
     const kluc = klucVysledku(hra, obtaznost, volby)
     const doteraz = zaznam?.najlepsie?.[kluc]
-    const pocita = hra.vysledok !== undefined && hodnota !== undefined && (v.vyhra || hra.vysledok === 'body') && (hra.vysledok !== 'body' || hodnota > 0)
+    const pocita = hra.vysledok !== undefined && !v.pomoci && hodnota !== undefined && (v.vyhra || hra.vysledok === 'body') && (hra.vysledok !== 'body' || hodnota > 0)
     const novy = pocita && jeLepsi(hra.vysledok, hodnota, doteraz)
     const { rozohrana: _, ...ostatne } = zaznam ?? {}
     zaznam = novy ? { ...ostatne, najlepsie: { ...ostatne.najlepsie, [kluc]: hodnota } } : ostatne

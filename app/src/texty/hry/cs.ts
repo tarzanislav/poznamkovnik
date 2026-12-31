@@ -21,6 +21,7 @@ export const cs: TextyHier = {
     prehra: 'Dobrá hra!',
     najlepsi: (v) => `Tvůj nejlepší výsledek: ${v}`,
     novyNajlepsi: 'Tvůj nový nejlepší výsledek',
+    sPomocou: (n) => `S pomocí (${n}×), proto se neporovnává s nejlepším.`,
     esteRaz: 'Ještě jednou',
     zmenit: 'Změnit hru',
     bodov: (n) => sPoctom(n, 'bod', 'body', 'bodů'),

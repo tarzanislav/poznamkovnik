@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-// Kreslenie lúky a hada na plátno. Lúka sa nakreslí raz do zásoby, had každú snímku.
+// Kreslenie lúky a hada na plátno. Lúka sa nakreslí raz, had každú snímku.
 
 import { cele, nahodaZo } from '../nahoda'
 import type { Policko, StavHada } from './logika'
@@ -38,10 +38,7 @@ function kvietok(k: CanvasRenderingContext2D, x: number, y: number, r: number, l
   kruh(k, x, y, r * 0.34)
 }
 
-export function nakresliLuku(s: Pick<StavHada, 'stlpcov' | 'riadkov' | 'volny'>, m: Miera, ostrost: number, noc: boolean, obraz: HTMLImageElement | undefined): HTMLCanvasElement {
-  const p = document.createElement('canvas')
-  p.width = Math.round(m.sirka * ostrost)
-  p.height = Math.round(m.vyska * ostrost)
+export function nakresliLuku(p: HTMLCanvasElement, s: Pick<StavHada, 'stlpcov' | 'riadkov' | 'volny'>, m: Miera, ostrost: number, noc: boolean, obraz: HTMLImageElement | undefined): void {
   const k = p.getContext('2d')!
   k.scale(ostrost, ostrost)
   const { d, okraj: o, sirka: w, vyska: h } = m
@@ -119,7 +116,7 @@ export function nakresliLuku(s: Pick<StavHada, 'stlpcov' | 'riadkov' | 'volny'>,
     k.rect(o, o, lw, lh)
     k.stroke()
     k.setLineDash([])
-    return p
+    return
   }
   // Tieň plota na tráve
   k.save()
@@ -155,7 +152,6 @@ export function nakresliLuku(s: Pick<StavHada, 'stlpcov' | 'riadkov' | 'volny'>,
       for (const [x, y] of dve) kruh(k, b.x + (x - 0.03) * d, b.y + (y - 0.035) * d, d * 0.028)
     }
   }
-  return p
 }
 
 /** Vydutie na tele po zjedenom ovocí: koľko políčok od hlavy a aké veľké. */
@@ -252,14 +248,32 @@ export function nakresliHada(k: CanvasRenderingContext2D, s: StavHada, m: Miera,
   k.restore()
 }
 
+/** Toľko odtieňov má telo; viac oko nerozozná a každý je jeden ťah štetcom. */
+const ODTIENOV = 44
+
 function telo(k: CanvasRenderingContext2D, os: readonly Bod[], d: number, dlzka: number, polomer: (q: number) => number): void {
-  const usek = (i: number, sirka: number, dx = 0, dy = 0) => {
-    const [a, b] = [os[i]!, os[i - 1]!]
-    k.lineWidth = sirka
-    k.beginPath()
-    k.moveTo(a.x * d + dx, a.y * d + dy)
-    k.lineTo(b.x * d + dx, b.y * d + dy)
-    k.stroke()
+  /** Susedné body s rovnakou farbou a hrúbkou sa kreslia jedným ťahom, aby stíhal aj lacný telefón. */
+  const vrstva = (svetlo: number, sirka: (r: number) => number, posun = 0, farba?: string) => {
+    let pred = ''
+    let otvorene = false
+    for (let i = os.length - 1; i > 0; i--) {
+      const [a, b] = [os[i]!, os[i - 1]!]
+      const r = polomer(a.s)
+      const [krok, w] = [Math.round((a.s / dlzka) * ODTIENOV), Math.round(sirka(r) * 2) / 2]
+      const [dx, dy] = [-r * posun * 0.74, -r * posun]
+      const kluc = `${farba ? 0 : krok} ${w}`
+      if (kluc !== pred) {
+        if (otvorene) k.stroke()
+        k.strokeStyle = farba ?? farbaTela(krok / ODTIENOV, svetlo)
+        k.lineWidth = Math.max(0.5, w)
+        k.beginPath()
+        k.moveTo(a.x * d + dx, a.y * d + dy)
+        pred = kluc
+        otvorene = true
+      }
+      k.lineTo(b.x * d + dx, b.y * d + dy)
+    }
+    if (otvorene) k.stroke()
   }
   // Tieň na tráve naraz, aby sa úseky v ňom neprekrývali.
   k.strokeStyle = 'rgb(16 52 28 / 0.13)'
@@ -272,20 +286,10 @@ function telo(k: CanvasRenderingContext2D, os: readonly Bod[], d: number, dlzka:
     k.lineWidth = d * sirka
     k.stroke()
   }
-  for (let i = os.length - 1; i > 0; i--) {
-    k.strokeStyle = farbaTela(os[i]!.s / dlzka, -19)
-    usek(i, polomer(os[i]!.s) * 2 + d * 0.075)
-  }
-  for (let i = os.length - 1; i > 0; i--) {
-    k.strokeStyle = farbaTela(os[i]!.s / dlzka, 0)
-    usek(i, polomer(os[i]!.s) * 2)
-  }
+  vrstva(-19, (r) => r * 2 + d * 0.075)
+  vrstva(0, (r) => r * 2)
   // Svetlejší chrbát a na ňom úzky odlesk robia z čiary valec.
-  for (let i = os.length - 1; i > 0; i--) {
-    const r = polomer(os[i]!.s)
-    k.strokeStyle = farbaTela(os[i]!.s / dlzka, 9)
-    usek(i, r * 1.15, -r * 0.14, -r * 0.2)
-  }
+  vrstva(9, (r) => r * 1.15, 0.2)
   // Vzor: dvojice svetlých bodiek na každom políčku
   let dalsia = 0.9
   for (let i = 1; i < os.length; i++) {
@@ -298,16 +302,10 @@ function telo(k: CanvasRenderingContext2D, os: readonly Bod[], d: number, dlzka:
       const r = polomer(dalsia)
       k.fillStyle = farbaTela(dalsia / dlzka, -13)
       for (const strana of [-0.42, 0.42]) kruh(k, x * d + nx * r * strana, y * d + ny * r * strana, r * 0.17)
-      k.fillStyle = 'rgb(255 255 220 / 0.5)'
-      kruh(k, x * d, y * d, r * 0.13)
       dalsia += 0.5
     }
   }
-  k.strokeStyle = 'rgb(255 255 255 / 0.3)'
-  for (let i = os.length - 1; i > 0; i--) {
-    const r = polomer(os[i]!.s)
-    if (dlzka - os[i]!.s > 0.5) usek(i, r * 0.24, -r * 0.34, -r * 0.46)
-  }
+  vrstva(0, (r) => r * 0.24, 0.46, 'rgb(255 255 255 / 0.3)')
 }
 
 function hlava(k: CanvasRenderingContext2D, h: Bod, d: number, v: VolbyHada): void {

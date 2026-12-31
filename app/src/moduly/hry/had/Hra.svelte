@@ -36,7 +36,9 @@
 
   let m: Miera = { d: 20, okraj: 13, sirka: 1, vyska: 1 }
   let ostrost = 1
-  let luka: HTMLCanvasElement | undefined
+  let pismo = 'sans-serif'
+  /** Lúka je pod hadom na vlastnom plátne a kreslí sa len pri zmene rozmeru, inak by ju lacný telefón prekresľoval 60-krát za sekundu. */
+  let podklad: HTMLCanvasElement
   let obrazLuky: HTMLImageElement | undefined
   let obrazHlavy: HTMLImageElement | undefined
   let ovocie: ReadonlyMap<string, HTMLImageElement> = new Map()
@@ -54,20 +56,28 @@
   let snimka = 0
   let naposledy = 0
   let noc = false
+  /** Keď zariadenie nestíha 60 snímok, uberie sa najprv ostrosť hada a potom motýle; pohyb musí ostať plynulý. */
+  let jakost = 2
+  let priemer = 16
 
   function zmer() {
     if (!stav) return
     const { width, height } = miesto.getBoundingClientRect()
     if (width < 40 || height < 40) return
     m = miera(width, height, stav)
-    ostrost = Math.min(3, devicePixelRatio || 1)
-    platno.width = Math.round(m.sirka * ostrost)
-    platno.height = Math.round(m.vyska * ostrost)
-    platno.style.width = `${m.sirka}px`
-    platno.style.height = `${m.vyska}px`
-    platno.style.borderRadius = `${m.d * 0.8}px`
+    const jemne = Math.min(3, devicePixelRatio || 1)
+    // Hada treba kresliť 60-krát za sekundu, na veľkej obrazovke preto stačí o kúsok menej bodov než stojacej lúke.
+    ostrost = Math.min(2, jemne, Math.sqrt(1_900_000 / (m.sirka * m.vyska))) * [0.5, 0.7, 1][jakost]!
+    for (const [p, bodov] of [[platno, ostrost], [podklad, jemne]] as const) {
+      p.width = Math.round(m.sirka * bodov)
+      p.height = Math.round(m.vyska * bodov)
+      p.style.width = `${m.sirka}px`
+      p.style.height = `${m.vyska}px`
+    }
+    podklad.style.borderRadius = `${m.d * 0.8}px`
+    pismo = getComputedStyle(platno).fontFamily
     noc = document.documentElement.dataset.rezim === 'noc'
-    luka = nakresliLuku(stav, m, ostrost, noc, obrazLuky)
+    nakresliLuku(podklad, stav, m, jemne, noc, obrazLuky)
     kresli()
   }
 
@@ -95,10 +105,9 @@
   }
 
   function kresli() {
-    if (!stav || !luka) return
-    k.setTransform(1, 0, 0, 1, 0, 0)
-    k.drawImage(luka, 0, 0)
-    k.scale(ostrost, ostrost)
+    if (!stav) return
+    k.setTransform(ostrost, 0, 0, ostrost, 0, 0)
+    k.clearRect(0, 0, m.sirka, m.vyska)
     const { ovocie: o, hviezda } = stav
     vec(o.druh, o, narodene)
     if (hviezda) {
@@ -129,13 +138,13 @@
       pohlad: Math.atan2(ciel.y - h.y, ciel.x - h.x),
     })
     if (naraz) hviezdicky(h)
-    if (!pokoj) nakresliZivot(k, cas, m.sirka, m.vyska, m.d, noc)
+    if (!pokoj && jakost > 0) nakresliZivot(k, cas, m.sirka, m.vyska, m.d, noc)
     k.textAlign = 'center'
     for (const n of napisy) {
       const q = n.zije / 0.95
       const s = stred(n)
       k.globalAlpha = q > 0.6 ? (1 - q) / 0.4 : 1
-      k.font = `800 ${m.d * (n.velky ? 0.95 : 0.72) * Math.min(1, 0.5 + q * 4)}px ${getComputedStyle(platno).fontFamily}`
+      k.font = `800 ${m.d * (n.velky ? 0.95 : 0.72) * Math.min(1, 0.5 + q * 4)}px ${pismo}`
       k.lineWidth = m.d * 0.17
       k.lineJoin = 'round'
       k.strokeStyle = 'rgb(20 60 34 / 0.85)'
@@ -206,14 +215,20 @@
     naraz = cas
     zahrajSilno('zle', [60, 40, 90])
     iskri(stav!.telo[0]!, ['#fff6c9', '#ffd84d', '#8bd06a'], 18, m.d * 7)
-    void animuj(platno, [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `translate(${x}px, ${x / 2}px)` })), { duration: 380, easing: 'linear' })
+    for (const p of [platno, podklad]) void animuj(p, [0, -7, 6, -4, 3, 0].map((x) => ({ transform: `translate(${x}px, ${x / 2}px)` })), { duration: 380, easing: 'linear' })
     stol.koniec({ vyhra: false, hodnota: stav!.body, nadpis: t.prehra }, 1500)
   }
 
   function bez(teraz: number) {
     snimka = requestAnimationFrame(bez)
     const dt = Math.min(0.06, (teraz - naposledy) / 1000)
+    priemer += (Math.min(100, teraz - naposledy) - priemer) * 0.02
     naposledy = teraz
+    if (priemer > 27 && jakost > 0 && document.visibilityState === 'visible') {
+      jakost--
+      priemer = 16
+      zmer()
+    }
     cas += dt
     if (stav && !caka && !koniec && stol.bezi) {
       if (odklad > 0) odklad -= dt
@@ -336,6 +351,7 @@
     <Udaj popis={t.dlzka} hodnota={dlzka} />
   </div>
   <div class="miesto" bind:this={miesto}>
+    <canvas class="luka" bind:this={podklad} aria-hidden="true"></canvas>
     <canvas bind:this={platno} aria-label={t.plocha}></canvas>
     {#if caka}<p class="rada">{t.zacni}</p>{/if}
   </div>
@@ -372,9 +388,11 @@
   }
   canvas {
     position: absolute;
-    box-shadow: var(--tien-2);
     filter: var(--cf);
     font-family: var(--pismo);
+  }
+  .luka {
+    box-shadow: var(--tien-2);
   }
   .rada {
     position: absolute;
@@ -387,7 +405,6 @@
     font-weight: 620;
     text-align: center;
     pointer-events: none;
-    animation: vznasaj calc(var(--pohyb) * 7) ease-in-out infinite alternate;
   }
   .smery {
     display: none;
@@ -457,9 +474,9 @@
       transform: translateY(-7px);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: no-preference) {
     .rada {
-      animation: none;
+      animation: vznasaj calc(var(--pohyb) * 7) ease-in-out infinite alternate;
     }
   }
 </style>

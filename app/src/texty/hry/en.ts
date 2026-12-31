@@ -21,6 +21,7 @@ export const en: TextyHier = {
     prehra: 'Good game!',
     najlepsi: (v) => `Your best result: ${v}`,
     novyNajlepsi: 'Your new best result',
+    sPomocou: (n) => `With hints (${n}×), so it isn’t compared with your best.`,
     esteRaz: 'Play again',
     zmenit: 'Change game',
     bodov: (n) => `${n} ${tvarDvoch(n, 'point', 'points')}`,

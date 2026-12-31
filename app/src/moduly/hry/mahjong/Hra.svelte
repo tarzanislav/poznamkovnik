@@ -78,7 +78,7 @@
   let doska = $state<HTMLElement>()
   const prvok = (id: number) => doska?.querySelector<HTMLElement>(`[data-id="${id}"]`)
 
-  const uloz = () => stol.uloz({ stavba, kamene: kamene.map(cisty), vzate: vzate.map(([a, b]) => [cisty(a), cisty(b)] as const) })
+  const uloz = () => stol.uloz({ stavba, kamene: kamene.map(cisty), vzate: vzate.map(([a, b]) => [cisty(a), cisty(b)] as const), pomoci })
   const cisty = ({ x, y, z, obraz }: Kus): Kamen => ({ x, y, z, obraz })
 
   let naposledy = 0
@@ -131,7 +131,7 @@
     dokonci()
   }
   function dokonci() {
-    if (kamene.length === 0 && letia.length === 0) stol.koniec({ vyhra: true }, 500)
+    if (kamene.length === 0 && letia.length === 0) stol.koniec({ vyhra: true, pomoci }, 500)
   }
 
   function vrat() {
@@ -147,10 +147,12 @@
   }
 
   let nabudnute = 0
+  let pomoci = Number(zaciatok.pomoci) || 0
   function pomoz() {
     const d = dvojice(kamene)
     if (d.length === 0 || miesa || !stol.bezi) return
     zahraj('pomoc')
+    pomoci++
     vybrany = undefined
     // Ďalšie ťuknutie ukáže inú dvojicu.
     rada = d[nabudnute++ % d.length]!.map((k) => k.id)

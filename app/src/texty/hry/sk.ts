@@ -21,6 +21,7 @@ export const sk = {
     prehra: 'Dobrá hra!',
     najlepsi: (v: string) => `Tvoj najlepší výsledok: ${v}`,
     novyNajlepsi: 'Tvoj nový najlepší výsledok',
+    sPomocou: (n: number) => `S pomocou (${n}×), preto sa neporovnáva s najlepším.`,
     esteRaz: 'Ešte raz',
     zmenit: 'Zmeniť hru',
     bodov: (n: number) => sPoctom(n, 'bod', 'body', 'bodov'),

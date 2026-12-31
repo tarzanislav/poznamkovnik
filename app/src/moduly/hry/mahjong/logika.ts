@@ -135,6 +135,8 @@ export interface StavMahjongu {
   readonly kamene: readonly Kamen[]
   /** Vzaté dvojice od posledného miešania, na krok späť. */
   readonly vzate: readonly (readonly [Kamen, Kamen])[]
+  /** Koľkokrát si človek dal ukázať dvojicu. */
+  readonly pomoci?: number
 }
 export function platny(s: unknown, obrazkov: number): s is StavMahjongu {
   const h = s as Partial<StavMahjongu> | null | undefined

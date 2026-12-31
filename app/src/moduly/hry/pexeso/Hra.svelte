@@ -130,7 +130,7 @@
     <div class="doska" role="group" aria-label={htxt().hry['pexeso']!.nazov} bind:this={doska} onkeydown={klaves} style:--w="{w}px" style:--h="{h}px" style:grid-template-columns="repeat({plan.stlpcov}, {w}px)" style:gap="{MEDZERA}px">
       {#each stav.karty as c, i (i)}
         {@const lic = stav.otocene.includes(i) || stav.nasiel[i] !== -1}
-        <button type="button" class="karta" class:lic class:najdena={stav.nasiel[i] !== -1} class:pokojne={malyPohyb()} aria-label={popis(i)} aria-pressed={lic} onclick={() => tukni(i)}>
+        <button type="button" class="karta" class:lic class:najdena={stav.nasiel[i] !== -1} aria-label={popis(i)} aria-pressed={lic} onclick={() => tukni(i)}>
           <span class="vnutro">
             <span class="strana rub" class:obraz={rub} style:--rub={rub ? `url("${rub}")` : undefined}>
               {#if !rub}<svg viewBox="0 0 60 73" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vzor-rubu" /></svg>{/if}
@@ -372,9 +372,6 @@
   .karta:focus-visible {
     outline: 3px solid oklch(99% 0 0);
     outline-offset: 3px;
-  }
-  .pokojne .vnutro {
-    transition: none;
   }
   .sklad {
     position: absolute;

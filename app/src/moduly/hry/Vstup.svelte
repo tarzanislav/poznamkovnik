@@ -45,7 +45,7 @@
   const meno = (c: Clen) => c.meno || txt().spolocne.ja
   const zviera = (i: number) => obrazokZvierata(rodina.find((c) => c.id === miesta[i])?.zviera)
 
-  const spusti = () => hraj(obtaznost, { ...volby }, miesta.slice(0, kolko).map((m) => (rodina.some((c) => c.id === m) ? m : '')))
+  const spusti = () => hraj(obtaznost, { ...volby }, (hra.hraci ? miesta.slice(0, kolko) : ['']).map((m) => (rodina.some((c) => c.id === m) ? m : '')))
 </script>
 
 <div class="vstup">

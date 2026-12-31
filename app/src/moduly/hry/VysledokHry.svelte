@@ -23,6 +23,7 @@
     {#if vysledok.hodnota !== undefined}<p class="cislo cisla">{cislo(vysledok.hodnota)}</p>{/if}
     {#if vysledok.novy}<p class="novy">{t.novyNajlepsi}</p>
     {:else if vysledok.najlepsi !== undefined}<p class="tlmene cisla">{t.najlepsi(cislo(vysledok.najlepsi))}</p>{/if}
+    {#if vysledok.pomoci}<p class="text">{t.sPomocou(vysledok.pomoci)}</p>{/if}
     {#if vysledok.text}<p class="text">{vysledok.text}</p>{/if}
     <button class="tl hlavne siroke" onclick={znova}>{t.esteRaz}</button>
     <button class="tl siroke" onclick={ine}>{t.zmenit}</button>
@@ -33,7 +34,7 @@
   .zaclona {
     position: absolute;
     inset: 0;
-    z-index: 6;
+    z-index: 3;
     display: grid;
     align-items: center;
     justify-items: center;
