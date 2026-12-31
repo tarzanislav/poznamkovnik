@@ -36,15 +36,17 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
-  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !ZNAK_CASTI.test(s), strop: 820 },
-  // Farebné znaky častí v menu, pri nadpisoch a na Prehľade. Vektorové majú spolu 9 kB; ďalej je miesto na dvanásť
-  // maľovaných ikon 96 × 96, ktoré ich nahradia. Menu vidí každý hneď, preto prídu všetky a vopred.
-  { nazov: 'znaky častí', patri: (s) => ZNAK_CASTI.test(s), strop: 110 },
+  // Pokojná krajina vo dne a v noci pridala 39 kB; stiahne sa len tomu, kto si taký vzhľad zvolí.
+  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !ZNAK_CASTI.test(s), strop: 860 },
+  // Farebné znaky častí v menu, pri nadpisoch a na Prehľade: trinásť maľovaných 96 × 96 (55 kB) a vektorové ako náhrada (8 kB).
+  // Menu vidí každý hneď a musí ho mať aj bez internetu, preto sú v základnej inštalácii.
+  { nazov: 'znaky častí', patri: (s) => ZNAK_CASTI.test(s), strop: 75 },
   // 104 receptov zbierky a štyri všeobecné, každý v dvoch veľkostiach: malý má najviac 6 kB, veľký 25 kB. Nikto ich
   // nesťahuje dopredu; prídu, až keď ich má človek pred sebou. Strop chráni inštalátor a aplikáciu pre Android.
   { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 3300 },
   // Znaky oddelení, kategórií, dní a termínov a obrázky prázdnych obrazoviek; tiež až keď ich človek vidí.
-  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 660 },
+  // Šesť pozdravov na Prehľade a päť kresieb prvého spustenia, kódu, tabule a jedálnička 255 kB, nástroje v Nastaveniach 55 kB.
+  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 960 },
   // 120 symbolov k odkazom a kartičkám; v prehliadači prídu len tie, ktoré niekto použil alebo si z nich vyberá.
   { nazov: 'symboly', patri: (s) => SYMBOL.test(s), strop: 660 },
 ]

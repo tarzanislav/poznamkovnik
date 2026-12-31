@@ -31,11 +31,17 @@ STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3, "symbol": 4, "symbol-biely": 4, "m
 #: Kde sú hárky v priečinku s výsledkami.
 PRIECINKY = {"jedlo": "jedla", "ikona": "ikony/{:02d}", "scena": "prazdne-obrazovky", "symbol": "symboly", "symbol-biely": "symboly-na-zafarbenie", "menu": "menu", "pozadie": "pozadia"}
 #: Kresby v aplikácii majú meno `kresba-<skupina>-<id>.webp`; to isté id je vo viacerých skupinách.
-SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin"}
+#: Hárky 41 a 42 majú skupinu už v mene (pozdrav-rano, zaciatok-kod).
+SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin", 40: "nastroj"}
 #: Nakreslené, ale žiadna obrazovka ich zatiaľ nepoužíva.
-BEZ_OBRAZOVKY = {"nakup-kosik-prazdny", "nakup-kosik-plny", "prazdne-fotky", "prazdne-ucitel", "den-dieta"}
-#: Hárok s ikonami hlavného menu ide do aplikácie ako `menu-<id>.webp`.
+BEZ_OBRAZOVKY = {"nakup-kosik-prazdny", "nakup-kosik-plny", "prazdne-fotky", "prazdne-ucitel", "den-dieta", "nastroj-zapisat", "nastroj-ochrana", "nastroj-fotka", "zaciatok-ochrana"}
+#: Hárok s ikonami hlavného menu ide do aplikácie ako `menu-<id>.webp`, malý a orezaný až po obrázok: v dlaždici má 28 bodov
+#: a je v základnej inštalácii. „Viac“ sa zloží zo štyroch častí, ktoré sú pod ním na začiatku.
 MENU = 39
+ZNAK = (96, 5_000)
+VIAC = ("nastenka", "recepty", "dni", "rozpocet")
+#: Do aplikácie idú scény menšie než do zásoby; na výšku majú najviac 150 bodov.
+SCENA_V_APLIKACII = (360, 26_000)
 #: Koľko bodov sa z okraja štvorca odreže, aby v ňom neostala rozmazaná biela hrana.
 OKRAJ = 4
 
@@ -118,6 +124,15 @@ def bielosiva(obrazok: Image.Image) -> Image.Image:
     return Image.fromarray(np.dstack([svetlost] * 3 + [body[..., 3]]).astype(np.uint8), "RGBA")
 
 
+def znak(obrazok: Image.Image, strana: int) -> Image.Image:
+    """Obrázok bez prázdneho okraja v strede štvorca."""
+    orez = obrazok.crop(obrazok.getchannel("A").point(lambda a: 255 if a > 24 else 0).getbbox())
+    dlhsia = max(orez.size)
+    von = Image.new("RGBA", (dlhsia, dlhsia), (0, 0, 0, 0))
+    von.paste(orez, ((dlhsia - orez.width) // 2, (dlhsia - orez.height) // 2))
+    return von.resize((strana, strana), Image.Resampling.LANCZOS)
+
+
 def main() -> None:
     volby = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(volby) != 2:
@@ -139,9 +154,12 @@ def main() -> None:
         if druh == "pozadie":
             cely = harok.convert("RGB")
             cely.thumbnail((POZADIE[0], POZADIE[0]), Image.Resampling.LANCZOS)
-            (priecinok / f"{h['policka'][0]['id']}.webp").write_bytes(webp(cely, POZADIE[1]))
+            (priecinok / f"{h['policka'][0]['id']}.webp").write_bytes(bajty := webp(cely, POZADIE[1]))
+            if do_aplikacie:
+                (KOREN / "app/src/obrazky" / f"{h['policka'][0]['id']}.webp").write_bytes(bajty)
             print(f"{h['cislo']:02d}: pozadie {cely.width} × {cely.height}")
             continue
+        cele: dict[str, Image.Image] = {}
         for i, (p, (x0, y0, x1, y1)) in enumerate(zip(h["policka"], policka(harok, druh, len(h["policka"])), strict=True), 1):
             nahrada = nahrady.get((h["cislo"], i))
             if druh == "jedlo":
@@ -152,15 +170,23 @@ def main() -> None:
                 strana, najviac = SCENA if druh == "scena" else IKONA
                 cela = Image.open(nahrada).convert("RGBA") if nahrada else harok.crop((x0, y0, x1, y1))
                 hotove = {f"{p['id']}.webp": webp(kresba(bielosiva(cela) if druh == "symbol-biely" else cela, strana, druh != "scena"), najviac)}
-                if h["cislo"] == MENU and do_aplikacie:
-                    (KOREN / "app/src/obrazky" / f"menu-{p['id']}.webp").write_bytes(next(iter(hotove.values())))
+                cele[p["id"]] = cela
             for meno, bajty in hotove.items():
                 (priecinok / meno).write_bytes(bajty)
                 kluc = f"{SKUPINY.get(h['cislo'])}-{p['id']}"
-                if do_aplikacie and h["cislo"] < 27 and kluc not in BEZ_OBRAZOVKY:
+                if h["cislo"] in (41, 42):
+                    kluc, bajty = p["id"], webp(kresba(cele[p["id"]], SCENA_V_APLIKACII[0], False), SCENA_V_APLIKACII[1])
+                if do_aplikacie and (h["cislo"] < 27 or 40 <= h["cislo"] <= 42) and kluc not in BEZ_OBRAZOVKY:
                     (KOREN / "app/src/obrazky" / (meno if druh == "jedlo" else f"kresba-{kluc}.webp")).write_bytes(bajty)
+        if h["cislo"] == MENU and do_aplikacie:
+            viac = Image.new("RGBA", (ZNAK[0], ZNAK[0]), (0, 0, 0, 0))
+            strana = ZNAK[0] * 15 // 32
+            for i, meno in enumerate(VIAC):
+                viac.paste(znak(cele[meno], strana), (i % 2 * (ZNAK[0] - strana), i // 2 * (ZNAK[0] - strana)))
+            for meno, obrazok in {**{m: znak(o, ZNAK[0]) for m, o in cele.items()}, "viac": viac}.items():
+                (KOREN / "app/src/obrazky" / f"menu-{meno}.webp").write_bytes(webp(obrazok, ZNAK[1]))
         print(f"{h['cislo']:02d}: {len(h['policka'])} políčok" + "".join(f", {i}. je nahradené" for c, i in nahrady if c == h["cislo"]))
-    if do_aplikacie:
+    if do_aplikacie and farby:
         (KOREN / "app/src/moduly/recepty/jedla.json").write_text(json.dumps(dict(sorted(farby.items())), indent=1) + "\n", "utf-8")
 
 

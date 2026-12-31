@@ -33,14 +33,14 @@
     <div>
       <p class="pozdrav">{htxt().pozdrav(hodina)}</p>
       <h2><time datetime={spolocne.dnes}>{datum}</time></h2>
+      {#if dnesMa}<p class="meniny">{htxt().meniny(dnesMa)}</p>{/if}
+      {#if zajtraMa}<p class="zajtra">{htxt().meninyZajtra(zajtraMa)}</p>{/if}
     </div>
-    <Pozdrav {hodina} sviatok={sviatkyDnes.length > 0} oslava={spolocne.blizkeDni.some((v) => v.datum === spolocne.dnes && v.den.druh !== 'pamiatka')} />
+    <Pozdrav dnes={spolocne.dnes} {hodina} narodeniny={spolocne.blizkeDni.some((v) => v.o === 0 && v.den.druh === 'narodeniny')} />
   </div>
   {#each sviatkyDnes as s (s.id)}
     <p class="sviatok"><Ikona meno="hviezda" velkost={22} /><span><b>{htxt().sviatky[s.id]}</b><br />{popisSviatku(s, htxt())}</span></p>
   {/each}
-  {#if dnesMa}<p class="meniny">{htxt().meniny(dnesMa)}</p>{/if}
-  {#if zajtraMa}<p class="zajtra">{htxt().meninyZajtra(zajtraMa)}</p>{/if}
   {#if spolocne.krajina.nacitane && krajina === undefined}
     <button class="tl" onclick={() => (vyber = true)}><Ikona meno="kalendar" velkost={22} />{htxt().vybratKrajinu}</button>
   {/if}

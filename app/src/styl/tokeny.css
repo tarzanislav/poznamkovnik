@@ -416,17 +416,18 @@
   --f-chrbat: oklch(var(--zsl) calc(var(--c) * 2) var(--h));
 }
 
-/* ─────────── farby častí ─────────── odtiene sú od seba aspoň 25° a susedia v menu sa nepodobajú */
-.c-prehlad { --hc: 243; }
-.c-poznamky { --hc: 163; }
-.c-nakupy { --hc: 58; }
-.c-pripomienky { --hc: 295; }
-.c-nastenka { --hc: 205; }
+/* ─────────── farby častí ─────────── Dlaždica má inú farbu než maľovaný obrázok na nej, aby z nej vystúpil (zvonček na
+ * fialovej, dom na oblohe). Susedia v menu sa nepodobajú. */
+.c-prehlad { --hc: 235; }
+.c-poznamky { --hc: 155; }
+.c-nakupy { --hc: 62; }
+.c-pripomienky { --hc: 300; }
+.c-nastenka { --hc: 200; }
 .c-recepty { --hc: 30; }
 .c-dni { --hc: 355; }
-.c-rozpocet { --hc: 130; }
-.c-napady { --hc: 92; }
-.c-ucitel { --hc: 268; }
+.c-rozpocet { --hc: 125; }
+.c-napady { --hc: 265; }
+.c-ucitel { --hc: 95; }
 .c-rodina { --hc: 325; }
 /* denná doba pri pozdrave na Prehľade */
 .c-rano { --hc: 48; }

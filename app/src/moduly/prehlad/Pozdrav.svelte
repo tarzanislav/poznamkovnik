@@ -1,33 +1,36 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Obrázok pri pozdrave: maľovaná kresba pozdrav-<čas>.webp (rano, den, vecer, noc, sviatok, oslava). Kým niektorá chýba,
-     ukáže sa najbližšia iná, a keď nie je žiadna, farebná dlaždica s dennou dobou. Stačí ju vložiť do priečinka obrazky. -->
-<script lang="ts" module>
-  const KRESBY = import.meta.glob<string>('../../obrazky/pozdrav-*.webp', { eager: true, query: '?url', import: 'default' })
-</script>
-
+<!-- Kresba pri pozdrave podľa dennej doby; na Vianoce, na Silvestra a v deň narodenín je sviatočná. Stojí vedľa textu, nikdy
+     pod ním. Kým sa nestiahne (prvýkrát bez internetu), zastúpi ju dlaždica s dennou dobou. -->
 <script lang="ts">
-  import { ulozNaNeskor } from '../../lib/pismo'
+  import Kresba from '../../prvky/Kresba.svelte'
   import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
-  let { hodina, sviatok, oslava }: { hodina: number; sviatok: boolean; /** Dnes má niekto z blízkych svoj deň. */ oslava: boolean } = $props()
+  let { dnes, hodina, narodeniny }: { /** RRRR-MM-DD */ dnes: string; hodina: number; narodeniny: boolean } = $props()
 
   /** Rovnaké hranice má slovo pozdravu (texty/prehlad). */
   const cas = $derived(hodina >= 5 && hodina < 9 ? 'rano' : hodina >= 9 && hodina < 18 ? 'den' : 'vecer')
-  const kresba = $derived([oslava && 'oslava', sviatok && 'sviatok', (hodina >= 22 || hodina < 5) && 'noc', cas].map((x) => KRESBY[`../../obrazky/pozdrav-${x}.webp`]).find(Boolean))
-  let chyba = $state<string>()
+  const kresba = $derived(narodeniny ? 'oslava' : /-12-(24|25|26|31)$/.test(dnes) ? 'sviatok' : hodina >= 22 || hodina < 5 ? 'noc' : cas)
 </script>
 
-{#if kresba && chyba !== kresba}
-  <img src={kresba} alt="" decoding="async" onload={() => ulozNaNeskor(kresba)} onerror={() => (chyba = kresba)} />
-{:else}
-  <ZnakCasti cast={cas} obraz="blok-{cas}" velkost={56} />
-{/if}
+<div>
+  <Kresba meno="pozdrav-{kresba}" velkost={104} scena>
+    {#snippet inak()}<ZnakCasti cast={cas} obraz="blok-{cas}" velkost={56} />{/snippet}
+  </Kresba>
+</div>
 
 <style>
-  img {
+  /* Buď je na kresbu dosť miesta, alebo nie je vôbec: násobok tisícom urobí z chýbajúceho miesta nulu a rem počíta aj so
+     zväčšeným písmom. */
+  div {
+    display: grid;
     flex: none;
-    width: clamp(56px, 26%, 104px);
-    aspect-ratio: 1;
-    object-fit: contain;
+    place-items: center;
+    width: clamp(0px, calc((100% - 14.5rem) * 1000), min(39%, 152px));
+    overflow: hidden;
+  }
+  div :global(.kresba) {
+    height: auto;
+    width: 100%;
+    max-height: 124px;
   }
 </style>

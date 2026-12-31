@@ -1,17 +1,19 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Farebný znak časti aplikácie v mäkkej dlaždici: v menu, pri nadpise obrazovky a pri bloku na Prehľade. Je to ozdoba,
-     vedľa vždy stojí slovo. Kresba menu-<id>.webp (96 × 96, priehľadné pozadie) má prednosť pred vektorovou menu-<id>.svg;
-     stačí ju vložiť do priečinka obrazky. -->
+     vedľa vždy stojí slovo. Maľovaný obrázok menu-<id>.webp má prednosť; keď sa nenačíta, zastúpi ho vektorový menu-<id>.svg.
+     Kým sa načítava, je tu farebná dlaždica, takže nič nepreblikne. -->
 <script lang="ts" module>
   const SUBORY = import.meta.glob<string>('../obrazky/{menu,blok}-*.{webp,svg}', { eager: true, query: '?url', import: 'default' })
 </script>
 
 <script lang="ts">
   let { cast, velkost = 34, hlava = false, obraz = `menu-${cast}` }: { /** Id modulu, alebo „viac“; určuje farbu. */ cast: string; velkost?: number; /** Pri nadpise obrazovky; kde by nadpisu nenechal dosť miesta (malý telefón, veľké písmo), tam nie je. */ hlava?: boolean; /** Iný obrázok v tej istej farbe, napríklad `blok-agenda`. */ obraz?: string } = $props()
-  const subor = $derived(SUBORY[`../obrazky/${obraz}.webp`] ?? SUBORY[`../obrazky/${obraz}.svg`])
+  const najdi = (pripona: string) => SUBORY[`../obrazky/${obraz}.${pripona}`]
+  let zle = $state(false)
+  const maluje = $derived(!zle && najdi('webp'))
 </script>
 
-<span class="znak-casti c-{cast}" class:hlava style:--k={hlava ? undefined : `${velkost}px`} aria-hidden="true"><img src={subor} alt="" draggable="false" /></span>
+<span class="znak-casti c-{cast}" class:hlava style:--k={hlava ? undefined : `${velkost}px`} aria-hidden="true"><img class:maluje src={maluje || najdi('svg')} alt="" draggable="false" onerror={() => (zle = true)} /></span>
 
 <style>
   .znak-casti {
@@ -29,6 +31,13 @@
     aspect-ratio: 1;
     object-fit: contain;
     filter: var(--cf);
+  }
+  .maluje {
+    width: 86%;
+  }
+  /* Štyri obrázočky siahajú až do rohov, do zaoblenia by sa nezmestili. */
+  .c-viac .maluje {
+    width: 72%;
   }
   /* Buď celý, alebo vôbec: násobok tisícom urobí z chýbajúceho miesta nulu. rem počíta aj so zväčšeným písmom. */
   .hlava {
