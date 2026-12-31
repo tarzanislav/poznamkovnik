@@ -152,8 +152,11 @@ Zapečatenie pre autora, jeho podpis (`pn1-autor`) aj odpoveď odosielateľovi p
 
 ## 11. Poradie prác
 
-1. Primitíva a formáty 2 v `protokol` a `jadro/sifrovanie`, vektory. **Hotové 31. 12.**
-2. Server: protokol 2, `povys`, overenie oboch podpisov. **Hotové 31. 12.**, chýba záloha.
-3. Klient: prihlásenie, prechod účtu, rodina, párovanie.
-4. Skúšky: rodina s verziou 0.5.0, prechod, zariadenie, ktoré spalo, pád v každom kroku, návrat servera pred prechodom, slabý telefón.
-5. Nezávislá kontrola kódu, vydanie s vypnutým prechodom, vlastník prejde prvý, automatické zapnutie v ďalšom vydaní.
+Stav k 31. 12. 2026, všetko vypnuté:
+
+1. **Hotové:** primitíva a formáty 2 v `protokol` a `jadro/sifrovanie`, úradné vektory; reťaz, balíky a výroky.
+2. **Hotové:** server – protokol 2, `povys` účtu aj rodiny, záloha.
+3. **Hotové:** aplikácia – prihlásenie, prechod účtu, výroky, prepis zálohy, obnova po strate servera (`JadroImpl.prejdiNaOchranu2`, nič ju nevolá).
+4. **Chýba:** prechod rodiny v aplikácii (dokument `karty`, `povys`, nové balíky, spoločné zariadenie), párovanie, obrazovka v Nastaveniach a v Rodine, odkazy autorovi, druhý podpis aktualizácie Windows, vzorka `sifrovanie-v2.json` a riadky v `nemenne-hodnoty.md` tesne pred vydaním.
+5. **Skúšky, ktoré ešte treba:** pád v každom kroku, zariadenie, ktoré spalo, rodina s rôznymi verziami, slabý telefón. Hotové: aplikácia 0.5.0 s novým serverom a návrat servera pred prechodom (j12 až j14).
+6. Nezávislá kontrola kódu, vydanie s vypnutým prechodom, vlastník prejde prvý, automatické zapnutie v ďalšom vydaní.
