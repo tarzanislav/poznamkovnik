@@ -1,6 +1,6 @@
 # 0020 – Android: zobudenie na pozadí a nákup na ploche
 
-- Stav: návrh z 30. 12. 2026 na pokyn vlastníka. Prvá časť (zobudenie) je overená v emulátore.
+- Stav: návrh z 30. 12. 2026 na pokyn vlastníka, všetky štyri kroky sú hotové. Zobudenie je overené v emulátore, odškrtávanie z plochy tam ešte nebežalo.
 - Týka sa len aplikácie pre Android zo súboru (APK). Webová aplikácia widget vedieť nemôže a upozornenia má cez Web Push (0009 B1, 0019).
 
 ## Prečo najprv zobudenie
@@ -29,7 +29,7 @@ Zoznam na ploche, ktorý ukazuje stav z posledného otvorenia aplikácie, by v o
 - **Predvolený spoločný zoznam rodiny**, bez rodiny môj. Len veci, ktoré ešte treba kúpiť, v tom istom poradí ako v aplikácii. Zoznam len pre dospelých sa na plochu nedá, býva v ňom darček.
 - Názov a množstvo. Zmestí sa ich toľko, aký vysoký si človek zoznam na ploche urobí; zvyšok je „+ 7“. Posúvať sa v ňom nedá: na to by systém potreboval službu, ktorú si obrazovka telefónu pýta sama, a za posúvanie to nestojí.
 - **Kedy sa naposledy pozrel na server**, napríklad „30. 12. 17:05“. Bez toho by človek nevedel, či zoznamu veriť. Deň je tam vždy: keď telefón aplikáciu uspí, text sám neprepíše a samotné „17:05“ by na druhý deň klamalo.
-- Ťuknutie otvorí Nákupy. Odškrtávanie je ďalší krok, pozri nižšie.
+- Ťuknutie na vec ju odškrtne, ťuknutie inde otvorí Nákupy; pozri nižšie.
 - Nepriehľadný podklad vo dne aj v noci, veľkosť písma podľa telefónu, jazyk podľa aplikácie.
 - Pridáva sa v ponuke Nákupov cez „Dať nákup na plochu telefónu“; telefón sa ešte opýta. Ponuka je len pri zozname, ktorý tam naozaj bude, a len kým na ploche nie je. Dá sa aj podržaním prsta na ploche.
 
@@ -40,11 +40,11 @@ Zoznam na ploche je rozšifrovaný text mimo aplikácie. Kreslí ho systém a pr
 | Situácia | Čo sa stane |
 | --- | --- |
 | nikto si ho nepridal | nič sa nekreslí ani neukladá |
-| súbor v telefóne | zašifrovaný kľúčom z Android Keystore, vlastným, nie tým od účtu; nejde do zálohy |
+| súbory v telefóne (zoznam a rad ťuknutí) | zašifrované kľúčom z Android Keystore, vlastným, nie tým od účtu; nejdú do zálohy |
 | zamknutý telefón | nový Android dovoľuje dať na zamknutú obrazovku každý widget; tento to má zakázané (`not_keyguard`) |
 | reštart, ešte neodomknutý | len „Otvor Poznámkovník“, údaje sú zamknuté aj pre nás |
 | „Neukazovať, o čo ide“ v Nastaveniach | len počet vecí |
-| odhlásenie, zmazanie účtu, odpojenie zariadenia iným | súbor sa zmaže a na ploche ostane „Otvor Poznámkovník“; odpojený telefón sa to vďaka zobudeniu dozvie aj bez otvorenia aplikácie |
+| odhlásenie, zmazanie účtu, odpojenie zariadenia iným | súbory sa zmažú a na ploche ostane „Otvor Poznámkovník“; odpojený telefón sa to vďaka zobudeniu dozvie aj bez otvorenia aplikácie |
 | záznamy telefónu | len trvanie a počet vecí |
 
 Stránka na pozadí má prísnejšie pravidlá než aplikácia: spustí len vlastný kód a hovorí s jediným serverom. Kľúče smie prečítať a po odpojení zmazať, zapísať nikdy. Celú cestu s dvoma ďalšími zariadeniami skúša časť `y4` Skúšobne, telefón samotný `src-tauri/nastroje/skuska_pozadia.mjs`.
@@ -60,17 +60,32 @@ Webovej aplikácii povie o novej veci v nákupe a o pridelenej pripomienke serve
 - Platia tie isté prepínače, moduly a tiché hodiny ako inde. V telefóne má vlastný druh upozornení „Novinky od rodiny“, bez neodbytného okna.
 - Je to spravidla do hodiny, nie hneď.
 
-## Odškrtávanie z plochy (ďalší krok)
+## Odškrtávanie z plochy
 
-Kotlin do údajov nezapisuje. Ťuknutie sa uloží do zašifrovaného radu (Id veci, čas), riadok sa hneď preškrtne a telefón požiada o zobudenie. Jadro si rad pri najbližšom otvorení prevezme: odškrtne vec, ak existuje a od ťuknutia sa nezmenila, a až potom ju z radu zmaže. To isté dvakrát neprekáža. Kým to nie je hotové, plocha odškrtávanie neponúka.
+- **Ťuknutie na vec ju hneď preškrtne**, druhé ťuknutie to vráti. Ťuknutie inde na ploche ďalej otvorí Nákupy.
+- **Do údajov zapisuje len jadro.** Telefón si ťuknutie odloží do zašifrovaného radu (Id veci, odtlačok toho, čo na nej bolo napísané, adresa zoznamu, čas) a požiada o zobudenie; keď aplikácia beží, požiada ju. Rad je druhý súbor vedľa zoznamu na ploche: ten istý kľúč, nejde do zálohy a zmaže sa vždy, keď sa maže plocha.
+- **Štyri sekundy po poslednom ťuknutí** si rad prevezme jadro. Dovtedy sa dá opraviť preklik a riadky sa pod prstom neposunú. Potom to už na ploche vrátiť nejde, len v aplikácii. Otvorená aplikácia nečaká.
+- **Vec sa odškrtne tak, ako keby človek ťukol v aplikácii**, teda aj s dvojníkmi, ktorých riadok zastupuje. Najprv sa zapíše a až potom prídu novinky zo servera. Čo na zozname už nie je, je kúpené alebo má iný názov, množstvo či poznámku, ostane, ako je, a plocha ukáže skutočný stav.
+- **Z radu zmizne, až keď je uložená.** Po páde medzi tým sa to zopakuje a nič nezmení. Čo sa uložiť nepodarilo, počká na ďalšie zobudenie alebo otvorenie aplikácie.
+- **Bez internetu** sa odškrtne v telefóne a rodina sa to dozvie pri najbližšom spojení, spravidla do hodiny.
+
+| Kde sa ťuknúť nedá | Prečo |
+| --- | --- |
+| „Neukazovať, o čo ide“ | na ploche je len počet, riadky na nej nie sú |
+| zamknutý telefón, po reštarte pred odomknutím, odhlásené zariadenie | telefón ťuknutie neprijme |
+| iná aplikácia | prijímač nie je prístupný zvonku a zámer riadka je nemenný; prijme sa len vec, ktorá na ploche naozaj je |
+
+V zámere riadka je odtlačok Id, nie Id: zámery vie systém vypísať do záznamov telefónu. Do nich ide len počet prevzatých ťuknutí.
+
+**Čo to nevie:** keď telefón aplikáciu na pozadí vôbec nepustí, ťuknutie čaká, kým ju človek otvorí. Ak vec medzitým niekto iný kúpil a znova pridal, z jej podoby sa to spoznať nedá. Preto sa rad pri otvorení aplikácie preberá hneď a na nič nečaká; o výsledku potom rozhodne spájanie zmien ako pri každom telefóne, ktorý bol bez internetu.
 
 ## Poradie
 
 1. zobudenie a nákup na ploche len na čítanie – hotové,
 2. zobudenie prepočíta aj plán pripomienok (0009 B3): pripomienka pridelená, vybavená alebo odložená inde sa v telefóne prejaví spravidla do hodiny a odloženie z upozornenia sa dostane na ostatné moje zariadenia – hotové,
-3. miestne upozornenie na novú vec v nákupe a na pridelenú pripomienku – hotové, opis nižšie,
-4. odškrtávanie z plochy.
+3. miestne upozornenie na novú vec v nákupe a na pridelenú pripomienku – hotové, opis vyššie,
+4. odškrtávanie z plochy – hotové, opis vyššie.
 
 ## Čo treba overiť na skutočnom telefóne
 
-Ako často ho telefón naozaj zobudí (Samsung a Xiaomi aplikácie uspávajú), koľko to stojí batérie za deň a ako zoznam vyzerá na ich ploche.
+Ako často ho telefón naozaj zobudí (Samsung a Xiaomi aplikácie uspávajú), koľko to stojí batérie za deň a ako zoznam vyzerá na ich ploche. Pri odškrtávaní aj to, či sa v riadkoch vysokých 29 bodov netrafí prst vedľa.
