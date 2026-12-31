@@ -2184,5 +2184,508 @@
       "Pred podávaním ich v sitku prelej vriacou vodou a nechaj odkvapkať, majú len zmäknúť.",
       "Mak zmiešaj s práškovým cukrom. Opekance polej roztopeným maslom a obaľ v maku."
     ]
+  },
+  "minestrone": {
+    "nazov": "Minestrone",
+    "suroviny": [
+      "1 cibuľa",
+      "2 mrkvy",
+      "250 g zemiakov",
+      "3 lyžice olivového oleja",
+      "2 strúčiky cesnaku",
+      "400 g krájaných paradajok (z plechovky)",
+      "1200 ml zeleninového vývaru",
+      "1 lyžička oregana",
+      "1 lyžička soli",
+      "300 g cukety",
+      "240 g sterilizovanej červenej fazule (bez nálevu)",
+      "100 g cestovín",
+      "50 g strúhaného parmezánu"
+    ],
+    "kroky": [
+      "Cibuľu nakrájaj nadrobno, mrkvu na tenké kolieska a zemiaky na malé kocky.",
+      "Na olivovom oleji speň cibuľu domäkka. Pridaj mrkvu a roztlačený cesnak a miešaj 2 minúty.",
+      "Pridaj zemiaky, paradajky, vývar, oregano a soľ a var na miernom ohni 15 minút.",
+      "Pridaj cuketu nakrájanú na kocky, fazuľu a cestoviny a var 10 minút, kým nie sú cestoviny mäkké.",
+      "Polievku rozdeľ do tanierov a posyp parmezánom."
+    ],
+    "rady": [
+      "Cestoviny v polievke časom napučia. Ak varíš aj na zajtra, uvar ich zvlášť a pridaj až do taniera."
+    ]
+  },
+  "cervena-sosovica": {
+    "nazov": "Krémová polievka z červenej šošovice",
+    "suroviny": [
+      "1 cibuľa",
+      "2 lyžice oleja",
+      "2 strúčiky cesnaku",
+      "1 lyžica strúhaného zázvoru",
+      "1 lyžica kari korenia",
+      "250 g červenej šošovice",
+      "1 l zeleninového vývaru",
+      "400 ml kokosového mlieka",
+      "1 lyžička soli",
+      "2 lyžice citrónovej šťavy"
+    ],
+    "kroky": [
+      "Cibuľu nakrájaj nadrobno a na oleji ju speň domäkka. Vmiešaj roztlačený cesnak, zázvor a kari korenie a miešaj 1 minútu.",
+      "Šošovicu prepláchni, pridaj do hrnca, zalej vývarom a var na miernom ohni 15 minút, kým sa nerozpadá. Červená šošovica nemusí byť namočená vopred.",
+      "Pridaj kokosové mlieko a soľ a var ešte 3 minúty.",
+      "Polievku rozmixuj dohladka a vmiešaj citrónovú šťavu."
+    ]
+  },
+  "cuketova-polievka": {
+    "nazov": "Cuketová krémová polievka",
+    "suroviny": [
+      "1 cibuľa",
+      "2 lyžice masla",
+      "1 strúčik cesnaku",
+      "600 g cukety",
+      "200 g zemiakov",
+      "800 ml zeleninového vývaru",
+      "1 lyžička soli",
+      "1/2 lyžičky mletého čierneho korenia",
+      "100 ml smotany na varenie",
+      "2 lyžice tekvicových semienok"
+    ],
+    "kroky": [
+      "Cibuľu nakrájaj nadrobno a na masle ju speň domäkka. Pridaj roztlačený cesnak a miešaj 1 minútu.",
+      "Pridaj cuketu a zemiaky nakrájané na kocky, soľ a korenie, zalej vývarom a var na miernom ohni 15 minút, kým nie sú zemiaky mäkké.",
+      "Rozmixuj dohladka, vmiešaj smotanu a zohrej, ale už nevar.",
+      "Semienka opraž na suchej panvici 3 minúty a posyp nimi polievku v tanieri."
+    ]
+  },
+  "kuraci-gyros": {
+    "nazov": "Kurací gyros z panvice",
+    "suroviny": [
+      "600 g kuracích pŕs",
+      "3 lyžice olivového oleja",
+      "2 lyžičky oregana",
+      "1 lyžička mletej sladkej papriky",
+      "2 strúčiky cesnaku",
+      "1 lyžička soli",
+      "1 lyžica citrónovej šťavy",
+      "1 šalátová uhorka",
+      "300 g gréckeho jogurtu",
+      "4 pšeničné tortilly",
+      "200 g paradajok",
+      "1 červená cibuľa"
+    ],
+    "kroky": [
+      "Prsia nakrájaj na tenké pásiky a zmiešaj ich s olejom, oreganom, paprikou, polovicou roztlačeného cesnaku, soľou a citrónovou šťavou. Nechaj 20 minút v chladničke.",
+      "Uhorku nastrúhaj nahrubo, vytlač z nej vodu a vmiešaj ju do jogurtu so zvyškom cesnaku.",
+      "Veľkú panvicu dobre rozpáľ a mäso na nej opekaj na dve časti, každú 8 minút, kým nie je v strede bez ružových miest.",
+      "Tortilly krátko zohrej na suchej panvici. Naplň ich mäsom, nakrájanými paradajkami, cibuľou na tenké kolieska a jogurtovou omáčkou."
+    ]
+  },
+  "burger": {
+    "nazov": "Domáci hovädzí burger",
+    "suroviny": [
+      "4 lyžice majonézy (z obchodu)",
+      "1 lyžica horčice",
+      "200 g paradajok",
+      "1 červená cibuľa",
+      "4 kyslé uhorky",
+      "1 rímsky šalát",
+      "600 g mletého hovädzieho mäsa",
+      "1 lyžička soli",
+      "1/2 lyžičky mletého čierneho korenia",
+      "4 žemle",
+      "1 lyžica masla",
+      "1 lyžica oleja",
+      "100 g eidamu (na plátky)"
+    ],
+    "kroky": [
+      "Majonézu zmiešaj s horčicou. Paradajky, cibuľu a uhorky nakrájaj na tenké kolieska, šalát natrhaj.",
+      "Mäso rozdeľ na štyri časti a vytvaruj z nich placky o niečo širšie než žemle, hrubé asi 2 cm. V strede urob prstom jamku. Soľ a korenie daj na povrch až tesne pred opekaním.",
+      "Žemle rozkroj, potri maslom a opeč na panvici rozkrojenou stranou nadol 1 minútu.",
+      "Na oleji opekaj placky 5 minút z každej strany a na konci na ne polož eidam. Rozkroj jednu: v strede má byť bez ružových miest, s teplomerom má aspoň 75 °C.",
+      "Do žemlí daj omáčku, šalát, placku, paradajky, cibuľu a uhorky."
+    ]
+  },
+  "rezance-s-kuracim": {
+    "nazov": "Rezance s kuracím mäsom a zeleninou",
+    "suroviny": [
+      "250 g ázijských rezancov",
+      "4 lyžice sójovej omáčky",
+      "1 lyžica medu",
+      "400 g kuracích pŕs",
+      "3 lyžice oleja",
+      "2 mrkvy",
+      "1 červená paprika",
+      "200 g brokolice",
+      "2 strúčiky cesnaku",
+      "1 lyžica strúhaného zázvoru",
+      "2 jarné cibuľky"
+    ],
+    "kroky": [
+      "Rezance uvar podľa návodu na obale, zlej a prepláchni studenou vodou.",
+      "Sójovú omáčku zmiešaj s medom.",
+      "Prsia nakrájaj na tenké pásiky a na polovici oleja ich opekaj na silnom ohni 6 minút, kým nie sú v strede bez ružových miest. Vyber ich na tanier.",
+      "Na zvyšku oleja opekaj 5 minút mrkvu a papriku na tenké pásiky a malé ružičky brokolice, majú ostať chrumkavé. Pridaj roztlačený cesnak a zázvor a miešaj 1 minútu.",
+      "Vráť mäso, pridaj rezance a sójovú omáčku a za stáleho miešania 1 minútu prehrej. Posyp nakrájanou jarnou cibuľkou."
+    ]
+  },
+  "kuracie-nugety": {
+    "nazov": "Kuracie nugety z rúry",
+    "suroviny": [
+      "600 g kuracích pŕs",
+      "1 lyžička soli",
+      "60 g hladkej múky",
+      "1 lyžička sladkej papriky",
+      "2 vajcia",
+      "120 g strúhanky",
+      "50 g strúhaného parmezánu",
+      "3 lyžice oleja",
+      "150 g bieleho jogurtu",
+      "1 lyžica horčice",
+      "1 lyžica medu"
+    ],
+    "kroky": [
+      "Rúru zohrej na 200 °C a plech vylož papierom na pečenie. Prsia nakrájaj na kúsky so stranou asi 3 cm a osoľ ich.",
+      "Do prvého taniera daj múku s paprikou, do druhého rozšľahané vajcia, do tretieho strúhanku premiešanú s parmezánom a olejom.",
+      "Kúsky obaľ v múke, vo vajciach a v strúhanke a poukladaj ich na plech vedľa seba.",
+      "Peč 20 minút, v polovici ich obráť. Rozkroj najväčší: v strede má byť bez ružových miest, s teplomerom má aspoň 75 °C.",
+      "Jogurt zmiešaj s horčicou a medom a podávaj ako omáčku."
+    ]
+  },
+  "losos-s-brokolicou": {
+    "nazov": "Cestoviny zapečené s lososom a brokolicou",
+    "suroviny": [
+      "1 lyžica masla (na formu)",
+      "300 g cestovín",
+      "400 g brokolice",
+      "500 g lososa",
+      "200 ml smotany na varenie",
+      "150 ml mlieka",
+      "2 strúčiky cesnaku",
+      "1 lyžička soli",
+      "1/2 lyžičky mletého čierneho korenia",
+      "100 g strúhaného eidamu"
+    ],
+    "kroky": [
+      "Rúru zohrej na 200 °C a zapekaciu misu vymaž maslom.",
+      "Cestoviny var o 2 minúty kratšie, než je napísané na obale. Na posledné 3 minúty k nim pridaj malé ružičky brokolice. Potom ich zlej.",
+      "Lososa zbav kože a kostí a nakrájaj na kocky so stranou asi 3 cm.",
+      "Smotanu rozmiešaj s mliekom, roztlačeným cesnakom, soľou a korením. V mise ju zmiešaj s cestovinami, brokolicou a lososom a posyp eidamom.",
+      "Peč 20 minút, kým nie je povrch zlatý. Losos je hotový, keď sa dá vidličkou ľahko rozdeliť; s teplomerom má v strede aspoň 75 °C."
+    ]
+  },
+  "saksuka": {
+    "nazov": "Šakšuka",
+    "suroviny": [
+      "1 cibuľa",
+      "1 červená paprika",
+      "2 lyžice olivového oleja",
+      "2 strúčiky cesnaku",
+      "1 lyžička mletej rasce",
+      "400 g krájaných paradajok (z plechovky)",
+      "1/2 lyžičky soli",
+      "4 vajcia",
+      "50 g fety",
+      "1 lyžica petržlenovej vňate"
+    ],
+    "kroky": [
+      "Cibuľu a papriku nakrájaj na kocky a na olivovom oleji ich opekaj 8 minút, kým nezmäknú. Pridaj roztlačený cesnak a rascu a miešaj 1 minútu.",
+      "Pridaj paradajky a soľ a var bez pokrievky 8 minút, kým omáčka nezhustne.",
+      "Lyžicou urob v omáčke štyri jamky a do každej rozbi jedno vajce. Prikry a na miernom ohni dus 8 minút, kým vajcia celkom nestuhnú.",
+      "Posyp rozdrobenou fetou a nasekanou petržlenovou vňaťou a podávaj rovno v panvici."
+    ]
+  },
+  "falafel-z-rury": {
+    "nazov": "Falafel z rúry",
+    "suroviny": [
+      "1 cibuľa",
+      "2 strúčiky cesnaku",
+      "1 zväzok petržlenovej vňate",
+      "480 g sterilizovaného cíceru (bez nálevu)",
+      "60 g hladkej múky",
+      "2 lyžičky mletej rasce",
+      "1 lyžička soli",
+      "3 lyžice olivového oleja",
+      "200 g bieleho jogurtu",
+      "1 lyžica citrónovej šťavy"
+    ],
+    "kroky": [
+      "Rúru zohrej na 200 °C a plech vylož papierom na pečenie. Cícer zlej, prepláchni a osuš utierkou.",
+      "Cícer, cibuľu, cesnak a petržlenovú vňať rozmixuj nahrubo, nie dohladka. Vmiešaj múku, rascu a soľ a nechaj 10 minút stáť.",
+      "Vlhkými rukami vytvaruj 16 guliek, trochu ich splošti, poukladaj na plech a potri olivovým olejom.",
+      "Peč 25 minút, v polovici ich obráť. Majú byť zlaté a na povrchu chrumkavé.",
+      "Jogurt zmiešaj s citrónovou šťavou a podávaj k falafelu."
+    ]
+  },
+  "cicerove-kari": {
+    "nazov": "Cícerové kari so špenátom",
+    "suroviny": [
+      "300 g ryže",
+      "600 ml vody",
+      "2 lyžičky soli",
+      "1 cibuľa",
+      "3 lyžice oleja",
+      "2 strúčiky cesnaku",
+      "1 lyžica strúhaného zázvoru",
+      "2 lyžice kari korenia",
+      "400 g krájaných paradajok (z plechovky)",
+      "480 g sterilizovaného cíceru (bez nálevu)",
+      "400 ml kokosového mlieka",
+      "200 g mrazeného špenátu"
+    ],
+    "kroky": [
+      "Ryžu prepláchni, zalej vodou, pridaj polovicu soli a priveď do varu. Prikry a na miernom ohni dus 15 minút. Odstav a nechaj 10 minút dôjsť.",
+      "Cibuľu nakrájaj nadrobno a na oleji ju speň domäkka. Vmiešaj roztlačený cesnak, zázvor a kari korenie a miešaj 1 minútu.",
+      "Pridaj paradajky, cícer, kokosové mlieko a zvyšok soli a dus na miernom ohni 15 minút.",
+      "Pridaj špenát a dus ešte 5 minút.",
+      "Podávaj s ryžou. Ryžu, ktorá ostane, daj do hodiny do chladničky a zjedz ju na druhý deň."
+    ]
+  },
+  "cestoviny-s-pestom": {
+    "nazov": "Cestoviny s domácim pestom",
+    "suroviny": [
+      "400 g cestovín",
+      "1 lyžička soli",
+      "50 g vlašských orechov",
+      "2 zväzky bazalky",
+      "50 g strúhaného parmezánu",
+      "1 strúčik cesnaku",
+      "100 ml olivového oleja",
+      "1 lyžica citrónovej šťavy"
+    ],
+    "kroky": [
+      "Cestoviny uvar vo vode s polovicou soli podľa návodu na obale. Pred zliatím si odlož hrnček vody z varenia.",
+      "Orechy opraž na suchej panvici 4 minúty a nechaj ich vychladnúť.",
+      "Bazalku, orechy, parmezán, cesnak, olivový olej, citrónovú šťavu a zvyšok soli rozmixuj na hladké pesto.",
+      "Cestoviny vráť do hrnca mimo ohňa, vmiešaj pesto a po lyžiciach pridávaj odloženú vodu, kým sa pekne neobalia."
+    ]
+  },
+  "farebna-miska": {
+    "nazov": "Farebná miska s tekvicou a cícerom",
+    "suroviny": [
+      "500 g tekvice hokkaido",
+      "240 g sterilizovaného cíceru (bez nálevu)",
+      "3 lyžice olivového oleja",
+      "1 lyžička mletej sladkej papriky",
+      "1 lyžička soli",
+      "250 g ryže",
+      "500 ml vody",
+      "3 lyžice sezamovej pasty tahini",
+      "2 lyžice citrónovej šťavy",
+      "1 lyžica medu",
+      "2 mrkvy",
+      "1 šalátová uhorka"
+    ],
+    "kroky": [
+      "Rúru zohrej na 200 °C a plech vylož papierom na pečenie.",
+      "Tekvicu nakrájaj na kocky, cícer zlej a osuš. Na plechu ich premiešaj s olivovým olejom, paprikou a polovicou soli a peč 25 minút, kým nie je tekvica mäkká.",
+      "Ryžu prepláchni, zalej vodou, pridaj zvyšok soli a priveď do varu. Prikry a na miernom ohni dus 15 minút. Odstav a nechaj 10 minút dôjsť.",
+      "Pastu tahini rozmiešaj s citrónovou šťavou, medom a štyrmi lyžicami vody na hladkú zálievku.",
+      "Do misiek rozdeľ ryžu, tekvicu, cícer, nastrúhanú mrkvu a nakrájanú uhorku a polej zálievkou."
+    ]
+  },
+  "cestovinovy-salat": {
+    "nazov": "Cestovinový šalát s mozzarellou",
+    "suroviny": [
+      "400 g cestovín",
+      "300 g paradajok",
+      "1 červená paprika",
+      "1 šalátová uhorka",
+      "250 g mozzarelly",
+      "100 g čiernych olív",
+      "4 lyžice olivového oleja",
+      "2 lyžice octu",
+      "1 lyžička oregana",
+      "1 lyžička soli"
+    ],
+    "kroky": [
+      "Cestoviny uvar podľa návodu na obale, zlej a prepláchni studenou vodou.",
+      "Paradajky, papriku, uhorku a mozzarellu nakrájaj na kocky, olivy na kolieska.",
+      "Olivový olej zmiešaj s octom, oreganom a soľou.",
+      "Všetko premiešaj v miske a nechaj 10 minút odležať. Uchovávaj v chladničke a zjedz do dvoch dní."
+    ]
+  },
+  "kapustovy-salat": {
+    "nazov": "Kapustový šalát s mrkvou a jablkom",
+    "suroviny": [
+      "500 g bielej kapusty",
+      "1 lyžička soli",
+      "2 mrkvy",
+      "1 jablko",
+      "150 g bieleho jogurtu",
+      "3 lyžice majonézy (z obchodu)",
+      "1 lyžica octu",
+      "1 lyžica cukru",
+      "1 lyžička horčice"
+    ],
+    "kroky": [
+      "Kapustu nakrájaj na čo najtenšie prúžky, osoľ a rukami ju 2 minúty stláčaj, kým nezmäkne.",
+      "Mrkvu a jablko nastrúhaj nahrubo a pridaj ku kapuste.",
+      "Jogurt zmiešaj s majonézou, octom, cukrom a horčicou.",
+      "Zálievku vmiešaj do šalátu a nechaj ho 10 minút v chladničke."
+    ]
+  },
+  "zemiaky-z-rury": {
+    "nazov": "Chrumkavé zemiaky z rúry",
+    "suroviny": [
+      "1 kg zemiakov",
+      "2 lyžice krupice",
+      "1 lyžička mletej sladkej papriky",
+      "1/2 lyžičky mletého čierneho korenia",
+      "1 lyžička soli",
+      "4 lyžice oleja"
+    ],
+    "kroky": [
+      "Rúru zohrej na 210 °C a plech vylož papierom na pečenie.",
+      "Zemiaky dobre umy a aj so šupou nakrájaj na mesiačiky. Var ich 6 minút, zlej a nechaj 5 minút odpariť.",
+      "V hrnci ich posyp krupicou, paprikou, korením a soľou, polej olejom, prikry a poriadne pretras, aby sa im zdrsnili okraje.",
+      "Rozlož ich na plech vedľa seba, nie na seba, a peč 40 minút. V polovici ich obráť."
+    ]
+  },
+  "granola": {
+    "nazov": "Domáca granola",
+    "suroviny": [
+      "300 g ovsených vločiek",
+      "100 g vlašských orechov",
+      "50 g tekvicových semienok",
+      "1 lyžička mletej škorice",
+      "štipka soli",
+      "80 g medu",
+      "60 ml oleja",
+      "80 g hrozienok"
+    ],
+    "kroky": [
+      "Rúru zohrej na 150 °C a plech vylož papierom na pečenie.",
+      "Vo veľkej miske zmiešaj ovsené vločky, nasekané orechy, semienka, škoricu a soľ.",
+      "Med s olejom mierne zohrej, nech sa spoja, a vmiešaj ich k vločkám.",
+      "Rozlož na plech a peč 25 minút, dva razy ju premiešaj. Keď je zlatá, vyber ju; chrumkavá bude, až keď vychladne.",
+      "Do vychladnutej vmiešaj hrozienka a odlož ju do uzavretého pohára."
+    ]
+  },
+  "kasa-cez-noc": {
+    "nazov": "Ovsená kaša cez noc",
+    "suroviny": [
+      "100 g ovsených vločiek",
+      "200 ml mlieka",
+      "100 g bieleho jogurtu",
+      "1 lyžica medu",
+      "1/2 lyžičky mletej škorice",
+      "150 g čučoriedok",
+      "30 g vlašských orechov"
+    ],
+    "kroky": [
+      "Ovsené vločky, mlieko, jogurt, med a škoricu zmiešaj a rozdeľ do dvoch pohárov.",
+      "Prikry ich a daj na noc do chladničky, aspoň na 6 hodín.",
+      "Ráno kašu premiešaj a posyp čučoriedkami a nasekanými orechmi."
+    ]
+  },
+  "avokadovy-chlieb": {
+    "nazov": "Chlieb s avokádom a vajcom",
+    "suroviny": [
+      "2 vajcia",
+      "1 avokádo",
+      "1 lyžica citrónovej šťavy",
+      "štipka soli",
+      "2 plátky chleba",
+      "štipka mletého čili"
+    ],
+    "kroky": [
+      "Vajcia var 10 minút, schlaď ich studenou vodou, olúp a nakrájaj na kolieska.",
+      "Avokádo rozkroj, vyber kôstku a dužinu roztlač vidličkou s citrónovou šťavou a soľou.",
+      "Plátky chleba opeč na suchej panvici alebo v hriankovači.",
+      "Natri ich avokádom, polož na ne vajcia a posyp čili."
+    ]
+  },
+  "ovsene-gulky": {
+    "nazov": "Ovsené guľky s datľami",
+    "suroviny": [
+      "200 g datlí",
+      "120 g ovsených vločiek",
+      "60 g vlašských orechov",
+      "2 lyžice kakaa",
+      "1 lyžica medu",
+      "40 g strúhaného kokosu"
+    ],
+    "kroky": [
+      "Z datlí vyber kôstky, zalej ich horúcou vodou a nechaj 10 minút zmäknúť. Potom ich zlej.",
+      "Datle, ovsené vločky, orechy, kakao a med rozmixuj na cesto, ktoré drží pokope. Keď je suché, pridaj lyžicu vody.",
+      "Vlhkými rukami z neho vytvaruj 12 guliek a obaľ ich v kokose.",
+      "Daj ich na 30 minút do chladničky. Vydržia v nej týždeň."
+    ]
+  },
+  "susienky-s-cokoladou": {
+    "nazov": "Sušienky s kúskami čokolády",
+    "suroviny": [
+      "130 g masla",
+      "150 g kryštálového cukru",
+      "1 balíček vanilkového cukru",
+      "1 vajce",
+      "220 g hladkej múky",
+      "1/2 lyžičky sódy bikarbóny",
+      "štipka soli",
+      "150 g horkej čokolády"
+    ],
+    "kroky": [
+      "Zmäknuté maslo vymiešaj s kryštálovým a vanilkovým cukrom a potom vmiešaj vajce.",
+      "Múku zmiešaj so sódou bikarbónou a soľou a vmiešaj ju do masla. Nakoniec pridaj čokoládu nasekanú na kúsky.",
+      "Cesto daj na 30 minút do chladničky. Rúru zohrej na 180 °C a dva plechy vylož papierom na pečenie.",
+      "Z cesta vytvaruj 20 guliek a rozlož ich ďaleko od seba, lebo sa roztečú.",
+      "Každý plech peč 11 minút. Okraje majú byť zlaté a stred ešte mäkký.",
+      "Nechaj ich 5 minút na plechu, až potom ich prelož; horúce sa lámu."
+    ]
+  },
+  "skoricove-slimaky": {
+    "nazov": "Škoricové slimáky",
+    "suroviny": [
+      "Cesto:",
+      "250 ml mlieka",
+      "7 g sušeného droždia (alebo trikrát toľko čerstvého)",
+      "60 g kryštálového cukru",
+      "500 g polohrubej múky",
+      "1 vajce",
+      "70 g masla",
+      "1 lyžička soli",
+      "Plnka:",
+      "80 g masla",
+      "100 g kryštálového cukru",
+      "4 lyžičky mletej škorice"
+    ],
+    "kroky": [
+      "Mlieko zohrej, má byť vlažné, nie horúce. Rozmiešaj v ňom droždie a lyžicu cukru a nechaj 10 minút stáť, kým sa nezačne peniť.",
+      "Pridaj múku, zvyšok cukru do cesta, vajce, rozpustené vychladnuté maslo a soľ. Rukami mies asi 10 minút, kým nie je cesto hladké.",
+      "Prikry ho a nechaj na teplom mieste kysnúť 60 minút, kým nezdvojnásobí objem.",
+      "Cesto vyvaľkaj na obdĺžnik asi 30 x 40 cm, potri ho zmäknutým maslom a posyp cukrom zmiešaným so škoricou. Zviň ho od dlhšej strany a nakrájaj na 12 kúskov.",
+      "Poukladaj ich rezom nahor do vymastenej formy s malými medzerami a nechaj ešte 30 minút kysnúť. Rúru zohrej na 180 °C.",
+      "Peč 25 minút dozlata."
+    ]
+  },
+  "tiramisu-v-pohari": {
+    "nazov": "Tiramisu v pohári bez vajec",
+    "suroviny": [
+      "150 ml silnej kávy",
+      "200 ml smotany na šľahanie",
+      "3 lyžice práškového cukru",
+      "250 g mascarpone",
+      "120 g dlhých piškót",
+      "2 lyžice kakaa"
+    ],
+    "kroky": [
+      "Kávu uvar a nechaj ju celkom vychladnúť.",
+      "Smotanu vyšľahaj s práškovým cukrom do polotuha a po lyžiciach do nej vmiešaj mascarpone.",
+      "Piškóty nalám, krátko namoč v káve a polož na dno štyroch pohárov. Na ne daj vrstvu krému a vrstvy zopakuj.",
+      "Daj ich na 3 hodiny do chladničky. Pred podávaním posyp kakaom. Zjedz do dvoch dní."
+    ]
+  },
+  "bananova-zmrzlina": {
+    "nazov": "Banánová zmrzlina",
+    "suroviny": [
+      "3 zrelé banány",
+      "2 lyžice kakaa",
+      "1 lyžica medu",
+      "2 lyžice mlieka"
+    ],
+    "kroky": [
+      "Banány olúp, nakrájaj na kolieska a daj ich v uzavretej miske do mrazničky, aspoň na 5 hodín, najlepšie na noc.",
+      "Vyber ich a nechaj 5 minút povoliť.",
+      "Rozmixuj ich s kakaom, medom a mliekom, kým nie sú hladké a krémové. Mixér občas zastav a zotri okraje.",
+      "Podávaj hneď, kým sa neroztopí."
+    ]
   }
 }

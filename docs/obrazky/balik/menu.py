@@ -132,3 +132,72 @@ OBDOBIA = [
     ('Jeseň v noci', 'obdobie-jesen-noc', _KRAJINA + ' at night in very dark brown and burgundy, thin dark mist between the hills, an almost black sky with a soft amber moon glow in the upper right'),
     ('Zima v noci', 'obdobie-zima-noc', _KRAJINA + ' covered with snow at night, in very dark navy and slate blue, a few tiny snowy fir trees at the far left and right edges, an almost black blue sky with a faint green glow and very few stars'),
 ]
+
+#: Tretí balík: titulné obrázky výziev (hárok 61); k nemu patria štyri hárky nových receptov (57 až 60).
+VYZVY = [
+    ('Výzvy', [
+        ('foto', 'Foto', 'a rounded retro camera in warm orange with a small photo sliding out that shows only a plain sun over a hill. Main colour: warm orange'),
+        ('kreslenie', 'Kreslenie', 'an open sketchbook with a simple drawn flower and three thick coloured pencils on it. Main colours: sky blue and pink'),
+        ('tvorive-ruky', 'Tvorivé ruky', 'a ball of red wool with two wooden knitting needles, a big button and a pair of small blunt scissors. Main colour: red'),
+        ('pohyb', 'Pohyb pre radosť', 'a skipping rope with wooden handles curled around a bright yellow ball. Main colours: yellow and green'),
+        ('priroda', 'Von do prírody', 'a small green rucksack with a rolled mat, a pine cone and a magnifying glass in front. Main colour: forest green'),
+        ('citanie', 'Čítanie', 'a thick open book with a soft blanket and a reading lamp shining over it. Main colour: deep blue'),
+        ('dobre-skutky', 'Malé dobré skutky', 'a small wooden box with an open lid from which three plump hearts rise. Main colours: coral and wood'),
+        ('kuchyna-sveta', 'Kuchyňa sveta', 'a frying pan holding a small globe with blue sea and green land, a little steam above it. Main colours: dark red and blue'),
+        ('pokusy', 'Pokusy doma', 'a round glass flask with bubbling green liquid and a lemon half beside it. Main colour: lime green'),
+        ('bez-obrazovky', 'Bez obrazovky', 'a phone asleep under a tiny patchwork blanket, its plain dark screen without any picture. Main colour: lavender'),
+        ('poriadok', 'Poriadok po kúskoch', 'a neat stack of folded colourful jumpers in a wicker basket with a sprig of lavender. Main colour: soft teal'),
+        ('odvaha', 'Odvaha a nové veci', 'a small red paper kite flying above a tiny mountain peak with a plain orange flag. Main colours: red and orange'),
+    ]),
+]
+
+#: Štvrtý balík: hry (hárky 62 až 66). Rastliny sú po riadkoch, v každom riadku štyri štádiá zľava doprava.
+_FIGURY = [
+    ('kral', 'Kráľ', 'chess king: tall round body and a crown with a small ball on top'),
+    ('dama', 'Dáma', 'chess queen: tall slim body and a wide crown with five round tips'),
+    ('veza', 'Veža', 'chess rook: a short round tower with four battlements'),
+    ('strelec', 'Strelec', 'chess bishop: a slim body with a pointed rounded head and one diagonal notch'),
+    ('jazdec', 'Jazdec', 'chess knight: a horse head on a round base, looking to the left'),
+    ('pesiak', 'Pešiak', 'chess pawn: a small round body with a ball as a head, clearly shorter than the others'),
+]
+
+
+def _rast(id_, nazov, stadia):
+    return [(f'{id_}-{i}', f'{nazov} {i}', s) for i, s in enumerate(stadia, 1)]
+
+
+HRY = [
+    ('Šachové figúrky', [
+        (f'{id_}-{farba}', f'{nazov} {meno}', f'{popis}, made of {material}')
+        for farba, meno, material in (('biela', 'biela', 'light cream maple wood with a thin golden ring'), ('cierna', 'čierna', 'dark walnut wood with a thin golden ring'))
+        for id_, nazov, popis in _FIGURY]),
+    ('Rastliny, prvá časť', [
+        *_rast('slnecnica', 'Slnečnica', ['a small mound of brown soil with a tiny green sprout with two leaves', 'the same mound with a young green stem and four leaves', 'the same mound with a tall stem, big leaves and one closed green bud', 'the same mound with a tall sunflower in full bloom, big yellow petals']),
+        *_rast('rajciak', 'Rajčiak', ['a small mound of brown soil with a tiny tomato seedling', 'the same mound with a young tomato plant tied to a short wooden stick', 'the same mound with a bushy tomato plant with small yellow flowers and green tomatoes', 'the same mound with a big tomato plant full of ripe red tomatoes']),
+        *_rast('jahoda', 'Jahoda', ['a small mound of brown soil with a tiny strawberry leaf', 'the same mound with a small tuft of strawberry leaves', 'the same mound with a strawberry plant with three white flowers', 'the same mound with a strawberry plant with many ripe red strawberries']),
+    ]),
+    ('Rastliny, druhá časť', [
+        *_rast('tulipan', 'Tulipán', ['a small mound of brown soil with a pointed green tulip tip', 'the same mound with two long tulip leaves', 'the same mound with leaves and one closed pink bud', 'the same mound with three open tulips, pink, red and yellow']),
+        *_rast('tekvica', 'Tekvica', ['a small mound of brown soil with a tiny pumpkin seedling with two round leaves', 'the same mound with a short creeping vine with three big leaves', 'the same mound with a vine with a large yellow flower and a small green pumpkin', 'the same mound with a big orange pumpkin between large leaves']),
+        *_rast('jablon', 'Jabloň', ['a small mound of brown soil with a thin twig with two leaves', 'the same mound with a small young tree with a little round crown', 'the same mound with a bigger tree covered with pale pink blossom', 'the same mound with a round apple tree full of red apples']),
+    ]),
+    ('Rastliny, tretia časť', [
+        *_rast('levandula', 'Levanduľa', ['a small mound of brown soil with a tiny silver-green sprig', 'the same mound with a small silver-green tuft', 'the same mound with a lavender bush with closed pale violet buds', 'the same mound with a full lavender bush in deep violet bloom and one bee']),
+        *_rast('mrkva', 'Mrkva', ['a small mound of brown soil with two thin green threads', 'the same mound with a small feathery green top', 'the same mound with a thick feathery green top and a little orange showing above the soil', 'the same mound with three big orange carrots lying in front of the green tops']),
+        *_rast('ruza', 'Ruža', ['a small mound of brown soil with a short reddish shoot', 'the same mound with a small rose bush with dark green leaves', 'the same mound with a rose bush with closed red buds', 'the same mound with a rose bush with five open red roses']),
+    ]),
+    ('Ozdoby do záhrady', [
+        ('krhla', 'Krhla', 'a blue metal watering can with three drops of water'),
+        ('budka', 'Vtáčia búdka', 'a wooden bird house on a post with a small robin'),
+        ('lavicka', 'Lavička', 'a small green garden bench with a striped cushion'),
+        ('jazierko', 'Jazierko', 'a small round pond with stones around it, two water lilies and a green frog'),
+        ('jezko', 'Ježko', 'a small hedgehog beside a heap of autumn leaves'),
+        ('motyle', 'Motýle', 'three colourful butterflies above a small tuft of grass'),
+        ('vcelin', 'Včelí domček', 'a small yellow wooden beehive with two bees'),
+        ('lampas', 'Lampáš', 'a warm shining garden lantern on a short post'),
+        ('strasiak', 'Strašiak', 'a friendly scarecrow made of straw with a hat and a checked shirt, its head is a plain cloth ball without a face'),
+        ('mostik', 'Mostík', 'a small arched wooden bridge over a narrow blue stream'),
+        ('sklenik', 'Skleník', 'a tiny glass greenhouse with green plants inside'),
+        ('hojdacka', 'Hojdačka', 'a wooden swing hanging from a simple wooden frame with climbing flowers'),
+    ]),
+]
