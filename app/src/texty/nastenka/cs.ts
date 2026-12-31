@@ -49,6 +49,7 @@ export const cs: TextyNastenky = {
   dlhyKod: 'Text je na jeden kód příliš dlouhý.',
   plno: 'Na nástěnku se už víc nevejde.',
   kroky: { zavriet: 'Ukončit promítání', spat: 'Zpět na nástěnku', otvorit: 'Otevřít tady', dalsia: 'Další', predosla: 'Předchozí' },
+  odpocet: { nadpis: 'Odpočet', minut: (n) => `${n} min`, vlastny: 'Jiný počet minut', spustit: 'Spustit', zastavit: 'Zastavit', pokracovat: 'Pokračovat', zrusit: 'Zrušit', koniec: 'Čas vypršel' },
   rodinnaNadpis: 'Ukázat rodinnou nástěnku?',
   rodinnaText: 'Na tabuli nebo projektoru bude vidět všechno, co je na společné nástěnce, i připnutý nákup.',
   ukazat: 'Ukázat',

@@ -47,6 +47,7 @@ export const sk = {
   dlhyKod: 'Text je na jeden kód pridlhý.',
   plno: 'Na nástenku sa už viac nezmestí.',
   kroky: { zavriet: 'Skončiť premietanie', spat: 'Späť na nástenku', otvorit: 'Otvoriť tu', dalsia: 'Ďalšia', predosla: 'Predošlá' },
+  odpocet: { nadpis: 'Odpočet', minut: (n: number) => `${n} min`, vlastny: 'Iný počet minút', spustit: 'Spustiť', zastavit: 'Zastaviť', pokracovat: 'Pokračovať', zrusit: 'Zrušiť', koniec: 'Čas vypršal' },
   rodinnaNadpis: 'Ukázať rodinnú nástenku?',
   rodinnaText: 'Na tabuli alebo projektore bude vidno všetko, čo je na spoločnej nástenke, aj pripnutý nákup.',
   ukazat: 'Ukázať',

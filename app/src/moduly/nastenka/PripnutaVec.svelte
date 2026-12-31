@@ -197,7 +197,7 @@
     line-height: 1.15;
   }
   .ostava.velka {
-    font-size: 3em;
+    font-size: min(5em, 13vw);
   }
   dl {
     display: grid;

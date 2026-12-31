@@ -32,6 +32,7 @@ Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktoro
 - **Premieta sa len vybraná nástenka.** Ponuka, oznámenia, hlásenia, rýchly zápis a ostatné časti sú pri premietaní vypnuté, pripomienky počkajú na koniec. Pri Spoločnej sa aplikácia najprv opýta. Keď premietaná nástenka alebo kartička medzitým zmizne, premietanie sa skončí; náhradná sa neukáže nikdy.
 - Neskryjú sa oznámenia systému, vo Windows ani tie, ktorými zvoní Poznámkovník. Windows ich pri zobrazení na celú obrazovku stíši sám, ak to má človek zapnuté.
 - Obrazovka pri premietaní nezhasne, ak to prehliadač dovolí. Šípky prepínajú kartičky, Esc sa vracia.
+- **Odpočet:** ťuknutím na hodiny si učiteľ vyberie 1, 3, 5, 10, 15 alebo iný počet minút (najviac 180, dá sa aj „1,5“). Veľký čas ostáva hore aj pri posúvaní a prepínaní kartičiek, dá sa zastaviť a zrušiť. Na konci zmení farbu, napíše „Čas vypršal“ a trikrát pípne. Ráta sa z hodín zariadenia, nie z tikov, preto sedí aj po uspaní okna. Nikam sa neukladá ani neposiela a s premietaním sa skončí.
 
 ## Zdieľanie z iných aplikácií
 
@@ -58,7 +59,7 @@ Nástenka sa dá prilepiť na plochu Windows ako lístok (druh `nastenka`). Čo 
 
 - Skupiny mimo rodiny (kamaráti, kolegovia): účet je dnes najviac v jednej rodine (0001), je to zásah do šifrovania.
 - Samostatná aplikácia pre Android TV; dovtedy obraz z počítača.
-- Odpočet na tabuli a fotka ako kartička.
+- Fotka ako kartička.
 - Prenos dokumentov PDF, Word a Excel: vlastník ho zatiaľ nechce.
 
 ## Overené

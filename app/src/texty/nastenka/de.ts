@@ -49,6 +49,7 @@ export const de: TextyNastenky = {
   dlhyKod: 'Der Text ist zu lang für einen Code.',
   plno: 'Mehr passt nicht an die Pinnwand.',
   kroky: { zavriet: 'Vorführung beenden', spat: 'Zurück zur Pinnwand', otvorit: 'Hier öffnen', dalsia: 'Weiter', predosla: 'Zurück' },
+  odpocet: { nadpis: 'Countdown', minut: (n) => `${n} Min.`, vlastny: 'Andere Minutenzahl', spustit: 'Starten', zastavit: 'Anhalten', pokracovat: 'Fortsetzen', zrusit: 'Beenden', koniec: 'Die Zeit ist um' },
   rodinnaNadpis: 'Die Familienpinnwand zeigen?',
   rodinnaText: 'Auf der Tafel oder dem Beamer sieht man alles von der gemeinsamen Pinnwand, auch den angehefteten Einkauf.',
   ukazat: 'Zeigen',

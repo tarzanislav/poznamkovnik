@@ -49,6 +49,7 @@ export const en: TextyNastenky = {
   dlhyKod: 'The text is too long for one code.',
   plno: 'No more will fit on the board.',
   kroky: { zavriet: 'Stop showing', spat: 'Back to the board', otvorit: 'Open here', dalsia: 'Next', predosla: 'Previous' },
+  odpocet: { nadpis: 'Countdown', minut: (n) => `${n} min`, vlastny: 'Other number of minutes', spustit: 'Start', zastavit: 'Pause', pokracovat: 'Continue', zrusit: 'Cancel', koniec: 'Time’s up' },
   rodinnaNadpis: 'Show the family board?',
   rodinnaText: 'The big screen will show everything on the shared board, including a pinned shopping list.',
   ukazat: 'Show',
