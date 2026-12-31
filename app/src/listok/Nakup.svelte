@@ -71,6 +71,12 @@
   .posun > :global(:not(.miesto)) {
     flex: none;
   }
+  /* Na širokom lístku sú veci vo viacerých stĺpcoch. */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+    align-items: start;
+  }
   .prazdny {
     padding: 2px 14px;
     color: var(--text-2);

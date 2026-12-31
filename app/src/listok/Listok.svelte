@@ -4,7 +4,8 @@
   import { tick } from 'svelte'
   import Ikona from '../prvky/Ikona.svelte'
   import VyberFarby from '../prvky/VyberFarby.svelte'
-  import { txt } from '../lib/vzhlad.svelte'
+  import { textyDlazdic } from '../lib/dlazdice'
+  import { txt, vzhlad } from '../lib/vzhlad.svelte'
   import Prepinac from '../prvky/Prepinac.svelte'
   import { wtxt } from '../moduly/windows/texty.svelte'
   import Dni from './Dni.svelte'
@@ -12,6 +13,17 @@
   import Ulohy from './Ulohy.svelte'
   import { posun, povedz, stav, tahaj } from './stav.svelte'
   import VyberKresby from './VyberKresby.svelte'
+
+  const d = $derived(textyDlazdic(vzhlad.teraz.jazyk))
+  /** Prečo sa odkaz alebo súbor nepridal; po chvíli zmizne sám. */
+  const vetaDlazdice = $derived(stav.dlazdicaNejde && { adresa: d.zlaAdresa, druh: d.suborDruh, niet: d.suborNiet, plno: d.plno, nejde: txt().spolocne.nepodariloSa }[stav.dlazdicaNejde])
+  $effect(() => {
+    if (!stav.dlazdicaNejde) return
+    const casovac = setTimeout(() => (stav.dlazdicaNejde = undefined), 9_000)
+    return () => clearTimeout(casovac)
+  })
+  const odstranitelne = $derived(stav.dlazdice.filter((x) => x.druh !== 'fotka').map((x) => x.id))
+  let naozaj = $state(false)
 
   const nadpis = $derived(stav.hlavicka?.nazov ?? '')
   let nastavenie = $state(false)
@@ -70,10 +82,17 @@
   </header>
   {#if nastavenie}
     <div class="ponuka">
+      {#if stav.hlavicka?.druh === 'poznamka'}
+        <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'pridajSubor' }))}><Ikona meno="plus" velkost={20} />{d.pridatSubor}</button>
+        <p class="male tlmene">{d.lenTu}</p>
+      {/if}
       <VyberFarby pastel farba={stav.farba} zmena={(farba) => povedz({ co: 'farba', farba })} />
       <VyberKresby />
       <div class="zvuk"><Prepinac nazov={wtxt().nastavenie.zvuk} zapnute={stav.zvuk} zmena={(ano) => povedz({ co: 'zvuk', ano })} /></div>
       <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'otvor' }))}><Ikona meno="von" velkost={20} />{wtxt().listok.otvorit}</button>
+      {#if odstranitelne.length > 0}
+        <button class="tl" onclick={() => (naozaj ? ((naozaj = nastavenie = false), povedz({ co: 'zmazDlazdice', ids: odstranitelne })) : (naozaj = true))}><Ikona meno="kos" velkost={20} />{naozaj ? d.naozaj : d.odstranitVsetky}</button>
+      {/if}
       <button class="tl" onclick={() => povedz({ co: 'zlozVsetky' })}><Ikona meno="zavriet" velkost={20} />{wtxt().listok.zlozitVsetky}</button>
     </div>
   {/if}
@@ -83,6 +102,7 @@
       {#if !stav.caka}<button class="tl-ikona" aria-label={txt().spolocne.zavrietOznam} onclick={() => (stav.zlyhalo = false)}><Ikona meno="zavriet" velkost={16} /></button>{/if}
     </p>
   {/if}
+  {#if vetaDlazdice}<p class="chyba" role="alert">{vetaDlazdice}</p>{/if}
   {#if stav.hlavicka?.druh === 'zoznam'}
     <Nakup />
   {:else if stav.hlavicka?.druh === 'pripomienky'}
@@ -91,7 +111,7 @@
     <Dni />
   {:else if stav.hlavicka}
     <!-- Editor je veľký, nákupný lístok ho nenačítava. -->
-    {#await import('./Poznamka.svelte') then { default: Poznamka }}<Poznamka fotiek={stav.hlavicka.fotiek} />{/await}
+    {#await import('./Poznamka.svelte') then { default: Poznamka }}<Poznamka />{/await}
   {/if}
 </main>
 

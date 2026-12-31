@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./nahrada": "./src/nahrada.ts"
+    "./nahrada": "./src/nahrada.ts",
+    "./nastenka": "./src/nastenka/index.ts"
   },
   "scripts": {
     "typy": "tsc -p tsconfig.json"

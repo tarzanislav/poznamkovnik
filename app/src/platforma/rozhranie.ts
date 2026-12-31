@@ -144,6 +144,17 @@ export type UdalostListka =
   | { readonly co: 'posunuty'; readonly cislo: number; readonly miesto: MiestoListka }
   /** Človek ho zavrel cez systém (Alt + F4). */
   | { readonly co: 'zavrety'; readonly cislo: number }
+  /** Pustil na lístok súbory myšou. `odmietnute`: niektorý sa pridať nedá (program, sieťový priečinok, neznámy druh). */
+  | { readonly co: 'subory'; readonly cislo: number; readonly subory: readonly SuborZPocitaca[]; readonly odmietnute: boolean }
+
+/** Súbor, na ktorý má aplikácia odkaz. Kde naozaj je, vie len obal; stránka jeho cestu nikdy nedostane (docs/rozhodnutia/0024). */
+export interface SuborZPocitaca {
+  readonly id: string
+  /** Meno súboru aj s príponou. */
+  readonly meno: string
+  /** Malými písmenami a bez bodky; prázdna pri priečinku. */
+  readonly pripona: string
+}
 
 /** Okná lístkov na ploche (docs/rozhodnutia/0023). Obal ich otvára, ukladá na miesto a podáva správy; obsah im posiela táto stránka. */
 export interface OknaListkov {
@@ -158,6 +169,14 @@ export interface OknaListkov {
   ukaz(cislo: number, dopredu: boolean): Promise<void>
   vzhlad(cislo: number, vzhlad: VzhladOkna): Promise<void>
   zavri(cislo: number): Promise<void>
+  /** Okno Windows na výber súborov nad lístkom. Prázdny výber: človek ho zavrel. */
+  vyberSubory(cislo: number): Promise<{ readonly subory: readonly SuborZPocitaca[]; readonly odmietnute: boolean }>
+  /** `niet`: súbor na svojom mieste už nie je. */
+  otvorSubor(id: string): Promise<'hotovo' | 'niet' | 'nejde'>
+  /** Na ostatné súbory obal zabudne. */
+  ponechajSubory(ids: readonly string[]): Promise<void>
+  /** Webová stránka, e-mail alebo telefón v programe, ktorý má na to človek zvolený. */
+  otvorOdkaz(adresa: string): Promise<VysledokUkonu>
 }
 
 /** Čo má navyše aplikácia vo Windows (docs/rozhodnutia/0015). Beží pri hodinách aj so zavretým oknom, kým ju človek neukončí. */

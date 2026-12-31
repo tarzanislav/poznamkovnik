@@ -9,7 +9,7 @@ export const en: TextyWindows = {
     prilepit: 'Stick to the desktop',
     zlozit: 'Take off the desktop',
     zlozitVsetky: 'Take all notes off',
-    pridatRiadok: 'Add a line',
+    pridatRiadok: 'Add a line or link',
     kresba: 'Picture',
     bezKresby: 'No picture',
     pridatPripomienku: 'Add a reminder',
@@ -25,7 +25,6 @@ export const en: TextyWindows = {
     poZapnuti: 'After you turn on the computer, your notes will be on the desktop only if Poznámkovník starts with Windows.',
     zapnut: 'Turn on',
     neulozene: 'This is not saved yet. Leave the note on the desktop, it keeps trying.',
-    fotky: (n) => (n === 1 ? 'The photo is in Poznámkovník' : `The photos (${n}) are in Poznámkovník`),
   },
 
   nastavenie: {

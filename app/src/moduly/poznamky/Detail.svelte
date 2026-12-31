@@ -6,12 +6,13 @@
   import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { cesta, chod, vymen } from '../../lib/cesta.svelte'
+  import { textyDlazdic } from '../../lib/dlazdice'
   import { sledujListu } from '../../lib/lista.svelte'
   import { jeOkno, pocas, strazCinnost } from '../../lib/pokoj'
   import { strazRozpisane } from '../../lib/rozpisane'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
-  import { txt } from '../../lib/vzhlad.svelte'
+  import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import { rastie } from '../../lib/rastie'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -75,6 +76,8 @@
   let taha = $state(false)
   /** Názov poznámky, na ktorú sa má pripomenúť. */
   let pripomina = $state<string>()
+  /** Otvorené okno na nový odkaz. */
+  let pridavaOdkaz = $state(false)
   const lista = sledujListu()
   /** Lístok na ploche má len aplikácia vo Windows. */
   let listky = $state.raw<typeof import('../windows/listky.svelte')>()
@@ -159,7 +162,7 @@
     void radFotiek
       .then(async () => {
         const teraz = await kniha.jedna(id).pripravene()
-        if (teraz && !teraz.zmazane && teraz.prilohy.length === 0 && !(await kniha.text(id)).trim()) await kniha.zmaz(id)
+        if (teraz && !teraz.zmazane && teraz.prilohy.length === 0 && !teraz.odkazy && !(await kniha.text(id)).trim()) await kniha.zmaz(id)
       })
       .catch(() => {})
   })
@@ -274,6 +277,7 @@
     const v: PolozkaMenu[] = lenCitanie ? [] : [{ text: t.fotka, ikona: 'obrazok', akcia: () => vyberFotky.click() }]
     // Výber súboru na Androide fotoaparát už neponúka, preto má vlastnú položku. Na počítači by otvorila to isté okno.
     if (!lenCitanie && dotykom) v.unshift({ text: t.odfotit, ikona: 'fotka', akcia: () => fotoaparat.click() })
+    if (!lenCitanie) v.push({ text: textyDlazdic(vzhlad.teraz.jazyk).pridatOdkaz, ikona: 'odkaz', akcia: () => (pridavaOdkaz = true) })
     if (rodina.hodnota && jadro().sukromny) {
       const lenDospeli = jeRodinna && p.okruh === 'dospeli'
       if (!jeRodinna || lenDospeli) v.push({ text: lenDospeli ? t.zDospelych : t.doRodiny, ikona: 'rodina', akcia: () => void presun('vsetci') })
@@ -403,6 +407,9 @@
           {/await}
         {:else}
           <p class="otvara tlmene" aria-live="polite">{txt().editor.otvaraSa}</p>
+        {/if}
+        {#if poznamka.odkazy || pridavaOdkaz}
+          {#await import('./odkazy/Odkazy.svelte') then { default: Odkazy }}<Odkazy {poznamka} mozeMenit={!lenCitanie} pridava={pridavaOdkaz} dopridane={() => (pridavaOdkaz = false)} />{/await}
         {/if}
       </div>
     </div>

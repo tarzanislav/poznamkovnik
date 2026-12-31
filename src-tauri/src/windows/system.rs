@@ -294,18 +294,22 @@ pub fn povedz_ze_sa_nespustila(preco: &str) {
     };
 }
 
-/// Webovú stránku otvorí v prehliadači človeka. Nič iné: žiadny súbor, program ani iný druh adresy.
-pub fn otvor_odkaz(adresa: &Url) {
-    if matches!(adresa.scheme(), "https" | "http") {
-        otvor(&HSTRING::from(adresa.as_str()));
-    }
+/// Webovú stránku, e-mail alebo telefónne číslo otvorí v programe, ktorý má na to človek. Nič iné: žiadny súbor ani program.
+pub fn otvor_odkaz(adresa: &Url) -> bool {
+    let smie = match adresa.scheme() {
+        "https" | "http" => adresa.host().is_some(),
+        "mailto" | "tel" => true,
+        _ => false,
+    };
+    smie && otvor(&HSTRING::from(adresa.as_str()))
 }
 
 pub fn otvor_nastavenia_oznameni() -> bool {
     otvor(&HSTRING::from("ms-settings:notifications"))
 }
 
-fn otvor(adresa: &HSTRING) -> bool {
+/// Čo smie otvoriť, musí overiť volajúci.
+pub fn otvor(adresa: &HSTRING) -> bool {
     // SAFETY: text žije počas volania.
     let v = unsafe {
         ShellExecuteW(

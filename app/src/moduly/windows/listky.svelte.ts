@@ -18,6 +18,7 @@ import type { UdalostListka, VzhladOkna } from '../../platforma/rozhranie'
 import type { PolozkaMenu } from '../../prvky/Menu.svelte'
 import { KLUC_LISTKOV, KLUC_ZVUKU, type Listok, NAJVIAC_LISTKOV, overListky, prilep, volnaFarba, volnaKresba, VSETKO, zmen } from './listky'
 import type { Obsah } from './obsah.svelte'
+import { KLUC_SUBOROV, overSubory, zmenSubory } from './subory'
 import { wtxt } from './texty.svelte'
 
 const { windows } = platforma
@@ -32,6 +33,7 @@ type Uprava = (listky: readonly Listok[]) => readonly Listok[]
 let listky = $state.raw<readonly Listok[]>([])
 /** Zmení uložené lístky; vždy podľa toho, čo je uložené teraz, aby sa dve rýchle zmeny neprepísali. */
 let uprav: ((zmena: Uprava) => Promise<void>) | undefined
+let presunSubory: ((id: string, noveId: string) => Promise<void>) | undefined
 /** Smú oznámenia na tomto počítači zaznieť? */
 let zvuk = $state(false)
 /** Id vecí, ktoré sú na zoznamoch, teda nie v koši. */
@@ -77,6 +79,7 @@ const odlep = (cislo: number) => skus(async () => uprav?.((l) => l.filter((x) =>
 /** Poznámka sa presunula k rodine alebo späť a má nové Id; lístok ide s ňou. */
 export function presunuty(id: string, noveId: string): void {
   void uprav?.((l) => l.map((x) => (x.druh === 'poznamka' && x.id === id ? { ...x, id: noveId } : x))).catch(() => {})
+  void presunSubory?.(id, noveId).catch(() => {})
 }
 
 /** Farba papiera lístka v teraz zvolenom vzhľade; má ju okno, kým sa stránka v ňom nenakreslí. */
@@ -117,9 +120,16 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     await ulozene.pripravene()
     await nastavenia.nastavZariadenie(KLUC_LISTKOV, zmena(overListky(ulozene.hodnota())))
   }
+  presunSubory = (id, noveId) => zmenSubory(jadro, ({ [id]: moje, ...ostatne }) => (moje ? { ...ostatne, [noveId]: moje } : ostatne))
   /** Skôr než prvý lístok prehovorí, musí ho mať kto počuť. */
   const pocuva = okna.pocuvaj((u) => udalost(u))
   pocuva.catch(() => {})
+  // Na súbory, ktoré už na žiadnom lístku nie sú, má obal zabudnúť. Kým sa zoznam nepodarí prečítať, nezabudne na nič.
+  void nastavenia
+    .zariadenie<unknown>(KLUC_SUBOROV, {})
+    .pripravene()
+    .then((s) => okna.ponechajSubory(Object.values(overSubory(s)).flatMap((x) => x.map((y) => y.id))))
+    .catch(() => {})
   const ulozeny = (cislo: number) => listky.find((l) => l.cislo === cislo)
 
   function ukaz(cislo: number, o: Otvoreny) {
@@ -133,6 +143,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     const { cislo } = u
     if (u.co === 'posunuty') return void uprav?.((l) => zmen(l, cislo, { miesto: u.miesto })).catch(() => {})
     if (u.co === 'zavrety') return void odlep(cislo)
+    if (u.co === 'subory') return void otvorene.get(cislo)?.obsah.subory(u)
     const [o, s] = [otvorene.get(cislo), precitaj(u.text)]
     if (!o || !s) return
     switch (s.co) {
@@ -260,7 +271,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     naPloche: () => otvorene.size > 0,
     koniec() {
       konci = true
-      uprav = undefined
+      uprav = presunSubory = undefined
       zrus()
       listky = []
       zosulad()

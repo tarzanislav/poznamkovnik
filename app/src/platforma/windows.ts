@@ -90,6 +90,18 @@ export function windowsPlatforma(): ObalPlatformy {
         ukaz: (cislo, dopredu) => volaj('listok_ukaz', { cislo, dopredu }),
         vzhlad: (cislo, vzhlad) => volaj('listok_vzhlad', { cislo, ...vzhlad }),
         zavri: (cislo) => volaj('listok_zavri', { cislo }),
+        vyberSubory: (cislo) => volaj('subory_vyber', { cislo }),
+        otvorSubor: (id) =>
+          volaj<void>('subor_otvor', { id }).then(
+            () => 'hotovo' as const,
+            (chyba) => (naChybu(chyba).kod === 'niet' ? 'niet' : 'nejde'),
+          ),
+        ponechajSubory: (ids) => volaj('subory_ponechaj', { ids }),
+        otvorOdkaz: (adresa) =>
+          volaj<void>('odkaz_otvor', { adresa }).then(
+            () => 'hotovo' as const,
+            () => 'nejde' as const,
+          ),
       },
     },
   }

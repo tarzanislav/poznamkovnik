@@ -5,6 +5,7 @@
 
 import type { DruhDna } from '@poznamkovnik/jadro'
 import type { Vzhlad } from '../lib/vzhlad.svelte'
+import { jeSymbol } from '../lib/symboly'
 import { jeKresba } from './kresby'
 
 export const DRUHY_LISTKOV = ['poznamka', 'zoznam', 'pripomienky', 'dni'] as const
@@ -34,11 +35,24 @@ export interface DenNaListku {
   readonly ostava: string
 }
 
+/** Odkaz, súbor z tohto počítača alebo fotka poznámky. */
+export interface DlazdicaNaListku {
+  readonly id: string
+  readonly druh: 'odkaz' | 'subor' | 'fotka'
+  readonly nazov: string
+  /** Kam odkaz naozaj vedie alebo prípona súboru. */
+  readonly popis: string
+  readonly symbol?: string
+  readonly farba?: number
+  /** Zmenšená fotka ako adresa `data:`. */
+  readonly obrazok?: string
+}
+
 /** Hlavné okno → lístok. Bajty Loro idú ako base64. */
 export type DoListka =
   | { readonly co: 'vzhlad'; readonly vzhlad: Vzhlad; readonly farba: number; readonly zvuk: boolean; /** Chýba, kým si ju človek nevybral. */ readonly kresba?: string }
   /** `meno` je názov pre čítačku; poznámka bez názvu sa volá podľa prvého riadka. */
-  | { readonly co: 'hlavicka'; readonly druh: DruhListka; readonly nazov: string; readonly meno: string; readonly fotiek: number }
+  | { readonly co: 'hlavicka'; readonly druh: DruhListka; readonly nazov: string; readonly meno: string }
   /** Prvý raz celá poznámka, potom len to, čo v nej pribudlo inde. */
   | { readonly co: 'text'; readonly zmeny: string; readonly lenCitanie: boolean }
   /** Všetko po túto verziu je uložené v zariadení. */
@@ -48,6 +62,9 @@ export type DoListka =
   /** Slová sú už v jazyku aplikácie; lístok k nim texty nemá. */
   | { readonly co: 'ulohy'; readonly skupiny: readonly SkupinaUloh[] }
   | { readonly co: 'dni'; readonly dni: readonly DenNaListku[] }
+  | { readonly co: 'dlazdice'; readonly dlazdice: readonly DlazdicaNaListku[] }
+  /** Prečo sa odkaz alebo súbor nepridal alebo neotvoril. */
+  | { readonly co: 'dlazdicaNejde'; readonly preco: PrecoNie }
   /** Čo sa z lístka nepodarilo urobiť; `text` je nenapísaná vec, ktorá sa má vrátiť do poľa. */
   | { readonly co: 'zlyhalo'; readonly text?: string }
   /** Aplikácia sa ide ukončiť alebo obnoviť: pošli, čo ešte neodišlo, a odpovedz `dopisane`. */
@@ -64,6 +81,12 @@ export type OdListka =
   | { readonly co: 'odskrtni'; readonly id: string; readonly ano: boolean }
   | { readonly co: 'pridaj'; readonly text: string }
   | { readonly co: 'farba'; readonly farba: number }
+  | { readonly co: 'pridajOdkaz'; readonly text: string }
+  /** Otvorí okno Windows na výber súborov. */
+  | { readonly co: 'pridajSubor' }
+  | { readonly co: 'otvorDlazdicu'; readonly id: string }
+  | { readonly co: 'upravDlazdicu'; readonly id: string; readonly nazov: string; readonly symbol: string; readonly farba: number }
+  | { readonly co: 'zmazDlazdice'; readonly ids: readonly string[] }
   | { readonly co: 'zvuk'; readonly ano: boolean }
   | { readonly co: 'kresba'; readonly kresba: string }
   | { readonly co: 'otvor' }
@@ -75,6 +98,7 @@ export type OdListka =
   | { readonly co: 'dotyk'; readonly rozpisane: boolean }
 
 const NAJDLHSIA_VEC = 2000
+export type PrecoNie = 'adresa' | 'druh' | 'niet' | 'plno' | 'nejde'
 
 /** Prečíta správu z lístka; čomu nerozumie, to neplatí. */
 export function precitaj(text: string): OdListka | undefined {
@@ -94,6 +118,7 @@ export function precitaj(text: string): OdListka | undefined {
     case 'otvor':
     case 'zloz':
     case 'zlozVsetky':
+    case 'pridajSubor':
       return { co: s.co }
     case 'zmena':
       return slovo(s.zmeny) && slovo(s.verzia) ? { co: 'zmena', zmeny: s.zmeny, verzia: s.verzia } : undefined
@@ -103,6 +128,16 @@ export function precitaj(text: string): OdListka | undefined {
       return slovo(s.text) && s.text.length <= NAJDLHSIA_VEC ? { co: 'pridaj', text: s.text } : undefined
     case 'farba':
       return Number.isInteger(s.farba) && (s.farba as number) >= 0 && (s.farba as number) <= 7 ? { co: 'farba', farba: s.farba as number } : undefined
+    case 'pridajOdkaz':
+      return slovo(s.text) && s.text.length <= 2 * NAJDLHSIA_VEC ? { co: 'pridajOdkaz', text: s.text } : undefined
+    case 'otvorDlazdicu':
+      return slovo(s.id) ? { co: 'otvorDlazdicu', id: s.id } : undefined
+    case 'upravDlazdicu':
+      return slovo(s.id) && slovo(s.nazov) && s.nazov.length <= 120 && jeSymbol(s.symbol) && Number.isInteger(s.farba) && (s.farba as number) >= 0 && (s.farba as number) <= 7
+        ? { co: 'upravDlazdicu', id: s.id, nazov: s.nazov, symbol: s.symbol, farba: s.farba as number }
+        : undefined
+    case 'zmazDlazdice':
+      return Array.isArray(s.ids) && s.ids.length <= 200 && s.ids.every(slovo) ? { co: 'zmazDlazdice', ids: s.ids } : undefined
     case 'kresba':
       return jeKresba(s.kresba) ? { co: 'kresba', kresba: s.kresba } : undefined
     case 'zvuk':
