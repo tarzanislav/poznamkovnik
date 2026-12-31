@@ -33,7 +33,7 @@ Jedna sada pre všetko; ML-DSA-44 by ušetrila asi 1,5 kB na prihlásenie a prid
 **Namerané** (Node, tento stroj; v zátvorke dnešné krivky v tej istej knižnici): podpis 0,5 ms (0,5), overenie 0,35 ms (0,9), ML-KEM 0,2 až 0,3 ms (X25519 0,7). Nové algoritmy teda nie sú pomalšie než dnešné. Aplikácia narastie o 13 kB po kompresii.
 
 **Zapečatenie 2:** jednorazový pár X25519 `(e, E)`, `(ct, s1) = ML-KEM.Encaps(kem_pk)`, `s2 = X25519(e, pk)`,
-`k = HKDF(s1 | s2, soľ = SHA-256(E | pk | ct | kem_pk), "pn2-pecat")`; výstup `E | ct | nonce | XChaCha20-Poly1305(k, nonce, text, aad)`.
+`k = HKDF(s1 | s2, soľ = SHA-256("pn2-pecat" | E | ct | pk | kem_pk), "pn2-pecat")`; výstup `E | ct | nonce | XChaCha20-Poly1305(k, nonce, text, aad)`.
 
 **Podpis 2:** `Ed25519(text) | ML-DSA-65(text)`, 3 373 bajtov. Oba podpisujú ten istý text, ktorý sa začína novým účelom `pn2-…`; podpis jedného formátu sa tak nedá použiť v druhom. Overuje sa vždy celé, výsledok je jediné áno alebo nie.
 

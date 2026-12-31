@@ -5,6 +5,7 @@ import {
   dekodujKartu2,
   dekodujOsvedcenie,
   dekodujOsvedcenie2,
+  type IdentitaPk2,
   type IdHex,
   kodujKartu,
   kodujKartu2,
@@ -12,6 +13,7 @@ import {
   kodujOsvedcenie2,
   type Karta,
   type Karta2,
+  type Ochrana,
   type Osvedcenie,
   type Osvedcenie2,
   type PlatformaZariadenia,
@@ -21,7 +23,7 @@ import {
   textOsvedcenia2,
 } from '@poznamkovnik/protokol'
 import { idClena, idZariadenia, type KluceUctu, type KluceUctu2, type KluceZariadenia, odtlacokIdentity } from './kluce'
-import { ChybaSifry, overilPrehliadac, overPodpis, overPodpis2, podpis, podpis2 } from './primitiva'
+import { ChybaSifry, overilPrehliadac, overPodpis, overPodpis2, type ParKlucov, podpis, podpis2 } from './primitiva'
 
 /** Karta člena: identita a kľúč na zapečatenie, podpísané identitou. */
 export function vyrobKartu(ucet: KluceUctu, cas: number): Bajty {
@@ -154,6 +156,20 @@ export function overOsvedcenie2(bajty: Uint8Array, karta: Pick<OverenaKarta2, 'i
     throw new ChybaSifry('neplatné osvedčenie')
   }
   return { ...o, id: idZariadenia(o.zarPodpisPk) }
+}
+
+/** Kto podpisuje za účet: identita ochrany 1, alebo celé kľúče ochrany 2. Podľa toho vznikne aj formát. */
+export type Podpisujuci = ParKlucov | Pick<KluceUctu2, 'identita' | 'odtlacok'>
+export const ochranaPodpisu = (kto: Podpisujuci): Ochrana => ('odtlacok' in kto ? 2 : 1)
+/** Čím sa v zázname, balíku a výroku uvedie. */
+export const uvadzaSa = (kto: Podpisujuci): Bajty => ('odtlacok' in kto ? kto.odtlacok : kto.verejny)
+export const podpisUctu = (kto: Podpisujuci, text: Uint8Array): Bajty => ('odtlacok' in kto ? podpis2(kto.identita, text) : podpis(kto.tajny, text))
+
+/** Koho podpis čakám: samotný kľúč identity prijme len formát 1, identita s odtlačkom len formát 2. */
+export type Podpisany = Uint8Array | { readonly identita: IdentitaPk2; readonly odtlacok: Uint8Array }
+export function overPodpisUctu(kto: Podpisany, v: { readonly ochrana?: Ochrana; readonly identitaPk: Uint8Array; readonly text: Uint8Array; readonly podpis: Uint8Array }): boolean {
+  if (kto instanceof Uint8Array) return (v.ochrana ?? 1) === 1 && rovnake(v.identitaPk, kto) && overPodpis(kto, v.text, v.podpis)
+  return v.ochrana === 2 && rovnake(v.identitaPk, kto.odtlacok) && overPodpis2(kto.identita, v.text, v.podpis)
 }
 
 const rovnake = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((x, i) => x === b[i])

@@ -42,13 +42,13 @@ export interface Prijemca {
 }
 
 /** Soľ viaže kľúč na všetko verejné, čo sa na dohode podieľalo; dĺžky sú pevné, takže spojenie je jednoznačné. */
-const klucPecate2 = (s1: Uint8Array, s2: Uint8Array, e: Uint8Array, ct: Uint8Array, komu: PrijemcaPk): Bajty =>
-  hkdf(spoj(s1, s2), UCEL2, sha256(textNaBajty(UCEL2), e, ct, komu.kx, komu.kem))
+const klucPecate2 = (sKem: Uint8Array, sKrivka: Uint8Array, e: Uint8Array, ct: Uint8Array, komu: PrijemcaPk): Bajty =>
+  hkdf(spoj(sKem, sKrivka), UCEL2, sha256(textNaBajty(UCEL2), e, ct, komu.kx, komu.kem))
 
 export function zapecat2(prijemca: PrijemcaPk, text: Uint8Array, aad: Uint8Array): Bajty {
   const e = parDohody(nahodne(32))
   const { tajomstvo, sifrotext } = zapuzdri(prijemca.kem)
-  const kluc = klucPecate2(dohoda(e.tajny, prijemca.kx), tajomstvo, e.verejny, sifrotext, prijemca)
+  const kluc = klucPecate2(tajomstvo, dohoda(e.tajny, prijemca.kx), e.verejny, sifrotext, prijemca)
   const nonce = nahodne(DLZKA_NONCE)
   return spoj(e.verejny, sifrotext, nonce, sifruj(kluc, nonce, text, aad))
 }
@@ -58,6 +58,6 @@ export function odpecat2(prijemca: Prijemca, zapecatene: Uint8Array, aad: Uint8A
   const zaCt = DLZKA_PK + DLZKA_ZAPUZDRENIA
   const e = zapecatene.subarray(0, DLZKA_PK)
   const ct = zapecatene.subarray(DLZKA_PK, zaCt)
-  const kluc = klucPecate2(dohoda(prijemca.kx.tajny, e), rozbal(prijemca.kem.tajny, ct), e, ct, { kx: prijemca.kx.verejny, kem: prijemca.kem.verejny })
+  const kluc = klucPecate2(rozbal(prijemca.kem.tajny, ct), dohoda(prijemca.kx.tajny, e), e, ct, { kx: prijemca.kx.verejny, kem: prijemca.kem.verejny })
   return desifruj(kluc, zapecatene.subarray(zaCt, zaCt + DLZKA_NONCE), zapecatene.subarray(zaCt + DLZKA_NONCE), aad)
 }

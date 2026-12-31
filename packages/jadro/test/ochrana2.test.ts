@@ -4,13 +4,16 @@
 // Kľúče v tomto súbore sú TESTOVACIE.
 
 import {
-  DLZKA_KARTY2, DLZKA_OSVEDCENIA2, DLZKA_PODPISU, DLZKA_PODPISU2, dekodujKartu, dekodujKartu2, dekodujOsvedcenie, naHex, spoj, textNaBajty, zHex,
+  DLZKA_KARTY2, DLZKA_OSVEDCENIA2, DLZKA_PODPISU, DLZKA_PODPISU2, dekodujKartu, dekodujKartu2, dekodujOsvedcenie, dekodujZaznam, kodujZaznam, kodujZoznam, naHex, spoj, textNaBajty, textZaznamu, type ZaznamClenstva, zHex,
 } from '@poznamkovnik/protokol'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { describe, expect, test } from 'vitest'
+import { otvorBalik, posudBalik, vyrobBalik } from '../src/sifrovanie/balik'
 import { overKartu, overKartu2, overOsvedcenie2, vyrobKartu, vyrobKartu2, vyrobOsvedcenie2 } from '../src/sifrovanie/karta'
 import { kluceUctu, kluceUctu2, kluceZariadenia } from '../src/sifrovanie/kluce'
 import { nahodne, overPodpis2, parPodpisuPq, parZapuzdrenia, podpis2, rozbal, sha256, zapuzdri } from '../src/sifrovanie/primitiva'
+import { Retaz } from '../src/sifrovanie/retaz'
+import { overZablokovanie, overZmazaniePriestoru, vyrokZablokuj, vyrokZmazPriestor } from '../src/sifrovanie/vyroky'
 import { odpecat, odpecat2, REZIA_PECATE2, zapecat, zapecat2 } from '../src/sifrovanie/zapecat'
 import v from './vektory/fips-203-204.json'
 
@@ -117,5 +120,118 @@ describe('ochrana 2', () => {
     expect(podvrh.id).toBe(k.id)
     expect(naHex(podvrh.odtlacok)).not.toBe(naHex(k.odtlacok))
     expect(() => overOsvedcenie2(osv, podvrh)).toThrow('neplatné osvedčenie')
+  })
+  const R = 'ab'.repeat(16)
+  const C = kluceUctu(new Uint8Array(32).fill(6))
+  const C2 = kluceUctu2(C)
+  const [k1A, k1B, k1C] = [A, B, C].map((u) => overKartu(vyrobKartu(u, 1))) as [ReturnType<typeof overKartu>, ReturnType<typeof overKartu>, ReturnType<typeof overKartu>]
+  const [k2A, k2B, k2C] = [A2, B2, C2].map((u) => overKartu2(vyrobKartu2(u, 2))) as [ReturnType<typeof overKartu2>, ReturnType<typeof overKartu2>, ReturnType<typeof overKartu2>]
+  const rodina = (...dalsie: ((r: Retaz) => Uint8Array)[]): Retaz => rodinaS(dalsie)
+  /** Rodina ochrany 1: A hlavný, B dospelý. */
+  const rodinaS = (dalsie: ((r: Retaz) => Uint8Array)[], kotva?: ConstructorParameters<typeof Retaz>[2]): Retaz => {
+    const r = new Retaz(R, A.identita.verejny, kotva)
+    for (const f of [
+      (x: Retaz) => x.vyrob({ ukon: 'pridaj', karta: k1A, rola: 'hlavny' }, A.identita),
+      (x: Retaz) => x.vyrob({ ukon: 'pridaj', karta: k1B, rola: 'dospely' }, A.identita),
+      ...dalsie,
+    ]) expect(r.pridaj(f(r))).toBeUndefined()
+    return r
+  }
+  const povys = (r: Retaz) => r.vyrob({ ukon: 'povys', clen: A.idClena, karty: [k2A, k2B] }, A2)
+
+  test('prechod rodiny: role ostanú, karty sú nové, kľúče oboch okruhov treba vymeniť a späť sa nedá', () => {
+    const r = rodina(povys)
+    expect([r.n, r.stav.ochrana, [...r.stav.vymena]]).toEqual([2, 2, [2, 2]])
+    expect([...r.stav.clenovia].map(([id, c]) => [id, c.rola])).toEqual([[A.idClena, 'hlavny'], [B.idClena, 'dospely']])
+    expect(naHex(r.karta2(B.idClena)!.ucetKemPk)).toBe(naHex(B2.kem.verejny))
+    // Ďalej sa ide len po novom.
+    for (const [zaznam, chyba] of [
+      [r.vyrob({ ukon: 'pridaj', karta: k1C, rola: 'dieta' }, A.identita), 'ochrana'],
+      [r.vyrob({ ukon: 'odober', clen: B.idClena }, A.identita), 'ochrana'],
+      [povys(r), 'ochrana'],
+      [r.vyrob({ ukon: 'pridaj', karta: k2C, rola: 'dieta' }, B2), 'bez_prava'],
+      [r.vyrob({ ukon: 'pridaj', karta: k2C, rola: 'dieta' }, C2), 'podpis'],
+    ] as const) expect(r.pridaj(zaznam)).toBe(chyba)
+    expect(() => r.vyrob({ ukon: 'pridaj', karta: k1C, rola: 'dieta' }, A2)).toThrow('dĺžka karty')
+    expect(r.pridaj(r.vyrob({ ukon: 'pridaj', karta: k2C, rola: 'dieta' }, A2))).toBeUndefined()
+    expect(r.pridaj(r.vyrob({ ukon: 'zmen_rolu', clen: C.idClena, rola: 'dospely' }, A2))).toBeUndefined()
+    // Člen smie sám odísť.
+    expect(r.pridaj(r.vyrob({ ukon: 'odober', clen: B.idClena }, B2))).toBeUndefined()
+    expect([...r.stav.clenovia.keys()]).toEqual([A.idClena, C.idClena])
+  })
+
+  test('prechod rodiny odmietne chýbajúcu, cudziu, podvrhnutú aj zle zoradenú kartu a toho, kto naň nemá právo', () => {
+    const r = rodina()
+    const podvrhB = overKartu2(vyrobKartu2({ ...B2, identita: { krivka: C.identita, pq: B2.identita.pq } }, 3))
+    const vyrob = (karty: (typeof k2A)[], kto = A2, clen = A.idClena) => r.vyrob({ ukon: 'povys', clen, karty }, kto)
+    for (const [zaznam, chyba] of [
+      [vyrob([k2A]), 'karta'], [vyrob([k2A, k2B, k2C]), 'karta'], [vyrob([k2A, k2C]), 'karta'], [vyrob([k2A, k2A]), 'karta'], [vyrob([k2A, podvrhB]), 'karta'],
+      [vyrob([k2A, k2B], A2, B.idClena), 'karta'], [vyrob([k2A, k2B], B2, B.idClena), 'bez_prava'], [vyrob([k2A, k2B], C2), 'podpis'],
+    ] as const) expect(r.pridaj(zaznam)).toBe(chyba)
+    // Poradie kariet je dané, inak by mal ten istý prechod viac zápisov.
+    const z: ZaznamClenstva = { ...dekodujZaznam(vyrob([k2A, k2B])), karta: kodujZoznam([k2A, k2B].sort((a, b) => (a.id < b.id ? 1 : -1)).map((k) => k.bajty)) }
+    expect(r.pridaj(kodujZaznam(z, podpis2(A2.identita, textZaznamu(z))))).toBe('karta')
+    // Starý podpis na prechod nestačí a bez karty sa nedá ani zapísať.
+    expect(() => r.vyrob({ ukon: 'povys', clen: A.idClena, karty: [k2A, k2B] }, A.identita)).toThrow('úkon nepatrí k ochrane')
+    const dobry = vyrob([k2A, k2B])
+    for (let i = 0; i < dobry.length; i += 97) expect(r.over(preklop(dobry, i))).toHaveProperty('chyba')
+    expect(r.pridaj(dobry)).toBeUndefined()
+  })
+
+  test('kotva: reťaz musí prejsť presne tým prechodom, ktorý poznám', () => {
+    const pravy = rodina(povys)
+    const kotva = { n: 2, odtlacok: pravy.hlava }
+    expect(rodinaS([() => pravy.zaznamy[2]!], kotva).stav.ochrana).toBe(2)
+    const iny = overKartu2(vyrobKartu2(B2, 99))
+    const r = rodinaS([], kotva)
+    expect(r.pridaj(r.vyrob({ ukon: 'povys', clen: A.idClena, karty: [k2A, iny] }, A2))).toBe('ina_kotva')
+    expect(r.pridaj(r.vyrob({ ukon: 'pridaj', karta: k1C, rola: 'dieta' }, A.identita))).toBe('ina_kotva')
+    const skor = new Retaz(R, A.identita.verejny, { ...kotva, n: 5 })
+    for (const z of pravy.zaznamy.slice(0, 2)) expect(skor.pridaj(z)).toBeUndefined()
+    expect(skor.pridaj(pravy.zaznamy[2]!)).toBe('ina_kotva')
+  })
+
+  test('rodina založená rovno s ochranou 2 a jej pripnutý zakladateľ', () => {
+    const r = new Retaz(R, A2.odtlacok)
+    const z = r.vyrob({ ukon: 'pridaj', karta: k2A, rola: 'hlavny' }, A2)
+    expect(new Retaz(R, B2.odtlacok).pridaj(z)).toBe('iny_zakladatel')
+    expect(new Retaz(R, A.identita.verejny).pridaj(z)).toBe('iny_zakladatel')
+    expect(r.pridaj(z)).toBeUndefined()
+    expect(r.stav.ochrana).toBe(2)
+    expect(new Retaz(R, A2.odtlacok).pridaj(rodina().zaznamy[0]!)).toBe('iny_zakladatel')
+  })
+
+  test('balík kľúča ochrany 2 otvorí príjemca a po prechode už neplatí žiadny starý', () => {
+    const r = rodina(povys)
+    const kluc = { epocha: 1, kluc: nahodne(32), n: 2 }
+    const semienko = nahodne(32)
+    const komu = { id: B.idClena, ucetKxPk: k2B.ucetKxPk, ucetKemPk: k2B.ucetKemPk }
+    const balik = vyrobBalik(r, 0, kluc, semienko, komu, A2)
+    const b = otvorBalik(R, balik, B, r)
+    expect([naHex(b.kluc), naHex(b.semienko), b.vznik, b.ochrana]).toEqual([naHex(kluc.kluc), naHex(semienko), 2, 2])
+    expect(posudBalik(r, b)).toBe('dobry')
+    expect(() => otvorBalik(R, balik, C, r)).toThrow()
+    expect(() => otvorBalik(R, balik, B)).toThrow()
+    expect(() => otvorBalik('cd'.repeat(16), balik, B, r)).toThrow()
+    for (let i = 0; i < balik.length; i += 41) expect(() => otvorBalik(R, preklop(balik, i), B, r), String(i)).toThrow()
+    expect(posudBalik(r, otvorBalik(R, vyrobBalik(r, 0, kluc, semienko, komu, B2), B, r))).toBe('zly')
+    // Balík podpísaný po starom, hoci ho podpísal ten istý hlavný účet.
+    const stary = vyrobBalik(rodina(), 0, { ...kluc, epocha: 0, n: 0 }, semienko, { id: B.idClena, ucetKxPk: k1B.ucetKxPk }, A.identita)
+    expect(posudBalik(rodina(), otvorBalik(R, stary, B))).toBe('dobry')
+    expect(posudBalik(r, otvorBalik(R, stary, B, r))).toBe('zly')
+    expect(posudBalik(r, otvorBalik(R, vyrobBalik(r, 0, kluc, semienko, { id: B.idClena, ucetKxPk: k1B.ucetKxPk }, A.identita), B, r))).toBe('zly')
+    // Novým podpisom sa nedá zapečatiť po starom ani naopak.
+    expect(() => vyrobBalik(r, 0, kluc, semienko, { id: B.idClena, ucetKxPk: k1B.ucetKxPk }, A2)).toThrow('karta nesedí')
+    expect(() => vyrobBalik(r, 0, kluc, semienko, komu, A.identita)).toThrow('karta nesedí')
+  })
+
+  test('výroky: kto čaká formát 2, formát 1 nezoberie, a naopak', () => {
+    const zab = [vyrokZablokuj(A.identita, ZA.id, 5), vyrokZablokuj(A2, ZA.id, 5)] as const
+    const zmaz = [vyrokZmazPriestor(A.identita, R, 5), vyrokZmazPriestor(A2, R, 5)] as const
+    expect([overZablokovanie(zab[0], A.identita.verejny, ZA.id), overZablokovanie(zab[1], k2A, ZA.id)]).toEqual([{ cas: 5 }, { cas: 5 }])
+    expect([overZmazaniePriestoru(zmaz[0], R, A.identita.verejny), overZmazaniePriestoru(zmaz[1], R, k2A)]).toEqual([{ cas: 5 }, { cas: 5 }])
+    for (const v of [overZablokovanie(zab[0], k2A, ZA.id), overZablokovanie(zab[1], A.identita.verejny, ZA.id), overZablokovanie(zab[1], A2.odtlacok, ZA.id), overZablokovanie(zab[1], k2B, ZA.id),
+      overZmazaniePriestoru(zmaz[0], R, k2A), overZmazaniePriestoru(zmaz[1], R, A.identita.verejny), overZmazaniePriestoru(zmaz[1], R, k2B)]) expect(v).toBeUndefined()
+    for (let i = 0; i < zab[1].length; i += 53) expect(overZablokovanie(preklop(zab[1], i), k2A, ZA.id)).toBeUndefined()
   })
 })
