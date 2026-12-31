@@ -63,6 +63,7 @@ export const cs: TextyHier = {
       nazov: 'Pexeso',
       veta: 'Otoč dvě karty a najdi stejné obrázky.',
       pravidla: ['V jednom tahu otočíš dvě karty.', 'Stejné zůstanou odkryté a hraješ ještě jednou, různé se otočí zpátky.', 'Vyhrává, kdo má nejvíc dvojic; když hraje jen jeden, počítají se tahy.'],
+      obtaznost: 'Kolik karet',
       obtaznosti: { k12: '12 karet', k20: '20 karet', k30: '30 karet' },
       volby: { sada: { nazov: 'Obrázky', zvierata: 'Zvířata', jedla: 'Jídla', symboly: 'Všelicos', skola: 'Škola' } },
     },
@@ -97,6 +98,7 @@ export const cs: TextyHier = {
   pexeso: {
     dvojice: 'Dvojice',
     karta: (n) => `Karta ${n}`,
+    obrazok: (n) => `obrázek ${n}`,
     zakryta: 'zakrytá',
     najdena: 'nalezená',
   },

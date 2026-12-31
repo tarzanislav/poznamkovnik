@@ -63,6 +63,7 @@ export const en: TextyHier = {
       nazov: 'Pairs',
       veta: 'Turn over two cards and find matching pictures.',
       pravidla: ['Turn over two cards in one move.', 'Matching cards stay open and you go again; different ones turn back.', 'Whoever has the most pairs wins; when you play alone, moves are counted.'],
+      obtaznost: 'How many cards',
       obtaznosti: { k12: '12 cards', k20: '20 cards', k30: '30 cards' },
       volby: { sada: { nazov: 'Pictures', zvierata: 'Animals', jedla: 'Food', symboly: 'A bit of everything', skola: 'School' } },
     },
@@ -97,6 +98,7 @@ export const en: TextyHier = {
   pexeso: {
     dvojice: 'Pairs',
     karta: (n) => `Card ${n}`,
+    obrazok: (n) => `picture ${n}`,
     zakryta: 'face down',
     najdena: 'found',
   },

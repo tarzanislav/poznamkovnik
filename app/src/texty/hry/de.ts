@@ -63,6 +63,7 @@ export const de: TextyHier = {
       nazov: 'Paare finden',
       veta: 'Drehe zwei Karten um und finde gleiche Bilder.',
       pravidla: ['In einem Zug drehst du zwei Karten um.', 'Gleiche bleiben offen und du bist noch einmal dran, verschiedene drehen sich zurück.', 'Wer die meisten Paare hat, gewinnt; allein zählen die Züge.'],
+      obtaznost: 'Wie viele Karten',
       obtaznosti: { k12: '12 Karten', k20: '20 Karten', k30: '30 Karten' },
       volby: { sada: { nazov: 'Bilder', zvierata: 'Tiere', jedla: 'Essen', symboly: 'Allerlei', skola: 'Schule' } },
     },
@@ -97,6 +98,7 @@ export const de: TextyHier = {
   pexeso: {
     dvojice: 'Paare',
     karta: (n) => `Karte ${n}`,
+    obrazok: (n) => `Bild ${n}`,
     zakryta: 'verdeckt',
     najdena: 'gefunden',
   },

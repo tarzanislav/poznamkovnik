@@ -76,7 +76,7 @@
     const farby = [4, 1, 2, 5]
     return ids.map((id, i) => {
       const c = ludia.find((x) => x.id === id)
-      return c ? { meno: c.somToJa ? txt().spolocne.ja : c.meno, ...(c.zviera === undefined ? {} : { zviera: c.zviera }), farba: farby[i % 4]! } : { meno: t.hrac(i + 1), farba: farby[i % 4]! }
+      return c ? { meno: c.meno || t.hrac(i + 1), ...(c.zviera === undefined ? {} : { zviera: c.zviera }), farba: farby[i % 4]! } : { meno: t.hrac(i + 1), farba: farby[i % 4]! }
     })
   }
 
