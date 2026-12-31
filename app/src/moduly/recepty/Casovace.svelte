@@ -39,7 +39,7 @@
     min-width: 0;
     border-radius: var(--r-ovladac);
     background: var(--papier);
-    box-shadow: inset 0 0 0 2px var(--pero);
+    box-shadow: inset 0 0 0 2px var(--pero), var(--tien-1);
   }
   .co {
     display: flex;

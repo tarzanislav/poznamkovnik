@@ -23,6 +23,7 @@
   import { casSlovom } from './ukony'
   import Zapis from './Zapis.svelte'
   import { sledujNapady, sledujPrezretie } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -69,7 +70,7 @@
 <div class="napady">
   <div class="posun">
     <header>
-      <h1>{txt().moduly.napady}</h1>
+      <ZnakCasti cast="napady" hlava /><h1>{txt().moduly.napady}</h1>
       <span class="len-telefon"><StavOdosielania /></span>
       <Menu
         popis={txt().spolocne.viac}
@@ -204,13 +205,14 @@
     border-radius: var(--r-harok);
     background: var(--papier);
     color: var(--text-2);
+    box-shadow: var(--hrana), var(--tien-1);
   }
   .siroke {
     display: none;
   }
   .uzke {
     padding: 8px calc(12px + var(--vpravo)) 8px calc(12px + var(--vlavo));
-    background: var(--stol);
+    background: var(--stol-dole);
   }
   @media (hover: hover) {
     li button:hover {

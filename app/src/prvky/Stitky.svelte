@@ -57,6 +57,7 @@
     border-radius: 16px;
     background: var(--papier);
     overflow-y: auto;
+    box-shadow: var(--hrana), var(--tien-1);
   }
   .stitky:not(:has(button, p)) {
     display: none;

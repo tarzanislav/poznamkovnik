@@ -22,6 +22,7 @@
   import { castZbierky, jeStitok, maStitok, type ReceptZbierky, type Stitok, STITKY } from './zbierka'
   import { filter, miesta, ztxt } from './zbierka.svelte'
   import type { ZdrojReceptov } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   type Vyber = Cast | Stitok | 'moje'
   interface Blok {
@@ -158,7 +159,7 @@
 
 <div class="posun" bind:this={okno} onscroll={() => okno && miesta.set(kluc, { posun: okno.scrollTop, kolko: riadky.kolko })}>
   <header>
-    <h1>{rtxt().recepty}</h1>
+    <ZnakCasti cast="recepty" hlava /><h1>{rtxt().recepty}</h1>
     <span class="len-telefon"><StavOdosielania /></span>
   </header>
   <Casti teraz="recepty" />
@@ -267,8 +268,8 @@
   .stitky {
     display: flex;
     gap: 8px;
-    margin: var(--m-3) calc(-1 * var(--kraj) - var(--vpravo)) var(--m-3) calc(-1 * var(--kraj) - var(--vlavo));
-    padding: 4px calc(var(--kraj) + var(--vpravo)) 4px calc(var(--kraj) + var(--vlavo));
+    margin: var(--m-3) calc(-1 * var(--kraj) - var(--vpravo)) 4px calc(-1 * var(--kraj) - var(--vlavo));
+    padding: 4px calc(var(--kraj) + var(--vpravo)) 12px calc(var(--kraj) + var(--vlavo));
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -282,6 +283,7 @@
     background: var(--papier);
     font-weight: 550;
     line-height: 1.2;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .stitky [aria-pressed='true'] {
     background: var(--pero);

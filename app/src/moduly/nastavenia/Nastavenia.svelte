@@ -26,6 +26,7 @@
   import Skratky from './Skratky.svelte'
   import Verzia from './Verzia.svelte'
   import ZmazanieUctu from './ZmazanieUctu.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   /** Slová aj logika patria k Pripomienkam a načítajú sa s nimi. */
   let Upozornenia = $state.raw<Component>()
@@ -109,7 +110,7 @@
 </script>
 
 <div class="stranka">
-  <header><h1>{txt().moduly.nastavenia}</h1></header>
+  <header><ZnakCasti cast="nastavenia" hlava /><h1>{txt().moduly.nastavenia}</h1></header>
 
   <!-- Kým sa Poznámkovník často mení, je nová verzia hneď hore (vlastník 29. 12. 2026). -->
   <ul class="harok"><Verzia /></ul>

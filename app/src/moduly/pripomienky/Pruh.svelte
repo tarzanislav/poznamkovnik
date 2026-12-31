@@ -224,7 +224,7 @@
     padding: 8px 6px 10px 12px;
     border-radius: 14px;
     background: var(--papier);
-    box-shadow: inset 0 0 0 2px var(--pero);
+    box-shadow: inset 0 0 0 2px var(--pero), var(--tien-1);
   }
   .tichy {
     box-shadow: inset 0 0 0 1px var(--obrys);

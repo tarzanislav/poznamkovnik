@@ -39,6 +39,7 @@
   import type { Oddelenie } from './slovnik'
   import Vec from './Vec.svelte'
   import { nazovZoznamu, spojDvojnikov, zastupuje, zoradZoznamy } from './veci'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -325,7 +326,7 @@
     <div class="nakupy">
       <div class="posun">
         <header>
-          <h1>{nazov(vybrany)}</h1>
+          <ZnakCasti cast="nakupy" hlava /><h1>{nazov(vybrany)}</h1>
           <span class="len-telefon"><StavOdosielania /></span>
           <Menu popis={txt().spolocne.viac} polozky={menu} />
         </header>
@@ -429,8 +430,8 @@
   .zoznamy {
     display: flex;
     gap: 8px;
-    margin: 0 calc(-1 * var(--kraj)) 6px;
-    padding: 3px var(--kraj);
+    margin: 0 calc(-1 * var(--kraj)) -3px;
+    padding: 3px var(--kraj) 12px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -447,13 +448,15 @@
     color: var(--text-2);
     font-size: var(--p-2);
     font-weight: 550;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .zoznamy button[aria-pressed='true'] {
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
     color: var(--na-pere);
   }
   .zoznamy .novy {
     background: none;
+    box-shadow: none;
   }
   .zoznamy .nova {
     width: 9px;
@@ -520,7 +523,7 @@
   }
   .uzke {
     padding: 8px calc(var(--kraj) + var(--vpravo)) 8px calc(var(--kraj) + var(--vlavo));
-    background: var(--stol);
+    background: var(--stol-dole);
   }
 
   /* ── v obchode ── */

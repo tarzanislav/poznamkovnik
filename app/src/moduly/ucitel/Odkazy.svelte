@@ -86,6 +86,7 @@
     background: var(--papier);
     font-weight: 550;
     line-height: 1.2;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .oblasti [aria-pressed='true'] {
     background: var(--pero);

@@ -24,6 +24,7 @@
   import Tabula from './Tabula.svelte'
   import { natxt } from './texty.svelte'
   import { sledujNastenky } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -119,7 +120,7 @@
 {:else if casti[1] !== 'tabula'}
   <div class="posun">
     <header>
-      <h1>{nadpis || natxt().nastenka}</h1>
+      <ZnakCasti cast="nastenka" hlava /><h1>{nadpis || natxt().nastenka}</h1>
       <span class="len-telefon"><StavOdosielania /></span>
       {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
     </header>
@@ -193,8 +194,8 @@
   .stitky {
     display: flex;
     gap: 8px;
-    margin: var(--m-3) calc(-1 * var(--kraj) - var(--vpravo)) 0 calc(-1 * var(--kraj) - var(--vlavo));
-    padding: 4px calc(var(--kraj) + var(--vpravo)) 4px calc(var(--kraj) + var(--vlavo));
+    margin: var(--m-3) calc(-1 * var(--kraj) - var(--vpravo)) -8px calc(-1 * var(--kraj) - var(--vlavo));
+    padding: 4px calc(var(--kraj) + var(--vpravo)) 12px calc(var(--kraj) + var(--vlavo));
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -206,6 +207,7 @@
     border-radius: 999px;
     background: var(--papier);
     font-weight: 550;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .stitky [aria-pressed='true'] {
     background: var(--pero);

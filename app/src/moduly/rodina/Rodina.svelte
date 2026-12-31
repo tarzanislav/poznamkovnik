@@ -19,6 +19,7 @@
   import OknoMena from './OknoMena.svelte'
   import OknoPridania from './OknoPridania.svelte'
   import ZachrannyKod from './ZachrannyKod.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -83,7 +84,7 @@
 
 <div class="stranka">
   <header>
-    <h1>{info.hodnota?.nazov || txt().moduly.rodina}</h1>
+    <ZnakCasti cast="rodina" hlava /><h1>{info.hodnota?.nazov || txt().moduly.rodina}</h1>
     {#if rodina.hodnota && spravujem}<button class="tl-ikona" aria-label={txt().rodina.premenovat} onclick={() => (okno = 'rodina')}><Ikona meno="pero" /></button>{/if}
   </header>
 

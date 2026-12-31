@@ -35,7 +35,7 @@
   }
   .zaskrtnuty {
     border-color: var(--pero);
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
   }
   .zaskrtnuty path {
     stroke-dashoffset: 0;

@@ -15,6 +15,7 @@ export interface Cast {
 const JEDLO = /(^|\/)jedlo-[^/]*\.webp$/
 const KRESBA = /(^|\/)kresba-[^/]*\.webp$/
 const SYMBOL = /(^|\/)symbol-[^/]*\.webp$/
+const ZNAK_CASTI = /(^|\/)(menu|blok)-[^/]*\.(webp|svg)$/
 
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
 export const CASTI: readonly Cast[] = [
@@ -34,7 +35,10 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
-  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s), strop: 820 },
+  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !ZNAK_CASTI.test(s), strop: 820 },
+  // Farebné znaky častí v menu, pri nadpisoch a na Prehľade. Vektorové majú spolu 9 kB; ďalej je miesto na dvanásť
+  // maľovaných ikon 96 × 96, ktoré ich nahradia. Menu vidí každý hneď, preto prídu všetky a vopred.
+  { nazov: 'znaky častí', patri: (s) => ZNAK_CASTI.test(s), strop: 110 },
   // 104 receptov zbierky a štyri všeobecné, každý v dvoch veľkostiach: malý má najviac 6 kB, veľký 25 kB. Nikto ich
   // nesťahuje dopredu; prídu, až keď ich má človek pred sebou. Strop chráni inštalátor a aplikáciu pre Android.
   { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 3300 },

@@ -171,7 +171,7 @@
     bottom: 8px;
     border-radius: var(--r-ovladac);
     background: var(--papier);
-    box-shadow: var(--tien-1);
+    box-shadow: var(--tien-2);
   }
   p {
     display: flex;

@@ -598,7 +598,7 @@
     border-radius: 999px;
     background: var(--text);
     color: var(--papier);
-    box-shadow: var(--tien-2);
+    box-shadow: var(--tien-3);
     font-size: var(--p-2);
     width: max-content;
     max-width: calc(100% - 24px);
@@ -629,7 +629,7 @@
     .detail {
       overflow: hidden;
       border-radius: var(--r-harok);
-      box-shadow: var(--tien-1);
+      box-shadow: var(--hrana), var(--tien-1);
     }
     .dozadu {
       display: none;

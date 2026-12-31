@@ -40,7 +40,7 @@
     gap: 6px;
     margin-bottom: var(--m-3);
     padding: var(--m-4);
-    box-shadow: inset 0 0 0 2px var(--pero);
+    box-shadow: inset 0 0 0 2px var(--pero), var(--tien-1);
   }
   h2 {
     font-size: var(--p-3);

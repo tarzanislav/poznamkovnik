@@ -66,6 +66,7 @@
     padding: 4px;
     border-radius: 16px;
     background: var(--pole);
+    box-shadow: var(--hrana), var(--tien-1);
   }
   .pole-pridat:focus-within {
     outline: 2px solid var(--pero);
@@ -95,12 +96,14 @@
     height: 48px;
     border: 0;
     border-radius: 12px;
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
     color: var(--na-pere);
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .pridat:disabled {
     background: var(--stlacene);
     color: var(--text-3);
     cursor: default;
+    box-shadow: none;
   }
 </style>

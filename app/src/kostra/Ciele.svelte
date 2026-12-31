@@ -31,6 +31,7 @@
   import { sleduj } from '../lib/sleduj.svelte'
   import { CIELE, type Kam, kamPatri, textNakupu, textNapadu } from './kam'
   import OknoDoplnenia from './OknoDoplnenia.svelte'
+  import ZnakCasti from '../prvky/ZnakCasti.svelte'
 
   let {
     text,
@@ -51,6 +52,8 @@
   const lista = sledujListu()
   const MODUL: Readonly<Record<Exclude<Kam, 'poznamka'>, string>> = { pripomienka: 'pripomienky', nakup: 'nakupy', nastenka: 'nastenka', napad: 'napady', den: 'dni', vydavok: 'rozpocet' }
   const zapnute = (k: Kam): boolean => k === 'poznamka' || lista.zapnuty(MODUL[k])
+  /** Ktorej časti je cieľ; podľa toho má v štítku jej farebný znak. */
+  const CAST = { poznamka: 'poznamky', pripomienka: 'pripomienky', nakup: 'nakupy', nastenka: 'nastenka', napad: 'napady', den: 'dni', vydavok: 'rozpocet' } as const
   const ciele = $derived(CIELE.filter(zapnute))
 
   const navrh = $derived(kamPatri(text, { jazyk: vzhlad.teraz.jazyk, teraz: new Date(), jeMeno: jeKrstneMeno, mesiacPrvy: txt().kod === 'en-US' }, zapnute))
@@ -128,6 +131,7 @@
         <label class:vybrane={kam === k}>
           <!-- Bez `onmousedown` by ťuknutie vzalo poľu fokus a klávesnica telefónu by sa schovala. -->
           <input type="radio" name={meno} value={k} checked={kam === k} onmousedown={(e) => e.preventDefault()} onclick={() => (zvolene = k)} />
+          <ZnakCasti cast={CAST[k]} velkost={26} />
           <span>{ntxt().rychly.ciele[k]}</span>
         </label>
       {/each}
@@ -188,7 +192,7 @@
     align-items: center;
     min-height: var(--dotyk);
     max-width: 100%;
-    padding: 4px 13px;
+    padding: 4px 12px 4px 8px;
     border: 2px solid transparent;
     border-radius: 999px;
     background: var(--stlacene);
@@ -196,6 +200,7 @@
     font-weight: 550;
     line-height: 1.15;
     cursor: pointer;
+    gap: 7px;
   }
   label span {
     min-width: 0;

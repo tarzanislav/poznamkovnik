@@ -55,6 +55,7 @@
     border-radius: 999px;
     background: var(--papier-2);
     transition: background-color var(--rychlo);
+    box-shadow: var(--vtlacene);
   }
   .gulicka {
     position: absolute;
@@ -65,6 +66,7 @@
     border-radius: 50%;
     background: var(--text-3);
     transition: transform var(--pohyb) var(--krivka);
+    box-shadow: var(--tien-2);
   }
   [aria-checked='true'] .draha {
     border-color: var(--pero);

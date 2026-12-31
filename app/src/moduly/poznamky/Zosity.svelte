@@ -61,6 +61,7 @@
     background: var(--pole);
     color: var(--text);
     text-align: left;
+    box-shadow: var(--hrana), var(--tien-1);
   }
   svg {
     flex: none;
@@ -96,7 +97,7 @@
     line-height: 1.25;
   }
   .zosit[aria-pressed='true'] {
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
     color: var(--na-pere);
   }
   .zosit[aria-pressed='true'] .pocet {
@@ -109,6 +110,7 @@
     color: var(--text-2);
     font-size: var(--p-2);
     font-weight: 550;
+    box-shadow: none;
   }
   .novy:hover {
     background: var(--stlacene);

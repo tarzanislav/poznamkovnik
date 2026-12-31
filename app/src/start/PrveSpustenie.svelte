@@ -14,6 +14,7 @@
   import Logo from '../prvky/Logo.svelte'
   import Menu from '../prvky/Menu.svelte'
   import { type Jazyk, JAZYKY, MENA_JAZYKOV } from '../texty/jazyky'
+  import ZnakCasti from '../prvky/ZnakCasti.svelte'
 
   // Tí, čo začínajú odznova, túto časť nikdy nepotrebujú; ostatným sa načíta, kým čítajú úvod.
   const modulPripojenia = import('./Pripojenie.svelte')
@@ -120,6 +121,7 @@
           <p role="alert" class="chyba">{txt().pripojenie.netrebaSiet}</p>
         {/await}
       {:else}
+        <div class="casti" aria-hidden="true">{#each ['poznamky', 'nakupy', 'pripomienky', 'recepty', 'dni'] as c (c)}<ZnakCasti cast={c} velkost={48} />{/each}</div>
         <h1 use:nadpisKroku>{txt().start.nadpis}</h1>
         <p>{txt().start.text}</p>
         <p>{txt().start.kod}</p>
@@ -187,6 +189,16 @@
   .obsah.vyssie {
     padding-top: var(--m-5);
   }
+  /* Čo všetko sa sem zmestí, ukážu farebné znaky častí. Na nízkej obrazovke ustúpia textu. */
+  .casti {
+    display: flex;
+    gap: 10px;
+  }
+  @media (max-height: 740px) {
+    .casti {
+      display: none;
+    }
+  }
   .obsah h1 {
     font-size: min(2.7rem, max(9.5vw, 1.25rem));
   }
@@ -227,7 +239,7 @@
       min-height: 600px;
       padding: 32px 0 40px;
       border-radius: var(--r-harok);
-      box-shadow: var(--tien-2);
+      box-shadow: var(--hrana), var(--tien-3);
     }
     .hlava {
       padding: 0 40px 0 48px;

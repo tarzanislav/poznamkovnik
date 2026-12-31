@@ -25,6 +25,7 @@
   import PripomienkaKodu from './PripomienkaKodu.svelte'
   import Riadok from './Riadok.svelte'
   import Zosity from './Zosity.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -171,7 +172,7 @@
   <section class="zoznam" aria-label={txt().moduly.poznamky}>
     <div class="posun">
       <header>
-        <h1>{txt().moduly.poznamky}</h1>
+        <ZnakCasti cast="poznamky" hlava /><h1>{txt().moduly.poznamky}</h1>
         <span class="len-telefon"><StavOdosielania /></span>
         <Menu popis={txt().spolocne.viac} polozky={menu} />
       </header>
@@ -319,6 +320,7 @@
     border-radius: var(--r-ovladac);
     background: var(--pole);
     color: var(--text-3);
+    box-shadow: var(--hrana), var(--tien-1);
   }
   .hladanie:focus-within {
     outline: 2px solid var(--pero);
@@ -350,6 +352,7 @@
     background: var(--papier);
     color: var(--text-2);
     font-size: var(--p-2);
+    box-shadow: var(--hrana), var(--tien-1);
   }
   progress {
     width: 100%;
@@ -373,8 +376,8 @@
   .stitky {
     display: flex;
     gap: 8px;
-    margin: 0 calc(-1 * var(--kraj)) 14px;
-    padding: 2px var(--kraj);
+    margin: 0 calc(-1 * var(--kraj)) 4px;
+    padding: 2px var(--kraj) 12px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -391,9 +394,10 @@
     color: var(--text-2);
     font-size: var(--p-2);
     font-weight: 550;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .stitky button[aria-pressed='true'] {
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
     color: var(--na-pere);
   }
   .harok {
@@ -431,6 +435,7 @@
       place-items: center;
       background: var(--papier);
       border-radius: var(--r-harok);
+      box-shadow: var(--hrana), var(--tien-1);
     }
   }
 </style>

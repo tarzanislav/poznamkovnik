@@ -21,6 +21,7 @@
   import TlacPlanu from './TlacPlanu.svelte'
   import { dniTyzdna, jeDatum, kratkyDatum, menoDna, nazovJedla, planNaposledy, pondelok, posun, poznamkaJedla, rozsahTyzdna } from './tyzden'
   import type { ZdrojReceptov } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, tyzden }: { zdroj: ZdrojReceptov; /** Pondelok z adresy; chýba = tento týždeň. */ tyzden: string | undefined } = $props()
 
@@ -56,7 +57,7 @@
 
 <div class="posun">
   <header>
-    <h1>{rtxt().jedalnicek}</h1>
+    <ZnakCasti cast="recepty" hlava /><h1>{rtxt().jedalnicek}</h1>
     <span class="len-telefon"><StavOdosielania /></span>
     {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
   </header>
@@ -154,9 +155,10 @@
     color: var(--text-2);
     font-size: var(--p-2);
     font-weight: 550;
+    box-shadow: var(--hrana), var(--tien-2);
   }
   .ktory button[aria-pressed='true'] {
-    background: var(--pero);
+    background: var(--lesk-pera), var(--pero);
     color: var(--na-pere);
   }
   .tyzden {
