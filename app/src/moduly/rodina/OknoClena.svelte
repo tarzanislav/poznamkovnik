@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Člen rodiny: meno a farba; kto rodinu spravuje, mení aj rolu a odoberá. -->
+<!-- Člen rodiny: meno, farba a zvieratko; kto rodinu spravuje, mení aj rolu a odoberá. -->
 <script lang="ts">
   import type { Clen } from '@poznamkovnik/jadro'
   import { jadro, kodChyby, skus } from '../../lib/app.svelte'
@@ -8,6 +8,7 @@
   import Okno from '../../prvky/Okno.svelte'
   import Otazka from '../../prvky/Otazka.svelte'
   import VyberFarby from '../../prvky/VyberFarby.svelte'
+  import VyberZvierata from './VyberZvierata.svelte'
 
   let { clen, spravujem, zavri }: { clen: Clen; spravujem: boolean; zavri: () => void } = $props()
 
@@ -16,6 +17,8 @@
   let meno = $state(clen.meno)
   // svelte-ignore state_referenced_locally
   let farba = $state(clen.farba)
+  // svelte-ignore state_referenced_locally
+  let zviera = $state(clen.zviera)
   // svelte-ignore state_referenced_locally
   let rola = $state(clen.rola)
   let odobrat = $state(false)
@@ -27,11 +30,11 @@
     const nove = meno.trim()
     if (!nove) return
     // Po zatvorení okna už `clen` nie je; všetko z neho treba mať odložené.
-    const { id, somToJa, meno: povodneMeno, farba: povodnaFarba, rola: povodnaRola } = clen
+    const { id, meno: povodneMeno, farba: povodnaFarba, zviera: povodne, rola: povodnaRola } = clen
     const novaRola = rola as (typeof ROLY)[number]
-    const zmena = { ...(nove !== povodneMeno ? { meno: nove } : {}), ...(farba !== povodnaFarba ? { farba } : {}) }
+    const zmena = { ...(nove !== povodneMeno ? { meno: nove } : {}), ...(farba !== povodnaFarba ? { farba } : {}), ...(zviera !== povodne ? { zviera: zviera ?? null } : {}) }
     zavri()
-    if (Object.keys(zmena).length > 0) await skus(() => (somToJa ? jadro().ucet.upravProfil(zmena) : jadro().rodina.upravClena(id, zmena)))
+    if (Object.keys(zmena).length > 0) await skus(() => jadro().rodina.upravClena(id, zmena))
     if (novaRola === povodnaRola) return
     try {
       await jadro().rodina.zmenRolu(id, novaRola)
@@ -49,6 +52,7 @@
       {#if smiemMeno}
         <label><span class="popis-pola">{clen.rola === 'zariadenie' ? txt().spolocne.nazov : clen.somToJa ? txt().rodina.mojeMeno : txt().rodina.meno}</span><input class="pole" bind:value={meno} maxlength="40" autocomplete="off" /></label>
         <VyberFarby {farba} zmena={(f) => (farba = f)} />
+        <VyberZvierata {zviera} {meno} {farba} zmena={(z) => (zviera = z)} />
       {/if}
       {#if spravujem && clen.rola !== 'zariadenie'}
         <fieldset>

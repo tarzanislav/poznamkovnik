@@ -365,7 +365,7 @@ def skuska_b4(s: Skuska) -> None:
 
 
 def skuska_b5(s: Skuska) -> None:
-    """Nástenka (0025): moja a spoločná, odkaz, kód a oznam, pripnutý nákup, premietanie na tabuľu a zdieľanie z inej aplikácie."""
+    """Nástenka (0025): moja a spoločná, odkaz, kód a oznam, pripnutý nákup, premietanie na tabuľu, zdieľanie z inej aplikácie, zvieratká členov a pochvala."""
     mama = ucet(s, "mama")
     zaloz_rodinu(mama, "Mama", "Doma")
     dcera = s.nove("dcera").otvor()
@@ -716,7 +716,77 @@ def skuska_b5(s: Skuska) -> None:
     mama.chod("poznamky")
     s.over("Kresba od Dcéry" in mama.poznamky() and "Fotka" not in mama.poznamky(), "fotku na svojej nástenke vidí len dcéra, na spoločnej celá rodina")
 
-    slova = [b for x in ("Skúšobníčka", "Plagát na", "Kresba od", "Doklad", "TELEFON-KANARIK", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
+    # Zvieratko v Rodine a pochvala: vidí ju celá rodina, pochválený aj na Prehľade.
+    def zvieratko(z: Zariadenie, koho: str, ktore: str | None) -> None:
+        z.chod("rodina")
+        z.s.get_by_role("button", name=re.compile(f"^{koho}")).click()
+        okno = z.s.get_by_role("dialog")
+        if ktore is None:
+            s.over(okno.get_by_role("group", name="Zvieratko").count() == 0 and okno.get_by_label("Meno").count() == 0, "zvieratko inému vyberie len ten, kto mu smie zmeniť meno")
+            z.zavri_okno()
+            return
+        okno.get_by_role("group", name="Zvieratko").get_by_label(ktore).check(force=True)
+        okno.get_by_role("button", name="Uložiť").click()
+        okno.wait_for(state="detached")
+
+    ma_znak = lambda z, koho, subor: cakaj(lambda: z.s.get_by_role("button", name=re.compile(f"^{koho}")).locator(f"img[src*='-{subor}'][alt='']").count() == 1, f"{koho} má pri mene {subor}", 40)  # noqa: E731
+    zvieratko(dcera, "Dcéra", "Líška")
+    zvieratko(dcera, "Mama", None)
+    zvieratko(mama, "Mama", "Sova")
+    ma_znak(mama, "Dcéra", "liska")
+    ma_znak(dcera, "Mama", "sova")
+    s.ok("zvieratko, ktoré si človek vybral, vidí pri jeho mene celá rodina")
+    zvieratko(mama, "Dcéra", "Žiadne")
+    cakaj(lambda: dcera.s.get_by_role("button", name=re.compile("^Dcéra")).locator("svg text").count() == 1, "dcéra má znova písmeno", 40)
+
+    nastenka(mama, "Moja")
+    mama.tl("Pridať na nástenku").click()
+    s.over(okno.get_by_role("button", name="Pochvala").count() == 0, "pochvala sa ponúka len na spoločnej nástenke")
+    mama.zavri_okno()
+    nastenka(mama, "Spoločná")
+    mama.tl("Pridať na nástenku").click()
+    okno.get_by_role("button", name="Pochvala").click()
+    s.over(okno.get_by_label("Dcéra").is_checked() and okno.get_by_label("Mama").count() == 0, "komu: jediný ďalší človek je vybraný, seba človek nechváli")
+    okno.get_by_role("group", name="Obrázok").get_by_label("Srdiečka").check(force=True)
+    okno.get_by_role("button", name="Skvelá práca").click()
+    s.over(okno.get_by_label("Pár slov").input_value() == "Skvelá práca", "hotovú vetu stačí ťuknúť")
+    okno.get_by_label("Pár slov").fill("Izba ako zo škatuľky")
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    nastenka(dcera, "Spoločná")
+    for z in (mama, dcera):
+        ma(z, "Pochvala · Dcéra Izba ako zo škatuľky Posiela Mama")
+    dcera.chod("prehlad")
+    blok = dcera.s.locator("[data-pochvaly]")
+    blok.wait_for()
+    s.over(all(x in blok.inner_text().replace("\u00a0", " ") for x in ("Pochvala pre teba", "Izba ako zo škatuľky", "Posiela Mama")), "pochválený má pochvalu aj na Prehľade")
+    dcera.fot(str(s.priecinok / "b5-pochvala.png"))
+    blok.get_by_role("button", name="Zavrieť pochvalu").click()
+    blok.wait_for(state="detached")
+    mama.chod("prehlad")
+    dcera.obnov_stranku()
+    for z in (mama, dcera):
+        z.s.get_by_role("button", name="Upraviť Prehľad").wait_for()
+        s.over(z.s.locator("[data-pochvaly]").count() == 0, f"Prehľad bez pochvaly: {'nie je pre ňu' if z is mama else 'zavretá ostane zavretá'}")
+    nastenka(dcera, "Spoločná")
+    ma(dcera, "Izba ako zo škatuľky")
+    s.ok("zavretá pochvala na nástenke ostáva")
+    nastenka(mama, "Spoločná")
+    chvalim = mama.s.locator(".karticka", has_text="Izba ako zo škatuľky")
+    chvalim.get_by_role("button", name=re.compile("Upraviť")).click()
+    s.over(okno.get_by_label("Dcéra").is_checked() and okno.get_by_label("Srdiečka").is_checked(), "úprava pochvaly začne tým, čo na nej je")
+    okno.get_by_label("Pár slov").fill("")
+    okno.get_by_label("Hviezdy").check(force=True)
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    cakaj(lambda: "Pochvala · Dcéra Posiela Mama" in karticky(dcera), "pochvala bez slov u dcéry", 40)
+    mama.s.locator(".karticka", has_text="Pochvala · Dcéra").get_by_role("button", name=re.compile("Upraviť")).click()
+    okno.get_by_role("button", name="Odobrať z nástenky").click()
+    cakaj(lambda: not any("Pochvala" in k for z in (mama, dcera) for k in karticky(z)), "pochvala preč z nástenky", 40)
+    s.ok("pochvala sa dá upraviť aj odobrať")
+    dcera.vsetko_odoslane()
+
+    slova = [b for x in ("Skúšobníčka", "Plagát na", "Kresba od", "Doklad", "TELEFON-KANARIK", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "Izba ako zo", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
     poslane = [d for x in (mama, dcera) for (smer, _, d) in x.ramce if smer == "von"]
     s.over(len(mama.ramce) > pred and len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z nástenky neodišlo čitateľné")
     s.bez_chyb()

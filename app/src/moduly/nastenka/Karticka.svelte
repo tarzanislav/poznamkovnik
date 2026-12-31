@@ -9,6 +9,7 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Symbol from '../../prvky/Symbol.svelte'
   import { menoWifi } from './logika'
+  import Pochvala from './Pochvala.svelte'
   import PripnutaVec from './PripnutaVec.svelte'
   import { natxt } from './texty.svelte'
 
@@ -30,6 +31,8 @@
   <span class="paska" aria-hidden="true"></span>
   {#if k.druh === 'vec'}
     <div class="telo"><PripnutaVec karticka={k} {priestor} {dnes} otvor={otvorVec} /></div>
+  {:else if k.druh === 'pochvala'}
+    <button class="telo" onclick={ukaz}><Pochvala karticka={k} /></button>
   {:else if k.druh === 'odkaz'}
     <a class="telo" href={k.adresa} target={/^https?:/.test(k.adresa!) ? '_blank' : undefined} rel="noopener noreferrer">{@render obsah()}</a>
   {:else}

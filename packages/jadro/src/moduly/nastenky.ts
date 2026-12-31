@@ -29,14 +29,15 @@ const POPIS_NASTENIEK: PopisKolekcie<Nastenka> = {
 const POPIS_KARTICIEK: PopisKolekcie<Karticka> = {
   dokument: DOKUMENT_NASTENKY,
   koren: 'karticky',
-  polia: ['nastenka', 'druh', 'nazov', 'text', 'adresa', 'typ_kodu', 'vec_druh', 'vec_id', 'vec_kde', 'fotka', 'symbol', 'farba', 'poradie', 'do'],
+  polia: ['nastenka', 'druh', 'nazov', 'text', 'adresa', 'typ_kodu', 'vec_druh', 'vec_id', 'vec_kde', 'fotka', 'komu', 'pochvala', 'symbol', 'farba', 'poradie', 'do'],
   zoSurovych: (s) => {
     const adresa = adresaOdkazu(s['adresa'])
     const vec = jeden(DRUHY_PRIPNUTYCH, s['vec_druh'])
     const typ = jeden(TYPY_KODOV, s['typ_kodu'])
     let druh = jeden(DRUHY_KARTICIEK, s['druh'])
+    const komu = textAleboNic(s['komu'])
     // Čo táto verzia nepozná alebo čo je pokazené, ukáže sa ako oznam s názvom; v dátach ostáva, ako prišlo (0001 §7).
-    if ((druh === 'odkaz' && adresa === undefined) || (druh === 'vec' && vec === undefined) || (druh === 'kod' && typ === undefined)) druh = undefined
+    if ((druh === 'odkaz' && adresa === undefined) || (druh === 'vec' && vec === undefined) || (druh === 'kod' && typ === undefined) || (druh === 'pochvala' && !komu)) druh = undefined
     return bezPrazdnych({
       nastenka: text(s['nastenka'], HLAVNA_NASTENKA),
       druh: druh ?? 'oznam',
@@ -49,6 +50,8 @@ const POPIS_KARTICIEK: PopisKolekcie<Karticka> = {
       vec_id: druh === 'vec' ? textAleboNic(s['vec_id']) : undefined,
       vec_kde: s['vec_kde'] === 'rodina' ? ('rodina' as const) : undefined,
       fotka: druh === 'vec' && vec === 'poznamka' ? textAleboNic(s['fotka']) : undefined,
+      komu: druh === 'pochvala' ? komu : undefined,
+      pochvala: druh === 'pochvala' && jeMenoSymbolu(s['pochvala']) ? s['pochvala'] : undefined,
       ...vzhlad(s),
       do: /^\d{4}-\d{2}-\d{2}$/u.test(text(s['do'])) ? text(s['do']) : undefined,
     })

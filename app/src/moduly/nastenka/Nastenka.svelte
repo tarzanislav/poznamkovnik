@@ -6,6 +6,7 @@
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, skus } from '../../lib/app.svelte'
   import { chod, vymen } from '../../lib/cesta.svelte'
+  import { sleduj } from '../../lib/sleduj.svelte'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -16,10 +17,11 @@
   import { sledujDnes } from '../recepty/dnes.svelte'
   import { planNaposledy } from '../recepty/tyzden'
   import KartickaNastenky from './Karticka.svelte'
-  import { jePlatna, MODUL_VECI, zoradKarticky } from './logika'
+  import { jePlatna, kohoPochvalit, MODUL_VECI, zoradKarticky } from './logika'
   import OknoFotky from './OknoFotky.svelte'
   import OknoKarticky from './OknoKarticky.svelte'
   import OknoNastenky from './OknoNastenky.svelte'
+  import OknoPochvaly from './OknoPochvaly.svelte'
   import OknoVeci from './OknoVeci.svelte'
   import Tabula from './Tabula.svelte'
   import { natxt } from './texty.svelte'
@@ -60,6 +62,9 @@
 
   let pridava = $state(false)
   let zVeci = $state(false)
+  let chvali = $state(false)
+  const clenovia = sleduj(() => jadro().rodina.clenovia)
+  const ludia = $derived(kohoPochvalit(clenovia.hodnota ?? []))
   /** Vybraná fotka, ktorá čaká na názov a uloženie. */
   let fotka = $state.raw<File>()
   let upravuje = $state<Karticka>()
@@ -154,8 +159,10 @@
   </div>
 {/if}
 
-{#if videna && (pridava || upravuje)}
-  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zFotky={(f) => ((pridava = false), (fotka = f))} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
+{#if videna && (chvali || upravuje?.druh === 'pochvala')}
+  <OknoPochvaly priestor={videna.priestor} nastenka={videna.nastenka.id} ludia={videna.spolocna ? ludia : []} karticka={upravuje} zavri={() => ((chvali = false), (upravuje = undefined))} />
+{:else if videna && (pridava || upravuje)}
+  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zFotky={(f) => ((pridava = false), (fotka = f))} zPochvaly={videna.spolocna && ludia.length > 0 ? () => ((pridava = false), (chvali = true)) : undefined} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
 {:else if videna && zVeci}
   <OknoVeci priestor={videna.priestor} nastenka={videna.nastenka.id} karticky={vsetky} zavri={() => (zVeci = false)} />
 {:else if videna && fotka}

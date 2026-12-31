@@ -13,6 +13,7 @@
   import Kod from './Kod.svelte'
   import { menoWifi } from './logika'
   import Odpocet from './Odpocet.svelte'
+  import Pochvala from './Pochvala.svelte'
   import PripnutaVec from './PripnutaVec.svelte'
   import { natxt } from './texty.svelte'
   import type { VidenaNastenka } from './zdroje.svelte'
@@ -77,9 +78,11 @@
         {#if k.druh === 'vec'}
           <div class="vec"><PripnutaVec karticka={k} priestor={videna.priestor} {dnes} naTabuli velka /></div>
         {:else}
+          {#if k.druh === 'pochvala'}<Pochvala karticka={k} velka />{:else}
           {#if k.symbol}<span class="znak"><Symbol meno={k.symbol} farba={k.farba} /></span>{/if}
           <h2>{nazov(k)}</h2>
           {#if k.druh === 'odkaz'}<p>{kamVedieOdkaz(k.adresa!)}</p>{:else if k.druh === 'oznam' && k.text}<p class="oznam">{k.text}</p>{/if}
+          {/if}
         {/if}
         <div class="tlacidla">
           {#if k.druh === 'odkaz'}<a class="tl hlavne" href={k.adresa} target="_blank" rel="noopener noreferrer"><Ikona meno="von" velkost={26} />{natxt().kroky.otvorit}</a>{/if}
@@ -107,9 +110,11 @@
 </main>
 
 {#snippet vnutro(x: Karticka)}
+  {#if x.druh === 'pochvala'}<Pochvala karticka={x} />{:else}
   {#if x.symbol}<span class="znak"><Symbol meno={x.symbol} farba={x.farba} /></span>{/if}
   <b>{nazov(x)}</b>
   {#if x.druh === 'odkaz'}<small>{kamVedieOdkaz(x.adresa!)}</small>{:else if x.druh === 'oznam' && x.text}<span class="uryvok">{x.text}</span>{/if}
+  {/if}
 {/snippet}
 
 <style>

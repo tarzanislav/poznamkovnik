@@ -1002,9 +1002,12 @@ export interface Nastenka extends Zaznam {
   readonly poradie: string;
 }
 
-/** `vec` je pripnutá vec z aplikácie: kartička na ňu len ukazuje, nič z nej neopisuje. */
-export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec';
-export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec'];
+/**
+ * `vec` je pripnutá vec z aplikácie: kartička na ňu len ukazuje, nič z nej neopisuje. `pochvala` je pre jedného člena rodiny;
+ * verzia, ktorá ju nepozná, ju ukáže ako oznam, preto má vždy aj `nazov` a `symbol`.
+ */
+export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec' | 'pochvala';
+export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec', 'pochvala'];
 export type DruhPripnutej = 'zoznam' | 'poznamka' | 'pripomienka' | 'termin' | 'osoba' | 'recept' | 'jedalnicek';
 export const DRUHY_PRIPNUTYCH: readonly DruhPripnutej[] = ['zoznam', 'poznamka', 'pripomienka', 'termin', 'osoba', 'recept', 'jedalnicek'];
 /** `vec_id` pripnutého jedálnička. Priestor má práve jeden a vlastné Id nemá (0025). */
@@ -1030,6 +1033,10 @@ export interface Karticka extends Zaznam {
   readonly vec_kde?: 'rodina';
   /** Len pri `vec_druh: poznamka`: fotka z tej poznámky, ktorú kartička ukáže namiesto textu. Bez neho sa fotka neukáže. */
   readonly fotka?: IdPrilohy;
+  /** Len pri `pochvala`: koho chváli. Po odchode z rodiny s kópiou ho už nikto nepozná, vtedy ostáva `nazov`. */
+  readonly komu?: IdClena;
+  /** Len pri `pochvala`: Id obrázka. Môže ho poznať len novšia verzia. */
+  readonly pochvala?: string;
   readonly symbol?: string;
   readonly farba?: number;
   readonly poradie: string;
@@ -1398,6 +1405,8 @@ export interface Clen {
   readonly meno: string;
   /** 0–7 */
   readonly farba: number;
+  /** Id obrázka, ktorý si člen vybral; chýba, keď žiadny nemá. Môže ho poznať len novšia verzia. */
+  readonly zviera?: string;
   readonly rola: Rola;
   readonly pridany: Cas;
   readonly odobrany?: Cas;
@@ -1422,6 +1431,8 @@ export interface Profil {
   readonly meno: string;
   readonly farba: number;
 }
+
+export type ZmenaClena = Partial<Profil> & { readonly zviera?: string | null };
 
 export type UcelParovania = 'zariadenie' | 'clen';
 
@@ -1518,7 +1529,8 @@ export interface Rodina {
   readonly ja: Sledovane<Clen | undefined>;
   zaloz(nazov: string): Promise<Priestor>;
   premenuj(nazov: string): Promise<void>;
-  upravClena(id: IdClena, zmena: { readonly meno?: string; readonly farba?: number }): Promise<void>;
+  /** `zviera: null` obrázok odoberie. */
+  upravClena(id: IdClena, zmena: ZmenaClena): Promise<void>;
   /**
    * Len hlavný účet. Zmena NA `dieta` vymení kľúč okruhu `dospeli`; zmena Z `dieta` kľúč
    * nemení, člen dostane celý okruh aj so starými dátami. Posledný hlavný účet sa znížiť nedá.

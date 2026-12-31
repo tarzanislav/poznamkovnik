@@ -15,6 +15,7 @@ export interface Cast {
 const JEDLO = /(^|\/)jedlo-[^/]*\.webp$/
 const KRESBA = /(^|\/)kresba-[^/]*\.webp$/
 const SYMBOL = /(^|\/)symbol-[^/]*\.webp$/
+const RODINA = /(^|\/)(clen|pochvala)-[^/]*\.webp$/
 const ZNAK_CASTI = /(^|\/)(menu|blok)-[^/]*\.(webp|svg)$/
 
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
@@ -33,12 +34,13 @@ export const CASTI: readonly Cast[] = [
   // Časti zoznamu receptov s odhadom kategórie v piatich jazykoch 5 kB; prvej obrazovke nepridali nič.
   // Farebné znaky pri nadpisoch a blokoch, hĺbka kariet, pozdrav, nástroje v Nastaveniach a vzhľad
   // Krajina 6 kB; kreslený Východ slnka (1 kB) sem prišiel z prvej obrazovky, číta ho len ten, kto ho má.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 810 },
+  // Zvieratká členov a pochvaly s textami v piatich jazykoch 11 kB; prvej obrazovke tiež nič.
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 826 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
   // Krajina v štyroch ročných obdobiach vo dne a v noci pridala 195 kB; kto si ten vzhľad zvolí, stiahne z nej jeden obrázok.
-  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !ZNAK_CASTI.test(s), strop: 1010 },
+  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !RODINA.test(s) && !ZNAK_CASTI.test(s), strop: 1010 },
   // Farebné znaky častí v menu, pri nadpisoch a na Prehľade: trinásť maľovaných 96 × 96 (55 kB) a vektorové ako náhrada (8 kB).
   // Menu vidí každý hneď a musí ho mať aj bez internetu, preto sú v základnej inštalácii.
   { nazov: 'znaky častí', patri: (s) => ZNAK_CASTI.test(s), strop: 75 },
@@ -51,6 +53,8 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 1060 },
   // 120 symbolov k odkazom a kartičkám; v prehliadači prídu len tie, ktoré niekto použil alebo si z nich vyberá.
   { nazov: 'symboly', patri: (s) => SYMBOL.test(s), strop: 660 },
+  // Dvanásť zvieratiek členov a dvanásť obrázkov pochvál, 128 × 128, každý najviac 10 kB. Sťahujú sa, až keď ich niekto vidí.
+  { nazov: 'zvieratká a pochvaly', patri: (s) => RODINA.test(s), strop: 240 },
 ]
 
 /** Koľko bajtov naozaj príde: text a WebAssembly stlačí Cloudflare (brotli 4), písmo a obrázky už stlačené sú. */

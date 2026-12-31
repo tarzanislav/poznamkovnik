@@ -48,7 +48,10 @@ Obmedzenia roly `dieta` nad rámec kľúča (nemazať zoznamy, nepozývať) vynu
 Kto je členom, s akou rolou a s akou kartou, **nie je v žiadnom dokumente Loro**. Určuje to **reťaz členstva**: číslovaný rad podpísaných záznamov, ktorý radí server a overuje každý klient (0003 §4). Dôvod: v dokumente, ktorý smie meniť každý člen, sa starý podpísaný záznam dá vrátiť späť (nález B2).
 
 - **Id člena** = prvých 16 bajtov `SHA-256("pn1-clen" | identita_pk)` ako text hex. Je rovnaké vo všetkých priestoroch účtu.
-- Dokument `clenovia` (okruh `vsetci`) drží len to, čo nie je bezpečnostné: mapa Id člena → `{ meno, farba }` a `nazov` rodiny. Meno môže prepísať ktorýkoľvek člen; je to kozmetika.
+- Dokument `clenovia` (okruh `vsetci`) drží len to, čo nie je bezpečnostné: mapa Id člena → `{ meno, farba, zviera }` a `nazov` rodiny. Meno môže prepísať ktorýkoľvek člen; je to kozmetika.
+- `zviera` (nepovinné, od 0.6.0) je Id obrázka, ktorý má člen pri mene namiesto začiatočného písmena. **Povedal vlastník** 31. 12. 2026: každý si vyberie svoje. Obrazovka ho dovolí meniť tomu, kto smie zmeniť aj meno. Obrázok je len ozdoba, meno je vždy napísané. „Žiadne“ pole vyprázdni. Je len v rodine, nie v profile účtu: kto prejde do inej rodiny, vyberie si znova.
+  - Verzia 0.5.0 pole nečíta, ukazuje písmeno a pri zmene mena či farby zapisuje len `meno` a `farba`, takže ho nestratí. Overené 31. 12. 2026 s jej skutočným kódom v jednej rodine s novým.
+  - Id, ktoré verzia nepozná, sa ukáže ako písmeno a v dátach ostane. O obrázku rozhoduje jedno miesto, `app/src/lib/zvierata.ts`: `clen-<id>.webp`, kým nie je, podobný symbol, inak písmeno.
 
 ### 2.4 Zariadenia
 
@@ -205,10 +208,11 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 Jeden dokument `nastenka` v každom priestore (0025), v rodine v okruhu `vsetci`:
 
 - koreň `nastenky`: Id → `nazov`, `symbol`, `farba`, `poradie`. Nástenka s Id `hlavna` je vždy, aj keď v dokumente nie je.
-- koreň `karticky`: Id → `nastenka`, `druh` (`odkaz`, `kod`, `oznam`, `vec`), `nazov`, `text`, `adresa`, `typ_kodu`, `vec_druh`, `vec_id`, `vec_kde`, `fotka`, `symbol`, `farba`, `poradie`, `do` (posledný deň).
+- koreň `karticky`: Id → `nastenka`, `druh` (`odkaz`, `kod`, `oznam`, `vec`, `pochvala`), `nazov`, `text`, `adresa`, `typ_kodu`, `vec_druh`, `vec_id`, `vec_kde`, `fotka`, `komu`, `pochvala`, `symbol`, `farba`, `poradie`, `do` (posledný deň).
 - `vec_druh`: `zoznam`, `poznamka`, `pripomienka`, `recept`, `osoba` (`vec_id` je Id človeka alebo príležitosti, len v súkromnom priestore), `jedalnicek` (`vec_id` je vždy `jedalnicek`) a zatiaľ nepoužitý `termin`.
 - Pripnutá vec sa neopisuje, len sa na ňu ukazuje. `vec_kde: rodina` má len kartička v súkromnom priestore; bez neho je vec v tom istom priestore ako kartička. Pri kópii priestoru sa `vec_id` zmení na Id skopírovanej veci.
 - `fotka` (nepovinné, od 0.6.0, len pri `vec_druh: poznamka`) je Id fotky z tej istej poznámky, ktorú kartička ukáže namiesto textu. Fotka patrí ďalej poznámke, kartička na ňu len ukazuje. Bez tohto poľa sa žiadna fotka neukáže, ani keď ju pripnutá poznámka má; keď ju z poznámky niekto odstráni, iná ju nenahradí. Staršia verzia pole nečíta a ukáže názov a text poznámky; pri úprave, presune ani odchode z rodiny ho nezmaže. V zálohe, ktorú urobí staršia verzia, pole nie je: po obnovení je z kartičky bežná pripnutá poznámka, fotka v nej ostane. Dovoz zo zálohy dá fotke nové Id a kartičke ho prepíše.
+- `pochvala` (druh od 0.6.0, len na spoločnej): `komu` je Id člena, `pochvala` Id obrázka, `text` pár slov. Vždy má aj `nazov` („Pochvala · Otec“ v jazyku toho, kto ju písal), `symbol` a `do`: z nich ju ukáže staršia verzia a z `nazov` aj kópia po odchode z rodiny, kde už `komu` nikto nepozná. Bez `komu` je to oznam.
 - Druh, ktorý verzia nepozná, a odkaz s nebezpečnou adresou sa ukážu ako oznam s názvom; v dátach ostanú.
 
 ### M14 Rozpočet
