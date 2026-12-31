@@ -45,6 +45,8 @@ BEZ_OBDOBIA = {"pozadie-den", "pozadie-noc"}
 NAHLAD = (240, 3_000)
 #: Do aplikácie idú scény menšie než do zásoby; na výšku majú najviac 150 bodov.
 SCENA_V_APLIKACII = (360, 26_000)
+#: Hárky, ktorých obrázky majú v aplikácii vlastné meno `<skupina>-<id>.webp`. Odpočty a hry pribudnú, keď ich niečo ukáže.
+SAMOSTATNE = {46: "clen", 48: "pochvala", 61: "vyzva"}
 #: Koľko bodov sa z okraja štvorca odreže, aby v ňom neostala rozmazaná biela hrana.
 OKRAJ = 4
 
@@ -161,9 +163,10 @@ def main() -> None:
             meno = h["policka"][0]["id"]
             if do_aplikacie and meno not in BEZ_OBDOBIA:
                 (KOREN / "app/src/obrazky" / f"{meno}.webp").write_bytes(bajty)
-                nahlad = cely.copy()
-                nahlad.thumbnail((NAHLAD[0], NAHLAD[0]), Image.Resampling.LANCZOS)
-                (KOREN / "app/src/obrazky" / f"{meno}-nahlad.webp").write_bytes(webp(nahlad, NAHLAD[1]))
+                if meno.startswith("obdobie-"):
+                    nahlad = cely.copy()
+                    nahlad.thumbnail((NAHLAD[0], NAHLAD[0]), Image.Resampling.LANCZOS)
+                    (KOREN / "app/src/obrazky" / f"{meno}-nahlad.webp").write_bytes(webp(nahlad, NAHLAD[1]))
             print(f"{h['cislo']:02d}: pozadie {cely.width} × {cely.height}")
             continue
         cele: dict[str, Image.Image] = {}
@@ -192,7 +195,9 @@ def main() -> None:
                     bajty = webp(znak(cele[p["id"]], ZNAK[0]), ZNAK[1])
                 if h["cislo"] in (41, 42):
                     kluc, bajty = p["id"], webp(kresba(cele[p["id"]], SCENA_V_APLIKACII[0], False), SCENA_V_APLIKACII[1])
-                if do_aplikacie and (h["cislo"] < 27 or 40 <= h["cislo"] <= 42 or h["cislo"] == 45) and kluc not in BEZ_OBRAZOVKY:
+                if do_aplikacie and h["cislo"] in SAMOSTATNE:
+                    (KOREN / "app/src/obrazky" / f"{SAMOSTATNE[h['cislo']]}-{p['id']}.webp").write_bytes(bajty)
+                if do_aplikacie and (druh == "jedlo" or h["cislo"] < 27 or 40 <= h["cislo"] <= 42 or h["cislo"] == 45) and kluc not in BEZ_OBRAZOVKY:
                     (KOREN / "app/src/obrazky" / (meno if druh == "jedlo" else f"kresba-{kluc}.webp")).write_bytes(bajty)
         if h["cislo"] == MENU and do_aplikacie:
             viac = Image.new("RGBA", (ZNAK[0], ZNAK[0]), (0, 0, 0, 0))
@@ -203,7 +208,10 @@ def main() -> None:
                 (KOREN / "app/src/obrazky" / f"menu-{meno}.webp").write_bytes(webp(obrazok, ZNAK[1]))
         print(f"{h['cislo']:02d}: {len(h['policka'])} políčok" + "".join(f", {i}. je nahradené" for c, i in nahrady if c == h["cislo"]))
     if do_aplikacie and farby:
-        (KOREN / "app/src/moduly/recepty/jedla.json").write_text(json.dumps(dict(sorted(farby.items())), indent=1) + "\n", "utf-8")
+        jedla = KOREN / "app/src/moduly/recepty/jedla.json"
+        # Hárky chodia po častiach; farby jedál, ktoré teraz neprišli, ostávajú.
+        farby = json.loads(jedla.read_text("utf-8")) | farby
+        jedla.write_text(json.dumps(dict(sorted(farby.items())), indent=1) + "\n", "utf-8")
 
 
 if __name__ == "__main__":
