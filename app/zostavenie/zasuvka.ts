@@ -125,6 +125,13 @@ export function pytajHned(html: string): string {
   return subory.map(([, druh, adresa]) => `\n    <link rel="${druh === 'stylesheet' ? 'preload" as="style' : 'modulepreload'}" crossorigin href="${adresa}" />`).join('')
 }
 
+/** Priečinok hry → `hry-<id>`, texty → `hry-text-<jazyk>`, ostatné (úvod, obal, zvuky) → `hry`. */
+export function menoSuboruHry(modul: string): string {
+  const [, text] = /\/texty\/hry\/([a-z]+)\.ts/.exec(modul) ?? []
+  const [, hra] = /\/moduly\/hry\/([\w-]+)\//.exec(modul) ?? []
+  return text ? `hry-text-${text}` : hra ? `hry-${hra}` : 'hry'
+}
+
 /**
  * Čo spolu patrí do jedného súboru: založenie účtu (čaká sa naň po prvom ťuknutí), zvyšok jadra s kódom Loro, obrazovka
  * poznámok, Prehľad a všetko ostatné, čo treba na prvú obrazovku. Bez zoskupenia sa pri každom otvorení číta trinásť súborov a na
@@ -138,6 +145,8 @@ export const SKUPINY = [
   // Prehľad je u nových ľudí prvá obrazovka; riadky pripomienok potrebuje o chvíľu aj pruh s upozornením.
   { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/(pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)|dni\/dni|rozpocet\/platby)\.ts$/ },
   { name: 'prehlad', test: /\/app\/src\/moduly\/(prehlad\/(?!OknoPanelov|OknoObce)|ucitel\/(skola|slovom|zdroje\.svelte)\.)|\/obsah\/meniny\/(sk|cz)\.json|\/jadro\/src\/sviatky\.ts$/ },
+  // Rám hier v jednom súbore, každá hra vo vlastnom (moduly/hry/<id>) a texty po jazykoch; meno `hry-…` spozná `NA_VYZIADANIE` aj strop.
+  { name: menoSuboruHry, test: /\/app\/src\/(moduly|texty)\/hry\// },
 ].map((s) => ({ ...s, priority: 1, includeDependenciesRecursively: false })).concat({ name: 'prva', tags: ['$initial'] } as never)
 
 /**
@@ -157,7 +166,7 @@ export function vKruhu(importy: ReadonlyMap<string, readonly string[]>): readonl
 }
 
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). Úlohy výziev si uloží, kto nejakú výzvu má. */
-const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|obdobie|pocasie|jedlo|kresba|symbol|clen|pochvala|vyzva)-.*\.webp$|vyzvy-.*\.json$/
+const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|obdobie|pocasie|jedlo|kresba|symbol|clen|pochvala|vyzva|hra)-.*\.webp$|vyzvy-.*\.json$|\/hry-(?!text-)[a-z][a-z-]*-[\w-]{8}\.(js|css)$/
 
 function suboryPriecinka(kde: string, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))

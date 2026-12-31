@@ -35,6 +35,7 @@ class Zasobarne {
         z.set(cestaZ(k), { telo, hlavicky: o.headers })
       },
       delete: async (k: Kluc) => z.delete(cestaZ(k)),
+      keys: async () => [...z.keys()].map((c) => ({ url: new URL(c, POVOD).href })),
     }
   }
   async match(k: Kluc) {
@@ -350,6 +351,21 @@ describe('pomocný skript', () => {
     expect(caches.obsah('poznamkovnik-B')).toHaveProperty('/assets/azbuka-1.woff2')
     expect(caches.obsah('poznamkovnik-B')).not.toHaveProperty('/assets/kresba-1.webp')
     expect(server.pytane).not.toContain('/assets/azbuka-1.woff2')
+  })
+
+  it('hra, ktorú človek hrával, príde s novou verziou celá, hoci sa jej súbor volá inak; ostatné hry nie', async () => {
+    const X = verzia('X', {}, { '/assets/hry-had-Stary123.js': 'had 1', '/assets/hry-sudoku-Stary123.js': 'sudoku 1' })
+    const Y = verzia('Y', {}, { '/assets/hry-had-Novy_-45.js': 'had 2', '/assets/hry-sudoku-Novy_-45.js': 'sudoku 2' })
+    const caches = new Zasobarne()
+    const server: Server = { subory: X.subory, pytane: [] }
+    const x = spusti(X.skript, caches, server)
+    await x.nainstaluj()
+    await x.aktivuj()
+    await x.sprava({ doplnit: '/assets/hry-had-Stary123.js' })
+    server.subory = Y.subory
+    await spusti(Y.skript, caches, server).nainstaluj()
+    expect(caches.obsah('poznamkovnik-Y')).toHaveProperty('/assets/hry-had-Novy_-45.js', 'had 2')
+    expect(caches.obsah('poznamkovnik-Y')).not.toHaveProperty('/assets/hry-sudoku-Novy_-45.js')
   })
 
   it('nikdy nesiaha na úložisko poznámok a nezmaže cudziu zásobáreň', async () => {

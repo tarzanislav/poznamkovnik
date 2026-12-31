@@ -65,6 +65,7 @@ export const MODULY: readonly Modul[] = [
   { id: 'dni', nazov: (t) => t.moduly.dni, ikona: 'darcek', nacitaj: () => import('./dni/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true },
   { id: 'rozpocet', nazov: (t) => t.moduly.rozpocet, ikona: 'rozpocet', nacitaj: () => import('./rozpocet/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true, nieDetom: true },
   { id: 'napady', nazov: (t) => t.moduly.napady, ikona: 'ziarovka', nacitaj: () => import('./napady/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: () => true, daSaVypnut: true, lenSukromne: true },
+  { id: 'hry', nazov: (t) => t.moduly.hry, ikona: 'hviezda', nacitaj: () => import('./hry/nacitaj').then((m) => m.nacitaj()), zapis: () => false, bezListy: (casti) => casti.length > 0, pokoj: (casti) => casti.length === 0, daSaVypnut: true },
   { id: 'ucitel', nazov: (t) => t.moduly.ucitel, ikona: 'skola', nacitaj: () => import('./ucitel/nacitaj').then((m) => m.nacitaj()), zapis: () => false, pokoj: (casti) => casti[0] !== 'odkazy', daSaVypnut: true, predvoleneVypnuty: true, jazyky: ['sk', 'cs'], lenSukromne: true, nieDetom: true },
   // Rodina je v podstate nastavenie, preto stojí hneď nad ním.
   { id: 'rodina', nazov: (t) => t.moduly.rodina, ikona: 'rodina', nacitaj: () => import('./rodina/Rodina.svelte').then((m) => m.default), zapis: () => false, pokoj: () => true },
