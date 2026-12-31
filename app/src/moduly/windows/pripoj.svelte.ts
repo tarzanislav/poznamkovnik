@@ -21,8 +21,8 @@ const KLUC_OBSADENEJ = 'm12.obsadena'
 /** Ako často sa skryté okno pozrie, čo pribudlo na iných zariadeniach. Stále spojenie by rodine tvrdilo, že sa niekto pozerá (0006). */
 const NAVSTEVA = 15 * 60_000
 const NAJDLHSIA_NAVSTEVA = 20_000
-/** Ako často sa overí, že spojenie lístkov žije, a za aký čas po skrytí okna; aplikácia ho vtedy sama chystá zavrieť. */
-const DRZANIE = 5 * 60_000
+/** Ako často sa overí, že spojenie lístkov žije (rovnako často sa pýta aj samo), a za aký čas po skrytí okna; aplikácia ho vtedy chystá zavrieť. */
+const DRZANIE = 15 * 60_000
 const PO_SKRYTI = 4_000
 /** Ako často sa skryté okno pozrie, či má o čom povedať. Číta len to, čo už v zariadení je. */
 const HLASENIE = 20_000
@@ -98,28 +98,25 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
 
   /**
    * Na lístok na ploche sa niekto pozerá, aj keď je hlavné okno zavreté: spojenie preto ostáva otvorené a zmena z telefónu
-   * je na ňom hneď. Server otvorené spojenie nestojí nič, kým sa nič nedeje (0023).
+   * je na ňom hneď. Nečinné spojenie stojí server štyri krátke otázky za hodinu (0023).
    */
   const drz = () => void (skryte() && listky.naPloche() && navigator.onLine && synchronizacia.teraz())
   const drzanie = setInterval(drz, DRZANIE)
 
   /** Čo pribudlo od rodiny, kým okno nevidno: vec v nákupe a pridelená pripomienka. V otvorenom okne to povie samo (0019, 0022). */
-  let hlasi = false
+  let rad: Promise<unknown> = Promise.resolve()
+  /** Po jednom: keby sa hlásenie stretlo so skrytím okna, povedalo by aj to, čo v okne práve bolo. */
+  const poPoradi = (praca: () => Promise<unknown>) => (rad = rad.then(praca).catch(() => {}))
   let opakovatOd = Date.now() + POLHODINA
   async function povedzNove() {
-    if (!skryte() || hlasi) return
-    hlasi = true
-    try {
-      const ohlas = async ({ hlasenia }: { readonly hlasenia: readonly { readonly nadpis: string; readonly text: string }[] }) => {
-        for (const h of hlasenia) await windows!.povedz(h.nadpis, h.text, true)
-      }
-      const teraz = Date.now()
-      if ((await ohlasNaPozadi(jadro, { ohlas }, await textyV(vzhlad.teraz.jazyk), teraz, teraz >= opakovatOd)) > 0) opakovatOd = teraz + POLHODINA
-    } finally {
-      hlasi = false
+    if (!skryte()) return
+    const ohlas = async ({ hlasenia }: { readonly hlasenia: readonly { readonly nadpis: string; readonly text: string }[] }) => {
+      for (const h of hlasenia) await windows!.povedz(h.nadpis, h.text, true)
     }
+    const teraz = Date.now()
+    if ((await ohlasNaPozadi(jadro, { ohlas }, await textyV(vzhlad.teraz.jazyk), teraz, teraz >= opakovatOd)) > 0) opakovatOd = teraz + POLHODINA
   }
-  const hlasenie = setInterval(() => void povedzNove().catch(() => {}), HLASENIE)
+  const hlasenie = setInterval(() => void poPoradi(povedzNove), HLASENIE)
   let poSkryti = setTimeout(drz, PO_SKRYTI)
   const zmenaOkna = () => {
     clearTimeout(poSkryti)
@@ -127,7 +124,7 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
     poSkryti = setTimeout(drz, PO_SKRYTI)
     // Čo v okne bolo, o tom už človek vie.
     opakovatOd = Date.now() + POLHODINA
-    void uzVie(jadro).catch(() => {})
+    void poPoradi(() => uzVie(jadro))
   }
   document.addEventListener('visibilitychange', zmenaOkna)
 

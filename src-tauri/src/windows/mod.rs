@@ -428,6 +428,7 @@ fn doplnok() -> TauriPlugin<Wry> {
             pocuvaj,
             odpoj,
             povedz,
+            potichu,
             skratka,
             spustanie,
             ukonci,
@@ -623,6 +624,12 @@ fn pocuvaj(obal: State<Obal>, kanal: Channel<&'static str>, slova: Slova) -> Vys
 fn odpoj(app: AppHandle) {
     odpoj_kanal(&app);
     listky::zavri_vsetky(&app);
+}
+
+/// Všetky oznámenia odteraz bez zvuku, alebo zase so zvukom. Pamätá si to stránka a povie to po každom otvorení účtu.
+#[tauri::command(async)]
+fn potichu(ano: bool) {
+    oznamenia::POTICHU.store(ano, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// Jedna veta od aplikácie, keď na ňu človek nevidí. Ťuknutie otvorí okno.

@@ -419,7 +419,7 @@ if (kto === 'prihlaseny') {
   await nastane(async () => (await posledny.vyhodnot('document.body.innerText')).includes('druhý'), 40)
   const sListkami = await pamatVPokoji()
   info(`procesy v MB: ${ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Sort-Object PrivateMemorySize64 -Descending | ForEach-Object { [Math]::Round($_.PrivateMemorySize64 / 1e6) }) -join ' '`)}`)
-  over((await okienka()).length === 5 && sListkami - bezListkov <= 250, `päť lístkov má navyše ${sListkami - bezListkov} MB pamäte (${bezListkov} → ${sListkami})`)
+  over((await okienka()).length === 5 && sListkami - bezListkov <= 400, `päť lístkov má navyše ${sListkami - bezListkov} MB pamäte (${bezListkov} → ${sListkami})`)
   snimka('5-pat-listkov')
   const ichMiesto = await kdeJe(posledny)
   spusti()

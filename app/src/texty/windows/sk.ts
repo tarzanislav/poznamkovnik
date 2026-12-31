@@ -21,6 +21,8 @@ export const sk = {
     otvorit: 'Otvoriť v Poznámkovníku',
     /** Pole dole na lístku s poznámkou. */
     pridatRiadok: 'Pridať riadok',
+    kresba: 'Kresba',
+    bezKresby: 'Bez kresby',
     pridatPripomienku: 'Pridať pripomienku',
     ziadnePripomienky: 'Najbližších sedem dní máš voľno.',
     ziadneDni: 'V najbližších 60 dňoch nič nie je.',
@@ -39,6 +41,8 @@ export const sk = {
     spustanie: 'Spúšťať s Windows',
     spustaniePopis: 'Po prihlásení sa otvorí potichu pri hodinách a pripomienky sa ozvú.',
     spustanieNejde: 'Nastaviť sa to nepodarilo. Tento počítač to možno nedovolí.',
+    potichu: 'Potichu',
+    potichuPopis: 'Nič nepípne. Oznámenie sa ukáže a nové na lístku jemne bliká, kým sa ho nedotkneš.',
     skratka: 'Zapísať odkiaľkoľvek',
     skratkaPopis: (skratka: string) => `${skratka} otvorí rýchly zápis, aj keď robíš v inom programe.`,
     zmenit: 'Zmeniť skratku',

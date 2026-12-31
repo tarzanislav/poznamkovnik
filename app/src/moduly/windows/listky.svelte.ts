@@ -11,11 +11,12 @@ import { strazRozpisane } from '../../lib/rozpisane'
 import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
 import { oznam, oznamChybu } from '../../lib/toasty.svelte'
 import { vzhlad } from '../../lib/vzhlad.svelte'
+import { stlm } from '../../lib/zvuk'
 import { platforma } from '../../platforma'
 import { farbaPlochy } from '../../platforma/android'
 import type { UdalostListka, VzhladOkna } from '../../platforma/rozhranie'
 import type { PolozkaMenu } from '../../prvky/Menu.svelte'
-import { KLUC_LISTKOV, type Listok, NAJVIAC_LISTKOV, overListky, prilep, volnaFarba, VSETKO, zmen } from './listky'
+import { KLUC_LISTKOV, KLUC_POTICHU, type Listok, NAJVIAC_LISTKOV, overListky, prilep, volnaFarba, volnaKresba, VSETKO, zmen } from './listky'
 import type { Obsah } from './obsah.svelte'
 import { wtxt } from './texty.svelte'
 
@@ -31,6 +32,8 @@ type Uprava = (listky: readonly Listok[]) => readonly Listok[]
 let listky = $state.raw<readonly Listok[]>([])
 /** Zmení uložené lístky; vždy podľa toho, čo je uložené teraz, aby sa dve rýchle zmeny neprepísali. */
 let uprav: ((zmena: Uprava) => Promise<void>) | undefined
+/** Nič nepípne; pre ponuku lístkov, nastavuje to `pripoj.svelte.ts`. */
+let potichu = $state(false)
 /** Id vecí, ktoré sú na zoznamoch, teda nie v koši. */
 let zive: ReadonlySet<string> = new Set()
 /** Lístok, ktorý si človek práve prilepil; do toho jediného sa hneď píše. */
@@ -57,7 +60,8 @@ const prilepTeraz = (druh: DruhListka, id: string) =>
     const prvy = listky.length === 0
     await uprav?.((l) => {
       // Lístok veci, ktorá je v koši alebo už nie je, nevidno; miesto novému uvoľní.
-      const nove = prilep(l, druh, id, volnaFarba(l)) ?? prilep(l.filter((x) => zive.has(x.id)), druh, id, volnaFarba(l))
+      const pridaj = (k: readonly Listok[]) => prilep(k, druh, id, volnaFarba(k), volnaKresba(k, druh))
+      const nove = pridaj(l) ?? pridaj(l.filter((x) => zive.has(x.id)))
       plno = !nove
       novy = nove?.at(-1)!.cislo
       return nove ?? l
@@ -141,6 +145,10 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
         return ukaz(cislo, o)
       case 'farba':
         return void skus(async () => uprav?.((l) => zmen(l, cislo, { farba: s.farba })))
+      case 'kresba':
+        return void skus(async () => uprav?.((l) => zmen(l, cislo, { kresba: s.kresba })))
+      case 'potichu':
+        return void skus(async () => nastavenia.nastavZariadenie(KLUC_POTICHU, s.ano))
       case 'zloz':
         return void odlep(cislo)
       case 'zlozVsetky':
@@ -167,7 +175,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     const { obsahListka, pripravObsah } = await import('./obsah.svelte')
     await pripravObsah(l.druh)
     const posli = poRade((s: DoListka) => okna.posli(l.cislo, JSON.stringify(s)))
-    const obsah = obsahListka(jadro, l, () => ulozeny(l.cislo)?.farba ?? l.farba, (s) => void posli(s))
+    const obsah = obsahListka(jadro, l, () => ulozeny(l.cislo) ?? l, () => potichu, (s) => void posli(s))
     otvorene.set(l.cislo, { id: l.id, obsah, posli, vidno: false, pracuje: false, rozpisane: false })
     try {
       await pocuva
@@ -236,6 +244,13 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
       const zmena = new MutationObserver(ofarbi)
       zmena.observe(document.documentElement, { attributeFilter: ['data-rezim', 'data-farba'] })
       return () => zmena.disconnect()
+    })
+    const ticho = sleduj(() => nastavenia.zariadenie<boolean>(KLUC_POTICHU, false))
+    $effect(() => {
+      if (ticho.hodnota === undefined) return
+      potichu = ticho.hodnota
+      stlm(potichu)
+      void windows!.potichu(potichu).catch(() => {})
     })
     $effect(() => strazRozpisane(dopisVsetky))
     $effect(() => strazCinnost(() => [...otvorene.values()].some((o) => o.rozpisane) && 'pise'))

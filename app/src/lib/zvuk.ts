@@ -2,6 +2,9 @@
 // Krátke pípnutie v otvorenej aplikácii: skončený časovač a nová vec v nákupe. Zvuk sa vyrobí, žiadny súbor sa nesťahuje.
 
 let zvuk: AudioContext | undefined
+let stlmene = false
+/** Človek chce mať zariadenie potichu; oznamy na obrazovke ostávajú. */
+export const stlm = (ano: boolean): void => void (stlmene = ano)
 
 /**
  * Prehliadač smie zahrať, len keď zvuk vznikol pri ťuknutí; preto sa pripraví vopred. `uspi`: kým netreba hrať, nech
@@ -21,7 +24,7 @@ export function pripravZvuk(uspi = false): void {
 }
 
 export async function pipni(kolko: number, hlasno: number): Promise<void> {
-  if (!zvuk) return
+  if (!zvuk || stlmene) return
   await Promise.race([zvuk.resume(), new Promise((s) => setTimeout(s, 300))]).catch(() => {})
   if (zvuk.state !== 'running') return
   for (let i = 0; i < kolko; i++) {

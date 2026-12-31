@@ -75,6 +75,7 @@ export function windowsPlatforma(): ObalPlatformy {
       odpoj: () => void volaj('odpoj').catch(() => {}),
       aktualizujeSa,
       povedz: (nadpis, text, zvuk = false) => ukon(volaj('povedz', { nadpis, text, zvuk })),
+      potichu: (ano) => volaj('potichu', { ano }),
       spustanie: (zapnut) => volaj<boolean>('spustanie', { zapnut }),
       skratka: (skratka) =>
         volaj('skratka', { skratka }).then(

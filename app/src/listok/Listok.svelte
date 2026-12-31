@@ -5,11 +5,13 @@
   import Ikona from '../prvky/Ikona.svelte'
   import VyberFarby from '../prvky/VyberFarby.svelte'
   import { txt } from '../lib/vzhlad.svelte'
+  import Prepinac from '../prvky/Prepinac.svelte'
   import { wtxt } from '../moduly/windows/texty.svelte'
   import Dni from './Dni.svelte'
   import Nakup from './Nakup.svelte'
   import Ulohy from './Ulohy.svelte'
   import { posun, povedz, stav, tahaj } from './stav.svelte'
+  import VyberKresby from './VyberKresby.svelte'
 
   const nadpis = $derived(stav.hlavicka?.nazov ?? '')
   let nastavenie = $state(false)
@@ -19,6 +21,16 @@
     if (!stav.caka) return void (dlho = false)
     const casovac = setTimeout(() => (dlho = true), 4_000)
     return () => clearTimeout(casovac)
+  })
+
+  // Niekto z rodiny niečo pridal: lístok jemne blikne, kým sa ho človek nedotkne. Nepípa, to robí oznámenie.
+  const nove = $derived([...(stav.veci ?? []), ...(stav.ulohy ?? []).flatMap((s) => s.veci)].some((v) => v.nova && !v.odskrtnute))
+  let blikol = $state(0)
+  $effect(() => {
+    if (!nove) return
+    blikol++
+    const casovac = setInterval(() => blikol++, 7_000)
+    return () => clearInterval(casovac)
   })
 
   // Prázdny papier by na ploche len preblikol; okno sa ukáže, až keď je na ňom obsah alebo veta, prečo chýba.
@@ -45,6 +57,7 @@
 </script>
 
 <main class="listok pastel{stav.farba}" aria-label={stav.hlavicka?.meno || wtxt().listok.meno}>
+  {#if nove}{#key blikol}<span class="blik" aria-hidden="true"></span>{/key}{/if}
   <span class="paska" aria-hidden="true"></span>
   <header>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -58,6 +71,8 @@
   {#if nastavenie}
     <div class="ponuka">
       <VyberFarby pastel farba={stav.farba} zmena={(farba) => povedz({ co: 'farba', farba })} />
+      <VyberKresby />
+      <div class="potichu"><Prepinac nazov={wtxt().nastavenie.potichu} zapnute={stav.potichu} zmena={(ano) => povedz({ co: 'potichu', ano })} /></div>
       <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'otvor' }))}><Ikona meno="von" velkost={20} />{wtxt().listok.otvorit}</button>
       <button class="tl" onclick={() => povedz({ co: 'zlozVsetky' })}><Ikona meno="zavriet" velkost={20} />{wtxt().listok.zlozitVsetky}</button>
     </div>
@@ -140,6 +155,23 @@
   }
   .listok > .paska {
     position: absolute;
+  }
+  .listok > .blik {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    box-shadow: inset 0 0 0 4px var(--f-paska), inset 0 0 46px 6px var(--f-paska);
+    opacity: 0;
+    pointer-events: none;
+    animation: blik calc(var(--pohyb) * 5) ease-in-out 2;
+  }
+  @keyframes blik {
+    50% {
+      opacity: 0.85;
+    }
+  }
+  .potichu {
+    width: 100%;
   }
   header {
     display: flex;

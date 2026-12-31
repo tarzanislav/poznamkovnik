@@ -54,6 +54,7 @@ const WINDOWS: &[&str] = &[
     "pocuvaj",
     "odpoj",
     "povedz",
+    "potichu",
     "skratka",
     "spustanie",
     "ukonci",

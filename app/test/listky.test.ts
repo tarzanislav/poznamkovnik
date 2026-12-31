@@ -5,7 +5,7 @@ import { LoroDoc, LoroList, LoroMap, LoroText, UndoManager } from 'loro-crdt'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { type Listok, NAJVIAC_LISTKOV, overListky, prilep, PREDVOLENA_FARBA, volnaFarba, zmen } from '../src/moduly/windows/listky'
+import { type Listok, NAJVIAC_LISTKOV, overListky, prilep, PREDVOLENA_FARBA, volnaFarba, volnaKresba, zmen } from '../src/moduly/windows/listky'
 import { type DoListka, type OdListka, poRade, precitaj as precitajSpravu } from '../src/listok/spravy'
 import { type TextNaListku, textNaListku } from '../src/listok/text-na-listku'
 import { textUOkna } from '../src/listok/text-u-okna'
@@ -30,7 +30,17 @@ describe('čo je prilepené', () => {
     for (let i = 0; i < NAJVIAC_LISTKOV; i++) l = prilep(l, 'poznamka', `p${i}`, volnaFarba(l))!
     expect(new Set(l.map((x) => x.farba)).size).toBe(NAJVIAC_LISTKOV)
     expect([0, 0.4, 0.999].map((n) => volnaFarba([], () => n))).toEqual([0, 3, 6])
-    expect(l.some((x) => x.farba === 2 || x.farba === 7)).toBe(false)
+    // Žltú a sivú dostane, až keď iné nie sú.
+    expect(l.slice(0, 6).some((x) => x.farba === 2 || x.farba === 7)).toBe(false)
+  })
+  it('poznámka má náhodnú kresbu, ktorú iný lístok nemá; ostatné druhy svoju a čomu nerozumie, to nepoužije', () => {
+    let l: readonly Listok[] = []
+    for (let i = 0; i < NAJVIAC_LISTKOV; i++) l = prilep(l, 'poznamka', `p${i}`, 0, volnaKresba(l, 'poznamka'))!
+    expect(new Set(l.map((x) => x.kresba)).size).toBe(NAJVIAC_LISTKOV)
+    expect(volnaKresba([], 'zoznam')).toBeUndefined()
+    expect([0, 0.9999].map((n) => volnaKresba([], 'poznamka', () => n))).toEqual(['zapisnik', 'siva-macka'])
+    const z = (kresba: unknown) => overListky([{ cislo: 1, druh: 'poznamka', id: 'a', farba: 3, kresba }])[0]
+    expect([z('macka')!.kresba, z('')!.kresba, 'kresba' in z('../x')!]).toEqual(['macka', '', false])
   })
   it('zmena sa týka len svojho lístka a uložené sa prečíta späť', () => {
     const l = zmen(zmen(prilep(prilep([], 'poznamka', 'a', 3)!, 'zoznam', 'b', 3)!, 2, { miesto }), 1, { farba: 5, id: 'c' })
@@ -146,7 +156,7 @@ describe('správy z lístka', () => {
     const z = (x: unknown) => precitajSpravu(JSON.stringify(x))
     expect(z({ co: 'odskrtni', id: 'a', ano: true, zoznam: 'iny' })).toEqual({ co: 'odskrtni', id: 'a', ano: true })
     expect(z({ co: 'farba', farba: 7 })).toEqual({ co: 'farba', farba: 7 })
-    for (const zla of [{ co: 'zmaz' }, { co: 'odskrtni', id: 5, ano: true }, { co: 'farba', farba: 8 }, { co: 'farba', farba: 1.5 }, { co: 'pridaj', text: 'x'.repeat(2001) }, { co: 'zmena', zmeny: 'x' }, null, 5, 'som_tu']) expect(z(zla), JSON.stringify(zla)?.slice(0, 40)).toBeUndefined()
+    for (const zla of [{ co: 'zmaz' }, { co: 'odskrtni', id: 5, ano: true }, { co: 'farba', farba: 8 }, { co: 'farba', farba: 1.5 }, { co: 'kresba', kresba: '../tajne' }, { co: 'potichu', ano: 'áno' }, { co: 'pridaj', text: 'x'.repeat(2001) }, { co: 'zmena', zmeny: 'x' }, null, 5, 'som_tu']) expect(z(zla), JSON.stringify(zla)?.slice(0, 40)).toBeUndefined()
     expect(precitajSpravu('{')).toBeUndefined()
   })
   it('idú po poradí, aj keď prvá trvá dlhšie, a neúspech nezastaví ďalšie', async () => {

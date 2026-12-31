@@ -8,6 +8,8 @@ import { type DoListka, type DruhListka, type DenNaListku, type OdListka, poRade
 import type { TextNaListku } from './text-na-listku'
 
 let farba = $state(0)
+let potichu = $state(false)
+let kresba = $state<string>()
 let hlavicka = $state.raw<{ readonly druh: DruhListka; readonly nazov: string; readonly meno: string; readonly fotiek: number }>()
 let text = $state.raw<TextNaListku>()
 let nejde = $state<'obsah' | 'ina'>()
@@ -23,6 +25,13 @@ let vratene = $state('')
 export const stav = {
   get farba() {
     return farba
+  },
+  /** `undefined`: podľa druhu lístka; prázdna: žiadna. */
+  get kresba() {
+    return kresba
+  },
+  get potichu() {
+    return potichu
   },
   get hlavicka() {
     return hlavicka
@@ -77,6 +86,8 @@ async function prijmi(s: DoListka): Promise<void> {
   switch (s.co) {
     case 'vzhlad':
       farba = s.farba
+      potichu = s.potichu
+      kresba = s.kresba
       return void (await nastavVzhlad(s.vzhlad))
     case 'hlavicka':
       hlavicka = s

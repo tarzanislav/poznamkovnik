@@ -17,11 +17,11 @@ from zariadenie import (
 
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
-STARA, COMMIT = "0.2.1", "48beec63a2e1b865744b29a6a4ec8721bf55f573"
-# Verzia 0.3.0 tesne pred zvončekom pridelených pripomienok (0022). Zostaví sa s iným číslom, aby ju aplikácia rozoznala od tejto.
-# Keď bude posledným vydaním verzia, ktorá zvonček pozná, časť j15 už netreba.
-BEZ_PRIDELENYCH, COMMIT_BEZ = "0.2.9", "4bd130662cc25f4c4662766f291e28dd0e097903"
-VYDANIA = {STARA: COMMIT, BEZ_PRIDELENYCH: COMMIT_BEZ}
+STARA, COMMIT = "0.3.0", "3f0ea28879a36f60ae08d7f7e74ef3bc795e93cc"
+# Verzia, ktorá ešte nepozná zvonček pridelených pripomienok (0022). Keď bude posledným vydaním taká, ktorá ho pozná, časť j15
+# už netreba.
+BEZ_PRIDELENYCH = STARA
+VYDANIA = {STARA: COMMIT}
 NOVA = json.loads((KOREN / "package.json").read_text())["version"]
 
 
@@ -77,7 +77,8 @@ TELO = """() => {
 }"""
 VECI = """() => [...document.querySelectorAll('.vec')].map((v) => {
   const h = v.querySelector('[role=checkbox]')
-  return [h.getAttribute('aria-label').replaceAll('\\u00a0', ' '), h.getAttribute('aria-checked')]
+  // Štítok „nové“ zmizne, keď sa človek na vec pozrie, nie prechodom.
+  return [h.getAttribute('aria-label').replaceAll('\\u00a0', ' ').replace(', nové', ''), h.getAttribute('aria-checked')]
 })"""
 
 
@@ -147,6 +148,9 @@ def rozdiel(pred, po, kde: str = "") -> list[str]:
 
 
 def rovnake(s, pred: dict, z: Zariadenie, co: str) -> None:
+    # Zoznam sa po otvorení číta z úschovy; na zaťaženom stroji je chvíľu prázdny.
+    z.chod("poznamky")
+    cakaj(lambda: z.poznamky() or not pred["poradie"], f"{z.meno}: načítané poznámky", 30)
     po = vsetko(z)
     zle = rozdiel(pred, po)
     s.over(not zle, co if not zle else f"{co}: {'; '.join(zle[:6])}")
@@ -691,9 +695,9 @@ def skuska_j14(s) -> None:
     otec.pridaj_vec("maslo")
     mama.chod("nakupy")
     cakaj(lambda: "Maslo" in mama.veci(), "vec poslaná cez starší server", 40)
-    s.ok("nákup, mazanie aj odpojenie zariadenia idú, aj keď o zvončeku server nevie")
+    s.ok("nákup, mazanie aj odpojenie zariadenia idú, aj keď o druhom zvončeku server nevie")
     otec.vsetko_odoslane()
-    s.over(adresy() == obe and pridelene() == obe, "starší server nové riadky nechal tak")
+    s.over(adresy() == [mama.odber["adresa"]] and pridelene() == obe, "odpojenému zariadeniu zrušil zvonček, ktorý pozná, a druhý nechal tak")
     s.bez_chyb()
 
     server(s, NOVA, **zapnute)

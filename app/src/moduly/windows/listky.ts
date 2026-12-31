@@ -2,6 +2,7 @@
 // Lístky na ploche bez okien: čo je prilepené, kde a akej farby (docs/rozhodnutia/0023). Platí pre toto zariadenie.
 
 import { DRUHY_LISTKOV, type DruhListka } from '../../listok/spravy'
+import { jeKresba, KRESBY } from '../../listok/kresby'
 import type { MiestoListka } from '../../platforma/rozhranie'
 
 export interface Listok {
@@ -12,14 +13,18 @@ export interface Listok {
   readonly id: string
   /** Pastel 0 až 7 (styl/tokeny.css). */
   readonly farba: number
+  /** Kresba vo voľnom mieste (listok/kresby.ts); prázdna znamená žiadna, chýbajúca podľa druhu lístka. */
+  readonly kresba?: string
   /** Chýba, kým ho človek neposunul; vtedy miesto vyberie obal. */
   readonly miesto?: MiestoListka
 }
 
 export const VSETKO = 'vsetko'
+/** Nastavenie zariadenia: nič nepípne, nové na lístku len bliká. */
+export const KLUC_POTICHU = 'm12.potichu'
 export const KLUC_LISTKOV = 'm12.listky'
 /** Viac ich plochu zakryje a každý je ďalšie okno prehliadača. */
-export const NAJVIAC_LISTKOV = 5
+export const NAJVIAC_LISTKOV = 8
 export const PREDVOLENA_FARBA = 3
 
 /** Piesková žltá a sivá sa nového lístka samy nechytia, kým je voľná iná. */
@@ -30,6 +35,13 @@ export function volnaFarba(listky: readonly Listok[], nahoda: () => number = Mat
   const pekne = volne.filter((f) => !NA_VYBER_RUCNE.includes(f))
   const z = pekne.length ? pekne : volne
   return z[Math.floor(nahoda() * z.length)] ?? PREDVOLENA_FARBA
+}
+
+/** Poznámka dostane náhodnú kresbu, ktorú iný lístok nemá; nákup, pripomienky a dni majú svoju. */
+export function volnaKresba(listky: readonly Listok[], druh: DruhListka, nahoda: () => number = Math.random): string | undefined {
+  if (druh !== 'poznamka') return undefined
+  const volne = KRESBY.filter((k) => k !== 'kosik' && !listky.some((l) => l.kresba === k))
+  return volne[Math.floor(nahoda() * volne.length)]
 }
 
 const jeCislo = (x: unknown, od: number, po: number): x is number => typeof x === 'number' && Number.isInteger(x) && x >= od && x <= po
@@ -48,19 +60,19 @@ export function overListky(ulozene: unknown): readonly Listok[] {
     if (!jeCislo(l.cislo, 1, NAJVIAC_LISTKOV) || !DRUHY_LISTKOV.includes(l.druh as DruhListka) || typeof l.id !== 'string' || l.id === '') continue
     if (von.some((v) => v.cislo === l.cislo || (v.druh === l.druh && v.id === l.id))) continue
     const miesto = overMiesto(l.miesto)
-    von.push({ cislo: l.cislo, druh: l.druh as DruhListka, id: l.id, farba: jeCislo(l.farba, 0, 7) ? l.farba : PREDVOLENA_FARBA, ...(miesto ? { miesto } : {}) })
+    von.push({ cislo: l.cislo, druh: l.druh as DruhListka, id: l.id, farba: jeCislo(l.farba, 0, 7) ? l.farba : PREDVOLENA_FARBA, ...(jeKresba(l.kresba) ? { kresba: l.kresba } : {}), ...(miesto ? { miesto } : {}) })
   }
   return von
 }
 
 /** `undefined`: už je prilepený alebo sa ďalší nezmestí. */
-export function prilep(listky: readonly Listok[], druh: DruhListka, id: string, farba: number): readonly Listok[] | undefined {
+export function prilep(listky: readonly Listok[], druh: DruhListka, id: string, farba: number, kresba?: string): readonly Listok[] | undefined {
   if (listky.some((l) => l.druh === druh && l.id === id)) return undefined
   for (let cislo = 1; cislo <= NAJVIAC_LISTKOV; cislo++) {
-    if (!listky.some((l) => l.cislo === cislo)) return [...listky, { cislo, druh, id, farba }]
+    if (!listky.some((l) => l.cislo === cislo)) return [...listky, { cislo, druh, id, farba, ...(kresba === undefined ? {} : { kresba }) }]
   }
   return undefined
 }
 
-export const zmen = (listky: readonly Listok[], cislo: number, zmena: Partial<Pick<Listok, 'id' | 'farba' | 'miesto'>>): readonly Listok[] =>
+export const zmen = (listky: readonly Listok[], cislo: number, zmena: Partial<Pick<Listok, 'id' | 'farba' | 'kresba' | 'miesto'>>): readonly Listok[] =>
   listky.map((l) => (l.cislo === cislo ? { ...l, ...zmena } : l))

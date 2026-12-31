@@ -36,7 +36,7 @@
     <ul>
       {#each s.veci as v (v.id)}
         {@const hotova = tuknute.get(v.id) ?? v.odskrtnute}
-        <Vec nazov={v.nazov} vpravo={v.kedy} {hotova} prepni={() => prepni(v.id, !hotova)} />
+        <Vec nazov={v.nazov} vpravo={v.kedy} nova={hotova ? '' : v.nova} {hotova} prepni={() => prepni(v.id, !hotova)} />
       {/each}
     </ul>
   {:else}

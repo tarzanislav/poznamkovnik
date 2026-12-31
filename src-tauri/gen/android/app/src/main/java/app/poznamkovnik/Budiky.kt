@@ -42,7 +42,7 @@ internal object Budiky {
   }
 
   /** Chce človek pripomienky v tomto telefóne? Kto áno, tomu sa plán raz za hodinu obnoví aj bez otvorenia aplikácie. */
-  fun suZapnute(k: Context): Boolean = suPovolene(k) && uschova(k).je(PLAN)
+  fun suZapnute(k: Context): Boolean = suPovolene(k) && runCatching { nacitaj(k)?.zapnute }.getOrNull() == true
 
   /** Človek sa odhlásil alebo zmazal všetko. */
   @Synchronized
@@ -260,7 +260,8 @@ internal object Budiky {
         Udalost(it.getLong("cislo"), it.getString("druh"), it.getLong("kedy"), it.getJSONArray("kluce").texty(), it.getJSONArray("rusi").texty(),
           it.getString("zaznam"), it.getLong("dokedy"), it.getString("novy"))
       },
-      o.optLong("poradie")
+      o.optLong("poradie"),
+      o.optBoolean("zapnute", true)
     )
   }
 
@@ -279,6 +280,7 @@ internal object Budiky {
     .put("ukazane", JSONArray(r.ukazane.map(::naJson)))
     .put("udalosti", JSONArray(r.udalosti.map(::naJson)))
     .put("poradie", r.poradie)
+    .put("zapnute", r.zapnute)
 
   private fun naJson(b: Budik) = JSONObject()
     .put("kluc", b.kluc).put("kedy", b.kedy).put("nadpis", b.nadpis).put("text", b.text).put("zaznam", b.zaznam)

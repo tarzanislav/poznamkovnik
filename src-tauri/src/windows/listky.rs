@@ -37,7 +37,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use super::{chyba, listky_v_ponuke, system, Vysledok};
 
 /// Rovnaký strop má stránka (app/src/moduly/windows/listky.ts).
-const NAJVIAC: u8 = 5;
+const NAJVIAC: u8 = 8;
 const PREDPONA: &str = "listok-";
 /// Vlastná adresa lístkov. S `use_https_scheme` je to vo WebView2 `https://listok.localhost`.
 pub const ADRESA: &str = "listok";
@@ -321,9 +321,15 @@ pub fn doplnok() -> TauriPlugin<Wry> {
 #[tauri::command(async)]
 fn pripoj(okno: WebviewWindow, kanal: Channel<String>) -> Vysledok<()> {
     let c = cislo(okno.label()).ok_or(chyba("nejde"))?;
-    let mut s = stav();
-    s.otvorene.get_mut(&c).ok_or(chyba("nejde"))?.kanal = Some(kanal);
-    Ok(())
+    // Stránka sa môže načítať skôr, než sa okno po vytvorení zapíše medzi otvorené.
+    for _ in 0..40 {
+        if let Some(o) = stav().otvorene.get_mut(&c) {
+            o.kanal = Some(kanal);
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    Err(chyba("nejde"))
 }
 
 #[tauri::command(async)]

@@ -1,19 +1,9 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Kresba vo voľnom mieste pod textom. Nikdy nie je pod písmom: keď textu pribudne, zmenší sa a napokon zmizne. -->
 <script lang="ts" module>
-  import cajADeka from '../obrazky/kresba-prazdne-vybavene.webp?url'
-  import balony from '../obrazky/kresba-prazdne-dni.webp?url'
-  import kosik from '../obrazky/kresba-prazdne-nakupy.webp?url'
-  import kuchyna from '../obrazky/kresba-prazdne-recepty.webp?url'
-  import macka from '../obrazky/kresba-prazdne-nic-sa-nenaslo.webp?url'
   import nakupene from '../obrazky/kresba-prazdne-vsetko-kupene.webp?url'
-  import prasiatko from '../obrazky/kresba-prazdne-rozpocet.webp?url'
-  import svetielko from '../obrazky/kresba-prazdne-napady.webp?url'
-  import stol from '../obrazky/kresba-prazdne-rodina.webp?url'
-  import zapisnik from '../obrazky/kresba-prazdne-poznamky.webp?url'
-
-  /** Každá farba papiera má svoju kresbu, preto sa lístky na ploche nepodobajú. */
-  const PODLA_FARBY = [zapisnik, kuchyna, svetielko, macka, cajADeka, balony, prasiatko, stol]
+  import { kresbaPodla, type MenoKresby } from './kresby'
+  import { SUBORY_KRESIEB } from './subory-kresieb'
 </script>
 
 <script lang="ts">
@@ -21,23 +11,14 @@
 
   let { klik, poskoky = 0 }: { klik?: () => void; /** Pri zvýšení kresba poskočí od radosti. */ poskoky?: number } = $props()
   const kupene = $derived(!!stav.veci?.length && stav.veci.every((v) => v.odskrtnute))
-  const subor = $derived.by(() => {
-    switch (stav.hlavicka?.druh) {
-      case 'zoznam':
-        return kupene ? nakupene : kosik
-      case 'pripomienky':
-        return cajADeka
-      case 'dni':
-        return balony
-      default:
-        return PODLA_FARBY[stav.farba]
-    }
-  })
+  const meno = $derived(stav.kresba ?? kresbaPodla(stav.hlavicka?.druh, stav.farba))
+  /** Keď je všetko kúpené, košík vystrieda plná taška. */
+  const subor = $derived(meno && (meno === 'kosik' && kupene ? nakupene : SUBORY_KRESIEB[meno as MenoKresby]))
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="miesto" onpointerdown={(e) => klik && (e.preventDefault(), klik())}>
-  {#key `${subor} ${poskoky}`}<img src={subor} alt="" draggable="false" class:poskoci={poskoky > 0} />{/key}
+  {#key `${subor} ${poskoky}`}{#if subor}<img src={subor} alt="" draggable="false" class:poskoci={poskoky > 0} />{/if}{/key}
 </div>
 
 <style>

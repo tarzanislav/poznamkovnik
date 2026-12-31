@@ -13,10 +13,10 @@
 | na nákupe odškrtnúť vec a pridať ďalšiu; čo pridal niekto z rodiny, má štítok s menom, kým sa človek lístka nedotkne | meniť množstvo, mazať, vyprázdniť kúpené |
 | pri pripomienkach a termínoch ukázať zmeškané a najbližších sedem dní, vybaviť ich (šesť sekúnd sa to dá vrátiť) a jedným riadkom pridať novú; bez dňa je na dnes | odložiť, zmeniť čas, prideliť; vec pridelená niekomu inému tu nie je |
 | pri dôležitých dňoch ukázať najbližších 60 dní, najviac dvanásť | zapísať nový deň, darčeky |
-| posunúť sa myšou za hlavičku alebo šípkami, zmeniť veľkosť, jednu z ôsmich pastelových farieb, vo všetkých vzhľadoch rovnakých; vo voľnom mieste pod textom kresba podľa farby, pri nákupe košík | priehľadnosť a obrázok pod textom: text je vždy na nepriehľadnom papieri s kontrastom ako inde, kresba sa mu uhne a napokon zmizne |
+| posunúť sa myšou za hlavičku alebo šípkami, zmeniť veľkosť, jednu z ôsmich pastelových farieb, vo všetkých vzhľadoch rovnakých; vo voľnom mieste pod textom kresba, ktorú si človek zmení alebo vypne; poznámka dostane náhodnú z tých, ktoré na ploche ešte nie sú | priehľadnosť a obrázok pod textom: text je vždy na nepriehľadnom papieri s kontrastom ako inde, kresba sa mu uhne a napokon zmizne |
 | ostať na ploche so zavretým hlavným oknom aj po Windows + D | ostať, keď človek Poznámkovník ukončí; vtedy zmiznú aj lístky |
 
-Prilepí sa cez tri bodky pri poznámke, zozname, v Pripomienkach a v Dôležitých dňoch: „Prilepiť na plochu“, najviac päť. Pripomienky a dni sa dajú zapnúť aj v Nastaveniach. Nový lístok dostane náhodnú farbu, ktorá na ploche ešte nie je. Krížik, Alt + F4 a „Odlepiť z plochy“ ho odlepia, poznámka ostane. „Odlepiť všetky lístky“ je v ponuke každého lístka. Dole má každý pole „Pridať“: na nákupe pridá vec, v poznámke ďalší riadok (po položke zoznamu ďalšiu položku). Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
+Prilepí sa cez tri bodky pri poznámke, zozname, v Pripomienkach a v Dôležitých dňoch: „Prilepiť na plochu“, najviac osem. Pripomienky a dni sa dajú zapnúť aj v Nastaveniach. Nový lístok dostane náhodnú farbu, ktorá na ploche ešte nie je. Krížik, Alt + F4 a „Odlepiť z plochy“ ho odlepia, poznámka ostane. „Odlepiť všetky lístky“ je v ponuke každého lístka. Dole má každý pole „Pridať“: na nákupe pridá vec, v poznámke ďalší riadok (po položke zoznamu ďalšiu položku). Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
 
 ## Ako to funguje
 
@@ -25,8 +25,9 @@ Prilepí sa cez tri bodky pri poznámke, zozname, v Pripomienkach a v Dôležit�
 3. **Poznámka:** lístok má vlastnú kópiu dokumentu, do nej píše obyčajný editor a zmeny posiela hlavnému oknu. To ich dá uložiť jadru (`OtvorenaPoznamka.prijmi`) a až potom ich potvrdí. Kým potvrdenie nepríde, lístok posiela znova všetko, čo potvrdené nie je, a po štyroch sekundách to povie.
 4. **Ten istý riadok na dvoch miestach naraz:** zlúči sa ako z dvoch zariadení, oba texty ostanú. Krok späť na lístku berie späť len to, čo sa napísalo na lístku.
 5. **Nákup, pripomienky a dni:** lístok dostane hotové riadky aj so slovami v jazyku aplikácie a pýta sa len „odškrtni“ a „pridaj“.
-6. **Spojenie.** Na lístok na ploche sa niekto pozerá, aj keď je hlavné okno zavreté. Kým je tam aspoň jeden, skryté okno preto spojenie so serverom nezatvára a zmena z telefónu je na lístku do pár sekúnd. Otvorené spojenie, v ktorom sa nič nedeje, server nič nestojí (0002, `ping`); ostatné zariadenia rodiny však vedia, že niekto je pripojený, a posielajú zmeny skôr (0006). Bez lístkov ostáva návšteva raz za štvrť hodiny.
-7. **Upozornenie.** Kým hlavné okno nevidno, o novej veci v nákupe a o pridelenej pripomienke povie oznámenie Windows, raz a so zvukom (`ohlas-na-pozadi.ts`, to isté ako v Androide). Platia preň tiché hodiny aj voľby z Pripomienok.
+6. **Spojenie.** Na lístok na ploche sa niekto pozerá, aj keď je hlavné okno zavreté. Kým je tam aspoň jeden, skryté okno preto spojenie so serverom nezatvára a zmena z telefónu je na lístku do pár sekúnd. Nečinné spojenie `ping` servera nebudí (0002) a raz za štvrť hodiny sa opýta, či mu nič neušlo, teda asi stokrát za deň; ostatné zariadenia rodiny však vedia, že niekto je pripojený, a posielajú zmeny skôr (0006). Bez lístkov ostáva návšteva raz za štvrť hodiny.
+7. **Upozornenie.** Kým hlavné okno nevidno, o novej veci v nákupe a o pridelenej pripomienke povie oznámenie Windows, raz a so zvukom (`ohlas-na-pozadi.ts`, to isté ako v Androide); kto si zapol opakovanie, počuje ho raz za pol hodiny. Platia preň tiché hodiny aj voľby z Pripomienok. Na lístku má nové štítok s menom a papier každých sedem sekúnd jemne blikne, kým sa ho človek nedotkne.
+8. **Potichu** (v Nastaveniach aj v ponuke lístka) vypne na tomto počítači každý zvuk vrátane pripomienok a časovača; oznámenia sa ďalej ukazujú. Želanie vlastníka: „učiteľka má hodiny a nebolo by vhodné, aby sa to dialo“. Čo sa na hodine nemá ani ukázať, na to sú tiché hodiny a ich dni.
 
 ## Práva okna
 
@@ -68,7 +69,7 @@ Skutočný Windows na GitHube (Windows Server 2025, WebView2 158, jeden monitor 
 
 | Otázka | Výsledok |
 | --- | --- |
-| pamäť, najviac o 250 MB viac | päť lístkov o 232 a 241 MB viac v dvoch behoch (spolu 376 a 388 MB), desať o 457 MB. **Do limitu sa ich desať nezmestí, preto je strop päť.** So zavretým hlavným oknom a dvomi lístkami má aplikácia spolu 215 až 233 MB, bez lístkov okolo 150 MB. |
+| pamäť, päť lístkov najviac o 400 MB viac | 232 až 270 MB viac v štyroch behoch, desať bez kresieb o 457 MB, teda asi 50 MB na lístok. Pôvodný strop 250 MB a päť lístkov vlastník 31. 12. zdvihol: „treba mať stropy, ale nie také, že sú neprekročiteľné“. So zavretým hlavným oknom a dvomi lístkami má aplikácia spolu 215 až 233 MB, bez lístkov okolo 150 MB. |
 | cesta z lístka do skrytého hlavného okna, do 100 ms | 29, 38 a 42 ms v troch behoch |
 | ten istý riadok naraz | zlúči sa, kurzor ostane na mieste (test vo vitest a miestne v Chrome) |
 | Windows + D | lístky na ploche ostanú; po návrate okien nezavadzajú |

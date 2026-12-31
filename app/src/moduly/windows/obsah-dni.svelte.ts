@@ -4,7 +4,9 @@
 import { type CasDna, type Datum, type Jadro, najblizsieDni, type Termin, type Vratitelne } from '@poznamkovnik/jadro'
 import { SvelteMap } from 'svelte/reactivity'
 import type { DoListka, OdListka, SkupinaUloh } from '../../listok/spravy'
+import { najdiClena } from '../../lib/app.svelte'
 import { denSuboru } from '../../lib/cas'
+import { sleduj } from '../../lib/sleduj.svelte'
 import { velkeZaciatocne } from '../../lib/text'
 import { txt, vzhlad } from '../../lib/vzhlad.svelte'
 import { DOPREDU, popisDna } from '../dni/logika'
@@ -14,7 +16,7 @@ import { denSlovom, hodinaSlovom, kedyPripomienky, kedySlovom } from '../pripomi
 import { zostavNavrh } from '../pripomienky/navrh'
 import { rozpoznaj } from '../pripomienky/rozpoznaj'
 import { ptxt } from '../pripomienky/texty.svelte'
-import { jePripomienka, predvolenyKomu, pridajPripomienku, type Uloha } from '../pripomienky/ukony'
+import { jePripomienka, oznacVidene, predvolenyKomu, pridajPripomienku, type Uloha } from '../pripomienky/ukony'
 import { sledujCas, sledujUlohy } from '../pripomienky/zdroje.svelte'
 
 /** Koľko odškrtnutá vec na lístku ešte ostane, aby sa dal opraviť preklik. */
@@ -27,6 +29,9 @@ export function pripomienky(jadro: Jadro, zacate: () => boolean, posli: (s: DoLi
   const ulohy = sledujUlohy()
   const cas = sledujCas()
   const vsetky = $derived<readonly Uloha[]>([...ulohy.pripomienky, ...ulohy.terminy])
+  const clenovia = sleduj(() => jadro.rodina.clenovia)
+  /** Mne ju pridelil niekto iný a ešte som ju nikde nevidel (0022). */
+  const jeNova = (z: Uloha) => z.komu !== undefined && z.komu === jadro.ja(z.priestor) && z.pridelil !== undefined && z.pridelil !== z.komu && z.videne === undefined
   /** Práve odškrtnuté tak, ako boli predtým: opakovaná vec by sa inak hneď presunula na ďalší deň. */
   const hotove = new SvelteMap<string, { readonly bola: Uloha; readonly spat: Vratitelne; readonly casovac: ReturnType<typeof setTimeout> }>()
   $effect(() => () => hotove.forEach((h) => clearTimeout(h.casovac)))
@@ -40,7 +45,7 @@ export function pripomienky(jadro: Jadro, zacate: () => boolean, posli: (s: DoLi
     const { poTermine, tyzden } = rozdelUlohy(tu.filter(jePripomienka), tu.filter((z) => !jePripomienka(z)) as Termin[], cas.teraz, (p) => jadro.ja(p), (panel) => panel === 'po_termine')
     const riadok = (z: Uloha, meska: boolean) => {
       const kedy: { readonly datum: Datum; readonly cas?: CasDna } = jePripomienka(z) ? kedyPripomienky(z) : { datum: z.do }
-      return { id: z.id, nazov: z.nazov, kedy: meska ? kedySlovom(kedy, cas.teraz, kod, t) : kedy.cas ? hodinaSlovom(kedy.cas, kod) : '', odskrtnute: hotove.has(z.id) }
+      return { id: z.id, nazov: z.nazov, kedy: meska ? kedySlovom(kedy, cas.teraz, kod, t) : kedy.cas ? hodinaSlovom(kedy.cas, kod) : '', odskrtnute: hotove.has(z.id), nova: jeNova(z) ? (najdiClena(clenovia.hodnota ?? [], z.pridelil)?.meno ?? '?') : '' }
     }
     return [
       ...(poTermine.length ? [{ nadpis: t.skupiny.zmeskane, meska: true, veci: poTermine.map((z) => riadok(z, true)) }] : []),
@@ -55,17 +60,27 @@ export function pripomienky(jadro: Jadro, zacate: () => boolean, posli: (s: DoLi
 
   const kde = (z: Uloha) => (jePripomienka(z) ? jadro.priestor(z.priestor)?.pripomienky : jadro.priestor(z.priestor)?.terminy)
   const zlyhalo = (text?: string) => posli({ co: 'zlyhalo', ...(text === undefined ? {} : { text }) })
+  const naListku = (id: string) => (skupiny.some((sk) => sk.veci.some((v) => v.id === id)) ? vsetky.find((z) => z.id === id) : undefined)
+  let videne: ReturnType<typeof setTimeout> | undefined
+  $effect(() => () => clearTimeout(videne))
   return (s) => {
+    // Kto sa lístka dotkol, pridelené na ňom vidí; po troch sekundách už nové nie je.
+    if (s.co === 'dotyk') {
+      const nove = vsetky.filter((z) => jeNova(z) && naListku(z.id))
+      if (nove.length > 0) videne ??= setTimeout(() => ((videne = undefined), nove.forEach(oznacVidene)), 3_000)
+    }
     if (s.co === 'odskrtni') {
       const uz = hotove.get(s.id)
       if (!s.ano) {
         if (!uz) return
         clearTimeout(uz.casovac)
-        return void uz.spat.vrat().then(() => hotove.delete(s.id), () => zlyhalo())
+        return void uz.spat.vrat().catch(() => zlyhalo()).then(() => hotove.delete(s.id))
       }
-      const bola = vsetky.find((z) => z.id === s.id)
-      if (uz || !bola) return
-      void kde(bola)?.hotovo(bola.id).then((spat) => hotove.set(bola.id, { bola, spat, casovac: setTimeout(() => hotove.delete(bola.id), NA_OPRAVU) }), () => zlyhalo())
+      const bola = naListku(s.id)
+      if (uz) return
+      const kolekcia = bola && kde(bola)
+      if (!kolekcia) return zlyhalo()
+      void kolekcia.hotovo(bola.id).then((spat) => hotove.set(bola.id, { bola, spat, casovac: setTimeout(() => hotove.delete(bola.id), NA_OPRAVU) }), () => zlyhalo())
     }
     if (s.co === 'pridaj') {
       const { jazyk } = vzhlad.teraz

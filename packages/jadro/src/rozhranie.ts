@@ -677,6 +677,8 @@ export interface BudikTelefonu {
   readonly ticho?: true;
 }
 export interface PlanTelefonu {
+  /** Chce tu človek pripomienky? Keď nie, plán je prázdny a telefón sa kvôli nemu na pozadí nebudí. */
+  readonly zapnute: boolean;
   readonly budiky: readonly BudikTelefonu[];
   /** Zmeškané po zapnutí telefónu v tichých hodinách počká na ich koniec. */
   readonly ticho: readonly { readonly od: Cas; readonly do: Cas }[];

@@ -5,6 +5,7 @@
 
 import type { DruhDna } from '@poznamkovnik/jadro'
 import type { Vzhlad } from '../lib/vzhlad.svelte'
+import { jeKresba } from './kresby'
 
 export const DRUHY_LISTKOV = ['poznamka', 'zoznam', 'pripomienky', 'dni'] as const
 export type DruhListka = (typeof DRUHY_LISTKOV)[number]
@@ -22,7 +23,7 @@ export interface VecNaListku {
 export interface SkupinaUloh {
   readonly nadpis: string
   readonly meska: boolean
-  readonly veci: readonly { readonly id: string; readonly nazov: string; readonly kedy: string; readonly odskrtnute: boolean }[]
+  readonly veci: readonly { readonly id: string; readonly nazov: string; readonly kedy: string; readonly odskrtnute: boolean; /** Kto mi ju pridelil, kým som ju ešte nevidel. */ readonly nova: string }[]
 }
 export interface DenNaListku {
   readonly id: string
@@ -35,7 +36,7 @@ export interface DenNaListku {
 
 /** Hlavné okno → lístok. Bajty Loro idú ako base64. */
 export type DoListka =
-  | { readonly co: 'vzhlad'; readonly vzhlad: Vzhlad; readonly farba: number }
+  | { readonly co: 'vzhlad'; readonly vzhlad: Vzhlad; readonly farba: number; readonly potichu: boolean; /** Chýba, kým si ju človek nevybral. */ readonly kresba?: string }
   /** `meno` je názov pre čítačku; poznámka bez názvu sa volá podľa prvého riadka. */
   | { readonly co: 'hlavicka'; readonly druh: DruhListka; readonly nazov: string; readonly meno: string; readonly fotiek: number }
   /** Prvý raz celá poznámka, potom len to, čo v nej pribudlo inde. */
@@ -63,6 +64,8 @@ export type OdListka =
   | { readonly co: 'odskrtni'; readonly id: string; readonly ano: boolean }
   | { readonly co: 'pridaj'; readonly text: string }
   | { readonly co: 'farba'; readonly farba: number }
+  | { readonly co: 'potichu'; readonly ano: boolean }
+  | { readonly co: 'kresba'; readonly kresba: string }
   | { readonly co: 'otvor' }
   | { readonly co: 'zloz' }
   | { readonly co: 'zlozVsetky' }
@@ -100,6 +103,10 @@ export function precitaj(text: string): OdListka | undefined {
       return slovo(s.text) && s.text.length <= NAJDLHSIA_VEC ? { co: 'pridaj', text: s.text } : undefined
     case 'farba':
       return Number.isInteger(s.farba) && (s.farba as number) >= 0 && (s.farba as number) <= 7 ? { co: 'farba', farba: s.farba as number } : undefined
+    case 'kresba':
+      return jeKresba(s.kresba) ? { co: 'kresba', kresba: s.kresba } : undefined
+    case 'potichu':
+      return ano(s.ano) ? { co: 'potichu', ano: s.ano } : undefined
     case 'praca':
       return ano(s.zacal) ? { co: 'praca', zacal: s.zacal } : undefined
     case 'dotyk':

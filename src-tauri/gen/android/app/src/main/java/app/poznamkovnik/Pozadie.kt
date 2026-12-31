@@ -102,7 +102,9 @@ internal object Pozadie {
       Beh(null, koniec).also { beh = it; a.zobud() }
     } else {
       if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return koniec(true)
-      Beh(stranka(k), koniec).also { beh = it; it.web?.loadUrl("$STRANKA/pozadie/pozadie.html") }
+      // Kým sa v telefóne aktualizuje systémový prehliadač, vytvoriť sa nedá; skúsi sa to nabudúce.
+      val web = runCatching { stranka(k) }.getOrNull() ?: return koniec(false)
+      Beh(web, koniec).also { beh = it; web.loadUrl("$STRANKA/pozadie/pozadie.html") }
     }
     hlavne.postDelayed({ if (beh === b) zastav(false) }, NAJVIAC)
   }
