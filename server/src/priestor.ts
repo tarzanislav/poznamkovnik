@@ -15,7 +15,7 @@ import {
   dekodujOsvedcenie2, dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, HODINA, type IdHex, kodujSpravuServera,
   LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type Ochrana, type PlnaObalka, podpisujeAko, PING, PONG, PRAZDNA_RETAZ, type PredzvestServera, rovnakeBajty, type RolaClena,
   type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
-  VERZIA_OCHRANY2, type VysledokObalky, ZATVORENIE, zHex,
+  VERZIA_OCHRANY2, VERZIA_PROTOKOLU, type VysledokObalky, ZATVORENIE, zHex,
 } from '@poznamkovnik/protokol'
 import {
   bezStarych, bezZariadenia, type Dorucenie, maOdber, najblizsi, odtlacokAdresy, poDoruceni, prehlad, prijmi, splatne, type StavUctu, vysledok,
@@ -23,7 +23,7 @@ import {
 } from './budiky'
 import { denUtc, najblizsiaPolnoc, teraz } from './hodiny'
 import {
-  idClena, idSukromneho, idZariadenia, type Karta2Clena, overKartu, overKartu2, overOsvedcenie, overOsvedcenie2, overPodpis, overPodpis2, overZaznam, podpisalClen, sha256,
+  idClena, idSukromneho, idZariadenia, type Karta2Clena, overKartu, overKartu2, overOsvedcenie, overOsvedcenie2, overPodpis, overPodpis2, overZaznam, podpisalClen, podpisalZablokovanie, sha256,
 } from './overenie'
 import { nastavenie, objektBrana, type Prostredie } from './prostredie'
 import { BEZ_OBMEDZENIA } from './schranka'
@@ -230,8 +230,9 @@ export class Priestor extends DurableObject<Prostredie> {
     } satisfies Spojenie)
     posliSpravu(server, {
       typ: 'vyzva', nonce, generacia, cas_servera: cas,
-      // Číslo protokolu je číslo ochrany priestoru; nový priestor sa dá založiť s ktoroukoľvek.
-      protokol_min: this.ochrana(), protokol_max: generacia === null ? VERZIA_OCHRANY2 : this.ochrana(),
+      // Najvyšší protokol je ochrana priestoru; nový sa dá založiť s ktoroukoľvek. Najnižší ostáva 1 aj po prechode: stará
+      // aplikácia inak skončí už tu a odpojené zariadenie by sa o svojom odpojení nikdy nedozvedelo (0026 §4.1).
+      protokol_min: VERZIA_PROTOKOLU, protokol_max: generacia === null ? VERZIA_OCHRANY2 : this.ochrana(),
       aplikacia_min: this.env.APLIKACIA_MIN,
     })
     return odpoved
@@ -365,6 +366,7 @@ export class Priestor extends DurableObject<Prostredie> {
   // ───────────── Prihlásenie a založenie ─────────────
 
   private async ahoj(ws: WebSocket, nonce: Uint8Array, s: Sprava<'ahoj'>): Promise<void> {
+    if (s.protokol === 1 && this.ochrana() === 2) return this.staraAplikacia(ws, nonce, s)
     if (!this.podporovana(ws, s, [this.ochrana()])) return
     const text = textAhoj(this.id(), nonce, this.ochrana())
     const kto = this.ochrana() === 2 ? await this.prihlasenie2(s, text) : await this.prihlasenie1(s, text)
@@ -380,6 +382,17 @@ export class Priestor extends DurableObject<Prostredie> {
     }
     this.prihlas(ws, { stav: 'prihlasene', ...kto, rola })
     await this.zabezpecDorucovanie()
+  }
+
+  /** Po prechode sa starým protokolom už nikto neprihlási; odpojené zariadenie tak dostane aspoň svoj výrok. */
+  private async staraAplikacia(ws: WebSocket, nonce: Uint8Array, s: Sprava<'ahoj'>): Promise<void> {
+    const kto = await this.prihlasenie1(s, textAhoj(this.id(), nonce))
+    const vyrok = kto && this.vyrokZablokovania(kto)
+    this.odmietni(ws, vyrok ? { kod: 'zablokovane', na: 'ahoj', vyrok } : { kod: 'stary_protokol' }, vyrok ? ZATVORENIE.zablokovane : ZATVORENIE.neprihlasene)
+  }
+  private vyrokZablokovania(kto: Pick<Prihlasene, 'clen' | 'zariadenie'>): Bajty | undefined {
+    const r = this.sql<{ vyrok: ArrayBuffer }>('SELECT vyrok FROM zablokovane WHERE clen = ? AND zariadenie = ?', kto.clen, kto.zariadenie)[0]
+    return r && new Uint8Array(r.vyrok)
   }
 
   /** Osvedčenie aj podpis výzvy vo formáte 1. */
@@ -539,10 +552,8 @@ export class Priestor extends DurableObject<Prostredie> {
 
   /** Spoločný koniec `ahoj` a `zaloz`. Bez čakania, aby sa medzi kontrolou a odpoveďou nič nezmenilo. */
   private prihlas(ws: WebSocket, ja: Prihlasene): void {
-    const vyrok = this.sql<{ vyrok: ArrayBuffer }>(
-      'SELECT vyrok FROM zablokovane WHERE clen = ? AND zariadenie = ?', ja.clen, ja.zariadenie,
-    )[0]?.vyrok
-    if (vyrok) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok: new Uint8Array(vyrok) }, ZATVORENIE.zablokovane)
+    const vyrok = this.vyrokZablokovania(ja)
+    if (vyrok) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok }, ZATVORENIE.zablokovane)
     const skusPo = this.prihlasene().length >= SPOJENI_NAJVIAC ? teraz() + CAKANIE_NA_AHOJ : this.priCastoSpojenia(ja.zariadenie)
     if (skusPo) return this.odmietni(ws, { kod: 'pomalsie', na: 'ahoj', skus_po: skusPo }, ZATVORENIE.chyba)
 
@@ -1318,11 +1329,8 @@ export class Priestor extends DurableObject<Prostredie> {
     this.ctx.storage.transactionSync(() => {
       this.zacniDen()
       this.sql('INSERT INTO clenstvo(n, data) VALUES(?, ?)', v.stav.n, zaznam)
-      if (v.stav.ochrana !== stara.ochrana) {
-        // Staré balíky by po prechode nikto neprijal; hlavný účet pošle nové (P7).
-        this.nastav(OCHRANA, v.stav.ochrana)
-        this.sql('DELETE FROM kluce')
-      }
+      // Staré balíky po prechode nikto neprijme. Každý nahradí nový, keď ho hlavný účet pošle (P7); dovtedy ostáva.
+      if (v.stav.ochrana !== stara.ochrana) this.nastav(OCHRANA, v.stav.ochrana)
       for (const id of dotknuti) {
         const rola = v.stav.clenovia.get(id)?.rola
         for (const okruh of okruhyDruhu('rodina')) {
@@ -1441,7 +1449,7 @@ export class Priestor extends DurableObject<Prostredie> {
     if (this.zostavaCitania(true) <= 0) return { ...this.citaniaDost(), okruh: s.okruh }
     const baliky = this.sql<{ data: ArrayBuffer }>(
       'SELECT data FROM kluce WHERE okruh = ? AND pre = ? ORDER BY epocha LIMIT ?', s.okruh, ja.clen, LIMITY.balikovVSprave,
-    ).map((r) => new Uint8Array(r.data))
+    ).map((r) => new Uint8Array(r.data)).filter((x) => (dekodujBalik(x).ochrana ?? 1) === this.ochrana())
     posliSpravu(ws, { typ: 'kluce', okruh: s.okruh, epocha: this.epochaOkruhu(s.okruh), baliky })
     return undefined
   }
@@ -1485,7 +1493,7 @@ export class Priestor extends DurableObject<Prostredie> {
     const bajty = new Uint8Array(s.vyrok)
     const v = dekodujZablokuj(bajty)
     // Blokovať sa dajú len zariadenia vlastného účtu.
-    if (!(await podpisalClen({ identitaPk: ja.identitaPk, karta2: await this.karta2(ja.clen) }, v))) return { kod: 'bez_prava' }
+    if (!(await podpisalZablokovanie({ identitaPk: ja.identitaPk, karta2: await this.karta2(ja.clen) }, v))) return { kod: 'bez_prava' }
     const pocet = this.sql<{ pocet: number }>('SELECT count(*) AS pocet FROM zablokovane WHERE clen = ?', ja.clen)[0]?.pocet ?? 0
     if (pocet >= ZARIADENI_NA_UCET) return { kod: 'plny' }
     this.sql('INSERT OR IGNORE INTO zablokovane(clen, zariadenie, vyrok) VALUES(?, ?, ?)', ja.clen, v.zariadenie, bajty)

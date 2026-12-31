@@ -56,7 +56,16 @@ export async function overOsvedcenie2(bajty: Uint8Array, kto: Pick<Karta2Clena, 
   return sedi && (await overPodpis2(kto.identita, o.text, o.podpis)) ? o : undefined
 }
 
-/** Výrok alebo balík, ktorý uvádza `identitaPk`, naozaj podpísal tento člen, a to formátom jeho ochrany. */
+/**
+ * Zablokovanie vlastného zariadenia. Rodina s ochranou 1 druhý kľúč člena nepozná; ak jeho účet ochranu 2 už má, overí
+ * z výroku 2 aspoň prvú polovicu. Mazať podľa neho smie len zariadenie, a to overuje celý podpis (0026 §4.1).
+ */
+export async function podpisalZablokovanie(clen: Parameters<typeof podpisalClen>[0], v: Parameters<typeof podpisalClen>[1]): Promise<boolean> {
+  if (clen.karta2 === undefined && v.ochrana === 2) return overPodpis(clen.identitaPk, v.text, v.podpis.slice(0, DLZKA_PODPISU))
+  return podpisalClen(clen, v)
+}
+
+/** Výrok alebo balík, ktorý uvádza `identitaPk`, naozaj podpísal tento člen, a to formátom ochrany priestoru. */
 export async function podpisalClen(
   clen: { readonly identitaPk: Bajty; readonly karta2?: Pick<Karta2Clena, 'identita' | 'odtlacok'> | undefined },
   v: { readonly ochrana?: Ochrana; readonly identitaPk: Bajty; readonly text: Bajty; readonly podpis: Bajty },

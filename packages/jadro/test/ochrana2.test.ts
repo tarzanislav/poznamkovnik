@@ -126,10 +126,9 @@ describe('ochrana 2', () => {
   const C2 = kluceUctu2(C)
   const [k1A, k1B, k1C] = [A, B, C].map((u) => overKartu(vyrobKartu(u, 1))) as [ReturnType<typeof overKartu>, ReturnType<typeof overKartu>, ReturnType<typeof overKartu>]
   const [k2A, k2B, k2C] = [A2, B2, C2].map((u) => overKartu2(vyrobKartu2(u, 2))) as [ReturnType<typeof overKartu2>, ReturnType<typeof overKartu2>, ReturnType<typeof overKartu2>]
-  const rodina = (...dalsie: ((r: Retaz) => Uint8Array)[]): Retaz => rodinaS(dalsie)
   /** Rodina ochrany 1: A hlavný, B dospelý. */
-  const rodinaS = (dalsie: ((r: Retaz) => Uint8Array)[], kotva?: ConstructorParameters<typeof Retaz>[2]): Retaz => {
-    const r = new Retaz(R, A.identita.verejny, kotva)
+  const rodina = (...dalsie: ((r: Retaz) => Uint8Array)[]): Retaz => {
+    const r = new Retaz(R, A.identita.verejny)
     for (const f of [
       (x: Retaz) => x.vyrob({ ukon: 'pridaj', karta: k1A, rola: 'hlavny' }, A.identita),
       (x: Retaz) => x.vyrob({ ukon: 'pridaj', karta: k1B, rola: 'dospely' }, A.identita),
@@ -176,19 +175,6 @@ describe('ochrana 2', () => {
     const dobry = vyrob([k2A, k2B])
     for (let i = 0; i < dobry.length; i += 97) expect(r.over(preklop(dobry, i))).toHaveProperty('chyba')
     expect(r.pridaj(dobry)).toBeUndefined()
-  })
-
-  test('kotva: reťaz musí prejsť presne tým prechodom, ktorý poznám', () => {
-    const pravy = rodina(povys)
-    const kotva = { n: 2, odtlacok: pravy.hlava }
-    expect(rodinaS([() => pravy.zaznamy[2]!], kotva).stav.ochrana).toBe(2)
-    const iny = overKartu2(vyrobKartu2(B2, 99))
-    const r = rodinaS([], kotva)
-    expect(r.pridaj(r.vyrob({ ukon: 'povys', clen: A.idClena, karty: [k2A, iny] }, A2))).toBe('ina_kotva')
-    expect(r.pridaj(r.vyrob({ ukon: 'pridaj', karta: k1C, rola: 'dieta' }, A.identita))).toBe('ina_kotva')
-    const skor = new Retaz(R, A.identita.verejny, { ...kotva, n: 5 })
-    for (const z of pravy.zaznamy.slice(0, 2)) expect(skor.pridaj(z)).toBeUndefined()
-    expect(skor.pridaj(pravy.zaznamy[2]!)).toBe('ina_kotva')
   })
 
   test('rodina založená rovno s ochranou 2 a jej pripnutý zakladateľ', () => {

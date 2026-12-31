@@ -28,13 +28,7 @@ import { ochranaPodpisu, overKartu, overKartu2, type OverenaKarta, type OverenaK
 import { idClena } from './kluce'
 import { overPodpis, overPodpis2, sha256 } from './primitiva'
 
-export type ChybaRetaze = DovodRetaze | 'podpis' | 'poskodeny' | 'iny_zakladatel' | 'ina_kotva'
-
-/** Záznam `povys`, o ktorom viem, že je pravý (0026 §4.2): drží ním celú reťaz pred sebou, nielen jej podpisy. */
-export interface Kotva {
-  readonly n: number
-  readonly odtlacok: Uint8Array
-}
+export type ChybaRetaze = DovodRetaze | 'podpis' | 'poskodeny' | 'iny_zakladatel'
 
 interface Clanok {
   readonly bajty: Bajty
@@ -49,7 +43,6 @@ export class Retaz {
   constructor(
     readonly priestor: IdHex,
     readonly zakladatel: Uint8Array,
-    readonly kotva?: Kotva,
   ) {}
 
   get stav(): StavRetaze {
@@ -108,9 +101,7 @@ export class Retaz {
     const v = z.ochrana === 2 ? this.#kryptografia2(z) : kryptografia1(z)
     if ('chyba' in v) return v
     if (z.n === 0 && !rovnakeBajty(z.podpisal, this.zakladatel)) return { chyba: 'iny_zakladatel' }
-    const odtlacok = sha256(bajty)
-    if (this.kotva !== undefined && (z.n === this.kotva.n ? !rovnakeBajty(odtlacok, this.kotva.odtlacok) : z.ukon === 'povys')) return { chyba: 'ina_kotva' }
-    const vysledok = pouziZaznam(this.stav, this.priestor, z, { odtlacok, ...v })
+    const vysledok = pouziZaznam(this.stav, this.priestor, z, { odtlacok: sha256(bajty), ...v })
     return 'chyba' in vysledok ? vysledok : { bajty: Uint8Array.from(bajty), zaznam: z, stav: vysledok.stav }
   }
 
@@ -144,7 +135,7 @@ export class Retaz {
   }
 
   kopia(): Retaz {
-    const r = new Retaz(this.priestor, this.zakladatel, this.kotva)
+    const r = new Retaz(this.priestor, this.zakladatel)
     r.#clanky.push(...this.#clanky)
     return r
   }

@@ -40,7 +40,7 @@ describe('ochrana 2: súkromný priestor', () => {
     // Stará aplikácia sa o tom dozvie už z výzvy a server ju nepustí, ani keby to skúsila.
     const x = await Spojenie.otvor(url, p)
     const vyzva = await x.cakaj('vyzva')
-    expect([vyzva.protokol_min, vyzva.protokol_max]).toEqual([2, 2])
+    expect([vyzva.protokol_min, vyzva.protokol_max]).toEqual([1, 2])
     x.posli(ahoj(stare, p, vyzva.nonce))
     expect(await x.chyba()).toMatchObject(chyba('stary_protokol'))
 
@@ -103,13 +103,28 @@ describe('ochrana 2: súkromný priestor', () => {
     expect(await moje.chyba()).toMatchObject(chyba('zmazany_priestor'))
   })
 
+  it('zariadenie odpojené pred prechodom dostane svoj výrok aj po ňom; kto nemá platný podpis, nedozvie sa nič', async () => {
+    const { ucet, s, p, u2 } = await ucetSPoznamkou()
+    const odpojene = ucet.zariadenie()
+    const vyrok = ucet.vyrokZablokuj(odpojene.id)
+    s.posli({ typ: 'zablokuj', vyrok })
+    await s.cakaj('hotovo')
+    s.posli({ typ: 'povys', zaznam: u2.karta })
+    await s.zatvorene
+    for (const [zmena, cakam] of [[{}, { kod: 'zablokovane', vyrok: new Uint8Array(vyrok) }], [{ podpis: new Uint8Array(64) }, { kod: 'stary_protokol' }]] as const) {
+      const x = await Spojenie.otvor(url, p)
+      x.posli(ahoj(odpojene, p, (await x.cakaj('vyzva')).nonce, zmena))
+      expect(await x.chyba()).toMatchObject(cakam)
+    }
+  })
+
   it('priestor sa dá založiť rovno s ochranou 2 a obnoviť tak po strate servera', async () => {
     const ucet = new Ucet()
     const z2 = new Ucet2(ucet).zariadenie()
     const { s, vyzva, odpoved } = await zaloz2(url, z2, ucet.sukromny)
     expect([vyzva.protokol_min, vyzva.protokol_max, odpoved.typ]).toEqual([1, 2, 'vitaj'])
     await s.zavri()
-    expect((await prihlas2(url, z2, ucet.sukromny)).vyzva).toMatchObject({ protokol_min: 2, protokol_max: 2 })
+    expect((await prihlas2(url, z2, ucet.sukromny)).vyzva).toMatchObject({ protokol_min: 1, protokol_max: 2 })
     // Cudzí priestor sa takto obsadiť nedá.
     const obet = new Ucet()
     expect((await zaloz2(url, z2, obet.sukromny)).odpoved).toMatchObject(chyba('bez_prava'))
@@ -188,14 +203,27 @@ describe('ochrana 2: rodina', () => {
     expect((await prihlas2(url, N2.zariadenie(), r.id)).odpoved).toMatchObject({ typ: 'vitaj', rola: 'dieta' })
   })
 
+  it('rodina s ochranou 1 uloží výrok účtu, ktorý už ochranu 2 má', async () => {
+    const { H2, D, D2, r, sd } = await rodina()
+    const odpojene = D.zariadenie()
+    sd.posli({ typ: 'zablokuj', vyrok: H2.vyrokZablokuj(odpojene.id) })
+    expect(await sd.chyba()).toMatchObject(chyba('bez_prava'))
+    const vyrok = D2.vyrokZablokuj(odpojene.id)
+    sd.posli({ typ: 'zablokuj', vyrok })
+    await sd.cakaj('hotovo')
+    const x = await Spojenie.otvor(url, r.id)
+    x.posli(ahoj(odpojene, r.id, (await x.cakaj('vyzva')).nonce))
+    expect(await x.chyba()).toMatchObject({ kod: 'zablokovane', vyrok: new Uint8Array(vyrok) })
+  })
+
   it('po prechode sa nikto neprihlási po starom, zlodej jednej krivky ani po novom, a uspanie nič nezmení', async () => {
     const { H, H2, D2, r, zd, sh, zd2 } = await rodina()
     sh.posli({ typ: 'clenstvo', n: 2, zaznam: H2.povys(r, [H2, D2]) })
     await sh.zatvorene
     await server.uspi(r.id)
     const x = await Spojenie.otvor(url, r.id)
-    const { nonce, protokol_min } = await x.cakaj('vyzva')
-    expect(protokol_min).toBe(2)
+    const { nonce, protokol_max } = await x.cakaj('vyzva')
+    expect(protokol_max).toBe(2)
     x.posli(ahoj(zd, r.id, nonce))
     expect(await x.chyba()).toMatchObject(chyba('stary_protokol'))
     expect((await prihlas2(url, new Ucet2(H).zariadenie(), r.id)).odpoved).toMatchObject(chyba('neznamy_clen'))
