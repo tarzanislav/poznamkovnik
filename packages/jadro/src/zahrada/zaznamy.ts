@@ -112,9 +112,12 @@ export const ozdobyZDat = (h: unknown): StavZahrady['ozdoby'] =>
 /** Moje rastlinky a kvapky na tej, čo ešte rastie, pod mojím Id v cieli. Čo je v cieli ďalej, ostáva. */
 export function naPrenos(z: StavZahrady, stareJa: IdClena, ciel: StavZahrady, ja: IdClena): { readonly rastliny: readonly ZasadenaRastlina[]; readonly kvapky: readonly VyliataKvapka[] } {
   const tam = new Map(ciel.rastliny.filter((r) => r.clen === ja).map((r) => [r.cislo, r]))
-  const rastliny = z.rastliny.filter((r) => r.clen === stareJa && (tam.get(r.cislo) === undefined || (r.obrate !== undefined && tam.get(r.cislo)!.obrate === undefined))).map((r) => ({ ...r, clen: ja }))
-  const rastu = new Set(rastliny.filter((r) => r.obrate === undefined).map((r) => r.cislo))
-  return { rastliny, kvapky: z.kvapky.filter((k) => k.clen === stareJa && rastu.has(k.cislo)).map((k) => ({ ...k, kto: ja, clen: ja })) }
+  const moje = z.rastliny.filter((r) => r.clen === stareJa)
+  const rastliny = moje.filter((r) => tam.get(r.cislo) === undefined || (r.obrate !== undefined && tam.get(r.cislo)!.obrate === undefined)).map((r) => ({ ...r, clen: ja }))
+  // Tá istá rastlinka môže byť na oboch miestach (záloha rodiny aj môjho priestoru): vtedy sa len doplnia jej kvapky.
+  const rastu = new Set(moje.filter((r) => r.obrate === undefined && (tam.get(r.cislo) ?? r).obrate === undefined && (tam.get(r.cislo) ?? r).druh === r.druh).map((r) => r.cislo))
+  const uzSu = new Set(ciel.kvapky.filter((k) => k.kto === ja).map((k) => k.kluc))
+  return { rastliny, kvapky: z.kvapky.filter((k) => k.clen === stareJa && rastu.has(k.cislo) && !uzSu.has(k.kluc)).map((k) => ({ ...k, kto: ja, clen: ja })) }
 }
 
 /** Zo zálohy: neznámy tvar sa vynechá, záznamy sa čítajú rovnako ako z dokumentu. */

@@ -113,7 +113,7 @@ export class ZahradaJadra implements Zahrada {
   /** Vloží moje rastlinky z iného priestoru alebo zo zálohy; `stareJa` je moje Id tam. Vráti, koľko ich pribudlo. */
   async vloz(z: StavZahrady, stareJa: IdClena): Promise<number> {
     const { rastliny, kvapky } = naPrenos(z, stareJa, await this.#stav.pripravene(), this.ja)
-    if (rastliny.length === 0) return 0
+    if (rastliny.length + kvapky.length === 0) return 0
     const poStvrtrokoch = new Map<string, VyliataKvapka[]>()
     for (const k of kvapky) {
       const { kedy } = rozlozKluc(k.kluc)
@@ -125,7 +125,7 @@ export class ZahradaJadra implements Zahrada {
         const m = koren(doc, 'kvapky', this.ja)
         for (const k of ich) m.set(rozlozKluc(k.kluc).kluc, zapisCiel(this.ja, k))
       })
-    await this.#zmen(await this.#otvorHlavny(), (doc) => {
+    if (rastliny.length > 0) await this.#zmen(await this.#otvorHlavny(), (doc) => {
       for (const r of rastliny) koren(doc, 'rastliny', this.ja).set(String(r.cislo), zapisRastlinu(r))
     })
     return rastliny.length
