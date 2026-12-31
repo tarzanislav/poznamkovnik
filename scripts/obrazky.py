@@ -25,13 +25,17 @@ VELKE = (440, 25_000)
 MALE = (160, 6_000)
 IKONA = (128, 9_000)
 SCENA = (480, 32_000)
-STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3, "symbol": 4, "symbol-biely": 4}
+#: Pozadie obrazovky je pokojné, preto sa zmestí aj veľké; dlhšia strana.
+POZADIE = (1440, 60_000)
+STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3, "symbol": 4, "symbol-biely": 4, "menu": 4}
 #: Kde sú hárky v priečinku s výsledkami.
-PRIECINKY = {"jedlo": "jedla", "ikona": "ikony/{:02d}", "scena": "prazdne-obrazovky", "symbol": "symboly", "symbol-biely": "symboly-na-zafarbenie"}
+PRIECINKY = {"jedlo": "jedla", "ikona": "ikony/{:02d}", "scena": "prazdne-obrazovky", "symbol": "symboly", "symbol-biely": "symboly-na-zafarbenie", "menu": "menu", "pozadie": "pozadia"}
 #: Kresby v aplikácii majú meno `kresba-<skupina>-<id>.webp`; to isté id je vo viacerých skupinách.
 SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin"}
 #: Nakreslené, ale žiadna obrazovka ich zatiaľ nepoužíva.
 BEZ_OBRAZOVKY = {"nakup-kosik-prazdny", "nakup-kosik-plny", "prazdne-fotky", "prazdne-ucitel", "den-dieta"}
+#: Hárok s ikonami hlavného menu ide do aplikácie ako `menu-<id>.webp`.
+MENU = 39
 #: Koľko bodov sa z okraja štvorca odreže, aby v ňom neostala rozmazaná biela hrana.
 OKRAJ = 4
 
@@ -132,6 +136,12 @@ def main() -> None:
         harok = Image.open(zdroj) if druh == "jedlo" else Image.open(zdroj).convert("RGBA")
         priecinok = kam / PRIECINKY[druh].format(h["cislo"])
         priecinok.mkdir(parents=True, exist_ok=True)
+        if druh == "pozadie":
+            cely = harok.convert("RGB")
+            cely.thumbnail((POZADIE[0], POZADIE[0]), Image.Resampling.LANCZOS)
+            (priecinok / f"{h['policka'][0]['id']}.webp").write_bytes(webp(cely, POZADIE[1]))
+            print(f"{h['cislo']:02d}: pozadie {cely.width} × {cely.height}")
+            continue
         for i, (p, (x0, y0, x1, y1)) in enumerate(zip(h["policka"], policka(harok, druh, len(h["policka"])), strict=True), 1):
             nahrada = nahrady.get((h["cislo"], i))
             if druh == "jedlo":
@@ -142,6 +152,8 @@ def main() -> None:
                 strana, najviac = SCENA if druh == "scena" else IKONA
                 cela = Image.open(nahrada).convert("RGBA") if nahrada else harok.crop((x0, y0, x1, y1))
                 hotove = {f"{p['id']}.webp": webp(kresba(bielosiva(cela) if druh == "symbol-biely" else cela, strana, druh != "scena"), najviac)}
+                if h["cislo"] == MENU and do_aplikacie:
+                    (KOREN / "app/src/obrazky" / f"menu-{p['id']}.webp").write_bytes(next(iter(hotove.values())))
             for meno, bajty in hotove.items():
                 (priecinok / meno).write_bytes(bajty)
                 kluc = f"{SKUPINY.get(h['cislo'])}-{p['id']}"
