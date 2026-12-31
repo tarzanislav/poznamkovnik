@@ -67,6 +67,14 @@ export const sk = {
       obtaznosti: { k12: '12 kariet', k20: '20 kariet', k30: '30 kariet' },
       volby: { sada: { nazov: 'Obrázky', zvierata: 'Zvieratá', jedla: 'Jedlá', symboly: 'Všeličo', skola: 'Škola' } },
     },
+    sach: {
+      nazov: 'Šach',
+      veta: 'Kráľovská hra proti počítaču alebo vo dvojici.',
+      pravidla: ['Ťukni na figúrku a potom na políčko, alebo ju tam potiahni; guľôčky ukážu, kam môže.', 'Kto súperovmu kráľovi nenechá únik, dal mat a vyhral.', 'Pešiak na konci dosky sa zmení na inú figúrku.', 'Pri rošáde potiahni kráľa o dve políčka k veži.', 'Pat, trikrát rovnaká pozícia alebo 50 ťahov bez brania a bez pešiaka je remíza.'],
+      sam: 'Proti počítaču',
+      obtaznosti: { lahka: 'Ľahká', stredna: 'Stredná', tazka: 'Ťažká' },
+      volby: { farba: { nazov: 'Hráš s figúrkami', biela: 'Biele, začínaš', cierna: 'Hnedé' } },
+    },
   },
   had: {
     hore: 'Hore',
@@ -100,6 +108,21 @@ export const sk = {
     karta: (n: number) => `Karta ${n}`,
     zakryta: 'zakrytá',
     najdena: 'nájdená',
+  },
+  sach: {
+    pocitac: 'Počítač',
+    doska: 'Šachovnica. Šípkami sa hýbeš po políčkach, Enter vyberie.',
+    biela: 'biely',
+    cierna: 'hnedý',
+    figury: { pesiak: 'pešiak', jazdec: 'jazdec', strelec: 'strelec', veza: 'veža', dama: 'dáma', kral: 'kráľ' },
+    mozno: 'sem môžeš',
+    otocit: 'Otočiť',
+    premena: 'Na čo sa pešiak zmení?',
+    mat: 'Šach mat!',
+    vyhralSi: 'Kráľ nemá kam ujsť. Pekná partia!',
+    vyhralPocitac: 'Tentoraz vyhral počítač. Skús to znova.',
+    remizy: { pat: 'Pat: kráľ nie je v šachu, ale nemá kam ísť.', opakovanie: 'Trikrát tá istá pozícia.', patdesiat: '50 ťahov bez brania a bez pešiaka.', figury: 'Na mat už nie je dosť figúrok.' },
+    zobrate: (n: number) => `Zobraté figúrky: ${n}`,
   },
 }
 
