@@ -35,8 +35,9 @@
 
 | Riziko | Čo s ním |
 | --- | --- |
-| odkaz, ktorý spustí niečo iné než stránku | len `https:`, `http:`, `mailto:` a `tel:`; overí to stránka aj obal, ktorý odkaz otvára (0015) |
-| odkaz od iného člena rodiny, ktorý sa tvári ako niečo iné | pod názvom je malým písmom skutočná doména; kto ju zmeniť nevie, neoklame |
+| odkaz, ktorý spustí niečo iné než stránku | len `https:`, `http:`, `mailto:` a `tel:`; overí to stránka aj obal, ktorý odkaz otvára (0015). Pri čísle smú byť len číslice, pri e-maile len adresa bez ďalších údajov. |
+| cudzia stránka v okne aplikácie pre Android, ktoré nemá riadok s adresou | odkaz sa vždy otvorí v inej aplikácii (`src-tauri/src/lib.rs`) |
+| odkaz od iného člena rodiny, ktorý sa tvári ako niečo iné | pod názvom je malým písmom skutočná doména a z dlhej vždy koniec, lebo ten hovorí, komu patrí |
 | podstrčená cesta k súboru | stránka cestu nikdy nepozná ani neposiela, hovorí len `id`. Cestu si zapíše obal, keď ju človek sám pretiahne alebo vyberie v okne Windows. |
 | súbor, ktorý je program | nepridá sa: `exe`, `bat`, `cmd`, `ps1`, `vbs`, `js`, `lnk`, `msi`, `scr` a podobné; zoznam je v obale |
 | sieťová cesta (`\\server\…`), ktorá by poslala prihlásenie cudziemu počítaču | nepridá sa, len písmeno disku |
@@ -61,6 +62,8 @@ V telefóne bude pri poznámke a zozname „Na plochu počítača“. Žiadosť 
 - **Mazanie:** po jednej v okne s ceruzkou alebo všetky naraz v ponuke lístka. Oboje sa pýta ešte raz. V aplikácii sa odobratý odkaz dá vrátiť.
 - Súbory sú len na lístku, v okne poznámky ich nevidno.
 - „Poslať na plochu počítača“ čaká; väčšinu z neho vyrieši Nástenka (0025).
+- **Ťahanie označeného textu myšou** v lístku zrejme nejde, lebo ťahanie preberá obal. Vystrihnúť a vložiť ide.
+- **Poznámka presunutá z rodiny späť ku mne na inom zariadení** stratí lístok aj jeho súbory: kam odišla, sa v rodine zámerne nezapisuje. Opačným smerom idú s ňou.
 
 ## Nerobí sa
 
