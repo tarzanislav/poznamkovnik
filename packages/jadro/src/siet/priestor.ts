@@ -1122,13 +1122,15 @@ export class SynchronizaciaPriestoru {
   }
 
   async #zmazanyPriestor(s: Spojenie, vyrok: Uint8Array | undefined): Promise<false> {
-    let vlastnik: Podpisany | undefined = this.ochrana === 2 ? this.o.ochrana2.karta : this.o.ucet.identita.verejny
+    // Kto o ochrane 2 ešte nevie, lebo bol pri prechode preč, prijme vlastný výrok podpísaný po starom aj po novom.
+    let vlastnik: readonly Podpisany[] = this.ochrana === 2 ? [this.o.ochrana2.karta] : [this.o.ucet.identita.verejny, this.o.ochrana2.karta]
     if (this.rodina !== undefined) {
       const clenovia = [...this.rodina.retaz.stav.clenovia]
-      const posledny = clenovia.length === 1 ? clenovia[0]! : undefined
-      vlastnik = posledny && (this.rodina.retaz.karta2(posledny[0]) ?? posledny[1].identitaPk)
+      const [id, clen] = clenovia[0] ?? []
+      if (id === undefined || clen === undefined || clenovia.length > 1) vlastnik = []
+      else if (id !== this.o.ucet.idClena) vlastnik = [this.rodina.retaz.karta2(id) ?? clen.identitaPk]
     }
-    const dokaz = vlastnik === undefined ? undefined : overZmazaniePriestoru(vyrok, this.id, vlastnik)
+    const dokaz = vlastnik.map((v) => overZmazaniePriestoru(vyrok, this.id, v)).find((d) => d !== undefined)
     if (dokaz === undefined) return this.#bezDokazu(s, 'zmazanie priestoru bez platného výroku')
     // Odteraz je jasné, ako to dopadlo; zatvorenie spojenia už žiadosť nesmie vyhlásiť za neúspešnú.
     const vlastny = this.#vyrok?.typ === 'zmaz_priestor' ? this.#vyrok : undefined

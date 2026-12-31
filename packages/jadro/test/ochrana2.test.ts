@@ -4,7 +4,7 @@
 // Kľúče v tomto súbore sú TESTOVACIE.
 
 import {
-  DLZKA_KARTY2, DLZKA_OSVEDCENIA2, DLZKA_PODPISU, DLZKA_PODPISU2, dekodujKartu, dekodujKartu2, dekodujOsvedcenie, dekodujZaznam, kodujZaznam, kodujZoznam, naHex, spoj, textNaBajty, textZaznamu, type ZaznamClenstva, zHex,
+  DLZKA_KARTY2, DLZKA_OSVEDCENIA2, DLZKA_PODPISU, DLZKA_PODPISU2, dekodujKartu, dekodujKartu2, dekodujOsvedcenie, dekodujZaznam, dekodujSpravuKlienta, dekodujSpravuServera, kodujSpravuKlienta, kodujSpravuServera, kodujZaznam, kodujZoznam, LIMITY, naHex, type SpravaKlienta, spoj, textNaBajty, textZaznamu, type ZaznamClenstva, zHex,
 } from '@poznamkovnik/protokol'
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
 import { describe, expect, test } from 'vitest'
@@ -15,6 +15,8 @@ import { nahodne, overPodpis2, parPodpisuPq, parZapuzdrenia, podpis2, rozbal, sh
 import { Retaz } from '../src/sifrovanie/retaz'
 import { overZablokovanie, overZmazaniePriestoru, vyrokZablokuj, vyrokZmazPriestor } from '../src/sifrovanie/vyroky'
 import { odpecat, odpecat2, REZIA_PECATE2, zapecat, zapecat2 } from '../src/sifrovanie/zapecat'
+import { StavRodiny } from '../src/ucet/stav-rodiny'
+import type { Databaza } from '../src/ulozisko/databaza'
 import v from './vektory/fips-203-204.json'
 
 const otlac = (b: Uint8Array): string => naHex(sha256(b))
@@ -157,6 +159,54 @@ describe('ochrana 2', () => {
     // Člen smie sám odísť.
     expect(r.pridaj(r.vyrob({ ukon: 'odober', clen: B.idClena }, B2))).toBeUndefined()
     expect([...r.stav.clenovia.keys()]).toEqual([A.idClena, C.idClena])
+  })
+
+  test('záznam o prechode s cudzím druhým kľúčom pod mojím menom člen neprijme, hoci ho ostatní overia', async () => {
+    const db = { citaj: () => Promise.resolve([]), zapis: () => Promise.resolve() } as unknown as Databaza
+    const stavB = () => StavRodiny.nacitaj(db, B, { priestor: R, kartaZakladatela: vyrobKartu(A, 1), hlava: { n: 0, odtlacok: rodina().stav.hlava }, okruhy: {} })
+    const r = rodina()
+    // Krivku B má aj ten, kto ju prelomil; karta je platná a reťaz s ňou v poriadku.
+    const podvrhB = overKartu2(vyrobKartu2({ ...C2, identita: { krivka: B2.identita.krivka, pq: C2.identita.pq } }, 3))
+    const [dobry, zly] = [k2B, podvrhB].map((k) => r.vyrob({ ukon: 'povys', clen: A.idClena, karty: [k2A, k] }, A2)) as [Uint8Array, Uint8Array]
+    expect(r.over(zly)).not.toHaveProperty('chyba')
+    // Hlava, ktorú mám pripnutú, nech je tá zo skutočnej reťaze.
+    const zacni = async () => {
+      const stav = await stavB()
+      stav.prevezmi({ ...stav.kluce, hlava: { n: r.n, odtlacok: r.hlava } })
+      return stav
+    }
+    for (const naraz of [false, true]) {
+      const stav = await zacni()
+      if (!naraz) expect(await stav.prijmiZaznamy(0, r.zaznamy, 1)).toEqual({ nove: expect.anything() })
+      const v = await (naraz ? stav.prijmiZaznamy(0, [...r.zaznamy, zly], 1) : stav.prijmiZaznamy(2, [zly], 1))
+      expect([v.rozpor, v.nove.length]).toEqual(['v reťazi je pod mojím menom cudzia karta', naraz ? 2 : 0])
+      expect([stav.retaz.n, stav.retaz.stav.ochrana]).toEqual([1, 1])
+      // Pravý prechod sa potom prijme.
+      expect((await stav.prijmiZaznamy(2, [dobry], 2)).rozpor).toBeUndefined()
+      expect([stav.retaz.n, stav.retaz.stav.ochrana]).toEqual([2, 2])
+    }
+  })
+
+  test('rodina s 12 členmi: záznam o prechode, balíky pre všetkých aj celá reťaz sa zmestia do limitov správ', () => {
+    const ucty = Array.from({ length: LIMITY.clenovRodiny }, (_, i) => (i === 0 ? A : kluceUctu(new Uint8Array(32).fill(100 + i))))
+    const r = new Retaz(R, A.identita.verejny)
+    for (const [i, u] of ucty.entries()) expect(r.pridaj(r.vyrob({ ukon: 'pridaj', karta: overKartu(vyrobKartu(u, 1)), rola: i === 0 ? 'hlavny' : 'dospely' }, A.identita))).toBeUndefined()
+    const karty = ucty.map((u) => overKartu2(vyrobKartu2(kluceUctu2(u), 2)))
+    const zaznam = r.vyrob({ ukon: 'povys', clen: A.idClena, karty }, A2)
+    expect(zaznam.length).toBeLessThan(LIMITY.zaznam2)
+    expect(r.pridaj(zaznam)).toBeUndefined()
+    expect([r.stav.ochrana, r.stav.clenovia.size, r.n]).toEqual([2, 12, 12])
+    const kluc = { epocha: 1, kluc: nahodne(32), n: r.n }
+    const baliky = karty.map((k) => vyrobBalik(r, 0, kluc, nahodne(32), k, A2))
+    for (const m of [
+      { typ: 'clenstvo', n: r.n, zaznam },
+      { typ: 'epocha', okruh: 0, nova: 1, n: r.n, baliky },
+      { typ: 'zaloz', protokol: 2, aplikacia: '1.0.0', druh: 'rodina', karta: vyrobKartu(A, 1), osvedcenie: vyrobOsvedcenie2(A2, zariadenie, 'web', 1), podpis: new Uint8Array(DLZKA_PODPISU2), zaznamy: r.zaznamy },
+    ] as const satisfies readonly SpravaKlienta[]) expect(dekodujSpravuKlienta(kodujSpravuKlienta(m)), m.typ).toEqual(m)
+    const zaznamy = { typ: 'zaznamy', od: 0, zaznamy: r.zaznamy } as const
+    expect(dekodujSpravuServera(kodujSpravuServera(zaznamy))).toEqual(zaznamy)
+    // Trinásty sa nezmestí ani po prechode.
+    expect(r.pridaj(r.vyrob({ ukon: 'pridaj', karta: k2C, rola: 'dieta' }, A2))).toBe('plno')
   })
 
   test('prechod rodiny odmietne chýbajúcu, cudziu, podvrhnutú aj zle zoradenú kartu a toho, kto naň nemá právo', () => {

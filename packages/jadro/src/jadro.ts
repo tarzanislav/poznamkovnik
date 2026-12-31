@@ -749,27 +749,44 @@ export class JadroImpl implements Jadro {
   /** Čísla záznamov, ktoré poslalo toto zariadenie; sebe ich neoznamuje. */
   readonly #vlastneZmeny = new Set<number>()
 
-  /** Podpíše a pošle zmenu členstva. Ak ma predbehol iný hlavný účet, rozhodne sa znova nad novou reťazou. */
+  #meniClenstvo: Promise<void> = Promise.resolve()
+
+  /**
+   * Podpíše a pošle zmenu členstva. Ak ma predbehol iný hlavný účet, rozhodne sa znova nad novou reťazou. Zmeny idú po
+   * jednej: prechod na ochranu 2 sa posiela sám a človek práve vtedy môže dokončovať párovanie.
+   */
   async zmenClenstvo(navrh: (stav: StavRodiny) => Parameters<Retaz['vyrob']>[0] | undefined): Promise<void> {
     const z = this.#rodina
     if (z?.stav === undefined) throw new Chyba('nenajdene', 'Účet nie je v rodine')
     // Najprv, či je čo a či sa smie: odmietnutie nemá čakať na server. Po čakaní sa rozhoduje znova.
     if (navrh(z.stav) === undefined) return
-    await z.sync.spojenie()
+    const v = this.#meniClenstvo.then(() => this.#posliClenstvo({ sync: z.sync, stav: z.stav! }, navrh))
+    this.#meniClenstvo = v.catch(() => {})
+    return v
+  }
+
+  async #posliClenstvo(z: { readonly sync: SynchronizaciaPriestoru; readonly stav: StavRodiny }, navrh: Parameters<JadroImpl['zmenClenstvo']>[0]): Promise<void> {
     for (let pokus = 0; pokus < 5; pokus++) {
+      // Aj pri ďalšom pokuse: prechod na ochranu 2 od iného hlavného účtu zavrie všetky spojenia.
+      await z.sync.spojenie()
       const ukon = navrh(z.stav)
       if (ukon === undefined) return
       const zaznam = z.stav.retaz.vyrob(ukon, this.#podpisujeRodine(z.stav, ukon.ukon))
       const v = z.stav.retaz.over(zaznam)
       if ('chyba' in v) throw new Chyba(v.chyba === 'plno' ? 'plne' : 'bez_prava', `členstvo: ${v.chyba}`)
       this.#vlastneZmeny.add(v.zaznam.n)
-      if ((await z.sync.posliZaznam(zaznam)) === 'prijaty') {
+      const vysledok = await z.sync.posliZaznam(zaznam).catch((e: unknown) => {
+        // Spojenie sa skončilo skôr, než prišla odpoveď; či záznam prešiel, povie reťaz po novom spojení.
+        if (e instanceof Chyba && e.kod === 'offline') return 'nevedno' as const
+        throw e
+      })
+      if (vysledok === 'prijaty') {
         // Výmena alebo odovzdanie kľúčov beží hneď za tým; ak ju niečo preruší, dokončí sa pri spojení.
         await Promise.race([z.sync.pokoj(), new Promise((s) => setTimeout(s, 5000))])
         return
       }
       this.#vlastneZmeny.delete(v.zaznam.n)
-      await z.sync.pokoj()
+      if (vysledok === 'iny') await z.sync.pokoj()
     }
     throw new Chyba('ine', 'členstvo sa práve mení')
   }
@@ -999,7 +1016,13 @@ export class JadroImpl implements Jadro {
     const s = this.#sukromny
     if (s === undefined) throw new Chyba('bez_prava')
     await s.sync.spojenie()
-    if (s.sync.ochrana === 1) await s.sync.posliVyrok('povys', this.#ochrana2.karta.bajty)
+    if (s.sync.ochrana === 1) {
+      await s.sync.posliVyrok('povys', this.#ochrana2.karta.bajty).catch(async (e: unknown) => {
+        // Server po prechode zavrie všetky spojenia: možno ma predbehlo iné moje zariadenie, alebo sa stratila len odpoveď.
+        await s.sync.spojenie()
+        if (s.sync.ochrana === 1) throw e
+      })
+    }
     this.#prepocitajStav()
     // Zálohu prepíše `#overZalohu` po najbližšom dočítaní; keby sa to nestihlo, zopakuje sa.
   }
