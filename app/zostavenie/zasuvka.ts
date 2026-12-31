@@ -166,7 +166,7 @@ export function vKruhu(importy: ReadonlyMap<string, readonly string[]>): readonl
 }
 
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
-const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|obdobie|pocasie|jedlo|kresba|symbol|clen|pochvala|hra)-.*\.webp$|\/hry-(?!text-)[a-z][a-z-]*-[\w-]{8}\.(js|css)$/
+const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|obdobie|pocasie|jedlo|kresba|symbol|clen|pochvala|hra|karta)-.*\.webp$|\/hry-(?!text-)[a-z][a-z-]*-[\w-]{8}\.(js|css)$/
 
 function suboryPriecinka(kde: string, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))

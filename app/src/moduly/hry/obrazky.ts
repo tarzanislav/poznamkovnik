@@ -11,6 +11,9 @@ const HRA = import.meta.glob<string>('../../obrazky/hra-*.webp', { eager: true, 
 
 /** Adresa obrázka `hra-<meno>.webp`, ak už je. */
 export const obrazokHry = (meno: string): string | undefined => HRA[`../../obrazky/hra-${meno}.webp`]
+const KARTY = import.meta.glob<string>('../../obrazky/karta-*.webp', { eager: true, query: '?url', import: 'default' })
+/** Adresa obrázka `karta-<meno>.webp` (rub kariet), ak už je. */
+export const obrazokKarty = (meno: string): string | undefined => KARTY[`../../obrazky/karta-${meno}.webp`]
 /** Adresa maľovaného obrázka podľa celého mena súboru bez prípony (symbol-liska, clen-drak, kresba-…). */
 export function obrazok(meno: string): string {
   const [, druh, id] = /^(\w+?)-(.*)$/.exec(meno) ?? []

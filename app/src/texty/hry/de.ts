@@ -74,6 +74,23 @@ export const de: TextyHier = {
       obtaznosti: { lahka: 'Leicht', stredna: 'Mittel', tazka: 'Schwer' },
       volby: { farba: { nazov: 'Deine Figuren', biela: 'Weiß, du beginnst', cierna: 'Braun' } },
     },
+    pasians: {
+      nazov: 'Patience',
+      veta: 'Ein ruhiges Kartenspiel. Jede Runde lässt sich gewinnen.',
+      pravidla: ['Lege in den Spalten absteigend, abwechselnd rot und schwarz.', 'Oben sammelst du jede Farbe einzeln, vom Ass bis zum König.', 'Auf eine leere Spalte darf nur ein König.', 'Tippe eine Karte an und sie springt an den besten Platz, oder zieh sie selbst.', 'Geht nichts mehr, tippe oben links auf den Stapel.'],
+      volby: { tahanie: { nazov: 'Vom Stapel', jedna: 'Eine Karte', tri: 'Drei Karten' } },
+    },
+    pavuk: {
+      nazov: 'Spinne',
+      veta: 'Zehn Spalten, zwei Kartenspiele und acht Reihen vom König bis zum Ass.',
+      pravidla: ['Lege eine Karte auf die nächsthöhere, die Farbe ist egal.', 'Gemeinsam bewegt sich nur eine Reihe in derselben Farbe.', 'Eine ganze Reihe vom König bis zum Ass in einer Farbe wird von selbst abgelegt.', 'Tippe auf den Stapel und jede Spalte bekommt eine Karte; keine darf dabei leer sein.'],
+      volby: { farby: { nazov: 'Wie viele Farben', jedna: 'Eine', dve: 'Zwei', styri: 'Vier' } },
+    },
+    volne: {
+      nazov: 'Freie Felder',
+      veta: 'Du siehst alle Karten von Anfang an, nur Nachdenken zählt.',
+      pravidla: ['Lege in den Spalten absteigend, abwechselnd rot und schwarz.', 'Auf jedem der vier freien Felder oben links kannst du eine Karte parken.', 'Oben rechts sammelst du jede Farbe vom Ass bis zum König.', 'Je mehr freie Felder und leere Spalten, desto längere Reihen bewegst du auf einmal.'],
+    },
   },
   had: {
     hore: 'Hoch',
@@ -122,5 +139,13 @@ export const de: TextyHier = {
     vyhralPocitac: 'Diesmal hat der Computer gewonnen. Versuch es noch einmal.',
     remizy: { pat: 'Patt: Der König steht nicht im Schach, kann aber nirgends hin.', opakovanie: 'Dreimal dieselbe Stellung.', patdesiat: '50 Züge ohne Schlagen und ohne Bauernzug.', figury: 'Für ein Matt reichen die Figuren nicht mehr.' },
     zobrate: (n) => `Geschlagene Figuren: ${n}`,
+  },
+  karty: {
+    figury: { A: 'Ass', J: 'Bube', Q: 'Dame', K: 'König' },
+    farby: { f0: 'Herz', f1: 'Karo', f2: 'Kreuz', f3: 'Pik' },
+    zasoba: (n) => `Stapel, Karten: ${n}`,
+    nietTahu: 'Ich sehe keinen Zug mehr. Nimm ein paar Züge zurück oder beginne neu.',
+    prazdnyStlpec: 'Lege zuerst eine Karte auf jede leere Spalte.',
+    dolozit: 'Ablegen',
   },
 }

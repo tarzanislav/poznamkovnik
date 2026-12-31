@@ -18,7 +18,7 @@ const SYMBOL = /(^|\/)symbol-[^/]*\.webp$/
 const RODINA = /(^|\/)(clen|pochvala)-[^/]*\.webp$/
 /** Kód, štýly a texty hier (`menoSuboruHry` v zasuvka.ts) a ich obrázky. */
 const HRY = /^assets\/hry-[^/]*\.(js|css)$/
-const OBRAZOK_HRY = /(^|\/)hra-[^/]*\.webp$/
+const OBRAZOK_HRY = /(^|\/)(hra|karta)-[^/]*\.webp$/
 const ZNAK_CASTI = /(^|\/)(menu|blok)-[^/]*\.(webp|svg)$/
 
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */

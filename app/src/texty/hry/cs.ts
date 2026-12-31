@@ -74,6 +74,23 @@ export const cs: TextyHier = {
       obtaznosti: { lahka: 'Lehká', stredna: 'Střední', tazka: 'Těžká' },
       volby: { farba: { nazov: 'Hraješ s figurkami', biela: 'Bílé, začínáš', cierna: 'Hnědé' } },
     },
+    pasians: {
+      nazov: 'Pasiáns',
+      veta: 'Klidná hra s kartami. Každé rozdání se dá vyhrát.',
+      pravidla: ['Ve sloupcích pokládej karty od vyšší k nižší, střídavě červené a černé.', 'Nahoře sbírej každou barvu zvlášť, od esa po krále.', 'Na prázdný sloupec patří jen král.', 'Karta po ťuknutí skočí na nejlepší místo, nebo ji přetáhni.', 'Když nic nejde, ťukni na zásobu vlevo nahoře.'],
+      volby: { tahanie: { nazov: 'Ze zásoby', jedna: 'Po jedné kartě', tri: 'Po třech' } },
+    },
+    pavuk: {
+      nazov: 'Pavouk',
+      veta: 'Deset sloupců, dva balíčky a osm řad od krále po eso.',
+      pravidla: ['Kartu polož na kartu o jednu vyšší, na barvě nezáleží.', 'Najednou jde přesunout jen řada stejné barvy.', 'Celá řada od krále po eso v jedné barvě se odloží sama.', 'Ťuknutím na zásobu přidáš kartu na každý sloupec; žádný přitom nesmí být prázdný.'],
+      volby: { farby: { nazov: 'Kolik barev', jedna: 'Jedna', dve: 'Dvě', styri: 'Čtyři' } },
+    },
+    volne: {
+      nazov: 'Volná pole',
+      veta: 'Všechny karty vidíš od začátku, rozhoduje jen přemýšlení.',
+      pravidla: ['Ve sloupcích pokládej karty dolů, střídavě červené a černé.', 'Na čtyři volná pole vlevo nahoře si můžeš odložit po jedné kartě.', 'Vpravo nahoře sbírej každou barvu od esa po krále.', 'Čím víc volných polí a prázdných sloupců, tím delší řadu přesuneš najednou.'],
+    },
   },
   had: {
     hore: 'Nahoru',
@@ -122,5 +139,13 @@ export const cs: TextyHier = {
     vyhralPocitac: 'Tentokrát vyhrál počítač. Zkus to znovu.',
     remizy: { pat: 'Pat: král není v šachu, ale nemá kam jít.', opakovanie: 'Třikrát stejná pozice.', patdesiat: '50 tahů bez braní a bez pěšce.', figury: 'Na mat už není dost figurek.' },
     zobrate: (n) => `Sebrané figurky: ${n}`,
+  },
+  karty: {
+    figury: { A: 'eso', J: 'spodek', Q: 'dáma', K: 'král' },
+    farby: { f0: 'srdce', f1: 'káry', f2: 'kříže', f3: 'piky' },
+    zasoba: (n) => `Zásoba, karet: ${n}`,
+    nietTahu: 'Žádný tah už nevidím. Vrať pár tahů nebo začni novou hru.',
+    prazdnyStlpec: 'Nejdřív polož kartu na každý prázdný sloupec.',
+    dolozit: 'Doložit',
   },
 }

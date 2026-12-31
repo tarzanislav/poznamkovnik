@@ -74,6 +74,23 @@ export const en: TextyHier = {
       obtaznosti: { lahka: 'Easy', stredna: 'Medium', tazka: 'Hard' },
       volby: { farba: { nazov: 'Your pieces', biela: 'White, you start', cierna: 'Brown' } },
     },
+    pasians: {
+      nazov: 'Solitaire',
+      veta: 'A calm card game. Every deal can be won.',
+      pravidla: ['Build the columns downwards, alternating red and black.', 'At the top, collect each suit from ace to king.', 'Only a king may go on an empty column.', 'Tap a card and it jumps to the best place, or drag it yourself.', 'When you’re stuck, tap the stock at the top left.'],
+      volby: { tahanie: { nazov: 'Draw from the stock', jedna: 'One card', tri: 'Three cards' } },
+    },
+    pavuk: {
+      nazov: 'Spider',
+      veta: 'Ten columns, two decks and eight runs from king to ace.',
+      pravidla: ['Put a card on one that is one higher; the suit doesn’t matter.', 'Only a run of the same suit moves together.', 'A full run from king to ace in one suit is put away by itself.', 'Tap the stock to add a card to every column; none of them may be empty.'],
+      volby: { farby: { nazov: 'How many suits', jedna: 'One', dve: 'Two', styri: 'Four' } },
+    },
+    volne: {
+      nazov: 'Free cells',
+      veta: 'You see every card from the start, so only thinking counts.',
+      pravidla: ['Build the columns downwards, alternating red and black.', 'You can park one card on each of the four cells at the top left.', 'At the top right, collect each suit from ace to king.', 'The more free cells and empty columns you have, the longer the run you can move.'],
+    },
   },
   had: {
     hore: 'Up',
@@ -122,5 +139,13 @@ export const en: TextyHier = {
     vyhralPocitac: 'The computer won this time. Try again.',
     remizy: { pat: 'Stalemate: the king isn’t in check but has nowhere to go.', opakovanie: 'The same position three times.', patdesiat: '50 moves without a capture or a pawn move.', figury: 'Not enough pieces left for checkmate.' },
     zobrate: (n) => `Captured pieces: ${n}`,
+  },
+  karty: {
+    figury: { A: 'ace', J: 'jack', Q: 'queen', K: 'king' },
+    farby: { f0: 'of hearts', f1: 'of diamonds', f2: 'of clubs', f3: 'of spades' },
+    zasoba: (n) => `Stock, cards: ${n}`,
+    nietTahu: 'I can’t see any more moves. Undo a few or start a new game.',
+    prazdnyStlpec: 'Put a card on every empty column first.',
+    dolozit: 'Collect',
   },
 }
