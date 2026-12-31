@@ -88,4 +88,4 @@ V zámere riadka je odtlačok Id, nie Id: zámery vie systém vypísať do zázn
 
 ## Čo treba overiť na skutočnom telefóne
 
-Ako často ho telefón naozaj zobudí (Samsung a Xiaomi aplikácie uspávajú), koľko to stojí batérie za deň a ako zoznam vyzerá na ich ploche. Pri odškrtávaní aj to, či sa v riadkoch vysokých 29 bodov netrafí prst vedľa.
+Ako často ho telefón naozaj zobudí (Samsung a Xiaomi aplikácie uspávajú), koľko to stojí batérie za deň a ako zoznam vyzerá na ich ploche. Pri odškrtávaní aj to, či sa v riadkoch vysokých 35 bodov netrafí prst vedľa.

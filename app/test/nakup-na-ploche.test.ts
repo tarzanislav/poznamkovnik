@@ -260,8 +260,11 @@ describe('príkazy telefónu', () => {
     plochaAndroid((async (prikaz: string) => void volania.push(prikaz)) as Volaj, (prijemca) => ((zobud = prijemca), () => {})).priZobudeni(() => new Promise((s) => prace.push(s)))
     zobud()
     zobud()
-    prace[0]!()
     await new Promise((s) => setTimeout(s))
+    // Druhá práca začne až po prvej, inak by obe prevzali a hlásili to isté.
+    expect(prace).toHaveLength(1)
+    prace[0]!()
+    await expect.poll(() => prace.length).toBe(2)
     expect(volania).toEqual([])
     prace[1]!()
     await expect.poll(() => volania).toEqual(['pozadie_hotovo'])

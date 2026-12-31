@@ -39,6 +39,8 @@ internal object Pozadie {
   /** Dlhšie zobudenie by míňalo batériu; čo sa nestihlo, dobehne nabudúce. */
   private const val NAJVIAC = 45_000L
   private const val STRANKA = "https://tauri.localhost"
+  /** Stavy z app/src/pozadie.ts, po ktorých práca ešte čaká. */
+  private val NEUROBENE = setOf("uz_otvorene", "chyba")
 
   private val hlavne = Handler(Looper.getMainLooper())
   /** Úschova a kreslenie nesmú zdržať hlavné vlákno. */
@@ -163,7 +165,8 @@ internal object Pozadie {
     val a = s.optJSONObject("argumenty") ?: JSONObject()
     if (s.getString("prikaz") == "hotovo") {
       Log.i("Poznamkovnik", "pozadie ${System.currentTimeMillis() - zaciatok} ms ${a.optString("vysledok")}")
-      return zastav(true)
+      // Čo sa neurobilo (jadro ešte držal niekto iný, alebo nastala chyba), systém po chvíli zopakuje.
+      return zastav(JSONObject(a.optString("vysledok", "{}")).optString("stav") !in NEUROBENE)
     }
     vlakno.execute {
       val von = JSONObject().put("id", s.getInt("id"))

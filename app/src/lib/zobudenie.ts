@@ -15,7 +15,8 @@ export async function poZobudeni(jadro: Jadro, plocha: Pick<PlochaTelefonu, 'uka
   // Skôr než novinky: človek ťukal na zoznam, aký na ploche bol.
   const odskrtnute = await prevezmiOdskrtnute(jadro, plocha, slova, false).catch(() => 0)
   const aktualne = await obnovPlochu(jadro, plocha, slova)
-  return { odskrtnute, aktualne, ohlasene: await ohlasNaPozadi(jadro, plocha, await textyV(slova.jazyk)) }
+  // Po ťuknutí na ploche sa človek práve pozeral; čo už raz zaznelo, sa mu vtedy pripomínať nemá.
+  return { odskrtnute, aktualne, ohlasene: await ohlasNaPozadi(jadro, plocha, await textyV(slova.jazyk), Date.now(), odskrtnute === 0) }
 }
 
 /**
