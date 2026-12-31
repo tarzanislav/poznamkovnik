@@ -393,6 +393,9 @@
             {#await nacitajFotky() then Fotky}<Fotky {poznamka} rodinna={jeRodinna} mozeMenit={!lenCitanie} />{:catch}<p class="male tlmene">{txt().editor.fotkaNadpis}</p>{/await}
           </div>
         {/if}
+        {#if poznamka.odkazy || pridavaOdkaz}
+          {#await import('./odkazy/Odkazy.svelte') then { default: Odkazy }}<div class="fotky"><Odkazy {poznamka} mozeMenit={!lenCitanie} pridava={pridavaOdkaz} dopridane={() => (pridavaOdkaz = false)} /></div>{/await}
+        {/if}
         {#if pridavaSa > 0}<p class="oznam" role="status"><Ikona meno="obrazok" velkost={22} />{txt().editor.pridavaSaFotka(pridavaSa)}</p>{/if}
 
         {#if chybaOtvorenia === 'obsah'}
@@ -407,9 +410,6 @@
           {/await}
         {:else}
           <p class="otvara tlmene" aria-live="polite">{txt().editor.otvaraSa}</p>
-        {/if}
-        {#if poznamka.odkazy || pridavaOdkaz}
-          {#await import('./odkazy/Odkazy.svelte') then { default: Odkazy }}<Odkazy {poznamka} mozeMenit={!lenCitanie} pridava={pridavaOdkaz} dopridane={() => (pridavaOdkaz = false)} />{/await}
         {/if}
       </div>
     </div>

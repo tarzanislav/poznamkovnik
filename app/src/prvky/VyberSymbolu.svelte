@@ -5,12 +5,19 @@
 
   let { symbol, farba, popis, zmena }: { symbol: string | undefined; farba: number; popis: string; zmena: (symbol: string) => void } = $props()
   const meno = $props.id()
+  let miesto: HTMLDivElement
+  // Symbol, ktorý sa vybral sám, býva v polovici zoznamu; človek ho má vidieť hneď.
+  $effect(() => {
+    void symbol
+    const l = miesto.querySelector<HTMLElement>('label:has(:checked)')
+    if (l && (l.offsetTop < miesto.scrollTop || l.offsetTop + l.offsetHeight > miesto.scrollTop + miesto.clientHeight)) miesto.scrollTop = l.offsetTop - miesto.clientHeight / 2 + l.offsetHeight / 2
+  })
   const VSETKY = [...SYMBOLY_NA_ZAFARBENIE, ...SYMBOLY_FAREBNE]
 </script>
 
 <fieldset>
   <legend class="popis-pola">{popis}</legend>
-  <div>
+  <div bind:this={miesto}>
     {#each VSETKY as s, i (s)}
       <label><input type="radio" name={meno} aria-label="{popis} {i + 1}" checked={symbol === s} onchange={() => zmena(s)} /><Symbol meno={s} {farba} /></label>
     {/each}
@@ -25,6 +32,7 @@
     border: 0;
   }
   div {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
     gap: 4px;

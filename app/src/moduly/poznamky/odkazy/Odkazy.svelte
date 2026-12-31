@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Odkazy pod textom poznámky. Tie isté sú na jej lístku na ploche (0024). -->
+<!-- Odkazy nad textom poznámky, pri fotkách. Tie isté sú na jej lístku na ploche (0024). -->
 <script lang="ts">
   import { type Odkaz, poradieMedzi, type Poznamka } from '@poznamkovnik/jadro'
   import { kamVedieOdkaz } from '@poznamkovnik/jadro/nastenka'
@@ -50,7 +50,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     gap: 6px 4px;
-    margin: var(--m-3) 0 var(--m-4);
+    margin: 0 0 var(--m-3);
     padding: 0;
     list-style: none;
   }
