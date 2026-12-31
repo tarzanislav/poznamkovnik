@@ -234,9 +234,9 @@
         </div>
       {:else if poznamky.nacitane && (!dotaz.trim() || (najdene && !cita))}
         {#if dotaz.trim()}
-          <Prazdne nadpis={txt().poznamky.nicNajdene(dotaz.trim())} text={txt().poznamky.nicNajdeneText} />
+          <Prazdne obraz="nic-sa-nenaslo" nadpis={txt().poznamky.nicNajdene(dotaz.trim())} text={txt().poznamky.nicNajdeneText} />
         {:else}
-          <Prazdne nadpis={zosit ? txt().poznamky.prazdnyZosit : txt().poznamky.prazdneNadpis} text={txt().poznamky.prazdneText} />
+          <Prazdne obraz="poznamky" nadpis={zosit ? txt().poznamky.prazdnyZosit : txt().poznamky.prazdneNadpis} text={txt().poznamky.prazdneText} />
         {/if}
       {/if}
     </div>

@@ -57,7 +57,9 @@ internal data class Rozvrh(
   val ukazane: List<Budik> = emptyList(),
   /** Čo jadro ešte nepotvrdilo. */
   val udalosti: List<Udalost> = emptyList(),
-  val poradie: Long = 0
+  val poradie: Long = 0,
+  /** Chce človek pripomienky v tomto telefóne? Plán zo staršej verzie to nehovorí, vtedy platí áno. */
+  val zapnute: Boolean = true
 ) {
   /**
    * Nový plán nahradí starý celý. Čo sa stalo po udalosti `potvrdene`, jadro ešte nevedelo, preto to platí aj preň:
@@ -71,7 +73,8 @@ internal data class Rozvrh(
       budiky = (ostatne.fold(plan.budiky) { zoznam, u -> zoznam.po(u) } + odlozene).distinctBy { it.kluc }.sortedBy { it.kedy },
       ticho = plan.ticho,
       ukazane = ukazane.filter { it.kluc !in zhasni },
-      udalosti = ostatne
+      udalosti = ostatne,
+      zapnute = plan.zapnute
     )
   }
 

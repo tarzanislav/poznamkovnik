@@ -61,6 +61,11 @@ public struct RECT { public int L, T, R, B; }
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
 [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
 [DllImport("user32.dll")] public static extern int GetMenuItemCount(IntPtr m);
+public struct POINT { public int X, Y; }
+[DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+[DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr h, uint f);
+[DllImport("user32.dll")] public static extern IntPtr GetWindowLongPtrW(IntPtr h, int i);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
 [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetMenuString(IntPtr m, uint i, StringBuilder s, int n, uint f);'; $okno = [W.U]::FindWindow([NullString]::Value, 'Poznámkovník');`
 const beziace = () => Number(ps(`@(Get-Process poznamkovnik -ErrorAction SilentlyContinue).Count`))
 /** Vidno okno aplikácie? */
@@ -119,6 +124,15 @@ function naOznameni(text) {
 }
 /** Pamäť aplikácie aj s procesmi prehliadača v nej, v MB. */
 const pamat = () => Math.round(Number(ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum`)) / 1e6)
+/** Prehliadač pamäť uvoľňuje nárazovo; ráta sa, na koľko klesne, keď sa nič nedeje. */
+async function pamatVPokoji() {
+  let najmenej = Infinity
+  for (let i = 0; i < 4; i++) {
+    await pockaj(4000)
+    najmenej = Math.min(najmenej, pamat())
+  }
+  return najmenej
+}
 /** Celá obrazovka, teda aj panel úloh a oznámenia. */
 const fotka = (meno) => `Add-Type -AssemblyName System.Windows.Forms, System.Drawing
   $v = [Windows.Forms.SystemInformation]::VirtualScreen; $b = New-Object Drawing.Bitmap $v.Width, $v.Height
@@ -149,13 +163,13 @@ async function ukonci() {
   rmSync(PORT, { force: true })
 }
 
+const strany = async () => (await fetch(`http://127.0.0.1:${ladenie()?.port ?? 1}/json`)).json()
 /** Pripojí sa na bežiacu stránku. */
 async function pripoj() {
-  const adresa = await skusaj(async () => {
-    const strany = await (await fetch(`http://127.0.0.1:${ladenie()?.port ?? 1}/json`)).json()
-    const strana = strany.find((s) => s.url.startsWith('https://tauri.localhost'))
+  const strana = await skusaj(async () => {
+    const strana = (await strany()).find((s) => s.url.startsWith('https://tauri.localhost'))
     if (!strana) throw new Error('stránka ešte nie je načítaná')
-    return strana.webSocketDebuggerUrl
+    return pripojStranu(strana.webSocketDebuggerUrl)
   }, 120).catch((chyba) => {
     snimka('nepripojene')
     info(ps(`Get-CimInstance Win32_Process -Filter "Name='poznamkovnik.exe' OR Name='msedgewebview2.exe'" | ForEach-Object { "$($_.ProcessId) $($_.Name) $($_.CommandLine)" }
@@ -164,34 +178,45 @@ async function pripoj() {
     for (const kde of [DATA, join(DATA, 'EBWebView')]) info(`${kde}: ${existsSync(kde) ? readdirSync(kde).join(', ') : 'nie je'}`)
     throw chyba
   })
+  await skusaj(async () => { if (!(await strana.vyhodnot(`document.readyState === 'complete' && document.querySelector('#app')?.childElementCount > 0`))) throw new Error('rozhranie sa nevykreslilo') })
+  return strana
+}
+async function pripojStranu(adresa) {
   const ws = new WebSocket(adresa)
   await new Promise((h, z) => ((ws.onopen = h), (ws.onerror = z)))
   let cislo = 0
   const cakaju = new Map()
   const konzola = []
+  // Stránka, ktorá medzitým zanikla (zavretý lístok, nové načítanie), už neodpovie; skúška na ňu nesmie čakať donekonečna.
+  ws.onclose = () => { for (const f of cakaju.values()) f() }
   ws.onmessage = ({ data }) => {
     const m = JSON.parse(data)
-    if (m.id) cakaju.get(m.id)?.(m)
+    if (m.id) (cakaju.get(m.id)?.(m), cakaju.delete(m.id))
     if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') konzola.push(m.params.entry.text)
     // Pád obrazovky zachytí aplikácia sama a chybu len vypíše.
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') konzola.push(m.params.args.map((x) => x.description ?? String(x.value)).join(' '))
     if (m.method === 'Runtime.exceptionThrown') konzola.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text)
   }
-  const posli = (method, params = {}) => new Promise((h) => (cakaju.set(++cislo, h), ws.send(JSON.stringify({ id: cislo, method, params }))))
-  await posli('Runtime.enable')
+  const posli = (method, params = {}, najviac = 60_000) =>
+    new Promise((h, z) => {
+      const koniec = setTimeout(() => z(new Error(`stránka neodpovedá na ${method}`)), najviac)
+      cakaju.set(++cislo, (m) => (clearTimeout(koniec), m ? h(m) : z(new Error('stránka zanikla'))))
+      if (ws.readyState !== WebSocket.OPEN) return cakaju.get(cislo)()
+      ws.send(JSON.stringify({ id: cislo, method, params }))
+    })
+  await posli('Runtime.enable', {}, 5_000)
   await posli('Log.enable')
   const vyhodnot = async (expression) => {
     const { result } = await posli('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
     if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails.exception ?? result.exceptionDetails.text))
     return result.result.value
   }
-  await skusaj(async () => { if (!(await vyhodnot(`document.readyState === 'complete' && document.querySelector('#app')?.childElementCount > 0`))) throw new Error('rozhranie sa nevykreslilo') })
   /** Vráti `{ ok }` alebo `{ kod }`. */
   const volaj = (prikaz, argumenty = {}) =>
     vyhodnot(`window.__TAURI_INTERNALS__.invoke(${JSON.stringify(prikaz)}, ${JSON.stringify(argumenty)}).then((ok) => ({ ok }), (e) => ({ kod: e?.code ?? String(e) }))`)
   /** Len obsah okna, ostrý aj pri inej mierke. */
   const obrazok = async (meno) => writeFileSync(join(snimky, `${meno}.png`), Buffer.from((await posli('Page.captureScreenshot')).result.data, 'base64'))
-  return { vyhodnot, volaj, konzola, obrazok, zavri: () => ws.close() }
+  return { posli, vyhodnot, volaj, konzola, obrazok, zavri: () => ws.close() }
 }
 let s
 const klikni = (text) => skusaj(() => s.vyhodnot(`(() => {
@@ -213,9 +238,57 @@ async function precitajTelo() {
     return ''
   })()`)).includes(TELO), 60)
 }
+/** Rýchlym zápisom, tak ako človek. */
+const zapisPoznamku = (nazov, telo) => s.vyhodnot(`(async () => {
+  const pockaj = async (co) => { for (let i = 0; i < 50; i++) { const v = co(); if (v) return v; await new Promise((h) => setTimeout(h, 200)) } throw new Error(String(co)) }
+  location.hash = '#/poznamky'
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', altKey: true, bubbles: true }))
+  const pole = await pockaj(() => document.querySelector('dialog[open] textarea'))
+  await new Promise((h) => setTimeout(h, 500))
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, ${JSON.stringify(`${nazov}\n${telo}`)})
+  pole.dispatchEvent(new Event('input', { bubbles: true }))
+  ;(await pockaj(() => document.querySelector('dialog[open] .hlavne:not(:disabled)'))).click()
+  await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(nazov)}))
+  return true
+})()`)
 async function napis(pole, text) {
   await s.vyhodnot(`(() => { const p = document.querySelector(${JSON.stringify(pole)}); p.focus()
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(p), 'value').set.call(p, ${JSON.stringify(text)}); p.dispatchEvent(new Event('input', { bubbles: true })); return true })()`)
+}
+
+// ── lístky na ploche (0023) ──
+const okienka = async () => (await strany()).filter((x) => x.type === 'page' && x.url.startsWith('https://listok.localhost/'))
+/** Pripojí sa na lístok, na ktorom je `text`. */
+const listok = (text, pokusov = 60) =>
+  skusaj(async () => {
+    for (const { webSocketDebuggerUrl } of await okienka()) {
+      const l = await pripojStranu(webSocketDebuggerUrl)
+      if ((await l.vyhodnot(`document.body.innerText.replaceAll('\\u00a0', ' ')`)).includes(text)) return l
+      l.zavri()
+    }
+    throw new Error(`na ploche nie je lístok „${text}“`)
+  }, pokusov, 250)
+/** Názov okna, ktoré je v strede lístka naozaj vidno, a či je držané navrchu. */
+const vidnoTam = (miesto) => {
+  const [x, y, w, h] = JSON.parse(miesto)
+  return ps(`${USER32} $p = New-Object W.U+POINT; $p.X = ${Math.round(x + w / 2)}; $p.Y = ${Math.round(y + h / 2)}
+    $o = [W.U]::GetAncestor([W.U]::WindowFromPoint($p), 2); $t = New-Object Text.StringBuilder 200; [void][W.U]::GetWindowText($o, $t, 200)
+    "$t$(if ([int64][W.U]::GetWindowLongPtrW($o, -20) -band 8) { ' navrchu' })"`)
+}
+const kdeJe = async (l) => JSON.stringify(await l.vyhodnot('[screenX, screenY, outerWidth, outerHeight]'))
+/** V ponuke troch bodiek na otvorenej obrazovke vyberie položku. */
+const zMenu = (polozka) => skusaj(() => s.vyhodnot(`(async () => {
+  const najdi = () => [...document.querySelectorAll('[role=menuitem]')].find((b) => b.textContent.replaceAll('\\u00a0', ' ').includes(${JSON.stringify(polozka)}))
+  if (!najdi()) [...document.querySelectorAll('main [aria-haspopup=menu]')].filter((b) => b.checkVisibility()).at(-1).click()
+  await new Promise((h) => setTimeout(h, 150))
+  if (!najdi()) throw new Error(${JSON.stringify(`v ponuke nie je ${polozka}`)})
+  najdi().click()
+  return true
+})()`), 20)
+/** Píše do lístka tak ako klávesnica, na koniec textu. */
+async function pisDoListka(l, text) {
+  await l.vyhodnot(`(() => { const e = document.querySelector('.telo-poznamky'); e.focus(); getSelection().selectAllChildren(e); getSelection().collapseToEnd(); return true })()`)
+  await l.posli('Input.insertText', { text })
 }
 
 const rychlyZapis = async () => (await viditelna()) === 'visible' && (await s.vyhodnot(`document.activeElement?.tagName === 'TEXTAREA' && !!document.activeElement.closest('dialog[open]')`))
@@ -268,6 +341,11 @@ const zaklad = await s.vyhodnot(`(async () => ({
 info(JSON.stringify(zaklad))
 over(zaklad.povod === 'https://tauri.localhost' && zaklad.bezpecny && zaklad.zamky, `pôvod ${zaklad.povod}, bezpečný kontext, zámky`)
 over(!(await s.vyhodnot(`!!document.querySelector('.appka')`)), 'čistá inštalácia ukáže uvítanie')
+// Účet na ostrom serveri zaberá miesto ľuďom. Skúška ho založí, len keď aplikácia na tomto stroji server nenájde (skuska-windows.ps1).
+const server = await s.vyhodnot(`(async () => { const adresa = /https:\\/\\/sync[^ ;]*/.exec(document.querySelector('meta[http-equiv=Content-Security-Policy]').content)[0]
+  return { adresa, ide: await fetch(adresa, { mode: 'no-cors' }).then(() => true, () => false) } })()`)
+if (server.ide) throw new Error(`${server.adresa} je z tohto stroja dostupná, účet sa nezaloží`)
+over(true, `${server.adresa} z aplikácie dostupná nie je`)
 await s.vyhodnot(`(document.querySelector('button.hlavne.velke').click(), true)`)
 over(await maUcet(), 'nový účet vznikol')
 // Server synchronizácie skúška nemá, nedostupná adresa preto nie je chyba obalu.
@@ -325,6 +403,47 @@ if (kto === 'prihlaseny') {
   over(await nastane(async () => (await zaMinut()) > 55, 20) && (await zaMinut()) <= 61, `a pripomienka sa ozve znova o ${await zaMinut()} minút`)
   over((await viditelna()) === 'hidden', 'okno sa pri tom neotvorilo')
 
+  // ── lístky na ploche: pamäť, zobrazenie plochy, ponuka pri hodinách, zmena rozlíšenia ──
+  spusti()
+  await nastane(async () => (await viditelna()) === 'visible', 20)
+  const bezListkov = await pamatVPokoji()
+  for (let i = 1; i <= 5; i++) {
+    await chod('poznamky')
+    await zapisPoznamku(`Lístok ${i}`, 'prvý riadok\ndruhý riadok')
+    await skusaj(() => s.vyhodnot(`([...document.querySelectorAll('.zoznam li .nazov')].find((n) => n.innerText === 'Lístok ${i}').click(), true)`), 20)
+    await nastane(() => s.vyhodnot(`document.querySelector('.telo-poznamky')?.innerText.includes('druhý')`), 20)
+    await zMenu('Prilepiť na plochu')
+    await nastane(async () => (await okienka()).length === i, 40, 100)
+  }
+  const posledny = await listok('Lístok 5')
+  await nastane(async () => (await posledny.vyhodnot('document.body.innerText')).includes('druhý'), 40)
+  const sListkami = await pamatVPokoji()
+  info(`procesy v MB: ${ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Sort-Object PrivateMemorySize64 -Descending | ForEach-Object { [Math]::Round($_.PrivateMemorySize64 / 1e6) }) -join ' '`)}`)
+  over((await okienka()).length === 5 && sListkami - bezListkov <= 400, `päť lístkov má navyše ${sListkami - bezListkov} MB pamäte (${bezListkov} → ${sListkami})`)
+  snimka('5-pat-listkov')
+  const ichMiesto = await kdeJe(posledny)
+  spusti()
+  over(await nastane(() => vidnoTam(ichMiesto) === 'Poznámkovník', 20), `hlavné okno lístky prekryje (${vidnoTam(ichMiesto)})`)
+  const ponukaListkov = zPonuky('Ukázať lístky')
+  over(/\| Ukázať lístky \|/.test(ponukaListkov) && (await nastane(() => vidnoTam(ichMiesto) === 'Lístok na ploche', 20)), `„Ukázať lístky“ ich dá pred okná, nie natrvalo (${vidnoTam(ichMiesto)})`)
+  spusti()
+  await nastane(() => vidnoTam(ichMiesto) === 'Poznámkovník', 20)
+  stlac('0x5B', '0x44')
+  over(await nastane(() => vidnoTam(ichMiesto) === 'Lístok na ploche navrchu', 20), `Windows + D: lístky na ploche ostanú (${vidnoTam(ichMiesto)})`)
+  snimka('6-zobrazena-plocha')
+  stlac('0x5B', '0x44')
+  await pockaj(1500)
+  over(await nastane(() => !vidnoTam(ichMiesto).includes('navrchu'), 20), `po návrate okien už navrchu nie sú (${vidnoTam(ichMiesto)})`)
+  zavriOkno()
+  await pockaj(500)
+  ps('Set-DisplayResolution -Width 800 -Height 600 -Force')
+  await pockaj(3000)
+  const [mx, my, mw, mh] = JSON.parse(await kdeJe(posledny))
+  over(mx >= 0 && my >= 0 && mx + mw <= 800 && my + mh <= 560, `na menšej obrazovke je lístok celý vidno (${[mx, my, mw, mh]}, bol ${ichMiesto})`)
+  snimka('7-mala-obrazovka')
+  ps('Set-DisplayResolution -Width 1024 -Height 768 -Force')
+  over(await nastane(async () => (await kdeJe(posledny)) === ichMiesto, 20), `po návrate rozlíšenia je na svojom mieste (${await kdeJe(posledny)})`)
+  posledny.zavri()
   s.zavri()
   stlac('0x1B')
   zPonuky('Ukončiť')
@@ -347,18 +466,7 @@ const bezKluca = JSON.parse(readFileSync(join(skusobne, 'podpis.json'), 'utf8'))
 over((await s.volaj('plugin:obal|informacie')).ok?.aktualizuje_sa === !bezKluca, bezKluca ? 'bez podpisového kľúča sa aplikácia sama neaktualizuje' : 'aplikácia sa vie aktualizovať')
 
 // ── poznámka, tak ako ju píše človek ──
-await s.vyhodnot(`(async () => {
-  const pockaj = async (co) => { for (let i = 0; i < 50; i++) { const v = co(); if (v) return v; await new Promise((h) => setTimeout(h, 200)) } throw new Error(String(co)) }
-  location.hash = '#/poznamky'
-  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', altKey: true, bubbles: true }))
-  const pole = await pockaj(() => document.querySelector('dialog[open] textarea'))
-  await new Promise((h) => setTimeout(h, 500))
-  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(pole, ${JSON.stringify(`${POZNAMKA}\n${TELO}`)})
-  pole.dispatchEvent(new Event('input', { bubbles: true }))
-  ;(await pockaj(() => document.querySelector('dialog[open] .hlavne:not(:disabled)'))).click()
-  await pockaj(() => !document.querySelector('dialog[open]') && document.body.innerText.includes(${JSON.stringify(POZNAMKA)}))
-  return true
-})()`).then(() => over(true, 'poznámka je zapísaná'), (e) => over(false, `poznámka sa nezapísala ${e.message}`))
+await zapisPoznamku(POZNAMKA, TELO).then(() => over(true, 'poznámka je zapísaná'), (e) => over(false, `poznámka sa nezapísala ${e.message}`))
 over(await precitajTelo(), 'telo poznámky vidno')
 snimka('2-poznamka')
 
@@ -411,6 +519,122 @@ over((oznamenia().match(/Zobrať kostým/g) ?? []).length === 1, 'zaznela raz')
 over((await s.volaj('plugin:obal|budiky_zaznelo')).ok?.udalosti.length === 0, 'aplikácia o tom vie')
 spusti()
 await nastane(async () => (await viditelna()) === 'visible', 20)
+
+// ── lístky na ploche ──
+over(await precitajTelo(), 'poznámka na lístok je otvorená')
+await zMenu('Prilepiť na plochu')
+let l = await listok(TELO)
+over(await nastane(() => l.vyhodnot(`document.hasFocus() && document.activeElement.matches('.telo-poznamky')`), 20), 'prilepená poznámka je na ploche a dá sa do nej hneď písať')
+const zakazane = [['uschova_nacitaj', { nazov: 'zariadenie' }], ['uschova_uloz', { nazov: 'x', bajty: 'QQ==' }], ['informacie'], ['ukonci'], ['listok_zavri', { cislo: 1 }], ['listok_posli', { cislo: 1, text: '{}' }], ['pocuvaj', {}]].map(([p, u]) => [`plugin:obal|${p}`, u])
+const preslo = []
+for (const [prikaz, udaje] of [...zakazane, ['plugin:window|close'], ['plugin:event|emit', { event: 'x' }]]) if (!/not allowed/i.test((await l.volaj(prikaz, udaje)).kod ?? '')) preslo.push(prikaz)
+over(preslo.length === 0, `lístok nezavolá úschovu ani iný príkaz hlavného okna${preslo.length ? `; prešlo ${preslo.join(', ')}` : ''}`)
+const svet = await l.vyhodnot(`(async () => ({ povod: origin, databazy: (await indexedDB.databases()).length, okno: opener === null,
+  hlavne: await fetch('https://tauri.localhost/').then(() => 'PREŠLO', () => 'nie'), internet: await fetch('https://github.com/', { mode: 'no-cors' }).then(() => 'PREŠLO', () => 'nie') }))()`)
+over(svet.povod === 'https://listok.localhost' && svet.databazy === 0 && svet.okno && svet.hlavne === 'nie' && svet.internet === 'nie', `lístok je oddelený: ${JSON.stringify(svet)}`)
+over((await s.volaj('plugin:listok|povedz', { text: '{}' })).kod !== undefined, 'a hlavné okno nemôže hovoriť za lístok')
+zavriOkno()
+over((await nastane(async () => (await viditelna()) === 'hidden', 20)) && (await l.vyhodnot('document.visibilityState')) === 'visible' && !maOkno(), 'po zavretí hlavného okna lístok ostal')
+// Čas od stlačenia klávesu na lístku po zmenu v editore skrytého hlavného okna; obe okná majú tie isté hodiny.
+await s.vyhodnot(`(() => { const e = document.querySelector('.telo-poznamky'); const cas = () => performance.timeOrigin + performance.now()
+  window.__zmenene = undefined; new MutationObserver(() => { if (e.innerText.includes('a z lístka')) window.__zmenene ??= cas() }).observe(e, { childList: true, characterData: true, subtree: true }); return true })()`)
+await l.vyhodnot(`(document.addEventListener('beforeinput', () => { window.__stlacene = performance.timeOrigin + performance.now() }, { once: true, capture: true }), true)`)
+await pisDoListka(l, ' a z lístka')
+const VSETKO = `${TELO} a z lístka`
+await nastane(async () => (await s.vyhodnot('window.__zmenene ?? 0')) > 0, 40, 50)
+const trvalo = Math.round((await s.vyhodnot('window.__zmenene ?? Infinity')) - (await l.vyhodnot('window.__stlacene')))
+over(trvalo < 100, `napísané na lístku je v skrytom hlavnom okne za ${trvalo} ms`)
+await pockaj(1000)
+
+// Nákup: odškrtnutie a pridanie, keď je hlavné okno zavreté.
+spusti()
+await nastane(async () => (await viditelna()) === 'visible', 20)
+await chod('nakupy')
+await skusaj(() => napis('main textarea', 'mlieko 2 l, chlieb'), 20)
+await s.vyhodnot(`([...document.querySelectorAll('main textarea')].find((t) => t.value).form.requestSubmit(), true)`)
+await nastane(() => s.vyhodnot(`document.querySelectorAll('.vec').length === 2`), 20)
+await zMenu('Prilepiť na plochu')
+const nakup = await listok('Mlieko')
+zavriOkno()
+await nastane(async () => (await viditelna()) === 'hidden', 20)
+await nakup.vyhodnot(`([...document.querySelectorAll('[role=checkbox]')].find((x) => /Chlieb/.test(x.textContent)).click(), true)`)
+await nakup.vyhodnot(`document.querySelector('form input').focus() ?? true`)
+await nakup.posli('Input.insertText', { text: 'syr' })
+await nakup.vyhodnot(`(document.querySelector('form').requestSubmit(), true)`)
+const stavNakupu = (kde) => kde.vyhodnot(`[...document.querySelectorAll('.vec[role=checkbox]')].map((x) => x.querySelector('.nazov').textContent + (x.getAttribute('aria-checked') === 'true' ? '+' : '-')).sort().join(' ')`)
+over(await nastane(async () => (await stavNakupu(nakup)) === 'Chlieb+ Mlieko- Syr-', 20), `na lístku sa dá odškrtnúť aj pridať (${await stavNakupu(nakup)})`)
+await pockaj(500)
+snimka('6-listky')
+
+// Miesto: myšou za hlavičku a šípkami.
+const [lx, ly] = JSON.parse(await kdeJe(l))
+const hlavicka = await l.vyhodnot(`(() => { const r = document.querySelector('h1').getBoundingClientRect(); return [r.x + 40, r.y + r.height / 2].map((c) => c * devicePixelRatio) })()`)
+ps(`${USER32} $x = ${Math.round(lx + hlavicka[0])}; $y = ${Math.round(ly + hlavicka[1])}
+  [void][W.U]::SetCursorPos($x, $y); Start-Sleep -Milliseconds 200; [W.U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+  for ($i = 1; $i -le 15; $i++) { Start-Sleep -Milliseconds 40; [void][W.U]::SetCursorPos($x - 20 * $i, $y + 10 * $i) }
+  Start-Sleep -Milliseconds 200; [W.U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)`)
+await pockaj(800)
+const potiahnute = JSON.parse(await kdeJe(l))
+over(potiahnute[0] < lx - 200 && potiahnute[1] > ly + 80, `myšou za hlavičku sa posunie (${lx}, ${ly} → ${potiahnute.slice(0, 2)})`)
+await l.vyhodnot(`(() => { const u = document.querySelector('.uchyt'); u.focus(); for (const shiftKey of [false, true]) u.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey, bubbles: true, cancelable: true })); return true })()`)
+const posunute = await nastane(async () => (([, y, , v]) => y > potiahnute[1] && v > potiahnute[3])(JSON.parse(await kdeJe(l))), 10, 200)
+const miesto = await kdeJe(l)
+over(posunute, `šípky ho posunú a so Shiftom zväčšia (${potiahnute} → ${miesto})`)
+await pockaj(1000)
+
+// Násilné ukončenie a prihlásenie do Windows.
+l.zavri()
+nakup.zavri()
+s.zavri()
+ps('Stop-Process -Name poznamkovnik -Force')
+await nastane(() => beziace() === 0, 20)
+await pockaj(3000)
+rmSync(PORT, { force: true })
+const vpredu = vPopredi()
+const prihlasenie = Date.now()
+spusti(['--na-pozadi'])
+s = await pripoj()
+l = await listok(VSETKO, 100)
+const naMieste = Date.now() - prihlasenie
+over(naMieste < 8000, `po prihlásení je lístok aj s textom na ploche do ${naMieste} ms; násilné ukončenie nič nezobralo`)
+over((await kdeJe(l)) === miesto, `na tom istom mieste a rovnako veľký (${await kdeJe(l)})`)
+over(!maOkno(), 'hlavné okno sa neukázalo')
+over(vPopredi() === vpredu, `klávesnica ostala tam, kde bola (${vpredu} → ${vPopredi()})`)
+over((await nastane(async () => (await okienka()).length === 2, 40)) && (await stavNakupu(await listok('Mlieko'))) === 'Chlieb+ Mlieko- Syr-', 'nákup je tam tiež a je v ňom všetko')
+info(`pamäť s dvomi lístkami a zavretým oknom ${pamat()} MB`)
+
+// Stránka hlavného okna sa načíta znova: lístky s ňou skončia a otvoria sa raz.
+l.zavri()
+// Nákup ešte neodišiel na server, aplikácia by sa pri odchode spýtala a otázka by stránku zastavila.
+await s.vyhodnot(`(addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), { capture: true }), setTimeout(() => location.reload(), 100), true)`)
+await pockaj(2000)
+s.zavri()
+s = await pripoj()
+await maUcet()
+l = await listok(VSETKO, 100)
+await pockaj(1500)
+over((await okienka()).length === 2 && (await kdeJe(l)) === miesto, `po obnovení hlavnej stránky sú lístky dva a na mieste (${(await okienka()).length})`)
+
+// Alt + F4 a krížik lístok zložia, poznámka ostane; z koša sa lístok vráti s poznámkou.
+spusti()
+await nastane(async () => (await viditelna()) === 'visible', 20)
+await chod('poznamky')
+await precitajTelo()
+await zMenu('Zmazať')
+over(await nastane(async () => (await okienka()).length === 1, 20), 'zmazaná poznámka na ploche nie je')
+await klikni('^Vrátiť$')
+l = await listok(VSETKO)
+over((await kdeJe(l)) === miesto, 'po vrátení z koša je lístok späť na mieste')
+const kliknutie = JSON.parse(miesto)
+ps(`${USER32} [void][W.U]::SetCursorPos(${kliknutie[0]} + 80, ${kliknutie[1]} + ${kliknutie[3]} - 40); Start-Sleep -Milliseconds 200; [W.U]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [W.U]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)`)
+over(await nastane(() => l.vyhodnot('document.hasFocus()'), 20), 'kliknutím sa do lístka dá písať')
+stlac('0x12', '0x73')
+over((await nastane(async () => (await okienka()).length === 1, 20)) && beziace() === 1, 'Alt + F4 zloží lístok a aplikácia beží ďalej')
+over((await precitajTelo()) && maOkno(), 'poznámka po zložení lístka ostala')
+await (await listok('Mlieko')).vyhodnot(`(document.querySelectorAll('header .tl-ikona')[1].click(), true)`)
+over(await nastane(async () => (await okienka()).length === 0, 20), 'krížik zloží aj nákup')
+await zMenu('Prilepiť na plochu')
+await listok(VSETKO)
 
 // ── ukončenie a nové spustenie ──
 const pred = Date.now()
@@ -574,7 +798,8 @@ over(await nastane(async () => (await viditelna()) === 'hidden' && !maOkno(), 20
 pusti()
 over(await nastane(async () => (await s.volaj('plugin:obal|aktualizacia_zisti')).ok?.stiahnute === true, 40), 'dosťahuje sa aj tak')
 over(verziaVoWindows() !== VERZIA_NOVEJ && beziace() === 1, 'hneď po zavretí okna sa nevymení, najprv štvrť hodiny počká')
-void s.volaj('plugin:obal|aktualizacia_nainstaluj')
+// Stránka pri výmene zanikne skôr, než odpovie.
+s.volaj('plugin:obal|aktualizacia_nainstaluj').catch(() => {})
 over(await aktualizovana(), `aj so zavretým oknom sa vymení a beží ďalej (${verziaVoWindows()}, beží ${beziace()})`)
 await pockaj(3000)
 over(!maOkno(), 'okno pri tom nevyskočilo')

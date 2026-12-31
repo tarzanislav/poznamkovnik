@@ -26,7 +26,7 @@
     mozeMenit,
     zavri,
     zmaz,
-  }: { poznamka: Poznamka; komu: 'ja' | Okruh; prva: string; mozeMenit: boolean; zavri: () => void; zmaz: (id: string) => void } = $props()
+  }: { /** Alebo recept. */ poznamka: Pick<Poznamka, 'id' | 'prilohy' | 'upravene'>; komu: 'ja' | Okruh; prva: string; mozeMenit: boolean; zavri: () => void; zmaz: (id: string) => void } = $props()
 
   // svelte-ignore state_referenced_locally
   let id = $state(prva)

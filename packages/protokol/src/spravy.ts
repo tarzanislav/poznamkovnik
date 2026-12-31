@@ -119,6 +119,15 @@ export interface SpravyKlienta {
   zazvon: { readonly okruh: CisloOkruhu }
   /** Človek nové veci videl; čo čaká na zazvonenie jeho zariadeniam, neplatí. Bez odpovede. */
   videne: object
+  /**
+   * Zvonček pridelených pripomienok tohto zariadenia (0022); tvar a pravidlá má ako `zvoncek`. Len v priestore rodiny a
+   * len serveru, ktorý poslal `zvoncek_pripomienky_mam`. Odpoveď: `zvoncek_pripomienky_mam` alebo `chyba`.
+   */
+  zvoncek_pripomienky: SpravaZvoncek
+  /** Týmto členom som pridelil pripomienku, zazvoň im. Koľko ich bolo a ktoré, server nevie. Bez odpovede. */
+  pridelene: { readonly komu: readonly IdHex[] }
+  /** Človek videl, čo mu kto pridelil; čo čaká na zazvonenie jeho zariadeniam, neplatí. Bez odpovede. */
+  pridelene_videne: object
 }
 
 // ───────────── Server → klient ─────────────
@@ -247,6 +256,8 @@ export interface SpravyServera {
   budiky_mam: SpravaBudikyMam
   /** Zvonček tohto zariadenia. Príde po prihlásení do priestoru rodiny a po každej zmene; server, ktorý nedoručuje, ju nepošle. */
   zvoncek_mam: SpravaZvoncekMam
+  /** To isté o zvončeku pridelených pripomienok (0022); server, ktorý ho nepozná, ju nepošle. */
+  zvoncek_pripomienky_mam: SpravaZvoncekMam
   /** Riadiaca správa bola vykonaná. */
   hotovo: { readonly na: 'odovzdaj_okruh' | 'zablokuj' }
   chyba: {
@@ -305,6 +316,7 @@ const druhPriestoru: Pole<DruhPriestoruNaSieti> = jedno('sukromny', 'rodina')
 const typyKlienta = [
   'ahoj', 'zaloz', 'posli', 'daj', 'clenstvo', 'daj_clenstvo', 'epocha', 'odovzdaj_okruh', 'daj_kluce',
   'zablokuj', 'zmaz_prilohu', 'zmaz_priestor', 'caka', 'budiky', 'zvoncek', 'zazvon', 'videne',
+  'zvoncek_pripomienky', 'pridelene', 'pridelene_videne',
 ] as const satisfies readonly TypSpravyKlienta[]
 
 const caka = { okruh, doky: zoznam(id, LIMITY.dokumentovVPredzvesti), pocet: u32, kod: cislo(99) }
@@ -334,6 +346,9 @@ const KLIENT: Readonly<Record<TypSpravyKlienta, Popis>> = {
   zvoncek: popis(15, hlavickaZvonceka, 'upozornenia'),
   zazvon: popis(16, objekt<SpravyKlienta['zazvon']>({ okruh })),
   videne: popis(17, objekt<SpravyKlienta['videne']>({})),
+  zvoncek_pripomienky: popis(18, hlavickaZvonceka, 'upozornenia'),
+  pridelene: popis(19, objekt<SpravyKlienta['pridelene']>({ komu: zoznam(id, LIMITY.clenovRodiny) })),
+  pridelene_videne: popis(20, objekt<SpravyKlienta['pridelene_videne']>({})),
 }
 
 const vysledok: Pole<VysledokObalky> = (() => {
@@ -386,6 +401,7 @@ const SERVER: Readonly<Record<TypSpravyServera, Popis>> = {
   })),
   budiky_mam: popis(77, hlavickaBudikyMam),
   zvoncek_mam: popis(78, hlavickaZvoncekMam),
+  zvoncek_pripomienky_mam: popis(79, hlavickaZvoncekMam),
   hotovo: popis(74, objekt<SpravyServera['hotovo']>({ na: jedno('odovzdaj_okruh', 'zablokuj') })),
   chyba: popis(127, objekt<SpravyServera['chyba']>({
     kod: jedno(
@@ -453,7 +469,7 @@ export const kodujSpravuServera = (s: SpravaServera): Bajty => koduj(SERVER[s.ty
 export const dekodujSpravuKlienta = (ramec: Uint8Array): SpravaKlienta => {
   const s = dekoduj(KLIENT_CISLA, ramec) as SpravaKlienta
   if (s.typ === 'budiky' && !jeUplna(s)) throw poskodene('budíky')
-  if (s.typ === 'zvoncek' && !jeUplnyZvoncek(s)) throw poskodene('zvonček')
+  if ((s.typ === 'zvoncek' || s.typ === 'zvoncek_pripomienky') && !jeUplnyZvoncek(s)) throw poskodene('zvonček')
   return s
 }
 export const dekodujSpravuServera = (ramec: Uint8Array): SpravaServera => dekoduj(SERVER_CISLA, ramec) as SpravaServera

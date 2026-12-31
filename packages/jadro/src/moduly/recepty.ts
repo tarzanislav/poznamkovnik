@@ -6,6 +6,7 @@
 import { type LoroDoc, LoroMap, type LoroMovableList } from 'loro-crdt'
 import { Chyba, esteNieJe } from '../chyby'
 import { anoAleboNic, bezPrazdnych, cislo, cisloAleboNic, kopirujMapu, kopirujZoznam, nastavMnozinu, nastavPole, objekt, overVelkost, text, textAleboNic, vyprazdniMapu, zoznamTextov } from '../dokumenty/polia'
+import { podlaPridania } from '../dokumenty/fotky'
 import { mnozina } from '../dokumenty/projekcie'
 import type { Dok, Kam } from '../dokumenty/spravca'
 import { datumZoDna, denVTyzdni, denZDatumu } from '../pripomienky/cas'
@@ -20,7 +21,7 @@ import { zPridelenia } from './zoznamy'
 const JEDLA_DNA: readonly JedloDna[] = ['ranajky', 'desiata', 'obed', 'olovrant', 'vecera', 'ine']
 const NAJVIAC_PORCII = 999
 
-const JEDNODUCHE = ['nazov', 'priloha', 'porcie', 'priprava_min', 'varenie_min', 'narocnost', 'zdroj_nazov', 'zdroj_odkaz', 'licencia', 'kopia_z'] as const
+const JEDNODUCHE = ['nazov', 'porcie', 'priprava_min', 'varenie_min', 'narocnost', 'zdroj_nazov', 'zdroj_odkaz', 'licencia', 'kopia_z'] as const
 const MNOZINY = ['jedla_dna', 'stitky'] as const
 
 type NovaSurovina = NovyRecept['suroviny'][number]
@@ -137,9 +138,10 @@ export class DokumentyReceptov extends CeleDokumenty<Recept> {
   }
 
   protected zHlavicky(h: Surovy): Omit<Recept, keyof Zaznam> {
+    const fotky = objekt(h['prilohy_info'])
     return bezPrazdnych({
       nazov: text(h['nazov']),
-      priloha: textAleboNic(h['priloha']),
+      prilohy: podlaPridania(Object.keys(fotky).filter((id) => objekt(fotky[id])['zmazane'] === undefined), fotky),
       porcie: cislo(h['porcie'], 4),
       priprava_min: cisloAleboNic(h['priprava_min']),
       varenie_min: cisloAleboNic(h['varenie_min']),

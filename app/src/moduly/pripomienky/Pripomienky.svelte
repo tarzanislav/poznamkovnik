@@ -27,6 +27,9 @@
 
   let { casti }: { casti: readonly string[] } = $props()
 
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
+
   const cast = $derived(casti[0] === 'terminy' ? 'termin' : 'pripomienka')
   const ulohy = sledujUlohy()
   const clenovia = sledujClenov()
@@ -70,7 +73,7 @@
     <header>
       <h1>{ptxt().pripomienky}</h1>
       <span class="len-telefon"><StavOdosielania /></span>
-      <Menu popis={txt().spolocne.viac} polozky={[{ text: ptxt().ticho.nadpis, ikona: 'mesiac', akcia: () => (okno = { druh: 'ticho' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
+      <Menu popis={txt().spolocne.viac} polozky={[...(listky ? [listky.polozkaMenu('pripomienky', listky.VSETKO)] : []), { text: ptxt().ticho.nadpis, ikona: 'mesiac', akcia: () => (okno = { druh: 'ticho' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
     </header>
     <div class="prepinac">
       <Segment
@@ -107,9 +110,9 @@
     {#if ulohy.nacitane && skupiny.length === 0}
       {@const terminova = cast === 'termin'}
       {#if vybavene.length > 0}
-        <Prazdne nadpis={ptxt().vsetkoVybavene} />
+        <Prazdne obraz="vybavene" nadpis={ptxt().vsetkoVybavene} />
       {:else}
-        <Prazdne nadpis={terminova ? ptxt().prazdneTerminyNadpis : ptxt().prazdneNadpis} text={terminova ? ptxt().prazdneTerminyText : ptxt().prazdneText} />
+        <Prazdne obraz="vybavene" nadpis={terminova ? ptxt().prazdneTerminyNadpis : ptxt().prazdneNadpis} text={terminova ? ptxt().prazdneTerminyText : ptxt().prazdneText} />
       {/if}
     {/if}
 

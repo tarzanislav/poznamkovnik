@@ -5,7 +5,7 @@
 
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cislo, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import type { IdPriestoru, MoznostiImportu, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam, Osoba, Prilezitost, Darcek, Napad, PlanDarcekov, JedloVPlane, NovyRecept, Recept } from '../rozhranie'
+import type { IdPriestoru, IdPrilohy, MoznostiImportu, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam, Osoba, Prilezitost, Darcek, Napad, PlanDarcekov, JedloVPlane, NovyRecept, Recept } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -20,6 +20,13 @@ const UDAJE = 'poznamkovnik.json'
 const PRILOHY = 'prilohy'
 const NAZVY: NazvyExportu = { poznamky: 'poznamky', zoznamy: 'zoznamy', recepty: 'recepty', moje: 'Moje', rodina: 'Rodina', nakup: 'Nákup', bezNazvu: 'Bez názvu' }
 
+/** Otočenie fotiek; samotné obrázky sú v priečinku príloh. */
+interface SFotkami {
+  readonly otocenia?: Readonly<Record<string, number>>
+}
+
+type Subory = ReadonlyMap<string, Uint8Array<ArrayBuffer>>
+
 interface PriestorZalohy {
   readonly id: string
   readonly druh: string
@@ -27,14 +34,14 @@ interface PriestorZalohy {
   readonly predvolenyZoznam: Id
   readonly zosity: readonly Zosit[]
   readonly stitky: readonly Stitok[]
-  readonly poznamky: readonly (Poznamka & { readonly telo: readonly Blok[]; readonly otocenia?: Readonly<Record<string, number>> })[]
+  readonly poznamky: readonly (Poznamka & SFotkami & { readonly telo: readonly Blok[] })[]
   readonly zoznamy: readonly (Zoznam & { readonly polozky: readonly Polozka[] })[]
   readonly kategorie: readonly Kategoria[]
   readonly obchody: readonly Obchod[]
   readonly pamat: Readonly<Record<string, PamatPolozky>>
   readonly pripomienky: readonly Pripomienka[]
   readonly terminy: readonly Termin[]
-  readonly recepty: readonly Recept[]
+  readonly recepty: readonly (Recept & SFotkami)[]
   readonly jedalnicek: readonly JedloVPlane[]
   /** Môj, v rodine spoločný rozpočet dospelých; chýba, kým v ňom nič nie je. */
   readonly rozpocet?: RozpocetZalohy
@@ -80,6 +87,8 @@ export class ZalohaJadra implements Zaloha {
         const nazov = jedinecne(mena, `${nazvy.poznamky}/${priecinok}/${menoSuboru(n.nazov || prvyRiadok(n.telo), nazvy.bezNazvu)}`, '.md')
         const obsah = `${n.nazov === '' ? '' : `# ${n.nazov}\n\n`}${markdownBlokov(n.telo)}\n`
         subory.push({ nazov, obsah: kodovac.encode(obsah) })
+      }
+      for (const n of [...z.poznamky, ...z.recepty]) {
         for (const id of n.prilohy) {
           // Fotku od iného člena alebo z iného zariadenia zastúpi jej čitateľná zmenšenina.
           const b = (await this.j.prilohy.obsah(id)) ?? (await this.j.prilohy.nahlad(id, n.id))
@@ -103,16 +112,18 @@ export class ZalohaJadra implements Zaloha {
     return zbalZip(subory, this.j.teraz())
   }
 
+  #sOtocenim<T extends { readonly id: Id; readonly prilohy: readonly IdPrilohy[] }>(n: T): T & SFotkami {
+    const otocenia = Object.fromEntries(n.prilohy.flatMap((id) => {
+      const uhol = this.j.prilohy.info(id, n.id).hodnota()?.otocenie
+      return uhol === undefined ? [] : [[id, uhol]]
+    }))
+    return Object.keys(otocenia).length === 0 ? n : { ...n, otocenia }
+  }
+
   async #priestor(p: PriestorJadra): Promise<PriestorZalohy> {
     const info = p.info.hodnota()
     const poznamky: PriestorZalohy['poznamky'][number][] = []
-    for (const n of await p.poznamky.hlavicky.pripravene()) {
-      const otocenia = Object.fromEntries(n.prilohy.flatMap((id) => {
-        const uhol = this.j.prilohy.info(id, n.id).hodnota()?.otocenie
-        return uhol === undefined ? [] : [[id, uhol]]
-      }))
-      poznamky.push({ ...n, telo: await p.poznamky.bloky(n.id), ...(Object.keys(otocenia).length === 0 ? {} : { otocenia }) })
-    }
+    for (const n of await p.poznamky.hlavicky.pripravene()) poznamky.push({ ...this.#sOtocenim(n), telo: await p.poznamky.bloky(n.id) })
     const zoznamy: (Zoznam & { polozky: readonly Polozka[] })[] = []
     for (const n of await p.zoznamy.hlavicky.vsetky.pripravene()) zoznamy.push({ ...n, polozky: await p.zoznamy.polozky(n.id).pripravene() })
     const rozpocet = await p.rozpocty.rozpocet?.doZalohy()
@@ -130,7 +141,7 @@ export class ZalohaJadra implements Zaloha {
       pamat: Object.fromEntries(await p.zoznamy.pamat.pripravene()),
       pripomienky: await p.pripomienky.vsetky.pripravene(),
       terminy: await p.terminy.vsetky.pripravene(),
-      recepty: await p.recepty.vlastne.pripravene(),
+      recepty: (await p.recepty.vlastne.pripravene()).map((r) => this.#sOtocenim(r)),
       jedalnicek: await p.recepty.vsetkyJedla(),
       ...(rozpocet === undefined ? {} : { rozpocet }),
       ...(p.mojiLudia === undefined
@@ -191,7 +202,7 @@ export class ZalohaJadra implements Zaloha {
       for (const z of pole(p['pripomienky'])) await skus(text(z['nazov']), () => ciel.pripomienky.dovez(z))
       for (const z of pole(p['terminy'])) await skus(text(z['nazov']), () => ciel.terminy.dovez(z))
       const recepty = new Map<Id, Id>()
-      for (const r of pole(p['recepty'])) await skus(text(r['nazov'], 'recept'), () => this.#dovezRecept(ciel, r, recepty))
+      for (const r of pole(p['recepty'])) await skus(text(r['nazov'], 'recept'), () => this.#dovezRecept(ciel, r, recepty, subory, moznosti))
       for (const x of pole(p['jedalnicek'])) await skus(text(x['datum'], 'jedálniček'), () => ciel.recepty.dovezJedlo(x, recepty))
       if (p['rozpocet'] !== undefined) await ciel.rozpocty.rozpocet!.dovez(objekt(p['rozpocet']), skus)
       const pamat = ciel.zoznamy.pamat
@@ -216,7 +227,7 @@ export class ZalohaJadra implements Zaloha {
     return undefined
   }
 
-  async #dovezPoznamku(ciel: PriestorJadra, n: Record<string, unknown>, subory: ReadonlyMap<string, Uint8Array<ArrayBuffer>>, { zmensi }: MoznostiImportu): Promise<boolean> {
+  async #dovezPoznamku(ciel: PriestorJadra, n: Record<string, unknown>, subory: Subory, moznosti: MoznostiImportu): Promise<boolean> {
     const id = this.#volneId(ciel, text(n['id']))
     if (id === undefined) return false
     const dalsie = bezPrazdnych({
@@ -239,6 +250,11 @@ export class ZalohaJadra implements Zaloha {
       id,
       dalsie,
     )
+    await this.#dovezFotky(ciel, 'poznamka', id, n, subory, moznosti)
+    return true
+  }
+
+  async #dovezFotky(ciel: PriestorJadra, druh: 'poznamka' | 'recept', id: Id, n: Record<string, unknown>, subory: Subory, { zmensi }: MoznostiImportu): Promise<void> {
     for (const p of zoznamTextov(n['prilohy'])) {
       const obsah = subory.get(`${PRILOHY}/${p}`)
       if (obsah === undefined) continue
@@ -247,19 +263,19 @@ export class ZalohaJadra implements Zaloha {
       const prazdny = new Blob([], { type })
       // Ostatným ide vždy prekreslená: do súboru zálohy mohol niekto vložiť fotku aj s polohou.
       const nahlad = zmensi === undefined ? (b.size <= 100_000 ? b : prazdny) : await zmensi(b).catch(() => prazdny)
-      const f = await this.j.prilohy.uloz(b, nahlad, { priestor: ciel.kontext.id, druh: 'poznamka', id })
+      const f = await this.j.prilohy.uloz(b, nahlad, { priestor: ciel.kontext.id, druh, id })
       for (let uhol = cislo(objekt(n['otocenia'])[p]) % 360; uhol >= 90; uhol -= 90) await this.j.prilohy.otoc(f.id, id)
     }
-    return true
   }
 
-  async #dovezRecept(ciel: PriestorJadra, r: Record<string, unknown>, recepty: Map<Id, Id>): Promise<boolean> {
+  async #dovezRecept(ciel: PriestorJadra, r: Record<string, unknown>, recepty: Map<Id, Id>, subory: Subory, moznosti: MoznostiImportu): Promise<boolean> {
     const id = this.#volneId(ciel, text(r['id']))
     if (id === undefined) return false
-    const { vytvorene, upravene, priloha: _fotka, suroviny, kroky, stitky, jedla_dna, ...hlavicka } = r
+    const { vytvorene, upravene, suroviny, kroky, stitky, jedla_dna, ...hlavicka } = r
     const novy = { ...hlavicka, porcie: cisloAleboNic(r['porcie']) ?? 4, stitky: zoznamTextov(stitky), jedla_dna: zoznamTextov(jedla_dna), suroviny: pole(suroviny), kroky: pole(kroky) }
     await ciel.recepty.dokumenty.vytvor(novy as unknown as NovyRecept, id, bezPrazdnych({ vytvorene: cisloAleboNic(vytvorene), upravene: cisloAleboNic(upravene) }))
     recepty.set(text(r['id']), id)
+    await this.#dovezFotky(ciel, 'recept', id, r, subory, moznosti)
     return true
   }
 

@@ -3,8 +3,10 @@
 <script lang="ts">
   import { type Clen, oKolkoDni } from '@poznamkovnik/jadro'
   import { jadro } from '../../lib/app.svelte'
+  import { kedTuBude } from '../../lib/pokoj'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import Stvorcek from '../../prvky/Stvorcek.svelte'
   import { denSlovom, hodinaSlovom, kedyPripomienky, kedySlovom, naliehavost, opakovanieSlovom, type Skupina } from './logika'
   import StavPridelenia from './StavPridelenia.svelte'
@@ -50,12 +52,17 @@
     return uloha.opakovanie ? `${cas} · ${opakovanieSlovom(uloha.termin, uloha.opakovanie, t)}` : cas
   })
 
-  // „Videné“ zapíše zariadenie toho, komu vec patrí, keď ju naozaj ukáže; preblesknutie pri posúvaní nestačí.
+  // „Videné“ zapíše zariadenie toho, komu vec patrí, keď ju naozaj ukáže; preblesknutie pri posúvaní nestačí. Zoznam, ktorý
+  // svieti na počítači a nikto pri ňom nie je, ešte nikto nevidel a telefón sa má ozvať (0022).
   $effect(() => {
     if (uloha.videne !== undefined || uloha.komu === undefined || uloha.komu !== jadro().ja(uloha.priestor)) return
     const u = uloha
-    const casovac = setTimeout(() => document.visibilityState === 'visible' && oznacVidene(u), 1000)
-    return () => clearTimeout(casovac)
+    let zrus = () => {}
+    const casovac = setTimeout(() => (zrus = kedTuBude(() => oznacVidene(u))), 1000)
+    return () => {
+      clearTimeout(casovac)
+      zrus()
+    }
   })
 </script>
 
@@ -71,6 +78,7 @@
     </button>
     <StavPridelenia {uloha} {clenovia} hotovo={prepni} />
   </div>
+  {#if !jePripomienka(uloha) && uloha.kategoria !== 'ine' && !hotova}<div class="znak"><Kresba meno="termin-{uloha.kategoria === 'ek' ? 'stk' : uloha.kategoria}" /></div>{/if}
   {#if odloz && !hotova}
     <button class="tl-ikona" aria-label={ptxt().ukony.odlozitCo(uloha.nazov)} onclick={odloz}><Ikona meno="hodiny" /></button>
   {/if}
@@ -78,6 +86,7 @@
 
 <style>
   .uloha {
+    container: uloha / inline-size;
     display: flex;
     align-items: flex-start;
     padding-right: 8px;
@@ -145,6 +154,16 @@
   }
   .fajka:has(+ .telo > .vRiadku) {
     min-height: var(--riadok);
+  }
+  .znak {
+    align-self: center;
+    padding: 4px 4px 4px 6px;
+  }
+  /* Na malom displeji s veľkým písmom patrí celá šírka textu, inak by sa zlomilo dlhé slovo. */
+  @container uloha (width < 15rem) {
+    .znak {
+      display: none;
+    }
   }
   .neskoro {
     color: var(--chyba);

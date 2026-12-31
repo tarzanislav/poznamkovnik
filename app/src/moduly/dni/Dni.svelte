@@ -10,13 +10,14 @@
   import { sledujListu } from '../../lib/lista.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import Menu from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
   import Znak from '../../prvky/Znak.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
   import { sledujCas } from '../pripomienky/zdroje.svelte'
   import Clovek from './Clovek.svelte'
-  import { celeMeno, DOPREDU, farbaOsoby, zoradLudi } from './logika'
+  import { celeMeno, DOPREDU, farbaOsoby, obrazPlanu, zoradLudi } from './logika'
   import type { KrajinaMenin } from './meniny'
   import OknoDna from './OknoDna.svelte'
   import OknoKrokov from './OknoKrokov.svelte'
@@ -29,6 +30,9 @@
   import { sledujLudi } from './zdroje.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
+
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
 
   const ludia = sledujLudi()
   const cas = sledujCas()
@@ -79,7 +83,7 @@
       <header>
         <h1>{txt().moduly.dni}</h1>
         <span class="len-telefon"><StavOdosielania /></span>
-        <Menu popis={txt().spolocne.viac} polozky={[{ text: dtxt().kroky.preVsetkych, ikona: 'pripomienky', akcia: () => (okno = { co: 'kroky' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
+        <Menu popis={txt().spolocne.viac} polozky={[...(listky ? [listky.polozkaMenu('dni', listky.VSETKO)] : []), { text: dtxt().kroky.preVsetkych, ikona: 'pripomienky', akcia: () => (okno = { co: 'kroky' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
       </header>
       {#if !jeSpolocne()}
         <div class="siroke"><Zapis {krajina} naPocitaci /></div>
@@ -88,7 +92,7 @@
 
       {#if ludia.nacitane}
         {#if nic}
-          <Prazdne nadpis={dtxt().prazdneNadpis} text={dtxt().prazdneText} />
+          <Prazdne obraz="dni" nadpis={dtxt().prazdneNadpis} text={dtxt().prazdneText} />
         {:else}
           <section class="harok" aria-label={dtxt().najblizsie}>
             <h2>{dtxt().najblizsie}</h2>
@@ -104,7 +108,7 @@
                   {#each ludia.plany as p (p.id)}
                     <li>
                       <button class="riadok" onclick={() => chod('dni', 'plan', p.id)}>
-                        <Ikona meno="darcek" />
+                        <Kresba meno={obrazPlanu(p.sezona)} />
                         <span class="obsah"><span class="meno">{p.sezona}</span><span class="male tlmene">{dtxt().plan.pocet(ludia.osoby.filter((o) => p.osoby[o.id]).length)}</span></span>
                       </button>
                     </li>

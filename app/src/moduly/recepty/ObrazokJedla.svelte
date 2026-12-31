@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Maľovaný obrázok jedla. Je to ozdoba, čítačka ho preskočí. Kým nie je po ruke, je na jeho mieste farba jeho pozadia. -->
+<!-- Maľovaný obrázok jedla, v zozname namiesto neho vlastná fotka (0021; v otvorenom recepte ju má FotkaReceptu). Je to
+     ozdoba, čítačka ho preskočí. Kým nie je po ruke, je na jeho mieste farba jeho pozadia. -->
 <script lang="ts" module>
   const SUBORY = import.meta.glob<string>('../../obrazky/jedlo-*.webp', { eager: true, query: '?url', import: 'default' })
 </script>
@@ -7,20 +8,30 @@
 <script lang="ts">
   import type { Recept } from '@poznamkovnik/jadro'
   import { ulozNaNeskor } from '../../lib/pismo'
+  import MalaFotka from '../poznamky/MalaFotka.svelte'
   import { farbaObrazka, obrazokReceptu } from './obrazok'
 
-  let { recept, velky = false }: { recept: Pick<Recept, 'id' | 'nazov' | 'suroviny' | 'kopia_z'>; velky?: boolean } = $props()
+  let {
+    recept,
+    velky = false,
+    strana = 80,
+  }: { recept: Pick<Recept, 'id' | 'nazov' | 'suroviny' | 'kopia_z' | 'prilohy'>; velky?: boolean; /** Malý obrázok na obrazovke, v bodoch. */ strana?: number } = $props()
 
   const kluc = $derived(obrazokReceptu(recept))
   const subor = $derived(SUBORY[`../../obrazky/jedlo-${kluc}${velky ? '' : '-male'}.webp`]!)
-  const strana = $derived(velky ? 440 : 160)
+  const bodov = $derived(velky ? 440 : 160)
+  const fotka = $derived(velky ? undefined : recept.prilohy.at(-1))
   let chyba = $state<string>()
 </script>
 
-<span class="obrazok-jedla" class:velky style:--pozadie={farbaObrazka(kluc)}>
+{#snippet malovany()}
   {#if chyba !== subor}
-    <img src={subor} alt="" width={strana} height={strana} loading={velky ? 'eager' : 'lazy'} decoding="async" onload={() => ulozNaNeskor(subor)} onerror={() => (chyba = subor)} />
+    <img src={subor} alt="" width={bodov} height={bodov} loading={velky ? 'eager' : 'lazy'} decoding="async" onload={() => ulozNaNeskor(subor)} onerror={() => (chyba = subor)} />
   {/if}
+{/snippet}
+
+<span class="obrazok-jedla" class:velky style:--pozadie={farbaObrazka(kluc)}>
+  {#if fotka}<MalaFotka id={fotka} poznamka={recept.id} {strana}>{@render malovany()}</MalaFotka>{:else}{@render malovany()}{/if}
 </span>
 
 <style>
@@ -37,6 +48,13 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+  /* Pod fotkou ostáva farba a rohy tohto miesta. */
+  .obrazok-jedla > :global(.mala) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background: none;
   }
   /* Na telefóne je z obrázka pás cez celú šírku: jedlo v strede, po stranách pokračuje farba jeho pozadia. */
   .velky {

@@ -35,14 +35,16 @@
 
 <script lang="ts">
   import type { Id, Priloha } from '@poznamkovnik/jadro'
+  import type { Snippet } from 'svelte'
   import { jadro } from '../../lib/app.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
 
-  let { id, poznamka, strana }: { id: string; poznamka: Id; strana: number } = $props()
+  let { id, poznamka, strana, children }: { id: string; /** Alebo recept. */ poznamka: Id; strana: number; /** Čo ukázať namiesto ikony, keď fotka chýba. */ children?: Snippet } = $props()
 
   const info = sleduj<Priloha | undefined>(() => jadro().prilohy.info(id, poznamka))
   let adresa = $state<string>()
+  let chyba = $state(false)
   // Objekt so záznamom je po každej zmene poznámky nový; štvorec sa mení, len keď fotka príde alebo sa otočí.
   const otocenie = $derived(info.hodnota?.otocenie ?? 0)
   const zdielana = $derived(info.hodnota?.zdielana ?? false)
@@ -51,12 +53,14 @@
     void zdielana
     let plati = true
     const bodov = Math.round(strana * Math.min(3, window.devicePixelRatio || 1))
-    void maly(`${id}|${otocenie}|${bodov}`, bodov, otocenie, () => jadro().prilohy.nahlad(id, poznamka)).then((a) => plati && (adresa = a))
+    void maly(`${id}|${otocenie}|${bodov}`, bodov, otocenie, () => jadro().prilohy.nahlad(id, poznamka)).then((a) => {
+      if (plati) [adresa, chyba] = [a, !a]
+    })
     return () => (plati = false)
   })
 </script>
 
-<span class="mala" style:--strana="{strana}px">{#if adresa}<img src={adresa} alt="" draggable="false" />{:else}<Ikona meno="obrazok" velkost={22} />{/if}</span>
+<span class="mala" style:--strana="{strana}px">{#if adresa}<img src={adresa} alt="" draggable="false" />{:else if !children}<Ikona meno="obrazok" velkost={22} />{:else if chyba}{@render children()}{/if}</span>
 
 <style>
   .mala {

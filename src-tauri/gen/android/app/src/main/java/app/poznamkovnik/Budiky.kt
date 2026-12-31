@@ -37,8 +37,12 @@ internal object Budiky {
     uloz(k, rozvrh)
     (zhasni + NECITATELNY).forEach { oznamenia(k).cancel(it, CISLO) }
     nastavBudik(k, rozvrh)
+    Pozadie.naplanuj(k)
     return smiePresne(k)
   }
+
+  /** Chce človek pripomienky v tomto telefóne? Kto áno, tomu sa plán raz za hodinu obnoví aj bez otvorenia aplikácie. */
+  fun suZapnute(k: Context): Boolean = suPovolene(k) && runCatching { nacitaj(k)?.zapnute }.getOrNull() == true
 
   /** Človek sa odhlásil alebo zmazal všetko. */
   @Synchronized
@@ -46,6 +50,7 @@ internal object Budiky {
     uschova(k).zmaz(PLAN)
     budiky(k).cancel(zvonenie(k))
     oznamenia(k).cancelAll()
+    Pozadie.naplanuj(k)
   }
 
   /** Čo sa stalo, kým jadro nebežalo, a čo ešte v telefóne visí. */
@@ -53,6 +58,12 @@ internal object Budiky {
   fun zaznelo(k: Context): Pair<List<Udalost>, List<String>> {
     val r = nacitaj(k) ?: return emptyList<Udalost>() to emptyList()
     return r.udalosti to r.ukazane.map { it.kluc }
+  }
+
+  /** To isté tak, ako to číta jadro (android-most.ts). */
+  fun zazneloJson(k: Context): JSONObject {
+    val (udalosti, ukazane) = zaznelo(k)
+    return JSONObject().put("udalosti", JSONArray(udalosti.map(::naJson))).put("ukazane", JSONArray(ukazane))
   }
 
   /** Človek ťukol na upozornenie; vráti, čo sa má otvoriť. */
@@ -108,10 +119,33 @@ internal object Budiky {
     oznamenia(k).notify(NECITATELNY, CISLO, oznamenie.build())
   }
 
+  /**
+   * Nové od rodiny po krátkom zobudení (0020). Ukáže sa hneď a plánu pripomienok sa netýka. Tvar pozná android-most.ts.
+   */
+  fun ohlas(k: Context, o: JSONObject) {
+    if (vPopredi) return
+    oznamenia(k).createNotificationChannel(NotificationChannel(RODINA, o.getString("kanal"), NotificationManager.IMPORTANCE_DEFAULT))
+    o.getJSONArray("hlasenia").objekty {
+      fun stavba() = stavba(k, RODINA)
+      stavba()
+        .setContentTitle(it.getString("nadpis"))
+        .setContentText(it.getString("text"))
+        .setStyle(Notification.BigTextStyle().bigText(it.getString("text")))
+        .setCategory(Notification.CATEGORY_SOCIAL)
+        .setAutoCancel(true)
+        .setContentIntent(Plocha.otvorenie(k, it.getString("kam")))
+        .setVisibility(Notification.VISIBILITY_PRIVATE)
+        .setPublicVersion(stavba().setContentTitle(it.getString("verejny")).build())
+        .let { n -> oznamenia(k).notify(it.getString("kluc"), RODINNE, n.build()) }
+    }
+  }
+
   /** Aplikácia prišla na obrazovku alebo z nej odišla. Čo nestihla ukázať, ukáže o chvíľu telefón. */
   fun popredie(k: Context, ano: Boolean) {
     if (vPopredi == ano) return
     vPopredi = ano
+    // Novinky od rodiny povie odteraz aplikácia sama.
+    if (ano) oznamenia(k).activeNotifications.filter { it.id == RODINNE }.forEach { oznamenia(k).cancel(it.tag, it.id) }
     if (!ano) synchronized(this) { runCatching { nacitaj(k)?.let { nastavBudik(k, it) } } }
   }
 
@@ -171,7 +205,7 @@ internal object Budiky {
     oznamenia(k).createNotificationChannel(kanal)
   }
 
-  private fun stavba(k: Context) = Notification.Builder(k, KANAL)
+  private fun stavba(k: Context, kanal: String = KANAL) = Notification.Builder(k, kanal)
     .setSmallIcon(R.drawable.ikona_upozornenia)
     .setColor(k.getColor(R.color.ikona_pozadie))
     .setShowWhen(true)
@@ -226,7 +260,8 @@ internal object Budiky {
         Udalost(it.getLong("cislo"), it.getString("druh"), it.getLong("kedy"), it.getJSONArray("kluce").texty(), it.getJSONArray("rusi").texty(),
           it.getString("zaznam"), it.getLong("dokedy"), it.getString("novy"))
       },
-      o.optLong("poradie")
+      o.optLong("poradie"),
+      o.optBoolean("zapnute", true)
     )
   }
 
@@ -245,6 +280,7 @@ internal object Budiky {
     .put("ukazane", JSONArray(r.ukazane.map(::naJson)))
     .put("udalosti", JSONArray(r.udalosti.map(::naJson)))
     .put("poradie", r.poradie)
+    .put("zapnute", r.zapnute)
 
   private fun naJson(b: Budik) = JSONObject()
     .put("kluc", b.kluc).put("kedy", b.kedy).put("nadpis", b.nadpis).put("text", b.text).put("zaznam", b.zaznam)
@@ -267,6 +303,8 @@ internal object Budiky {
   private const val PLAN = "plan"
   private const val NECITATELNY = "plan_necitatelny"
   private const val CISLO = 1
+  private const val RODINA = "rodina"
+  private const val RODINNE = 2
   private const val PO_ODCHODE = 3_000L
   private const val PO_CHYBE = 10 * 60_000L
   private const val POKUSOV = 5

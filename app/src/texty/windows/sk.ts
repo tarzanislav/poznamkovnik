@@ -3,15 +3,46 @@
 
 export const sk = {
   /** Ponuka ikony pri hodinách; „Zapísať“ je to isté slovo ako na tlačidle v aplikácii. */
-  ponuka: { otvorit: 'Otvoriť', ukoncit: 'Ukončiť (pripomienky sa neozvú)' },
+  ponuka: { otvorit: 'Otvoriť', listky: 'Ukázať lístky', ukoncit: 'Ukončiť (pripomienky sa neozvú)' },
   /** Raz, keď človek prvý raz zavrie okno. */
   zavrete: 'Beží ďalej pri hodinách, aby sa pripomienky ozvali. Ukončíš ho pravým tlačidlom na jeho ikone.',
+
+  /** Lístok na ploche: poznámka alebo nákup v malom okne (docs/rozhodnutia/0023). */
+  listok: {
+    prilepit: 'Prilepiť na plochu',
+    zlozit: 'Odlepiť z plochy',
+    /** V ponuke lístka; poznámky a nákupy ostávajú, zmiznú len lístky. */
+    zlozitVsetky: 'Odlepiť všetky lístky',
+    plno: (n: number) => `Na plochu sa zmestí najviac ${n} lístkov. Najprv niektorý odlep.`,
+    meno: 'Lístok na ploche',
+    /** Držiak v rohu lístka; povie ho čítačka. */
+    posunut: 'Posunúť lístok. Šípkami ho posunieš, so Shiftom zmeníš jeho veľkosť.',
+    nastavenie: 'Farba a ďalšie možnosti',
+    otvorit: 'Otvoriť v Poznámkovníku',
+    /** Pole dole na lístku s poznámkou. */
+    pridatRiadok: 'Pridať riadok',
+    kresba: 'Kresba',
+    bezKresby: 'Bez kresby',
+    pridatPripomienku: 'Pridať pripomienku',
+    ziadnePripomienky: 'Najbližších sedem dní máš voľno.',
+    ziadneDni: 'V najbližších 60 dňoch nič nie je.',
+    /** Nadpis a veta v Nastaveniach. */
+    nadpis: 'Lístky na ploche',
+    akoPrilepit: 'Poznámku a nákup prilepíš cez tri bodky pri nich.',
+    /** Pri prvom lístku, keď je „Spúšťať s Windows“ vypnuté. */
+    poZapnuti: 'Po zapnutí počítača budú lístky na ploche, len keď sa Poznámkovník spúšťa s Windows.',
+    zapnut: 'Zapnúť',
+    neulozene: 'Ešte sa to neuložilo. Nechaj lístok na ploche, skúša sa to znova.',
+    fotky: (n: number) => (n === 1 ? 'Fotka je v Poznámkovníku' : `Fotky (${n}) sú v Poznámkovníku`),
+  },
 
   nastavenie: {
     nadpis: 'Na tomto počítači',
     spustanie: 'Spúšťať s Windows',
     spustaniePopis: 'Po prihlásení sa otvorí potichu pri hodinách a pripomienky sa ozvú.',
     spustanieNejde: 'Nastaviť sa to nepodarilo. Tento počítač to možno nedovolí.',
+    zvuk: 'Zvuk upozornení',
+    zvukPopis: 'Bez zvuku sa oznámenie len ukáže a nové na lístku jemne bliká, kým sa ho nedotkneš.',
     skratka: 'Zapísať odkiaľkoľvek',
     skratkaPopis: (skratka: string) => `${skratka} otvorí rýchly zápis, aj keď robíš v inom programe.`,
     zmenit: 'Zmeniť skratku',

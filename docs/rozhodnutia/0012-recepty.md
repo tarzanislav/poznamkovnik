@@ -11,7 +11,7 @@
 | nový recept a úprava (`#/recepty/novy`, `#/recepty/<Id>/upravit`) | názov, suroviny po riadkoch, postup po riadkoch, porcie, odkaz na zdroj; „Vložiť celý recept“ a „Recept z fotky“ |
 | recept (`#/recepty/<Id>`) | všetko na jednej stránke, suroviny sa dajú odškrtávať, plus a mínus pri porciách |
 | Varíme (`#/recepty/<Id>/varit`) | jeden krok veľkým písmom, pri ňom suroviny, ktoré spomína, a bežiace časovače |
-| Zbierka (`#/recepty/zbierka`, recept `#/recepty/zb-…`) | hotové recepty s hľadaním a štítkami; len po slovensky a po česky |
+| Zbierka (recept `#/recepty/zb-…`) | hotové recepty; len po slovensky a po česky. Od 31. 12. 2026 je priamo na stránke Recepty pod vlastnými receptami, hľadanie a štítky platia pre oboje; stará adresa `#/recepty/zbierka` vedie tam |
 | Jedálniček (`#/recepty/jedalnicek`) | týždeň po dňoch, spoločný a môj, šípky na iné týždne |
 | Prehľad | panel „Dnes varíme“, len keď je na dnes niečo napísané |
 
@@ -142,7 +142,7 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 
 ## Rozhodnuté bez vlastníka
 
-1. **Fotka jedla nie je.** Server prílohy zatiaľ neprijíma (V5) a fotka by ostala len v jednom telefóne.
+1. **Vlastnú fotku** si človek pridá v otvorenom recepte (od 30. 12. 2026, 0021). Dovtedy nebola: server prílohy neprijíma (V5) a ostala by len v jednom telefóne.
 2. Modul je pod „Viac“, lišta sa nikomu nepohne. Dá sa vypnúť; s ním zmizne aj panel na Prehľade, údaje ostanú.
 3. Kto má rodinu, tomu sa nový recept ponúkne pre ňu; „Len ja“ je jedno ťuknutie. Nový recept má štyri porcie.
 4. Deň má raňajky, obed, večeru a iné, na každom mieste jedno jedlo. Prvé voľné sa vyberie samo: obed, potom večera.

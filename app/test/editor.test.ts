@@ -2,7 +2,7 @@
 import type { Node } from 'prosemirror-model'
 import { EditorState, TextSelection, type Command } from 'prosemirror-state'
 import { describe, expect, it } from 'vitest'
-import { novyRiadok, odsad, prepniBlok, prepniHotovo, zrusZnacku } from '../src/moduly/poznamky/editor/prikazy'
+import { novyRiadok, odsad, pridajNaKoniec, prepniBlok, prepniHotovo, zrusZnacku } from '../src/moduly/poznamky/editor/prikazy'
 import { poznaTelo, schema } from '../src/moduly/poznamky/editor/schema'
 import { blokyZHtml, blokyZTextu, ocistiText, rez } from '../src/moduly/poznamky/editor/vkladanie'
 
@@ -113,6 +113,16 @@ describe('príkazy', () => {
     expect(sprav(stav([odsek('a')], 0, 1), prepniBlok('bod'), prepniBlok('bod'))).toEqual(['p a'])
     expect(sprav(stav([uloha('a')], 0, 1), prepniHotovo)).toEqual(['x a'])
     expect(odsad(1)(stav([odsek('a')], 0, 0))).toBe(false)
+  })
+  it('pole Pridať: ďalší riadok na koniec, v zozname ďalšia položka, prázdny riadok sa len vyplní', () => {
+    expect(sprav(stav([odsek('a')], 0, 0), pridajNaKoniec('  nový\n riadok '))).toEqual(['p a', 'p nový riadok'])
+    expect(sprav(stav([odsek('')], 0, 0), pridajNaKoniec('prvý'))).toEqual(['p prvý'])
+    expect(sprav(stav([uloha('a', { hotovo: true, odsadenie: 1 })], 0, 0), pridajNaKoniec('b'))).toEqual(['>x a', '>o b'])
+    expect(sprav(stav([schema.nodes.nadpis!.create({ uroven: 1 }, schema.text('N'))], 0, 0), pridajNaKoniec('b'))).toEqual(['h1 N', 'p b'])
+    // Kurzor ostane, kde bol, aj keď človek práve píše inde.
+    let s = stav([odsek('abc'), odsek('d')], 0, 2)
+    pridajNaKoniec('e')(s, (tr) => (s = s.apply(tr)))
+    expect(s.selection.from).toBe(3)
   })
 })
 

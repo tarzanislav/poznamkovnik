@@ -282,6 +282,11 @@ export interface OtvorenaPoznamka {
   pouziCakajuce(): Promise<void>;
   /** Editor volá pri každom stlačení klávesu; jadro podľa toho odkladá vzdialené zmeny. */
   oznamPisanie(): void;
+  /**
+   * Zmeny z druhej kópie toho istého dokumentu v tomto zariadení (lístok na ploche, 0023). Uložia sa a odošlú, akoby
+   * vznikli v `dokument`; splní sa po trvalom uložení. Čo nenadväzuje, odmietne (`neplatne`).
+   */
+  prijmi(zmeny: Uint8Array): Promise<void>;
   /** Uloží a uvoľní dokument. */
   zatvor(): Promise<void>;
 }
@@ -640,6 +645,8 @@ export interface TextyUpozorneni {
   readonly vyzva: TextUpozornenia;
   /** V spoločnom nákupe pribudlo niečo nové; čo, to upozornenie nevie. */
   nakup(skryty: boolean): TextUpozornenia;
+  /** Niekto z rodiny mi pridelil pripomienku; ktorú a kto, to upozornenie nevie. */
+  pridelene(skryty: boolean): TextUpozornenia;
   /** Pred nadpis upozornenia, ktoré prišlo neskoro. */
   readonly zmeskane: string;
   /** Slová, ktoré telefón s Androidom ukáže bez aplikácie. Skloňovať podľa počtu nevie. */
@@ -670,6 +677,8 @@ export interface BudikTelefonu {
   readonly ticho?: true;
 }
 export interface PlanTelefonu {
+  /** Chce tu človek pripomienky? Keď nie, plán je prázdny a telefón sa kvôli nemu na pozadí nebudí. */
+  readonly zapnute: boolean;
   readonly budiky: readonly BudikTelefonu[];
   /** Zmeškané po zapnutí telefónu v tichých hodinách počká na ich koniec. */
   readonly ticho: readonly { readonly od: Cas; readonly do: Cas }[];
@@ -783,6 +792,16 @@ export interface ZvoncekNakupu {
   /** Človek má zoznam na očiach: nové veci v ňom už nie sú nové a na žiadnom jeho zariadení kvôli nim nezazvoní. */
   videne(zoznam: Id): Promise<void>;
   /** Človek sa o nových veciach dozvedel inak (oznam v aplikácii); nové ostávajú, len už nezazvonia. */
+  zbadane(): void;
+}
+
+// Zvonček pridelenej pripomienky (0022).
+
+/** Kľúč v nastaveniach zariadenia: má sa ozvať, keď mi niekto pridelí pripomienku? `nie` alebo predvolené `raz`. */
+export const NASTAVENIE_PRIDELENYCH = 'pridelene-zvoni';
+
+export interface ZvoncekPridelenych {
+  /** Človek o tom, čo mu niekto pridelil, už vie; na žiadnom jeho zariadení kvôli tomu nezazvoní. */
   zbadane(): void;
 }
 
@@ -980,7 +999,11 @@ export interface KrokReceptu {
 /** Vlastný recept. Recepty štartovacej zbierky sú súčasť aplikácie a cez jadro nejdú. */
 export interface Recept extends Zaznam {
   readonly nazov: string;
-  readonly priloha?: IdPrilohy;
+  /**
+   * Fotky, od najskôr pridanej; hlavná je posledná (0021). Aplikácia ponúka jednu, dve sú tu, len keď ich naraz pridali
+   * dvaja. Pridávajú a odstraňujú sa cez `Prilohy`.
+   */
+  readonly prilohy: readonly IdPrilohy[];
   readonly porcie: number;
   readonly priprava_min?: number;
   readonly varenie_min?: number;
@@ -997,7 +1020,7 @@ export interface Recept extends Zaznam {
 }
 
 /** Surovina a krok bez `id` sú nové; s `id` sa porovnajú s existujúcimi. */
-export type NovyRecept = Omit<Recept, PoliaZaznamu | 'suroviny' | 'kroky'> & {
+export type NovyRecept = Omit<Recept, PoliaZaznamu | 'prilohy' | 'suroviny' | 'kroky'> & {
   readonly suroviny: readonly (Omit<Surovina, 'id'> & { readonly id?: Id })[];
   readonly kroky: readonly (Omit<KrokReceptu, 'id'> & { readonly id?: Id })[];
 };
@@ -1215,7 +1238,7 @@ export interface Priloha {
   readonly nahrate: boolean;
   /** Originál je v tomto zariadení. */
   readonly originalTu: boolean;
-  /** Zmenšená čitateľná fotka je v priestore poznámky: vidia ju všetci, čo vidia poznámku, aj moje ostatné zariadenia. */
+  /** Zmenšená čitateľná fotka je v priestore poznámky alebo receptu: vidia ju všetci, čo vidia ich, aj moje ostatné zariadenia. */
   readonly zdielana: boolean;
   /** Má prísť aj ostatným; keď ešte nie je `zdielana`, je na ceste alebo čaká na miesto. Staršie fotky sa neposielajú samé. */
   readonly preVsetkych: boolean;
@@ -1243,12 +1266,12 @@ export interface MiestoNaFotky {
   readonly volne: number;
 }
 
-/** `kde` je Id poznámky. Po presune poznámky má tú istú fotku aj pôvodná v koši, preto ho obrazovka uvádza. */
+/** Fotky v poznámkach a receptoch. `kde` je Id vlastníka: po presune má tú istú fotku aj pôvodný v koši, preto ho obrazovka uvádza. */
 export interface Prilohy {
   /**
    * Uloží už spracovaný obrázok a jeho čitateľnú zmenšeninu (zmenšenie robí M3). `obsah` do 1 MB ostáva len v tomto
-   * zariadení, `nahlad` do 100 kB dostanú všetci, čo vidia poznámku; väčšie odmietne kódom `plne`. Keď sa `nahlad` na
-   * spoločné miesto nezmestí, fotka v poznámke ostane a vo výsledku je `zdielana: false`.
+   * zariadení, `nahlad` do 100 kB dostanú všetci, čo vidia vlastníka; väčšie odmietne kódom `plne`. Keď sa `nahlad` na
+   * spoločné miesto nezmestí, fotka pri ňom ostane a vo výsledku je `zdielana: false`.
    */
   uloz(obsah: Blob, nahlad: Blob, vlastnik: Vlastnik, rozmery?: { readonly sirka: number; readonly vyska: number }): Promise<Priloha>;
   /** Pošle ostatným fotku, ktorá je zatiaľ len tu. Bez miesta skončí kódom `plne`. */
@@ -1261,7 +1284,7 @@ export interface Prilohy {
   obsah(id: IdPrilohy): Promise<Blob | undefined>;
   /** Otočí o 90° v smere hodinových ručičiek, pre všetkých. */
   otoc(id: IdPrilohy, kde?: Id): Promise<void>;
-  /** Odstráni fotku z poznámky. Miesto na serveri sa uvoľní po 30 dňoch. */
+  /** Odstráni fotku od vlastníka. Miesto na serveri sa uvoľní po 30 dňoch. */
   zmaz(id: IdPrilohy, kde?: Id): Promise<void>;
 }
 
@@ -1811,6 +1834,7 @@ export interface Jadro {
   readonly nastavenia: Nastavenia;
   readonly upozornenia: Upozornenia;
   readonly nakup: ZvoncekNakupu;
+  readonly pridelene: ZvoncekPridelenych;
   readonly zaloha: Zaloha;
   readonly odkazy: Odkazy;
   /**

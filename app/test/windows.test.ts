@@ -36,7 +36,8 @@ describe('slová o doručení', () => {
     for (const j of JAZYKY) {
       const { dorucenie } = await preWindows(sk, j)
       for (const veta of [dorucenie.prepinacPopis, dorucenie.vTelefone, dorucenie.vTelefoneNepresne]) expect(veta, j).toMatch(poUkonceni[j])
-      const { navod: _navod, preco, inemu: _inemu, ...ostatne } = dorucenie
+      // `inemu` a `clenovi` sú o zariadeniach iných ľudí a tie telefóny sú.
+      const { navod: _navod, preco, inemu: _inemu, clenovi: _clenovi, ...ostatne } = dorucenie
       expect([...Object.values(ostatne), preco.telefon_odmietnute].join('\n'), j).not.toMatch(/telef|phone|handy|телефон/i)
     }
     // Čo Windows nemení, ostane z Pripomienok.

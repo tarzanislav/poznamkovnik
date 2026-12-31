@@ -9,7 +9,7 @@ import { Chyba } from '../src/chyby'
 import type { PriestorJadra } from '../src/moduly/priestor'
 import { casTerminu } from '../src/pripomienky'
 import { casZMinut, datumZoDna } from '../src/pripomienky/cas'
-import type { MiestnyTermin, Osoba, PlanDarcekov, Pripomienka, Sledovane, Termin } from '../src/rozhranie'
+import type { MiestnyTermin, Osoba, PlanDarcekov, Poznamka, Pripomienka, Recept, Sledovane, Termin } from '../src/rozhranie'
 import { mesiacRozpoctu, posunMesiac, prehladMesiaca } from '../src/rozpocet'
 import type { Obchod, Transakcia } from '../src/ulozisko/databaza'
 import { noveId } from '../src/pomocky'
@@ -482,39 +482,55 @@ async function overNapady(z: readonly Zariadenie[], m: Model): Promise<void> {
   }
 }
 
-/** Fotky v poznámkach: pridanie, odstránenie, otočenie, kôš a presun medzi mnou, rodinou a dospelými. */
-const vykonajFotky: typeof vykonajBezne = async (z, p, n, m, dvaOkruhy, pridaj) => {
+/** Komu fotky patria: poznámkam, alebo receptom. Recept je len v okruhu `vsetci`. */
+const VLASTNICI = {
+  poznamka: (p: PriestorJadra) => ({ zive: p.poznamky.hlavicky, kos: p.poznamky.kos, vytvor: (nazov: string, kam: { okruh?: 'dospeli' }) => p.poznamky.vytvor({ nazov }, kam), kolekcia: p.poznamky }),
+  recept: (p: PriestorJadra) => ({ zive: p.recepty.vlastne, kos: p.recepty.kos, vytvor: (nazov: string) => p.recepty.vytvor({ nazov, porcie: 4, jedla_dna: [], stitky: [], suroviny: [], kroky: [] }), kolekcia: p.recepty }),
+}
+
+/** Fotky v poznámkach a receptoch: pridanie, odstránenie, otočenie, kôš a presun medzi mnou, rodinou a dospelými. */
+const fotkyPri = (druh: keyof typeof VLASTNICI): typeof vykonajBezne => async (z, p, n, m, dvaOkruhy, pridaj) => {
   const priestor = p.kontext.id
-  const poznamky = await p.poznamky.hlavicky.pripravene()
+  const vlastnici = VLASTNICI[druh](p)
+  const vsetci: readonly (Poznamka | Recept)[] = await vlastnici.zive.pripravene()
   const co = n.cele(100)
-  if (co < 12 || poznamky.length === 0) {
-    const nazov = m.meno('poznamka')
+  if (co < 12 || vsetci.length === 0) {
+    const nazov = m.meno(druh)
     pridaj(nazov)
-    await p.poznamky.vytvor({ nazov }, dvaOkruhy && n.ano(0.3) ? { okruh: 'dospeli' } : {})
+    await vlastnici.vytvor(nazov, dvaOkruhy && n.ano(0.3) ? { okruh: 'dospeli' } : {})
     return
   }
-  const x = n.vyber(poznamky)
+  const x = n.vyber(vsetci)
   if (co < 45) {
     const obrazok = m.meno('obrazok')
-    const f = await z.jadro.prilohy.uloz(new Blob([`original ${obrazok}`], { type: 'image/webp' }), new Blob([obrazok], { type: 'image/webp' }), { priestor, druh: 'poznamka', id: x.id })
+    const f = await z.jadro.prilohy.uloz(new Blob([`original ${obrazok}`], { type: 'image/webp' }), new Blob([obrazok], { type: 'image/webp' }), { priestor, druh, id: x.id })
     if (f.zdielana) m.fotky.set(f.id, obrazok)
+    // Pri recepte je spravidla jedna: nová doterajšiu nahradí.
+    const stara = druh === 'recept' ? x.prilohy.at(-1) : undefined
+    if (stara !== undefined) {
+      m.odobrane.add(stara)
+      await z.jadro.prilohy.zmaz(stara, x.id)
+    }
   } else if (co < 60 && x.prilohy.length > 0) {
     const id = n.vyber(x.prilohy)
     m.odobrane.add(id)
     await z.jadro.prilohy.zmaz(id, x.id)
   } else if (co < 66 && x.prilohy.length > 0) await z.jadro.prilohy.otoc(n.vyber(x.prilohy), x.id)
   else if (co < 76) {
-    const v = await p.poznamky.zmaz(x.id)
+    const v = await vlastnici.kolekcia.zmaz(x.id)
     if (n.ano(0.3)) await v.vrat()
   } else if (co < 82) {
-    const kos = await p.poznamky.kos.pripravene()
-    if (kos.length > 0) await p.poznamky.obnov(n.vyber(kos).id)
+    const kos: readonly (Poznamka | Recept)[] = await vlastnici.kos.pripravene()
+    if (kos.length > 0) await vlastnici.kolekcia.obnov(n.vyber(kos).id)
   } else {
     const rod = z.jadro.rodina.priestor.hodnota()?.info.hodnota().id
     const kam = [{ priestor: sukromny(z).kontext.id }, ...(rod === undefined ? [] : [{ priestor: rod }, { priestor: rod, okruh: 'dospeli' as const }])]
-    await p.poznamky.presun(x.id, n.vyber(kam))
+    await vlastnici.kolekcia.presun(x.id, n.vyber(druh === 'recept' ? kam.slice(0, 2) : kam))
   }
 }
+const vykonajFotky = fotkyPri('poznamka')
+const vykonajFotkyReceptov = fotkyPri('recept')
+const suFotky = (vykonaj: typeof vykonajBezne): boolean => vykonaj === vykonajFotky || vykonaj === vykonajFotkyReceptov
 
 /** Fotku odstránenú skôr, než odišla, má len jej zariadenie a zahodí ju pri najbližšom odosielaní. */
 function bezNeodoslanychFotiek(x: Zariadenie, priestor: string, text: string): string {
@@ -526,7 +542,7 @@ function bezNeodoslanychFotiek(x: Zariadenie, priestor: string, text: string): s
 }
 
 /** Ktorú fotku aplikácia sľúbila poslať, tú pri každej živej poznámke prečíta každé zariadenie, a odstránená nikde neostala. */
-async function overFotky(z: readonly Zariadenie[], m: Model): Promise<void> {
+async function overFotky(z: readonly Zariadenie[], m: Model, druh: keyof typeof VLASTNICI): Promise<void> {
   let overene = 0
   for (const x of z) {
     // Fotka, ktorú autor odstránil skôr, než odišla: kto si dovtedy skopíroval poznámku, má v nej len záznam. Obrázok
@@ -535,7 +551,8 @@ async function overFotky(z: readonly Zariadenie[], m: Model): Promise<void> {
     for (const p of x.jadro.priestory.hodnota()) {
       const priestor = p.kontext.id
       const zive = new Set<string>()
-      for (const v of await pockaj(p.poznamky.hlavicky.pripravene())) {
+      const vlastnici = VLASTNICI[druh](p)
+      for (const v of await pockaj<readonly (Poznamka | Recept)[]>(vlastnici.zive.pripravene())) {
         for (const id of v.prilohy) {
           const obrazok = m.fotky.get(id)
           const info = x.jadro.prilohy.info(id, v.id).hodnota()
@@ -548,7 +565,7 @@ async function overFotky(z: readonly Zariadenie[], m: Model): Promise<void> {
         for (const id of v.prilohy) zive.add(`${v.id}|${id}`)
       }
       // Živý dokument fotky patrí len fotke, ktorú poznámka ešte má; poznámka smie byť v koši.
-      const vKosi = new Set((await pockaj(p.poznamky.kos.pripravene())).map((v) => v.id))
+      const vKosi = new Set((await pockaj<readonly (Poznamka | Recept)[]>(vlastnici.kos.pripravene())).map((v) => v.id))
       for (const r of x.jadro.spravca.riadky.get(priestor)?.values() ?? []) {
         const h = (r.hlavicka ?? {}) as Record<string, unknown>
         if (r.druh !== 'fotka' || r.zmazaneTrvalo || h['zmazane'] !== undefined || vKosi.has(String(h['poznamka']))) continue
@@ -704,7 +721,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   for (let i = 0; i < 40 && z.some((x) => x.stavSync.stav !== 'synchronizovane' || x.stavSync.caka > 0); i++) await posun(100_000, 1000)
   if (plan !== undefined) plan.ulozisko = RYCHLOSTI.bezne
   await zosynchronizovane(...z)
-  if (vykonaj === vykonajFotky) {
+  if (suFotky(vykonaj)) {
     // Čo chýbalo alebo ostalo navyše, dajú zariadenia do poriadku samy, najneskôr po ďalšom spustení.
     for (const x of z) {
       await pockaj(x.jadro.zatvor())
@@ -763,7 +780,7 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
   if (vykonaj === vykonajLudi) await overLudi(z, m)
   if (vykonaj === vykonajRozpocet) await overRozpocet(z, m)
   if (vykonaj === vykonajNapady) await overNapady(z, m)
-  if (vykonaj === vykonajFotky) await overFotky(z, m)
+  if (suFotky(vykonaj)) await overFotky(z, m, vykonaj === vykonajFotky ? 'poznamka' : 'recept')
   for (const x of z) await pockaj(x.jadro.zatvor())
 }
 
@@ -782,6 +799,10 @@ describe('náhodné zbiehanie', () => {
       if (len === undefined || len === 'fotky') {
         if (plan === undefined || plan === 'riadeny') test(`R89 náhodné zmeny fotiek: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajFotky)), limit)
         if (plan === undefined || plan === 'zlyhania') test(`R89 náhodné zmeny fotiek, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajFotky)), limit)
+      }
+      if (len === undefined || len === 'fotky-receptov') {
+        if (plan === undefined || plan === 'riadeny') test(`R116 náhodné zmeny fotiek pri receptoch: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajFotkyReceptov)), limit)
+        if (plan === undefined || plan === 'zlyhania') test(`R116 náhodné zmeny fotiek pri receptoch, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajFotkyReceptov)), limit)
       }
       if (len === undefined || len === 'napady') {
         if (plan === undefined || plan === 'riadeny') test(`R67 náhodné zmeny nápadov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajNapady)), limit)
@@ -803,7 +824,7 @@ describe('náhodné zbiehanie', () => {
         if (plan === undefined || plan === 'riadeny') test(`R33 náhodné zmeny pripomienok a termínov: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, false, vykonajUlohy)), limit)
         if (plan === undefined || plan === 'zlyhania') test(`R33 náhodné zmeny pripomienok a termínov, zlyhávajúce úložisko: ${popis}`, () => riadene(i * 10 + kolko, (p) => skuska(i, kolko, p, true, vykonajUlohy)), limit)
       }
-      if (len === 'fotky' || len === 'napady' || len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
+      if (len === 'fotky' || len === 'fotky-receptov' || len === 'napady' || len === 'pripomienky' || len === 'ludia' || len === 'recepty' || len === 'rozpocet') continue
       // Rýchlosť úložiska závisí od stroja, zopakovať sa to presne nedá; zato skúša, na čo plán nemyslel.
       if (plan === undefined || plan === 'povodny') test(`S2 (časť) náhodné zbiehanie: ${popis}`, () => skuska(i, kolko), limit)
       // Celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa preto dá presne zopakovať.

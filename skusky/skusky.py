@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -432,7 +433,6 @@ def skuska_c2(s: Skuska) -> None:
     mama.tl("Založiť rodinu").wait_for(timeout=30_000)
     s.ok("posledný člen môže rodinu zrušiť")
     s.bez_chyb()
-
 
 
 def skuska_c3(s: Skuska) -> None:
@@ -2965,6 +2965,241 @@ def skuska_y2(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# Telefón s Androidom okolo stránky, ktorá beží na pozadí (Pozadie.kt): kľúče zo svojej úschovy jej prečíta a zapíše si, čo od neho chcela.
+OBAL = """({ kluce, zaznelo }) => {
+  window.prikazy = []
+  window.obal = { onmessage: null, postMessage(text) {
+    const { id, prikaz, argumenty = {} } = JSON.parse(text)
+    const ok = prikaz === 'uschova_nacitaj' ? (kluce[argumenty.nazov] ? { bajty: kluce[argumenty.nazov] } : {})
+      : prikaz === 'budiky_stav' ? { povolenie: 'povolene', presne: true, obmedzene: false }
+      : prikaz === 'budiky_zaznelo' ? zaznelo : {}
+    if (prikaz !== 'uschova_nacitaj') window.prikazy.push([prikaz, argumenty])
+    setTimeout(() => window.obal.onmessage({ data: JSON.stringify({ id, ok }) }))
+  } }
+}"""
+
+
+def skuska_y4(s: Skuska) -> None:
+    """Krátke zobudenie telefónu s Androidom: bez otvorenia aplikácie sa dozvie, čo medzitým pridal a pridelil otec."""
+    subprocess.run(["node", str(KOREN / "src-tauri/nastroje/web-pozadie.mjs"), SYNC, str(ZOSTAVA / "pozadie")], check=True, stdout=subprocess.DEVNULL)
+    mama = ucet(s, "mama")
+    mama.chod("pripomienky")
+    # V noci by telefón mlčal.
+    mama.menu("Tiché hodiny")
+    mama.s.get_by_role("switch", name="Neruší ma v noci").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    tablet = s.nove("tablet", telefon=False).otvor()
+    pripoj_zariadenie(mama, tablet)
+    otec.s.get_by_role("navigation").get_by_role("link").first.wait_for()
+    mama.chod("nakupy")
+    mama.pridaj_vec("chlieb")
+    mama.chod("pripomienky")
+    mama.pripomen("zajtra 7:00 vyniesť smeti")
+    mama.uloha("Vyniesť smeti").wait_for()
+    otec.chod("nakupy")
+    cakaj(lambda: "Chlieb" in otec.veci(), "vec u otca", 40)
+    mama.vsetko_odoslane()
+
+    # Úschova prehliadača je iná než v Androide, obsah majú rovnaký.
+    kluce = mama.s.evaluate("""async () => {
+      const db = await new Promise((s) => { const r = indexedDB.open('poznamkovnik'); r.onsuccess = () => s(r.result) })
+      const slub = (r) => new Promise((s, z) => { r.onsuccess = () => s(r.result); r.onerror = () => z(r.error) })
+      const o = db.transaction(['kluce']).objectStore('kluce')
+      const [mena, h] = await Promise.all([slub(o.getAllKeys()), slub(o.getAll())])
+      db.close()
+      const von = {}
+      for (const [i, m] of mena.entries()) {
+        if (!String(m).startsWith('t:')) continue
+        const b = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: h[i].iv, additionalData: new TextEncoder().encode('pn1-uschova|' + m.slice(2)) }, h[mena.indexOf('obal-v1')], h[i].data)
+        von[m.slice(2)] = btoa(String.fromCharCode(...new Uint8Array(b)))
+      }
+      // Pomocný skript webu by namiesto stránky na pozadí podal aplikáciu; v Androide nie je.
+      await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()))
+      return von
+    }""")
+
+    def zobud(zaznelo: dict | None = None, server_ide: bool = True) -> tuple[dict, dict[str, dict]]:
+        """Čo o sebe stránka povedala a posledné, čo telefónu odovzdala."""
+        p = mama.ctx.new_page()
+        mama._sleduj(p)
+        p.add_init_script(f"({OBAL})({json.dumps({'kluce': kluce, 'zaznelo': zaznelo or {'udalosti': [], 'ukazane': []}})})")
+        if not server_ide:
+            # Spojenie, ktoré sa nenadviaže.
+            p.add_init_script("window.WebSocket = class extends EventTarget { constructor() { super(); setTimeout(() => { for (const t of ['error', 'close']) { const e = new Event(t); this['on' + t]?.(e); this.dispatchEvent(e) } }, 50) } send() {} close() {} }")
+            p.route(SYNC + "/**", lambda r: r.abort())
+        p.goto(WEB + "/pozadie/pozadie.html")
+        prikazy = lambda: p.evaluate("window.prikazy")  # noqa: E731
+        cakaj(lambda: any(k == "hotovo" for k, _ in prikazy()), "zobudenie skončí", 45)
+        v = dict(prikazy())
+        p.close()
+        return json.loads(v["hotovo"]["vysledok"]), v
+
+    def nazvy(v: dict) -> list[str]:
+        return [b["nadpis"] for b in json.loads(v["budiky_naplanuj"]["plan"])["budiky"]]
+
+    # Aplikácia nebeží; otec medzitým nakupuje a prideľuje.
+    mama.s.goto("about:blank")
+    otec.pridaj_vec("mlieko 2 l")
+    otec.chod("pripomienky")
+    otec.pripomen("zajtra 8:00 zaplatiť krúžok")
+    otec.uloha("Zaplatiť krúžok").locator(".otvor").click()
+    okno = otec.s.get_by_role("dialog")
+    okno.locator("label").filter(has_text="Mama").click()
+    okno.get_by_role("button", name="Uložiť").click()
+    otec.vsetko_odoslane()
+    vysledok, v = zobud()
+    s.over(vysledok["stav"] == "hotovo" and vysledok["aktualne"] == 2, f"telefón sa zobudil a dotiahol môj aj rodinný priestor: {vysledok}")
+    plocha = json.loads(v["plocha_ukaz"]["obsah"])
+    s.over([(x["nazov"], x["mnozstvo"].replace("\u00a0", " ")) for x in plocha["veci"]] == [("Chlieb", ""), ("Mlieko", "2 l")] and plocha["nadpis"] == "Nákup", f"na ploche je aj to, čo otec pridal medzitým: {plocha}")
+    s.over(sorted(nazvy(v)) == ["Vyniesť smeti", "Zaplatiť krúžok"], "a telefón zazvoní aj na pripomienku, ktorú mame medzitým pridelil")
+    hlasenia = {h["kluc"]: h for h in json.loads(v["budiky_ohlas"]["obsah"])["hlasenia"]}
+    s.over(hlasenia["nakup"]["text"].replace("\u00a0", " ") == "Do nákupu pribudlo: Mlieko (Otec)" and hlasenia["nakup"]["kam"] == plocha["kam"] and (hlasenia["pridelene"]["nadpis"], hlasenia["pridelene"]["text"].replace("\u00a0", " ")) == ("Zaplatiť krúžok", "Od: Otec"), f"telefón povie, čo otec pridal a čo jej pridelil: {hlasenia}")
+    s.over(not any(x in json.dumps([h["verejny"] for h in hlasenia.values()]) for x in ("Mlieko", "Otec", "krúžok")), "na zamknutej obrazovke so skrytým obsahom to nie je")
+    s.over(not any(x in json.dumps(vysledok) for x in ("Mlieko", "Chlieb", "krúžok")), "do záznamov telefónu nejde nič z obsahu")
+
+    # Čo človek urobil na upozornení bez aplikácie, sa dozvie aj jeho tablet.
+    vynes = next(b for b in json.loads(v["budiky_naplanuj"]["plan"])["budiky"] if b["nadpis"] == "Vyniesť smeti")
+    # Zajtra na poludnie, aby čas neposunuli tiché hodiny.
+    dokedy = mama.s.evaluate("() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12).getTime() }")
+    _, v = zobud({"udalosti": [{"cislo": 1, "druh": "odlozene", "kedy": int(time.time() * 1000), "kluce": vynes["kluce"], "zaznam": vynes["zaznam"], "dokedy": dokedy}], "ukazane": []})
+    s.over("budiky_ohlas" not in v, "to isté druhý raz nepovie")
+    s.over(v["budiky_naplanuj"]["potvrdene"] == 1 and any(b["nadpis"] == "Vyniesť smeti" and abs(b["kedy"] - dokedy) < 60_000 for b in json.loads(v["budiky_naplanuj"]["plan"])["budiky"]), "odloženie z upozornenia sa zapíše a telefón dostane nový čas")
+    tablet.chod("pripomienky")
+    cakaj(lambda: "12:00" in tablet.uloha("Vyniesť smeti").inner_text(), "nový čas na tablete", 30)
+
+    # Bez internetu.
+    vysledok, v = zobud(server_ide=False)
+    s.over(vysledok["aktualne"] == 0 and [x["nazov"] for x in json.loads(v["plocha_ukaz"]["obsah"])["veci"]] == ["Chlieb", "Mlieko"] and "Zaplatiť krúžok" in nazvy(v), "bez internetu ostane na ploche aj v pláne to, čo v telefóne je")
+
+    # Aplikácia po zobudeniach.
+    mama.s.goto(WEB + "/#/nakupy")
+    cakaj(lambda: set(mama.veci()) == {"Chlieb", "Mlieko"}, "zoznam po otvorení", 40)
+    s.ok("aplikácia sa potom otvorí normálne a má všetko")
+    s.bez_chyb()
+
+
+def skuska_y3(s: Skuska) -> None:
+    """Zvonček pridelenej pripomienky: otvorená aplikácia povie, čo a od koho, zavretý telefón zazvoní len tomu, komu vec patrí; server ani služba nevedia, čo to je."""
+    ovladaj("novy", nastavenia={"UPOZORNENIA": "zapnute"})
+    mama = s.nove("mama", push=True).otvor()
+    mama.zacni()
+    mama.chod("pripomienky")
+    # V noci by zvonenie odložili tiché hodiny.
+    mama.menu("Tiché hodiny")
+    mama.s.get_by_role("switch", name="Neruší ma v noci").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec", push=True).otvor()
+    pridaj_clena(mama, otec, "Otec")
+    otec.s.get_by_role("navigation").get_by_role("link").first.wait_for()
+    otec.chod("pripomienky")
+
+    # Otvorená aplikácia na inej obrazovke. Prehliadač pustí zvuk, len keď sa človek stránky dotkol po tom, čo sa načítala
+    # časť s upozorneniami; tá príde až chvíľu po otvorení, aby ho nezdržala.
+    mama.chod("poznamky")
+    mama.s.locator("main > .miesto").first.wait_for(state="attached", timeout=30_000)
+    mama.s.wait_for_timeout(1_000)
+    mama.s.get_by_role("heading", level=1).first.click()
+    mama.s.evaluate("""() => {
+      window.pipnuti = 0
+      const povodne = AudioContext.prototype.createOscillator
+      AudioContext.prototype.createOscillator = function () { window.pipnuti++; return povodne.call(this) }
+    }""")
+    otec.pripomen("zajtra 7:00 zobrať kostým")
+    otec.uloha("Zobrať kostým").locator(".otvor").click()
+    okno = otec.s.get_by_role("dialog")
+    okno.locator("label").filter(has_text="Mama").click()
+    veta = okno.get_by_role("group", name="Komu").inner_text().replace("\u00a0", " ")
+    otec.fot(str(s.priecinok / "y3-komu.png"))
+    s.over("telefón sa mu o chvíľu ozve" in veta and "Inak to uvidí, keď Poznámkovník otvorí" in veta, "pri „Komu“ je napísané, že tomu, kto má upozornenia zapnuté, telefón zazvoní")
+    okno.get_by_role("button", name="Uložiť").click()
+    oznam = mama.s.locator(".toast").filter(has_text="Od: Otec: Zobrať kostým")
+    oznam.wait_for(timeout=40_000)
+    mama.fot(str(s.priecinok / "y3-oznam.png"))
+    cakaj(lambda: mama.s.evaluate("window.pipnuti") == 2, "pípnutie", 5)
+    s.ok("v otvorenej aplikácii sa ukáže, čo a od koho, a krátko pípne")
+    s.over(otec.s.locator(".toast").filter(has_text="Od:").count() == 0, "kto pridelil, tomu to nikto nehlási")
+    oznam.get_by_role("button", name="Otvoriť").click()
+    mama.s.get_by_role("dialog").wait_for()
+    mama.zavri_okno()
+
+    # Obaja si zapnú upozornenia.
+    for z in (mama, otec):
+        z.chod("nastavenia")
+        z.s.get_by_role("switch", name="Upozorniť, aj keď je aplikácia zavretá").click()
+    r = mama.priestory()["rodina"]
+    riadky = lambda ako: {x["k"].rsplit(":", 1)[-1]: json.loads(x["h"]) for x in server("sql", r, f"SELECT k, CAST(v AS TEXT) h FROM meta WHERE k LIKE '{ako}'")}  # noqa: E731
+    pridelene = lambda z: [x for x in riadky("zvoncek-pripomienky:%").values() if x["adresa"] == z.odber["adresa"]]  # noqa: E731
+    cakaj(lambda: pridelene(mama) and pridelene(otec), "druhý zvonček oboch na serveri", 60, 1)
+    s.over(len(riadky("zvoncek:%")) == 2 and len(pridelene(mama)[0]["okna"]) >= 30, "server má pri každom telefóne dva zvončeky, na nákup a na pridelené, na mesiac dopredu")
+    moj = pridelene(mama)[0]
+
+    # Zavretá aplikácia. Dve pridelenia za sebou, potom zmeny, ktoré sa pridelenia netýkajú.
+    otec.chod("pripomienky")
+    mama.odloz()
+    otec.pridel("zajtra 8:00 zaplatiť krúžok", "Zaplatiť krúžok", "Mama")
+    otec.pridel("zajtra 9:00 kúpiť lepidlo", "Kúpiť lepidlo", "Mama")
+    stav = json.dumps(cakaj(lambda: (x := riadky("zvonenia")) and "kedy" in json.dumps(x) and x, "zvonenie čaká", 40, 0.5))
+    adresa = mama.odber["adresa"]
+    cakaj(lambda: ovladaj("prijate", adresa=adresa), "zvonenie u služby prehliadača", 120, 1)
+    otec.uloha("Zaplatiť krúžok").get_by_role("checkbox").click()
+    otec.uloha("Kúpiť lepidlo").locator(".otvor").click()
+    otec.s.get_by_role("dialog").get_by_label("Čo treba pripomenúť").fill("Kúpiť lepidlo a nožnice")
+    otec.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    otec.vsetko_odoslane()
+    time.sleep(3)
+    prislo = ovladaj("prijate", adresa=adresa)
+    s.over(len(prislo) == 1 and prislo[0]["dlzka"] == 1126 and prislo[0]["hlavicky"]["topic"] == moj["podpis"], "dve pridelenia po sebe sú jedno zvonenie, dlhé ako každé iné upozornenie")
+    s.over("kedy" not in json.dumps(riadky("zvonenia")), "vybavenie ani premenovanie ďalšie zvonenie nechystá")
+    s.over(ovladaj("prijate", adresa=otec.odber["adresa"]) == [], "tomu, kto pridelil, nezazvoní nič")
+    na_serveri = (json.dumps(riadky("zvon%")) + stav + json.dumps(prislo[0]["hlavicky"])).lower()
+    s.over(not any(x in na_serveri + prislo[0]["text"].lower() for x in ("krúžok", "kruzok", "lepidlo", "otec", "mama")), "čo to je a od koho, nie je na serveri ani v samotnom upozornení")
+    s.over("pridel" not in na_serveri and [k for k, x in json.loads(stav)["zvonenia"]["zariadenia"].items() if x] == [f"p:{next(k for k, x in riadky('zvoncek-pripomienky:%').items() if x['adresa'] == adresa)}"], "server si poznačil len telefón, ktorému má zazvoniť; kto pridelil a akou vetou, nie")
+    mama.dostane(prislo[0]["text"])
+    u = cakaj(mama.upozornenia, "upozornenie na telefóne", 20)
+    s.over(len(u) == 1 and (u[0]["title"], u[0]["body"].replace("\u00a0", " "), u[0]["silent"]) == ("Pripomienky", "Niekto z rodiny ti pridelil pripomienku.", False), f"zavretý telefón ukáže pevnú vetu a zapípa: {u[0]['body']}")
+    mama.dostane(prislo[0]["text"])
+    mama.s.wait_for_timeout(1_000)
+    znova = mama.skript("async () => (await registration.getNotifications()).map((n) => [n.silent, n.renotify])")
+    s.over(znova == [[False, True]], "ďalšie zvonenie zapípa znova a na obrazovke ostane jedno")
+    mama.vytiahni(u[0]["data"]["navigate"].removeprefix(WEB))
+    cakaj(lambda: "Kúpiť lepidlo a nožnice" in str(mama.ulohy()), "pridelené po otvorení", 40)
+    cakaj(lambda: mama.upozornenia() == [], "upozornenie zhasne", 15)
+    s.ok("ťuknutie otvorí Pripomienky, pridelené sú v zozname a upozornenie zhasne")
+    cakaj(lambda: "Mama: videné" in otec.uloha("Kúpiť lepidlo a nožnice").inner_text().replace("\u00a0", " "), "videné u otca", 40)
+
+    # Zoznam svieti na stole a nikto pri ňom nie je: minúta bez dotyku.
+    mama.s.wait_for_timeout(62_000)
+    otec.pridel("zajtra 10:30 vyzdvihnúť balík", "Vyzdvihnúť balík", "Mama")
+    mama.s.locator(".toast").filter(has_text="Vyzdvihnúť balík").wait_for(timeout=40_000)
+    mama.s.wait_for_timeout(6_000)
+    caka = lambda: "kedy" in json.dumps(riadky("zvonenia"))  # noqa: E731
+    s.over(caka() and "Mama: zatiaľ nevidené" in otec.uloha("Vyzdvihnúť balík").inner_text().replace("\u00a0", " "), "kým sa zariadenia nikto nedotkne, vec videná nie je a telefón sa má ozvať")
+    mama.s.get_by_role("heading", level=1).first.click()
+    cakaj(lambda: not caka() and "Mama: videné" in otec.uloha("Vyzdvihnúť balík").inner_text().replace("\u00a0", " "), "videné po dotyku", 40)
+    s.ok("po dotyku je videná a zvonenie sa zruší")
+
+    # Nastavenie tohto zariadenia.
+    mama.chod("nastavenia")
+    prepinac = mama.s.get_by_role("switch", name="Upozorniť, keď mi niekto pridelí pripomienku")
+    prepinac.scroll_into_view_if_needed()
+    s.over(prepinac.is_checked(), "upozornenie je predvolene zapnuté")
+    mama.fot(str(s.priecinok / "y3-nastavenia.png"))
+    prepinac.click()
+    cakaj(lambda: not pridelene(mama), "server na zvonček zabudol", 30, 1)
+    s.over(len(riadky("zvoncek:%")) == 2 and len(pridelene(otec)) == 1, "po vypnutí server zabudne len tento zvonček; nákup aj otcov ostali")
+    otec.pridel("zajtra 10:00 zavolať babke", "Zavolať babke", "Mama")
+    mama.s.locator("nav .bodka").first.wait_for(timeout=40_000)
+    mama.s.wait_for_timeout(5_000)
+    s.over(mama.s.locator(".toast").filter(has_text="Zavolať babke").count() == 0, "kto si to vypol, vidí len bodku na lište")
+
+
+    s.bez_chyb()
+
+
 # ───────── z) Prehľad ─────────
 
 # Odpovede Open-Meteo; skutočná služba sa v skúškach nevolá.
@@ -3140,7 +3375,7 @@ def skuska_z(s: Skuska) -> None:
     b.zatvor()
     b.otvor("/")
     b.s.get_by_role("heading", name="Nové: Prehľad").wait_for()
-    s.over(b.s.get_by_role("heading", level=1).inner_text() == "Poznámky" and lista() == ["Poznámky", "Nákupy", "Pripomienky", "Rodina", "Viac"], "po aktualizácii sa otvorí na poznámkach, lišta sa nepohla a pribudla karta „Nové“")
+    s.over(b.s.get_by_role("heading", level=1).inner_text() == "Poznámky" and lista() == ["Poznámky", "Nákupy", "Pripomienky", "Prehľad", "Viac"], "po aktualizácii sa otvorí na poznámkach a pribudla karta „Nové“")
     b.fot(str(s.priecinok / "z-nove.png"))
     b.tl("Ukázať Prehľad").click()
     b.s.get_by_role("heading", name="Prehľad", exact=True).wait_for()
@@ -3262,8 +3497,8 @@ def skuska_v(s: Skuska) -> None:
     otec = s.nove("otec", telefon=False).otvor()
     pridaj_clena(mama, otec, "Otec")
     mama.chod("recepty")
-    cakaj(lambda: "Zapíš si prvý recept" in mama.text(), "prázdne recepty", 10)
-    s.over("Napríklad" in mama.text(), "prázdna obrazovka má jeden krátky príklad")
+    cakaj(lambda: "Zbierka receptov" in mama.text() and "Moje recepty" not in mama.text(), "recepty bez vlastných", 10)
+    s.ok("kto ešte nič nezapísal, vidí hneď zbierku")
 
     # Celý skopírovaný text vložený rovno do prázdneho poľa.
     mama.tl("Nový recept").click()
@@ -3289,7 +3524,7 @@ def skuska_v(s: Skuska) -> None:
     mama.chod("recepty")
     mama.tl("Nový recept").click()
     mama.tl("Späť").click()
-    karty = lambda z: z.s.locator(".karta b").all_inner_texts()  # noqa: E731
+    karty = lambda z: z.s.locator(".karty:not(.zo-zbierky) b").all_inner_texts()  # noqa: E731
     cakaj(lambda: karty(mama) == ["Lečo", "Palacinky", "Tvarohový koláč"], "recepty mamy", 10)
     s.ok("rozpísaný recept sa uloží aj pri odchode inam a prázdny nevznikne")
 
@@ -3298,7 +3533,7 @@ def skuska_v(s: Skuska) -> None:
     cakaj(lambda: karty(otec) == ["Lečo", "Palacinky", "Tvarohový koláč"], "recepty u otca", 60)
     s.ok("recepty vidí celá rodina")
     for z in (mama, otec):
-        z.s.locator(".karta").filter(has_text="Palacinky").click()
+        z.s.locator(".karty:not(.zo-zbierky) .karta").filter(has_text="Palacinky").click()
         z.s.get_by_role("heading", name="Palacinky", level=1).wait_for()
     for _ in range(2):
         mama.tl("Viac porcií").click()
@@ -3385,7 +3620,7 @@ def skuska_v(s: Skuska) -> None:
 
     # Kôš a bez internetu.
     otec.s.evaluate("location.hash = '#/recepty'")
-    otec.s.locator(".karta").filter(has_text="Lečo").click()
+    otec.s.locator(".karty:not(.zo-zbierky) .karta").filter(has_text="Lečo").click()
     otec.menu("Zmazať recept")
     cakaj(lambda: karty(otec) == ["Palacinky", "Tvarohový koláč"], "zmazaný recept", 10)
     otec.s.evaluate("location.hash = '#/poznamky/kos'")
@@ -3396,11 +3631,11 @@ def skuska_v(s: Skuska) -> None:
 
     # Suroviny toho istého receptu pošlú obaja, kým o sebe nevedia.
     mama.recept("Chlebík", "500 g ražnej múky\n2 cesnaky", "Upeč.")
-    otec.s.locator(".karta").filter(has_text="Chlebík").wait_for(timeout=60_000)
+    otec.s.locator(".karty:not(.zo-zbierky) .karta").filter(has_text="Chlebík").wait_for(timeout=60_000)
     for z in (mama, otec):
         z.bez_siete()
         z.chod("recepty")
-        z.s.locator(".karta").filter(has_text="Chlebík").click()
+        z.s.locator(".karty:not(.zo-zbierky) .karta").filter(has_text="Chlebík").click()
         z.tl("Suroviny do nákupu").click()
         z.s.get_by_role("dialog").get_by_role("button", name="Pridať na zoznam: 2").click()
         z.s.get_by_role("dialog").wait_for(state="detached")
@@ -3471,7 +3706,7 @@ def skuska_v2(s: Skuska) -> None:
     # Súkromný recept v rodine a jeho zdieľanie; jedálniček naň ukazuje ďalej.
     zaloz_rodinu(z, "Babka", "Doma")
     z.chod("recepty")
-    z.s.locator(".karta").filter(has_text="Len ja").click()
+    z.s.locator(".karty:not(.zo-zbierky) .karta").filter(has_text="Len ja").click()
     z.menu("Dať do jedálnička")
     okno = z.s.get_by_role("dialog")
     s.over("Ostatní uvidia len jeho názov" in okno.inner_text().replace("\u00a0", " "), "pri súkromnom recepte povie, čo uvidia ostatní")
@@ -3570,19 +3805,18 @@ def skuska_v3(s: Skuska) -> None:
     z = ucet(s, "babka", hodiny=True)
     zaloz_rodinu(z, "Babka", "Doma")
     z.chod("recepty")
-    z.tl("Vybrať zo zbierky").click()
-    z.s.get_by_role("heading", name="Zbierka receptov", level=1).wait_for()
+    z.s.get_by_role("heading", name="Zbierka receptov", level=2).wait_for()
     karty = lambda: z.s.locator(".karta b").all_inner_texts()  # noqa: E731
     z.tl("Rýchle do 30 minút").click()
     cakaj(lambda: "Praženica" in karty() and "Hovädzí guláš" not in karty(), "rýchle recepty", 5)
     z.tl("Všetko").click()
-    z.s.get_by_label("Hľadať v zbierke").fill("bryndza")
+    z.s.get_by_label("Hľadať recept").fill("bryndza")
     cakaj(lambda: karty() == ["Bryndzová nátierka", "Bryndzové halušky so slaninou", "Bryndzové pirohy"], f"hľadanie v zbierke: {karty()}", 5)
     nakreslene = lambda: z.s.evaluate("[...document.querySelectorAll('.obrazok-jedla img')].map((o) => o.complete && o.naturalWidth > 0)")  # noqa: E731
     cakaj(lambda: nakreslene() == [True] * 3, f"obrázky v zbierke: {nakreslene()}", 10)
     z.fot(str(s.priecinok / "v3-zbierka.png"))
     s.ok("zbierka má štítky, hľadá aj v surovinách a každý recept má obrázok")
-    z.s.get_by_label("Hľadať v zbierke").fill("")
+    z.s.get_by_label("Hľadať recept").fill("")
     z.tl("Chlieb a pečivo").click()
     cakaj(lambda: "Chlieb z hrnca bez miesenia" in karty() and "Praženica" not in karty(), f"chleby: {karty()}", 5)
     z.fot(str(s.priecinok / "v3-chleby.png"))
@@ -3592,7 +3826,7 @@ def skuska_v3(s: Skuska) -> None:
     z.fot(str(s.priecinok / "v3-chlieb.png"))
     z.tl("Späť").click()
     z.tl("Všetko").click()
-    z.s.get_by_label("Hľadať v zbierke").fill("bryndza")
+    z.s.get_by_label("Hľadať recept").fill("bryndza")
     z.s.locator(".karta").filter(has_text="halušky").click()
     z.s.get_by_role("heading", name="Bryndzové halušky so slaninou", level=1).wait_for()
     s.over("Zatiaľ nevyskúšané" in z.text() and "Napísané pre Poznámkovník, CC BY-SA 4.0" in z.text() and "50 min" in z.text(), "pri recepte je čas, zdroj, licencia a že ho podľa zápisu ešte nikto nevaril")
@@ -3627,7 +3861,8 @@ def skuska_v3(s: Skuska) -> None:
 
     # Do vlastných receptov a do rodiny ide až to, čo si človek pridá.
     z.s.evaluate("location.hash = '#/recepty'")
-    s.over("Zapíš si prvý recept" in z.text(), "prezeranie zbierky medzi vlastné recepty nič nepridalo")
+    cakaj(lambda: len(karty()) > 0, "recepty", 10)
+    s.over("Moje recepty" not in z.text(), "prezeranie zbierky medzi vlastné recepty nič nepridalo")
     z.s.evaluate("location.hash = '#/recepty/zb-hovadzi-gulas'")
     z.menu("Dať do jedálnička")
     okno = z.s.get_by_role("dialog")
@@ -3640,16 +3875,35 @@ def skuska_v3(s: Skuska) -> None:
     z.tl("Pridať medzi moje").click()
     z.tl("Upraviť recept").wait_for()
     z.s.evaluate("location.hash = '#/recepty'")
+    z.s.get_by_label("Hľadať recept").fill("")
+    z.tl("Moje").click()
     cakaj(lambda: karty() == ["Hovädzí guláš", "Palacinky s džemom"], f"vlastné recepty: {karty()}", 5)
-    s.ok("pridané recepty sú medzi vlastnými a každý raz")
+    z.tl("Všetko").click()
+    z.s.get_by_label("Hľadať recept").fill("guláš")
+    cakaj(lambda: karty().count("Hovädzí guláš") == 1, f"guláš raz: {karty()}", 5)
+    z.s.get_by_label("Hľadať recept").fill("")
+    s.ok("pridané recepty sú medzi vlastnými a každý raz, zbierka ich druhý raz neukáže")
+    kresby = lambda: z.s.evaluate("[...document.querySelectorAll('.posun .kresba')].map((o) => o.tagName === 'IMG' && o.complete && o.naturalWidth > 0)")  # noqa: E731
+    z.chod("nakupy")
+    cakaj(lambda: kresby() == [True], f"obrázok prázdneho zoznamu: {kresby()}", 10)
+    z.pridaj_vec("mlieko", "rožky")
+    cakaj(lambda: kresby() == [True] * 2, f"obrázky oddelení: {kresby()}", 10)
+    s.ok("prázdny nákup aj oddelenia majú obrázok")
+    z.s.evaluate("location.hash = '#/recepty'")
+    z.s.locator(".zo-zbierky").wait_for()
     z.bez_siete()
     z.obnov_stranku()
-    z.tl("Vybrať zo zbierky").click()
     cakaj(lambda: len(karty()) > 10, "zbierka bez internetu", 10)
     s.ok("zbierka je aj bez internetu")
-    z.s.get_by_label("Hľadať v zbierke").fill("bryndza")
+    z.s.get_by_label("Hľadať recept").fill("bryndza")
     cakaj(lambda: nakreslene() == [True] * 3, f"videné obrázky bez internetu: {nakreslene()}", 10)
-    s.ok("obrázky, ktoré už človek videl, má aj bez internetu")
+    z.s.evaluate("location.hash = '#/nakupy'")
+    cakaj(lambda: kresby() == [True] * 2, f"obrázky oddelení bez internetu: {kresby()}", 10)
+    z.s.evaluate("location.hash = '#/napady'")
+    z.s.locator(".prazdne .obraz svg").wait_for()
+    s.ok("obrázky, ktoré už človek videl, má aj bez internetu; namiesto nevideného je kresba zošita")
+    z.s.evaluate("location.hash = '#/recepty/zbierka'")
+    z.s.get_by_label("Hľadať recept").wait_for()
     z.so_sietou()
 
     # Dvojnásobné písmo v oboch jazykoch zbierky; v ostatných o nej nie je nič.
@@ -3662,7 +3916,7 @@ def skuska_v3(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/recepty'")
         z.s.locator(".karta").first.wait_for()
         if j not in ("sk", "cs"):
-            s.over(z.s.locator(".zbierka").count() == 0, f"{j}: zbierka sa neponúka")
+            s.over(z.s.locator(".zo-zbierky, .stitky").count() == 0, f"{j}: zbierka sa neponúka")
             continue
         for cesta, caka in (("#/recepty/zbierka", ".stitky"), ("#/recepty/zb-svieckova", ".nevyskusane"), ("#/recepty/zb-chlieb-z-hrnca", ".rady"), ("#/recepty/zb-svieckova/varit", ".nahlas")):
             z.s.evaluate("(c) => (location.hash = c)", cesta)
@@ -3695,6 +3949,165 @@ HLAS_OBALU = """{
     return { hlas: 'v telefóne' }
   }
 }"""
+
+
+# Farba stredu obrázka tak, ako ho vidí človek (aj otočený); podľa nej sa spozná, ktorá fotka to je.
+STRED = """(co) => {
+  const i = [...document.querySelectorAll(co)].at(-1)
+  if (!i || !i.complete || !i.naturalWidth || !i.src.startsWith('blob:')) return null
+  const p = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')
+  p.drawImage(i, i.naturalWidth / 2 - 5, i.naturalHeight / 2 - 5, 10, 10, 0, 0, 1, 1)
+  const [r, g, b] = p.getImageData(0, 0, 1, 1).data
+  return r > g + 40 && r > b + 40 ? 'cervena' : g > r + 40 && g > b + 40 ? 'zelena' : b > r + 40 && b > g + 20 ? 'modra' : [r, g, b].join()
+}"""
+V_RECEPTE, V_KARTE, V_PREHLADE = ".ram .fotka img", ".karty:not(.zo-zbierky) .mala img", "section[aria-label='Dnes varíme'] .mala img"
+FOTO_FARBY = {"cervena": "#c33a2c", "zelena": "#3f9b46", "modra": "#2f62c4"}
+
+
+def skuska_v5(s: Skuska) -> None:
+    """Vlastná fotka pri recepte (0021): pridanie, rodina, výmena, otočenie, dvaja naraz bez internetu, presun a odstránenie."""
+    from PIL import Image
+
+    subory = {f: s.priecinok / f"jedlo-{f}.jpg" for f in FOTO_FARBY}
+    for f, subor in subory.items():
+        fotky.blocek(subor, farba=FOTO_FARBY[f], sirka=2400, vyska=3200)
+    mama = ucet(s, "kucharka")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("kuchar", telefon=False).otvor()
+    pridaj_clena(mama, otec, "Otec")
+    fotka = lambda z, kde=V_RECEPTE: z.s.evaluate(STRED, kde)  # noqa: E731
+    ma = lambda z, f, kde=V_RECEPTE, cas=40: cakaj(lambda: fotka(z, kde) == f, f"{z.meno}: {f} fotka v {kde}, je {fotka(z, kde)}", cas)  # noqa: E731
+    malovany = lambda z: z.s.locator(".ram .obrazok-jedla img").is_visible() and z.s.locator(V_RECEPTE).count() == 0  # noqa: E731
+    vyber = lambda z, f: z.s.locator("input[type=file]:not([capture])").set_input_files(str(subory[f]))  # noqa: E731
+    otazka = lambda z, tl: z.s.get_by_role("dialog").last.get_by_role("button", name=tl, exact=True).click()  # noqa: E731
+
+    def otvor(z: Zariadenie) -> None:
+        z.chod("recepty")
+        z.s.locator(".karty:not(.zo-zbierky) .karta").filter(has_text="Lívance").click()
+        z.s.get_by_role("heading", name="Lívance", level=1).wait_for()
+
+    def ponuka(z: Zariadenie, co: str) -> None:
+        z.tl("Fotka receptu").click()
+        z.s.get_by_role("menuitem", name=co, exact=True).click()
+
+    mama.recept("Lívance", "250 g múky\n400 ml mlieka", "Vymiešaj cesto.\nPeč z oboch strán.")
+    cakaj(lambda: malovany(mama), "maľovaný obrázok", 10)
+    mama.tl("Fotka receptu").click()
+    s.over([x.strip() for x in mama.s.get_by_role("menuitem").all_inner_texts()] == ["Odfotiť", "Vybrať fotku"] and mama.s.locator("input[capture=environment]").count() == 1, "v telefóne sa recept dá odfotiť aj vybrať hotová fotka")
+    mama.s.keyboard.press("Escape")
+    s.over(mama.s.evaluate("document.activeElement.getAttribute('aria-label')") == "Fotka receptu", "Esc ponuku zavrie a kurzor ostane na jej tlačidle")
+    pokazeny = s.priecinok / "pokazena.jpg"
+    pokazeny.write_bytes(b"toto nie je fotka")
+    mama.s.locator("input[type=file]:not([capture])").set_input_files(str(pokazeny))
+    mama.s.get_by_text("sa nepodarilo otvoriť").first.wait_for()
+    s.over(malovany(mama), "súbor, ktorý nie je fotka, sa odmietne s vysvetlením a obrázok ostane")
+    vyber(mama, "cervena")
+    ma(mama, "cervena")
+    otvor(otec)
+    ma(otec, "cervena")
+    s.ok("fotka od mamy je v recepte aj u otca")
+    s.over(otec.s.locator(".ram .obrazok-jedla img").is_visible() is False, "maľovaný obrázok pod ňou nepresvitá")
+
+    # Čo k otcovi naozaj prišlo.
+    otec.s.evaluate(fotky.PAMATAJ)
+    otec.tl("Otvoriť fotku").click()
+    okno = otec.s.locator("dialog:has(.plocha)")
+    okno.get_by_text("Toto je zmenšená fotka.").wait_for()
+    cakaj(lambda: okno.locator("img").evaluate("(i) => i.complete && i.naturalWidth > 0"), "fotka na celej obrazovke", 20)
+    o = fotky.obrazok(okno)
+    data = base64.b64decode(o.pop("data"))
+    s.over(o["vyska"] == 1600 and o["bajtov"] <= 80_000 and b"Exif" not in data and b"KANARIK" not in data and not dict(Image.open(io.BytesIO(data)).getexif()), f"je čitateľná, do 80 kB a bez miesta, času a modelu telefónu: {o}")
+    okno.get_by_role("button", name="Zavrieť", exact=True).click()
+    okno.wait_for(state="detached")
+    otec.chod("recepty")
+    ma(otec, "cervena", V_KARTE)
+    strana = otec.s.locator(V_KARTE).evaluate("(i) => [i.naturalWidth, i.getBoundingClientRect().width * devicePixelRatio]")
+    s.over(strana[0] <= strana[1] * 1.1, f"v zozname je malý štvorec vypočítaný v zariadení: {strana}")
+    otvor(otec)
+    otec.menu("Dať do jedálnička")
+    otazka(otec, "Uložiť")
+    mama.chod("prehlad")
+    ma(mama, "cervena", V_PREHLADE, 60)
+    s.ok("fotka je aj v „Dnes varíme“ na Prehľade")
+    mama.fot(str(s.priecinok / "v4-prehlad.png"))
+
+    # Otočenie a výmena.
+    ponuka(otec, "Otočiť doprava")
+    otvor(mama)
+    ma(mama, "cervena")
+    cakaj(lambda: mama.s.locator(V_RECEPTE).evaluate("(i) => i.style.rotate") == "90deg", "otočenie u mamy", 40)
+    rozmer = mama.s.evaluate("(c) => { const [i, r] = [document.querySelector(c), document.querySelector('.ram')].map((e) => e.getBoundingClientRect()); return [i.width - r.width, i.height - r.height] }", V_RECEPTE)
+    s.over(all(abs(x) < 2 for x in rozmer), f"otočenie platí pre všetkých a otočená fotka vyplní svoje miesto: {rozmer}")
+    vyber(mama, "zelena")
+    mama.s.get_by_text("Doterajšia zmizne aj ostatným a nedá sa vrátiť.").wait_for()
+    otazka(mama, "Zrušiť")
+    s.over(fotka(mama) == "cervena", "kto výmenu zruší, má svoju fotku ďalej")
+    vyber(mama, "zelena")
+    otazka(mama, "Vymeniť")
+    for z in (mama, otec):
+        ma(z, "zelena", cas=60)
+    s.ok("vymenená fotka je u oboch nová")
+    mama.obnov_stranku()
+    ma(mama, "zelena")
+
+    # Obaja naraz bez internetu: nič sa bez slova nestratí.
+    for z in (mama, otec):
+        z.vsetko_odoslane()
+    for z, f in ((mama, "cervena"), (otec, "modra")):
+        z.bez_siete()
+        vyber(z, f)
+        otazka(z, "Vymeniť")
+        ma(z, f)
+    for z in (mama, otec):
+        z.so_sietou()
+    for z in (mama, otec):
+        ma(z, "modra", cas=60)
+    mama.tl("Otvoriť fotku 2 z 2").click()
+    okno = mama.s.locator("dialog:has(.plocha)")
+    okno.get_by_text("2 / 2").wait_for()
+    okno.get_by_role("button", name="Odstrániť fotku").click()
+    otazka(mama, "Odstrániť fotku")
+    okno.wait_for(state="detached")
+    for z in (mama, otec):
+        ma(z, "cervena", cas=60)
+        z.tl("Otvoriť fotku").wait_for()
+    s.ok("keď fotku bez internetu vymenia dvaja, ostanú obe, všade je hlavná tá istá a prebytočná sa dá odstrániť")
+
+    # Presun k sebe a späť do rodiny.
+    mama.menu("Kto ho uvidí?")
+    otazka(mama, "Len ja")
+    cakaj(lambda: "Len ja" in mama.text(), "recept len pre mamu", 10)
+    ma(mama, "cervena")
+    otec.s.get_by_text("Tento recept tu už nie je").wait_for(timeout=60_000)
+    mama.menu("Kto ho uvidí?")
+    otazka(mama, "Celá rodina")
+    cakaj(lambda: "Celá rodina" in mama.text(), "recept zase pre rodinu", 10)
+    ma(mama, "cervena")
+    cakaj(lambda: (otec.chod("recepty"), fotka(otec, V_KARTE))[1] == "cervena", "fotka po presune", 60, 1)
+    s.ok("fotka ide s receptom k sebe aj späť do rodiny")
+
+    # Vzhľad: deň, noc, telefón aj počítač.
+    otvor(otec)
+    ma(otec, "cervena")
+    for z in (mama, otec):
+        for rezim in ("light", "dark"):
+            z.s.emulate_media(color_scheme=rezim)
+            z.s.wait_for_timeout(300)
+            z.fot(str(s.priecinok / f"v4-fotka-{'telefon' if z is mama else 'pocitac'}-{rezim}.png"))
+        z.s.emulate_media(color_scheme="light")
+
+    # Odstránenie klávesnicou.
+    otec.tl("Fotka receptu").focus()
+    otec.s.keyboard.press("Enter")
+    s.over([x.strip() for x in otec.s.get_by_role("menuitem").all_inner_texts()] == ["Vybrať inú", "Otočiť doprava", "Odstrániť fotku"], "na počítači sa Odfotiť neponúka")
+    otec.s.keyboard.press("End")
+    otec.s.keyboard.press("Enter")
+    otec.s.get_by_text("Zmizne aj ostatným a nedá sa vrátiť.").wait_for()
+    otazka(otec, "Odstrániť fotku")
+    for z in (otec, mama):
+        cakaj(lambda: malovany(z), f"{z.meno}: maľovaný obrázok", 60)  # noqa: B023
+    s.over(otec.tl("Pridať fotku").count() == 1, "po odstránení je u oboch zase maľovaný obrázok a fotka sa dá pridať znova")
+    s.bez_chyb()
 
 
 def skuska_v4(s: Skuska) -> None:
@@ -3764,6 +4177,7 @@ def skuska_v4(s: Skuska) -> None:
         z.s.keyboard.press("Escape")
         z.s.locator("dialog[open]").wait_for(state="detached")
     s.over(zle == [], "dvojnásobné písmo: " + ("všetko sa zmestí" if not zle else "; ".join(zle)))
+
     s.bez_chyb()
 
 
@@ -4907,7 +5321,7 @@ def skuska_u3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
 )}
 ZOSTAVA = Path()
 

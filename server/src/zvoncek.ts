@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// Zvonček nákupu (0019): kedy a ktorému zariadeniu rodiny odovzdať jeho vlastný balík s pevnou vetou. Zvonček zariadenia
-// (adresa, balík, lístky) je v `meta` vlastný riadok, mení sa asi raz za desať dní. Kedy sa má zvoniť, je v jednom riadku
-// pre všetky, takže zazvonenie stojí rovnako pri dvoch aj pri dvadsiatich zariadeniach.
+// Zvonček nákupu (0019) a pridelenej pripomienky (0022): kedy a ktorému zariadeniu rodiny odovzdať jeho vlastný balík
+// s pevnou vetou. Zvonček zariadenia (adresa, balík, lístky) je v `meta` vlastný riadok, mení sa asi raz za desať dní. Kedy
+// sa má zvoniť, je v jednom riadku pre všetky aj pre oba druhy, takže zazvonenie stojí rovnako pri dvoch aj pri dvadsiatich
+// zariadeniach a strop odchádzajúcich požiadaviek platí spolu.
 import { adresaSluzby, type Bajty, BUDIKY, DEN, HODINA, type IdHex, naB64, type OknoZvonceka, type SpravaZvoncek, type SpravaZvoncekMam, zB64, ZVONCEK } from '@poznamkovnik/protokol'
 import type { VysledokDorucenia } from './budiky'
 import { denUtc } from './hodiny'
@@ -15,11 +16,31 @@ export const ODSTUP = 10 * MINUTA
 export const OPAKUJ_PO = 30 * MINUTA
 export const OPAKOVANI = 10
 export const ZA_DEN = 20
-/** Neskôr by upozornenie už nikomu nepomohlo. */
+/** Neskôr by upozornenie na nákup už nikomu nepomohlo. Pridelená pripomienka platí, kým sa nezačnú tiché hodiny. */
 const PLATNOST = 4 * HODINA
 const ZNOVA_PO = [MINUTA, 5 * MINUTA] as const
 /** Bezplatný plán dovolí jednému prebudeniu 50 odchádzajúcich požiadaviek. */
 const NARAZ = 40
+
+export type DruhZvonceka = 'nakup' | 'pripomienky'
+/**
+ * Kľúč zvončeka v stave zvonení: nákup má holé Id zariadenia, ako vo verzii 0.3.0, pripomienky pred ním predponu. Riadok
+ * pripomienok sa nesmie začínať na `zvoncek:`, tá istá verzia by ním zvonila na nákup.
+ */
+export type KlucZvonceka = string
+const PRIPOMIENKY = 'p:'
+const RIADKY: Readonly<Record<DruhZvonceka, string>> = { nakup: 'zvoncek:', pripomienky: 'zvoncek-pripomienky:' }
+
+export const klucZvonceka = (druh: DruhZvonceka, zariadenie: IdHex): KlucZvonceka => (druh === 'nakup' ? zariadenie : PRIPOMIENKY + zariadenie)
+export const druhZvonceka = (kluc: KlucZvonceka): DruhZvonceka => (kluc.startsWith(PRIPOMIENKY) ? 'pripomienky' : 'nakup')
+export const zariadenieZvonceka = (kluc: KlucZvonceka): IdHex => (druhZvonceka(kluc) === 'nakup' ? kluc : kluc.slice(PRIPOMIENKY.length))
+/** Riadok v `meta`, v ktorom je zvonček uložený. */
+export const riadokZvonceka = (kluc: KlucZvonceka): string => RIADKY[druhZvonceka(kluc)] + zariadenieZvonceka(kluc)
+/** Kľúč zvončeka, ktorý je v riadku `meta`; `undefined`, keď v ňom zvonček nie je. */
+export function klucZRiadku(riadok: string): KlucZvonceka | undefined {
+  for (const [druh, zaciatok] of Object.entries(RIADKY)) if (riadok.startsWith(zaciatok)) return klucZvonceka(druh as DruhZvonceka, riadok.slice(zaciatok.length))
+  return undefined
+}
 
 /** Uložené zvončeky zariadení; mení ich len ich zariadenie. */
 export interface Zvoncek {
@@ -49,12 +70,13 @@ export interface StavZvonceka {
   readonly riadkov: number
   /** Kedy treba trvalo zmazať náhrobky; `null` = žiadne nečakajú. */
   readonly zmazat: number | null
-  readonly zariadenia: Readonly<Record<IdHex, Zvonenie>>
+  readonly zariadenia: Readonly<Record<KlucZvonceka, Zvonenie>>
 }
-export type Zvonceky = ReadonlyMap<IdHex, Zvoncek>
+export type Zvonceky = ReadonlyMap<KlucZvonceka, Zvoncek>
+export const zvoncekyDruhu = (zvonceky: Zvonceky, druh: DruhZvonceka): Zvonceky => new Map([...zvonceky].filter(([kluc]) => druhZvonceka(kluc) === druh))
 
 export interface Zazvonenie {
-  readonly zariadenie: IdHex
+  readonly kluc: KlucZvonceka
   readonly podpis: string
   readonly adresa: URL
   readonly hlavicky: Readonly<Record<string, string>>
@@ -72,11 +94,11 @@ export function dnesnyStav(s: StavZvonceka, cas: number): StavZvonceka {
 const koniec = (z: Zvoncek): number => z.okna.at(-1)?.do ?? 0
 export const mamZvoncek = (z: Zvoncek | undefined, stav: Zvonenie | undefined): SpravaZvoncekMam => ({ podpis: z?.podpis ?? null, do: z ? koniec(z) : 0, zruseny: !z && stav?.zruseny !== undefined })
 
-/** Zvonček zo správy zariadenia, alebo prečo sa neprijme. */
-export function zoSpravy(s: SpravaZvoncek, clen: IdHex, zariadenie: IdHex, ostatne: Zvonceky, cas: number): Zvoncek | 'nespravne' | 'plny' {
+/** Zvonček zo správy zariadenia, alebo prečo sa neprijme. `rovnake` sú uložené zvončeky toho istého druhu. */
+export function zoSpravy(s: SpravaZvoncek, clen: IdHex, kluc: KlucZvonceka, rovnake: Zvonceky, cas: number): Zvoncek | 'nespravne' | 'plny' {
   if (s.adresa === null || s.kluc === null || !adresaSluzby(s.adresa)) return 'nespravne'
   if (s.okna[0]!.od < cas - DEN || s.okna.at(-1)!.do > cas + ZVONCEK.dopredu + DEN) return 'nespravne'
-  if ([...ostatne].filter(([id, z]) => id !== zariadenie && z.clen === clen).length >= BUDIKY.zariadeni) return 'plny'
+  if ([...rovnake].filter(([k, z]) => k !== kluc && z.clen === clen).length >= BUDIKY.zariadeni) return 'plny'
   return { clen, podpis: s.podpis, adresa: s.adresa, kluc: naB64(s.kluc), opakovat: s.opakovat, okna: s.okna, balik: naB64(s.upozornenia[0]!) }
 }
 
@@ -94,7 +116,7 @@ const vOkne = (z: Zvoncek, cas: number): number | undefined => {
   return o && Math.max(o.od, cas)
 }
 
-/** Niekto pridal vec: komu a kedy zazvoniť. Keď sa nič nemení, vráti ten istý stav a nič sa nezapíše. */
+/** Niekto pridal vec alebo pridelil pripomienku: komu a kedy zazvoniť. Keď sa nič nemení, vráti ten istý stav a nič sa nezapíše. */
 export function zazvon(doteraz: StavZvonceka, zvonceky: Zvonceky, komu: (clen: IdHex) => boolean, cas: number): StavZvonceka {
   const s = dnesnyStav(doteraz, cas)
   const zariadenia = { ...s.zariadenia }
@@ -112,7 +134,7 @@ export function zazvon(doteraz: StavZvonceka, zvonceky: Zvonceky, komu: (clen: I
   return zmena ? { ...s, zariadenia } : doteraz
 }
 
-/** Človek zoznam videl na niektorom zo svojich zariadení. */
+/** Človek nové videl na niektorom zo svojich zariadení; `zvonceky` sú len toho druhu, ktorého sa to týka. */
 export function videne(s: StavZvonceka, zvonceky: Zvonceky, clen: IdHex): StavZvonceka {
   const jeho = Object.entries(s.zariadenia).filter(([id, z]) => z.kedy !== undefined && zvonceky.get(id)?.clen === clen)
   if (jeho.length === 0) return s
@@ -122,7 +144,7 @@ export function videne(s: StavZvonceka, zvonceky: Zvonceky, clen: IdHex): StavZv
 export const zvoniNajskor = (s: StavZvonceka): number | null => Object.values(s.zariadenia).reduce<number | null>((von, { kedy }) => (kedy === undefined ? von : Math.min(von ?? Infinity, kedy)), null)
 /** Kedy zabudnúť prvý zvonček, ktorý už nemá lístok. */
 export const konciNajskor = (zvonceky: Zvonceky): number | null => [...zvonceky.values()].reduce<number | null>((von, z) => Math.min(von ?? Infinity, koniec(z)), null)
-export const skoncene = (zvonceky: Zvonceky, cas: number): IdHex[] => [...zvonceky].filter(([, z]) => koniec(z) <= cas).map(([id]) => id)
+export const skoncene = (zvonceky: Zvonceky, cas: number): KlucZvonceka[] => [...zvonceky].filter(([, z]) => koniec(z) <= cas).map(([id]) => id)
 
 /**
  * Čo odovzdať teraz a stav, v ktorom je to už odovzdané. Zapíše sa skôr, než sa zavolá služba: keby objekt medzitým
@@ -152,13 +174,13 @@ export function splatneZvonenia(doteraz: StavZvonceka, zvonceky: Zvonceky, cas: 
     const dalsie = zostava > 0 ? vOkne(z, cas + OPAKUJ_PO) : undefined
     zariadenia[id] = { ...ostatne, naposledy: cas, dnes: (stav.dnes ?? 0) + (stav.pokusov ? 0 : 1), ...(dalsie === undefined ? {} : { kedy: dalsie, este: zostava - 1 }) }
     komu.push({
-      zariadenie: id, podpis: z.podpis, adresa, balik: zB64(z.balik),
+      kluc: id, podpis: z.podpis, adresa, balik: zB64(z.balik),
       hlavicky: {
         authorization: `vapid t=${okno.listok}, k=${z.kluc}`,
         'content-type': 'application/octet-stream',
         'content-encoding': 'aes128gcm',
         // V tichých hodinách nepríde ani to, čo služba nestihla doručiť skôr.
-        ttl: String(Math.floor(Math.min(PLATNOST, okno.do - cas) / 1000)),
+        ttl: String(Math.floor(Math.min(druhZvonceka(id) === 'nakup' ? PLATNOST : Infinity, okno.do - cas) / 1000)),
         urgency: 'high',
         // Kým je telefón vypnutý, u služby čaká len posledné. Hodnota nesmie službe povedať, o čo ide, tá ju vidí nezašifrovanú.
         topic: z.podpis,
@@ -171,31 +193,31 @@ export function splatneZvonenia(doteraz: StavZvonceka, zvonceky: Zvonceky, cas: 
 /** Čo z odovzdávania vyplynulo: komu skúsiť znova a čí odber už neplatí. Úspech nič nemení. */
 export function poZvoneni(
   s: StavZvonceka, zvonceky: Zvonceky, vysledky: readonly (Zazvonenie & { readonly vysledok: VysledokDorucenia })[], cas: number,
-): { readonly stav: StavZvonceka; readonly zrusene: readonly IdHex[] } {
+): { readonly stav: StavZvonceka; readonly zrusene: readonly KlucZvonceka[] } {
   const zariadenia = { ...s.zariadenia }
-  const zrusene: IdHex[] = []
+  const zrusene: KlucZvonceka[] = []
   let zmena = false
   for (const v of vysledky) {
     // Medzitým si zariadenie mohlo zvonček vymeniť alebo zrušiť.
-    if (zvonceky.get(v.zariadenie)?.podpis !== v.podpis) continue
-    const stav = zariadenia[v.zariadenie] ?? {}
+    if (zvonceky.get(v.kluc)?.podpis !== v.podpis) continue
+    const stav = zariadenia[v.kluc] ?? {}
     if (v.vysledok === 'zruseny_odber') {
-      zariadenia[v.zariadenie] = { zruseny: v.podpis }
-      zrusene.push(v.zariadenie)
+      zariadenia[v.kluc] = { zruseny: v.podpis }
+      zrusene.push(v.kluc)
       zmena = true
     }
     const po = v.vysledok === 'znova' ? ZNOVA_PO[stav.pokusov ?? 0] : undefined
     if (po !== undefined) {
-      zariadenia[v.zariadenie] = { ...stav, pokusov: (stav.pokusov ?? 0) + 1, kedy: Math.min(cas + po, stav.kedy ?? Infinity) }
+      zariadenia[v.kluc] = { ...stav, pokusov: (stav.pokusov ?? 0) + 1, kedy: Math.min(cas + po, stav.kedy ?? Infinity) }
       zmena = true
     } else if (stav.pokusov !== undefined && v.vysledok !== 'zruseny_odber') {
       const { pokusov: _, ...ostatne } = stav
-      zariadenia[v.zariadenie] = ostatne
+      zariadenia[v.kluc] = ostatne
       zmena = true
     }
   }
   return { stav: zmena ? { ...s, zariadenia } : s, zrusene }
 }
 
-/** Stav bez zariadení, ktoré už zvonček nemajú; `zruseny` ostáva, aby sa o tom zariadenie dozvedelo. */
-export const bezZvoncekov = (s: StavZvonceka, ids: readonly IdHex[]): StavZvonceka => ({ ...s, zariadenia: Object.fromEntries(Object.entries(s.zariadenia).filter(([id]) => !ids.includes(id))) })
+/** Stav bez zvončekov, ktoré už nie sú; `zruseny` ostáva, aby sa o tom zariadenie dozvedelo. */
+export const bezZvoncekov = (s: StavZvonceka, ids: readonly KlucZvonceka[]): StavZvonceka => ({ ...s, zariadenia: Object.fromEntries(Object.entries(s.zariadenia).filter(([id]) => !ids.includes(id))) })

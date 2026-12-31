@@ -165,6 +165,7 @@ export const de: TextyPripomienok = {
       telefon_obmedzene: 'Das Handy lässt Poznámkovník nicht im Hintergrund arbeiten. Ändern kannst du das in seinen Einstellungen.',
     },
     inemu: 'Wer Poznámkovník geschlossen hat, erfährt davon erst beim Öffnen. Erledigt es inzwischen jemand, kann das Handy bei den anderen trotzdem klingeln.',
+    clenovi: 'Sind Mitteilungen eingeschaltet, meldet sich das Handy gleich. Sonst ist es beim Öffnen von Poznámkovník zu sehen.',
     nastaveniaTelefonu: 'Handy-Einstellungen öffnen',
     ineZariadenie: 'Eine Erinnerung von einem anderen Gerät meldet das Handy erst, nachdem du Poznámkovník darauf geöffnet hast.',
     vybaveneInde: 'Wenn eine Erinnerung inzwischen von jemand anderem oder von dir auf einem anderen Gerät erledigt wird, kann die Mitteilung trotzdem kommen. Nach dem Öffnen siehst du, ob sie erledigt ist.',
@@ -188,6 +189,12 @@ export const de: TextyPripomienok = {
     opakovat: 'Jede halbe Stunde erinnern, bis ich die Liste öffne',
     opakovatPopis: 'In den Ruhezeiten bleibt es still.',
     ponuka: 'Möchtest du von neuen Sachen erfahren, auch wenn die App geschlossen ist?',
+  },
+
+  pridelene: {
+    kanal: 'Neues von der Familie',
+    balik: 'Jemand aus der Familie hat dir eine Erinnerung zugeteilt.',
+    upozornit: 'Benachrichtigen, wenn mir jemand eine Erinnerung zuteilt',
   },
 
   balik: {

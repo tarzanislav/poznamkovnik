@@ -17,3 +17,9 @@ export const jeFotka = (r: RiadokDokumentu): boolean => r.druh === DOKUMENT_FOTK
 export const velkostFotky = (r: RiadokDokumentu): number => cislo(objekt(r.hlavicka)['bajty']) + REZIA_FOTKY
 /** Koľko bajtov fotiek sa na server ešte zmestí tak, aby textom ostala rezerva. */
 export const volneNaServeri = (k: KvotaPriestoru): number => k.zmeny_max * (1 - REZERVA_TEXTU) - k.zmeny
+
+/** Fotky v poradí, v akom ich niekto pridal; množina v dokumente poradie nemá. Staršie čas nemajú a sú prvé. */
+export function podlaPridania(fotky: readonly string[], info: Readonly<Record<string, unknown>>): string[] {
+  const kedy = (id: string): number => cislo(objekt(info[id])['pridane'])
+  return [...fotky].sort((a, b) => kedy(a) - kedy(b) || (a < b ? -1 : 1))
+}

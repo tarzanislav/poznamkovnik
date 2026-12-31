@@ -12,6 +12,7 @@
   import type { MenoIkony } from '../../prvky/ikony'
   import Okno from '../../prvky/Okno.svelte'
   import Otazka from '../../prvky/Otazka.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import Znak from '../../prvky/Znak.svelte'
   import Pripojenie from '../../start/Pripojenie.svelte'
   import OknoClena from './OknoClena.svelte'
@@ -128,7 +129,7 @@
     </section>
   {:else if rodina.nacitane}
     <section class="uvod harok">
-      <div class="znaky" aria-hidden="true"><Znak meno="M" farba={2} velkost={52} /><Znak meno="O" farba={0} velkost={52} /><Znak meno="E" farba={3} velkost={52} /></div>
+      <div class="obraz"><Kresba meno="prazdne-rodina" velkost={150} scena /></div>
       <h2>{txt().rodina.uvodNadpis}</h2>
       <p>{txt().rodina.uvodText}</p>
       <button class="tl hlavne siroke" onclick={() => (okno = 'zaloz')}>{txt().rodina.zalozit}</button>
@@ -284,11 +285,8 @@
     margin-bottom: var(--m-2);
     color: var(--text-2);
   }
-  .znaky {
-    display: flex;
-  }
-  .znaky :global(svg:not(:first-child)) {
-    margin-left: -10px;
+  .obraz {
+    height: 150px;
   }
   .kod {
     display: grid;

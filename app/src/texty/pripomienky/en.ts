@@ -167,6 +167,7 @@ export const en: TextyPripomienok = {
       telefon_obmedzene: 'This phone doesn’t let Poznámkovník run in the background. You can change that in the phone’s settings.',
     },
     inemu: 'Anyone who has Poznámkovník closed will find out when they open it. If someone gets it done first, the others’ phones may still ring.',
+    clenovi: 'If they have notifications on, their phone will alert them in a moment. Otherwise they’ll see it when they open Poznámkovník.',
     nastaveniaTelefonu: 'Open phone settings',
     ineZariadenie: 'The phone will only tell you about a reminder written on another device once you open Poznámkovník on it.',
     vybaveneInde: 'If someone else gets a reminder done first, or you do on another device, the alert may still come. Open it to see whether it’s done.',
@@ -190,6 +191,12 @@ export const en: TextyPripomienok = {
     opakovat: 'Remind me every half hour until I open the list',
     opakovatPopis: 'It stays silent during quiet hours.',
     ponuka: 'Do you want to know about new items even when the app is closed?',
+  },
+
+  pridelene: {
+    kanal: 'News from the family',
+    balik: 'Someone in your family gave you a reminder.',
+    upozornit: 'Notify me when someone gives me a reminder',
   },
 
   balik: {

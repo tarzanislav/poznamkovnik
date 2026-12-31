@@ -19,8 +19,8 @@ Každý test má stav: `caka` (ešte nie je napísaný alebo jeho časť jadra n
 | --- | --- |
 | **B** (synchronizácia medzi dvoma skutočnými zariadeniami) | K1–K5, K7; S1–S6, S10, S11, S24; U1–U4, U8; P1–P5, P10; V1, V2 |
 | **C** (aktualizácia a začiatok skúšky v rodine) | A1–A10; K6, K8–K10; S7, S12–S16, S21, S22, S25–S27, S29, S30, S35, S38; U5, U7, U9, U11; P6–P9, P11–P13, P17, P18; R1–R6, R8, R9, R20, R21, R23–R25; V3, V6, V7, V9–V12, V14–V22 |
-| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10, U30–U36; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R80–R99; V5 (vypnuté prílohy), V8, V13 |
-| pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; R100–R104 (0019, celú cestu v prehliadači skúša časť `y2` Skúšobne); V23–V28; E16 |
+| **D** (pred odovzdaním rodine) | O1–O7; S8, S9, S17–S20, S23, S31, S33, S34; U6, U10, U30–U36; P14–P16; R7, R10–R19, R22, R27–R37, R44–R67, R72, R80–R99, R110–R116; V5 (vypnuté prílohy), V8, V13 |
+| pred zapnutím upozornení (0009 B6) | K12–K14; R38–R43; R100–R104 (0019, celú cestu v prehliadači skúša časť `y2` Skúšobne); R120–R125 (0022, časť `y3`); V23–V28; E16 |
 | neskôr | V4, S28, S32, V5 (zapnutie) – so zapnutím príloh |
 
 ## Ako testy bežia
@@ -29,9 +29,9 @@ Vitest; klient s `fake-indexeddb` a náhradou `navigator.locks`, server je skuto
 
 **S2** beží v troch režimoch: *pôvodné časovanie* (rýchlosť úložiska závisí od stroja), *riadené plánovanie* (celý priebeh vrátane rýchlosti úložiska určuje semienko, zlyhanie sa dá presne zopakovať; `test/pomocky/plan.ts`) a *zlyhávajúce úložisko* (to isté, ale 2 % zápisov zlyhá pri potvrdení). Bežné spustenie berie prvé dve semienka. Celok sa spúšťa po každej zmene synchronizácie alebo dokumentov a pred každým vydaním: `SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts` (jedno semienko: `SEMIENKO=17 SEMIENOK=1`, jeden režim: `PLAN=povodny`, `riadeny` alebo `zlyhania`).
 
-**Pred vydaním 0.2.0** (24. 12. 2026) na kóde 3c8328a prešli semienka 1 až 14 vo všetkých sériách (S2, R33, R53, R57, R63, R67; 2 aj 4 zariadenia, spolu 364 testov), chyba sa nenašla. Semienka 15 až 50 vtedy nebežali: miestny stroj bol preťažený a séria sa ukončila. **25. 12. 2026 nad spojeným celkom** (e125a99, všetky moduly aj fotky) prešli na GitHube semienka 1 až 50 a 201 až 218 vo všetkých sériách. Predtým dlhá séria našla štyri chyby, ktoré bežné skúšky nezachytili: U32, U33, U34 a R94. **26. 12. 2026 po nezávislej kontrole fotiek** (204b7e1) tie isté semienka znova: prešlo všetko okrem jedného prípadu receptov (semienko 24), v ktorom skúška sama napísala množstvo „0“ a potom čakala, že staršie príspevky receptov platia ďalej. Vstup skúšky je opravený, aplikácia sa nemenila.
+**Pred vydaním 0.2.0** (24. 12. 2026) na kóde 3c8328a prešli semienka 1 až 14 vo všetkých sériách (S2, R33, R53, R57, R63, R67; 2 aj 4 zariadenia, spolu 364 testov), chyba sa nenašla. Semienka 15 až 50 vtedy nebežali: miestny stroj bol preťažený a séria sa ukončila. **25. 12. 2026 nad spojeným celkom** (e125a99, všetky moduly aj fotky) prešli na GitHube semienka 1 až 50 a 201 až 218 vo všetkých sériách. Predtým dlhá séria našla štyri chyby, ktoré bežné skúšky nezachytili: U32, U33, U34 a R94. **26. 12. 2026 po nezávislej kontrole fotiek** (204b7e1) tie isté semienka znova: prešlo všetko okrem jedného prípadu receptov (semienko 24), v ktorom skúška sama napísala množstvo „0“ a potom čakala, že staršie príspevky receptov platia ďalej. Vstup skúšky je opravený, aplikácia sa nemenila. **30. 12. 2026 pred vydaním 0.3.0** (4bd1306) prešli na GitHube nové semienka 301 až 348 vo všetkých sériách, chyba sa nenašla.
 
-**Skutočný prechod** (časti j12 až j14 Skúšobne, `skusky/prechod.py`) dopĺňa vzorky z testu S7: aplikácia aj server sa zostavia z kódu vydania, ktoré majú ľudia (commit je v súbore napevno), cez obrazovku sa v nich vyrobí všetko, čo vedia, a na tej istej adrese sa nasadí tento kód. Porovnáva sa telo každej poznámky aj s úpravou textu, každá vec na každom zozname, zošity a kôš, tiež bez internetu. Časť j13 drží v rodine obe verzie naraz, časť j14 vráti server na vydanú verziu a zasa späť. To isté v obale pre Android skúša emulátor (`src-tauri/nastroje/skuska_emulator.mjs`, krok „skutočný prechod“).
+**Skutočný prechod** (časti j12 až j15 Skúšobne, `skusky/prechod.py`) dopĺňa vzorky z testu S7: aplikácia aj server sa zostavia z kódu vydania, ktoré majú ľudia (commit je v súbore napevno), cez obrazovku sa v nich vyrobí všetko, čo vedia, a na tej istej adrese sa nasadí tento kód. Porovnáva sa telo každej poznámky aj s úpravou textu, každá vec na každom zozname, zošity a kôš, tiež bez internetu. Časť j13 drží v rodine obe verzie naraz, časť j14 vráti server na vydanú verziu a zasa späť, časť j15 to isté urobí s verziou, z ktorej vyšiel zvonček pridelených pripomienok (0022). To isté v obale pre Android skúša emulátor (`src-tauri/nastroje/skuska_emulator.mjs`, krok „skutočný prechod“).
 
 `stav(Z)` = kanonický JSON všetkých dokumentov zariadenia a jeho SHA-256.
 
@@ -139,6 +139,7 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | U34 | **Zápis zlyhá a riadok zoznamu v tej istej chvíli uloží iný zápis** (príjem, potvrdenie). | Zoznam ukazuje, čo je v poznámke naozaj, hneď aj po páde; neuložená zmena v ňom neostane. | R57 semienko 8 | hotovy |
 | U35 | **U32 pri otvorenej poznámke:** prvá zmena sa neuloží a čaká v pamäti, tá istá sa urobí znova. | Druhá je potvrdená, až keď je uložená aj prvá. | KONTROLA-8, M10 | hotovy |
 | U36 | **Okno, v ktorom sa nezačína:** karta v prehliadači čaká na pridanie na plochu a pustí zariadenie. | Iné okno ho otvorí čisté a založí účet; karta v ňom nič nenechala. | 0018 | hotovy |
+| U37 | **Druhá kópia otvorenej poznámky** (lístok na ploche): píše sa do kópie aj do okna naraz; pád hneď po potvrdení; zmena bez základu, plné úložisko, zatvorená poznámka. | Oba texty ostanú, sú uložené a odídu na druhé zariadenie; čas úpravy sa zmení. Zmena bez základu sa odmietne; neuložená ostane v pamäti a uloží sa neskôr. | 0023 | hotovy |
 
 ## P – Párovanie a záchrana
 
@@ -262,6 +263,19 @@ Stĺpec **Nález** hovorí, ktorý blokujúci nález kontroly test zachytáva.
 | R102 | **Koľko sa zvoní** (server Z1–Z4, Z8, Z9): desať vecí po sebe, ďalšie do desiatich minút, celý deň pridávania, tiché hodiny, opakovanie každú polhodinu. | Jedno zazvonenie všetkým ostatným, nikdy tomu, kto pridal; odstup 10 minút, najviac 20 za deň; v tichých hodinách nič; opakovanie skončí pohľadom na zoznam alebo samo. Zazvonenie stojí pár riadkov a trvalé mazanie neposúva. | 0019 | hotovy |
 | R103 | **Čo ostane na serveri** (Z5, Z6, Z10): odobratý člen, odpojené zariadenie, vypnutie, koniec lístkov, odmietnutý odber, server bez doručovania. | Nič. Odmietnutý odber sa zariadeniu ohlási, vymení sa a ten istý sa nevráti. | 0019 | hotovy |
 | R104 | **Pokazená správa a zazvonenie bez práva** (Z7), šieste zariadenie člena. | Odmietne sa, nikomu nezazvoní. | 0019 | hotovy |
+| R110 | **Fotka receptu:** rodinný recept a recept len pre mňa; dospelý, dieťa, vlastné druhé zariadenie; recept potom upraví a fotku otočí niekto iný; reštart. | Fotku vidí každý, kto vidí recept, v zozname aj v detaile; úprava receptu ju nechá; väčšia ostáva v zariadení, kde vznikla; von nejde nič čitateľné. | 0021 | hotovy |
+| R111 | **Presun receptu s fotkou** do rodiny, kôš a vrátenie iným členom, odchod z rodiny s kópiou, odstránenie z kópie, trvalé zmazanie. | Fotka ide s receptom; z kópie odstránená ostane rodine; po trvalom zmazaní receptu sa miesto uvoľní aj po nej. | 0021 | hotovy |
+| R112 | **Súbežne bez internetu:** dvaja vymenia fotku; jeden ju odstráni a druhý otočí; jeden zmaže recept a druhý mu pridá fotku. Potom ďalších päť po sebe z dvoch zariadení. | Ostanú obe nové a hlavná je všade tá istá; odstránená sa nevráti; po obnovení receptu je pri ňom aj neskorá; poradie určuje pridanie. | S21, 0021 | hotovy |
+| R113 | **Plné miesto na fotky** pri fotkách v poznámke aj receptoch; miesto sa uvoľní. | Ráta sa spolu; fotka ostane v zariadení a potom odíde sama; recept a nákup idú vždy a iné zariadenie o fotke hovorí pravdu. | 0021 | hotovy |
+| R114 | **Staršia verzia v rodine:** fotku receptu odstráni len v zázname, recept presunie bez obrázka; neznáme pole pri fotke. | Obrázok bez záznamu ide do koša, chýbajúci sa doplní, neznáme pole prežije. | S7, 0021 | hotovy |
+| R115 | **Záloha s fotkou receptu**, ktorú robí ten, kto fotku nepridal; dovoz na iný účet dvakrát. | Fotka aj otočenie sa vrátia, ostatným ide prekreslená, druhý dovoz nepridá nič. | U6, 0021 | hotovy |
+| R116 | **Náhodné série** ako R89 nad receptmi (pridanie s výmenou, odstránenie, otočenie, kôš, presun). Celok: `SERIA=fotky-receptov SEMIENOK=50 pnpm exec vitest run packages/jadro/test/zbiehanie.test.ts`. | To isté ako R89. | 0021 | hotovy |
+| R120 | **Komu zazvoní pridelená pripomienka:** pridelenie, zmena príjemcu, zrušenie, premenovanie, „Beriem“, vybavenie, zmazanie a vrátenie, vec len pre dospelých, môj priestor; bez internetu, po odchode z aplikácie a po reštarte. | Len tomu, komu vec patrí vo chvíli odoslania, raz a až po potvrdení zmeny; nikdy sebe, dieťaťu na vec dospelých ani za zmenu, ktorá sa pridelenia netýka. | 0022 | hotovy |
+| R121 | **Pridelené som videl:** na zozname, ťuknutím na „Beriem“, v ozname, bez internetu; vec otvorí ten, komu nepatrí. | Server sa to dozvie raz a až po zazvonení, o nákupe tým nepovie nič. Cudzie otvorenie nikoho neumlčí. | 0022 | hotovy |
+| R122 | **Druhý zvonček zariadenia:** zapnutie, vypnutie voľby, modulu a nákupu, skrytý text, odchod z účtu. | Balík má pevnú vetu a otvorí Pripomienky; oba zvončeky sú od seba nezávislé, bez zmeny sa nič neposiela a po vypnutí server zabudne. | 0022 | hotovy |
+| R123 | **Koľko zvoní pridelené** (server P1–P3): viac pridelení naraz, viac príjemcov, pridelenie sebe a cudziemu účtu, celý deň prideľovania popri nákupe, tiché hodiny. | Jedno zazvonenie každému vybranému; odstup 10 minút a 20 za deň zvlášť pre každý druh; kto pridelil, na serveri neostane; pár riadkov bez ohľadu na počet zariadení. | 0022 | hotovy |
+| R124 | **Čo z druhého zvončeka ostane na serveri** (P4, P5): odobratý člen, odpojené zariadenie, vypnutie jedného z dvoch, koniec lístkov, odmietnutý odber. | Nič; odmietnutie sa ohlási správou toho druhu, ktorého sa týka. | 0022 | hotovy |
+| R125 | **Rôzne verzie** (P6 a skutočný server): server 0.3.0, server bez doručovania, mená riadkov, šieste zariadenie. | Staršiemu serveru sa nepošle nič nové, nákup zvoní ďalej a po aktualizácii sa staré pridelenia neohlásia. Skutočný návrat servera skúšajú časti `j14` a `j15`. | 0022 | hotovy |
 
 ## V – Server
 
@@ -348,7 +362,7 @@ Pravidlá vlastníka: nikdy nezmazať dáta, nikdy neprerušiť činnosť (`docs
 
 ## W – Aplikácia pre Windows (0015)
 
-Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 a W10 pod novým účtom bez práv správcu, W9 myšou pod prihláseným, ktorému patrí obrazovka.
+Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows.mjs`): W1 až W8 a W10 až W14 pod novým účtom bez práv správcu, W9 a W15 myšou pod prihláseným, ktorému patrí obrazovka.
 
 | # | Vstup | Očakávaný výsledok |
 | --- | --- | --- |
@@ -362,6 +376,11 @@ Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows
 | W8 | Mierka 150 a 200 %. | Nič nepreteká; snímky sú v prílohe behu. |
 | W9 | Pravé tlačidlo na ikone pri hodinách a „Zapísať“; ťuknutie na oznámenie; „Odložiť o hodinu“; „Ukončiť“. | Ponuka je v jazyku aplikácie a otvorí rýchly zápis; ťuknutie otvorí okno s tou pripomienkou; odložená sa odloží bez otvorenia okna; aplikácia sa ukončí. |
 | W10 | Nová verzia: podvrhnuté číslo pri pravom podpise; výpadok uprostred sťahovania; „Použiť“ s otvoreným oknom; výmena so zavretým oknom; nepodarená tichá inštalácia. | Podvrhnutú neponúkne ani nestiahne. Sťahovanie pokračuje tam, kde skončilo. Po výmene beží nová verzia raz, so zavretým oknom ostane zavretá, účet aj telo poznámky sú celé. Po nepodarenej sa spustí doterajšia. |
+| W11 | Lístok na ploche (0023): poznámka prilepená z ponuky; z jeho okna sa volá úschova a ďalšie príkazy hlavného okna, hľadá databáza, hlavná stránka a internet. | Dá sa doň hneď písať. Každý príkaz okrem vlastných štyroch je odmietnutý, databázu ani internet nevidí. |
+| W12 | Hlavné okno zavreté: písanie do lístka, odškrtnutie a pridanie na nákupnom lístku, potom násilné ukončenie aplikácie. | Text je v skrytom hlavnom okne do 100 ms, po novom spustení je v poznámke aj v nákupe všetko. |
+| W13 | Lístok posunutý myšou a šípkami, potom `--na-pozadi`; nové načítanie hlavnej stránky. | Je na tom istom mieste a rovnako veľký do 8 s aj s textom, hlavné okno sa neukáže a klávesnicu nevezme. Po načítaní je každý raz. |
+| W14 | Zmazaná poznámka a „Vrátiť“; kliknutie do lístka; Alt + F4; krížik. | Zmazaná z plochy zmizne a po vrátení je späť na mieste. Alt + F4 aj krížik lístok zložia, aplikácia beží a poznámka ostane. |
+| W15 | Päť lístkov, teda najviac, koľko sa dá: pamäť; hlavné okno cez ne a „Ukázať lístky“; Windows + D tam a späť; menšie rozlíšenie a návrat. | Najviac o 250 MB viac. Lístky idú pred okná, ale nie natrvalo. Po zobrazení plochy na nej ostanú a po návrate okien nezavadzajú. Na menšej obrazovke ich vidno celé a potom sú na svojom mieste. |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 

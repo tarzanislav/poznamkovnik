@@ -7,6 +7,8 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma, type Skratka } from '../../platforma'
   import Prepinac from '../../prvky/Prepinac.svelte'
+  import { KLUC_ZVUKU } from './listky'
+  import { jeNaPloche, naPlochu, VSETKO } from './listky.svelte'
   import { menoSkratky } from './pripoj.svelte'
   import { jePlatna, KLUC_SKRATKY, PREDVOLENA, zKlavesov } from './skratka'
   import { wtxt } from './texty.svelte'
@@ -14,6 +16,8 @@
   const { nastavenia } = jadro()
   const { windows } = platforma
   const t = $derived(wtxt().nastavenie)
+
+  const zvuk = sleduj(() => nastavenia.zariadenie<boolean>(KLUC_ZVUKU, false))
 
   let spusta = $state<boolean>()
   const zistiSpustanie = () => windows?.spustanie().then((v) => (spusta = v), () => {})
@@ -82,6 +86,9 @@
   {#if spusta !== undefined}
     <Prepinac nazov={t.spustanie} popis={t.spustaniePopis} bind:zapnute={() => spusta ?? false, (v) => (spusta = v)} zmena={(ano) => void prepniSpustanie(ano)} />
   {/if}
+  {#if zvuk.nacitane}
+    <Prepinac nazov={t.zvuk} popis={t.zvukPopis} zapnute={zvuk.hodnota ?? false} zmena={(ano) => void skus(() => nastavenia.nastavZariadenie(KLUC_ZVUKU, ano))} />
+  {/if}
   {#if ulozena.nacitane}
     <div class="skratka">
       <Prepinac nazov={t.skratka} popis={skratka ? t.skratkaPopis(menoSkratky(skratka)) : ''} zapnute={skratka !== null} zmena={(ano) => void zapni(ano)} />
@@ -92,6 +99,13 @@
     </div>
   {/if}
   <p class="male tlmene">{t.priHodinach}</p>
+</section>
+
+<section class="harok" aria-label={wtxt().listok.nadpis}>
+  <h2>{wtxt().listok.nadpis}</h2>
+  <Prepinac nazov={txt().moduly.pripomienky} zapnute={jeNaPloche('pripomienky', VSETKO)} zmena={(ano) => naPlochu('pripomienky', VSETKO, ano)} />
+  <Prepinac nazov={txt().moduly.dni} zapnute={jeNaPloche('dni', VSETKO)} zmena={(ano) => naPlochu('dni', VSETKO, ano)} />
+  <p class="male tlmene">{wtxt().listok.akoPrilepit}</p>
 </section>
 
 <style>

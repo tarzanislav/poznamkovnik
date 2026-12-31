@@ -2,4 +2,11 @@
 <resources>
     <!-- Jediná veta, ktorú telefón povie sám, keď plán upozornení nevie prečítať (0009 B3). Znenie stráži app/test/upozornenie.test.ts. -->
     <string name="plan_necitatelny">Open Poznámkovník to keep your reminders coming.</string>
+    <!-- Nákup na ploche (0020): názov v ponuke okienok, opis a veta, kým nie je čo ukázať. -->
+    <string name="plocha_nazov">Shopping</string>
+    <string name="plocha_opis">Your shopping list from Poznámkovník</string>
+    <string name="plocha_otvor">Tap to open Poznámkovník and the list will appear.</string>
+    <string name="plocha_ukazka_1">Milk</string>
+    <string name="plocha_ukazka_2">Bread</string>
+    <string name="plocha_ukazka_3">Apples</string>
 </resources>

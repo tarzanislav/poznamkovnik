@@ -8,21 +8,12 @@ import { PODIEL_FOTIEK } from '../src/dokumenty/fotky'
 import { objekt } from '../src/dokumenty/hodnoty'
 import type { IdPrilohy, Poznamka } from '../src/rozhranie'
 import { kym, pockaj, posun, simulovanyCas } from './pomocky/cas'
+import { bajty, DEN, dni, obrazok, originalTu, riadkyFotiek, vidi, zive } from './pomocky/fotky'
 import { dveZariadenia, nazvy, pis, rodina, rodinny, sukromny } from './pomocky/scenare'
-import type { ServerVPamati } from './pomocky/server'
 import { sparuj, stav, Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
 
 simulovanyCas()
 
-const DEN = 86_400_000
-let poradie = 0
-/** Obrázok, ktorý sa nedá stlačiť a každý je iný. */
-const obrazok = (bajtov: number, type = 'image/webp'): Blob => {
-  let x = 0x9e3779b9 ^ (++poradie * 0x01000193)
-  const b = Uint8Array.from({ length: bajtov }, () => ((x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d) + 0x297a2d39) >>> 13) & 255)
-  return new Blob([b], { type })
-}
-const bajty = async (b: Blob | undefined): Promise<Uint8Array | undefined> => (b === undefined ? undefined : new Uint8Array(await b.arrayBuffer()))
 type P = ReturnType<typeof sukromny>
 async function sFotkou(z: Zariadenie, p: P, nahlad = obrazok(3000), nazov = 'bloček', okruh: 'vsetci' | 'dospeli' = 'vsetci'): Promise<{ n: Poznamka; id: IdPrilohy; mala: Uint8Array; zdielana: boolean }> {
   const n = await pockaj(p.poznamky.vytvor({ nazov, text: 'text' }, { okruh }))
@@ -31,20 +22,7 @@ async function sFotkou(z: Zariadenie, p: P, nahlad = obrazok(3000), nazov = 'blo
 }
 const pridaj = (z: Zariadenie, p: P, id: string, nahlad = obrazok(3000)) =>
   pockaj(z.jadro.prilohy.uloz(obrazok(9000), nahlad, { priestor: p.kontext.id, druh: 'poznamka', id }, { sirka: 1600, vyska: 1200 }))
-const vidi = async (z: Zariadenie, id: IdPrilohy, kde?: string) => bajty(await pockaj(z.jadro.prilohy.nahlad(id, kde)))
 const zaznam = async (p: P, id: string) => pockaj(p.poznamky.jedna(id).pripravene())
-const riadkyFotiek = (z: Zariadenie, priestor: string) => [...(z.jadro.spravca.riadky.get(priestor)?.values() ?? [])].filter((r) => r.druh === 'fotka')
-const zive = (z: Zariadenie, priestor: string) => riadkyFotiek(z, priestor).filter((r) => !r.zmazaneTrvalo && objekt(r.hlavicka)['zmazane'] === undefined)
-/** Uplynú dni so zavretou aplikáciou; server každý deň upratuje. */
-async function dni(kolko: number, s: ServerVPamati, ...z: Zariadenie[]): Promise<void> {
-  for (const x of z) for (const c of [x.jadro.zlozkaSukromneho, x.jadro.zlozkaRodiny]) c?.sync.uspi()
-  for (let i = 0; i < kolko; i++) {
-    await posun(DEN, 3_600_000)
-    s.posunDni(0)
-  }
-  for (const x of z) x.jadro.synchronizacia.teraz()
-  await zosynchronizovane(...z)
-}
 
 test('R80 fotku v rodinnej poznámke prečítajú všetci, čo vidia poznámku, a na vlastnom druhom zariadení tiež; originál ostáva doma', async () => {
   const { s, a, b, d, r } = await rodina({ b: 'dospely', d: 'dieta' })
@@ -384,7 +362,6 @@ test('R88 (časť) zápis prerušený uprostred: fotka bez poznámky ide do koš
   await zosynchronizovane(a, b)
 })
 
-const originalTu = async (z: Zariadenie, id: IdPrilohy) => (await pockaj(z.jadro.prilohy.obsah(id))) !== undefined
 const odlozenych = (z: Zariadenie) => z.jadro.spravca.db.citaj(['prilohy'], async (t) => (await t.kluce('prilohy')).length)
 
 test('R95 originál ostáva v zariadení, kde vznikol, aj keď poznámku presunie iné zariadenie; s odstránenou fotkou zmizne', async () => {

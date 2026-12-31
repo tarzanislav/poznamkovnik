@@ -6,7 +6,7 @@
   import { chod } from '../../lib/cesta.svelte'
   import ObrazokJedla from './ObrazokJedla.svelte'
 
-  let { recept, children }: { recept: Pick<Recept, 'id' | 'nazov' | 'suroviny' | 'kopia_z'>; children: Snippet } = $props()
+  let { recept, children }: { recept: Pick<Recept, 'id' | 'nazov' | 'suroviny' | 'kopia_z' | 'prilohy'>; children: Snippet } = $props()
 </script>
 
 <button class="harok karta" onclick={() => chod('recepty', recept.id)}>

@@ -114,13 +114,21 @@ let mojZamok: Promise<boolean> | undefined
 
 type Sprava = { readonly otazka: string } | { readonly odpoved: string; readonly robi: string | null }
 
+const dotyk = () => (poslednyDotyk = poslednaPritomnost = Date.now())
+const pisanie = () => (poslednePisanie = Date.now())
+
+/** Človek robí v lístku na ploche (Windows). Je to iné okno, ale tá istá aplikácia. */
+export function dotykInde(): void {
+  dotyk()
+  pisanie()
+}
+
 /** Zavolá sa raz pri štarte: okno odteraz odpovedá ostatným a dá o sebe vedieť. */
 export function spustiPokoj(): void {
-  const dotyk = () => (poslednyDotyk = poslednaPritomnost = Date.now())
   // Aplikáciu si práve otvoril alebo sa k nej vrátil, napríklad ťuknutím na upozornenie.
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && (poslednaPritomnost = Date.now()))
   for (const u of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(u, dotyk, { capture: true, passive: true })
-  addEventListener('input', () => (poslednePisanie = Date.now()), { capture: true, passive: true })
+  addEventListener('input', pisanie, { capture: true, passive: true })
   // Výber súboru alebo fotky: v telefóne je vtedy navrchu iná aplikácia, hoci človek je uprostred práce.
   addEventListener(
     'click',

@@ -2,7 +2,7 @@
 
 - Stav: návrh z 24. 12. 2026, čaká na súhlas koordinátora. Kde zadanie nechalo voľnosť, rozhodol pomocník WINDOWS; také miesta sú v časti „Rozhodnuté bez vlastníka“.
 - Súvisí: 0003 §8 (kľúče), 0006 (kedy sa zariadenie pripája), 0009 B3 (budíky), 0014 (rýchly zápis), [nemenné hodnoty](../nemenne-hodnoty.md), [návod](../prevadzka/windows-navod.md).
-- **Teraz v nej nie sú:** lístky na ploche, podpis kódu, Microsoft Store, Linux a Mac.
+- **Teraz v nej nie sú:** podpis kódu, Microsoft Store, Linux a Mac. Lístky na ploche majú vlastné rozhodnutie, [0023](0023-listok-na-ploche.md).
 
 ## Čo človek dostane
 
@@ -109,6 +109,8 @@ Inštalátor nie je podpísaný. Windows preto pri prvom spustení ukáže modr�
 Názvy tlačidiel a správanie Smart App Control sú zo všeobecných znalostí, na slovenskom Windows sme ich nevideli.
 
 ## Lístky na ploche: čo overiť prototypom
+
+Overené, odpovede sú v [0023](0023-listok-na-ploche.md).
 
 Jadro smie bežať v zariadení len raz (0002 §4.1), lístok ho preto neotvára: údaje mu posiela a zápisy od neho berie hlavné okno, ktoré teraz žije aj skryté. Skôr než sa začne programovať, treba na skutočnom Windows zistiť:
 

@@ -133,7 +133,7 @@ export function pytajHned(html: string): string {
  */
 export const SKUPINY = [
   { name: 'ucet', test: /\/node_modules\/@noble\/|\/jadro\/src\/(sifrovanie\/(primitiva|kluce|karta|zachrana)|ucet\/(zariadenie|klucenka)|dokumenty\/hodnoty)\.ts$|\/protokol\/src\/(podpisy|typy|konstanty)\.ts$/ },
-  { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!soket)[\w-]+|(dni|rozpocet)\/zaznamy|napady\/(napady|zaznamy)|pripomienky\/(balik|obsah|vyber|dorucovanie|telefon|upozornenia|zvoncek))\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy|spravy|polia|budiky|zvoncek)\.ts$/ },
+  { name: 'jadro', test: /\/node_modules\/loro-crdt\/web\/.*\.js$|\/jadro\/src\/(cele|jadro|telo|hladany-text|zip|zamok|dokumenty\/(?!hodnoty)[\w-]+|sifrovanie\/(?!primitiva|kluce|karta|zachrana)[\w-]+|ucet\/(?!zariadenie|klucenka)[\w-]+|moduly\/(?!nastavenia-zariadenia)[\w-]+|odkazy\/[\w-]+|siet\/(?!soket)[\w-]+|(dni|rozpocet)\/zaznamy|napady\/(napady|zaznamy)|pripomienky\/(balik|obsah|vyber|dorucovanie|telefon|upozornenia|zvoncek[\w-]*))\.ts$|\/protokol\/src\/(obalka|retaz|schranka|odkazy|spravy|polia|budiky|zvoncek)\.ts$/ },
   { name: 'poznamky', test: /\/app\/src\/(moduly\/poznamky\/(?!logika)[\w-]+|kostra\/NovyPrehlad|prvky\/VyberFarby|lib\/postupne\.svelte)\.(svelte|ts)(\?|$)/ },
   // Prehľad je u nových ľudí prvá obrazovka; riadky pripomienok potrebuje o chvíľu aj pruh s upozornením.
   { name: 'ulohy', test: /\/app\/src\/moduly\/pripomienky\/(logika|ukony|dni|zdroje\.svelte|texty\.svelte|Riadok|StavPridelenia|OknoOdlozenia)\.(svelte|ts)(\?|$)|\/jadro\/src\/(pripomienky\/(cas|ics|opakovanie|plan|ticho|zaznamy)|dni\/dni|rozpocet\/platby)\.ts$/ },
@@ -157,7 +157,7 @@ export function vKruhu(importy: ReadonlyMap<string, readonly string[]>): readonl
 }
 
 /** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
-const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|pocasie|jedlo)-.*\.webp$/
+const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|pocasie|jedlo|kresba)-.*\.webp$/
 
 function suboryPriecinka(kde: string, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))

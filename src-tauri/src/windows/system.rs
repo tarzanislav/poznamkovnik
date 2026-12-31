@@ -10,6 +10,7 @@ use windows::core::{w, Result, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, WAIT_OBJECT_0};
 use windows::Win32::Graphics::Dwm::{
     DwmSetWindowAttribute, DWMWA_CAPTION_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE,
+    DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
 };
 use windows::Win32::System::Registry::{
     RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_ROUTINE_FLAGS,
@@ -326,8 +327,13 @@ pub fn ofarbi(okno: HWND, tmavy: bool, rgb: [u8; 3]) {
     for (co, hodnota) in [
         (DWMWA_USE_IMMERSIVE_DARK_MODE, u32::from(tmavy)),
         (DWMWA_CAPTION_COLOR, r | g << 8 | b << 16),
+        // Lístok nemá záhlavie, o zaoblené rohy si musí povedať. Windows 10 ich nemá a nič sa nestane.
+        (
+            DWMWA_WINDOW_CORNER_PREFERENCE,
+            DWMWCP_ROUND.0.unsigned_abs(),
+        ),
     ] {
-        // SAFETY: obe vlastnosti čítajú štyri bajty.
+        // SAFETY: všetky tri vlastnosti čítajú štyri bajty.
         let _ = unsafe { DwmSetWindowAttribute(okno, co, (&raw const hodnota).cast(), 4) };
     }
 }

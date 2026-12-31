@@ -433,7 +433,7 @@ it('ikony v lištách podľa jasu pozadia', () => {
 })
 
 describe('budíky v telefóne', () => {
-  const plan = { budiky: [], ticho: [], slova: { kanal: 'Pripomienky', odlozit: '', zmeskane: '', zmeskaneNadpis: '', zmeskaneText: '' } }
+  const plan = { zapnute: true, budiky: [], ticho: [], slova: { kanal: 'Pripomienky', odlozit: '', zmeskane: '', zmeskaneNadpis: '', zmeskaneText: '' } }
   function telefon(odpovede: Record<string, unknown> = {}) {
     const volania: [string, unknown][] = []
     let tuknutie: (() => void) | undefined

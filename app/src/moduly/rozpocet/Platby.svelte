@@ -17,7 +17,7 @@
 
 <Obrazovka nadpis={btxt().platby.nadpis} dozadu={() => spat('rozpocet')}>
   {#if zdroj.platby.length === 0}
-    <Prazdne nadpis={btxt().platby.prazdneNadpis} text={btxt().platby.prazdneText} />
+    <Prazdne obraz="rozpocet" nadpis={btxt().platby.prazdneNadpis} text={btxt().platby.prazdneText} />
   {:else}
     <section class="harok">
       <ul>{#each zdroj.platby.toSorted(podlaSplatnosti) as p (p.id)}<li><RiadokPlatby platba={p} {zdroj} {dnes} naRade={naRade.has(p)} otvor={() => otvor(p)} /></li>{/each}</ul>

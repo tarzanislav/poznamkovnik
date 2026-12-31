@@ -2,10 +2,9 @@
 // Texty zbierky receptov. Zbierka je len po slovensky a po česky; ostatné jazyky o nej nič nehovoria (0012).
 
 const sk = {
-  vybrat: 'Vybrať zo zbierky',
+  moje: 'Moje',
+  mojeRecepty: 'Moje recepty',
   nadpis: 'Zbierka receptov',
-  hladat: 'Hľadať v zbierke',
-  nic: 'Taký recept v zbierke nie je.',
   stitky: { rychle: 'Rýchle do 30 minút', polievky: 'Polievky', hlavne: 'Hlavné jedlá', bez_masa: 'Bez mäsa', priloha: 'Prílohy a šaláty', pecivo: 'Chlieb a pečivo', sladke: 'Sladké', ranajky: 'Raňajky a desiata', sviatky: 'Vianoce a Veľká noc' },
   vsetko: 'Všetko',
   denVopred: 'začni deň vopred',
@@ -21,10 +20,9 @@ const sk = {
 export type TextyZbierky = typeof sk
 
 const cs: TextyZbierky = {
-  vybrat: 'Vybrat ze sbírky',
+  moje: 'Moje',
+  mojeRecepty: 'Moje recepty',
   nadpis: 'Sbírka receptů',
-  hladat: 'Hledat ve sbírce',
-  nic: 'Takový recept ve sbírce není.',
   stitky: { rychle: 'Rychlé do 30 minut', polievky: 'Polévky', hlavne: 'Hlavní jídla', bez_masa: 'Bez masa', priloha: 'Přílohy a saláty', pecivo: 'Chléb a pečivo', sladke: 'Sladké', ranajky: 'Snídaně a svačina', sviatky: 'Vánoce a Velikonoce' },
   vsetko: 'Všechno',
   denVopred: 'začni den předem',

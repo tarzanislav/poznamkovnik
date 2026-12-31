@@ -23,6 +23,7 @@
   import { strateny } from '../../lib/zameraj'
   import { platforma } from '../../platforma'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import Lenivo from '../../prvky/Lenivo.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
   import Prazdne from '../../prvky/Prazdne.svelte'
@@ -99,6 +100,9 @@
 
   let okno = $state<{ druh: 'vec'; id: string } | { druh: 'poradie' | 'novy' | 'premenuj' | 'pripomenut' }>()
   const lista = sledujListu()
+  /** Lístok na ploche má len aplikácia vo Windows. */
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
   const upravovana = $derived(okno?.druh === 'vec' ? skutocna.get(okno.id) : undefined)
 
   /** Id veci a jej dvojníkov, ktorých riadok zastupuje. */
@@ -233,6 +237,13 @@
     return () => clearTimeout(casovac)
   })
 
+  /** Android vie zoznam dať na plochu telefónu; ponúkne sa len pri tom, ktorý tam naozaj bude (lib/nakup-na-ploche.ts). */
+  let naPlochu = $state(false)
+  $effect(() => {
+    if (viditelne) void platforma.plocha?.stav().then((s) => (naPlochu = s.daSa && !s.pridany), () => {})
+  })
+  const patriNaPlochu = $derived((void nastavenia.hodnota, vybrany?.okruh === 'vsetci' && vybrany.id === predvolenyZoznam()?.zoznam))
+
   const nastavTriedenie = (triedenie: Triedenie) => void skus(() => priestor!.zoznamy.hlavicky.uprav(vybrany!.id, { triedenie }))
 
   const menu = $derived.by((): readonly PolozkaMenu[] => {
@@ -244,8 +255,10 @@
       { text: t.podlaPridania, zaskrtnute: triedenie === 'rucne', akcia: () => nastavTriedenie('rucne') },
       { text: t.podlaAbecedy, zaskrtnute: triedenie === 'abeceda', akcia: () => nastavTriedenie('abeceda') },
       { text: t.poradie, ikona: 'obchod', akcia: () => (okno = { druh: 'poradie' }) },
+      ...(listky ? [listky.polozkaMenu('zoznam', vybrany.id)] : []),
       ...(lista.zapnuty('pripomienky') ? [{ text: txt().zapis.pripomenut, ikona: 'pripomienky' as const, akcia: () => (okno = { druh: 'pripomenut' }) }] : []),
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
+      ...(naPlochu && patriNaPlochu ? [{ text: t.naPlochu, ikona: 'telefon' as const, akcia: () => void platforma.plocha?.pridaj() }] : []),
       { text: txt().spolocne.premenovat, ikona: 'pero', akcia: () => (okno = { druh: 'premenuj' }) },
       { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') },
       ...(vybrany.id === priestor.zoznamy.predvoleny.hodnota() ? [] : [{ text: t.zmazatZoznam, ikona: 'kos' as const, nebezpecne: true, akcia: () => void zmazZoznam() }]),
@@ -274,7 +287,7 @@
 {#snippet skupiny()}
   {#each vidno.kupit as s (s.oddelenie ?? '')}
     <section aria-label={s.oddelenie ? txt().nakupy.kategorie[s.oddelenie as Oddelenie] : undefined}>
-      {#if s.oddelenie}<h2 class="oddelenie">{txt().nakupy.kategorie[s.oddelenie as Oddelenie]}</h2>{/if}
+      {#if s.oddelenie}<h2 class="oddelenie"><Kresba meno="nakup-{s.oddelenie}" velkost={vObchode ? 40 : 32} />{txt().nakupy.kategorie[s.oddelenie as Oddelenie]}</h2>{/if}
       <ul>
         {#each s.polozky as p (p.id)}
           {@const q = skutocna.get(p.id) ?? p}
@@ -302,7 +315,7 @@
         {#if rozdelene.kupit.length > 0}
           <div class="harok">{@render skupiny()}</div>
         {:else}
-          <Prazdne nadpis={txt().nakupy.vsetkoKupene} />
+          <Prazdne obraz="vsetko-kupene" nadpis={txt().nakupy.vsetkoKupene} />
         {/if}
       </div>
       {#if naposledy}
@@ -362,7 +375,7 @@
             {#if !vidno.kupeneCele}<div class="este" use:riadky.koniec></div>{/if}
           {/if}
         {:else if polozky.nacitane}
-          <Prazdne nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText}>
+          <Prazdne obraz="nakupy" nadpis={txt().nakupy.prazdnyNadpis} text={txt().nakupy.prazdnyText}>
             {#if rodina.nacitane && !rodina.hodnota && !jeSpolocne()}<button class="tl tiche" onclick={() => chod('rodina')}><Ikona meno="rodina" velkost={22} />{txt().nakupy.sRodinou}</button>{/if}
           </Prazdne>
         {/if}
@@ -481,12 +494,22 @@
   .kupene-hlava h2 {
     font-size: var(--p-3);
   }
+  /* Obrázok stojí v stĺpci štvorčekov, názov oddelenia nad názvami vecí. */
   .oddelenie {
-    padding: calc(var(--rv) + 4px) var(--m-4) 0 var(--okraj);
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 6px var(--m-4) 0 var(--okraj);
     color: var(--text-3);
     font-size: var(--p-1);
     font-weight: 620;
     letter-spacing: 0;
+  }
+  .oddelenie > :global(.kresba) {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--vnutro) - 4px);
   }
   section:not(:first-child) {
     border-top: 1px solid var(--linka);
@@ -508,6 +531,9 @@
   /* ── v obchode ── */
   .obchod {
     --okraj: 76px;
+  }
+  .obchod .oddelenie {
+    min-height: 50px;
   }
   .obchod header {
     flex-wrap: wrap;

@@ -26,7 +26,7 @@
   import { Decoration, DecorationSet, EditorView, type NodeView } from 'prosemirror-view'
   import { onMount, untrack } from 'svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
-  import { druhVyberu, naKoniec, novyRiadok, odsad, prepniBlok, prepniHotovo, skratky, vybraneBloky, zrusZnacku } from './prikazy'
+  import { druhVyberu, naKoniec, novyRiadok, odsad, pridajNaKoniec, prepniBlok, prepniHotovo, skratky, vybraneBloky, zrusZnacku } from './prikazy'
   import { jeVZozname, poznaTelo, schema } from './schema'
   import { blokyZHtml, blokyZTextu, rez } from './vkladanie'
 
@@ -151,6 +151,15 @@
     if (!pohlad?.editable) return
     PRIKAZY[nastroj](pohlad.state, pohlad.dispatch, pohlad)
     pohlad.focus()
+  }
+
+  /** Text na koniec poznámky ako ďalší riadok, bez toho, aby sa pohol kurzor (pole „Pridať“ na lístku). */
+  export function pridajRiadok(text: string): boolean {
+    if (!pohlad?.editable) return false
+    otvorena.oznamPisanie()
+    pridajNaKoniec(text)(pohlad.state, pohlad.dispatch)
+    pohlad.dom.lastElementChild?.scrollIntoView({ block: 'nearest' })
+    return true
   }
 
   export function zaostri(): void {

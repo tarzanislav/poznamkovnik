@@ -4,7 +4,7 @@
 // Rozvrh.kt a skúša ho src-tauri/nastroje/skuska_rozvrhu.kt; tu stačí to najnutnejšie.
 import type { BudikTelefonu, BudikyTelefonu, PlanTelefonu, StavTelefonu, UdalostTelefonu } from '../../src/rozhranie'
 
-const PRAZDNY: PlanTelefonu = { budiky: [], ticho: [], slova: { kanal: '', odlozit: '', zmeskane: '', zmeskaneNadpis: '', zmeskaneText: '' } }
+const PRAZDNY: PlanTelefonu = { zapnute: true, budiky: [], ticho: [], slova: { kanal: '', odlozit: '', zmeskane: '', zmeskaneNadpis: '', zmeskaneText: '' } }
 
 export class SkusobnyTelefon implements BudikyTelefonu {
   teraz: StavTelefonu = { povolenie: 'povolene', presne: true, obmedzene: false }

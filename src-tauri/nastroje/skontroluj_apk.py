@@ -26,7 +26,9 @@ POVOLENIA = {
 }
 OKNO = "app.poznamkovnik.MainActivity"
 # Druhý je z knižnice AndroidX (rýchlejší štart); zavolať ho smie len nástroj pre vývojárov s povolením DUMP.
-ZVONKU = {OKNO, "androidx.profileinstaller.ProfileInstallReceiver"}
+# Služba na krátke zobudenie (0020) musí byť prístupná systému; komukoľvek inému ju zatvára povolenie nižšie.
+SLUZBA = "app.poznamkovnik.PozadieSluzba"
+ZVONKU = {OKNO, SLUZBA, "androidx.profileinstaller.ProfileInstallReceiver"}
 # Na čo smie systém aplikáciu zobudiť, keď je zavretá.
 PRIJIMACE = {
     "app.poznamkovnik.BudikyPrijimac": {
@@ -38,6 +40,8 @@ PRIJIMACE = {
         "android.app.action.APP_BLOCK_STATE_CHANGED",
         "android.app.action.NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED",
     },
+    # Nákup na ploche (0020): pridanie, odobratie a zmena veľkosti.
+    "app.poznamkovnik.PlochaNakup": {"android.appwidget.action.APPWIDGET_UPDATE"},
     "androidx.profileinstaller.ProfileInstallReceiver": {
         "androidx.profileinstaller.action.INSTALL_PROFILE",
         "androidx.profileinstaller.action.SKIP_FILE",
@@ -59,11 +63,13 @@ def over(podmienka, text):
 
 
 def casti(manifest):
-    """Súčasti aplikácie z výpisu aapt2: (druh, meno, je prístupná zvonku, na čo ju systém budí)."""
+    """Súčasti aplikácie z výpisu aapt2: (druh, meno, je prístupná zvonku, na čo ju systém budí, povolenie, ktoré treba na zavolanie)."""
     meno = re.compile(r':name\(0x[0-9a-f]+\)="([^"]+)"')
     for cast in re.split(r"\n\s*E: (?=(?:activity|receiver|service|provider)\b)", manifest)[1:]:
         hlava, *deti = re.split(r"\n\s*E: ", cast)
-        yield hlava.split()[0], meno.search(hlava)[1], bool(re.search(r":exported\(0x[0-9a-f]+\)=true", hlava)), {meno.search(d)[1] for d in deti if d.startswith("action")}
+        povolenie = re.search(r':permission\(0x[0-9a-f]+\)="([^"]+)"', hlava)
+        akcie = {meno.search(d)[1] for d in deti if d.startswith("action")}
+        yield hlava.split()[0], meno.search(hlava)[1], bool(re.search(r":exported\(0x[0-9a-f]+\)=true", hlava)), akcie, povolenie and povolenie[1]
 
 
 opis = spusti("aapt2", "dump", "badging", apk)
@@ -84,9 +90,15 @@ over(re.search(r":allowBackup\(0x[0-9a-f]+\)=false", manifest), "allowBackup=fal
 over(re.search(r":usesCleartextTraffic\(0x[0-9a-f]+\)=false", manifest), "nešifrované spojenia zakázané")
 sucasti = list(casti(manifest))
 print("            súčasti:", *(f"{druh} {meno}" for druh, meno, *_ in sucasti), sep="\n              ")
-over({meno: akcie for _, meno, _, akcie in sucasti if akcie and meno != OKNO} == PRIJIMACE, "systém budí len BudikyPrijimac a len na to, čo má")
-over({meno for _, meno, vonku, _ in sucasti if vonku} == ZVONKU, f"iná aplikácia sa dostane len k {', '.join(m for _, m, vonku, _ in sucasti if vonku)}")
-over(not [1 for druh, *_ in sucasti if druh == "service"], "žiadna služba na pozadí")
+over({meno: akcie for _, meno, _, akcie, _ in sucasti if akcie and meno != OKNO} == PRIJIMACE, "systém budí len BudikyPrijimac a PlochaNakup a len na to, čo má")
+over({meno for _, meno, vonku, *_ in sucasti if vonku} == ZVONKU, f"iná aplikácia sa dostane len k {', '.join(m for _, m, vonku, *_ in sucasti if vonku)}")
+sluzby = [(meno, povolenie) for druh, meno, *_, povolenie in sucasti if druh == "service"]
+over([meno for meno, _ in sluzby] == [SLUZBA], "jediná služba na pozadí je krátke zobudenie")
+over(all(p == "android.permission.BIND_JOB_SERVICE" for _, p in sluzby), "spustiť ju smie len systém")
+subory = subprocess.run(["unzip", "-l", apk], check=True, capture_output=True, text=True).stdout
+over("assets/pozadie/pozadie.html" in subory, "stránka pre prácu na pozadí je v APK")
+stranka = subprocess.run(["unzip", "-p", apk, "assets/pozadie/pozadie.html"], capture_output=True, text=True).stdout
+over("default-src 'none'" in stranka and "localhost" not in stranka, "stránka na pozadí hovorí len s naším serverom")
 over(":dataExtractionRules(" in manifest and ":fullBackupContent(" in manifest, "pravidlá zálohy a prenosu sú pripojené")
 
 podpis = spusti("apksigner", "verify", "--verbose", "--print-certs", apk)

@@ -20,7 +20,7 @@
         <button class="riadok" onclick={() => (recept ? chod('recepty', recept.id) : chod('recepty', 'jedalnicek'))}>
           {#if recept}
             <!-- Zoznam obrázkov sa načíta, až keď je dnes čo variť; prvá obrazovka naň nečaká. -->
-            {#await import('../recepty/ObrazokJedla.svelte')}<span class="miesto"></span>{:then { default: ObrazokJedla }}<ObrazokJedla {recept} />{:catch}<Ikona meno="recepty" />{/await}
+            {#await import('../recepty/ObrazokJedla.svelte')}<span class="miesto"></span>{:then { default: ObrazokJedla }}<ObrazokJedla {recept} strana={44} />{:catch}<Ikona meno="recepty" />{/await}
           {:else}<Ikona meno="recepty" />{/if}
           <span class="obsah"><b>{nazovJedla(jedlo, recept)}</b><span class="male">{[rtxt().jedla[jedlo.jedlo], vari && rtxt().plan.vari(vari.meno), poznamkaJedla(jedlo)].filter(Boolean).join(' · ')}</span></span>
         </button>

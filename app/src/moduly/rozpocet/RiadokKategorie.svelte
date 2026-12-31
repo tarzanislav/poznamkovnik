@@ -5,8 +5,9 @@
   import type { Mena, RiadokKategorie, Suma } from '@poznamkovnik/jadro'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
   import { ptxt } from '../pripomienky/texty.svelte'
-  import { nazovKategorie, podielPruhu, popisLimitu, sumaSoZnamienkom } from './logika'
+  import { nazovKategorie, obrazKategorie, podielPruhu, popisLimitu, sumaSoZnamienkom } from './logika'
   import { btxt } from './texty.svelte'
 
   let { riadok, najvacsia, mena, otvor }: { riadok: RiadokKategorie; najvacsia: Suma; mena: Mena; otvor: () => void } = $props()
@@ -15,21 +16,31 @@
 </script>
 
 <button data-kategoria={riadok.kategoria.id} onclick={otvor}>
-  <span class="hore"><span class="nazov">{nazovKategorie(riadok.kategoria, ptxt())}</span><span class="suma cisla">{sumaSoZnamienkom(riadok.suma, mena, txt().kod)}</span></span>
-  <span class="draha" class:s-limitom={limit !== undefined} class:cez aria-hidden="true"><span class="plna" style:width="{podielPruhu(riadok, najvacsia) * 100}%"></span></span>
-  {#if limit}<span class="male popis" class:cez>{#if cez}<Ikona meno="pozor" velkost={18} />{/if}{limit}</span>{/if}
+  <Kresba meno={obrazKategorie(riadok.kategoria)} />
+  <span class="telo">
+    <span class="hore"><span class="nazov">{nazovKategorie(riadok.kategoria, ptxt())}</span><span class="suma cisla">{sumaSoZnamienkom(riadok.suma, mena, txt().kod)}</span></span>
+    <span class="draha" class:s-limitom={limit !== undefined} class:cez aria-hidden="true"><span class="plna" style:width="{podielPruhu(riadok, najvacsia) * 100}%"></span></span>
+    {#if limit}<span class="male popis" class:cez>{#if cez}<Ikona meno="pozor" velkost={18} />{/if}{limit}</span>{/if}
+  </span>
 </button>
 
 <style>
   button {
-    display: grid;
-    gap: 4px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
     width: 100%;
     min-height: var(--riadok-2);
     padding: calc(var(--rv) + 2px) var(--m-4) calc(var(--rv) + 4px);
     border: 0;
     background: none;
     text-align: left;
+  }
+  .telo {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
   }
   .hore {
     display: flex;

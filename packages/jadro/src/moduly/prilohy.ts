@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Fotky (0017, 0001 §9). V poznámke je len záznam o fotke. Čitateľná zmenšená fotka je vlastný malý dokument druhu
+// Fotky v poznámkach (0017, 0001 §9) a receptoch (0021). V poznámke aj v recepte je len záznam o fotke. Čitateľná zmenšená fotka je vlastný malý dokument druhu
 // `fotka` v tom istom priestore a okruhu, preto ju dostanú všetci, čo vidia poznámku, text na ňu nečaká a po jej
 // odstránení sa miesto na serveri uvoľní. Originál ostáva zašifrovaný v zariadení, kde vznikol; jeho Id je odtlačok
 // šifrotextu, takže keď server začne prijímať aj originály, formát dát sa nezmení.
@@ -25,6 +25,9 @@ const AAD = textNaBajty('pn1-priloha-obsah')
 const DEN = 86_400_000
 /** Kým server kvótu nepovedal. */
 const ZAKLADNA_KVOTA = 5_000_000
+
+/** Vlastník, ktorému sa chýbajúca fotka doplní. Kde sa nižšie píše o poznámke, platí to rovnako o recepte. */
+const maFotky = (druh: string): boolean => druh === 'poznamka' || druh === 'recept'
 
 /** Typ rozhoduje, ako sa fotka otvorí alebo uloží; od iného člena sa neberie nič iné než obrázok. */
 const typFotky = (h: unknown): string => (h === 'image/jpeg' ? h : 'image/webp')
@@ -77,7 +80,7 @@ export class PrilohyJadra implements Prilohy {
 
   async uloz(obsah: Blob, nahlad: Blob, vlastnik: Vlastnik, rozmery?: { readonly sirka: number; readonly vyska: number }): Promise<Priloha> {
     if (obsah.size > NAJVACSIA || nahlad.size > NAJVACSI_NAHLAD) throw new Chyba('plne', 'Fotka je priveľká')
-    if (vlastnik.druh !== 'poznamka' && vlastnik.druh !== 'zoznam') throw esteNieJe('Fotky mimo poznámok a zoznamov')
+    if (!maFotky(vlastnik.druh) && vlastnik.druh !== 'zoznam') throw esteNieJe('Fotky mimo poznámok, receptov a zoznamov')
     const k = this.o.kontext(vlastnik.priestor)
     if (k === undefined) throw new Chyba('nenajdene')
     const kam = najdiDokument(k, vlastnik.id, vlastnik.druh)
@@ -295,7 +298,7 @@ export class PrilohyJadra implements Prilohy {
       if (vlastnik?.zmazaneTrvalo || objekt(zaznam)['zmazane'] !== undefined || osirela) await this.#zahodFotku(r).catch(() => {})
     }
     for (const r of [...(this.spravca.riadky.get(priestor)?.values() ?? [])]) {
-      if (r.druh !== 'poznamka' || r.zmazaneTrvalo || !k.smiemPisat(r.okruh)) continue
+      if (!maFotky(r.druh) || r.zmazaneTrvalo || !k.smiemPisat(r.okruh)) continue
       for (const [id, z] of Object.entries(objekt(objekt(r.hlavicka)['prilohy_info']))) {
         if (objekt(z)['zmazane'] !== undefined || !konam(objekt(z)['zariadenie']) || this.#fotky.has(klucFotky(r, id))) continue
         // Fotka spred 0.2.0 sa sama nepošle nikdy, ani keď je pri inej poznámke, ktorú vidia iní ľudia. Poznámke v koši

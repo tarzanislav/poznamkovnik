@@ -5,7 +5,7 @@
 import { Channel } from '@tauri-apps/api/core'
 import { sledujVzhlad, volaj } from './android'
 import { Aktualizacie, naChybu, telefonAndroid, ukon, uschovaAndroid, type Volaj } from './android-most'
-import type { ObalPlatformy } from './rozhranie'
+import type { ObalPlatformy, UdalostListka } from './rozhranie'
 import { webovaPlatforma } from './web'
 
 type Sprava = 'upozornenie' | 'zapis' | 'zavrete' | 'koniec'
@@ -74,13 +74,23 @@ export function windowsPlatforma(): ObalPlatformy {
       },
       odpoj: () => void volaj('odpoj').catch(() => {}),
       aktualizujeSa,
-      povedz: (nadpis, text) => ukon(volaj('povedz', { nadpis, text })),
+      povedz: (nadpis, text, zvuk = false) => ukon(volaj('povedz', { nadpis, text, zvuk })),
+      zvuk: (ano) => volaj('zvuk', { ano }),
       spustanie: (zapnut) => volaj<boolean>('spustanie', { zapnut }),
       skratka: (skratka) =>
         volaj('skratka', { skratka }).then(
           () => 'hotovo' as const,
           (chyba) => (naChybu(chyba).kod === 'obsadena' ? 'obsadena' : 'nejde'),
         ),
+      ukazOkno: () => volaj('ukaz'),
+      listky: {
+        pocuvaj: (prijemca) => volaj('listky_pocuvaj', { kanal: new Channel<UdalostListka>(prijemca) }),
+        otvor: (novy, vzhlad) => volaj('listok_otvor', { novy, ...vzhlad }),
+        posli: (cislo, text) => volaj('listok_posli', { cislo, text }),
+        ukaz: (cislo, dopredu) => volaj('listok_ukaz', { cislo, dopredu }),
+        vzhlad: (cislo, vzhlad) => volaj('listok_vzhlad', { cislo, ...vzhlad }),
+        zavri: (cislo) => volaj('listok_zavri', { cislo }),
+      },
     },
   }
 }

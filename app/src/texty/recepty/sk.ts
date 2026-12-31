@@ -48,6 +48,7 @@ export const sk = {
     android: 'Fotku otvor v aplikácii Google Fotky, ťukni na Objektív, vyber text a skopíruj ho. Fotku pri tom spracuje Google.',
     windows: 'Fotku otvor na obrazovke, vo Windows 11 stlač Win + Shift + T, označ text a skopíruj ho. Dá sa to aj v Nástroji na výstrižky.',
     potom: 'Skopírovaný text potom vlož sem, suroviny a postup sa rozdelia samy. Čísla skontroluj podľa fotky.',
+    odlozit: 'Stranu z kuchárky si môžeš k receptu aj odložiť ako fotku: ulož ho a ťukni na fotoaparát na obrázku.',
   },
 
   detail: {

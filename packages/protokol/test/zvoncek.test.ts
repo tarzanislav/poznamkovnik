@@ -50,3 +50,31 @@ describe('zvonček nákupu', () => {
     for (const listok of ['', 'a.b.c', `${LISTOK}\r\nx: y`, `${LISTOK}, k=abc`]) expect(prejde(zvoncek({ okna: [{ ...a, listok }] })), listok).toBe(false)
   })
 })
+
+describe('zvonček pridelenej pripomienky', () => {
+  it('druhý zvonček má rovnaký tvar aj pravidlá a vlastné čísla správ, takže si ho verzia 0.3.0 s nákupom nepomýli', () => {
+    const s = zvoncek({ opakovat: false })
+    const ramec = kodujSpravuKlienta({ typ: 'zvoncek_pripomienky', ...s })
+    expect(dekodujSpravuKlienta(ramec)).toMatchObject({ typ: 'zvoncek_pripomienky', podpis: s.podpis, okna: s.okna })
+    expect(() => dekodujSpravuKlienta(kodujSpravuKlienta({ typ: 'zvoncek_pripomienky', ...s, upozornenia: [] }))).toThrow(ChybaProtokolu)
+    const komu = Array.from({ length: LIMITY.clenovRodiny }, () => naHex(n.bajty(16)))
+    const mam = { typ: 'zvoncek_pripomienky_mam', podpis: null, do: 0, zruseny: false } as const
+    const spravy = [{ typ: 'pridelene', komu }, { typ: 'pridelene_videne' }] as const
+    for (const x of spravy) expect(dekodujSpravuKlienta(kodujSpravuKlienta(x))).toEqual(x)
+    expect(dekodujSpravuServera(kodujSpravuServera(mam))).toEqual(mam)
+    expect([ramec, ...spravy.map((x) => kodujSpravuKlienta(x)), kodujSpravuServera(mam)].map((x) => x[0])).toEqual([18, 19, 20, 79])
+    expect(kodujSpravuKlienta(spravy[0]).length).toBeLessThan(500)
+  })
+
+  it('príjemcov nie je viac než členov rodiny a nič navyše sa pribaliť nedá', () => {
+    const hlavicka = (h: object): Uint8Array => {
+      const json = new TextEncoder().encode(JSON.stringify(h))
+      return Uint8Array.of(19, 0, 0, json.length >> 8, json.length & 255, ...json)
+    }
+    const clen = naHex(n.bajty(16))
+    expect(dekodujSpravuKlienta(hlavicka({ komu: [clen] }))).toEqual({ typ: 'pridelene', komu: [clen] })
+    for (const zla of [{}, { komu: clen }, { komu: ['Mama'] }, { komu: Array(LIMITY.clenovRodiny + 1).fill(clen) }, { komu: [clen], text: 'príď domov' }]) {
+      expect(() => dekodujSpravuKlienta(hlavicka(zla)), JSON.stringify(zla)).toThrow(ChybaProtokolu)
+    }
+  })
+})

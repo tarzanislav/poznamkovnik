@@ -115,7 +115,7 @@ describe('pripomenutie nápadu', () => {
   })
   test('R65 telefón a server: vzdialený nápad pýta výzvu, nový čas zhasne staré upozornenie', () => {
     const slova = { kanal: 'k', odlozit: 'o', zmeskaneNadpis: 'z', zmeskaneText: 't' }
-    const texty: TextyUpozorneni = { upozornenie: (u) => ({ nadpis: u.polozky[0]!.zaznam.nazov, text: '' }), vyzva: { nadpis: 'P', text: 'Otvor' }, nakup: () => ({ nadpis: 'N', text: '' }), zmeskane: 'Z', telefon: slova }
+    const texty: TextyUpozorneni = { upozornenie: (u) => ({ nadpis: u.polozky[0]!.zaznam.nazov, text: '' }), vyzva: { nadpis: 'P', text: 'Otvor' }, nakup: () => ({ nadpis: 'N', text: '' }), pridelene: () => ({ nadpis: 'N', text: '' }), zmeskane: 'Z', telefon: slova }
     const vstup = { teraz, ja: 'ja', pasmo: PASMO, nastavenia: { tiche_hodiny: [], skryt_text_upozorneni: false }, zaznelo: new Map() }
     const blizky = napad('blízky', { pripomenut: teraz + 7 * DEN })
     const leto = napad('na prázdniny', { pripomenut: utc('2027-07-01T07:00:00') })

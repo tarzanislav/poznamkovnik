@@ -10,6 +10,8 @@ import { jeTiche, kamVedie } from './plan'
 
 /** Kľúč zvončeka nákupu (0019). Ten istý balík zvoní viackrát, preto sa naň pomocný skript pozerá inak než na pripomienku. */
 export const NAKUP = 'nakup'
+/** Kľúč zvončeka pridelenej pripomienky (0022); správa sa rovnako. */
+export const PRIDELENE = 'pridelene'
 /** Kľúč výzvy „Otvor Poznámkovník“; v zázname o tom, čo zaznelo, nič neznamená. */
 export const VYZVA = 'vyzva'
 /** Tvar deklaratívneho Web Push: iPhone ho ukáže, aj keď pomocný skript zlyhá. */
@@ -61,12 +63,12 @@ export function obsahBalika(b: Budik, odber: Pick<Odber, 'povod' | 'jazyk' | 'pa
   }
 }
 
-/** Zvonček nákupu; bez času, lebo server ho odovzdá, až keď niekto niečo pridá. */
-export const obsahZvonceka = (odber: Pick<Odber, 'povod' | 'jazyk'>, { nadpis, text }: TextUpozornenia): Bajty =>
+/** Zvonček; bez času, lebo server ho odovzdá, až keď niekto niečo pridá alebo pridelí. `kam` je obrazovka, ktorú otvorí. */
+export const obsahZvonceka = (odber: Pick<Odber, 'povod' | 'jazyk'>, { nadpis, text }: TextUpozornenia, { kluc, kam }: { readonly kluc: string; readonly kam: string }): Bajty =>
   textNaBajty(JSON.stringify({
     web_push: DEKLARATIVNY,
     mutable: true,
-    notification: { title: skrat(nadpis, NADPIS), body: skrat(text, TEXT), lang: odber.jazyk, navigate: `${odber.povod}/#/nakupy`, tag: NAKUP, renotify: true, data: { kluc: NAKUP } },
+    notification: { title: skrat(nadpis, NADPIS), body: skrat(text, TEXT), lang: odber.jazyk, navigate: `${odber.povod}/#/${kam}`, tag: kluc, renotify: true, data: { kluc } },
   }))
 
 function skrat(text: string, najviac: number): string {

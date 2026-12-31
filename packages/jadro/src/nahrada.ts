@@ -48,6 +48,7 @@ import {
   type Priestor,
   type Priloha,
   type Profil,
+  type Recept,
   type Rozbeh,
   type StavParovania,
   type StavSynchronizacie,
@@ -242,6 +243,7 @@ class PoznamkyNahrady implements Poznamky {
         clearTimeout(casovac)
         casovac = setTimeout(pouzi, 3000)
       },
+      prijmi: async (zmeny) => void d.import(zmeny),
       zatvor: async () => {
         clearTimeout(casovac)
         d.commit()
@@ -676,12 +678,13 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       uloz: (obsah, nahlad, vlastnik, rozmery) =>
         p.zapis(() => {
           if (obsah.size > 1_000_000) throw new Chyba('plne')
-          if (vlastnik.druh !== 'poznamka') throw esteNieJe('Fotky mimo poznámok')
-          const sklad = jadro.priestorNahrady(vlastnik.priestor).poznamky.sklad
-          const poznamka = sklad.najdi(vlastnik.id)
+          if (vlastnik.druh !== 'poznamka' && vlastnik.druh !== 'recept') throw esteNieJe('Fotky mimo poznámok a receptov')
+          const { poznamky, recepty } = jadro.priestorNahrady(vlastnik.priestor)
+          const sklad: Sklad<Poznamka> | Sklad<Recept> = vlastnik.druh === 'recept' ? recepty.sklad : poznamky.sklad
+          const { prilohy } = sklad.najdi(vlastnik.id)
           const info: Priloha = { id: noveId(), mime: obsah.type, bajty: obsah.size, nahrate: false, originalTu: true, zdielana: nahlad.size > 0, preVsetkych: nahlad.size > 0, zariadenie: 'zar-1', ...rozmery }
           fotky.set(info.id, { info: new Hodnota<Priloha | undefined>(info, true), obsah, nahlad })
-          sklad.zmen(vlastnik.id, { prilohy: [...poznamka.prilohy, info.id] })
+          sklad.zmen(vlastnik.id, { prilohy: [...prilohy, info.id] })
           return info
         }),
       zdielaj: (id, nahlad) =>
@@ -710,8 +713,8 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
           fotky.get(id)?.info.nastav(undefined)
           fotky.delete(id)
           for (const x of priestory.nahliadni()) {
-            for (const z of [...x.poznamky.sklad.mapa.values()]) {
-              if (z.prilohy.includes(id)) x.poznamky.sklad.zmen(z.id, { prilohy: z.prilohy.filter((y) => y !== id) })
+            for (const sklad of [x.poznamky.sklad, x.recepty.sklad] as (Sklad<Poznamka> | Sklad<Recept>)[]) {
+              for (const z of [...sklad.mapa.values()]) if (z.prilohy.includes(id)) sklad.zmen(z.id, { prilohy: z.prilohy.filter((y) => y !== id) })
             }
           }
         }),
@@ -787,6 +790,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
       dorucovanie: { teraz: p.teraz, toto: '', spolocne: false, kluc: new Uint8Array(32), zariadenia: () => ({ vsetky: [], odpojene: new Set() }), zapis: async () => {}, posli: () => false, nacitaj: async () => ({}), uloz: async () => {} },
     }),
     nakup: { nove: new Hodnota<readonly NoveVNakupe[]>([], true), videne: () => p.pockaj(), zbadane: () => {} },
+    pridelene: { zbadane: () => {} },
     zaloha: {
       exportuj: async () => {
         await p.pockaj(p.oneskorenie * 5)

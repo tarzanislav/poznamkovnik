@@ -2,6 +2,7 @@
 
 - Stav: návrh z 24. 12. 2026, čaká na súhlas koordinátora. Kde zadanie nechalo voľnosť, rozhodol pomocník FOTKY; také miesta sú v časti „Rozhodnuté bez vlastníka“.
 - Nahrádza 0004 bod 5 a vetu o prvej verzii v 0001 §9. Prílohy na serveri (R2, 0002 §8.4) ostávajú **vypnuté** a nič sa v nich nemení.
+- Od 30. 12. 2026 to isté platí aj pre fotku pri recepte (0021). Kde sa tu píše o poznámke, platí to aj o recepte.
 - **Východisko bolo iné, než hovorilo zadanie:** v 0.1.2 sa ostatným neposielal ani náhľad 320 bodov. Videli len vetu „Fotka je uložená len v zariadení …“.
 
 ## Čo človek dostane

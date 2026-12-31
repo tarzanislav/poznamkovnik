@@ -66,7 +66,7 @@ Každý dokument má koreňovú mapu `meta`: `druh`, `schema` (klient ju nikdy n
 | `clenovia` | odvodené | mená a farby členov, názov rodiny | vsetci | M1 |
 | `zosity` | odvodené | zošity a štítky | vsetci | M2 |
 | `poznamka` | náhodné | hlavička a telo jednej poznámky | podľa poznámky | M2 |
-| `fotka` | odvodené (`<Id poznámky>\|<Id fotky>`) | čitateľná zmenšená fotka z jednej poznámky (0017) | podľa poznámky | M2 |
+| `fotka` | odvodené (`<Id poznámky alebo receptu>\|<Id fotky>`) | čitateľná zmenšená fotka z jednej poznámky (0017) alebo receptu (0021) | podľa poznámky alebo receptu | M2, M13 |
 | `zoznam` | náhodné; predvolený zoznam odvodené | hlavička a položky jedného zoznamu | vsetci | M5 |
 | `nakup` | odvodené | vlastné kategórie, obchody, pamäť položiek | vsetci | M5 |
 | `pripomienky` | odvodené, pre každý okruh jeden | pripomienky | vsetci / dospeli | M7 |
@@ -192,7 +192,7 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 
 ### M13 Recepty a jedálniček
 
-- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, do, jednotka }`, `do` je horný koniec rozsahu), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`)
+- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, do, jednotka }`, `do` je horný koniec rozsahu), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`), mapa `prilohy_info` (§9; vlastná fotka, 0021). Pole `priloha` v hlavičke je vyhradené a prázdne
 - Úprava receptu porovná suroviny a kroky podľa `id`: zmení zmenené, pridá nové, odstráni chýbajúce, presunie presunuté. Nikdy nenahrádza celý zoznam.
 - Recepty štartovacej zbierky sú súčasť aplikácie a nesynchronizujú sa.
 - `kuchyna.recepty` (mergeable mapa, kľúč = Id receptu): `hodnotenie`, `poznamky`, `uvarene` {dátumy} – dva razy v jeden deň sa počíta raz. Zatiaľ sa nezakladá (0012)
@@ -289,7 +289,7 @@ M15, M4, M11, M12, M6 nemajú vlastné synchronizované záznamy.
 - V dokumente vlastníka je mapa `prilohy_info` (Id prílohy → záznam): `mime`, `sirka`, `vyska`, `bajty`, `kluc` (32 náhodných bajtov), `nahlad` (do 20 kB priamo v dokumente), `nahrate` (áno/nie), `zariadenie` (Id zariadenia, ktoré má originál). S 0017 pribudli voliteľné `pre_vsetkych` (áno = fotka má ísť aj ostatným), `pridane` (čas v ms, určuje poradie) a `otocenie` (90, 180 alebo 270).
 - Zašifrovaný originál je v úložisku R2 (0002 §8.4). `id` prílohy = prvých 16 bajtov SHA-256 zašifrovaného obsahu, aby klient overil, čo stiahol.
 - **Server môže mať prílohy vypnuté** (prepínač, 0002 §8.4). Vtedy originál ostane len v zariadení, ktoré ho vytvorilo (`nahrate = nie`), ostatné zariadenia ukážu text „Fotka je uložená len v zariadení *názov*“ (a náhľad, ak ho dokument nesie). Po zapnutí sa čakajúce prílohy nahrajú samy. Formát dát je v oboch prípadoch rovnaký.
-- **Čitateľnú zmenšenú fotku nesie vlastný dokument druhu `fotka`** (0017), nie pole `nahlad`: `hlavicka` {`poznamka`, `priloha`, `mime`, `bajty`, `vytvorene`, `vytvoril`, `zariadenie`, `zmazane`} a `obrazok` {`data`}. Miesto sa tak po odstránení uvoľní a text na fotku nečaká. Fotka, ktorej dokument nie je, je len v zariadení, kde vznikla. Pole `nahlad` ostáva vyhradené a prázdne.
+- **Čitateľnú zmenšenú fotku nesie vlastný dokument druhu `fotka`** (0017), nie pole `nahlad`: `hlavicka` {`poznamka` (Id poznámky alebo receptu), `priloha`, `mime`, `bajty`, `vytvorene`, `vytvoril`, `zariadenie`, `zmazane`} a `obrazok` {`data`}. Miesto sa tak po odstránení uvoľní a text na fotku nečaká. Fotka, ktorej dokument nie je, je len v zariadení, kde vznikla. Pole `nahlad` ostáva vyhradené a prázdne.
 - Vo vlne 1 len obrázky WebP do 1 MB.
 - Zmazanie: zoznam príloh dokumentu ide pri náhrobku aj v nešifrovanej hlavičke správy `posli` (server ho inak nevidí, P4); server ich zmaže pri trvalom zmazaní. Jednotlivú prílohu maže `zmaz_prilohu` s odkladom 30 dní.
 

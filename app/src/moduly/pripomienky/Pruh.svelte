@@ -8,15 +8,15 @@
   import { cesta, chod } from '../../lib/cesta.svelte'
   import { smieUpozornit } from '../../lib/pokoj'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
-  import { oznam } from '../../lib/toasty.svelte'
   import { caka } from '../../lib/upozornenia.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import { ikonaDna } from '../dni/logika'
   import { sledujLudi } from '../dni/zdroje.svelte'
-  import { kedyPripomienky, meno, skupina } from './logika'
+  import { kedyPripomienky, skupina } from './logika'
   import { ohlasUkazane } from './dorucovanie'
   import OknoOdlozenia from './OknoOdlozenia.svelte'
+  import Pridelene from './Pridelene.svelte'
   import { ptxt } from './texty.svelte'
   import { jePripomienka, slovom, type Uloha, vybav } from './ukony'
   import Zvonenie from '../nakupy/Zvonenie.svelte'
@@ -25,7 +25,7 @@
   import { nazovLimitu, vetaDna, vetaLimitu, vetaPlatby } from './upozornenie'
   import { sledujCas, sledujUlohy } from './zdroje.svelte'
 
-  const { upozornenia, synchronizacia, rodina } = jadro()
+  const { upozornenia } = jadro()
   const plan = sleduj(() => upozornenia.plan)
   const ulohy = sledujUlohy()
   const ludia = sledujLudi()
@@ -168,23 +168,6 @@
       [...ulohy.pripomienky, ...ulohy.terminy].some((z) => z.komu !== undefined && moja(z) && z.pridelil !== z.komu && z.videne === undefined && z.hotovo_kedy === undefined)
   })
   $effect(() => () => (caka.nieco = false))
-
-  /** Čo mi niekto práve pridelil. Udalosť môže prísť skôr než samotný záznam, preto sa naň počká. */
-  let pridelene = $state.raw<readonly { readonly id: string; readonly kto: string }[]>([])
-  $effect(() =>
-    synchronizacia.udalosti((u) => {
-      if (u.druh === 'pridelene_mne' && (u.co === 'pripomienka' || u.co === 'termin')) pridelene = [...pridelene, { id: u.id, kto: u.pridelil }]
-    }),
-  )
-  $effect(() => {
-    for (const x of pridelene) {
-      const z = [...ulohy.pripomienky, ...ulohy.terminy].find((v) => v.id === x.id)
-      if (!z) continue
-      pridelene = pridelene.filter((v) => v !== x)
-      oznam(`${ptxt().komu.od(meno(rodina.clenovia.hodnota(), x.kto))}: ${z.nazov}`, { ms: 12_000, akcia: { text: ptxt().ukony.otvorit, spusti: () => chod('pripomienky', x.id) } })
-      return
-    }
-  })
 </script>
 
 <div class="miesto netlacit" role="status">
@@ -222,6 +205,7 @@
 </div>
 
 <Zvonenie />
+<Pridelene {ulohy} />
 {#if odklada}<OknoOdlozenia pripomienka={odklada} zavri={() => (odklada = undefined)} />{/if}
 
 <style>

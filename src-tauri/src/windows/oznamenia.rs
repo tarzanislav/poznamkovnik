@@ -2,6 +2,7 @@
 //! Oznámenia systému Windows. Text sa do nich vkladá ako obyčajný text, nikdy ako časť XML.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
 use windows::core::{h, IInspectable, Interface, Ref, Result, HSTRING};
@@ -18,6 +19,8 @@ use super::ID;
 /// `long`: oznámenie svieti asi 25 sekúnd, potom ostane v zozname oznámení.
 const SABLONA: &str = r#"<toast launch="otvor" duration="long"><visual><binding template="ToastGeneric"><text/><text/></binding></visual></toast>"#;
 const ODLOZIT: &str = "odlozit";
+/// Smú oznámenia zaznieť? Kým si to človek nezapne, len sa ukážu: počítač býva v triede.
+pub static ZVUK: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Odozva {
@@ -126,7 +129,7 @@ fn obsah(o: &Oznamenie) -> Result<XmlDocument> {
         )?)?;
         koren.AppendChild(&akcie)?;
     }
-    if o.ticho {
+    if o.ticho || !ZVUK.load(Ordering::Relaxed) {
         koren.AppendChild(&prvok(&xml, "audio", &[("silent", "true")])?)?;
     }
     Ok(xml)

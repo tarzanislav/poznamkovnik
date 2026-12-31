@@ -17,6 +17,7 @@
     <p>{#if navod.length > 1}<b>{MENA[n]}:</b>{' '}{/if}{rtxt().fotka[n]}</p>
   {/each}
   <p>{rtxt().fotka.potom}</p>
+  <p>{rtxt().fotka.odlozit}</p>
   <button class="tl hlavne siroke" onclick={vlozText}><Ikona meno="poznamky" velkost={22} />{rtxt().zapis.vlozit}</button>
 </Okno>
 

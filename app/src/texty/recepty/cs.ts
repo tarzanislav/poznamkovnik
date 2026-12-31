@@ -44,6 +44,7 @@ export const cs: TextyReceptov = {
     android: 'Fotku otevři v aplikaci Fotky Google, klepni na Objektiv, vyber text a zkopíruj ho. Fotku přitom zpracuje Google.',
     windows: 'Fotku otevři na obrazovce, ve Windows 11 stiskni Win + Shift + T, označ text a zkopíruj ho. Jde to i v Nástroji Výstřižky.',
     potom: 'Zkopírovaný text pak vlož sem, suroviny a postup se rozdělí samy. Čísla zkontroluj podle fotky.',
+    odlozit: 'Stránku z kuchařky si můžeš k receptu taky uložit jako fotku: ulož ho a klepni na fotoaparát na obrázku.',
   },
 
   detail: {

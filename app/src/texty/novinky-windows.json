@@ -1,0 +1,9 @@
+{
+  "0.4.0": {
+    "sk": ["Poznámku, nákup, pripomienky aj dôležité dni si prilepíš na plochu počítača ako lístok.", "Čo niekto pridá v telefóne, je na lístku o pár sekúnd."],
+    "cs": ["Poznámku, nákup, připomínky i důležité dny si přilepíš na plochu počítače jako lístek.", "Co někdo přidá v telefonu, je na lístku za pár sekund."],
+    "en": ["Pin a note, a shopping list, reminders or special days to your desktop.", "What someone adds on their phone shows up there within seconds."],
+    "de": ["Notizen, Einkauf, Erinnerungen und wichtige Tage heftest du als Zettel auf den Desktop.", "Was jemand am Handy ergänzt, steht nach wenigen Sekunden darauf."],
+    "ru": ["Заметку, покупки, напоминания и важные дни можно прикрепить на рабочий стол как листок.", "Что кто-то добавит в телефоне, через пару секунд будет на листке."]
+  }
+}

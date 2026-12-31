@@ -168,6 +168,7 @@ export const cs: TextyPripomienok = {
       telefon_obmedzene: 'Telefon nedovolí Poznámkovníku pracovat na pozadí. Změníš to v jeho nastavení.',
     },
     inemu: 'Kdo má Poznámkovník zavřený, dozví se o tom, až ho otevře. Když to mezitím někdo vyřídí, ostatním může telefon zazvonit i tak.',
+    clenovi: 'Pokud má zapnutá upozornění, telefon se mu za chvíli ozve. Jinak to uvidí, až Poznámkovník otevře.',
     nastaveniaTelefonu: 'Otevřít nastavení telefonu',
     ineZariadenie: 'Připomínku zapsanou na jiném zařízení telefon oznámí, až když na něm Poznámkovník otevřeš.',
     vybaveneInde: 'Když připomínku mezitím vyřídí někdo jiný nebo ty na jiném zařízení, upozornění může přijít i tak. Po otevření uvidíš, jestli je hotová.',
@@ -191,6 +192,12 @@ export const cs: TextyPripomienok = {
     opakovat: 'Připomínat každou půlhodinu, dokud seznam neotevřu',
     opakovatPopis: 'V tichých hodinách se neozve.',
     ponuka: 'Chceš o nových věcech vědět, i když je aplikace zavřená?',
+  },
+
+  pridelene: {
+    kanal: 'Novinky od rodiny',
+    balik: 'Někdo z rodiny ti přidělil připomínku.',
+    upozornit: 'Upozornit, když mi někdo přidělí připomínku',
   },
 
   balik: {

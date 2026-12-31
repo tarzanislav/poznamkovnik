@@ -61,7 +61,7 @@ export function planDoTelefonu(zaznamy: ZaznamyPlanu, v: VstupTelefonu, texty: T
   }
   const ticho = oknaTicha(tiche_hodiny, pasmo, teraz, DOPREDU / DEN + 1).filter((o) => o.do > teraz)
   const { kanal, odlozit, zmeskaneNadpis, zmeskaneText } = texty.telefon
-  const plan = { budiky, ticho, slova: { kanal, odlozit, zmeskane: texty.zmeskane, zmeskaneNadpis, zmeskaneText: skryty ? zmeskaneText : '' } }
+  const plan = { zapnute: true, budiky, ticho, slova: { kanal, odlozit, zmeskane: texty.zmeskane, zmeskaneNadpis, zmeskaneText: skryty ? zmeskaneText : '' } }
   // O zmeškanej veci sa nesľubuje, že sa ozve.
   return { plan, naplanovane: new Set(veci(vybrane.filter((u) => u.druh !== 'zmeskane'))), neskor }
 }
@@ -223,7 +223,7 @@ export class DorucovanieTelefonu implements Dorucovanie {
     const { plan, naplanovane, neskor } = planDoTelefonu(zaznamy, { teraz, ja, pasmo: pasmoZariadenia(), nastavenia: this.o.nastavenia(), zaznelo, zmeskane }, texty)
     // Aj telefón, ktorý má aplikáciu na pozadí obmedzenú, plán dostane; budík možno pustí, len to nesľubujeme.
     const smie = stav.stav === 'zapnute' || stav.preco === 'telefon_obmedzene'
-    const poslat = smie ? plan : { ...plan, budiky: [] }
+    const poslat = smie ? plan : { ...plan, zapnute: false, budiky: [] }
     // Súhrn nahradí až otvorené okno; kým ho nikto nevidí, má ostať.
     const zhasni = this.#ukazane.filter((k) => !(zmeskane && jeSuhrn(k)) && neplati(k, zaznamy, ja, teraz))
     const odovzdane = JSON.stringify([poslat, zhasni, this.#potvrdene])

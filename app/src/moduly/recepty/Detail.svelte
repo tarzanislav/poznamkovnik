@@ -14,6 +14,7 @@
   import OknoKomu from '../poznamky/OknoKomu.svelte'
   import { dlzka } from './cas'
   import Casovace from './Casovace.svelte'
+  import FotkaReceptu from './FotkaReceptu.svelte'
   import Krok from './Krok.svelte'
   import ObrazokJedla from './ObrazokJedla.svelte'
   import OknoJedla from './OknoJedla.svelte'
@@ -94,7 +95,7 @@
 
 <div class="posun">
   <header>
-    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (zoZbierky ? spat('recepty', 'zbierka') : spat('recepty'))}><Ikona meno="dozadu" /></button>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('recepty')}><Ikona meno="dozadu" /></button>
     <span class="volne"></span>
     <span class="len-telefon"><StavOdosielania /></span>
     {#if !zoZbierky}<button class="tl-ikona" aria-label={rtxt().zapis.upravit} onclick={() => chod('recepty', recept.id, 'upravit')}><Ikona meno="pero" /></button>{/if}
@@ -102,7 +103,7 @@
   </header>
 
   <div class="uvod">
-    <ObrazokJedla {recept} velky />
+    {#if zoZbierky}<ObrazokJedla {recept} velky />{:else}<FotkaReceptu {recept} komu={spolocny ? 'vsetci' : 'ja'}><ObrazokJedla {recept} velky /></FotkaReceptu>{/if}
     <div>
       <h1>{recept.nazov}</h1>
       <p class="meta">
