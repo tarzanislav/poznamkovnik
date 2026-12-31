@@ -59,8 +59,21 @@ Nástenka sa dá prilepiť na plochu Windows ako lístok (druh `nastenka`). Čo 
 
 - Skupiny mimo rodiny (kamaráti, kolegovia): účet je dnes najviac v jednej rodine (0001), je to zásah do šifrovania.
 - Samostatná aplikácia pre Android TV; dovtedy obraz z počítača.
-- Fotka ako kartička.
+- Fotka ako kartička, návrh je nižšie.
 - Prenos dokumentov PDF, Word a Excel: vlastník ho zatiaľ nechce.
+
+## Fotka ako kartička (návrh, nie je hotová)
+
+Fotka má dnes vlastníka, ktorý je celý dokument: poznámku alebo recept (0017, 0021). Kartička je len záznam v spoločnom dokumente `nastenka`, preto by to bol nový vzťah v jadre. Bez zmeny servera by sa dal spraviť, ale verzia 0.5.0 by fotky strácala:
+
+- Odchod z rodiny s kópiou vo verzii 0.5.0 skopíruje kartičku, fotku nie, lebo fotky prenáša len s celým dokumentom. Človek by o ňu prišiel. To isté platí o zálohe, ktorú urobí 0.5.0.
+- Fotku, ktorá príde skôr než jej vlastník, dá 0.5.0 po dni do koša ako opustenú.
+- Kartičky sa mažú po jednej, kým kôš, trvalé zmazanie aj uvoľnenie miesta pri fotkách počítajú s celým dokumentom.
+
+Možnosti:
+
+1. **Odporúčaná: fotka z pripnutej poznámky.** „Odfotiť na nástenku“ založí poznámku s fotkou a pripne ju; kartička ukáže fotku namiesto textu. Jadro sa nemení, zmenšenie, limity, kôš, presun aj záloha sú hotové a 0.5.0 nič nestratí, len ukáže názov poznámky. Po odobratí kartičky ostane poznámka, ako pri každej pripnutej veci. Fotky z poznámok pripnutých skôr sa nesmú začať ukazovať samé, mohli by sa objaviť na tabuli; treba na to nové pole kartičky a rozhodnutie vlastníka.
+2. **Fotka patrí kartičke.** Až keď bude v rodinách najmenej verzia, ktorá fotky kartičiek pri kópii a zálohe prenáša, teda dve vydania po sebe: prvé ich vie len preniesť, druhé aj pridať.
 
 ## Overené
 
