@@ -493,6 +493,8 @@ export function kodujPrepisZachrany(p: PrepisZachrany): Bajty {
 }
 /** Najdlhšie telo formátu 1; formát 2 je vždy dlhší, preto značku nepotrebuje. */
 const NAJDLHSI_PREPIS1 = KLUC + 8 + PODPIS + 4 + LIMITY.zaloha
+/** Najdlhšie telo vôbec; viac server zo siete ani neprečíta. */
+export const NAJDLHSI_PREPIS = PQ_PODPIS_PK + KLUC + 8 + DLZKA_PODPISU2 + 4 + LIMITY.zaloha
 export function dekodujPrepisZachrany(bajty: Uint8Array): PrepisZachrany {
   const c = new Citac(bajty)
   if (bajty.length > NAJDLHSI_PREPIS1) {

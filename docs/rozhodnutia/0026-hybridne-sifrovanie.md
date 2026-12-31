@@ -52,7 +52,7 @@ zariadenie
 - **Osvedčenie 2** (`pn2-osvedcenie`): verzia, zar_podpis_pk, zar_podpis_pq_pk, zar_kx_pk, identita_pk, odtlačok identity, platforma, vydané, podpis 2. Asi 5,5 kB.
 - Kľúče z `koren` si vypočíta každé zariadenie účtu samo, preto prechod nechce nové párovanie ani nový záchranný kód. Počítajú sa, až keď treba, nie pri štarte. V úschove nepribudne nič; staršia verzia by neznáme pole pri prepise zahodila.
 - Zariadenie nemá trvalý kľúč ML-KEM: pečatí sa preň len pri párovaní a tam je čerstvý.
-- Karta 2 je podpísaná sama sebou. Že nové kľúče patria tomu istému človeku, stojí na tom, že jeho doterajší kľúč v čase prechodu ešte nikto neprelomil. Preto sa prechádza teraz.
+- Nové kľúče potvrdí doterajšia identita: podpis karty 2 má v sebe aj jej podpis. Preto sa prechádza skoro, kým má aplikáciu málo ľudí.
 - Dve zariadenia vyrobia kartu 2 s tými istými kľúčmi, nie bajt po bajte rovnakú (čas, náhoda v podpise). Porovnáva sa odtlačok identity, nie bajty.
 
 ## 4. Prechod
@@ -83,7 +83,7 @@ Zariadenie odpojené **pred** prechodom dostane svoj starý výrok aj po ňom: s
 
 **Kto neaktualizuje, zdrží celú rodinu.** Časť Rodina povie, na koho sa čaká a odkedy, a hlavnému účtu ponúkne odobrať ho a pridať znova.
 
-**Čo prechod nevyrieši:** kľúče epoch spred `povys` boli zapečatené po starom a server ich mal. Kto by si vtedy balíky skopíroval a neskôr krivku prelomil, prečíta spoločný obsah z toho času, nie novší a nie súkromný. Rodiny, ktoré vzniknú po prechode, sa to netýka.
+**Neprešifruje sa nič:** spoločný obsah spred prechodu ostáva pod kľúčmi svojich epoch, nový ide od prvej chvíle pod novými. Rodiny, ktoré vzniknú po prechode, majú novú ochranu od začiatku.
 
 ### 4.3 Párovanie
 

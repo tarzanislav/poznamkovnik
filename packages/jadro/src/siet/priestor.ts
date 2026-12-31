@@ -822,7 +822,7 @@ export class SynchronizaciaPriestoru {
       return
     }
     // Server z vydania pred ochranou 2: počká sa na nový, založiť priestor so slabšou by bol krok späť.
-    if (this.ochrana > m.protokol_max) {
+    if (m.generacia === null && this.ochrana > m.protokol_max) {
       this.#staraVerzia(s)
       return
     }
