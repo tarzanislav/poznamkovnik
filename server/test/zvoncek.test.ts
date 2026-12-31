@@ -239,12 +239,15 @@ describe('zvonček', () => {
 
   it('R103 (Z6) odmietnutý odber: adresa zmizne, zariadenie sa to dozvie a ten istý zvonček sa nevráti', async () => {
     const { r, clenovia: [mama, otec] } = await rodina('dospely')
+    // Denný počet sa ráta podľa dňa v UTC: tesne pred polnocou sa začína až po nej, inak by sa pokusy rozdelili do dvoch dní.
+    const z0 = DEN - (Date.now() % DEN) < 2 * HODINA ? 2 * HODINA : 0
+    if (z0) await server.posunHodiny(z0)
     const co = mama.sprava()
     await mama.posli(co)
     sluzba.odpovedaj(() => 410)
     await otec.posli({ typ: 'zazvon', okruh: 0 })
     mama.s.prijate.splice(0)
-    await o(2 * MINUTA, r.id)
+    await o(z0 + 2 * MINUTA, r.id)
     await mama.s.daj(0)
     expect(mama.s.prijate.find((x) => x.typ === 'zvoncek_mam')).toMatchObject({ podpis: null, zruseny: true })
     expect(await ulozene(r.id)).not.toContain(mama.adresa)
@@ -254,14 +257,14 @@ describe('zvonček', () => {
     const novy = mama.sprava()
     expect(await mama.posli(novy)).toMatchObject({ podpis: novy.podpis, zruseny: false })
     await otec.posli({ typ: 'zazvon', okruh: 0 })
-    await o(4 * MINUTA, r.id)
+    await o(z0 + 4 * MINUTA, r.id)
     expect(mama.zvoni()).toBe(1)
 
     // Výpadok služby: skúsi sa ešte dvakrát a v dennom počte je raz.
     sluzba.odpovedaj(() => 503)
-    await o(20 * MINUTA, r.id)
+    await o(z0 + 20 * MINUTA, r.id)
     await otec.posli({ typ: 'zazvon', okruh: 0 })
-    for (const m of [22, 24, 30, 40, 50]) await o(m * MINUTA, r.id)
+    for (const m of [22, 24, 30, 40, 50]) await o(z0 + m * MINUTA, r.id)
     expect(mama.zvoni()).toBe(4)
     expect(await ulozene(r.id)).toContain('"dnes\\":2')
   })
