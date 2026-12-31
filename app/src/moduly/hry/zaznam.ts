@@ -43,6 +43,8 @@ export function overZaznam(hra: Pick<Hra, 'obtaznosti' | 'volby' | 'hraci'>, x: 
   }
 }
 
+/** Živý záznam pre úvod: hra sa ukladá až pri odchode, keď úvod už stojí. */
+export const zdrojZaznamu = (hra: Hra) => jadro().nastavenia.zariadenie<unknown>(kluc(hra.id), null)
 export const nacitajZaznam = async (hra: Hra): Promise<ZaznamHry> => overZaznam(hra, await jadro().nastavenia.nacitajZariadenie<unknown>(kluc(hra.id), null).catch(() => null))
 /** Neúspešný zápis hru neruší: hrá sa ďalej, len sa v nej nedá pokračovať inokedy. */
 export const ulozZaznam = (hra: Hra, z: ZaznamHry): Promise<void> => jadro().nastavenia.nastavZariadenie(kluc(hra.id), z).catch(() => {})

@@ -21,6 +21,7 @@ export const sk = {
     prehra: 'Dobrá hra!',
     najlepsi: (v: string) => `Tvoj najlepší výsledok: ${v}`,
     novyNajlepsi: 'Tvoj nový najlepší výsledok',
+    sPomocou: (n: number) => `S pomocou (${n}×), preto sa neporovnáva s najlepším.`,
     esteRaz: 'Ešte raz',
     zmenit: 'Zmeniť hru',
     bodov: (n: number) => sPoctom(n, 'bod', 'body', 'bodov'),
@@ -64,6 +65,7 @@ export const sk = {
       nazov: 'Pexeso',
       veta: 'Otoč dve karty a nájdi rovnaké obrázky.',
       pravidla: ['V jednom ťahu otočíš dve karty.', 'Rovnaké ostanú odkryté a ideš ešte raz, rôzne sa otočia späť.', 'Vyhráva, kto má najviac dvojíc; keď hrá len jeden, rátajú sa ťahy.'],
+      obtaznost: 'Koľko kariet',
       obtaznosti: { k12: '12 kariet', k20: '20 kariet', k30: '30 kariet' },
       volby: { sada: { nazov: 'Obrázky', zvierata: 'Zvieratá', jedla: 'Jedlá', symboly: 'Všeličo', skola: 'Škola' } },
     },
@@ -99,6 +101,7 @@ export const sk = {
     vlavo: 'Vľavo',
     vpravo: 'Vpravo',
     zacni: 'Potiahni prstom, kam má ísť',
+    zacniSipkami: 'Vyraz šípkami na klávesnici',
     dlzka: 'Dĺžka',
     plocha: 'Lúka s hadom. Ovláda sa šípkami.',
     prehra: 'Had si zdriemol',
@@ -123,6 +126,7 @@ export const sk = {
   pexeso: {
     dvojice: 'Dvojice',
     karta: (n: number) => `Karta ${n}`,
+    obrazok: (n: number) => `obrázok ${n}`,
     zakryta: 'zakrytá',
     najdena: 'nájdená',
   },
@@ -157,6 +161,8 @@ export interface TextyHry {
   readonly nazov: string
   readonly veta: string
   readonly pravidla: readonly string[]
+  /** Vlastný nadpis nad možnosťami obťažnosti. */
+  readonly obtaznost?: string
   readonly obtaznosti?: Readonly<Record<string, string>>
   readonly volby?: Readonly<Record<string, Readonly<Record<string, string>>>>
   /** Ako sa volá hra jedného hráča, napr. „Proti telefónu“. */

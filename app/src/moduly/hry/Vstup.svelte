@@ -41,10 +41,11 @@
 
   const najlepsi = $derived(zaznam.najlepsie?.[klucVysledku(hra, obtaznost, volby)])
   const slovom = (n: number) => (hra.vysledok === 'cas' ? casom(n) : hra.vysledok === 'tahy' ? t.tahov(n) : t.bodov(n))
-  const meno = (c: Clen) => (c.somToJa ? txt().spolocne.ja : c.meno)
+  /** Pri jednom telefóne sedia viacerí, preto mená a nie „ja“. */
+  const meno = (c: Clen) => c.meno || txt().spolocne.ja
   const zviera = (i: number) => obrazokZvierata(rodina.find((c) => c.id === miesta[i])?.zviera)
 
-  const spusti = () => hraj(obtaznost, { ...volby }, miesta.slice(0, kolko).map((m) => (rodina.some((c) => c.id === m) ? m : '')))
+  const spusti = () => hraj(obtaznost, { ...volby }, (hra.hraci ? miesta.slice(0, kolko) : ['']).map((m) => (rodina.some((c) => c.id === m) ? m : '')))
 </script>
 
 <div class="vstup">
@@ -55,8 +56,8 @@
 
       {#if hra.obtaznosti && nazvy.obtaznosti}
         <div>
-          <p class="popis-pola" id="{id}-obt">{t.obtaznost}</p>
-          <Segment popis={t.obtaznost} hodnota={obtaznost} zmena={(v) => (obtaznost = v)} moznosti={hra.obtaznosti.map((o) => ({ id: o, text: nazvy.obtaznosti![o]! }))} />
+          <p class="popis-pola">{nazvy.obtaznost ?? t.obtaznost}</p>
+          <Segment popis={nazvy.obtaznost ?? t.obtaznost} hodnota={obtaznost} zmena={(v) => (obtaznost = v)} moznosti={hra.obtaznosti.map((o) => ({ id: o, text: nazvy.obtaznosti![o]! }))} />
         </div>
       {/if}
 

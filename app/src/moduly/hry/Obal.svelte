@@ -76,7 +76,7 @@
     const farby = [4, 1, 2, 5]
     return ids.map((id, i) => {
       const c = ludia.find((x) => x.id === id)
-      return c ? { meno: c.somToJa ? txt().spolocne.ja : c.meno, ...(c.zviera === undefined ? {} : { zviera: c.zviera }), farba: farby[i % 4]! } : { meno: t.hrac(i + 1), farba: farby[i % 4]! }
+      return c ? { meno: c.meno || t.hrac(i + 1), ...(c.zviera === undefined ? {} : { zviera: c.zviera }), farba: farby[i % 4]! } : { meno: t.hrac(i + 1), farba: farby[i % 4]! }
     })
   }
 
@@ -138,14 +138,14 @@
     const hodnota = hra.vysledok === 'cas' ? sekund : v.hodnota
     const kluc = klucVysledku(hra, obtaznost, volby)
     const doteraz = zaznam?.najlepsie?.[kluc]
-    const pocita = hra.vysledok !== undefined && hodnota !== undefined && (v.vyhra || hra.vysledok === 'body') && (hra.vysledok !== 'body' || hodnota > 0)
+    const pocita = hra.vysledok !== undefined && !v.pomoci && hodnota !== undefined && (v.vyhra || hra.vysledok === 'body') && (hra.vysledok !== 'body' || hodnota > 0)
     const novy = pocita && jeLepsi(hra.vysledok, hodnota, doteraz)
     const { rozohrana: _, ...ostatne } = zaznam ?? {}
     zaznam = novy ? { ...ostatne, najlepsie: { ...ostatne.najlepsie, [kluc]: hodnota } } : ostatne
     void ulozZaznam(hra, zaznam)
     setTimeout(() => {
       if (moje !== cislo || zatvorene) return
-      koniec = { ...v, ...(hodnota === undefined ? {} : { hodnota }), ...(doteraz === undefined ? {} : { najlepsi: doteraz }), novy: novy && doteraz !== undefined }
+      koniec = { ...v, ...(hodnota === undefined ? {} : { hodnota }), ...(doteraz === undefined ? {} : { najlepsi: doteraz }), novy }
       if (v.vyhra || novy) {
         zahrajSilno('vyhra', [30, 60, 30, 60, 60])
         konfety()

@@ -23,6 +23,7 @@
     readonly zarodok: number
     readonly stav: StavKariet
     readonly spat: readonly StavKariet[]
+    readonly pomoci?: number
   }
   let { stol, pravidla: p, najviacKarta = 104 }: { stol: Stol<Ulozene>; pravidla: Pravidla; najviacKarta?: number } = $props()
 
@@ -42,6 +43,7 @@
   let leti = $state.raw<ReadonlySet<number>>(new Set())
   let rada = $state.raw<{ readonly karty: ReadonlySet<number>; readonly kopa: number; readonly tah?: Presun }>()
   let samoBezi = $state(false)
+  let pomoci = ulozene?.pomoci ?? 0
   let hotovo = $state(false)
   let plocha: HTMLElement
   let zije = true
@@ -147,7 +149,7 @@
       void dokladaj()
     }
   }
-  const uloz = () => stol.uloz({ zarodok, stav, spat: spat.slice(-30) })
+  const uloz = () => stol.uloz({ zarodok, stav, spat: spat.slice(-30), pomoci })
 
   /** Karty, ktoré už nikto nebude potrebovať, idú na cieľ samy; na konci hry všetky. */
   async function dokladaj(vsetko = false) {
@@ -207,6 +209,7 @@
     }
     if (!r) return void (zahraj('zle'), oznam(t.nietTahu))
     zahraj('pomoc')
+    pomoci++
     rada = r === 'zasoba' ? { karty: new Set(stav.kopy[zasoba]!.karty.slice(-1)), kopa: zasoba } : { karty: new Set([...stav.kopy[r.z]!.karty.slice(r.od), ...stav.kopy[r.na]!.karty.slice(-1)]), kopa: r.na, tah: r }
     const moja = rada
     setTimeout(() => rada === moja && (rada = undefined), 2600)
@@ -265,7 +268,7 @@
     hotovo = true
     samoBezi = false
     const tahy = stav.tahy
-    if (malyPohyb()) return stol.koniec({ vyhra: true, hodnota: tahy }, 300)
+    if (malyPohyb()) return stol.koniec({ vyhra: true, hodnota: tahy, pomoci }, 300)
     await pockaj(420)
     const rad = stav.kopy.flatMap((k) => (k.druh === 'ciel' ? [k.karty] : []))
     const n = Math.max(...rad.map((k) => k.length))
@@ -292,7 +295,7 @@
         i++
       }
     }
-    stol.koniec({ vyhra: true, hodnota: tahy }, Math.min(3000, i * 48 + 700))
+    stol.koniec({ vyhra: true, hodnota: tahy, pomoci }, Math.min(3000, i * 48 + 700))
   }
 </script>
 
