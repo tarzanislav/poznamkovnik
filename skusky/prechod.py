@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Skutočný prechod na novú verziu (časti j12 a j13) a návrat servera (j14 a j15). Stará aplikácia aj starý server sa zostavia z kódu vydania, ktoré majú ľudia,
+"""Skutočný prechod na novú verziu (časti j12 a j13) a návrat servera (j14). Stará aplikácia aj starý server sa zostavia z kódu vydania, ktoré majú ľudia,
 nie z tohto stromu; všetko sa v nich vyrobí cez obrazovku a po prechode sa porovná telo každej poznámky a každá vec."""
 
 from __future__ import annotations
@@ -18,9 +18,6 @@ from zariadenie import (
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
 STARA, COMMIT = "0.4.0", "8cac0f8f75d514299ef202c442d991ac5a15fce5"
-# Verzia, ktorá ešte nepozná zvonček pridelených pripomienok (0022). Keď bude posledným vydaním taká, ktorá ho pozná, časť j15
-# už netreba.
-BEZ_PRIDELENYCH = STARA
 VYDANIA = {STARA: COMMIT}
 NOVA = json.loads((KOREN / "package.json").read_text())["version"]
 
@@ -715,9 +712,9 @@ def skuska_j14(s) -> None:
     otec.pridaj_vec("maslo")
     mama.chod("nakupy")
     cakaj(lambda: "Maslo" in mama.veci(), "vec poslaná cez starší server", 40)
-    s.ok("nákup, mazanie aj odpojenie zariadenia idú, aj keď o druhom zvončeku server nevie")
+    s.ok("nákup, mazanie aj odpojenie zariadenia idú")
     otec.vsetko_odoslane()
-    s.over(adresy() == [mama.odber["adresa"]] and pridelene() == obe, "odpojenému zariadeniu zrušil zvonček, ktorý pozná, a druhý nechal tak")
+    s.over(adresy() == pridelene() == [mama.odber["adresa"]], "odpojenému zariadeniu zrušil oba zvončeky")
     s.bez_chyb()
 
     server(s, NOVA, **zapnute)
@@ -743,109 +740,4 @@ def skuska_j14(s) -> None:
     ovladaj("server", co="posunHodiny", udaje=[0])
 
 
-def skuska_j15(s) -> None:
-    """Zvonček pridelených pripomienok a verzia 0.3.0, ktorá ho nepozná: najprv ju má otec v telefóne, potom sa na ňu vráti server."""
-    zapnute = {"UPOZORNENIA": "zapnute"}
-    nasad(zostava(s, BEZ_PRIDELENYCH))
-    server(s, NOVA, **zapnute)
-    otec = s.nove("otec", push=True).otvor()
-    otec.s.evaluate("navigator.serviceWorker.ready.then(() => 1)")
-    cakaj(lambda: otec.s.evaluate("caches.keys().then((k) => k.length)") >= 2, "aplikácia je uložená u otca")
-    nasad(zostava(s, NOVA))
-    mama = s.nove("mama", push=True).otvor()
-    mama.zacni()
-    zaloz_rodinu(mama, "Mama", "Doma")
-    pridaj_clena(mama, otec, "Otec")
-    otec.s.get_by_role("navigation").get_by_role("link").first.wait_for()
-    for z in (mama, otec):
-        z.chod("pripomienky")
-        z.menu("Tiché hodiny")
-        z.s.get_by_role("switch", name="Neruší ma v noci").click()
-        z.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
-        z.chod("nastavenia")
-        z.s.get_by_role("switch", name="Upozorniť, aj keď je aplikácia zavretá").click()
-    s.over(f"Verzia {BEZ_PRIDELENYCH}" in otec.text() and f"Verzia {NOVA}" in mama.text(), "otec má predošlú verziu, mama a server túto")
-
-    r = mama.priestory()["rodina"]
-    sql = lambda prikaz: ovladaj("server", co="sql", udaje=[r, prikaz])  # noqa: E731
-    # Podľa podpisu zvončeka, ktorý vidí aj služba, sa pozná, ktorý z nich zazvonil.
-    zvonceky = lambda ako: {x["adresa"]: x["podpis"] for x in (json.loads(y["h"]) for y in sql(f"SELECT CAST(v AS TEXT) h FROM meta WHERE k LIKE '{ako}:%'"))}  # noqa: E731
-    nakup, pridelene = (lambda: zvonceky("zvoncek")), (lambda: zvonceky("zvoncek-pripomienky"))
-    zvonilo = lambda z: [x["hlavicky"]["topic"] for x in ovladaj("prijate", adresa=z.odber["adresa"])]  # noqa: E731
-    zvonenia = lambda: sql("SELECT CAST(v AS TEXT) h FROM meta WHERE k = 'zvonenia'")[0]["h"]  # noqa: E731
-    cakaj(lambda: len(nakup()) == 2 and list(pridelene()) == [mama.odber["adresa"]], "zvončeky oboch", 60, 1)
-    s.ok("predošlá aplikácia novú správu servera preskočí a jej zvonček nákupu je na serveri")
-
-    def zazvon(minut: int) -> None:
-        cakaj(lambda: '"kedy"' in zvonenia(), "zvonenie čaká", 40, 0.5)
-        ovladaj("server", co="posunHodiny", udaje=[minut * 60_000])
-        ovladaj("server", co="budik", udaje=[r])
-
-    # Pridelia si navzájom; ten s predošlou verziou zazvoniť nevie ani o tom, že mu niekto pridelil, zavretý telefón nepovie.
-    for z, komu, vec in ((mama, "Otec", "kúpiť lepidlo"), (otec, "Mama", "zobrať kostým")):
-        z.chod("pripomienky")
-        z.pridel(f"zajtra 7:00 {vec}", vec[0].upper() + vec[1:], komu)
-        z.vsetko_odoslane()
-    cakaj(lambda: "Kúpiť lepidlo" in str(otec.ulohy()) and "Zobrať kostým" in str(mama.ulohy()), "pridelené u oboch", 40)
-    s.over('"kedy"' not in zvonenia(), "pridelenie sa dostane k obom, len nezazvoní")
-    # Kto má aplikáciu otvorenú, tomu telefón nezvoní, preto zatvára jeden po druhom.
-    for z, druhy, vec, minut in ((mama, otec, "mlieko", 2), (otec, mama, "chlieb", 15)):
-        druhy.odloz()
-        z.chod("nakupy")
-        z.pridaj_vec(vec)
-        z.vsetko_odoslane()
-        zazvon(minut)
-        cakaj(lambda: zvonilo(druhy) == [nakup()[druhy.odber["adresa"]]], f"nákup zazvoní: {druhy.meno}", 20)  # noqa: B023
-        druhy.vytiahni()
-    s.ok("nákup medzi verziami zvoní oboma smermi")
-
-    # Otec prejde na túto verziu.
-    stiahni_novu(otec)
-    otvor_vo_verzii(otec, NOVA)
-    cakaj(lambda: len(pridelene()) == 2, "otcov druhý zvonček po prechode", 60, 1)
-    mama.chod("pripomienky")
-    otec.odloz()
-    mama.pridel("zajtra 8:00 zaplatiť krúžok", "Zaplatiť krúžok", "Otec")
-    mama.vsetko_odoslane()
-    zazvon(30)
-    cakaj(lambda: zvonilo(otec)[1:] == [pridelene()[otec.odber["adresa"]]], "zvonenie otcovi po prechode", 20)
-    s.ok("po prechode otcovi na pridelené zazvoní")
-
-    # Server sa vráti na predošlú verziu práve vtedy, keď jedno pridelenie čaká na zazvonenie.
-    mama.odloz()
-    otec.vytiahni()
-    otec.chod("pripomienky")
-    otec.pridel("zajtra 9:00 zavolať babke", "Zavolať babke", "Mama")
-    otec.vsetko_odoslane()
-    cakaj(lambda: '"kedy"' in zvonenia(), "pridelenie čaká na zazvonenie", 40, 0.5)
-    pred, riadky = len(zvonilo(mama)), pridelene()
-    server(s, BEZ_PRIDELENYCH, **zapnute)
-    ovladaj("server", co="posunHodiny", udaje=[60 * 60_000])
-    ovladaj("server", co="budik", udaje=[r])
-    time.sleep(2)
-    s.over(len(zvonilo(mama)) == pred and '"kedy"' not in zvonenia(), "predošlý server pridelené za nákup nepokladá: nezazvoní a nezacyklí sa")
-    cakaj(lambda: otec.s.locator("nav").count() == 1, "otec", 10)
-    otec.pridel("zajtra 10:00 kúpiť mlieko", "Kúpiť mlieko", "Mama")
-    otec.vsetko_odoslane()
-    otec.chod("nakupy")
-    otec.pridaj_vec("maslo")
-    otec.vsetko_odoslane()
-    zazvon(80)
-    cakaj(lambda: zvonilo(mama)[pred:] == [nakup()[mama.odber["adresa"]]], "nákup cez predošlý server", 20)
-    s.over(pridelene() == riadky, "nákup na predošlom serveri zvoní ďalej a riadky druhého zvončeka nechal tak")
-
-    server(s, NOVA, **zapnute)
-    otec.chod("pripomienky")
-    otec.vsetko_odoslane()
-    otec.pridel("zajtra 11:00 vyniesť smeti", "Vyniesť smeti", "Mama")
-    otec.vsetko_odoslane()
-    zazvon(100)
-    cakaj(lambda: zvonilo(mama)[pred + 1:] == [pridelene()[mama.odber["adresa"]]], "pridelené po návrate novej verzie", 20)
-    mama.vytiahni("/#/pripomienky")
-    cakaj(lambda: all(x in str(mama.ulohy()) for x in ("Zobrať kostým", "Zavolať babke", "Kúpiť mlieko", "Vyniesť smeti")), "všetko pridelené", 40)
-    s.ok("po návrate novej verzie pridelené zvoní bez toho, aby mama aplikáciu otvorila, a nestratilo sa nič")
-    ovladaj("server", co="posunHodiny", udaje=[0])
-    s.bez_chyb()
-
-
-CASTI = [skuska_j12, skuska_j13, skuska_j14, skuska_j15]
+CASTI = [skuska_j12, skuska_j13, skuska_j14]
