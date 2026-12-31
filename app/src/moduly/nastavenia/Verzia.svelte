@@ -9,9 +9,13 @@
   import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import novinky from '../../texty/novinky.json'
+  import novinkyWindows from '../../texty/novinky-windows.json'
 
   const { pouzi, stahovanie, zrus } = getContext<Aktualizovanie>(AKTUALIZUJ)
-  const nove = (novinky as Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>)[platforma.verzia]
+  type Novinky = Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>
+  const nove = (novinky as Novinky)[platforma.verzia]
+  /** Čo je len vo Windows, stojí prvé. */
+  const vety = $derived([...(__WINDOWS__ ? ((novinkyWindows as Novinky)[platforma.verzia]?.[vzhlad.teraz.jazyk] ?? []) : []), ...(nove?.[vzhlad.teraz.jazyk] ?? nove?.sk ?? [])])
 
   let zistuje = $state(false)
   let vysledok = $state.raw<VysledokKontroly>()
@@ -78,7 +82,7 @@
   <Okno nadpis={txt().verzia.coJeNove} zavri={() => (okno = false)}>
     <p class="male tlmene">{txt().nastavenia.verzia(platforma.verzia)}</p>
     <ul>
-      {#each nove[vzhlad.teraz.jazyk] ?? nove.sk ?? [] as veta (veta)}<li>{veta}</li>{/each}
+      {#each vety as veta (veta)}<li>{veta}</li>{/each}
     </ul>
   </Okno>
 {/if}
