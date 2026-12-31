@@ -11,7 +11,7 @@ import { sk, type Texty } from '../texty/sk'
 import { pripravPismo } from './pismo'
 
 export const REZIMY = ['auto', 'den', 'noc'] as const
-export const FARBY = ['salvia', 'salvia-tmava', 'pastel', 'vychod', 'vychod-kresba', 'klasik', 'grafit', 'slivka'] as const
+export const FARBY = ['salvia', 'salvia-tmava', 'krajina', 'pastel', 'vychod', 'vychod-kresba', 'klasik', 'grafit', 'slivka'] as const
 export const PISMA = ['bezne', 'vacsie', 'najvacsie'] as const
 /** Výška riadkov v zoznamoch (styl/tokeny.css). */
 export const RIADKY = ['nizke', 'bezne', 'vysoke'] as const

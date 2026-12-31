@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: MPL-2.0
  *
- * Vzhľady s kresbou v pozadí (Pastel, Východ slnka).
+ * Vzhľady s kresbou v pozadí (Abstrakcia, Krajina, Východ slnka).
  * Pravidlo: kresba je okolo textu, nikdy pod ním. Všetko, čo sa číta, má nepriehľadnú plochu.
  * Na telefóne dostane kresba vlastný pás nad nadpisom (--obraz), ktorý sa odsunie spolu s obsahom.
  */
-:root:is([data-farba='pastel'], [data-farba^='vychod']) {
+:root:is([data-farba='pastel'], [data-farba='krajina'], [data-farba^='vychod']) {
   --obraz: 88px;
   &:is([data-farba='vychod'], [data-farba='pastel']) {
     --obraz: 104px;
@@ -98,6 +98,6 @@
 }
 
 /* Plochy, ktoré sú kartou len v týchto vzhľadoch, majú hĺbku ako ostatné karty. */
-:root:is([data-farba='pastel'], [data-farba^='vychod']) :is(.stranka > header, .posun > header, .stranka > section:not(.harok) > h2, .nadpis-casti, .kupene-hlava, .stav-zoznamu, nav.netlacit > :is(.znacka, .stav), .nevybrate > .prazdne, .posun > .prazdne, .kos > .prazdne, .sam > .prazdne, .kos > header, .kos > p, .stranka .pata, .stranka .pod, .stranka > .tl.tiche, .obchod > header) {
+:root:is([data-farba='pastel'], [data-farba='krajina'], [data-farba^='vychod']) :is(.stranka > header, .posun > header, .stranka > section:not(.harok) > h2, .nadpis-casti, .kupene-hlava, .stav-zoznamu, nav.netlacit > :is(.znacka, .stav), .nevybrate > .prazdne, .posun > .prazdne, .kos > .prazdne, .sam > .prazdne, .kos > header, .kos > p, .stranka .pata, .stranka .pod, .stranka > .tl.tiche, .obchod > header) {
   box-shadow: var(--hrana), var(--tien-1);
 }

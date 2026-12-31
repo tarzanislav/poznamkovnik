@@ -319,6 +319,15 @@
       var(--stol);
     box-shadow: 0 0 0 1px var(--linka);
   }
+  .vzorka-krajina {
+    background:
+      radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
+      linear-gradient(var(--text), var(--text)) 34px 15px / 42% 6px no-repeat,
+      radial-gradient(74% 42% at 16% 104%, color-mix(in oklab, var(--pero) 46%, var(--stol)) 99%, transparent),
+      radial-gradient(80% 58% at 92% 108%, color-mix(in oklab, var(--pero) 30%, var(--stol)) 99%, transparent),
+      radial-gradient(70% 66% at 40% 112%, color-mix(in oklab, var(--pero) 17%, var(--stol)) 99%, transparent),
+      var(--stol);
+  }
   .vzorka-pastel {
     background:
       radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),

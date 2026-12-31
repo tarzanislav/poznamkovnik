@@ -31,8 +31,9 @@ export const CASTI: readonly Cast[] = [
   // Vlastná fotka receptu, zvonček pridelenej pripomienky a nákup na ploche telefónu pridali spolu 7 kB. Odkazy pri poznámke
   // s textami v piatich jazykoch, zoznam 120 symbolov s ich slovami a jadro Nástenky 8 kB, jej obrazovky, premietanie a texty 17 kB.
   // Časti zoznamu receptov s odhadom kategórie v piatich jazykoch 5 kB; prvej obrazovke nepridali nič.
-  // Farebné znaky pri nadpisoch a blokoch, hĺbka kariet a obrázok pozdravu 2 kB; hodnoty sú v premenných, obrazovky na ne len odkazujú.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 806 },
+  // Farebné znaky pri nadpisoch a blokoch, hĺbka kariet, pozdrav, nástroje v Nastaveniach a vzhľad
+  // Krajina 6 kB; kreslený Východ slnka (1 kB) sem prišiel z prvej obrazovky, číta ho len ten, kto ho má.
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 810 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.

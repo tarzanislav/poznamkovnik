@@ -55,8 +55,10 @@
 /* ─────────── vzhľady ─────────── */
 
 /* Šalvia: pokojná prírodná zelená na plochách s nádychom machu.
+ * Rovnaké farby má Krajina, len pod nimi leží maľovaná krajina (prvky/Krajina.svelte); v noci je tmavá.
  * Má dve noci: predvolená je jemná (tmavá zelenosivá), salvia-tmava má takmer čierne pozadie. Deň majú rovnaký. */
 :root,
+[data-farba='krajina'],
 [data-farba='salvia-tmava'],
 [data-farba='salvia'] {
   --cs: 1; --cf: none;
@@ -95,6 +97,8 @@
   --zl: 37.5%; --zc: 0.03;
   --zsl: 66%; --zsc: 0.055;
 }
+[data-rezim='noc'][data-farba='krajina'],
+[data-rezim='noc'] [data-farba='krajina'],
 [data-rezim='noc'][data-farba='salvia-tmava'],
 [data-rezim='noc'] [data-farba='salvia-tmava'] {
   --pero: oklch(80% 0.055 160);

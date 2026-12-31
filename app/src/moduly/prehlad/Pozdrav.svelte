@@ -23,13 +23,13 @@
 </div>
 
 <style>
-  /* Buď je na kresbu dosť miesta, alebo nie je vôbec: násobok tisícom urobí z chýbajúceho miesta nulu a rem počíta aj so
-     zväčšeným písmom. */
+  /* Najprv dátum („23. septembra“ sa nesmie zlomiť), kresba má, čo zvýši; keď je toho málo, nie je vôbec: násobok tisícom
+     urobí z chýbajúceho miesta nulu a rem počíta aj so zväčšeným písmom. */
   div {
     display: grid;
     flex: none;
     place-items: center;
-    width: clamp(0px, calc((100% - 14.5rem) * 1000), min(39%, 152px));
+    width: clamp(0px, calc((100% - 15.5rem) * 1000), min(100% - 11.4rem, 152px));
     overflow: hidden;
   }
   div :global(.kresba) {

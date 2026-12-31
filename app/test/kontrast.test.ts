@@ -66,6 +66,11 @@ it('nájdené slovo má hlavnú farbu textu; vedľajšia by na zvýraznení mala
   expect(/\nmark \{([^}]*)\}/.exec(zaklad)?.[1]).toContain('color: var(--text);')
 })
 
+it('Krajina má presne farby šalvie, takže pre ňu platí to isté', () => {
+  expect(css).toContain("[data-farba='krajina'],\n[data-farba='salvia-tmava'],\n[data-farba='salvia'] {")
+  expect(css).toContain("[data-rezim='noc'] [data-farba='krajina'],\n[data-rezim='noc'][data-farba='salvia-tmava'],")
+})
+
 describe.each(['salvia', 'salvia-tmava', 'pastel', 'vychod', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {
     const premenne = new Map([

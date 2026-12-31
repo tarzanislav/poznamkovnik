@@ -570,7 +570,7 @@ export const sk = {
     rezim: 'Deň a noc',
     rezimy: { auto: 'Automaticky', den: 'Deň', noc: 'Noc' },
     farba: 'Farba',
-    farby: { salvia: 'Šalvia', 'salvia-tmava': 'Šalvia, tmavšia noc', pastel: 'Abstrakcia', vychod: 'Východ slnka', 'vychod-kresba': 'Východ slnka, kreslený', klasik: 'Čiernobiela', grafit: 'Grafit', slivka: 'Slivka' },
+    farby: { salvia: 'Šalvia', 'salvia-tmava': 'Šalvia, tmavšia noc', krajina: 'Krajina', pastel: 'Abstrakcia', vychod: 'Východ slnka', 'vychod-kresba': 'Východ slnka, kreslený', klasik: 'Čiernobiela', grafit: 'Grafit', slivka: 'Slivka' },
     pismo: 'Veľkosť písma',
     pisma: { bezne: 'Bežné', vacsie: 'Väčšie', najvacsie: 'Najväčšie' },
     riadky: 'Výška riadkov',
