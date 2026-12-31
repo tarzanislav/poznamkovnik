@@ -252,6 +252,18 @@ export interface Poznamka extends Zaznam {
   readonly zdroj?: ZdrojPoznamky;
   readonly archivovana?: boolean;
   readonly prilohy: readonly IdPrilohy[];
+  /** Dlaždice pod textom (0024), v poradí; chýba, keď žiadna nie je. */
+  readonly odkazy?: readonly Odkaz[];
+}
+
+/** Odkaz s maľovaným symbolom. `symbol` je meno obrázka v aplikácii, `farba` 0–7. Adresu smie mať len takú, akú pustí `adresaOdkazu`. */
+export interface Odkaz {
+  readonly id: Id;
+  readonly adresa: string;
+  readonly nazov: string;
+  readonly symbol?: string;
+  readonly farba?: number;
+  readonly poradie: string;
 }
 
 export interface NovaPoznamka {
@@ -307,6 +319,8 @@ export interface Poznamky {
    * `- [ ] ` a `- [x] ` úloha, `# ` a `## ` nadpis. Bez tučného a kurzívy.
    */
   text(id: Id): Promise<string>;
+  /** Pridá, prepíše alebo (`null`) odoberie odkazy s danými Id; ostatných sa nedotkne. Návrat späť vráti predošlé. */
+  zmenOdkazy(id: Id, zmena: Readonly<Record<Id, Omit<Odkaz, 'id'> | null>>): Promise<Vratitelne>;
   /** Kópia do iného priestoru alebo okruhu a zmazanie pôvodnej (0001 §3 bod 5). Vráti nové Id. */
   presun(id: Id, ciel: CielPresunu): Promise<Id>;
   zmaz(id: Id): Promise<Vratitelne>;
@@ -973,6 +987,54 @@ export interface PripomenutieNapadu {
 
 // Funkcie nad nimi vyváža `@poznamkovnik/jadro`: naPrezretie, posledneTyzdenne, spomienka, zapisSpomienku, podobneNapady, nazovNapadu.
 
+// ───────────────────────── M16 Nástenka ─────────────────────────
+
+/** Nástenka, ktorá je v každom priestore vždy: v súkromnom „Moja“, v rodine „Spoločná“. */
+export const HLAVNA_NASTENKA = 'hlavna';
+
+export interface Nastenka extends Zaznam {
+  /** Prázdny pri hlavnej, kým ju človek nepremenuje. */
+  readonly nazov: string;
+  readonly symbol?: string;
+  readonly farba?: number;
+  readonly poradie: string;
+}
+
+/** `vec` je pripnutá vec z aplikácie: kartička na ňu len ukazuje, nič z nej neopisuje. */
+export type DruhKarticky = 'odkaz' | 'kod' | 'oznam' | 'vec';
+export const DRUHY_KARTICIEK: readonly DruhKarticky[] = ['odkaz', 'kod', 'oznam', 'vec'];
+export type DruhPripnutej = 'zoznam' | 'poznamka' | 'pripomienka' | 'termin' | 'osoba' | 'recept' | 'jedalnicek';
+export const DRUHY_PRIPNUTYCH: readonly DruhPripnutej[] = ['zoznam', 'poznamka', 'pripomienka', 'termin', 'osoba', 'recept', 'jedalnicek'];
+export type TypKodu = 'qr' | 'code128' | 'ean13' | 'ean8';
+export const TYPY_KODOV: readonly TypKodu[] = ['qr', 'code128', 'ean13', 'ean8'];
+
+export interface Karticka extends Zaznam {
+  readonly nastenka: Id;
+  readonly druh: DruhKarticky;
+  /** Pri pripnutej veci smie byť prázdny: ukáže sa jej vlastný. */
+  readonly nazov: string;
+  /** Text oznamu alebo obsah kódu. */
+  readonly text?: string;
+  /** Len pri `odkaz`. */
+  readonly adresa?: string;
+  /** Len pri `kod`. */
+  readonly typ_kodu?: TypKodu;
+  readonly vec_druh?: DruhPripnutej;
+  readonly vec_id?: Id;
+  /** `rodina`: kartička na mojej nástenke ukazuje na vec v rodine. Inak je vec v tom istom priestore ako kartička. */
+  readonly vec_kde?: 'rodina';
+  readonly symbol?: string;
+  readonly farba?: number;
+  readonly poradie: string;
+  /** Posledný deň, keď sa ukazuje. */
+  readonly do?: Datum;
+}
+
+export interface Nastenky {
+  readonly nastenky: Kolekcia<Nastenka>;
+  readonly karticky: Kolekcia<Karticka>;
+}
+
 // ───────────────────────── M13 Recepty a jedálniček ─────────────────────────
 
 export type JedloDna = 'ranajky' | 'desiata' | 'obed' | 'olovrant' | 'vecera' | 'ine';
@@ -1302,7 +1364,7 @@ export interface InfoPriestoru {
 /**
  * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
  * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy`, `recepty` (bez hodnotenia a histórie varenia), `rozpocty`
- * a v súkromnom priestore `ludia` a `napady`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ * `nastenky` a v súkromnom priestore `ludia` a `napady`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
  */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;
@@ -1316,6 +1378,7 @@ export interface Priestor {
   readonly napady: Kolekcia<Napad>;
   readonly recepty: Recepty;
   readonly rozpocty: Rozpocty;
+  readonly nastenky: Nastenky;
   /** Len v priestore `rodina`; inde `undefined`. */
   readonly zdravie: Zdravie | undefined;
 }

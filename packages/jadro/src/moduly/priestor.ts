@@ -9,6 +9,7 @@ import type { KontextPriestoru } from './kontext'
 import type { KolekciaLoro } from './kolekcia'
 import { LudiaJadra } from './ludia'
 import { napadyJadra } from './napady'
+import { NastenkyJadra } from './nastenky'
 import { type OdlozenePriPisani, PoznamkyJadra } from './poznamky'
 import { ReceptyJadra } from './recepty'
 import { RozpoctyJadra } from './rozpocty'
@@ -24,6 +25,7 @@ export class PriestorJadra implements Priestor {
   readonly terminy: TerminyJadra
   readonly recepty: ReceptyJadra
   readonly rozpocty: RozpoctyJadra
+  readonly nastenky: NastenkyJadra
   /** Osoby a darčeky; len v súkromnom priestore, rodina ich nemá odkiaľ vidieť. */
   readonly mojiLudia: LudiaJadra | undefined
   /** Nápady; tiež len v súkromnom priestore. */
@@ -42,6 +44,7 @@ export class PriestorJadra implements Priestor {
     this.terminy = new TerminyJadra(kontext, (p) => iny(p)?.terminy)
     this.recepty = new ReceptyJadra(kontext)
     this.rozpocty = new RozpoctyJadra(kontext, (p) => iny(p)?.rozpocty)
+    this.nastenky = new NastenkyJadra(kontext, (p) => iny(p)?.nastenky)
     this.mojiLudia = kontext.druh === 'sukromny' ? new LudiaJadra(kontext, (p) => iny(p)?.mojiLudia) : undefined
     this.mojeNapady = kontext.druh === 'sukromny' ? napadyJadra(kontext, (p) => iny(p)?.mojeNapady) : undefined
   }
@@ -62,6 +65,7 @@ export class PriestorJadra implements Priestor {
     this.terminy.zmena(d)
     this.recepty.zmena(d)
     this.rozpocty.zmena(d)
+    this.nastenky.zmena(d)
     this.mojiLudia?.zmena(d)
     if (d.kam.dok === this.mojeNapady?.kam.dok) this.mojeNapady.zmena(d)
   }

@@ -1382,14 +1382,17 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
   if (rozpocet?.okruh === okruh && ciel.rozpocty.rozpocet !== undefined) await rozpocet.kopirujDo(ciel.rozpocty.rozpocet)
   const { spravca, id } = zdroj.kontext
   const nove: Id[] = []
-  const [recepty, poznamky] = [new Map<Id, Id>(), new Map<Id, Id>()]
+  const [recepty, poznamky, zoznamy] = [new Map<Id, Id>(), new Map<Id, Id>(), new Map<Id, Id>()]
   const predvoleny = zdroj.zoznamy.hlavicky.predvolenyKam.dok
   const cielovyPredvoleny = ciel.zoznamy.hlavicky.predvolenyKam.dok
   for (const r of [...(spravca.riadky.get(id)?.values() ?? [])]) {
     if (r.okruh !== okruh || r.zmazaneTrvalo || r.hlavicka === undefined || objekt(r.hlavicka)['zmazane'] !== undefined) continue
-    if (r.dok === predvoleny) await zdroj.zoznamy.hlavicky.vlozPolozkyDo(predvoleny, ciel.zoznamy.hlavicky, cielovyPredvoleny)
+    if (r.dok === predvoleny) {
+      await zdroj.zoznamy.hlavicky.vlozPolozkyDo(predvoleny, ciel.zoznamy.hlavicky, cielovyPredvoleny)
+      zoznamy.set(predvoleny, cielovyPredvoleny)
+    }
     else if (r.druh === 'poznamka') poznamky.set(r.dok, await zdroj.poznamky.kopiruj(r.dok, ciel.kontext, 0))
-    else if (r.druh === 'zoznam') nove.push(await zdroj.zoznamy.hlavicky.kopiruj(r.dok, ciel.kontext, 0))
+    else if (r.druh === 'zoznam') zoznamy.set(r.dok, await zdroj.zoznamy.hlavicky.kopiruj(r.dok, ciel.kontext, 0))
     else if (r.druh === 'recept') recepty.set(r.dok, await zdroj.recepty.dokumenty.kopiruj(r.dok, ciel.kontext, 0))
   }
   // Skopírovaný recept má nové Id a jedálniček sa naň odvoláva.
@@ -1401,7 +1404,10 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
       const nova = poznamky.get(String(m.get('poznamka_id')))
       if (nova !== undefined) m.set('poznamka_id', nova)
     })
-  nove.push(...poznamky.values(), ...recepty.values())
+  // Kartičky ukazujú na skopírované veci. Predvolený zoznam v cieli je, aj keď v pôvodnom nič nebolo.
+  await zdroj.nastenky.kopirujDo(ciel.nastenky, new Map([[predvoleny, cielovyPredvoleny], ...recepty, ...poznamky, ...zoznamy]))
+  zoznamy.delete(predvoleny)
+  nove.push(...zoznamy.values(), ...poznamky.values(), ...recepty.values())
   return nove
 }
 
