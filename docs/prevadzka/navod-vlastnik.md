@@ -152,7 +152,7 @@ Robí sa raz a spúšťate ho ručne. Začnite, až keď prešla skúška zámku
 6. Zelený beh má v súhrne „Hotovo“ a adresu aplikácie. Otvorte ju a prejdite [skúšku pre vlastníka](skuska-vlastnik.md), na iPhone aj [skúšku iPhonu](skuska-iphone.md). Rodine adresu pošlite, až keď obe prejdú.
 
 7. **Pravidlo proti zahlteniu.** Cloudflare → doména → **Security** → **Security rules** → **Create rule** → **Rate limiting rules**. Cesta (**URI Path**) sa začína na `/s/`, najviac `100` požiadaviek za `10 seconds` z jednej adresy, potom **Block**. Bezplatný plán má jedno také pravidlo.
-8. **Užší kľúč.** Vytvorte nový podľa časti C s jediným rozdielom: v účte namiesto **Workers Scripts: Edit** zvoľte rolu **Editor** len pre Workery `poznamkovnik-app`, `poznamkovnik-sync`, `poznamkovnik-sync-skuska` a `poznamkovnik`, platnosť **1 year**. V prostredí `release` ním nahraďte `CLOUDFLARE_API_TOKEN`. **Starý kľúč v Cloudflare zmažte, až keď s novým prejde celé nasadenie.** Dokumentácia Cloudflare si pri vlastných doménach protirečí, takže s užším kľúčom môže zlyhať; vtedy sa nič nepokazí a vrátite sa k širšiemu.
+8. **Užší kľúč.** Vytvorte nový podľa časti C s jediným rozdielom: v účte namiesto **Workers Scripts: Edit** zvoľte rolu **Editor** len pre Workery `poznamkovnik-app`, `poznamkovnik-sync`, `poznamkovnik-sync-skuska` a `poznamkovnik`, platnosť **1 year**. V prostredí `release` ním nahraďte `CLOUDFLARE_API_TOKEN`. **Starý kľúč v Cloudflare zmažte, až keď s novým prejde celé nasadenie.** **Hotové 31. 12. 2026:** s týmto kľúčom prešlo celé nasadenie vrátane všetkých štyroch vlastných domén a starý kľúč je zmazaný. Užší kľúč platí do 31. 12. 2027; na začiatku decembra 2027 vytvorte rovnakým postupom nový. Keby ste ho zabudli vymeniť, aplikácia beží ďalej, len nové vydanie sa nenahrá.
 
 Keď beh skončí červeno, nič sa nikomu nestalo, aplikáciu ešte nikto nemá. Pošlite pomocníkovi obrázok chyby.
 
@@ -169,7 +169,7 @@ Ako sa verzia dostane do telefónov a čo robiť, keď je zlá, je na jednej str
 ## Keď treba niečo rýchlo vypnúť
 
 - **Synchronizácia:** Cloudflare → **Workers & Pages** → `poznamkovnik-sync` → **Settings** → **Domains & Routes** → pri adrese `sync` odpojiť (**Remove**). Ľuďom aplikácia funguje ďalej, len sa medzi zariadeniami nič neprenáša a nič sa nestratí. Najbližšie vydanie adresu znova zapne.
-- **Kľúč sa niekomu dostal do rúk:** Cloudflare → **Account API tokens** → pri kľúči zmazať (**Delete**), potom zopakovať časť C.
+- **Kľúč sa niekomu dostal do rúk:** Cloudflare → **Account API tokens** → pri kľúči zmazať (**Delete**), potom vytvoriť nový podľa časti G, krok 8.
 - **Vrátiť predošlú verziu:** Cloudflare → **Workers & Pages** → príslušná časť → **Deployments** → tri bodky pri predošlej verzii → **Rollback**. Poznámky to nikomu nezmaže; podrobne vo [vydanie.md](vydanie.md).
 
 Čo robiť, keď aplikácia hlási plný server, je v [samostatnom postupe](plny-server.md).
