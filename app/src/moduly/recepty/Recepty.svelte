@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Recepty a jedálniček: #/recepty, /novy, /zbierka, /jedalnicek/<pondelok>, /<id>, /<id>/upravit, /<id>/varit. -->
+<!-- Recepty a jedálniček: #/recepty (do 0.3.0 aj /zbierka, tá je teraz na tej istej stránke), /novy, /jedalnicek/<pondelok>, /<id>, /<id>/upravit, /<id>/varit. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { skus } from '../../lib/app.svelte'
@@ -14,32 +14,32 @@
   import Varenie from './Varenie.svelte'
   import { pripravVarenie } from './varenie.svelte'
   import { jeZoZbierky, maZbierku, type ReceptZbierky } from './zbierka'
-  import { nacitajZbierku, ztxt } from './zbierka.svelte'
-  import Zbierka from './Zbierka.svelte'
+  import { filter, nacitajZbierku, ztxt } from './zbierka.svelte'
   import { sledujRecepty } from './zdroje.svelte'
   import Zoznam from './Zoznam.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
   untrack(pripravVarenie)
+  // Hľadanie ostáva pri návrate z receptu; kto odišiel inam a vráti sa, začína odznova.
+  $effect(() => () => void ((filter.hladane = ''), (filter.stitok = undefined)))
   const zdroj = sledujRecepty()
   let zbierka = $state.raw<{ readonly jazyk: Jazyk; readonly recepty: readonly ReceptZbierky[] }>()
-  const zoZbierky = $derived(casti[0] === 'zbierka' || jeZoZbierky(casti[0]))
+  const zoznam = $derived(casti[0] === undefined || casti[0] === 'zbierka')
+  const zoZbierky = $derived(jeZoZbierky(casti[0]))
   $effect(() => {
     const { jazyk } = vzhlad.teraz
-    if (zoZbierky && maZbierku(jazyk)) void skus(() => nacitajZbierku(jazyk)).then((recepty) => recepty && (zbierka = { jazyk, recepty }))
+    if ((zoznam || zoZbierky) && maZbierku(jazyk)) void skus(() => nacitajZbierku(jazyk)).then((recepty) => recepty && (zbierka = { jazyk, recepty }))
   })
   /** Po zmene jazyka sa počká na jeho znenie. */
   const hotova = $derived(zbierka?.jazyk === vzhlad.teraz.jazyk ? zbierka.recepty : undefined)
   const recept = $derived(zoZbierky ? hotova?.find((r) => r.id === casti[0]) : zdroj.recept(casti[0]))
 </script>
 
-{#if casti[0] === undefined}
-  <Zoznam {zdroj} />
+{#if zoznam}
+  <Zoznam {zdroj} zbierka={hotova} />
 {:else if casti[0] === 'jedalnicek'}
   <Jedalnicek {zdroj} tyzden={casti[1]} />
-{:else if casti[0] === 'zbierka' && ztxt()}
-  {#if hotova}<Zbierka recepty={hotova} />{/if}
 {:else if casti[0] === 'novy'}
   <Formular {zdroj} />
 {:else if recept}

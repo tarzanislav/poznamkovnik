@@ -95,7 +95,7 @@
 
 <div class="posun">
   <header>
-    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (zoZbierky ? spat('recepty', 'zbierka') : spat('recepty'))}><Ikona meno="dozadu" /></button>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('recepty')}><Ikona meno="dozadu" /></button>
     <span class="volne"></span>
     <span class="len-telefon"><StavOdosielania /></span>
     {#if !zoZbierky}<button class="tl-ikona" aria-label={rtxt().zapis.upravit} onclick={() => chod('recepty', recept.id, 'upravit')}><Ikona meno="pero" /></button>{/if}

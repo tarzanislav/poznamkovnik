@@ -16,7 +16,7 @@ export const ztxt = (): TextyZbierky | undefined => {
 }
 
 /** Čo má človek vo filtri; návrat z receptu ho nechá tak. */
-export const filter = $state<{ hladane: string; stitok: Stitok | undefined }>({ hladane: '', stitok: undefined })
+export const filter = $state<{ hladane: string; stitok: Stitok | 'moje' | undefined }>({ hladane: '', stitok: undefined })
 
 const nacitane = new Map<JazykZbierky, readonly ReceptZbierky[]>()
 export async function nacitajZbierku(jazyk: JazykZbierky): Promise<readonly ReceptZbierky[]> {

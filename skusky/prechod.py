@@ -437,7 +437,7 @@ def nove_moduly(z: Zariadenie) -> dict:
     z.s.locator(".uloha").first.wait_for(timeout=60_000)
     v["pripomienky"] = z.ulohy()
     z.chod("recepty")
-    z.s.locator(".karta").filter(has_text="Palacinky").click()
+    z.s.locator(".karty:not(.zo-zbierky) .karta").filter(has_text="Palacinky").click()
     z.s.get_by_role("heading", name="Palacinky", level=1).wait_for()
     v["suroviny"], v["postup"] = z.suroviny(), "Peč na panvici z oboch strán." in z.text()
     z.s.evaluate("location.hash = '#/recepty/jedalnicek'")
@@ -583,7 +583,7 @@ def skuska_j13(s) -> None:
 
     # Suroviny druhý raz: vec, ktorú medzitým upravila stará verzia, sa nezdvojí.
     mama.chod("recepty")
-    mama.s.locator(".karta").filter(has_text="Palacinky").click()
+    mama.s.locator(".karty:not(.zo-zbierky) .karta").filter(has_text="Palacinky").click()
     mama.tl("Suroviny do nákupu").click()
     okno.wait_for()
     tlacidlo = okno.get_by_role("button", name=re.compile("^Pridať na zoznam"))

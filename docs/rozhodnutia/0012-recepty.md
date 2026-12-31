@@ -11,7 +11,7 @@
 | nový recept a úprava (`#/recepty/novy`, `#/recepty/<Id>/upravit`) | názov, suroviny po riadkoch, postup po riadkoch, porcie, odkaz na zdroj; „Vložiť celý recept“ a „Recept z fotky“ |
 | recept (`#/recepty/<Id>`) | všetko na jednej stránke, suroviny sa dajú odškrtávať, plus a mínus pri porciách |
 | Varíme (`#/recepty/<Id>/varit`) | jeden krok veľkým písmom, pri ňom suroviny, ktoré spomína, a bežiace časovače |
-| Zbierka (`#/recepty/zbierka`, recept `#/recepty/zb-…`) | hotové recepty s hľadaním a štítkami; len po slovensky a po česky |
+| Zbierka (recept `#/recepty/zb-…`) | hotové recepty; len po slovensky a po česky. Od 31. 12. 2026 je priamo na stránke Recepty pod vlastnými receptami, hľadanie a štítky platia pre oboje; stará adresa `#/recepty/zbierka` vedie tam |
 | Jedálniček (`#/recepty/jedalnicek`) | týždeň po dňoch, spoločný a môj, šípky na iné týždne |
 | Prehľad | panel „Dnes varíme“, len keď je na dnes niečo napísané |
 

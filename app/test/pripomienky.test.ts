@@ -153,8 +153,9 @@ describe('návrh z jedného riadka', () => {
 
 describe('lišta', () => {
   const ids = (v: readonly { readonly id: string }[]) => v.map((m) => m.id)
-  it('predvolene poznámky, nákupy, pripomienky a rodina, ostatné pod Viac', () => {
-    expect(ids(zoradModuly(MODULY, [])).slice(0, 4)).toEqual(['poznamky', 'nakupy', 'pripomienky', 'rodina'])
+  it('predvolene poznámky, nákupy, pripomienky a prehľad, ostatné pod Viac; rodina je hneď nad nastaveniami', () => {
+    expect(ids(zoradModuly(MODULY, [])).slice(0, 4)).toEqual(['poznamky', 'nakupy', 'pripomienky', 'prehlad'])
+    expect(ids(MODULY).slice(-2)).toEqual(['rodina', 'nastavenia'])
   })
   it('modul, ktorý pribudol s novou verziou, ide za tie, ktoré si človek zoradil', () => {
     expect(ids(zoradModuly([{ id: 'a' }, { id: 'nove' }, { id: 'b' }], ['b', 'zaniknute', 'a']))).toEqual(['b', 'a', 'nove'])
