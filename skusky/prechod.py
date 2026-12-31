@@ -689,11 +689,19 @@ def skuska_j14(s) -> None:
     cakaj(lambda: pridelene() == obe, "druhé zvončeky na pridelené pripomienky", 60, 1)
     zvonilo = lambda z: len(ovladaj("prijate", adresa=z.odber["adresa"]))  # noqa: E731
 
-    def zazvon(minut: int) -> None:
+    def zazvon(minut: int, zaznelo, popis: str) -> None:
         """Server čaká so zvonením minútu a druhé pustí po desiatich; hodiny sa posunú."""
         cakaj(lambda: "kedy" in sql("SELECT CAST(v AS TEXT) h FROM meta WHERE k = 'zvonenia'")[0]["h"], "zvonenie čaká", 40, 0.5)
-        ovladaj("server", co="posunHodiny", udaje=[minut * 60_000])
-        ovladaj("server", co="budik", udaje=[r])
+        # Čakať mohlo ešte to predošlé; nové, ktoré prišlo až po posune hodín, je na rade o ďalšiu minútu.
+        for este in (0, 6, 12):
+            ovladaj("server", co="posunHodiny", udaje=[(minut + este) * 60_000])
+            ovladaj("server", co="budik", udaje=[r])
+            try:
+                cakaj(zaznelo, popis, 8)
+                return
+            except AssertionError:
+                if este == 12:
+                    raise
 
     otec.rychly_zapis("Na zmazanie\ntext, ktorý má zo servera zmiznúť")
     otec.otvor_poznamku("Na zmazanie")
@@ -705,8 +713,7 @@ def skuska_j14(s) -> None:
     mama.odloz()
     tablet.odloz()
     otec.pridaj_vec("chlieb")
-    zazvon(2)
-    cakaj(lambda: (zvonilo(mama), zvonilo(tablet)) == (1, 1), "zvonenie pred návratom", 20)
+    zazvon(2, lambda: (zvonilo(mama), zvonilo(tablet)) == (1, 1), "zvonenie pred návratom")
 
     server(s, STARA, **zapnute)
     mama.vytiahni()
@@ -733,14 +740,12 @@ def skuska_j14(s) -> None:
     mama.odloz()
     otec.pridaj_vec("vajcia")
     otec.vsetko_odoslane()
-    zazvon(30)
-    cakaj(lambda: zvonilo(mama) == 2, "zvonenie po návrate novej verzie", 20)
+    zazvon(30, lambda: zvonilo(mama) == 2, "zvonenie po návrate novej verzie")
     s.over(zvonilo(tablet) == 1 and adresy() == [mama.odber["adresa"]], "odpojenému zariadeniu sa už neozve a jeho adresu server zabudol")
     otec.chod("pripomienky")
     otec.pridel("zajtra 7:00 zobrať kostým", "Zobrať kostým", "Mama")
     otec.vsetko_odoslane()
-    zazvon(50)
-    cakaj(lambda: zvonilo(mama) == 3, "zvonenie na pridelenú pripomienku po návrate", 20)
+    zazvon(50, lambda: zvonilo(mama) == 3, "zvonenie na pridelenú pripomienku po návrate")
     s.over(zvonilo(tablet) == 1 and pridelene() == [mama.odber["adresa"]], "to isté platí pre pridelené pripomienky")
     s.over(sql("SELECT count(*) n FROM nahrobky WHERE hotovo = 0")[0]["n"] == 1, "zmazaná poznámka čaká na serveri 30 dní")
     otec.odloz()
