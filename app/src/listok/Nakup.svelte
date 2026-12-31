@@ -6,6 +6,7 @@
   import Ikona from '../prvky/Ikona.svelte'
   import Stvorcek from '../prvky/Stvorcek.svelte'
   import type { VecNaListku } from './spravy'
+  import Obrazok from './Obrazok.svelte'
   import { povedz, stav } from './stav.svelte'
 
   /**
@@ -18,8 +19,10 @@
   const kupit = $derived(veci.filter((v) => !v.odskrtnute || tuknute.get(v.id)?.ano))
   const kupene = $derived(veci.filter((v) => !kupit.includes(v)))
 
+  let poskoky = $state(0)
   function prepni(v: VecNaListku) {
     const ano = !jeKupena(v)
+    if (ano) poskoky++
     clearTimeout(tuknute.get(v.id)?.casovac)
     tuknute.set(v.id, { ano, casovac: setTimeout(() => tuknute.delete(v.id), 650) })
     povedz({ co: 'odskrtni', id: v.id, ano })
@@ -64,6 +67,7 @@
   {#if stav.veci?.length === 0}<p class="prazdny">{txt().nakupy.prazdnyNadpis}</p>{/if}
   <ul>{@render zoznam(kupit)}</ul>
   {#if kupene.length > 0}<ul class="kupene" aria-label={txt().nakupy.odskrtnute}>{@render zoznam(kupene)}</ul>{/if}
+  <Obrazok {poskoky} />
 </div>
 <form onsubmit={pridaj}>
   <input class="pole" bind:this={pole} bind:value={text} maxlength="2000" placeholder={txt().nakupy.pridat} aria-label={txt().nakupy.pridat} autocomplete="off" />
@@ -72,12 +76,18 @@
 
 <style>
   .posun {
+    display: flex;
     flex: 1;
+    flex-direction: column;
     min-height: 0;
+    padding-top: 2px;
     overflow-y: auto;
   }
+  .posun > :global(:not(.miesto)) {
+    flex: none;
+  }
   .prazdny {
-    padding: 4px 14px;
+    padding: 2px 14px;
     color: var(--text-2);
   }
   .vec {
@@ -86,7 +96,7 @@
     align-items: center;
     width: 100%;
     min-height: var(--riadok);
-    padding: var(--rv) 12px var(--rv) 0;
+    padding: var(--rv) 14px var(--rv) 0;
     border: 0;
     background: none;
     text-align: left;
@@ -104,13 +114,13 @@
   }
   .nazov {
     font-size: var(--p-3);
-    font-weight: 550;
-    line-height: 1.25;
+    font-weight: 520;
+    line-height: 1.2;
   }
   .popis,
   .mnozstvo {
     color: var(--text-2);
-    line-height: 1.25;
+    line-height: 1.2;
   }
   .mnozstvo {
     padding-left: 8px;
@@ -122,19 +132,21 @@
     text-decoration-thickness: 1.5px;
   }
   .kupene {
-    margin-top: 4px;
-    border-top: 1px solid var(--linka);
+    margin-top: 3px;
+    padding-top: 3px;
+    border-top: 1px dashed var(--linka);
   }
   form {
     display: flex;
     gap: 4px;
     align-items: center;
-    padding: 6px 6px 8px 10px;
+    padding: 4px 6px 7px 12px;
   }
   .pole {
     flex: 1;
     min-width: 0;
-    min-height: 36px;
-    padding: 6px 10px;
+    min-height: 31px;
+    padding: 3px 11px;
+    border-radius: 999px;
   }
 </style>

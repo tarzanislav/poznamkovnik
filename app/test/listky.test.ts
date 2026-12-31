@@ -5,7 +5,7 @@ import { LoroDoc, LoroList, LoroMap, LoroText, UndoManager } from 'loro-crdt'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { type Listok, NAJVIAC_LISTKOV, overListky, prilep, PREDVOLENA_FARBA, zmen } from '../src/moduly/windows/listky'
+import { type Listok, NAJVIAC_LISTKOV, overListky, prilep, PREDVOLENA_FARBA, volnaFarba, zmen } from '../src/moduly/windows/listky'
 import { type DoListka, type OdListka, poRade, precitaj as precitajSpravu } from '../src/listok/spravy'
 import { type TextNaListku, textNaListku } from '../src/listok/text-na-listku'
 import { textUOkna } from '../src/listok/text-u-okna'
@@ -24,6 +24,12 @@ describe('čo je prilepené', () => {
     expect(prilep(bez, 'poznamka', 'p0', 0)).toBeUndefined()
     // Poznámka a zoznam s rovnakým Id sú dve veci.
     expect(prilep(bez, 'zoznam', 'p0', 0)!.at(-1)).toEqual({ cislo: 4, druh: 'zoznam', id: 'p0', farba: 0 })
+  })
+  it('nový lístok má inú farbu než tie, čo už na ploche sú', () => {
+    let l: readonly Listok[] = []
+    for (let i = 0; i < NAJVIAC_LISTKOV; i++) l = prilep(l, 'poznamka', `p${i}`, volnaFarba(l))!
+    expect(new Set(l.map((x) => x.farba)).size).toBe(NAJVIAC_LISTKOV)
+    expect(l[0]!.farba).toBe(PREDVOLENA_FARBA)
   })
   it('zmena sa týka len svojho lístka a uložené sa prečíta späť', () => {
     const l = zmen(zmen(prilep(prilep([], 'poznamka', 'a', 3)!, 'zoznam', 'b', 3)!, 2, { miesto }), 1, { farba: 5, id: 'c' })
@@ -157,7 +163,7 @@ describe('správy z lístka', () => {
 describe('okno lístka', () => {
   it('papier je nepriehľadný a slabšie farby sú na ňom nahradené textom, ktorého kontrast stráži kontrast.test.ts', () => {
     const styl = /\.listok \{([^}]*)\}/.exec(text('app/src/listok/Listok.svelte'))![1]!
-    for (const r of ['background: var(--f-plocha);', '--papier: var(--f-plocha);', '--text-3: var(--text-2);', '--obrys: var(--text-2);']) expect(styl).toContain(r)
+    for (const r of ['background: var(--f-listok);', '--papier: var(--f-listok);', '--text-3: var(--text-2);', '--obrys: var(--text-2);']) expect(styl).toContain(r)
   })
   it('smie volať len svoje štyri príkazy a hlavné okno lístkové nie', () => {
     const { security } = JSON.parse(text('src-tauri/tauri.windows.conf.json')).app

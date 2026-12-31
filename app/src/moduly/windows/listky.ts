@@ -21,6 +21,10 @@ export const KLUC_LISTKOV = 'm12.listky'
 export const NAJVIAC_LISTKOV = 5
 export const PREDVOLENA_FARBA = 3
 
+/** Nový lístok dostane prvú farbu, ktorá na ploche ešte nie je. */
+const PORADIE_FARIEB = [PREDVOLENA_FARBA, 4, 6, 0, 1, 2, 5, 7]
+export const volnaFarba = (listky: readonly Listok[]): number => PORADIE_FARIEB.find((f) => !listky.some((l) => l.farba === f)) ?? PREDVOLENA_FARBA
+
 const jeCislo = (x: unknown, od: number, po: number): x is number => typeof x === 'number' && Number.isInteger(x) && x >= od && x <= po
 
 function overMiesto(x: unknown): MiestoListka | undefined {

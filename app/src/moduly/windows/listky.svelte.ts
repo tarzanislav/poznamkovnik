@@ -15,7 +15,7 @@ import { platforma } from '../../platforma'
 import { farbaPlochy } from '../../platforma/android'
 import type { UdalostListka, VzhladOkna } from '../../platforma/rozhranie'
 import type { PolozkaMenu } from '../../prvky/Menu.svelte'
-import { KLUC_LISTKOV, type Listok, NAJVIAC_LISTKOV, overListky, prilep, PREDVOLENA_FARBA, zmen } from './listky'
+import { KLUC_LISTKOV, type Listok, NAJVIAC_LISTKOV, overListky, prilep, volnaFarba, zmen } from './listky'
 import type { Obsah } from './obsah.svelte'
 import { wtxt } from './texty.svelte'
 
@@ -48,7 +48,7 @@ const prilepTeraz = (druh: DruhListka, id: string) =>
     const prvy = listky.length === 0
     await uprav?.((l) => {
       // Lístok veci, ktorá je v koši alebo už nie je, nevidno; miesto novému uvoľní.
-      const nove = prilep(l, druh, id, PREDVOLENA_FARBA) ?? prilep(l.filter((x) => zive.has(x.id)), druh, id, PREDVOLENA_FARBA)
+      const nove = prilep(l, druh, id, volnaFarba(l)) ?? prilep(l.filter((x) => zive.has(x.id)), druh, id, volnaFarba(l))
       plno = !nove
       novy = nove?.at(-1)!.cislo
       return nove ?? l
@@ -70,7 +70,7 @@ export function presunuty(id: string, noveId: string): void {
 function vzhladListka(farba: number): VzhladOkna {
   const p = document.createElement('div')
   p.className = `f${farba}`
-  p.style.background = 'var(--f-plocha)'
+  p.style.background = 'var(--f-listok)'
   document.body.append(p)
   const v = farbaPlochy(p)
   p.remove()

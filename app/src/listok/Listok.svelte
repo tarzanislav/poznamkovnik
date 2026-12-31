@@ -43,6 +43,7 @@
 </script>
 
 <main class="listok f{stav.farba}" aria-label={stav.hlavicka?.meno || wtxt().listok.meno}>
+  <span class="paska" aria-hidden="true"></span>
   <header>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="tahadlo" onpointerdown={(e) => e.button === 0 && (od = { x: e.screenX, y: e.screenY })} onpointermove={pohyb} onpointerup={() => (od = undefined)}>
@@ -75,27 +76,68 @@
 <style>
   .listok {
     /* Celý lístok je jeden nepriehľadný papier; vedľajší text a obrysy sú na ňom o stupeň výraznejšie, aby mali dosť kontrastu. */
-    --papier: var(--f-plocha);
-    --papier-2: color-mix(in oklab, var(--f-plocha) 88%, var(--text));
-    --stlacene: color-mix(in oklab, var(--f-plocha) 82%, var(--text));
-    --linka: color-mix(in oklab, var(--f-plocha) 80%, var(--text));
+    --papier: var(--f-listok);
+    --papier-2: color-mix(in oklab, var(--f-listok) 90%, var(--text));
+    --stlacene: color-mix(in oklab, var(--f-listok) 84%, var(--text));
+    --linka: color-mix(in oklab, var(--f-listok) 84%, var(--text));
     --text-3: var(--text-2);
     --obrys: var(--text-2);
-    --pole: var(--f-plocha);
-    --okraj: 40px;
-    --vnutro: 10px;
-    --dotyk: 32px;
+    --pole: var(--f-listok);
+    --okraj: 34px;
+    --vnutro: 12px;
+    --dotyk: 30px;
+    /* Lístok je malý, riadky má hustejšie než aplikácia. */
+    --riadok: 27px;
+    --rv: 2px;
+    --stvorcek: 18px;
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100vh;
-    border-top: 5px solid var(--f-chrbat);
-    background: var(--f-plocha);
+    overflow: hidden;
+    background: var(--f-listok);
     font-size: var(--p-2);
+  }
+  :global([data-riadky='vysoke']) .listok {
+    --riadok: 38px;
+    --rv: 5px;
+  }
+  /* Svetlo zľava hore. Je vždy svetlejšie než papier (v noci tmavšie), preto kontrast písma len zvýši. */
+  .listok::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(155deg, oklch(100% 0 0 / 0.55), transparent 46%);
+    pointer-events: none;
+  }
+  :global([data-rezim='noc']) .listok::before {
+    background: linear-gradient(155deg, transparent 40%, oklch(0% 0 0 / 0.22));
+  }
+  .listok > :global(*) {
+    position: relative;
+  }
+  /* Kúsok ozdobnej lepiacej pásky, ktorou lístok drží na ploche. */
+  .paska {
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 46px);
+    width: 92px;
+    height: 17px;
+    background:
+      radial-gradient(circle at 50% 50%, oklch(100% 0 0 / 0.75) 2px, transparent 2.6px) 0 1px / 13px 13px,
+      color-mix(in oklab, var(--f-chrbat) 78%, var(--f-listok));
+    box-shadow: 0 1px 2px oklch(0% 0 0 / 0.16);
+    clip-path: polygon(0 0, 2% 18%, 0 34%, 2% 52%, 0 70%, 2% 86%, 0 100%, 100% 100%, 98% 84%, 100% 68%, 98% 50%, 100% 32%, 98% 16%, 100% 0);
+    transform: rotate(-1.6deg);
+    pointer-events: none;
+  }
+  .listok > .paska {
+    position: absolute;
   }
   header {
     display: flex;
     align-items: center;
-    padding: 0 4px 0 0;
+    padding: 10px 5px 0 0;
   }
   .tahadlo {
     display: flex;
@@ -103,29 +145,39 @@
     align-items: center;
     align-self: stretch;
     min-width: 0;
-    min-height: 36px;
+    min-height: 32px;
     cursor: grab;
     user-select: none;
     -webkit-user-select: none;
   }
   .uchyt {
     flex: none;
-    width: 22px;
-    height: 32px;
-    margin-left: 4px;
-    padding: 5px 4px;
+    width: 14px;
+    height: 28px;
+    padding: 3px 0;
     border: 0;
     border-radius: 6px;
-    background: radial-gradient(circle, var(--obrys) 1.5px, transparent 2px) 50% 50% / 7px 7px;
+    background: radial-gradient(circle, var(--obrys) 1.3px, transparent 1.8px) 50% 50% / 6px 6px;
     background-clip: content-box;
     cursor: grab;
+    opacity: 0;
+    transition: opacity var(--rychlo);
+  }
+  /* Bodky na chytenie nerušia, kým človek nejde lístok presúvať. */
+  .tahadlo:hover .uchyt,
+  .uchyt:focus-visible {
+    opacity: 1;
+  }
+  header .tl-ikona {
+    color: var(--text-2);
   }
   h1 {
     overflow: hidden;
-    padding: 0 6px;
-    font-size: var(--p-3);
-    font-weight: 640;
-    line-height: 1.3;
+    padding: 0 6px 0 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
     text-overflow: ellipsis;
     text-wrap: nowrap;
   }

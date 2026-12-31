@@ -1,6 +1,6 @@
 # 0023 – Lístok s poznámkou na ploche Windows
 
-- Stav: návrh z 31. 12. 2026, čaká na súhlas koordinátora. Želanie vlastníka: „lístok s poznámkou na ploche Windows, to chcem“.
+- Stav: schválené 31. 12. 2026. Želanie vlastníka: „lístok s poznámkou na ploche Windows, to chcem“.
 - Odpovedá na otázky z 0015 („Lístky na ploche: čo overiť prototypom“). Drží sa 0002 §4.4 (jadro beží raz) a 0003 §8 (úschova).
 - **Len Windows.** Na webe ani v Androide z toho nie je ani kód, ani text.
 
@@ -11,7 +11,7 @@
 | ukázať jednu poznámku alebo jeden nákupný zoznam | dve veci naraz, zošit, pripomienky, recept |
 | písať do poznámky v tom istom editore ako v aplikácii, odškrtávať úlohy, krok späť | zmeniť názov, zošit a štítky, ukázať fotky; lístok povie, že fotky sú v aplikácii, a otvorí ju |
 | na nákupe odškrtnúť vec a pridať ďalšiu | meniť množstvo, mazať, vyprázdniť kúpené |
-| posunúť sa myšou za hlavičku alebo šípkami, zmeniť veľkosť, jednu z ôsmich farieb vzhľadu | priehľadnosť a obrázok v pozadí: text je vždy na nepriehľadnom papieri s kontrastom ako inde |
+| posunúť sa myšou za hlavičku alebo šípkami, zmeniť veľkosť, jednu z ôsmich farieb vzhľadu; vo voľnom mieste pod textom kresba podľa farby, pri nákupe košík | priehľadnosť a obrázok pod textom: text je vždy na nepriehľadnom papieri s kontrastom ako inde, kresba sa mu uhne a napokon zmizne |
 | ostať na ploche so zavretým hlavným oknom aj po Windows + D | ostať, keď človek Poznámkovník ukončí; vtedy zmiznú aj lístky |
 
 Prilepí sa cez tri bodky pri poznámke a pri zozname: „Prilepiť na plochu“, najviac päť. Krížik, Alt + F4 a „Zložiť z plochy“ ho zložia, poznámka ostane. Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
