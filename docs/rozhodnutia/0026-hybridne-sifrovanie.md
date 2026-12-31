@@ -61,9 +61,9 @@ zariadenie
 
 ### 4.1 Účet (súkromný priestor)
 
-1. V Nastaveniach je pri každom mojom zariadení verzia aplikácie. Tlačidlo „Prejsť na novú ochranu“ povie, ktoré treba najprv aktualizovať; prejsť sa dá aj bez nich.
+1. Zariadenie si do dokumentu `ucet` zapisuje verziu aplikácie (`zariadenia[id].aplikacia`); staršie verzie to nerobia. Okno „Nová ochrana“ v Nastaveniach podľa toho povie, ktoré treba najprv aktualizovať; zapnúť sa dá aj bez nich.
 2. Zariadenie pošle `povys` s kartou 2. Server overí oba podpisy, porovná krivku s Id priestoru, uloží kartu a zavrie všetky spojenia priestoru. Odvtedy prihlási len protokolom 2 a len proti tejto karte.
-3. Že účet prešiel, zapíše sa aj do dokumentu `ucet` s odtlačkom identity. Zariadenie to prijme, len ak odtlačok sedí s tým, ktorý si samo vypočíta z `koren`; server teda vie prechod nanajvýš zatajiť, nie podvrhnúť.
+3. Že účet prešiel, zapíše sa aj do dokumentu `ucet` s odtlačkom identity (mapa `ochrana`). Zariadenie to prijme, len ak odtlačok sedí s tým, ktorý si samo vypočíta z `koren`; server teda vie prechod nanajvýš zatajiť, nie podvrhnúť.
 4. Zariadenie so starou verziou sa dozvie `stary_protokol`: pracuje ďalej bez internetu, nič nezmaže a ponúkne aktualizáciu. Po nej dočíta, čo zmeškalo, a pošle, čo má.
 5. Záchrannú zálohu to isté zariadenie prepíše podpisom 2; server pri nej odvtedy podpis 1 odmieta.
 
@@ -73,7 +73,7 @@ Zariadenie odpojené **pred** prechodom dostane svoj starý výrok aj po ňom: s
 
 ### 4.2 Rodina
 
-1. Člen, ktorého účet už má ochranu 2, uloží svoju kartu 2 do rodinného dokumentu `karty`. **Spoločné zariadenie** súkromný priestor nemá, preto ju uloží hneď, ako má novú verziu; ochranu si pamätá v úschove. Kartu overí každý podľa krivky, ktorú člena pozná z reťaze.
+1. Člen, ktorého účet už má ochranu 2, uloží svoju kartu 2 do dokumentu `clenovia` (mapa `karty`, staršie verzie ju nechajú tak). **Spoločné zariadenie** súkromný priestor nemá, preto ju uloží hneď, ako má novú verziu; ochranu si pamätá v úschove. Kartu overí každý podľa krivky, ktorú člena pozná z reťaze.
 2. Keď kartu 2 majú **všetci členovia podľa hlavy reťaze**, zariadenie hlavného účtu pridá do reťaze záznam `povys` (formát 2): karty všetkých členov vzostupne podľa Id. Podpíše ho podpisom 2, ktorého prvá časť je jeho doterajšia identita. Každý člen skontroluje, že karta s jeho Id nesie jeho vlastné kľúče.
 3. Hneď potom vymení kľúče **oboch okruhov** (nová epocha, balíky vo formáte 2) tým istým postupom ako po odobratí člena (0003 §7.1). Záznam `povys` sa preto ráta ako záznam, po ktorom treba kľúč vymeniť. Pád medzi krokmi dokončí existujúce „Dokončenie po páde“.
 4. Hlavný účet pošle po novom zapečatené aj kľúče starších epoch (0003 P7). Každý starý balík na serveri zmizne, až keď ho nový nahradí; nikomu sa už nepošle.
@@ -89,10 +89,12 @@ Zariadenie odpojené **pred** prechodom dostane svoj starý výrok aj po ňom: s
 
 QR kód, priebeh, obrazovky aj 12 číslic ostávajú, ako sú. Pribudnú len polia v predstavení, ktoré je v prvých správach, a teda pod číslicami (0003 §5.2):
 
-- nové zariadenie: `zar_podpis_pq_pk` a čerstvý kľúč ML-KEM; nový člen: popri karte aj karta 2; hlavný účet: karta zakladateľa vo formáte, ktorý má jeho rodina.
-- Tajomstvo (`koren`, kľúče rodiny) sa zapečatí po novom vždy, keď druhá strana nový kľúč poslala. Samotný kanál ostáva: jeho kľúč závisí aj od tajomstva z QR kódu, ktoré sieťou nejde.
+- nové zariadenie: čerstvý kľúč ML-KEM (`zar_kem_pk`); kľúč ML-DSA posielať netreba, osvedčenie 2 si po prijatí účtu vyrobí samo;
+- nový člen a spoločné zariadenie: popri `karta` aj `karta2`; obe musia mať tú istú krivku;
+- kto odovzdáva: `pecat: 2`, teda „viem zapečatiť po novom“; hlavný účet kartu zakladateľa vo formáte, s ktorým rodina vznikla.
+- Tajomstvo (`koren`, kľúče rodiny) sa zapečatí po novom, keď prijímajúci poslal kľúč a odovzdávajúci `pecat`; obe strany tak podľa úvodu vedia, aký formát čakať. Samotný kanál ostáva: jeho kľúč závisí aj od tajomstva z QR kódu, ktoré sieťou nejde.
 - Stará aplikácia neznáme polia preskočí. Ak ich nepošle ona a účet alebo rodina už má ochranu 2, nová povie „Najprv aktualizuj aplikáciu na druhom zariadení“ a nič neodovzdá.
-- Kto vstupuje do rodiny s ochranou 2, prejde pri tom sám, bez tlačidla.
+- Kto vstupuje do rodiny s ochranou 2, prejde hneď potom sám, bez tlačidla. Rodina, ktorú založí účet s ochranou 2, ju má od záznamu 0.
 
 ### 4.4 Zmiešané stavy
 
@@ -150,13 +152,11 @@ Zapečatenie pre autora, jeho podpis (`pn1-autor`) aj odpoveď odosielateľovi p
 | dva hlavné účty naraz | prvý záznam vyhrá, druhý reťaz dočíta (0003 §4) |
 | zariadenie dlho vypnuté | prihlási sa protokolom 2, ak je nové, inak ponúkne aktualizáciu; neodoslané zmeny ostanú v ňom a potom odídu |
 
-## 11. Poradie prác
+## 11. Stav prác
 
-Stav k 31. 12. 2026, všetko vypnuté:
+Stav k 31. 12. 2026. Nič z toho nie je vydané a nič sa nezapína samo.
 
-1. **Hotové:** primitíva a formáty 2 v `protokol` a `jadro/sifrovanie`, úradné vektory; reťaz, balíky a výroky.
-2. **Hotové:** server – protokol 2, `povys` účtu aj rodiny, záloha.
-3. **Hotové:** aplikácia – prihlásenie, prechod účtu, výroky, prepis zálohy, obnova po strate servera (`JadroImpl.prejdiNaOchranu2`, nič ju nevolá).
-4. **Chýba:** prechod rodiny v aplikácii (dokument `karty`, `povys`, nové balíky, spoločné zariadenie), párovanie, obrazovka v Nastaveniach a v Rodine, odkazy autorovi, druhý podpis aktualizácie Windows, vzorka `sifrovanie-v2.json` a riadky v `nemenne-hodnoty.md` tesne pred vydaním.
-5. **Skúšky, ktoré ešte treba:** pád v každom kroku, zariadenie, ktoré spalo, rodina s rôznymi verziami, slabý telefón. Hotové: aplikácia 0.5.0 s novým serverom a návrat servera pred prechodom (j12 až j14).
-6. Nezávislá kontrola kódu, vydanie s vypnutým prechodom, vlastník prejde prvý, automatické zapnutie v ďalšom vydaní.
+- **Hotové:** formáty 2 a úradné vektory; server (protokol 2, `povys` účtu aj rodiny, záloha); aplikácia (prihlásenie, prechod účtu a rodiny, výroky, nové balíky, párovanie, obnova po strate servera, okno v Nastaveniach).
+- **Odskúšané:** `packages/jadro/test/ochrana2.test.ts`, `server/test/ochrana2.test.ts`, celé jadro so skutočným serverom (`skutocny-server.test.ts`, časť „ochrana 2“) a v prehliadači rodina, v ktorej má jedno zariadenie vydanú verziu 0.5.0 (`j15`), aj návrat servera pred prechodom (`j12` až `j14`).
+- **Pred vydaním:** nezávislá kontrola kódu, vzorka `sifrovanie-v2.json`, riadky v `nemenne-hodnoty.md`, slabý telefón.
+- **Neskôr, samostatne:** odkazy autorovi (§9), druhý podpis aktualizácie Windows (§8), kroky 2 a 3 zapínania (§4.5).
