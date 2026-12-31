@@ -35,6 +35,7 @@ export const sk = {
   ukazatKod: 'Ukázať kód',
   este: (n: number) => `ešte ${n}`,
   nicNekupit: 'Všetko je kúpené.',
+  nicNaplanovane: 'Na najbližšie dni v ňom nič nie je.',
   vybavene: 'Vybavené',
   skoncene: (n: number) => `Skončené (${n})`,
   odobratSkoncene: 'Odobrať skončené',
@@ -46,10 +47,11 @@ export const sk = {
   dlhyKod: 'Text je na jeden kód pridlhý.',
   plno: 'Na nástenku sa už viac nezmestí.',
   kroky: { zavriet: 'Skončiť premietanie', spat: 'Späť na nástenku', otvorit: 'Otvoriť tu', dalsia: 'Ďalšia', predosla: 'Predošlá' },
+  odpocet: { nadpis: 'Odpočet', minut: (n: number) => `${n} min`, vlastny: 'Iný počet minút', spustit: 'Spustiť', zastavit: 'Zastaviť', pokracovat: 'Pokračovať', zrusit: 'Zrušiť', koniec: 'Čas vypršal' },
   rodinnaNadpis: 'Ukázať rodinnú nástenku?',
   rodinnaText: 'Na tabuli alebo projektore bude vidno všetko, čo je na spoločnej nástenke, aj pripnutý nákup.',
   ukazat: 'Ukázať',
   prazdnaTabula: 'Na tejto nástenke nič nie je.',
-  druhVeci: { zoznam: 'Nákupy', poznamka: 'Poznámky', pripomienka: 'Pripomienky', recept: 'Recepty' },
+  druhVeci: { zoznam: 'Nákupy', poznamka: 'Poznámky', pripomienka: 'Pripomienky', recept: 'Recepty', osoba: 'Dôležité dni', jedalnicek: 'Jedálniček' },
 }
 export type TextyNastenky = typeof sk

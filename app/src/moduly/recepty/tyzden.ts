@@ -12,6 +12,9 @@ export const pondelok = (datum: Datum): Datum => posun(datum, -((new Date(naUtc(
 export const dniTyzdna = (prvy: Datum): readonly Datum[] => Array.from({ length: 7 }, (_, i) => posun(prvy, i))
 export const jeDatum = (t: string | undefined): t is Datum => t !== undefined && /^\d{4}-\d\d-\d\d$/.test(t) && !Number.isNaN(naUtc(t)) && zUtc(naUtc(t)) === t
 
+/** Ktorý jedálniček mal človek naposledy pred sebou, kým je aplikácia otvorená; z nástenky ten, ktorý je na kartičke. */
+export const planNaposledy: { ktory: 'rodina' | 'ja' } = { ktory: 'rodina' }
+
 /** „pondelok“ */
 export const menoDna = (datum: Datum, kod: string): string => new Intl.DateTimeFormat(kod, { weekday: 'long', timeZone: 'UTC' }).format(naUtc(datum))
 /** „28. 12.“ */

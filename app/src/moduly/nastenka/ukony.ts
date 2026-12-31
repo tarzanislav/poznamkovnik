@@ -38,9 +38,10 @@ export async function pripni(vec: { readonly priestor: string; readonly id: Id; 
   const p = naMoju ? jadro().sukromny : jadro().priestor(vec.priestor)
   if (!p) return
   const otvor = () => chod('nastenka', kluc(p, HLAVNA_NASTENKA))
-  const uz = (await p.nastenky.karticky.vsetky.pripravene()).some((k) => k.nastenka === HLAVNA_NASTENKA && k.vec_druh === vec_druh && k.vec_id === vec.id)
+  const vec_kde = p === jadro().priestor(vec.priestor) ? undefined : ('rodina' as const)
+  const uz = (await p.nastenky.karticky.vsetky.pripravene()).some((k) => k.nastenka === HLAVNA_NASTENKA && k.vec_druh === vec_druh && k.vec_id === vec.id && k.vec_kde === vec_kde)
   if (uz) return void oznam(natxt().uzJe, { akcia: { text: txt().zapis.otvorit, spusti: otvor } })
-  const k = await pridajKarticku(p, HLAVNA_NASTENKA, { druh: 'vec', nazov: '', vec_druh, vec_id: vec.id, ...(naMoju && p !== jadro().priestor(vec.priestor) ? { vec_kde: 'rodina' as const } : {}), ...VZHLAD_VECI[vec_druh] })
+  const k = await pridajKarticku(p, HLAVNA_NASTENKA, { druh: 'vec', nazov: '', vec_druh, vec_id: vec.id, ...(vec_kde ? { vec_kde } : {}), ...VZHLAD_VECI[vec_druh] })
   if (k) oznamSoSpat(natxt().pripnute, { vrat: async () => void (await p.nastenky.karticky.zmaz(k.id)) }, 'pridane', undefined, otvor)
 }
 

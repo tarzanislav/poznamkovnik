@@ -2,7 +2,7 @@
 <!-- Nástenka na tabuli alebo projektore: celá obrazovka, len jej kartičky, žiadna ponuka ani oznámenia (0025). Jedna kartička
      má veľký QR kód, ktorý si žiaci odfotia; účet ani aplikáciu na to nepotrebujú. -->
 <script lang="ts">
-  import type { Karticka } from '@poznamkovnik/jadro'
+  import type { Datum, Karticka } from '@poznamkovnik/jadro'
   import { kamVedieOdkaz } from '@poznamkovnik/jadro/nastenka'
   import { untrack } from 'svelte'
   import { spat, vymen } from '../../lib/cesta.svelte'
@@ -12,11 +12,12 @@
   import Symbol from '../../prvky/Symbol.svelte'
   import Kod from './Kod.svelte'
   import { menoWifi } from './logika'
+  import Odpocet from './Odpocet.svelte'
   import PripnutaVec from './PripnutaVec.svelte'
   import { natxt } from './texty.svelte'
   import type { VidenaNastenka } from './zdroje.svelte'
 
-  let { videna, nadpis, karticky, jedna }: { videna: VidenaNastenka; nadpis: string; /** Platné, v poradí. */ karticky: readonly Karticka[]; /** Id kartičky na celej obrazovke. */ jedna: string | undefined } = $props()
+  let { videna, nadpis, karticky, dnes, jedna }: { videna: VidenaNastenka; nadpis: string; /** Platné, v poradí. */ karticky: readonly Karticka[]; dnes: Datum; /** Id kartičky na celej obrazovke. */ jedna: string | undefined } = $props()
 
   const k = $derived(karticky.find((x) => x.id === jedna))
   const i = $derived(k ? karticky.indexOf(k) : -1)
@@ -47,9 +48,11 @@
     }
   })
 
+  /** Je otvorený výber, koľko minút sa bude odpočítavať? */
+  let vybera = $state(false)
   function klaves(e: KeyboardEvent) {
-    if (e.key === 'Escape') return k ? zJednej() : skonci()
-    if (!k) return
+    if (e.key === 'Escape') return vybera ? void (vybera = false) : k ? zJednej() : skonci()
+    if (!k || e.target instanceof HTMLInputElement) return
     if (e.key === 'ArrowRight' || e.key === 'PageDown') ukaz(karticky[i + 1] ?? k)
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') ukaz(karticky[i - 1] ?? k)
   }
@@ -60,8 +63,10 @@
 <main class="tabula" data-tabula>
   <header>
     <h1>{nadpis}</h1>
+    <button class="tl-ikona" aria-label={natxt().odpocet.nadpis} title={natxt().odpocet.nadpis} aria-expanded={vybera} onclick={() => (vybera = !vybera)}><Ikona meno="hodiny" velkost={30} /></button>
     <button class="tl-ikona" aria-label={natxt().kroky.zavriet} title={natxt().kroky.zavriet} onclick={skonci}><Ikona meno="zavriet" velkost={30} /></button>
   </header>
+  <Odpocet bind:vybera />
   {#if k}
     <section class="jedna pastel{k.farba ?? 7}" aria-label={nazov(k)}>
       {#if k.druh === 'odkaz' || k.druh === 'kod'}
@@ -69,7 +74,7 @@
       {/if}
       <div class="slova">
         {#if k.druh === 'vec'}
-          <div class="vec"><PripnutaVec karticka={k} priestor={videna.priestor} velka /></div>
+          <div class="vec"><PripnutaVec karticka={k} priestor={videna.priestor} {dnes} velka /></div>
         {:else}
           {#if k.symbol}<span class="znak"><Symbol meno={k.symbol} farba={k.farba} /></span>{/if}
           <h2>{nazov(k)}</h2>
@@ -89,7 +94,7 @@
         <li class="pastel{x.farba ?? 7}" class:siroka={x.druh === 'vec'}>
           <span class="paska" aria-hidden="true"></span>
           {#if x.druh === 'vec'}
-            <div class="vec"><PripnutaVec karticka={x} priestor={videna.priestor} otvor={() => ukaz(x)} /></div>
+            <div class="vec"><PripnutaVec karticka={x} priestor={videna.priestor} {dnes} otvor={() => ukaz(x)} /></div>
           {:else}
             {#if x.druh === 'odkaz'}<a class="dlazdica" href={x.adresa} target="_blank" rel="noopener noreferrer">{@render vnutro(x)}</a>{:else}<button class="dlazdica" onclick={() => ukaz(x)}>{@render vnutro(x)}</button>{/if}
             {#if x.druh === 'odkaz'}<button class="tl-ikona qr" aria-label="{natxt().ukazatKod}: {nazov(x)}" title={natxt().ukazatKod} onclick={() => ukaz(x)}><Ikona meno="qr" velkost={30} /></button>{/if}
@@ -131,7 +136,7 @@
   }
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(160px, var(--v))), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(10rem, var(--v))), 1fr));
     align-content: start;
     gap: 2.6vmin 2vmin;
     margin: 0;
@@ -147,6 +152,9 @@
     background: var(--f-listok);
     box-shadow: 0 2px 5px oklch(0% 0 0 / 0.14);
     font-size: clamp(1.05rem, calc(var(--v) * 0.085), 2.6rem);
+  }
+  .siroka {
+    grid-column: 1 / -1;
   }
   @media (min-width: 700px) {
     .siroka {
