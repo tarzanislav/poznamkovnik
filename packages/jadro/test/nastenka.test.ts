@@ -27,6 +27,13 @@ describe('adresa odkazu', () => {
     expect(adresaOdkazu('tel:+421900000000')).toBe('tel:+421900000000')
     expect(kamVedieOdkaz('https://www.skola.sk/rozvrh?x=1')).toBe('skola.sk')
     expect(kamVedieOdkaz('mailto:ucitel@skola.example')).toBe('ucitel@skola.example')
+    expect(adresaOdkazu('tel:(02)123-456')).toBe('tel:02123456')
+    // Komu stránka patrí, je na konci mena; začiatok si každý zvolí, aký chce.
+    expect(kamVedieOdkaz('https://www.banka.sk.prihlasenie-overenie-uctu.podvod.example/')).toMatch(/^….{20,}\.podvod\.example$/)
+  })
+  test('v čísle a e-maile nie je nič, čo na dlaždici nevidno', () => {
+    expect(adresaOdkazu('mailto:a@b.sk?bcc=c@d.sk&body=x')).toBe('mailto:a@b.sk')
+    for (const zla of ['tel:**21*0900123456%23', 'tel:1"--x', 'tel://host/1234', 'tel:12?x=1', 'mailto:a@b.sk%0Ax', 'mailto:a@b.sk,c@d.sk', 'mailto:"x"@b.sk']) expect(adresaOdkazu(zla), zla).toBeUndefined()
   })
   test('N1 nič, čo spúšťa program, číta súbor alebo klame o stránke', () => {
     for (const zla of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', 'file:///C:/x', 'ms-settings:x', 'vbscript:x', 'blob:https://a.sk/x', 'https://banka.sk@podvod.example/', 'https://a.sk/ x', 'https://a.sk/\u202egnp.exe', '\\\\server\\x', 'C:\\x', 'len text', 'mlieko', '', 'https://', `https://a.sk/${'x'.repeat(2000)}`, 5, undefined])
@@ -114,10 +121,15 @@ describe('Nástenka', () => {
     const k = await pockaj(n.karticky.pridaj(karticka('Wi-Fi', { druh: 'kod', typ_kodu: 'qr', text: 'WIFI:S:doma;;' })))
     await expect(pockaj(n.karticky.uprav(k.id, { druh: 'odkaz' }))).rejects.toMatchObject({ kod: 'neplatne' })
     await pockaj(n.karticky.zmenZaznam(k.id, 'uprav', (m) => m.set('typ_kodu', 'hologram')))
-    expect((await pockaj(n.karticky.vsetky.pripravene()))[0]).toMatchObject({ druh: 'oznam', nazov: 'Wi-Fi', text: 'WIFI:S:doma;;' })
+    expect((await pockaj(n.karticky.vsetky.pripravene()))[0]).toMatchObject({ druh: 'oznam', nazov: 'Wi-Fi' })
+    // V kóde môže byť heslo, ako oznam sa vypísať nesmie.
+    expect((await pockaj(n.karticky.vsetky.pripravene()))[0]?.text).toBeUndefined()
     await pockaj(n.karticky.uprav(k.id, { nazov: 'Wi-Fi doma' }))
     expect((await pockaj(n.karticky.vsetky.pripravene()))[0]?.nazov).toBe('Wi-Fi doma')
-    expect(await pockaj(n.karticky.zmenZaznam(k.id, 'uprav', (m) => [m.get('druh'), m.get('typ_kodu')]))).toEqual(['kod', 'hologram'])
+    expect(await pockaj(n.karticky.zmenZaznam(k.id, 'uprav', (m) => [m.get('druh'), m.get('typ_kodu'), m.get('text')]))).toEqual(['kod', 'hologram', 'WIFI:S:doma;;'])
+    // Pridlhý text mohla zapísať len upravená aplikácia iného člena.
+    await pockaj(n.karticky.zmenZaznam(k.id, 'uprav', (m) => (m.set('typ_kodu', 'qr'), m.set('text', 'x'.repeat(300_000)))))
+    expect((await pockaj(n.karticky.vsetky.pripravene()))[0]?.text).toHaveLength(2000)
   })
   test('N5 odchod z rodiny s kópiou: pripnuté ukazuje na skopírované veci', async () => {
     const { a, b } = await rodina({ b: 'dospely' })
@@ -126,6 +138,7 @@ describe('Nástenka', () => {
     const zoznam = await pockaj(f.zoznamy.hlavicky.pridaj({ nazov: 'Záhrada', triedenie: 'rucne' }))
     await pockaj(f.zoznamy.pridajPolozky(f.zoznamy.predvoleny.hodnota(), [{ nazov: 'mlieko' }]))
     for (const [nazov, vec_druh, vec_id] of [['p', 'poznamka', poznamka.id], ['z', 'zoznam', zoznam.id], ['n', 'zoznam', f.zoznamy.predvoleny.hodnota()]] as const) await pockaj(f.nastenky.karticky.pridaj(karticka(nazov, { druh: 'vec', vec_druh, vec_id })))
+    await pockaj(sukromny(b).nastenky.karticky.pridaj(karticka('moja', { druh: 'vec', vec_druh: 'poznamka', vec_id: poznamka.id, vec_kde: 'rodina' })))
     await zosynchronizovane(a, b)
     await pockaj(rodinny(b).nastenky.karticky.vsetky.pripravene())
     await pockaj(b.jadro.rodina.opusti({ kopia: true }))
@@ -134,6 +147,7 @@ describe('Nástenka', () => {
     expect(m.poznamky.jedna(kam['p']!).hodnota() ?? (await pockaj(m.poznamky.hlavicky.pripravene())).find((x) => x.id === kam['p'])).toMatchObject({ nazov: 'Chata' })
     expect((await pockaj(m.zoznamy.hlavicky.vsetky.pripravene())).find((x) => x.id === kam['z'])).toMatchObject({ nazov: 'Záhrada' })
     expect(kam['n']).toBe(m.zoznamy.predvoleny.hodnota())
+    expect(kam['moja'], 'aj kartička, ktorú mal na svojej nástenke').toBe(kam['p'])
     expect((await polozky(m)).map((x) => x.nazov)).toEqual(['mlieko'])
   })
   test('N6 záloha a dovoz do nového účtu', async () => {

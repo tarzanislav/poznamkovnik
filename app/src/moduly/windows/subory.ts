@@ -44,9 +44,9 @@ let rad: Promise<unknown> = Promise.resolve()
 /** Zmení súbory podľa toho, čo je uložené teraz; dve rýchle zmeny idú po sebe. */
 export function zmenSubory(jadro: Jadro, zmena: (s: SuboryListkov) => SuboryListkov): Promise<void> {
   const tato = rad.then(async () => {
-    const ulozene = jadro.nastavenia.zariadenie<unknown>(KLUC_SUBOROV, {})
-    await ulozene.pripravene()
-    await jadro.nastavenia.nastavZariadenie(KLUC_SUBOROV, zmena(overSubory(ulozene.hodnota())))
+    // Keby sa zoznam nedal prečítať, zmena predvoleného prázdneho by staré súbory zmazala.
+    const ulozene = await jadro.nastavenia.nacitajZariadenie<unknown>(KLUC_SUBOROV, {})
+    await jadro.nastavenia.nastavZariadenie(KLUC_SUBOROV, zmena(overSubory(ulozene)))
   })
   rad = tato.catch(() => {})
   return tato

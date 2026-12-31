@@ -29,6 +29,8 @@
   const obchody = sleduj(() => (druh === 'zoznam' ? kde?.zoznamy.obchody.vsetky : undefined))
   const pripomienka = sleduj(() => (druh === 'pripomienka' ? kde?.pripomienky.jeden(id) : undefined))
   const recept = sleduj(() => (druh === 'recept' ? kde?.recepty.jeden(id) : undefined))
+  /** Zo spoločnej nástenky má každý vidieť to isté. Vec, ktorú medzitým niekto nechal len dospelým, na nej už nie je ani pre nich. */
+  const smie = (v: { readonly okruh: string; readonly zmazane?: number } | undefined): boolean => v !== undefined && v.zmazane === undefined && (v.okruh === 'vsetci' || priestor.info.hodnota().druh !== 'rodina')
   const nacitane = $derived(poznamka.nacitane && zoznam.nacitane && pripomienka.nacitane && recept.nacitane && polozky.nacitane)
 
   const NAJVIAC = $derived(velka ? 30 : 7)
@@ -53,10 +55,10 @@
     }, 700)
   }
 
-  const p = $derived(poznamka.hodnota && poznamka.hodnota.zmazane === undefined ? nahlad(poznamka.hodnota, txt()) : undefined)
-  const u = $derived(pripomienka.hodnota?.zmazane === undefined ? pripomienka.hodnota : undefined)
-  const r = $derived(recept.hodnota?.zmazane === undefined ? recept.hodnota : undefined)
-  const z = $derived(zoznam.hodnota?.zmazane === undefined ? zoznam.hodnota : undefined)
+  const p = $derived(smie(poznamka.hodnota) ? nahlad(poznamka.hodnota!, txt()) : undefined)
+  const u = $derived(smie(pripomienka.hodnota) ? pripomienka.hodnota : undefined)
+  const r = $derived(smie(recept.hodnota) ? recept.hodnota : undefined)
+  const z = $derived(smie(zoznam.hodnota) ? zoznam.hodnota : undefined)
   const nazov = $derived(karticka.nazov || (z ? nazovZoznamu(z, rodina.hodnota, txt()) : (p?.nazov ?? u?.nazov ?? r?.nazov ?? '')))
   const niet = $derived(nacitane && !(p || u || r || z))
   const vzhladVeci = $derived(VZHLAD_VECI[druh ?? 'poznamka'])

@@ -266,9 +266,9 @@ export class ZalohaJadra implements Zaloha {
       id,
       dalsie,
     )
-    const odkazy = pole(n['odkazy']).map(({ id: k, ...o }) => [text(k), o] as const)
-    if (odkazy.length > 0) await ciel.poznamky.zmenOdkazy(id, Object.fromEntries(odkazy) as never)
     await this.#dovezFotky(ciel, 'poznamka', id, n, subory, moznosti)
+    // Po jednom: odkaz, ktorý sa zapísať nedá (iná verzia, plný zoznam), nepripraví poznámku o ostatné ani o fotky.
+    for (const { id: k, ...o } of pole(n['odkazy'])) await ciel.poznamky.zmenOdkazy(id, { [text(k)]: o } as never).catch(() => {})
     return true
   }
 

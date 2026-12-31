@@ -254,6 +254,8 @@ export interface Poznamka extends Zaznam {
   readonly prilohy: readonly IdPrilohy[];
   /** Dlaždice pod textom (0024), v poradí; chýba, keď žiadna nie je. */
   readonly odkazy?: readonly Odkaz[];
+  /** Len v pôvodnom zázname po presune medzi mnou a rodinou: kde je teraz. */
+  readonly presunute_do?: Id;
 }
 
 /** Odkaz s maľovaným symbolom. `symbol` je meno obrázka v aplikácii, `farba` 0–7. Adresu smie mať len takú, akú pustí `adresaOdkazu`. */
@@ -1746,6 +1748,11 @@ export interface Nastavenia {
    * Zmenu vidno hneď, sľub sa splní až po zápise; keď sa zápis nepodarí, vráti sa predošlá hodnota.
    */
   zariadenie<T>(kluc: string, predvolene: T): Sledovane<T>;
+  /**
+   * Uložená hodnota, alebo chyba, keď sa prečítať nedá; `zariadenie` vtedy ticho ukáže predvolenú. Pre toho, kto podľa starej
+   * hodnoty zapisuje novú alebo niečo maže.
+   */
+  nacitajZariadenie<T>(kluc: string, predvolene: T): Promise<T>;
   nastavZariadenie<T>(kluc: string, hodnota: T): Promise<void>;
 }
 

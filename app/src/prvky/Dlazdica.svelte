@@ -91,12 +91,11 @@
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
+  /* Kam odkaz vedie, musí byť vidno do konca: „banka.sk.podvod.example“ by odrezané klamalo (0024). */
   small {
-    overflow: hidden;
     color: var(--text-2);
     font-size: 0.82em;
     line-height: 1.25;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 </style>

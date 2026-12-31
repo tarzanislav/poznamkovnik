@@ -451,7 +451,9 @@
   })
 
   // Klávesnica na telefóne vyskočí, len ak sa pole zaostrí priamo pri ťuknutí.
-  const zapisat = () => flushSync(() => (zapis = true))
+  const zapisat = () => {
+    if (!premietanie.ide) flushSync(() => (zapis = true))
+  }
 
   // Vo Windows aplikácia beží pri hodinách aj so zavretým oknom, kým je otvorený účet.
   if (__WINDOWS__) {
@@ -489,7 +491,8 @@
     <a class="preskoc" href="#obsah" onclick={(e) => (e.preventDefault(), document.querySelector<HTMLElement>('#obsah')?.focus())}>{txt().spolocne.preskocit}</a>
     <div class="appka" class:s-ukazkou={UKAZKA} class:cela>
       <main id="obsah" tabindex="-1">
-        {#if !premietanie.ide}<Pruh />{/if}
+        <!-- Ostáva pripojený: čo svietilo pred premietaním, má po ňom svietiť ďalej. -->
+        <div class="pruhy" hidden={premietanie.ide}><Pruh /></div>
         {#key modul.id}
           <svelte:boundary onerror={(chyba) => (console.error(chyba), zaznamenajChybu(chyba))}>
             {#key pokus}
@@ -575,6 +578,12 @@
     min-width: 0;
     min-height: 0;
     outline: none;
+  }
+  .pruhy {
+    display: contents;
+  }
+  .pruhy[hidden] {
+    display: none;
   }
   .nacitava {
     margin: auto;

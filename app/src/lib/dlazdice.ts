@@ -60,5 +60,5 @@ export function nazovSuboru(meno: string, pripona: string): string {
 /** Napísal človek do poľa na riadok adresu? „kup.mlieko“ ňou nie je, hoci by sa otvoriť dala. */
 export const jeZjavnaAdresa = (text: string): boolean => {
   const t = text.trim()
-  return (/^(?:https?:\/\/|www\.)/iu.test(t) || /^[\p{L}\p{N}.-]+\.(?:sk|cz|com|org|net|eu|de|at|ru|info|app|io|edu|pl|hu|uk)(?:[/?#]\S*)?$/iu.test(t)) && adresaOdkazu(t) !== undefined
+  return (/^(?:https?:\/\/|www\.)/iu.test(t) || /^[\p{L}\p{N}.-]+\.(?:sk|cz|com|org|net|eu|de|at|ru|info|app|io|edu|pl|hu|uk|it|fr|es|nl|be|ch|tv|ai|dev|gov|online|page|school)(?:[/?#]\S*)?$/iu.test(t)) && adresaOdkazu(t) !== undefined
 }

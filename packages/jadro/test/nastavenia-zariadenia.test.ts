@@ -38,4 +38,18 @@ describe('nastavenia zariadenia', () => {
     await tretia
     expect(h.hodnota()).toBe('štvrtá')
   })
+
+  it('U29 keď sa uložené nedá prečítať, kto podľa neho zapisuje, dostane chybu a nie prázdno', async () => {
+    const idb = new IDBFactory()
+    const stara = await Databaza.otvor(idb)
+    await new NastaveniaZariadenia(stara).nastavZariadenie('m12.subory', { a: ['súbor'] })
+    let pokazene = true
+    const n = new NastaveniaZariadenia({ zapis: stara.zapis.bind(stara), citaj: (...co: Parameters<Databaza['citaj']>) => (pokazene ? Promise.reject(new Error('disk')) : stara.citaj(...co)) } as Databaza)
+    expect(await n.zariadenie('m12.subory', {}).pripravene()).toEqual({})
+    await expect(n.nacitajZariadenie('m12.subory', {})).rejects.toThrow('disk')
+    pokazene = false
+    expect(await n.nacitajZariadenie('m12.subory', {})).toEqual({ a: ['súbor'] })
+    expect(n.zariadenie('m12.subory', {}).hodnota()).toEqual({ a: ['súbor'] })
+    expect(await n.nacitajZariadenie('m0.nove', 5)).toBe(5)
+  })
 })

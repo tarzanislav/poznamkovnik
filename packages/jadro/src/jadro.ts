@@ -1091,6 +1091,7 @@ export class JadroImpl implements Jadro {
       nastavModul: (modul, zapnuty) => this.#udaje.nastavPriznak('moduly', modul, zapnuty),
       oznacUvod: (modul) => this.#udaje.nastavPriznak('uvody', modul, true),
       zariadenie: (kluc, predvolene) => this.#nastaveniaZariadenia.zariadenie(kluc, predvolene),
+      nacitajZariadenie: (kluc, predvolene) => this.#nastaveniaZariadenia.nacitajZariadenie(kluc, predvolene),
       nastavZariadenie: (kluc, hodnota) => this.#nastaveniaZariadenia.nastavZariadenie(kluc, hodnota),
     }
   }
@@ -1402,7 +1403,9 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
       if (nova !== undefined) m.set('poznamka_id', nova)
     })
   // Kartičky ukazujú na skopírované veci.
-  await zdroj.nastenky.kopirujDo(ciel.nastenky, new Map([[predvoleny, cielovyPredvoleny], ...recepty, ...poznamky, ...zoznamy]))
+  const kopie = new Map([[predvoleny, cielovyPredvoleny], ...recepty, ...poznamky, ...zoznamy])
+  await ciel.nastenky.prepojZRodiny(kopie)
+  await zdroj.nastenky.kopirujDo(ciel.nastenky, kopie)
   nove.push(...zoznamy.values(), ...poznamky.values(), ...recepty.values())
   return nove
 }

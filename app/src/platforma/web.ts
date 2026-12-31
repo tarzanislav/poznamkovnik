@@ -121,9 +121,11 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
       ? {
           // Otvoril ju pomocný skript, keď prevzal text z inej aplikácie (zostavenie/sw.js).
           priZdielanomTexte(prijemca) {
-            if (location.search !== '?zdielane') return () => {}
-            history.replaceState(history.state, '', `/${location.hash}`)
+            const prislo = location.search === '?zdielane'
+            if (prislo) history.replaceState(history.state, '', `/${location.hash}`)
+            // Aj bez toho sa opýta: text, ktorý si nikto nevyzdvihol, tým skript zahodí.
             void opytajSaSkriptu<string>(navigator.serviceWorker, 'zdielane').then((z) => {
+              if (!prislo) return
               const { nazov, text } = JSON.parse(z || '{}') as { nazov?: string; text?: string }
               if (nazov || text) prijemca({ nazov: text?.includes(nazov ?? '') ? '' : (nazov ?? ''), text: text ?? '' })
             })

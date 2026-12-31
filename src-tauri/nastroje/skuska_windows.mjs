@@ -620,7 +620,8 @@ info(`pamäť s dvomi lístkami a zavretým oknom ${pamat()} MB`)
 // Stránka hlavného okna sa načíta znova: lístky s ňou skončia a otvoria sa raz.
 l.zavri()
 // Nákup ešte neodišiel na server, aplikácia by sa pri odchode spýtala a otázka by stránku zastavila.
-await s.vyhodnot(`(addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), { capture: true }), setTimeout(() => location.reload(), 100), true)`)
+// Poslucháč na okne to nestihne: na ňom bežia v poradí, v akom pribudli, a aplikácia bola prvá.
+await s.vyhodnot(`(BeforeUnloadEvent.prototype.preventDefault = () => {}, setTimeout(() => location.reload(), 100), true)`)
 await pockaj(2000)
 s.zavri()
 s = await pripoj()

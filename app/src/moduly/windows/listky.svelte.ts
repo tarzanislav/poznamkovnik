@@ -115,21 +115,20 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
   const otvorene = new Map<number, Otvoreny>()
   let konci = false
   uprav = async (zmena) => {
-    const ulozene = nastavenia.zariadenie<unknown>(KLUC_LISTKOV, [])
-    // Kým sa nenačítali, zoznam je prázdny a zápis by všetky zmazal.
-    await ulozene.pripravene()
-    await nastavenia.nastavZariadenie(KLUC_LISTKOV, zmena(overListky(ulozene.hodnota())))
+    // Kým sa nenačítali alebo keď sa prečítať nedajú, zoznam je prázdny a zápis by všetky zmazal.
+    await nastavenia.nastavZariadenie(KLUC_LISTKOV, zmena(overListky(await nastavenia.nacitajZariadenie<unknown>(KLUC_LISTKOV, []))))
   }
   presunSubory = (id, noveId) => zmenSubory(jadro, ({ [id]: moje, ...ostatne }) => (moje ? { ...ostatne, [noveId]: moje } : ostatne))
+  // Na súbory, ktoré už na žiadnom lístku nie sú, má obal zabudnúť. Kým sa zoznam nepodarí prečítať, nezabudne na nič.
+  const upracSubory = () =>
+    void nastavenia
+      .nacitajZariadenie<unknown>(KLUC_SUBOROV, {})
+      .then((s) => okna.ponechajSubory(Object.values(overSubory(s)).flatMap((x) => x.map((y) => y.id))))
+      .catch(() => {})
   /** Skôr než prvý lístok prehovorí, musí ho mať kto počuť. */
   const pocuva = okna.pocuvaj((u) => udalost(u))
   pocuva.catch(() => {})
-  // Na súbory, ktoré už na žiadnom lístku nie sú, má obal zabudnúť. Kým sa zoznam nepodarí prečítať, nezabudne na nič.
-  void nastavenia
-    .zariadenie<unknown>(KLUC_SUBOROV, {})
-    .pripravene()
-    .then((s) => okna.ponechajSubory(Object.values(overSubory(s)).flatMap((x) => x.map((y) => y.id))))
-    .catch(() => {})
+  upracSubory()
   const ulozeny = (cislo: number) => listky.find((l) => l.cislo === cislo)
 
   function ukaz(cislo: number, o: Otvoreny) {
@@ -143,7 +142,11 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     const { cislo } = u
     if (u.co === 'posunuty') return void uprav?.((l) => zmen(l, cislo, { miesto: u.miesto })).catch(() => {})
     if (u.co === 'zavrety') return void odlep(cislo)
-    if (u.co === 'subory') return void otvorene.get(cislo)?.obsah.subory(u)
+    if (u.co === 'subory') {
+      // Súbor patrí k poznámke; na lístok s nákupom alebo nástenkou pustený nemá kde ostať.
+      if (ulozeny(cislo)?.druh !== 'poznamka') return upracSubory()
+      return void otvorene.get(cislo)?.obsah.subory(u)
+    }
     const [o, s] = [otvorene.get(cislo), precitaj(u.text)]
     if (!o || !s) return
     switch (s.co) {
@@ -239,6 +242,12 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     /** Čo je v koši, sa neukazuje, ale prilepené ostáva: po vrátení z koša je lístok späť. */
     const suTu = $derived(new Set([VSETKO, ...(jadro.sukromny ? ['moja'] : []), ...(rodina.hodnota ? ['spolocna'] : []), ...[...poznamky.hodnota, ...zoznamy.hodnota, ...nastenky.hodnota].map((x) => x.id)]))
     $effect.pre(() => void (zive = suTu))
+    // Poznámku presunul medzi mňa a rodinu iný telefón. Má nové Id; lístok aj jeho súbory idú s ňou.
+    const kos = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.kos))
+    $effect(() => {
+      if (!nacitane) return
+      for (const { id, presunute_do } of kos.hodnota) if (presunute_do && suTu.has(presunute_do) && listky.some((l) => l.druh === 'poznamka' && l.id === id)) presunuty(id, presunute_do)
+    })
     const ukazat = $derived(nacitane ? listky.filter((l) => suTu.has(l.id)) : undefined)
     $effect(() => {
       if (!ukazat) return

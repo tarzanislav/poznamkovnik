@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- QR kód. Vždy tmavý na bielom, aj v noci – opačné farby niektoré fotoaparáty neprečítajú. -->
 <script lang="ts">
-  import { encodeQR } from 'qr'
+  import { mriezkaQr } from './qr'
 
   let { text, popis }: { text: string; popis: string } = $props()
 
-  const mriezka = $derived(encodeQR(text, 'raw', { ecc: 'medium', border: 3 }))
+  const mriezka = $derived(mriezkaQr(text) ?? [])
   const cesta = $derived(
     mriezka.flatMap((riadok, y) => riadok.flatMap((plny, x) => (plny ? [`M${x} ${y}h1v1h-1z`] : []))).join(''),
   )

@@ -185,6 +185,23 @@ const popredie = () => shell('dumpsys activity activities').match(/ResumedActivi
 const spat = { okno: okno(), stav: await s.vyhodnot('JSON.stringify(history.state)'), popredie: popredie() }
 over(!spat.stav?.includes('skuska') && spat.popredie.includes(ID), `späť sa vráti v histórii a aplikáciu nezavrie ${JSON.stringify(spat)}`)
 
+// ── odkaz vedie von z aplikácie ──
+const klikniNaOdkaz = (adresa) =>
+  s.vyhodnot(`(() => { const a = document.createElement('a'); a.href = ${JSON.stringify(adresa)}; if (a.protocol.startsWith('http')) a.target = '_blank'
+    a.rel = 'noopener noreferrer'; document.body.append(a); a.click(); a.remove(); return true })()`)
+for (const adresa of ['https://example.com/skuska', 'tel:0900123456']) {
+  await klikniNaOdkaz(adresa)
+  await skusaj(async () => { if (popredie().includes(ID)) throw new Error('ešte je navrchu aplikácia') }, 20).catch(() => {})
+  over(!popredie().includes(ID) && (await s.vyhodnot('location.origin')) === 'https://tauri.localhost', `${adresa} otvorí iná aplikácia, naša ostane, kde bola (${popredie()})`)
+  spusti()
+  await naseOkno()
+}
+for (const adresa of ['intent://x#Intent;scheme=https;end', 'file:///sdcard/a.txt', 'market://details?id=x']) {
+  await klikniNaOdkaz(adresa)
+  await pockaj(1500)
+  over(popredie().includes(ID) && (await s.vyhodnot('location.origin')) === 'https://tauri.localhost', `${adresa} neotvorí nič`)
+}
+
 // ── klávesnica nesmie zakryť písanie ──
 shell('settings put secure show_ime_with_hard_keyboard 1')
 const pred = await s.vyhodnot(`(() => { const p = document.createElement('input'); p.id = 'skuska-pole'

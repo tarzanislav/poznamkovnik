@@ -150,6 +150,7 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
       archivovana: anoAleboNic(h['archivovana']),
       prilohy: podlaPridania(zoznamTextov(h['prilohy']), objekt(h['prilohy_info'])),
       odkazy: odkazyHlavicky(h['odkazy']),
+      presunute_do: textAleboNic(objekt(h['presunute_do'])['dok']),
     })
   }
 

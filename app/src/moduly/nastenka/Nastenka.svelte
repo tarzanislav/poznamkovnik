@@ -40,6 +40,12 @@
     }
   })
 
+  /** Na tabuľu ide len tá nástenka, ktorá je v adrese. Keď ju medzitým niekto zmazal, premietanie sa skončí; náhradná by mohla byť rodinná. */
+  const naTabuli = $derived(casti[1] === 'tabula' && zdroj.nacitane && videna?.kluc === casti[0])
+  $effect(() => {
+    if (casti[1] === 'tabula' && zdroj.nacitane && videna && !naTabuli) vymen('nastenka')
+  })
+
   const obe = $derived(zdroj.nastenky.some((v) => v.spolocna) && zdroj.nastenky.some((v) => !v.spolocna))
   const vedla = $derived(zdroj.nastenky.filter((v) => v.spolocna === videna?.spolocna))
   const vsetky = $derived(videna ? zoradKarticky(zdroj.karticky(videna)) : [])
@@ -103,9 +109,9 @@
   if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
 </script>
 
-{#if videna && casti[1] === 'tabula'}
+{#if videna && naTabuli}
   <Tabula {videna} {nadpis} karticky={platne} jedna={casti[2]} />
-{:else}
+{:else if casti[1] !== 'tabula'}
   <div class="posun">
     <header>
       <h1>{nadpis || natxt().nastenka}</h1>

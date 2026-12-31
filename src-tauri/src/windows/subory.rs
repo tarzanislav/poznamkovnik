@@ -67,7 +67,7 @@ fn povolena(cesta: &Path, priecinok: bool) -> Option<String> {
     let koren = matches!(casti.next(), Some(Component::RootDir));
     let text = cesta.to_str()?;
     // Dvojbodka za diskom je skrytý prúd súboru („a.txt:b.exe“); bodku a medzeru na konci mena Windows ticho zahodí.
-    let ciste = !text[2.min(text.len())..].contains(':')
+    let ciste = text.get(2..).is_some_and(|zvysok| !zvysok.contains(':'))
         && !text.contains(['\0', '"', '\u{202e}', '\u{202d}'])
         && !casti.any(|c| !matches!(c, Component::Normal(_)))
         && !text.ends_with(['.', ' ']);
@@ -78,7 +78,10 @@ fn povolena(cesta: &Path, priecinok: bool) -> Option<String> {
         return Some(String::new());
     }
     let pripona = cesta.extension().and_then(OsStr::to_str)?.to_lowercase();
-    PRIPONY.contains(&format!(" {pripona} ")).then_some(pripona)
+    PRIPONY
+        .split_whitespace()
+        .any(|p| p == pripona)
+        .then_some(pripona)
 }
 
 fn nove_id() -> Vysledok<String> {
@@ -113,8 +116,12 @@ impl Subory {
     /// Zapíše si cesty, ktoré smie; ostatné odmietne.
     pub fn prijmi(&self, vybrane: &[PathBuf]) -> Vysledok<Prijate> {
         let _zamok = self.zamok.lock();
-        // Poškodený zoznam nesmie brániť pridať nový súbor; staré sa z neho už aj tak nedajú otvoriť.
-        let mut cesty = self.cesty().unwrap_or_default();
+        // Poškodený zoznam nesmie brániť pridať nový súbor; staré sa z neho už aj tak nedajú otvoriť. Keď sa však len teraz
+        // nedá prečítať, nový zápis by všetky staré zmazal.
+        let mut cesty = match self.cesty() {
+            Err(e) if e.code == "uschova_poskodena" => BTreeMap::new(),
+            c => c?,
+        };
         let mut von = Prijate {
             odmietnute: vybrane.len() > NARAZ,
             ..Prijate::default()
@@ -155,7 +162,13 @@ impl Subory {
         let c = Path::new(&cesta);
         let m = std::fs::metadata(c).map_err(|_| chyba("niet"))?;
         povolena(c, m.is_dir()).ok_or(chyba("nejde"))?;
-        system::otvor(&HSTRING::from(cesta.as_str()))
+        // S lomkou na konci je to vždy priečinok; bez nej by Windows mohol spustiť program s tým istým menom vedľa neho.
+        let kam = if m.is_dir() && !cesta.ends_with('\\') {
+            format!("{cesta}\\")
+        } else {
+            cesta
+        };
+        system::otvor(&HSTRING::from(kam.as_str()))
             .then_some(())
             .ok_or(chyba("nejde"))
     }
@@ -239,6 +252,8 @@ mod skusky {
             r"C:\a.pdf ",
             r"C:\a.pdf.",
             r"C:\a.pdf:b.exe",
+            r"C:\a.pdf doc",
+            "ľ.pdf",
             r"C:\x\..\a.pdf",
             r"C:a.pdf",
             r"a.pdf",

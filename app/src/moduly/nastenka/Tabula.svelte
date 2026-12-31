@@ -26,6 +26,10 @@
   /** Kto z nástenky otvoril rovno jednu kartičku (karta v obchode), späť ide na nástenku, nie na jej premietanie. */
   const priamo = untrack(() => jedna !== undefined)
   const zJednej = () => (priamo ? skonci() : ukaz(undefined))
+  // Kartička medzitým zmizla: ostatné z nástenky si človek ukázať nechcel.
+  $effect(() => {
+    if (jedna !== undefined && !k) zJednej()
+  })
   /** Čím menej kartičiek, tým sú väčšie; z poslednej lavice ich musí byť vidno. */
   const velkost = $derived(karticky.length <= 3 ? 44 : karticky.length <= 8 ? 35 : karticky.length <= 15 ? 27 : 21)
 

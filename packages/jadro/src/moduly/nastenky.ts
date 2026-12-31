@@ -6,7 +6,7 @@ import type { LoroMap } from 'loro-crdt'
 import { bezPrazdnych, cisloAleboNic, text, textAleboNic } from '../dokumenty/polia'
 import type { Dok } from '../dokumenty/spravca'
 import { adresaOdkazu } from '../nastenka/adresa'
-import { jeFarba, jeMenoSymbolu, overKarticku, overNastenku } from '../nastenka/zaznamy'
+import { jeFarba, jeMenoSymbolu, NAJDLHSI_TEXT_KARTICKY, overKarticku, overNastenku } from '../nastenka/zaznamy'
 import { DRUHY_KARTICIEK, DRUHY_PRIPNUTYCH, HLAVNA_NASTENKA, type Id, type Karticka, type Nastenka, type Nastenky, TYPY_KODOV } from '../rozhranie'
 import { KolekciaLoro, type PopisKolekcie } from './kolekcia'
 import { jedinyDokument, type KontextPriestoru } from './kontext'
@@ -41,7 +41,8 @@ const POPIS_KARTICIEK: PopisKolekcie<Karticka> = {
       nastenka: text(s['nastenka'], HLAVNA_NASTENKA),
       druh: druh ?? 'oznam',
       nazov: text(s['nazov']),
-      text: textAleboNic(s['text']),
+      // Obsah kódu neznámeho druhu nie je oznam: môže v ňom byť heslo k Wi-Fi. Pridlhý text mohla zapísať len upravená aplikácia.
+      text: s['druh'] === 'kod' && druh !== 'kod' ? undefined : textAleboNic(s['text'])?.slice(0, NAJDLHSI_TEXT_KARTICKY),
       adresa: druh === 'odkaz' ? adresa : undefined,
       typ_kodu: druh === 'kod' ? typ : undefined,
       vec_druh: druh === 'vec' ? vec : undefined,
@@ -71,6 +72,15 @@ export class NastenkyJadra implements Nastenky {
     if (d.kam.dok !== this.nastenky.kam.dok) return
     this.nastenky.zmena(d)
     this.karticky.zmena(d)
+  }
+
+  /** Po odchode z rodiny s kópiou: kartičky mojej nástenky, ktoré ukazovali na rodinnú vec, ukážu na jej kópiu u mňa. */
+  async prepojZRodiny(nove: ReadonlyMap<Id, Id>): Promise<void> {
+    if (this.k.spravca.riadok(this.k.id, this.karticky.kam.dok) === undefined) return
+    for (const k of await this.karticky.vsetky.pripravene()) {
+      const id = k.vec_kde === 'rodina' && k.vec_id !== undefined ? nove.get(k.vec_id) : undefined
+      if (id !== undefined) await this.karticky.uprav(k.id, { vec_id: id, vec_kde: null } as never)
+    }
   }
 
   /** `nove`: Id skopírovaných vecí v cieli; pripnuté kartičky ukazujú na ne. */

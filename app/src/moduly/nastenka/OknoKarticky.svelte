@@ -16,6 +16,7 @@
   import Symbol from '../../prvky/Symbol.svelte'
   import VyberFarby from '../../prvky/VyberFarby.svelte'
   import VyberSymbolu from '../../prvky/VyberSymbolu.svelte'
+  import { mriezkaQr } from '../rodina/qr'
   import Skener from '../rodina/Skener.svelte'
   import { ciary, typKodu } from './kody'
   import { castiOznamu, type DruhZapisu, druhZapisu, inaFarba, menoWifi, symbolKodu, VZHLAD_VECI } from './logika'
@@ -70,6 +71,7 @@
     }
     if (druh === 'kod') {
       if (typ !== 'qr' && !ciary(t, typ)) return void (chyba = natxt().zlyKod)
+      if (typ === 'qr' && !mriezkaQr(t)) return void (chyba = natxt().dlhyKod)
       return { druh, ...spolocne, text: t, typ_kodu: typ, nazov: nazovDlazdice(nazov) }
     }
     const casti = castiOznamu(t)

@@ -2,7 +2,7 @@
 import { type DruhPripnutej, HLAVNA_NASTENKA, type Id, type Karticka, type Novy, type Okruh, poradieMedzi, type Priestor } from '@poznamkovnik/jadro'
 import { jadro, skus } from '../../lib/app.svelte'
 import { chod } from '../../lib/cesta.svelte'
-import { odkazZTextu } from '../../lib/dlazdice'
+import { jeZjavnaAdresa, odkazZTextu } from '../../lib/dlazdice'
 import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
 import { txt } from '../../lib/vzhlad.svelte'
 import { castiOznamu, druhZapisu, inaFarba, NAJVIAC_KARTICIEK, symbolKodu, VZHLAD_VECI } from './logika'
@@ -23,8 +23,9 @@ export async function pridajKarticku(p: Priestor, nastenka: Id, k: BezMiesta): P
 
 /** Kartička z jedného textu: oznam, odkaz alebo kód. */
 export function kartickaZTextu(text: string): BezMiesta {
-  const druh = druhZapisu(text)
   const t = text.trim()
+  // Tu sa druh už opraviť nedá, preto „Dr.Max“ ani „faktura.pdf“ odkaz nie je.
+  const druh = druhZapisu(t) === 'odkaz' && !/[/\s]/u.test(t) && !jeZjavnaAdresa(t) ? 'oznam' : druhZapisu(t)
   if (druh === 'odkaz') return { druh, ...odkazZTextu(t)! }
   if (druh === 'kod') return { druh, nazov: '', text: t, typ_kodu: typKodu(t), symbol: symbolKodu(t, typKodu(t)), farba: 4 }
   const { nazov, text: zvysok } = castiOznamu(t)

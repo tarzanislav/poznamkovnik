@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 import type { Karticka } from '@poznamkovnik/jadro'
 import { describe, expect, it } from 'vitest'
+import { mriezkaQr } from '../src/moduly/rodina/qr'
 import { ciary, platnyEan, typKodu } from '../src/moduly/nastenka/kody'
+import { kartickaZTextu } from '../src/moduly/nastenka/ukony'
 import { castiOznamu, druhZapisu, inaFarba, jePlatna, menoWifi, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
 
 describe('čo je napísaný text', () => {
@@ -10,6 +12,10 @@ describe('čo je napísaný text', () => {
     for (const t of ['8594001021499', 'WIFI:S:Doma;T:WPA;P:x;;', ' 12345678 ']) expect(druhZapisu(t), t).toBe('kod')
     for (const t of ['Plavky v piatok', '14.', '8.30', '0905 123 456', 'Test\nhttps://skola.example', 'Prídem.', 'javascript:alert(1)', '']) expect(druhZapisu(t), t).toBe('oznam')
     expect(druhZapisu('ABC-1', true)).toBe('kod')
+  })
+  it('kde sa druh nedá opraviť, slovo s bodkou odkaz nie je', () => {
+    for (const t of ['Dr.Max', 'faktura.pdf', 'kup.mlieko']) expect(kartickaZTextu(t), t).toMatchObject({ druh: 'oznam', nazov: t })
+    for (const t of ['kahoot.it', 'skola.example/a', 'Kvíz https://a.example/']) expect(kartickaZTextu(t).druh, t).toBe('odkaz')
   })
   it('prvý riadok oznamu je veľký a nič sa nestratí', () => {
     expect(castiOznamu('Test bude 14. januára\nzopakovať si siete')).toEqual({ nazov: 'Test bude 14. januára', text: 'zopakovať si siete' })
@@ -39,6 +45,10 @@ describe('poradie, platnosť a farba', () => {
 })
 
 describe('čiarové kódy', () => {
+  it('pridlhý text sa do QR kódu nezmestí, ale nič nezhodí', () => {
+    expect(mriezkaQr('ж'.repeat(1300))).toBeDefined()
+    expect(mriezkaQr('ж'.repeat(1500))).toBeUndefined()
+  })
   // Šírky podľa noriem GS1; tie isté obrazce prečítala aj nezávislá čítačka (zxing).
   it('EAN má pevnú dĺžku, okrajové a stredné čiary; zlá kontrolná číslica sa nenakreslí', () => {
     const s = ciary('8594001021499', 'ean13')!

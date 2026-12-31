@@ -793,6 +793,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
         }
         return h as Hodnota<T>
       },
+      nacitajZariadenie: async <T>(kluc: string, predvolene: T) => (nastaveniaZariadenia.get(kluc)?.hodnota() ?? predvolene) as T,
       nastavZariadenie: (kluc, hodnota) =>
         p.zapis(() => {
           const h = nastaveniaZariadenia.get(kluc)
