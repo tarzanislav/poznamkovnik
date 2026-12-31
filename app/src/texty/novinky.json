@@ -1,24 +1,29 @@
 {
   "0.5.0": {
     "sk": [
-      "K poznámke si pridáš odkazy na stránky. Názov aj maľovaný symbol dostanú samy.",
-      "Keď poznámku ukážeš rodine, idú odkazy s ňou."
+      "Nová časť Nástenka: odkazy, oznamy, QR kódy aj karty do obchodu, len pre teba alebo pre celú rodinu.",
+      "Nástenku ukážeš aj na tabuli či projektore a žiaci si odkaz načítajú z QR kódu.",
+      "Odkazy na stránky si pridáš aj k poznámke."
     ],
     "cs": [
-      "K poznámce si přidáš odkazy na stránky. Název i malovaný symbol dostanou samy.",
-      "Když poznámku ukážeš rodině, jdou odkazy s ní."
+      "Nová část Nástěnka: odkazy, vzkazy, QR kódy i karty do obchodu, jen pro tebe nebo pro celou rodinu.",
+      "Nástěnku ukážeš i na tabuli nebo projektoru a žáci si odkaz načtou z QR kódu.",
+      "Odkazy na stránky si přidáš i k poznámce."
     ],
     "en": [
-      "Add links to your notes. Each one gets a name and a painted symbol by itself.",
-      "When you share a note with your family, its links go with it."
+      "New: the board. Links, messages, QR codes and store cards, just for you or for the whole family.",
+      "Show the board on a projector and pupils can open a link by scanning its QR code.",
+      "You can add links to notes too."
     ],
     "de": [
-      "Zu einer Notiz kannst du Links hinzufügen. Name und gemaltes Symbol bekommen sie von selbst.",
-      "Zeigst du die Notiz deiner Familie, gehen die Links mit."
+      "Neu: die Pinnwand. Links, Zettel, QR-Codes und Kundenkarten, nur für dich oder für die ganze Familie.",
+      "Zeig die Pinnwand am Beamer, und die Schüler öffnen einen Link über den QR-Code.",
+      "Auch an Notizen kannst du Links anhängen."
     ],
     "ru": [
-      "К заметке можно добавить ссылки. Название и рисованный символ они получат сами.",
-      "Когда покажешь заметку семье, ссылки уйдут вместе с ней."
+      "Новый раздел «Доска»: ссылки, объявления, QR-коды и карты магазинов только для тебя или для всей семьи.",
+      "Доску можно показать на проекторе, а ученики откроют ссылку по QR-коду.",
+      "Ссылки можно добавить и к заметке."
     ]
   },
   "0.4.0": {

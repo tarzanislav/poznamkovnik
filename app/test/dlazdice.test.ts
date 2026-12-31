@@ -83,6 +83,7 @@ describe('súbory na lístkoch', () => {
   it('správy z lístka majú hranice', () => {
     const z = (x: unknown) => precitaj(JSON.stringify(x))
     expect(z({ co: 'upravDlazdicu', id: 'a', nazov: 'N', symbol: 'sova', farba: 3, adresa: 'javascript:x' })).toEqual({ co: 'upravDlazdicu', id: 'a', nazov: 'N', symbol: 'sova', farba: 3 })
+    expect([z({ co: 'otvor' }), z({ co: 'otvor', karticka: '01a2-b' }), z({ co: 'otvor', karticka: '../x' })]).toEqual([{ co: 'otvor' }, { co: 'otvor', karticka: '01a2-b' }, { co: 'otvor' }])
     expect(z({ co: 'zmazDlazdice', ids: ['a', 'b'] })).toEqual({ co: 'zmazDlazdice', ids: ['a', 'b'] })
     for (const zla of [{ co: 'upravDlazdicu', id: 'a', nazov: 'N', symbol: '../x', farba: 3 }, { co: 'upravDlazdicu', id: 'a', nazov: 'x'.repeat(121), symbol: 'sova', farba: 3 }, { co: 'zmazDlazdice', ids: [5] }, { co: 'zmazDlazdice' }, { co: 'pridajOdkaz', text: 'x'.repeat(4001) }, { co: 'otvorDlazdicu', id: 5 }]) expect(z(zla), JSON.stringify(zla).slice(0, 50)).toBeUndefined()
   })

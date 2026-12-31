@@ -524,6 +524,13 @@ def skuska_j13(s) -> None:
     okno.get_by_role("button", name="Hotovo").click()
     okno.wait_for(state="detached")
     mama.zavri_poznamku()
+    mama.chod("nastenka")
+    mama.s.get_by_role("radio", name="Spoločná").check(force=True)
+    mama.tl("Pridať na nástenku").click()
+    okno.locator("textarea").fill("https://skola.example/jedalen")
+    okno.get_by_label("Názov").fill("Jedálny lístok")
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
     mama.vsetko_odoslane()
 
     # Otec v starej verzii: suroviny z receptu vidí ako bežné veci a o ostatnom nevie nič.
@@ -632,6 +639,11 @@ def skuska_j13(s) -> None:
     zle = rozdiel(ocakavam, otcove)
     s.over(not zle, "druhý člen po prechode vidí pridelenú pripomienku, recept, jedálniček aj spoločný rozpočet, aj bez servera" + "; ".join(zle[:4]))
     s.over(odkazy_poznamky(otec, "Upravený názov") == ["Chata https://mapy.example/chata"], "a po prechode ho vidí aj druhý člen")
+    for z in (mama, otec):
+        z.chod("nastenka")
+        z.s.get_by_role("radio", name="Spoločná").check(force=True)
+        z.s.locator(".karticka a[href='https://skola.example/jedalen']").filter(has_text="Jedálny lístok").wait_for()
+    s.ok("spoločnú nástenku stará verzia nezmazala a po prechode ju vidí celá rodina, aj bez servera")
     otec.fot(str(s.priecinok / "j13-po-prechode.png"))
     otec.chod("pripomienky")
     s.over("Od: Mama" in otec.uloha("Kúpiť chlieb").inner_text().replace("\u00a0", " ") and "tajná" not in otec.text(), "pri pripomienke je, kto ju poslal, a mamina súkromná ostala jej")

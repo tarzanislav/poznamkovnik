@@ -5,7 +5,7 @@ export const de: TextyNastenky = {
   nastenka: 'Pinnwand',
   moja: 'Meine',
   spolocna: 'Gemeinsame',
-  hlavna: 'Haupttafel',
+  hlavna: 'Allgemein',
   ktora: 'Welche Pinnwand du siehst',
   pridat: 'An die Pinnwand',
   nova: 'Neue Karte',

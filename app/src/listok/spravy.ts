@@ -89,7 +89,8 @@ export type OdListka =
   | { readonly co: 'zmazDlazdice'; readonly ids: readonly string[] }
   | { readonly co: 'zvuk'; readonly ano: boolean }
   | { readonly co: 'kresba'; readonly kresba: string }
-  | { readonly co: 'otvor' }
+  /** Hlavné okno na tom, z čoho lístok je; `karticka` je kód alebo oznam z nástenky, ktorý sa má ukázať veľký. */
+  | { readonly co: 'otvor'; readonly karticka?: string }
   | { readonly co: 'zloz' }
   | { readonly co: 'zlozVsetky' }
   /** Človek do lístka vošiel alebo z neho odišiel. */
@@ -115,11 +116,12 @@ export function precitaj(text: string): OdListka | undefined {
     case 'nakreslene':
     case 'pise':
     case 'dopisane':
-    case 'otvor':
     case 'zloz':
     case 'zlozVsetky':
     case 'pridajSubor':
       return { co: s.co }
+    case 'otvor':
+      return slovo(s.karticka) && /^[\w-]{1,64}$/.test(s.karticka) ? { co: 'otvor', karticka: s.karticka } : { co: 'otvor' }
     case 'zmena':
       return slovo(s.zmeny) && slovo(s.verzia) ? { co: 'zmena', zmeny: s.zmeny, verzia: s.verzia } : undefined
     case 'odskrtni':

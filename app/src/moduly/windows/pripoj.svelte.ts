@@ -48,8 +48,9 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
   }
 
   const listky = spustiListky(jadro, {
-    otvorHlavne({ druh, id }) {
+    otvorHlavne({ druh, id }, karticka) {
       if (druh === 'pripomienky' || druh === 'dni') chod(druh)
+      else if (druh === 'nastenka' && karticka) chod('nastenka', id, 'tabula', karticka)
       else chod({ poznamka: 'poznamky', zoznam: 'nakupy', nastenka: 'nastenka' }[druh], id)
       void windows.ukazOkno().catch(() => {})
     },

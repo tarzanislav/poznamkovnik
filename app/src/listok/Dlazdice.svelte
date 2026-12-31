@@ -12,7 +12,7 @@
   const t = $derived(textyDlazdic(vzhlad.teraz.jazyk))
   let upravuje = $state<string>()
   const upravovana = $derived(stav.dlazdice.find((d) => d.id === upravuje))
-  const otvor = (d: DlazdicaNaListku) => povedz(d.druh === 'fotka' || d.druh === 'karticka' ? { co: 'otvor' } : { co: 'otvorDlazdicu', id: d.id })
+  const otvor = (d: DlazdicaNaListku) => povedz(d.druh === 'fotka' ? { co: 'otvor' } : d.druh === 'karticka' ? { co: 'otvor', karticka: d.id } : { co: 'otvorDlazdicu', id: d.id })
 </script>
 
 {#if stav.dlazdice.length > 0}

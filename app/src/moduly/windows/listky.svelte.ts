@@ -109,7 +109,7 @@ interface Otvoreny {
  * Drží okná v súlade s tým, čo je prilepené. `priPraci` povie, že človek do lístka vošiel alebo z neho odišiel. Vracia, či sa
  * práve v niektorom pracuje, a ukončenie, ktoré ich zavrie.
  */
-export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHlavne: (l: Listok) => void; priPraci: (zacal: boolean) => void }): { readonly pracuje: () => boolean; readonly naPloche: () => boolean; readonly koniec: () => void } {
+export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHlavne: (l: Listok, karticka?: string) => void; priPraci: (zacal: boolean) => void }): { readonly pracuje: () => boolean; readonly naPloche: () => boolean; readonly koniec: () => void } {
   const { nastavenia } = jadro
   const okna = windows!.listky
   const otvorene = new Map<number, Otvoreny>()
@@ -166,7 +166,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
         return void skus(async () => uprav?.(() => []))
       case 'otvor': {
         const l = ulozeny(cislo)
-        return l && otvorHlavne(l)
+        return l && otvorHlavne(l, s.karticka)
       }
       case 'praca':
         o.pracuje = s.zacal
