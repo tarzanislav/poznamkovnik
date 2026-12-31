@@ -456,6 +456,16 @@ def spolocne(v: dict) -> dict:
     return {"poznamky": {n: {k: x for k, x in p.items() if k not in ("fotky", "zaradenie")} for n, p in v["poznamky"].items() if p["komu"] != "Len ja"}, "nakup": [[re.sub(r", (Od|Berie|Beriem).*", "", x), kupene] for x, kupene in v["nakupy"]["Nákup"]]}
 
 
+def odkazy_poznamky(z, nazov: str) -> list[str]:
+    """Odkazy pri poznámke (0024); stará verzia ich neukáže."""
+    z.chod("poznamky")
+    z.otvor_poznamku(nazov)
+    z.s.wait_for_timeout(500)
+    v = z.s.evaluate("[...document.querySelectorAll('.dlazdica a')].map((a) => `${a.innerText.trim().split('\\n')[0]} ${a.href}`)")
+    z.zavri_poznamku()
+    return v
+
+
 def skuska_j13(s) -> None:
     """Rodina s dvoma verziami: jeden v poslednej vydanej, druhý už v tejto. Upravujú naraz to isté a nové časti pri tom nikto nepokazí."""
     zacni_v_starej(s)
@@ -509,6 +519,14 @@ def skuska_j13(s) -> None:
     mama.zapis_peniaze("spoločná polička 120,50")
     mama.chod("dni")
     mama.zapis_den("Oľga, teta, 1. 2. 1950")
+    mama.chod("poznamky")
+    mama.otvor_poznamku("Na úpravu")
+    mama.menu("Pridať odkaz")
+    okno.get_by_label("Adresa").fill("https://mapy.example/chata")
+    okno.get_by_label("Názov").fill("Chata")
+    okno.get_by_role("button", name="Hotovo").click()
+    okno.wait_for(state="detached")
+    mama.zavri_poznamku()
     mama.vsetko_odoslane()
 
     # Otec v starej verzii: suroviny z receptu vidí ako bežné veci a o ostatnom nevie nič.
@@ -576,6 +594,7 @@ def skuska_j13(s) -> None:
     u_mamy, u_otca = spolocne(vsetko(mama)), spolocne(vsetko(otec))
     zle = rozdiel(u_mamy, u_otca)
     s.over(not zle and len(u_mamy["poznamky"]) == 4, "po súbežných úpravách majú obe verzie tie isté spoločné poznámky aj nákup" + "; ".join(zle[:4]))
+    s.over(odkazy_poznamky(mama, "Upravený názov") == ["Chata https://mapy.example/chata"], "odkaz pri poznámke, ktorú medzitým písala stará verzia, ostal")
     zle = rozdiel(pred, nove_moduly(mama))
     s.over(not zle, "stará verzia nič z nových častí nezmazala ani nezmenila" + "; ".join(zle[:4]))
     mama.chod("dni")
@@ -615,6 +634,7 @@ def skuska_j13(s) -> None:
     ocakavam = {**nove_moduly(mama), "pripomienky": {"Zajtra": ["Kúpiť chlieb"]}}
     zle = rozdiel(ocakavam, otcove)
     s.over(not zle, "druhý člen po prechode vidí pridelenú pripomienku, recept, jedálniček aj spoločný rozpočet, aj bez servera" + "; ".join(zle[:4]))
+    s.over(odkazy_poznamky(otec, "Upravený názov") == ["Chata https://mapy.example/chata"], "a po prechode ho vidí aj druhý člen")
     otec.fot(str(s.priecinok / "j13-po-prechode.png"))
     otec.chod("pripomienky")
     s.over("Od: Mama" in otec.uloha("Kúpiť chlieb").inner_text().replace("\u00a0", " ") and "tajná" not in otec.text(), "pri pripomienke je, kto ju poslal, a mamina súkromná ostala jej")

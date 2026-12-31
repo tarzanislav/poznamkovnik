@@ -1,4 +1,26 @@
 {
+  "0.5.0": {
+    "sk": [
+      "K poznámke si pridáš odkazy na stránky. Názov aj maľovaný symbol dostanú samy.",
+      "Keď poznámku ukážeš rodine, idú odkazy s ňou."
+    ],
+    "cs": [
+      "K poznámce si přidáš odkazy na stránky. Název i malovaný symbol dostanou samy.",
+      "Když poznámku ukážeš rodině, jdou odkazy s ní."
+    ],
+    "en": [
+      "Add links to your notes. Each one gets a name and a painted symbol by itself.",
+      "When you share a note with your family, its links go with it."
+    ],
+    "de": [
+      "Zu einer Notiz kannst du Links hinzufügen. Name und gemaltes Symbol bekommen sie von selbst.",
+      "Zeigst du die Notiz deiner Familie, gehen die Links mit."
+    ],
+    "ru": [
+      "К заметке можно добавить ссылки. Название и рисованный символ они получат сами.",
+      "Когда покажешь заметку семье, ссылки уйдут вместе с ней."
+    ]
+  },
   "0.4.0": {
     "sk": [
       "Keď ti niekto z rodiny pridelí pripomienku, telefón sa ozve, aj keď je aplikácia zavretá.",

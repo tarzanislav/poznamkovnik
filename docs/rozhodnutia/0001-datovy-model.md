@@ -143,7 +143,7 @@ Všetky záznamy majú polia z §4.1. „P“ = polia Pridelenia. „{…}“ za
 - `zosity.zosity`: `nazov`, `farba`, `ikona`, `poradie` (zlomkový index), `archivovany`
 - **Predvolený zošit** je jediný, Domov (rozhodol vlastník 23. 12. 2026; zošit „Rodina“ zvádzal k tomu, že ho rodina vidí). Zakladá ho jadro samo s **pevným Id** `zosit-domov` (mergeable mapa, zásada 7.5). Ďalšie si človek pridá sám. Prázdny `nazov` znamená preložený predvolený názov podľa Id, takže slovenské a české zariadenie si neprepisujú text. Po spojení účtov je preto len raz (R3).
 - `zosity.stitky`: `nazov`, `farba`
-- dokument `poznamka`: mapa `hlavicka` { `nazov`, `zosit`, `stitky` {…}, `pripnuta`, `farba`, `zdroj`, `archivovana`, `prilohy` {…}, `zmazane`, `presunute_do` }, mapa `prilohy_info` (§9) a mapa `telo`
+- dokument `poznamka`: mapa `hlavicka` { `nazov`, `zosit`, `stitky` {…}, `pripnuta`, `farba`, `zdroj`, `archivovana`, `prilohy` {…}, `odkazy` {Id → `adresa`, `nazov`, `symbol`, `farba`, `poradie`, `zmazane`} (0024), `zmazane`, `presunute_do` }, mapa `prilohy_info` (§9) a mapa `telo`
 - **Telo poznámky** (trvalý formát; tvar určuje väzba editora `loro-prosemirror`, overené 22. 12. 2026 v prehliadači): uzol je `LoroMap { nodeName, attributes: LoroMap, children: LoroList }`. Koreň má `nodeName` `telo` a jeho `children` je **plochý** zoznam blokov, bez vnárania:
   - `odsek` {}, `nadpis` { `uroven`: 1 alebo 2 }, `bod` { `odsadenie`: 0–4 }, `cislo` { `odsadenie`: 0–4 }, `uloha` { `odsadenie`: 0–4, `hotovo`: áno/nie };
   - `children` bloku nesie `LoroText`; prázdny blok ho nemá. Ak do prázdneho bloku začnú naraz písať dve zariadenia, ostanú v ňom dva texty a zobrazia sa za sebou;

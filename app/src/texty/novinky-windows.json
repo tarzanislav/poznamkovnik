@@ -1,4 +1,11 @@
 {
+  "0.5.0": {
+    "sk": ["Na lístok na ploche pustíš myšou súbor alebo priečinok a jedným klikom ho otvoríš.", "Súbory ostávajú len v tomto počítači, nikam sa neposielajú."],
+    "cs": ["Na lístek na ploše pustíš myší soubor nebo složku a jedním kliknutím je otevřeš.", "Soubory zůstávají jen v tomto počítači, nikam se neposílají."],
+    "en": ["Drop a file or folder onto a desktop note and open it with one click.", "Files stay on this computer only and aren’t sent anywhere."],
+    "de": ["Zieh eine Datei oder einen Ordner auf einen Zettel auf dem Desktop und öffne sie mit einem Klick.", "Dateien bleiben nur auf diesem Computer und werden nirgendwohin gesendet."],
+    "ru": ["Перетащи файл или папку на листок на рабочем столе и открывай одним щелчком.", "Файлы остаются только на этом компьютере и никуда не отправляются."]
+  },
   "0.4.0": {
     "sk": ["Poznámku, nákup, pripomienky aj dôležité dni si prilepíš na plochu počítača ako lístok.", "Čo niekto pridá v telefóne, je na lístku o pár sekúnd."],
     "cs": ["Poznámku, nákup, připomínky i důležité dny si přilepíš na plochu počítače jako lístek.", "Co někdo přidá v telefonu, je na lístku za pár sekund."],
