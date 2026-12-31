@@ -3006,5 +3006,158 @@
    }
   ],
   "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: the same empty family garden at night: the same lawn, the same beds of soil in the middle, the same low fence and bushes along the upper edge, the same small garden house at the upper left with one warm lit window, deep blue-green sky with a small moon."
+ },
+ {
+  "cislo": 77,
+  "skupina": "Hry a rodina",
+  "druh": "menu",
+  "nazov": "Súčiastky strojov",
+  "policka": [
+   {
+    "id": "lopticka",
+    "nazov": "Loptička"
+   },
+   {
+    "id": "rampa",
+    "nazov": "Rampa"
+   },
+   {
+    "id": "pruzina",
+    "nazov": "Pružina"
+   },
+   {
+    "id": "trampolina",
+    "nazov": "Trampolína"
+   },
+   {
+    "id": "koleso",
+    "nazov": "Ozubené koleso"
+   },
+   {
+    "id": "vetrak",
+    "nazov": "Vetrák"
+   },
+   {
+    "id": "kocka",
+    "nazov": "Domino"
+   },
+   {
+    "id": "kladka",
+    "nazov": "Kladka"
+   },
+   {
+    "id": "balonik",
+    "nazov": "Balónik"
+   },
+   {
+    "id": "tlacidlo",
+    "nazov": "Tlačidlo"
+   },
+   {
+    "id": "kosik",
+    "nazov": "Košík"
+   },
+   {
+    "id": "raketka",
+    "nazov": "Hojdacia doska"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a shiny red rubber ball with one white stripe. Main colour: red.\nTop row, 2nd: a straight wooden plank, seen exactly from the side, completely horizontal, with two small brass screws. Main colour: honey wood.\nTop row, 3rd: a thick steel coil spring standing upright between two small round wooden plates, seen exactly from the side. Main colour: steel blue.\nTop row, 4th: a small low trampoline with a blue frame and a dark elastic top, seen exactly from the side. Main colour: blue.\nMiddle row, 1st: one big brass gear wheel with eight teeth, seen exactly from the front. Main colour: brass.\nMiddle row, 2nd: a small table fan with four turquoise blades in a round wire cage, turned to the right. Main colour: turquoise.\nMiddle row, 3rd: one tall narrow wooden domino block standing upright, painted yellow, without any dots. Main colour: yellow.\nMiddle row, 4th: a round wooden pulley wheel in a small metal holder with a rope over it. Main colour: orange wood.\nBottom row, 1st: one round violet balloon with a short string. Main colour: violet.\nBottom row, 2nd: a big round green push button on a low metal base, seen exactly from the side. Main colour: green.\nBottom row, 3rd: an open wicker basket with a small golden star on its front. Main colour: golden straw.\nBottom row, 4th: a wooden seesaw plank balanced on a small red triangle, seen exactly from the side. Main colours: wood and red."
+ },
+ {
+  "cislo": 78,
+  "skupina": "Hry a rodina",
+  "druh": "menu",
+  "nazov": "Ďalšie zvieratká rodiny",
+  "policka": [
+   {
+    "id": "lev",
+    "nazov": "Lev"
+   },
+   {
+    "id": "tiger",
+    "nazov": "Tiger"
+   },
+   {
+    "id": "panda",
+    "nazov": "Panda"
+   },
+   {
+    "id": "koala",
+    "nazov": "Koala"
+   },
+   {
+    "id": "jednorozec",
+    "nazov": "Jednorožec"
+   },
+   {
+    "id": "konik",
+    "nazov": "Koník"
+   },
+   {
+    "id": "korytnacka",
+    "nazov": "Korytnačka"
+   },
+   {
+    "id": "delfin",
+    "nazov": "Delfín"
+   },
+   {
+    "id": "veverica",
+    "nazov": "Veverička"
+   },
+   {
+    "id": "vcielka",
+    "nazov": "Včielka"
+   },
+   {
+    "id": "dinosaurus",
+    "nazov": "Dinosaurus"
+   },
+   {
+    "id": "robot",
+    "nazov": "Robot"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: the head and shoulders of a friendly young lion with a soft golden mane and a blue scarf.\nTop row, 2nd: the head and shoulders of a friendly orange tiger with a green bandana.\nTop row, 3rd: the head and shoulders of a black and white panda with a small bamboo leaf at its ear.\nTop row, 4th: the head and shoulders of a grey koala with round fluffy ears and a red bow.\nMiddle row, 1st: the head and shoulders of a white unicorn with a pastel pink and blue mane and a golden horn.\nMiddle row, 2nd: the head and shoulders of a chestnut horse with a dark mane and a red halter.\nMiddle row, 3rd: the head and shoulders of a green turtle with a small straw hat, a little of its shell showing.\nMiddle row, 4th: the head and shoulders of a smiling blue dolphin with a white and red striped scarf.\nBottom row, 1st: the head and shoulders of a red squirrel with a bushy tail behind it and an acorn.\nBottom row, 2nd: the head and shoulders of a round friendly bee with small wings and tiny round spectacles.\nBottom row, 3rd: the head and shoulders of a small green dinosaur with orange spikes and a yellow neckerchief.\nBottom row, 4th: the head and shoulders of a friendly rounded turquoise robot with two round lamp eyes and a small antenna."
+ },
+ {
+  "cislo": 79,
+  "skupina": "Hry a rodina",
+  "druh": "pozadie",
+  "nazov": "Dielňa",
+  "policka": [
+   {
+    "id": "hra-dielna",
+    "nazov": "Dielňa"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: the inside wall of a cosy workshop seen straight from the front: calm light blue-grey boards, a narrow empty wooden shelf along the lower edge, a few very faint outlines of tools only near the left and right edges, soft light from the upper left."
+ },
+ {
+  "cislo": 80,
+  "skupina": "Hry a rodina",
+  "druh": "pozadie",
+  "nazov": "Kartový stôl",
+  "policka": [
+   {
+    "id": "hra-karty",
+    "nazov": "Kartový stôl"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: a card table seen exactly from above: smooth deep green felt with a very soft glow in the middle and a narrow rounded walnut frame along the edges."
+ },
+ {
+  "cislo": 81,
+  "skupina": "Hry a rodina",
+  "druh": "pozadie",
+  "nazov": "Rub karty",
+  "policka": [
+   {
+    "id": "karta-rub",
+    "nazov": "Rub karty"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: the back of a playing card as a full-surface ornament: a symmetrical, calm pattern of small leaves and flowers in deep green and cream, one larger round flower in the exact centre, the same border on all four sides."
  }
 ]

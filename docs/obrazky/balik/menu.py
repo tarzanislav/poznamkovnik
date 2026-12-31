@@ -239,3 +239,38 @@ STOLY = [
     ('Záhrada cez deň', 'hra-zahrada-den', 'an empty family garden seen from slightly above: a large smooth lawn with soft beds of brown soil in the middle, a low white picket fence and round bushes along the upper edge, a small wooden garden house far at the upper left, pale blue sky'),
     ('Záhrada v noci', 'hra-zahrada-noc', 'the same empty family garden at night: the same lawn, the same beds of soil in the middle, the same low fence and bushes along the upper edge, the same small garden house at the upper left with one warm lit window, deep blue-green sky with a small moon'),
 ]
+
+#: Šiesty balík: logická hra so strojmi a karty (hárky 77 až 81).
+STROJE = [
+    ('Súčiastky strojov', 'ikona-plasticka', [
+        ('lopticka', 'Loptička', 'a shiny red rubber ball with one white stripe. Main colour: red'),
+        ('rampa', 'Rampa', 'a straight wooden plank, seen exactly from the side, completely horizontal, with two small brass screws. Main colour: honey wood'),
+        ('pruzina', 'Pružina', 'a thick steel coil spring standing upright between two small round wooden plates, seen exactly from the side. Main colour: steel blue'),
+        ('trampolina', 'Trampolína', 'a small low trampoline with a blue frame and a dark elastic top, seen exactly from the side. Main colour: blue'),
+        ('koleso', 'Ozubené koleso', 'one big brass gear wheel with eight teeth, seen exactly from the front. Main colour: brass'),
+        ('vetrak', 'Vetrák', 'a small table fan with four turquoise blades in a round wire cage, turned to the right. Main colour: turquoise'),
+        ('kocka', 'Domino', 'one tall narrow wooden domino block standing upright, painted yellow, without any dots. Main colour: yellow'),
+        ('kladka', 'Kladka', 'a round wooden pulley wheel in a small metal holder with a rope over it. Main colour: orange wood'),
+        ('balonik', 'Balónik', 'one round violet balloon with a short string. Main colour: violet'),
+        ('tlacidlo', 'Tlačidlo', 'a big round green push button on a low metal base, seen exactly from the side. Main colour: green'),
+        ('kosik', 'Košík', 'an open wicker basket with a small golden star on its front. Main colour: golden straw'),
+        ('raketka', 'Hojdacia doska', 'a wooden seesaw plank balanced on a small red triangle, seen exactly from the side. Main colours: wood and red'),
+    ]),
+    ('Ďalšie zvieratká rodiny', 'ikona-plasticka', [
+        ('lev', 'Lev', 'the head and shoulders of a friendly young lion with a soft golden mane and a blue scarf'),
+        ('tiger', 'Tiger', 'the head and shoulders of a friendly orange tiger with a green bandana'),
+        ('panda', 'Panda', 'the head and shoulders of a black and white panda with a small bamboo leaf at its ear'),
+        ('koala', 'Koala', 'the head and shoulders of a grey koala with round fluffy ears and a red bow'),
+        ('jednorozec', 'Jednorožec', 'the head and shoulders of a white unicorn with a pastel pink and blue mane and a golden horn'),
+        ('konik', 'Koník', 'the head and shoulders of a chestnut horse with a dark mane and a red halter'),
+        ('korytnacka', 'Korytnačka', 'the head and shoulders of a green turtle with a small straw hat, a little of its shell showing'),
+        ('delfin', 'Delfín', 'the head and shoulders of a smiling blue dolphin with a white and red striped scarf'),
+        ('veverica', 'Veverička', 'the head and shoulders of a red squirrel with a bushy tail behind it and an acorn'),
+        ('vcielka', 'Včielka', 'the head and shoulders of a round friendly bee with small wings and tiny round spectacles'),
+        ('dinosaurus', 'Dinosaurus', 'the head and shoulders of a small green dinosaur with orange spikes and a yellow neckerchief'),
+        ('robot', 'Robot', 'the head and shoulders of a friendly rounded turquoise robot with two round lamp eyes and a small antenna'),
+    ]),
+    ('Dielňa', 'pozadie', 'hra-dielna', 'the inside wall of a cosy workshop seen straight from the front: calm light blue-grey boards, a narrow empty wooden shelf along the lower edge, a few very faint outlines of tools only near the left and right edges, soft light from the upper left'),
+    ('Kartový stôl', 'pozadie', 'hra-karty', 'a card table seen exactly from above: smooth deep green felt with a very soft glow in the middle and a narrow rounded walnut frame along the edges'),
+    ('Rub karty', 'pozadie', 'karta-rub', 'the back of a playing card as a full-surface ornament: a symmetrical, calm pattern of small leaves and flowers in deep green and cream, one larger round flower in the exact centre, the same border on all four sides'),
+]
