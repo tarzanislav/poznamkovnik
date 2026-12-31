@@ -3324,7 +3324,7 @@ def skuska_y3(s: Skuska) -> None:
     # Otvorená aplikácia na inej obrazovke. Prehliadač pustí zvuk, len keď sa človek stránky dotkol po tom, čo sa načítala
     # časť s upozorneniami; tá príde až chvíľu po otvorení, aby ho nezdržala.
     mama.chod("poznamky")
-    mama.s.locator("main > .miesto").first.wait_for(state="attached", timeout=30_000)
+    mama.s.locator("main > .pruhy > .miesto").first.wait_for(state="attached", timeout=30_000)
     mama.s.wait_for_timeout(1_000)
     mama.s.get_by_role("heading", level=1).first.click()
     mama.s.evaluate("""() => {
