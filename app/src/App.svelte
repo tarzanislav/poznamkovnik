@@ -152,12 +152,15 @@
    * zamkne, ten ich potrebuje najviac.
    */
   async function pripojDorucovanie(jadro: Jadro) {
+    const { plocha } = platforma
+    const slova = () => ({ t: txt(), jazyk: vzhlad.teraz.jazyk, hodiny: vzhlad.teraz.hodiny })
+    // Čo človek odškrtol na ploche telefónu, má vidieť hneď a zapísať sa to má skôr, než prídu zmeny od ostatných.
+    if (plocha) void import('./lib/nakup-na-ploche').then((m) => m.prevezmiOdskrtnute(jadro, plocha, slova(), true)).catch(() => {})
     await new Promise((s) => setTimeout(s, 500))
     const pripoj = await import('./moduly/pripomienky/nacitaj').then((m) => m.nacitajDorucovanie())
-    const { plocha } = platforma
     const zobudenie = plocha && (await import('./lib/zobudenie'))
     if (stav.stav !== 'pripravene' || stav.jadro !== jadro) return
-    const zrus = [pripoj(jadro), plocha && zobudenie?.drzPlochu(jadro, plocha, () => ({ t: txt(), jazyk: vzhlad.teraz.jazyk, hodiny: vzhlad.teraz.hodiny }), () => document.visibilityState === 'hidden')]
+    const zrus = [pripoj(jadro), plocha && zobudenie?.drzPlochu(jadro, plocha, slova, () => document.visibilityState === 'hidden')]
     zrusDorucovanie = () => zrus.forEach((f) => f?.())
   }
 

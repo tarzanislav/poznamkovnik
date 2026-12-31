@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MPL-2.0
 //
-// Nákup na ploche telefónu s Androidom (0020). Tu sa len skladá, čo na ňom má byť; kreslí ho Plocha.kt. To isté volá otvorená
-// aplikácia pri odchode z nej aj krátke zobudenie na pozadí (pozadie.ts).
+// Nákup na ploche telefónu s Androidom (0020). Tu sa skladá, čo na ňom má byť, a do zoznamu sa zapisuje, čo na ňom človek
+// odškrtol; kreslí ho Plocha.kt. To isté volá otvorená aplikácia aj krátke zobudenie na pozadí (pozadie.ts).
 
 import type { Jadro, NastaveniaUctu, PamatPolozky, Polozka, Priestor, Zoznam } from '@poznamkovnik/jadro'
 import { poradieOddeleni, zorad } from '../moduly/nakupy/logika'
-import { nazovZoznamu, spojDvojnikov, textMnozstva } from '../moduly/nakupy/veci'
-import type { ObsahPlochy, PlochaTelefonu } from '../platforma/rozhranie'
+import { nazovZoznamu, spojDvojnikov, textMnozstva, zastupuje } from '../moduly/nakupy/veci'
+import type { ObsahPlochy, OdskrtnuteNaPloche, PlochaTelefonu, VecNaPloche } from '../platforma/rozhranie'
 import type { Jazyk } from '../texty/jazyky'
 import type { Texty } from '../texty/sk'
+import { normalizuj } from './text'
 
 /** Viac sa ani na najväčšiu plochu nezmestí; ostatné je „+ 30“. */
 const NAJVIAC = 40
@@ -45,6 +46,17 @@ export function casPlochy(kedy: number, { t, hodiny }: Pick<Slova, 't' | 'hodiny
   return `${den.format(kedy)} ${cas.format(kedy)}`
 }
 
+const adresa = (zoznam: string): string => `nakupy/${zoznam}`
+
+/** Zmení sa, keď niekto prepíše názov, množstvo alebo poznámku; samotná poznámka v súbore plochy nemá čo robiť. */
+const podoba = (p: Polozka): number =>
+  [...JSON.stringify([normalizuj(p.nazov), p.mnozstvo, p.jednotka, p.poznamka])].reduce((n, z) => (Math.imul(n, 31) + z.codePointAt(0)!) >>> 0, 7)
+
+function riadok(p: Polozka, t: Texty): VecNaPloche {
+  const [nazov, mnozstvo] = [p.nazov.slice(0, NAZOV), textMnozstva(p, t)]
+  return { id: p.id, nazov, mnozstvo, podoba: podoba(p), kupene: t.nakupy.kupene(mnozstvo ? `${nazov}, ${mnozstvo}` : nazov) }
+}
+
 export function zlozPlochu(v: VstupPlochy, s: Slova): ObsahPlochy {
   const { t } = s
   const { kupit, kupene } = zorad(spojDvojnikov(v.polozky).polozky, v.zoznam.triedenie, poradieOddeleni(v.poradie), v.pamat, s.jazyk)
@@ -53,10 +65,10 @@ export function zlozPlochu(v: VstupPlochy, s: Slova): ObsahPlochy {
   return {
     nadpis: nazovZoznamu(v.zoznam as Zoznam, v.rodina, t),
     kedy: v.kedy === undefined ? '' : casPlochy(v.kedy, s),
-    veci: veta ? [] : veci.slice(0, NAJVIAC).map((p) => ({ nazov: p.nazov.slice(0, NAZOV), mnozstvo: textMnozstva(p, t) })),
+    veci: veta ? [] : veci.slice(0, NAJVIAC).map((p) => riadok(p, t)),
     spolu: veta ? 0 : veci.length,
     veta,
-    kam: `nakupy/${v.zoznam.id}`,
+    kam: adresa(v.zoznam.id),
   }
 }
 
@@ -83,6 +95,38 @@ export async function obsahPlochy(jadro: Jadro, slova: Slova): Promise<ObsahPloc
     zoznam, polozky, pamat, poradie: obchody.find((o) => o.id === zoznam.obchod)?.poradie_kategorii,
     skryte: ucet.skryt_text_upozorneni, rodina: jadro.rodina.priestor.hodnota(), kedy: cerstvost.aktualne ? Date.now() : cerstvost.k,
   }, slova)
+}
+
+/** Vec, ktorá na zozname už nie je, je odškrtnutá alebo ju medzitým niekto zmenil, ostane, ako je. */
+async function odskrtni(jadro: Jadro, { id, podoba: bola, kam }: OdskrtnuteNaPloche): Promise<void> {
+  for (const { zoznamy } of await jadro.priestory.pripravene()) {
+    const zoznam = (await zoznamy.hlavicky.vsetky.pripravene()).find((z) => adresa(z.id) === kam)
+    if (zoznam === undefined) continue
+    const vsetky = await zoznamy.polozky(zoznam.id).pripravene()
+    // Zoznam, ktorý sa prečítať nepodarilo, vyzerá prázdny. Ťuknutie vtedy počká.
+    if (vsetky.length === 0 && zoznam.pocetPoloziek > 0) throw new Error('zoznam sa nedá prečítať')
+    const { polozky, dvojnici } = spojDvojnikov(vsetky)
+    const [prvy, ...ostatne] = zastupuje(dvojnici, id)
+    const vec = polozky.find((p) => p.id === prvy)
+    if (vec === undefined || vec.odskrtnute || podoba(vec) !== bola) return
+    // Viditeľná vec ide posledná: po páde uprostred sa podľa nej spozná, že treba pokračovať.
+    for (const x of [...ostatne, vec.id]) await zoznamy.odskrtni(zoznam.id, x, true)
+    return
+  }
+}
+
+/**
+ * Čo človek odškrtol na ploche, zapíše tak, ako keby ťukol v aplikácii. Telefón na to zabudne, až keď je to uložené; po páde
+ * medzi tým sa to zopakuje a nič nezmení. Vráti, koľko ťuknutí prevzal.
+ */
+export async function prevezmiOdskrtnute(jadro: Jadro, plocha: Pick<PlochaTelefonu, 'ukaz' | 'odskrtnute'>, slova: Slova, hned: boolean): Promise<number> {
+  const prevzate: string[] = []
+  for (const vec of await plocha.odskrtnute(hned)) {
+    // Čo sa nepodarilo, skúsi sa nabudúce; ostatné to nezdrží.
+    await odskrtni(jadro, vec).then(() => prevzate.push(vec.id), () => {})
+  }
+  if (prevzate.length > 0) await plocha.ukaz(await obsahPlochy(jadro, slova), prevzate)
+  return prevzate.length
 }
 
 /** Dotiahne novinky a nakreslí plochu. Vráti, pri koľkých priestoroch to server stihol potvrdiť. */

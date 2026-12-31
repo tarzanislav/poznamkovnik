@@ -75,12 +75,28 @@ export interface Telefon {
   nastavenia(co: 'upozornenia' | 'aplikacia'): Promise<VysledokUkonu>
 }
 
+/** Riadok nákupu na ploche. */
+export interface VecNaPloche {
+  readonly id: string
+  readonly nazov: string
+  readonly mnozstvo: string
+  /** Podľa čoho sa neskôr spozná, že vec niekto zmenil; zo zápisu sa nedá prečítať, čo na nej je. */
+  readonly podoba: number
+  /** Čo prečíta čítačka obrazovky, keď je riadok preškrtnutý. */
+  readonly kupene: string
+}
+
+/** Vec, ktorú človek odškrtol na ploche; `kam` je adresa zoznamu, na ktorom vtedy bola. */
+export interface OdskrtnuteNaPloche extends Pick<VecNaPloche, 'id' | 'podoba'> {
+  readonly kam: string
+}
+
 /** Čo je na ploche telefónu (0020). Rovnaký tvar pozná Plocha.kt. */
 export interface ObsahPlochy {
   readonly nadpis: string
   /** Kedy zariadenie naposledy malo všetko zo servera: „30. 12. 17:05“. Prázdne = ešte nikdy. */
   readonly kedy: string
-  readonly veci: readonly { readonly nazov: string; readonly mnozstvo: string }[]
+  readonly veci: readonly VecNaPloche[]
   /** Koľko vecí treba kúpiť spolu, aj tých, ktoré v `veci` už nie sú. */
   readonly spolu: number
   /** Jedna veta namiesto vecí: všetko je kúpené, zoznam je prázdny alebo ho človek nechce ukazovať. */
@@ -106,8 +122,16 @@ export interface PlochaTelefonu {
   stav(): Promise<{ readonly daSa: boolean; readonly pridany: boolean }>
   /** Telefón sa ešte opýta sám; ako sa človek rozhodol, nepovie. */
   pridaj(): Promise<VysledokUkonu>
-  /** Kto si ho na plochu nedal, tomu sa nič neuloží ani nenakreslí. Bez obsahu ukáže len „Otvor Poznámkovník“. */
-  ukaz(obsah: ObsahPlochy | undefined): Promise<void>
+  /**
+   * Kto si ho na plochu nedal, tomu sa nič neuloží ani nenakreslí. Bez obsahu ukáže len „Otvor Poznámkovník“.
+   * `prevzate` sú Id odškrtnutých vecí, ktoré už jadro uložilo; telefón na ne zabudne.
+   */
+  ukaz(obsah: ObsahPlochy | undefined, prevzate?: readonly string[]): Promise<void>
+  /**
+   * Čo človek odškrtol na ploche a jadro to ešte neuložilo. Odvtedy to na ploche vrátiť nejde. Bez `hned` sa počká, kým
+   * človek pár sekúnd neťukne, aby stihol opraviť preklik a riadky sa mu pod prstom neposunuli.
+   */
+  odskrtnute(hned: boolean): Promise<readonly OdskrtnuteNaPloche[]>
   /** `kanal`: ako sa druh týchto upozornení volá v nastaveniach telefónu. Bez povolenia telefón neukáže nič. */
   ohlas(co: { readonly kanal: string; readonly hlasenia: readonly Hlasenie[] }): Promise<void>
   /** Telefón aplikáciu na pozadí na chvíľu zobudil; po splnení ju zase uspí. Vracia zrušenie. */
