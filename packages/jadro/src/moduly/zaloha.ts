@@ -207,7 +207,9 @@ export class ZalohaJadra implements Zaloha {
       ] as const) {
         for (const z of pole(zoznam)) await skus(text(z['nazov']) || text(z['meno']) || text(z['sezona']) || text(z['text']).slice(0, 40), () => dovezZaznam(kolekcia as unknown as KolekciaLoro<Zaznam>, z))
       }
-      for (const n of pole(p['poznamky'])) await skus(text(n['nazov'], 'poznámka'), () => this.#dovezPoznamku(ciel, n, subory, moznosti))
+      /** Dovezená fotka má nový kľúč, preto aj nové Id; kartička na nástenke ju volá menom. */
+      const fotky = new Map<string, IdPrilohy>()
+      for (const n of pole(p['poznamky'])) await skus(text(n['nazov'], 'poznámka'), () => this.#dovezPoznamku(ciel, n, subory, moznosti, fotky))
       for (const n of pole(p['zoznamy'])) await skus(text(n['nazov'], 'zoznam'), () => this.#dovezZoznam(ciel, n, text(p['predvolenyZoznam'])))
       for (const z of pole(p['pripomienky'])) await skus(text(z['nazov']), () => ciel.pripomienky.dovez(z))
       for (const z of pole(p['terminy'])) await skus(text(z['nazov']), () => ciel.terminy.dovez(z))
@@ -219,7 +221,8 @@ export class ZalohaJadra implements Zaloha {
       for (const { vec_kde: _, ...n } of pole(p['karticky'])) {
         // Všetko zo zálohy ide medzi moje, aj to, čo bolo v rodine; predvolený nákup má v novom účte iné Id.
         const k = n['vec_id'] === p['predvolenyZoznam'] ? { ...n, vec_id: ciel.zoznamy.hlavicky.predvolenyKam.dok } : recepty.has(text(n['vec_id'])) ? { ...n, vec_id: recepty.get(text(n['vec_id'])) } : n
-        await skus(text(n['nazov']), () => dovezZaznam(ciel.nastenky.karticky as unknown as KolekciaLoro<Zaznam>, k))
+        const fotka = fotky.get(`${text(n['vec_id'])}|${text(n['fotka'])}`)
+        await skus(text(n['nazov']), () => dovezZaznam(ciel.nastenky.karticky as unknown as KolekciaLoro<Zaznam>, fotka === undefined ? k : { ...k, fotka }))
       }
       const pamat = ciel.zoznamy.pamat
       await pamat.pripravene()
@@ -243,7 +246,7 @@ export class ZalohaJadra implements Zaloha {
     return undefined
   }
 
-  async #dovezPoznamku(ciel: PriestorJadra, n: Record<string, unknown>, subory: Subory, moznosti: MoznostiImportu): Promise<boolean> {
+  async #dovezPoznamku(ciel: PriestorJadra, n: Record<string, unknown>, subory: Subory, moznosti: MoznostiImportu, fotky: Map<string, IdPrilohy>): Promise<boolean> {
     const id = this.#volneId(ciel, text(n['id']))
     if (id === undefined) return false
     const dalsie = bezPrazdnych({
@@ -266,13 +269,13 @@ export class ZalohaJadra implements Zaloha {
       id,
       dalsie,
     )
-    await this.#dovezFotky(ciel, 'poznamka', id, n, subory, moznosti)
+    await this.#dovezFotky(ciel, 'poznamka', id, n, subory, moznosti, fotky)
     // Po jednom: odkaz, ktorý sa zapísať nedá (iná verzia, plný zoznam), nepripraví poznámku o ostatné ani o fotky.
     for (const { id: k, ...o } of pole(n['odkazy'])) await ciel.poznamky.zmenOdkazy(id, { [text(k)]: o } as never).catch(() => {})
     return true
   }
 
-  async #dovezFotky(ciel: PriestorJadra, druh: 'poznamka' | 'recept', id: Id, n: Record<string, unknown>, subory: Subory, { zmensi }: MoznostiImportu): Promise<void> {
+  async #dovezFotky(ciel: PriestorJadra, druh: 'poznamka' | 'recept', id: Id, n: Record<string, unknown>, subory: Subory, { zmensi }: MoznostiImportu, nove?: Map<string, IdPrilohy>): Promise<void> {
     for (const p of zoznamTextov(n['prilohy'])) {
       const obsah = subory.get(`${PRILOHY}/${p}`)
       if (obsah === undefined) continue
@@ -282,6 +285,7 @@ export class ZalohaJadra implements Zaloha {
       // Ostatným ide vždy prekreslená: do súboru zálohy mohol niekto vložiť fotku aj s polohou.
       const nahlad = zmensi === undefined ? (b.size <= 100_000 ? b : prazdny) : await zmensi(b).catch(() => prazdny)
       const f = await this.j.prilohy.uloz(b, nahlad, { priestor: ciel.kontext.id, druh, id })
+      nove?.set(`${text(n['id'])}|${p}`, f.id)
       for (let uhol = cislo(objekt(n['otocenia'])[p]) % 360; uhol >= 90; uhol -= 90) await this.j.prilohy.otoc(f.id, id)
     }
   }
