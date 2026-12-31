@@ -119,16 +119,17 @@ export const vystupAndroid = (volaj: Volaj): Pick<PlochaTelefonu, 'ukaz' | 'odsk
 
 export function plochaAndroid(volaj: Volaj, priZobudeni: (prijemca: () => void) => () => void): PlochaTelefonu {
   let bezi = 0
+  let rad: Promise<unknown> = Promise.resolve()
   return {
     stav: () => volaj('plocha_stav'),
     pridaj: () => ukon(volaj('plocha_pridaj')),
     ...vystupAndroid(volaj),
     // Telefón čaká na odpoveď, aby aplikáciu mohol zase uspať, preto príde aj po chybe. Keď medzitým zobudil znova (človek
-    // odškrtol na ploche ďalšiu vec), príde až po poslednom.
+    // odškrtol na ploche ďalšiu vec), príde až po poslednom. Práce idú po jednej, aby dve neprevzali to isté.
     priZobudeni: (praca) =>
       priZobudeni(() => {
         bezi++
-        void praca().catch(() => {}).then(() => (--bezi === 0 ? volaj('pozadie_hotovo') : undefined)).catch(() => {})
+        rad = rad.then(praca).catch(() => {}).then(() => (--bezi === 0 ? volaj('pozadie_hotovo') : undefined)).catch(() => {})
       }),
   }
 }

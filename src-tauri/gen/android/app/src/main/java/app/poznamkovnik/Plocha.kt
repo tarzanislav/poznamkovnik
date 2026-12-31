@@ -52,15 +52,15 @@ internal object Plocha {
 
   fun pridaj(k: Context): Boolean = AppWidgetManager.getInstance(k).requestPinAppWidget(meno(k), null, null)
 
-  /** Prázdny `obsah` uložené zmaže. `prevzate` sú Id vecí z radu, ktoré už jadro uložilo. */
+  /** Prázdny `obsah` z plochy zmizne; ťuknutia, ktoré jadro ešte neprevzalo, ostanú. `prevzate` sú Id vecí z radu, ktoré už uložilo. */
   @Synchronized
   fun ukaz(k: Context, obsah: String, prevzate: List<String>) {
     // Zariadenie bez účtu nemá čo ukazovať, ani keby to jadro stihlo poslať tesne pred odhlásením.
-    if (obsah.isEmpty() || !je(k) || !UschovaKlucov(k).je("zariadenie")) return zmaz(k)
-    uschova(k).uloz(OBSAH, obsah.toByteArray())
+    if (!je(k) || !UschovaKlucov(k).je("zariadenie")) return zmaz(k)
+    if (obsah.isEmpty()) uschova(k).zmaz(OBSAH) else uschova(k).uloz(OBSAH, obsah.toByteArray())
     // Až po obsahu, v ktorom už nie sú: po páde medzi tým by sa vec vrátila na plochu nepreškrtnutá.
     if (prevzate.isNotEmpty()) ulozRad(k, rad(k).filter { it.getString("id") !in prevzate })
-    kresli(k, JSONObject(obsah))
+    kresli(k, if (obsah.isEmpty()) null else JSONObject(obsah))
   }
 
   @Synchronized
@@ -86,8 +86,9 @@ internal object Plocha {
     } else if (!odskrtni && caka != null && !caka.optBoolean("prevzate")) {
       ulozRad(k, rad - caka)
     }
-    kresli(k, obsah)
+    // Najprv zobudenie: uložené ťuknutie sa má prevziať, aj keby sa plocha prekresliť nedala.
     if (odskrtni) Pozadie.hned(k)
+    kresli(k, obsah)
   }
 
   /** Vydá jadru rad; čo si raz prevzalo, sa už na ploche vrátiť nedá. Bez `hned` povie, koľko ešte počkať, kým človek ťuká. */
