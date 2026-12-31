@@ -13,6 +13,7 @@
   import Ikona from '../prvky/Ikona.svelte'
   import type { MenoIkony } from '../prvky/ikony'
   import Segment from '../prvky/Segment.svelte'
+  import Kresba from '../prvky/Kresba.svelte'
 
   let {
     zaciatok,
@@ -111,6 +112,7 @@
     <p role="alert">{chyba}</p>
     <button class="tl" onclick={() => ((chyba = ''), (parovanie = undefined), (krok = 'sposob'))}>{txt().start.skusitZnova}</button>
   {:else if krok === 'cie'}
+    <div class="kresba"><Kresba meno="zaciatok-pripojit" velkost={132} scena /></div>
     <h2 use:nadpisKroku>{txt().pripojenie.otazka}</h2>
     <ul>
       {#each moznosti as m (m.nazov)}
@@ -160,6 +162,14 @@
 </div>
 
 <style>
+  .kresba {
+    height: 132px;
+  }
+  @media (max-height: 640px) {
+    .kresba {
+      display: none;
+    }
+  }
   .pripojenie,
   form {
     display: grid;

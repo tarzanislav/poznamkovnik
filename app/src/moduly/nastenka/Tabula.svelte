@@ -16,6 +16,7 @@
   import PripnutaVec from './PripnutaVec.svelte'
   import { natxt } from './texty.svelte'
   import type { VidenaNastenka } from './zdroje.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
 
   let { videna, nadpis, karticky, dnes, jedna }: { videna: VidenaNastenka; nadpis: string; /** Platné, v poradí. */ karticky: readonly Karticka[]; dnes: Datum; /** Id kartičky na celej obrazovke. */ jedna: string | undefined } = $props()
 
@@ -87,7 +88,7 @@
       </div>
     </section>
   {:else if karticky.length === 0}
-    <p class="nic">{natxt().prazdnaTabula}</p>
+    <div class="nic"><Kresba meno="zaciatok-tabula" velkost={220} scena /><p>{natxt().prazdnaTabula}</p></div>
   {:else}
     <ul style:--v="{velkost}vmin">
       {#each karticky as x (x.id)}
@@ -300,5 +301,8 @@
   .nic {
     margin: auto;
     font-size: 1.4rem;
+    display: grid;
+    gap: 24px;
+    justify-items: center;
   }
 </style>

@@ -6,10 +6,10 @@
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import type { VysledokKontroly } from '../../platforma'
-  import Ikona from '../../prvky/Ikona.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import novinky from '../../texty/novinky.json'
   import novinkyWindows from '../../texty/novinky-windows.json'
+  import Nastroj from '../../prvky/Nastroj.svelte'
 
   const { pouzi, stahovanie, zrus } = getContext<Aktualizovanie>(AKTUALIZUJ)
   type Novinky = Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>
@@ -60,7 +60,7 @@
   {#await import('../windows/nacitaj').then((m) => m.nacitajVerziu()) then VerziaWindows}<li><VerziaWindows /></li>{:catch}{/await}
 {:else}<li>
   <button class="riadok" disabled={zistuje || stahuje} onclick={skontroluj}>
-    <Ikona meno="obnovit" />
+    <Nastroj symbol="balik" farba={1} />
     <span class="obsah">
       <b>{txt().verzia.skontrolovat}</b>
       <span class="male tlmene">{#if !odpoved}{txt().nastavenia.verzia(platforma.verzia)}{/if}<span role="status">{odpoved ?? ''}</span>{#if stahuje}&nbsp;<span aria-hidden="true">{Math.floor((stahovanie() ?? 0) * 100)} %</span>{/if}</span>
@@ -74,7 +74,7 @@
 </li>{/if}
 {#if nove}
   <li>
-    <button class="riadok" onclick={() => (okno = true)}><Ikona meno="info" /><span class="obsah"><b>{txt().verzia.coJeNove}</b></span></button>
+    <button class="riadok" onclick={() => (okno = true)}><Nastroj symbol="noviny" farba={4} /><span class="obsah"><b>{txt().verzia.coJeNove}</b></span></button>
   </li>
 {/if}
 

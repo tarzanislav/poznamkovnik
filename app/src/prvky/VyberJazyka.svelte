@@ -4,6 +4,7 @@
   import { oznamChybu } from '../lib/toasty.svelte'
   import { nastavVzhlad, txt, vzhlad } from '../lib/vzhlad.svelte'
   import { type Jazyk, JAZYKY, MENA_JAZYKOV } from '../texty/jazyky'
+  import Nastroj from './Nastroj.svelte'
 
   const meno = $props.id()
 
@@ -16,7 +17,7 @@
 </script>
 
 <fieldset>
-  <legend>{txt().nastavenia.jazyk}</legend>
+  <legend><Nastroj meno="jazyk" ikona="jazyk" />{txt().nastavenia.jazyk}</legend>
   <div>
     {#each JAZYKY as j (j)}
       <label>
@@ -39,6 +40,9 @@
     padding: 0;
     font-size: var(--p-3);
     font-weight: 620;
+    display: flex;
+    gap: 10px;
+    align-items: center;
   }
   div {
     display: grid;

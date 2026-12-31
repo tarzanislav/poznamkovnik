@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Kresba pri pozdrave podľa dennej doby; na Vianoce, na Silvestra a v deň narodenín je sviatočná. Stojí vedľa textu, nikdy
      pod ním. Kým sa nestiahne (prvýkrát bez internetu), zastúpi ju dlaždica s dennou dobou. -->
+<script lang="ts" module>
+  const DLAZDICE = import.meta.glob<string>('../../obrazky/blok-*.svg', { eager: true, query: '?url', import: 'default' })
+</script>
+
 <script lang="ts">
   import Kresba from '../../prvky/Kresba.svelte'
   import ZnakCasti from '../../prvky/ZnakCasti.svelte'
@@ -14,7 +18,7 @@
 
 <div>
   <Kresba meno="pozdrav-{kresba}" velkost={104} scena>
-    {#snippet inak()}<ZnakCasti cast={cas} obraz="blok-{cas}" velkost={56} />{/snippet}
+    {#snippet inak()}<ZnakCasti cast={cas} subor={DLAZDICE[`../../obrazky/blok-${cas}.svg`]!} velkost={56} />{/snippet}
   </Kresba>
 </div>
 

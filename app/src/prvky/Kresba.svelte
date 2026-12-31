@@ -34,4 +34,8 @@
     width: auto;
     max-width: 100%;
   }
+  /* Čiernobiely vzhľad je naozaj čiernobiely. */
+  :global([data-farba='klasik']) .kresba {
+    filter: grayscale(1);
+  }
 </style>

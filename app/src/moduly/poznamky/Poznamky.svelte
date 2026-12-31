@@ -26,6 +26,7 @@
   import Riadok from './Riadok.svelte'
   import Zosity from './Zosity.svelte'
   import ZnakCasti from '../../prvky/ZnakCasti.svelte'
+  import Nastroj from '../../prvky/Nastroj.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -178,7 +179,7 @@
       </header>
 
       <div class="hladanie" role="search">
-        <Ikona meno="hladaj" velkost={22} />
+        <Nastroj meno="hladat" ikona="hladaj" velkost={26} />
         <input
           id="hladat-poznamky"
           type="search"

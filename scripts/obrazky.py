@@ -174,6 +174,8 @@ def main() -> None:
             for meno, bajty in hotove.items():
                 (priecinok / meno).write_bytes(bajty)
                 kluc = f"{SKUPINY.get(h['cislo'])}-{p['id']}"
+                if do_aplikacie and kluc == "nastroj-kos":
+                    (KOREN / "app/src/obrazky/kresba-prazdne-kos.webp").write_bytes(webp(kresba(cele[p["id"]], 240, False), 14_000))
                 if h["cislo"] in (41, 42):
                     kluc, bajty = p["id"], webp(kresba(cele[p["id"]], SCENA_V_APLIKACII[0], False), SCENA_V_APLIKACII[1])
                 if do_aplikacie and (h["cislo"] < 27 or 40 <= h["cislo"] <= 42) and kluc not in BEZ_OBRAZOVKY:

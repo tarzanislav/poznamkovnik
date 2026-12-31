@@ -22,6 +22,7 @@
   import { dniTyzdna, jeDatum, kratkyDatum, menoDna, nazovJedla, planNaposledy, pondelok, posun, poznamkaJedla, rozsahTyzdna } from './tyzden'
   import type { ZdrojReceptov } from './zdroje.svelte'
   import ZnakCasti from '../../prvky/ZnakCasti.svelte'
+  import Kresba from '../../prvky/Kresba.svelte'
 
   let { zdroj, tyzden }: { zdroj: ZdrojReceptov; /** Pondelok z adresy; chýba = tento týždeň. */ tyzden: string | undefined } = $props()
 
@@ -75,7 +76,7 @@
     <h2 aria-live="polite">{#if nazovTyzdna}{nazovTyzdna}{' '}{/if}<span class="cisla">{rozsahTyzdna(prvy, txt().kod)}</span></h2>
     <button class="tl-ikona" aria-label={rtxt().plan.dalsi} onclick={() => kam(1)}><Ikona meno="dalej" /></button>
   </div>
-  {#if jedla.nacitane && zdroj.nacitane && jedla.hodnota?.length === 0}<p class="tlmene rada">{rtxt().plan.prazdny}</p>{/if}
+  {#if jedla.nacitane && zdroj.nacitane && jedla.hodnota?.length === 0}<div class="rada"><Kresba meno="zaciatok-tyzden" velkost={120} scena /><p class="tlmene">{rtxt().plan.prazdny}</p></div>{/if}
 
   <ul class="dni">
     {#each dni as d (d)}
@@ -179,6 +180,9 @@
   .rada {
     margin-bottom: var(--m-3);
     text-align: center;
+    display: grid;
+    gap: 8px;
+    justify-items: center;
   }
   .dni {
     display: grid;
@@ -268,6 +272,7 @@
       max-width: 26rem;
     }
     .rada {
+      justify-items: start;
       text-align: left;
     }
     .nakup {

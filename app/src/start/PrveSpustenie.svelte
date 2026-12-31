@@ -14,7 +14,6 @@
   import Logo from '../prvky/Logo.svelte'
   import Menu from '../prvky/Menu.svelte'
   import { type Jazyk, JAZYKY, MENA_JAZYKOV } from '../texty/jazyky'
-  import ZnakCasti from '../prvky/ZnakCasti.svelte'
 
   // Tí, čo začínajú odznova, túto časť nikdy nepotrebujú; ostatným sa načíta, kým čítajú úvod.
   const modulPripojenia = import('./Pripojenie.svelte')
@@ -121,7 +120,7 @@
           <p role="alert" class="chyba">{txt().pripojenie.netrebaSiet}</p>
         {/await}
       {:else}
-        <div class="casti" aria-hidden="true">{#each ['poznamky', 'nakupy', 'pripomienky', 'recepty', 'dni'] as c (c)}<ZnakCasti cast={c} velkost={48} />{/each}</div>
+        <div class="vitaj" aria-hidden="true">{#await import('../prvky/Kresba.svelte') then { default: Kresba }}<Kresba meno="zaciatok-vitaj" velkost={128} scena />{:catch}{/await}</div>
         <h1 use:nadpisKroku>{txt().start.nadpis}</h1>
         <p>{txt().start.text}</p>
         <p>{txt().start.kod}</p>
@@ -189,13 +188,13 @@
   .obsah.vyssie {
     padding-top: var(--m-5);
   }
-  /* Čo všetko sa sem zmestí, ukážu farebné znaky častí. Na nízkej obrazovke ustúpia textu. */
-  .casti {
-    display: flex;
-    gap: 10px;
+  /* Miesto je dané vopred, aby text neposkočil. Na nízkej obrazovke obrázok ustúpi textu. */
+  .vitaj {
+    height: 128px;
+    margin-top: -44px;
   }
   @media (max-height: 740px) {
-    .casti {
+    .vitaj {
       display: none;
     }
   }

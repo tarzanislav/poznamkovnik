@@ -2,12 +2,15 @@
      Podľa projektu Kometa, © 2026 tarzanislav, licencia MIT (ui/src/components/Prepinac.svelte).
      Zmenené: celý riadok je jedno tlačidlo s dotykovou plochou aspoň 44 px. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte'
+
   let {
     zapnute = $bindable(false),
     nazov,
     popis = '',
     zmena,
-  }: { zapnute?: boolean; nazov: string; popis?: string; zmena?: (v: boolean) => void } = $props()
+    znak,
+  }: { zapnute?: boolean; nazov: string; popis?: string; zmena?: (v: boolean) => void; /** Obrázok pred názvom. */ znak?: Snippet } = $props()
 
   function prepni() {
     zapnute = !zapnute
@@ -16,6 +19,7 @@
 </script>
 
 <button type="button" role="switch" aria-checked={zapnute} onclick={prepni}>
+  {@render znak?.()}
   <span class="text">
     <span class="nazov">{nazov}</span>
     {#if popis}<span class="male tlmene">{popis}</span>{/if}
@@ -27,8 +31,7 @@
   button {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--m-4);
+    gap: var(--m-3);
     width: 100%;
     min-height: var(--dotyk);
     padding: var(--m-2) 0;
@@ -38,6 +41,7 @@
   }
   .text {
     display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
   }

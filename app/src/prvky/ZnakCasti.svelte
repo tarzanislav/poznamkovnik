@@ -3,12 +3,12 @@
      vedľa vždy stojí slovo. Maľovaný obrázok menu-<id>.webp má prednosť; keď sa nenačíta, zastúpi ho vektorový menu-<id>.svg.
      Kým sa načítava, je tu farebná dlaždica, takže nič nepreblikne. -->
 <script lang="ts" module>
-  const SUBORY = import.meta.glob<string>('../obrazky/{menu,blok}-*.{webp,svg}', { eager: true, query: '?url', import: 'default' })
+  const SUBORY = import.meta.glob<string>('../obrazky/menu-*.{webp,svg}', { eager: true, query: '?url', import: 'default' })
 </script>
 
 <script lang="ts">
-  let { cast, velkost = 34, hlava = false, obraz = `menu-${cast}` }: { /** Id modulu, alebo „viac“; určuje farbu. */ cast: string; velkost?: number; /** Pri nadpise obrazovky; kde by nadpisu nenechal dosť miesta (malý telefón, veľké písmo), tam nie je. */ hlava?: boolean; /** Iný obrázok v tej istej farbe, napríklad `blok-agenda`. */ obraz?: string } = $props()
-  const najdi = (pripona: string) => SUBORY[`../obrazky/${obraz}.${pripona}`]
+  let { cast, velkost = 34, hlava = false, subor }: { /** Id modulu, alebo „viac“; určuje farbu. */ cast: string; velkost?: number; /** Pri nadpise obrazovky; kde by nadpisu nenechal dosť miesta (malý telefón, veľké písmo), tam nie je. */ hlava?: boolean; /** Iný obrázok na dlaždici tejto farby. */ subor?: string } = $props()
+  const najdi = (pripona: string) => subor ?? SUBORY[`../obrazky/menu-${cast}.${pripona}`]
   let zle = $state(false)
   const maluje = $derived(!zle && najdi('webp'))
 </script>

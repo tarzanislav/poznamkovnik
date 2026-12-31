@@ -45,8 +45,9 @@ export const CASTI: readonly Cast[] = [
   // nesťahuje dopredu; prídu, až keď ich má človek pred sebou. Strop chráni inštalátor a aplikáciu pre Android.
   { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 3300 },
   // Znaky oddelení, kategórií, dní a termínov a obrázky prázdnych obrazoviek; tiež až keď ich človek vidí.
-  // Šesť pozdravov na Prehľade a päť kresieb prvého spustenia, kódu, tabule a jedálnička 255 kB, nástroje v Nastaveniach 55 kB.
-  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 960 },
+  // Šesť pozdravov na Prehľade a päť kresieb prvého spustenia, pripojenia, kódu, tabule a jedálnička 273 kB, nástroje
+  // v Nastaveniach a prázdny kôš 68 kB; človek si stiahne len tú, ktorú práve vidí.
+  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 1010 },
   // 120 symbolov k odkazom a kartičkám; v prehliadači prídu len tie, ktoré niekto použil alebo si z nich vyberá.
   { nazov: 'symboly', patri: (s) => SYMBOL.test(s), strop: 660 },
 ]

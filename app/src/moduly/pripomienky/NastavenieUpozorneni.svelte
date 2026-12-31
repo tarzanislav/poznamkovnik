@@ -11,6 +11,7 @@
   import Prepinac from '../../prvky/Prepinac.svelte'
   import { ptxt } from './texty.svelte'
   import ZapnutUpozornenia, { daSaZapnut } from './ZapnutUpozornenia.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   const { upozornenia, nastavenia, rodina } = jadro()
   const { dorucovanie } = upozornenia
@@ -59,13 +60,13 @@
 {#if stav.nacitane && preco !== 'spolocne' && (sNakupom || sPridelenymi || (preco !== 'server' && ['pripomienky', 'dni', 'napady'].some((m) => ucet.hodnota?.moduly[m] !== false)))}
   <section class="harok" aria-label={ptxt().dorucenie.nadpis}>
     {#if preco === 'plocha' || preco === 'nevie' || preco === 'server'}
-      <h2>{ptxt().dorucenie.nadpis}</h2>
+      <h2><ZnakCasti cast="pripomienky" velkost={36} />{ptxt().dorucenie.nadpis}</h2>
       {#if preco !== 'server'}<p class="tlmene">{ptxt().dorucenie.preco[preco]}</p>{/if}
       {#if preco === 'plocha'}<ZapnutUpozornenia {preco} />{/if}
       {@render oRodine()}
     {:else}
       <div>
-        <Prepinac nazov={ptxt().dorucenie.prepinac} popis={ptxt().dorucenie.prepinacPopis} bind:zapnute zmena={(ano) => void prepni(ano)} />
+        <Prepinac nazov={ptxt().dorucenie.prepinac} popis={ptxt().dorucenie.prepinacPopis} bind:zapnute zmena={(ano) => void prepni(ano)}>{#snippet znak()}<ZnakCasti cast="pripomienky" velkost={36} />{/snippet}</Prepinac>
         {#if preco && preco !== 'nezapnute'}<p class="male" role="status">{ptxt().dorucenie.preco[preco]}</p>{/if}
       </div>
       {#if preco !== 'nezapnute' && daSaZapnut(preco)}<ZapnutUpozornenia {preco} />{/if}
