@@ -5,7 +5,7 @@
 
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cislo, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import type { IdPriestoru, IdPrilohy, MoznostiImportu, Obchod, NazvyExportu, PamatPolozky, Polozka, Poznamka, Stitok, VysledokImportu, Zaloha, Zosit, Zoznam, Kategoria, Id, Pripomienka, Termin, Zaznam, Osoba, Prilezitost, Darcek, Napad, PlanDarcekov, JedloVPlane, NovyRecept, Recept } from '../rozhranie'
+import { HLAVNA_NASTENKA, type IdPriestoru, type IdPrilohy, type MoznostiImportu, type Obchod, type NazvyExportu, type PamatPolozky, type Polozka, type Poznamka, type Stitok, type VysledokImportu, type Zaloha, type Zosit, type Zoznam, type Kategoria, type Id, type Pripomienka, type Termin, type Zaznam, type Osoba, type Prilezitost, type Darcek, type Napad, type Nastenka, type Karticka, type PlanDarcekov, type JedloVPlane, type NovyRecept, type Recept } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -51,6 +51,9 @@ interface PriestorZalohy {
   readonly darceky?: readonly Darcek[]
   readonly plany?: readonly PlanDarcekov[]
   readonly napady?: readonly Napad[]
+  /** Chýbajú, kým na nástenke nič nie je a nikto ju nepremenoval. */
+  readonly nastenky?: readonly Nastenka[]
+  readonly karticky?: readonly Karticka[]
 }
 
 export interface ZdrojZalohy {
@@ -85,7 +88,7 @@ export class ZalohaJadra implements Zaloha {
       const priecinok = z.druh === 'rodina' ? menoSuboru(z.nazov, nazvy.rodina) : nazvy.moje
       for (const n of z.poznamky) {
         const nazov = jedinecne(mena, `${nazvy.poznamky}/${priecinok}/${menoSuboru(n.nazov || prvyRiadok(n.telo), nazvy.bezNazvu)}`, '.md')
-        const obsah = `${n.nazov === '' ? '' : `# ${n.nazov}\n\n`}${markdownBlokov(n.telo)}\n`
+        const obsah = `${n.nazov === '' ? '' : `# ${n.nazov}\n\n`}${markdownBlokov(n.telo)}\n${odkazyMarkdown(n.odkazy)}`
         subory.push({ nazov, obsah: kodovac.encode(obsah) })
       }
       for (const n of [...z.poznamky, ...z.recepty]) {
@@ -153,7 +156,14 @@ export class ZalohaJadra implements Zaloha {
             plany: await p.mojiLudia.plany.vsetky.pripravene(),
           }),
       ...(p.mojeNapady === undefined ? {} : { napady: await p.mojeNapady.vsetky.pripravene() }),
+      ...(await this.#nastenky(p)),
     }
+  }
+
+  async #nastenky(p: PriestorJadra): Promise<Pick<PriestorZalohy, 'nastenky' | 'karticky'>> {
+    const nastenky = (await p.nastenky.nastenky.vsetky.pripravene()).filter((n) => n.id !== HLAVNA_NASTENKA || n.vytvorene !== 0)
+    const karticky = await p.nastenky.karticky.vsetky.pripravene()
+    return { ...(nastenky.length === 0 ? {} : { nastenky }), ...(karticky.length === 0 ? {} : { karticky }) }
   }
 
   // ───────── Dovoz ─────────
@@ -205,6 +215,12 @@ export class ZalohaJadra implements Zaloha {
       for (const r of pole(p['recepty'])) await skus(text(r['nazov'], 'recept'), () => this.#dovezRecept(ciel, r, recepty, subory, moznosti))
       for (const x of pole(p['jedalnicek'])) await skus(text(x['datum'], 'jedálniček'), () => ciel.recepty.dovezJedlo(x, recepty))
       if (p['rozpocet'] !== undefined) await ciel.rozpocty.rozpocet!.dovez(objekt(p['rozpocet']), skus)
+      for (const n of pole(p['nastenky'])) await skus(text(n['nazov']), () => dovezZaznam(ciel.nastenky.nastenky as unknown as KolekciaLoro<Zaznam>, n))
+      for (const { vec_kde: _, ...n } of pole(p['karticky'])) {
+        // Všetko zo zálohy ide medzi moje, aj to, čo bolo v rodine; predvolený nákup má v novom účte iné Id.
+        const k = n['vec_id'] === p['predvolenyZoznam'] ? { ...n, vec_id: ciel.zoznamy.hlavicky.predvolenyKam.dok } : recepty.has(text(n['vec_id'])) ? { ...n, vec_id: recepty.get(text(n['vec_id'])) } : n
+        await skus(text(n['nazov']), () => dovezZaznam(ciel.nastenky.karticky as unknown as KolekciaLoro<Zaznam>, k))
+      }
       const pamat = ciel.zoznamy.pamat
       await pamat.pripravene()
       for (const [k, h] of Object.entries(objekt(p['pamat']))) {
@@ -250,6 +266,8 @@ export class ZalohaJadra implements Zaloha {
       id,
       dalsie,
     )
+    const odkazy = pole(n['odkazy']).map(({ id: k, ...o }) => [text(k), o] as const)
+    if (odkazy.length > 0) await ciel.poznamky.zmenOdkazy(id, Object.fromEntries(odkazy) as never)
     await this.#dovezFotky(ciel, 'poznamka', id, n, subory, moznosti)
     return true
   }
@@ -312,6 +330,10 @@ const blok = (b: Record<string, unknown>): Blok => ({
     return Object.keys(a).length === 0 ? { insert: text(u['insert']) } : { insert: text(u['insert']), attributes: a }
   }),
 })
+
+/** Hranatá zátvorka v názve a okrúhla v adrese by odkaz v Markdowne rozbili. */
+const odkazyMarkdown = (odkazy: Poznamka['odkazy']): string =>
+  odkazy === undefined ? '' : `\n${odkazy.map((o) => `- [${(o.nazov || o.adresa).replace(/[[\]\\]/gu, '\\$&')}](${o.adresa.replace(/[()]/gu, (z) => (z === '(' ? '%28' : '%29'))})\n`).join('')}`
 
 const prvyRiadok = (telo: readonly Blok[]): string => telo.map((b) => b.text.map((u) => u.insert).join('').trim()).find((r) => r !== '') ?? ''
 

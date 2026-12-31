@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Nástenka a odkazy pri poznámke (0024, 0025): čo sa smie uložiť, čo vidí rodina a že sa pri presune, odchode a zálohe nič
+// nestratí. Údaje sú vymyslené.
+
+import { describe, expect, test } from 'vitest'
+import { adresaOdkazu, kamVedieOdkaz } from '../src/nastenka'
+import type { Karticka, Novy, Odkaz } from '../src/rozhranie'
+import { rozbalZip } from '../src/zip'
+import { pockaj, simulovanyCas } from './pomocky/cas'
+import { dveZariadenia, polozky, rodina, rodinny, sukromny } from './pomocky/scenare'
+import { ServerVPamati } from './pomocky/server'
+import { Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
+
+simulovanyCas()
+
+const odkaz = (nazov: string, adresa = 'https://www.skola.example/', navyse: Partial<Odkaz> = {}): Omit<Odkaz, 'id'> => ({ nazov, adresa, poradie: 'V', ...navyse })
+const karticka = (nazov: string, navyse: Partial<Karticka> = {}): Novy<Karticka> => ({ nastenka: 'hlavna', druh: 'oznam', nazov, poradie: 'V', ...navyse })
+
+describe('adresa odkazu', () => {
+  test('N1 bez https sa doplní, stránky, e-mail a telefón prejdú', () => {
+    expect(adresaOdkazu(' skola.sk/rozvrh ')).toBe('https://skola.sk/rozvrh')
+    expect(adresaOdkazu('www.skola.sk')).toBe('https://www.skola.sk/')
+    expect(adresaOdkazu('skola.sk:8080/a')).toBe('https://skola.sk:8080/a')
+    expect(adresaOdkazu('http://192.168.1.1/')).toBe('http://192.168.1.1/')
+    expect(adresaOdkazu('mailto:ucitel@skola.example')).toBe('mailto:ucitel@skola.example')
+    expect(adresaOdkazu('tel:+421900000000')).toBe('tel:+421900000000')
+    expect(kamVedieOdkaz('https://www.skola.sk/rozvrh?x=1')).toBe('skola.sk')
+    expect(kamVedieOdkaz('mailto:ucitel@skola.example')).toBe('ucitel@skola.example')
+  })
+  test('N1 nič, čo spúšťa program, číta súbor alebo klame o stránke', () => {
+    for (const zla of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', 'file:///C:/x', 'ms-settings:x', 'vbscript:x', 'blob:https://a.sk/x', 'https://banka.sk@podvod.example/', 'https://a.sk/ x', 'https://a.sk/\u202egnp.exe', '\\\\server\\x', 'C:\\x', 'len text', 'mlieko', '', 'https://', `https://a.sk/${'x'.repeat(2000)}`, 5, undefined])
+      expect(adresaOdkazu(zla), String(zla)).toBeUndefined()
+  })
+  test('N1 už uložená adresa sa druhým overením nezmení', () => {
+    for (const a of ['skola.sk/č a'.replace(' ', '%20'), 'http://ŠKOLA.sk/A?b=č#d', 'mailto:a@b.sk']) {
+      const raz = adresaOdkazu(a)!
+      expect(adresaOdkazu(raz)).toBe(raz)
+    }
+  })
+})
+
+describe('odkazy pri poznámke', () => {
+  test('N2 dve zariadenia pridajú naraz a ostanú obidva; odobratý sa dá vrátiť; poradie platí', async () => {
+    const { a, b } = await dveZariadenia()
+    const [pa, pb] = [sukromny(a).poznamky, sukromny(b).poznamky]
+    const n = await pockaj(pa.vytvor({ nazov: 'Hodina' }))
+    await zosynchronizovane(a, b)
+    expect(pa.jedna(n.id).hodnota()?.odkazy).toBeUndefined()
+    a.vypniSiet()
+    b.vypniSiet()
+    await pockaj(pa.zmenOdkazy(n.id, { x: odkaz('Druhý', undefined, { poradie: 'b', symbol: 'sova', farba: 3 }) }))
+    await pockaj(pb.zmenOdkazy(n.id, { y: odkaz('Prvý', undefined, { poradie: 'a' }) }))
+    a.zapniSiet()
+    b.zapniSiet()
+    await zosynchronizovane(a, b)
+    const mena = (z: Zariadenie): Promise<string[]> => pockaj(sukromny(z).poznamky.hlavicky.pripravene()).then((h) => (h.find((x) => x.id === n.id)?.odkazy ?? []).map((o) => o.nazov))
+    expect(await mena(a)).toEqual(['Prvý', 'Druhý'])
+    expect(await mena(b)).toEqual(['Prvý', 'Druhý'])
+    expect(pa.jedna(n.id).hodnota()?.odkazy?.[1]).toEqual({ id: 'x', ...odkaz('Druhý', undefined, { poradie: 'b', symbol: 'sova', farba: 3 }) })
+    const spat = await pockaj(pa.zmenOdkazy(n.id, { x: null, niet: null }))
+    expect(await mena(a)).toEqual(['Prvý'])
+    await pockaj(spat.vrat())
+    await zosynchronizovane(a, b)
+    expect(await mena(b)).toEqual(['Prvý', 'Druhý'])
+  })
+  test('N2 zlá adresa, farba, symbol a štyridsiaty prvý odkaz sa neuložia; podstrčený zlý sa neukáže', async () => {
+    const a = new Zariadenie('A', new ServerVPamati())
+    await a.novyUcet()
+    const p = sukromny(a).poznamky
+    const n = await pockaj(p.vytvor({ nazov: 'x' }))
+    for (const zly of [odkaz('a', 'javascript:x'), odkaz('a', 'skola.sk'), odkaz('a', undefined, { farba: 8 }), odkaz('a', undefined, { symbol: '../x' }), odkaz('x'.repeat(121))]) await expect(pockaj(p.zmenOdkazy(n.id, { a: zly }))).rejects.toMatchObject({ kod: 'neplatne' })
+    await pockaj(p.zmenOdkazy(n.id, Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`o${i}`, odkaz(`${i}`)]))))
+    await expect(pockaj(p.zmenOdkazy(n.id, { este: odkaz('41') }))).rejects.toMatchObject({ kod: 'plne' })
+    await pockaj(p.zmenOdkazy(n.id, { o0: null, namiesto: odkaz('ide') }))
+    const kam = { priestor: sukromny(a).kontext.id, dok: n.id, okruh: 0 as const, druh: 'poznamka' }
+    await pockaj(a.jadro.spravca.pouzi(kam, (d) => a.jadro.spravca.zmen(d, 'uprav', (doc) => doc.getMap('hlavicka').ensureMergeableMap('odkazy').ensureMergeableMap('o1').set('adresa', 'javascript:alert(1)'))))
+    const su = (await pockaj(p.hlavicky.pripravene())).find((x) => x.id === n.id)!.odkazy!
+    expect(su.map((o) => o.id)).not.toContain('o1')
+    expect(su).toHaveLength(39)
+  })
+  test('N3 pri presune do rodiny idú odkazy s poznámkou', async () => {
+    const { a, b, r } = await rodina({ b: 'dospely' })
+    const n = await pockaj(sukromny(a).poznamky.vytvor({ nazov: 'Výlet' }))
+    await pockaj(sukromny(a).poznamky.zmenOdkazy(n.id, { m: odkaz('Mapa', 'https://mapy.example/x', { symbol: 'mapa' }), zmazany: odkaz('preč') }))
+    await pockaj(sukromny(a).poznamky.zmenOdkazy(n.id, { zmazany: null }))
+    const nove = await pockaj(sukromny(a).poznamky.presun(n.id, { priestor: r }))
+    await zosynchronizovane(a, b)
+    const u = (await pockaj(rodinny(b).poznamky.hlavicky.pripravene())).find((x) => x.id === nove)
+    expect(u?.odkazy).toEqual([{ id: 'm', ...odkaz('Mapa', 'https://mapy.example/x', { symbol: 'mapa' }) }])
+  })
+})
+
+describe('Nástenka', () => {
+  test('N4 spoločnú vidí celá rodina aj dieťa, moju nikto; hlavná je vždy', async () => {
+    const { a, b, c } = await rodina({ b: 'dospely', c: 'dieta' })
+    expect((await pockaj(rodinny(b).nastenky.nastenky.vsetky.pripravene())).map((n) => [n.id, n.nazov])).toEqual([['hlavna', '']])
+    await pockaj(rodinny(a).nastenky.karticky.pridaj(karticka('Plavky v piatok', { do: '2027-01-08', farba: 1 })))
+    await pockaj(rodinny(c).nastenky.karticky.pridaj(karticka('Kvíz', { druh: 'odkaz', adresa: 'https://kviz.example/', symbol: 'hry' })))
+    await pockaj(sukromny(a).nastenky.karticky.pridaj(karticka('moje')))
+    const trieda = await pockaj(sukromny(a).nastenky.nastenky.pridaj({ nazov: '7. B', poradie: 'W' }))
+    await zosynchronizovane(a, b, c)
+    for (const z of [a, b, c]) expect((await pockaj(rodinny(z).nastenky.karticky.vsetky.pripravene())).map((k) => k.nazov).sort()).toEqual(['Kvíz', 'Plavky v piatok'])
+    expect(await pockaj(sukromny(b).nastenky.karticky.vsetky.pripravene())).toEqual([])
+    expect((await pockaj(sukromny(a).nastenky.nastenky.vsetky.pripravene())).map((n) => n.id).sort()).toEqual([trieda.id, 'hlavna'].sort())
+    expect((await pockaj(rodinny(b).nastenky.karticky.vsetky.pripravene())).find((k) => k.druh === 'odkaz')).toMatchObject({ adresa: 'https://kviz.example/', symbol: 'hry', nastenka: 'hlavna' })
+  })
+  test('N4 neúplné a nebezpečné sa neuloží; čo je z novšej verzie, ukáže sa ako oznam a v dátach ostane', async () => {
+    const a = new Zariadenie('A', new ServerVPamati())
+    await a.novyUcet()
+    const n = sukromny(a).nastenky
+    const zle: Partial<Karticka>[] = [{ druh: 'odkaz' }, { druh: 'odkaz', adresa: 'javascript:x' }, { druh: 'kod', text: '123' }, { druh: 'kod', typ_kodu: 'qr' }, { druh: 'vec', vec_druh: 'zoznam' }, { druh: 'vec', vec_id: 'x', vec_druh: 'ine' as never }, { druh: 'video' as never }, { do: 'zajtra' }, { nastenka: '' }, { text: 'x'.repeat(2001) }]
+    for (const z of zle) await expect(pockaj(n.karticky.pridaj(karticka('x', z)))).rejects.toMatchObject({ kod: 'neplatne' })
+    const k = await pockaj(n.karticky.pridaj(karticka('Wi-Fi', { druh: 'kod', typ_kodu: 'qr', text: 'WIFI:S:doma;;' })))
+    await expect(pockaj(n.karticky.uprav(k.id, { druh: 'odkaz' }))).rejects.toMatchObject({ kod: 'neplatne' })
+    await pockaj(n.karticky.zmenZaznam(k.id, 'uprav', (m) => m.set('typ_kodu', 'hologram')))
+    expect((await pockaj(n.karticky.vsetky.pripravene()))[0]).toMatchObject({ druh: 'oznam', nazov: 'Wi-Fi', text: 'WIFI:S:doma;;' })
+    await pockaj(n.karticky.uprav(k.id, { nazov: 'Wi-Fi doma' }))
+    expect((await pockaj(n.karticky.vsetky.pripravene()))[0]?.nazov).toBe('Wi-Fi doma')
+    expect(await pockaj(n.karticky.zmenZaznam(k.id, 'uprav', (m) => [m.get('druh'), m.get('typ_kodu')]))).toEqual(['kod', 'hologram'])
+  })
+  test('N5 odchod z rodiny s kópiou: pripnuté ukazuje na skopírované veci', async () => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    const f = rodinny(a)
+    const poznamka = await pockaj(f.poznamky.vytvor({ nazov: 'Chata' }))
+    const zoznam = await pockaj(f.zoznamy.hlavicky.pridaj({ nazov: 'Záhrada', triedenie: 'rucne' }))
+    await pockaj(f.zoznamy.pridajPolozky(f.zoznamy.predvoleny.hodnota(), [{ nazov: 'mlieko' }]))
+    for (const [nazov, vec_druh, vec_id] of [['p', 'poznamka', poznamka.id], ['z', 'zoznam', zoznam.id], ['n', 'zoznam', f.zoznamy.predvoleny.hodnota()]] as const) await pockaj(f.nastenky.karticky.pridaj(karticka(nazov, { druh: 'vec', vec_druh, vec_id })))
+    await zosynchronizovane(a, b)
+    await pockaj(rodinny(b).nastenky.karticky.vsetky.pripravene())
+    await pockaj(b.jadro.rodina.opusti({ kopia: true }))
+    const m = sukromny(b)
+    const kam = Object.fromEntries((await pockaj(m.nastenky.karticky.vsetky.pripravene())).map((k) => [k.nazov, k.vec_id!]))
+    expect(m.poznamky.jedna(kam['p']!).hodnota() ?? (await pockaj(m.poznamky.hlavicky.pripravene())).find((x) => x.id === kam['p'])).toMatchObject({ nazov: 'Chata' })
+    expect((await pockaj(m.zoznamy.hlavicky.vsetky.pripravene())).find((x) => x.id === kam['z'])).toMatchObject({ nazov: 'Záhrada' })
+    expect(kam['n']).toBe(m.zoznamy.predvoleny.hodnota())
+    expect((await polozky(m)).map((x) => x.nazov)).toEqual(['mlieko'])
+  })
+  test('N6 záloha a dovoz do nového účtu', async () => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    const doma = sukromny(a)
+    const n = await pockaj(doma.poznamky.vytvor({ nazov: 'Hodina', text: 'úvod' }))
+    await pockaj(doma.poznamky.zmenOdkazy(n.id, { k: odkaz('Kvíz', 'https://kviz.example/', { symbol: 'hry' }) }))
+    const trieda = await pockaj(doma.nastenky.nastenky.pridaj({ nazov: '7. B', poradie: 'W', symbol: 'skola' }))
+    await pockaj(doma.nastenky.karticky.pridaj(karticka('Kvíz', { nastenka: trieda.id, druh: 'odkaz', adresa: 'https://kviz.example/' })))
+    await pockaj(doma.nastenky.karticky.pridaj(karticka('', { druh: 'vec', vec_druh: 'zoznam', vec_id: rodinny(a).zoznamy.predvoleny.hodnota(), vec_kde: 'rodina' })))
+    await pockaj(rodinny(a).nastenky.karticky.pridaj(karticka('Nákup', { druh: 'vec', vec_druh: 'zoznam', vec_id: rodinny(a).zoznamy.predvoleny.hodnota() })))
+    await zosynchronizovane(a, b)
+    const zip = await pockaj(a.jadro.zaloha.exportuj())
+    const md = (await rozbalZip(zip)).find((x) => x.nazov === 'poznamky/Moje/Hodina.md')!
+    expect(new TextDecoder().decode(md.obsah)).toContain('[Kvíz](https://kviz.example/)')
+    const c = new Zariadenie('C', new ServerVPamati())
+    await c.novyUcet()
+    const v = await pockaj(c.jadro.zaloha.importuj(zip))
+    expect(v.chyby).toEqual([])
+    const m = sukromny(c)
+    expect((await pockaj(m.poznamky.hlavicky.pripravene())).find((x) => x.nazov === 'Hodina')?.odkazy).toMatchObject([{ id: 'k', nazov: 'Kvíz', symbol: 'hry' }])
+    expect((await pockaj(m.nastenky.nastenky.vsetky.pripravene())).map((x) => x.nazov).sort()).toEqual(['', '7. B'])
+    const k = await pockaj(m.nastenky.karticky.vsetky.pripravene())
+    expect(k).toHaveLength(3)
+    expect(k.find((x) => x.nazov === 'Nákup')).toMatchObject({ druh: 'vec', vec_id: m.zoznamy.predvoleny.hodnota() })
+    expect(k.every((x) => x.vec_kde === undefined)).toBe(true)
+  })
+})

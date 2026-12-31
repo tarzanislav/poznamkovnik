@@ -11,17 +11,21 @@ import {
   overVelkost,
   text,
   textAleboNic,
+  vyprazdniMapu,
   zoznamTextov,
 } from '../dokumenty/polia'
 import { Chyba } from '../chyby'
 import { podlaPridania } from '../dokumenty/fotky'
 import type { Dok } from '../dokumenty/spravca'
+import { adresaOdkazu } from '../nastenka/adresa'
+import { jeFarba, jeMenoSymbolu, NAJVIAC_ODKAZOV, overOdkaz } from '../nastenka/zaznamy'
 import { poradieMedzi } from '../pomocky'
 import {
   type Id,
   type KamDoplnit,
   type KamUlozit,
   type NovaPoznamka,
+  type Odkaz,
   type OtvorenaPoznamka,
   type Poznamka,
   type Poznamky,
@@ -77,6 +81,36 @@ export interface OdlozenePriPisani {
   pouzi(priestor: string, dok: string): Promise<void>
 }
 
+const POLIA_ODKAZU = ['adresa', 'nazov', 'symbol', 'farba', 'poradie'] as const
+
+/** Odkazy z hlavičky poznámky, v poradí. Pokazený alebo nebezpečný sa neukáže; v dátach ostáva (0001 §7). */
+export function odkazyHlavicky(h: unknown): readonly Odkaz[] | undefined {
+  const von: Odkaz[] = []
+  for (const [id, x] of Object.entries(objekt(h))) {
+    const o = objekt(x)
+    const adresa = adresaOdkazu(o['adresa'])
+    if (o['zmazane'] !== undefined || adresa === undefined) continue
+    von.push(bezPrazdnych({ id, adresa, nazov: text(o['nazov']), symbol: jeMenoSymbolu(o['symbol']) ? o['symbol'] : undefined, farba: jeFarba(o['farba']) ? o['farba'] : undefined, poradie: text(o['poradie']) }))
+  }
+  return von.length === 0 ? undefined : von.sort((a, b) => (a.poradie < b.poradie ? -1 : a.poradie > b.poradie ? 1 : a.id < b.id ? -1 : 1))
+}
+
+/** Odobraný odkaz sa vyprázdni a označí, jeho kľúč sa nemaže (0001 §3 zásada 7.5). */
+function zapisOdkazy(h: LoroMap, zmena: Readonly<Record<Id, Omit<Odkaz, 'id'> | null>>, teraz: number): void {
+  const m = h.ensureMergeableMap('odkazy')
+  for (const [k, o] of Object.entries(zmena)) {
+    if (o === null && m.get(k) === undefined) continue
+    const z = m.ensureMergeableMap(k)
+    if (o === null) {
+      vyprazdniMapu(z)
+      z.set('zmazane', teraz)
+      continue
+    }
+    for (const p of POLIA_ODKAZU) if (z.get(p) !== o[p]) nastavPole(z, p, o[p])
+    nastavPole(z, 'zmazane', undefined)
+  }
+}
+
 const POLIA_HLAVICKY = ['nazov', 'zosit', 'pripnuta', 'farba', 'zdroj', 'archivovana'] as const
 
 export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
@@ -115,7 +149,25 @@ export class PoznamkyJadra extends CeleDokumenty<Poznamka> implements Poznamky {
       zdroj: textAleboNic(h['zdroj']) as ZdrojPoznamky | undefined,
       archivovana: anoAleboNic(h['archivovana']),
       prilohy: podlaPridania(zoznamTextov(h['prilohy']), objekt(h['prilohy_info'])),
+      odkazy: odkazyHlavicky(h['odkazy']),
     })
+  }
+
+  async zmenOdkazy(id: Id, zmena: Readonly<Record<Id, Omit<Odkaz, 'id'> | null>>): Promise<Vratitelne> {
+    overVelkost(zmena)
+    for (const [k, o] of Object.entries(zmena)) {
+      if (k === '' || k.length > 100) throw new Chyba('neplatne', 'Id')
+      if (o !== null) overOdkaz(o)
+    }
+    const predtym = await this.zmenDokument(id, 'uprav', (_, h) => {
+      const su = new Map((odkazyHlavicky(objekt((h.toJSON() as Surovy)['odkazy'])) ?? []).map(({ id: k, ...o }) => [k, o]))
+      const pribudne = Object.entries(zmena).filter(([k, o]) => o !== null && !su.has(k)).length
+      const ubudne = Object.entries(zmena).filter(([k, o]) => o === null && su.has(k)).length
+      if (pribudne > 0 && su.size + pribudne - ubudne > NAJVIAC_ODKAZOV) throw new Chyba('plne', 'odkazy')
+      zapisOdkazy(h, zmena, this.k.teraz())
+      return Object.fromEntries(Object.keys(zmena).map((k) => [k, su.get(k) ?? null]))
+    })
+    return vratitelne(this.k, () => this.zmenDokument(id, 'uprav', (_, h) => zapisOdkazy(h, predtym, this.k.teraz())))
   }
 
   vytvor(nova: NovaPoznamka, kam?: KamUlozit): Promise<Poznamka> {
