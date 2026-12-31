@@ -1,16 +1,16 @@
-# Podpisový kľúč pre Android a Windows
+# Podpisové kľúče pre Android a Windows
 
-Robí sa raz, na vašom počítači s Windows, asi 20 minút. Skript je vyskúšaný vo Windows PowerShell 5.1 a jeho kľúčom sa naozaj dá podpísať APK. Kroky na stránkach GitHubu sú podľa dokumentácie.
+Robí sa raz, na vašom počítači s Windows, asi 20 minút. Skript sa skúša vo Windows PowerShell 5.1 a jeho kľúčmi sa naozaj podpíše APK aj verzia pre Windows. Kroky na stránkach GitHubu sú podľa dokumentácie.
 
-**Prečo na tom záleží.** Telefón aj počítač s Windows prijmú novú verziu, len ak ju podpísal ten istý kľúč. Je jeden pre obe aplikácie, druhý netreba. Keď sa kľúč alebo heslo stratí, ľudia by museli Poznámkovník odinštalovať a prišli by o poznámky, ktoré sú len v telefóne. Keď ho získa niekto cudzí, vie podstrčiť falošnú verziu.
+**Prečo na tom záleží.** Telefón aj počítač s Windows prijmú novú verziu, len ak ju podpísal ten istý kľúč. Kľúče sú dva: prvý podpisuje aplikáciu pre Android aj Windows, druhý navyše len Windows, ktorý chce vždy oba podpisy. Skript vytvorí oba naraz a majú spoločné heslo, takže sa staráte o dva súbory a jedno heslo. Keď sa niektorý súbor alebo heslo stratí, ľudia by museli Poznámkovník odinštalovať a prišli by o poznámky, ktoré sú len v telefóne alebo v počítači. Keď ich získa niekto cudzí, vie podstrčiť falošnú verziu.
 
-**Heslo ani súbor kľúča nikdy nedávajte do rozhovoru s pomocníkom**, do e-mailu ani do repozitára. Pomocník potrebuje jedinú vec: odtlačok z kroku 8.
+**Heslo ani súbory kľúčov nikdy nedávajte do rozhovoru s pomocníkom**, do e-mailu ani do repozitára. Pomocník potrebuje jedinú vec: dva riadky z kroku 9.
 
 Pripravte si správcu hesiel a dva USB kľúče. Skript je vo vetve `main` až po prvom zlúčení.
 
 ## Predtým: vlastné prostredie `release-android` (5 minút)
 
-Podpisový kľúč nesmie byť v prostredí `release` pri kľúči od Cloudflare. Keby tam bol, schválením webu by ste sprístupnili aj jeho.
+Podpisové kľúče nesmú byť v prostredí `release` pri kľúči od Cloudflare. Keby tam boli, schválením webu by ste sprístupnili aj ich.
 
 1. Musí byť hotová **skúška zámku** ([návod pre vlastníka](navod-vlastnik.md), časť F, krok 4) s výsledkom, že pomocník schváliť nevie, a zapnutá nemennosť vydaní (časť E, krok 3).
 2. Repozitár na GitHube → **Settings** → **Environments** → **New environment**. Názov presne `release-android` → **Configure environment**.
@@ -18,25 +18,29 @@ Podpisový kľúč nesmie byť v prostredí `release` pri kľúči od Cloudflare
 
 Keď niečo z toho chýba, beh **Android a Windows (ostré vydanie)** to napíše a nič nevydá.
 
-## Kľúč
+## Kľúče
 
 1. **Stiahnite skript.** Otvorte [podpisovy-kluc.ps1](https://github.com/tarzanislav/poznamkovnik/blob/main/src-tauri/nastroje/podpisovy-kluc.ps1), vpravo nad textom kliknite na šípku nadol (**Download raw file**) a súbor presuňte do nového prázdneho priečinka.
 2. **Otvorte v ňom PowerShell.** V Prieskumníkovi kliknite do riadka s cestou k priečinku, napíšte `powershell` a stlačte Enter.
 3. **Spustite skript.** Vložte tento riadok a stlačte Enter:
    `powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1`
 4. **Uložte heslo.** Skript vymyslel silné heslo a dal ho do schránky. V správcovi hesiel založte záznam „Poznámkovník podpis“, vložte heslo (Ctrl+V), uložte a v skripte stlačte Enter.
-5. **Overte, že je uložené.** Heslo skopírujte zo správcu hesiel a vložte do okna skriptu pravým tlačidlom myši. Nebude ho vidieť, to je v poriadku. Až potom vznikne súbor `poznamkovnik-podpis.p12`.
-6. **Kľúč do GitHubu.** Settings → Environments → `release-android` → **Add environment secret**. Skontrolujte, že v nadpise stránky je `release-android`. Názov presne `ANDROID_KLUC_BASE64`, do hodnoty Ctrl+V, **Add secret**, v skripte Enter.
-7. **Heslo do GitHubu.** To isté ešte raz, názov presne `ANDROID_KLUC_HESLO`, Ctrl+V, **Add secret**, Enter. Skript potom schránku vymaže.
-8. **Pošlite pomocníkovi odtlačok**, 64 znakov z okna alebo zo súboru `poznamkovnik-odtlacok.txt`. Nie je tajný, je v každej vydanej aplikácii.
-9. **Prvá záloha.** Súbor `poznamkovnik-podpis.p12` skopírujte na USB kľúč a odložte ho doma.
-10. **Druhá záloha.** Ten istý súbor na druhý USB kľúč, ktorý bude **inde** (napríklad u príbuzných). Heslo prepíšte aj na papier do zalepenej obálky a nedávajte ju k USB kľúču.
-11. **Skúška obnovy.** Do okna napíšte riadok nižšie, `E:` nahraďte písmenom USB kľúča. Heslo vezmite zo správcu hesiel. Musí sa ukázať „V PORIADKU“ a ten istý odtlačok.
-    `powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1 -Over E:\poznamkovnik-podpis.p12`
-12. **Upracte.** Súbor kľúča z počítača zmažte a vysypte Kôš. Zálohy raz za rok otvorte krokom 11.
+5. **Overte, že je uložené.** Heslo skopírujte zo správcu hesiel a vložte do okna skriptu pravým tlačidlom myši. Nebude ho vidieť, to je v poriadku. Až potom vzniknú súbory `poznamkovnik-podpis.p12` (prvý kľúč) a `poznamkovnik-podpis2.enc` (druhý kľúč).
+6. **Prvý kľúč do GitHubu.** Settings → Environments → `release-android` → **Add environment secret**. Skontrolujte, že v nadpise stránky je `release-android`. Názov presne `ANDROID_KLUC_BASE64`, do hodnoty Ctrl+V, **Add secret**, v skripte Enter.
+7. **Druhý kľúč do GitHubu.** To isté ešte raz, názov presne `WINDOWS_KLUC_BASE64`, Ctrl+V, **Add secret**, Enter.
+8. **Heslo do GitHubu.** A do tretice, názov presne `ANDROID_KLUC_HESLO`, Ctrl+V, **Add secret**, Enter. Skript potom schránku vymaže.
+9. **Pošlite pomocníkovi verejné časti**, dva riadky z okna alebo zo súboru `poznamkovnik-verejne.txt`. Začínajú sa slovami `androidSha256` a `windowsSlhDsa`. Nie sú tajné, budú v každej vydanej aplikácii.
+10. **Prvá záloha.** Oba súbory, `poznamkovnik-podpis.p12` aj `poznamkovnik-podpis2.enc`, skopírujte na USB kľúč priamo, nie do priečinka. Odložte ho doma. Mená súborov nemeňte.
+11. **Druhá záloha.** Tie isté dva súbory na druhý USB kľúč, ktorý bude **inde** (napríklad u príbuzných). Heslo prepíšte aj na papier do zalepenej obálky a nedávajte ju k USB kľúču.
+12. **Skúška obnovy.** Do okna napíšte riadok nižšie, `E:` nahraďte písmenom USB kľúča. Heslo vezmite zo správcu hesiel. Musí sa ukázať „V PORIADKU“ a tie isté dva riadky ako v kroku 9.
+    `powershell -ExecutionPolicy Bypass -File podpisovy-kluc.ps1 -Over E:\`
+13. **Upracte.** Oba súbory kľúčov z počítača zmažte a vysypte Kôš. Zálohy raz za rok otvorte krokom 12.
+
+**Čo si teda zálohovať:** dva súbory (dvakrát, každý raz na inom mieste) a jedno heslo (v správcovi hesiel a na papieri). Ak chýba čo len jedno z toho, nová verzia pre Windows sa podpísať nedá.
 
 ## Keď niečo nesedí
 
-- **Skript píše, že súbor už existuje:** kľúč už máte. Skript ho nikdy neprepíše; overte ho krokom 11.
-- **Treba znova vložiť hodnoty do GitHubu:** spustite krok 11 a na konci napíšte `ano`. GitHub uložené hodnoty späť neukáže, preto nie je zálohou.
-- **Kľúč alebo heslo videl niekto cudzí:** hneď napíšte pomocníkovi, že kľúč unikol (kľúč neposielajte) a v prostredí `release-android` obe hodnoty zmažte. Kým nie je prvé vydanie medzi ľuďmi, stačí vytvoriť nový kľúč.
+- **Skript píše, že súbor už existuje:** kľúče už máte. Skript ich nikdy neprepíše; overte ich krokom 12.
+- **Skúška píše, že záloha nie je celá:** na USB kľúči je len jeden z dvoch súborov. Skopírujte naň aj druhý.
+- **Treba znova vložiť hodnoty do GitHubu:** spustite krok 12 a na konci napíšte `ano`. GitHub uložené hodnoty späť neukáže, preto nie je zálohou.
+- **Niektorý kľúč alebo heslo videl niekto cudzí:** hneď napíšte pomocníkovi, že kľúč unikol (kľúč neposielajte) a v prostredí `release-android` všetky tri hodnoty zmažte. Kým nie je prvé vydanie medzi ľuďmi, stačí vytvoriť nové kľúče.
