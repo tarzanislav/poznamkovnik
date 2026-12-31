@@ -1,6 +1,6 @@
 # 0024 – Dlaždice na lístku: odkazy, súbory a fotky so symbolmi
 
-- Stav: návrh z 31. 12. 2026 pre verziu 0.5.0. Vlastník 31. 12. súhlasil s rozdelením (0.4.0 lístky, 0.5.0 odkazy, súbory a fotky na nich) a s kresbou na lístku. Plán na 1. až 4. 1. schválil.
+- Stav: od 31. 12. 2026 hotové vo vetve verzie 0.5.0 (okrem posielania na plochu počítača). Vlastník 31. 12. súhlasil s rozdelením (0.4.0 lístky, 0.5.0 odkazy, súbory a fotky na nich) a s kresbou na lístku. Plán na 1. až 4. 1. schválil.
 - Želanie vlastníka: na lístku majú byť aj odkazy a súbory „s peknou ikonkou a názvom“ vo viacerých stĺpcoch.
 - **Rozhodol vlastník:** symboly sa inštalujú s aplikáciou a medzi zariadeniami ide len meno symbolu. Súbory (PDF, Word, Excel) ostávajú len v počítači a neprenášajú sa. Kresba na lístku ostáva; keď dlaždíc pribudne, sama zmizne.
 - **Rozhodol vlastník:** medzi zariadeniami ide len krátky text a odkaz na to, čo už v aplikácii je. Platí to pre symboly aj pre zvuky: keby pribudol výber zvonenia, zvuky budú v inštalácii a prenesie sa len meno zvuku.
@@ -52,6 +52,15 @@
 ## Poslať na plochu počítača
 
 V telefóne bude pri poznámke a zozname „Na plochu počítača“. Žiadosť je malý záznam v mojom súkromnom priestore: druh, Id a počítač. Počítač ju pri najbližšom spojení splní a zmaže. Bez počítača s Windows v účte sa nič neponúka.
+
+## Čo sa pri programovaní zmenilo
+
+- **Povolené sú len vymenované druhy súborov** (dokumenty, obrázky, zvuk, video, súbory školských programov) a priečinky. Zoznam zakázaných by obišiel každý nový druh skriptu.
+- **Myšou sa dá pustiť súbor, nie odkaz z prehliadača.** Aby obal dostal cestu priamo od Windows a stránka ju nikdy nevidela, preberá ťahanie obal. Odkaz sa vloží (Ctrl + V) alebo napíše do poľa „Pridať riadok alebo odkaz“.
+- **Jeden vzhľad namiesto dvoch:** veľké symboly vedľa seba, na úzkom lístku samé prejdú na riadky.
+- **Mazanie:** po jednej v okne s ceruzkou alebo všetky naraz v ponuke lístka. Oboje sa pýta ešte raz. V aplikácii sa odobratý odkaz dá vrátiť.
+- Súbory sú len na lístku, v okne poznámky ich nevidno.
+- „Poslať na plochu počítača“ čaká; väčšinu z neho vyrieši Nástenka (0025).
 
 ## Nerobí sa
 

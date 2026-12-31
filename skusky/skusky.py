@@ -311,6 +311,59 @@ def skuska_b3(s: Skuska) -> None:
 # ───────── c) Rodina ─────────
 
 
+def skuska_b4(s: Skuska) -> None:
+    """Odkazy pri poznámke (0024): nebezpečná adresa sa neuloží, rodina ich vidí, otvoria sa mimo aplikácie a server ich nečíta."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    mama.rychly_zapis("Hodina 7. B")
+    mama.s.get_by_text("Hodina 7. B").first.click()
+
+    def pridaj(adresa: str, nazov: str = "") -> None:
+        mama.s.locator(".horna").get_by_role("button", name="Ďalšie možnosti").click()
+        mama.s.get_by_role("menuitem", name="Pridať odkaz").click()
+        okno = mama.s.get_by_role("dialog")
+        okno.get_by_label("Adresa").fill(adresa)
+        okno.get_by_label("Názov").fill(nazov)
+        okno.get_by_role("button", name="Hotovo").click()
+
+    odkazy = lambda z: z.s.evaluate("[...document.querySelectorAll('.dlazdica a')].map((a) => [a.innerText.trim(), a.href, a.target, a.rel])")  # noqa: E731
+    for zla in ("javascript:alert(1)", "https://banka.sk@podvod.example/", "mlieko"):
+        pridaj(zla)
+        mama.s.get_by_text("Toto nevyzerá ako adresa stránky.").wait_for()
+        mama.s.keyboard.press("Escape")
+        mama.s.get_by_role("dialog").wait_for(state="detached")
+    s.over(odkazy(mama) == [], "nebezpečná adresa ani obyčajné slovo sa ako odkaz neuloží")
+    pridaj("www.kviz-skuska.example/tajna-hra")
+    pridaj("https://skola.example/plan", "Rozvrh hodín")
+    cakaj(lambda: len(odkazy(mama)) == 2, "dva odkazy", 10)
+    s.over(odkazy(mama) == [["Kviz-skuska\nkviz-skuska.example", "https://www.kviz-skuska.example/tajna-hra", "_blank", "noopener noreferrer"], ["Rozvrh hodín\nskola.example", "https://skola.example/plan", "_blank", "noopener noreferrer"]], "odkaz má názov, pod ním je skutočná stránka a otvorí sa mimo aplikácie")
+    cakaj(lambda: mama.s.evaluate("[...document.querySelectorAll('.dlazdica img')].every((o) => o.complete && o.naturalWidth > 0)"), "symboly", 10)
+    mama.fot(str(s.priecinok / "b4-poznamka.png"))
+    mama.s.locator("button.komu").click()
+    mama.s.get_by_role("dialog").get_by_text("Celá rodina").click()
+    otec.chod("poznamky")
+    cakaj(lambda: "Hodina 7. B" in otec.text(), "poznámka u otca", 40)
+    otec.s.get_by_text("Hodina 7. B").first.click()
+    cakaj(lambda: [o[1] for o in odkazy(otec)] == ["https://www.kviz-skuska.example/tajna-hra", "https://skola.example/plan"], "odkazy u otca", 20)
+    s.ok("pri presune do rodiny idú odkazy s poznámkou")
+    otec.tl("Upraviť Kviz-skuska").click()
+    okno = otec.s.get_by_role("dialog")
+    okno.get_by_label("Názov").fill("Kvíz: hardvér")
+    okno.get_by_role("button", name="Hotovo").click()
+    cakaj(lambda: odkazy(mama) and odkazy(mama)[0][0].startswith("Kvíz: hardvér"), "nový názov u mamy", 40)
+    otec.tl("Upraviť Kvíz: hardvér").click()
+    otec.s.get_by_role("dialog").get_by_role("button", name="Odstrániť").click()
+    cakaj(lambda: len(odkazy(otec)) == 1, "odkaz preč", 10)
+    otec.s.locator(".toast").get_by_role("button", name="Vrátiť").click()
+    cakaj(lambda: len(odkazy(otec)) == 2, "odkaz späť", 10)
+    s.ok("zmenu odkazu vidí rodina a odstránený sa dá vrátiť")
+    slova = [b for x in ("kviz-skuska", "tajna-hra", "Rozvrh hod") for b in podoby(x.encode())]
+    poslane = [d for x in (mama, otec) for (smer, _, d) in x.ramce if smer == "von"]
+    s.over(len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "adresa ani názov odkazu neodišli čitateľné")
+
+
 def skuska_c(s: Skuska) -> None:
     mama, otec, dcera = rodina(s)
     for z in (mama, otec, dcera):
@@ -5321,7 +5374,7 @@ def skuska_u3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_b4, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
 )}
 ZOSTAVA = Path()
 

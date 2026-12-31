@@ -40,7 +40,7 @@ export function odkazZTextu(text: string): NovyOdkaz | undefined {
   if (adresa === undefined) {
     const slovo = /https?:\/\/\S+/iu.exec(t)?.[0].replace(/[.,;)\]}>"']+$/u, '')
     adresa = slovo && adresaOdkazu(slovo)
-    if (slovo) nazov = t.replace(slovo, ' ').replace(/[\s:–-]+$/u, '')
+    if (slovo) nazov = t.replace(slovo, ' ').replace(/[\s:;,.–-]+$/u, '')
   }
   if (!adresa) return undefined
   const meno = nazovDlazdice(nazov) || nazovDlazdice(nazovZAdresy(adresa))

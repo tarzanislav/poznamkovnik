@@ -73,6 +73,7 @@ Každý dokument má koreňovú mapu `meta`: `druh`, `schema` (klient ju nikdy n
 | `terminy` | odvodené, pre každý okruh jeden | termíny Strážcu | vsetci / dospeli | M7 |
 | `ludia` | odvodené | osoby, príležitosti, darčeky, plány | (vo vlne 1 len súkromný) | M8 |
 | `napady` | odvodené | nápady | (len súkromný) | M9 |
+| `nastenka` | odvodené | nástenky a kartičky | `vsetci` | M16 |
 | `recept` | náhodné | jeden vlastný recept | vsetci | M13 |
 | `kuchyna` | odvodené | hodnotenia, história varenia | vsetci | M13 |
 | `jedalnicek` | odvodené, rozlíšenie = rok | týždne a jedlá | vsetci | M13 |
@@ -198,6 +199,15 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 - `kuchyna.recepty` (mergeable mapa, kľúč = Id receptu): `hodnotenie`, `poznamky`, `uvarene` {dátumy} – dva razy v jeden deň sa počíta raz. Zatiaľ sa nezakladá (0012)
 - `jedalnicek.tyzdne` (mergeable mapa, kľúč = dátum pondelka) → mergeable mapa `datum|jedlo_dna` → { `recept`, `nazov` (napísané jedlo alebo názov receptu v tej chvíli), `variant`, `pre` {…}, `poznamka`, `zamknute`, **P** – `komu` = kto varí }
 - Alergény receptu sa neukladajú; počítajú sa zo surovín a katalógu.
+
+### M16 Nástenka
+
+Jeden dokument `nastenka` v každom priestore (0025), v rodine v okruhu `vsetci`:
+
+- koreň `nastenky`: Id → `nazov`, `symbol`, `farba`, `poradie`. Nástenka s Id `hlavna` je vždy, aj keď v dokumente nie je.
+- koreň `karticky`: Id → `nastenka`, `druh` (`odkaz`, `kod`, `oznam`, `vec`), `nazov`, `text`, `adresa`, `typ_kodu`, `vec_druh`, `vec_id`, `vec_kde`, `symbol`, `farba`, `poradie`, `do` (posledný deň).
+- Pripnutá vec sa neopisuje, len sa na ňu ukazuje. `vec_kde: rodina` má len kartička v súkromnom priestore; bez neho je vec v tom istom priestore ako kartička. Pri kópii priestoru sa `vec_id` zmení na Id skopírovanej veci.
+- Druh, ktorý verzia nepozná, a odkaz s nebezpečnou adresou sa ukážu ako oznam s názvom; v dátach ostanú.
 
 ### M14 Rozpočet
 

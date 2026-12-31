@@ -58,6 +58,11 @@
     position: absolute;
     top: 0;
     right: 0;
+    width: 32px;
+    min-width: 0;
+    height: 32px;
+    min-height: 0;
+    background: var(--papier);
     color: var(--text-2);
   }
 </style>

@@ -43,7 +43,7 @@ const SLOVA: readonly (readonly [MenoSymbolu, string])[] = [
   ['mapa', 'mapy mapa maps karte trasa route'],
   ['hry', 'kahoot kviz quiz hra hry game spiel'],
   ['film', 'youtube youtu.be video film vimeo netflix'],
-  ['televizia', 'televiz rtvs stvr'],
+  ['televizia', 'televiz rtvs stvr.sk'],
   ['kino', 'kino cinema'],
   ['hudba', 'spotify hudba pesnick music musik lied'],
   ['mikrofon', 'podcast radio'],
