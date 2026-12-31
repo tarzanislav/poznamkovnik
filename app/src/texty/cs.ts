@@ -290,6 +290,8 @@ export const cs: Texty = {
     prazdnyNadpis: 'Seznam je prázdný',
     prazdnyText: 'Napiš víc věcí najednou, odděl je čárkou.',
     sRodinou: 'Nakupovat s rodinou',
+    noveVeci: (n) => sPoctom(n, 'nová věc', 'nové věci', 'nových věcí'),
+    nova: 'nové',
     pribudlo: (co) => `Přibylo: ${co}`,
     pribudloViac: (n) => `Na seznamu přibylo: ${sPoctom(n, 'věc', 'věci', 'věcí')}`,
     vsetkoKupene: 'Všechno je koupené',

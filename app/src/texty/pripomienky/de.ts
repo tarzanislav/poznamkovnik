@@ -178,6 +178,18 @@ export const de: TextyPripomienok = {
     },
   },
 
+  nakup: {
+    balik: { nadpis: 'Einkauf', text: 'Auf der gemeinsamen Einkaufsliste steht etwas Neues.' },
+    skryte: 'Es gibt etwas Neues in der Familie',
+    pribudlo: (veci, dalsich, kto) => `Neu auf der Einkaufsliste: ${veci}${dalsich > 0 ? ` und noch ${dalsich}` : ''}${kto ? ` (${kto})` : ''}`,
+    pozriet: 'Ansehen',
+    upozornit: 'Bei neuen Sachen im Einkauf benachrichtigen',
+    upozornitPopis: 'Wenn jemand aus der Familie etwas auf eine gemeinsame Liste setzt. Gilt für dieses Gerät.',
+    opakovat: 'Jede halbe Stunde erinnern, bis ich die Liste öffne',
+    opakovatPopis: 'In den Ruhezeiten bleibt es still.',
+    ponuka: 'Möchtest du von neuen Sachen erfahren, auch wenn die App geschlossen ist?',
+  },
+
   balik: {
     skryte: 'Du hast eine Erinnerung',
     viac: (n: number) => `${n} ${tvarDvoch(n, 'Erinnerung', 'Erinnerungen')}`,

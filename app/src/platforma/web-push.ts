@@ -59,6 +59,10 @@ export function webPush(kontajner: ServiceWorkerContainer, okolie: { readonly ip
         return () => kontajner.removeEventListener('message', sprava)
       },
 
+      zhasni: async (tag) => {
+        for (const n of (await (await kontajner.getRegistration())?.getNotifications({ tag })) ?? []) n.close()
+      },
+
       ulozVyzvu: async (vyzva) => void (await kontajner.getRegistration())?.active?.postMessage({ vyzva }),
     },
 

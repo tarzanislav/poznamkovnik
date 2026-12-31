@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { oznacStranku, pomocnySkript } from '../../app/zostavenie/zasuvka.ts'
-import { overWeb } from '../nasadenie.mjs'
+import { overWeb, sledovanie } from '../nasadenie.mjs'
 
 const upratat = []
 afterEach(() => upratat.splice(0).forEach((f) => f()))
@@ -77,6 +77,23 @@ it.each([
   const kde = zostava()
   const { adresa } = await podaj(kde, undefined, hlavicky)
   await expect(overWeb(adresa, kde, RYCHLO)).rejects.toThrow(preco)
+})
+
+// Ľuďom sľubujeme, že nič nemeriame; Cloudflare by to vedel pridať sám.
+it.each([
+  ['cookie', { 'set-cookie': '__cf_bm=1' }, 'hlavička set-cookie (/'],
+  ['hlásenie chýb siete', { nel: '{"report_to":"cf-nel"}' }, 'hlavička nel (/'],
+  ['adresu na hlásenia', { 'report-to': '{"group":"cf-nel"}' }, 'hlavička report-to (/'],
+])('povie, keď odpoveď má navyše %s', async (_, navyse, preco) => {
+  const kde = zostava()
+  const { adresa } = await podaj(kde, undefined, { 'content-security-policy': "default-src 'none'; connect-src 'self' https://s.example wss://s.example", 'x-frame-options': 'DENY', ...navyse })
+  await expect(overWeb(adresa, kde, RYCHLO)).rejects.toThrow(preco)
+})
+it('nájde aj meranie vložené do stránky; vlastný súbor s tým istým textom nevadí', () => {
+  const html = new Headers({ 'content-type': 'text/html; charset=utf-8' })
+  expect(sledovanie(html, Buffer.from('<script src="https://static.cloudflareinsights.com/beacon.min.js">'))).toContain('cloudflareinsights.com')
+  expect(sledovanie(html, Buffer.from(STRANKA))).toBeUndefined()
+  expect(sledovanie(new Headers({ 'content-type': 'text/javascript' }), Buffer.from('/cdn-cgi/'))).toBeUndefined()
 })
 
 it('zostavu bez ochranných hlavičiek odmietne', async () => {

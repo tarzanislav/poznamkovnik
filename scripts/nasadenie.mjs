@@ -207,20 +207,42 @@ export async function pockajNaAdresu(adresa, { najviac = 600_000, odstup = 5_000
   }
 }
 
+/** Cookies a hlavičky, ktorými prehliadač hlási návštevy a chyby mimo aplikácie. Naše nie sú; vie ich pridať Cloudflare podľa nastavenia domény. */
+const HLASIA = ['set-cookie', 'nel', 'report-to', 'reporting-endpoints', 'content-security-policy-report-only']
+/** Meranie návštevnosti a overovanie návštevníkov, ktoré Cloudflare vie vložiť do stránky. */
+const VLOZENE = ['cloudflareinsights.com', '/cdn-cgi/']
+/**
+ * Ľuďom sľubujeme, že nič nemeriame a cookies nemáme. Číta sa len odpoveď, ktorú si overenie aj tak pýta.
+ * @returns {string | undefined} čo je v odpovedi navyše
+ */
+export function sledovanie(hlavicky, telo) {
+  const pridana = HLASIA.find((h) => hlavicky.has(h))
+  if (pridana) return `hlavička ${pridana}`
+  const vlozene = telo && /\btext\/html\b/.test(hlavicky.get('content-type') ?? '') && VLOZENE.find((v) => telo.includes(v))
+  return vlozene ? `odkaz na ${vlozene} v stránke` : undefined
+}
+const COSTYM_SLEDOVANIE = 'Mení to len nastavenie domény v Cloudflare; čo vypnúť, je v docs/prevadzka/navod-vlastnik.md, časť A2, krok 4. Beh potom spustite znova.'
+
 /**
  * Skutočné spojenie: server musí byť z commitu `zostava`, poslať výzvu a priestor s náhodným Id nesmie existovať.
  * Nič sa nezapíše.
  */
 export async function overServer(adresa, povod, zostava, pokusov = 20) {
   const id = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('')
-  const stav = async (hlavicky) => (await fetch(`${adresa}/s/${id}`, { headers: hlavicky })).status
+  const pytaj = async (cesta, hlavicky) => {
+    const o = await fetch(adresa + cesta, { headers: hlavicky, cache: 'no-store' })
+    const navyse = sledovanie(o.headers)
+    if (navyse) throw new Error(`Na ${adresa} je v odpovedi navyše ${navyse}, ktorou by sa hlásili návštevy. Ďalej sa nenasadzuje. ${COSTYM_SLEDOVANIE}`)
+    return o
+  }
+  const stav = async (hlavicky) => (await pytaj(`/s/${id}`, hlavicky)).status
   let posledna
   for (let i = 0; i < pokusov; i++) {
     // Po serveroch Cloudflare sa nová verzia rozchádza niekoľko sekúnd.
     if (i > 0) await new Promise((ok) => setTimeout(ok, 3_000))
     try {
       const [dobry, cudzi] = [await stav({ origin: povod }), await stav({ origin: 'https://cudzi.example' })]
-      const bezi = await fetch(`${adresa}/verzia`, { headers: { origin: povod }, cache: 'no-store' }).then((o) => (o.ok ? o.json() : { zostava: `odpoveď ${o.status}` }))
+      const bezi = await pytaj('/verzia', { origin: povod }).then((o) => (o.ok ? o.json() : { zostava: `odpoveď ${o.status}` }))
       // Predošlá verzia odpovedá rovnako, len z iného commitu; po serveroch Cloudflare sa nová rozchádza niekoľko sekúnd.
       if (bezi.zostava !== zostava) throw new Error(`na ${adresa} ešte nebeží nová verzia servera (${zostava}), ale ${bezi.zostava}`)
       if (dobry !== 426 || cudzi !== 403) throw new Error(`server odpovedal ${dobry} a ${cudzi}, malo byť 426 a 403`)
@@ -265,7 +287,8 @@ function pravidlaHlaviciek(text) {
 /**
  * Podáva server presne to, čo sa zostavilo? Zariadenia si novú verziu vezmú len vtedy, keď každý súbor sedí s odtlačkom
  * v pomocnom skripte (app/zostavenie/sw.js). Keby nesedel, nikto by sa neaktualizoval a nikto by sa to nedozvedel.
- * Overia sa aj hlavičky zo súboru `_headers`; bez nich by stránka fungovala, ale bez ochrany.
+ * Overia sa aj hlavičky zo súboru `_headers`; bez nich by stránka fungovala, ale bez ochrany. A že nikto nepridal nič,
+ * čím by sa hlásili návštevy (`sledovanie`).
  */
 export async function overWeb(adresa, zostava, { pokusov = 20, odstup = 3_000 } = {}) {
   const subory = readdirSync(zostava, { recursive: true, withFileTypes: true }).filter((s) => s.isFile())
@@ -284,10 +307,13 @@ export async function overWeb(adresa, zostava, { pokusov = 20, odstup = 3_000 } 
     }
     maByt.set('/', stale['/'])
   }
+  /** Podľa poslednej odpovede na každú cestu. */
+  const navyse = new Map()
   const sedi = async (cesta, ma) => {
     const o = await fetch(adresa + encodeURI(cesta), { cache: 'no-store' })
     if (!o.ok) return `odpoveď ${o.status}`
     const prislo = Buffer.from(await o.arrayBuffer())
+    navyse.set(cesta, sledovanie(o.headers, prislo))
     if (!(Array.isArray(ma) ? ma.every((t) => prislo.includes(t)) : sha256(prislo) === ma)) return 'iný obsah'
     const ina = hlavicky(cesta).find(([meno, hodnota]) => o.headers.get(meno) !== hodnota)
     return ina && `hlavička ${ina[0]} ${o.headers.has(ina[0]) ? 'je iná' : 'chýba'}`
@@ -309,6 +335,10 @@ export async function overWeb(adresa, zostava, { pokusov = 20, odstup = 3_000 } 
   if (zle.length > 0) {
     throw new Error(`${zle.length} súborov z ${maByt.size} na ${adresa} nesedí so zostavou: ${zle.slice(0, 5).map(([c, p]) => `${c} (${p})`).join(', ')}. Ľudia ostávajú na doterajšej verzii.`)
   }
+  const sleduje = [...navyse].filter(([, co]) => co)
+  if (sleduje.length > 0) {
+    throw new Error(`Na ${adresa} je v odpovedi navyše ${sleduje[0][1]} (${sleduje[0][0]}, spolu ${sleduje.length} z ${maByt.size} súborov), čím by sa hlásili návštevy. Nová verzia je vonku a funguje. ${COSTYM_SLEDOVANIE}`)
+  }
   return maByt.size
 }
 
@@ -321,6 +351,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!GITHUB_SHA) throw new Error('Chýba GITHUB_SHA, nedá sa overiť, či beží nová verzia.')
     console.log(`✓ ${adresa}: commit ${GITHUB_SHA.slice(0, 12)}, ${await overServer(adresa, povod, GITHUB_SHA)}`)
   }
-  else if (co === 'over-web') console.log(`✓ ${adresa}: ${await overWeb(adresa, povod)} súborov sedí so zostavou`)
+  else if (co === 'over-web') console.log(`✓ ${adresa}: ${await overWeb(adresa, povod)} súborov sedí so zostavou, bez cookies a hlásenia návštev`)
   else throw new Error('neznámy krok')
 }

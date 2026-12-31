@@ -254,6 +254,12 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
       }
     },
 
+    odznak(pocet) {
+      // Kde to systém nevie alebo aplikácia nie je na ploche, nič sa nestane.
+      const n = navigator as { setAppBadge?(n: number): Promise<void>; clearAppBadge?(): Promise<void> }
+      void (pocet > 0 ? n.setAppBadge?.(pocet) : n.clearAppBadge?.())?.catch(() => {})
+    },
+
     // Bez pomocného skriptu (vývojový server) niet kto by upozornenie ukázal.
     ...(verzia ? webPush(navigator.serviceWorker, { iphoneBezPlochy: () => jeIphone() && !beziAkoAplikacia(), povod: location.origin }) : {}),
 

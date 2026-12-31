@@ -37,6 +37,9 @@ Na tejto adrese aplikácia ostane navždy. V prehliadači a na iPhone sú pozná
    - **Web Analytics** (meranie návštevnosti): vypnuté. Ľuďom sľubujeme, že nič nemeriame.
    - **Email Address Obfuscation** (Security → Settings): vypnuté; Cloudflare ho zapína samo.
    - **Rocket Loader** a **Bot Fight Mode**: vypnuté.
+   - **Network Error Logging**: vypnuté; prehliadače by cezeň hlásili Cloudflare chyby spojenia.
+
+   Každé nasadenie to skontroluje aj samo. Keby Cloudflare niečo pridal, skončí chybou a napíše čo.
 5. Do záznamov DNS nič nepridávajte. Štyri adresy (`app`, `sync`, `sync-skuska` a samotná doména) založí až nasadenie.
 
 ## B. Prostredie `release` na GitHube (asi 10 minút)

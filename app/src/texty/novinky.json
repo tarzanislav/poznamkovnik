@@ -1,4 +1,11 @@
 {
+  "0.3.0": {
+    "sk": ["Keď niekto z rodiny pridá do spoločného nákupu, dozvieš sa to hneď a nové veci sú v zozname označené.", "Telefón zazvoní aj so zavretou aplikáciou, na želanie každú polhodinu. Zapneš to v Nastaveniach.", "Recepty majú farebné obrázky."],
+    "cs": ["Když někdo z rodiny přidá do společného nákupu, dozvíš se to hned a nové věci jsou v seznamu označené.", "Telefon zazvoní i se zavřenou aplikací, na přání každou půlhodinu. Zapneš to v Nastavení.", "Recepty mají barevné obrázky."],
+    "en": ["When someone in the family adds to the shared list, you find out right away and new items are marked.", "Your phone can ring even when the app is closed, every half hour if you like. Turn it on in Settings.", "Recipes now have colourful pictures."],
+    "de": ["Setzt jemand aus der Familie etwas auf die Einkaufsliste, erfährst du es sofort. Neues ist markiert.", "Dein Handy meldet sich auch bei geschlossener App, wenn du willst, jede halbe Stunde (Einstellungen).", "Die Rezepte haben jetzt bunte Bilder."],
+    "ru": ["Когда кто-то из семьи добавит в общие покупки, ты узнаешь об этом сразу, а новое в списке отмечено.", "Телефон позвонит, даже когда приложение закрыто, при желании каждые полчаса. Включается в настройках.", "У рецептов теперь есть красочные картинки."]
+  },
   "0.2.1": {
     "sk": ["Riadky v Nákupoch, Prehľade aj inde sú nižšie, na obrazovku sa zmestí o polovicu viac.", "V Nastaveniach si vyberieš výšku riadkov: nízke, bežné alebo vysoké.", "Kontrola novej verzie je v Nastaveniach hneď hore."],
     "cs": ["Řádky v Nákupech, Přehledu i jinde jsou nižší, na obrazovku se vejde o polovinu víc.", "V Nastavení si vybereš výšku řádků: nízké, běžné nebo vysoké.", "Kontrola nové verze je v Nastavení hned nahoře."],

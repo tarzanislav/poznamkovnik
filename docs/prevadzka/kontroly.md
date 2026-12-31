@@ -75,6 +75,8 @@ Workflow **Nasadenie** sa spustí po zmene `main` alebo ručne. Nenasadí nič, 
 
 Po nahratí sa z verejnej adresy stiahne každý súbor webu a porovná s odtlačkom, ktorý má pomocný skript. Keby nesedel jediný, zariadenia by novú verziu odmietli a nikto by sa neaktualizoval; beh vtedy skončí chybou a vymenuje súbory. Porovnajú sa aj ochranné hlavičky zo súboru `_headers`.
 
+V tých istých odpovediach sa hľadá aj to, čím by sa hlásili návštevy mimo aplikácie a čo vie Cloudflare pridať sám: `Set-Cookie`, `NEL`, `Report-To`, `Reporting-Endpoints`, `Content-Security-Policy-Report-Only` a meranie vložené do stránky. Kontrola len číta odpovede, ktoré si overenie pýta tak či tak; nemá vlastný kľúč ani nevolá inú službu. Nález pri skúšobnom serveri nasadenie zastaví skôr, než sa čokoľvek zmení ľuďom. Nález pri webe beh ukončí chybou, verzia je vtedy už vonku. Rozsah: vidí len to, čo príde stroju GitHubu; keby Cloudflare niekomu posielal niečo iné, nezistí to.
+
 Pri serveri sa najprv porovná commit, ktorý vráti adresa `/verzia`, s commitom behu. Predošlá verzia by inak odpovedala rovnako a nikto by nezistil, že sa nová nenasadila.
 
 Hranica tejto ochrany: súčty dokazujú, že sa zostava cestou nezmenila, nie že je dobrá. Vznikla z kódu a závislostí v `main`.

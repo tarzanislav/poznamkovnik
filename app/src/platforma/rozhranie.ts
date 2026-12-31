@@ -57,6 +57,8 @@ export interface WebPush {
   pocuvaj(volaj: { ukazane(): void; otvor(kam: string): void }): () => void
   /** Slová, ktorými pomocný skript vyzve na otvorenie aplikácie, keď prehliadač odber zruší. */
   ulozVyzvu(text: TextUpozornenia): Promise<void>
+  /** Zavrie na zamknutej obrazovke upozornenia s touto značkou; človek už videl, čoho sa týkali. */
+  zhasni(znacka: string): Promise<void>
 }
 
 /** Budíky pripomienok v telefóne s Androidom (docs/rozhodnutia/0009 B3) a vo Windows (0015). */
@@ -173,6 +175,9 @@ export interface ObalPlatformy {
    * Ako sa v ňom človek rozhodol, povie `vysledok`; keď z okna odíde, nemusí prísť nikdy.
    */
   prejdiNaNovuVerziu(): Promise<{ readonly vysledok: Promise<void> } | void>
+
+  /** Číslo na ikone na ploche; 0 ho zruší. Chýba, kde to systém nevie. */
+  odznak?(pocet: number): void
 
   /** Chýba tam, kde upozornenia nejdú cez prehliadač. */
   readonly webPush?: WebPush

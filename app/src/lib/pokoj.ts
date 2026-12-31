@@ -80,6 +80,28 @@ export const smiePonuknut = (): boolean => prebieha.size === 0 && maPokoj()
 /** Smie zaznieť pripomienka? V obchode áno: kto nakupuje hodinu, nesmie zabudnúť na dieťa v škôlke. */
 export const smieUpozornit = (): boolean => [...prebieha.values()].every((x) => x === 'obchod') && maPokoj()
 
+/** Kto sa minútu ničoho nedotkol, možno pri zariadení nie je: počítač doma svieti, aj keď je človek v obchode. */
+const PRITOMNY = 60_000
+let poslednaPritomnost = Date.now()
+export const jeTu = (): boolean => document.visibilityState === 'visible' && Date.now() - poslednaPritomnost < PRITOMNY
+
+/** Zavolá hneď, keď je človek pri zariadení, inak pri jeho najbližšom dotyku. Vracia zrušenie. */
+export function kedTuBude(volaj: () => void): () => void {
+  if (jeTu()) {
+    volaj()
+    return () => {}
+  }
+  const zrus = new AbortController()
+  const skus = () => {
+    if (document.visibilityState !== 'visible') return
+    zrus.abort()
+    volaj()
+  }
+  for (const u of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(u, skus, { capture: true, passive: true, signal: zrus.signal })
+  document.addEventListener('visibilitychange', skus, { signal: zrus.signal })
+  return () => zrus.abort()
+}
+
 /** Kedy sa človek naposledy niečoho dotkol; ak sa to zmenilo, kým sme sa rozhodovali, je tu. */
 export const naposledyDotyk = (): number => poslednyDotyk
 
@@ -94,7 +116,9 @@ type Sprava = { readonly otazka: string } | { readonly odpoved: string; readonly
 
 /** Zavolá sa raz pri štarte: okno odteraz odpovedá ostatným a dá o sebe vedieť. */
 export function spustiPokoj(): void {
-  const dotyk = () => (poslednyDotyk = Date.now())
+  const dotyk = () => (poslednyDotyk = poslednaPritomnost = Date.now())
+  // Aplikáciu si práve otvoril alebo sa k nej vrátil, napríklad ťuknutím na upozornenie.
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && (poslednaPritomnost = Date.now()))
   for (const u of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(u, dotyk, { capture: true, passive: true })
   addEventListener('input', () => (poslednePisanie = Date.now()), { capture: true, passive: true })
   // Výber súboru alebo fotky: v telefóne je vtedy navrchu iná aplikácia, hoci človek je uprostred práce.

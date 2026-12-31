@@ -225,9 +225,16 @@ class Zariadenie:
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
-        if not priamo.first.is_visible() and not viac.is_visible():
-            self.tl("Späť").first.click()
-            lista.get_by_role("link").first.wait_for()
+        # Obrazovka sa môže práve vymieňať a Späť zmizne skôr, než naň prst ťukne; človek sa pozrie znova.
+        for pokus in range(4):
+            if priamo.first.is_visible() or viac.is_visible():
+                break
+            try:
+                self.tl("Späť").first.click(timeout=5_000)
+                lista.get_by_role("link").first.wait_for(timeout=20_000 if pokus == 3 else 5_000)
+            except PlaywrightTimeoutError:
+                if pokus == 3:
+                    raise
         if priamo.first.is_visible():
             priamo.first.click()
         else:
@@ -446,6 +453,8 @@ class Zariadenie:
                 break
             self.s.wait_for_timeout(100)
         cdp.send("ServiceWorker.deliverPushMessage", {"origin": WEB, "registrationId": registracie[0], "data": text})
+        # Skript sa môže ešte len rozbiehať; bez spojenia by mu správa nemusela prísť.
+        self.s.wait_for_timeout(500)
         cdp.detach()
 
     def skript(self, kod: str, udaj=None):

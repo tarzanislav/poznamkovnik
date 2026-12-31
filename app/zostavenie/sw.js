@@ -194,6 +194,14 @@ self.addEventListener('push', (udalost) => {
         // iPhone rozobral správu sám (deklaratívne upozornenie), ostatné prehliadače ju dajú celú.
         const { title, body, lang, tag, navigate, data, silent } = udalost.notification ?? udalost.data.json().notification
         if (!title || !data) throw new Error('iný tvar')
+        // Zvonček nákupu (0019): ten istý balík príde viackrát a zakaždým má zaznieť. Zmeškaný ani druhý raz nikdy nie je.
+        if (data.kluc === 'nakup') {
+          await ukaz(title, { body, lang, tag, renotify: true, timestamp: Date.now(), data: { ...data, navigate } })
+          // Koľko vecí pribudlo, sa tu nevie; číslo doplní aplikácia, keď sa otvorí.
+          await self.navigator.setAppBadge?.().catch(() => {})
+          // Aplikácia sa dozvie, že odber naozaj funguje; stačí posledné.
+          return void (await zmenUkazane((zoznam) => ({ nove: [...zoznam.filter((x) => x.kluc !== 'nakup'), { kluc: 'nakup', kedy: Date.now(), odozva: false, ohlasene: false }] })).catch(() => {}))
+        }
         const uzZaznelo = await zapamataj(data, false).catch(() => false)
         // Pamätný deň je bez zvuku a nikdy nie je „zmeškaný“.
         const ticho = silent === true
@@ -212,7 +220,7 @@ self.addEventListener('notificationclick', (udalost) => {
   n.close()
   udalost.waitUntil(
     (async () => {
-      if (n.data.kluc) await zapamataj(n.data, true).catch(() => {})
+      if (n.data.kedy) await zapamataj(n.data, true).catch(() => {})
       const kam = new URL(n.data.navigate, self.location.origin)
       if (kam.origin !== self.location.origin) return
       const otvorene = await okna()
@@ -226,7 +234,7 @@ self.addEventListener('notificationclick', (udalost) => {
 
 self.addEventListener('notificationclose', (udalost) => {
   const { data } = udalost.notification
-  if (data?.kluc) udalost.waitUntil(zapamataj(data, true))
+  if (data?.kedy) udalost.waitUntil(zapamataj(data, true))
 })
 
 // Prehliadač odber vymenil alebo zrušil. Nový vie založiť len aplikácia, preto sa to človek dozvie hneď, a nie až tým, že

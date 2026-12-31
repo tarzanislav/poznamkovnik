@@ -13,12 +13,15 @@
 
 <section class="harok" aria-label={nazov}>
   <h2>{nazov}</h2>
-  <ul>
+  <ul class:obrazky={zdroj.jedla.some((j) => j.recept)}>
     {#each zdroj.jedla as { jedlo, recept, priestor } (`${priestor.info.hodnota().id}|${jedlo.jedlo}`)}
       {@const vari = najdiClena(spolocne.clenovia.hodnota, jedlo.komu)}
       <li>
         <button class="riadok" onclick={() => (recept ? chod('recepty', recept.id) : chod('recepty', 'jedalnicek'))}>
-          <Ikona meno="recepty" />
+          {#if recept}
+            <!-- Zoznam obrázkov sa načíta, až keď je dnes čo variť; prvá obrazovka naň nečaká. -->
+            {#await import('../recepty/ObrazokJedla.svelte')}<span class="miesto"></span>{:then { default: ObrazokJedla }}<ObrazokJedla {recept} />{:catch}<Ikona meno="recepty" />{/await}
+          {:else}<Ikona meno="recepty" />{/if}
           <span class="obsah"><b>{nazovJedla(jedlo, recept)}</b><span class="male">{[rtxt().jedla[jedlo.jedlo], vari && rtxt().plan.vari(vari.meno), poznamkaJedla(jedlo)].filter(Boolean).join(' · ')}</span></span>
         </button>
       </li>
@@ -29,6 +32,15 @@
 <style>
   .riadok > :global(svg) {
     color: var(--pero);
+  }
+  /* Obrázok je väčší než ikona, preto má riadok širší začiatok; jedlo bez receptu sa mu prispôsobí. */
+  .obrazky {
+    --strana: 44px;
+    --okraj: calc(var(--vnutro) + var(--strana) + 12px);
+  }
+  .miesto {
+    width: var(--strana);
+    height: var(--strana);
   }
   .riadok > .obsah {
     flex-direction: column;

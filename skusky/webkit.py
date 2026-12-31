@@ -126,7 +126,14 @@ class Telefon:
         return cakaj(lambda: self.js("return [...document.querySelectorAll(arguments[0])].find((x) => x.checkVisibility()) ?? null", css), f"{self.meno}: {css}")
 
     def klik(self, prvok) -> None:
-        self.v("POST", f"/element/{prvok[PRVOK]}/click")
+        # Cez tlačidlo sa ešte môže zatvárať predošlé okno; človek počká, kým zmizne.
+        for pokus in range(20):
+            try:
+                return self.v("POST", f"/element/{prvok[PRVOK]}/click")
+            except Chyba as e:
+                if pokus == 19 or "click intercepted" not in str(e):
+                    raise
+                time.sleep(0.25)
 
     def pis(self, prvok, text: str) -> None:
         self.v("POST", f"/element/{prvok[PRVOK]}/value", {"text": text})
