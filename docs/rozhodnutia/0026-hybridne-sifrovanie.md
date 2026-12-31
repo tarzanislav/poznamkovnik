@@ -128,7 +128,7 @@ Podpisom obálky server overuje, že ju poslalo zariadenie, ktoré je v tom spoj
 
 ## 7. Upozornenia
 
-Kľúč obsahu upozornenia sa podľa normy počíta z dohody na P-256 **aj zo 16-bajtového tajomstva `auth`**. To vzniká v prehliadači, pozná ho len zariadenie a šifrovaný dokument účtu; server ani služba Googlu, Apple, Mozilly či Microsoftu ho nedostane (0009 U5). Samotné prelomenie krivky preto text upozornenia neprezradí. Netreba meniť nič.
+Kľúč obsahu upozornenia sa podľa normy počíta z dohody na P-256 **aj zo 16-bajtového tajomstva `auth`**. To vzniká v prehliadači, pozná ho len zariadenie a šifrovaný dokument účtu; server ani služba Googlu, Apple, Mozilly či Microsoftu ho nedostane (0009 U5). Text upozornenia preto nestojí na samotnej krivke. Netreba meniť nič.
 
 ## 8. Programy pre Windows a Android
 
