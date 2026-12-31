@@ -197,6 +197,9 @@
     align-items: end;
     gap: 10px;
   }
+  .odkial {
+    align-items: stretch;
+  }
   .odkial > *,
   .vedla > * {
     flex: 1 1 9.5rem;

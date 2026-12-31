@@ -47,12 +47,10 @@
     if (!kto || !m || uklada) return
     uklada = true
     const { id } = m
-    const je = await spln(priestor, k, kto, id)
+    vybrane = id
+    prave = id
+    await spln(priestor, k, kto, id)
     uklada = false
-    if (je) {
-      vybrane = id
-      prave = id
-    }
   }
   async function odlep() {
     if (!kto || !m) return

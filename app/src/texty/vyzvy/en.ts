@@ -27,7 +27,7 @@ export const en: TextyVyziev = {
   hotovo: 'Done',
   inu: 'Not this one',
   nalepena: 'Done, the sticker is yours!',
-  nadnes: 'That’s enough for today. The next task will wait until you feel like it.',
+  nadnes: 'That’s enough for today. The next task will wait for you.',
   dalsia: 'Do another one',
   esteNie: 'Not done yet',
   zmenitNalepku: 'Choose another sticker',

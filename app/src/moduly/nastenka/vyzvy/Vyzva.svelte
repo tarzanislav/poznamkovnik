@@ -24,6 +24,8 @@
   const ludia = $derived(spolocna ? (clenovia.hodnota ?? []).filter((c) => c.odobrany === undefined && c.rola !== 'zariadenie') : [])
   /** Tablet v kuchyni nie je človek: najprv si niekto ťukne na seba. */
   const tablet = $derived(spolocna && najdiClena(clenovia.hodnota, ja)?.rola === 'zariadenie')
+  /** Pri mojich nálepkách je moje zvieratko, tak ako pri ostatných ich. Na mojej nástenke som len ja. */
+  const clen = $derived(spolocna ? najdiClena(ludia, kto) : undefined)
   let vybrany = $state<string>()
   const kto = $derived(tablet ? vybrany : ja)
 
@@ -33,8 +35,9 @@
   /** Práve nalepená; `dalej`: človek chce dnes ešte jednu. */
   let prave = $state<string>()
   let dalej = $state(false)
-  const posledna = $derived(cesta.find((m) => m.id === prave && m.nalepka) ?? cesta.findLast((m) => m.nalepka !== undefined))
-  const oddych = $derived(!dalej && posledna !== undefined && (prave !== undefined || (!tablet && naposledy.hodnota?.[k.id] === dnes)))
+  /** Kým sa nálepka ukladá, na kartičke je stále tá istá úloha; ďalšia medzitým neblysne. */
+  const posledna = $derived(prave === undefined ? cesta.findLast((m) => m.nalepka !== undefined) : cesta.find((m) => m.id === prave && m.nalepka !== undefined))
+  const oddych = $derived(posledna !== undefined && (prave !== undefined || (!dalej && !tablet && naposledy.hodnota?.[k.id] === dnes)))
   let uklada = $state(false)
   let pokracuj = $state<HTMLButtonElement>()
 
@@ -43,11 +46,10 @@
     uklada = true
     const { id } = rada
     const posledneMiesto = hotovych === cesta.length - 1
+    prave = id
     const nalepena = await spln(priestor, k, kto, id)
     uklada = false
-    if (!nalepena) return
-    prave = id
-    dalej = false
+    if (!nalepena) return void (prave = undefined)
     if (posledneMiesto) return otvor(kto)
     await tick()
     pokracuj?.focus({ preventScroll: true })
@@ -115,6 +117,7 @@
         {/if}
       </div>
       <button class="pas" aria-label="{vtxt().cesticka}. {vtxt().hotove(hotovych, cesta.length)}" onclick={() => otvor(kto)}>
+        {#if clen}<Znak meno={clen.meno} farba={clen.farba} zviera={clen.zviera} velkost={30} />{/if}
         {#each cesta as m (m.id)}<span class="miesto" class:prazdne={m.nalepka === undefined} class:rada={m === rada}>{#if m.nalepka}<Nalepka id={m.nalepka} miesto={m.id} mala />{/if}</span>{/each}
       </button>
     {/if}

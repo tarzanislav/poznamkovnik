@@ -27,7 +27,7 @@ export const de: TextyVyziev = {
   hotovo: 'Geschafft',
   inu: 'Die nicht',
   nalepena: 'Geschafft, der Sticker gehört dir!',
-  nadnes: 'Für heute reicht es. Die nächste Aufgabe wartet, bis du Lust hast.',
+  nadnes: 'Für heute reicht es. Die nächste Aufgabe wartet auf dich.',
   dalsia: 'Noch eine',
   esteNie: 'Doch noch nicht fertig',
   zmenitNalepku: 'Anderen Sticker wählen',

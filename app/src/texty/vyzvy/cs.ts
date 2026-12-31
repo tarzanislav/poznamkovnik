@@ -27,7 +27,7 @@ export const cs: TextyVyziev = {
   hotovo: 'Hotovo',
   inu: 'Tenhle ne',
   nalepena: 'Hotovo, nálepka je tvoje!',
-  nadnes: 'Na dnes stačí. Další úkol počká, až se ti bude chtít.',
+  nadnes: 'Na dnes stačí. Další úkol na tebe počká.',
   dalsia: 'Dát si další',
   esteNie: 'Ještě není hotový',
   zmenitNalepku: 'Vybrat jinou nálepku',

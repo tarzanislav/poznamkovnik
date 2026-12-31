@@ -27,7 +27,7 @@ export const sk = {
   hotovo: 'Hotovo',
   inu: 'Túto nie',
   nalepena: 'Hotovo, nálepka je tvoja!',
-  nadnes: 'Na dnes stačí. Ďalšia úloha počká, kedy sa ti bude chcieť.',
+  nadnes: 'Na dnes stačí. Ďalšia úloha na teba počká.',
   dalsia: 'Dať si ďalšiu',
   esteNie: 'Ešte nie je hotová',
   zmenitNalepku: 'Vybrať inú nálepku',
