@@ -29,3 +29,18 @@ export async function udalosti(rodina: Priestor | undefined): Promise<readonly U
   const casti = await Promise.all([sukromny, ...(rodina ? [rodina] : [])].map((p) => zPriestoru(p, od).catch(() => [])))
   return [...casti.flat(), ...zoStopy]
 }
+
+/** Zavolá `f` krátko po tom, ako sa niečo z týchto vecí zmení: pochvala príde, aj keď sa človek na záhradu práve pozerá. */
+export function priZmeneVeci(rodina: Priestor | undefined, f: () => void): () => void {
+  let caka: ReturnType<typeof setTimeout> | undefined
+  const zmena = () => {
+    clearTimeout(caka)
+    caka = setTimeout(f, 250)
+  }
+  const { sukromny } = jadro()
+  const zrus = [sukromny, rodina].flatMap((p) => (p ? [p.pripomienky.vsetky, p.terminy.vsetky, p.nastenky.karticky.vsetky, p.zoznamy.hlavicky.vsetky].map((h) => h.subscribe(zmena)) : []))
+  return () => {
+    clearTimeout(caka)
+    for (const z of zrus) z()
+  }
+}

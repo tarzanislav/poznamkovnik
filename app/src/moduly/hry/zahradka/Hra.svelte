@@ -23,7 +23,7 @@
   import Okna, { type Otvorene } from './Okna.svelte'
   import Rastlinka from './Rastlinka.svelte'
   import Scena from './Scena.svelte'
-  import { KLUC_RIADKU, type Riadok, udalosti } from './veci'
+  import { KLUC_RIADKU, priZmeneVeci, type Riadok, udalosti } from './veci'
 
   const t = $derived(htxt().zahradka)
 
@@ -57,10 +57,12 @@
     if (rodina.nacitane) veci = await udalosti(rodina.hodnota)
   }
   $effect(() => {
-    void [rodina.nacitane, rodina.hodnota]
-    untrack(() => void obnovVeci())
+    if (!rodina.nacitane) return
+    const r = rodina.hodnota
+    // Prvé ohlásenie príde hneď pri prihlásení. Minúta je kvôli dennej dobe a polnoci.
+    const zrus = untrack(() => priZmeneVeci(r, () => void obnovVeci()))
     const c = setInterval(() => document.visibilityState === 'visible' && void obnovVeci(), 60_000)
-    return () => clearInterval(c)
+    return () => (zrus(), clearInterval(c))
   })
   // Kto mal záhradku, kým bol sám, nájde v rodinnej to, čo si vypestoval.
   $effect(() => {
@@ -88,7 +90,7 @@
   const siroko = $derived(w > h)
   const miesta = $derived(rozmiestni(ludia.length, siroko))
   const radov = $derived(new Set(miesta.map((m) => m.y)).size)
-  const S = $derived(Math.min(w * (siroko ? (ludia.length > 4 ? 0.2 : 0.25) : ludia.length === 1 ? 0.62 : 0.46), zemH * [0.78, 0.66, 0.46, 0.38, 0.32][Math.min(4, radov - 1)]!, 300))
+  const S = $derived(Math.max(70, Math.min(w * (siroko ? (ludia.length > 4 ? 0.2 : 0.25) : [0.66, 0.56][ludia.length - 1] ?? 0.46), zemH * [0.78, 0.66, 0.46, 0.38, 0.32][Math.min(4, radov - 1)]!, 300)))
   const zahony = $derived(ludia.map((c, i) => {
     const m = miesta[i]!
     const rx = S * 0.34 * m.mierka
@@ -101,16 +103,17 @@
   const O = $derived(Math.min(S, 210))
   const naMieste = (id: IdOzdoby, m: MiestoOzdoby) => {
     const v = O * MIERKA[id] * (0.62 + 0.42 * m.y)
-    return { v, x: Math.min(w - v / 2, Math.max(v / 2, m.x * w)), y: r.obzor + zemH * (0.07 + 0.9 * m.y) }
+    return { v, x: Math.min(w - v / 2, Math.max(v / 2, m.x * w)), y: Math.max(r.obzor + zemH * (0.07 + 0.9 * m.y), id === 'jazierko' || id === 'mostik' ? r.obzor + v * 0.8 : 0) }
   }
 
   // ───────── Polievanie ─────────
 
   let platnoR = $state<HTMLElement>()
   let krhla = $state<HTMLElement>()
-  let tlacidlo = $state<HTMLElement>()
   let kvapkuje = $state<HTMLElement>()
+  /** Práve sa niečo deje; ďalšie ťuknutie počká. */
   let polieva = $state(false)
+  let leje = $state(false)
   let mieri = $state<string>()
   let taha = $state<{ readonly id: number; readonly x: number; readonly y: number; readonly sx: number; readonly sy: number; readonly pohol: boolean }>()
   let sprava = $state('')
@@ -134,6 +137,7 @@
       return
     }
     polieva = true
+    leje = true
     nova = undefined
     const predtym = ozdoby.length
     try {
@@ -164,6 +168,7 @@
       }
     } finally {
       polieva = false
+      leje = false
       for (const a of krhla?.getAnimations() ?? []) a.cancel()
     }
   }
@@ -355,7 +360,7 @@
 
       <button class="roh album" bind:this={albumTl} onclick={() => (otvorene = 'album')}><img src={obrazokHry('tulipan-4')} alt="" /><span>{t.album}</span></button>
       <button class="roh ozd" onclick={() => (otvorene = 'ozdoby')}><img src={obrazokHry('budka')} alt="" /><span>{t.ozdobyNazov}</span>{#if ozdoby.some((o) => !(o in s.ozdoby))}<i></i>{/if}</button>
-      <img class="krhla" class:vidno={polieva || taha?.pohol} bind:this={krhla} src={obrazokHry('krhla')} alt="" draggable="false" style:width="{K}px" style:transform={taha ? `translate(${taha.x - K / 2}px, ${taha.y - K / 2}px) rotate(${mieri ? -16 : 0}deg)` : null} />
+      <img class="krhla" class:vidno={leje || taha?.pohol} bind:this={krhla} src={obrazokHry('krhla')} alt="" draggable="false" style:width="{K}px" style:transform={taha ? `translate(${taha.x - K / 2}px, ${taha.y - K / 2}px) rotate(${mieri ? -16 : 0}deg)` : null} />
     {/if}
     <canvas class="iskry" {@attach pripojIskry} aria-hidden="true"></canvas>
   </div>
@@ -373,7 +378,7 @@
         <p>{t.prazdny}</p>
         <button class="tl hlavne" onclick={() => (otvorene = 'semienka')}>{t.zasadit}</button>
       {:else}
-        <button class="nadoba" bind:this={tlacidlo} class:prazdna={kvapky.length === 0} class:vonku={polieva || taha?.pohol} aria-label="{t.krhla(kvapky.length)}. {t.poliat}" onpointerdown={chyt} onpointermove={tahaj} onpointerup={pust} onpointercancel={pust} onclick={tukni}>
+        <button class="nadoba" class:prazdna={kvapky.length === 0} class:vonku={leje || taha?.pohol} aria-label="{t.krhla(kvapky.length)}. {t.poliat}" onpointerdown={chyt} onpointermove={tahaj} onpointerup={pust} onpointercancel={pust} onclick={tukni}>
           <img src={obrazokHry('krhla')} alt="" draggable="false" />
           <span class="zasoba" aria-hidden="true">{#each kvapky.slice(0, 5) as k (k)}<svg viewBox="0 0 12 16"><path d="M6 .8C8 4.3 11 7.2 11 10.300a5 5 0 0 1-10 0C1 7.2 4 4.3 6 .8Z" /><path class="lesk" d="M3.4 9.200c0 1.9.9 3 2.2 3.4" /></svg>{/each}</span>
         </button>
@@ -436,6 +441,8 @@
   .stol {
     --svetlo: none;
     position: relative;
+    /* Ponuka z hlavičky musí ostať nad tlačidlami v rohoch. */
+    isolation: isolate;
     flex: 1;
     min-height: 240px;
     border-radius: 22px;

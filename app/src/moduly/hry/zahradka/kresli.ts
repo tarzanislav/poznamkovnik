@@ -290,17 +290,12 @@ function travnik(k: K, w: number, y0: number, h: number, o: Obdobie): void {
     k.quadraticCurveTo(x + medzi(r, -1, 1), y - v * 0.6, x + medzi(r, -0.45, 0.45) * v, y - v)
     k.stroke()
   }
-  // Poprašok snehu: mäkké biele fľaky, husté pri krajoch a riedke uprostred, a zopár bielych hrotov.
+  // Sneh: malé záveje, pri krajoch viac než uprostred, a poprašok na tráve.
   if (o === 'zima') {
-    for (let i = 0; i < 90; i++) {
-      const d = r()
-      const kraj = r() < 0.72 ? (r() < 0.5 ? r() * 0.24 : 1 - r() * 0.24) : r()
-      const v = (16 + 52 * d) * medzi(r, 0.6, 1.5)
-      k.save()
-      k.translate(kraj * w, y0 + d * vyska)
-      k.scale(1, 0.24)
-      ziara(k, 0, 0, v, hsl(205, 60, 98, 0.8), hsl(205, 60, 98, 0))
-      k.restore()
+    for (let i = 0; i < 30; i++) {
+      const d = i / 30
+      const kraj = r() < 0.75 ? (i % 2 ? r() * 0.2 : 1 - r() * 0.2) : r()
+      zavej(k, r, kraj * w, y0 + d * vyska, (13 + 40 * d) * medzi(r, 0.6, 1.25))
     }
     for (let i = 0; i < 700; i++) elipsa(k, r() * w, y0 + r() * vyska, medzi(r, 0.5, 1.4), medzi(r, 0.4, 0.9), hsl(205, 50, 99, 0.85))
   }
@@ -320,6 +315,25 @@ function travnik(k: K, w: number, y0: number, h: number, o: Obdobie): void {
     k.stroke()
     kvet(k, x, y, v, kvety[Math.floor(r() ** 1.6 * 3)]!)
   }
+}
+
+/** Závej: mäkký modrý tieň a na ňom niekoľko bielych kopčekov. */
+function zavej(k: K, r: Nahoda, x: number, y: number, v: number): void {
+  const kopcek = (kx: number, ky: number, s: number, plny: string, okraj: string) => {
+    k.save()
+    k.translate(kx, ky)
+    k.scale(1, 0.34)
+    const g = k.createRadialGradient(0, 0, 0, 0, 0, s)
+    g.addColorStop(0, plny)
+    g.addColorStop(0.74, plny)
+    g.addColorStop(1, okraj)
+    elipsa(k, 0, 0, s, s, g)
+    k.restore()
+  }
+  const kopceky = Array.from({ length: 5 }, () => [x + medzi(r, -1, 1) * v, y + medzi(r, -0.14, 0.14) * v, v * medzi(r, 0.45, 0.95)] as const)
+  for (const [kx, ky, s] of kopceky) kopcek(kx + s * 0.05, ky + s * 0.1, s * 1.05, 'rgb(126 160 182 / 0.42)', 'rgb(126 160 182 / 0)')
+  for (const [kx, ky, s] of kopceky) kopcek(kx, ky, s, '#f3f9fd', 'rgb(243 249 253 / 0)')
+  for (const [kx, ky, s] of kopceky.slice(0, 2)) kopcek(kx - s * 0.15, ky - s * 0.07, s * 0.55, 'rgb(255 255 255 / 0.9)', 'rgb(255 255 255 / 0)')
 }
 
 /** Trs trávy, ktorý prekryje spodok kameňov a stĺpikov. */
