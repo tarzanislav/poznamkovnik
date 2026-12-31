@@ -10,6 +10,7 @@
   import { sledujVyzvu } from './vyzva.svelte'
   import { htxt } from './texty.svelte'
   import Zaciatok from './Zaciatok.svelte'
+  import { sledujZahradku } from './zahradka.svelte'
   import { sledujSpolocne } from './zdroje.svelte'
 
   let { panely, children }: { panely: readonly Panel[]; /** Pod panelmi; ukáže sa až s nimi. */ children: Snippet } = $props()
@@ -19,7 +20,8 @@
   const zdroje = untrack(() => new Map(panely.map((p) => [p.id, p.sleduj(spolocne)])))
   const pochvaly = sledujPochvaly(() => spolocne.dnes)
   const vyzva = sledujVyzvu(() => spolocne.dnes)
-  const vsetky = $derived(pochvaly.nacitane && vyzva.nacitane && [...zdroje.values()].every((z) => z.nacitane))
+  const zahradka = sledujZahradku(() => lista.zapnuty('hry'))
+  const vsetky = $derived(pochvaly.nacitane && vyzva.nacitane && zahradka.nacitane && [...zdroje.values()].every((z) => z.nacitane))
   /** Čo sa raz ukázalo, už neskryje ani čítanie iného zoznamu. */
   let ukazane = $state(false)
   $effect.pre(() => {
@@ -27,8 +29,8 @@
   })
   const vidno = $derived(ukazane ? panely.filter((p) => !zdroje.get(p.id)!.prazdny) : panely.slice(0, 1).filter((p) => p.id === 'dnes'))
   /** Kto ešte nič nemá, uvidí hneď pod dneškom, čím začať. */
-  const karty = $derived.by((): readonly (Panel | 'zaciatok' | 'pochvaly' | 'vyzva')[] => {
-    const navyse = [...(ukazane && pochvaly.nove.length > 0 ? ['pochvaly' as const] : []), ...(ukazane && vyzva.nadnes ? ['vyzva' as const] : []), ...(ukazane && [...zdroje.values()].every((z) => !z.svoje) ? ['zaciatok' as const] : [])]
+  const karty = $derived.by((): readonly (Panel | 'zaciatok' | 'pochvaly' | 'vyzva' | 'zahradka')[] => {
+    const navyse = [...(ukazane && pochvaly.nove.length > 0 ? ['pochvaly' as const] : []), ...(ukazane && vyzva.nadnes ? ['vyzva' as const] : []), ...(ukazane && zahradka.Obsah ? ['zahradka' as const] : []), ...(ukazane && [...zdroje.values()].every((z) => !z.svoje) ? ['zaciatok' as const] : [])]
     const zaDneskom = vidno[0]?.id === 'dnes' ? 1 : 0
     return [...vidno.slice(0, zaDneskom), ...navyse, ...vidno.slice(zaDneskom)]
   })
@@ -42,7 +44,7 @@
   {#each doStlpcov(karty, kolko) as stlpec, i (i)}
     <div>
       {#each stlpec as p (typeof p === 'string' ? p : p.id)}
-        {#if p === 'zaciatok'}<Zaciatok />{:else if p === 'pochvaly'}<pochvaly.Obsah pochvaly={pochvaly.nove} zavri={pochvaly.zavri} />{:else if p === 'vyzva'}<vyzva.Obsah {...vyzva.nadnes!} otvor={vyzva.otvor} />{:else}<p.Obsah zdroj={zdroje.get(p.id)!} {spolocne} nazov={p.nazov(htxt())} />{/if}
+        {#if p === 'zaciatok'}<Zaciatok />{:else if p === 'pochvaly'}<pochvaly.Obsah pochvaly={pochvaly.nove} zavri={pochvaly.zavri} />{:else if p === 'vyzva'}<vyzva.Obsah {...vyzva.nadnes!} otvor={vyzva.otvor} />{:else if p === 'zahradka'}<zahradka.Obsah />{:else}<p.Obsah zdroj={zdroje.get(p.id)!} {spolocne} nazov={p.nazov(htxt())} />{/if}
       {/each}
     </div>
   {/each}

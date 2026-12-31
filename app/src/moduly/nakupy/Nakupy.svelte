@@ -16,6 +16,7 @@
   import { sledujListu } from '../../lib/lista.svelte'
   import { postupne } from '../../lib/postupne.svelte'
   import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
+  import { poznacNakup } from '../../lib/stopa-nakupu'
   import { oznam, oznamChybu, oznamSoSpat, oznamy, zavriToast } from '../../lib/toasty.svelte'
   import { skonciNakup, zapisNakup } from '../../lib/rozbehnuty-nakup'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
@@ -137,7 +138,9 @@
   }
 
   async function vymazKupene() {
-    const n = rozdelene.kupene.length
+    const { kupene } = rozdelene
+    const n = kupene.length
+    void poznacNakup(vybrany!.id, kupene, priestor!.nastenky.ja).catch(() => {})
     const v = await skus(() => priestor!.zoznamy.zmazOdskrtnute(vybrany!.id))
     if (v) oznamSoSpat(txt().nakupy.vyprazdnene(n), v)
   }

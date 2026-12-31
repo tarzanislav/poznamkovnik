@@ -34,6 +34,8 @@ export interface Hra {
   readonly hraci?: readonly number[]
   /** Čo sa pamätá ako najlepšie. Pri čase a ťahoch je lepšie menej, pri bodoch viac. */
   readonly vysledok?: 'cas' | 'tahy' | 'body'
+  /** Nemá voľby, výsledok ani koniec: má vlastnú hlavičku a celú obrazovku, obal ani úvod hry sa neukážu (Samostatna.svelte). */
+  readonly samostatna?: true
   /** Beží v skutočnom čase: má tlačidlo Prestávka a po návrate čaká, kým človek ťukne. */
   readonly nazivo?: true
 }

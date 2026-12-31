@@ -3,6 +3,7 @@
 <script lang="ts">
   import { vymen } from '../../lib/cesta.svelte'
   import Obal from './Obal.svelte'
+  import Samostatna from './Samostatna.svelte'
   import Uvod from './Uvod.svelte'
   import { najdiHru } from './zoznam'
 
@@ -15,4 +16,4 @@
   })
 </script>
 
-{#if hra}{#key hra.id}<Obal {hra} />{/key}{:else}<Uvod />{/if}
+{#if hra?.samostatna}<Samostatna {hra} />{:else if hra}{#key hra.id}<Obal {hra} />{/key}{:else}<Uvod />{/if}
