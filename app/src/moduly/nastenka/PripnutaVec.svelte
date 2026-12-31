@@ -18,10 +18,11 @@
   import { vratMedziNevybavene, vybav } from '../pripomienky/ukony'
   import { rtxt } from '../recepty/texty.svelte'
   import { menoDna, nazovJedla, pondelok, posun } from '../recepty/tyzden'
+  import FotkaKarticky from './FotkaKarticky.svelte'
   import { idDna, VZHLAD_VECI } from './logika'
   import { natxt } from './texty.svelte'
 
-  let { karticka, priestor, dnes, otvor, velka = false }: { karticka: Karticka; /** Priestor nástenky. */ priestor: Priestor; dnes: Datum; /** Chýba na tabuli: tam sa z nástenky neodchádza. */ otvor?: (() => void) | undefined; /** Na tabuli je miesto na celý text. */ velka?: boolean } = $props()
+  let { karticka, priestor, dnes, otvor, naTabuli = false, velka = false }: { karticka: Karticka; /** Priestor nástenky. */ priestor: Priestor; dnes: Datum; /** Chýba pri veľkej na tabuli: tam sa z nástenky neodchádza. */ otvor?: (() => void) | undefined; naTabuli?: boolean; /** Jediná na tabuli: je miesto na celý text aj fotku. */ velka?: boolean } = $props()
 
   const rodina = sleduj(() => jadro().rodina.priestor)
   const kde = $derived(karticka.vec_kde === 'rodina' ? rodina.hodnota : priestor)
@@ -69,6 +70,8 @@
     }, 700)
   }
 
+  /** Fotku ukáže len kartička, ktorá si ju pri vzniku vypýtala; bežne pripnutá poznámka nikdy (0025). */
+  const sFotkou = $derived(karticka.fotka !== undefined && smie(poznamka.hodnota) ? poznamka.hodnota : undefined)
   const p = $derived(smie(poznamka.hodnota) ? nahlad(poznamka.hodnota!, txt()) : undefined)
   const u = $derived(smie(pripomienka.hodnota) ? pripomienka.hodnota : undefined)
   const r = $derived(smie(recept.hodnota) ? recept.hodnota : undefined)
@@ -83,7 +86,9 @@
   <span class="znak"><Symbol meno={karticka.symbol ?? vzhladVeci.symbol} farba={karticka.farba ?? vzhladVeci.farba} /></span>
 {/snippet}
 
-{#if otvor && !niet}<button class="hlava" onclick={otvor}>{@render hlava()}</button>{:else}<div class="hlava">{@render hlava()}</div>{/if}
+{#if sFotkou}
+  <FotkaKarticky fotka={karticka.fotka!} poznamka={sFotkou} nazov={karticka.nazov} komu={kde === rodina.hodnota ? sFotkou.okruh : 'ja'} {otvor} {naTabuli} {velka} />
+{:else if otvor && !niet}<button class="hlava" onclick={otvor}>{@render hlava()}</button>{:else}<div class="hlava">{@render hlava()}</div>{/if}
 {#if z}
   {#if kupit.length === 0 && polozky.nacitane}<p class="male">{natxt().nicNekupit}</p>{/if}
   <ul>
@@ -92,7 +97,7 @@
     {/each}
   </ul>
   {#if kupit.length > NAJVIAC}<p class="male">{natxt().este(kupit.length - NAJVIAC)}</p>{/if}
-{:else if p}
+{:else if p && !sFotkou}
   <div class="ukazka" class:velka>{#each p.riadky as x, i (i)}<p>{x.text}</p>{/each}</div>
 {:else if den}
   <p class="ostava" class:velka>{ptxt().cas.ostava(den.o)}</p>

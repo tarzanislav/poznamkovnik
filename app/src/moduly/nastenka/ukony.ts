@@ -5,6 +5,7 @@ import { chod } from '../../lib/cesta.svelte'
 import { jeZjavnaAdresa, odkazZTextu } from '../../lib/dlazdice'
 import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
 import { txt } from '../../lib/vzhlad.svelte'
+import { nacitajZalozenie } from '../poznamky/fotky/nacitaj'
 import { castiOznamu, druhZapisu, inaFarba, NAJVIAC_KARTICIEK, symbolKodu, VZHLAD_VECI } from './logika'
 import { typKodu } from './kody'
 import { natxt } from './texty.svelte'
@@ -13,12 +14,25 @@ type BezMiesta = Omit<Novy<Karticka>, 'nastenka' | 'poradie'>
 
 const kluc = (p: Priestor, nastenka: Id): string => (nastenka !== HLAVNA_NASTENKA ? nastenka : p.info.hodnota().druh === 'rodina' ? 'spolocna' : 'moja')
 
+const naNastenke = async (p: Priestor, nastenka: Id): Promise<readonly Karticka[]> => (await p.nastenky.karticky.vsetky.pripravene()).filter((x) => x.nastenka === nastenka)
+
 /** Pridá kartičku navrch nástenky. `undefined`, keď sa to nepodarilo; človek už vie prečo. */
 export async function pridajKarticku(p: Priestor, nastenka: Id, k: BezMiesta): Promise<Karticka | undefined> {
-  const su = (await p.nastenky.karticky.vsetky.pripravene()).filter((x) => x.nastenka === nastenka)
+  const su = await naNastenke(p, nastenka)
   if (su.length >= NAJVIAC_KARTICIEK) return void oznamChybu(natxt().plno)
   const posledna = su.reduce((naj, x) => (x.poradie > naj ? x.poradie : naj), '')
   return skus(() => p.nastenky.karticky.pridaj({ ...k, nastenka, poradie: poradieMedzi(posledna || undefined) } as Novy<Karticka>))
+}
+
+/** Fotka na nástenku: bežná poznámka s fotkou a kartička, ktorá ju ukáže (0025). `false`: nepribudlo nič, človek už vie prečo. */
+export async function pridajFotku(p: Priestor, nastenka: Id, subor: File, nazov: string): Promise<boolean> {
+  // Na plnú nástenku by sa nepripla a poznámka by vznikla zbytočne.
+  if ((await naNastenke(p, nastenka)).length >= NAJVIAC_KARTICIEK) return (oznamChybu(natxt().plno), false)
+  const v = await skus(async () => (await nacitajZalozenie())(subor, p, nazov))
+  if (!v) return false
+  const k = await pridajKarticku(p, nastenka, { druh: 'vec', nazov: '', vec_druh: 'poznamka', vec_id: v.poznamka, fotka: v.fotka, symbol: 'fotoaparat', farba: inaFarba(undefined) })
+  if (!k) await skus(() => p.poznamky.zmaz(v.poznamka))
+  return k !== undefined
 }
 
 /** Kartička z jedného textu: oznam, odkaz alebo kód. */

@@ -59,6 +59,13 @@ export function minutyZTextu(text: string): number | undefined {
   return n >= 0.1 && n <= 180 ? n : undefined
 }
 
+/** Pomer strán miesta na fotku, po otočení. Na nástenke sa veľmi dlhá alebo široká fotka oreže, aby kartička nebola cez celú obrazovku; na tabuli nie. */
+export function pomerFotky(f: { readonly sirka?: number; readonly vyska?: number; readonly otocenie?: number } | undefined, cela: boolean): number {
+  if (!f?.sirka || !f.vyska) return 4 / 3
+  const pomer = (f.otocenie ?? 0) % 180 === 0 ? f.sirka / f.vyska : f.vyska / f.sirka
+  return cela ? pomer : Math.min(1.8, Math.max(0.7, pomer))
+}
+
 /** Farba oznamu: iná než má posledná kartička. */
 export const inaFarba = (posledna: number | undefined, nahoda: () => number = Math.random): number => {
   const volne = [0, 1, 3, 4, 5, 6].filter((f) => f !== posledna)

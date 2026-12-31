@@ -23,7 +23,7 @@
   import { natxt } from './texty.svelte'
   import { pridajKarticku } from './ukony'
 
-  let { priestor, nastenka, karticka, najvyssie, zVeci, zavri }: { priestor: Priestor; nastenka: string; /** Chýba pri novej. */ karticka?: Karticka | undefined; /** Poradie prvej kartičky. */ najvyssie: string | undefined; zVeci: () => void; zavri: () => void } = $props()
+  let { priestor, nastenka, karticka, najvyssie, zVeci, zFotky, otvorVec, zavri }: { priestor: Priestor; nastenka: string; /** Chýba pri novej. */ karticka?: Karticka | undefined; /** Poradie prvej kartičky. */ najvyssie: string | undefined; zVeci: () => void; zFotky: (subor: File) => void; otvorVec: () => void; zavri: () => void } = $props()
 
   const stara = untrack(() => karticka)
   let text = $state(stara?.druh === 'odkaz' ? stara.adresa! : stara?.druh === 'kod' ? (stara.text ?? '') : [stara?.nazov, stara?.text].filter(Boolean).join('\n'))
@@ -43,6 +43,17 @@
   })
 
   const jeVec = stara?.druh === 'vec'
+  /** Výber súboru na Androide fotoaparát už neponúka, preto sa v telefóne vyberá medzi dvoma; v počítači sa otvorí rovno výber. */
+  const dotykom = matchMedia('(pointer: coarse)').matches
+  let foti = $state(false)
+  let vyber = $state<HTMLInputElement>()
+  let fotoaparat = $state<HTMLInputElement>()
+  function vybrana(e: Event) {
+    const poleSuboru = e.currentTarget as HTMLInputElement
+    const subor = poleSuboru.files?.[0]
+    poleSuboru.value = ''
+    if (subor) zFotky(subor)
+  }
   const druh = $derived<DruhZapisu>(stara && stara.druh !== 'vec' ? stara.druh : (zvolene ?? druhZapisu(text, naskenovany !== undefined)))
   const typ = $derived<TypKodu>(naskenovany ?? (stara?.druh === 'kod' && stara.text === text.trim() ? stara.typ_kodu! : typKodu(text)))
   const odkaz = $derived(druh === 'odkaz' ? odkazZTextu(nazovDlazdice(nazov) && adresaOdkazu(text) ? `${nazov} ${adresaOdkazu(text)}` : text) : undefined)
@@ -103,11 +114,17 @@
   }
 </script>
 
-<Okno nadpis={stara ? stara.nazov || natxt().nastenka : natxt().nova} {zavri}>
+<Okno nadpis={stara ? stara.nazov || (stara.fotka ? natxt().fotka : natxt().nastenka) : foti ? natxt().fotka : natxt().nova} {zavri}>
   <form onsubmit={uloz}>
     {#if skenuje}
       <Skener nacitane={precitane} prijmi={() => true} ciarove />
       <button class="tl" type="button" onclick={() => (skenuje = false)}>{txt().spolocne.spat}</button>
+    {:else if foti}
+      <div class="odkial">
+        <button class="tl hlavne" type="button" onclick={() => fotoaparat?.click()}><Ikona meno="fotka" velkost={22} />{txt().editor.odfotit}</button>
+        <button class="tl" type="button" onclick={() => vyber?.click()}><Ikona meno="obrazok" velkost={22} />{natxt().vybratFotku}</button>
+      </div>
+      <button class="tl" type="button" onclick={() => (foti = false)}>{txt().spolocne.spat}</button>
     {:else}
       {#if !jeVec}
         <textarea class="pole" rows="2" bind:this={pole} bind:value={text} use:rastie={text} oninput={() => ((chyba = ''), (naskenovany = undefined))} maxlength="2000" placeholder={natxt().pole} aria-label={natxt().pole}></textarea>
@@ -115,6 +132,7 @@
       {/if}
       {#if !stara && !text.trim()}
         <div class="odkial">
+          <button class="tl" type="button" onclick={() => (dotykom ? (foti = true) : vyber?.click())}><Ikona meno="fotka" velkost={22} />{natxt().fotka}</button>
           <button class="tl" type="button" onclick={() => (skenuje = true)}><Ikona meno="qr" velkost={22} />{natxt().naskenovat}</button>
           <button class="tl" type="button" onclick={zVeci}><Ikona meno="pripnut" velkost={22} />{natxt().zVeci}</button>
         </div>
@@ -138,6 +156,7 @@
         <button class="tl hlavne">{txt().spolocne.ulozit}</button>
         {#if stara}
           <div class="odkial">
+            {#if stara.fotka}<button class="tl" type="button" onclick={() => (otvorVec(), zavri())}><Ikona meno="poznamky" velkost={20} />{natxt().otvoritPoznamku}</button>{/if}
             {#if stara.poradie !== najvyssie}<button class="tl" type="button" onclick={() => void navrch()}><Ikona meno="nahor" velkost={20} />{natxt().navrch}</button>{/if}
             <button class="tl" type="button" onclick={() => void odober()}><Ikona meno="kos" velkost={20} />{natxt().odobrat}</button>
           </div>
@@ -145,6 +164,10 @@
       {/if}
     {/if}
   </form>
+  {#if !stara}
+    <input class="len-citacka" type="file" accept="image/*" tabindex="-1" aria-hidden="true" bind:this={vyber} onchange={vybrana} />
+    {#if dotykom}<input class="len-citacka" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" bind:this={fotoaparat} onchange={vybrana} />{/if}
+  {/if}
 </Okno>
 
 <style>

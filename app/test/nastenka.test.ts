@@ -4,7 +4,18 @@ import { describe, expect, it } from 'vitest'
 import { mriezkaQr } from '../src/moduly/rodina/qr'
 import { ciary, platnyEan, typKodu } from '../src/moduly/nastenka/kody'
 import { kartickaZTextu } from '../src/moduly/nastenka/ukony'
-import { castiOznamu, druhZapisu, idDna, inaFarba, jePlatna, menoWifi, minutyZTextu, ostavaOdpoctu, prepniOdpocet, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
+import { castiOznamu, druhZapisu, idDna, inaFarba, jePlatna, menoWifi, minutyZTextu, ostavaOdpoctu, pomerFotky, prepniOdpocet, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
+
+describe('miesto na fotku', () => {
+  it('má pomer strán fotky aj po otočení; na nástenke nie je privysoké ani priúzke, na tabuli je fotka celá', () => {
+    expect(pomerFotky({ sirka: 1200, vyska: 1600 }, false)).toBe(0.75)
+    expect(pomerFotky({ sirka: 1200, vyska: 1600, otocenie: 90 }, false)).toBeCloseTo(4 / 3)
+    expect(pomerFotky({ sirka: 1200, vyska: 1600, otocenie: 180 }, true)).toBe(0.75)
+    expect([pomerFotky({ sirka: 500, vyska: 2000 }, false), pomerFotky({ sirka: 4000, vyska: 1000 }, false)]).toEqual([0.7, 1.8])
+    expect([pomerFotky({ sirka: 500, vyska: 2000 }, true), pomerFotky({ sirka: 4000, vyska: 1000 }, true)]).toEqual([0.25, 4])
+    expect(pomerFotky(undefined, true)).toBeCloseTo(4 / 3)
+  })
+})
 
 describe('čo je napísaný text', () => {
   it('odkaz, kód alebo oznam', () => {

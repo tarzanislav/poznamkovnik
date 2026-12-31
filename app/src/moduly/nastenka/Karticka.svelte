@@ -14,7 +14,7 @@
 
   let { karticka: k, priestor, dnes, ukaz, otvorVec, uprav }: { karticka: Karticka; priestor: Priestor; dnes: Datum; ukaz: () => void; otvorVec: () => void; uprav: () => void } = $props()
 
-  const nazov = $derived(k.nazov || (k.druh === 'kod' ? (menoWifi(k.text ?? '') ?? natxt().druhy.kod) : k.adresa ? kamVedieOdkaz(k.adresa) : ''))
+  const nazov = $derived(k.nazov || (k.fotka ? natxt().fotka : k.druh === 'kod' ? (menoWifi(k.text ?? '') ?? natxt().druhy.kod) : k.adresa ? kamVedieOdkaz(k.adresa) : ''))
   const popis = $derived(k.druh === 'odkaz' ? kamVedieOdkaz(k.adresa!) : k.druh === 'kod' ? natxt().ukazatKod : (k.text ?? ''))
   const siroka = $derived(k.vec_druh === 'zoznam' || k.vec_druh === 'jedalnicek' || (k.druh === 'oznam' && nazov.length + popis.length > 90))
 </script>
@@ -26,7 +26,7 @@
   {#if k.do}<small>{natxt().do} {denSlovne(k.do, txt())}</small>{/if}
 {/snippet}
 
-<li class="karticka pastel{k.farba ?? 7}" class:siroka data-karticka={k.id}>
+<li class="karticka pastel{k.farba ?? 7}" class:siroka class:sfotkou={k.fotka !== undefined} data-karticka={k.id}>
   <span class="paska" aria-hidden="true"></span>
   {#if k.druh === 'vec'}
     <div class="telo"><PripnutaVec karticka={k} {priestor} {dnes} otvor={otvorVec} /></div>
@@ -117,6 +117,16 @@
   }
   small {
     color: var(--text-2);
+  }
+  /* Ceruzka leží na fotke, preto má pod sebou papier. */
+  .sfotkou .uprav {
+    top: 10px;
+    right: 8px;
+    border-radius: 999px;
+    background: var(--papier);
+  }
+  .sfotkou .telo {
+    padding: 14px 10px 10px;
   }
   .uprav {
     position: absolute;

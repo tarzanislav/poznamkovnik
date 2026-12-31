@@ -13,7 +13,7 @@ import { sledujNastenky } from '../nastenka/zdroje.svelte'
 
 export const priprav = pripravTexty
 
-const nazov = (k: Karticka): string => k.nazov || (k.druh === 'kod' ? (menoWifi(k.text ?? '') ?? natxt().druhy.kod) : k.druh === 'vec' ? natxt().druhVeci[k.vec_druh as keyof ReturnType<typeof natxt>['druhVeci']] : '') || natxt().druhy.oznam
+const nazov = (k: Karticka): string => k.nazov || (k.fotka ? natxt().fotka : k.druh === 'kod' ? (menoWifi(k.text ?? '') ?? natxt().druhy.kod) : k.druh === 'vec' ? natxt().druhVeci[k.vec_druh as keyof ReturnType<typeof natxt>['druhVeci']] : '') || natxt().druhy.oznam
 
 function naListok(k: Karticka): DlazdicaNaListku {
   const { symbol, farba } = k.druh === 'vec' ? { ...VZHLAD_VECI[k.vec_druh!], ...(k.symbol === undefined ? {} : { symbol: k.symbol }), ...(k.farba === undefined ? {} : { farba: k.farba }) } : k
