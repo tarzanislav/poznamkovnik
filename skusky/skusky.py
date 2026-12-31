@@ -311,6 +311,218 @@ def skuska_b3(s: Skuska) -> None:
 # ───────── c) Rodina ─────────
 
 
+def skuska_b4(s: Skuska) -> None:
+    """Odkazy pri poznámke (0024): nebezpečná adresa sa neuloží, rodina ich vidí, otvoria sa mimo aplikácie a server ich nečíta."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec").otvor()
+    pridaj_clena(mama, otec, "Otec")
+    mama.rychly_zapis("Hodina 7. B")
+    mama.s.get_by_text("Hodina 7. B").first.click()
+
+    def pridaj(adresa: str, nazov: str = "") -> None:
+        mama.s.locator(".horna").get_by_role("button", name="Ďalšie možnosti").click()
+        mama.s.get_by_role("menuitem", name="Pridať odkaz").click()
+        okno = mama.s.get_by_role("dialog")
+        okno.get_by_label("Adresa").fill(adresa)
+        okno.get_by_label("Názov").fill(nazov)
+        okno.get_by_role("button", name="Hotovo").click()
+
+    odkazy = lambda z: z.s.evaluate("[...document.querySelectorAll('.dlazdica a')].map((a) => [a.innerText.trim(), a.href, a.target, a.rel])")  # noqa: E731
+    for zla in ("javascript:alert(1)", "https://banka.sk@podvod.example/", "mlieko"):
+        pridaj(zla)
+        mama.s.get_by_text("Toto nevyzerá ako adresa stránky.").wait_for()
+        mama.s.keyboard.press("Escape")
+        mama.s.get_by_role("dialog").wait_for(state="detached")
+    s.over(odkazy(mama) == [], "nebezpečná adresa ani obyčajné slovo sa ako odkaz neuloží")
+    pridaj("www.kviz-skuska.example/tajna-hra")
+    pridaj("https://skola.example/plan", "Rozvrh hodín")
+    cakaj(lambda: len(odkazy(mama)) == 2, "dva odkazy", 10)
+    s.over(odkazy(mama) == [["Kviz-skuska\nkviz-skuska.example", "https://www.kviz-skuska.example/tajna-hra", "_blank", "noopener noreferrer"], ["Rozvrh hodín\nskola.example", "https://skola.example/plan", "_blank", "noopener noreferrer"]], "odkaz má názov, pod ním je skutočná stránka a otvorí sa mimo aplikácie")
+    cakaj(lambda: mama.s.evaluate("[...document.querySelectorAll('.dlazdica img')].every((o) => o.complete && o.naturalWidth > 0)"), "symboly", 10)
+    mama.fot(str(s.priecinok / "b4-poznamka.png"))
+    mama.s.locator("button.komu").click()
+    mama.s.get_by_role("dialog").get_by_text("Celá rodina").click()
+    otec.chod("poznamky")
+    cakaj(lambda: "Hodina 7. B" in otec.text(), "poznámka u otca", 40)
+    otec.s.get_by_text("Hodina 7. B").first.click()
+    cakaj(lambda: [o[1] for o in odkazy(otec)] == ["https://www.kviz-skuska.example/tajna-hra", "https://skola.example/plan"], "odkazy u otca", 20)
+    s.ok("pri presune do rodiny idú odkazy s poznámkou")
+    otec.tl("Upraviť Kviz-skuska").click()
+    okno = otec.s.get_by_role("dialog")
+    okno.get_by_label("Názov").fill("Kvíz: hardvér")
+    okno.get_by_role("button", name="Hotovo").click()
+    cakaj(lambda: odkazy(mama) and odkazy(mama)[0][0].startswith("Kvíz: hardvér"), "nový názov u mamy", 40)
+    otec.tl("Upraviť Kvíz: hardvér").click()
+    otec.s.get_by_role("dialog").get_by_role("button", name="Odstrániť").click()
+    cakaj(lambda: len(odkazy(otec)) == 1, "odkaz preč", 10)
+    otec.s.locator(".toast").get_by_role("button", name="Vrátiť").click()
+    cakaj(lambda: len(odkazy(otec)) == 2, "odkaz späť", 10)
+    s.ok("zmenu odkazu vidí rodina a odstránený sa dá vrátiť")
+    slova = [b for x in ("kviz-skuska", "tajna-hra", "Rozvrh hod") for b in podoby(x.encode())]
+    poslane = [d for x in (mama, otec) for (smer, _, d) in x.ramce if smer == "von"]
+    s.over(len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "adresa ani názov odkazu neodišli čitateľné")
+
+
+def skuska_b5(s: Skuska) -> None:
+    """Nástenka (0025): moja a spoločná, odkaz, kód a oznam, pripnutý nákup, premietanie na tabuľu a zdieľanie z inej aplikácie."""
+    mama = ucet(s, "mama")
+    zaloz_rodinu(mama, "Mama", "Doma")
+    dcera = s.nove("dcera").otvor()
+    pridaj_clena(mama, dcera, "Dcéra", "Dieťa")
+    mama.chod("nakupy")
+    mama.pridaj_vec("mlieko", "chlieb")
+
+    def nastenka(z: Zariadenie, ktora: str) -> None:
+        z.chod("nastenka")
+        z.s.get_by_role("radio", name=ktora).check(force=True)
+        z.s.locator(f"label:has(:checked):has-text('{ktora}')").wait_for()
+
+    def karta(z: Zariadenie, text: str, nazov: str = "", druh: str = "", do: str = "") -> None:
+        z.tl("Pridať na nástenku").click()
+        okno = z.s.get_by_role("dialog")
+        okno.locator("textarea").fill(text)
+        if druh:
+            cakaj(lambda: okno.get_by_role("radio", name=druh).is_checked(), f"{text} je {druh}", 5)
+        if nazov:
+            okno.get_by_label("Názov").fill(nazov)
+        if do:
+            okno.locator("input[type=date]").fill(do)
+        okno.get_by_role("button", name="Uložiť").click()
+        okno.wait_for(state="detached")
+
+    karticky = lambda z: [x.replace("\n", " ").strip() for x in z.s.locator(".karticky .karticka").all_inner_texts()]  # noqa: E731
+    ma = lambda z, *slova: cakaj(lambda: all(any(x in k for k in karticky(z)) for x in slova), f"na nástenke je {slova}", 40)  # noqa: E731
+
+    nastenka(mama, "Moja")
+    karta(mama, "Len pre mňa", druh="Oznam")
+    ma(mama, "Len pre mňa")
+    nastenka(mama, "Spoločná")
+    karta(mama, "kviz-skuska.example/tajna-hra", "Kvíz: hardvér", "Odkaz")
+    karta(mama, "8594001021499", "Karta do obchodu", "Kód")
+    karta(mama, "WIFI:S:Doma-hostia;T:WPA;P:tajne-heslo;;", druh="Kód")
+    karta(mama, "Plavky v piatok\naj uterák", druh="Oznam")
+    mama.tl("Pridať na nástenku").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Pripnúť z aplikácie").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Nákup").first.click()
+    ma(mama, "Kvíz: hardvér", "Karta do obchodu", "Doma-hostia", "Plavky v piatok", "Mlieko")
+    s.over("tajne-heslo" not in mama.text(), "heslo k Wi-Fi z kódu nie je na nástenke napísané")
+    mama.fot(str(s.priecinok / "b5-spolocna.png"))
+
+    nastenka(dcera, "Spoločná")
+    ma(dcera, "Kvíz: hardvér", "Karta do obchodu", "Doma-hostia", "Plavky v piatok", "Chlieb")
+    s.over(dcera.s.locator(".karticky a[href]").evaluate_all("(o) => o.map((a) => [a.href, a.target, a.rel])") == [["https://kviz-skuska.example/tajna-hra", "_blank", "noopener noreferrer"]], "spoločnú nástenku vidí celá rodina a odkaz sa otvorí mimo aplikácie")
+    s.over("Len pre mňa" not in dcera.text(), "čo je na mojej nástenke, nikto iný nevidí")
+    dcera.s.get_by_role("checkbox", name=re.compile("mlieko", re.I)).check(force=True)
+    mama.chod("nakupy")
+    cakaj(lambda: mama.veci().get("Mlieko") is not False, "odškrtnuté mlieko u mamy", 40)
+    s.ok("pripnutý nákup sa dá odškrtnúť rovno na nástenke a zmena je v Nákupoch")
+
+    # Zlá adresa sa neuloží, ani keď si človek vyberie Odkaz.
+    nastenka(mama, "Spoločná")
+    mama.tl("Pridať na nástenku").click()
+    okno = mama.s.get_by_role("dialog")
+    okno.locator("textarea").fill("javascript:alert(1)")
+    okno.get_by_role("radio", name="Odkaz").check(force=True)
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.get_by_text("Toto nevyzerá ako adresa stránky.").wait_for()
+    mama.zavri_okno()
+    s.ok("nebezpečná adresa sa ako odkaz neuloží")
+
+    # Vlastná nástenka pre triedu a jej premietanie.
+    nastenka(mama, "Moja")
+    mama.menu("Nová nástenka")
+    okno = mama.s.get_by_role("dialog")
+    okno.locator("input").fill("7. B")
+    okno.get_by_role("button", name="Uložiť").click()
+    mama.s.get_by_role("heading", name="7. B").wait_for()
+    karta(mama, "kahoot.it", "Kvíz")
+    karta(mama, "Test bude zajtra\nzopakovať si siete")
+    ma(mama, "Kvíz", "Test bude zajtra")
+    s.over(not any("Len pre mňa" in k for k in karticky(mama)), "nástenka triedy má len svoje kartičky")
+    mama.menu("Ukázať na tabuli")
+    tabula = mama.s.locator("[data-tabula]")
+    tabula.wait_for()
+    s.over(mama.s.get_by_role("navigation").count() == 0 and mama.s.locator(".toast").count() == 0 and mama.s.locator(".karticky").count() == 0, "pri premietaní nie je vidno ponuku, oznámenia ani nič iné z aplikácie")
+    tabula.get_by_role("button", name="Ukázať kód: Kvíz").click()
+    kod = tabula.locator("svg[role=img]").first
+    kod.wait_for()
+    mama.fot(str(s.priecinok / "b5-tabula.png"))
+    mama.s.keyboard.press("Alt+n")
+    mama.s.wait_for_timeout(400)
+    s.over(mama.s.get_by_label("Čo si chceš zapísať?").count() == 0, "skratka na rýchly zápis pri premietaní nič neotvorí")
+    dcera.nastav_kameru(mama, kod)
+    nastenka(dcera, "Moja")
+    dcera.tl("Pridať na nástenku").click()
+    okno = dcera.s.get_by_role("dialog")
+    okno.get_by_role("button", name="Naskenovať kód").click()
+    cakaj(lambda: okno.locator("textarea").count() == 1 and okno.locator("textarea").input_value() == "https://kahoot.it/", "naskenovaný kód", 40)
+    okno.get_by_role("button", name="Uložiť").click()
+    ma(dcera, "Kahoot")
+    s.ok("QR kód z tabule druhý telefón naskenuje a uloží si ho ako odkaz")
+    mama.s.keyboard.press("Escape")
+    tabula.get_by_role("button", name="Skončiť premietanie").click()
+    tabula.wait_for(state="detached")
+    # Triedna nástenka zmizne z iného zariadenia práve pri premietaní: rodinná sa namiesto nej ukázať nesmie.
+    trieda = mama.s.evaluate("location.hash")
+    mama.menu("Zmazať nástenku")
+    mama.s.get_by_role("heading", name="Nástenka", exact=True).wait_for()
+    for adresa in (f"{trieda}/tabula", "#/nastenka/neexistuje/tabula", "#/nastenka/spolocna/tabula/neexistuje"):
+        mama.s.evaluate("(a) => { window.videl = 0; new MutationObserver(() => (window.videl += document.querySelectorAll('[data-tabula] .paska').length)).observe(document.body, { childList: true, subtree: true }); location.hash = a }", adresa)
+        cakaj(lambda: "tabula" not in mama.s.evaluate("location.hash"), f"{adresa}: premietanie sa skončí", 10)
+    s.over(mama.s.evaluate("window.videl") == 0, "keď premietaná nástenka alebo kartička zmizne, premietanie sa skončí a nič iné neukáže")
+    mama.chod("poznamky")
+    mama.menu("Kôš")
+    mama.tl("Obnoviť: 7. B").click()
+    mama.tl("Späť").first.click()
+    mama.chod("nastenka")
+    mama.s.evaluate("(a) => (location.hash = a)", trieda)
+    ma(mama, "Kvíz", "Test bude zajtra")
+    s.ok("zmazaná nástenka je v koši a vráti sa aj s kartičkami")
+    nastenka(mama, "Spoločná")
+    mama.menu("Ukázať na tabuli")
+    mama.s.get_by_role("dialog").get_by_text("Ukázať rodinnú nástenku?").wait_for()
+    mama.zavri_okno()
+    s.ok("rodinná nástenka sa na tabuli neukáže bez opýtania")
+
+    # „Zdieľať → Poznámkovník“ z inej aplikácie: text prevezme pomocný skript, na server nejde.
+    cakaj(lambda: mama.s.evaluate("!!navigator.serviceWorker.controller"), "pomocný skript", 60)
+    pred = len(mama.ramce)
+    poziadavky: list[str] = []
+    mama.s.on("requestfinished", lambda r: poziadavky.append(r.url))
+    kam = mama.s.evaluate("""async () => {
+      const f = new FormData(); f.append('title', 'Jedálny lístok'); f.append('text', ''); f.append('url', 'https://skola-skuska.example/jedalen')
+      const o = await fetch('/zdielat', { method: 'POST', body: f, redirect: 'manual' }); return o.type }""")
+    s.over(kam == "opaqueredirect", "zdieľaný text prevzal pomocný skript")
+    mama.s.goto(f"{WEB}/?zdielane")
+    pole = mama.s.get_by_label("Čo si chceš zapísať?")
+    pole.wait_for()
+    cakaj(lambda: "https://skola-skuska.example/jedalen" in pole.input_value() and "Jedálny lístok" in pole.input_value(), "zdieľaný text v zápise", 15)
+    s.over(mama.s.evaluate("location.search") == "" and mama.navrh() == "Nástenka", "zdieľaný odkaz čaká v zápise a navrhnutá je Nástenka")
+    mama.s.get_by_role("dialog").get_by_role("radio", name="Rodina").check(force=True)
+    mama.uloz_zapis(None)
+    nastenka(dcera, "Spoločná")
+    ma(dcera, "Jedálny lístok")
+    s.ok("odkaz poslaný z inej aplikácie je na spoločnej nástenke u celej rodiny")
+    mama.obnov_stranku()
+    mama.s.wait_for_timeout(1500)
+    s.over(mama.s.get_by_label("Čo si chceš zapísať?").count() == 0, "po obnovení sa už raz prevzatý text neponúkne znova")
+
+    # Skončená kartička zmizne sama a mazanie sa dá vrátiť.
+    nastenka(mama, "Spoločná")
+    mama.s.locator(".karticka").filter(has_text="Plavky").get_by_role("button", name=re.compile("Upraviť")).click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Odobrať z nástenky").click()
+    cakaj(lambda: not any("Plavky" in k for k in karticky(mama)), "kartička preč", 10)
+    mama.s.locator(".toast").get_by_role("button", name="Vrátiť").click()
+    ma(mama, "Plavky v piatok")
+    s.ok("odobratá kartička sa dá vrátiť")
+
+    slova = [b for x in ("kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
+    poslane = [d for x in (mama, dcera) for (smer, _, d) in x.ramce if smer == "von"]
+    s.over(len(mama.ramce) > pred and len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z nástenky neodišlo čitateľné")
+    s.bez_chyb()
+
+
 def skuska_c(s: Skuska) -> None:
     mama, otec, dcera = rodina(s)
     for z in (mama, otec, dcera):
@@ -1428,6 +1640,18 @@ def skuska_k(s: Skuska) -> None:
         z.ma_poznamku(f"{K}-spolocna")
         z.chod("nakupy")
         cakaj(lambda z=z: f"{K}-zoznam" in z.text(), "spoločný zoznam")
+    mama.chod("nastenka")
+    mama.s.get_by_role("radio", name="Spoločná").check(force=True)
+    mama.tl("Pridať na nástenku").click()
+    okno = mama.s.get_by_role("dialog")
+    okno.locator("textarea").fill(f"https://{K.lower()}.example/{K}-cesta")
+    okno.get_by_label("Názov").fill(f"{K}-odkaz")
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    for z in (otec, dcera):
+        z.chod("nastenka")
+        z.s.get_by_role("radio", name="Spoločná").check(force=True)
+        cakaj(lambda z=z: f"{K}-odkaz" in z.text(), "odkaz na spoločnej nástenke")
     otec.ma_poznamku(f"{K}-dospeli")
     mama.vsetko_odoslane()
     s.ok("kanáriky sú na všetkých zariadeniach, kde majú byť")
@@ -2622,9 +2846,9 @@ def skuska_x(s: Skuska) -> None:
     z.chod("nastavenia")
     s.over(z.s.locator("nav [aria-current]").locator("visible=true").inner_text().strip() == "Viac", "na obrazovke spod „Viac“ je na lište vyznačené Viac")
     z.tl("Upraviť lištu").click()
-    for _ in range(9):
+    for _ in range(10):
         z.tl("Nastavenia vyššie").click()
-    for modul in ("Nákupy", "Pripomienky", "Dôležité dni", "Recepty", "Rozpočet", "Nápady"):
+    for modul in ("Nákupy", "Pripomienky", "Nástenka", "Dôležité dni", "Recepty", "Rozpočet", "Nápady"):
         z.s.get_by_role("switch", name=modul).click()
     z.fot(str(s.priecinok / "x-lista.png"))
     z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()
@@ -3100,7 +3324,7 @@ def skuska_y3(s: Skuska) -> None:
     # Otvorená aplikácia na inej obrazovke. Prehliadač pustí zvuk, len keď sa človek stránky dotkol po tom, čo sa načítala
     # časť s upozorneniami; tá príde až chvíľu po otvorení, aby ho nezdržala.
     mama.chod("poznamky")
-    mama.s.locator("main > .miesto").first.wait_for(state="attached", timeout=30_000)
+    mama.s.locator("main > .pruhy > .miesto").first.wait_for(state="attached", timeout=30_000)
     mama.s.wait_for_timeout(1_000)
     mama.s.get_by_role("heading", level=1).first.click()
     mama.s.evaluate("""() => {
@@ -5321,7 +5545,7 @@ def skuska_u3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_b4, skuska_b5, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
 )}
 ZOSTAVA = Path()
 

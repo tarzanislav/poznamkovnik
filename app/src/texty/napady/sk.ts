@@ -57,7 +57,7 @@ export const sk = {
 
   rychly: {
     kam: 'Kam to patrí',
-    ciele: { poznamka: 'Poznámka', pripomienka: 'Pripomienka', nakup: 'Nákup', napad: 'Nápad', den: 'Dôležitý deň', vydavok: 'Výdavok' },
+    ciele: { poznamka: 'Poznámka', pripomienka: 'Pripomienka', nakup: 'Nákup', nastenka: 'Nástenka', napad: 'Nápad', den: 'Dôležitý deň', vydavok: 'Výdavok' },
     veci: (n: number) => sPoctom(n, 'vec', 'veci', 'vecí'),
     doplnit: 'Doplniť do poznámky',
     doplnitKam: 'Text pribudne na konci poznámky, ktorú vyberieš.',

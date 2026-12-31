@@ -1,9 +1,10 @@
-# 0024 – Nástenka: odkazy, súbory a fotky so symbolmi
+# 0024 – Dlaždice na lístku: odkazy, súbory a fotky so symbolmi
 
-- Stav: návrh z 31. 12. 2026 pre verziu 0.5.0. Vlastník 31. 12. súhlasil s rozdelením (0.4.0 lístky, 0.5.0 nástenka) a s kresbou na lístku. Plán na 1. až 4. 1. schválil.
+- Stav: od 31. 12. 2026 hotové vo vetve verzie 0.5.0 (okrem posielania na plochu počítača). Vlastník 31. 12. súhlasil s rozdelením (0.4.0 lístky, 0.5.0 odkazy, súbory a fotky na nich) a s kresbou na lístku. Plán na 1. až 4. 1. schválil.
 - Želanie vlastníka: na lístku majú byť aj odkazy a súbory „s peknou ikonkou a názvom“ vo viacerých stĺpcoch.
 - **Rozhodol vlastník:** symboly sa inštalujú s aplikáciou a medzi zariadeniami ide len meno symbolu. Súbory (PDF, Word, Excel) ostávajú len v počítači a neprenášajú sa. Kresba na lístku ostáva; keď dlaždíc pribudne, sama zmizne.
 - **Rozhodol vlastník:** medzi zariadeniami ide len krátky text a odkaz na to, čo už v aplikácii je. Platí to pre symboly aj pre zvuky: keby pribudol výber zvonenia, zvuky budú v inštalácii a prenesie sa len meno zvuku.
+- Rodinná Nástenka je niečo iné, má vlastný návrh ([0025](0025-nastenka.md)).
 
 ## Čo človek dostane
 
@@ -34,8 +35,9 @@
 
 | Riziko | Čo s ním |
 | --- | --- |
-| odkaz, ktorý spustí niečo iné než stránku | len `https:`, `http:`, `mailto:` a `tel:`; overí to stránka aj obal, ktorý odkaz otvára (0015) |
-| odkaz od iného člena rodiny, ktorý sa tvári ako niečo iné | pod názvom je malým písmom skutočná doména; kto ju zmeniť nevie, neoklame |
+| odkaz, ktorý spustí niečo iné než stránku | len `https:`, `http:`, `mailto:` a `tel:`; overí to stránka aj obal, ktorý odkaz otvára (0015). Pri čísle smú byť len číslice, pri e-maile len adresa bez ďalších údajov. |
+| cudzia stránka v okne aplikácie pre Android, ktoré nemá riadok s adresou | odkaz sa vždy otvorí v inej aplikácii (`src-tauri/src/lib.rs`) |
+| odkaz od iného člena rodiny, ktorý sa tvári ako niečo iné | pod názvom je malým písmom skutočná doména a z dlhej vždy koniec, lebo ten hovorí, komu patrí |
 | podstrčená cesta k súboru | stránka cestu nikdy nepozná ani neposiela, hovorí len `id`. Cestu si zapíše obal, keď ju človek sám pretiahne alebo vyberie v okne Windows. |
 | súbor, ktorý je program | nepridá sa: `exe`, `bat`, `cmd`, `ps1`, `vbs`, `js`, `lnk`, `msi`, `scr` a podobné; zoznam je v obale |
 | sieťová cesta (`\\server\…`), ktorá by poslala prihlásenie cudziemu počítaču | nepridá sa, len písmeno disku |
@@ -51,6 +53,17 @@
 ## Poslať na plochu počítača
 
 V telefóne bude pri poznámke a zozname „Na plochu počítača“. Žiadosť je malý záznam v mojom súkromnom priestore: druh, Id a počítač. Počítač ju pri najbližšom spojení splní a zmaže. Bez počítača s Windows v účte sa nič neponúka.
+
+## Čo sa pri programovaní zmenilo
+
+- **Povolené sú len vymenované druhy súborov** (dokumenty, obrázky, zvuk, video, súbory školských programov) a priečinky. Zoznam zakázaných by obišiel každý nový druh skriptu.
+- **Myšou sa dá pustiť súbor, nie odkaz z prehliadača.** Aby obal dostal cestu priamo od Windows a stránka ju nikdy nevidela, preberá ťahanie obal. Odkaz sa vloží (Ctrl + V) alebo napíše do poľa „Pridať riadok alebo odkaz“.
+- **Jeden vzhľad namiesto dvoch:** veľké symboly vedľa seba, na úzkom lístku samé prejdú na riadky.
+- **Mazanie:** po jednej v okne s ceruzkou alebo všetky naraz v ponuke lístka. Oboje sa pýta ešte raz. V aplikácii sa odobratý odkaz dá vrátiť.
+- Súbory sú len na lístku, v okne poznámky ich nevidno.
+- „Poslať na plochu počítača“ čaká; väčšinu z neho vyrieši Nástenka (0025).
+- **Ťahanie označeného textu myšou** v lístku zrejme nejde, lebo ťahanie preberá obal. Vystrihnúť a vložiť ide.
+- **Poznámka presunutá z rodiny späť ku mne na inom zariadení** stratí lístok aj jeho súbory: kam odišla, sa v rodine zámerne nezapisuje. Opačným smerom idú s ňou.
 
 ## Nerobí sa
 

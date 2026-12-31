@@ -42,6 +42,8 @@ export const de: Texty = {
 
   moduly: {
     prehlad: 'Übersicht',
+    nastenka: 'Pinnwand',
+    pripnutNaNastenku: 'An die Pinnwand heften',
     poznamky: 'Notizen',
     nakupy: 'Einkauf',
     pripomienky: 'Erinnerungen',

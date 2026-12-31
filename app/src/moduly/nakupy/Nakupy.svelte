@@ -255,6 +255,7 @@
       { text: t.podlaPridania, zaskrtnute: triedenie === 'rucne', akcia: () => nastavTriedenie('rucne') },
       { text: t.podlaAbecedy, zaskrtnute: triedenie === 'abeceda', akcia: () => nastavTriedenie('abeceda') },
       { text: t.poradie, ikona: 'obchod', akcia: () => (okno = { druh: 'poradie' }) },
+      ...(lista.zapnuty('nastenka') ? [{ text: txt().moduly.pripnutNaNastenku, ikona: 'nastenka' as const, akcia: () => void import('../nastenka/nacitaj').then((m) => m.nacitajUkony()).then((m) => m.pripni(vybrany, 'zoznam')) }] : []),
       ...(listky ? [listky.polozkaMenu('zoznam', vybrany.id)] : []),
       ...(lista.zapnuty('pripomienky') ? [{ text: txt().zapis.pripomenut, ikona: 'pripomienky' as const, akcia: () => (okno = { druh: 'pripomenut' }) }] : []),
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },

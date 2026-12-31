@@ -4,11 +4,12 @@
   import { txt } from '../lib/vzhlad.svelte'
   import Editor from '../moduly/poznamky/editor/Editor.svelte'
   import { wtxt } from '../moduly/windows/texty.svelte'
+  import { jeZjavnaAdresa } from '../lib/dlazdice'
+  import Dlazdice from './Dlazdice.svelte'
   import Obrazok from './Obrazok.svelte'
   import Pridat from './Pridat.svelte'
   import { povedz, stav } from './stav.svelte'
 
-  let { fotiek }: { fotiek: number } = $props()
   let lenCitanie = $state(false)
   let editor = $state<{ zaostri: () => void; pridajRiadok: (text: string) => boolean }>()
   // Kto lístok práve prilepil alebo naň prešiel klávesnicou, môže hneď písať. Kurzor, ktorý už niekde je, ostane tam.
@@ -19,19 +20,34 @@
     const casovac = editor && setTimeout(zaostri, 50)
     return () => (removeEventListener('focus', zaostri), clearTimeout(casovac))
   })
+  /** Vložená adresa je na lístku odkaz so symbolom, nie dlhý riadok textu. V poliach sa vkladá ako všade. */
+  function vlozene(e: ClipboardEvent) {
+    const co = e.clipboardData?.getData('text/plain') ?? ''
+    if (lenCitanie || (e.target as Element).closest('input') || !jeZjavnaAdresa(co)) return
+    e.preventDefault()
+    e.stopPropagation()
+    povedz({ co: 'pridajOdkaz', text: co })
+  }
+  function pridaj(co: string): boolean {
+    if (!jeZjavnaAdresa(co)) return editor?.pridajRiadok(co) ?? false
+    povedz({ co: 'pridajOdkaz', text: co })
+    return true
+  }
 </script>
 
+<svelte:document onpastecapture={vlozene} />
+
 {#if lenCitanie}<p class="oznam male">{txt().editor.lenNaCitanie}</p>{/if}
-{#if fotiek > 0}<button class="fotky" onclick={() => povedz({ co: 'otvor' })}>{wtxt().listok.fotky(fotiek)}</button>{/if}
 <div class="text" class:bez-nazvu={!stav.hlavicka?.nazov}>
   {#if stav.text}
     <Editor bind:this={editor} otvorena={stav.text.otvorena} nastroje={() => {}} lenCitanie={(a) => (lenCitanie = a)} />
+    <Dlazdice />
     <Obrazok klik={() => editor?.zaostri()} />
   {:else if stav.nejde}
     <p class="oznam male">{stav.nejde === 'obsah' ? txt().editor.textChyba : txt().editor.neotvorilaSa}</p>
   {/if}
 </div>
-{#if stav.text && !lenCitanie}<Pridat popis={wtxt().listok.pridatRiadok} pridaj={(co) => editor?.pridajRiadok(co) ?? false} />{/if}
+{#if stav.text && !lenCitanie}<Pridat popis={wtxt().listok.pridatRiadok} {pridaj} />{/if}
 
 <style>
   .text {
@@ -100,16 +116,5 @@
   .oznam {
     padding: 6px 14px;
     color: var(--text-2);
-  }
-  .fotky {
-    align-self: start;
-    margin: 0 0 4px 8px;
-    padding: 4px 6px;
-    border: 0;
-    background: none;
-    color: var(--pero);
-    font-weight: 590;
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 </style>

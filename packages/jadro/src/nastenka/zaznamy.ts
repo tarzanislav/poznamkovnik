@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: MPL-2.0
+//
+// Čo sa pri odkaze, nástenke a kartičke nesmie zapísať; rovnaké v jadre aj v jeho náhrade.
+
+import { Chyba } from '../chyby'
+import { DRUHY_KARTICIEK, DRUHY_PRIPNUTYCH, type Odkaz, TYPY_KODOV } from '../rozhranie'
+import { adresaOdkazu } from './adresa'
+
+export const NAJDLHSI_NAZOV_KARTICKY = 120
+export const NAJDLHSI_TEXT_KARTICKY = 2000
+export const NAJVIAC_ODKAZOV = 40
+
+type Surovy = Readonly<Record<string, unknown>>
+
+const zle = (co: string): never => {
+  throw new Chyba('neplatne', co)
+}
+const chyba = (h: unknown): boolean => h === undefined || h === null
+const jeAdresa = (h: unknown): boolean => typeof h === 'string' && adresaOdkazu(h) === h
+const jeText = (h: unknown, najviac: number): h is string => typeof h === 'string' && h.length <= najviac
+export const jeMenoSymbolu = (h: unknown): h is string => typeof h === 'string' && /^[a-z0-9][a-z0-9-]{0,39}$/u.test(h)
+export const jeFarba = (h: unknown): h is number => Number.isInteger(h) && (h as number) >= 0 && (h as number) <= 7
+
+function overVzhlad(z: Surovy): void {
+  if (!chyba(z['symbol']) && !jeMenoSymbolu(z['symbol'])) zle('symbol')
+  if (!chyba(z['farba']) && !jeFarba(z['farba'])) zle('farba')
+  if (!chyba(z['poradie']) && !jeText(z['poradie'], 200)) zle('poradie')
+}
+
+export function overOdkaz(o: Omit<Odkaz, 'id'>): void {
+  if (!jeText(o.nazov, NAJDLHSI_NAZOV_KARTICKY)) zle('nazov')
+  if (!jeAdresa(o.adresa)) zle('adresa')
+  overVzhlad(o as unknown as Surovy)
+}
+
+export function overNastenku(z: Surovy, nova: boolean): void {
+  if ((nova || z['nazov'] !== undefined) && !jeText(z['nazov'] ?? '', NAJDLHSI_NAZOV_KARTICKY)) zle('nazov')
+  overVzhlad(z)
+}
+
+/** Pri zmene sa overuje len to, čo prišlo; druh kartičky sa po založení nemení. */
+export function overKarticku(z: Surovy, nova: boolean): void {
+  const { druh, nazov, text, adresa } = z
+  if (nova ? !(DRUHY_KARTICIEK as readonly unknown[]).includes(druh) : druh !== undefined) zle('druh')
+  if ((nova || nazov !== undefined) && !jeText(nazov, NAJDLHSI_NAZOV_KARTICKY)) zle('nazov')
+  if ((nova || z['nastenka'] !== undefined) && (!jeText(z['nastenka'], 100) || z['nastenka'] === '')) zle('nastenka')
+  if (!chyba(text) && !jeText(text, NAJDLHSI_TEXT_KARTICKY)) zle('text')
+  if (nova ? druh === 'odkaz' : !chyba(adresa)) if (!jeAdresa(adresa)) zle('adresa')
+  if (nova && druh === 'kod' && (chyba(text) || text === '')) zle('text')
+  if (nova ? druh === 'kod' : !chyba(z['typ_kodu'])) if (!(TYPY_KODOV as readonly unknown[]).includes(z['typ_kodu'])) zle('typ_kodu')
+  if (nova && druh === 'vec' && (!(DRUHY_PRIPNUTYCH as readonly unknown[]).includes(z['vec_druh']) || !jeText(z['vec_id'], 100) || z['vec_id'] === '')) zle('vec')
+  if (!chyba(z['vec_kde']) && z['vec_kde'] !== 'rodina') zle('vec_kde')
+  if (!chyba(z['do']) && !/^\d{4}-\d{2}-\d{2}$/u.test(String(z['do']))) zle('do')
+  overVzhlad(z)
+}

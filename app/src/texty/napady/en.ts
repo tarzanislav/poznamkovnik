@@ -56,7 +56,7 @@ export const en: TextyNapadov = {
 
   rychly: {
     kam: 'Where it belongs',
-    ciele: { poznamka: 'Note', pripomienka: 'Reminder', nakup: 'Shopping', napad: 'Idea', den: 'Special day', vydavok: 'Expense' },
+    ciele: { poznamka: 'Note', pripomienka: 'Reminder', nakup: 'Shopping', nastenka: 'Board', napad: 'Idea', den: 'Special day', vydavok: 'Expense' },
     veci: (n) => `${n} ${tvarDvoch(n, 'item', 'items')}`,
     doplnit: 'Add to a note',
     doplnitKam: 'The text goes to the end of the note you choose.',

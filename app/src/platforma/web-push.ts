@@ -11,21 +11,22 @@ const SPRAVA_NAJVIAC = 5_000
 const zBajtov = (b: ArrayBuffer | null): Uint8Array => new Uint8Array(b ?? new ArrayBuffer(0))
 const zOdberu = (o: PushSubscription): OdberPrehliadaca => ({ adresa: o.endpoint, p256dh: zBajtov(o.getKey('p256dh')), auth: zBajtov(o.getKey('auth')) })
 
+/** Otázka na skript, ktorý práve riadi stránku a upozornenia; bez odpovede nič. */
+export async function opytajSaSkriptu<T>(kontajner: ServiceWorkerContainer, co: string): Promise<T | undefined> {
+  const skript = (await kontajner.getRegistration())?.active
+  if (!skript) return undefined
+  const { port1, port2 } = new MessageChannel()
+  return new Promise((hotovo) => {
+    const casovac = setTimeout(() => hotovo(undefined), SPRAVA_NAJVIAC)
+    port1.onmessage = ({ data }) => (clearTimeout(casovac), hotovo(data as T))
+    skript.postMessage(co, [port2])
+  })
+}
+
 export function webPush(kontajner: ServiceWorkerContainer, okolie: { readonly iphoneBezPlochy: () => boolean; readonly povod: string }): Required<Pick<ObalPlatformy, 'webPush' | 'ukazane'>> {
   const vie = 'PushManager' in globalThis && 'Notification' in globalThis
   const odber = async () => (await (await kontajner.getRegistration())?.pushManager.getSubscription()) ?? undefined
 
-  /** Otázka na skript, ktorý práve riadi upozornenia; bez odpovede nič. */
-  async function opytajSaSkriptu<T>(co: string): Promise<T | undefined> {
-    const skript = (await kontajner.getRegistration())?.active
-    if (!skript) return undefined
-    const { port1, port2 } = new MessageChannel()
-    return new Promise((hotovo) => {
-      const casovac = setTimeout(() => hotovo(undefined), SPRAVA_NAJVIAC)
-      port1.onmessage = ({ data }) => (clearTimeout(casovac), hotovo(data))
-      skript.postMessage(co, [port2])
-    })
-  }
 
   return {
     webPush: {
@@ -66,6 +67,6 @@ export function webPush(kontajner: ServiceWorkerContainer, okolie: { readonly ip
       ulozVyzvu: async (vyzva) => void (await kontajner.getRegistration())?.active?.postMessage({ vyzva }),
     },
 
-    ukazane: async () => (await opytajSaSkriptu<readonly UkazaneUpozornenie[]>('ukazane')) ?? [],
+    ukazane: async () => (await opytajSaSkriptu<readonly UkazaneUpozornenie[]>(kontajner, 'ukazane')) ?? [],
   }
 }

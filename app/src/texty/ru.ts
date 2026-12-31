@@ -44,6 +44,8 @@ export const ru: Texty = {
 
   moduly: {
     prehlad: 'Обзор',
+    nastenka: 'Доска',
+    pripnutNaNastenku: 'Закрепить на доске',
     poznamky: 'Заметки',
     nakupy: 'Покупки',
     pripomienky: 'Напоминания',

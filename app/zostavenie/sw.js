@@ -116,6 +116,7 @@ self.addEventListener('message', (udalost) => {
   if (sprava === 'vrat') odpovedz(predosla().then(async (m) => (await zapisStav('pouzi', m), !!m)))
   if (sprava === 'stav') odpovedz(Promise.all([predosla(), pouzivana()]).then(([p, u]) => ({ predosla: !!p, vratena: u !== ZASOBAREN })))
   if (sprava === 'ukazane') odpovedz(ohlasUkazane())
+  if (sprava === 'zdielane') odpovedz(vydajZdielane())
   if (data?.vyzva) udalost.waitUntil(zapisStav('vyzva', JSON.stringify(data.vyzva)))
   const subor = data?.doplnit
   if (Object.hasOwn(NA_VYZIADANIE, subor ?? '')) {
@@ -128,9 +129,31 @@ self.addEventListener('message', (udalost) => {
   }
 })
 
+/**
+ * „Zdieľať → Poznámkovník“ z inej aplikácie: systém pošle text ako formulár. Preberie ho tento skript, na server nejde;
+ * aplikácia si ho hneď po otvorení vypýta správou „zdielane“ a tým sa zmaže; starý text už nevydá (docs/rozhodnutia/0025).
+ */
+async function prijmiZdielane(request) {
+  try {
+    const f = await request.formData()
+    const pole = (meno) => String(f.get(meno) ?? '').slice(0, 20_000)
+    await zapisStav('zdielane', JSON.stringify({ kedy: Date.now(), nazov: pole('title'), text: [pole('text'), pole('url')].filter(Boolean).join('\n') }))
+  } catch {
+    // Aj bez textu sa má aplikácia otvoriť.
+  }
+  return Response.redirect('/?zdielane', 303)
+}
+
+async function vydajZdielane() {
+  const z = await citajStav('zdielane')
+  await zapisStav('zdielane')
+  return z && Date.now() - JSON.parse(z).kedy < 10 * 60_000 ? z : undefined
+}
+
 self.addEventListener('fetch', (udalost) => {
   const { request } = udalost
   const adresa = new URL(request.url)
+  if (request.method === 'POST' && adresa.origin === self.location.origin && adresa.pathname === '/zdielat') return udalost.respondWith(prijmiZdielane(request))
   // Synchronizácia a všetko cudzie ide mimo tohto skriptu.
   if (request.method !== 'GET' || adresa.origin !== self.location.origin || ['/sw.js', '/verzia.json'].includes(adresa.pathname)) return
   udalost.respondWith(

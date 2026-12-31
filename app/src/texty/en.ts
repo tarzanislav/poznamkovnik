@@ -42,6 +42,8 @@ export const en: Texty = {
 
   moduly: {
     prehlad: 'Overview',
+    nastenka: 'Board',
+    pripnutNaNastenku: 'Pin to the board',
     poznamky: 'Notes',
     nakupy: 'Shopping',
     pripomienky: 'Reminders',

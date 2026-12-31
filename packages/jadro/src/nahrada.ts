@@ -10,6 +10,8 @@ import { KolekciaNahrady, type Menitelne, type MoznostiProstredia, polia, Pridel
 import { naplnRecepty, ReceptyNahrady } from './nahrada/recepty'
 import { LudiaNahrady, naplnLudi } from './dni/nahrada'
 import { NapadyNahrady, naplnNapady } from './napady/nahrada'
+import { NastenkyNahrady } from './nastenka/nahrada'
+import { overOdkaz } from './nastenka/zaznamy'
 import { naplnRozpocet, RozpoctyNahrady } from './rozpocet/nahrada'
 import { odkazyNahrady, type OvladanieOdkazov } from './odkazy/nahrada'
 import { kolkoPolozky, mnozstvoPolozky, pridajPrispevky, spojMnozstva, spojPoznamky } from './moduly/mnozstvo'
@@ -37,6 +39,7 @@ import {
   type NoveVNakupe,
   type NovaPolozka,
   type Obchod,
+  type Odkaz,
   type Okruh,
   type OtvorenaPoznamka,
   type PamatPolozky,
@@ -199,6 +202,16 @@ class PoznamkyNahrady implements Poznamky {
       if ('stitky' in c) c.stitky ??= []
       if ('prilohy' in c) c.prilohy ??= []
       this.sklad.zmen(id, c)
+    })
+  }
+
+  zmenOdkazy(id: Id, zmena: Readonly<Record<Id, Omit<Odkaz, 'id'> | null>>): Promise<Vratitelne> {
+    return this.priestor.p.zapis(() => {
+      for (const o of Object.values(zmena)) if (o !== null) overOdkaz(o)
+      const predtym = this.sklad.najdi(id).odkazy ?? []
+      const odkazy = [...predtym.filter((o) => !(o.id in zmena)), ...Object.entries(zmena).flatMap(([k, o]) => (o === null ? [] : [{ ...o, id: k }]))]
+      this.sklad.zmen(id, { odkazy: odkazy.sort((a, b) => (a.poradie < b.poradie ? -1 : 1)) })
+      return this.priestor.p.vratitelne(() => this.sklad.zmen(id, { odkazy: predtym }))
     })
   }
 
@@ -458,6 +471,7 @@ class PriestorNahrady implements Priestor {
   readonly terminy: TerminyNahrady
   readonly recepty: ReceptyNahrady
   readonly rozpocty: RozpoctyNahrady
+  readonly nastenky: NastenkyNahrady
   readonly mojiLudia: LudiaNahrady | undefined
   readonly mojeNapady: NapadyNahrady | undefined
   readonly id: IdPriestoru
@@ -472,6 +486,7 @@ class PriestorNahrady implements Priestor {
     this.recepty = new ReceptyNahrady(p, this, (x) => jadro.priestorNahrady(x).recepty)
     const okruh = info.druh === 'sukromny' ? 'vsetci' : 'dospeli'
     this.rozpocty = new RozpoctyNahrady(p, this, okruh, () => this.info.nahliadni().okruhy.includes(okruh), (x) => jadro.priestorNahrady(x).rozpocty)
+    this.nastenky = new NastenkyNahrady(p, this, (x) => jadro.priestorNahrady(x).nastenky)
     this.mojiLudia = info.druh === 'sukromny' ? new LudiaNahrady(p, this) : undefined
     this.mojeNapady = info.druh === 'sukromny' ? new NapadyNahrady(p, this) : undefined
   }
@@ -778,6 +793,7 @@ function vytvorJadro(p: Prostredie, s: { ukazka: boolean; rodina: boolean; spolo
         }
         return h as Hodnota<T>
       },
+      nacitajZariadenie: async <T>(kluc: string, predvolene: T) => (nastaveniaZariadenia.get(kluc)?.hodnota() ?? predvolene) as T,
       nastavZariadenie: (kluc, hodnota) =>
         p.zapis(() => {
           const h = nastaveniaZariadenia.get(kluc)

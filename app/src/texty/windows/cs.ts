@@ -9,7 +9,7 @@ export const cs: TextyWindows = {
     prilepit: 'Přilepit na plochu',
     zlozit: 'Sundat z plochy',
     zlozitVsetky: 'Sundat všechny lístky',
-    pridatRiadok: 'Přidat řádek',
+    pridatRiadok: 'Přidat řádek nebo odkaz',
     kresba: 'Kresba',
     bezKresby: 'Bez kresby',
     pridatPripomienku: 'Přidat připomínku',
@@ -25,7 +25,6 @@ export const cs: TextyWindows = {
     poZapnuti: 'Po zapnutí počítače budou lístky na ploše, jen když se Poznámkovník spouští s Windows.',
     zapnut: 'Zapnout',
     neulozene: 'Ještě se to neuložilo. Nech lístek na ploše, zkouší se to znovu.',
-    fotky: (n) => (n === 1 ? 'Fotka je v Poznámkovníku' : `Fotky (${n}) jsou v Poznámkovníku`),
   },
 
   nastavenie: {

@@ -56,7 +56,7 @@ export const de: TextyNapadov = {
 
   rychly: {
     kam: 'Wohin damit',
-    ciele: { poznamka: 'Notiz', pripomienka: 'Erinnerung', nakup: 'Einkauf', napad: 'Idee', den: 'Wichtiger Tag', vydavok: 'Ausgabe' },
+    ciele: { poznamka: 'Notiz', pripomienka: 'Erinnerung', nakup: 'Einkauf', nastenka: 'Pinnwand', napad: 'Idee', den: 'Wichtiger Tag', vydavok: 'Ausgabe' },
     veci: (n) => `${n} ${tvarDvoch(n, 'Sache', 'Sachen')}`,
     doplnit: 'Zu einer Notiz hinzufügen',
     doplnitKam: 'Der Text kommt ans Ende der Notiz, die du auswählst.',

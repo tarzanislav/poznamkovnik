@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: MPL-2.0
+import type { Karticka } from '@poznamkovnik/jadro'
+import { describe, expect, it } from 'vitest'
+import { mriezkaQr } from '../src/moduly/rodina/qr'
+import { ciary, platnyEan, typKodu } from '../src/moduly/nastenka/kody'
+import { kartickaZTextu } from '../src/moduly/nastenka/ukony'
+import { castiOznamu, druhZapisu, inaFarba, jePlatna, menoWifi, symbolKodu, zoradKarticky } from '../src/moduly/nastenka/logika'
+
+describe('čo je napísaný text', () => {
+  it('odkaz, kód alebo oznam', () => {
+    for (const t of ['kahoot.it', 'https://skola.example/a?b=1', 'www.edupage.org', 'Kvíz: https://kahoot.it/x', 'jedalen@skola.example'.replace('@', '.')]) expect(druhZapisu(t), t).toBe('odkaz')
+    for (const t of ['8594001021499', 'WIFI:S:Doma;T:WPA;P:x;;', ' 12345678 ']) expect(druhZapisu(t), t).toBe('kod')
+    for (const t of ['Plavky v piatok', '14.', '8.30', '0905 123 456', 'Test\nhttps://skola.example', 'Prídem.', 'javascript:alert(1)', '']) expect(druhZapisu(t), t).toBe('oznam')
+    expect(druhZapisu('ABC-1', true)).toBe('kod')
+  })
+  it('kde sa druh nedá opraviť, slovo s bodkou odkaz nie je', () => {
+    for (const t of ['Dr.Max', 'faktura.pdf', 'kup.mlieko']) expect(kartickaZTextu(t), t).toMatchObject({ druh: 'oznam', nazov: t })
+    for (const t of ['kahoot.it', 'skola.example/a', 'Kvíz https://a.example/']) expect(kartickaZTextu(t).druh, t).toBe('odkaz')
+  })
+  it('prvý riadok oznamu je veľký a nič sa nestratí', () => {
+    expect(castiOznamu('Test bude 14. januára\nzopakovať si siete')).toEqual({ nazov: 'Test bude 14. januára', text: 'zopakovať si siete' })
+    expect(castiOznamu('Plavky')).toEqual({ nazov: 'Plavky', text: '' })
+    const dlhy = 'slovo '.repeat(60).trim()
+    expect(castiOznamu(dlhy).text).toBe(dlhy)
+  })
+  it('meno Wi-Fi siete z kódu, aj so špeciálnymi znakmi; heslo sa neukazuje', () => {
+    expect(menoWifi('WIFI:S:Doma-hostia;T:WPA;P:tajne;;')).toBe('Doma-hostia')
+    expect(menoWifi('WIFI:T:WPA;P:a;S:U\\;nas\\\\;;')).toBe('U;nas\\')
+    expect(menoWifi('https://a.example')).toBeUndefined()
+    expect(symbolKodu('WIFI:S:x;;', 'qr')).toBe('internet')
+  })
+})
+
+describe('poradie, platnosť a farba', () => {
+  const k = (id: string, poradie: string, do_?: string) => ({ id, poradie, ...(do_ ? { do: do_ } : {}) }) as Karticka
+  it('nová je prvá, v posledný deň ešte platí', () => {
+    expect(zoradKarticky([k('1', 'a0'), k('2', 'a2'), k('3', 'a1')]).map((x) => x.id)).toEqual(['2', '3', '1'])
+    expect(jePlatna(k('1', 'a', '2026-12-31'), '2026-12-31' as never)).toBe(true)
+    expect(jePlatna(k('1', 'a', '2026-12-30'), '2026-12-31' as never)).toBe(false)
+    expect(jePlatna(k('1', 'a'), '2026-12-31' as never)).toBe(true)
+  })
+  it('dve kartičky za sebou nemajú rovnakú farbu', () => {
+    for (let i = 0; i < 1; i += 0.05) expect(inaFarba(3, () => i)).not.toBe(3)
+  })
+})
+
+describe('čiarové kódy', () => {
+  it('pridlhý text sa do QR kódu nezmestí, ale nič nezhodí', () => {
+    expect(mriezkaQr('ж'.repeat(1300))).toBeDefined()
+    expect(mriezkaQr('ж'.repeat(1500))).toBeUndefined()
+  })
+  // Šírky podľa noriem GS1; tie isté obrazce prečítala aj nezávislá čítačka (zxing).
+  it('EAN má pevnú dĺžku, okrajové a stredné čiary; zlá kontrolná číslica sa nenakreslí', () => {
+    const s = ciary('8594001021499', 'ean13')!
+    expect(s).toHaveLength(59)
+    expect(s.reduce((a, b) => a + b, 0)).toBe(95)
+    expect([...s.slice(0, 3), ...s.slice(27, 32), ...s.slice(-3)]).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+    expect(ciary('8594001021498', 'ean13')).toBeUndefined()
+    expect(ciary('96385074', 'ean8')!.reduce((a, b) => a + b, 0)).toBe(67)
+    expect(platnyEan('96385074')).toBe(true)
+  })
+  it('Code 128: číslice úsporne, písmená aj zmes, začiatok a koniec podľa normy', () => {
+    const s = ciary('1234567890', 'code128')!
+    expect(s.slice(0, 6).join('')).toBe('211232')
+    expect(s.slice(-7).join('')).toBe('2331112')
+    expect(s.reduce((a, b) => a + b, 0)).toBe(11 * (1 + 5 + 1) + 13)
+    for (const t of ['A', 'AB-12345', '12345', 'x'.repeat(60)]) expect(ciary(t, 'code128'), t).toBeDefined()
+    for (const t of ['ž', '', 'x'.repeat(61)]) expect(ciary(t, 'code128'), t).toBeUndefined()
+  })
+  it('ručne napísané číslo dostane kód, aký býva na karte', () => {
+    expect([typKodu('8594001021499'), typKodu('96385074'), typKodu('1234567890'), typKodu('Ahoj svet'), typKodu('WIFI:S:x;;')]).toEqual(['ean13', 'ean8', 'code128', 'qr', 'qr'])
+  })
+})

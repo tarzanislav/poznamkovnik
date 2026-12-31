@@ -1,4 +1,31 @@
 {
+  "0.5.0": {
+    "sk": [
+      "Nová časť Nástenka: odkazy, oznamy, QR kódy aj karty do obchodu, len pre teba alebo pre celú rodinu.",
+      "Nástenku ukážeš aj na tabuli či projektore a žiaci si odkaz načítajú z QR kódu.",
+      "Odkazy na stránky si pridáš aj k poznámke."
+    ],
+    "cs": [
+      "Nová část Nástěnka: odkazy, vzkazy, QR kódy i karty do obchodu, jen pro tebe nebo pro celou rodinu.",
+      "Nástěnku ukážeš i na tabuli nebo projektoru a žáci si odkaz načtou z QR kódu.",
+      "Odkazy na stránky si přidáš i k poznámce."
+    ],
+    "en": [
+      "New: the board. Links, messages, QR codes and store cards, just for you or for the whole family.",
+      "Show the board on a projector and pupils can open a link by scanning its QR code.",
+      "You can add links to notes too."
+    ],
+    "de": [
+      "Neu: die Pinnwand. Links, Zettel, QR-Codes und Kundenkarten, nur für dich oder für die ganze Familie.",
+      "Zeig die Pinnwand am Beamer, und die Schüler öffnen einen Link über den QR-Code.",
+      "Auch an Notizen kannst du Links anhängen."
+    ],
+    "ru": [
+      "Новый раздел «Доска»: ссылки, объявления, QR-коды и карты магазинов только для тебя или для всей семьи.",
+      "Доску можно показать на проекторе, а ученики откроют ссылку по QR-коду.",
+      "Ссылки можно добавить и к заметке."
+    ]
+  },
   "0.4.0": {
     "sk": [
       "Keď ti niekto z rodiny pridelí pripomienku, telefón sa ozve, aj keď je aplikácia zavretá.",

@@ -6,12 +6,13 @@
   import { jadro, kodChyby, skus } from '../../lib/app.svelte'
   import { kedy } from '../../lib/cas'
   import { cesta, chod, vymen } from '../../lib/cesta.svelte'
+  import { textyDlazdic } from '../../lib/dlazdice'
   import { sledujListu } from '../../lib/lista.svelte'
   import { jeOkno, pocas, strazCinnost } from '../../lib/pokoj'
   import { strazRozpisane } from '../../lib/rozpisane'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
-  import { txt } from '../../lib/vzhlad.svelte'
+  import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
   import { rastie } from '../../lib/rastie'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -75,6 +76,8 @@
   let taha = $state(false)
   /** Názov poznámky, na ktorú sa má pripomenúť. */
   let pripomina = $state<string>()
+  /** Otvorené okno na nový odkaz. */
+  let pridavaOdkaz = $state(false)
   const lista = sledujListu()
   /** Lístok na ploche má len aplikácia vo Windows. */
   let listky = $state.raw<typeof import('../windows/listky.svelte')>()
@@ -159,7 +162,7 @@
     void radFotiek
       .then(async () => {
         const teraz = await kniha.jedna(id).pripravene()
-        if (teraz && !teraz.zmazane && teraz.prilohy.length === 0 && !(await kniha.text(id)).trim()) await kniha.zmaz(id)
+        if (teraz && !teraz.zmazane && teraz.prilohy.length === 0 && !teraz.odkazy && !(await kniha.text(id)).trim()) await kniha.zmaz(id)
       })
       .catch(() => {})
   })
@@ -274,6 +277,7 @@
     const v: PolozkaMenu[] = lenCitanie ? [] : [{ text: t.fotka, ikona: 'obrazok', akcia: () => vyberFotky.click() }]
     // Výber súboru na Androide fotoaparát už neponúka, preto má vlastnú položku. Na počítači by otvorila to isté okno.
     if (!lenCitanie && dotykom) v.unshift({ text: t.odfotit, ikona: 'fotka', akcia: () => fotoaparat.click() })
+    if (!lenCitanie) v.push({ text: textyDlazdic(vzhlad.teraz.jazyk).pridatOdkaz, ikona: 'odkaz', akcia: () => (pridavaOdkaz = true) })
     if (rodina.hodnota && jadro().sukromny) {
       const lenDospeli = jeRodinna && p.okruh === 'dospeli'
       if (!jeRodinna || lenDospeli) v.push({ text: lenDospeli ? t.zDospelych : t.doRodiny, ikona: 'rodina', akcia: () => void presun('vsetci') })
@@ -281,6 +285,7 @@
       if (!lenDospeli && infoRodiny.hodnota?.okruhy.includes('dospeli')) v.push({ text: t.doDospelych, ikona: 'zamok', akcia: () => void presun('dospeli') })
       if (jeRodinna) v.push({ text: t.zRodiny, ikona: 'clovek', akcia: () => void presun('ja') })
     }
+    if (lista.zapnuty('nastenka')) v.push({ text: txt().moduly.pripnutNaNastenku, ikona: 'nastenka', akcia: () => void import('../nastenka/nacitaj').then((m) => m.nacitajUkony()).then((m) => m.pripni(p, 'poznamka')) })
     if (listky) v.push(listky.polozkaMenu('poznamka', id))
     if (lista.zapnuty('pripomienky')) v.push({ text: txt().zapis.pripomenut, ikona: 'pripomienky', akcia: () => (pripomina = nazov.trim() || nahlad(p, txt()).nazov) })
     if (platforma.vieZdielat) v.push({ text: t.zdielat, ikona: 'zdielat', akcia: () => void posli() })
@@ -388,6 +393,9 @@
           <div class="fotky">
             {#await nacitajFotky() then Fotky}<Fotky {poznamka} rodinna={jeRodinna} mozeMenit={!lenCitanie} />{:catch}<p class="male tlmene">{txt().editor.fotkaNadpis}</p>{/await}
           </div>
+        {/if}
+        {#if poznamka.odkazy || pridavaOdkaz}
+          {#await import('./odkazy/Odkazy.svelte') then { default: Odkazy }}<div class="odkazy"><Odkazy {poznamka} mozeMenit={!lenCitanie} pridava={pridavaOdkaz} dopridane={() => (pridavaOdkaz = false)} /></div>{/await}
         {/if}
         {#if pridavaSa > 0}<p class="oznam" role="status"><Ikona meno="obrazok" velkost={22} />{txt().editor.pridavaSaFotka(pridavaSa)}</p>{/if}
 
@@ -556,7 +564,8 @@
   .zNapadu:hover {
     background: var(--papier-2);
   }
-  .fotky {
+  .fotky,
+  .odkazy {
     padding: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-2));
   }
   /* Kam sa dá súbor pustiť. Slovami to netreba: prehliadač pri kurzore ukáže, že sa súbor skopíruje. */

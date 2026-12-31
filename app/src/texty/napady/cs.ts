@@ -56,7 +56,7 @@ export const cs: TextyNapadov = {
 
   rychly: {
     kam: 'Kam to patří',
-    ciele: { poznamka: 'Poznámka', pripomienka: 'Připomínka', nakup: 'Nákup', napad: 'Nápad', den: 'Důležitý den', vydavok: 'Výdaj' },
+    ciele: { poznamka: 'Poznámka', pripomienka: 'Připomínka', nakup: 'Nákup', nastenka: 'Nástěnka', napad: 'Nápad', den: 'Důležitý den', vydavok: 'Výdaj' },
     veci: (n) => sPoctom(n, 'věc', 'věci', 'věcí'),
     doplnit: 'Doplnit do poznámky',
     doplnitKam: 'Text přibude na konci poznámky, kterou vybereš.',

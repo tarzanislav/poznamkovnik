@@ -387,10 +387,12 @@
 .pastel0, .pastel1, .pastel2, .pastel3, .pastel4, .pastel5, .pastel6, .pastel7 {
   --f-listok: oklch(var(--zlp) 0.032 var(--odtien));
   --f-paska: oklch(var(--zsl) 0.075 var(--odtien));
+  --f-symbol: oklch(80% 0.115 var(--odtien));
 }
 .pastel7 {
   --f-listok: oklch(var(--zlp) 0.01 75);
   --f-paska: oklch(var(--zsl) 0.02 75);
+  --f-symbol: oklch(84% 0.015 75);
 }
 
 :root {

@@ -20,7 +20,7 @@ export const sk = {
     nastavenie: 'Farba a ďalšie možnosti',
     otvorit: 'Otvoriť v Poznámkovníku',
     /** Pole dole na lístku s poznámkou. */
-    pridatRiadok: 'Pridať riadok',
+    pridatRiadok: 'Pridať riadok alebo odkaz',
     kresba: 'Kresba',
     bezKresby: 'Bez kresby',
     pridatPripomienku: 'Pridať pripomienku',
@@ -33,7 +33,6 @@ export const sk = {
     poZapnuti: 'Po zapnutí počítača budú lístky na ploche, len keď sa Poznámkovník spúšťa s Windows.',
     zapnut: 'Zapnúť',
     neulozene: 'Ešte sa to neuložilo. Nechaj lístok na ploche, skúša sa to znova.',
-    fotky: (n: number) => (n === 1 ? 'Fotka je v Poznámkovníku' : `Fotky (${n}) sú v Poznámkovníku`),
   },
 
   nastavenie: {

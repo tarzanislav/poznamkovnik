@@ -52,6 +52,11 @@ internal class TextArg {
 }
 
 @InvokeArg
+internal class OdkazArg {
+  lateinit var adresa: String
+}
+
+@InvokeArg
 internal class SuborArg {
   lateinit var nazov: String
   lateinit var typ: String
@@ -272,6 +277,24 @@ class ObalPlugin(private val aktivita: Activity) : Plugin(aktivita) {
     praca(invoke, null) {
       val schranka = aktivita.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
       schranka.setPrimaryClip(ClipData.newPlainText("Poznámkovník", a.text))
+      JSObject()
+    }
+  }
+
+  /** Odkaz z aplikácie, vždy do inej. Volá ho len Rust (lib.rs), webová časť naň povolenie nemá. */
+  @Command
+  fun odkazOtvor(invoke: Invoke) {
+    val a = argumenty(invoke, OdkazArg::class.java) ?: return
+    praca(invoke, null) {
+      val adresa = Uri.parse(a.adresa)
+      val zamer = when (adresa.scheme) {
+        "https", "http" -> Intent(Intent.ACTION_VIEW, adresa).addCategory(Intent.CATEGORY_BROWSABLE)
+        "mailto" -> Intent(Intent.ACTION_SENDTO, adresa)
+        // Číslo sa len predvyplní, zavolať musí človek sám.
+        "tel" -> Intent(Intent.ACTION_DIAL, adresa)
+        else -> throw IllegalArgumentException()
+      }
+      aktivita.startActivity(zamer)
       JSObject()
     }
   }

@@ -1,12 +1,13 @@
 {
   "name": "@poznamkovnik/jadro",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "license": "MPL-2.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./nahrada": "./src/nahrada.ts"
+    "./nahrada": "./src/nahrada.ts",
+    "./nastenka": "./src/nastenka/index.ts"
   },
   "scripts": {
     "typy": "tsc -p tsconfig.json"

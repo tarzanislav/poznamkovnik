@@ -46,7 +46,7 @@ export function pripomienky(jadro: Jadro, zacate: () => boolean, posli: (s: DoLi
   }
 
   $effect(() => {
-    if (zacate()) posli({ co: 'hlavicka', druh: 'pripomienky', nazov: ptxt().pripomienky, meno: ptxt().pripomienky, fotiek: 0 })
+    if (zacate()) posli({ co: 'hlavicka', druh: 'pripomienky', nazov: ptxt().pripomienky, meno: ptxt().pripomienky })
   })
   const skupiny = $derived.by<readonly SkupinaUloh[]>(() => {
     const [t, kod] = [ptxt(), txt().kod]
@@ -108,7 +108,7 @@ export function dolezite(zacate: () => boolean, posli: (s: DoListka) => void): (
   const dnes = $derived(denSuboru(new Date(cas.teraz)))
   $effect(() => {
     const nazov = txt().moduly.dni
-    if (zacate()) posli({ co: 'hlavicka', druh: 'dni', nazov, meno: nazov, fotiek: 0 })
+    if (zacate()) posli({ co: 'hlavicka', druh: 'dni', nazov, meno: nazov })
   })
   $effect(() => {
     if (!zacate() || !ludia.nacitane) return

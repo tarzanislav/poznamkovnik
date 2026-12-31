@@ -86,6 +86,7 @@
     return [
       { text: t.naplanovat, ikona: 'kalendar', akcia: () => (okno = 'jedlo') },
       { text: t.poslat, ikona: 'zdielat', akcia: () => void posli() },
+      ...(!zoZbierky && lista.zapnuty('nastenka') ? [{ text: txt().moduly.pripnutNaNastenku, ikona: 'nastenka' as const, akcia: () => void import('../nastenka/nacitaj').then((m) => m.nacitajUkony()).then((m) => m.pripni(recept, 'recept')) }] : []),
       ...(naTlac() ? [{ text: t.vytlacit, ikona: 'tlacit' as const, akcia: () => void platforma.vytlac() }] : []),
       ...(volbaKomu ? [{ text: t.komu, ikona: spolocny ? ('rodina' as const) : ('clovek' as const), akcia: () => (okno = 'komu') }] : []),
       ...(zoZbierky ? [] : [{ text: t.zmazat, ikona: 'kos' as const, nebezpecne: true, akcia: () => void zmaz() }]),

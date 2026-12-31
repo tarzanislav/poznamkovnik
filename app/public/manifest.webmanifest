@@ -18,6 +18,12 @@
     { "src": "/ikony/maskovatelna-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/ikona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
+  "share_target": {
+    "action": "/zdielat",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
   "shortcuts": [
     { "name": "Poznámky", "url": "/#/poznamky", "icons": [{ "src": "/ikony/ikona-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Nákup", "url": "/#/nakupy", "icons": [{ "src": "/ikony/ikona-192.png", "sizes": "192x192", "type": "image/png" }] }

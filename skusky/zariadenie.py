@@ -16,7 +16,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from playwright.sync_api import Browser, BrowserContext, Page, Playwright, TimeoutError as PlaywrightTimeoutError, expect
+from playwright.sync_api import Browser, BrowserContext, Locator, Page, Playwright, TimeoutError as PlaywrightTimeoutError, expect
 
 # Tri porty za sebou, tie isté ako v sluzby.mjs. Iný prvý port dovolí dve skúšobne naraz.
 PORT = int(os.environ.get("SKUSKY_PORT", 4873))
@@ -221,7 +221,7 @@ class Zariadenie:
         self.s.get_by_role("heading", name="Poznámky", exact=True).wait_for()
 
     def chod(self, modul: str) -> None:
-        nazov = {"prehlad": "Prehľad", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rozpocet": "Rozpočet", "napady": "Nápady", "ucitel": "Pre učiteľov", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
+        nazov = {"prehlad": "Prehľad", "nastenka": "Nástenka", "poznamky": "Poznámky", "nakupy": "Nákupy", "pripomienky": "Pripomienky", "dni": "Dôležité dni", "rozpocet": "Rozpočet", "napady": "Nápady", "ucitel": "Pre učiteľov", "rodina": "Rodina", "recepty": "Recepty", "nastavenia": "Nastavenia"}[modul]
         lista = self.s.get_by_role("navigation")
         priamo, viac = lista.get_by_text(nazov, exact=True), lista.get_by_text("Viac", exact=True)
         # Z otvorenej poznámky na telefóne vedie cesta cez Späť, lišta tam nie je.
@@ -485,9 +485,9 @@ class Zariadenie:
 
     # ───────── Párovanie ─────────
 
-    def nastav_kameru(self, od: "Zariadenie") -> None:
+    def nastav_kameru(self, od: "Zariadenie", obraz: Locator | None = None) -> None:
         """Pred fotoaparát dá skutočný obraz obrazovky druhého zariadenia s QR kódom."""
-        obraz = od.s.locator("svg[aria-label='Kód na nasnímanie druhým zariadením']")
+        obraz = obraz or od.s.locator("svg[aria-label='Kód na nasnímanie druhým zariadením']")
         obraz.wait_for()
         cesta = self.kamera.with_suffix(".png")
         obraz.screenshot(path=str(cesta))

@@ -4,18 +4,21 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { kniznica } from '../lib/loro'
 import { nastavVzhlad } from '../lib/vzhlad.svelte'
-import { type DoListka, type DruhListka, type DenNaListku, type OdListka, poRade, type SkupinaUloh, type VecNaListku } from './spravy'
+import { type DlazdicaNaListku, type DoListka, type DruhListka, type DenNaListku, type OdListka, poRade, type PrecoNie, type SkupinaUloh, type VecNaListku } from './spravy'
 import type { TextNaListku } from './text-na-listku'
 
 let farba = $state(0)
 let zvuk = $state(false)
 let kresba = $state<string>()
-let hlavicka = $state.raw<{ readonly druh: DruhListka; readonly nazov: string; readonly meno: string; readonly fotiek: number }>()
+let hlavicka = $state.raw<{ readonly druh: DruhListka; readonly nazov: string; readonly meno: string }>()
 let text = $state.raw<TextNaListku>()
 let nejde = $state<'obsah' | 'ina'>()
 let veci = $state.raw<readonly VecNaListku[]>()
 let ulohy = $state.raw<readonly SkupinaUloh[]>()
 let dni = $state.raw<readonly DenNaListku[]>()
+let dlazdice = $state.raw<readonly DlazdicaNaListku[]>([])
+/** Prečo sa odkaz alebo súbor nepridal či neotvoril. */
+let dlazdicaNejde = $state<PrecoNie>()
 let zlyhalo = $state(false)
 /** Napísané, čo ešte nie je v zariadení. */
 let caka = $state(false)
@@ -50,6 +53,15 @@ export const stav = {
   },
   get dni() {
     return dni
+  },
+  get dlazdice() {
+    return dlazdice
+  },
+  get dlazdicaNejde() {
+    return dlazdicaNejde
+  },
+  set dlazdicaNejde(preco) {
+    dlazdicaNejde = preco
   },
   get caka() {
     return caka
@@ -114,6 +126,12 @@ async function prijmi(s: DoListka): Promise<void> {
       return
     case 'dni':
       dni = s.dni
+      return
+    case 'dlazdice':
+      dlazdice = s.dlazdice
+      return
+    case 'dlazdicaNejde':
+      dlazdicaNejde = s.preco
       return
     case 'zlyhalo':
       zlyhalo = true

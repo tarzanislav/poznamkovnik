@@ -13,7 +13,8 @@ use tauri::ipc::Channel;
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::webview::{Color, NewWindowResponse};
 use tauri::{
-    AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
+    AppHandle, DragDropEvent, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    WindowEvent, Wry,
 };
 use windows::core::{BOOL, HSTRING};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
@@ -34,7 +35,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
 };
 
-use super::{chyba, listky_v_ponuke, system, Vysledok};
+use super::subory::Prijate;
+use super::{chyba, listky_v_ponuke, system, Obal, Vysledok};
 
 /// Rovnaký strop má stránka (app/src/moduly/windows/listky.ts).
 const NAJVIAC: u8 = 8;
@@ -180,6 +182,12 @@ pub enum Udalost {
     Posunuty { cislo: u8, miesto: Miesto },
     /// Zavrel ho cez systém (Alt + F4).
     Zavrety { cislo: u8 },
+    /// Pustil naň súbory myšou.
+    Subory {
+        cislo: u8,
+        #[serde(flatten)]
+        prijate: Prijate,
+    },
 }
 
 #[derive(Default)]
@@ -423,7 +431,6 @@ fn vytvor(app: &AppHandle, adresa: Url, n: Novy, tmavy: bool, rgb: [u8; 3]) -> t
         .minimizable(false)
         .min_inner_size(NAJMENEJ, NAJMENEJ)
         .background_color(farba(rgb))
-        .disable_drag_drop_handler()
         .zoom_hotkeys_enabled(true)
         .general_autofill_enabled(false)
         .on_navigation(|a| a.as_str().starts_with(POVOD))
@@ -458,6 +465,10 @@ fn vytvor(app: &AppHandle, adresa: Url, n: Novy, tmavy: bool, rgb: [u8; 3]) -> t
     };
     stav().otvorene.insert(cislo, otvoreny);
     Ok(())
+}
+
+pub fn hwnd_listka(cislo: u8) -> Option<isize> {
+    stav().otvorene.get(&cislo).map(|o| o.hwnd)
 }
 
 pub fn posli(cislo: u8, text: String) -> Vysledok<()> {
@@ -523,11 +534,28 @@ pub fn zavri_vsetky(app: &AppHandle) {
 }
 
 /// Udalosť okna lístka. Alt + F4 lístok zloží z plochy; zavrie ho stránka, keď si to zapíše.
-pub fn udalost(cislo: u8, udalost: &WindowEvent) {
-    if let WindowEvent::CloseRequested { api, .. } = udalost {
-        if povedz_hlavnemu(Udalost::Zavrety { cislo }) {
-            api.prevent_close();
+pub fn udalost(app: &AppHandle, cislo: u8, udalost: &WindowEvent) {
+    match udalost {
+        WindowEvent::CloseRequested { api, .. } => {
+            if povedz_hlavnemu(Udalost::Zavrety { cislo }) {
+                api.prevent_close();
+            }
         }
+        // Cesty dostane obal rovno od Windows; stránka lístka ani hlavné okno ich nevidia.
+        WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) => {
+            let (app, cesty) = (app.clone(), paths.clone());
+            std::thread::spawn(move || {
+                let prijate = app.state::<Obal>().subory.prijmi(&cesty);
+                povedz_hlavnemu(Udalost::Subory {
+                    cislo,
+                    prijate: prijate.unwrap_or(Prijate {
+                        odmietnute: true,
+                        ..Prijate::default()
+                    }),
+                });
+            });
+        }
+        _ => {}
     }
 }
 

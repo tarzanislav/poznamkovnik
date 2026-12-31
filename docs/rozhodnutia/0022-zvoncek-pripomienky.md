@@ -97,4 +97,4 @@ Hlavičky správ sú prísne a neznáme pole je chyba, preto sa do správ z 0.3.
 | oznam a pípnutie | `app/src/moduly/pripomienky/Pridelene.svelte`, spoločné s nákupom `app/src/lib/ohlas.ts` |
 | upozornenie na zavretom telefóne | `app/zostavenie/sw.js` |
 
-Strážia to testy R120 až R125 (`docs/testy-jadra.md`), `packages/protokol/test/zvoncek.test.ts`, celú cestu v prehliadači časť `y3` a prechod medzi verziami servera časti `j14` a `j15` Skúšobne.
+Strážia to testy R120 až R125 (`docs/testy-jadra.md`), `packages/protokol/test/zvoncek.test.ts`, celú cestu v prehliadači časť `y3` a prechod medzi verziami servera časť `j14` Skúšobne; s verziou 0.3.0, ktorá tento zvonček nepoznala, to pred vydaním 0.4.0 prešla časť `j15`.

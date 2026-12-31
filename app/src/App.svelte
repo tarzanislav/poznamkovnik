@@ -29,6 +29,7 @@
   import Vychod from './prvky/Vychod.svelte'
   import Otazka from './prvky/Otazka.svelte'
   import Prazdne from './prvky/Prazdne.svelte'
+  import { premietanie } from './lib/premietanie.svelte'
   import Toasty from './prvky/Toasty.svelte'
   import PrveSpustenie from './start/PrveSpustenie.svelte'
   import PrvyZapis from './start/PrvyZapis.svelte'
@@ -450,7 +451,9 @@
   })
 
   // Klávesnica na telefóne vyskočí, len ak sa pole zaostrí priamo pri ťuknutí.
-  const zapisat = () => flushSync(() => (zapis = true))
+  const zapisat = () => {
+    if (!premietanie.ide) flushSync(() => (zapis = true))
+  }
 
   // Vo Windows aplikácia beží pri hodinách aj so zavretým oknom, kým je otvorený účet.
   if (__WINDOWS__) {
@@ -488,7 +491,8 @@
     <a class="preskoc" href="#obsah" onclick={(e) => (e.preventDefault(), document.querySelector<HTMLElement>('#obsah')?.focus())}>{txt().spolocne.preskocit}</a>
     <div class="appka" class:s-ukazkou={UKAZKA} class:cela>
       <main id="obsah" tabindex="-1">
-        <Pruh />
+        <!-- Ostáva pripojený: čo svietilo pred premietaním, má po ňom svietiť ďalej. -->
+        <div class="pruhy" hidden={premietanie.ide}><Pruh /></div>
         {#key modul.id}
           <svelte:boundary onerror={(chyba) => (console.error(chyba), zaznamenajChybu(chyba))}>
             {#key pokus}
@@ -554,7 +558,8 @@
   <Otazka nadpis={txt().udalosti.odpojene} text={txt().udalosti.odpojeneText} tlacidlo={txt().udalosti.nacitatZnova} nie={txt().spolocne.neskor} nebezpecna={false} zavri={nacitajNeskor} ano={nacitajStranku} />
 {/if}
 
-<Toasty />
+<!-- Na tabuli nesmie vyskočiť nič, čo na nástenke nie je (0025). -->
+{#if !premietanie.ide}<Toasty />{/if}
 
 <style>
   .appka {
@@ -573,6 +578,12 @@
     min-width: 0;
     min-height: 0;
     outline: none;
+  }
+  .pruhy {
+    display: contents;
+  }
+  .pruhy[hidden] {
+    display: none;
   }
   .nacitava {
     margin: auto;

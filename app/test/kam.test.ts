@@ -74,7 +74,9 @@ Wi-Fi heslo je na chladničke | poznamka
 Rozmýšľam, že by sme predali auto | poznamka
 kniha od Petra je v poličke | poznamka
 recept na koláč pre 8 ľudí | poznamka
-https://priklad.sk/recept 12. 3. | poznamka
+https://priklad.sk/recept 12. 3. | nastenka
+Jedálny lístok https://skola.example/jedalen | nastenka
+www.kahoot.it | nastenka
 zaplatiť nájom 550 € | poznamka
 Ako sa volá ten film o mori? | poznamka
 izba má 4 x 5 m | poznamka
@@ -104,6 +106,7 @@ nápad: zahrádka na balkoně | napad
 nápad výlet na hrad | napad
 klíče visí na háčku | poznamka
 heslo k Wi-Fi je na ledničce | poznamka
+jídelníček https://skola.example/jidelna | nastenka
 kniha od Petra je v polici | poznamka
 zaplatit nájem 12 500 Kč | poznamka
 `,
@@ -128,6 +131,7 @@ Peter birthday 5 May | den
 idea: a garden on the balcony | napad
 Idea for a trip to the castle | napad
 the keys are on the hook | poznamka
+school menu https://school.example/menu | nastenka
 the wifi password is on the fridge | poznamka
 pay the rent 1,200 | poznamka
 what was that film about the sea | poznamka
@@ -153,6 +157,7 @@ Idee: ein Garten auf dem Balkon | napad
 Idee für einen Ausflug zur Burg | napad
 die Schlüssel hängen am Haken | poznamka
 das WLAN-Passwort klebt am Kühlschrank | poznamka
+Speiseplan https://schule.example/essen | nastenka
 Miete 850 € überweisen | poznamka
 Wie hieß der Film über das Meer? | poznamka
 `,
@@ -176,6 +181,7 @@ Wie hieß der Film über das Meer? | poznamka
 идея съездить в замок | napad
 ключи висят на крючке | poznamka
 пароль от вайфая на холодильнике | poznamka
+меню https://shkola.example/menu | nastenka
 книга Петра на полке | poznamka
 заплатить за аренду 550 евро | poznamka
 как назывался тот фильм о море | poznamka

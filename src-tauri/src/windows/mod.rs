@@ -7,6 +7,7 @@ mod budiky;
 mod listky;
 mod oznamenia;
 mod stahovanie;
+mod subory;
 mod system;
 mod uschova;
 
@@ -32,6 +33,7 @@ use aktualizacia::Aktualizacia;
 use budiky::{Plan, Rozvrh, Udalost};
 use listky::Novy;
 use oznamenia::{Odozva, Oznamenia, Oznamenie};
+use subory::{Prijate, Subory};
 use system::{Pocuvac, Skratka};
 use uschova::Uschova;
 
@@ -82,6 +84,7 @@ struct Obal {
     zmena: Condvar,
     oznamenia: Oznamenia,
     uschova: Uschova,
+    subory: Subory,
     pocuvac: Pocuvac,
     aktualizacia: Aktualizacia,
 }
@@ -137,6 +140,7 @@ pub fn run() {
                 zmena: Condvar::new(),
                 oznamenia: Oznamenia::default(),
                 uschova: Uschova::nova(udaje.join("uschova")),
+                subory: Subory::nove(udaje.join("subory")),
                 pocuvac: Pocuvac::spusti(app, signaly)?,
                 aktualizacia: Aktualizacia::nova(udaje.join("aktualizacia")),
             });
@@ -151,7 +155,7 @@ pub fn run() {
         .on_window_event(|okno, udalost| {
             let app = okno.app_handle();
             if let Some(cislo) = listky::cislo(okno.label()) {
-                return listky::udalost(cislo, udalost);
+                return listky::udalost(app, cislo, udalost);
             }
             match udalost {
                 WindowEvent::CloseRequested { api, .. } if ohlas(app, "zavrete") => {
@@ -189,12 +193,12 @@ fn vytvor_okno(app: &AppHandle) -> tauri::Result<()> {
             let nase = adresa.as_str().trim_start_matches("blob:");
             let nase = nase == POVOD || nase.starts_with(&format!("{POVOD}/"));
             if !nase {
-                system::otvor_odkaz(adresa);
+                let _ = system::otvor_odkaz(adresa);
             }
             nase
         })
         .on_new_window(|adresa, _| {
-            system::otvor_odkaz(&adresa);
+            let _ = system::otvor_odkaz(&adresa);
             NewWindowResponse::Deny
         })
         .on_page_load(|okno, stranka| {
@@ -439,6 +443,10 @@ fn doplnok() -> TauriPlugin<Wry> {
             listok_ukaz,
             listok_vzhlad,
             listok_zavri,
+            subory_vyber,
+            subor_otvor,
+            subory_ponechaj,
+            odkaz_otvor,
             aktualizacia_zisti,
             aktualizacia_stiahni,
             aktualizacia_zrus,
@@ -732,6 +740,37 @@ fn listok_zavri(app: AppHandle, cislo: u8) -> Vysledok<()> {
     let v = listky::zavri(&app, cislo);
     listky_v_ponuke(&app, listky::su());
     v
+}
+
+// ── súbory a odkazy na lístkoch ──
+
+/// Mimo hlavného vlákna: okno na výber môže byť otvorené aj minúty.
+#[tauri::command]
+async fn subory_vyber(app: AppHandle, cislo: u8) -> Vysledok<Prijate> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let vybrane = subory::vyber(listky::hwnd_listka(cislo).ok_or(chyba("nejde"))?)?;
+        app.state::<Obal>().subory.prijmi(&vybrane)
+    })
+    .await
+    .map_err(|_| chyba("nejde"))?
+}
+
+#[tauri::command(async)]
+fn subor_otvor(obal: State<Obal>, id: String) -> Vysledok<()> {
+    obal.subory.otvor(&id)
+}
+
+#[tauri::command(async)]
+fn subory_ponechaj(obal: State<Obal>, ids: Vec<String>) -> Vysledok<()> {
+    obal.subory.ponechaj(&ids)
+}
+
+#[tauri::command(async)]
+fn odkaz_otvor(adresa: String) -> Vysledok<()> {
+    let adresa = adresa.parse().map_err(|_| chyba("neplatne"))?;
+    system::otvor_odkaz(&adresa)
+        .then_some(())
+        .ok_or(chyba("nejde"))
 }
 
 // ── nová verzia ──

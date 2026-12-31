@@ -9,7 +9,7 @@ export const de: TextyWindows = {
     prilepit: 'An den Desktop heften',
     zlozit: 'Vom Desktop nehmen',
     zlozitVsetky: 'Alle Zettel abnehmen',
-    pridatRiadok: 'Zeile hinzufügen',
+    pridatRiadok: 'Zeile oder Link hinzufügen',
     kresba: 'Bild',
     bezKresby: 'Ohne Bild',
     pridatPripomienku: 'Erinnerung hinzufügen',
@@ -25,7 +25,6 @@ export const de: TextyWindows = {
     poZapnuti: 'Nach dem Einschalten des Computers sind die Zettel nur da, wenn Poznámkovník mit Windows startet.',
     zapnut: 'Einschalten',
     neulozene: 'Das ist noch nicht gespeichert. Lass den Zettel auf dem Desktop, es wird weiter versucht.',
-    fotky: (n) => (n === 1 ? 'Das Foto ist in Poznámkovník' : `Die Fotos (${n}) sind in Poznámkovník`),
   },
 
   nastavenie: {

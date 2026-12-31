@@ -9,7 +9,7 @@ export const ru: TextyWindows = {
     prilepit: 'Прикрепить к рабочему столу',
     zlozit: 'Убрать с рабочего стола',
     zlozitVsetky: 'Убрать все листки',
-    pridatRiadok: 'Добавить строку',
+    pridatRiadok: 'Добавить строку или ссылку',
     kresba: 'Рисунок',
     bezKresby: 'Без рисунка',
     pridatPripomienku: 'Добавить напоминание',
@@ -25,7 +25,6 @@ export const ru: TextyWindows = {
     poZapnuti: 'После включения компьютера листки появятся на столе, только если Poznámkovník запускается вместе с Windows.',
     zapnut: 'Включить',
     neulozene: 'Это ещё не сохранено. Оставь листок на столе, попытки продолжаются.',
-    fotky: (n) => (n === 1 ? 'Фото — в Poznámkovník' : `Фото (${n}) — в Poznámkovník`),
   },
 
   nastavenie: {

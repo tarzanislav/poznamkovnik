@@ -294,18 +294,38 @@ pub fn povedz_ze_sa_nespustila(preco: &str) {
     };
 }
 
-/// Webovú stránku otvorí v prehliadači človeka. Nič iné: žiadny súbor, program ani iný druh adresy.
-pub fn otvor_odkaz(adresa: &Url) {
-    if matches!(adresa.scheme(), "https" | "http") {
-        otvor(&HSTRING::from(adresa.as_str()));
-    }
+/// Webovú stránku, e-mail alebo telefónne číslo otvorí v programe, ktorý má na to človek. Nič iné: žiadny súbor ani program.
+pub fn otvor_odkaz(adresa: &Url) -> bool {
+    smie_odkaz(adresa) && otvor(&HSTRING::from(adresa.as_str()))
+}
+
+/// Pri e-maile a čísle ide text do príkazového riadka cudzieho programu, preto len znaky, ktoré do nich patria (0024).
+fn smie_odkaz(adresa: &Url) -> bool {
+    let text = adresa.as_str();
+    let zvysok = &text[adresa.scheme().len() + 1..];
+    text.len() <= 2000
+        && match adresa.scheme() {
+            "https" | "http" => adresa.host().is_some(),
+            "mailto" => {
+                zvysok.split('@').count() == 2
+                    && zvysok
+                        .chars()
+                        .all(|z| z.is_ascii_alphanumeric() || "@._+-".contains(z))
+            }
+            "tel" => {
+                let cislo = zvysok.strip_prefix('+').unwrap_or(zvysok);
+                (2..=32).contains(&cislo.len()) && cislo.chars().all(|z| z.is_ascii_digit())
+            }
+            _ => false,
+        }
 }
 
 pub fn otvor_nastavenia_oznameni() -> bool {
     otvor(&HSTRING::from("ms-settings:notifications"))
 }
 
-fn otvor(adresa: &HSTRING) -> bool {
+/// Čo smie otvoriť, musí overiť volajúci.
+pub fn otvor(adresa: &HSTRING) -> bool {
     // SAFETY: text žije počas volania.
     let v = unsafe {
         ShellExecuteW(
@@ -341,6 +361,35 @@ pub fn ofarbi(okno: HWND, tmavy: bool, rgb: [u8; 3]) {
 #[cfg(test)]
 mod skusky {
     use super::*;
+
+    #[test]
+    fn odkaz_nesmie_niest_prepinace_ani_kody() {
+        let smie = |a: &str| smie_odkaz(&a.parse().unwrap());
+        for dobry in [
+            "https://kahoot.it/a?b=1#c",
+            "http://192.168.1.1/",
+            "mailto:jedalen@skola.sk",
+            "tel:+421905123456",
+            "tel:112",
+        ] {
+            assert!(smie(dobry), "{dobry}");
+        }
+        for zly in [
+            "file:///C:/a.pdf",
+            "ms-settings:notifications",
+            "javascript:alert(1)",
+            "tel:1\" --prepinac",
+            "tel:**21*0900123456%23",
+            "tel:",
+            "tel:+",
+            "mailto:a@b.sk?bcc=c@d.sk",
+            "mailto:a@b.sk\" /x",
+            "mailto:a",
+        ] {
+            assert!(!smie(zly), "{zly}");
+        }
+        assert!(!smie(&format!("https://a.sk/{}", "x".repeat(2001))));
+    }
 
     #[test]
     fn skratka_nesmie_zobrat_bezne_klavesy() {

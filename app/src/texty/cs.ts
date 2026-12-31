@@ -40,6 +40,8 @@ export const cs: Texty = {
 
   moduly: {
     prehlad: 'Přehled',
+    nastenka: 'Nástěnka',
+    pripnutNaNastenku: 'Připnout na nástěnku',
     poznamky: 'Poznámky',
     nakupy: 'Nákupy',
     pripomienky: 'Připomínky',

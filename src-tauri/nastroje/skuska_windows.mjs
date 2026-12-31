@@ -525,7 +525,7 @@ over(await precitajTelo(), 'poznámka na lístok je otvorená')
 await zMenu('Prilepiť na plochu')
 let l = await listok(TELO)
 over(await nastane(() => l.vyhodnot(`document.hasFocus() && document.activeElement.matches('.telo-poznamky')`), 20), 'prilepená poznámka je na ploche a dá sa do nej hneď písať')
-const zakazane = [['uschova_nacitaj', { nazov: 'zariadenie' }], ['uschova_uloz', { nazov: 'x', bajty: 'QQ==' }], ['informacie'], ['ukonci'], ['listok_zavri', { cislo: 1 }], ['listok_posli', { cislo: 1, text: '{}' }], ['pocuvaj', {}]].map(([p, u]) => [`plugin:obal|${p}`, u])
+const zakazane = [['uschova_nacitaj', { nazov: 'zariadenie' }], ['uschova_uloz', { nazov: 'x', bajty: 'QQ==' }], ['informacie'], ['ukonci'], ['listok_zavri', { cislo: 1 }], ['listok_posli', { cislo: 1, text: '{}' }], ['subory_vyber', { cislo: 1 }], ['subor_otvor', { id: 'x' }], ['odkaz_otvor', { adresa: 'https://example.com/' }], ['pocuvaj', {}]].map(([p, u]) => [`plugin:obal|${p}`, u])
 const preslo = []
 for (const [prikaz, udaje] of [...zakazane, ['plugin:window|close'], ['plugin:event|emit', { event: 'x' }]]) if (!/not allowed/i.test((await l.volaj(prikaz, udaje)).kod ?? '')) preslo.push(prikaz)
 over(preslo.length === 0, `lístok nezavolá úschovu ani iný príkaz hlavného okna${preslo.length ? `; prešlo ${preslo.join(', ')}` : ''}`)
@@ -533,6 +533,20 @@ const svet = await l.vyhodnot(`(async () => ({ povod: origin, databazy: (await i
   hlavne: await fetch('https://tauri.localhost/').then(() => 'PREŠLO', () => 'nie'), internet: await fetch('https://github.com/', { mode: 'no-cors' }).then(() => 'PREŠLO', () => 'nie') }))()`)
 over(svet.povod === 'https://listok.localhost' && svet.databazy === 0 && svet.okno && svet.hlavne === 'nie' && svet.internet === 'nie', `lístok je oddelený: ${JSON.stringify(svet)}`)
 over((await s.volaj('plugin:listok|povedz', { text: '{}' })).kod !== undefined, 'a hlavné okno nemôže hovoriť za lístok')
+// Odkaz so symbolom: napíše sa do poľa na lístku, uloží ho hlavné okno.
+await l.vyhodnot(`(() => { const p = document.querySelector('form .pole'); p.value = 'www.skola.example/rozvrh'; p.dispatchEvent(new Event('input', { bubbles: true })); p.form.requestSubmit(); return true })()`)
+const dlazdica = () => l.vyhodnot(`(() => { const d = document.querySelector('.dlazdica'); const o = d?.querySelector('img'); return d ? d.innerText.trim() + (o?.complete && o.naturalWidth > 0 ? ' +obrázok' : '') : '' })()`)
+over(await nastane(async () => (await dlazdica()) === 'Skola\nskola.example +obrázok', 30), `odkaz je na lístku so symbolom (${JSON.stringify(await dlazdica())})`)
+const zle = []
+for (const [prikaz, udaje, kod] of [['subor_otvor', { id: 'x' }, 'niet'], ['odkaz_otvor', { adresa: 'file:///C:/Windows/System32/calc.exe' }, 'nejde'], ['odkaz_otvor', { adresa: 'ms-settings:' }, 'nejde'], ['odkaz_otvor', { adresa: 'calc.exe' }, 'neplatne']]) {
+  const v = await s.volaj(`plugin:obal|${prikaz}`, udaje)
+  if (v.kod !== kod) zle.push(`${prikaz} ${JSON.stringify(udaje)}: ${JSON.stringify(v)}`)
+}
+over(zle.length === 0, `obal neotvorí neznámy súbor ani adresu, ktorá by spustila program${zle.length ? `; ${zle.join(', ')}` : ''}`)
+await l.vyhodnot(`(document.querySelector('.dlazdica .uprav').click(), true)`)
+await nastane(() => l.vyhodnot(`document.querySelectorAll('form .tl').length > 1`), 20)
+for (let i = 0; i < 2; i++) await l.vyhodnot(`([...document.querySelectorAll('form button.tl')].at(-1).click(), true)`), await pockaj(150)
+over(await nastane(async () => (await dlazdica()) === '', 30), 'odstránený odkaz z lístka zmizol')
 zavriOkno()
 over((await nastane(async () => (await viditelna()) === 'hidden', 20)) && (await l.vyhodnot('document.visibilityState')) === 'visible' && !maOkno(), 'po zavretí hlavného okna lístok ostal')
 // Čas od stlačenia klávesu na lístku po zmenu v editore skrytého hlavného okna; obe okná majú tie isté hodiny.
@@ -606,7 +620,8 @@ info(`pamäť s dvomi lístkami a zavretým oknom ${pamat()} MB`)
 // Stránka hlavného okna sa načíta znova: lístky s ňou skončia a otvoria sa raz.
 l.zavri()
 // Nákup ešte neodišiel na server, aplikácia by sa pri odchode spýtala a otázka by stránku zastavila.
-await s.vyhodnot(`(addEventListener('beforeunload', (e) => e.stopImmediatePropagation(), { capture: true }), setTimeout(() => location.reload(), 100), true)`)
+// Poslucháč na okne to nestihne: na ňom bežia v poradí, v akom pribudli, a aplikácia bola prvá.
+await s.vyhodnot(`(BeforeUnloadEvent.prototype.preventDefault = () => {}, setTimeout(() => location.reload(), 100), true)`)
 await pockaj(2000)
 s.zavri()
 s = await pripoj()
