@@ -65,7 +65,7 @@
       {#if preco === 'plocha'}<ZapnutUpozornenia {preco} />{/if}
       {@render oRodine()}
     {:else}
-      <div>
+      <div class="cely">
         <Prepinac nazov={ptxt().dorucenie.prepinac} popis={ptxt().dorucenie.prepinacPopis} bind:zapnute zmena={(ano) => void prepni(ano)}>{#snippet znak()}<ZnakCasti cast="pripomienky" velkost={36} />{/snippet}</Prepinac>
         {#if preco && preco !== 'nezapnute'}<p class="male" role="status">{ptxt().dorucenie.preco[preco]}</p>{/if}
       </div>
@@ -92,6 +92,10 @@
     gap: var(--m-3);
     justify-items: start;
     padding: var(--m-4);
+  }
+  /* Prepínač so znakom meria vlastnú šírku, preto ju musí dostať od riadka. */
+  .cely {
+    justify-self: stretch;
   }
   h2 {
     font-size: var(--p-3);

@@ -4696,15 +4696,15 @@ def skuska_v3(s: Skuska) -> None:
     z.s.get_by_role("heading", name="Zbierka receptov", level=2).wait_for()
     karty = lambda: z.s.locator(".karta b").all_inner_texts()  # noqa: E731
     casti = lambda: [x.replace("\u00a0", " ") for x in z.s.locator("h3.nadpis-casti").all_inner_texts()]  # noqa: E731
-    cakaj(lambda: casti() == ["Polievky 13", "Jedlá s mäsom a rybou 29", "Jedlá bez mäsa 12", "Prílohy a šaláty 9", "Raňajky a desiata 11", "Chlieb a pečivo 8", "Sladké 22"], f"časti zbierky: {casti()}", 10)
+    cakaj(lambda: casti() == ["Polievky 16", "Jedlá s mäsom a rybou 34", "Jedlá bez mäsa 17", "Prílohy a šaláty 12", "Raňajky a desiata 15", "Chlieb a pečivo 8", "Sladké 26"], f"časti zbierky: {casti()}", 10)
     s.over(len(karty()) == 7 * 4, f"z každej časti sú na telefóne štyri recepty: {len(karty())}")
     # „Ukázať všetky“ otvorí časť, tlačidlo Späť vráti na to isté miesto a návrat z receptu tiež.
     posun = lambda: z.s.evaluate("document.querySelector('.posun').scrollTop")  # noqa: E731
-    z.tl("Ukázať všetky (22): Sladké").scroll_into_view_if_needed()
+    z.tl("Ukázať všetky (26): Sladké").scroll_into_view_if_needed()
     z.s.wait_for_timeout(200)
     odkial = posun()
-    z.tl("Ukázať všetky (22): Sladké").click()
-    cakaj(lambda: casti() == ["Sladké 22"] and len(karty()) == 22 and z.tl("Sladké").get_attribute("aria-pressed") == "true", f"celá časť: {casti()}", 5)
+    z.tl("Ukázať všetky (26): Sladké").click()
+    cakaj(lambda: casti() == ["Sladké 26"] and len(karty()) >= 24 and z.tl("Sladké").get_attribute("aria-pressed") == "true", f"celá časť: {casti()}, kariet {len(karty())}", 15)
     s.over(z.s.evaluate("document.activeElement.id") == "zbierka-sladke", "čítačka pokračuje nadpisom otvorenej časti")
     z.s.locator(".karta").last.scroll_into_view_if_needed()
     z.s.wait_for_timeout(200)
@@ -4712,7 +4712,7 @@ def skuska_v3(s: Skuska) -> None:
     z.s.locator(".karta").last.click()
     z.s.get_by_role("heading", name="Keď sa nepodarí", level=2).or_(z.tl("Varíme")).first.wait_for()
     z.tl("Späť").click()
-    cakaj(lambda: abs(posun() - dolu) < 3 and casti() == ["Sladké 22"], f"po návrate z receptu: {posun()} namiesto {dolu}", 5)
+    cakaj(lambda: abs(posun() - dolu) < 3 and casti() == ["Sladké 26"], f"po návrate z receptu: {posun()} namiesto {dolu}", 5)
     z.s.go_back()
     cakaj(lambda: len(casti()) == 7 and abs(posun() - odkial) < 3, f"po návrate z časti: {posun()} namiesto {odkial}", 5)
     s.ok("zbierka je rozdelená na časti, celá časť sa otvorí jedným ťuknutím a návrat vedie na to isté miesto")

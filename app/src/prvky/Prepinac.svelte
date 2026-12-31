@@ -18,7 +18,7 @@
   }
 </script>
 
-<button type="button" role="switch" aria-checked={zapnute} onclick={prepni}>
+<button class:so-znakom={znak} type="button" role="switch" aria-checked={zapnute} onclick={prepni}>
   {#if znak}<span class="znak">{@render znak()}</span>{/if}
   <span class="text">
     <span class="nazov">{nazov}</span>
@@ -29,7 +29,6 @@
 
 <style>
   button {
-    container: prepinac / inline-size;
     display: flex;
     align-items: center;
     gap: var(--m-3);
@@ -40,7 +39,11 @@
     background: none;
     text-align: left;
   }
-  /* Pri veľkom písme na malom telefóne potrebuje celú šírku text. */
+  /* Pri veľkom písme na malom telefóne potrebuje celú šírku text. Len so znakom: kontajner nemá šírku podľa obsahu, takže vo
+     vystredenom bloku (upozornenia pri pripomienkach) by sa prepínač zložil na nulu. */
+  .so-znakom {
+    container: prepinac / inline-size;
+  }
   @container prepinac (width < 17rem) {
     .znak {
       display: none;
