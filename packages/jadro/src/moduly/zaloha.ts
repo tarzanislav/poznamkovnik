@@ -5,7 +5,8 @@
 
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cislo, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import { HLAVNA_NASTENKA, type IdPriestoru, type IdPrilohy, type MoznostiImportu, type Obchod, type NazvyExportu, type PamatPolozky, type Polozka, type Poznamka, type Stitok, type VysledokImportu, type Zaloha, type Zosit, type Zoznam, type Kategoria, type Id, type IdClena, type Pripomienka, type Termin, type Zaznam, type Osoba, type Prilezitost, type Darcek, type Napad, type Nastenka, type Karticka, type PlanDarcekov, type JedloVPlane, type NovyRecept, type Recept } from '../rozhranie'
+import { HLAVNA_NASTENKA, type IdPriestoru, type IdPrilohy, type MoznostiImportu, type Obchod, type NazvyExportu, type PamatPolozky, type Polozka, type Poznamka, type Stitok, type VysledokImportu, type Zaloha, type Zosit, type Zoznam, type Kategoria, type Id, type IdClena, type Pripomienka, type Termin, type Zaznam, type Osoba, type Prilezitost, type Darcek, type Napad, type Nastenka, type Karticka, type PlanDarcekov, type JedloVPlane, type NovyRecept, type Recept, type StavZahrady } from '../rozhranie'
+import { zahradaZoZalohy } from '../zahrada/zaznamy'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -56,6 +57,8 @@ interface PriestorZalohy {
   readonly karticky?: readonly Karticka[]
   /** Čie sú vo výzvach moje nálepky; len keď na nástenke nejaká výzva je. */
   readonly ja?: IdClena
+  /** Chýba, kým v záhrade nič nie je; `ja` je, čie rastlinky sú moje. */
+  readonly zahrada?: StavZahrady & { readonly ja: IdClena }
 }
 
 export interface ZdrojZalohy {
@@ -159,6 +162,7 @@ export class ZalohaJadra implements Zaloha {
           }),
       ...(p.mojeNapady === undefined ? {} : { napady: await p.mojeNapady.vsetky.pripravene() }),
       ...(await this.#nastenky(p)),
+      ...(p.zahrada.je ? { zahrada: { ja: p.zahrada.ja, ...(await p.zahrada.stav.pripravene()) } } : {}),
     }
   }
 
@@ -226,6 +230,7 @@ export class ZalohaJadra implements Zaloha {
         const fotka = fotky.get(`${text(n['vec_id'])}|${text(n['fotka'])}`)
         await skus(text(n['nazov']), () => ciel.nastenky.dovez(fotka === undefined ? k : { ...k, fotka }, text(p['ja'])))
       }
+      if (p['zahrada'] !== undefined) await skus('záhradka', () => ciel.zahrada.vloz(zahradaZoZalohy(p['zahrada']), text(objekt(p['zahrada'])['ja'])))
       const pamat = ciel.zoznamy.pamat
       await pamat.pripravene()
       for (const [k, h] of Object.entries(objekt(p['pamat']))) {

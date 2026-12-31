@@ -47,6 +47,8 @@ NAHLAD = (240, 3_000)
 SCENA_V_APLIKACII = (360, 26_000)
 #: Hárky, ktorých obrázky majú v aplikácii vlastné meno `<skupina>-<id>.webp`. Odpočty a hry pribudnú, keď ich niečo ukáže.
 SAMOSTATNE = {46: "clen", 48: "pochvala", 61: "vyzva", 62: "hra", 63: "hra", 64: "hra", 65: "hra", 66: "hra"}
+#: Rastliny a ozdoby Záhradky (0030) sú na telefóne až 200 bodov široké, preto sú väčšie než ostatné ikony.
+ZAHRADA = (256, 13_000)
 #: Koľko bodov sa z okraja štvorca odreže, aby v ňom neostala rozmazaná biela hrana.
 OKRAJ = 4
 
@@ -187,7 +189,7 @@ def main() -> None:
                 farby[p["id"]] = farba_okraja(vyrez)
                 hotove = {f"jedlo-{p['id']}{pripona}.webp": webp(vyrez.resize((strana, strana), Image.Resampling.LANCZOS), najviac) for pripona, (strana, najviac) in (("", VELKE), ("-male", MALE))}
             else:
-                strana, najviac = SCENA if druh == "scena" else IKONA
+                strana, najviac = SCENA if druh == "scena" else ZAHRADA if 63 <= h["cislo"] <= 66 else IKONA
                 cela = Image.open(nahrada).convert("RGBA") if nahrada else harok.crop((x0, y0, x1, y1))
                 if druh == "bunka":
                     cela = na_podstavec(cela)

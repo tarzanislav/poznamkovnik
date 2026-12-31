@@ -1066,6 +1066,57 @@ export interface Nastenky {
   vymenUlohu(karticka: Id, clen: IdClena, miesto: Id, uloha: Id | null): Promise<void>;
 }
 
+// ───────────────────────── M17 Záhradka ─────────────────────────
+
+/** Rastlinka na záhone člena; jeho rastlinky majú čísla od 1 a rastie vždy len posledná. */
+export interface ZasadenaRastlina {
+  readonly clen: IdClena;
+  readonly cislo: number;
+  /** Id rastliny; môže ho poznať len novšia verzia. */
+  readonly druh: string;
+  readonly zasadene: Datum;
+  /** Obratá je v albume. */
+  readonly obrate?: Datum;
+}
+
+/** Vyliata kvapka. `kluc` je `<deň>|<odtlačok veci>`: tá istá vec ju dá len raz, nech sa polieva z ktoréhokoľvek zariadenia. */
+export interface VyliataKvapka {
+  readonly kto: IdClena;
+  readonly kluc: string;
+  /** Rastlinka, na ktorú sa vyliala. */
+  readonly clen: IdClena;
+  readonly cislo: number;
+}
+
+/** Podiel šírky a hĺbky trávnika, 0 až 1; `y` 0 je pri plote. */
+export interface MiestoOzdoby {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface StavZahrady {
+  readonly rastliny: readonly ZasadenaRastlina[];
+  /** Kvapky rastliniek, ktoré ešte rastú, a všetky z posledných dní; staršie jadro nečíta. */
+  readonly kvapky: readonly VyliataKvapka[];
+  readonly ozdoby: Readonly<Record<string, MiestoOzdoby>>;
+}
+
+/** V rodine spoločná záhrada, v súkromnom priestore vlastná. Koľko kvapiek kto má a v akom je rastlinka štádiu, počíta modul. */
+export interface Zahrada {
+  readonly ja: IdClena;
+  readonly stav: Sledovane<StavZahrady>;
+  /** Na môj záhon. Kým predošlá nie je obratá, `neplatne`. */
+  zasad(druh: string): Promise<void>;
+  /** Moju rastlinku do albumu. */
+  ober(cislo: number): Promise<void>;
+  /** `false`: kvapka z tejto veci už vyliata je. */
+  vylej(kluc: string, rastlinka: Pick<ZasadenaRastlina, 'clen' | 'cislo'>): Promise<boolean>;
+  /** `null` ozdobu odloží. */
+  postav(ozdoba: string, miesto: MiestoOzdoby | null): Promise<void>;
+  /** Moje rastlinky z inej záhrady (kto záhradku mal, kým bol sám). Čo je tu ďalej, ostáva. Vráti, koľko ich pribudlo. */
+  prenesZo(zdroj: Zahrada): Promise<number>;
+}
+
 // ───────────────────────── M13 Recepty a jedálniček ─────────────────────────
 
 export type JedloDna = 'ranajky' | 'desiata' | 'obed' | 'olovrant' | 'vecera' | 'ine';
@@ -1396,7 +1447,7 @@ export interface InfoPriestoru {
 /**
  * Všetky dáta jedného priestoru. Kolekcie sa načítajú až pri prvom sledovaní.
  * Táto verzia má `poznamky`, `zoznamy`, `pripomienky`, `terminy`, `recepty` (bez hodnotenia a histórie varenia), `rozpocty`
- * `nastenky` a v súkromnom priestore `ludia` a `napady`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
+ * `nastenky`, `zahrada` a v súkromnom priestore `ludia` a `napady`. Prístup k ostatným vyhodí chybu s kódom `este_nie_je`; tvar ich rozhrania ostáva.
  */
 export interface Priestor {
   readonly info: Sledovane<InfoPriestoru>;
@@ -1411,6 +1462,7 @@ export interface Priestor {
   readonly recepty: Recepty;
   readonly rozpocty: Rozpocty;
   readonly nastenky: Nastenky;
+  readonly zahrada: Zahrada;
   /** Len v priestore `rodina`; inde `undefined`. */
   readonly zdravie: Zdravie | undefined;
 }
