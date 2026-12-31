@@ -394,7 +394,7 @@
           </div>
         {/if}
         {#if poznamka.odkazy || pridavaOdkaz}
-          {#await import('./odkazy/Odkazy.svelte') then { default: Odkazy }}<div class="fotky"><Odkazy {poznamka} mozeMenit={!lenCitanie} pridava={pridavaOdkaz} dopridane={() => (pridavaOdkaz = false)} /></div>{/await}
+          {#await import('./odkazy/Odkazy.svelte') then { default: Odkazy }}<div class="odkazy"><Odkazy {poznamka} mozeMenit={!lenCitanie} pridava={pridavaOdkaz} dopridane={() => (pridavaOdkaz = false)} /></div>{/await}
         {/if}
         {#if pridavaSa > 0}<p class="oznam" role="status"><Ikona meno="obrazok" velkost={22} />{txt().editor.pridavaSaFotka(pridavaSa)}</p>{/if}
 
@@ -563,7 +563,8 @@
   .zNapadu:hover {
     background: var(--papier-2);
   }
-  .fotky {
+  .fotky,
+  .odkazy {
     padding: 0 var(--m-4) var(--m-3) calc(var(--okraj) + var(--m-2));
   }
   /* Kam sa dá súbor pustiť. Slovami to netreba: prehliadač pri kurzore ukáže, že sa súbor skopíruje. */
