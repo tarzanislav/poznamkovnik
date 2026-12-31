@@ -1,9 +1,11 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Rýchly zápis: najprv píš, až potom povedz, kam to patrí. Kto okno len zavrie, má z textu poznámku. -->
+<!-- Rýchly zápis: najprv píš, až potom povedz, kam to patrí. Kto okno len zavrie, má z textu poznámku.
+     Čo príde zvonku (zdieľanie, schránka, fotka), to isté okno ukáže ako „Kam to dáme?“ s dlaždicami (0025). -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { jadro, otvorenyZosit, skus } from '../lib/app.svelte'
   import { chod } from '../lib/cesta.svelte'
+  import { prijate } from '../lib/prijate.svelte'
   import { KLUC_ZAPISU as KLUC } from '../lib/prvy-zapis'
   import { rastie } from '../lib/rastie'
   import { strazRozpisane } from '../lib/rozpisane'
@@ -12,27 +14,33 @@
   import { zRychlehoZapisu } from '../moduly/poznamky/logika'
   import Okno from '../prvky/Okno.svelte'
 
-  let { zavri, zdielane = '' }: { zavri: () => void; zdielane?: string } = $props()
+  let { pise, pis, zavri }: { /** Okno si človek otvoril na písanie; inak je tu len kvôli tomu, čo prišlo zvonku. */ pise: boolean; pis: () => void; zavri: () => void } = $props()
+  const zvonku = $derived(prijate.teraz)
 
   let text = $state('')
-  let nacitane = $state(false)
-  let pole: HTMLTextAreaElement
+  let pole = $state<HTMLTextAreaElement>()
+  let zdielane = false
   const pridaj = (...casti: string[]) => (text = casti.filter(Boolean).join('\n'))
   const rozpisane = jadro().nastavenia.zariadenie(KLUC, '').pripravene().then((t) => {
     pridaj(t, text)
-    nacitane = true
   })
   // Kým sa rozpísané neprečíta, nič sa nezapisuje: prázdne pole by ho prepísalo.
   const uloz = () => rozpisane.then(() => jadro().nastavenia.nastavZariadenie(KLUC, text))
 
-  $effect(() => {
-    pole.focus()
-    return strazRozpisane(uloz)
-  })
-  // Zdieľaný text môže prísť aj vtedy, keď je okno už otvorené a niečo v ňom je.
-  $effect(() => {
-    if (nacitane && zdielane) pridaj(untrack(() => text), zdielane)
-  })
+  $effect(() => pole?.focus())
+  $effect(() => strazRozpisane(uloz))
+  /** Vec zvonku je na svojom mieste. Okno ostane, len keď je v ňom ešte niečo rozpísané. */
+  function vybavene() {
+    prijate.dalsie()
+    if (pise && !text.trim() && !prijate.teraz) zavri()
+  }
+  /** Text zvonku chce človek najprv upraviť: pribudne k tomu, čo je rozpísané. */
+  function doPola(co: string) {
+    void rozpisane.catch(() => {}).then(() => pridaj(untrack(() => text), co))
+    zdielane = true
+    pis()
+    prijate.dalsie()
+  }
   $effect(() => {
     void text
     const casovac = setTimeout(() => void uloz().catch(() => {}), 400)
@@ -46,6 +54,7 @@
   }
   /** Krížik, ťuknutie vedľa aj Späť: napísané sa nesmie potichu schovať, človek by ho hľadal medzi poznámkami. */
   async function odloz() {
+    if (zvonku) return kam ? kam.zahod() : vybavene()
     if (text.trim() && (await doPoznamok()) !== false) return
     // Uložiť sa nedalo (napr. plné zariadenie): text ostane rozpísaný v tomto okne.
     void uloz().catch(() => {})
@@ -74,11 +83,22 @@
   void import('./nacitaj').then((m) => m.nacitajCiele()).then((c) => (Ciele = c), () => {})
   let ciele = $state<{ odosli: () => Promise<void> }>()
   const odosli = () => void (ciele ? ciele.odosli() : doPoznamok())
+
+  let Kam = $state.raw<typeof import('./pridat/Kam.svelte').default>()
+  let kam = $state<{ zahod: () => void }>()
+  $effect(() => {
+    // Keby sa výber nestiahol, text sa dá uložiť aspoň ako poznámka.
+    if (zvonku && !Kam) void import('./nacitaj').then((m) => m.nacitajKam()).then((k) => (Kam = k), () => doPola(zvonku.text))
+  })
 </script>
 
-<Okno nadpis={txt().zapis.nadpis} zavri={odloz}>
+<Okno nadpis={zvonku ? txt().zapis.kam : txt().zapis.nadpis} zavri={odloz}>
+  {#if zvonku}
+    {#key zvonku}{#if Kam}<Kam bind:this={kam} co={zvonku} hotovo={vybavene} pis={doPola} />{:else}<p class="tlmene">{txt().spolocne.nacitavaSa}…</p>{/if}{/key}
+  {:else}
   <textarea
     class="pole"
+    data-prijima
     rows="3"
     use:rastie={text}
     bind:this={pole}
@@ -92,6 +112,7 @@
     <Ciele bind:this={ciele} {text} pole={() => pole} {doPoznamok} uloz={raz} hotovo={() => void skonci()} />
   {:else}
     <button class="tl hlavne siroke" disabled={!text.trim()} onclick={odosli}>{txt().zapis.doPoznamok}</button>
+  {/if}
   {/if}
 </Okno>
 

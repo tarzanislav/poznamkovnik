@@ -531,18 +531,18 @@ def skuska_b5(s: Skuska) -> None:
       const o = await fetch('/zdielat', { method: 'POST', body: f, redirect: 'manual' }); return o.type }""")
     s.over(kam == "opaqueredirect", "zdieľaný text prevzal pomocný skript")
     mama.s.goto(f"{WEB}/?zdielane")
-    pole = mama.s.get_by_label("Čo si chceš zapísať?")
-    pole.wait_for()
-    cakaj(lambda: "https://skola-skuska.example/jedalen" in pole.input_value() and "Jedálny lístok" in pole.input_value(), "zdieľaný text v zápise", 15)
-    s.over(mama.s.evaluate("location.search") == "" and mama.navrh() == "Nástenka", "zdieľaný odkaz čaká v zápise a navrhnutá je Nástenka")
-    mama.s.get_by_role("dialog").get_by_role("radio", name="Rodina").check(force=True)
-    mama.uloz_zapis(None)
+    vyber = mama.s.get_by_role("dialog").filter(has=mama.s.get_by_role("heading", name="Kam to dáme?"))
+    vyber.locator("[data-kam]").first.wait_for()
+    s.over(mama.s.evaluate("location.search") == "" and "Jedálny lístok" in vyber.inner_text() and "skola-skuska.example" in vyber.inner_text(), "zdieľaný odkaz čaká vo výbere s názvom a doménou")
+    s.over(vyber.locator("[data-kam]").evaluate_all("(d) => d.map((x) => x.dataset.kam)") == ["spolocna", "moja", "poznamka", "pripomienka", "recept"], "prvá je spoločná Nástenka a ponúka sa len to, čo pri odkaze dáva zmysel")
+    vyber.locator("[data-kam=spolocna]").click()
+    mama.s.locator(".toast").filter(has_text="Pridané na spoločnú Nástenku").wait_for()
     nastenka(dcera, "Spoločná")
     ma(dcera, "Jedálny lístok")
     s.ok("odkaz poslaný z inej aplikácie je na spoločnej nástenke u celej rodiny")
     mama.obnov_stranku()
     mama.s.wait_for_timeout(1500)
-    s.over(mama.s.get_by_label("Čo si chceš zapísať?").count() == 0, "po obnovení sa už raz prevzatý text neponúkne znova")
+    s.over(mama.s.get_by_role("dialog").count() == 0, "po obnovení sa už raz prevzatý text neponúkne znova")
 
     # Skončená kartička zmizne sama a mazanie sa dá vrátiť.
     nastenka(mama, "Spoločná")
@@ -604,16 +604,14 @@ def skuska_b5(s: Skuska) -> None:
 
     def odfot(subor: Path, nazov: str = "") -> None:
         mama.tl("Pridať na nástenku").click()
-        okno.get_by_role("button", name="Fotka", exact=True).click()
         okno.get_by_role("button", name="Vybrať fotku", exact=True).wait_for()
         okno.locator("input[type=file]:not([capture])").set_input_files(str(subor))
         if nazov:
+            mama.s.locator(".toast").filter(has_text="Nástenku").get_by_role("button", name="Upraviť").click(timeout=20_000)
             okno.get_by_label("Názov").fill(nazov)
 
     nastenka(mama, "Spoločná")
     odfot(plagat, "Plagát na besiedku")
-    okno.locator("form img").wait_for()
-    okno.get_by_text("Rodina uvidí zmenšenú fotku.").wait_for()
     okno.get_by_role("button", name="Uložiť").click()
     okno.wait_for(state="detached")
     cakaj(lambda: mama.s.evaluate(STRED, OBRAZ) == "modra", "fotka na kartičke", 20)
@@ -660,23 +658,25 @@ def skuska_b5(s: Skuska) -> None:
     tabula.wait_for(state="detached")
 
     # Čo sa neotvorí alebo neuloží, po sebe nenechá poznámku ani kartičku.
+    mama.chod("poznamky")
+    poznamok = len(mama.poznamky())
+    nastenka(mama, "Spoločná")
     bolo = len(karticky(mama))
     odfot(pokazena)
-    okno.get_by_text("Fotku sa nepodarilo otvoriť.").wait_for()
-    s.over(okno.get_by_role("button", name="Uložiť").count() == 0, "súbor, ktorý nie je fotka, sa uložiť nedá")
-    mama.zavri_okno()
+    mama.s.locator(".toast").filter(has_text="Fotku sa nepodarilo otvoriť.").wait_for()
+    s.over(okno.count() == 0, "súbor, ktorý nie je fotka, sa len ohlási")
     mama.s.evaluate("() => { const p = IDBObjectStore.prototype; window.__put = p.put; p.put = function (...a) { if (this.name === 'prilohy') throw new DOMException('plné', 'QuotaExceededError'); return window.__put.apply(this, a) } }")
-    odfot(plagat, "Nezmestí sa")
-    okno.get_by_role("button", name="Uložiť").click()
-    mama.s.locator(".toast").first.wait_for()
-    cakaj(lambda: okno.get_by_role("button", name="Uložiť").is_enabled(), "okno po neúspechu", 20)
-    s.over(okno.get_by_label("Názov").input_value() == "Nezmestí sa", "keď sa fotka do zariadenia nezmestí, okno ostane a človek to môže skúsiť znova")
+    odfot(plagat)
+    okno.get_by_role("heading", name="Kam to dáme?").wait_for()
+    okno.locator("[data-kam=spolocna]").click()
+    cakaj(lambda: okno.locator("[aria-busy=true]").count() == 0 and okno.locator("[data-kam=spolocna]").is_enabled(), "okno po neúspechu", 20)
+    s.over(okno.locator("img").count() >= 1, "keď sa fotka do zariadenia nezmestí, okno s ňou ostane a človek to môže skúsiť znova")
     mama.s.evaluate("() => { IDBObjectStore.prototype.put = window.__put }")
     mama.zavri_okno()
     s.over(len(karticky(mama)) == bolo, "neuložená fotka nepridala kartičku")
     mama.chod("poznamky")
     cakaj(lambda: "Plagát na besiedku" in mama.poznamky(), "poznámka s fotkou", 10)
-    s.over("Nezmestí sa" not in mama.poznamky(), "ani prázdnu poznámku")
+    s.over(len(mama.poznamky()) == poznamok, "ani prázdnu poznámku")
 
     # Ponuka kartičky: otvoriť poznámku. Keď z nej fotku niekto odstráni, ostane názov a tichý obrázok, text sa neukáže.
     nastenka(mama, "Spoločná")
@@ -705,8 +705,10 @@ def skuska_b5(s: Skuska) -> None:
         dcera.tl("Pridať na nástenku").click()
         okno_dcery = dcera.s.get_by_role("dialog")
         okno_dcery.locator("input[type=file]:not([capture])").set_input_files(str(doklad))
-        okno_dcery.get_by_label("Názov").fill(nazov)
-        okno_dcery.get_by_role("button", name="Uložiť").click()
+        if nazov:
+            dcera.s.locator(".toast").get_by_role("button", name="Upraviť").click(timeout=20_000)
+            okno_dcery.get_by_label("Názov").fill(nazov)
+            okno_dcery.get_by_role("button", name="Uložiť").click()
         okno_dcery.wait_for(state="detached")
         cakaj(lambda: dcera.s.evaluate(STRED, OBRAZ) == "cervena", f"fotka dcéry, {ktora}", 20)
     s.over(dcera.s.locator(".karticka.sfotkou").inner_text().strip() == "", "bez názvu je na kartičke len fotka")
@@ -789,6 +791,280 @@ def skuska_b5(s: Skuska) -> None:
     slova = [b for x in ("Skúšobníčka", "Plagát na", "Kresba od", "Doklad", "TELEFON-KANARIK", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "Izba ako zo", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
     poslane = [d for x in (mama, dcera) for (smer, _, d) in x.ramce if smer == "von"]
     s.over(len(mama.ramce) > pred and len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z nástenky neodišlo čitateľné")
+    s.bez_chyb()
+    for z in s.zariadenia:
+        z.zatvor()
+    pridat_zvonku(s)
+
+
+def snimka_obrazovky(kam: Path, kody: list[tuple[str, int, int, int]], tmava: bool = False) -> bytes:
+    """Snímka telefónu 1080 × 2400 s textom a QR kódmi: (obsah, x, y, strana). Kód je malý oproti snímke ako naozaj."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    podklad, pismo = ((24, 26, 30), (230, 230, 235)) if tmava else ((250, 250, 252), (30, 30, 36))
+    obraz = Image.new("RGB", (1080, 2400), podklad)
+    k = ImageDraw.Draw(obraz)
+    font = lambda n: ImageFont.load_default(n)  # noqa: E731
+    k.text((50, 25), "9:41", font=font(40), fill=pismo)
+    k.rounded_rectangle((40, 110, 1040, 220), 50, fill=(60, 64, 72) if tmava else (232, 234, 238))
+    for i in range(34):
+        k.text((50, 290 + i * 58), "zajtra prineste na besiedku kostymy a male obcerstvenie", font=font(36), fill=pismo)
+    for i in range(14):
+        k.rectangle((60 + i * 72, 2300, 110 + i * 72, 2350), outline=pismo, width=7)
+        k.rectangle((76 + i * 72, 2316, 94 + i * 72, 2334), fill=pismo)
+    for obsah, x, y, strana in kody:
+        mriezka = json.loads(subprocess.run(["node", "--input-type=module", "-e", "import { encodeQR } from 'qr'; console.log(JSON.stringify(encodeQR(process.argv[1], 'raw', { border: 2 })))", obsah], cwd=KOREN / "app", capture_output=True, text=True, check=True).stdout)
+        kod = Image.new("RGB", (len(mriezka), len(mriezka)), "white")
+        for r, riadok in enumerate(mriezka):
+            for c, tmavy in enumerate(riadok):
+                if tmavy:
+                    kod.putpixel((c, r), (0, 0, 0))
+        obraz.paste(kod.resize((strana, strana), Image.LANCZOS), (x, y))
+    obraz.save(kam)
+    return kam.read_bytes()
+
+
+# Prehliadač v skúške súbor z plochy ani z inej aplikácie nedostane; udalosť je tá istá, akú by poslal.
+PRENOS = """async ([druh, kam, subory, texty]) => {
+  const d = new DataTransfer()
+  for (const [meno, typ, data] of subory) d.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], meno, { type: typ }))
+  for (const [typ, text] of Object.entries(texty)) d.setData(typ, text)
+  const ciel = document.querySelector(kam)
+  if (druh === 'paste') return ciel.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }))
+  ciel.dispatchEvent(new DragEvent('dragover', { dataTransfer: d, bubbles: true, cancelable: true }))
+  await new Promise((s) => setTimeout(s, 60))
+  const napis = !!document.querySelector('.pusti')
+  ciel.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true }))
+  return napis
+}"""
+
+
+def pridat_zvonku(s: Skuska) -> None:
+    """Druhá polovica časti b5. Pridať čokoľvek na dve ťuknutia (0025): zdieľaná fotka a snímka s QR kódom, schránka, Ctrl+V, pretiahnutie a Vrátiť."""
+    from PIL import Image
+
+    ODKAZ, DLHY = "https://skola-skuska.example/jedalen", "https://skola-skuska.example/vylet?trieda=7B&formular=prihlaska-na-vylet-do-tatier&rok=2027"
+    WIFI = "WIFI:S:Doma-hostia;T:WPA;P:tajne-heslo;;"
+    jeden = snimka_obrazovky(s.priecinok / "snimka-1.png", [(ODKAZ, 700, 1200, 250)])
+    husty = snimka_obrazovky(s.priecinok / "snimka-husta.png", [(DLHY, 700, 1200, 250)])
+    traja = snimka_obrazovky(s.priecinok / "snimka-3.png", [(ODKAZ, 700, 500, 250), (DLHY, 80, 1300, 300), (WIFI, 600, 1900, 250)], tmava=True)
+    fotky.blocek(s.priecinok / "plagat.jpg", farba=FOTO_FARBY["modra"], sirka=1200, vyska=1600)
+    plagat = (s.priecinok / "plagat.jpg").read_bytes()
+    b64 = lambda b: base64.b64encode(b).decode()  # noqa: E731
+    PNG, JPG = "image/png", "image/jpeg"
+
+    def vyber(z: Zariadenie):
+        return z.s.get_by_role("dialog").filter(has=z.s.get_by_role("heading", name="Kam to dáme?"))
+
+    def dlazdice(z: Zariadenie) -> list[str]:
+        vyber(z).locator("[data-kam]").first.wait_for()
+        return vyber(z).locator("[data-kam]").evaluate_all("(d) => d.map((x) => x.dataset.kam)")
+
+    def zdielaj(z: Zariadenie, texty: dict[str, str], subory: list[tuple[str, bytes]] = []) -> None:  # noqa: B006
+        """„Zdieľať → Poznámkovník“ v Androide: systém pošle formulár, prevezme ho pomocný skript a otvorí aplikáciu."""
+        typ = z.s.evaluate("""async ([texty, subory]) => {
+          const f = new FormData()
+          for (const [k, h] of Object.entries(texty)) f.append(k, h)
+          for (const [t, d] of subory) f.append('fotky', new File([Uint8Array.from(atob(d), (c) => c.charCodeAt(0))], 'Screenshot.png', { type: t }))
+          return (await fetch('/zdielat', { method: 'POST', body: f, redirect: 'manual' })).type }""", [texty, [(t, b64(b)) for t, b in subory]])
+        assert typ == "opaqueredirect", typ
+        z.s.goto(f"{WEB}/?zdielane")
+
+    def daj(z: Zariadenie, kam: str, oznam: str) -> None:
+        vyber(z).locator(f"[data-kam={kam}]").click()
+        z.s.locator(".toast").filter(has_text=oznam).wait_for()
+        cakaj(lambda: vyber(z).count() == 0, "okno sa zavrelo", 5)
+
+    karticky = lambda z: [x.replace("\u00a0", " ") for x in z.s.locator(".karticka").all_inner_texts()]  # noqa: E731
+    schranka = lambda z, text: z.s.evaluate("(t) => navigator.clipboard.writeText(t)", text)  # noqa: E731
+    obrazok_do_schranky = lambda z, b: z.s.evaluate("async (d) => navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([Uint8Array.from(atob(d), (c) => c.charCodeAt(0))], { type: 'image/png' }) })])", b64(b))  # noqa: E731
+
+    mama = s.nove("mama-zvonku").otvor()
+    mama.zacni()
+    zaloz_rodinu(mama, "Mama", "Doma")
+    otec = s.nove("otec-zvonku", telefon=False).otvor()
+    pridaj_clena(mama, otec, "Otec")
+    cakaj(lambda: mama.s.evaluate("!!navigator.serviceWorker.controller"), "pomocný skript", 60)
+    poziadavky: list[str] = []
+    mama.s.on("requestfinished", lambda r: poziadavky.append(r.url) if "zdielat" in r.url and not r.response().from_service_worker else None)
+
+    # ── snímka obrazovky s QR kódom ──
+    zaciatok = time.monotonic()
+    zdielaj(mama, {"title": "", "text": ""}, [(PNG, jeden)])
+    s.over(dlazdice(mama)[:2] == ["spolocna", "moja"], "zdieľaná snímka otvorí Kam to dáme? a prvá je Nástenka")
+    s.zmeraj("od zdieľania snímky po dlaždice", time.monotonic() - zaciatok)
+    s.over([x.strip() for x in vyber(mama).get_by_role("radio").locator("xpath=..").all_inner_texts()] == ["Odkaz\nskola-skuska.example", "Fotka"], "kód na snímke 1080 × 2400 sa prečítal: prvý je odkaz s doménou, fotka je druhá")
+    mama.fot(str(s.priecinok / "okno-qr.png"))
+    daj(mama, "spolocna", "Pridané na spoločnú Nástenku")
+    otec.chod("nastenka")
+    otec.s.get_by_role("radio", name="Spoločná").check(force=True)
+    cakaj(lambda: any("skola-skuska.example" in k for k in karticky(otec)), "odkaz z kódu u otca", 40)
+    s.over(mama.s.context.pages == [mama.s], "odkaz z kódu sa sám neotvoril")
+    s.over(mama.s.evaluate("async () => { for (const m of await caches.keys()) for (const k of await (await caches.open(m)).keys()) if (k.url.includes('zdielane')) return k.url; return '' }") == "", "po vyzdvihnutí v zariadení po zdieľaní nič neostalo")
+
+    zdielaj(mama, {}, [(PNG, husty)])
+    dlazdice(mama)
+    s.over("trieda" not in vyber(mama).inner_text() and vyber(mama).get_by_role("radio").count() == 2, "hustý kód s 250 bodmi sa prečítal po zväčšení")
+    vyber(mama).get_by_role("button", name="Zavrieť", exact=True).click()
+    mama.s.locator(".toast").filter(has_text="Nič sa nepridalo").get_by_role("button", name="Vybrať znova").click()
+    s.over(len(dlazdice(mama)) > 0, "zavreté okno nič neuloží a dá sa otvoriť znova s tým istým")
+    vyber(mama).get_by_role("radio", name="Fotka").check(force=True)
+    daj(mama, "poznamka", "Pridané do Poznámok")
+    mama.s.locator(".toast").get_by_role("button", name="Vrátiť").click()
+    mama.chod("poznamky")
+    cakaj(lambda: mama.poznamky() == [], "vrátená poznámka je preč", 10)
+    s.ok("z tej istej snímky sa dá uložiť aj fotka a Vrátiť ju odstráni")
+
+    zdielaj(mama, {}, [(PNG, traja)])
+    dlazdice(mama)
+    kody = [x.strip().split("\n") for x in vyber(mama).get_by_role("radio").locator("xpath=..").all_inner_texts()]
+    s.over([k[0] for k in kody] == ["Odkaz", "Odkaz", "Kód", "Fotka"] and kody[0][1].endswith("/jedalen") and kody[2][1] == "Doma-hostia", f"z troch kódov je prvý ten najvyššie a ostatné sa dajú vybrať: {kody}")
+    mama.fot(str(s.priecinok / "okno-tri-kody.png"))
+    vyber(mama).get_by_role("radio", name="Doma-hostia").check(force=True)
+    daj(mama, "moja", "Pridané na Nástenku")
+    mama.chod("nastenka")
+    mama.s.get_by_role("radio", name="Moja").check(force=True)
+    cakaj(lambda: any("Doma-hostia" in k for k in karticky(mama)), "kód Wi-Fi na mojej", 10)
+
+    # ── fotka, odkaz a text ──
+    zdielaj(mama, {"text": "Plagát na besiedku"}, [(JPG, plagat)])
+    s.over(dlazdice(mama) == ["spolocna", "moja", "poznamka", "recept"] and vyber(mama).get_by_role("radio").count() == 0, "fotka bez kódu sa na nič nepýta")
+    mama.fot(str(s.priecinok / "okno-fotka.png"))
+    daj(mama, "spolocna", "Pridané na spoločnú Nástenku")
+    cakaj(lambda: any("Plagát na besiedku" in k for k in karticky(otec)) and otec.s.locator(".karticka.sfotkou").count() == 1, "zdieľaná fotka u otca", 40)
+    s.ok("zdieľaná fotka je na spoločnej nástenke u celej rodiny aj s popisom")
+    zdielaj(mama, {"title": "Bábovka, ktorá sa vždy podarí", "url": "https://recepty-skuska.example/babovka"})
+    dlazdice(mama)
+    mama.fot(str(s.priecinok / "okno-odkaz.png"))
+    daj(mama, "recept", "Pridané do Receptov")
+    mama.chod("recepty")
+    mama.s.get_by_text("Bábovka, ktorá sa vždy podarí").first.wait_for()
+    s.ok("odkaz na recept je medzi receptami s názvom aj adresou")
+    zdielaj(mama, {"text": "mlieko\nchlieb\n6 vajec\nprášok do pečiva"})
+    s.over(dlazdice(mama)[0] == "nakup" and "recept" not in dlazdice(mama), "zoznam po riadkoch má prvý Nákup")
+    mama.fot(str(s.priecinok / "okno-zoznam.png"))
+    vyber(mama).locator("[data-kam=nakup]").click()
+    mama.chod("nakupy")
+    cakaj(lambda: all(x in mama.text().lower() for x in ("mlieko", "chlieb", "vajcia", "ostávajú 4")), "veci v nákupe", 10)
+    zdielaj(mama, {"text": "Vrátiť knihy do knižnice"})
+    s.over(dlazdice(mama)[0] == "poznamka" and "zajtra" in vyber(mama).locator("[data-kam=pripomienka]").inner_text(), "pripomienka bez dňa vopred ukáže, že sa ozve zajtra")
+    daj(mama, "pripomienka", "Pripomenie sa")
+    mama.chod("pripomienky")
+    mama.s.get_by_text("Vrátiť knihy do knižnice").first.wait_for()
+    s.over(poziadavky == [], f"nič zdieľané neodišlo na server so stránkou: {poziadavky}")
+
+    # ── iPhone a všade, kde zdieľanie nie je: Vložiť skopírované ──
+    schranka(mama, "Rozvrh 7. B https://skola-skuska.example/rozvrh")
+    mama.chod("prehlad")
+    mama.s.get_by_role("button", name="Zapísať").first.click()
+    mama.s.get_by_role("button", name="Vložiť skopírované").wait_for()
+    mama.fot(str(s.priecinok / "okno-zapisat.png"))
+    mama.s.get_by_role("button", name="Vložiť skopírované").click()
+    dlazdice(mama)
+    s.over("Rozvrh 7. B" in vyber(mama).inner_text() and mama.s.get_by_role("dialog").count() == 1, "to isté okno sa zmení na Kam to dáme?, druhé nevznikne")
+    vyber(mama).get_by_role("button", name="Upraviť text").click()
+    pole = mama.s.get_by_label("Čo si chceš zapísať?")
+    cakaj(lambda: "Rozvrh 7. B" in pole.input_value(), "text v poli", 5)
+    mama.uloz_zapis("Nástenka")
+    obrazok_do_schranky(mama, jeden)
+    mama.chod("nastenka")
+    mama.s.get_by_role("radio", name="Moja").check(force=True)
+    mama.tl("Pridať na nástenku").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Vložiť skopírované").wait_for()
+    mama.fot(str(s.priecinok / "okno-nastenka.png"))
+    mama.s.get_by_role("dialog").get_by_role("button", name="Vložiť skopírované").click()
+    s.over(dlazdice(mama)[0] == "spolocna" and vyber(mama).get_by_role("radio").count() == 2, "skopírovaná snímka s kódom sa opýta, čo z nej")
+    vyber(mama).get_by_role("button", name="Zavrieť", exact=True).click()
+    bolo = len(karticky(mama))
+    schranka(mama, "Stretnutie rodičov o 17:00")
+    mama.tl("Pridať na nástenku").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Vložiť skopírované").click()
+    cakaj(lambda: len(karticky(mama)) == bolo + 1 and "Stretnutie rodičov" in karticky(mama)[0], "vložený text ako kartička", 10)
+    s.ok("na nástenke ide skopírované rovno na kartičku")
+    mama.s.locator(".toast").get_by_role("button", name="Upraviť").click()
+    mama.s.get_by_role("dialog").locator("textarea").fill("Stretnutie rodičov o 18:00")
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    cakaj(lambda: "18:00" in karticky(mama)[0], "upravená kartička", 10)
+    s.ok("Upraviť v ozname otvorí práve pridanú kartičku")
+    mama.s.evaluate("() => { navigator.clipboard.read = () => Promise.reject(new DOMException('', 'NotAllowedError')) }")
+    mama.tl("Pridať na nástenku").click()
+    mama.s.get_by_role("dialog").get_by_role("button", name="Vložiť skopírované").click()
+    mama.s.get_by_text("Podrž prst v poli a vyber Prilepiť.").wait_for()
+    s.over(mama.s.evaluate("document.activeElement.tagName") == "TEXTAREA", "keď prehliadač schránku nedá, povie sa, ako to urobiť ručne, a pole je pripravené")
+    mama.zavri_okno()
+
+    # ── počítač: Ctrl + V a pretiahnutie ──
+    bolo = len(karticky(otec))
+    schranka(otec, "https://skola-skuska.example/krojovanie")
+    otec.s.locator("h1").first.click()
+    otec.s.keyboard.press("Control+v")
+    cakaj(lambda: len(karticky(otec)) == bolo + 1 and any("krojovanie" in k or "skola-skuska" in k for k in karticky(otec)[:1]), "Ctrl + V na nástenke", 10)
+    s.ok("Ctrl + V na nástenke hneď pridá kartičku")
+    s.over(otec.s.evaluate(PRENOS, ["drop", ".posun", [["plagat.jpg", JPG, b64(plagat)]], {}]), "pri ťahaní je vidno, že sa to sem dá pustiť")
+    cakaj(lambda: otec.s.locator(".karticka.sfotkou").count() == 2, "pretiahnutá fotka", 20)
+    otec.s.locator(".toast").get_by_role("button", name="Vrátiť").click()
+    cakaj(lambda: otec.s.locator(".karticka.sfotkou").count() == 1, "vrátená fotka", 10)
+    s.ok("fotka pretiahnutá na nástenku je hneď kartička a dá sa vrátiť")
+    otec.s.evaluate(PRENOS, ["drop", ".posun", [["zmluva.pdf", "application/pdf", b64(b"%PDF")]], {}])
+    otec.s.locator(".toast").filter(has_text="Sem sa dá dať odkaz, text alebo obrázok.").wait_for()
+    otec.chod("prehlad")
+    otec.s.evaluate(PRENOS, ["drop", "#obsah", [], {"text/uri-list": ODKAZ, "text/html": "<img src=x onerror=alert(1)>"}])
+    s.over(dlazdice(otec)[0] == "spolocna" and "alert" not in vyber(otec).inner_html(), "inde sa pretiahnutý odkaz opýta, kam s ním, a HTML zo stránky sa nečíta")
+    otec.fot(str(s.priecinok / "okno-pocitac.png"))
+    s.over(otec.s.evaluate("document.activeElement.dataset.kam") == "spolocna", "prvá dlaždica má fokus, stačí Enter")
+    otec.s.keyboard.press("Enter")
+    otec.s.locator(".toast").filter(has_text="Pridané na spoločnú Nástenku").wait_for()
+    obrazok_do_schranky(otec, traja)
+    otec.s.keyboard.press("Control+v")
+    dlazdice(otec)
+    s.over(vyber(otec).get_by_role("radio").count() == 4, "obrázok s kódmi vložený klávesmi")
+    otec.zavri_okno()
+    # Do polí sa vkladá ako vždy.
+    schranka(otec, "mlieko\nchlieb")
+    otec.s.get_by_role("button", name="Zapísať").first.click()
+    pole = otec.s.get_by_label("Čo si chceš zapísať?")
+    pole.click()
+    otec.s.keyboard.press("Control+v")
+    s.over(pole.input_value() == "mlieko\nchlieb" and vyber(otec).count() == 0, "vkladanie do poľa sa nezmenilo")
+    pole.fill("")
+    obrazok_do_schranky(otec, jeden)
+    pole.click()
+    otec.s.keyboard.press("Control+v")
+    s.over(len(dlazdice(otec)) > 0, "obrázok vložený v okne Zapísať ide do toho istého okna")
+    otec.s.keyboard.press("Enter")
+    otec.s.locator(".toast").filter(has_text="Pridané na spoločnú Nástenku").wait_for()
+    cakaj(lambda: otec.s.get_by_role("dialog").count() == 0, "po uložení sa zavrie aj okno zápisu", 5)
+
+    # ── noc, prázdna nástenka, úzky telefón a dvojnásobné písmo ──
+    mama.s.emulate_media(color_scheme="dark")
+    for meno, texty, subory in (("odkaz", {"title": "Bábovka, ktorá sa vždy podarí", "url": "https://recepty-skuska.example/babovka"}, []), ("fotka", {"text": "Plagát na besiedku"}, [(JPG, plagat)]), ("qr", {}, [(PNG, jeden)])):
+        zdielaj(mama, texty, subory)
+        dlazdice(mama)
+        mama.s.wait_for_timeout(500)
+        mama.fot(str(s.priecinok / f"okno-{meno}-noc.png"))
+        vyber(mama).get_by_role("button", name="Zavrieť", exact=True).click()
+    mama.s.emulate_media(color_scheme="light")
+    mama.chod("nastenka")
+    mama.menu("Nová nástenka")
+    mama.s.get_by_role("dialog").locator("input").fill("7. B")
+    mama.s.get_by_role("dialog").get_by_role("button", name="Uložiť").click()
+    mama.s.get_by_role("heading", name="Ako sem niečo pridať").wait_for()
+    s.over("ťukni na Zdieľať a vyber Poznámkovník" in mama.text(), "prázdna nástenka povie, ako sem niečo pridať z tohto zariadenia")
+    mama.fot(str(s.priecinok / "ako-pridat.png"))
+    zdielaj(mama, {"url": ODKAZ})
+    dlazdice(mama)
+    vyber(mama).get_by_role("button", name="Zavrieť", exact=True).click()
+    mama.s.set_viewport_size({"width": 320, "height": 640})
+    zdielaj(mama, {"title": "Bábovka, ktorá sa vždy podarí", "url": "https://recepty-skuska.example/babovka"})
+    mama.s.evaluate("document.documentElement.style.fontSize = '200%'")
+    dlazdice(mama)
+    miery = vyber(mama).evaluate("(d) => ({ cez: [...d.querySelectorAll('*')].filter((x) => x.getBoundingClientRect().right > innerWidth + 1 && !x.closest('.len-citacka')).length, male: [...d.querySelectorAll('button, label')].filter((x) => x.getBoundingClientRect().height < 43.5).map((x) => x.innerText) })")
+    s.over(miery == {"cez": 0, "male": []}, f"320 bodov a dvojnásobné písmo: nič nepretŕča a všetko má aspoň 44 bodov: {miery}")
+    mama.fot(str(s.priecinok / "okno-320.png"))
+    mama.zavri_okno()
+    slova = [b for x in ("Bábovka, ktorá", "skola-skuska", "tajne-heslo", "Plagát na", "Stretnutie rodičov", "Vrátiť knihy") for b in podoby(x.encode())]
+    poslane = [d for x in (mama, otec) for (smer, _, d) in x.ramce if smer == "von"]
+    s.over(len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z pridaného neodišlo čitateľné")
     s.bez_chyb()
 
 
@@ -2547,6 +2823,17 @@ def skuska_r(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/nakupy'")
         z.s.locator(".kupene-hlava").wait_for()
         pozri(f"{j} nákup")
+        z.s.evaluate("location.hash = '#/nastenka'")
+        z.s.locator(".posun section ol").wait_for()
+        pozri(f"{j} prázdna nástenka")
+        z.s.locator(".hore .hlavne").click()
+        okno_a_spat(f"{j} nová kartička")
+        z.s.evaluate("location.hash = '#/nakupy'")
+        z.s.locator(".kupene-hlava").wait_for()
+        z.s.evaluate(PRENOS, ["paste", "#obsah", [], {"text/plain": VETA[j]}])
+        dialog().locator("[data-kam]").first.wait_for()
+        okno_a_spat(f"{j} Kam to dáme?")
+        z.s.locator(".toast .zavri").last.click()
         z.s.locator(".vec .tl-ikona").first.click()
         okno_a_spat(f"{j} úprava veci")
         z.s.locator(".stav-zoznamu .tl").click()
@@ -2725,10 +3012,13 @@ def skuska_u(s: Skuska) -> None:
     pusti()
     telefon("/")
     okno = lambda: d.s.get_by_role("dialog").get_by_label("Čo si chceš zapísať?")  # noqa: E731
+    uprav = d.s.get_by_role("dialog").get_by_role("button", name="Upraviť text")
+    uprav.click()
     cakaj(lambda: okno().count() == 1 and okno().input_value() == "Zavolať lekárovi 14:30\nrecept.example/babovka", "oba texty v rýchlom zápise")
     zdielaj("recept.example/kolac")
+    uprav.click()
     vsetko = "Zavolať lekárovi 14:30\nrecept.example/babovka\nrecept.example/kolac"
-    cakaj(lambda: okno().input_value() == vsetko, "ďalší zdieľaný text sa v otvorenom okne pridá")
+    cakaj(lambda: okno().count() == 1 and okno().input_value() == vsetko, "ďalší zdieľaný text sa v otvorenom okne pridá")
     d.s.wait_for_timeout(600)
     d.zatvor()
     telefon("/")
@@ -5487,8 +5777,10 @@ def skuska_n2(s: Skuska) -> None:
     okno.get_by_role("button", name="Hotovo").click()
     z.chod("poznamky")
     z.s.locator(".zapisat").click()
+    okno.locator("textarea").fill("niečo")
     okno.get_by_role("radio", name="Poznámka", exact=True).wait_for()
     s.over(okno.get_by_role("radio", name="Nápad", exact=True).count() == 0, "vypnutý modul sa v rýchlom zápise neponúka")
+    okno.locator("textarea").fill("")
     z.zavri_okno()
     s.bez_chyb()
 

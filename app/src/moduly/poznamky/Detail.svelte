@@ -23,7 +23,6 @@
   import type { Nastroj, StavNastrojov } from './editor/Editor.svelte'
   import { obrazky, zoSchranky } from './fotky'
   import { nacitajFotky, nacitajPridanie } from './fotky/nacitaj'
-  import { vezmiPrijate } from './fotky/prijate'
   import { nahlad, nazovZosita } from './logika'
   import OknoKomu from './OknoKomu.svelte'
   import OknoStitkov from './OknoStitkov.svelte'
@@ -158,7 +157,7 @@
     const kniha = untrack(() => kde)
     // Nová poznámka, do ktorej nič nepribudlo, po sebe nenechá prázdny riadok. Fotky sa pridávajú aj po odchode,
     // preto sa až po nich vie, či je prázdna.
-    if (!(nova || zdielane) || !p || !kniha || p.zmazane || nazov.trim()) return
+    if (!nova || !p || !kniha || p.zmazane || nazov.trim()) return
     void radFotiek
       .then(async () => {
         const teraz = await kniha.jedna(id).pripravene()
@@ -205,24 +204,15 @@
     }
     oznamSoSpat(komu === 'ja' ? t.zRodinyHotovo : komu === 'dospeli' ? t.doDospelychHotovo : t.doRodinyHotovo, { vrat }, 'pridane')
   }
-  // Fotky, s ktorými túto poznámku založilo zdieľanie z inej aplikácie.
-  let zdielane = false
-  $effect(() => {
-    const prijate = zije && !lenCitanie ? vezmiPrijate(id) : undefined
-    if (!prijate) return
-    zdielane = true
-    untrack(() => pridajFotky(prijate))
-  })
   // Čo príde, kým sa predošlé ešte pridáva, počká v rade; zahodiť to bez slova sa nesmie.
   let radFotiek: Promise<void> = Promise.resolve()
-  function pridajFotky(vybrane: readonly File[] | Promise<readonly File[]>): void {
+  function pridajFotky(subory: readonly File[]): void {
     const p = poznamka
     if (!p || lenCitanie) return
     radFotiek = radFotiek.then(() =>
       pocas('fotka', async () => {
         pridavaSa = 1
         await skus(async () => {
-          const subory = await vybrane
           if (subory.length === 0) return
           pridavaSa = subory.length
           // Počet fotiek sa medzitým zmenil; poznámka však ostáva tá, do ktorej ich človek dal.

@@ -144,10 +144,10 @@ export interface Zdielane {
 }
 
 /** Vezme si, čo čaká na prijatie; telefón to vydá raz. Fotky príkaz vydáva po jednej ďalšími volaniami. */
-export async function vezmiZdielane(volaj: Volaj): Promise<Zdielane | undefined> {
+export async function vezmiZdielane(volaj: Volaj, odkial: 'vezmi_zdielane' | 'vezmi_schranku' = 'vezmi_zdielane'): Promise<Zdielane | undefined> {
   type Odpoved = { readonly zdielane?: { nazov: string; text: string; fotiek?: number }; readonly fotka?: string; readonly typ?: string }
   const vezmi = () => volaj<Odpoved>('vezmi_zdielane')
-  let odpoved = await vezmi()
+  let odpoved = await volaj<Odpoved>(odkial)
   // Zvyšok po stránke, ktorá sa obnovila skôr, než si fotky vzala.
   while (odpoved.fotka !== undefined) odpoved = await vezmi()
   if (!odpoved.zdielane) return undefined

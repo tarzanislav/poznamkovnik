@@ -313,33 +313,36 @@ def skuska_foto(s) -> None:
     d.s.goto(WEB + "/")
     zdielaj = lambda text, *fotky: d.s.evaluate("([t, f]) => window.zdielajFotky(t, f)", [text, [base64.b64encode(f).decode() for f in fotky]])  # noqa: E731
     zdielaj("", png.getvalue())
-    # Nie `zacni`: poznámka s fotkou sa otvorí hneď a zoznam sa medzitým nemusí ani ukázať.
+    vyber = d.s.get_by_role("dialog").filter(has=d.s.get_by_role("heading", name="Kam to dáme?"))
+    do_poznamky = lambda: (vyber.locator("[data-kam=poznamka]").click(timeout=20_000), d.s.locator(".toast").filter(has_text="Pridané do Poznámok").get_by_role("button", name="Upraviť").click(timeout=20_000))  # noqa: E731
+    # Nie `zacni`: výber sa otvorí hneď a zoznam sa medzitým nemusí ani ukázať.
     d.tl("Začať písať").click()
+    do_poznamky()
     maju(d, 1)
     s.ok("fotka zdieľaná pred prvým spustením počká a po ňom má vlastnú poznámku")
     d.zavri_poznamku()
     zdielaj("Výlet do Tatier\npre babku", a.read_bytes(), png.getvalue(), b"toto nie je fotka")
+    do_poznamky()
     cakaj(lambda: d.editor().count() == 1 and "pre babku" in d.telo(), "poznámka so zdieľanými fotkami", 20)
     maju(d, 2)
     d.s.get_by_text("sa nepodarilo otvoriť").first.wait_for()
     s.ok("viac zdieľaných fotiek ide do novej poznámky aj s textom; nečitateľná sa ohlási")
     d.zavri_poznamku()
     zdielaj("", b"toto nie je fotka")
-    d.s.get_by_text("sa nepodarilo otvoriť").first.wait_for()
-    d.zavri_poznamku()
+    d.s.locator(".toast").filter(has_text="sa nepodarilo otvoriť").first.wait_for()
+    cakaj(lambda: d.s.get_by_role("dialog").count() == 0, "okno po fotke, ktorá sa neotvorila", 10)
     cakaj(lambda: len(d.poznamky()) == 2 and any("Výlet do Tatier" in x for x in d.poznamky()), "dve poznámky v zozname", 10)
     s.ok("po fotke, ktorá sa neotvorila, neostane prázdna poznámka")
-    # Kto z poznámky odíde skôr, než sa fotky prečítajú, ich nájde v zozname, nie v koši.
+    # Fotky z cloudu sa čítajú aj sekundy; okno to povie a dlaždice ukáže, až keď je čo uložiť.
     d.s.evaluate("window.brzdaFotiek = 1500")
     zdielaj("", a.read_bytes(), png.getvalue())
-    d.s.get_by_text("Pridáva sa").first.wait_for()
-    d.zavri_poznamku()
-    s.over(d.s.locator(".detail .fotky img").count() == 0, "človek odišiel, kým sa fotky ešte čítali")
-    d.s.wait_for_timeout(5000)
+    vyber.get_by_role("status").first.wait_for()
+    s.over(vyber.locator("[data-kam]").count() == 0, "kým sa fotky čítajú, okno čaká")
+    vyber.locator("[data-kam=poznamka]").click(timeout=20_000)
     cakaj(lambda: len(d.poznamky()) == 3, f"tri poznámky v zozname: {d.poznamky()}", 20)
     d.s.locator("[data-poznamka]").first.click()
     maju(d, 2)
-    s.ok("fotky poslané z inej aplikácie sa pridajú aj po odchode z poznámky a poznámka ostane v zozname")
+    s.ok("fotky, ktoré sa čítajú dlho, sa pridajú do jednej poznámky")
     s.bez_chyb()
 
 

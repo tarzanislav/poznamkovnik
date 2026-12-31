@@ -38,15 +38,44 @@ Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktoro
 
 ## Zdieľanie z iných aplikácií
 
+Čokoľvek (odkaz, text, fotka, snímka obrazovky, QR či čiarový kód) sa dostane do aplikácie na dve ťuknutia a bez písania (zadanie vlastníka z 31. 12. 2026).
+
 | Kde | Ako |
 | --- | --- |
-| aplikácia pre Android | „Zdieľať → Poznámkovník“ ako doteraz; pri odkaze je navrhnutá Nástenka |
-| web pridaný na plochu v Androide | `share_target` v manifeste, `POST /zdielat` |
-| iPhone | iOS to webovým aplikáciám nedovoľuje, ostáva Kopírovať a Prilepiť |
+| aplikácia pre Android | „Zdieľať → Poznámkovník“: text aj obrázky |
+| web pridaný na plochu v Androide | to isté, `share_target` v manifeste, `POST /zdielat` |
+| iPhone | iOS zdieľanie webovým aplikáciám nedovoľuje: Kopírovať a v Poznámkovníku „Vložiť skopírované“, alebo „Odfotiť“ |
+| počítač | Ctrl + V kdekoľvek mimo poľa, alebo pretiahnuť myšou do okna |
 
-- `POST /zdielat` prevezme pomocný skript v zariadení (`app/zostavenie/sw.js`), text si odloží, otvorí aplikáciu a tá si ho raz vyzdvihne. Na server nejde. Nevyzdvihnutý text sa zahodí pri ďalšom otvorení a po desiatich minútach už neplatí.
-- Preto `POST` a nie `GET`: pri `GET` by bol text v adrese a ostal by v záznamoch cestou. Aplikácia na ploche skript vždy má; keby ho prehliadač zmazal, odíde text zašifrovaným spojením na server so stránkou, ten ho odmietne a nikam nezapíše.
-- Rovnakú požiadavku môže poslať aj cudzia stránka. Výsledkom je len predvyplnený rýchly zápis, uložiť ho musí človek sám. Dĺžka je obmedzená.
+### Kam to dáme?
+
+- Je to **okno rýchleho zápisu, nie druhé okno**: keď niečo príde zvonku, namiesto poľa ukáže malý náhľad a veľké dlaždice (`app/src/kostra/pridat`). Písaný text má naďalej pole a štítky (0014).
+- **Ťuknutie na dlaždicu hneď uloží.** Oznam má Vrátiť a Upraviť. Názov sa nepýta, dá sa doplniť cez Upraviť.
+- Pod každou dlaždicou je, kto to uvidí, lebo druhá otázka už nepríde. Pripomienka vopred ukáže, kedy sa ozve: deň z textu, inak zajtra o 9:00.
+- Ponúka sa len to, čo pri danom druhu dáva zmysel, a len zapnuté časti. Prvá a zvýraznená je pri odkaze, kóde a fotke Nástenka, pri zozname po riadkoch Nákup, pri celom recepte Recept, inak to, čo navrhne `kamPatri`.
+- Kto sa pozerá na nástenku, už povedal, kam: vložené, odfotené aj pretiahnuté ide rovno na ňu. Len keď je na obrázku kód, okno sa opýta, čo z toho chce.
+- Zavreté okno neuloží nič a oznam ponúkne „Vybrať znova“. Predtým zo zdieľaného textu vznikla poznámka; odvtedy, čo sa ukladá ťuknutím, by zavretie bez výberu vyrábalo veci, ktoré nikto nechcel. „Upraviť text“ prenesie text do poľa rýchleho zápisu, kde sú aj ostatné ciele.
+- Odkaz a dlhší text pri Pripomienke ostanú v poznámke, na ktorú pripomienka ukazuje. Recept z odkazu má len názov a adresu, stránka sa nesťahuje.
+
+### Kód na obrázku
+
+- Číta sa v zariadení: tým, čo má prehliadač v sebe (`BarcodeDetector`, aj čiarové kódy), inak knižnicou `qr`, ktorá v projekte už je (len QR). Prvý v ponuke je odkaz s doménou alebo kód, fotka je za nimi. Viac kódov je zoradených zhora, najviac päť.
+- **Aplikácia odkaz z kódu nikdy sama neotvorí.** Platia preň pravidlá z 0024; čo cez ne neprejde, je obyčajný kód s textom.
+- Merané na vyrobených snímkach 1 080 × 2 400: bežný kód s 250 bodmi sa prečíta z celej snímky za desiatky milisekúnd. Hustý (97 znakov) alebo menší (130 bodov) až po dvojnásobnom zväčšení, preto druhý prechod po pásoch. Celé hľadanie má strop 2,5 sekundy; potom sa ponúkne fotka.
+
+### Bezpečnosť a súkromie
+
+- `POST /zdielat` prevezme pomocný skript v zariadení (`app/zostavenie/sw.js`), text a obrázky si odloží, otvorí aplikáciu a tá si ich raz vyzdvihne (správy `zdielane` a `zdielane-fotky`). Na server nejde nič. Nevyzdvihnuté sa zahodí pri ďalšom otvorení a po desiatich minútach už neplatí.
+- Stropy: text 20 000 znakov, 6 obrázkov po 20 MB (pridať sa dá 5, šiesty je na to, aby sa človek dozvedel, že zvyšok sa nepridal). Priveľký obrázok príde prázdny a aplikácia povie, že sa neotvoril. Rovnaké stropy obrázkov má obal pre Android.
+- Preto `POST` a nie `GET`: pri `GET` by bol text v adrese a ostal by v záznamoch cestou. Aplikácia na ploche skript vždy má; keby ho prehliadač zmazal, odíde obsah zašifrovaným spojením na server so stránkou, ten ho odmietne a nikam nezapíše.
+- Rovnakú požiadavku môže poslať aj cudzia stránka. Výsledkom je len otvorené okno, uložiť to musí človek sám.
+- Verzia 0.5.0 s novým manifestom obrázok prehliadne a otvorí sa; text prijme ako doteraz.
+- Schránka sa číta **len po ťuknutí** na „Vložiť skopírované“. Text má prednosť pred obrázkom (tabuľka má v schránke oboje), HTML sa nečíta nikdy. Keď to prehliadač nedovolí, okno povie, ako vložiť ručne, a pripraví pole.
+- Vkladanie do polí sa nezmenilo. V otvorenej poznámke a v recepte ide vložená a pretiahnutá fotka ako doteraz do nich.
+
+### Priame ciele v ponuke zdieľania (zatiaľ nie)
+
+„Nástenka“ a „Nákup“ ako samostatné ikony v ponuke zdieľania Androidu by ušetrili druhé ťuknutie. Bez novej závislosti to ide (dynamické skratky s kategóriou a `share-target` v `res/xml`, Android 10 a novší), treba však: skratky zakladať a rušiť podľa zapnutých častí, jazyka a rodiny, ikony, nový údaj `kam` v zdieľanom a odpoveď na to, čo robiť s textom, ktorý na nákup nie je. Či a kde ich telefón ukáže, rozhoduje systém podľa používania, a bez skutočných telefónov sa to overiť nedá. Preto až po skúške terajšieho riešenia v telefóne.
 
 ## Lístok na ploche
 
@@ -72,7 +101,8 @@ Nástenka sa dá prilepiť na plochu Windows ako lístok (druh `nastenka`). Čo 
 - Ťuknutie otvorí fotku na celú obrazovku. Odstrániť sa odtiaľ nedá, odoberá sa kartička. V ponuke kartičky je „Otvoriť poznámku“ a „Odobrať z nástenky“; poznámka ostane.
 - Kým fotka do zariadenia nepríde, alebo keď ju z poznámky niekto odstránil, je na jej mieste tichý obrázok a pod ním názov. Ťuknutie vtedy otvorí poznámku.
 - Na nástenke sa veľmi dlhá alebo široká fotka oreže, na tabuli je vždy celá.
-- Poznámka vznikne, až keď je fotka zmenšená. Keď sa do zariadenia nezmestí, poznámka ide do koša, kartička nevznikne a okno s fotkou ostane otvorené na ďalší pokus. Keď je plné len spoločné miesto na serveri, fotka na kartičke je, ostatní zatiaľ vidia názov (0017).
+- Fotka odfotená, vložená alebo pretiahnutá na nástenku je na nej hneď. Názov sa dá doplniť cez Upraviť a dostane ho aj poznámka.
+- Poznámka vznikne, až keď je fotka zmenšená. Keď sa do zariadenia nezmestí, poznámka ide do koša, kartička nevznikne a fotka ostane v okne „Kam to dáme?“ na ďalší pokus. Keď je plné len spoločné miesto na serveri, fotka na kartičke je, ostatní zatiaľ vidia názov (0017).
 - Staršia verzia ukáže názov a text poznámky. Pole pri úprave, presune ani odchode z rodiny nestratí; v zálohe, ktorú urobí, však nie je a po obnovení je z kartičky bežná pripnutá poznámka. Fotka ostane v poznámke.
 
 ### Prečo nie vlastná fotka kartičky
@@ -106,4 +136,6 @@ Možnosti boli:
 - Verzia 0.5.0 druhy `osoba` a `jedalnicek` pozná a prijme, len ich nevie ukázať: na kartičke píše „Táto vec tu už nie je.“, v údajoch ostane všetko.
 - Verzia 0.4.0 v rodine nový dokument nečíta, ale nezmaže ho; po jej aktualizácii sú kartičky na mieste (`skusky/prechod.py`, j13).
 - Všetky tri druhy čiarových kódov prečítala nezávislá čítačka (512 náhodných a vybraných kódov, 31. 12.).
+- Pridávanie zvonku (zdieľaná fotka a snímky s jedným, hustým a tromi kódmi, schránka, Ctrl + V, pretiahnutie, Vrátiť, 320 bodov s dvojnásobným písmom): `skusky/skusky.py`, časť b5 (`pridat_zvonku`); pravidlá a stropy `app/test/pridat.test.ts` a `scripts/test/pomocny-skript.test.ts`.
+- **Neoverené:** skutočná ponuka zdieľania v Androide (web aj aplikácia), schránka na iPhone a v aplikácii pre Android, čiarový kód z fotky (`BarcodeDetector` na stroji so skúškami nie je).
 - Celá cesta medzi dvoma telefónmi vrátane skenovania z tabule: `skusky/skusky.py`, časť b5.

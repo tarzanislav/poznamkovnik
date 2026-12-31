@@ -158,8 +158,8 @@ export function zavriOznamO(vec: string): void {
   for (const [id, co] of [...oCom]) if (co === vec) zavriToast(id)
 }
 
-/** Oznam s tlačidlom Vrátiť. `vec` je Id veci, o ktorej je: keď ju človek zmaže alebo vráti inak, starý oznam o nej zmizne; `otvor` pridá tlačidlo Otvoriť. */
-export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane', vec?: string, otvor?: () => void): void {
+/** Oznam s tlačidlom Vrátiť. `vec` je Id veci, o ktorej je: keď ju človek zmaže alebo vráti inak, starý oznam o nej zmizne; `otvor` pridá tlačidlo Otvoriť, alebo s iným slovom. */
+export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof typeof SPAT_MS = 'zmazane', vec?: string, otvor?: () => void, slovo?: string): void {
   let pouzite = false
   const vrat = () => {
     if (pouzite) return
@@ -170,7 +170,7 @@ export function oznamSoSpat(text: string, vratitelne: Vratitelne, co: keyof type
   if (vec) zavriOznamO(vec)
   // Pridané veci vidno na zozname; dva také oznamy nad sebou by na malom telefóne len zavadzali.
   if (co === 'pridane') for (const stary of [...pridane]) zavriToast(stary)
-  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ...(otvor ? { dalsia: { text: txt().zapis.otvorit, spusti: otvor } } : {}), ms: SPAT_MS[co], ...(co === 'pridane' ? { kde: obrazovka() } : {}) })
+  const id = oznam(text, { akcia: { text: txt().spolocne.vziatSpat, spusti: vrat }, ...(otvor ? { dalsia: { text: slovo ?? txt().zapis.otvorit, spusti: otvor } } : {}), ms: SPAT_MS[co], ...(co === 'pridane' ? { kde: obrazovka() } : {}) })
   if (co === 'pridane') pridane.add(id)
   najneskor.set(id, Date.now() + VRATIT_DO_MS - REZERVA)
   posledne = { id, vrat }

@@ -117,6 +117,7 @@ self.addEventListener('message', (udalost) => {
   if (sprava === 'stav') odpovedz(Promise.all([predosla(), pouzivana()]).then(([p, u]) => ({ predosla: !!p, vratena: u !== ZASOBAREN })))
   if (sprava === 'ukazane') odpovedz(ohlasUkazane())
   if (sprava === 'zdielane') odpovedz(vydajZdielane())
+  if (sprava === 'zdielane-fotky') odpovedz(vydajFotky())
   if (data?.vyzva) udalost.waitUntil(zapisStav('vyzva', JSON.stringify(data.vyzva)))
   const subor = data?.doplnit
   if (Object.hasOwn(NA_VYZIADANIE, subor ?? '')) {
@@ -130,14 +131,29 @@ self.addEventListener('message', (udalost) => {
 })
 
 /**
- * „Zdieľať → Poznámkovník“ z inej aplikácie: systém pošle text ako formulár. Preberie ho tento skript, na server nejde;
+ * „Zdieľať → Poznámkovník“ z inej aplikácie: systém pošle text a obrázky ako formulár. Preberie ho tento skript, na server nejde;
  * aplikácia si ho hneď po otvorení vypýta správou „zdielane“ a tým sa zmaže; starý text už nevydá (docs/rozhodnutia/0025).
+ * Obrázky si potom vypýta správou „zdielane-fotky“. Čo si nevypýta, zahodí sa s ďalším otvorením.
  */
+/** O jeden viac, než sa dá pridať naraz, aby sa človek dozvedel, že zvyšok sa nepridal. Rovnako ako ZdielaneFotky.kt. */
+const NAJVIAC_FOTIEK = 6
+const NAJVIAC_BAJTOV = 20_000_000
+const cestaFotky = (i) => `/zdielane-fotka-${i}`
+
 async function prijmiZdielane(request) {
   try {
     const f = await request.formData()
-    const pole = (meno) => String(f.get(meno) ?? '').slice(0, 20_000)
-    await zapisStav('zdielane', JSON.stringify({ kedy: Date.now(), nazov: pole('title'), text: [pole('text'), pole('url')].filter(Boolean).join('\n') }))
+    const pole = (meno) => {
+      const v = f.get(meno)
+      return typeof v === 'string' ? v.slice(0, 20_000) : ''
+    }
+    const fotky = f.getAll('fotky').filter((s) => typeof s !== 'string' && s.type.startsWith('image/')).slice(0, NAJVIAC_FOTIEK)
+    // Čo ostalo po zdieľaní, ktoré si nikto nevzal, sa s novým nesmie pomiešať.
+    await vydajFotky()
+    const z = await caches.open(STAV)
+    // Priveľký obrázok sa odloží prázdny; aplikácia potom povie, že sa neotvoril, a nemlčí.
+    for (const [i, s] of fotky.entries()) await z.put(cestaFotky(i), new Response(s.size > NAJVIAC_BAJTOV ? '' : s, { headers: { 'Content-Type': s.type } }))
+    await zapisStav('zdielane', JSON.stringify({ kedy: Date.now(), nazov: pole('title'), text: [pole('text'), pole('url')].filter(Boolean).join('\n'), fotiek: fotky.length }))
   } catch {
     // Aj bez textu sa má aplikácia otvoriť.
   }
@@ -147,7 +163,22 @@ async function prijmiZdielane(request) {
 async function vydajZdielane() {
   const z = await citajStav('zdielane')
   await zapisStav('zdielane')
-  return z && Date.now() - JSON.parse(z).kedy < 10 * 60_000 ? z : undefined
+  if (z && Date.now() - JSON.parse(z).kedy < 10 * 60_000) return z
+  await vydajFotky()
+}
+
+/** Obrázky, ktoré čakajú; vydajú sa raz a v zariadení po nich nič neostane. */
+async function vydajFotky() {
+  const z = await caches.open(STAV)
+  const fotky = []
+  for (let i = 0; i < NAJVIAC_FOTIEK; i++) {
+    const o = await z.match(cestaFotky(i))
+    if (!o) continue
+    const typ = o.headers.get('Content-Type')
+    fotky.push(new File([await o.blob()], 'fotka', { type: typ }))
+    await z.delete(cestaFotky(i))
+  }
+  return fotky
 }
 
 self.addEventListener('fetch', (udalost) => {

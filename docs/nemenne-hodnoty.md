@@ -41,9 +41,9 @@
 
 | Hodnota | Kde | Prečo |
 | --- | --- | --- |
-| manifest: `id` = `/`, `start_url` = `/`, `scope` = `/`, `share_target` = `POST /zdielat` s poľami `title`, `text`, `url` | `manifest.webmanifest` | zmena `id` urobí z nainštalovanej aplikácie pre prehliadač inú aplikáciu |
+| manifest: `id` = `/`, `start_url` = `/`, `scope` = `/`, `share_target` = `POST /zdielat` s poľami `title`, `text`, `url` a súbormi `fotky` | `manifest.webmanifest` | zmena `id` urobí z nainštalovanej aplikácie pre prehliadač inú aplikáciu |
 | cesta pomocného skriptu: `/sw.js`, rozsah `/` | web | starý skript na inej ceste by ostal zaregistrovaný a podával starú verziu |
-| správy pomocnému skriptu: `prevezmi`, `vrat`, `stav`, `{ doplnit }`, `ukazane`, `{ vyzva }`; od neho `ukazane` a `{ otvor }`; zásobárne `poznamkovnik-<verzia>` a `poznamkovnik-stav` so záznamami `/aktivna`, `/predosla`, `/pouzi`, `/ukazane`, `/vyzva` | `app/zostavenie/sw.js` | stará stránka hovorí s novým skriptom; keby jej nerozumel, nová verzia by sa neprevzala alebo by nefungovala záchrana |
+| správy pomocnému skriptu: `prevezmi`, `vrat`, `stav`, `{ doplnit }`, `ukazane`, `{ vyzva }`, `zdielane`, `zdielane-fotky`; od neho `ukazane` a `{ otvor }`; zásobárne `poznamkovnik-<verzia>` a `poznamkovnik-stav` so záznamami `/aktivna`, `/predosla`, `/pouzi`, `/ukazane`, `/vyzva`, `/zdielane`, `/zdielane-fotka-0` až `-5` | `app/zostavenie/sw.js` | stará stránka hovorí s novým skriptom; keby jej nerozumel, nová verzia by sa neprevzala alebo by nefungovala záchrana |
 | text upozornenia, ktorý si zariadenia posielajú: `notification { title, body, lang, navigate, tag, silent?, data: { kluc, kedy, zmeskane } }`, `web_push: 8030`, `mutable: true`; balík 1 126 bajtov, text doplnený na 1 024 | jadro (`pripomienky/obsah.ts`, `balik.ts`), `app/zostavenie/sw.js`, server | balík vyrobí jedno zariadenie a ukáže iné, možno o mesiac staršou verziou skriptu; inú dĺžku server odmietne |
 | otázka medzi oknami: kanál `poznamkovnik-pokoj` (`{ otazka }` → `{ odpoved, robi }`) a spoločný zámok `poznamkovnik-okno` | `app/src/lib/pokoj.ts` | okná môžu mať rôznu verziu; okno, ktoré neodpovie, zastaví samočinnú aktualizáciu |
 

@@ -10,6 +10,7 @@ const ANDROID: &[&str] = &[
     "uschova_zmaz",
     "informacie",
     "vezmi_zdielane",
+    "vezmi_schranku",
     "zdielaj",
     "uloz_subor",
     "vytlac",

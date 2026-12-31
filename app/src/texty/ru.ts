@@ -69,6 +69,7 @@ export const ru: Texty = {
 
   zapis: {
     tlacidlo: 'Записать',
+    kam: 'Куда это положить?',
     nadpis: 'Быстрая запись',
     pole: 'Что хочешь записать?',
     doPoznamok: 'Сохранить заметку',

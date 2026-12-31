@@ -18,15 +18,17 @@
   import { planNaposledy } from '../recepty/tyzden'
   import KartickaNastenky from './Karticka.svelte'
   import { jePlatna, kohoPochvalit, MODUL_VECI, zoradKarticky } from './logika'
-  import OknoFotky from './OknoFotky.svelte'
   import OknoKarticky from './OknoKarticky.svelte'
   import OknoNastenky from './OknoNastenky.svelte'
   import OknoPochvaly from './OknoPochvaly.svelte'
   import OknoVeci from './OknoVeci.svelte'
   import Tabula from './Tabula.svelte'
   import { natxt } from './texty.svelte'
+  import { videna as pred } from './videna'
   import { sledujNastenky } from './zdroje.svelte'
   import ZnakCasti from '../../prvky/ZnakCasti.svelte'
+  import { nacitajPocuvanie } from '../../kostra/nacitaj'
+  import AkoPridat from '../../kostra/pridat/AkoPridat.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
@@ -44,6 +46,13 @@
       void jadro().nastavenia.nastavZariadenie(KLUC, kluc).catch(() => {})
     }
   })
+
+  // Vložené (Ctrl + V) aj pretiahnuté ide rovno na nástenku, ktorú má človek pred sebou.
+  $effect(() => {
+    pred.teraz = videna
+    return () => (pred.teraz = undefined)
+  })
+  void nacitajPocuvanie().then((pocuvaj) => pocuvaj(), () => {})
 
   /** Na tabuľu ide len tá nástenka, ktorá je v adrese. Keď ju medzitým niekto zmazal, premietanie sa skončí; náhradná by mohla byť rodinná. */
   const naTabuli = $derived(casti[1] === 'tabula' && zdroj.nacitane && videna?.kluc === casti[0])
@@ -65,8 +74,6 @@
   let chvali = $state(false)
   const clenovia = sleduj(() => jadro().rodina.clenovia)
   const ludia = $derived(kohoPochvalit(clenovia.hodnota ?? []))
-  /** Vybraná fotka, ktorá čaká na názov a uloženie. */
-  let fotka = $state.raw<File>()
   let upravuje = $state<Karticka>()
   let nazyva = $state<{ stara?: Nastenka }>()
   let pyta = $state(false)
@@ -142,6 +149,7 @@
       </div>
       {#if platne.length === 0}
         <Prazdne obraz="napady" nadpis={natxt().prazdnyNadpis} text={videna.spolocna ? `${natxt().prazdnyText} ${natxt().prazdnaSpolocna}` : natxt().prazdnyText} />
+        <AkoPridat />
       {/if}
       <ul class="karticky">
         {#each platne as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => naTabulu(k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
@@ -162,11 +170,9 @@
 {#if videna && (chvali || upravuje?.druh === 'pochvala')}
   <OknoPochvaly priestor={videna.priestor} nastenka={videna.nastenka.id} ludia={videna.spolocna ? ludia : []} karticka={upravuje} zavri={() => ((chvali = false), (upravuje = undefined))} />
 {:else if videna && (pridava || upravuje)}
-  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zFotky={(f) => ((pridava = false), (fotka = f))} zPochvaly={videna.spolocna && ludia.length > 0 ? () => ((pridava = false), (chvali = true)) : undefined} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
+  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zPochvaly={videna.spolocna && ludia.length > 0 ? () => ((pridava = false), (chvali = true)) : undefined} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
 {:else if videna && zVeci}
   <OknoVeci priestor={videna.priestor} nastenka={videna.nastenka.id} karticky={vsetky} zavri={() => (zVeci = false)} />
-{:else if videna && fotka}
-  <OknoFotky priestor={videna.priestor} nastenka={videna.nastenka.id} spolocna={videna.spolocna} subor={fotka} zavri={() => (fotka = undefined)} />
 {:else if nazyva}
   {@const stara = nazyva.stara}
   <OknoNastenky nastenka={stara} uloz={(n) => void ulozNazov(n, stara)} zavri={() => (nazyva = undefined)} />
