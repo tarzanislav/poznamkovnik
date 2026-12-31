@@ -34,8 +34,8 @@ export const CASTI: readonly Cast[] = [
   // Časti zoznamu receptov s odhadom kategórie v piatich jazykoch 5 kB; prvej obrazovke nepridali nič.
   // Farebné znaky pri nadpisoch a blokoch, hĺbka kariet, pozdrav, nástroje v Nastaveniach a vzhľad
   // Krajina 6 kB; kreslený Východ slnka (1 kB) sem prišiel z prvej obrazovky, číta ho len ten, kto ho má.
-  // Zvieratká členov a pochvaly s textami v piatich jazykoch 11 kB; prvej obrazovke tiež nič.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 826 },
+  // Zvieratká členov a pochvaly s textami v piatich jazykoch 11 kB; prvej obrazovke tiež nič. Text 24 ďalších receptov 7 kB.
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 830 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
@@ -44,9 +44,9 @@ export const CASTI: readonly Cast[] = [
   // Farebné znaky častí v menu, pri nadpisoch a na Prehľade: trinásť maľovaných 96 × 96 (55 kB) a vektorové ako náhrada (8 kB).
   // Menu vidí každý hneď a musí ho mať aj bez internetu, preto sú v základnej inštalácii.
   { nazov: 'znaky častí', patri: (s) => ZNAK_CASTI.test(s), strop: 75 },
-  // 104 receptov zbierky a štyri všeobecné, každý v dvoch veľkostiach: malý má najviac 6 kB, veľký 25 kB. Nikto ich
+  // 128 receptov zbierky a štyri všeobecné, každý v dvoch veľkostiach: malý má najviac 6 kB, veľký 25 kB. Nikto ich
   // nesťahuje dopredu; prídu, až keď ich má človek pred sebou. Strop chráni inštalátor a aplikáciu pre Android.
-  { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 3300 },
+  { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 3850 },
   // Znaky oddelení, kategórií, dní a termínov a obrázky prázdnych obrazoviek; tiež až keď ich človek vidí.
   // Šesť pozdravov na Prehľade a päť kresieb prvého spustenia, pripojenia, kódu, tabule a jedálnička 273 kB, nástroje
   // v Nastaveniach a prázdny kôš 68 kB, časti receptov a jedlá dňa 55 kB; človek si stiahne len tú, ktorú práve vidí.
