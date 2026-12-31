@@ -46,7 +46,7 @@ NAHLAD = (240, 3_000)
 #: Do aplikácie idú scény menšie než do zásoby; na výšku majú najviac 150 bodov.
 SCENA_V_APLIKACII = (360, 26_000)
 #: Hárky, ktorých obrázky majú v aplikácii vlastné meno `<skupina>-<id>.webp`. Odpočty a hry pribudnú, keď ich niečo ukáže.
-SAMOSTATNE = {46: "clen", 48: "pochvala", 61: "vyzva"}
+SAMOSTATNE = {46: "clen", 48: "pochvala", 61: "vyzva", 62: "hra", 63: "hra", 64: "hra", 65: "hra", 66: "hra"}
 #: Koľko bodov sa z okraja štvorca odreže, aby v ňom neostala rozmazaná biela hrana.
 OKRAJ = 4
 
@@ -138,6 +138,16 @@ def znak(obrazok: Image.Image, strana: int) -> Image.Image:
     return von.resize((strana, strana), Image.Resampling.LANCZOS)
 
 
+def na_podstavec(obrazok: Image.Image, strana: int = 370) -> Image.Image:
+    """Figúrka alebo rastlina v spoločnej mierke: spodok (podstavec, hlina) je vždy v strede a v rovnakej výške."""
+    plne = np.asarray(obrazok.getchannel("A")) > 128
+    dole = int(np.flatnonzero(plne.any(axis=1))[-1])
+    stlpce = np.flatnonzero(plne[max(0, dole - 22) : dole + 1].any(axis=0))
+    plocha = Image.new("RGBA", (strana, strana), (0, 0, 0, 0))
+    plocha.paste(obrazok, (strana // 2 - int(stlpce[0] + stlpce[-1]) // 2, strana - 8 - dole))
+    return plocha
+
+
 def main() -> None:
     volby = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(volby) != 2:
@@ -178,12 +188,9 @@ def main() -> None:
                 hotove = {f"jedlo-{p['id']}{pripona}.webp": webp(vyrez.resize((strana, strana), Image.Resampling.LANCZOS), najviac) for pripona, (strana, najviac) in (("", VELKE), ("-male", MALE))}
             else:
                 strana, najviac = SCENA if druh == "scena" else IKONA
-                if druh == "bunka":
-                    # Figúrky a rastliny sú v jednej mierke, preto celé políčko, nie len predmet.
-                    s, v = harok.width / 4, harok.height / 3
-                    x0, x1 = round((i - 1) % 4 * s + (s - v) / 2), round((i - 1) % 4 * s + (s + v) / 2)
-                    y0, y1 = round((i - 1) // 4 * v), round(((i - 1) // 4 + 1) * v)
                 cela = Image.open(nahrada).convert("RGBA") if nahrada else harok.crop((x0, y0, x1, y1))
+                if druh == "bunka":
+                    cela = na_podstavec(cela)
                 hotove = {f"{p['id']}.webp": webp(kresba(bielosiva(cela) if druh == "symbol-biely" else cela, strana, druh != "scena"), najviac)}
                 cele[p["id"]] = cela
             for meno, bajty in hotove.items():
