@@ -3,6 +3,7 @@
 - Stav: návrh z 31. 12. 2026 pre verziu 0.5.0. Obrázok návrhu vlastník videl a pochválil. Programovať sa začne, keď schváli plán na 1. až 4. 1.
 - Želanie vlastníka: na lístku majú byť aj odkazy a súbory „s peknou ikonkou a názvom“ vo viacerých stĺpcoch.
 - **Rozhodol vlastník:** symboly sa inštalujú s aplikáciou a medzi zariadeniami ide len meno symbolu. Súbory (PDF, Word, Excel) ostávajú len v počítači a neprenášajú sa. Kresba na lístku zatiaľ ostáva.
+- **Rozhodol vlastník:** medzi zariadeniami ide len krátky text a odkaz na to, čo už v aplikácii je. Platí to pre symboly aj pre zvuky: keby pribudol výber zvonenia, zvuky budú v inštalácii a prenesie sa len meno zvuku.
 
 ## Čo človek dostane
 
