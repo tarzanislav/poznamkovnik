@@ -1,6 +1,6 @@
 # 0020 – Android: zobudenie na pozadí a nákup na ploche
 
-- Stav: návrh z 30. 12. 2026 na pokyn vlastníka, všetky štyri kroky sú hotové. Zobudenie je overené v emulátore, odškrtávanie z plochy tam ešte nebežalo.
+- Stav: návrh z 30. 12. 2026 na pokyn vlastníka, všetky štyri kroky sú hotové. Všetko je overené v emulátore (odškrtávanie z plochy 31. 12. 2026).
 - Týka sa len aplikácie pre Android zo súboru (APK). Webová aplikácia widget vedieť nemôže a upozornenia má cez Web Push (0009 B1, 0019).
 
 ## Prečo najprv zobudenie
