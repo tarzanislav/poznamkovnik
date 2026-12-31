@@ -1,28 +1,28 @@
 {
   "0.6.0": {
     "sk": [
-      "Na tabuli vieš spustiť odpočet: ťukni na hodiny a vyber počet minút.",
-      "Na nástenku si pripneš jedálniček a dôležité dni. Hneď vidíš, o koľko dní sú.",
+      "Na nástenku si pripneš fotku, jedálniček aj dôležité dni a na tabuli spustíš odpočet.",
+      "Recepty sú roztriedené: polievky, s mäsom, bez mäsa, prílohy, pečivo, sladké.",
       "V aplikácii pre Android odškrtneš nákup priamo na ploche telefónu."
     ],
     "cs": [
-      "Na tabuli umíš spustit odpočet: klepni na hodiny a vyber počet minut.",
-      "Na nástěnku si připneš jídelníček a důležité dny. Hned vidíš, za kolik dní jsou.",
+      "Na nástěnku si připneš fotku, jídelníček i důležité dny a na tabuli spustíš odpočet.",
+      "Recepty jsou roztříděné: polévky, s masem, bez masa, přílohy, pečivo, sladké.",
       "V aplikaci pro Android odškrtneš nákup přímo na ploše telefonu."
     ],
     "en": [
-      "On the big screen you can start a countdown: tap the clock and pick the minutes.",
-      "Pin your meal plan and special days to the board and see how many days are left.",
+      "Pin a photo, your meal plan and special days to the board, and start a countdown on the big screen.",
+      "Your recipes are sorted: soups, with meat, meat-free, sides, baking, sweets.",
       "In the Android app you can tick off shopping right on your home screen."
     ],
     "de": [
-      "Auf dem großen Bildschirm startest du einen Countdown: Tippe auf die Uhr und wähle die Minuten.",
-      "Hefte den Essensplan und wichtige Tage an die Pinnwand und sieh, in wie vielen Tagen sie sind.",
+      "Hefte Foto, Essensplan und wichtige Tage an die Pinnwand und starte am großen Bildschirm einen Countdown.",
+      "Deine Rezepte sind sortiert: Suppen, mit Fleisch, ohne Fleisch, Beilagen, Gebäck, Süßes.",
       "In der Android-App hakst du Einkäufe direkt auf dem Startbildschirm ab."
     ],
     "ru": [
-      "На большом экране можно запустить обратный отсчёт: нажми на часы и выбери минуты.",
-      "На доску можно закрепить меню и важные дни. Сразу видно, сколько дней осталось.",
+      "На доску можно закрепить фото, меню и важные дни, а на большом экране запустить обратный отсчёт.",
+      "Рецепты разложены по группам: супы, с мясом, без мяса, гарниры, выпечка, сладкое.",
       "В приложении для Android покупки можно отмечать прямо на главном экране телефона."
     ]
   },
