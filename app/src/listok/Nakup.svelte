@@ -3,11 +3,11 @@
 <script lang="ts">
   import { SvelteMap } from 'svelte/reactivity'
   import { txt } from '../lib/vzhlad.svelte'
-  import Stvorcek from '../prvky/Stvorcek.svelte'
   import type { VecNaListku } from './spravy'
   import Obrazok from './Obrazok.svelte'
   import Pridat from './Pridat.svelte'
   import { povedz, stav } from './stav.svelte'
+  import Vec from './Vec.svelte'
 
   /**
    * Čo človek ťukol a hlavné okno ešte nepotvrdilo. Fajku vidno hneď a vec chvíľu ostane na mieste, aby sa dal opraviť
@@ -47,13 +47,7 @@
 
 {#snippet zoznam(polozky: readonly VecNaListku[])}
   {#each polozky as v (v.id)}
-    <li>
-      <button class="vec" class:kupena={jeKupena(v)} role="checkbox" aria-checked={jeKupena(v)} aria-label={[v.nazov, v.mnozstvo, v.poznamka].filter(Boolean).join(', ')} onclick={() => prepni(v)}>
-        <Stvorcek zaskrtnuty={jeKupena(v)} />
-        <span class="telo"><span class="nazov">{v.nazov}</span>{#if v.poznamka}<span class="popis">{v.poznamka}</span>{/if}</span>
-        {#if v.mnozstvo}<span class="mnozstvo cisla">{v.mnozstvo}</span>{/if}
-      </button>
-    </li>
+    <Vec nazov={v.nazov} popis={v.poznamka} vpravo={v.mnozstvo} nova={v.nova && !jeKupena(v) ? `${v.nova} · ${txt().nakupy.nova}` : ''} hotova={jeKupena(v)} prepni={() => prepni(v)} />
   {/each}
 {/snippet}
 
@@ -80,47 +74,6 @@
   .prazdny {
     padding: 2px 14px;
     color: var(--text-2);
-  }
-  .vec {
-    display: grid;
-    grid-template-columns: var(--okraj) minmax(0, 1fr) auto;
-    align-items: center;
-    width: 100%;
-    min-height: var(--riadok);
-    padding: var(--rv) 14px var(--rv) 0;
-    border: 0;
-    background: none;
-    text-align: left;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .vec:hover {
-    background: var(--papier-2);
-  }
-  .telo {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .nazov {
-    font-size: var(--p-3);
-    font-weight: 520;
-    line-height: 1.2;
-  }
-  .popis,
-  .mnozstvo {
-    color: var(--text-2);
-    line-height: 1.2;
-  }
-  .mnozstvo {
-    padding-left: 8px;
-  }
-  .kupena .nazov {
-    color: var(--text-2);
-    font-weight: 500;
-    text-decoration: line-through;
-    text-decoration-thickness: 1.5px;
   }
   .kupene {
     margin-top: 3px;

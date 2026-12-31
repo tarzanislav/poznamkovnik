@@ -15,7 +15,7 @@ import { platforma } from '../../platforma'
 import { farbaPlochy } from '../../platforma/android'
 import type { UdalostListka, VzhladOkna } from '../../platforma/rozhranie'
 import type { PolozkaMenu } from '../../prvky/Menu.svelte'
-import { KLUC_LISTKOV, type Listok, NAJVIAC_LISTKOV, overListky, prilep, volnaFarba, zmen } from './listky'
+import { KLUC_LISTKOV, type Listok, NAJVIAC_LISTKOV, overListky, prilep, volnaFarba, VSETKO, zmen } from './listky'
 import type { Obsah } from './obsah.svelte'
 import { wtxt } from './texty.svelte'
 
@@ -24,6 +24,7 @@ const { windows } = platforma
 const NA_DOPISANIE = 1_500
 const NAJNESKOR_UKAZ = 3_000
 
+export { VSETKO }
 type Uprava = (listky: readonly Listok[]) => readonly Listok[]
 
 /** Prilepené lístky tak, ako sú uložené. */
@@ -34,6 +35,14 @@ let uprav: ((zmena: Uprava) => Promise<void>) | undefined
 let zive: ReadonlySet<string> = new Set()
 /** Lístok, ktorý si človek práve prilepil; do toho jediného sa hneď píše. */
 let novy: number | undefined
+
+/** Je na ploche? Volať v `$derived`. */
+export const jeNaPloche = (druh: DruhListka, id: string): boolean => listky.some((l) => l.druh === druh && l.id === id)
+export const naPlochu = (druh: DruhListka, id: string, ano: boolean): void => {
+  const je = listky.find((l) => l.druh === druh && l.id === id)
+  if (ano && !je) void prilepTeraz(druh, id)
+  if (!ano && je) void odlep(je.cislo)
+}
 
 /** Položka do ponuky poznámky alebo nákupu. Volať v `$derived`, aby sa po prilepení zmenila. */
 export function polozkaMenu(druh: DruhListka, id: string): PolozkaMenu {
@@ -69,7 +78,7 @@ export function presunuty(id: string, noveId: string): void {
 /** Farba papiera lístka v teraz zvolenom vzhľade; má ju okno, kým sa stránka v ňom nenakreslí. */
 function vzhladListka(farba: number): VzhladOkna {
   const p = document.createElement('div')
-  p.className = `f${farba}`
+  p.className = `pastel${farba}`
   p.style.background = 'var(--f-listok)'
   document.body.append(p)
   const v = farbaPlochy(p)
@@ -93,7 +102,7 @@ interface Otvoreny {
  * Drží okná v súlade s tým, čo je prilepené. `priPraci` povie, že človek do lístka vošiel alebo z neho odišiel. Vracia, či sa
  * práve v niektorom pracuje, a ukončenie, ktoré ich zavrie.
  */
-export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHlavne: (l: Listok) => void; priPraci: (zacal: boolean) => void }): { readonly pracuje: () => boolean; readonly koniec: () => void } {
+export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHlavne: (l: Listok) => void; priPraci: (zacal: boolean) => void }): { readonly pracuje: () => boolean; readonly naPloche: () => boolean; readonly koniec: () => void } {
   const { nastavenia } = jadro
   const okna = windows!.listky
   const otvorene = new Map<number, Otvoreny>()
@@ -145,6 +154,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
         return priPraci(s.zacal)
       case 'dotyk':
         o.rozpisane = s.rozpisane
+        o.obsah.prijmi(s)
         return dotykInde()
       case 'dopisane':
         return o.dopisane?.()
@@ -154,7 +164,8 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
   }
 
   async function otvor(l: Listok): Promise<void> {
-    const { obsahListka } = await import('./obsah.svelte')
+    const { obsahListka, pripravObsah } = await import('./obsah.svelte')
+    await pripravObsah(l.druh)
     const posli = poRade((s: DoListka) => okna.posli(l.cislo, JSON.stringify(s)))
     const obsah = obsahListka(jadro, l, () => ulozeny(l.cislo)?.farba ?? l.farba, (s) => void posli(s))
     otvorene.set(l.cislo, { id: l.id, obsah, posli, vidno: false, pracuje: false, rozpisane: false })
@@ -205,7 +216,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     $effect.pre(() => void (listky = overListky(ulozene.hodnota)))
     const nacitane = $derived(ulozene.nacitane && priestory.nacitane && poznamky.nacitane && zoznamy.nacitane)
     /** Čo je v koši, sa neukazuje, ale prilepené ostáva: po vrátení z koša je lístok späť. */
-    const suTu = $derived(new Set([...poznamky.hodnota, ...zoznamy.hodnota].map((x) => x.id)))
+    const suTu = $derived(new Set([VSETKO, ...[...poznamky.hodnota, ...zoznamy.hodnota].map((x) => x.id)]))
     $effect.pre(() => void (zive = suTu))
     const ukazat = $derived(nacitane ? listky.filter((l) => suTu.has(l.id)) : undefined)
     $effect(() => {
@@ -231,6 +242,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
   })
   return {
     pracuje: () => [...otvorene.values()].some((o) => o.pracuje),
+    naPloche: () => otvorene.size > 0,
     koniec() {
       konci = true
       uprav = undefined

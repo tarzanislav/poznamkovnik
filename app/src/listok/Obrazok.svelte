@@ -13,7 +13,7 @@
   import zapisnik from '../obrazky/kresba-prazdne-poznamky.webp?url'
 
   /** Každá farba papiera má svoju kresbu, preto sa lístky na ploche nepodobajú. */
-  const PODLA_FARBY = [zapisnik, svetielko, stol, macka, balony, cajADeka, kuchyna, prasiatko]
+  const PODLA_FARBY = [zapisnik, kuchyna, svetielko, macka, cajADeka, balony, prasiatko, stol]
 </script>
 
 <script lang="ts">
@@ -21,7 +21,18 @@
 
   let { klik, poskoky = 0 }: { klik?: () => void; /** Pri zvýšení kresba poskočí od radosti. */ poskoky?: number } = $props()
   const kupene = $derived(!!stav.veci?.length && stav.veci.every((v) => v.odskrtnute))
-  const subor = $derived(stav.hlavicka?.druh === 'zoznam' ? (kupene ? nakupene : kosik) : PODLA_FARBY[stav.farba])
+  const subor = $derived.by(() => {
+    switch (stav.hlavicka?.druh) {
+      case 'zoznam':
+        return kupene ? nakupene : kosik
+      case 'pripomienky':
+        return cajADeka
+      case 'dni':
+        return balony
+      default:
+        return PODLA_FARBY[stav.farba]
+    }
+  })
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->

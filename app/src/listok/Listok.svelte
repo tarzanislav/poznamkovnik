@@ -6,7 +6,9 @@
   import VyberFarby from '../prvky/VyberFarby.svelte'
   import { txt } from '../lib/vzhlad.svelte'
   import { wtxt } from '../moduly/windows/texty.svelte'
+  import Dni from './Dni.svelte'
   import Nakup from './Nakup.svelte'
+  import Ulohy from './Ulohy.svelte'
   import { posun, povedz, stav, tahaj } from './stav.svelte'
 
   const nadpis = $derived(stav.hlavicka?.nazov ?? '')
@@ -20,7 +22,7 @@
   })
 
   // Prázdny papier by na ploche len preblikol; okno sa ukáže, až keď je na ňom obsah alebo veta, prečo chýba.
-  const jeCo = $derived(stav.text !== undefined || stav.veci !== undefined || stav.nejde !== undefined)
+  const jeCo = $derived([stav.text, stav.veci, stav.ulohy, stav.dni, stav.nejde].some((x) => x !== undefined))
   $effect(() => {
     if (jeCo) void tick().then(() => povedz({ co: 'nakreslene' }))
   })
@@ -42,7 +44,7 @@
   }
 </script>
 
-<main class="listok f{stav.farba}" aria-label={stav.hlavicka?.meno || wtxt().listok.meno}>
+<main class="listok pastel{stav.farba}" aria-label={stav.hlavicka?.meno || wtxt().listok.meno}>
   <span class="paska" aria-hidden="true"></span>
   <header>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -55,7 +57,7 @@
   </header>
   {#if nastavenie}
     <div class="ponuka">
-      <VyberFarby farba={stav.farba} zmena={(farba) => povedz({ co: 'farba', farba })} />
+      <VyberFarby pastel farba={stav.farba} zmena={(farba) => povedz({ co: 'farba', farba })} />
       <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'otvor' }))}><Ikona meno="von" velkost={20} />{wtxt().listok.otvorit}</button>
       <button class="tl" onclick={() => povedz({ co: 'zlozVsetky' })}><Ikona meno="zavriet" velkost={20} />{wtxt().listok.zlozitVsetky}</button>
     </div>
@@ -68,6 +70,10 @@
   {/if}
   {#if stav.hlavicka?.druh === 'zoznam'}
     <Nakup />
+  {:else if stav.hlavicka?.druh === 'pripomienky'}
+    <Ulohy />
+  {:else if stav.hlavicka?.druh === 'dni'}
+    <Dni />
   {:else if stav.hlavicka}
     <!-- Editor je veľký, nákupný lístok ho nenačítava. -->
     {#await import('./Poznamka.svelte') then { default: Poznamka }}<Poznamka fotiek={stav.hlavicka.fotiek} />{/await}
@@ -126,7 +132,7 @@
     height: 17px;
     background:
       radial-gradient(circle at 50% 50%, oklch(100% 0 0 / 0.75) 2px, transparent 2.6px) 0 1px / 13px 13px,
-      color-mix(in oklab, var(--f-chrbat) 78%, var(--f-listok));
+      color-mix(in oklab, var(--f-paska) 78%, var(--f-listok));
     box-shadow: 0 1px 2px oklch(0% 0 0 / 0.16);
     clip-path: polygon(0 0, 2% 18%, 0 34%, 2% 52%, 0 70%, 2% 86%, 0 100%, 100% 100%, 98% 84%, 100% 68%, 98% 50%, 100% 32%, 98% 16%, 100% 0);
     transform: rotate(-1.6deg);

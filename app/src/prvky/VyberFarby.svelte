@@ -2,7 +2,7 @@
 <script lang="ts">
   import { txt } from '../lib/vzhlad.svelte'
 
-  let { farba, zmena }: { farba: number; zmena: (f: number) => void } = $props()
+  let { farba, zmena, pastel = false }: { farba: number; zmena: (f: number) => void; /** Farby lístkov na ploche. */ pastel?: boolean } = $props()
   const meno = $props.id()
 </script>
 
@@ -10,7 +10,7 @@
   <legend class="popis-pola">{txt().spolocne.farba}</legend>
   <div>
     {#each [0, 1, 2, 3, 4, 5, 6, 7] as f (f)}
-      <label class="f{f}">
+      <label class={pastel ? `pastel${f}` : `f${f}`}>
         <input type="radio" name={meno} aria-label="{txt().spolocne.farba} {f + 1}" checked={farba === f} onchange={() => zmena(f)} />
       </label>
     {/each}
@@ -45,7 +45,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: var(--f-chrbat);
+    background: var(--f-paska, var(--f-chrbat));
   }
   input {
     position: absolute;

@@ -5,11 +5,13 @@
 
 import type { Jadro } from '@poznamkovnik/jadro'
 import { chod } from '../../lib/cesta.svelte'
+import { ohlasNaPozadi, uzVie } from '../../lib/ohlas-na-pozadi'
 import { ulozRozpisane } from '../../lib/rozpisane'
 import { oznam } from '../../lib/toasty.svelte'
-import { txt } from '../../lib/vzhlad.svelte'
+import { txt, vzhlad } from '../../lib/vzhlad.svelte'
 import { platforma } from '../../platforma'
 import type { Skratka } from '../../platforma'
+import { textyV } from '../pripomienky/texty.svelte'
 import { spustiListky } from './listky.svelte'
 import { klavesy, KLUC_SKRATKY, PREDVOLENA } from './skratka'
 import { pripravTexty, wtxt } from './texty.svelte'
@@ -19,6 +21,11 @@ const KLUC_OBSADENEJ = 'm12.obsadena'
 /** Ako často sa skryté okno pozrie, čo pribudlo na iných zariadeniach. Stále spojenie by rodine tvrdilo, že sa niekto pozerá (0006). */
 const NAVSTEVA = 15 * 60_000
 const NAJDLHSIA_NAVSTEVA = 20_000
+/** Ako často sa overí, že spojenie lístkov žije, a za aký čas po skrytí okna; aplikácia ho vtedy sama chystá zavrieť. */
+const DRZANIE = 5 * 60_000
+const PO_SKRYTI = 4_000
+/** Ako často sa skryté okno pozrie, či má o čom povedať. Číta len to, čo už v zariadení je. */
+const HLASENIE = 20_000
 
 const pockaj = (ms: number) => new Promise((s) => setTimeout(s, ms))
 export const menoSkratky = (s: Skratka): string => klavesy(s, wtxt().nastavenie.medzernik, txt().kod.startsWith('de')).join(' + ')
@@ -40,15 +47,15 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
 
   const listky = spustiListky(jadro, {
     otvorHlavne({ druh, id }) {
-      chod(druh === 'poznamka' ? 'poznamky' : 'nakupy', id)
+      if (druh === 'pripomienky' || druh === 'dni') chod(druh)
+      else chod(druh === 'poznamka' ? 'poznamky' : 'nakupy', id)
       void windows.ukazOkno().catch(() => {})
     },
-    // Kto má kurzor v lístku, používa aplikáciu, aj keď je hlavné okno zavreté: spojenie sa otvorí a po odchode zavrie
-    // ako po zavretí okna (App.svelte). Inak by nákup z lístka odišiel až o štvrť hodiny.
+    // Kto má kurzor v lístku, používa aplikáciu, aj keď je hlavné okno zavreté. Po odchode odíde hneď, čo ešte čakalo.
     priPraci(zacal) {
       if (!skryte()) return
       if (zacal) synchronizacia.teraz()
-      else void ulozRozpisane().then(() => synchronizacia.predPozadim()).catch(() => {})
+      else void ulozRozpisane().then(() => synchronizacia.odosli()).catch(() => {})
     },
   })
 
@@ -85,10 +92,44 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
     await Promise.all(jadro.priestory.hodnota().map((p) => synchronizacia.dotiahni(p.info.hodnota().id, NAJDLHSIA_NAVSTEVA)))
     if (skryte() && !listky.pracuje()) await synchronizacia.predPozadim({ zavriPo: 0 })
   }
-  const navstevy = setInterval(() => void pozriSa().catch(() => {}), NAVSTEVA)
+  const navstevy = setInterval(() => void (listky.naPloche() || pozriSa().catch(() => {})), NAVSTEVA)
+
+  /**
+   * Na lístok na ploche sa niekto pozerá, aj keď je hlavné okno zavreté: spojenie preto ostáva otvorené a zmena z telefónu
+   * je na ňom hneď. Server otvorené spojenie nestojí nič, kým sa nič nedeje (0023).
+   */
+  const drz = () => void (skryte() && listky.naPloche() && navigator.onLine && synchronizacia.teraz())
+  const drzanie = setInterval(drz, DRZANIE)
+
+  /** Čo pribudlo od rodiny, kým okno nevidno: vec v nákupe a pridelená pripomienka. V otvorenom okne to povie samo (0019, 0022). */
+  let hlasi = false
+  async function povedzNove() {
+    if (!skryte() || hlasi) return
+    hlasi = true
+    try {
+      const ohlas = async ({ hlasenia }: { readonly hlasenia: readonly { readonly nadpis: string; readonly text: string }[] }) => {
+        for (const h of hlasenia) await windows!.povedz(h.nadpis, h.text, true)
+      }
+      await ohlasNaPozadi(jadro, { ohlas }, await textyV(vzhlad.teraz.jazyk))
+    } finally {
+      hlasi = false
+    }
+  }
+  const hlasenie = setInterval(() => void povedzNove().catch(() => {}), HLASENIE)
+  let poSkryti = setTimeout(drz, PO_SKRYTI)
+  const zmenaOkna = () => {
+    clearTimeout(poSkryti)
+    if (!skryte()) return
+    poSkryti = setTimeout(drz, PO_SKRYTI)
+    // Čo v okne bolo, o tom už človek vie.
+    void uzVie(jadro).catch(() => {})
+  }
+  document.addEventListener('visibilitychange', zmenaOkna)
 
   return () => {
-    clearInterval(navstevy)
+    for (const c of [navstevy, drzanie, hlasenie]) clearInterval(c)
+    clearTimeout(poSkryti)
+    document.removeEventListener('visibilitychange', zmenaOkna)
     listky.koniec()
     zrusSlova()
     windows.odpoj()

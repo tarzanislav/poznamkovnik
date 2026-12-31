@@ -627,7 +627,13 @@ fn odpoj(app: AppHandle) {
 
 /// Jedna veta od aplikácie, keď na ňu človek nevidí. Ťuknutie otvorí okno.
 #[tauri::command(async)]
-fn povedz(app: AppHandle, obal: State<Obal>, nadpis: String, text: String) -> Vysledok<()> {
+fn povedz(
+    app: AppHandle,
+    obal: State<Obal>,
+    nadpis: String,
+    text: String,
+    zvuk: bool,
+) -> Vysledok<()> {
     if !Oznamenia::povolene() {
         return Err(chyba("odmietnute"));
     }
@@ -636,7 +642,7 @@ fn povedz(app: AppHandle, obal: State<Obal>, nadpis: String, text: String) -> Vy
         nadpis: &nadpis,
         text: &text,
         odlozit: None,
-        ticho: true,
+        ticho: !zvuk,
     };
     let odpoved = move |o| {
         if o == Odozva::Otvor {

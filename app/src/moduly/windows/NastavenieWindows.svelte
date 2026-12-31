@@ -7,6 +7,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma, type Skratka } from '../../platforma'
   import Prepinac from '../../prvky/Prepinac.svelte'
+  import { jeNaPloche, naPlochu, VSETKO } from './listky.svelte'
   import { menoSkratky } from './pripoj.svelte'
   import { jePlatna, KLUC_SKRATKY, PREDVOLENA, zKlavesov } from './skratka'
   import { wtxt } from './texty.svelte'
@@ -92,6 +93,13 @@
     </div>
   {/if}
   <p class="male tlmene">{t.priHodinach}</p>
+</section>
+
+<section class="harok" aria-label={wtxt().listok.nadpis}>
+  <h2>{wtxt().listok.nadpis}</h2>
+  <Prepinac nazov={txt().moduly.pripomienky} zapnute={jeNaPloche('pripomienky', VSETKO)} zmena={(ano) => naPlochu('pripomienky', VSETKO, ano)} />
+  <Prepinac nazov={txt().moduly.dni} zapnute={jeNaPloche('dni', VSETKO)} zmena={(ano) => naPlochu('dni', VSETKO, ano)} />
+  <p class="male tlmene">{wtxt().listok.akoPrilepit}</p>
 </section>
 
 <style>

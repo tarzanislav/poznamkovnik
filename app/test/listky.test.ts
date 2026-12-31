@@ -29,7 +29,8 @@ describe('čo je prilepené', () => {
     let l: readonly Listok[] = []
     for (let i = 0; i < NAJVIAC_LISTKOV; i++) l = prilep(l, 'poznamka', `p${i}`, volnaFarba(l))!
     expect(new Set(l.map((x) => x.farba)).size).toBe(NAJVIAC_LISTKOV)
-    expect(l[0]!.farba).toBe(PREDVOLENA_FARBA)
+    expect([0, 0.4, 0.999].map((n) => volnaFarba([], () => n))).toEqual([0, 3, 6])
+    expect(l.some((x) => x.farba === 2 || x.farba === 7)).toBe(false)
   })
   it('zmena sa týka len svojho lístka a uložené sa prečíta späť', () => {
     const l = zmen(zmen(prilep(prilep([], 'poznamka', 'a', 3)!, 'zoznam', 'b', 3)!, 2, { miesto }), 1, { farba: 5, id: 'c' })

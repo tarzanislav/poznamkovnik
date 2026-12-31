@@ -31,6 +31,9 @@
 
   let { casti }: { casti: readonly string[] } = $props()
 
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
+
   const ludia = sledujLudi()
   const cas = sledujCas()
   const lista = sledujListu()
@@ -80,7 +83,7 @@
       <header>
         <h1>{txt().moduly.dni}</h1>
         <span class="len-telefon"><StavOdosielania /></span>
-        <Menu popis={txt().spolocne.viac} polozky={[{ text: dtxt().kroky.preVsetkych, ikona: 'pripomienky', akcia: () => (okno = { co: 'kroky' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
+        <Menu popis={txt().spolocne.viac} polozky={[...(listky ? [listky.polozkaMenu('dni', listky.VSETKO)] : []), { text: dtxt().kroky.preVsetkych, ikona: 'pripomienky', akcia: () => (okno = { co: 'kroky' }) }, { text: txt().poznamky.kos, ikona: 'obnovit', akcia: () => chod('poznamky', 'kos') }]} />
       </header>
       {#if !jeSpolocne()}
         <div class="siroke"><Zapis {krajina} naPocitaci /></div>

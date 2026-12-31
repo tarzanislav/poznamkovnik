@@ -168,8 +168,8 @@ export interface PocitacWindows {
    */
   pripoj(slova: { readonly otvorit: string; readonly zapisat: string; readonly listky: string; readonly ukoncit: string }, volaj: { zapis(): void; zavrete(): void; koniec(): Promise<unknown> }): void
   odpoj(): void
-  /** Ukáže jednu vetu ako oznámenie systému. */
-  povedz(nadpis: string, text: string): Promise<VysledokUkonu>
+  /** Ukáže jednu vetu ako oznámenie systému; bez `zvuk` potichu. */
+  povedz(nadpis: string, text: string, zvuk?: boolean): Promise<VysledokUkonu>
   /** Spúšťa sa s Windows? S hodnotou to najprv nastaví. */
   spustanie(zapnut?: boolean): Promise<boolean>
   /** Vie si táto zostava nájsť a nainštalovať novú verziu? Bez podpisového kľúča nie. */

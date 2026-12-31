@@ -3,9 +3,11 @@
 // Čo si hovoria hlavné okno a lístok na ploche (docs/rozhodnutia/0023). Obe strany sú vždy z tej istej verzie aplikácie, tvar
 // sa preto smie meniť. Hlavné okno lístku neverí: robí len to, čo je tu, a len s tou jednou vecou, ktorá je na lístku.
 
+import type { DruhDna } from '@poznamkovnik/jadro'
 import type { Vzhlad } from '../lib/vzhlad.svelte'
 
-export type DruhListka = 'poznamka' | 'zoznam'
+export const DRUHY_LISTKOV = ['poznamka', 'zoznam', 'pripomienky', 'dni'] as const
+export type DruhListka = (typeof DRUHY_LISTKOV)[number]
 
 export interface VecNaListku {
   readonly id: string
@@ -13,6 +15,22 @@ export interface VecNaListku {
   readonly mnozstvo: string
   readonly poznamka: string
   readonly odskrtnute: boolean
+  /** Kto ju pridal, kým ju tu ešte nikto nevidel; prázdne, keď už nová nie je. */
+  readonly nova: string
+}
+
+export interface SkupinaUloh {
+  readonly nadpis: string
+  readonly meska: boolean
+  readonly veci: readonly { readonly id: string; readonly nazov: string; readonly kedy: string; readonly odskrtnute: boolean }[]
+}
+export interface DenNaListku {
+  readonly id: string
+  /** Druh dňa; podľa neho má obrázok. */
+  readonly druh: DruhDna
+  readonly nazov: string
+  readonly popis: string
+  readonly ostava: string
 }
 
 /** Hlavné okno → lístok. Bajty Loro idú ako base64. */
@@ -26,6 +44,9 @@ export type DoListka =
   | { readonly co: 'ulozene'; readonly verzia: string }
   | { readonly co: 'nejde'; readonly preco: 'obsah' | 'ina' }
   | { readonly co: 'nakup'; readonly veci: readonly VecNaListku[] }
+  /** Slová sú už v jazyku aplikácie; lístok k nim texty nemá. */
+  | { readonly co: 'ulohy'; readonly skupiny: readonly SkupinaUloh[] }
+  | { readonly co: 'dni'; readonly dni: readonly DenNaListku[] }
   /** Čo sa z lístka nepodarilo urobiť; `text` je nenapísaná vec, ktorá sa má vrátiť do poľa. */
   | { readonly co: 'zlyhalo'; readonly text?: string }
   /** Aplikácia sa ide ukončiť alebo obnoviť: pošli, čo ešte neodišlo, a odpovedz `dopisane`. */

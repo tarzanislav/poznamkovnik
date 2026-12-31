@@ -21,6 +21,12 @@ export const sk = {
     otvorit: 'Otvoriť v Poznámkovníku',
     /** Pole dole na lístku s poznámkou. */
     pridatRiadok: 'Pridať riadok',
+    pridatPripomienku: 'Pridať pripomienku',
+    ziadnePripomienky: 'Najbližších sedem dní máš voľno.',
+    ziadneDni: 'V najbližších 60 dňoch nič nie je.',
+    /** Nadpis a veta v Nastaveniach. */
+    nadpis: 'Lístky na ploche',
+    akoPrilepit: 'Poznámku a nákup prilepíš cez tri bodky pri nich.',
     /** Pri prvom lístku, keď je „Spúšťať s Windows“ vypnuté. */
     poZapnuti: 'Po zapnutí počítača budú lístky na ploche, len keď sa Poznámkovník spúšťa s Windows.',
     zapnut: 'Zapnúť',

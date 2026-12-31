@@ -70,8 +70,9 @@ describe.each(['salvia', 'salvia-tmava', 'pastel', 'vychod', 'klasik', 'grafit',
     // Text na zošite, na lístku na ploche (výraznejší papier) a na znaku člena: rovnaká svetlosť pre všetky odtiene, stačí najnepriaznivejší.
     for (let i = 0; i < 8; i++) premenne.set(`--zosit-${i}`, `oklch(${premenne.get('--zl')} ${premenne.get('--zc')} ${premenne.get(`--hz${i}`)})`)
     const zlp = premenne.get('--zlp') === 'var(--zl)' ? premenne.get('--zl') : premenne.get('--zlp')
-    for (let i = 0; i < 8; i++) premenne.set(`--listok-${i}`, `oklch(${zlp} ${Number(premenne.get('--zc')) * 1.6} ${premenne.get(`--hz${i}`)})`)
-    premenne.set('--listok-7', `oklch(${zlp} calc(var(--c) * 2) var(--h))`)
+    const sytost = /--f-listok: oklch\(var\(--zlp\) ([\d.]+) var\(--odtien\)\)/.exec(css)![1]
+    for (let i = 0; i < 7; i++) premenne.set(`--listok-${i}`, `oklch(${zlp} ${sytost} ${new RegExp(`\\.pastel${i} \\{ --odtien: (\\d+)`).exec(css)![1]})`)
+    premenne.set('--listok-7', `oklch(${zlp} 0.01 75)`)
     const zosity = ['zosit', 'listok'].flatMap((co) => Array.from({ length: 8 }, (_, i) => [['--text', `--${co}-${i}`, 7], ['--text-2', `--${co}-${i}`, 4.5], ['--pero', `--${co}-${i}`, 4.5]] as const).flat())
     const slabe = [...DVOJICE, ...zosity].flatMap(([popredie, pozadie, aspon]) => {
       const k = kontrast(jas(linearne(premenne.get(popredie)!, premenne)), jas(linearne(premenne.get(pozadie)!, premenne)))

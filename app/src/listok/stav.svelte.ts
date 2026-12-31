@@ -4,7 +4,7 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { kniznica } from '../lib/loro'
 import { nastavVzhlad } from '../lib/vzhlad.svelte'
-import { type DoListka, type DruhListka, type OdListka, poRade, type VecNaListku } from './spravy'
+import { type DoListka, type DruhListka, type DenNaListku, type OdListka, poRade, type SkupinaUloh, type VecNaListku } from './spravy'
 import type { TextNaListku } from './text-na-listku'
 
 let farba = $state(0)
@@ -12,6 +12,8 @@ let hlavicka = $state.raw<{ readonly druh: DruhListka; readonly nazov: string; r
 let text = $state.raw<TextNaListku>()
 let nejde = $state<'obsah' | 'ina'>()
 let veci = $state.raw<readonly VecNaListku[]>()
+let ulohy = $state.raw<readonly SkupinaUloh[]>()
+let dni = $state.raw<readonly DenNaListku[]>()
 let zlyhalo = $state(false)
 /** Napísané, čo ešte nie je v zariadení. */
 let caka = $state(false)
@@ -33,6 +35,12 @@ export const stav = {
   },
   get veci() {
     return veci
+  },
+  get ulohy() {
+    return ulohy
+  },
+  get dni() {
+    return dni
   },
   get caka() {
     return caka
@@ -89,6 +97,12 @@ async function prijmi(s: DoListka): Promise<void> {
       return
     case 'nakup':
       veci = s.veci
+      return
+    case 'ulohy':
+      ulohy = s.skupiny
+      return
+    case 'dni':
+      dni = s.dni
       return
     case 'zlyhalo':
       zlyhalo = true

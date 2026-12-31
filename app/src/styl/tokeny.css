@@ -370,13 +370,27 @@
 .f0, .f1, .f2, .f3, .f4, .f5, .f6, .f7 {
   --f-plocha: oklch(var(--zl) var(--zc) var(--odtien));
   --f-chrbat: oklch(var(--zsl) var(--zsc) var(--odtien));
-  /* Papier lístka na ploche Windows: rovnaký odtieň ako zošit, len svetlejší a veselší (0023). */
-  --f-listok: oklch(var(--zlp) calc(var(--zc) * 1.6) var(--odtien));
 }
 .f7 {
   --f-plocha: oklch(var(--zl) calc(var(--c) * 1.4) var(--h));
   --f-chrbat: oklch(var(--zsl) calc(var(--c) * 2) var(--h));
-  --f-listok: oklch(var(--zlp) calc(var(--c) * 2) var(--h));
+}
+
+/* Lístky na ploche Windows (0023) majú vlastné jemné pastely, vo všetkých vzhľadoch rovnaké. */
+.pastel0 { --odtien: 5; }
+.pastel1 { --odtien: 58; }
+.pastel2 { --odtien: 98; }
+.pastel3 { --odtien: 160; }
+.pastel4 { --odtien: 235; }
+.pastel5 { --odtien: 300; }
+.pastel6 { --odtien: 200; }
+.pastel0, .pastel1, .pastel2, .pastel3, .pastel4, .pastel5, .pastel6, .pastel7 {
+  --f-listok: oklch(var(--zlp) 0.032 var(--odtien));
+  --f-paska: oklch(var(--zsl) 0.075 var(--odtien));
+}
+.pastel7 {
+  --f-listok: oklch(var(--zlp) 0.01 75);
+  --f-paska: oklch(var(--zsl) 0.02 75);
 }
 
 :root {

@@ -1,4 +1,4 @@
-# 0023 – Lístok s poznámkou na ploche Windows
+# 0023 – Lístky na ploche Windows
 
 - Stav: schválené 31. 12. 2026. Želanie vlastníka: „lístok s poznámkou na ploche Windows, to chcem“.
 - Odpovedá na otázky z 0015 („Lístky na ploche: čo overiť prototypom“). Drží sa 0002 §4.4 (jadro beží raz) a 0003 §8 (úschova).
@@ -8,13 +8,15 @@
 
 | Lístok vie | Lístok nevie |
 | --- | --- |
-| ukázať jednu poznámku alebo jeden nákupný zoznam | dve veci naraz, zošit, pripomienky, recept |
+| ukázať jednu poznámku, jeden nákupný zoznam, pripomienky alebo dôležité dni | dve veci naraz, zošit, recept |
 | písať do poznámky v tom istom editore ako v aplikácii, odškrtávať úlohy, krok späť | zmeniť názov, zošit a štítky, ukázať fotky; lístok povie, že fotky sú v aplikácii, a otvorí ju |
-| na nákupe odškrtnúť vec a pridať ďalšiu | meniť množstvo, mazať, vyprázdniť kúpené |
-| posunúť sa myšou za hlavičku alebo šípkami, zmeniť veľkosť, jednu z ôsmich farieb vzhľadu; vo voľnom mieste pod textom kresba podľa farby, pri nákupe košík | priehľadnosť a obrázok pod textom: text je vždy na nepriehľadnom papieri s kontrastom ako inde, kresba sa mu uhne a napokon zmizne |
+| na nákupe odškrtnúť vec a pridať ďalšiu; čo pridal niekto z rodiny, má štítok s menom, kým sa človek lístka nedotkne | meniť množstvo, mazať, vyprázdniť kúpené |
+| pri pripomienkach a termínoch ukázať zmeškané a najbližších sedem dní, vybaviť ich (šesť sekúnd sa to dá vrátiť) a jedným riadkom pridať novú; bez dňa je na dnes | odložiť, zmeniť čas, prideliť; vec pridelená niekomu inému tu nie je |
+| pri dôležitých dňoch ukázať najbližších 60 dní, najviac dvanásť | zapísať nový deň, darčeky |
+| posunúť sa myšou za hlavičku alebo šípkami, zmeniť veľkosť, jednu z ôsmich pastelových farieb, vo všetkých vzhľadoch rovnakých; vo voľnom mieste pod textom kresba podľa farby, pri nákupe košík | priehľadnosť a obrázok pod textom: text je vždy na nepriehľadnom papieri s kontrastom ako inde, kresba sa mu uhne a napokon zmizne |
 | ostať na ploche so zavretým hlavným oknom aj po Windows + D | ostať, keď človek Poznámkovník ukončí; vtedy zmiznú aj lístky |
 
-Prilepí sa cez tri bodky pri poznámke a pri zozname: „Prilepiť na plochu“, najviac päť. Krížik, Alt + F4 a „Odlepiť z plochy“ ho odlepia, poznámka ostane. „Odlepiť všetky lístky“ je v ponuke každého lístka. Dole má každý pole „Pridať“: na nákupe pridá vec, v poznámke ďalší riadok (po položke zoznamu ďalšiu položku). Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
+Prilepí sa cez tri bodky pri poznámke, zozname, v Pripomienkach a v Dôležitých dňoch: „Prilepiť na plochu“, najviac päť. Pripomienky a dni sa dajú zapnúť aj v Nastaveniach. Nový lístok dostane náhodnú farbu, ktorá na ploche ešte nie je. Krížik, Alt + F4 a „Odlepiť z plochy“ ho odlepia, poznámka ostane. „Odlepiť všetky lístky“ je v ponuke každého lístka. Dole má každý pole „Pridať“: na nákupe pridá vec, v poznámke ďalší riadok (po položke zoznamu ďalšiu položku). Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
 
 ## Ako to funguje
 
@@ -22,7 +24,9 @@ Prilepí sa cez tri bodky pri poznámke a pri zozname: „Prilepiť na plochu“
 2. **Obsah mu posiela hlavné okno a ono aj ukladá.** Správy idú cez Rust (`listky.rs`), ktorý ich len podáva a nečíta. Tvar správ je v `app/src/listok/spravy.ts`.
 3. **Poznámka:** lístok má vlastnú kópiu dokumentu, do nej píše obyčajný editor a zmeny posiela hlavnému oknu. To ich dá uložiť jadru (`OtvorenaPoznamka.prijmi`) a až potom ich potvrdí. Kým potvrdenie nepríde, lístok posiela znova všetko, čo potvrdené nie je, a po štyroch sekundách to povie.
 4. **Ten istý riadok na dvoch miestach naraz:** zlúči sa ako z dvoch zariadení, oba texty ostanú. Krok späť na lístku berie späť len to, čo sa napísalo na lístku.
-5. **Nákup:** lístok dostane hotový zoznam v tom istom poradí ako v Nákupoch a pýta sa „odškrtni“ a „pridaj“.
+5. **Nákup, pripomienky a dni:** lístok dostane hotové riadky aj so slovami v jazyku aplikácie a pýta sa len „odškrtni“ a „pridaj“.
+6. **Spojenie.** Na lístok na ploche sa niekto pozerá, aj keď je hlavné okno zavreté. Kým je tam aspoň jeden, skryté okno preto spojenie so serverom nezatvára a zmena z telefónu je na lístku do pár sekúnd. Otvorené spojenie, v ktorom sa nič nedeje, server nič nestojí (0002, `ping`); ostatné zariadenia rodiny však vedia, že niekto je pripojený, a posielajú zmeny skôr (0006). Bez lístkov ostáva návšteva raz za štvrť hodiny.
+7. **Upozornenie.** Kým hlavné okno nevidno, o novej veci v nákupe a o pridelenej pripomienke povie oznámenie Windows, raz a so zvukom (`ohlas-na-pozadi.ts`, to isté ako v Androide). Platia preň tiché hodiny aj voľby z Pripomienok.
 
 ## Práva okna
 
@@ -43,7 +47,7 @@ Kde lístok leží, si pamätá len toto zariadenie (`m12.listky` medzi nastaven
 | Situácia | Čo sa stane |
 | --- | --- |
 | odpojený monitor, menšie rozlíšenie, iná mierka | lístok prejde na hlavný monitor alebo sa posunie tak, aby ho bolo vidno celý. Uložené miesto sa nemení, preto sa po návrate monitora vráti. |
-| zavreté hlavné okno | lístky ostanú a dá sa v nich pracovať. Hlavné okno beží skryté pri hodinách, a kým je v lístku kurzor, je aj pripojené k serveru. |
+| zavreté hlavné okno | lístky ostanú a dá sa v nich pracovať. Hlavné okno beží skryté pri hodinách a ostáva pripojené k serveru. |
 | „Ukončiť“ | lístok najprv odovzdá posledné písmená (najviac 1,5 s), potom zmizne. Po ďalšom spustení je späť. |
 | nová verzia programu | to isté ako pri ukončení; po výmene sa lístky otvoria znova |
 | pád alebo násilné ukončenie | ostane všetko, čo bolo uložené, teda text do zlomku sekundy po napísaní |
