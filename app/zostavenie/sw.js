@@ -55,6 +55,16 @@ async function dopln(z, cesta, ocakavane) {
   throw new Error(`Súbor ${cesta} nie je celý`)
 }
 
+const bezOdtlacku = (cesta) => cesta.replace(/-[\w-]{8}(\.\w+)$/, '$1')
+/** Mená všetkých súborov, ktoré v zariadení už sú, bez odtlačkov. */
+async function vypytane() {
+  const mena = new Set()
+  for (const m of await caches.keys()) {
+    if (m.startsWith(PREDPONA) && m !== STAV) for (const r of await (await caches.open(m)).keys()) mena.add(bezOdtlacku(new URL(r.url).pathname))
+  }
+  return mena
+}
+
 self.addEventListener('install', (udalost) => {
   udalost.waitUntil(
     (async () => {
@@ -62,7 +72,9 @@ self.addEventListener('install', (udalost) => {
       // Po štyroch, aby slabé pripojenie nezahltili desiatky požiadaviek naraz.
       const rad = Object.entries(SUBORY)
       // Čo si vypýtala stará verzia, prenesie sa aj do novej, inak by ruština po aktualizácii bez internetu nemala písmo.
-      for (const [s, odtlacok] of Object.entries(NA_VYZIADANIE)) if (await caches.match(s)) rad.push([s, odtlacok])
+      // Porovnáva sa meno bez odtlačku: hra, ktorú človek hrával, má v novej verzii iný súbor.
+      const mal = await vypytane()
+      for (const [s, odtlacok] of Object.entries(NA_VYZIADANIE)) if (mal.has(bezOdtlacku(s))) rad.push([s, odtlacok])
       const robotnik = async () => {
         for (let s = rad.shift(); s; s = rad.shift()) await dopln(z, ...s)
       }

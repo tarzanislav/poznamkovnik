@@ -1,0 +1,18 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Časť Hry: úvod s kartičkami a hra na adrese #/hry/<id>. -->
+<script lang="ts">
+  import { vymen } from '../../lib/cesta.svelte'
+  import Obal from './Obal.svelte'
+  import Uvod from './Uvod.svelte'
+  import { najdiHru } from './zoznam'
+
+  let { casti }: { casti: readonly string[] } = $props()
+
+  const hra = $derived(najdiHru(casti[0]))
+  // Adresa hry, ktorú táto verzia nemá, skončí na úvode.
+  $effect(() => {
+    if (casti.length > 0 && !hra) vymen('hry')
+  })
+</script>
+
+{#if hra}{#key hra.id}<Obal {hra} />{/key}{:else}<Uvod />{/if}

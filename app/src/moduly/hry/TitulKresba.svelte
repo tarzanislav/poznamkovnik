@@ -1,0 +1,96 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Kresby titulkov v kóde (vektory a naše maľované obrázky), kým nepríde hra-titul-<id>.webp. -->
+<script lang="ts">
+  import { obrazok } from './obrazky'
+
+  let { id }: { id: string } = $props()
+  const u = $props.id()
+
+  const KAMENE = [
+    { x: 52, y: 92, obraz: 'symbol-duha' },
+    { x: 104, y: 92, obraz: 'pochvala-srdiecka' },
+    { x: 156, y: 92, obraz: 'symbol-lietadlo' },
+    { x: 78, y: 32, obraz: 'symbol-lienka' },
+    { x: 130, y: 32, obraz: 'clen-drak' },
+  ]
+  const CISLA = [
+    [5, 0, 0, 25], [3, 1, 0, 230], [0, 2, 0, 0],
+    [0, 0, 1, 0], [8, 1, 1, 150], [1, 2, 1, 300],
+    [7, 0, 2, 85], [0, 1, 2, 0], [6, 2, 2, 350],
+  ] as const
+</script>
+
+<svg viewBox="0 0 240 180" focusable="false">
+  <defs>
+    <linearGradient id="{u}-telo" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#b6e36a" /><stop offset="0.5" stop-color="#6cc34f" /><stop offset="1" stop-color="#2f9d58" /></linearGradient>
+    <radialGradient id="{u}-hlava" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#8fdc74" /><stop offset="1" stop-color="#2a9152" /></radialGradient>
+    <radialGradient id="{u}-jablko" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#ff9d84" /><stop offset="0.45" stop-color="#e8413f" /><stop offset="1" stop-color="#a81731" /></radialGradient>
+    <linearGradient id="{u}-kamen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4" /><stop offset="1" stop-color="#f1e6cc" /></linearGradient>
+    <linearGradient id="{u}-bok" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#e2d2ab" /><stop offset="0.56" stop-color="#3fae7c" /><stop offset="1" stop-color="#1f7d57" /></linearGradient>
+    <linearGradient id="{u}-rub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bea" /><stop offset="1" stop-color="#5a45b8" /></linearGradient>
+    <filter id="{u}-tien" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#1a2233" flood-opacity="0.32" /></filter>
+  </defs>
+
+  {#if id === 'had'}
+    <g filter="url(#{u}-tien)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M34 142c26 14 52 10 58-10s-22-32-8-52 46-18 58 4-4 42 14 54 44 4 46-22" stroke="#1f7a45" stroke-width="31" />
+      <path d="M34 142c26 14 52 10 58-10s-22-32-8-52 46-18 58 4-4 42 14 54 44 4 46-22" stroke="url(#{u}-telo)" stroke-width="27" />
+      <path d="M36 137c24 12 46 8 51-9s-22-34-7-54 48-19 61 3-3 41 14 52 38 4 40-17" stroke="#fff" stroke-width="5" opacity="0.32" />
+    </g>
+    <g transform="translate(202 100)" filter="url(#{u}-tien)">
+      <path d="M0-22v-9m0 0-4-5m4 5 4-5" fill="none" stroke="#e5484d" stroke-width="3.4" stroke-linecap="round" />
+      <ellipse rx="21" ry="24" fill="url(#{u}-hlava)" />
+      <circle cx="-10" cy="-8" r="8" fill="#fff" /><circle cx="10" cy="-8" r="8" fill="#fff" />
+      <circle cx="-9" cy="-10" r="4.4" fill="#26313f" /><circle cx="11" cy="-10" r="4.4" fill="#26313f" />
+      <circle cx="-7.5" cy="-11.8" r="1.5" fill="#fff" /><circle cx="12.5" cy="-11.8" r="1.5" fill="#fff" />
+    </g>
+    <g transform="translate(176 38) scale(0.92)" filter="url(#{u}-tien)">
+      <path d="M0-8c-8-8-24-4-24 12 0 14 11 25 19 25 3 0 3-1 5-1s2 1 5 1c8 0 19-11 19-25C24-12 8-16 0-8z" transform="translate(0 -3)" fill="url(#{u}-jablko)" />
+      <path d="M0-10c0-6 2-10 6-13" fill="none" stroke="#7a4a22" stroke-width="3.6" stroke-linecap="round" />
+      <path d="M4-15c5-8 13-9 19-7-3 7-11 11-19 7z" fill="#5cb84c" />
+      <path d="M-16 1c0-6 3-9 7-10" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity="0.7" />
+    </g>
+  {:else if id === 'mahjong'}
+    {#each KAMENE as k, i (i)}
+      <g transform="translate({k.x} {k.y})" filter="url(#{u}-tien)">
+        <rect x="4" y="6" width="48" height="62" rx="9" fill="url(#{u}-bok)" />
+        <rect width="48" height="60" rx="8" fill="url(#{u}-kamen)" />
+        <rect x="1" y="1" width="46" height="58" rx="7" fill="none" stroke="#fff" stroke-width="1.6" opacity="0.9" />
+        <image href={obrazok(k.obraz)} x="4" y="10" width="40" height="40" />
+      </g>
+    {/each}
+  {:else if id === 'sudoku'}
+    <g transform="translate(120 90) rotate(-7) translate(-69 -69)" filter="url(#{u}-tien)">
+      <rect x="-7" y="-7" width="152" height="152" rx="22" fill="#33507f" />
+      {#each CISLA as [n, x, y, o], i (i)}
+        <g transform="translate({x * 47} {y * 47})">
+          <rect y="2.5" width="44" height="44" rx="11" fill={n ? `oklch(66% calc(0.12 * var(--cs)) ${o})` : '#cbd5e6'} />
+          <rect width="44" height="43" rx="11" fill={n ? `oklch(88% calc(0.085 * var(--cs)) ${o})` : '#f3f6fb'} />
+          {#if n}<text x="22" y="32.5" text-anchor="middle" font-size="30" font-weight="700" fill={`oklch(36% calc(0.11 * var(--cs)) ${o})`}>{n}</text>{/if}
+        </g>
+      {/each}
+    </g>
+  {:else}
+    <g transform="translate(82 94) rotate(-13)" filter="url(#{u}-tien)">
+      <rect x="-42" y="-54" width="84" height="108" rx="15" fill="#fff" />
+      <rect x="-36" y="-48" width="72" height="96" rx="10" fill="url(#{u}-rub)" />
+      <g fill="#fff" opacity="0.85"><path d="M0-22 5.6-6.8 22 0 5.6 6.8 0 22-5.6 6.8-22 0-5.6-6.8z" /><circle cx="-24" cy="-36" r="4" /><circle cx="24" cy="-36" r="4" /><circle cx="-24" cy="36" r="4" /><circle cx="24" cy="36" r="4" /></g>
+    </g>
+    <g transform="translate(154 88) rotate(9)" filter="url(#{u}-tien)">
+      <rect x="-45" y="-58" width="90" height="116" rx="16" fill="#fff" />
+      <rect x="-38" y="-51" width="76" height="102" rx="11" fill="oklch(93% calc(0.05 * var(--cs)) 85)" />
+      <image href={obrazok('clen-liska')} x="-35" y="-36" width="70" height="70" />
+    </g>
+  {/if}
+</svg>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  text {
+    font-family: var(--pismo);
+  }
+</style>
