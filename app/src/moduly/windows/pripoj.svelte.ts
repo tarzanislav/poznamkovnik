@@ -26,6 +26,8 @@ const DRZANIE = 5 * 60_000
 const PO_SKRYTI = 4_000
 /** Ako často sa skryté okno pozrie, či má o čom povedať. Číta len to, čo už v zariadení je. */
 const HLASENIE = 20_000
+/** Kto si zapol opakovanie nákupu, počuje ho rovnako často ako v otvorenom okne (Zvonenie.svelte). */
+const POLHODINA = 30 * 60_000
 
 const pockaj = (ms: number) => new Promise((s) => setTimeout(s, ms))
 export const menoSkratky = (s: Skratka): string => klavesy(s, wtxt().nastavenie.medzernik, txt().kod.startsWith('de')).join(' + ')
@@ -103,6 +105,7 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
 
   /** Čo pribudlo od rodiny, kým okno nevidno: vec v nákupe a pridelená pripomienka. V otvorenom okne to povie samo (0019, 0022). */
   let hlasi = false
+  let opakovatOd = Date.now() + POLHODINA
   async function povedzNove() {
     if (!skryte() || hlasi) return
     hlasi = true
@@ -110,7 +113,8 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
       const ohlas = async ({ hlasenia }: { readonly hlasenia: readonly { readonly nadpis: string; readonly text: string }[] }) => {
         for (const h of hlasenia) await windows!.povedz(h.nadpis, h.text, true)
       }
-      await ohlasNaPozadi(jadro, { ohlas }, await textyV(vzhlad.teraz.jazyk))
+      const teraz = Date.now()
+      if ((await ohlasNaPozadi(jadro, { ohlas }, await textyV(vzhlad.teraz.jazyk), teraz, teraz >= opakovatOd)) > 0) opakovatOd = teraz + POLHODINA
     } finally {
       hlasi = false
     }
@@ -122,6 +126,7 @@ export async function pripoj(jadro: Jadro, zapisat: () => void): Promise<() => v
     if (!skryte()) return
     poSkryti = setTimeout(drz, PO_SKRYTI)
     // Čo v okne bolo, o tom už človek vie.
+    opakovatOd = Date.now() + POLHODINA
     void uzVie(jadro).catch(() => {})
   }
   document.addEventListener('visibilitychange', zmenaOkna)

@@ -64,8 +64,11 @@ export async function uzVie(jadro: Jadro): Promise<void> {
   await zapamataj(jadro, idVsetkych(await noveOdRodiny(jadro)))
 }
 
-/** Po zobudení. V tichých hodinách nič nepovie a nič si nezapíše, takže to povie prvé zobudenie po nich. */
-export async function ohlasNaPozadi(jadro: Jadro, plocha: Pick<PlochaTelefonu, 'ohlas'>, t: TextyPripomienok, teraz = Date.now()): Promise<number> {
+/**
+ * Po zobudení. V tichých hodinách nič nepovie a nič si nezapíše, takže to povie prvé zobudenie po nich. `opakovat` je `false`,
+ * keď je od posledného razu krátko a nákup sa ešte pripomínať nemá, ani keď si to človek zapol.
+ */
+export async function ohlasNaPozadi(jadro: Jadro, plocha: Pick<PlochaTelefonu, 'ohlas'>, t: TextyPripomienok, teraz = Date.now(), opakovat = true): Promise<number> {
   const { tiche_hodiny, skryt_text_upozorneni }: Pick<NastaveniaUctu, 'tiche_hodiny' | 'skryt_text_upozorneni'> = await jadro.nastavenia.ucet.pripravene()
   if (koniecTichychHodin(teraz, tiche_hodiny, pasmoZariadenia()) !== undefined) return 0
   const nove = await noveOdRodiny(jadro)
@@ -73,7 +76,7 @@ export async function ohlasNaPozadi(jadro: Jadro, plocha: Pick<PlochaTelefonu, '
   const uz = new Set(ohlasene)
   const este = <T extends { readonly id: string }>(x: readonly T[]) => (x.some((v) => !uz.has(v.id)) ? x : [])
   // Kým sa človek na nákup nepozrie, pripomína sa pri každom zobudení, len keď si to tak zapol.
-  const hlasenia = zlozHlasenia({ nakup: volba === 'opakovane' ? nove.nakup : este(nove.nakup), pridelene: este(nove.pridelene) }, jadro.rodina.clenovia.hodnota(), skryt_text_upozorneni, t)
+  const hlasenia = zlozHlasenia({ nakup: opakovat && volba === 'opakovane' ? nove.nakup : este(nove.nakup), pridelene: este(nove.pridelene) }, jadro.rodina.clenovia.hodnota(), skryt_text_upozorneni, t)
   if (idVsetkych(nove).join() !== ohlasene.join()) await zapamataj(jadro, idVsetkych(nove))
   if (hlasenia.length > 0) await plocha.ohlas({ kanal: t.pridelene.kanal, hlasenia })
   return hlasenia.length

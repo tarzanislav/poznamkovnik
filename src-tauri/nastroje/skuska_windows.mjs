@@ -124,6 +124,15 @@ function naOznameni(text) {
 }
 /** Pamäť aplikácie aj s procesmi prehliadača v nej, v MB. */
 const pamat = () => Math.round(Number(ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object PrivateMemorySize64 -Sum).Sum`)) / 1e6)
+/** Prehliadač pamäť uvoľňuje nárazovo; ráta sa, na koľko klesne, keď sa nič nedeje. */
+async function pamatVPokoji() {
+  let najmenej = Infinity
+  for (let i = 0; i < 4; i++) {
+    await pockaj(4000)
+    najmenej = Math.min(najmenej, pamat())
+  }
+  return najmenej
+}
 /** Celá obrazovka, teda aj panel úloh a oznámenia. */
 const fotka = (meno) => `Add-Type -AssemblyName System.Windows.Forms, System.Drawing
   $v = [Windows.Forms.SystemInformation]::VirtualScreen; $b = New-Object Drawing.Bitmap $v.Width, $v.Height
@@ -397,8 +406,7 @@ if (kto === 'prihlaseny') {
   // ── lístky na ploche: pamäť, zobrazenie plochy, ponuka pri hodinách, zmena rozlíšenia ──
   spusti()
   await nastane(async () => (await viditelna()) === 'visible', 20)
-  await pockaj(2000)
-  const bezListkov = pamat()
+  const bezListkov = await pamatVPokoji()
   for (let i = 1; i <= 5; i++) {
     await chod('poznamky')
     await zapisPoznamku(`Lístok ${i}`, 'prvý riadok\ndruhý riadok')
@@ -409,8 +417,8 @@ if (kto === 'prihlaseny') {
   }
   const posledny = await listok('Lístok 5')
   await nastane(async () => (await posledny.vyhodnot('document.body.innerText')).includes('druhý'), 40)
-  await pockaj(5000)
-  const sListkami = pamat()
+  const sListkami = await pamatVPokoji()
+  info(`procesy v MB: ${ps(`(Get-Process poznamkovnik, msedgewebview2 -ErrorAction SilentlyContinue | Sort-Object PrivateMemorySize64 -Descending | ForEach-Object { [Math]::Round($_.PrivateMemorySize64 / 1e6) }) -join ' '`)}`)
   over((await okienka()).length === 5 && sListkami - bezListkov <= 250, `päť lístkov má navyše ${sListkami - bezListkov} MB pamäte (${bezListkov} → ${sListkami})`)
   snimka('5-pat-listkov')
   const ichMiesto = await kdeJe(posledny)

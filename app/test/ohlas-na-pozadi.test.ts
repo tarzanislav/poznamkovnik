@@ -31,6 +31,7 @@ describe('znenie', () => {
 })
 
 const sledovane = <T,>(v: () => T) => ({ hodnota: v, pripravene: async () => v() })
+const poludnie = new Date(2026, 11, 30, 12).getTime()
 /** Zariadenie s jedným zoznamom; `nove` a `ulohy` sa dajú za behu meniť. */
 function telefon(zaciatok: Record<string, unknown> = {}, ucet: Record<string, unknown> = {}) {
   const s = { nove: [] as (Polozka & { zoznam: string })[], ulohy: [] as Pripomienka[], nastavenia: new Map<string, unknown>(Object.entries(zaciatok)), povedane: [] as Hlasenie[] }
@@ -44,8 +45,7 @@ function telefon(zaciatok: Record<string, unknown> = {}, ucet: Record<string, un
     nakup: { nove: sledovane((): readonly NoveVNakupe[] => (s.nove.length ? [{ zoznam: 'z1', priestor: 'r', polozky: s.nove }] : [])) },
     rodina: { priestor: sledovane(() => ({ pripomienky: { vsetky: sledovane(() => s.ulohy) }, terminy: { vsetky: sledovane(() => []) } })), clenovia: sledovane(() => clenovia) },
   } as unknown as Jadro
-  const poludnie = new Date(2026, 11, 30, 12).getTime()
-  return { s, jadro, zobud: async (teraz = poludnie) => { s.povedane = []; await ohlasNaPozadi(jadro, { ohlas: async ({ hlasenia }) => void (s.povedane = [...hlasenia]) }, sk, teraz); return s.povedane.map((h) => h.kluc) } }
+  return { s, jadro, zobud: async (teraz = poludnie, opakovat = true) => { s.povedane = []; await ohlasNaPozadi(jadro, { ohlas: async ({ hlasenia }) => void (s.povedane = [...hlasenia]) }, sk, teraz, opakovat); return s.povedane.map((h) => h.kluc) } }
 }
 
 describe('kedy sa ozve', () => {
@@ -84,6 +84,10 @@ describe('kedy sa ozve', () => {
     const opakovane = telefon({ 'nakup-zvoni': 'opakovane' })
     opakovane.s.nove = [vec('Mlieko')]
     expect([await opakovane.zobud(), await opakovane.zobud()]).toEqual([['nakup'], ['nakup']])
+    // Počítač sa pozerá každých pár sekúnd; opakuje, až keď mu to dovolí čas, nové však povie hneď.
+    expect(await opakovane.zobud(poludnie, false)).toEqual([])
+    opakovane.s.nove = [vec('Mlieko'), vec('Syr')]
+    expect(await opakovane.zobud(poludnie, false)).toEqual(['nakup'])
   })
   it('moje vlastné, videné a vybavené pripomienky nie sú novinka', async () => {
     const { s, zobud } = telefon()
