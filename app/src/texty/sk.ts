@@ -69,6 +69,7 @@ export const sk = {
 
   zapis: {
     tlacidlo: 'Zapísať',
+    kam: 'Kam to dáme?',
     nadpis: 'Rýchly zápis',
     pole: 'Čo si chceš zapísať?',
     doPoznamok: 'Uložiť ako poznámku',

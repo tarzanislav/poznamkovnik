@@ -65,6 +65,7 @@ export const cs: Texty = {
 
   zapis: {
     tlacidlo: 'Zapsat',
+    kam: 'Kam to dáme?',
     nadpis: 'Rychlý zápis',
     pole: 'Co si chceš zapsat?',
     doPoznamok: 'Uložit jako poznámku',

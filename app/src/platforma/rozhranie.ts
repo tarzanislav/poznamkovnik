@@ -240,6 +240,13 @@ export interface HlasZariadenia {
   nastavenia?(): Promise<VysledokUkonu>
 }
 
+/** Čo prišlo zvonku: zdieľaním, zo schránky, z fotoaparátu alebo pretiahnutím. Nič z toho nie je dôveryhodné. */
+export interface Prijate {
+  readonly text: string
+  /** Môžu prísť neskôr než text. Čo sa nedalo prečítať, je prázdny súbor. */
+  readonly fotky?: readonly File[] | Promise<readonly File[]>
+}
+
 export interface ObalPlatformy {
   readonly platforma: Platforma
   /** Verzia aplikácie, napr. "0.1.0". */
@@ -258,6 +265,8 @@ export interface ObalPlatformy {
   /** Vytlačí to, čo je práve určené na tlač (`@media print`). */
   vytlac(): Promise<VysledokUkonu>
   skopiruj(text: string): Promise<VysledokUkonu>
+  /** Čo je v schránke. Volaj hneď v ťuknutí, inak to prehliadač odmietne; keď schránku prečítať nesmie, skončí chybou. */
+  zoSchranky(): Promise<Prijate>
 
   /**
    * Otvorí zadný fotoaparát a pustí obraz do `video`. Odmietnutie hodí chybu s menom
@@ -314,6 +323,6 @@ export interface ObalPlatformy {
   /** Ktoré upozornenia ukázal systém sám, bez otvorenej aplikácie; každé vráti raz. Chýba, kde to nevie. */
   ukazane?(): Promise<readonly UkazaneUpozornenie[]>
 
-  /** Text alebo fotky, ktoré človek poslal do Poznámkovníka z inej aplikácie. V prehliadači chýba. */
+  /** Text alebo fotky, ktoré človek poslal do Poznámkovníka z inej aplikácie. Bez pomocného skriptu v prehliadači chýba. */
   priZdielanomTexte?(volaj: (co: { readonly nazov?: string; readonly text: string; readonly fotky?: Promise<readonly File[]> }) => void): () => void
 }

@@ -35,9 +35,16 @@ internal object ZdielaneFotky {
         IntentCompat.getParcelableArrayListExtra(zamer, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
       else -> emptyList()
     }
-    // Len súbory, ktoré cudzia aplikácia ozaj ponúka: cesta v pamäti ani naše vlastné súbory sa takto podstrčiť nedajú.
-    return adresy.filter { it.scheme == ContentResolver.SCHEME_CONTENT && it.host?.startsWith(kontext.packageName) != true }.take(NAJVIAC)
+    return adresy.filter { smie(it, kontext) }.take(NAJVIAC)
   }
+
+  /** Obrázok, ktorý človek skopíroval v inej aplikácii. */
+  fun zoSchranky(adresa: Uri?, kontext: Context): List<Uri> =
+    listOfNotNull(adresa?.takeIf { smie(it, kontext) && kontext.contentResolver.getType(it)?.startsWith("image/") == true })
+
+  /** Len súbory, ktoré cudzia aplikácia ozaj ponúka: cesta v pamäti ani naše vlastné súbory sa takto podstrčiť nedajú. */
+  private fun smie(adresa: Uri, kontext: Context): Boolean =
+    adresa.scheme == ContentResolver.SCHEME_CONTENT && adresa.host?.startsWith(kontext.packageName) != true
 
   /**
    * Zmenšená fotka otočená tak, ako ju človek vidí v galérii. Systém prečíta aj HEIC, ktorý WebView nepozná, a do webovej

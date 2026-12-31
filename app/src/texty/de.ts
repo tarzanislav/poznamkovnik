@@ -67,6 +67,7 @@ export const de: Texty = {
 
   zapis: {
     tlacidlo: 'Schreiben',
+    kam: 'Wohin damit?',
     nadpis: 'Schnellnotiz',
     pole: 'Was möchtest du aufschreiben?',
     doPoznamok: 'Als Notiz speichern',

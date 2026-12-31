@@ -3,17 +3,15 @@
 <script lang="ts">
   import { mesiacRozpoctu, posunMesiac } from '@poznamkovnik/jadro'
   import { denSuboru } from '../lib/cas'
-  import { chod } from '../lib/cesta.svelte'
-  import { jadro, skus } from '../lib/app.svelte'
+  import { jadro } from '../lib/app.svelte'
   import { sledujListu } from '../lib/lista.svelte'
-  import { oznam, oznamSoSpat } from '../lib/toasty.svelte'
+  import { prijmi } from '../lib/prijate.svelte'
   import { txt, vzhlad } from '../lib/vzhlad.svelte'
   import { jeKrstneMeno, type KrajinaMenin } from '../moduly/dni/meniny'
   import RozpoznanyDen from '../moduly/dni/Rozpoznane.svelte'
   import { mojaKrajina } from '../moduly/dni/ukony'
   import { sledujLudi } from '../moduly/dni/zdroje.svelte'
   import { rozober } from '../moduly/nakupy/logika'
-  import { predvolenyZoznam, pridajNaZoznam } from '../moduly/nakupy/pridanie'
   import Diktovat from '../moduly/napady/Diktovat.svelte'
   import NavodDiktovania from '../moduly/napady/NavodDiktovania.svelte'
   import Podobne from '../moduly/napady/Podobne.svelte'
@@ -32,6 +30,8 @@
   import { CIELE, type Kam, kamPatri, textNakupu, textNapadu } from './kam'
   import OknoDoplnenia from './OknoDoplnenia.svelte'
   import ZnakCasti from '../prvky/ZnakCasti.svelte'
+  import { doNakupu } from './pridat/uloz'
+  import Zdroje from './pridat/Zdroje.svelte'
 
   let {
     text,
@@ -41,7 +41,7 @@
     hotovo,
   }: {
     text: string
-    pole: () => HTMLElement
+    pole: () => HTMLElement | undefined
     doPoznamok: () => Promise<boolean | undefined>
     /** Spustí uloženie najviac raz naraz; `undefined`, keď už jedno beží. */
     uloz: (praca: () => Promise<boolean>) => Promise<boolean | undefined>
@@ -89,17 +89,6 @@
   const veci = $derived(kam === 'nakup' ? rozober(textNakupu(text, vzhlad.teraz.jazyk), vzhlad.teraz.jazyk) : [])
   const nazvyVeci = $derived([...veci.slice(0, 4).map((v) => v.nazov), ...(veci.length > 4 ? ['…'] : [])].join(', '))
 
-  async function doNakupu(): Promise<boolean> {
-    const zoznam = predvolenyZoznam()
-    if (!zoznam || veci.length === 0) return false
-    const v = await skus(() => pridajNaZoznam(zoznam.priestor, zoznam.zoznam, veci, 'zachytenie'))
-    if (!v) return false
-    const otvor = () => chod('nakupy', zoznam.zoznam)
-    if (v.pridane === 0 && v.uzBoli[0]) oznam(txt().nakupy.uzJe(v.uzBoli[0]), { akcia: { text: txt().zapis.otvorit, spusti: otvor } })
-    else oznamSoSpat(txt().nakupy.pridane(v.pridane), v, 'pridane', undefined, otvor)
-    return true
-  }
-
   let rozpoznane = $state<{ odosli: () => Promise<boolean> }>()
   let navod = $state(false)
   /** Odkaz môže ísť len na moju nástenku alebo na tú, ktorú vidí rodina. */
@@ -113,7 +102,7 @@
     if (!text.trim()) return
     if (kam === 'poznamka') return void (await doPoznamok())
     const cely = kam === 'nakup' || kam === 'napad' || kam === 'nastenka'
-    const ulozene = await uloz(() => (kam === 'nakup' ? doNakupu() : kam === 'nastenka' ? nacitajNastenku().then((m) => m.zapisNaNastenku(text, spolocna)) : kam === 'napad' ? pridajNapad(textNapadu(text, vzhlad.teraz.jazyk), true).then(Boolean) : (rozpoznane?.odosli() ?? Promise.resolve(false))))
+    const ulozene = await uloz(() => (kam === 'nakup' ? doNakupu(veci) : kam === 'nastenka' ? nacitajNastenku().then((m) => m.zapisNaNastenku(text, spolocna)) : kam === 'napad' ? pridajNapad(textNapadu(text, vzhlad.teraz.jazyk), true).then(Boolean) : (rozpoznane?.odosli() ?? Promise.resolve(false))))
     if (ulozene) cely ? hotovo() : poUlozeni()
   }
 
@@ -122,9 +111,11 @@
 
 <div class="ciele">
   <!-- Leží v rohu poľa nad touto časťou (OknoZapisu.svelte mu tam necháva miesto). -->
-  <div class="mikrofon"><Diktovat {pole} bind:navod /></div>
+  <div class="mikrofon"><Diktovat pole={() => pole()!} bind:navod /></div>
   {#if navod}<NavodDiktovania zavri={() => (navod = false)} />{/if}
-  {#if ciele.length > 1}
+  {#if !text.trim()}
+    <Zdroje {prijmi} {pole} />
+  {:else if ciele.length > 1}
     <fieldset>
       <legend class="len-citacka">{ntxt().rychly.kam}</legend>
       {#each ciele as k (k)}

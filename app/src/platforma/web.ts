@@ -126,8 +126,9 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
             // Aj bez toho sa opýta: text, ktorý si nikto nevyzdvihol, tým skript zahodí.
             void opytajSaSkriptu<string>(navigator.serviceWorker, 'zdielane').then((z) => {
               if (!prislo) return
-              const { nazov, text } = JSON.parse(z || '{}') as { nazov?: string; text?: string }
-              if (nazov || text) prijemca({ nazov: text?.includes(nazov ?? '') ? '' : (nazov ?? ''), text: text ?? '' })
+              const { nazov, text, fotiek } = JSON.parse(z || '{}') as { nazov?: string; text?: string; fotiek?: number }
+              const fotky = fotiek ? opytajSaSkriptu<readonly File[]>(navigator.serviceWorker, 'zdielane-fotky').then((f) => f ?? []) : undefined
+              if (nazov || text || fotky) prijemca({ nazov: text?.includes(nazov ?? '') ? '' : (nazov ?? ''), text: text ?? '', ...(fotky ? { fotky } : {}) })
             })
             return () => {}
           },
@@ -183,6 +184,18 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
       } catch {
         return 'nejde'
       }
+    },
+
+    async zoSchranky() {
+      const veci = await navigator.clipboard.read()
+      const daj = async (druh: RegExp) => {
+        for (const v of veci) for (const typ of v.types) if (druh.test(typ)) return v.getType(typ)
+        return undefined
+      }
+      // Text z tabuľky má v schránke aj svoj obrázok; vtedy chce človek text.
+      const text = (await (await daj(/^text\/plain$/))?.text()) || (await (await daj(/^text\/uri-list$/))?.text()) || ''
+      const obrazok = text.trim() ? undefined : await daj(/^image\/(?!svg)/)
+      return { text, ...(obrazok ? { fotky: [new File([obrazok], 'schranka', { type: obrazok.type })] } : {}) }
     },
 
     async otvorFotoaparat(video) {

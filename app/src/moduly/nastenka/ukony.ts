@@ -24,15 +24,15 @@ export async function pridajKarticku(p: Priestor, nastenka: Id, k: BezMiesta): P
   return skus(() => p.nastenky.karticky.pridaj({ ...k, nastenka, poradie: poradieMedzi(posledna || undefined) } as Novy<Karticka>))
 }
 
-/** Fotka na nástenku: bežná poznámka s fotkou a kartička, ktorá ju ukáže (0025). `false`: nepribudlo nič, človek už vie prečo. */
-export async function pridajFotku(p: Priestor, nastenka: Id, subor: File, nazov: string): Promise<boolean> {
+/** Fotka na nástenku: bežná poznámka s fotkou a kartička, ktorá ju ukáže (0025). `undefined`: nepribudlo nič, človek už vie prečo. */
+export async function pridajFotku(p: Priestor, nastenka: Id, subor: File, nazov: string): Promise<Karticka | undefined> {
   // Na plnú nástenku by sa nepripla a poznámka by vznikla zbytočne.
-  if ((await naNastenke(p, nastenka)).length >= NAJVIAC_KARTICIEK) return (oznamChybu(natxt().plno), false)
+  if ((await naNastenke(p, nastenka)).length >= NAJVIAC_KARTICIEK) return void oznamChybu(natxt().plno)
   const v = await skus(async () => (await nacitajZalozenie())(subor, p, nazov))
-  if (!v) return false
+  if (!v) return undefined
   const k = await pridajKarticku(p, nastenka, { druh: 'vec', nazov: '', vec_druh: 'poznamka', vec_id: v.poznamka, fotka: v.fotka, symbol: 'fotoaparat', farba: inaFarba(undefined) })
   if (!k) await skus(() => p.poznamky.zmaz(v.poznamka))
-  return k !== undefined
+  return k
 }
 
 /** Kartička z jedného textu: oznam, odkaz alebo kód. */
