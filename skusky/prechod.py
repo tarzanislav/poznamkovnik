@@ -17,7 +17,7 @@ from zariadenie import (
 
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
-STARA, COMMIT = "0.3.0", "3f0ea28879a36f60ae08d7f7e74ef3bc795e93cc"
+STARA, COMMIT = "0.4.0", "8cac0f8f75d514299ef202c442d991ac5a15fce5"
 # Verzia, ktorá ešte nepozná zvonček pridelených pripomienok (0022). Keď bude posledným vydaním taká, ktorá ho pozná, časť j15
 # už netreba.
 BEZ_PRIDELENYCH = STARA
