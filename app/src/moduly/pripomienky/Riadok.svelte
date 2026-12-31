@@ -86,6 +86,7 @@
 
 <style>
   .uloha {
+    container: uloha / inline-size;
     display: flex;
     align-items: flex-start;
     padding-right: 8px;
@@ -157,6 +158,12 @@
   .znak {
     align-self: center;
     padding: 4px 4px 4px 6px;
+  }
+  /* Na malom displeji s veľkým písmom patrí celá šírka textu, inak by sa zlomilo dlhé slovo. */
+  @container uloha (width < 15rem) {
+    .znak {
+      display: none;
+    }
   }
   .neskoro {
     color: var(--chyba);
