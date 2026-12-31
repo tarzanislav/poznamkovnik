@@ -39,11 +39,14 @@
 <style>
   .nadpis-casti {
     margin: var(--m-4) 0 var(--m-2);
-    font-size: var(--p-4);
+    font-size: min(var(--p-4), 7.4vw);
   }
   h3.nadpis-casti {
-    margin-top: var(--m-3);
-    font-size: var(--p-3);
+    margin-top: var(--m-5);
+  }
+  /* Prvá časť patrí k nadpisu „Moje recepty“ alebo „Zbierka receptov“ hneď nad ňou. */
+  :global(h2) + h3.nadpis-casti {
+    margin-top: 0;
   }
   span {
     margin-left: 4px;

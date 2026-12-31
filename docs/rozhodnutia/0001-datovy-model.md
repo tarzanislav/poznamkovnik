@@ -193,7 +193,7 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 
 ### M13 Recepty a jedálniček
 
-- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, do, jednotka }`, `do` je horný koniec rozsahu), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`), mapa `prilohy_info` (§9; vlastná fotka, 0021). Pole `priloha` v hlavičke je vyhradené a prázdne
+- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, do, jednotka }`, `do` je horný koniec rozsahu), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`), mapa `prilohy_info` (§9; vlastná fotka, 0021). Pole `priloha` v hlavičke je vyhradené a prázdne. V `stitky` je od 0.6.0 kategória ako `cast:<kľúč>` (0012); iné hodnoty sa nechávajú tak
 - Úprava receptu porovná suroviny a kroky podľa `id`: zmení zmenené, pridá nové, odstráni chýbajúce, presunie presunuté. Nikdy nenahrádza celý zoznam.
 - Recepty štartovacej zbierky sú súčasť aplikácie a nesynchronizujú sa.
 - `kuchyna.recepty` (mergeable mapa, kľúč = Id receptu): `hodnotenie`, `poznamky`, `uvarene` {dátumy} – dva razy v jeden deň sa počíta raz. Zatiaľ sa nezakladá (0012)

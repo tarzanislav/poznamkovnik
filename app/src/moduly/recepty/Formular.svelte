@@ -198,16 +198,21 @@
     padding: calc(var(--hore) + 6px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) max(var(--m-6), var(--pod-oznamom, 0px)) calc(var(--kraj) + var(--vlavo));
     overflow-y: auto;
   }
+  /* Pri veľkom písme na úzkej obrazovke prejde „Hotovo“ pod nadpis, aby sa v ňom nelámali slová. */
   header {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     align-items: center;
     margin: 0 0 var(--m-3) -10px;
   }
   h1 {
     flex: 1;
-    min-width: 0;
+    min-width: min-content;
     font-size: min(var(--p-5), 7.4vw);
+  }
+  header .hlavne {
+    margin-left: auto;
   }
   form {
     display: grid;

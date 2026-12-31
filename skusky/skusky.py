@@ -4122,15 +4122,37 @@ def skuska_v3(s: Skuska) -> None:
     z.chod("recepty")
     z.s.get_by_role("heading", name="Zbierka receptov", level=2).wait_for()
     karty = lambda: z.s.locator(".karta b").all_inner_texts()  # noqa: E731
+    casti = lambda: [x.replace("\u00a0", " ") for x in z.s.locator("h3.nadpis-casti").all_inner_texts()]  # noqa: E731
+    cakaj(lambda: casti() == ["Polievky 13", "Jedlá s mäsom a rybou 29", "Jedlá bez mäsa 12", "Prílohy a šaláty 9", "Raňajky a desiata 11", "Chlieb a pečivo 8", "Sladké 22"], f"časti zbierky: {casti()}", 10)
+    s.over(len(karty()) == 7 * 4, f"z každej časti sú na telefóne štyri recepty: {len(karty())}")
+    # „Ukázať všetky“ otvorí časť, tlačidlo Späť vráti na to isté miesto a návrat z receptu tiež.
+    posun = lambda: z.s.evaluate("document.querySelector('.posun').scrollTop")  # noqa: E731
+    z.tl("Ukázať všetky (22): Sladké").scroll_into_view_if_needed()
+    z.s.wait_for_timeout(200)
+    odkial = posun()
+    z.tl("Ukázať všetky (22): Sladké").click()
+    cakaj(lambda: casti() == ["Sladké 22"] and len(karty()) == 22 and z.tl("Sladké").get_attribute("aria-pressed") == "true", f"celá časť: {casti()}", 5)
+    s.over(z.s.evaluate("document.activeElement.id") == "zbierka-sladke", "čítačka pokračuje nadpisom otvorenej časti")
+    z.s.locator(".karta").last.scroll_into_view_if_needed()
+    z.s.wait_for_timeout(200)
+    dolu = posun()
+    z.s.locator(".karta").last.click()
+    z.s.get_by_role("heading", name="Keď sa nepodarí", level=2).or_(z.tl("Varíme")).first.wait_for()
+    z.tl("Späť").click()
+    cakaj(lambda: abs(posun() - dolu) < 3 and casti() == ["Sladké 22"], f"po návrate z receptu: {posun()} namiesto {dolu}", 5)
+    z.s.go_back()
+    cakaj(lambda: len(casti()) == 7 and abs(posun() - odkial) < 3, f"po návrate z časti: {posun()} namiesto {odkial}", 5)
+    s.ok("zbierka je rozdelená na časti, celá časť sa otvorí jedným ťuknutím a návrat vedie na to isté miesto")
     z.tl("Rýchle do 30 minút").click()
-    cakaj(lambda: "Praženica" in karty() and "Hovädzí guláš" not in karty(), "rýchle recepty", 5)
+    cakaj(lambda: "Praženica" in karty() and "Hovädzí guláš" not in karty() and len(casti()) > 3 and not any(c.endswith(" 0") for c in casti()), f"rýchle recepty: {casti()}", 5)
     z.tl("Všetko").click()
+    z.tl("Sladké").click()
     z.s.get_by_label("Hľadať recept").fill("bryndza")
-    cakaj(lambda: karty() == ["Bryndzová nátierka", "Bryndzové halušky so slaninou", "Bryndzové pirohy"], f"hľadanie v zbierke: {karty()}", 5)
+    cakaj(lambda: karty() == ["Bryndzové halušky so slaninou", "Bryndzové pirohy", "Bryndzová nátierka"] and casti() == ["Jedlá s mäsom a rybou 1", "Jedlá bez mäsa 1", "Raňajky a desiata 1"], f"hľadanie v zbierke: {karty()} {casti()}", 5)
     nakreslene = lambda: z.s.evaluate("[...document.querySelectorAll('.obrazok-jedla img')].map((o) => o.complete && o.naturalWidth > 0)")  # noqa: E731
     cakaj(lambda: nakreslene() == [True] * 3, f"obrázky v zbierke: {nakreslene()}", 10)
     z.fot(str(s.priecinok / "v3-zbierka.png"))
-    s.ok("zbierka má štítky, hľadá aj v surovinách a každý recept má obrázok")
+    s.ok("zbierka hľadá vo všetkých častiach aj v surovinách a každý recept má obrázok")
     z.s.get_by_label("Hľadať recept").fill("")
     z.tl("Chlieb a pečivo").click()
     cakaj(lambda: "Chlieb z hrnca bez miesenia" in karty() and "Praženica" not in karty(), f"chleby: {karty()}", 5)
@@ -4140,7 +4162,6 @@ def skuska_v3(s: Skuska) -> None:
     s.over("4 h, z toho práca 25 min, začni deň vopred" in z.text() and "Vnútri je lepkavý:" in z.text(), "pri chlebe je práca oddelená od čakania a rady, keď sa nepodarí")
     z.fot(str(s.priecinok / "v3-chlieb.png"))
     z.tl("Späť").click()
-    z.tl("Všetko").click()
     z.s.get_by_label("Hľadať recept").fill("bryndza")
     z.s.locator(".karta").filter(has_text="halušky").click()
     z.s.get_by_role("heading", name="Bryndzové halušky so slaninou", level=1).wait_for()
@@ -4205,7 +4226,7 @@ def skuska_v3(s: Skuska) -> None:
     cakaj(lambda: kresby() == [True] * 2, f"obrázky oddelení: {kresby()}", 10)
     s.ok("prázdny nákup aj oddelenia majú obrázok")
     z.s.evaluate("location.hash = '#/recepty'")
-    z.s.locator(".zo-zbierky").wait_for()
+    z.s.locator(".zo-zbierky").first.wait_for()
     z.bez_siete()
     z.obnov_stranku()
     cakaj(lambda: len(karty()) > 10, "zbierka bez internetu", 10)
@@ -4221,7 +4242,29 @@ def skuska_v3(s: Skuska) -> None:
     z.s.get_by_label("Hľadať recept").wait_for()
     z.so_sietou()
 
-    # Dvojnásobné písmo v oboch jazykoch zbierky; v ostatných o nej nie je nič.
+    # Vlastné recepty sa od ôsmich delia tiež. Kategóriu aplikácia odhadne a človek ju zmení jedným ťuknutím.
+    for nazov, suroviny in (("Hrachová polievka od mamy", "200 g hrachu"), ("Nedeľný obed", ""), ("Kuracie na smotane", "500 g kuracích pŕs"), ("Cuketové placky", "1 cuketa\n2 vajcia"), ("Babkin koláč", "200 g cukru"), ("Rožky", "500 g múky\n7 g droždia")):
+        z.recept(nazov, suroviny)
+    z.chod("recepty")
+    moje = lambda: [x.replace("\u00a0", " ") for x in z.s.locator("h2.nadpis-casti, h3.nadpis-casti").all_inner_texts()]  # noqa: E731
+    cakaj(lambda: moje()[:7] == ["Moje recepty", "Polievky 1", "Jedlá s mäsom a rybou 2", "Jedlá bez mäsa 1", "Chlieb a pečivo 1", "Sladké 2", "Ostatné 1"], f"vlastné recepty po častiach: {moje()}", 10)
+    z.fot(str(s.priecinok / "v3-moje.png"))
+    z.s.locator(".karta").filter(has_text="Nedeľný obed").click()
+    z.tl("Upraviť recept").click()
+    s.over(z.s.get_by_role("radio", name="Ostatné", exact=True).is_checked(), "bez surovín aplikácia neháda, či je v jedle mäso")
+    z.s.get_by_role("radio", name="Polievky", exact=True).check(force=True)
+    z.fot(str(s.priecinok / "v3-kategoria.png"))
+    z.tl("Hotovo").click()
+    z.chod("recepty")
+    cakaj(lambda: moje()[1] == "Polievky 2" and not any(x.startswith("Ostatné") for x in moje()), f"po zmene kategórie: {moje()}", 10)
+    z.obnov_stranku()
+    cakaj(lambda: len(moje()) > 1 and moje()[1] == "Polievky 2", f"kategória po obnovení: {moje()}", 20)
+    s.ok("kategória vlastného receptu sa dá zmeniť vo formulári a ostane")
+    z.s.locator(".karta").filter(has_text="Babkin koláč").click()
+    z.tl("Upraviť recept").wait_for()
+    vlastny = z.s.evaluate("location.hash")
+
+    # Dvojnásobné písmo v oboch jazykoch zbierky; v ostatných o nej nie je nič, vlastné recepty sa však delia tiež.
     z.ctx.new_cdp_session(z.s).send("Page.setFontSizes", {"fontSizes": {"standard": 32, "fixed": 26}})
     zle: list[str] = []
     for j, meno in JAZYKY.items():
@@ -4230,12 +4273,14 @@ def skuska_v3(s: Skuska) -> None:
         cakaj(lambda: z.s.evaluate("document.documentElement.lang") == j, f"jazyk {j}")
         z.s.evaluate("location.hash = '#/recepty'")
         z.s.locator(".karta").first.wait_for()
-        if j not in ("sk", "cs"):
-            s.over(z.s.locator(".zo-zbierky, .stitky").count() == 0, f"{j}: zbierka sa neponúka")
-            continue
-        for cesta, caka in (("#/recepty/zbierka", ".stitky"), ("#/recepty/zb-svieckova", ".nevyskusane"), ("#/recepty/zb-chlieb-z-hrnca", ".rady"), ("#/recepty/zb-svieckova/varit", ".nahlas")):
+        ciele = [("#/recepty", ".stitky"), (f"{vlastny}/upravit", "form fieldset")]
+        if j in ("sk", "cs"):
+            ciele += [("#/recepty/cast/s_masom", ".zo-zbierky"), ("#/recepty/zb-svieckova", ".nevyskusane"), ("#/recepty/zb-chlieb-z-hrnca", ".rady"), ("#/recepty/zb-svieckova/varit", ".nahlas")]
+        else:
+            s.over(z.s.locator(".zo-zbierky").count() == 0 and z.s.locator("h2.nadpis-casti").count() >= 5, f"{j}: zbierka sa neponúka, vlastné recepty sú po častiach")
+        for cesta, caka in ciele:
             z.s.evaluate("(c) => (location.hash = c)", cesta)
-            z.s.locator(caka).wait_for()
+            z.s.locator(caka).first.wait_for()
             for sirka in (390, 320):
                 z.s.set_viewport_size({"width": sirka, "height": 844})
                 z.s.wait_for_timeout(120)

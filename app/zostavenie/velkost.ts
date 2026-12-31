@@ -29,7 +29,8 @@ export const CASTI: readonly Cast[] = [
   // niekto otvorí. Zoznam 216 obrázkov jedál s odhadom, ktorý patrí ku ktorému receptu, má 7 kB a číta sa s receptami.
   // Vlastná fotka receptu, zvonček pridelenej pripomienky a nákup na ploche telefónu pridali spolu 7 kB. Odkazy pri poznámke
   // s textami v piatich jazykoch, zoznam 120 symbolov s ich slovami a jadro Nástenky 8 kB, jej obrazovky, premietanie a texty 17 kB.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 795 },
+  // Časti zoznamu receptov s odhadom kategórie v piatich jazykoch 5 kB; prvej obrazovke nepridali nič.
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 800 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.

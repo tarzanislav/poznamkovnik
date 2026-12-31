@@ -288,8 +288,11 @@
     color: var(--na-pere);
   }
   .zoznam > h2 {
-    margin: var(--m-4) 0 var(--m-2);
-    font-size: var(--p-4);
+    margin: var(--m-5) 0 var(--m-2);
+    font-size: min(var(--p-5), 8.4vw);
+  }
+  .zoznam > h2:first-child {
+    margin-top: var(--m-4);
   }
   .spat-na-vsetko {
     width: 100%;
