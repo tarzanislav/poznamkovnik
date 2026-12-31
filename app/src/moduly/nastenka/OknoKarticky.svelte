@@ -23,7 +23,7 @@
   import { natxt } from './texty.svelte'
   import { pridajKarticku } from './ukony'
 
-  let { priestor, nastenka, karticka, najvyssie, zVeci, zFotky, zPochvaly, otvorVec, zavri }: { priestor: Priestor; nastenka: string; /** Chýba pri novej. */ karticka?: Karticka | undefined; /** Poradie prvej kartičky. */ najvyssie: string | undefined; zVeci: () => void; zFotky: (subor: File) => void; /** Len na spoločnej, keď je v rodine aj niekto ďalší. */ zPochvaly?: (() => void) | undefined; otvorVec: () => void; zavri: () => void } = $props()
+  let { priestor, nastenka, karticka, najvyssie, zVeci, zFotky, zPochvaly, zVyzvy, otvorVec, zavri }: { priestor: Priestor; nastenka: string; /** Chýba pri novej. */ karticka?: Karticka | undefined; /** Poradie prvej kartičky. */ najvyssie: string | undefined; zVeci: () => void; zFotky: (subor: File) => void; /** Len na spoločnej, keď je v rodine aj niekto ďalší. */ zPochvaly?: (() => void) | undefined; zVyzvy: () => void; otvorVec: () => void; zavri: () => void } = $props()
 
   const stara = untrack(() => karticka)
   let text = $state(stara?.druh === 'odkaz' ? stara.adresa! : stara?.druh === 'kod' ? (stara.text ?? '') : [stara?.nazov, stara?.text].filter(Boolean).join('\n'))
@@ -54,7 +54,7 @@
     poleSuboru.value = ''
     if (subor) zFotky(subor)
   }
-  const druh = $derived<DruhZapisu>(stara && stara.druh !== 'vec' && stara.druh !== 'pochvala' ? stara.druh : (zvolene ?? druhZapisu(text, naskenovany !== undefined)))
+  const druh = $derived<DruhZapisu>(stara && stara.druh !== 'vec' && stara.druh !== 'pochvala' && stara.druh !== 'vyzva' ? stara.druh : (zvolene ?? druhZapisu(text, naskenovany !== undefined)))
   const typ = $derived<TypKodu>(naskenovany ?? (stara?.druh === 'kod' && stara.text === text.trim() ? stara.typ_kodu! : typKodu(text)))
   const odkaz = $derived(druh === 'odkaz' ? odkazZTextu(nazovDlazdice(nazov) && adresaOdkazu(text) ? `${nazov} ${adresaOdkazu(text)}` : text) : undefined)
   const navrh = $derived(jeVec ? VZHLAD_VECI[stara.vec_druh!] : odkaz ? odkaz : druh === 'kod' ? { symbol: symbolKodu(text, typ), farba: 4 } : { symbol: undefined, farba: navrhFarby })
@@ -135,6 +135,7 @@
           <button class="tl" type="button" onclick={() => (dotykom ? (foti = true) : vyber?.click())}><Ikona meno="fotka" velkost={22} />{natxt().fotka}</button>
           <button class="tl" type="button" onclick={() => (skenuje = true)}><Ikona meno="qr" velkost={22} />{natxt().naskenovat}</button>
           <button class="tl" type="button" onclick={zVeci}><Ikona meno="pripnut" velkost={22} />{natxt().zVeci}</button>
+          <button class="tl" type="button" onclick={zVyzvy}><Ikona meno="hviezda" velkost={22} />{natxt().vyzva}</button>
           {#if zPochvaly}<button class="tl" type="button" onclick={zPochvaly}><Ikona meno="srdce" velkost={22} />{natxt().pochvala.nadpis}</button>{/if}
         </div>
       {:else}

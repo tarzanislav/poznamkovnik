@@ -23,6 +23,8 @@ export const ru: TextyNastenky = {
   fotka: 'Фото',
   vybratFotku: 'Выбрать фото',
   nazovFotky: 'Название (необязательно)',
+  vyzva: 'Челлендж',
+  vyzvaNejde: 'Не удалось загрузить челлендж. Попробуй, когда появится интернет.',
   pochvala: {
     nadpis: 'Похвала',
     komu: 'Кому',

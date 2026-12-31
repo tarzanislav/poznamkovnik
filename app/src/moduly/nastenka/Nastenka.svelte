@@ -7,7 +7,7 @@
   import { jadro, skus } from '../../lib/app.svelte'
   import { chod, vymen } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
-  import { oznamSoSpat } from '../../lib/toasty.svelte'
+  import { oznamChybu, oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
@@ -18,6 +18,7 @@
   import { planNaposledy } from '../recepty/tyzden'
   import KartickaNastenky from './Karticka.svelte'
   import { jePlatna, kohoPochvalit, MODUL_VECI, zoradKarticky } from './logika'
+  import { nacitajOknaVyziev } from './nacitaj'
   import OknoFotky from './OknoFotky.svelte'
   import OknoKarticky from './OknoKarticky.svelte'
   import OknoNastenky from './OknoNastenky.svelte'
@@ -63,6 +64,21 @@
   let pridava = $state(false)
   let zVeci = $state(false)
   let chvali = $state(false)
+  /** Otvorená výzva; `undefined` Id je výber novej. `kto` je na tablete ten, kto si na seba ťukol. */
+  let vyzva = $state<{ readonly id?: string; readonly kto?: string | undefined; readonly miesto?: string | undefined; readonly uprava?: boolean }>()
+  let oknaVyziev = $state.raw<Awaited<ReturnType<typeof nacitajOknaVyziev>>>()
+  const otvorena = $derived(vyzva?.id === undefined ? undefined : vsetky.find((k) => k.id === vyzva!.id))
+  async function otvorVyzvu(co: NonNullable<typeof vyzva>) {
+    oknaVyziev ??= await nacitajOknaVyziev().catch(() => undefined)
+    if (oknaVyziev) vyzva = co
+    else oznamChybu(natxt().vyzvaNejde)
+  }
+  // Z Prehľadu sa otvorí rovno výzva; adresa sa vráti na nástenku, aby Späť neotváralo okno znova.
+  $effect(() => {
+    if (casti[1] !== 'vyzva' || !casti[2] || !zdroj.nacitane) return
+    const id = casti[2]
+    untrack(() => (vymen('nastenka', casti[0]!), void otvorVyzvu({ id })))
+  })
   const clenovia = sleduj(() => jadro().rodina.clenovia)
   const ludia = $derived(kohoPochvalit(clenovia.hodnota ?? []))
   /** Vybraná fotka, ktorá čaká na názov a uloženie. */
@@ -144,13 +160,13 @@
         <Prazdne obraz="napady" nadpis={natxt().prazdnyNadpis} text={videna.spolocna ? `${natxt().prazdnyText} ${natxt().prazdnaSpolocna}` : natxt().prazdnyText} />
       {/if}
       <ul class="karticky">
-        {#each platne as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => naTabulu(k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
+        {#each platne as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => naTabulu(k)} otvorVec={() => otvorVec(k)} otvorVyzvu={(kto, miesto) => void otvorVyzvu({ id: k.id, kto, miesto })} uprav={() => (k.druh === 'vyzva' ? void otvorVyzvu({ id: k.id }) : (upravuje = k))} />{/each}
       </ul>
       {#if skoncene.length > 0}
         <details>
           <summary>{natxt().skoncene(skoncene.length)}</summary>
           <ul class="karticky">
-            {#each skoncene as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => (upravuje = k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
+            {#each skoncene as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} {dnes} ukaz={() => (upravuje = k)} otvorVec={() => otvorVec(k)} otvorVyzvu={(kto, miesto) => void otvorVyzvu({ id: k.id, kto, miesto })} uprav={() => (k.druh === 'vyzva' ? void otvorVyzvu({ id: k.id }) : (upravuje = k))} />{/each}
           </ul>
           <button class="tl" onclick={() => void odoberSkoncene()}><Ikona meno="kos" velkost={20} />{natxt().odobratSkoncene}</button>
         </details>
@@ -159,10 +175,14 @@
   </div>
 {/if}
 
-{#if videna && (chvali || upravuje?.druh === 'pochvala')}
+{#if videna && vyzva && oknaVyziev && (vyzva.id === undefined || vyzva.uprava)}
+  <oknaVyziev.OknoVyberu priestor={videna.priestor} nastenka={videna.nastenka.id} spolocna={videna.spolocna} karticka={otvorena} zavri={() => (vyzva = undefined)} />
+{:else if videna && vyzva && otvorena && oknaVyziev}
+  <oknaVyziev.OknoVyzvy karticka={otvorena} priestor={videna.priestor} kto={vyzva.kto} miesto={vyzva.miesto} dalsia={() => (vyzva = {})} uprav={() => (vyzva = { ...vyzva, uprava: true })} zavri={() => (vyzva = undefined)} />
+{:else if videna && (chvali || upravuje?.druh === 'pochvala')}
   <OknoPochvaly priestor={videna.priestor} nastenka={videna.nastenka.id} ludia={videna.spolocna ? ludia : []} karticka={upravuje} zavri={() => ((chvali = false), (upravuje = undefined))} />
 {:else if videna && (pridava || upravuje)}
-  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zFotky={(f) => ((pridava = false), (fotka = f))} zPochvaly={videna.spolocna && ludia.length > 0 ? () => ((pridava = false), (chvali = true)) : undefined} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
+  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVyzvy={() => ((pridava = false), void otvorVyzvu({}))} zVeci={() => ((pridava = false), (zVeci = true))} zFotky={(f) => ((pridava = false), (fotka = f))} zPochvaly={videna.spolocna && ludia.length > 0 ? () => ((pridava = false), (chvali = true)) : undefined} otvorVec={() => upravuje && otvorVec(upravuje)} zavri={() => ((pridava = false), (upravuje = undefined))} />
 {:else if videna && zVeci}
   <OknoVeci priestor={videna.priestor} nastenka={videna.nastenka.id} karticky={vsetky} zavri={() => (zVeci = false)} />
 {:else if videna && fotka}

@@ -1,0 +1,255 @@
+{
+ "foto": {
+  "nazov": "Fotojagd",
+  "veta": "Ein Handy und neugierige Augen reichen. Die Fotos bleiben bei dir.",
+  "zaver": "Wer einmal richtig hinschaut, sieht überall Bilder.",
+  "ulohy": {
+   "1": "Fotografiere drei Dinge in derselben Farbe nebeneinander.",
+   "2": "Finde etwas, das zu lächeln scheint: eine Steckdose, ein Auto, eine alte Tasche.",
+   "3": "Fotografiere deinen Schatten so, dass er wie ein Riese aussieht.",
+   "4": "Fotografiere einen Löffel so nah, dass ihn niemand erkennt.",
+   "5": "Leg dich auf den Boden und fotografiere das Zimmer, wie eine Katze es sieht.",
+   "6": "Finde eine Spiegelung in einer Pfütze, einem Fenster oder einem Topfdeckel.",
+   "7": "Fotografiere denselben Ort morgens und abends und vergleiche das Licht.",
+   "8": "Leg aus Dingen auf dem Tisch ein Gesicht und mach ein Porträt davon.",
+   "9": "Fotografiere etwas Winziges, an dem du jeden Tag vorbeigehst.",
+   "10": "Fotografiere durch etwas hindurch: ein Glas, ein Sieb, ein Loch im Papier.",
+   "11": "Finde einen Buchstaben aus deinem Namen, den niemand geschrieben hat.",
+   "12": "Fang eine Bewegung ein: einen Tropfen, ein fallendes Blatt, einen hüpfenden Ball.",
+   "13": "Fotografiere die Hände von jemandem aus der Familie bei der Lieblingsbeschäftigung.",
+   "14": "Such eins deiner Fotos aus und gib ihm einen Titel wie im Museum.",
+   "15": "Fotografiere fünf Kreise, die du zu Hause findest.",
+   "16": "Fotografiere eine Wolke, die nach etwas aussieht, und lass die anderen raten."
+  }
+ },
+ "kreslenie": {
+  "nazov": "Zeichnen und Kritzeln",
+  "veta": "Können musst du nichts. Papier und etwas zum Schreiben genügen.",
+  "zaver": "Papier verzeiht alles, und deine Hand kann mehr, als sie zugegeben hat.",
+  "ulohy": {
+   "1": "Mach die Augen zu und zeichne eine Katze. Geschaut wird erst nach dem Schwanz.",
+   "2": "Kritzle ein großes Durcheinander und finde darin ein Tier.",
+   "3": "Zeichne deine heutige Laune als Wetter.",
+   "4": "Zeichne deine Hand in einer Linie, ohne den Stift abzusetzen.",
+   "5": "Erfinde ein Tier aus drei anderen und gib ihm einen Namen.",
+   "6": "Zeichne dein Lieblingsessen mit Armen, Beinen und eigener Meinung.",
+   "7": "Zeichne ein Haus mit der Hand, mit der du sonst nicht schreibst.",
+   "8": "Umrande eine Tasse und mach aus dem Kreis etwas, das kein Kreis ist.",
+   "9": "Zeichne für einen Piraten eine Karte deines Zimmers samt Schatz.",
+   "10": "Füll ein ganzes Blatt mit Punkten, Wellen und kleinen Quadraten.",
+   "11": "Zeichne deinen Tag als Comic mit vier Bildern.",
+   "12": "Schau nur auf den Gegenstand, nicht aufs Papier, und zeichne ihn.",
+   "13": "Entwirf eine Briefmarke über deine Familie.",
+   "14": "Zeichne ein Ei und dann das Seltsamste, das daraus schlüpfen könnte.",
+   "15": "Lass dir drei Wörter sagen und bring sie in einem Bild unter.",
+   "16": "Zeichne das Haus, in dem eine Wolke gern wohnen würde."
+  }
+ },
+ "tvorive-ruky": {
+  "nazov": "Kreative Hände",
+  "veta": "Kleine Basteleien aus Dingen, die schon da sind.",
+  "zaver": "Aus ganz normalen Sachen ist etwas geworden, das sonst niemand hat.",
+  "ulohy": {
+   "1": "Falte ein Papierboot und teste in einer Schüssel, wie viele Münzen es trägt.",
+   "2": "Bastle ein Lesezeichen aus einer alten Postkarte oder Verpackung.",
+   "3": "Mach aus einer einzelnen Socke ein Monster und gib ihm einen Namen.",
+   "4": "Bau aus Papier den höchsten Turm, den du schaffst, ohne Kleber.",
+   "5": "Flechte ein Armband aus drei Stücken Schnur oder Wolle.",
+   "6": "Mach aus einem leeren Becher einen Stifthalter.",
+   "7": "Schneide eine Flocke oder einen Stern aus Papier und häng ihn ans Fenster.",
+   "8": "Kleb oder leg aus alten Zeitungen ein Land, das es nicht gibt.",
+   "9": "Pack etwas Kleines so schön in Zeitung ein, dass es wie ein Geschenk aussieht.",
+   "10": "Bastle jemandem eine Karte und leg sie dorthin, wo sie sicher gefunden wird.",
+   "11": "Bau aus Karton eine Garage, ein Haus oder einen Thron für ein Spielzeug.",
+   "12": "Mach aus einer Papprolle ein Fernrohr und verziere es."
+  }
+ },
+ "pohyb": {
+  "nazov": "Bewegung, die Spaß macht",
+  "veta": "Ein paar Minuten, die guttun. Gezählt wird nichts.",
+  "zaver": "Die Freude an Bewegung bleibt dir. Musik an, wann immer du willst.",
+  "ulohy": {
+   "1": "Mach ein Lieblingslied an und tanz, bis es zu Ende ist.",
+   "2": "Verteil Kissen auf dem Boden und lauf darüber. Der Boden ist Lava.",
+   "3": "Geh mit jemandem spazieren, auf einem Weg, den ihr sonst nicht nehmt.",
+   "4": "Streck dich wie eine Katze nach dem Schlafen, von den Zehen bis zum Rücken.",
+   "5": "Erfinde einen Gruß aus fünf Bewegungen und bring ihn jemandem bei.",
+   "6": "Steh auf einem Bein, bis du das Alphabet aufgesagt hast. Dann auf dem anderen.",
+   "7": "Wirf Sockenknäuel in den Wäschekorb, aus immer größerer Entfernung.",
+   "8": "Durchquere das Zimmer als Pinguin, als Krabbe und als Giraffe.",
+   "9": "Spring im Takt der Musik über eine Linie auf dem Boden.",
+   "10": "Versuch, mit zwei Sockenpaaren zu jonglieren.",
+   "11": "Bau zu Hause einen kleinen Hindernisparcours und lade jemanden dazu ein.",
+   "12": "Spielt Spiegel: Eine Person bewegt sich, die andere macht alles nach.",
+   "13": "Halt einen Luftballon oder eine Papierkugel so lange wie möglich in der Luft.",
+   "14": "Wisch Staub im Tanzschritt.",
+   "15": "Steig auf einen Hügel oder eine Treppe, als wäre es der höchste Berg der Welt.",
+   "16": "Trommle mit den Fingern ein Lied auf den Tisch. Errät es jemand?"
+  }
+ },
+ "priroda": {
+  "nazov": "Raus in die Natur",
+  "veta": "Ein Park, ein Hof oder der Baum an der Haltestelle reicht.",
+  "zaver": "Der Baum mit Namen steht auch morgen noch da. Sag ihm Hallo.",
+  "ulohy": {
+   "1": "Finde fünf verschiedene Blätter, Nadeln oder Samen und ordne sie nach Größe.",
+   "2": "Bleib eine Minute still stehen und zähl, wie viele Geräusche du hörst.",
+   "3": "Such dir einen Baum aus, gib ihm einen Namen und grüß ihn im Vorbeigehen.",
+   "4": "Schau fünf Minuten in den Himmel und finde darin ein Tier.",
+   "5": "Finde eine Tierspur: eine Feder, einen Abdruck oder einen angeknabberten Zapfen.",
+   "6": "Leg aus Steinchen und Zweigen ein Bild auf den Boden und lass es dort.",
+   "7": "Zeig jemandem deinen Lieblingsplatz draußen.",
+   "8": "Finde ohne Handy heraus, woher heute der Wind kommt.",
+   "9": "Finde eine Pflanze an einem unmöglichen Ort: in einer Mauer oder im Asphalt.",
+   "10": "Mach die Augen zu und ertaste, wie sich die Rinde von drei Bäumen unterscheidet.",
+   "11": "Beobachte fünf Minuten einen Vogel oder Käfer: Was hat er vor?",
+   "12": "Bring einen Stein mit nach Hause und überleg, was er schon alles erlebt hat.",
+   "13": "Schau abends zum Mond und zeichne, welche Form er heute hat.",
+   "14": "Nimm eine Tüte und sammle drei Papierchen auf, die dort nicht hingehören.",
+   "15": "Finde draußen alle Farben des Regenbogens.",
+   "16": "Riech an drei Dingen und beschreib jeden Duft mit einem Wort."
+  }
+ },
+ "citanie": {
+  "nazov": "Mal anders lesen",
+  "veta": "Buch, Comic oder die Anleitung der Waschmaschine. Alles zählt.",
+  "zaver": "Eine Geschichte ist zu Ende, die nächste wartet schon im Regal.",
+  "ulohy": {
+   "1": "Lies von drei Büchern die erste Seite und nimm das, das dich nicht loslässt.",
+   "2": "Lies zehn Minuten an einem Ort, an dem noch nie jemand gelesen hat.",
+   "3": "Lies jemandem eine Seite vor und gib jeder Figur eine eigene Stimme.",
+   "4": "Finde im Buch ein schönes Wort und benutz es heute dreimal.",
+   "5": "Lies ein Rezept oder eine Anleitung vor wie einen Krimi.",
+   "6": "Schlag ein Buch auf Seite 33 auf und erfinde, was davor passiert ist.",
+   "7": "Frag jemanden aus der Familie nach einem unvergesslichen Buch.",
+   "8": "Finde das älteste Buch im Haus und blättere darin.",
+   "9": "Zeichne einem Buch den Umschlag, den es eigentlich verdient.",
+   "10": "Erzähl jemandem die Geschichte aus einem Buch, aber mit deinem eigenen Ende.",
+   "11": "Schreib einen Zettel und lass ihn im Buch für die Nächsten, die es lesen.",
+   "12": "Lies ein Gedicht zweimal: erst leise, dann laut."
+  }
+ },
+ "dobre-skutky": {
+  "nazov": "Kleine gute Taten",
+  "veta": "Kleinigkeiten, die jemandem den Tag schöner machen.",
+  "zaver": "Jemand hatte dank dir einen besseren Tag. Vielleicht mehr Leute, als du ahnst.",
+  "ulohy": {
+   "1": "Schreib jemandem, der dir nahesteht, was du an ihm bewunderst.",
+   "2": "Erledige zu Hause etwas, das sonst jemand anders macht, und verrate nichts.",
+   "3": "Versteck für jemanden zu Hause einen lieben Zettel im Schuh oder in der Tasche.",
+   "4": "Ruf deine Großeltern an oder jemanden, der sich darüber freut.",
+   "5": "Bedank dich heute bei drei Menschen, jedes Mal für etwas Bestimmtes.",
+   "6": "Mach jemandem einen kleinen Imbiss und richte ihn schön an.",
+   "7": "Hör jemandem fünf Minuten zu, ohne zu unterbrechen.",
+   "8": "Such ein Spielzeug oder Buch aus, das jemand anderem Freude machen könnte.",
+   "9": "Lob jemanden für etwas, das den anderen nicht aufgefallen ist.",
+   "10": "Lass heute jemandem den Vortritt, an der Tür oder in der Schlange.",
+   "11": "Gieß eine Pflanze, wisch ihre Blätter ab und sag ihr etwas Nettes.",
+   "12": "Bring jemandem etwas bei, das du gut kannst.",
+   "13": "Leg jemandem die Sachen für morgen bereit, damit niemand suchen muss.",
+   "14": "Schreib drei Dinge auf, die dir heute gelungen sind. Auch das zählt.",
+   "15": "Bring jemanden zum Lachen, der es heute schwerer hat.",
+   "16": "Lass das letzte Stück Kuchen jemand anderem."
+  }
+ },
+ "kuchyna-sveta": {
+  "nazov": "Küchen der Welt",
+  "veta": "Eine Weltreise mit dem, was zu Hause ist.",
+  "zaver": "Um die Welt, ganz ohne Koffer! Guten Appetit, wohin du auch kommst.",
+  "ulohy": {
+   "1": "Italien: Leg Tomate, ein Kräutchen und ein paar Tropfen Öl aufs Brot.",
+   "2": "Japan: Richte dein Essen so schön an, dass es zum Essen fast zu schade ist.",
+   "3": "Mexiko: Wickle drei verschiedene Farben in einen Fladen oder eine Scheibe Brot.",
+   "4": "Griechenland: Rühr Joghurt mit Obst an und verziere ihn wie eine Insel.",
+   "5": "Indien: Riech an den Gewürzen und errate sie mit geschlossenen Augen.",
+   "6": "Frankreich: Deck den Frühstückstisch wie in einem Café in Paris.",
+   "7": "Äthiopien: Esst zu Hause etwas Kleines von einem gemeinsamen Teller.",
+   "8": "China: Versuch, mit Stäbchen zu essen. Zwei umgedrehte Löffel gehen auch.",
+   "9": "Schweden: Lade jemanden zur „Fika“ ein, einer Pause mit etwas Leckerem.",
+   "10": "Dein eigenes Land: Erfinde Namen, Flagge und ein Nationalgericht aus dem Kühlschrank.",
+   "11": "Türkei: Servier das Frühstück in vielen kleinen Schälchen.",
+   "12": "Spanien: Mach Tapas, fünf winzige Häppchen für je einen Bissen."
+  }
+ },
+ "pokusy": {
+  "nazov": "Experimente zu Hause",
+  "veta": "Kleine Wissenschaft mit Wasser, Papier und Neugier.",
+  "zaver": "Der beste Satz der Wissenschaft: „Komisch, das probieren wir noch mal.“",
+  "ulohy": {
+   "1": "Streu gemahlenen Pfeffer aufs Wasser und tipp mit einem seifigen Finger hinein.",
+   "2": "Rate, welche von zehn Dingen schwimmen, und teste es in einer Schüssel.",
+   "3": "Häng Küchenpapier von einem vollen in ein leeres Glas und sieh dem Wasser beim Wandern zu.",
+   "4": "Bau aus einem Blatt Papier eine Brücke. Wie viele Münzen trägt sie?",
+   "5": "Reib einen Ballon oder Kamm am Pullover und heb damit Papierschnipsel hoch.",
+   "6": "Mal einen Pfeil, stell ein Glas Wasser davor und schau hindurch.",
+   "7": "Falte drei verschiedene Papierflieger. Welcher fliegt am weitesten?",
+   "8": "Finde heraus, wie viele Wassertropfen auf eine Münze passen.",
+   "9": "Verbinde zwei Becher mit einer Schnur und ruf im Nebenzimmer an.",
+   "10": "Leg Eiswürfel an drei Orte und rate, wo der erste schmilzt.",
+   "11": "Zeichne am Fenster den Schatten eines Stifts nach. Wo ist er in einer Stunde?",
+   "12": "Mach die Augen zu und sag, wann eine Minute um ist. Wie weit lagst du daneben?"
+  }
+ },
+ "bez-obrazovky": {
+  "nazov": "Ohne Bildschirm",
+  "veta": "Sieben Momente, in denen dein Handy Pause hat.",
+  "zaver": "Sieben Momente, die dir niemand geschickt hat. Sie gehören nur dir.",
+  "ulohy": {
+   "1": "Leg das Handy zwanzig Minuten in ein anderes Zimmer und tu, was dir einfällt.",
+   "2": "Iss einmal ohne Bildschirm und plaudere dabei mit jemandem.",
+   "3": "Spiel mit jemandem Karten oder ein Brettspiel.",
+   "4": "Schreib jemandem einen Zettel von Hand statt einer Nachricht.",
+   "5": "Hör ein Lied von Anfang bis Ende und tu dabei nichts anderes.",
+   "6": "Schau zehn Minuten aus dem Fenster und finde fünf Dinge, die dir neu sind.",
+   "7": "Zeichne deine Umgebung aus dem Kopf und prüf die Karte beim Spaziergang.",
+   "8": "Erfinde ein Spiel, für das Papier und Stift reichen, und bring es jemandem bei.",
+   "9": "Erzähl jemandem eine Geschichte, die er noch nicht kennt."
+  }
+ },
+ "poriadok": {
+  "nazov": "Ordnung in Häppchen",
+  "veta": "Immer nur eine Ecke, und dann ab aufs Sofa.",
+  "zaver": "Ecke für Ecke, und zu Hause atmet es sich gleich leichter.",
+  "ulohy": {
+   "1": "Räum eine Schublade aus und leg nur zurück, was hineingehört.",
+   "2": "Finde fünf Dinge, die sich verlaufen haben, und bring sie nach Hause.",
+   "3": "Probier alle Stifte aus und verabschiede dich von denen, die nicht mehr schreiben.",
+   "4": "Räum eine Fläche frei: den Schreibtisch oder den auf dem Computer.",
+   "5": "Lösch zwanzig misslungene Fotos vom Handy.",
+   "6": "Stell die Schuhe an der Tür auf wie in einer Ausstellung.",
+   "7": "Sortier ein Bücherregal nach Farbe oder Größe.",
+   "8": "Finde Partner für einzelne Socken. Der Rest bekommt eine neue Aufgabe.",
+   "9": "Polier einen Spiegel und lächle dir am Ende zu.",
+   "10": "Leer eine Tasche bis auf den Grund. Was war das Seltsamste darin?",
+   "11": "Mach drei Lieder an und räum nur so lange auf, wie sie laufen.",
+   "12": "Such etwas aus, das du nicht brauchst, und überleg, wem es nützt.",
+   "13": "Schaff auf deinem Tisch Platz für etwas, das dich freut.",
+   "14": "Setz dich in eine gelungene Ecke und tu fünfzehn Minuten lang nichts.",
+   "15": "Schau in ein Kühlschrankfach: Was sollte zuerst gegessen werden?",
+   "16": "Sammle verirrte Schnüre, Gummis und Büroklammern in einer Schachtel."
+  }
+ },
+ "odvaha": {
+  "nazov": "Mut und neue Dinge",
+  "veta": "Kleine erste Male. Es muss nur für dich neu sein.",
+  "zaver": "So viele erste Male! Mut wächst leise, und er bleibt dir.",
+  "ulohy": {
+   "1": "Probier etwas, das du auf dem Teller sonst liegen lässt.",
+   "2": "Frag nach etwas, das dir schon lange im Kopf herumgeht.",
+   "3": "Lern, in drei neuen Sprachen Hallo zu sagen.",
+   "4": "Sing ein ganzes Lied laut, und nicht nur unter der Dusche.",
+   "5": "Setz dich heute am Tisch woanders hin und sieh dir die Welt von dort an.",
+   "6": "Sag heute einmal „Weiß ich nicht“ und finde es dann heraus.",
+   "7": "Schlag zu Hause ein Abendprogramm vor und nimm es in die Hand.",
+   "8": "Bitte um Hilfe bei etwas, das dir schwerfällt.",
+   "9": "Lern einen Trick mit Karten, einer Münze oder einer Schnur.",
+   "10": "Erzähl am Tisch einen Witz, auch wenn die Pointe danebengeht.",
+   "11": "Nimm dir zehn Minuten für etwas, das du angeblich nicht kannst.",
+   "12": "Sag deine Meinung, wenn heute etwas entschieden wird.",
+   "13": "Lern vier Verse auswendig und trag sie jemandem vor.",
+   "14": "Schreib dir einen Brief, den du in einem Jahr öffnest.",
+   "15": "Erfinde ein Wort, das es noch nicht gibt, und benutz es den ganzen Tag.",
+   "16": "Mach etwas Alltägliches ganz anders als sonst."
+  }
+ }
+}

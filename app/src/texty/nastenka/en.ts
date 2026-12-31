@@ -23,6 +23,8 @@ export const en: TextyNastenky = {
   fotka: 'Photo',
   vybratFotku: 'Choose a photo',
   nazovFotky: 'Name (optional)',
+  vyzva: 'Challenge',
+  vyzvaNejde: 'The challenge couldn’t be loaded. Try again once you’re online.',
   pochvala: {
     nadpis: 'Praise',
     komu: 'For whom',
