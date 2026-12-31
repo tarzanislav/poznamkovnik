@@ -95,8 +95,7 @@
               {@const vari = najdiClena(priestor === zdroj.rodina ? clenovia.hodnota : undefined, j.komu)}
               <li>
                 <button class="jedlo" onclick={() => (recept ? chod('recepty', recept.id) : (okno = { druh: 'jedlo', datum: d, jedlo: j }))}>
-                  <i aria-hidden="true"><Kresba meno="cast-{j.jedlo === 'desiata' ? 'olovrant' : j.jedlo}" velkost={34} /></i>
-                  <span class="nazov">{nazov}</span>
+                  <span class="nazov"><i aria-hidden="true"><Kresba meno="cast-{j.jedlo === 'desiata' ? 'olovrant' : j.jedlo}" velkost={34} /></i>{nazov}</span>
                   <span class="male">{[rtxt().jedla[j.jedlo], vari && rtxt().plan.vari(vari.meno), poznamkaJedla(j)].filter(Boolean).join(' · ')}</span>
                 </button>
                 <button class="tl-ikona" aria-label={rtxt().plan.upravit(nazov)} onclick={() => (okno = { druh: 'jedlo', datum: d, jedlo: j })}><Ikona meno="viac" velkost={20} /></button>
@@ -242,14 +241,13 @@
     align-content: center;
     min-width: 0;
     min-height: var(--riadok-2);
-    padding: var(--rv) 4px var(--rv) var(--m-4);
+    padding: var(--rv) 4px var(--rv) calc(var(--m-4) + 44px);
     border: 0;
     background: none;
     line-height: 1.3;
     text-align: left;
     overflow-wrap: anywhere;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 10px;
+    position: relative;
   }
   .nazov {
     font-size: var(--p-3);
@@ -257,15 +255,16 @@
   }
   /* Druh jedla má vedľa oboch riadkov obrázok; pri veľkom písme na malom telefóne ustúpi slovám. */
   .jedlo i {
-    grid-row: 1 / 3;
-    align-self: center;
-  }
-  .jedlo > span {
-    grid-column: 2;
+    position: absolute;
+    top: calc(50% - 17px);
+    left: var(--m-4);
   }
   @container jedlo (width < 14rem) {
     .jedlo i {
       display: none;
+    }
+    .jedlo.jedlo {
+      padding-left: var(--m-4);
     }
   }
   .jedlo .male {
