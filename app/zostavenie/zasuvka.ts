@@ -89,7 +89,7 @@ export function chybajuceLicencie(moduly: Iterable<string>): string[] {
 
 export function licencie(): string {
   const casti = [
-    'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, zbierka receptov, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/\nObrázky jedál vytvorila umelá inteligencia (ChatGPT) podľa zadania autora aplikácie.',
+    'Poznámkovník\nMozilla Public License 2.0, https://mozilla.org/MPL/2.0/\nObsah (slovník nákupu, zbierka receptov, úlohy výziev, texty stránky): CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/\nObrázky jedál vytvorila umelá inteligencia (ChatGPT) podľa zadania autora aplikácie.',
     readFileSync(join(korenRepozitara, 'obsah/meniny/LICENSE'), 'utf8').trim(),
     `Kometa (niektoré ovládacie prvky a spôsob skladania farieb)\n\n${LICENCIA_KOMETA}`,
   ]
@@ -156,8 +156,8 @@ export function vKruhu(importy: ReadonlyMap<string, readonly string[]>): readonl
   return ostali
 }
 
-/** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). */
-const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|obdobie|pocasie|jedlo|kresba|symbol|clen|pochvala)-.*\.webp$/
+/** Súbory, ktoré pomocný skript nesťahuje každému dopredu, len tomu, kto ich používa (lib/pismo.ts). Úlohy výziev si uloží, kto nejakú výzvu má. */
+const NA_VYZIADANIE = /-cyrillic-.*\.woff2$|(vychod|abstrakcia|obdobie|pocasie|jedlo|kresba|symbol|clen|pochvala|vyzva)-.*\.webp$|vyzvy-.*\.json$/
 
 function suboryPriecinka(kde: string, pred = ''): string[] {
   return readdirSync(kde, { withFileTypes: true }).flatMap((s) => (s.isDirectory() ? suboryPriecinka(join(kde, s.name), `${pred}/${s.name}`) : [`${pred}/${s.name}`]))

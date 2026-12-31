@@ -21,6 +21,8 @@ export const sk = {
   fotka: 'Fotka',
   vybratFotku: 'Vybrať fotku',
   nazovFotky: 'Názov (nemusí byť)',
+  vyzva: 'Výzva',
+  vyzvaNejde: 'Výzva sa nedá načítať. Skús to, keď bude internet.',
   pochvala: {
     nadpis: 'Pochvala',
     komu: 'Komu',

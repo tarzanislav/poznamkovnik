@@ -5,7 +5,7 @@
 
 import { Chyba } from '../chyby'
 import { bezPrazdnych, cislo, cisloAleboNic, idDokumentuZModulu, objekt, text, zoznamTextov } from '../dokumenty/polia'
-import { HLAVNA_NASTENKA, type IdPriestoru, type IdPrilohy, type MoznostiImportu, type Obchod, type NazvyExportu, type PamatPolozky, type Polozka, type Poznamka, type Stitok, type VysledokImportu, type Zaloha, type Zosit, type Zoznam, type Kategoria, type Id, type Pripomienka, type Termin, type Zaznam, type Osoba, type Prilezitost, type Darcek, type Napad, type Nastenka, type Karticka, type PlanDarcekov, type JedloVPlane, type NovyRecept, type Recept } from '../rozhranie'
+import { HLAVNA_NASTENKA, type IdPriestoru, type IdPrilohy, type MoznostiImportu, type Obchod, type NazvyExportu, type PamatPolozky, type Polozka, type Poznamka, type Stitok, type VysledokImportu, type Zaloha, type Zosit, type Zoznam, type Kategoria, type Id, type IdClena, type Pripomienka, type Termin, type Zaznam, type Osoba, type Prilezitost, type Darcek, type Napad, type Nastenka, type Karticka, type PlanDarcekov, type JedloVPlane, type NovyRecept, type Recept } from '../rozhranie'
 import { idDokumentu } from '../sifrovanie/kluce'
 import { type Blok, markdownBlokov, type UsekTextu } from '../telo'
 import { rozbalZip, type SuborZip, zbalZip } from '../zip'
@@ -54,6 +54,8 @@ interface PriestorZalohy {
   /** Chýbajú, kým na nástenke nič nie je a nikto ju nepremenoval. */
   readonly nastenky?: readonly Nastenka[]
   readonly karticky?: readonly Karticka[]
+  /** Čie sú vo výzvach moje nálepky; len keď na nástenke nejaká výzva je. */
+  readonly ja?: IdClena
 }
 
 export interface ZdrojZalohy {
@@ -160,10 +162,10 @@ export class ZalohaJadra implements Zaloha {
     }
   }
 
-  async #nastenky(p: PriestorJadra): Promise<Pick<PriestorZalohy, 'nastenky' | 'karticky'>> {
+  async #nastenky(p: PriestorJadra): Promise<Pick<PriestorZalohy, 'nastenky' | 'karticky' | 'ja'>> {
     const nastenky = (await p.nastenky.nastenky.vsetky.pripravene()).filter((n) => n.id !== HLAVNA_NASTENKA || n.vytvorene !== 0)
     const karticky = await p.nastenky.karticky.vsetky.pripravene()
-    return { ...(nastenky.length === 0 ? {} : { nastenky }), ...(karticky.length === 0 ? {} : { karticky }) }
+    return { ...(nastenky.length === 0 ? {} : { nastenky }), ...(karticky.length === 0 ? {} : { karticky }), ...(karticky.some((k) => k.druh === 'vyzva') ? { ja: p.nastenky.ja } : {}) }
   }
 
   // ───────── Dovoz ─────────
@@ -222,7 +224,7 @@ export class ZalohaJadra implements Zaloha {
         // Všetko zo zálohy ide medzi moje, aj to, čo bolo v rodine; predvolený nákup má v novom účte iné Id.
         const k = n['vec_id'] === p['predvolenyZoznam'] ? { ...n, vec_id: ciel.zoznamy.hlavicky.predvolenyKam.dok } : recepty.has(text(n['vec_id'])) ? { ...n, vec_id: recepty.get(text(n['vec_id'])) } : n
         const fotka = fotky.get(`${text(n['vec_id'])}|${text(n['fotka'])}`)
-        await skus(text(n['nazov']), () => dovezZaznam(ciel.nastenky.karticky as unknown as KolekciaLoro<Zaznam>, fotka === undefined ? k : { ...k, fotka }))
+        await skus(text(n['nazov']), () => ciel.nastenky.dovez(fotka === undefined ? k : { ...k, fotka }, text(p['ja'])))
       }
       const pamat = ciel.zoznamy.pamat
       await pamat.pripravene()

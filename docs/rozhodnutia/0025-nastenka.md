@@ -14,6 +14,7 @@
    - **Dôležitý deň** ukáže názov, deň a „o 5 dní“, vek nie. Pripína sa človek (na kartičke je jeho najbližší sviatok) alebo príležitosť.
 5. **Fotka:** „Pridať na nástenku → Fotka“, odfotiť alebo vybrať, názov nemusí byť. Vznikne bežná poznámka s fotkou a pripne sa; podrobnosti sú v časti „Fotka ako kartička“.
 6. **Pochvala** pre jedného člena rodiny, len na Spoločnej; podrobnosti sú v časti „Pochvala“.
+7. **Výzva:** malé dobrodružstvo na 7 až 14 úloh, za každú nálepka; podrobnosti sú v časti „Výzvy“.
 
 Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktorom sa presunie medzi skončené. Čo z textu bude, rozozná aplikácia sama a dá sa to jedným ťuknutím zmeniť. Pod názvom odkazu je vždy vidno koniec skutočnej domény, lebo ten hovorí, komu stránka patrí.
 
@@ -128,7 +129,25 @@ Možnosti boli:
 - Verzia 0.5.0 ju ukáže ako oznam „Pochvala · Otec“ s textom a symbolom, po siedmich dňoch ju tiež presunie medzi skončené. Polia `komu` a `pochvala` pri úprave, poradí ani odchode z rodiny nestratí. V zálohe, ktorú urobí 0.5.0, nie sú a po obnovení je z pochvaly oznam. Zálohu z novšej verzie dovezie 0.5.0 bez pochvál, ostatné kartičky áno.
 - Id obrázkov sú natrvalo. Obrázok je `app/src/obrazky/pochvala-<id>.webp`, kým nie je, ukáže sa symbol (`app/src/lib/pochvaly.ts`).
 
+## Výzvy
+
+- Stav: návrh, prvá verzia je vo vetve `praca/vyzvy`. **Povedal vlastník** 31. 12. 2026: niečo výnimočné a zaujímavé pre akčných a tvorivých ľudí, mladých aj starších. Výzvy z toho navrhlo hlavné vlákno; vlastník o nich ešte nerozhodol.
+- „Pridať na nástenku → Výzva“: dvanásť hotových výziev rozdelených **podľa záujmu**, nikdy nie podľa pohlavia ani veku, náhľad s tromi úlohami a „Začať“. Na Mojej je len pre mňa, na Spoločnej sa môže pridať každý.
+- Na kartičke je úloha, ktorá je na rade, „Hotovo“, „Túto nie“ a rad nálepiek. Po „Hotovo“ sa nalepí nálepka, ktorá na cestičke ešte nie je; ťuknutím sa dá zmeniť. Celá cestička je v okne: hotové úlohy majú nálepku, budúce sú zakryté a dajú sa odkryť aj splniť mimo poradia. Dokončená má záver so všetkými nálepkami.
+- **Žiadny tlak:** úlohy nemajú dátum, nikde nie sú série, body, počty dní, poradie ani porovnanie. Pri ostatných členoch vidno zvieratko a posledné nálepky, nie číslo. Po splnení sa ďalšia úloha do zajtra sama neponúka, „Dať si ďalšiu“ ju ukáže hneď.
+- **Vlastná výzva:** názov a úlohy po riadkoch, najviac 30. „Túto nie“ v nej nie je. Pri úprave ostávajú nálepky na svojich miestach v poradí.
+- **Spoločné zariadenie** nie je človek: najprv si niekto ťukne na svoje meno. Tak sa zapojí aj dieťa bez telefónu.
+- **Prehľad** má nanajvýš jeden riadok: úlohu výzvy, ktorú som začal alebo v ktorej už mám nálepku. Zmizne po splnení alebo po „Dnes nie“ do zajtra (nastavenie zariadenia `m16.vyzvy`). Do cudzej výzvy nikoho nevolá.
+- Nič nezvoní a server o výzve nevie: je to ďalšia kartička v zašifrovanom dokumente.
+- **V dokumente sú len Id** výzvy, úloh a nálepiek (0001 §5, M16), znenie je v aplikácii, preto každý vidí úlohy vo svojom jazyku. Celá výzva piatich ľudí po 14 úloh má v dokumente asi 1,1 kB, jedno nalepenie je zmena s asi 260 bajtmi. Merané boli dva tvary: kľúč `<úloha>|<člen>` v jednej mape by mal 2,2 kB, preto je pod každým členom vlastná mapa.
+- Znenie úloh je v `obsah/vyzvy/vyzvy-<jazyk>.json` (CC BY-SA 4.0). Stiahne sa jeden jazyk (6 až 7 kB), až keď niekto výzvu má alebo si ju vyberá, a potom je aj bez internetu.
+- **Pravidlá obsahu:** jedna krátka veta, 5 až 20 minút, bez nákupov, pre dieťa aj dospelého. Nič o chudnutí, vzhľade tela, hladovaní či výdrži, nič s ohňom, chemikáliami, výškami ani neznámymi ľuďmi, nič, čo by viedlo zverejňovať fotky.
+- Verzia 0.5.0 ukáže výzvu ako oznam „Výzva · Lov na fotky“ so symbolom a vetou, že úlohy ukáže novšia verzia; pri vlastnej výzve ukáže názov a úlohy po riadkoch. Nálepky ani výmeny pri úprave, zmazaní, vrátení ani odchode z rodiny nestratí. V zálohe, ktorú urobí 0.5.0, nálepky nie sú a po obnovení je z výzvy oznam. Zálohu z novšej verzie dovezie 0.5.0 bez výziev, ostatné kartičky áno.
+- Obrázok je `app/src/obrazky/vyzva-<id>.webp`, kým nie je, ukáže sa symbol (`app/src/lib/vyzvy.ts`).
+
 ## Overené
+
+- Výzvy medzi dvoma telefónmi, súbežné nálepky, výmena, odkrytie, záver, riadok na Prehľade a vlastná výzva: `skusky/skusky.py`, časť b5; uloženie, súbeh troch zariadení, veľkosť, odchod z rodiny a záloha: `packages/jadro/test/nastenka.test.ts`, N9; znenie vo všetkých jazykoch: `app/test/vyzvy.test.ts`. Úprava, zmazanie s vrátením a odchod z rodiny vo verzii 0.5.0 s jej skutočným kódom v jednej rodine s novým, jednorazovo 31. 12. 2026.
 
 - Pochvala medzi dvoma zariadeniami, na Prehľade pochváleného a po zavretí: `skusky/skusky.py`, časť b5; uloženie, odchod z rodiny a záloha: `packages/jadro/test/nastenka.test.ts`, N8. Úprava kartičky a odchod z rodiny vo verzii 0.5.0 s jej skutočným kódom v jednej rodine s novým, jednorazovo 31. 12. 2026.
 

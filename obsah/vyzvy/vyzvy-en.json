@@ -1,0 +1,255 @@
+{
+ "foto": {
+  "nazov": "Photo hunt",
+  "veta": "All you need is a phone and curious eyes. The photos stay with you.",
+  "zaver": "Once you learn to look, you see pictures everywhere.",
+  "ulohy": {
+   "1": "Take a photo of three things of the same colour side by side.",
+   "2": "Find something that looks like it’s smiling: a socket, a car, an old bag.",
+   "3": "Photograph your shadow so it looks like a giant.",
+   "4": "Photograph an ordinary spoon so close that nobody can guess what it is.",
+   "5": "Lie on the floor and photograph the room the way a cat sees it.",
+   "6": "Find a reflection in a puddle, a window or a pan lid and catch it.",
+   "7": "Photograph the same spot morning and evening and compare the light.",
+   "8": "Build a face out of things on the table and take its portrait.",
+   "9": "Photograph something tiny you walk past every day without noticing.",
+   "10": "Take a photo through something: a glass, a sieve, a hole in some paper.",
+   "11": "Find a letter from your name that nobody wrote, it just looks like one.",
+   "12": "Catch some movement: a drop, a falling leaf, a bouncing ball.",
+   "13": "Photograph a family member’s hands doing something they love.",
+   "14": "Pick one of your photos and give it a title, as if it hung in a gallery.",
+   "15": "Photograph five circles you can find at home.",
+   "16": "Photograph a cloud that looks like something and let the others guess."
+  }
+ },
+ "kreslenie": {
+  "nazov": "Drawing and doodling",
+  "veta": "No talent required. Just paper and anything that writes.",
+  "zaver": "Paper forgives everything, and your hand knows more than it let on.",
+  "ulohy": {
+   "1": "Close your eyes and draw a cat. No peeking until it has a tail.",
+   "2": "Make one big scribble and find an animal hiding in it.",
+   "3": "Draw today’s mood as weather.",
+   "4": "Draw your hand in a single line without lifting the pencil.",
+   "5": "Invent an animal made of three others and give it a name.",
+   "6": "Draw your favourite food with arms, legs and opinions.",
+   "7": "Draw a house with the hand you don’t write with.",
+   "8": "Trace a mug and turn the circle into something that isn’t a circle.",
+   "9": "Draw a pirate map of your room and mark the treasure.",
+   "10": "Fill a whole page with a pattern of dots, waves and little squares.",
+   "11": "Draw your day as a comic with four panels.",
+   "12": "Draw an object while looking only at it, never at the paper.",
+   "13": "Design a postage stamp about your family.",
+   "14": "Draw an egg, then the strangest thing that could hatch from it.",
+   "15": "Ask someone for three words and fit them all into one picture.",
+   "16": "Draw the house a cloud would like to live in."
+  }
+ },
+ "tvorive-ruky": {
+  "nazov": "Creative hands",
+  "veta": "Small things to make from what’s already at home.",
+  "zaver": "Ordinary bits and pieces have become something nobody else has.",
+  "ulohy": {
+   "1": "Fold a paper boat and see how many coins it carries in a bowl of water.",
+   "2": "Make a bookmark from an old postcard or some packaging.",
+   "3": "Turn an odd sock into a little monster and give it a name.",
+   "4": "Build the tallest paper tower you can, without glue.",
+   "5": "Braid a bracelet from three bits of string or wool.",
+   "6": "Turn an empty pot or tub into a pencil holder.",
+   "7": "Cut a snowflake or a star out of paper and hang it in the window.",
+   "8": "Make a collage from old papers and leaflets: a land that doesn’t exist.",
+   "9": "Wrap something small in newspaper so nicely it looks like a present.",
+   "10": "Make someone a card and leave it where they’re sure to find it.",
+   "11": "Build a garage, a house or a throne for a toy out of cardboard.",
+   "12": "Make a spyglass from a cardboard tube and decorate it."
+  }
+ },
+ "pohyb": {
+  "nazov": "Moving for fun",
+  "veta": "A few minutes that feel good. Nobody’s counting.",
+  "zaver": "The joy of moving is yours to keep. Press play whenever you like.",
+  "ulohy": {
+   "1": "Put on a favourite song and dance until it ends.",
+   "2": "Lay cushions across the floor and cross the room. The floor is lava.",
+   "3": "Go for a walk with someone along a way you don’t usually take.",
+   "4": "Stretch like a cat after a nap, from your toes to your back.",
+   "5": "Invent a handshake with five moves and teach it to someone.",
+   "6": "Stand on one leg while you say the whole alphabet. Then swap.",
+   "7": "Throw rolled-up socks into the basket from further and further away.",
+   "8": "Cross the room as a penguin, a crab and a giraffe.",
+   "9": "Jump back and forth over a line on the floor to the beat of a song.",
+   "10": "Try juggling with two pairs of rolled-up socks.",
+   "11": "Set up a small obstacle course at home and invite someone to try it.",
+   "12": "Play mirrors with someone: one moves, the other copies.",
+   "13": "Keep a balloon or a paper ball in the air for as long as it’ll stay.",
+   "14": "Do the dusting as a dance.",
+   "15": "Climb a little hill or some stairs as if it were the highest peak on Earth.",
+   "16": "Drum a song on the table with your fingers. Can anyone guess it?"
+  }
+ },
+ "priroda": {
+  "nazov": "Out into nature",
+  "veta": "A park, a yard or the tree by the bus stop will do.",
+  "zaver": "The tree with a name will still be there tomorrow. Go and say hello.",
+  "ulohy": {
+   "1": "Find five different leaves, needles or seeds and line them up by size.",
+   "2": "Stand quietly for a minute and count how many different sounds you hear.",
+   "3": "Pick a tree, give it a name and say hello whenever you pass by.",
+   "4": "Watch the sky for five minutes and find an animal in it.",
+   "5": "Find a sign that an animal was here: a feather, a print, a nibbled cone.",
+   "6": "Lay a picture of pebbles and twigs on the ground and leave it there.",
+   "7": "Show someone your favourite place outdoors.",
+   "8": "Work out where today’s wind is coming from, without a phone.",
+   "9": "Find a plant growing in an impossible place, like a wall or tarmac.",
+   "10": "Close your eyes and feel how the bark of three trees differs.",
+   "11": "Watch a bird or a beetle for five minutes and work out its plans.",
+   "12": "Bring home one stone and imagine everything it has lived through.",
+   "13": "Look at the moon tonight and draw the shape it has.",
+   "14": "Take a bag and pick up three bits of paper that don’t belong there.",
+   "15": "Find every colour of the rainbow outdoors.",
+   "16": "Smell three things and describe each scent in one word."
+  }
+ },
+ "citanie": {
+  "nazov": "Reading, differently",
+  "veta": "Books, comics, the washing machine manual. It all counts.",
+  "zaver": "One story is over, the next is already waiting on the shelf.",
+  "ulohy": {
+   "1": "Read the first page of three books and keep the one that won’t let go.",
+   "2": "Read for ten minutes somewhere nobody has ever read before.",
+   "3": "Read someone a page and give every character a different voice.",
+   "4": "Find a lovely word in a book and use it three times today.",
+   "5": "Read a recipe or a manual aloud as if it were a thriller.",
+   "6": "Open a book at page 33 and make up what happened before.",
+   "7": "Ask someone in the family about a book they’ve never forgotten.",
+   "8": "Find the oldest book at home and leaf through it.",
+   "9": "Draw a book the cover it really deserves.",
+   "10": "Tell someone the story of a book, but with your own ending.",
+   "11": "Write a note and leave it inside a book for the next reader.",
+   "12": "Read one poem twice: silently, then out loud."
+  }
+ },
+ "dobre-skutky": {
+  "nazov": "Small good deeds",
+  "veta": "Little things that make somebody’s day.",
+  "zaver": "Someone had a better day because of you. Maybe more people than you think.",
+  "ulohy": {
+   "1": "Write to someone close to you about one thing you admire in them.",
+   "2": "Do a job at home that’s usually someone else’s, and don’t say a word.",
+   "3": "Hide a kind note for someone at home in a shoe or a pocket.",
+   "4": "Ring your grandparents, or anyone who’d love to hear from you.",
+   "5": "Thank three people today, each for something specific.",
+   "6": "Make someone a little snack and serve it nicely.",
+   "7": "Listen to someone for five whole minutes without cutting in.",
+   "8": "Pick out a toy or a book that could make someone else happy.",
+   "9": "Praise someone for something the others didn’t notice.",
+   "10": "Let someone go first today, at a door or in a queue.",
+   "11": "Water a plant, wipe its leaves and tell it something nice.",
+   "12": "Teach someone something you’re good at.",
+   "13": "Lay out somebody’s things for the morning so there’s no searching.",
+   "14": "Write down three things that went well for you today. That counts too.",
+   "15": "Make someone laugh who’s having a harder day.",
+   "16": "Leave the last biscuit for somebody else."
+  }
+ },
+ "kuchyna-sveta": {
+  "nazov": "Kitchens of the world",
+  "veta": "A trip around the world with what’s already at home.",
+  "zaver": "Around the world without a suitcase! Enjoy your meal, wherever you go.",
+  "ulohy": {
+   "1": "Italy: top some bread with tomato, a herb and a few drops of oil.",
+   "2": "Japan: arrange your food so beautifully it’s a shame to eat it.",
+   "3": "Mexico: wrap three different colours in a flatbread or a slice of bread.",
+   "4": "Greece: mix yoghurt with fruit and decorate it like an island.",
+   "5": "India: smell the spices at home and guess them with your eyes closed.",
+   "6": "France: set the table for a plain breakfast as if it were a Paris café.",
+   "7": "Ethiopia: share something small at home from one plate.",
+   "8": "China: try eating with chopsticks. Two spoons held upside down work too.",
+   "9": "Sweden: invite someone to “fika”, a break with something nice to eat.",
+   "10": "Your own country: invent its name, its flag and a national dish from the fridge.",
+   "11": "Turkey: serve breakfast in lots of tiny bowls.",
+   "12": "Spain: make tapas, five tiny treats, one bite each."
+  }
+ },
+ "pokusy": {
+  "nazov": "Home experiments",
+  "veta": "Small science with water, paper and curiosity.",
+  "zaver": "The best sentence in science: “That’s odd, let’s try it again.”",
+  "ulohy": {
+   "1": "Sprinkle ground pepper on water and touch it with a soapy finger.",
+   "2": "Guess which of ten things will float, then test them in a bowl.",
+   "3": "Hang a paper towel from a full glass to an empty one and watch water travel.",
+   "4": "Build a bridge from one sheet of paper and see how many coins it holds.",
+   "5": "Rub a balloon or a comb on a jumper and lift scraps of paper with it.",
+   "6": "Draw an arrow, put a glass of water in front and look through it.",
+   "7": "Fold three different paper planes and see which one flies furthest.",
+   "8": "Find out how many drops of water fit on one coin.",
+   "9": "Join two paper cups with string and phone the next room.",
+   "10": "Put ice cubes in three places and guess which will melt first.",
+   "11": "Trace a pencil’s shadow by the window and see where it is in an hour.",
+   "12": "Close your eyes and say when a minute is up. How far off were you?"
+  }
+ },
+ "bez-obrazovky": {
+  "nazov": "Screen-free",
+  "veta": "Seven moments for your phone to have a rest.",
+  "zaver": "Seven moments nobody sent you. They’re all yours.",
+  "ulohy": {
+   "1": "Leave your phone in another room for twenty minutes and do whatever comes to mind.",
+   "2": "Have one meal without a screen and chat with someone over it.",
+   "3": "Play cards or a board game with someone.",
+   "4": "Write someone a note by hand instead of a message.",
+   "5": "Listen to one song from start to finish and do nothing else.",
+   "6": "Look out of the window for ten minutes and find five things that are new to you.",
+   "7": "Draw a map of your area from memory, then check it on a walk.",
+   "8": "Invent a game that needs only paper and a pencil and teach it to someone.",
+   "9": "Tell someone a story they haven’t heard yet."
+  }
+ },
+ "poriadok": {
+  "nazov": "Tidy, bit by bit",
+  "veta": "Just one corner at a time, and then the sofa’s all yours.",
+  "zaver": "Corner by corner, and home is suddenly easier to breathe in.",
+  "ulohy": {
+   "1": "Empty one drawer and put back only what belongs there.",
+   "2": "Find five things that have wandered off and take them home.",
+   "3": "Test all the pens and markers and say goodbye to the dry ones.",
+   "4": "Clear one surface: your desk, or the desktop on your computer.",
+   "5": "Delete twenty failed photos from your phone.",
+   "6": "Line up the shoes by the door like an exhibition.",
+   "7": "Arrange one bookshelf by colour or by height.",
+   "8": "Find partners for lonely socks. The rest get a new mission.",
+   "9": "Polish one mirror and finish with a smile at yourself.",
+   "10": "Empty a bag right to the bottom. What’s the strangest thing in there?",
+   "11": "Play three songs and tidy only while they last.",
+   "12": "Pick one thing you don’t need and think of someone who does.",
+   "13": "Make room on your table for something that makes you happy.",
+   "14": "Sit down in a corner you’re proud of and do nothing for fifteen minutes.",
+   "15": "Check one shelf in the fridge: what should be eaten first?",
+   "16": "Round up stray string, rubber bands and paper clips and give them one box."
+  }
+ },
+ "odvaha": {
+  "nazov": "Courage and new things",
+  "veta": "Small first times. It only has to be new to you.",
+  "zaver": "So many first times! Courage grows quietly, and it stays.",
+  "ulohy": {
+   "1": "Taste something you usually push to the edge of the plate.",
+   "2": "Ask about something you’ve been wondering about for ages.",
+   "3": "Learn to say hello in three new languages.",
+   "4": "Sing a whole song out loud, and not just in the shower.",
+   "5": "Sit in a different place at the table and see the world from there.",
+   "6": "Say “I don’t know” once today, then go and find out.",
+   "7": "Suggest a plan for this evening at home and take charge of it.",
+   "8": "Ask for help with something you find hard.",
+   "9": "Learn one trick with cards, a coin or a piece of string.",
+   "10": "Tell a joke at the table, even if the punchline flops.",
+   "11": "Spend ten minutes on something you’re supposedly bad at.",
+   "12": "Say what you think when something’s being decided today.",
+   "13": "Learn four lines of a poem by heart and recite them to someone.",
+   "14": "Write yourself a letter to open in a year.",
+   "15": "Invent a word that doesn’t exist yet and use it all day.",
+   "16": "Do one everyday thing completely differently than usual."
+  }
+ }
+}

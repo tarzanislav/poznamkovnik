@@ -23,6 +23,8 @@ export const cs: TextyNastenky = {
   fotka: 'Fotka',
   vybratFotku: 'Vybrat fotku',
   nazovFotky: 'Název (nemusí být)',
+  vyzva: 'Výzva',
+  vyzvaNejde: 'Výzvu nejde načíst. Zkus to, až bude internet.',
   pochvala: {
     nadpis: 'Pochvala',
     komu: 'Komu',

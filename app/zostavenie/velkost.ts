@@ -15,7 +15,7 @@ export interface Cast {
 const JEDLO = /(^|\/)jedlo-[^/]*\.webp$/
 const KRESBA = /(^|\/)kresba-[^/]*\.webp$/
 const SYMBOL = /(^|\/)symbol-[^/]*\.webp$/
-const RODINA = /(^|\/)(clen|pochvala)-[^/]*\.webp$/
+const RODINA = /(^|\/)(clen|pochvala|vyzva)-[^/]*\.webp$/
 const ZNAK_CASTI = /(^|\/)(menu|blok)-[^/]*\.(webp|svg)$/
 
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
@@ -37,7 +37,9 @@ export const CASTI: readonly Cast[] = [
   // Zvieratká členov a pochvaly s textami v piatich jazykoch 11 kB; prvej obrazovke tiež nič. Text 24 ďalších receptov 7 kB.
   // „Kam to dáme?“ (0025): výber s náhľadom, čítanie kódov z obrázka, schránka, pretiahnutie a texty v piatich jazykoch 20 kB;
   // sťahuje sa po otvorení aplikácie na pozadí, prvej obrazovke pridalo menej než pol kB.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 850 },
+  // Výzvy na nástenke (kartička, cestička, výber, záver, riadok na Prehľade) s textami okna v piatich jazykoch 26 kB; prvej
+  // obrazovke nič. Znenie úloh je v samostatných súboroch nižšie.
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 880 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
@@ -55,8 +57,11 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 1060 },
   // 120 symbolov k odkazom a kartičkám; v prehliadači prídu len tie, ktoré niekto použil alebo si z nich vyberá.
   { nazov: 'symboly', patri: (s) => SYMBOL.test(s), strop: 660 },
-  // Dvanásť zvieratiek členov a dvanásť obrázkov pochvál, 128 × 128, každý najviac 10 kB. Sťahujú sa, až keď ich niekto vidí.
-  { nazov: 'zvieratká a pochvaly', patri: (s) => RODINA.test(s), strop: 240 },
+  // Dvanásť zvieratiek členov, dvanásť obrázkov pochvál a dvanásť výziev, 128 × 128, každý najviac 10 kB. Sťahujú sa, až keď ich
+  // niekto vidí.
+  { nazov: 'zvieratká, pochvaly a výzvy', patri: (s) => RODINA.test(s), strop: 360 },
+  // 169 úloh v piatich jazykoch; jeden človek stiahne jeden jazyk (6 až 7 kB), a to až keď nejakú výzvu má alebo si ju vyberá.
+  { nazov: 'úlohy výziev', patri: (s) => /(^|\/)vyzvy-[^/]*\.json$/.test(s), strop: 36 },
 ]
 
 /** Koľko bajtov naozaj príde: text a WebAssembly stlačí Cloudflare (brotli 4), písmo a obrázky už stlačené sú. */

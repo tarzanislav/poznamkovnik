@@ -365,7 +365,7 @@ def skuska_b4(s: Skuska) -> None:
 
 
 def skuska_b5(s: Skuska) -> None:
-    """Nástenka (0025): moja a spoločná, odkaz, kód a oznam, pripnutý nákup, premietanie na tabuľu, zdieľanie z inej aplikácie, zvieratká členov a pochvala."""
+    """Nástenka (0025): moja a spoločná, odkaz, kód a oznam, pripnutý nákup, premietanie na tabuľu, zdieľanie z inej aplikácie, zvieratká členov, pochvala a výzvy."""
     mama = ucet(s, "mama")
     zaloz_rodinu(mama, "Mama", "Doma")
     dcera = s.nove("dcera").otvor()
@@ -786,9 +786,100 @@ def skuska_b5(s: Skuska) -> None:
     okno.get_by_role("button", name="Odobrať z nástenky").click()
     cakaj(lambda: not any("Pochvala" in k for z in (mama, dcera) for k in karticky(z)), "pochvala preč z nástenky", 40)
     s.ok("pochvala sa dá upraviť aj odobrať")
+    # Výzva: moja len pre mňa, spoločná pre celú rodinu a každý má vlastné nálepky.
+    vyzva = lambda z, nazov: z.s.locator(".karticka", has_text=nazov)  # noqa: E731
+    cista = lambda prvok: prvok.inner_text().replace("\u00a0", " ")  # noqa: E731
+
+    def zacni_vyzvu(z: Zariadenie, nazov: str) -> None:
+        z.tl("Pridať na nástenku").click()
+        okno = z.s.get_by_role("dialog")
+        okno.get_by_role("button", name="Výzva").click()
+        okno.get_by_role("button", name=re.compile(f"^{nazov}")).click()
+        if nazov == "Vlastná výzva":
+            okno.get_by_label("Názov").fill("Prázdniny u babky")
+            okno.get_by_label("Úlohy, každá").fill("Nakresliť sliepku\n\nUpiecť koláč")
+        okno.get_by_role("button", name="Začať").click()
+        okno.wait_for(state="detached")
+
+    def splnene(z: Zariadenie, nazov: str, kolko: str) -> None:
+        cakaj(lambda: f"Hotové {kolko}" in cista(vyzva(z, nazov)), f"{nazov}: hotové {kolko}", 40)
+
+    nastenka(mama, "Moja")
+    mama.tl("Pridať na nástenku").click()
+    okno.get_by_role("button", name="Výzva").click()
+    okno.get_by_role("button", name=re.compile("^Bez obrazovky")).wait_for()
+    s.over(okno.get_by_role("button", name=re.compile(r"\d\s+úloh")).count() == 12, "na výber je dvanásť výziev, každá s počtom úloh")
+    s.over(not re.search(r"\b(žen|dievčat|chlapc|muž)", cista(okno), re.I), "výzvy sú rozdelené podľa záujmu, nie podľa toho, komu patria")
+    mama.zavri_okno()
+    zacni_vyzvu(mama, "Bez obrazovky")
+    splnene(mama, "Bez obrazovky", "0 z 7")
+    prva = "Odlož telefón na dvadsať minút"
+    s.over(prva in cista(vyzva(mama, "Bez obrazovky")), "na kartičke je úloha, ktorá je na rade")
+    mama.chod("prehlad")
+    riadok = mama.s.locator("[data-vyzva-dnes]")
+    riadok.wait_for()
+    s.over(riadok.count() == 1 and prva in cista(riadok), "na Prehľade je jediný riadok s dnešnou úlohou")
+    mama.fot(str(s.priecinok / "b5-vyzva-prehlad.png"))
+    riadok.get_by_role("button", name=re.compile("^Bez obrazovky")).click()
+    okno.get_by_role("button", name="Úloha 1, na rade").wait_for()
+    okno.get_by_role("button", name="Úloha 4, zakrytá").click()
+    s.over("prekvapenie" in cista(okno) and "Napíš niekomu odkaz rukou" not in cista(okno), "budúca úloha je zakrytá")
+    okno.get_by_role("button", name="Odkryť").click()
+    okno.get_by_text("Napíš niekomu odkaz rukou").wait_for()
+    mama.zavri_okno()
+    vyzva(mama, "Bez obrazovky").get_by_role("button", name="Túto nie").click()
+    cakaj(lambda: "Vymysli hru, na ktorú stačí papier" in cista(vyzva(mama, "Bez obrazovky")), "úloha sa dá vymeniť za inú", 10)
+    vyzva(mama, "Bez obrazovky").get_by_role("button", name="Hotovo", exact=True).click()
+    splnene(mama, "Bez obrazovky", "1 z 7")
+    s.over("Na dnes stačí" in cista(vyzva(mama, "Bez obrazovky")), "po splnení sa ďalšia úloha sama nepýta")
+    vyzva(mama, "Bez obrazovky").get_by_role("button", name="Ešte nie je hotová").click()
+    splnene(mama, "Bez obrazovky", "0 z 7")
+    for i in range(7):
+        if vyzva(mama, "Bez obrazovky").get_by_role("button", name="Dať si ďalšiu").count():
+            vyzva(mama, "Bez obrazovky").get_by_role("button", name="Dať si ďalšiu").click()
+        vyzva(mama, "Bez obrazovky").get_by_role("button", name="Hotovo", exact=True).click()
+        if i < 6:
+            splnene(mama, "Bez obrazovky", f"{i + 1} z 7")
+    okno.get_by_text("Výzva je hotová!").wait_for()
+    s.over(okno.locator(".veniec .nalepka img").count() >= 7 and "Sú len tvoje." in cista(okno), "dokončená výzva má záver so všetkými nálepkami")
+    mama.fot(str(s.priecinok / "b5-vyzva-zaver.png"))
+    mama.zavri_okno()
+    mama.chod("prehlad")
+    mama.s.get_by_role("button", name="Upraviť Prehľad").wait_for()
+    s.over(riadok.count() == 0, "hotová výzva na Prehľade nie je")
+
+    nastenka(mama, "Spoločná")
+    zacni_vyzvu(mama, "Pohyb pre radosť")
+    vyzva(mama, "Pohyb pre radosť").get_by_role("button", name="Hotovo", exact=True).click()
+    splnene(mama, "Pohyb pre radosť", "1 z 14")
+    dcera.chod("prehlad")
+    dcera.s.get_by_role("button", name="Upraviť Prehľad").wait_for()
+    s.over(dcera.s.locator("[data-vyzva-dnes]").count() == 0, "do výzvy, ktorú začal iný, Prehľad nikoho nevolá")
+    nastenka(dcera, "Spoločná")
+    splnene(dcera, "Pohyb pre radosť", "0 z 14")
+    vyzva(dcera, "Pohyb pre radosť").get_by_role("list", name="Nálepky v rodine").get_by_text("Mama").wait_for()
+    dcera.bez_siete()
+    vyzva(dcera, "Pohyb pre radosť").get_by_role("button", name="Hotovo", exact=True).click()
+    splnene(dcera, "Pohyb pre radosť", "1 z 14")
+    vyzva(mama, "Pohyb pre radosť").get_by_role("button", name="Dať si ďalšiu").click()
+    vyzva(mama, "Pohyb pre radosť").get_by_role("button", name="Hotovo", exact=True).click()
+    splnene(mama, "Pohyb pre radosť", "2 z 14")
+    dcera.so_sietou()
+    pocet = lambda z: vyzva(z, "Pohyb pre radosť").get_by_role("list", name="Nálepky v rodine").locator(".jedna").count()  # noqa: E731
+    cakaj(lambda: pocet(dcera) == 2 and pocet(mama) == 1, "nálepky z dvoch telefónov naraz sa spoja", 60)
+    s.over("1 z 14" in cista(vyzva(dcera, "Pohyb pre radosť")), "každý má vlastné nálepky")
+    vyzva(dcera, "Pohyb pre radosť").get_by_role("button", name=re.compile("^Vybrať inú nálepku")).click()
+    dcera.s.get_by_role("dialog").get_by_role("radio", name="Tučniak").check(force=True)
+    dcera.zavri_okno()
+    cakaj(lambda: vyzva(mama, "Pohyb pre radosť").locator("[aria-label=Tučniak]").count() == 1, "zmenenú nálepku vidí aj mama", 40)
+    mama.fot(str(s.priecinok / "b5-vyzva-rodina.png"))
+
+    zacni_vyzvu(dcera, "Vlastná výzva")
+    cakaj(lambda: vyzva(mama, "Prázdniny u babky").count() == 1 and "Nakresliť sliepku" in cista(vyzva(mama, "Prázdniny u babky")), "vlastnú výzvu aj s úlohami má celá rodina", 40)
+    splnene(mama, "Prázdniny u babky", "0 z 2")
     dcera.vsetko_odoslane()
 
-    slova = [b for x in ("Skúšobníčka", "Plagát na", "Kresba od", "Doklad", "TELEFON-KANARIK", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "Izba ako zo", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
+    slova = [b for x in ("Nakresliť sliepku", "Prázdniny u bab", "Skúšobníčka", "Plagát na", "Kresba od", "Doklad", "TELEFON-KANARIK", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "Izba ako zo", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
     poslane = [d for x in (mama, dcera) for (smer, _, d) in x.ramce if smer == "von"]
     s.over(len(mama.ramce) > pred and len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z nástenky neodišlo čitateľné")
     s.bez_chyb()
