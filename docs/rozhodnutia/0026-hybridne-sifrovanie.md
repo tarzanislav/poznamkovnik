@@ -163,5 +163,6 @@ Stav k 31. 12. 2026. Nič z toho nie je vydané a nič sa nezapína samo.
 
 - **Hotové:** formáty 2 a úradné vektory; server (protokol 2, `povys` účtu aj rodiny, záloha); aplikácia (prihlásenie, prechod účtu a rodiny, výroky, nové balíky, párovanie, obnova po strate servera, okno v Nastaveniach).
 - **Odskúšané:** `packages/jadro/test/ochrana2.test.ts`, `server/test/ochrana2.test.ts`, celé jadro so skutočným serverom (`skutocny-server.test.ts`, časť „ochrana 2“) a v prehliadači rodina, v ktorej má jedno zariadenie vydanú verziu 0.5.0 (`j15`), aj návrat servera pred prechodom (`j12` až `j14`).
-- **Pred vydaním:** nezávislá kontrola kódu, vzorka `sifrovanie-v2.json`, riadky v `nemenne-hodnoty.md`, slabý telefón.
-- **Neskôr, samostatne:** odkazy autorovi (§9), druhý podpis aktualizácie Windows (§8), kroky 2 a 3 zapínania (§4.5).
+- **Skontrolované:** návrh aj kód nezávislou kontrolou; nálezy sú opravené alebo opísané vyššie. Pevné hodnoty sú v `nemenne-hodnoty.md`.
+- **Pred vydaním:** vzorka `sifrovanie-v2.json` (vzniká raz, tesne pred vydaním), slabý telefón, druhý podpis aktualizácie Windows na skutočnom Windows (§8).
+- **Neskôr, samostatne:** odkazy autorovi (§9), kroky 2 a 3 zapínania (§4.5).
