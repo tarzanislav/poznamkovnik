@@ -766,21 +766,27 @@ export class JadroImpl implements Jadro {
   }
 
   async #posliClenstvo(z: { readonly sync: SynchronizaciaPriestoru; readonly stav: StavRodiny }, navrh: Parameters<JadroImpl['zmenClenstvo']>[0]): Promise<void> {
-    await z.sync.spojenie()
     for (let pokus = 0; pokus < 5; pokus++) {
+      // Aj pri ďalšom pokuse: prechod na ochranu 2 od iného hlavného účtu zavrie všetky spojenia.
+      await z.sync.spojenie()
       const ukon = navrh(z.stav)
       if (ukon === undefined) return
       const zaznam = z.stav.retaz.vyrob(ukon, this.#podpisujeRodine(z.stav, ukon.ukon))
       const v = z.stav.retaz.over(zaznam)
       if ('chyba' in v) throw new Chyba(v.chyba === 'plno' ? 'plne' : 'bez_prava', `členstvo: ${v.chyba}`)
       this.#vlastneZmeny.add(v.zaznam.n)
-      if ((await z.sync.posliZaznam(zaznam)) === 'prijaty') {
+      const vysledok = await z.sync.posliZaznam(zaznam).catch((e: unknown) => {
+        // Spojenie sa skončilo skôr, než prišla odpoveď; či záznam prešiel, povie reťaz po novom spojení.
+        if (e instanceof Chyba && e.kod === 'offline') return 'nevedno' as const
+        throw e
+      })
+      if (vysledok === 'prijaty') {
         // Výmena alebo odovzdanie kľúčov beží hneď za tým; ak ju niečo preruší, dokončí sa pri spojení.
         await Promise.race([z.sync.pokoj(), new Promise((s) => setTimeout(s, 5000))])
         return
       }
       this.#vlastneZmeny.delete(v.zaznam.n)
-      await z.sync.pokoj()
+      if (vysledok === 'iny') await z.sync.pokoj()
     }
     throw new Chyba('ine', 'členstvo sa práve mení')
   }
@@ -1010,7 +1016,13 @@ export class JadroImpl implements Jadro {
     const s = this.#sukromny
     if (s === undefined) throw new Chyba('bez_prava')
     await s.sync.spojenie()
-    if (s.sync.ochrana === 1) await s.sync.posliVyrok('povys', this.#ochrana2.karta.bajty)
+    if (s.sync.ochrana === 1) {
+      await s.sync.posliVyrok('povys', this.#ochrana2.karta.bajty).catch(async (e: unknown) => {
+        // Server po prechode zavrie všetky spojenia: možno ma predbehlo iné moje zariadenie, alebo sa stratila len odpoveď.
+        await s.sync.spojenie()
+        if (s.sync.ochrana === 1) throw e
+      })
+    }
     this.#prepocitajStav()
     // Zálohu prepíše `#overZalohu` po najbližšom dočítaní; keby sa to nestihlo, zopakuje sa.
   }

@@ -337,6 +337,31 @@ describe('ochrana 2: prechod rodiny v nepohode', () => {
     bezPodozrenia(a, b, d)
   })
 
+  test('hlavné zariadenie po zázname spadne a nevráti sa: výmenu dokončí druhý hlavný účet', async () => {
+    const { a, b, d, r } = await rodina({ b: 'dospely', d: 'dieta' })
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await prejdi(a)
+    await prejdi(b)
+    await cakaNa([a, b], [d])
+    let spadlo = false
+    // Prechod spraví prvý účet; druhý sa oň v tej chvíli ešte nepokúsi.
+    siet.straz = (kto, m, posli) => {
+      if (kto === 'b' && jePovys(m) && !spadlo) return
+      posli()
+      if (kto !== 'A' || !jePovys(m)) return
+      spadlo = true
+      a.zabi()
+    }
+    await prejdi(d)
+    await kym(() => spadlo, 'pád')
+    await presli(r, [b], 1)
+    await pockaj(rodinny(b).poznamky.vytvor({ nazov: 'bez prvého' }))
+    await kym(async () => (await poznamky(rodinny(d))).includes('bez prvého'), 'nový kľúč u dieťaťa')
+    await a.znova()
+    await presli(r, [a, b], 1)
+    bezPodozrenia(a, b, d)
+  })
+
   test('člen, ktorý bol preč počas dvoch výmen kľúčov aj počas prechodu, prečíta všetko', async () => {
     const { a, b, c, x, y, r } = await rodina({ b: 'dospely', c: 'dospely', x: 'dieta', y: 'dieta' })
     for (const z of [a, b, c]) await prejdi(z)
@@ -438,6 +463,25 @@ describe('ochrana 2: zlúčenie účtov a zmazanie účtu', () => {
     })
   }
 
+  test('dve zariadenia zapnú ochranu 2 v tej istej chvíli: účet prejde raz a obe to vedia', async () => {
+    siet = new StrazenaSiet(server.url)
+    const a = await ucet('A', 'moja')
+    const b = zariadenie('B')
+    await sparuj(a, b)
+    await zosynchronizovane(a, b)
+    const cakaju: (() => void)[] = []
+    siet.straz = (_kto, m, posli) => {
+      if (m.typ !== 'povys' || cakaju.length === 2) return posli()
+      if (cakaju.push(posli) === 2) for (const f of cakaju) f()
+    }
+    await Promise.all([prejdi(a), prejdi(b)])
+    expect(cakaju).toHaveLength(2)
+    await zosynchronizovane(a, b)
+    expect([ochranaUctu(a), ochranaUctu(b)]).toEqual([2, 2])
+    expect(await stav(a)).toEqual(await stav(b))
+    bezPodozrenia(a, b)
+  })
+
   test('zmazanie účtu s ochranou 2: na serveri nič neostane a dôkaz prijme aj zariadenie, ktoré o prechode ešte nevie', async () => {
     siet = new StrazenaSiet(server.url)
     const a = await ucet('A', 'moja')
@@ -477,6 +521,34 @@ describe('ochrana 2: zlúčenie účtov a zmazanie účtu', () => {
 })
 
 describe('ochrana 2: rodina prejde počas párovania nového člena', () => {
+  test('rodinu prevedie druhý hlavný účet práve vtedy, keď prvý posiela záznam o novom členovi', async () => {
+    const { a, b, d, r } = await rodina({ b: 'dospely', d: 'dieta' })
+    await pockaj(a.jadro.rodina.zmenRolu(idClena(b), 'hlavny'))
+    await prejdi(a)
+    await prejdi(b)
+    await cakaNa([a, b], [d])
+    const n = zariadenie('N')
+    const x = await zacniParovanie(a, n, 'clen')
+    const { kontrolnyKod } = await naKrok(x.prijima, 'caka_na_potvrdenie')
+    await naKrok(x.odovzdava, 'caka_na_potvrdenie')
+    // Záznam o členovi počká na ceste, kým sa druhý účet nerozhodne previesť rodinu; prechod príde na server prvý.
+    let clen: (() => void) | undefined
+    siet.straz = (kto, m, posli) => {
+      if (kto === 'A' && m.typ === 'clenstvo' && !jePovys(m) && clen === undefined) clen = posli
+      else posli()
+      if (kto === 'b' && jePovys(m)) clen!()
+    }
+    await pockaj(x.odovzdava.potvrd({ kod: kontrolnyKod! }))
+    await pockaj(x.prijima.potvrd({ kod: (await naKrok(x.odovzdava, 'caka_na_opisanie')).kontrolnyKod }))
+    await kym(() => clen !== undefined, 'nový člen na ceste')
+    await prejdi(d)
+    await naKrok(x.odovzdava, 'hotovo')
+    n.prevezmi(await pockaj(x.dokoncene))
+    await presli(r, [a, b, n], 1)
+    expect(stavRodiny(a).retaz.stav.clenovia.size).toBe(4)
+    bezPodozrenia(a, b, d, n)
+  })
+
   for (const [stara, snima] of [[false, 'nove'], [false, 'stare'], [true, 'nove']] as const) {
     test(`medzi číslicami a odovzdaním (sníma ${snima === 'nove' ? 'nový' : 'hlavný'}, nový člen má ${stara ? 'starú' : 'novú'} verziu)`, async () => {
       const { a, b, r } = await rodina({ b: 'dospely' })
