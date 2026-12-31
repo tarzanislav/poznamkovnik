@@ -569,10 +569,9 @@ await pockaj(800)
 const potiahnute = JSON.parse(await kdeJe(l))
 over(potiahnute[0] < lx - 200 && potiahnute[1] > ly + 80, `myšou za hlavičku sa posunie (${lx}, ${ly} → ${potiahnute.slice(0, 2)})`)
 await l.vyhodnot(`(() => { const u = document.querySelector('.uchyt'); u.focus(); for (const shiftKey of [false, true]) u.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey, bubbles: true, cancelable: true })); return true })()`)
-await pockaj(800)
+const posunute = await nastane(async () => (([, y, , v]) => y > potiahnute[1] && v > potiahnute[3])(JSON.parse(await kdeJe(l))), 10, 200)
 const miesto = await kdeJe(l)
-const [, sy, , sv] = JSON.parse(miesto)
-over(sy > potiahnute[1] && sv > potiahnute[3], `šípky ho posunú a so Shiftom zväčšia (${miesto})`)
+over(posunute, `šípky ho posunú a so Shiftom zväčšia (${potiahnute} → ${miesto})`)
 await pockaj(1000)
 
 // Násilné ukončenie a prihlásenie do Windows.

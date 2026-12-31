@@ -343,9 +343,12 @@ fn tahaj(okno: WebviewWindow) -> Vysledok<()> {
     okno.start_dragging().map_err(|_| chyba("nejde"))
 }
 
-/// Na hlavnom vlákne, teda po poradí: dva rýchle stlačenia by inak vyšli z toho istého miesta a jedno by sa stratilo.
-#[tauri::command]
+/// Po jednom: dva rýchle stlačenia by inak vyšli z toho istého miesta a jedno by sa stratilo. Na hlavnom vlákne to byť nesmie,
+/// okno by sa z príkazu vlastnej stránky nepohlo; hlavné vlákno preto tento zámok nikdy neberie.
+#[tauri::command(async)]
 fn posun(okno: WebviewWindow, o: Posun) -> Vysledok<()> {
+    static PORADIE: Mutex<()> = Mutex::new(());
+    let _poradie = PORADIE.lock().unwrap_or_else(|e| e.into_inner());
     let c = cislo(okno.label()).ok_or(chyba("nejde"))?;
     let h = okno.hwnd().map_err(|_| chyba("nejde"))?;
     let monitory = monitory();

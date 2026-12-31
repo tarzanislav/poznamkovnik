@@ -64,13 +64,13 @@ Skutočný Windows na GitHube (Windows Server 2025, WebView2 158, jeden monitor 
 
 | Otázka | Výsledok |
 | --- | --- |
-| pamäť, najviac o 250 MB viac | päť lístkov o 232 MB viac (144 → 376 MB), desať o 457 MB. **Do limitu sa ich desať nezmestí, preto je strop päť.** So zavretým hlavným oknom a dvomi lístkami má aplikácia spolu 215 až 223 MB, bez lístkov okolo 150 MB. |
-| cesta z lístka do skrytého hlavného okna, do 100 ms | 29 a 38 ms v dvoch behoch |
+| pamäť, najviac o 250 MB viac | päť lístkov o 232 a 241 MB viac v dvoch behoch (spolu 376 a 388 MB), desať o 457 MB. **Do limitu sa ich desať nezmestí, preto je strop päť.** So zavretým hlavným oknom a dvomi lístkami má aplikácia spolu 215 až 233 MB, bez lístkov okolo 150 MB. |
+| cesta z lístka do skrytého hlavného okna, do 100 ms | 29, 38 a 42 ms v troch behoch |
 | ten istý riadok naraz | zlúči sa, kurzor ostane na mieste (test vo vitest a miestne v Chrome) |
 | Windows + D | lístky na ploche ostanú; po návrate okien nezavadzajú |
 | menšie rozlíšenie a návrat | lístok vidno celý, potom je presne na svojom mieste |
 | práva | úschova, príkazy hlavného okna, databáza aj internet sú z lístka odmietnuté |
-| po prihlásení, do 5 s | dva lístky aj s textom do 0,8 až 1,4 s od spustenia programu; klávesnicu nikomu nevezmú |
+| po prihlásení, do 5 s | dva lístky aj s textom za 0,8 až 1,6 s od spustenia programu; klávesnicu nikomu nevezmú |
 
 **Čo sa tu zmerať nedalo** a čaká na skutočný počítač: Windows 10 a bežný Windows 11, dva monitory a presun medzi nimi, lístok pri mierke 150 a 200 % (počíta ju test v Ruste, na obrazovke ho nikto nevidel), spánok počítača, čítačka obrazovky a čas po naozajstnom zapnutí, keď sa naraz spúšťa všetko. Skúška program po „prihlásení“ len spustí s tým istým prepínačom, aký používa Windows.
 
