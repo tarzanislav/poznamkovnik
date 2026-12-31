@@ -135,6 +135,28 @@ describe('recepty', () => {
     await posun(1000)
     expect(mena(await jeden(sukromny(a), id))).toEqual(['múka'])
   })
+
+  test('kategória je štítok: prežije úpravu vo verzii, ktorá ju nepozná, a po súbežnej zmene majú všetci to isté', async () => {
+    const { a, b } = await dveZariadenia()
+    const [pa, pb] = [sukromny(a).recepty, sukromny(b).recepty]
+    const { id, stitky } = await pockaj(pa.vytvor({ ...novy('Lečo', ['paprika']), stitky: ['cast:bez_masa'] }))
+    expect(stitky).toEqual(['cast:bez_masa'])
+    await zosynchronizovane(a, b)
+    // 0.5.0 posiela len polia, ktoré má vo formulári; štítky medzi nimi nie sú.
+    await pockaj(pb.uprav(id, { nazov: 'Lečo s vajcami', porcie: 2, suroviny: [{ nazov: 'vajcia' }], kroky: [] }))
+    await zosynchronizovane(a, b)
+    expect(await jeden(sukromny(a), id)).toMatchObject({ nazov: 'Lečo s vajcami', stitky: ['cast:bez_masa'] })
+    await naraz(a, b, async () => {
+      await pa.uprav(id, { stitky: ['cast:ranajky'] })
+      await pb.uprav(id, { stitky: ['cast:s_masom'] })
+    })
+    const spolu = new Set((await jeden(sukromny(a), id)).stitky)
+    expect(spolu).toEqual(new Set(['cast:ranajky', 'cast:s_masom']))
+    expect(new Set((await jeden(sukromny(b), id)).stitky)).toEqual(spolu)
+    await pockaj(pb.uprav(id, { stitky: ['cast:prilohy'] }))
+    await zosynchronizovane(a, b)
+    for (const z of [a, b]) expect((await jeden(sukromny(z), id)).stitky).toEqual(['cast:prilohy'])
+  })
 })
 
 describe('jedálniček', () => {
@@ -177,7 +199,7 @@ describe('jedálniček', () => {
   test('R56 odchod z rodiny s kópiou, export a dovoz: recepty aj jedálniček prejdú a odkazujú na seba', async () => {
     const { a, b } = await rodina({ b: 'dospely' })
     const p = rodinny(b).recepty
-    const r = await pockaj(p.vytvor({ ...novy('Lečo', ['paprika'], ['Podus.']), zdroj_odkaz: 'https://example.test/leco' }))
+    const r = await pockaj(p.vytvor({ ...novy('Lečo', ['paprika'], ['Podus.']), stitky: ['cast:bez_masa'], zdroj_odkaz: 'https://example.test/leco' }))
     await pockaj(p.nastavJedlo('2027-01-05', 'obed', jedlo({ recept: r.id, nazov: r.nazov })))
     await pockaj(p.pridelJedlo('2027-01-05', 'obed', b.jadro.toto.ucet.idClena))
     await pockaj(p.nastavJedlo('2027-01-06', 'vecera', jedlo({ poznamka: 'Pizza' })))
@@ -188,7 +210,7 @@ describe('jedálniček', () => {
     await posun(3000)
     const moje = sukromny(b)
     const [kopia] = await recepty(moje)
-    expect(kopia).toMatchObject({ nazov: 'Lečo', suroviny: [{ nazov: 'paprika' }], kroky: [{ text: 'Podus.' }], zdroj_odkaz: 'https://example.test/leco' })
+    expect(kopia).toMatchObject({ nazov: 'Lečo', stitky: ['cast:bez_masa'], suroviny: [{ nazov: 'paprika' }], kroky: [{ text: 'Podus.' }], zdroj_odkaz: 'https://example.test/leco' })
     expect(kopia!.id).not.toBe(r.id)
     expect(await tyzden(moje, '2027-01-05')).toMatchObject([{ recept: kopia!.id, komu: b.jadro.toto.ucet.idClena }, { poznamka: 'Moja večera' }])
 
@@ -197,7 +219,7 @@ describe('jedálniček', () => {
     const { a: c } = await dveZariadenia()
     const v = await pockaj(c.jadro.zaloha.importuj(zip))
     expect(v).toMatchObject({ pridane: 3, chyby: [] })
-    expect(await jeden(sukromny(c), kopia!.id)).toMatchObject({ nazov: 'Lečo', suroviny: kopia!.suroviny, kroky: kopia!.kroky, vytvorene: kopia!.vytvorene })
+    expect(await jeden(sukromny(c), kopia!.id)).toMatchObject({ nazov: 'Lečo', stitky: ['cast:bez_masa'], suroviny: kopia!.suroviny, kroky: kopia!.kroky, vytvorene: kopia!.vytvorene })
     expect(await tyzden(sukromny(c), '2027-01-05')).toEqual([{ datum: '2027-01-05', jedlo: 'obed', recept: kopia!.id, nazov: 'Lečo', pre: [] }, { datum: '2027-01-06', jedlo: 'vecera', poznamka: 'Moja večera', pre: [] }])
     expect(await pockaj(c.jadro.zaloha.importuj(zip))).toMatchObject({ pridane: 0, chyby: [] })
   })

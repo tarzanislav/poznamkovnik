@@ -18,6 +18,14 @@ export const ru: TextyReceptov = {
     priklad: { nazov: 'Блины', suroviny: '250 г муки\n500 мл молока\n2 яйца\nщепотка соли', postup: 'Замеси гладкое тесто.\nОставь его на 20 минут.\nЖарь с двух сторон.' },
   },
 
+  kategorie: {
+    nadpis: 'Категория',
+    vsetko: 'Всё',
+    ukazat: (n) => `Показать все (${n})`,
+    vsetkyRecepty: 'Все рецепты',
+    casti: { polievky: 'Супы', s_masom: 'С мясом и рыбой', bez_masa: 'Без мяса', prilohy: 'Гарниры и салаты', ranajky: 'Завтраки и перекусы', pecivo: 'Хлеб и выпечка', sladke: 'Сладкое', ine: 'Другое' },
+  },
+
   zapis: {
     upravit: 'Изменить рецепт',
     suroviny: 'Продукты',

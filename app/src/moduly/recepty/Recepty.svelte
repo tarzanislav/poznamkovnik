@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Recepty a jedálniček: #/recepty (do 0.3.0 aj /zbierka, tá je teraz na tej istej stránke), /novy, /jedalnicek/<pondelok>, /<id>, /<id>/upravit, /<id>/varit. -->
+<!-- Recepty a jedálniček: #/recepty (do 0.3.0 aj /zbierka, tá je teraz na tej istej stránke), /cast/<časť>, /novy, /jedalnicek/<pondelok>, /<id>, /<id>/upravit, /<id>/varit. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { skus } from '../../lib/app.svelte'
@@ -14,18 +14,18 @@
   import Varenie from './Varenie.svelte'
   import { pripravVarenie } from './varenie.svelte'
   import { jeZoZbierky, maZbierku, type ReceptZbierky } from './zbierka'
-  import { filter, nacitajZbierku, ztxt } from './zbierka.svelte'
+  import { filter, miesta, nacitajZbierku, ztxt } from './zbierka.svelte'
   import { sledujRecepty } from './zdroje.svelte'
   import Zoznam from './Zoznam.svelte'
 
   let { casti }: { casti: readonly string[] } = $props()
 
   untrack(pripravVarenie)
-  // Hľadanie ostáva pri návrate z receptu; kto odišiel inam a vráti sa, začína odznova.
-  $effect(() => () => void ((filter.hladane = ''), (filter.stitok = undefined)))
+  // Hľadanie aj miesto v zozname ostáva pri návrate z receptu; kto odišiel inam a vráti sa, začína odznova.
+  $effect(() => () => void ((filter.hladane = ''), miesta.clear()))
   const zdroj = sledujRecepty()
   let zbierka = $state.raw<{ readonly jazyk: Jazyk; readonly recepty: readonly ReceptZbierky[] }>()
-  const zoznam = $derived(casti[0] === undefined || casti[0] === 'zbierka')
+  const zoznam = $derived(casti[0] === undefined || casti[0] === 'zbierka' || casti[0] === 'cast')
   const zoZbierky = $derived(jeZoZbierky(casti[0]))
   $effect(() => {
     const { jazyk } = vzhlad.teraz
@@ -37,7 +37,7 @@
 </script>
 
 {#if zoznam}
-  <Zoznam {zdroj} zbierka={hotova} />
+  <Zoznam {zdroj} zbierka={hotova} vybrane={casti[0] === 'cast' ? casti[1] : undefined} />
 {:else if casti[0] === 'jedalnicek'}
   <Jedalnicek {zdroj} tyzden={casti[1]} />
 {:else if casti[0] === 'novy'}

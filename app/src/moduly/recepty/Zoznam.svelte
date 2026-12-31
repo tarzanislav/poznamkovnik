@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Recepty ako kartičky: najprv vlastné, pod nimi hotová zbierka. Kde zbierka nie je (iné jazyky), vidí nový človek krátky
-     príklad, ako recept zapísať. -->
+<!-- Recepty ako kartičky po častiach: najprv vlastné, pod nimi hotová zbierka. Z každej časti vidno prvých pár a zvyšok otvorí
+     „Ukázať všetky“, presne ako jej tlačidlo hore. Kde zbierka nie je (iné jazyky), vidí nový človek krátky príklad, ako
+     recept zapísať. -->
 <script lang="ts">
   import type { Recept } from '@poznamkovnik/jadro'
+  import { tick, untrack } from 'svelte'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
-  import { chod } from '../../lib/cesta.svelte'
+  import { chod, spat, vymen } from '../../lib/cesta.svelte'
   import { postupne } from '../../lib/postupne.svelte'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -12,42 +14,149 @@
   import { dlzka } from './cas'
   import Casovace from './Casovace.svelte'
   import Casti from './Casti.svelte'
+  import CastZoznamu from './CastZoznamu.svelte'
   import Karta from './Karta.svelte'
+  import { type Cast, CASTI, castVlastneho, jeCast, rozdelNaCasti } from './kategorie'
   import { najdeRecept } from './krok'
   import { rtxt } from './texty.svelte'
-  import { maStitok, type ReceptZbierky, STITKY } from './zbierka'
-  import { filter, ztxt } from './zbierka.svelte'
+  import { castZbierky, jeStitok, maStitok, type ReceptZbierky, type Stitok, STITKY } from './zbierka'
+  import { filter, miesta, ztxt } from './zbierka.svelte'
   import type { ZdrojReceptov } from './zdroje.svelte'
 
-  let { zdroj, zbierka }: { zdroj: ZdrojReceptov; /** Chýba, kým sa nenačítala a v jazykoch, ktoré ju nemajú. */ zbierka: readonly ReceptZbierky[] | undefined } = $props()
-
-  /** Pri pár receptoch by hľadanie len zavadzalo. */
-  const HLADANIE_OD = 6
-  const t = $derived(ztxt())
-  const stitok = $derived(t && filter.stitok)
-  const zorad = <T extends Pick<Recept, 'nazov' | 'suroviny'>>(recepty: readonly T[]) => recepty.filter((r) => najdeRecept(r, filter.hladane)).sort((a, b) => a.nazov.localeCompare(b.nazov, vzhlad.teraz.jazyk))
-  /** Vlastný recept štítky nemá, kópia zo zbierky má tie, čo jej predloha. */
-  const sediVlastny = (r: Recept) => {
-    if (stitok === undefined || stitok === 'moje') return true
-    const predloha = r.kopia_z && zbierka?.find((x) => x.id === r.kopia_z)
-    return !!predloha && maStitok(predloha, stitok)
+  type Vyber = Cast | Stitok | 'moje'
+  interface Blok {
+    readonly id: 'moje' | 'zbierka'
+    /** Nadpis nad časťami; nerozdelený zoznam má svoj vlastný. */
+    readonly nadpis: string | undefined
+    readonly casti: readonly { readonly id: string; readonly cast: Cast | undefined; readonly nadpis: string | undefined; readonly spolu: number; readonly recepty: readonly (Recept | ReceptZbierky)[] }[]
   }
-  const moje = $derived(zorad(zdroj.vsetky.filter(sediVlastny)))
+
+  let {
+    zdroj,
+    zbierka,
+    vybrane,
+  }: {
+    zdroj: ZdrojReceptov
+    /** Chýba, kým sa nenačítala a v jazykoch, ktoré ju nemajú. */
+    zbierka: readonly ReceptZbierky[] | undefined
+    /** Z adresy, takže to nemusí byť nič známe. */
+    vybrane: string | undefined
+  } = $props()
+
+  /** Pri pár receptoch by hľadanie aj časti len zavadzali. */
+  const HLADANIE_OD = 6
+  const DELIT_OD = 8
+  /** Z každej časti aspoň toľkoto, na širokej obrazovke dva celé rady. */
+  const PRVYCH = 4
+  const HLADANIE = 'hladanie'
+
+  const t = $derived(ztxt())
+  const k = $derived(rtxt().kategorie)
+  const hlada = $derived(filter.hladane.trim() !== '')
+  const zAdresy = $derived<Vyber | undefined>(jeCast(vybrane) || (t && (vybrane === 'moje' || jeStitok(vybrane))) ? (vybrane as Vyber) : undefined)
+  /** Hľadá sa vo všetkých častiach; keď človek hľadanie zmaže, je naspäť v tej, v ktorej bol. */
+  const vyber = $derived(hlada && jeCast(zAdresy) ? undefined : zAdresy)
+  const prehlad = $derived(vyber === undefined && !hlada)
+  const delitMoje = $derived(zdroj.vsetky.length >= DELIT_OD)
+
+  const zorad = <T extends Pick<Recept, 'nazov' | 'suroviny'>>(recepty: readonly T[]) => recepty.filter((r) => najdeRecept(r, filter.hladane)).sort((a, b) => a.nazov.localeCompare(b.nazov, vzhlad.teraz.jazyk))
+  const sedi = (cast: Cast, stitky: Pick<ReceptZbierky, 'udaje'> | undefined) => vyber === undefined || vyber === cast || (jeStitok(vyber) && !!stitky && maStitok(stitky, vyber))
+  /** Ako dlho sa varí a či je na sviatky, vie len zbierka; vlastná kópia to má po svojej predlohe. */
+  const predloha = (r: Recept) => (r.kopia_z ? zbierka?.find((x) => x.id === r.kopia_z) : undefined)
+  const moje = $derived(zorad(zdroj.vsetky.filter((r) => vyber === 'moje' || sedi(castVlastneho(r), predloha(r)))))
   /** Čo už má človek medzi svojimi, druhý raz v zbierke neukazuje. */
   const zoZbierky = $derived.by(() => {
-    if (!zbierka || stitok === 'moje') return []
+    if (!zbierka || vyber === 'moje') return []
     const mam = new Set(zdroj.vsetky.map((r) => r.kopia_z))
-    return zorad(zbierka.filter((r) => !mam.has(r.id) && (stitok === undefined || maStitok(r, stitok))))
+    return zorad(zbierka.filter((r) => !mam.has(r.id) && sedi(castZbierky(r.udaje), r)))
   })
-  const riadky = postupne(24)
+
+  const kluc = $derived(hlada ? HLADANIE : (vyber ?? ''))
+  const riadky = postupne(24, untrack(() => miesta.get(kluc)?.kolko))
+  let sirka = $state(0)
+  const prvych = $derived.by(() => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    return Math.max(PRVYCH, 2 * Math.floor((sirka + 10) / (17 * rem + 10)))
+  })
+  const bloky = $derived.by((): readonly Blok[] => {
+    // V prehľade je kariet málo a nadpisy majú byť všetky hneď; dlhý zoznam sa kreslí postupne.
+    let ostava = prehlad ? Infinity : riadky.kolko
+    const vykresli = <T,>(recepty: readonly T[]): readonly T[] => {
+      // Pre jeden skrytý recept sa tlačidlo neoplatí.
+      const v = recepty.slice(0, prehlad && recepty.length > prvych + 1 ? prvych : ostava)
+      ostava -= v.length
+      return v
+    }
+    const poCastiach = <T extends Recept | ReceptZbierky>(id: Blok['id'], nadpis: string | undefined, recepty: readonly T[], castReceptu: (r: T) => Cast): Blok => ({
+      id,
+      nadpis,
+      casti: rozdelNaCasti(recepty, castReceptu).map((c) => ({ id: `${id}-${c.cast}`, cast: c.cast, nadpis: k.casti[c.cast], spolu: c.recepty.length, recepty: vykresli(c.recepty) })),
+    })
+    const v: Blok[] = []
+    if (moje.length > 0) v.push(delitMoje ? poCastiach('moje', t?.mojeRecepty, moje, castVlastneho) : { id: 'moje', nadpis: undefined, casti: [{ id: 'moje', cast: undefined, nadpis: t?.mojeRecepty, spolu: moje.length, recepty: moje.slice(0, ostava) }] })
+    if (t && zoZbierky.length > 0) v.push(poCastiach('zbierka', t.nadpis, zoZbierky, (r) => castZbierky(r.udaje)))
+    return v.map((b) => ({ ...b, casti: b.casti.filter((c) => c.recepty.length > 0) })).filter((b) => b.casti.length > 0)
+  })
+  const celkom = $derived(moje.length + zoZbierky.length)
   const idRodiny = $derived(zdroj.rodina?.info.hodnota().id)
-  function vyber(s: typeof filter.stitok) {
-    filter.stitok = s
+
+  const tlacidla = $derived.by((): readonly { readonly id: Vyber | undefined; readonly text: string }[] => {
+    const mam = new Set(delitMoje || t ? zdroj.vsetky.map(castVlastneho) : [])
+    return [
+      { id: undefined, text: k.vsetko },
+      ...(t && (zdroj.vsetky.length > 0 || vyber === 'moje') ? [{ id: 'moje' as const, text: t.moje }] : []),
+      ...CASTI.filter((c) => (t && c !== 'ine') || mam.has(c) || vyber === c).map((id) => ({ id, text: k.casti[id] })),
+      ...(t ? STITKY.map((id) => ({ id, text: t.stitky[id] })) : []),
+    ]
+  })
+
+  let okno = $state<HTMLElement>()
+  let rad = $state<HTMLElement>()
+  /** Z „Ukázať všetky“ ide človek rovno k časti: hore ostane rad tlačidiel, aby videl, čo má vybrané, a ako ísť inam. */
+  let kCasti = false
+  let zaostri: string | undefined
+
+  function vyberCast(id: Vyber | undefined) {
+    if (jeCast(id)) filter.hladane = ''
+    if (id === zAdresy) return
+    // Späť na všetko je krok späť, aby tlačidlo Späť v telefóne neprechádzalo cez všetky prezreté časti.
+    if (id === undefined) return spat('recepty')
+    miesta.delete(id)
     riadky.odZaciatku()
+    if (zAdresy === undefined) chod('recepty', 'cast', id)
+    else vymen('recepty', 'cast', id)
   }
+  function ukazVsetky(cast: Cast, nadpis: string) {
+    kCasti = true
+    zaostri = nadpis
+    vyberCast(cast)
+  }
+  function naVsetko() {
+    if (jeCast(vyber)) zaostri = `${zoZbierky.length > 0 ? 'zbierka' : 'moje'}-${vyber}`
+    vyberCast(undefined)
+  }
+
+  const hotovo = $derived(zdroj.nacitane && (!t || zbierka !== undefined))
+  let prvyRaz = true
+  // Každý zoznam si pamätá svoje miesto: po návrate z receptu aj z vybranej časti je človek tam, kde bol.
+  $effect(() => {
+    const miesto = miesta.get(kluc)
+    if (!hotovo) return
+    const [naRad, nadpis, zmena] = [kCasti, zaostri, !prvyRaz]
+    kCasti = prvyRaz = false
+    zaostri = undefined
+    void tick().then(() => {
+      if (!okno) return
+      if (naRad && rad) okno.scrollTop += rad.getBoundingClientRect().top - okno.getBoundingClientRect().top - 8
+      else if (miesto || zmena) okno.scrollTop = miesto?.posun ?? 0
+      if (nadpis) document.getElementById(nadpis)?.focus({ preventScroll: true })
+      const vybrate = rad?.querySelector<HTMLElement>('[aria-pressed=true]')
+      if (rad && vybrate) rad.scrollLeft = vybrate.offsetLeft - rad.offsetLeft - (rad.clientWidth - vybrate.offsetWidth) / 2
+    })
+  })
 </script>
 
-<div class="posun">
+<div class="posun" bind:this={okno} onscroll={() => okno && miesta.set(kluc, { posun: okno.scrollTop, kolko: riadky.kolko })}>
   <header>
     <h1>{rtxt().recepty}</h1>
     <span class="len-telefon"><StavOdosielania /></span>
@@ -57,41 +166,57 @@
   {#if zdroj.nacitane}
     <div class="hore">
       {#if t || zdroj.vsetky.length >= HLADANIE_OD || filter.hladane}
-        <input class="pole" type="search" bind:value={filter.hladane} oninput={riadky.odZaciatku} placeholder={rtxt().zoznam.hladat} aria-label={rtxt().zoznam.hladat} autocomplete="off" />
+        <input
+          class="pole"
+          type="search"
+          bind:value={filter.hladane}
+          oninput={() => {
+            miesta.delete(HLADANIE)
+            riadky.odZaciatku()
+          }}
+          placeholder={rtxt().zoznam.hladat}
+          aria-label={rtxt().zoznam.hladat}
+          autocomplete="off"
+        />
       {/if}
       <button class="tl hlavne" onclick={() => chod('recepty', 'novy')}><Ikona meno="plus" velkost={22} />{rtxt().zoznam.novy}</button>
     </div>
-    {#if t}
-      <div class="stitky">
-        <button aria-pressed={stitok === undefined} onclick={() => vyber(undefined)}>{t.vsetko}</button>
-        {#if zdroj.vsetky.length > 0}<button aria-pressed={stitok === 'moje'} onclick={() => vyber('moje')}>{t.moje}</button>{/if}
-        {#each STITKY as s (s)}<button aria-pressed={stitok === s} onclick={() => vyber(s)}>{t.stitky[s]}</button>{/each}
+    {#if t || delitMoje || vyber}
+      <div class="stitky" role="group" aria-label={k.nadpis} bind:this={rad}>
+        {#each tlacidla as m (m.id)}<button aria-pressed={vyber === m.id} onclick={() => vyberCast(m.id)}>{m.text}</button>{/each}
       </div>
     {/if}
-    {#if moje.length > 0}
-      {#if t}<h2>{t.mojeRecepty}</h2>{/if}
-      <ul class="karty">
-        {#each moje.slice(0, riadky.kolko) as r (r.id)}
-          <li>
-            <Karta recept={r}>
-              {#if idRodiny && r.priestor !== idRodiny}<span class="len-ja"><Ikona meno="clovek" velkost={17} />{txt().nakupy.lenJa}</span>{/if}
-              {[rtxt().porcie(r.porcie), rtxt().surovin(r.suroviny.length)].join(' · ')}
-            </Karta>
-          </li>
+    <div class="zoznam" bind:clientWidth={sirka}>
+      {#each bloky as b (b.id)}
+        {#if b.nadpis}<h2 class="nadpis-casti">{b.nadpis}</h2>{/if}
+        {#each b.casti as c (c.id)}
+          <CastZoznamu
+            id={c.id}
+            uroven={b.nadpis ? 3 : 2}
+            nadpis={c.nadpis}
+            spolu={c.spolu}
+            recepty={c.recepty}
+            zoZbierky={b.id === 'zbierka'}
+            vsetky={prehlad && c.cast && c.recepty.length < c.spolu ? { text: k.ukazat(c.spolu), otvor: () => ukazVsetky(c.cast!, c.id) } : undefined}
+          >
+            {#snippet karta(r)}
+              <Karta recept={r}>
+                {#if 'udaje' in r}
+                  {[dlzka(r.udaje.minut), r.udaje.den_vopred && t?.denVopred, rtxt().porcie(r.porcie)].filter(Boolean).join(' · ')}
+                {:else}
+                  {#if idRodiny && r.priestor !== idRodiny}<span class="len-ja"><Ikona meno="clovek" velkost={17} />{txt().nakupy.lenJa}</span>{/if}
+                  {[rtxt().porcie(r.porcie), rtxt().surovin(r.suroviny.length)].join(' · ')}
+                {/if}
+              </Karta>
+            {/snippet}
+          </CastZoznamu>
         {/each}
-      </ul>
-    {/if}
-    {#if t && zoZbierky.length > 0}
-      <h2>{t.nadpis}</h2>
-      <ul class="karty zo-zbierky">
-        {#each zoZbierky.slice(0, Math.max(0, riadky.kolko - moje.length)) as r (r.id)}
-          <li><Karta recept={r}>{[dlzka(r.udaje.minut), r.udaje.den_vopred && t.denVopred, rtxt().porcie(r.porcie)].filter(Boolean).join(' · ')}</Karta></li>
-        {/each}
-      </ul>
-    {/if}
-    {#if moje.length + zoZbierky.length > riadky.kolko}<div class="este" use:riadky.koniec></div>{/if}
-    {#if moje.length + zoZbierky.length === 0 && (!t || zbierka)}
-      {#if t || filter.hladane}
+      {/each}
+    </div>
+    {#if !prehlad && celkom > riadky.kolko}<div class="este" use:riadky.koniec></div>
+    {:else if vyber && !hlada && celkom > 0}<button class="tl spat-na-vsetko" onclick={naVsetko}>{k.vsetkyRecepty}</button>{/if}
+    {#if celkom === 0 && (!t || zbierka)}
+      {#if t || vyber || filter.hladane}
         <p class="nic" aria-live="polite">{rtxt().zoznam.nic}</p>
       {:else}
         {@const p = rtxt().zoznam.priklad}
@@ -139,14 +264,6 @@
   .hore .tl {
     flex: 1 1 auto;
   }
-  .karty {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: 10px;
-  }
-  li {
-    display: grid;
-  }
   .stitky {
     display: flex;
     gap: 8px;
@@ -170,9 +287,13 @@
     background: var(--pero);
     color: var(--na-pere);
   }
-  .posun > h2 {
+  .zoznam > h2 {
     margin: var(--m-4) 0 var(--m-2);
     font-size: var(--p-4);
+  }
+  .spat-na-vsetko {
+    width: 100%;
+    margin-top: var(--m-4);
   }
   figcaption {
     color: var(--text-3);
@@ -215,6 +336,9 @@
     }
     .hore .tl {
       flex: none;
+    }
+    .spat-na-vsetko {
+      width: auto;
     }
     .hore .pole {
       max-width: 30rem;

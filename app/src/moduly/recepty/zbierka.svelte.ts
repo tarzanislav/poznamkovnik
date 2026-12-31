@@ -6,7 +6,7 @@ import { jadro } from '../../lib/app.svelte'
 import { vzhlad } from '../../lib/vzhlad.svelte'
 import { sNezlomitelnymi } from '../../texty/medzery'
 import { type TextyZbierky, zbierka as texty } from '../../texty/recepty/zbierka'
-import { type JazykZbierky, maZbierku, novyZoZbierky, type ReceptZbierky, type Stitok, zlozZbierku } from './zbierka'
+import { type JazykZbierky, maZbierku, novyZoZbierky, type ReceptZbierky, zlozZbierku } from './zbierka'
 
 const T: Readonly<Record<JazykZbierky, TextyZbierky>> = { sk: sNezlomitelnymi(texty.sk, 'sk'), cs: sNezlomitelnymi(texty.cs, 'cs') }
 /** Texty zbierky; v jazyku, v ktorom zbierka nie je, nič. */
@@ -15,8 +15,11 @@ export const ztxt = (): TextyZbierky | undefined => {
   return maZbierku(jazyk) ? T[jazyk] : undefined
 }
 
-/** Čo má človek vo filtri; návrat z receptu ho nechá tak. */
-export const filter = $state<{ hladane: string; stitok: Stitok | 'moje' | undefined }>({ hladane: '', stitok: undefined })
+/** Hľadaný text; návrat z receptu ho nechá tak. Vybraná časť je v adrese (#/recepty/cast/…), aby ju tlačidlo Späť zrušilo. */
+export const filter = $state({ hladane: '' })
+
+/** Kde bol človek v ktorom zozname a koľko z neho už bolo vykreslené. Drží sa len, kým sú Recepty otvorené. */
+export const miesta = new Map<string, { readonly posun: number; readonly kolko: number }>()
 
 const nacitane = new Map<JazykZbierky, readonly ReceptZbierky[]>()
 export async function nacitajZbierku(jazyk: JazykZbierky): Promise<readonly ReceptZbierky[]> {
