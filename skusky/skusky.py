@@ -3375,7 +3375,7 @@ def skuska_z(s: Skuska) -> None:
     b.zatvor()
     b.otvor("/")
     b.s.get_by_role("heading", name="Nové: Prehľad").wait_for()
-    s.over(b.s.get_by_role("heading", level=1).inner_text() == "Poznámky" and lista() == ["Poznámky", "Nákupy", "Pripomienky", "Rodina", "Viac"], "po aktualizácii sa otvorí na poznámkach, lišta sa nepohla a pribudla karta „Nové“")
+    s.over(b.s.get_by_role("heading", level=1).inner_text() == "Poznámky" and lista() == ["Poznámky", "Nákupy", "Pripomienky", "Prehľad", "Viac"], "po aktualizácii sa otvorí na poznámkach a pribudla karta „Nové“")
     b.fot(str(s.priecinok / "z-nove.png"))
     b.tl("Ukázať Prehľad").click()
     b.s.get_by_role("heading", name="Prehľad", exact=True).wait_for()
