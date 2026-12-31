@@ -145,7 +145,7 @@
     void ulozZaznam(hra, zaznam)
     setTimeout(() => {
       if (moje !== cislo || zatvorene) return
-      koniec = { ...v, ...(hodnota === undefined ? {} : { hodnota }), ...(doteraz === undefined ? {} : { najlepsi: doteraz }), novy: novy && doteraz !== undefined }
+      koniec = { ...v, ...(hodnota === undefined ? {} : { hodnota }), ...(doteraz === undefined ? {} : { najlepsi: doteraz }), novy }
       if (v.vyhra || novy) {
         zahrajSilno('vyhra', [30, 60, 30, 60, 60])
         konfety()
