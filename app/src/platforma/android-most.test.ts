@@ -82,6 +82,15 @@ describe('zdieľanie z inej aplikácie', () => {
   })
 })
 
+describe('Vložiť skopírované', () => {
+  it('schránku číta vlastný príkaz a fotka potom príde rovnako ako pri zdieľaní', async () => {
+    const { volaj, volania } = falosny({ vezmi_schranku: () => ({ zdielane: { nazov: '', text: '', fotiek: 1 } }), vezmi_zdielane: () => ({ typ: 'image/png', fotka: 'AQI=' }) })
+    const z = await vezmiZdielane(volaj, 'vezmi_schranku')
+    expect((await z!.fotky!).map((f) => [f.type, f.size])).toEqual([['image/png', 2]])
+    expect(volania.map((v) => (Array.isArray(v) ? v[0] : v))).toEqual([expect.stringContaining('vezmi_schranku'), expect.stringContaining('vezmi_zdielane')])
+  })
+})
+
 describe('čítanie nahlas', () => {
   function priprava(odpovede: Parameters<typeof falosny>[0] = {}) {
     let docitane!: (cislo: number) => void

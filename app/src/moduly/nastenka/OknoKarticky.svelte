@@ -92,6 +92,11 @@
     if (stara) {
       // Vyprázdnené pole sa musí zapísať, chýbajúce by ostalo po starom.
       const { druh: _, ...zmena } = co
+      // Fotka bez názvu ho dostane aj so svojou poznámkou; kartička ho ukáže podľa nej. Inak by medzi poznámkami ostala bez mena.
+      if (stara.fotka && zmena.nazov) {
+        const p = await priestor.poznamky.jedna(stara.vec_id!).pripravene()
+        if (p && !p.nazov && (await skus(() => priestor.poznamky.uprav(p.id, { nazov: zmena.nazov! }).then(() => true)))) zmena.nazov = ''
+      }
       return void (await skus(() => priestor.nastenky.karticky.uprav(stara.id, Object.fromEntries(Object.entries(zmena).map(([k, h]) => [k, h ?? null])) as never)))
     }
     const bez = Object.fromEntries(Object.entries(co).filter(([, h]) => h !== undefined))
@@ -121,7 +126,7 @@
         {#if chyba}<p class="chyba" role="alert">{chyba}</p>{/if}
       {/if}
       {#if !stara && !text.trim()}
-        <Zdroje {prijmi} pole={() => pole} />
+        <Zdroje {prijmi} pole={() => pole} vlozitHlavne />
         <div class="odkial">
           <button class="tl" type="button" onclick={() => (skenuje = true)}><Ikona meno="qr" velkost={22} />{natxt().naskenovat}</button>
           <button class="tl" type="button" onclick={zVeci}><Ikona meno="pripnut" velkost={22} />{natxt().zVeci}</button>

@@ -29,9 +29,14 @@
 
   $effect(() => pole?.focus())
   $effect(() => strazRozpisane(uloz))
+  /** Vec zvonku je na svojom mieste. Okno ostane, len keď je v ňom ešte niečo rozpísané. */
+  function vybavene() {
+    prijate.dalsie()
+    if (pise && !text.trim() && !prijate.teraz) zavri()
+  }
   /** Text zvonku chce človek najprv upraviť: pribudne k tomu, čo je rozpísané. */
   function doPola(co: string) {
-    void rozpisane.then(() => pridaj(untrack(() => text), co), () => {})
+    void rozpisane.catch(() => {}).then(() => pridaj(untrack(() => text), co))
     zdielane = true
     pis()
     prijate.dalsie()
@@ -49,7 +54,7 @@
   }
   /** Krížik, ťuknutie vedľa aj Späť: napísané sa nesmie potichu schovať, človek by ho hľadal medzi poznámkami. */
   async function odloz() {
-    if (zvonku) return kam ? kam.zahod() : prijate.dalsie()
+    if (zvonku) return kam ? kam.zahod() : vybavene()
     if (text.trim() && (await doPoznamok()) !== false) return
     // Uložiť sa nedalo (napr. plné zariadenie): text ostane rozpísaný v tomto okne.
     void uloz().catch(() => {})
@@ -89,7 +94,7 @@
 
 <Okno nadpis={zvonku ? txt().zapis.kam : txt().zapis.nadpis} zavri={odloz}>
   {#if zvonku}
-    {#key zvonku}{#if Kam}<Kam bind:this={kam} co={zvonku} hotovo={prijate.dalsie} pis={doPola} />{:else}<p class="tlmene">{txt().spolocne.nacitavaSa}…</p>{/if}{/key}
+    {#key zvonku}{#if Kam}<Kam bind:this={kam} co={zvonku} hotovo={vybavene} pis={doPola} />{:else}<p class="tlmene">{txt().spolocne.nacitavaSa}…</p>{/if}{/key}
   {:else}
   <textarea
     class="pole"

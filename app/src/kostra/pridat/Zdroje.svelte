@@ -8,7 +8,7 @@
   import { klavesVlozenia } from './navod'
   import { pdtxt } from './texty.svelte'
 
-  let { prijmi, pole }: { prijmi: (co: Prijate) => void; /** Pole, do ktorého sa dá prilepiť ručne, keď schránku prečítať nejde. */ pole: () => HTMLElement | undefined } = $props()
+  let { prijmi, pole, vlozitHlavne = false }: { prijmi: (co: Prijate) => void; /** Kde sa zvyčajne nepíše, je vloženie najdôležitejšie tlačidlo. */ vlozitHlavne?: boolean; /** Pole, do ktorého sa dá prilepiť ručne, keď schránku prečítať nejde. */ pole: () => HTMLElement | undefined } = $props()
 
   /** Výber súboru na Androide fotoaparát už neponúka, preto má vlastné tlačidlo; počítač ho nemá. */
   const dotykom = matchMedia('(pointer: coarse)').matches
@@ -41,7 +41,7 @@
 </script>
 
 <div class="zdroje">
-  <button class="tl vlozit" type="button" onclick={() => void vloz()}><Ikona meno="stiahnut" velkost={22} />{pdtxt().vlozit}</button>
+  <button class="tl vlozit" class:hlavne={vlozitHlavne} type="button" onclick={() => void vloz()}><Ikona meno="stiahnut" velkost={22} />{pdtxt().vlozit}</button>
   {#if dotykom}<button class="tl" type="button" onclick={() => fotoaparat?.click()}><Ikona meno="fotka" velkost={22} />{txt().editor.odfotit}</button>{/if}
   <button class="tl" type="button" onclick={() => vyber.click()}><Ikona meno="obrazok" velkost={22} />{pdtxt().vybrat}</button>
   <p class="male" role="status">{hlaska}</p>

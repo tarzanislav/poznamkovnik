@@ -2,12 +2,12 @@
 // Čo je to, čo prišlo zvonku, a kam to môže ísť. Čisté funkcie; vstup je nedôveryhodný, preto má dĺžku aj znaky obmedzené.
 
 import type { TypKodu } from '@poznamkovnik/jadro'
-import { type NovyOdkaz, odkazZTextu } from '../../lib/dlazdice'
+import { jeZjavnaAdresa, type NovyOdkaz, odkazZTextu } from '../../lib/dlazdice'
 import type { Jazyk } from '../../texty/jazyky'
 import { najdiHeslo } from '../../moduly/nakupy/slovnik'
 import { rozober } from '../../moduly/nakupy/logika'
 import { druhZapisu } from '../../moduly/nastenka/logika'
-import { jeCelyRecept } from '../../moduly/recepty/text-receptu'
+import { jeCelyRecept, rozdelText } from '../../moduly/recepty/text-receptu'
 import { kamPatri, type OkolieNavrhu, textNakupu } from '../kam'
 
 export type Vec =
@@ -41,7 +41,8 @@ export function vecZTextu(vstup: string): Vec | undefined {
   const text = cisty(vstup)
   if (!text) return undefined
   const adries = text.match(/https?:\/\//giu)?.length ?? 0
-  const odkaz = druhZapisu(text) === 'odkaz' || (adries === 1 && slov(text) <= 24) ? odkazZTextu(text) : undefined
+  // Bez „https://“ len to, čo adresou zjavne je: „Dr.Max“ ani „faktura.pdf“ nie.
+  const odkaz = adries === 1 ? slov(text) <= 24 && odkazZTextu(text) : adries === 0 && (jeZjavnaAdresa(text) || /^(?:mailto|tel):/iu.test(text)) && odkazZTextu(text)
   if (odkaz) return { druh: 'odkaz', text, odkaz }
   return { druh: 'text', text }
 }
@@ -72,7 +73,8 @@ export function kamMoze(vec: Vec, o: Pick<OkolieNavrhu, 'jazyk' | 'teraz'>, smie
   if (vec.druh === 'fotka') return zoradene(nastenka, ['spolocna', 'moja', 'poznamka', 'recept'])
 
   const { text } = vec
-  const recept = jeCelyRecept(text)
+  // Zoznam na nákup má tiež suroviny; recept má navyše vetu o tom, čo s nimi.
+  const recept = jeCelyRecept(text) && rozdelText(text).kroky.some((k) => slov(k) >= 5)
   const nakup = !recept && smie('nakup') && veciNakupu(text, o.jazyk).length > 0
   const mozne: Ciel[] = [...(text.length <= NA_KARTICKU ? (['spolocna', 'moja'] as const) : []), ...(nakup ? (['nakup'] as const) : []), 'poznamka', 'pripomienka', ...(recept ? (['recept'] as const) : [])]
   if (recept) return zoradene('recept', mozne)

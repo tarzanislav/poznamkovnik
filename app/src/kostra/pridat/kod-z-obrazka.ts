@@ -80,14 +80,14 @@ async function vstavane(obraz: ImageBitmap): Promise<readonly Najdeny[]> {
   }
 }
 
-/** Kódy zhora nadol. Prázdne, keď tam žiaden nie je alebo sa obrázok nedá otvoriť; to povie až ukladanie fotky. */
-export async function kodyZObrazka(subor: Blob): Promise<readonly Kod[]> {
+/** Kódy zhora nadol; prázdne, keď tam žiaden nie je. `undefined`: obrázok sa vôbec nedá otvoriť. */
+export async function kodyZObrazka(subor: Blob): Promise<readonly Kod[] | undefined> {
   const koniec = Date.now() + CAS
   let obraz: ImageBitmap
   try {
     obraz = await createImageBitmap(subor)
   } catch {
-    return []
+    return undefined
   }
   try {
     let kody = await vstavane(obraz)

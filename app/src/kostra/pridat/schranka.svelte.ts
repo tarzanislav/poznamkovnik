@@ -30,7 +30,9 @@ export async function zachyt(co: Prijate): Promise<void> {
   const v = videna.teraz
   if (!v) return prijmi(co)
   const fotky = await co.fotky
-  if (fotky?.length === 1 && (await kodyZObrazka(fotky[0]!)).length > 0) return prijmi({ ...co, fotky })
+  const kody = fotky?.length === 1 ? await kodyZObrazka(fotky[0]!) : []
+  // Aj obrázok, ktorý sa nedá otvoriť, vybaví okno: povie to a zavrie sa.
+  if (!kody || kody.length > 0) return prijmi({ ...co, ...(fotky ? { fotky } : {}) })
   const vec = fotky ? ({ druh: 'fotka', text: co.text, fotky } as const) : vecZTextu(co.text)
   // Čo sa na nástenku nezmestilo alebo neuložilo, ostane v okne na ďalší pokus.
   if (!vec || (vec.druh === 'text' && vec.text.length > 2000) || !(await naNastenku(vec, { priestor: v.priestor, nastenka: v.nastenka.id, spolocna: v.spolocna }))) prijmi({ ...co, ...(fotky ? { fotky } : {}) })

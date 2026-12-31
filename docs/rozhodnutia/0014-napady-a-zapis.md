@@ -22,7 +22,7 @@ Tlačidlo „Zapísať“ otvorí jedno pole. Aplikácia **sama navrhne, kam tex
 - Pri výdavku je na štítku aj to, čí rozpočet to je, a ťuknutím sa prepne (0013).
 - Po uložení je tu oznam s **Vrátiť** a **Otvoriť**. Keď človek vec medzitým zmaže, oznam o uložení zmizne. Svieti len na obrazovke, kde zápis vznikol; na inej by ležal nad jej tlačidlami. Kto sa do 9 sekúnd vráti, nájde ho tam aj s Vrátiť.
 - **Doplniť do poznámky** nájde poznámku a text pridá na jej koniec, s Vrátiť.
-- Zdieľaný text z iných aplikácií prichádza do toho istého okna. Zavreté okno text uloží ako poznámku, ako doteraz.
+- Čo príde zvonku (zdieľanie, schránka, fotka), ukáže to isté okno ako „Kam to dáme?“ s dlaždicami (0025). Prázdne okno má namiesto štítkov „Vložiť skopírované“, „Odfotiť“ a „Vybrať fotku“. Zavreté okno písaný text uloží ako poznámku, ako doteraz.
 
 Rozhoduje čistá funkcia `kamPatri` (`app/src/kostra/kam.ts`). Stráži ju `app/test/kam.test.ts`: vyše 60 viet po slovensky, po 20 v ostatných jazykoch a **žiadna falošná pripomienka** vo vetách bez dátumu.
 

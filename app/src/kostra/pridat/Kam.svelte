@@ -47,14 +47,15 @@
   async function pozri(cakaju: NonNullable<Prijate['fotky']>) {
     const [prisli] = await Promise.all([Promise.resolve(cakaju).catch(() => []), pripravTextyFotiek().catch(() => {})])
     const fotky = obrazky(prisli).filter((f) => f.size > 0)
-    if (fotky.length === 0) {
-      if (prisli.length > 0) oznamChybu(prisli.some((f) => f.size > 0) ? ftxt().lenObrazky : ftxt().neotvorila)
+    // Kód sa hľadá len na jednej fotke: kto posiela album, chce fotky.
+    fotka = fotky[0]
+    const kody = fotky.length === 1 ? await kodyZObrazka(fotky[0]!) : fotky.length > 1 ? [] : undefined
+    if (prisli.length > fotky.length || !kody) oznamChybu(prisli.length > 0 && obrazky(prisli).length === 0 ? ftxt().lenObrazky : ftxt().neotvorila)
+    if (!kody) {
+      fotka = undefined
       if (!zTextu) return hotovo()
       return void (veci = [zTextu])
     }
-    fotka = fotky[0]
-    // Kód sa hľadá len na jednej fotke: kto posiela album, chce fotky.
-    const kody = fotky.length === 1 ? await kodyZObrazka(fotky[0]!) : []
     veci = [...kody.flatMap((k) => vecZKodu(k.text, k.typ) ?? []), { druh: 'fotka', text: zTextu?.text ?? '', fotky }, ...(zTextu?.druh === 'odkaz' ? [zTextu] : [])]
   }
   if (prislo.fotky) void pozri(prislo.fotky)
@@ -94,19 +95,29 @@
   }
 
   let dlazdice = $state<HTMLElement>()
+  let nahlad: HTMLElement
   let zaostrene = false
   $effect(() => {
     if (!vec || zaostrene) return
     zaostrene = true
-    void tick().then(() => dlazdice?.querySelector('button')?.focus({ preventScroll: true }))
+    // S klávesnicou stačí Enter. V telefóne by bol okolo dlaždice len zbytočný rám; čítačka tam začne náhľadom.
+    void tick().then(() => (matchMedia('(pointer: fine)').matches ? dlazdice?.querySelector('button') : nahlad)?.focus({ preventScroll: true }))
   })
   const skupina = $props.id()
   /** Riadok pri voľbe medzi kódmi a fotkou. */
-  const popisVeci = (v: Vec): string => (v.druh === 'odkaz' ? kamVedieOdkaz(v.odkaz.adresa) : v.druh === 'kod' ? (menoWifi(v.text) ?? v.text.slice(0, 40)) : '')
+  function popisVeci(v: Vec): string {
+    if (v.druh === 'kod') return menoWifi(v.text) ?? v.text.slice(0, 40)
+    if (v.druh !== 'odkaz') return ''
+    const kam = kamVedieOdkaz(v.odkaz.adresa)
+    // Dva odkazy na tú istú stránku rozlíši až to, čo je za ňou.
+    const rovnake = veci!.filter((x) => x.druh === 'odkaz' && kamVedieOdkaz(x.odkaz.adresa) === kam).length > 1
+    const cesta = rovnake ? new URL(v.odkaz.adresa).pathname : ''
+    return kam + (cesta.length > 24 ? `${cesta.slice(0, 23)}…` : cesta)
+  }
 </script>
 
 <div class="kam" aria-busy={vec === undefined || uklada !== undefined}>
-  <div class="nahlad">
+  <div class="nahlad" tabindex="-1" role="group" bind:this={nahlad}>
     {#if adresa && (vec === undefined || vec.druh === 'fotka' || veci!.length > 1)}<img src={adresa} alt="" draggable="false" onerror={() => (adresa = undefined)} />{/if}
     <div class="slova">
       {#if vec?.druh === 'odkaz'}
@@ -155,7 +166,7 @@
 {#snippet dlazdica(id: string, cast: string, slovo: string, podslovo: string, prva: boolean, tuk: () => void)}
   <li class:prva>
     <button data-kam={id} disabled={uklada !== undefined && uklada !== id} onclick={tuk}>
-      <ZnakCasti {cast} velkost={prva ? 52 : 44} />
+      <ZnakCasti {cast} velkost={prva ? 52 : 38} />
       <span><b>{slovo}</b>{#if uklada === id}<small role="status">{pdtxt().uklada}</small>{:else if podslovo}<small>{podslovo}</small>{/if}</span>
     </button>
   </li>
@@ -174,6 +185,7 @@
     padding: 10px 12px;
     border-radius: 14px;
     background: var(--papier-2);
+    outline: none;
     gap: 12px;
   }
   img {
@@ -284,16 +296,17 @@
     width: 100%;
     height: 100%;
     min-height: 68px;
-    padding: 10px 12px;
+    padding: 10px;
     border: 2px solid var(--linka);
     border-radius: 16px;
     background: var(--papier);
     box-shadow: var(--tien-2);
     text-align: left;
-    gap: 12px;
+    gap: 9px;
   }
   .prva button {
     min-height: 80px;
+    gap: 14px;
     border-color: var(--pero);
     background: var(--pero-jemne);
   }
@@ -304,8 +317,11 @@
     overflow-wrap: anywhere;
   }
   li b {
-    font-size: var(--p-3);
+    font-size: var(--p-2);
     font-weight: 620;
+  }
+  .prva b {
+    font-size: var(--p-3);
   }
   li button:disabled {
     opacity: 0.5;

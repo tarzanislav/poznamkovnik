@@ -54,8 +54,8 @@ export async function naNastenku(vec: Vec, m: MiestoNastenky): Promise<boolean> 
   if (vec.druh === 'fotka') {
     for (const [i, f] of vec.fotky.slice(0, NARAZ).entries()) {
       const k = await pridajFotku(priestor, nastenka, f, i === 0 ? nazovDlazdice(castiOznamu(vec.text).nazov) : '')
-      // Čo sa už pridalo, ostáva; prečo sa ďalšia nedala, človek vie.
-      if (!k) break
+      // Prečo sa táto nedala, človek vie; ostatné za to nemôžu.
+      if (!k) continue
       nove.push(k)
       kroky.push(() => priestor.poznamky.zmaz(k.vec_id!), () => karticky.zmaz(k.id))
     }

@@ -64,7 +64,7 @@ describe(`nemenné hodnoty`, () => {
     vDokumente('`https://tauri.localhost`')
 
     // Webová aplikácia.
-    expect(json('app/public/manifest.webmanifest')).toMatchObject({ id: '/', start_url: '/', scope: '/', share_target: { action: '/zdielat', method: 'POST', params: { title: 'title', text: 'text', url: 'url' } } })
+    expect(json('app/public/manifest.webmanifest')).toMatchObject({ id: '/', start_url: '/', scope: '/', share_target: { action: '/zdielat', method: 'POST', enctype: 'multipart/form-data', params: { title: 'title', text: 'text', url: 'url', files: [{ name: 'fotky', accept: ['image/*'] }] } } })
     vDokumente('`id` = `/`, `start_url` = `/`, `scope` = `/`', '`/sw.js`')
     vDokumente('`prevezmi`, `vrat`, `stav`', '`poznamkovnik-pokoj`', '`poznamkovnik-okno`', '`uloziste-citatel-min`')
     for (const s of ["'prevezmi'", "'vrat'", "'stav'", 'doplnit', "'aktivna'", "'predosla'", "'pouzi'", "'ukazane'", "'vyzva'", 'otvor:']) expect(text('app/zostavenie/sw.js'), s).toContain(s)
