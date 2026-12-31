@@ -2,8 +2,8 @@
 import json, html, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from jedla import J
-from menu import CASTI_A_RODINA, HRY, MENU, OBDOBIA, POZADIA, SCENY_OBRAZOVIEK, VYZVY
+from jedla import J, TRETIA_VARKA
+from menu import CASTI_A_RODINA, HRY, HRY_DRUHE, MENU, OBDOBIA, POZADIA, SCENY_OBRAZOVIEK, STOLY, VYZVY
 from symboly import BIELE, FAREBNE, SCENY
 R = Path(__file__).resolve().parents[3]
 z = json.load(open(R/'obsah/recepty/zbierka.json')); z = z.get('recepty', z)
@@ -165,8 +165,8 @@ prvy = ['bryndzove-halusky','kuraci-vyvar','vyprazane-rezne','palacinky','chlieb
 harok('Skúška štýlu', 'jedlo', 'Šesť rôznych jedál na skúšku', [jedlo(k) for k in prvy])
 for skupina, nazov, d in [('Recepty','Polievky','polievka'),('Recepty','Hlavné jedlá','hlavne'),('Recepty','Prílohy a šaláty','priloha'),('Recepty','Raňajky a nátierky','ranajky'),('Recepty','Chlieb a pečivo','pecivo'),('Recepty','Sladké','sladke')]: pass
 #: Druhá várka receptov je v zbierke za prvými 104; má vlastné hárky na konci, aby sa čísla nakreslených neposunuli.
-DRUHA_VARKA = list(sk)[104:]
-zvysok = [(k, d) for d in ['polievka','hlavne','priloha','ranajky','pecivo','sladke'] for k in sk if druh[k] == d and k not in prvy and k not in DRUHA_VARKA]
+DRUHA_VARKA = list(sk)[104:128]
+zvysok = [(k, d) for d in ['polievka','hlavne','priloha','ranajky','pecivo','sladke'] for k in sk if druh[k] == d and k not in prvy and k not in DRUHA_VARKA and k not in dict(TRETIA_VARKA)]
 MENA = {'polievka':'polievky','hlavne':'hlavné jedlá','priloha':'prílohy a šaláty','ranajky':'raňajky a nátierky','pecivo':'chlieb a pečivo','sladke':'sladké'}
 vseob = [('vlastny-hlavne','Vlastný recept: varené','a closed red enamel cooking pot with a little steam, a wooden spoon beside it'),('vlastny-sladke','Vlastný recept: sladké','a mixing bowl with whisk, eggs, flour and a few strawberries, ready for baking'),('vlastny-priloha','Vlastný recept: šalát','a wooden board with a knife, tomato, cucumber and fresh herbs'),('vlastny-pecivo','Vlastný recept: pečivo','a ball of bread dough in a floured bowl with a rolling pin')]
 for i in range(0, len(zvysok), 6):
@@ -239,9 +239,13 @@ for i, nazov in enumerate(('Polievky a jedlá s mäsom', 'Jedlá bez mäsa a s r
     harok('Nové recepty', 'jedlo', nazov, [jedlo(k) for k in DRUHA_VARKA[i * 6:i * 6 + 6]])
 for nazov, polozky in VYZVY: harok('Farebné ikony', 'ikona-plasticka', nazov, polozky)
 for nazov, polozky in HRY: harok('Hry', 'figura' if 'figúrky' in nazov else 'rast' if 'Rastliny' in nazov else 'ikona-plasticka', nazov, polozky)
+for i, nazov in enumerate(('Rýchle hlavné jedlá', 'Z panvice a z rúry', 'Šaláty a desiata', 'Sladké a nápoje')):
+    harok('Moderné recepty', 'jedlo', nazov, [(k, n, J[k]) for k, n in TRETIA_VARKA[i * 6:i * 6 + 6]])
+for nazov, polozky in HRY_DRUHE: harok('Hry', 'ikona-plasticka', nazov, polozky)
+for nazov, id_, popis in STOLY: harok('Hry', 'pozadie', nazov, [(id_, nazov, popis)])
 
 #: Hárky, ktoré sú už nakreslené, sa nikdy neprepisujú, ani keď sa zmení poradie receptov v zbierke.
-NAKRESLENE = 61
+NAKRESLENE = 66
 SUBOR = Path(__file__).parents[1]/'harky.json'
 harky[:NAKRESLENE] = json.load(open(SUBOR))[:NAKRESLENE]
 json.dump(harky, open(SUBOR,'w'), ensure_ascii=False, indent=1)

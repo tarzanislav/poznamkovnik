@@ -201,3 +201,41 @@ HRY = [
         ('hojdacka', 'Hojdačka', 'a wooden swing hanging from a simple wooden frame with climbing flowers'),
     ]),
 ]
+
+#: Piaty balík: hry, druhá časť (hárky 71 až 76); k nemu patria štyri hárky tretej várky receptov (67 až 70).
+HRY_DRUHE = [
+    ('Titulky hier', [
+        ('had', 'Had', 'a friendly bright green snake curled into a loose spiral, looking at a red apple. Main colour: bright green'),
+        ('dama', 'Dáma', 'a small stack of three round wooden draughts pieces, two dark and one light on top. Main colours: walnut and cream'),
+        ('sach', 'Šach', 'a dark wooden chess knight beside a light wooden pawn. Main colours: walnut and cream'),
+        ('pasians', 'Pasians', 'a fan of four blank cream playing cards showing only one big heart, spade, diamond and club shape without any letters. Main colours: red and black on cream'),
+        ('sudoku', 'Sudoku', 'a small wooden tray with nine square coloured wooden blocks in a 3 x 3 grid, without any numbers. Main colours: rainbow pastel'),
+        ('mahjong', 'Mahjong', 'a small pyramid of thick ivory tiles with green backs, the top tile shows a painted pink flower. Main colours: ivory and jade green'),
+        ('krtko', 'Krtko', 'a friendly dark grey mole looking out of a mound of brown soil, a tiny red flag beside it. Main colours: brown and grey'),
+        ('pexeso', 'Pexeso', 'two square cards side by side, both showing the same red strawberry on a yellow background. Main colours: yellow and red'),
+        ('slova', 'Uhádni slovo', 'three wooden letter blocks with blank faces in red, yellow and blue and a small magnifying glass. Main colours: red, yellow and blue'),
+        ('piskvorky', 'Piškvorky', 'a wooden board with a big red cross piece and a big blue ring piece lying on it. Main colours: red and blue'),
+        ('styri-v-rade', 'Štyri v rade', 'a small upright blue frame with round holes holding red and yellow discs. Main colours: blue, red and yellow'),
+        ('zahradka', 'Záhradka', 'a tiny raised wooden garden bed with a sunflower, a tomato plant and a small watering can. Main colours: green and yellow'),
+    ]),
+    ('Veci do hier', [
+        ('had-hlava', 'Hlava hada', 'the head of a friendly bright green snake seen exactly from above, pointing up, with two round eyes and a tiny red tongue'),
+        ('jablko', 'Jablko', 'a shiny red apple with one leaf'),
+        ('ceresne', 'Čerešne', 'two dark red cherries on one stem with a leaf'),
+        ('hruska', 'Hruška', 'a yellow-green pear with one leaf'),
+        ('hrozno', 'Hrozno', 'a small bunch of violet grapes with a leaf'),
+        ('hviezda', 'Zlatá hviezda', 'a plump shining golden star with a soft glow painted on the star itself'),
+        ('krtko-von', 'Krtko', 'a surprised friendly mole popping out of a round mound of soil, seen slightly from above'),
+        ('vlajka', 'Vlajka', 'a small red flag on a wooden stick standing in a little soil'),
+        ('kamen-svetly', 'Svetlý kameň', 'one round light maple draughts piece with two raised rings, seen slightly from above'),
+        ('kamen-tmavy', 'Tmavý kameň', 'one round dark walnut draughts piece with two raised rings, seen slightly from above'),
+        ('koruna', 'Koruna', 'a small golden crown with five round tips'),
+        ('pohar', 'Pohár', 'a golden trophy cup with two handles and a laurel twig'),
+    ]),
+]
+STOLY = [
+    ('Lúka zhora', 'hra-luka', 'a calm meadow seen exactly from above: soft short grass in two very similar shades of fresh green, a few tiny daisies and clover leaves only near the edges'),
+    ('Drevený stôl', 'hra-stol', 'a warm wooden table top seen exactly from above: wide smooth boards in honey brown with very soft grain, a little darker at the edges'),
+    ('Záhrada cez deň', 'hra-zahrada-den', 'an empty family garden seen from slightly above: a large smooth lawn with soft beds of brown soil in the middle, a low white picket fence and round bushes along the upper edge, a small wooden garden house far at the upper left, pale blue sky'),
+    ('Záhrada v noci', 'hra-zahrada-noc', 'the same empty family garden at night: the same lawn, the same beds of soil in the middle, the same low fence and bushes along the upper edge, the same small garden house at the upper left with one warm lit window, deep blue-green sky with a small moon'),
+]

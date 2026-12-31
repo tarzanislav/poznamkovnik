@@ -131,4 +131,42 @@ J = {
 'skoricove-slimaky':'three golden baked cinnamon rolls with clearly visible brown cinnamon spirals, in a small baking dish',
 'tiramisu-v-pohari':'a clear glass with layers of coffee-soaked sponge biscuits and white cream, dusted with dark cocoa on top',
 'bananova-zmrzlina':'two scoops of light brown banana and cocoa ice cream in a small bowl with slices of banana',
+
+# Tretia várka receptov, hárky 67 až 70.
+'cestoviny-z-jedneho-hrnca':'a wide low pot of spaghetti in glossy tomato sauce with cherry tomatoes and basil leaves, cooked together in one pot',
+'gnocchi-so-spenatom':'a black pan of golden potato gnocchi in creamy white sauce with wilted green spinach and grated parmesan',
+'quesadilla-s-kuracim':'three triangles of crisp folded wheat tortilla with melted yellow cheese, chicken and red pepper inside, stacked on a plate',
+'kuracie-v-medovej-omacke':'glossy golden-brown pieces of chicken in sticky honey and soy sauce with sesame seeds, a mound of white rice beside them',
+'losos-v-papieri':'a baked pink salmon fillet with lemon slices, courgette and cherry tomatoes in an opened parcel of baking paper',
+'lososova-miska':'a bowl of white rice with flakes of baked salmon, cucumber slices, orange carrot ribbons and green avocado, sesame seeds on top',
+'tofu-s-arasidovou-omackou':'golden fried tofu cubes in light brown creamy peanut sauce with broccoli on a plate, a few crushed peanuts on top',
+'wrap-s-hummusom':'a rolled wheat tortilla cut in half, showing layers of beige hummus, red pepper, cucumber, carrot and lettuce',
+'plnene-bataty':'two baked sweet potato halves with bright orange flesh, filled with black beans, sweetcorn and a spoon of white yoghurt',
+'pizza-z-tortilly':'a thin crisp round tortilla pizza with tomato sauce, melted mozzarella, cherry tomatoes and basil, cut into quarters',
+'pikantny-karfiol':'crisp baked cauliflower florets in a shiny red-orange spicy glaze in a bowl, a small bowl of white dip beside them',
+'kuracie-spizy':'three wooden skewers with grilled chicken pieces, red and yellow pepper and red onion on an oval plate',
+'bulgurovy-salat':'a bowl of bulgur salad with lots of chopped green parsley, small tomato and cucumber cubes and a wedge of lemon',
+'mexicky-salat':'a bowl of colourful salad with red beans, yellow sweetcorn, tomato, red onion, lettuce and avocado cubes',
+'chrumkavy-cicer':'a small bowl full of golden-brown crisp roasted chickpeas dusted with red paprika',
+'vajickove-muffiny':'four golden baked egg muffins with pieces of red pepper, spinach and cheese, one cut in half',
+'syrovy-toast':'two golden toasted cheese sandwiches cut diagonally, melted cheese stretching between the halves',
+'bananove-lievance':'a stack of four small thick banana oat pancakes with banana slices, blueberries and a little honey running down',
+'ovocne-smoothie':'a tall glass of thick pink strawberry smoothie with a striped paper straw, two strawberries and half a banana beside it',
+'jogurtovy-pohar':'a glass with clean layers of white yoghurt, golden granola and red berries',
+'kolacik-z-hrnceka':'a dark chocolate cake risen just above the edge of a turquoise mug, a spoon in it, a little icing sugar on top',
+'pecene-jablka':'two whole baked red apples filled with walnuts, raisins and cinnamon in a small baking dish',
+'cheesecake-bez-pecenia':'a slice of white no-bake cheesecake with a brown biscuit base and shiny red strawberry topping on a plate',
+'mangove-lassi':'a glass of thick yellow-orange mango yoghurt drink with a slice of mango on the rim',
 }
+
+#: Recepty, ktoré ešte v zbierke nie sú, keď sa obrázky objednávajú.
+TRETIA_VARKA = [
+    ('cestoviny-z-jedneho-hrnca', 'Cestoviny z jedného hrnca'), ('gnocchi-so-spenatom', 'Gnocchi so špenátom'), ('quesadilla-s-kuracim', 'Quesadilla s kuracím mäsom'),
+    ('kuracie-v-medovej-omacke', 'Kuracie v medovej omáčke'), ('losos-v-papieri', 'Losos pečený v papieri'), ('lososova-miska', 'Ryžová miska s lososom'),
+    ('tofu-s-arasidovou-omackou', 'Tofu s arašidovou omáčkou'), ('wrap-s-hummusom', 'Wrap s hummusom'), ('plnene-bataty', 'Plnené batáty'),
+    ('pizza-z-tortilly', 'Rýchla pizza z tortilly'), ('pikantny-karfiol', 'Pikantný karfiol z rúry'), ('kuracie-spizy', 'Kuracie špízy'),
+    ('bulgurovy-salat', 'Bulgurový šalát'), ('mexicky-salat', 'Mexický šalát'), ('chrumkavy-cicer', 'Chrumkavý cícer'),
+    ('vajickove-muffiny', 'Vajíčkové muffiny'), ('syrovy-toast', 'Syrový toast'), ('bananove-lievance', 'Banánové lievance z vločiek'),
+    ('ovocne-smoothie', 'Ovocné smoothie'), ('jogurtovy-pohar', 'Jogurtový pohár'), ('kolacik-z-hrnceka', 'Čokoládový koláčik z hrnčeka'),
+    ('pecene-jablka', 'Pečené jablká'), ('cheesecake-bez-pecenia', 'Cheesecake bez pečenia'), ('mangove-lassi', 'Mangové lassi'),
+]
