@@ -247,7 +247,7 @@ export const textZaloz = (
     .id(priestor)
     .pevne(nonce, DLZKA_NONCE_VYZVY)
     .u8(DRUH_PRIESTORU.naCislo(druh))
-    .pevne(karta, ochrana === 1 ? DLZKA_KARTY : DLZKA_KARTY2)
+    .pevne(karta, karta.length === DLZKA_KARTY2 && ochrana === 2 ? DLZKA_KARTY2 : DLZKA_KARTY)
     .pevne(hlava, ODTLACOK)
     .hotovo()
 
