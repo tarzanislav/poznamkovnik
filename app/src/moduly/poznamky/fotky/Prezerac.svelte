@@ -26,7 +26,7 @@
     mozeMenit,
     zavri,
     zmaz,
-  }: { /** Alebo recept. */ poznamka: Pick<Poznamka, 'id' | 'prilohy' | 'upravene'>; komu: 'ja' | Okruh; prva: string; mozeMenit: boolean; zavri: () => void; zmaz: (id: string) => void } = $props()
+  }: { /** Alebo recept. */ poznamka: Pick<Poznamka, 'id' | 'prilohy' | 'upravene'>; komu: 'ja' | Okruh; prva: string; mozeMenit: boolean; zavri: () => void; /** Chýba na nástenke: tam sa odoberá kartička, nie fotka z poznámky. */ zmaz?: (id: string) => void } = $props()
 
   // svelte-ignore state_referenced_locally
   let id = $state(prva)
@@ -226,7 +226,7 @@
     <button class="tl-ikona" aria-label={ftxt().priblizit} title={ftxt().priblizit} disabled={p.mierka >= NAJVIAC} onclick={() => priblizTlacidlom(1.5)}><Ikona meno="plus" /></button>
     {#if mozeMenit}<button class="tl-ikona" aria-label={ftxt().otocit} title={ftxt().otocit} onclick={() => skus(() => jadro().prilohy.otoc(id, poznamka.id))}><Ikona meno="otocit" /></button>{/if}
     <button class="tl-ikona" aria-label={ftxt().ulozit} title={ftxt().ulozit} disabled={pracuje} onclick={() => uloz()}><Ikona meno="stiahnut" /></button>
-    {#if mozeMenit}<button class="tl-ikona" aria-label={ftxt().odstranit} title={ftxt().odstranit} onclick={() => zmaz(id)}><Ikona meno="kos" /></button>{/if}
+    {#if mozeMenit && zmaz}<button class="tl-ikona" aria-label={ftxt().odstranit} title={ftxt().odstranit} onclick={() => zmaz(id)}><Ikona meno="kos" /></button>{/if}
   </header>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

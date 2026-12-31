@@ -14,10 +14,10 @@ const jeKluc = (k: string | undefined): k is KlucObrazka => k !== undefined && O
 const zoZbierky = (id: string | undefined): string | undefined => (id?.startsWith('zb-') ? id.slice(3) : undefined)
 
 /** Začiatky slov vo všetkých piatich jazykoch, malými písmenami a bez diakritiky; `KONIEC` = musí to byť celé slovo. */
-const KONIEC = '(?!\\p{L})'
-const slova = (...zaciatky: string[]): RegExp => new RegExp(`(^|[^\\p{L}])(${zaciatky.join('|')})`, 'u')
+export const KONIEC = '(?!\\p{L})'
+export const slova = (...zaciatky: string[]): RegExp => new RegExp(`(^|[^\\p{L}])(${zaciatky.join('|')})`, 'u')
 // Nemčina slová spája, preto sa tie jej hľadajú aj uprostred: Kartoffelsalat, Apfelkuchen, Hühnersuppe.
-const SALAT = /salat|salad|салат/
+export const SALAT = /salat|salad|салат/
 /** Slané jedlá, pri ktorých by múka, droždie alebo trocha cukru zmýlili. */
 const SLANE = slova('pizz', 'пицц', 'polievk', 'polevk', 'soup', '\\p{L}*suppe', 'суп', 'omack', 'sauce', 'sosse', 'соус', 'gulas', 'goulash', 'gulasch', 'гуляш', 'lokse', 'halusk', 'tortill', 'masov', 'kurac', 'kurec', 'bravcov', 'veprov', 'hovadz', 'hovez', 'chicken', 'beef', 'pork', 'hahnchen', 'schwein', 'rind', 'куриц', 'курин', 'мяс', 'свин', 'говя')
 const SLADKE = slova(

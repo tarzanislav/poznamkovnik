@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Pridanie fotiek do poznámky (a jednej k receptu, 0021): z fotoaparátu, zo súboru, zo schránky, pretiahnutím aj z inej aplikácie.
 
-import type { Poznamka } from '@poznamkovnik/jadro'
+import type { Id, Poznamka, Priestor } from '@poznamkovnik/jadro'
 import { jadro, skus } from '../../../lib/app.svelte'
 import { zaznamenajChybu } from '../../../lib/chyby'
 import { oznam, oznamChybu } from '../../../lib/toasty.svelte'
@@ -48,4 +48,28 @@ export async function pridajFotky(subory: readonly File[], p: Pick<Poznamka, 'id
   else if (vsetky.length > volnych) oznam(t.vPoznamke(V_POZNAMKE))
   else if (vsetky.length > NARAZ) oznam(t.naraz(NARAZ))
   return ulozene
+}
+
+/**
+ * Poznámka, ktorá vznikne rovno s fotkou (0025). Založí sa, až keď je fotka pripravená, a keď sa fotka neuloží, nič po nej
+ * neostane. `undefined`: nepodarilo sa, človek už vie prečo.
+ */
+export async function zalozSFotkou(subor: File, priestor: Priestor, nazov: string): Promise<{ readonly poznamka: Id; readonly fotka: Id } | undefined> {
+  const t = ftxt()
+  let f: PripravenaFotka
+  try {
+    f = await pripravFotku(subor)
+  } catch (chyba) {
+    zaznamenajChybu(chyba)
+    return void oznamChybu(t.neotvorila)
+  }
+  const p = await skus(() => priestor.poznamky.vytvor({ nazov }, { okruh: 'vsetci' }))
+  if (!p) return undefined
+  const v = await skus(() => jadro().prilohy.uloz(f.obsah, f.nahlad, { priestor: p.priestor, okruh: p.okruh, druh: 'poznamka', id: p.id }, { sirka: f.sirka, vyska: f.vyska }))
+  if (!v) {
+    await priestor.poznamky.zmaz(p.id).catch(zaznamenajChybu)
+    return undefined
+  }
+  if (!v.zdielana) oznam(`${t.plno} ${t.plnoRada}`, { ms: 15_000 })
+  return { poznamka: p.id, fotka: v.id }
 }

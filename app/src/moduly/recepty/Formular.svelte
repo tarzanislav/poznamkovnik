@@ -12,6 +12,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Segment from '../../prvky/Segment.svelte'
+  import { type Cast, CASTI, castVlastneho, sCastou, zvolenaCast } from './kategorie'
   import OknoFotky from './OknoFotky.svelte'
   import OknoVlozenia from './OknoVlozenia.svelte'
   import Porcie from './Porcie.svelte'
@@ -32,6 +33,8 @@
   let postup = $state(untrack(() => recept?.kroky.map((k) => k.text).join('\n\n') ?? ''))
   let porcie = $state(untrack(() => recept?.porcie ?? PORCIE))
   let odkaz = $state(untrack(() => recept?.zdroj_odkaz ?? ''))
+  /** Bez voľby človeka ukazuje odhad, ktorý sa mení s tým, čo píše, a nikam sa neukladá. */
+  let zvolena = $state<Cast | undefined>(untrack(() => recept && zvolenaCast(recept.stitky)))
   let komu = $state<'rodina' | 'ja'>('rodina')
   let vklada = $state<'text' | 'fotka'>()
   let pole = $state<HTMLInputElement>()
@@ -42,16 +45,19 @@
   const prazdny = $derived([nazov, suroviny, postup, odkaz].every((x) => x.trim() === ''))
   const naVyber = $derived(!recept && zdroj.rodina !== undefined && zdroj.priestory.length > 1)
 
+  const odhadnuta = $derived(castVlastneho({ nazov, suroviny: rozoberSuroviny(suroviny).map((s) => ({ ...s, id: '' })), stitky: [] }))
+
   /** Otvoriť sa smie len webová adresa. */
   const adresa = (t: string): string | undefined => (/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(t.trim()) && URL.canParse(t.trim()) ? t.trim() : undefined)
 
-  function zPoli(): Pick<NovyRecept, 'nazov' | 'porcie' | 'suroviny' | 'kroky' | 'zdroj_odkaz'> {
+  function zPoli(): Pick<NovyRecept, 'nazov' | 'porcie' | 'suroviny' | 'kroky' | 'stitky' | 'zdroj_odkaz'> {
     const url = adresa(odkaz)
     return {
       nazov: nazov.trim() || rtxt().zapis.bezNazvu,
       porcie,
       suroviny: priradId(zaklad?.suroviny ?? [], rozoberSuroviny(suroviny), (s) => normalizuj(s.nazov)),
       kroky: priradId(zaklad?.kroky ?? [], krokyZTextu(postup).map((text): NovyRecept['kroky'][number] => ({ text })), (k) => k.text),
+      stitky: sCastou(zaklad?.stitky ?? [], zvolena),
       ...(url ? { zdroj_odkaz: url } : {}),
     }
   }
@@ -61,7 +67,7 @@
     const nove = zPoli()
     if (!zaklad) {
       const kam = (naVyber && komu === 'ja' ? zdroj.priestory.find((p) => p !== zdroj.rodina) : zdroj.rodina) ?? jadro().sukromny!
-      zaklad = await kam.recepty.vytvor({ ...nove, jedla_dna: [], stitky: [] })
+      zaklad = await kam.recepty.vytvor({ ...nove, jedla_dna: [] })
       return
     }
     const { recepty } = jadro().priestor(zaklad.priestor)!
@@ -158,6 +164,12 @@
     {#if odkaz || recept?.zdroj_odkaz}
       <label><span class="popis-pola">{rtxt().zapis.odkaz}</span><input class="pole" type="url" bind:value={odkaz} autocomplete="off" /></label>
     {/if}
+    {#if !prazdny}
+      <div>
+        <span class="popis-pola">{rtxt().kategorie.nadpis}</span>
+        <Segment popis={rtxt().kategorie.nadpis} hodnota={zvolena ?? odhadnuta} zmena={(v) => (zvolena = v)} moznosti={CASTI.map((id) => ({ id, text: rtxt().kategorie.casti[id] }))} />
+      </div>
+    {/if}
     {#if naVyber}
       <div>
         <span class="popis-pola">{rtxt().detail.komu}</span>
@@ -186,16 +198,21 @@
     padding: calc(var(--hore) + 6px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) max(var(--m-6), var(--pod-oznamom, 0px)) calc(var(--kraj) + var(--vlavo));
     overflow-y: auto;
   }
+  /* Pri veľkom písme na úzkej obrazovke prejde „Hotovo“ pod nadpis, aby sa v ňom nelámali slová. */
   header {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     align-items: center;
     margin: 0 0 var(--m-3) -10px;
   }
   h1 {
     flex: 1;
-    min-width: 0;
+    min-width: min-content;
     font-size: min(var(--p-5), 7.4vw);
+  }
+  header .hlavne {
+    margin-left: auto;
   }
   form {
     display: grid;

@@ -193,7 +193,7 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 
 ### M13 Recepty a jedálniček
 
-- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, do, jednotka }`, `do` je horný koniec rozsahu), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`), mapa `prilohy_info` (§9; vlastná fotka, 0021). Pole `priloha` v hlavičke je vyhradené a prázdne
+- dokument `recept`: `hlavicka` { `nazov`, `priloha`, `porcie`, `priprava_min`, `varenie_min`, `narocnost`, `jedla_dna` {…}, `stitky` {…}, `zdroj_nazov`, `zdroj_odkaz`, `licencia`, `kopia_z`, `zmazane` }, `suroviny` (`LoroMovableList`: `id`, `nazov`, `mnozstvo` (nedeliteľné `{ pocet, do, jednotka }`, `do` je horný koniec rozsahu), `poznamka`, `surovina`, `volitelna`, `skupina`), `kroky` (`LoroMovableList`: `id`, `text`), mapa `prilohy_info` (§9; vlastná fotka, 0021). Pole `priloha` v hlavičke je vyhradené a prázdne. V `stitky` je od 0.6.0 kategória ako `cast:<kľúč>` (0012); iné hodnoty sa nechávajú tak
 - Úprava receptu porovná suroviny a kroky podľa `id`: zmení zmenené, pridá nové, odstráni chýbajúce, presunie presunuté. Nikdy nenahrádza celý zoznam.
 - Recepty štartovacej zbierky sú súčasť aplikácie a nesynchronizujú sa.
 - `kuchyna.recepty` (mergeable mapa, kľúč = Id receptu): `hodnotenie`, `poznamky`, `uvarene` {dátumy} – dva razy v jeden deň sa počíta raz. Zatiaľ sa nezakladá (0012)
@@ -205,9 +205,10 @@ Plán upozornení si dni odvodí z týchto záznamov; samostatné pripomienky z 
 Jeden dokument `nastenka` v každom priestore (0025), v rodine v okruhu `vsetci`:
 
 - koreň `nastenky`: Id → `nazov`, `symbol`, `farba`, `poradie`. Nástenka s Id `hlavna` je vždy, aj keď v dokumente nie je.
-- koreň `karticky`: Id → `nastenka`, `druh` (`odkaz`, `kod`, `oznam`, `vec`), `nazov`, `text`, `adresa`, `typ_kodu`, `vec_druh`, `vec_id`, `vec_kde`, `symbol`, `farba`, `poradie`, `do` (posledný deň).
+- koreň `karticky`: Id → `nastenka`, `druh` (`odkaz`, `kod`, `oznam`, `vec`), `nazov`, `text`, `adresa`, `typ_kodu`, `vec_druh`, `vec_id`, `vec_kde`, `fotka`, `symbol`, `farba`, `poradie`, `do` (posledný deň).
 - `vec_druh`: `zoznam`, `poznamka`, `pripomienka`, `recept`, `osoba` (`vec_id` je Id človeka alebo príležitosti, len v súkromnom priestore), `jedalnicek` (`vec_id` je vždy `jedalnicek`) a zatiaľ nepoužitý `termin`.
 - Pripnutá vec sa neopisuje, len sa na ňu ukazuje. `vec_kde: rodina` má len kartička v súkromnom priestore; bez neho je vec v tom istom priestore ako kartička. Pri kópii priestoru sa `vec_id` zmení na Id skopírovanej veci.
+- `fotka` (nepovinné, od 0.6.0, len pri `vec_druh: poznamka`) je Id fotky z tej istej poznámky, ktorú kartička ukáže namiesto textu. Fotka patrí ďalej poznámke, kartička na ňu len ukazuje. Bez tohto poľa sa žiadna fotka neukáže, ani keď ju pripnutá poznámka má; keď ju z poznámky niekto odstráni, iná ju nenahradí. Staršia verzia pole nečíta a ukáže názov a text poznámky; pri úprave, presune ani odchode z rodiny ho nezmaže. V zálohe, ktorú urobí staršia verzia, pole nie je: po obnovení je z kartičky bežná pripnutá poznámka, fotka v nej ostane. Dovoz zo zálohy dá fotke nové Id a kartičke ho prepíše.
 - Druh, ktorý verzia nepozná, a odkaz s nebezpečnou adresou sa ukážu ako oznam s názvom; v dátach ostanú.
 
 ### M14 Rozpočet

@@ -1030,6 +1030,8 @@ export interface Karticka extends Zaznam {
   readonly vec_id?: Id;
   /** `rodina`: kartička na mojej nástenke ukazuje na vec v rodine. Inak je vec v tom istom priestore ako kartička. */
   readonly vec_kde?: 'rodina';
+  /** Len pri `vec_druh: poznamka`: fotka z tej poznámky, ktorú kartička ukáže namiesto textu. Bez neho sa fotka neukáže. */
+  readonly fotka?: IdPrilohy;
   readonly symbol?: string;
   readonly farba?: number;
   readonly poradie: string;
@@ -1078,6 +1080,7 @@ export interface Recept extends Zaznam {
   readonly varenie_min?: number;
   readonly narocnost?: 1 | 2 | 3;
   readonly jedla_dna: readonly JedloDna[];
+  /** Kategória ako `cast:<kľúč>` (0012); hodnoty, ktoré aplikácia nepozná, nechá tak. */
   readonly stitky: readonly string[];
   readonly zdroj_nazov?: string;
   readonly zdroj_odkaz?: string;

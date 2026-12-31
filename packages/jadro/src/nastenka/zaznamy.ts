@@ -50,6 +50,8 @@ export function overKarticku(z: Surovy, nova: boolean): void {
   if (nova ? druh === 'kod' : !chyba(z['typ_kodu'])) if (!(TYPY_KODOV as readonly unknown[]).includes(z['typ_kodu'])) zle('typ_kodu')
   if (nova && druh === 'vec' && (!(DRUHY_PRIPNUTYCH as readonly unknown[]).includes(z['vec_druh']) || !jeText(z['vec_id'], 100) || z['vec_id'] === '')) zle('vec')
   if (!chyba(z['vec_kde']) && z['vec_kde'] !== 'rodina') zle('vec_kde')
+  // Fotku ukáže len kartička, ktorá si ju vypýtala; iná vec než poznámka ju nemá.
+  if (!chyba(z['fotka']) && (!jeText(z['fotka'], 100) || z['fotka'] === '' || (nova && z['vec_druh'] !== 'poznamka'))) zle('fotka')
   if (!chyba(z['do']) && !/^\d{4}-\d{2}-\d{2}$/u.test(String(z['do']))) zle('do')
   overVzhlad(z)
 }

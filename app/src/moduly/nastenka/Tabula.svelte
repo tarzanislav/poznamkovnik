@@ -21,7 +21,7 @@
 
   const k = $derived(karticky.find((x) => x.id === jedna))
   const i = $derived(k ? karticky.indexOf(k) : -1)
-  const nazov = (x: Karticka) => x.nazov || (x.druh === 'kod' ? (menoWifi(x.text ?? '') ?? natxt().druhy.kod) : x.adresa ? kamVedieOdkaz(x.adresa) : '')
+  const nazov = (x: Karticka) => x.nazov || (x.fotka ? natxt().fotka : x.druh === 'kod' ? (menoWifi(x.text ?? '') ?? natxt().druhy.kod) : x.adresa ? kamVedieOdkaz(x.adresa) : '')
   const ukaz = (x: Karticka | undefined) => (x ? vymen('nastenka', videna.kluc, 'tabula', x.id) : vymen('nastenka', videna.kluc, 'tabula'))
   const skonci = () => spat('nastenka', videna.kluc)
   /** Kto z nástenky otvoril rovno jednu kartičku (karta v obchode), späť ide na nástenku, nie na jej premietanie. */
@@ -68,13 +68,13 @@
   </header>
   <Odpocet bind:vybera />
   {#if k}
-    <section class="jedna pastel{k.farba ?? 7}" aria-label={nazov(k)}>
+    <section class="jedna pastel{k.farba ?? 7}" class:sfotkou={k.fotka !== undefined} aria-label={nazov(k)}>
       {#if k.druh === 'odkaz' || k.druh === 'kod'}
         <div class="kod"><Kod text={k.druh === 'odkaz' ? k.adresa! : k.text!} typ={k.druh === 'odkaz' ? 'qr' : k.typ_kodu!} popis={nazov(k)} /></div>
       {/if}
       <div class="slova">
         {#if k.druh === 'vec'}
-          <div class="vec"><PripnutaVec karticka={k} priestor={videna.priestor} {dnes} velka /></div>
+          <div class="vec"><PripnutaVec karticka={k} priestor={videna.priestor} {dnes} naTabuli velka /></div>
         {:else}
           {#if k.symbol}<span class="znak"><Symbol meno={k.symbol} farba={k.farba} /></span>{/if}
           <h2>{nazov(k)}</h2>
@@ -91,10 +91,10 @@
   {:else}
     <ul style:--v="{velkost}vmin">
       {#each karticky as x (x.id)}
-        <li class="pastel{x.farba ?? 7}" class:siroka={x.druh === 'vec'}>
+        <li class="pastel{x.farba ?? 7}" class:siroka={x.druh === 'vec' && x.fotka === undefined}>
           <span class="paska" aria-hidden="true"></span>
           {#if x.druh === 'vec'}
-            <div class="vec"><PripnutaVec karticka={x} priestor={videna.priestor} {dnes} otvor={() => ukaz(x)} /></div>
+            <div class="vec"><PripnutaVec karticka={x} priestor={videna.priestor} {dnes} naTabuli otvor={() => ukaz(x)} /></div>
           {:else}
             {#if x.druh === 'odkaz'}<a class="dlazdica" href={x.adresa} target="_blank" rel="noopener noreferrer">{@render vnutro(x)}</a>{:else}<button class="dlazdica" onclick={() => ukaz(x)}>{@render vnutro(x)}</button>{/if}
             {#if x.druh === 'odkaz'}<button class="tl-ikona qr" aria-label="{natxt().ukazatKod}: {nazov(x)}" title={natxt().ukazatKod} onclick={() => ukaz(x)}><Ikona meno="qr" velkost={30} /></button>{/if}
@@ -131,7 +131,8 @@
   h1 {
     flex: 1;
     min-width: 0;
-    font-size: clamp(1.6rem, 4.6vmin, 4rem);
+    /* Dvojnásobné písmo na úzkom telefóne: vedľa dvoch tlačidiel sa slovo „Nástenka“ musí zmestiť celé. */
+    font-size: min(clamp(1.6rem, 4.6vmin, 4rem), 10.5vw);
     overflow-wrap: anywhere;
   }
   ul {
@@ -251,6 +252,25 @@
   }
   .slova .vec {
     font-size: clamp(1.1rem, 3vmin, 2.4rem);
+  }
+  /* Fotka vyplní celú kartičku, názov a tlačidlo sú pod ňou. */
+  .sfotkou {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: 2vmin;
+  }
+  .sfotkou .slova,
+  .sfotkou .vec {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+  }
+  .sfotkou .tlacidla {
+    justify-content: center;
+    margin-top: 0;
   }
   h2 {
     font-size: clamp(1.8rem, 8vmin, 7rem);

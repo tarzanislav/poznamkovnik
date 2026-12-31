@@ -15,3 +15,8 @@ export const nacitajPridanie = async () => {
   const [m] = await Promise.all([import('./pridaj'), pripravTexty()])
   return m.pridajFotky
 }
+/** Poznámka rovno s fotkou, na nástenku. */
+export const nacitajZalozenie = async () => {
+  const [m] = await Promise.all([import('./pridaj'), pripravTexty()])
+  return m.zalozSFotkou
+}

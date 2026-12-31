@@ -8,6 +8,7 @@ import { adresaOdkazu, kamVedieOdkaz } from '../src/nastenka'
 import { type Karticka, type Novy, type Odkaz, PRIPNUTY_JEDALNICEK } from '../src/rozhranie'
 import { rozbalZip } from '../src/zip'
 import { pockaj, simulovanyCas } from './pomocky/cas'
+import { bajty, obrazok, vidi } from './pomocky/fotky'
 import { dveZariadenia, polozky, rodina, rodinny, sukromny } from './pomocky/scenare'
 import { ServerVPamati } from './pomocky/server'
 import { Zariadenie, zosynchronizovane } from './pomocky/zariadenie'
@@ -179,5 +180,49 @@ describe('Nástenka', () => {
     expect(k).toHaveLength(3)
     expect(k.find((x) => x.nazov === 'Nákup')).toMatchObject({ druh: 'vec', vec_id: m.zoznamy.predvoleny.hodnota() })
     expect(k.every((x) => x.vec_kde === undefined)).toBe(true)
+  })
+  test('N7 fotka na kartičke: ukáže ju len pole, ktoré ju pomenúva; prežije úpravu, odchod z rodiny aj zálohu; neznáme pole prežije úpravu a odchod', async () => {
+    const { a, b } = await rodina({ b: 'dospely' })
+    const f = rodinny(a)
+    const s_fotkou = async (nazov: string): Promise<{ readonly id: string; readonly fotka: string; readonly velka: Blob; readonly nahlad: Blob }> => {
+      const { id, priestor } = await pockaj(f.poznamky.vytvor({ nazov }))
+      const [velka, nahlad] = [obrazok(50_000), obrazok(20_000)]
+      const fotka = await pockaj(a.jadro.prilohy.uloz(velka, nahlad, { priestor, druh: 'poznamka', id }, { sirka: 1200, vyska: 1600 }))
+      return { id, fotka: fotka.id, velka, nahlad }
+    }
+    const [plagat, stara] = [await s_fotkou('Plagát'), await s_fotkou('Doklad')]
+    const vec = (z: { readonly id: string }, navyse: Partial<Karticka> = {}): Partial<Karticka> => ({ druh: 'vec', vec_druh: 'poznamka', vec_id: z.id, ...navyse })
+    const k = await pockaj(f.nastenky.karticky.pridaj(karticka('foto', vec(plagat, { fotka: plagat.fotka }))))
+    await pockaj(f.nastenky.karticky.pridaj(karticka('bežná', vec(stara))))
+    for (const zle of [{ fotka: '' }, { fotka: 'x'.repeat(101) }, { fotka: 'x', vec_druh: 'zoznam' as const }, { fotka: 'x', druh: 'oznam' as const, vec_druh: undefined as never }]) await expect(pockaj(f.nastenky.karticky.pridaj(karticka('x', vec(plagat, zle))))).rejects.toMatchObject({ kod: 'neplatne' })
+    // Pole, ktoré táto verzia nepozná, má pre ňu ten istý osud ako `fotka` pre staršiu.
+    await pockaj(f.nastenky.karticky.zmenZaznam(k.id, 'uprav', (m) => m.set('z_buducnosti', 'ostane')))
+    await zosynchronizovane(a, b)
+    // Úprava a „Dať navrch“ na druhom zariadení.
+    await pockaj(rodinny(b).nastenky.karticky.uprav(k.id, { farba: 2, poradie: 'x', nazov: '' }))
+    await zosynchronizovane(a, b)
+    const surove = async (p: ReturnType<typeof rodinny>): Promise<unknown[]> => {
+      const { id } = (await pockaj(p.nastenky.karticky.vsetky.pripravene())).find((x) => x.fotka !== undefined)!
+      return pockaj(p.nastenky.karticky.zmenZaznam(id, 'videne', (m) => [m.get('fotka'), m.get('z_buducnosti'), m.get('farba'), m.get('poradie')]))
+    }
+    const vsetko = [plagat.fotka, 'ostane', 2, 'x']
+    expect(await surove(f)).toEqual(vsetko)
+    const nesmie = async (p: ReturnType<typeof rodinny>): Promise<void> => expect((await pockaj(p.nastenky.karticky.vsetky.pripravene())).find((x) => x.nazov === 'bežná'), 'bežne pripnutá poznámka fotku neukáže').not.toHaveProperty('fotka')
+    await nesmie(f)
+
+    const zip = await pockaj(a.jadro.zaloha.exportuj())
+    await pockaj(b.jadro.rodina.opusti({ kopia: true }))
+    const c = new Zariadenie('C', new ServerVPamati())
+    await c.novyUcet()
+    await pockaj(c.jadro.zaloha.importuj(zip))
+    for (const [kde, z] of [['po odchode z rodiny', b], ['zo zálohy', c]] as const) {
+      const p = sukromny(z)
+      const u = (await pockaj(p.nastenky.karticky.vsetky.pripravene())).find((x) => x.fotka !== undefined)!
+      // V súbore zálohy sú len polia, ktoré jej verzia pozná; dovezená fotka má nové Id a kartička ide za ňou.
+      expect(await surove(p), kde).toEqual(z === c ? [u.fotka, undefined, 2, 'x'] : vsetko)
+      await nesmie(p)
+      expect((await pockaj(p.poznamky.hlavicky.pripravene())).find((x) => x.id === u.vec_id), kde).toMatchObject({ nazov: 'Plagát', prilohy: [u.fotka] })
+      expect(await vidi(z, u.fotka!, u.vec_id), `${kde}: obrázok je pri kópii`).toEqual(await bajty(z === c ? plagat.velka : plagat.nahlad))
+    }
   })
 })
