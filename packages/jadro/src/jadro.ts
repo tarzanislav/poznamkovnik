@@ -2,7 +2,7 @@
 //
 // Zloženie jadra: úložisko, dokumenty, priestory, synchronizácia a účet za rozhraním `Jadro`.
 
-import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, rovnakeBajty } from '@poznamkovnik/protokol'
+import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, naB64, type Ochrana, rovnakeBajty } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { Chyba } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
@@ -50,7 +50,7 @@ import type {
   Zariadenie,
 } from './rozhranie'
 import { NASTAVENIE_NAKUPU, NASTAVENIE_PRIDELENYCH } from './rozhranie'
-import { overKartu } from './sifrovanie/karta'
+import { overKartu, type Podpisujuci } from './sifrovanie/karta'
 import { idDokumentu, type KluceUctu, nahodneIdDokumentu } from './sifrovanie/kluce'
 import { hkdf, nahodne } from './sifrovanie/primitiva'
 import { Retaz } from './sifrovanie/retaz'
@@ -67,6 +67,7 @@ import { UdajeUctu, UlozenieMiestne, UlozenieVDokumente } from './ucet/dokument'
 import type { ZaznamKlucenky } from './ucet/klucenka'
 import type { ParovanieUctu } from './ucet/pripojenie'
 import { StavRodiny } from './ucet/stav-rodiny'
+import { Ochrana2 } from './ucet/ochrana'
 import { korenZKodu, nahrajZalohu, stavZalohy, zmazZalohu } from './ucet/zachrana'
 import { nacitajRodinu, type NoveZariadenie, type TotoZariadenie, ulozRodinu, upracStaryUcet, vyprazdniUschovu } from './ucet/zariadenie'
 import type { Databaza, RiadokDokumentu, RiadokPriestoru } from './ulozisko/databaza'
@@ -160,6 +161,7 @@ export class JadroImpl implements Jadro {
 
   private constructor(v: VstupJadra, jeAutor: boolean) {
     this.#v = v
+    this.#ochrana2 = new Ochrana2(v.z)
     this.#nastaveniaZariadenia = v.nastavenia ?? new NastaveniaZariadenia(v.db)
     this.spravca = new SpravcaDokumentov(v.db, {
       zmena: (d) => this.#zmena(d),
@@ -497,6 +499,9 @@ export class JadroImpl implements Jadro {
         zariadenie: this.#z.kluce,
         karta: this.#z.karta,
         osvedcenie: this.#z.osvedcenie,
+        ochrana2: this.#ochrana2,
+        ochranaUctu: () => this.#ochranaUctu(),
+        zmenaOchrany: () => void this.#udaje.zapisOchranu(this.#ochrana2.ucet).catch(() => {}),
         teraz: this.teraz,
         jeSiet: () => this.#v.p.jeSiet(),
         smieSpojenie: () => this.#smieSpojenie(id),
@@ -570,6 +575,9 @@ export class JadroImpl implements Jadro {
     const { id, odlozene } = u.zachrana()
     this.#kodOdlozeny.nastav(id !== undefined && id === odlozene)
     this.#prepocitajZariadenia()
+    // Že účet prešiel, vie aj z vlastného dokumentu, nielen od servera; cudziemu odtlačku neverí (0026 §4.1).
+    const { odtlacok } = u.ochrana()
+    if (odtlacok !== undefined && this.#ochranaUctu() === 1 && odtlacok === naB64(this.#ochrana2.ucet.odtlacok)) void this.#sukromny?.sync.maOchranu2().catch(() => {})
     if (!this.#z.spolocne) void this.#zosuladRodinu(undefined).catch(() => {})
   }
 
@@ -861,7 +869,7 @@ export class JadroImpl implements Jadro {
     await z.sync.spojenie()
     if (z.sync.riadok.zmazany !== undefined) return
     over()
-    await z.sync.posliVyrok('zmaz_priestor', vyrokZmazPriestor(this.#z.ucet.identita, z.priestor.kontext.id, this.teraz()))
+    await z.sync.posliVyrok('zmaz_priestor', vyrokZmazPriestor(z.sync.ochrana === 2 ? this.#ochrana2.ucet : this.#z.ucet.identita, z.priestor.kontext.id, this.teraz()))
   }
 
   /** Po odchode alebo zmazaní rodiny: kľúče aj miestne údaje rodiny preč. */
@@ -919,7 +927,7 @@ export class JadroImpl implements Jadro {
         await Promise.all(zijuce().map((x) => x.sync.spojenie()))
         const zlozky = zijuce()
         const cas = this.teraz()
-        const vyrok = vyrokZablokuj(this.#z.ucet.identita, id, cas)
+        const vyrok = vyrokZablokuj(this.#podpisujuci(), id, cas)
         for (const x of zlozky) await x.sync.posliVyrok('zablokuj', vyrok)
         this.#zServera.set(id, { naposledy: this.#zServera.get(id)?.naposledy ?? cas, zablokovane: cas })
         this.#prepocitajZariadenia()
@@ -965,12 +973,34 @@ export class JadroImpl implements Jadro {
     }
   }
 
+  /** Kľúče ochrany 2 tohto zariadenia; vypočítajú sa, až keď ich niečo potrebuje. */
+  readonly #ochrana2: Ochrana2
+  /** Spoločné zariadenie súkromný priestor nemá, jeho ochranu určuje rodina. */
+  #ochranaUctu(): Ochrana {
+    return (this.#sukromny ?? this.#rodina)?.sync.ochrana ?? 1
+  }
+  #podpisujuci(): Podpisujuci {
+    return this.#ochranaUctu() === 2 ? this.#ochrana2.ucet : this.#z.ucet.identita
+  }
+
+  /**
+   * Prejde so súkromným priestorom na ochranu 2 (0026 §4.1). Nevratné; moje zariadenia so staršou verziou sa potom
+   * pripoja až po aktualizácii. Potrebuje server.
+   */
+  async prejdiNaOchranu2(): Promise<void> {
+    const s = this.#sukromny
+    if (s === undefined) throw new Chyba('bez_prava')
+    await s.sync.spojenie()
+    if (s.sync.ochrana === 1) await s.sync.posliVyrok('povys', this.#ochrana2.karta.bajty)
+    // Zálohu prepíše `#overZalohu` po najbližšom dočítaní; keby sa to nestihlo, zopakuje sa.
+  }
+
   async #vymenKod(): Promise<string> {
     const stary = this.#udaje.zachrana().id
     const kod = novyKod()
-    const { koren, identita } = this.#z.ucet
+    const { koren } = this.#z.ucet
     // Najprv nová záloha, až potom sa zruší stará: v každej chvíli platí aspoň jeden kód.
-    await this.#siet(() => nahrajZalohu(this.#v.p, kod, identita, koren))
+    await this.#siet(() => nahrajZalohu(this.#v.p, kod, this.#podpisujuci(), koren))
     await this.#v.p.uschova.uloz(USCHOVA.zachrannyKod, kod)
     // Starý kód mohol niekto odpísať. Že ho treba zrušiť, si zariadenie pamätá, kým sa to nepodarí.
     if (stary !== undefined) await this.#db.zapis(['miestne'], async (t) => t.uloz('miestne', [...new Set([...zoznamTextov(await t.daj('miestne', this.#zrusit)), stary])], this.#zrusit))
@@ -988,19 +1018,19 @@ export class JadroImpl implements Jadro {
     for (const id of ids) {
       // Pád pred zápisom nového kódu: ten v zozname je stále platný a ruší sa až po výmene.
       if (id === this.#udaje.zachrana().id) continue
-      await zmazZalohu(this.#v.p, id, this.#z.ucet.identita)
+      await zmazZalohu(this.#v.p, id, this.#podpisujuci())
       await this.#db.zapis(['miestne'], async (t) => t.uloz('miestne', zoznamTextov(await t.daj('miestne', this.#zrusit)).filter((x) => x !== id), this.#zrusit))
     }
   }
 
   /** Účet je celý dočítaný a záchranný kód v ňom nie je (chyba úložiska alebo pád pri zakladaní). */
   async #doplnKod(): Promise<void> {
-    const { koren, identita } = this.#z.ucet
+    const { koren } = this.#z.ucet
     const kod = await this.#v.p.uschova.nacitaj(USCHOVA.zachrannyKod)
     const stav = kod === undefined ? 'zrusena' : await stavZalohy(this.#v.p, kluceZachrany(kod).id)
     if (kod !== undefined && stav !== 'zrusena') {
       // Zálohu ešte nemá: staršia verzia ho človeku mohla ukázať a on si ho odpísal, preto začne platiť práve ten.
-      if (stav === 'chyba') await nahrajZalohu(this.#v.p, kod, identita, koren)
+      if (stav === 'chyba') await nahrajZalohu(this.#v.p, kod, this.#podpisujuci(), koren)
       // V úschove mohol ostať aj kód iného účtu; ten tento účet nevráti.
       const zaloha = await korenZKodu(this.#v.p, kodNaText(kod))
       if (rovnakeBajty(zaloha.koren, koren)) return this.#udaje.ulozZachranu(kluceZachrany(kod).id, kod, koren)
@@ -1018,6 +1048,14 @@ export class JadroImpl implements Jadro {
       await this.#zrusStareZalohy().catch(() => {})
       const { id } = this.#udaje.zachrana()
       if (id === undefined) return await this.#doplnKod()
+      if (this.#ochranaUctu() === 2 && this.#udaje.ochrana().zaloha !== id) {
+        // Záloha z času pred prechodom: kým ju server spája len so starým kľúčom, dala by sa ním aj zmazať.
+        const kod = this.#udaje.rozbalKod(this.#z.ucet.koren)
+        if (kod !== undefined && kluceZachrany(kod).id === id && (await stavZalohy(this.#v.p, id)) !== 'zrusena') {
+          await nahrajZalohu(this.#v.p, kod, this.#podpisujuci(), this.#z.ucet.koren)
+          await this.#udaje.zapisOchranu({ odtlacok: this.#ochrana2.ucet.odtlacok, zaloha: id })
+        }
+      }
       const posledne = objekt(await this.#db.citaj(['miestne'], (t) => t.daj('miestne', 'zaloha')))
       if (posledne['id'] === id && this.teraz() - Number(posledne['cas']) < OVER_ZALOHU_PO) return
       const stav = await stavZalohy(this.#v.p, id)
@@ -1032,7 +1070,7 @@ export class JadroImpl implements Jadro {
       if (stav === 'chyba') {
         const kod = this.#udaje.rozbalKod(this.#z.ucet.koren)
         if (kod === undefined || kluceZachrany(kod).id !== id) return
-        await nahrajZalohu(this.#v.p, kod, this.#z.ucet.identita, this.#z.ucet.koren)
+        await nahrajZalohu(this.#v.p, kod, this.#podpisujuci(), this.#z.ucet.koren)
       }
       await this.#db.zapis(['miestne'], (t) => t.uloz('miestne', { id, cas: this.teraz() }, 'zaloha'))
     } finally {
@@ -1051,7 +1089,7 @@ export class JadroImpl implements Jadro {
       // Záloha až po účte: keby sa zmazanie účtu nepodarilo, záchranný kód musí ďalej platiť.
       await this.#zmazNaServeri(s)
       const { id } = this.#udaje.zachrana()
-      if (id !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, id, this.#z.ucet.identita))
+      if (id !== undefined) await this.#siet(() => zmazZalohu(this.#v.p, id, this.#podpisujuci()))
     }
     await this.#zmazZariadenie(undefined)
   }

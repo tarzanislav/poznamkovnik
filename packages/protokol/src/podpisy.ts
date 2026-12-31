@@ -471,11 +471,13 @@ export const textPrilohy = (priestor: IdHex, id: IdHex, dlzka: number, cas: numb
   new Zapisovac().ucel(UCEL.priloha).id(priestor).id(id).u32(dlzka).cas(cas).hotovo()
 
 /** `odtlacokZalohy` = SHA-256 novej zálohy; pri zmazaní SHA-256 prázdneho poľa. */
-export const textZachranaPrepis = (zachranaId: IdHex, odtlacokZalohy: Uint8Array, cas: number): Bajty =>
-  new Zapisovac().ucel(UCEL.zachranaPrepis).id(zachranaId).pevne(odtlacokZalohy, ODTLACOK).cas(cas).hotovo()
+export const textZachranaPrepis = (zachranaId: IdHex, odtlacokZalohy: Uint8Array, cas: number, ochrana: Ochrana = 1): Bajty =>
+  new Zapisovac().ucel(ucelPodpisu('zachranaPrepis', ochrana)).id(zachranaId).pevne(odtlacokZalohy, ODTLACOK).cas(cas).hotovo()
 
 export interface PrepisZachrany {
   readonly identitaPk: Bajty
+  /** Druhý kľúč identity, len pri ochrane 2: zálohu server nespája so žiadnym účtom, kartu k nej preto nemá. */
+  readonly identitaPq?: Bajty
   /** Musí byť vyšší než pri predošlom zápise, inak by sa dal zopakovať starý zápis. */
   readonly cas: number
   readonly podpis: Bajty
@@ -485,10 +487,20 @@ export interface PrepisZachrany {
 /** Telo `PUT /k/z:<zachrana_id>`. */
 export function kodujPrepisZachrany(p: PrepisZachrany): Bajty {
   if (p.zaloha.length > LIMITY.zaloha) throw poskodene('dĺžka zálohy')
-  return new Zapisovac().pevne(p.identitaPk, KLUC).cas(p.cas).pevne(p.podpis, PODPIS).premenne(p.zaloha).hotovo()
+  const z = new Zapisovac()
+  if (p.identitaPq !== undefined) z.pevne(p.identitaPq, PQ_PODPIS_PK)
+  return z.pevne(p.identitaPk, KLUC).cas(p.cas).pevne(p.podpis, p.identitaPq === undefined ? PODPIS : DLZKA_PODPISU2).premenne(p.zaloha).hotovo()
 }
+/** Najdlhšie telo formátu 1; formát 2 je vždy dlhší, preto značku nepotrebuje. */
+const NAJDLHSI_PREPIS1 = KLUC + 8 + PODPIS + 4 + LIMITY.zaloha
 export function dekodujPrepisZachrany(bajty: Uint8Array): PrepisZachrany {
   const c = new Citac(bajty)
+  if (bajty.length > NAJDLHSI_PREPIS1) {
+    const identitaPq = c.pevne(PQ_PODPIS_PK)
+    const p2 = { identitaPk: c.pevne(KLUC), identitaPq, cas: c.cas(), podpis: c.pevne(DLZKA_PODPISU2), zaloha: c.premenne(LIMITY.zaloha) }
+    c.koniec()
+    return p2
+  }
   const p = { identitaPk: c.pevne(KLUC), cas: c.cas(), podpis: c.pevne(PODPIS), zaloha: c.premenne(LIMITY.zaloha) }
   c.koniec()
   return p

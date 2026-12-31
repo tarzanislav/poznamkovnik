@@ -211,6 +211,22 @@ export class UdajeUctu {
     return this.u.zmen('kluce', (doc) => vymazZDokumentu(doc.getMap('klucenka'), priestor, this.teraz()))
   }
 
+  // ───────── Ochrana 2 (0026 §4.1) ─────────
+
+  /** Účet prešiel; `odtlacok` musí volajúci porovnať s vlastným. `zaloha`: ktorá záloha už má podpis 2. */
+  ochrana(): { readonly odtlacok?: string; readonly zaloha?: string } {
+    const o = objekt(this.u.citaj()['ochrana'])
+    return bezPrazdnych({ odtlacok: textAleboNic(o['odtlacok']), zaloha: textAleboNic(o['zaloha']) })
+  }
+  zapisOchranu(z: { readonly odtlacok: Uint8Array; readonly zaloha?: IdHex }): Promise<void> {
+    const nove = { odtlacok: naB64(z.odtlacok), ...(z.zaloha === undefined ? {} : { zaloha: z.zaloha }) }
+    const je = this.ochrana()
+    if (je.odtlacok === nove.odtlacok && (nove.zaloha === undefined || je.zaloha === nove.zaloha)) return Promise.resolve()
+    return this.u.zmen('ochrana', (doc) => {
+      for (const [k, h] of Object.entries(nove)) doc.getMap('ochrana').set(k, h)
+    })
+  }
+
   // ───────── Záchranný kód ─────────
 
   zachrana(): { readonly id?: IdHex; readonly zabaleny?: string; readonly odlozene?: string; readonly cas?: number } {

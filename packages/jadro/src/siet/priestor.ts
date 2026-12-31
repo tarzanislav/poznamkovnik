@@ -19,6 +19,7 @@ import {
   LIMITY,
   naHex,
   NULOVA_HLAVA,
+  type Ochrana,
   type PredzvestServera,
   type SpravaBudiky,
   type SpravaKlienta,
@@ -27,6 +28,7 @@ import {
   type TypSpravyKlienta,
   textAhoj,
   textZaloz,
+  VERZIA_OCHRANY2,
   VERZIA_PROTOKOLU,
   type VysledokObalky,
 } from '@poznamkovnik/protokol'
@@ -38,10 +40,12 @@ import { nahrobokNesedi } from '../dokumenty/spravca'
 import { exportPoCastiach, pokryva, type RozsahZmeny, rozsahZmeny, zBajtov } from '../dokumenty/verzie'
 import type { SpravaZvonceka } from '../pripomienky/zvoncek-servera'
 import type { KlucOkruhu } from '../sifrovanie/balik'
+import type { Podpisany } from '../sifrovanie/karta'
 import type { KluceUctu, KluceZariadenia } from '../sifrovanie/kluce'
 import { kodujNahrobok, NAJDLHSI_TEXT, zabal } from '../sifrovanie/obalky'
 import { nahodne, podpis, sha256 } from '../sifrovanie/primitiva'
 import { overZablokovanie, overZmazaniePriestoru } from '../sifrovanie/vyroky'
+import type { Ochrana2 } from '../ucet/ochrana'
 import type { PrijateZaznamy, StavRodiny } from '../ucet/stav-rodiny'
 import type { RiadokDokumentu, RiadokPriestoru } from '../ulozisko/databaza'
 import { Rad } from '../zamok'
@@ -62,6 +66,11 @@ export interface OkolieSynchronizacie {
   readonly zariadenie: KluceZariadenia
   readonly karta: Bajty
   readonly osvedcenie: Bajty
+  readonly ochrana2: Ochrana2
+  /** Ochrana môjho účtu: podľa nej, nie podľa priestoru, sa posudzujú výroky o mojich zariadeniach (0026 §4.1). */
+  ochranaUctu(): Ochrana
+  /** Server potvrdil, že môj súkromný priestor má ochranu 2. */
+  zmenaOchrany(): void
   teraz(): number
   /** Smie sa otvoriť ďalšie spojenie? Vráti čas, odkedy áno (0002 §9). */
   smieSpojenie(): number | undefined
@@ -167,6 +176,8 @@ export class SynchronizaciaPriestoru {
   #plne = false
 
   // ── Stav aktuálneho spojenia ──
+  /** Čím som sa na ňom preukázal. */
+  #protokol: Ochrana = 1
   #vitaj = false
   #posunHodin = 0
   #serverN: number | null = null
@@ -218,7 +229,7 @@ export class SynchronizaciaPriestoru {
   /** Dokument sa do dávky nezmestil celý. */
   #neuplna = false
   #zaznam: CakajuciZaznam | undefined
-  #vyrok: { readonly typ: 'zablokuj' | 'zmaz_priestor'; readonly vyrok: Bajty; readonly splnene: () => void; readonly zlyhalo: (e: unknown) => void; poslany: boolean } | undefined
+  #vyrok: { readonly typ: 'zablokuj' | 'zmaz_priestor' | 'povys'; readonly vyrok: Bajty; readonly splnene: () => void; readonly zlyhalo: (e: unknown) => void; poslany: boolean } | undefined
   readonly #cakajuNaPokoj = new Set<() => void>()
 
   constructor(
@@ -232,6 +243,10 @@ export class SynchronizaciaPriestoru {
 
   get id(): IdHex {
     return this.riadok.priestor
+  }
+  /** Najvyššia ochrana, o ktorej mám istotu; nižšiu už neprijmem. */
+  get ochrana(): Ochrana {
+    return this.rodina?.retaz.stav.ochrana ?? this.riadok.ochrana ?? 1
   }
   get stav(): StavPriestoru {
     return this.#stav
@@ -691,7 +706,7 @@ export class SynchronizaciaPriestoru {
         this.#odpovedal = true
         this.o.spojenieDoslo()
         this.#posunHodin = m.cas_servera - this.o.teraz()
-        if (m.protokol_min > VERZIA_PROTOKOLU || VERZIA_PROTOKOLU > m.protokol_max) {
+        if (m.protokol_min > VERZIA_OCHRANY2 || VERZIA_PROTOKOLU > m.protokol_max) {
           this.#staraVerzia(s)
           return
         }
@@ -755,6 +770,11 @@ export class SynchronizaciaPriestoru {
         if (m.na === 'odovzdaj_okruh') {
           this.#riadenieVLete = undefined
           this.#trebaOdovzdat.shift()
+        } else if (m.na === 'povys') {
+          await this.maOchranu2()
+          const cakal = this.#vyrok?.typ === 'povys' ? this.#vyrok : undefined
+          if (cakal !== undefined) this.#vyrok = undefined
+          cakal?.splnene()
         } else if (this.#vyrok?.typ === 'zablokuj') {
           this.#vyrok.splnene()
           this.#vyrok = undefined
@@ -775,9 +795,22 @@ export class SynchronizaciaPriestoru {
   #zalozenie: 'netreba' | 'skusit' | 'skusene' = 'netreba'
 
   #prihlas(s: Spojenie, m: SpravyServera['vyzva']): void {
-    const spolocne = { protokol: VERZIA_PROTOKOLU, aplikacia: this.o.aplikacia, osvedcenie: this.o.osvedcenie }
+    const preukaz = (ochrana: Ochrana) => {
+      this.#protokol = ochrana
+      const spolocne = { protokol: ochrana, aplikacia: this.o.aplikacia }
+      return ochrana === 2
+        ? { spolocne: { ...spolocne, osvedcenie: this.o.ochrana2.osvedcenie }, podpis: (text: Uint8Array) => this.o.ochrana2.podpis(text) }
+        : { spolocne: { ...spolocne, osvedcenie: this.o.osvedcenie }, podpis: (text: Uint8Array) => podpis(this.o.zariadenie.podpis.tajny, text) }
+    }
     if (m.generacia !== null && this.#zalozenie !== 'skusit') {
-      s.posli({ typ: 'ahoj', ...spolocne, podpis: podpis(this.o.zariadenie.podpis.tajny, textAhoj(this.id, m.nonce)) })
+      const ochrana = m.protokol_max >= 2 ? 2 : 1
+      // Ten istý priestor nemohol ochranu stratiť. Iný môže: server prišiel o údaje a založilo ho staré zariadenie.
+      if (ochrana < this.ochrana && m.generacia === this.riadok.generacia) {
+        this.#bezDokazu(s, 'priestor na serveri stratil ochranu 2')
+        return
+      }
+      const p = preukaz(ochrana)
+      s.posli({ typ: 'ahoj', ...p.spolocne, podpis: p.podpis(textAhoj(this.id, m.nonce, ochrana)) })
       return
     }
     if (this.#zalozenie === 'skusit') this.#zalozenie = 'skusene'
@@ -788,20 +821,34 @@ export class SynchronizaciaPriestoru {
       s.zavri()
       return
     }
-    const karta = this.rodina?.kluce.kartaZakladatela ?? this.o.karta
+    // Server z vydania pred ochranou 2: počká sa na nový, založiť priestor so slabšou by bol krok späť.
+    if (this.ochrana > m.protokol_max) {
+      this.#staraVerzia(s)
+      return
+    }
+    const p = preukaz(this.ochrana)
+    const karta = this.rodina?.kluce.kartaZakladatela ?? (this.ochrana === 2 ? this.o.ochrana2.karta.bajty : this.o.karta)
     const hlava = this.rodina?.retaz.hlava ?? NULOVA_HLAVA
     const druh = this.riadok.druh
     s.posli({
       typ: 'zaloz',
-      ...spolocne,
+      ...p.spolocne,
       druh,
       karta,
-      podpis: podpis(this.o.zariadenie.podpis.tajny, textZaloz(this.id, m.nonce, druh, karta, hlava)),
+      podpis: p.podpis(textZaloz(this.id, m.nonce, druh, karta, hlava, this.ochrana)),
       zaznamy: this.rodina?.retaz.zaznamy ?? [],
     })
   }
 
   async #prihlasene(s: Spojenie, m: SpravyServera['vitaj']): Promise<void> {
+    if (this.#protokol === 2 && this.rodina === undefined) await this.maOchranu2()
+    if (this.#protokol < this.ochrana) {
+      // Obnovený priestor ešte ochranu 2 nemá. Kým ju nedostane, nič sa neposiela ani nečíta a generácia sa nezapíše;
+      // server po prechode spojenie zavrie a ďalšie už bude po novom.
+      if (this.rodina === undefined) s.posli({ typ: 'povys', zaznam: this.o.ochrana2.karta.bajty })
+      else for (let n = (m.clenstvo_n ?? -1) + 1; n <= this.rodina.retaz.n; n++) s.posli({ typ: 'clenstvo', n, zaznam: this.rodina.retaz.zaznamy[n]! })
+      return
+    }
     if (this.riadok.generacia !== null && this.riadok.generacia !== m.generacia) await this.#obnovaZdola()
     if (this.riadok.generacia !== m.generacia) {
       this.riadok.generacia = m.generacia
@@ -880,7 +927,7 @@ export class SynchronizaciaPriestoru {
     const kod: KodChybyServera = m.kod
     switch (kod) {
       case 'zablokovane':
-        if (overZablokovanie(m.vyrok, this.o.ucet.identita.verejny, this.o.zariadenie.id) !== undefined) {
+        if (this.#mojeZablokovanie(m.vyrok)) {
           this.#zapnuta = false
           s.zavri()
           // Mimo radu správ: mazanie čaká, kým sa synchronizácia celá zastaví.
@@ -956,7 +1003,7 @@ export class SynchronizaciaPriestoru {
         return m.na !== 'zaloz'
       case 'bez_prava':
         if (m.na === 'clenstvo') this.#zlyhalZaznam(new Chyba('bez_prava'))
-        else if (m.na === 'zablokuj' || m.na === 'zmaz_priestor') {
+        else if (m.na === 'zablokuj' || m.na === 'zmaz_priestor' || m.na === 'povys') {
           this.#vyrok?.zlyhalo(new Chyba('bez_prava'))
           this.#vyrok = undefined
         } else if (m.na === 'zaloz') return this.#bezDokazu(s, 'server odmietol moje právo')
@@ -973,6 +1020,24 @@ export class SynchronizaciaPriestoru {
         this.#oznacChybu()
         return true
     }
+  }
+
+  /** Kto o ochrane 2 svojho účtu vie, výrok podpísaný po starom neprijme z nijakého priestoru. Kto nevie, prijme oba. */
+  #mojeZablokovanie(vyrok: Uint8Array | undefined): boolean {
+    const { id } = this.o.zariadenie
+    if (this.o.ochranaUctu() === 1 && overZablokovanie(vyrok, this.o.ucet.identita.verejny, id) !== undefined) return true
+    return vyrok !== undefined && overZablokovanie(vyrok, this.o.ochrana2.karta, id) !== undefined
+  }
+
+  /**
+   * Server ma prihlásil po novom, prechod potvrdil, alebo to o účte povedalo iné moje zariadenie. Odvtedy sa po starom
+   * do súkromného priestoru neprihlásim.
+   */
+  async maOchranu2(): Promise<void> {
+    if (this.rodina !== undefined || this.riadok.ochrana === 2) return
+    this.riadok.ochrana = 2
+    await this.#ulozRiadok()
+    this.o.zmenaOchrany()
   }
 
   /** Tvrdenie servera, ktoré sa nedá overiť: nič sa nemaže, zariadenie sa správa ako offline (B3). */
@@ -1047,10 +1112,11 @@ export class SynchronizaciaPriestoru {
   }
 
   async #zmazanyPriestor(s: Spojenie, vyrok: Uint8Array | undefined): Promise<false> {
-    let vlastnik: Uint8Array | undefined = this.o.ucet.identita.verejny
+    let vlastnik: Podpisany | undefined = this.ochrana === 2 ? this.o.ochrana2.karta : this.o.ucet.identita.verejny
     if (this.rodina !== undefined) {
-      const clenovia = [...this.rodina.retaz.stav.clenovia.values()]
-      vlastnik = clenovia.length === 1 ? clenovia[0]!.identitaPk : undefined
+      const clenovia = [...this.rodina.retaz.stav.clenovia]
+      const posledny = clenovia.length === 1 ? clenovia[0]! : undefined
+      vlastnik = posledny && (this.rodina.retaz.karta2(posledny[0]) ?? posledny[1].identitaPk)
     }
     const dokaz = vlastnik === undefined ? undefined : overZmazaniePriestoru(vyrok, this.id, vlastnik)
     if (dokaz === undefined) return this.#bezDokazu(s, 'zmazanie priestoru bez platného výroku')
@@ -1244,7 +1310,7 @@ export class SynchronizaciaPriestoru {
   }
 
   /** Pošle výrok (zablokovanie, zmazanie priestoru); splní sa po potvrdení serverom. */
-  posliVyrok(typ: 'zablokuj' | 'zmaz_priestor', vyrok: Bajty): Promise<void> {
+  posliVyrok(typ: 'zablokuj' | 'zmaz_priestor' | 'povys', vyrok: Bajty): Promise<void> {
     if (!this.#vitaj || this.#spojenie === undefined) return Promise.reject(new Chyba('offline'))
     if (this.#vyrok !== undefined) return Promise.reject(new Chyba('ine', 'iný výrok ešte prebieha'))
     return new Promise((splnene, zlyhalo) => {
@@ -1432,7 +1498,8 @@ export class SynchronizaciaPriestoru {
     if (this.#retazMam()) for (const hotovo of [...this.#cakajuNaSpojenie]) hotovo()
     if (this.#vyrok !== undefined && !this.#vyrok.poslany) {
       this.#vyrok.poslany = true
-      s.posli({ typ: this.#vyrok.typ, vyrok: this.#vyrok.vyrok })
+      const { typ, vyrok } = this.#vyrok
+      s.posli(typ === 'povys' ? { typ, zaznam: vyrok } : { typ, vyrok })
     }
     const r = this.rodina
     if (r !== undefined && !this.#chyba) {
