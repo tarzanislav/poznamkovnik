@@ -29,7 +29,7 @@
   }
   div {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.9rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.1rem), 1fr));
     gap: 6px;
   }
   label {
@@ -58,19 +58,15 @@
   }
   .obrazok {
     display: grid;
+    grid-template-columns: 100%;
     place-items: center;
     width: 52px;
     height: 52px;
   }
-  .obrazok :global(> img) {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    filter: var(--cf);
-  }
   .text {
     max-width: 100%;
-    font-size: var(--p-2);
+    /* Dvojnásobné písmo na úzkom telefóne: dva obrázky vedľa seba a mená celé. */
+    font-size: min(var(--p-2), 6.8vw);
     line-height: 1.2;
     overflow-wrap: anywhere;
     hyphens: auto;

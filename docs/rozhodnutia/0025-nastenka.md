@@ -13,6 +13,7 @@
    - **Jedálniček** ukáže dnešok a dva ďalšie dni, na celej obrazovke týždeň. Recept, ktorý nevidí celá rodina, má na spoločnej nástenke názov, aký má v jedálničku.
    - **Dôležitý deň** ukáže názov, deň a „o 5 dní“, vek nie. Pripína sa človek (na kartičke je jeho najbližší sviatok) alebo príležitosť.
 5. **Fotka:** „Pridať na nástenku → Fotka“, odfotiť alebo vybrať, názov nemusí byť. Vznikne bežná poznámka s fotkou a pripne sa; podrobnosti sú v časti „Fotka ako kartička“.
+6. **Pochvala** pre jedného člena rodiny, len na Spoločnej; podrobnosti sú v časti „Pochvala“.
 
 Každá má symbol a farbu ako na lístku a môže mať posledný deň, po ktorom sa presunie medzi skončené. Čo z textu bude, rozozná aplikácia sama a dá sa to jedným ťuknutím zmeniť. Pod názvom odkazu je vždy vidno koniec skutočnej domény, lebo ten hovorí, komu stránka patrí.
 
@@ -87,7 +88,19 @@ Možnosti boli:
 1. **Zvolená: fotka z pripnutej poznámky.** „Odfotiť na nástenku“ založí poznámku s fotkou a pripne ju; kartička ukáže fotku namiesto textu. Jadro sa nemení, zmenšenie, limity, kôš, presun aj záloha sú hotové a 0.5.0 nič nestratí, len ukáže názov poznámky. Po odobratí kartičky ostane poznámka, ako pri každej pripnutej veci. Fotky z poznámok pripnutých skôr sa nesmú začať ukazovať samé, mohli by sa objaviť na tabuli; preto nové pole kartičky.
 2. **Fotka patrí kartičke.** Až keď bude v rodinách najmenej verzia, ktorá fotky kartičiek pri kópii a zálohe prenáša, teda dve vydania po sebe: prvé ich vie len preniesť, druhé aj pridať.
 
+## Pochvala
+
+- **Povedal vlastník** 31. 12. 2026: áno, chce ju. Je na poďakovanie, nie na súťaž: **žiadne body, poradie ani porovnávanie**, ani počet pochvál nikde nie je.
+- Komu (každý v rodine okrem mňa a spoločných zariadení), obrázok z dvanástich a nepovinných pár slov; štyri vety stačí ťuknúť. Pochváliť môže aj dieťa.
+- Vidí ju celá rodina, na kartičke je aj to, kto ju posiela. Pochválený ju má aj v Prehľade ako blok pod „Dnes“, kým ju nezavrie. Zavretie platí pre toto zariadenie (`m16.pochvaly`), kartička na nástenke ostáva.
+- Na nástenke je sedem dní aj s dňom pridania. Potom ide medzi skončené ako každá kartička s posledným dňom (`do`); samo sa nič nemaže.
+- Nič nezvoní a server o nej nevie: je to ďalšia kartička v zašifrovanom dokumente.
+- Verzia 0.5.0 ju ukáže ako oznam „Pochvala · Otec“ s textom a symbolom, po siedmich dňoch ju tiež presunie medzi skončené. Polia `komu` a `pochvala` pri úprave, poradí ani odchode z rodiny nestratí. V zálohe, ktorú urobí 0.5.0, nie sú a po obnovení je z pochvaly oznam. Zálohu z novšej verzie dovezie 0.5.0 bez pochvál, ostatné kartičky áno.
+- Id obrázkov sú natrvalo. Obrázok je `app/src/obrazky/pochvala-<id>.webp`, kým nie je, ukáže sa symbol (`app/src/lib/pochvaly.ts`).
+
 ## Overené
+
+- Pochvala medzi dvoma zariadeniami, na Prehľade pochváleného a po zavretí: `skusky/skusky.py`, časť b5; uloženie, odchod z rodiny a záloha: `packages/jadro/test/nastenka.test.ts`, N8. Úprava kartičky a odchod z rodiny vo verzii 0.5.0 s jej skutočným kódom v jednej rodine s novým, jednorazovo 31. 12. 2026.
 
 - Fotka na kartičke medzi dvoma zariadeniami, na tabuli, neúspešné uloženie a odstránená fotka: `skusky/skusky.py`, časť b5. Pole `fotka` po úprave, odchode z rodiny s kópiou a po obnovení zo zálohy: `packages/jadro/test/nastenka.test.ts`, N7.
 - Verzia 0.5.0 druhy `osoba` a `jedalnicek` pozná a prijme, len ich nevie ukázať: na kartičke píše „Táto vec tu už nie je.“, v údajoch ostane všetko.

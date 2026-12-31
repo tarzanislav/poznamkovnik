@@ -6,7 +6,7 @@
   import { skus } from '../../lib/app.svelte'
   import { denSuboru } from '../../lib/cas'
   import { nazovDlazdice } from '../../lib/dlazdice'
-  import { DNI_POCHVALY, obrazokPochvaly, type ObrazokPochvaly, POCHVALY, SYMBOLY_POCHVAL } from '../../lib/pochvaly'
+  import { DNI_POCHVALY, type IdPochvaly, POCHVALY, symbolPochvaly } from '../../lib/pochvaly'
   import { oznamSoSpat } from '../../lib/toasty.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
@@ -14,6 +14,7 @@
   import Okno from '../../prvky/Okno.svelte'
   import Znak from '../../prvky/Znak.svelte'
   import { inaFarba } from './logika'
+  import ObrazokPochvaly from './ObrazokPochvaly.svelte'
   import { natxt } from './texty.svelte'
   import { pridajKarticku } from './ukony'
 
@@ -33,7 +34,7 @@
     const text = slova.trim()
     zavri()
     // Názov a symbol sú pre verziu, ktorá pochvaly nepozná: ukáže ich ako oznam.
-    const co = { komu, pochvala: id, ...(clen ? { nazov: nazovDlazdice(natxt().pochvala.pre(clen.meno)) } : {}), ...(id in SYMBOLY_POCHVAL ? { symbol: SYMBOLY_POCHVAL[id as ObrazokPochvaly] } : {}) }
+    const co = { komu, pochvala: id, ...(clen ? { nazov: nazovDlazdice(natxt().pochvala.pre(clen.meno)) } : {}), symbol: symbolPochvaly(id).symbol }
     if (stara) return void (await skus(() => priestor.nastenky.karticky.uprav(stara.id, { ...co, text: text || null } as never)))
     const posledny = new Date()
     posledny.setDate(posledny.getDate() + DNI_POCHVALY - 1)
@@ -47,7 +48,7 @@
   }
 </script>
 
-{#snippet kresba(id: ObrazokPochvaly)}<img src={obrazokPochvaly(id)} alt="" loading="lazy" decoding="async" draggable="false" />{/snippet}
+{#snippet kresba(id: IdPochvaly)}<ObrazokPochvaly {id} />{/snippet}
 
 <Okno nadpis={natxt().pochvala.nadpis} {zavri}>
   <form onsubmit={uloz}>
@@ -107,7 +108,7 @@
     font-weight: 550;
   }
   .veta[aria-pressed='true'] {
-    background: var(--pero-jemne);
+    box-shadow: inset 0 0 0 2px var(--pero);
   }
   .clovek {
     position: relative;

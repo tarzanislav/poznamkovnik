@@ -3,9 +3,9 @@
 <script lang="ts">
   import type { Karticka } from '@poznamkovnik/jadro'
   import { jadro, najdiClena } from '../../lib/app.svelte'
-  import { obrazokPochvaly } from '../../lib/pochvaly'
   import { sleduj } from '../../lib/sleduj.svelte'
   import Znak from '../../prvky/Znak.svelte'
+  import ObrazokPochvaly from './ObrazokPochvaly.svelte'
   import { natxt } from './texty.svelte'
 
   let { karticka: k, velka = false, preMna = false }: { karticka: Karticka; /** Na celej obrazovke. */ velka?: boolean; /** Blok na Prehľade toho, koho chváli. */ preMna?: boolean } = $props()
@@ -17,7 +17,7 @@
 </script>
 
 <span class="pochvala" class:velka class:vedla={preMna}>
-  <img src={obrazokPochvaly(k.pochvala)} alt="" decoding="async" draggable="false" />
+  <span class="obrazok"><ObrazokPochvaly id={k.pochvala} /></span>
   <span class="slova">
     <b>{preMna ? natxt().pochvala.preTeba : komu ? natxt().pochvala.pre(komu.meno) : k.nazov}</b>
     {#if k.text}<span class="text">{k.text}</span>{/if}
@@ -36,15 +36,17 @@
     overflow-wrap: anywhere;
   }
   .vedla {
-    grid-template-columns: auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 6px 14px;
   }
-  img {
+  .vedla .slova {
+    flex: 1 1 9rem;
+  }
+  .obrazok {
+    flex: none;
     width: 72px;
-    height: 72px;
-    object-fit: contain;
-    filter: var(--cf);
   }
   .slova {
     display: grid;
@@ -63,13 +65,16 @@
     font-size: var(--p-2);
   }
   .velka {
-    justify-items: center;
     gap: 3vmin;
-    text-align: center;
   }
-  .velka img {
+  .velka .obrazok {
     width: 34vmin;
-    height: 34vmin;
+  }
+  :global([data-tabula]) .pochvala:not(.velka) .obrazok {
+    width: 6em;
+  }
+  :global([data-tabula]) .pochvala:not(.velka) .od {
+    font-size: 0.75em;
   }
   .velka b {
     font-size: clamp(1.8rem, 6vmin, 5rem);
