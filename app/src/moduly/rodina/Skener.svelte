@@ -4,7 +4,13 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma } from '../../platforma'
 
-  let { nacitane }: { nacitane: (text: string) => void } = $props()
+  let { nacitane, prijmi = (text) => text.startsWith('PN1:'), ciarove = false }: { nacitane: (text: string, format: string) => void; /** Ktorý kód sa hľadá; iný sa len ohlási. */ prijmi?: (text: string) => boolean; /** Aj čiarové kódy, kde ich zariadenie vie čítať samo. */ ciarove?: boolean } = $props()
+
+  /** Čítanie čiarových kódov má Chrome v Androide v sebe; inde sa číta len QR. */
+  interface Citac {
+    detect(zdroj: HTMLVideoElement): Promise<readonly { readonly rawValue: string; readonly format: string }[]>
+  }
+  const Vstavany = (globalThis as { BarcodeDetector?: new (o: { formats: readonly string[] }) => Citac }).BarcodeDetector
 
   let video: HTMLVideoElement
   let stav = $state<'zapina' | 'bezi' | 'zakazany' | 'chyba'>('zapina')
@@ -27,7 +33,18 @@
       stav = 'bezi'
       const platno = document.createElement('canvas')
       const kresli = platno.getContext('2d', { willReadFrequently: true })
-      const krok = () => {
+      let citac: Citac | undefined
+      try {
+        if (ciarove && Vstavany) citac = new Vstavany({ formats: ['ean_13', 'ean_8', 'code_128'] })
+      } catch {
+        // Zariadenie tieto kódy čítať nevie.
+      }
+      const hotovo = (text: string, format: string) => {
+        koniec = true
+        vypni?.()
+        nacitane(text, format)
+      }
+      const krok = async () => {
         if (koniec || !kresli) return
         const strana = Math.min(video.videoWidth, video.videoHeight)
         if (strana > 0) {
@@ -37,20 +54,18 @@
           kresli.drawImage(video, (video.videoWidth - strana) / 2, (video.videoHeight - strana) / 2, strana, strana, 0, 0, velkost, velkost)
           try {
             const text = decodeQR(kresli.getImageData(0, 0, velkost, velkost), { timeLimit: 120 })
-            if (text.startsWith('PN1:')) {
-              koniec = true
-              vypni?.()
-              nacitane(text)
-              return
-            }
+            if (prijmi(text)) return hotovo(text, 'qr_code')
             inyKod = true
           } catch {
             // V tomto zábere kód nie je.
           }
+          const najdeny = (await citac?.detect(video).catch(() => []))?.[0]
+          if (koniec) return
+          if (najdeny && prijmi(najdeny.rawValue)) return hotovo(najdeny.rawValue, najdeny.format)
         }
-        casovac = setTimeout(krok, 120)
+        casovac = setTimeout(() => void krok(), 120)
       }
-      krok()
+      void krok()
     }
     void spusti()
     return () => {

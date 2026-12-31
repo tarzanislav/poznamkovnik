@@ -4,7 +4,7 @@
   import { mesiacRozpoctu, posunMesiac } from '@poznamkovnik/jadro'
   import { denSuboru } from '../lib/cas'
   import { chod } from '../lib/cesta.svelte'
-  import { skus } from '../lib/app.svelte'
+  import { jadro, skus } from '../lib/app.svelte'
   import { sledujListu } from '../lib/lista.svelte'
   import { oznam, oznamSoSpat } from '../lib/toasty.svelte'
   import { txt, vzhlad } from '../lib/vzhlad.svelte'
@@ -19,6 +19,7 @@
   import Podobne from '../moduly/napady/Podobne.svelte'
   import { ntxt } from '../moduly/napady/texty.svelte'
   import { pridajNapad } from '../moduly/napady/ukony'
+  import { nacitajUkony as nacitajNastenku } from '../moduly/nastenka/nacitaj'
   import { sledujNapady } from '../moduly/napady/zdroje.svelte'
   import RozpoznanaPripomienka from '../moduly/pripomienky/Rozpoznane.svelte'
   import { sledujClenov } from '../moduly/pripomienky/zdroje.svelte'
@@ -26,6 +27,8 @@
   import RozpoznanyVydavok from '../moduly/rozpocet/Rozpoznane.svelte'
   import { type KtoryRozpocet, sledujRozpocet, sledujZapisy } from '../moduly/rozpocet/zdroje.svelte'
   import Ikona from '../prvky/Ikona.svelte'
+  import Segment from '../prvky/Segment.svelte'
+  import { sleduj } from '../lib/sleduj.svelte'
   import { CIELE, type Kam, kamPatri, textNakupu, textNapadu } from './kam'
   import OknoDoplnenia from './OknoDoplnenia.svelte'
 
@@ -46,7 +49,7 @@
   } = $props()
 
   const lista = sledujListu()
-  const MODUL: Readonly<Record<Exclude<Kam, 'poznamka'>, string>> = { pripomienka: 'pripomienky', nakup: 'nakupy', napad: 'napady', den: 'dni', vydavok: 'rozpocet' }
+  const MODUL: Readonly<Record<Exclude<Kam, 'poznamka'>, string>> = { pripomienka: 'pripomienky', nakup: 'nakupy', nastenka: 'nastenka', napad: 'napady', den: 'dni', vydavok: 'rozpocet' }
   const zapnute = (k: Kam): boolean => k === 'poznamka' || lista.zapnuty(MODUL[k])
   const ciele = $derived(CIELE.filter(zapnute))
 
@@ -96,6 +99,9 @@
 
   let rozpoznane = $state<{ odosli: () => Promise<boolean> }>()
   let navod = $state(false)
+  /** Odkaz môže ísť len na moju nástenku alebo na tú, ktorú vidí rodina. */
+  let spolocna = $state(false)
+  const rodina = sleduj(() => jadro().rodina.priestor)
   let doplna = $state(false)
 
   /** Dlhší text by pripomienka, deň ani výdavok celý neuniesli, preto z neho ostane aj poznámka. */
@@ -103,8 +109,8 @@
   export async function odosli(): Promise<void> {
     if (!text.trim()) return
     if (kam === 'poznamka') return void (await doPoznamok())
-    const cely = kam === 'nakup' || kam === 'napad'
-    const ulozene = await uloz(() => (kam === 'nakup' ? doNakupu() : kam === 'napad' ? pridajNapad(textNapadu(text, vzhlad.teraz.jazyk), true).then(Boolean) : (rozpoznane?.odosli() ?? Promise.resolve(false))))
+    const cely = kam === 'nakup' || kam === 'napad' || kam === 'nastenka'
+    const ulozene = await uloz(() => (kam === 'nakup' ? doNakupu() : kam === 'nastenka' ? nacitajNastenku().then((m) => m.zapisNaNastenku(text, spolocna)) : kam === 'napad' ? pridajNapad(textNapadu(text, vzhlad.teraz.jazyk), true).then(Boolean) : (rozpoznane?.odosli() ?? Promise.resolve(false))))
     if (ulozene) cely ? hotovo() : poUlozeni()
   }
 
@@ -138,6 +144,8 @@
         <RozpoznanyVydavok bind:this={rozpoznane} text={riadok} {zdroj} zapisy={zapisy.hodnota ?? []} {dnes} ulozene={poUlozeni} prepni={() => (ktory = zdroj.jeSpolocny ? 'moj' : 'spolocny')} />
       {:else if kam === 'nakup' && veci.length > 0}
         <p class="male veci" aria-live="polite">{ntxt().rychly.veci(veci.length)}: {nazvyVeci}</p>
+      {:else if kam === 'nastenka' && rodina.hodnota && jadro().sukromny}
+        <Segment popis={ntxt().rychly.ciele.nastenka} hodnota={spolocna ? 'rodina' : 'ja'} zmena={(k) => (spolocna = k === 'rodina')} moznosti={[{ id: 'ja', text: txt().nakupy.lenJa, ikona: 'clovek' }, { id: 'rodina', text: txt().moduly.rodina, ikona: 'rodina' }]} />
       {:else if kam === 'napad'}
         <Podobne text={textNapadu(text, vzhlad.teraz.jazyk)} {napady} />
       {/if}

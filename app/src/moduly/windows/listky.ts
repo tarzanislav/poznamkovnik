@@ -39,7 +39,7 @@ export function volnaFarba(listky: readonly Listok[], nahoda: () => number = Mat
 
 /** Poznámka dostane náhodnú kresbu, ktorú iný lístok nemá; nákup, pripomienky a dni majú svoju. */
 export function volnaKresba(listky: readonly Listok[], druh: DruhListka, nahoda: () => number = Math.random): string | undefined {
-  if (druh !== 'poznamka') return undefined
+  if (druh !== 'poznamka' && druh !== 'nastenka') return undefined
   const volne = KRESBY.filter((k) => k !== 'kosik' && !listky.some((l) => l.kresba === k))
   return volne[Math.floor(nahoda() * volne.length)]
 }

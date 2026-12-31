@@ -41,6 +41,8 @@ export const sk = {
 
   moduly: {
     prehlad: 'Prehľad',
+    nastenka: 'Nástenka',
+    pripnutNaNastenku: 'Pripnúť na nástenku',
     poznamky: 'Poznámky',
     nakupy: 'Nákupy',
     pripomienky: 'Pripomienky',

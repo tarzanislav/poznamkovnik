@@ -8,7 +8,7 @@ import type { Vzhlad } from '../lib/vzhlad.svelte'
 import { jeSymbol } from '../lib/symboly'
 import { jeKresba } from './kresby'
 
-export const DRUHY_LISTKOV = ['poznamka', 'zoznam', 'pripomienky', 'dni'] as const
+export const DRUHY_LISTKOV = ['poznamka', 'zoznam', 'pripomienky', 'dni', 'nastenka'] as const
 export type DruhListka = (typeof DRUHY_LISTKOV)[number]
 
 export interface VecNaListku {
@@ -35,10 +35,10 @@ export interface DenNaListku {
   readonly ostava: string
 }
 
-/** Odkaz, súbor z tohto počítača alebo fotka poznámky. */
+/** Odkaz, súbor z tohto počítača alebo fotka poznámky; `karticka` je ostatné z nástenky (kód, oznam, pripnutá vec). */
 export interface DlazdicaNaListku {
   readonly id: string
-  readonly druh: 'odkaz' | 'subor' | 'fotka'
+  readonly druh: 'odkaz' | 'subor' | 'fotka' | 'karticka'
   readonly nazov: string
   /** Kam odkaz naozaj vedie alebo prípona súboru. */
   readonly popis: string

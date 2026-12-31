@@ -5,7 +5,7 @@ import { uschovaWeb } from '@poznamkovnik/jadro'
 import { loroPripravene } from '../lib/loro'
 import type { Instalacia, ObalPlatformy, VysledokUkonu } from './rozhranie'
 import { hlasWeb } from './web-hlas'
-import { webPush } from './web-push'
+import { opytajSaSkriptu, webPush } from './web-push'
 import { PRAVIDELNE, PRI_NAVRATE, WebVerzia } from './web-verzia'
 
 /** Okno Chromu s ponukou inštalácie; v typoch prehliadača chýba. */
@@ -117,6 +117,20 @@ export function webovaPlatforma(vObale = false): ObalPlatformy {
     nazovZariadenia: async () => menoProstredia(navigator.userAgent, navigator.maxTouchPoints),
     uschova: uschovaWeb(),
 
+    ...(verzia
+      ? {
+          // Otvoril ju pomocný skript, keď prevzal text z inej aplikácie (zostavenie/sw.js).
+          priZdielanomTexte(prijemca) {
+            if (location.search !== '?zdielane') return () => {}
+            history.replaceState(history.state, '', `/${location.hash}`)
+            void opytajSaSkriptu<string>(navigator.serviceWorker, 'zdielane').then((z) => {
+              const { nazov, text } = JSON.parse(z || '{}') as { nazov?: string; text?: string }
+              if (nazov || text) prijemca({ nazov: text?.includes(nazov ?? '') ? '' : (nazov ?? ''), text: text ?? '' })
+            })
+            return () => {}
+          },
+        }
+      : {}),
     vieZdielat: typeof navigator.share === 'function',
     async zdielaj({ nazov, text }) {
       if (typeof navigator.share !== 'function') return 'nejde'

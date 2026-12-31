@@ -12,7 +12,7 @@
   const t = $derived(textyDlazdic(vzhlad.teraz.jazyk))
   let upravuje = $state<string>()
   const upravovana = $derived(stav.dlazdice.find((d) => d.id === upravuje))
-  const otvor = (d: DlazdicaNaListku) => povedz(d.druh === 'fotka' ? { co: 'otvor' } : { co: 'otvorDlazdicu', id: d.id })
+  const otvor = (d: DlazdicaNaListku) => povedz(d.druh === 'fotka' || d.druh === 'karticka' ? { co: 'otvor' } : { co: 'otvorDlazdicu', id: d.id })
 </script>
 
 {#if stav.dlazdice.length > 0}
@@ -20,7 +20,7 @@
     <ul class="dlazdice" aria-label={t.odkazyASubory}>
       {#each stav.dlazdice as d (d.id)}
         <Dlazdica nazov={d.nazov} popis={d.popis} symbol={d.symbol} farba={d.farba} obrazok={d.obrazok} klik={() => otvor(d)}>
-          {#snippet navyse()}{#if d.druh !== 'fotka'}<button class="tl-ikona uprav" aria-label={t.upravit(d.nazov)} title={t.upravit(d.nazov)} onclick={() => (upravuje = d.id)}><Ikona meno="pero" velkost={15} /></button>{/if}{/snippet}
+          {#snippet navyse()}{#if d.druh === 'odkaz' || d.druh === 'subor'}<button class="tl-ikona uprav" aria-label={t.upravit(d.nazov)} title={t.upravit(d.nazov)} onclick={() => (upravuje = d.id)}><Ikona meno="pero" velkost={15} /></button>{/if}{/snippet}
         </Dlazdica>
       {/each}
     </ul>

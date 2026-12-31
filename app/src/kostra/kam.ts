@@ -4,6 +4,7 @@
 // Zásada: návrh je predvybraný štítok, ťuknutím sa zmení. Keď to nie je isté, je to poznámka: v nej sa nič nestratí.
 
 import { KATEGORIE_ROZPOCTU, type KategoriaRozpoctu, OSTATNE } from '@poznamkovnik/jadro'
+import { odkazZTextu } from '../lib/dlazdice'
 import { normalizuj } from '../lib/text'
 import { rozpoznajRiadok } from '../moduly/dni/rozpoznaj'
 import { SLOVA_DNI } from '../moduly/dni/slova'
@@ -14,7 +15,7 @@ import { rozpoznajZapis } from '../moduly/rozpocet/rozpoznaj'
 import type { Jazyk } from '../texty/jazyky'
 
 /** V tomto poradí sú aj na obrazovke. */
-export const CIELE = ['poznamka', 'pripomienka', 'nakup', 'napad', 'den', 'vydavok'] as const
+export const CIELE = ['poznamka', 'pripomienka', 'nakup', 'nastenka', 'napad', 'den', 'vydavok'] as const
 export type Kam = (typeof CIELE)[number]
 
 export interface OkolieNavrhu {
@@ -141,7 +142,8 @@ export function kamPatri(text: string, o: OkolieNavrhu, zapnute: (k: Kam) => boo
   const s = SLOVA[o.jazyk]
   if (!cisty || cisty.length > 5000) return 'poznamka'
   if (zapnute('napad') && zaciatok(s.napad).test(holy)) return 'napad'
-  if (/https?:\/\/|www\./u.test(holy)) return 'poznamka'
+  // Samotná stránka alebo odkaz s názvom patrí na nástenku, odkaz uprostred dlhšieho textu do poznámky.
+  if (/https?:\/\/|www\./u.test(holy)) return zapnute('nastenka') && slov(cisty) <= NAJVIAC_SLOV && odkazZTextu(cisty) ? 'nastenka' : 'poznamka'
   if (cisty.includes('\n')) return zapnute('nakup') && (zaciatok(s.kup).test(holy) || jeZoznam(cisty, o.jazyk)) ? 'nakup' : 'poznamka'
 
   const kratky = cisty.length <= NAJDLHSIA_VETA && slov(cisty) <= NAJVIAC_SLOV

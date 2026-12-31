@@ -1,0 +1,246 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<!-- Nástenka (0025): moja a spoločná, na nich odkazy, kódy, oznamy a pripnuté veci. „Ukázať na tabuli“ ju premietne žiakom. -->
+<script lang="ts">
+  import { HLAVNA_NASTENKA, type Karticka, type Nastenka, poradieMedzi } from '@poznamkovnik/jadro'
+  import { untrack } from 'svelte'
+  import StavOdosielania from '../../kostra/StavOdosielania.svelte'
+  import { jadro, skus } from '../../lib/app.svelte'
+  import { denSuboru } from '../../lib/cas'
+  import { chod, vymen } from '../../lib/cesta.svelte'
+  import { oznamSoSpat } from '../../lib/toasty.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
+  import Ikona from '../../prvky/Ikona.svelte'
+  import Menu, { type PolozkaMenu } from '../../prvky/Menu.svelte'
+  import Otazka from '../../prvky/Otazka.svelte'
+  import Prazdne from '../../prvky/Prazdne.svelte'
+  import Segment from '../../prvky/Segment.svelte'
+  import KartickaNastenky from './Karticka.svelte'
+  import { jePlatna, zoradKarticky } from './logika'
+  import OknoKarticky from './OknoKarticky.svelte'
+  import OknoNastenky from './OknoNastenky.svelte'
+  import OknoVeci from './OknoVeci.svelte'
+  import Tabula from './Tabula.svelte'
+  import { natxt } from './texty.svelte'
+  import { sledujNastenky } from './zdroje.svelte'
+
+  let { casti }: { casti: readonly string[] } = $props()
+
+  /** Pri ďalšom príchode sa otvorí tá, na ktorej človek bol naposledy. */
+  const KLUC = 'm16.nastenka'
+  const zdroj = sledujNastenky()
+  let naposledy = $state<string>()
+  void jadro().nastavenia.zariadenie<string>(KLUC, '').pripravene().then((k) => (naposledy = k), () => (naposledy = ''))
+  const chcena = $derived(casti[0] ?? naposledy)
+  const videna = $derived(zdroj.nastenky.find((v) => v.kluc === chcena) ?? (chcena === undefined ? undefined : (zdroj.nastenky.find((v) => v.spolocna) ?? zdroj.nastenky[0])))
+  $effect(() => {
+    const kluc = casti[0]
+    if (kluc && videna?.kluc === kluc && untrack(() => naposledy) !== kluc) {
+      naposledy = kluc
+      void jadro().nastavenia.nastavZariadenie(KLUC, kluc).catch(() => {})
+    }
+  })
+
+  const obe = $derived(zdroj.nastenky.some((v) => v.spolocna) && zdroj.nastenky.some((v) => !v.spolocna))
+  const vedla = $derived(zdroj.nastenky.filter((v) => v.spolocna === videna?.spolocna))
+  const vsetky = $derived(videna ? zoradKarticky(zdroj.karticky(videna)) : [])
+  const dnes = denSuboru(new Date())
+  const platne = $derived(vsetky.filter((k) => jePlatna(k, dnes)))
+  const skoncene = $derived(vsetky.filter((k) => !jePlatna(k, dnes)))
+  const nadpis = $derived(!videna ? '' : videna.nastenka.id === HLAVNA_NASTENKA && !videna.nastenka.nazov ? natxt().nastenka : videna.nazov)
+
+  let pridava = $state(false)
+  let zVeci = $state(false)
+  let upravuje = $state<Karticka>()
+  let nazyva = $state<{ stara?: Nastenka }>()
+  let pyta = $state(false)
+
+  const otvorNastenku = (kluc: string) => vymen('nastenka', kluc)
+  function naTabulu(k?: Karticka) {
+    if (!videna) return
+    chod('nastenka', videna.kluc, 'tabula', ...(k ? [k.id] : []))
+  }
+  /** Na spoločnej sú rodinné veci; tie sa triede nesmú ukázať omylom. */
+  const premietni = () => (videna?.spolocna ? (pyta = true) : naTabulu())
+  function otvorVec(k: Karticka) {
+    const kam = { zoznam: 'nakupy', poznamka: 'poznamky', pripomienka: 'pripomienky', termin: 'pripomienky', osoba: 'dni', recept: 'recepty', jedalnicek: 'recepty' }[k.vec_druh!]
+    chod(kam, ...(k.vec_druh === 'jedalnicek' ? ['jedalnicek'] : [k.vec_id!]))
+  }
+  async function ulozNazov(nazov: string, stara: Nastenka | undefined) {
+    const v = videna
+    if (!v) return
+    const { nastenky } = v.priestor.nastenky
+    if (stara) return void (await skus(() => nastenky.uprav(stara.id, { nazov })))
+    const n = await skus(() => nastenky.pridaj({ nazov, poradie: poradieMedzi(vedla.at(-1)?.nastenka.poradie || undefined) }))
+    if (n) otvorNastenku(n.id)
+  }
+  async function zmazNastenku() {
+    const v = videna!
+    const spat = await skus(() => v.priestor.nastenky.nastenky.zmaz(v.nastenka.id))
+    if (!spat) return
+    otvorNastenku(v.spolocna ? 'spolocna' : 'moja')
+    oznamSoSpat(natxt().zmazana, spat, 'zmazane')
+  }
+  async function odoberSkoncene() {
+    const v = videna!
+    const ids = skoncene.map((k) => k.id)
+    await skus(async () => {
+      for (const id of ids) await v.priestor.nastenky.karticky.zmaz(id)
+    })
+  }
+  const menu = $derived.by((): readonly PolozkaMenu[] => {
+    if (!videna) return []
+    const v = videna
+    return [
+      ...(platne.length > 0 ? [{ text: natxt().tabula, ikona: 'premietat' as const, akcia: premietni }] : []),
+      { text: natxt().novaNastenka, ikona: 'plus', akcia: () => (nazyva = {}) },
+      { text: natxt().premenovat, ikona: 'pero', akcia: () => (nazyva = { stara: v.nastenka }) },
+      ...(listky ? [listky.polozkaMenu('nastenka', v.kluc)] : []),
+      ...(v.nastenka.id === HLAVNA_NASTENKA ? [] : [{ text: natxt().zmazatNastenku, ikona: 'kos' as const, nebezpecne: true, akcia: () => void zmazNastenku() }]),
+    ]
+  })
+  /** Lístok na ploche má len aplikácia vo Windows. */
+  let listky = $state.raw<typeof import('../windows/listky.svelte')>()
+  if (__WINDOWS__) void import('../windows/nacitaj').then((m) => m.nacitajListky()).then((m) => (listky = m), () => {})
+</script>
+
+{#if videna && casti[1] === 'tabula'}
+  <Tabula {videna} {nadpis} karticky={platne} jedna={casti[2]} />
+{:else}
+  <div class="posun">
+    <header>
+      <h1>{nadpis || natxt().nastenka}</h1>
+      <span class="len-telefon"><StavOdosielania /></span>
+      {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
+    </header>
+    {#if videna && zdroj.nacitane}
+      {#if obe}
+        <div class="casti"><Segment popis={natxt().ktora} hodnota={videna.spolocna ? 'spolocna' : 'moja'} zmena={otvorNastenku} moznosti={[{ id: 'moja', text: natxt().moja, ikona: 'clovek' }, { id: 'spolocna', text: natxt().spolocna, ikona: 'rodina' }]} /></div>
+      {/if}
+      {#if vedla.length > 1}
+        <div class="stitky">{#each vedla as v (v.kluc)}<button aria-pressed={v.kluc === videna.kluc} onclick={() => otvorNastenku(v.kluc)}>{v.nazov}</button>{/each}</div>
+      {/if}
+      <div class="hore">
+        <button class="tl hlavne" onclick={() => (pridava = true)}><Ikona meno="plus" velkost={22} />{natxt().pridat}</button>
+        {#if platne.length > 0}<button class="tl len-siroke" onclick={premietni}><Ikona meno="premietat" velkost={22} />{natxt().tabula}</button>{/if}
+      </div>
+      {#if platne.length === 0}
+        <Prazdne obraz="napady" nadpis={natxt().prazdnyNadpis} text={videna.spolocna ? `${natxt().prazdnyText} ${natxt().prazdnaSpolocna}` : natxt().prazdnyText} />
+      {/if}
+      <ul class="karticky">
+        {#each platne as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} ukaz={() => naTabulu(k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
+      </ul>
+      {#if skoncene.length > 0}
+        <details>
+          <summary>{natxt().skoncene(skoncene.length)}</summary>
+          <ul class="karticky">
+            {#each skoncene as k (k.id)}<KartickaNastenky karticka={k} priestor={videna.priestor} ukaz={() => (upravuje = k)} otvorVec={() => otvorVec(k)} uprav={() => (upravuje = k)} />{/each}
+          </ul>
+          <button class="tl" onclick={() => void odoberSkoncene()}><Ikona meno="kos" velkost={20} />{natxt().odobratSkoncene}</button>
+        </details>
+      {/if}
+    {/if}
+  </div>
+{/if}
+
+{#if videna && (pridava || upravuje)}
+  <OknoKarticky priestor={videna.priestor} nastenka={videna.nastenka.id} karticka={upravuje} najvyssie={vsetky[0]?.poradie} zVeci={() => ((pridava = false), (zVeci = true))} zavri={() => ((pridava = false), (upravuje = undefined))} />
+{:else if videna && zVeci}
+  <OknoVeci priestor={videna.priestor} nastenka={videna.nastenka.id} karticky={vsetky} zavri={() => (zVeci = false)} />
+{:else if nazyva}
+  {@const stara = nazyva.stara}
+  <OknoNastenky nastenka={stara} uloz={(n) => void ulozNazov(n, stara)} zavri={() => (nazyva = undefined)} />
+{:else if pyta}
+  <Otazka nadpis={natxt().rodinnaNadpis} text={natxt().rodinnaText} tlacidlo={natxt().ukazat} nebezpecna={false} ano={() => naTabulu()} zavri={() => (pyta = false)} />
+{/if}
+
+<style>
+  .posun {
+    --kraj: 16px;
+    flex: 1;
+    min-height: 0;
+    padding: calc(var(--hore) + 10px + var(--obraz, 0px)) calc(var(--kraj) + var(--vpravo)) max(var(--m-5), var(--pod-oznamom, 0px)) calc(var(--kraj) + var(--vlavo));
+    overflow-y: auto;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    min-height: var(--dotyk);
+    padding-bottom: 8px;
+  }
+  h1 {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 900px) {
+    .casti {
+      max-width: 26rem;
+    }
+  }
+  .stitky {
+    display: flex;
+    gap: 8px;
+    margin: var(--m-3) calc(-1 * var(--kraj) - var(--vpravo)) 0 calc(-1 * var(--kraj) - var(--vlavo));
+    padding: 4px calc(var(--kraj) + var(--vpravo)) 4px calc(var(--kraj) + var(--vlavo));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .stitky button {
+    flex: none;
+    min-height: var(--dotyk);
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--papier);
+    font-weight: 550;
+  }
+  .stitky [aria-pressed='true'] {
+    background: var(--pero);
+    color: var(--na-pere);
+  }
+  .hore {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: var(--m-3) 0 var(--m-4);
+  }
+  .hore .tl {
+    flex: 1 1 auto;
+  }
+  /* Na telefóne sa premieta zriedka, tam je v ponuke. */
+  @media (max-width: 699px) {
+    .hore .len-siroke {
+      display: none;
+    }
+  }
+  @media (min-width: 700px) {
+    .hore .tl {
+      flex: 0 0 auto;
+    }
+  }
+  .karticky {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.6rem), 1fr));
+    grid-auto-flow: dense;
+    gap: 18px 12px;
+    margin: 0;
+    padding: 6px 0 0;
+    list-style: none;
+  }
+  @media (min-width: 700px) {
+    .karticky {
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    }
+  }
+  details {
+    margin-top: var(--m-5);
+  }
+  summary {
+    min-height: var(--dotyk);
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  details .tl {
+    margin-top: var(--m-4);
+  }
+</style>

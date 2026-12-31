@@ -56,7 +56,7 @@ export const ru: TextyNapadov = {
 
   rychly: {
     kam: 'Куда это',
-    ciele: { poznamka: 'Заметка', pripomienka: 'Напоминание', nakup: 'Покупки', napad: 'Идея', den: 'Важный день', vydavok: 'Расход' },
+    ciele: { poznamka: 'Заметка', pripomienka: 'Напоминание', nakup: 'Покупки', nastenka: 'Доска', napad: 'Идея', den: 'Важный день', vydavok: 'Расход' },
     veci: (n) => `${n} ${tvarRu(n, 'товар', 'товара', 'товаров')}`,
     doplnit: 'Дописать в заметку',
     doplnitKam: 'Текст появится в конце заметки, которую выберешь.',

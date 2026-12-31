@@ -232,10 +232,12 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     const priestory = sleduj(() => jadro.priestory)
     const poznamky = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.poznamky.hlavicky))
     const zoznamy = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.zoznamy.hlavicky.vsetky))
+    const nastenky = sledujVsetky(() => (priestory.hodnota ?? []).map((p) => p.nastenky.nastenky.vsetky))
+    const rodina = sleduj(() => jadro.rodina.priestor)
     $effect.pre(() => void (listky = overListky(ulozene.hodnota)))
-    const nacitane = $derived(ulozene.nacitane && priestory.nacitane && poznamky.nacitane && zoznamy.nacitane)
+    const nacitane = $derived(ulozene.nacitane && priestory.nacitane && poznamky.nacitane && zoznamy.nacitane && nastenky.nacitane)
     /** Čo je v koši, sa neukazuje, ale prilepené ostáva: po vrátení z koša je lístok späť. */
-    const suTu = $derived(new Set([VSETKO, ...[...poznamky.hodnota, ...zoznamy.hodnota].map((x) => x.id)]))
+    const suTu = $derived(new Set([VSETKO, ...(jadro.sukromny ? ['moja'] : []), ...(rodina.hodnota ? ['spolocna'] : []), ...[...poznamky.hodnota, ...zoznamy.hodnota, ...nastenky.hodnota].map((x) => x.id)]))
     $effect.pre(() => void (zive = suTu))
     const ukazat = $derived(nacitane ? listky.filter((l) => suTu.has(l.id)) : undefined)
     $effect(() => {

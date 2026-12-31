@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: MPL-2.0
+// Nástenka bez obrazovky a bez jadra: poradie, platnosť a z čoho je aká kartička.
+
+import type { Datum, DruhPripnutej, Karticka, TypKodu } from '@poznamkovnik/jadro'
+import { adresaOdkazu } from '@poznamkovnik/jadro/nastenka'
+import { nazovDlazdice, odkazZTextu } from '../../lib/dlazdice'
+import type { MenoSymbolu } from '../../lib/symboly'
+import { typKodu } from './kody'
+
+/** Viac by sa už nedalo prehliadnuť a dokument nástenky by zbytočne rástol. */
+export const NAJVIAC_KARTICIEK = 200
+
+export const jePlatna = (k: Pick<Karticka, 'do'>, dnes: Datum): boolean => k.do === undefined || k.do >= dnes
+/** Nová je prvá: poradie rastie a ukazuje sa od konca. */
+export const zoradKarticky = (karticky: readonly Karticka[]): readonly Karticka[] =>
+  [...karticky].sort((a, b) => (a.poradie > b.poradie ? -1 : a.poradie < b.poradie ? 1 : a.id < b.id ? 1 : -1))
+
+export type DruhZapisu = 'oznam' | 'odkaz' | 'kod'
+/** Čo je napísaný alebo naskenovaný text. Dlhé číslo bez medzier je číslo karty, nie oznam. */
+export function druhZapisu(text: string, naskenovany = false): DruhZapisu {
+  const t = text.trim()
+  if (adresaOdkazu(t) !== undefined || (!t.includes('\n') && t.length < 400 && /https?:\/\//iu.test(t) && odkazZTextu(t) !== undefined)) return 'odkaz'
+  return naskenovany || /^\d{8,20}$/u.test(t) || /^WIFI:/iu.test(t) ? 'kod' : 'oznam'
+}
+
+/** Prvý riadok oznamu je veľký, ostatné pod ním. */
+export function castiOznamu(text: string): { readonly nazov: string; readonly text: string } {
+  const [prvy = '', ...ostatne] = text.trim().split('\n')
+  const nazov = nazovDlazdice(prvy)
+  const zvysok = ostatne.join('\n').trim()
+  return { nazov, text: nazov.endsWith('…') ? text.trim() : zvysok }
+}
+
+/** „WIFI:S:Doma-hostia;T:WPA;P:heslo;;“ → „Doma-hostia“. */
+export const menoWifi = (text: string): string | undefined => /^WIFI:/iu.test(text) ? /(?:^WIFI:|;)S:((?:\\.|[^;\\])*)/iu.exec(text)?.[1]?.replace(/\\(.)/gu, '$1') : undefined
+export const symbolKodu = (text: string, typ: TypKodu): MenoSymbolu => (menoWifi(text) !== undefined ? 'internet' : typ === 'qr' ? 'lupa' : 'zalozka')
+export const navrhTypu = typKodu
+
+export const VZHLAD_VECI: Readonly<Record<DruhPripnutej, { readonly symbol: MenoSymbolu; readonly farba: number }>> = {
+  zoznam: { symbol: 'kuchyna', farba: 3 },
+  poznamka: { symbol: 'ceruzka', farba: 4 },
+  pripomienka: { symbol: 'zvoncek', farba: 5 },
+  termin: { symbol: 'kalendar', farba: 5 },
+  osoba: { symbol: 'balon', farba: 0 },
+  recept: { symbol: 'restauracia', farba: 1 },
+  jedalnicek: { symbol: 'restauracia', farba: 1 },
+}
+/** Farba oznamu: iná než má posledná kartička. */
+export const inaFarba = (posledna: number | undefined, nahoda: () => number = Math.random): number => {
+  const volne = [0, 1, 3, 4, 5, 6].filter((f) => f !== posledna)
+  return volne[Math.floor(nahoda() * volne.length)]!
+}

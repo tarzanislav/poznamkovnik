@@ -34,8 +34,13 @@ export interface Obsah {
 type Prijate = { readonly subory: readonly SuborZPocitaca[]; readonly odmietnute: boolean }
 
 let dni: typeof import('./obsah-dni.svelte') | undefined
+let nastenka: typeof import('./obsah-nastenky.svelte') | undefined
 /** Pred lístkom s pripomienkami alebo dňami: ich slová ani rozpoznávanie viet nie sú v základe aplikácie. */
 export async function pripravObsah(druh: DruhListka): Promise<void> {
+  if (druh === 'nastenka') {
+    nastenka ??= await import('./obsah-nastenky.svelte')
+    return nastenka.priprav()
+  }
   if (dni || (druh !== 'pripomienky' && druh !== 'dni')) return
   const { pripravTexty } = await import('../pripomienky/texty.svelte')
   await pripravTexty()
@@ -57,7 +62,7 @@ export function obsahListka(jadro: Jadro, l: Listok, teraz: () => Pick<Listok, '
       const p = poznamka(jadro, l, ide, posli)
       subory = p.subory
       return p.prijmi
-    }, zoznam: () => nakup(jadro, l.id, ide, posli), pripomienky: () => dni!.pripomienky(jadro, ide, posli), dni: () => dni!.dolezite(ide, posli) }[l.druh]()
+    }, zoznam: () => nakup(jadro, l.id, ide, posli), pripomienky: () => dni!.pripomienky(jadro, ide, posli), dni: () => dni!.dolezite(ide, posli), nastenka: () => nastenka!.nastenka(l.id, ide, posli) }[l.druh]()
   })
   return {
     zacni: () => (zacate = true),
