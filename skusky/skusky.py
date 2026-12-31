@@ -391,7 +391,7 @@ def skuska_b5(s: Skuska) -> None:
         okno.get_by_role("button", name="Uložiť").click()
         okno.wait_for(state="detached")
 
-    karticky = lambda z: [x.replace("\n", " ").strip() for x in z.s.locator(".karticky .karticka").all_inner_texts()]  # noqa: E731
+    karticky = lambda z: [x.replace("\n", " ").replace("\u00a0", " ").strip() for x in z.s.locator(".karticky .karticka").all_inner_texts()]  # noqa: E731
     ma = lambda z, *slova: cakaj(lambda: all(any(x in k for k in karticky(z)) for x in slova), f"na nástenke je {slova}", 40)  # noqa: E731
 
     nastenka(mama, "Moja")
@@ -444,6 +444,39 @@ def skuska_b5(s: Skuska) -> None:
     tabula = mama.s.locator("[data-tabula]")
     tabula.wait_for()
     s.over(mama.s.get_by_role("navigation").count() == 0 and mama.s.locator(".toast").count() == 0 and mama.s.locator(".karticky").count() == 0, "pri premietaní nie je vidno ponuku, oznámenia ani nič iné z aplikácie")
+
+    # Odpočet: ráta z hodín, nie z tikov, a na konci zmení farbu a pípne.
+    mama.s.evaluate("""() => { const p = AudioContext.prototype, o = p.createOscillator, d = Date.now
+      window.tony = 0; p.createOscillator = function () { window.tony++; return o.call(this) }
+      window.posun = 0; Date.now = () => d() + window.posun }""")
+    cas = tabula.get_by_role("timer")
+    tabula.get_by_role("button", name="Odpočet").click()
+    mama.s.keyboard.press("Escape")
+    s.over(tabula.get_by_role("button", name="5 min", exact=True).count() == 0 and tabula.count() == 1, "Esc zavrie najprv výber minút, premieta sa ďalej")
+    tabula.get_by_role("button", name="Odpočet").click()
+    tabula.get_by_role("button", name="5 min", exact=True).click()
+    cakaj(lambda: cas.inner_text() in ("4:58", "4:57"), "odpočet beží", 5, 0.1)
+    tabula.get_by_role("button", name="Zastaviť").click()
+    stoji = cas.inner_text()
+    mama.s.evaluate("window.posun += 60000")
+    mama.s.wait_for_timeout(1200)
+    s.over(cas.inner_text() == stoji, "zastavený odpočet stojí")
+    tabula.get_by_role("button", name="Pokračovať").click()
+    mama.s.evaluate("window.posun += 240000")
+    cakaj(lambda: cas.inner_text().startswith("0:5"), "čas po uspaní okna", 5, 0.1)
+    mama.s.evaluate("window.posun += 3600000")
+    tabula.get_by_role("alert").filter(has_text="Čas vypršal").wait_for()
+    cakaj(lambda: mama.s.evaluate("window.tony") == 3, "zvuk na konci odpočtu", 5)
+    s.over(cas.inner_text() == "0:00", "odpočet na tabuli sedí aj po uspaní okna, na konci to povie a krátko pípne")
+    mama.s.evaluate("window.posun = 0")
+    tabula.get_by_role("button", name="Odpočet").click()
+    tabula.get_by_label("Iný počet minút").fill("päť")
+    tabula.get_by_role("button", name="Spustiť").click()
+    s.over(tabula.get_by_label("Iný počet minút").get_attribute("aria-invalid") == "true", "nezmyselný počet minút odpočet nespustí")
+    tabula.get_by_label("Iný počet minút").fill("45")
+    mama.s.keyboard.press("Enter")
+    cakaj(lambda: cas.inner_text() in ("44:59", "44:58"), "vlastný počet minút", 5, 0.1)
+
     tabula.get_by_role("button", name="Ukázať kód: Kvíz").click()
     kod = tabula.locator("svg[role=img]").first
     kod.wait_for()
@@ -461,6 +494,9 @@ def skuska_b5(s: Skuska) -> None:
     ma(dcera, "Kahoot")
     s.ok("QR kód z tabule druhý telefón naskenuje a uloží si ho ako odkaz")
     mama.s.keyboard.press("Escape")
+    s.over(cas.inner_text().startswith("4"), "odpočet beží ďalej, aj keď sa na tabuli prepína kartička")
+    tabula.get_by_role("button", name="Zrušiť").click()
+    s.over(cas.count() == 0, "zrušený odpočet z tabule zmizne")
     tabula.get_by_role("button", name="Skončiť premietanie").click()
     tabula.wait_for(state="detached")
     # Triedna nástenka zmizne z iného zariadenia práve pri premietaní: rodinná sa namiesto nej ukázať nesmie.
@@ -517,7 +553,48 @@ def skuska_b5(s: Skuska) -> None:
     ma(mama, "Plavky v piatok")
     s.ok("odobratá kartička sa dá vrátiť")
 
-    slova = [b for x in ("kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
+    # Dôležitý deň vidím len ja, preto na spoločnú nejde; rodinný jedálniček áno.
+    mama.chod("dni")
+    mama.zapis_den("Skúšobníčka, teta, " + mama.s.evaluate("((d) => `${d.getDate()}. ${d.getMonth() + 1}. 1985`)(new Date(Date.now() + 5 * 864e5))"))
+    mama.clovek("Skúšobníčka")
+    mama.menu("Pripnúť na nástenku")
+    mama.s.locator(".toast").filter(has_text="Pripnuté na nástenku").wait_for()
+    nastenka(mama, "Moja")
+    cakaj(lambda: any("Skúšobníčka" in k and "narodeniny" in k and "o 5 dní" in k for k in karticky(mama)), "dôležitý deň na mojej nástenke", 10)
+    s.ok("pripnutý dôležitý deň ukáže meno a o koľko dní je")
+    mama.s.evaluate("location.hash = '#/recepty/jedalnicek'")
+    mama.s.locator(".dni .dnes").get_by_role("button", name=re.compile("^Pridať jedlo")).click()
+    okno = mama.s.get_by_role("dialog")
+    okno.get_by_label("Jedlo alebo recept").fill("Skúšobná pizza")
+    okno.get_by_role("button", name="Uložiť").click()
+    okno.wait_for(state="detached")
+    mama.menu("Pripnúť na nástenku")
+    nastenka(dcera, "Spoločná")
+    cakaj(lambda: any("Jedálniček" in k and "Dnes" in k and "Skúšobná pizza Obed" in k for k in karticky(dcera)), "pripnutý jedálniček u dcéry", 40)
+    s.over(not any("Skúšobníčka" in k for k in karticky(dcera)), "rodinný jedálniček je na spoločnej nástenke, môj dôležitý deň nie")
+
+    def z_aplikacie(druh: str) -> None:
+        mama.tl("Pridať na nástenku").click()
+        okno.get_by_role("button", name="Pripnúť z aplikácie").click()
+        okno.get_by_role("radio", name=druh).check(force=True)
+
+    nastenka(mama, "Spoločná")
+    z_aplikacie("Jedálniček")
+    s.over(okno.get_by_role("radio", name="Dôležité dni").count() == 0 and okno.get_by_role("button", name="Jedálniček").is_disabled(), "na spoločnú sa dôležité dni neponúkajú a jedálniček sa druhý raz nepripne")
+    mama.zavri_okno()
+    nastenka(mama, "Moja")
+    z_aplikacie("Dôležité dni")
+    cakaj(lambda: okno.get_by_role("button", name="Skúšobníčka").is_disabled(), "dôležitý deň v ponuke", 10)
+    okno.get_by_role("radio", name="Jedálniček").check(force=True)
+    okno.get_by_role("button", name="Spoločný").click()
+    cakaj(lambda: any("Skúšobná pizza" in k for k in karticky(mama)), "rodinný jedálniček na mojej nástenke", 10)
+    mama.fot(str(s.priecinok / "b5-moja.png"))
+    mama.s.locator(".karticka").filter(has_text="Skúšobná pizza").locator("button.hlava").click()
+    mama.s.get_by_role("heading", name="Jedálniček", level=1).wait_for()
+    cakaj(lambda: "Skúšobná pizza" in mama.text(), "jedálniček z kartičky", 10)
+    s.ok("rodinný jedálniček sa dá mať aj na mojej nástenke a ťuknutie ho otvorí")
+
+    slova = [b for x in ("Skúšobníčka", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
     poslane = [d for x in (mama, dcera) for (smer, _, d) in x.ramce if smer == "von"]
     s.over(len(mama.ramce) > pred and len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z nástenky neodišlo čitateľné")
     s.bez_chyb()
@@ -3163,7 +3240,8 @@ def skuska_y2(s: Skuska) -> None:
     prislo = ovladaj("prijate", adresa=adresa)
     s.over(len(prislo) == 1 and prislo[0]["dlzka"] == 1126 and prislo[0]["hlavicky"]["topic"] == moj["podpis"], "dve veci po sebe sú jedno zvonenie, dlhé ako každé iné upozornenie")
     vsetko = json.dumps(zvonceky()) + prislo[0]["text"]
-    s.over(not any(x in vsetko.lower() for x in ("horčica", "horcica", "banány", "otec")), "čo pribudlo a kto to pridal, na serveri ani v upozornení nie je")
+    # Celé slová: v dlhých šifrovaných textoch sa štyri písmená za sebou nájdu aj náhodou.
+    s.over(not re.search(r"\b(horčica|horcica|banány|otec)\b", vsetko.lower()), "čo pribudlo a kto to pridal, na serveri ani v upozornení nie je")
     mama.dostane(prislo[0]["text"])
     u = cakaj(mama.upozornenia, "upozornenie na telefóne", 20)
     s.over(len(u) == 1 and u[0]["title"] == "Nákup" and not u[0]["silent"], "zavretý telefón ukáže „Nákup“ a zapípa")
@@ -3190,13 +3268,14 @@ def skuska_y2(s: Skuska) -> None:
 
 
 # Telefón s Androidom okolo stránky, ktorá beží na pozadí (Pozadie.kt): kľúče zo svojej úschovy jej prečíta a zapíše si, čo od neho chcela.
-OBAL = """({ kluce, zaznelo }) => {
+OBAL = """({ kluce, zaznelo, odskrtnute }) => {
   window.prikazy = []
   window.obal = { onmessage: null, postMessage(text) {
     const { id, prikaz, argumenty = {} } = JSON.parse(text)
     const ok = prikaz === 'uschova_nacitaj' ? (kluce[argumenty.nazov] ? { bajty: kluce[argumenty.nazov] } : {})
       : prikaz === 'budiky_stav' ? { povolenie: 'povolene', presne: true, obmedzene: false }
-      : prikaz === 'budiky_zaznelo' ? zaznelo : {}
+      : prikaz === 'budiky_zaznelo' ? zaznelo
+      : prikaz === 'plocha_prevezmi' ? { veci: odskrtnute } : {}
     if (prikaz !== 'uschova_nacitaj') window.prikazy.push([prikaz, argumenty])
     setTimeout(() => window.obal.onmessage({ data: JSON.stringify({ id, ok }) }))
   } }
@@ -3245,11 +3324,11 @@ def skuska_y4(s: Skuska) -> None:
       return von
     }""")
 
-    def zobud(zaznelo: dict | None = None, server_ide: bool = True) -> tuple[dict, dict[str, dict]]:
+    def zobud(zaznelo: dict | None = None, server_ide: bool = True, odskrtnute: list[dict] | None = None) -> tuple[dict, dict[str, dict]]:
         """Čo o sebe stránka povedala a posledné, čo telefónu odovzdala."""
         p = mama.ctx.new_page()
         mama._sleduj(p)
-        p.add_init_script(f"({OBAL})({json.dumps({'kluce': kluce, 'zaznelo': zaznelo or {'udalosti': [], 'ukazane': []}})})")
+        p.add_init_script(f"({OBAL})({json.dumps({'kluce': kluce, 'zaznelo': zaznelo or {'udalosti': [], 'ukazane': []}, 'odskrtnute': odskrtnute or []})})")
         if not server_ide:
             # Spojenie, ktoré sa nenadviaže.
             p.add_init_script("window.WebSocket = class extends EventTarget { constructor() { super(); setTimeout(() => { for (const t of ['error', 'close']) { const e = new Event(t); this['on' + t]?.(e); this.dispatchEvent(e) } }, 50) } send() {} close() {} }")
@@ -3258,6 +3337,7 @@ def skuska_y4(s: Skuska) -> None:
         prikazy = lambda: p.evaluate("window.prikazy")  # noqa: E731
         cakaj(lambda: any(k == "hotovo" for k, _ in prikazy()), "zobudenie skončí", 45)
         v = dict(prikazy())
+        v["prevzate"] = [x for k, a in prikazy() if k == "plocha_ukaz" for x in a["prevzate"]]
         p.close()
         return json.loads(v["hotovo"]["vysledok"]), v
 
@@ -3298,9 +3378,20 @@ def skuska_y4(s: Skuska) -> None:
     vysledok, v = zobud(server_ide=False)
     s.over(vysledok["aktualne"] == 0 and [x["nazov"] for x in json.loads(v["plocha_ukaz"]["obsah"])["veci"]] == ["Chlieb", "Mlieko"] and "Zaplatiť krúžok" in nazvy(v), "bez internetu ostane na ploche aj v pláne to, čo v telefóne je")
 
+    # Na ploche odškrtla chlieb; bez internetu sa to uloží v telefóne a otec sa to dozvie pri ďalšom zobudení.
+    chlieb, mlieko = ({"id": x["id"], "podoba": x["podoba"], "kam": plocha["kam"]} for x in plocha["veci"])
+    vysledok, v = zobud(server_ide=False, odskrtnute=[chlieb, {**mlieko, "podoba": 1}])
+    s.over(vysledok["odskrtnute"] == 2 and v["prevzate"] == [chlieb["id"], mlieko["id"]] and [x["nazov"] for x in json.loads(v["plocha_ukaz"]["obsah"])["veci"]] == ["Mlieko"], f"čo mama odškrtla na ploche, je zapísané aj bez internetu; vec, ktorú medzitým niekto zmenil, ostala: {vysledok}")
+    otec.chod("nakupy")
+    s.over(otec.veci() == {"Chlieb": False, "Mlieko": False}, "otec o tom ešte nevie")
+    # Telefón potvrdenie nedostal a pýta sa znova.
+    zobud(odskrtnute=[chlieb])
+    cakaj(lambda: otec.veci() == {"Chlieb": True, "Mlieko": False}, "odškrtnutie z plochy u otca", 40)
+    s.ok("po zobudení s internetom to má aj otec")
+
     # Aplikácia po zobudeniach.
     mama.s.goto(WEB + "/#/nakupy")
-    cakaj(lambda: set(mama.veci()) == {"Chlieb", "Mlieko"}, "zoznam po otvorení", 40)
+    cakaj(lambda: mama.veci() == {"Chlieb": True, "Mlieko": False}, "zoznam po otvorení", 40)
     s.ok("aplikácia sa potom otvorí normálne a má všetko")
     s.bez_chyb()
 

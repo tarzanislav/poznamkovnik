@@ -53,6 +53,7 @@
 | jedálniček | jídelníček | meal plan | Essensplan | меню |
 | **Varíme** (recept krok po kroku) | Vaříme | Cook | Kochen | Готовим |
 | časovač | časovač | timer | Timer | таймер |
+| odpočet (na tabuli) | odpočet | countdown | Countdown | обратный отсчёт |
 | zbierka (hotových receptov) | sbírka | – | – | – |
 | recept z fotky | recept z fotky | recipe from a photo | Rezept vom Foto | рецепт с фото |
 | nastavenia hlasu | nastavení hlasu | voice settings | Stimme einstellen (tlačidlo) | настройки голоса |

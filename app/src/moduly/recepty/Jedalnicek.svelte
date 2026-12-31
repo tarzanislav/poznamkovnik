@@ -1,12 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Týždeň po dňoch. Ku dňu sa pridá recept alebo sa len napíše „pizza“; nič sa samo nenavrhuje. -->
-<script lang="ts" module>
-  /** Ktorý jedálniček mal človek naposledy pred sebou, kým je aplikácia otvorená. */
-  let posledny: 'rodina' | 'ja' = 'rodina'
-</script>
-
 <script lang="ts">
-  import type { Datum, JedloVPlane } from '@poznamkovnik/jadro'
+  import { type Datum, type JedloVPlane, PRIPNUTY_JEDALNICEK } from '@poznamkovnik/jadro'
   import StavOdosielania from '../../kostra/StavOdosielania.svelte'
   import { jadro, najdiClena } from '../../lib/app.svelte'
   import { chod, vymen } from '../../lib/cesta.svelte'
@@ -24,7 +19,7 @@
   import { rtxt } from './texty.svelte'
   import { naTlac } from './tlac'
   import TlacPlanu from './TlacPlanu.svelte'
-  import { dniTyzdna, jeDatum, kratkyDatum, menoDna, nazovJedla, pondelok, posun, poznamkaJedla, rozsahTyzdna } from './tyzden'
+  import { dniTyzdna, jeDatum, kratkyDatum, menoDna, nazovJedla, planNaposledy, pondelok, posun, poznamkaJedla, rozsahTyzdna } from './tyzden'
   import type { ZdrojReceptov } from './zdroje.svelte'
 
   let { zdroj, tyzden }: { zdroj: ZdrojReceptov; /** Pondelok z adresy; chýba = tento týždeň. */ tyzden: string | undefined } = $props()
@@ -38,8 +33,8 @@
   const oKolko = $derived((Date.parse(prvy) - Date.parse(tento)) / 604_800_000)
   const nazovTyzdna = $derived(oKolko === 0 ? rtxt().plan.tyzden : oKolko === 1 ? rtxt().plan.buduci : oKolko === -1 ? rtxt().plan.minuly : '')
 
-  let ktory = $state(posledny)
-  $effect(() => void (posledny = ktory))
+  let ktory = $state(planNaposledy.ktory)
+  $effect(() => void (planNaposledy.ktory = ktory))
   const naVyber = $derived(zdroj.rodina !== undefined && zdroj.priestory.length > 1)
   const priestor = $derived((ktory === 'rodina' ? zdroj.rodina : undefined) ?? zdroj.priestory.find((p) => p !== zdroj.rodina) ?? zdroj.rodina)
   const jedla = sleduj(() => priestor?.recepty.tyzden(prvy))
@@ -52,6 +47,10 @@
   })
 
   let okno = $state.raw<{ druh: 'jedlo'; datum: Datum; jedlo?: JedloVPlane } | { druh: 'nakup' }>()
+  const menu = $derived([
+    ...(priestor && lista.zapnuty('nastenka') ? [{ text: txt().moduly.pripnutNaNastenku, ikona: 'nastenka' as const, akcia: () => void import('../nastenka/nacitaj').then((m) => m.nacitajUkony()).then((m) => m.pripni({ priestor: priestor.info.hodnota().id, id: PRIPNUTY_JEDALNICEK, okruh: 'vsetci' }, 'jedalnicek')) }] : []),
+    ...(naTlac() ? [{ text: rtxt().plan.vytlacit, ikona: 'tlacit' as const, akcia: () => void platforma.vytlac() }] : []),
+  ])
   const kam = (o: number) => vymen('recepty', 'jedalnicek', ...(posun(prvy, o * 7) === tento ? [] : [posun(prvy, o * 7)]))
 </script>
 
@@ -59,7 +58,7 @@
   <header>
     <h1>{rtxt().jedalnicek}</h1>
     <span class="len-telefon"><StavOdosielania /></span>
-    {#if naTlac()}<Menu popis={txt().spolocne.viac} polozky={[{ text: rtxt().plan.vytlacit, ikona: 'tlacit', akcia: () => void platforma.vytlac() }]} />{/if}
+    {#if menu.length > 0}<Menu popis={txt().spolocne.viac} polozky={menu} />{/if}
   </header>
   <Casti teraz="jedalnicek" />
   <Casovace />
@@ -134,6 +133,8 @@
   h1 {
     flex: 1;
     min-width: 0;
+    /* Ako v Pripomienkach: pri dvojnásobnom písme sa vedľa stavu a ponuky musí zmestiť celé slovo. */
+    font-size: min(var(--p-6), 8.6vw);
   }
   .ktory {
     display: flex;

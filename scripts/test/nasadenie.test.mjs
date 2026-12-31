@@ -57,7 +57,7 @@ describe('nasadenie', () => {
   it('overenie nasadeného servera prejde na skutočnom Workeri a zlyhá, keď odpovedá niečo iné', async () => {
     const server = await spustiSkusobnyServer()
     try {
-      expect(await overServer(server.url, 'https://tauri.localhost', 'miestna', 1)).toMatch(/^protokol 1 až 1/)
+      expect(await overServer(server.url, 'https://tauri.localhost', 'miestna', 1)).toMatch(/^protokol 1 až 2/)
       // Predošlá verzia odpovedá rovnako, len z iného commitu (posledná kontrola, V3).
       await expect(overServer(server.url, 'https://tauri.localhost', 'c'.repeat(40), 1)).rejects.toThrow('ešte nebeží nová verzia servera')
       await expect(overServer(server.url, 'https://iny.example', 'miestna', 1)).rejects.toThrow('403')

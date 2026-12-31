@@ -3,6 +3,8 @@
 <script lang="ts">
   import { type Datum, najblizsieDni, type Osoba, type Prilezitost } from '@poznamkovnik/jadro'
   import { spat } from '../../lib/cesta.svelte'
+  import { sledujListu } from '../../lib/lista.svelte'
+  import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
   import Dorucenie from '../pripomienky/Dorucenie.svelte'
   import Darcek from './Darcek.svelte'
@@ -18,6 +20,7 @@
 
   let { osoba, ludia, dnes }: { osoba: Osoba; ludia: SledovaniLudia; dnes: Datum } = $props()
 
+  const lista = sledujListu()
   const dni = $derived(najblizsieDni(ludia.dni.filter((d) => d.osoba === osoba.id), dnes))
   const jeho = $derived(ludia.darceky.filter((d) => d.osoba === osoba.id))
   const darceky = $derived(rozdelDarceky(jeho))
@@ -30,6 +33,12 @@
     return o?.co === 'darcek' ? jeho.find((d) => d.id === o.id) : undefined
   })
   const zavri = () => (okno = undefined)
+  const menu = $derived([
+    { text: dtxt().clovek.upravit, ikona: 'pero' as const, akcia: () => (okno = { co: 'osoba' }) },
+    { text: dtxt().clovek.pridatDen, ikona: 'kalendar' as const, akcia: () => (okno = { co: 'novyDen' }) },
+    // Na kartičke je najbližší deň človeka; kto žiadny nemá, nemal by na nej nič.
+    ...(lista.zapnuty('nastenka') && dni.some((v) => v.den.id.startsWith(osoba.id)) ? [{ text: txt().moduly.pripnutNaNastenku, ikona: 'nastenka' as const, akcia: () => void import('../nastenka/nacitaj').then((m) => m.nacitajUkony()).then((m) => m.pripni(osoba, 'osoba')) }] : []),
+  ])
 
   function otvorDen(id: string) {
     const den = ludia.prilezitosti.find((p) => p.id === id)
@@ -37,7 +46,7 @@
   }
 </script>
 
-<Obrazovka nadpis={celeMeno(osoba)} podnadpis={osoba.vztah} menu={[{ text: dtxt().clovek.upravit, ikona: 'pero', akcia: () => (okno = { co: 'osoba' }) }, { text: dtxt().clovek.pridatDen, ikona: 'kalendar', akcia: () => (okno = { co: 'novyDen' }) }]}>
+<Obrazovka nadpis={celeMeno(osoba)} podnadpis={osoba.vztah} {menu}>
   <section class="harok" aria-label={dtxt().najblizsie}>
     <ul>{#each dni as v (v.den.id)}<li><RiadokDna vyskyt={v} sam={v.den.nazov === osoba.meno || v.den.id.startsWith(osoba.id)} otvor={() => otvorDen(v.den.id)} /></li>{/each}</ul>
     {#if !osoba.narodeniny}<button class="tl tiche siroke doplnit" onclick={() => (okno = { co: 'osoba' })}><Ikona meno="kalendar" velkost={22} />{dtxt().clovek.doplnit}</button>{/if}

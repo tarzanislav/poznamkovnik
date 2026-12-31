@@ -206,6 +206,7 @@ Jeden dokument `nastenka` v každom priestore (0025), v rodine v okruhu `vsetci`
 
 - koreň `nastenky`: Id → `nazov`, `symbol`, `farba`, `poradie`. Nástenka s Id `hlavna` je vždy, aj keď v dokumente nie je.
 - koreň `karticky`: Id → `nastenka`, `druh` (`odkaz`, `kod`, `oznam`, `vec`), `nazov`, `text`, `adresa`, `typ_kodu`, `vec_druh`, `vec_id`, `vec_kde`, `symbol`, `farba`, `poradie`, `do` (posledný deň).
+- `vec_druh`: `zoznam`, `poznamka`, `pripomienka`, `recept`, `osoba` (`vec_id` je Id človeka alebo príležitosti, len v súkromnom priestore), `jedalnicek` (`vec_id` je vždy `jedalnicek`) a zatiaľ nepoužitý `termin`.
 - Pripnutá vec sa neopisuje, len sa na ňu ukazuje. `vec_kde: rodina` má len kartička v súkromnom priestore; bez neho je vec v tom istom priestore ako kartička. Pri kópii priestoru sa `vec_id` zmení na Id skopírovanej veci.
 - Druh, ktorý verzia nepozná, a odkaz s nebezpečnou adresou sa ukážu ako oznam s názvom; v dátach ostanú.
 

@@ -160,15 +160,15 @@ describe('záchranná záloha', () => {
     const prepis2 = (kto: Ucet2, zaloha: Uint8Array, cas: number, podpisal = kto) => kodujPrepisZachrany({
       identitaPk: kto.ucet.identita.pk, identitaPq: kto.kluc.pqPk, cas, zaloha: b(zaloha), podpis: podpisal.kluc.podpis(textZachranaPrepis(id, sha(zaloha), cas, 2)),
     })
-    expect(await put(id, prepis(u, id, z1, 10))).toBe(200)
+    expect(await put(id, prepis(u, id, z1, 10))).toBe(204)
     expect(await put(id, prepis2(new Ucet2(new Ucet()), z2, 20))).toBe(403)
     expect(await put(id, prepis2(u2, z2, 20, zlodej))).toBe(403)
-    expect(await put(id, prepis2(u2, z2, 20))).toBe(200)
+    expect(await put(id, prepis2(u2, z2, 20))).toBe(204)
     expect(await get(id)).toEqual(new Uint8Array(z2))
     expect(await put(id, prepis(u, id, z1, 30))).toBe(403)
     expect(await put(id, prepis2(zlodej, new Uint8Array(), 30))).toBe(403)
     expect(await put(id, prepis2(u2, z1, 20))).toBe(409)
-    expect(await put(id, prepis2(u2, new Uint8Array(), 30))).toBe(200)
+    expect(await put(id, prepis2(u2, new Uint8Array(), 30))).toBe(204)
   })
 
   it('V8 záchranná záloha sa dá zmazať spolu s účtom', async () => {

@@ -2,6 +2,7 @@
 // Skúška práce na pozadí v emulátore (0020): ladiaca APK s miestnym serverom (sync http://localhost:5400).
 //   SKUSKY_PORT=5399 node skusky/sluzby.mjs <zostava> &   node skuska_pozadia.mjs <ladiaca.apk> <priečinok na snímky>
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -72,12 +73,13 @@ function okno() {
   return popis
 }
 const texty = () => [...okno().matchAll(/ text="([^"]+)"/g)].map((m) => m[1])
-const tukni = (text) => skusaj(async () => {
+const kde = (text) => skusaj(async () => {
   const uzol = okno().match(new RegExp(`text="(?:${text})"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`, 'i'))
   if (!uzol) throw new Error(`na obrazovke nie je ${text}: ${texty().join(' | ')}`)
   const [x1, y1, x2, y2] = uzol.slice(1).map(Number)
-  shell(`input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`)
+  return `${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`
 }, 25)
+const tukni = async (text) => void shell(`input tap ${await kde(text)}`)
 /** Plocha telefónu na strane, kde nákup je; systém ho mohol dať na druhú. */
 async function domov() {
   shell('input keyevent 3')
@@ -92,6 +94,18 @@ const naPloche = (sedi, popis) => skusaj(async () => { const t = texty(); if (!s
 const ma = (...veci) => (t) => veci.every((v) => t.includes(v))
 const uloha = () => /JOB #u0a\d+\/7:/.test(shell(`dumpsys jobscheduler ${ID}`))
 const subory = () => shell(`run-as ${ID} ls no_backup/plocha 2>/dev/null || true`).trim()
+/** Čaká v telefóne ťuknutie, ktoré jadro ešte neuložilo? */
+const rad = () => subory().split(/\s+/).includes('rad.bin')
+const cakaRad = (ma) => skusaj(async () => { if (rad() !== ma) throw new Error(ma ? 'ťuknutie sa neuložilo' : 'ťuknutie ostalo v rade') }, 100, 200)
+const vec = (text) => skusaj(async () => { const o = okno(); return o.includes(`content-desc="Bought: ${text}`) ? 'preškrtnutá' : o.includes(`text="${text}"`) ? 'nepreškrtnutá' : 'preč' }, 10)
+/** Prvá vec na ploche; pred ňou je nadpis a čas. */
+const prva = () => skusaj(async () => { const t = texty(); const v = t[t.indexOf('Shopping') + 2]; if (!t.includes('Shopping') || !v) throw new Error(t.join(' | ')); return v }, 20)
+/** Ako odškrtnutie vidí aplikácia, teda čo je naozaj v údajoch. */
+const kupene = (s, text) => skusaj(() => s.vyhodnot(`(() => {
+  location.hash = '#/nakupy'
+  const vec = [...document.querySelectorAll('.vec')].find((v) => v.querySelector('.nazov').textContent === ${JSON.stringify(text)})
+  if (!vec) throw new Error('vec v zozname ešte nie je')
+  return vec.querySelector('[role=checkbox]').getAttribute('aria-checked') === 'true' })()`), 40, 500)
 
 adb('reverse', 'tcp:5400', 'tcp:5400')
 shell('settings put global private_dns_specifier nikde.invalid; settings put global private_dns_mode hostname')
@@ -233,12 +247,69 @@ snimka('6-noc-velke-pismo')
 shell('cmd uimode night no; settings put system font_scale 1.0')
 await pockaj(3000)
 
-// ── ťuknutie otvorí zoznam ──
+// ── ťuknutie mimo riadkov otvorí zoznam ──
 await zabi().catch(() => {})
 await domov()
-await tukni('Apples')
+await tukni('Shopping')
 s = await pripoj()
 over(await skusaj(async () => { const v = await s.vyhodnot(`location.hash + ' ' + document.querySelectorAll('.vec').length`); if (!/^#\/nakupy\/.+ \d+$/.test(v)) throw new Error(v); return true }, 40, 500).catch((e) => (console.log(e.message), false)), 'ťuknutie na plochu otvorí ten istý zoznam')
+s.zavri()
+
+// ── odškrtnutie z plochy: iná aplikácia nesmie ──
+s = await pripoj()
+await domov()
+const CUDZIA = '00000000-0000-7000-8000-000000000001'
+/** To isté ako `Plocha.odtlacok`. */
+function odtlacok(id) {
+  const b = createHash('md5').update(id).digest()
+  b[6] = (b[6] & 0x0f) | 0x30
+  b[8] = (b[8] & 0x3f) | 0x80
+  return b.toString('hex').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-')
+}
+await s.vyhodnot(`window.__TAURI_INTERNALS__.invoke('plugin:obal|plocha_ukaz', { prevzate: [], obsah: JSON.stringify({ nadpis: 'Shopping', kedy: 'x',
+  veci: [{ id: '${CUDZIA}', nazov: 'Skusobna', mnozstvo: '', podoba: 1, kupene: 'Bought: Skusobna' }], spolu: 1, veta: '', kam: 'nakupy/skusobny' }) }).then(() => true)`)
+await naPloche(ma('Skusobna'), 'skúšobná vec je na ploche')
+console.log('            ', shell(`am broadcast -n ${ID}/app.poznamkovnik.PlochaNakup -a app.poznamkovnik.ODSKRTNI -d plocha:${odtlacok(CUDZIA)} 2>&1 || true`).trim().split('\n').pop())
+await pockaj(3000)
+over(shell('id -u').trim() !== '0' && !rad() && (await vec('Skusobna')) === 'nepreškrtnutá', 'cudzia aplikácia na ploche nič neodškrtne')
+await tukni('Skusobna')
+await cakaRad(true).then(() => over(true, 'ťuknutie človeka áno'), (e) => over(false, e.message))
+snimka('8-preskrtnute')
+await cakaRad(false).then(() => over(true, 'vec, ktorá v údajoch nie je, z radu zmizne'), (e) => over(false, e.message))
+over(!adb('logcat', '-d', '-s', 'Poznamkovnik:V', 'ActivityManager:V', 'BroadcastQueue:V').includes(CUDZIA), 'Id veci v záznamoch telefónu nie je')
+
+// ── odškrtnutie z plochy: preklik, aplikácia na pozadí a zavretá aplikácia ──
+await naPloche((t) => !t.includes('Skusobna'), 'na ploche je zase skutočný zoznam')
+const preklik = await prva()
+const miesto = await kde(preklik)
+shell(`input tap ${miesto}`)
+await cakaRad(true)
+await pockaj(800)
+shell(`input tap ${miesto}`)
+await cakaRad(false).catch(() => {})
+await pockaj(8000)
+over(!rad() && (await vec(preklik)) === 'nepreškrtnutá', `druhé ťuknutie preklik vráti: ${preklik}`)
+await tukni(preklik)
+await cakaRad(true)
+// Popis obrazovky trvá aj pár sekúnd; pomalý emulátor môže vidieť už len to, že vec zmizla.
+const hned = await vec(preklik)
+over(hned !== 'nepreškrtnutá', `hneď po ťuknutí je vec ${hned}`)
+await naPloche((t) => !t.includes(preklik), 'aplikácia na pozadí ju odškrtne a z plochy zmizne')
+over(!rad(), 'a telefón na ňu zabudne')
+spusti()
+over(await kupene(s, preklik).catch((e) => (console.log(e.message), false)), 'v údajoch je odškrtnutá')
+s.zavri()
+await zabi().catch(() => {})
+await domov()
+const druha = await prva()
+adb('logcat', '-c')
+await tukni(druha)
+const v2 = await skusaj(async () => { const r = zaznamy().find((x) => /"odskrtnute":1/.test(x)); if (!r) throw new Error(`zobudenie po ťuknutí neprišlo: ${zaznamy().join(' ')}`); return r.slice(r.indexOf('pozadie ')) }, 60).catch((e) => e.message)
+over(/"stav":"hotovo"/.test(v2), `zavretá aplikácia sa po ťuknutí zobudí: ${v2}`)
+await naPloche((t) => !t.includes(druha), `z plochy zmizne ${druha}`)
+spusti()
+s = await pripoj()
+over(!rad() && (await kupene(s, druha).catch((e) => (console.log(e.message), false))), 'a v údajoch je odškrtnutá')
 s.zavri()
 
 // ── aplikácia otvorená uprostred zobudenia ──
@@ -257,11 +328,14 @@ for (const odstup of [0, 300, 1000, 2000]) {
 
 // ── odhlásené zariadenie ──
 s = await pripoj()
+await domov()
+await tukni(await prva())
+await cakaRad(true).catch(() => {})
 await s.vyhodnot(`window.__TAURI_INTERNALS__.invoke('plugin:obal|uschova_zmaz', { nazov: 'zariadenie' }).then(() => true)`)
 s.zavri()
 await domov()
 await naPloche((t) => t.some((x) => /Tap to open/.test(x)) && !t.includes('Milk'), 'po odhlásení na ploche nič neostalo')
-over(subory() === '', 'ani v telefóne')
+over(subory() === '', 'ani v telefóne, aj s ťuknutím, ktoré ešte čakalo')
 snimka('7-odhlasene')
 console.log(chyby ? `\nChýb: ${chyby}` : '\nVšetko v poriadku')
 process.exit(chyby ? 1 : 0)

@@ -49,7 +49,7 @@ import type {
   Zaciatok,
   Zariadenie,
 } from './rozhranie'
-import { NASTAVENIE_NAKUPU, NASTAVENIE_PRIDELENYCH } from './rozhranie'
+import { NASTAVENIE_NAKUPU, NASTAVENIE_PRIDELENYCH, PRIPNUTY_JEDALNICEK } from './rozhranie'
 import { overKartu, type Podpisujuci } from './sifrovanie/karta'
 import { idDokumentu, type KluceUctu, nahodneIdDokumentu } from './sifrovanie/kluce'
 import { hkdf, nahodne } from './sifrovanie/primitiva'
@@ -1441,7 +1441,7 @@ export async function kopirujPriestor(zdroj: PriestorJadra, ciel: PriestorJadra,
       if (nova !== undefined) m.set('poznamka_id', nova)
     })
   // Kartičky ukazujú na skopírované veci.
-  const kopie = new Map([[predvoleny, cielovyPredvoleny], ...recepty, ...poznamky, ...zoznamy])
+  const kopie = new Map([[predvoleny, cielovyPredvoleny], [PRIPNUTY_JEDALNICEK, PRIPNUTY_JEDALNICEK], ...recepty, ...poznamky, ...zoznamy])
   await ciel.nastenky.prepojZRodiny(kopie)
   await zdroj.nastenky.kopirujDo(ciel.nastenky, kopie)
   nove.push(...zoznamy.values(), ...poznamky.values(), ...recepty.values())

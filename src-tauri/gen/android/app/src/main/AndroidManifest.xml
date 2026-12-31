@@ -87,7 +87,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Nákup na ploche (0020). Vysiela mu len systém; na zamknutú obrazovku sa dať nesmie (xml-v36). -->
+        <!-- Nákup na ploche (0020). Vysiela mu len systém a ťuknutie na riadok; na zamknutú obrazovku sa dať nesmie (xml-v36). -->
         <receiver
             android:name=".PlochaNakup"
             android:exported="false"

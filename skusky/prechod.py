@@ -17,7 +17,7 @@ from zariadenie import (
 
 # Posledné vydanie, z ktorého ľudia prejdú: commit v `main`, nie značka, aby sa skúška nemenila sama. Po ďalšom vydaní sa prepíše
 # (docs/prevadzka/vydanie.md); ten istý commit má aj skúška v emulátore (.github/workflows/android.yml).
-STARA, COMMIT = "0.4.0", "8cac0f8f75d514299ef202c442d991ac5a15fce5"
+STARA, COMMIT = "0.5.0", "f09cb18d1513cd7d6d5fa0d0844a022040113743"
 VYDANIA = {STARA: COMMIT}
 NOVA = json.loads((KOREN / "package.json").read_text())["version"]
 
@@ -511,6 +511,9 @@ def skuska_j13(s) -> None:
     okno.get_by_role("radio", name="Otec").check(force=True)
     okno.get_by_role("button", name="Uložiť").click()
     okno.wait_for(state="detached")
+    # Pripnutý jedálniček je od 0.6.0: stará verzia taký druh kartičky nepozná a nesmie ho stratiť.
+    mama.menu("Pripnúť na nástenku")
+    mama.s.locator(".toast").filter(has_text="Pripnuté na nástenku").wait_for()
     mama.chod("rozpocet")
     mama.s.get_by_role("radio", name="Dospelí").check(force=True)
     mama.zapis_peniaze("spoločná polička 120,50")
@@ -538,6 +541,19 @@ def skuska_j13(s) -> None:
     cakaj(lambda: {"Múka", "Vajcia", "Mlieko", "Chlieb"} <= set(otec.veci()), f"suroviny u otca: {otec.veci()}", 60)
     s.over(len(otec.vsetky_veci()) == len(otec.veci()), "suroviny z receptu sú v starej verzii bežné veci na zozname, každá raz")
     otec.fot(str(s.priecinok / "j13-stara.png"))
+    if STARA == "0.5.0":
+        # Nástenku už má, len jeden druh kartičky nepozná: ostatné ukáže a vlastnú pridá.
+        otec.chod("nastenka")
+        otec.s.get_by_role("radio", name="Spoločná").check(force=True)
+        otec.s.locator(".karticka a[href='https://skola.example/jedalen']").wait_for(timeout=60_000)
+        otec.fot(str(s.priecinok / "j13-stara-nastenka.png"))
+        otec.tl("Pridať na nástenku").click()
+        o = otec.s.get_by_role("dialog")
+        o.locator("textarea").fill("Otcov oznam zo starej verzie")
+        o.get_by_role("button", name="Uložiť").click()
+        o.wait_for(state="detached")
+        otec.vsetko_odoslane()
+        otec.chod("nakupy")
     pred = nove_moduly(mama)
 
     # Obaja naraz, bez spojenia medzi sebou, tie isté poznámky a veci.
@@ -643,7 +659,9 @@ def skuska_j13(s) -> None:
         z.chod("nastenka")
         z.s.get_by_role("radio", name="Spoločná").check(force=True)
         z.s.locator(".karticka a[href='https://skola.example/jedalen']").filter(has_text="Jedálny lístok").wait_for()
-    s.ok("spoločnú nástenku stará verzia nezmazala a po prechode ju vidí celá rodina, aj bez servera")
+        z.s.locator(".karticka").filter(has_text="Palacinky").wait_for()
+        z.s.locator(".karticka").filter(has_text="Otcov oznam").wait_for()
+    s.ok("spoločnú nástenku stará verzia nepokazila, ani keď do nej pridala svoje, a po prechode ju vidí celá rodina, aj bez servera")
     otec.fot(str(s.priecinok / "j13-po-prechode.png"))
     otec.chod("pripomienky")
     s.over("Od: Mama" in otec.uloha("Kúpiť chlieb").inner_text().replace("\u00a0", " ") and "tajná" not in otec.text(), "pri pripomienke je, kto ju poslal, a mamina súkromná ostala jej")

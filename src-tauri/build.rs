@@ -35,6 +35,7 @@ const ANDROID: &[&str] = &[
     "plocha_stav",
     "plocha_pridaj",
     "plocha_ukaz",
+    "plocha_prevezmi",
     "pozadie_hotovo",
 ];
 
