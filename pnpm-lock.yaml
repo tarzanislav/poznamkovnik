@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@noble/post-quantum':
+        specifier: 0.8.0
+        version: 0.8.0
       fake-indexeddb:
         specifier: 6.2.9
         version: 6.2.9

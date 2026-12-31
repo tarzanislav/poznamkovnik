@@ -173,11 +173,11 @@ jobs:
       - id: kluc
         name: Je v prostredí kľúč?
         env:
-          MA_KLUC: ${{ secrets.ANDROID_KLUC_BASE64 != '' && secrets.ANDROID_KLUC_HESLO != '' }}
+          MA_KLUC: ${{ secrets.ANDROID_KLUC_BASE64 != '' && secrets.WINDOWS_KLUC_BASE64 != '' && secrets.ANDROID_KLUC_HESLO != '' }}
         run: |
           echo "ma=$MA_KLUC" >> "$GITHUB_OUTPUT"
           if [ "$MA_KLUC" != true ]; then
-            echo '::warning::V prostredí release-android chýba ANDROID_KLUC_BASE64 alebo ANDROID_KLUC_HESLO. Nič sa nevydalo. Postup: docs/prevadzka/android-kluc.md'
+            echo '::warning::V prostredí release-android chýba ANDROID_KLUC_BASE64, WINDOWS_KLUC_BASE64 alebo ANDROID_KLUC_HESLO. Nič sa nevydalo. Postup: docs/prevadzka/android-kluc.md'
           fi
       - if: steps.kluc.outputs.ma == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -186,7 +186,7 @@ jobs:
       - if: steps.kluc.outputs.ma == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 24 # druhý podpis (scripts/podpis2.mjs)
           package-manager-cache: false
       - if: steps.kluc.outputs.ma == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -212,16 +212,18 @@ jobs:
         name: Podpis
         env:
           KLUC: ${{ secrets.ANDROID_KLUC_BASE64 }}
+          KLUC2: ${{ secrets.WINDOWS_KLUC_BASE64 }}
           HESLO: ${{ secrets.ANDROID_KLUC_HESLO }}
         run: |
           umask 077
-          trap 'rm -f "$RUNNER_TEMP/kluc.p12"' EXIT
+          trap 'rm -f "$RUNNER_TEMP/kluc.p12" "$RUNNER_TEMP/kluc2.enc"' EXIT
           printf %s "$KLUC" | base64 --decode > "$RUNNER_TEMP/kluc.p12"
-          unset KLUC
+          printf %s "$KLUC2" | base64 --decode > "$RUNNER_TEMP/kluc2.enc"
+          unset KLUC KLUC2
           nastroje="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$nastroje/zipalign" -P 16 4 vydanie/nepodpisana.apk vydanie/Poznamkovnik-Android.apk
           "$nastroje/apksigner" sign --v4-signing-enabled false --ks "$RUNNER_TEMP/kluc.p12" --ks-type PKCS12 --ks-pass env:HESLO vydanie/Poznamkovnik-Android.apk
-          node scripts/vydanie-android.mjs podpis-windows "$RUNNER_TEMP/kluc.p12" vydanie/Poznamkovnik-Windows.exe vydanie/windows.json
+          node scripts/vydanie-android.mjs podpis-windows "$RUNNER_TEMP/kluc.p12" "$RUNNER_TEMP/kluc2.enc" vydanie/Poznamkovnik-Windows.exe vydanie/windows.json
           echo "NASTROJE=$nastroje" >> "$GITHUB_ENV"
       - if: steps.kluc.outputs.ma == 'true'
         name: Kontrola podpísanej APK

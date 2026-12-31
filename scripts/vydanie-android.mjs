@@ -3,8 +3,9 @@
 // Ostré vydanie pre Android a Windows (.github/workflows/android-vydanie.yml). Bez závislostí.
 //   node scripts/vydanie-android.mjs rozhodni          je čo vydať a je všetko pripravené?
 //   node scripts/vydanie-android.mjs pockaj-na-web     beží už web (a teda aj server) v tejto verzii?
-//   node scripts/vydanie-android.mjs podpis-windows <kľúč.p12> <inštalátor.exe> <kam.json> [verzia]
-//                                                      časť `windows` pre verzia.json; heslo kľúča je v premennej HESLO
+//   node scripts/vydanie-android.mjs podpis-windows <kľúč.p12> <druhý kľúč.enc> <inštalátor.exe> <kam.json> [verzia]
+//                                                      časť `windows` pre verzia.json; heslo oboch súborov je v premennej
+//                                                      HESLO. Podpísať aj zverejniť vie až Node 24 (podpis2.mjs).
 //   node scripts/vydanie-android.mjs zverejni <podpísaná.apk> <inštalátor.exe> <podpis-windows.json>
 //                                                      jedno vydanie so všetkými súbormi, alebo nič
 import { execFileSync } from 'node:child_process'
@@ -12,12 +13,13 @@ import { createHash, sign, verify, X509Certificate } from 'node:crypto'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { adresaRepozitara, posledneNasadenie, spytajSaGithubu, suhrnZmien, verzieZmeny, zvysilaSa } from './nasadenie.mjs'
+import { plati2, podpis2 } from './podpis2.mjs'
 
 /** Mená súborov sú nemenné (0004): nainštalované aplikácie si pýtajú presne tieto. */
 export const APK = 'Poznamkovnik-Android.apk'
 export const INSTALATOR = 'Poznamkovnik-Windows.exe'
 export const VERZIA = 'verzia.json'
-/** Podpisový kľúč má vlastné prostredie: schválenie webu ho nesprístupní a naopak. Ten istý podpisuje APK aj verziu pre Windows. */
+/** Podpisový kľúč má vlastné prostredie: schválenie webu ho nesprístupní a naopak. Prvý podpisuje APK aj verziu pre Windows, druhý len verziu pre Windows. */
 export const VYDANIE_ANDROIDU = { workflow: 'android-vydanie.yml', prostredie: 'release-android', krok: 'Jedno vydanie so všetkými súbormi' }
 
 /** Rovnaký výpočet ako Tauri (tauri.android.versionCode). Android prijme len vyššie číslo. */
@@ -33,13 +35,14 @@ export function najvyssieVydane(vydania) {
 }
 
 /** @returns {{ co: 'nic' | 'vydanie', dovod: string }} */
-export function rozhodniVydanie({ udalost, vetva, staraVerzia, novaVerzia, najvyssie, adresy, odtlacok, chyba }) {
+export function rozhodniVydanie({ udalost, vetva, staraVerzia, novaVerzia, najvyssie, adresy, odtlacok, kluc2, chyba }) {
   const nic = (dovod) => ({ co: 'nic', dovod })
   if (vetva !== 'refs/heads/main') return nic('Vydáva sa len z vetvy main.')
   if (udalost !== 'push' && udalost !== 'workflow_dispatch') return nic('Neznámy spôsob spustenia.')
   if (udalost === 'push' && !zvysilaSa(staraVerzia, novaVerzia)) return nic(`Číslo verzie sa nezvýšilo (${novaVerzia}), nie je čo vydať.`)
   if (cisloVerzie(novaVerzia) <= najvyssie) return nic(`Verzia ${novaVerzia} už je vydaná alebo je nižšia než posledná vydaná. Najprv treba zvýšiť číslo v package.json.`)
   if (!/^[0-9a-f]{64}$/.test(odtlacok ?? '')) return nic('V src-tauri/podpis.json ešte nie je odtlačok podpisového kľúča. Postup: docs/prevadzka/android-kluc.md')
+  if (!/^[0-9a-f]{64}$/.test(kluc2 ?? '')) return nic('V src-tauri/podpis.json ešte nie je druhý podpisový kľúč (windowsSlhDsa). Postup: docs/prevadzka/android-kluc.md')
   if (chyba) return nic(`Vydanie ešte nie je pripravené: ${chyba}. Postup: docs/prevadzka/android-kluc.md`)
   if (Object.values(adresy).some((a) => String(a).startsWith('https://') && String(a).endsWith('.invalid'))) return nic('Adresy služby ešte nie sú určené (adresy.json).')
   return { co: 'vydanie', dovod: `Verzia ${novaVerzia} pre Android a Windows.` }
@@ -52,10 +55,10 @@ const pockaj = (ms) => new Promise((ok) => setTimeout(ok, ms))
 async function spustiRozhodnutie(env) {
   const { api, chyba, prostredie } = await spytajSaGithubu(env, VYDANIE_ANDROIDU.prostredie)
   const { stara, nova } = verzieZmeny()
-  const odtlacok = precitaj('src-tauri/podpis.json').androidSha256
+  const { androidSha256: odtlacok, windowsSlhDsa: kluc2 } = precitaj('src-tauri/podpis.json')
   const vysledok = rozhodniVydanie({
     udalost: env.GITHUB_EVENT_NAME, vetva: env.GITHUB_REF, staraVerzia: stara, novaVerzia: nova,
-    najvyssie: najvyssieVydane((await api('releases?per_page=100')) ?? []), adresy: precitaj('adresy.json'), odtlacok, chyba,
+    najvyssie: najvyssieVydane((await api('releases?per_page=100')) ?? []), adresy: precitaj('adresy.json'), odtlacok, kluc2, chyba,
   })
   appendFileSync(env.GITHUB_OUTPUT, `co=${vysledok.co}\nodtlacok=${odtlacok}\n`)
   console.log(vysledok.co === 'nic' ? `::notice::${vysledok.dovod}` : vysledok.dovod)
@@ -81,36 +84,40 @@ export async function pockajNaWeb(web, verzia, { pokusov = 60, odstup = 15_000 }
 }
 
 /**
- * Presný text, ktorý podpisuje kľúč a overuje aplikácia vo Windows (0015, Aktualizácie). Je v ňom aj
+ * Presný text, ktorý podpisujú oba kľúče a overuje aplikácia vo Windows (0015, Aktualizácie). Je v ňom aj
  * verzia, aby sa pravý starší inštalátor nedal vydávať za novší. Nemenná hodnota.
  */
 export const textWindows = ({ verzia, velkost, sha256: sucet }) => `poznamkovnik-windows-1\n${verzia}\n${velkost}\n${sucet}\n`
 
-/** Časť `windows` vo verzia.json. `pem` je certifikát aj tajný kľúč. */
-export function podpisWindows(pem, verzia, instalator) {
+/** Časť `windows` vo verzia.json. `pem` je certifikát aj tajná časť prvého kľúča, `druhy` je 64 bajtov druhého. */
+export function podpisWindows(pem, druhy, verzia, instalator, slh) {
   cisloVerzie(verzia)
   const cast = (druh) => new RegExp(`-----BEGIN ${druh}-----[\\s\\S]+?-----END ${druh}-----`).exec(pem)?.[0]
   const [certifikat, kluc] = [cast('CERTIFICATE'), cast('(?:RSA )?PRIVATE KEY')]
   if (!certifikat || !kluc) throw new Error('V súbore kľúča nie je certifikát aj kľúč.')
   const udaje = { verzia, velkost: instalator.length, sha256: sha256(instalator) }
-  return { ...udaje, certifikat: new X509Certificate(certifikat).raw.toString('base64'), podpis: sign('sha256', Buffer.from(textWindows(udaje)), kluc).toString('base64') }
+  return {
+    ...udaje, certifikat: new X509Certificate(certifikat).raw.toString('base64'),
+    podpis: sign('sha256', Buffer.from(textWindows(udaje)), kluc).toString('base64'), podpis2: podpis2(druhy, textWindows(udaje), slh),
+  }
 }
 
 /** To isté, čo urobí aplikácia, skôr než sa vydanie ukáže ľuďom. */
-export function overWindows(windows, instalator, verzia, odtlacok) {
+export function overWindows(windows, instalator, verzia, odtlacok, kluc2, slh) {
   const certifikat = Buffer.from(windows.certifikat, 'base64')
   if (windows.verzia !== verzia || windows.velkost !== instalator.length || windows.sha256 !== sha256(instalator)) throw new Error('Podpis pre Windows patrí inému súboru alebo inej verzii.')
   if (sha256(certifikat) !== odtlacok) throw new Error('Verziu pre Windows podpísal iný kľúč, než aký je v src-tauri/podpis.json.')
   if (!verify('sha256', Buffer.from(textWindows(windows)), new X509Certificate(certifikat).publicKey, Buffer.from(windows.podpis, 'base64'))) throw new Error('Podpis verzie pre Windows neplatí.')
+  if (!plati2(kluc2, textWindows(windows), windows.podpis2, slh)) throw new Error('Druhý podpis verzie pre Windows neplatí alebo nie je kľúčom, ktorý je v src-tauri/podpis.json.')
 }
 
 /**
  * Zverejní všetky súbory naraz: najprv skrytý koncept, do neho súbory, kontrola, až potom jedným krokom vydanie.
  * Pri chybe sa koncept zmaže a ľudia nič neuvidia.
  */
-export async function zverejni({ apiUrl, repo, token, commit, verzia, minSdk, apk, instalator, windows, odtlacok, text, verejne = 'https://github.com', odstup = 5_000 }) {
+export async function zverejni({ apiUrl, repo, token, commit, verzia, minSdk, apk, instalator, windows, odtlacok, kluc2, slh, text, verejne = 'https://github.com', odstup = 5_000 }) {
   const cislo = cisloVerzie(verzia)
-  overWindows(windows, instalator, verzia, odtlacok)
+  overWindows(windows, instalator, verzia, odtlacok, kluc2, slh)
   const github = async (metoda, adresa, telo, typ = 'application/json') => {
     const o = await fetch(adresa.startsWith('http') ? adresa : `${apiUrl}/repos/${repo}/${adresa}`, {
       method: metoda, body: telo === undefined || Buffer.isBuffer(telo) ? telo : JSON.stringify(telo),
@@ -165,20 +172,22 @@ export async function zverejni({ apiUrl, repo, token, commit, verzia, minSdk, ap
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [co, subor, druhy, treti, ina] = process.argv.slice(2)
+  const [co, subor, druhy, treti, stvrty, ina] = process.argv.slice(2)
   const { env } = process
   const verzia = precitaj('package.json').version
   if (co === 'rozhodni') await spustiRozhodnutie(env)
   else if (co === 'pockaj-na-web') await pockajNaWeb(precitaj('adresy.json').web, verzia)
   else if (co === 'podpis-windows') {
-    // Kľúč ostáva v pamäti. `-legacy`: súbor z Windows používa staršie šifry, ktoré OpenSSL 3 inak neotvorí.
+    // Kľúče ostávajú v pamäti. `-legacy`: súbor z Windows používa staršie šifry, ktoré OpenSSL 3 inak neotvorí.
     const pem = execFileSync('openssl', ['pkcs12', '-legacy', '-in', subor, '-passin', 'env:HESLO', '-nodes'], { encoding: 'utf8' })
-    writeFileSync(treti, `${JSON.stringify(podpisWindows(pem, ina ?? verzia, readFileSync(druhy)), null, 2)}\n`)
+    const kluc2 = execFileSync('openssl', ['enc', '-d', '-aes-256-cbc', '-pbkdf2', '-iter', '100000', '-md', 'sha256', '-in', druhy, '-pass', 'env:HESLO'])
+    writeFileSync(stvrty, `${JSON.stringify(podpisWindows(pem, kluc2, ina ?? verzia, readFileSync(treti)), null, 2)}\n`)
   } else if (co === 'zverejni') {
+    const { androidSha256: odtlacok, windowsSlhDsa: kluc2 } = precitaj('src-tauri/podpis.json')
     const vydanie = await zverejni({
       apiUrl: env.GITHUB_API_URL, repo: env.GITHUB_REPOSITORY, token: env.GITHUB_TOKEN, commit: env.GITHUB_SHA, verzia,
       minSdk: precitaj('src-tauri/tauri.conf.json').bundle.android.minSdkVersion, apk: readFileSync(subor),
-      instalator: readFileSync(druhy), windows: precitaj(treti), odtlacok: precitaj('src-tauri/podpis.json').androidSha256,
+      instalator: readFileSync(druhy), windows: precitaj(treti), odtlacok, kluc2,
       text: precitaj('app/src/texty/novinky.json')[verzia].sk.map((v) => `- ${v}`).join('\n'),
     })
     console.log(vydanie)
