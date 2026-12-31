@@ -233,8 +233,9 @@ export async function skuskaPripomienok({ adb, shell, over, skusaj, pockaj, prip
   await naseOkno()
   s = await pripoj()
   await maUcet()
-  await pockaj(3000)
-  over(oznamenia().length === 0, `po otvorení výzva zmizne ${JSON.stringify(oznamenia())}`)
+  // Na pomalom stroji zhasne aj o niekoľko sekúnd neskôr.
+  const zmizla = await skusaj(async () => { if (oznamenia().length > 0) throw new Error('výzva ešte svieti') }, 20).then(() => true, () => false)
+  over(zmizla, `po otvorení výzva zmizne ${JSON.stringify(oznamenia())}`)
   await zavri()
   await jedenBudik(zaHodinu, 'a telefón má nový plán')
 
