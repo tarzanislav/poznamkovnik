@@ -565,7 +565,7 @@ export const en: Texty = {
     popis: 'Adds a second layer of encryption that also stands up to quantum computers.',
     body: ['Your notes, shopping lists and recovery code stay as they are.', 'You turn it on once and it can’t be undone.'],
     najprv: 'Update the app here first:',
-    najprvText: 'Until you do, these devices won’t connect. Nothing on them gets lost.',
+    najprvText: 'Until you do, these devices won’t connect and can’t be erased remotely. Nothing on them gets lost.',
     zapnut: 'Turn on new protection',
     maUcet: 'Your account has it',
     maRodina: 'Your account and the whole family have it',

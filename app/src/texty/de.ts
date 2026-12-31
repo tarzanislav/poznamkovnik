@@ -565,7 +565,7 @@ export const de: Texty = {
     popis: 'Zur bisherigen Verschlüsselung kommt eine zweite dazu, die auch Quantencomputern standhält.',
     body: ['Notizen, Einkäufe und der Rettungscode bleiben, wie sie sind.', 'Du schaltest ihn einmal ein, zurück geht es nicht.'],
     najprv: 'Aktualisiere die App zuerst auch hier:',
-    najprvText: 'Bis dahin verbinden sich diese Geräte nicht. Auf ihnen geht nichts verloren.',
+    najprvText: 'Bis dahin verbinden sich diese Geräte nicht und lassen sich nicht aus der Ferne löschen. Auf ihnen geht nichts verloren.',
     zapnut: 'Neuen Schutz einschalten',
     maUcet: 'Dein Konto hat ihn',
     maRodina: 'Dein Konto und die ganze Familie haben ihn',

@@ -69,7 +69,11 @@ zariadenie
 
 **Výroky `zablokuj`, `zmaz_priestor` súkromného priestoru a prepis zálohy sa riadia ochranou účtu, nie priestoru, v ktorom prišli.** Účet s ochranou 2 ich podpisuje len po novom a jeho zariadenie iný neprijme ani z rodiny, ktorá ešte neprešla. Rodina s ochranou 1 nový výrok uloží, hoci z neho vie overiť len prvú polovicu; mazať podľa neho smie iba zariadenie a to overuje celý.
 
-Zariadenie odpojené **pred** prechodom dostane svoj starý výrok aj po ňom: server ohlasuje `protokol_min = 1`, takže stará aplikácia sa predstaví, a namiesto `stary_protokol` jej pošle výrok.
+Zariadenie odpojené **pred** prechodom dostane svoj starý výrok aj po ňom: server ohlasuje `protokol_min = 1`, takže stará aplikácia sa predstaví, a namiesto `stary_protokol` jej pošle výrok. To isté platí o členovi odobratom pred prechodom.
+
+Zariadenie so starou verziou odpojené **po** prechode by nový výrok neprečítalo. Server mu preto povie `stary_protokol` a vymaže sa až po aktualizácii; okno „Nová ochrana“ na to pred zapnutím upozorní.
+
+**Odkiaľ zariadenie ochranu vie:** z vlastného prechodu, z dokumentu `ucet`, z prihlásenia protokolom 2 a pri párovaní z odovzdaného účtu, teda skôr, než sa prvý raz spojí. Po obnove záchranným kódom sa to dozvie až od servera: záloha nesie len koreň. Že účet prešiel, vie teda zariadeniu tvrdiť aj server; nezíska tým nič, len urýchli, čo by prišlo tak či tak.
 
 ### 4.2 Rodina
 
@@ -126,6 +130,7 @@ Podpisom obálky server overuje, že ju poslalo zariadenie, ktoré je v tom spoj
 - Záznam `povys` pre 12 členov asi 85 kB, `pridaj` 10 kB, balík kľúča 4,7 kB. Limity formátu 2 sú zvlášť; dĺžky formátu 1 stráži jeho čítanie.
 - Server overí `povys` pre 12 členov (13 podpisov) asi za 5 ms. Cloudflare má ML-DSA vo WebCrypto za voliteľným príznakom; keď bude bežný, vymení sa jediná funkcia v `overenie.ts`. Oboje drží tie isté úradné vektory vrátane neplatných podpisov.
 - Pripojenie WebSocketu si na serveri pamätá len Id a odtlačky (príloha spojenia smie mať 2 kB).
+- Správa `zaloz` smie mať 1,1 MB, teda asi 100 záznamov `pridaj` formátu 2. Rodina s dlhšou reťazou sa po strate servera obnoví až po zvýšení limitu; pri 12 členoch je to nedosiahnuteľné.
 - Počet zapísaných riadkov ani požiadaviek na serveri sa nemení, jeden `povys` je jeden riadok.
 
 ## 7. Upozornenia

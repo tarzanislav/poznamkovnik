@@ -178,6 +178,7 @@ export class SynchronizaciaPriestoru {
   // ── Stav aktuálneho spojenia ──
   /** Čím som sa na ňom preukázal. */
   #protokol: Ochrana = 1
+  #skusenaVyzva = false
   #vitaj = false
   #posunHodin = 0
   #serverN: number | null = null
@@ -246,7 +247,8 @@ export class SynchronizaciaPriestoru {
   }
   /** Najvyššia ochrana, o ktorej mám istotu; nižšiu už neprijmem. */
   get ochrana(): Ochrana {
-    return this.rodina?.retaz.stav.ochrana ?? this.riadok.ochrana ?? 1
+    // Rodina si ju pamätá aj mimo reťaze: tá sa po poškodení číta znova od začiatku.
+    return this.riadok.ochrana ?? this.rodina?.retaz.stav.ochrana ?? 1
   }
   get stav(): StavPriestoru {
     return this.#stav
@@ -954,6 +956,14 @@ export class SynchronizaciaPriestoru {
         }
         return this.#bezDokazu(s, 'server ma nepozná')
       case 'stary_protokol':
+        // Priestor mohol prejsť medzi výzvou a prihlásením; novou výzvou sa to vysvetlí.
+        if (this.#protokol === 1 && !this.#skusenaVyzva) {
+          this.#skusenaVyzva = true
+          s.zavri()
+          return false
+        }
+        this.#staraVerzia(s)
+        return false
       case 'stara_aplikacia':
         this.#staraVerzia(s)
         return false
@@ -1147,6 +1157,10 @@ export class SynchronizaciaPriestoru {
     if (z !== undefined && r.retaz.n >= z.n) {
       this.#zaznam = undefined
       z.splnene(r.retaz.zhodujeSa(z.n, z.zaznam) ? 'prijaty' : 'iny')
+    }
+    if (r.retaz.stav.ochrana === 2 && this.riadok.ochrana !== 2) {
+      this.riadok.ochrana = 2
+      await this.#ulozRiadok()
     }
     if (v.nove.length === 0) return
     // Nové odobratie môže ukázať, že niektorý kľúč, ktorý už mám, bol podstrčený.

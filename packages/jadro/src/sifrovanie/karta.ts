@@ -11,6 +11,7 @@ import {
   kodujKartu2,
   kodujOsvedcenie,
   kodujOsvedcenie2,
+  naHex,
   type Karta,
   type Karta2,
   type Ochrana,
@@ -24,7 +25,7 @@ import {
   VERZIA_OCHRANY2,
 } from '@poznamkovnik/protokol'
 import { idClena, idZariadenia, type KluceUctu, type KluceUctu2, type KluceZariadenia, odtlacokIdentity } from './kluce'
-import { ChybaSifry, overilPrehliadac, overPodpis, overPodpis2, type ParKlucov, podpis, podpis2 } from './primitiva'
+import { ChybaSifry, overilPrehliadac, overPodpis, overPodpis2, type ParKlucov, podpis, podpis2, sha256 } from './primitiva'
 
 /** Karta člena: identita a kľúč na zapečatenie, podpísané identitou. */
 export function vyrobKartu(ucet: KluceUctu, cas: number): Bajty {
@@ -127,10 +128,18 @@ export interface OverenaKarta2 extends Karta2 {
  * len krivka, preto volajúci porovná `odtlacok` s tým, ktorý má pripnutý.
  */
 export function overKartu2(bajty: Uint8Array): OverenaKarta2 {
+  // Tie isté karty sa čítajú pri každom štarte aj balíku; na slabom telefóne by opakované overenie bolo cítiť.
+  const kluc = naHex(sha256(bajty))
+  const je = overene.get(kluc)
+  if (je !== undefined) return je
   const { text, podpis: p, ...k } = dekodujKartu2(bajty)
   if (!overPodpis2(k.identita, text, p)) throw new ChybaSifry('neplatná karta')
-  return { ...k, id: idClena(k.identita.krivka), odtlacok: odtlacokIdentity(k.identita), bajty: Uint8Array.from(bajty) }
+  const nova = { ...k, id: idClena(k.identita.krivka), odtlacok: odtlacokIdentity(k.identita), bajty: Uint8Array.from(bajty) }
+  if (overene.size >= 100) overene.clear()
+  overene.set(kluc, nova)
+  return nova
 }
+const overene = new Map<string, OverenaKarta2>()
 
 export function vyrobOsvedcenie2(
   ucet: Pick<KluceUctu2, 'identita' | 'odtlacok'>,

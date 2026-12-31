@@ -572,7 +572,7 @@ export const sk = {
     popis: 'K doterajšiemu šifrovaniu pribudne druhé, odolné aj proti kvantovým počítačom.',
     body: ['Poznámky, nákupy aj záchranný kód ostanú, ako sú.', 'Zapína sa raz a späť sa vrátiť nedá.'],
     najprv: 'Najprv aktualizuj aplikáciu aj tu:',
-    najprvText: 'Kým to neurobíš, tieto zariadenia sa nepripoja. Nič sa v nich nestratí.',
+    najprvText: 'Kým to neurobíš, tieto zariadenia sa nepripoja ani sa nedajú na diaľku vymazať. Nič sa v nich nestratí.',
     zapnut: 'Zapnúť novú ochranu',
     maUcet: 'Tvoj účet ju má',
     maRodina: 'Má ju tvoj účet aj celá rodina',

@@ -563,7 +563,7 @@ export const cs: Texty = {
     popis: 'K dosavadnímu šifrování přibude druhé, odolné i proti kvantovým počítačům.',
     body: ['Poznámky, nákupy i záchranný kód zůstanou, jak jsou.', 'Zapíná se jednou a zpátky to nejde.'],
     najprv: 'Nejdřív aktualizuj aplikaci i tady:',
-    najprvText: 'Dokud to neuděláš, tato zařízení se nepřipojí. Nic se v nich neztratí.',
+    najprvText: 'Dokud to neuděláš, tato zařízení se nepřipojí ani je nepůjde na dálku vymazat. Nic se v nich neztratí.',
     zapnut: 'Zapnout novou ochranu',
     maUcet: 'Tvůj účet ji má',
     maRodina: 'Má ji tvůj účet i celá rodina',

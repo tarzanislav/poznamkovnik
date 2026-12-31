@@ -142,7 +142,7 @@ export interface RiadokPriestoru {
   docitaneK?: number
   /** Overený výrok o zmazaní priestoru; synchronizácia je natrvalo zastavená. */
   zmazany?: number
-  /** Súkromný priestor prešiel na ochranu 2 (0026); nikdy sa nevracia. Pri rodine to hovorí reťaz. */
+  /** Priestor prešiel na ochranu 2 (0026); nikdy sa nevracia. */
   ochrana?: 2
   /** Koľko miesta má priestor na serveri a koľko je z neho obsadené; aj bez signálu treba vedieť, či sa fotka zmestí. */
   kvota?: KvotaPriestoru

@@ -126,6 +126,7 @@ export class ParovanieUctu {
           osvedcenie: naB64(osvedcenie),
           ...(kod === undefined ? {} : { kod: naB64(kod) }),
           ...(kluce === undefined ? {} : { rodina: doJson(kluce) }),
+          ...(j.ucet.ochrana.hodnota().ucet === 2 ? { ochrana: 2 } : {}),
         }
         const sprava = textNaBajty(JSON.stringify(obsah))
         return n.kemPk === undefined ? zapecat(n.kxPk, sprava, aadUctu(q.schranka, n.podpisPk)) : zapecat2({ kx: n.kxPk, kem: n.kemPk }, sprava, aadUctu(q.schranka, n.podpisPk, 2))
@@ -271,7 +272,7 @@ export class ParovanieUctu {
         if (j !== undefined && rovnakeBajty(koren, j.toto.ucet.koren)) throw new Chyba('neplatne', 'Zariadenie k tomuto účtu už patrí')
         const kod = textAleboNic(obsah['kod'])
         const rodina = obsah['rodina'] === undefined ? undefined : zJson(obsah['rodina'])
-        const z: NoveZariadenie = { ...zariadenieUctu(koren, this.p.platforma, this.p.teraz(), kluce, osvedcenie), ...(kod === undefined ? {} : { kod: zB64(kod, 19) }) }
+        const z: NoveZariadenie = { ...zariadenieUctu(koren, this.p.platforma, this.p.teraz(), kluce, osvedcenie), ...(kod === undefined ? {} : { kod: zB64(kod, 19) }), ...(obsah['ochrana'] === 2 ? { ochrana: 2 } : {}) }
         if (j !== undefined) {
           await this.#zmenUcet(j, z, rodina, zlucit)
           hotovo(j, true)

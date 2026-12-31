@@ -23,6 +23,8 @@ export interface TotoZariadenie {
   readonly pridane: number
   /** Účet vznikol v tomto zariadení s týmto záchranným kódom; v dokumente účtu ešte byť nemusí. */
   readonly novyKod?: IdHex
+  /** Účet mal pri párovaní ochranu 2 (0026); zariadenie to vie skôr, než sa prvý raz spojí so serverom. */
+  readonly ochrana?: 2
 }
 
 export interface NoveZariadenie extends TotoZariadenie {
@@ -78,6 +80,7 @@ export async function ulozZariadenie(u: Uschova, z: NoveZariadenie, rodina?: Zaz
         spolocne: z.spolocne,
         pridane: z.pridane,
         ...(z.novyKod === undefined ? {} : { novy_kod: z.novyKod }),
+        ...(z.ochrana === undefined ? {} : { ochrana: z.ochrana }),
       }),
     ),
   )
@@ -103,7 +106,7 @@ export async function citajZariadenie(bajty: Uint8Array): Promise<TotoZariadenie
   }
   const { ucet, kluce } = k
   const novyKod = textAleboNic(j['novy_kod']) as IdHex | undefined
-  return { ucet, kluce, osvedcenie, karta, spolocne: j['spolocne'] === true, pridane: Number(j['pridane']) || 0, ...(novyKod === undefined ? {} : { novyKod }) }
+  return { ucet, kluce, osvedcenie, karta, spolocne: j['spolocne'] === true, pridane: Number(j['pridane']) || 0, ...(novyKod === undefined ? {} : { novyKod }), ...(j['ochrana'] === 2 ? { ochrana: 2 } : {}) }
 }
 
 export const ulozRodinu = (u: Uschova, z: ZaznamKlucenky): Promise<void> => u.uloz(USCHOVA.rodina, textNaBajty(JSON.stringify(doJson(z))))

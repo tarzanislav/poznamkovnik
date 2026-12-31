@@ -213,7 +213,48 @@ describe('ochrana 2: rodina', () => {
     await sd.cakaj('hotovo')
     const x = await Spojenie.otvor(url, r.id)
     x.posli(ahoj(odpojene, r.id, (await x.cakaj('vyzva')).nonce))
-    expect(await x.chyba()).toMatchObject({ kod: 'zablokovane', vyrok: new Uint8Array(vyrok) })
+    // Výrok 2 by aplikácia, ktorá sa hlási po starom, neprečítala; po aktualizácii ho dostane v súkromnom priestore.
+    expect(await x.chyba()).toMatchObject(chyba('stary_protokol'))
+    expect((await server.sql<{ n: number }>(r.id, 'SELECT count(*) n FROM zablokovane'))[0]!.n).toBe(1)
+  })
+
+  it('odobratý člen dostane dôkaz: po novom aj po starom, po prechode aj spred neho; cudzí nedostane nič', async () => {
+    const { H, D, H2, D2, r, zh2, zd, sh, zd2 } = await rodina()
+    const S = new Ucet()
+    const zs = S.zariadenie()
+    const pridaj = r.pridaj(H, S, 'dieta')
+    sh.posli({ typ: 'clenstvo', n: 2, zaznam: pridaj })
+    await sh.cakaj('zaznamy')
+    r.retaz.push(pridaj)
+    const odober = r.zaznam(H, { ukon: 'odober', clen: S.clen })
+    sh.posli({ typ: 'clenstvo', n: 3, zaznam: odober })
+    await sh.cakaj('zaznamy')
+    r.retaz.push(odober)
+    const povys = H2.povys(r, [H2, D2])
+    sh.posli({ typ: 'clenstvo', n: 4, zaznam: povys })
+    await sh.zatvorene
+    r.retaz.push(povys)
+    const { s: h } = await prihlas2(url, zh2, r.id)
+    const odober2 = H2.zaznam(r, { ukon: 'odober', clen: D.clen })
+    h.posli({ typ: 'clenstvo', n: 5, zaznam: odober2 })
+    await h.cakaj('zaznamy')
+    // Odobratý pred prechodom: stará aj nová aplikácia.
+    const x = await Spojenie.otvor(url, r.id)
+    x.posli(ahoj(zs, r.id, (await x.cakaj('vyzva')).nonce))
+    expect((await x.cakaj('zaznamy')).zaznamy).toHaveLength(4)
+    expect(await x.chyba()).toMatchObject(chyba('neznamy_clen'))
+    const y = await prihlas2(url, new Ucet2(S).zariadenie(zs), r.id)
+    expect(y.odpoved).toMatchObject({ typ: 'zaznamy' })
+    expect(await y.s.chyba()).toMatchObject(chyba('neznamy_clen'))
+    // Odobratý po prechode: nová dostane dôkaz, stará aktualizáciu.
+    const z = await prihlas2(url, zd2, r.id)
+    expect(z.odpoved.typ === 'zaznamy' && z.odpoved.zaznamy).toHaveLength(6)
+    const v = await Spojenie.otvor(url, r.id)
+    v.posli(ahoj(zd, r.id, (await v.cakaj('vyzva')).nonce))
+    expect(await v.chyba()).toMatchObject(chyba('stary_protokol'))
+    // Kto má len krivku odobratého, ani kto podpíše inú výzvu, sa o rodine nedozvie nič.
+    expect((await prihlas2(url, new Ucet2(D).zariadenie(), r.id)).odpoved).toMatchObject(chyba('neznamy_clen'))
+    expect((await prihlas2(url, zd2, r.id, () => ({ podpis: zd2.kluc.podpis(textAhoj(r.id, new Uint8Array(32), 2)) }))).odpoved).toMatchObject(chyba('neznamy_clen'))
   })
 
   it('po prechode sa nikto neprihlási po starom, zlodej jednej krivky ani po novom, a uspanie nič nezmení', async () => {

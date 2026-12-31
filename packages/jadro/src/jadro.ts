@@ -330,6 +330,7 @@ export class JadroImpl implements Jadro {
     } else {
       const { sukromny } = this.#z.ucet
       const riadok = await this.#riadokPriestoru(sukromny.id, 'sukromny')
+      if (this.#z.ochrana === 2) riadok.ochrana = 2
       const kontext = this.#kontext(sukromny.id, 'sukromny', () => undefined)
       const kam: Kam = { priestor: sukromny.id, dok: idDokumentu(sukromny.semienko, 'ucet'), okruh: 0, druh: 'ucet' }
       // Účet vzniká skôr než jeho prvý dokument. Keby sa dokument po páde zabudol, účet by fungoval, ale záchranný kód by
@@ -1042,7 +1043,11 @@ export class JadroImpl implements Jadro {
       if (!this.#z.spolocne && this.#ochranaUctu() === 1) return
       const moja = this.#ochrana2.karta
       const zapisana = clenovia.karty().get(moja.id)
-      if (zapisana === undefined || !rovnakeBajty(zapisana.odtlacok, moja.odtlacok)) return await clenovia.zapisKartu(moja)
+      if (zapisana === undefined || !rovnakeBajty(zapisana.odtlacok, moja.odtlacok)) {
+        // Pod mojím menom je platná karta s cudzím druhým kľúčom: kým sa neprepíše, rodina by prešla bezo mňa.
+        if (zapisana !== undefined) this.#udalost({ druh: 'podozrivy_server', dovod: 'cudzia karta pod mojím menom' })
+        return await clenovia.zapisKartu(moja)
+      }
       await this.zmenClenstvo((s) => {
         const karty = clenovia.karty()
         const treba = s.retaz.stav.ochrana === 1 && s.mojaRola() === 'hlavny' && karty.size === s.retaz.stav.clenovia.size

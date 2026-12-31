@@ -12,7 +12,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import {
   type Bajty, type BalikKluca, balikPlati, CASY, ChybaProtokolu, type CisloOkruhu, dekodujBalik, dekodujObalku, dekodujSpravuKlienta,
-  dekodujOsvedcenie2, dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_STOPY, HODINA, type IdHex, kodujSpravuServera,
+  dekodujOsvedcenie2, dekodujZablokuj, dekodujZaznam, dekodujZmazPriestor, type DruhPriestoruNaSieti, DEN, DLZKA_HLAVICKY, DLZKA_PODPISU, DLZKA_STOPY, HODINA, type IdHex, kodujSpravuServera,
   LIMITY, maPravoNaOkruh, naHex, NULOVA_HLAVA, type Ochrana, type PlnaObalka, podpisujeAko, PING, PONG, PRAZDNA_RETAZ, type PredzvestServera, rovnakeBajty, type RolaClena,
   type SpravaKlienta, type SpravaServera, type StavRetaze, type Stopa, textAhoj, textBalika, textPrijatejObalky, textZaloz,
   VERZIA_OCHRANY2, VERZIA_PROTOKOLU, type VysledokObalky, ZATVORENIE, zHex,
@@ -370,7 +370,11 @@ export class Priestor extends DurableObject<Prostredie> {
     if (!this.podporovana(ws, s, [this.ochrana()])) return
     const text = textAhoj(this.id(), nonce, this.ochrana())
     const kto = this.ochrana() === 2 ? await this.prihlasenie2(s, text) : await this.prihlasenie1(s, text)
-    if (!kto) return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
+    if (!kto) {
+      const dokaz = this.ochrana() === 2 ? await this.dokazOdobratemu2(s, text) : undefined
+      if (dokaz) posliSpravu(ws, { typ: 'zaznamy', od: 0, zaznamy: dokaz })
+      return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
+    }
     const { clen } = kto
     let rola: RolaClena | undefined
     if (this.druh() === 'sukromny') rola = (await idSukromneho(kto.identitaPk)) === this.id() ? 'hlavny' : undefined
@@ -384,11 +388,43 @@ export class Priestor extends DurableObject<Prostredie> {
     await this.zabezpecDorucovanie()
   }
 
-  /** Po prechode sa starým protokolom už nikto neprihlási; odpojené zariadenie tak dostane aspoň svoj výrok. */
+  /**
+   * Po prechode sa starým protokolom už nikto neprihlási. Kto bol odpojený alebo odobratý ešte pred ním, dostane svoj
+   * dôkaz, lebo je vo formáte 1; ostatné by stará aplikácia neprečítala, preto jej treba najprv aktualizáciu.
+   */
   private async staraAplikacia(ws: WebSocket, nonce: Uint8Array, s: Sprava<'ahoj'>): Promise<void> {
     const kto = await this.prihlasenie1(s, textAhoj(this.id(), nonce))
     const vyrok = kto && this.vyrokZablokovania(kto)
-    this.odmietni(ws, vyrok ? { kod: 'zablokovane', na: 'ahoj', vyrok } : { kod: 'stary_protokol' }, vyrok ? ZATVORENIE.zablokovane : ZATVORENIE.neprihlasene)
+    if (vyrok && dekodujZablokuj(vyrok).ochrana !== 2) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok }, ZATVORENIE.zablokovane)
+    const dokaz = kto && this.retazPoOdobratie(kto.clen)
+    if (dokaz?.every((z) => dekodujZaznam(z).ochrana !== 2)) {
+      posliSpravu(ws, { typ: 'zaznamy', od: 0, zaznamy: dokaz })
+      return this.odmietni(ws, { kod: 'neznamy_clen', na: 'ahoj' }, ZATVORENIE.neprihlasene)
+    }
+    this.odmietni(ws, { kod: 'stary_protokol' }, ZATVORENIE.neprihlasene)
+  }
+
+  /**
+   * Odobratý člen už v reťazi kartu nemá, jeho totožnosť preto overí tá, ktorú mal tesne pred odobratím. Ak odišiel
+   * ešte z rodiny s ochranou 1, je to karta 1 a overiť sa dá len prvá polovica podpisov, ako vtedy.
+   */
+  private async dokazOdobratemu2(s: Sprava<'ahoj'>, text: Bajty): Promise<Bajty[] | undefined> {
+    const o = dekodujOsvedcenie2(s.osvedcenie)
+    const clen = await idClena(o.identitaPk)
+    const dokaz = this.retazPoOdobratie(clen)
+    if (!dokaz) return undefined
+    let stav: StavRetaze = PRAZDNA_RETAZ
+    for (const z of dokaz.slice(0, -1)) {
+      const v = await overZaznam(stav, this.id(), z, false)
+      if ('chyba' in v) return undefined
+      stav = v.stav
+    }
+    const c = stav.clenovia.get(clen)
+    if (!c) return undefined
+    if (c.odtlacok) return (await this.prihlasenie2(s, text, await overKartu2(c.karta, false))) && dokaz
+    const prva = (podpis: Uint8Array): Bajty => new Uint8Array(podpis.slice(0, DLZKA_PODPISU))
+    const sedi = (await overPodpis(c.identitaPk, o.text, prva(o.podpis))) && (await overPodpis(o.zarPodpisPk, text, prva(s.podpis)))
+    return sedi ? dokaz : undefined
   }
   private vyrokZablokovania(kto: Pick<Prihlasene, 'clen' | 'zariadenie'>): Bajty | undefined {
     const r = this.sql<{ vyrok: ArrayBuffer }>('SELECT vyrok FROM zablokovane WHERE clen = ? AND zariadenie = ?', kto.clen, kto.zariadenie)[0]
@@ -552,7 +588,13 @@ export class Priestor extends DurableObject<Prostredie> {
 
   /** Spoločný koniec `ahoj` a `zaloz`. Bez čakania, aby sa medzi kontrolou a odpoveďou nič nezmenilo. */
   private prihlas(ws: WebSocket, ja: Prihlasene): void {
+    // Správy idú po jednej, takže prechod medzi výzvou a prihlásením zachytí už `ahoj`. Toto je poistka.
+    const protokol = ja.odtlacok ? 2 : 1
     const vyrok = this.vyrokZablokovania(ja)
+    // Výrok formátu 2 by stará aplikácia neprečítala. Po aktualizácii ho dostane v súkromnom priestore.
+    if (protokol !== this.ochrana() || (vyrok && protokol === 1 && dekodujZablokuj(vyrok).ochrana === 2)) {
+      return this.odmietni(ws, { kod: 'stary_protokol' }, ZATVORENIE.neprihlasene)
+    }
     if (vyrok) return this.odmietni(ws, { kod: 'zablokovane', na: 'ahoj', vyrok }, ZATVORENIE.zablokovane)
     const skusPo = this.prihlasene().length >= SPOJENI_NAJVIAC ? teraz() + CAKANIE_NA_AHOJ : this.priCastoSpojenia(ja.zariadenie)
     if (skusPo) return this.odmietni(ws, { kod: 'pomalsie', na: 'ahoj', skus_po: skusPo }, ZATVORENIE.chyba)

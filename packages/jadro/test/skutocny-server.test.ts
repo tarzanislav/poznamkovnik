@@ -420,7 +420,9 @@ describe('jadro a skutočný Worker', () => {
       expect([ochrana(n), await poznamky(sukromny(n))]).toEqual([2, ['neodoslaná', 'pred']])
       expect(await pockaj(n.jadro.ucet.novyZachrannyKod())).not.toBe(kod)
       const c = zariadenie('C')
+      // Ochranu účtu vie nové zariadenie už z párovania, nie až od servera.
       await sparuj(a, c)
+      expect(ochrana(c)).toBe(2)
       await zosynchronizovane(a, b, n, c)
       expect(await stav(c)).toEqual(await stav(a))
       bezPodozrenia(a, b, n, c)
@@ -553,7 +555,10 @@ describe('jadro a skutočný Worker', () => {
       await kym(() => ochrana(n) === 2 && ochranaRodiny(n) === 2, 'nový člen prešiel sám')
       await kym(async () => (await poznamky(rodinny(n))).length === 3 && (await poznamky(rodinny(a2))).length === 3, 'staré poznámky u nových')
       await pockaj(a.jadro.rodina.zmenRolu(idClena(d), 'dospely'))
+      // Odobratý bol práve bez siete; dozvie sa to s dôkazom, keď sa vráti.
+      siet.vypni('b')
       await pockaj(a.jadro.rodina.odober(idClena(b)))
+      b.zapniSiet()
       await kym(() => b.udalost('odobrali_ma').length === 1, 'odobrali_ma')
       await pockaj(rodinny(n).poznamky.vytvor({ nazov: 'po odobratí' }))
       await kym(async () => (await poznamky(rodinny(d))).includes('po odobratí'), 'nový kľúč')
