@@ -88,10 +88,12 @@
   const siroko = $derived(w > h)
   const miesta = $derived(rozmiestni(ludia.length, siroko))
   const radov = $derived(new Set(miesta.map((m) => m.y)).size)
-  const S = $derived(Math.min(w * (siroko ? (ludia.length > 4 ? 0.2 : 0.25) : ludia.length === 1 ? 0.62 : 0.46), zemH * [0.78, 0.66, 0.5, 0.42, 0.34][Math.min(4, radov - 1)]!, 300))
+  const S = $derived(Math.min(w * (siroko ? (ludia.length > 4 ? 0.2 : 0.25) : ludia.length === 1 ? 0.62 : 0.46), zemH * [0.78, 0.66, 0.46, 0.38, 0.32][Math.min(4, radov - 1)]!, 300))
   const zahony = $derived(ludia.map((c, i) => {
     const m = miesta[i]!
-    return { c, i, x: m.x * w, y: r.obzor + m.y * zemH, v: S * m.mierka, rx: S * 0.34 * m.mierka, rastie: naZahone(s, c.id) }
+    const rx = S * 0.34 * m.mierka
+    // Pod záhonom musí ostať miesto na meno.
+    return { c, i, x: m.x * w, y: Math.min(r.obzor + m.y * zemH, h - rx * 0.5 - (c.meno ? 38 : 12)), v: S * m.mierka, rx, rastie: naZahone(s, c.id) }
   }))
   const kreslene = $derived(zahony.map(({ x, y, rx }) => ({ x, y, rx })))
   /** Vyššie ozdoby väčšie; násobok veľkosti rastlinky vpredu. */
@@ -315,19 +317,17 @@
       <Scena {w} {h} {cast} obdobie={obdobi} zahony={kreslene} stoji={otvorene !== undefined}>
         {#each postavene as [id, m] (id)}
           {@const o = naMieste(id, m)}
-          {@const stavana = stavia?.id === id}
-          <svelte:element
-            this={stavana ? 'button' : 'span'}
-            class="ozdoba {id}" class:stavana
-            style:width="{o.v}px" style:height="{o.v}px" style:transform="translate({o.x - o.v / 2}px, {o.y - o.v * 0.93}px)" style:z-index={stavana ? 700 : Math.round(o.y / h * 300)}
-            role={stavana ? 'button' : 'img'} aria-label={stavana ? `${t.ozdoby[id]}. ${t.kamChces}` : t.ozdoby[id]}
-            onpointerdown={stavana ? (e: PointerEvent) => (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) : undefined}
-            onpointermove={stavana ? posunOzdobu : undefined}
-            onkeydown={stavana ? klavesOzdoby : undefined}
-          >
-            {#if id === 'lampas' && cast !== 'den'}<span class="svetlo"></span>{/if}
-            <img src={obrazokHry(id)} alt="" draggable="false" />
-          </svelte:element>
+          {#if stavia?.id === id}
+            <button
+              class="ozdoba {id} stavana" style:width="{o.v}px" style:height="{o.v}px" style:transform="translate({o.x - o.v / 2}px, {o.y - o.v * 0.93}px)" style:z-index="700" aria-label="{t.ozdoby[id]}. {t.kamChces}"
+              onpointerdown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onpointermove={posunOzdobu} onkeydown={klavesOzdoby}
+            ><img src={obrazokHry(id)} alt="" draggable="false" /></button>
+          {:else}
+            <span class="ozdoba {id}" style:width="{o.v}px" style:height="{o.v}px" style:transform="translate({o.x - o.v / 2}px, {o.y - o.v * 0.93}px)" style:z-index={Math.round((o.y / h) * 300)}>
+              {#if id === 'lampas' && cast !== 'den'}<span class="svetlo"></span>{/if}
+              <img src={obrazokHry(id)} alt={t.ozdoby[id]} draggable="false" />
+            </span>
+          {/if}
         {/each}
 
         {#each zahony as z (z.c.id)}
@@ -345,7 +345,7 @@
             {/if}
           </button>
           {#if z.c.meno}
-            <span class="meno" class:moje={z.c.id === ja} style:transform="translate({z.x}px, {z.y + z.rx * 0.5}px) translateX(-50%)" style:max-width="{Math.min(w * 0.46, Math.max(92, z.v))}px" style:z-index={Math.round(z.y / h * 300) + 1} aria-hidden="true">
+            <span class="meno" class:moje={z.c.id === ja} style:transform="translate({z.x}px, {z.y + z.rx * 0.5}px) translateX(-50%)" style:max-width="{Math.min(w * 0.46, Math.max(92, z.v))}px" aria-hidden="true">
               <Znak meno={z.c.meno} farba={z.c.farba} zviera={z.c.zviera} velkost={24} /><span>{z.c.meno}</span>
             </span>
           {/if}
@@ -482,10 +482,12 @@
     inset: 0;
     transform-origin: 50% 97%;
   }
+  /* Mená sú nad rastlinkami, aby ich vyššia vpredu nezakryla. */
   .meno {
     position: absolute;
     top: 0;
     left: 0;
+    z-index: 350;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -543,7 +545,7 @@
     position: absolute;
     inset: -70% -90% -40%;
     border-radius: 50%;
-    background: radial-gradient(rgb(255 214 120 / 0.62), rgb(255 190 80 / 0.2) 34%, rgb(255 180 60 / 0) 66%);
+    background: radial-gradient(rgb(255 220 130 / 0.8), rgb(255 196 90 / 0.32) 34%, rgb(255 180 60 / 0) 66%);
     animation: plamen calc(var(--pohyb) * 15) ease-in-out infinite alternate;
   }
   .stavana {

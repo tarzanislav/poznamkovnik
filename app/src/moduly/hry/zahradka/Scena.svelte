@@ -112,6 +112,7 @@
     height: 100%;
   }
   .scena {
+    isolation: isolate;
     overflow: hidden;
     border-radius: inherit;
     filter: var(--cf);

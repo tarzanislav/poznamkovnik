@@ -24,7 +24,7 @@ const ZNAK_CASTI = /(^|\/)(menu|blok)-[^/]*\.(webp|svg)$/
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
 export const CASTI: readonly Cast[] = [
   // Bez tohto sa neukáže nič. Na „pomalom 3G“ je každých 40 kB sekunda čakania navyše.
-  { nazov: 'prvá obrazovka (kód a štýly)', patri: (s, vstupne) => vstupne.has(s), strop: 97 },
+  { nazov: 'prvá obrazovka (kód a štýly)', patri: (s, vstupne) => vstupne.has(s), strop: 95 },
   // Pripomienky s jazykovými pravidlami pridali asi 60 kB, Prehľad s textami, kalendármi menín a počasím 30 kB, Dôležité dni
   // s textami piatich jazykov a zdrobneninami 50 kB, Recepty a jedálniček s mierami a časmi v piatich jazykoch 45 kB,
   // zbierka 104 receptov v dvoch jazykoch s čítaním nahlas 51 kB (sťahuje sa len jeden jazyk), Rozpočet so slovníkom kategórií
@@ -42,10 +42,14 @@ export const CASTI: readonly Cast[] = [
   // sťahuje sa po otvorení aplikácie na pozadí, prvej obrazovke pridalo menej než pol kB.
   // Výzvy na nástenke (kartička, cestička, výber, záver, riadok na Prehľade) s textami okna v piatich jazykoch 26 kB; prvej
   // obrazovke nič. Znenie úloh je v samostatných súboroch nižšie.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 880 },
+  // Záhradka (0030): záznamy v jadre so zálohou, riadok na Prehľade a stopa nákupu 3 kB; prvej obrazovke nič.
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 890 },
   // Úvod s textami v piatich jazykoch má každý, samotné hry sa stiahnu, až keď ich niekto otvorí, každá zvlášť.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 70 },
-  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 900 },
+  // Záhradka má 29 kB aj s textami v piatich jazykoch: celú scénu si maľuje kódom, namiesto obrázkov pozadia.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 100 },
+  // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
+  // ktoré v jeho záhrade práve sú.
+  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.

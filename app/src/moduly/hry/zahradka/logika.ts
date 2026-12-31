@@ -142,7 +142,7 @@ export function rozmiestni(n: number, naSirku: boolean): readonly Miesto[] {
   const posledny = rady.length - 1
   return rady.flatMap((kolko, i) => {
     const t = posledny === 0 ? 1 : i / posledny
-    const [zadny, sirka] = [naSirku ? 0.3 : 0.24, naSirku ? 0.8 : 0.52 + 0.04 * t]
+    const [zadny, sirka] = [naSirku ? 0.3 : 0.24, naSirku ? Math.min(0.8, 0.22 + 0.16 * kolko) : 0.52 + 0.04 * t]
     return Array.from({ length: kolko }, (_, j) => {
       // Dvaja sami: nie za sebou, ale šikmo.
       const x = kolko > 1 ? 0.5 - sirka / 2 + (sirka * j) / (kolko - 1) : n === 2 ? (i === 0 ? 0.29 : 0.65) : kolko === 1 && i < posledny ? (rady[i + 1] === 1 ? 0.3 : 0.5) : 0.5

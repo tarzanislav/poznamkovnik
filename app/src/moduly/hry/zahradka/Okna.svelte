@@ -160,6 +160,9 @@
     margin-bottom: var(--m-2);
     font-size: var(--p-3);
   }
+  h3::first-letter {
+    text-transform: uppercase;
+  }
   .listy {
     gap: var(--m-3) var(--m-3);
   }
