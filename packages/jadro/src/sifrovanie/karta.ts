@@ -21,6 +21,7 @@ import {
   textKarty2,
   textOsvedcenia,
   textOsvedcenia2,
+  VERZIA_OCHRANY2,
 } from '@poznamkovnik/protokol'
 import { idClena, idZariadenia, type KluceUctu, type KluceUctu2, type KluceZariadenia, odtlacokIdentity } from './kluce'
 import { ChybaSifry, overilPrehliadac, overPodpis, overPodpis2, type ParKlucov, podpis, podpis2 } from './primitiva'
@@ -156,6 +157,14 @@ export function overOsvedcenie2(bajty: Uint8Array, karta: Pick<OverenaKarta2, 'i
     throw new ChybaSifry('neplatné osvedčenie')
   }
   return { ...o, id: idZariadenia(o.zarPodpisPk) }
+}
+
+/** Karta ktoréhokoľvek formátu; rozlíši ich prvý bajt. */
+export const overLubovolnuKartu = (bajty: Uint8Array): OverenaKarta | OverenaKarta2 => (bajty[0] === VERZIA_OCHRANY2 ? overKartu2(bajty) : overKartu(bajty))
+/** Čím sa v zázname 0 uvádza zakladateľ, ktorého kartu som si pripol. */
+export function zakladatelZKarty(bajty: Uint8Array): Bajty {
+  const k = overLubovolnuKartu(bajty)
+  return 'odtlacok' in k ? k.odtlacok : k.identitaPk
 }
 
 /** Kto podpisuje za účet: identita ochrany 1, alebo celé kľúče ochrany 2. Podľa toho vznikne aj formát. */

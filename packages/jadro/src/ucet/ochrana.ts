@@ -10,7 +10,6 @@ import { hkdf, type ParKlucov, parPodpisuPq, podpis2 } from '../sifrovanie/primi
 
 export class Ochrana2 {
   readonly #z: { readonly ucet: KluceUctu; readonly kluce: KluceZariadenia; readonly osvedcenie: Bajty }
-  #ucet: KluceUctu2 | undefined
   #pq: ParKlucov | undefined
   #karta: OverenaKarta2 | undefined
   #osvedcenie: Bajty | undefined
@@ -20,7 +19,7 @@ export class Ochrana2 {
   }
 
   get ucet(): KluceUctu2 {
-    return (this.#ucet ??= kluceUctu2(this.#z.ucet))
+    return kluceUctu2(this.#z.ucet)
   }
   get #zariadenie(): ParKlucov {
     return (this.#pq ??= parPodpisuPq(hkdf(this.#z.kluce.podpis.tajny, 'pn2-zariadenie')))

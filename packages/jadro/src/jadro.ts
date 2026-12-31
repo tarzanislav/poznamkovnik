@@ -2,7 +2,7 @@
 //
 // Zloženie jadra: úložisko, dokumenty, priestory, synchronizácia a účet za rozhraním `Jadro`.
 
-import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, naB64, type Ochrana, rovnakeBajty } from '@poznamkovnik/protokol'
+import { type Bajty, type CisloOkruhu, type IdHex, maPravoNaOkruh, naB64, type Ochrana, rovnakeBajty, type UkonClenstva } from '@poznamkovnik/protokol'
 import { LoroDoc } from 'loro-crdt'
 import { Chyba } from './chyby'
 import { objekt, overVelkost, zoznamTextov } from './dokumenty/polia'
@@ -40,6 +40,7 @@ import type {
   Priestor,
   Profil,
   Rodina,
+  StavOchrany,
   Rola,
   StavSynchronizacie,
   Synchronizacia,
@@ -50,7 +51,7 @@ import type {
   Zariadenie,
 } from './rozhranie'
 import { NASTAVENIE_NAKUPU, NASTAVENIE_PRIDELENYCH, PRIPNUTY_JEDALNICEK } from './rozhranie'
-import { overKartu, type Podpisujuci } from './sifrovanie/karta'
+import { overLubovolnuKartu, type Podpisujuci, zakladatelZKarty } from './sifrovanie/karta'
 import { idDokumentu, type KluceUctu, nahodneIdDokumentu } from './sifrovanie/kluce'
 import { hkdf, nahodne } from './sifrovanie/primitiva'
 import { Retaz } from './sifrovanie/retaz'
@@ -350,8 +351,9 @@ export class JadroImpl implements Jadro {
         nazov: this.#v.p.nazovZariadenia,
         platforma: this.#v.p.platforma,
         pridane: this.#z.pridane,
+        aplikacia: this.#v.p.aplikacia,
       })
-    }
+    } else if (moje.aplikacia !== this.#v.p.aplikacia) await this.#udaje.zapisVerziu(moje.id, this.#v.p.aplikacia)
     let miestna = await nacitajRodinu(this.#v.p.uschova)
     if (miestna !== undefined && !this.#z.spolocne) {
       // Kľúče z párovania čakajú v úschove, kým nie sú trvalo v kľúčenke; pád medzitým ich nestratí.
@@ -593,6 +595,7 @@ export class JadroImpl implements Jadro {
           platforma: z.platforma,
           pridane: z.pridane,
           totoZariadenie: z.id === this.#z.kluce.id,
+          poznaOchranu2: z.aplikacia !== undefined,
           ...(s === undefined ? {} : { naposledyVidene: s.naposledy }),
           ...(s?.zablokovane === undefined ? {} : { zablokovane: s.zablokovane }),
         }
@@ -620,7 +623,7 @@ export class JadroImpl implements Jadro {
       if (id === this.#z.kluce.id) continue
       const najdi = (): Zariadenie | undefined => this.#zariadenia.nahliadni().find((x) => x.id === id)
       for (let i = 0; i < 20 && najdi() === undefined && !this.#zatvorene; i++) await new Promise((s) => setTimeout(s, 500))
-      const zariadenie = najdi() ?? { id, nazov: '', platforma: 'web', pridane: this.teraz(), totoZariadenie: false }
+      const zariadenie = najdi() ?? { id, nazov: '', platforma: 'web', pridane: this.teraz(), totoZariadenie: false, poznaOchranu2: true }
       if (!this.#zatvorene) this.#udalost({ druh: 'nove_zariadenie', zariadenie })
     }
   }
@@ -755,7 +758,7 @@ export class JadroImpl implements Jadro {
     for (let pokus = 0; pokus < 5; pokus++) {
       const ukon = navrh(z.stav)
       if (ukon === undefined) return
-      const zaznam = z.stav.retaz.vyrob(ukon, this.#z.ucet.identita)
+      const zaznam = z.stav.retaz.vyrob(ukon, this.#podpisujeRodine(z.stav, ukon.ukon))
       const v = z.stav.retaz.over(zaznam)
       if ('chyba' in v) throw new Chyba(v.chyba === 'plno' ? 'plne' : 'bez_prava', `členstvo: ${v.chyba}`)
       this.#vlastneZmeny.add(v.zaznam.n)
@@ -790,9 +793,11 @@ export class JadroImpl implements Jadro {
         await this.#zosuladuje
         if (this.#rodina !== undefined) throw new Chyba('neplatne', 'Účet už v rodine je')
         const priestor = nahodneIdDokumentu()
-        const { ucet, karta } = this.#z
-        const retaz = new Retaz(priestor, ucet.identita.verejny)
-        const zaznam = retaz.vyrob({ ukon: 'pridaj', karta: overKartu(karta), rola: 'hlavny' }, ucet.identita)
+        const { ucet } = this.#z
+        // Rodina vzniká s ochranou toho, kto ju zakladá.
+        const karta = this.#ochranaUctu() === 2 ? this.#ochrana2.karta.bajty : this.#z.karta
+        const retaz = new Retaz(priestor, zakladatelZKarty(karta))
+        const zaznam = retaz.vyrob({ ukon: 'pridaj', karta: overLubovolnuKartu(karta), rola: 'hlavny' }, this.#podpisujuci())
         if (retaz.pridaj(zaznam) !== undefined) throw new Chyba('ine')
         await this.#db.zapis(['clenstvo'], (t) => t.uloz('clenstvo', { priestor, n: 0, zaznam, prijate: this.teraz() }))
         const okruh = (): { semienko: Bajty; kluce: { epocha: number; kluc: Bajty; n: number }[] } => ({ semienko: nahodne(32), kluce: [{ epocha: 0, kluc: nahodne(32), n: 0 }] })
@@ -837,7 +842,7 @@ export class JadroImpl implements Jadro {
         // Pravidlo sa overí skôr, než sa čokoľvek skopíruje, a znova, keď je spojenie.
         const smiemOdist = (): boolean => {
           if (z.stav.mojaRola() === undefined) return false
-          const skuska = z.stav.retaz.over(z.stav.retaz.vyrob({ ukon: 'odober', clen: ja }, this.#z.ucet.identita))
+          const skuska = z.stav.retaz.over(z.stav.retaz.vyrob({ ukon: 'odober', clen: ja }, this.#podpisujeRodine(z.stav, 'odober')))
           if ('chyba' in skuska) throw new Chyba('bez_prava', 'Posledný hlavný účet musí najprv odovzdať rolu')
           return true
         }
@@ -918,6 +923,8 @@ export class JadroImpl implements Jadro {
         if (r?.clenovia !== undefined && r.priestor.kontext.smiemPisat(0)) await r.clenovia.zapis(this.#z.ucet.idClena, zmena)
       },
       zariadenia: this.#zariadenia,
+      ochrana: this.#stavOchrany,
+      prejdiNaOchranu2: () => this.prejdiNaOchranu2(),
       premenujZariadenie: (id, nazov) => this.#udaje.premenujZariadenie(id, nazov),
       zablokujZariadenie: async (id) => {
         if (id === this.#z.kluce.id) throw new Chyba('neplatne', 'Toto zariadenie sa samo nezablokuje')
@@ -927,8 +934,8 @@ export class JadroImpl implements Jadro {
         await Promise.all(zijuce().map((x) => x.sync.spojenie()))
         const zlozky = zijuce()
         const cas = this.teraz()
-        const vyrok = vyrokZablokuj(this.#podpisujuci(), id, cas)
-        for (const x of zlozky) await x.sync.posliVyrok('zablokuj', vyrok)
+        // Rozhoduje ochrana účtu; rodina s ochranou 2 starý výrok neprijme, ani keď účet práve len prechádza.
+        for (const x of zlozky) await x.sync.posliVyrok('zablokuj', vyrokZablokuj(x.sync.ochrana === 2 ? this.#ochrana2.ucet : this.#podpisujuci(), id, cas))
         this.#zServera.set(id, { naposledy: this.#zServera.get(id)?.naposledy ?? cas, zablokovane: cas })
         this.#prepocitajZariadenia()
       },
@@ -992,7 +999,61 @@ export class JadroImpl implements Jadro {
     if (s === undefined) throw new Chyba('bez_prava')
     await s.sync.spojenie()
     if (s.sync.ochrana === 1) await s.sync.posliVyrok('povys', this.#ochrana2.karta.bajty)
+    this.#prepocitajStav()
     // Zálohu prepíše `#overZalohu` po najbližšom dočítaní; keby sa to nestihlo, zopakuje sa.
+  }
+
+  /** Čím podpisujem záznamy členstva: podľa ochrany rodiny, prechod už po novom. */
+  #podpisujeRodine(stav: StavRodiny, ukon: UkonClenstva): Podpisujuci {
+    return ukon === 'povys' || stav.retaz.stav.ochrana === 2 ? this.#ochrana2.ucet : this.#z.ucet.identita
+  }
+
+  readonly #stavOchrany = new Hodnota<StavOchrany>({ ucet: 1 }, true)
+  #prepocitajOchranu(): void {
+    const r = this.#rodina
+    const ochrana = r?.stav?.retaz.stav.ochrana
+    const nova: StavOchrany = {
+      ucet: this.#ochranaUctu(),
+      ...(r?.stav === undefined || r.clenovia === undefined || ochrana === undefined
+        ? {}
+        : { rodina: { ochrana, cakaNa: ochrana === 2 ? [] : [...r.stav.retaz.stav.clenovia.keys()].filter((id) => !r.clenovia!.karty().has(id)) } }),
+    }
+    if (JSON.stringify(nova) !== JSON.stringify(this.#stavOchrany.nahliadni())) this.#stavOchrany.nastav(nova)
+  }
+
+  #dokoncujeOchranu = false
+  #ochranuSkusOd = 0
+  /**
+   * Čo po prechode účtu treba urobiť v rodine (0026 §4.2): ukázať ostatným svoju kartu, a keď ju majú všetci, pridá
+   * hlavný účet prechod do reťaze. Volá sa po každej zmene stavu; čo je už urobené, neurobí znova.
+   */
+  async #dokonciOchranu(): Promise<void> {
+    const r = this.#rodina
+    if (this.#dokoncujeOchranu || this.#zatvorene || this.teraz() < this.#ochranuSkusOd) return
+    if (r?.stav === undefined || r.clenovia === undefined || r.sync.stav !== 'synchronizovane' || r.stav.mojaRola() === undefined) return
+    const { stav, clenovia } = r
+    this.#dokoncujeOchranu = true
+    try {
+      if (stav.retaz.stav.ochrana === 2) {
+        // Do rodiny, ktorá už prešla, vstúpil účet, ktorý ešte nie.
+        if (this.#ochranaUctu() === 1) await this.prejdiNaOchranu2()
+        return
+      }
+      if (!this.#z.spolocne && this.#ochranaUctu() === 1) return
+      const moja = this.#ochrana2.karta
+      const zapisana = clenovia.karty().get(moja.id)
+      if (zapisana === undefined || !rovnakeBajty(zapisana.odtlacok, moja.odtlacok)) return await clenovia.zapisKartu(moja)
+      await this.zmenClenstvo((s) => {
+        const karty = clenovia.karty()
+        const treba = s.retaz.stav.ochrana === 1 && s.mojaRola() === 'hlavny' && karty.size === s.retaz.stav.clenovia.size
+        return treba ? { ukon: 'povys', clen: moja.id, karty: [...karty.values()] } : undefined
+      })
+    } catch {
+      // Bez spojenia alebo pri súbehu s iným hlavným účtom; skúsi sa to znova, ale nie dookola.
+      this.#ochranuSkusOd = this.teraz() + 60_000
+    } finally {
+      this.#dokoncujeOchranu = false
+    }
   }
 
   async #vymenKod(): Promise<string> {
@@ -1285,6 +1346,8 @@ export class JadroImpl implements Jadro {
       const stary = this.#stavSync.nahliadni()
       if (JSON.stringify(novy) !== JSON.stringify(stary)) this.#stavSync.nastav(novy)
       if (novy.fotkyBezMiesta !== stary.fotkyBezMiesta) this.prilohy.obnovVsetky()
+      this.#prepocitajOchranu()
+      void this.#dokonciOchranu()
     })
   }
 

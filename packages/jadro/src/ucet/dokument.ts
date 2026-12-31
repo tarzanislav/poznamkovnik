@@ -38,6 +38,8 @@ export interface ZaznamZariadenia {
   readonly platforma: Platforma
   readonly pridane: number
   readonly osvedcenie?: string
+  /** Verzia aplikácie, ktorá zariadenie naposledy otvorila; píšu ju verzie, ktoré poznajú ochranu 2. */
+  readonly aplikacia?: string
   readonly odber?: Odber
   /** Upozornenia, na ktoré človek na tom zariadení reagoval a od ktorých závisí ďalšie: kľúč → kedy. */
   readonly odozvy?: Readonly<Record<string, number>>
@@ -170,7 +172,7 @@ export class UdajeUctu {
       if (z['zmazane'] !== undefined) return []
       const platforma = text(z['platforma'], 'web') as Platforma
       const odozvy = Object.fromEntries(Object.entries(objekt(z['odozvy'])).filter((x): x is [string, number] => typeof x[1] === 'number'))
-      return [bezPrazdnych({ id, nazov: text(z['nazov']), platforma, pridane: cislo(z['pridane']), osvedcenie: textAleboNic(z['osvedcenie']), odber: citajOdber(z['odber']), odozvy })]
+      return [bezPrazdnych({ id, nazov: text(z['nazov']), platforma, pridane: cislo(z['pridane']), osvedcenie: textAleboNic(z['osvedcenie']), aplikacia: textAleboNic(z['aplikacia']), odber: citajOdber(z['odber']), odozvy })]
     })
   }
 
@@ -190,7 +192,11 @@ export class UdajeUctu {
       m.set('platforma', z.platforma)
       m.set('pridane', z.pridane)
       nastavPole(m, 'osvedcenie', z.osvedcenie)
+      nastavPole(m, 'aplikacia', z.aplikacia)
     })
+  }
+  zapisVerziu(id: IdHex, aplikacia: string): Promise<void> {
+    return this.u.zmen('zariadenie', (doc) => (doc.getMap('zariadenia').ensureMergeableMap(id) as LoroMap).set('aplikacia', aplikacia))
   }
 
   premenujZariadenie(id: IdHex, nazov: string): Promise<void> {

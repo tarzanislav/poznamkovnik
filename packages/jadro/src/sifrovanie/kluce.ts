@@ -71,15 +71,20 @@ export interface KluceUctu2 {
 
 export const odtlacokIdentity = (i: IdentitaPk2): Bajty => sha256(vstupOdtlackuIdentity(i))
 
-/** Výpočet trvá na slabom telefóne desiatky milisekúnd, preto sa robí, len keď ho niečo potrebuje. */
+const vypocitane = new WeakMap<object, KluceUctu2>()
+/** Výpočet trvá na slabom telefóne desiatky milisekúnd, preto sa robí, len keď ho niečo potrebuje, a pre účet raz. */
 export function kluceUctu2(ucet: Pick<KluceUctu, 'koren' | 'identita' | 'kx'>): KluceUctu2 {
+  const je = vypocitane.get(ucet)
+  if (je !== undefined) return je
   const identita = { krivka: ucet.identita, pq: parPodpisuPq(hkdf(ucet.koren, 'pn2-identita')) }
-  return {
+  const nove = {
     identita,
     kx: ucet.kx,
     kem: parZapuzdrenia(hkdf(ucet.koren, 'pn2-kem', undefined, 64)),
     odtlacok: odtlacokIdentity({ krivka: identita.krivka.verejny, pq: identita.pq.verejny }),
   }
+  vypocitane.set(ucet, nove)
+  return nove
 }
 
 export interface KluceZariadenia {
