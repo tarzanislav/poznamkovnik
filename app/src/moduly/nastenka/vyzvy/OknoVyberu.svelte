@@ -69,8 +69,7 @@
         </section>
       {/each}
       <section>
-        <h3>{vtxt().vlastna}</h3>
-        <ul>{@render riadok(VLASTNA, vtxt().vlastna, vtxt().vlastnaVeta, '', () => (vybrana = VLASTNA))}</ul>
+        <ul class="vlastna">{@render riadok(VLASTNA, vtxt().vlastna, vtxt().vlastnaVeta, '', () => (vybrana = VLASTNA))}</ul>
       </section>
     {:else if vybrana === VLASTNA}
       <form onsubmit={ulozVlastnu}>
@@ -150,7 +149,13 @@
   }
   .obraz {
     flex: none;
+    /* Pri veľkom písme je riadok vysoký; obrázok ostane pri názve. */
+    align-self: start;
     width: min(60px, 20vw);
+  }
+  .vlastna {
+    padding-top: var(--m-3);
+    border-top: 1px solid var(--linka);
   }
   .slova {
     display: grid;
