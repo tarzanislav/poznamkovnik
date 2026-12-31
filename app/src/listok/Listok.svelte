@@ -57,6 +57,7 @@
     <div class="ponuka">
       <VyberFarby farba={stav.farba} zmena={(farba) => povedz({ co: 'farba', farba })} />
       <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'otvor' }))}><Ikona meno="von" velkost={20} />{wtxt().listok.otvorit}</button>
+      <button class="tl" onclick={() => povedz({ co: 'zlozVsetky' })}><Ikona meno="zavriet" velkost={20} />{wtxt().listok.zlozitVsetky}</button>
     </div>
   {/if}
   {#if stav.zlyhalo || dlho}

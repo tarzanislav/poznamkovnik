@@ -57,7 +57,7 @@
     animation: poskok calc(var(--pohyb) * 2) cubic-bezier(0.3, 0.7, 0.4, 1);
   }
   /* Malá kresba je len škvrna; miesto radšej ostane prázdne. */
-  @container miesto (height < 62px) {
+  @container miesto (height < 46px) {
     img {
       display: none;
     }

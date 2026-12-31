@@ -3,6 +3,7 @@ import json, html, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from jedla import J
+from symboly import BIELE, FAREBNE, SCENY
 R = Path(__file__).resolve().parents[3]
 z = json.load(open(R/'obsah/recepty/zbierka.json')); z = z.get('recepty', z)
 sk = json.load(open(R/'obsah/recepty/sk.json')); sk = sk.get('recepty', sk)
@@ -13,6 +14,7 @@ PORADIE = [['sage green','butter yellow','dusty blue','soft terracotta','warm cr
            ['dusty blue','soft terracotta','warm cream','pale plum','sage green','butter yellow'],
            ['butter yellow','pale plum','sage green','warm cream','dusty blue','soft terracotta']]
 MIESTA6 = ['Top row, left','Top row, middle','Top row, right','Bottom row, left','Bottom row, middle','Bottom row, right']
+MIESTA12 = [f'{r} row, {n}' for r in ('Top', 'Middle', 'Bottom') for n in ('1st','2nd','3rd','4th')]
 MIESTA8 = [f'{r} row, {n}' for r in ('Top','Bottom') for n in ('1st','2nd','3rd','4th')]
 
 STYL = """ART DIRECTION (identical in every picture of the whole set)
@@ -69,6 +71,43 @@ LAYOUT
 
 THE SIX PICTURES
 """
+NIE_SYMBOL = "No text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character."
+SYMBOL_ROZLOZENIE = """TASK
+Create ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.
+
+LAYOUT
+- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.
+- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.
+"""
+SYMBOL_SPOLOCNE = """- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.
+- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.
+- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow."""
+SYMBOL = f"""{SYMBOL_ROZLOZENIE}
+{STYL}
+{SYMBOL_SPOLOCNE}
+- They stand on white, on pastel paper and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.
+
+{NIE_SYMBOL}
+
+THE TWELVE PICTURES
+"""
+SYMBOL_BIELY = f"""{SYMBOL_ROZLOZENIE}
+VERY IMPORTANT: ONLY WHITE AND NEUTRAL GREY
+- The app adds the colour later. Paint everything as if each object were made of plain unpainted white clay: white and light grey surfaces, mid-grey shadows, no colour at all, not even a warm or bluish tint.
+- Every part of one object has the same white base. Show the parts only by shape, soft shadow and a slightly darker grey line in the grooves, never by a different colour.
+- At least two thirds of every object is very light (brighter than 80%). The shadows go down to a medium grey, never to black. Along the outer contour there is a thin soft grey edge, so that the shape is clear on white too.
+- The objects are fully opaque.
+
+ART DIRECTION (identical in every picture of the whole set)
+- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, soft visible brush marks. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.
+- Light: soft daylight from the upper left, small bright highlights.
+- Shapes: slightly simplified, generous, plump and rounded, friendly.
+{SYMBOL_SPOLOCNE}
+
+{NIE_SYMBOL}
+
+THE TWELVE PICTURES
+"""
 harky = []
 def harok(skupina, druh_, nazov, polozky):
     """polozky: [(id, slovensky, anglicky)]"""
@@ -77,8 +116,8 @@ def harok(skupina, druh_, nazov, polozky):
         f = PORADIE[n % 3]; miesta = MIESTA6
         telo = '\n'.join(f'{miesta[i]}: {a}. Background: {f[i]}.' for i, (_, _, a) in enumerate(polozky)); uvod = JEDLO
     else:
-        miesta = MIESTA8 if druh_ == 'ikona' else MIESTA6; f = None
-        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = IKONA if druh_ == 'ikona' else SCENA
+        miesta = {'ikona': MIESTA8, 'scena': MIESTA6}.get(druh_, MIESTA12); f = None
+        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = {'ikona': IKONA, 'scena': SCENA, 'symbol': SYMBOL, 'symbol-biely': SYMBOL_BIELY}[druh_]
     harky.append({'cislo': n, 'skupina': skupina, 'druh': druh_, 'nazov': nazov, 'policka': [{'id': i, 'nazov': s, **({'pozadie': FARBY[f[k]]} if f else {})} for k, (i, s, _) in enumerate(polozky)], 'prompt': uvod + telo})
 
 jedlo = lambda k: (k, sk[k]['nazov'], J[k])
@@ -145,6 +184,10 @@ harok('Pripomienky', 'ikona', 'Druhy termínov', [
  ('veterinar','Veterinár','a small dog with a bandaged paw'),('zaruka','Záruka','a toaster with a blank paper tag'),
  ('licencia','Licencia','a golden key on a ring with a blank tag'),('poistka','Poistka','an open umbrella over a small house'),
  ('stk','STK a emisná kontrola','a small generic blue car on a workshop lift'),('doklad','Doklad','a blank identity card and a blank dark red booklet')])
+
+for nazov, polozky in BIELE: harok('Symboly na zafarbenie', 'symbol-biely', nazov, polozky)
+for nazov, polozky in FAREBNE: harok('Farebné symboly', 'symbol', nazov, polozky)
+for nazov, polozky in SCENY: harok('Kresby na lístok', 'scena', nazov, polozky)
 
 json.dump(harky, open(Path(__file__).parents[1]/'harky.json','w'), ensure_ascii=False, indent=1)
 if __name__ == '__main__':

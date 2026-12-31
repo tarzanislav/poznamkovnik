@@ -8,6 +8,8 @@ export const de: TextyWindows = {
   listok: {
     prilepit: 'An den Desktop heften',
     zlozit: 'Vom Desktop nehmen',
+    zlozitVsetky: 'Alle Zettel abnehmen',
+    pridatRiadok: 'Zeile hinzufügen',
     plno: (n) => `Auf den Desktop passen höchstens ${n} Zettel. Nimm zuerst einen ab.`,
     meno: 'Zettel auf dem Desktop',
     posunut: 'Zettel verschieben. Mit den Pfeiltasten verschiebst du ihn, mit Umschalt änderst du seine Größe.',

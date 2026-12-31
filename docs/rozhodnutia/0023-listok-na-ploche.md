@@ -14,7 +14,7 @@
 | posunúť sa myšou za hlavičku alebo šípkami, zmeniť veľkosť, jednu z ôsmich farieb vzhľadu; vo voľnom mieste pod textom kresba podľa farby, pri nákupe košík | priehľadnosť a obrázok pod textom: text je vždy na nepriehľadnom papieri s kontrastom ako inde, kresba sa mu uhne a napokon zmizne |
 | ostať na ploche so zavretým hlavným oknom aj po Windows + D | ostať, keď človek Poznámkovník ukončí; vtedy zmiznú aj lístky |
 
-Prilepí sa cez tri bodky pri poznámke a pri zozname: „Prilepiť na plochu“, najviac päť. Krížik, Alt + F4 a „Zložiť z plochy“ ho zložia, poznámka ostane. Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
+Prilepí sa cez tri bodky pri poznámke a pri zozname: „Prilepiť na plochu“, najviac päť. Krížik, Alt + F4 a „Odlepiť z plochy“ ho odlepia, poznámka ostane. „Odlepiť všetky lístky“ je v ponuke každého lístka. Dole má každý pole „Pridať“: na nákupe pridá vec, v poznámke ďalší riadok (po položke zoznamu ďalšiu položku). Kto prilepí prvý a nemá zapnuté „Spúšťať s Windows“, dostane ponuku zapnúť to; bez toho by lístky po zapnutí počítača neboli.
 
 ## Ako to funguje
 

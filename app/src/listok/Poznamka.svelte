@@ -5,11 +5,12 @@
   import Editor from '../moduly/poznamky/editor/Editor.svelte'
   import { wtxt } from '../moduly/windows/texty.svelte'
   import Obrazok from './Obrazok.svelte'
+  import Pridat from './Pridat.svelte'
   import { povedz, stav } from './stav.svelte'
 
   let { fotiek }: { fotiek: number } = $props()
   let lenCitanie = $state(false)
-  let editor = $state<{ zaostri: () => void }>()
+  let editor = $state<{ zaostri: () => void; pridajRiadok: (text: string) => boolean }>()
   // Kto lístok práve prilepil alebo naň prešiel klávesnicou, môže hneď písať. Kurzor, ktorý už niekde je, ostane tam.
   $effect(() => {
     const zaostri = () => document.hasFocus() && document.activeElement === document.body && editor?.zaostri()
@@ -30,6 +31,7 @@
     <p class="oznam male">{stav.nejde === 'obsah' ? txt().editor.textChyba : txt().editor.neotvorilaSa}</p>
   {/if}
 </div>
+{#if stav.text && !lenCitanie}<Pridat popis={wtxt().listok.pridatRiadok} pridaj={(co) => editor?.pridajRiadok(co) ?? false} />{/if}
 
 <style>
   .text {

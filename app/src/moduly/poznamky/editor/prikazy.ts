@@ -130,6 +130,19 @@ export const naKoniec: Command = (stav, posli) => {
   return true
 }
 
+/** Ďalší riadok na konci; po položke zoznamu je to ďalšia položka, prázdny posledný riadok sa len vyplní. */
+export const pridajNaKoniec = (text: string): Command => (stav, posli) => {
+  const obsah = stav.schema.text(text.trim().replace(/\s+/g, ' '))
+  const { doc, tr } = stav
+  const posledny = doc.lastChild!
+  if (posledny.content.size === 0) posli?.(tr.insert(doc.content.size - 1, obsah))
+  else {
+    const zoznam = jeVZozname(posledny.type.name)
+    posli?.(tr.insert(doc.content.size, stav.schema.node(zoznam ? posledny.type.name : 'odsek', zoznam ? { odsadenie: posledny.attrs.odsadenie } : null, obsah)))
+  }
+  return true
+}
+
 /** „- “ odrážka, „1. “ číslovanie, „[] “ zaškrtávanie, „# “ a „## “ nadpis. */
 export function skratky(): Plugin {
   const pravidlo = (vzor: RegExp, druh: DruhBloku, vlastnosti: (m: RegExpMatchArray) => Attrs = () => ({})) =>

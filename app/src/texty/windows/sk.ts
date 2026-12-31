@@ -10,13 +10,17 @@ export const sk = {
   /** Lístok na ploche: poznámka alebo nákup v malom okne (docs/rozhodnutia/0023). */
   listok: {
     prilepit: 'Prilepiť na plochu',
-    zlozit: 'Zložiť z plochy',
-    plno: (n: number) => `Na plochu sa zmestí najviac ${n} lístkov. Najprv niektorý zlož.`,
+    zlozit: 'Odlepiť z plochy',
+    /** V ponuke lístka; poznámky a nákupy ostávajú, zmiznú len lístky. */
+    zlozitVsetky: 'Odlepiť všetky lístky',
+    plno: (n: number) => `Na plochu sa zmestí najviac ${n} lístkov. Najprv niektorý odlep.`,
     meno: 'Lístok na ploche',
     /** Držiak v rohu lístka; povie ho čítačka. */
     posunut: 'Posunúť lístok. Šípkami ho posunieš, so Shiftom zmeníš jeho veľkosť.',
     nastavenie: 'Farba a ďalšie možnosti',
     otvorit: 'Otvoriť v Poznámkovníku',
+    /** Pole dole na lístku s poznámkou. */
+    pridatRiadok: 'Pridať riadok',
     /** Pri prvom lístku, keď je „Spúšťať s Windows“ vypnuté. */
     poZapnuti: 'Po zapnutí počítača budú lístky na ploche, len keď sa Poznámkovník spúšťa s Windows.',
     zapnut: 'Zapnúť',

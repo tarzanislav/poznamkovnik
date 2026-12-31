@@ -5,6 +5,7 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
 - **Hárok** je jeden obrázok od ChatGPT so šiestimi alebo ôsmimi políčkami. V `harky.json` má číslo, celý prompt a zoznam políčok zľava doprava a zhora dole; `id` jedla je id receptu v `obsah/recepty/zbierka.json`.
 - `druh`: `jedlo` = štvorce s farebným pozadím a bielou medzerou, `ikona` a `scena` = kresby na priehľadnom pozadí.
 - Pôvodné hárky do repozitára nejdú, len hotové výrezy.
+- **Symboly** (hárky 27 až 36, po dvanástich) sú pre odkazy, súbory a lístky. `symbol-biely` je namaľovaný v bielosivej a farbu mu dá až aplikácia, takže jeden súbor má osem farieb. `docs/obrazky/balik/balik_symboly.py` z nich zloží balík pre ChatGPT.
 
 ## Strihanie
 

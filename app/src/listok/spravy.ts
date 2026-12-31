@@ -44,6 +44,7 @@ export type OdListka =
   | { readonly co: 'farba'; readonly farba: number }
   | { readonly co: 'otvor' }
   | { readonly co: 'zloz' }
+  | { readonly co: 'zlozVsetky' }
   /** Človek do lístka vošiel alebo z neho odišiel. */
   | { readonly co: 'praca'; readonly zacal: boolean }
   /** Človek sa lístka dotkol; `rozpisane` je text v poli, ktorý ešte nikto neuložil. */
@@ -68,6 +69,7 @@ export function precitaj(text: string): OdListka | undefined {
     case 'dopisane':
     case 'otvor':
     case 'zloz':
+    case 'zlozVsetky':
       return { co: s.co }
     case 'zmena':
       return slovo(s.zmeny) && slovo(s.verzia) ? { co: 'zmena', zmeny: s.zmeny, verzia: s.verzia } : undefined

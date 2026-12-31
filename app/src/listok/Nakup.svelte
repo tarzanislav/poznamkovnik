@@ -3,10 +3,10 @@
 <script lang="ts">
   import { SvelteMap } from 'svelte/reactivity'
   import { txt } from '../lib/vzhlad.svelte'
-  import Ikona from '../prvky/Ikona.svelte'
   import Stvorcek from '../prvky/Stvorcek.svelte'
   import type { VecNaListku } from './spravy'
   import Obrazok from './Obrazok.svelte'
+  import Pridat from './Pridat.svelte'
   import { povedz, stav } from './stav.svelte'
 
   /**
@@ -28,9 +28,9 @@
     povedz({ co: 'odskrtni', id: v.id, ano })
   }
 
-  let pole: HTMLInputElement
+  let pole: { zaostri: () => void }
   $effect(() => {
-    const zaostri = () => document.hasFocus() && document.activeElement === document.body && pole.focus()
+    const zaostri = () => document.hasFocus() && document.activeElement === document.body && pole.zaostri()
     addEventListener('focus', zaostri)
     zaostri()
     return () => removeEventListener('focus', zaostri)
@@ -43,12 +43,6 @@
     text ||= stav.vratene
     stav.vratene = ''
   })
-  function pridaj(e: Event) {
-    e.preventDefault()
-    if (!text.trim()) return
-    povedz({ co: 'pridaj', text })
-    text = ''
-  }
 </script>
 
 {#snippet zoznam(polozky: readonly VecNaListku[])}
@@ -69,10 +63,7 @@
   {#if kupene.length > 0}<ul class="kupene" aria-label={txt().nakupy.odskrtnute}>{@render zoznam(kupene)}</ul>{/if}
   <Obrazok {poskoky} />
 </div>
-<form onsubmit={pridaj}>
-  <input class="pole" bind:this={pole} bind:value={text} maxlength="2000" placeholder={txt().nakupy.pridat} aria-label={txt().nakupy.pridat} autocomplete="off" />
-  <button class="tl-ikona" aria-label={txt().spolocne.pridat}><Ikona meno="plus" velkost={20} /></button>
-</form>
+<Pridat bind:this={pole} bind:text popis={txt().nakupy.pridat} pridaj={(co) => povedz({ co: 'pridaj', text: co })} />
 
 <style>
   .posun {
@@ -135,18 +126,5 @@
     margin-top: 3px;
     padding-top: 3px;
     border-top: 1px dashed var(--linka);
-  }
-  form {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    padding: 4px 6px 7px 12px;
-  }
-  .pole {
-    flex: 1;
-    min-width: 0;
-    min-height: 31px;
-    padding: 3px 11px;
-    border-radius: 999px;
   }
 </style>

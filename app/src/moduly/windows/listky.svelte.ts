@@ -134,6 +134,8 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
         return void skus(async () => uprav?.((l) => zmen(l, cislo, { farba: s.farba })))
       case 'zloz':
         return void odlep(cislo)
+      case 'zlozVsetky':
+        return void skus(async () => uprav?.(() => []))
       case 'otvor': {
         const l = ulozeny(cislo)
         return l && otvorHlavne(l)

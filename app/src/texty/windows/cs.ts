@@ -8,6 +8,8 @@ export const cs: TextyWindows = {
   listok: {
     prilepit: 'Přilepit na plochu',
     zlozit: 'Sundat z plochy',
+    zlozitVsetky: 'Sundat všechny lístky',
+    pridatRiadok: 'Přidat řádek',
     plno: (n) => `Na plochu se vejde nejvýš ${n} lístků. Nejdřív některý sundej.`,
     meno: 'Lístek na ploše',
     posunut: 'Posunout lístek. Šipkami ho posuneš, se Shiftem změníš jeho velikost.',

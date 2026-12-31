@@ -8,6 +8,8 @@ export const en: TextyWindows = {
   listok: {
     prilepit: 'Stick to the desktop',
     zlozit: 'Take off the desktop',
+    zlozitVsetky: 'Take all notes off',
+    pridatRiadok: 'Add a line',
     plno: (n) => `The desktop holds up to ${n} notes. Take one off first.`,
     meno: 'Desktop note',
     posunut: 'Move the note. Use the arrow keys to move it, with Shift to resize it.',
