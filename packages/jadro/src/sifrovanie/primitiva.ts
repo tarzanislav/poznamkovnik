@@ -8,7 +8,9 @@ import { ed25519, x25519 } from '@noble/curves/ed25519.js'
 import { hkdf as hkdfNoble } from '@noble/hashes/hkdf.js'
 import { hmac as hmacNoble } from '@noble/hashes/hmac.js'
 import { sha256 as sha256Noble } from '@noble/hashes/sha2.js'
-import { type Bajty, spoj, textNaBajty, zB64, zHex } from '@poznamkovnik/protokol'
+import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js'
+import { ml_kem768 } from '@noble/post-quantum/ml-kem.js'
+import { type Bajty, DLZKA_PODPISU, DLZKA_PODPISU2, type IdentitaPk2, spoj, textNaBajty, zB64, zHex } from '@poznamkovnik/protokol'
 
 export const DLZKA_KLUCA = 32
 export const DLZKA_NONCE = 24
@@ -115,6 +117,61 @@ export function dohoda(tajny: Uint8Array, verejny: Uint8Array): Bajty {
   }
   if (von.every((b) => b === 0)) throw new ChybaSifry('nesprávny verejný kľúč')
   return von as Bajty
+}
+
+// ── Ochrana 2 (0026): ku každej krivke druhý, od nej nezávislý postup ──
+
+/** Pár, ktorý podpisuje formáty 2. */
+export interface ParPodpisu2 {
+  readonly krivka: ParKlucov
+  readonly pq: ParKlucov
+}
+
+/** Pár ML-DSA-65 (FIPS 204) z 32-bajtového semienka. */
+export function parPodpisuPq(semienko: Uint8Array): ParKlucov {
+  const k = ml_dsa65.keygen(semienko)
+  return { tajny: k.secretKey as Bajty, verejny: k.publicKey as Bajty }
+}
+
+/** Oba podpisy nad tým istým textom, spojené do jedného. */
+export const podpis2 = (par: ParPodpisu2, text: Uint8Array): Bajty =>
+  spoj(podpis(par.krivka.tajny, text), ml_dsa65.sign(text, par.pq.tajny))
+
+/** Platí, len ak platia oba. Nikdy nevyhodí chybu. */
+export function overPodpis2(kto: IdentitaPk2, text: Uint8Array, podpisBajty: Uint8Array): boolean {
+  if (podpisBajty.length !== DLZKA_PODPISU2 || !overPodpis(kto.krivka, text, podpisBajty.subarray(0, DLZKA_PODPISU))) return false
+  try {
+    return ml_dsa65.verify(podpisBajty.subarray(DLZKA_PODPISU), text, kto.pq)
+  } catch {
+    return false
+  }
+}
+
+/** Pár ML-KEM-768 (FIPS 203) zo 64-bajtového semienka `d | z`. */
+export function parZapuzdrenia(semienko: Uint8Array): ParKlucov {
+  const k = ml_kem768.keygen(semienko)
+  return { tajny: k.secretKey as Bajty, verejny: k.publicKey as Bajty }
+}
+
+export const DLZKA_ZAPUZDRENIA = 1088
+
+/** Nové spoločné tajomstvo pre držiteľa kľúča a šifrotext, z ktorého si ho vypočíta. `m` určujú len skúšky. */
+export function zapuzdri(verejny: Uint8Array, m: Uint8Array = nahodne(32)): { readonly tajomstvo: Bajty; readonly sifrotext: Bajty } {
+  try {
+    const v = ml_kem768.encapsulate(verejny, m)
+    return { tajomstvo: v.sharedSecret as Bajty, sifrotext: v.cipherText as Bajty }
+  } catch {
+    throw new ChybaSifry('nesprávny verejný kľúč')
+  }
+}
+
+/** Pri podvrhnutom šifrotexte nevyhodí chybu, ale vráti iné tajomstvo (FIPS 203); odhalí to až pečať. */
+export function rozbal(tajny: Uint8Array, sifrotext: Uint8Array): Bajty {
+  try {
+    return ml_kem768.decapsulate(sifrotext, tajny) as Bajty
+  } catch {
+    throw new ChybaSifry('obsah sa nedá otvoriť')
+  }
 }
 
 /** Porovnanie v stálom čase; na kódy a tajomstvá. */

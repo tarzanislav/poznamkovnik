@@ -11,7 +11,10 @@ export const OKRUH = { vsetci: 0, dospeli: 1 } as const
 export type RolaClena = 'hlavny' | 'dospely' | 'dieta' | 'zariadenie'
 export type DruhPriestoruNaSieti = 'sukromny' | 'rodina'
 export type PlatformaZariadenia = 'windows' | 'android' | 'web'
-export type UkonClenstva = 'pridaj' | 'zmen_rolu' | 'odober'
+/** `povys` je prechod rodiny na ochranu 2; v zázname sú nové karty všetkých členov (0026 §4.2). */
+export type UkonClenstva = 'pridaj' | 'zmen_rolu' | 'odober' | 'povys'
+/** 1: Ed25519 a X25519. 2: k nim aj ML-DSA-65 a ML-KEM-768, platia len spolu (0026). */
+export type Ochrana = 1 | 2
 
 function cislovanie<T extends string>(nazov: string, cisla: Readonly<Record<T, number>>) {
   const naspat = new Map<number, T>()
@@ -34,7 +37,7 @@ export const ROLA = cislovanie<RolaClena>('neznáma rola', { hlavny: 1, dospely:
 /** Číslo 3 je vyhradené pre druh `zoznam` (0001 §2.1). */
 export const DRUH_PRIESTORU = cislovanie<DruhPriestoruNaSieti>('neznámy druh priestoru', { sukromny: 1, rodina: 2 })
 export const PLATFORMA = cislovanie<PlatformaZariadenia>('neznáma platforma', { windows: 1, android: 2, web: 3 })
-export const UKON = cislovanie<UkonClenstva>('neznámy úkon', { pridaj: 1, zmen_rolu: 2, odober: 3 })
+export const UKON = cislovanie<UkonClenstva>('neznámy úkon', { pridaj: 1, zmen_rolu: 2, odober: 3, povys: 4 })
 
 export function overOkruh(n: number): CisloOkruhu {
   if (n !== 0 && n !== 1) throw poskodene('neznámy okruh')
