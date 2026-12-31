@@ -1,0 +1,68 @@
+name: Android na pozadí (jednorazová skúška)
+on:
+  push:
+    branches: ['skuska/pozadie']
+permissions:
+  contents: read
+concurrency:
+  group: pozadie
+  cancel-in-progress: true
+env:
+  RUST: 1.97.0
+  TAURI_CLI: 2.13.1
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      RUSTUP_TOOLCHAIN: 1.97.0
+      OBRAZ: system-images;android-35;google_apis;x86_64
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Webová časť s miestnym serverom
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          node skusky/zostav.mjs "$RUNNER_TEMP/zostava" http://localhost:5400 "$(jq -r .version package.json)"
+          cp -r "$RUNNER_TEMP/zostava" app/dist
+          mkdir -p src-tauri/gen/android/app/src/main/assets
+          node src-tauri/nastroje/web-pozadie.mjs http://localhost:5400
+          du -sh src-tauri/gen/android/app/src/main/assets
+      - name: Nástroje (Rust, Android, Tauri, emulátor)
+        run: |
+          rustup toolchain install "$RUST" --profile minimal --target x86_64-linux-android
+          npm install --prefix "$RUNNER_TEMP/tauri" --no-audit --no-fund --ignore-scripts "@tauri-apps/cli@$TAURI_CLI"
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0' \
+            emulator platform-tools "$OBRAZ" > /dev/null
+          { echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME"; echo "JAVA_HOME=$JAVA_HOME_21_X64"; } >> "$GITHUB_ENV"
+          { echo "$RUNNER_TEMP/tauri/node_modules/.bin"; echo "$ANDROID_HOME/platform-tools"; echo "$ANDROID_HOME/emulator"; } >> "$GITHUB_PATH"
+      - name: Zostavenie
+        working-directory: src-tauri
+        run: |
+          node nastroje/nastavenie.mjs --skuska | jq '.app.security.csp["connect-src"] += " http://localhost:5400 ws://localhost:5400"' > "$RUNNER_TEMP/nastavenie.json"
+          bash nastroje/zostav.sh --ci --debug --apk --target x86_64 --config "$RUNNER_TEMP/nastavenie.json" -- --locked
+          cp "$(find gen/android/app/build/outputs/apk -name '*debug.apk')" "$RUNNER_TEMP/ladiaca.apk"
+          ls -la "$RUNNER_TEMP/ladiaca.apk"
+      - name: Štart emulátora
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name skuska --package "$OBRAZ" --device pixel_6
+          nohup emulator -avd skuska -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.txt" 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' ||
+            { tail -40 "$RUNNER_TEMP/emulator.txt"; exit 1; }
+          adb shell 'input keyevent 82; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global hide_error_dialogs 1'
+      - name: Skúška
+        run: |
+          mkfifo "$RUNNER_TEMP/vstup"; sleep 3000 > "$RUNNER_TEMP/vstup" &
+          SKUSKY_PORT=5399 nohup node skusky/sluzby.mjs "$RUNNER_TEMP/zostava" < "$RUNNER_TEMP/vstup" > "$RUNNER_TEMP/sluzby.txt" 2>&1 &
+          for i in $(seq 1 60); do grep -q pripravené "$RUNNER_TEMP/sluzby.txt" && break; sleep 1; done
+          cat "$RUNNER_TEMP/sluzby.txt"
+          node src-tauri/nastroje/skuska_pozadia.mjs "$RUNNER_TEMP/ladiaca.apk" snimky
