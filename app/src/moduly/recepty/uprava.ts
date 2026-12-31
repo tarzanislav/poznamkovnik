@@ -2,6 +2,7 @@
 // Text z polí ↔ suroviny a kroky s ich Id. Recept môže medzitým upraviť aj niekto iný; uložením sa mu nič neprepíše.
 
 import type { NovyRecept } from '@poznamkovnik/jadro'
+import { sCastou, zvolenaCast } from './kategorie'
 
 /** Obsah bez `id`, na porovnanie. */
 const obsah = (x: { readonly id?: string }): string => {
@@ -59,7 +60,7 @@ export function spoj<T extends { readonly id?: string }>(povodne: readonly T[], 
 /** Zmenil sa zoznam? Uloženie bez zmeny nemá nič poslať. */
 export const rovnake = (a: readonly { readonly id?: string }[], b: readonly { readonly id?: string }[]): boolean => a.length === b.length && a.every((x, i) => x.id === b[i]!.id && obsah(x) === obsah(b[i]!))
 
-type Polia = Pick<NovyRecept, 'nazov' | 'porcie' | 'suroviny' | 'kroky' | 'zdroj_odkaz'>
+type Polia = Pick<NovyRecept, 'nazov' | 'porcie' | 'suroviny' | 'kroky' | 'stitky' | 'zdroj_odkaz'>
 
 /**
  * Čo zapísať, aby sa recept `dnes` zmenil tak, ako ja z `z` na `na`. Uloženie ide z toho, čo som mal pred sebou, na to, čo je v
@@ -72,5 +73,8 @@ export function zmenaReceptu(z: Polia, na: Polia, dnes: Polia): Partial<NovyRece
     const v = spoj<{ readonly id?: string }>(z[p], na[p], dnes[p])
     if (!rovnake(v, dnes[p])) zmena[p] = v
   }
+  // Zo štítkov je moja len časť zoznamu; ostatné v poli nechám tak.
+  const cast = zvolenaCast(na.stitky)
+  if (cast !== zvolenaCast(z.stitky) && cast !== zvolenaCast(dnes.stitky)) zmena['stitky'] = sCastou(dnes.stitky, cast)
   return Object.keys(zmena).length === 0 ? undefined : (zmena as Partial<NovyRecept>)
 }

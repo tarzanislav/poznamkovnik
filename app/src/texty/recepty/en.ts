@@ -18,6 +18,14 @@ export const en: TextyReceptov = {
     priklad: { nazov: 'Pancakes', suroviny: '250 g flour\n500 ml milk\n2 eggs\na pinch of salt', postup: 'Whisk into a smooth batter.\nLeave it to rest for 20 minutes.\nFry on both sides.' },
   },
 
+  kategorie: {
+    nadpis: 'Category',
+    vsetko: 'Everything',
+    ukazat: (n) => `Show all (${n})`,
+    vsetkyRecepty: 'All recipes',
+    casti: { polievky: 'Soups', s_masom: 'Meat and fish', bez_masa: 'Meat-free meals', prilohy: 'Sides and salads', ranajky: 'Breakfast and snacks', pecivo: 'Bread and rolls', sladke: 'Sweet things', ine: 'Other' },
+  },
+
   zapis: {
     upravit: 'Edit recipe',
     suroviny: 'Ingredients',

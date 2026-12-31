@@ -18,6 +18,14 @@ export const de: TextyReceptov = {
     priklad: { nazov: 'Pfannkuchen', suroviny: '250 g Mehl\n500 ml Milch\n2 Eier\n1 Prise Salz', postup: 'Einen glatten Teig rühren.\n20 Minuten ruhen lassen.\nVon beiden Seiten backen.' },
   },
 
+  kategorie: {
+    nadpis: 'Kategorie',
+    vsetko: 'Alles',
+    ukazat: (n) => `Alle zeigen (${n})`,
+    vsetkyRecepty: 'Alle Rezepte',
+    casti: { polievky: 'Suppen', s_masom: 'Mit Fleisch und Fisch', bez_masa: 'Ohne Fleisch', prilohy: 'Beilagen und Salate', ranajky: 'Frühstück und Snacks', pecivo: 'Brot und Brötchen', sladke: 'Süßes', ine: 'Sonstiges' },
+  },
+
   zapis: {
     upravit: 'Rezept bearbeiten',
     suroviny: 'Zutaten',

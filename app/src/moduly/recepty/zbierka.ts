@@ -4,6 +4,7 @@
 
 import type { NovyRecept, Recept } from '@poznamkovnik/jadro'
 import type { Jazyk } from '../../texty/jazyky'
+import { type Cast, sCastou } from './kategorie'
 import { rozoberSuroviny } from './suroviny'
 
 /** Id kópie si pamätá, z čoho vznikla (`kopia_z`), preto sa predpona ani kľúče receptov nemenia. */
@@ -68,15 +69,17 @@ export function zlozZbierku(udaje: Readonly<Record<string, UdajeReceptu>>, zneni
   })
 }
 
-export const STITKY = ['rychle', 'polievky', 'hlavne', 'bez_masa', 'priloha', 'pecivo', 'sladke', 'ranajky', 'sviatky'] as const
-export type Stitok = (typeof STITKY)[number]
-export function maStitok({ udaje: u }: Pick<ReceptZbierky, 'udaje'>, stitok: Stitok): boolean {
-  if (stitok === 'polievky') return u.druh === 'polievka'
-  if (stitok === 'bez_masa') return u.bez_masa === true
-  if (stitok === 'sviatky') return u.sviatky === true
-  if (stitok === 'rychle') return u.minut <= 30 && !u.den_vopred
-  return u.druh === stitok
+/** Každý recept je práve v jednej časti: hlavné jedlá delí mäso (aj ryby, slanina a masť), ostatné ich druh. */
+export function castZbierky({ druh, bez_masa }: Pick<UdajeReceptu, 'druh' | 'bez_masa'>): Cast {
+  if (druh === 'hlavne') return bez_masa ? 'bez_masa' : 's_masom'
+  return druh === 'polievka' ? 'polievky' : druh === 'priloha' ? 'prilohy' : druh
 }
+
+/** Čo ide naprieč časťami. */
+export const STITKY = ['rychle', 'sviatky'] as const
+export type Stitok = (typeof STITKY)[number]
+export const jeStitok = (x: string | undefined): x is Stitok => (STITKY as readonly (string | undefined)[]).includes(x)
+export const maStitok = ({ udaje: u }: Pick<ReceptZbierky, 'udaje'>, stitok: Stitok): boolean => (stitok === 'sviatky' ? u.sviatky === true : u.minut <= 30 && !u.den_vopred)
 
 export const zoZbierky = (r: Recept | undefined): r is ReceptZbierky => jeZoZbierky(r?.id)
 
@@ -88,7 +91,8 @@ export const novyZoZbierky = (r: ReceptZbierky): NovyRecept => ({
   // Vlastný recept rady nemá kam dať, preto idú za posledný krok.
   kroky: [...r.kroky.map(({ text }) => text), ...r.rady].map((text) => ({ text })),
   jedla_dna: [],
-  stitky: [],
+  // Kópia ostane vo svojej časti, aj keď ju niekto premenuje alebo má aplikáciu v jazyku, v ktorom zbierka nie je.
+  stitky: sCastou([], castZbierky(r.udaje)),
   zdroj_nazov: r.zdroj_nazov!,
   licencia: LICENCIA,
   kopia_z: r.id,

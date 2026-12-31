@@ -1078,6 +1078,7 @@ export interface Recept extends Zaznam {
   readonly varenie_min?: number;
   readonly narocnost?: 1 | 2 | 3;
   readonly jedla_dna: readonly JedloDna[];
+  /** Kategória ako `cast:<kľúč>` (0012); hodnoty, ktoré aplikácia nepozná, nechá tak. */
   readonly stitky: readonly string[];
   readonly zdroj_nazov?: string;
   readonly zdroj_odkaz?: string;

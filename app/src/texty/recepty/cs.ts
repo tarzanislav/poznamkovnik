@@ -18,6 +18,14 @@ export const cs: TextyReceptov = {
     priklad: { nazov: 'Palačinky', suroviny: '250 g mouky\n500 ml mléka\n2 vejce\nšpetka soli', postup: 'Vymíchej hladké těsto.\nNech ho 20 minut odpočinout.\nPeč z obou stran.' },
   },
 
+  kategorie: {
+    nadpis: 'Kategorie',
+    vsetko: 'Všechno',
+    ukazat: (n) => `Ukázat všechny (${n})`,
+    vsetkyRecepty: 'Všechny recepty',
+    casti: { polievky: 'Polévky', s_masom: 'Jídla s masem a rybou', bez_masa: 'Jídla bez masa', prilohy: 'Přílohy a saláty', ranajky: 'Snídaně a svačina', pecivo: 'Chléb a pečivo', sladke: 'Sladké', ine: 'Ostatní' },
+  },
+
   zapis: {
     upravit: 'Upravit recept',
     suroviny: 'Suroviny',

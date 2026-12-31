@@ -7,11 +7,11 @@
 
 | Obrazovka | Čo ukáže |
 | --- | --- |
-| Recepty (`#/recepty`) | karty podľa abecedy, hľadanie v názve aj surovinách; prázdna má jeden krátky príklad |
+| Recepty (`#/recepty`, vybraná časť `#/recepty/cast/…`) | karty po častiach a v nich podľa abecedy, hľadanie v názve aj surovinách vo všetkých častiach; prázdna má jeden krátky príklad |
 | nový recept a úprava (`#/recepty/novy`, `#/recepty/<Id>/upravit`) | názov, suroviny po riadkoch, postup po riadkoch, porcie, odkaz na zdroj; „Vložiť celý recept“ a „Recept z fotky“ |
 | recept (`#/recepty/<Id>`) | všetko na jednej stránke, suroviny sa dajú odškrtávať, plus a mínus pri porciách |
 | Varíme (`#/recepty/<Id>/varit`) | jeden krok veľkým písmom, pri ňom suroviny, ktoré spomína, a bežiace časovače |
-| Zbierka (recept `#/recepty/zb-…`) | hotové recepty; len po slovensky a po česky. Od 31. 12. 2026 je priamo na stránke Recepty pod vlastnými receptami, hľadanie a štítky platia pre oboje; stará adresa `#/recepty/zbierka` vedie tam |
+| Zbierka (recept `#/recepty/zb-…`) | hotové recepty; len po slovensky a po česky. Od 31. 12. 2026 je priamo na stránke Recepty pod vlastnými receptami, hľadanie a časti platia pre oboje; stará adresa `#/recepty/zbierka` vedie tam |
 | Jedálniček (`#/recepty/jedalnicek`) | týždeň po dňoch, spoločný a môj, šípky na iné týždne |
 | Prehľad | panel „Dnes varíme“, len keď je na dnes niečo napísané |
 
@@ -19,6 +19,29 @@
 - **Súčasná úprava:** recept môžu upraviť dvaja naraz. Uloženie aj vrátenie mení len to, čoho sa človek dotkol; čo medzitým zmenil niekto iný, ostane.
 - **Displej** pri varení nezhasne (tá istá funkcia ako v nákupe).
 - **Tlač** z počítača: recept na A5 v práve zvolenom počte porcií, jedálniček na jednu stranu A4.
+
+## Časti
+
+Od 31. 12. 2026 (pokyn vlastníka: „teraz to je všetko na jednej kope“). Každý recept je práve v jednej časti; pravidlo pre zbierku je `castZbierky` v `zbierka.ts`, pre vlastné `kategorie.ts`.
+
+| Časť | Zbierka | Podľa čoho |
+| --- | --- | --- |
+| Polievky | 13 | druh `polievka` |
+| Jedlá s mäsom a rybou | 29 | druh `hlavne` bez značky `bez_masa` |
+| Jedlá bez mäsa | 12 | druh `hlavne` so značkou `bez_masa` |
+| Prílohy a šaláty | 9 | druh `priloha` |
+| Raňajky a desiata | 11 | druh `ranajky` |
+| Chlieb a pečivo | 8 | druh `pecivo` |
+| Sladké | 22 | druh `sladke` |
+| Ostatné | – | len vlastné: nie je z čoho odhadnúť, či v jedle mäso je |
+
+- **Zmenené značky:** lokše sú príloha (medzi jedlami s mäsom boli len pre masť), šúľance s makom a banánový chlebíček sú sladké ako ovocné knedle a koláče.
+- **Prvých pár a zvyšok:** z časti vidno na telefóne štyri recepty, na počítači dva rady. „Ukázať všetky (22)“ otvorí to isté čo tlačidlo časti hore, nerozbaľuje na mieste: na telefóne by 29 rozbalených kariet odsunulo ďalšie časti o päť obrazoviek nižšie, takto má človek pred sebou len to, čo si vybral, a Späť ho vráti presne tam, kde bol.
+- **Rad tlačidiel:** Všetko, Moje, časti a naprieč nimi „Rýchle do 30 minút“ a „Vianoce a Veľká noc“. Vybrané je vždy jedno. Predošlý štítok „Bez mäsa“ (aj polievky a koláče) nahradila časť.
+- **Hľadanie** ide cez všetky časti; výsledky sú pod nadpismi častí, prázdne sa neukazujú. Po zmazaní hľadaného je človek naspäť v časti, v ktorej bol.
+- **Vlastné recepty** sú hore a delia sa od ôsmich, vo všetkých piatich jazykoch. Dovtedy sú jeden zoznam.
+- **Kategóriu vlastného receptu** aplikácia odhadne z názvu a surovín a nepýta sa na ňu. Vo formulári ju človek zmení jedným ťuknutím; uloží sa až voľba, odhad nie. „Jedlá bez mäsa“ odhadne, len keď sú suroviny napísané a mäso v nich nespoznala; je to zaradenie do zoznamu, nie sľub, že v jedle mäso nie je.
+- **Miesto v zozname** aj vybraná časť platia, kým sú Recepty otvorené; kto odíde inam a vráti sa, začína odznova.
 
 ## Rozbor textu
 
@@ -54,13 +77,13 @@ Bežia na každej obrazovke, prežijú obnovenie stránky, majú meno receptu a 
 
 ## Zbierka
 
-`obsah/recepty`: `zbierka.json` (druh, porcie, čas, práca, štítky, `vyskusane`), `sk.json` a `cs.json` (názov, suroviny po riadkoch, kroky, rady). **104 receptov** domácej kuchyne: 13 polievok, 43 hlavných jedál, 8 príloh a šalátov, 8 chlebov a pečiva, 20 sladkých, 12 raňajok a desiat. 70 z nich je bez mäsa, 12 je na Vianoce a Veľkú noc.
+`obsah/recepty`: `zbierka.json` (druh, porcie, čas, práca, bez mäsa, sviatky, `vyskusane`), `sk.json` a `cs.json` (názov, suroviny po riadkoch, kroky, rady). **104 receptov** domácej kuchyne: 13 polievok, 41 hlavných jedál, 9 príloh a šalátov, 8 chlebov a pečiva, 22 sladkých, 11 raňajok a desiat. 70 z nich je bez mäsa, 12 je na Vianoce a Veľkú noc.
 
 - **Pôvod:** napísal ich vlastnými slovami jazykový model (Claude) z ustálených pomerov klasických jedál, nie sú prevzaté zo žiadnej kuchárky ani stránky. Licencia CC BY-SA 4.0, pri recepte je „Napísané pre Poznámkovník“.
 - **Nikto podľa nich ešte nevaril.** Každý má označenie „Zatiaľ nevyskúšané“ s vetou, čo to znamená. Kto recept uvarí a sedí, zmení mu `vyskusane` na `true`.
 - **Do rodiny sa nič neposiela**, kým si človek recept nepridá. „Pridať medzi moje“ aj „Dať do jedálnička“ urobia vlastnú kópiu (`kopia_z`, `zdroj_nazov`, `licencia`), druhý raz sa použije tá istá. Jedálniček tak vedie na recept aj u toho, kto má aplikáciu po nemecky. Rady idú v kópii za posledný krok.
 - **Nie je v nej** zaváranie, huby z lesa, surové vajcia ani mäso. Hydina, mleté mäso, rezne a ryby majú v kroku, ako spoznať, že sú hotové, strukoviny namáčanie a varenie domäkka, ryža včasné chladenie.
-- **Štítkov** je deväť a jeden recept môže mať viac. Na telefóne sú v jednom riadku, ktorý sa posúva, na počítači vedľa seba.
+- **Rozdelenie** je v „Časti“. Tlačidlá sú na telefóne v jednom riadku, ktorý sa posúva, na počítači vedľa seba.
 - **Test** (`app/test/zbierka.test.ts`): každá surovina sa rozoberie a je v postupe a naopak, časy spozná časovač, sk a cs majú rovnaké množstvá, časy aj stupne, kysnuté cestá majú vodu, soľ a droždie v medziach, štítok „Bez mäsa“ sedí so surovinami, zakázané slová tam nie sú. Chuť a správnosť pomerov test nepovie.
 
 ### Chlieb
@@ -131,6 +154,7 @@ Polia sú v 0001 §5 (M13). Čo sa oproti návrhu pridalo a prečo:
 
 - **`mnozstvo.do`** pri surovine: horný koniec rozsahu „2 – 3“.
 - **`nazov` pri jedle v jedálničku**: napísané jedlo („pizza“) a pri recepte jeho názov v tej chvíli. Súkromný recept v spoločnom jedálničku ostatní neotvoria, názov však vidia.
+- **`stitky` receptu** (od 0.6.0): kategória ako `cast:<kľúč>`, napr. `cast:polievky`. Schéma sa nemení, pole je od začiatku množina textov a dovtedy bolo prázdne. 0.5.0 ho neukáže a pri úprave, presune, exporte aj dovoze ho nechá tak, ako je. Kópia zo zbierky ho dostane hneď. Keď dvaja naraz zvolia rôznu, platí všade tá, ktorá je v poradí častí skôr; ďalšia voľba ju nahradí. Iné štítky v poli ostanú.
 - **`z_receptov` pri veci na zozname**: mapa Id receptu → `{ pocet, jednotka }` v gramoch, mililitroch alebo kusoch. Každý recept má vlastný kľúč, preto sa odoslania z dvoch telefónov bez spojenia sčítajú. Časť od človeka je v `mnozstvo.rucne` a **súčet sa ráta pri čítaní** (`packages/jadro/src/moduly/mnozstvo.ts`). `mnozstvo.pocet` je odpis súčtu pre 0.1.2; keď `rucne` chýba, množstvo naposledy zapísala 0.1.2 a jej číslo platí celé. Kto množstvo zmaže alebo vynuluje, tomu ďalší recept začne počítať odznova; čo poslali predošlé, už neplatí.
 - **Zmena jednotky** (kg na g, aj v 0.1.2) súčet nepokazí, lebo príspevky majú vlastnú. Kusy, balenie a gramy sa sčítať nedajú, vtedy na zozname pribudne nová vec.
 - **Tá istá vec z receptov dvakrát** (dvaja ju poslali bez spojenia) je na obrazovke jeden riadok: ten istý recept sa ráta raz a platí väčšie množstvo, rôzne recepty a časti od ľudí sa sčítajú. Nadbytočný záznam zmizne pri ďalšom odoslaní alebo úprave; ostáva vždy najstarší, aby dve zariadenia nezmazali každé iný. Vec napísaná rukou ostane zvlášť.
@@ -168,4 +192,4 @@ Export (aj ako texty), dovoz, spojenie účtov, odchod z rodiny s kópiou a kô�
 
 Prvá obrazovka sa nezmenila (strop 95 kB drží). Recepty pridali asi 45 kB, zbierka s čítaním 51 kB; ostatné časti majú spolu 633 kB a strop je 650. Modul aj jeho texty sa načítajú, až keď ho niekto otvorí; texty jedného jazyka aj s Prehľadom.
 
-Strážia to časti `v`, `v2`, `v3` a `v4` v `skusky/skusky.py`, `app/test/recept-z-fotky.test.ts`, `src-tauri/nastroje/skuska_hlasu.mjs` v emulátore, testy R54 až R57 (`docs/testy-jadra.md`), `app/test/recepty.test.ts`, `app/test/zbierka.test.ts` a náhodná séria `SERIA=recepty`.
+Strážia to časti `v`, `v2`, `v3` a `v4` v `skusky/skusky.py`, `app/test/recept-z-fotky.test.ts`, `src-tauri/nastroje/skuska_hlasu.mjs` v emulátore, testy R54 až R57 (`docs/testy-jadra.md`), `app/test/recepty.test.ts`, `app/test/zbierka.test.ts`, `app/test/kategorie-receptov.test.ts` a náhodná séria `SERIA=recepty`.
