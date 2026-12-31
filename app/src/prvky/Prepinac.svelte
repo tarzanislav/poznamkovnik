@@ -19,7 +19,7 @@
 </script>
 
 <button type="button" role="switch" aria-checked={zapnute} onclick={prepni}>
-  {@render znak?.()}
+  {#if znak}<span class="znak">{@render znak()}</span>{/if}
   <span class="text">
     <span class="nazov">{nazov}</span>
     {#if popis}<span class="male tlmene">{popis}</span>{/if}
@@ -29,6 +29,7 @@
 
 <style>
   button {
+    container: prepinac / inline-size;
     display: flex;
     align-items: center;
     gap: var(--m-3);
@@ -38,6 +39,12 @@
     border: 0;
     background: none;
     text-align: left;
+  }
+  /* Pri veľkom písme na malom telefóne potrebuje celú šírku text. */
+  @container prepinac (width < 17rem) {
+    .znak {
+      display: none;
+    }
   }
   .text {
     display: flex;

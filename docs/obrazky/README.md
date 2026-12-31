@@ -6,7 +6,12 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
 - `druh`: `jedlo` = štvorce s farebným pozadím a bielou medzerou, `ikona` a `scena` = kresby na priehľadnom pozadí.
 - Pôvodné hárky do repozitára nejdú, len hotové výrezy.
 - **Symboly** (hárky 27 až 36, po dvanástich) sú pre odkazy, súbory a lístky. `symbol-biely` je namaľovaný v bielosivej a farbu mu dá až aplikácia, takže jeden súbor má osem farieb. `docs/obrazky/balik/balik_symboly.py` z nich zloží balík pre ChatGPT.
-- **Ikony aplikácie, kresby obrazoviek a pozadia** (hárky 39 až 56) sú plastickejšie a majú vlastné dva balíky, `docs/obrazky/balik/balik_menu.py`. Hárok 39 je hlavné menu a do aplikácie ide ako `menu-<id>.webp`.
+- **Ikony aplikácie, kresby obrazoviek a pozadia** (hárky 39 až 56) sú plastickejšie a majú vlastné dva balíky, `docs/obrazky/balik/balik_menu.py`. Do aplikácie idú takto:
+  - 39 hlavné menu: `menu-<id>.webp`, 96 bodov, do 5 kB, orezané až po obrázok; `menu-viac.webp` skript zloží zo štyroch z nich. Ukazuje ich `prvky/ZnakCasti.svelte`.
+  - 40 nástroje: `kresba-nastroj-<id>.webp`, kôš navyše ako `kresba-prazdne-kos.webp`.
+  - 41 a 42 pozdravy a začiatky: `kresba-pozdrav-<čas>.webp` a `kresba-zaciatok-<čo>.webp`, 360 bodov, do 26 kB.
+  - 45 časti receptov a jedlá dňa: `kresba-cast-<id>.webp`, 96 bodov.
+  - 49 až 56 ročné obdobia: `obdobie-<jar|leto|jesen|zima>-<den|noc>.webp` a k nim `-nahlad` do Nastavení. Hárky 43 a 44 (krajina bez obdobia) už netreba.
 - Hárky, ktoré sú už nakreslené, `vyrob.py` neprepisuje (`NAKRESLENE`), ani keď sa zmení poradie receptov.
 
 ## Strihanie
@@ -21,7 +26,7 @@ Farebné maľované obrázky k receptom, oddeleniam obchodu, prázdnym obrazovk�
 
 ## Čo musí platiť
 
-1. Obrázok nič nezdržiava: do prvej obrazovky ani do základnej inštalácie nepribudne nič, sťahuje sa, až keď ho treba (tak ako `pocasie-*.webp`), a bez internetu ostane miesto s farbou pozadia.
+1. Obrázok nič nezdržiava: do prvej obrazovky ani do základnej inštalácie nepribudne nič (výnimkou sú malé znaky hlavného menu, `menu-*` a `blok-*`, ktoré vidí každý hneď a treba ich aj bez internetu), sťahuje sa, až keď ho treba (tak ako `pocasie-*.webp`), a bez internetu ostane miesto s farbou pozadia.
 2. Výrez jedla najviac 480 × 480 bodov a asi 25 kB, ikona 128 × 128, kresba prázdnej obrazovky najviac 480 na šírku. WebP bez údajov o pôvode v súbore.
 3. Text nikdy nestojí na obrázku.
 4. Obrázok je ozdoba: čítačka ho preskočí (`alt=""`) a nič sa nedá zistiť len z neho.

@@ -1,21 +1,11 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Maľované pozadie vzhľadu Krajina: pokojné kopce, vo dne a v noci. Ročné obdobie sa vyberie samo podľa dátumu: stačí do
-     priečinka obrazky vložiť obdobie-<jar|leto|jesen|zima>-<den|noc>.webp; kým niektoré chýba, je tu pozadie-<den|noc>.
-     Obrázok sa stiahne, až keď si človek vzhľad vyberie. Len ozdoba, text nad ňou má vždy nepriehľadnú plochu. -->
-<script lang="ts" module>
-  const OBRAZY = import.meta.glob<string>('../obrazky/{pozadie,obdobie}-*.webp', { eager: true, query: '?url', import: 'default' })
-  const OBDOBIA = ['zima', 'jar', 'leto', 'jesen'] as const
-
-  /** Jar sa začína v marci, zima v decembri. */
-  export const obdobie = (den: Date): (typeof OBDOBIA)[number] => OBDOBIA[Math.floor(((den.getMonth() + 1) % 12) / 3)]!
-</script>
-
+<!-- Maľované pozadie vzhľadu Krajina: kopce v dnešnom ročnom období, vo dne a v noci (lib/krajina.ts). Obrázok sa stiahne,
+     až keď si človek vzhľad vyberie. Len ozdoba, text nad ňou má vždy nepriehľadnú plochu. -->
 <script lang="ts">
-  const teraz = obdobie(new Date())
-  const obraz = (rezim: 'den' | 'noc') => `url("${OBRAZY[`../obrazky/obdobie-${teraz}-${rezim}.webp`] ?? OBRAZY[`../obrazky/pozadie-${rezim}.webp`]}")`
+  import { krajina } from '../lib/krajina'
 </script>
 
-<div class="netlacit" aria-hidden="true" style:--den={obraz('den')} style:--noc={obraz('noc')}></div>
+<div class="netlacit" aria-hidden="true" style:--den={krajina('den')} style:--noc={krajina('noc')}></div>
 
 <style>
   /* Na telefóne sú kopce v páse nad nadpisom a dolu sa strácajú v pozadí, na počítači vypĺňajú celú plochu. */

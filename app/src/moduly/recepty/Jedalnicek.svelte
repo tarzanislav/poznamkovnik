@@ -95,6 +95,7 @@
               {@const vari = najdiClena(priestor === zdroj.rodina ? clenovia.hodnota : undefined, j.komu)}
               <li>
                 <button class="jedlo" onclick={() => (recept ? chod('recepty', recept.id) : (okno = { druh: 'jedlo', datum: d, jedlo: j }))}>
+                  <i aria-hidden="true"><Kresba meno="cast-{j.jedlo === 'desiata' ? 'olovrant' : j.jedlo}" velkost={34} /></i>
                   <span class="nazov">{nazov}</span>
                   <span class="male">{[rtxt().jedla[j.jedlo], vari && rtxt().plan.vari(vari.meno), poznamkaJedla(j)].filter(Boolean).join(' · ')}</span>
                 </button>
@@ -233,6 +234,7 @@
     align-items: center;
     padding-right: 6px;
     border-top: 1px solid var(--linka);
+    container: jedlo / inline-size;
   }
   .jedlo {
     display: grid;
@@ -246,10 +248,25 @@
     line-height: 1.3;
     text-align: left;
     overflow-wrap: anywhere;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
   }
   .nazov {
     font-size: var(--p-3);
     font-weight: 590;
+  }
+  /* Druh jedla má vedľa oboch riadkov obrázok; pri veľkom písme na malom telefóne ustúpi slovám. */
+  .jedlo i {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  .jedlo > span {
+    grid-column: 2;
+  }
+  @container jedlo (width < 14rem) {
+    .jedlo i {
+      display: none;
+    }
   }
   .jedlo .male {
     color: var(--text-2);

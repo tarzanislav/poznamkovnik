@@ -28,6 +28,7 @@
   import ZmazanieUctu from './ZmazanieUctu.svelte'
   import ZnakCasti from '../../prvky/ZnakCasti.svelte'
   import Nastroj from '../../prvky/Nastroj.svelte'
+  import { krajina } from '../../lib/krajina'
 
   /** Slová aj logika patria k Pripomienkam a načítajú sa s nimi. */
   let Upozornenia = $state.raw<Component>()
@@ -140,7 +141,7 @@
         {#each FARBY as f (f)}
           <label data-farba={f}>
             <input type="radio" name="{meno}-farba" checked={vzhlad.teraz.farba === f} onchange={() => nastavVzhlad({ farba: f })} />
-            <span class="vzorka vzorka-{f}" aria-hidden="true"></span>
+            <span class="vzorka vzorka-{f}" aria-hidden="true" style:--den={f === 'krajina' ? krajina('den', true) : undefined} style:--noc={f === 'krajina' ? krajina('noc', true) : undefined}></span>
             <span>{txt().nastavenia.farby[f]}</span>
           </label>
         {/each}
@@ -320,13 +321,14 @@
     box-shadow: 0 0 0 1px var(--linka);
   }
   .vzorka-krajina {
+    --dnes: var(--den);
     background:
       radial-gradient(circle at 18px 18px, var(--pero) 7px, transparent 7.5px),
       linear-gradient(var(--text), var(--text)) 34px 15px / 42% 6px no-repeat,
-      radial-gradient(74% 42% at 16% 104%, color-mix(in oklab, var(--pero) 46%, var(--stol)) 99%, transparent),
-      radial-gradient(80% 58% at 92% 108%, color-mix(in oklab, var(--pero) 30%, var(--stol)) 99%, transparent),
-      radial-gradient(70% 66% at 40% 112%, color-mix(in oklab, var(--pero) 17%, var(--stol)) 99%, transparent),
-      var(--stol);
+      var(--dnes) center / cover;
+  }
+  :global([data-rezim='noc']) .vzorka-krajina {
+    --dnes: var(--noc);
   }
   .vzorka-pastel {
     background:

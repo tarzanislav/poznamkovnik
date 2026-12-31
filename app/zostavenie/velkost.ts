@@ -37,8 +37,8 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
-  // Pokojná krajina vo dne a v noci pridala 39 kB; stiahne sa len tomu, kto si taký vzhľad zvolí.
-  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !ZNAK_CASTI.test(s), strop: 860 },
+  // Krajina v štyroch ročných obdobiach vo dne a v noci pridala 195 kB; kto si ten vzhľad zvolí, stiahne z nej jeden obrázok.
+  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !ZNAK_CASTI.test(s), strop: 1010 },
   // Farebné znaky častí v menu, pri nadpisoch a na Prehľade: trinásť maľovaných 96 × 96 (55 kB) a vektorové ako náhrada (8 kB).
   // Menu vidí každý hneď a musí ho mať aj bez internetu, preto sú v základnej inštalácii.
   { nazov: 'znaky častí', patri: (s) => ZNAK_CASTI.test(s), strop: 75 },
@@ -47,8 +47,8 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 3300 },
   // Znaky oddelení, kategórií, dní a termínov a obrázky prázdnych obrazoviek; tiež až keď ich človek vidí.
   // Šesť pozdravov na Prehľade a päť kresieb prvého spustenia, pripojenia, kódu, tabule a jedálnička 273 kB, nástroje
-  // v Nastaveniach a prázdny kôš 68 kB; človek si stiahne len tú, ktorú práve vidí.
-  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 1010 },
+  // v Nastaveniach a prázdny kôš 68 kB, časti receptov a jedlá dňa 55 kB; človek si stiahne len tú, ktorú práve vidí.
+  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 1060 },
   // 120 symbolov k odkazom a kartičkám; v prehliadači prídu len tie, ktoré niekto použil alebo si z nich vyberá.
   { nazov: 'symboly', patri: (s) => SYMBOL.test(s), strop: 660 },
 ]

@@ -195,6 +195,7 @@
             id={c.id}
             uroven={b.nadpis ? 3 : 2}
             nadpis={c.nadpis}
+            cast={c.cast}
             spolu={c.spolu}
             recepty={c.recepty}
             zoZbierky={b.id === 'zbierka'}
@@ -234,6 +235,9 @@
 </div>
 
 <style>
+  .zoznam {
+    container: zoznam-receptov / inline-size;
+  }
   .posun {
     --kraj: 16px;
     flex: 1;

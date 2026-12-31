@@ -66,16 +66,20 @@ it('nájdené slovo má hlavnú farbu textu; vedľajšia by na zvýraznení mala
   expect(/\nmark \{([^}]*)\}/.exec(zaklad)?.[1]).toContain('color: var(--text);')
 })
 
-it('Krajina má presne farby šalvie, takže pre ňu platí to isté', () => {
+/** Krajina má základ zo šalvie (deň) a jej tmavej noci; čo má iné, je v jej vlastnom neskoršom bloku. */
+const zakladDna = (farba: string) => (farba === 'krajina' ? 'salvia' : farba.split('-')[0])
+const zakladNoci = (farba: string) => (farba === 'krajina' ? 'salvia-tmava' : farba)
+
+it('Krajina naozaj zdieľa bloky šalvie', () => {
   expect(css).toContain("[data-farba='krajina'],\n[data-farba='salvia-tmava'],\n[data-farba='salvia'] {")
   expect(css).toContain("[data-rezim='noc'] [data-farba='krajina'],\n[data-rezim='noc'][data-farba='salvia-tmava'],")
 })
 
-describe.each(['salvia', 'salvia-tmava', 'pastel', 'vychod', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
+describe.each(['salvia', 'salvia-tmava', 'krajina', 'pastel', 'vychod', 'klasik', 'grafit', 'slivka'])('farba %s', (farba) => {
   it.each([['den'], ['noc']])('%s má dosť kontrastu', (rezim) => {
     const premenne = new Map([
-      ...blok(`[data-farba='${farba.split('-')[0]}'] {`),
-      ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${farba}'] {`) : []),
+      ...blok(`[data-farba='${zakladDna(farba)}'] {`),
+      ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${zakladNoci(farba)}'] {`) : []),
       ...blok(`[data-rezim='${rezim}'],`),
       // Vzhľad si smie spoločné hodnoty noci upraviť v neskoršom bloku.
       ...[`[data-rezim='${rezim}'][data-farba='${farba}'] {`, `[data-rezim='${rezim}'] [data-farba][data-farba='${farba}'] {`].flatMap((v) => (css.includes(v) ? [...blok(v)] : [])),
@@ -95,8 +99,8 @@ describe.each(['salvia', 'salvia-tmava', 'pastel', 'vychod', 'klasik', 'grafit',
   })
   it.each([['den'], ['noc']])('%s má dosť kontrastu aj na prechodoch a leskoch', (rezim) => {
     const premenne = new Map([
-      ...blok(`[data-farba='${farba.split('-')[0]}'] {`),
-      ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${farba}'] {`) : []),
+      ...blok(`[data-farba='${zakladDna(farba)}'] {`),
+      ...(rezim === 'noc' ? blok(`[data-rezim='noc'] [data-farba='${zakladNoci(farba)}'] {`) : []),
       ...blok(`[data-rezim='${rezim}'],`),
       ...(css.includes(`[data-rezim='${rezim}'] [data-farba][data-farba='${farba}'] {`) ? blok(`[data-rezim='${rezim}'] [data-farba][data-farba='${farba}'] {`) : []),
     ])

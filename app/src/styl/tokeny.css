@@ -114,6 +114,15 @@
   --zl: 31.5%; --zc: 0.03;
   --zsl: 62%; --zsc: 0.055;
 }
+/* Krajina má v noci štyri rôzne nálady (fialovú, tyrkysovú, hnedú a modrú), preto sú jej karty bez zeleného nádychu. */
+[data-rezim='noc'][data-farba='krajina'],
+[data-rezim='noc'] [data-farba][data-farba='krajina'] {
+  --stol: oklch(18.5% 0.006 250);
+  --papier: oklch(24% 0.007 250);
+  --papier-2: oklch(28% 0.008 250);
+  --stlacene: oklch(33% 0.009 250);
+  --linka: oklch(31% 0.008 250);
+}
 
 /* Grafit: čistá biela plocha, atramentová čierna, takmer bez farby. */
 [data-farba='grafit'] {

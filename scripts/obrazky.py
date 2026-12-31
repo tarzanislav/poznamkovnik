@@ -32,7 +32,7 @@ STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3, "symbol": 4, "symbol-biely": 4, "m
 PRIECINKY = {"jedlo": "jedla", "ikona": "ikony/{:02d}", "scena": "prazdne-obrazovky", "symbol": "symboly", "symbol-biely": "symboly-na-zafarbenie", "menu": "menu", "pozadie": "pozadia"}
 #: Kresby v aplikácii majú meno `kresba-<skupina>-<id>.webp`; to isté id je vo viacerých skupinách.
 #: Hárky 41 a 42 majú skupinu už v mene (pozdrav-rano, zaciatok-kod).
-SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin", 40: "nastroj"}
+SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin", 40: "nastroj", 45: "cast"}
 #: Nakreslené, ale žiadna obrazovka ich zatiaľ nepoužíva.
 BEZ_OBRAZOVKY = {"nakup-kosik-prazdny", "nakup-kosik-plny", "prazdne-fotky", "prazdne-ucitel", "den-dieta", "nastroj-zapisat", "nastroj-ochrana", "nastroj-fotka", "zaciatok-ochrana"}
 #: Hárok s ikonami hlavného menu ide do aplikácie ako `menu-<id>.webp`, malý a orezaný až po obrázok: v dlaždici má 28 bodov
@@ -40,6 +40,9 @@ BEZ_OBRAZOVKY = {"nakup-kosik-prazdny", "nakup-kosik-plny", "prazdne-fotky", "pr
 MENU = 39
 ZNAK = (96, 5_000)
 VIAC = ("nastenka", "recepty", "dni", "rozpocet")
+#: Pokojnú krajinu bez ročného obdobia nahradilo osem období (hárky 49 až 56). Náhľad je vo výbere farby v Nastaveniach.
+BEZ_OBDOBIA = {"pozadie-den", "pozadie-noc"}
+NAHLAD = (240, 3_000)
 #: Do aplikácie idú scény menšie než do zásoby; na výšku majú najviac 150 bodov.
 SCENA_V_APLIKACII = (360, 26_000)
 #: Koľko bodov sa z okraja štvorca odreže, aby v ňom neostala rozmazaná biela hrana.
@@ -155,8 +158,12 @@ def main() -> None:
             cely = harok.convert("RGB")
             cely.thumbnail((POZADIE[0], POZADIE[0]), Image.Resampling.LANCZOS)
             (priecinok / f"{h['policka'][0]['id']}.webp").write_bytes(bajty := webp(cely, POZADIE[1]))
-            if do_aplikacie:
-                (KOREN / "app/src/obrazky" / f"{h['policka'][0]['id']}.webp").write_bytes(bajty)
+            meno = h["policka"][0]["id"]
+            if do_aplikacie and meno not in BEZ_OBDOBIA:
+                (KOREN / "app/src/obrazky" / f"{meno}.webp").write_bytes(bajty)
+                nahlad = cely.copy()
+                nahlad.thumbnail((NAHLAD[0], NAHLAD[0]), Image.Resampling.LANCZOS)
+                (KOREN / "app/src/obrazky" / f"{meno}-nahlad.webp").write_bytes(webp(nahlad, NAHLAD[1]))
             print(f"{h['cislo']:02d}: pozadie {cely.width} × {cely.height}")
             continue
         cele: dict[str, Image.Image] = {}
@@ -176,9 +183,11 @@ def main() -> None:
                 kluc = f"{SKUPINY.get(h['cislo'])}-{p['id']}"
                 if do_aplikacie and kluc == "nastroj-kos":
                     (KOREN / "app/src/obrazky/kresba-prazdne-kos.webp").write_bytes(webp(kresba(cele[p["id"]], 240, False), 14_000))
+                if SKUPINY.get(h["cislo"]) == "cast":
+                    bajty = webp(znak(cele[p["id"]], ZNAK[0]), ZNAK[1])
                 if h["cislo"] in (41, 42):
                     kluc, bajty = p["id"], webp(kresba(cele[p["id"]], SCENA_V_APLIKACII[0], False), SCENA_V_APLIKACII[1])
-                if do_aplikacie and (h["cislo"] < 27 or 40 <= h["cislo"] <= 42) and kluc not in BEZ_OBRAZOVKY:
+                if do_aplikacie and (h["cislo"] < 27 or 40 <= h["cislo"] <= 42 or h["cislo"] == 45) and kluc not in BEZ_OBRAZOVKY:
                     (KOREN / "app/src/obrazky" / (meno if druh == "jedlo" else f"kresba-{kluc}.webp")).write_bytes(bajty)
         if h["cislo"] == MENU and do_aplikacie:
             viac = Image.new("RGBA", (ZNAK[0], ZNAK[0]), (0, 0, 0, 0))
