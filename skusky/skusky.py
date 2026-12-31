@@ -3190,13 +3190,14 @@ def skuska_y2(s: Skuska) -> None:
 
 
 # Telefón s Androidom okolo stránky, ktorá beží na pozadí (Pozadie.kt): kľúče zo svojej úschovy jej prečíta a zapíše si, čo od neho chcela.
-OBAL = """({ kluce, zaznelo }) => {
+OBAL = """({ kluce, zaznelo, odskrtnute }) => {
   window.prikazy = []
   window.obal = { onmessage: null, postMessage(text) {
     const { id, prikaz, argumenty = {} } = JSON.parse(text)
     const ok = prikaz === 'uschova_nacitaj' ? (kluce[argumenty.nazov] ? { bajty: kluce[argumenty.nazov] } : {})
       : prikaz === 'budiky_stav' ? { povolenie: 'povolene', presne: true, obmedzene: false }
-      : prikaz === 'budiky_zaznelo' ? zaznelo : {}
+      : prikaz === 'budiky_zaznelo' ? zaznelo
+      : prikaz === 'plocha_prevezmi' ? { veci: odskrtnute } : {}
     if (prikaz !== 'uschova_nacitaj') window.prikazy.push([prikaz, argumenty])
     setTimeout(() => window.obal.onmessage({ data: JSON.stringify({ id, ok }) }))
   } }
@@ -3245,11 +3246,11 @@ def skuska_y4(s: Skuska) -> None:
       return von
     }""")
 
-    def zobud(zaznelo: dict | None = None, server_ide: bool = True) -> tuple[dict, dict[str, dict]]:
+    def zobud(zaznelo: dict | None = None, server_ide: bool = True, odskrtnute: list[dict] | None = None) -> tuple[dict, dict[str, dict]]:
         """Čo o sebe stránka povedala a posledné, čo telefónu odovzdala."""
         p = mama.ctx.new_page()
         mama._sleduj(p)
-        p.add_init_script(f"({OBAL})({json.dumps({'kluce': kluce, 'zaznelo': zaznelo or {'udalosti': [], 'ukazane': []}})})")
+        p.add_init_script(f"({OBAL})({json.dumps({'kluce': kluce, 'zaznelo': zaznelo or {'udalosti': [], 'ukazane': []}, 'odskrtnute': odskrtnute or []})})")
         if not server_ide:
             # Spojenie, ktoré sa nenadviaže.
             p.add_init_script("window.WebSocket = class extends EventTarget { constructor() { super(); setTimeout(() => { for (const t of ['error', 'close']) { const e = new Event(t); this['on' + t]?.(e); this.dispatchEvent(e) } }, 50) } send() {} close() {} }")
@@ -3258,6 +3259,7 @@ def skuska_y4(s: Skuska) -> None:
         prikazy = lambda: p.evaluate("window.prikazy")  # noqa: E731
         cakaj(lambda: any(k == "hotovo" for k, _ in prikazy()), "zobudenie skončí", 45)
         v = dict(prikazy())
+        v["prevzate"] = [x for k, a in prikazy() if k == "plocha_ukaz" for x in a["prevzate"]]
         p.close()
         return json.loads(v["hotovo"]["vysledok"]), v
 
@@ -3298,9 +3300,20 @@ def skuska_y4(s: Skuska) -> None:
     vysledok, v = zobud(server_ide=False)
     s.over(vysledok["aktualne"] == 0 and [x["nazov"] for x in json.loads(v["plocha_ukaz"]["obsah"])["veci"]] == ["Chlieb", "Mlieko"] and "Zaplatiť krúžok" in nazvy(v), "bez internetu ostane na ploche aj v pláne to, čo v telefóne je")
 
+    # Na ploche odškrtla chlieb; bez internetu sa to uloží v telefóne a otec sa to dozvie pri ďalšom zobudení.
+    chlieb, mlieko = ({"id": x["id"], "podoba": x["podoba"], "kam": plocha["kam"]} for x in plocha["veci"])
+    vysledok, v = zobud(server_ide=False, odskrtnute=[chlieb, {**mlieko, "podoba": 1}])
+    s.over(vysledok["odskrtnute"] == 2 and v["prevzate"] == [chlieb["id"], mlieko["id"]] and [x["nazov"] for x in json.loads(v["plocha_ukaz"]["obsah"])["veci"]] == ["Mlieko"], f"čo mama odškrtla na ploche, je zapísané aj bez internetu; vec, ktorú medzitým niekto zmenil, ostala: {vysledok}")
+    otec.chod("nakupy")
+    s.over(otec.veci() == {"Chlieb": False, "Mlieko": False}, "otec o tom ešte nevie")
+    # Telefón potvrdenie nedostal a pýta sa znova.
+    zobud(odskrtnute=[chlieb])
+    cakaj(lambda: otec.veci() == {"Chlieb": True, "Mlieko": False}, "odškrtnutie z plochy u otca", 40)
+    s.ok("po zobudení s internetom to má aj otec")
+
     # Aplikácia po zobudeniach.
     mama.s.goto(WEB + "/#/nakupy")
-    cakaj(lambda: set(mama.veci()) == {"Chlieb", "Mlieko"}, "zoznam po otvorení", 40)
+    cakaj(lambda: mama.veci() == {"Chlieb": True, "Mlieko": False}, "zoznam po otvorení", 40)
     s.ok("aplikácia sa potom otvorí normálne a má všetko")
     s.bez_chyb()
 

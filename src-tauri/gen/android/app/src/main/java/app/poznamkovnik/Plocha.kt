@@ -74,10 +74,10 @@ internal object Plocha {
 
   /** Ťuknutie na riadok. Platí len pre vec, ktorá na ploche naozaj je, a zopakované nič nezmení. */
   @Synchronized
-  fun tukni(k: Context, odtlacok: String, odskrtni: Boolean) {
+  fun tukni(k: Context, ktora: String, odskrtni: Boolean) {
     if (!je(k) || k.getSystemService(KeyguardManager::class.java).isKeyguardLocked || !UschovaKlucov(k).je("zariadenie")) return
     val obsah = uschova(k).nacitaj(OBSAH)?.let { JSONObject(String(it)) } ?: return
-    val vec = obsah.getJSONArray("veci").objekty().find { it.has("id") && odtlacok(it.getString("id")) == odtlacok } ?: return
+    val vec = obsah.getJSONArray("veci").objekty().find { it.has("id") && odtlacok(it.getString("id")) == ktora } ?: return
     val id = vec.getString("id")
     val rad = rad(k)
     val caka = rad.find { it.getString("id") == id }
@@ -112,7 +112,7 @@ internal object Plocha {
     if (rad.isEmpty()) uschova(k).zmaz(RAD) else uschova(k).uloz(RAD, JSONArray(rad).toString().toByteArray())
   }
 
-  private fun JSONArray.objekty(): List<JSONObject> = (0 until length()).map(::getJSONObject)
+  private fun JSONArray.objekty(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 
   /** Rozlíši zámery riadkov; samotné Id by z nich systém mohol vypísať do záznamov. */
   private fun odtlacok(id: String): String = UUID.nameUUIDFromBytes(id.toByteArray()).toString()
@@ -134,7 +134,7 @@ internal object Plocha {
 
   private fun kresli(k: Context, obsah: JSONObject?) {
     val spravca = AppWidgetManager.getInstance(k) ?: return
-    val preskrtnute = if (obsah == null) emptySet() else runCatching { rad(k).map { it.getString("id") }.toSet() }.getOrDefault(emptySet())
+    val preskrtnute: Set<String> = if (obsah == null) emptySet() else runCatching { rad(k).map { it.getString("id") }.toSet() }.getOrDefault(emptySet())
     for (id in ktore(k)) {
       val m = spravca.getAppWidgetOptions(id)
       // Na výšku platí väčšia výška, na šírku menšia; systém si z dvojice vyberie sám.
