@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 //! Nová verzia vo Windows (0015, Aktualizácie). Adresa je pevná, z `verzia.json` sa berie len časť `windows` a platí, až
-//! keď ju podpísal náš kľúč. Je to ten istý kľúč, ktorým sa podpisuje APK: aplikácia pozná odtlačok jeho certifikátu
-//! (`podpis.json`), certifikát aj podpis sú vo `verzia.json`. Podpísaná je verzia spolu s odtlačkom súboru, takže sa
-//! pravý starší inštalátor nedá vydávať za novší.
+//! keď ju podpísali oba naše kľúče. Prvý (RSA) je ten istý, ktorým sa podpisuje APK: aplikácia pozná odtlačok jeho
+//! certifikátu (`podpis.json`), certifikát aj podpis sú vo `verzia.json`. Druhý (`podpis2.rs`) je len pre Windows a
+//! aplikácia pozná celú jeho verejnú časť. Podpísaná je verzia spolu s odtlačkom súboru, takže sa pravý starší
+//! inštalátor nedá vydávať za novší.
 
 use std::fs::{self, OpenOptions};
 use std::io::Seek;
@@ -23,7 +24,7 @@ use windows::Win32::Security::Cryptography::{
 };
 
 use super::stahovanie::{odtlacok, stiahni, text};
-use super::{chyba, Vysledok, NA_POZADI};
+use super::{chyba, podpis2, Vysledok, NA_POZADI};
 
 /// Názvy súborov vo vydaní sú nemenné (0004).
 const POPIS: &str = "verzia.json";
@@ -34,18 +35,21 @@ const LEN_CITAT: u32 = 1;
 /// Kódy, ktorými Windows povie, že program nedovolil spustiť správca alebo Inteligentné riadenie aplikácií.
 const ZAKAZANE: [i32; 3] = [1260, 4551, 786];
 
-/// Odtlačok certifikátu z `podpis.json`; prázdny, kým kľúč neexistuje, a vtedy sa aplikácia neaktualizuje.
-fn nas_odtlacok() -> String {
-    #[derive(Deserialize)]
-    #[serde(rename_all = "camelCase")]
-    struct Podpis {
-        android_sha256: String,
-    }
-    serde_json::from_str::<Podpis>(include_str!("../../podpis.json"))
-        .map(|p| p.android_sha256)
+/// Verejné časti oboch podpisových kľúčov z `podpis.json`.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Kluce {
+    /// Odtlačok certifikátu prvého kľúča.
+    android_sha256: String,
+    /// Druhý kľúč celý.
+    windows_slh_dsa: String,
+}
+
+/// `None`, kým chýba čo len jeden kľúč; vtedy sa aplikácia neaktualizuje.
+fn nase_kluce() -> Option<Kluce> {
+    serde_json::from_str::<Kluce>(include_str!("../../podpis.json"))
         .ok()
-        .filter(|o| je_odtlacok(o))
-        .unwrap_or_default()
+        .filter(|k| je_odtlacok(&k.android_sha256) && podpis2::je_kluc(&k.windows_slh_dsa))
 }
 
 fn je_odtlacok(o: &str) -> bool {
@@ -54,7 +58,7 @@ fn je_odtlacok(o: &str) -> bool {
 
 /// Vie sa táto zostava aktualizovať?
 pub fn vie() -> bool {
-    !nas_odtlacok().is_empty()
+    nase_kluce().is_some()
 }
 
 #[derive(Clone, Deserialize)]
@@ -64,6 +68,7 @@ pub struct Ponuka {
     pub sha256: String,
     certifikat: String,
     podpis: String,
+    podpis2: String,
 }
 
 /// Verzia ako číslo, podľa ktorého sa dajú porovnať. Predpony, prípony ani nuly navyše nie sú dovolené.
@@ -81,7 +86,7 @@ fn cislo(verzia: &str) -> Option<[u16; 3]> {
 }
 
 /// Prečíta `verzia.json`. `None`: pre Windows v ňom nie je nič novšie než `nasa`.
-fn precitaj(popis: &str, nasa: &str, nas_odtlacok: &str) -> Vysledok<Option<Ponuka>> {
+fn precitaj(popis: &str, nasa: &str, kluce: &Kluce) -> Vysledok<Option<Ponuka>> {
     #[derive(Deserialize)]
     struct Popis {
         windows: Option<Ponuka>,
@@ -96,7 +101,7 @@ fn precitaj(popis: &str, nasa: &str, nas_odtlacok: &str) -> Vysledok<Option<Ponu
     if Some(nova) <= cislo(nasa) {
         return Ok(None);
     }
-    over_podpis(&p, nas_odtlacok)
+    over_podpisy(&p, kluce)
         .then_some(Some(p))
         .ok_or(chyba("iny_podpis"))
 }
@@ -109,8 +114,15 @@ fn podpisane(p: &Ponuka) -> String {
     )
 }
 
+/// Jediné miesto, kde sa rozhoduje, či je verzia naša: platiť musia oba podpisy toho istého textu.
+fn over_podpisy(p: &Ponuka, kluce: &Kluce) -> bool {
+    let text = podpisane(p);
+    over_rsa(p, &text, &kluce.android_sha256)
+        && podpis2::plati(&kluce.windows_slh_dsa, text.as_bytes(), &p.podpis2)
+}
+
 /// RSA (PKCS #1 v1.5) so SHA-256. Certifikát musí byť presne náš, jeho platnosť ani vydavateľ sa neposudzujú.
-fn over_podpis(p: &Ponuka, nas_odtlacok: &str) -> bool {
+fn over_rsa(p: &Ponuka, text: &str, nas_odtlacok: &str) -> bool {
     let (Ok(certifikat), Ok(podpis)) = (
         BASE64_STANDARD.decode(&p.certifikat),
         BASE64_STANDARD.decode(&p.podpis),
@@ -122,7 +134,7 @@ fn over_podpis(p: &Ponuka, nas_odtlacok: &str) -> bool {
     {
         return false;
     }
-    let Ok(sucet) = odtlacok(&mut podpisane(p).as_bytes()) else {
+    let Ok(sucet) = odtlacok(&mut text.as_bytes()) else {
         return false;
     };
     let sucet: Vec<u8> = (0..32)
@@ -184,10 +196,8 @@ impl Aktualizacia {
     }
 
     pub fn zisti(&self, nasa: &str) -> Vysledok<Option<Ponuka>> {
-        if !vie() {
-            return Err(chyba("nepodporovane"));
-        }
-        let nova = precitaj(&text(POPIS)?, nasa, &nas_odtlacok())?;
+        let kluce = nase_kluce().ok_or(chyba("nepodporovane"))?;
+        let nova = precitaj(&text(POPIS)?, nasa, &kluce)?;
         if nova.is_none() {
             // Po úspešnej aktualizácii tu ostal jej inštalátor.
             if let Ok(_nestahuje) = self.stahovanie.try_lock() {
@@ -326,8 +336,9 @@ pub fn merane_pripojenie() -> bool {
 #[cfg(test)]
 mod skusky {
     use super::*;
+    use std::sync::LazyLock;
 
-    // Skúšobný kľúč; vznikol príkazom openssl len pre tento test a tajná časť sa zahodila.
+    // Skúšobný kľúč RSA; vznikol príkazom openssl len pre tento test a tajná časť sa zahodila.
     const ODTLACOK: &str = "1c2ff1b3fb4027f3e9a06c2bf279de78afe39d491a0bc1c31d448c89fe0bde75";
     const CERTIFIKAT: &str = "MIIFHzCCAwegAwIBAgIUA5a0RpqMer62KNegwbEI7g0SHLMwDQYJKoZIhvcNAQELBQAwHjEcMBoGA1UEAwwTUG96bmFta292bmlr\
          IHNrdXNrYTAgFw0yNjEyMjkwODQ5MDNaGA8yMDc2MDQxMDA4NDkwM1owHjEcMBoGA1UEAwwTUG96bmFta292bmlrIHNrdXNrYTCC\
@@ -356,29 +367,46 @@ mod skusky {
          94V59qbJPYLMBPino9m/OkMzYCYRdCCp/TA9F/8G2fLGLJeN6YWBB+h6MywPIW2tk0jcOkHYy09n9pJ3yWM=";
     const SUCET: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
-    fn popis(verzia: &str, velkost: u64, sha256: &str, podpis: &str) -> String {
+    /// Druhý kľúč vznikne pri každom spustení. Podpísaná je verzia 99.0.0, tri bajty, `SUCET`.
+    static DRUHY: LazyLock<(podpis2::skusobny::Kluc, String)> = LazyLock::new(|| {
+        let kluc = podpis2::skusobny::Kluc::novy();
+        let text = format!("poznamkovnik-windows-1\n99.0.0\n3\n{SUCET}\n");
+        let podpis = kluc.podpis(text.as_bytes(), b"poznamkovnik-aktualizacia-windows-1");
+        (kluc, podpis)
+    });
+
+    fn kluce() -> Kluce {
+        Kluce {
+            android_sha256: ODTLACOK.into(),
+            windows_slh_dsa: DRUHY.0.verejny(),
+        }
+    }
+    fn popis2(verzia: &str, velkost: u64, sha256: &str, podpis: &str, podpis2: &str) -> String {
         format!(
-            r#"{{"android":{{"verzia":"1.0.0"}},"windows":{{"verzia":"{verzia}","velkost":{velkost},"sha256":"{sha256}","certifikat":"{CERTIFIKAT}","podpis":"{podpis}"}}}}"#
+            r#"{{"android":{{"verzia":"1.0.0"}},"windows":{{"verzia":"{verzia}","velkost":{velkost},"sha256":"{sha256}","certifikat":"{CERTIFIKAT}","podpis":"{podpis}","podpis2":"{podpis2}"}}}}"#
         )
     }
-    fn kod(popis: &str, nasa: &str, odtlacok: &str) -> Result<Option<String>, &'static str> {
-        precitaj(popis, nasa, odtlacok)
+    fn popis(verzia: &str, velkost: u64, sha256: &str, podpis: &str) -> String {
+        popis2(verzia, velkost, sha256, podpis, &DRUHY.1)
+    }
+    fn kod_s(popis: &str, nasa: &str, kluce: &Kluce) -> Result<Option<String>, &'static str> {
+        precitaj(popis, nasa, kluce)
             .map(|p| p.map(|p| p.verzia))
             .map_err(|e| e.code)
+    }
+    fn kod(popis: &str, nasa: &str) -> Result<Option<String>, &'static str> {
+        kod_s(popis, nasa, &kluce())
     }
 
     #[test]
     fn podpisanu_novsiu_verziu_ponukne_a_starsiu_nie() {
         let dobry = popis("99.0.0", 3, SUCET, PODPIS);
-        assert_eq!(kod(&dobry, "0.2.0", ODTLACOK), Ok(Some("99.0.0".into())));
-        assert_eq!(
-            kod(&dobry, "98.999.999", ODTLACOK),
-            Ok(Some("99.0.0".into()))
-        );
+        assert_eq!(kod(&dobry, "0.2.0"), Ok(Some("99.0.0".into())));
+        assert_eq!(kod(&dobry, "98.999.999"), Ok(Some("99.0.0".into())));
         for nasa in ["99.0.0", "99.0.1", "100.0.0"] {
-            assert_eq!(kod(&dobry, nasa, ODTLACOK), Ok(None), "{nasa}");
+            assert_eq!(kod(&dobry, nasa), Ok(None), "{nasa}");
         }
-        assert_eq!(kod(r#"{"android":{}}"#, "0.2.0", ODTLACOK), Ok(None));
+        assert_eq!(kod(r#"{"android":{}}"#, "0.2.0"), Ok(None));
     }
 
     #[test]
@@ -393,12 +421,17 @@ mod skusky {
             popis("99.0.0", 3, SUCET, ""),
             popis("99.0.0", 3, SUCET, "nie je base64"),
         ] {
-            assert_eq!(kod(&zle, "0.2.0", ODTLACOK), Err("iny_podpis"), "{zle}");
+            assert_eq!(kod(&zle, "0.2.0"), Err("iny_podpis"), "{zle}");
         }
         // Pravý podpis, ale nie kľúčom, ktorý pozná táto aplikácia; a zostava, ktorá zatiaľ nepozná žiadny.
         let dobry = popis("99.0.0", 3, SUCET, PODPIS);
         for cudzi in [SUCET, "", &ODTLACOK[..63]] {
-            assert_eq!(kod(&dobry, "0.2.0", cudzi), Err("iny_podpis"), "{cudzi}");
+            let nase = Kluce {
+                android_sha256: cudzi.into(),
+                ..kluce()
+            };
+            let vysledok = kod_s(&dobry, "0.2.0", &nase);
+            assert_eq!(vysledok, Err("iny_podpis"), "{cudzi}");
         }
         for zle in [
             popis("99.0", 3, SUCET, PODPIS),
@@ -410,11 +443,34 @@ mod skusky {
             String::from("[]"),
             String::new(),
         ] {
-            assert_eq!(
-                kod(&zle, "0.2.0", ODTLACOK),
-                Err("neplatna_verzia"),
-                "{zle}"
-            );
+            assert_eq!(kod(&zle, "0.2.0"), Err("neplatna_verzia"), "{zle}");
+        }
+    }
+
+    /// Každý podpis zvlášť je správny; bez druhého sa verzia aj tak neponúkne.
+    #[test]
+    fn jeden_dobry_podpis_nestaci() {
+        let iny_druhy = DRUHY.1.replacen(&DRUHY.1[..4], "AAAA", 1);
+        let bez_konca = &DRUHY.1[..DRUHY.1.len() - 4];
+        for druhy in ["", "nie je base64", PODPIS, &iny_druhy, bez_konca] {
+            let zle = popis2("99.0.0", 3, SUCET, PODPIS, druhy);
+            assert_eq!(kod(&zle, "0.2.0"), Err("iny_podpis"), "{druhy}");
+        }
+        for prvy in ["", &DRUHY.1] {
+            let zle = popis("99.0.0", 3, SUCET, prvy);
+            assert_eq!(kod(&zle, "0.2.0"), Err("iny_podpis"), "{prvy}");
+        }
+        let dobry = popis("99.0.0", 3, SUCET, PODPIS);
+        // Popis s jediným podpisom nie je popis pre túto aplikáciu.
+        let bez = dobry.replace(&format!(r#","podpis2":"{}""#, DRUHY.1), "");
+        assert!(bez.len() < dobry.len());
+        assert_eq!(kod(&bez, "0.2.0"), Err("neplatna_verzia"));
+        for cudzi in [podpis2::skusobny::Kluc::novy().verejny(), String::new()] {
+            let nase = Kluce {
+                windows_slh_dsa: cudzi,
+                ..kluce()
+            };
+            assert_eq!(kod_s(&dobry, "0.2.0", &nase), Err("iny_podpis"));
         }
     }
 
