@@ -33,7 +33,7 @@ const RANAJKY = slova(
   '(?:slan|syrov)\\p{L}* (?:syrov\\p{L}* )?muffin', 'cheese muffin',
 )
 const PRILOHA = slova(
-  'zemiakova kas', 'bramborova kas', 'pyre', 'pire', 'hranolk', 'knedl', '(?:pecen|varen|opekan)\\p{L}* (?:zemiak|brambor)', 'dusen\\p{L}* (?:kys\\p{L}* )?(?:kapust|zel|ryz)', 'ryz[ae]\\s*$', 'tzatzik', 'tatarsk\\p{L} omack', 'loks[ei]', 'coleslaw',
+  'zemiakova kas', 'bramborova kas', 'pyre', 'pire', 'hranolk', 'knedl', '(?:pecen|varen|opekan|chrumkav|krupav)\\p{L}* (?:zemiak|brambor)', 'dusen\\p{L}* (?:kys\\p{L}* )?(?:kapust|zel|ryz)', 'ryz[ae]\\s*$', 'tzatzik', 'tatarsk\\p{L} omack', 'loks[ei]', 'coleslaw',
   'mashed', 'fries', 'roast(?:ed)? potato', 'pommes', 'rosti', 'rotkohl', 'sauerkraut\\s*$', '\\p{L}*knodel', '\\p{L}*klosse', '\\p{L}*puree', 'пюре', 'картофель фри', 'гарнир', 'рис\\s*$', 'гречк', 'винегрет',
 )
 /** Názov, ktorý znie ako príloha, ale je sladký: ovocné knedle. */

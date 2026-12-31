@@ -26,13 +26,13 @@ Od 31. 12. 2026 (pokyn vlastníka: „teraz to je všetko na jednej kope“). Ka
 
 | Časť | Zbierka | Podľa čoho |
 | --- | --- | --- |
-| Polievky | 13 | druh `polievka` |
-| Jedlá s mäsom a rybou | 29 | druh `hlavne` bez značky `bez_masa` |
-| Jedlá bez mäsa | 12 | druh `hlavne` so značkou `bez_masa` |
-| Prílohy a šaláty | 9 | druh `priloha` |
-| Raňajky a desiata | 11 | druh `ranajky` |
+| Polievky | 16 | druh `polievka` |
+| Jedlá s mäsom a rybou | 34 | druh `hlavne` bez značky `bez_masa` |
+| Jedlá bez mäsa | 17 | druh `hlavne` so značkou `bez_masa` |
+| Prílohy a šaláty | 12 | druh `priloha` |
+| Raňajky a desiata | 15 | druh `ranajky` |
 | Chlieb a pečivo | 8 | druh `pecivo` |
-| Sladké | 22 | druh `sladke` |
+| Sladké | 26 | druh `sladke` |
 | Ostatné | – | len vlastné: nie je z čoho odhadnúť, či v jedle mäso je |
 
 - **Zmenené značky:** lokše sú príloha (medzi jedlami s mäsom boli len pre masť), šúľance s makom a banánový chlebíček sú sladké ako ovocné knedle a koláče.
@@ -77,7 +77,7 @@ Bežia na každej obrazovke, prežijú obnovenie stránky, majú meno receptu a 
 
 ## Zbierka
 
-`obsah/recepty`: `zbierka.json` (druh, porcie, čas, práca, bez mäsa, sviatky, `vyskusane`), `sk.json` a `cs.json` (názov, suroviny po riadkoch, kroky, rady). **104 receptov** domácej kuchyne: 13 polievok, 41 hlavných jedál, 9 príloh a šalátov, 8 chlebov a pečiva, 22 sladkých, 11 raňajok a desiat. 70 z nich je bez mäsa, 12 je na Vianoce a Veľkú noc.
+`obsah/recepty`: `zbierka.json` (druh, porcie, čas, práca, bez mäsa, sviatky, `vyskusane`), `sk.json` a `cs.json` (názov, suroviny po riadkoch, kroky, rady). **128 receptov**: 16 polievok, 51 hlavných jedál, 12 príloh a šalátov, 8 chlebov a pečiva, 26 sladkých, 15 raňajok a desiat. 89 z nich je bez mäsa, 12 je na Vianoce a Veľkú noc. Prvých 104 je domáca kuchyňa, od 31. 12. 2026 pribúdajú jednoduché novšie jedlá (šakšuka, gyros, falafel, granola…).
 
 - **Pôvod:** napísal ich vlastnými slovami jazykový model (Claude) z ustálených pomerov klasických jedál, nie sú prevzaté zo žiadnej kuchárky ani stránky. Licencia CC BY-SA 4.0, pri recepte je „Napísané pre Poznámkovník“.
 - **Nikto podľa nich ešte nevaril.** Každý má označenie „Zatiaľ nevyskúšané“ s vetou, čo to znamená. Kto recept uvarí a sedí, zmení mu `vyskusane` na `true`.

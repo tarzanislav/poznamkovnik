@@ -2342,7 +2342,7 @@
       "1 lyžica medu"
     ],
     "kroky": [
-      "Rúru zohrej na 200 °C a plech vylož papierom na pečenie. Prsia nakrájaj na kúsky so stranou asi 3 cm a osoľ ich.",
+      "Rúru zohrej na 200 °C a plech vylož papierom na pečenie. Prsia nakrájaj na kúsky so stranou asi 3 cm a posyp ich soľou.",
       "Do prvého taniera daj múku s paprikou, do druhého rozšľahané vajcia, do tretieho strúhanku premiešanú s parmezánom a olejom.",
       "Kúsky obaľ v múke, vo vajciach a v strúhanke a poukladaj ich na plech vedľa seba.",
       "Peč 20 minút, v polovici ich obráť. Rozkroj najväčší: v strede má byť bez ružových miest, s teplomerom má aspoň 75 °C.",
@@ -2516,7 +2516,7 @@
       "1 lyžička horčice"
     ],
     "kroky": [
-      "Kapustu nakrájaj na čo najtenšie prúžky, osoľ a rukami ju 2 minúty stláčaj, kým nezmäkne.",
+      "Kapustu nakrájaj na čo najtenšie prúžky, posyp soľou a rukami ju 2 minúty stláčaj, kým nezmäkne.",
       "Mrkvu a jablko nastrúhaj nahrubo a pridaj ku kapuste.",
       "Jogurt zmiešaj s majonézou, octom, cukrom a horčicou.",
       "Zálievku vmiešaj do šalátu a nechaj ho 10 minút v chladničke."
@@ -2577,7 +2577,7 @@
     ]
   },
   "avokadovy-chlieb": {
-    "nazov": "Chlieb s avokádom a vajcom",
+    "nazov": "Avokádový toast s vajcom",
     "suroviny": [
       "2 vajcia",
       "1 avokádo",
