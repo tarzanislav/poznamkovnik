@@ -12,8 +12,7 @@ export const KLUC_DNES = 'm16.vyzvy'
 export type Naposledy = Readonly<Record<string, Datum>>
 
 /** Zapamätajú sa len dnešné, aby záznam nerástol. */
-export async function dnesStaci(karticka: string): Promise<void> {
-  const dnes = denSuboru(new Date())
+export async function dnesStaci(karticka: string, dnes: Datum = denSuboru(new Date())): Promise<void> {
   const { nastavenia } = jadro()
   const bolo = await nastavenia.zariadenie<Naposledy>(KLUC_DNES, {}).pripravene()
   await nastavenia.nastavZariadenie(KLUC_DNES, { ...Object.fromEntries(Object.entries(bolo ?? {}).filter(([, d]) => d === dnes)), [karticka]: dnes }).catch(() => {})
@@ -21,12 +20,14 @@ export async function dnesStaci(karticka: string): Promise<void> {
 
 /** Vráti nálepku, ktorá pribudla; `undefined`, keď sa neuložila a človek už vie prečo. */
 export async function spln(p: Priestor, k: Karticka, kto: IdClena, miesto: string): Promise<string | undefined> {
+  // Platí deň, keď človek ťukol, nie ten, keď sa to uložilo.
+  const dnes = denSuboru(new Date())
   const nalepka = vyberNalepku(cesticka(k, kto).map((m) => m.nalepka))
   const ulozena = await skus(async () => {
     await p.nastenky.nalep(k.id, kto, miesto, nalepka)
     return nalepka
   })
-  if (ulozena && kto === p.nastenky.ja) await dnesStaci(k.id)
+  if (ulozena && kto === p.nastenky.ja) await dnesStaci(k.id, dnes)
   return ulozena
 }
 

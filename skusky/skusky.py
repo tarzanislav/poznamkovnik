@@ -867,7 +867,7 @@ def skuska_b5(s: Skuska) -> None:
     cakaj(lambda: pocet(dcera) == 2 and pocet(mama) == 1, "nálepky z dvoch telefónov naraz sa spoja", 60)
     s.over("1 z 14" in cista(vyzva(dcera, "Pohyb pre radosť")), "každý má vlastné nálepky")
     vyzva(dcera, "Pohyb pre radosť").get_by_role("button", name=re.compile("^Vybrať inú nálepku")).click()
-    dcera.s.get_by_role("dialog").get_by_label("Tučniak").check(force=True)
+    dcera.s.get_by_role("dialog").get_by_role("radio", name="Tučniak").check(force=True)
     dcera.zavri_okno()
     cakaj(lambda: vyzva(mama, "Pohyb pre radosť").locator("[aria-label=Tučniak]").count() == 1, "zmenenú nálepku vidí aj mama", 40)
     mama.fot(str(s.priecinok / "b5-vyzva-rodina.png"))

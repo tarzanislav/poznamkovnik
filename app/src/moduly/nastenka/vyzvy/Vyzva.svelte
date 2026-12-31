@@ -2,7 +2,7 @@
 <!-- Výzva na nástenke: čo je na rade, „Hotovo“ a nálepky. Žiadny dátum ani počítanie dní; po nalepení sa ďalšia úloha neponúka, kým si ju človek nevypýta alebo nepríde zajtrajšok. -->
 <script lang="ts">
   import type { Datum, Karticka, Priestor } from '@poznamkovnik/jadro'
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { jadro, najdiClena, skus } from '../../../lib/app.svelte'
   import { sleduj } from '../../../lib/sleduj.svelte'
   import { cesticka, inaUloha, kolkoHotovych, naRade } from '../../../lib/vyzvy'
@@ -24,10 +24,10 @@
   const ludia = $derived(spolocna ? (clenovia.hodnota ?? []).filter((c) => c.odobrany === undefined && c.rola !== 'zariadenie') : [])
   /** Tablet v kuchyni nie je človek: najprv si niekto ťukne na seba. */
   const tablet = $derived(spolocna && najdiClena(clenovia.hodnota, ja)?.rola === 'zariadenie')
-  /** Pri mojich nálepkách je moje zvieratko, tak ako pri ostatných ich. Na mojej nástenke som len ja. */
-  const clen = $derived(spolocna ? najdiClena(ludia, kto) : undefined)
   let vybrany = $state<string>()
   const kto = $derived(tablet ? vybrany : ja)
+  /** Pri mojich nálepkách je moje zvieratko, tak ako pri ostatných ich. Na mojej nástenke som len ja. */
+  const clen = $derived(spolocna ? najdiClena(ludia, kto) : undefined)
 
   const cesta = $derived(cesticka(k, kto))
   const rada = $derived(naRade(cesta))
@@ -38,6 +38,11 @@
   /** Kým sa nálepka ukladá, na kartičke je stále tá istá úloha; ďalšia medzitým neblysne. */
   const posledna = $derived(prave === undefined ? cesta.findLast((m) => m.nalepka !== undefined) : cesta.find((m) => m.id === prave && m.nalepka !== undefined))
   const oddych = $derived(posledna !== undefined && (prave !== undefined || (!dalej && !tablet && naposledy.hodnota?.[k.id] === dnes)))
+  // Aplikácia ostala cez noc otvorená: ráno je na rade ďalšia úloha, nie včerajšie „Na dnes stačí“.
+  $effect(() => {
+    void dnes
+    untrack(() => ((prave = undefined), (dalej = false)))
+  })
   let uklada = $state(false)
   let pokracuj = $state<HTMLButtonElement>()
 
