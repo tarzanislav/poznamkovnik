@@ -172,7 +172,13 @@
   }
   .odkial > *,
   .vedla > * {
-    flex: 1 1 10rem;
+    flex: 1 1 9.5rem;
+    min-width: 0;
+  }
+  /* Pole s dátumom má v Chrome vlastnú najmenšiu šírku a na úzkom telefóne by vyčnievalo. */
+  .do input {
+    width: 100%;
+    min-width: 0;
   }
   .vzhlad {
     justify-content: start;
