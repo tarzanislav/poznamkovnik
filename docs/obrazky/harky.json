@@ -2186,5 +2186,978 @@
    }
   ],
   "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: a very calm wide landscape of soft layered hills covered with snow at night, in very dark navy and slate blue, a few tiny snowy fir trees at the far left and right edges, an almost black blue sky with a faint green glow and very few stars."
+ },
+ {
+  "cislo": 57,
+  "skupina": "Nové recepty",
+  "druh": "jedlo",
+  "nazov": "Polievky a jedlá s mäsom",
+  "policka": [
+   {
+    "id": "minestrone",
+    "nazov": "Minestrone",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "cervena-sosovica",
+    "nazov": "Krémová polievka z červenej šošovice",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "cuketova-polievka",
+    "nazov": "Cuketová krémová polievka",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "kuraci-gyros",
+    "nazov": "Kurací gyros z panvice",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "burger",
+    "nazov": "Domáci hovädzí burger",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "rezance-s-kuracim",
+    "nazov": "Rezance s kuracím mäsom a zeleninou",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: minestrone: clear tomato-red vegetable soup in a bowl with short pasta, red kidney beans, courgette and carrot pieces, a little grated parmesan on top. Background: sage green.\nTop row, middle: smooth bright orange cream soup of red lentils in a bowl with a white swirl of coconut milk and a wedge of lemon beside it. Background: butter yellow.\nTop row, right: smooth pale green courgette cream soup in a bowl, sprinkled with green pumpkin seeds, two round courgette slices beside it. Background: dusty blue.\nBottom row, left: a soft wheat tortilla folded around browned strips of chicken, tomato, red onion rings and white yoghurt sauce, on a plate. Background: soft terracotta.\nBottom row, middle: a home-made hamburger in a golden bun with a thick beef patty, melted cheese, lettuce, tomato and pickles, on a wooden board. Background: warm cream.\nBottom row, right: a bowl of stir-fried noodles in brown glossy soy sauce with strips of chicken, red pepper, carrot and small broccoli florets, spring onion on top. Background: pale plum."
+ },
+ {
+  "cislo": 58,
+  "skupina": "Nové recepty",
+  "druh": "jedlo",
+  "nazov": "Jedlá bez mäsa a s rybou",
+  "policka": [
+   {
+    "id": "kuracie-nugety",
+    "nazov": "Kuracie nugety z rúry",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "losos-s-brokolicou",
+    "nazov": "Cestoviny zapečené s lososom a brokolicou",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "saksuka",
+    "nazov": "Šakšuka",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "falafel-z-rury",
+    "nazov": "Falafel z rúry",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "cicerove-kari",
+    "nazov": "Cícerové kari so špenátom",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "cestoviny-s-pestom",
+    "nazov": "Cestoviny s domácim pestom",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a pile of golden crisp breaded chicken nuggets on a plate with a small bowl of pale yellow yoghurt and mustard dip. Background: dusty blue.\nTop row, middle: a ceramic baking dish of short pasta baked with pink salmon cubes, green broccoli and golden melted cheese. Background: soft terracotta.\nTop row, right: shakshuka: a black iron pan with thick red tomato and pepper sauce and four whole eggs set in it with orange yolks, crumbled white feta and parsley. Background: warm cream.\nBottom row, left: six golden brown round falafel balls on a plate, one broken open to show the pale green inside, a small bowl of white yoghurt sauce. Background: pale plum.\nBottom row, middle: yellow-orange curry with whole chickpeas and dark green spinach in a bowl beside a mound of white rice. Background: sage green.\nBottom row, right: a deep plate of spaghetti-like pasta coated in bright green basil pesto, with walnut pieces, parmesan and a sprig of basil. Background: butter yellow."
+ },
+ {
+  "cislo": 59,
+  "skupina": "Nové recepty",
+  "druh": "jedlo",
+  "nazov": "Šaláty, prílohy a raňajky",
+  "policka": [
+   {
+    "id": "farebna-miska",
+    "nazov": "Farebná miska s tekvicou a cícerom",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "cestovinovy-salat",
+    "nazov": "Cestovinový šalát s mozzarellou",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "kapustovy-salat",
+    "nazov": "Kapustový šalát s mrkvou a jablkom",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "zemiaky-z-rury",
+    "nazov": "Chrumkavé zemiaky z rúry",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "granola",
+    "nazov": "Domáca granola",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "kasa-cez-noc",
+    "nazov": "Ovsená kaša cez noc",
+    "pozadie": "#e0a78c"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a wide bowl with neat separate sections of white rice, roasted orange pumpkin cubes, golden chickpeas, grated carrot and cucumber slices, a drizzle of cream-coloured sauce. Background: butter yellow.\nTop row, middle: a big bowl of cold pasta salad with spiral pasta, white mozzarella cubes, red tomato, red pepper, cucumber and black olive rings. Background: pale plum.\nTop row, right: a bowl of creamy white cabbage salad with fine orange carrot and pale apple shreds. Background: sage green.\nBottom row, left: crisp golden-red roasted potato wedges with skin, on a small baking tray. Background: warm cream.\nBottom row, middle: a glass jar full of golden baked oat granola with walnuts, pumpkin seeds and raisins, a wooden spoon with a little granola beside it. Background: dusty blue.\nBottom row, right: a glass of creamy overnight oats topped with blueberries and chopped walnuts, a small spoon beside it. Background: soft terracotta."
+ },
+ {
+  "cislo": 60,
+  "skupina": "Nové recepty",
+  "druh": "jedlo",
+  "nazov": "Desiata a sladké",
+  "policka": [
+   {
+    "id": "avokadovy-chlieb",
+    "nazov": "Chlieb s avokádom a vajcom",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "ovsene-gulky",
+    "nazov": "Ovsené guľky s datľami",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "susienky-s-cokoladou",
+    "nazov": "Sušienky s kúskami čokolády",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "skoricove-slimaky",
+    "nazov": "Škoricové slimáky",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "tiramisu-v-pohari",
+    "nazov": "Tiramisu v pohári bez vajec",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "bananova-zmrzlina",
+    "nazov": "Banánová zmrzlina",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a slice of toasted bread spread with green mashed avocado and topped with round slices of hard-boiled egg and a few red chilli flakes. Background: sage green.\nTop row, middle: a small plate with seven dark brown date and oat balls rolled in white grated coconut, one dried date beside them. Background: butter yellow.\nTop row, right: a stack of five golden cookies with big dark chocolate chunks, one more leaning against the stack. Background: dusty blue.\nBottom row, left: three golden baked cinnamon rolls with clearly visible brown cinnamon spirals, in a small baking dish. Background: soft terracotta.\nBottom row, middle: a clear glass with layers of coffee-soaked sponge biscuits and white cream, dusted with dark cocoa on top. Background: warm cream.\nBottom row, right: two scoops of light brown banana and cocoa ice cream in a small bowl with slices of banana. Background: pale plum."
+ },
+ {
+  "cislo": 61,
+  "skupina": "Farebné ikony",
+  "druh": "menu",
+  "nazov": "Výzvy",
+  "policka": [
+   {
+    "id": "foto",
+    "nazov": "Foto"
+   },
+   {
+    "id": "kreslenie",
+    "nazov": "Kreslenie"
+   },
+   {
+    "id": "tvorive-ruky",
+    "nazov": "Tvorivé ruky"
+   },
+   {
+    "id": "pohyb",
+    "nazov": "Pohyb pre radosť"
+   },
+   {
+    "id": "priroda",
+    "nazov": "Von do prírody"
+   },
+   {
+    "id": "citanie",
+    "nazov": "Čítanie"
+   },
+   {
+    "id": "dobre-skutky",
+    "nazov": "Malé dobré skutky"
+   },
+   {
+    "id": "kuchyna-sveta",
+    "nazov": "Kuchyňa sveta"
+   },
+   {
+    "id": "pokusy",
+    "nazov": "Pokusy doma"
+   },
+   {
+    "id": "bez-obrazovky",
+    "nazov": "Bez obrazovky"
+   },
+   {
+    "id": "poriadok",
+    "nazov": "Poriadok po kúskoch"
+   },
+   {
+    "id": "odvaha",
+    "nazov": "Odvaha a nové veci"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a rounded retro camera in warm orange with a small photo sliding out that shows only a plain sun over a hill. Main colour: warm orange.\nTop row, 2nd: an open sketchbook with a simple drawn flower and three thick coloured pencils on it. Main colours: sky blue and pink.\nTop row, 3rd: a ball of red wool with two wooden knitting needles, a big button and a pair of small blunt scissors. Main colour: red.\nTop row, 4th: a skipping rope with wooden handles curled around a bright yellow ball. Main colours: yellow and green.\nMiddle row, 1st: a small green rucksack with a rolled mat, a pine cone and a magnifying glass in front. Main colour: forest green.\nMiddle row, 2nd: a thick open book with a soft blanket and a reading lamp shining over it. Main colour: deep blue.\nMiddle row, 3rd: a small wooden box with an open lid from which three plump hearts rise. Main colours: coral and wood.\nMiddle row, 4th: a frying pan holding a small globe with blue sea and green land, a little steam above it. Main colours: dark red and blue.\nBottom row, 1st: a round glass flask with bubbling green liquid and a lemon half beside it. Main colour: lime green.\nBottom row, 2nd: a phone asleep under a tiny patchwork blanket, its plain dark screen without any picture. Main colour: lavender.\nBottom row, 3rd: a neat stack of folded colourful jumpers in a wicker basket with a sprig of lavender. Main colour: soft teal.\nBottom row, 4th: a small red paper kite flying above a tiny mountain peak with a plain orange flag. Main colours: red and orange."
+ },
+ {
+  "cislo": 62,
+  "skupina": "Hry",
+  "druh": "bunka",
+  "nazov": "Šachové figúrky",
+  "policka": [
+   {
+    "id": "kral-biela",
+    "nazov": "Kráľ biela"
+   },
+   {
+    "id": "dama-biela",
+    "nazov": "Dáma biela"
+   },
+   {
+    "id": "veza-biela",
+    "nazov": "Veža biela"
+   },
+   {
+    "id": "strelec-biela",
+    "nazov": "Strelec biela"
+   },
+   {
+    "id": "jazdec-biela",
+    "nazov": "Jazdec biela"
+   },
+   {
+    "id": "pesiak-biela",
+    "nazov": "Pešiak biela"
+   },
+   {
+    "id": "kral-cierna",
+    "nazov": "Kráľ čierna"
+   },
+   {
+    "id": "dama-cierna",
+    "nazov": "Dáma čierna"
+   },
+   {
+    "id": "veza-cierna",
+    "nazov": "Veža čierna"
+   },
+   {
+    "id": "strelec-cierna",
+    "nazov": "Strelec čierna"
+   },
+   {
+    "id": "jazdec-cierna",
+    "nazov": "Jazdec čierna"
+   },
+   {
+    "id": "pesiak-cierna",
+    "nazov": "Pešiak čierna"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- VERY IMPORTANT: all twelve are painted in ONE SCALE and the bottom of every piece stands at the same height in its cell, about 12% above the lower edge of the cell. A king is taller than a pawn. The six light pieces come first, then the six dark ones with exactly the same shapes.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: chess king: tall round body and a crown with a small ball on top, made of light cream maple wood with a thin golden ring.\nTop row, 2nd: chess queen: tall slim body and a wide crown with five round tips, made of light cream maple wood with a thin golden ring.\nTop row, 3rd: chess rook: a short round tower with four battlements, made of light cream maple wood with a thin golden ring.\nTop row, 4th: chess bishop: a slim body with a pointed rounded head and one diagonal notch, made of light cream maple wood with a thin golden ring.\nMiddle row, 1st: chess knight: a horse head on a round base, looking to the left, made of light cream maple wood with a thin golden ring.\nMiddle row, 2nd: chess pawn: a small round body with a ball as a head, clearly shorter than the others, made of light cream maple wood with a thin golden ring.\nMiddle row, 3rd: chess king: tall round body and a crown with a small ball on top, made of dark walnut wood with a thin golden ring.\nMiddle row, 4th: chess queen: tall slim body and a wide crown with five round tips, made of dark walnut wood with a thin golden ring.\nBottom row, 1st: chess rook: a short round tower with four battlements, made of dark walnut wood with a thin golden ring.\nBottom row, 2nd: chess bishop: a slim body with a pointed rounded head and one diagonal notch, made of dark walnut wood with a thin golden ring.\nBottom row, 3rd: chess knight: a horse head on a round base, looking to the left, made of dark walnut wood with a thin golden ring.\nBottom row, 4th: chess pawn: a small round body with a ball as a head, clearly shorter than the others, made of dark walnut wood with a thin golden ring."
+ },
+ {
+  "cislo": 63,
+  "skupina": "Hry",
+  "druh": "bunka",
+  "nazov": "Rastliny, prvá časť",
+  "policka": [
+   {
+    "id": "slnecnica-1",
+    "nazov": "Slnečnica 1"
+   },
+   {
+    "id": "slnecnica-2",
+    "nazov": "Slnečnica 2"
+   },
+   {
+    "id": "slnecnica-3",
+    "nazov": "Slnečnica 3"
+   },
+   {
+    "id": "slnecnica-4",
+    "nazov": "Slnečnica 4"
+   },
+   {
+    "id": "rajciak-1",
+    "nazov": "Rajčiak 1"
+   },
+   {
+    "id": "rajciak-2",
+    "nazov": "Rajčiak 2"
+   },
+   {
+    "id": "rajciak-3",
+    "nazov": "Rajčiak 3"
+   },
+   {
+    "id": "rajciak-4",
+    "nazov": "Rajčiak 4"
+   },
+   {
+    "id": "jahoda-1",
+    "nazov": "Jahoda 1"
+   },
+   {
+    "id": "jahoda-2",
+    "nazov": "Jahoda 2"
+   },
+   {
+    "id": "jahoda-3",
+    "nazov": "Jahoda 3"
+   },
+   {
+    "id": "jahoda-4",
+    "nazov": "Jahoda 4"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- VERY IMPORTANT: every row shows ONE plant in four stages of growth, from left to right. The mound of brown soil has the same shape, the same size and stands at the same place in all twelve cells, its lower edge about 10% above the lower edge of the cell. Only the plant changes: it is tiny in the 1st column and fills the cell in the 4th.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground except the mound of soil, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a small mound of brown soil with a tiny green sprout with two leaves.\nTop row, 2nd: the same mound with a young green stem and four leaves.\nTop row, 3rd: the same mound with a tall stem, big leaves and one closed green bud.\nTop row, 4th: the same mound with a tall sunflower in full bloom, big yellow petals.\nMiddle row, 1st: a small mound of brown soil with a tiny tomato seedling.\nMiddle row, 2nd: the same mound with a young tomato plant tied to a short wooden stick.\nMiddle row, 3rd: the same mound with a bushy tomato plant with small yellow flowers and green tomatoes.\nMiddle row, 4th: the same mound with a big tomato plant full of ripe red tomatoes.\nBottom row, 1st: a small mound of brown soil with a tiny strawberry leaf.\nBottom row, 2nd: the same mound with a small tuft of strawberry leaves.\nBottom row, 3rd: the same mound with a strawberry plant with three white flowers.\nBottom row, 4th: the same mound with a strawberry plant with many ripe red strawberries."
+ },
+ {
+  "cislo": 64,
+  "skupina": "Hry",
+  "druh": "bunka",
+  "nazov": "Rastliny, druhá časť",
+  "policka": [
+   {
+    "id": "tulipan-1",
+    "nazov": "Tulipán 1"
+   },
+   {
+    "id": "tulipan-2",
+    "nazov": "Tulipán 2"
+   },
+   {
+    "id": "tulipan-3",
+    "nazov": "Tulipán 3"
+   },
+   {
+    "id": "tulipan-4",
+    "nazov": "Tulipán 4"
+   },
+   {
+    "id": "tekvica-1",
+    "nazov": "Tekvica 1"
+   },
+   {
+    "id": "tekvica-2",
+    "nazov": "Tekvica 2"
+   },
+   {
+    "id": "tekvica-3",
+    "nazov": "Tekvica 3"
+   },
+   {
+    "id": "tekvica-4",
+    "nazov": "Tekvica 4"
+   },
+   {
+    "id": "jablon-1",
+    "nazov": "Jabloň 1"
+   },
+   {
+    "id": "jablon-2",
+    "nazov": "Jabloň 2"
+   },
+   {
+    "id": "jablon-3",
+    "nazov": "Jabloň 3"
+   },
+   {
+    "id": "jablon-4",
+    "nazov": "Jabloň 4"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- VERY IMPORTANT: every row shows ONE plant in four stages of growth, from left to right. The mound of brown soil has the same shape, the same size and stands at the same place in all twelve cells, its lower edge about 10% above the lower edge of the cell. Only the plant changes: it is tiny in the 1st column and fills the cell in the 4th.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground except the mound of soil, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a small mound of brown soil with a pointed green tulip tip.\nTop row, 2nd: the same mound with two long tulip leaves.\nTop row, 3rd: the same mound with leaves and one closed pink bud.\nTop row, 4th: the same mound with three open tulips, pink, red and yellow.\nMiddle row, 1st: a small mound of brown soil with a tiny pumpkin seedling with two round leaves.\nMiddle row, 2nd: the same mound with a short creeping vine with three big leaves.\nMiddle row, 3rd: the same mound with a vine with a large yellow flower and a small green pumpkin.\nMiddle row, 4th: the same mound with a big orange pumpkin between large leaves.\nBottom row, 1st: a small mound of brown soil with a thin twig with two leaves.\nBottom row, 2nd: the same mound with a small young tree with a little round crown.\nBottom row, 3rd: the same mound with a bigger tree covered with pale pink blossom.\nBottom row, 4th: the same mound with a round apple tree full of red apples."
+ },
+ {
+  "cislo": 65,
+  "skupina": "Hry",
+  "druh": "bunka",
+  "nazov": "Rastliny, tretia časť",
+  "policka": [
+   {
+    "id": "levandula-1",
+    "nazov": "Levanduľa 1"
+   },
+   {
+    "id": "levandula-2",
+    "nazov": "Levanduľa 2"
+   },
+   {
+    "id": "levandula-3",
+    "nazov": "Levanduľa 3"
+   },
+   {
+    "id": "levandula-4",
+    "nazov": "Levanduľa 4"
+   },
+   {
+    "id": "mrkva-1",
+    "nazov": "Mrkva 1"
+   },
+   {
+    "id": "mrkva-2",
+    "nazov": "Mrkva 2"
+   },
+   {
+    "id": "mrkva-3",
+    "nazov": "Mrkva 3"
+   },
+   {
+    "id": "mrkva-4",
+    "nazov": "Mrkva 4"
+   },
+   {
+    "id": "ruza-1",
+    "nazov": "Ruža 1"
+   },
+   {
+    "id": "ruza-2",
+    "nazov": "Ruža 2"
+   },
+   {
+    "id": "ruza-3",
+    "nazov": "Ruža 3"
+   },
+   {
+    "id": "ruza-4",
+    "nazov": "Ruža 4"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- VERY IMPORTANT: every row shows ONE plant in four stages of growth, from left to right. The mound of brown soil has the same shape, the same size and stands at the same place in all twelve cells, its lower edge about 10% above the lower edge of the cell. Only the plant changes: it is tiny in the 1st column and fills the cell in the 4th.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground except the mound of soil, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a small mound of brown soil with a tiny silver-green sprig.\nTop row, 2nd: the same mound with a small silver-green tuft.\nTop row, 3rd: the same mound with a lavender bush with closed pale violet buds.\nTop row, 4th: the same mound with a full lavender bush in deep violet bloom and one bee.\nMiddle row, 1st: a small mound of brown soil with two thin green threads.\nMiddle row, 2nd: the same mound with a small feathery green top.\nMiddle row, 3rd: the same mound with a thick feathery green top and a little orange showing above the soil.\nMiddle row, 4th: the same mound with three big orange carrots lying in front of the green tops.\nBottom row, 1st: a small mound of brown soil with a short reddish shoot.\nBottom row, 2nd: the same mound with a small rose bush with dark green leaves.\nBottom row, 3rd: the same mound with a rose bush with closed red buds.\nBottom row, 4th: the same mound with a rose bush with five open red roses."
+ },
+ {
+  "cislo": 66,
+  "skupina": "Hry",
+  "druh": "menu",
+  "nazov": "Ozdoby do záhrady",
+  "policka": [
+   {
+    "id": "krhla",
+    "nazov": "Krhla"
+   },
+   {
+    "id": "budka",
+    "nazov": "Vtáčia búdka"
+   },
+   {
+    "id": "lavicka",
+    "nazov": "Lavička"
+   },
+   {
+    "id": "jazierko",
+    "nazov": "Jazierko"
+   },
+   {
+    "id": "jezko",
+    "nazov": "Ježko"
+   },
+   {
+    "id": "motyle",
+    "nazov": "Motýle"
+   },
+   {
+    "id": "vcelin",
+    "nazov": "Včelí domček"
+   },
+   {
+    "id": "lampas",
+    "nazov": "Lampáš"
+   },
+   {
+    "id": "strasiak",
+    "nazov": "Strašiak"
+   },
+   {
+    "id": "mostik",
+    "nazov": "Mostík"
+   },
+   {
+    "id": "sklenik",
+    "nazov": "Skleník"
+   },
+   {
+    "id": "hojdacka",
+    "nazov": "Hojdačka"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a blue metal watering can with three drops of water.\nTop row, 2nd: a wooden bird house on a post with a small robin.\nTop row, 3rd: a small green garden bench with a striped cushion.\nTop row, 4th: a small round pond with stones around it, two water lilies and a green frog.\nMiddle row, 1st: a small hedgehog beside a heap of autumn leaves.\nMiddle row, 2nd: three colourful butterflies above a small tuft of grass.\nMiddle row, 3rd: a small yellow wooden beehive with two bees.\nMiddle row, 4th: a warm shining garden lantern on a short post.\nBottom row, 1st: a friendly scarecrow made of straw with a hat and a checked shirt, its head is a plain cloth ball without a face.\nBottom row, 2nd: a small arched wooden bridge over a narrow blue stream.\nBottom row, 3rd: a tiny glass greenhouse with green plants inside.\nBottom row, 4th: a wooden swing hanging from a simple wooden frame with climbing flowers."
+ },
+ {
+  "cislo": 67,
+  "skupina": "Moderné recepty",
+  "druh": "jedlo",
+  "nazov": "Rýchle hlavné jedlá",
+  "policka": [
+   {
+    "id": "cestoviny-z-jedneho-hrnca",
+    "nazov": "Cestoviny z jedného hrnca",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "gnocchi-so-spenatom",
+    "nazov": "Gnocchi so špenátom",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "quesadilla-s-kuracim",
+    "nazov": "Quesadilla s kuracím mäsom",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "kuracie-v-medovej-omacke",
+    "nazov": "Kuracie v medovej omáčke",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "losos-v-papieri",
+    "nazov": "Losos pečený v papieri",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "lososova-miska",
+    "nazov": "Ryžová miska s lososom",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a wide low pot of spaghetti in glossy tomato sauce with cherry tomatoes and basil leaves, cooked together in one pot. Background: dusty blue.\nTop row, middle: a black pan of golden potato gnocchi in creamy white sauce with wilted green spinach and grated parmesan. Background: soft terracotta.\nTop row, right: three triangles of crisp folded wheat tortilla with melted yellow cheese, chicken and red pepper inside, stacked on a plate. Background: warm cream.\nBottom row, left: glossy golden-brown pieces of chicken in sticky honey and soy sauce with sesame seeds, a mound of white rice beside them. Background: pale plum.\nBottom row, middle: a baked pink salmon fillet with lemon slices, courgette and cherry tomatoes in an opened parcel of baking paper. Background: sage green.\nBottom row, right: a bowl of white rice with flakes of baked salmon, cucumber slices, orange carrot ribbons and green avocado, sesame seeds on top. Background: butter yellow."
+ },
+ {
+  "cislo": 68,
+  "skupina": "Moderné recepty",
+  "druh": "jedlo",
+  "nazov": "Z panvice a z rúry",
+  "policka": [
+   {
+    "id": "tofu-s-arasidovou-omackou",
+    "nazov": "Tofu s arašidovou omáčkou",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "wrap-s-hummusom",
+    "nazov": "Wrap s hummusom",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "plnene-bataty",
+    "nazov": "Plnené batáty",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "pizza-z-tortilly",
+    "nazov": "Rýchla pizza z tortilly",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "pikantny-karfiol",
+    "nazov": "Pikantný karfiol z rúry",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "kuracie-spizy",
+    "nazov": "Kuracie špízy",
+    "pozadie": "#e0a78c"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: golden fried tofu cubes in light brown creamy peanut sauce with broccoli on a plate, a few crushed peanuts on top. Background: butter yellow.\nTop row, middle: a rolled wheat tortilla cut in half, showing layers of beige hummus, red pepper, cucumber, carrot and lettuce. Background: pale plum.\nTop row, right: two baked sweet potato halves with bright orange flesh, filled with black beans, sweetcorn and a spoon of white yoghurt. Background: sage green.\nBottom row, left: a thin crisp round tortilla pizza with tomato sauce, melted mozzarella, cherry tomatoes and basil, cut into quarters. Background: warm cream.\nBottom row, middle: crisp baked cauliflower florets in a shiny red-orange spicy glaze in a bowl, a small bowl of white dip beside them. Background: dusty blue.\nBottom row, right: three wooden skewers with grilled chicken pieces, red and yellow pepper and red onion on an oval plate. Background: soft terracotta."
+ },
+ {
+  "cislo": 69,
+  "skupina": "Moderné recepty",
+  "druh": "jedlo",
+  "nazov": "Šaláty a desiata",
+  "policka": [
+   {
+    "id": "bulgurovy-salat",
+    "nazov": "Bulgurový šalát",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "mexicky-salat",
+    "nazov": "Mexický šalát",
+    "pozadie": "#f0d58a"
+   },
+   {
+    "id": "chrumkavy-cicer",
+    "nazov": "Chrumkavý cícer",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "vajickove-muffiny",
+    "nazov": "Vajíčkové muffiny",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "syrovy-toast",
+    "nazov": "Syrový toast",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "bananove-lievance",
+    "nazov": "Banánové lievance z vločiek",
+    "pozadie": "#c9adc0"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a bowl of bulgur salad with lots of chopped green parsley, small tomato and cucumber cubes and a wedge of lemon. Background: sage green.\nTop row, middle: a bowl of colourful salad with red beans, yellow sweetcorn, tomato, red onion, lettuce and avocado cubes. Background: butter yellow.\nTop row, right: a small bowl full of golden-brown crisp roasted chickpeas dusted with red paprika. Background: dusty blue.\nBottom row, left: four golden baked egg muffins with pieces of red pepper, spinach and cheese, one cut in half. Background: soft terracotta.\nBottom row, middle: two golden toasted cheese sandwiches cut diagonally, melted cheese stretching between the halves. Background: warm cream.\nBottom row, right: a stack of four small thick banana oat pancakes with banana slices, blueberries and a little honey running down. Background: pale plum."
+ },
+ {
+  "cislo": 70,
+  "skupina": "Moderné recepty",
+  "druh": "jedlo",
+  "nazov": "Sladké a nápoje",
+  "policka": [
+   {
+    "id": "ovocne-smoothie",
+    "nazov": "Ovocné smoothie",
+    "pozadie": "#a7bccb"
+   },
+   {
+    "id": "jogurtovy-pohar",
+    "nazov": "Jogurtový pohár",
+    "pozadie": "#e0a78c"
+   },
+   {
+    "id": "kolacik-z-hrnceka",
+    "nazov": "Čokoládový koláčik z hrnčeka",
+    "pozadie": "#efe3cb"
+   },
+   {
+    "id": "pecene-jablka",
+    "nazov": "Pečené jablká",
+    "pozadie": "#c9adc0"
+   },
+   {
+    "id": "cheesecake-bez-pecenia",
+    "nazov": "Cheesecake bez pečenia",
+    "pozadie": "#a9bf9f"
+   },
+   {
+    "id": "mangove-lassi",
+    "nazov": "Mangové lassi",
+    "pozadie": "#f0d58a"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger): a contact sheet of SIX separate finished paintings of food.\n\nLAYOUT\n- Exactly 3 columns and 2 rows. All six squares have exactly the same size.\n- Between the squares and around the whole sheet there is a straight, empty, pure white (#FFFFFF) gap about 3% of the image width. Nothing crosses the gap. The squares have sharp straight corners.\n- Each square has one flat, soft background colour, given below, filling it completely to its edges.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family cookbook. Opaque layers, soft visible brush marks, crisp edges only where the eye should rest. Not a photo, not 3D, not flat vector, not cartoon, no black outlines.\n- Colour: rich, warm, appetising and clearly saturated, but natural. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left, one gentle shadow falling to the lower right, small bright highlights on moist or glossy surfaces.\n- Shapes: slightly simplified, generous and rounded, with a clear silhouette. The subject must be recognisable at the size of a postage stamp, so prefer a few larger pieces to many tiny ones.\n- Camera: looking down at about 45 degrees, the same in all six squares.\n- Composition: one dish, centred, whole, filling about 80% of its square. Plain ceramic or wooden tableware without patterns. At most one small raw ingredient beside the dish.\n- Food: honest home cooking from Slovakia, a normal family portion. Paint each dish exactly as described; do not add or replace ingredients and do not turn it into restaurant food.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a tall glass of thick pink strawberry smoothie with a striped paper straw, two strawberries and half a banana beside it. Background: dusty blue.\nTop row, middle: a glass with clean layers of white yoghurt, golden granola and red berries. Background: soft terracotta.\nTop row, right: a dark chocolate cake risen just above the edge of a turquoise mug, a spoon in it, a little icing sugar on top. Background: warm cream.\nBottom row, left: two whole baked red apples filled with walnuts, raisins and cinnamon in a small baking dish. Background: pale plum.\nBottom row, middle: a slice of white no-bake cheesecake with a brown biscuit base and shiny red strawberry topping on a plate. Background: sage green.\nBottom row, right: a glass of thick yellow-orange mango yoghurt drink with a slice of mango on the rim. Background: butter yellow."
+ },
+ {
+  "cislo": 71,
+  "skupina": "Hry",
+  "druh": "menu",
+  "nazov": "Titulky hier",
+  "policka": [
+   {
+    "id": "had",
+    "nazov": "Had"
+   },
+   {
+    "id": "dama",
+    "nazov": "Dáma"
+   },
+   {
+    "id": "sach",
+    "nazov": "Šach"
+   },
+   {
+    "id": "pasians",
+    "nazov": "Pasians"
+   },
+   {
+    "id": "sudoku",
+    "nazov": "Sudoku"
+   },
+   {
+    "id": "mahjong",
+    "nazov": "Mahjong"
+   },
+   {
+    "id": "krtko",
+    "nazov": "Krtko"
+   },
+   {
+    "id": "pexeso",
+    "nazov": "Pexeso"
+   },
+   {
+    "id": "slova",
+    "nazov": "Uhádni slovo"
+   },
+   {
+    "id": "piskvorky",
+    "nazov": "Piškvorky"
+   },
+   {
+    "id": "styri-v-rade",
+    "nazov": "Štyri v rade"
+   },
+   {
+    "id": "zahradka",
+    "nazov": "Záhradka"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a friendly bright green snake curled into a loose spiral, looking at a red apple. Main colour: bright green.\nTop row, 2nd: a small stack of three round wooden draughts pieces, two dark and one light on top. Main colours: walnut and cream.\nTop row, 3rd: a dark wooden chess knight beside a light wooden pawn. Main colours: walnut and cream.\nTop row, 4th: a fan of four blank cream playing cards showing only one big heart, spade, diamond and club shape without any letters. Main colours: red and black on cream.\nMiddle row, 1st: a small wooden tray with nine square coloured wooden blocks in a 3 x 3 grid, without any numbers. Main colours: rainbow pastel.\nMiddle row, 2nd: a small pyramid of thick ivory tiles with green backs, the top tile shows a painted pink flower. Main colours: ivory and jade green.\nMiddle row, 3rd: a friendly dark grey mole looking out of a mound of brown soil, a tiny red flag beside it. Main colours: brown and grey.\nMiddle row, 4th: two square cards side by side, both showing the same red strawberry on a yellow background. Main colours: yellow and red.\nBottom row, 1st: three wooden letter blocks with blank faces in red, yellow and blue and a small magnifying glass. Main colours: red, yellow and blue.\nBottom row, 2nd: a wooden board with a big red cross piece and a big blue ring piece lying on it. Main colours: red and blue.\nBottom row, 3rd: a small upright blue frame with round holes holding red and yellow discs. Main colours: blue, red and yellow.\nBottom row, 4th: a tiny raised wooden garden bed with a sunflower, a tomato plant and a small watering can. Main colours: green and yellow."
+ },
+ {
+  "cislo": 72,
+  "skupina": "Hry",
+  "druh": "menu",
+  "nazov": "Veci do hier",
+  "policka": [
+   {
+    "id": "had-hlava",
+    "nazov": "Hlava hada"
+   },
+   {
+    "id": "jablko",
+    "nazov": "Jablko"
+   },
+   {
+    "id": "ceresne",
+    "nazov": "Čerešne"
+   },
+   {
+    "id": "hruska",
+    "nazov": "Hruška"
+   },
+   {
+    "id": "hrozno",
+    "nazov": "Hrozno"
+   },
+   {
+    "id": "hviezda",
+    "nazov": "Zlatá hviezda"
+   },
+   {
+    "id": "krtko-von",
+    "nazov": "Krtko"
+   },
+   {
+    "id": "vlajka",
+    "nazov": "Vlajka"
+   },
+   {
+    "id": "kamen-svetly",
+    "nazov": "Svetlý kameň"
+   },
+   {
+    "id": "kamen-tmavy",
+    "nazov": "Tmavý kameň"
+   },
+   {
+    "id": "koruna",
+    "nazov": "Koruna"
+   },
+   {
+    "id": "pohar",
+    "nazov": "Pohár"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: the head of a friendly bright green snake seen exactly from above, pointing up, with two round eyes and a tiny red tongue.\nTop row, 2nd: a shiny red apple with one leaf.\nTop row, 3rd: two dark red cherries on one stem with a leaf.\nTop row, 4th: a yellow-green pear with one leaf.\nMiddle row, 1st: a small bunch of violet grapes with a leaf.\nMiddle row, 2nd: a plump shining golden star with a soft glow painted on the star itself.\nMiddle row, 3rd: a surprised friendly mole popping out of a round mound of soil, seen slightly from above.\nMiddle row, 4th: a small red flag on a wooden stick standing in a little soil.\nBottom row, 1st: one round light maple draughts piece with two raised rings, seen slightly from above.\nBottom row, 2nd: one round dark walnut draughts piece with two raised rings, seen slightly from above.\nBottom row, 3rd: a small golden crown with five round tips.\nBottom row, 4th: a golden trophy cup with two handles and a laurel twig."
+ },
+ {
+  "cislo": 73,
+  "skupina": "Hry",
+  "druh": "pozadie",
+  "nazov": "Lúka zhora",
+  "policka": [
+   {
+    "id": "hra-luka",
+    "nazov": "Lúka zhora"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: a calm meadow seen exactly from above: soft short grass in two very similar shades of fresh green, a few tiny daisies and clover leaves only near the edges."
+ },
+ {
+  "cislo": 74,
+  "skupina": "Hry",
+  "druh": "pozadie",
+  "nazov": "Drevený stôl",
+  "policka": [
+   {
+    "id": "hra-stol",
+    "nazov": "Drevený stôl"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: a warm wooden table top seen exactly from above: wide smooth boards in honey brown with very soft grain, a little darker at the edges."
+ },
+ {
+  "cislo": 75,
+  "skupina": "Hry",
+  "druh": "pozadie",
+  "nazov": "Záhrada cez deň",
+  "policka": [
+   {
+    "id": "hra-zahrada-den",
+    "nazov": "Záhrada cez deň"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: an empty family garden seen from slightly above: a large smooth lawn with soft beds of brown soil in the middle, a low white picket fence and round bushes along the upper edge, a small wooden garden house far at the upper left, pale blue sky."
+ },
+ {
+  "cislo": 76,
+  "skupina": "Hry",
+  "druh": "pozadie",
+  "nazov": "Záhrada v noci",
+  "policka": [
+   {
+    "id": "hra-zahrada-noc",
+    "nazov": "Záhrada v noci"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: the same empty family garden at night: the same lawn, the same beds of soil in the middle, the same low fence and bushes along the upper edge, the same small garden house at the upper left with one warm lit window, deep blue-green sky with a small moon."
+ },
+ {
+  "cislo": 77,
+  "skupina": "Hry a rodina",
+  "druh": "menu",
+  "nazov": "Súčiastky strojov",
+  "policka": [
+   {
+    "id": "lopticka",
+    "nazov": "Loptička"
+   },
+   {
+    "id": "rampa",
+    "nazov": "Rampa"
+   },
+   {
+    "id": "pruzina",
+    "nazov": "Pružina"
+   },
+   {
+    "id": "trampolina",
+    "nazov": "Trampolína"
+   },
+   {
+    "id": "koleso",
+    "nazov": "Ozubené koleso"
+   },
+   {
+    "id": "vetrak",
+    "nazov": "Vetrák"
+   },
+   {
+    "id": "kocka",
+    "nazov": "Domino"
+   },
+   {
+    "id": "kladka",
+    "nazov": "Kladka"
+   },
+   {
+    "id": "balonik",
+    "nazov": "Balónik"
+   },
+   {
+    "id": "tlacidlo",
+    "nazov": "Tlačidlo"
+   },
+   {
+    "id": "kosik",
+    "nazov": "Košík"
+   },
+   {
+    "id": "raketka",
+    "nazov": "Hojdacia doska"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a shiny red rubber ball with one white stripe. Main colour: red.\nTop row, 2nd: a straight wooden plank, seen exactly from the side, completely horizontal, with two small brass screws. Main colour: honey wood.\nTop row, 3rd: a thick steel coil spring standing upright between two small round wooden plates, seen exactly from the side. Main colour: steel blue.\nTop row, 4th: a small low trampoline with a blue frame and a dark elastic top, seen exactly from the side. Main colour: blue.\nMiddle row, 1st: one big brass gear wheel with eight teeth, seen exactly from the front. Main colour: brass.\nMiddle row, 2nd: a small table fan with four turquoise blades in a round wire cage, turned to the right. Main colour: turquoise.\nMiddle row, 3rd: one tall narrow wooden domino block standing upright, painted yellow, without any dots. Main colour: yellow.\nMiddle row, 4th: a round wooden pulley wheel in a small metal holder with a rope over it. Main colour: orange wood.\nBottom row, 1st: one round violet balloon with a short string. Main colour: violet.\nBottom row, 2nd: a big round green push button on a low metal base, seen exactly from the side. Main colour: green.\nBottom row, 3rd: an open wicker basket with a small golden star on its front. Main colour: golden straw.\nBottom row, 4th: a wooden seesaw plank balanced on a small red triangle, seen exactly from the side. Main colours: wood and red."
+ },
+ {
+  "cislo": 78,
+  "skupina": "Hry a rodina",
+  "druh": "menu",
+  "nazov": "Ďalšie zvieratká rodiny",
+  "policka": [
+   {
+    "id": "lev",
+    "nazov": "Lev"
+   },
+   {
+    "id": "tiger",
+    "nazov": "Tiger"
+   },
+   {
+    "id": "panda",
+    "nazov": "Panda"
+   },
+   {
+    "id": "koala",
+    "nazov": "Koala"
+   },
+   {
+    "id": "jednorozec",
+    "nazov": "Jednorožec"
+   },
+   {
+    "id": "konik",
+    "nazov": "Koník"
+   },
+   {
+    "id": "korytnacka",
+    "nazov": "Korytnačka"
+   },
+   {
+    "id": "delfin",
+    "nazov": "Delfín"
+   },
+   {
+    "id": "veverica",
+    "nazov": "Veverička"
+   },
+   {
+    "id": "vcielka",
+    "nazov": "Včielka"
+   },
+   {
+    "id": "dinosaurus",
+    "nazov": "Dinosaurus"
+   },
+   {
+    "id": "robot",
+    "nazov": "Robot"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: the head and shoulders of a friendly young lion with a soft golden mane and a blue scarf.\nTop row, 2nd: the head and shoulders of a friendly orange tiger with a green bandana.\nTop row, 3rd: the head and shoulders of a black and white panda with a small bamboo leaf at its ear.\nTop row, 4th: the head and shoulders of a grey koala with round fluffy ears and a red bow.\nMiddle row, 1st: the head and shoulders of a white unicorn with a pastel pink and blue mane and a golden horn.\nMiddle row, 2nd: the head and shoulders of a chestnut horse with a dark mane and a red halter.\nMiddle row, 3rd: the head and shoulders of a green turtle with a small straw hat, a little of its shell showing.\nMiddle row, 4th: the head and shoulders of a smiling blue dolphin with a white and red striped scarf.\nBottom row, 1st: the head and shoulders of a red squirrel with a bushy tail behind it and an acorn.\nBottom row, 2nd: the head and shoulders of a round friendly bee with small wings and tiny round spectacles.\nBottom row, 3rd: the head and shoulders of a small green dinosaur with orange spikes and a yellow neckerchief.\nBottom row, 4th: the head and shoulders of a friendly rounded turquoise robot with two round lamp eyes and a small antenna."
+ },
+ {
+  "cislo": 79,
+  "skupina": "Hry a rodina",
+  "druh": "pozadie",
+  "nazov": "Dielňa",
+  "policka": [
+   {
+    "id": "hra-dielna",
+    "nazov": "Dielňa"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: the inside wall of a cosy workshop seen straight from the front: calm light blue-grey boards, a narrow empty wooden shelf along the lower edge, a few very faint outlines of tools only near the left and right edges, soft light from the upper left."
+ },
+ {
+  "cislo": 80,
+  "skupina": "Hry a rodina",
+  "druh": "pozadie",
+  "nazov": "Kartový stôl",
+  "policka": [
+   {
+    "id": "hra-karty",
+    "nazov": "Kartový stôl"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: a card table seen exactly from above: smooth deep green felt with a very soft glow in the middle and a narrow rounded walnut frame along the edges."
+ },
+ {
+  "cislo": 81,
+  "skupina": "Hry a rodina",
+  "druh": "pozadie",
+  "nazov": "Rub karty",
+  "policka": [
+   {
+    "id": "karta-rub",
+    "nazov": "Rub karty"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: the back of a playing card as a full-surface ornament: a symmetrical, calm pattern of small leaves and flowers in deep green and cream, one larger round flower in the exact centre, the same border on all four sides."
  }
 ]

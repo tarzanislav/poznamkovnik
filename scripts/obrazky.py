@@ -27,9 +27,9 @@ IKONA = (128, 9_000)
 SCENA = (480, 32_000)
 #: Pozadie obrazovky je pokojné, preto sa zmestí aj veľké; dlhšia strana.
 POZADIE = (1440, 60_000)
-STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3, "symbol": 4, "symbol-biely": 4, "menu": 4}
+STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3, "symbol": 4, "symbol-biely": 4, "menu": 4, "bunka": 4}
 #: Kde sú hárky v priečinku s výsledkami.
-PRIECINKY = {"jedlo": "jedla", "ikona": "ikony/{:02d}", "scena": "prazdne-obrazovky", "symbol": "symboly", "symbol-biely": "symboly-na-zafarbenie", "menu": "menu", "pozadie": "pozadia"}
+PRIECINKY = {"jedlo": "jedla", "ikona": "ikony/{:02d}", "scena": "prazdne-obrazovky", "symbol": "symboly", "symbol-biely": "symboly-na-zafarbenie", "menu": "menu/{:02d}", "bunka": "hry/{:02d}", "pozadie": "pozadia"}
 #: Kresby v aplikácii majú meno `kresba-<skupina>-<id>.webp`; to isté id je vo viacerých skupinách.
 #: Hárky 41 a 42 majú skupinu už v mene (pozdrav-rano, zaciatok-kod).
 SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin", 40: "nastroj", 45: "cast"}
@@ -175,6 +175,11 @@ def main() -> None:
                 hotove = {f"jedlo-{p['id']}{pripona}.webp": webp(vyrez.resize((strana, strana), Image.Resampling.LANCZOS), najviac) for pripona, (strana, najviac) in (("", VELKE), ("-male", MALE))}
             else:
                 strana, najviac = SCENA if druh == "scena" else IKONA
+                if druh == "bunka":
+                    # Figúrky a rastliny sú v jednej mierke, preto celé políčko, nie len predmet.
+                    s, v = harok.width / 4, harok.height / 3
+                    x0, x1 = round((i - 1) % 4 * s + (s - v) / 2), round((i - 1) % 4 * s + (s + v) / 2)
+                    y0, y1 = round((i - 1) // 4 * v), round(((i - 1) // 4 + 1) * v)
                 cela = Image.open(nahrada).convert("RGBA") if nahrada else harok.crop((x0, y0, x1, y1))
                 hotove = {f"{p['id']}.webp": webp(kresba(bielosiva(cela) if druh == "symbol-biely" else cela, strana, druh != "scena"), najviac)}
                 cele[p["id"]] = cela

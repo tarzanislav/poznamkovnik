@@ -132,3 +132,145 @@ OBDOBIA = [
     ('Jeseň v noci', 'obdobie-jesen-noc', _KRAJINA + ' at night in very dark brown and burgundy, thin dark mist between the hills, an almost black sky with a soft amber moon glow in the upper right'),
     ('Zima v noci', 'obdobie-zima-noc', _KRAJINA + ' covered with snow at night, in very dark navy and slate blue, a few tiny snowy fir trees at the far left and right edges, an almost black blue sky with a faint green glow and very few stars'),
 ]
+
+#: Tretí balík: titulné obrázky výziev (hárok 61); k nemu patria štyri hárky nových receptov (57 až 60).
+VYZVY = [
+    ('Výzvy', [
+        ('foto', 'Foto', 'a rounded retro camera in warm orange with a small photo sliding out that shows only a plain sun over a hill. Main colour: warm orange'),
+        ('kreslenie', 'Kreslenie', 'an open sketchbook with a simple drawn flower and three thick coloured pencils on it. Main colours: sky blue and pink'),
+        ('tvorive-ruky', 'Tvorivé ruky', 'a ball of red wool with two wooden knitting needles, a big button and a pair of small blunt scissors. Main colour: red'),
+        ('pohyb', 'Pohyb pre radosť', 'a skipping rope with wooden handles curled around a bright yellow ball. Main colours: yellow and green'),
+        ('priroda', 'Von do prírody', 'a small green rucksack with a rolled mat, a pine cone and a magnifying glass in front. Main colour: forest green'),
+        ('citanie', 'Čítanie', 'a thick open book with a soft blanket and a reading lamp shining over it. Main colour: deep blue'),
+        ('dobre-skutky', 'Malé dobré skutky', 'a small wooden box with an open lid from which three plump hearts rise. Main colours: coral and wood'),
+        ('kuchyna-sveta', 'Kuchyňa sveta', 'a frying pan holding a small globe with blue sea and green land, a little steam above it. Main colours: dark red and blue'),
+        ('pokusy', 'Pokusy doma', 'a round glass flask with bubbling green liquid and a lemon half beside it. Main colour: lime green'),
+        ('bez-obrazovky', 'Bez obrazovky', 'a phone asleep under a tiny patchwork blanket, its plain dark screen without any picture. Main colour: lavender'),
+        ('poriadok', 'Poriadok po kúskoch', 'a neat stack of folded colourful jumpers in a wicker basket with a sprig of lavender. Main colour: soft teal'),
+        ('odvaha', 'Odvaha a nové veci', 'a small red paper kite flying above a tiny mountain peak with a plain orange flag. Main colours: red and orange'),
+    ]),
+]
+
+#: Štvrtý balík: hry (hárky 62 až 66). Rastliny sú po riadkoch, v každom riadku štyri štádiá zľava doprava.
+_FIGURY = [
+    ('kral', 'Kráľ', 'chess king: tall round body and a crown with a small ball on top'),
+    ('dama', 'Dáma', 'chess queen: tall slim body and a wide crown with five round tips'),
+    ('veza', 'Veža', 'chess rook: a short round tower with four battlements'),
+    ('strelec', 'Strelec', 'chess bishop: a slim body with a pointed rounded head and one diagonal notch'),
+    ('jazdec', 'Jazdec', 'chess knight: a horse head on a round base, looking to the left'),
+    ('pesiak', 'Pešiak', 'chess pawn: a small round body with a ball as a head, clearly shorter than the others'),
+]
+
+
+def _rast(id_, nazov, stadia):
+    return [(f'{id_}-{i}', f'{nazov} {i}', s) for i, s in enumerate(stadia, 1)]
+
+
+HRY = [
+    ('Šachové figúrky', [
+        (f'{id_}-{farba}', f'{nazov} {meno}', f'{popis}, made of {material}')
+        for farba, meno, material in (('biela', 'biela', 'light cream maple wood with a thin golden ring'), ('cierna', 'čierna', 'dark walnut wood with a thin golden ring'))
+        for id_, nazov, popis in _FIGURY]),
+    ('Rastliny, prvá časť', [
+        *_rast('slnecnica', 'Slnečnica', ['a small mound of brown soil with a tiny green sprout with two leaves', 'the same mound with a young green stem and four leaves', 'the same mound with a tall stem, big leaves and one closed green bud', 'the same mound with a tall sunflower in full bloom, big yellow petals']),
+        *_rast('rajciak', 'Rajčiak', ['a small mound of brown soil with a tiny tomato seedling', 'the same mound with a young tomato plant tied to a short wooden stick', 'the same mound with a bushy tomato plant with small yellow flowers and green tomatoes', 'the same mound with a big tomato plant full of ripe red tomatoes']),
+        *_rast('jahoda', 'Jahoda', ['a small mound of brown soil with a tiny strawberry leaf', 'the same mound with a small tuft of strawberry leaves', 'the same mound with a strawberry plant with three white flowers', 'the same mound with a strawberry plant with many ripe red strawberries']),
+    ]),
+    ('Rastliny, druhá časť', [
+        *_rast('tulipan', 'Tulipán', ['a small mound of brown soil with a pointed green tulip tip', 'the same mound with two long tulip leaves', 'the same mound with leaves and one closed pink bud', 'the same mound with three open tulips, pink, red and yellow']),
+        *_rast('tekvica', 'Tekvica', ['a small mound of brown soil with a tiny pumpkin seedling with two round leaves', 'the same mound with a short creeping vine with three big leaves', 'the same mound with a vine with a large yellow flower and a small green pumpkin', 'the same mound with a big orange pumpkin between large leaves']),
+        *_rast('jablon', 'Jabloň', ['a small mound of brown soil with a thin twig with two leaves', 'the same mound with a small young tree with a little round crown', 'the same mound with a bigger tree covered with pale pink blossom', 'the same mound with a round apple tree full of red apples']),
+    ]),
+    ('Rastliny, tretia časť', [
+        *_rast('levandula', 'Levanduľa', ['a small mound of brown soil with a tiny silver-green sprig', 'the same mound with a small silver-green tuft', 'the same mound with a lavender bush with closed pale violet buds', 'the same mound with a full lavender bush in deep violet bloom and one bee']),
+        *_rast('mrkva', 'Mrkva', ['a small mound of brown soil with two thin green threads', 'the same mound with a small feathery green top', 'the same mound with a thick feathery green top and a little orange showing above the soil', 'the same mound with three big orange carrots lying in front of the green tops']),
+        *_rast('ruza', 'Ruža', ['a small mound of brown soil with a short reddish shoot', 'the same mound with a small rose bush with dark green leaves', 'the same mound with a rose bush with closed red buds', 'the same mound with a rose bush with five open red roses']),
+    ]),
+    ('Ozdoby do záhrady', [
+        ('krhla', 'Krhla', 'a blue metal watering can with three drops of water'),
+        ('budka', 'Vtáčia búdka', 'a wooden bird house on a post with a small robin'),
+        ('lavicka', 'Lavička', 'a small green garden bench with a striped cushion'),
+        ('jazierko', 'Jazierko', 'a small round pond with stones around it, two water lilies and a green frog'),
+        ('jezko', 'Ježko', 'a small hedgehog beside a heap of autumn leaves'),
+        ('motyle', 'Motýle', 'three colourful butterflies above a small tuft of grass'),
+        ('vcelin', 'Včelí domček', 'a small yellow wooden beehive with two bees'),
+        ('lampas', 'Lampáš', 'a warm shining garden lantern on a short post'),
+        ('strasiak', 'Strašiak', 'a friendly scarecrow made of straw with a hat and a checked shirt, its head is a plain cloth ball without a face'),
+        ('mostik', 'Mostík', 'a small arched wooden bridge over a narrow blue stream'),
+        ('sklenik', 'Skleník', 'a tiny glass greenhouse with green plants inside'),
+        ('hojdacka', 'Hojdačka', 'a wooden swing hanging from a simple wooden frame with climbing flowers'),
+    ]),
+]
+
+#: Piaty balík: hry, druhá časť (hárky 71 až 76); k nemu patria štyri hárky tretej várky receptov (67 až 70).
+HRY_DRUHE = [
+    ('Titulky hier', [
+        ('had', 'Had', 'a friendly bright green snake curled into a loose spiral, looking at a red apple. Main colour: bright green'),
+        ('dama', 'Dáma', 'a small stack of three round wooden draughts pieces, two dark and one light on top. Main colours: walnut and cream'),
+        ('sach', 'Šach', 'a dark wooden chess knight beside a light wooden pawn. Main colours: walnut and cream'),
+        ('pasians', 'Pasians', 'a fan of four blank cream playing cards showing only one big heart, spade, diamond and club shape without any letters. Main colours: red and black on cream'),
+        ('sudoku', 'Sudoku', 'a small wooden tray with nine square coloured wooden blocks in a 3 x 3 grid, without any numbers. Main colours: rainbow pastel'),
+        ('mahjong', 'Mahjong', 'a small pyramid of thick ivory tiles with green backs, the top tile shows a painted pink flower. Main colours: ivory and jade green'),
+        ('krtko', 'Krtko', 'a friendly dark grey mole looking out of a mound of brown soil, a tiny red flag beside it. Main colours: brown and grey'),
+        ('pexeso', 'Pexeso', 'two square cards side by side, both showing the same red strawberry on a yellow background. Main colours: yellow and red'),
+        ('slova', 'Uhádni slovo', 'three wooden letter blocks with blank faces in red, yellow and blue and a small magnifying glass. Main colours: red, yellow and blue'),
+        ('piskvorky', 'Piškvorky', 'a wooden board with a big red cross piece and a big blue ring piece lying on it. Main colours: red and blue'),
+        ('styri-v-rade', 'Štyri v rade', 'a small upright blue frame with round holes holding red and yellow discs. Main colours: blue, red and yellow'),
+        ('zahradka', 'Záhradka', 'a tiny raised wooden garden bed with a sunflower, a tomato plant and a small watering can. Main colours: green and yellow'),
+    ]),
+    ('Veci do hier', [
+        ('had-hlava', 'Hlava hada', 'the head of a friendly bright green snake seen exactly from above, pointing up, with two round eyes and a tiny red tongue'),
+        ('jablko', 'Jablko', 'a shiny red apple with one leaf'),
+        ('ceresne', 'Čerešne', 'two dark red cherries on one stem with a leaf'),
+        ('hruska', 'Hruška', 'a yellow-green pear with one leaf'),
+        ('hrozno', 'Hrozno', 'a small bunch of violet grapes with a leaf'),
+        ('hviezda', 'Zlatá hviezda', 'a plump shining golden star with a soft glow painted on the star itself'),
+        ('krtko-von', 'Krtko', 'a surprised friendly mole popping out of a round mound of soil, seen slightly from above'),
+        ('vlajka', 'Vlajka', 'a small red flag on a wooden stick standing in a little soil'),
+        ('kamen-svetly', 'Svetlý kameň', 'one round light maple draughts piece with two raised rings, seen slightly from above'),
+        ('kamen-tmavy', 'Tmavý kameň', 'one round dark walnut draughts piece with two raised rings, seen slightly from above'),
+        ('koruna', 'Koruna', 'a small golden crown with five round tips'),
+        ('pohar', 'Pohár', 'a golden trophy cup with two handles and a laurel twig'),
+    ]),
+]
+STOLY = [
+    ('Lúka zhora', 'hra-luka', 'a calm meadow seen exactly from above: soft short grass in two very similar shades of fresh green, a few tiny daisies and clover leaves only near the edges'),
+    ('Drevený stôl', 'hra-stol', 'a warm wooden table top seen exactly from above: wide smooth boards in honey brown with very soft grain, a little darker at the edges'),
+    ('Záhrada cez deň', 'hra-zahrada-den', 'an empty family garden seen from slightly above: a large smooth lawn with soft beds of brown soil in the middle, a low white picket fence and round bushes along the upper edge, a small wooden garden house far at the upper left, pale blue sky'),
+    ('Záhrada v noci', 'hra-zahrada-noc', 'the same empty family garden at night: the same lawn, the same beds of soil in the middle, the same low fence and bushes along the upper edge, the same small garden house at the upper left with one warm lit window, deep blue-green sky with a small moon'),
+]
+
+#: Šiesty balík: logická hra so strojmi a karty (hárky 77 až 81).
+STROJE = [
+    ('Súčiastky strojov', 'ikona-plasticka', [
+        ('lopticka', 'Loptička', 'a shiny red rubber ball with one white stripe. Main colour: red'),
+        ('rampa', 'Rampa', 'a straight wooden plank, seen exactly from the side, completely horizontal, with two small brass screws. Main colour: honey wood'),
+        ('pruzina', 'Pružina', 'a thick steel coil spring standing upright between two small round wooden plates, seen exactly from the side. Main colour: steel blue'),
+        ('trampolina', 'Trampolína', 'a small low trampoline with a blue frame and a dark elastic top, seen exactly from the side. Main colour: blue'),
+        ('koleso', 'Ozubené koleso', 'one big brass gear wheel with eight teeth, seen exactly from the front. Main colour: brass'),
+        ('vetrak', 'Vetrák', 'a small table fan with four turquoise blades in a round wire cage, turned to the right. Main colour: turquoise'),
+        ('kocka', 'Domino', 'one tall narrow wooden domino block standing upright, painted yellow, without any dots. Main colour: yellow'),
+        ('kladka', 'Kladka', 'a round wooden pulley wheel in a small metal holder with a rope over it. Main colour: orange wood'),
+        ('balonik', 'Balónik', 'one round violet balloon with a short string. Main colour: violet'),
+        ('tlacidlo', 'Tlačidlo', 'a big round green push button on a low metal base, seen exactly from the side. Main colour: green'),
+        ('kosik', 'Košík', 'an open wicker basket with a small golden star on its front. Main colour: golden straw'),
+        ('raketka', 'Hojdacia doska', 'a wooden seesaw plank balanced on a small red triangle, seen exactly from the side. Main colours: wood and red'),
+    ]),
+    ('Ďalšie zvieratká rodiny', 'ikona-plasticka', [
+        ('lev', 'Lev', 'the head and shoulders of a friendly young lion with a soft golden mane and a blue scarf'),
+        ('tiger', 'Tiger', 'the head and shoulders of a friendly orange tiger with a green bandana'),
+        ('panda', 'Panda', 'the head and shoulders of a black and white panda with a small bamboo leaf at its ear'),
+        ('koala', 'Koala', 'the head and shoulders of a grey koala with round fluffy ears and a red bow'),
+        ('jednorozec', 'Jednorožec', 'the head and shoulders of a white unicorn with a pastel pink and blue mane and a golden horn'),
+        ('konik', 'Koník', 'the head and shoulders of a chestnut horse with a dark mane and a red halter'),
+        ('korytnacka', 'Korytnačka', 'the head and shoulders of a green turtle with a small straw hat, a little of its shell showing'),
+        ('delfin', 'Delfín', 'the head and shoulders of a smiling blue dolphin with a white and red striped scarf'),
+        ('veverica', 'Veverička', 'the head and shoulders of a red squirrel with a bushy tail behind it and an acorn'),
+        ('vcielka', 'Včielka', 'the head and shoulders of a round friendly bee with small wings and tiny round spectacles'),
+        ('dinosaurus', 'Dinosaurus', 'the head and shoulders of a small green dinosaur with orange spikes and a yellow neckerchief'),
+        ('robot', 'Robot', 'the head and shoulders of a friendly rounded turquoise robot with two round lamp eyes and a small antenna'),
+    ]),
+    ('Dielňa', 'pozadie', 'hra-dielna', 'the inside wall of a cosy workshop seen straight from the front: calm light blue-grey boards, a narrow empty wooden shelf along the lower edge, a few very faint outlines of tools only near the left and right edges, soft light from the upper left'),
+    ('Kartový stôl', 'pozadie', 'hra-karty', 'a card table seen exactly from above: smooth deep green felt with a very soft glow in the middle and a narrow rounded walnut frame along the edges'),
+    ('Rub karty', 'pozadie', 'karta-rub', 'the back of a playing card as a full-surface ornament: a symmetrical, calm pattern of small leaves and flowers in deep green and cream, one larger round flower in the exact centre, the same border on all four sides'),
+]
