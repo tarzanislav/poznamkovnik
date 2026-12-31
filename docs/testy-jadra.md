@@ -367,7 +367,7 @@ Beží v `windows.yml` na skutočnom Windows (`src-tauri/nastroje/skuska_windows
 | W12 | Hlavné okno zavreté: písanie do lístka, odškrtnutie a pridanie na nákupnom lístku, potom násilné ukončenie aplikácie. | Text je v skrytom hlavnom okne do 100 ms, po novom spustení je v poznámke aj v nákupe všetko. |
 | W13 | Lístok posunutý myšou a šípkami, potom `--na-pozadi`; nové načítanie hlavnej stránky. | Je na tom istom mieste a rovnako veľký do 8 s aj s textom, hlavné okno sa neukáže a klávesnicu nevezme. Po načítaní je každý raz. |
 | W14 | Zmazaná poznámka a „Vrátiť“; kliknutie do lístka; Alt + F4; krížik. | Zmazaná z plochy zmizne a po vrátení je späť na mieste. Alt + F4 aj krížik lístok zložia, aplikácia beží a poznámka ostane. |
-| W15 | Desať lístkov: pamäť; hlavné okno cez ne a „Ukázať lístky“; Windows + D tam a späť; menšie rozlíšenie a návrat. | Najviac o 250 MB viac. Lístky idú pred okná, ale nie natrvalo. Po zobrazení plochy na nej ostanú a po návrate okien nezavadzajú. Na menšej obrazovke ich vidno celé a potom sú na svojom mieste. |
+| W15 | Päť lístkov, teda najviac, koľko sa dá: pamäť; hlavné okno cez ne a „Ukázať lístky“; Windows + D tam a späť; menšie rozlíšenie a návrat. | Najviac o 250 MB viac. Lístky idú pred okná, ale nie natrvalo. Po zobrazení plochy na nej ostanú a po návrate okien nezavadzajú. Na menšej obrazovke ich vidno celé a potom sú na svojom mieste. |
 
 ## Ručné skúšky na skutočných zariadeniach (pred 28. 12.)
 

@@ -18,7 +18,7 @@ export interface Listok {
 
 export const KLUC_LISTKOV = 'm12.listky'
 /** Viac ich plochu zakryje a každý je ďalšie okno prehliadača. */
-export const NAJVIAC_LISTKOV = 10
+export const NAJVIAC_LISTKOV = 5
 export const PREDVOLENA_FARBA = 3
 
 const jeCislo = (x: unknown, od: number, po: number): x is number => typeof x === 'number' && Number.isInteger(x) && x >= od && x <= po

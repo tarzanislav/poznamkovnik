@@ -37,7 +37,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use super::{chyba, listky_v_ponuke, system, Vysledok};
 
 /// Rovnaký strop má stránka (app/src/moduly/windows/listky.ts).
-const NAJVIAC: u8 = 10;
+const NAJVIAC: u8 = 5;
 const PREDPONA: &str = "listok-";
 /// Vlastná adresa lístkov. S `use_https_scheme` je to vo WebView2 `https://listok.localhost`.
 pub const ADRESA: &str = "listok";
@@ -343,7 +343,8 @@ fn tahaj(okno: WebviewWindow) -> Vysledok<()> {
     okno.start_dragging().map_err(|_| chyba("nejde"))
 }
 
-#[tauri::command(async)]
+/// Na hlavnom vlákne, teda po poradí: dva rýchle stlačenia by inak vyšli z toho istého miesta a jedno by sa stratilo.
+#[tauri::command]
 fn posun(okno: WebviewWindow, o: Posun) -> Vysledok<()> {
     let c = cislo(okno.label()).ok_or(chyba("nejde"))?;
     let h = okno.hwnd().map_err(|_| chyba("nejde"))?;

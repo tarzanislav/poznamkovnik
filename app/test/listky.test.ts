@@ -4,7 +4,7 @@ import type { OtvorenaPoznamka } from '@poznamkovnik/jadro'
 import { LoroDoc, LoroList, LoroMap, LoroText, UndoManager } from 'loro-crdt'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { type Listok, NAJVIAC_LISTKOV, overListky, prilep, PREDVOLENA_FARBA, zmen } from '../src/moduly/windows/listky'
 import { type DoListka, type OdListka, poRade, precitaj as precitajSpravu } from '../src/listok/spravy'
 import { type TextNaListku, textNaListku } from '../src/listok/text-na-listku'
@@ -116,6 +116,21 @@ describe('text na lístku a v hlavnom okne', () => {
     pis(doc, 5, ' dva')
     await listok.dopis()
     expect([precitaj(hlavny), s.stavy.at(-1)]).toEqual(['jeden dva', false])
+  })
+  it('neuložený text skúsi znova sám, aj keď už človek nič nenapíše', async () => {
+    vi.useFakeTimers()
+    try {
+      const { hlavny, doc, s } = spoj()
+      s.zlyha = true
+      pis(doc, 0, 'jeden')
+      await vi.advanceTimersByTimeAsync(100)
+      s.zlyha = false
+      expect(precitaj(hlavny)).toBe('')
+      await vi.advanceTimersByTimeAsync(5_100)
+      expect([precitaj(hlavny), s.stavy.at(-1)]).toEqual(['jeden', false])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 
