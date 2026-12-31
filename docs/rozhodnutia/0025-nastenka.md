@@ -123,6 +123,6 @@ Možnosti boli:
 - Verzia 0.5.0 druhy `osoba` a `jedalnicek` pozná a prijme, len ich nevie ukázať: na kartičke píše „Táto vec tu už nie je.“, v údajoch ostane všetko.
 - Verzia 0.4.0 v rodine nový dokument nečíta, ale nezmaže ho; po jej aktualizácii sú kartičky na mieste (`skusky/prechod.py`, j13).
 - Všetky tri druhy čiarových kódov prečítala nezávislá čítačka (512 náhodných a vybraných kódov, 31. 12.).
-- Pridávanie zvonku (zdieľaná fotka a snímky s jedným, hustým a tromi kódmi, schránka, Ctrl + V, pretiahnutie, Vrátiť, 320 bodov s dvojnásobným písmom): `skusky/skusky.py`, časť b6; pravidlá a stropy `app/test/pridat.test.ts` a `scripts/test/pomocny-skript.test.ts`.
+- Pridávanie zvonku (zdieľaná fotka a snímky s jedným, hustým a tromi kódmi, schránka, Ctrl + V, pretiahnutie, Vrátiť, 320 bodov s dvojnásobným písmom): `skusky/skusky.py`, časť b5 (`pridat_zvonku`); pravidlá a stropy `app/test/pridat.test.ts` a `scripts/test/pomocny-skript.test.ts`.
 - **Neoverené:** skutočná ponuka zdieľania v Androide (web aj aplikácia), schránka na iPhone a v aplikácii pre Android, čiarový kód z fotky (`BarcodeDetector` na stroji so skúškami nie je).
 - Celá cesta medzi dvoma telefónmi vrátane skenovania z tabule: `skusky/skusky.py`, časť b5.

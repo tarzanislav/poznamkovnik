@@ -10,6 +10,7 @@
   import { sleduj } from '../../lib/sleduj.svelte'
   import { oznam, oznamChybu } from '../../lib/toasty.svelte'
   import { txt, vzhlad } from '../../lib/vzhlad.svelte'
+  import { zameraj } from '../../lib/zameraj'
   import { predvolenyZoznam } from '../../moduly/nakupy/pridanie'
   import { menoWifi } from '../../moduly/nastenka/logika'
   import { videna } from '../../moduly/nastenka/videna'
@@ -29,6 +30,14 @@
   const MODUL = { spolocna: 'nastenka', moja: 'nastenka', nakup: 'nakupy', poznamka: 'poznamky', pripomienka: 'pripomienky', recept: 'recepty' } as const
   const lista = sledujListu()
   const rodina = sleduj(() => jadro().rodina.priestor)
+
+  /** Okno sa mohlo zavrieť, kým sa fotka čítala alebo ukladala; druhý raz by zavretie patrilo už ďalšej veci. */
+  let skoncene = false
+  function skonci() {
+    if (skoncene) return
+    skoncene = true
+    hotovo()
+  }
 
   // ── čo to je ──
   const prislo = untrack(() => co)
@@ -53,7 +62,7 @@
     if (prisli.length > fotky.length || !kody) oznamChybu(prisli.length > 0 && obrazky(prisli).length === 0 ? ftxt().lenObrazky : ftxt().neotvorila)
     if (!kody) {
       fotka = undefined
-      if (!zTextu) return hotovo()
+      if (!zTextu) return skonci()
       return void (veci = [zTextu])
     }
     veci = [...kody.flatMap((k) => vecZKodu(k.text, k.typ) ?? []), { druh: 'fotka', text: zTextu?.text ?? '', fotky }, ...(zTextu?.druh === 'odkaz' ? [zTextu] : [])]
@@ -78,7 +87,7 @@
     if (uklada || !vec) return
     uklada = id
     try {
-      if (await pocas('zapis', () => praca(vec))) hotovo()
+      if (await pocas('zapis', () => praca(vec))) skonci()
     } catch {
       oznamChybu()
     } finally {
@@ -90,7 +99,9 @@
 
   /** Zavreté bez výberu: nič sa neuložilo a dá sa to vziať späť. */
   export function zahod(): void {
-    hotovo()
+    skonci()
+    // Ukladanie už beží a povie o sebe samo.
+    if (uklada !== undefined) return
     oznam(pdtxt().nic, { akcia: { text: pdtxt().otvoritZnova, spusti: () => prijmi(prislo) } })
   }
 
@@ -101,7 +112,10 @@
     if (!vec || zaostrene) return
     zaostrene = true
     // S klávesnicou stačí Enter. V telefóne by bol okolo dlaždice len zbytočný rám; čítačka tam začne náhľadom.
-    void tick().then(() => (matchMedia('(pointer: fine)').matches ? dlazdice?.querySelector('button') : nahlad)?.focus({ preventScroll: true }))
+    void tick().then(() => {
+      if (matchMedia('(pointer: fine)').matches) dlazdice?.querySelector('button')?.focus({ preventScroll: true })
+      else if (nahlad.isConnected) zameraj(nahlad)
+    })
   })
   const skupina = $props.id()
   /** Riadok pri voľbe medzi kódmi a fotkou. */
@@ -117,7 +131,7 @@
 </script>
 
 <div class="kam" aria-busy={vec === undefined || uklada !== undefined}>
-  <div class="nahlad" tabindex="-1" role="group" bind:this={nahlad}>
+  <div class="nahlad" role="group" bind:this={nahlad}>
     {#if adresa && (vec === undefined || vec.druh === 'fotka' || veci!.length > 1)}<img src={adresa} alt="" draggable="false" onerror={() => (adresa = undefined)} />{/if}
     <div class="slova">
       {#if vec?.druh === 'odkaz'}
@@ -185,7 +199,6 @@
     padding: 10px 12px;
     border-radius: 14px;
     background: var(--papier-2);
-    outline: none;
     gap: 12px;
   }
   img {
@@ -316,12 +329,13 @@
     line-height: 1.25;
     overflow-wrap: anywhere;
   }
+  /* „Напоминание“ sa vedľa znaku pri dvojnásobnom písme na úzkom telefóne inak nezmestí v celku. */
   li b {
-    font-size: var(--p-2);
+    font-size: min(var(--p-2), 7vw);
     font-weight: 620;
   }
   .prva b {
-    font-size: var(--p-3);
+    font-size: min(var(--p-3), 7.4vw);
   }
   li button:disabled {
     opacity: 0.5;

@@ -2,17 +2,19 @@
 // „Vložiť skopírované“, Ctrl + V mimo poľa a pretiahnutie myšou. Schránka sa číta len po ťuknutí, nikdy sama.
 
 import { mount } from 'svelte'
-import { oznam } from '../../lib/toasty.svelte'
+import { oznam, zavriToast } from '../../lib/toasty.svelte'
+import { pocas } from '../../lib/pokoj'
 import { premietanie } from '../../lib/premietanie.svelte'
 import { prijmi } from '../../lib/prijate.svelte'
 import { obrazky, zoSchranky } from '../../moduly/poznamky/fotky'
 import { videna } from '../../moduly/nastenka/videna'
 import type { Prijate } from '../../platforma/rozhranie'
 import { kodyZObrazka } from './kod-z-obrazka'
+import type { VidenaNastenka } from '../../moduly/nastenka/zdroje.svelte'
 import Pretiahnutie from './Pretiahnutie.svelte'
 import { pdtxt } from './texty.svelte'
 import { naNastenku } from './uloz'
-import { NAJVIAC_ZNAKOV, vecZTextu } from './veci'
+import { NA_KARTICKU, NAJVIAC_ZNAKOV, vecZTextu } from './veci'
 
 /** Čo je v schránke pri vložení alebo v ruke pri pretiahnutí; HTML sa nečíta. `undefined`: nič, s čím si vieme poradiť. */
 export function zPrenosu(d: Pick<DataTransfer, 'files' | 'getData'> | null): Prijate | undefined {
@@ -29,13 +31,21 @@ export function zPrenosu(d: Pick<DataTransfer, 'files' | 'getData'> | null): Pri
 export async function zachyt(co: Prijate): Promise<void> {
   const v = videna.teraz
   if (!v) return prijmi(co)
+  // Dvanásťmegapixelová fotka sa zmenšuje aj sekundu; človek má vidieť, že sa niečo deje.
+  const priebeh = co.fotky && oznam(pdtxt().uklada, { trvaly: true })
+  const hotovo = await pocas('fotka', () => naVidenu(co, v)).catch(() => false)
+  if (priebeh !== undefined) zavriToast(priebeh)
+  if (!hotovo) prijmi(co)
+}
+
+/** `false`: rozhodnúť musí človek v okne. Pri obrázku s kódom to, čo z neho chce; čo sa nezmestilo alebo neuložilo, skúsi znova; čo sa neotvorilo, okno povie a zavrie sa. */
+async function naVidenu(co: Prijate, v: VidenaNastenka): Promise<boolean> {
   const fotky = await co.fotky
   const kody = fotky?.length === 1 ? await kodyZObrazka(fotky[0]!) : []
-  // Aj obrázok, ktorý sa nedá otvoriť, vybaví okno: povie to a zavrie sa.
-  if (!kody || kody.length > 0) return prijmi({ ...co, ...(fotky ? { fotky } : {}) })
+  if (!kody || kody.length > 0) return false
   const vec = fotky ? ({ druh: 'fotka', text: co.text, fotky } as const) : vecZTextu(co.text)
-  // Čo sa na nástenku nezmestilo alebo neuložilo, ostane v okne na ďalší pokus.
-  if (!vec || (vec.druh === 'text' && vec.text.length > 2000) || !(await naNastenku(vec, { priestor: v.priestor, nastenka: v.nastenka.id, spolocna: v.spolocna }))) prijmi({ ...co, ...(fotky ? { fotky } : {}) })
+  if (!vec || (vec.druh === 'text' && vec.text.length > NA_KARTICKU)) return false
+  return naNastenku(vec, { priestor: v.priestor, nastenka: v.nastenka.id, spolocna: v.spolocna })
 }
 
 const jePole = (p: EventTarget | null): boolean => p instanceof Element && p.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])') !== null

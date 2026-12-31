@@ -722,6 +722,9 @@ def skuska_b5(s: Skuska) -> None:
     poslane = [d for x in (mama, dcera) for (smer, _, d) in x.ramce if smer == "von"]
     s.over(len(mama.ramce) > pred and len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z nástenky neodišlo čitateľné")
     s.bez_chyb()
+    for z in s.zariadenia:
+        z.zatvor()
+    pridat_zvonku(s)
 
 
 def snimka_obrazovky(kam: Path, kody: list[tuple[str, int, int, int]], tmava: bool = False) -> bytes:
@@ -766,8 +769,8 @@ PRENOS = """async ([druh, kam, subory, texty]) => {
 }"""
 
 
-def skuska_b6(s: Skuska) -> None:
-    """Pridať čokoľvek na dve ťuknutia (0025): zdieľaná fotka a snímka s QR kódom, schránka, Ctrl+V, pretiahnutie a Vrátiť."""
+def pridat_zvonku(s: Skuska) -> None:
+    """Druhá polovica časti b5. Pridať čokoľvek na dve ťuknutia (0025): zdieľaná fotka a snímka s QR kódom, schránka, Ctrl+V, pretiahnutie a Vrátiť."""
     from PIL import Image
 
     ODKAZ, DLHY = "https://skola-skuska.example/jedalen", "https://skola-skuska.example/vylet?trieda=7B&formular=prihlaska-na-vylet-do-tatier&rok=2027"
@@ -806,10 +809,10 @@ def skuska_b6(s: Skuska) -> None:
     schranka = lambda z, text: z.s.evaluate("(t) => navigator.clipboard.writeText(t)", text)  # noqa: E731
     obrazok_do_schranky = lambda z, b: z.s.evaluate("async (d) => navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([Uint8Array.from(atob(d), (c) => c.charCodeAt(0))], { type: 'image/png' }) })])", b64(b))  # noqa: E731
 
-    mama = s.nove("mama").otvor()
+    mama = s.nove("mama-zvonku").otvor()
     mama.zacni()
     zaloz_rodinu(mama, "Mama", "Doma")
-    otec = s.nove("otec", telefon=False).otvor()
+    otec = s.nove("otec-zvonku", telefon=False).otvor()
     pridaj_clena(mama, otec, "Otec")
     cakaj(lambda: mama.s.evaluate("!!navigator.serviceWorker.controller"), "pomocný skript", 60)
     poziadavky: list[str] = []
@@ -2750,6 +2753,17 @@ def skuska_r(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/nakupy'")
         z.s.locator(".kupene-hlava").wait_for()
         pozri(f"{j} nákup")
+        z.s.evaluate("location.hash = '#/nastenka'")
+        z.s.locator(".posun section ol").wait_for()
+        pozri(f"{j} prázdna nástenka")
+        z.s.locator(".hore .hlavne").click()
+        okno_a_spat(f"{j} nová kartička")
+        z.s.evaluate("location.hash = '#/nakupy'")
+        z.s.locator(".kupene-hlava").wait_for()
+        z.s.evaluate(PRENOS, ["paste", "#obsah", [], {"text/plain": VETA[j]}])
+        dialog().locator("[data-kam]").first.wait_for()
+        okno_a_spat(f"{j} Kam to dáme?")
+        z.s.locator(".toast .zavri").last.click()
         z.s.locator(".vec .tl-ikona").first.click()
         okno_a_spat(f"{j} úprava veci")
         z.s.locator(".stav-zoznamu .tl").click()
@@ -5693,8 +5707,10 @@ def skuska_n2(s: Skuska) -> None:
     okno.get_by_role("button", name="Hotovo").click()
     z.chod("poznamky")
     z.s.locator(".zapisat").click()
+    okno.locator("textarea").fill("niečo")
     okno.get_by_role("radio", name="Poznámka", exact=True).wait_for()
     s.over(okno.get_by_role("radio", name="Nápad", exact=True).count() == 0, "vypnutý modul sa v rýchlom zápise neponúka")
+    okno.locator("textarea").fill("")
     z.zavri_okno()
     s.bez_chyb()
 
@@ -6079,7 +6095,7 @@ def skuska_u3(s: Skuska) -> None:
 
 
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_b4, skuska_b5, skuska_b6, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_b4, skuska_b5, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
 )}
 ZOSTAVA = Path()
 
