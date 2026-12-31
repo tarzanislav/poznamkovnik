@@ -3,7 +3,7 @@ import json, html, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from jedla import J, TRETIA_VARKA
-from menu import CASTI_A_RODINA, HRY, HRY_DRUHE, MENU, OBDOBIA, POZADIA, SCENY_OBRAZOVIEK, STOLY, STROJE, VYZVY
+from menu import CASTI_A_RODINA, DOPLNKY, HRY, HRY_DRUHE, MENU, OBDOBIA, POZADIA, SCENY_OBRAZOVIEK, STOLY, STROJE, VYZVY
 from symboly import BIELE, FAREBNE, SCENY
 R = Path(__file__).resolve().parents[3]
 z = json.load(open(R/'obsah/recepty/zbierka.json')); z = z.get('recepty', z)
@@ -244,9 +244,10 @@ for i, nazov in enumerate(('Rýchle hlavné jedlá', 'Z panvice a z rúry', 'Ša
 for nazov, polozky in HRY_DRUHE: harok('Hry', 'ikona-plasticka', nazov, polozky)
 for nazov, id_, popis in STOLY: harok('Hry', 'pozadie', nazov, [(id_, nazov, popis)])
 for nazov, d, *co in STROJE: harok('Hry a rodina', d, nazov, co[0] if d != 'pozadie' else [(co[0], nazov, co[1])])
+for nazov, d, polozky in DOPLNKY: harok('Doplnky', d, nazov, polozky)
 
 #: Hárky, ktoré sú už nakreslené, sa nikdy neprepisujú, ani keď sa zmení poradie receptov v zbierke.
-NAKRESLENE = 76
+NAKRESLENE = 81
 SUBOR = Path(__file__).parents[1]/'harky.json'
 harky[:NAKRESLENE] = json.load(open(SUBOR))[:NAKRESLENE]
 json.dump(harky, open(SUBOR,'w'), ensure_ascii=False, indent=1)

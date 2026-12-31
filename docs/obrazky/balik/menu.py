@@ -274,3 +274,43 @@ STROJE = [
     ('Kartový stôl', 'pozadie', 'hra-karty', 'a card table seen exactly from above: smooth deep green felt with a very soft glow in the middle and a narrow rounded walnut frame along the edges'),
     ('Rub karty', 'pozadie', 'karta-rub', 'the back of a playing card as a full-surface ornament: a symmetrical, calm pattern of small leaves and flowers in deep green and cream, one larger round flower in the exact centre, the same border on all four sides'),
 ]
+
+#: Siedmy balík: čo po prerobení vzhľadu ešte chýba (hárky 82 až 84).
+DOPLNKY = [
+    ('Doplnky aplikácie', 'ikona-plasticka', [
+        ('agenda', 'Najbližších 7 dní', 'a small desk calendar with a blue header, seven coloured squares without any numbers, one of them circled in red. Main colour: blue'),
+        ('ine', 'Iný termín', 'a cardboard folder with a coloured ribbon and a wooden rubber stamp on top. Main colours: folder yellow and wood'),
+        ('obnova', 'Vrátiť zo súboru', 'an open cardboard folder from which a green curved arrow brings back two cream sheets of paper. Main colours: cardboard and green'),
+        ('novinky', 'Čo je nové', 'an open sky blue envelope with small paper stars and one golden star flying out. Main colours: sky blue and gold'),
+        ('verzia', 'Nová verzia', 'a small parcel in brown paper with a green ribbon and a round green arrow around it. Main colours: brown and green'),
+        ('napis', 'Napíš nám', 'a rounded blue post box with a yellow envelope half inside. Main colours: blue and yellow'),
+        ('klavesy', 'Klávesové skratky', 'three plump keyboard keys with blank tops, two cream and one green, pushed close together. Main colours: cream and green'),
+        ('odoslane', 'Odoslané', 'a plump white-blue cloud with a big green tick in front. Main colours: light blue and green'),
+        ('caka', 'Čaká na odoslanie', 'a plump light blue cloud with a small wooden hourglass in front. Main colours: light blue and wood'),
+        ('bez-internetu', 'Bez internetu', 'a plump grey-blue cloud with an unplugged orange cable in front. Main colours: grey-blue and orange'),
+        ('kupene', 'Kúpené', 'a full paper shopping bag with a round green tag showing a tick. Main colours: kraft brown and green'),
+        ('hry', 'Hry', 'a wooden chess pawn beside a big rounded red die with white dots and one blue round counter. Main colours: red, wood and blue'),
+    ]),
+    ('Titulky hier, druhá časť', 'ikona-plasticka', [
+        ('pavuk', 'Pavúk', 'a friendly small black spider with big eyes sitting on a blank cream playing card. Main colours: cream and black'),
+        ('volne-polia', 'Voľné polia', 'four empty wooden card holders in a row, one of them with a blank card showing a red heart shape. Main colours: wood and red'),
+        ('pyramida', 'Pyramída', 'a small pyramid built from blank cream playing cards showing only simple heart and leaf shapes. Main colours: cream and red'),
+        ('prsi', 'Prší', 'two blank playing cards under a small open blue umbrella with a few raindrops. Main colours: blue and cream'),
+        ('sedma', 'Sedma', 'a fan of three blank cards showing one acorn, one green leaf and one golden bell shape. Main colours: cream, green and gold'),
+        ('dielna', 'Dielňa', 'a wooden ramp, a brass gear wheel and a red ball about to roll down. Main colours: wood, brass and red'),
+        ('osemsmerovka', 'Osemsmerovka', 'a small wooden tray with blank cream tiles, four of them in a diagonal row coloured green, and a pencil. Main colours: cream and green'),
+        ('mlyn', 'Mlyn', 'a small wooden board with three carved nested squares and six round pieces, three light and three dark. Main colour: wood'),
+        ('ovocie', 'Ovocný sad', 'a wooden crate split into four compartments with an apple, a pear, cherries and a plum. Main colours: wood and fruit colours'),
+        ('potrubie', 'Potrubie', 'three thick copper pipe pieces joined together with a drop of water at the end. Main colours: copper and blue'),
+        ('akvarium', 'Akvárium', 'a round glass fish bowl with one orange fish and a green water plant. Main colours: aqua and orange'),
+        ('kocky', 'Kocky', 'two plump cream dice with coloured dots and a small leather cup lying behind them. Main colours: cream and brown'),
+    ]),
+    ('Obrazovky, druhá časť', 'scena-plasticka', [
+        ('prazdne-pripomienky', 'Nič nečaká', 'a golden hand bell sleeping on a soft striped cushion under a tiny blanket'),
+        ('prazdne-vyber', 'Vyber poznámku', 'an open notebook with blank cream pages, a fountain pen and a mug on a green cloth'),
+        ('zaciatok-moje', 'Moje zariadenie', 'a phone with a plain mint screen on a wooden stand with a blank name tag and a small plant'),
+        ('zaciatok-rodina', 'Rodinné zariadenie', 'two phones with plain coloured screens leaning on each other and a big red heart between them'),
+        ('zaciatok-spolocne', 'Spoločný tablet', 'a tablet with a plain cream screen on a kitchen stand beside a bowl of apples'),
+        ('zaciatok-kluc', 'Mám záchranný kód', 'a golden key on a red string hanging from a small wooden hook, a folded cream card below it'),
+    ]),
+]
