@@ -125,6 +125,7 @@ export function daSaVyhrat(s: StavKariet, v: Volby): boolean {
 }
 
 export const PASIANS: Pravidla = {
+  zaciatokCiela: 'A',
   stlpcov: 7,
   miesta: [
     { stlpec: 0, rad: 0 },

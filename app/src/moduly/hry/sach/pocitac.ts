@@ -2,7 +2,7 @@
 // Súper v šachu: alfa-beta s postupným prehlbovaním, pamäťou pozícií a dopočítaním braní. Ľahký vidí len jeden ťah
 // dopredu a často sa pomýli, aby ho porazilo aj dieťa; stredný vidí výmeny; ťažký premýšľa do vypršania času.
 
-import type { Hladanie } from '../doska/hladanie'
+import type { Hladanie } from '../hladanie'
 import { cele, type Nahoda } from '../nahoda'
 import { CENA, kam, KRAL, odkial, premena, Sach, type Tah } from './pravidla'
 

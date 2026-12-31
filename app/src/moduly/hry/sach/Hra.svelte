@@ -3,7 +3,7 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
   import Doska, { type Znacka } from '../doska/Doska.svelte'
-  import { premysli } from '../doska/hladanie'
+  import { premysli } from '../hladanie'
   import Hrac from '../doska/Hrac.svelte'
   import Stolik from '../doska/Stolik.svelte'
   import { vybuch } from '../iskry'

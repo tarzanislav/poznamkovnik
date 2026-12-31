@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Spoločný základ kartových hier pre jedného: kopy na stole, presun a dohoda medzi pravidlami a kresleným stolom.
 
+import type { Hladanie } from '../hladanie'
 import type { Nahoda } from '../nahoda'
 
 export type DruhKopy = 'stol' | 'ciel' | 'zasoba' | 'odpad' | 'volne'
@@ -23,6 +24,7 @@ export interface Presun {
   readonly od: number
   readonly na: number
 }
+export type Rada = Presun | 'zasoba' | undefined
 export type Volby = Readonly<Record<string, string>>
 
 export interface MiestoKopy {
@@ -35,6 +37,8 @@ export interface MiestoKopy {
 export interface Pravidla {
   readonly stlpcov: number
   readonly miesta: readonly MiestoKopy[]
+  /** Znak na prázdnom cieli: čím sa začína. */
+  readonly zaciatokCiela: 'A' | 'K'
   rozdaj(r: Nahoda, volby: Volby): StavKariet
   smieVziat(s: StavKariet, z: number, od: number): boolean
   smiePolozit(s: StavKariet, p: Presun): boolean
@@ -42,8 +46,8 @@ export interface Pravidla {
   poPresune(s: StavKariet): StavKariet
   /** Ťuknutie na zásobu; `undefined` = nejde. */
   zoZasoby?(s: StavKariet, volby: Volby): StavKariet | undefined
-  /** Najrozumnejší ďalší ťah alebo `'zasoba'`; `undefined` = niet kam ísť. */
-  rada(s: StavKariet, volby: Volby): Presun | 'zasoba' | undefined
+  /** Najrozumnejší ďalší ťah alebo `'zasoba'`; `undefined` = niet kam ísť. Dlhé hľadanie je generátor po kúskoch. */
+  rada(s: StavKariet, volby: Volby): Rada | Hladanie<Rada>
   /** Karta, ktorá môže ísť na cieľ sama. `vsetko` aj vtedy, keď by sa ešte mohla hodiť. */
   samo?(s: StavKariet, vsetko: boolean): Presun | undefined
   /** Zvyšok sa už dá doložiť bez premýšľania. */

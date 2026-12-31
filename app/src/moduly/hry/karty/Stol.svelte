@@ -4,6 +4,7 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
   import { oznam } from '../../../lib/toasty.svelte'
+  import { premysli } from '../hladanie'
   import { nahodaZo, novyZarodok } from '../nahoda'
   import Nastroj from '../Nastroj.svelte'
   import { animuj, malyPohyb, pockaj } from '../pohyb'
@@ -72,7 +73,7 @@
       const vejar = p.miesta[n]!.vejar
       const pocet = kopa.karty.length
       // Dlhý stĺpec sa stlačí, aby sa celý zmestil na stôl.
-      const [rub, lic] = [kw * 0.2, kw * (vyska > kh * 7 ? 0.62 : 0.5)]
+      const [rub, lic] = [kw * 0.2, kw * (vyska > kh * 9 ? 0.72 : vyska > kh * 7 ? 0.62 : 0.5)]
       const licom = Math.max(0, pocet - kopa.rubom - 1)
       const chce = Math.min(kopa.rubom, pocet - 1) * rub + licom * lic
       const stlac = vejar === 'dole' && chce > 0 ? Math.min(1, (vyska - yKopy(n) - kh - 8) / chce) : 1
@@ -194,8 +195,16 @@
     zahraj('spat')
     uloz()
   }
-  function porad() {
-    const r = p.rada(stav, volby)
+  let hlada = $state(false)
+  async function porad() {
+    const pre = stav
+    let r = p.rada(pre, volby)
+    if (typeof r === 'object' && 'next' in r) {
+      hlada = true
+      r = await premysli(r, 6000, () => !zije || stav !== pre)
+      hlada = false
+      if (stav !== pre || !zije) return
+    }
     if (!r) return void (zahraj('zle'), oznam(t.nietTahu))
     zahraj('pomoc')
     rada = r === 'zasoba' ? { karty: new Set(stav.kopy[zasoba]!.karty.slice(-1)), kopa: zasoba } : { karty: new Set([...stav.kopy[r.z]!.karty.slice(r.od), ...stav.kopy[r.na]!.karty.slice(-1)]), kopa: r.na, tah: r }
@@ -302,7 +311,7 @@
           </button>
         {:else if p.miesta[i]!.vejar !== 'vpravo'}
           <span class="miesto" class:rada={rada?.kopa === i} style:transform="translate({xKopy(i)}px, {yKopy(i)}px)" aria-hidden="true">
-            {#if kopa.druh === 'ciel'}<b>A</b>{/if}
+            {#if kopa.druh === 'ciel'}<b>{p.zaciatokCiela}</b>{/if}
           </span>
         {/if}
       {/each}
@@ -328,7 +337,7 @@
   </div>
   <div class="nastroje">
     <Nastroj ikona="spat" text={s.vratit} klik={vrat} vypnute={spat.length === 0 || hotovo} />
-    <Nastroj ikona="pomoc" text={s.pomoc} klik={porad} vypnute={hotovo || samoBezi} />
+    <Nastroj ikona="pomoc" text={s.pomoc} klik={porad} vypnute={hotovo || samoBezi || hlada} />
     {#if p.samo}<Nastroj ikona="hore" text={t.dolozit} klik={() => void dokladaj(true)} vypnute={!daSaDolozit || hotovo} />{/if}
   </div>
 </div>

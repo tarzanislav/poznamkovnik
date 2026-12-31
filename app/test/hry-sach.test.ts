@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest'
-import { hned } from '../src/moduly/hry/doska/hladanie'
+import { hned } from '../src/moduly/hry/hladanie'
 import { nahodaZo } from '../src/moduly/hry/nahoda'
 import { menoPola, naPole, prehraj, zPola } from '../src/moduly/hry/sach/partia'
 import { najdiTah } from '../src/moduly/hry/sach/pocitac'

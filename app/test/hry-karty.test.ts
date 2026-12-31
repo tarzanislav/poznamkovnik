@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MPL-2.0
 import { describe, expect, it } from 'vitest'
+import { hned } from '../src/moduly/hry/hladanie'
 import { cervena, farba, hodnota } from '../src/moduly/hry/karty/karty'
-import { jeStav, najlepsieMiesto, type Pravidla, type StavKariet, urob } from '../src/moduly/hry/karty/pasians'
+import { jeStav, najlepsieMiesto, type Pravidla, type Rada, type StavKariet, urob } from '../src/moduly/hry/karty/pasians'
 import { nahodaZo } from '../src/moduly/hry/nahoda'
 import { CIEL, daSaVyhrat, ODPAD, PASIANS, STOL, ZASOBA } from '../src/moduly/hry/pasians/logika'
+import { PAVUK } from '../src/moduly/hry/pavuk/logika'
+import { najviacNaraz, VOLNE_POLIA, vyries } from '../src/moduly/hry/volne/logika'
 
 const vsetky = (s: StavKariet) => s.kopy.flatMap((k) => k.karty).sort((a, b) => a - b)
 /** Karty písané skratkou: „s1“ srdcové eso, „k“ káry, „z“ kríže, „p“ piky. */
@@ -13,7 +16,7 @@ const K = (x: string) => 'skzp'.indexOf(x[0]!) * 13 + Number(x.slice(1)) - 1
 function dohraj(p: Pravidla, s: StavKariet, volby: Record<string, string>, najviac = 800): StavKariet {
   const karty = vsetky(s).join()
   for (let i = 0; i < najviac && !p.vyhra(s); i++) {
-    const t = p.rada(s, volby)
+    const t = p.rada(s, volby) as Rada
     if (!t) return s
     if (t === 'zasoba') s = p.zoZasoby!(s, volby)!
     else {
@@ -65,6 +68,73 @@ describe('pasians', () => {
     expect(PASIANS.smieVziat(s, ODPAD, 0)).toBe(false)
     while (s.kopy[ZASOBA]!.karty.length > 0) s = PASIANS.zoZasoby!(s, { tahanie: 'tri' })!
     expect(PASIANS.zoZasoby!(s, { tahanie: 'tri' })!.kopy[ZASOBA]!.karty).toEqual(pred)
+  })
+})
+
+describe('pavúk', () => {
+  it('rozdá 54 kariet, ostane päť pridaní; farieb je toľko, koľko sa vybralo', () => {
+    for (const [farby, n] of [['jedna', 1], ['dve', 2], ['styri', 4]] as const) {
+      const s = PAVUK.rozdaj(nahodaZo(3), { farby })
+      expect(s.kopy.slice(9).map((k) => k.karty.length)).toEqual([6, 6, 6, 6, 5, 5, 5, 5, 5, 5])
+      expect(s.kopy[0]!.karty).toHaveLength(50)
+      expect(new Set(vsetky(s)).size).toBe(104)
+      expect(new Set(vsetky(s).map(farba)).size).toBe(n)
+    }
+  })
+  const stol = (...stlpce: string[][]): StavKariet => {
+    const s = PAVUK.rozdaj(nahodaZo(1), {})
+    return { ...s, kopy: s.kopy.map((k, i) => ({ ...k, rubom: 0, karty: i >= 9 ? (stlpce[i - 9] ?? []).map(K) : [] })) }
+  }
+  it('naraz sa berie len rad jednej farby, položiť sa dá na ktorúkoľvek farbu', () => {
+    const s = stol(['p9', 'p8', 's7'], ['k10'], ['p8', 'p7'])
+    expect(PAVUK.smieVziat(s, 9, 2)).toBe(true)
+    expect(PAVUK.smieVziat(s, 9, 1)).toBe(false)
+    expect(PAVUK.smieVziat(s, 11, 0)).toBe(true)
+    expect(PAVUK.smiePolozit(s, { z: 11, od: 0, na: 9 })).toBe(false)
+    expect(PAVUK.smiePolozit(stol(['p9'], ['k10']), { z: 9, od: 0, na: 10 })).toBe(true)
+  })
+  it('hotový rad od kráľa po eso sa odloží sám a odkryje kartu pod ním', () => {
+    const rad = Array.from({ length: 12 }, (_, i) => `p${13 - i}`)
+    const zaklad = stol(['k5', ...rad], ['p1'])
+    const s = urob(PAVUK, { ...zaklad, kopy: zaklad.kopy.map((k, i) => (i === 9 ? { ...k, rubom: 1 } : k)) }, { z: 10, od: 0, na: 9 })
+    expect(s.kopy[1]!.karty).toHaveLength(13)
+    expect(s.kopy[9]).toMatchObject({ karty: [K('k5')], rubom: 0 })
+  })
+  it('pridať sa dá, len keď nie je prázdny stĺpec', () => {
+    const s = PAVUK.rozdaj(nahodaZo(1), {})
+    expect(PAVUK.zoZasoby!(s, {})!.kopy[0]!.karty).toHaveLength(40)
+    expect(PAVUK.zoZasoby!({ ...s, kopy: s.kopy.map((k, i) => (i === 9 ? { ...k, karty: [], rubom: 0 } : k)) }, {})).toBeUndefined()
+  })
+  it('rada sa drží pravidiel a pri jednej farbe zvyčajne vyhrá', () => {
+    let vyhier = 0
+    for (let z = 1; z <= 12; z++) if (PAVUK.vyhra(dohraj(PAVUK, PAVUK.rozdaj(nahodaZo(z), { farby: 'jedna' }), {}, 400))) vyhier++
+    expect(vyhier).toBeGreaterThan(8)
+  })
+})
+
+describe('voľné polia', () => {
+  it('koľko kariet sa presunie naraz', () => {
+    const s = VOLNE_POLIA.rozdaj(nahodaZo(1), {})
+    expect(najviacNaraz(s, 9)).toBe(5)
+    const jeden = { ...s, kopy: s.kopy.map((k, i) => (i === 15 ? { ...k, karty: [] } : k)) }
+    expect(najviacNaraz(jeden, 9)).toBe(10)
+    expect(najviacNaraz(jeden, 15)).toBe(5)
+  })
+  it('počítač vie vyriešiť bežné rozdania a rada k riešeniu dovedie', () => {
+    let vyriesene = 0
+    for (let z = 1; z <= 6; z++) {
+      const s = VOLNE_POLIA.rozdaj(nahodaZo(z), {})
+      const cesta = hned(vyries(s, 40)) ?? hned(vyries(s, 160))
+      if (!cesta) continue
+      vyriesene++
+      let x = s
+      for (const t of cesta) {
+        expect(VOLNE_POLIA.smieVziat(x, t.z, t.od) && VOLNE_POLIA.smiePolozit(x, t)).toBe(true)
+        x = urob(VOLNE_POLIA, x, t)
+      }
+      expect(VOLNE_POLIA.vyhra(x)).toBe(true)
+    }
+    expect(vyriesene).toBe(6)
   })
 })
 
