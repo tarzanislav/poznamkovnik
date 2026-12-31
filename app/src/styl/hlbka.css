@@ -1,0 +1,64 @@
+/* SPDX-License-Identifier: MPL-2.0
+ *
+ * Hĺbka: kto má aký tieň, hranu a prechod povrchu. Hodnoty sú v tokeny.css, tu sa len rozdeľujú.
+ * Lístky vo Windows (listok/) tento súbor nemajú, ostávajú ploché.
+ * Tieň má celá karta, nikdy nie riadok zoznamu, a nikdy sa neanimuje; stlačené tlačidlo sa len posunie. */
+
+html {
+  background: var(--stol);
+}
+body {
+  background:
+    radial-gradient(90% 60% at 0 0, var(--ziara), transparent),
+    linear-gradient(var(--stol), var(--stol-dole));
+}
+
+/* leží */
+.harok {
+  background-image: var(--povrch);
+  box-shadow: var(--hrana), var(--tien-1);
+}
+
+/* vystupuje */
+.tl:not(.tiche) {
+  background-image: var(--lesk);
+  box-shadow: var(--hrana), var(--tien-2);
+}
+.tl.hlavne {
+  background-image: var(--lesk-pera);
+}
+.tl:active:not(:disabled) {
+  box-shadow: var(--vtlacene);
+  transform: translateY(1px);
+}
+.tl:disabled {
+  box-shadow: none;
+}
+
+/* vznáša sa: hlavné tlačidlo „Zapísať“ s odleskom vlastnej farby */
+.zapisat,
+.zapis {
+  background: var(--lesk-pera), var(--pero);
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.28),
+    0 2px 4px oklch(20% 0.03 var(--h) / 0.25),
+    0 12px 22px -8px color-mix(in oklab, var(--pero) 62%, transparent);
+  transition: transform var(--rychlo);
+}
+:is(.zapisat, .zapis):hover {
+  background-color: var(--pero-silne);
+}
+:is(.zapisat, .zapis):active {
+  background-color: var(--pero-silne);
+  box-shadow: var(--vtlacene);
+  transform: translateY(2px);
+}
+
+@media print {
+  body,
+  .harok,
+  .tl {
+    background-image: none;
+    box-shadow: none;
+  }
+}

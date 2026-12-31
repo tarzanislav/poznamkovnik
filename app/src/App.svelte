@@ -623,15 +623,10 @@
     min-height: 56px;
     padding: 0 22px 0 18px;
     border: 0;
-    border-radius: 18px;
-    background: var(--pero);
+    border-radius: 20px;
     color: var(--na-pere);
-    box-shadow: var(--tien-2);
     font-size: var(--p-3);
     font-weight: 640;
-  }
-  .zapisat:active {
-    background: var(--pero-silne);
   }
   .preskoc {
     position: fixed;

@@ -12,6 +12,7 @@
   import { htxt } from './texty.svelte'
   import Uloha from './Uloha.svelte'
   import type { Spolocne } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { spolocne, nazov }: { spolocne: Spolocne; nazov: string } = $props()
 
@@ -31,7 +32,7 @@
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="prehlad" velkost={30} obraz="blok-agenda" />{nazov}</h2>
   {#each dni as d (d.datum)}
     <h3 class:dnes={d.datum === spolocne.dnes}>{velkeZaciatocne(denSlovom(d.datum, spolocne.cas.teraz, txt().kod, ptxt()))}</h3>
     <ul>

@@ -10,6 +10,7 @@
   import { oKolko, trvanie } from '../ucitel/slovom'
   import { utxt } from '../ucitel/texty.svelte'
   import type { sledujSkolu, Spolocne } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, spolocne, nazov }: { zdroj: ReturnType<typeof sledujSkolu>; spolocne: Spolocne; nazov: string } = $props()
   const lista = sledujListu()
@@ -18,7 +19,7 @@
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="ucitel" velkost={30} />{nazov}</h2>
   <ul>
     {#if o}
       <li>

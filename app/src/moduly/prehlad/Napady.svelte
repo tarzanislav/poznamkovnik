@@ -6,6 +6,7 @@
   import { ntxt } from '../napady/texty.svelte'
   import { zapisUkazanu } from '../napady/ukony'
   import type { sledujNapadyDna } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, nazov }: { zdroj: ReturnType<typeof sledujNapadyDna>; nazov: string } = $props()
 
@@ -17,7 +18,7 @@
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="napady" velkost={30} />{nazov}</h2>
   <ul>
     {#if zdroj.cakaju > 0}
       <li>

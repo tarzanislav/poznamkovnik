@@ -6,6 +6,7 @@
   import Uloha from './Uloha.svelte'
   import type { Uloha as TypUlohy } from '../pripomienky/ukony'
   import type { Spolocne, ZdrojPanelu } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, spolocne, nazov }: { zdroj: ZdrojPanelu & { readonly veci: readonly TypUlohy[] }; spolocne: Spolocne; nazov: string } = $props()
 
@@ -15,7 +16,7 @@
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="pripomienky" velkost={30} />{nazov}</h2>
   <ul>
     {#each veci as u (u.id)}<li><Uloha uloha={u} {spolocne} /></li>{/each}
   </ul>

@@ -7,6 +7,7 @@
   import { nahlad } from '../poznamky/logika'
   import { htxt } from './texty.svelte'
   import type { sledujPripnute } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, nazov }: { zdroj: ReturnType<typeof sledujPripnute>; nazov: string } = $props()
 
@@ -14,7 +15,7 @@
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="poznamky" velkost={30} />{nazov}</h2>
   <ul>
     {#each zdroj.poznamky.slice(0, NAJVIAC) as p (p.id)}
       {@const n = nahlad(p, txt())}

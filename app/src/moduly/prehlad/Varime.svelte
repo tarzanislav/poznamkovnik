@@ -7,12 +7,13 @@
   import { rtxt } from '../recepty/texty.svelte'
   import { nazovJedla, poznamkaJedla } from '../recepty/tyzden'
   import type { sledujVarime, Spolocne } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, spolocne, nazov }: { zdroj: ReturnType<typeof sledujVarime>; spolocne: Spolocne; nazov: string } = $props()
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="recepty" velkost={30} />{nazov}</h2>
   <ul class:obrazky={zdroj.jedla.some((j) => j.recept)}>
     {#each zdroj.jedla as { jedlo, recept, priestor } (`${priestor.info.hodnota().id}|${jedlo.jedlo}`)}
       {@const vari = najdiClena(spolocne.clenovia.hodnota, jedlo.komu)}

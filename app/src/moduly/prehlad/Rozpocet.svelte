@@ -7,13 +7,14 @@
   import { sumaSoZnamienkom } from '../rozpocet/logika'
   import { htxt } from './texty.svelte'
   import type { sledujPeniaze } from './zdroje.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
 
   let { zdroj, nazov }: { zdroj: ReturnType<typeof sledujPeniaze>; nazov: string } = $props()
   const p = $derived(zdroj.prehlad)
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <h2>{nazov}</h2>
+  <h2><ZnakCasti cast="rozpocet" velkost={30} />{nazov}</h2>
   <ul>
     <li>
       <button class="riadok" onclick={() => chod('rozpocet')}>

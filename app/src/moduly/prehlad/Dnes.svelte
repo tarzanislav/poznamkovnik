@@ -6,6 +6,7 @@
   import { velkeZaciatocne } from '../../lib/text'
   import { txt } from '../../lib/vzhlad.svelte'
   import Ikona from '../../prvky/Ikona.svelte'
+  import ZnakCasti from '../../prvky/ZnakCasti.svelte'
   import { nacitajUpravu } from './nacitaj'
   import Lenivo from '../../prvky/Lenivo.svelte'
   import { meniny } from './meniny'
@@ -14,6 +15,10 @@
   import { popisSviatku } from './popis'
 
   let { spolocne, nazov }: { spolocne: Spolocne; nazov: string } = $props()
+
+  const hodina = $derived(new Date(spolocne.cas.teraz).getHours())
+  /** Rovnaké hranice má pozdrav (texty/prehlad). */
+  const dennaDoba = $derived(hodina >= 5 && hodina < 9 ? 'rano' : hodina >= 9 && hodina < 18 ? 'den' : 'vecer')
 
   const den = $derived(new Date(`${spolocne.dnes}T12:00:00`))
   const datum = $derived(velkeZaciatocne(new Intl.DateTimeFormat(txt().kod, { weekday: 'long', day: 'numeric', month: 'long' }).format(den)).replace(/(\d\.?) /g, '$1\u00a0'))
@@ -26,8 +31,13 @@
 </script>
 
 <section class="harok" aria-label={nazov}>
-  <p class="pozdrav">{htxt().pozdrav(new Date(spolocne.cas.teraz).getHours())}</p>
-  <h2><time datetime={spolocne.dnes}>{datum}</time></h2>
+  <div class="hlava">
+    <div>
+      <p class="pozdrav">{htxt().pozdrav(hodina)}</p>
+      <h2><time datetime={spolocne.dnes}>{datum}</time></h2>
+    </div>
+    <ZnakCasti cast={dennaDoba} obraz="blok-{dennaDoba}" velkost={56} />
+  </div>
   {#each sviatkyDnes as s (s.id)}
     <p class="sviatok"><Ikona meno="hviezda" velkost={22} /><span><b>{htxt().sviatky[s.id]}</b><br />{popisSviatku(s, htxt())}</span></p>
   {/each}
@@ -51,6 +61,16 @@
   .pozdrav,
   .zajtra {
     color: var(--text-2);
+  }
+  .hlava {
+    display: flex;
+    gap: var(--m-3);
+    align-items: center;
+    justify-content: space-between;
+    justify-self: stretch;
+  }
+  .hlava > div {
+    min-width: 0;
   }
   h2 {
     font-size: min(var(--p-5), 9vw);
