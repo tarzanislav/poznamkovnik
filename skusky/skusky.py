@@ -699,7 +699,24 @@ def skuska_b5(s: Skuska) -> None:
     cakaj(lambda: "Plagát na besiedku" in mama.poznamky(), "poznámka po odobratí kartičky", 10)
     s.ok("po odobratí kartičky poznámka ostane")
 
-    slova = [b for x in ("Skúšobníčka", "Plagát na", "Doklad", "TELEFON-KANARIK", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
+    # Aj dieťa: na spoločnú pre všetkých, na svoju len pre seba a bez názvu.
+    for ktora, nazov in (("Spoločná", "Kresba od Dcéry"), ("Moja", "")):
+        nastenka(dcera, ktora)
+        dcera.tl("Pridať na nástenku").click()
+        okno_dcery = dcera.s.get_by_role("dialog")
+        okno_dcery.locator("input[type=file]:not([capture])").set_input_files(str(doklad))
+        okno_dcery.get_by_label("Názov").fill(nazov)
+        okno_dcery.get_by_role("button", name="Uložiť").click()
+        okno_dcery.wait_for(state="detached")
+        cakaj(lambda: dcera.s.evaluate(STRED, OBRAZ) == "cervena", f"fotka dcéry, {ktora}", 20)
+    s.over(dcera.s.locator(".karticka.sfotkou").inner_text().strip() == "", "bez názvu je na kartičke len fotka")
+    nastenka(mama, "Spoločná")
+    cakaj(lambda: mama.s.evaluate(STRED, OBRAZ) == "cervena" and mama.s.locator(".karticka.sfotkou").count() == 1, "fotka od dcéry u mamy", 40)
+    dcera.vsetko_odoslane()
+    mama.chod("poznamky")
+    s.over("Kresba od Dcéry" in mama.poznamky() and "Fotka" not in mama.poznamky(), "fotku na svojej nástenke vidí len dcéra, na spoločnej celá rodina")
+
+    slova = [b for x in ("Skúšobníčka", "Plagát na", "Kresba od", "Doklad", "TELEFON-KANARIK", "Skúšobná pizza", "kviz-skuska", "tajna-hra", "tajne-heslo", "Plavky v pia", "skola-skuska", "8594001021499", "7. B") for b in podoby(x.encode())]
     poslane = [d for x in (mama, dcera) for (smer, _, d) in x.ramce if smer == "von"]
     s.over(len(mama.ramce) > pred and len(poslane) > 5 and not any(b in d for b in slova for d in poslane), "nič z nástenky neodišlo čitateľné")
     s.bez_chyb()

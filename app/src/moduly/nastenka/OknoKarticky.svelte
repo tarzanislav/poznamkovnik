@@ -120,7 +120,7 @@
       <Skener nacitane={precitane} prijmi={() => true} ciarove />
       <button class="tl" type="button" onclick={() => (skenuje = false)}>{txt().spolocne.spat}</button>
     {:else if foti}
-      <div class="odkial">
+      <div class="odkial foti">
         <button class="tl hlavne" type="button" onclick={() => fotoaparat?.click()}><Ikona meno="fotka" velkost={22} />{txt().editor.odfotit}</button>
         <button class="tl" type="button" onclick={() => vyber?.click()}><Ikona meno="obrazok" velkost={22} />{natxt().vybratFotku}</button>
       </div>
@@ -199,6 +199,10 @@
   .vedla > * {
     flex: 1 1 9.5rem;
     min-width: 0;
+  }
+  /* „Сфотографировать“ sa pri dvojnásobnom písme na úzkom telefóne inak nezmestí. */
+  .foti:lang(ru) .tl {
+    font-size: min(1em, 6.5vw);
   }
   /* Pole s dátumom má v Chrome vlastnú najmenšiu šírku a na úzkom telefóne by vyčnievalo. */
   .do input {

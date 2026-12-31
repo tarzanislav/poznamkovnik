@@ -131,7 +131,8 @@
   h1 {
     flex: 1;
     min-width: 0;
-    font-size: clamp(1.6rem, 4.6vmin, 4rem);
+    /* Dvojnásobné písmo na úzkom telefóne: vedľa dvoch tlačidiel sa slovo „Nástenka“ musí zmestiť celé. */
+    font-size: min(clamp(1.6rem, 4.6vmin, 4rem), 10.5vw);
     overflow-wrap: anywhere;
   }
   ul {

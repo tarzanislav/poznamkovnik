@@ -111,7 +111,13 @@
     width: 100cqh;
     height: 100cqw;
   }
-  /* Na tabuli musí byť vidno celú, aj okraj oznamu. */
+  /* Na tabuli musí byť vidno celú, aj okraj oznamu; vysoká sa zmenší, nie oreže. */
+  .naTabuli {
+    max-height: 72vh;
+  }
+  .naTabuli:has(img) {
+    background: none;
+  }
   .naTabuli img {
     object-fit: contain;
   }
@@ -125,6 +131,7 @@
   .velka .ram {
     flex: 1;
     min-height: 55vh;
+    max-height: none;
     background: none;
   }
   b {
