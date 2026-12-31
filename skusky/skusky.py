@@ -5872,8 +5872,99 @@ def skuska_u3(s: Skuska) -> None:
     s.bez_chyb()
 
 
+# ───────── hry) Hry ─────────
+
+
+def skuska_hry(s: Skuska) -> None:
+    """Hry: úvod, ukladanie v zariadení, výsledok a hra bez internetu."""
+    z = ucet(s, "hrac")
+    z.chod("hry")
+    z.s.locator(".hry .karta").first.wait_for()
+    s.over(z.s.locator(".hry .karta").count() >= 4, "úvod ukazuje kartičky hier")
+    kod = lambda: z.s.evaluate("performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\\/hry-(?!text-)[a-z]+-[\\w-]{8}\\.js/.test(n)).length")  # noqa: E731
+    s.over(kod() == 0, "kód hier sa sťahuje, až keď niektorú otvorí")
+
+    # Sudoku: číslo na pomoc, odchod, návrat na to isté miesto.
+    def otvor(hra: str) -> None:
+        z.s.evaluate(f"location.hash = '#/hry/{hra}'")
+        z.s.locator(".vstup .dole .hlavne").wait_for()
+
+    def hraj(obtaznost: str = "") -> None:
+        if obtaznost:
+            z.s.get_by_role("radio", name=obtaznost, exact=True).check(force=True)
+        z.s.locator(".vstup .dole .hlavne").click()
+
+    otvor("sudoku")
+    hraj("Detské")
+    cislic = lambda: z.s.locator(".policko.cislo").count()  # noqa: E731
+    cakaj(lambda: cislic() >= 18, "zadanie sudoku", 10)
+    zadanych = cislic()
+    z.tl("Pomoc").click()
+    cakaj(lambda: cislic() == zadanych + 1, "číslo na pomoc", 5)
+    z.s.go_back()
+    cakaj(lambda: "Sudoku" in z.s.locator(".pas").first.inner_text(), "rozohraná hra na úvode", 5)
+    z.s.wait_for_timeout(1000)
+    z.zatvor()
+    z.otvor("/#/hry/sudoku")
+    z.tl(re.compile("^Pokračovať"), presne=False).click()
+    cakaj(lambda: cislic() == zadanych + 1, "rozohrané sudoku", 10)
+    s.ok("rozohrané sudoku je po zatvorení aplikácie tam, kde ostalo")
+    while z.s.locator("[role=dialog]").count() == 0 and cislic() < 36:
+        z.tl("Pomoc").click()
+        z.s.wait_for_timeout(60)
+    z.s.get_by_role("dialog").get_by_text("S pomocou").wait_for()
+    z.tl("Zmeniť hru").click()
+    z.tl("Hrať").wait_for()
+    s.over(z.s.get_by_text("Tvoj najlepší výsledok").count() == 0, "výsledok s pomocou sa medzi najlepšie neráta a dohratá hra už rozohraná nie je")
+
+    # Mahjong: dvojica, ktorú ukáže pomoc, zmizne a dá sa vrátiť.
+    otvor("mahjong")
+    hraj("Srdce")
+    kamene = lambda: z.s.locator("button.kamen").count()  # noqa: E731
+    cakaj(lambda: kamene() == 60, "60 kameňov srdca", 10)
+    z.s.wait_for_timeout(700)
+    z.tl("Pomoc").click()
+    for id_ in z.s.locator(".kamen.rada").evaluate_all("(k) => k.map((x) => x.dataset.id)"):
+        z.s.locator(f"button.kamen[data-id='{id_}']").click()
+    cakaj(lambda: kamene() == 58, "dvojica zmizla", 5)
+    z.tl("Vrátiť").click()
+    cakaj(lambda: kamene() == 60, "dvojica je späť", 5)
+    s.ok("mahjong: dvojica zmizne a dá sa vrátiť")
+
+    # Pexeso: druhá karta otočí ťah.
+    otvor("pexeso")
+    hraj("12 kariet")
+    z.s.wait_for_timeout(900)
+    z.s.locator(".karta").nth(0).click()
+    z.s.locator(".karta").nth(1).click()
+    cakaj(lambda: re.search(r"Ťahy\s*1", z.s.locator(".udaje").inner_text()), "jeden ťah", 5)
+    s.ok("pexeso ráta ťahy")
+
+    # Had narazí sám, keď ho nikto neotočí.
+    otvor("had")
+    hraj("Rýchla")
+    z.s.wait_for_timeout(900)
+    z.s.keyboard.press("ArrowRight")
+    z.s.get_by_role("dialog").get_by_text("Had si zdriemol").wait_for(timeout=15_000)
+    s.ok("had, ktorého nikto neotočí, narazí do plota a hra sa skončí výsledkom")
+    z.s.wait_for_timeout(1500)
+    z.zatvor()
+
+    # Bez internetu: čo raz otvoril, to ide; hra sa nikam neposielala.
+    ovladaj("web", kam="/neexistuje")
+    z.siet("odpojena")
+    z.otvor("/#/hry/had")
+    hraj()
+    z.s.locator(".had canvas").first.wait_for()
+    s.ok("raz otvorená hra ide aj bez internetu")
+    z.zatvor()
+    ovladaj("web", kam=str(ZOSTAVA))
+    z.siet("ide")
+    s.bez_chyb()
+
+
 CASTI = {f.__name__.removeprefix("skuska_"): f for f in (
-    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_b4, skuska_b5, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
+    skuska_a, skuska_b, skuska_b2, skuska_b3, skuska_b4, skuska_b5, skuska_c, skuska_c2, skuska_c3, skuska_d, skuska_e, skuska_e2, skuska_e3, skuska_f, skuska_f2, skuska_f3, skuska_g, skuska_g2, skuska_h, skuska_h2, skuska_hry, skuska_i, skuska_j, *aktualizacia.CASTI, *prechod.CASTI, *fotky.CASTI, skuska_k, skuska_l, skuska_m, skuska_n, skuska_n2, skuska_n3, skuska_o, skuska_o2, skuska_p, skuska_q, skuska_q2, skuska_r, skuska_s, skuska_t, skuska_u, skuska_u2, skuska_u3, skuska_v, skuska_v2, skuska_v3, skuska_v4, skuska_v5, skuska_w, skuska_x, skuska_y, skuska_y2, skuska_y3, skuska_y4, skuska_z,
 )}
 ZOSTAVA = Path()
 
