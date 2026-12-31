@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 // Pripomienky a dôležité dni na lístku. Zvlášť od obsah.svelte.ts, aby kvôli poznámke nebolo v pamäti rozpoznávanie viet.
 
-import { type CasDna, type Datum, type Jadro, najblizsieDni, type Termin, type Vratitelne } from '@poznamkovnik/jadro'
+import { type CasDna, casTerminu, type Datum, type Jadro, najblizsieDni, type Termin, type Vratitelne } from '@poznamkovnik/jadro'
 import { SvelteMap } from 'svelte/reactivity'
 import type { DoListka, OdListka, SkupinaUloh } from '../../listok/spravy'
 import { najdiClena } from '../../lib/app.svelte'
@@ -21,6 +21,8 @@ import { sledujCas, sledujUlohy } from '../pripomienky/zdroje.svelte'
 
 /** Koľko odškrtnutá vec na lístku ešte ostane, aby sa dal opraviť preklik. */
 const NA_OPRAVU = 6_000
+/** Ako dlho po svojom čase pripomienka na lístku bliká. */
+const BLIKA = 15 * 60_000
 /** Na papier sa ich viac nezmestí. */
 const NAJVIAC_DNI = 12
 
@@ -35,6 +37,13 @@ export function pripomienky(jadro: Jadro, zacate: () => boolean, posli: (s: DoLi
   /** Práve odškrtnuté tak, ako boli predtým: opakovaná vec by sa inak hneď presunula na ďalší deň. */
   const hotove = new SvelteMap<string, { readonly bola: Uloha; readonly spat: Vratitelne; readonly casovac: ReturnType<typeof setTimeout> }>()
   $effect(() => () => hotove.forEach((h) => clearTimeout(h.casovac)))
+  /** O ktorých človek už vie, lebo sa lístka po ich čase dotkol. */
+  const zbadane = new SvelteMap<string, number>()
+  const kedy = (z: Uloha) => (jePripomienka(z) && kedyPripomienky(z).cas ? casTerminu(kedyPripomienky(z)) : undefined)
+  const zvoni = (z: Uloha) => {
+    const o = kedy(z)
+    return o !== undefined && !hotove.has(z.id) && cas.teraz >= o && cas.teraz < o + BLIKA && zbadane.get(z.id) !== o
+  }
 
   $effect(() => {
     if (zacate()) posli({ co: 'hlavicka', druh: 'pripomienky', nazov: ptxt().pripomienky, meno: ptxt().pripomienky, fotiek: 0 })
@@ -44,8 +53,8 @@ export function pripomienky(jadro: Jadro, zacate: () => boolean, posli: (s: DoLi
     const tu = [...vsetky.filter((z) => !hotove.has(z.id)), ...[...hotove.values()].map((h) => h.bola)]
     const { poTermine, tyzden } = rozdelUlohy(tu.filter(jePripomienka), tu.filter((z) => !jePripomienka(z)) as Termin[], cas.teraz, (p) => jadro.ja(p), (panel) => panel === 'po_termine')
     const riadok = (z: Uloha, meska: boolean) => {
-      const kedy: { readonly datum: Datum; readonly cas?: CasDna } = jePripomienka(z) ? kedyPripomienky(z) : { datum: z.do }
-      return { id: z.id, nazov: z.nazov, kedy: meska ? kedySlovom(kedy, cas.teraz, kod, t) : kedy.cas ? hodinaSlovom(kedy.cas, kod) : '', odskrtnute: hotove.has(z.id), nova: jeNova(z) ? (najdiClena(clenovia.hodnota ?? [], z.pridelil)?.meno ?? '?') : '' }
+      const termin: { readonly datum: Datum; readonly cas?: CasDna } = jePripomienka(z) ? kedyPripomienky(z) : { datum: z.do }
+      return { id: z.id, nazov: z.nazov, kedy: meska ? kedySlovom(termin, cas.teraz, kod, t) : termin.cas ? hodinaSlovom(termin.cas, kod) : '', odskrtnute: hotove.has(z.id), nova: jeNova(z) ? (najdiClena(clenovia.hodnota ?? [], z.pridelil)?.meno ?? '?') : '', teraz: zvoni(z) }
     }
     return [
       ...(poTermine.length ? [{ nadpis: t.skupiny.zmeskane, meska: true, veci: poTermine.map((z) => riadok(z, true)) }] : []),
@@ -67,6 +76,7 @@ export function pripomienky(jadro: Jadro, zacate: () => boolean, posli: (s: DoLi
     // Kto sa lístka dotkol, pridelené na ňom vidí; po troch sekundách už nové nie je.
     if (s.co === 'dotyk') {
       const nove = vsetky.filter((z) => jeNova(z) && naListku(z.id))
+      for (const z of vsetky) if (zvoni(z)) zbadane.set(z.id, kedy(z)!)
       if (nove.length > 0) videne ??= setTimeout(() => ((videne = undefined), nove.forEach(oznacVidene)), 3_000)
     }
     if (s.co === 'odskrtni') {

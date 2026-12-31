@@ -32,13 +32,13 @@ export async function pripravObsah(druh: DruhListka): Promise<void> {
 }
 
 /** Volá sa mimo komponentu; účinky ukončí `koniec`. */
-export function obsahListka(jadro: Jadro, l: Listok, teraz: () => Pick<Listok, 'farba' | 'kresba'>, potichu: () => boolean, posli: (s: DoListka) => void): Obsah {
+export function obsahListka(jadro: Jadro, l: Listok, teraz: () => Pick<Listok, 'farba' | 'kresba'>, zvuk: () => boolean, posli: (s: DoListka) => void): Obsah {
   let zacate = $state(false)
   let spracuj: (s: OdListka) => void = () => {}
   const zrus = $effect.root(() => {
     $effect(() => {
       const { farba, kresba } = teraz()
-      if (zacate) posli({ co: 'vzhlad', vzhlad: vzhlad.teraz, farba, potichu: potichu(), ...(kresba === undefined ? {} : { kresba }) })
+      if (zacate) posli({ co: 'vzhlad', vzhlad: vzhlad.teraz, farba, zvuk: zvuk(), ...(kresba === undefined ? {} : { kresba }) })
     })
     const ide = () => zacate
     spracuj = { poznamka: () => poznamka(jadro, l.id, ide, posli), zoznam: () => nakup(jadro, l.id, ide, posli), pripomienky: () => dni!.pripomienky(jadro, ide, posli), dni: () => dni!.dolezite(ide, posli) }[l.druh]()

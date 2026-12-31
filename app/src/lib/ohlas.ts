@@ -5,6 +5,10 @@ import { koniecTichychHodin, pasmoZariadenia, type TichyInterval } from '@poznam
 import { jeTu, smieUpozornit } from './pokoj'
 import { pipni, pripravZvuk } from './zvuk'
 
+let stlmene = false
+/** Oznam sa ukáže, len nepípne; časovač, ktorý si človek sám pustil, zaznie ďalej. */
+export const stlm = (ano: boolean): void => void (stlmene = ano)
+
 /** Desať vecí po sebe je jeden oznam. */
 const DAVKA = 2_500
 
@@ -19,7 +23,7 @@ export function ohlas(ukaz: () => void, zbadane: () => void, tiche: () => readon
     if (document.visibilityState !== 'visible' || !smieUpozornit()) return void (casovac = setTimeout(skus, 1_000))
     ukaz()
     if (jeTu()) zbadane()
-    if (koniecTichychHodin(Date.now(), tiche(), pasmoZariadenia()) !== undefined) return
+    if (stlmene || koniecTichychHodin(Date.now(), tiche(), pasmoZariadenia()) !== undefined) return
     navigator.vibrate?.([60, 80, 60])
     void pipni(2, 0.15)
   }

@@ -7,7 +7,7 @@
   import { txt } from '../../lib/vzhlad.svelte'
   import { platforma, type Skratka } from '../../platforma'
   import Prepinac from '../../prvky/Prepinac.svelte'
-  import { KLUC_POTICHU } from './listky'
+  import { KLUC_ZVUKU } from './listky'
   import { jeNaPloche, naPlochu, VSETKO } from './listky.svelte'
   import { menoSkratky } from './pripoj.svelte'
   import { jePlatna, KLUC_SKRATKY, PREDVOLENA, zKlavesov } from './skratka'
@@ -17,7 +17,7 @@
   const { windows } = platforma
   const t = $derived(wtxt().nastavenie)
 
-  const potichu = sleduj(() => nastavenia.zariadenie<boolean>(KLUC_POTICHU, false))
+  const zvuk = sleduj(() => nastavenia.zariadenie<boolean>(KLUC_ZVUKU, false))
 
   let spusta = $state<boolean>()
   const zistiSpustanie = () => windows?.spustanie().then((v) => (spusta = v), () => {})
@@ -86,8 +86,8 @@
   {#if spusta !== undefined}
     <Prepinac nazov={t.spustanie} popis={t.spustaniePopis} bind:zapnute={() => spusta ?? false, (v) => (spusta = v)} zmena={(ano) => void prepniSpustanie(ano)} />
   {/if}
-  {#if potichu.nacitane}
-    <Prepinac nazov={t.potichu} popis={t.potichuPopis} zapnute={potichu.hodnota ?? false} zmena={(ano) => void skus(() => nastavenia.nastavZariadenie(KLUC_POTICHU, ano))} />
+  {#if zvuk.nacitane}
+    <Prepinac nazov={t.zvuk} popis={t.zvukPopis} zapnute={zvuk.hodnota ?? false} zmena={(ano) => void skus(() => nastavenia.nastavZariadenie(KLUC_ZVUKU, ano))} />
   {/if}
   {#if ulozena.nacitane}
     <div class="skratka">

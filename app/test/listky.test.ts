@@ -156,7 +156,7 @@ describe('správy z lístka', () => {
     const z = (x: unknown) => precitajSpravu(JSON.stringify(x))
     expect(z({ co: 'odskrtni', id: 'a', ano: true, zoznam: 'iny' })).toEqual({ co: 'odskrtni', id: 'a', ano: true })
     expect(z({ co: 'farba', farba: 7 })).toEqual({ co: 'farba', farba: 7 })
-    for (const zla of [{ co: 'zmaz' }, { co: 'odskrtni', id: 5, ano: true }, { co: 'farba', farba: 8 }, { co: 'farba', farba: 1.5 }, { co: 'kresba', kresba: '../tajne' }, { co: 'potichu', ano: 'áno' }, { co: 'pridaj', text: 'x'.repeat(2001) }, { co: 'zmena', zmeny: 'x' }, null, 5, 'som_tu']) expect(z(zla), JSON.stringify(zla)?.slice(0, 40)).toBeUndefined()
+    for (const zla of [{ co: 'zmaz' }, { co: 'odskrtni', id: 5, ano: true }, { co: 'farba', farba: 8 }, { co: 'farba', farba: 1.5 }, { co: 'kresba', kresba: '../tajne' }, { co: 'zvuk', ano: 'áno' }, { co: 'pridaj', text: 'x'.repeat(2001) }, { co: 'zmena', zmeny: 'x' }, null, 5, 'som_tu']) expect(z(zla), JSON.stringify(zla)?.slice(0, 40)).toBeUndefined()
     expect(precitajSpravu('{')).toBeUndefined()
   })
   it('idú po poradí, aj keď prvá trvá dlhšie, a neúspech nezastaví ďalšie', async () => {

@@ -20,8 +20,8 @@ export interface Listok {
 }
 
 export const VSETKO = 'vsetko'
-/** Nastavenie zariadenia: nič nepípne, nové na lístku len bliká. */
-export const KLUC_POTICHU = 'm12.potichu'
+/** Nastavenie zariadenia: oznámenia aj zaznejú. Predvolene nie, nové na lístku len bliká. */
+export const KLUC_ZVUKU = 'm12.zvuk'
 export const KLUC_LISTKOV = 'm12.listky'
 /** Viac ich plochu zakryje a každý je ďalšie okno prehliadača. */
 export const NAJVIAC_LISTKOV = 8

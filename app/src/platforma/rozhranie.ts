@@ -170,8 +170,8 @@ export interface PocitacWindows {
   odpoj(): void
   /** Ukáže jednu vetu ako oznámenie systému; bez `zvuk` potichu. */
   povedz(nadpis: string, text: string, zvuk?: boolean): Promise<VysledokUkonu>
-  /** Všetky oznámenia tohto počítača bez zvuku; platí do ukončenia aplikácie. */
-  potichu(ano: boolean): Promise<void>
+  /** Smú oznámenia zaznieť? Platí do ukončenia aplikácie, po spustení sú bez zvuku. */
+  zvuk(ano: boolean): Promise<void>
   /** Spúšťa sa s Windows? S hodnotou to najprv nastaví. */
   spustanie(zapnut?: boolean): Promise<boolean>
   /** Vie si táto zostava nájsť a nainštalovať novú verziu? Bez podpisového kľúča nie. */

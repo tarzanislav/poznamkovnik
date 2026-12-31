@@ -23,8 +23,8 @@
     return () => clearTimeout(casovac)
   })
 
-  // Niekto z rodiny niečo pridal: lístok jemne blikne, kým sa ho človek nedotkne. Nepípa, to robí oznámenie.
-  const nove = $derived([...(stav.veci ?? []), ...(stav.ulohy ?? []).flatMap((s) => s.veci)].some((v) => v.nova && !v.odskrtnute))
+  // Niekto z rodiny niečo pridal alebo prišiel čas pripomienky: lístok jemne bliká, kým sa ho človek nedotkne.
+  const nove = $derived(!!stav.veci?.some((v) => v.nova && !v.odskrtnute) || !!stav.ulohy?.some((s) => s.veci.some((v) => (v.nova || v.teraz) && !v.odskrtnute)))
   let blikol = $state(0)
   $effect(() => {
     if (!nove) return
@@ -72,7 +72,7 @@
     <div class="ponuka">
       <VyberFarby pastel farba={stav.farba} zmena={(farba) => povedz({ co: 'farba', farba })} />
       <VyberKresby />
-      <div class="potichu"><Prepinac nazov={wtxt().nastavenie.potichu} zapnute={stav.potichu} zmena={(ano) => povedz({ co: 'potichu', ano })} /></div>
+      <div class="zvuk"><Prepinac nazov={wtxt().nastavenie.zvuk} zapnute={stav.zvuk} zmena={(ano) => povedz({ co: 'zvuk', ano })} /></div>
       <button class="tl" onclick={() => ((nastavenie = false), povedz({ co: 'otvor' }))}><Ikona meno="von" velkost={20} />{wtxt().listok.otvorit}</button>
       <button class="tl" onclick={() => povedz({ co: 'zlozVsetky' })}><Ikona meno="zavriet" velkost={20} />{wtxt().listok.zlozitVsetky}</button>
     </div>
@@ -170,7 +170,7 @@
       opacity: 0.85;
     }
   }
-  .potichu {
+  .zvuk {
     width: 100%;
   }
   header {

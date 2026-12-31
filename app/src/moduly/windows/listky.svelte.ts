@@ -6,17 +6,17 @@
 import type { Jadro } from '@poznamkovnik/jadro'
 import { type DoListka, type DruhListka, poRade, precitaj } from '../../listok/spravy'
 import { skus } from '../../lib/app.svelte'
+import { stlm } from '../../lib/ohlas'
 import { dotykInde, strazCinnost } from '../../lib/pokoj'
 import { strazRozpisane } from '../../lib/rozpisane'
 import { sleduj, sledujVsetky } from '../../lib/sleduj.svelte'
 import { oznam, oznamChybu } from '../../lib/toasty.svelte'
 import { vzhlad } from '../../lib/vzhlad.svelte'
-import { stlm } from '../../lib/zvuk'
 import { platforma } from '../../platforma'
 import { farbaPlochy } from '../../platforma/android'
 import type { UdalostListka, VzhladOkna } from '../../platforma/rozhranie'
 import type { PolozkaMenu } from '../../prvky/Menu.svelte'
-import { KLUC_LISTKOV, KLUC_POTICHU, type Listok, NAJVIAC_LISTKOV, overListky, prilep, volnaFarba, volnaKresba, VSETKO, zmen } from './listky'
+import { KLUC_LISTKOV, KLUC_ZVUKU, type Listok, NAJVIAC_LISTKOV, overListky, prilep, volnaFarba, volnaKresba, VSETKO, zmen } from './listky'
 import type { Obsah } from './obsah.svelte'
 import { wtxt } from './texty.svelte'
 
@@ -32,8 +32,8 @@ type Uprava = (listky: readonly Listok[]) => readonly Listok[]
 let listky = $state.raw<readonly Listok[]>([])
 /** Zmení uložené lístky; vždy podľa toho, čo je uložené teraz, aby sa dve rýchle zmeny neprepísali. */
 let uprav: ((zmena: Uprava) => Promise<void>) | undefined
-/** Nič nepípne; pre ponuku lístkov, nastavuje to `pripoj.svelte.ts`. */
-let potichu = $state(false)
+/** Smú oznámenia na tomto počítači zaznieť? */
+let zvuk = $state(false)
 /** Id vecí, ktoré sú na zoznamoch, teda nie v koši. */
 let zive: ReadonlySet<string> = new Set()
 /** Lístok, ktorý si človek práve prilepil; do toho jediného sa hneď píše. */
@@ -147,8 +147,8 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
         return void skus(async () => uprav?.((l) => zmen(l, cislo, { farba: s.farba })))
       case 'kresba':
         return void skus(async () => uprav?.((l) => zmen(l, cislo, { kresba: s.kresba })))
-      case 'potichu':
-        return void skus(async () => nastavenia.nastavZariadenie(KLUC_POTICHU, s.ano))
+      case 'zvuk':
+        return void skus(async () => nastavenia.nastavZariadenie(KLUC_ZVUKU, s.ano))
       case 'zloz':
         return void odlep(cislo)
       case 'zlozVsetky':
@@ -175,7 +175,7 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
     const { obsahListka, pripravObsah } = await import('./obsah.svelte')
     await pripravObsah(l.druh)
     const posli = poRade((s: DoListka) => okna.posli(l.cislo, JSON.stringify(s)))
-    const obsah = obsahListka(jadro, l, () => ulozeny(l.cislo) ?? l, () => potichu, (s) => void posli(s))
+    const obsah = obsahListka(jadro, l, () => ulozeny(l.cislo) ?? l, () => zvuk, (s) => void posli(s))
     otvorene.set(l.cislo, { id: l.id, obsah, posli, vidno: false, pracuje: false, rozpisane: false })
     try {
       await pocuva
@@ -245,12 +245,12 @@ export function spustiListky(jadro: Jadro, { otvorHlavne, priPraci }: { otvorHla
       zmena.observe(document.documentElement, { attributeFilter: ['data-rezim', 'data-farba'] })
       return () => zmena.disconnect()
     })
-    const ticho = sleduj(() => nastavenia.zariadenie<boolean>(KLUC_POTICHU, false))
+    const sZvukom = sleduj(() => nastavenia.zariadenie<boolean>(KLUC_ZVUKU, false))
     $effect(() => {
-      if (ticho.hodnota === undefined) return
-      potichu = ticho.hodnota
-      stlm(potichu)
-      void windows!.potichu(potichu).catch(() => {})
+      if (sZvukom.hodnota === undefined) return
+      zvuk = sZvukom.hodnota
+      stlm(!zvuk)
+      void windows!.zvuk(zvuk).catch(() => {})
     })
     $effect(() => strazRozpisane(dopisVsetky))
     $effect(() => strazCinnost(() => [...otvorene.values()].some((o) => o.rozpisane) && 'pise'))

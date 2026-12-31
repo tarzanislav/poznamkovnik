@@ -428,7 +428,7 @@ fn doplnok() -> TauriPlugin<Wry> {
             pocuvaj,
             odpoj,
             povedz,
-            potichu,
+            zvuk,
             skratka,
             spustanie,
             ukonci,
@@ -626,10 +626,10 @@ fn odpoj(app: AppHandle) {
     listky::zavri_vsetky(&app);
 }
 
-/// Všetky oznámenia odteraz bez zvuku, alebo zase so zvukom. Pamätá si to stránka a povie to po každom otvorení účtu.
+/// Oznámenia odteraz so zvukom, alebo zase bez neho. Pamätá si to stránka a povie to po každom otvorení účtu.
 #[tauri::command(async)]
-fn potichu(ano: bool) {
-    oznamenia::POTICHU.store(ano, std::sync::atomic::Ordering::Relaxed);
+fn zvuk(ano: bool) {
+    oznamenia::ZVUK.store(ano, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// Jedna veta od aplikácie, keď na ňu človek nevidí. Ťuknutie otvorí okno.
