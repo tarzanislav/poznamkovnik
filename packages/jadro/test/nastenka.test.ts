@@ -225,4 +225,30 @@ describe('Nástenka', () => {
       expect(await vidi(z, u.fotka!, u.vec_id), `${kde}: obrázok je pri kópii`).toEqual(await bajty(z === c ? plagat.velka : plagat.nahlad))
     }
   })
+
+  test('N8 pochvala: koho a akým obrázkom, vidí ju celá rodina; verzia, ktorá ju nepozná, má názov; prežije úpravu, odchod aj zálohu', async () => {
+    const { a, b, c } = await rodina({ b: 'dospely', c: 'dieta' })
+    const komu = b.jadro.rodina.ja.hodnota()!.id
+    const f = rodinny(a).nastenky.karticky
+    const pochvala = (navyse: Partial<Karticka> = {}): Novy<Karticka> => karticka('Pochvala · Osoba b', { druh: 'pochvala', komu, pochvala: 'dakujem', text: 'Ďakujem za pomoc', symbol: 'kvet', do: '2027-01-07', ...navyse })
+    for (const zle of [{ komu: '' }, { komu: undefined as never }, { pochvala: undefined as never }, { pochvala: 'Nie je Id' }, { komu: 'x'.repeat(101) }]) await expect(pockaj(f.pridaj(pochvala(zle)))).rejects.toMatchObject({ kod: 'neplatne' })
+    const k = await pockaj(f.pridaj(pochvala()))
+    // Obrázok z novšej verzie sa uloží aj prečíta; čo s ním, rozhodne obrazovka.
+    await pockaj(f.pridaj(pochvala({ nazov: 'nová', pochvala: 'z-buducnosti' })))
+    await zosynchronizovane(a, b, c)
+    for (const z of [b, c]) expect((await pockaj(rodinny(z).nastenky.karticky.vsetky.pripravene())).map((x) => [x.druh, x.komu, x.pochvala]).sort()).toEqual([['pochvala', komu, 'dakujem'], ['pochvala', komu, 'z-buducnosti']])
+    await pockaj(rodinny(c).nastenky.karticky.uprav(k.id, { text: 'Skvelá práca' }))
+    await zosynchronizovane(a, b, c)
+    const zip = await pockaj(b.jadro.zaloha.exportuj())
+    await pockaj(b.jadro.rodina.opusti({ kopia: true }))
+    const d = new Zariadenie('D', new ServerVPamati())
+    await d.novyUcet()
+    await pockaj(d.jadro.zaloha.importuj(zip))
+    for (const z of [b, d]) expect((await pockaj(sukromny(z).nastenky.karticky.vsetky.pripravene())).find((x) => x.pochvala === 'dakujem')).toMatchObject({ druh: 'pochvala', komu, nazov: 'Pochvala · Osoba b', text: 'Skvelá práca', do: '2027-01-07' })
+    // Bez toho, komu patrí, je to len oznam s názvom.
+    await pockaj(f.zmenZaznam(k.id, 'uprav', (m) => m.delete('komu')))
+    const bez = (await pockaj(f.vsetky.pripravene())).find((x) => x.id === k.id)
+    expect(bez).toMatchObject({ druh: 'oznam', nazov: 'Pochvala · Osoba b' })
+    expect(bez).not.toHaveProperty('pochvala')
+  })
 })

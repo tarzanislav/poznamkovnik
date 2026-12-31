@@ -52,6 +52,9 @@ export function overKarticku(z: Surovy, nova: boolean): void {
   if (!chyba(z['vec_kde']) && z['vec_kde'] !== 'rodina') zle('vec_kde')
   // Fotku ukáže len kartička, ktorá si ju vypýtala; iná vec než poznámka ju nemá.
   if (!chyba(z['fotka']) && (!jeText(z['fotka'], 100) || z['fotka'] === '' || (nova && z['vec_druh'] !== 'poznamka'))) zle('fotka')
+  // Koho pochvala chváli, sa po založení nemení na nikoho; obrázok môže byť aj z novšej verzie.
+  if (nova ? druh === 'pochvala' : z['komu'] !== undefined) if (!jeText(z['komu'], 100) || z['komu'] === '') zle('komu')
+  if (nova ? druh === 'pochvala' : z['pochvala'] !== undefined) if (!jeMenoSymbolu(z['pochvala'])) zle('pochvala')
   if (!chyba(z['do']) && !/^\d{4}-\d{2}-\d{2}$/u.test(String(z['do']))) zle('do')
   overVzhlad(z)
 }
