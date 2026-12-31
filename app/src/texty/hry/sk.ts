@@ -76,6 +76,7 @@ export const sk = {
     vlavo: 'Vľavo',
     vpravo: 'Vpravo',
     zacni: 'Potiahni prstom, kam má ísť',
+    zacniSipkami: 'Vyraz šípkami na klávesnici',
     dlzka: 'Dĺžka',
     plocha: 'Lúka s hadom. Ovláda sa šípkami.',
     prehra: 'Had si zdriemol',

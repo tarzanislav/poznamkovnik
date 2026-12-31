@@ -22,6 +22,7 @@
   const t = $derived(htxt().had)
   const r = nahodaZo(novyZarodok())
   const pokoj = malyPohyb()
+  const prstom = matchMedia('(any-pointer: coarse)').matches
 
   let miesto: HTMLElement
   let platno: HTMLCanvasElement
@@ -353,7 +354,7 @@
   <div class="miesto" bind:this={miesto}>
     <canvas class="luka" bind:this={podklad} aria-hidden="true"></canvas>
     <canvas bind:this={platno} aria-label={t.plocha}></canvas>
-    {#if caka}<p class="rada">{t.zacni}</p>{/if}
+    {#if caka}<p class="rada">{prstom ? t.zacni : t.zacniSipkami}</p>{/if}
   </div>
   <div class="smery">
     {#each ['hore', 'vlavo', 'dole', 'vpravo'] as const as s (s)}

@@ -75,6 +75,7 @@ export const en: TextyHier = {
     vlavo: 'Left',
     vpravo: 'Right',
     zacni: 'Swipe where it should go',
+    zacniSipkami: 'Start with the arrow keys',
     dlzka: 'Length',
     plocha: 'Meadow with a snake. Use the arrow keys.',
     prehra: 'The snake is having a nap',

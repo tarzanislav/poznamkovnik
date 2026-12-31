@@ -75,6 +75,7 @@ export const cs: TextyHier = {
     vlavo: 'Doleva',
     vpravo: 'Doprava',
     zacni: 'Táhni prstem, kam má jít',
+    zacniSipkami: 'Vyraz šipkami na klávesnici',
     dlzka: 'Délka',
     plocha: 'Louka s hadem. Ovládá se šipkami.',
     prehra: 'Had si zdříml',

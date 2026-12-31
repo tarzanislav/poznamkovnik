@@ -75,6 +75,7 @@ export const de: TextyHier = {
     vlavo: 'Links',
     vpravo: 'Rechts',
     zacni: 'Wische, wohin sie soll',
+    zacniSipkami: 'Los geht’s mit den Pfeiltasten',
     dlzka: 'Länge',
     plocha: 'Wiese mit Schlange. Gesteuert wird mit den Pfeiltasten.',
     prehra: 'Die Schlange macht ein Nickerchen',
