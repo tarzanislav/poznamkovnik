@@ -122,7 +122,10 @@ const cesta = new Map<string, Presun>()
 
 function* hladajRadu(s: StavKariet): Hladanie<Presun | undefined> {
   if (!cesta.has(odtlacok(s))) {
-    const nova = (yield* vyries(s, 40)) ?? (yield* vyries(s, 240))
+    const nova0 = yield* vyries(s, 40)
+    // Na pomalom telefóne môže druhé, dôkladné hľadanie trvať dlho; kto sa nedočká, dostane aspoň najlepší najbližší ťah.
+    if (!nova0) yield mozne(s).map((t) => ({ t, c: praca(presun(s, t)) })).sort((a, b) => a.c - b.c)[0]?.t
+    const nova = nova0 ?? (yield* vyries(s, 240))
     if (nova) {
       cesta.clear()
       let n = s

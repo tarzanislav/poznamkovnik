@@ -207,7 +207,7 @@
     let r = p.rada(pre, volby)
     if (typeof r === 'object' && 'next' in r) {
       hlada = true
-      r = await premysli(r, 6000, () => !zije || stav !== pre)
+      r = await premysli(r, 3500, () => !zije || stav !== pre)
       hlada = false
       if (stav !== pre || !zije) return
     }
