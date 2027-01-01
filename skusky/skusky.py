@@ -3573,7 +3573,7 @@ def skuska_x(s: Skuska) -> None:
     z.tl("Upraviť lištu").click()
     for _ in range(11):
         z.tl("Nastavenia vyššie").click()
-    for modul in ("Nákupy", "Pripomienky", "Nástenka", "Dôležité dni", "Recepty", "Rozpočet", "Nápady", "Hry"):
+    for modul in ("Nákupy", "Pripomienky", "Nástenka", "Dôležité dni", "Recepty", "Rozpočet", "Nápady", "Oddych"):
         z.s.get_by_role("switch", name=modul).click()
     z.fot(str(s.priecinok / "x-lista.png"))
     z.s.get_by_role("dialog").get_by_role("button", name="Hotovo").click()

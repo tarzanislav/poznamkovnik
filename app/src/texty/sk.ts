@@ -51,7 +51,7 @@ export const sk = {
     dni: 'Dôležité dni',
     rozpocet: 'Rozpočet',
     napady: 'Nápady',
-    hry: 'Hry',
+    hry: 'Oddych',
     ucitel: 'Pre učiteľov',
     nastavenia: 'Nastavenia',
     /** Zvyšok častí, ktoré sa na lištu telefónu nezmestia. */

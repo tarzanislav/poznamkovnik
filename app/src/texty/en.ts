@@ -52,7 +52,7 @@ export const en: Texty = {
     dni: 'Special days',
     rozpocet: 'Budget',
     napady: 'Ideas',
-    hry: 'Games',
+    hry: 'Free time',
     ucitel: 'For teachers',
     nastavenia: 'Settings',
     viac: 'More',

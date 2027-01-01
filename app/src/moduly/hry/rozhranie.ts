@@ -4,8 +4,10 @@
 
 import type { Component } from 'svelte'
 
-export const KATEGORIE_HIER = ['klasika', 'logika', 'karty', 'pamat', 'dvaja', 'staram'] as const
-export type KategoriaHry = (typeof KATEGORIE_HIER)[number]
+/** Oddych, ktorý nie je hra: na úvode je nad hrami a výber kategórie hier sa ho netýka. */
+export const KATEGORIE_MIMO = ['tvorive', 'staram'] as const
+export const KATEGORIE_HIER = ['klasika', 'logika', 'karty', 'pamat', 'dvaja'] as const
+export type KategoriaHry = (typeof KATEGORIE_HIER)[number] | (typeof KATEGORIE_MIMO)[number]
 
 /** Voľba pred hrou okrem obťažnosti. Názvy sú v textoch hry: `volby.<id>.nazov` a `volby.<id>.<možnosť>`. */
 export interface VolbaHry {

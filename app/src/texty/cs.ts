@@ -50,7 +50,7 @@ export const cs: Texty = {
     dni: 'Důležité dny',
     rozpocet: 'Rozpočet',
     napady: 'Nápady',
-    hry: 'Hry',
+    hry: 'Oddech',
     ucitel: 'Pro učitele',
     nastavenia: 'Nastavení',
     viac: 'Více',

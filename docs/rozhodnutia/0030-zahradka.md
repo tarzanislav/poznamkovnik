@@ -5,7 +5,7 @@
 
 ## Ako sa hrá
 
-1. Hry → Starám sa → Záhradka. Každý člen má záhon s menom a zvieratkom, môj je vpredu. Kto nemá rodinu, má vlastnú záhradku; keď do rodiny vstúpi, jeho rastlinky prejdú s ním.
+1. Oddych → Naša záhradka → Záhradka. Každý člen má záhon s menom a zvieratkom, môj je vpredu. Kto nemá rodinu, má vlastnú záhradku; keď do rodiny vstúpi, jeho rastlinky prejdú s ním.
 2. Zasadím si jednu z deviatich rastlín. K zasadeniu je prvá kvapka, preto rastlinka hneď prvý deň vyrastie.
 3. **Kvapku** dá vybavená pripomienka alebo termín, nákup, krok výzvy, daná aj prijatá pochvala. Najviac tri denne, nevyliata počká sedem dní.
 4. Kvapku vylejem ťahaním krhly alebo ťuknutím na svoju či cudziu rastlinku. Štádiá sú od 1., 4. a 9. kvapky.

@@ -4,8 +4,8 @@ import { sPoctom } from '../mnozne'
 import type { TextyHier } from './sk'
 
 export const cs: TextyHier = {
-  kategorie: { klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Paměť a slova', dvaja: 'Pro dva', staram: 'Starám se' },
-  uvod: { rozohrate: 'Rozehrané' },
+  kategorie: { tvorive: 'Tvořivé', klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Paměť a slova', dvaja: 'Pro dva', staram: 'Naše zahrádka' },
+  uvod: { rozohrate: 'Pokračuj', hry: 'Hry', vsetky: 'Všechny', druh: 'Druh hry' },
   obal: {
     hrat: 'Hrát',
     novaHra: 'Nová hra',
