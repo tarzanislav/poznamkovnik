@@ -34,6 +34,7 @@ export const HRY: readonly Hra[] = [
   { id: 'sedma', kategoria: 'karty', odtien: 60, nahrada: 'symbol-hry', nacitaj: () => import('./sedma/Hra.svelte').then(hra), volby: [{ id: 'superi', moznosti: ['jeden', 'pary'] }], hraci: [1] },
   { id: 'mestecko', kategoria: 'tvorive', odtien: 130, nahrada: 'symbol-urad', nacitaj: () => import('./mestecko/Hra.svelte').then(hra), samostatna: true },
   { id: 'vysivka', kategoria: 'tvorive', odtien: 350, nahrada: 'symbol-pletenie', nacitaj: () => import('./vysivka/Hra.svelte').then(hra), samostatna: true },
+  { id: 'papier', kategoria: 'tvorive', odtien: 24, nahrada: 'symbol-lietadlo', nacitaj: () => import('./papier/Hra.svelte').then(hra), samostatna: true },
   { id: 'hudba', kategoria: 'tvorive', odtien: 300, nahrada: 'symbol-hudba', nacitaj: () => import('./hudba/Hra.svelte').then(hra), volby: [{ id: 'nalada', moznosti: ['vesela', 'snova', 'vychodna'], obrazky: { vesela: 'symbol-slnko', snova: 'symbol-hviezda', vychodna: 'symbol-mesiac' } }] },
   { id: 'zahradka', kategoria: 'staram', odtien: 118, nahrada: 'symbol-zahrada', nacitaj: () => import('./zahradka/Hra.svelte').then(hra), samostatna: true },
   { id: 'prvapomoc', kategoria: 'akonato', odtien: 20, nahrada: 'symbol-srdce', nacitaj: () => import('./prvapomoc/Hra.svelte').then(hra), samostatna: true },
