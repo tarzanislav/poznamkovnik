@@ -1,11 +1,17 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Drevený kameň na dámu a mlyn: hra-kamen-svetly.webp a hra-kamen-tmavy.webp; kým nie sú, sústružený kotúč nakreslený v kóde.
-     Dáma sú dva kamene na sebe so zlatou korunkou. -->
-<script lang="ts">
-  import { obrazokHry } from '../obrazky'
+<!-- Drevený kameň na dámu a mlyn, maľovaný (hra-vec-kamen-svetly.webp a -tmavy.webp); kým nie je, sústružený kotúč nakreslený
+     v kóde. Dáma sú dva kamene na sebe so zlatou korunkou. -->
+<script lang="ts" module>
+  import { obrazokHry, pripravObrazky } from '../obrazky'
 
+  const KAMENE = { svetly: obrazokHry('vec-kamen-svetly'), tmavy: obrazokHry('vec-kamen-tmavy') }
+  const KORUNA = obrazokHry('vec-koruna')
+  void pripravObrazky([KAMENE.svetly, KAMENE.tmavy, KORUNA].flatMap((o) => o ?? []))
+</script>
+
+<script lang="ts">
   let { f }: { f: number } = $props()
-  const obraz = $derived(obrazokHry(f > 0 ? 'kamen-svetly' : 'kamen-tmavy'))
+  const obraz = $derived(KAMENE[f > 0 ? 'svetly' : 'tmavy'])
   const dama = $derived(Math.abs(f) === 2)
 </script>
 
@@ -13,11 +19,11 @@
   <span class="kotuc" class:horny>{#if obraz}<img src={obraz} alt="" draggable="false" />{:else}<i></i>{/if}</span>
 {/snippet}
 
-<span class="kamen" class:tmavy={f < 0} class:dama class:kresleny={!obraz}>
+<span class="kamen" class:tmavy={f < 0} class:dama class:kresleny={!obraz} class:malovany={obraz}>
   {@render kotuc(false)}
   {#if dama}
     {@render kotuc(true)}
-    <svg viewBox="0 0 40 32" aria-hidden="true"><path d="M5 26 2 8l9 6 9-12 9 12 9-6-3 18Z" /><path class="pas" d="M5 26h30l-.6 4H5.6Z" /><circle cx="20" cy="18" r="2.8" /></svg>
+    {#if KORUNA}<img class="koruna" src={KORUNA} alt="" draggable="false" />{:else}<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M5 26 2 8l9 6 9-12 9 12 9-6-3 18Z" /><path class="pas" d="M5 26h30l-.6 4H5.6Z" /><circle cx="20" cy="18" r="2.8" /></svg>{/if}
   {/if}
 </span>
 
@@ -47,6 +53,21 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+  .malovany.dama .kotuc {
+    transform: translateY(7%);
+  }
+  .malovany.dama .horny {
+    transform: translateY(-15%);
+  }
+  .koruna {
+    position: absolute;
+    left: 17%;
+    top: -28%;
+    width: 66%;
+    height: auto;
+    filter: drop-shadow(0 1px 1px rgb(30 10 0 / 0.6));
+    animation: koruna calc(var(--pohyb) * 1.8) cubic-bezier(0.2, 1.6, 0.4, 1);
   }
   .kresleny .kotuc {
     border-radius: 50%;

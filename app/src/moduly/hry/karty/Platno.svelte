@@ -3,10 +3,11 @@
      pri každom rozmere, naťahuje sa len plátno; kým obrázok nie je, zastúpi ho farba. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, obrazokKarty, pripravObrazky } from '../obrazky'
 
   let { children }: { children: Snippet } = $props()
   const obraz = obrazokHry('karty')
+  void pripravObrazky([obraz, obrazokKarty('rub')].flatMap((o) => o ?? []))
 </script>
 
 <div class="platno" style:--platno={obraz ? `url("${obraz}")` : undefined}>{@render children()}</div>
