@@ -2,7 +2,7 @@
 <!-- Rodinná záhradka (0030). Obrazovka je celá záhrada; pod ňou je krhla a jedna veta, čo sa dá práve urobiť. -->
 <script lang="ts">
   import type { MiestoOzdoby, Priestor, ZasadenaRastlina } from '@poznamkovnik/jadro'
-  import { tick, untrack } from 'svelte'
+  import { onDestroy, tick, untrack } from 'svelte'
   import { jadro, skus } from '../../../lib/app.svelte'
   import { denSuboru } from '../../../lib/cas'
   import { spat } from '../../../lib/cesta.svelte'
@@ -17,7 +17,7 @@
   import { obrazokHry } from '../obrazky'
   import { animuj, malyPohyb, pockaj } from '../pohyb'
   import { htxt } from '../texty.svelte'
-  import { nacitajZvuk, pripravZvuky, uspiZvuky, zahraj, zahrajSilno, zvuk } from '../zvuky.svelte'
+  import { otvorZvuky, pripravZvuky, zahraj, zahrajSilno, zvuk } from '../zvuky.svelte'
   import { castDna, DORASTENA, type IdOzdoby, jeRastlina, kvapiek, mojeKvapky, naZahone, odomknute, rozmiestni, spolocneKvapky, stadium, type Udalost, volneMiesto } from './logika'
   import { rozmery } from './kresli'
   import Okna, { type Otvorene } from './Okna.svelte'
@@ -69,8 +69,7 @@
     const [r, moj] = [rodina.hodnota, jadro().sukromny]
     if (r && moj && stav.nacitane && !untrack(() => s.rastliny.some((x) => x.clen === r.zahrada.ja))) untrack(() => void r.zahrada.prenesZo(moj.zahrada).catch(() => {}))
   })
-  void nacitajZvuk()
-  $effect(() => () => uspiZvuky())
+  onDestroy(otvorZvuky())
 
   const mojaR = $derived(ja === undefined ? undefined : naZahone(s, ja))
   const kvapky = $derived(ja === undefined ? [] : mojeKvapky(veci, s, ja, dnes))

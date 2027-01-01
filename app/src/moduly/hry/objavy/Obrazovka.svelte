@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Obrazovka náučnej aktivity a rád: hlavička, obsah, ktorý sa posúva alebo vypĺňa celú plochu, a okno „Ako na to“ so zdrojmi. -->
 <script lang="ts">
-  import { type Snippet, untrack } from 'svelte'
+  import { onDestroy, type Snippet, untrack } from 'svelte'
   import { otvorVrstvu, spat as krokSpat } from '../../../lib/cesta.svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
   import Ikona from '../../../prvky/Ikona.svelte'
@@ -9,7 +9,7 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { pripojIskry } from '../iskry'
   import { htxt } from '../texty.svelte'
-  import { nacitajZvuk, uspiZvuky, zvuk } from '../zvuky.svelte'
+  import { otvorZvuky, zvuk } from '../zvuky.svelte'
   import { nacitajZdroje, type Zdroj } from './obsah.svelte'
   import { pripravZbierku } from './zbierka.svelte'
 
@@ -29,8 +29,7 @@
   let ako = $state(false)
   let zdroje = $state.raw<readonly Zdroj[]>([])
   void pripravZbierku()
-  void nacitajZvuk()
-  $effect(() => () => uspiZvuky())
+  onDestroy(otvorZvuky())
 
   // Tlačidlo späť v telefóne a v prehliadači ide o úroveň vyššie ako šípka v hlavičke, nie preč z aktivity. Vrstva vzniká pred
   // obsahom, aby okno otvorené hneď s novou obrazovkou ležalo nad ňou.

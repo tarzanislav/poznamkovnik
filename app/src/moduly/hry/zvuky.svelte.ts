@@ -55,6 +55,8 @@ export function pripravZvuky(): void {
       sumenie = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate)
       const d = sumenie.getChannelData(0)
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+      // Na pozadí je ticho, aj keby práve pršalo alebo hral bzučiak.
+      document.addEventListener('visibilitychange', () => void (document.hidden || otvorenych === 0 ? ctx?.suspend() : ctx?.resume())?.catch(() => {}))
     }
     void ctx.resume()
   } catch {
@@ -63,8 +65,19 @@ export function pripravZvuky(): void {
 }
 /** Pre časť Hudba, ktorá má vlastné nástroje: rovnaká hlasitosť a ozvena ako pri zvukoch hier. */
 export const aparatura = (): { readonly c: AudioContext; readonly kam: AudioNode; readonly sum: AudioBuffer } | undefined => (ctx && hlavny && sumenie ? { c: ctx, kam: hlavny, sum: sumenie } : undefined)
-/** Pri odchode z hry nemá zvuk čo brať batériu. */
-export const uspiZvuky = (): void => void ctx?.suspend().catch(() => {})
+/** Koľko obrazoviek hier a aktivít je otvorených. */
+let otvorenych = 0
+/**
+ * Volá ju rám hry alebo aktivity pri svojom vzniku; vrátenú funkciu pri odchode. Keď nie je otvorená žiadna, nič nezahrá, ani
+ * čo sa ešte len malo ozvať, a zvuk neberie batériu.
+ */
+export function otvorZvuky(): () => void {
+  otvorenych++
+  void nacitajZvuk()
+  return () => {
+    if (--otvorenych === 0) void ctx?.suspend().catch(() => {})
+  }
+}
 
 function ton(f: number, od: number, dlzka: number, hlasno: number, druh: OscillatorType = 'sine', kam = f): void {
   const [o, g] = [ctx!.createOscillator(), ctx!.createGain()]
@@ -151,7 +164,7 @@ const ZVUKY = {
 export type MenoZvuku = keyof typeof ZVUKY
 
 export function zahraj(meno: MenoZvuku, n = 0): void {
-  if (!zapnuty) return
+  if (!zapnuty || otvorenych === 0) return
   if (!ctx) pripravZvuky()
   if (!ctx || ctx.state === 'closed') return
   if (ctx.state !== 'running') void ctx.resume()

@@ -3,7 +3,7 @@
      `stol` (rozhranie.ts) a kreslí si svoj stôl; nová hra je vždy nový komponent. -->
 <script lang="ts">
   import type { Clen } from '@poznamkovnik/jadro'
-  import { flushSync, tick, untrack } from 'svelte'
+  import { flushSync, onDestroy, tick, untrack } from 'svelte'
   import { jadro } from '../../lib/app.svelte'
   import { spat } from '../../lib/cesta.svelte'
   import { zaznamenajChybu } from '../../lib/chyby'
@@ -22,7 +22,7 @@
   import Vstup from './Vstup.svelte'
   import VysledokHry from './VysledokHry.svelte'
   import { jeLepsi, klucVysledku, nacitajZaznam, type Rozohrana, ulozZaznam, type ZaznamHry } from './zaznam'
-  import { nacitajZvuk, pripravZvuky, uspiZvuky, zahrajSilno, zvuk } from './zvuky.svelte'
+  import { nacitajZvuk, otvorZvuky, pripravZvuky, zahrajSilno, zvuk } from './zvuky.svelte'
 
   let { hra }: { hra: Hra } = $props()
 
@@ -32,6 +32,7 @@
   const clenovia = sleduj(() => jadro().rodina.clenovia)
   const rodina = $derived((clenovia.hodnota ?? []).filter((c) => c.odobrany === undefined))
 
+  onDestroy(otvorZvuky())
   let zaznam = $state.raw<ZaznamHry>()
   void Promise.all([untrack(() => nacitajZaznam(hra)), nacitajZvuk()]).then(([z]) => (zaznam = z))
 
@@ -194,7 +195,6 @@
   $effect(() => () => {
     zatvorene = true
     zapisHned()
-    uspiZvuky()
   })
 
   /** Kto v hre v skutočnom čase siahne do hlavičky, nechce medzitým naraziť. */

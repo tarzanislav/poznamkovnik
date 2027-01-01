@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Obrazovka kreslenia: hlavička, papier a pod ním (na šírku vedľa neho) pastelky a tlačidlá. -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
+  import { onDestroy, type Snippet } from 'svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
   import Ikona from '../../../prvky/Ikona.svelte'
   import Okno from '../../../prvky/Okno.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { pripojIskry } from '../iskry'
   import { htxt } from '../texty.svelte'
-  import { nacitajZvuk, uspiZvuky, zvuk } from '../zvuky.svelte'
+  import { otvorZvuky, zvuk } from '../zvuky.svelte'
 
   let { id, nazov, spat, papier, ovladanie, nova, children }: {
     id: string
@@ -23,8 +23,7 @@
   } = $props()
 
   let ako = $state(false)
-  void nacitajZvuk()
-  $effect(() => () => uspiZvuky())
+  onDestroy(otvorZvuky())
 </script>
 
 <div class="tvorive">
