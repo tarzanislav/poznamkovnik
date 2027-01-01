@@ -20,11 +20,18 @@ const TAB = new Float32Array(65536)
 export const zrno = (x: number, y: number): number => TAB[((y & 255) << 8) | (x & 255)]!
 /** Hladký šum 0 až 1. */
 function sum(x: number, y: number): number {
-  const [i, j] = [floor(x), floor(y)]
-  let [u, v] = [x - i, y - j]
+  const i = floor(x)
+  const j = floor(y)
+  let u = x - i
+  let v = y - j
   u = u * u * (3 - 2 * u)
   v = v * v * (3 - 2 * v)
-  const [a, b, c, d] = [zrno(i, j), zrno(i + 1, j), zrno(i, j + 1), zrno(i + 1, j + 1)]
+  const r0 = (j & 255) << 8
+  const r1 = ((j + 1) & 255) << 8
+  const a = TAB[r0 | (i & 255)]!
+  const b = TAB[r0 | ((i + 1) & 255)]!
+  const c = TAB[r1 | (i & 255)]!
+  const d = TAB[r1 | ((i + 1) & 255)]!
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
 }
 const kl = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x)

@@ -14,7 +14,7 @@
   import Ram from '../tvorive/Ram.svelte'
   import { nacitaj, ukladac, ulozObrazok } from '../tvorive/ulozenie'
   import { pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
-  import { Platno, type Pohlad } from './kresli'
+  import { type Obdlznik, Platno, type Pohlad } from './kresli'
   import { type Historia, type IdIzby, type Izba, IZBY, kdeStoji, krokSpat, krokZnova, type Kus, najblizsie, NATERY, type Nater, NAJVIAC, naObrazovke, novyKus, otocKus, podBodom, PODLAHY, type Podlaha, podorys, posun, precitaj, premiestni, pridaj, skupina, type Velkost, VELKOSTI, type Vzor, VZORY, zacni, zapamataj, zapis, zmaz, zmenKus, zmenVelkost } from './logika'
   import { naX, naY } from './pohlad'
   import { nakresliPodorys } from './podorys'
@@ -142,35 +142,61 @@
 
   const snimka = () => new Promise((s) => requestAnimationFrame(s))
   let nakreslene = false
-  /** Kreslí po kúskoch, aby sa stránka nezasekla; čo ešte nie je pripravené, pribudne, keď bude. */
-  async function prekresli(plynulo = false) {
+  /** Dobehne výpočet po kúskoch, aby sa stránka nezasekla; `false`, keď ho medzitým nahradil novší. */
+  async function dobehni(g: Generator<undefined, void>, b: number): Promise<boolean> {
+    for (let dokedy = performance.now() + 14; !g.next().done; ) {
+      if (performance.now() < dokedy) continue
+      await snimka()
+      if (b !== beh) return false
+      dokedy = performance.now() + 14
+    }
+    return true
+  }
+  function ukaz([x, y, x1, y1]: Obdlznik) {
+    const k = platno.getContext('2d')!
+    k.putImageData(P!.obraz, 0, 0, x, y, x1 - x, y1 - y)
+    if (!noc) return
+    k.save()
+    k.beginPath()
+    k.rect(x, y, x1 - x, y1 - y)
+    k.clip()
+    ziara(k, pohlad, izba, zdvihnute)
+    k.restore()
+  }
+  /** Nedokreslená časť plátna: keď kreslenie predbehne ďalšia zmena, dokreslí sa s ňou. */
+  let dlh: Obdlznik | undefined
+  const spoj = (p: Obdlznik | undefined, q: Obdlznik): Obdlznik => (p ? [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[2], q[2]), Math.max(p[3], q[3])] : q)
+  /** Prekreslí izbu, alebo len okolie kusov, ktoré sa zmenili. */
+  async function prekresli(plynulo = false, zmenene?: readonly Kus[]) {
     const b = ++beh
     if (!P || !kresliar) return
+    const cele: Obdlznik = [0, 0, P.w, P.h]
     if (!nakreslene) {
-      kresliar.maluj(P, pohlad, { ...izba, kusy: [] }, noc)
-      platno.getContext('2d')!.putImageData(P.obraz, 0, 0)
+      if (!(await dobehni(kresliar.maluj(P, pohlad, { ...izba, kusy: [] }, noc), b))) return
+      ukaz(cele)
       plynulo = true
     }
+    const oblast = (dlh = spoj(dlh, zmenene && nakreslene ? zmenene.map((k) => kresliar!.oblast(pohlad, k)).reduce(spoj, undefined as never) : cele))
     while (!kresliar.priprav(izba, noc, performance.now() + 14)) {
       await snimka()
       if (b !== beh) return
     }
+    if (!(await dobehni(kresliar.maluj(P, pohlad, izba, noc, zdvihnute, oblast), b))) return
     if (plynulo && !pokoj) {
       const s = stare.getContext('2d')!
       s.clearRect(0, 0, stare.width, stare.height)
       s.drawImage(platno, 0, 0)
-      stare.style.opacity = '1'
+      void animuj(stare, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease' })
     }
-    kresliar.maluj(P, pohlad, izba, noc, zdvihnute)
-    const k = platno.getContext('2d')!
-    k.putImageData(P.obraz, 0, 0)
+    const o: Obdlznik = [Math.max(0, oblast[0]), Math.max(0, oblast[1]), Math.min(P.w, oblast[2]), Math.min(P.h, oblast[3])]
+    ukaz(o)
+    dlh = undefined
     vrstvy.style.transform = ''
-    if (noc) ziara(k, pohlad, izba, zdvihnute)
     nakreslene = true
-    if (plynulo && !pokoj) void animuj(stare, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease' }).then(() => b === beh && (stare.style.opacity = '0'))
-    stare.style.opacity = '0'
     if (!tah) podPrstom.style.visibility = 'hidden'
     oznac()
+    // V noci posunutý kus zmení aj tiene ďaleko od seba.
+    if (zmenene && noc && !tah && izba.kusy.some((k) => k.s)) void prekresli(true)
   }
   function zmenNoc() {
     noc = !noc
@@ -217,10 +243,19 @@
   }
   const popis = (k: Kus, i: number) => `${t.veci[k.id]}, ${kde(i)}${VECI[k.id].svetlo ? `, ${k.s ? t.svieti : t.nesvieti}` : ''}`
 
+  /** Zapíše zmenu. Keď sa zmenili len niektoré kusy, prekreslí sa len ich okolie. */
   function zmena(n: Izba, plynulo = false) {
+    const pred = izba
     izby = { ...izby, [id]: zapamataj(h, n) }
     uloz()
-    void prekresli(plynulo)
+    void prekresli(plynulo, rozdiel(pred, n))
+  }
+  function rozdiel(p: Izba, q: Izba): readonly Kus[] | undefined {
+    if (p.velkost !== q.velkost || p.vzor !== q.vzor || p.nater !== q.nater || p.podlaha !== q.podlaha) return undefined
+    const [a, b] = [new Set(p.kusy), new Set(q.kusy)]
+    const r = [...p.kusy.filter((k) => !b.has(k)), ...q.kusy.filter((k) => !a.has(k))]
+    // Lampa a okno svietia ďaleko, vtedy sa prekreslí všetko.
+    return r.length === 0 || r.some((k) => VECI[k.id].svetlo ?? VECI[k.id].sklo) ? undefined : r
   }
   /** Krátka správa nad paletou, sama zmizne. */
   let hlaska = $state('')
@@ -260,13 +295,16 @@
     sprava = s ? t.svieti : t.nesvieti
   }
   function historia(kam: (x: Historia) => Historia) {
-    izby = { ...izby, [id]: kam(h) }
+    const n = kam(h)
+    if (n === h) return
+    const zmenene = rozdiel(izba, n.teraz)
+    izby = { ...izby, [id]: n }
     sprava = ''
     vybrany = undefined
     farby = false
     zahraj('spat')
     uloz()
-    void prekresli(true)
+    void prekresli(true, zmenene)
   }
   function pridajTuknutim(co: IdVeci) {
     pripravZvuky()
@@ -281,6 +319,7 @@
 
   // ─────────── ťahanie ───────────
 
+  const zdvihnuteKusy = () => (tah ? [...tah.cleny].map((j) => tah!.izba.kusy[j]!) : undefined)
   interface Tah {
     readonly izba: Izba
     readonly i: number
@@ -362,7 +401,7 @@
     zahraj('vyber')
     tahaj(e)
     podPrstom.style.visibility = 'visible'
-    if (!nova) requestAnimationFrame(() => void prekresli())
+    if (!nova) requestAnimationFrame(() => void prekresli(false, zdvihnuteKusy()))
   }
   function tahaj(e: PointerEvent) {
     if (!tah) return
@@ -461,8 +500,8 @@
     if (!n) {
       if (q.vnutri && e.type === 'pointerup') (povedz(t.nezmesti), zahraj('zle'))
       podPrstom.style.visibility = 'hidden'
-      void prekresli()
-      return
+      if (!q.nova) void prekresli(false, [...q.cleny].map((j) => q.izba.kusy[j]!))
+      return oznac()
     }
     zahrajSilno('poloz', 10)
     // Kým sa izba prekreslí, ostáva kus pod prstom už na svojom mieste.

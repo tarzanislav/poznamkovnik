@@ -2,7 +2,7 @@
 // Zo zapísanej izby urobí obraz: postaví steny a podlahu, drží v pamäti premietnuté kusy nábytku, nájde okná a lampy
 // a skladá z toho plátno, obrázky do palety aj hotový obrázok na uloženie.
 
-import { type Kus as KusPlatna, type Lampa, type Okno, Platno, type Pohlad, premietni, type Sprajt, tiene, type Tiene } from './kresli'
+import { type Kus as KusPlatna, type Lampa, naraz, type Obdlznik, type Okno, Platno, type Pohlad, premietni, premietniPo, type Sprajt, tiene, type Tiene } from './kresli'
 import { type Izba, type Kus, type Nater, type Podlaha, podorys, VELKOSTI, type Vzor, VYSKA } from './logika'
 import { povrch } from './materialy'
 import { naX, naY, otoc } from './pohlad'
@@ -105,10 +105,10 @@ export class Kresliar {
     }
     return s
   }
-  private podklad(izba: Izba, p: Pohlad, w: number, h: number): Sprajt {
+  private *podklad(izba: Izba, p: Pohlad, w: number, h: number): Generator<undefined, Sprajt> {
     const vyrez = [Math.floor(-p.x0), Math.floor(-p.y0), Math.ceil(w - p.x0), Math.ceil(h - p.y0)] as const
     const kluc = [izba.velkost, izba.vzor, izba.nater, izba.podlaha, ...vyrez].join()
-    if (this.zaklad?.kluc !== kluc) this.zaklad = { kluc, sprajt: premietni(miestnost(izba), 0, 0, 0, this.m, false, vyrez) }
+    if (this.zaklad?.kluc !== kluc) this.zaklad = { kluc, sprajt: yield* premietniPo(miestnost(izba), 0, 0, 0, this.m, false, vyrez) }
     return this.zaklad.sprajt
   }
   /** Pripraví, čo stihne do času `dokedy`; `true`, keď je hotové všetko. */
@@ -123,8 +123,7 @@ export class Kresliar {
   }
 
   /** Namaľuje izbu na plátno. Kusy v `okrem` a tie, ktoré ešte nie sú pripravené, vynechá. */
-  maluj(platno: Platno, p: Pohlad, izba: Izba, noc: boolean, okrem: ReadonlySet<number> = new Set()): void {
-    const pouzite: number[] = []
+  *maluj(platno: Platno, p: Pohlad, izba: Izba, noc: boolean, okrem: ReadonlySet<number> = new Set(), oblast?: Obdlznik): Generator<undefined, void> {
     const kusy: KusPlatna[] = []
     const lampy: Lampa[] = []
     const okna: Okno[] = []
@@ -134,8 +133,7 @@ export class Kresliar {
       if (!s) return
       const v = VECI[k.id]
       const t = tieneKusa(k)
-      kusy.push({ sprajt: s, tiene: t, a: k.a, b: k.b, z: k.z, ...(v.svetlo && { svieti: k.s }) })
-      pouzite.push(i)
+      kusy.push({ cislo: i + 1, sprajt: s, tiene: t, a: k.a, b: k.b, z: k.z, ...(v.svetlo && { svieti: k.s }) })
       if (v.sklo) {
         const od = k.r ? k.b : k.a
         okna.push({ lava: k.r === 1, u0: od + v.sklo[0], u1: od + v.sklo[1], z0: k.z + v.sklo[2], z1: k.z + v.sklo[3] })
@@ -147,11 +145,16 @@ export class Kresliar {
         }
     })
     const { a: sirka, b: dlzka } = VELKOSTI[izba.velkost]
-    platno.poskladaj(p, this.podklad(izba, p, platno.w, platno.h), kusy)
-    platno.osvetli(p, { sirka, dlzka, vyska: VYSKA, kusy, lampy, okna, noc })
-    platno.zafarbi(noc)
-    // Čísla kusov na plátne sú poradie v izbe.
-    for (let i = 0; i < platno.kto.length; i++) if (platno.kto[i]) platno.kto[i] = pouzite[platno.kto[i]! - 1]! + 1
+    yield* platno.maluj(p, yield* this.podklad(izba, p, platno.w, platno.h), { sirka, dlzka, vyska: VYSKA, kusy, lampy, okna, noc }, oblast)
+  }
+  /** Časť plátna, kam siaha kus aj s tieňom. */
+  oblast(p: Pohlad, k: Kus): Obdlznik {
+    const [w, d] = podorys(k)
+    const h = VECI[k.id].r[2]
+    const o = 38 + h * 0.62
+    const [x0, x1] = [naX(k.a, k.b + d) - o, naX(k.a + w, k.b) + o]
+    const [y0, y1] = [naY(k.a, k.b, k.z + h) - o, naY(k.a + w, k.b + d, k.z) + o + k.z * 0.6]
+    return [Math.floor(p.x0 + x0 * p.m), Math.floor(p.y0 + y0 * p.m), Math.ceil(p.x0 + x1 * p.m), Math.ceil(p.y0 + y1 * p.m)]
   }
 }
 
@@ -189,7 +192,7 @@ export function vyrez(veci: readonly Kus[], sprajt: (k: Kus) => Sprajt, m: numbe
   const s = veci.map((k) => {
     const q = sprajt(k)
     const [a, b, z] = [k.a - prvy.a, k.b - prvy.b, k.z - prvy.z]
-    return { k, q, a, b, z, x: Math.round(naX(a, b) * m) + q.x, y: Math.round(naY(a, b, z) * m) + q.y }
+    return { k, q, a, b, z, cislo: 1, x: Math.round(naX(a, b) * m) + q.x, y: Math.round(naY(a, b, z) * m) + q.y }
   })
   const [x0, y0] = [Math.min(...s.map((q) => q.x)) - 2, Math.min(...s.map((q) => q.y)) - 2]
   const [w, h] = [Math.max(...s.map((q) => q.x + q.q.w)) + 2 - x0, Math.max(...s.map((q) => q.y + q.q.h)) + 2 - y0]
@@ -197,10 +200,8 @@ export function vyrez(veci: readonly Kus[], sprajt: (k: Kus) => Sprajt, m: numbe
   const P = new Platno(w, h, K)
   const [sirka, dlzka] = podorys(prvy)
   // Rozmer v premietaní sa ráta okolo prvého kusa, preto sú tu aj záporné miesta.
-  const kusy = s.map(({ k, q, a, b, z }) => ({ sprajt: q, tiene: tieneKusa(k), a, b, z, ...(VECI[k.id].svetlo && { svieti: k.s }) }))
-  P.poskladaj(p, undefined, kusy)
-  P.osvetli(p, { sirka, dlzka, vyska: VYSKA, kusy, lampy: [], okna: [], noc: false })
-  P.zafarbi(false)
+  const kusy = s.map(({ k, q, a, b, z, cislo }) => ({ cislo, sprajt: q, tiene: tieneKusa(k), a, b, z, ...(VECI[k.id].svetlo && { svieti: k.s }) }))
+  naraz(P.maluj(p, undefined, { sirka, dlzka, vyska: VYSKA, kusy, lampy: [], okna: [], noc: false }))
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
@@ -299,7 +300,7 @@ export function celaIzba(izba: Izba, noc: boolean, w: number, h: number, K: numb
   const platno = new Platno(w, h, K)
   const kr = new Kresliar(p.m)
   kr.priprav(izba, noc, Infinity)
-  kr.maluj(platno, p, izba, noc)
+  naraz(kr.maluj(platno, p, izba, noc))
   const o = document.createElement('canvas')
   o.width = w
   o.height = h

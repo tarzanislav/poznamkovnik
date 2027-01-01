@@ -95,7 +95,7 @@ export function vypln(X: Float32Array, Y: Float32Array, Z: Float32Array, t: read
 }
 
 /** Kus nábytku v mierke `m` bodov na centimeter; `vyrez` je časť obrázka, ktorú treba (priblížená izba). */
-export function premietni(s: Siet, r: Otocenie, w: number, d: number, m: number, noc: boolean, vyrez: readonly [number, number, number, number] = [-1e6, -1e6, 1e6, 1e6]): Sprajt {
+export function* premietniPo(s: Siet, r: Otocenie, w: number, d: number, m: number, noc: boolean, vyrez: Obdlznik = [-1e6, -1e6, 1e6, 1e6]): Generator<undefined, Sprajt> {
   const { b, n } = natoc(s, r, w, d)
   const N = b.length / 3
   const [X, Y, Z] = [new Float32Array(N), new Float32Array(N), new Float32Array(N)]
@@ -135,6 +135,7 @@ export function premietni(s: Siet, r: Otocenie, w: number, d: number, m: number,
   const normala = new Uint16Array(W * H)
   const V = s.v
   for (let y = 0, o = 0; y < H; y++) {
+    if (y % 24 === 23) yield
     for (let x = 0; x < W; x++, o++) {
       if (Zb[o] === PRAZDNO) continue
       const k = kto[o]!
@@ -164,6 +165,15 @@ export function premietni(s: Siet, r: Otocenie, w: number, d: number, m: number,
   }
   return { w: W, h: H, x: ox, y: oy, farba, normala, hlbka: Zb }
 }
+
+/** Dobehne celý výpočet po kúskoch naraz. */
+export function naraz<T>(g: Generator<undefined, T>): T {
+  for (;;) {
+    const k = g.next()
+    if (k.done) return k.value
+  }
+}
+export const premietni = (...a: Parameters<typeof premietniPo>): Sprajt => naraz(premietniPo(...a))
 
 // ─────────── tiene ───────────
 
@@ -287,6 +297,8 @@ function presvit(m: Mapa, a: number, b: number, z: number, mäkkost: number, oto
 // ─────────── celá izba ───────────
 
 export interface Kus {
+  /** Číslo do `Platno.kto`; 0 je izba. */
+  readonly cislo: number
   readonly sprajt: Sprajt
   readonly tiene?: Tiene | undefined
   readonly a: number
@@ -330,6 +342,9 @@ export interface Pohlad {
   readonly y0: number
 }
 
+/** Časť plátna [x od, y od, x do, y do], koniec už do nej nepatrí. */
+export type Obdlznik = readonly [number, number, number, number]
+
 /** Plátno izby s pamäťou na farby, normály a hĺbku. `K` bodov plátna pripadá na jeden bod svetla. */
 export class Platno {
   readonly farba: Uint32Array
@@ -340,7 +355,16 @@ export class Platno {
   readonly obraz: ImageData
   private readonly sw: number
   private readonly sh: number
+  /** Svetlo v hrubej mriežke: zatienenie, tieň a tri farby pridaného svetla. */
   private readonly sv: Float32Array
+  private readonly hrube: Float32Array
+  private readonly kuty: Float32Array
+  private readonly tienS: Float32Array
+  private readonly jasy: Uint8Array
+  private readonly pred: Uint32Array
+  private readonly out: Uint32Array
+  private mapy!: readonly [Mapa, Mapa, Mapa]
+  private vzorky: Vzorky | undefined
   constructor(
     readonly w: number,
     readonly h: number,
@@ -354,28 +378,61 @@ export class Platno {
     this.obraz = new ImageData(w, h)
     this.sw = ceil(w / K) + 1
     this.sh = ceil(h / K) + 1
-    this.sv = new Float32Array(this.sw * this.sh * 5)
+    const m = this.sw * this.sh
+    this.sv = new Float32Array(m * 5)
+    this.hrube = new Float32Array(m)
+    this.kuty = new Float32Array(m)
+    this.tienS = new Float32Array(m)
+    this.jasy = new Uint8Array(n)
+    this.pred = new Uint32Array(n)
+    this.out = new Uint32Array(this.obraz.data.buffer)
+  }
+
+  /** Namaľuje scénu po kúskoch, aby sa medzi nimi mohla stránka pohnúť. `oblast` je časť plátna, ktorej sa zmena týka. */
+  *maluj(p: Pohlad, pozadie: Sprajt | undefined, s: Scena, oblast: Obdlznik = [0, 0, this.w, this.h]): Generator<undefined, void> {
+    const { K, sw, sh } = this
+    const [i0, j0, i1, j1] = [max(0, floor(oblast[0] / K)), max(0, floor(oblast[1] / K)), min(sw, ceil(oblast[2] / K)), min(sh, ceil(oblast[3] / K))]
+    const o: Obdlznik = [i0 * K, j0 * K, min(this.w, i1 * K), min(this.h, j1 * K)]
+    if (o[2] <= o[0] || o[3] <= o[1]) return
+    this.poskladaj(p, pozadie, s.kusy, o)
+    yield
+    this.pripravSvetlo(p, s, [i0, j0, i1, j1])
+    yield
+    for (let j = j0; j < j1; j += 20) {
+      this.osvetli(p, s, [i0, j, i1, min(j1, j + 20)])
+      yield
+    }
+    this.zjemni([i0, j0, i1, j1])
+    yield
+    for (let y = o[1]; y < o[3]; y += 60) {
+      this.zafarbi(s.noc, [o[0], y, o[2], min(o[3], y + 60)])
+      yield
+    }
+    this.vyhlad(o)
   }
 
   /** Poskladá izbu podľa hĺbky. */
-  poskladaj(p: Pohlad, pozadie: Sprajt | undefined, kusy: readonly Kus[]): void {
-    this.farba.fill(0)
-    this.normala.fill(0)
-    this.hlbka.fill(PRAZDNO)
-    this.kto.fill(0)
-    if (pozadie) this.poloz(p, { sprajt: pozadie, a: 0, b: 0, z: 0 }, 0)
-    kusy.forEach((k, i) => this.poloz(p, k, i + 1))
+  private poskladaj(p: Pohlad, pozadie: Sprajt | undefined, kusy: readonly Kus[], o: Obdlznik) {
+    for (let y = o[1]; y < o[3]; y++) {
+      const [a, b] = [y * this.w + o[0], y * this.w + o[2]]
+      this.farba.fill(0, a, b)
+      this.normala.fill(0, a, b)
+      this.hlbka.fill(PRAZDNO, a, b)
+      this.kto.fill(0, a, b)
+    }
+    if (pozadie) this.poloz(p, { cislo: 0, sprajt: pozadie, a: 0, b: 0, z: 0 }, o)
+    for (const k of kusy) this.poloz(p, k, o)
   }
-  private poloz(p: Pohlad, k: Kus, cislo: number) {
+  private poloz(p: Pohlad, k: Kus, obl: Obdlznik) {
     const s = k.sprajt
     const ox = round(p.x0 + naX(k.a, k.b) * p.m) + s.x
     const oy = round(p.y0 + naY(k.a, k.b, k.z) * p.m) + s.y
     // Miesto sa zaokrúhli na celý bod; o toľko je kus bližšie, aby z neho stena ani zem nevykukla.
-    const dz = hlbka(k.a, k.b, k.z) + (cislo ? 0.7 / p.m : 0)
-    const { farba, normala, hlbka: H, kto, w, h } = this
-    const od = max(0, -ox)
-    const po = min(s.w, w - ox)
-    for (let y = max(0, -oy); y < min(s.h, h - oy); y++) {
+    const dz = hlbka(k.a, k.b, k.z) + (k.cislo ? 0.7 / p.m : 0)
+    const { farba, normala, hlbka: H, kto, w } = this
+    const od = max(0, obl[0] - ox)
+    const po = min(s.w, obl[2] - ox)
+    for (let y = max(0, obl[1] - oy); y < min(s.h, obl[3] - oy); y++) {
       for (let x = od, o = y * s.w + x, q = (oy + y) * w + ox + x; x < po; x++, o++, q++) {
         const d = s.hlbka[o]! + dz
         if (d > H[q]! && s.hlbka[o] !== PRAZDNO) {
@@ -383,15 +440,14 @@ export class Platno {
           farba[q] = s.farba[o]!
           const n = s.normala[o]!
           normala[q] = k.svieti === false ? n & (SVIETI - 1) : n
-          kto[q] = cislo
+          kto[q] = k.cislo
         }
       }
     }
   }
 
-  /** Spočíta svetlo v hrubej mriežke: zatienenie kútov, svetlo miestnosti, slnko a lampy. */
-  osvetli(p: Pohlad, s: Scena): void {
-    const { sw, sh, sv, K, w, h, hlbka: H, normala } = this
+  private pripravSvetlo(p: Pohlad, s: Scena, [i0, j0, i1, j1]: Obdlznik) {
+    const { sw, K, w, h, hlbka: H, hrube } = this
     const [mapaSvetla, mapaSlnka, mapaZhora] = [SVETLO, SLNKO, ZHORA].map((x) => new Mapa(x, s.sirka, s.dlzka, s.vyska)) as [Mapa, Mapa, Mapa]
     for (const k of s.kusy) {
       if (!k.tiene) continue
@@ -400,17 +456,26 @@ export class Platno {
       // Lampa si sama netieni.
       if (k.svieti === undefined && s.lampy.length > 0) mapaZhora.pridaj(k.tiene.zhora, k.a, k.b, k.z)
     }
+    this.mapy = [mapaSvetla, mapaSlnka, mapaZhora]
+    const pol = K >> 1
+    for (let j = j0; j < j1; j++) for (let i = i0, o = j * sw + i0, r = min(h - 1, j * K + pol) * w; i < i1; i++, o++) hrube[o] = H[r + min(w - 1, i * K + pol)]!
+    if (this.vzorky?.m !== p.m / K) this.vzorky = new Vzorky(p.m / K)
+  }
+
+  /** Spočíta svetlo v hrubej mriežke: zatienenie kútov, svetlo miestnosti, slnko a lampy. */
+  private osvetli(p: Pohlad, s: Scena, [i0, j0, i1, j1]: Obdlznik) {
+    const { sw, sh, sv, K, w, h, normala, hrube, kuty, tienS } = this
+    const [mapaSvetla, mapaSlnka, mapaZhora] = this.mapy
+    const vzorky = this.vzorky!
     const im = 1 / p.m
     const pol = K >> 1
-    const hrube = new Float32Array(sw * sh)
-    for (let j = 0, o = 0; j < sh; j++) for (let i = 0, r = min(h - 1, j * K + pol) * w; i < sw; i++, o++) hrube[o] = H[r + min(w - 1, i * K + pol)]!
-    const vzorky = new Vzorky(p.m / K)
-    const surove = new Float32Array(sw * sh).fill(1)
-    for (let j = 0, o = 0; j < sh; j++) {
+    for (let j = j0; j < j1; j++) {
       const py = min(h - 1, j * K + pol)
-      for (let i = 0; i < sw; i++, o++) {
+      for (let i = i0, o = j * sw + i0; i < i1; i++, o++) {
         const d = hrube[o]!
         const q5 = o * 5
+        kuty[o] = 1
+        tienS[o] = 1
         sv[q5] = 1
         sv[q5 + 1] = 1
         sv[q5 + 2] = sv[q5 + 3] = sv[q5 + 4] = 0
@@ -437,12 +502,12 @@ export class Platno {
           const roz = hrube[sy * sw + sx]! - d - T[e + 2]!
           if (roz > 0.8) kut += roz < 34 ? 1 : max(0, 1 - (roz - 34) / 30)
         }
-        surove[o] = 1 - kut / VZ
+        kuty[o] = 1 - kut / VZ
         // Svetlo miestnosti.
         const oa = a + nx * 2
         const ob = b + ny * 2
         const oz = z + nz * 2
-        sv[q5 + 1] = nx * SVETLO[0] + ny * SVETLO[1] + nz * SVETLO[2] > 0.02 ? presvit(mapaSvetla, oa, ob, oz, 0.055, rozp) : 0
+        tienS[o] = nx * SVETLO[0] + ny * SVETLO[1] + nz * SVETLO[2] > 0.02 ? presvit(mapaSvetla, oa, ob, oz, 0.055, rozp) : 0
         let lr = 0
         let lg = 0
         let lb = 0
@@ -496,11 +561,13 @@ export class Platno {
         sv[q5 + 4] = lb
       }
     }
-    // Zrno zo vzoriek sa vyhladí v okolí štyri krát štyri, nie cez hrany predmetov.
-    const tienS = new Float32Array(sw * sh)
-    for (let o = 0; o < tienS.length; o++) tienS[o] = sv[o * 5 + 1]!
-    for (let j = 0, o = 0; j < sh; j++) {
-      for (let i = 0; i < sw; i++, o++) {
+  }
+
+  /** Zrno zo vzoriek sa vyhladí v okolí štyri krát štyri, nie cez hrany predmetov. */
+  private zjemni([i0, j0, i1, j1]: Obdlznik) {
+    const { sw, sh, sv, hrube, kuty, tienS } = this
+    for (let j = j0; j < j1; j++) {
+      for (let i = i0, o = j * sw + i0; i < i1; i++, o++) {
         const d = hrube[o]!
         if (d === PRAZDNO) continue
         let s1 = 0
@@ -510,7 +577,7 @@ export class Platno {
           for (let x = max(0, i - 2); x < min(sw, i + 2); x++) {
             const q = y * sw + x
             if (abs(hrube[q]! - d) > 9) continue
-            s1 += surove[q]!
+            s1 += kuty[q]!
             s2 += tienS[q]!
             n++
           }
@@ -522,20 +589,19 @@ export class Platno {
   }
 
   /** Farba krát svetlo do obrázka. */
-  zafarbi(noc: boolean): void {
-    const { w, h, K, sw, sh, sv, farba, normala, hlbka: H } = this
-    const out = new Uint32Array(this.obraz.data.buffer)
+  private zafarbi(noc: boolean, obl: Obdlznik) {
+    const { w, h, K, sw, sh, sv, farba, normala, hlbka: H, out } = this
     const [AR, AG, AB, KR, KG, KB] = tabulky(noc)
     const pol = K >> 1
     const k2 = pol + 0.5
     const [LT, LS] = noc ? [0.1, 0] : [0.65, 0.35]
-    for (let y = 0, o = 0; y < h; y++) {
+    for (let y = obl[1]; y < obl[3]; y++) {
       const fy = max(0, (y + 0.5 - k2) / K)
       const j = min(sh - 2, floor(fy))
       const v = min(1, fy - j)
       const r0 = min(h - 1, j * K + pol) * w
       const r1 = min(h - 1, (j + 1) * K + pol) * w
-      for (let x = 0; x < w; x++, o++) {
+      for (let x = obl[0], o = y * w + x; x < obl[2]; x++, o++) {
         const d = H[o]!
         if (d === PRAZDNO) {
           out[o] = 0
@@ -576,7 +642,68 @@ export class Platno {
         out[o] = (0xff000000 | (jas(b) << 16) | (jas(g) << 8) | jas(r)) >>> 0
       }
     }
-    vyhlad(out, w, h)
+  }
+
+  /** Vyhladenie schodíkov na hranách (obdoba FXAA): kde sa jas láme, bod sa zmieša so susedom naprieč hranou. */
+  private vyhlad([x0, y0, x1, y1]: Obdlznik) {
+    const { w, h, out: o, jasy: L, pred: zdroj } = this
+    const n = w * h
+    for (let y = max(0, y0 - 9); y < min(h, y1 + 9); y++) {
+      for (let i = y * w + max(0, x0 - 9), e = y * w + min(w, x1 + 9); i < e; i++) {
+        const c = o[i]!
+        zdroj[i] = c
+        L[i] = c === 0 ? 0 : 8 + ((((c & 255) * 77 + ((c >> 8) & 255) * 150 + ((c >> 16) & 255) * 29) >> 8) * 247) / 255
+      }
+    }
+    for (let y = max(1, y0); y < min(h - 1, y1); y++) {
+      for (let x = max(1, x0), i = y * w + x; x < min(w - 1, x1); x++, i++) {
+        const m = L[i]!
+        const a = L[i - w]!
+        const b = L[i + w]!
+        const c = L[i - 1]!
+        const d = L[i + 1]!
+        const hi = max(m, a, b, c, d)
+        const roz = hi - min(m, a, b, c, d)
+        if (roz < 14 || roz < hi * 0.11) continue
+        const [e, f, g, j] = [L[i - w - 1]!, L[i - w + 1]!, L[i + w - 1]!, L[i + w + 1]!]
+        const vod = abs(a + b - 2 * m) * 2 + abs(e + g - 2 * c) + abs(f + j - 2 * d) >= abs(c + d - 2 * m) * 2 + abs(e + f - 2 * a) + abs(g + j - 2 * b)
+        const krok = vod ? w : 1
+        const [g1, g2] = vod ? [abs(a - m), abs(b - m)] : [abs(c - m), abs(d - m)]
+        const s = g1 >= g2 ? -krok : krok
+        const grad = max(g1, g2) * 0.25
+        const stred = (m + L[i + s]!) / 2
+        // Po hrane na obe strany, kým neskončí: čím bližšie ku koncu, tým viac sa bod zmieša.
+        const po = vod ? 1 : w
+        let [p, q, lp, lq] = [0, 0, 0, 0]
+        for (let t = 1; t < 9; t++) {
+          const k = i - po * t
+          if (k < w || k >= n - w) break
+          p = t
+          lp = (L[k]! + L[k + s]!) / 2 - stred
+          if (abs(lp) >= grad) break
+        }
+        for (let t = 1; t < 9; t++) {
+          const k = i + po * t
+          if (k < w || k >= n - w) break
+          q = t
+          lq = (L[k]! + L[k + s]!) / 2 - stred
+          if (abs(lq) >= grad) break
+        }
+        const blizsi = p < q ? lp : lq
+        const hranou = blizsi < 0 === m - stred < 0 ? 0 : 0.5 - min(p, q) / (p + q || 1)
+        const sub = min(1, abs((2 * (a + b + c + d) + e + f + g + j) / 12 - m) / roz)
+        const t = max(hranou, sub * sub * (3 - 2 * sub) * (3 - 2 * sub) * sub * sub * 0.5)
+        if (t < 0.02) continue
+        const [v, z] = [zdroj[i]!, zdroj[i + s]!]
+        if (v === 0) continue
+        if (z === 0) {
+          o[i] = ((v & 0xffffff) | (((1 - t) * 255) << 24)) >>> 0
+          continue
+        }
+        const mix = (r: number) => (((v >>> r) & 255) * (1 - t) + ((z >>> r) & 255) * t) | 0
+        o[i] = (0xff000000 | (mix(16) << 16) | (mix(8) << 8) | mix(0)) >>> 0
+      }
+    }
   }
 }
 /** Najjasnejšie miesta sa nezlejú do bielej. */
@@ -596,7 +723,7 @@ const VZ = 11
 class Vzorky {
   private readonly tab: (Float32Array | undefined)[] = []
   /** `m` je koľko políčok mriežky má centimeter. */
-  constructor(private readonly m: number) {}
+  constructor(readonly m: number) {}
   pre(n: number, rozp: number): Float32Array {
     const t = this.tab[n * 16 + rozp]
     if (t) return t
@@ -663,60 +790,4 @@ function tabulky(noc: boolean): Tabulky {
     TABULKY[i] = t as unknown as Tabulky
   }
   return TABULKY[i]!
-}
-
-/** Vyhladenie schodíkov na hranách (obdoba FXAA): kde sa jas láme, bod sa zmieša so susedom naprieč hranou. */
-export function vyhlad(o: Uint32Array, w: number, h: number): void {
-  const n = w * h
-  const L = new Uint8Array(n)
-  for (let i = 0; i < n; i++) {
-    const c = o[i]!
-    L[i] = c === 0 ? 0 : 8 + ((((c & 255) * 77 + ((c >> 8) & 255) * 150 + ((c >> 16) & 255) * 29) >> 8) * 247) / 255
-  }
-  const zdroj = o.slice()
-  for (let y = 1; y < h - 1; y++) {
-    for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) {
-      const [m, a, b, c, d] = [L[i]!, L[i - w]!, L[i + w]!, L[i - 1]!, L[i + 1]!]
-      const hi = max(m, a, b, c, d)
-      const roz = hi - min(m, a, b, c, d)
-      if (roz < 14 || roz < hi * 0.11) continue
-      const [e, f, g, j] = [L[i - w - 1]!, L[i - w + 1]!, L[i + w - 1]!, L[i + w + 1]!]
-      const vod = abs(a + b - 2 * m) * 2 + abs(e + g - 2 * c) + abs(f + j - 2 * d) >= abs(c + d - 2 * m) * 2 + abs(e + f - 2 * a) + abs(g + j - 2 * b)
-      const krok = vod ? w : 1
-      const [g1, g2] = vod ? [abs(a - m), abs(b - m)] : [abs(c - m), abs(d - m)]
-      const s = g1 >= g2 ? -krok : krok
-      const grad = max(g1, g2) * 0.25
-      const stred = (m + L[i + s]!) / 2
-      // Po hrane na obe strany, kým neskončí: čím bližšie ku koncu, tým viac sa bod zmieša.
-      const po = vod ? 1 : w
-      let [p, q, lp, lq] = [0, 0, 0, 0]
-      for (let t = 1; t < 9; t++) {
-        const k = i - po * t
-        if (k < w || k >= n - w) break
-        p = t
-        lp = (L[k]! + L[k + s]!) / 2 - stred
-        if (abs(lp) >= grad) break
-      }
-      for (let t = 1; t < 9; t++) {
-        const k = i + po * t
-        if (k < w || k >= n - w) break
-        q = t
-        lq = (L[k]! + L[k + s]!) / 2 - stred
-        if (abs(lq) >= grad) break
-      }
-      const blizsi = p < q ? lp : lq
-      const hranou = blizsi < 0 === m - stred < 0 ? 0 : 0.5 - min(p, q) / (p + q || 1)
-      const sub = min(1, abs((2 * (a + b + c + d) + e + f + g + j) / 12 - m) / roz)
-      const t = max(hranou, sub * sub * (3 - 2 * sub) * (3 - 2 * sub) * sub * sub * 0.5)
-      if (t < 0.02) continue
-      const [v, z] = [zdroj[i]!, zdroj[i + s]!]
-      if (v === 0) continue
-      if (z === 0) {
-        o[i] = ((v & 0xffffff) | (((1 - t) * 255) << 24)) >>> 0
-        continue
-      }
-      const mix = (r: number) => (((v >>> r) & 255) * (1 - t) + ((z >>> r) & 255) * t) | 0
-      o[i] = (0xff000000 | (mix(16) << 16) | (mix(8) << 8) | mix(0)) >>> 0
-    }
-  }
 }

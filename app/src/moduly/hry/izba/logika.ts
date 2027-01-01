@@ -256,7 +256,7 @@ export function pridaj(izba: Izba, id: IdVeci, f?: Farba, blizko?: number): Izba
   if (v.kde === 'male' && v.s !== 'zvierata' && id !== 'lopta' && id !== 'vlacik') {
     // Vankúš a medveď patria na posteľ a pohovku, ostatné na stoly a skrine.
     const mäkke = id === 'vankus' || id === 'medved'
-    const poradie = s.kusy.map((_, j) => j).filter((j) => j < i && (j === blizko || mäkke === ['sedenie', 'spanie', 'zvierata'].includes(VECI[s.kusy[j]!.id].s))).sort((p, q) => Number(q === blizko) - Number(p === blizko) || (s.kusy[p]!.a + s.kusy[p]!.b < s.kusy[q]!.a + s.kusy[q]!.b ? 1 : -1))
+    const poradie = s.kusy.map((_, j) => j).filter((j) => j < i && mäkke === ['sedenie', 'spanie', 'zvierata'].includes(VECI[s.kusy[j]!.id].s)).sort((p, q) => Number(q === blizko) - Number(p === blizko) || (s.kusy[p]!.a + s.kusy[p]!.b < s.kusy[q]!.a + s.kusy[q]!.b ? 1 : -1))
     for (const j of poradie) {
       // Vysoko na skriňu sa nič samo nepostaví.
       for (const p of plochy(s.kusy[j]!)) {
