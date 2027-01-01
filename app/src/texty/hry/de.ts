@@ -114,6 +114,11 @@ export const de: TextyHier = {
       obtaznosti: { lahka: 'Leicht', stredna: 'Mittel', tazka: 'Schwer' },
       volby: { farba: { nazov: 'Deine Steine', svetla: 'Hell, du beginnst', tmava: 'Dunkel' } },
     },
+    kocky: {
+      nazov: 'Würfel',
+      veta: 'Drei Würfe, fünf Würfel und dreizehn Zeilen.',
+      pravidla: ['Du würfelst pro Runde höchstens dreimal. Tippe zwischen den Würfen auf die Würfel, die du behalten willst.', 'Dann trägst du die Punkte in eine freie Zeile ein; die Zahlen zeigen, was jede Zeile bringt.', 'Ein Häuschen sind drei gleiche und zwei gleiche, eine Straße sind Zahlen in Folge: vier bei der kleinen, fünf bei der großen.', 'Wer links mindestens 63 Punkte hat, bekommt 35 Punkte Bonus.', 'Nach dreizehn Runden gewinnt, wer die meisten Punkte hat.'],
+    },
     piskvorky: {
       nazov: 'Fünf in einer Reihe',
       veta: 'Kreuze und Kringel auf kariertem Papier.',
@@ -257,6 +262,18 @@ export const de: TextyHier = {
     malo: 'Zwei Steine reichen nicht mehr für eine Mühle.',
     bezTahu: 'Es ist kein Zug mehr möglich.',
     remizy: { opakovanie: 'Dreimal dieselbe Stellung.', bezBrania: 'Je 30 Züge ohne Schlagen.' },
+  },
+  kocky: {
+    riadky: { jednotky: 'Einser', dvojky: 'Zweier', trojky: 'Dreier', stvorky: 'Vierer', patky: 'Fünfer', sestky: 'Sechser', trojica: 'Drei gleiche', stvorica: 'Vier gleiche', domcek: 'Häuschen', mala: 'Kleine Straße', velka: 'Große Straße', rovnake: 'Fünf gleiche', cokolvek: 'Egal was' },
+    hodit: 'Würfeln',
+    spolu: 'Summe',
+    premia: 'Bonus',
+    odloz: 'Tippe auf die, die du behältst',
+    volny: 'frei',
+    zapisat: (n) => `${n} eintragen`,
+    ostava: (n) => `Würfe übrig: ${n}`,
+    kocka: (n, h) => `Würfel ${n}, zeigt ${h}`,
+    padlo: (k) => `Gewürfelt: ${k}`,
   },
   rady: {
     papier: 'Kariertes Papier. Mit den Pfeiltasten bewegst du dich, Enter malt dein Zeichen.',

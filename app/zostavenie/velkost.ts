@@ -49,9 +49,9 @@ export const CASTI: readonly Cast[] = [
   // spoločnou doskou a dvoma druhmi kariet kreslenými v kóde 60 kB; texty všetkých hier v piatich jazykoch 25 kB. Jedna hra
   // je 5 až 20 kB a človek si stiahne len tú, ktorú otvorí, a texty len svojho jazyka.
   // Záhradka má 29 kB aj s textami v piatich jazykoch: celú scénu si maľuje kódom, namiesto obrázkov pozadia.
-  // Pyramída s riešičom a Mlyn so súperom, doskou kreslenou v kóde a textami v piatich jazykoch 17 kB; kto ich neotvorí, nič
-  // z toho nesťahuje.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 190 },
+  // Pyramída s riešičom, Mlyn so súperom a doskou kreslenou v kóde a Kocky v priestore s textami v piatich
+  // jazykoch 24 kB; kto ich neotvorí, nič z toho nesťahuje.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 200 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },

@@ -6434,6 +6434,30 @@ def skuska_hry(s: Skuska) -> None:
     cakaj(lambda: z.s.locator(".figura:not(.prec)").count() == 5, "rozohraný mlyn", 10)
     s.ok("rozohraný mlyn ostal v zariadení")
 
+    # Kocky vo dvojici: odložená kocka sa nehádže, zápis posunie ťah a dá sa vrátiť, celá hra má víťaza.
+    otvor("kocky")
+    z.s.get_by_role("radio", name="2", exact=True).check(force=True)
+    hraj()
+    hodit = z.s.locator("[data-hod]")
+    hodnoty = lambda: z.s.locator("[data-kocka]").evaluate_all("(k) => k.map((x) => x.dataset.kocka)")  # noqa: E731
+    hodit.click()
+    z.s.locator("[data-kocka]:enabled").nth(2).click()
+    nechana = hodnoty()[2]
+    hodit.click()
+    z.s.locator("[data-kocka]:enabled").first.wait_for()
+    s.over(hodnoty()[2] == nechana, "kocky: odložená kocka ostala, ako bola")
+    z.s.locator("[data-riadok='cokolvek']").click()
+    s.over(z.s.locator(".hraci li").nth(1).get_attribute("aria-current") == "true", "po zápise ide ďalší hráč")
+    z.tl("Vrátiť").click()
+    s.over(z.s.locator(".hraci li").nth(0).get_attribute("aria-current") == "true", "zápis sa dá vrátiť, kým sa znova nehodí")
+    for kolo in range(26):
+        if kolo:
+            z.s.locator("[data-hod]:enabled").click()
+        z.s.locator("[data-riadok]:enabled").first.click()
+    z.s.get_by_role("dialog").get_by_text(re.compile("Víťaz|Remíza")).first.wait_for()
+    s.ok("po trinástich kolách oboch hráčov je výsledok")
+    z.tl("Zmeniť hru").click()
+
     # Had narazí sám, keď ho nikto neotočí.
     otvor("had")
     hraj("Rýchla")

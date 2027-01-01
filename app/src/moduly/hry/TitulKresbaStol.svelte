@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Kresby titulkov doskových a kartových hier, kým nepríde hra-titul-<id>.webp. -->
 <script lang="ts" module>
-  export const KRESLENE: readonly string[] = ['sach', 'dama', 'piskvorky', 'styri', 'pasians', 'pavuk', 'volne', 'prsi', 'sedma', 'pyramida', 'mlyn']
+  export const KRESLENE: readonly string[] = ['sach', 'dama', 'piskvorky', 'styri', 'pasians', 'pavuk', 'volne', 'prsi', 'sedma', 'pyramida', 'mlyn', 'kocky']
 </script>
 
 <script lang="ts">
@@ -59,6 +59,13 @@
     </g>
     {#each [[57, 39, 0], [115, 34, 0], [173, 29, 0], [102, 76, 1], [159, 88, 1], [87, 128, 1], [126, 144, 0]] as [x, y, t], i (i)}
       <g transform="translate({x} {y})" filter="url(#{u}-tien)"><path d="M-16 0v5a16 14 0 0 0 32 0V0Z" fill={t ? '#3d1d0e' : '#9c6934'} /><ellipse rx="16" ry="14" fill="url(#{u}-{t ? 'tmavy' : 'svetly'})" /><ellipse rx="9.5" ry="8" fill="none" stroke="#2a1206" stroke-opacity="0.4" stroke-width="1.6" /></g>
+    {/each}
+  {:else if id === 'kocky'}
+    {#each [[78, 108, -14, [[0, 0], [-11, -11], [11, 11], [11, -11], [-11, 11]], 54], [158, 112, 11, [[-10, -11], [-10, 0], [-10, 11], [10, -11], [10, 0], [10, 11]], 54], [122, 56, 4, [[0, 0]], 46]] as [x, y, r, bodky, d], i (i)}
+      <g transform="translate({x} {y}) rotate({r}) scale({(d as number) / 54})" filter="url(#{u}-tien)">
+        <path d="M-27-22h54v40a11 11 0 0 1-11 11h-32a11 11 0 0 1-11-11Z" transform="translate(0 8)" fill="#cdb184" /><rect x="-27" y="-29" width="54" height="54" rx="11" fill="url(#{u}-papier)" />
+        {#each bodky as [number, number][] as [bx, by], j (j)}<circle cx={bx} cy={by - 2} r={i === 2 ? 8 : 5} fill={i === 2 ? '#d42a3c' : '#26314a'} />{/each}
+      </g>
     {/each}
   {:else if id === 'piskvorky'}
     <g transform="translate(120 90) rotate(-6)" filter="url(#{u}-tien)">

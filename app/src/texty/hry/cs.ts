@@ -114,6 +114,11 @@ export const cs: TextyHier = {
       obtaznosti: { lahka: 'Lehká', stredna: 'Střední', tazka: 'Těžká' },
       volby: { farba: { nazov: 'Hraješ s kameny', svetla: 'Světlé, začínáš', tmava: 'Tmavé' } },
     },
+    kocky: {
+      nazov: 'Kostky',
+      veta: 'Tři hody, pět kostek a třináct řádků k zaplnění.',
+      pravidla: ['V každém kole házíš nejvýš třikrát. Mezi hody ťukni na kostky, které si chceš nechat.', 'Potom body zapiš do jednoho volného řádku; čísla u řádků ukážou, kolik dá který.', 'Domeček jsou tři stejné a dvě stejné, postupka jsou čísla za sebou: malá čtyři, velká pět.', 'Kdo má v levém sloupci aspoň 63 bodů, dostane prémii 35.', 'Po třinácti kolech vyhrává, kdo má nejvíc bodů.'],
+    },
     piskvorky: {
       nazov: 'Piškvorky',
       veta: 'Pět v řadě na čtverečkovaném papíře.',
@@ -257,6 +262,18 @@ export const cs: TextyHier = {
     malo: 'Dva kameny už na mlýn nestačí.',
     bezTahu: 'Není kam táhnout.',
     remizy: { opakovanie: 'Třikrát stejná pozice.', bezBrania: '30 tahů každého bez braní.' },
+  },
+  kocky: {
+    riadky: { jednotky: 'Jedničky', dvojky: 'Dvojky', trojky: 'Trojky', stvorky: 'Čtyřky', patky: 'Pětky', sestky: 'Šestky', trojica: 'Trojice', stvorica: 'Čtveřice', domcek: 'Domeček', mala: 'Malá postupka', velka: 'Velká postupka', rovnake: 'Pět stejných', cokolvek: 'Cokoliv' },
+    hodit: 'Hodit',
+    spolu: 'Celkem',
+    premia: 'Prémie',
+    odloz: 'Ťukni na kostky, které si necháš',
+    volny: 'volný',
+    zapisat: (n) => `zapsat ${n}`,
+    ostava: (n) => `Zbývá hodů: ${n}`,
+    kocka: (n, h) => `Kostka ${n}, hodnota ${h}`,
+    padlo: (k) => `Padlo ${k}`,
   },
   rady: {
     papier: 'Čtverečkovaný papír. Šipkami se pohybuješ, Enter nakreslí znak.',

@@ -115,6 +115,11 @@ export const sk = {
       obtaznosti: { lahka: 'Ľahká', stredna: 'Stredná', tazka: 'Ťažká' },
       volby: { farba: { nazov: 'Hráš s kameňmi', svetla: 'Svetlé, začínaš', tmava: 'Tmavé' } },
     },
+    kocky: {
+      nazov: 'Kocky',
+      veta: 'Tri hody, päť kociek a trinásť riadkov na zaplnenie.',
+      pravidla: ['V každom kole hádžeš najviac trikrát. Medzi hodmi ťukni na kocky, ktoré si chceš nechať.', 'Potom body zapíš do jedného voľného riadka; čísla pri riadkoch ukážu, koľko dá ktorý.', 'Domček sú tri rovnaké a dve rovnaké, postupka sú čísla za sebou: malá štyri, veľká päť.', 'Kto má v ľavom stĺpci aspoň 63 bodov, dostane prémiu 35.', 'Po trinástich kolách vyhráva, kto má najviac bodov.'],
+    },
     piskvorky: {
       nazov: 'Piškvorky',
       veta: 'Päť v rade na štvorčekovom papieri.',
@@ -258,6 +263,18 @@ export const sk = {
     malo: 'Dva kamene už na mlyn nestačia.',
     bezTahu: 'Nie je kam ťahať.',
     remizy: { opakovanie: 'Trikrát tá istá pozícia.', bezBrania: '30 ťahov každého bez brania.' },
+  },
+  kocky: {
+    riadky: { jednotky: 'Jednotky', dvojky: 'Dvojky', trojky: 'Trojky', stvorky: 'Štvorky', patky: 'Päťky', sestky: 'Šestky', trojica: 'Trojica', stvorica: 'Štvorica', domcek: 'Domček', mala: 'Malá postupka', velka: 'Veľká postupka', rovnake: 'Päť rovnakých', cokolvek: 'Hocičo' },
+    hodit: 'Hodiť',
+    spolu: 'Spolu',
+    premia: 'Prémia',
+    odloz: 'Ťukni na kocky, ktoré si necháš',
+    volny: 'voľný',
+    zapisat: (n: number) => `zapísať ${n}`,
+    ostava: (n: number) => `Ostáva hodov: ${n}`,
+    kocka: (n: number, h: number) => `Kocka ${n}, hodnota ${h}`,
+    padlo: (k: string) => `Padlo ${k}`,
   },
   rady: {
     papier: 'Štvorčekový papier. Šípkami sa hýbeš, Enter nakreslí znak.',

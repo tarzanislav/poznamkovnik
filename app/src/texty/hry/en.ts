@@ -114,6 +114,11 @@ export const en: TextyHier = {
       obtaznosti: { lahka: 'Easy', stredna: 'Medium', tazka: 'Hard' },
       volby: { farba: { nazov: 'Your pieces', svetla: 'Light, you start', tmava: 'Dark' } },
     },
+    kocky: {
+      nazov: 'Dice',
+      veta: 'Three rolls, five dice and thirteen rows to fill.',
+      pravidla: ['You roll up to three times a round. Between rolls, tap the dice you want to keep.', 'Then write your points into one free row; the numbers show what each row would give you.', 'A little house is three of a kind plus a pair. A straight is numbers in a row: four for the short one, five for the long one.', 'Get at least 63 points in the left column for a bonus of 35.', 'After thirteen rounds, the most points win.'],
+    },
     piskvorky: {
       nazov: 'Five in a row',
       veta: 'Noughts and crosses on squared paper.',
@@ -257,6 +262,18 @@ export const en: TextyHier = {
     malo: 'Two pieces can’t make a mill any more.',
     bezTahu: 'There is no move left.',
     remizy: { opakovanie: 'The same position three times.', bezBrania: '30 moves each without a capture.' },
+  },
+  kocky: {
+    riadky: { jednotky: 'Ones', dvojky: 'Twos', trojky: 'Threes', stvorky: 'Fours', patky: 'Fives', sestky: 'Sixes', trojica: 'Three alike', stvorica: 'Four alike', domcek: 'Little house', mala: 'Short straight', velka: 'Long straight', rovnake: 'Five alike', cokolvek: 'Anything' },
+    hodit: 'Roll',
+    spolu: 'Total',
+    premia: 'Bonus',
+    odloz: 'Tap the dice you want to keep',
+    volny: 'free',
+    zapisat: (n) => `write ${n}`,
+    ostava: (n) => `Rolls left: ${n}`,
+    kocka: (n, h) => `Die ${n}, showing ${h}`,
+    padlo: (k) => `You rolled ${k}`,
   },
   rady: {
     papier: 'Squared paper. Move with the arrow keys, Enter draws your mark.',
