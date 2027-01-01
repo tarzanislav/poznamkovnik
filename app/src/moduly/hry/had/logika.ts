@@ -5,7 +5,8 @@ import { cele, type Nahoda } from '../nahoda'
 
 export const SMERY = { hore: [0, -1], vpravo: [1, 0], dole: [0, 1], vlavo: [-1, 0] } as const
 export type Smer = keyof typeof SMERY
-export const OVOCIE = ['jablko', 'ceresne', 'hruska', 'hrozno', 'jahoda', 'pomaranc'] as const
+/** Len druhy, ktoré sú maľované; na lúke nesmie byť jedno maľované a druhé kreslené. */
+export const OVOCIE = ['jablko', 'ceresne', 'hruska', 'hrozno'] as const
 export type Ovocie = (typeof OVOCIE)[number]
 
 export interface Policko {
@@ -116,5 +117,5 @@ export function platny(s: unknown): s is StavHada {
   const h = s as Partial<StavHada> | null | undefined
   const cislo = (n: unknown) => Number.isInteger(n)
   const vnutri = (p: Policko | undefined) => p !== undefined && cislo(p.x) && cislo(p.y) && p.x >= 0 && p.y >= 0 && p.x < h!.stlpcov! && p.y < h!.riadkov!
-  return !!h && cislo(h.stlpcov) && cislo(h.riadkov) && typeof h.volny === 'boolean' && Array.isArray(h.telo) && h.telo.length > 1 && h.telo.every(vnutri) && vnutri(h.predChvost) && h.smer! in SMERY && Array.isArray(h.obraty) && vnutri(h.ovocie) && OVOCIE.includes(h.ovocie!.druh) && (h.hviezda === undefined || vnutri(h.hviezda)) && [h.rast, h.body, h.zjedene].every(cislo)
+  return !!h && cislo(h.stlpcov) && cislo(h.riadkov) && typeof h.volny === 'boolean' && Array.isArray(h.telo) && h.telo.length > 1 && h.telo.every(vnutri) && vnutri(h.predChvost) && h.smer! in SMERY && Array.isArray(h.obraty) && vnutri(h.ovocie) && typeof h.ovocie!.druh === 'string' && (h.hviezda === undefined || vnutri(h.hviezda)) && [h.rast, h.body, h.zjedene].every(cislo)
 }

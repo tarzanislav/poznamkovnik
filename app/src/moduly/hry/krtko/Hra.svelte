@@ -306,7 +306,10 @@
     box-shadow: inset 0 0 0 1px oklch(30% 0.06 140 / 0.2), inset 0 2px 0 oklch(100% 0 0 / 0.35);
   }
   .plocha.obraz {
-    background: var(--obraz) center / cover;
+    background: radial-gradient(90% 60% at 20% 0%, oklch(100% 0 0 / 0.2), transparent), var(--obraz) center / cover;
+  }
+  :global([data-rezim='noc']) .plocha.obraz {
+    background: linear-gradient(oklch(24% 0.05 165 / 0.8), oklch(20% 0.045 170 / 0.86)), var(--obraz) center / cover;
   }
   :global([data-rezim='noc']) .plocha {
     --l1: oklch(31% calc(0.05 * var(--cs)) 150);
@@ -460,6 +463,13 @@
     width: 84%;
     height: 84%;
     filter: saturate(var(--cs)) drop-shadow(0 1.5px 1px oklch(20% 0.05 140 / 0.4));
+  }
+  /* Na konci: krtko, ktorého vlajka strážila; vlajočku drží v rohu, aby ho nezakryla. */
+  .krt ~ .vlajka {
+    inset: -12% -8% auto auto;
+    z-index: 2;
+    width: 54%;
+    height: 54%;
   }
   /* Na konci: vlajka, pod ktorou nikto nebol. */
   .zle {
