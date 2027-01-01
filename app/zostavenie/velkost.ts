@@ -16,6 +16,9 @@ const JEDLO = /(^|\/)jedlo-[^/]*\.webp$/
 const KRESBA = /(^|\/)kresba-[^/]*\.webp$/
 const SYMBOL = /(^|\/)symbol-[^/]*\.webp$/
 const RODINA = /(^|\/)(clen|pochvala|vyzva)-[^/]*\.webp$/
+/** Kód, štýly a texty hier (`menoSuboruHry` v zasuvka.ts) a ich obrázky. */
+const HRY = /^assets\/hry-[^/]*\.(js|css)$/
+const OBRAZOK_HRY = /(^|\/)hra-[^/]*\.webp$/
 const ZNAK_CASTI = /(^|\/)(menu|blok)-[^/]*\.(webp|svg)$/
 
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
@@ -39,12 +42,15 @@ export const CASTI: readonly Cast[] = [
   // sťahuje sa po otvorení aplikácie na pozadí, prvej obrazovke pridalo menej než pol kB.
   // Výzvy na nástenke (kartička, cestička, výber, záver, riadok na Prehľade) s textami okna v piatich jazykoch 26 kB; prvej
   // obrazovke nič. Znenie úloh je v samostatných súboroch nižšie.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s), strop: 880 },
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 880 },
+  // Úvod s textami v piatich jazykoch má každý, samotné hry sa stiahnu, až keď ich niekto otvorí, každá zvlášť.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 70 },
+  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 900 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
   // Krajina v štyroch ročných obdobiach vo dne a v noci pridala 195 kB; kto si ten vzhľad zvolí, stiahne z nej jeden obrázok.
-  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !RODINA.test(s) && !ZNAK_CASTI.test(s), strop: 1010 },
+  { nazov: 'obrázky', patri: (s) => /\.(webp|png|jpe?g|avif|svg)$/.test(s) && !JEDLO.test(s) && !KRESBA.test(s) && !SYMBOL.test(s) && !RODINA.test(s) && !OBRAZOK_HRY.test(s) && !ZNAK_CASTI.test(s), strop: 1010 },
   // Farebné znaky častí v menu, pri nadpisoch a na Prehľade: trinásť maľovaných 96 × 96 (55 kB) a vektorové ako náhrada (8 kB).
   // Menu vidí každý hneď a musí ho mať aj bez internetu, preto sú v základnej inštalácii.
   { nazov: 'znaky častí', patri: (s) => ZNAK_CASTI.test(s), strop: 75 },
