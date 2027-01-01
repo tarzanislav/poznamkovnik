@@ -162,7 +162,9 @@ export class Pero {
     c.save()
     c.clip(p)
     const von = new Path2D()
-    von.rect(-600, -600, 1200, 1200)
+    // Okraj stačí po dosah rozmazania. Väčší by pri veľkej nálepke siahal cez celý posun a jej vnútro by sčernelo.
+    const m = mensi * 0.9 + 2
+    von.rect(o[0] - m, o[1] - m, o[2] - o[0] + 2 * m, o[3] - o[1] + 2 * m)
     von.addPath(p)
     const vnutro = (farba: string, mat: number, posun: number) => {
       c.save()
