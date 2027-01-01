@@ -280,6 +280,7 @@
     justify-content: center;
     gap: 8px;
   }
+  /* `--cf` býva `none` a s iným filtrom sa spojiť nedá, preto je pri tieňoch saturate(var(--cs)). */
   /* Záhrada zhora: lúka s pásmi po kosení a v nej drevom lemovaný záhon. */
   .plocha {
     --l1: oklch(78% calc(0.115 * var(--cs)) 135);
@@ -324,11 +325,11 @@
     position: absolute;
     aspect-ratio: 1;
     object-fit: contain;
-    filter: var(--cf) drop-shadow(0 4px 4px oklch(20% 0.06 140 / 0.35));
+    filter: saturate(var(--cs)) drop-shadow(0 4px 4px oklch(20% 0.06 140 / 0.35));
     pointer-events: none;
   }
   :global([data-rezim='noc']) .ozdoba {
-    filter: var(--cf) brightness(0.72) drop-shadow(0 4px 4px oklch(5% 0.03 140 / 0.5));
+    filter: saturate(var(--cs)) brightness(0.72) drop-shadow(0 4px 4px oklch(5% 0.03 140 / 0.5));
   }
   .o0 {
     top: 8px;
@@ -399,7 +400,7 @@
     filter: var(--cf);
   }
   :global([data-rezim='noc']) .trava img {
-    filter: var(--cf) brightness(1.9);
+    filter: saturate(var(--cs)) brightness(1.9);
     opacity: 0.6;
   }
   .odkryte .trava {
@@ -458,7 +459,7 @@
     inset: 6% 4% 10% 12%;
     width: 84%;
     height: 84%;
-    filter: var(--cf) drop-shadow(0 1.5px 1px oklch(20% 0.05 140 / 0.4));
+    filter: saturate(var(--cs)) drop-shadow(0 1.5px 1px oklch(20% 0.05 140 / 0.4));
   }
   /* Na konci: vlajka, pod ktorou nikto nebol. */
   .zle {
@@ -471,7 +472,7 @@
     z-index: 1;
     width: 106%;
     height: 106%;
-    filter: var(--cf) drop-shadow(0 2px 2px oklch(20% 0.05 50 / 0.45));
+    filter: saturate(var(--cs)) drop-shadow(0 2px 2px oklch(20% 0.05 50 / 0.45));
     transform-origin: 50% 92%;
     animation: vykukne calc(var(--pohyb) * 1.5) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
     animation-delay: calc((var(--d) * 0.3 + 0.2) * var(--pohyb));

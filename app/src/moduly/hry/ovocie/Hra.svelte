@@ -405,7 +405,7 @@
     width: 86%;
     aspect-ratio: 1;
     object-fit: contain;
-    filter: var(--cf) drop-shadow(0 3px 2px oklch(20% 0.06 50 / 0.34));
+    filter: saturate(var(--cs)) drop-shadow(0 3px 2px oklch(20% 0.06 50 / 0.34));
     pointer-events: none;
   }
   .prec {

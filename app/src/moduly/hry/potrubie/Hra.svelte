@@ -278,11 +278,11 @@
     position: absolute;
     aspect-ratio: 1;
     object-fit: contain;
-    filter: var(--cf) drop-shadow(0 4px 4px oklch(20% 0.05 70 / 0.35));
+    filter: saturate(var(--cs)) drop-shadow(0 4px 4px oklch(20% 0.05 70 / 0.35));
     pointer-events: none;
   }
   :global([data-rezim='noc']) .ozdoba {
-    filter: var(--cf) brightness(0.76) drop-shadow(0 4px 4px oklch(5% 0.03 262 / 0.5));
+    filter: saturate(var(--cs)) brightness(0.76) drop-shadow(0 4px 4px oklch(5% 0.03 262 / 0.5));
   }
   .o0 {
     top: 8px;
@@ -418,7 +418,7 @@
     inset: 12% 14% 16%;
     width: 72%;
     height: 72%;
-    filter: var(--cf) drop-shadow(0 2px 2px oklch(20% 0.05 90 / 0.4));
+    filter: saturate(var(--cs)) drop-shadow(0 2px 2px oklch(20% 0.05 90 / 0.4));
     pointer-events: none;
   }
   .studna {
