@@ -6393,6 +6393,66 @@ def skuska_hry(s: Skuska) -> None:
     cakaj(lambda: kamene() == 60, "dvojica je späť", 5)
     s.ok("mahjong: dvojica zmizne a dá sa vrátiť")
 
+    # Ovocný sad: šípka posunie debničku, ťah sa dá vrátiť a hra počká.
+    otvor("ovocie")
+    hraj()
+    ovocie = lambda: z.s.locator(".debnicka [role=img]").evaluate_all("(k) => k.map((x) => x.getAttribute('aria-label')).sort()")  # noqa: E731
+    cakaj(lambda: len(ovocie()) == 2, "dve ovocia na začiatku", 5)
+    pred = ovocie()
+    for klaves in ("ArrowLeft", "ArrowUp", "ArrowRight"):
+        z.s.keyboard.press(klaves)
+        if z.tl("Vrátiť").is_enabled():
+            break
+    cakaj(lambda: ovocie() != pred, "ovocie sa posunulo", 5)
+    z.tl("Vrátiť").click()
+    cakaj(lambda: ovocie() == pred, "vrátený ťah", 5)
+    s.ok("ovocný sad: šípka posunie debničku a ťah sa dá vrátiť")
+
+    # Krtkovia: prvé ťuknutie je bezpečné, pravé tlačidlo zapichne vlajku a s pomocou sa dá odkryť celá záhrada.
+    otvor("krtko")
+    hraj("Malá")
+    policka = z.s.locator(".krtko .policko")
+    cakaj(lambda: policka.count() == 63, "63 políčok malej záhrady", 5)
+    policka.nth(31).click()
+    odkrytych = lambda: z.s.locator(".krtko .policko.odkryte").count()  # noqa: E731
+    cakaj(lambda: odkrytych() >= 9, "prvé ťuknutie odkryje aj okolie", 5)
+    z.s.locator(".krtko .policko:not(.odkryte)").first.click(button="right")
+    s.over(z.s.locator(".krtko .vlajka").count() == 1 and z.s.locator(".krtko .krt").count() == 0, "krtkovia: prvé ťuknutie je bezpečné a vlajka sa dá zapichnúť")
+    for _ in range(63):
+        if z.s.locator(".krtko .krt").count():
+            break
+        z.tl("Pomoc").click()
+        z.s.wait_for_timeout(30)
+    z.s.get_by_role("dialog").get_by_text("S pomocou").wait_for()
+    s.ok("krtkovia: pomoc dôjde úvahou až na koniec a nikoho nezobudí")
+
+    # Potrubie: dielik sa otočí a vráti, hra počká po odchode a s pomocou obíde voda celú záhradu.
+    otvor("potrubie")
+    hraj("Malá")
+    dielik = z.s.locator(".potrubie .policko")
+    cakaj(lambda: dielik.count() == 30, "30 políčok malej záhrady", 5)
+    smery = lambda: dielik.evaluate_all("(p) => p.map((x) => x.getAttribute('aria-label')).join('|')")  # noqa: E731
+    na_zaciatku = smery()
+    dielik.first.click()
+    cakaj(lambda: smery() != na_zaciatku, "dielik sa otočil", 5)
+    z.tl("Vrátiť").click()
+    cakaj(lambda: smery() == na_zaciatku, "dielik je späť", 5)
+    dielik.first.click()
+    otocene = smery()
+    z.s.wait_for_timeout(900)
+    otvor("had")
+    z.s.evaluate("location.hash = '#/hry/potrubie'")
+    z.tl(re.compile("^Pokračovať"), presne=False).click()
+    cakaj(lambda: dielik.count() == 30 and smery() == otocene, "rozohrané potrubie", 5)
+    s.ok("potrubie: dielik sa otočí, vráti a rozohraná záhrada počká")
+    for _ in range(30):
+        if z.s.locator(".potrubie .vyhrate").count():
+            break
+        z.tl("Pomoc").click()
+        z.s.wait_for_timeout(30)
+    z.s.get_by_role("dialog").get_by_text("S pomocou").wait_for()
+    s.over(z.s.locator(".potrubie .policko:not(.mokre)").count() == 0, "potrubie: voda obíde celú záhradu a hra sa skončí výsledkom")
+
     # Pexeso: druhá karta otočí ťah.
     otvor("pexeso")
     hraj("12 kariet")
@@ -6418,7 +6478,7 @@ def skuska_hry(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/nastavenia'")
         z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
         cakaj(lambda: z.s.evaluate("document.documentElement.lang") == jazyk, f"jazyk {jazyk}", 5)
-        for hra in ("", "had", "mahjong", "sudoku", "pexeso"):
+        for hra in ("", "had", "mahjong", "sudoku", "pexeso", "ovocie", "krtko", "potrubie"):
             z.s.evaluate(f"location.hash = '#/hry/{hra}'")
             z.s.locator(".vstup" if hra else ".hry .karta").first.wait_for()
             for sirka in (390, 360, 320):
@@ -6427,7 +6487,7 @@ def skuska_hry(s: Skuska) -> None:
                 zle.extend(f"{jazyk} {hra or 'úvod'}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
             if hra and jazyk == "de":
                 z.s.locator(".vstup .dole .hlavne").click()
-                z.s.locator(".stol :is(canvas, .doska, .mriezka)").first.wait_for()
+                z.s.locator(".stol :is(canvas, .doska, .mriezka, .debnicka)").first.wait_for()
                 z.s.wait_for_timeout(300)
                 zle.extend(f"{jazyk} {hra} pri hre: {x}" for x in z.s.evaluate(VELKE_PISMO))
     s.over(zle == [], "dvojnásobné písmo v piatich jazykoch: " + ("všetko sa zmestí" if not zle else "; ".join(sorted(set(zle)))))

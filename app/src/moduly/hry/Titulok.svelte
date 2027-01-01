@@ -4,6 +4,7 @@
 <script lang="ts">
   import Kresba from './TitulKresba.svelte'
   import KresbaStola, { KRESLENE } from './TitulKresbaStol.svelte'
+  import KresbaSadu, { KRESLENE_SADU } from './TitulKresbaSad.svelte'
   import { obrazok, obrazokHry } from './obrazky'
   import type { Hra } from './rozhranie'
 
@@ -16,6 +17,7 @@
   {#if titul}<img src={titul} alt="" loading="lazy" decoding="async" draggable="false" />
   {:else if ['had', 'mahjong', 'sudoku', 'pexeso', 'dielna', 'hudba'].includes(hra.id)}<span class="kresba"><Kresba id={hra.id} /></span>
   {:else if KRESLENE.includes(hra.id)}<span class="kresba"><KresbaStola id={hra.id} /></span>
+  {:else if KRESLENE_SADU.includes(hra.id)}<span class="kresba"><KresbaSadu id={hra.id} /></span>
   {:else}<img src={obrazok(hra.nahrada)} alt="" loading="lazy" decoding="async" draggable="false" />{/if}
 </span>
 

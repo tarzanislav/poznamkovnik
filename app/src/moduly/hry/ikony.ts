@@ -21,6 +21,7 @@ export const IKONY_HIER = {
   stiahnut: ['M12 4v10.5', 'm7.6 10.4 4.4 4.4 4.4-4.4', 'M5 19.2h14'],
   kopia: ['M9 8.5h9a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H9A1.5 1.5 0 0 1 7.5 18v-8A1.5 1.5 0 0 1 9 8.5Z', 'M4.5 14.5v-8A1.5 1.5 0 0 1 6 5h8.5'],
   zastavit: ['*M8 6.2h8A1.8 1.8 0 0 1 17.8 8v8a1.8 1.8 0 0 1-1.8 1.8H8A1.8 1.8 0 0 1 6.2 16V8A1.8 1.8 0 0 1 8 6.2Z'],
+  vlajka: ['M6.5 20.5V3.8', '*M7 4.4c3.6-1.3 6.2 1.6 10.9.5.5-.1.9.4.7.9l-1.7 3.7 1.7 3.7c.2.4-.1.9-.5 1-4.7 1.2-7.4-1.7-11.1-.4Z'],
   znova: ['M4.6 12.4a7.5 7.5 0 1 0 2.1-5.6L4.4 9', 'M4.2 4.6V9h4.4'],
 } as const satisfies Record<string, readonly string[]>
 export type MenoIkonyHry = keyof typeof IKONY_HIER
