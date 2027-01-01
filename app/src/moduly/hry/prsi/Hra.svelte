@@ -82,13 +82,14 @@
   {/snippet}
   {#snippet podKartami()}
     {#if hornik !== undefined}
+      <!-- `k` sa počíta z `hornik`, preto sa karta najprv zahrá a až potom sa výber zavrie. -->
       {@const k = hornik}
       <div class="vyber" role="dialog" aria-label={t.akaFarba}>
         <p>{t.akaFarba}</p>
         <div>
           {#each [0, 1, 2, 3] as f (f)}
             <!-- svelte-ignore a11y_autofocus -->
-            <button type="button" autofocus={f === 0} aria-label={(ts.farby as Readonly<Record<string, string>>)[`f${f}`]} onclick={() => ((hornik = undefined), zahrajTah({ k, farba: f }))}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ks-f{f}" /></svg></button>
+            <button type="button" autofocus={f === 0} aria-label={(ts.farby as Readonly<Record<string, string>>)[`f${f}`]} onclick={() => (zahrajTah({ k, farba: f }), (hornik = undefined))}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ks-f{f}" /></svg></button>
           {/each}
         </div>
       </div>
