@@ -3,7 +3,7 @@ import json, html, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from jedla import J, TRETIA_VARKA
-from menu import CASTI_A_RODINA, DOPLNKY, HRY, HRY_DRUHE, MENU, NAUCNE, OBDOBIA, OBJAVY, ODDYCH, POZADIA, SCENY_OBRAZOVIEK, STOLY, STROJE, VYZVY
+from menu import CASTI_A_RODINA, DOPLNKY, DOPLNKY_DRUHE, HRY, HRY_DRUHE, MENU, NAUCNE, OBDOBIA, OBJAVY, ODDYCH, POZADIA, SCENY_OBRAZOVIEK, STOLY, STROJE, VYZVY
 from symboly import BIELE, FAREBNE, SCENY
 R = Path(__file__).resolve().parents[3]
 z = json.load(open(R/'obsah/recepty/zbierka.json')); z = z.get('recepty', z)
@@ -257,6 +257,7 @@ for nazov, d, polozky in DOPLNKY: harok('Doplnky', d, nazov, polozky)
 for nazov, d, polozky in ODDYCH: harok('Oddych', d, nazov, polozky)
 for nazov, d, *co in OBJAVY: harok('Objavy', d, nazov, co[0] if d != 'pozadie' else [(co[0], nazov, co[1])])
 for nazov, d, polozky in NAUCNE: harok('Náučné', d, nazov, polozky)
+for nazov, d, polozky in DOPLNKY_DRUHE: harok('Oddych', d, nazov, polozky)
 
 #: Hárky, ktoré sú už nakreslené, sa nikdy neprepisujú, ani keď sa zmení poradie receptov v zbierke.
 NAKRESLENE = 100

@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Balíky pre ChatGPT s plastickými ikonami, kresbami a pozadiami: python3 balik_menu.py <1|…|10> <kam.zip> [snímky aplikácie]
+"""Balíky pre ChatGPT s plastickými ikonami, kresbami a pozadiami: python3 balik_menu.py <1|…|11> <kam.zip> [snímky aplikácie]
 
 1 = hlavné menu, nástroje, kresby obrazoviek a pozadie (hárky 39 až 44); 2 = časti receptov, členovia rodiny, odpočty,
 pochvaly a ročné obdobia (hárky 45 až 56); 3 = druhá várka receptov a výzvy (hárky 57 až 61);
 4 = hry (hárky 62 až 66); 5 = tretia várka receptov a druhá časť hier (hárky 67 až 76);
 6 = stroje, ďalšie zvieratká a karty (hárky 77 až 81); 7 = doplnky (hárky 82 až 84);
 8 = titulky Oddychu a Ako na to (hárky 85 až 88); 9 = praveké tvory, remeslá, vtáky a pozadia (hárky 89 až 94);
-10 = súčiastky a veci do náučných aktivít (hárky 95 až 100)."""
+10 = súčiastky a veci do náučných aktivít (hárky 95 až 100);
+11 = titulky, druhá polovica vtákov a vtáky v letku (hárky 101 až 103)."""
 import json, sys, zipfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -16,10 +17,11 @@ from balik_symboly import KRESBY, meno, png, rozlozenie, styl
 TU = Path(__file__).parent
 
 BALIK = int(sys.argv[1])
-PRVY, POSLEDNY = {1: (39, 44), 2: (45, 56), 3: (57, 61), 4: (62, 66), 5: (67, 76), 6: (77, 81), 7: (82, 84), 8: (85, 88), 9: (89, 94), 10: (95, 100)}[BALIK]
+PRVY, POSLEDNY = {1: (39, 44), 2: (45, 56), 3: (57, 61), 4: (62, 66), 5: (67, 76), 6: (77, 81), 7: (82, 84), 8: (85, 88), 9: (89, 94), 10: (95, 100), 11: (101, 103)}[BALIK]
 H = [h for h in json.load(open(TU.parent / 'harky.json')) if PRVY <= h['cislo'] <= POSLEDNY]
 IKONY = [h['cislo'] for h in H if h['druh'] != 'pozadie']
 UVOD = {
+    11: f"You have already painted its recipes, small icons, the main menu, games and twelve birds (sheet 91). This package is a small last order: {len(H)} images with 36 pictures. Sheet 101 are title pictures of activities, sheet 102 are twelve more birds that live around us, sheet 103 are birds in flight and on water and a few things from a young bird watcher's notebook. Sheets 102 and 103 teach children to recognise birds, so the shape of the body, the beak, the legs and the colours of the feathers must be correct, even in your soft painted style.",
     10: f"You have already painted its recipes, small icons, the main menu and games. This package is the next order: {len(H)} images with 72 objects that children will move, connect and discover in learning activities: an electric circuit, hydraulics, a robot, an excavation, the Solar System and the weather. Most of them will be put together on one board, so the viewing direction written in each line matters more than anything else.",
     9: f"You have already painted its recipes, small icons, the main menu and games. This package is the next order: {len(H)} images for the part of the app where children discover the world. Sheet 89 are prehistoric animals, sheet 90 are old crafts, sheet 91 are birds that live around us, images 92 to 94 are quiet backgrounds. Sheets 89 and 91 teach children to recognise animals, so the body shape, the number of legs, horns and plates and the colours of the feathers must be correct, even in your soft painted style.",
     8: f"You have already painted its recipes, small icons, the main menu and games. This package is the next order: {len(H)} images, 48 title pictures. Sheet 85 are creative activities, sheet 86 are little sciences for young explorers, sheets 87 and 88 are practical skills for everyday life.",
@@ -32,6 +34,7 @@ UVOD = {
     2: f"You have already painted its recipes, small icons and the main menu. This package is the next order: {len(H)} images. Sheets 45 to 48 are coloured icons: parts of the cookbook, animal portraits that family members choose for themselves, countdowns for the family notice board and little rewards. Images 49 to 56 are one quiet landscape in four seasons, by day and by night; the app changes them during the year.",
 }[BALIK]
 POSTUP = {
+    11: "First make sheet 102 and show it to me. Wait for my answer. The birds must look like the same collection as the twelve birds in ukazky/app-1-vtaky.png, which you painted before.",
     10: "First make sheets 95 and 99 and show them to me. Wait for my answer. In sheet 95 the two bulbs, the two switches and the two diodes must be exactly the same object in the same position, only off and on. In sheet 97 the robot must be exactly the same robot in all four directions.",
     9: "First make sheets 89 and 91 and show them to me. Wait for my answer. All pictures must look like the same collection as the animal portraits and the main menu, if you painted them in this conversation.",
     8: "First make sheet 85 and show it to me. Wait for my answer. It is then the style reference for sheets 86 to 88. If you painted the main menu (sheet 39) in this conversation, all pictures must look like the same collection.",
@@ -66,7 +69,7 @@ STRANKY = {
     5: '12-symbolov.png and 67.png to 70.png show where the pictures go. The beige blocks only mark the place and size; the coloured squares of 67 to 70 show the exact background colours.',
     3: '12-symbolov.png and 57.png to 60.png show where the pictures go. The beige blocks only mark the place and size; the coloured squares of 57 to 60 show the exact background colours.',
 }
-PRIEHLADNE = {10: '- all sheets have a really transparent background, not white and not a painted checkerboard;\n- the viewing direction is the one written in the line; horizontal things are really horizontal; no numbers on gauges and scales;',9: '- sheets 89 to 91 have a really transparent background, not white and not a painted checkerboard; images 92 to 94 fill the whole area;\n- every animal has the right shape and colours: count the legs, horns, plates and wings before you show it;', 8: '- all sheets have a really transparent background, not white and not a painted checkerboard;',7: '- all sheets have a really transparent background, not white and not a painted checkerboard;', 5: '- sheets 67 to 70 have six squares filled with their background colour and straight white gaps; sheets 71 and 72 have a really transparent background, not white and not a painted checkerboard; images 73 to 76 fill the whole area;', 4: '- all sheets have a really transparent background, not white and not a painted checkerboard;\n- chess pieces are painted in one scale and stand at the same height; plants grow from left to right on the same mound of soil;', 3: '- sheets 57 to 60 have six squares filled with their background colour and straight white gaps; sheet 61 has a really transparent background, not white and not a painted checkerboard;'}
+PRIEHLADNE = {11: '- all sheets have a really transparent background, not white and not a painted checkerboard;\n- every bird has the right shape and colours: compare the beak, the legs, the wings and the tail with its line before you show it;', 10: '- all sheets have a really transparent background, not white and not a painted checkerboard;\n- the viewing direction is the one written in the line; horizontal things are really horizontal; no numbers on gauges and scales;',9: '- sheets 89 to 91 have a really transparent background, not white and not a painted checkerboard; images 92 to 94 fill the whole area;\n- every animal has the right shape and colours: count the legs, horns, plates and wings before you show it;', 8: '- all sheets have a really transparent background, not white and not a painted checkerboard;',7: '- all sheets have a really transparent background, not white and not a painted checkerboard;', 5: '- sheets 67 to 70 have six squares filled with their background colour and straight white gaps; sheets 71 and 72 have a really transparent background, not white and not a painted checkerboard; images 73 to 76 fill the whole area;', 4: '- all sheets have a really transparent background, not white and not a painted checkerboard;\n- chess pieces are painted in one scale and stand at the same height; plants grow from left to right on the same mound of soil;', 3: '- sheets 57 to 60 have six squares filled with their background colour and straight white gaps; sheet 61 has a really transparent background, not white and not a painted checkerboard;'}
 ZOZNAM = '\n'.join(f"{h['cislo']}  prompty/{meno(h)}.txt  ->  {meno(h)}.png  ({len(h['policka'])} picture{'s' if len(h['policka']) > 1 else ''})" for h in H)
 START = f'''START HERE
 ==========
@@ -97,7 +100,7 @@ CHECK EVERY IMAGE BEFORE YOU SHOW IT
 If something is wrong, make the image again at once instead of explaining it.
 
 FILES
-Name the images exactly as in the list below. When all are finished, put the original full-size PNG files into one ZIP called {('menu', 'obrazky2', 'obrazky3', 'hry', 'obrazky5', 'obrazky6', 'obrazky7', 'obrazky8', 'obrazky9', 'obrazky10')[BALIK - 1]}-hotove.zip and give me the download. If you cannot do that, tell me and I will download them one by one.
+Name the images exactly as in the list below. When all are finished, put the original full-size PNG files into one ZIP called {('menu', 'obrazky2', 'obrazky3', 'hry', 'obrazky5', 'obrazky6', 'obrazky7', 'obrazky8', 'obrazky9', 'obrazky10', 'obrazky11')[BALIK - 1]}-hotove.zip and give me the download. If you cannot do that, tell me and I will download them one by one.
 
 IF I ASK YOU TO REPAIR ONE PICTURE
 Generate that single picture alone as a square 1024 x 1024 in the same style on a transparent background and name it after the sheet and position, for example "{PRVY}-05.png".

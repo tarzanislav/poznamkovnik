@@ -4086,5 +4086,176 @@
    }
   ],
   "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a fair weather cumulus cloud: one white heap with a flat base and a round top.\nTop row, 2nd: a cumulonimbus cloud: a very tall tower with a flat spread top like an anvil and a dark grey-blue base.\nTop row, 3rd: cirrus clouds: a few thin white feathery streaks with curled ends.\nTop row, 4th: a stratus cloud: one low, wide, flat grey layer without any shape.\nMiddle row, 1st: altocumulus clouds: many small white rounded tufts in regular rows.\nMiddle row, 2nd: a nimbostratus cloud: a thick dark grey layer with steady straight rain below it.\nMiddle row, 3rd: one thick bright yellow lightning bolt.\nMiddle row, 4th: a plump rainbow with the seven colours in the right order, red outside and violet inside, each end in a small white cloud.\nBottom row, 1st: one light blue snowflake with exactly six equal arms.\nBottom row, 2nd: a wooden garden thermometer with a red column and plain lines without any numbers.\nBottom row, 3rd: a clear glass rain gauge on a wooden post, one third full of blue water, with plain lines without any numbers.\nBottom row, 4th: a red and white striped windsock on a pole, blown to the right."
+ },
+ {
+  "cislo": 101,
+  "skupina": "Oddych",
+  "druh": "menu",
+  "nazov": "Titulky, druhá časť",
+  "policka": [
+   {
+    "id": "vysivka",
+    "nazov": "Vyšívanie"
+   },
+   {
+    "id": "mestecko",
+    "nazov": "Mestečko"
+   },
+   {
+    "id": "papier",
+    "nazov": "Skladanie"
+   },
+   {
+    "id": "izba",
+    "nazov": "Návrh izby"
+   },
+   {
+    "id": "pohladnice",
+    "nazov": "Pohľadnice"
+   },
+   {
+    "id": "dna",
+    "nazov": "Oprav DNA"
+   },
+   {
+    "id": "hrach",
+    "nazov": "Mendelov hrach"
+   },
+   {
+    "id": "zorad",
+    "nazov": "Zoraď dejiny"
+   },
+   {
+    "id": "nepatri",
+    "nazov": "Čo sem nepatrí"
+   },
+   {
+    "id": "spev",
+    "nazov": "Kto to spieva"
+   },
+   {
+    "id": "krmidlo",
+    "nazov": "Ako pomôcť vtákom"
+   },
+   {
+    "id": "kviz",
+    "nazov": "Kvíz"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a round wooden embroidery hoop with cream cloth, a cross-stitched red heart and a small blue flower on it, a needle with red thread lying across the edge. Main colours: cream, red and wood.\nTop row, 2nd: a small floating block of green land with a half-timbered house with a red roof, a little windmill, a round tree and a golden wheat field. Main colours: green, red and gold.\nTop row, 3rd: three folded paper figures without any pattern: a pink tulip, a blue paper plane and a white and orange boat, sharp paper folds clearly visible. Main colours: pink, blue and orange.\nTop row, 4th: a tiny corner of a room like an open dollhouse, two walls and a wooden floor, with a turquoise armchair, a floor lamp, a green plant and a round rug. Main colours: turquoise, cream and wood.\nMiddle row, 1st: a folded greeting card standing open with a painted bouquet on its front and no writing, a pink envelope with a small red heart seal in front of it. Main colours: pink, cream and red.\nMiddle row, 2nd: a short upright twisted double ladder made of round turquoise and violet beads with coloured rungs, one rung broken in the middle and a small brass repair wrench leaning on it. Main colours: turquoise, violet and brass.\nMiddle row, 3rd: a small pea plant in a clay pot with one violet and one white flower, in front of it an open green pod with yellow and green peas. Main colours: green, violet and terracotta.\nMiddle row, 4th: three things standing in a row from left to right: a prehistoric clay jug, a golden royal crown and a small blue bicycle. Main colours: terracotta, gold and blue.\nBottom row, 1st: a steel knight's helmet with a red feather wearing big modern yellow headphones. Main colours: steel, red and yellow.\nBottom row, 2nd: a small brown bird with an open beak sitting on the edge of a shiny brass gramophone horn. Main colours: brown, brass and light blue.\nBottom row, 3rd: a wooden bird feeder with a little roof full of seeds, a blue and yellow titmouse sitting on its edge. Main colours: wood, blue and yellow.\nBottom row, 4th: a big round red push button on a golden base with one plump golden star standing behind it. Main colours: red and gold."
+ },
+ {
+  "cislo": 102,
+  "skupina": "Oddych",
+  "druh": "menu",
+  "nazov": "Vtáky, druhá časť",
+  "policka": [
+   {
+    "id": "vtak-belasa",
+    "nazov": "Sýkorka belasá"
+   },
+   {
+    "id": "vtak-pinka",
+    "nazov": "Pinka obyčajná"
+   },
+   {
+    "id": "vtak-brhlik",
+    "nazov": "Brhlík obyčajný"
+   },
+   {
+    "id": "vtak-kukucka",
+    "nazov": "Kukučka obyčajná"
+   },
+   {
+    "id": "vtak-sova",
+    "nazov": "Sova obyčajná"
+   },
+   {
+    "id": "vtak-labut",
+    "nazov": "Labuť veľká"
+   },
+   {
+    "id": "vtak-volavka",
+    "nazov": "Volavka popolavá"
+   },
+   {
+    "id": "vtak-rybarik",
+    "nazov": "Rybárik riečny"
+   },
+   {
+    "id": "vtak-skovranok",
+    "nazov": "Škovránok poľný"
+   },
+   {
+    "id": "vtak-mysiak",
+    "nazov": "Myšiak hôrny"
+   },
+   {
+    "id": "vtak-orol",
+    "nazov": "Orol skalný"
+   },
+   {
+    "id": "vtak-sokol",
+    "nazov": "Sokol sťahovavý"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a Eurasian blue tit sitting: sky blue cap, wings and tail, white cheeks with a thin dark line through the eye, yellow belly.\nTop row, 2nd: a male common chaffinch sitting: blue-grey cap and neck, pinkish orange-brown face and breast, two white bars on the dark wing.\nTop row, 3rd: a Eurasian nuthatch climbing head down on a piece of tree trunk: blue-grey back, long black stripe through the eye, warm orange-buff belly, strong pointed beak, short tail.\nTop row, 4th: a male common cuckoo sitting: slim body, plain grey head, breast and back, white belly with thin dark cross bars, long dark tail with small white spots, yellow ring around the eye.\nMiddle row, 1st: a tawny owl sitting upright: big round head without ear tufts, completely dark eyes, rusty brown streaked feathers.\nMiddle row, 2nd: a mute swan swimming, seen from the side: completely white, long curved neck, orange beak with a black knob at its base; only the part of the body above the water, a straight lower edge, no water painted.\nMiddle row, 3rd: a grey heron standing: long legs, long white neck with black streaks in front, grey back, a thin black plume behind the eye, long yellowish dagger-like beak.\nMiddle row, 4th: a common kingfisher sitting: shining blue-turquoise back and cap, bright orange belly and cheek, white spot on the side of the neck, long straight black beak, tiny red feet.\nBottom row, 1st: a Eurasian skylark standing on the ground: streaked sandy brown back and breast, white belly, a short blunt crest on its head, a pale stripe above the eye.\nBottom row, 2nd: a common buzzard sitting upright: brown back, a pale band across the brown streaked breast, rounded head, dark eyes, yellow unfeathered legs, hooked beak.\nBottom row, 3rd: a golden eagle sitting upright: dark brown body, golden feathers on the back of the head and neck, big hooked beak with a yellow base, legs feathered down to the yellow toes.\nBottom row, 4th: a peregrine falcon sitting upright: slate grey back, black cap and a broad black moustache stripe, white throat, white belly with fine dark cross bars, yellow ring around the dark eye."
+ },
+ {
+  "cislo": 103,
+  "skupina": "Oddych",
+  "druh": "menu",
+  "nazov": "Vtáky v letku a na vode",
+  "policka": [
+   {
+    "id": "vtak-vyr",
+    "nazov": "Výr skalný"
+   },
+   {
+    "id": "let-bocian",
+    "nazov": "Bocian v letku"
+   },
+   {
+    "id": "let-lastovicka",
+    "nazov": "Lastovička v letku"
+   },
+   {
+    "id": "let-skovranok",
+    "nazov": "Škovránok v letku"
+   },
+   {
+    "id": "let-mysiak",
+    "nazov": "Myšiak v letku"
+   },
+   {
+    "id": "let-orol",
+    "nazov": "Orol v letku"
+   },
+   {
+    "id": "let-sokol",
+    "nazov": "Sokol v letku"
+   },
+   {
+    "id": "voda-kacica",
+    "nazov": "Kačica na vode"
+   },
+   {
+    "id": "kacica-samica",
+    "nazov": "Kačica, samička"
+   },
+   {
+    "id": "hniezdo",
+    "nazov": "Hniezdo"
+   },
+   {
+    "id": "vajicka",
+    "nazov": "Vtáčie vajíčka"
+   },
+   {
+    "id": "pero",
+    "nazov": "Pierko"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a Eurasian eagle-owl sitting upright: very big and broad, bright orange eyes, two long ear tufts, tawny feathers with black streaks.\nTop row, 2nd: a white stork gliding, seen from the side and slightly from below: white body, wide wings with black flight feathers, neck stretched forward, long red legs stretched back.\nTop row, 3rd: a barn swallow in flight, seen from the side: long pointed dark blue wings, rusty red throat, cream belly, long forked tail.\nTop row, 4th: a Eurasian skylark hovering and singing with an open beak and raised wings, seen from the side: sandy brown, white belly.\nMiddle row, 1st: a common buzzard circling, seen exactly from below with fully spread broad rounded wings and a short fan-shaped tail: brown body, pale flight feathers with dark tips.\nMiddle row, 2nd: a golden eagle gliding, seen exactly from below with fully spread long broad wings with finger-like tips and a fairly long tail: dark brown, golden head.\nMiddle row, 3rd: a peregrine falcon in flight, seen exactly from below with spread long pointed wings and a narrow tail: pale barred belly, dark head.\nMiddle row, 4th: a male mallard swimming, seen from the side: shiny green head, white neck ring, brown breast, grey body, yellow beak; only the part of the body above the water, a straight lower edge, no water painted.\nBottom row, 1st: a female mallard standing, seen from the side: streaked brown feathers, orange and brown beak, a small blue patch on the wing.\nBottom row, 2nd: a round nest of twigs and moss with four small light blue eggs.\nBottom row, 3rd: five birds' eggs of different sizes lying side by side: a big white one, a greenish one, a blue one, a brown speckled one and a tiny white one with red dots.\nBottom row, 4th: one blue and black barred wing feather of a jay with a fluffy white base, lying diagonally."
  }
 ]

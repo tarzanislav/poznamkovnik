@@ -4,6 +4,7 @@
   import { onDestroy, onMount, untrack } from 'svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety, vybuchZ } from '../iskry'
+  import { obrazokHry } from '../obrazky'
   import { cele, nahodaZo, novyZarodok } from '../nahoda'
   import Kviz from '../objavy/Kviz.svelte'
   import type { Otazka } from '../objavy/kviz'
@@ -314,14 +315,14 @@
     </section>
     <div class="rad">
       <button type="button" class="harok dlazdica" onclick={() => dna(0)}>
-        <svg viewBox="0 0 120 70" aria-hidden="true">{#each { length: 9 } as _, i (i)}{@const a = i * 0.72}<path d="M{12 + i * 12} {35 + Math.sin(a) * 22}V{35 - Math.sin(a) * 22}" stroke={['#ff7a5c', '#ffc23d', '#4fc28a', '#4a9df0'][i % 4]} stroke-width="5" stroke-linecap="round" /><circle cx={12 + i * 12} cy={35 + Math.sin(a) * 22} r="6" fill="#7a5bd0" /><circle cx={12 + i * 12} cy={35 - Math.sin(a) * 22} r="6" fill="#2fa39a" />{/each}</svg>
+        <img src={obrazokHry('titul-genetik')} alt="" loading="lazy" draggable="false" />
         <span><b>{t.dna}</b><span>{t.dnaVeta}</span></span>
       </button>
       <button type="button" class="harok dlazdica" onclick={() => void otvorObsah('karty')}>
-        <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M60 66C58 46 60 34 62 22" stroke="#3f8a3c" stroke-width="5" fill="none" stroke-linecap="round" /><path d="M60 52C44 54 36 46 34 36 48 34 58 42 60 52ZM61 44C76 46 84 38 86 28 72 27 62 34 61 44Z" fill="#7fcb62" /><path d="M62 24C50 22 46 12 54 6 60 2 66 6 66 12 72 6 80 10 78 18 76 24 68 26 62 24Z" fill="#c68cf0" /><path d="M61 23c-4-4-2-10 3-11 5 1 6 7 2 11Z" fill="#fff" opacity="0.8" /></svg>
+        <img src={obrazokHry('titul-lupa')} alt="" loading="lazy" draggable="false" />
         <span><b>{t.karty}</b><span>{t.kartyVeta}</span></span>
       </button>
-      <button type="button" class="harok dlazdica" onclick={() => void otvorObsah('kviz')}><span class="otaznik" aria-hidden="true">?</span><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
+      <button type="button" class="harok dlazdica" onclick={() => void otvorObsah('kviz')}><img src={obrazokHry('titul-odznak')} alt="" loading="lazy" draggable="false" /><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
     </div>
   {:else if kde === 'ulohy'}
     <MapaUloh nadpis={t.ulohyNadpis} hotovych={t.hotovych(Object.keys(hotove).length, ULOHY_G.length)} ulohy={ULOHY_G.map((x) => ({ id: x.id, nazov: t.ulohy[x.id as keyof typeof t.ulohy].nazov }))} hotove={Object.keys(hotove)} otvor={(i) => (zahraj('vyber'), otvorUlohu(i))} volny={{ nazov: t.volny, veta: t.volnyVeta, otvor: () => otvorUlohu(undefined) }} />
@@ -473,23 +474,11 @@
     display: grid;
     line-height: 1.3;
   }
-  .dlazdica svg,
-  .otaznik {
+  .dlazdica img {
     flex: none;
-    width: 96px;
-    height: 60px;
+    width: 72px;
+    height: 72px;
     filter: var(--cf);
-  }
-  .otaznik {
-    display: grid;
-    place-items: center;
-    width: 60px;
-    margin: 0 18px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 28%, #fff0c0, #ffc23d 60%, #d08a12);
-    color: #5a3a06;
-    font-size: 2rem;
-    font-weight: 800;
   }
   .chov {
     position: relative;
