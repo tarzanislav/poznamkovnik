@@ -57,7 +57,7 @@
       {#key rada.id}
         <Krokovanie spolu={text.kroky.length} bind:krok text={text.kroky[krok]!.text} pozn={text.kroky[krok]!.pozn} tvary={KRESBY[rada.id]![krok]!()} odtien={rada.odtien} zrkadlovo={rada.naSebe === true && inak} koniec={domov}>
           {#snippet pod()}
-            {#if rada.caka?.[0] === krok}<Minutka minut={rada.caka[1]} />{/if}
+            {#if rada.caka?.[0] === krok}<Minutka minut={rada.caka[1]} id={rada.id} />{/if}
             {#if krok === text.kroky.length - 1}
               {#if zbierka.ma('akonato', rada.id)}<p class="vies"><IkonaHry meno="kontrola" />{t.vies}</p>{:else}<button type="button" class="tl siroke" onclick={() => viem(rada.id)}><Ikona meno="fajka" />{t.viem}</button>{/if}
             {/if}

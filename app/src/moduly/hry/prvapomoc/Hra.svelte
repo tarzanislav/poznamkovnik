@@ -77,7 +77,7 @@
       {#key s.id}
         <Krokovanie spolu={s.kroky.length} bind:krok text={k.text} pozn={k.pozn} tvary={KRESBY[id]?.(cislo) ?? []} odtien={ODTIENE[s.id] ?? 210} scena={k.id === 'rytmus' ? metronom : undefined} koniec={() => (zbierka.objav('prvapomoc', s.id), domov())}>
           {#snippet pod()}
-            {#if MINUTY[id]}{#key id}<Minutka minut={MINUTY[id]} />{/key}{/if}
+            {#if MINUTY[id]}{#key id}<Minutka minut={MINUTY[id]} {id} />{/key}{/if}
             {#if NA_OZIVOVANIE.includes(id)}<button type="button" class="tl siroke" onclick={() => ozivuj(o.situacie)}>{t.ozivovat}<IkonaHry meno="vpravo" /></button>{/if}
             {#if rytmus.bezi && k.id !== 'rytmus'}<button type="button" class="tl siroke rytmus" aria-label={t.zastavit} onclick={() => rytmus.zastav()}><b class="cisla">{rytmus.teraz.cislo}</b>{rytmus.teraz.faza === 'vdych' ? t.vdych : t.stlac}<IkonaHry meno="zastavit" velkost={20} /></button>{/if}
           {/snippet}
