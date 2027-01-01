@@ -750,6 +750,8 @@ export const de: TextyHier = {
   },
 
   elektrina: {
+    meranie: (napatie, prud) => `${napatie} V · ${prud} A`,
+    meranieMili: (napatie, prud) => `${napatie} V · ${prud} mA`,
     ulohy: 'Aufgaben',
     splnena: 'geschafft',
     volny: 'Freier Tisch',

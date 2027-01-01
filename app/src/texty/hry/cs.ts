@@ -750,6 +750,8 @@ export const cs: TextyHier = {
   },
 
   elektrina: {
+    meranie: (napatie, prud) => `${napatie} V · ${prud} A`,
+    meranieMili: (napatie, prud) => `${napatie} V · ${prud} mA`,
     ulohy: 'Úkoly',
     splnena: 'hotový',
     volny: 'Volný stůl',

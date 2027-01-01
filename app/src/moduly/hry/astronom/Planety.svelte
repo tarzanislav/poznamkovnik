@@ -142,7 +142,7 @@
         {#if v !== 'slnko'}<p class="cisla fakty"><span>{t.rok} <b>{obsah.planety[v].rok}</b></span><span>{t.den} <b>{obsah.planety[v].den}</b></span></p>{/if}
       </div>
       {#if v !== 'slnko'}
-        <label class="vaha"><span>{t.vazis} <b class="cisla">{vaha} kg</b></span><input type="range" min="10" max="120" bind:value={vaha} /><span>{t.vahaTam} <b class="cisla velke">{Math.round(vaha * TIAZ[v])} kg</b></span></label>
+        <label class="vaha"><span>{t.vazis} <b class="cisla">{htxt().hydraulika.kg(String(vaha))}</b></span><input type="range" min="10" max="120" bind:value={vaha} /><span>{t.vahaTam} <b class="cisla velke">{htxt().hydraulika.kg(String(Math.round(vaha * TIAZ[v])))}</b></span></label>
       {/if}
       <button type="button" class="tl-ikona zavri" aria-label={txt().spolocne.zavriet} onclick={() => vyber(undefined)}><Ikona meno="zavriet" /></button>
     </section>

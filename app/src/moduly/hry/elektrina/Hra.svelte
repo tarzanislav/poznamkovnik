@@ -265,7 +265,7 @@
     if (p.spalene) return t.spalena
     const m = hrany(p).map((h) => vysledok.merania.get(kluc(h))).find(Boolean)
     const [v, a] = [Math.abs(m?.napatie ?? 0), Math.abs(m?.prud ?? 0)]
-    return `${cislo(v, 1)} V · ${a < 0.1 ? `${cislo(a * 1000, 0)} mA` : `${cislo(a, 2)} A`}`
+    return a < 0.1 ? t.meranieMili(cislo(v, 1), cislo(a * 1000, 0)) : t.meranie(cislo(v, 1), cislo(a, 2))
   }
   const nazovPrvku = (p: Prvok | undefined) => (p ? `${t.suciastky[p.druh]}${SPINACE.has(p.druh) ? `, ${p.druh === 'vypinac' ? (p.zapnute ? t.zapnuty : t.vypnuty) : t.prepnuty}` : ide(p, vysledok) ? `, ${t.pracuje}` : ''}` : t.prazdne)
 

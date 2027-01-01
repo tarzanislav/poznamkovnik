@@ -751,6 +751,8 @@ export const sk = {
   },
 
   elektrina: {
+    meranie: (napatie: string, prud: string) => `${napatie} V · ${prud} A`,
+    meranieMili: (napatie: string, prud: string) => `${napatie} V · ${prud} mA`,
     ulohy: 'Úlohy',
     splnena: 'hotová',
     volny: 'Voľný stôl',

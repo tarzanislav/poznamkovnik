@@ -750,6 +750,8 @@ export const ru: TextyHier = {
   },
 
   elektrina: {
+    meranie: (napatie, prud) => `${napatie} В · ${prud} А`,
+    meranieMili: (napatie, prud) => `${napatie} В · ${prud} мА`,
     ulohy: 'Задания',
     splnena: 'готово',
     volny: 'Свободный стол',
