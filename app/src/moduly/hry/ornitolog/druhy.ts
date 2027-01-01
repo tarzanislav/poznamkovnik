@@ -2,8 +2,9 @@
 // Kresba každého druhu: postoj, tvar tela, farebné polia a znaky, podľa ktorých sa vták pozná. Kto niečo mení, porovná to
 // s obrázkom v atlase; kresba nesmie učiť nesprávny znak.
 
+import type { Nahoda } from '../nahoda'
 import type { IdVtaka } from './vtaky'
-import { type Bod, type Chvost, type Gula, type K, type Kridlo, type List, type Nahoda, type Noha, type Oko, type Pierka, type Pole, ton, type Zobak } from './stetec'
+import { type Bod, type Chvost, type Gula, type K, type Kridlo, type List, type Noha, type Oko, type Pierka, type Pole, ton, type Zobak } from './stetec'
 
 export interface Nacrt {
   /** Od hrude ku koreňu chvosta. */

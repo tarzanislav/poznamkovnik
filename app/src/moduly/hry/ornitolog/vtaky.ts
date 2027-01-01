@@ -85,8 +85,6 @@ export const ULOHY: readonly Uloha[] = [
 
 export interface TextVtaka {
   readonly nazov: string
-  /** Druhé meno, pod ktorým ho ľudia poznajú. */
-  readonly aj?: string
   readonly znaky: string
   readonly potrava: string
   readonly kedy: string

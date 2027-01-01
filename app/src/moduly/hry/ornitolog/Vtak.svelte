@@ -1,42 +1,63 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Obrázok vtáka do karty: maľovaný hra-<id>.webp, kým nie je, kresba z kódu na tom istom mieste a v tej istej veľkosti. -->
+<script lang="ts" module>
+  /** Kresby sa robia po jednej na snímku, aby sa denník otvoril hneď a nezasekol sa. */
+  const rad: (() => void)[] = []
+  let bezi = false
+  function zarad(co: () => void): void {
+    rad.push(co)
+    if (bezi) return
+    bezi = true
+    const dalsi = () => {
+      const od = performance.now()
+      while (rad.length && performance.now() - od < 10) rad.shift()!()
+      if (rad.length) requestAnimationFrame(dalsi)
+      else bezi = false
+    }
+    requestAnimationFrame(dalsi)
+  }
+</script>
+
 <script lang="ts">
   import { obrazokHry } from '../obrazky'
-  import { DRUHY } from './druhy'
+  import { kresliPodstavec } from './podstavec'
   import { PLOCHA } from './stetec'
   import { kresliSediaceho } from './vtak'
   import type { IdVtaka } from './vtaky'
 
-  let { id, tien = false, popis = '', cast }: { id: IdVtaka; /** Len obrys: ešte ho nikto nenašiel. */ tien?: boolean; popis?: string; /** Výrez: hlava alebo nohy. */ cast?: 'hlava' | undefined } = $props()
-  /** Maľované obrázky majú v hárku svoje mená. */
-  const MENA: Readonly<Partial<Record<IdVtaka, string>>> = { sykorka: 'sykorka', drozd: 'drozd', vrabec: 'vrabec', datel: 'datel', bocian: 'bocian', lastovicka: 'lastovicka', cervienka: 'cervienka', stehlik: 'stehlik', straka: 'straka', sojka: 'sojka', kacica: 'kacica' }
-  const maluj = $derived(cast ? undefined : obrazokHry(MENA[id] ?? `vtak-${id}`))
+  let { id, tien = false, popis = '' }: { id: IdVtaka; /** Len obrys: ešte ho nikto nenašiel. */ tien?: boolean; popis?: string } = $props()
+  const maluj = $derived(obrazokHry(id) ?? obrazokHry(`vtak-${id}`))
 
   function nakresli(c: HTMLCanvasElement) {
+    let zive = true
+    let hotove = 0
     const kresli = () => {
       const s = c.clientWidth
-      if (!s) return
+      if (!zive || !s || s === hotove) return
+      hotove = s
       const d = Math.min(3, devicePixelRatio || 1)
       c.width = c.height = Math.round(s * d)
       const k = c.getContext('2d')!
-      const v = cast ? 118 : PLOCHA + 12
-      const m = c.width / v
+      const m = c.width / (PLOCHA + 12)
       k.scale(m, m)
-      if (cast) {
-        const o = DRUHY[id].oci
-        const x = o.reduce((a, q) => a + q.a[0], 0) / o.length
-        k.translate(v * (o.length > 1 ? 0.5 : 0.56) - x, v * 0.46 - o[0]!.a[1])
-      } else k.translate(6, 4)
+      k.translate(6, 4)
+      if (!tien) kresliPodstavec(k, id)
       kresliSediaceho(k, id, m)
     }
-    const r = new ResizeObserver(kresli)
+    const r = new IntersectionObserver((z) => z.some((x) => x.isIntersecting) && zarad(kresli), { rootMargin: '200px' })
     r.observe(c)
-    return () => r.disconnect()
+    const v = new ResizeObserver(() => hotove && zarad(kresli))
+    v.observe(c)
+    return () => {
+      zive = false
+      r.disconnect()
+      v.disconnect()
+    }
   }
 </script>
 
 {#if maluj}<img src={maluj} alt={popis} class:tien loading="lazy" decoding="async" draggable="false" />
-{:else}{#key `${id}${cast}`}<canvas class:tien {@attach nakresli} role={popis ? 'img' : 'presentation'} aria-label={popis || undefined}></canvas>{/key}{/if}
+{:else}{#key `${id}${tien}`}<canvas class:tien {@attach nakresli} role={popis ? 'img' : 'presentation'} aria-label={popis || undefined}></canvas>{/key}{/if}
 
 <style>
   img,
@@ -44,13 +65,12 @@
     display: block;
     width: 100%;
     aspect-ratio: 1;
-    filter: var(--cf);
     object-fit: contain;
   }
   .tien {
-    filter: brightness(0) opacity(0.2);
+    filter: brightness(0) opacity(0.22);
   }
   :global([data-rezim='noc']) .tien {
-    filter: brightness(0) invert(1) opacity(0.2);
+    filter: brightness(0) invert(1) opacity(0.22);
   }
 </style>

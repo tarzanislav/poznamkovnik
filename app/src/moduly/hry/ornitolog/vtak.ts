@@ -3,7 +3,7 @@
 // Listy sa namaľujú raz pre danú veľkosť a potom sa len prikladajú, preto pohyb neberie batériu.
 
 import { DRUHY, type Nacrt } from './druhy'
-import { type Bod, chvost, type K, kridlo, letKridlo, List, nahodaMena, noha, oblost, obrys, oko, pierka, pole, PLOCHA, tvar, zahusti, zobak } from './stetec'
+import { type Bod, chvost, type K, kridlo, letKridlo, List, nahodaMena, noha, oblost, obrys, oko, pierka, pole, PLOCHA, zahusti, zobak } from './stetec'
 import type { IdVtaka } from './vtaky'
 
 export interface Listy {
@@ -73,6 +73,12 @@ function maluj(zaklad: Nacrt, meno: string, m: number, kridla: boolean): Listy {
   if (sova) zobak(k, d.zobak)
   d.oci.forEach((o) => oko(k, o))
   return von
+}
+
+/** Vymyslený vták z nákresu (Vták na mieru); neukladá sa, skladá sa vždy znova. */
+export function kresliNakres(k: K, d: Nacrt, mier: number): void {
+  const l = maluj(d, 'model', mier, true)
+  for (const x of [l.nohy, l.telo, l.hlava]) x.na(k)
 }
 
 const sklad = new Map<string, Listy>()
@@ -195,4 +201,3 @@ export function kresliLetiaceho(k: K, id: IdVtaka, mier: number, mach: number, p
   k.restore()
   krid(false)
 }
-export { tvar }

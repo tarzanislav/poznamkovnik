@@ -80,7 +80,7 @@ function listie(k: K, cx: number, cy: number, rx: number, ry: number, f: readonl
   }
 }
 /** Hrubý konár, ktorý sa zužuje; vráti stred v mieste t. */
-function konar(k: K, b: readonly Gula[], f: string, n: Nahoda, sneh = false): void {
+export function konar(k: K, b: readonly Gula[], f: string, n: Nahoda, sneh = false): void {
   const usek = Math.max(...b.slice(1).map(([x, y], i) => Math.hypot(x - b[i]![0], y - b[i]![1])))
   const g = zahusti(b, Math.min(160, Math.max(14, Math.ceil(usek / (Math.min(...b.map((q) => q[2])) * 0.5)))))
   k.fillStyle = ton(f, -0.42)
@@ -351,7 +351,7 @@ export function bidla(p: Prostredie, w: number, h: number): readonly Bidlo[] {
     { druh: 'skala', x: w * 0.25, y: h * 0.4, dialka: 0.4, doprava: true }, { druh: 'skala', x: w * 0.84, y: h * 0.5, dialka: 0.58, doprava: false },
     { druh: 'skala', x: w * 0.2, y: h * 0.7, dialka: 0.28, pre: 'vyr', doprava: true },
     { druh: 'konar', x: w * 0.6, y: h * 0.56 - 3, dialka: 0.48, lenVelke: true },
-    { druh: 'obloha', x: w * 0.56, y: h * 0.14, dialka: 0.98, mier: 0.84, volno: Math.min(w * 0.28, 150) }, { druh: 'obloha', x: w * 0.56, y: h * 0.34, dialka: 0.84, volno: 78 },
+    { druh: 'obloha', x: w * 0.62, y: h * 0.13, dialka: 0.98, mier: 0.84, volno: Math.min(w * 0.26, 150) }, { druh: 'obloha', x: w * 0.47, y: h * 0.33, dialka: 0.84, volno: Math.min(w * 0.13, 78) },
   ]
 }
 
@@ -1075,10 +1075,9 @@ export function malujKrajinu(k: K, p: Prostredie, o: Obdobie, w: number, h: numb
   ;({ zahrada: maluZahradu, les: malujLes, voda: malujVodu, pole: malujPole, hory: malujHory })[p](k, w, h, o, f, n)
   // jemné svetlo zľava hore a tmavšie rohy
   const g = k.createRadialGradient(w * 0.2, 0, 0, w * 0.2, 0, Math.hypot(w, h))
-  g.addColorStop(0, 'rgba(255,244,206,0.24)')
+  g.addColorStop(0, 'rgba(255,246,216,0.13)')
   g.addColorStop(0.5, 'rgba(255,244,206,0)')
   g.addColorStop(1, 'rgba(20,20,52,0.2)')
   k.fillStyle = g
   k.fillRect(0, 0, w, h)
 }
-export { tvar }
