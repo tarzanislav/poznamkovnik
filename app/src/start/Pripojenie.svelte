@@ -99,11 +99,11 @@
     kod = (kod.replace(/[\s-]/g, '').match(/.{1,4}/g) ?? []).join('-')
   }
 
-  const moznosti = $derived<readonly { ikona: MenoIkony; nazov: string; popis: string; akcia: () => void }[]>([
-    { ikona: 'telefon', nazov: txt().pripojenie.moje, popis: txt().pripojenie.mojePopis, akcia: () => ((kto = 'moje'), (krok = 'sposob')) },
-    { ikona: 'rodina', nazov: txt().pripojenie.clen, popis: txt().pripojenie.clenPopis, akcia: () => ((kto = 'clen'), (krok = 'meno')) },
-    { ikona: 'tablet', nazov: txt().pripojenie.spolocne, popis: txt().pripojenie.spolocnePopis, akcia: () => ((kto = 'spolocne'), (krok = 'meno')) },
-    ...(bezKodu ? [] : [{ ikona: 'kluc' as const, nazov: txt().pripojenie.kod, popis: txt().pripojenie.kodPopis, akcia: () => (krok = 'kod') }]),
+  const moznosti = $derived<readonly { ikona: MenoIkony; kresba: string; nazov: string; popis: string; akcia: () => void }[]>([
+    { ikona: 'telefon', kresba: 'moje', nazov: txt().pripojenie.moje, popis: txt().pripojenie.mojePopis, akcia: () => ((kto = 'moje'), (krok = 'sposob')) },
+    { ikona: 'rodina', kresba: 'rodina', nazov: txt().pripojenie.clen, popis: txt().pripojenie.clenPopis, akcia: () => ((kto = 'clen'), (krok = 'meno')) },
+    { ikona: 'tablet', kresba: 'spolocne', nazov: txt().pripojenie.spolocne, popis: txt().pripojenie.spolocnePopis, akcia: () => ((kto = 'spolocne'), (krok = 'meno')) },
+    ...(bezKodu ? [] : [{ ikona: 'kluc' as const, kresba: 'kluc', nazov: txt().pripojenie.kod, popis: txt().pripojenie.kodPopis, akcia: () => (krok = 'kod') }]),
   ])
 </script>
 
@@ -118,7 +118,7 @@
       {#each moznosti as m (m.nazov)}
         <li>
           <button class="volba" onclick={m.akcia}>
-            <span class="ikona"><Ikona meno={m.ikona} /></span>
+            <span class="obraz"><Kresba meno="zaciatok-{m.kresba}" velkost={72} scena>{#snippet inak()}<span class="ikona"><Ikona meno={m.ikona} /></span>{/snippet}</Kresba></span>
             <span class="text"><b>{m.nazov}</b><span class="male tlmene">{m.popis}</span></span>
             <Ikona meno="dalej" velkost={20} />
           </button>
@@ -207,6 +207,13 @@
   }
   .text .male {
     font-size: min(var(--p-2), 8vw);
+  }
+  .obraz {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: min(84px, 22vw);
+    min-height: 72px;
   }
   .ikona {
     display: grid;

@@ -187,7 +187,7 @@
         </button>
       </li>
       {#if !spolocne}<li>
-        <button class="riadok" onclick={() => vyberSuboru.click()}><Nastroj symbol="priecinok" farba={2} /><span class="obsah"><b>{txt().nastavenia.import}</b></span></button>
+        <button class="riadok" onclick={() => vyberSuboru.click()}><Nastroj meno="obnova" /><span class="obsah"><b>{txt().nastavenia.import}</b></span></button>
       </li>
       <li>
         <button class="riadok zmazat" onclick={() => (okno = 'zmazanie')}><Nastroj meno="kos" ikona="kos" /><span class="obsah"><b>{txt().nastavenia.zmazatUcet}</b></span></button>
@@ -201,7 +201,7 @@
       <ul class="harok">
         <li>
           <button class="riadok" onclick={() => chod('nastavenia', 'napis')}>
-            <Nastroj symbol="obalka" farba={4} />
+            <Nastroj meno="napis" />
             <span class="obsah stlpec">
               <b>{txt().odkazy.nadpis}</b>
               {#if novaOdpoved.hodnota?.some((x) => x.odpoved?.videna === false)}<span class="male neodlozeny">{txt().odkazy.novaOdpoved}</span>{:else}<span class="male tlmene">{txt().odkazy.riadok}</span>{/if}
@@ -225,7 +225,7 @@
         <a class="riadok" href={__STRANKA__ + cestaStranky(vzhlad.teraz.jazyk)} target="_blank" rel="noopener noreferrer"><Nastroj meno="navody" /><span class="obsah"><b>{txt().nastavenia.navody}</b></span></a>
       </li>
       {#if maKlavesnicu()}<li>
-        <button class="riadok" onclick={() => (okno = 'skratky')}><Nastroj symbol="pocitac" farba={6} /><span class="obsah"><b>{txt().skratky.nadpis}</b></span></button>
+        <button class="riadok" onclick={() => (okno = 'skratky')}><Nastroj meno="klavesy" /><span class="obsah"><b>{txt().skratky.nadpis}</b></span></button>
       </li>{/if}
       <li>
         <button class="riadok" onclick={() => (okno = 'licencie')}><Nastroj symbol="dokument" farba={3} /><span class="obsah"><b>{txt().nastavenia.licencie}</b></span></button>

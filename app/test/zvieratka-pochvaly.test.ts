@@ -29,7 +29,7 @@ describe('zvieratká a obrázky pochvál', () => {
   })
   it('kým nie je obrázok, ukáže sa podobný symbol; Id z novšej verzie nič nepokazí', () => {
     for (const id of ['liska', 'medved', 'sova', 'zajac', 'macka', 'pes', 'jezko', 'tucniak', 'drak']) expect(obrazokZvierata(id), id).toMatch(/(clen|symbol)-[a-z]+\.webp/)
-    for (const id of [undefined, '', 'jednorozec', 'constructor']) expect(obrazokZvierata(id)).toBeUndefined()
+    for (const id of [undefined, '', 'fenix', 'constructor']) expect(obrazokZvierata(id)).toBeUndefined()
     for (const id of [undefined, 'ohnostroj', 'constructor']) expect([obrazokPochvaly(id), symbolPochvaly(id).symbol], id).toEqual([undefined, 'srdce'])
     // Symbol je v kartičke pre staršiu verziu, tá pozná len týchto 120.
     for (const id of POCHVALY) expect(jeSymbol(symbolPochvaly(id).symbol), id).toBe(true)

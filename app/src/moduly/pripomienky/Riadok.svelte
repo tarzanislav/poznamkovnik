@@ -78,7 +78,7 @@
     </button>
     <StavPridelenia {uloha} {clenovia} hotovo={prepni} />
   </div>
-  {#if !jePripomienka(uloha) && uloha.kategoria !== 'ine' && !hotova}<div class="znak"><Kresba meno="termin-{uloha.kategoria === 'ek' ? 'stk' : uloha.kategoria}" /></div>{/if}
+  {#if !jePripomienka(uloha) && !hotova}<div class="znak"><Kresba meno="termin-{uloha.kategoria === 'ek' ? 'stk' : uloha.kategoria}" /></div>{/if}
   {#if odloz && !hotova}
     <button class="tl-ikona" aria-label={ptxt().ukony.odlozitCo(uloha.nazov)} onclick={odloz}><Ikona meno="hodiny" /></button>
   {/if}

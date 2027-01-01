@@ -262,7 +262,7 @@
       {/key}
     {:else}
       <div class="nevybrate">
-        <Prazdne nadpis={txt().poznamky.vyber}><button class="tl" onclick={nova}><Ikona meno="plus" velkost={20} />{txt().poznamky.nova}</button></Prazdne>
+        <Prazdne obraz="vyber" nadpis={txt().poznamky.vyber}><button class="tl" onclick={nova}><Ikona meno="plus" velkost={20} />{txt().poznamky.nova}</button></Prazdne>
       </div>
     {/if}
   </section>

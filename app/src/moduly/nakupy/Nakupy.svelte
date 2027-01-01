@@ -363,7 +363,7 @@
           {#if rozdelene.kupit.length > 0}<div class="harok">{@render skupiny()}</div>{/if}
           {#if rozdelene.kupene.length > 0 && vidno.kupitCele}
             <div class="kupene-hlava">
-              <h2>{txt().nakupy.odskrtnute}</h2>
+              <h2><Kresba meno="nakup-kupene" velkost={32} />{txt().nakupy.odskrtnute}</h2>
               <button class="tl tiche" onclick={vymazKupene}>{txt().nakupy.vyprazdnit}</button>
             </div>
             <ul class="harok">
@@ -493,6 +493,9 @@
     margin: var(--m-5) 0 4px;
   }
   .kupene-hlava h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: var(--p-3);
   }
   /* Obrázok stojí v stĺpci štvorčekov, názov oddelenia nad názvami vecí. */

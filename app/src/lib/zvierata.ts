@@ -3,7 +3,7 @@
 // Zvieratká členov rodiny. Id sú natrvalo (docs/nemenne-hodnoty.md), ukladá sa len ono. O tom, čo sa pri ktorom ukáže,
 // rozhoduje len tento súbor: obrázok `clen-<id>.webp`, kým nie je, podobný symbol, inak nič a človek má svoje písmeno.
 
-export const ZVIERATA = ['liska', 'medved', 'sova', 'zajac', 'jelen', 'macka', 'pes', 'ovecka', 'zabka', 'jezko', 'tucniak', 'drak'] as const
+export const ZVIERATA = ['liska', 'medved', 'sova', 'zajac', 'jelen', 'macka', 'pes', 'ovecka', 'zabka', 'jezko', 'tucniak', 'drak', 'lev', 'tiger', 'panda', 'koala', 'jednorozec', 'konik', 'korytnacka', 'delfin', 'veverica', 'vcielka', 'dinosaurus', 'robot'] as const
 export type Zviera = (typeof ZVIERATA)[number]
 
 const obrazky = import.meta.glob<string>('../obrazky/clen-*.webp', { eager: true, query: '?url', import: 'default' })

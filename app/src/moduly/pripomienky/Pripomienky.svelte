@@ -113,7 +113,7 @@
       {#if vybavene.length > 0}
         <Prazdne obraz="vybavene" nadpis={ptxt().vsetkoVybavene} />
       {:else}
-        <Prazdne obraz="vybavene" nadpis={terminova ? ptxt().prazdneTerminyNadpis : ptxt().prazdneNadpis} text={terminova ? ptxt().prazdneTerminyText : ptxt().prazdneText} />
+        <Prazdne obraz="pripomienky" nadpis={terminova ? ptxt().prazdneTerminyNadpis : ptxt().prazdneNadpis} text={terminova ? ptxt().prazdneTerminyText : ptxt().prazdneText} />
       {/if}
     {/if}
 

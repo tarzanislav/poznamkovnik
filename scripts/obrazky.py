@@ -32,9 +32,11 @@ STLPCE = {"jedlo": 3, "ikona": 4, "scena": 3, "symbol": 4, "symbol-biely": 4, "m
 PRIECINKY = {"jedlo": "jedla", "ikona": "ikony/{:02d}", "scena": "prazdne-obrazovky", "symbol": "symboly", "symbol-biely": "symboly-na-zafarbenie", "menu": "menu/{:02d}", "bunka": "hry/{:02d}", "pozadie": "pozadia"}
 #: Kresby v aplikácii majú meno `kresba-<skupina>-<id>.webp`; to isté id je vo viacerých skupinách.
 #: Hárky 41 a 42 majú skupinu už v mene (pozdrav-rano, zaciatok-kod).
-SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin", 40: "nastroj", 45: "cast", 82: "doplnok"}
+SKUPINY = {19: "nakup", 20: "nakup", 21: "prazdne", 22: "prazdne", 23: "rozpocet", 24: "rozpocet", 25: "den", 26: "termin", 40: "nastroj", 45: "cast", 82: "nastroj"}
+#: Z hárku 82 nejdú všetky medzi nástroje; agenda je malý znak pri nadpise.
+DOPLNKY = {"ine": "termin-ine", "kupene": "nakup-kupene"}
 #: Nakreslené, ale žiadna obrazovka ich zatiaľ nepoužíva.
-BEZ_OBRAZOVKY = {"nakup-kosik-prazdny", "nakup-kosik-plny", "prazdne-fotky", "prazdne-ucitel", "den-dieta", "nastroj-zapisat", "nastroj-ochrana", "nastroj-fotka", "zaciatok-ochrana"}
+BEZ_OBRAZOVKY = {"nakup-kosik-prazdny", "nakup-kosik-plny", "prazdne-fotky", "prazdne-ucitel", "den-dieta", "nastroj-zapisat", "nastroj-ochrana", "nastroj-fotka", "zaciatok-ochrana", "nastroj-bez-internetu", "nastroj-hry", "nastroj-agenda"}
 #: Hárok s ikonami hlavného menu ide do aplikácie ako `menu-<id>.webp`, malý a orezaný až po obrázok: v dlaždici má 28 bodov
 #: a je v základnej inštalácii. „Viac“ sa zloží zo štyroch častí, ktoré sú pod ním na začiatku.
 MENU = 39
@@ -214,6 +216,10 @@ def main() -> None:
             for meno, bajty in hotove.items():
                 (priecinok / meno).write_bytes(bajty)
                 kluc = f"{SKUPINY.get(h['cislo'])}-{p['id']}"
+                if h["cislo"] == 82:
+                    kluc = DOPLNKY.get(p["id"], kluc)
+                    if do_aplikacie and p["id"] == "agenda":
+                        (KOREN / "app/src/obrazky/blok-agenda.webp").write_bytes(webp(znak(cele["agenda"], ZNAK[0]), ZNAK[1]))
                 if do_aplikacie and kluc == "nastroj-kos":
                     (KOREN / "app/src/obrazky/kresba-prazdne-kos.webp").write_bytes(webp(kresba(cele[p["id"]], 240, False), 14_000))
                 if SKUPINY.get(h["cislo"]) == "cast":

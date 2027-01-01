@@ -60,7 +60,7 @@
   {#await import('../windows/nacitaj').then((m) => m.nacitajVerziu()) then VerziaWindows}<li><VerziaWindows /></li>{:catch}{/await}
 {:else}<li>
   <button class="riadok" disabled={zistuje || stahuje} onclick={skontroluj}>
-    <Nastroj symbol="balik" farba={1} />
+    <Nastroj meno="verzia" />
     <span class="obsah">
       <b>{txt().verzia.skontrolovat}</b>
       <span class="male tlmene">{#if !odpoved}{txt().nastavenia.verzia(platforma.verzia)}{/if}<span role="status">{odpoved ?? ''}</span>{#if stahuje}&nbsp;<span aria-hidden="true">{Math.floor((stahovanie() ?? 0) * 100)} %</span>{/if}</span>
@@ -74,7 +74,7 @@
 </li>{/if}
 {#if nove}
   <li>
-    <button class="riadok" onclick={() => (okno = true)}><Nastroj symbol="noviny" farba={4} /><span class="obsah"><b>{txt().verzia.coJeNove}</b></span></button>
+    <button class="riadok" onclick={() => (okno = true)}><Nastroj meno="novinky" /><span class="obsah"><b>{txt().verzia.coJeNove}</b></span></button>
   </li>
 {/if}
 
