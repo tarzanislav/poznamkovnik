@@ -13,7 +13,7 @@ export const NAJVIAC_BODOV = 24_000
 /** Body bližšie než toto sa vynechajú, oko rozdiel nevidí. */
 const KROK = 9
 /** Po akej dĺžke ťahu sa dúha raz otočí. */
-export const DLZKA_DUHY = 2600
+export const DLZKA_DUHY = 1500
 
 export interface Tah {
   readonly lucov: number

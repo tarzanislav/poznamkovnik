@@ -40,7 +40,7 @@ export async function ulozObrazok(meno: string, kresli: () => HTMLCanvasElement,
     if (!png) return oznamChybu()
     const v = await platforma.ulozSubor(`${meno}-${denSuboru(new Date())}.png`, png)
     const t = htxt().tvorive
-    if (v === 'hotovo') oznam(t.ulozeny)
+    if (v === 'hotovo') oznam(t.ulozeny, { ms: 2500 })
     // iPhone otvorí okno na uloženie len krátko po ťuknutí; keď obrázok vznikal dlhšie, treba ťuknúť ešte raz.
     else if (v === 'treba_tuknut') oznam(t.pripraveny, { trvaly: true, akcia: { text: txt().spolocne.ulozit, spusti: () => void ulozObrazok(meno, kresli, png) } })
     else if (v === 'nejde') oznamChybu()

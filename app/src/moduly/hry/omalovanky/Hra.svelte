@@ -3,7 +3,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { otvorVrstvu, spat } from '../../../lib/cesta.svelte'
-  import { oznam } from '../../../lib/toasty.svelte'
+  import { oznam, zavriToast } from '../../../lib/toasty.svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
   import { konfety, vybuch } from '../iskry'
   import IkonaHry from '../IkonaHry.svelte'
@@ -38,7 +38,7 @@
     otvorena = r.otvorena
     nacitane = true
   })
-  $effect(() => () => uklad.hned())
+  $effect(() => () => (uklad.hned(), zavriToast(pochvala)))
 
   // Späť v telefóne zavrie mandalu, nie celú obrazovku.
   const jeOtvorena = $derived(otvorena !== undefined)
@@ -54,7 +54,10 @@
     minule = vratene = []
     uloz()
   }
+  /** Pochvala s tlačidlom Uložiť patrí len k tejto mandale. */
+  let pochvala = 0
   function zavri() {
+    zavriToast(pochvala)
     otvorena = undefined
     pytaSa = false
     uloz()
@@ -85,7 +88,7 @@
       zahrajSilno('vyhra', [30, 60, 30])
       konfety()
       void animuj(obraz, [{ transform: 'none' }, { transform: 'scale(0.94) rotate(-5deg)', offset: 0.35 }, { transform: 'scale(1.02) rotate(2deg)', offset: 0.75 }, { transform: 'none' }], { duration: 1100 })
-      oznam(t.hotova, { akcia: { text: txt().spolocne.ulozit, spusti: stiahni } })
+      pochvala = oznam(t.hotova, { ms: 7000, akcia: { text: txt().spolocne.ulozit, spusti: stiahni } })
     } else {
       zahraj('bod', m!.plosky[i]!.kruh)
       vybuch(x, y, { pocet: 7, sila: 80, velkost: 2.4, farby: n.farba === DUHA ? [1, 4, 6, 8, 10].map((f) => odtien(f, n.noc)) : [odtien(n.farba, n.noc)] })
@@ -202,6 +205,11 @@
   .list > div {
     position: absolute;
     inset: 0;
+  }
+  .siroka,
+  .papierova {
+    margin-inline: 4px;
+    box-shadow: inset 0 0 0 1px var(--linka);
   }
   .siroka {
     grid-column: span 4;

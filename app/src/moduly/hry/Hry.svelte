@@ -16,4 +16,4 @@
   })
 </script>
 
-{#if hra?.samostatna}<Samostatna {hra} />{:else if hra}{#key hra.id}<Obal {hra} />{/key}{:else}<Uvod />{/if}
+{#if hra}{#key hra.id}{#if hra.samostatna}<Samostatna {hra} />{:else}<Obal {hra} />{/if}{/key}{:else}<Uvod />{/if}

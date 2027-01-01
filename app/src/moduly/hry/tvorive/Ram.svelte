@@ -110,7 +110,8 @@
   .papier {
     position: relative;
     flex: none;
-    width: min(100cqw, max(232px, 100cqh - 232px));
+    /* Zvyšok výšky patrí pastelkám a tlačidlám. */
+    width: min(100cqw, max(232px, 100cqh - 3 * clamp(44px, 7.6cqh, 54px) - 82px));
     aspect-ratio: 1;
     margin-inline: auto;
     overflow: hidden;
@@ -125,7 +126,7 @@
     max-width: 460px;
     margin-inline: auto;
   }
-  @container (width > 640px) and (width > height) {
+  @container (width > 640px) and (orientation: landscape) {
     .vnutro {
       flex-direction: row;
       align-items: center;
@@ -166,6 +167,12 @@
   .otazka {
     display: grid;
     gap: var(--m-3);
+  }
+  /* Aj na najužšom telefóne má každá pastelka 44 bodov. */
+  @media (max-width: 340px) {
+    .tvorive {
+      padding-inline: 5px;
+    }
   }
   @media (min-width: 900px) {
     .tvorive {

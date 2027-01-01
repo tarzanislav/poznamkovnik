@@ -44,7 +44,7 @@
   .paleta {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    grid-auto-rows: minmax(44px, 48px);
+    grid-auto-rows: clamp(44px, 7.6cqh, 54px);
     padding: 5px 0;
     border-radius: 20px;
     box-shadow: var(--hrana), var(--tien-1);
@@ -55,9 +55,10 @@
     min-width: 0;
     min-height: 44px;
     padding: 0;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: 14px;
     background: none;
+    background-clip: padding-box;
     color: var(--text-2);
   }
   .paleta :global(button:focus-visible) {
@@ -66,19 +67,19 @@
   }
   /* Zapnutá voľba v riadku nastavení. */
   .paleta :global(.volba[aria-pressed='true']) {
-    margin: 1px;
-    background: var(--pero-jemne);
+    background: var(--pero-jemne) padding-box;
     box-shadow: inset 0 0 0 2px var(--pero);
     color: var(--text);
   }
   .pastelka span {
-    width: 34px;
-    height: 34px;
+    width: clamp(34px, 5.4cqh, 38px);
+    height: clamp(34px, 5.4cqh, 38px);
     border-radius: 50%;
     background: radial-gradient(circle at 34% 26%, oklch(100% 0 0 / 0.42), transparent 46%), var(--b);
     box-shadow:
       inset 0 0 0 1px oklch(0% 0 0 / 0.14),
       0 2px 4px oklch(0% 0 0 / 0.2);
+    forced-color-adjust: none;
     transition: transform var(--rychlo) var(--krivka);
   }
   .duha span {
