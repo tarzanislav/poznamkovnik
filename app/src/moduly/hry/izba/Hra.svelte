@@ -15,7 +15,7 @@
   import { nacitaj, ukladac, ulozObrazok } from '../tvorive/ulozenie'
   import { pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
   import { Platno, type Pohlad } from './kresli'
-  import { type Historia, type IdIzby, type Izba, IZBY, kdeStoji, krokSpat, krokZnova, type Kus, najblizsie, NATERY, type Nater, naObrazovke, novyKus, otocKus, podBodom, PODLAHY, type Podlaha, podorys, posun, precitaj, premiestni, pridaj, skupina, type Velkost, VELKOSTI, type Vzor, VZORY, zacni, zapamataj, zapis, zmaz, zmenKus, zmenVelkost } from './logika'
+  import { type Historia, type IdIzby, type Izba, IZBY, kdeStoji, krokSpat, krokZnova, type Kus, najblizsie, NATERY, type Nater, NAJVIAC, naObrazovke, novyKus, otocKus, podBodom, PODLAHY, type Podlaha, podorys, posun, precitaj, premiestni, pridaj, skupina, type Velkost, VELKOSTI, type Vzor, VZORY, zacni, zapamataj, zapis, zmaz, zmenKus, zmenVelkost } from './logika'
   import { naX, naY } from './pohlad'
   import { nakresliPodorys } from './podorys'
   import { celaIzba, ikona, Kresliar, latkaSteny, obrys, pozadie, PODLAHA, STENY, umiestni, vyrez, type Vyrez, vzorka, ziara } from './scena'
@@ -90,10 +90,54 @@
     const [W, H] = [Math.round(w * ostrost), Math.round(v * ostrost)]
     for (const c of [spodok, platno, stare, znacky]) if (c.width !== W || c.height !== H) ((c.width = W), (c.height = H))
     if (P?.w !== W || P.h !== H) P = new Platno(W, H, Math.max(2, Math.round(ostrost)))
-    pohlad = umiestni(izba, W, H, 6 * ostrost)
-    if (kresliar?.m !== pohlad.m) kresliar = new Kresliar(pohlad.m)
+    const u = umiestni(izba, W, H, 6 * ostrost)
+    hranice()
+    pohlad = { m: u.m * zoom, x0: W / 2 + (u.x0 - W / 2) * zoom + px * ostrost, y0: H / 2 + (u.y0 - H / 2) * zoom + py * ostrost }
+    nakresleny = [zoom, px, py]
+    // Nepriblížená izba ostáva v pamäti, návrat k nej je hneď.
+    if (zoom === 1) kresliar = cela = cela?.m === pohlad.m ? cela : new Kresliar(pohlad.m)
+    else if (kresliar?.m !== pohlad.m) kresliar = new Kresliar(pohlad.m)
     pozadie(spodok.getContext('2d')!, W, H, pohlad, izba, noc)
     void prekresli()
+  }
+
+  // ─────────── priblíženie ───────────
+
+  let zoom = $state(1)
+  let [px, py] = [0, 0]
+  let nakresleny: readonly [number, number, number] = [1, 0, 0]
+  let cela: Kresliar | undefined
+  let vrstvy: HTMLElement
+  let ostro: ReturnType<typeof setTimeout> | undefined
+  function hranice() {
+    const [mx, my] = [(w / 2) * (zoom - 0.7), (v / 2) * (zoom - 0.7)]
+    px = zoom === 1 ? 0 : Math.max(-mx, Math.min(mx, px))
+    py = zoom === 1 ? 0 : Math.max(-my, Math.min(my, py))
+  }
+  /** Pri približovaní sa hýbe hotový obraz, ostrý sa dokreslí, keď sa prsty zastavia. */
+  function pribliz(o: number, cx = w / 2, cy = v / 2, dx = 0, dy = 0) {
+    const z = Math.max(1, Math.min(2.2, zoom * o))
+    const q = z / zoom
+    px = cx - w / 2 - (cx - w / 2 - px) * q + dx
+    py = cy - v / 2 - (cy - v / 2 - py) * q + dy
+    zoom = z < 1.04 ? 1 : z
+    hranice()
+    const k = zoom / nakresleny[0]
+    vrstvy.style.transform = `translate(${px - nakresleny[1] * k}px, ${py - nakresleny[2] * k}px) scale(${k})`
+    lista = undefined
+    clearTimeout(ostro)
+    ostro = setTimeout(rozmery, 140)
+  }
+  function lupa() {
+    zahraj('otoc')
+    if (zoom > 1) return pribliz(0)
+    const q = kus && kresliar ? ram(kus) : undefined
+    pribliz(1.8, w / 2, v / 2, q ? (w / 2 - q.x - q.w / 2) * 1.8 : 0, q ? (v / 2 - q.y - q.h / 2) * 1.8 : 0)
+  }
+  function koliesko(e: WheelEvent) {
+    e.preventDefault()
+    const o = miesto!.getBoundingClientRect()
+    pribliz(Math.exp(-e.deltaY * 0.0016), e.clientX - o.left, e.clientY - o.top)
   }
 
   const snimka = () => new Promise((s) => requestAnimationFrame(s))
@@ -120,6 +164,7 @@
     kresliar.maluj(P, pohlad, izba, noc, zdvihnute)
     const k = platno.getContext('2d')!
     k.putImageData(P.obraz, 0, 0)
+    vrstvy.style.transform = ''
     if (noc) ziara(k, pohlad, izba, zdvihnute)
     nakreslene = true
     if (plynulo && !pokoj) void animuj(stare, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease' }).then(() => b === beh && (stare.style.opacity = '0'))
@@ -177,7 +222,15 @@
     uloz()
     void prekresli(plynulo)
   }
-  const nejde = () => ((sprava = t.nezmesti), zahraj('zle'), void animuj(miesto, [{ transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 160 }))
+  /** Krátka správa nad paletou, sama zmizne. */
+  let hlaska = $state('')
+  let hlaskaCas: ReturnType<typeof setTimeout> | undefined
+  function povedz(x: string) {
+    sprava = hlaska = x
+    clearTimeout(hlaskaCas)
+    hlaskaCas = setTimeout(() => (hlaska = ''), 1900)
+  }
+  const nejde = (x = t.nezmesti) => (povedz(x), zahraj('zle'), void animuj(miesto, [{ transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: 160 }))
   function otoc() {
     if (vybrany === undefined) return
     const n = otocKus(izba, vybrany)
@@ -208,6 +261,7 @@
   }
   function historia(kam: (x: Historia) => Historia) {
     izby = { ...izby, [id]: kam(h) }
+    sprava = ''
     vybrany = undefined
     farby = false
     zahraj('spat')
@@ -217,7 +271,7 @@
   function pridajTuknutim(co: IdVeci) {
     pripravZvuky()
     const n = pridaj(izba, co, undefined, vybrany)
-    if (!n) return ((sprava = t.plna), nejde())
+    if (!n) return nejde(izba.kusy.length >= NAJVIAC ? t.plna : t.nezmesti)
     zahrajSilno('poloz', 10)
     farby = false
     vybrany = n.kusy.length - 1
@@ -263,10 +317,24 @@
       }
     return presne ? presne - 1 : undefined
   }
+  /** Druhý prst: približovanie. Čo bolo zdvihnuté, vráti sa na svoje miesto. */
+  let druhy: { readonly id: number; x: number; y: number } | undefined
+  let prvy: { readonly id: number; x: number; y: number } | undefined
+  let posuva = false
   function dole(e: PointerEvent) {
-    if (e.button !== 0 || prst || !nacitane) return
+    if (e.button !== 0 || !nacitane) return
+    if (prst && !prst.z && !druhy && e.pointerType === 'touch') {
+      miesto!.setPointerCapture(e.pointerId)
+      druhy = { id: e.pointerId, x: e.clientX, y: e.clientY }
+      if (tah) zrusTah()
+      posuva = true
+      return
+    }
+    if (prst) return
     pripravZvuky()
     miesto!.setPointerCapture(e.pointerId)
+    prvy = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    posuva = false
     prst = { id: e.pointerId, x: e.clientX, y: e.clientY, i: ktory(e), z: undefined }
   }
   function zdvihni(e: PointerEvent, nad: number) {
@@ -342,20 +410,45 @@
     c.strokeStyle = tah.dobre ? '#2c6bd6' : '#c4442c'
     c.stroke()
   }
+  function zrusTah() {
+    tah = undefined
+    zdvihnute = new Set()
+    podPrstom.style.visibility = 'hidden'
+    void prekresli()
+  }
   function pohni(e: PointerEvent) {
+    if (druhy && prvy && (e.pointerId === druhy.id || e.pointerId === prvy.id)) {
+      const [a, b] = e.pointerId === druhy.id ? [druhy, prvy] : [prvy, druhy]
+      const o = miesto!.getBoundingClientRect()
+      const [pred, po] = [Math.hypot(a.x - b.x, a.y - b.y), Math.hypot(e.clientX - b.x, e.clientY - b.y)]
+      pribliz(pred > 10 ? po / pred : 1, (e.clientX + b.x) / 2 - o.left, (e.clientY + b.y) / 2 - o.top, (e.clientX - a.x) / 2, (e.clientY - a.y) / 2)
+      a.x = e.clientX
+      a.y = e.clientY
+      return
+    }
     if (!prst || e.pointerId !== prst.id) return
     if (tah) return tahaj(e)
-    if (Math.hypot(e.clientX - prst.x, e.clientY - prst.y) < 7) return
-    if (prst.i !== undefined) zdvihni(e, 0)
+    if (!posuva && Math.hypot(e.clientX - prst.x, e.clientY - prst.y) < 7) return
+    if (prst.i !== undefined && !posuva) return zdvihni(e, 0)
+    // Priblížená izba sa za prázdne miesto posúva.
+    posuva = true
+    if (zoom > 1 && prvy) pribliz(1, 0, 0, e.clientX - prvy.x, e.clientY - prvy.y)
+    if (prvy) ((prvy.x = e.clientX), (prvy.y = e.clientY))
   }
   function pust(e: PointerEvent) {
+    if (druhy?.id === e.pointerId || (druhy && prst?.id === e.pointerId)) {
+      // Kým sa nezdvihnú oba prsty, nič sa nevyberá ani neťahá.
+      if (druhy.id !== e.pointerId) ((prst = { ...prst!, id: druhy.id }), (prvy = druhy))
+      druhy = undefined
+      return
+    }
     if (!prst || e.pointerId !== prst.id) return
     const p = prst
     prst = undefined
     const q = tah
     tah = undefined
     if (!q) {
-      if (e.type !== 'pointerup' || p.z) return
+      if (e.type !== 'pointerup' || p.z || posuva) return
       farby = false
       if (p.i === undefined) return void (vybrany = undefined)
       vybrany = p.i
@@ -366,7 +459,7 @@
     zdvihnute = new Set()
     const n = e.type === 'pointerup' && q.vnutri ? (premiestni(q.izba, q.i, q.kus) ?? najblizsie(q.izba, q.i, q.kus, 40)) : undefined
     if (!n) {
-      if (q.vnutri && e.type === 'pointerup') ((sprava = t.nezmesti), oznam(t.nezmesti, { ms: 1800 }), zahraj('zle'))
+      if (q.vnutri && e.type === 'pointerup') (povedz(t.nezmesti), zahraj('zle'))
       podPrstom.style.visibility = 'hidden'
       void prekresli()
       return
@@ -385,6 +478,8 @@
   function zPalety(e: PointerEvent, co: IdVeci) {
     if (e.button !== 0 || prst) return
     pripravZvuky()
+    // Myš môže z dlaždice vybehnúť skôr, než sa pohne o osem bodov.
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
     prst = { id: e.pointerId, x: e.clientX, y: e.clientY, i: undefined, z: co }
   }
   let potiahnute = false
@@ -393,7 +488,6 @@
     if (tah) return tahaj(e)
     const [dx, dy] = [e.clientX - prst.x, e.clientY - prst.y]
     if (Math.hypot(dx, dy) < 8) return
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
     potiahnute = true
     zdvihni(e, e.pointerType === 'mouse' ? 0 : 46)
   }
@@ -431,6 +525,15 @@
 
   // ─────────── steny, izby, obrázok ───────────
 
+  let zalozky = $state<HTMLElement>()
+  /** Vybraná skupina je v riadku vždy celá v strede. */
+  $effect(() => {
+    void [zalozka, w]
+    const z = zalozky
+    const b = z?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (z && b) z.scrollTo({ left: b.offsetLeft - (z.clientWidth - b.offsetWidth) / 2, behavior: pokoj ? 'auto' : 'smooth' })
+  })
+
   const zmenIzbu = (z: Partial<Izba>) => (zahraj('otoc'), zmena({ ...izba, ...z }, true))
   function inaVelkost(x: Velkost) {
     if (x === izba.velkost) return
@@ -449,6 +552,7 @@
     vybrany = undefined
     farby = false
     zalozka = PRVA[i]
+    zoom = 1
     uloz()
     void tick().then(() => prekresli(true))
   }
@@ -486,14 +590,17 @@
       const c = urob(Math.round(p.clientWidth * o), Math.round(p.clientHeight * o))
       p.width = Math.round(p.clientWidth * o)
       p.height = Math.round(p.clientHeight * o)
-      p.getContext('2d')!.drawImage(c, (p.width - c.width) / 2, (p.height - c.height) / 2)
+      const q = Math.min(1, p.width / c.width, p.height / c.height)
+      const k = p.getContext('2d')!
+      k.imageSmoothingQuality = 'high'
+      k.drawImage(c, (p.width - c.width * q) / 2, (p.height - c.height * q) / 2, c.width * q, c.height * q)
     }
     if (zaradit) zarad(f)
     else f()
     return () => void (zije = false)
   }
   const nahlad = (n: Izba) => obrazok((a, b) => celaIzba(n, noc, a, b, 2, 4))
-  onMount(() => () => void (beh = -1))
+  onMount(() => () => ((beh = -1), clearTimeout(ostro), clearTimeout(hlaskaCas)))
 </script>
 
 <svelte:document onvisibilitychange={() => document.visibilityState === 'hidden' && uklad.hned()} />
@@ -520,12 +627,14 @@
     <div class="vnutro" class:noc>
       <div class="stred">
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="miesto" bind:this={miesto} data-kusov={nacitane ? izba.kusy.length : undefined} onpointerdown={dole} onpointermove={pohni} onpointerup={pust} onpointercancel={pust} onkeydown={klaves} oncontextmenu={(e) => e.preventDefault()}>
+      <div class="miesto" bind:this={miesto} data-kusov={nacitane ? izba.kusy.length : undefined} onpointerdown={dole} onpointermove={pohni} onpointerup={pust} onpointercancel={pust} onkeydown={klaves} onwheel={koliesko} oncontextmenu={(e) => e.preventDefault()}>
         <canvas bind:this={spodok} aria-hidden="true"></canvas>
-        <canvas bind:this={platno} aria-hidden="true"></canvas>
-        <canvas bind:this={stare} style:opacity="0" aria-hidden="true"></canvas>
-        <canvas bind:this={znacky} aria-hidden="true"></canvas>
-        <canvas bind:this={podPrstom} class="podprstom" aria-hidden="true"></canvas>
+        <div class="vrstvy" bind:this={vrstvy}>
+          <canvas bind:this={platno} aria-hidden="true"></canvas>
+          <canvas bind:this={stare} style:opacity="0" aria-hidden="true"></canvas>
+          <canvas bind:this={znacky} aria-hidden="true"></canvas>
+          <canvas bind:this={podPrstom} class="podprstom" aria-hidden="true"></canvas>
+        </div>
         <div class="kusy" role="group" aria-label={t.plocha} bind:this={zoznam}>
           {#each cely as [k, i] (i)}
             <button type="button" aria-label={popis(k, i)} aria-pressed={vybrany === i} onfocus={() => (vybrany = i)} onclick={() => VECI[k.id].svetlo && prepni(i)} style:left="{(pohlad.x0 + naObrazovke(k)[0] * pohlad.m) / ostrost - 12}px" style:top="{(pohlad.y0 + naObrazovke(k)[1] * pohlad.m) / ostrost - 24}px"></button>
@@ -538,6 +647,7 @@
       </div>
       <div class="roh ph">
         <button type="button" class="okruhle" class:tma={noc} aria-pressed={noc} aria-label={t.noc} onclick={zmenNoc}><IkonaHry meno={noc ? 'mesiac' : 'slnko'} /></button>
+        <button type="button" class="okruhle" aria-pressed={zoom > 1} aria-label={htxt().stavby.blizsie} onclick={lupa}><IkonaHry meno={zoom > 1 ? 'oddialit' : 'priblizit'} /></button>
       </div>
       <div class="roh ld">
         <button type="button" class="okruhle" aria-label={htxt().stavby.spat} disabled={h.spat.length === 0} onclick={() => historia(krokSpat)}><IkonaHry meno="spat" /></button>
@@ -548,6 +658,7 @@
         <button type="button" class="okruhle" aria-label={txt().spolocne.ulozit} onclick={() => ((okno = 'ulozit'), (vybrany = undefined), zahraj('vyber'))}><IkonaHry meno="stiahnut" /></button>
       </div>
 
+      {#if hlaska}<p class="hlaska" aria-hidden="true">{hlaska}</p>{/if}
       {#if kus && lista && vybrany !== undefined}
         {@const i = vybrany}
         <div class="lista" role="group" aria-label={t.veci[kus.id]} style:left="{lista.x}px" style:top="{lista.y}px">
@@ -569,9 +680,9 @@
 
       </div>
       <div class="paleta">
-        <div class="zalozky" role="group" aria-label={t.izby}>
+        <div class="zalozky" role="group" aria-label={t.izby} bind:this={zalozky}>
           {#each ['steny', 'podlaha', 'velkost', ...SKUPINY] as const as z (z)}
-            <button type="button" aria-pressed={zalozka === z} onclick={(e) => ((zalozka = z), zahraj('vyber'), e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: pokoj ? 'auto' : 'smooth' }))}>{z === 'steny' || z === 'podlaha' || z === 'velkost' ? t[z] : t.skupiny[z]}</button>
+            <button type="button" aria-pressed={zalozka === z} onclick={() => ((zalozka = z), zahraj('vyber'))}>{z === 'steny' || z === 'podlaha' || z === 'velkost' ? t[z] : t.skupiny[z]}</button>
           {/each}
         </div>
         {#key zalozka}
@@ -626,7 +737,7 @@
   <Okno nadpis={txt().spolocne.ulozit} zavri={() => (okno = undefined)}>
     <ul class="izby dve">
       <li><button type="button" onclick={() => ((okno = undefined), void ulozObrazok(t.subor, () => celaIzba(izba, noc, 1600, 1500, 3)))}><canvas {@attach nahlad(izba)} aria-hidden="true"></canvas><span>{t.akoObrazok}</span><small>{t.akoObrazokVeta}</small></button></li>
-      <li><button type="button" onclick={() => ((okno = undefined), void ulozObrazok(`${t.subor}-plan`, () => nakresliPodorys(izba, 1600, 1500, t.mena[id])))}><canvas {@attach obrazok((a, b) => nakresliPodorys(izba, a, b))} aria-hidden="true"></canvas><span>{t.akoPodorys}</span><small>{t.akoPodorysVeta}</small></button></li>
+      <li><button type="button" onclick={() => ((okno = undefined), void ulozObrazok(`${t.subor}-plan`, () => nakresliPodorys(izba, 1600, 1500, `${t.mena[id]}, ${rozmer(izba.velkost)}`)))}><canvas {@attach obrazok((a, b) => nakresliPodorys(izba, a * 2, b * 2))} aria-hidden="true"></canvas><span>{t.akoPodorys}</span><small>{t.akoPodorysVeta}</small></button></li>
     </ul>
   </Okno>
 {/if}
@@ -662,7 +773,12 @@
   .noc .miesto {
     background: #262c58;
   }
-  .miesto > canvas {
+  .vrstvy {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .miesto canvas {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -670,13 +786,13 @@
     filter: var(--cf);
     pointer-events: none;
   }
-  .miesto > .podprstom {
+  .vrstvy .podprstom {
     inset: 0 auto auto 0;
     visibility: hidden;
     filter: var(--cf) drop-shadow(0 10px 7px rgb(40 24 20 / 0.34));
     transform-origin: 0 0;
   }
-  .noc .miesto > .podprstom {
+  .noc .vrstvy .podprstom {
     filter: var(--cf) brightness(0.8) saturate(0.9) drop-shadow(0 10px 7px rgb(0 0 20 / 0.5));
   }
   .kusy button {
@@ -702,6 +818,7 @@
   .ph {
     top: 8px;
     right: 8px;
+    flex-direction: column;
   }
   .ld {
     bottom: 8px;
@@ -742,6 +859,21 @@
     border-radius: 99px;
     font-size: 1rem;
     font-weight: 640;
+  }
+  .hlaska {
+    position: absolute;
+    inset: auto 0 66px;
+    z-index: 2;
+    width: fit-content;
+    max-width: 90%;
+    margin: 0 auto;
+    padding: 8px 18px;
+    border-radius: 99px;
+    background: var(--papier);
+    box-shadow: var(--hrana), var(--tien-2);
+    font-weight: 600;
+    text-align: center;
+    pointer-events: none;
   }
   .lista {
     position: absolute;
@@ -806,6 +938,7 @@
   }
   .zalozky,
   .veci {
+    position: relative;
     display: flex;
     gap: 2px;
     padding-inline: 6px;
@@ -957,15 +1090,20 @@
       padding-inline: 11px;
     }
     .veci {
+      display: grid;
       flex: 1;
-      flex-wrap: wrap;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
       align-content: start;
+      justify-items: center;
       min-height: 0;
       overflow: hidden auto;
       scrollbar-width: thin;
     }
     .vec {
       touch-action: pan-y;
+    }
+    .rozmer {
+      width: 100%;
     }
   }
   /* Telefón naležato: skupiny v jednom riadku, aby ostalo miesto na nábytok. */

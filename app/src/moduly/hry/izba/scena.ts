@@ -105,9 +105,10 @@ export class Kresliar {
     }
     return s
   }
-  private podklad(izba: Izba): Sprajt {
-    const kluc = [izba.velkost, izba.vzor, izba.nater, izba.podlaha].join()
-    if (this.zaklad?.kluc !== kluc) this.zaklad = { kluc, sprajt: premietni(miestnost(izba), 0, 0, 0, this.m, false) }
+  private podklad(izba: Izba, p: Pohlad, w: number, h: number): Sprajt {
+    const vyrez = [Math.floor(-p.x0), Math.floor(-p.y0), Math.ceil(w - p.x0), Math.ceil(h - p.y0)] as const
+    const kluc = [izba.velkost, izba.vzor, izba.nater, izba.podlaha, ...vyrez].join()
+    if (this.zaklad?.kluc !== kluc) this.zaklad = { kluc, sprajt: premietni(miestnost(izba), 0, 0, 0, this.m, false, vyrez) }
     return this.zaklad.sprajt
   }
   /** Pripraví, čo stihne do času `dokedy`; `true`, keď je hotové všetko. */
@@ -146,7 +147,7 @@ export class Kresliar {
         }
     })
     const { a: sirka, b: dlzka } = VELKOSTI[izba.velkost]
-    platno.poskladaj(p, this.podklad(izba), kusy)
+    platno.poskladaj(p, this.podklad(izba, p, platno.w, platno.h), kusy)
     platno.osvetli(p, { sirka, dlzka, vyska: VYSKA, kusy, lampy, okna, noc })
     platno.zafarbi(noc)
     // Čísla kusov na plátne sú poradie v izbe.
@@ -167,8 +168,8 @@ export function ziara(k: CanvasRenderingContext2D, p: Pohlad, izba: Izba, okrem:
       const r = (34 + 30 * sila) * p.m
       const f = (FARBA_SVETLA[q.id] ?? [1, 0.68, 0.34]).map((c) => Math.round(c * 255)).join()
       const g = k.createRadialGradient(X, Y, 0, X, Y, r)
-      g.addColorStop(0, `rgba(${f},0.34)`)
-      g.addColorStop(0.35, `rgba(${f},0.12)`)
+      g.addColorStop(0, `rgba(${f},0.2)`)
+      g.addColorStop(0.35, `rgba(${f},0.1)`)
       g.addColorStop(1, `rgba(${f},0)`)
       k.fillStyle = g
       k.fillRect(X - r, Y - r, 2 * r, 2 * r)

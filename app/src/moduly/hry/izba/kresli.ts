@@ -47,7 +47,7 @@ export interface Sprajt {
   readonly hlbka: Float32Array
 }
 /** Siete natočené na miesto; w a d sú rozmery pôdorysu pred otočením. */
-function natoc(s: Siet, r: Otocenie, w: number, d: number): { readonly b: Float32Array; readonly n: Float32Array } {
+export function natoc(s: Siet, r: Otocenie, w: number, d: number): { readonly b: Float32Array; readonly n: Float32Array } {
   const N = s.v.length / NA_VRCHOL
   const b = new Float32Array(N * 3)
   const n = new Float32Array(N * 3)
@@ -65,7 +65,7 @@ function natoc(s: Siet, r: Otocenie, w: number, d: number): { readonly b: Float3
   return { b, n }
 }
 /** Vyplní trojuholníky podľa hĺbky. `kto` dostane číslo trojuholníka, ktorý bod naozaj vidno. */
-function vypln(X: Float32Array, Y: Float32Array, Z: Float32Array, t: readonly number[], vidno: Uint8Array | undefined, w: number, h: number, Zb: Float32Array, kto?: Int32Array) {
+export function vypln(X: Float32Array, Y: Float32Array, Z: Float32Array, t: readonly number[], vidno: Uint8Array | undefined, w: number, h: number, Zb: Float32Array, kto?: Int32Array) {
   for (let k = 0; k < t.length; k += 4) {
     if (vidno && !vidno[k >> 2]) continue
     const [a, b, c] = [t[k]!, t[k + 1]!, t[k + 2]!]
@@ -94,8 +94,8 @@ function vypln(X: Float32Array, Y: Float32Array, Z: Float32Array, t: readonly nu
   }
 }
 
-/** Kus nábytku v mierke `m` bodov na centimeter. */
-export function premietni(s: Siet, r: Otocenie, w: number, d: number, m: number, noc: boolean): Sprajt {
+/** Kus nábytku v mierke `m` bodov na centimeter; `vyrez` je časť obrázka, ktorú treba (priblížená izba). */
+export function premietni(s: Siet, r: Otocenie, w: number, d: number, m: number, noc: boolean, vyrez: readonly [number, number, number, number] = [-1e6, -1e6, 1e6, 1e6]): Sprajt {
   const { b, n } = natoc(s, r, w, d)
   const N = b.length / 3
   const [X, Y, Z] = [new Float32Array(N), new Float32Array(N), new Float32Array(N)]
@@ -111,8 +111,8 @@ export function premietni(s: Siet, r: Otocenie, w: number, d: number, m: number,
     y0 = min(y0, y)
     y1 = max(y1, y)
   }
-  const [ox, oy] = [floor(x0) - 1, floor(y0) - 1]
-  const [W, H] = [max(1, ceil(x1) - ox + 1), max(1, ceil(y1) - oy + 1)]
+  const [ox, oy] = [max(vyrez[0], floor(x0) - 1), max(vyrez[1], floor(y0) - 1)]
+  const [W, H] = [max(1, min(vyrez[2], ceil(x1)) - ox + 1), max(1, min(vyrez[3], ceil(y1)) - oy + 1)]
   for (let i = 0; i < N; i++) {
     X[i] = X[i]! - ox
     Y[i] = Y[i]! - oy
@@ -370,7 +370,8 @@ export class Platno {
     const s = k.sprajt
     const ox = round(p.x0 + naX(k.a, k.b) * p.m) + s.x
     const oy = round(p.y0 + naY(k.a, k.b, k.z) * p.m) + s.y
-    const dz = hlbka(k.a, k.b, k.z)
+    // Miesto sa zaokrúhli na celý bod; o toľko je kus bližšie, aby z neho stena ani zem nevykukla.
+    const dz = hlbka(k.a, k.b, k.z) + (cislo ? 0.7 / p.m : 0)
     const { farba, normala, hlbka: H, kto, w, h } = this
     const od = max(0, -ox)
     const po = min(s.w, w - ox)
@@ -478,12 +479,14 @@ export class Platno {
           const nl = (nx * da + ny * db + nz * dz) / v
           const utlm = (1 - v / l.r) * (1 - v / l.r)
           // Odrazené svetlo vyplní aj to, kam lampa priamo nesvieti.
-          let sila = 0.2 * utlm
+          let sila = 0.3 * utlm
           if (nl > 0) {
             const kuzel = l.bok + (1 - l.bok) * min(1, max(0, (abs(dz) / v - 0.5) / 0.22))
             sila += ((nl * 0.8 + 0.2) * utlm * kuzel * tienLampy(mapaZhora, a, b, z, nx, ny, nz, l)) / (0.3 + v2 / 36000)
           }
-          sila *= l.sila
+          // Tesne pri lampe ostane svetlo teplé, nezleje sa do bielej.
+          sila *= l.sila * 1.25
+          sila /= 1 + sila / 2
           lr += sila * l.farba[0]
           lg += sila * l.farba[1]
           lb += sila * l.farba[2]
@@ -544,7 +547,7 @@ export class Platno {
         const cb = (c >> 16) & 255
         const n0 = normala[o]!
         if (n0 & SVIETI) {
-          out[o] = noc ? (0xff000000 | (jas(cb * 0.94) << 16) | (jas(cg * 1.04 + 4) << 8) | jas(cr * 1.1 + 14)) >>> 0 : (0xff000000 | (cb << 16) | (cg << 8) | cr) >>> 0
+          out[o] = noc ? (0xff000000 | (jas(cb * 0.84) << 16) | (jas(cg * 1.0) << 8) | jas(cr * 1.1 + 14)) >>> 0 : (0xff000000 | (cb << 16) | (cg << 8) | cr) >>> 0
           continue
         }
         const fx = max(0, (x + 0.5 - k2) / K)
@@ -647,7 +650,7 @@ function tabulky(noc: boolean): Tabulky {
   if (!TABULKY[i]) {
     const t = Array.from({ length: 6 }, () => new Float32Array(SVIETI))
     // Cez deň teplé svetlo a chladnejšie tiene, v noci tlmená modrá.
-    const [hore, dole, kluc] = noc ? [[0.15, 0.18, 0.35], [0.1, 0.1, 0.19], [0.05, 0.065, 0.12]] : [[0.56, 0.58, 0.62], [0.42, 0.39, 0.38], [0.84, 0.76, 0.64]]
+    const [hore, dole, kluc] = noc ? [[0.17, 0.2, 0.38], [0.12, 0.12, 0.22], [0.06, 0.075, 0.14]] : [[0.56, 0.58, 0.62], [0.42, 0.39, 0.38], [0.84, 0.76, 0.64]]
     for (let n = 0; n < SVIETI; n++) {
       const z = NZ[n]! * 0.5 + 0.5
       const bok = 1 + 0.08 * NY[n]! + 0.02 * NX[n]!
