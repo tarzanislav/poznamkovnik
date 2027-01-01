@@ -454,11 +454,15 @@
     }
     .paky {
       grid-template-columns: 1fr 1fr auto;
-      gap: 0 12px;
+      gap: 0 10px;
     }
     .paky .tl {
       grid-column: auto;
-      padding-inline: 12px;
+      padding-inline: 8px;
+    }
+    label {
+      font-size: 0.775rem;
+      line-height: 1.15;
     }
   }
   @media (prefers-reduced-motion: reduce) {
