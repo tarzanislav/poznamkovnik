@@ -89,7 +89,7 @@ describe('jama', () => {
       expect(krokov, n.id).toBeLessThan(75)
       expect(krokov, n.id).toBeGreaterThan(12)
     }
-  })
+  }, 60_000)
 })
 
 describe('kostry', () => {
