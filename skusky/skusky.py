@@ -2101,6 +2101,8 @@ def zahradka_dvoch(s: Skuska) -> None:
     pridaj_clena(mama, otec, "Otec")
     zahradka(mama)
     cakaj(lambda: len(zahony(mama)) == 2 and 1 in zahony(mama).values(), "vlastná rastlinka je v spoločnej záhrade", 40)
+    cakaj(lambda: kvapky(mama) == 1, "nevyliata kvapka v rodine")
+    time.sleep(2)
     s.over(kvapky(mama) == 1, "nevyliata kvapka sa vstupom do rodiny nestratila ani nezdvojila")
     zahradka(otec)
     cakaj(lambda: 1 in zahony(otec).values(), "otec vidí maminu ružu", 40)

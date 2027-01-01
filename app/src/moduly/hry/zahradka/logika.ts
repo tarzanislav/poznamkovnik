@@ -86,8 +86,8 @@ export const zKarticiek = (k: readonly Karticka[], ja: IdClena): readonly Udalos
     return Array.from({ length: Math.min(n, NAJVIAC_DENNE) }, (_, i) => vec(x.upravene, `${x.id}|${n - i}`))
   })
 
-/** Darček k zasadeniu; nerobí sa z ničoho, do troch denne sa neráta. */
-export const darcek = (r: ZasadenaRastlina): string => `${r.zasadene}|${odtlacok(`darcek|${r.clen}|${r.cislo}`)}`
+/** Darček k zasadeniu; nerobí sa z ničoho, do troch denne sa neráta. Bez Id člena: v rodine mám iné a vyliaty darček by sa po prenose vrátil. */
+export const darcek = (r: Pick<ZasadenaRastlina, 'cislo' | 'zasadene'>): string => `${r.zasadene}|${odtlacok(`darcek|${r.cislo}`)}`
 
 const posunDen = (d: Datum, o: number): Datum => {
   const [r, m, x] = d.split('-').map(Number) as [number, number, number]

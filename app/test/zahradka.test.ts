@@ -47,6 +47,11 @@ describe('kvapky', () => {
     expect(mojeKvapky(u('2027-01-11', 'x'), s, JA, '2027-01-11')).toEqual([])
     expect(mojeKvapky([...u(DNES, 'y'), ...u(DNES, 'y')], s, JA, DNES)).toHaveLength(1)
   })
+  it('po vstupe do rodiny mám iné Id a vyliaty darček sa nevráti', () => {
+    const r = zahrada().rastliny[0]!
+    const vRodine = { ...r, clen: ONA }
+    expect(mojeKvapky([], zahrada({ rastliny: [vRodine], kvapky: vyliate([darcek(r)], ONA, ONA) }), ONA, DNES)).toEqual([])
+  })
   it('dve moje zariadenia bez spojenia: spojí sa všetko, čo každé vylialo, a nič nie je dvakrát', () => {
     const s0 = zahrada({ kvapky: vyliate([darcek(zahrada().rastliny[0]!)]) })
     const veci = u(DNES, 'a', 'b')
