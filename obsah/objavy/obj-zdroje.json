@@ -12,5 +12,25 @@
       "odkaz": "https://www.genome.gov/about-genomics/fact-sheets/Deoxyribonucleic-Acid-Fact-Sheet",
       "overene": "neoverene"
     }
+  ],
+  "astronom": [
+    {
+      "nazov": "Planetary Fact Sheet",
+      "kto": "NASA",
+      "odkaz": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Approximate Positions of the Planets",
+      "kto": "NASA Jet Propulsion Laboratory",
+      "odkaz": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Constellations",
+      "kto": "International Astronomical Union",
+      "odkaz": "https://www.iau.org/public/themes/constellations/",
+      "overene": "neoverene"
+    }
   ]
 }

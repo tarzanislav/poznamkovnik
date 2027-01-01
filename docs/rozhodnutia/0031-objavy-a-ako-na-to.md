@@ -37,3 +37,7 @@ Obe sú stavebnice s úlohami a voľným stolom; zoznam úloh a lístok po splne
 ## Genetik
 
 `genetik/logika.ts` dedí naozaj: mláďa dostane z každej vlastnosti po jednej alele od oboch rodičov. Farba sa mieša (modrá a žltá dajú zelenú), pri ostatných jedna podoba prevláda a druhá je skrytá. Vlastnosti sú nezávislé, čo je zjednodušenie; aplikácia pri ľuďoch vždy hovorí, že rozhoduje mnoho génov aj prostredie. Desať želaní skúša v testoch „chovateľ“, ktorý vyberá pár podľa `najlepsiPar`, a musí ich splniť. Voľné stádo (najviac osem) ostáva v zariadení. V ruštine sa písmená DNA píšu azbukou (А, Т, Ц, Г), ako v tamojších učebniciach.
+
+## Astronóm
+
+Obloha je skutočná: `astronom/obloha.ts` ráta Slnko, Mesiac a planéty z dátumu (približné prvky JPL, hlavné členy Meeusovho radu, presnosť asi desatina stupňa) a testy ich porovnávajú so zatmeniami a stretnutiami planét, ktoré sa naozaj stali. Nič sa nesťahuje. Miesto je obec z Prehľadu (`m15.obec`), ak ju má človek vybranú; inak stred Slovenska. Obec sa len číta v zariadení. Slabé hviezdy medzi súhvezdiami sú ozdoba a nedá sa na ne ťuknúť; 130 jasných hviezd a 16 súhvezdí je z katalógu (`hviezdy.ts`). V slnečnej sústave sú smery planét pravdivé, veľkosti a vzdialenosti nie, a návod to hovorí. Pri zatmení Slnka kvíz pripomína okuliare.

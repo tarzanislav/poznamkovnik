@@ -1,0 +1,356 @@
+{
+ "suhvezdia": {
+  "velkyvoz": {
+   "nazov": "Veľký voz",
+   "text": "Sedem jasných hviezd, ktoré u nás nikdy nezapadajú. Predĺž zadnú stenu voza päťkrát a si pri Polárke."
+  },
+  "malyvoz": {
+   "nazov": "Malý voz",
+   "text": "Na konci oja mu svieti Polárka. Stojí takmer presne nad severným pólom, preto ukazuje sever."
+  },
+  "kasiopeja": {
+   "nazov": "Kasiopeja",
+   "text": "Päť hviezd v tvare W. Je vždy na opačnej strane Polárky než Veľký voz."
+  },
+  "orion": {
+   "nazov": "Orión",
+   "text": "Lovec zimnej oblohy. Tri hviezdy v rade sú jeho pás, pod ním je hmlovina, v ktorej sa rodia nové hviezdy."
+  },
+  "labut": {
+   "nazov": "Labuť",
+   "text": "Letí pozdĺž Mliečnej cesty. Deneb v jej chvoste je jeden z troch vrcholov letného trojuholníka."
+  },
+  "lyra": {
+   "nazov": "Lýra",
+   "text": "Malé súhvezdie s jasnou Vegou. Jej svetlo k nám letí asi 25 rokov."
+  },
+  "orol": {
+   "nazov": "Orol",
+   "text": "Altair je najjužnejší vrchol letného trojuholníka. Jeho svetlo k nám letí asi 17 rokov."
+  },
+  "blizenci": {
+   "nazov": "Blíženci",
+   "text": "Kastor a Pollux sú hlavy dvoch bratov z gréckych bájí. V polovici decembra odtiaľto vyletujú meteory Geminidy."
+  },
+  "lev": {
+   "nazov": "Lev",
+   "text": "Hlava leva vyzerá ako zrkadlovo otočený otáznik. Jasný Regulus je jeho srdce."
+  },
+  "pastier": {
+   "nazov": "Pastier",
+   "text": "Pripomína šarkana. Nájdeš ho, keď predĺžiš oblúk oja Veľkého voza až k oranžovému Arktúru."
+  },
+  "koruna": {
+   "nazov": "Severná koruna",
+   "text": "Polkruh hviezd vedľa Pastiera. Najjasnejšia sa volá Gemma, teda drahokam."
+  },
+  "pegas": {
+   "nazov": "Pegas a Andromeda",
+   "text": "Veľký štvorec je telo okrídleného koňa. V Andromede vidno za tmavej noci voľným okom susednú galaxiu."
+  },
+  "byk": {
+   "nazov": "Býk",
+   "text": "Oranžový Aldebaran je jeho oko. Kúsok vedľa sú Plejády, kôpka mladých hviezd."
+  },
+  "povoznik": {
+   "nazov": "Povozník",
+   "text": "Päťuholník s jasnou Capellou. V zime je skoro nad hlavou."
+  },
+  "perzeus": {
+   "nazov": "Perzeus",
+   "text": "Algol každé tri dni na pár hodín zoslabne, lebo ho zakryje druhá hviezda. V auguste odtiaľto letia Perzeidy."
+  },
+  "skorpion": {
+   "nazov": "Škorpión",
+   "text": "V lete ho hľadaj nízko na juhu. Jeho srdce, červený Antares, je väčšie než celá dráha Marsu."
+  }
+ },
+ "hviezdy": {
+  "polarka": {
+   "nazov": "Polárka",
+   "text": "Ukazuje sever. Celá obloha sa otáča okolo nej."
+  },
+  "vega": {
+   "nazov": "Vega",
+   "text": "Jedna z najjasnejších hviezd. V lete svieti takmer nad hlavou."
+  },
+  "deneb": {
+   "nazov": "Deneb",
+   "text": "Jedna z najvzdialenejších hviezd, ktoré takto jasne vidno voľným okom."
+  },
+  "altair": {
+   "nazov": "Altair",
+   "text": "Otočí sa okolo seba asi za deväť hodín. Slnku to trvá takmer mesiac."
+  },
+  "arktur": {
+   "nazov": "Arktúr",
+   "text": "Najjasnejšia hviezda severnej oblohy. Oranžová je preto, že je chladnejšia než Slnko."
+  },
+  "sirius": {
+   "nazov": "Sírius",
+   "text": "Najjasnejšia hviezda nočnej oblohy. Nízko nad obzorom sa trblieta všetkými farbami."
+  },
+  "betelgeuze": {
+   "nazov": "Betelgeuze",
+   "text": "Červený nadobor. Raz vybuchne ako supernova, ale môže to byť aj o stotisíc rokov."
+  },
+  "rigel": {
+   "nazov": "Rigel",
+   "text": "Modrobiela hviezda, oveľa horúcejšia než Slnko. Je to Oriónova noha."
+  },
+  "aldebaran": {
+   "nazov": "Aldebaran",
+   "text": "Oranžový obor, asi štyridsaťkrát širší než Slnko."
+  },
+  "capella": {
+   "nazov": "Capella",
+   "text": "Vyzerá ako jedna hviezda, no sú tam štyri."
+  },
+  "pollux": {
+   "nazov": "Pollux",
+   "text": "Jasnejší z dvojice. Je oranžový, jeho brat Kastor je biely."
+  },
+  "kastor": {
+   "nazov": "Kastor",
+   "text": "Voľným okom jedna hviezda, v skutočnosti šesť, ktoré obiehajú okolo seba."
+  },
+  "regulus": {
+   "nazov": "Regulus",
+   "text": "Jeho meno znamená malý kráľ. Mesiac ho občas zakryje."
+  },
+  "spica": {
+   "nazov": "Spica",
+   "text": "Klas v ruke Panny. Predĺž oblúk od Veľkého voza cez Arktúr a si pri nej."
+  },
+  "antares": {
+   "nazov": "Antares",
+   "text": "Meno znamená súper Marsa: obaja svietia načerveno."
+  },
+  "prokyon": {
+   "nazov": "Prokyon",
+   "text": "Vychádza chvíľu pred Síriom, preto jeho meno znamená pred psom."
+  },
+  "fomalhaut": {
+   "nazov": "Fomalhaut",
+   "text": "Osamelá jasná hviezda nízko na jesennom juhu."
+  },
+  "mizar": {
+   "nazov": "Mizar",
+   "text": "Pozri sa lepšie: hneď vedľa je slabšia hviezda Alkor. Kedysi ňou skúšali zrak."
+  }
+ },
+ "planety": {
+  "merkur": {
+   "nazov": "Merkúr",
+   "text": "Najmenšia a najrýchlejšia planéta. Cez deň je tam vyše 400 °C, v noci okolo mínus 180.",
+   "rok": "88 dní",
+   "den": "59 dní"
+  },
+  "venusa": {
+   "nazov": "Venuša",
+   "text": "Najhorúcejšia planéta, asi 465 °C. Husté mraky držia teplo ako skleník. Otáča sa opačne než Zem.",
+   "rok": "225 dní",
+   "den": "243 dní"
+  },
+  "zem": {
+   "nazov": "Zem",
+   "text": "Jediné miesto, o ktorom vieme, že je na ňom život. Väčšinu povrchu kryje voda.",
+   "rok": "365 dní",
+   "den": "24 hodín"
+  },
+  "mars": {
+   "nazov": "Mars",
+   "text": "Červený je od hrdze. Stojí tam najvyššia sopka, akú poznáme, Olympus Mons.",
+   "rok": "687 dní",
+   "den": "24 a pol hodiny"
+  },
+  "jupiter": {
+   "nazov": "Jupiter",
+   "text": "Najväčšia planéta. Červená škvrna je búrka väčšia než Zem a trvá už veľmi dlho.",
+   "rok": "12 rokov",
+   "den": "10 hodín"
+  },
+  "saturn": {
+   "nazov": "Saturn",
+   "text": "Jeho prstence sú z kúskov ľadu a kameňa. Je taký ľahký, že by plával na vode.",
+   "rok": "29 rokov",
+   "den": "11 hodín"
+  },
+  "uran": {
+   "nazov": "Urán",
+   "text": "Obieha poležiačky, akoby sa gúľal. Na póle je 42 rokov svetlo a potom 42 rokov tma.",
+   "rok": "84 rokov",
+   "den": "17 hodín"
+  },
+  "neptun": {
+   "nazov": "Neptún",
+   "text": "Najvzdialenejšia planéta. Najprv ju našli výpočtom a až potom ďalekohľadom.",
+   "rok": "165 rokov",
+   "den": "16 hodín"
+  }
+ },
+ "mesiac": {
+  "nazov": "Mesiac",
+  "text": "Otáča k nám vždy tú istú stranu. Od splnu do splnu prejde asi 29 a pol dňa."
+ },
+ "slnko": {
+  "nazov": "Slnko",
+  "text": "Hviezda ako tie v noci, len je blízko. Jej svetlo k nám letí vyše osem minút."
+ },
+ "fazy": {
+  "nov": {
+   "nazov": "Nov",
+   "text": "Slnko mu svieti na odvrátenú stranu, preto ho nevidno."
+  },
+  "dorasta": {
+   "nazov": "Dorastajúci kosáčik",
+   "text": "Vidno ho večer na západe. Brucho má vpravo ako písmeno D: dorastá."
+  },
+  "prva": {
+   "nazov": "Prvá štvrť",
+   "text": "Svieti pravá polovica. Vychádza okolo obeda a zapadá okolo polnoci."
+  },
+  "dorastaViac": {
+   "nazov": "Dorastajúci Mesiac",
+   "text": "Do splnu mu chýba už len kúsok."
+  },
+  "spln": {
+   "nazov": "Spln",
+   "text": "Vychádza, keď Slnko zapadá, a svieti celú noc."
+  },
+  "cuva": {
+   "nazov": "Cúvajúci Mesiac",
+   "text": "Každú noc vychádza neskôr a ubúda mu sprava."
+  },
+  "posledna": {
+   "nazov": "Posledná štvrť",
+   "text": "Svieti ľavá polovica. Vychádza okolo polnoci."
+  },
+  "cuvaViac": {
+   "nazov": "Cúvajúci kosáčik",
+   "text": "Vidno ho ráno na východe. Pripomína písmeno C: cúva."
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Prečo má Mesiac fázy?",
+   "moznosti": [
+    "Vidíme rôznu časť jeho osvetlenej polovice",
+    "Zakrýva ho tieň Zeme",
+    "Mení svoj tvar"
+   ],
+   "preco": "Slnko svieti vždy na polovicu Mesiaca. Záleží na tom, odkiaľ sa dívame."
+  },
+  {
+   "id": "q2",
+   "otazka": "Ktorá hviezda ukazuje sever?",
+   "moznosti": [
+    "Polárka",
+    "Sírius",
+    "Vega"
+   ],
+   "preco": "Stojí takmer presne nad severným pólom. Najjasnejšia na oblohe však nie je."
+  },
+  {
+   "id": "q3",
+   "otazka": "Prečo je v lete teplejšie než v zime?",
+   "moznosti": [
+    "Lebo os Zeme je naklonená",
+    "Lebo sme bližšie k Slnku",
+    "Lebo Slnko viac horí"
+   ],
+   "preco": "V lete svieti Slnko strmšie a dlhšie. K Slnku sme najbližšie začiatkom januára."
+  },
+  {
+   "id": "q4",
+   "otazka": "Ktorá planéta je najhorúcejšia?",
+   "moznosti": [
+    "Venuša",
+    "Merkúr",
+    "Mars"
+   ],
+   "preco": "Merkúr je síce bližšie k Slnku, ale Venuša má hustý vzduch, ktorý drží teplo."
+  },
+  {
+   "id": "q5",
+   "otazka": "Z čoho sú prstence Saturnu?",
+   "moznosti": [
+    "Z kúskov ľadu a kameňa",
+    "Z pevného kotúča",
+    "Z oblakov"
+   ],
+   "preco": "Kúsky sú veľké ako zrnko piesku aj ako dom a každý obieha sám."
+  },
+  {
+   "id": "q6",
+   "otazka": "Čo je padajúca hviezda?",
+   "moznosti": [
+    "Zrnko prachu, ktoré zhorí vo vzduchu",
+    "Hviezda, ktorá spadla",
+    "Kométa blízko Zeme"
+   ],
+   "preco": "Volá sa meteor. Väčšinou je menší než hrášok, len letí veľmi rýchlo."
+  },
+  {
+   "id": "q7",
+   "otazka": "Ako dlho k nám letí svetlo zo Slnka?",
+   "moznosti": [
+    "Asi osem minút",
+    "Ani chvíľu",
+    "Celý deň"
+   ],
+   "preco": "Svetlo prejde za sekundu asi 300 000 kilometrov."
+  },
+  {
+   "id": "q8",
+   "otazka": "Akú farbu majú najhorúcejšie hviezdy?",
+   "moznosti": [
+    "Modrobielu",
+    "Červenú",
+    "Oranžovú"
+   ],
+   "preco": "Ako pri rozžeravenom železe: červená je chladnejšia, biela a modrá horúcejšia."
+  },
+  {
+   "id": "q9",
+   "otazka": "Prečo hviezdy nevidno cez deň?",
+   "moznosti": [
+    "Prežiari ich jasná obloha",
+    "Cez deň nesvietia",
+    "Sú na druhej strane Zeme"
+   ],
+   "preco": "Sú tam stále. Na Mesiaci, kde nie je vzduch, je obloha čierna aj vo dne."
+  },
+  {
+   "id": "q10",
+   "otazka": "Ktorá planéta je najväčšia?",
+   "moznosti": [
+    "Jupiter",
+    "Saturn",
+    "Zem"
+   ],
+   "preco": "Zem by sa do neho zmestila vyše tisíckrát."
+  },
+  {
+   "id": "q11",
+   "otazka": "Čo je Mliečna cesta?",
+   "moznosti": [
+    "Naša galaxia, v ktorej žijeme",
+    "Pás oblakov vysoko nad nami",
+    "Dráha, po ktorej ide Mesiac"
+   ],
+   "preco": "Ten svetlý pás sú hviezdy, ktorých je tak veľa a sú tak ďaleko, že sa zlejú."
+  },
+  {
+   "id": "q12",
+   "otazka": "Kedy je zatmenie Slnka?",
+   "moznosti": [
+    "Keď je Mesiac medzi Slnkom a Zemou",
+    "Keď je Zem medzi Slnkom a Mesiacom",
+    "Keď je Mesiac v splne"
+   ],
+   "preco": "Do Slnka sa nikdy nepozeraj bez okuliarov na zatmenie, ani na chvíľu."
+  }
+ ]
+}

@@ -1,0 +1,356 @@
+{
+ "suhvezdia": {
+  "velkyvoz": {
+   "nazov": "The Plough",
+   "text": "Seven bright stars that never set over central Europe, also called the Big Dipper. Extend the back of its bowl five times and you reach the Pole Star."
+  },
+  "malyvoz": {
+   "nazov": "Little Dipper",
+   "text": "The Pole Star shines at the end of its handle. It stands almost exactly above the North Pole, so it shows north."
+  },
+  "kasiopeja": {
+   "nazov": "Cassiopeia",
+   "text": "Five stars shaped like a W. It is always on the other side of the Pole Star from the Plough."
+  },
+  "orion": {
+   "nazov": "Orion",
+   "text": "The hunter of the winter sky. Three stars in a row are his belt, and below it is a nebula where new stars are born."
+  },
+  "labut": {
+   "nazov": "Cygnus, the Swan",
+   "text": "It flies along the Milky Way. Deneb in its tail is one of the three corners of the Summer Triangle."
+  },
+  "lyra": {
+   "nazov": "Lyra",
+   "text": "A small constellation with bright Vega. Its light takes about 25 years to reach us."
+  },
+  "orol": {
+   "nazov": "Aquila, the Eagle",
+   "text": "Altair is the southern corner of the Summer Triangle. Its light takes about 17 years to reach us."
+  },
+  "blizenci": {
+   "nazov": "Gemini",
+   "text": "Castor and Pollux are the heads of two brothers from Greek myth. In mid-December the Geminid meteors fly out from here."
+  },
+  "lev": {
+   "nazov": "Leo",
+   "text": "The lion’s head looks like a question mark in a mirror. Bright Regulus is its heart."
+  },
+  "pastier": {
+   "nazov": "Boötes",
+   "text": "It looks like a kite. Follow the curve of the Plough’s handle until you reach orange Arcturus."
+  },
+  "koruna": {
+   "nazov": "Northern Crown",
+   "text": "A half circle of stars next to Boötes. The brightest is called Gemma, the jewel."
+  },
+  "pegas": {
+   "nazov": "Pegasus and Andromeda",
+   "text": "The big square is the body of a winged horse. In Andromeda, on a dark night, you can see a neighbouring galaxy with the naked eye."
+  },
+  "byk": {
+   "nazov": "Taurus",
+   "text": "Orange Aldebaran is the bull’s eye. Close by are the Pleiades, a handful of young stars."
+  },
+  "povoznik": {
+   "nazov": "Auriga",
+   "text": "A pentagon with bright Capella. In winter it is almost overhead."
+  },
+  "perzeus": {
+   "nazov": "Perseus",
+   "text": "Every three days Algol dims for a few hours because another star covers it. In August the Perseids fly out from here."
+  },
+  "skorpion": {
+   "nazov": "Scorpius",
+   "text": "In summer look low in the south. Its heart, red Antares, is larger than the whole orbit of Mars."
+  }
+ },
+ "hviezdy": {
+  "polarka": {
+   "nazov": "Pole Star",
+   "text": "It shows north. The whole sky turns around it."
+  },
+  "vega": {
+   "nazov": "Vega",
+   "text": "One of the brightest stars. In summer it shines almost overhead."
+  },
+  "deneb": {
+   "nazov": "Deneb",
+   "text": "One of the most distant stars that look this bright to the naked eye."
+  },
+  "altair": {
+   "nazov": "Altair",
+   "text": "It spins once in about nine hours. The Sun needs almost a month."
+  },
+  "arktur": {
+   "nazov": "Arcturus",
+   "text": "The brightest star of the northern sky. It is orange because it is cooler than the Sun."
+  },
+  "sirius": {
+   "nazov": "Sirius",
+   "text": "The brightest star of the night sky. Low above the horizon it sparkles in all colours."
+  },
+  "betelgeuze": {
+   "nazov": "Betelgeuse",
+   "text": "A red supergiant. One day it will explode as a supernova, but that may be a hundred thousand years away."
+  },
+  "rigel": {
+   "nazov": "Rigel",
+   "text": "A blue-white star, much hotter than the Sun. It is Orion’s foot."
+  },
+  "aldebaran": {
+   "nazov": "Aldebaran",
+   "text": "An orange giant, about forty times as wide as the Sun."
+  },
+  "capella": {
+   "nazov": "Capella",
+   "text": "It looks like one star, but there are four."
+  },
+  "pollux": {
+   "nazov": "Pollux",
+   "text": "The brighter of the two. It is orange, its brother Castor is white."
+  },
+  "kastor": {
+   "nazov": "Castor",
+   "text": "One star to the naked eye, in fact six that circle one another."
+  },
+  "regulus": {
+   "nazov": "Regulus",
+   "text": "Its name means little king. The Moon covers it now and then."
+  },
+  "spica": {
+   "nazov": "Spica",
+   "text": "An ear of wheat in the hand of Virgo. Follow the curve from the Plough through Arcturus and you reach it."
+  },
+  "antares": {
+   "nazov": "Antares",
+   "text": "The name means rival of Mars: both shine red."
+  },
+  "prokyon": {
+   "nazov": "Procyon",
+   "text": "It rises shortly before Sirius, so its name means before the dog."
+  },
+  "fomalhaut": {
+   "nazov": "Fomalhaut",
+   "text": "A lonely bright star low in the autumn south."
+  },
+  "mizar": {
+   "nazov": "Mizar",
+   "text": "Look closely: right next to it is a fainter star, Alcor. People once used it to test their eyesight."
+  }
+ },
+ "planety": {
+  "merkur": {
+   "nazov": "Mercury",
+   "text": "The smallest and fastest planet. By day it is over 400 °C, at night about minus 180.",
+   "rok": "88 days",
+   "den": "59 days"
+  },
+  "venusa": {
+   "nazov": "Venus",
+   "text": "The hottest planet, about 465 °C. Thick clouds keep the heat in like a greenhouse. It spins the other way from Earth.",
+   "rok": "225 days",
+   "den": "243 days"
+  },
+  "zem": {
+   "nazov": "Earth",
+   "text": "The only place we know of with life. Water covers most of its surface.",
+   "rok": "365 days",
+   "den": "24 hours"
+  },
+  "mars": {
+   "nazov": "Mars",
+   "text": "It is red with rust. It has the tallest volcano we know, Olympus Mons.",
+   "rok": "687 days",
+   "den": "24 and a half hours"
+  },
+  "jupiter": {
+   "nazov": "Jupiter",
+   "text": "The largest planet. Its red spot is a storm bigger than Earth that has lasted a very long time.",
+   "rok": "12 years",
+   "den": "10 hours"
+  },
+  "saturn": {
+   "nazov": "Saturn",
+   "text": "Its rings are made of pieces of ice and rock. It is so light that it would float on water.",
+   "rok": "29 years",
+   "den": "11 hours"
+  },
+  "uran": {
+   "nazov": "Uranus",
+   "text": "It orbits lying on its side, as if rolling. Each pole has 42 years of light and then 42 years of darkness.",
+   "rok": "84 years",
+   "den": "17 hours"
+  },
+  "neptun": {
+   "nazov": "Neptune",
+   "text": "The most distant planet. It was found by calculation first and only then with a telescope.",
+   "rok": "165 years",
+   "den": "16 hours"
+  }
+ },
+ "mesiac": {
+  "nazov": "Moon",
+  "text": "It always turns the same side to us. From one full moon to the next takes about 29 and a half days."
+ },
+ "slnko": {
+  "nazov": "Sun",
+  "text": "A star like those at night, only close. Its light takes over eight minutes to reach us."
+ },
+ "fazy": {
+  "nov": {
+   "nazov": "New Moon",
+   "text": "The Sun lights the side turned away from us, so we cannot see it."
+  },
+  "dorasta": {
+   "nazov": "Waxing crescent",
+   "text": "You see it in the west in the evening. It bulges to the right, like a letter D."
+  },
+  "prva": {
+   "nazov": "First quarter",
+   "text": "The right half is lit. It rises around noon and sets around midnight."
+  },
+  "dorastaViac": {
+   "nazov": "Waxing Moon",
+   "text": "Only a little is missing until it is full."
+  },
+  "spln": {
+   "nazov": "Full Moon",
+   "text": "It rises when the Sun sets and shines all night."
+  },
+  "cuva": {
+   "nazov": "Waning Moon",
+   "text": "Each night it rises later and shrinks from the right."
+  },
+  "posledna": {
+   "nazov": "Last quarter",
+   "text": "The left half is lit. It rises around midnight."
+  },
+  "cuvaViac": {
+   "nazov": "Waning crescent",
+   "text": "You see it in the east in the morning. It looks like a letter C."
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Why does the Moon have phases?",
+   "moznosti": [
+    "We see a different part of its lit half",
+    "The Earth’s shadow covers it",
+    "It changes its shape"
+   ],
+   "preco": "The Sun always lights half of the Moon. It depends on where we look from."
+  },
+  {
+   "id": "q2",
+   "otazka": "Which star shows north?",
+   "moznosti": [
+    "The Pole Star",
+    "Sirius",
+    "Vega"
+   ],
+   "preco": "It stands almost exactly above the North Pole. It is not the brightest star, though."
+  },
+  {
+   "id": "q3",
+   "otazka": "Why is summer warmer than winter?",
+   "moznosti": [
+    "Because the Earth’s axis is tilted",
+    "Because we are closer to the Sun",
+    "Because the Sun burns more"
+   ],
+   "preco": "In summer the Sun shines more steeply and for longer. We are closest to the Sun in early January."
+  },
+  {
+   "id": "q4",
+   "otazka": "Which planet is the hottest?",
+   "moznosti": [
+    "Venus",
+    "Mercury",
+    "Mars"
+   ],
+   "preco": "Mercury is closer to the Sun, but Venus has thick air that keeps the heat in."
+  },
+  {
+   "id": "q5",
+   "otazka": "What are Saturn’s rings made of?",
+   "moznosti": [
+    "Pieces of ice and rock",
+    "One solid disc",
+    "Clouds"
+   ],
+   "preco": "The pieces range from a grain of sand to a house, and each one orbits on its own."
+  },
+  {
+   "id": "q6",
+   "otazka": "What is a shooting star?",
+   "moznosti": [
+    "A speck of dust burning up in the air",
+    "A star that fell",
+    "A comet near the Earth"
+   ],
+   "preco": "It is called a meteor. Most are smaller than a pea, they just fly very fast."
+  },
+  {
+   "id": "q7",
+   "otazka": "How long does sunlight take to reach us?",
+   "moznosti": [
+    "About eight minutes",
+    "No time at all",
+    "A whole day"
+   ],
+   "preco": "Light travels about 300,000 kilometres in a second."
+  },
+  {
+   "id": "q8",
+   "otazka": "What colour are the hottest stars?",
+   "moznosti": [
+    "Blue-white",
+    "Red",
+    "Orange"
+   ],
+   "preco": "As with glowing iron: red is cooler, white and blue are hotter."
+  },
+  {
+   "id": "q9",
+   "otazka": "Why can’t we see stars by day?",
+   "moznosti": [
+    "The bright sky outshines them",
+    "They do not shine by day",
+    "They are on the other side of the Earth"
+   ],
+   "preco": "They are still there. On the Moon, which has no air, the sky is black even by day."
+  },
+  {
+   "id": "q10",
+   "otazka": "Which planet is the largest?",
+   "moznosti": [
+    "Jupiter",
+    "Saturn",
+    "Earth"
+   ],
+   "preco": "The Earth would fit inside it more than a thousand times."
+  },
+  {
+   "id": "q11",
+   "otazka": "What is the Milky Way?",
+   "moznosti": [
+    "Our own galaxy",
+    "A band of clouds high above us",
+    "The path the Moon takes"
+   ],
+   "preco": "The pale band is made of so many stars, so far away, that they blend together."
+  },
+  {
+   "id": "q12",
+   "otazka": "When is there a solar eclipse?",
+   "moznosti": [
+    "When the Moon is between the Sun and the Earth",
+    "When the Earth is between the Sun and the Moon",
+    "When the Moon is full"
+   ],
+   "preco": "Never look at the Sun without eclipse glasses, not even for a moment."
+  }
+ ]
+}
