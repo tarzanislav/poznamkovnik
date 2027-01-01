@@ -175,6 +175,7 @@
                         {#if ma}<span class="nalez"><Obraz id={n.id} /></span>
                         {:else}
                           <svg viewBox="0 0 120 90" aria-hidden="true">
+                            <ellipse cx="60" cy="80" rx="54" ry="8" fill="rgb(0 0 0 / 0.42)" />
                             <path d="M8 76Q14 44 40 38Q58 22 78 36Q104 42 112 76Q60 92 8 76Z" fill={o.f[2]} /><path d="M12 72Q20 46 42 42Q58 28 76 40Q88 44 92 54Q60 60 12 72Z" fill={o.f[1]} /><path d="M22 62Q30 47 46 45Q56 36 66 41Q46 48 22 62Z" fill={o.f[0]} />
                             {#if n.kost}<g transform="rotate({-24 + j * 13} 62 44)"><path d="M56 46L60 16q-7 -6 -1 -10q5 -3 7 2q5 -4 8 1q3 6 -5 8L68 46Z" fill="#f4e5c2" stroke="#8a6a42" stroke-width="1.500" stroke-linejoin="round" /><path d="M60 42L63 18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.7" /></g>
                             {:else}<g transform="rotate({-16 + j * 11} 62 48)"><path d="M38 50Q36 22 54 16Q76 8 84 26Q88 40 82 52Z" fill="#b9a98e" stroke="#6f5c42" stroke-width="1.500" stroke-linejoin="round" /><path d="M41 46Q40 25 55 20Q66 15 75 20Q56 24 48 48Z" fill="#e6d9be" /><path d="M47 41q14 -7 33 -4M50 31q12 -6 30 -3M58 21l4 9M72 29l-3 8" stroke="#6f5c42" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.7" /></g>{/if}
@@ -468,14 +469,14 @@
       1px 3px 0 color-mix(in oklab, var(--f0) 75%, #fff);
   }
   .diera svg {
+    /* Tieň je nakreslený: filter na prvkoch mimo výrezu kreslí vo WebKite čierny štvorec do rohu stránky. */
     width: 84%;
-    filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.5));
     transition: transform var(--pohyb) var(--krivka);
   }
   .nalez {
     width: 84%;
+    background: radial-gradient(46% 14% at 50% 84%, rgb(0 0 0 / 0.55), transparent);
     aspect-ratio: 1;
-    filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.55));
   }
   .meno {
     position: relative;
