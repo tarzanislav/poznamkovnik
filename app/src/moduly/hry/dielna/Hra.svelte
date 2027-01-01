@@ -82,7 +82,7 @@
   /** Loptička sa zastavila inde, stroj sa o chvíľu vráti. */
   let neslo = $state(false)
   let klopol = 0
-  /** Keď zariadenie nestíha 60 snímok, uberie sa prach a potom ostrosť; fyzika beží stále rovnako. */
+  /** Keď zariadenie nestíha 60 snímok, uberie sa ostrosť a prach; fyzika beží stále rovnako. */
   let jakost = 2
   let priemer = 16
 
@@ -106,7 +106,7 @@
     const m = Math.min(width / POHLAD.sirka, height / POHLAD.vyska)
     const [w, h] = [m * POHLAD.sirka, m * POHLAD.vyska]
     const jemne = Math.min(3, devicePixelRatio || 1)
-    const ostrost = Math.min(jemne, Math.sqrt(2_200_000 / (w * h))) * (jakost === 0 ? 0.6 : 1)
+    const ostrost = Math.min(jemne, Math.sqrt(2_200_000 / (w * h))) * [0.5, 0.72, 1][jakost]!
     k = platno.getContext('2d')!
     for (const [p, bodov] of [[platno, ostrost], [podklad, jemne]] as const) {
       p.width = Math.round(w * bodov)
@@ -144,7 +144,7 @@
     if (priemer > 27 && jakost > 0 && document.visibilityState === 'visible') {
       jakost--
       priemer = 16
-      if (jakost === 0) zmer()
+      zmer()
     }
     zvysok += dt
     while (zvysok >= KROK) {
@@ -238,6 +238,9 @@
     uloz()
     if (kam === 'mapa') return
     zahraj('vyber')
+    // Spomalenie mohlo byť len chvíľkové, nový level dostane o stupeň viac.
+    jakost = Math.min(2, jakost + 1)
+    priemer = 16
     obnov()
     await tick()
     zmer()
@@ -746,7 +749,7 @@
     padding: 5px 3px 4px;
     border: 0;
     border-radius: 13px;
-    background: rgb(255 250 232 / 0.5);
+    background: #fbebcd;
     box-shadow:
       inset 0 2px 5px rgb(80 36 6 / 0.28),
       inset 0 -1px 0 rgb(255 255 255 / 0.5);
@@ -755,7 +758,7 @@
     touch-action: none;
   }
   :global([data-rezim='noc']) .policka button {
-    background: rgb(20 10 4 / 0.34);
+    background: #3b2415;
     box-shadow:
       inset 0 2px 5px rgb(0 0 0 / 0.45),
       inset 0 -1px 0 rgb(255 255 255 / 0.12);

@@ -106,7 +106,6 @@
     --s2: #a3cdc1;
     --s3: #79aca5;
     --spara: rgb(24 74 74 / 0.3);
-    --na-stene: #12363a;
     border: 7px solid #8f5a37;
     border-radius: 22px;
     background:
@@ -118,7 +117,6 @@
       inset 0 0 0 1px rgb(50 24 8 / 0.5),
       0 0 0 1px rgb(60 30 10 / 0.5),
       var(--tien-2);
-    color: var(--na-stene);
     filter: var(--cf);
   }
   :global([data-rezim='noc']) :is(.stena, .volna) {
@@ -126,7 +124,6 @@
     --s2: #1f4653;
     --s3: #122c3a;
     --spara: rgb(3 16 24 / 0.5);
-    --na-stene: #e6f3f2;
     border-color: #57331d;
     background:
       radial-gradient(80% 60% at 20% 0%, rgb(255 200 110 / 0.4), transparent),
@@ -136,12 +133,23 @@
   .stena {
     padding: 10px 8px 12px;
   }
+  /* Text stojí vždy na nepriehľadnom štítku, nikdy na doskách. */
+  .pocet,
+  .napis {
+    border-radius: 12px;
+    background: var(--papier);
+    box-shadow:
+      var(--hrana),
+      0 2px 5px rgb(10 24 34 / 0.35);
+    color: var(--text);
+  }
   .pocet {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 2px 12px;
-    padding: 0 8px 4px;
+    margin: 0 4px 8px;
+    padding: 6px 14px;
   }
   .pocet b {
     font-weight: 700;
@@ -231,8 +239,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 4px 16px;
-    padding: 10px 14px;
+    gap: 8px 16px;
+    padding: 10px 12px;
     text-align: left;
   }
   .volna:active {
@@ -252,7 +260,8 @@
   }
   .napis {
     display: grid;
-    flex: 1 1 130px;
+    flex: 1 1 150px;
+    padding: 8px 14px;
   }
   .napis b {
     font-size: var(--p-4);

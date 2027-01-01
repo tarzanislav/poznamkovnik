@@ -633,7 +633,7 @@ export function nakresliDianie(k: Platno, sp: Sprajty, mierka: number, sn: Snimk
     }
   }
 
-  if (bezi && !sn.pokoj && sn.jakost > 0) {
+  if (bezi && !sn.pokoj) {
     const { stopa } = oz
     k.lineCap = 'round'
     for (let i = 1; i < stopa.length; i++) {
