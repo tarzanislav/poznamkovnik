@@ -47,12 +47,14 @@
 
   // ─────────── rozloženie ───────────
 
-  const medzera = $derived(Math.max(2, Math.min(12, sirka * 0.01)))
-  const okraj = $derived(Math.max(4, medzera))
-  const najviac = $derived(Math.min(112, (sirka - 2 * okraj - 6 * medzera) / 7))
+  const chcena = $derived(Math.max(2, Math.min(12, sirka * 0.01)))
+  const okraj = $derived(Math.max(4, chcena))
+  /** Na najužšom telefóne sa susedia o bod či dva prekryjú, aby karta ostala dosť široká na prst. */
+  const najviac = $derived(Math.max(44, Math.min(112, (sirka - 2 * okraj - 6 * chcena) / 7)))
   /** Pod pyramídu sa zmestí rad so zásobou, len keď karty nemusia byť menšie, než dovolí šírka. */
   const zasobaDole = $derived(vyska > najviac * 1.4 * 4.9 + 2 * okraj)
   const kw = $derived(Math.max(20, Math.min(najviac, (vyska - 2 * okraj) / (1.4 * (zasobaDole ? 4.9 : 3.7)))))
+  const medzera = $derived(Math.min(chcena, (sirka - 2 * okraj - 7 * kw) / 6))
   const kh = $derived(kw * 1.4)
   /** Karty zásoby sú na vysokom telefóne väčšie. */
   const m = $derived(zasobaDole ? Math.max(1, Math.min(1.5, (vyska - 2 * okraj - kh * 4.3) / kh, 92 / kw)) : 1)

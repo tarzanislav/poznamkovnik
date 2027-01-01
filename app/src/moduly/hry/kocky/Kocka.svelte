@@ -45,6 +45,7 @@
   }
   .kocka {
     transition: transform var(--kotul, calc(var(--pohyb) * 4)) cubic-bezier(0.16, 0.6, 0.3, 1);
+    transition: transform calc(var(--pohyb) * 4) cubic-bezier(0.16, 0.6, 0.3, 1);
   }
   .stena {
     position: absolute;

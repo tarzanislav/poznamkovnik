@@ -531,8 +531,10 @@
     place-items: center;
     border-radius: 8px;
     background: #b3323f;
+    filter: var(--cf);
     color: #fff;
     font-size: 0.6875rem;
+    font-size: min(0.6875rem, 3.2cqw);
     font-weight: 720;
     letter-spacing: -0.03em;
   }
