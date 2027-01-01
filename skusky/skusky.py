@@ -6422,6 +6422,33 @@ def skuska_hry(s: Skuska) -> None:
     z.s.get_by_role("dialog").get_by_text("S pomocou").wait_for()
     s.ok("krtkovia: pomoc dôjde úvahou až na koniec a nikoho nezobudí")
 
+    # Potrubie: dielik sa otočí a vráti, hra počká po odchode a s pomocou obíde voda celú záhradu.
+    otvor("potrubie")
+    hraj("Malá")
+    dielik = z.s.locator(".potrubie .policko")
+    cakaj(lambda: dielik.count() == 30, "30 políčok malej záhrady", 5)
+    smery = lambda: dielik.evaluate_all("(p) => p.map((x) => x.getAttribute('aria-label')).join('|')")  # noqa: E731
+    na_zaciatku = smery()
+    dielik.first.click()
+    cakaj(lambda: smery() != na_zaciatku, "dielik sa otočil", 5)
+    z.tl("Vrátiť").click()
+    cakaj(lambda: smery() == na_zaciatku, "dielik je späť", 5)
+    dielik.first.click()
+    otocene = smery()
+    z.s.wait_for_timeout(900)
+    otvor("had")
+    z.s.evaluate("location.hash = '#/hry/potrubie'")
+    z.tl(re.compile("^Pokračovať"), presne=False).click()
+    cakaj(lambda: dielik.count() == 30 and smery() == otocene, "rozohrané potrubie", 5)
+    s.ok("potrubie: dielik sa otočí, vráti a rozohraná záhrada počká")
+    for _ in range(30):
+        if z.s.locator(".potrubie .vyhrate").count():
+            break
+        z.tl("Pomoc").click()
+        z.s.wait_for_timeout(30)
+    z.s.get_by_role("dialog").get_by_text("S pomocou").wait_for()
+    s.over(z.s.locator(".potrubie .policko:not(.mokre)").count() == 0, "potrubie: voda obíde celú záhradu a hra sa skončí výsledkom")
+
     # Pexeso: druhá karta otočí ťah.
     otvor("pexeso")
     hraj("12 kariet")
@@ -6447,7 +6474,7 @@ def skuska_hry(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/nastavenia'")
         z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
         cakaj(lambda: z.s.evaluate("document.documentElement.lang") == jazyk, f"jazyk {jazyk}", 5)
-        for hra in ("", "had", "mahjong", "sudoku", "pexeso", "ovocie", "krtko"):
+        for hra in ("", "had", "mahjong", "sudoku", "pexeso", "ovocie", "krtko", "potrubie"):
             z.s.evaluate(f"location.hash = '#/hry/{hra}'")
             z.s.locator(".vstup" if hra else ".hry .karta").first.wait_for()
             for sirka in (390, 360, 320):

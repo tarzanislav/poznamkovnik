@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Kresby titulkov hier zo sadu a zo záhrady, kým nepríde hra-titul-<id>.webp. -->
 <script lang="ts" module>
-  export const KRESLENE_SADU: readonly string[] = ['ovocie', 'krtko']
+  export const KRESLENE_SADU: readonly string[] = ['ovocie', 'krtko', 'potrubie']
 </script>
 
 <script lang="ts">
@@ -70,6 +70,25 @@
       <g stroke="#a94f55" stroke-width="2.4" stroke-linecap="round"><path d="M58 130v11M67 130v11M140 130v11M149 130v11" /></g>
       <path d="M26 166c0-10-3-15-7-19M33 166c0-12 4-17 9-20M196 166c0-10-3-14-7-18M204 166c0-12 4-16 9-19" stroke="#3f9440" stroke-width="5" stroke-linecap="round" fill="none" />
     </g>
+  {:else if id === 'potrubie'}
+    <g filter="url(#{u}-tien)" fill="none" stroke-linejoin="round">
+      {#each [['#4a566d', 31], ['#c3cddd', 26], ['#e9eef6', 19], ['#3d9be6', 14]] as const as [farba, hrubka] (farba)}
+        <path d="M42 40v38q0 24 24 24h94q24 0 24 24v24M116 102q24 0 24-24v-22M100 102v42" stroke={farba} stroke-width={hrubka} stroke-linecap="round" />
+      {/each}
+      <path d="M42 42v36q0 24 24 24h94q24 0 24 24v18M140 90v-20M100 110v26" stroke="#fff" stroke-width="3.5" stroke-dasharray="9 16" stroke-linecap="round" opacity="0.85" />
+      <path d="M26 80h32M84 86v32M152 86v32" stroke="#4a566d" stroke-width="6" stroke-linecap="round" />
+    </g>
+    <g transform="translate(42 42)" filter="url(#{u}-tien)">
+      <circle r="31" fill="#8b92a2" />
+      {#each { length: 10 } as _, i (i)}<rect x="-8" y="-31.5" width="16" height="12" rx="4" fill={['#dfe2e9', '#c6cad5', '#b3b8c6'][i % 3]} stroke="#6f7686" stroke-width="1.3" transform="rotate({i * 36})" />{/each}
+      <circle r="20" fill="#3b4760" /><circle cy="1" r="18" fill="#4db6ef" /><path d="M-11-4c3-5 8-7 13-6M5 10c4-1 6-3 7-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.8" />
+    </g>
+    {#each [[140, 46, '#ff85b0', '#cf3f78'], [100, 144, '#ffc62e', '#e08a0c'], [184, 146, '#a493f2', '#5a45b8']] as const as [x, y, f1, f2] (f1)}
+      <g transform="translate({x} {y})" filter="url(#{u}-tien)">
+        {#each { length: 7 } as _, i (i)}<ellipse cy="-16" rx="8" ry="12" fill={f1} stroke={f2} stroke-width="1.2" transform="rotate({i * 51.43})" />{/each}
+        <circle r="9" fill="#fff0a0" stroke="#d98a10" stroke-width="1.6" />
+      </g>
+    {/each}
   {/if}
 </svg>
 
