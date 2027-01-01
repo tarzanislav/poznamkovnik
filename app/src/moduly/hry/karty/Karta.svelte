@@ -14,7 +14,7 @@
 <span class="lic" class:rub={!licom} class:cervena={cervena(k)}>
   {#if licom}
     <svg viewBox="0 0 100 140" focusable="false">
-      <text x={h === 9 ? 4 : 8} y="45" class:desat={h === 9}>{ZNAKY[h]}</text>
+      <text x={h === 9 ? 4 : 8} y="45" font-size="50" class:desat={h === 9}>{ZNAKY[h]}</text>
       <use href={f} x="61" y="11" width="33" height="33" />
       {#if h > 9}
         <use href="#kk-{['j', 'q', 'k'][h - 10]}" x="5" y="50" width="90" height="86.4" />
@@ -54,7 +54,6 @@
   text {
     fill: #1c2539;
     font-family: var(--pismo);
-    font-size: 50px;
     font-weight: 740;
   }
   .desat {

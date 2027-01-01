@@ -362,6 +362,7 @@
   /* Zamatový stôl v zelenej hry; svetlo padá zhora. */
   .sukno {
     position: relative;
+    isolation: isolate;
     flex: 1;
     min-height: 0;
     overflow: hidden;
