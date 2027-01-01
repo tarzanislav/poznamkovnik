@@ -8,10 +8,10 @@
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { malyPohyb } from '../pohyb'
+  import { obrazokHry } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import { kresliRieku, ROZSTUP } from './krajina'
-  import Kresbicka from './Kresbicka.svelte'
   import { KOLA, OBJAVY, VYJAVY, ZASTAVKY } from './logika'
   import { pripojPlatno } from './platno'
   import { postup } from './postup.svelte'
@@ -68,10 +68,10 @@
         <button type="button" class="tl hlavne" onclick={() => otvor('rieka')}>{poloha > 0.3 ? t.plavatDalej : t.vyplavat}</button>
       </section>
       <div class="rad">
-        <button type="button" class="harok dlazdica" onclick={() => otvor('kola')}><span class="mala"><Kresbicka meno="korunka" farba="#e0b4bc" /></span><span><b>{t.zorad}</b><span>{t.zoradVeta}</span></span></button>
-        <button type="button" class="harok dlazdica" onclick={() => ((vyjav = undefined), otvor('vyjavy'))}><span class="mala"><Kresbicka meno="bicykel" farba="#d8c08a" /></span><span><b>{t.nepatri}</b><span>{t.nepatriVeta}</span></span></button>
-        <button type="button" class="harok dlazdica" onclick={() => otvor('zbierka')}><span class="mala"><Kresbicka meno="dukat" farba="#8fa8bc" /></span><span><b>{t.zbierka}</b><span>{t.objavenych(objavenych, OBJAVY.length)}</span></span></button>
-        <button type="button" class="harok dlazdica" onclick={() => otvor('kviz')}><span class="mala"><Kresbicka meno="ucenec" farba="#b8d0a0" /></span><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
+        <button type="button" class="harok dlazdica" onclick={() => otvor('kola')}><span class="mala" style:background-color="#e0b4bc"><img src={obrazokHry('titul-zorad')} alt="" loading="lazy" draggable="false" /></span><span><b>{t.zorad}</b><span>{t.zoradVeta}</span></span></button>
+        <button type="button" class="harok dlazdica" onclick={() => ((vyjav = undefined), otvor('vyjavy'))}><span class="mala" style:background-color="#d8c08a"><img src={obrazokHry('titul-nepatri')} alt="" loading="lazy" draggable="false" /></span><span><b>{t.nepatri}</b><span>{t.nepatriVeta}</span></span></button>
+        <button type="button" class="harok dlazdica" onclick={() => otvor('zbierka')}><span class="mala" style:background-color="#8fa8bc"><img src={obrazokHry('titul-zbierka')} alt="" loading="lazy" draggable="false" /></span><span><b>{t.zbierka}</b><span>{t.objavenych(objavenych, OBJAVY.length)}</span></span></button>
+        <button type="button" class="harok dlazdica" onclick={() => otvor('kviz')}><span class="mala" style:background-color="#b8d0a0"><img src={obrazokHry('titul-kviz')} alt="" loading="lazy" draggable="false" /></span><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
       </div>
     {:else if kde === 'rieka'}<Rieka obsah={o} bind:poloha />
     {:else if kde === 'kola'}
@@ -156,5 +156,13 @@
     height: 78px;
     border-radius: 16px;
     overflow: hidden;
+  }
+  .mala img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 5px;
+    object-fit: contain;
+    filter: var(--cf);
   }
 </style>

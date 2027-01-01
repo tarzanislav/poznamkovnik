@@ -20,7 +20,7 @@
   import Zivot from './Zivot.svelte'
 
   const KAM = ['herbar', 'stromy', 'zivot', 'huby', 'kviz'] as const
-  const OBRAZKY = { herbar: 'titul-rastliny', stromy: 'jablon-4', zivot: 'slnecnica-4', huby: 'titul-huby', kviz: 'titul-lupa' } as const
+  const OBRAZKY = { herbar: 'titul-rastliny', stromy: 'jablon-4', zivot: 'slnecnica-4', huby: 'titul-huby', kviz: 'titul-kviz' } as const
   void pripravObrazky(KAM.map((k) => obrazokHry(OBRAZKY[k])!))
   type Kde = 'krajina' | (typeof KAM)[number]
   const obsah = new Obsah<ObsahRastlin>('rastliny')

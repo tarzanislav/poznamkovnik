@@ -89,7 +89,7 @@
     <div class="rad">
       <button type="button" class="harok dlazdica" disabled={stav !== 'je'} onclick={() => otvor('nastroje')}><span class="mala"><img src={obrazokHry('remeslo-stolar')} alt="" draggable="false" /></span><span><b>{t.nastroje}</b><span>{t.nastrojeVeta}</span></span></button>
       <button type="button" class="harok dlazdica" disabled={polica.length === 0} onclick={() => otvor('polica')}><span class="mala"><Nadoba nadoba={polica.at(-1)?.n ?? VZORY.miska} vzhlad={{ stav: 'glazura', glazura: polica.at(-1)?.g ?? 2, zdobenia: polica.at(-1)?.z ?? [] }} /></span><span><b>{t.polica}</b><span>{polica.length ? t.policaVeta(polica.length) : t.policaPrazdna}</span></span></button>
-      <button type="button" class="harok dlazdica" disabled={stav !== 'je'} onclick={() => otvor('kviz')}><span class="mala"><img src={obrazokHry('titul-lupa')} alt="" draggable="false" /></span><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
+      <button type="button" class="harok dlazdica" disabled={stav !== 'je'} onclick={() => otvor('kviz')}><span class="mala"><img src={obrazokHry('titul-kviz')} alt="" draggable="false" /></span><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
     </div>
     {#if stav === 'je'}<Remesla obsah={obsah.teraz} hadat={() => otvor('nastroje')} />{/if}
     {#if stav === 'zlyhalo'}<p class="harok sprava" role="alert">{htxt().objavy.nestiahlo}</p>{/if}

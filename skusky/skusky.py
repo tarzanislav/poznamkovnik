@@ -4788,6 +4788,8 @@ def skuska_v3(s: Skuska) -> None:
     z.tl("Ukázať všetky (30): Sladké").click()
     cakaj(lambda: casti() == ["Sladké 30"] and len(karty()) >= 24 and z.tl("Sladké").get_attribute("aria-pressed") == "true", f"celá časť: {casti()}, kariet {len(karty())}", 15)
     s.over(z.s.evaluate("document.activeElement.id") == "zbierka-sladke", "čítačka pokračuje nadpisom otvorenej časti")
+    # Zoznam pri posúvaní pridáva ďalšie karty, na konci ich je všetkých tridsať.
+    cakaj(lambda: (z.s.locator(".karta").last.scroll_into_view_if_needed(), len(karty()) == 30)[1], f"koniec zoznamu: {len(karty())}", 10)
     z.s.locator(".karta").last.scroll_into_view_if_needed()
     z.s.wait_for_timeout(200)
     dolu = posun()
@@ -4799,7 +4801,7 @@ def skuska_v3(s: Skuska) -> None:
     cakaj(lambda: len(casti()) == 7 and abs(posun() - odkial) < 3, f"po návrate z časti: {posun()} namiesto {odkial}", 5)
     s.ok("zbierka je rozdelená na časti, celá časť sa otvorí jedným ťuknutím a návrat vedie na to isté miesto")
     z.tl("Rýchle do 30 minút").click()
-    cakaj(lambda: "Praženica" in karty() and "Hovädzí guláš" not in karty() and len(casti()) > 3 and not any(c.endswith(" 0") for c in casti()), f"rýchle recepty: {casti()}", 5)
+    cakaj(lambda: "Rascová polievka s vajcom" in karty() and "Hovädzí guláš" not in karty() and len(casti()) > 3 and not any(c.endswith(" 0") for c in casti()), f"rýchle recepty: {casti()}", 5)
     z.tl("Všetko").click()
     z.tl("Sladké").click()
     z.s.get_by_label("Hľadať recept").fill("bryndza")

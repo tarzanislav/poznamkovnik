@@ -260,7 +260,7 @@ for nazov, d, polozky in NAUCNE: harok('Náučné', d, nazov, polozky)
 for nazov, d, polozky in DOPLNKY_DRUHE: harok('Oddych', d, nazov, polozky)
 
 #: Hárky, ktoré sú už nakreslené, sa nikdy neprepisujú, ani keď sa zmení poradie receptov v zbierke.
-NAKRESLENE = 100
+NAKRESLENE = 104
 SUBOR = Path(__file__).parents[1]/'harky.json'
 harky[:NAKRESLENE] = json.load(open(SUBOR))[:NAKRESLENE]
 json.dump(harky, open(SUBOR,'w'), ensure_ascii=False, indent=1)

@@ -32,7 +32,7 @@
   let zdroje = $state.raw<readonly Zdroj[]>([])
   void pripravZbierku()
   // Spoločné obrázky zoznamov úloh, kvízu a výhry, aby boli aj bez internetu.
-  void pripravObrazky(['zbierka', 'odznak', 'lupa'].map((m) => obrazokHry(`titul-${m}`)!))
+  void pripravObrazky(['zbierka', 'odznak', 'lupa', 'kviz'].map((m) => obrazokHry(`titul-${m}`)!))
   onDestroy(otvorZvuky())
 
   // Tlačidlo späť v telefóne a v prehliadači ide o úroveň vyššie ako šípka v hlavičke, nie preč z aktivity. Vrstva vzniká pred

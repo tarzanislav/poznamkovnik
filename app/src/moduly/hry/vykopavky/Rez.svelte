@@ -201,7 +201,7 @@
   </div>
 
   <nav class="dole">
-    {#each [['muzeum', 'nalez-lebka', t.muzeum], ['ludia', 'nalez-klin', t.ludia], ['poradie', 'nalez-amonit', t.poradie], ['kviz', 'titul-lupa', htxt().objavy.kviz]] as const as [kam, obraz, text] (kam)}
+    {#each [['muzeum', 'nalez-lebka', t.muzeum], ['ludia', 'nalez-klin', t.ludia], ['poradie', 'nalez-amonit', t.poradie], ['kviz', 'titul-kviz', htxt().objavy.kviz]] as const as [kam, obraz, text] (kam)}
       <button type="button" onclick={() => otvor(kam)}><img src={obrazokHry(obraz)} alt="" draggable="false" /><span>{text}</span></button>
     {/each}
   </nav>

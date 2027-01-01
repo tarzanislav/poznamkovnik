@@ -456,9 +456,12 @@ class Zariadenie:
         cdp = self.ctx.new_cdp_session(self.s)
         registracie: list[str] = []
         cdp.on("ServiceWorker.workerRegistrationUpdated", lambda u: registracie.extend(r["registrationId"] for r in u["registrations"] if r["scopeURL"].startswith(WEB)))
+        # Kým sa aplikácia ešte ukladá do zariadenia, skript nebeží a správa by sa stratila; naozajstná služba ju vtedy ešte nepozná.
+        bezia: set[str] = set()
+        cdp.on("ServiceWorker.workerVersionUpdated", lambda u: bezia.update(v["registrationId"] for v in u["versions"] if v["status"] == "activated"))
         cdp.send("ServiceWorker.enable")
-        for _ in range(50):
-            if registracie:
+        for _ in range(600):
+            if registracie and registracie[0] in bezia:
                 break
             self.s.wait_for_timeout(100)
         cdp.send("ServiceWorker.deliverPushMessage", {"origin": WEB, "registrationId": registracie[0], "data": text})

@@ -315,14 +315,14 @@
     </section>
     <div class="rad">
       <button type="button" class="harok dlazdica" onclick={() => dna(0)}>
-        <img src={obrazokHry('titul-genetik')} alt="" loading="lazy" draggable="false" />
+        <img src={obrazokHry('titul-dna')} alt="" loading="lazy" draggable="false" />
         <span><b>{t.dna}</b><span>{t.dnaVeta}</span></span>
       </button>
       <button type="button" class="harok dlazdica" onclick={() => void otvorObsah('karty')}>
-        <img src={obrazokHry('titul-lupa')} alt="" loading="lazy" draggable="false" />
+        <img src={obrazokHry('titul-hrach')} alt="" loading="lazy" draggable="false" />
         <span><b>{t.karty}</b><span>{t.kartyVeta}</span></span>
       </button>
-      <button type="button" class="harok dlazdica" onclick={() => void otvorObsah('kviz')}><img src={obrazokHry('titul-odznak')} alt="" loading="lazy" draggable="false" /><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
+      <button type="button" class="harok dlazdica" onclick={() => void otvorObsah('kviz')}><img src={obrazokHry('titul-kviz')} alt="" loading="lazy" draggable="false" /><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
     </div>
   {:else if kde === 'ulohy'}
     <MapaUloh nadpis={t.ulohyNadpis} hotovych={t.hotovych(Object.keys(hotove).length, ULOHY_G.length)} ulohy={ULOHY_G.map((x) => ({ id: x.id, nazov: t.ulohy[x.id as keyof typeof t.ulohy].nazov }))} hotove={Object.keys(hotove)} otvor={(i) => (zahraj('vyber'), otvorUlohu(i))} volny={{ nazov: t.volny, veta: t.volnyVeta, otvor: () => otvorUlohu(undefined) }} />
