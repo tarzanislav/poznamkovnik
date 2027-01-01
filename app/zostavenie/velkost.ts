@@ -55,7 +55,9 @@ export const CASTI: readonly Cast[] = [
   // Hudba 10 kB: nástroje, mriežka a zápis pesničky do súboru.
   // Pyramída s riešičom, Mlyn so súperom a doskou kreslenou v kóde a Kocky v priestore s textami v piatich
   // jazykoch 24 kB; kto ich neotvorí, nič z toho nesťahuje.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 285 },
+  // Mandaly a Omaľovánky 23 kB: kreslenie, desať mandál vypočítaných z čísel, pastelky a titulky 15 kB, texty v piatich jazykoch 8 kB.
+  // Obrázky k nim nie sú žiadne. Prvej obrazovke nič.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 310 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
