@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { KATEGORIE_HIER } from '../src/moduly/hry/rozhranie'
+import { KATEGORIE_HIER, KATEGORIE_MIMO } from '../src/moduly/hry/rozhranie'
 import { nahodaZo, zamiesaj } from '../src/moduly/hry/nahoda'
 import { casom, jeLepsi, klucVysledku, overZaznam } from '../src/moduly/hry/zaznam'
 import { HRY } from '../src/moduly/hry/zoznam'
@@ -18,7 +18,7 @@ describe('zoznam hier', () => {
     expect(new Set(HRY.map((h) => h.id)).size).toBe(HRY.length)
     for (const h of HRY) {
       const t = texty[h.id]!
-      expect(KATEGORIE_HIER, h.id).toContain(h.kategoria)
+      expect([...KATEGORIE_MIMO, ...KATEGORIE_HIER], h.id).toContain(h.kategoria)
       expect(t.pravidla.length, h.id).toBeGreaterThanOrEqual(3)
       expect(t.pravidla.length, h.id).toBeLessThanOrEqual(5)
       for (const o of h.obtaznosti ?? []) expect(t.obtaznosti?.[o], `${h.id} ${o}`).toBeTruthy()

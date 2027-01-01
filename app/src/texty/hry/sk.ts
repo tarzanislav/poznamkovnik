@@ -4,8 +4,8 @@
 import { sPoctom } from '../mnozne'
 
 export const sk = {
-  kategorie: { klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Pamäť a slová', dvaja: 'Pre dvoch', staram: 'Starám sa' },
-  uvod: { rozohrate: 'Rozohraté' },
+  kategorie: { tvorive: 'Tvorivé', klasika: 'Klasika', logika: 'Logika', karty: 'Karty', pamat: 'Pamäť a slová', dvaja: 'Pre dvoch', staram: 'Naša záhradka' },
+  uvod: { rozohrate: 'Pokračuj', hry: 'Hry', vsetky: 'Všetky', druh: 'Druh hry' },
   obal: {
     hrat: 'Hrať',
     novaHra: 'Nová hra',

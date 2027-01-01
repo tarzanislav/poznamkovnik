@@ -4,8 +4,8 @@ import { tvarDvoch } from '../mnozne'
 import type { TextyHier } from './sk'
 
 export const de: TextyHier = {
-  kategorie: { klasika: 'Klassiker', logika: 'Logisch denken', karty: 'Karten', pamat: 'Gedächtnis und Wörter', dvaja: 'Zu zweit', staram: 'Ich kümmere mich' },
-  uvod: { rozohrate: 'Angefangen' },
+  kategorie: { tvorive: 'Kreativ', klasika: 'Klassiker', logika: 'Logisch denken', karty: 'Karten', pamat: 'Gedächtnis und Wörter', dvaja: 'Zu zweit', staram: 'Unser Garten' },
+  uvod: { rozohrate: 'Weitermachen', hry: 'Spiele', vsetky: 'Alle', druh: 'Art des Spiels' },
   obal: {
     hrat: 'Spielen',
     novaHra: 'Neues Spiel',

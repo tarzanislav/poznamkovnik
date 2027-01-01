@@ -31,7 +31,7 @@
     width: fit-content;
     padding-right: var(--m-4);
   }
-  .posun .nadpis-casti {
+  :is(.posun, .stranka) .nadpis-casti {
     width: fit-content;
     max-width: 100%;
     padding: 6px var(--m-4);

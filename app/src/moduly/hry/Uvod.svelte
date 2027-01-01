@@ -1,12 +1,19 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Úvod: rozohrané hry navrchu a kartičky podľa kategórií. Kategória bez hier sa neukazuje. -->
+<!-- Úvod časti Oddych: rozrobené navrchu, potom tvorenie a záhradka a pod nimi hry s výberom kategórie. Prázdna kategória sa neukazuje. -->
+<script lang="ts" module>
+  import type { KategoriaHry } from './rozhranie'
+
+  /** Ostane, kým je aplikácia otvorená: po hre je človek späť pri tej istej kategórii. */
+  const vyber = $state<{ kategoria: KategoriaHry | undefined }>({ kategoria: undefined })
+</script>
+
 <script lang="ts">
   import { chod, zloz } from '../../lib/cesta.svelte'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
   import ZnakCasti from '../../prvky/ZnakCasti.svelte'
   import IkonaHry from './IkonaHry.svelte'
-  import { type Hra, KATEGORIE_HIER } from './rozhranie'
+  import { type Hra, KATEGORIE_HIER, KATEGORIE_MIMO } from './rozhranie'
   import { htxt } from './texty.svelte'
   import Titulok from './Titulok.svelte'
   import { casom, overZaznam, type Rozohrana, zdrojZaznamu } from './zaznam'
@@ -23,6 +30,8 @@
       .slice(0, 3),
   )
 
+  const kategorie = KATEGORIE_HIER.filter((k) => hryKategorie(k).length > 0)
+
   /** „Ťažké · 4:32“; pri mahjongu aj meno stavby. */
   function podrobne(hra: Hra, r: Rozohrana): string {
     const t = htxt().hry[hra.id]!
@@ -35,6 +44,19 @@
     chod('hry', id)
   }
 </script>
+
+{#snippet karty(hry: readonly Hra[])}
+  <ul class="mriezka">
+    {#each hry as hra (hra.id)}
+      <li>
+        <a class="harok karta" href={zloz('hry', hra.id)} onclick={(e) => prejdi(e, hra.id)}>
+          <Titulok {hra} />
+          <span class="text"><b>{htxt().hry[hra.id]!.nazov}</b><span class="male">{htxt().hry[hra.id]!.veta}</span></span>
+        </a>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 <div class="stranka hry">
   <header><ZnakCasti cast="hry" hlava /><h1>{txt().moduly.hry}</h1></header>
@@ -56,29 +78,72 @@
     </section>
   {/if}
 
-  {#each KATEGORIE_HIER as k (k)}
-    {@const hry = hryKategorie(k)}
-    {#if hry.length > 0}
-      <section>
-        <h2>{htxt().kategorie[k]}</h2>
-        <ul class="mriezka">
-          {#each hry as hra (hra.id)}
-            <li>
-              <a class="harok karta" href={zloz('hry', hra.id)} onclick={(e) => prejdi(e, hra.id)}>
-                <Titulok {hra} />
-                <span class="text"><b>{htxt().hry[hra.id]!.nazov}</b><span class="male">{htxt().hry[hra.id]!.veta}</span></span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-      </section>
-    {/if}
-  {/each}
+  <div class="mimo">
+    {#each KATEGORIE_MIMO as k (k)}
+      {#if hryKategorie(k).length > 0}
+        <section style:--kusov={hryKategorie(k).length}>
+          <h2 class="nadpis-casti">{htxt().kategorie[k]}</h2>
+          {@render karty(hryKategorie(k))}
+        </section>
+      {/if}
+    {/each}
+  </div>
+
+  <section>
+    <h2>{htxt().uvod.hry}</h2>
+    <div class="vyber" role="group" aria-label={htxt().uvod.druh}>
+      {#each [undefined, ...kategorie] as k (k)}<button aria-pressed={vyber.kategoria === k} onclick={() => (vyber.kategoria = k)}>{k ? htxt().kategorie[k] : htxt().uvod.vsetky}</button>{/each}
+    </div>
+    {#each kategorie as k (k)}
+      {#if vyber.kategoria === undefined || vyber.kategoria === k}
+        {#if vyber.kategoria === undefined}<h3 class="nadpis-casti">{htxt().kategorie[k]}</h3>{/if}
+        {@render karty(hryKategorie(k))}
+      {/if}
+    {/each}
+  </section>
 </div>
 
 <style>
   .hry {
     --stlpec: 9.6rem;
+  }
+  /* Na telefóne jeden riadok, ktorý sa posúva, ako pri receptoch. */
+  .vyber {
+    display: flex;
+    gap: 8px;
+    margin: 0 calc(-16px - var(--vpravo)) 0 calc(-16px - var(--vlavo));
+    padding: 4px calc(16px + var(--vpravo)) 12px calc(16px + var(--vlavo));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .vyber button {
+    flex: none;
+    min-height: var(--dotyk);
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--papier);
+    font-weight: 550;
+    line-height: 1.2;
+    box-shadow: var(--hrana), var(--tien-2);
+  }
+  .vyber [aria-pressed='true'] {
+    background: var(--pero);
+    color: var(--na-pere);
+  }
+  .mimo section + section {
+    margin-top: var(--m-5);
+  }
+  .mimo h2 {
+    margin-bottom: var(--m-3);
+  }
+  h3 {
+    margin: var(--m-4) 0 var(--m-2);
+    font-size: var(--p-3);
+    font-weight: 620;
+  }
+  .vyber + h3 {
+    margin-top: 0;
   }
   .mriezka {
     display: grid;
@@ -204,6 +269,23 @@
     .mriezka,
     .pasy {
       gap: var(--m-4);
+    }
+    /* Tvorenie a záhradka vedľa seba, kartičky ostanú rovnako široké ako pri hrách. */
+    .mimo {
+      display: flex;
+      gap: var(--m-4);
+    }
+    .mimo section {
+      flex: 0 1 calc(var(--kusov) * 16.1rem + (var(--kusov) - 1) * var(--m-4));
+    }
+    .mimo section + section {
+      margin-top: 0;
+    }
+    .vyber {
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 4px 0 12px;
+      overflow: visible;
     }
   }
 </style>

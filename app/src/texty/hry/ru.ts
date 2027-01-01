@@ -4,8 +4,8 @@ import { tvarRu } from '../mnozne'
 import type { TextyHier } from './sk'
 
 export const ru: TextyHier = {
-  kategorie: { klasika: 'Классика', logika: 'Логика', karty: 'Карты', pamat: 'Память и слова', dvaja: 'Для двоих', staram: 'Я забочусь' },
-  uvod: { rozohrate: 'Начатые' },
+  kategorie: { tvorive: 'Творчество', klasika: 'Классика', logika: 'Логика', karty: 'Карты', pamat: 'Память и слова', dvaja: 'Для двоих', staram: 'Наш сад' },
+  uvod: { rozohrate: 'Продолжить', hry: 'Игры', vsetky: 'Все', druh: 'Вид игры' },
   obal: {
     hrat: 'Играть',
     novaHra: 'Новая игра',
