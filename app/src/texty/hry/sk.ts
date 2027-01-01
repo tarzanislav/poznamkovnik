@@ -49,7 +49,7 @@ export const sk = {
     },
     akonato: {
       nazov: 'Praktické rady',
-      veta: 'Kravata, uzly, gombík aj kufor. Každý krok má kresbu.',
+      veta: 'Kravata, gombík, kufor aj pohovor. Každý krok má kresbu.',
       pravidla: ['Vyber kartičku a choď po krokoch. Displej nezhasne, ruky máš voľné.', 'Pri kravate a motýliku vidíš seba ako v zrkadle. Vľavo a vpravo je vždy z tvojho pohľadu.', 'Keď ti to ide, ťukni na Viem to a rada sa ti označí.'],
     },
     had: {

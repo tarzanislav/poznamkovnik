@@ -48,7 +48,7 @@ export const cs: TextyHier = {
     },
     akonato: {
       nazov: 'Praktické rady',
-      veta: 'Kravata, uzly, knoflík i kufr. Každý krok má kresbu.',
+      veta: 'Kravata, knoflík, kufr i pohovor. Každý krok má kresbu.',
       pravidla: ['Vyber kartičku a jdi po krocích. Displej nezhasne, ruce máš volné.', 'U kravaty a motýlka vidíš sebe jako v zrcadle. Vlevo a vpravo je vždy z tvého pohledu.', 'Když ti to jde, ťukni na Umím to a rada se ti označí.'],
     },
     had: {

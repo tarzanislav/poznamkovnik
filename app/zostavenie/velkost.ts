@@ -65,7 +65,7 @@ export const CASTI: readonly Cast[] = [
   // Hydraulika 12 kB: výpočet tlaku a prietoku, deväť úloh, kresby zariadení; spoločný rám náučných aktivít 5 kB.
   // Genetik 28 kB aj s textami v piatich jazykoch: zvieratko a lúka kreslené v kóde, dedičnosť, oprava DNA; k tomu spoločný kvíz.
   // Astronóm 32 kB aj s textami: poloha Slnka, Mesiaca a planét, 130 hviezd, kresba oblohy a planét v kóde.
-  // Prvá pomoc a Praktické rady 43 kB: 180 kresieb krokov v kóde (postavy, uzly, kravaty, skladanie látky), metronóm a krátke texty
+  // Prvá pomoc a Praktické rady 54 kB: 232 kresieb krokov v kóde (postavy, uzly, kravaty, skladanie látky), metronóm a krátke texty
   // v piatich jazykoch. Dlhý text krokov je zvlášť v obsahu (obj-), stiahne sa len v zvolenom jazyku.
   // Vykopávky 65 kB aj s textami v piatich jazykoch: dvadsaťsedem nálezov, šesť kostier, päť živých zvierat, pätnásť krajín, zem, piesok aj skala sú kreslené v kóde;
   // ako obrázky by mali niekoľko stoviek kB a kosti by sa nedali rozobrať. Stiahne ich, len kto aktivitu otvorí.

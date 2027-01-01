@@ -48,7 +48,7 @@ export const en: TextyHier = {
     },
     akonato: {
       nazov: 'How to do it',
-      veta: 'Ties, knots, buttons and packing. A picture for every step.',
+      veta: 'Ties, buttons, packing and job interviews. A picture for every step.',
       pravidla: ['Pick a card and follow the steps. The screen stays on, so your hands are free.', 'With a tie or bow tie you see yourself as in a mirror. Left and right are always yours.', 'Once you can do it, tap I can do it and the card gets a mark.'],
     },
     had: {
