@@ -11,7 +11,7 @@
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { zahraj } from '../zvuky.svelte'
-  import { kresliTeleso, pripojPlatno } from './kresli'
+  import { kresliPlanetu, pripojPlatno } from './kresli'
   import MesiacDisk from './MesiacDisk.svelte'
   import { dniOd2000, okoloSlnka, type Planeta, PLANETY } from './obloha'
   import { type ObsahAstronoma, TIAZ } from './typy'
@@ -78,7 +78,7 @@
       c.ellipse(cx, cy, rx * DRAHA[p], ry * DRAHA[p], 0, 0, 7)
       c.stroke()
     }
-    kresliTeleso(c, 'slnko', cx, cy, mierka * 0.072)
+    kresliPlanetu(c, 'slnko', cx, cy, mierka * 0.072)
     const nove: Omit<Miesto, 'popis'>[] = [{ id: 'slnko', x: cx, y: cy, r: mierka * 0.08 }]
     const telesa = PLANETY.map((p) => {
       const [x, y] = okoloSlnka(p, d)
@@ -88,7 +88,7 @@
     }).sort((a, b) => a.py - b.py)
     for (const { p, px, py } of telesa) {
       const r = Math.max(6, mierka * VELKOST[p]) * (vybrana === p ? 1.25 : 1)
-      kresliTeleso(c, p, px, py, r, Math.atan2(cy - py, cx - px))
+      kresliPlanetu(c, p, px, py, r, Math.atan2(cy - py, cx - px))
       nove.push({ id: p, x: px, y: py, r })
     }
     miesta = popisy(nove, w, h)

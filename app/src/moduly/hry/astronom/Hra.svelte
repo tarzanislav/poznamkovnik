@@ -11,7 +11,7 @@
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import Fazy from './Fazy.svelte'
   import { MENA_SUHVEZDI, type Suhvezdie } from './hviezdy'
-  import { kresliMesiac, kresliTeleso, pripojPlatno } from './kresli'
+  import { kresliMalbu, kresliMesiac, kresliOblohu, kresliPlanetu, najviac, pripojPlatno } from './kresli'
   import MesiacDisk from './MesiacDisk.svelte'
   import { dniOd2000, menoFazy, mesiac } from './obloha'
   import Obloha from './Obloha.svelte'
@@ -48,10 +48,13 @@
   // Kresba na úvode: noc s Mesiacom, planétami a padajúcou hviezdou.
   const uvodne = (p: HTMLCanvasElement) =>
     pripojPlatno(p, (c, w, h) => {
-      const g = c.createLinearGradient(0, 0, 0, h)
-      for (const [k, f] of [[0, '#0a1036'], [0.55, '#2a2f78'], [0.85, '#7a4b96'], [1, '#e08a72']] as const) g.addColorStop(k, f)
-      c.fillStyle = g
-      c.fillRect(0, 0, w, h)
+      const malba = kresliOblohu(c, w, h)
+      if (!malba) {
+        const g = c.createLinearGradient(0, 0, 0, h)
+        for (const [k, f] of [[0, '#0a1036'], [0.55, '#2a2f78'], [0.85, '#7a4b96'], [1, '#e08a72']] as const) g.addColorStop(k, f)
+        c.fillStyle = g
+        c.fillRect(0, 0, w, h)
+      }
       for (let i = 0; i < 150; i++) {
         const [x, y, q] = [((i * 97.31) % 100) / 100, (((i * 53.77) % 100) / 100) ** 1.3, 0.5 + ((i * 31) % 10) / 9]
         c.fillStyle = `rgb(240 244 255 / ${(0.25 + q * 0.4) * (1 - y * 0.8)})`
@@ -59,19 +62,23 @@
         c.arc(x * w, y * h, q * 0.8, 0, 7)
         c.fill()
       }
-      const l = c.createLinearGradient(w * 0.34, h * 0.1, w * 0.52, h * 0.3)
-      l.addColorStop(0, 'rgb(255 255 255 / 0)')
-      l.addColorStop(1, 'rgb(255 255 255 / 0.95)')
-      c.strokeStyle = l
-      c.lineWidth = 2.4
-      c.lineCap = 'round'
-      c.beginPath()
-      c.moveTo(w * 0.34, h * 0.1)
-      c.lineTo(w * 0.52, h * 0.3)
-      c.stroke()
-      kresliTeleso(c, 'saturn', w * 0.2, h * 0.4, h * 0.11)
-      kresliTeleso(c, 'mars', w * 0.62, h * 0.52, h * 0.05)
-      kresliMesiac(c, w * 0.8, h * 0.34, h * 0.17, faza)
+      if (!kresliMalbu(c, 'kometa', w * 0.53, h * 0.18, Math.min(h * 0.32, w * 0.2, 120))) {
+        const l = c.createLinearGradient(w * 0.34, h * 0.1, w * 0.52, h * 0.3)
+        l.addColorStop(0, 'rgb(255 255 255 / 0)')
+        l.addColorStop(1, 'rgb(255 255 255 / 0.95)')
+        c.strokeStyle = l
+        c.lineWidth = 2.4
+        c.lineCap = 'round'
+        c.beginPath()
+        c.moveTo(w * 0.34, h * 0.1)
+        c.lineTo(w * 0.52, h * 0.3)
+        c.stroke()
+      }
+      kresliPlanetu(c, 'saturn', w * 0.2, h * 0.36, h * 0.13)
+      kresliPlanetu(c, 'mars', w * 0.64, h * 0.6, h * 0.055)
+      kresliMesiac(c, w * 0.8, h * 0.32, Math.min(h * 0.17, najviac(c, 'mesiac')), faza, 0, true)
+      kresliMalbu(c, 'dalekohlad', w * 0.4, h * 0.65, Math.min(h * 0.32, 120))
+      if (malba) return
       for (const [k, f, v] of [[0, '#3b3470', 0.2], [1.7, '#1c1f4a', 0.12]] as const) {
         c.fillStyle = f
         c.beginPath()
@@ -99,7 +106,7 @@
           <svg viewBox="0 0 96 72" aria-hidden="true"><rect width="96" height="72" rx="16" fill="#18225a" /><path d="M12 20 30 26 42 36 58 42 62 58 84 56 82 38 58 42" fill="none" stroke="#ffd65a" stroke-width="2.500" stroke-linejoin="round" />{#each [[12, 20], [30, 26], [42, 36], [58, 42], [62, 58], [84, 56], [82, 38]] as const as [x, y] (x)}<circle cx={x} cy={y} r="4" fill="#fffaee" />{/each}</svg>
           <span><b>{t.spoj}</b><span>{t.spojVeta}</span><span class="cisla">{spojenych}/{MENA_SUHVEZDI.length}</span></span>
         </button>
-        <button type="button" class="harok dlazdica" onclick={() => otvor('fazy')}><span class="mala"><MesiacDisk faza={300} /></span><span><b>{t.fazy}</b><span>{t.fazyVeta}</span></span></button>
+        <button type="button" class="harok dlazdica" onclick={() => otvor('fazy')}><span class="mala"><MesiacDisk faza={300} malovany /></span><span><b>{t.fazy}</b><span>{t.fazyVeta}</span></span></button>
         <button type="button" class="harok dlazdica" onclick={() => otvor('planety')}><span class="mala"><MesiacDisk teleso="saturn" /></span><span><b>{t.planety}</b><span>{t.planetyVeta}</span></span></button>
         <button type="button" class="harok dlazdica" onclick={() => otvor('kviz')}><span class="mala otaznik" aria-hidden="true">?</span><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
       </div>
@@ -141,6 +148,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    filter: var(--cf);
   }
   .popis {
     display: grid;
