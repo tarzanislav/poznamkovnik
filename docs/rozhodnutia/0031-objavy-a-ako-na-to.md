@@ -41,3 +41,12 @@ Obe sú stavebnice s úlohami a voľným stolom; zoznam úloh a lístok po splne
 ## Astronóm
 
 Obloha je skutočná: `astronom/obloha.ts` ráta Slnko, Mesiac a planéty z dátumu (približné prvky JPL, hlavné členy Meeusovho radu, presnosť asi desatina stupňa) a testy ich porovnávajú so zatmeniami a stretnutiami planét, ktoré sa naozaj stali. Nič sa nesťahuje. Miesto je obec z Prehľadu (`m15.obec`), ak ju má človek vybranú; inak stred Slovenska. Obec sa len číta v zariadení. Slabé hviezdy medzi súhvezdiami sú ozdoba a nedá sa na ne ťuknúť; 130 jasných hviezd a 16 súhvezdí je z katalógu (`hviezdy.ts`). V slnečnej sústave sú smery planét pravdivé, veľkosti a vzdialenosti nie, a návod to hovorí. Pri zatmení Slnka kvíz pripomína okuliare.
+## Prvá pomoc a Praktické rady (skupina Ako na to)
+
+Obe sú kroky po jednom (`moduly/hry/kroky/Krokovanie.svelte`): kresba, veľký text, vpred a späť, šípky na klávesnici a displej, ktorý nezhasne. Kresby sú údaje (`kroky/tvary.ts`, plátno 320 × 220), nie obrázky: postava je skladačka z hrubých oblých čiar, modrá je ten, komu sa pomáha, oranžová ten, kto pomáha.
+
+- **`prvapomoc`**: desať situácií, volanie 112 (vo všetkých jazykoch) a 155 (len po slovensky a česky, platí v oboch krajinách). Tlačidlo je odkaz `tel:`, v Androide otvorí vytáčanie s číslom (`ACTION_DIAL`), zavolá vždy človek. Každá veta je z prečítaného odporúčania (ERC 2021 a 2025, Slovenský Červený kríž, Operačné stredisko ZZS SR, WHO); pri rozdiele platí ERC. Dávky liekov tu nie sú. **Kto zmení číslo alebo poradie krokov, musí ho znova overiť**; čísla stráži `hry-prvapomoc.test.ts`. Metronóm má 110 úderov za minútu a beží aj na ďalších krokoch, kým ho človek nezastaví.
+- **Úraz elektrinou nemá vlastnú situáciu**, v dovolených zdrojoch sme postup nenašli; spadnuté drôty a zapnuté spotrebiče sú v kroku o bezpečí.
+- **`akonato`**: 21 rád v štyroch skupinách, id rady je v zbierke „viem to“ a po vydaní sa nemení. Kravata, motýlik a šatky sú kreslené ako v zrkadle a dajú sa otočiť; vľavo a vpravo v texte je vždy z pohľadu toho, kto si ich viaže.
+- **Uzol sa nekreslí od oka.** V `akonato/lano.ts` je krivka a zápis, ktorý prameň ide pri krížení navrchu; `hry-akonato.test.ts` z toho vypočíta Jonesov polynóm a porovná ho so správnym uzlom (osmička, ambulančný nie je babský). Skladanie látky (`skladanie.ts`) sa počíta z rozmerov.
+- Maľované obrázky kartičiek sa chytia samy podľa `obrazok` v `akonato/kresby.ts` (hárky 87 a 88).
