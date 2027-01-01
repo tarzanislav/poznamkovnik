@@ -657,6 +657,7 @@ export const cs: TextyHier = {
     pocita: 'Počítá',
     deje: { krok: 'Jde dopředu', otoc: 'Otáčí se', vezmi: 'Bere součástku', kluc: 'Má klíč', vloz: 'Vkládá do bedny', otvor: 'Brána je otevřená', voda: 'Žbluňk! Tady ostrov končí a robot spadl do vody.', kaluz: 'Kaluž! Robot nemá rád mokré nohy.', naraz: 'Bum! Tudy se projít nedá.', nicTu: 'Robot chce něco vzít, ale nic tu neleží.', nicMas: 'Robot chce něco vložit, ale už nic nenese.', bezDebny: 'Před robotem není bedna.', bezBrany: 'Před robotem není zavřená brána.', bezKluca: 'Brána je zamčená a robot ještě nemá klíč.' },
     nesplnene: { suciastky: 'Program skončil, ale na ostrově ještě leží součástky.', debna: 'Program skončil, ale robot ještě nese součástky, které patří do bedny.', ciel: 'Program skončil a robot nestojí v cíli.' },
+    prazdny: 'Program je zatím prázdný. Ťukni na některý příkaz.',
     dookola: 'Robot by tohle dělal pořád dokola. Něco v cyklu se musí měnit, aby jednou skončil.',
     riadok: (n: number) => `Řádek ${n}`,
     hotovo: 'Povedlo se!',

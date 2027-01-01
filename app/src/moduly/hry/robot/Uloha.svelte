@@ -14,7 +14,7 @@
   import { dopln, type ObsahRobota } from './obsah'
   import Pisanie from './Pisanie.svelte'
   import { hviezd, jeKarta, type Karta, miera, naucil, type Postup, RYCHLOSTI, UKAZKY } from './postup'
-  import { klucRiadka, naPython, PRAZDNY, type Program, riadky, zPythonu } from './program'
+  import { klucRiadka, naPython, pocet, PRAZDNY, type Program, riadky, zPythonu } from './program'
   import type { Krok } from './python'
   import Scena from './Scena.svelte'
   import { jeVoda, kusov, policko, riadkov, type Stav, type Udalost, VPRED, zMapy } from './svet'
@@ -57,7 +57,8 @@
   let trvanie = $state(0)
   let vyhra = $state.raw<{ readonly hviezd: 1 | 2 | 3; readonly kolko: number; readonly karta: Karta | undefined }>()
   let pomoc = $state(false)
-  let oznamPlno = $state(false)
+  /** Krátky oznam nad ovládaním: plný alebo prázdny program. */
+  let oznam = $state('')
   let splnene = $state.raw<readonly number[]>([])
   let casovac: ReturnType<typeof setTimeout> | undefined
   $effect(() => () => (clearTimeout(casovac), clearTimeout(skry)))
@@ -73,7 +74,7 @@
     if (historia) predtym = [...predtym.slice(-79), u.bloky ? program : text]
     if (typeof nove === 'string') text = nove
     else program = nove
-    oznamPlno = false
+    oznam = ''
     zmenPostup({ programy: { ...postup.programy, [u.id]: typeof nove === 'string' ? nove : naPython(nove) } })
   }
   function vrat() {
@@ -86,11 +87,11 @@
   }
 
   let skry: ReturnType<typeof setTimeout> | undefined
-  function jePlno() {
-    oznamPlno = true
+  function povedz(co: string) {
+    oznam = co
     zahraj('zle')
     clearTimeout(skry)
-    skry = setTimeout(() => (oznamPlno = false), 6000)
+    skry = setTimeout(() => (oznam = ''), 6000)
   }
 
   function naStart() {
@@ -100,7 +101,7 @@
     kde = -1
     splnene = []
     vyhra = undefined
-    oznamPlno = false
+    oznam = ''
     trvanie = 0
     dej = { pred: stavy[ostrov]!, stav: stavy[ostrov]! }
   }
@@ -160,8 +161,10 @@
     zahrajSilno('vyhra', [30, 50, 30])
     konfety()
   }
+  const prazdny = $derived(zdroj.replace(/#.*$/gm, '').trim() === '' || (u.bloky !== undefined && pocet(program) === 0))
   function pustit() {
     pripravZvuky()
+    if (prazdny) return povedz(t.prazdny)
     if (rezim === 'bezi') {
       clearTimeout(casovac)
       rezim = 'stoji'
@@ -176,6 +179,7 @@
   }
   function krokuj() {
     pripravZvuky()
+    if (prazdny) return povedz(t.prazdny)
     if (rezim === 'uprava' || rezim === 'koniec') {
       naStart()
       zacniOstrov(ostrov)
@@ -278,10 +282,10 @@
         {/if}
         <button type="button" class="ikona" aria-label={htxt().stol.vratit} disabled={predtym.length === 0} onclick={vrat}><IkonaHry meno="spat" /></button>
       </div>
-      {#if u.bloky}<Kocky uloha={u} {program} zmena={zmen} {upravuje} aktivny={rezim === 'uprava' || nehoda ? undefined : naRiadku(krok?.riadok)} zly={naRiadku(zlyRiadok)} jazyk={postup.kod ? postup.jazyk : undefined} naUpravu={naStart} plne={jePlno} sprava={sprava} />
-      {:else}<Pisanie {text} zmena={zmen} {upravuje} aktivny={rezim === 'uprava' || nehoda ? undefined : krok?.riadok} zly={zlyRiadok} naUpravu={naStart} {sprava} />{/if}
+      {#if u.bloky}<Kocky uloha={u} {program} zmena={zmen} {upravuje} aktivny={rezim === 'uprava' || nehoda ? undefined : naRiadku(krok?.riadok)} zly={naRiadku(zlyRiadok)} jazyk={postup.kod ? postup.jazyk : undefined} naUpravu={naStart} plne={() => povedz(t.plno(u.strop!))} sprava={sprava} />
+      {:else}<Pisanie {text} zmena={zmen} {upravuje} aktivny={rezim === 'uprava' || nehoda ? undefined : krok?.riadok} zly={zlyRiadok} naUpravu={naStart} spusti={pustit} {sprava} />{/if}
     </div>
-    {#if oznamPlno}<p class="harok plno" role="status">{t.plno(u.strop!)}</p>{/if}
+    {#if oznam}<p class="harok oznam" role="status">{oznam}</p>{/if}
 
     <div class="ovladanie">
       <button type="button" class="pustit" class:bezi={rezim === 'bezi'} disabled={u.strop !== undefined && m > u.strop} onclick={pustit}><IkonaHry meno={rezim === 'bezi' ? 'prestavka' : 'hrat'} velkost={26} /><span>{rezim === 'bezi' ? t.prestavka : rezim === 'stoji' ? t.pokracovat : t.pustit}</span></button>
@@ -578,7 +582,7 @@
       height: clamp(112px, calc(var(--pomer) * 100cqw + 10px), 29cqh);
     }
   }
-  .plno {
+  .oznam {
     position: absolute;
     right: 6px;
     bottom: 70px;

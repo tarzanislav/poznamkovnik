@@ -657,6 +657,7 @@ export const en: TextyHier = {
     pocita: 'Counting',
     deje: { krok: 'Going forward', otoc: 'Turning', vezmi: 'Taking a part', kluc: 'Got the key', vloz: 'Putting it in the crate', otvor: 'The gate is open', voda: 'Splash! The island ends here and the robot fell into the water.', kaluz: 'A puddle! The robot does not like wet feet.', naraz: 'Bump! There is no way through here.', nicTu: 'The robot wants to take something, but nothing lies here.', nicMas: 'The robot wants to put something in, but it carries nothing.', bezDebny: 'There is no crate in front of the robot.', bezBrany: 'There is no closed gate in front of the robot.', bezKluca: 'The gate is locked and the robot has no key yet.' },
     nesplnene: { suciastky: 'The program ended, but parts are still lying on the island.', debna: 'The program ended, but the robot still carries parts that belong in the crate.', ciel: 'The program ended and the robot is not at the goal.' },
+    prazdny: 'The program is still empty. Tap one of the commands.',
     dookola: 'The robot would do this forever. Something in the loop has to change so that it can end.',
     riadok: (n: number) => `Line ${n}`,
     hotovo: 'You did it!',

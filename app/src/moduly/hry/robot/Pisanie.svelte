@@ -9,7 +9,7 @@
   import { dopln, odsad, type Pole, vlozRiadok, vymaz } from './pisanie'
   import Zvyraznene from './Zvyraznene.svelte'
 
-  let { text, zmena, upravuje, aktivny, zly, naUpravu, sprava }: {
+  let { text, zmena, upravuje, aktivny, zly, naUpravu, spusti, sprava }: {
     text: string
     zmena: (t: string) => void
     upravuje: boolean
@@ -17,6 +17,8 @@
     aktivny: number | undefined
     zly: number | undefined
     naUpravu: () => void
+    /** Ctrl a Enter. */
+    spusti: () => void
     sprava: Snippet
   } = $props()
 
@@ -59,7 +61,10 @@
     if (naposledyCislo === -2) void tick().then(() => (naposledyCislo = pole!.selectionStart))
   }
   function klaves(e: KeyboardEvent) {
-    if (e.key === 'Tab' && !unik) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault()
+      spusti()
+    } else if (e.key === 'Tab' && !unik) {
       e.preventDefault()
       void daj(odsad(teraz(), e.shiftKey ? -1 : 1), false)
     } else if (e.key === 'Enter') {

@@ -354,11 +354,13 @@
   select {
     min-width: 0;
     max-width: 100%;
-    height: 36px;
+    height: 44px;
     padding: 0 24px 0 10px;
-    border: 0;
-    border-radius: 10px;
+    border: solid transparent;
+    border-width: 4px 0;
+    border-radius: 12px / 14px;
     background: linear-gradient(45deg, transparent 50%, #33414a 50%) calc(100% - 13px) 55% / 6px 6px no-repeat, linear-gradient(-45deg, transparent 50%, #33414a 50%) calc(100% - 8px) 55% / 6px 6px no-repeat, #fff;
+    background-clip: padding-box;
     box-shadow: inset 0 1px 3px oklch(0% 0 0 / 0.3);
     color: #1d2a31;
     font: inherit;
@@ -374,7 +376,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 34px;
+    width: 44px;
+    margin-left: -9px;
     cursor: grab;
     opacity: 0.75;
     touch-action: none;
@@ -393,7 +396,7 @@
   .miesto {
     flex: 1;
     justify-content: center;
-    min-height: 42px;
+    min-height: 44px;
     border: 2px dashed var(--obrys, var(--text-3));
     border-radius: 13px;
     color: var(--text-2);
@@ -588,7 +591,7 @@
   }
   .polica {
     display: grid;
-    grid-auto-columns: minmax(66px, 1fr);
+    grid-auto-columns: minmax(min-content, 1fr);
     grid-auto-flow: column;
     grid-template-rows: repeat(2, 50px);
     gap: 6px;
@@ -606,8 +609,8 @@
     gap: 2px;
     align-items: center;
     justify-content: center;
-    min-width: 0;
-    padding: 3px 3px 5px;
+    min-width: 66px;
+    padding: 3px 5px 5px;
     border: 0;
     border-radius: 14px;
     background: linear-gradient(oklch(calc(var(--bl) + 8%) calc(var(--bc) * var(--cs)) var(--b)), oklch(calc(var(--bl) - 2%) calc(var(--bc) * var(--cs)) var(--b)));

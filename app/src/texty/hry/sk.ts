@@ -659,6 +659,7 @@ export const sk = {
     pocita: 'Počíta',
     deje: { krok: 'Ide dopredu', otoc: 'Otáča sa', vezmi: 'Berie súčiastku', kluc: 'Má kľúč', vloz: 'Vkladá do debny', otvor: 'Brána je otvorená', voda: 'Čľup! Tu sa ostrov končí a robot spadol do vody.', kaluz: 'Kaluž! Robot nemá rád mokré nohy.', naraz: 'Bum! Tadiaľto sa prejsť nedá.', nicTu: 'Robot chce niečo zobrať, ale nič tu neleží.', nicMas: 'Robot chce niečo vložiť, ale už nič nenesie.', bezDebny: 'Pred robotom nie je debna.', bezBrany: 'Pred robotom nie je zatvorená brána.', bezKluca: 'Brána je zamknutá a robot ešte nemá kľúč.' },
     nesplnene: { suciastky: 'Program skončil, ale na ostrove ešte ležia súčiastky.', debna: 'Program skončil, ale robot ešte nesie súčiastky, ktoré patria do debny.', ciel: 'Program skončil a robot nestojí v cieli.' },
+    prazdny: 'Program je zatiaľ prázdny. Ťukni na niektorý príkaz.',
     dookola: 'Robot by toto robil stále dookola. Niečo v cykle sa musí meniť, aby sa raz skončil.',
     riadok: (n: number) => `Riadok ${n}`,
     hotovo: 'Podarilo sa!',
