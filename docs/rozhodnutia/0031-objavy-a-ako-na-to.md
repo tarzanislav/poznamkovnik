@@ -105,7 +105,8 @@ Tri dielne. Hrnčiar (`remeselnik/tocenie.ts`): nádoba je obrys so 48 polomermi
 - **Kde čo rastie** je v `data.ts` (`RASTIE`); skúška stráži, že každý druh sa dá nájsť a nič nerastie vo vode. Po prvom náleze sa otvára ročné obdobie podľa dátumu.
 - **Slnečnica** (`zivot.ts`): výrobu cukru určuje najslabšia z troch podmienok (svetlo, voda cez prieduchy, oxid uhličitý), dýcha stále, semienko klíči po tme. Čísla sú zjednodušené a návod to hovorí.
 - Id druhov, `<miesto>-<obdobie>-<druh>`, `hotovo-…`, `strom-…`, `dvojica-…`, `casti-…` a `zivot` sú v zbierke objavov a po vydaní sa nemenia.
-- **Obrázky:** `hra-rastliny.webp` a `hra-huby.webp` (hárok 86) nahradia obrázky v spodnej lište; `hra-rastliny-<druh|list|plod|kora>-<id>.webp` by nahradili jednotlivé kresby, ak raz vzniknú.
+- **Obrázky:** spodná lišta má maľované obrázky z hárkov 63 až 65 a 86. Rastliny, stromy a huby kreslí kód, lebo pri jedovatých druhoch rozhodujú presné znaky.
+
 ## Ornitológ
 
 `ornitolog` (želanie vlastníka z 1. 1. 2027: „mladý genetik, prírodovedec, ornitológ“, „pôžitok z farby a diania“): päť krajín, 24 našich druhov, pozorovanie ďalekohľadom, denník, hlasy, vták na mieru, kvíz a rady.
@@ -115,5 +116,5 @@ Tri dielne. Hrnčiar (`remeselnik/tocenie.ts`): nádoba je obrys so 48 polomermi
 - **Kto je kde a kedy** je vo `vtaky.ts` (po celých ročných obdobiach). Kŕmidlo so semienkami je len v zime, inak je tam napájadlo, lebo aj rada znie kŕmiť len v zime. Sovy cez deň sedia na svojom mieste.
 - **Pozorovaný vták neodletí** a výhľad ho sám sleduje; tlačidlo Poraď mi nájde ďalšieho a po krajine sa dá chodiť aj šípkami. Zaostruje sa rozmazaním prvku, nie plátna, lebo filter plátna Safari nemá.
 - **Hlasy** (`hlasy.ts`) sú zoznamy tónov a z toho istého zoznamu je zvuk aj obrázok, preto hru zvládne aj ten, kto nepočuje. Aplikácia všade hovorí, že sú to napodobeniny.
-- **Obrázky:** `hra-<id>.webp` z hárku 91 (sýkorka, drozd, vrabec, ďateľ, bocian, lastovička, červienka, stehlík, straka, sojka, kačica) nahradia kresbu na kartách; v krajine ostáva kresba z kódu, lebo len tá sa hýbe. Druhom bez hárku sa dá pridať `hra-vtak-<id>.webp`. Myšiarka ušatá z hárku 91 v aktivite nie je.
+- **Obrázky:** maľovaných je všetkých 24 druhov (`hra-vtak-<id>.webp`, hárky 91, 102 a 103), preto ich ukazuje denník, hlasy aj vták na mieru; keby čo i len jeden chýbal, prepne sa všetko späť na kresbu. Karta ukáže aj vtáka v letku, na hladine, samičku alebo pierko (`INOKEDY` v `Dennik.svelte`). V krajine ostáva kresba z kódu, lebo len tá sa hýbe. Myšiarka ušatá je len v kvíze.
 - Id druhov a `mieru-<id>` sú v zbierke objavov a po vydaní sa nemenia.
