@@ -1309,21 +1309,21 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Galanthus nivalis",
+      "nazov": "Galanthus nivalis (Common Snowdrop)",
       "kto": "NC State Extension",
-      "odkaz": "https://plants.ces.ncsu.edu/plants/all/galanthus-nivalis/",
+      "odkaz": "https://plants.ces.ncsu.edu/plants/galanthus-nivalis/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Floral color change in lungwort",
-      "kto": "Oecologia, Springer",
-      "odkaz": "https://link.springer.com/doi/10.1007/s004420050943",
+      "nazov": "Floral color change and the attraction of insect pollinators in lungwort (Pulmonaria collina)",
+      "kto": "Oecologia, PubMed",
+      "odkaz": "https://pubmed.ncbi.nlm.nih.gov/28308328/",
       "overene": "neoverene"
     },
     {
-      "nazov": "Cowslip",
+      "nazov": "Cowslip (Primula veris)",
       "kto": "Woodland Trust",
-      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/cowslip/",
+      "odkaz": "https://www.woodlandtrust.org.uk/visiting-woods/trees-woods-and-wildlife/plants-and-fungi/woodland-wildflowers/cowslip/",
       "overene": "neoverene"
     },
     {
@@ -1363,9 +1363,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Oxeye daisy",
+      "nazov": "Oxeye daisy (Leucanthemum vulgare)",
       "kto": "Woodland Trust",
-      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/oxeye-daisy/",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/oxeye-daisy",
       "overene": "neoverene"
     },
     {
@@ -1393,7 +1393,7 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "English oak",
+      "nazov": "English Oak (Quercus robur)",
       "kto": "Woodland Trust",
       "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak",
       "overene": "neoverene"
@@ -1417,7 +1417,7 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Silver birch",
+      "nazov": "Silver Birch (Betula pendula)",
       "kto": "Woodland Trust",
       "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/silver-birch",
       "overene": "neoverene"
@@ -1429,9 +1429,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Horse chestnut",
+      "nazov": "Horse Chestnut (Aesculus hippocastanum)",
       "kto": "Woodland Trust",
-      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/horse-chestnut/",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/horse-chestnut",
       "overene": "neoverene"
     },
     {
@@ -1603,9 +1603,9 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Pozor na smrtelně jedovaté houby. Nebezpečné jsou i některé druhy hřibů, žampionů či bedel",
-      "kto": "CNN Prima News",
-      "odkaz": "https://cnn.iprima.cz/pozor-na-smrtelne-jedovate-houby-nebezpecne-jsou-i-nektere-druhy-hribu-zampionu-ci-bedel-518162",
+      "nazov": "Rubroboletus satanas, Devil’s Bolete",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/rubroboletus-satanas.php",
       "overene": "neoverene"
     }
   ],
