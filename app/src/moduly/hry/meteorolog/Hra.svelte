@@ -2,6 +2,7 @@
 <!-- Meteorológ: dielňa počasia, atlas oblakov, predpovedanie, bezpečie v búrke a kvíz. -->
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { type Otazka } from '../objavy/kviz'
   import Kviz from '../objavy/Kviz.svelte'
   import MapaUloh from '../objavy/MapaUloh.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
@@ -42,6 +43,9 @@
     hotove = [...hotove, id]
     void postup.uloz(() => hotove)
   }
+  /** Obrázok je len pri otázke, ktorej odpoveď neprezradí (nie: vločka má šesť cípov). */
+  const OBRAZKY_KVIZU: Readonly<Record<string, string>> = { q1: 'oblak-kopa', q2: 'pocasie-blesk', q4: 'pocasie-duha', q7: 'pocasie-rukav', q8: 'pocasie-teplomer', q9: 'pocasie-zrazkomer', q11: 'oblak-burkovy' }
+  const sObrazkami = (otazky: readonly Otazka[]) => otazky.map((q) => (OBRAZKY_KVIZU[q.id] ? { ...q, obrazok: OBRAZKY_KVIZU[q.id] } : q))
   const otvor = (k: Kde) => ((kde = k), zahraj('vyber'))
   const otvorDielnu = (i: number | undefined) => ((uloha = i), otvor('dielna'))
   const spat = () => {
@@ -109,7 +113,7 @@
     {:else if kde === 'burka'}
       <div class="obraz velky"><ObrazOblaku oblak="cumulonimbus" sirka={480} /></div>
       <ol class="harok rady">{#each o.burka as r, i (i)}<li><b class="cisla">{i + 1}</b><span>{r}</span></li>{/each}</ol>
-    {:else}<Kviz otazky={o.kviz} hotovo={() => (kde = 'uvod')} />{/if}
+    {:else}<div class="s-obrazkami"><Kviz otazky={sObrazkami(o.kviz)} hotovo={() => (kde = 'uvod')} /></div>{/if}
   {/if}
 </Obrazovka>
 
@@ -227,5 +231,18 @@
     border-radius: 14px;
     background: var(--pero);
     color: var(--na-pere);
+  }
+  /* Obrázky k otázkam majú 256 bodov, väčšie by sa na telefóne rozmazali. */
+  .s-obrazkami {
+    display: contents;
+  }
+  .s-obrazkami :global(section > img) {
+    width: min(36%, 112px);
+    filter: var(--cf);
+  }
+  @media (max-height: 520px) {
+    .s-obrazkami :global(section > img) {
+      width: 64px;
+    }
   }
 </style>

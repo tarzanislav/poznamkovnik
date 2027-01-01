@@ -15,6 +15,8 @@
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import Diel from './Diel.svelte'
   import { bez, DRUHY, type Druh, type Hrana, kluc, krok, type Krok, naDoske, naHrane, naPolicku, oprav, otoc, overPotrubie, podRozvadzacom, poloz, prepni, praskni, type Prvok, RIADKOV, type Rozvod, STLPCOV, tlakBremena, uzol } from './logika'
+  import { malba } from './obrazky'
+  import Stroje from './Stroje.svelte'
   import { ostavaH, pomocH, Strazca, ULOHY_H, VOLNY_H } from './ulohy'
   import Zariadenie from './Zariadenie.svelte'
 
@@ -62,6 +64,7 @@
   const vybrany = $derived(prvky.find((p) => kluc(p) === vybrana))
 
   onMount(() => {
+    malba.priprav()
     const s = stol.ulozene
     if (s && typeof s === 'object' && s.potrubia && typeof s.potrubia === 'object') {
       for (const [id, v] of Object.entries(s.potrubia)) {
@@ -354,6 +357,8 @@
   const hladina = $derived(1 - 0.55 * Math.min(1, rozvod.zariadenia.reduce((n, z) => n + (z.typ === 'koleso' ? 0 : (k.stav.poloha[z.id] ?? 0) * z.plocha), 0) / 60))
   const nazovPrvku = (p: Prvok | undefined) => (p ? `${t.suciastky[p.druh]}${p.druh === 'ventil' ? `, ${p.zapnute ? t.otvoreny : t.zatvoreny}` : ''}` : t.prazdne)
   const pokoj = malyPohyb()
+  /** Maľované ventily majú nad rúrou koliesko alebo pružinu. */
+  const vysoky = (d: Druh) => malba.je && d !== 'spatny' && d !== 'hadica' && d !== 'rozvadzac'
 </script>
 
 <svg class="definicie" aria-hidden="true">
@@ -398,15 +403,7 @@
           {#each { length: RIADKOV } as _, y (y)}{#each { length: STLPCOV } as _, x (x)}<circle cx={X(x)} cy={Y(y)} r="6.500" class="uzol" />{/each}{/each}
 
           <!-- pumpa a nádrž pod potrubím -->
-          <g transform="translate({X(rozvod.pumpa.x)} {Y(4)})">
-            <path d="M0 0V24" stroke="#2a5d93" stroke-width="18" /><g filter="url(#{u}-tien)"><rect x="-50" y="20" width="100" height="66" rx="16" fill="url(#{u}-valec)" stroke="#274b6d" stroke-width="1.500" /><rect x="-43" y="26" width="86" height="8" rx="4" fill="#fff" opacity="0.4" /></g>
-            <circle cx="-22" cy="56" r="19" fill="#fffdf6" stroke="url(#{u}-mosadz)" stroke-width="5" /><path d="M-22 56V43" stroke="#d8303c" stroke-width="3.500" stroke-linecap="round" transform="rotate({-120 + Math.min(1, tlakPumpy / 300) * 240} -22 56)" /><circle cx="-22" cy="56" r="3" fill="#27333d" />
-            <g class="motor" class:ide={pumpuje && !pokoj}><circle cx="24" cy="56" r="18" fill="url(#{u}-mosadz)" stroke="#7a4f14" stroke-width="1.500" /><path d="M24 42V70M10 56H38" stroke="#7a4f14" stroke-width="5" stroke-linecap="round" /></g>
-          </g>
-          <g transform="translate({X(rozvod.nadrz)} {Y(4)})">
-            <path d="M0 0V34" stroke="#2a5d93" stroke-width="18" /><g filter="url(#{u}-tien)"><rect x="-52" y="22" width="104" height="66" rx="12" fill="#e6f2f8" stroke="#8fa9b8" stroke-width="3" /></g>
-            <rect x="-48" y={84 - 54 * hladina} width="96" height={54 * hladina} rx="8" fill="#f2a93b" /><path d="M-44 {84 - 54 * hladina}H44" stroke="#ffe0a3" stroke-width="4" stroke-linecap="round" /><path d="M-42 30V76" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7" />
-          </g>
+          <Stroje pumpa={[X(rozvod.pumpa.x), Y(4)]} nadrz={[X(rozvod.nadrz), Y(4)]} tlak={tlakPumpy} {hladina} ide={pumpuje && !pokoj} {u} />
           {#each rozvod.zariadenia as z (z.id)}<g transform="translate({X(z.x)} 265)"><Zariadenie {z} poloha={k.stav.poloha[z.id] ?? 0} {u} popis={t.kg(cislo(z.kg, 0))} {rozbite} /></g>{/each}
 
           {#each prvky.filter((p) => p.druh === 'hadica') as p (kluc(p))}
@@ -416,7 +413,7 @@
           {/each}
           {#each prvky.filter((p) => p.druh !== 'hadica') as p (kluc(p))}
             <g transform="translate({X(p.x)} {Y(p.y)}){p.smer === 1 ? ' rotate(90) scale(0.82 1)' : ''}{p.otocene ? ' rotate(180 50 0)' : ''}{p.druh === 'rozvadzac' ? ' scale(1 0.863)' : ''}">
-              {#if kluc(p) === vybrana}<rect x={p.druh === 'rozvadzac' ? -24 : -4} y={p.druh === 'rozvadzac' ? -23 : -34} width={p.druh === 'rozvadzac' ? 148 : 108} height={p.druh === 'rozvadzac' ? 141 : 68} rx="22" class="vyber" />{/if}
+              {#if kluc(p) === vybrana}<rect x={p.druh === 'rozvadzac' ? -24 : -4} y={p.druh === 'rozvadzac' ? -23 : vysoky(p.druh) ? -62 : -34} width={p.druh === 'rozvadzac' ? 148 : 108} height={p.druh === 'rozvadzac' ? 141 : vysoky(p.druh) ? 86 : 68} rx="22" class="vyber" />{/if}
               <Diel druh={p.druh} zapnute={!!p.zapnute} {u} />
             </g>
           {/each}
@@ -441,7 +438,7 @@
         {#each druhy as d (d)}
           {@const n = ostavaH(uloha, prvky, d)}
           <button type="button" role="radio" aria-checked={nastroj === d} disabled={n <= 0} onclick={() => ((nastroj = d), (vybrana = undefined), zahraj('vyber'))}>
-            <svg viewBox={d === 'rozvadzac' ? '-30 -28 160 152' : d === 'poistny' ? '-4 -56 108 84' : '-4 -44 108 84'} aria-hidden="true"><Diel druh={d} {u} /></svg><span>{t.suciastky[d]}</span>{#if Number.isFinite(n)}<i class="cisla">{n}</i>{/if}
+            <svg viewBox={d === 'rozvadzac' ? '-30 -28 160 152' : vysoky(d) || d === 'poistny' ? '-4 -61 108 84' : '-4 -44 108 84'} aria-hidden="true"><Diel druh={d} {u} /></svg><span>{t.suciastky[d]}</span>{#if Number.isFinite(n)}<i class="cisla">{n}</i>{/if}
           </button>
         {/each}
       </div>
@@ -611,21 +608,10 @@
     .prud.naspat {
       animation-direction: reverse;
     }
-    .motor.ide {
-      animation: toc calc(var(--pohyb) * 4) linear infinite;
-    }
-  }
-  .motor {
-    transform-origin: 24px 56px;
   }
   @keyframes tecie {
     to {
       stroke-dashoffset: -24;
-    }
-  }
-  @keyframes toc {
-    to {
-      transform: rotate(360deg);
     }
   }
   .vyber {
@@ -761,7 +747,7 @@
     }
     .prava {
       flex: 0 1 350px;
-      justify-content: center;
+      justify-content: safe center;
       overflow-y: auto;
     }
     .polica {

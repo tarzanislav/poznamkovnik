@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 // Robot a veci na ostrove kreslené v kóde. Každá kresba je v štvorci 100 × 100, zem má v bode [50, 88] a svetlo ide zľava hore.
-// Keď existuje maľovaný obrázok (hra-robot-….webp), použije sa na tom istom mieste a v tej istej veľkosti namiesto nej.
+// Keď sú načítané maľované obrázky (hra-robot-….webp), použijú sa na tom istom mieste a v tej istej veľkosti; čo sa na nich má
+// hýbať (nohy, oči, vlajka, krídla brány, kontrolka), to robia funkcie na konci súboru.
 
+import { zmenseny } from '../zmensi'
 import type { Smer } from './svet'
 
 export type Nalada = 'pokoj' | 'rozmysla' | 'radost' | 'naraz' | 'mokry' | 'zmuri'
@@ -403,4 +405,137 @@ export const kresliVec = (k: K, v: Vec, cas: number, kolko = 1): void => {
   k.save()
   KRESBY[v](k, cas, kolko)
   k.restore()
+}
+
+// ───────── Maľované obrázky ─────────
+
+export const MALBY = ['hore', 'dole', 'vlavo', 'vpravo', 'strom', 'skala', 'kaluz', 'kluc', 'brana', 'brana-stlpy', 'brana-kridla', 'debna', 'ciel', 'nabijacka', 'suciastka'] as const
+export type Malba = (typeof MALBY)[number]
+/** Všetky obrázky, alebo žiadny: maľované a kreslené veci sa na ostrove nemiešajú. */
+export type Obrazky = Readonly<Record<Malba, HTMLImageElement>>
+const NA_SMER = ['hore', 'vpravo', 'dole', 'vlavo'] as const
+
+/** Výrez obrázka (v stotinách) na to isté miesto posunutý o [dx, dy]. */
+function vyrez(k: K, o: HTMLCanvasElement | HTMLImageElement, x: number, y: number, w: number, h: number, dx = 0, dy = 0, sirka = w): void {
+  const m = o.width / 100
+  k.drawImage(o, x * m, y * m, w * m, h * m, x + dx, y + dy, sirka, h)
+}
+function ziara(k: K, x: number, y: number, r: number, farba: string, alfa: number): void {
+  const g = k.createRadialGradient(x, y, 0, x, y, r)
+  g.addColorStop(0, `rgb(${farba} / ${alfa})`)
+  g.addColorStop(1, `rgb(${farba} / 0)`)
+  kruh(k, x, y, r, g)
+}
+
+/** Oči na obrazovke robota pri inej nálade, než je namaľovaná. */
+function vyraz(k: K, x: number, y: number, r: number, sirka: number, n: Nalada, smer: Smer): void {
+  kruh(k, x, y, (r + 2.8) * sirka, '#0b3b47', r + 2.8)
+  k.save()
+  k.translate(x, y)
+  k.scale(sirka, 1)
+  k.strokeStyle = '#ffe06a'
+  k.lineWidth = 2.6
+  k.lineCap = 'round'
+  k.beginPath()
+  if (n === 'radost') k.arc(0, r * 0.45, r * 0.85, Math.PI * 1.08, Math.PI * 1.92)
+  else if (n === 'zmuri') (k.moveTo(-r * 0.8, 0.5), k.lineTo(r * 0.8, 0.5))
+  else if (n === 'naraz') for (const s of [-1, 1]) (k.moveTo(-r * 0.6, -r * 0.6 * s), k.lineTo(r * 0.6, r * 0.6 * s))
+  if (n === 'radost' || n === 'zmuri' || n === 'naraz') k.stroke()
+  else {
+    // Mokrý má viečka dolu, rozmýšľajúci sa pozerá hore.
+    const [ox, oy] = n === 'rozmysla' ? [smer === 3 ? -1.8 : 1.8, -2.6] : [0, 0]
+    k.beginPath()
+    if (n === 'mokry') k.ellipse(0, 0, r, r, 0, 0.08 * Math.PI, 0.92 * Math.PI)
+    else k.arc(ox, oy, r * 0.8, 0, 7)
+    k.fillStyle = gula(k, ox, oy, r, '#fffbe0', '#ffe27a', '#f6bd2e')
+    k.fill()
+  }
+  k.restore()
+}
+
+/** Maľovaný robot v štvorci 100 × 100; `strana` je jeho veľkosť v bodoch plátna. */
+export function kresliMalovanehoRobota(k: K, obr: Obrazky, p: Postoj, strana: number): void {
+  const o = zmenseny(obr[NA_SMER[p.smer]!], strana)
+  const noha = Math.sin(p.krok)
+  if (p.krok === 0) k.drawImage(o, 0, 0, 100, 100)
+  else if (p.smer === 1 || p.smer === 3) {
+    // Zboku sa striedajú dve nohy: jedna ide dopredu, druhá dozadu.
+    for (const z of [-noha, noha]) vyrez(k, o, 32, 86, 36, 14, z * 7, -Math.max(0, z) * 2.5)
+    vyrez(k, o, 0, 0, 100, 87)
+  } else {
+    vyrez(k, o, 24, 80, 25.5, 20, 0, -Math.max(0, noha) * 5)
+    vyrez(k, o, 49.5, 80, 25.5, 20, 0, -Math.max(0, -noha) * 5)
+    vyrez(k, o, 0, 0, 100, 83.5)
+  }
+  if (p.lampa > 0.05) ziara(k, p.smer === 1 ? 49 : p.smer === 3 ? 51.6 : 50.5, 6.5, 12, '255 236 150', 0.6 * p.lampa)
+  if (p.nalada === 'pokoj' || p.smer === 0) return
+  if (p.smer === 2) for (const x of [41.7, 59.4]) vyraz(k, x, 40.4, 5.6, 1, p.nalada, 2)
+  else vyraz(k, p.smer === 1 ? 72.7 : 26.2, 39.3, 6, 0.55, p.nalada, p.smer)
+}
+
+/** Kde na políčku ležia kusy kopy, aby sa dali spočítať. */
+const KOPA: Readonly<Record<number, readonly (readonly [number, number])[]>> = { 2: [[-19, 4], [19, 4]], 3: [[0, -15], [-20, 12], [20, 12]], 4: [[-18, -15], [18, -15], [-20, 15], [20, 15]] }
+
+/** Maľovaná vec v štvorci 100 × 100; `kolko` ako pri `kresliVec`. */
+export function kresliMalovanuVec(k: K, obr: Obrazky, v: Vec, cas: number, kolko: number, strana: number): void {
+  const o = zmenseny(obr[v === 'strom2' ? 'strom' : v], strana)
+  switch (v) {
+    case 'kluc':
+      return k.drawImage(o, 0, Math.sin(cas * 2.2) * 2.5, 100, 100)
+    case 'suciastka': {
+      const kopa = KOPA[Math.min(4, kolko)]
+      if (!kopa) return k.drawImage(o, 10, 14 + Math.sin(cas * 2) * 1.6, 80, 80)
+      const maly = zmenseny(obr.suciastka, strana * 0.46)
+      return kopa.forEach(([x, y], i) => k.drawImage(maly, 27 + x, 33 + y + Math.sin(cas * 2 + i) * 1.6, 46, 46))
+    }
+    case 'debna': {
+      k.drawImage(o, 0, 0, 100, 100)
+      // Čo v nej je, vykúka spod prednej laty.
+      const maly = zmenseny(obr.suciastka, strana * 0.24)
+      k.save()
+      k.beginPath()
+      for (const [x, y] of [[24.5, 24.4], [40, 10.5], [40, -30], [92, -30], [78.5, 14.4], [67.4, 29]] as const) k.lineTo(x, y)
+      k.closePath()
+      k.clip()
+      for (let i = 0; i < Math.min(9, kolko); i++) {
+        const [r, s] = i < 4 ? [0, i] : i < 7 ? [1, i - 4] : [2, i - 7]
+        k.drawImage(maly, 27 + s * 10.5 + r * 5.5, 9 + s * 1.1 - r * 6, 24, 20)
+      }
+      return k.restore()
+    }
+    case 'brana': {
+      if (kolko < 0.02) return k.drawImage(o, 0, 0, 100, 100)
+      // Krídla sa otvoria dozadu: zúžia sa k stĺpom a stmavnú.
+      const kridla = zmenseny(obr['brana-kridla'], strana)
+      const w = 1 - kolko * 0.82
+      const m = kridla.width / 100
+      k.drawImage(kridla, 18.4 * m, 0, 32 * m, 100 * m, 18.4, 0, 32 * w, 100)
+      k.drawImage(kridla, 50.3 * m, 0, 32.7 * m, 100 * m, 83 - 32.7 * w, 0, 32.7 * w, 100)
+      return k.drawImage(zmenseny(obr['brana-stlpy'], strana), 0, 0, 100, 100)
+    }
+    case 'ciel': {
+      // Vlajka sa vlní po stĺpcoch, žrď a podstavec stoja.
+      vyrez(k, o, 0, 0, 39, 100)
+      vyrez(k, o, 39, 61, 61, 39)
+      for (let x = 39; x < 99; x += 3) vyrez(k, o, x, 0, 3.1, 61, 0, Math.sin(cas * 3 - x * 0.11) * ((x - 39) / 58) * 2.6, 3.4)
+      return
+    }
+    case 'nabijacka':
+      k.drawImage(o, 0, 0, 100, 100)
+      return ziara(k, 34, 31.7, 15, '170 255 120', 0.25 + 0.4 * ((Math.sin(cas * 2.4) + 1) / 2))
+    case 'kaluz': {
+      k.drawImage(o, 0, 0, 100, 100)
+      for (const i of [0, 1]) {
+        const f = (cas * 0.35 + i * 0.5) % 1
+        k.beginPath()
+        k.ellipse(51, 54, 5 + f * 22, 2.5 + f * 9, 0, 0, 7)
+        k.strokeStyle = `rgb(255 255 255 / ${0.5 * (1 - f)})`
+        k.lineWidth = 2
+        k.stroke()
+      }
+      return
+    }
+    default:
+      k.drawImage(o, 0, 0, 100, 100)
+  }
 }

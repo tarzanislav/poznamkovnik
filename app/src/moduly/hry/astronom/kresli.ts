@@ -2,6 +2,8 @@
 // Kresba planét a Mesiaca na plátno. Povrch je zjednodušený, farby a znaky (pásy, škvrna, prstenec, čiapočky) sú pravdivé.
 
 import { nahodaZo } from '../nahoda'
+import { nacitajObrazok, obrazokHry } from '../obrazky'
+import { zmenseny } from '../zmensi'
 import { cos, type Planeta } from './obloha'
 
 type Teleso = Planeta | 'slnko' | 'mesiac'
@@ -17,6 +19,51 @@ export const FARBY: Readonly<Record<Teleso, readonly [string, string, string]>> 
   uran: ['#e2fbfb', '#9adfe2', '#3f8f9c'],
   neptun: ['#b5d3ff', '#3f6fe0', '#16307f'],
   mesiac: ['#fbf8ee', '#d8d4c6', '#8f8b80'],
+}
+
+// ── Maľované telesá (hra-vesmir-….webp). Použijú sa, až keď sú všetky, aby sa na jednej obrazovke nemiešali s kreslenými. ──
+const MALBY = new Map<Teleso | 'kometa' | 'dalekohlad' | 'obloha', HTMLImageElement>()
+const PLATNA = new Set<() => void>()
+/** Polomer gule k šírke obrázka; Saturn má v obrázku aj prstenec. */
+const podiel = (p: Teleso) => (p === 'saturn' ? 0.304 : 0.485)
+let nacitava = false
+function nacitajMalby(): void {
+  if (nacitava) return
+  nacitava = true
+  const mena = [...(Object.keys(FARBY) as Teleso[]), 'kometa', 'dalekohlad', 'obloha'] as const
+  void Promise.all(mena.map(async (m) => [m, await nacitajObrazok(obrazokHry(m === 'obloha' ? m : `vesmir-${m}`))] as const)).then((o) => {
+    if (o.some(([, v]) => !v)) return
+    for (const [m, v] of o) MALBY.set(m, v!)
+    for (const p of PLATNA) p()
+  })
+}
+const mierka = (c: CanvasRenderingContext2D) => Math.hypot(c.getTransform().a, c.getTransform().b)
+/** Najväčší polomer, pri ktorom obrázok ešte netreba zväčšovať. */
+export const najviac = (c: CanvasRenderingContext2D, p: Teleso): number => {
+  const m = MALBY.get(p)
+  return m ? (m.naturalWidth * podiel(p)) / mierka(c) : Infinity
+}
+/** Kométa, ďalekohľad alebo obloha; `false`, kým nie sú načítané. */
+export function kresliMalbu(c: CanvasRenderingContext2D, co: 'kometa' | 'dalekohlad', x: number, y: number, sirka: number): boolean {
+  const m = MALBY.get(co)
+  if (!m) return false
+  c.drawImage(zmenseny(m, sirka * mierka(c)), x - sirka / 2, y - sirka / 2, sirka, sirka)
+  return true
+}
+/** Maľovaná obloha cez celé plátno, kopce ostanú dole. */
+export function kresliOblohu(c: CanvasRenderingContext2D, w: number, h: number): boolean {
+  const m = MALBY.get('obloha')
+  if (!m) return false
+  const k = Math.max(w / m.naturalWidth, h / m.naturalHeight)
+  c.drawImage(m, (w - m.naturalWidth * k) / 2, h - m.naturalHeight * k, m.naturalWidth * k, m.naturalHeight * k)
+  return true
+}
+function gula(c: CanvasRenderingContext2D, p: Teleso, r: number): boolean {
+  const m = MALBY.get(p)
+  if (!m) return false
+  const s = r / podiel(p)
+  c.drawImage(zmenseny(m, s * mierka(c)), -s / 2, -s / 2, s, s)
+  return true
 }
 
 const kruhD = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => (c.beginPath(), c.arc(x, y, Math.max(0, r), 0, 7))
@@ -112,21 +159,42 @@ function povrch(c: CanvasRenderingContext2D, p: Teleso, r: number): void {
   }
 }
 
+/** Maľovaná planéta so svetlom zo smeru `svetlo`; kým obrázky nie sú, kreslená. */
+export function kresliPlanetu(c: CanvasRenderingContext2D, p: Teleso, x: number, y: number, r: number, svetlo = -2.3): void {
+  if (!MALBY.has(p)) return kresliTeleso(c, p, x, y, r, svetlo)
+  c.save()
+  c.translate(x, y)
+  if (p === 'slnko') ziarSlnka(c, r)
+  gula(c, p, r)
+  if (p !== 'slnko') {
+    const [lx, ly] = [Math.cos(svetlo), Math.sin(svetlo)]
+    const s = c.createRadialGradient(lx * r * 0.55, ly * r * 0.55, r * 0.35, lx * r * 0.35, ly * r * 0.35, r * 1.5)
+    s.addColorStop(0, 'rgb(0 0 0 / 0)')
+    s.addColorStop(0.55, 'rgb(6 10 30 / 0.1)')
+    s.addColorStop(1, 'rgb(6 10 30 / 0.74)')
+    c.fillStyle = s
+    kruhD(c, 0, 0, r * 1.005)
+    c.fill()
+  }
+  c.restore()
+}
+function ziarSlnka(c: CanvasRenderingContext2D, r: number): void {
+  for (const [k, al] of [[3.4, 0.1], [2.3, 0.18], [1.5, 0.4]] as const) {
+    const g = c.createRadialGradient(0, 0, r * 0.7, 0, 0, r * k)
+    g.addColorStop(0, `rgb(255 190 70 / ${al})`)
+    g.addColorStop(1, 'rgb(255 170 50 / 0)')
+    c.fillStyle = g
+    kruhD(c, 0, 0, r * k)
+    c.fill()
+  }
+}
+
 /** Planéta s povrchom, svetlom zo smeru `svetlo` (uhol v radiánoch) a pri Saturne s prstencom. */
 export function kresliTeleso(c: CanvasRenderingContext2D, p: Teleso, x: number, y: number, r: number, svetlo = -2.3): void {
   const [a, b, t] = FARBY[p]
   c.save()
   c.translate(x, y)
-  if (p === 'slnko') {
-    for (const [k, al] of [[3.4, 0.1], [2.3, 0.18], [1.5, 0.4]] as const) {
-      const g = c.createRadialGradient(0, 0, r * 0.7, 0, 0, r * k)
-      g.addColorStop(0, `rgb(255 190 70 / ${al})`)
-      g.addColorStop(1, 'rgb(255 170 50 / 0)')
-      c.fillStyle = g
-      kruhD(c, 0, 0, r * k)
-      c.fill()
-    }
-  }
+  if (p === 'slnko') ziarSlnka(c, r)
   const prstenec = (predok: boolean) => {
     c.save()
     c.rotate(-0.32)
@@ -170,8 +238,9 @@ export function kresliTeleso(c: CanvasRenderingContext2D, p: Teleso, x: number, 
   c.restore()
 }
 
-/** Mesiac pri danej fáze (0 nov, 180 spln); pri dorastaní svieti pravá strana. `natocenie` je v radiánoch. */
-export function kresliMesiac(c: CanvasRenderingContext2D, x: number, y: number, r: number, faza: number, natocenie = 0): void {
+/** Mesiac pri danej fáze (0 nov, 180 spln); pri dorastaní svieti pravá strana. `natocenie` je v radiánoch.
+ * Maľovaný je len na úvode medzi maľovanými planétami; vo fázach a na oblohe ostáva kreslený, lebo má moria na svojom mieste. */
+export function kresliMesiac(c: CanvasRenderingContext2D, x: number, y: number, r: number, faza: number, natocenie = 0, malovany = false): void {
   c.save()
   c.translate(x, y)
   const ziara = c.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 2.6)
@@ -180,7 +249,7 @@ export function kresliMesiac(c: CanvasRenderingContext2D, x: number, y: number, 
   c.fillStyle = ziara
   kruhD(c, 0, 0, r * 2.6)
   c.fill()
-  kresliTeleso(c, 'mesiac', 0, 0, r, -2)
+  if (!malovany || !gula(c, 'mesiac', r)) kresliTeleso(c, 'mesiac', 0, 0, r, -2)
   c.rotate(natocenie)
   const f = ((faza % 360) + 360) % 360
   const dorasta = f <= 180
@@ -212,6 +281,8 @@ export function pripojPlatno(p: HTMLCanvasElement, kresli: (c: CanvasRenderingCo
   }
   const o = new ResizeObserver(znova)
   o.observe(p)
+  PLATNA.add(znova)
+  nacitajMalby()
   znova()
-  return { znova, zrus: () => (o.disconnect(), cancelAnimationFrame(ramec)) }
+  return { znova, zrus: () => (o.disconnect(), PLATNA.delete(znova), cancelAnimationFrame(ramec)) }
 }

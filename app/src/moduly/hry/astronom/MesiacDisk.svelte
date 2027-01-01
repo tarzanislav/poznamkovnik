@@ -1,15 +1,15 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Mesiac alebo planéta na malom plátne. -->
 <script lang="ts">
-  import { kresliMesiac, kresliTeleso, pripojPlatno } from './kresli'
+  import { kresliMesiac, kresliPlanetu, najviac, pripojPlatno } from './kresli'
   import type { Planeta } from './obloha'
 
-  let { faza, teleso, popis }: { faza?: number | undefined; teleso?: Planeta | 'slnko' | 'mesiac' | undefined; popis?: string | undefined } = $props()
+  let { faza, teleso, popis, malovany = false }: { faza?: number | undefined; /** maľovaný Mesiac k maľovaným planétam */ malovany?: boolean; teleso?: Planeta | 'slnko' | 'mesiac' | undefined; popis?: string | undefined } = $props()
   const pripoj = (p: HTMLCanvasElement) => {
     const x = pripojPlatno(p, (c, w, h) => {
       const r = Math.min(w, h)
-      if (teleso) kresliTeleso(c, teleso, w / 2, h / 2, r * (teleso === 'saturn' ? 0.22 : teleso === 'slnko' ? 0.24 : 0.42))
-      else kresliMesiac(c, w / 2, h / 2, r * 0.34, faza ?? 180)
+      if (teleso) kresliPlanetu(c, teleso, w / 2, h / 2, Math.min(najviac(c, teleso), r * (teleso === 'saturn' ? 0.27 : teleso === 'slnko' ? 0.28 : 0.42)))
+      else kresliMesiac(c, w / 2, h / 2, r * 0.34, faza ?? 180, 0, malovany)
     })
     $effect(() => {
       void [faza, teleso]

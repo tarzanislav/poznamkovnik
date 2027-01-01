@@ -6,6 +6,7 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
   import { naEsc } from '../objavy/listok'
+  import { obrazokHry } from '../obrazky'
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { type MenoZvuku, pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
@@ -259,8 +260,8 @@
         </div>
       {/if}
       <div class="nesie cisla">
-        {#if maSuciastky}<span aria-label={t.suciastok(nesie.ma)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.7 3 3.4-.4.4 3.4 3 1.7-1.9 2.8 1.3 3.2-3.3 1-.9 3.3-3.3-.9L12 22l-2.4-2.4-3.3.9-.9-3.3-3.3-1L3.4 13 1.5 10.2l3-1.7.4-3.4 3.4.4 1.7-3Z" /><circle cx="12" cy="12" r="3.4" /></svg>{nesie.ma}</span>{/if}
-        {#if maKluce}<span aria-label={t.klucov(nesie.kluce)}><svg viewBox="0 0 24 24" aria-hidden="true" class="kluc"><circle cx="8" cy="12" r="4.3" /><path d="M12.3 12H21M17.5 12v4M21 12v3" /></svg>{nesie.kluce}</span>{/if}
+        {#if maSuciastky}<span aria-label={t.suciastok(nesie.ma)}><img src={obrazokHry('robot-suciastka')} alt="" />{nesie.ma}</span>{/if}
+        {#if maKluce}<span aria-label={t.klucov(nesie.kluce)}><img src={obrazokHry('robot-kluc')} alt="" />{nesie.kluce}</span>{/if}
         {#each premenne as [k, v] (k)}<span><code>{k} = {v}</code></span>{/each}
       </div>
     </div>
@@ -447,23 +448,11 @@
     box-shadow: var(--tien-1);
     font-weight: 680;
   }
-  .nesie svg {
-    width: 20px;
-    height: 20px;
-    fill: #e9ae35;
-    stroke: #9a6510;
-    stroke-width: 1.3;
-  }
-  .nesie circle {
-    fill: #5fa8e8;
-  }
-  .nesie .kluc {
-    fill: none;
-    stroke: #d7931a;
-    stroke-width: 3;
-  }
-  .nesie .kluc circle {
-    fill: none;
+  .nesie img {
+    width: 24px;
+    height: 24px;
+    margin: -1px;
+    filter: var(--cf);
   }
   .nesie code {
     font: 650 0.9375rem ui-monospace, 'Cascadia Mono', Consolas, Menlo, 'Roboto Mono', monospace;
