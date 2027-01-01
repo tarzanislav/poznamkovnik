@@ -392,7 +392,7 @@
     "Von ihren drei Beinen"
    ],
    "preco": "Der Körper ist der Länge nach in drei Teile geteilt.",
-   "obrazok": "trilobit"
+   "obrazok": "tvor-trilobit"
   },
   {
    "id": "prsty",
@@ -433,7 +433,7 @@
     "Ja, aber er konnte fliegen"
    ],
    "preco": "Er lebte etwa 60 Millionen Jahre vor den ersten Dinosauriern.",
-   "obrazok": "dimetrodon"
+   "obrazok": "tvor-dimetrodon"
   },
   {
    "id": "pangea",
@@ -484,7 +484,7 @@
     "Ein Dinosaurier"
    ],
    "preco": "Mit den Dinosauriern hatte er nur ferne Vorfahren gemeinsam.",
-   "obrazok": "pteranodon"
+   "obrazok": "tvor-pteranodon"
   },
   {
    "id": "koniec",
@@ -526,7 +526,7 @@
     "Vor 100 Jahren"
    ],
    "preco": "Sie hielten sich auf einer Insel in der Arktis.",
-   "obrazok": "mamut"
+   "obrazok": "tvor-mamut"
   },
   {
    "id": "gano",

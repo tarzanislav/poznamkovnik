@@ -392,7 +392,7 @@
     "По трём ногам"
    ],
    "preco": "Вдоль тело разделено на три части.",
-   "obrazok": "trilobit"
+   "obrazok": "tvor-trilobit"
   },
   {
    "id": "prsty",
@@ -433,7 +433,7 @@
     "Да, но он умел летать"
    ],
    "preco": "Он жил примерно за 60 миллионов лет до первых динозавров.",
-   "obrazok": "dimetrodon"
+   "obrazok": "tvor-dimetrodon"
   },
   {
    "id": "pangea",
@@ -484,7 +484,7 @@
     "Динозавром"
    ],
    "preco": "С динозаврами у него были только общие далёкие предки.",
-   "obrazok": "pteranodon"
+   "obrazok": "tvor-pteranodon"
   },
   {
    "id": "koniec",
@@ -526,7 +526,7 @@
     "100 лет назад"
    ],
    "preco": "Они сохранились на острове в Арктике.",
-   "obrazok": "mamut"
+   "obrazok": "tvor-mamut"
   },
   {
    "id": "gano",
