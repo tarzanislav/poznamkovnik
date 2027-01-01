@@ -90,3 +90,15 @@ Dielňa počasia (`meteorolog/pocasie.ts`) má jednoduché pravidlá, ktoré id�
 ## Remeselník
 
 Tri dielne. Hrnčiar (`remeselnik/tocenie.ts`): nádoba je obrys so 48 polomermi, hlina sa nestráca (vyššia je užšia), kresba má skutočné osvetlenie a na pomalom telefóne sama zníži rozlíšenie. Predlohu splní podobnosť od 68 %, tri hviezdy od 86 %. Najviac dvanásť nádob ostáva na polici v zariadení. Tkáč (`tkanie.ts`): väzba 8 × 8 a farby osnovy a útoku; `drzi` nepustí väzbu, v ktorej by niť nebola previazaná. Kováč (`kovanie.ts`): železo sa dá tvarovať od 850 do 1250 °C, tyč sa ohýba po úsekoch. Mená nádob, látok a výrobkov (`h-`, `t-`, `k-`) sú uložené v zariadení a po vydaní sa nemenia.
+## Rastliny a huby
+
+`rastliny` (želanie vlastníka z 1. 1. 2027: „rastliny, huby“): prechádzka piatimi krajinami v štyroch ročných obdobiach, herbár (12 bylín a 8 stromov), atlas 10 húb, priraďovanie listu, plodu a kôry k stromom, život slnečnice a kvíz.
+
+- **Bezpečnosť je v kóde, nie v nálade.** `PozorHuby.svelte` je na každej obrazovke, kde je huba (prechádzka, atlas, lístok, časti, dvojice, kvíz), a neposúva sa preč. Pri muchotrávke zelenej je navyše veta o smrteľnom jede a oneskorených príznakoch, číslo pomoci a cesta do Prvej pomoci. Slová „jedlé“ a dávky stráži skúška v piatich jazykoch; preto je kuriatko bez druhového mena. Dvojice učia rozdiel a končia vetou, že jeden znak nestačí; nie sú návodom na zber.
+- **Kresba učí tvar.** `byliny.ts`, `stromy.ts` a `huby.ts` kreslia podľa skutočných znakov (štyri lupienky maku, ihlice borovice po dvoch, oblé laloky duba, rúrky a lupene, prsteň, pošva). Čo ktorá huba má, je v `ZNAKY`. Kto kresbu mení, nech porovná znaky, nie dojem.
+- **Jedna kresba na všetko:** text SVG sa raz zmení na obrázok v pamäti (`obrazy.ts`) a použije sa v herbári, v lupe aj v krajine na plátne.
+- **Krajina** (`krajina.ts`) sa maľuje raz do vrstiev, `scena.ts` ich len posúva, hýbe rastlinami vo vetre a lístím. Kreslí najviac 30-krát za sekundu a po minúte bez dotyku zaspí. Lístie a sneh sa dajú odhrnúť prstom; kto neťahá, ťukne dvakrát na obrys pod krajinou.
+- **Kde čo rastie** je v `data.ts` (`RASTIE`); skúška stráži, že každý druh sa dá nájsť a nič nerastie vo vode. Po prvom náleze sa otvára ročné obdobie podľa dátumu.
+- **Slnečnica** (`zivot.ts`): výrobu cukru určuje najslabšia z troch podmienok (svetlo, voda cez prieduchy, oxid uhličitý), dýcha stále, semienko klíči po tme. Čísla sú zjednodušené a návod to hovorí.
+- Id druhov, `<miesto>-<obdobie>-<druh>`, `hotovo-…`, `strom-…`, `dvojica-…`, `casti-…` a `zivot` sú v zbierke objavov a po vydaní sa nemenia.
+- **Obrázky:** `hra-rastliny.webp` a `hra-huby.webp` (hárok 86) nahradia obrázky v spodnej lište; `hra-rastliny-<druh|list|plod|kora>-<id>.webp` by nahradili jednotlivé kresby, ak raz vzniknú.

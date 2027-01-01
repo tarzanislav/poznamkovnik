@@ -74,7 +74,9 @@ export const CASTI: readonly Cast[] = [
   // Remeselník 38 kB aj s textami: hrnčiarsky kruh s osvetlením bod po bode, krosná, vyhňa a dvanásť nástrojov.
   // Historik 60 kB aj s textami: 150 stavieb, postáv a predmetov, rieka so sedemnástimi zastávkami a šesť výjavov kreslených v kóde
   // namiesto obrázkov; stiahne ho len ten, kto ho otvorí.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 830 },
+  // Rastliny a huby 66 kB aj s textami v piatich jazykoch: dvadsať rastlín, listy, kôra a plody ôsmich stromov, desať húb a dvadsať podôb
+  // krajiny sú kreslené v kóde; ako obrázky by mali vyše 1 MB. Stiahne ich, len kto aktivitu otvorí.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 905 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },

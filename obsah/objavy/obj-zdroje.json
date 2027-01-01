@@ -1288,5 +1288,271 @@
       "odkaz": "https://uwaterloo.ca/computer-museum/early-portable-computers",
       "overene": "neoverene"
     }
+  ],
+  "rastliny": [
+    {
+      "nazov": "Snowdrop",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/snowdrop",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Galanthus nivalis",
+      "kto": "NC State Extension",
+      "odkaz": "https://plants.ces.ncsu.edu/plants/all/galanthus-nivalis/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Floral color change in lungwort",
+      "kto": "Oecologia, Springer",
+      "odkaz": "https://link.springer.com/doi/10.1007/s004420050943",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Cowslip",
+      "kto": "Woodland Trust",
+      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/cowslip/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Taraxacum",
+      "kto": "Encyclopedia of Life",
+      "odkaz": "https://api.eol.org/pages/49106/articles",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Bellis perennis L.",
+      "kto": "Royal Botanic Gardens, Kew",
+      "odkaz": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:184409-1/general-information",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Lily of the Valley",
+      "kto": "Bundesinstitut für Risikobewertung",
+      "odkaz": "https://www.bfr.bund.de/en/risk-communication/dialog-formats/bfr-poisonous-plants-garden/lily-of-the-valley/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Wild garlic",
+      "kto": "AGES, Rakúsko",
+      "odkaz": "https://www.ages.at/en/human/nutrition-food/food-information/wild-garlic",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Why do nettles sting?",
+      "kto": "Woodland Trust",
+      "odkaz": "https://woodlandtrust.org.uk/blog/2019/05/why-do-nettles-sting/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Peacock",
+      "kto": "Woodland Trust",
+      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/animals/butterflies/peacock",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Oxeye daisy",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/wild-flowers/oxeye-daisy/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Papaver rhoeas",
+      "kto": "Museum für Naturkunde Berlin",
+      "odkaz": "https://naturblick.museumfuernaturkunde.berlin/species/portrait/274?lang=en",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Asteraceae: mayweeds",
+      "kto": "Botanical Society of Britain and Ireland",
+      "odkaz": "https://bsbi.org/wp-content/uploads/dlm_uploads/Asteraceae_mayweeds_Crib.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Red clover",
+      "kto": "University of Missouri Extension",
+      "odkaz": "https://extension.missouri.edu/media/wysiwyg/Extensiondata/Pub/pdf/agguides/crops/g04638.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Plantago lanceolata",
+      "kto": "Royal Botanic Gardens Victoria",
+      "odkaz": "https://vicflora.rbg.vic.gov.au/flora/taxon/99cf228a-b007-4cc8-9751-16a9b81b7902",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "English oak",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Common beech",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/common-beech",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zastúpenie drevín v lesoch SR",
+      "kto": "Enviroportál",
+      "odkaz": "https://www.enviroportal.sk/uploads/report/11205.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Small-leaved lime",
+      "kto": "Woodland Trust",
+      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/small-leaved-lime/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Silver birch",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/silver-birch",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Norway maple",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/norway-maple",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Horse chestnut",
+      "kto": "Woodland Trust",
+      "odkaz": "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/horse-chestnut/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Is it a pine, spruce or fir?",
+      "kto": "Ohio State University Extension",
+      "odkaz": "https://ohioline.osu.edu/factsheet/anr-80",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Scots pine",
+      "kto": "Science and Plants for Schools",
+      "odkaz": "https://saps.org.uk/trees/pinus.htm",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Poznávaj stromy",
+      "kto": "Metodicko-pedagogické centrum",
+      "odkaz": "https://archiv.mpc-edu.sk/sites/default/files/publikacie/ml_poznavaj_stromy.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zoznam rastlín, Biologická olympiáda",
+      "kto": "NIVaM",
+      "odkaz": "https://nivam.sk/wp-content/uploads/2024/10/BEmlbot25-aktualizovane.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Parts of a Mushroom",
+      "kto": "New England Botanic Garden",
+      "odkaz": "https://nebg.org/wp-content/uploads/2024/04/Parts-of-a-Mushroom-Handout.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Mushroom structure",
+      "kto": "David Moore, Fungi4Schools",
+      "odkaz": "https://www.davidmoore.org.uk/Assets/fungi4schools/Documentation/WORKSHOP/mushroom_structure_teachers-notes.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Boletus edulis",
+      "kto": "Beaty Biodiversity Museum",
+      "odkaz": "https://explore.beatymuseum.ubc.ca/mushroomsup/B_edulis.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Kozák brezový",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas-hub/Leccinum-scabrum/kozak-brezovy/kozak-brezovy/ID206",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Cantharellus, Hericium a Hydnum",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/~cantharellales.php",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Parasol",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/macrolepiota-procera.php",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Agaricus campestris",
+      "kto": "MykoWeb",
+      "odkaz": "https://mykoweb.com/CAF/species/Agaricus_campestris.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Fly agaric",
+      "kto": "First Nature",
+      "odkaz": "https://www.first-nature.com/fungi/amanita-muscaria.php",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Muchotrávka zelená",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas-hub/Amanita-phalloides/muchotravka-zelena/muchomurka-zelena/ID304",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Muchotrávka zelená a plávka trávovozelená",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas_hub_dvojniky_detail.php?dvojniky_id=10",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Deathcap mushroom",
+      "kto": "Australian National Botanic Gardens",
+      "odkaz": "https://anbg.gov.au/fungi/deathcap.html",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Podhríb žlčový",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas-hub/Tylopilus-felleus/podhrib-zlcovy/hrib-zlucnik/ID490",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Práchnovec kopytovitý",
+      "kto": "Nahuby.sk",
+      "odkaz": "https://www.nahuby.sk/atlas-hub/Fomes-fomentarius/prachnovec-kopytovity/troudnatec-kopytovity/ID516",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "The Iceman’s fungi",
+      "kto": "Mycological Research, Cambridge",
+      "odkaz": "https://cambridge.org/core/journals/mycological-research/article/icemans-fungi/95A3560AB1CA97921C51349A758B4C35",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Ako postupovať pri rôznych otravách",
+      "kto": "Penta Hospitals",
+      "odkaz": "https://pentahospitals.sk/wp-content/uploads/2023/09/eb-omis-001-ako-postupovat-pri-roznych-otravach-a4-v0.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Factors affecting photosynthesis",
+      "kto": "Monash University",
+      "odkaz": "https://www.monash.edu/student-academic-success/biology/photosynthesis/factors-affecting-photosynthesis",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Seed and seedling biology",
+      "kto": "Penn State Extension",
+      "odkaz": "https://extension.psu.edu/seed-and-seedling-biology",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Why sunflowers face east",
+      "kto": "UC Davis",
+      "odkaz": "https://www.ucdavis.edu/curiosity/news/why-sunflowers-face-east",
+      "overene": "neoverene"
+    }
   ]
 }
