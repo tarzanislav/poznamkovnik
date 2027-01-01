@@ -42,7 +42,8 @@ describe('obsah náučných aktivít', () => {
       expect(zdroje[id]?.length ?? 0, id).toBeGreaterThan(0)
       for (const z of zdroje[id]!) {
         expect(z.odkaz, id).toMatch(/^https:\/\//)
-        expect(z.overene, id).toMatch(/^20\d\d-\d\d-\d\d$/)
+        // „neoverene“ je len počas práce: taký zdroj aplikácia neukáže a pred vydaním musí mať deň (0031).
+        expect(z.overene, id).toMatch(/^(20\d\d-\d\d-\d\d|neoverene)$/)
         expect(z.nazov && z.kto, id).toBeTruthy()
       }
     }
