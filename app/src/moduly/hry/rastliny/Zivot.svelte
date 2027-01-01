@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Ako žije slnečnica: slnko sa ťahá po oblohe, zem sa polieva, oxid uhličitý sa pridáva páčkou a rastlina hneď odpovie. -->
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import { konfety, vybuch } from '../iskry'
   import { malyPohyb } from '../pohyb'
+  import { rozrobene } from '../objavy/rozrobene'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
@@ -12,14 +14,23 @@
 
   let { obsah }: { obsah: ObsahRastlin } = $props()
   const t = $derived(htxt().rastliny)
-  let r = $state.raw<Rastlina>(NOVA)
-  let slnko = $state(-0.12)
-  let vzduch = $state(0.3)
+  interface Zahon {
+    readonly r: Rastlina
+    readonly slnko: number
+    readonly vzduch: number
+    readonly fakt: Faza | undefined
+  }
+  const minule = rozrobene.vezmi<Zahon>('slnecnica')
+  let r = $state.raw<Rastlina>(minule?.r ?? NOVA)
+  let slnko = $state(minule?.slnko ?? -0.12)
+  let vzduch = $state(minule?.vzduch ?? 0.3)
   /** Fáza, ktorá sa práve skončila: rastlina počká, kým si človek prečíta prečo. */
-  let fakt = $state<Faza>()
+  let fakt = $state<Faza | undefined>(minule?.fakt)
   let koniec = $state(false)
   const vykon = $derived(fotosynteza(r, { slnko, vzduch }))
   const kvetina = new Kvetina()
+  if (minule) kvetina.skoc(minule.r)
+  onDestroy(() => rozrobene.nechaj('slnecnica', koniec || r === NOVA ? undefined : ({ r, slnko, vzduch, fakt } satisfies Zahon)))
   let platno = $state<HTMLCanvasElement>()
   let plocha = $state<HTMLElement>()
   let bezi = 0
@@ -119,8 +130,10 @@
   const domov = () => ({ x: (plocha?.clientWidth ?? 300) * 0.84, y: (plocha?.clientHeight ?? 400) * 0.3 })
   const miesto = $derived(vcela ?? domov())
   function opeluj() {
+    // Kto medzitým odišiel, pošle včelu znova, keď sa vráti.
+    if (!plocha) return
     const [x, y] = kvetina.hlava
-    const b = plocha!.getBoundingClientRect()
+    const b = plocha.getBoundingClientRect()
     r = opel(r)
     vybuch(b.left + x, b.top + y, { farby: ['#ffd23a', '#ffe98a', '#f5a80f'], pocet: 24 })
     zahrajSilno('hviezda')

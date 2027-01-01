@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Hrnčiar: točenie na kruhu, pálenie v peci a glazúra. Podľa predlohy alebo podľa seba; hotové nádoby ostanú na polici. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
+  import { rozrobene } from '../objavy/rozrobene'
   import Vyhra from '../objavy/Vyhra.svelte'
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
@@ -14,15 +15,26 @@
   let { vzor, uloz, splnil, dalej, polica }: { vzor: Vzor | undefined; uloz: (n: Nadoba, glazura: number, zdobenia: readonly Zdobenie[]) => void; splnil: (v: Vzor, h: number) => void; dalej: () => void; polica: () => void } = $props()
   const t = $derived(htxt().remeselnik)
   const ciel = untrack(() => (vzor ? VZORY[vzor] : undefined))
-  let n = $state.raw<Nadoba>(HRUDA)
-  let historia = $state.raw<readonly Nadoba[]>([])
-  let krok = $state<'toci' | 'pali' | 'zdobi' | 'hotovo'>('toci')
-  let glazura = $state(0)
+  interface NaKruhu {
+    readonly n: Nadoba
+    readonly historia: readonly Nadoba[]
+    readonly vypalena: boolean
+    readonly glazura: number
+    readonly zdobenia: readonly Zdobenie[]
+    readonly vysledok: 0 | 1 | 2 | 3
+  }
+  const kluc = untrack(() => `hrnciar-${vzor ?? 'volne'}`)
+  const minule = rozrobene.vezmi<NaKruhu>(kluc)
+  let n = $state.raw<Nadoba>(minule?.n ?? HRUDA)
+  let historia = $state.raw<readonly Nadoba[]>(minule?.historia ?? [])
+  let krok = $state<'toci' | 'pali' | 'zdobi' | 'hotovo'>(minule?.vypalena ? 'zdobi' : 'toci')
+  let glazura = $state(minule?.glazura ?? 0)
   let farba = $state(5)
   let druh = $state<Ozdoba>('pas')
-  let zdobenia = $state.raw<readonly Zdobenie[]>([])
+  let zdobenia = $state.raw<readonly Zdobenie[]>(minule?.zdobenia ?? [])
   const zhoda = $derived(ciel ? podobnost(n, ciel) : 0)
-  let vysledok = $state<0 | 1 | 2 | 3>(0)
+  let vysledok = $state<0 | 1 | 2 | 3>(minule?.vysledok ?? 0)
+  onDestroy(() => rozrobene.nechaj(kluc, krok === 'hotovo' || (krok === 'toci' && n === HRUDA) ? undefined : ({ n, historia, vypalena: krok !== 'toci', glazura, zdobenia, vysledok } satisfies NaKruhu)))
   const OZDOBY = ['pas', 'vlna', 'bodky', 'listky'] as const
 
   let otocka = 0

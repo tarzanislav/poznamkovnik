@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Jama s nálezom. Skala sa rozbíja kladivkom, piesok sa odmetá štetcom; kto neťahá prstom, čistí tlačidlom Po kúskoch. -->
 <script lang="ts">
-  import { onMount, tick, untrack } from 'svelte'
+  import { onDestroy, onMount, tick, untrack } from 'svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { vybuchZ } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
+  import { rozrobene } from '../objavy/rozrobene'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { animuj, pockaj, zavibruj } from '../pohyb'
   import { htxt } from '../texty.svelte'
@@ -12,7 +13,7 @@
   import { nalezId, obdobie, type ObsahVykopavok } from './data'
   import type { IdKostry } from './kosti'
   import type { B } from './kresba'
-  import { HOTOVO, novaJama, odkryte, omet, podSkalou, poKusku, udri } from './logika'
+  import { HOTOVO, type Jama, novaJama, odkryte, omet, podSkalou, poKusku, udri } from './logika'
   import type { IdNalezu } from './nalezy'
   import Nastroj from './Nastroj.svelte'
   import Obraz from './Obraz.svelte'
@@ -24,20 +25,22 @@
   const t = $derived(htxt().vykopavky)
   const n = untrack(() => nalezId(id)!)
   const o = obdobie(n.obdobie)
-  const jama = novaJama(n.skala, nahodaZo(novyZarodok()))
+  const kluc = untrack(() => `jama-${id}`)
+  const jama = rozrobene.vezmi<Jama>(kluc) ?? novaJama(n.skala, nahodaZo(novyZarodok()))
   const text = $derived(obsah.nalezy[id])
 
   let pole = $state<HTMLDivElement>()
   let platno = $state<HTMLCanvasElement>()
   let sprite = $state<HTMLSpanElement>()
   let velkost = $state(0)
-  let nastroj = $state<'kladivko' | 'stetec'>(jama.platne.length > 0 ? 'kladivko' : 'stetec')
+  let nastroj = $state<'kladivko' | 'stetec'>(jama.platne.some((p) => p.zdravie > 0) ? 'kladivko' : 'stetec')
   let rada = $state('')
-  let percent = $state(0)
+  let percent = $state(Math.min(99, Math.round((odkryte(jama) / HOTOVO) * 100)))
   let najdene = $state(false)
   let karta = $state(false)
   let novy = $state(false)
   let kresba: PlatnoJamy | undefined
+  onDestroy(() => rozrobene.nechaj(kluc, najdene ? undefined : jama))
 
   onMount(() => {
     const k = (kresba = new PlatnoJamy(platno!, jama, o))
