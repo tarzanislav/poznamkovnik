@@ -37,14 +37,14 @@ export const HRY: readonly Hra[] = [
   { id: 'papier', kategoria: 'tvorive', odtien: 24, nahrada: 'symbol-lietadlo', nacitaj: () => import('./papier/Hra.svelte').then(hra), samostatna: true },
   { id: 'izba', kategoria: 'tvorive', odtien: 165, nahrada: 'symbol-kluc', nacitaj: () => import('./izba/Hra.svelte').then(hra), samostatna: true },
   { id: 'pohladnice', kategoria: 'tvorive', odtien: 15, nahrada: 'symbol-obalka', nacitaj: () => import('./pohladnice/Hra.svelte').then(hra), samostatna: true },
-  { id: 'hudba', kategoria: 'tvorive', odtien: 300, nahrada: 'symbol-hudba', nacitaj: () => import('./hudba/Hra.svelte').then(hra), volby: [{ id: 'nalada', moznosti: ['vesela', 'snova', 'vychodna'], obrazky: { vesela: 'symbol-slnko', snova: 'symbol-hviezda', vychodna: 'symbol-mesiac' } }] },
+  { id: 'hudba', kategoria: 'tvorive', odtien: 300, nahrada: 'symbol-hudba', nacitaj: () => import('./hudba/Hra.svelte').then(hra), vopred: ['clen-medved', 'clen-sova'], volby: [{ id: 'nalada', moznosti: ['vesela', 'snova', 'vychodna'], obrazky: { vesela: 'symbol-slnko', snova: 'symbol-hviezda', vychodna: 'symbol-mesiac' } }] },
   { id: 'zahradka', kategoria: 'staram', odtien: 118, nahrada: 'symbol-zahrada', nacitaj: () => import('./zahradka/Hra.svelte').then(hra), samostatna: true },
   { id: 'prvapomoc', kategoria: 'akonato', odtien: 20, nahrada: 'symbol-srdce', nacitaj: () => import('./prvapomoc/Hra.svelte').then(hra), samostatna: true },
   { id: 'akonato', kategoria: 'akonato', odtien: 250, nahrada: 'symbol-maslicka', nacitaj: () => import('./akonato/Hra.svelte').then(hra), samostatna: true },
   { id: 'remeselnik', kategoria: 'objavuj', odtien: 42, nahrada: 'symbol-naradie', nacitaj: () => import('./remeselnik/Hra.svelte').then(hra), samostatna: true },
   { id: 'vykopavky', kategoria: 'objavuj', odtien: 52, nahrada: 'symbol-dinosaurus', nacitaj: () => import('./vykopavky/Hra.svelte').then(hra), samostatna: true },
-  { id: 'elektrina', kategoria: 'objavuj', odtien: 232, nahrada: 'symbol-blesk', nacitaj: () => import('./elektrina/Hra.svelte').then(hra) },
-  { id: 'hydraulika', kategoria: 'objavuj', odtien: 215, nahrada: 'symbol-koleso', nacitaj: () => import('./hydraulika/Hra.svelte').then(hra) },
+  { id: 'elektrina', kategoria: 'objavuj', odtien: 232, nahrada: 'symbol-blesk', nacitaj: () => import('./elektrina/Hra.svelte').then(hra), vopred: [] },
+  { id: 'hydraulika', kategoria: 'objavuj', odtien: 215, nahrada: 'symbol-koleso', nacitaj: () => import('./hydraulika/Hra.svelte').then(hra), vopred: [] },
   { id: 'genetik', kategoria: 'objavuj', odtien: 318, nahrada: 'symbol-biologia', nacitaj: () => import('./genetik/Hra.svelte').then(hra), samostatna: true },
   { id: 'meteorolog', kategoria: 'objavuj', odtien: 226, nahrada: 'symbol-pocasie', nacitaj: () => import('./meteorolog/Hra.svelte').then(hra), samostatna: true },
   { id: 'ornitolog', kategoria: 'objavuj', odtien: 96, nahrada: 'symbol-sova', nacitaj: () => import('./ornitolog/Hra.svelte').then(hra), samostatna: true },
@@ -53,7 +53,7 @@ export const HRY: readonly Hra[] = [
   { id: 'robot', kategoria: 'objavuj', odtien: 190, nahrada: 'symbol-informatika', nacitaj: () => import('./robot/Hra.svelte').then(hra), samostatna: true },
   { id: 'historik', kategoria: 'objavuj', odtien: 52, nahrada: 'symbol-dejepis', nacitaj: () => import('./historik/Hra.svelte').then(hra), samostatna: true },
   { id: 'dielna', kategoria: 'logika', odtien: 178, nahrada: 'symbol-kocky', nacitaj: () => import('./dielna/Hra.svelte').then(hra) },
-  { id: 'stavby', kategoria: 'tvorive', odtien: 72, nahrada: 'symbol-dejepis', nacitaj: () => import('./stavby/Hra.svelte').then(hra) },
+  { id: 'stavby', kategoria: 'tvorive', odtien: 72, nahrada: 'symbol-dejepis', nacitaj: () => import('./stavby/Hra.svelte').then(hra), vopred: [] },
 ]
 
 export const najdiHru = (id: string | undefined): Hra | undefined => HRY.find((h) => h.id === id)

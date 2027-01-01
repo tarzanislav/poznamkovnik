@@ -15,7 +15,7 @@
   import Okno from '../../prvky/Okno.svelte'
   import IkonaHry from './IkonaHry.svelte'
   import { konfety, pripojIskry, zhasni } from './iskry'
-  import { ulozKodHry } from './obrazky'
+  import { obrazok, pripravObrazky, ulozKodHry } from './obrazky'
   import { malyPohyb } from './pohyb'
   import type { Hra, Hrac, KomponentHry, Stol, Vysledok } from './rozhranie'
   import { htxt } from './texty.svelte'
@@ -35,8 +35,12 @@
   onDestroy(otvorZvuky())
   let zaznam = $state.raw<ZaznamHry>()
   void Promise.all([untrack(() => nacitajZaznam(hra)), nacitajZvuk()]).then(([z]) => (zaznam = z))
-  // Kto si hru otvoril, hrá ju potom aj bez internetu, hoci na Hrať ešte neťukol. Neúspech povie až ťuknutie.
-  if (navigator.onLine) void untrack(() => hra.nacitaj()).then(ulozKodHry, () => {})
+  // Neúspech povie až ťuknutie na Hrať. Hry s obrázkami sa vopred nesťahujú: bez nich by sa otvorili napoly.
+  untrack(() => {
+    if (!hra.vopred || !navigator.onLine) return
+    void hra.nacitaj().then(ulozKodHry, () => {})
+    void pripravObrazky(hra.vopred.map(obrazok))
+  })
 
   interface Beh {
     readonly cislo: number

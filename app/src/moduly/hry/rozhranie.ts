@@ -28,6 +28,8 @@ export interface Hra {
   /** Obrázok titulku, kým nie je `hra-titul-<id>.webp`: meno maľovaného obrázka bez prípony. */
   readonly nahrada: string
   readonly nacitaj: () => Promise<KomponentHry>
+  /** Stiahne sa už s úvodom, aby išla bez internetu aj tomu, kto na Hrať ešte neťukol. Zoznam sú mená obrázkov, ktoré k nej patria. */
+  readonly vopred?: readonly string[]
   /** Od najľahšej; prvá možnosť je predvolená, ak `predvolena` nehovorí iné. */
   readonly obtaznosti?: readonly string[]
   readonly predvolena?: string
