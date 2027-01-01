@@ -116,7 +116,7 @@
         c.ellipse(cx, cy, 14, 5, 0, 0, 7)
         c.fill()
       }
-    }, 30)
+    }, () => tka, 30)
 
   function hotovo() {
     tka = false

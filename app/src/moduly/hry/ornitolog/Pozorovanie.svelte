@@ -7,7 +7,7 @@
   import { vybuchZ } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
   import { zbierka } from '../objavy/zbierka.svelte'
-  import { malyPohyb } from '../pohyb'
+  import { malyPohyb, zivaSlucka } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import { bidla, malujKrajinu } from './krajina'
@@ -251,18 +251,17 @@
       }
     })
     r.observe(pole!)
-    let [beh, stare] = [0, performance.now()]
+    let stare = performance.now()
     const tik = (ts: number) => {
-      beh = requestAnimationFrame(tik)
       // Keď sa výhľad nehýbe, stačí tridsať obrázkov za sekundu; pod kartou nemusí bežať nič.
       if (!W || karta || (ts - stare < 30 && !prstom && Math.hypot(kx - x, ky - y) < 0.4)) return
       snimka(Math.min(0.06, (ts - stare) / 1000))
       stare = ts
     }
-    if (!malyPohyb()) beh = requestAnimationFrame(tik)
+    const stoj = malyPohyb() ? undefined : zivaSlucka(tik)
     return () => {
       r.disconnect()
-      cancelAnimationFrame(beh)
+      stoj?.()
       cancelAnimationFrame(rw)
     }
   })

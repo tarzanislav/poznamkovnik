@@ -6,7 +6,7 @@
   import { konfety } from '../iskry'
   import Vyhra from '../objavy/Vyhra.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
-  import { malyPohyb } from '../pohyb'
+  import { malyPohyb, zivaSlucka } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { aparatura, zahraj, zahrajSilno, zvuk } from '../zvuky.svelte'
   import { jav, type Nastavenie, ULOHY_M, zakladna } from './pocasie'
@@ -68,8 +68,7 @@
   const pripoj = (p: HTMLCanvasElement) => {
     const c = p.getContext('2d')!
     let pred = performance.now()
-    let ramec = requestAnimationFrame(function kresli(ted) {
-      ramec = requestAnimationFrame(kresli)
+    return zivaSlucka((ted) => {
       const dt = (ted - pred) / 1000
       // Tridsať obrázkov za sekundu stačí a šetrí batériu.
       if (dt < 0.03) return
@@ -81,7 +80,6 @@
       scena.krok(Math.min(0.12, dt) * (pokojne ? 0.25 : 1))
       scena.kresli(c, w, h)
     })
-    return () => cancelAnimationFrame(ramec)
   }
 
   // ── Objavy a úloha: jav musí chvíľu vydržať, aby ho bolo aj vidno. ──

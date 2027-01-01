@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
-/** Plátno v rozlíšení displeja, ktoré sa kreslí dookola najviac `zaSekundu`-krát. Vráti upratanie. */
-export function ziveplatno(p: HTMLCanvasElement, kresli: (c: CanvasRenderingContext2D, w: number, h: number, dt: number) => void, zaSekundu = 30): () => void {
+import { zivaSlucka } from '../pohyb'
+
+/** Plátno v rozlíšení displeja, ktoré sa kreslí dookola najviac `zaSekundu`-krát a po minúte bez dotyku zaspí (`bdi` ho nenechá). Vráti upratanie. */
+export function ziveplatno(p: HTMLCanvasElement, kresli: (c: CanvasRenderingContext2D, w: number, h: number, dt: number) => void, bdi?: () => boolean, zaSekundu = 30): () => void {
   const c = p.getContext('2d')!
   let pred = performance.now()
-  let ramec = requestAnimationFrame(function krok(ted) {
-    ramec = requestAnimationFrame(krok)
+  return zivaSlucka((ted) => {
     const dt = (ted - pred) / 1000
     if (dt < 0.9 / zaSekundu) return
     pred = ted
@@ -14,8 +15,7 @@ export function ziveplatno(p: HTMLCanvasElement, kresli: (c: CanvasRenderingCont
     c.setTransform(m, 0, 0, m, 0, 0)
     c.clearRect(0, 0, w, h)
     kresli(c, w, h, Math.min(0.1, dt))
-  })
-  return () => cancelAnimationFrame(ramec)
+  }, bdi)
 }
 /** Dielňa v pozadí: omietnutá stena, svetlo z okna zľava a drevený stôl od výšky `stol` (podiel). */
 export function dielna(c: CanvasRenderingContext2D, w: number, h: number, stol: number, noc: boolean, stena: readonly [string, string] = ['#f3dfbf', '#cfa878']): void {

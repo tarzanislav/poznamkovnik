@@ -13,5 +13,28 @@ export async function animuj(prvok: Element | null | undefined, kroky: Keyframe[
 
 export const pockaj = (ms: number): Promise<void> => new Promise((s) => setTimeout(s, malyPohyb() ? 0 : ms))
 
+const DOTYKY = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'visibilitychange'] as const
+/**
+ * Slučka živej kresby. Po minúte bez dotyku zaspí, aby odložený telefón nemíňal batériu, a prvý dotyk ju zobudí; `bdi` ju
+ * nenechá zaspať, kým niečo naozaj beží. Vráti upratanie.
+ */
+export function zivaSlucka(krok: (teraz: number) => void, bdi?: () => boolean, pokoj = 60_000): () => void {
+  let dotyk = performance.now()
+  const dalej = (teraz: number): void => {
+    ramec = performance.now() - dotyk < pokoj || bdi?.() ? requestAnimationFrame(dalej) : 0
+    krok(teraz)
+  }
+  let ramec = requestAnimationFrame(dalej)
+  const zobud = (): void => {
+    dotyk = performance.now()
+    ramec ||= requestAnimationFrame(dalej)
+  }
+  for (const d of DOTYKY) addEventListener(d, zobud, { passive: true, capture: true })
+  return () => {
+    cancelAnimationFrame(ramec)
+    for (const d of DOTYKY) removeEventListener(d, zobud, { capture: true })
+  }
+}
+
 /** Krátke zavibrovanie telefónu pri dôležitom okamihu. */
 export const zavibruj = (vzor: number | number[]): void => void navigator.vibrate?.(vzor)

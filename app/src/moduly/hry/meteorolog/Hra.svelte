@@ -8,6 +8,7 @@
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
+  import { zivaSlucka } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import CoPride from './CoPride.svelte'
@@ -65,8 +66,7 @@
     const c = p.getContext('2d')!
     const cas = setInterval(() => ((i = (i + 1) % PREHLIADKA.length), daj(false)), 6500)
     let pred = performance.now()
-    let ramec = requestAnimationFrame(function kresli(ted) {
-      ramec = requestAnimationFrame(kresli)
+    const stoj = zivaSlucka((ted) => {
       const dt = (ted - pred) / 1000
       if (dt < 0.033) return
       pred = ted
@@ -77,7 +77,7 @@
       s.krok(Math.min(0.12, dt))
       s.kresli(c, w, h)
     })
-    return () => (clearInterval(cas), cancelAnimationFrame(ramec))
+    return () => (clearInterval(cas), stoj())
   }
 </script>
 
