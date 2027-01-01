@@ -33,8 +33,7 @@ const lupene = (r: number): Tvar[] => [3, 2, 1, 0].flatMap((i): Tvar[] => [{ d: 
 const SAKO = '#4b5675'
 const sako: readonly Tvar[] = [
   { d: 'M-500-500H820V720H-500Z', f: SAKO }, { d: Array.from({ length: 46 }, (_, i) => `M${-160 + i * 15} -200L${-320 + i * 15} 440`).join(''), s: '#56628a', w: 2, o: 0.45 },
-  { d: 'M-500-500H96L-28 720H-500Z', f: F.biela }, { d: 'M34-500 20 160 0 720', s: '#d5dced', w: 3 },
-  { d: 'M150-210 62 190 30 720H-60L-34 260 60-500H190Z', f: '#1b1633', o: 0.28, m: 'translate(5 4)' }, ...plocha('M150-210 62 190 30 720H-60L-34 260 60-500H190Z', '#566286'), { d: 'M142-210 55 188 24 700', s: '#8290b8', w: 1.8, c: '5 5' },
+  { d: 'M150-210 62 190 30 720H-500V-500H190Z', f: '#1b1633', o: 0.28, m: 'translate(5 4)' }, ...plocha('M150-210 62 190 30 720H-500V-500H190Z', '#566286'), { d: 'M142-210 55 188 24 700', s: '#8290b8', w: 1.8, c: '5 5' },
 ]
 const lista: readonly Tvar[] = [{ d: 'M112 124 258 110V146L112 160Z', f: '#1b1633', o: 0.3, m: 'translate(2 5)' }, ...plocha('M112 122 258 108V144L112 158Z', '#566286'), { d: 'M118 126 252 113', s: '#8290b8', w: 1.8, c: '5 5' }]
 /** Časť vreckovky, ktorá je vo vrecku a nevidno ju. */
@@ -58,7 +57,7 @@ const nitka = (d: string, w: number): Tvar[] => [{ d, s: '#a9791c', w: w + 2.2 }
 const uplet = (k = 1): Tvar[] => {
   const [sx, sy] = [18 * k, 13 * k]
   let d = ''
-  for (let y = -150; y < 370; y += sy) for (let x = -70; x < 390; x += sx) d += `M${Math.round(x)} ${Math.round(y)}l${5 * k} ${7 * k} ${5 * k}${-7 * k}`
+  for (let y = -190; y < 410; y += sy) for (let x = -70; x < 390; x += sx) d += `M${Math.round(x)} ${Math.round(y)}l${5 * k} ${7 * k} ${5 * k}${-7 * k}`
   return [{ d: 'M-500-500H820V720H-500Z', f: PLET }, { d, s: '#478847', w: 3.4 * k, o: 0.75 }, { d, s: '#8cc685', w: 1.3 * k, o: 0.7, m: 'translate(-1.5 -1.5)' }]
 }
 const [DX, DY] = [160, 110]
@@ -89,7 +88,7 @@ type Rad = { readonly y: number; readonly od: number; readonly po: number }
 const poDlzke = (r: Rad, x: number): boolean => x > Math.min(r.od, r.po) && x < Math.max(r.od, r.po)
 function vazba(zvisle: readonly Tvar[], xs: readonly number[], rady: readonly Rad[], w: number): Tvar[] {
   return [...zvisle, ...rady.flatMap((r, j) => [
-    { d: `M${r.od} ${r.y + w * 0.45}H${r.po}`, s: '#1d1630', w: w + 2, o: 0.2, ostre: true as const }, ...nitka(`M${r.od} ${r.y}H${r.po}`, w),
+    { d: `M${r.od} ${r.y + w * 0.28}H${r.po}`, s: '#1d1630', w: w + 2, o: 0.2, ostre: true as const }, ...nitka(`M${r.od} ${r.y}H${r.po}`, w),
     ...xs.filter((x, i) => !navrchu(j, i) && poDlzke(r, x)).flatMap((x) => ponad(x, r.y, w)),
   ])]
 }
@@ -110,7 +109,7 @@ const ZAPLATA: readonly Rad[] = Array.from({ length: 11 }, (_, j) => {
 /** Drobné stehy okolo dierky z druhého kroku. */
 const stehy: readonly Tvar[] = [{ d: kruh(DX, DY, 78, 70), s: '#a9791c', w: 6, c: '11 10' }, { d: kruh(DX, DY, 78, 70), s: NITKA, w: 3.8, c: '11 10' }]
 /** Okraj dierky zblízka: vľavo a vpravo ešte kus pleteniny. */
-const zblizka: readonly Tvar[] = [...uplet(1.7), { d: 'M26-200C18 20 34 190 24 420H258C250 200 264 30 254-200Z', f: '#dca868', s: '#2f6634', w: 8 }, { d: 'M34 26Q140 4 250 26M34 104Q140 84 250 106M34 190Q140 170 250 192', s: '#c08a4c', w: 3 }]
+const zblizka: readonly Tvar[] = [...uplet(1.7), { d: 'M26-200C18 20 34 190 24 420H258C250 200 264 30 254-200Z', f: '#dca868', s: '#2f6634', w: 8 }, { d: [-130, -52, 26, 105, 190, 268, 346].map((y) => `M34 ${y}Q140 ${y - 21} 250 ${y + 1}`).join(''), s: '#c08a4c', w: 3 }]
 const noznice = (x: number, y: number, u: number, k = 1): Tvar[] => posun(`translate(${x} ${y}) rotate(${u}) scale(${k})`, [
   ...plocha('M0 4-9-52C-7-58-3-56-2-50L8 2Z', '#dfe6f0'), ...plocha('M0 4 9-52C7-58 3-56 2-50L-8 2Z', '#c3cede'), { d: kruh(-12, 22, 9, 12) + kruh(12, 22, 9, 12), s: '#a32632', w: 8.5 }, { d: kruh(-12, 22, 9, 12) + kruh(12, 22, 9, 12), s: F.cervena, w: 6 }, { d: kruh(0, 2, 2.6), f: '#55637a' },
 ])

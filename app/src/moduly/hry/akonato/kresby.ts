@@ -86,7 +86,8 @@ export const RADY: readonly Rada[] = [
   { id: 'pohovor', skupina: 'praca', odtien: 265, obrazok: 'pohovor', titul: 0 },
   { id: 'ziadost', skupina: 'praca', odtien: 175, obrazok: 'ziadost', titul: 5 },
 ]
-const bezZnamienok = (x: string): string => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+/** Bez dĺžňov a bez skrytých rozdeľovníkov, ktoré majú dlhé slová v názvoch. */
+const bezZnamienok = (x: string): string => x.normalize('NFD').replace(/[\p{M}\u00AD]/gu, '').toLowerCase()
 /** Hľadá vo všetkých zadaných textoch bez ohľadu na dĺžne a veľkosť písmen; musí sedieť každé slovo. */
 export function najde(hladane: string, ...texty: readonly string[]): boolean {
   const kde = bezZnamienok(texty.join(' '))

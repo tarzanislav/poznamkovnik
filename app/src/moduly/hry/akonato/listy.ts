@@ -27,7 +27,7 @@ const maslaZoSpagatu: readonly Tvar[] = [
 ]
 const balik: Kroky = [
   () => [...balikTvar(), ...spagat(`M${BX} 110C30 112 20 124 16 150M${BX + BW} 110C290 112 300 124 304 150`), ...spagat(NAPLOCHO), ...sipka([[160, 26], [160, 90]])],
-  () => [...balikTvar(true), ...ZAKLESNUTE.flatMap((d) => spagat(d, 11)), ...rurka('M136 122H160', 11, SPAGAT).map((t): Tvar => ({ ...t, ostre: true })), ...sipka([[204, 150], [216, 110], [204, 60]], F.cervena, 5), ...sipka([[110, 66], [100, 110], [112, 158]], F.cervena, 5)],
+  () => [...balikTvar(true), ...ZAKLESNUTE.flatMap((d) => spagat(d, 11)), ...rurka('M135 122H162', 11, SPAGAT).map((t, i): Tvar => ({ ...t, d: i ? t.d! : 'M137 122H160', ostre: true })), ...sipka([[204, 150], [216, 110], [204, 60]], F.cervena, 5), ...sipka([[110, 66], [100, 110], [112, 158]], F.cervena, 5)],
   () => [...balikTvar(), ...spagat(NAPLOCHO), ...spagat(`M160 ${BY - 1}V76C160 88 172 92 190 88`), ...spagat(`M160 ${BY + BH + 1}V146C160 134 148 130 130 134`), ...sipka([[132, 22], [132, 84]]), ...sipka([[188, 200], [188, 136]])],
   () => [...balikTvar(), ...spagat(`M146 ${BY - 1}V124C146 142 174 142 174 124`), ...spagat(NAPLOCHO), ...spagat('M174 126V100C174 84 190 76 214 68'), ...spagat(`M160 ${BY + BH + 1}V164C160 150 180 148 206 156`), ...sipka([[120, 58], [120, 148], [160, 158], [196, 130], [196, 96]], F.cervena, 5, 20)],
   () => [...balikTvar(), ...spagat(NAPLOCHO), ...spagat(`M160 ${BY}V${BY + BH}`), ...posun('translate(153 110) rotate(90) scale(.5) translate(-160 -112)', lana(AMBULANCNY_TUHY.map((p) => ({ ...p, farba: SPAGAT, body: p.body.slice(2) })), 19)), ...sipka([[118, 52], [84, 30]], F.cervena, 5), ...sipka([[118, 168], [84, 190]], F.cervena, 5), ...pocet(276, 30, '2×', F.modra, 21)],
@@ -39,35 +39,36 @@ const balik: Kroky = [
 const PAPIER = '#fffdf6'
 const ATRAMENT = '#2f3f78'
 const text = (t: string | undefined, x: number, y: number, v: number, f = ATRAMENT): Tvar[] => (t ? [{ t, x, y, v, f, zlava: true }] : [])
+/** Veľkosť písma, pri ktorej sa aj najdlhší riadok zmestí do šírky `w`; azbuka je širšia. */
+const pismo = (riadky: readonly string[], w: number, najviac: number): number => Math.min(najviac, Math.round((w * 10) / (Math.max(1, ...riadky.map((r) => r.length)) * 0.62)) / 10)
 /** Pero, hrot je v `x`, `y`. */
 const pero = (x: number, y: number, k = 1, u = 0): Tvar[] => posun(`translate(${x} ${y}) rotate(${40 + u}) scale(${k})`, [
   { d: 'M-5-14H5V-84C5-90-5-90-5-84Z', f: '#1b1633', o: 0.2, m: 'translate(5 1)' }, ...plocha('M0 0-5-15H5Z', '#dfe6f0'), ...plocha('M-5.500-15H5.500V-80C5.500-88-5.500-88-5.500-80Z', '#2f9a6a'), { d: 'M-5.500-22H5.500M-5.500-56H5.500', s: '#ffd257', w: 4, ostre: true }, { d: 'M-2-28V-50M-2-62V-78', s: '#b6e6cd', w: 2.4 },
 ])
 const zvyrazni = (x: number, y: number, w: number, h: number): Tvar => ({ d: obdlz(x, y, w, h, 5), f: '#ffe28a' })
-const ZNAMKA = [238, 36] as const
 const znamka = (x: number, y: number, u = 0): Tvar[] => posun(`translate(${x} ${y}) rotate(${u})`, [
   { d: obdlz(2, 3, 42, 50), f: '#1b1633', o: 0.22 }, { d: obdlz(0, 0, 42, 50), f: F.biela, s: '#a9a594', w: 1 }, { d: obdlz(0, 0, 42, 50), s: F.biela, w: 5, c: '.1 7' }, { d: obdlz(5, 5, 32, 40), f: '#e0574a' },
   { d: 'M21 38V24M21 34C14 34 11 30 11 26 17 26 21 29 21 34C21 29 25 26 31 26 31 30 28 34 21 34', f: '#8fd096', s: '#e8f7e4', w: 2 }, { d: [0, 1, 2, 3, 4].map((i) => kruh(Math.round(21 + Math.cos(i * 1.257) * 6), Math.round(17 + Math.sin(i * 1.257) * 6), 4)).join(''), f: '#ffd9e2' }, { d: kruh(21, 17, 3.5), f: '#ffc93d' },
 ])
 /** Obálka spredu; `n` je koľko riadkov príjemcu je už napísaných, `teraz` zvýraznený riadok. */
-const obalka = (vzor: readonly string[], o: { readonly n: number; readonly teraz?: number; readonly od?: boolean; readonly odTeraz?: boolean; readonly znamka?: boolean }): Tvar[] => [
+const obalka = (vzor: readonly string[], o: { readonly n: number; readonly teraz?: number; readonly od?: boolean; readonly odTeraz?: boolean }): Tvar[] => [
   { d: obdlz(18, 22, 288, 178, 8), f: '#1b1633', o: 0.2, m: 'translate(2 5)' }, ...plocha(obdlz(16, 20, 288, 178, 8), PAPIER), { d: 'M24 26H290', s: F.biela, w: 4 },
-  ...(o.znamka ? znamka(...ZNAMKA) : [{ d: obdlz(ZNAMKA[0], ZNAMKA[1], 42, 50, 2), s: '#b9b4a2', w: 2, c: '5 5' }]),
-  ...(o.odTeraz ? [zvyrazni(26, 34, 132, 56)] : []), ...(o.od ? vzor.slice(3, 6).flatMap((t, i) => text(t, 32, 48 + i * 17, 12.5)) : []),
-  ...(o.teraz === undefined ? [] : [zvyrazni(136, 106 + o.teraz * 26, 158, 24)]),
-  ...[0, 1, 2].flatMap((i) => (i < o.n ? text(vzor[i], 143, 123.5 + i * 26, 15.5) : [{ d: `M143 ${127 + i * 26}H286`, s: '#cfcab8', w: 2, c: '2 6' }])),
+  { d: obdlz(242, 36, 42, 50, 2), s: '#b9b4a2', w: 2, c: '5 5' },
+  ...(o.odTeraz ? [zvyrazni(25, 33, 154, 58)] : []), ...(o.od ? vzor.slice(3, 6).flatMap((t, i) => text(t, 31, 48 + i * 17, pismo(vzor.slice(3, 6), 146, 12.5))) : []),
+  ...(o.teraz === undefined ? [] : [zvyrazni(118, 106 + o.teraz * 26, 177, 24)]),
+  ...[0, 1, 2].flatMap((i) => (i < o.n ? text(vzor[i], 125, 123.5 + i * 26, pismo(vzor.slice(0, 3), 166, 15.5)) : [{ d: `M125 ${127 + i * 26}H286`, s: '#cfcab8', w: 2, c: '2 6' }])),
 ]
 /** Škatuľa zboku zhora so štítkom na najväčšej stene. */
 const skatula: readonly Tvar[] = [
   tienPod(166, 204, 140, 10), ...plocha('M22 70 62 34H302L262 70Z', '#e3b679'), ...plocha('M262 70 302 34V158L262 200Z', '#b07a42'), ...plocha('M22 70H262V200H22Z', '#d19a5b'), { d: 'M128 70 168 34H188L148 70V92H128Z', f: '#f6e4bd', o: 0.75 }, { d: 'M30 78H254', s: '#eec690', w: 3.4, o: 0.9 },
 ]
 const adresa: Kroky = [
-  (v = []) => [...obalka(v, { n: 1, teraz: 0 }), ...pero(266, 126)],
-  (v = []) => [...obalka(v, { n: 2, teraz: 1 }), ...pero(262, 152)],
-  (v = []) => [...obalka(v, { n: 3, teraz: 2 }), ...pero(286, 180, 0.95)],
-  (v = []) => [...obalka(v, { n: 3, od: true, odTeraz: true }), ...pero(160, 84, 0.72)],
-  (v = []) => [...obalka(v, { n: 3, od: true }), ...znamka(184, 46, -10), ...sipka([[236, 62], [268, 62]], F.cervena, 5)],
-  (v = []) => [...skatula, { d: obdlz(44, 88, 190, 100, 4), f: '#1b1633', o: 0.2, m: 'translate(2 4)' }, ...plocha(obdlz(44, 88, 190, 100, 4), PAPIER), ...v.slice(3, 6).flatMap((t, i) => text(t, 52, 101 + i * 11.5, 9)), ...v.slice(0, 3).flatMap((t, i) => text(t, 104, 144 + i * 17, 13.5)), ...posun('translate(236 52) skewX(-48)', [{ d: obdlz(-30, -13, 60, 26, 2), f: PAPIER, s: '#8f6230', w: 1.4 }, { d: 'M-22-6H6M-22 0H12M-22 6H2', s: '#a9a594', w: 2.6 }, { d: 'M-26-11 26 11M26-11-26 11', s: F.cervena, w: 4.5 }])],
+  (v = []) => [...obalka(v, { n: 1, teraz: 0 }), ...pero(280, 126, 0.6)],
+  (v = []) => [...obalka(v, { n: 2, teraz: 1 }), ...pero(280, 152, 0.6)],
+  (v = []) => [...obalka(v, { n: 3, teraz: 2 }), ...pero(280, 178, 0.6)],
+  (v = []) => [...obalka(v, { n: 3, od: true, odTeraz: true }), ...pero(182, 88, 0.62)],
+  (v = []) => [...obalka(v, { n: 3, od: true }), ...znamka(186, 44, -8), ...sipka([[236, 62], [270, 62]], F.cervena, 5)],
+  (v = []) => [...skatula, { d: obdlz(44, 88, 190, 100, 4), f: '#1b1633', o: 0.2, m: 'translate(2 4)' }, ...plocha(obdlz(44, 88, 190, 100, 4), PAPIER), ...v.slice(3, 6).flatMap((t, i) => text(t, 52, 102 + i * 12, pismo(v.slice(3, 6), 170, 9.5))), ...v.slice(0, 3).flatMap((t, i) => text(t, 92, 147 + i * 16.5, pismo(v.slice(0, 3), 136, 13.5))), ...posun('translate(236 52) skewX(-48)', [{ d: obdlz(-30, -13, 60, 26, 2), f: PAPIER, s: '#8f6230', w: 1.4 }, { d: 'M-22-6H6M-22 0H12M-22 6H2', s: '#a9a594', w: 2.6 }, { d: 'M-26-11 26 11M26-11-26 11', s: F.cervena, w: 4.5 }])],
 ]
 
 // ───────────── veci do práce ─────────────
@@ -99,7 +100,7 @@ const obal = (x: number, y: number, k = 1): Tvar[] => posun(`translate(${x} ${y}
   { d: 'M-52-62H50V68H-52Z', f: '#1b1633', o: 0.22, m: 'translate(4 6)' }, ...plocha(obdlz(-52, -62, 104, 130, 6), '#34508f'), ...plocha(obdlz(-40, -76, 82, 120, 3), PAPIER), ...plocha(kruh(-20, -52, 10), F.kozaA), { d: 'M-32-32C-32-44-8-44-8-32Z', f: '#58b08a' }, riadky(-1, -58, [34, 24, 30], 9), riadky(-32, -20, [66, 52, 60], 9),
   ...plocha('M-52-2 52-22V62C52 66 50 68 46 68H-46C-50 68-52 66-52 62Z', '#4468b4'), { d: 'M-44 6 44-11', s: '#8fb0ea', w: 3, o: 0.8 }, ...posun('translate(20 54) scale(.72)', pero(0, 0, 1, -6)),
 ])
-const MAPA_CESTY = 'M-500 62H820M-500 158H820M78-500V720M214-500V720M78 158 214 62'
+const MAPA_CESTY = 'M-500-78H820M-500 62H820M-500 158H820M-500 296H820M78-500V720M214-500V720M78 158 214 62'
 const spendlik = (x: number, y: number, f: string, obr: readonly Tvar[]): Tvar[] => posun(`translate(${x} ${y})`, [{ d: kruh(2, 2, 11, 4), f: '#1b1633', o: 0.3 }, ...plocha('M0 0C-5-14-21-22-21-38A21 21 0 0 1 21-38C21-22 5-14 0 0Z', f), { d: kruh(0, -38, 14), f: F.biela }, ...posun('translate(0 -38)', obr)])
 const TRASA = 'M40 158H78L214 62H262'
 const tichyTelefon = (x: number, y: number, k: number, u: number): Tvar[] => posun(`translate(${x} ${y}) rotate(${u}) scale(${k})`, [{ d: obdlz(-22, -38, 50, 88, 9), f: '#1b1633', o: 0.24 }, { d: obdlz(-25, -44, 50, 88, 9), f: '#3a3350', s: '#211d36', w: 1.6 }, { d: obdlz(-20, -37, 40, 74, 5), f: '#e9f5ff' }, { d: 'M-13-6H-6L4-15V15L-6 6H-13Z', f: F.tmava, s: F.tmava, w: 2 }, { d: 'M-14-17 15 17', s: '#e9f5ff', w: 9 }, { d: 'M-14-17 15 17', s: F.cervena, w: 5 }])
@@ -110,7 +111,7 @@ const pohovor: Kroky = [
   () => [tienPod(132, 206, 92, 9), ...plocha(obdlz(44, 28, 172, 172, 8), PAPIER), { d: Array.from({ length: 8 }, (_, i) => `M${60 + i * 20} 20V38`).join(''), s: '#8c9bb0', w: 5 }, ...[[84, '?'], [144, '?']].flatMap(([y]): Tvar[] => [...pocet(74, y as number, '?', F.modra, 15), riadky(100, (y as number) - 7, [92, 68], 15, '#8c93a8', 5)]), ...pero(172, 152), ...bublina(272, 58, '?', F.biela, -1, 25)],
   () => [{ d: 'M84 32C84 14 104 14 102 26 100 34 93 34 93 48', s: '#8c93a8', w: 5 }, ...posun('translate(-16 30) scale(.68)', [{ d: 'M92 58 160 30 228 58', s: '#c98d55', w: 10 }, ...kosela('')]), ...posun('translate(8 0)', obal(232, 124, 1.02))],
   () => [
-    { d: 'M-500-500H820V720H-500Z', f: '#eef0dc' }, { d: 'M-500 96C-60 92 20 120 60 112S150 90 176 122 262 128 300 104 520 96 820 110', s: '#9fd6f2', w: 20 }, { d: obdlz(98, 8, 96, 36, 6) + obdlz(236, 176, 66, 60, 6) + obdlz(-60, 176, 116, 60, 6), f: '#bfe3b4' }, { d: obdlz(96, 176, 46, 34, 4) + obdlz(154, 176, 42, 34, 4) + obdlz(20, 16, 40, 32, 4) + obdlz(234, 12, 30, 32, 4), f: '#e3d3ba' },
+    { d: 'M-500-500H820V720H-500Z', f: '#eef0dc' }, { d: 'M-500 96C-60 92 20 120 60 112S150 90 176 122 262 128 300 104 520 96 820 110', s: '#9fd6f2', w: 20 }, { d: obdlz(98, 8, 96, 36, 6) + obdlz(236, 220, 90, 58, 6) + obdlz(-60, 176, 116, 102, 6) + obdlz(234, -60, 90, 54, 6) + obdlz(98, -170, 96, 74, 6) + obdlz(98, 314, 96, 74, 6), f: '#bfe3b4' }, { d: [[96, 176, 46, 34], [154, 176, 42, 34], [96, 226, 100, 50], [20, 16, 40, 32], [234, 12, 30, 32], [10, -56, 50, 50], [98, -58, 42, 46], [152, -58, 42, 46], [14, -160, 46, 62], [234, -160, 60, 62], [14, 316, 46, 62], [236, 316, 60, 62]].map(([x, y, a, b]) => obdlz(x!, y!, a!, b!, 4)).join(''), f: '#e3d3ba' },
     { d: MAPA_CESTY, s: '#d2cdbb', w: 17 }, { d: MAPA_CESTY, s: F.biela, w: 13 }, { d: TRASA, s: F.biela, w: 11 }, { d: TRASA, s: F.cervena, w: 6, c: '1 11' },
     ...spendlik(40, 158, F.modra, [{ d: 'M-8 7V-2L0-9 8-2V7Z', f: F.modra }]), ...spendlik(262, 62, F.cervena, [{ d: 'M-7 8V-7H7V8ZM-3-3h1M2-3h1M-3 2h1M2 2h1', f: F.cervena, s: F.biela, w: 1.6 }]),
     ...plocha(obdlz(206, 120, 104, 88, 14), F.biela), ...hodiny(258, 152, 24, 8, 50), { t: '−10 min', x: 258, y: 199, v: 17, f: F.tmava },

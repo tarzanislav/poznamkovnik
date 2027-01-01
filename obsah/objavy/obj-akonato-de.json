@@ -729,14 +729,14 @@
      "pozn": "Ins Ausland? Dann kommt das Land in Großbuchstaben unter die Adresse des Empfängers."
     },
     {
-     "text": "Beim Paket ist es genauso. Kleb das Etikett auf die größte Seite, nicht über eine Kante.",
-     "pozn": "Alte Aufkleber ziehst du ab oder streichst sie durch. Schreib auch die Telefonnummer des Empfängers dazu."
+     "text": "Beim Paket genauso. Das Etikett kommt auf die größte Seite, nicht über eine Kante.",
+     "pozn": "Zieh alte Aufkleber ab. Schreib auch die Telefonnummer dazu."
     }
    ]
   },
   {
    "id": "pohovor",
-   "nazov": "Vorstellungsgespräch vorbereiten",
+   "nazov": "Vorstellungs­gespräch vorbereiten",
    "veta": "Gut vorbereitet bist du ruhiger",
    "kroky": [
     {

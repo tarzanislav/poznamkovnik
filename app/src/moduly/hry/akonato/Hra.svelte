@@ -77,7 +77,7 @@
       {/key}
     </Obrazovka>
   {:else}
-    {@const vidno = RADY.filter((r) => !hladane.trim() || najde(hladane.trim(), ...o.rady.filter((x) => x.id === r.id).flatMap((x) => [x.nazov, x.veta, ...x.kroky.map((k) => k.text)])))}
+    {@const vidno = RADY.filter((r) => !hladane.trim() || najde(hladane.trim(), ...o.rady.filter((x) => x.id === r.id).flatMap((x) => [x.nazov, x.veta, ...x.kroky.flatMap((k) => [k.text, k.pozn ?? ''])])))}
     <Obrazovka id="akonato">
       <div class="hladaj">
         <input class="pole" type="search" bind:value={hladane} placeholder={t.hladat} aria-label={t.hladat} enterkeyhint="search" autocomplete="off" />
@@ -211,15 +211,16 @@
   }
   .popis {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     align-content: start;
     padding: 9px 12px 12px;
     line-height: 1.25;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   .popis b {
     font-size: min(var(--p-3), 7vw);
-    overflow-wrap: break-word;
-    hyphens: auto;
   }
   .ma {
     position: absolute;

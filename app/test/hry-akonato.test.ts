@@ -173,5 +173,6 @@ describe('obsah rád', () => {
     expect(najde('sluc drac', 'Dračia slučka')).toBe(true)
     expect(najde('ГАЛСТУК', 'Галстук: простой узел')).toBe(true)
     expect(najde('kravata motyl', 'Kravata: štvorka')).toBe(false)
+    expect(najde('собеседование', 'Собесе\u00ADдование')).toBe(true)
   })
 })
