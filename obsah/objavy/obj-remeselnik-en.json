@@ -1,0 +1,186 @@
+{
+ "remesla": {
+  "kovac": {
+   "nazov": "Blacksmith",
+   "nastroj": "Anvil and hammer.",
+   "text": "Shapes iron while it glows. Once it cools, it has to go back into the fire."
+  },
+  "hrnciar": {
+   "nazov": "Potter",
+   "nastroj": "Potter’s wheel.",
+   "text": "The clay spins and the hands only guide it. Then it goes into the kiln."
+  },
+  "tkac": {
+   "nazov": "Weaver",
+   "nastroj": "Shuttle.",
+   "text": "Carries the thread from side to side between the stretched threads."
+  },
+  "stolar": {
+   "nazov": "Joiner",
+   "nastroj": "Plane.",
+   "text": "Its blade takes off a thin shaving and leaves the board smooth."
+  },
+  "vcelar": {
+   "nazov": "Beekeeper",
+   "nastroj": "Smoker.",
+   "text": "When there is smoke, bees fill up on honey and become calmer."
+  },
+  "mlynar": {
+   "nazov": "Miller",
+   "nastroj": "Millstones.",
+   "text": "The lower one stands still, the upper one turns, and grain becomes flour between them."
+  },
+  "rezbar": {
+   "nazov": "Woodcarver",
+   "nastroj": "Chisel.",
+   "text": "Takes wood away bit by bit until a statue is left."
+  },
+  "kosikar": {
+   "nazov": "Basket maker",
+   "nastroj": "Willow rods.",
+   "text": "They are soaked before weaving so that they bend and do not break."
+  },
+  "pekar": {
+   "nazov": "Baker",
+   "nastroj": "Baker’s peel.",
+   "text": "Its long handle slides the bread deep into the hot oven."
+  },
+  "debnar": {
+   "nazov": "Cooper",
+   "nastroj": "Barrel with hoops.",
+   "text": "It holds without glue: iron hoops squeeze the boards together."
+  },
+  "sklar": {
+   "nazov": "Glassblower",
+   "nastroj": "Blowpipe.",
+   "text": "A hollow pipe for blowing into hot glass as if into a bubble."
+  },
+  "obuvnik": {
+   "nazov": "Shoemaker",
+   "nastroj": "Last and hammer.",
+   "text": "The last has the shape of a foot and the shoe is sewn on it."
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Why does a smith hammer iron while it glows?",
+   "moznosti": [
+    "Hot iron can be shaped",
+    "It looks nicer",
+    "It is lighter then"
+   ],
+   "preco": "Cold iron only rings and may crack."
+  },
+  {
+   "id": "q2",
+   "otazka": "What does the kiln do to clay?",
+   "moznosti": [
+    "Hardens it for good",
+    "Melts it into water",
+    "It turns soft again after cooling"
+   ],
+   "preco": "Fired clay is ceramic. Water can no longer soften it."
+  },
+  {
+   "id": "q3",
+   "otazka": "What is the warp?",
+   "moznosti": [
+    "Threads stretched along the cloth",
+    "Dye for cloth",
+    "A decorative edge"
+   ],
+   "preco": "A second thread crosses the warp. It is called the weft."
+  },
+  {
+   "id": "q4",
+   "otazka": "What is glass made of?",
+   "moznosti": [
+    "Mostly sand",
+    "Ice",
+    "Clear clay"
+   ],
+   "preco": "Sand and other ingredients melt at over a thousand degrees."
+  },
+  {
+   "id": "q5",
+   "otazka": "What holds a wooden barrel together?",
+   "moznosti": [
+    "Iron hoops",
+    "Glue",
+    "Nails"
+   ],
+   "preco": "Wet wood also swells and closes the gaps."
+  },
+  {
+   "id": "q6",
+   "otazka": "What is the glaze on a pot for?",
+   "moznosti": [
+    "To keep water from seeping through",
+    "To make it lighter",
+    "To make it unbreakable"
+   ],
+   "preco": "It is a thin layer of glass that melts over the clay in the kiln."
+  },
+  {
+   "id": "q7",
+   "otazka": "Why are willow rods soaked before weaving?",
+   "moznosti": [
+    "So that they bend and do not break",
+    "To make them heavier",
+    "To make them green"
+   ],
+   "preco": "When the basket dries, it stays firm in the shape it was given."
+  },
+  {
+   "id": "q8",
+   "otazka": "How is blueprint cloth made?",
+   "moznosti": [
+    "The pattern is covered and the rest of the cloth turns blue",
+    "The pattern is drawn in blue",
+    "The pattern is sewn with blue thread"
+   ],
+   "preco": "Where the protective paste was printed, the cloth stays white. The craft is on the UNESCO heritage list."
+  },
+  {
+   "id": "q9",
+   "otazka": "What did a tinker from Slovakia do?",
+   "moznosti": [
+    "Mended pots with wire",
+    "Built fences",
+    "Made strings"
+   ],
+   "preco": "Tinkers from Slovakia walked all over Europe. Their wire craft is on the UNESCO heritage list."
+  },
+  {
+   "id": "q10",
+   "otazka": "What is quenching?",
+   "moznosti": [
+    "Cooling red-hot steel quickly",
+    "Cleaning iron",
+    "Painting metal"
+   ],
+   "preco": "It makes the steel hard."
+  },
+  {
+   "id": "q11",
+   "otazka": "Who was a journeyman?",
+   "moznosti": [
+    "A trained craftsman who was not yet a master",
+    "The owner of a workshop",
+    "A customer who paid in advance"
+   ],
+   "preco": "First came the apprentice, then the journeyman, and after an exam the master."
+  },
+  {
+   "id": "q12",
+   "otazka": "Why are jeans lighter on the inside?",
+   "moznosti": [
+    "Only the warp threads are blue",
+    "They faded from wearing",
+    "They were dyed only on the outside"
+   ],
+   "preco": "The weft is white, and in a twill weave it shows mostly on the back."
+  }
+ ]
+}

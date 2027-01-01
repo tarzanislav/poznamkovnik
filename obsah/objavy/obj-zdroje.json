@@ -798,5 +798,25 @@
       "odkaz": "https://www.shmu.sk/",
       "overene": "neoverene"
     }
+  ],
+  "remeselnik": [
+    {
+      "nazov": "Ústredie ľudovej umeleckej výroby",
+      "kto": "ÚĽUV",
+      "odkaz": "https://uluv.sk/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Drotárstvo, wire craft and art",
+      "kto": "UNESCO",
+      "odkaz": "https://ich.unesco.org/en/RL/drotarstvo-wire-craft-and-art-01478",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Blaudruck, Modrotisk, Kékfestés, Modrotlač",
+      "kto": "UNESCO",
+      "odkaz": "https://ich.unesco.org/en/RL/blaudruck-modrotisk-kekfestes-modrotlac-resist-block-printing-and-indigo-dyeing-in-europe-01365",
+      "overene": "neoverene"
+    }
   ]
 }
