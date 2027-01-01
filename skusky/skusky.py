@@ -6398,6 +6398,42 @@ def skuska_hry(s: Skuska) -> None:
     cakaj(lambda: re.search(r"Ťahy\s*1", z.s.locator(".udaje").inner_text()), "jeden ťah", 5)
     s.ok("pexeso ráta ťahy")
 
+    # Pyramída: podľa pomoci zmizne dvojica alebo kráľ a dá sa vrátiť.
+    otvor("pyramida")
+    hraj()
+    ostava = lambda: z.s.locator(".karta[data-k]:not(.tichy)").count()  # noqa: E731
+    cakaj(lambda: ostava() == 52, "52 kariet na stole", 10)
+    z.s.wait_for_timeout(1700)
+    for _ in range(40):
+        z.tl("Pomoc").click()
+        z.s.locator(".sukno .rada").first.wait_for()
+        for k in z.s.locator(".karta.rada").evaluate_all("(k) => k.map((x) => x.dataset.k)"):
+            z.s.locator(f".karta[data-k='{k}']").evaluate("(e) => e.click()")
+        if ostava() < 52:
+            break
+    s.over(ostava() in (50, 51), "pyramída: pomoc nájde dvojicu so súčtom 13 alebo kráľa")
+    z.tl("Vrátiť").click()
+    cakaj(lambda: ostava() == 52, "karty sú späť", 5)
+
+    # Mlyn vo dvojici: tretí kameň v rade spraví mlyn, zoberie sa jeden súperov a všetko sa dá vrátiť.
+    otvor("mlyn")
+    z.s.get_by_role("radio", name="2", exact=True).check(force=True)
+    hraj()
+    bod = lambda p: z.s.locator(f"[data-bod='{p}']")  # noqa: E731
+    for p in (0, 9, 1, 10, 2):
+        bod(p).click()
+    s.over(z.s.locator(".bod.branie").count() == 2, "mlyn: po troch v rade sa ponúkne, čo sa dá zobrať")
+    bod(9).click()
+    cakaj(lambda: z.s.locator(".figura:not(.prec)").count() == 4, "kameň je zobratý", 5)
+    z.tl("Vrátiť").click()
+    cakaj(lambda: z.s.locator(".figura:not(.prec)").count() == 4 and z.s.locator(".bod.branie").count() == 0, "ťah je späť", 5)
+    bod(5).click()
+    z.s.wait_for_timeout(1000)
+    z.obnov_stranku()
+    z.tl(re.compile("^Pokračovať"), presne=False).click()
+    cakaj(lambda: z.s.locator(".figura:not(.prec)").count() == 5, "rozohraný mlyn", 10)
+    s.ok("rozohraný mlyn ostal v zariadení")
+
     # Had narazí sám, keď ho nikto neotočí.
     otvor("had")
     hraj("Rýchla")
