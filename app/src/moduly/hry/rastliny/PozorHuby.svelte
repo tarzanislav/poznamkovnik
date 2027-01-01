@@ -10,7 +10,7 @@
 
 <div class="pozor" class:cervena={zelena} role="note">
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.200 22 20.500H2Z" fill="#ffcf3d" stroke="#8a5200" stroke-width="1.600" stroke-linejoin="round" /><path d="M12 9.500v5M12 17.600v.1" stroke="#5a3300" stroke-width="2.200" stroke-linecap="round" /></svg>
-  {#if zelena}<p class="zelena">{t.zelenaVeta} {t.otrava} <button type="button" onclick={() => chod('hry', 'prvapomoc')}>{t.prvaPomoc}</button></p>{:else}<p><b>{t.hubyVeta}</b></p>{/if}
+  {#if zelena}<p class="zelena">{t.zelenaVeta} <b>{t.otrava}</b> {t.otravaPovedz} <button type="button" onclick={() => chod('hry', 'prvapomoc')}>{t.prvaPomoc}</button></p>{:else}<p><b>{t.hubyVeta}</b></p>{/if}
 </div>
 
 <style>

@@ -117,11 +117,16 @@ describe('huby a bezpečnosť', () => {
   })
   it('veta o nezbieraní, smrteľná muchotrávka a číslo pomoci sú v každom jazyku', () => {
     const meno = { sk: /muchotrávka zelená/i, cs: /muchomůrka zelená/i, en: /death cap/i, de: /knollenblätterpilz/i, ru: /бледная поганка/i }
+    const huba = { sk: /h[uú]b/gi, cs: /houb|hub /gi, en: /mushroom/gi, de: /pilz/gi, ru: /гриб/gi }
     for (const j of JAZYKY) {
       const t = TEXTY[j].rastliny
       expect(t.hubyVeta.length, j).toBeGreaterThan(20)
       expect(t.otrava, j).toContain('112')
       expect(t.otrava.includes('155'), j).toBe(j === 'sk' || j === 'cs')
+      // Volá sa záchranka a povie sa jej, o akú hubu ide; iné číslo by človeka zdržalo.
+      expect(`${t.otrava} ${t.otravaPovedz}`.replace(/\b(155|112)\b/g, ''), j).not.toMatch(/\d/)
+      expect(t.otrava, j).toMatch(huba[j])
+      expect(t.otravaPovedz.match(huba[j])?.length, j).toBeGreaterThanOrEqual(2)
       expect(t.zelenaVeta, j).toMatch(meno[j])
       expect(obsah(j).druhy.zelena.nazov, j).toMatch(meno[j])
     }
