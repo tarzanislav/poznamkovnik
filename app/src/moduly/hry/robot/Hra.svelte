@@ -74,7 +74,8 @@
           <h2>{t.uvitanie}</h2>
           <p class="pas" role="img" aria-label={t.hotovych(hotovych, ULOHY.length)}><i style:width="{(hotovych / ULOHY.length) * 100}%"></i></p>
           <p class="cisla male">{t.hotovych(hotovych, ULOHY.length)}</p>
-          <button type="button" class="tl hlavne siroke" onclick={() => otvor(odporucana.id)}><IkonaHry meno="hrat" velkost={22} />{hotovych === 0 ? t.zacat : t.pokracovat}: {o.ulohy[odporucana.id]!.nazov}</button>
+          {#if odporucana}<button type="button" class="tl hlavne siroke" onclick={() => otvor(odporucana.id)}><IkonaHry meno="hrat" velkost={22} />{hotovych === 0 ? t.zacat : hotovych < ULOHY.length ? t.pokracovat : t.lepsie}: {o.ulohy[odporucana.id]!.nazov}</button>
+          {:else}<button type="button" class="tl hlavne siroke" onclick={() => (kde = 'kviz')}>{htxt().objavy.kviz}</button>{/if}
         </div>
       </section>
 
@@ -92,7 +93,7 @@
                 <ol>
                   {#each k.ulohy as x (x.id)}
                     {@const h = postup.hviezdy[x.id] ?? 0}
-                    <li><button type="button" class:hotova={h > 0} class:dalsia={x.id === odporucana.id && h === 0} aria-label="{cislo(ULOHY.indexOf(x))}. {o.ulohy[x.id]!.nazov}{h ? `, ${t.hviezd(h)}` : ''}" title={o.ulohy[x.id]!.nazov} onclick={() => otvor(x.id)}>
+                    <li><button type="button" class:hotova={h > 0} class:dalsia={x === odporucana && h === 0} aria-label="{cislo(ULOHY.indexOf(x))}. {o.ulohy[x.id]!.nazov}{h ? `, ${t.hviezd(h)}` : ''}" title={o.ulohy[x.id]!.nazov} onclick={() => otvor(x.id)}>
                       <b class="cisla">{cislo(ULOHY.indexOf(x))}</b>
                       <span aria-hidden="true">{#each [1, 2, 3] as n (n)}<i class:ma={h >= n}></i>{/each}</span>
                     </button></li>

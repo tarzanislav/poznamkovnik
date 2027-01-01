@@ -616,7 +616,7 @@ export const de: TextyHier = {
     polica: { dopredu: 'Vorwärts', vlavo: 'Links', vpravo: 'Rechts', vezmi: 'Nimm', vloz: 'Ablegen', otvor: 'Öffnen', opakuj: 'Mehrmals', kym: 'Solange', ak: 'Wenn', akinak: 'Wenn, sonst', zavolaj: 'Mein Befehl', nula: 'n = 0', plus: 'n + 1' },
     def: 'Mein Befehl macht',
     inak: 'Sonst',
-    ked: { volno: 'vor mir frei ist', prekazka: 'vor mir nicht frei ist', vlavo: 'links frei ist', vpravo: 'rechts frei ist', vec: 'hier etwas liegt', nieciel: 'ich nicht am Ziel bin', brana: 'vor mir ein Tor ist', mam: 'ich Teile habe' },
+    ked: { volno: 'vorn ist frei', prekazka: 'vorn ist nicht frei', vlavo: 'links ist frei', vpravo: 'rechts ist frei', vec: 'hier liegt etwas', nieciel: 'noch nicht am Ziel', brana: 'vorn ist ein Tor', mam: 'ich habe Teile' },
     podmienka: 'Bedingung',
     kolkokrat: 'Wie oft',
     krat: (n: number) => `${n}-mal`,

@@ -306,10 +306,13 @@ describe('postup a obsah', () => {
     expect(overPostup({ hviezdy: { krok: 3, nieco: 3, most: 9 }, programy: { krok: 'forward()', most: 4 }, kod: true, jazyk: 'js', rychlost: 7 })).toEqual({ hviezdy: { krok: 3 }, programy: { krok: 'forward()' }, kod: true, jazyk: 'js', rychlost: 0 })
   })
   it('karta príde po celej kapitole, jednu úlohu smie človek vynechať', () => {
-    const cyklus = ULOHY.filter((u) => u.pojem === 'cyklus').map((u) => u.id)
+    const ulohy = ULOHY.filter((u) => u.pojem === 'cyklus')
+    const cyklus = ulohy.map((u) => u.id)
     const s = (ids: string[]) => ({ ...ZACIATOK, hviezdy: Object.fromEntries(ids.map((i) => [i, 1])) })
-    expect(naucil(s(cyklus.slice(2)), 'cyklus')).toBe(false)
-    expect(naucil(s(cyklus.slice(1)), 'cyklus')).toBe(true)
+    expect(naucil(s(cyklus.slice(2)), ulohy.at(-1)!)).toBe(false)
+    expect(naucil(s(cyklus.slice(1)), ulohy.at(-1)!)).toBe(true)
+    expect(naucil(s(cyklus.slice(0, -1)), ulohy.at(-2)!)).toBe(false)
+    expect(naucil(s(cyklus), ulohy[0]!)).toBe(true)
   })
   it('každý jazyk má znenie každej úlohy, karty a chyby a aspoň dvanásť otázok', () => {
     const KODY = ['znak', 'dvojbodka', 'zatvorka', 'nerozumiem', 'podpora', 'rovnaSa', 'chybaOdsadenie', 'odsadenieNavyse', 'odsadenieNesedi', 'inakSamo', 'meno', 'prazdnaPremenna', 'bezZatvoriek', 'argumenty', 'cislo', 'nula', 'rekurzia', 'velke', 'mimoCyklu']

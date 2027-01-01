@@ -12,7 +12,7 @@ export interface Postup {
   readonly jazyk: 'py' | 'js'
   readonly rychlost: number
 }
-export const RYCHLOSTI = [1, 2, 5] as const
+export const RYCHLOSTI = [1, 3, 8] as const
 export const ZACIATOK: Postup = { hviezdy: {}, programy: {}, kod: false, jazyk: 'py', rychlost: 0 }
 
 /** Čo nie je v poriadku alebo patrí úlohe, ktorá už nie je, sa vynechá. */
@@ -38,12 +38,14 @@ export const hviezd = (u: Uloha, m: number): 1 | 2 | 3 => (m <= u.najlepsie ? 3 
 export const KARTY = ['postupnost', 'cyklus', 'podmienka', 'funkcia', 'premenna', 'ladenie'] as const satisfies readonly Pojem[]
 export type Karta = (typeof KARTY)[number]
 export const jeKarta = (p: Pojem): p is Karta => (KARTY as readonly Pojem[]).includes(p)
-/** Jednu úlohu smie človek preskočiť. */
-export const naucil = (p: Postup, pojem: Pojem): boolean => {
-  const u = ULOHY.filter((x) => x.pojem === pojem)
-  return u.filter((x) => p.hviezdy[x.id]).length >= u.length - 1
+/** Celá kapitola je hotová; kto práve vyriešil jej poslednú úlohu, smel jednu inú preskočiť. */
+export const naucil = (p: Postup, prave: Uloha): boolean => {
+  const u = ULOHY.filter((x) => x.pojem === prave.pojem)
+  const chyba = u.filter((x) => !p.hviezdy[x.id]).length
+  return chyba === 0 || (chyba === 1 && u.at(-1) === prave)
 }
-export const dalsia = (p: Postup): Uloha => ULOHY.find((u) => !p.hviezdy[u.id]) ?? ULOHY[0]!
+/** Prvá nevyriešená, potom prvá bez troch hviezd. */
+export const dalsia = (p: Postup): Uloha | undefined => ULOHY.find((u) => !p.hviezdy[u.id]) ?? ULOHY.find((u) => p.hviezdy[u.id]! < 3)
 export const KAPITOLY = POJMY.map((pojem) => ({ pojem, ulohy: ULOHY.filter((u) => u.pojem === pojem) }))
 
 /** Ten istý nápad v dvoch jazykoch na kartu. */

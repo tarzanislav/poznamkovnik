@@ -367,7 +367,7 @@ export function poza({ dej, cas, oslava }: Obraz): Poza {
       break
     }
     case 'voda':
-      chod(plynulo(Math.min(1, t / 0.4)) * 0.86)
+      chod(plynulo(Math.min(1, t / 0.4)) * (dx ? 0.74 : 0.9))
       p.z = t < 0.4 ? obluk(t / 0.4) * 0.24 : 0
       p.voda = t < 0.4 ? 0 : Math.min(1, (t - 0.4) / 0.14) * (0.9 + Math.sin(cas * 3) * 0.06)
       p.nalada = t < 0.3 ? 'pokoj' : 'mokry'
@@ -564,7 +564,9 @@ export class Kreslic {
   #robot(k: K, p: Poza, o: Obraz): void {
     const m = this.#m
     const c = m.w * 1.06
-    const [x, y] = this.stred(p.x, p.y)
+    const [x, y0] = this.stred(p.x, p.y)
+    // Hladina je nižšie než tráva; kto spadne za ostrov, tomu ju zakryje jeho breh, preto tam robot ostane vyššie.
+    const y = y0 + (p.smer === 0 ? 0 : Math.min(1, p.voda) * m.d * 0.6)
     const zem = y + m.h * 0.27
     if (p.voda === 0) this.#tien(k, x + m.w * 0.06, zem, m.w * (0.42 - p.z * 0.3), 0.36 - p.z * 0.3)
     k.save()

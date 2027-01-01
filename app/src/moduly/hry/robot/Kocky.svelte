@@ -37,6 +37,10 @@
   const ciara = $derived(upravuje ? riadokMiesta(riadky, kurzor) : undefined)
   const blok = $derived(vybrany === undefined ? undefined : najdi(program, vybrany))
 
+  /** Program, ktorý vznikol tu; iný prišiel zvonka (riešenie, vrátenie) a pokračuje sa na jeho konci. */
+  let moj = untrack(() => program)
+  const daj = (p: Program) => zmena((moj = p))
+
   let zoznam = $state<HTMLElement>()
   $effect(() => {
     const k = aktivny ?? zly
@@ -47,7 +51,7 @@
     void program
     untrack(() => {
       if (vybrany !== undefined && !najdi(program, vybrany)) vybrany = undefined
-      if (!riadokMiesta(riadky, kurzor)) kurzor = { kde: 'hlavny', i: program.hlavny.length }
+      if (program !== moj || !riadokMiesta(riadky, kurzor)) kurzor = { kde: 'hlavny', i: program.hlavny.length }
     })
   })
 
@@ -55,7 +59,7 @@
   function pridaj(d: Druh, m: Miesto = kurzor) {
     if (uloha.strop !== undefined && pocet(program) >= uloha.strop) return plne()
     const b = novyBlok(d, uloha.podmienky?.[0])
-    zmena(vloz(program, m, b))
+    daj(vloz(program, m, b))
     kurzor = obsahuje(b) ? { kde: b.id, i: 0 } : { ...m, i: m.i + 1 }
     vybrany = undefined
     zahraj('poloz')
@@ -77,7 +81,7 @@
   function zmaz() {
     if (vybrany === undefined) return
     const m = kdeJe(program, vybrany)!
-    zmena(bez(program, vybrany))
+    daj(bez(program, vybrany))
     kurzor = m
     vybrany = undefined
     zahraj('spat')
@@ -86,12 +90,12 @@
     if (vybrany === undefined) return
     const p = posun(program, vybrany, o)
     if (p === program) return
-    zmena(p)
+    daj(p)
     const m = kdeJe(p, vybrany)!
     kurzor = { ...m, i: m.i + 1 }
     zahraj('vyber')
   }
-  const nastav = (id: number, co: Parameters<typeof zmen>[2]) => (zmena(zmen(program, id, co)), zahraj('vyber'))
+  const nastav = (id: number, co: Parameters<typeof zmen>[2]) => (daj(zmen(program, id, co)), zahraj('vyber'))
 
   // ───────── Ťahanie ─────────
   interface Tah {
@@ -142,7 +146,7 @@
     if (druh && kam) pridaj(druh, kam)
     else if (id !== undefined && kam) {
       const p = presun(program, id, kam)
-      if (p !== program) (zmena(p), zahraj('poloz'))
+      if (p !== program) (daj(p), zahraj('poloz'))
       const m = kdeJe(p, id)!
       kurzor = { ...m, i: m.i + 1 }
     } else if (id !== undefined) {
@@ -201,7 +205,7 @@
 
 <div class="kocky" class:s-kodom={jazyk}>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
-  <div class="zoznam" bind:this={zoznam} role="group" aria-label={t.program} onclick={(e) => e.target === e.currentTarget && upravuje && ((vybrany = undefined), (kurzor = { kde: 'hlavny', i: program.hlavny.length }))}>
+  <div class="zoznam" bind:this={zoznam} style:--hl={Math.max(...riadky.map((r) => r.uroven))} role="group" aria-label={t.program} onclick={(e) => e.target === e.currentTarget && upravuje && ((vybrany = undefined), (kurzor = { kde: 'hlavny', i: program.hlavny.length }))}>
     {#each riadky as r, i (r.kluc)}
       {@const s = r.druh === 'def' ? 'vlastny' : r.blok ? skupina(r.blok.druh) : ''}
       {@const c = tah?.ide ? ciel : ciara}
@@ -211,7 +215,7 @@
           {#each pruhy[i]! as p, j (j)}<i class="pruzok {p}"></i>{/each}
           {#if r.druh === 'blok' || r.druh === 'inak' || r.druh === 'def'}
             <div class="blok {s}" class:vybrany={r.druh === 'blok' && vybrany === r.blok!.id} class:hlava={r.druh === 'def' || r.druh === 'inak' || r.blok?.telo}>
-              <button type="button" class="ovladac" aria-pressed={r.druh === 'blok' ? vybrany === r.blok!.id : undefined} onpointerdown={(e) => e.pointerType === 'mouse' && r.druh === 'blok' && dole(e, { id: r.blok!.id })} onclick={klik(() => vyber(r))} onkeydown={(e) => klaves(e, r)}>
+              <button type="button" class="ovladac" aria-pressed={r.druh === 'blok' ? vybrany === r.blok!.id : undefined} onpointerdown={(e) => (e.pointerType === 'mouse' || jazyk) && r.druh === 'blok' && dole(e, { id: r.blok!.id })} onclick={klik(() => vyber(r))} onkeydown={(e) => klaves(e, r)}>
                 <span class="znak"><IkonaBloku druh={r.druh === 'def' ? 'def' : r.druh === 'inak' || r.blok!.inak ? 'akinak' : r.blok!.druh} /></span><span class="slovo">{nazov(r)}</span>
               </button>
               {#if r.druh === 'blok'}<span class="volby">{@render volby(r.blok!)}</span>
@@ -311,7 +315,7 @@
   }
   .ovladac {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 62px;
     align-items: center;
     gap: 8px;
     min-width: 44px;
@@ -345,6 +349,7 @@
     flex: 0 1 auto;
     align-items: center;
     min-width: 0;
+    max-width: 62%;
   }
   select {
     min-width: 0;
@@ -509,13 +514,28 @@
     max-width: 46cqw;
     background-color: #fff;
   }
+  /* Stredne široko: kocka má značku a slovo, na čo sa pýta, je vidno v kóde a mení sa v lište. */
+  @container (min-width: 461px) and (max-width: 660px) {
+    .s-kodom .radok {
+      grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    }
+    .s-kodom :is(.volby, .chvat) {
+      display: none;
+    }
+    .s-kodom .ovladac {
+      touch-action: none;
+    }
+    .s-kodom .volby-listy {
+      display: flex;
+    }
+  }
   /* Na telefóne pri kóde ostanú z kociek len značky a kód dostane zvyšok. */
   @container (max-width: 460px) {
     .s-kodom .radok {
       grid-template-columns: auto minmax(0, 1fr);
     }
     .s-kodom .lavy {
-      width: calc(56px + 3 * 13px);
+      width: calc(50px + var(--hl) * 13px);
     }
     .s-kodom .pruzok {
       width: 7px;
@@ -604,10 +624,13 @@
   .skryta {
     visibility: hidden;
   }
+  /* Dlhšia veta vyrastie nahor nad program, nikdy sa neodreže. */
   .sprava {
     position: absolute;
-    inset: 0;
+    inset: auto 0 0;
+    z-index: 3;
     display: grid;
+    min-height: 100%;
   }
   .nesena {
     position: fixed;
@@ -627,10 +650,10 @@
   .nesena.prec {
     opacity: 0.6;
   }
-  @media (orientation: landscape) and (max-height: 520px) {
+  @container uloha (max-height: 560px) {
     .polica,
     .polica.jeden {
-      grid-template-rows: 48px;
+      grid-template-rows: 50px;
     }
   }
 </style>

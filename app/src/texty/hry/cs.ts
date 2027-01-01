@@ -616,7 +616,7 @@ export const cs: TextyHier = {
     polica: { dopredu: 'Dopředu', vlavo: 'Vlevo', vpravo: 'Vpravo', vezmi: 'Vezmi', vloz: 'Vlož', otvor: 'Otevři', opakuj: 'Opakuj', kym: 'Dokud', ak: 'Když', akinak: 'Když, jinak', zavolaj: 'Můj příkaz', nula: 'n = 0', plus: 'n + 1' },
     def: 'Můj příkaz udělá',
     inak: 'Jinak',
-    ked: { volno: 'přede mnou je volno', prekazka: 'přede mnou není volno', vlavo: 'vlevo je volno', vpravo: 'vpravo je volno', vec: 'něco tu leží', nieciel: 'nejsem v cíli', brana: 'přede mnou je brána', mam: 'mám součástky' },
+    ked: { volno: 'vpředu je volno', prekazka: 'vpředu není volno', vlavo: 'vlevo je volno', vpravo: 'vpravo je volno', vec: 'něco tu leží', nieciel: 'nejsem v cíli', brana: 'vpředu je brána', mam: 'mám součástky' },
     podmienka: 'Podmínka',
     kolkokrat: 'Kolikrát',
     krat: (n: number) => `${n}krát`,

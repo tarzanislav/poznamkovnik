@@ -60,7 +60,7 @@
   let oznamPlno = $state(false)
   let splnene = $state.raw<readonly number[]>([])
   let casovac: ReturnType<typeof setTimeout> | undefined
-  $effect(() => () => clearTimeout(casovac))
+  $effect(() => () => (clearTimeout(casovac), clearTimeout(skry)))
 
   const krok = $derived<Krok | undefined>(beh?.kroky[kde])
   const upravuje = $derived(rezim === 'uprava')
@@ -83,6 +83,14 @@
     predtym = predtym.slice(0, -1)
     zmen(p, false)
     zahraj('spat')
+  }
+
+  let skry: ReturnType<typeof setTimeout> | undefined
+  function jePlno() {
+    oznamPlno = true
+    zahraj('zle')
+    clearTimeout(skry)
+    skry = setTimeout(() => (oznamPlno = false), 6000)
   }
 
   function naStart() {
@@ -147,7 +155,7 @@
     const h = sRiesenim ? 1 : hviezd(u, m)
     const nove = { ...postup, hviezdy: { ...postup.hviezdy, [u.id]: Math.max(h, postup.hviezdy[u.id] ?? 0) } }
     zmenPostup({ hviezdy: nove.hviezdy })
-    const karta = jeKarta(u.pojem) && naucil(nove, u.pojem) && novaKarta(u.pojem) ? u.pojem : undefined
+    const karta = jeKarta(u.pojem) && naucil(nove, u) && novaKarta(u.pojem) ? u.pojem : undefined
     vyhra = { hviezd: h, kolko: m, karta }
     zahrajSilno('vyhra', [30, 50, 30])
     konfety()
@@ -257,7 +265,8 @@
     <div class="harok program">
       <div class="hlava">
         <p class="cisla" class:nad={u.strop !== undefined && m > u.strop}>
-          {#if u.cast === 'chyby'}{t.zmien(m)}{:else if u.bloky}{u.strop ? t.kociekZ(m, u.strop) : t.kociek(m)}{:else}{u.strop ? t.riadkovZ(m, u.strop) : t.riadkov(m)}{/if}
+          <span class:uzke={postup.kod && u.bloky}>{#if u.cast === 'chyby'}{t.zmien(m)}{:else if u.bloky}{u.strop ? t.kociekZ(m, u.strop) : t.kociek(m)}{:else}{u.strop ? t.riadkovZ(m, u.strop) : t.riadkov(m)}{/if}</span>
+          {#if postup.kod && u.bloky}<span class="kratke" aria-hidden="true">{m}{u.strop && u.cast !== 'chyby' ? `/${u.strop}` : ''}</span>{/if}
           <span class="len-citacka">{t.najmenej(u.najlepsie)}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 14.9 8.7l6.7.9-4.9 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.4 9.6l6.7-.9Z" /></svg>{u.najlepsie}
         </p>
@@ -269,7 +278,7 @@
         {/if}
         <button type="button" class="ikona" aria-label={htxt().stol.vratit} disabled={predtym.length === 0} onclick={vrat}><IkonaHry meno="spat" /></button>
       </div>
-      {#if u.bloky}<Kocky uloha={u} {program} zmena={zmen} {upravuje} aktivny={rezim === 'uprava' || nehoda ? undefined : naRiadku(krok?.riadok)} zly={naRiadku(zlyRiadok)} jazyk={postup.kod ? postup.jazyk : undefined} naUpravu={naStart} plne={() => ((oznamPlno = true), zahraj('zle'))} sprava={sprava} />
+      {#if u.bloky}<Kocky uloha={u} {program} zmena={zmen} {upravuje} aktivny={rezim === 'uprava' || nehoda ? undefined : naRiadku(krok?.riadok)} zly={naRiadku(zlyRiadok)} jazyk={postup.kod ? postup.jazyk : undefined} naUpravu={naStart} plne={jePlno} sprava={sprava} />
       {:else}<Pisanie {text} zmena={zmen} {upravuje} aktivny={rezim === 'uprava' || nehoda ? undefined : krok?.riadok} zly={zlyRiadok} naUpravu={naStart} {sprava} />{/if}
     </div>
     {#if oznamPlno}<p class="harok plno" role="status">{t.plno(u.strop!)}</p>{/if}
@@ -322,7 +331,7 @@
     flex-direction: column;
     gap: 6px;
     min-height: 0;
-    container-type: size;
+    container: uloha / size;
   }
   .lava {
     display: flex;
@@ -556,13 +565,26 @@
     .kratke {
       display: inline;
     }
+    .uzke {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @container uloha (max-height: 560px) {
+    .scena {
+      height: clamp(112px, calc(var(--pomer) * 100cqw + 10px), 29cqh);
+    }
   }
   .plno {
     position: absolute;
     right: 6px;
-    bottom: 68px;
+    bottom: 70px;
     left: 6px;
     z-index: 4;
+    pointer-events: none;
     margin: 0;
     padding: 12px 16px;
     border-radius: 16px;
@@ -769,7 +791,8 @@
       min-height: 0;
     }
     .prava {
-      flex: 0 0 min(47%, 560px);
+      flex: 0 0 min(50%, 600px);
+      min-width: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {

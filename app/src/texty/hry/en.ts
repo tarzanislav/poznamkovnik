@@ -616,7 +616,7 @@ export const en: TextyHier = {
     polica: { dopredu: 'Forward', vlavo: 'Left', vpravo: 'Right', vezmi: 'Take', vloz: 'Put in', otvor: 'Open', opakuj: 'Repeat', kym: 'While', ak: 'If', akinak: 'If, else', zavolaj: 'My command', nula: 'n = 0', plus: 'n + 1' },
     def: 'My command does',
     inak: 'Else',
-    ked: { volno: 'the way ahead is clear', prekazka: 'the way ahead is blocked', vlavo: 'the left is clear', vpravo: 'the right is clear', vec: 'something lies here', nieciel: 'I am not at the goal', brana: 'a gate is ahead', mam: 'I have parts' },
+    ked: { volno: 'clear ahead', prekazka: 'blocked ahead', vlavo: 'clear on the left', vpravo: 'clear on the right', vec: 'something is here', nieciel: 'not at the goal', brana: 'gate ahead', mam: 'I have parts' },
     podmienka: 'Condition',
     kolkokrat: 'How many times',
     krat: (n: number) => `${n} times`,

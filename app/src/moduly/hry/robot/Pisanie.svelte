@@ -110,7 +110,7 @@
 
 <div class="spodok">
   <div class="klavesy" class:skryta={!upravuje} inert={!upravuje}>
-    <div class="posuv">
+    <div class="posuv" style:order="1">
       <div class="rad" role="group" aria-label={t.prikazy}>{#each RIADKY as r (r)}<button type="button" class="riadkove" onclick={() => daj(vlozRiadok(teraz(), r))}>{r}</button>{/each}</div>
       <div class="rad" role="group" aria-label={t.podmienka}>{#each PODMIENKY as p (p)}<button type="button" class="ked" onclick={() => daj(dopln(teraz(), p))}>{p.trim()}</button>{/each}{#each ZNAKY as z (z)}<button type="button" class="znak" onclick={() => znak(z)}>{z}</button>{/each}</div>
     </div>
@@ -287,7 +287,32 @@
   }
   .sprava {
     position: absolute;
-    inset: 0;
+    inset: auto 0 0;
+    z-index: 3;
     display: grid;
+    min-height: 100%;
+  }
+  /* Na nízkej obrazovke sú všetky tlačidlá v jednom posúvanom rade, aby ostalo miesto na text. */
+  @container uloha (max-height: 560px) {
+    .klavesy {
+      grid-auto-flow: column;
+      justify-content: start;
+      overflow: auto hidden;
+      scrollbar-width: none;
+    }
+    .posuv {
+      grid-auto-flow: column;
+    }
+    .rad {
+      overflow: visible;
+    }
+    .uprava {
+      grid-row: 1;
+      padding: 2px 0 4px 2px;
+    }
+    .uprava button {
+      flex: none;
+      width: 46px;
+    }
   }
 </style>
