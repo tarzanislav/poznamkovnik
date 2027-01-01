@@ -111,6 +111,10 @@ const stupen = (i: number) => STUPNE[Math.max(0, Math.min(STUPNE.length - 1, Mat
 const ZVUKY = {
   /** položenie kameňa, karty alebo čísla */
   poloz: () => klop(300, 0, 1.3),
+  /** sklenený alebo bridlicový kameň na drevenej doske: klopnutie a cinknutie */
+  kamen: (n) => (klop(250, 0, 1.2), ton(2350 + n * 260, 0.004, 0.16, 0.2), ton(3710 + n * 300, 0.006, 0.09, 0.1)),
+  /** kamene padajú do misky */
+  miska: (n) => [...Array(Math.min(8, Math.max(1, n))).keys()].forEach((i) => (klop(520 + ((i * 97) % 180), 0.06 * i, 0.55), ton(2500 + ((i * 311) % 900), 0.06 * i, 0.1, 0.13))),
   /** krok figúrky, výber políčka */
   vyber: () => klop(560, 0, 0.9),
   /** otočenie karty */
