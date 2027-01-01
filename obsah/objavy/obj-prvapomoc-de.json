@@ -1,0 +1,528 @@
+{
+ "povedzNadpis": "Was du sagst",
+ "kedyNadpis": "Wann sofort anrufen",
+ "upozornenie": "Das ersetzt keinen Erste-Hilfe-Kurs und keine Anweisungen der Leitstelle.",
+ "povedz": [
+  {
+   "id": "kde",
+   "nazov": "Wo du bist",
+   "text": "Ort, Straße, Nummer, Stockwerk. Draußen: was du um dich siehst."
+  },
+  {
+   "id": "co",
+   "nazov": "Was passiert ist",
+   "text": "Ob er antwortet, atmet und blutet."
+  },
+  {
+   "id": "kolko",
+   "nazov": "Wie viele Menschen",
+   "text": "Und wie alt sie ungefähr sind."
+  },
+  {
+   "id": "ostan",
+   "nazov": "Bleib am Apparat",
+   "text": "Die Leitstelle führt dich Schritt für Schritt."
+  }
+ ],
+ "kedy": [
+  "Bewusstseinsstörung",
+  "keine Atmung oder Atemnot",
+  "Zeichen eines Schlaganfalls",
+  "Brustschmerzen",
+  "starke Blutung",
+  "schwere Verletzung oder Verbrennung",
+  "Vergiftung",
+  "Krampfanfall",
+  "Geburt"
+ ],
+ "situacie": [
+  {
+   "id": "ozivovanie",
+   "nazov": "Reagiert nicht, atmet nicht normal",
+   "kratko": "Wiederbelebung",
+   "kroky": [
+    {
+     "id": "bezpecie",
+     "text": "Schau dich zuerst um. Ist es hier auch für dich sicher?",
+     "pozn": "Achte auf Autos, herabgefallene Stromleitungen, eingeschaltete Geräte und ausgelaufene Stoffe."
+    },
+    {
+     "id": "oslov",
+     "text": "Sprich ihn laut an und schüttle ihn sanft.",
+     "pozn": "Keine Reaktion? Ruf laut um Hilfe."
+    },
+    {
+     "id": "volaj",
+     "text": "Ruf 112 an und stell das Telefon laut.",
+     "pozn": "Die Leitstelle sagt dir, was zu tun ist, und du hast die Hände frei."
+    },
+    {
+     "id": "dych",
+     "text": "Neige den Kopf nach hinten. Prüfe höchstens 10 Sekunden, ob er normal atmet.",
+     "pozn": "Schnappatmung ist keine normale Atmung. Bist du unsicher, hilft die Leitstelle."
+    },
+    {
+     "id": "ruky",
+     "text": "Atmet er nicht normal? Leg beide Hände übereinander auf die Mitte der Brust.",
+     "pozn": "Er soll auf dem Rücken auf festem Boden liegen. Bei Kindern und nach Ertrinken: zuerst 5 Beatmungen."
+    },
+    {
+     "id": "stlac",
+     "text": "Drück fest, 5 bis 6 Zentimeter tief.",
+     "pozn": "Beim Kind ein Drittel des Brustkorbs. Beim Baby mit zwei Daumen, die Hände um die Brust."
+    },
+    {
+     "id": "rytmus",
+     "text": "Drück in diesem Takt, 100 bis 120 Mal pro Minute.",
+     "pozn": "Kannst du beatmen? Nach 30 Mal Drücken 2 Beatmungen. Wenn nicht, drück einfach weiter."
+    },
+    {
+     "id": "aed",
+     "text": "Ist ein Defibrillator in der Nähe? Jemand soll ihn holen und einschalten. Macht, was er sagt.",
+     "pozn": "Die Elektroden kommen auf die nackte Brust. Drück weiter, bis sie kleben."
+    },
+    {
+     "id": "striedaj",
+     "text": "Hör nicht auf, bis der Rettungsdienst da ist. Wechselt euch ab, wenn ihr könnt.",
+     "pozn": "Das ist anstrengend. Bist du allein, mach weiter, solange du kannst."
+    }
+   ]
+  },
+  {
+   "id": "stabilizovana",
+   "nazov": "Reagiert nicht, atmet aber normal",
+   "kratko": "Stabile Seitenlage",
+   "kroky": [
+    {
+     "id": "volaj",
+     "text": "Ruf 112 an und stell das Telefon laut.",
+     "pozn": "War es ein Sturz oder Unfall? Beweg ihn nicht und hör auf die Leitstelle."
+    },
+    {
+     "id": "nohy",
+     "text": "Knie dich neben ihn und streck seine Beine."
+    },
+    {
+     "id": "blizsia",
+     "text": "Leg den Arm, der dir näher ist, im rechten Winkel vom Körper weg.",
+     "pozn": "Er darf gestreckt oder angewinkelt sein."
+    },
+    {
+     "id": "dalsia",
+     "text": "Leg den anderen Arm über die Brust. Halte den Handrücken an die Wange, die dir näher ist."
+    },
+    {
+     "id": "koleno",
+     "text": "Winkle das hintere Bein am Knie an. Der Fuß bleibt am Boden."
+    },
+    {
+     "id": "otoc",
+     "text": "Zieh am Knie und dreh ihn zu dir auf die Seite.",
+     "pozn": "Mit der anderen Hand hältst du weiter seine Hand an der Wange."
+    },
+    {
+     "id": "hlava",
+     "text": "Winkle das obere Bein rechtwinklig an. Kopf leicht nach hinten, Gesicht zum Boden.",
+     "pozn": "Die Atemwege bleiben frei und Flüssigkeit kann abfließen."
+    },
+    {
+     "id": "sleduj",
+     "text": "Bleib da und achte ständig auf die Atmung.",
+     "pozn": "Atmet er nicht mehr normal? Dreh ihn auf den Rücken und beginn mit der Wiederbelebung."
+    }
+   ]
+  },
+  {
+   "id": "dusenie",
+   "nazov": "Erstickt (Erwachsene, Kind über 1 Jahr)",
+   "kratko": "Ersticken",
+   "kroky": [
+    {
+     "id": "kasli",
+     "text": "Frag: Hast du dich verschluckt? Solange er husten kann, ermutige ihn zu husten."
+    },
+    {
+     "id": "chrbat",
+     "text": "Husten geht nicht? Beug ihn vor und gib bis zu 5 Schläge zwischen die Schulterblätter.",
+     "pozn": "Stütz ihn mit der anderen Hand."
+    },
+    {
+     "id": "volaj",
+     "text": "Hat es nicht geholfen? Ruf 112 an und stell das Telefon laut.",
+     "pozn": "Hilf sofort weiter."
+    },
+    {
+     "id": "brucho",
+     "text": "Stell dich hinter ihn und umfass ihn. Die Faust zwischen Nabel und Brustbein, dann bis zu 5 Mal kräftig nach innen und oben ziehen.",
+     "pozn": "Umfass die Faust mit der anderen Hand. Beim Kind mit weniger Kraft."
+    },
+    {
+     "id": "striedaj",
+     "text": "Wechsle 5 Schläge und 5 Druckstöße ab, bis er wieder Luft bekommt.",
+     "pozn": "Greif nie blind mit dem Finger in den Mund."
+    },
+    {
+     "id": "nereaguje",
+     "text": "Reagiert er nicht mehr? Beginn mit der Wiederbelebung."
+    },
+    {
+     "id": "lekar",
+     "text": "Ist es frei? Nach Druckstößen in den Bauch muss immer ein Arzt nachsehen.",
+     "pozn": "Die Druckstöße können den Bauch verletzen, auch wenn man es nicht sieht."
+    }
+   ]
+  },
+  {
+   "id": "dojca",
+   "nazov": "Baby erstickt (unter 1 Jahr)",
+   "kratko": "Baby erstickt",
+   "kroky": [
+    {
+     "id": "poloha",
+     "text": "Husten geht nicht? Leg das Baby mit dem Gesicht nach unten auf den Unterarm, der auf dem Oberschenkel ruht. Der Kopf liegt tiefer als die Brust.",
+     "pozn": "Halte den Kopf gut fest."
+    },
+    {
+     "id": "chrbat",
+     "text": "Gib bis zu 5 Schläge zwischen die Schulterblätter."
+    },
+    {
+     "id": "volaj",
+     "text": "Hat es nicht geholfen? Ruf 112 an und stell das Telefon laut.",
+     "pozn": "Hilf sofort weiter."
+    },
+    {
+     "id": "hrudnik",
+     "text": "Dreh das Baby auf den Rücken, auf deine Knie. Umfass die Brust mit beiden Händen und drück bis zu 5 Mal mit zwei Daumen auf die Mitte.",
+     "pozn": "Beim Baby drückt man auf die Brust, nicht auf den Bauch."
+    },
+    {
+     "id": "striedaj",
+     "text": "Wechsle 5 Schläge und 5 Druckstöße ab. Schau im Mund nach einem gelösten Gegenstand.",
+     "pozn": "Greif nicht blind hinein. Ist es frei, lass das Baby vom Arzt ansehen."
+    },
+    {
+     "id": "nereaguje",
+     "text": "Reagiert es nicht mehr? Beginn mit der Wiederbelebung, die Leitstelle hilft dir. Zuerst 5 Beatmungen.",
+     "pozn": "Danach im Wechsel 30 Mal drücken und 2 Beatmungen."
+    }
+   ]
+  },
+  {
+   "id": "krvacanie",
+   "nazov": "Starke Blutung",
+   "kratko": "Starke Blutung",
+   "kroky": [
+    {
+     "id": "poloz",
+     "text": "Bist du sicher? Setz oder leg ihn hin.",
+     "pozn": "Schütz deine Hände mit Handschuhen oder einer Tüte."
+    },
+    {
+     "id": "tlac",
+     "text": "Drück sofort fest direkt auf die Wunde.",
+     "pozn": "Am besten durch ein sauberes Tuch. Wenn er kann, soll er selbst mitdrücken."
+    },
+    {
+     "id": "volaj",
+     "text": "Ruf 112 an und stell das Telefon laut.",
+     "pozn": "Hör dabei nicht auf zu drücken. Anrufen kann auch jemand anderes."
+    },
+    {
+     "id": "drz",
+     "text": "Drück mindestens 10 Minuten und lass nicht nach.",
+     "pozn": "Zieh nichts aus der Wunde."
+    },
+    {
+     "id": "obvaz",
+     "text": "Hast du einen Verbandkasten? Leg einen Druckverband an und zieh ihn fest.",
+     "pozn": "Blutet es durch? Lass die erste Lage drauf und leg eine weitere darüber."
+    },
+    {
+     "id": "skrtidlo",
+     "text": "Blutet Arm oder Bein trotz Druck weiter? Sag es der Leitstelle.",
+     "pozn": "Wer ein Tourniquet anlegen kann, notiert die Zeit und lockert es nicht mehr."
+    },
+    {
+     "id": "teplo",
+     "text": "Deck ihn zu, beruhige ihn und behalte ihn im Blick. Nichts zu essen oder zu trinken geben.",
+     "pozn": "Ändert sich etwas, ruf noch einmal an."
+    }
+   ]
+  },
+  {
+   "id": "popalenina",
+   "nazov": "Verbrennung",
+   "kratko": "Verbrennung",
+   "kroky": [
+    {
+     "id": "prec",
+     "text": "Bring ihn weg vom Feuer oder heißen Gegenstand."
+    },
+    {
+     "id": "chlad",
+     "text": "Kühl die Stelle sofort mindestens 20 Minuten unter fließendem kaltem Wasser.",
+     "pozn": "Achte bei kleinen Kindern oder großen Verbrennungen darauf, dass nicht der ganze Körper auskühlt."
+    },
+    {
+     "id": "prstene",
+     "text": "Nimm unter dem laufenden Wasser Ringe, Armbänder und Uhr ab."
+    },
+    {
+     "id": "nie",
+     "text": "Kein Eis, und stich keine Blasen auf."
+    },
+    {
+     "id": "prikry",
+     "text": "Deck die Stelle locker mit einer sterilen Auflage oder Frischhaltefolie ab.",
+     "pozn": "Wickle sie nicht rundherum. Danach zum Arzt."
+    },
+    {
+     "id": "volaj",
+     "text": "Im Gesicht, am Hals, an den Fingern oder im Intimbereich, oder ist sie groß? Ruf 112 an.",
+     "pozn": "Die Handfläche des Verletzten ist etwa 1 % des Körpers. Groß heißt: über 20 Handflächen, bei Kindern unter 10 Jahren über 10, unter 2 Jahren über 5."
+    }
+   ]
+  },
+  {
+   "id": "mrtvica",
+   "nazov": "Hängendes Gesicht, schwacher Arm, undeutliche Sprache",
+   "kratko": "Schlaganfall",
+   "kroky": [
+    {
+     "id": "tvar",
+     "text": "Bitte ihn zu lächeln. Hängt ein Mundwinkel herab?"
+    },
+    {
+     "id": "ruky",
+     "text": "Er soll die Augen schließen und beide Arme ausstrecken. Sinkt einer ab?"
+    },
+    {
+     "id": "rec",
+     "text": "Er soll einen einfachen Satz sagen. Klingt er undeutlich oder seltsam?"
+    },
+    {
+     "id": "ine",
+     "text": "Auch plötzlicher Schwindel, Gleichgewichts- oder Sehverlust sind Warnzeichen."
+    },
+    {
+     "id": "volaj",
+     "text": "Hast du einen Verdacht? Ruf sofort 112 an.",
+     "pozn": "Jede Minute zählt, also warte nicht ab."
+    },
+    {
+     "id": "poloz",
+     "text": "Leg ihn bequem hin, stütz den Kopf und lockere die Kleidung am Hals.",
+     "pozn": "Gib ihm nichts zu essen oder zu trinken und lass ihn nicht herumlaufen."
+    },
+    {
+     "id": "sleduj",
+     "text": "Bleib bei ihm. Reagiert er nicht mehr, atmet aber? Dreh ihn auf die Seite.",
+     "pozn": "Atmet er nicht normal? Beginn mit der Wiederbelebung."
+    }
+   ]
+  },
+  {
+   "id": "infarkt",
+   "nazov": "Starke Brustschmerzen",
+   "kratko": "Herzinfarkt",
+   "kroky": [
+    {
+     "id": "bolest",
+     "text": "Schmerz, Druck oder Enge in der Mitte der Brust?"
+    },
+    {
+     "id": "kam",
+     "text": "Der Schmerz kann in Arme, Schultern, Kiefer, Hals oder Rücken ziehen.",
+     "pozn": "Oft ist er blass, schwitzt, bekommt schlecht Luft oder ihm ist übel."
+    },
+    {
+     "id": "volaj",
+     "text": "Ruf 112 an und stell das Telefon laut.",
+     "pozn": "Warte nicht ab und fahr ihn nicht selbst ins Krankenhaus."
+    },
+    {
+     "id": "posad",
+     "text": "Setz ihn auf den Boden an eine Wand oder in einen Sessel und lockere die Kleidung. Er soll sich nicht anstrengen.",
+     "pozn": "Frag wegen Medikamenten die Leitstelle."
+    },
+    {
+     "id": "sleduj",
+     "text": "Beruhige ihn und bleib bei ihm. Wird es schlimmer, ruf noch einmal an.",
+     "pozn": "Reagiert nicht und atmet nicht normal? Beginn mit der Wiederbelebung."
+    }
+   ]
+  },
+  {
+   "id": "odpadnutie",
+   "nazov": "Schwindlig oder umgekippt",
+   "kratko": "Ohnmacht",
+   "kroky": [
+    {
+     "id": "krc",
+     "text": "Ist ihm schwindlig? Er soll sich gleich hinhocken oder setzen und die Beinmuskeln anspannen.",
+     "pozn": "Auch die Beine zu kreuzen hilft. Halt ihn fest, damit er sich nicht verletzt."
+    },
+    {
+     "id": "dych",
+     "text": "Umgekippt? Prüf sofort, ob er normal atmet.",
+     "pozn": "Meist kommt er in wenigen Sekunden zu sich. Reagiert er weiter nicht? Ruf Hilfe und dreh ihn auf die Seite."
+    },
+    {
+     "id": "vstat",
+     "text": "Wieder wach? Er soll noch nicht aufstehen. Setz ihn erst auf, wenn es ihm besser geht.",
+     "pozn": "Sieht er verschwommen? Dann soll er sich wieder hinlegen."
+    },
+    {
+     "id": "lahni",
+     "text": "War es die Hitze? Bring ihn in den Schatten, kühl ihn mit Wasser und fächle ihm Luft zu.",
+     "pozn": "Er kann liegen oder halb sitzen."
+    },
+    {
+     "id": "voda",
+     "text": "Ist er wach und geht es ihm besser? Gib ihm Wasser in kleinen Schlucken.",
+     "pozn": "Bei Hitze lieber lauwarm, nicht eiskalt."
+    },
+    {
+     "id": "volaj",
+     "text": "Wird es nicht besser oder kippt er wieder um? Ruf 112 an.",
+     "pozn": "Atmet er nicht mehr normal? Beginn mit der Wiederbelebung."
+    }
+   ]
+  },
+  {
+   "id": "nos",
+   "nazov": "Blut läuft aus der Nase",
+   "kratko": "Nasenbluten",
+   "kroky": [
+    {
+     "id": "predklon",
+     "text": "Setz ihn hin und beug ihn leicht nach vorn. Das Blut läuft in ein Taschentuch.",
+     "pozn": "Kopf nicht nach hinten, sonst läuft das Blut in den Rachen."
+    },
+    {
+     "id": "stlac",
+     "text": "Drück beide Nasenflügel direkt unter dem Knochen zusammen, 5 bis 10 Minuten lang.",
+     "pozn": "Nicht schnäuzen und nicht husten."
+    },
+    {
+     "id": "nie",
+     "text": "Steck nichts in die Nase, auch keine Gaze.",
+     "pozn": "Ein kalter Umschlag im Nacken hilft kaum und kostet nur Zeit."
+    },
+    {
+     "id": "potom",
+     "text": "Hat es aufgehört? Mindestens 2 Stunden Ruhe: nicht rennen, Nase nicht putzen.",
+     "pozn": "Auch nichts essen und nichts Heißes trinken."
+    },
+    {
+     "id": "volaj",
+     "text": "Hört es nicht auf oder kommt es stärker wieder? Ruf 112 an.",
+     "pozn": "Unsicher, wie ernst es ist? Ruf lieber an."
+    }
+   ]
+  }
+ ],
+ "kviz": [
+  {
+   "id": "rytmus",
+   "otazka": "Wie schnell drückt man bei der Wiederbelebung?",
+   "moznosti": [
+    "100 bis 120 Mal pro Minute",
+    "40 bis 60 Mal pro Minute",
+    "200 Mal pro Minute"
+   ],
+   "preco": "Das sind fast zwei pro Sekunde."
+  },
+  {
+   "id": "pomer",
+   "otazka": "Wie viele Beatmungen folgen auf 30 Mal Drücken?",
+   "moznosti": [
+    "2",
+    "5",
+    "10"
+   ],
+   "preco": "Wer nicht beatmen kann oder will, drückt einfach weiter."
+  },
+  {
+   "id": "bok",
+   "otazka": "Jemand reagiert nicht, atmet aber normal. Was tun?",
+   "moznosti": [
+    "Auf die Seite drehen und die Atmung beobachten",
+    "Auf einen Stuhl setzen",
+    "Wasser geben"
+   ],
+   "preco": "Auf der Seite bleiben die Atemwege frei. Und vergiss den Notruf nicht."
+  },
+  {
+   "id": "kasel",
+   "otazka": "Ein Freund hat sich verschluckt und hustet stark. Was zuerst?",
+   "moznosti": [
+    "Ihn ermutigen, weiter zu husten",
+    "Mit dem Finger in den Hals greifen",
+    "Ihn auf den Rücken legen"
+   ],
+   "preco": "Husten hilft am besten. Schläge kommen erst, wenn Husten nicht geht."
+  },
+  {
+   "id": "popal",
+   "otazka": "Wie lange kühlst du eine Verbrennung?",
+   "moznosti": [
+    "Mindestens 20 Minuten unter fließendem Wasser",
+    "Eine Minute mit Eis",
+    "Gar nicht, ich nehme Butter"
+   ],
+   "preco": "Kaltes fließendes Wasser ist richtig, nicht Eis."
+  },
+  {
+   "id": "krv",
+   "otazka": "Eine Wunde blutet stark. Was kommt zuerst?",
+   "moznosti": [
+    "Fest auf die Wunde drücken",
+    "Die Wunde unter Wasser spülen",
+    "Ein Pflaster suchen"
+   ],
+   "preco": "Druck auf die Wunde rettet Leben. Halte ihn mindestens 10 Minuten."
+  },
+  {
+   "id": "tvar",
+   "otazka": "Omas Mundwinkel hängt und sie kann einen Arm nicht heben. Was kann das sein?",
+   "moznosti": [
+    "Ein Schlaganfall, ich rufe sofort Hilfe",
+    "Müdigkeit, sie soll schlafen",
+    "Zahnschmerzen"
+   ],
+   "preco": "Achte auf Gesicht, Arme und Sprache. Ruf schon beim Verdacht an, die Zeit zählt."
+  },
+  {
+   "id": "nos",
+   "otazka": "Nasenbluten. Wie hält man den Kopf?",
+   "moznosti": [
+    "Leicht nach vorn geneigt",
+    "Nach hinten geneigt",
+    "Seitlich abgelegt"
+   ],
+   "preco": "Nach hinten geneigt läuft das Blut in den Rachen und ihm kann übel werden."
+  },
+  {
+   "id": "kde",
+   "otazka": "Was sagst du der Leitstelle zuerst?",
+   "moznosti": [
+    "Wo genau du bist",
+    "Dein Geburtsdatum",
+    "Wie spät es ist"
+   ],
+   "preco": "Nenn immer den genauen Ort. Danach, was passiert ist."
+  },
+  {
+   "id": "cislo",
+   "otazka": "Welche Notrufnummer gilt in der ganzen Europäischen Union?",
+   "moznosti": [
+    "112",
+    "911",
+    "100"
+   ],
+   "preco": "Sie ist die gemeinsame europäische Nummer, und der Anruf ist kostenlos."
+  }
+ ]
+}
