@@ -357,6 +357,7 @@
   .spodok {
     display: grid;
     flex: none;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     align-content: end;
   }
@@ -418,6 +419,7 @@
   }
   .pult .text {
     flex: 1;
+    min-width: 0;
   }
   .nazov {
     font-size: min(1.1875rem, 5.2vw);
@@ -483,6 +485,20 @@
   }
   .dvojica .tl {
     flex: 1 1 130px;
+  }
+  /* Najužší telefón: dlhé slovo na karte sa zmestí vedľa menšieho obrázka. */
+  @media (max-width: 359px) {
+    .pult {
+      gap: 9px;
+      padding-right: 10px;
+    }
+    .pult .obrazok {
+      width: 98px;
+      height: 74px;
+    }
+    .pult .nazov {
+      font-size: min(1.1875rem, 4.8vw);
+    }
   }
   @media (max-height: 620px) and (max-width: 679px) {
     .stitok {

@@ -680,11 +680,13 @@
     inset: 0;
     z-index: 2;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: end center;
     padding: 12px;
   }
   .vysledok {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     width: min(100%, 420px);
     padding: 18px;
@@ -701,12 +703,16 @@
     color: var(--text-2);
     text-wrap: pretty;
   }
+  /* Dlhé slovo na tlačidle: radšej pod seba než cez okraj. */
   .dvojica {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
   }
   .dvojica .tl {
-    flex: 1;
+    flex: 1 1 104px;
+    min-width: min-content;
+    padding-inline: 10px;
   }
   .posuv {
     flex: 1;
