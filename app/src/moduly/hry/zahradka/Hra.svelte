@@ -635,11 +635,14 @@
     height: 36px;
     filter: var(--cf);
   }
+  /* „Украшения“ a „Decorations“ sú dlhšie než „Album“, na úzkom telefóne dostanú viac miesta. */
   .album {
     left: 10px;
+    max-width: calc(44% - 14px);
   }
   .ozd {
     right: 10px;
+    max-width: calc(56% - 14px);
   }
   .roh i {
     position: absolute;

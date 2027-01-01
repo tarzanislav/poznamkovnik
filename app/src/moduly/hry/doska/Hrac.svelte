@@ -45,7 +45,9 @@
     height: 36px;
     border-radius: 12px;
     background: var(--f-plocha);
+    font-size: min(1em, 18px);
     font-weight: 700;
+    line-height: 1;
   }
   .tvar img {
     width: 30px;

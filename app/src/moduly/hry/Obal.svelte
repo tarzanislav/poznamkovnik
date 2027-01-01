@@ -74,9 +74,12 @@
 
   function menaHracov(ids: readonly string[], ludia: readonly Clen[]): Hrac[] {
     const farby = [4, 6, 2, 0]
+    const ja = txt().spolocne.ja
     return ids.map((id, i) => {
       const c = ludia.find((x) => x.id === id)
-      return c ? { meno: c.meno || t.hrac(i + 1), ...(c.zviera === undefined ? {} : { zviera: c.zviera }), farba: farby[i % 4]! } : { meno: t.hrac(i + 1), farba: farby[i % 4]! }
+      // Kto hrá sám a nemá meno, je „Ja“, nie „Hráč 1“.
+      const meno = c?.meno || (ids.length === 1 ? ja.charAt(0).toUpperCase() + ja.slice(1) : t.hrac(i + 1))
+      return { meno, ...(c?.zviera === undefined ? {} : { zviera: c.zviera }), farba: farby[i % 4]! }
     })
   }
 

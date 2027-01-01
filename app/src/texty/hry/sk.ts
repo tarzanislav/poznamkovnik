@@ -80,7 +80,7 @@ export const sk = {
     pasians: {
       nazov: 'Pasians',
       veta: 'Pokojná hra s kartami. Každé rozdanie sa dá vyhrať.',
-      pravidla: ['V stĺpcoch ukladaj karty od vyššej po nižšiu, striedavo červené a čierne.', 'Hore zbieraj každú farbu zvlášť, od esa po kráľa.', 'Na prázdny stĺpec patrí len kráľ.', 'Karta po ťuknutí skočí na najlepšie miesto, alebo ju potiahni sám.', 'Keď nič nejde, ťukni na zásobu vľavo hore.'],
+      pravidla: ['V stĺpcoch ukladaj karty od vyššej po nižšiu, striedavo červené a čierne.', 'Hore zbieraj každú farbu zvlášť, od esa po kráľa.', 'Na prázdny stĺpec patrí len kráľ.', 'Karta po ťuknutí skočí na najlepšie miesto, alebo ju potiahni.', 'Keď nič nejde, ťukni na zásobu vľavo hore.'],
       volby: { tahanie: { nazov: 'Zo zásoby', jedna: 'Po jednej karte', tri: 'Po troch' } },
     },
     pavuk: {
@@ -121,7 +121,7 @@ export const sk = {
     prsi: {
       nazov: 'Prší',
       veta: 'Zbav sa všetkých kariet skôr ako ostatní.',
-      pravidla: ['Pridávaj kartu rovnakej farby alebo rovnakej hodnoty; kto nemá, ťahá jednu.', 'Po sedme berie ďalší dve karty, iba ak ju prebije ďalšou sedmou.', 'Po ese ďalší stojí, ak nemá tiež eso.', 'Horník (H) sa dá na čokoľvek a vyberieš ním farbu.', 'Vyhráva, kto prvý nemá žiadnu kartu.'],
+      pravidla: ['Pridávaj kartu rovnakej farby alebo rovnakej hodnoty; kto nemá, ťahá jednu.', 'Po sedme berie ďalší hráč dve karty, ak ju neprebije sedmou.', 'Po ese ďalší hráč stojí, ak nemá tiež eso.', 'Horník (H) sa dá na čokoľvek a vyberieš ním farbu.', 'Vyhráva, kto prvý nemá žiadnu kartu.'],
       volby: { superi: { nazov: 'Súperi', jeden: 'Jeden', dvaja: 'Dvaja', traja: 'Traja' } },
     },
     sedma: {

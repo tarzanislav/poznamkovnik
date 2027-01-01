@@ -102,6 +102,7 @@
 
 <style>
   .obsah {
+    container: vyzvy / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--m-4);
@@ -153,6 +154,17 @@
     align-self: start;
     width: min(60px, 20vw);
   }
+  /* Dvojnásobné písmo na telefóne: slová dostanú celú šírku, inak by sa dlhé lámali uprostred. */
+  @container vyzvy (width < 12rem) {
+    .vyzva {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .vyzva > :global(svg) {
+      display: none;
+    }
+  }
   .vlastna {
     padding-top: var(--m-3);
     border-top: 1px solid var(--linka);
@@ -191,6 +203,13 @@
     padding: 22px;
     border-radius: 34% 38% 36% 40% / 38% 34% 40% 36%;
     background: var(--f-listok);
+  }
+  /* Na nižšom telefóne má byť „Začať“ vidno bez posúvania. */
+  @media (max-height: 820px) {
+    .velky {
+      width: min(40%, 112px);
+      padding: 14px;
+    }
   }
   .popis {
     display: grid;

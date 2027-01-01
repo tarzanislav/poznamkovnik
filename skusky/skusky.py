@@ -983,6 +983,10 @@ def pridat_zvonku(s: Skuska) -> None:
     zaciatok = time.monotonic()
     zdielaj(mama, {"title": "", "text": ""}, [(PNG, jeden)])
     s.over(dlazdice(mama)[:2] == ["spolocna", "moja"], "zdieľaná snímka otvorí Kam to dáme? a prvá je Nástenka")
+    for sirka in (360, 390):
+        mama.s.set_viewport_size({"width": sirka, "height": 844})
+        zle = mama.s.evaluate(VELKE_PISMO)
+        s.over(zle == [], f"Kam to dáme? má pri {sirka} bodoch každé slovo v celku" + ("" if not zle else ": " + "; ".join(zle)))
     s.zmeraj("od zdieľania snímky po dlaždice", time.monotonic() - zaciatok)
     s.over([x.strip() for x in vyber(mama).get_by_role("radio").locator("xpath=..").all_inner_texts()] == ["Odkaz\nskola-skuska.example", "Fotka"], "kód na snímke 1080 × 2400 sa prečítal: prvý je odkaz s doménou, fotka je druhá")
     mama.fot(str(s.priecinok / "okno-qr.png"))

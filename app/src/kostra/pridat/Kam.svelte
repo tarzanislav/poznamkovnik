@@ -317,6 +317,15 @@
     text-align: left;
     gap: 9px;
   }
+  /* Na bežnom telefóne je znak nad slovom, vedľa neho sa „Pripomienka“ ani „Напоминание“ nezmestí v celku.
+     V em, aby pri dvojnásobnom písme, kde je dlaždica na celú šírku, ostal znak vedľa. */
+  @media (min-width: 20em) and (max-width: 27em) {
+    li:not(.prva) button {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
   .prva button {
     min-height: 80px;
     gap: 14px;

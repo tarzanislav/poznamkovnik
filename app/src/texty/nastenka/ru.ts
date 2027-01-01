@@ -29,7 +29,7 @@ export const ru: TextyNastenky = {
     nadpis: 'Похвала',
     komu: 'Кому',
     obrazok: 'Картинка',
-    slova: 'Пара слов (не обязательно)',
+    slova: 'Пара слов (необязательно)',
     pre: (meno) => `Похвала · ${meno}`,
     od: (meno) => `Пишет ${meno}`,
     preTeba: 'Похвала для тебя',

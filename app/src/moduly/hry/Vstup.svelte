@@ -196,8 +196,8 @@
   }
   .obrazkove {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.8rem), 1fr));
-    gap: var(--m-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
+    gap: 5px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -207,13 +207,14 @@
     display: grid;
     justify-items: center;
     gap: 4px;
-    padding: 10px 4px 8px;
+    padding: 10px 1px 8px;
     border-radius: 16px;
     background: var(--lesk), var(--papier-2);
     box-shadow: var(--hrana), var(--tien-2);
     color: var(--text-2);
     font-size: min(var(--p-2), 5.4vw);
     font-weight: 550;
+    letter-spacing: -0.015em;
     line-height: 1.15;
     text-align: center;
     cursor: pointer;
@@ -259,7 +260,9 @@
     border-radius: 50%;
     background: var(--f-plocha);
     box-shadow: inset 0 0 0 2px var(--f-chrbat);
+    font-size: min(1em, 22px);
     font-weight: 700;
+    line-height: 1;
   }
   .tvar img {
     width: 38px;

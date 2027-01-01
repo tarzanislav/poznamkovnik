@@ -198,7 +198,7 @@
   const hracFarby = (f: Farba) => (sam ? (f === ja ? hraci[0]! : { meno: ts.pocitac, farba: 6 }) : f === 1 ? hraci[0]! : hraci[1]!)
   const hornyJe = $derived<Farba>(otocena ? 1 : -1)
   const zobral = (f: Farba) => kamene.filter((k) => k.prec && Math.sign(k.f) === -f).length
-  const opis = (f: number) => `${f > 0 ? t.svetly : t.tmavy} ${Math.abs(f) === 2 ? t.dama : t.kamen}`
+  const opis = (f: number) => `${f > 0 ? t.svetly : t.tmavy}, ${Math.abs(f) === 2 ? t.dama : t.kamen}`
 </script>
 
 {#snippet pas(f: Farba)}
