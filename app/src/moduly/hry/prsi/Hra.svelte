@@ -70,7 +70,7 @@
 </script>
 
 <StolSedmy
-  hraci={ludia.map((h, i) => ({ ...h, karty: i === 0 ? zorad(s.ruky[0]!) : s.ruky[i]!, udaj: String(s.ruky[i]!.length), poznamka: poznamky[i]! }))}
+  hraci={ludia.map((h, i) => ({ ...h, karty: i === 0 ? zorad(s.ruky[0]!) : s.ruky[i]!, udaj: String(s.ruky[i]!.length), poznamka: i === 0 ? '' : poznamky[i]! }))}
   zasoba={s.zasoba} {kopa} hratelne={mozne} {hraj} naTahu={koniec ? -1 : s.naTahu} tahaj={mojTah ? tahaj : undefined}
 >
   {#snippet stred()}

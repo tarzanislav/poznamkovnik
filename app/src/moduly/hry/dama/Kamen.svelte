@@ -68,9 +68,9 @@
   }
   svg {
     position: absolute;
-    left: 25%;
-    top: 7%;
-    width: 50%;
+    left: 20%;
+    top: 2%;
+    width: 60%;
     filter: drop-shadow(0 1px 1px rgb(30 10 0 / 0.65));
     animation: koruna calc(var(--pohyb) * 1.8) cubic-bezier(0.2, 1.6, 0.4, 1);
   }

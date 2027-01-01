@@ -40,7 +40,10 @@ export const CASTI: readonly Cast[] = [
   // Zvieratká členov a pochvaly s textami v piatich jazykoch 11 kB; prvej obrazovke tiež nič. Text 24 ďalších receptov 7 kB.
   { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 830 },
   // Úvod s textami v piatich jazykoch má každý, samotné hry sa stiahnu, až keď ich niekto otvorí, každá zvlášť.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 70 },
+  // Rám, had, mahjong, sudoku a pexeso 53 kB; šach, dáma, piškvorky, štyri v rade, pasians, pavúk, voľné polia, prší a sedma so
+  // spoločnou doskou a dvoma druhmi kariet kreslenými v kóde 60 kB; texty všetkých hier v piatich jazykoch 25 kB. Jedna hra
+  // je 5 až 20 kB a človek si stiahne len tú, ktorú otvorí, a texty len svojho jazyka.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 150 },
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 900 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
