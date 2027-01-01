@@ -26,7 +26,7 @@
 
   let { hra }: { hra: Hra } = $props()
 
-  const t = $derived(htxt().obal)
+  const t = $derived({ ...htxt().obal, ...htxt().hry[hra.id]!.slova })
   const nazvy = $derived(htxt().hry[hra.id]!)
 
   const clenovia = sleduj(() => jadro().rodina.clenovia)

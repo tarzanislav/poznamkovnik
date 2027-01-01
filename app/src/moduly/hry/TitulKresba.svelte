@@ -30,6 +30,7 @@
     <linearGradient id="{u}-rub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bea" /><stop offset="1" stop-color="#5a45b8" /></linearGradient>
     <linearGradient id="{u}-drevo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdca0" /><stop offset="0.5" stop-color="#e2a55c" /><stop offset="1" stop-color="#a9662d" /></linearGradient>
     <linearGradient id="{u}-mosadz" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#fff3c2" /><stop offset="0.5" stop-color="#eec05a" /><stop offset="1" stop-color="#a06c1c" /></linearGradient>
+    <linearGradient id="{u}-veza" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dcc9a5" /><stop offset="0.3" stop-color="#f3e6cb" /><stop offset="1" stop-color="#9d8669" /></linearGradient>
     <filter id="{u}-tien" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#1a2233" flood-opacity="0.32" /></filter>
   </defs>
 
@@ -107,6 +108,31 @@
     </g>
     <g transform="translate(66 44) rotate(-12)" filter="url(#{u}-tien)"><path d="M0 20V-14l26-7V13" fill="none" stroke="#ffcf4d" stroke-width="7" stroke-linejoin="round" /><ellipse cx="-7" cy="21" rx="9" ry="7" fill="#ffcf4d" /><ellipse cx="19" cy="14" rx="9" ry="7" fill="#ffcf4d" /></g>
     <g transform="translate(182 38) rotate(10)" filter="url(#{u}-tien)"><path d="M0 18V-16q3 11 14 13" fill="none" stroke="#ff8f86" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="-7" cy="19" rx="9" ry="7" fill="#ff8f86" /></g>
+  {:else if id === 'stavby'}
+    <g filter="url(#{u}-tien)">
+      <path d="M120 78 228 128 120 176 12 128Z" fill="#9ccb63" /><path d="M12 128v9l108 48v-9ZM228 128v9l-108 48v-9Z" fill="#9a6c45" />
+    </g>
+    <g filter="url(#{u}-tien)">
+      <path d="M34 92 92 118v34L34 126Z" fill="#e0cda9" /><path d="M34 92 54 83l58 26-20 9Z" fill="#f1e2c4" />
+      <path d="M34 103.5 92 129.5M34 115 92 141" stroke="#a98d62" stroke-width="1.4" opacity="0.7" />
+      <path d="M54 134v-15q0-10 9-8t9 12v20Z" fill="#7a4d2a" stroke="#f4e8cd" stroke-width="2.6" />
+      {#each [36, 49, 62, 75] as x (x)}<path d="M{x} {92 + (x - 34) * 0.45}v-9l8 3.6v9Z" fill="#ecdcba" />{/each}
+    </g>
+    <g filter="url(#{u}-tien)">
+      <path d="M84 62h44v88q-22 14-44 0Z" fill="url(#{u}-veza)" />
+      <path d="M84 84q22 12 44 0M84 106q22 12 44 0M84 128q22 12 44 0" fill="none" stroke="#a98d62" stroke-width="1.4" opacity="0.7" />
+      <path d="M99 108V95q7-11 14 0v13Z" fill="#ffd064" stroke="#f4e8cd" stroke-width="2.4" />
+      <path d="M78 66q18-14 28-40 10 26 28 40-28 15-56 0Z" fill="url(#{u}-jablko)" />
+      <path d="M106 28V12" stroke="#6b4a2b" stroke-width="2.4" /><path d="M107 11q9-4 20 2-7 3-4 8-9-3-16 0Z" fill="#ffc842" />
+    </g>
+    <g filter="url(#{u}-tien)">
+      <path d="M146 66 176 79v77l-30-13Z" fill="#7cc4dc" /><path d="M206 66 176 79v77l30-13Z" fill="#3f86ad" /><path d="M146 66 176 53l30 13-30 13Z" fill="#8fc45d" />
+      {#each [0, 1, 2, 3, 4] as j (j)}{#each [0, 1] as i (i)}
+        <path d="M{149 + i * 14} {73 + i * 6 + j * 14.5}l10.5 4.6v9.5l-10.5-4.6Z" fill={(i + j * 2) % 3 ? '#c6ebf3' : '#ffd983'} /><path d="M{179 + i * 14} {83.5 - i * 6 + j * 14.5}l10.5-4.6v9.5l-10.5 4.6Z" fill={(i * 2 + j) % 3 ? '#6fb0cf' : '#ffc45f'} />
+      {/each}{/each}
+      <circle cx="168" cy="62" r="6.5" fill="#5fa145" /><circle cx="180" cy="61" r="8" fill="#76b64e" />
+    </g>
+    <g filter="url(#{u}-tien)"><path d="M133 152v14" stroke="#8a5c38" stroke-width="4" /><circle cx="127" cy="147" r="9" fill="#5fa145" /><circle cx="139" cy="146" r="9.5" fill="#6fae48" /><circle cx="133" cy="138" r="10" fill="#86c258" /></g>
   {:else}
     <g transform="translate(82 94) rotate(-13)" filter="url(#{u}-tien)">
       <rect x="-42" y="-54" width="84" height="108" rx="15" fill="#fff" />

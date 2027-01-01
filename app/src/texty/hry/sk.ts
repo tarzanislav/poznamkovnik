@@ -183,6 +183,12 @@ export const sk = {
       veta: 'Ťukaj do mriežky a zvieratká to zahrajú.',
       pravidla: ['Stĺpec je doba, riadok tón. Ťuknutím sa zapne, ťahom namaľuješ viac naraz.', 'Líška hrá melódiu, medveď basu a sova bubny. Ťukni na toho, koho práve skladáš.', 'Pesnička má štyri takty a hrá dookola. Všetky tóny spolu ladia, pomýliť sa nedá.'],
       volby: { nalada: { nazov: 'Nálada', vesela: 'Veselá', snova: 'Snová', vychodna: 'Východná' } },
+  },
+    stavby: {
+      nazov: 'Staviteľ',
+      veta: 'Postav si hrad alebo mesto a rozsvieť ho v noci.',
+      pravidla: ['Vyber si diel a ťukni, kam ho chceš. Ďalší sadne navrch.', 'Gumou alebo dlhším podržaním horný diel odoberieš.', 'Dvoma prstami si stavbu priblížiš, mesiačikom rozsvietiš okná.'],
+      slova: { hrat: 'Stavať', novaHra: 'Nová stavba', pravidla: 'Ako na to' },
     },
     dielna: {
       nazov: 'Dielňa',
@@ -218,7 +224,6 @@ export const sk = {
       obtaznosti: { mala: 'Malá', stredna: 'Stredná', velka: 'Veľká' },
       volby: { tema: { nazov: 'O čom', zvierata: 'Zvieratá', kuchyna: 'Kuchyňa', priroda: 'Príroda', skola: 'Škola', mesto: 'Mesto', domov: 'Domov' } },
     },
-    zahradka: { nazov: 'Záhradka', veta: 'Zasaď si rastlinku. Rastie, keď sa doma niečo podarí.', pravidla: ['Kvapku dostaneš za vybavenú pripomienku, nákup, krok výzvy alebo pochvalu.', 'Vylej ju na svoju alebo aj cudziu rastlinku. Nevyliata počká a nič neuschne.', 'Dorastenú rastlinku oberieš do albumu a zasadíš si novú. Z kvapiek všetkých pribúdajú ozdoby.'] },
   },
   had: {
     hore: 'Hore',
@@ -542,6 +547,33 @@ export const sk = {
     esteRaz: 'Ťukni na Uložiť ešte raz.',
     nejde: 'Pesničku sa nepodarilo uložiť.',
   },
+  stavby: {
+    sada: 'Čo staviaš',
+    hrad: 'Hrad',
+    mesto: 'Mesto',
+    noc: 'Noc',
+    predlohy: 'Predlohy',
+    zaciatok: 'Čím začneš?',
+    spatKu: 'Späť k stavbe',
+    policka: 'Diely',
+    spat: 'Späť',
+    znova: 'Znova',
+    guma: 'Guma',
+    otocit: 'Otočiť',
+    obrazok: 'Obrázok',
+    ulozene: 'Obrázok je uložený',
+    subor: 'moja-stavba',
+    blizsie: 'Priblížiť',
+    dalej: 'Oddialiť',
+    nejde: 'Sem sa už nezmestí',
+    nic: 'prázdne',
+    plocha: 'Podložka. Políčko vyberajú šípky, Enter položí diel, Delete odoberie, R otočí pohľad.',
+    policko: (x: number, y: number, co: string) => `Políčko ${x}, ${y}: ${co}`,
+    prec: (co: string) => `Preč: ${co}`,
+    diely: { mur: 'Múr', okno: 'Okno', brana: 'Brána', vezaO: 'Okrúhla veža', vezaH: 'Hranatá veža', cimburie: 'Cimburie', strecha: 'Strecha', most: 'Most', priekopa: 'Voda', strom: 'Strom', pochoden: 'Fakľa', sklo: 'Sklo', biela: 'Balkón', tehla: 'Tehly', obchod: 'Obchod', zelen: 'Zeleň', terasa: 'Terasa', panely: 'Panely', cesta: 'Cesta', lampa: 'Lampa' },
+    vzory: { hradok: 'Malý hrad', vodny: 'Vodný hrad', straz: 'Strážna veža', domcek: 'Domček', mrakodrap: 'Mrakodrapy', ulica: 'Ulica', prazdna: 'Prázdna podložka' },
+  },
+
   dielna: {
     levely: 'Levely',
     level: (n: number) => `Level ${n}`,
@@ -598,5 +630,7 @@ export interface TextyHry {
   readonly volby?: Readonly<Record<string, Readonly<Record<string, string>>>>
   /** Ako sa volá hra jedného hráča, napr. „Proti telefónu“. */
   readonly sam?: string
+  /** Vlastné slová namiesto „Hrať“, „Nová hra“ a „Pravidlá“, keď to hra nie je. */
+  readonly slova?: { readonly hrat?: string; readonly novaHra?: string; readonly pravidla?: string }
 }
 export type TextyHier = Omit<Tvar<typeof sk>, 'hry'> & { readonly hry: Readonly<Record<string, TextyHry>> }

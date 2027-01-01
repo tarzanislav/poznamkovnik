@@ -17,7 +17,7 @@
 <span class="scena" class:siroky style:--o={hra.odtien} aria-hidden="true">
   <span class="ziara"></span>
   {#if titul}<img src={titul} alt="" loading="lazy" decoding="async" draggable="false" />
-  {:else if ['had', 'mahjong', 'sudoku', 'pexeso', 'dielna', 'hudba'].includes(hra.id)}<span class="kresba"><Kresba id={hra.id} /></span>
+  {:else if ['had', 'mahjong', 'sudoku', 'pexeso', 'dielna', 'hudba', 'stavby'].includes(hra.id)}<span class="kresba"><Kresba id={hra.id} /></span>
   {:else if KRESLENE.includes(hra.id)}<span class="kresba"><KresbaStola id={hra.id} /></span>
   {:else if KRESLENE_SADU.includes(hra.id)}<span class="kresba"><KresbaSadu id={hra.id} /></span>
   {:else if hra.kategoria === 'tvorive'}<span class="kresba"><KresbaTvorive id={hra.id} /></span>

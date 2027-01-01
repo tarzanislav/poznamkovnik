@@ -59,7 +59,8 @@ export const CASTI: readonly Cast[] = [
   // Obrázky k nim nie sú žiadne. Prvej obrazovke nič.
   // Go (15 kB, s počítačom, ktorý si dohráva partie), Uhádni slovo (11 kB, väčšinu z toho sú vlastné slová piatich jazykov),
   // osemsmerovka (8 kB, tiež so slovami) a Reversi (6 kB); ich texty v piatich jazykoch pridali 13 kB.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 360 },
+  // Staviteľ kreslí v kóde dve sady dielov, oblohu, tiene aj nočné svetlá a má šesť predlôh: 18 kB a k tomu texty v piatich jazykoch.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 385 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
