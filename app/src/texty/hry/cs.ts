@@ -120,6 +120,7 @@ export const cs: TextyHier = {
     mapa: 'Zpět na levely',
     pustit: 'Pustit',
     zastavit: 'Zastavit',
+    pomoc: 'Pomoc',
     otocit: 'Otočit',
     vyprazdnit: 'Smazat',
     zacni: 'Přetáhni součástku na stěnu',

@@ -412,6 +412,7 @@
       if (uhol === s.uhol || Math.hypot(x - s.x, y - s.y) < Math.min(hw, hh) + 1 || !zmestiSa(scena, okrem(s), nova)) return
       zmen([...okrem(s), nova], nova)
       otaca = { id: e.pointerId, s: nova }
+      sprava = opis(nova)
       zahraj('vyber')
       return
     }
@@ -586,7 +587,7 @@
       {/each}
     </div>
     <div class="ovladanie">
-      {#if level}<Nastroj ikona="pomoc" text={htxt().stol.pomoc} klik={poradz} vypnute={ide} />{/if}
+      {#if level}<Nastroj ikona="pomoc" text={t.pomoc} klik={poradz} vypnute={ide} />{/if}
       <Nastroj ikona="znova" text={t.otocit} klik={() => otoc(vybrana)} vypnute={ide || !vybrana || TVARY[vybrana.druh].po === 0} />
       <Nastroj ikona="guma" text={t.vyprazdnit} klik={() => (zmen([]), zahraj('spat'))} vypnute={ide || stroj.length === 0} />
       <button type="button" class="pusti" class:ide onclick={ide ? zastav : pusti}>

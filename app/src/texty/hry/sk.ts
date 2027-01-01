@@ -121,6 +121,7 @@ export const sk = {
     mapa: 'Späť na levely',
     pustit: 'Pustiť',
     zastavit: 'Zastaviť',
+    pomoc: 'Pomoc',
     otocit: 'Otočiť',
     vyprazdnit: 'Zmazať',
     zacni: 'Potiahni súčiastku na stenu',

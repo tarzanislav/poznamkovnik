@@ -120,6 +120,7 @@ export const de: TextyHier = {
     mapa: 'Zurück zu den Levels',
     pustit: 'Start',
     zastavit: 'Stopp',
+    pomoc: 'Hilfe',
     otocit: 'Drehen',
     vyprazdnit: 'Leeren',
     zacni: 'Zieh ein Teil an die Wand',

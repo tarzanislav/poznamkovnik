@@ -120,6 +120,7 @@ export const en: TextyHier = {
     mapa: 'Back to levels',
     pustit: 'Start',
     zastavit: 'Stop',
+    pomoc: 'Hint',
     otocit: 'Turn',
     vyprazdnit: 'Clear',
     zacni: 'Drag a part onto the wall',
