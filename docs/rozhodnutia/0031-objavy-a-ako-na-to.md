@@ -15,6 +15,9 @@ Dve skupiny časti Oddych: **Ako na to** (`akonato`, rady krok za krokom) a **Ml
 | `obsah.svelte.ts` | `new Obsah<T>('<id>')`: `priprav()` pred zobrazením, `teraz` je obsah v zvolenom jazyku |
 | `zbierka.svelte.ts` | `zbierka.objav(id, vec)`, `zbierka.objavene(id)`; len v zariadení |
 | `Kviz.svelte`, `kviz.ts` | kvíz; správna odpoveď je v obsahu prvá, zlá sa netrestá a vysvetlí |
+| `dalej.ts` | `ukazDalej`: po odpovedi posunie obrazovku tak, aby bolo vidno tlačidlo Ďalej aj naležato |
+| `rozrobene.ts` | rozrobená jama, slnečnica či nádoba počká, kým sa človek vráti; len v pamäti, do zariadenia sa nezapisuje |
+| `../pohyb.ts` | `zivaSlucka`: stále animácie po minúte bez dotyku zaspia a prvým dotykom sa zobudia |
 
 Aktivita je `samostatna: true`, jej kód je v `moduly/hry/<id>/Hra.svelte`. Názov, veta a návod sú v `texty/hry/<jazyk>.ts` (`hry.<id>`), krátke slová ovládania v `texty/hry/<jazyk>.ts` pod `<id>`, **dlhý obsah** v `obsah/objavy/obj-<id>-<jazyk>.json` (stiahne sa až s aktivitou).
 

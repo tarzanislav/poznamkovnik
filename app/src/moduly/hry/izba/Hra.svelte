@@ -1060,6 +1060,7 @@
     max-width: 100%;
     overflow-wrap: anywhere;
     hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
   }
   .vec canvas {
     width: 74px;
