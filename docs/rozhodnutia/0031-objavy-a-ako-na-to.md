@@ -70,3 +70,7 @@ Obe sú kroky po jednom (`moduly/hry/kroky/Krokovanie.svelte`): kresba, veľký 
 - **Úlohy** sú v `urovne.ts`, mapa je pár riadkov znakov. Kde treba podmienku alebo premennú, má úloha viac ostrovov a ten istý program musí platiť na všetkých. Skúška každé riešenie vykoná a hľadaním všetkých ťahov overí, že bez nového pojmu sa do dovoleného počtu kociek nezmestí. Id úloh sa nemenia, sú v postupe `m17.robot`.
 - **Hviezdy** sú za najkratšie známe riešenie, pri chybách za najmenej zmenených riadkov. Kto si dá ukázať riešenie, má jednu.
 - **Obrázky:** `hra-robot-<dole|hore|vlavo|vpravo|strom|kaluz|kluc|brana|debna|ciel|nabijacka|suciastka>.webp` nahradia kresby z `postava.ts` na tom istom mieste (zem je 12 % od spodného okraja štvorca). S maľovaným robotom ostane pohyb, ale nie žmurkanie a výrazy očí.
+
+## Meteorológ
+
+Dielňa počasia (`meteorolog/pocasie.ts`) má jednoduché pravidlá, ktoré idú správnym smerom: oblak vznikne, keď vzduch stúpa, hmla a rosa, keď stojí; výška základne oblakov je 125 m na stupeň rozdielu teploty a rosného bodu. Návod hovorí, že je to zjednodušenie. Krajinu (`scena.ts`) kreslí plátno najviac 30-krát za sekundu; kto má obmedzený pohyb, tomu obloha neblýska. Dúha a slnko nie sú nikdy na jednom obrázku, lebo dúha je vždy oproti slnku. Oblaky (`mraky.ts`) sa počítajú zo šumu bod po bode, každý z desiatich druhov podľa znakov z atlasu. Rady do búrky pred vydaním prečíta vlastník.

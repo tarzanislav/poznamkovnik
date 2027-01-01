@@ -1,0 +1,374 @@
+{
+ "javy": {
+  "jasno": {
+   "nazov": "Klar",
+   "text": "Die Luft sinkt oder ist trocken, darum kann sich keine Wolke bilden.",
+   "uloha": "einen klaren Himmel",
+   "rada": "Lass die Luft stehen oder nimm Feuchte weg."
+  },
+  "kopy": {
+   "nazov": "Haufenwolken",
+   "text": "Warme Luft steigt in Blasen auf und in der Höhe wird der Dampf zu Tröpfchen.",
+   "uloha": "weiße Haufenwolken",
+   "rada": "Die Luft soll schnell steigen. Stell die Feuchte auf 40 bis 55 %."
+  },
+  "zamracene": {
+   "nazov": "Bedeckt",
+   "text": "Die Luft steigt langsam und auf großer Fläche, darum bedeckt die Wolke den ganzen Himmel.",
+   "uloha": "einen bedeckten Himmel ohne Regen",
+   "rada": "Die Luft soll langsam steigen. Stell die Feuchte auf 50 bis 75 %."
+  },
+  "dazd": {
+   "nazov": "Regen",
+   "text": "Tröpfchen in der Wolke stoßen zusammen und wachsen, bis die Luft sie nicht mehr hält.",
+   "uloha": "Regen",
+   "rada": "Die Luft steigt langsam, es fehlt nur noch Feuchte über 80 %."
+  },
+  "sneh": {
+   "nazov": "Schneefall",
+   "text": "In der eisigen Wolke wachsen aus Dampf sechszackige Kristalle. In der Kälte schmelzen sie unterwegs nicht.",
+   "uloha": "Schneefall",
+   "rada": "Feuchte ist genug da. Es fehlt Frost."
+  },
+  "hmla": {
+   "nazov": "Nebel",
+   "text": "Eine Wolke, die am Boden liegt. Sie entsteht, wenn feuchte Luft abkühlt und nichts sie wegbläst.",
+   "uloha": "Nebel",
+   "rada": "Die Luft soll stehen, der Wind höchstens schwach sein und die Feuchte ganz hoch."
+  },
+  "rosa": {
+   "nazov": "Tau",
+   "text": "In klarer Nacht kühlt der Boden ab und der Dampf wird darauf zu Tropfen.",
+   "uloha": "Tau auf dem Gras",
+   "rada": "Es braucht Nacht, stehende Luft, höchstens schwachen Wind und 70 bis 90 % Feuchte."
+  },
+  "inovat": {
+   "nazov": "Reif",
+   "text": "Dasselbe wie Tau, nur bei Frost: Der Dampf wird gleich zu Eisnadeln.",
+   "uloha": "Reif",
+   "rada": "Wie beim Tau: Nacht und stehende Luft, aber unter null Grad."
+  },
+  "dazdSoSnehom": {
+   "nazov": "Schneeregen",
+   "text": "Knapp über null schmilzt ein Teil der Flocken unterwegs.",
+   "uloha": "Schneeregen",
+   "rada": "Die Luft soll langsam steigen, Feuchte über 80 % und 1 bis 3 °C."
+  },
+  "duha": {
+   "nazov": "Regenbogen",
+   "text": "Die Sonne scheint von hinten und die Tropfen vor dir zerlegen ihr Licht in Farben.",
+   "uloha": "einen Schauer mit Regenbogen",
+   "rada": "Es braucht Tag, schnell steigende Luft, Feuchte über 60 % und 4 bis 19 °C."
+  },
+  "burka": {
+   "nazov": "Gewitter",
+   "text": "Heiße feuchte Luft schießt über zehn Kilometer hoch. Eis reibt sich in der Wolke, lädt sich auf und es blitzt.",
+   "uloha": "ein Gewitter",
+   "rada": "Über 20 °C, 60 bis 80 % Feuchte und schnell steigende Luft."
+  },
+  "krupy": {
+   "nazov": "Hagel",
+   "text": "Ein starker Luftstrom wirft Eisstücke immer wieder nach oben, bis sie zu schwer sind.",
+   "uloha": "ein Gewitter mit Hagel",
+   "rada": "Wie beim Gewitter, nur noch feuchter: über 82 %."
+  },
+  "fujavica": {
+   "nazov": "Schneesturm",
+   "text": "Starker Wind treibt den Schnee fast waagerecht und häuft Verwehungen auf.",
+   "uloha": "einen Schneesturm",
+   "rada": "Frost, Feuchte über 80 %, steigende Luft und Sturm."
+  }
+ },
+ "oblaky": {
+  "cirrus": {
+   "nazov": "Cirrus",
+   "ludovo": "Federwolke",
+   "text": "Feine weiße Fäden aus Eis, 6 bis 12 Kilometer hoch. Werden es mehr, ändert sich das Wetter oft in ein bis zwei Tagen."
+  },
+  "cirrocumulus": {
+   "nazov": "Cirrocumulus",
+   "ludovo": "kleine Schäfchenwolke",
+   "text": "Winzige weiße Körnchen in Reihen, wie Fischschuppen. Sie ist selten und bringt keinen Regen."
+  },
+  "cirrostratus": {
+   "nazov": "Cirrostratus",
+   "ludovo": "Schleierwolke",
+   "text": "Ein dünner Schleier. Um die Sonne steht oft ein heller Ring und danach kommt häufig Regen."
+  },
+  "altocumulus": {
+   "nazov": "Altocumulus",
+   "ludovo": "große Schäfchenwolke",
+   "text": "Weiße und graue Bäusche, etwa so groß wie der Daumen am ausgestreckten Arm."
+  },
+  "altostratus": {
+   "nazov": "Altostratus",
+   "ludovo": "mittelhohe Schichtwolke",
+   "text": "Eine graue Fläche, durch die die Sonne wie durch Milchglas scheint. Regen ist oft nah."
+  },
+  "nimbostratus": {
+   "nazov": "Nimbostratus",
+   "ludovo": "Regenschichtwolke",
+   "text": "Eine dunkle dicke Schicht ohne Ende. Aus ihr regnet oder schneit es stundenlang."
+  },
+  "stratocumulus": {
+   "nazov": "Stratocumulus",
+   "ludovo": "Haufenschichtwolke",
+   "text": "Große grauweiße Walzen und dazwischen ein Stück Blau. Meist ohne Regen."
+  },
+  "stratus": {
+   "nazov": "Stratus",
+   "ludovo": "tiefe Schichtwolke",
+   "text": "Eine graue Decke tief über den Dächern, manchmal verdeckt sie sogar Hügel. Höchstens nieselt es."
+  },
+  "cumulus": {
+   "nazov": "Cumulus",
+   "ludovo": "Haufenwolke",
+   "text": "Ein weißer Haufen mit flacher Unterseite. Er wächst am Nachmittag und löst sich abends auf. Er gehört zu schönem Wetter."
+  },
+  "cumulonimbus": {
+   "nazov": "Cumulonimbus",
+   "ludovo": "Gewitterwolke",
+   "text": "Ein riesiger Turm mit flacher Spitze wie ein Amboss. Er bringt Gewitter, Platzregen, Hagel und Sturm."
+  }
+ },
+ "situacie": [
+  {
+   "id": "riasy",
+   "oblak": "cirrus",
+   "tlak": -1,
+   "znaky": "Am blauen Himmel werden es immer mehr Federwolken und der Luftdruck fällt langsam.",
+   "moznosti": [
+    "In ein bis zwei Tagen wird es wohl schlechter",
+    "Es bleibt eine Woche klar",
+    "Gleich fängt es an zu regnen"
+   ],
+   "preco": "Federwolken ziehen oft vor einer Warmfront her. Der Regen kommt erst danach."
+  },
+  {
+   "id": "kruh",
+   "oblak": "cirrostratus",
+   "tlak": -1,
+   "znaky": "Um die Sonne steht ein heller Ring und der Himmel wird weißlich.",
+   "moznosti": [
+    "Binnen eines Tages kann Regen kommen",
+    "Es kommt eine Hitzewelle",
+    "Nichts ändert sich"
+   ],
+   "preco": "Den Ring machen Eiskristalle im Schleier, der vor dem Regen zieht."
+  },
+  {
+   "id": "kopy",
+   "oblak": "cumulus",
+   "tlak": 0,
+   "znaky": "Am Nachmittag stehen kleine weiße Haufen am Himmel und wachsen nicht.",
+   "moznosti": [
+    "Es bleibt schön",
+    "Es kommt ein Gewitter mit Hagel",
+    "Es regnet den ganzen Tag"
+   ],
+   "preco": "Kleine Haufenwolken gehören zu schönem Wetter. Abends lösen sie sich auf."
+  },
+  {
+   "id": "veza",
+   "oblak": "cumulonimbus",
+   "tlak": -1,
+   "znaky": "Es ist schwül. Ein Haufen ist schnell zum Turm gewachsen und wird oben breiter.",
+   "moznosti": [
+    "Binnen einer Stunde kann es gewittern",
+    "Es kühlt ab und wird neblig",
+    "Es bleibt bis zum Abend klar"
+   ],
+   "preco": "Eine flache Spitze wie ein Amboss gehört zur Gewitterwolke. Geh hinein, bevor es donnert."
+  },
+  {
+   "id": "mliecne",
+   "oblak": "altostratus",
+   "tlak": -1,
+   "znaky": "Die Sonne scheint wie durch Milchglas und der Luftdruck fällt.",
+   "moznosti": [
+    "In ein paar Stunden regnet es",
+    "Es klart auf",
+    "Es kommt Frost"
+   ],
+   "preco": "Die mittelhohe Schichtwolke wird dichter, bis sie zur Regenwolke wird."
+  },
+  {
+   "id": "front",
+   "oblak": "nimbostratus",
+   "tlak": 1,
+   "znaky": "Den ganzen Tag hat es geregnet. Jetzt steigt der Luftdruck schnell und der Wind ist kühler.",
+   "moznosti": [
+    "Der Regen hört auf und es klart auf",
+    "Es regnet noch eine Woche",
+    "Es kommt eine Hitzewelle"
+   ],
+   "preco": "Die Front ist durch. Dahinter ist die Luft meist kühler und klarer."
+  },
+  {
+   "id": "inverzia",
+   "oblak": "stratus",
+   "tlak": 1,
+   "znaky": "Es ist November, windstill, hoher Luftdruck, und im Tal hängt eine graue Decke.",
+   "moznosti": [
+    "Im Tal bleibt es grau, auf den Bergen scheint die Sonne",
+    "Es kommt ein Gewitter",
+    "Es gibt einen Schneesturm"
+   ],
+   "preco": "Kalte Luft liegt im Tal wie in einer Schüssel. Das heißt Inversion."
+  },
+  {
+   "id": "mrazik",
+   "oblak": "altocumulus",
+   "tlak": 1,
+   "znaky": "Die letzten Schäfchenwolken lösen sich auf. Es wird eine klare Aprilnacht ohne Wind.",
+   "moznosti": [
+    "Am Morgen kann es Frost geben",
+    "Am Morgen ist es wärmer als am Mittag",
+    "In der Nacht regnet es"
+   ],
+   "preco": "Wolken sind wie eine Decke. Ohne sie verliert der Boden nachts schnell Wärme."
+  },
+  {
+   "id": "valy",
+   "oblak": "stratocumulus",
+   "tlak": 0,
+   "znaky": "Grauweiße Walzen ziehen über den Himmel, dazwischen leuchtet Blau. Der Luftdruck bleibt gleich.",
+   "moznosti": [
+    "Wolkig, aber fast ohne Regen",
+    "Es kommt ein schweres Gewitter",
+    "Den ganzen Tag klar"
+   ],
+   "preco": "Die Haufenschichtwolke ist dünn, große Tropfen können darin nicht wachsen."
+  }
+ ],
+ "burka": [
+  "Zähl die Sekunden vom Blitz bis zum Donner. Weniger als 30? Geh sofort hinein.",
+  "Am sichersten ist es im Haus oder im Auto mit geschlossenen Fenstern.",
+  "Draußen stell dich nie unter einen einzelnen Baum, an einen Mast oder auf einen Hügel.",
+  "Geh aus dem Wasser, sobald du Donner hörst.",
+  "Kein Schutz in der Nähe? Hock dich an eine tiefere Stelle, Füße zusammen, und leg dich nicht hin.",
+  "Geh erst 30 Minuten nach dem letzten Donner wieder hinaus."
+ ],
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Woraus besteht eine Wolke?",
+   "moznosti": [
+    "Aus winzigen Tröpfchen oder Eis",
+    "Aus Wasserdampf, den man sieht",
+    "Aus Rauch"
+   ],
+   "preco": "Dampf ist unsichtbar. Wir sehen erst die Tröpfchen, die daraus werden."
+  },
+  {
+   "id": "q2",
+   "otazka": "Warum siehst du erst den Blitz und hörst dann den Donner?",
+   "moznosti": [
+    "Licht ist viel schneller als Schall",
+    "Der Donner entsteht später als der Blitz",
+    "Die Wolke hält den Schall kurz auf"
+   ],
+   "preco": "Der Schall braucht für einen Kilometer etwa drei Sekunden. Teile die Sekunden durch drei und du hast die Entfernung in Kilometern."
+  },
+  {
+   "id": "q3",
+   "otazka": "Was misst ein Barometer?",
+   "moznosti": [
+    "Wie stark die Luft auf uns drückt",
+    "Wie schnell der Wind weht",
+    "Wie viel es regnet"
+   ],
+   "preco": "Fällt der Luftdruck, kommt oft schlechteres Wetter."
+  },
+  {
+   "id": "q4",
+   "otazka": "Wo suchst du einen Regenbogen?",
+   "moznosti": [
+    "Gegenüber der Sonne",
+    "Gleich neben der Sonne",
+    "Immer im Norden"
+   ],
+   "preco": "Die Sonne musst du im Rücken haben und den Regen vor dir."
+  },
+  {
+   "id": "q5",
+   "otazka": "Wie viele Zacken hat eine Schneeflocke?",
+   "moznosti": [
+    "Sechs",
+    "Fünf",
+    "Acht"
+   ],
+   "preco": "Im Eis ordnen sich die Wasserteilchen zu Sechsecken."
+  },
+  {
+   "id": "q6",
+   "otazka": "Was ist Nebel?",
+   "moznosti": [
+    "Eine Wolke am Boden",
+    "Rauch aus Schornsteinen",
+    "Ganz feiner Schnee"
+   ],
+   "preco": "Wer auf dem Berg durch eine Wolke geht, geht durch Nebel."
+  },
+  {
+   "id": "q7",
+   "otazka": "Was ist Nordwind?",
+   "moznosti": [
+    "Er weht von Norden",
+    "Er weht nach Norden",
+    "Er weht im Norden des Landes"
+   ],
+   "preco": "Der Wind heißt danach, woher er kommt."
+  },
+  {
+   "id": "q8",
+   "otazka": "Wann ist es meist am kältesten?",
+   "moznosti": [
+    "Um den Sonnenaufgang",
+    "Um Mitternacht",
+    "Bei Sonnenuntergang"
+   ],
+   "preco": "Der Boden verliert die ganze Nacht Wärme und erwärmt sich erst am Morgen."
+  },
+  {
+   "id": "q9",
+   "otazka": "Es fällt ein Millimeter Regen. Wie viel Wasser ist das auf einen Quadratmeter?",
+   "moznosti": [
+    "Ein Liter",
+    "Ein Glas",
+    "Zehn Liter"
+   ],
+   "preco": "Zehn Millimeter sind also ein voller Eimer auf jeden Quadratmeter."
+  },
+  {
+   "id": "q10",
+   "otazka": "Was ist der Unterschied zwischen Wetter und Klima?",
+   "moznosti": [
+    "Wetter ist heute, Klima ist langfristig",
+    "Keiner, es ist dasselbe",
+    "Klima ist das Wetter am Meer"
+   ],
+   "preco": "Das Klima wird aus dreißig Jahren Messungen berechnet."
+  },
+  {
+   "id": "q11",
+   "otazka": "Warum soll man bei Gewitter nicht unter einem Baum stehen?",
+   "moznosti": [
+    "Blitze schlagen oft in hohe Dinge ein",
+    "Bäume ziehen Regen an",
+    "Unter Bäumen ist es kälter"
+   ],
+   "preco": "Der Strom kann vom Baum auf einen Menschen überspringen oder durch den Boden laufen."
+  },
+  {
+   "id": "q12",
+   "otazka": "Welche Wolke bringt Gewitter?",
+   "moznosti": [
+    "Cumulonimbus",
+    "Cirrus",
+    "Stratus"
+   ],
+   "preco": "Du erkennst sie an der Höhe und der flachen Spitze, die wie ein Amboss aussieht."
+  }
+ ]
+}

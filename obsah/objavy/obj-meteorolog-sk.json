@@ -1,0 +1,374 @@
+{
+ "javy": {
+  "jasno": {
+   "nazov": "Jasno",
+   "text": "Vzduch klesá alebo je suchý, a tak sa nemá z čoho zraziť oblak.",
+   "uloha": "jasnú oblohu",
+   "rada": "Nechaj vzduch stáť alebo uber vlhkosť."
+  },
+  "kopy": {
+   "nazov": "Kopovité oblaky",
+   "text": "Teplý vzduch stúpa v bublinách a vo výške sa z pary zrazia kvapôčky.",
+   "uloha": "biele kopovité oblaky",
+   "rada": "Vzduch nech stúpa prudko. Vlhkosť daj na 40 až 55 %."
+  },
+  "zamracene": {
+   "nazov": "Zamračené",
+   "text": "Vzduch stúpa pomaly a na veľkej ploche, preto oblak zakryje celú oblohu.",
+   "uloha": "zamračenú oblohu bez dažďa",
+   "rada": "Vzduch nech stúpa pomaly. Vlhkosť daj na 50 až 75 %."
+  },
+  "dazd": {
+   "nazov": "Dážď",
+   "text": "Kvapôčky v oblaku sa zrážajú a rastú, až ich vzduch neudrží.",
+   "uloha": "dážď",
+   "rada": "Vzduch stúpa pomaly, treba už len vlhkosť nad 80 %."
+  },
+  "sneh": {
+   "nazov": "Sneženie",
+   "text": "V mrazivom oblaku rastú z pary šesťcípe kryštáliky. V chlade sa cestou neroztopia.",
+   "uloha": "sneženie",
+   "rada": "Vlhkosti je dosť. Treba mráz."
+  },
+  "hmla": {
+   "nazov": "Hmla",
+   "text": "Oblak, ktorý leží na zemi. Vznikne, keď sa vlhký vzduch ochladí a nič ho nerozfúka.",
+   "uloha": "hmlu",
+   "rada": "Vzduch nech stojí, vietor najviac slabý a vlhkosť naplno."
+  },
+  "rosa": {
+   "nazov": "Rosa",
+   "text": "V jasnej noci zem vychladne a para sa na nej zrazí na kvapky.",
+   "uloha": "rosu na tráve",
+   "rada": "Treba noc, stojaci vzduch, najviac slabý vietor a vlhkosť 70 až 90 %."
+  },
+  "inovat": {
+   "nazov": "Inovať",
+   "text": "To isté ako rosa, len v mraze: para sa mení rovno na ľadové ihličky.",
+   "uloha": "inovať",
+   "rada": "Ako pri rose: noc a stojaci vzduch, ale teplota pod nulou."
+  },
+  "dazdSoSnehom": {
+   "nazov": "Dážď so snehom",
+   "text": "Tesne nad nulou sa časť vločiek stihne roztopiť.",
+   "uloha": "dážď so snehom",
+   "rada": "Vzduch nech stúpa pomaly, vlhkosť nad 80 % a teplota 1 až 3 °C."
+  },
+  "duha": {
+   "nazov": "Dúha",
+   "text": "Slnko ti svieti za chrbtom a kvapky pred tebou rozložia jeho svetlo na farby.",
+   "uloha": "prehánku s dúhou",
+   "rada": "Treba deň, prudko stúpajúci vzduch, vlhkosť nad 60 % a teplotu 4 až 19 °C."
+  },
+  "burka": {
+   "nazov": "Búrka",
+   "text": "Horúci vlhký vzduch vyletí do výšky vyše desať kilometrov. Ľad v oblaku sa trie, nabíja a preskočí blesk.",
+   "uloha": "búrku",
+   "rada": "Teplota nad 20 °C, vlhkosť 60 až 80 % a vzduch prudko hore."
+  },
+  "krupy": {
+   "nazov": "Krúpy",
+   "text": "Silný prúd hádže kúsky ľadu znovu a znovu hore, kým neoťažejú.",
+   "uloha": "búrku s krúpami",
+   "rada": "Ako búrka, len ešte vlhšia: nad 82 %."
+  },
+  "fujavica": {
+   "nazov": "Fujavica",
+   "text": "Silný vietor ženie sneh skoro vodorovne a robí záveje.",
+   "uloha": "fujavicu",
+   "rada": "Mráz, vlhkosť nad 80 %, stúpajúci vzduch a víchrica."
+  }
+ },
+ "oblaky": {
+  "cirrus": {
+   "nazov": "Cirrus",
+   "ludovo": "riasa",
+   "text": "Jemné biele vlákna z ľadu, 6 až 12 kilometrov vysoko. Keď ich pribúda, počasie sa často do dňa či dvoch zmení."
+  },
+  "cirrocumulus": {
+   "nazov": "Cirrocumulus",
+   "ludovo": "riasová kopa",
+   "text": "Drobné biele zrnká v radoch, akoby rybie šupiny. Je vzácna a neprší z nej."
+  },
+  "cirrostratus": {
+   "nazov": "Cirrostratus",
+   "ludovo": "riasová sloha",
+   "text": "Tenký závoj. Okolo slnka býva svetlý kruh a často po ňom príde dážď."
+  },
+  "altocumulus": {
+   "nazov": "Altocumulus",
+   "ludovo": "vysoká kopa, ovečky",
+   "text": "Biele a sivé chumáčiky, asi také veľké ako palec na natiahnutej ruke."
+  },
+  "altostratus": {
+   "nazov": "Altostratus",
+   "ludovo": "vysoká sloha",
+   "text": "Sivá plocha, cez ktorú slnko presvitá ako cez mliečne sklo. Dážď býva blízko."
+  },
+  "nimbostratus": {
+   "nazov": "Nimbostratus",
+   "ludovo": "dažďová sloha",
+   "text": "Tmavá hrubá vrstva bez konca. Prší alebo sneží z nej celé hodiny."
+  },
+  "stratocumulus": {
+   "nazov": "Stratocumulus",
+   "ludovo": "slohová kopa",
+   "text": "Veľké sivobiele valy a medzi nimi kúsky modrej. Väčšinou z nej neprší."
+  },
+  "stratus": {
+   "nazov": "Stratus",
+   "ludovo": "sloha",
+   "text": "Sivý strop nízko nad strechami, niekedy zakryje aj kopce. Najviac z nej mrholí."
+  },
+  "cumulus": {
+   "nazov": "Cumulus",
+   "ludovo": "kopa",
+   "text": "Biela kopa s rovným spodkom. Vyrastie popoludní a večer sa rozplynie. Patrí k peknému počasiu."
+  },
+  "cumulonimbus": {
+   "nazov": "Cumulonimbus",
+   "ludovo": "búrkový oblak",
+   "text": "Obrovská veža s plochým vrcholom ako nákova. Prináša búrku, lejak, krúpy aj víchricu."
+  }
+ },
+ "situacie": [
+  {
+   "id": "riasy",
+   "oblak": "cirrus",
+   "tlak": -1,
+   "znaky": "Na modrej oblohe pribúdajú riasy a tlak pomaly klesá.",
+   "moznosti": [
+    "Do dňa či dvoch sa asi pokazí",
+    "Bude týždeň jasno",
+    "O chvíľu začne pršať"
+   ],
+   "preco": "Riasy bývajú predvojom teplého frontu. Dážď príde až po nich."
+  },
+  {
+   "id": "kruh",
+   "oblak": "cirrostratus",
+   "tlak": -1,
+   "znaky": "Okolo slnka je svetlý kruh a obloha belie.",
+   "moznosti": [
+    "Do dňa môže prísť dážď",
+    "Príde horúčava",
+    "Nič sa nezmení"
+   ],
+   "preco": "Kruh robia ľadové kryštáliky v závoji, ktorý ide pred dažďom."
+  },
+  {
+   "id": "kopy",
+   "oblak": "cumulus",
+   "tlak": 0,
+   "znaky": "Popoludní sú na oblohe malé biele kopy a nerastú.",
+   "moznosti": [
+    "Ostane pekne",
+    "Príde búrka s krúpami",
+    "Bude celý deň pršať"
+   ],
+   "preco": "Malé kopy patria k peknému počasiu. Večer sa rozplynú."
+  },
+  {
+   "id": "veza",
+   "oblak": "cumulonimbus",
+   "tlak": -1,
+   "znaky": "Je dusno. Kopa rýchlo narástla do veže a navrchu sa rozširuje.",
+   "moznosti": [
+    "Do hodiny môže byť búrka",
+    "Ochladí sa a bude hmla",
+    "Ostane jasno až do večera"
+   ],
+   "preco": "Plochý vrch ako nákova patrí búrkovému oblaku. Choď dnu skôr, než zahrmí."
+  },
+  {
+   "id": "mliecne",
+   "oblak": "altostratus",
+   "tlak": -1,
+   "znaky": "Slnko presvitá ako cez mliečne sklo a tlak klesá.",
+   "moznosti": [
+    "O pár hodín začne pršať",
+    "Rozjasní sa",
+    "Príde mráz"
+   ],
+   "preco": "Vysoká sloha hustne, až sa z nej stane dažďová."
+  },
+  {
+   "id": "front",
+   "oblak": "nimbostratus",
+   "tlak": 1,
+   "znaky": "Celý deň pršalo. Teraz tlak rýchlo stúpa a fúka chladnejší vietor.",
+   "moznosti": [
+    "Prestane pršať a vyjasní sa",
+    "Bude pršať ešte týždeň",
+    "Príde horúčava"
+   ],
+   "preco": "Front prešiel. Za ním býva chladnejší a čistejší vzduch."
+  },
+  {
+   "id": "inverzia",
+   "oblak": "stratus",
+   "tlak": 1,
+   "znaky": "Je november, bezvetrie, vysoký tlak a v údolí visí sivý strop.",
+   "moznosti": [
+    "V údolí ostane šedo, na horách bude slnko",
+    "Príde búrka",
+    "Bude fujavica"
+   ],
+   "preco": "Studený vzduch leží v údolí ako v miske. Volá sa to inverzia."
+  },
+  {
+   "id": "mrazik",
+   "oblak": "altocumulus",
+   "tlak": 1,
+   "znaky": "Posledné ovečky sa rozplývajú. Bude jasná aprílová noc bez vetra.",
+   "moznosti": [
+    "Ráno môže prísť mrazík",
+    "Ráno bude teplejšie než na obed",
+    "V noci bude pršať"
+   ],
+   "preco": "Oblaky sú ako perina. Bez nich zem v noci rýchlo stratí teplo."
+  },
+  {
+   "id": "valy",
+   "oblak": "stratocumulus",
+   "tlak": 0,
+   "znaky": "Po oblohe idú sivobiele valy, medzi nimi svieti modrá. Tlak sa nemení.",
+   "moznosti": [
+    "Bude oblačno, ale skoro bez dažďa",
+    "Príde silná búrka",
+    "Bude celý deň jasno"
+   ],
+   "preco": "Slohová kopa je tenká a veľké kvapky v nej nestihnú vyrásť."
+  }
+ ],
+ "burka": [
+  "Od blesku po hrom počítaj sekundy. Je ich menej ako 30? Choď hneď dnu.",
+  "Najbezpečnejšie je v dome alebo v aute so zatvorenými oknami.",
+  "Vonku nikdy nestoj pod osamelým stromom, pri stĺpe ani na kopci.",
+  "Z vody vylez hneď, ako počuješ hrom.",
+  "Nemáš sa kam skryť? Čupni si na nižšom mieste, nohy daj k sebe a nelíhaj si.",
+  "Von choď až 30 minút po poslednom zahrmení."
+ ],
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Z čoho je oblak?",
+   "moznosti": [
+    "Z drobných kvapôčok vody alebo ľadu",
+    "Z vodnej pary, ktorú vidno",
+    "Z dymu"
+   ],
+   "preco": "Para je neviditeľná. Vidíme až kvapôčky, ktoré sa z nej zrazili."
+  },
+  {
+   "id": "q2",
+   "otazka": "Prečo najprv vidíš blesk a až potom počuješ hrom?",
+   "moznosti": [
+    "Svetlo je oveľa rýchlejšie než zvuk",
+    "Hrom vznikne neskôr než blesk",
+    "Oblak zvuk chvíľu zdrží"
+   ],
+   "preco": "Zvuk prejde kilometer asi za tri sekundy. Vydeľ sekundy tromi a máš vzdialenosť v kilometroch."
+  },
+  {
+   "id": "q3",
+   "otazka": "Čo meria tlakomer?",
+   "moznosti": [
+    "Ako veľmi na nás tlačí vzduch",
+    "Ako rýchlo fúka vietor",
+    "Koľko naprší"
+   ],
+   "preco": "Keď tlak klesá, často sa blíži horšie počasie."
+  },
+  {
+   "id": "q4",
+   "otazka": "Kde hľadať dúhu?",
+   "moznosti": [
+    "Oproti slnku",
+    "Hneď vedľa slnka",
+    "Vždy na severe"
+   ],
+   "preco": "Slnko musíš mať za chrbtom a dážď pred sebou."
+  },
+  {
+   "id": "q5",
+   "otazka": "Koľko cípov má snehová vločka?",
+   "moznosti": [
+    "Šesť",
+    "Päť",
+    "Osem"
+   ],
+   "preco": "Čiastočky vody sa v ľade ukladajú do šesťuholníkov."
+  },
+  {
+   "id": "q6",
+   "otazka": "Čo je hmla?",
+   "moznosti": [
+    "Oblak pri zemi",
+    "Dym z komínov",
+    "Veľmi jemný sneh"
+   ],
+   "preco": "Keď ideš na hore cez oblak, ideš hmlou."
+  },
+  {
+   "id": "q7",
+   "otazka": "Čo je severný vietor?",
+   "moznosti": [
+    "Fúka od severu",
+    "Fúka na sever",
+    "Fúka na severe krajiny"
+   ],
+   "preco": "Vietor sa volá podľa toho, odkiaľ prichádza."
+  },
+  {
+   "id": "q8",
+   "otazka": "Kedy býva najchladnejšie?",
+   "moznosti": [
+    "Okolo východu slnka",
+    "O polnoci",
+    "Pri západe slnka"
+   ],
+   "preco": "Zem celú noc stráca teplo a ohrievať sa začne až ráno."
+  },
+  {
+   "id": "q9",
+   "otazka": "Naprší jeden milimeter. Koľko vody je to na meter štvorcový?",
+   "moznosti": [
+    "Jeden liter",
+    "Jeden pohár",
+    "Desať litrov"
+   ],
+   "preco": "Desať milimetrov je teda plné vedro na každý štvorcový meter."
+  },
+  {
+   "id": "q10",
+   "otazka": "Aký je rozdiel medzi počasím a podnebím?",
+   "moznosti": [
+    "Počasie je dnes, podnebie je dlhodobé",
+    "Žiadny, je to to isté",
+    "Podnebie je počasie pri mori"
+   ],
+   "preco": "Podnebie sa ráta z tridsiatich rokov meraní."
+  },
+  {
+   "id": "q11",
+   "otazka": "Prečo v búrke nestáť pod stromom?",
+   "moznosti": [
+    "Blesk často udrie do vysokých vecí",
+    "Strom priťahuje dážď",
+    "Pod stromom je väčšia zima"
+   ],
+   "preco": "Prúd môže zo stromu preskočiť na človeka alebo prejsť zemou."
+  },
+  {
+   "id": "q12",
+   "otazka": "Ktorý oblak prináša búrku?",
+   "moznosti": [
+    "Cumulonimbus",
+    "Cirrus",
+    "Stratus"
+   ],
+   "preco": "Spoznáš ho podľa výšky a plochého vrchu, ktorý vyzerá ako nákova."
+  }
+ ]
+}

@@ -778,5 +778,25 @@
       "odkaz": "https://www.techtarget.com/news/C/843233/",
       "overene": "2027-01-01"
     }
+  ],
+  "meteorolog": [
+    {
+      "nazov": "International Cloud Atlas",
+      "kto": "World Meteorological Organization",
+      "odkaz": "https://cloudatlas.wmo.int/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Lightning Safety",
+      "kto": "National Weather Service",
+      "odkaz": "https://www.weather.gov/safety/lightning",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Slovenský hydrometeorologický ústav",
+      "kto": "SHMÚ",
+      "odkaz": "https://www.shmu.sk/",
+      "overene": "neoverene"
+    }
   ]
 }
