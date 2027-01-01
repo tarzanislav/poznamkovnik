@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Kresby titulkov Go a Reversi, kým nepríde hra-titul-<id>.webp. -->
 <script lang="ts" module>
-  export const KAMENE: readonly string[] = ['go']
+  export const KAMENE: readonly string[] = ['go', 'reversi']
 </script>
 
 <script lang="ts">
@@ -29,6 +29,15 @@
       <ellipse cx="103" cy="118" rx="18.5" ry="13" fill="url(#{u}-cierny)" />
     </g>
     <g transform="translate(150 30) rotate(-14)" filter="url(#{u}-tien)"><ellipse rx="27" ry="19" fill="url(#{u}-biely)" /><ellipse cx="-9" cy="-7" rx="8" ry="4" fill="#fff" /></g>
+  {:else if id === 'reversi'}
+    <g filter="url(#{u}-tien)">
+      <rect x="45" y="17" width="150" height="150" rx="11" fill="#7a4a2a" /><rect x="52" y="24" width="136" height="136" rx="5" fill="#0f4a35" />
+      {#each { length: 16 } as _, i (i)}<rect x={54 + (i % 4) * 33.5} y={26 + Math.floor(i / 4) * 33.5} width="31.5" height="31.5" rx="3.5" fill="#2f9470" />{/each}
+    </g>
+    <g filter="url(#{u}-maly)">
+      {#each [[1, 0, 2], [2, 0, 1], [0, 1, 1], [1, 1, 2], [3, 1, 2], [1, 2, 1], [3, 2, 1], [0, 3, 2], [2, 3, 2], [3, 3, 1]] as [x, y, f] (`${x}${y}`)}<circle cx={69.7 + x! * 33.5} cy={41.7 + y! * 33.5} r="13.2" fill="url(#{u}-{f === 1 ? 'cierny' : 'biely'})" />{/each}
+    </g>
+    <g transform="translate(138 76) rotate(-24)" filter="url(#{u}-tien)"><ellipse cy="6" rx="31" ry="15" fill="#20262d" /><path d="M-31 0v6a31 15 0 0 0 62 0V0Z" fill="#20262d" /><ellipse rx="31" ry="15" fill="url(#{u}-biely)" /><ellipse cx="-11" cy="-5" rx="9" ry="3.4" fill="#fff" /></g>
   {/if}
 </svg>
 

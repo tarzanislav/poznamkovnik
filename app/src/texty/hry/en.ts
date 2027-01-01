@@ -137,6 +137,14 @@ export const en: TextyHier = {
       obtaznosti: { uvod: 'First steps', lahka: 'Easy', stredna: 'Medium', tazka: 'Hard' },
       volby: { doska: { nazov: 'Board', m9: 'Small 9 × 9', m13: 'Larger 13 × 13' }, farba: { nazov: 'Your stones', cierna: 'Black, you start', biela: 'White' } },
     },
+    reversi: {
+      nazov: 'Reversi',
+      veta: 'Trap your opponent’s discs and flip them to your colour.',
+      pravidla: ['Place a disc so that your opponent’s discs stand in a line between it and another of yours.', 'All the trapped discs flip to your colour, across, down and diagonally.', 'Circles show where you can go. If you have no move, you wait.', 'The game ends when nobody can move; whoever has more discs wins.', 'A disc in the corner can never be flipped.'],
+      sam: 'Against the computer',
+      obtaznosti: { lahka: 'Easy', stredna: 'Medium', tazka: 'Hard' },
+      volby: { farba: { nazov: 'Your discs', cierna: 'Black, you start', biela: 'White' } },
+    },
     zahradka: { nazov: 'Garden', veta: 'Plant something. It grows when things go well at home.', pravidla: ['You get a drop for a finished reminder, a shopping trip, a challenge step or a word of praise.', 'Pour it on your plant or on someone else’s. Unused drops wait and nothing ever withers.', 'Pick a grown plant for the album and plant a new one. Everyone’s drops together bring decorations.'] },
   },
   had: {
@@ -205,6 +213,14 @@ export const en: TextyHier = {
         { nazov: 'Surround territory', text: 'The wall around the corner is missing one stone. Close it.', rada: 'The wall follows the lines; look for the gap.', hotovo: 'The corner is yours. Every surrounded point counts, and so do your stones.' },
       ],
     },
+  },
+  reversi: {
+    doska: 'Reversi board. Arrow keys move between squares, Enter places a disc.',
+    cierny: 'black disc',
+    biely: 'white disc',
+    prazdne: 'empty',
+    caka: (meno) => `${meno} has no move and waits`,
+    vysledok: (cierne, biele) => `Black ${cierne}, White ${biele}.`,
   },
   zahradka: {
     rastliny: { slnecnica: 'Sunflower', rajciak: 'Tomato', jahoda: 'Strawberry', tulipan: 'Tulips', tekvica: 'Pumpkin', jablon: 'Apple tree', levandula: 'Lavender', mrkva: 'Carrot', ruza: 'Rose' },

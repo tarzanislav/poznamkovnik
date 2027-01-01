@@ -138,6 +138,14 @@ export const sk = {
       obtaznosti: { uvod: 'Prvé kroky', lahka: 'Ľahká', stredna: 'Stredná', tazka: 'Ťažká' },
       volby: { doska: { nazov: 'Doska', m9: 'Malá 9 × 9', m13: 'Väčšia 13 × 13' }, farba: { nazov: 'Hráš s kameňmi', cierna: 'Čierne, začínaš', biela: 'Biele' } },
     },
+    reversi: {
+      nazov: 'Reversi',
+      veta: 'Zovri súperove kamene a prevráť ich na svoju farbu.',
+      pravidla: ['Polož kameň tak, aby medzi ním a iným tvojím kameňom stáli súperove v jednom rade.', 'Všetky zovreté kamene sa otočia na tvoju farbu, vodorovne, zvislo aj šikmo.', 'Krúžky ukazujú, kam môžeš. Kto nemá ťah, čaká.', 'Hra sa končí, keď nemá ťah nikto; vyhráva, kto má viac kameňov.', 'Kameň v rohu už nikto neotočí.'],
+      sam: 'Proti počítaču',
+      obtaznosti: { lahka: 'Ľahká', stredna: 'Stredná', tazka: 'Ťažká' },
+      volby: { farba: { nazov: 'Hráš s kameňmi', cierna: 'Čierne, začínaš', biela: 'Biele' } },
+    },
     zahradka: { nazov: 'Záhradka', veta: 'Zasaď si rastlinku. Rastie, keď sa doma niečo podarí.', pravidla: ['Kvapku dostaneš za vybavenú pripomienku, nákup, krok výzvy alebo pochvalu.', 'Vylej ju na svoju alebo aj cudziu rastlinku. Nevyliata počká a nič neuschne.', 'Dorastenú rastlinku oberieš do albumu a zasadíš si novú. Z kvapiek všetkých pribúdajú ozdoby.'] },
   },
   had: {
@@ -206,6 +214,14 @@ export const sk = {
         { nazov: 'Obkľúč územie', text: 'V múre okolo rohu chýba jeden kameň. Zavri ho.', rada: 'Múr vedie po čiare; hľadaj v ňom dieru.', hotovo: 'Roh je tvoj. Každé obkľúčené miesto je bod a tvoje kamene tiež.' },
       ],
     },
+  },
+  reversi: {
+    doska: 'Doska na Reversi. Šípkami sa hýbeš po políčkach, Enter položí kameň.',
+    cierny: 'čierny kameň',
+    biely: 'biely kameň',
+    prazdne: 'prázdne',
+    caka: (meno: string) => `${meno} nemá ťah a čaká`,
+    vysledok: (cierne: number, biele: number) => `Čierne ${cierne}, biele ${biele}.`,
   },
   zahradka: {
     rastliny: { slnecnica: 'Slnečnica', rajciak: 'Rajčiak', jahoda: 'Jahoda', tulipan: 'Tulipány', tekvica: 'Tekvica', jablon: 'Jabloň', levandula: 'Levanduľa', mrkva: 'Mrkva', ruza: 'Ruža' },

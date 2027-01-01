@@ -137,6 +137,14 @@ export const de: TextyHier = {
       obtaznosti: { uvod: 'Erste Schritte', lahka: 'Leicht', stredna: 'Mittel', tazka: 'Schwer' },
       volby: { doska: { nazov: 'Brett', m9: 'Klein 9 × 9', m13: 'Größer 13 × 13' }, farba: { nazov: 'Deine Steine', cierna: 'Schwarz, du beginnst', biela: 'Weiß' } },
     },
+    reversi: {
+      nazov: 'Reversi',
+      veta: 'Schließ gegnerische Steine ein und dreh sie auf deine Farbe.',
+      pravidla: ['Leg einen Stein so, dass zwischen ihm und einem anderen von dir gegnerische Steine in einer Reihe liegen.', 'Alle eingeschlossenen Steine drehen sich auf deine Farbe, waagerecht, senkrecht und schräg.', 'Kreise zeigen, wohin du darfst. Wer nicht ziehen kann, wartet.', 'Das Spiel endet, wenn niemand mehr ziehen kann; wer mehr Steine hat, gewinnt.', 'Einen Stein in der Ecke dreht niemand mehr um.'],
+      sam: 'Gegen den Computer',
+      obtaznosti: { lahka: 'Leicht', stredna: 'Mittel', tazka: 'Schwer' },
+      volby: { farba: { nazov: 'Deine Steine', cierna: 'Schwarz, du beginnst', biela: 'Weiß' } },
+    },
     zahradka: { nazov: 'Garten', veta: 'Pflanz etwas. Es wächst, wenn zu Hause etwas gelingt.', pravidla: ['Einen Tropfen bekommst du für eine erledigte Erinnerung, einen Einkauf, einen Schritt der Challenge oder ein Lob.', 'Gieß damit deine Pflanze oder auch eine fremde. Tropfen warten auf dich und nichts vertrocknet.', 'Eine ausgewachsene Pflanze kommt ins Album und du pflanzt eine neue. Alle Tropfen zusammen bringen Deko.'] },
   },
   had: {
@@ -205,6 +213,14 @@ export const de: TextyHier = {
         { nazov: 'Umzingle Gebiet', text: 'In der Mauer um die Ecke fehlt ein Stein. Schließ sie.', rada: 'Die Mauer folgt den Linien; such die Lücke.', hotovo: 'Die Ecke gehört dir. Jeder umzingelte Punkt zählt, deine Steine auch.' },
       ],
     },
+  },
+  reversi: {
+    doska: 'Reversi-Brett. Mit den Pfeiltasten wechselst du das Feld, Enter legt einen Stein.',
+    cierny: 'schwarzer Stein',
+    biely: 'weißer Stein',
+    prazdne: 'leer',
+    caka: (meno) => `${meno} kann nicht ziehen und wartet`,
+    vysledok: (cierne, biele) => `Schwarz ${cierne}, Weiß ${biele}.`,
   },
   zahradka: {
     rastliny: { slnecnica: 'Sonnenblume', rajciak: 'Tomate', jahoda: 'Erdbeere', tulipan: 'Tulpen', tekvica: 'Kürbis', jablon: 'Apfelbaum', levandula: 'Lavendel', mrkva: 'Karotte', ruza: 'Rose' },

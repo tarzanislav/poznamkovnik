@@ -137,6 +137,14 @@ export const cs: TextyHier = {
       obtaznosti: { uvod: 'První kroky', lahka: 'Lehká', stredna: 'Střední', tazka: 'Těžká' },
       volby: { doska: { nazov: 'Deska', m9: 'Malá 9 × 9', m13: 'Větší 13 × 13' }, farba: { nazov: 'Hraješ s kameny', cierna: 'Černé, začínáš', biela: 'Bílé' } },
     },
+    reversi: {
+      nazov: 'Reversi',
+      veta: 'Sevři soupeřovy kameny a převrať je na svou barvu.',
+      pravidla: ['Polož kámen tak, aby mezi ním a jiným tvým kamenem stály soupeřovy v jedné řadě.', 'Všechny sevřené kameny se otočí na tvou barvu, vodorovně, svisle i šikmo.', 'Kroužky ukazují, kam můžeš. Kdo nemá tah, čeká.', 'Hra končí, když nemá tah nikdo; vyhrává, kdo má víc kamenů.', 'Kámen v rohu už nikdo neotočí.'],
+      sam: 'Proti počítači',
+      obtaznosti: { lahka: 'Lehká', stredna: 'Střední', tazka: 'Těžká' },
+      volby: { farba: { nazov: 'Hraješ s kameny', cierna: 'Černé, začínáš', biela: 'Bílé' } },
+    },
     zahradka: { nazov: 'Zahrádka', veta: 'Zasaď si rostlinku. Roste, když se doma něco podaří.', pravidla: ['Kapku dostaneš za vyřízenou připomínku, nákup, krok výzvy nebo pochvalu.', 'Vylij ji na svou nebo i cizí rostlinku. Nevylitá počká a nic neuschne.', 'Dorostlou rostlinku sklidíš do alba a zasadíš si novou. Z kapek všech přibývají ozdoby.'] },
   },
   had: {
@@ -205,6 +213,14 @@ export const cs: TextyHier = {
         { nazov: 'Obklič území', text: 'Ve zdi kolem rohu chybí jeden kámen. Zavři ji.', rada: 'Zeď vede po čáře; hledej v ní díru.', hotovo: 'Roh je tvůj. Každé obklíčené místo je bod a tvoje kameny taky.' },
       ],
     },
+  },
+  reversi: {
+    doska: 'Deska na Reversi. Šipkami se pohybuješ po políčkách, Enter položí kámen.',
+    cierny: 'černý kámen',
+    biely: 'bílý kámen',
+    prazdne: 'prázdné',
+    caka: (meno) => `${meno} nemá tah a čeká`,
+    vysledok: (cierne, biele) => `Černé ${cierne}, bílé ${biele}.`,
   },
   zahradka: {
     rastliny: { slnecnica: 'Slunečnice', rajciak: 'Rajče', jahoda: 'Jahoda', tulipan: 'Tulipány', tekvica: 'Dýně', jablon: 'Jabloň', levandula: 'Levandule', mrkva: 'Mrkev', ruza: 'Růže' },
