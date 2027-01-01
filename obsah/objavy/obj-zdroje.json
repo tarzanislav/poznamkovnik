@@ -384,5 +384,25 @@
       "odkaz": "https://www.mindef.gov.sg/navy/life-in-the-navy/naval-traditions/learning-the-ropes",
       "overene": "neoverene"
     }
+  ],
+  "meteorolog": [
+    {
+      "nazov": "International Cloud Atlas",
+      "kto": "World Meteorological Organization",
+      "odkaz": "https://cloudatlas.wmo.int/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Lightning Safety",
+      "kto": "National Weather Service",
+      "odkaz": "https://www.weather.gov/safety/lightning",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Slovenský hydrometeorologický ústav",
+      "kto": "SHMÚ",
+      "odkaz": "https://www.shmu.sk/",
+      "overene": "neoverene"
+    }
   ]
 }
