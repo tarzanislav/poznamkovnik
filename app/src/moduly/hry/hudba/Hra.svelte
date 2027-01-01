@@ -491,6 +491,13 @@
     box-shadow: var(--tien-1);
     font-size: 0.875rem;
   }
+  /* Telefón: dlhšie slovo (Сохранить, Барабаны) si vezme viac miesta od kratších. */
+  @media (max-width: 479px) {
+    .obal-nastroja,
+    .kapela button {
+      flex-basis: auto;
+    }
+  }
   /* Najužší telefón: zvieratko nad slovom a dlhšie slovo má širšie tlačidlo. */
   @media (max-width: 359px), (max-width: 20em) {
     .nastroj {
@@ -499,9 +506,6 @@
     .nastroj button {
       flex-basis: auto;
       padding-inline: 4px;
-    }
-    .obal-nastroja {
-      flex-basis: auto;
     }
     .kapela button {
       flex-direction: column;
@@ -512,6 +516,36 @@
     .kapela img {
       width: 36px;
       height: 36px;
+    }
+  }
+  /* Malý telefón: ovládanie nižšie, aby políčka mriežky boli pod prstom čo najvyššie. */
+  @media (max-width: 359px) and (max-height: 720px) {
+    .hudba,
+    .prava {
+      gap: 6px;
+    }
+    .lava {
+      gap: 6px;
+    }
+    .kapela button {
+      flex: 1 1 auto;
+      flex-direction: row;
+      gap: 3px;
+      min-height: 46px;
+      padding: 0 5px 0 2px;
+      border-radius: 15px;
+    }
+    .kapela img {
+      width: 30px;
+      height: 30px;
+    }
+    .pustit,
+    .tempo {
+      min-height: 46px;
+      border-radius: 16px;
+    }
+    .hlaska:not(:has(span)) {
+      margin-top: -6px;
     }
   }
   @media (min-width: 900px), (orientation: landscape) and (max-height: 520px) {
@@ -528,6 +562,18 @@
     }
     .nastroje {
       flex-wrap: wrap;
+    }
+  }
+  /* Telefón naležato: takty vedľa mriežky, aby mala celú výšku. */
+  @media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+    .lava {
+      flex-direction: row;
+      min-height: 0;
+    }
+    .takty {
+      flex: none;
+      flex-direction: column;
+      width: 48px;
     }
   }
   @media (min-width: 900px) {

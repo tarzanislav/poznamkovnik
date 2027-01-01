@@ -657,7 +657,11 @@
   .draho canvas {
     opacity: 0.6;
   }
+  /* Slovo dlhšie ako obrázok (Каменоломня) presahuje na obe strany rovnako. */
   .meno {
+    justify-self: center;
+    width: min-content;
+    min-width: 100%;
     font-size: 0.8125rem;
     font-weight: 620;
     line-height: 1.1;

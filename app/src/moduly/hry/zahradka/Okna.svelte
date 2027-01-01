@@ -131,7 +131,7 @@
     gap: 6px;
     width: 100%;
     height: 100%;
-    padding: 12px 6px 10px;
+    padding: 12px 2px 10px;
     border: 0;
     border-radius: 14px 14px 18px 18px;
     background:

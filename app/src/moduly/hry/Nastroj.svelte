@@ -71,6 +71,15 @@
       padding-inline: 2px;
     }
   }
+  /* Päť a viac tlačidiel vedľa seba na telefóne: dlhšie slovo (Сохранить) si vezme viac miesta od kratších. */
+  @media (max-width: 479px) {
+    button:nth-last-child(n + 5),
+    :global(:nth-last-child(n + 5)) ~ button {
+      flex-basis: auto;
+      min-width: 44px;
+      padding-inline: 2px;
+    }
+  }
   @media (min-width: 900px) {
     .slovo {
       font-size: min(0.8125rem, 15px);

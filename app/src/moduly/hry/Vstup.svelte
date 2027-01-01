@@ -202,6 +202,12 @@
     padding: 0;
     border: 0;
   }
+  /* Šesť volieb na telefóne v dvoch plných radoch, nie päť a jedna. */
+  @media (max-width: 559px) {
+    .obrazkove:has(label:nth-of-type(6)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
   .obrazkove label {
     position: relative;
     display: grid;
@@ -212,7 +218,7 @@
     background: var(--lesk), var(--papier-2);
     box-shadow: var(--hrana), var(--tien-2);
     color: var(--text-2);
-    font-size: min(var(--p-2), 5.4vw);
+    font-size: min(var(--p-2), 3.9vw);
     font-weight: 550;
     letter-spacing: -0.015em;
     line-height: 1.15;
@@ -305,5 +311,27 @@
     padding: 4px 8px;
     color: var(--chyba);
     text-align: center;
+  }
+  /* Telefón naležato: tlačidlá vedľa a nižší obrázok, inak by voľby nebolo vôbec vidieť. */
+  @media (max-height: 500px) and (min-width: 560px) {
+    .vstup {
+      flex-direction: row;
+      max-width: 900px;
+    }
+    .pas {
+      height: 84px;
+    }
+    .list {
+      gap: var(--m-3);
+    }
+    .dole {
+      flex-flow: column nowrap;
+      justify-content: center;
+      width: clamp(170px, 27%, 240px);
+    }
+    .dole .tl,
+    .chyba {
+      flex: none;
+    }
   }
 </style>

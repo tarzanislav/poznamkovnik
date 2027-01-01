@@ -146,9 +146,12 @@
 
 <style>
   .slovo {
-    --sedi: linear-gradient(165deg, #57bd74, #2b8f52);
+    --sedi: linear-gradient(165deg, #3f9d5c, #22733f);
     --inde: linear-gradient(165deg, #ffc94f, #e79a14);
-    --mimo: linear-gradient(165deg, #8f99a6, #6b7684);
+    --mimo: linear-gradient(165deg, #6c7785, #525c69);
+    /* Kláves s písmenom, ktoré v slove nie je: ustúpi, ale písmeno sa stále dá prečítať. */
+    --vyradene: #c6cdd5;
+    --na-vyradenom: #46505c;
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -158,7 +161,9 @@
   }
   :global([data-rezim='noc']) .slovo {
     --mimo: linear-gradient(165deg, #4b5460, #38404a);
-    --inde: linear-gradient(165deg, #e9ae35, #b97a0c);
+    --inde: linear-gradient(165deg, #e9ae35, #c98a1c);
+    --vyradene: #2a3139;
+    --na-vyradenom: #a4aeba;
   }
   .plocha {
     display: grid;
@@ -278,9 +283,10 @@
     color: #3a2400;
   }
   .klavesnica > div .mimo {
-    background: var(--mimo);
-    color: #fff;
-    opacity: 0.6;
+    background: var(--vyradene);
+    box-shadow: none;
+    color: var(--na-vyradenom);
+    text-shadow: none;
   }
   .tl {
     justify-self: center;
@@ -290,6 +296,12 @@
   @media (max-height: 460px) {
     .slovo {
       flex-direction: row;
+    }
+    /* Bez výšky celého riadka by sa mriežka zmenšila na nič. */
+    .plocha {
+      flex: 0 1 34%;
+      align-self: stretch;
+      width: auto;
     }
     .klavesnica {
       flex: 1 1 56%;

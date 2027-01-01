@@ -517,11 +517,28 @@
       max-width: none;
     }
   }
-  /* Telefón naležato: číslice v dvoch radoch, aby sa vedľa mriežky zmestili aj nástroje. */
+  /* Telefón naležato: číslice v dvoch radoch, aby sa vedľa mriežky zmestili aj nástroje; čas nad nimi, aby mriežka
+     dostala celú výšku. */
   @media (max-height: 560px) and (min-width: 560px) {
+    .sudoku {
+      display: grid;
+      grid-template: 1fr auto auto 1fr / minmax(0, 1fr) 46%;
+      gap: 0 20px;
+    }
+    .lava {
+      display: contents;
+    }
+    .plocha {
+      grid-row: 1 / -1;
+    }
+    .udaje {
+      grid-area: 2 / 2;
+      padding-bottom: 8px;
+    }
     .prava {
-      width: 46%;
-      gap: 10px;
+      grid-area: 3 / 2;
+      width: auto;
+      gap: 8px;
     }
     .cislice {
       grid-template-columns: repeat(5, minmax(0, 1fr));
