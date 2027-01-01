@@ -6,13 +6,14 @@
   import MapaUloh from '../objavy/MapaUloh.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { uklad } from '../ulozene'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import Hrnciar from './Hrnciar.svelte'
   import { MENA_VYROBKOV } from './kovanie'
   import Kovac from './Kovac.svelte'
+  import { REMESLA } from './KresbaNastroja.svelte'
   import Nadoba from './Nadoba.svelte'
   import Nastroje from './Nastroje.svelte'
   import Remesla from './Remesla.svelte'
@@ -56,6 +57,7 @@
     pripravZvuky()
     obsah.priprav().then(() => (stav = 'je'), (chyba: unknown) => (console.error(chyba), (stav = 'zlyhalo')))
     void postup.nacitaj()
+    void pripravObrazky(REMESLA.map((c) => obrazokHry(`remeslo-${c}`)!))
   })
   function splnil(id: string) {
     if (!hotove.includes(id)) hotove = [...hotove, id]

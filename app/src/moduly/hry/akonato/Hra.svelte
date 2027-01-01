@@ -11,7 +11,7 @@
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
   import { SIROKY, UZKY } from './kravata'
@@ -45,6 +45,7 @@
   }
   /** Maľované kartičky, až keď má obrázok každá rada; inak by v zozname boli dva štýly. */
   const maluj = RADY.every((r) => obrazokHry(`rada-${r.obrazok}`))
+  if (maluj) void pripravObrazky([...new Set(RADY.map((r) => obrazokHry(`rada-${r.obrazok}`)!))])
   const vies = $derived(RADY.filter((r) => zbierka.ma('akonato', r.id)).length)
 </script>
 

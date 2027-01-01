@@ -5,7 +5,7 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { zahraj } from '../zvuky.svelte'
   import { ukazDalej } from './dalej'
@@ -15,6 +15,7 @@
 
   const nove = () => pripravKviz(otazky, pocet, nahodaZo(novyZarodok()))
   let kviz = $state.raw(untrack(nove))
+  void pripravObrazky(untrack(() => otazky).map((x) => (x.obrazok && obrazokHry(x.obrazok)) || ''))
   let kde = $state(0)
   let vybrana = $state<number>()
   let spravne = $state(0)

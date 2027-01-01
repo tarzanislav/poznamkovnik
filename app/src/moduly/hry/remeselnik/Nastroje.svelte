@@ -5,7 +5,7 @@
   import { konfety } from '../iskry'
   import { nahodaZo, novyZarodok, zamiesaj } from '../nahoda'
   import { ukazDalej } from '../objavy/dalej'
-  import { obrazokHry, pripravObrazky } from '../obrazky'
+  import { obrazokHry } from '../obrazky'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
@@ -15,7 +15,6 @@
   let { obsah, hotovo }: { obsah: ObsahRemesiel; hotovo: () => void } = $props()
   const t = $derived(htxt().remeselnik)
   const r = nahodaZo(novyZarodok())
-  void pripravObrazky(REMESLA.map((c) => obrazokHry(`remeslo-${c}`) ?? ''))
   const nove = () => zamiesaj(REMESLA, r).map((c) => ({ c, moznosti: zamiesaj([c, ...zamiesaj(REMESLA.filter((x) => x !== c), r).slice(0, 3)], r) }))
   let hra = $state.raw(untrack(nove))
   let kolo = $state(0)

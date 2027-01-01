@@ -6,7 +6,7 @@
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { pripravZbierku, zbierka } from '../objavy/zbierka.svelte'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import { HERBAR, type IdDruhu, KDE, type ObsahRastlin } from './data'
@@ -21,6 +21,7 @@
 
   const KAM = ['herbar', 'stromy', 'zivot', 'huby', 'kviz'] as const
   const OBRAZKY = { herbar: 'titul-rastliny', stromy: 'jablon-4', zivot: 'slnecnica-4', huby: 'titul-huby', kviz: 'titul-lupa' } as const
+  void pripravObrazky(KAM.map((k) => obrazokHry(OBRAZKY[k])!))
   type Kde = 'krajina' | (typeof KAM)[number]
   const obsah = new Obsah<ObsahRastlin>('rastliny')
   const t = $derived(htxt().rastliny)

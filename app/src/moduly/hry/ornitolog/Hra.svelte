@@ -6,7 +6,7 @@
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import Dennik from './Dennik.svelte'
@@ -19,6 +19,7 @@
   import { type IdVtaka, ktoJeTu, OBDOBIA, obdobieDna, type ObsahOrnitologa, PROSTREDIA, type Prostredie, ULOHY, VTAKY, vtakId } from './vtaky'
 
   type Kde = { readonly druh: 'mapa' | 'hlasy' | 'mieru' | 'kviz' | 'pomoc' } | { readonly druh: 'dennik'; readonly id?: IdVtaka | undefined; /** Odkiaľ sa prišlo; tam sa aj vráti. */ readonly z?: Prostredie } | { readonly druh: 'pozorovanie'; readonly p: Prostredie }
+  void pripravObrazky(['les', 'vtak-sykorka', 'vtak-drozd', 'vtak-kacica', 'vtak-mysiarka', 'vtak-vrabec'].map((m) => obrazokHry(m)!))
   const obsah = new Obsah<ObsahOrnitologa>('ornitolog')
   const t = $derived(htxt().ornitolog)
   let pripravene = $state(obsah.priprav())
