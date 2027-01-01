@@ -28,6 +28,12 @@
   } = $props()
 
   let ukazat = $state<'uvod' | 'pripojenie'>('uvod')
+  // „Už Poznámkovník používam“ je naspodku; ďalšia obrazovka sa má začať hore, nie tam, kde sa ťuklo.
+  let plocha = $state<HTMLElement>()
+  $effect(() => {
+    void ukazat
+    if (plocha) plocha.scrollTop = 0
+  })
   let instalacia = $state(platforma.instalacia())
   $effect(() => platforma.priInstalacii(() => {
     instalacia = platforma.instalacia()
@@ -66,7 +72,7 @@
   }
 </script>
 
-<main>
+<main bind:this={plocha}>
   <div class="harok">
     <div class="hlava">
       {#if ukazat === 'pripojenie'}
@@ -228,6 +234,31 @@
   .velke {
     min-height: 58px;
     font-size: 1.2rem;
+  }
+  /* Malý telefón: jazyk ostane vedľa názvu a „Začať písať“ sa zmestí na obrazovku aj s dlhšími slovami. */
+  @media (max-width: 359px) {
+    .meno {
+      padding-left: 8px;
+      font-size: min(1.05rem, 6vw);
+    }
+    .jazyky {
+      padding-right: 0;
+    }
+  }
+  @media (max-width: 420px) and (max-height: 680px) {
+    .obsah {
+      gap: 12px;
+      padding-top: 16px;
+    }
+    p {
+      font-size: 1rem;
+    }
+    .tlacidla {
+      padding-top: 0;
+    }
+    .velke {
+      min-height: 52px;
+    }
   }
   @media (min-width: 700px) {
     main {

@@ -17,4 +17,11 @@
   <Znak meno={id && !obrazokZvierata(id) ? t.mena[id] : meno} {farba} zviera={id || undefined} velkost={48} />
 {/snippet}
 
-<MriezkaObrazkov popis={t.nadpis} {moznosti} hodnota={zviera ?? ''} zmena={(id) => zmena(id || undefined)} {obrazok} />
+<div><MriezkaObrazkov popis={t.nadpis} {moznosti} hodnota={zviera ?? ''} zmena={(id) => zmena(id || undefined)} {obrazok} /></div>
+
+<style>
+  /* Aby sa dlhšie mená (Jednorožec, Korytnačka) nedelili. */
+  div {
+    --stlpec: 4.9rem;
+  }
+</style>

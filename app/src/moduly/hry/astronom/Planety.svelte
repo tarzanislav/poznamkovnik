@@ -178,6 +178,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    filter: var(--cf);
   }
   .teleso {
     position: absolute;
@@ -224,6 +225,7 @@
     height: 96px;
     border-radius: 20px;
     background: radial-gradient(90% 90% at 30% 10%, #2c3c86, #0d1538 75%);
+    filter: var(--cf);
     overflow: hidden;
   }
   .text {
@@ -268,6 +270,7 @@
   .lista {
     display: flex;
     flex: none;
+    flex-wrap: wrap;
     gap: 10px;
     align-items: center;
     padding: 8px;

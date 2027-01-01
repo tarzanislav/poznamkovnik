@@ -136,7 +136,7 @@
     overflow-wrap: anywhere;
   }
   button:not(.je) .meno {
-    color: #77623a;
+    color: #6b5730;
     font-weight: 500;
   }
   .poznamka {

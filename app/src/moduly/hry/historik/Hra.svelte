@@ -117,6 +117,9 @@
     height: 100%;
     filter: var(--cf);
   }
+  :global([data-rezim='noc']) .obraz canvas {
+    filter: var(--cf) brightness(0.84);
+  }
   .popis {
     display: grid;
     gap: 4px;
@@ -164,5 +167,8 @@
     padding: 5px;
     object-fit: contain;
     filter: var(--cf);
+  }
+  :global([data-rezim='noc']) .mala {
+    filter: brightness(0.84);
   }
 </style>

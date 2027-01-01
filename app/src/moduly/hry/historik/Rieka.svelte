@@ -258,6 +258,7 @@
     left: 10px;
     z-index: 2;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     justify-items: center;
     pointer-events: none;
@@ -268,7 +269,7 @@
     border-radius: 18px;
   }
   b {
-    font-size: 1.1875rem;
+    font-size: min(1.1875rem, 5.4vw);
     font-weight: 760;
     line-height: 1.15;
     white-space: nowrap;

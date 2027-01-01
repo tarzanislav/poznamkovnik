@@ -680,11 +680,13 @@
     inset: 0;
     z-index: 2;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: end center;
     padding: 12px;
   }
   .vysledok {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
     width: min(100%, 420px);
     padding: 18px;
@@ -701,12 +703,16 @@
     color: var(--text-2);
     text-wrap: pretty;
   }
+  /* Dlhé slovo na tlačidle: radšej pod seba než cez okraj. */
   .dvojica {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
   }
   .dvojica .tl {
-    flex: 1;
+    flex: 1 1 104px;
+    min-width: min-content;
+    padding-inline: 10px;
   }
   .posuv {
     flex: 1;
@@ -861,6 +867,47 @@
     }
     .polica button {
       flex: 1 0 96px;
+    }
+  }
+  /* Telefón naležato: doska berie celú výšku, zadanie, hlásenie, polička a nástroje sú vedľa nej. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .elektrina {
+      display: grid;
+      grid-template:
+        'plocha zadanie' auto
+        'plocha info' minmax(0, 1fr)
+        'plocha prava' auto / minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 6px 14px;
+    }
+    .lava {
+      display: contents;
+    }
+    .plocha {
+      grid-area: plocha;
+    }
+    .zadanie {
+      grid-area: zadanie;
+      padding-block: 2px;
+    }
+    .info {
+      grid-area: info;
+      min-height: 0;
+    }
+    .prava {
+      grid-area: prava;
+      gap: 6px;
+    }
+    .polica {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .polica button {
+      flex: 1 0 78px;
+      min-height: 56px;
+      padding-bottom: 4px;
+    }
+    .polica svg {
+      height: 32px;
     }
   }
 </style>

@@ -29,8 +29,8 @@
   }
   div {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.1rem), 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--stlpec, 4.1rem)), 1fr));
+    gap: 6px 2px;
   }
   label {
     position: relative;
@@ -39,7 +39,7 @@
     align-items: center;
     gap: 3px;
     min-width: 0;
-    padding: 7px 3px 5px;
+    padding: 7px 1px 5px;
     border: 2px solid transparent;
     border-radius: var(--r-ovladac);
     text-align: center;

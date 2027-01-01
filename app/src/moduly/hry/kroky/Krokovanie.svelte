@@ -87,6 +87,8 @@
     flex-direction: column;
     gap: 8px;
     min-height: 0;
+    overflow-y: auto;
+    container-type: size;
   }
   .scena {
     --s1: 94%;
@@ -113,6 +115,13 @@
     min-height: 0;
     padding: 4px;
     filter: var(--cf);
+  }
+  /* Nad radou býva oznam o pripomienkach; tlačidlá Späť a Ďalej musia ostať na obrazovke aj vtedy. */
+  @container (max-height: 470px) {
+    .scena,
+    .karta {
+      min-height: 84px;
+    }
   }
   .spodok {
     display: flex;
@@ -212,12 +221,33 @@
   }
   /* Telefón naležato: kresba a text vedľa seba sa musia zmestiť aj s tlačidlami. */
   @media (orientation: landscape) and (max-height: 560px) {
+    .krokovanie {
+      gap: 10px;
+    }
+    /* Kresba je 320 × 220, širšia plocha by text len oberala o riadky. */
+    .scena {
+      flex: 1;
+    }
+    .spodok {
+      flex: 1.25;
+      gap: 6px;
+    }
     .karta {
       gap: 5px;
       padding: 8px 12px;
     }
     .chod .tl {
       min-height: 46px;
+    }
+  }
+  /* Naležato s oznamom hore: text má prednosť, zvyšok sa k nemu posunie. */
+  @container (max-height: 200px) {
+    .spodok {
+      justify-content: start;
+      overflow-y: auto;
+    }
+    .karta {
+      flex: none;
     }
   }
   @media (max-height: 620px) and (max-width: 420px) {

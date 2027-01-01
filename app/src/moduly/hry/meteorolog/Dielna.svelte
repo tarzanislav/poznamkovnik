@@ -143,6 +143,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    filter: var(--cf);
   }
   .stitok {
     position: absolute;
@@ -170,13 +171,15 @@
     position: absolute;
     bottom: 10px;
     left: 10px;
+    max-width: calc(100% - 20px);
     margin: 0;
     padding: 4px 12px;
-    border-radius: 99px;
+    border-radius: 16px;
     background: var(--papier);
     box-shadow: var(--tien-1);
     color: var(--text);
     font-size: 0.8125rem;
+    line-height: 1.3;
   }
   .paky {
     display: grid;

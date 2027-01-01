@@ -463,6 +463,7 @@
   .tlacidla .tl {
     min-height: 46px;
     padding-inline: 8px;
+    font-size: min(1em, 4.8vw);
     line-height: 1.15;
     white-space: normal;
   }
@@ -529,7 +530,7 @@
     gap: 8px;
   }
   .tlacidla .tl {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     gap: 6px;
     min-width: 0;
   }

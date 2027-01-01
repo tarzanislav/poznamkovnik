@@ -109,8 +109,9 @@
       return [{ nazov: nazovLimitu(p.zaznam, ptxt()), veta: vetaLimitu(p.zaznam, ptxt()), ikona: 'rozpocet', limit: p.zaznam.id }]
     })
   const pruhy = $derived(ukazane.map((u) => ({ u, veci: plati(u), dni: dniZ(u), ine: ineZ(u) })).filter((x) => x.veci.length + x.dni.length + x.ine.length > 0))
-  // Kto v Oddychu hrá alebo tvorí, tomu sa ohlási len pripomienka; narodeniny a platby počkajú, kým aktivitu zavrie.
-  const prvy = $derived(cesta.teraz.modul === 'hry' && cesta.teraz.casti.length > 0 ? pruhy.find((x) => x.veci.length > 0) : pruhy[0])
+  // Kto v Oddychu hrá alebo tvorí, tomu sa ohlási len pripomienka, ktorej čas práve prišiel; súhrn zmeškaných, narodeniny
+  // a platby počkajú, kým aktivitu zavrie.
+  const prvy = $derived(cesta.teraz.modul === 'hry' && cesta.teraz.casti.length > 0 ? pruhy.find((x) => x.veci.length > 0 && x.u.druh !== 'zmeskane') : pruhy[0])
   const den = $derived(prvy && prvy.veci.length + prvy.ine.length === 0 && prvy.dni.length === 1 ? prvy.dni[0] : undefined)
   const sam = $derived(prvy?.veci.length === 1 && prvy.dni.length + prvy.ine.length === 0 ? prvy.veci[0] : undefined)
   const ina = $derived(prvy?.ine.length === 1 && prvy.dni.length + prvy.veci.length === 0 ? prvy.ine[0] : undefined)

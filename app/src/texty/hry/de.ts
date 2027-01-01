@@ -33,7 +33,7 @@ export const de: TextyHier = {
     cas: 'Zeit',
     body: 'Punkte',
     tahy: 'Züge',
-    vratit: 'Zurück',
+    vratit: 'Rück\u00adgängig',
     pomoc: 'Hilfe',
     zamiesat: 'Mischen',
     naTahu: (meno) => `Am Zug: ${meno}`,

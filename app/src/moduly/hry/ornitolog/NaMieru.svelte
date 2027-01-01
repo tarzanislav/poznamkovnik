@@ -267,8 +267,8 @@
     display: grid;
     place-items: center;
     min-height: 38px;
-    padding: 3px 4px;
-    font-size: 0.8125rem;
+    padding: 3px 1px;
+    font-size: min(0.7875rem, 3.5vw);
     font-weight: 570;
     line-height: 1.12;
     overflow-wrap: anywhere;
