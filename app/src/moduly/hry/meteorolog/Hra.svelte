@@ -155,6 +155,10 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    filter: var(--cf);
+  }
+  :global([data-rezim='noc']) .obraz canvas {
+    filter: var(--cf) brightness(0.84);
   }
   .popis {
     display: grid;
@@ -198,10 +202,13 @@
     filter: var(--cf);
     overflow: hidden;
   }
+  :global([data-rezim='noc']) .mala {
+    filter: var(--cf) brightness(0.84);
+  }
   .otaznik {
     display: grid;
     place-items: center;
-    background: linear-gradient(#4f9fe6, #bfe2f6);
+    background: linear-gradient(#2b6cb0, #4a8cc4);
     color: #fff;
     font-size: 2.25rem;
     font-weight: 800;

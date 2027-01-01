@@ -165,7 +165,7 @@
   const zameraj = (b: HTMLElement) => void tick().then(() => b.focus({ preventScroll: true }))
 </script>
 
-<div class="kopanie">
+<div class="kopanie" class:s-kartou={karta}>
   <div class="harok stav">
     <span class="draha" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100" aria-label={t.odkryte(percent)}><i style:width="{percent}%"></i></span>
     <p role="status">{najdene ? text.nazov : rada || chyba}</p>
@@ -478,12 +478,21 @@
       flex-direction: row;
       justify-content: center;
       max-width: none;
-      min-height: 52px;
+      min-height: 46px;
+    }
+    /* Karta hovorí názov tiež, preto dostane aj miesto po ňom a zmestí sa s tlačidlami. */
+    .s-kartou {
+      grid-template: 'pole vysledok' minmax(0, 1fr) / 1fr minmax(260px, 42%);
+    }
+    .s-kartou .stav {
+      display: none;
     }
     .vysledok {
-      grid-area: nastroje;
+      grid-area: vysledok;
+      gap: 4px;
       align-self: start;
       max-height: 100%;
+      padding: 10px 14px;
       overflow-y: auto;
     }
   }

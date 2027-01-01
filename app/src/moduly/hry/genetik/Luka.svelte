@@ -30,6 +30,7 @@
     inset: 0;
     border-radius: inherit;
     background: linear-gradient(#9fd6f2, #e4f5ec 46%);
+    filter: var(--cf);
     overflow: hidden;
   }
   svg {

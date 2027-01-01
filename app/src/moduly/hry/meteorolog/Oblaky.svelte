@@ -1,12 +1,13 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Atlas desiatich druhov oblakov a hádanie, ktorý je na obrázku. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
   import { nahodaZo, novyZarodok, zamiesaj } from '../nahoda'
   import { ukazDalej } from '../objavy/dalej'
   import { zbierka } from '../objavy/zbierka.svelte'
+  import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import { type Oblak, OBLAKY, POSCHODIE } from './mraky'
@@ -46,6 +47,13 @@
       zbierka.objav('meteorolog', `oblak-${o}`)
     } else zahraj('zle')
   }
+  function otvor(o: Oblak, karta: HTMLElement) {
+    otvoreny = otvoreny === o ? undefined : o
+    zbierka.objav('meteorolog', `oblak-${o}`)
+    zahraj('otoc')
+    // Otvorená karta je cez celú šírku a v nižšom riadku, text pod obrázkom by ostal pod okrajom.
+    if (otvoreny) void tick().then(() => karta.scrollIntoView({ block: 'nearest', behavior: malyPohyb() ? 'auto' : 'smooth' }))
+  }
   function dalej() {
     kolo++
     vybrany = undefined
@@ -78,8 +86,8 @@
       <ul>
         {#each OBLAKY.filter((o) => POSCHODIE[o] === p) as o (o)}
           <li class:cely={otvoreny === o}>
-            <button type="button" class="harok karta" aria-expanded={otvoreny === o} onclick={() => ((otvoreny = otvoreny === o ? undefined : o), zbierka.objav('meteorolog', `oblak-${o}`), zahraj('otoc'))}>
-              <span class="obraz"><ObrazOblaku oblak={o} /></span>
+            <button type="button" class="harok karta" aria-expanded={otvoreny === o} onclick={(e) => otvor(o, e.currentTarget)}>
+              <span class="obraz"><ObrazOblaku oblak={o} sirka={otvoreny === o ? 480 : 360} /></span>
               <span class="popis">{@render nazov(o)}{#if otvoreny === o}<span class="text">{obsah.oblaky[o].text}</span>{/if}</span>
             </button>
           </li>
@@ -120,6 +128,7 @@
   ul {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-auto-flow: dense;
     gap: 10px;
     margin: 0;
     padding: 0;

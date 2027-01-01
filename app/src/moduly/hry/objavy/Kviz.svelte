@@ -74,6 +74,7 @@
 <style>
   .kviz {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--m-3);
     width: min(100%, 560px);
     margin: auto;
@@ -84,8 +85,9 @@
     justify-content: center;
     margin: 0;
   }
+  /* Desať a viac otázok sa na úzkom telefóne zmestí, len keď sa čiarky zúžia. */
   .kolko i {
-    width: 26px;
+    flex: 0 1 26px;
     height: 8px;
     border-radius: 99px;
     background: var(--papier);

@@ -73,7 +73,7 @@
 <div class="objavy" {@attach (p: HTMLElement) => uspavaj(p)}>
   <header>
     <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (spat ? oUroven() : krokSpat('hry'))}><Ikona meno="dozadu" /></button>
-    <div class="nazov"><h1>{nazov ?? htxt().hry[id]!.nazov}</h1>{#if podnadpis}<span class="male tlmene">{podnadpis}</span>{/if}</div>
+    <div class="nazov" class:dvojity={!!podnadpis}><h1>{nazov ?? htxt().hry[id]!.nazov}</h1>{#if podnadpis}<span class="male tlmene">{podnadpis}</span>{/if}</div>
     <button class="tl-ikona" aria-label={htxt().objavy.ako} onclick={otvorAko}><Ikona meno="info" /></button>
     {#if sZvukom}<button class="tl-ikona" aria-label={htxt().obal.zvuk} aria-pressed={zvuk.zapnuty} onclick={zvuk.prepni}><IkonaHry meno={zvuk.zapnuty ? 'zvuk' : 'ticho'} /></button>{/if}
   </header>
@@ -126,6 +126,12 @@
   h1 {
     font-size: min(var(--p-4), 6.4vw);
     line-height: 1.15;
+  }
+  /* S podnadpisom by dlhý názov na úzkom telefóne zabral štyri riadky a hre by nezostalo miesto. */
+  @media (max-width: 359px) {
+    .dvojity h1 {
+      font-size: 5.3vw;
+    }
   }
   .obsah {
     display: flex;

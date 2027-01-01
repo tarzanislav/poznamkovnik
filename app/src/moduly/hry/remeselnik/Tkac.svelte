@@ -375,9 +375,23 @@
       overflow-y: auto;
     }
   }
+  /* Naležato sa má zmestiť aj Tkať. Posúvané riadky by inak mriežka stlačila a odrezala. */
   @media (orientation: landscape) and (max-height: 520px) {
     .paky {
+      grid-auto-rows: max-content;
+      gap: 4px;
       align-content: start;
+      padding: 4px 8px;
+    }
+    .nite {
+      gap: 3px;
+    }
+    .vazby canvas {
+      width: 38px;
+      height: 38px;
+    }
+    .vazby span {
+      display: none;
     }
   }
 </style>

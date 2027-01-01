@@ -863,4 +863,45 @@
       flex: 1 0 96px;
     }
   }
+  /* Telefón naležato: doska berie celú výšku, zadanie, hlásenie, polička a nástroje sú vedľa nej. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .elektrina {
+      display: grid;
+      grid-template:
+        'plocha zadanie' auto
+        'plocha info' minmax(0, 1fr)
+        'plocha prava' auto / minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 6px 14px;
+    }
+    .lava {
+      display: contents;
+    }
+    .plocha {
+      grid-area: plocha;
+    }
+    .zadanie {
+      grid-area: zadanie;
+      padding-block: 2px;
+    }
+    .info {
+      grid-area: info;
+      min-height: 0;
+    }
+    .prava {
+      grid-area: prava;
+      gap: 6px;
+    }
+    .polica {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .polica button {
+      flex: 1 0 78px;
+      min-height: 56px;
+      padding-bottom: 4px;
+    }
+    .polica svg {
+      height: 32px;
+    }
+  }
 </style>

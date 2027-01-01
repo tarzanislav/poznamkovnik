@@ -175,7 +175,7 @@
       linear-gradient(#4a3430, #7a4a34 78%, #4b342a 78.5%, #33231c);
   }
   :global([data-rezim='noc']) .obraz {
-    filter: brightness(0.82);
+    filter: var(--cf) brightness(0.82);
   }
   .popis {
     display: grid;

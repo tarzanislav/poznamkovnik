@@ -212,6 +212,17 @@
   }
   /* Telefón naležato: kresba a text vedľa seba sa musia zmestiť aj s tlačidlami. */
   @media (orientation: landscape) and (max-height: 560px) {
+    .krokovanie {
+      gap: 10px;
+    }
+    /* Kresba je 320 × 220, širšia plocha by text len oberala o riadky. */
+    .scena {
+      flex: 1;
+    }
+    .spodok {
+      flex: 1.25;
+      gap: 6px;
+    }
     .karta {
       gap: 5px;
       padding: 8px 12px;

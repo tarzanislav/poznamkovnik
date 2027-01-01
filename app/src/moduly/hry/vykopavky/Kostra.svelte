@@ -474,12 +474,15 @@
     }
     .polica {
       grid-area: polica;
-      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 78px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       align-content: start;
       overflow-y: auto;
     }
-    .polica {
-      grid-auto-rows: 78px;
+    .polica button {
+      padding-inline: 2px;
+      font-size: 0.75rem;
+      hyphens: auto;
     }
     .vysledok {
       grid-area: rada / rada / polica / rada;
