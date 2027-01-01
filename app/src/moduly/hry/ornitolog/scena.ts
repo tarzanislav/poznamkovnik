@@ -196,10 +196,10 @@ export function krok(z: ZivyVtak, vsetci: readonly ZivyVtak[], bidla: readonly B
     // Skloní sa, dvakrát zobne a zdvihne hlavu.
     const q = Math.sin(Math.PI * Math.min(1, t * 1.15))
     const klov = t > 0.3 && t < 0.7 ? Math.abs(Math.sin((t - 0.3) * Math.PI * 5)) : 0
-    z.telo = -16 * q - klov * 6
-    z.ciel = z.hlava = -30 * q - klov * 12
-    z.posunX = -5 * q
-    z.posunY = 6 * q
+    z.telo = -24 * q - klov * 7
+    z.ciel = z.hlava = -34 * q - klov * 14
+    z.posunX = -4 * q
+    z.posunY = 9 * q
   } else if (z.cinnost === 'bubnuje') {
     const uder = t < 0.72 ? Math.max(0, Math.sin(z.t * 75)) : 0
     z.posunX = 5 - uder * 9

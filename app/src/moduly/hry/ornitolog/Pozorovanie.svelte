@@ -12,6 +12,8 @@
   import { bidla, malujKrajinu } from './krajina'
   import { kresliZiveho } from './miesto'
   import { jeOstre, krok, moznosti, rozostrenie, rozsad, stred, velkostVKrajine, vyhlad, type ZivyVtak } from './scena'
+  import { maHlas } from './hlasy'
+  import Sonogram from './Sonogram.svelte'
   import Vtak from './Vtak.svelte'
   import { kresliVzduch } from './vzduch'
   import { type IdVtaka, ktoJeTu, type Obdobie, type ObsahOrnitologa, type Prostredie } from './vtaky'
@@ -58,7 +60,7 @@
     if (W < 10 || H < 10) return
     u = Math.sqrt(W * H) / 600
     d = Math.min(3, devicePixelRatio || 1)
-    D = Math.round(Math.max(150, Math.min(W * 0.6, H * 0.62, 320)))
+    D = Math.round(Math.max(150, Math.min(W * 0.55, H * 0.54, 320)))
     zoom = Math.max(2.2, Math.min(4, (D * 0.36) / (34 * u)))
     for (const c of [pozadie, zive]) [c.width, c.height] = [Math.round(W * d), Math.round(H * d)]
     sosovka.width = sosovka.height = Math.round((D + 24) * Math.min(d, 2))
@@ -81,7 +83,7 @@
       ;[z.x, z.y] = [b.x, b.y]
       z.od = z.kam = [b.x, b.y]
     }
-    ;[x, y] = x ? [(x / stareW) * W, (y / stareH) * H] : [W * 0.5, H * 0.56]
+    ;[x, y] = x ? [(x / stareW) * W, (y / stareH) * H] : [W * 0.5, H * 0.8]
     ;[x, y] = medze(x, y)
     ;[kx, ky] = [x, y]
     snimka(0)
@@ -116,7 +118,7 @@
     }
     sosovka.style.filter = mutne > 0.35 ? `blur(${mutne.toFixed(1)}px)` : 'none'
     // Pri okraji sa okulár zastaví skôr než výhľad, aby ho krajina neodrezala.
-    const [ox, oy] = [Math.max(D * 0.44, Math.min(W - D * 0.44, x)), Math.max(D * 0.46, Math.min(H - D * 0.46, y))]
+    const [ox, oy] = [Math.max(D / 2 + 15, Math.min(W - D / 2 - 15, x)), Math.max(D / 2 + 15, Math.min(H - D / 2 - 15, y))]
     okular.style.transform = `translate(${(ox - D / 2).toFixed(1)}px, ${(oy - D / 2).toFixed(1)}px)`
   }
   function snimka(dt: number) {
@@ -242,10 +244,11 @@
     r.observe(pole!)
     let [beh, stare] = [0, performance.now()]
     const tik = (ts: number) => {
-      const dt = Math.min(0.06, (ts - stare) / 1000)
-      stare = ts
-      if (W) snimka(dt)
       beh = requestAnimationFrame(tik)
+      // Keď sa výhľad nehýbe, stačí tridsať obrázkov za sekundu; pod kartou nemusí bežať nič.
+      if (!W || karta || (ts - stare < 30 && !prstom && Math.hypot(kx - x, ky - y) < 0.4)) return
+      snimka(Math.min(0.06, (ts - stare) / 1000))
+      stare = ts
     }
     if (!malyPohyb()) beh = requestAnimationFrame(tik)
     return () => {
@@ -304,6 +307,7 @@
           <p class="novy">{htxt().objavy.novy}</p>
           <h2>{v.nazov}</h2>
           <p>{v.pravda}</p>
+          {#if maHlas(karta)}<div class="hlas"><Sonogram id={karta} maly hned={900} popis={v.nazov} /></div>{/if}
         </div>
         <div class="tlacidla">
           <button type="button" class="tl" onclick={() => dennik(karta)}>{t.doDennika}</button>
@@ -555,7 +559,7 @@
     filter: var(--cf);
   }
   .obr > :global(*) {
-    width: min(64vw, 250px);
+    width: min(64vw, 250px, 33dvh);
   }
   h2,
   .slova p {
@@ -565,7 +569,10 @@
     color: var(--text-2);
     font-weight: 600;
   }
-  .slova p:last-child {
+  .hlas {
+    margin-top: 8px;
+  }
+  .slova p:not(.novy) {
     line-height: 1.4;
     text-wrap: pretty;
   }
@@ -574,8 +581,13 @@
       flex-direction: row;
     }
     .panel {
+      grid-template-columns: minmax(0, 1fr);
       width: 236px;
       min-height: 0;
+    }
+    .koliesko {
+      gap: 6px;
+      font-size: 0.8125rem;
     }
     .mena {
       grid-template-columns: 1fr;
@@ -606,6 +618,9 @@
     }
     .stav {
       text-align: left;
+    }
+    .panel .tlacidla .tl {
+      min-width: 158px;
     }
     .mena {
       grid-column: 2 / 4;

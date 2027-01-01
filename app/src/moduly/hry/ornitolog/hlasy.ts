@@ -103,7 +103,7 @@ export function zahrajHlas(id: IdHlasu): boolean {
     for (const t of HLASY[id] as readonly Ton[]) {
       const od = zac + t.od
       const g = c.createGain()
-      const sila = (t.g ?? 1) * (t.t === 'klop' ? 1.5 : t.t === 'drsny' ? 1.1 : t.f[0]! > 3000 ? 0.3 : 0.5)
+      const sila = (t.g ?? 1) * (t.t === 'klop' ? 3.4 : t.t === 'drsny' ? 1.1 : t.f[0]! > 3000 ? 0.3 : 0.5)
       g.gain.setValueAtTime(0.0001, od)
       g.gain.exponentialRampToValueAtTime(sila, od + Math.min(0.03, t.d * 0.25))
       if (t.t !== 'klop') g.gain.setValueAtTime(sila, od + t.d * 0.6)

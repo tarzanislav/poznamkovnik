@@ -67,7 +67,7 @@
     {#key k.id}
       <section class="harok">
         <h2>{t.ktoToJe}</h2>
-        <Sonogram id={k.id} hned />
+        <Sonogram id={k.id} hned={60} />
         <p class="male tlmene">{zvuk.zapnuty ? t.napodobenina : t.ticho}</p>
         <div class="vtaky">
           {#each k.z as id (id)}

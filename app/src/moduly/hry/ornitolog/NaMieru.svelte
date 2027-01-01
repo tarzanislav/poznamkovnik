@@ -90,9 +90,9 @@
   <div class="dva">
     <section class="harok zadanie" bind:this={scena}>
       <h2>{text.zadanie}</h2>
-      <div class="obraz {u.kde}">
+      <div class="obraz {u.kde}" role={stav === 'ano' ? undefined : 'img'} aria-label={stav === 'ano' ? undefined : `${obsah.zobaky[z].nazov}, ${obsah.nohy[n].nazov}`}>
         {#if stav === 'ano'}<Vtak id={u.id} popis={obsah.vtaky[u.id].nazov} />
-        {:else}{#key `${z}${n}`}<canvas class="model" {@attach celok(z, n)} role="img" aria-label="{obsah.zobaky[z].nazov}, {obsah.nohy[n].nazov}"></canvas>{/key}{/if}
+        {:else}{#key `${z}${n}`}<canvas class="model" {@attach celok(z, n)}></canvas>{/key}{/if}
       </div>
       <div class="odpoved" aria-live="polite">
         {#if stav === 'ano'}<p><b>{t.tak(obsah.vtaky[u.id].nazov)}</b> {text.preco}</p>

@@ -70,3 +70,14 @@ Obe sú kroky po jednom (`moduly/hry/kroky/Krokovanie.svelte`): kresba, veľký 
 - **Úlohy** sú v `urovne.ts`, mapa je pár riadkov znakov. Kde treba podmienku alebo premennú, má úloha viac ostrovov a ten istý program musí platiť na všetkých. Skúška každé riešenie vykoná a hľadaním všetkých ťahov overí, že bez nového pojmu sa do dovoleného počtu kociek nezmestí. Id úloh sa nemenia, sú v postupe `m17.robot`.
 - **Hviezdy** sú za najkratšie známe riešenie, pri chybách za najmenej zmenených riadkov. Kto si dá ukázať riešenie, má jednu.
 - **Obrázky:** `hra-robot-<dole|hore|vlavo|vpravo|strom|kaluz|kluc|brana|debna|ciel|nabijacka|suciastka>.webp` nahradia kresby z `postava.ts` na tom istom mieste (zem je 12 % od spodného okraja štvorca). S maľovaným robotom ostane pohyb, ale nie žmurkanie a výrazy očí.
+## Ornitológ
+
+`ornitolog` (želanie vlastníka z 1. 1. 2027: „mladý genetik, prírodovedec, ornitológ“, „pôžitok z farby a diania“): päť krajín, 24 našich druhov, pozorovanie ďalekohľadom, denník, hlasy, vták na mieru, kvíz a rady.
+
+- **Vták je stavebnica** (`stetec.ts`): telo je rad gúľ na krivke, naň idú farebné polia, tieň násobením a stovky pierok, ktoré preberú farbu miesta, kde rastú. Krídlo, chvost, zobák, oko a nohy sú spoločné diely, `druhy.ts` je nákres druhu v číslach. Hlava je zvláštny list, preto sa vie otočiť, zobnúť aj bubnovať. Kto mení kresbu, porovná znaky s atlasom; nesmie učiť nesprávny znak.
+- **Krajina** (`krajina.ts`) sa maľuje raz, rovno pre zväčšený pohľad, a do voľného oka sa len zmenší; na každom displeji má rovnakú plochu, preto sú vtáky všade rovnako veľké. Bidlá vracia tá istá funkcia, z ktorej sú nakreslené konáre, a skúška stráži, že má kde sadnúť každý druh.
+- **Kto je kde a kedy** je vo `vtaky.ts` (po celých ročných obdobiach). Kŕmidlo so semienkami je len v zime, inak je tam napájadlo, lebo aj rada znie kŕmiť len v zime. Sovy cez deň sedia na svojom mieste.
+- **Pozorovaný vták neodletí** a výhľad ho sám sleduje; tlačidlo Poraď mi nájde ďalšieho a po krajine sa dá chodiť aj šípkami. Zaostruje sa rozmazaním prvku, nie plátna, lebo filter plátna Safari nemá.
+- **Hlasy** (`hlasy.ts`) sú zoznamy tónov a z toho istého zoznamu je zvuk aj obrázok, preto hru zvládne aj ten, kto nepočuje. Aplikácia všade hovorí, že sú to napodobeniny.
+- **Obrázky:** `hra-<id>.webp` z hárku 91 (sýkorka, drozd, vrabec, ďateľ, bocian, lastovička, červienka, stehlík, straka, sojka, kačica) nahradia kresbu na kartách; v krajine ostáva kresba z kódu, lebo len tá sa hýbe. Druhom bez hárku sa dá pridať `hra-vtak-<id>.webp`. Myšiarka ušatá z hárku 91 v aktivite nie je.
+- Id druhov a `mieru-<id>` sú v zbierke objavov a po vydaní sa nemenia.

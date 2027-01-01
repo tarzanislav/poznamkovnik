@@ -42,7 +42,7 @@
       k.scale(m, m)
       k.translate(6, 4)
       if (!tien) kresliPodstavec(k, id)
-      kresliSediaceho(k, id, m)
+      kresliSediaceho(k, id, m, { raz: true })
     }
     const r = new IntersectionObserver((z) => z.some((x) => x.isIntersecting) && zarad(kresli), { rootMargin: '200px' })
     r.observe(c)

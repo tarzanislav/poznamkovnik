@@ -24,7 +24,8 @@ export function dotyk(id: IdVtaka): Bod {
 }
 /** Šírka kresby bez okrajov; z nej sa ráta mierka. */
 const SIRKA = 185
-export const mierka = (z: ZivyVtak): number => (velkostVKrajine(z.v) * z.mier) / SIRKA
+/** Plachtiaci dravec má krídla trikrát dlhšie než telo; v diaľke je menší, aby sa do výhľadu zmestil celý. */
+export const mierka = (z: ZivyVtak): number => (velkostVKrajine(z.v) * z.mier * (z.cinnost === 'kruzi' && z.plachti ? 0.56 : 1)) / SIRKA
 
 /** `zvacsenie` je, koľko bodov displeja má jedna jednotka krajiny: podľa toho sa vyberie jemnosť listov. */
 export function kresliZiveho(k: K, z: ZivyVtak, zvacsenie: number, tiene: boolean): void {
@@ -63,7 +64,7 @@ export function kresliZiveho(k: K, z: ZivyVtak, zvacsenie: number, tiene: boolea
     // odraz, potom telo nad hladinou a kruhy okolo
     k.save()
     k.beginPath()
-    k.rect(-s, 0, s * 2, s)
+    k.rect(-s * 2, 0, s * 4, s)
     k.clip()
     k.globalAlpha = 0.24
     k.scale(1, -0.7)
@@ -71,7 +72,7 @@ export function kresliZiveho(k: K, z: ZivyVtak, zvacsenie: number, tiene: boolea
     k.restore()
     k.save()
     k.beginPath()
-    k.rect(-s, -s * 1.8, s * 2, s * 1.8 + 0.6)
+    k.rect(-s * 2, -s * 1.8, s * 4, s * 1.8 + 0.6)
     k.clip()
     telo()
     k.restore()

@@ -778,5 +778,193 @@
       "odkaz": "https://www.techtarget.com/news/C/843233/",
       "overene": "2027-01-01"
     }
+  ],
+  "ornitolog": [
+    {
+      "nazov": "Zoznam vtákov na Slovensku (slovenské mená)",
+      "kto": "Wikipédia",
+      "odkaz": "https://sk.wikipedia.org/wiki/Zoznam_vt%C3%A1kov_na_Slovensku",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Zoznam druhov, Atlas vtákov Slovenska",
+      "kto": "SOS/BirdLife Slovensko",
+      "odkaz": "https://atlas.vtaky.sk/atlasvtakov.php?id=main",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Kohlmeise",
+      "kto": "Vogelwarte Sempach",
+      "odkaz": "https://www.vogelwarte.ch/de/voegel-der-schweiz/kohlmeise/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Blaumeise",
+      "kto": "Vogelwarte Sempach",
+      "odkaz": "https://www.vogelwarte.ch/de/voegel-der-schweiz/blaumeise/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Haussperling",
+      "kto": "NABU",
+      "odkaz": "https://www.nabu.de/natur-und-artenwissen/voegel/vogelportraets/haussperling",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Vogelsteckbriefe (Amsel)",
+      "kto": "NABU",
+      "odkaz": "https://www.nabu.de/imperia/md/images/nabude/naju/vogelsteckbriefe.pdf",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Robin",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/robin",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Goldfinch",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/goldfinch",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Chaffinch",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/chaffinch",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Magpie",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/magpie",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Jay",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/jay",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Great Spotted Woodpecker",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/great-spotted-woodpecker",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Nuthatch",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/nuthatch",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Kukučka obyčajná",
+      "kto": "Wikipédia",
+      "odkaz": "https://sk.wikipedia.org/wiki/Kuku%C4%8Dka_oby%C4%8Dajn%C3%A1",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Tawny Owl",
+      "kto": "Woodland Trust",
+      "odkaz": "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/tawny-owl",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Mallard",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/mallard",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Mute Swan",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/mute-swan",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Grey Heron",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/grey-heron",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Kingfisher",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/kingfisher",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Weißstorch",
+      "kto": "LBV",
+      "odkaz": "https://www.lbv.de/ratgeber/naturwissen/artenportraits/detail/weissstorch/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Swallow",
+      "kto": "British Trust for Ornithology",
+      "odkaz": "https://www.bto.org/learn/about-birds/birdfacts/swallow",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Skylark",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/skylark",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Buzzard",
+      "kto": "The Wildlife Trusts",
+      "odkaz": "https://www.wildlifetrusts.org/wildlife-explorer/birds/birds-prey/buzzard",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Golden Eagle",
+      "kto": "RSPB",
+      "odkaz": "https://www.rspb.org.uk/birds-and-wildlife/golden-eagle",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Wanderfalke",
+      "kto": "LBV",
+      "odkaz": "https://www.lbv.de/ratgeber/naturwissen/artenportraits/detail/wanderfalke/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Uhu",
+      "kto": "Vogelwarte Sempach",
+      "odkaz": "https://www.vogelwarte.ch/uhu",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Co nasypat do krmítka a jak o něj pečovat",
+      "kto": "Česká společnost ornitologická",
+      "odkaz": "https://www.birdlife.cz/co-nasypat-do-krmitka-a-jak-o-nej-pecovat/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Potreba prikrmovania vtákov v zime, zvyšky z kuchyne sú nebezpečné",
+      "kto": "SITA a SOS/BirdLife Slovensko",
+      "odkaz": "https://sita.sk/ornitologovia-pripominaju-potrebu-prikrmovania-vtakov-v-zime-zvysky-z-kuchyne-su-nebezpecne/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Ptáčata: nezachraňovat! Učíme se létat",
+      "kto": "Český svaz ochránců přírody",
+      "odkaz": "https://csop.cz/ptacata-nezachranovat-ucime-se-letat/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Našli ste opustené alebo zranené zviera?",
+      "kto": "Štátna ochrana prírody SR, CHKO Latorica",
+      "odkaz": "https://chkolatorica.sopsr.sk/test-novinky/",
+      "overene": "neoverene"
+    },
+    {
+      "nazov": "Nistkästen im Winter",
+      "kto": "NABU",
+      "odkaz": "https://www.nabu.de/tiere-und-pflanzen/voegel/helfen/nistkaesten/13134.html",
+      "overene": "neoverene"
+    }
   ]
 }

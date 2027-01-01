@@ -15,6 +15,7 @@
   import Pomoc from './Pomoc.svelte'
   import Pozorovanie from './Pozorovanie.svelte'
   import Vtak from './Vtak.svelte'
+  import { zahodListy } from './vtak'
   import { type IdVtaka, ktoJeTu, OBDOBIA, obdobieDna, type ObsahOrnitologa, PROSTREDIA, type Prostredie, ULOHY, VTAKY, vtakId } from './vtaky'
 
   type Kde = { readonly druh: 'mapa' | 'hlasy' | 'mieru' | 'kviz' | 'pomoc' } | { readonly druh: 'dennik'; readonly id?: IdVtaka | undefined } | { readonly druh: 'pozorovanie'; readonly p: Prostredie }
@@ -29,6 +30,7 @@
     zahraj('vyber')
     kde = k
   }
+  $effect(() => zahodListy)
   // Každá časť sa začína hore, aj keď bol človek na rozcestníku posunutý nižšie.
   $effect(() => {
     void kde
@@ -89,7 +91,7 @@
     {:else if kde.druh === 'pomoc'}
       <Pomoc obsah={o} />
     {:else}
-      <Kviz otazky={o.kviz} pocet={12} hotovo={() => chod({ druh: 'mapa' })} />
+      <div class="kviz-obal"><Kviz otazky={o.kviz} pocet={12} hotovo={() => chod({ druh: 'mapa' })} /></div>
     {/if}
   </Obrazovka>
 {:catch}
@@ -103,6 +105,14 @@
   .chyba {
     margin: 0;
     padding: var(--m-4);
+  }
+  .kviz-obal {
+    display: grid;
+    min-height: 100%;
+  }
+  /* Dvanásť bodiek postupu sa zmestí aj na 320 bodov. */
+  .kviz-obal :global(.kolko i) {
+    width: clamp(12px, 4.6vw, 26px);
   }
   .obdobia {
     display: flex;

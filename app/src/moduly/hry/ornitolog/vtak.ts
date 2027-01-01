@@ -83,12 +83,13 @@ export function kresliNakres(k: K, d: Nacrt, mier: number): void {
 
 const sklad = new Map<string, Listy>()
 /** Veľkosti sa zaokrúhľujú, aby sa ten istý vták nemaľoval stále znova. */
-export function listy(id: IdVtaka, mier: number, kridla = true): Listy {
+export function listy(id: IdVtaka, mier: number, kridla = true, raz = false): Listy {
   const m = mier <= 0.5 ? 0.5 : mier <= 1 ? 1 : mier <= 1.6 ? 1.6 : mier <= 2.4 ? 2.4 : 3.4
   const kluc = `${id}|${m}|${kridla}`
   let l = sklad.get(kluc)
   if (!l) {
     l = maluj(DRUHY[id], id, m, kridla)
+    if (raz) return l
     sklad.set(kluc, l)
     // Veľké listy sú ťažké; naraz ich stačí pár.
     const velke = [...sklad.keys()].filter((x) => Number(x.split('|')[1]) >= 2.4)
@@ -96,7 +97,10 @@ export function listy(id: IdVtaka, mier: number, kridla = true): Listy {
   }
   return l
 }
-export const zahodListy = (): void => sklad.clear()
+export const zahodListy = (): void => {
+  sklad.clear()
+  skladKridel.clear()
+}
 
 export interface Poloha {
   /** Otočenie hlavy a celého tela v stupňoch. */
@@ -105,19 +109,24 @@ export interface Poloha {
   /** Posun hlavy, keď zobne alebo zaklope. */
   readonly posun?: Bod
   readonly bezNoh?: boolean
+  /** Nehybná karta: listy sa po nakreslení zahodia. */
+  readonly raz?: boolean
 }
 /** Nakreslí sediaceho vtáka do štvorca 240 × 240 v aktuálnych súradniciach. */
 export function kresliSediaceho(k: K, id: IdVtaka, mier: number, p: Poloha = {}): void {
-  const l = listy(id, mier)
+  const l = listy(id, mier, true, p.raz)
   k.save()
-  const u = (DRUHY[id].natoc ?? 0) + (p.telo ?? 0)
-  if (u) {
+  const otoc = (u: number): void => {
+    if (!u) return
     k.translate(PLOCHA / 2, 140)
     k.rotate((u / 180) * Math.PI)
     k.translate(-PLOCHA / 2, -140)
   }
+  otoc(DRUHY[id].natoc ?? 0)
   const vpredu = DRUHY[id].nohyVpredu
   if (!p.bezNoh && !vpredu) l.nohy.na(k)
+  // Keď sa skloní, nohy ostanú stáť.
+  otoc(p.telo ?? 0)
   l.telo.na(k)
   if (!p.bezNoh && vpredu) l.nohy.na(k)
   k.translate(...l.os)

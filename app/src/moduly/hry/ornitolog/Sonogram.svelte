@@ -7,11 +7,12 @@
   import { vzhlad } from '../../../lib/vzhlad.svelte'
   import { dlzkaHlasu, type IdHlasu, kresliHlas, stopHlas, zahrajHlas } from './hlasy'
 
-  let { id, hned = false, maly = false, popis = '' }: { id: IdHlasu; /** Zahrať hneď po zobrazení. */ hned?: boolean; maly?: boolean; popis?: string } = $props()
+  let { id, hned, maly = false, popis = '' }: { id: IdHlasu; /** Zahrať samo toľkoto milisekúnd po zobrazení. */ hned?: number; maly?: boolean; popis?: string } = $props()
   const t = $derived(htxt().ornitolog)
   let c = $state<HTMLCanvasElement>()
   let hra = $state(false)
   let cislo = 0
+  let cakanie = 0
 
   function kresli(po?: number) {
     if (!c?.clientWidth) return
@@ -54,10 +55,11 @@
     if (c) r.observe(c)
     untrack(() => {
       kresli()
-      if (hned) prehraj()
+      if (hned !== undefined) cakanie = window.setTimeout(prehraj, hned)
     })
     return () => {
       r.disconnect()
+      clearTimeout(cakanie)
       cislo++
       hra = false
       stopHlas()
@@ -67,7 +69,7 @@
 
 <div class="hlas" class:maly>
   <button type="button" class="hraj" aria-label={popis ? `${t.prehraj}: ${popis}` : t.prehraj} aria-pressed={hra} onclick={() => (hra ? stop() : prehraj())}><IkonaHry meno={hra ? 'prestavka' : 'hrat'} velkost={maly ? 22 : 30} /></button>
-  <div class="obraz"><canvas bind:this={c} role="img" aria-label={t.sonogram}></canvas>{#if !maly}<span class="os"><i>{t.vysoko}</i><i>{t.hlboko}</i></span>{/if}</div>
+  <div class="obraz" role="img" aria-label={t.sonogram}><canvas bind:this={c}></canvas>{#if !maly}<span class="os"><i>{t.vysoko}</i><i>{t.hlboko}</i></span>{/if}</div>
 </div>
 
 <style>

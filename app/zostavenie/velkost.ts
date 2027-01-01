@@ -70,7 +70,9 @@ export const CASTI: readonly Cast[] = [
   // ako obrázky by mali niekoľko stoviek kB a kosti by sa nedali rozobrať. Stiahne ich, len kto aktivitu otvorí.
   // Robot 43 kB: ostrovy, robot a veci kreslené v kóde, kocky, písanie a vlastný malý Python, 46 úloh s riešeniami; texty v piatich
   // jazykoch asi 10 kB. Kto ho neotvorí, stiahne z neho len texty svojho jazyka.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 650 },
+  // Ornitológ 50 kB aj s textami v piatich jazykoch: stavba 24 vtákov s pierkami, päť krajín v štyroch obdobiach, pohyb a hlasy sú
+  // v kóde; ako obrázky by mali vyše megabajtu a vtáky by sa nehýbali. Stiahne ho, len kto aktivitu otvorí.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 705 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
