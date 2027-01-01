@@ -73,10 +73,7 @@ export class PlatnoJamy {
     this.#kamen = kamen.p
     this.#peciatky = Array.from({ length: 6 }, (_, i) => this.#peciatka(i))
     for (const x of [this.#piesok, this.#tma, this.#svetlo]) x.k.setTransform(1, 0, 0, 1, 0, 0)
-    const n = Math.round(Math.sqrt(this.#jama.piesok.length))
-    this.#jama.piesok.forEach((v, i) => {
-      if (v < 0.97) for (let k = 0; k < 3; k++) this.#odober([((i % n) + 0.5) / n, (Math.floor(i / n) + 0.5) / n], 1 - v)
-    })
+    this.#odobraty()
     this.#kresliSkalu()
     this.#zmena = [0, 0, s, s]
     this.ozyv()
@@ -104,6 +101,33 @@ export class PlatnoJamy {
       k.fill()
     }
     return p
+  }
+  /** Čo je už odmetené, podľa políčok: kde piesok ostal, tam ho vidno aj po návrate alebo otočení telefónu. */
+  #odobraty(): void {
+    const n = Math.round(Math.sqrt(this.#jama.piesok.length))
+    const S = this.#s * this.#d
+    const maska = novePlatno(n, n)
+    const zrnka = novePlatno(S, S)
+    const r = nahodaZo(90)
+    this.#jama.piesok.forEach((v, i) => {
+      const prec = Math.min(1, (1 - v) / 0.84)
+      if (prec < 0.03) return
+      const [x, y] = [i % n, Math.floor(i / n)]
+      maska.k.fillStyle = `rgba(0,0,0,${prec})`
+      maska.k.fillRect(x, y, 1, 1)
+      for (let k = 0; k < 9 * prec; k++) {
+        zrnka.k.beginPath()
+        zrnka.k.arc(((x + r() * 1.6 - 0.3) / n) * S, ((y + r() * 1.6 - 0.3) / n) * S, (0.5 + r() * 1.9 * prec) * this.#d, 0, 7)
+        zrnka.k.fill()
+      }
+    })
+    for (const { k } of [this.#piesok, this.#tma, this.#svetlo]) {
+      k.globalCompositeOperation = 'destination-out'
+      k.globalAlpha = 1
+      k.imageSmoothingQuality = 'high'
+      k.drawImage(maska.p, 0, 0, S, S)
+      k.drawImage(zrnka.p, 0, 0)
+    }
   }
   #odober(b: B, sila: number): void {
     const S = this.#s * this.#d
