@@ -11,7 +11,7 @@ const dieta = (o: Clovek): Vec => ({ w: 34, h: 54, zije: true, k: (s) => void s.
 const palica = (s: Stetec) => s.ciara('M0 31V-36', '#7b5332', 3)
 const kopija = (s: Stetec) => s.ciara('M0 31V-44', '#7b5332', 2.6).tvar('M-3-43 0-56 3-43 0-40Z', s.bok(-3, 3, '#f2f5f8', '#7c8896'))
 const kniha = (f: string) => (s: Stetec) => s.tvar('M-8-7C-4-9-1-8 0-6 1-8 5-9 8-7V5C5 3 1 4 0 6-1 4-5 3-8 5Z', '#fff6de', f, 1.6).ciara('M0-6V5M-6-4H-2M-6-1H-2M2-4H6M2-1H6', '#9a7a52', 0.8)
-const klucik = (s: Stetec) => s.kruznica(0, -4, 3.4, '#e6c14f', 1.6).ciara('M-1-7-5-16M-5-16l3-1M-4-13l3-1M1-7 4-17M4-17l3 .6M3.400-14l3 .6', '#dfe4ea', 1.800)
+const klucik = (s: Stetec) => s.sk(0, -2, () => s.kruznica(0, -5, 4, '#a87414', 4).ciara('M0-9V-24M0-23H5M0-18H4', '#a87414', 4.600).kruznica(0, -5, 4, '#ffe28a', 2.200).ciara('M0-9V-24M0-23H5M0-18H4', '#ffe28a', 2.600), 1, 1, 0.16)
 const kosik = (s: Stetec) => s.ciara('M-8 2C-7-9 7-9 8 2', '#8a5f34', 1.8).tvar('M-10 1H10L8 11H-8Z', s.bok(-10, 10, '#dcae6c', '#8f6230')).oval(-4, 0, 3.400, 3, '#d8523f').oval(3, -0.5, 3.400, 3, '#e8b53c')
 const kufor = (s: Stetec) => s.ciara('M-4 2V-2H4V2', '#4a2f1e', 1.800).obd(-12, 2, 24, 17, s.dole(2, 19, '#b97a48', '#77462a'), 2).obd(-8, 2, 2.4, 17, '#4f301e').obd(5, 2, 2.4, 17, '#4f301e')
 const noviny = (s: Stetec) => s.sk(0, 0, () => s.obd(-9, -8, 18, 15, '#fbf6e8', 0.8).obd(-7, -6, 14, 2.600, '#4b4452').ciara('M-7-1H-1M-7 1.500H-1M-7 4H-1M2-1H7M2 1.500H7M2 4H7', '#8b8490', 0.8))
@@ -81,6 +81,9 @@ export const LUDIA = {
   jazdec: { w: 104, h: 116, k: (s) => {
     kon(s, { farba: '#e8e2d8', hriva: '#b9b0a4', sedlo: '#35628f' })
     s.sk(-3, -28, () => clovek(s, { telo: '#9fabba', nohy: '#8f9aa8', hlava: 'prilba', plast: '#b5332c', prava: 'pred', drzi: (q) => q.ciara('M0 24V-44', '#7b5332', 2.600).tvar('M-3-43 0-54 3-43Z', '#dfe6ec') }))
+    // Noha v strmeni a pokrývka zakryjú postavičke nohy, aby v sedle naozaj sedela.
+    s.tvar('M-20-53C-8-50 4-50 15-53L17-33C6-28-12-28-22-33Z', s.dole(-53, -28, '#5b93c4', '#2f5f8c')).ciara('M-22-33C-12-28 6-28 17-33', '#f0cf7a', 1.800)
+    s.ciara('M-1-51C2-42 2-36 1-27', '#6a7684', 8.600).ciara('M-1-51C2-42 2-36 1-27', '#aab6c2', 6.800).tvar('M-3-27H5C9-26 11-24 11-20H-3Z', '#3a2c28').ciara('M-4-19H11', '#d9a93c', 1.800)
   } },
   ohnisko: { w: 46, h: 44, k: (s) => void s.tien(38).tvar('M-16 0-10-6 14 0 10 3ZM16 0 10-6-14 0-10 3Z', '#6d4828').oval(-15, 0, 5, 3.500, '#a79c8c').oval(15, 0, 5, 3.500, '#7f7468').oval(0, 2, 6, 3.200, '#948a7c'), z: (s, t) => plamen(s, t, 0, -2, 1.4) },
 } satisfies Record<string, Vec>

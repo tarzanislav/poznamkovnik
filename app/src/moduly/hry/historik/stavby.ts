@@ -78,19 +78,30 @@ export const plamen = (s: Stetec, t: number, x: number, y: number, k = 1) => {
 /** Zástava na žrdi vpravo od (x, y), vlní sa; `co` kreslí jej plochu w × h. */
 export function zastava(s: Stetec, t: number, x: number, y: number, w: number, h: number, co: (s: Stetec) => void): void {
   const n = 27
+  const vlna = (q: number) => Math.sin(q * 5.5 - t * 3) * 2.2 * q
   for (let i = 0; i < n; i++) {
     const [a, b] = [i / n, (i + 1) / n]
-    const vlna = (q: number) => Math.sin(q * 5.5 - t * 3) * 2.2 * q
+    const sklon = (vlna(b) - vlna(a)) / (w / n)
     s.c.save()
     s.c.beginPath()
     s.c.rect(x + a * w - 0.3, y - 8, w / n + 0.6, h + 16)
     s.c.clip()
-    s.c.transform(1, (vlna(b) - vlna(a)) / (w / n), 0, 1, 0, 0)
-    s.c.translate(x, y + vlna(a) - ((vlna(b) - vlna(a)) / (w / n)) * (x + a * w))
+    s.c.transform(1, sklon, 0, 1, 0, y + vlna(a) - sklon * (x + a * w))
+    s.c.translate(x, 0)
     co(s)
-    s.obd(a * w - 0.3, 0, w / n + 0.6, h, Math.cos(((a + b) / 2) * 5.5 - t * 3) > 0 ? `rgb(20 20 50 / ${0.16 * Math.cos(((a + b) / 2) * 5.5 - t * 3)})` : `rgb(255 255 255 / ${-0.2 * Math.cos(((a + b) / 2) * 5.5 - t * 3)})`)
     s.c.restore()
   }
+  // Záhyby: svetlo a tieň naraz cez celú látku, aby medzi pásikmi neboli vlásky.
+  const g = s.c.createLinearGradient(x, 0, x + w, 0)
+  for (let i = 0; i <= 12; i++) {
+    const k = Math.cos((i / 12) * 5.5 - t * 3)
+    g.addColorStop(i / 12, k > 0 ? `rgb(20 20 50 / ${0.17 * k})` : `rgb(255 255 255 / ${-0.2 * k})`)
+  }
+  s.c.fillStyle = g
+  s.c.beginPath()
+  for (let i = 0; i <= n; i++) s.c.lineTo(x + (i / n) * w, y + vlna(i / n))
+  for (let i = n; i >= 0; i--) s.c.lineTo(x + (i / n) * w, y + h + vlna(i / n))
+  s.c.fill()
 }
 export const zrd = (s: Stetec, h: number, x = 0) => s.obd(x - 1.6, -h, 3.2, h, s.bok(x - 1.6, x + 1.6, '#f2e6cf', '#8d7a5e'), 1).oval(x, -h - 2, 3, 3, s.stred(x, -h - 2, 3, '#fff2b8', '#d99c22'))
 

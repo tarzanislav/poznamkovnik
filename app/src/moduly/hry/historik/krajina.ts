@@ -81,7 +81,7 @@ function doZasoby(meno: string, mierka: number, w: number, v: number, co: (s: St
   const k = `${meno}|${mierka.toFixed(3)}`
   let s = zasobnik.get(k)
   if (!s) {
-    if (bodov > 26e6) {
+    if (bodov > 14e6) {
       zasobnik.clear()
       bodov = 0
     }

@@ -75,9 +75,12 @@
     zamknute = false
     if (balik.length === 0 || (!kolo && chyb >= ZIVOTY)) setTimeout(zaver, u.ticha || !dobre ? 1500 : 1000)
   }
+  let odisiel = false
   function zaver() {
     if (koniec) return
     koniec = true
+    // Kto medzitým odišiel, tomu sa kolo zapíše bez konfiet na inej obrazovke.
+    if (odisiel) return void (kolo ? postup.kolo(kolo.id, hviezdyZa(chyb)) : postup.bezKonca(polozenych))
     if (kolo) {
       postup.kolo(kolo.id, hviezdyZa(chyb))
       if (chyb <= 2) (zahrajSilno('vyhra'), konfety())
@@ -159,7 +162,7 @@
     nad = undefined
     if (bola) void animuj(pult, [{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 260 })
   }
-  onMount(() => () => cancelAnimationFrame(posuv))
+  onMount(() => () => ((odisiel = true), cancelAnimationFrame(posuv)))
   const menoMedzery = (i: number) => (i === 0 ? t.pred(popis(os[0]!).nazov) : i === os.length ? t.za(popis(os[i - 1]!).nazov) : t.medzi(popis(os[i - 1]!).nazov, popis(os[i]!).nazov))
 </script>
 
@@ -191,7 +194,7 @@
       </section>
     {:else if karta}
       <div class="stav">
-        <span class="stitok">{#if kolo}{t.zKariet(os.length, spolu + 1)}{:else}<span class="srdcia" role="img" aria-label={t.pokusov(ZIVOTY - chyb)}>{#each { length: ZIVOTY } as _, i (i)}<svg viewBox="0 0 24 22" class:prec={i >= ZIVOTY - chyb}><path d="M12 21C3 14 1 9 2.500 5 4.500.500 10 .5 12 5 14 .5 19.500.500 21.500 5 23 9 21 14 12 21Z" /></svg>{/each}</span><b class="cisla">{polozenych}</b>{/if}</span>
+        <span class="stitok">{#if kolo}{t.zKariet(os.length, spolu)}{:else}<span class="srdcia" role="img" aria-label={t.pokusov(ZIVOTY - chyb)}>{#each { length: ZIVOTY } as _, i (i)}<svg viewBox="0 0 24 22" class:prec={i >= ZIVOTY - chyb}><path d="M12 21C3 14 1 9 2.500 5 4.500.500 10 .5 12 5 14 .5 19.500.500 21.500 5 23 9 21 14 12 21Z" /></svg>{/each}</span><b class="cisla">{polozenych}</b>{/if}</span>
         <span class="stitok vyzva" aria-live="polite">{#if posledna && !posledna.dobre}{t.skoroTam}{:else if posledna}{t.sedi}{:else}{t.kamPatri}{/if}</span>
       </div>
       {#key karta.id}
@@ -244,7 +247,7 @@
     border: 0;
     background: none;
     color: var(--text);
-    transition: min-height 0.16s ease-out;
+    transition: min-height var(--rychlo) ease-out;
   }
   .medzera span {
     display: grid;
@@ -405,7 +408,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .pult:not(.taha) {
-      animation: pride 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+      animation: pride var(--pohyb) cubic-bezier(0.2, 0.9, 0.3, 1.15);
     }
   }
   @keyframes pride {

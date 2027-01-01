@@ -312,10 +312,10 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .karta {
-      animation: prilet 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      animation: prilet var(--pohyb) cubic-bezier(0.2, 0.9, 0.3, 1.2);
     }
     .rada svg {
-      animation: ukaz 1.5s ease-in-out infinite;
+      animation: ukaz calc(var(--pohyb) * 6) ease-in-out infinite;
     }
   }
   @keyframes prilet {

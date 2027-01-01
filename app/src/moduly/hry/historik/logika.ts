@@ -45,7 +45,7 @@ export const ZASTAVKY: readonly Zastavka[] = [
   { id: 'vojna', rok: 1944, obdobie: 'zima', ticha: true, lod: 'lod1', veci: [t('zemlanka', -96, -4), o('partizan', -150, 26), t('kamen', -4, 28), o('zena1944', 62, 30), t('zvonica', 122, -6)] },
   { id: 'osmasedem', rok: 1968, obdobie: 'leto', ticha: true, lod: 'parnik', veci: [t('panelak', -90, -10), o('zena1968', -126, 30), o('muz1968', -86, 32), t('tank', 20, 26), t('plot', 186, 0)] },
   { id: 'november', rok: 1989, obdobie: 'jesen', lod: 'clnok', veci: [o('radnica', -92, -12), o('student89', -142, 28), t('kluce', -96, 32), o('dedo89', -50, 28), t('sviecky', 12, 32), t('zavora', 116, 4)] },
-  { id: 'dvastaty', rok: 1993, obdobie: 'zima', lod: 'clnok', veci: [o('hrady', 0, -16), t('vlajkacz', -98, 12), o('cestovatelka', -46, 32), t('ustava', 6, 32), o('moderny', 52, 32), t('vlajkask', 92, 12)] },
+  { id: 'dvastaty', rok: 1993, obdobie: 'zima', lod: 'clnok', veci: [o('hrady', 0, -16), t('vlajkacz', -98, 12), o('cestovatelka', -58, 30), t('ustava', 0, 34), o('moderny', 60, 30), t('vlajkask', 92, 12)] },
   { id: 'europa', rok: 2004, obdobie: 'jar', lod: 'clnok', veci: [t('vlajkaeu', -128, 2), t('euro', -116, 34), o('cestovatel', -74, 30), t('mosteu', 78, 46), o('moderny', 244, 30), o('cestovatelka', 286, 32)] },
 ]
 export const kluc = (z: Zastavka, u: Umiestnenie): string => `${z.id}-${u.id}`
@@ -125,7 +125,7 @@ export const UDALOSTI: readonly Udalost[] = [
   u('mesiac', 1969, 'modul', '#3a4674', V),
   u('kozmonaut', 1978, 'druzica', '#3f5488'),
   u('november', 1989, 'kluceznak', '#a8b8dc'),
-  u('vznik', 1993, 'vlajkask', '#a8c8e0'),
+  u('vznik', 1993, 'ustava', '#a8c8e0'),
   u('unia', 2004, 'vlajkaeu', '#c4d8b0'),
   u('schengen', 2007, 'zavora', '#b8d0a0'),
   u('euro', 2009, 'euro', '#8fa8c8'),
@@ -192,8 +192,8 @@ export const VYJAVY: readonly Vyjav[] = [
   ] },
   { id: 'trh', rok: 1400, veci: [
     o('mesto', 320, 222, 1.24), o('rotunda', 90, 226, 1.1), o('dommartin', 566, 228, 0.9, true),
-    o('stanok', 128, 352, 1.16), o('trhovnik', 128, 306, 1.1), o('chlieb', 88, 297, 1.05), q('zemiaky', 166, 298, 1570, 0.95),
-    o('stanok', 498, 356, 1.16), o('trhovnicka', 500, 310, 1.1), o('syr', 458, 300, 1), q('kukurica', 540, 302, 1493, 0.95),
+    o('stanok', 128, 352, 1.16), o('trhovnik', 126, 330, 1.12), o('chlieb', 88, 297, 1.05), q('zemiaky', 166, 298, 1570, 0.95),
+    o('stanok', 498, 356, 1.16), o('trhovnicka', 500, 334, 1.12), o('syr', 458, 300, 1), q('kukurica', 540, 302, 1493, 0.95),
     q('sud', 246, 352, -100, 1.15), q('dzbany', 404, 378, -3000, 1.2), o('panistredovek', 300, 372, 1.34), q('bicykel', 320, 420, 1885, 1.1), q('hus', 58, 412, -1000, 1.2), q('igelitka', 590, 416, 1965, 1.15),
   ] },
   { id: 'trieda', rok: 1777, veci: [
