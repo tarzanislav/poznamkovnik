@@ -1,13 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Titulný obrázok hry na farebnej scéne: hra-titul-<id>.webp, kým nie je, vlastná kresba hry, inak podobný maľovaný
-     obrázok. Je to ozdoba, názov hry stojí vždy vedľa. -->
+<!-- Titulný obrázok aktivity `hra-titul-<id>.webp` na farebnej scéne. Je to ozdoba, názov stojí vždy vedľa. -->
 <script lang="ts">
-  import Kresba from './TitulKresba.svelte'
-  import KresbaKamenov, { KAMENE } from './TitulKresbaKamene.svelte'
-  import KresbaStola, { KRESLENE } from './TitulKresbaStol.svelte'
-  import KresbaSadu, { KRESLENE_SADU } from './TitulKresbaSad.svelte'
-  import KresbaTvorive from './TitulKresbaTvorive.svelte'
-  import { obrazok, obrazokHry } from './obrazky'
+  import { obrazokHry } from './obrazky'
   import type { Hra } from './rozhranie'
 
   let { hra, siroky = false }: { hra: Hra; /** Pás na úvode hry. */ siroky?: boolean } = $props()
@@ -16,13 +10,7 @@
 
 <span class="scena" class:siroky style:--o={hra.odtien} aria-hidden="true">
   <span class="ziara"></span>
-  {#if titul}<img src={titul} alt="" loading="lazy" decoding="async" draggable="false" />
-  {:else if ['had', 'mahjong', 'sudoku', 'pexeso', 'dielna', 'hudba', 'stavby'].includes(hra.id)}<span class="kresba"><Kresba id={hra.id} /></span>
-  {:else if KRESLENE.includes(hra.id)}<span class="kresba"><KresbaStola id={hra.id} /></span>
-  {:else if KRESLENE_SADU.includes(hra.id)}<span class="kresba"><KresbaSadu id={hra.id} /></span>
-  {:else if ['mandala', 'omalovanky'].includes(hra.id)}<span class="kresba"><KresbaTvorive id={hra.id} /></span>
-  {:else if KAMENE.includes(hra.id)}<span class="kresba"><KresbaKamenov id={hra.id} /></span>
-  {:else}<img src={obrazok(hra.nahrada)} alt="" loading="lazy" decoding="async" draggable="false" />{/if}
+  {#if titul}<img src={titul} alt="" loading="lazy" decoding="async" draggable="false" />{/if}
 </span>
 
 <style>
@@ -61,24 +49,16 @@
   :global([data-rezim='noc']) .ziara {
     opacity: 0.5;
   }
-  img,
-  .kresba {
+  img {
     position: relative;
     filter: var(--cf);
     transition: transform var(--pohyb) var(--krivka);
-  }
-  img {
     width: min(78cqw, 84cqh);
     aspect-ratio: 1;
     object-fit: contain;
   }
-  .kresba {
-    display: block;
-    width: min(100cqw, 133.3cqh);
-    aspect-ratio: 4 / 3;
-  }
   @media (hover: hover) {
-    :global(a:hover) > .scena > :is(img, .kresba) {
+    :global(a:hover) > .scena > img {
       transform: scale(1.05) rotate(-1deg);
     }
   }

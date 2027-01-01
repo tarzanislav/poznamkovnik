@@ -14,7 +14,7 @@ const SRC = join(import.meta.dirname, '../src')
 const texty: Readonly<Record<string, TextyHry>> = sk.hry
 
 describe('zoznam hier', () => {
-  it('každá má texty, tri až päť pravidiel, náhradný obrázok a názvy všetkých volieb', () => {
+  it('každá má texty, tri až päť pravidiel, titulný obrázok a názvy všetkých volieb', () => {
     expect(new Set(HRY.map((h) => h.id)).size).toBe(HRY.length)
     for (const h of HRY) {
       const t = texty[h.id]!
@@ -23,7 +23,7 @@ describe('zoznam hier', () => {
       expect(t.pravidla.length, h.id).toBeLessThanOrEqual(5)
       for (const o of h.obtaznosti ?? []) expect(t.obtaznosti?.[o], `${h.id} ${o}`).toBeTruthy()
       for (const v of h.volby ?? []) for (const m of ['nazov', ...v.moznosti]) expect(t.volby?.[v.id]?.[m], `${h.id} ${v.id} ${m}`).toBeTruthy()
-      for (const o of [h.nahrada, ...(h.volby ?? []).flatMap((v) => Object.values(v.obrazky ?? {}))]) expect(existsSync(join(SRC, `obrazky/${o}.webp`)), o).toBe(true)
+      for (const o of [`hra-titul-${h.id}`, ...(h.volby ?? []).flatMap((v) => Object.values(v.obrazky ?? {}))]) expect(existsSync(join(SRC, `obrazky/${o}.webp`)), o).toBe(true)
       expect(existsSync(join(SRC, `moduly/hry/${h.id}/Hra.svelte`)), h.id).toBe(true)
     }
   })

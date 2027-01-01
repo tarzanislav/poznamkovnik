@@ -25,8 +25,6 @@ export interface Hra {
   readonly kategoria: KategoriaHry
   /** Odtieň scény titulku (OKLCH 0 až 360). */
   readonly odtien: number
-  /** Obrázok titulku, kým nie je `hra-titul-<id>.webp`: meno maľovaného obrázka bez prípony. */
-  readonly nahrada: string
   readonly nacitaj: () => Promise<KomponentHry>
   /** Stiahne sa už s úvodom, aby išla bez internetu aj tomu, kto na Hrať ešte neťukol. Zoznam sú mená obrázkov, ktoré k nej patria. */
   readonly vopred?: readonly string[]
