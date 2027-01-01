@@ -26,7 +26,7 @@
     ohrozene?: ReadonlySet<number>
     /** Komu patrí ktorý priesečník pri počítaní. */
     pan?: Uint8Array | undefined
-    mrtve?: ReadonlySet<number>
+    mrtve?: ReadonlySet<number> | undefined
     rata?: boolean
   } = $props()
 

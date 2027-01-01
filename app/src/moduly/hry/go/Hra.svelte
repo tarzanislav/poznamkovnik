@@ -242,7 +242,7 @@
         <div class="obal">
           <DoskaGo
             n={N} kamene={partia.kamene} tah={partia.tahy.length} farba={partia.naTahu} {tukni} popis={opis} nazov={t.doska} nedotykat={rata ? !mrtve : !mojTah}
-            {posledny} {rada} {ohrozene} pan={skore?.pan} {rata} {...mrtve ? { mrtve } : {}}
+            {posledny} {rada} {ohrozene} pan={skore?.pan} {rata} {mrtve}
           />
           {#if rata}<Bublina dole text={mrtve ? t.mrtve : t.ratam} />{:else if sprava}<Bublina text={sprava} />{/if}
         </div>

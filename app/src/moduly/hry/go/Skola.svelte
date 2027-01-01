@@ -23,7 +23,7 @@
   // svelte-ignore state_referenced_locally
   let cislo = $state(Math.min(ULOHY.length - 1, Math.max(0, Number(stol.ulozene?.uloha) || 0)))
   const u = $derived(ULOHY[cislo]!)
-  const text = $derived(t.skola.ulohy[cislo]!)
+  const text = $derived(t.skola.ulohy[u.id])
   // svelte-ignore state_referenced_locally
   let kamene = $state.raw<KamenGo[]>(kameneUlohy(ULOHY[cislo]!))
   let tah = $state(0)

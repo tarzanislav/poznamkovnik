@@ -150,6 +150,14 @@ export const en: TextyHier = {
       veta: 'Five letters, six tries. The colours give you clues.',
       pravidla: ['Type any five letters and press Try.', 'Green means the right place, yellow with a dot means it’s in the word but elsewhere, grey means it isn’t there.', 'Every try counts, even if it isn’t a real word.', 'You can have a new word whenever you like.'],
     },
+    osemsmerovka: {
+      nazov: 'Word search',
+      veta: 'Find the words hidden among the letters.',
+      pravidla: ['Drag from the first letter to the last and the word lights up.', 'You can also tap the first letter and then the last.', 'In the small grid words run right, down and diagonally down; in the large one every way, even backwards.'],
+      obtaznost: 'Size',
+      obtaznosti: { mala: 'Small', stredna: 'Medium', velka: 'Large' },
+      volby: { tema: { nazov: 'Topic', zvierata: 'Animals', kuchyna: 'Kitchen', priroda: 'Nature', skola: 'School', mesto: 'Town', domov: 'Home' } },
+    },
     zahradka: { nazov: 'Garden', veta: 'Plant something. It grows when things go well at home.', pravidla: ['You get a drop for a finished reminder, a shopping trip, a challenge step or a word of praise.', 'Pour it on your plant or on someone else’s. Unused drops wait and nothing ever withers.', 'Pick a grown plant for the album and plant a new one. Everyone’s drops together bring decorations.'] },
   },
   had: {
@@ -212,11 +220,11 @@ export const en: TextyHier = {
       hotovo: 'Done',
       koniec: 'Now you can play Go!',
       koniecText: 'Capture, escape and surround, that’s all there is. Next, choose Easy in Change game.',
-      ulohy: [
-        { nazov: 'Catch a stone', text: 'You play Black. The white stone has only one empty point left next to it. Take it.', rada: 'Look for the empty point right next to the white stone, along a line.', hotovo: 'Got it! A stone with no empty point comes off the board.' },
-        { nazov: 'Save your own', text: 'Your black stone in the middle has only one empty point left. Extend it and it gets away.', rada: 'Place a stone on the only empty point next to it.', hotovo: 'Saved! Two connected stones share more empty points.' },
-        { nazov: 'Surround territory', text: 'The wall around the corner is missing one stone. Close it.', rada: 'The wall follows the lines; look for the gap.', hotovo: 'The corner is yours. Every surrounded point counts, and so do your stones.' },
-      ],
+      ulohy: {
+        chyt: { nazov: 'Catch a stone', text: 'You play Black. The white stone has only one empty point left next to it. Take it.', rada: 'Look for the empty point right next to the white stone, along a line.', hotovo: 'Got it! A stone with no empty point comes off the board.' },
+        zachran: { nazov: 'Save your own', text: 'Your black stone in the middle has only one empty point left. Extend it and it gets away.', rada: 'Place a stone on the only empty point next to it.', hotovo: 'Saved! Two connected stones share more empty points.' },
+        obklic: { nazov: 'Surround territory', text: 'The wall around the corner is missing one stone. Close it.', rada: 'The wall follows the lines; look for the gap.', hotovo: 'The corner is yours. Every surrounded point counts, and so do your stones.' },
+      },
     },
   },
   reversi: {
@@ -236,6 +244,10 @@ export const en: TextyHier = {
     farby: { sedi: 'in the right place', inde: 'in the word, but elsewhere', mimo: 'not in the word' },
     uhadol: (slovo) => `Yes, ${slovo}!`,
     bolo: (slovo) => `The word was ${slovo}. Another one?`,
+  },
+  osemsmerovka: {
+    mriezka: 'Letter grid. Arrow keys move, Enter marks the first and then the last letter.',
+    najdene: 'Found',
   },
   zahradka: {
     rastliny: { slnecnica: 'Sunflower', rajciak: 'Tomato', jahoda: 'Strawberry', tulipan: 'Tulips', tekvica: 'Pumpkin', jablon: 'Apple tree', levandula: 'Lavender', mrkva: 'Carrot', ruza: 'Rose' },

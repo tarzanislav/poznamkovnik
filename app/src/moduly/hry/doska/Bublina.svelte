@@ -44,11 +44,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    p {
+    p:not(.dole) {
       animation-name: none;
-    }
-    .dole {
-      animation: zmizni 0s 6s forwards;
     }
   }
 </style>

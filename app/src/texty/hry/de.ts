@@ -150,6 +150,14 @@ export const de: TextyHier = {
       veta: 'Fünf Buchstaben, sechs Versuche. Die Farben helfen dir.',
       pravidla: ['Tipp fünf beliebige Buchstaben und dann Versuchen.', 'Grün steht richtig, Gelb mit Punkt kommt im Wort woanders vor, Grau kommt nicht vor.', 'Umlaute schreibst du ohne Punkte: A kann auch Ä sein.', 'Jeder Versuch gilt, auch wenn es das Wort nicht gibt. Ein neues Wort bekommst du, wann du willst.'],
     },
+    osemsmerovka: {
+      nazov: 'Wortsuche',
+      veta: 'Finde die Wörter, die sich zwischen den Buchstaben verstecken.',
+      pravidla: ['Zieh vom ersten bis zum letzten Buchstaben, dann färbt sich das Wort.', 'Du kannst auch den ersten und danach den letzten Buchstaben antippen.', 'Im kleinen Gitter laufen Wörter nach rechts, unten und schräg nach unten; im großen in alle Richtungen, auch rückwärts.'],
+      obtaznost: 'Größe',
+      obtaznosti: { mala: 'Klein', stredna: 'Mittel', velka: 'Groß' },
+      volby: { tema: { nazov: 'Thema', zvierata: 'Tiere', kuchyna: 'Küche', priroda: 'Natur', skola: 'Schule', mesto: 'Stadt', domov: 'Zuhause' } },
+    },
     zahradka: { nazov: 'Garten', veta: 'Pflanz etwas. Es wächst, wenn zu Hause etwas gelingt.', pravidla: ['Einen Tropfen bekommst du für eine erledigte Erinnerung, einen Einkauf, einen Schritt der Challenge oder ein Lob.', 'Gieß damit deine Pflanze oder auch eine fremde. Tropfen warten auf dich und nichts vertrocknet.', 'Eine ausgewachsene Pflanze kommt ins Album und du pflanzt eine neue. Alle Tropfen zusammen bringen Deko.'] },
   },
   had: {
@@ -212,11 +220,11 @@ export const de: TextyHier = {
       hotovo: 'Fertig',
       koniec: 'Jetzt kannst du Go!',
       koniecText: 'Fangen, entkommen und umzingeln, mehr braucht es nicht. Wähl jetzt unter Spiel ändern die Stufe Leicht.',
-      ulohy: [
-        { nazov: 'Fang den Stein', text: 'Du spielst Schwarz. Der weiße Stein hat nur noch einen freien Punkt neben sich. Besetz ihn.', rada: 'Such den leeren Punkt direkt neben dem weißen Stein, auf der Linie.', hotovo: 'Gefangen! Ein Stein ohne freien Punkt kommt vom Brett.' },
-        { nazov: 'Rette deinen', text: 'Dein schwarzer Stein in der Mitte hat nur noch einen freien Punkt. Verlänger ihn, dann entkommt er.', rada: 'Setz einen Stein auf den einzigen freien Punkt daneben.', hotovo: 'Gerettet! Zwei verbundene Steine haben zusammen mehr freie Punkte.' },
-        { nazov: 'Umzingle Gebiet', text: 'In der Mauer um die Ecke fehlt ein Stein. Schließ sie.', rada: 'Die Mauer folgt den Linien; such die Lücke.', hotovo: 'Die Ecke gehört dir. Jeder umzingelte Punkt zählt, deine Steine auch.' },
-      ],
+      ulohy: {
+        chyt: { nazov: 'Fang den Stein', text: 'Du spielst Schwarz. Der weiße Stein hat nur noch einen freien Punkt neben sich. Besetz ihn.', rada: 'Such den leeren Punkt direkt neben dem weißen Stein, auf der Linie.', hotovo: 'Gefangen! Ein Stein ohne freien Punkt kommt vom Brett.' },
+        zachran: { nazov: 'Rette deinen', text: 'Dein schwarzer Stein in der Mitte hat nur noch einen freien Punkt. Verlänger ihn, dann entkommt er.', rada: 'Setz einen Stein auf den einzigen freien Punkt daneben.', hotovo: 'Gerettet! Zwei verbundene Steine haben zusammen mehr freie Punkte.' },
+        obklic: { nazov: 'Umzingle Gebiet', text: 'In der Mauer um die Ecke fehlt ein Stein. Schließ sie.', rada: 'Die Mauer folgt den Linien; such die Lücke.', hotovo: 'Die Ecke gehört dir. Jeder umzingelte Punkt zählt, deine Steine auch.' },
+      },
     },
   },
   reversi: {
@@ -236,6 +244,10 @@ export const de: TextyHier = {
     farby: { sedi: 'an der richtigen Stelle', inde: 'kommt vor, aber woanders', mimo: 'kommt nicht vor' },
     uhadol: (slovo) => `Ja, ${slovo}!`,
     bolo: (slovo) => `Das Wort war ${slovo}. Noch eins?`,
+  },
+  osemsmerovka: {
+    mriezka: 'Buchstabengitter. Mit den Pfeiltasten bewegst du dich, Enter markiert den ersten und dann den letzten Buchstaben.',
+    najdene: 'Gefunden',
   },
   zahradka: {
     rastliny: { slnecnica: 'Sonnenblume', rajciak: 'Tomate', jahoda: 'Erdbeere', tulipan: 'Tulpen', tekvica: 'Kürbis', jablon: 'Apfelbaum', levandula: 'Lavendel', mrkva: 'Karotte', ruza: 'Rose' },

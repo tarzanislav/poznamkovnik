@@ -150,6 +150,14 @@ export const cs: TextyHier = {
       veta: 'Pět písmen, šest pokusů. Barvy ti napoví.',
       pravidla: ['Napiš libovolných pět písmen a dej Zkusit.', 'Zelené písmeno je na správném místě, žluté s tečkou ve slově je, ale jinde, šedé v něm není.', 'Píše se bez háčků a čárek; A může být i Á, E taky É nebo Ě.', 'Uzná se každý pokus, i když takové slovo není. Nové slovo máš, kdy chceš.'],
     },
+    osemsmerovka: {
+      nazov: 'Osmisměrka',
+      veta: 'Najdi slova ukrytá mezi písmeny.',
+      pravidla: ['Táhni prstem od prvního písmene k poslednímu a slovo se obarví.', 'Můžeš taky klepnout na první písmeno a pak na poslední.', 'V malé jdou slova doprava, dolů a šikmo dolů; ve velké všemi směry, i pozpátku.'],
+      obtaznost: 'Velikost',
+      obtaznosti: { mala: 'Malá', stredna: 'Střední', velka: 'Velká' },
+      volby: { tema: { nazov: 'O čem', zvierata: 'Zvířata', kuchyna: 'Kuchyň', priroda: 'Příroda', skola: 'Škola', mesto: 'Město', domov: 'Domov' } },
+    },
     zahradka: { nazov: 'Zahrádka', veta: 'Zasaď si rostlinku. Roste, když se doma něco podaří.', pravidla: ['Kapku dostaneš za vyřízenou připomínku, nákup, krok výzvy nebo pochvalu.', 'Vylij ji na svou nebo i cizí rostlinku. Nevylitá počká a nic neuschne.', 'Dorostlou rostlinku sklidíš do alba a zasadíš si novou. Z kapek všech přibývají ozdoby.'] },
   },
   had: {
@@ -212,11 +220,11 @@ export const cs: TextyHier = {
       hotovo: 'Hotovo',
       koniec: 'Už umíš hrát Go!',
       koniecText: 'Brát, utíkat a obkličovat, víc není třeba. Teď si ve Změnit hru vyber Lehkou.',
-      ulohy: [
-        { nazov: 'Chyť kámen', text: 'Hraješ s černými. Bílý kámen má vedle sebe už jen jedno volné místo. Obsaď mu ho.', rada: 'Hledej prázdné místo hned vedle bílého kamene, na čáře.', hotovo: 'Máš ho! Kámen bez volného místa jde z desky pryč.' },
-        { nazov: 'Zachraň svůj', text: 'Tvůj černý kámen uprostřed má už jen jedno volné místo. Prodluž ho a uteče.', rada: 'Polož kámen na jediné volné místo vedle něj.', hotovo: 'Zachráněný! Dva spojené kameny mají dohromady víc volných míst.' },
-        { nazov: 'Obklič území', text: 'Ve zdi kolem rohu chybí jeden kámen. Zavři ji.', rada: 'Zeď vede po čáře; hledej v ní díru.', hotovo: 'Roh je tvůj. Každé obklíčené místo je bod a tvoje kameny taky.' },
-      ],
+      ulohy: {
+        chyt: { nazov: 'Chyť kámen', text: 'Hraješ s černými. Bílý kámen má vedle sebe už jen jedno volné místo. Obsaď mu ho.', rada: 'Hledej prázdné místo hned vedle bílého kamene, na čáře.', hotovo: 'Máš ho! Kámen bez volného místa jde z desky pryč.' },
+        zachran: { nazov: 'Zachraň svůj', text: 'Tvůj černý kámen uprostřed má už jen jedno volné místo. Prodluž ho a uteče.', rada: 'Polož kámen na jediné volné místo vedle něj.', hotovo: 'Zachráněný! Dva spojené kameny mají dohromady víc volných míst.' },
+        obklic: { nazov: 'Obklič území', text: 'Ve zdi kolem rohu chybí jeden kámen. Zavři ji.', rada: 'Zeď vede po čáře; hledej v ní díru.', hotovo: 'Roh je tvůj. Každé obklíčené místo je bod a tvoje kameny taky.' },
+      },
     },
   },
   reversi: {
@@ -236,6 +244,10 @@ export const cs: TextyHier = {
     farby: { sedi: 'na správném místě', inde: 've slově je, ale jinde', mimo: 've slově není' },
     uhadol: (slovo) => `Ano, ${slovo}!`,
     bolo: (slovo) => `Hledané slovo bylo ${slovo}. Zkusíš další?`,
+  },
+  osemsmerovka: {
+    mriezka: 'Mřížka s písmeny. Šipkami se pohybuješ, Enter označí první a pak poslední písmeno.',
+    najdene: 'Nalezeno',
   },
   zahradka: {
     rastliny: { slnecnica: 'Slunečnice', rajciak: 'Rajče', jahoda: 'Jahoda', tulipan: 'Tulipány', tekvica: 'Dýně', jablon: 'Jabloň', levandula: 'Levandule', mrkva: 'Mrkev', ruza: 'Růže' },

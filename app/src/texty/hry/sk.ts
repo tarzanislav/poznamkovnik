@@ -151,6 +151,14 @@ export const sk = {
       veta: 'Päť písmen, šesť pokusov. Farby ti napovedia.',
       pravidla: ['Napíš ľubovoľných päť písmen a daj Skúsiť.', 'Zelené písmeno je na správnom mieste, žlté s bodkou v slove je, ale inde, sivé v ňom nie je.', 'Píše sa bez dĺžňov a mäkčeňov; A môže byť aj Á alebo Ä, C aj Č.', 'Uzná sa každý pokus, aj keď také slovo nie je. Nové slovo máš, kedy chceš.'],
     },
+    osemsmerovka: {
+      nazov: 'Osemsmerovka',
+      veta: 'Nájdi slová ukryté medzi písmenami.',
+      pravidla: ['Potiahni prstom od prvého písmena po posledné a slovo sa zafarbí.', 'Môžeš aj ťuknúť na prvé písmeno a potom na posledné.', 'V malej idú slová doprava, nadol a šikmo nadol; vo veľkej všetkými smermi, aj odzadu.'],
+      obtaznost: 'Veľkosť',
+      obtaznosti: { mala: 'Malá', stredna: 'Stredná', velka: 'Veľká' },
+      volby: { tema: { nazov: 'O čom', zvierata: 'Zvieratá', kuchyna: 'Kuchyňa', priroda: 'Príroda', skola: 'Škola', mesto: 'Mesto', domov: 'Domov' } },
+    },
     zahradka: { nazov: 'Záhradka', veta: 'Zasaď si rastlinku. Rastie, keď sa doma niečo podarí.', pravidla: ['Kvapku dostaneš za vybavenú pripomienku, nákup, krok výzvy alebo pochvalu.', 'Vylej ju na svoju alebo aj cudziu rastlinku. Nevyliata počká a nič neuschne.', 'Dorastenú rastlinku oberieš do albumu a zasadíš si novú. Z kvapiek všetkých pribúdajú ozdoby.'] },
   },
   had: {
@@ -213,11 +221,11 @@ export const sk = {
       hotovo: 'Hotovo',
       koniec: 'Už vieš hrať Go!',
       koniecText: 'Brať, utekať a obkľučovať, viac netreba. Teraz si v Zmeniť hru vyber Ľahkú.',
-      ulohy: [
-        { nazov: 'Chyť kameň', text: 'Hráš s čiernymi. Biely kameň má vedľa seba už len jedno voľné miesto. Obsaď mu ho.', rada: 'Hľadaj prázdne miesto hneď vedľa bieleho kameňa, na čiare.', hotovo: 'Máš ho! Kameň bez voľného miesta ide z dosky preč.' },
-        { nazov: 'Zachráň svoj', text: 'Tvoj čierny kameň v strede má už len jedno voľné miesto. Predĺž ho a ujde.', rada: 'Polož kameň na jediné voľné miesto vedľa neho.', hotovo: 'Zachránený! Dva spojené kamene majú spolu viac voľných miest.' },
-        { nazov: 'Obkľúč územie', text: 'V múre okolo rohu chýba jeden kameň. Zavri ho.', rada: 'Múr vedie po čiare; hľadaj v ňom dieru.', hotovo: 'Roh je tvoj. Každé obkľúčené miesto je bod a tvoje kamene tiež.' },
-      ],
+      ulohy: {
+        chyt: { nazov: 'Chyť kameň', text: 'Hráš s čiernymi. Biely kameň má vedľa seba už len jedno voľné miesto. Obsaď mu ho.', rada: 'Hľadaj prázdne miesto hneď vedľa bieleho kameňa, na čiare.', hotovo: 'Máš ho! Kameň bez voľného miesta ide z dosky preč.' },
+        zachran: { nazov: 'Zachráň svoj', text: 'Tvoj čierny kameň v strede má už len jedno voľné miesto. Predĺž ho a ujde.', rada: 'Polož kameň na jediné voľné miesto vedľa neho.', hotovo: 'Zachránený! Dva spojené kamene majú spolu viac voľných miest.' },
+        obklic: { nazov: 'Obkľúč územie', text: 'V múre okolo rohu chýba jeden kameň. Zavri ho.', rada: 'Múr vedie po čiare; hľadaj v ňom dieru.', hotovo: 'Roh je tvoj. Každé obkľúčené miesto je bod a tvoje kamene tiež.' },
+      },
     },
   },
   reversi: {
@@ -237,6 +245,10 @@ export const sk = {
     farby: { sedi: 'na správnom mieste', inde: 'v slove je, ale inde', mimo: 'v slove nie je' },
     uhadol: (slovo: string) => `Áno, ${slovo}!`,
     bolo: (slovo: string) => `Hľadané slovo bolo ${slovo}. Skúsiš ďalšie?`,
+  },
+  osemsmerovka: {
+    mriezka: 'Mriežka s písmenami. Šípkami sa hýbeš, Enter označí prvé a potom posledné písmeno.',
+    najdene: 'Nájdené',
   },
   zahradka: {
     rastliny: { slnecnica: 'Slnečnica', rajciak: 'Rajčiak', jahoda: 'Jahoda', tulipan: 'Tulipány', tekvica: 'Tekvica', jablon: 'Jabloň', levandula: 'Levanduľa', mrkva: 'Mrkva', ruza: 'Ruža' },

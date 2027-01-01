@@ -48,8 +48,8 @@
     {#each [0, 1, 2, 3, 4] as i (i)}<rect x={40 + i * 33} y="112" width="28" height="28" rx="7" fill="#fff" fill-opacity="0.72" stroke="#1d5a38" stroke-opacity="0.35" stroke-width="1.5" />{/each}
   {:else if id === 'osemsmerovka'}
     <g filter="url(#{u}-tien)"><rect x="40" y="16" width="160" height="150" rx="14" fill="#fffdf6" /></g>
-    <g fill="none" stroke-width="23" stroke-linecap="round" stroke-opacity="0.85"><path d="M62 38L157 133" stroke="#8fd3a4" /><path d="M178 38V110" stroke="#ffc870" /><path d="M62 143H126" stroke="#9cc8f5" /></g>
-    {#each [...'MRKAOTASLKRIOEČRAVPKOKSAIIAPLESS'].slice(0, 20) as z, i (i)}<text x={62 + (i % 5) * 29 + 0} y={47 + Math.floor(i / 5) * 32} font-size="20" text-anchor="middle" fill="#2c3550">{z}</text>{/each}
+    <g fill="none" stroke-width="23" stroke-linecap="round" stroke-opacity="0.85"><path d="M62 40L149 136" stroke="#8fd3a4" /><path d="M178 40V136" stroke="#ffc870" /><path d="M62 136H120" stroke="#9cc8f5" /></g>
+    {#each [...'KROALMVIEIUOENSPESTT'] as z, i (i)}<text x={62 + (i % 5) * 29} y={47 + Math.floor(i / 5) * 32} font-size="20" text-anchor="middle" fill="#2c3550">{z}</text>{/each}
   {/if}
 </svg>
 
