@@ -540,7 +540,7 @@
     width: min(100%, 720px, max(200px, (100cqh - 92px) * 3.4));
     margin: 0 auto;
   }
-  @container (max-aspect-ratio: 11/10) {
+  @container (max-aspect-ratio: 9/10) {
     .vrh {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       width: min(100%, 100cqh - 190px);
