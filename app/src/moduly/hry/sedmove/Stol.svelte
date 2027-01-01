@@ -54,6 +54,8 @@
   const kh = $derived(kw * 1.4)
   const xSupera = (i: number) => (W * (i - 0.5)) / superov
   const MALA = 0.56
+  /** Nízky stôl (telefón naležato): farba a pokyn idú vedľa kôpok, pod nimi by zakryli karty v ruke. */
+  const nizky = $derived(V > 0 && V < 300)
   const stredY = $derived(kw * 0.9 + (V - kw * 0.9 - kh * 1.12) / 2)
 
   interface Miesto { readonly x: number; readonly y: number; readonly r: number; readonly m: number; readonly z: number; readonly licom: boolean; readonly vidno: boolean; readonly ruka?: true }
@@ -137,8 +139,8 @@
             style:z-index={m.z + (leti.has(k) ? 200 : 0)} style:visibility={m.vidno || leti.has(k) ? undefined : 'hidden'} style:pointer-events={moja ? undefined : 'none'} onclick={() => moja && hraj(k)}
           ><span class="telo">{#key m.licom}<span class="strana"><Karta {k} licom={m.licom} /></span>{/key}</span></button>
         {/each}
-        <div class="stred" style:top="{stredY + kh * (kopaPodlaHraca ? 0.76 : 0.5) + 10}px">{@render stred?.()}</div>
-        <div class="pod" style:bottom="{kh + 40}px">{@render podKartami?.()}</div>
+        <div class="stred" class:vedla={nizky} style:top="{nizky ? stredY : stredY + kh * (kopaPodlaHraca ? 0.76 : 0.5) + 10}px" style:left={nizky ? `${W / 2 + kw * (kopaPodlaHraca ? 2.4 : 1.4)}px` : undefined}>{@render stred?.()}</div>
+        <div class="pod" class:vedla={nizky} style:bottom="{kh + 40}px" style:--od="{W / 2 + kw * (kopaPodlaHraca ? 2 : 1.4)}px" style:--y="{stredY}px">{@render podKartami?.()}</div>
       {/if}
     </div>
   </Platno>
@@ -309,6 +311,17 @@
     width: max-content;
     max-width: 94%;
     transform: translateX(-50%);
+  }
+  .stred.vedla {
+    transform: translateY(-50%);
+  }
+  .pod.vedla:has(> :global(.pokyn)) {
+    top: var(--y);
+    right: var(--od);
+    bottom: auto !important;
+    left: auto;
+    max-width: calc(100% - var(--od) - 8px);
+    transform: translateY(-50%);
   }
   .nastroje {
     display: flex;

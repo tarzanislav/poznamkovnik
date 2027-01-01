@@ -391,7 +391,7 @@
     border-radius: calc(var(--kw) * 0.1);
     background: oklch(20% 0.03 170 / 0.18);
     box-shadow: inset 0 0 0 1.5px oklch(100% 0 0 / 0.26), inset 0 2px 5px oklch(12% 0.03 170 / 0.35);
-    color: oklch(100% 0 0 / 0.42);
+    color: oklch(100% 0 0 / 0.55);
   }
   .miesto b {
     font-size: calc(var(--kw) * 0.5);
