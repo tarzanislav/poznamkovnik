@@ -189,16 +189,19 @@
   }
   .list p {
     inset: auto 0 5%;
+    width: fit-content;
+    max-width: 90%;
     height: auto;
-    padding: 0 12px;
-    color: #57506e;
+    margin: 0 auto;
+    padding: 6px 16px;
+    border-radius: 99px;
+    background: var(--papier);
+    box-shadow: var(--tien-1);
+    color: var(--text);
     font-size: var(--p-2);
     font-weight: 560;
     text-align: center;
     pointer-events: none;
-  }
-  .noc p {
-    color: #d8d3f2;
   }
   .luce {
     display: flex;
