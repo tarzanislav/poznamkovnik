@@ -165,5 +165,6 @@ Stav k 31. 12. 2026. Nič z toho nie je vydané a nič sa nezapína samo.
 - **Odskúšané:** `packages/jadro/test/ochrana2.test.ts`, `server/test/ochrana2.test.ts`, celé jadro so skutočným serverom (`skutocny-server.test.ts`, časť „ochrana 2“; párovanie medzi verziami, pády a súbeh `ochrana2-prechod.test.ts`) a v prehliadači rodina, v ktorej má jedno zariadenie vydanú verziu 0.5.0 (`j15`), aj návrat servera pred prechodom (`j12` až `j14`).
 - **Skontrolované:** návrh aj kód nezávislou kontrolou; nálezy sú opravené alebo opísané vyššie. Pevné hodnoty sú v `nemenne-hodnoty.md`.
 - **Rýchlosť** (Node 22 na serveri s dvoma jadrami, stred z 20 meraní): ML-DSA-65 kľúče 0,6 ms, podpis 1,1 ms, overenie 0,5 ms; ML-KEM-768 každý úkon do 0,3 ms; prvé volanie do 15 ms. Aj na dvadsaťkrát pomalšom telefóne je prihlásenie dlhšie o zlomok sekundy; na skutočnom telefóne to ešte treba overiť.
-- **Pred vydaním:** vzorka `sifrovanie-v2.json` (vzniká raz, tesne pred vydaním), slabý telefón, druhý podpis aktualizácie Windows na skutočnom Windows (§8).
+- **Pevná vzorka** formátu 2 je `packages/jadro/test/vektory/sifrovanie-v2.json` (1. 1. 2027), stráži ju `ochrana2-vzorka.test.ts`.
+- **Pred zapnutím u vlastníka:** celý prechod na skúšobnom účte na skutočnom telefóne a počítači, potom jeho vlastný účet. Ostáva slabý telefón, druhý podpis aktualizácie Windows na skutočnom Windows (§8).
 - **Neskôr, samostatne:** odkazy autorovi (§9), kroky 2 a 3 zapínania (§4.5).
