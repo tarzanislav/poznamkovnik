@@ -3,7 +3,7 @@ import json, html, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from jedla import J, TRETIA_VARKA
-from menu import CASTI_A_RODINA, DOPLNKY, HRY, HRY_DRUHE, MENU, OBDOBIA, POZADIA, SCENY_OBRAZOVIEK, STOLY, STROJE, VYZVY
+from menu import CASTI_A_RODINA, DOPLNKY, HRY, HRY_DRUHE, MENU, NAUCNE, OBDOBIA, OBJAVY, ODDYCH, POZADIA, SCENY_OBRAZOVIEK, STOLY, STROJE, VYZVY
 from symboly import BIELE, FAREBNE, SCENY
 R = Path(__file__).resolve().parents[3]
 z = json.load(open(R/'obsah/recepty/zbierka.json')); z = z.get('recepty', z)
@@ -125,6 +125,15 @@ MENU_IKONA = f"""{SYMBOL_ROZLOZENIE}
 THE TWELVE PICTURES
 """
 IKONA_PLASTICKA = MENU_IKONA.replace("- They are the main menu of the app and stand side by side, so together", "- They stand side by side, so together")
+#: Náučné hárky: smer pohľadu a skutočný tvar a farby majú prednosť pred jednotným vzhľadom zbierky.
+NAUCNA = IKONA_PLASTICKA
+for _pred, _po in (
+    ("- Slight three-quarter view, the same in all twelve. No ground,", "- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground,"),
+    ("Each object has the one main colour given below and at most two accent colours.", "These pictures teach children, so every thing has its true shape, its true proportions and its true colours."),
+    ("- Shapes: simplified, plump, generous and rounded, with a clear silhouette.", "- Shapes: gently simplified and rounded, but correct, with a clear silhouette."),
+):
+    assert _pred in NAUCNA, _pred
+    NAUCNA = NAUCNA.replace(_pred, _po)
 _ROVNAKE = "- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n"
 assert _ROVNAKE in IKONA_PLASTICKA
 #: Vystrihuje sa celé políčko, nie len predmet, preto musí sedieť mierka aj výška spodku.
@@ -157,8 +166,8 @@ def harok(skupina, druh_, nazov, polozky):
         telo = '\n'.join(f'{miesta[i]}: {a}. Background: {f[i]}.' for i, (_, _, a) in enumerate(polozky)); uvod = JEDLO
     else:
         miesta = {'ikona': MIESTA8, 'scena': MIESTA6, 'pozadie': ['Whole image']}.get('scena' if druh_ == 'scena-plasticka' else druh_, MIESTA12); f = None
-        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = {'ikona': IKONA, 'scena': SCENA, 'symbol': SYMBOL, 'symbol-biely': SYMBOL_BIELY, 'menu': MENU_IKONA, 'ikona-plasticka': IKONA_PLASTICKA, 'figura': FIGURA, 'rast': RAST, 'scena-plasticka': SCENA_PLASTICKA, 'pozadie': POZADIE}[druh_]
-    harky.append({'cislo': n, 'skupina': skupina, 'druh': {'scena-plasticka': 'scena', 'ikona-plasticka': 'menu', 'figura': 'bunka', 'rast': 'bunka'}.get(druh_, druh_), 'nazov': nazov, 'policka': [{'id': i, 'nazov': s, **({'pozadie': FARBY[f[k]]} if f else {})} for k, (i, s, _) in enumerate(polozky)], 'prompt': uvod + telo})
+        telo = '\n'.join(f'{miesta[i]}: {a}.' for i, (_, _, a) in enumerate(polozky)); uvod = {'ikona': IKONA, 'scena': SCENA, 'symbol': SYMBOL, 'symbol-biely': SYMBOL_BIELY, 'menu': MENU_IKONA, 'ikona-plasticka': IKONA_PLASTICKA, 'naucna': NAUCNA, 'figura': FIGURA, 'rast': RAST, 'scena-plasticka': SCENA_PLASTICKA, 'pozadie': POZADIE}[druh_]
+    harky.append({'cislo': n, 'skupina': skupina, 'druh': {'scena-plasticka': 'scena', 'ikona-plasticka': 'menu', 'naucna': 'menu', 'figura': 'bunka', 'rast': 'bunka'}.get(druh_, druh_), 'nazov': nazov, 'policka': [{'id': i, 'nazov': s, **({'pozadie': FARBY[f[k]]} if f else {})} for k, (i, s, _) in enumerate(polozky)], 'prompt': uvod + telo})
 
 jedlo = lambda k: (k, sk[k]['nazov'], J[k])
 prvy = ['bryndzove-halusky','kuraci-vyvar','vyprazane-rezne','palacinky','chlieb-z-hrnca','grecky-salat']
@@ -245,6 +254,9 @@ for nazov, polozky in HRY_DRUHE: harok('Hry', 'ikona-plasticka', nazov, polozky)
 for nazov, id_, popis in STOLY: harok('Hry', 'pozadie', nazov, [(id_, nazov, popis)])
 for nazov, d, *co in STROJE: harok('Hry a rodina', d, nazov, co[0] if d != 'pozadie' else [(co[0], nazov, co[1])])
 for nazov, d, polozky in DOPLNKY: harok('Doplnky', d, nazov, polozky)
+for nazov, d, polozky in ODDYCH: harok('Oddych', d, nazov, polozky)
+for nazov, d, *co in OBJAVY: harok('Objavy', d, nazov, co[0] if d != 'pozadie' else [(co[0], nazov, co[1])])
+for nazov, d, polozky in NAUCNE: harok('Náučné', d, nazov, polozky)
 
 #: Hárky, ktoré sú už nakreslené, sa nikdy neprepisujú, ani keď sa zmení poradie receptov v zbierke.
 NAKRESLENE = 81

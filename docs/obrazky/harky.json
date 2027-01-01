@@ -3306,5 +3306,785 @@
    }
   ],
   "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of SIX separate small still lifes that will be shown in a mobile app beside a greeting or a short text.\n\nLAYOUT\n- Exactly 3 columns and 2 rows, evenly spaced. Every still life sits in the middle of its own cell, is a little wider than tall and fills about 75% of the cell.\n- Wide empty transparent space between them. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Mood: friendly, calm, tidy, inviting to begin. All six have the same visual size.\n- They are shown on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there. No background shape, no white outline or glow, only a small soft contact shadow directly under the objects.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE SIX PICTURES\nTop row, left: a golden hand bell sleeping on a soft striped cushion under a tiny blanket.\nTop row, middle: an open notebook with blank cream pages, a fountain pen and a mug on a green cloth.\nTop row, right: a phone with a plain mint screen on a wooden stand with a blank name tag and a small plant.\nBottom row, left: two phones with plain coloured screens leaning on each other and a big red heart between them.\nBottom row, middle: a tablet with a plain cream screen on a kitchen stand beside a bowl of apples.\nBottom row, right: a golden key on a red string hanging from a small wooden hook, a folded cream card below it."
+ },
+ {
+  "cislo": 85,
+  "skupina": "Oddych",
+  "druh": "menu",
+  "nazov": "Titulky Oddychu",
+  "policka": [
+   {
+    "id": "oddych",
+    "nazov": "Oddych"
+   },
+   {
+    "id": "mandala",
+    "nazov": "Mandaly"
+   },
+   {
+    "id": "omalovanky",
+    "nazov": "Omaľovánky"
+   },
+   {
+    "id": "hudba",
+    "nazov": "Hudba"
+   },
+   {
+    "id": "stavby",
+    "nazov": "Staviteľ"
+   },
+   {
+    "id": "elektrina",
+    "nazov": "Elektrotechnik"
+   },
+   {
+    "id": "hydraulika",
+    "nazov": "Hydraulika"
+   },
+   {
+    "id": "robot-cesta",
+    "nazov": "Robot a príkazy"
+   },
+   {
+    "id": "program",
+    "nazov": "Programovanie"
+   },
+   {
+    "id": "go",
+    "nazov": "Go"
+   },
+   {
+    "id": "reversi",
+    "nazov": "Reversi"
+   },
+   {
+    "id": "ako-na-to",
+    "nazov": "Ako na to"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a wooden painter's palette with five dabs of bright paint and a brush, a wooden chess pawn standing in front of it. Main colours: wood and rainbow paint.\nTop row, 2nd: one round flower-like mandala made of layered petals, lying slightly tilted like a thick coloured coaster. Main colours: violet, pink and turquoise.\nTop row, 3rd: an open colouring book with a half coloured simple flower and three coloured pencils lying on it. Main colours: cream, red and blue.\nTop row, 4th: a small wooden xylophone with six rainbow coloured bars and two round mallets lying across it. Main colours: rainbow on wood.\nMiddle row, 1st: a small sandstone castle tower with a red cone roof and a little yellow flag beside a slim modern tower with blue windows. Main colours: sand, red and blue.\nMiddle row, 2nd: a glowing round light bulb in a small socket, joined by one red and one blue wire to a plump blank battery. Main colours: warm yellow, red and blue.\nMiddle row, 3rd: a steel cylinder with a piston rod lifting a small yellow weight, a blue hose curled in front. Main colours: steel, yellow and blue.\nMiddle row, 4th: a small rounded orange toy robot standing on a path of four square tiles, each tile with one plain arrow shape. Main colours: orange and turquoise.\nBottom row, 1st: four plump coloured puzzle blocks joined under each other like a short list of commands, without any writing. Main colours: blue, yellow, green and red.\nBottom row, 2nd: a corner of a honey coloured wooden board with thin dark lines, three black and three white round stones and a small wooden bowl. Main colours: honey wood, black and white.\nBottom row, 3rd: a small deep green board with four thick discs, black on one side and white on the other, one disc just turning over. Main colours: green, black and white.\nBottom row, 4th: an open wooden toolbox with a tape measure, a spool of red thread, a small hammer and a folded striped tie looking out. Main colours: wood and red."
+ },
+ {
+  "cislo": 86,
+  "skupina": "Oddych",
+  "druh": "menu",
+  "nazov": "Mladý objaviteľ",
+  "policka": [
+   {
+    "id": "meteorolog",
+    "nazov": "Meteorológ"
+   },
+   {
+    "id": "astronom",
+    "nazov": "Astronóm"
+   },
+   {
+    "id": "genetik",
+    "nazov": "Genetik"
+   },
+   {
+    "id": "ornitolog",
+    "nazov": "Ornitológ"
+   },
+   {
+    "id": "rastliny",
+    "nazov": "Rastliny"
+   },
+   {
+    "id": "huby",
+    "nazov": "Huby"
+   },
+   {
+    "id": "vykopavky",
+    "nazov": "Vykopávky"
+   },
+   {
+    "id": "historik",
+    "nazov": "Historik"
+   },
+   {
+    "id": "remeselnik",
+    "nazov": "Remeselník"
+   },
+   {
+    "id": "zbierka",
+    "nazov": "Zbierka objavov"
+   },
+   {
+    "id": "odznak",
+    "nazov": "Odznak objaviteľa"
+   },
+   {
+    "id": "lupa",
+    "nazov": "Lupa"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a white weather vane with a red arrow in front of a plump cloud with a few raindrops and the edge of a yellow sun. Main colours: light blue, yellow and red.\nTop row, 2nd: a brass telescope on a wooden tripod pointing up, beside it a small ringed planet. Main colours: brass and deep violet.\nTop row, 3rd: a short twisted double ladder of life made of coloured round beads, in front of it one pink and one white pea flower. Main colours: turquoise, pink and white.\nTop row, 4th: green field binoculars with a small blue and yellow titmouse sitting on them. Main colours: green, blue and yellow.\nMiddle row, 1st: an open flower press with a pressed fern leaf, a poppy and a daisy on cream paper. Main colours: wood, green and red.\nMiddle row, 2nd: one plump brown boletus and one small red mushroom with white dots growing from a cushion of moss. Main colours: brown, red and green.\nMiddle row, 3rd: the skull of a small dinosaur half buried in sand, with a wide brush and a small trowel beside it. Main colours: sand, bone and wood.\nMiddle row, 4th: a rolled old parchment with a plain red wax seal, a small bronze coin without any picture and a wooden hourglass. Main colours: parchment and dark red.\nBottom row, 1st: a small anvil on a wooden block with a hammer lying on it and a freshly turned clay jug beside it. Main colours: dark steel, wood and terracotta.\nBottom row, 2nd: an open album with four empty cream pockets, in one of them a pressed leaf, in another a small shell. Main colours: green cover and cream.\nBottom row, 3rd: a round golden badge with a big star in the middle and two short blue ribbons below. Main colours: gold and blue.\nBottom row, 4th: a magnifying glass with a wooden handle held over a ladybird on a green leaf. Main colours: wood, green and red."
+ },
+ {
+  "cislo": 87,
+  "skupina": "Oddych",
+  "druh": "menu",
+  "nazov": "Ako na to, prvá časť",
+  "policka": [
+   {
+    "id": "prva-pomoc",
+    "nazov": "Prvá pomoc"
+   },
+   {
+    "id": "kravata",
+    "nazov": "Kravata"
+   },
+   {
+    "id": "motylik",
+    "nazov": "Motýlik"
+   },
+   {
+    "id": "satka",
+    "nazov": "Šatka"
+   },
+   {
+    "id": "gombik",
+    "nazov": "Prišiť gombík"
+   },
+   {
+    "id": "zehlenie",
+    "nazov": "Vyžehliť košeľu"
+   },
+   {
+    "id": "skladanie",
+    "nazov": "Zložiť tričko"
+   },
+   {
+    "id": "pranie",
+    "nazov": "Pranie"
+   },
+   {
+    "id": "stol",
+    "nazov": "Prestrieť stôl"
+   },
+   {
+    "id": "obrusok",
+    "nazov": "Zložiť obrúsok"
+   },
+   {
+    "id": "kufor",
+    "nazov": "Zbaliť kufor"
+   },
+   {
+    "id": "darcek",
+    "nazov": "Zabaliť darček"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a closed green first aid box with a carrying handle and a plain white cross on its lid, a rolled white bandage in front. Main colours: green and white.\nTop row, 2nd: a dark blue tie with thin light stripes, finished with a neat triangular knot and hanging straight. Main colour: dark blue.\nTop row, 3rd: a burgundy bow tie with small white dots, seen from the front. Main colour: burgundy.\nTop row, 4th: a loosely tied turquoise silk scarf with a pattern of small flowers. Main colour: turquoise.\nMiddle row, 1st: one big red button with four holes, a needle with white thread through it and a small spool. Main colours: red and white.\nMiddle row, 2nd: a blue steam iron standing upright beside a neatly folded white shirt. Main colours: blue and white.\nMiddle row, 3rd: a tidy pile of four folded T-shirts in yellow, green, blue and red. Main colours: yellow, green, blue and red.\nMiddle row, 4th: a wicker laundry basket with coloured clothes and two wooden clothes pegs in front. Main colours: wicker and mixed pastel.\nBottom row, 1st: a white plate with a fork on the left, a knife on the right and a glass behind, on a green place mat. Main colours: white and green.\nBottom row, 2nd: a cream cloth napkin folded into a standing fan in a wooden ring. Main colours: cream and wood.\nBottom row, 3rd: an open orange suitcase with neatly rolled clothes and a small washbag. Main colour: orange.\nBottom row, 4th: a box half wrapped in blue paper with a roll of yellow ribbon and small scissors beside it. Main colours: blue and yellow."
+ },
+ {
+  "cislo": 88,
+  "skupina": "Oddych",
+  "druh": "menu",
+  "nazov": "Ako na to, druhá časť",
+  "policka": [
+   {
+    "id": "vreckovka",
+    "nazov": "Vreckovka do saka"
+   },
+   {
+    "id": "dierka",
+    "nazov": "Zašiť dierku"
+   },
+   {
+    "id": "flaky",
+    "nazov": "Vyčistiť fľak"
+   },
+   {
+    "id": "okna",
+    "nazov": "Umyť okná"
+   },
+   {
+    "id": "kanvica",
+    "nazov": "Odvápniť kanvicu"
+   },
+   {
+    "id": "triedenie",
+    "nazov": "Triediť odpad"
+   },
+   {
+    "id": "balik",
+    "nazov": "Previazať balík"
+   },
+   {
+    "id": "uzly",
+    "nazov": "Základné uzly"
+   },
+   {
+    "id": "topanky",
+    "nazov": "Vyčistiť topánky"
+   },
+   {
+    "id": "pohovor",
+    "nazov": "Na pohovor"
+   },
+   {
+    "id": "ziadost",
+    "nazov": "Napísať žiadosť"
+   },
+   {
+    "id": "adresa",
+    "nazov": "Adresa na zásielke"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: the breast pocket of a dark grey jacket with a folded white and blue pocket square. Main colours: dark grey and blue.\nTop row, 2nd: a striped woollen sock over a wooden darning mushroom with a needle and green wool. Main colours: green and wood.\nTop row, 3rd: a folded light shirt with one round red stain, a small bar of soap and a soft brush on it. Main colours: light blue and red.\nTop row, 4th: a small white window frame with a clean shining pane, a yellow squeegee leaning on it. Main colours: white and yellow.\nMiddle row, 1st: a rounded red electric kettle with half a lemon in front of it. Main colours: red and yellow.\nMiddle row, 2nd: three small rounded bins side by side in yellow, blue and green, without any signs. Main colours: yellow, blue and green.\nMiddle row, 3rd: a parcel in brown paper tied crosswise with natural string and a neat bow. Main colour: kraft brown.\nMiddle row, 4th: a coil of thick natural rope with one big loose knot in front. Main colour: natural rope.\nBottom row, 1st: one brown leather shoe with a wooden brush and an open round tin of polish. Main colour: brown.\nBottom row, 2nd: a neat dark blue folder with a blank cream sheet looking out and a silver pen on it. Main colours: dark blue and cream.\nBottom row, 3rd: a cream sheet of paper with a few plain grey lines instead of writing and a fountain pen lying across it. Main colours: cream and green.\nBottom row, 4th: a white envelope with a plain coloured stamp without any picture in the corner and three empty lines. Main colours: white and red."
+ },
+ {
+  "cislo": 89,
+  "skupina": "Objavy",
+  "druh": "menu",
+  "nazov": "Praveké tvory",
+  "policka": [
+   {
+    "id": "trilobit",
+    "nazov": "Trilobit"
+   },
+   {
+    "id": "pancierova-ryba",
+    "nazov": "Pancierová ryba"
+   },
+   {
+    "id": "praobojzivelnik",
+    "nazov": "Praobojživelník"
+   },
+   {
+    "id": "dimetrodon",
+    "nazov": "Dimetrodon"
+   },
+   {
+    "id": "plateosaurus",
+    "nazov": "Plateosaurus"
+   },
+   {
+    "id": "stegosaurus",
+    "nazov": "Stegosaurus"
+   },
+   {
+    "id": "brachiosaurus",
+    "nazov": "Brachiosaurus"
+   },
+   {
+    "id": "tyranosaurus",
+    "nazov": "Tyranosaurus"
+   },
+   {
+    "id": "triceratops",
+    "nazov": "Triceratops"
+   },
+   {
+    "id": "pteranodon",
+    "nazov": "Pteranodon"
+   },
+   {
+    "id": "mamut",
+    "nazov": "Mamut"
+   },
+   {
+    "id": "sablozuby-tiger",
+    "nazov": "Šabľozubá mačka"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a trilobite seen from above, with a broad head shield, a ribbed oval body in three lobes and many segments. Main colour: bronze brown.\nTop row, 2nd: a large prehistoric armoured fish with heavy bony plates on its head and a smooth strong tail. Main colour: blue grey.\nTop row, 3rd: one of the first four-legged animals: a long low body with a flat head, short legs and a fin along its tail. Main colour: olive green.\nTop row, 4th: a dimetrodon: a low lizard-like animal with four sprawling legs and one tall rounded sail on its back. Main colours: sand and orange.\nMiddle row, 1st: a plateosaurus: a dinosaur with a long neck, a small head, strong hind legs and a long tail. Main colour: green brown.\nMiddle row, 2nd: a stegosaurus with two rows of big upright plates along its back and spikes at the end of the tail. Main colours: green and orange.\nMiddle row, 3rd: a brachiosaurus with a very long upright neck, a small head and front legs longer than the hind legs. Main colour: grey green.\nMiddle row, 4th: a tyrannosaurus with a big head, two tiny arms with two fingers and strong legs, the body held level. Main colour: reddish brown.\nBottom row, 1st: a triceratops with three horns and a wide bony frill. Main colour: sandy green.\nBottom row, 2nd: a pteranodon gliding with wide skin wings, a long toothless beak and a long crest at the back of its head. Main colour: cream and brown.\nBottom row, 3rd: a woolly mammoth with long brown hair, a high domed head and long curved tusks. Main colour: warm brown.\nBottom row, 4th: a strong short-tailed sabre-toothed cat with two long upper teeth, sitting calmly. Main colour: golden brown."
+ },
+ {
+  "cislo": 90,
+  "skupina": "Objavy",
+  "druh": "menu",
+  "nazov": "Remeslá",
+  "policka": [
+   {
+    "id": "kovac",
+    "nazov": "Kováč"
+   },
+   {
+    "id": "hrnciar",
+    "nazov": "Hrnčiar"
+   },
+   {
+    "id": "tkac",
+    "nazov": "Tkáč"
+   },
+   {
+    "id": "stolar",
+    "nazov": "Stolár"
+   },
+   {
+    "id": "vcelar",
+    "nazov": "Včelár"
+   },
+   {
+    "id": "mlynar",
+    "nazov": "Mlynár"
+   },
+   {
+    "id": "rezbar",
+    "nazov": "Rezbár"
+   },
+   {
+    "id": "kosikar",
+    "nazov": "Košikár"
+   },
+   {
+    "id": "pekar",
+    "nazov": "Pekár"
+   },
+   {
+    "id": "debnar",
+    "nazov": "Debnár"
+   },
+   {
+    "id": "sklar",
+    "nazov": "Sklár"
+   },
+   {
+    "id": "obuvnik",
+    "nazov": "Obuvník"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. Each object has the one main colour given below and at most two accent colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: simplified, plump, generous and rounded, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- Slight three-quarter view, the same in all twelve. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: an anvil with a glowing orange horseshoe and a hammer. Main colours: dark steel and orange.\nTop row, 2nd: a clay pot on a potter's wheel. Main colour: terracotta.\nTop row, 3rd: a small wooden loom with a half woven red and cream striped cloth. Main colours: wood and red.\nTop row, 4th: a wooden hand plane on a board with curled shavings. Main colour: honey wood.\nMiddle row, 1st: a yellow wooden beehive with two bees and a jar of honey without a label. Main colour: golden yellow.\nMiddle row, 2nd: two round millstones with a sack of flour and a few ears of wheat. Main colours: stone grey and wheat.\nMiddle row, 3rd: a half carved wooden bird with two carving chisels. Main colour: light wood.\nMiddle row, 4th: a half finished wicker basket with loose willow rods. Main colour: willow brown.\nBottom row, 1st: a round loaf of bread on a wooden baker's peel. Main colour: golden brown.\nBottom row, 2nd: a small oak barrel with metal hoops and a wooden mallet. Main colour: oak brown.\nBottom row, 3rd: a blue glass vase at the end of a long metal blowpipe. Main colour: cobalt blue.\nBottom row, 4th: a leather boot on a wooden last with a small hammer and a few wooden pegs. Main colour: chestnut brown."
+ },
+ {
+  "cislo": 91,
+  "skupina": "Objavy",
+  "druh": "menu",
+  "nazov": "Vtáky okolo nás",
+  "policka": [
+   {
+    "id": "sykorka",
+    "nazov": "Sýkorka veľká"
+   },
+   {
+    "id": "drozd",
+    "nazov": "Drozd čierny"
+   },
+   {
+    "id": "vrabec",
+    "nazov": "Vrabec domový"
+   },
+   {
+    "id": "datel",
+    "nazov": "Ďateľ veľký"
+   },
+   {
+    "id": "bocian",
+    "nazov": "Bocian biely"
+   },
+   {
+    "id": "lastovicka",
+    "nazov": "Lastovička obyčajná"
+   },
+   {
+    "id": "cervienka",
+    "nazov": "Červienka obyčajná"
+   },
+   {
+    "id": "stehlik",
+    "nazov": "Stehlík obyčajný"
+   },
+   {
+    "id": "straka",
+    "nazov": "Straka obyčajná"
+   },
+   {
+    "id": "sojka",
+    "nazov": "Sojka obyčajná"
+   },
+   {
+    "id": "mysiarka",
+    "nazov": "Myšiarka ušatá"
+   },
+   {
+    "id": "kacica",
+    "nazov": "Kačica divá"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a great tit sitting: black head with white cheeks, yellow belly with a black stripe down the middle, olive green back.\nTop row, 2nd: a male common blackbird sitting: completely black feathers, bright orange-yellow beak and a thin yellow ring around the eye.\nTop row, 3rd: a male house sparrow sitting: grey crown, chestnut brown sides of the head, black bib, brown streaked back.\nTop row, 4th: a great spotted woodpecker on a short piece of trunk: black and white wings with a big white shoulder patch, red under the tail and a red spot at the back of the head.\nMiddle row, 1st: a white stork standing: white body, black flight feathers, long red legs and a long red beak.\nMiddle row, 2nd: a barn swallow sitting on a wire: shiny dark blue back, rusty red throat and forehead, cream belly and a long forked tail.\nMiddle row, 3rd: a European robin sitting: orange-red face and breast, olive brown back and a whitish belly.\nMiddle row, 4th: a European goldfinch sitting: red face, white cheeks, black crown and a broad yellow band on the black wing.\nBottom row, 1st: a Eurasian magpie standing: black and white body with a blue sheen on the wings and a very long dark green tail.\nBottom row, 2nd: a Eurasian jay sitting: pinkish brown body, a small bright blue and black barred patch on the wing, a black moustache stripe and a white rump.\nBottom row, 3rd: a long-eared owl sitting upright: orange eyes, two long ear tufts, brown streaked feathers.\nBottom row, 4th: a male mallard standing: shiny green head, white neck ring, brown breast, grey body and a yellow beak."
+ },
+ {
+  "cislo": 92,
+  "skupina": "Objavy",
+  "druh": "pozadie",
+  "nazov": "Nočná obloha",
+  "policka": [
+   {
+    "id": "objav-obloha",
+    "nazov": "Nočná obloha"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: a wide clear night sky over low dark hills: a very smooth change from deep blue at the top to soft violet near the horizon, no stars, no moon and no constellations, only a faint milky glow; the hills take only the lowest tenth."
+ },
+ {
+  "cislo": 93,
+  "skupina": "Objavy",
+  "druh": "pozadie",
+  "nazov": "Nálezisko",
+  "policka": [
+   {
+    "id": "objav-nalezisko",
+    "nazov": "Nálezisko"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: a calm excavation site seen exactly from above: smooth light sand in two very similar warm shades, a thin string stretched on small wooden pegs along the edges, a few small stones only near the corners."
+ },
+ {
+  "cislo": 94,
+  "skupina": "Objavy",
+  "druh": "pozadie",
+  "nazov": "Les a lúka",
+  "policka": [
+   {
+    "id": "objav-les",
+    "nazov": "Les a lúka"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), a single full painting that fills the whole image to its edges. It will be the quiet background of a family app; white cards with text will lie on top of it.\n\nART DIRECTION\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book. Opaque layers, very soft brush marks. Not a photo, not 3D, not flat vector, no outlines.\n- Depth: three or four overlapping planes, the far ones paler and the near ones a little deeper, with a soft shade where one plane lies behind another. The eye should feel space and quiet air.\n- VERY LOW CONTRAST and very few details: neighbouring colours are close to each other, large soft shapes, no hard edges, nothing that attracts the eye. The middle of the picture is the calmest part.\n- It must still look good when only a narrow vertical strip or only the upper half is visible.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or faces anywhere in the image.\n\nTHE PICTURE\nWhole image: a quiet edge of a forest in early summer: soft misty green trees far in the background, a broad smooth meadow in front, a few ferns and grasses only near the lower corners."
+ },
+ {
+  "cislo": 95,
+  "skupina": "Náučné",
+  "druh": "menu",
+  "nazov": "Súčiastky obvodu",
+  "policka": [
+   {
+    "id": "obvod-bateria",
+    "nazov": "Batéria"
+   },
+   {
+    "id": "obvod-ziarovka",
+    "nazov": "Žiarovka"
+   },
+   {
+    "id": "obvod-ziarovka-svieti",
+    "nazov": "Žiarovka svieti"
+   },
+   {
+    "id": "obvod-vypinac",
+    "nazov": "Vypínač vypnutý"
+   },
+   {
+    "id": "obvod-vypinac-zapnuty",
+    "nazov": "Vypínač zapnutý"
+   },
+   {
+    "id": "obvod-odpor",
+    "nazov": "Odpor"
+   },
+   {
+    "id": "obvod-led",
+    "nazov": "LED"
+   },
+   {
+    "id": "obvod-led-svieti",
+    "nazov": "LED svieti"
+   },
+   {
+    "id": "obvod-motor",
+    "nazov": "Motorček"
+   },
+   {
+    "id": "obvod-vrtula",
+    "nazov": "Vrtuľa"
+   },
+   {
+    "id": "obvod-bzuciak",
+    "nazov": "Bzučiak"
+   },
+   {
+    "id": "obvod-poistka",
+    "nazov": "Poistka"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: one plump blank battery lying exactly horizontally, seen exactly from above, the dark half on the left, the copper half with the metal tip on the right.\nTop row, 2nd: a round clear glass bulb in a round dark socket, seen exactly from above, switched off, the thin wire inside visible.\nTop row, 3rd: exactly the same bulb in the same socket, seen exactly from above, switched on: warm bright yellow glass; paint the light only on the bulb itself, no rays and no halo.\nTop row, 4th: a small cream base plate with two brass contacts left and right and a brass lever lifted up away from the right contact, a red knob on the lever, seen from above.\nMiddle row, 1st: exactly the same base plate with the lever lying straight across both contacts, a green knob on the lever, seen from above.\nMiddle row, 2nd: a sand coloured resistor lying exactly horizontally with four painted colour bands and a short straight wire on the left and on the right.\nMiddle row, 3rd: a red dome-shaped light diode lying exactly horizontally, the round tip pointing right, two short straight wires, switched off, deep dark red.\nMiddle row, 4th: exactly the same red diode in the same position, switched on, bright glowing red; paint the light only on the diode itself, no rays and no halo.\nBottom row, 1st: a small steel electric motor lying exactly horizontally, seen from above, without a propeller, an empty round brass hub in the middle.\nBottom row, 2nd: one orange propeller with three equal rounded blades, seen exactly from the front, the hub exactly in the middle.\nBottom row, 3rd: a round flat black buzzer with a small round hole in the middle, seen exactly from above.\nBottom row, 4th: a small glass tube fuse lying exactly horizontally with a metal cap at each end and a thin wire inside."
+ },
+ {
+  "cislo": 96,
+  "skupina": "Náučné",
+  "druh": "menu",
+  "nazov": "Hydraulika",
+  "policka": [
+   {
+    "id": "hydro-pumpa",
+    "nazov": "Čerpadlo"
+   },
+   {
+    "id": "hydro-nadrz",
+    "nazov": "Nádrž"
+   },
+   {
+    "id": "hydro-valec",
+    "nazov": "Valec"
+   },
+   {
+    "id": "hydro-piest",
+    "nazov": "Piest"
+   },
+   {
+    "id": "hydro-ventil",
+    "nazov": "Ventil"
+   },
+   {
+    "id": "hydro-poistny",
+    "nazov": "Poistný ventil"
+   },
+   {
+    "id": "hydro-tlakomer",
+    "nazov": "Tlakomer"
+   },
+   {
+    "id": "hydro-hadica",
+    "nazov": "Hadica"
+   },
+   {
+    "id": "hydro-koleno",
+    "nazov": "Koleno"
+   },
+   {
+    "id": "hydro-bremeno",
+    "nazov": "Bremeno"
+   },
+   {
+    "id": "hydro-plosina",
+    "nazov": "Zdvíhacia plošina"
+   },
+   {
+    "id": "hydro-auto",
+    "nazov": "Autíčko"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a small blue hand pump with a yellow handle on a low metal base, seen exactly from the side.\nTop row, 2nd: a low glass tank with a steel frame, half filled with blue water, seen exactly from the side.\nTop row, 3rd: an upright open steel cylinder without a piston, seen exactly from the side.\nTop row, 4th: a shiny steel piston: a short round plate on top of a long straight rod, upright, seen exactly from the side.\nMiddle row, 1st: a brass pipe piece lying horizontally with a big red round valve wheel on top, seen exactly from the side.\nMiddle row, 2nd: a brass pipe piece with a small upright safety valve with a visible spring, seen exactly from the side.\nMiddle row, 3rd: a round white pressure gauge in a brass ring with a red pointer and plain coloured zones green, yellow and red, without any numbers.\nMiddle row, 4th: a coiled blue rubber hose with a brass fitting at each end.\nBottom row, 1st: a copper pipe elbow bent by exactly ninety degrees, opening to the left and downwards.\nBottom row, 2nd: a heavy dark iron weight with a ring handle on top, without any number.\nBottom row, 3rd: a flat yellow lifting platform with black edge stripes, seen exactly from the side, completely horizontal.\nBottom row, 4th: a small rounded red toy car, seen exactly from the side, facing right."
+ },
+ {
+  "cislo": 97,
+  "skupina": "Náučné",
+  "druh": "menu",
+  "nazov": "Robot a prekážky",
+  "policka": [
+   {
+    "id": "robot-dole",
+    "nazov": "Robot spredu"
+   },
+   {
+    "id": "robot-hore",
+    "nazov": "Robot zozadu"
+   },
+   {
+    "id": "robot-vpravo",
+    "nazov": "Robot doprava"
+   },
+   {
+    "id": "robot-vlavo",
+    "nazov": "Robot doľava"
+   },
+   {
+    "id": "robot-debna",
+    "nazov": "Debna"
+   },
+   {
+    "id": "robot-strom",
+    "nazov": "Strom"
+   },
+   {
+    "id": "robot-kaluz",
+    "nazov": "Kaluž"
+   },
+   {
+    "id": "robot-kluc",
+    "nazov": "Kľúč"
+   },
+   {
+    "id": "robot-brana",
+    "nazov": "Brána"
+   },
+   {
+    "id": "robot-nabijacka",
+    "nazov": "Nabíjačka"
+   },
+   {
+    "id": "robot-ciel",
+    "nazov": "Cieľ"
+   },
+   {
+    "id": "robot-suciastka",
+    "nazov": "Súčiastka"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a small rounded orange toy robot with turquoise details and two round lamp eyes, standing, seen from the front and slightly from above.\nTop row, 2nd: exactly the same orange robot, the same size, seen from behind and slightly from above.\nTop row, 3rd: exactly the same orange robot, the same size, seen from the side, facing right, slightly from above.\nTop row, 4th: exactly the same orange robot, the same size, seen from the side, facing left, slightly from above.\nMiddle row, 1st: a sturdy wooden crate, seen slightly from above.\nMiddle row, 2nd: a round green bush-like tree in a small mound of soil, seen slightly from above.\nMiddle row, 3rd: a flat blue puddle with soft ripples, seen slightly from above.\nMiddle row, 4th: a big golden key standing upright.\nBottom row, 1st: a closed wooden gate with a golden lock, seen from the front.\nBottom row, 2nd: a small turquoise charging station with a green light and a short cable.\nBottom row, 3rd: a small round stone platform with a checked green and cream flag.\nBottom row, 4th: a shiny brass gear wheel with a blue screw through its middle."
+ },
+ {
+  "cislo": 98,
+  "skupina": "Náučné",
+  "druh": "menu",
+  "nazov": "Nálezy a nástroje",
+  "policka": [
+   {
+    "id": "nalez-stetec",
+    "nazov": "Štetec"
+   },
+   {
+    "id": "nalez-lopatka",
+    "nazov": "Lopatka"
+   },
+   {
+    "id": "nalez-kladivko",
+    "nazov": "Kladivko"
+   },
+   {
+    "id": "nalez-lebka",
+    "nazov": "Lebka dinosaura"
+   },
+   {
+    "id": "nalez-rebra",
+    "nazov": "Rebrá"
+   },
+   {
+    "id": "nalez-chvost",
+    "nazov": "Chvost"
+   },
+   {
+    "id": "nalez-noha",
+    "nazov": "Noha"
+   },
+   {
+    "id": "nalez-stopa",
+    "nazov": "Skamenená stopa"
+   },
+   {
+    "id": "nalez-amonit",
+    "nazov": "Amonit"
+   },
+   {
+    "id": "nalez-jantar",
+    "nazov": "Jantár"
+   },
+   {
+    "id": "nalez-klin",
+    "nazov": "Pästný klin"
+   },
+   {
+    "id": "nalez-nadoba",
+    "nazov": "Praveká nádoba"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a wide soft brush with a wooden handle, lying diagonally.\nTop row, 2nd: a small pointed trowel with a wooden handle, lying diagonally.\nTop row, 3rd: a small geologist's hammer, one end flat, the other pointed, lying diagonally.\nTop row, 4th: the fossil skull of a large meat-eating dinosaur seen from the side, facing right, cream bone.\nMiddle row, 1st: a fossil rib cage with a piece of backbone seen from the side, cream bone.\nMiddle row, 2nd: a row of about eight fossil tail bones getting smaller from left to right, cream bone.\nMiddle row, 3rd: the fossil leg and foot of a dinosaur with three toes, seen from the side, cream bone.\nMiddle row, 4th: a sandstone slab with one deep three-toed footprint.\nBottom row, 1st: a spiral ammonite fossil with fine ribs on a piece of grey stone.\nBottom row, 2nd: a clear honey coloured piece of amber with a small mosquito inside.\nBottom row, 3rd: a drop-shaped prehistoric hand axe of chipped grey-brown flint.\nBottom row, 4th: a simple round clay pot with a pattern of pressed lines and one crack."
+ },
+ {
+  "cislo": 99,
+  "skupina": "Náučné",
+  "druh": "menu",
+  "nazov": "Slnečná sústava",
+  "policka": [
+   {
+    "id": "vesmir-slnko",
+    "nazov": "Slnko"
+   },
+   {
+    "id": "vesmir-merkur",
+    "nazov": "Merkúr"
+   },
+   {
+    "id": "vesmir-venusa",
+    "nazov": "Venuša"
+   },
+   {
+    "id": "vesmir-zem",
+    "nazov": "Zem"
+   },
+   {
+    "id": "vesmir-mars",
+    "nazov": "Mars"
+   },
+   {
+    "id": "vesmir-jupiter",
+    "nazov": "Jupiter"
+   },
+   {
+    "id": "vesmir-saturn",
+    "nazov": "Saturn"
+   },
+   {
+    "id": "vesmir-uran",
+    "nazov": "Urán"
+   },
+   {
+    "id": "vesmir-neptun",
+    "nazov": "Neptún"
+   },
+   {
+    "id": "vesmir-mesiac",
+    "nazov": "Mesiac"
+   },
+   {
+    "id": "vesmir-kometa",
+    "nazov": "Kométa"
+   },
+   {
+    "id": "vesmir-dalekohlad",
+    "nazov": "Vesmírny ďalekohľad"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: the Sun: a glowing yellow-orange ball with soft swirls on its surface, without a face and without rays.\nTop row, 2nd: the planet Mercury: a grey-brown ball with many craters.\nTop row, 3rd: the planet Venus: a smooth cream-yellow ball covered with soft cloud bands.\nTop row, 4th: the planet Earth showing Europe and Africa: blue oceans, green and sandy land, white clouds.\nMiddle row, 1st: the planet Mars: a rusty red ball with darker patches and a small white polar cap.\nMiddle row, 2nd: the planet Jupiter: a ball with cream, orange and brown bands and one big red oval spot.\nMiddle row, 3rd: the planet Saturn: a pale golden ball with wide flat rings, slightly tilted.\nMiddle row, 4th: the planet Uranus: a smooth pale turquoise ball.\nBottom row, 1st: the planet Neptune: a deep blue ball with a few thin white clouds.\nBottom row, 2nd: the full Moon: a light grey ball with darker flat areas and craters.\nBottom row, 3rd: a comet: a small icy ball with one long soft bluish tail pointing to the upper right.\nBottom row, 4th: a space telescope: a silver tube with an open lid and two blue solar panels, without any writing."
+ },
+ {
+  "cislo": 100,
+  "skupina": "Náučné",
+  "druh": "menu",
+  "nazov": "Oblaky a počasie",
+  "policka": [
+   {
+    "id": "oblak-kopa",
+    "nazov": "Kopa"
+   },
+   {
+    "id": "oblak-burkovy",
+    "nazov": "Búrkový oblak"
+   },
+   {
+    "id": "oblak-riasa",
+    "nazov": "Riasa"
+   },
+   {
+    "id": "oblak-sloha",
+    "nazov": "Sloha"
+   },
+   {
+    "id": "oblak-kopky",
+    "nazov": "Baránky"
+   },
+   {
+    "id": "oblak-dazdovy",
+    "nazov": "Dažďový oblak"
+   },
+   {
+    "id": "pocasie-blesk",
+    "nazov": "Blesk"
+   },
+   {
+    "id": "pocasie-duha",
+    "nazov": "Dúha"
+   },
+   {
+    "id": "pocasie-vlocka",
+    "nazov": "Snehová vločka"
+   },
+   {
+    "id": "pocasie-teplomer",
+    "nazov": "Teplomer"
+   },
+   {
+    "id": "pocasie-zrazkomer",
+    "nazov": "Zrážkomer"
+   },
+   {
+    "id": "pocasie-rukav",
+    "nazov": "Veterný rukáv"
+   }
+  ],
+  "prompt": "TASK\nCreate ONE landscape image, 3:2 (1536 x 1024 or larger), PNG with a truly transparent background: a sheet of TWELVE separate small paintings that will be used as symbols in a family app.\n\nLAYOUT\n- Exactly 4 columns and 3 rows, evenly spaced. Every picture sits in the middle of its own cell and fills about 70% of the cell height.\n- Wide empty transparent space between the pictures. Nothing touches, overlaps or leaves its cell.\n\nART DIRECTION (identical in every picture of the whole set)\n- Medium: hand-painted gouache on smooth paper, as in a high-quality illustrated family book, but SCULPTURAL: every object is modelled with strong light and shade so that it looks solid, round and three-dimensional, as if you could pick it up. Opaque layers, soft visible brush marks. Not a photo, not a computer 3D render, not glass or plastic, not flat vector, not cartoon, no black outlines.\n- Colour: fresh, joyful and clearly saturated, but natural. These pictures teach children, so every thing has its true shape, its true proportions and its true colours. Shadows are a deeper version of the same hue, never grey or black.\n- Light: soft daylight from the upper left with a bright highlight on the upper left edge, a deep soft shade on the lower right side of the object itself.\n- Shapes: gently simplified and rounded, but correct, with a clear silhouette.\n- Every picture is one compact object or one tight little group; all twelve have the same visual size and weight.\n- They are shown as small as 32 pixels. A child must recognise each one at that size, so use a bold simple silhouette and only a few large details.\n- View: exactly as written in each line; where nothing is written, a slight three-quarter view. A written viewing direction is more important than any other rule. No ground, no cast shadow outside the object, no background shape, no white outline or glow.\n- They stand side by side, so together they must look like one small collection made by one artist: the same thickness, the same roundness, the same light, the same size.\n- They stand on pastel tiles, on white and on nearly black. Use mid-tone colours along the outer contour, never pure white or pure black there.\n\nNo text, letters, numbers, labels, logos, brands, watermarks, signatures, frames, people, hands or human faces anywhere in the image. Do not imitate the icon of any real company, app or operating system, and no known cartoon character.\n\nTHE TWELVE PICTURES\nTop row, 1st: a fair weather cumulus cloud: one white heap with a flat base and a round top.\nTop row, 2nd: a cumulonimbus cloud: a very tall tower with a flat spread top like an anvil and a dark grey-blue base.\nTop row, 3rd: cirrus clouds: a few thin white feathery streaks with curled ends.\nTop row, 4th: a stratus cloud: one low, wide, flat grey layer without any shape.\nMiddle row, 1st: altocumulus clouds: many small white rounded tufts in regular rows.\nMiddle row, 2nd: a nimbostratus cloud: a thick dark grey layer with steady straight rain below it.\nMiddle row, 3rd: one thick bright yellow lightning bolt.\nMiddle row, 4th: a plump rainbow with the seven colours in the right order, red outside and violet inside, each end in a small white cloud.\nBottom row, 1st: one light blue snowflake with exactly six equal arms.\nBottom row, 2nd: a wooden garden thermometer with a red column and plain lines without any numbers.\nBottom row, 3rd: a clear glass rain gauge on a wooden post, one third full of blue water, with plain lines without any numbers.\nBottom row, 4th: a red and white striped windsock on a pole, blown to the right."
  }
 ]
