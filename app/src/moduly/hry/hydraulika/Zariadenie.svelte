@@ -2,10 +2,10 @@
 <!-- Zariadenie nad zemou; (0, 0) je prípojka na úrovni zeme, hore je záporné y. -->
 <script lang="ts">
   import { obrazokHry } from '../obrazky'
-  import { DVOJCINNE, type Zariadenie } from './logika'
+  import { DVOJCINNE, STLPCOV, type Zariadenie } from './logika'
 
   let { z, poloha, u, popis, rozbite = false }: { z: Zariadenie; poloha: number; u: string; /** hmotnosť na závaží */ popis: string; rozbite?: boolean } = $props()
-  const ZDVIH = 104
+  const ZDVIH = 84
   const sirka = $derived(z.plocha <= 10 ? 17 : z.plocha <= 20 ? 25 : 35)
   const y = $derived(-96 - poloha * ZDVIH)
   const autoObrazok = obrazokHry('hydro-auto')
@@ -19,7 +19,8 @@
   <rect x={-sirka - 5} y="-94" width={sirka * 2 + 10} height="13" rx="6" fill="url(#{u}-ocelzvislo)" /><rect x={-sirka - 5} y="-8" width={sirka * 2 + 10} height="13" rx="6" fill="url(#{u}-ocelzvislo)" />
   <!-- okienko, v ktorom je vidieť olej -->
   <rect x={-sirka * 0.42} y="-74" width={sirka * 0.84} height="58" rx="5" fill="#122230" /><rect x={-sirka * 0.42} y={-16 - 58 * poloha} width={sirka * 0.84} height={58 * poloha} rx="4" fill="#f2a93b" />
-  <g transform="translate(0 {y})">
+  <!-- Pri kraji dosky je plošina užšia, aby sa celá zmestila. -->
+  <g transform="translate(0 {y}){z.x === 0 || z.x === STLPCOV - 1 ? ' scale(0.79)' : ''}">
     <rect x="-62" y="-2" width="124" height="13" rx="5" fill="url(#{u}-zlta)" stroke="#8a5a0a" stroke-width="1" /><path d="M-52 9-44 0M-30 9-22 0M-8 9 0 0M14 9 22 0M36 9 44 0" stroke="#3b2a08" stroke-width="5" opacity="0.75" />
     {#if z.typ === 'auto'}
       {#if autoObrazok}<image href={autoObrazok} x="-56" y="-84" width="112" height="88" />

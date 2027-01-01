@@ -29,3 +29,7 @@ Aktivita je `samostatna: true`, jej kód je v `moduly/hry/<id>/Hra.svelte`. Náz
 ## Obrázky
 
 Maľované obrázky prídu ako `hra-<id>.webp` (`docs/obrazky/harky.json`, hárky 85 až 100) a chytia sa samy cez `obrazokHry('<id>')`. Kým nie sú, má aktivita vlastnú kresbu v kóde, ktorá vyzerá hotovo. Kresba nesmie učiť nesprávny tvar.
+
+## Elektrotechnik a Hydraulika
+
+Obe sú stavebnice s úlohami a voľným stolom; zoznam úloh a lístok po splnení sú spoločné (`objavy/MapaUloh.svelte`, `objavy/Vyhra.svelte`). Hydraulika (`hydraulika/logika.ts`) počíta tlak v uzloch a prietok v hadiciach 60-krát za sekundu a piest sa posúva podľa toho, koľko oleja doň pritečie; tlak bremena je sila delená plochou piesta. Hadica vydrží 220 barov, poistný ventil sa otvára pri 150. Úloha je splnená, keď sa jej kroky naozaj odohrajú po poradí (zdvihni a spusti), nie keď je potrubie rovnaké ako riešenie. Deväť úloh má riešenie, ktoré skúška zapojí a prehrá.

@@ -29,7 +29,7 @@
   const u = $props.id()
   const POSTUP = 'm17.hydraulika.postup'
   const KROK = 1 / 60
-  const [X, Y] = [(x: number) => 50 + x * 100, (y: number) => 350 + y * 95]
+  const [X, Y] = [(x: number) => 50 + x * 100, (y: number) => 315 + y * 82]
 
   let hotove = $state.raw<readonly string[]>([])
   let kde = $state<Kde>('mapa')
@@ -180,7 +180,7 @@
 
   function bod(e: PointerEvent): readonly [number, number] {
     const m = plocha!.getScreenCTM()!
-    return [((e.clientX - m.e) / m.a - 50) / 100, ((e.clientY - m.f) / m.d - 350) / 95]
+    return [((e.clientX - m.e) / m.a - 50) / 100, ((e.clientY - m.f) / m.d - 315) / 82]
   }
   function hranaPri([x, y]: readonly [number, number]): Hrana | undefined {
     let naj: Hrana | undefined
@@ -239,7 +239,7 @@
   function pohyb(e: PointerEvent) {
     if (!tah || (nastroj !== 'hadica' && nastroj !== 'guma')) return
     const b = bod(e)
-    if (b[1] < -0.6) return
+    if (b[1] < -0.55) return
     if (nastroj === 'guma') {
       const h = hranaPri(b)
       const p = h && naHrane(prvky, h)
@@ -270,7 +270,7 @@
       return
     }
     const b = bod(e)
-    if (b[1] < -0.55) {
+    if (b[1] < -0.5) {
       tukniZariadenie(b[0])
       return
     }
@@ -383,13 +383,13 @@
       </div>
       <div class="plocha">
         <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-        <svg class="rez" viewBox="0 0 600 830" bind:this={plocha} tabindex="0" role="application" aria-label={t.doska} onpointerdown={dole} onpointermove={pohyb} onpointerup={hore} onpointercancel={() => (tah = undefined)} onkeydown={klaves} onblur={() => (klavesnica = false)}>
-          <clipPath id="{u}-orez"><rect width="600" height="830" rx="32" /></clipPath>
+        <svg class="rez" viewBox="0 0 600 742" bind:this={plocha} tabindex="0" role="application" aria-label={t.doska} onpointerdown={dole} onpointermove={pohyb} onpointerup={hore} onpointercancel={() => (tah = undefined)} onkeydown={klaves} onblur={() => (klavesnica = false)}>
+          <clipPath id="{u}-orez"><rect width="600" height="742" rx="32" /></clipPath>
           <g clip-path="url(#{u}-orez)">
-            <rect width="600" height="310" fill="url(#{u}-obloha)" />
+            <rect width="600" height="275" fill="url(#{u}-obloha)" />
             <circle cx="520" cy="60" r="30" class="slnko" />
-            <path d="M0 232Q90 168 190 220T400 214T600 226V310H0Z" class="kopec vzadu" /><path d="M0 262Q140 214 290 256T600 250V310H0Z" class="kopec" />
-            <rect y="298" width="600" height="532" fill="url(#{u}-zem)" /><path d="M0 312V298H600V312Q585 322 570 312T540 312T510 312T480 312T450 312T420 312T390 312T360 312T330 312T300 312T270 312T240 312T210 312T180 312T150 312T120 312T90 312T60 312T30 312T0 312Z" class="trava" />
+            <g transform="translate(0 -35)"><path d="M0 232Q90 168 190 220T400 214T600 226V310H0Z" class="kopec vzadu" /><path d="M0 262Q140 214 290 256T600 250V310H0Z" class="kopec" /></g>
+            <rect y="263" width="600" height="480" fill="url(#{u}-zem)" /><path d="M0 312V298H600V312Q585 322 570 312T540 312T510 312T480 312T450 312T420 312T390 312T360 312T330 312T300 312T270 312T240 312T210 312T180 312T150 312T120 312T90 312T60 312T30 312T0 312Z" class="trava" transform="translate(0 -35)" />
             {#each [[70, 398, 9], [214, 470, 6], [330, 402, 7], [548, 452, 9], [140, 596, 7], [452, 560, 6], [256, 640, 9], [560, 690, 7], [36, 690, 6]] as const as [cx, cy, r] (cx)}<ellipse {cx} {cy} rx={r * 1.5} ry={r} class="kamienok" />{/each}
           </g>
           {#each { length: RIADKOV } as _, y (y)}{#each { length: STLPCOV } as _, x (x)}<circle cx={X(x)} cy={Y(y)} r="6.500" class="uzol" />{/each}{/each}
@@ -397,30 +397,30 @@
           <!-- pumpa a nádrž pod potrubím -->
           <g transform="translate({X(rozvod.pumpa.x)} {Y(4)})">
             <path d="M0 0V24" stroke="#2a5d93" stroke-width="18" /><g filter="url(#{u}-tien)"><rect x="-50" y="20" width="100" height="66" rx="16" fill="url(#{u}-valec)" stroke="#274b6d" stroke-width="1.500" /><rect x="-43" y="26" width="86" height="8" rx="4" fill="#fff" opacity="0.4" /></g>
-            <circle cx="-22" cy="56" r="19" fill="#fffdf6" stroke="url(#{u}-mosadz)" stroke-width="5" /><path d="M-35.500 62.500A15 15 0 0 1-14-69" fill="none" /><path d="M-22 56V43" stroke="#d8303c" stroke-width="3.500" stroke-linecap="round" transform="rotate({-120 + Math.min(1, tlakPumpy / 300) * 240} -22 56)" /><circle cx="-22" cy="56" r="3" fill="#27333d" />
+            <circle cx="-22" cy="56" r="19" fill="#fffdf6" stroke="url(#{u}-mosadz)" stroke-width="5" /><path d="M-22 56V43" stroke="#d8303c" stroke-width="3.500" stroke-linecap="round" transform="rotate({-120 + Math.min(1, tlakPumpy / 300) * 240} -22 56)" /><circle cx="-22" cy="56" r="3" fill="#27333d" />
             <g class="motor" class:ide={pumpuje && !pokoj}><circle cx="24" cy="56" r="18" fill="url(#{u}-mosadz)" stroke="#7a4f14" stroke-width="1.500" /><path d="M24 42V70M10 56H38" stroke="#7a4f14" stroke-width="5" stroke-linecap="round" /></g>
           </g>
           <g transform="translate({X(rozvod.nadrz)} {Y(4)})">
             <path d="M0 0V34" stroke="#2a5d93" stroke-width="18" /><g filter="url(#{u}-tien)"><rect x="-52" y="22" width="104" height="66" rx="12" fill="#e6f2f8" stroke="#8fa9b8" stroke-width="3" /></g>
             <rect x="-48" y={84 - 54 * hladina} width="96" height={54 * hladina} rx="8" fill="#f2a93b" /><path d="M-44 {84 - 54 * hladina}H44" stroke="#ffe0a3" stroke-width="4" stroke-linecap="round" /><path d="M-42 30V76" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7" />
           </g>
-          {#each rozvod.zariadenia as z (z.id)}<g transform="translate({X(z.x)} 300)"><Zariadenie {z} poloha={k.stav.poloha[z.id] ?? 0} {u} popis={t.kg(cislo(z.kg, 0))} {rozbite} /></g>{/each}
+          {#each rozvod.zariadenia as z (z.id)}<g transform="translate({X(z.x)} 265)"><Zariadenie {z} poloha={k.stav.poloha[z.id] ?? 0} {u} popis={t.kg(cislo(z.kg, 0))} {rozbite} /></g>{/each}
 
           {#each prvky.filter((p) => p.druh === 'hadica') as p (kluc(p))}
-            {@const d = `M${X(p.x)} ${Y(p.y)}${p.smer === 0 ? 'h100' : 'v95'}`}
+            {@const d = `M${X(p.x)} ${Y(p.y)}${p.smer === 0 ? 'h100' : 'v82'}`}
             <path {d} class="hadica obrys" class:vybrana={kluc(p) === vybrana} /><path {d} class="hadica" style:stroke={farba(tlakPri(p))} /><path {d} class="hadica lesk" transform="translate(-3 -4)" />
-            {#if p.prasknute}<g transform="translate({X(p.x) + (p.smer === 0 ? 50 : 0)} {Y(p.y) + (p.smer === 1 ? 47 : 0)})"><path d="M0-24 7-8 24-12 12 2 22 18 4 11-6 26-9 8-26 10-13-3-22-18-6-9Z" fill="#ffcf4d" stroke="#d8303c" stroke-width="3" stroke-linejoin="round" /></g>{/if}
+            {#if p.prasknute}<g transform="translate({X(p.x) + (p.smer === 0 ? 50 : 0)} {Y(p.y) + (p.smer === 1 ? 41 : 0)})"><path d="M0-24 7-8 24-12 12 2 22 18 4 11-6 26-9 8-26 10-13-3-22-18-6-9Z" fill="#ffcf4d" stroke="#d8303c" stroke-width="3" stroke-linejoin="round" /></g>{/if}
           {/each}
           {#each prvky.filter((p) => p.druh !== 'hadica') as p (kluc(p))}
-            <g transform="translate({X(p.x)} {Y(p.y)}){p.smer === 1 ? ' rotate(90) scale(0.95 1)' : ''}{p.otocene ? ' rotate(180 50 0)' : ''}">
+            <g transform="translate({X(p.x)} {Y(p.y)}){p.smer === 1 ? ' rotate(90) scale(0.82 1)' : ''}{p.otocene ? ' rotate(180 50 0)' : ''}{p.druh === 'rozvadzac' ? ' scale(1 0.863)' : ''}">
               {#if kluc(p) === vybrana}<rect x={p.druh === 'rozvadzac' ? -24 : -4} y={p.druh === 'rozvadzac' ? -23 : -34} width={p.druh === 'rozvadzac' ? 148 : 108} height={p.druh === 'rozvadzac' ? 141 : 68} rx="22" class="vyber" />{/if}
               <Diel druh={p.druh} zapnute={!!p.zapnute} {u} />
             </g>
           {/each}
           {#each prvky.filter((p) => p.druh !== 'rozvadzac') as p (kluc(p))}{@const q = tok(k.prietok.get(kluc(p)) ?? 0)}
-            {#if q}<path d="M{X(p.x)} {Y(p.y)}{p.smer === 0 ? 'h100' : 'v95'}" class="prud" class:naspat={q.naspat} style:animation-duration="{q.cas.toFixed(1)}s" />{/if}
+            {#if q}<path d="M{X(p.x)} {Y(p.y)}{p.smer === 0 ? 'h100' : 'v82'}" class="prud" class:naspat={q.naspat} style:animation-duration="{q.cas.toFixed(1)}s" />{/if}
           {/each}
-          {#if klavesnica}<path d="M{X(kurzor.x)} {Y(kurzor.y)}{kurzor.smer === 0 ? 'h100' : 'v95'}" class="kurzor" />{/if}
+          {#if klavesnica}<path d="M{X(kurzor.x)} {Y(kurzor.y)}{kurzor.smer === 0 ? 'h100' : 'v82'}" class="kurzor" />{/if}
         </svg>
       </div>
       <p class="len-citacka" aria-live="polite">{klavesnica ? nazovPrvku(naHrane(prvky, kurzor)) : ''}</p>
@@ -456,7 +456,12 @@
 {/if}
 
 <style>
+  /* Prechody oblohy a zeme čítajú farby odtiaľto. */
   .definicie {
+    --ob1: #7cc4ee;
+    --ob2: #e6f5f4;
+    --ze1: #7a5438;
+    --ze2: #3f2a1c;
     position: absolute;
     width: 0;
     height: 0;
@@ -523,21 +528,17 @@
     container-type: size;
   }
   .rez {
-    --ob1: #7cc4ee;
-    --ob2: #e6f5f4;
-    --ze1: #7a5438;
-    --ze2: #3f2a1c;
     display: block;
-    width: min(100cqw, 72.3cqh);
+    width: min(100cqw, 80.8cqh);
     height: auto;
-    aspect-ratio: 600 / 830;
+    aspect-ratio: 600 / 742;
     border-radius: 20px;
     box-shadow: var(--tien-2);
     filter: var(--cf);
     touch-action: none;
     cursor: pointer;
   }
-  :global([data-rezim='noc']) .rez {
+  :global([data-rezim='noc']) .definicie {
     --ob1: #16264a;
     --ob2: #3d5578;
     --ze1: #4a3424;
