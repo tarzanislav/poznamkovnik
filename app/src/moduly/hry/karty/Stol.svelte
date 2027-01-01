@@ -151,17 +151,21 @@
   }
   const uloz = () => stol.uloz({ zarodok, stav, spat: spat.slice(-30), pomoci })
 
-  /** Karty, ktoré už nikto nebude potrebovať, idú na cieľ samy; na konci hry všetky. */
+  /**
+   * Karty, ktoré už nikto nebude potrebovať, idú na cieľ samy; na konci hry všetky. Patria k ťahu, po ktorom prišli:
+   * Vrátiť ich vezme späť naraz s ním, a keď sa stôl medzitým zmení, dokladanie prestane.
+   */
   async function dokladaj(vsetko = false) {
     if (samoBezi) return
     samoBezi = true
+    if (vsetko) spat = [...spat.slice(-399), stav]
     for (;;) {
       const dohra = p.dohraSa?.(stav) === true
       const krok = p.samoStale || dohra || vsetko ? p.samo?.(stav, dohra || vsetko) : undefined
       if (!krok) break
+      const pred = stav
       await pockaj(dohra ? 95 : 260)
-      if (!zije || hotovo) return
-      spat = [...spat.slice(-399), stav]
+      if (!zije || hotovo || stav !== pred) return
       zmen(urob(p, stav, krok))
       if (p.vyhra(stav)) return void vyhra()
       uloz()

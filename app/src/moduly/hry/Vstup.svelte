@@ -45,8 +45,35 @@
   const meno = (c: Clen) => c.meno || txt().spolocne.ja
   const zviera = (i: number) => obrazokZvierata(rodina.find((c) => c.id === miesta[i])?.zviera)
 
+  /** Obťažnosť a voľby, ktoré majú zmysel len proti počítaču, sa pri dvoch hráčoch neponúkajú. */
+  const plati = (id: string) => kolko === 1 || !hra.lenSam?.includes(id)
+
   const spusti = () => hraj(obtaznost, { ...volby }, (hra.hraci ? miesta.slice(0, kolko) : ['']).map((m) => (rodina.some((c) => c.id === m) ? m : '')))
 </script>
+
+{#snippet kolkoHracov()}
+  {#if hra.hraci && hra.hraci.length > 1}
+    <div>
+      <p class="popis-pola">{t.hraci}</p>
+      <Segment popis={t.hraci} hodnota={String(kolko)} zmena={(v) => (kolko = Number(v))} moznosti={hra.hraci.map((n) => ({ id: String(n), text: n === 1 ? (nazvy.sam ?? t.sam) : String(n) }))} />
+    </div>
+  {/if}
+  {#if kolko > 1}
+    <ul class="miesta">
+      {#each { length: kolko } as _, i (i)}
+        <li>
+          <span class="tvar f{[4, 6, 2, 0][i]}">{#if zviera(i)}<img src={zviera(i)} alt="" />{:else}{i + 1}{/if}</span>
+          {#if rodina.length > 0}
+            <select class="pole" aria-label={t.hrac(i + 1)} bind:value={miesta[i]}>
+              <option value="">{t.hrac(i + 1)}</option>
+              {#each rodina as c (c.id)}<option value={c.id} disabled={miesta.slice(0, kolko).includes(c.id) && miesta[i] !== c.id}>{meno(c)}</option>{/each}
+            </select>
+          {:else}<span>{t.hrac(i + 1)}</span>{/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+{/snippet}
 
 <div class="vstup">
   <div class="posuv">
@@ -54,14 +81,15 @@
       <div class="pas"><Titulok {hra} siroky /></div>
       <p class="veta">{nazvy.veta}</p>
 
-      {#if hra.obtaznosti && nazvy.obtaznosti}
+      {#if hra.lenSam}{@render kolkoHracov()}{/if}
+      {#if hra.obtaznosti && nazvy.obtaznosti && plati('obtaznost')}
         <div>
           <p class="popis-pola">{nazvy.obtaznost ?? t.obtaznost}</p>
           <Segment popis={nazvy.obtaznost ?? t.obtaznost} hodnota={obtaznost} zmena={(v) => (obtaznost = v)} moznosti={hra.obtaznosti.map((o) => ({ id: o, text: nazvy.obtaznosti![o]! }))} />
         </div>
       {/if}
 
-      {#each hra.volby ?? [] as v (v.id)}
+      {#each (hra.volby ?? []).filter((v) => plati(v.id)) as v (v.id)}
         {@const n = nazvy.volby![v.id]!}
         <div>
           <p class="popis-pola">{n['nazov']}</p>
@@ -82,27 +110,7 @@
         </div>
       {/each}
 
-      {#if hra.hraci && hra.hraci.length > 1}
-        <div>
-          <p class="popis-pola">{t.hraci}</p>
-          <Segment popis={t.hraci} hodnota={String(kolko)} zmena={(v) => (kolko = Number(v))} moznosti={hra.hraci.map((n) => ({ id: String(n), text: n === 1 ? (nazvy.sam ?? t.sam) : String(n) }))} />
-        </div>
-      {/if}
-      {#if kolko > 1}
-        <ul class="miesta">
-          {#each { length: kolko } as _, i (i)}
-            <li>
-              <span class="tvar f{[4, 6, 2, 0][i]}">{#if zviera(i)}<img src={zviera(i)} alt="" />{:else}{i + 1}{/if}</span>
-              {#if rodina.length > 0}
-                <select class="pole" aria-label={t.hrac(i + 1)} bind:value={miesta[i]}>
-                  <option value="">{t.hrac(i + 1)}</option>
-                  {#each rodina as c (c.id)}<option value={c.id} disabled={miesta.slice(0, kolko).includes(c.id) && miesta[i] !== c.id}>{meno(c)}</option>{/each}
-                </select>
-              {:else}<span>{t.hrac(i + 1)}</span>{/if}
-            </li>
-          {/each}
-        </ul>
-      {/if}
+      {#if !hra.lenSam}{@render kolkoHracov()}{/if}
 
       {#if najlepsi !== undefined}
         <p class="najlepsi cisla"><img src={obrazok('pochvala-super')} alt="" /><span>{t.najlepsi(slovom(najlepsi))}</span></p>
