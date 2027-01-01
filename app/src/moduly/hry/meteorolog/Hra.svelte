@@ -2,7 +2,6 @@
 <!-- Meteorológ: dielňa počasia, atlas oblakov, predpovedanie, bezpečie v búrke a kvíz. -->
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { jadro } from '../../../lib/app.svelte'
   import Kviz from '../objavy/Kviz.svelte'
   import MapaUloh from '../objavy/MapaUloh.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
@@ -10,6 +9,7 @@
   import { zbierka } from '../objavy/zbierka.svelte'
   import { zivaSlucka } from '../pohyb'
   import { htxt } from '../texty.svelte'
+  import { uklad } from '../ulozene'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import CoPride from './CoPride.svelte'
   import Dielna from './Dielna.svelte'
@@ -22,23 +22,25 @@
 
   const obsah = new Obsah<ObsahMeteorologa>('meteorolog')
   const t = $derived(htxt().meteorolog)
-  const POSTUP = 'm17.meteorolog'
   type Kde = 'uvod' | 'ulohy' | 'dielna' | 'oblaky' | 'pride' | 'burka' | 'kviz'
   let kde = $state<Kde>('uvod')
   let stav = $state<'caka' | 'je' | 'zlyhalo'>('caka')
   let uloha = $state<number>()
   let hadanie = $state(false)
   let hotove = $state.raw<readonly string[]>([])
+  const postup = uklad('m17.meteorolog', (x) => {
+    if (Array.isArray(x)) hotove = [...new Set([...hotove, ...MENO_ULOH.filter((i) => x.includes(i))])]
+  })
 
   onMount(() => {
     pripravZvuky()
     obsah.priprav().then(() => (stav = 'je'), (chyba: unknown) => (console.error(chyba), (stav = 'zlyhalo')))
-    void jadro().nastavenia.nacitajZariadenie<unknown>(POSTUP, []).then((x) => (hotove = [...new Set([...hotove, ...(Array.isArray(x) ? MENO_ULOH.filter((i) => x.includes(i)) : [])])])).catch(() => {})
+    void postup.nacitaj()
   })
   function splnil(id: string) {
     if (hotove.includes(id)) return
     hotove = [...hotove, id]
-    void jadro().nastavenia.nastavZariadenie(POSTUP, hotove).catch(() => {})
+    void postup.uloz(() => hotove)
   }
   const otvor = (k: Kde) => ((kde = k), zahraj('vyber'))
   const otvorDielnu = (i: number | undefined) => ((uloha = i), otvor('dielna'))

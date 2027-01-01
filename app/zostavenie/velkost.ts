@@ -24,7 +24,8 @@ const ZNAK_CASTI = /(^|\/)(menu|blok)-[^/]*\.(webp|svg)$/
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
 export const CASTI: readonly Cast[] = [
   // Bez tohto sa neukáže nič. Na „pomalom 3G“ je každých 40 kB sekunda čakania navyše.
-  { nazov: 'prvá obrazovka (kód a štýly)', patri: (s, vstupne) => vstupne.has(s), strop: 95 },
+  // Ostrá zostava má navyše kľúč na upozornenia (asi 100 bajtov), skúšobná nie; strop počíta s ním.
+  { nazov: 'prvá obrazovka (kód a štýly)', patri: (s, vstupne) => vstupne.has(s), strop: 96 },
   // Pripomienky s jazykovými pravidlami pridali asi 60 kB, Prehľad s textami, kalendármi menín a počasím 30 kB, Dôležité dni
   // s textami piatich jazykov a zdrobneninami 50 kB, Recepty a jedálniček s mierami a časmi v piatich jazykoch 45 kB,
   // zbierka 104 receptov v dvoch jazykoch s čítaním nahlas 51 kB (sťahuje sa len jeden jazyk), Rozpočet so slovníkom kategórií

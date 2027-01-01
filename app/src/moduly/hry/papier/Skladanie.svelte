@@ -215,7 +215,7 @@
       </div>
     {/if}
     <div class="farby" role="group" aria-label={t.farba}>
-      {#each FARBY as f (f)}<button type="button" aria-label="{t.farba} {f}" aria-pressed={vzhlad.farba === f} style:--f={farbaCislo(f, false)} onclick={() => (zmen({ farba: f }), zahraj('vyber'))}></button>{/each}
+      {#each FARBY as f (f)}<button type="button" aria-label="{t.farba}: {htxt().tvorive.farby[`f${f - 1}` as keyof ReturnType<typeof htxt>['tvorive']['farby']]}" aria-pressed={vzhlad.farba === f} style:--f={farbaCislo(f, false)} onclick={() => (zmen({ farba: f }), zahraj('vyber'))}></button>{/each}
       <button type="button" class="vzor {dalsiVzor}" aria-label="{t.vzor}: {t.vzory[vzhlad.vzor]}" style:--f={farbaCislo(vzhlad.farba, false)} onclick={() => (zmen({ vzor: dalsiVzor }), zahraj('otoc'))}></button>
     </div>
     <div class="nastroje">

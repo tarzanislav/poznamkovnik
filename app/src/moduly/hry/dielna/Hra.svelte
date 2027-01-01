@@ -228,6 +228,7 @@
 
   // ─────────── mapa a ukladanie ───────────
 
+  $effect(() => stol.vyssie(kde === 'mapa' ? undefined : () => otvor('mapa')))
   const uloz = () => stol.uloz({ kde, stroje: kde === 'mapa' ? stroje : { ...stroje, [kde]: stroj }, lopta: volna.lopta, kosik: volna.kosik })
 
   async function otvor(kam: Kde) {
