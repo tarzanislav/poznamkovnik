@@ -4123,7 +4123,10 @@ def skuska_y3(s: Skuska) -> None:
     s.over("kedy" not in json.dumps(riadky("zvonenia")), "vybavenie ani premenovanie ďalšie zvonenie nechystá")
     s.over(ovladaj("prijate", adresa=otec.odber["adresa"]) == [], "tomu, kto pridelil, nezazvoní nič")
     na_serveri = (json.dumps(riadky("zvon%")) + stav + json.dumps(prislo[0]["hlavicky"])).lower()
-    s.over(not any(x in na_serveri + prislo[0]["text"].lower() for x in ("krúžok", "kruzok", "lepidlo", "otec", "mama")), "čo to je a od koho, nie je na serveri ani v samotnom upozornení")
+    # Zašifrované okná sú v base64 a tam sa štyri písmená za sebou občas stretnú náhodou; čitateľné meno má okolo seba úvodzovky alebo medzery.
+    meno = re.compile(r"(?<![\w+/=-])(otec|mama)(?![\w+/=-])")
+    vsade = na_serveri + " " + prislo[0]["text"].lower()
+    s.over(not any(x in vsade for x in ("krúžok", "kruzok", "lepidlo")) and not meno.search(vsade), "čo to je a od koho, nie je na serveri ani v samotnom upozornení")
     s.over("pridel" not in na_serveri and [k for k, x in json.loads(stav)["zvonenia"]["zariadenia"].items() if x] == [f"p:{next(k for k, x in riadky('zvoncek-pripomienky:%').items() if x['adresa'] == adresa)}"], "server si poznačil len telefón, ktorému má zazvoniť; kto pridelil a akou vetou, nie")
     mama.dostane(prislo[0]["text"])
     u = cakaj(mama.upozornenia, "upozornenie na telefóne", 20)
