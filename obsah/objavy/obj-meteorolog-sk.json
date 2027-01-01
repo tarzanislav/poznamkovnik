@@ -43,9 +43,9 @@
    "rada": "Treba noc, stojaci vzduch, najviac slabý vietor a vlhkosť 70 až 90 %."
   },
   "inovat": {
-   "nazov": "Inovať",
+   "nazov": "Srieň",
    "text": "To isté ako rosa, len v mraze: para sa mení rovno na ľadové ihličky.",
-   "uloha": "inovať",
+   "uloha": "srieň",
    "rada": "Ako pri rose: noc a stojaci vzduch, ale teplota pod nulou."
   },
   "dazdSoSnehom": {
@@ -83,7 +83,7 @@
   "cirrus": {
    "nazov": "Cirrus",
    "ludovo": "riasa",
-   "text": "Jemné biele vlákna z ľadu, 6 až 12 kilometrov vysoko. Keď ich pribúda, počasie sa často do dňa či dvoch zmení."
+   "text": "Jemné biele vlákna z ľadu, 5 až 13 kilometrov vysoko. Keď ich pribúda, počasie sa často do dňa či dvoch zmení."
   },
   "cirrocumulus": {
    "nazov": "Cirrocumulus",

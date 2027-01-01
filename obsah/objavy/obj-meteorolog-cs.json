@@ -43,9 +43,9 @@
    "rada": "Je potřeba noc, stojící vzduch, nanejvýš slabý vítr a vlhkost 70 až 90 %."
   },
   "inovat": {
-   "nazov": "Jinovatka",
+   "nazov": "Jíní",
    "text": "Totéž co rosa, jen v mrazu: pára se mění rovnou v ledové jehličky.",
-   "uloha": "jinovatku",
+   "uloha": "jíní",
    "rada": "Jako u rosy: noc a stojící vzduch, ale teplota pod nulou."
   },
   "dazdSoSnehom": {
@@ -83,7 +83,7 @@
   "cirrus": {
    "nazov": "Cirrus",
    "ludovo": "řasa",
-   "text": "Jemná bílá vlákna z ledu, 6 až 12 kilometrů vysoko. Když jich přibývá, počasí se často do dne či dvou změní."
+   "text": "Jemná bílá vlákna z ledu, 5 až 13 kilometrů vysoko. Když jich přibývá, počasí se často do dne či dvou změní."
   },
   "cirrocumulus": {
    "nazov": "Cirrocumulus",

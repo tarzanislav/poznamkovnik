@@ -226,7 +226,7 @@
    "veci": {
     "kamen": {
      "nazov": "Gedenkstein",
-     "text": "Die Nazis und ihre Verbündeten ermordeten Millionen Juden und viele Roma. Aus der Slowakei und Tschechien schickten sie Zehntausende in den Tod, 1942 auch auf Beschluss der slowakischen Regierung."
+     "text": "Die Nazis und ihre Verbündeten ermordeten Millionen Juden und viele Roma. Zehntausende wurden aus der Slowakei, 1942 auf Beschluss ihrer Regierung, und aus Tschechien in den Tod verschleppt."
     },
     "zemlanka": {
      "nazov": "Versteck in den Bergen",
@@ -334,7 +334,7 @@
   },
   "biskupstvo": {
    "nazov": "Bistum Prag",
-   "text": "Prag bekam einen eigenen Bischof und wurde zum Mittelpunkt des Landes."
+   "text": "Prag bekam einen eigenen Bischof und wurde zum kirchlichen Mittelpunkt des Landes."
   },
   "stefan": {
    "nazov": "Stephan I., erster König von Ungarn",
@@ -462,7 +462,7 @@
   },
   "lietadlo": {
    "nazov": "Erster Motorflug",
-   "text": "Die Brüder Wright blieben zwölf Sekunden in der Luft."
+   "text": "Das Flugzeug der Brüder Wright blieb zwölf Sekunden in der Luft."
   },
   "padak": {
    "nazov": "Baničs Fallschirm",
@@ -486,7 +486,7 @@
   },
   "mier": {
    "nazov": "Kriegsende in Europa",
-   "text": "Am 8. Mai schwiegen die Waffen. Die Tschechoslowakei wurde erneuert."
+   "text": "Am 8. Mai kapitulierten die deutschen Truppen. Die Tschechoslowakei wurde erneuert."
   },
   "februar": {
    "nazov": "Die Kommunisten übernehmen die Macht",
@@ -712,7 +712,7 @@
     },
     "notebook": {
      "nazov": "Laptop",
-     "text": "Tragbare Computer gab es erst ab den 1980er-Jahren zu kaufen."
+     "text": "Laptops gab es erst ab den 1980er-Jahren zu kaufen."
     },
     "euro": {
      "nazov": "Euromünze",
