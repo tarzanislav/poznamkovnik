@@ -109,8 +109,8 @@
       <path d="M84 62h44v88q-22 14-44 0Z" fill="url(#{u}-veza)" />
       <path d="M84 84q22 12 44 0M84 106q22 12 44 0M84 128q22 12 44 0" fill="none" stroke="#a98d62" stroke-width="1.4" opacity="0.7" />
       <path d="M99 108V95q7-11 14 0v13Z" fill="#ffd064" stroke="#f4e8cd" stroke-width="2.4" />
-      <path d="M78 66q17-16 28-48 11 32 28 48-28 15-56 0Z" fill="url(#{u}-jablko)" />
-      <path d="M106 20V4" stroke="#6b4a2b" stroke-width="2.4" /><path d="M107 3q9-4 20 2-7 3-4 8-9-3-16 0Z" fill="#ffc842" />
+      <path d="M78 66q18-14 28-40 10 26 28 40-28 15-56 0Z" fill="url(#{u}-jablko)" />
+      <path d="M106 28V12" stroke="#6b4a2b" stroke-width="2.4" /><path d="M107 11q9-4 20 2-7 3-4 8-9-3-16 0Z" fill="#ffc842" />
     </g>
     <g filter="url(#{u}-tien)">
       <path d="M146 66 176 79v77l-30-13Z" fill="#7cc4dc" /><path d="M206 66 176 79v77l30-13Z" fill="#3f86ad" /><path d="M146 66 176 53l30 13-30 13Z" fill="#8fc45d" />
