@@ -72,7 +72,9 @@ export const CASTI: readonly Cast[] = [
   // jazykoch asi 10 kB. Kto ho neotvorí, stiahne z neho len texty svojho jazyka.
   // Meteorológ 30 kB aj s textami: krajina s počasím, oblaky počítané zo šumu, predpovedanie.
   // Remeselník 38 kB aj s textami: hrnčiarsky kruh s osvetlením bod po bode, krosná, vyhňa a dvanásť nástrojov.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 735 },
+  // Historik 60 kB aj s textami: 150 stavieb, postáv a predmetov, rieka so sedemnástimi zastávkami a šesť výjavov kreslených v kóde
+  // namiesto obrázkov; stiahne ho len ten, kto ho otvorí.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 830 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
