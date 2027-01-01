@@ -16,6 +16,7 @@
 <script lang="ts">
   import { type Snippet, untrack } from 'svelte'
   import { obrazokZvierata } from '../../../lib/zvierata'
+  import Platno from '../karty/Platno.svelte'
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import Karta from './Karta.svelte'
@@ -121,24 +122,26 @@
 
 <div class="obal">
   <Kresby />
-  <div class="sukno" bind:clientWidth={W} bind:clientHeight={V} style:--kw="{kw}px" style:--kh="{kh}px">
-    <div class="superi" class:traja={superov === 3} style:grid-template-columns="repeat({superov}, minmax(0, 1fr))">{#each hraci.slice(1) as h, i (i)}<div>{@render kto(h, i + 1)}</div>{/each}</div>
-    {#if W > 0}
-      {#if tahaj}<button type="button" class="tahaj" aria-label={t.zasoba(zasoba.length)} onclick={tahaj} style:transform="translate({W / 2 - kw * (kopaPodlaHraca ? 1.75 : 1.16)}px, {stredY - kh / 2}px)"></button>{/if}
-      {#each BALIK as k (k)}
-        {@const m = miesta.get(k)!}
-        {@const moja = m.ruka === true}
-        {@const ide = moja && hratelne.includes(k)}
-        <button
-          type="button" class="karta" class:ide class:nejde={moja && naTahu === 0 && !ide} class:leti={leti.has(k)} class:zlata={zlata === k} tabindex={moja ? 0 : -1} aria-hidden={m.licom ? undefined : true} aria-label={m.licom ? meno(k) : undefined}
-          aria-disabled={moja && !ide ? true : undefined} style:transform={rozdane ? `translate(${m.x}px, ${m.y}px) rotate(${m.r}deg) scale(${m.m})` : `translate(${W / 2 - kw / 2}px, ${stredY - kh / 2}px)`}
-          style:z-index={m.z + (leti.has(k) ? 200 : 0)} style:visibility={m.vidno || leti.has(k) ? undefined : 'hidden'} style:pointer-events={moja ? undefined : 'none'} onclick={() => moja && hraj(k)}
-        ><span class="telo">{#key m.licom}<span class="strana"><Karta {k} licom={m.licom} /></span>{/key}</span></button>
-      {/each}
-      <div class="stred" style:top="{stredY + kh * (kopaPodlaHraca ? 0.76 : 0.5) + 10}px">{@render stred?.()}</div>
-      <div class="pod" style:bottom="{kh + 40}px">{@render podKartami?.()}</div>
-    {/if}
-  </div>
+  <Platno>
+    <div class="sukno" bind:clientWidth={W} bind:clientHeight={V} style:--kw="{kw}px" style:--kh="{kh}px">
+      <div class="superi" class:traja={superov === 3} style:grid-template-columns="repeat({superov}, minmax(0, 1fr))">{#each hraci.slice(1) as h, i (i)}<div>{@render kto(h, i + 1)}</div>{/each}</div>
+      {#if W > 0}
+        {#if tahaj}<button type="button" class="tahaj" aria-label={t.zasoba(zasoba.length)} onclick={tahaj} style:transform="translate({W / 2 - kw * (kopaPodlaHraca ? 1.75 : 1.16)}px, {stredY - kh / 2}px)"></button>{/if}
+        {#each BALIK as k (k)}
+          {@const m = miesta.get(k)!}
+          {@const moja = m.ruka === true}
+          {@const ide = moja && hratelne.includes(k)}
+          <button
+            type="button" class="karta" class:ide class:nejde={moja && naTahu === 0 && !ide} class:leti={leti.has(k)} class:zlata={zlata === k} tabindex={moja ? 0 : -1} aria-hidden={m.licom ? undefined : true} aria-label={m.licom ? meno(k) : undefined}
+            aria-disabled={moja && !ide ? true : undefined} style:transform={rozdane ? `translate(${m.x}px, ${m.y}px) rotate(${m.r}deg) scale(${m.m})` : `translate(${W / 2 - kw / 2}px, ${stredY - kh / 2}px)`}
+            style:z-index={m.z + (leti.has(k) ? 200 : 0)} style:visibility={m.vidno || leti.has(k) ? undefined : 'hidden'} style:pointer-events={moja ? undefined : 'none'} onclick={() => moja && hraj(k)}
+          ><span class="telo">{#key m.licom}<span class="strana"><Karta {k} licom={m.licom} /></span>{/key}</span></button>
+        {/each}
+        <div class="stred" style:top="{stredY + kh * (kopaPodlaHraca ? 0.76 : 0.5) + 10}px">{@render stred?.()}</div>
+        <div class="pod" style:bottom="{kh + 40}px">{@render podKartami?.()}</div>
+      {/if}
+    </div>
+  </Platno>
   {@render kto(hraci[0]!, 0)}
   <div class="nastroje">{@render nastroje()}</div>
 </div>
@@ -157,24 +160,10 @@
   .sukno {
     position: relative;
     isolation: isolate;
-    flex: 1;
     min-height: 0;
     overflow: hidden;
-    border-radius: 20px;
-    background:
-      radial-gradient(70% 46% at 50% 48%, oklch(100% 0 0 / 0.16), transparent 70%),
-      radial-gradient(140% 120% at 50% 40%, transparent 55%, oklch(15% 0.03 170 / 0.45)),
-      repeating-linear-gradient(48deg, oklch(100% 0 0 / 0.014) 0 1px, transparent 1px 3px),
-      linear-gradient(175deg, oklch(56% calc(0.085 * var(--cs)) 168), oklch(43% calc(0.075 * var(--cs)) 172));
-    box-shadow: inset 0 2px 10px oklch(12% 0.03 170 / 0.45), inset 0 0 0 1px oklch(20% 0.03 170 / 0.35), var(--tien-1);
+    border-radius: 10px;
     touch-action: manipulation;
-  }
-  :global([data-rezim='noc']) .sukno {
-    background:
-      radial-gradient(70% 46% at 50% 48%, oklch(100% 0 0 / 0.07), transparent 70%),
-      radial-gradient(140% 120% at 50% 40%, transparent 50%, oklch(8% 0.02 170 / 0.5)),
-      repeating-linear-gradient(48deg, oklch(100% 0 0 / 0.012) 0 1px, transparent 1px 3px),
-      linear-gradient(175deg, oklch(37% calc(0.06 * var(--cs)) 170), oklch(27% calc(0.05 * var(--cs)) 174));
   }
   .superi {
     position: absolute;
@@ -331,9 +320,6 @@
     .obal {
       display: grid;
       grid-template: 'stol ja' auto 'stol nastroje' 1fr / minmax(0, 1fr) 150px;
-    }
-    .sukno {
-      grid-area: stol;
     }
     .ja {
       grid-area: ja;

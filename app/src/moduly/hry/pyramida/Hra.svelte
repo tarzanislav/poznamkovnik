@@ -9,6 +9,7 @@
   import Karta from '../karty/Karta.svelte'
   import { farba, hodnota, ZNAKY } from '../karty/karty'
   import Kresby from '../karty/Kresby.svelte'
+  import Platno from '../karty/Platno.svelte'
   import { novyZarodok } from '../nahoda'
   import Nastroj from '../Nastroj.svelte'
   import { animuj, malyPohyb, pockaj } from '../pohyb'
@@ -228,30 +229,32 @@
     <Udaj ikona="hodiny" popis={s.cas} hodnota={casom(stol.sekund)} />
     <Udaj popis={htxt().mahjong.ostava} hodnota={ostava} skok />
   </div>
-  <div class="sukno" bind:this={plocha} bind:clientWidth={sirka} bind:clientHeight={vyska} style:--kw="{kw}px" style:--kh="{kh}px">
-    {#if sirka > 0}
-      <button type="button" class="miesto" class:rada={rada === 'zasoba'} data-zasoba aria-label={t.zasoba(stav.zasoba.length)} style:transform="translate({kopy.zasoba}px, {yKop}px) scale({m})" onclick={otocZasobu}>
-        {#if stav.zasoba.length === 0 && stav.odpad.length > 1}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1L4.8 9.2M4.5 4.8v4.5H9" /></svg>{/if}
-      </button>
-      <span class="miesto" style:transform="translate({kopy.odpad}px, {yKop}px) scale({m})" aria-hidden="true"></span>
-      <span class="miesto" style:transform="translate({kopy.odlozene}px, {yKop}px) scale({m})" aria-hidden="true"><b>13</b></span>
-      {#each poradie as k, n (k)}
-        {@const x = miesta.get(k)!}
-        {@const v = vybrata === k}
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <div
-          class="karta" class:vybrata={v} class:zakryta={x.zakryta} class:tichy={stav.odlozene.includes(k)} class:rada={rada === 'zasoba' ? !x.licom && x.z === stav.zasoba.length : rada?.has(k)} data-k={k}
-          style:transform={rozdava ? `translate(${kopy.zasoba}px, ${yKop}px) scale(${m})` : `translate(${x.x}px, ${x.y}px) rotate(${x.uhol}deg) scale(${x.m})`}
-          style:z-index={(leti.has(k) ? 1000 : 0) + x.z} style:transition-delay={oneskorenie && n < KARIET ? `${n * 32}ms` : undefined}
-          style:visibility={x.vidno || hotovo || leti.has(k) ? undefined : 'hidden'}
-          role={x.volna ? 'button' : 'presentation'} tabindex={x.volna ? 0 : undefined} aria-label={x.volna ? menoKarty(k) : undefined} aria-pressed={x.volna ? v : undefined}
-          onclick={() => tukni(k)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && x.volna && (e.preventDefault(), tukni(k))}
-        >
-          <div class="telo">{#key x.licom}<div class="strana"><Karta {k} licom={x.licom} /></div>{/key}</div>
-        </div>
-      {/each}
-    {/if}
-  </div>
+  <Platno>
+    <div class="sukno" bind:this={plocha} bind:clientWidth={sirka} bind:clientHeight={vyska} style:--kw="{kw}px" style:--kh="{kh}px">
+      {#if sirka > 0}
+        <button type="button" class="miesto" class:rada={rada === 'zasoba'} data-zasoba aria-label={t.zasoba(stav.zasoba.length)} style:transform="translate({kopy.zasoba}px, {yKop}px) scale({m})" onclick={otocZasobu}>
+          {#if stav.zasoba.length === 0 && stav.odpad.length > 1}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1L4.8 9.2M4.5 4.8v4.5H9" /></svg>{/if}
+        </button>
+        <span class="miesto" style:transform="translate({kopy.odpad}px, {yKop}px) scale({m})" aria-hidden="true"></span>
+        <span class="miesto" style:transform="translate({kopy.odlozene}px, {yKop}px) scale({m})" aria-hidden="true"><b>13</b></span>
+        {#each poradie as k, n (k)}
+          {@const x = miesta.get(k)!}
+          {@const v = vybrata === k}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+          <div
+            class="karta" class:vybrata={v} class:zakryta={x.zakryta} class:tichy={stav.odlozene.includes(k)} class:rada={rada === 'zasoba' ? !x.licom && x.z === stav.zasoba.length : rada?.has(k)} data-k={k}
+            style:transform={rozdava ? `translate(${kopy.zasoba}px, ${yKop}px) scale(${m})` : `translate(${x.x}px, ${x.y}px) rotate(${x.uhol}deg) scale(${x.m})`}
+            style:z-index={(leti.has(k) ? 1000 : 0) + x.z} style:transition-delay={oneskorenie && n < KARIET ? `${n * 32}ms` : undefined}
+            style:visibility={x.vidno || hotovo || leti.has(k) ? undefined : 'hidden'}
+            role={x.volna ? 'button' : 'presentation'} tabindex={x.volna ? 0 : undefined} aria-label={x.volna ? menoKarty(k) : undefined} aria-pressed={x.volna ? v : undefined}
+            onclick={() => tukni(k)} onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && x.volna && (e.preventDefault(), tukni(k))}
+          >
+            <div class="telo">{#key x.licom}<div class="strana"><Karta {k} licom={x.licom} /></div>{/key}</div>
+          </div>
+        {/each}
+      {/if}
+    </div>
+  </Platno>
   <div class="nastroje">
     <Nastroj ikona="spat" text={s.vratit} klik={vrat} vypnute={spat.length === 0 || hotovo} />
     <Nastroj ikona="pomoc" text={s.pomoc} klik={porad} vypnute={hotovo || hlada} />
@@ -272,31 +275,13 @@
     justify-content: center;
     gap: 8px;
   }
-  /* Púštny večer: pieskový stôl so svetlom nad vrcholom, aby sa líšil od zelených stolov. */
   .sukno {
-    --s1: oklch(70% calc(0.085 * var(--cs)) 62);
-    --s2: oklch(47% calc(0.085 * var(--cs)) 38);
     position: relative;
     isolation: isolate;
-    flex: 1;
     min-height: 0;
     overflow: hidden;
-    border-radius: 20px;
-    background:
-      radial-gradient(75% 48% at 50% 0%, oklch(94% calc(0.07 * var(--cs)) 85 / 0.5), transparent 72%),
-      radial-gradient(140% 120% at 50% 40%, transparent 55%, oklch(18% 0.04 30 / 0.45)),
-      repeating-linear-gradient(48deg, oklch(100% 0 0 / 0.02) 0 1px, transparent 1px 3px),
-      linear-gradient(178deg, var(--s1), var(--s2));
-    box-shadow: inset 0 2px 10px oklch(15% 0.04 35 / 0.45), inset 0 0 0 1px oklch(22% 0.04 35 / 0.35), var(--tien-1);
+    border-radius: 10px;
     touch-action: manipulation;
-  }
-  :global([data-rezim='noc']) .sukno {
-    --s1: oklch(41% calc(0.06 * var(--cs)) 50);
-    --s2: oklch(27% calc(0.05 * var(--cs)) 30);
-    background:
-      radial-gradient(75% 48% at 50% 0%, oklch(80% calc(0.07 * var(--cs)) 80 / 0.24), transparent 72%),
-      radial-gradient(140% 120% at 50% 40%, transparent 50%, oklch(9% 0.02 30 / 0.5)),
-      linear-gradient(178deg, var(--s1), var(--s2));
   }
   .miesto,
   .karta {
@@ -314,8 +299,8 @@
     place-items: center;
     padding: 0;
     border: 0;
-    background: oklch(20% 0.04 35 / 0.2);
-    box-shadow: inset 0 0 0 1.5px oklch(100% 0 0 / 0.3), inset 0 2px 5px oklch(15% 0.04 35 / 0.35);
+    background: oklch(20% 0.03 150 / 0.2);
+    box-shadow: inset 0 0 0 1.5px oklch(100% 0 0 / 0.3), inset 0 2px 5px oklch(12% 0.03 150 / 0.35);
     color: oklch(100% 0 0 / 0.55);
   }
   .miesto b {
@@ -350,7 +335,7 @@
     transition: transform var(--rychlo) var(--krivka);
   }
   .strana {
-    box-shadow: 0 1px 2px rgb(30 12 4 / 0.34), 0 3px 7px rgb(30 12 4 / 0.2);
+    box-shadow: 0 1px 2px rgb(8 20 12 / 0.34), 0 3px 7px rgb(8 20 12 / 0.2);
     animation: otoc calc(var(--pohyb) * 0.83) var(--krivka);
   }
   /* Zakrytá karta je v tieni, voľná svieti. */
@@ -358,7 +343,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: oklch(30% 0.05 40 / 0.34);
+    background: oklch(26% 0.04 150 / 0.36);
     content: '';
     opacity: 0;
     pointer-events: none;
@@ -371,7 +356,7 @@
     transform: translateY(-9%) scale(1.05);
   }
   .vybrata .strana {
-    box-shadow: 0 0 0 3px #ffe27a, 0 10px 18px rgb(30 12 4 / 0.45);
+    box-shadow: 0 0 0 3px #ffe27a, 0 10px 18px rgb(8 20 12 / 0.45);
   }
   .karta.rada::after {
     position: absolute;
@@ -396,9 +381,6 @@
     .stol {
       display: grid;
       grid-template: 'stol udaje' auto 'stol nastroje' 1fr / minmax(0, 1fr) 112px;
-    }
-    .sukno {
-      grid-area: stol;
     }
     .udaje {
       grid-area: udaje;

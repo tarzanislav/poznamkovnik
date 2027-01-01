@@ -65,8 +65,12 @@
     width: 100%;
     height: 100%;
   }
+  /* Svetlý okraj okolo rubu: karty v kope a na zelenom stole sa od seba odlíšia. */
   img {
-    object-fit: cover;
+    box-sizing: border-box;
+    padding: calc(var(--kw) * 0.04);
+    border-radius: inherit;
+    object-fit: fill;
   }
   text {
     fill: var(--z);

@@ -1,12 +1,11 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Pozadie záhrady a to, čo v nej žije: oblaky, hojdajúci sa konár, motýle, vtáčik, svetlušky, sneh a lístie. Maľuje sa
-     do plátna raz (kresli.ts); keď pribudne hra-zahrada-den.webp a -noc.webp, ukáže sa namiesto maľby. -->
+     do plátna raz (kresli.ts). Jeden maľovaný obrázok by nevedel štyri obdobia ani miesta záhonov, preto kreslí kód. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
-  import { obrazokHry } from '../obrazky'
   import { malyPohyb } from '../pohyb'
-  import { type Obdobie, konar, oblak, obloha, rozmery, zahon, zem } from './kresli'
+  import { type Obdobie, konar, oblak, obloha, rozmery, zem } from './kresli'
   import type { CastDna } from './logika'
 
   let {
@@ -20,7 +19,6 @@
   } = $props()
 
   const r = $derived(rozmery(w, h))
-  const malba = $derived(obrazokHry(`zahrada-${cast === 'noc' ? 'noc' : 'den'}`))
   const pokoj = malyPohyb()
 
   /** Plátno v bodoch obrazovky, ostré najviac dvojnásobne. */
@@ -63,28 +61,21 @@
 </script>
 
 <div class="scena {cast} {obdobie}" class:stoji>
-  {#if malba}
-    <img class="malba" src={malba} alt="" draggable="false" />
-    <canvas class="vrstva" {@attach kresli(w, h, (k) => zahony.forEach((z, i) => zahon(k, z.x, z.y, z.rx, obdobie, 40 + i)))} style:filter={cast === 'noc' ? 'brightness(0.62)' : null}></canvas>
-  {:else}
-    <canvas class="vrstva obloha" {@attach kresli(w, r.obzor + 4, (k) => obloha(k, w, r.obzor + 4, cast))} style:height="{r.obzor + 4}px"></canvas>
-    {#if cast === 'noc'}
-      {#each { length: 9 } as _, i (i)}<span class="hviezda" style:left="{nahodne(i, 1) * 96 + 2}%" style:top="{nahodne(i, 2) * r.obzor * 0.6}px" style:animation-delay="{-nahodne(i, 3) * 5}s"></span>{/each}
-    {/if}
-    {#each [[0.02, 0.05, 1, 95, 3], [0.62, 0.2, 0.66, 130, 9], [0.36, 0.42, 0.5, 160, 14]] as [x, y, m, trva, z] (z)}
-      <canvas class="oblak" {@attach kresli(mrak, mrak * 0.46, (k) => oblak(k, mrak, mrak * 0.46, z!, cast))} style:width="{mrak * m!}px" style:height="{mrak * 0.46 * m!}px" style:left="{x! * 100}%" style:top="{y! * r.obzor}px" style:--kam="{w * 0.34}px" style:animation-duration="{trva}s"></canvas>
-    {/each}
-    {#if cast === 'den' && !pokoj}
-      <span class="vtak" style:top="{r.obzor * 0.42}px" style:--sirka="{w}px"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M20 11C15 3 8 2 2 5c7 0 12 3 18 8ZM20 11c5-8 12-9 18-6-7 0-12 3-18 8Z" /></svg></span>
-    {/if}
-    <canvas class="vrstva" {@attach kresli(w, h, (k) => zem(k, w, h, cast, obdobie, zahony))}></canvas>
+  <canvas class="vrstva obloha" {@attach kresli(w, r.obzor + 4, (k) => obloha(k, w, r.obzor + 4, cast))} style:height="{r.obzor + 4}px"></canvas>
+  {#if cast === 'noc'}
+    {#each { length: 9 } as _, i (i)}<span class="hviezda" style:left="{nahodne(i, 1) * 96 + 2}%" style:top="{nahodne(i, 2) * r.obzor * 0.6}px" style:animation-delay="{-nahodne(i, 3) * 5}s"></span>{/each}
   {/if}
+  {#each [[0.02, 0.05, 1, 95, 3], [0.62, 0.2, 0.66, 130, 9], [0.36, 0.42, 0.5, 160, 14]] as [x, y, m, trva, z] (z)}
+    <canvas class="oblak" {@attach kresli(mrak, mrak * 0.46, (k) => oblak(k, mrak, mrak * 0.46, z!, cast))} style:width="{mrak * m!}px" style:height="{mrak * 0.46 * m!}px" style:left="{x! * 100}%" style:top="{y! * r.obzor}px" style:--kam="{w * 0.34}px" style:animation-duration="{trva}s"></canvas>
+  {/each}
+  {#if cast === 'den' && !pokoj}
+    <span class="vtak" style:top="{r.obzor * 0.42}px" style:--sirka="{w}px"><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M20 11C15 3 8 2 2 5c7 0 12 3 18 8ZM20 11c5-8 12-9 18-6-7 0-12 3-18 8Z" /></svg></span>
+  {/if}
+  <canvas class="vrstva" {@attach kresli(w, h, (k) => zem(k, w, h, cast, obdobie, zahony))}></canvas>
 
   {@render children()}
 
-  {#if !malba}
-    <canvas class="konar" {@attach kresli(vetva, vetva * 0.62, (k) => konar(k, vetva, vetva * 0.62, cast, obdobie))} style:width="{vetva}px" style:height="{vetva * 0.62}px"></canvas>
-  {/if}
+  <canvas class="konar" {@attach kresli(vetva, vetva * 0.62, (k) => konar(k, vetva, vetva * 0.62, cast, obdobie))} style:width="{vetva}px" style:height="{vetva * 0.62}px"></canvas>
   {#if !pokoj}
     {#each { length: motylov } as _, i (i)}
       <span class="motyl m{i}" {@attach poletuje(i)} aria-hidden="true">
@@ -103,8 +94,7 @@
 
 <style>
   .scena,
-  .vrstva,
-  .malba {
+  .vrstva {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -115,9 +105,6 @@
     overflow: hidden;
     border-radius: inherit;
     filter: var(--cf);
-  }
-  .malba {
-    object-fit: cover;
   }
   .obloha {
     bottom: auto;
