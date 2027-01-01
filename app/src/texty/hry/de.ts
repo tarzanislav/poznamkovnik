@@ -60,6 +60,11 @@ export const de: TextyHier = {
       pravidla: ['In jeder Zeile, jeder Spalte und jedem umrandeten Feld steht jede Zahl genau einmal.', 'Tippe auf ein Kästchen und dann auf eine Zahl; mit dem Bleistift schreibst du kleine Notizen.', 'Jedes Sudoku hat genau eine Lösung und geht ohne Raten auf.'],
       obtaznosti: { deti: 'Für Kinder', lahka: 'Leicht', stredna: 'Mittel', tazka: 'Schwer', majster: 'Meister' },
     },
+    ovocie: {
+      nazov: 'Obstwiese',
+      veta: 'Füge gleiches Obst zusammen, bis eine Melone wächst.',
+      pravidla: ['Wische oder drück eine Pfeiltaste, und die ganze Kiste rutscht in diese Richtung.', 'Zwei gleiche Früchte werden zur nächsten in der Reihe; die Reihe siehst du neben der Kiste.', 'Nach jedem Zug kommen neue Heidelbeeren dazu, manchmal Kirschen.', 'Mehrere Paare in einem Zug bringen Extrapunkte, und zwei Melonen wandern in den Korb.', 'Das Spiel endet, wenn die Kiste voll ist und nichts mehr zusammenpasst.'],
+    },
     pexeso: {
       nazov: 'Paare finden',
       veta: 'Drehe zwei Karten um und finde gleiche Bilder.',
@@ -158,6 +163,17 @@ export const de: TextyHier = {
     zadane: 'vorgegeben',
     chyba: 'passt nicht',
     cislice: 'Zahlen',
+  },
+  ovocie: {
+    ovocie: { cucoriedky: 'Heidelbeeren', ceresne: 'Kirschen', jahoda: 'Erdbeere', slivka: 'Pflaume', citron: 'Zitrone', pomaranc: 'Orange', jablko: 'Apfel', hruska: 'Birne', hrozno: 'Trauben', ananas: 'Ananas', melon: 'Melone' },
+    debnicka: 'Obstkiste. Mit den Pfeiltasten verschiebst du sie.',
+    rad: 'So wächst das Obst',
+    policko: (riadok, stlpec, co) => `Zeile ${riadok}, Spalte ${stlpec}: ${co}`,
+    zber: 'Melonen sind im Korb',
+    kos: 'Korb',
+    plno: 'Die Kiste ist voll',
+    najvacsie: (co) => `Größte Frucht: ${co}`,
+    kosov: (n) => `Volle Körbe: ${n}`,
   },
   pexeso: {
     dvojice: 'Paare',

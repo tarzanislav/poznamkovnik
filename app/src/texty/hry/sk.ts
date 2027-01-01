@@ -61,6 +61,11 @@ export const sk = {
       pravidla: ['V každom riadku, stĺpci a ohraničenom poli je každé číslo práve raz.', 'Ťukni na políčko a potom na číslo; s ceruzkou si píšeš malé poznámky.', 'Každé sudoku má jediné riešenie, dá sa vylúštiť bez hádania.'],
       obtaznosti: { deti: 'Detské', lahka: 'Ľahké', stredna: 'Stredné', tazka: 'Ťažké', majster: 'Majster' },
     },
+    ovocie: {
+      nazov: 'Ovocný sad',
+      veta: 'Spájaj rovnaké ovocie, až dopestuješ melón.',
+      pravidla: ['Potiahni prstom alebo stlač šípku a celá debnička sa posunie tým smerom.', 'Dve rovnaké ovocia sa spoja na ďalšie v rade; rad vidíš pri debničke.', 'Po každom ťahu pribudnú nové čučoriedky, občas čerešne.', 'Viac spojení jedným ťahom dáva body navyše a dva melóny sa zozbierajú do koša.', 'Hra sa skončí, keď je debnička plná a nič sa už nespojí.'],
+    },
     pexeso: {
       nazov: 'Pexeso',
       veta: 'Otoč dve karty a nájdi rovnaké obrázky.',
@@ -159,6 +164,17 @@ export const sk = {
     zadane: 'zadané',
     chyba: 'nesedí',
     cislice: 'Čísla',
+  },
+  ovocie: {
+    ovocie: { cucoriedky: 'čučoriedky', ceresne: 'čerešne', jahoda: 'jahoda', slivka: 'slivka', citron: 'citrón', pomaranc: 'pomaranč', jablko: 'jablko', hruska: 'hruška', hrozno: 'hrozno', ananas: 'ananás', melon: 'melón' },
+    debnicka: 'Debnička s ovocím. Posúva sa šípkami.',
+    rad: 'Ako ovocie rastie',
+    policko: (riadok: number, stlpec: number, co: string) => `Riadok ${riadok}, stĺpec ${stlpec}: ${co}`,
+    zber: 'melóny sú v koši',
+    kos: 'Kôš',
+    plno: 'Debnička je plná',
+    najvacsie: (co: string) => `Najväčšie, čo vyrástlo: ${co}`,
+    kosov: (n: number) => `Plných košov: ${n}`,
   },
   pexeso: {
     dvojice: 'Dvojice',

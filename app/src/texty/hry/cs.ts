@@ -60,6 +60,11 @@ export const cs: TextyHier = {
       pravidla: ['V každém řádku, sloupci a ohraničeném poli je každé číslo právě jednou.', 'Ťukni na políčko a pak na číslo; s tužkou si píšeš malé poznámky.', 'Každé sudoku má jediné řešení, jde vyluštit bez hádání.'],
       obtaznosti: { deti: 'Dětské', lahka: 'Lehké', stredna: 'Střední', tazka: 'Těžké', majster: 'Mistr' },
     },
+    ovocie: {
+      nazov: 'Ovocný sad',
+      veta: 'Spojuj stejné ovoce, až vypěstuješ meloun.',
+      pravidla: ['Potáhni prstem nebo stiskni šipku a celá bedýnka se posune tím směrem.', 'Dva stejné plody se spojí v další v řadě; řadu vidíš u bedýnky.', 'Po každém tahu přibudou nové borůvky, občas třešně.', 'Víc spojení jedním tahem dává body navíc a dva melouny putují do koše.', 'Hra končí, když je bedýnka plná a nic už se nespojí.'],
+    },
     pexeso: {
       nazov: 'Pexeso',
       veta: 'Otoč dvě karty a najdi stejné obrázky.',
@@ -158,6 +163,17 @@ export const cs: TextyHier = {
     zadane: 'zadané',
     chyba: 'nesedí',
     cislice: 'Čísla',
+  },
+  ovocie: {
+    ovocie: { cucoriedky: 'borůvky', ceresne: 'třešně', jahoda: 'jahoda', slivka: 'švestka', citron: 'citron', pomaranc: 'pomeranč', jablko: 'jablko', hruska: 'hruška', hrozno: 'hrozny', ananas: 'ananas', melon: 'meloun' },
+    debnicka: 'Bedýnka s ovocem. Posouvá se šipkami.',
+    rad: 'Jak ovoce roste',
+    policko: (riadok, stlpec, co) => `Řádek ${riadok}, sloupec ${stlpec}: ${co}`,
+    zber: 'melouny jsou v koši',
+    kos: 'Koš',
+    plno: 'Bedýnka je plná',
+    najvacsie: (co) => `Největší, co vyrostlo: ${co}`,
+    kosov: (n) => `Plných košů: ${n}`,
   },
   pexeso: {
     dvojice: 'Dvojice',

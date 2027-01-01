@@ -60,6 +60,11 @@ export const en: TextyHier = {
       pravidla: ['Every row, column and outlined box contains each number exactly once.', 'Tap a square and then a number; with the pencil you write small notes.', 'Every sudoku has a single solution and needs no guessing.'],
       obtaznosti: { deti: 'For kids', lahka: 'Easy', stredna: 'Medium', tazka: 'Hard', majster: 'Master' },
     },
+    ovocie: {
+      nazov: 'Fruit orchard',
+      veta: 'Join matching fruit until you grow a watermelon.',
+      pravidla: ['Swipe or press an arrow key and the whole crate slides that way.', 'Two of the same fruit join into the next one in the row shown by the crate.', 'Every move brings new blueberries, now and then cherries.', 'Several joins in one move earn extra points, and two watermelons go into the basket.', 'The game ends when the crate is full and nothing can be joined.'],
+    },
     pexeso: {
       nazov: 'Pairs',
       veta: 'Turn over two cards and find matching pictures.',
@@ -158,6 +163,17 @@ export const en: TextyHier = {
     zadane: 'given',
     chyba: 'doesn’t fit',
     cislice: 'Numbers',
+  },
+  ovocie: {
+    ovocie: { cucoriedky: 'blueberries', ceresne: 'cherries', jahoda: 'strawberry', slivka: 'plum', citron: 'lemon', pomaranc: 'orange', jablko: 'apple', hruska: 'pear', hrozno: 'grapes', ananas: 'pineapple', melon: 'watermelon' },
+    debnicka: 'Crate of fruit. Slide it with the arrow keys.',
+    rad: 'How the fruit grows',
+    policko: (riadok, stlpec, co) => `Row ${riadok}, column ${stlpec}: ${co}`,
+    zber: 'watermelons are in the basket',
+    kos: 'Basket',
+    plno: 'The crate is full',
+    najvacsie: (co) => `Biggest fruit grown: ${co}`,
+    kosov: (n) => `Baskets filled: ${n}`,
   },
   pexeso: {
     dvojice: 'Pairs',

@@ -6389,6 +6389,21 @@ def skuska_hry(s: Skuska) -> None:
     cakaj(lambda: kamene() == 60, "dvojica je späť", 5)
     s.ok("mahjong: dvojica zmizne a dá sa vrátiť")
 
+    # Ovocný sad: šípka posunie debničku, ťah sa dá vrátiť a hra počká.
+    otvor("ovocie")
+    hraj()
+    ovocie = lambda: z.s.locator(".debnicka [role=img]").evaluate_all("(k) => k.map((x) => x.getAttribute('aria-label')).sort()")  # noqa: E731
+    cakaj(lambda: len(ovocie()) == 2, "dve ovocia na začiatku", 5)
+    pred = ovocie()
+    for klaves in ("ArrowLeft", "ArrowUp", "ArrowRight"):
+        z.s.keyboard.press(klaves)
+        if z.tl("Vrátiť").is_enabled():
+            break
+    cakaj(lambda: ovocie() != pred, "ovocie sa posunulo", 5)
+    z.tl("Vrátiť").click()
+    cakaj(lambda: ovocie() == pred, "vrátený ťah", 5)
+    s.ok("ovocný sad: šípka posunie debničku a ťah sa dá vrátiť")
+
     # Pexeso: druhá karta otočí ťah.
     otvor("pexeso")
     hraj("12 kariet")
@@ -6414,7 +6429,7 @@ def skuska_hry(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/nastavenia'")
         z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
         cakaj(lambda: z.s.evaluate("document.documentElement.lang") == jazyk, f"jazyk {jazyk}", 5)
-        for hra in ("", "had", "mahjong", "sudoku", "pexeso"):
+        for hra in ("", "had", "mahjong", "sudoku", "pexeso", "ovocie"):
             z.s.evaluate(f"location.hash = '#/hry/{hra}'")
             z.s.locator(".vstup" if hra else ".hry .karta").first.wait_for()
             for sirka in (390, 360, 320):
@@ -6423,7 +6438,7 @@ def skuska_hry(s: Skuska) -> None:
                 zle.extend(f"{jazyk} {hra or 'úvod'}, {sirka} bodov: {x}" for x in z.s.evaluate(VELKE_PISMO))
             if hra and jazyk == "de":
                 z.s.locator(".vstup .dole .hlavne").click()
-                z.s.locator(".stol :is(canvas, .doska, .mriezka)").first.wait_for()
+                z.s.locator(".stol :is(canvas, .doska, .mriezka, .debnicka)").first.wait_for()
                 z.s.wait_for_timeout(300)
                 zle.extend(f"{jazyk} {hra} pri hre: {x}" for x in z.s.evaluate(VELKE_PISMO))
     s.over(zle == [], "dvojnásobné písmo v piatich jazykoch: " + ("všetko sa zmestí" if not zle else "; ".join(sorted(set(zle)))))
