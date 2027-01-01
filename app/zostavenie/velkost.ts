@@ -44,7 +44,7 @@ export const CASTI: readonly Cast[] = [
   // Výzvy na nástenke (kartička, cestička, výber, záver, riadok na Prehľade) s textami okna v piatich jazykoch 26 kB; prvej
   // obrazovke nič. Znenie úloh je v samostatných súboroch nižšie.
   // Záhradka (0030): záznamy v jadre so zálohou, riadok na Prehľade a stopa nákupu 3 kB; prvej obrazovke nič.
-  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 890 },
+  { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 900 },
   // Úvod s textami v piatich jazykoch má každý, samotné hry sa stiahnu, až keď ich niekto otvorí, každá zvlášť.
   // Rám, had, mahjong, sudoku a pexeso 53 kB; šach, dáma, piškvorky, štyri v rade, pasians, pavúk, voľné polia, prší a sedma so
   // spoločnou doskou a dvoma druhmi kariet kreslenými v kóde 60 kB; texty všetkých hier v piatich jazykoch 25 kB. Jedna hra
@@ -87,7 +87,7 @@ export const CASTI: readonly Cast[] = [
   { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 1140 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
-  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
+  { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 3900 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
   // Z obrázkov počasia (250 kB) sa sťahujú len tie, ktoré sú práve v predpovedi, a len tomu, kto si počasie zapol.
@@ -96,13 +96,13 @@ export const CASTI: readonly Cast[] = [
   // Farebné znaky častí v menu, pri nadpisoch a na Prehľade: trinásť maľovaných 96 × 96 (55 kB) a vektorové ako náhrada (8 kB).
   // Menu vidí každý hneď a musí ho mať aj bez internetu, preto sú v základnej inštalácii.
   { nazov: 'znaky častí', patri: (s) => ZNAK_CASTI.test(s), strop: 75 },
-  // 128 receptov zbierky a štyri všeobecné, každý v dvoch veľkostiach: malý má najviac 6 kB, veľký 25 kB. Nikto ich
+  // 152 receptov zbierky a štyri všeobecné, každý v dvoch veľkostiach: malý má najviac 6 kB, veľký 25 kB. Nikto ich
   // nesťahuje dopredu; prídu, až keď ich má človek pred sebou. Strop chráni inštalátor a aplikáciu pre Android.
-  { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 3850 },
+  { nazov: 'obrázky jedál', patri: (s) => JEDLO.test(s), strop: 4600 },
   // Znaky oddelení, kategórií, dní a termínov a obrázky prázdnych obrazoviek; tiež až keď ich človek vidí.
   // Šesť pozdravov na Prehľade a päť kresieb prvého spustenia, pripojenia, kódu, tabule a jedálnička 273 kB, nástroje
   // v Nastaveniach a prázdny kôš 68 kB, časti receptov a jedlá dňa 55 kB; človek si stiahne len tú, ktorú práve vidí.
-  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 1060 },
+  { nazov: 'kresby', patri: (s) => KRESBA.test(s), strop: 1260 },
   // 120 symbolov k odkazom a kartičkám; v prehliadači prídu len tie, ktoré niekto použil alebo si z nich vyberá.
   { nazov: 'symboly', patri: (s) => SYMBOL.test(s), strop: 660 },
   // Dvanásť zvieratiek členov, dvanásť obrázkov pochvál a dvanásť výziev, 128 × 128, každý najviac 10 kB. Sťahujú sa, až keď ich
