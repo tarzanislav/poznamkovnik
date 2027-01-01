@@ -15,6 +15,10 @@
   {
    "id": "cesty",
    "nazov": "On the road"
+  },
+  {
+   "id": "praca",
+   "nazov": "Getting a job"
   }
  ],
  "rady": [
@@ -168,6 +172,38 @@
    ]
   },
   {
+   "id": "vreckovka",
+   "nazov": "Pocket square",
+   "veta": "A straight edge or a single point",
+   "kroky": [
+    {
+     "text": "Lay the square face down and fold it in half, right to left.",
+     "pozn": "It folds best when ironed."
+    },
+    {
+     "text": "Fold it in half again, top to bottom. You get a smaller square."
+    },
+    {
+     "text": "Straight edge: fold both sides back until it is as wide as the pocket.",
+     "pozn": "If it is too long, fold the bottom back too."
+    },
+    {
+     "text": "Slide it into the pocket. Let a straight strip show, about a centimetre."
+    },
+    {
+     "text": "Single point: fold the small square as before and turn a corner up.",
+     "pozn": "Point up the corner that has no loose edges."
+    },
+    {
+     "text": "Fold the left and right corners back."
+    },
+    {
+     "text": "Slide it into the pocket so that one point shows.",
+     "pozn": "It need not match the tie exactly. Colours that go together are enough."
+    }
+   ]
+  },
+  {
    "id": "gombik",
    "nazov": "Sew on a button",
    "veta": "Five minutes and the shirt is saved",
@@ -315,6 +351,64 @@
    ]
   },
   {
+   "id": "dierka",
+   "nazov": "Darn a sock",
+   "veta": "Weave a small patch out of yarn",
+   "kroky": [
+    {
+     "text": "Put a darning mushroom inside the sock, right under the hole.",
+     "pozn": "A tennis ball works too. Pick yarn about as thick as the sock."
+    },
+    {
+     "text": "Sew small stitches around the hole, a little way from the edge.",
+     "pozn": "Do not pull the yarn tight or the sock will pucker."
+    },
+    {
+     "text": "Lay threads across the hole side by side, up and down."
+    },
+    {
+     "text": "Now go across with the needle: over one thread, under the next."
+    },
+    {
+     "text": "On the way back do the opposite. Where you went over, now go under."
+    },
+    {
+     "text": "Carry on until the hole is filled. Weave the end into the sock and cut it.",
+     "pozn": "Do not tie a knot, it would press inside your shoe."
+    }
+   ]
+  },
+  {
+   "id": "topanky",
+   "nazov": "Clean leather shoes",
+   "veta": "Polish protects leather and brings back the shine",
+   "kroky": [
+    {
+     "text": "Stand the shoes on newspaper and take out the laces."
+    },
+    {
+     "text": "Sweep off dust and dry mud with a stiff brush."
+    },
+    {
+     "text": "Wipe off the rest with a damp cloth and let the shoes dry.",
+     "pozn": "Not on a radiator. The leather would go hard and crack."
+    },
+    {
+     "text": "Rub in a thin layer of shoe polish with a cloth.",
+     "pozn": "Match the colour or use a clear one. Never put polish on suede."
+    },
+    {
+     "text": "Wait ten minutes for it to soak in."
+    },
+    {
+     "text": "Buff with a soft brush in short strokes until the leather shines."
+    },
+    {
+     "text": "Put the laces back. Stuff the shoes with crumpled newspaper to keep their shape."
+    }
+   ]
+  },
+  {
    "id": "stol",
    "nazov": "Set the table",
    "veta": "Like in a restaurant, but at home",
@@ -443,6 +537,34 @@
    ]
   },
   {
+   "id": "okna",
+   "nazov": "Wash a window without streaks",
+   "veta": "A squeegee, little foam and a dry blade",
+   "kroky": [
+    {
+     "text": "First wipe the frame and the sill so the dust stays off the glass.",
+     "pozn": "Do not lean out and never climb on the sill. High windows are a job for an adult."
+    },
+    {
+     "text": "Add a few drops of washing-up liquid to a bucket of lukewarm water.",
+     "pozn": "No more than that. Too much foam is what leaves streaks."
+    },
+    {
+     "text": "Wash the whole pane with a sponge, corners too.",
+     "pozn": "Not in direct sun, the water would dry before you wipe it off."
+    },
+    {
+     "text": "Place the squeegee at the top by the edge and pull straight down."
+    },
+    {
+     "text": "Wipe the blade dry after each stroke. Let the next strip overlap the last one a little."
+    },
+    {
+     "text": "Finish the edges and the bottom with a dry cloth."
+    }
+   ]
+  },
+  {
    "id": "kufor",
    "nazov": "Pack a suitcase",
    "veta": "More fits in and nothing creases",
@@ -542,6 +664,136 @@
     {
      "text": "Pull tight. Both parts of each colour lie side by side and the knot is flat.",
      "pozn": "Is it lopsided? Tie the second half the other way. Not for holding loads."
+    }
+   ]
+  },
+  {
+   "id": "balik",
+   "nazov": "Tie up a parcel",
+   "veta": "String in a cross holds it from every side",
+   "kroky": [
+    {
+     "text": "Lay the string lengthwise over the middle of the parcel. Let both ends hang down.",
+     "pozn": "Take plenty: it goes around the length and the width, and you need some for the knot."
+    },
+    {
+     "text": "Turn the parcel over. Hook the ends around each other and lead them to opposite sides."
+    },
+    {
+     "text": "Turn it back. Bring both ends up from the sides to the middle."
+    },
+    {
+     "text": "Wind one end around the string that is already there.",
+     "pozn": "That keeps the cross in place."
+    },
+    {
+     "text": "Pull tight and tie two knots, one on top of the other.",
+     "pozn": "Someone can hold the first knot with a finger while you tie the second."
+    },
+    {
+     "text": "Tie the rest into a bow. The parcel will hold.",
+     "pozn": "Posting it? Ask first whether string is allowed."
+    }
+   ]
+  },
+  {
+   "id": "adresa",
+   "nazov": "Write an address",
+   "veta": "Where the recipient, sender and postcode go",
+   "vzor": [
+    "Alex Example",
+    "12 Example Street",
+    "Exampletown 00000",
+    "Sam Sample",
+    "5 Sample Road",
+    "Sampleton 00000"
+   ],
+   "kroky": [
+    {
+     "text": "At the bottom right, write who it is for: first name and surname."
+    },
+    {
+     "text": "Below the name come the house number and the street.",
+     "pozn": "Some countries put the street first. Copy the address the way you got it."
+    },
+    {
+     "text": "On the last line write the town and the postcode, for example Exampletown 00000.",
+     "pozn": "The order differs from country to country. You will find the postcode on the post office website."
+    },
+    {
+     "text": "At the top left, write your own name and address, smaller. That is the sender.",
+     "pozn": "If it cannot be delivered, it comes back to you. In some countries the sender goes on the back."
+    },
+    {
+     "text": "Stick the stamp in the top right corner.",
+     "pozn": "Sending it abroad? Add the country in capitals below the recipient’s address."
+    },
+    {
+     "text": "A parcel works the same way. Stick the label on the largest side, not over an edge.",
+     "pozn": "Peel off or cross out old labels. Add the recipient’s phone number too."
+    }
+   ]
+  },
+  {
+   "id": "pohovor",
+   "nazov": "Get ready for an interview",
+   "veta": "Being prepared calms the nerves",
+   "kroky": [
+    {
+     "text": "Write down the appointment at once: day, time, place and who to ask for."
+    },
+    {
+     "text": "Look up what the company does and who they want.",
+     "pozn": "Their website and the job ad are enough."
+    },
+    {
+     "text": "Prepare three examples of what you can do.",
+     "pozn": "School, clubs, summer jobs and helping at home all count. Say them out loud."
+    },
+    {
+     "text": "Write down two questions you will ask.",
+     "pozn": "For example: What is a normal day like? Who will train me?"
+    },
+    {
+     "text": "The evening before, get clean clothes, your CV and a pen ready."
+    },
+    {
+     "text": "Check the route in advance and arrive ten minutes early."
+    },
+    {
+     "text": "Silence your phone, say hello and introduce yourself. Answer calmly and honestly.",
+     "pozn": "If you do not understand a question, ask. Say thank you at the end."
+    }
+   ]
+  },
+  {
+   "id": "ziadost",
+   "nazov": "Write an application",
+   "veta": "Works for a cover letter too",
+   "kroky": [
+    {
+     "text": "At the top, write your name, address, phone number and e-mail."
+    },
+    {
+     "text": "Below that, who you are writing to: the company or school and its address."
+    },
+    {
+     "text": "Add the date and say in one line what you are applying for.",
+     "pozn": "For example: Application for a summer job in a bookshop."
+    },
+    {
+     "text": "Start with a greeting. If you know the name, use it.",
+     "pozn": "Otherwise write: Dear Sir or Madam."
+    },
+    {
+     "text": "First paragraph: why you are writing to them. Second: what you can do and how you will help."
+    },
+    {
+     "text": "At the end say thank you, sign off and add your signature."
+    },
+    {
+     "text": "Keep it to one page and let someone else read it.",
+     "pozn": "Another pair of eyes finds mistakes you miss. Then save it as a PDF."
     }
    ]
   }

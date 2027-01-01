@@ -15,6 +15,10 @@
   {
    "id": "cesty",
    "nazov": "Na cesty"
+  },
+  {
+   "id": "praca",
+   "nazov": "Do práce"
   }
  ],
  "rady": [
@@ -168,6 +172,38 @@
    ]
   },
   {
+   "id": "vreckovka",
+   "nazov": "Kapesníček do saka",
+   "veta": "Rovný okraj, nebo jeden cíp",
+   "kroky": [
+    {
+     "text": "Kapesníček polož rubem nahoru a přelož ho napůl, zprava doleva.",
+     "pozn": "Vyžehlený se skládá nejlíp."
+    },
+    {
+     "text": "Ještě jednou napůl, shora dolů. Vznikne čtverec."
+    },
+    {
+     "text": "Rovný okraj: oba boky ohni dozadu, aby byl široký jako kapsa.",
+     "pozn": "Když je moc dlouhý, ohni dozadu i spodek."
+    },
+    {
+     "text": "Zasuň ho do kapsy. Ať vykukuje rovný proužek, asi centimetr."
+    },
+    {
+     "text": "Jeden cíp: slož ho na čtverec jako předtím a otoč rohem nahoru.",
+     "pozn": "Nahoru patří roh, na kterém nejsou volné okraje."
+    },
+    {
+     "text": "Levý i pravý roh ohni dozadu."
+    },
+    {
+     "text": "Zasuň ho do kapsy tak, aby vykukoval jeden cíp.",
+     "pozn": "S kravatou nemusí být stejný. Stačí, když barvy ladí."
+    }
+   ]
+  },
+  {
    "id": "gombik",
    "nazov": "Přišít knoflík",
    "veta": "Pět minut a košile je zachráněná",
@@ -315,6 +351,64 @@
    ]
   },
   {
+   "id": "dierka",
+   "nazov": "Zašít díru na ponožce",
+   "veta": "Z nitě utkáš malou záplatu",
+   "kroky": [
+    {
+     "text": "Do ponožky vlož dřevěný hříbek, rovnou pod díru.",
+     "pozn": "Poslouží i tenisák. Nit vyber podobně silnou jako ponožka."
+    },
+    {
+     "text": "Kolem díry udělej drobné stehy, kousek od okraje.",
+     "pozn": "Nit neutahuj, ponožka by se stáhla."
+    },
+    {
+     "text": "Přes díru natahuj nitky vedle sebe, nahoru a dolů."
+    },
+    {
+     "text": "Pak jdi jehlou napříč: jednu nitku vrchem, druhou spodem."
+    },
+    {
+     "text": "Zpátky to udělej obráceně. Kde šla nit vrchem, jde teď spodem."
+    },
+    {
+     "text": "Pokračuj, dokud není díra plná. Konec provleč látkou a odstřihni.",
+     "pozn": "Uzlík nedělej, v botě by tlačil."
+    }
+   ]
+  },
+  {
+   "id": "topanky",
+   "nazov": "Vyčistit kožené boty",
+   "veta": "Krém kůži chrání a vrátí jí lesk",
+   "kroky": [
+    {
+     "text": "Boty postav na noviny a vytáhni z nich tkaničky."
+    },
+    {
+     "text": "Tvrdším kartáčem smeť prach a suché bláto."
+    },
+    {
+     "text": "Zbytek otři vlhkým hadříkem a nech uschnout.",
+     "pozn": "Na radiátor je nedávej, kůže by tam ztvrdla a popraskala."
+    },
+    {
+     "text": "Hadříkem vetři tenkou vrstvu krému.",
+     "pozn": "Barva má sedět k botě, jinak vezmi bezbarvý. Semiš se krémem nenatírá."
+    },
+    {
+     "text": "Počkej deset minut, ať se krém vsákne."
+    },
+    {
+     "text": "Měkkým kartáčem lešti krátkými tahy, dokud se kůže nezačne lesknout."
+    },
+    {
+     "text": "Navlékni tkaničky. Do bot dej zmačkané noviny, udrží jim tvar."
+    }
+   ]
+  },
+  {
    "id": "stol",
    "nazov": "Prostřít stůl",
    "veta": "Jako v restauraci, i doma",
@@ -443,6 +537,34 @@
    ]
   },
   {
+   "id": "okna",
+   "nazov": "Umýt okno beze šmouh",
+   "veta": "Stěrka, málo pěny a suchá guma",
+   "kroky": [
+    {
+     "text": "Nejdřív otři rám a parapet, aby se prach nedostal na sklo.",
+     "pozn": "Nevyklánej se z okna a nestoupej na parapet. Vysoká okna myje dospělý."
+    },
+    {
+     "text": "Do kbelíku s vlažnou vodou dej pár kapek prostředku na nádobí.",
+     "pozn": "Víc netřeba. Šmouhy dělá právě přebytečná pěna."
+    },
+    {
+     "text": "Houbou umyj celé sklo i rohy.",
+     "pozn": "Ne na přímém slunci, voda by uschla dřív, než ji stáhneš."
+    },
+    {
+     "text": "Stěrku přilož nahoře ke kraji a táhni rovně dolů."
+    },
+    {
+     "text": "Po každém tahu otři gumu dosucha. Další pruh ať kousek překryje předchozí."
+    },
+    {
+     "text": "Kraje a spodek dotři suchým hadříkem."
+    }
+   ]
+  },
+  {
    "id": "kufor",
    "nazov": "Sbalit kufr",
    "veta": "Vejde se víc a nic se nepomačká",
@@ -542,6 +664,136 @@
     {
      "text": "Utáhni. Oba kusy jedné barvy leží vedle sebe, uzel je plochý.",
      "pozn": "Nesedí to a uzel je křivý? Druhou půlku uvaž opačně. Na břemena se nehodí."
+    }
+   ]
+  },
+  {
+   "id": "balik",
+   "nazov": "Převázat balík",
+   "veta": "Provázek křížem drží ze všech stran",
+   "kroky": [
+    {
+     "text": "Provázek polož středem přes balík, po délce. Oba konce nech viset.",
+     "pozn": "Odměř ho radši delší: obejde balík po délce i po šířce a ještě zbude na uzel."
+    },
+    {
+     "text": "Balík otoč vzhůru nohama. Konce zahákni o sebe a každý veď na jinou stranu."
+    },
+    {
+     "text": "Balík otoč zpátky. Oba konce vytáhni ze stran nahoru doprostřed."
+    },
+    {
+     "text": "Jeden konec obtoč kolem provázku, který už na balíku leží.",
+     "pozn": "Tak se kříž neposune."
+    },
+    {
+     "text": "Konce pevně utáhni a uvaž dva uzly na sebe.",
+     "pozn": "První uzel ti může někdo přidržet prstem, než uvážeš druhý."
+    },
+    {
+     "text": "Zbytek uvaž na mašli. Balík drží.",
+     "pozn": "Posíláš ho poštou? Zeptej se předem, jestli může být s provázkem."
+    }
+   ]
+  },
+  {
+   "id": "adresa",
+   "nazov": "Napsat adresu",
+   "veta": "Kam patří příjemce, odesílatel a PSČ",
+   "vzor": [
+    "Jana Vzorová",
+    "Příkladná 12",
+    "000 00 Vzorov",
+    "Petr Ukázka",
+    "Ukázková 5",
+    "000 00 Ukázkov"
+   ],
+   "kroky": [
+    {
+     "text": "Vpravo dole napiš, komu to posíláš: jméno a příjmení."
+    },
+    {
+     "text": "Pod jméno patří ulice a číslo domu.",
+     "pozn": "Když obec nemá ulice, napiš název obce a číslo domu."
+    },
+    {
+     "text": "Na poslední řádek dej PSČ a za něj obec.",
+     "pozn": "PSČ má pět číslic a po třetí je mezera, například 000 00 Vzorov. Najdeš ho na stránkách pošty."
+    },
+    {
+     "text": "Vlevo nahoru napiš menším písmem své jméno a adresu. To je odesílatel.",
+     "pozn": "Když zásilku nedoručí, vrátí se k tobě."
+    },
+    {
+     "text": "Do pravého horního rohu nalep známku.",
+     "pozn": "Do zahraničí přidej pod adresu příjemce název země velkými písmeny."
+    },
+    {
+     "text": "Na balíku je to stejné. Štítek nalep na největší stěnu, ne přes hranu.",
+     "pozn": "Staré štítky z krabice odlep nebo přeškrtni. Přidej i telefon příjemce."
+    }
+   ]
+  },
+  {
+   "id": "pohovor",
+   "nazov": "Připravit se na pohovor",
+   "veta": "S přípravou je tréma menší",
+   "kroky": [
+    {
+     "text": "Termín si hned zapiš: den, hodinu, místo a jméno, za kým jdeš."
+    },
+    {
+     "text": "Podívej se, co firma dělá a koho hledá.",
+     "pozn": "Stačí její stránky a text nabídky."
+    },
+    {
+     "text": "Připrav si tři příklady toho, co umíš.",
+     "pozn": "Počítá se i škola, kroužek, brigáda a pomoc doma. Řekni si je nahlas."
+    },
+    {
+     "text": "Napiš si dvě otázky, které položíš ty.",
+     "pozn": "Například: Jak vypadá běžný den? Kdo mě bude zaučovat?"
+    },
+    {
+     "text": "Večer předem si nachystej čisté oblečení, životopis a pero."
+    },
+    {
+     "text": "Cestu si projdi předem a přijď o deset minut dřív."
+    },
+    {
+     "text": "Ztiš telefon, pozdrav a představ se. Odpovídej klidně a pravdivě.",
+     "pozn": "Když otázce nerozumíš, zeptej se. Na konci poděkuj."
+    }
+   ]
+  },
+  {
+   "id": "ziadost",
+   "nazov": "Napsat žádost",
+   "veta": "Platí i pro motivační dopis",
+   "kroky": [
+    {
+     "text": "Nahoru napiš své jméno, adresu, telefon a e-mail."
+    },
+    {
+     "text": "Pod to, komu píšeš: název firmy nebo školy a její adresu."
+    },
+    {
+     "text": "Přidej datum a jednou větou, o co žádáš.",
+     "pozn": "Například: Žádost o brigádu v knihkupectví."
+    },
+    {
+     "text": "Začni oslovením. Když znáš jméno, použij ho.",
+     "pozn": "Jinak stačí: Vážená paní, vážený pane."
+    },
+    {
+     "text": "První odstavec: proč píšeš právě jim. Druhý: co umíš a čím pomůžeš."
+    },
+    {
+     "text": "Na konec poděkuj, pozdrav a podepiš se."
+    },
+    {
+     "text": "Vejdi se na jednu stranu a dej text někomu přečíst.",
+     "pozn": "Cizí oči najdou chyby, které vlastní přehlédnou. Pak ho ulož jako PDF."
     }
    ]
   }

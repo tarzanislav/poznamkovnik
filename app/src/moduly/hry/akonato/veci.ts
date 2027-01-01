@@ -4,13 +4,14 @@
 import { type Bod, F, fajka, hladka, kruh, obdlz, plocha, pocet, rurka, sipka, svetlejsia, tmavsia, type Tvar, zakaz } from '../kroky/tvary'
 import { type Latka, latka, odrez, ohyb, otoc, prehni, umiestni } from './skladanie'
 
-type Kroky = readonly (() => readonly Tvar[])[]
-const posun = (m: string, t: readonly Tvar[]): Tvar[] => t.map((x) => ({ ...x, m: x.m ? `${m} ${x.m}` : m }))
-const tienPod = (x: number, y: number, rx: number, ry = 12): Tvar => ({ d: kruh(x, y, rx, ry), f: '#2a2145', o: 0.16 })
+/** Kresba ku každému kroku. Niektoré ukazujú vzor v reči používateľa (adresa na obálke), ten príde z obsahu. */
+export type Kroky = readonly ((vzor?: readonly string[]) => readonly Tvar[])[]
+export const posun = (m: string, t: readonly Tvar[]): Tvar[] => t.map((x) => ({ ...x, m: x.m ? `${m} ${x.m}` : m }))
+export const tienPod = (x: number, y: number, rx: number, ry = 12): Tvar => ({ d: kruh(x, y, rx, ry), f: '#2a2145', o: 0.16 })
 /** Kde látka bola pred prehnutím. */
-const stopa = (l: Latka): Tvar[] => l.map((v) => ({ d: `M${v.body.map((b) => b.join(' ')).join('L')}Z`, s: '#6b6788', w: 2, c: '3 6', o: 0.75 }))
-const zvisla = (x: number): [Bod, Bod] => [[x, 0], [x, 220]]
-const vodorovna = (y: number): [Bod, Bod] => [[0, y], [320, y]]
+export const stopa = (l: Latka): Tvar[] => l.map((v) => ({ d: `M${v.body.map((b) => b.join(' ')).join('L')}Z`, s: '#6b6788', w: 2, c: '3 6', o: 0.75 }))
+export const zvisla = (x: number): [Bod, Bod] => [[x, 0], [x, 220]]
+export const vodorovna = (y: number): [Bod, Bod] => [[0, y], [320, y]]
 
 // ───────────── tričko ─────────────
 
@@ -79,7 +80,7 @@ const gombikHore = (x: number, y: number, r = 46, nite = 0): Tvar[] => [
   ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]): Tvar => ({ d: kruh(x + a! * r * 0.24, y + b! * r * 0.24, r * 0.12), f: '#5e1220' })),
   ...(nite > 0 ? [{ d: `M${x - r * 0.24} ${y - r * 0.24}L${x + r * 0.24} ${y + r * 0.24}`, s: NIT, w: 3 + nite * 1.6 }] : []), ...(nite > 1 ? [{ d: `M${x + r * 0.24} ${y - r * 0.24}L${x - r * 0.24} ${y + r * 0.24}`, s: NIT, w: 3 + nite * 1.6 }] : []),
 ]
-const ihla = (x: number, y: number, u: number, k = 1): Tvar[] => posun(`translate(${x} ${y}) rotate(${u}) scale(${k})`, [{ d: 'M0 0 3.5-76C4-88-4-88-3.5-76Z', f: '#dfe6f0', s: '#77879b', w: 1.6 }, { d: 'M0-80V-70', s: '#55637a', w: 2 }])
+export const ihla = (x: number, y: number, u: number, k = 1): Tvar[] => posun(`translate(${x} ${y}) rotate(${u}) scale(${k})`, [{ d: 'M0 0 3.5-76C4-88-4-88-3.5-76Z', f: '#dfe6f0', s: '#77879b', w: 1.6 }, { d: 'M0-80V-70', s: '#55637a', w: 2 }])
 const spodok = (y: number): Tvar[] => [{ d: `M-500 ${y}H820V${y + 15}H-500Z`, f: '#7f9fd6', s: '#4e6ca6', w: 1.8 }, { d: `M-500 ${y + 5}H820`, s: '#a9c1ec', w: 3, o: 0.8 }]
 const gombikBok = (y: number): Tvar[] => [{ d: `M112 ${y}C112 ${y - 15} 208 ${y - 15} 208 ${y}C208 ${y + 13} 112 ${y + 13} 112 ${y}Z`, f: F.cervena, s: '#8f1b2a', w: 2.4 }, { d: `M122 ${y - 4}Q160 ${y - 14} 198 ${y - 4}`, s: '#ffb5b0', w: 4, o: 0.75 }]
 const gombik: Kroky = [
@@ -98,7 +99,7 @@ const CASTI: Readonly<Record<string, string>> = {
   rukavy: 'M104 58 52 92 34 176 62 184 86 118 104 104ZM216 58 268 92 286 176 258 184 234 118 216 104Z', manzety: 'M37 158 31 190 59 198 67 168ZM283 158 289 190 261 198 253 168Z',
   telo: 'M104 52H216V212H104Z', predne: 'M104 62 150 52V212H104ZM216 62 170 52V212H216Z', sedlo: 'M104 52 138 40H182L216 52V74H104Z', golier: 'M132 30 160 58 148 74 118 48ZM188 30 160 58 172 74 202 48Z',
 }
-const kosela = (zvyrazni: string, chrbat = false): Tvar[] => {
+export const kosela = (zvyrazni: string, chrbat = false): Tvar[] => {
   const c = (k: string): Tvar[] => plocha(CASTI[k]!, k === zvyrazni ? '#ffc93d' : KOSELA)
   return [{ d: CASTI.telo! + CASTI.rukavy!, f: '#1b1633', o: 0.2, m: 'translate(3 5)' }, ...c('rukavy'), ...c('manzety'), ...c('telo'), ...(chrbat ? [] : [...c('predne'), { d: 'M150 60H170V212H150Z', f: '#eef4ff', s: '#a9bbdc', w: 1.6 }, { d: [92, 122, 152, 182].map((y) => kruh(160, y, 3.6)).join(''), f: '#8fa4cc' }]), ...(zvyrazni === 'sedlo' || chrbat ? c('sedlo') : []), ...(chrbat ? plocha('M130 32H190L196 48H124Z', zvyrazni === 'golier' ? '#ffc93d' : KOSELA) : c('golier'))]
 }
@@ -141,7 +142,7 @@ const odpad: Kroky = [
 const skvrna = (f: string): Tvar[] => [{ d: 'M78 96C86 80 108 86 118 78 134 72 144 90 138 104 148 118 134 134 120 128 108 140 88 134 86 122 72 118 70 104 78 96Z', f, o: 0.92 }, { d: kruh(150, 84, 5) + kruh(72, 134, 4), f, o: 0.9 }, { d: 'M92 98Q100 90 110 92', s: svetlejsia(f), w: 4, o: 0.5 }]
 const platno = (f: string): Tvar[] => [{ d: 'M26 44C60 30 170 32 188 46 200 90 196 150 186 186 140 200 60 198 28 184 16 140 18 90 26 44Z', f: '#1b1633', o: 0.18, m: 'translate(3 5)' }, ...plocha('M26 44C60 30 170 32 188 46 200 90 196 150 186 186 140 200 60 198 28 184 16 140 18 90 26 44Z', '#f7f3ff'), { d: 'M40 60C36 100 38 140 46 170M172 60C178 100 176 140 168 172', s: '#dad2ec', w: 5 }, ...skvrna(f)]
 const kvapka = (x: number, y: number, k: number, t = ''): Tvar[] => [{ d: 'M0-34C18-10 26 4 26 16A26 26 0 0 1-26 16C-26 4-18-10 0-34Z', f: F.voda, s: '#3b93c4', w: 2, m: `translate(${x} ${y}) scale(${k})` }, { d: 'M-13 16A13 13 0 0 0-4 28', s: F.biela, w: 5, m: `translate(${x} ${y}) scale(${k})` }, ...(t ? [{ t, x, y: y + 16, v: 20, f: '#12486a' }] : [])]
-const saponat: Tvar[] = posun('translate(258 118)', [...plocha('M-28-30C-28-42-14-46-10-52H10C14-46 28-42 28-30V52C28 58 24 60 18 60H-18C-24 60-28 58-28 52Z', '#58b08a'), { d: 'M-9-66H9V-50H-9Z', f: F.biela, s: '#a9b9a9', w: 1.6 }, { d: 'M-18-26V46', s: '#b6e6cd', w: 6, o: 0.8 }, { d: obdlz(-16, -8, 34, 34, 5), f: F.biela }, { d: kruh(-4, 8, 7) + kruh(8, 14, 5) + kruh(7, 1, 4), f: '#9fdcf7', s: '#5aa7cc', w: 1.4 }])
+export const saponat: Tvar[] = posun('translate(258 118)', [...plocha('M-28-30C-28-42-14-46-10-52H10C14-46 28-42 28-30V52C28 58 24 60 18 60H-18C-24 60-28 58-28 52Z', '#58b08a'), { d: 'M-9-66H9V-50H-9Z', f: F.biela, s: '#a9b9a9', w: 1.6 }, { d: 'M-18-26V46', s: '#b6e6cd', w: 6, o: 0.8 }, { d: obdlz(-16, -8, 34, 34, 5), f: F.biela }, { d: kruh(-4, 8, 7) + kruh(8, 14, 5) + kruh(7, 1, 4), f: '#9fdcf7', s: '#5aa7cc', w: 1.4 }])
 const flaky: Kroky = [
   () => [...platno('#e0574a'), ...posun('translate(256 116)', [...plocha('M-34-46C-10-54 18-52 34-44L30 46C10 54-14 54-32 46Z', '#9fb8e6'), { d: 'M-34-20H32', s: '#7d9bd0', w: 3, c: '6 6' }, { d: kruh(0, 14, 13), f: '#cfe0ff', s: '#5f7fbd', w: 2 }]), ...fajka(286, 50, 18)],
   () => [...platno('#b3192c'), ...kvapka(258, 104, 1.35, '❄'), ...zakaz(300, 196, 0).slice(0, 0)],

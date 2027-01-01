@@ -15,8 +15,10 @@ export interface Tvar {
   readonly ostre?: true
   /** Posun, otočenie a mierka (atribút transform). */
   readonly m?: string
-  /** Text v kresbe: len čísla a značky, ktoré sa neprekladajú. */
+  /** Text v kresbe: len čísla a značky, ktoré sa neprekladajú, alebo vzor z obsahu v reči používateľa. */
   readonly t?: string
+  /** Text sa začína v bode `x`; inak je okolo neho vystredený. */
+  readonly zlava?: true
   readonly x?: number
   readonly y?: number
   readonly v?: number

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { TAHY } from '../src/moduly/hry/akonato/kravata'
+import { navrchu } from '../src/moduly/hry/akonato/dom'
 import { KRESBY, najde, RADY } from '../src/moduly/hry/akonato/kresby'
 import { AMBULANCNY_TUHY, ambulancny, draciaSlucka, krivka, OSMICKA, OSMICKA_TUHA, POLOVICA, type Pramen, udalosti } from '../src/moduly/hry/akonato/lano'
 import { type Latka, obsahPlochy, otoc, prehni } from '../src/moduly/hry/akonato/skladanie'
@@ -139,7 +140,7 @@ describe('skladanie látky', () => {
 })
 
 describe('obsah rád', () => {
-  const obsah = (j: string) => JSON.parse(readFileSync(join(import.meta.dirname, `../../obsah/objavy/obj-akonato-${j}.json`), 'utf8')) as { skupiny: { id: string }[]; rady: { id: string; kroky: unknown[] }[] }
+  const obsah = (j: string) => JSON.parse(readFileSync(join(import.meta.dirname, `../../obsah/objavy/obj-akonato-${j}.json`), 'utf8')) as { skupiny: { id: string }[]; rady: { id: string; vzor?: string[]; kroky: { text: string; pozn?: string }[] }[] }
   it('každá rada má v každom jazyku text ku každej kresbe a skupinu, ktorá existuje', () => {
     for (const j of JAZYKY) {
       const o = obsah(j)
@@ -150,8 +151,23 @@ describe('obsah rád', () => {
     for (const r of RADY) expect(skupiny).toContain(r.skupina)
     expect(Object.keys(KRESBY).sort()).toEqual(RADY.map((r) => r.id).sort())
   })
+  it('na obálke je adresa v reči používateľa, celá a zjavne vymyslená', () => {
+    for (const j of JAZYKY) {
+      const r = obsah(j).rady.find((x) => x.id === 'adresa')!
+      expect(r.vzor).toHaveLength(6)
+      const kresba = (i: number) => KRESBY.adresa![i]!(r.vzor).map((t) => t.t)
+      // Prvé tri kroky píšu príjemcu po riadkoch, od štvrtého je tam aj odosielateľ.
+      for (let i = 0; i < 6; i++) expect(kresba(i).filter((t) => t !== undefined).sort(), `${j} ${i}`).toEqual((i < 3 ? r.vzor!.slice(0, i + 1) : [...r.vzor!]).sort())
+      // Smerovacie číslo zo samých núl neexistuje a príklad v texte je ten istý ako na kresbe.
+      for (const obec of [r.vzor![2]!, r.vzor![5]!]) expect(obec.replace(/\D/g, ''), j).toMatch(/^0{5,6}$/)
+      expect(`${r.kroky[2]!.text} ${r.kroky[2]!.pozn}`, j).toContain(r.vzor![2])
+    }
+  })
+  it('pri štopkaní niť strieda ponad a popod v rade aj medzi radmi', () => {
+    for (let rad = 0; rad < 4; rad++) for (let s = 0; s < 4; s++) for (const sused of [navrchu(rad + 1, s), navrchu(rad, s + 1)]) expect(sused).toBe(!navrchu(rad, s))
+  })
   it('v kresbách nie je pokazené číslo', () => {
-    for (const [id, kroky] of Object.entries(KRESBY)) kroky.forEach((k, i) => expect(JSON.stringify(k().map((t) => [t.d, t.m, t.t ?? ''])), `${id} ${i}`).not.toMatch(/NaN|undefined|null,null,""/))
+    for (const [id, kroky] of Object.entries(KRESBY)) kroky.forEach((k, i) => expect(JSON.stringify(k(['a', 'b', 'c', 'd', 'e', 'f']).map((t) => [t.d, t.m, t.t ?? ''])), `${id} ${i}`).not.toMatch(/NaN|undefined|null,null,""/))
   })
   it('hľadanie nepozerá na dĺžne a chce všetky slová', () => {
     expect(najde('sluc drac', 'Dračia slučka')).toBe(true)
