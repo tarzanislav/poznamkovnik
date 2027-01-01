@@ -124,7 +124,7 @@
   .pokyn {
     padding: 6px 14px;
     border-radius: 999px;
-    background: rgb(10 26 22 / 0.72);
+    background: #14301f;
     color: #fffdf6;
     font-size: min(var(--p-2), 4.2vw);
     font-weight: 600;
