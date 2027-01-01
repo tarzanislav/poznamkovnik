@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Obrazovka náučnej aktivity a rád: hlavička, obsah, ktorý sa posúva alebo vypĺňa celú plochu, a okno „Ako na to“ so zdrojmi. -->
 <script lang="ts">
-  import { onDestroy, type Snippet, untrack } from 'svelte'
+  import { onDestroy, onMount, type Snippet, tick, untrack } from 'svelte'
   import { otvorVrstvu, spat as krokSpat } from '../../../lib/cesta.svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
+  import { strateny, zameraj } from '../../../lib/zameraj'
   import Ikona from '../../../prvky/Ikona.svelte'
   import Okno from '../../../prvky/Okno.svelte'
   import IkonaHry from '../IkonaHry.svelte'
@@ -47,6 +48,10 @@
 
   // Nová obrazovka sa začína hore; návrat na úvod aktivity tam, kde ho človek opustil.
   let obsah = $state<HTMLElement>()
+  let nadpis: HTMLElement
+  // Tlačidlo, na ktorom bol fokus, zmizlo s predošlou obrazovkou; čítačka a klávesnica idú od nového názvu.
+  const ohlas = () => void tick().then(() => strateny() && zameraj(nadpis))
+  onMount(() => untrack(() => hlbsie) && ohlas())
   let pred = untrack(() => nazov ?? '')
   let uvod = 0
   $effect.pre(() => {
@@ -59,7 +64,10 @@
     const teraz = nazov ?? ''
     untrack(() => {
       if (obsah && pred !== teraz) obsah.scrollTop = teraz === '' ? uvod : 0
-      if (pred !== teraz) zhasni()
+      if (pred !== teraz) {
+        zhasni()
+        ohlas()
+      }
       pred = teraz
     })
   })
@@ -73,7 +81,7 @@
 <div class="objavy" {@attach (p: HTMLElement) => uspavaj(p)}>
   <header>
     <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (spat ? oUroven() : krokSpat('hry'))}><Ikona meno="dozadu" /></button>
-    <div class="nazov" class:dvojity={!!podnadpis}><h1>{nazov ?? htxt().hry[id]!.nazov}</h1>{#if podnadpis}<span class="male tlmene">{podnadpis}</span>{/if}</div>
+    <div class="nazov" class:dvojity={!!podnadpis}><h1 bind:this={nadpis}>{nazov ?? htxt().hry[id]!.nazov}</h1>{#if podnadpis}<span class="male tlmene">{podnadpis}</span>{/if}</div>
     <button class="tl-ikona" aria-label={htxt().objavy.ako} onclick={otvorAko}><Ikona meno="info" /></button>
     {#if sZvukom}<button class="tl-ikona" aria-label={htxt().obal.zvuk} aria-pressed={zvuk.zapnuty} onclick={zvuk.prepni}><IkonaHry meno={zvuk.zapnuty ? 'zvuk' : 'ticho'} /></button>{/if}
   </header>
@@ -131,6 +139,10 @@
   @media (max-width: 359px) {
     .dvojity h1 {
       font-size: 5.3vw;
+    }
+    /* Ani pri najväčšom písme nemá byť podnadpis väčší než názov. */
+    .dvojity span {
+      font-size: min(var(--p-2), 4.5vw);
     }
   }
   .obsah {

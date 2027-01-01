@@ -270,6 +270,7 @@
   .lista {
     display: flex;
     flex: none;
+    flex-wrap: wrap;
     gap: 10px;
     align-items: center;
     padding: 8px;
