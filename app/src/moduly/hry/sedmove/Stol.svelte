@@ -22,7 +22,7 @@
   import { BALIK, farba, hodnota } from './karty'
   import Kresby from './Kresby.svelte'
 
-  let { hraci, zasoba, kopa, hratelne, hraj, naTahu, tahaj, stred, podKartami, nastroje, kopaPodlaHraca = false }: {
+  let { hraci, zasoba, kopa, hratelne, hraj, naTahu, tahaj, stred, podKartami, nastroje, kopaPodlaHraca = false, zlata }: {
     /** Prvý je človek. */
     hraci: readonly Pri[]
     zasoba: readonly number[]
@@ -37,6 +37,8 @@
     nastroje: Snippet
     /** Sedma: každý kladie kartu na svoju stranu kôpky. */
     kopaPodlaHraca?: boolean
+    /** Karta, ktorá kôpku práve drží. */
+    zlata?: number | undefined
   } = $props()
 
   const t = $derived(htxt().sedmove)
@@ -112,7 +114,7 @@
   <div class="kto f{h.farba}" class:naTahu={naTahu === i} class:ja={i === 0}>
     <span class="tvar">{#if obrazokZvierata(h.zviera)}<img src={obrazokZvierata(h.zviera)} alt="" draggable="false" />{:else}{h.meno.slice(0, 1).toLocaleUpperCase()}{/if}</span>
     <span class="mena"><b>{h.meno}</b>{#if h.poznamka}<small>{h.poznamka}</small>{/if}</span>
-    <span class="udaj cisla">{h.udaj}</span>
+    {#if h.udaj}<span class="udaj cisla">{h.udaj}</span>{/if}
     <span class="len-citacka" aria-live="polite">{naTahu === i ? htxt().stol.naTahu(h.meno) : ''}</span>
   </div>
 {/snippet}
@@ -120,7 +122,7 @@
 <div class="obal">
   <Kresby />
   <div class="sukno" bind:clientWidth={W} bind:clientHeight={V} style:--kw="{kw}px" style:--kh="{kh}px">
-    <div class="superi" style:grid-template-columns="repeat({superov}, minmax(0, 1fr))">{#each hraci.slice(1) as h, i (i)}<div>{@render kto(h, i + 1)}</div>{/each}</div>
+    <div class="superi" class:traja={superov === 3} style:grid-template-columns="repeat({superov}, minmax(0, 1fr))">{#each hraci.slice(1) as h, i (i)}<div>{@render kto(h, i + 1)}</div>{/each}</div>
     {#if W > 0}
       {#if tahaj}<button type="button" class="tahaj" aria-label={t.zasoba(zasoba.length)} onclick={tahaj} style:transform="translate({W / 2 - kw * (kopaPodlaHraca ? 1.75 : 1.16)}px, {stredY - kh / 2}px)"></button>{/if}
       {#each BALIK as k (k)}
@@ -128,12 +130,12 @@
         {@const moja = m.ruka === true}
         {@const ide = moja && hratelne.includes(k)}
         <button
-          type="button" class="karta" class:ide class:nejde={moja && naTahu === 0 && !ide} class:leti={leti.has(k)} tabindex={moja ? 0 : -1} aria-hidden={m.licom ? undefined : true} aria-label={m.licom ? meno(k) : undefined}
+          type="button" class="karta" class:ide class:nejde={moja && naTahu === 0 && !ide} class:leti={leti.has(k)} class:zlata={zlata === k} tabindex={moja ? 0 : -1} aria-hidden={m.licom ? undefined : true} aria-label={m.licom ? meno(k) : undefined}
           aria-disabled={moja && !ide ? true : undefined} style:transform={rozdane ? `translate(${m.x}px, ${m.y}px) rotate(${m.r}deg) scale(${m.m})` : `translate(${W / 2 - kw / 2}px, ${stredY - kh / 2}px)`}
           style:z-index={m.z + (leti.has(k) ? 200 : 0)} style:visibility={m.vidno || leti.has(k) ? undefined : 'hidden'} style:pointer-events={moja ? undefined : 'none'} onclick={() => moja && hraj(k)}
         ><span class="telo">{#key m.licom}<span class="strana"><Karta {k} licom={m.licom} /></span>{/key}</span></button>
       {/each}
-      <div class="stred" style:top="{stredY + kh * 0.5 + 10}px">{@render stred?.()}</div>
+      <div class="stred" style:top="{stredY + kh * (kopaPodlaHraca ? 0.76 : 0.5) + 10}px">{@render stred?.()}</div>
       <div class="pod" style:bottom="{kh + 40}px">{@render podKartami?.()}</div>
     {/if}
   </div>
@@ -221,6 +223,10 @@
     width: 26px;
     filter: var(--cf);
   }
+  .traja .kto {
+    gap: 5px;
+    padding-right: 8px;
+  }
   .mena {
     display: grid;
     flex: 1;
@@ -263,8 +269,7 @@
     cursor: pointer;
   }
   .karta {
-    box-shadow: 0 2px 4px rgb(8 20 16 / 0.34);
-    transition: transform calc(var(--pohyb) * 1.7) cubic-bezier(0.25, 0.75, 0.3, 1), box-shadow var(--pohyb);
+    transition: transform calc(var(--pohyb) * 1.7) cubic-bezier(0.25, 0.75, 0.3, 1);
   }
   .telo,
   .strana {
@@ -274,9 +279,13 @@
     transition: transform var(--rychlo) var(--krivka), filter var(--pohyb);
   }
   .strana {
+    box-shadow: 0 2px 4px rgb(8 20 16 / 0.34);
     animation: otoc calc(var(--pohyb) * 1.2) var(--krivka);
   }
-  .leti {
+  .zlata .telo {
+    box-shadow: 0 0 0 3px #ffd257, 0 0 16px rgb(255 210 87 / 0.75);
+  }
+  .leti .strana {
     box-shadow: 0 12px 20px rgb(8 20 16 / 0.36);
   }
   .ide {

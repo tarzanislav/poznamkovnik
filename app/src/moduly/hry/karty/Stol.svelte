@@ -418,27 +418,31 @@
   }
   .karta {
     border-radius: calc(var(--kw) * 0.1);
-    box-shadow: 0 1px 2px rgb(8 20 16 / 0.34);
     cursor: pointer;
     touch-action: none;
-    transition: transform calc(var(--pohyb) * 1.2) cubic-bezier(0.25, 0.75, 0.3, 1), box-shadow calc(var(--pohyb) * 0.83);
+    transition: transform calc(var(--pohyb) * 1.2) cubic-bezier(0.25, 0.75, 0.3, 1);
   }
   .telo,
   .strana {
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     transition: transform var(--rychlo) var(--krivka);
   }
   .strana {
+    border-radius: inherit;
+    box-shadow: 0 1px 2px rgb(8 20 16 / 0.34);
     animation: otoc calc(var(--pohyb) * 0.83) var(--krivka);
   }
-  .leti {
+  .leti .strana {
     box-shadow: 0 10px 18px rgb(8 20 16 / 0.36);
   }
   .vzata {
-    box-shadow: 0 16px 26px rgb(8 20 16 / 0.42);
-    transition: box-shadow var(--rychlo);
+    transition-duration: 0s;
     cursor: grabbing;
+  }
+  .vzata .strana {
+    box-shadow: 0 16px 26px rgb(8 20 16 / 0.42);
   }
   .vzata .telo {
     transform: scale(1.06);

@@ -62,12 +62,13 @@
   poChvili(() => (stol.bezi && hotova ? 1250 : undefined), () => zoberKopu(odnes(s)))
   poChvili(() => (stol.bezi && !koniec && !hotova && s.naTahu !== 0 ? 950 : undefined), () => zahrajTah(najdiTah(s, r)))
 
-  const drzi = $derived(s.kopa.length === 0 ? '' : s.drzi === 0 ? t.drzisTy : t.drzi(ludia[s.drzi]!.meno))
+  // Kto sa rozhoduje, tomu sa ukáže len výzva; kto kôpku drží, vidno podľa zlatej karty.
+  const drzi = $derived(s.kopa.length === 0 || rozhodujem ? '' : s.drzi === 0 ? t.drzisTy : t.drzi(ludia[s.drzi]!.meno))
 </script>
 
 <StolSedmy
   hraci={ludia.map((h, i) => ({ ...h, karty: i === 0 ? zorad(s.ruky[0]!) : s.ruky[i]!, udaj: i === 0 || n === 2 ? htxt().obal.bodov(body(s, par(i))) : i === 1 ? String(body(s, 1)) : '', poznamka: n === 4 && i === 2 ? t.spoluhrac : '', ...(i < 2 ? { zobrate: s.zobrate[i]! } : {}) }))}
-  zasoba={s.zasoba} kopa={s.kopa} hratelne={mozne} {hraj} naTahu={koniec || hotova ? -1 : s.naTahu} kopaPodlaHraca
+  zasoba={s.zasoba} kopa={s.kopa} hratelne={mozne} {hraj} naTahu={koniec || hotova ? -1 : s.naTahu} kopaPodlaHraca zlata={s.kopa.length > 1 ? s.kopa.filter((x) => x.kto === s.drzi).at(-1)?.k : undefined}
 >
   {#snippet stred()}<div bind:this={stredok}>{#if drzi}{#key drzi}<p class="drzi" class:nase={par(s.drzi) === 0} role="status">{drzi}</p>{/key}{/if}</div>{/snippet}
   {#snippet podKartami()}{#if rozhodujem}<p class="pokyn" role="status">{t.prebi}</p>{:else if mojTah && s.kopa.length === 0}<p class="pokyn" role="status">{t.zacinas}</p>{/if}{/snippet}

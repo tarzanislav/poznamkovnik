@@ -107,7 +107,7 @@ export const de: TextyHier = {
       pravidla: ['Ihr wechselt euch ab: einer malt Kreuze, der andere Kringel.', 'Wer zuerst fünf Zeichen waagrecht, senkrecht oder schräg in einer Reihe hat, gewinnt.', 'Der Finger zeigt zuerst das Feld, gemalt wird erst beim Loslassen.'],
       sam: 'Gegen den Computer',
       obtaznosti: { lahka: 'Leicht', stredna: 'Mittel', tazka: 'Schwer' },
-      volby: { zacina: { nazov: 'Wer beginnt', ja: 'Ich', pocitac: 'Computer' }, velkost: { nazov: 'Papier', velka: 'Groß 15 × 15', mala: 'Klein 10 × 10' } },
+      volby: { zacina: { nazov: 'Wer beginnt', ja: 'Ich', pocitac: 'Computer' }, velkost: { nazov: 'Blatt', velka: 'Groß 15 × 15', mala: 'Klein 10 × 10' } },
     },
     styri: {
       nazov: 'Vier in einer Reihe',
@@ -217,7 +217,7 @@ export const de: TextyHier = {
     hodnoty: { h0: 'Sieben', h1: 'Acht', h2: 'Neun', h3: 'Zehn', h4: 'Unter', h5: 'Ober', h6: 'König', h7: 'Ass' },
     farby: { f0: 'Herz', f1: 'Schellen', f2: 'Eichel', f3: 'Laub' },
     mena: { liska: 'Fuchs', sova: 'Eule', medved: 'Bär' },
-    karta: (hodnota, farba) => `${hodnota} ${farba}`,
+    karta: (hodnota, farba) => `${farba}-${hodnota}`,
     zasoba: (n) => `Stapel, Karten: ${n}`,
   },
   prsi: {
@@ -242,6 +242,6 @@ export const de: TextyHier = {
     prebi: 'Stich oder lass den Stapel',
     zacinas: 'Du beginnst, leg eine beliebige Karte',
     nechat: 'Lassen',
-    vysledok: (my, oni) => `Ihr ${my} : ${oni} Gegner`,
+    vysledok: (my, oni) => `Du hast ${my} Punkte, die Gegner ${oni}.`,
   },
 }

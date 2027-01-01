@@ -242,6 +242,6 @@ export const en: TextyHier = {
     prebi: 'Beat it or leave the pile',
     zacinas: 'You start, play any card',
     nechat: 'Leave',
-    vysledok: (my, oni) => `You ${my} : ${oni} opponents`,
+    vysledok: (my, oni) => `You have ${my} points, the other side ${oni}.`,
   },
 }

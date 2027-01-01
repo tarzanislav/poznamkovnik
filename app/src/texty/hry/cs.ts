@@ -242,6 +242,6 @@ export const cs: TextyHier = {
     prebi: 'Přebij, nebo hromádku nech',
     zacinas: 'Začínáš, dej libovolnou kartu',
     nechat: 'Nechat',
-    vysledok: (my, oni) => `Vy ${my} : ${oni} soupeři`,
+    vysledok: (my, oni) => `Máš ${my} bodů, soupeř ${oni}.`,
   },
 }

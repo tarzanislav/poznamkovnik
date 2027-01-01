@@ -18,8 +18,8 @@ export const HRY: readonly Hra[] = [
   { id: 'pasians', kategoria: 'karty', odtien: 165, nahrada: 'symbol-srdce', nacitaj: () => import('./pasians/Hra.svelte').then(hra), volby: [{ id: 'tahanie', moznosti: ['jedna', 'tri'], meniVysledok: true }], vysledok: 'cas' },
   { id: 'pavuk', kategoria: 'karty', odtien: 290, nahrada: 'symbol-hviezda', nacitaj: () => import('./pavuk/Hra.svelte').then(hra), volby: [{ id: 'farby', moznosti: ['jedna', 'dve', 'styri'], meniVysledok: true }], vysledok: 'cas' },
   { id: 'volne', kategoria: 'karty', odtien: 235, nahrada: 'symbol-koruna', nacitaj: () => import('./volne/Hra.svelte').then(hra), vysledok: 'cas' },
-  { id: 'prsi', kategoria: 'karty', odtien: 25, nahrada: 'symbol-list', nacitaj: () => import('./prsi/Hra.svelte').then(hra), volby: [{ id: 'superi', moznosti: ['jeden', 'dvaja', 'traja'] }] },
-  { id: 'sedma', kategoria: 'karty', odtien: 60, nahrada: 'symbol-hry', nacitaj: () => import('./sedma/Hra.svelte').then(hra), volby: [{ id: 'superi', moznosti: ['jeden', 'pary'] }] },
+  { id: 'prsi', kategoria: 'karty', odtien: 25, nahrada: 'symbol-list', nacitaj: () => import('./prsi/Hra.svelte').then(hra), volby: [{ id: 'superi', moznosti: ['jeden', 'dvaja', 'traja'] }], hraci: [1] },
+  { id: 'sedma', kategoria: 'karty', odtien: 60, nahrada: 'symbol-hry', nacitaj: () => import('./sedma/Hra.svelte').then(hra), volby: [{ id: 'superi', moznosti: ['jeden', 'pary'] }], hraci: [1] },
 ]
 
 export const najdiHru = (id: string | undefined): Hra | undefined => HRY.find((h) => h.id === id)

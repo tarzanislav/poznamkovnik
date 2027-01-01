@@ -243,7 +243,7 @@ export const sk = {
     prebi: 'Prebi, alebo kôpku nechaj',
     zacinas: 'Začínaš, daj ľubovoľnú kartu',
     nechat: 'Nechať',
-    vysledok: (my: number, oni: number) => `Vy ${my} : ${oni} súperi`,
+    vysledok: (my: number, oni: number) => `Máš ${my} bodov, súper ${oni}.`,
   },
 }
 
