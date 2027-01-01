@@ -7,6 +7,7 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
   import Nastroj from '../Nastroj.svelte'
+  import { naEsc } from '../objavy/listok'
   import type { Stol } from '../rozhranie'
   import { htxt } from '../texty.svelte'
   import { uklad } from '../ulozene'
@@ -396,7 +397,7 @@
 
     {#if vyhra && uloha}
       <div class="zaclona">
-        <div class="harok vysledok" role="dialog" aria-label={t.funguje}>
+        <div class="harok vysledok" role="dialog" aria-label={t.funguje} {@attach naEsc(() => (vyhra = false))}>
           <h2>{t.funguje}</h2>
           <p>{t.zadania[uloha.id as keyof typeof t.zadania].preco}</p>
           <div class="dvojica">

@@ -6,6 +6,7 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { vybuchZ } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
+  import { naEsc } from '../objavy/listok'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { malyPohyb, zivaSlucka } from '../pohyb'
   import { htxt } from '../texty.svelte'
@@ -311,7 +312,7 @@
   {#if karta}
     {@const v = obsah.vtaky[karta]}
     <div class="zaclona">
-      <div class="karta harok" role="dialog" aria-label={v.nazov}>
+      <div class="karta harok" role="dialog" aria-label={v.nazov} {@attach naEsc(dalej)}>
         <div class="obr"><Vtak id={karta} popis={v.nazov} /></div>
         <div class="slova">
           <p class="novy">{htxt().objavy.novy}</p>

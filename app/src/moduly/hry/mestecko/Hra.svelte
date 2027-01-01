@@ -10,6 +10,7 @@
   import { konfety } from '../iskry'
   import { novyZarodok } from '../nahoda'
   import Nastroj from '../Nastroj.svelte'
+  import { naEsc } from '../objavy/listok'
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import Ram from '../tvorive/Ram.svelte'
@@ -359,7 +360,7 @@
       {#if oslava}
         {@const u = ULOHY[oslava.uloha]!}
         <div class="zaclona">
-          <div class="harok" role="dialog" aria-label={t.splnene}>
+          <div class="harok" role="dialog" aria-label={t.splnene} {@attach naEsc(() => (oslava = undefined))}>
             <h2>{hotovo(s) ? t.vyhra : t.splnene}</h2>
             <p>{hotovo(s) ? t.vyhraVeta : t.ulohy[u.id as keyof typeof t.ulohy].hotovo}</p>
             {#if SUROVINY.some((q) => u.odmena[q])}<p class="odmena">{t.odmena}: {#each SUROVINY as q (q)}{#if u.odmena[q]}<span class="cisla"><ObrazokSuroviny co={q} v={22} />+{u.odmena[q]}</span>{/if}{/each}</p>{/if}

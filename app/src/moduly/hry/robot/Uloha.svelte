@@ -5,6 +5,7 @@
   import Okno from '../../../prvky/Okno.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
+  import { naEsc } from '../objavy/listok'
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { type MenoZvuku, pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
@@ -296,7 +297,7 @@
 
     {#if vyhra}
       <div class="zaclona">
-        <div class="harok vysledok" role="dialog" aria-label={t.hotovo}>
+        <div class="harok vysledok" role="dialog" aria-label={t.hotovo} {@attach naEsc(naStart)}>
           <p class="hviezdy" aria-label={t.hviezd(vyhra.hviezd)}>{#each [1, 2, 3] as h (h)}<svg viewBox="0 0 24 24" class:ma={vyhra.hviezd >= h} style:animation-delay="{h * 130}ms"><path d="M12 2.6 14.9 8.7l6.7.9-4.9 4.6 1.2 6.6L12 17.6l-5.9 3.2 1.2-6.6L2.4 9.6l6.7-.9Z" /></svg>{/each}</p>
           {#if vyhra.karta}
             {@const k = vyhra.karta}

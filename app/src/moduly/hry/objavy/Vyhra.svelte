@@ -1,11 +1,13 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Lístok po splnenej úlohe: prečo to funguje, pozrieť si to a ďalšia. -->
+<!-- Lístok po splnenej úlohe: prečo to funguje, pozrieť si to a ďalšia. Esc urobí to isté ako ľavé tlačidlo. -->
 <script lang="ts">
+  import { naEsc } from './listok'
+
   let { nadpis, text, pozriet, dalej }: { nadpis: string; text: string; pozriet: { readonly text: string; readonly klik: () => void }; dalej: { readonly text: string; readonly klik: () => void } } = $props()
 </script>
 
 <div class="zaclona">
-  <div class="harok" role="dialog" aria-label={nadpis}>
+  <div class="harok" role="dialog" aria-label={nadpis} {@attach naEsc(() => pozriet.klik())}>
     <h2>{nadpis}</h2>
     <p>{text}</p>
     <div class="dvojica">
