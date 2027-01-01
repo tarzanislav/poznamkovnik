@@ -361,7 +361,7 @@
   }
   .mriezka .ma.teraz {
     z-index: 1;
-    animation: uder 0.24s ease-out;
+    animation: uder var(--pohyb) ease-out;
   }
   .mriezka button:focus-visible {
     outline: 3px solid #fff;
@@ -402,10 +402,10 @@
     transform-origin: 50% 100%;
   }
   .kapela .skok {
-    animation: skok 0.26s ease-out;
+    animation: skok var(--pohyb) ease-out;
   }
   .kapela .skok2 {
-    animation: skok2 0.26s ease-out;
+    animation: skok2 var(--pohyb) ease-out;
   }
   @keyframes skok {
     40% {
