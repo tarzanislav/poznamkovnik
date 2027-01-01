@@ -108,11 +108,14 @@
     vrhov++
     vylihnute = 0
     mladata = Array.from({ length: VRH }, (): Zviera => ({ id: dalsieId++, g: potomok(a.g, b.g, r), generacia: Math.max(a.generacia, b.generacia) + 1 }))
+    // Kto medzitým odíde alebo otvorí inú úlohu, tomu sa už nič neliahne.
+    const moje = mladata
     zahraj('zamiesaj')
     await pockaj(500)
     for (let i = 1; i <= VRH; i++) {
       const vajce = hniezdo?.children[i - 1]
       await animuj(vajce?.querySelector('.vajce'), [{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '9deg' }, { rotate: '-6deg' }, { rotate: '0deg' }], { duration: 300 })
+      if (mladata !== moje) return
       vylihnute = i
       zahraj('otoc')
       vybuchZ(vajce, { pocet: 8, sila: 110 })
@@ -120,7 +123,7 @@
       if (u && m && sedi(vzhlad(m.g), u.chcem)) zahraj('bod', i)
       await pockaj(220)
     }
-    if (u && mladata.filter((m) => sedi(vzhlad(m.g), u.chcem)).length >= u.naraz) void splnene()
+    if (u && mladata === moje && mladata.filter((m) => sedi(vzhlad(m.g), u.chcem)).length >= u.naraz) void splnene()
   }
   async function splnene() {
     if (!u) return
@@ -242,7 +245,10 @@
     }
   }
   const spat = () => {
-    if (kde === 'chov') zapamataj()
+    if (kde === 'chov') {
+      zapamataj()
+      mladata = []
+    }
     kde = kde === 'chov' && uloha !== undefined ? 'ulohy' : 'uvod'
   }
   const UKAZKY: readonly Vzhlad[] = untrack(() => Array.from({ length: 3 }, (_, i) => vzhlad(zoSkratky(['MM rr bb UU CC HH', 'mm RR BB uu cc HH', 'Mm RR bb UU CC hh'][i]!))))
