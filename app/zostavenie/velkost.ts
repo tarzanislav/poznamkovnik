@@ -18,7 +18,7 @@ const SYMBOL = /(^|\/)symbol-[^/]*\.webp$/
 const RODINA = /(^|\/)(clen|pochvala|vyzva)-[^/]*\.webp$/
 /** Kód, štýly a texty hier (`menoSuboruHry` v zasuvka.ts) a ich obrázky. */
 const HRY = /^assets\/hry-[^/]*\.(js|css)$/
-const OBRAZOK_HRY = /(^|\/)hra-[^/]*\.webp$/
+const OBRAZOK_HRY = /(^|\/)(hra|karta)-[^/]*\.webp$/
 const ZNAK_CASTI = /(^|\/)(menu|blok)-[^/]*\.(webp|svg)$/
 
 /** Merané 23. 12. 2026 (docs/kontroly/2026-12-23-prve-otvorenie.md), strop je asi o desatinu vyššie. */
@@ -44,7 +44,10 @@ export const CASTI: readonly Cast[] = [
   // obrazovke nič. Znenie úloh je v samostatných súboroch nižšie.
   { nazov: 'jadro, ostatné obrazovky, editor a texty', patri: (s, vstupne) => /\.(js|css)$/.test(s) && s.startsWith('assets/') && !vstupne.has(s) && !HRY.test(s), strop: 880 },
   // Úvod s textami v piatich jazykoch má každý, samotné hry sa stiahnu, až keď ich niekto otvorí, každá zvlášť.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 70 },
+  // Rám, had, mahjong, sudoku a pexeso 53 kB; šach, dáma, piškvorky, štyri v rade, pasians, pavúk, voľné polia, prší a sedma so
+  // spoločnou doskou a dvoma druhmi kariet kreslenými v kóde 60 kB; texty všetkých hier v piatich jazykoch 25 kB. Jedna hra
+  // je 5 až 20 kB a človek si stiahne len tú, ktorú otvorí, a texty len svojho jazyka.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 150 },
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 900 },
   { nazov: 'jadro dokumentov (WebAssembly)', patri: (s) => s.endsWith('.wasm'), strop: 1050 },
   { nazov: 'písmo', patri: (s) => s.endsWith('.woff2'), strop: 140 },
