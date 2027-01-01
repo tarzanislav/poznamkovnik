@@ -81,7 +81,9 @@ export const CASTI: readonly Cast[] = [
   // Návrh izby 68 kB, z toho 12 kB texty v piatich jazykoch: 95 kusov nábytku ako priestorové tvary, drevo, látky, tapety a podlahy
   // vo vzorcoch a vlastné skladanie obrazu so svetlom a tieňmi. Ako obrázky zo štyroch strán a v šiestich farbách by mal nábytok
   // desiatky megabajtov. Stiahne ho len ten, kto ho otvorí.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 1060 },
+  // Pohľadnice 57 kB a texty v piatich jazykoch 13 kB: vyše deväťdesiat nálepiek, trinásť kvetov, desať vetvičiek, papiere a
+  // štítky kreslené v kóde; ako obrázky by mali niekoľko stoviek kB a nedali by sa prefarbiť. Stiahne ich, len kto aktivitu otvorí.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 1140 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
