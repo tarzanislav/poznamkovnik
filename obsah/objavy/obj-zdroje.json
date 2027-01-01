@@ -17,8 +17,8 @@
     {
       "nazov": "Planetary Fact Sheet",
       "kto": "NASA",
-      "odkaz": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
-      "overene": "neoverene"
+      "odkaz": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html",
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Approximate Positions of the Planets",
@@ -781,16 +781,16 @@
   ],
   "meteorolog": [
     {
-      "nazov": "International Cloud Atlas",
+      "nazov": "International Cloud Atlas: Levels",
       "kto": "World Meteorological Organization",
-      "odkaz": "https://cloudatlas.wmo.int/",
-      "overene": "neoverene"
+      "odkaz": "https://cloudatlas.wmo.int/en/some-useful-concepts-levels.html",
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Lightning Safety",
       "kto": "National Weather Service",
       "odkaz": "https://www.weather.gov/safety/lightning",
-      "overene": "neoverene"
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Slovenský hydrometeorologický ústav",
@@ -810,13 +810,13 @@
       "nazov": "Drotárstvo, wire craft and art",
       "kto": "UNESCO",
       "odkaz": "https://ich.unesco.org/en/RL/drotarstvo-wire-craft-and-art-01478",
-      "overene": "neoverene"
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Blaudruck, Modrotisk, Kékfestés, Modrotlač",
       "kto": "UNESCO",
-      "odkaz": "https://ich.unesco.org/en/RL/blaudruck-modrotisk-kekfestes-modrotlac-resist-block-printing-and-indigo-dyeing-in-europe-01365",
-      "overene": "neoverene"
+      "odkaz": "https://ich.unesco.org/en/RL/blaudruck-modrotisk-kekfestes-modrotla-resist-block-printing-and-indigo-dyeing-in-europe-01365",
+      "overene": "2027-01-01"
     }
   ],
   "historik": [
