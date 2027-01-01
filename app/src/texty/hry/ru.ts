@@ -439,6 +439,8 @@ export const ru: TextyHier = {
     nestiahlo: 'Первый раз это откроется только с интернетом. Попробуй ещё раз.',
     otazka: (n, z) => `Вопрос ${n} из ${z}`,
     skore: (n, z) => `Верно ${n} из ${z}`,
+    odznova: 'Заново',
+    odznovaHotovo: 'Начато заново',
     objavene: (n, z) => `Открыто ${n} из ${z}`,
   },
   vykopavky: {

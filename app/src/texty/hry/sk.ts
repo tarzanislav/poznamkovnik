@@ -441,6 +441,8 @@ export const sk = {
     nestiahlo: 'Toto sa prvýkrát otvorí len s internetom. Skús to znova.',
     otazka: (n: number, z: number) => `Otázka ${n} z ${z}`,
     skore: (n: number, z: number) => `Správne ${n} z ${z}`,
+    odznova: 'Odznova',
+    odznovaHotovo: 'Začaté odznova',
     objavene: (n: number, z: number) => `Objavené ${n} z ${z}`,
   },
   vykopavky: {

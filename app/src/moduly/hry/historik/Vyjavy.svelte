@@ -4,6 +4,7 @@
   import { untrack } from 'svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety, vybuch } from '../iskry'
+  import { rozrobene } from '../objavy/rozrobene'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
@@ -34,8 +35,10 @@
   const hotovo = $derived(hladam.length > 0 && najdene.length === hladam.length)
 
   function otvor(i: number | undefined) {
-    najdene = []
+    // Čo človek v tomto výjave už našiel, ostane nájdené, kým ho nedokončí.
+    najdene = (i !== undefined && rozrobene.vezmi<readonly string[]>(`vyjav-${VYJAVY[i]!.id}`)) || []
     casy.clear()
+    for (const id of najdene) casy.set(id, performance.now() - 9000)
     posledna = undefined
     napoveda = undefined
     kde = i
@@ -108,12 +111,14 @@
     napoveda = undefined
     casy.set(x.id, performance.now())
     najdene = [...najdene, x.id]
+    rozrobene.nechaj(`vyjav-${v.id}`, najdene.length < hladam.length ? najdene : undefined)
     zbierka.objav('historik', `vyjav-${v.id}-${x.id}`)
     vybuch(e.clientX, e.clientY, { pocet: 20, sila: 210, tvar: 'hviezda', velkost: 5 })
     if (najdene.length === hladam.length) {
       postup.vyjav(v.id)
       zahrajSilno('vyhra')
-      setTimeout(konfety, 350)
+      const tento = v
+      setTimeout(() => okno && v === tento && konfety(), 350)
     } else zahraj('dvojica', najdene.length)
   }
   function naPlatne(e: MouseEvent) {

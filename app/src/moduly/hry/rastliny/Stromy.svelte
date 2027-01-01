@@ -5,6 +5,7 @@
   import { konfety, vybuchZ } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
   import MapaUloh from '../objavy/MapaUloh.svelte'
+  import { rozrobene } from '../objavy/rozrobene'
   import Vyhra from '../objavy/Vyhra.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { htxt } from '../texty.svelte'
@@ -28,10 +29,15 @@
   const u = $derived(uroven === undefined ? undefined : UROVNE[uroven])
   const hotove = $derived(UROVNE.filter((x) => zbierka.ma('rastliny', `strom-${x.id}`)).map((x) => x.id))
 
+  interface Rozdane {
+    readonly hra: ReturnType<typeof rozdaj>
+    readonly polozene: readonly string[]
+  }
   function otvor(i: number) {
     uroven = i
-    hra = rozdaj(UROVNE[i]!, nahodaZo(novyZarodok()))
-    polozene = []
+    const minule = rozrobene.vezmi<Rozdane>(`strom-${UROVNE[i]!.id}`)
+    hra = minule?.hra ?? rozdaj(UROVNE[i]!, nahodaZo(novyZarodok()))
+    polozene = minule?.polozene ?? []
     drzim = undefined
     hotovo = false
     sprava = t.vyber
@@ -59,9 +65,14 @@
     zahraj('bod', polozene.length % 6)
     vybuchZ(kam, { pocet: 10, sila: 120 })
     sprava = obsah.druhy[s].znak
-    if (polozene.length < hra!.kopka.length) return
+    const moja = hra!
+    const cele = polozene.length >= moja.kopka.length
+    rozrobene.nechaj(`strom-${u.id}`, cele ? undefined : ({ hra: moja, polozene } satisfies Rozdane))
+    if (!cele) return
     zbierka.objav('rastliny', `strom-${u.id}`)
     setTimeout(() => {
+      // Kto medzitým odišiel, tomu sa lístok neukáže pri inej úlohe.
+      if (zavrete || !u || hra !== moja) return
       hotovo = true
       zahrajSilno('vyhra', [30, 50])
       konfety()
@@ -109,7 +120,8 @@
       return () => m.disconnect()
     }
   }
-  $effect(() => untrack(() => () => (vnutri = undefined)))
+  let zavrete = false
+  $effect(() => untrack(() => () => ((zavrete = true), (vnutri = undefined))))
 </script>
 
 {#if !u || !hra}

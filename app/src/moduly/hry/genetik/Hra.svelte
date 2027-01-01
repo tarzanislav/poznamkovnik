@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Genetik: chov chlpáčikov s ozajstnou dedičnosťou, oprava DNA a kvíz. Dedičnosť je v logika.ts. -->
 <script lang="ts">
-  import { onMount, untrack } from 'svelte'
+  import { onDestroy, onMount, untrack } from 'svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety, vybuchZ } from '../iskry'
   import { cele, nahodaZo, novyZarodok } from '../nahoda'
@@ -10,6 +10,8 @@
   import MapaUloh from '../objavy/MapaUloh.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
+  import Odznova from '../objavy/Odznova.svelte'
+  import { rozrobene } from '../objavy/rozrobene'
   import Vyhra from '../objavy/Vyhra.svelte'
   import { animuj, pockaj } from '../pohyb'
   import { htxt } from '../texty.svelte'
@@ -70,15 +72,48 @@
   })
   const uloz = () => void postup.uloz(() => ({ hotove, stado: volne }))
 
+  let splnena = false
+  /** Rozrobená úloha: stádo, rodičia, mláďatá, o ktorých sa ešte nerozhodlo, a koľko vrhov už bolo. */
+  interface Chov {
+    readonly stado: readonly Zviera[]
+    readonly vybrani: readonly number[]
+    readonly mladata: readonly Zviera[]
+    readonly vrhov: number
+  }
+  function chov(): Chov {
+    // Vrh, ktorý sa nestihol vyliahnuť, akoby nebol.
+    const cely = mladata.length === 0 || vylihnute >= VRH
+    return { stado, vybrani, mladata: cely ? mladata : [], vrhov: cely ? vrhov : vrhov - 1 }
+  }
+  function obnov(c: Chov | undefined) {
+    if (!c) return
+    ;({ stado, vybrani, mladata, vrhov } = c)
+    vylihnute = mladata.length > 0 ? VRH : 0
+  }
+  /** Úlohu nechá tak, ako je; splnená alebo nezačatá sa nabudúce začne odznova. */
+  const odlozUlohu = () => void (u && kde === 'chov' && rozrobene.nechaj(`genetik-${u.id}`, splnena || vrhov === 0 ? undefined : chov()))
+  onDestroy(odlozUlohu)
+  function odznova() {
+    const pred = chov()
+    const [moja, id] = [uloha, `genetik-${u!.id}`]
+    rozrobene.nechaj(id, undefined)
+    otvorUlohu(uloha)
+    return () => {
+      if (kde !== 'chov' || uloha !== moja) return rozrobene.nechaj(id, pred)
+      obnov(pred)
+    }
+  }
   function otvorUlohu(i: number | undefined) {
     uloha = i
     const zo = i === undefined ? undefined : ULOHY_G[i]
     stado = zo ? zo.stado.map((s, id) => ({ id, g: zoSkratky(s), generacia: 0 })) : volne
-    dalsieId = Math.max(99, ...stado.map((c) => c.id)) + 1
     vybrani = []
     mladata = []
     vylihnute = 0
     vrhov = 0
+    splnena = false
+    if (zo) obnov(rozrobene.vezmi<Chov>(`genetik-${zo.id}`))
+    dalsieId = Math.max(99, ...stado.map((c) => c.id), ...mladata.map((c) => c.id)) + 1
     vyhra = undefined
     prepustit = false
     sprava = ''
@@ -140,7 +175,11 @@
       hotove = { ...hotove, [u.id]: h }
       uloz()
     }
+    splnena = true
+    const moja = mladata
     await pockaj(500)
+    // Kto medzitým odišiel na zoznam, tomu sa lístok neukáže inde.
+    if (mladata !== moja || kde !== 'chov') return
     vyhra = h
     zahrajSilno('vyhra', [30, 50, 30])
     konfety()
@@ -255,6 +294,7 @@
   const spat = () => {
     if (kde === 'chov') {
       zapamataj()
+      odlozUlohu()
       mladata = []
     }
     kde = kde === 'chov' && uloha !== undefined ? 'ulohy' : 'uvod'
@@ -338,7 +378,7 @@
         <div class="ovladanie">
           <button type="button" class="tl hlavne" disabled={!par || mladata.length > 0} onclick={() => void krizit()}><IkonaHry meno="hviezdicka" />{nadej === 0 ? t.krizitNic : t.krizit}</button>
           <button type="button" class="tl" aria-pressed={prepustit} disabled={mladata.length > 0} onclick={() => ((prepustit = !prepustit), (sprava = prepustit ? t.komuPustit : ''))}>{t.pustit}</button>
-          {#if u}<button type="button" class="tl" disabled={vyhra !== undefined || (mladata.length > 0 && vylihnute < VRH)} onclick={porad}><IkonaHry meno="pomoc" />{htxt().stol.pomoc}</button>{/if}
+          {#if u}<button type="button" class="tl" disabled={vyhra !== undefined || (mladata.length > 0 && vylihnute < VRH)} onclick={porad}><IkonaHry meno="pomoc" />{htxt().stol.pomoc}</button><Odznova zacate={vrhov > 0} zacni={odznova} vypnute={vyhra !== undefined || (mladata.length > 0 && vylihnute < VRH)} />{/if}
         </div>
       </div>
       {#if vyhra && u}

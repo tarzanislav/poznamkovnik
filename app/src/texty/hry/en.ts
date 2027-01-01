@@ -439,6 +439,8 @@ export const en: TextyHier = {
     nestiahlo: 'You need the internet to open this the first time. Try again.',
     otazka: (n, z) => `Question ${n} of ${z}`,
     skore: (n, z) => `${n} of ${z} correct`,
+    odznova: 'Start over',
+    odznovaHotovo: 'Started over',
     objavene: (n, z) => `${n} of ${z} discovered`,
   },
   vykopavky: {

@@ -6,6 +6,8 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety, vybuchZ } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
+  import Odznova from '../objavy/Odznova.svelte'
+  import { rozrobene } from '../objavy/rozrobene'
   import { animuj, malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
@@ -18,16 +20,28 @@
   const t = $derived(htxt().historik)
 
   const nove = () => (kolo ? rozdaj(kolo, nahodaZo(novyZarodok())) : rozdajVsetko(nahodaZo(novyZarodok())))
-  const prve = untrack(nove)
-  let os = $state.raw<readonly Udalost[]>(prve.slice(0, 1))
-  let balik = $state.raw<readonly Udalost[]>(prve.slice(1))
-  let chyb = $state(0)
-  let polozenych = $state(0)
-  let posledna = $state.raw<{ readonly id: string; readonly dobre: boolean }>()
+  interface NaOsi {
+    readonly os: readonly Udalost[]
+    readonly balik: readonly Udalost[]
+    readonly chyb: number
+    readonly polozenych: number
+    readonly posledna: { readonly id: string; readonly dobre: boolean } | undefined
+  }
+  const naNovo = (): NaOsi => {
+    const k = nove()
+    return { os: k.slice(0, 1), balik: k.slice(1), chyb: 0, polozenych: 0, posledna: undefined }
+  }
+  const kluc = untrack(() => `zorad-${kolo?.id ?? 'bez-konca'}`)
+  const prve = untrack(() => rozrobene.vezmi<NaOsi>(kluc) ?? naNovo())
+  let os = $state.raw(prve.os)
+  let balik = $state.raw(prve.balik)
+  let chyb = $state(prve.chyb)
+  let polozenych = $state(prve.polozenych)
+  let posledna = $state.raw(prve.posledna)
   let otvorena = $state<string>()
   let koniec = $state(false)
   let rekord = $state(false)
-  let zamknute = false
+  let zamknute = $state(false)
   const karta = $derived(balik[0])
   const spolu = $derived(kolo ? kolo.pocet - 1 : 0)
 
@@ -91,15 +105,15 @@
       else zahraj('hviezda')
     }
   }
-  function znova() {
-    const n = nove()
-    os = n.slice(0, 1)
-    balik = n.slice(1)
-    chyb = polozenych = 0
-    posledna = undefined
+  function nastav(x: NaOsi) {
+    ;({ os, balik, chyb, polozenych, posledna } = x)
     otvorena = undefined
     koniec = rekord = false
-    zahraj('zamiesaj')
+  }
+  function odznova() {
+    const pred = { os, balik, chyb, polozenych, posledna }
+    nastav(naNovo())
+    return () => nastav(pred)
   }
 
   // ── Ťahanie ──
@@ -162,7 +176,13 @@
     nad = undefined
     if (bola) void animuj(pult, [{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 260 })
   }
-  onMount(() => () => ((odisiel = true), cancelAnimationFrame(posuv)))
+  onMount(() => () => {
+    odisiel = true
+    cancelAnimationFrame(posuv)
+    // Dohrané alebo nezačaté kolo sa nabudúce rozdá znova.
+    const dohrane = koniec || balik.length === 0 || (!kolo && chyb >= ZIVOTY)
+    rozrobene.nechaj(kluc, dohrane || os.length < 2 ? undefined : ({ os, balik, chyb, polozenych, posledna } satisfies NaOsi))
+  })
   const menoMedzery = (i: number) => (i === 0 ? t.pred(popis(os[0]!).nazov) : i === os.length ? t.za(popis(os[i - 1]!).nazov) : t.medzi(popis(os[i - 1]!).nazov, popis(os[i]!).nazov))
 </script>
 
@@ -188,7 +208,7 @@
           <p class="male">{rekord ? t.novyRekord : t.rekord(postup.rekord)}</p>
         {/if}
         <div class="dvojica">
-          <button type="button" class="tl" onclick={znova}>{htxt().objavy.esteRaz}</button>
+          <button type="button" class="tl" onclick={() => (nastav(naNovo()), zahraj('zamiesaj'))}>{htxt().objavy.esteRaz}</button>
           {#if dalsie}<button type="button" class="tl hlavne" onclick={dalsie}>{t.dalsieKolo}</button>{:else}<button type="button" class="tl hlavne" onclick={spat}>{htxt().objavy.hotovo}</button>{/if}
         </div>
       </section>
@@ -196,6 +216,7 @@
       <div class="stav">
         <span class="stitok">{#if kolo}{t.zKariet(os.length, spolu)}{:else}<span class="srdcia" role="img" aria-label={t.pokusov(ZIVOTY - chyb)}>{#each { length: ZIVOTY } as _, i (i)}<svg viewBox="0 0 24 22" class:prec={i >= ZIVOTY - chyb}><path d="M12 21C3 14 1 9 2.500 5 4.500.500 10 .5 12 5 14 .5 19.500.500 21.500 5 23 9 21 14 12 21Z" /></svg>{/each}</span><b class="cisla">{polozenych}</b>{/if}</span>
         <span class="stitok vyzva" aria-live="polite">{#if posledna && !posledna.dobre}{t.skoroTam}{:else if posledna}{t.sedi}{:else}{t.kamPatri}{/if}</span>
+        <Odznova zacate={os.length > 1} zacni={odznova} vypnute={zamknute || (!kolo && chyb >= ZIVOTY)} />
       </div>
       {#key karta.id}
         <!-- svelte-ignore a11y_no_static_element_interactions -->

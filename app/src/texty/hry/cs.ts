@@ -439,6 +439,8 @@ export const cs: TextyHier = {
     nestiahlo: 'Poprvé se tohle otevře jen s internetem. Zkus to znovu.',
     otazka: (n, z) => `Otázka ${n} z ${z}`,
     skore: (n, z) => `Správně ${n} z ${z}`,
+    odznova: 'Znovu',
+    odznovaHotovo: 'Začíná se znovu',
     objavene: (n, z) => `Objeveno ${n} z ${z}`,
   },
   vykopavky: {

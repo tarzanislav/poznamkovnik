@@ -1,9 +1,10 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Tkáč: osnova, útok a väzba. Látka rastie na krosnách po riadkoch a hneď vidno, čo väzba urobí. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
+  import { rozrobene } from '../objavy/rozrobene'
   import Vyhra from '../objavy/Vyhra.svelte'
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
@@ -14,16 +15,29 @@
   let { predloha, splnil, dalej }: { predloha: Predloha | undefined; splnil: (p: Predloha) => void; dalej: () => void } = $props()
   const t = $derived(htxt().remeselnik)
   const ciel = untrack(() => (predloha ? PREDLOHY[predloha] : undefined))
-  let vazba = $state.raw<Vazba>(VAZBY.platno)
-  let vlastna = $state(false)
-  let osnova = $state.raw<readonly number[]>(untrack(() => (ciel ? [0, 0, 0, 0] : [2, 2, 1, 5])))
-  let utok = $state.raw<readonly number[]>(untrack(() => (ciel ? [1, 1, 1, 1] : [0, 2, 1, 5])))
-  let vybrate = $state<readonly ['osnova' | 'utok', number]>(['osnova', 0])
+  interface NaKrosnach {
+    readonly vazba: Vazba
+    readonly vlastna: boolean
+    readonly osnova: readonly number[]
+    readonly utok: readonly number[]
+    readonly vybrate: readonly ['osnova' | 'utok', number]
+    readonly riadkov: number
+  }
+  const kluc = untrack(() => `tkac-${predloha ?? 'volne'}`)
+  const minule = rozrobene.vezmi<NaKrosnach>(kluc)
+  let vazba = $state.raw<Vazba>(minule?.vazba ?? VAZBY.platno)
+  let vlastna = $state(minule?.vlastna ?? false)
+  let osnova = $state.raw<readonly number[]>(untrack(() => minule?.osnova ?? (ciel ? [0, 0, 0, 0] : [2, 2, 1, 5])))
+  let utok = $state.raw<readonly number[]>(untrack(() => minule?.utok ?? (ciel ? [1, 1, 1, 1] : [0, 2, 1, 5])))
+  let vybrate = $state.raw<readonly ['osnova' | 'utok', number]>(minule?.vybrate ?? ['osnova', 0])
   const latka = $derived<Latka>({ vazba, osnova, utok })
   const pevna = $derived(drzi(vazba))
-  let riadkov = $state(0)
+  let riadkov = $state(minule?.riadkov ?? 0)
   let tka = $state(false)
   let vyhra = $state(false)
+  /** Predloha je splnená; kto tká ďalej, tomu sa lístok už neukazuje po každom riadku. */
+  let splnene = false
+  onDestroy(() => rozrobene.nechaj(kluc, splnene ? undefined : ({ vazba, vlastna, osnova, utok, vybrate, riadkov } satisfies NaKrosnach)))
 
   // ── Krosná ──
   let clnok = 0
@@ -41,7 +55,7 @@
           clnok = 0
           riadkov++
           if (riadkov % 2) zahraj('poloz')
-          if (ciel && predloha && riadkov >= 16 && !vyhra && rovnake(latka, ciel)) hotovo()
+          if (ciel && predloha && riadkov >= 16 && !splnene && rovnake(latka, ciel)) hotovo()
         }
       }
       // Osnova napnutá nahor; nite, ktoré sú v ďalšom riadku navrchu, sú nadvihnuté.
@@ -120,7 +134,7 @@
 
   function hotovo() {
     tka = false
-    vyhra = true
+    vyhra = splnene = true
     splnil(predloha!)
     zahrajSilno('vyhra', [30, 50])
     konfety()

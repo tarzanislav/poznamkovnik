@@ -439,6 +439,8 @@ export const de: TextyHier = {
     nestiahlo: 'Beim ersten Öffnen brauchst du Internet. Versuch es noch einmal.',
     otazka: (n, z) => `Frage ${n} von ${z}`,
     skore: (n, z) => `${n} von ${z} richtig`,
+    odznova: 'Von vorn',
+    odznovaHotovo: 'Von vorn begonnen',
     objavene: (n, z) => `${n} von ${z} entdeckt`,
   },
   vykopavky: {

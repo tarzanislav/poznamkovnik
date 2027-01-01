@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Kováč: železo sa nahreje vo vyhni, kuje sa, kým žiari, a hotové sa ochladí vo vode. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { onDestroy, untrack } from 'svelte'
   import { konfety } from '../iskry'
+  import Odznova from '../objavy/Odznova.svelte'
+  import { rozrobene } from '../objavy/rozrobene'
   import Vyhra from '../objavy/Vyhra.svelte'
   import { malyPohyb } from '../pohyb'
   import { htxt } from '../texty.svelte'
@@ -13,15 +15,35 @@
   let { co, splnil, dalej }: { co: MenoVyrobku; splnil: (v: MenoVyrobku, h: number) => void; dalej: () => void } = $props()
   const t = $derived(htxt().remeselnik)
   const vyrobok = untrack(() => VYROBKY[co])
+  /** Rozkuté železo počká na návrat, len medzitým vychladne. */
+  interface NaNakove {
+    readonly praca: number
+    readonly ohrevov: number
+    readonly spalenych: number
+  }
+  const kluc = untrack(() => `kovac-${co}`)
+  const minule = rozrobene.vezmi<NaNakove>(kluc)
   let teplota = $state(IZBA)
-  let praca = $state(0)
+  let praca = $state(minule?.praca ?? 0)
   let vOhni = $state(false)
-  let ohrevov = $state(0)
-  let spalenych = $state(0)
-  let sprava = $state<'zacni' | 'kuj' | 'studene' | 'spalene' | 'kal' | 'para'>('zacni')
+  let ohrevov = $state(minule?.ohrevov ?? 0)
+  let spalenych = $state(minule?.spalenych ?? 0)
+  let sprava = $state<'zacni' | 'kuj' | 'studene' | 'spalene' | 'kal' | 'para'>((minule?.praca ?? 0) >= 1 ? 'kal' : 'zacni')
   let stav = $state<'kuje' | 'kali' | 'hotovo'>('kuje')
   let vysledok = $state<1 | 2 | 3>(3)
   const hotove = $derived(praca >= 1)
+  let zavrete = false
+  onDestroy(() => {
+    zavrete = true
+    rozrobene.nechaj(kluc, stav !== 'kuje' || praca === 0 ? undefined : ({ praca, ohrevov, spalenych } satisfies NaNakove))
+  })
+  const nastav = (x: NaNakove) => (({ praca, ohrevov, spalenych } = x), (teplota = IZBA), (vOhni = false), (stav = 'kuje'), (sprava = praca >= 1 ? 'kal' : 'zacni'), (para = 0))
+  const NOVE: NaNakove = { praca: 0, ohrevov: 0, spalenych: 0 }
+  function odznova() {
+    const pred = { praca, ohrevov, spalenych }
+    nastav(NOVE)
+    return () => nastav(pred)
+  }
 
   let [poloha, kladivo, cas, para] = [0, 0, 0, 0]
   interface Iskra {
@@ -318,6 +340,7 @@
     setTimeout(() => {
       stav = 'hotovo'
       splnil(co, vysledok)
+      if (zavrete) return
       zahrajSilno('vyhra', [30, 50])
       konfety()
     }, 2200)
@@ -339,9 +362,10 @@
       <button type="button" class="tl ohen" aria-pressed={vOhni} disabled={stav !== 'kuje' || hotove} onclick={() => doOhna(!vOhni)}>{vOhni ? t.naNakovu : t.doOhna}</button>
       {#if hotove}<button type="button" class="tl hlavne" disabled={stav !== 'kuje'} onclick={zakal}>{t.zakalit}</button>
       {:else}<button type="button" class="tl hlavne" disabled={vOhni || stav !== 'kuje'} onclick={buchni}>{t.udri}</button>{/if}
+      <Odznova zacate={praca > 0} zacni={odznova} vypnute={stav !== 'kuje'} />
     </div>
   </div>
-  {#if stav === 'hotovo'}<Vyhra nadpis={'★'.repeat(vysledok) + '☆'.repeat(3 - vysledok)} text={t.vyrobky[co].text} pozriet={{ text: htxt().objavy.esteRaz, klik: () => ((teplota = IZBA), (praca = ohrevov = spalenych = 0), (stav = 'kuje'), (sprava = 'zacni'), (para = 0)) }} dalej={{ text: htxt().objavy.dalej, klik: dalej }} />{/if}
+  {#if stav === 'hotovo'}<Vyhra nadpis={'★'.repeat(vysledok) + '☆'.repeat(3 - vysledok)} text={t.vyrobky[co].text} pozriet={{ text: htxt().objavy.esteRaz, klik: () => nastav(NOVE) }} dalej={{ text: htxt().objavy.dalej, klik: dalej }} />{/if}
 </div>
 
 <style>
