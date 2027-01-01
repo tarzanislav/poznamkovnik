@@ -259,7 +259,7 @@
     }
   }
   .triasa {
-    animation: tras 0.36s linear;
+    animation: tras calc(var(--pohyb) * 1.5) linear;
   }
   @keyframes tras {
     25% {

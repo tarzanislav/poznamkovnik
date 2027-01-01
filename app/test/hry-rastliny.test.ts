@@ -116,12 +116,14 @@ describe('huby a bezpečnosť', () => {
     }
   })
   it('veta o nezbieraní, smrteľná muchotrávka a číslo pomoci sú v každom jazyku', () => {
+    const meno = { sk: /muchotrávka zelená/i, cs: /muchomůrka zelená/i, en: /death cap/i, de: /knollenblätterpilz/i, ru: /бледная поганка/i }
     for (const j of JAZYKY) {
       const t = TEXTY[j].rastliny
       expect(t.hubyVeta.length, j).toBeGreaterThan(20)
       expect(t.otrava, j).toContain('112')
       expect(t.otrava.includes('155'), j).toBe(j === 'sk' || j === 'cs')
-      expect(t.zelenaVeta.toLowerCase(), j).toContain(obsah(j).druhy.zelena.nazov.toLowerCase())
+      expect(t.zelenaVeta, j).toMatch(meno[j])
+      expect(obsah(j).druhy.zelena.nazov, j).toMatch(meno[j])
     }
     expect(sk.rastliny.hubyVeta).toBe('Podľa aplikácie sa huby na jedenie nezbierajú.')
   })

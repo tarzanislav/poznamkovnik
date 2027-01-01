@@ -349,7 +349,7 @@
   }
   .bola i {
     background: #2f9e62;
-    animation: none;
+    animation-name: none;
   }
   .teraz i {
     transform: scale(1.35);
@@ -361,7 +361,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .bodka i {
-      animation: none;
+      animation-name: none;
     }
   }
   .vysvetlenie {

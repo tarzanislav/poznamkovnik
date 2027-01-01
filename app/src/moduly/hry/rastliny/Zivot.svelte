@@ -275,13 +275,13 @@
   }
   .leti {
     transition:
-      left 0.65s ease-in-out,
-      top 0.65s ease-in-out;
+      left calc(var(--pohyb) * 2.7) ease-in-out,
+      top calc(var(--pohyb) * 2.7) ease-in-out;
   }
   .kridla {
     transform-box: fill-box;
     transform-origin: 50% 100%;
-    animation: kmit 0.09s linear infinite alternate;
+    animation: kmit calc(var(--pohyb) * 0.4) linear infinite alternate;
   }
   @keyframes kmit {
     to {
@@ -451,10 +451,10 @@
   @media (prefers-reduced-motion: reduce) {
     .vcela svg,
     .kridla {
-      animation: none;
+      animation-name: none;
     }
     .leti {
-      transition: none;
+      transition-property: none;
     }
   }
 </style>

@@ -15,6 +15,7 @@
   import Huby from './Huby.svelte'
   import type { Miesto, Obdobie } from './krajina'
   import { obraz } from './obrazy'
+  import PozorHuby from './PozorHuby.svelte'
   import Prechadzka from './Prechadzka.svelte'
   import Stromy from './Stromy.svelte'
   import Zivot from './Zivot.svelte'
@@ -85,6 +86,8 @@
     {:else if kde === 'huby'}
       <Huby obsah={o} ist={doKrajiny} />
     {:else}
+      <!-- Niektoré otázky sú o hubách, preto je veta aj tu. -->
+      <PozorHuby />
       <Kviz otazky={o.kviz} pocet={8} hotovo={() => chod('krajina')} />
     {/if}
   </Obrazovka>

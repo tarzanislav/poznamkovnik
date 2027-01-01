@@ -260,11 +260,17 @@
   canvas:active {
     cursor: grabbing;
   }
-  :global([data-rezim='noc']) canvas {
-    filter: var(--cf) brightness(0.82) saturate(0.94);
+  /* V tmavom režime je aj krajina tlmenejšia. */
+  :global([data-rezim='noc']) .scena::after {
+    position: absolute;
+    inset: 0;
+    background: rgb(6 14 34 / 0.24);
+    content: '';
+    pointer-events: none;
   }
-  :global([data-rezim='noc']:not([style*='--cf'])) canvas {
-    filter: brightness(0.82) saturate(0.94);
+  .hore,
+  .sip {
+    z-index: 1;
   }
   .hore {
     position: absolute;
@@ -549,7 +555,7 @@
       left: auto;
       width: min(390px, 60%);
       transform: none;
-      animation: none;
+      animation-name: none;
     }
     .papier {
       height: 84px;
