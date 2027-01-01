@@ -4,7 +4,7 @@
    "nazov": "Snowdrop",
    "znak": "Three long white petals, and inside them three shorter ones with a green mark.",
    "kedy": "February and March",
-   "preco": "It flowers even while snow is lying. Its strength is stored in a bulb underground.",
+   "preco": "It flowers even while snow is lying. Its strength is stored in a bulb underground, and the bulb is poisonous.",
    "jed": "poisonous"
   },
   "plucnik": {
@@ -54,13 +54,14 @@
    "nazov": "Common poppy",
    "znak": "Four red petals, often with a black blotch, and a hairy stalk.",
    "kedy": "May to August",
-   "preco": "The bud hangs upside down and only straightens when it opens. The pod shakes out seeds like a salt cellar."
+   "preco": "The bud hangs upside down and only straightens when it opens. The white sap in the stalk is poisonous, so keep it out of your mouth.",
+   "jed": "poisonous"
   },
   "rumancek": {
    "nazov": "Chamomile",
    "znak": "The yellow centre is domed and hollow inside, the leaves are as fine as threads.",
    "kedy": "May to July",
-   "preco": "It smells lovely, and tea is made from it. In time the white rays bend down."
+   "preco": "It smells lovely, and tea is made from it. Similar mayweeds are solid inside and can irritate your skin."
   },
   "datelina": {
    "nazov": "Red clover",
@@ -139,25 +140,25 @@
    "nazov": "Chanterelle",
    "znak": "It is yellow all over like an egg yolk, with thick ridges instead of gills running down the stem.",
    "kedy": "summer and autumn, in woods",
-   "preco": "It smells a little of apricots."
+   "preco": "It smells a little of apricots. The poisonous jack-o’-lantern looks similar and grows in clumps on wood."
   },
   "bedla": {
    "nazov": "Parasol mushroom",
    "znak": "A large scaly cap, a ring that slides, and a stem patterned like snakeskin.",
    "kedy": "summer and autumn, meadows and woodland edges",
-   "preco": "The cap can be as wide as 30 centimetres. A young one looks like a drumstick."
+   "preco": "The cap can be as wide as 30 centimetres. Smaller relatives look similar, and some of them are deadly poisonous."
   },
   "peciarka": {
    "nazov": "Field mushroom",
    "znak": "The gills are pink and later brown, and the stem has a ring. There is no volva.",
    "kedy": "summer and autumn, meadows and pastures",
-   "preco": "It sometimes grows in a ring, because the mycelium spreads from the middle in every direction."
+   "preco": "It sometimes grows in a ring, because that is how the mycelium spreads. People confuse it with the deadly poisonous death cap."
   },
   "plavka": {
    "nazov": "Brittlegill",
-   "znak": "White brittle gills and a stem that snaps like chalk. It has no ring and no volva.",
+   "znak": "Brittle white to yellowish gills and a stem that snaps like chalk. It has no ring and no volva.",
    "kedy": "summer and autumn, in woods",
-   "preco": "There are very many kinds: red, purple, yellow and green."
+   "preco": "There are very many kinds, and some are poisonous. People confuse the green ones with the deadly death cap."
   },
   "cervena": {
    "nazov": "Fly agaric",
@@ -168,7 +169,7 @@
   },
   "zelena": {
    "nazov": "Death cap",
-   "znak": "A greenish cap, white gills, a ring, and a skin-like volva at ground level.",
+   "znak": "A greenish, sometimes whitish cap, white gills, a ring, and a skin-like volva at ground level.",
    "kedy": "summer and autumn, mostly under oaks",
    "preco": "It is deadly poisonous, and the poisoning only shows after hours. By then the poison is already destroying the liver.",
    "jed": "poisonous"
@@ -177,7 +178,7 @@
    "nazov": "Bitter bolete",
    "znak": "The stem has a coarse dark net, and its tubes turn pink with time.",
    "kedy": "summer and autumn, in conifer woods",
-   "preco": "It is as bitter as bile, and that is what its Latin name says too."
+   "preco": "It is as bitter as bile, and its Latin name says so too. Not every bolete is safe: the Devil’s bolete is poisonous."
   },
   "prachnovec": {
    "nazov": "Tinder fungus",

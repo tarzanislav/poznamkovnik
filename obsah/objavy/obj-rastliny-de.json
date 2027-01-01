@@ -4,7 +4,7 @@
    "nazov": "Kleines Schneeglöckchen",
    "znak": "Drei lange weiße Blütenblätter, innen drei kürzere mit grünem Fleck.",
    "kedy": "Februar und März",
-   "preco": "Es blüht sogar, wenn noch Schnee liegt. Seine Kraft steckt in einer Zwiebel unter der Erde.",
+   "preco": "Es blüht sogar, wenn noch Schnee liegt. Seine Kraft steckt in einer Zwiebel unter der Erde, und die ist giftig.",
    "jed": "giftig"
   },
   "plucnik": {
@@ -54,13 +54,14 @@
    "nazov": "Klatschmohn",
    "znak": "Vier rote Blütenblätter, oft mit schwarzem Fleck, und ein behaarter Stängel.",
    "kedy": "Mai bis August",
-   "preco": "Die Knospe hängt kopfüber und richtet sich erst beim Aufblühen auf. Die Kapsel streut Samen wie ein Salzstreuer."
+   "preco": "Die Knospe hängt kopfüber und richtet sich erst beim Aufblühen auf. Der weiße Saft im Stängel ist giftig und gehört nicht in den Mund.",
+   "jed": "giftig"
   },
   "rumancek": {
    "nazov": "Echte Kamille",
    "znak": "Die gelbe Mitte ist gewölbt und innen hohl, die Blätter sind fein wie Fäden.",
    "kedy": "Mai bis Juli",
-   "preco": "Sie duftet, und man macht Tee aus ihr. Die weißen Zungen biegen sich mit der Zeit nach unten."
+   "preco": "Sie duftet, und man macht Tee aus ihr. Ähnliche Hundskamillen sind innen nicht hohl und können die Haut reizen."
   },
   "datelina": {
    "nazov": "Rotklee",
@@ -139,25 +140,25 @@
    "nazov": "Echter Pfifferling",
    "znak": "Ganz dottergelb, und statt Lamellen dicke Leisten, die am Stiel herablaufen.",
    "kedy": "Sommer und Herbst, in Wäldern",
-   "preco": "Er duftet ein wenig nach Aprikosen."
+   "preco": "Er duftet ein wenig nach Aprikosen. Ähnlich sieht der giftige Ölbaumtrichterling aus, der in Büscheln an Holz wächst."
   },
   "bedla": {
    "nazov": "Gemeiner Riesenschirmling",
    "znak": "Großer schuppiger Hut, ein verschiebbarer Ring und ein Stiel wie Schlangenhaut.",
    "kedy": "Sommer und Herbst, Wiesen und Waldränder",
-   "preco": "Der Hut kann bis zu 30 Zentimeter breit werden. Jung sieht er aus wie ein Trommelschlägel."
+   "preco": "Der Hut kann bis zu 30 Zentimeter breit werden. Kleinere Schirmlinge sehen ähnlich aus, und manche sind tödlich giftig."
   },
   "peciarka": {
    "nazov": "Wiesenchampignon",
    "znak": "Die Lamellen sind rosa und später braun, am Stiel sitzt ein Ring. Eine Knolle mit Scheide fehlt.",
    "kedy": "Sommer und Herbst, Wiesen und Weiden",
-   "preco": "Manchmal wächst er im Kreis, weil sich das Myzel von der Mitte nach allen Seiten ausbreitet."
+   "preco": "Manchmal wächst er im Kreis, weil sich das Myzel so ausbreitet. Man verwechselt ihn mit dem tödlich giftigen Grünen Knollenblätterpilz."
   },
   "plavka": {
    "nazov": "Täubling",
-   "znak": "Weiße spröde Lamellen und ein Stiel, der wie Kreide bricht. Ring und Scheide fehlen.",
+   "znak": "Spröde weiße bis gelbliche Lamellen und ein Stiel, der wie Kreide bricht. Ring und Scheide fehlen.",
    "kedy": "Sommer und Herbst, in Wäldern",
-   "preco": "Es gibt sehr viele Arten: rote, violette, gelbe und grüne."
+   "preco": "Es gibt sehr viele Arten, und manche sind giftig. Grüne verwechselt man mit dem tödlichen Grünen Knollenblätterpilz."
   },
   "cervena": {
    "nazov": "Fliegenpilz",
@@ -168,7 +169,7 @@
   },
   "zelena": {
    "nazov": "Grüner Knollenblätterpilz",
-   "znak": "Grünlicher Hut, weiße Lamellen, Ring und am Boden eine häutige Scheide.",
+   "znak": "Grünlicher, manchmal auch weißlicher Hut, weiße Lamellen, Ring und am Boden eine häutige Scheide.",
    "kedy": "Sommer und Herbst, vor allem unter Eichen",
    "preco": "Er ist tödlich giftig, und die Vergiftung zeigt sich erst nach Stunden. Dann zerstört das Gift schon die Leber.",
    "jed": "giftig"
@@ -177,7 +178,7 @@
    "nazov": "Gallenröhrling",
    "znak": "Am Stiel ein grobes dunkles Netz, die Röhren werden mit der Zeit rosa.",
    "kedy": "Sommer und Herbst, in Nadelwäldern",
-   "preco": "Er ist bitter wie Galle, daher der Name."
+   "preco": "Er ist bitter wie Galle, daher der Name. Nicht jeder Röhrling ist harmlos: Der Satans-Röhrling ist giftig."
   },
   "prachnovec": {
    "nazov": "Zunderschwamm",

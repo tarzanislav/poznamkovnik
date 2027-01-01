@@ -4,7 +4,7 @@
    "nazov": "Sněženka podsněžník",
    "znak": "Tři dlouhé bílé lístky a uvnitř tři kratší se zelenou skvrnou.",
    "kedy": "únor a březen",
-   "preco": "Kvete i tehdy, když ještě leží sníh. Sílu má uloženou v cibulce pod zemí.",
+   "preco": "Kvete i tehdy, když ještě leží sníh. Sílu má uloženou v cibulce pod zemí a ta je jedovatá.",
    "jed": "jedovatá"
   },
   "plucnik": {
@@ -54,13 +54,14 @@
    "nazov": "Mák vlčí",
    "znak": "Čtyři červené okvětní lístky, často s černou skvrnou, a chlupatý stonek.",
    "kedy": "květen až srpen",
-   "preco": "Poupě visí hlavou dolů a narovná se, až když rozkvete. Makovice sype semena jako slánka."
+   "preco": "Poupě visí hlavou dolů a narovná se, až když rozkvete. Bílá šťáva ze stonku je jedovatá, do pusy nepatří.",
+   "jed": "jedovatý"
   },
   "rumancek": {
    "nazov": "Heřmánek pravý",
    "znak": "Žlutý střed je vypouklý a uvnitř dutý, listy jsou tenké jako nitky.",
    "kedy": "květen až červenec",
-   "preco": "Voní a dělá se z něj čaj. Bílé jazýčky se časem ohnou dolů."
+   "preco": "Voní a dělá se z něj čaj. Podobné rmeny mají střed uvnitř plný a mohou podráždit kůži."
   },
   "datelina": {
    "nazov": "Jetel luční",
@@ -139,25 +140,25 @@
    "nazov": "Liška obecná",
    "znak": "Celá je žlutá jako žloutek a místo lupenů má hrubé lišty, které sbíhají na třeň.",
    "kedy": "léto a podzim, v lesích",
-   "preco": "Voní trochu jako meruňky."
+   "preco": "Voní trochu jako meruňky. Podobá se jí jedovatá hlíva olivová, která roste v trsech na dřevě."
   },
   "bedla": {
    "nazov": "Bedla vysoká",
    "znak": "Velký šupinatý klobouk, prsten se dá posouvat a třeň je vzorovaný jako hadí kůže.",
    "kedy": "léto a podzim, louky a okraje lesa",
-   "preco": "Klobouk může být široký i 30 centimetrů. Mladá vypadá jako palička na buben."
+   "preco": "Klobouk může být široký i 30 centimetrů. Podobají se jí menší bedly a některé jsou smrtelně jedovaté."
   },
   "peciarka": {
    "nazov": "Pečárka polní",
    "znak": "Lupeny jsou růžové a později hnědé, na třeni je prsten. Pochvu nemá.",
    "kedy": "léto a podzim, louky a pastviny",
-   "preco": "Někdy roste v kruhu, protože podhoubí se ze středu šíří na všechny strany."
+   "preco": "Někdy roste v kruhu, protože tak se šíří podhoubí. Lidé si ji pletou se smrtelně jedovatou muchomůrkou zelenou."
   },
   "plavka": {
    "nazov": "Holubinka",
-   "znak": "Bílé křehké lupeny a třeň, který se láme jako křída. Prsten ani pochvu nemá.",
+   "znak": "Křehké bílé až nažloutlé lupeny a třeň, který se láme jako křída. Prsten ani pochvu nemá.",
    "kedy": "léto a podzim, v lesích",
-   "preco": "Druhů je velmi mnoho: červené, fialové, žluté i zelené."
+   "preco": "Druhů je velmi mnoho a některé jsou jedovaté. Zelené si lidé pletou se smrtelnou muchomůrkou zelenou."
   },
   "cervena": {
    "nazov": "Muchomůrka červená",
@@ -168,7 +169,7 @@
   },
   "zelena": {
    "nazov": "Muchomůrka zelená",
-   "znak": "Nazelenalý klobouk, bílé lupeny, prsten a u země blanitá pochva.",
+   "znak": "Nazelenalý, někdy i bělavý klobouk, bílé lupeny, prsten a u země blanitá pochva.",
    "kedy": "léto a podzim, hlavně pod duby",
    "preco": "Je smrtelně jedovatá a otrava se projeví až po hodinách. Jed tehdy už ničí játra.",
    "jed": "jedovatá"
@@ -177,7 +178,7 @@
    "nazov": "Hřib žlučník",
    "znak": "Na třeni má hrubou tmavou síťku a jeho rourky časem růžovějí.",
    "kedy": "léto a podzim, v jehličnatých lesích",
-   "preco": "Je hořký jako žluč, odtud má jméno."
+   "preco": "Je hořký jako žluč, odtud má jméno. Ani mezi hřiby není všechno bezpečné: hřib satan je jedovatý."
   },
   "prachnovec": {
    "nazov": "Troudnatec kopytovitý",

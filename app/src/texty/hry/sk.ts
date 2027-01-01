@@ -1268,7 +1268,7 @@ export const sk = {
     dreviny: 'Stromy',
     hubyVeta: 'Podľa aplikácie sa huby na jedenie nezbierajú.',
     zelenaVeta: 'Muchotrávka zelená je smrteľne jedovatá a otrava sa prejaví až po hodinách.',
-    otrava: 'Pri podozrení na otravu hneď volaj 155 alebo 112.',
+    otrava: 'Pri podozrení na otravu hneď volaj 155 alebo 112, aj keď sa ešte cítiš dobre.',
     prvaPomoc: 'Prvá pomoc',
     znalec: 'Jeden znak nestačí. Huby bezpečne určí len skúsený znalec.',
     atlas: 'Atlas húb',
