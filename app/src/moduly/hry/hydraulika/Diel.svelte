@@ -2,10 +2,39 @@
 <!-- Súčiastka potrubia vodorovne od (0, 0) po (100, 0); rozvádzač je štvorec 100 × 95 od ľavého horného uzla. -->
 <script lang="ts">
   import { type Druh, POISTNY_TLAK } from './logika'
+  import { malba } from './obrazky'
 
   let { druh, zapnute = false, u }: { druh: Druh; zapnute?: boolean; u: string } = $props()
+  const M = malba.adresa
 </script>
 
+{#if malba.je}
+  <g filter="url(#{u}-tien)">
+    {#if druh === 'hadica'}<image href={M.hadica} x="0" y="-34" width="100" height="67.400" />
+    {:else if druh === 'rozvadzac'}
+      <image href={M.rozvadzac} x="-12" y="-12" width="124" height="119" />
+      <g fill="none" stroke-width="7" stroke-linecap="round"><path d={zapnute ? 'M26 72 74 23' : 'M26 72V23'} stroke="#ff7a5c" /><path d={zapnute ? 'M26 23 74 72' : 'M74 23V72'} stroke="#5aa9ff" /></g>
+      <g style:transform="translateX({zapnute ? 48 : 0}px)" class="posuvnik"><image href={M.gula} x="12" y="33" width="28" height="28" /></g>
+    {:else}
+      <rect x="-4" y="-9" width="108" height="18" rx="7" fill="url(#{u}-ocel)" />
+      {#if druh === 'ventil'}<image href={M.ventil} x="8" y="-39.400" width="84" height="53.200" />
+      {:else if druh === 'skrtenie'}<image href={M.skrtenie} x="8" y="-38.800" width="84" height="52.500" />
+      {:else if druh === 'spatny'}<image href={M.spatny} x="8" y="-12.800" width="84" height="26.600" />
+      {:else}<image href={M.poistny} x="12" y="-52.300" width="76" height="64.900" />{/if}
+    {/if}
+  </g>
+  {#if druh === 'ventil'}
+    <!-- Otvorený ventil má koliesko vytočené vyššie a zelené. -->
+    <g style:transform="translateY({zapnute ? -7 : 0}px)" class="posuvnik">
+      <image href={M.koliesko} x="20.200" y="-49.800" width="59.600" height="22" class="stav" class:skryte={zapnute} /><image href={M.kolieskoOtvorene} x="20.200" y="-49.800" width="59.600" height="22" class="stav" class:skryte={!zapnute} />
+    </g>
+  {:else if druh !== 'hadica' && druh !== 'rozvadzac'}
+    <rect x={druh === 'poistny' ? 28 : 34} y="-9" width={druh === 'poistny' ? 46 : 32} height="18" rx="5" fill="#fffaf0" stroke="#6b4512" stroke-width="1.500" />
+    {#if druh === 'skrtenie'}<path d="M39-6Q50 2 61-6M39 6Q50-2 61 6" class="znak" />
+    {:else if druh === 'spatny'}<path d="M39-5.500V5.500M39 0H55" class="znak" /><path d="M52-6 62 0 52 6Z" fill="#3c2506" />
+    {:else}<text x="45" y="5.500" font-size="15" font-weight="800" text-anchor="middle" fill="#3c2506">{POISTNY_TLAK}</text><path d="M61-6 71 0 61 6Z" fill="#3c2506" />{/if}
+  {/if}
+{:else}
 <g filter="url(#{u}-tien)">
   {#if druh === 'hadica'}
     <path d="M6 14C24-24 54 34 94-12" fill="none" stroke="#0f2f52" stroke-width="20" stroke-linecap="round" /><path d="M6 14C24-24 54 34 94-12" fill="none" stroke="#3f86cf" stroke-width="14" stroke-linecap="round" /><path d="M9 7C26-22 54 26 90-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.55" />
@@ -34,8 +63,24 @@
     {/if}
   {/if}
 </g>
+{/if}
 
 <style>
+  .posuvnik {
+    transition: transform var(--pohyb) var(--krivka);
+  }
+  .stav {
+    transition: opacity var(--pohyb) var(--krivka);
+  }
+  .skryte {
+    opacity: 0;
+  }
+  .znak {
+    fill: none;
+    stroke: #3c2506;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
   .koliesko {
     transform-origin: 50px 0;
     transition: transform var(--pohyb) var(--krivka);

@@ -2,9 +2,10 @@
 <!-- Jedna súčiastka kreslená vodorovne od (0, 0) po (100, 0), prepínač po (200, 0): ako vyzerá naozaj, alebo ako značka v schéme. -->
 <script lang="ts">
   import type { Prvok } from './logika'
-  import { MALBA, malba } from './obrazky.svelte'
+  import { malba } from './obrazky'
 
   let { p, sila = 0, schema = false, u }: { p: Prvok; /** `cinnost` súčiastky */ sila?: number; schema?: boolean; /** predpona id prechodov, ktoré má doska */ u: string } = $props()
+  const M = malba.adresa
   const svetlo = $derived(Math.min(1, Math.abs(sila)))
   const os = $derived(p.druh === 'prepinac' ? 100 : 50)
 </script>
@@ -39,32 +40,32 @@
     <path d={p.druh === 'prepinac' ? 'M0 0H42M158 0H200M100 0V-2' : 'M0 0H100'} class="vyvod" /><path d={p.druh === 'prepinac' ? 'M0-2H42M158-2H200' : 'M0-2H100'} class="vyvod lesk" />
     <g filter="url(#{u}-tien)">
       {#if p.druh === 'bateria'}
-        <image href={MALBA.bateria} x="5" y="-45" width="90" height="90" /><path d="M21 0H37" class="znamienko" /><path d="M60 0H76M68-8V8" class="znamienko plus" />
+        <image href={M.bateria} x="5" y="-45" width="90" height="90" /><path d="M21 0H37" class="znamienko" /><path d="M60 0H76M68-8V8" class="znamienko plus" />
       {:else if p.druh === 'ziarovka'}
-        <image href={MALBA.ziarovka} x="15" y="-34.500" width="70" height="70" />
+        <image href={M.ziarovka} x="15" y="-34.500" width="70" height="70" />
         {#if p.spalene}<ellipse cx="50" cy="-1.500" rx="22.500" ry="23.500" fill="#241f1c" opacity="0.66" /><path d="M43 12 45 1M57 12 56 5" stroke="#8d7a5c" stroke-width="2.200" stroke-linecap="round" />
-        {:else}<image href={MALBA['ziarovka-svieti']} x="15" y="-34.500" width="70" height="70" opacity={Math.min(1, svetlo * 1.25)} class="svetlo" />{/if}
+        {:else}<image href={M.svieti} x="15" y="-34.500" width="70" height="70" opacity={Math.min(1, svetlo * 1.25)} class="svetlo" />{/if}
       {:else if p.druh === 'vypinac'}
-        <image href={MALBA['vypinac-podlozka']} x="6.500" y="-21.300" width="87" height="42.600" />
-        <g style:transform="rotate({p.zapnute ? 0 : -36}deg)" class="paka mala"><image href={MALBA['paka-vypnuta']} x="17.600" y="-12" width="68.900" height="25.100" class="stav" class:skryte={p.zapnute} /><image href={MALBA['paka-zapnuta']} x="17.600" y="-12" width="68.900" height="25.100" class="stav" class:skryte={!p.zapnute} /></g>
+        <image href={M.vypinac} x="6.500" y="-21.300" width="87" height="42.600" />
+        <g style:transform="rotate({p.zapnute ? 0 : -36}deg)" class="paka mala"><image href={M.pakaVypnuta} x="17.600" y="-12" width="68.900" height="25.100" class="stav" class:skryte={p.zapnute} /><image href={M.pakaZapnuta} x="17.600" y="-12" width="68.900" height="25.100" class="stav" class:skryte={!p.zapnute} /></g>
       {:else if p.druh === 'prepinac'}
-        <image href={MALBA['prepinac-podlozka']} x="25" y="-21.300" width="150" height="42.700" />
-        <g style:transform="rotate({p.zapnute ? 0 : 180}deg)" class="paka stred"><image href={MALBA['paka-modra']} x="91.100" y="-13.800" width="81" height="29.500" class="stav" class:skryte={!p.zapnute} /><!-- Otočená páka je zrkadlová, aby lesk gule ostal hore. --><image href={MALBA['paka-modra']} x="91.100" y="-13.800" width="81" height="29.500" transform="scale(1 -1)" class="stav" class:skryte={p.zapnute} /></g>
-      {:else if p.druh === 'odpor'}<image href={MALBA.odpor} x="0" y="-17.300" width="100" height="34.600" />
+        <image href={M.prepinac} x="25" y="-21.300" width="150" height="42.700" />
+        <g style:transform="rotate({p.zapnute ? 0 : 180}deg)" class="paka stred"><image href={M.pakaModra} x="91.100" y="-13.800" width="81" height="29.500" class="stav" class:skryte={!p.zapnute} /><!-- Otočená páka je zrkadlová, aby lesk gule ostal hore. --><image href={M.pakaModra} x="91.100" y="-13.800" width="81" height="29.500" transform="scale(1 -1)" class="stav" class:skryte={p.zapnute} /></g>
+      {:else if p.druh === 'odpor'}<image href={M.odpor} x="0" y="-17.300" width="100" height="34.600" />
       {:else if p.druh === 'led'}
-        <image href={MALBA.led} x="23" y="-22.200" width="52" height="44.400" />
+        <image href={M.led} x="23" y="-22.200" width="52" height="44.400" />
         {#if p.spalene}<path d="M24-21.500h9.500v4.500H58a17 17 0 0 1 0 34H33.500v4.500H24Z" fill="#241b1a" opacity="0.68" />
-        {:else}<image href={MALBA['led-svieti']} x="23" y="-22.200" width="52" height="44.400" opacity={svetlo} class="svetlo" />{/if}
+        {:else}<image href={M.ledSvieti} x="23" y="-22.200" width="52" height="44.400" opacity={svetlo} class="svetlo" />{/if}
         <path d="M42-8V8L56 0ZM57-8V8" fill="#fff" stroke="#fff" stroke-width="2.500" stroke-linejoin="round" opacity={p.spalene ? 0.4 : 0.95} />
-      {:else if p.druh === 'motor'}<image href={MALBA.motor} x="7" y="-42" width="86" height="86" />
-      {:else if p.druh === 'bzuciak'}<image href={MALBA.bzuciak} x="19" y="-31" width="62" height="62" />
+      {:else if p.druh === 'motor'}<image href={M.motor} x="7" y="-42" width="86" height="86" />
+      {:else if p.druh === 'bzuciak'}<image href={M.bzuciak} x="19" y="-31" width="62" height="62" />
       {:else if p.druh === 'poistka'}
-        <image href={MALBA.poistka} x="8" y="-42" width="84" height="84" />
+        <image href={M.poistka} x="8" y="-42" width="84" height="84" />
         {#if p.spalene}<rect x="31" y="-12" width="39.500" height="24" rx="2" fill="#211a17" opacity="0.72" /><path d="M33 0h7l3-4M68 0h-6l-3 5" fill="none" stroke="#c9b58c" stroke-width="2.400" stroke-linecap="round" />{/if}
       {/if}
     </g>
     <!-- Vrtuľa je mimo tieňa, aby sa pri točení neprepočítaval. -->
-    {#if p.druh === 'motor'}<g class="vrtula" class:toci={Math.abs(sila) > 0.05} style:animation-duration="{(0.9 / Math.max(0.3, Math.abs(sila))).toFixed(2)}s" style:animation-direction={sila < 0 ? 'reverse' : 'normal'}><image href={MALBA.vrtula} x="14.900" y="-41.100" width="70.200" height="70.200" /></g>{/if}
+    {#if p.druh === 'motor'}<g class="vrtula" class:toci={Math.abs(sila) > 0.05} style:animation-duration="{(0.9 / Math.max(0.3, Math.abs(sila))).toFixed(2)}s" style:animation-direction={sila < 0 ? 'reverse' : 'normal'}><image href={M.vrtula} x="14.900" y="-38" width="70.400" height="63.900" /></g>{/if}
     {#if p.druh === 'bzuciak' && sila > 0}<g class="vlny">{#each [38, 48] as r, i (r)}<circle cx="50" r={r} style:animation-delay="{i * 0.14}s" />{/each}</g>{/if}
   {:else}
     {#if p.druh !== 'prepinac'}<path d="M0 0H100" stroke="#c9ced6" stroke-width="7" stroke-linecap="round" /><path d="M0-2H100" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.7" />{/if}

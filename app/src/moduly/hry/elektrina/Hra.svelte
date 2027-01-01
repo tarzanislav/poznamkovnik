@@ -13,7 +13,7 @@
   import { uklad } from '../ulozene'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import { bez, cinnost, DRUHY, type Druh, hrany, type Hrana, ide, kluc, naDoske, naHrane, otoc, OTOCNE, overStol, poloz, prepni, type Prvok, RIADKOV, SPINACE, STLPCOV, vymen, zapni } from './logika'
-  import { MALBA, malba, pripravMalbu } from './obrazky.svelte'
+  import { malba } from './obrazky'
   import Suciastka from './Suciastka.svelte'
   import { ostava, pomoc, splnena, ULOHY, zaciatok } from './ulohy'
 
@@ -52,7 +52,7 @@
   const dalsia = $derived(Math.max(0, ULOHY.findIndex((x) => !hotove.includes(x.id))))
 
   onMount(() => {
-    pripravMalbu()
+    malba.priprav()
     const s = stol.ulozene
     if (s && typeof s === 'object' && s.stoly && typeof s.stoly === 'object') {
       for (const [k, v] of Object.entries(s.stoly)) {
@@ -326,7 +326,7 @@
           {#each ULOHY as x, i (x.id)}
             {@const je = hotove.includes(x.id)}
             <li><button type="button" class:je class:dalsia={i === dalsia && !je} class:malovane={malba.je} onclick={() => (otvor(i), zahraj('vyber'))}>
-              {#if malba.je}<img src={MALBA[je ? 'ziarovka-svieti' : 'ziarovka']} alt="" />
+              {#if malba.je}<img src={malba.adresa[je ? 'svieti' : 'ziarovka']} alt="" />
               {:else}<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="28" r="23" class="sklo" /><path d="M22 47h16v5q-8 7-16 0Z" class="patica" /><path d="M21 22a11 11 0 0 1 9-7" class="lesk" /></svg>{/if}
               <b class="cisla">{i + 1}</b><span>{t.zadania[x.id as keyof typeof t.zadania].nazov}</span>{#if je}<span class="len-citacka">{t.splnena}</span>{/if}
             </button></li>
