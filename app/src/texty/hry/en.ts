@@ -1271,7 +1271,7 @@ export const en: TextyHier = {
     hubyVeta: 'Never gather mushrooms to eat based on an app.',
     zelenaVeta: 'The death cap is deadly poisonous, and the poisoning only shows after hours.',
     otrava: 'If you suspect mushroom poisoning, call an ambulance on 112 at once, even if you still feel fine.',
-    otravaPovedz: 'Say it is mushroom poisoning and, if you know, which mushroom it was. Keep any leftover mushrooms or food for the doctors.',
+    otravaPovedz: 'Say it is mushroom poisoning and, if you know, which mushroom it was. Do not throw away leftover mushrooms or food: they tell the doctors what it was.',
     prvaPomoc: 'First aid',
     znalec: 'One feature is never enough. Only an experienced expert can identify mushrooms safely.',
     atlas: 'Atlas of fungi',

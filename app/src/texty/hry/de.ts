@@ -1271,7 +1271,7 @@ export const de: TextyHier = {
     hubyVeta: 'Nach einer App sammelt man keine Pilze zum Essen.',
     zelenaVeta: 'Der Grüne Knollenblätterpilz ist tödlich giftig, und die Vergiftung zeigt sich erst nach Stunden.',
     otrava: 'Bei Verdacht auf eine Pilzvergiftung sofort den Rettungsdienst unter 112 anrufen, auch wenn es dir noch gut geht.',
-    otravaPovedz: 'Sag, dass es um eine Pilzvergiftung geht und, wenn du es weißt, welcher Pilz es war. Reste von Pilzen oder Essen für die Ärzte aufheben.',
+    otravaPovedz: 'Sag, dass es um eine Pilzvergiftung geht und, wenn du es weißt, welcher Pilz es war. Reste von Pilzen oder Essen nicht wegwerfen: Daran erkennen die Ärzte, was es war.',
     prvaPomoc: 'Erste Hilfe',
     znalec: 'Ein Merkmal reicht nie. Pilze bestimmt nur ein erfahrener Kenner sicher.',
     atlas: 'Pilzatlas',
