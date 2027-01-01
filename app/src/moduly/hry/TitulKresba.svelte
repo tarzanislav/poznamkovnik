@@ -28,6 +28,8 @@
     <linearGradient id="{u}-kamen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4" /><stop offset="1" stop-color="#f1e6cc" /></linearGradient>
     <linearGradient id="{u}-bok" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stop-color="#e2d2ab" /><stop offset="0.56" stop-color="#3fae7c" /><stop offset="1" stop-color="#1f7d57" /></linearGradient>
     <linearGradient id="{u}-rub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bea" /><stop offset="1" stop-color="#5a45b8" /></linearGradient>
+    <linearGradient id="{u}-drevo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdca0" /><stop offset="0.5" stop-color="#e2a55c" /><stop offset="1" stop-color="#a9662d" /></linearGradient>
+    <linearGradient id="{u}-mosadz" x1="0" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#fff3c2" /><stop offset="0.5" stop-color="#eec05a" /><stop offset="1" stop-color="#a06c1c" /></linearGradient>
     <filter id="{u}-tien" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#1a2233" flood-opacity="0.32" /></filter>
   </defs>
 
@@ -69,6 +71,28 @@
           {#if n}<text x="22" y="32.5" text-anchor="middle" font-size="30" font-weight="700" fill={`oklch(36% calc(0.11 * var(--cs)) ${o})`}>{n}</text>{/if}
         </g>
       {/each}
+    </g>
+  {:else if id === 'dielna'}
+    <g filter="url(#{u}-tien)">
+      <rect x="-50" y="-6" width="100" height="12" rx="4" transform="translate(74 66) rotate(18)" fill="url(#{u}-drevo)" />
+      <path d="M-46-3.4h92" transform="translate(74 66) rotate(18)" stroke="#fff3cf" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+      {#each [[31, 52], [117, 80]] as [x, y] (x)}<circle cx={x} cy={y} r="4.4" fill="url(#{u}-mosadz)" stroke="#7a4f14" stroke-width="1" />{/each}
+    </g>
+    <g transform="translate(58 124)" filter="url(#{u}-tien)">
+      {#each { length: 9 } as _, i (i)}<rect x="-5.5" y="-33" width="11" height="14" rx="3" transform="rotate({i * 40})" fill="url(#{u}-mosadz)" />{/each}
+      <circle r="25" fill="url(#{u}-mosadz)" /><circle r="16" fill="#fff6d8" opacity="0.5" /><circle r="7" fill="#7f5517" /><circle cx="-1.5" cy="-2" r="3.4" fill="#ffe9a8" />
+    </g>
+    <path d="M104 52q34-34 60 18 8 18 12 34" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10" opacity="0.9" />
+    <g transform="translate(104 48)" filter="url(#{u}-tien)">
+      <circle r="17" fill="url(#{u}-jablko)" />
+      <path d="M-15.6-6.5Q0 4 15.6-6.5M-16.6 3Q0 14 16.6 3" fill="none" stroke="#fff3da" stroke-width="3.4" />
+      <ellipse cx="-6" cy="-9" rx="4.6" ry="2.8" transform="rotate(-32 -6 -9)" fill="#fff" opacity="0.9" />
+    </g>
+    <g transform="translate(180 136)" filter="url(#{u}-tien)">
+      <path d="M-34-26H34L28 28Q0 33-28 28Z" fill="url(#{u}-drevo)" />
+      {#each [-13, -5, 18, 25] as y, i (y)}{#each { length: 7 } as _, j (j)}<ellipse cx={(j - 3 + (i % 2) * 0.5) * 9} cy={y} rx="5" ry="3.3" fill="#f6cb88" stroke="#8a5426" stroke-width="1" stroke-opacity="0.55" />{/each}{/each}
+      <path d="M-30 4H30l-1 8H-29z" fill="#35b3a4" />
+      <path d="M-34-26Q0-10 34-26" fill="none" stroke="#8a5426" stroke-width="8" stroke-linecap="round" /><path d="M-34-27Q0-11 34-27" fill="none" stroke="#f0c283" stroke-width="5" stroke-linecap="round" />
     </g>
   {:else}
     <g transform="translate(82 94) rotate(-13)" filter="url(#{u}-tien)">
