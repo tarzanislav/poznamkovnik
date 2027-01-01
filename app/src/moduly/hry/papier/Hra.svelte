@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Skladanie z papiera: výber modelu a skladanie krok po kroku. Postup sa dá uložiť a skladať podľa neho naozaj. -->
 <script lang="ts">
-  import { spat } from '../../../lib/cesta.svelte'
+  import { untrack } from 'svelte'
+  import { otvorVrstvu, spat } from '../../../lib/cesta.svelte'
   import Ikona from '../../../prvky/Ikona.svelte'
   import { htxt } from '../texty.svelte'
   import Ram from '../tvorive/Ram.svelte'
@@ -24,6 +25,10 @@
     if (vzor) vzhlad = { ...vzhlad, vzor }
   })
   $effect(() => () => uklad.hned())
+
+  // Tlačidlo späť v telefóne ide na výber modelu, nie preč z aktivity.
+  const jeOtvoreny = $derived(model !== undefined)
+  $effect(() => (jeOtvoreny ? untrack(() => otvorVrstvu(() => (model = undefined))) : undefined))
 
   function otvor(m: Model) {
     pripravZvuky()
