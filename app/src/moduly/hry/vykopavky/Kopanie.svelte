@@ -402,7 +402,7 @@
     place-items: center;
     width: 44px;
     height: 44px;
-    filter: var(--cf) drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+    filter: var(--cf);
   }
   .vysledok {
     display: grid;

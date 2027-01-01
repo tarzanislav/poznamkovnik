@@ -202,6 +202,40 @@
   .tlacidla .tl {
     flex: 1 1 140px;
   }
+  /* Telefón naležato: vrstvy vľavo, nálezisko vpravo. */
+  @media (max-height: 520px) and (min-width: 600px) {
+    .poradie {
+      grid-template-columns: 1fr 1.25fr;
+      align-items: start;
+      width: 100%;
+    }
+    .rada {
+      grid-column: 1 / -1;
+      padding-block: 7px 8px;
+    }
+    ol li {
+      min-height: 38px;
+    }
+    ol .plny {
+      min-height: 46px;
+      padding-block: 3px;
+    }
+    ol .vec {
+      width: 40px;
+      height: 40px;
+    }
+    .vyber {
+      min-height: 212px;
+      padding-block: 18px;
+    }
+    .vyber button {
+      min-height: 84px;
+    }
+    .vyber .vec {
+      width: 54px;
+      height: 54px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     ol .plny {
       animation-name: none;

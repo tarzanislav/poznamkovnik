@@ -2,6 +2,7 @@
 <!-- Zoznam úloh aktivity: číslo na farebnom žetóne, hotové svietia, ďalšia v poradí je orámovaná. Pod ním voľný stôl a poznámka. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { obrazokHry } from '../obrazky'
 
   let { nadpis, hotovych, ulohy, hotove, otvor, volny, children }: {
     nadpis: string
@@ -19,7 +20,7 @@
 <div class="posuv">
   <div class="mapa">
     <section class="harok list">
-      <p class="pocet"><b>{nadpis}</b><span class="cisla">{hotovych}</span></p>
+      <p class="pocet"><img src={obrazokHry(dalsia < 0 ? 'titul-odznak' : 'titul-zbierka')} alt="" draggable="false" /><b>{nadpis}</b><span class="cisla">{hotovych}</span></p>
       <ol>
         {#each ulohy as u, i (u.id)}
           {@const je = hotove.includes(u.id)}
@@ -54,11 +55,20 @@
   .pocet {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    align-items: center;
     gap: 2px 12px;
     margin: 0 2px 10px;
   }
+  /* Album s úlohami; keď sú všetky hotové, odznak. */
+  .pocet img {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    filter: var(--cf);
+  }
   .pocet b {
+    flex: 1 1 auto;
     font-weight: 700;
   }
   ol {

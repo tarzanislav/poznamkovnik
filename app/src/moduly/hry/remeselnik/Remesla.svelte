@@ -16,7 +16,7 @@
 </script>
 
 <section class="harok">
-  <h2>{htxt().objavy.objavene(REMESLA.filter(ma).length, REMESLA.length)}</h2>
+  <h2><img src={obrazokHry(REMESLA.every(ma) ? 'titul-odznak' : 'titul-zbierka')} alt="" draggable="false" />{htxt().objavy.objavene(REMESLA.filter(ma).length, REMESLA.length)}</h2>
   <ul>
     {#each REMESLA as c (c)}
       <li><button type="button" class:je={ma(c)} aria-label={ma(c) ? undefined : t.nastroje} onclick={() => (ma(c) ? (zahraj('vyber'), (otvorene = c)) : hadat())}>
@@ -45,7 +45,10 @@
     border-radius: 26px;
   }
   h2 {
-    margin: 2px 4px 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 0 4px;
     font-size: var(--p-3);
   }
   ul {
@@ -90,7 +93,13 @@
   button:not(.je) .obr {
     background: none;
   }
-  img {
+  h2 img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    filter: var(--cf);
+  }
+  .obr img {
     display: block;
     width: min(100%, 92px);
     aspect-ratio: 1;

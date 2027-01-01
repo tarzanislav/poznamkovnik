@@ -215,7 +215,7 @@
     {/if}
   </div>
   {#if krok === 'hotovo'}
-    <Vyhra nadpis={vzor ? (vysledok ? '★'.repeat(vysledok) + '☆'.repeat(3 - vysledok) : t.pekne) : t.pekne} text={vzor && !vysledok ? t.skusZnova : t.hrnciarFakt} pozriet={{ text: t.polica, klik: polica }} dalej={{ text: vzor && MENA_VZOROV.indexOf(vzor) < MENA_VZOROV.length - 1 && vysledok ? htxt().objavy.dalej : htxt().objavy.esteRaz, klik: dalej }} />
+    <Vyhra nadpis={vzor ? (vysledok ? '★'.repeat(vysledok) + '☆'.repeat(3 - vysledok) : t.pekne) : t.pekne} text={vzor && !vysledok ? t.skusZnova : t.hrnciarFakt} odznak={!vzor || !!vysledok} pozriet={{ text: t.polica, klik: polica }} dalej={{ text: vzor && MENA_VZOROV.indexOf(vzor) < MENA_VZOROV.length - 1 && vysledok ? htxt().objavy.dalej : htxt().objavy.esteRaz, klik: dalej }} />
   {/if}
 </div>
 
