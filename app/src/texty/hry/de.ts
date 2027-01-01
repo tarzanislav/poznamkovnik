@@ -130,6 +130,12 @@ export const de: TextyHier = {
       volby: { superi: { nazov: 'Wir spielen', jeden: 'Einer gegen einen', pary: 'In Paaren' } },
     },
     zahradka: { nazov: 'Garten', veta: 'Pflanz etwas. Es wächst, wenn zu Hause etwas gelingt.', pravidla: ['Einen Tropfen bekommst du für eine erledigte Erinnerung, einen Einkauf, einen Schritt der Challenge oder ein Lob.', 'Gieß damit deine Pflanze oder auch eine fremde. Ein Tropfen wartet eine Woche und nichts vertrocknet.', 'Eine ausgewachsene Pflanze kommt ins Album und du pflanzt eine neue. Alle Tropfen zusammen bringen Deko.'] },
+    hudba: {
+      nazov: 'Musik',
+      veta: 'Tippe ins Raster und die Tiere spielen es.',
+      pravidla: ['Eine Spalte ist ein Schlag, eine Zeile ein Ton. Tippen schaltet ihn ein, Ziehen malt mehrere auf einmal.', 'Der Fuchs spielt die Melodie, der Bär den Bass und die Eule das Schlagzeug. Tippe an, für wen du gerade komponierst.', 'Ein Lied hat vier Takte und läuft im Kreis. Alle Töne passen zusammen, falsch geht gar nicht.'],
+      volby: { nalada: { nazov: 'Stimmung', vesela: 'Fröhlich', snova: 'Verträumt', vychodna: 'Fernöstlich' } },
+    },
     dielna: {
       nazov: 'Werkstatt',
       veta: 'Bau eine Maschine und bring den Ball in den Korb.',
@@ -284,6 +290,30 @@ export const de: TextyHier = {
     vysledok: (my, oni) => `Du hast ${my} Punkte, die Gegner ${oni}.`,
   },
 
+  hudba: {
+    kapela: 'Band',
+    takty: 'Takte',
+    takt: (n) => `${n}. Takt`,
+    vrstvy: { melodia: 'Melodie', basa: 'Bass', bicie: 'Trommeln' },
+    nastroj: 'Instrument',
+    nastroje: { marimba: 'Marimba', skrinka: 'Spieluhr', flauta: 'Flöte', klavir: 'Klavier' },
+    /** Zhora ako v mriežke. */
+    bubny: ['Becken', 'Klatschen', 'kleine Trommel', 'große Trommel'],
+    ton: (n) => `Ton ${n}`,
+    doba: (n) => `Schlag ${n}`,
+    pustit: 'Abspielen',
+    zastavit: 'Stopp',
+    tempo: 'Tempo',
+    uderov: (n) => `${n} Schläge pro Minute`,
+    prekvap: 'Zufall',
+    zopakovat: 'Kopie',
+    zmazat: 'Leeren',
+    ulozit: 'Speichern',
+    subor: 'mein-lied',
+    ulozene: 'Dein Lied ist gespeichert.',
+    esteRaz: 'Tippe noch einmal auf Speichern.',
+    nejde: 'Das Lied konnte nicht gespeichert werden.',
+  },
   dielna: {
     levely: 'Level',
     level: (n) => `Level ${n}`,

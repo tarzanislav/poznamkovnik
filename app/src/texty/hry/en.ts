@@ -130,6 +130,12 @@ export const en: TextyHier = {
       volby: { superi: { nazov: 'We play', jeden: 'One against one', pary: 'In pairs' } },
     },
     zahradka: { nazov: 'Garden', veta: 'Plant something. It grows when things go well at home.', pravidla: ['You get a drop for a finished reminder, a shopping trip, a challenge step or a word of praise.', 'Pour it on your plant or on someone else’s. An unused drop waits a week and nothing ever withers.', 'Pick a grown plant for the album and plant a new one. Everyone’s drops together bring decorations.'] },
+    hudba: {
+      nazov: 'Music',
+      veta: 'Tap the grid and the animals play it.',
+      pravidla: ['A column is a beat, a row is a note. Tap to switch it on, drag to paint several at once.', 'The fox plays the tune, the bear the bass and the owl the drums. Tap the one you are writing for.', 'A song has four bars and plays round and round. All the notes fit together, so you cannot go wrong.'],
+      volby: { nalada: { nazov: 'Mood', vesela: 'Cheerful', snova: 'Dreamy', vychodna: 'Eastern' } },
+    },
     dielna: {
       nazov: 'Workshop',
       veta: 'Build a machine and get the ball into the basket.',
@@ -284,6 +290,30 @@ export const en: TextyHier = {
     vysledok: (my, oni) => `You have ${my} points, the other side ${oni}.`,
   },
 
+  hudba: {
+    kapela: 'Band',
+    takty: 'Bars',
+    takt: (n) => `Bar ${n}`,
+    vrstvy: { melodia: 'Tune', basa: 'Bass', bicie: 'Drums' },
+    nastroj: 'Instrument',
+    nastroje: { marimba: 'Marimba', skrinka: 'Music box', flauta: 'Flute', klavir: 'Piano' },
+    /** Zhora ako v mriežke. */
+    bubny: ['cymbal', 'clap', 'snare drum', 'bass drum'],
+    ton: (n) => `note ${n}`,
+    doba: (n) => `beat ${n}`,
+    pustit: 'Play',
+    zastavit: 'Stop',
+    tempo: 'Tempo',
+    uderov: (n) => `${n} beats per minute`,
+    prekvap: 'Surprise',
+    zopakovat: 'Copy',
+    zmazat: 'Clear',
+    ulozit: 'Save',
+    subor: 'my-song',
+    ulozene: 'Your song is saved.',
+    esteRaz: 'Tap Save once more.',
+    nejde: 'The song could not be saved.',
+  },
   dielna: {
     levely: 'Levels',
     level: (n) => `Level ${n}`,

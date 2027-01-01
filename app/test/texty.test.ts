@@ -144,8 +144,8 @@ describe('preklady', () => {
   it('text zhodný so slovenčinou je vedomý, nie zabudnutý', () => {
     /** Každá zhoda bola posúdená. Nová zhoda tu test zhodí: buď ju preložte, alebo sem pribudne. */
     const VEDOME: Readonly<Record<'en' | 'de' | 'ru', readonly string[]>> = {
-      en: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'm14.nastavenie.eur', 'm17.dielna.level', 'm17.hry.mahjong.nazov', 'm17.hry.sudoku.nazov', 'm17.sedmove.znaky.h6', 'm17.zahradka.album', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
-      de: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'm14.nastavenie.eur', 'm17.dielna.level', 'm17.dielna.suciastky.domino', 'm17.hry.mahjong.nazov', 'm17.hry.sudoku.nazov', 'm17.sedmove.znaky.h6', 'm17.zahradka.album', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      en: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'm14.nastavenie.eur', 'm17.dielna.level', 'm17.hry.mahjong.nazov', 'm17.hry.sudoku.nazov', 'm17.hudba.nastroje.marimba', 'm17.hudba.tempo', 'm17.sedmove.znaky.h6', 'm17.zahradka.album', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
+      de: ['aplikacia', 'm13.jednotky.cl', 'm13.jednotky.dl', 'm13.jednotky.g', 'm13.jednotky.kg', 'm13.jednotky.l', 'm13.jednotky.lb', 'm13.jednotky.ml', 'm13.jednotky.oz', 'm14.nastavenie.eur', 'm17.dielna.level', 'm17.dielna.suciastky.domino', 'm17.hry.mahjong.nazov', 'm17.hry.sudoku.nazov', 'm17.hudba.nastroje.marimba', 'm17.hudba.tempo', 'm17.sedmove.znaky.h6', 'm17.zahradka.album', 'nakupy.jednotky.g', 'nakupy.jednotky.kg', 'nakupy.jednotky.l', 'nakupy.jednotky.ml'],
       ru: ['aplikacia'],
     }
     for (const j of ['en', 'de', 'ru'] as const) {

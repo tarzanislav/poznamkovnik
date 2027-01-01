@@ -61,6 +61,8 @@ export function pripravZvuky(): void {
     // Bez zvuku sa hrá ďalej.
   }
 }
+/** Pre časť Hudba, ktorá má vlastné nástroje: rovnaká hlasitosť a ozvena ako pri zvukoch hier. */
+export const aparatura = (): { readonly c: AudioContext; readonly kam: AudioNode; readonly sum: AudioBuffer } | undefined => (ctx && hlavny && sumenie ? { c: ctx, kam: hlavny, sum: sumenie } : undefined)
 /** Pri odchode z hry nemá zvuk čo brať batériu. */
 export const uspiZvuky = (): void => void ctx?.suspend().catch(() => {})
 

@@ -131,6 +131,12 @@ export const sk = {
       volby: { superi: { nazov: 'Hráme', jeden: 'Jeden na jedného', pary: 'Dvojice' } },
     },
     zahradka: { nazov: 'Záhradka', veta: 'Zasaď si rastlinku. Rastie, keď sa doma niečo podarí.', pravidla: ['Kvapku dostaneš za vybavenú pripomienku, nákup, krok výzvy alebo pochvalu.', 'Vylej ju na svoju alebo aj cudziu rastlinku. Nevyliata počká týždeň a nič neuschne.', 'Dorastenú rastlinku oberieš do albumu a zasadíš si novú. Z kvapiek všetkých pribúdajú ozdoby.'] },
+    hudba: {
+      nazov: 'Hudba',
+      veta: 'Ťukaj do mriežky a zvieratká to zahrajú.',
+      pravidla: ['Stĺpec je doba, riadok tón. Ťuknutím sa zapne, ťahom namaľuješ viac naraz.', 'Líška hrá melódiu, medveď basu a sova bubny. Ťukni na toho, koho práve skladáš.', 'Pesnička má štyri takty a hrá dookola. Všetky tóny spolu ladia, pomýliť sa nedá.'],
+      volby: { nalada: { nazov: 'Nálada', vesela: 'Veselá', snova: 'Snová', vychodna: 'Východná' } },
+    },
     dielna: {
       nazov: 'Dielňa',
       veta: 'Postav stroj a dostaň loptičku do košíka.',
@@ -285,6 +291,30 @@ export const sk = {
     vysledok: (my: number, oni: number) => `Máš ${my} bodov, súper ${oni}.`,
   },
 
+  hudba: {
+    kapela: 'Kapela',
+    takty: 'Takty',
+    takt: (n: number) => `Takt ${n}`,
+    vrstvy: { melodia: 'Melódia', basa: 'Basa', bicie: 'Bubny' },
+    nastroj: 'Nástroj',
+    nastroje: { marimba: 'Marimba', skrinka: 'Hracia skrinka', flauta: 'Flauta', klavir: 'Klavír' },
+    /** Zhora ako v mriežke. */
+    bubny: ['činel', 'tlesknutie', 'malý bubon', 'veľký bubon'],
+    ton: (n: number) => `tón ${n}`,
+    doba: (n: number) => `doba ${n}`,
+    pustit: 'Pustiť',
+    zastavit: 'Zastaviť',
+    tempo: 'Tempo',
+    uderov: (n: number) => `${n} úderov za minútu`,
+    prekvap: 'Náhoda',
+    zopakovat: 'Kópia',
+    zmazat: 'Zmazať',
+    ulozit: 'Uložiť',
+    subor: 'moja-pesnicka',
+    ulozene: 'Pesnička je uložená.',
+    esteRaz: 'Ťukni na Uložiť ešte raz.',
+    nejde: 'Pesničku sa nepodarilo uložiť.',
+  },
   dielna: {
     levely: 'Levely',
     level: (n: number) => `Level ${n}`,

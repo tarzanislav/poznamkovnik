@@ -130,6 +130,12 @@ export const cs: TextyHier = {
       volby: { superi: { nazov: 'Hrajeme', jeden: 'Jeden na jednoho', pary: 'Dvojice' } },
     },
     zahradka: { nazov: 'Zahrádka', veta: 'Zasaď si rostlinku. Roste, když se doma něco podaří.', pravidla: ['Kapku dostaneš za vyřízenou připomínku, nákup, krok výzvy nebo pochvalu.', 'Vylij ji na svou nebo i cizí rostlinku. Nevylitá počká týden a nic neuschne.', 'Dorostlou rostlinku sklidíš do alba a zasadíš si novou. Z kapek všech přibývají ozdoby.'] },
+    hudba: {
+      nazov: 'Hudba',
+      veta: 'Ťukej do mřížky a zvířátka to zahrají.',
+      pravidla: ['Sloupec je doba, řádek tón. Ťuknutím se zapne, tahem namaluješ víc najednou.', 'Liška hraje melodii, medvěd basu a sova bubny. Ťukni na toho, koho právě skládáš.', 'Písnička má čtyři takty a hraje dokola. Všechny tóny spolu ladí, splést se nedá.'],
+      volby: { nalada: { nazov: 'Nálada', vesela: 'Veselá', snova: 'Snová', vychodna: 'Východní' } },
+    },
     dielna: {
       nazov: 'Dílna',
       veta: 'Postav stroj a dostaň kuličku do košíku.',
@@ -284,6 +290,30 @@ export const cs: TextyHier = {
     vysledok: (my, oni) => `Máš ${my} bodů, soupeř ${oni}.`,
   },
 
+  hudba: {
+    kapela: 'Kapela',
+    takty: 'Takty',
+    takt: (n) => `Takt ${n}`,
+    vrstvy: { melodia: 'Melodie', basa: 'Basa', bicie: 'Bubny' },
+    nastroj: 'Nástroj',
+    nastroje: { marimba: 'Marimba', skrinka: 'Hrací skříňka', flauta: 'Flétna', klavir: 'Klavír' },
+    /** Zhora ako v mriežke. */
+    bubny: ['činel', 'tlesknutí', 'malý buben', 'velký buben'],
+    ton: (n) => `tón ${n}`,
+    doba: (n) => `doba ${n}`,
+    pustit: 'Pustit',
+    zastavit: 'Zastavit',
+    tempo: 'Tempo',
+    uderov: (n) => `${n} úderů za minutu`,
+    prekvap: 'Náhoda',
+    zopakovat: 'Kopie',
+    zmazat: 'Smazat',
+    ulozit: 'Uložit',
+    subor: 'moje-pisnicka',
+    ulozene: 'Písnička je uložená.',
+    esteRaz: 'Ťukni na Uložit ještě jednou.',
+    nejde: 'Písničku se nepodařilo uložit.',
+  },
   dielna: {
     levely: 'Levely',
     level: (n) => `Level ${n}`,

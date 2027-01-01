@@ -94,6 +94,19 @@
       <path d="M-30 4H30l-1 8H-29z" fill="#35b3a4" />
       <path d="M-34-26Q0-10 34-26" fill="none" stroke="#8a5426" stroke-width="8" stroke-linecap="round" /><path d="M-34-27Q0-11 34-27" fill="none" stroke="#f0c283" stroke-width="5" stroke-linecap="round" />
     </g>
+  {:else if id === 'hudba'}
+    <g transform="translate(120 104) rotate(-5)" filter="url(#{u}-tien)">
+      <rect x="-92" y="-44" width="184" height="96" rx="20" fill="#37286b" />
+      <rect x="-92" y="-44" width="184" height="40" rx="20" fill="#fff" opacity="0.1" />
+      {#each { length: 21 } as _, i (i)}
+        {@const [x, y] = [(i % 7) * 24 - 83, Math.floor(i / 7) * 28 - 35]}
+        {@const ma = [7, 15, 9, 3, 11, 5, 20].includes(i)}
+        <rect {x} {y} width="22" height="25" rx="7" fill={ma ? `oklch(74% calc(0.17 * var(--cs)) ${20 + (i % 7) * 48})` : '#fff'} opacity={ma ? 1 : 0.13} />
+        {#if ma}<ellipse cx={x + 11} cy={y + 7} rx="7" ry="3.6" fill="#fff" opacity="0.6" />{/if}
+      {/each}
+    </g>
+    <g transform="translate(66 44) rotate(-12)" filter="url(#{u}-tien)"><path d="M0 20V-14l26-7V13" fill="none" stroke="#ffcf4d" stroke-width="7" stroke-linejoin="round" /><ellipse cx="-7" cy="21" rx="9" ry="7" fill="#ffcf4d" /><ellipse cx="19" cy="14" rx="9" ry="7" fill="#ffcf4d" /></g>
+    <g transform="translate(182 38) rotate(10)" filter="url(#{u}-tien)"><path d="M0 18V-16q3 11 14 13" fill="none" stroke="#ff8f86" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="-7" cy="19" rx="9" ry="7" fill="#ff8f86" /></g>
   {:else}
     <g transform="translate(82 94) rotate(-13)" filter="url(#{u}-tien)">
       <rect x="-42" y="-54" width="84" height="108" rx="15" fill="#fff" />
