@@ -89,12 +89,20 @@ function poPohybe(): void {
 }
 
 if (typeof addEventListener === 'function') {
-  // Po obnovení stránky žiadne okno otvorené nie je.
-  if (stavHistorie().vrstva !== undefined) history.replaceState({ hlbka: stavHistorie().hlbka ?? 0 }, '')
   addEventListener('popstate', poPohybe)
   addEventListener('hashchange', () => {
     aktualna = rozober(location.hash)
   })
+  // Po obnovení stránky žiadne okno otvorené nie je. Jeho záznam sa hneď opustí, inak by prvé ťuknutie na Späť neurobilo nič.
+  if (stavHistorie().vrstva !== undefined) {
+    vratSa()
+    setTimeout(() => {
+      // Prehliadač, ktorý krok späť nedokončil, nesmie nechať ďalšie kroky čakať.
+      if (!dokoncuje || stavHistorie().vrstva === undefined) return
+      history.replaceState({ hlbka: stavHistorie().hlbka ?? 0 }, '')
+      poPohybe()
+    }, 1000)
+  }
 }
 
 export const cesta = {
