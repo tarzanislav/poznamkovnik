@@ -247,7 +247,7 @@
           data-id={k.id}
           tabindex={volny ? 0 : -1}
           aria-pressed={vybrany === k.id}
-          aria-label={volny ? t.kamen(String(k.obraz + 1)) : `${t.kamen(String(k.obraz + 1))}, ${t.zakryty}`}
+          aria-label={volny ? t.kamen(t.obrazky[k.obraz]!) : `${t.kamen(t.obrazky[k.obraz]!)}, ${t.zakryty}`}
           style:left="{x(k)}px"
           style:top="{y(k)}px"
           style:z-index={k.z * 1000 + k.y * 20 + k.x + (vybrany === k.id ? 10 : 0)}

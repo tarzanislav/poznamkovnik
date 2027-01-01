@@ -94,7 +94,7 @@
         <svg viewBox="0 0 32 26"><path class="telo" d="M16 7.5c1 0 1.3 1.5 1.3 5.5S16.8 20 16 20s-1.3-3-1.3-7 .3-5.5 1.3-5.5ZM15.6 7.8 13 3.5M16.4 7.8 19 3.5" /></svg>
       </span>
     {/each}
-    {#if cast === 'noc'}
+    {#if cast === 'noc' && obdobie !== 'zima'}
       {#each { length: 16 } as _, i (i)}<span class="svetluska" style:left="{nahodne(i, 4) * 92 + 4}%" style:top="{r.obzor + nahodne(i, 5) * (h - r.obzor) * 0.86}px" style:--dx="{(nahodne(i, 6) - 0.5) * 110}px" style:--dy="{-20 - nahodne(i, 7) * 60}px" style:animation-duration="{6 + nahodne(i, 8) * 6}s" style:animation-delay="{-nahodne(i, 9) * 12}s"></span>{/each}
     {/if}
     {#each { length: padaju } as _, i (i)}<span class="pada" style:left="{nahodne(i, 10) * 100}%" style:--v="{0.55 + nahodne(i, 11) * 0.8}" style:--dole="{h + 20}px" style:--dx="{(nahodne(i, 12) - 0.35) * 120}px" style:animation-duration="{(obdobie === 'zima' ? 9 : 14) + nahodne(i, 13) * 8}s" style:animation-delay="{-nahodne(i, 14) * 22}s"></span>{/each}
