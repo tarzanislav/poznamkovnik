@@ -98,6 +98,9 @@
     justify-self: stretch;
   }
   h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-size: var(--p-3);
     font-weight: 620;
   }
