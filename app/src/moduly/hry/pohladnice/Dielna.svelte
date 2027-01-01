@@ -394,7 +394,7 @@
     flex: 1;
     place-items: center;
     min-height: 0;
-    outline: none;
+    border-radius: 8px;
     touch-action: none;
     container-type: size;
   }
@@ -463,6 +463,7 @@
     margin: -24px 0 0 -24px;
     padding: 0;
     border: 0;
+    border-radius: 50%;
     background: none;
     touch-action: none;
   }
@@ -482,13 +483,6 @@
   }
   .zmaz span {
     background: #c8324a;
-  }
-  .uchyt:focus-visible {
-    outline: none;
-  }
-  .uchyt:focus-visible span {
-    outline: 3px solid var(--pero);
-    outline-offset: 2px;
   }
   .bok {
     display: flex;
