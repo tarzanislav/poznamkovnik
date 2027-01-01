@@ -340,6 +340,24 @@
       width: min(100%, 92px, max(48px, calc((83vh - 400px) / var(--r))));
     }
   }
+  /* Na nízkom telefóne je kôpka jeden rad pri spodku: do strán sa posúva, hore sa dielik ťahá. */
+  @media (orientation: portrait) and (max-height: 640px) {
+    .kopka {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      flex-wrap: nowrap;
+      justify-content: safe center;
+      min-height: 0;
+      overflow-x: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .kopka button {
+      flex: none;
+      touch-action: pan-x;
+    }
+  }
   @media (min-width: 700px) {
     .kopka button {
       width: 78px;

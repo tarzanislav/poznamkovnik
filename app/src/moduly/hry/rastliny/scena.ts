@@ -229,9 +229,11 @@ export class Scena {
   readonly #krok = (ms: number): void => {
     this.#bezi = 0
     if (!this.#zije || document.hidden) return
-    const dt = this.#naposledy ? min(0.05, (ms - this.#naposledy) / 1000) : 0.016
+    const dt = this.#naposledy ? min(0.08, (ms - this.#naposledy) / 1000) : 0.016
     const rychlo = abs(this.#vx) > 4 || this.#ciel !== undefined || this.#prechod < 1 || this.#kusy.some((k) => k.listie.some((l) => l.leti))
-    if (!this.#naposledy || rychlo || ms - this.#naposledy > 30) {
+    // Kto sa chvíľu len pozerá, tomu stačí polovica snímok.
+    const krok = performance.now() - this.#ziva < 9000 ? 30 : 62
+    if (!this.#naposledy || rychlo || ms - this.#naposledy > krok) {
       this.#naposledy = ms
       this.#hyb(dt)
       this.#kresli()

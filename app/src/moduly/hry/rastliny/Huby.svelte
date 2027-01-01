@@ -487,8 +487,11 @@
     min-height: 50px;
     padding: 6px 6px 5px;
     border-bottom: 1px solid #d5c592;
+    font-size: min(1rem, 4.1vw);
     line-height: 1.15;
     text-align: center;
+    hyphens: auto;
+    overflow-wrap: anywhere;
   }
   .jed {
     padding: 1px 10px 2px;

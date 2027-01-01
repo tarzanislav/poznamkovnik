@@ -89,12 +89,12 @@ const rumancek: Kresli = (k) => {
       }
     })
   }
-  nite(146, 372, -66, 92)
-  nite(156, 368, 68, 92)
-  nite(140, 318, -48, 86)
-  nite(166, 306, 52, 84)
-  nite(128, 252, -42, 70)
-  nite(192, 244, 50, 64)
+  nite(150, 374, -66, 92)
+  nite(150, 370, 68, 92)
+  nite(150, 320, -48, 88)
+  nite(151, 312, 52, 86)
+  nite(143, 254, -44, 74)
+  nite(186, 246, 50, 62)
   k.stonka([[150, ZEM], [150, 300], [140, 220], [146, 90]], [5.5, 3.4], f).stonka([[150, 300], [190, 236], [216, 160]], [4.4, 3], f).stonka([[142, 250], [108, 200], [80, 152]], [4, 3], f).stonka([[202, 196], [226, 212], [252, 226]], [3, 2.6], f)
   const hlavicka = (x: number, y: number, r: number, u: number): void => {
     // Biele kvety sa ohýbajú nadol, žltý terč je vypuklý kužeľ.
@@ -177,14 +177,14 @@ const snezienka: Kresli = (k) => {
       k.p(hladka([[0, 0], [-w * 0.55, L * 0.22], [-w, L * 0.62], [-w * 0.55, L * 0.93], [0, L], [w * 0.55, L * 0.93], [w, L * 0.62], [w * 0.55, L * 0.22]], true), biela, 'stroke="#93a8bf" stroke-width="0.9" stroke-opacity="0.7"')
       for (const i of [-2, -1, 0, 1, 2]) k.c(`M${i * 1.5} 8Q${i * w * 0.42} ${L * 0.5} ${i * w * 0.26} ${L * 0.9}`, '#a9bdd2', 0.8, 0.5)
     })
-    lupen(6, 14, 50)
-    // vnútorné, kratšie, so zárezom a zelenou škvrnou
-    for (const u of [-13, 13]) k.v(44, -236, u, 1, () => {
-      k.p(hladka([[-3, 2], [-9, 18], [-9, 33], [-2, 35], [0, 31], [2, 35], [9, 33], [9, 18], [3, 2]], true), '#f4f8f2', 'stroke="#8ba58c" stroke-width="0.9"')
-      k.c('M-6 24Q-5 30 0 27Q5 30 6 24', '#4e9440', 4)
+    // Vzadu tretí vonkajší, pred ním vnútorné: kratšie, na konci so zárezom a zelenou škvrnou v tvare obráteného V.
+    lupen(4, 15, 56)
+    for (const u of [-20, 20, 0]) k.v(44, -236, u, 1, () => {
+      k.p(hladka([[-3, 2], [-10, 16], [-11, 33], [-7, 39], [0, 34], [7, 39], [11, 33], [10, 16], [3, 2]], true), '#fbfdfa', 'stroke="#8ba58c" stroke-width="1"')
+      k.c('M-7 34Q-5 26 0 25Q5 26 7 34', '#4e9a3e', 4.2)
     })
-    lupen(40, 15, 60)
-    lupen(-38, 15, 60)
+    lupen(50, 14, 60)
+    lupen(-48, 14, 60)
   })
   jedna(196, 0.82, 1)
   jedna(104, 1.1, 1)
@@ -205,7 +205,7 @@ const plucnik: Kresli = (k) => {
   const list = (x: number, y: number, u: number, L: number, w: number, skvrny = true, stopka = 0): void => void k.v(x, y, u, 1, () => {
     const s = rovny(PROFIL.vajce, w, 10).map(([t, q]): B => [t, t < 0.05 && stopka ? w * 0.42 : q])
     k.list({ b: [[0, 0], [5, -L / 2], [-2, -L]], strana: s, f, zily: perove(PROFIL.vajce, w, 5), stopka })
-    if (skvrny) for (const i of po(13)) k.kruh((kyv(i) * 0.72 + 0.05) * w * sin(PI * (0.14 + i * 0.056) ** 0.7), -L * (0.12 + i * 0.058), 3.4 + kyv(i, 5) * 1.3, '#e9f2da', 0.88, 2.8 + kyv(i, 6))
+    if (skvrny) for (const i of po(13)) k.kruh((i % 2 ? 1 : -1) * (0.2 + Math.abs(kyv(i)) * 0.5) * w * sin(PI * (0.14 + i * 0.056) ** 0.7), -L * (0.12 + i * 0.058), 3.4 + kyv(i, 5) * 1.3, '#e9f2da', 0.88, 2.8 + kyv(i, 6))
   })
   list(140, 372, -74, 112, 34, true, 0.14)
   list(160, 372, 76, 110, 33, true, 0.14)
@@ -230,7 +230,7 @@ const plucnik: Kresli = (k) => {
 const prvosienka: Kresli = (k) => {
   ruzica(k, [-86, 88, -62, 64, -36, 38], (i) => {
     const L = [122, 120, 130, 126, 112, 114][i]!
-    k.list({ b: [[0, 0], [5, -L / 2], [-1, -L]], strana: zubkaty((t) => 0.13 + 0.87 * PROFIL.obvajce(min(1, 0.12 + t * 0.88)) * (t < 0.36 ? t / 0.36 : 1), 27, 13, 0.09).map(([t, q]): B => [t, t === 0 ? 4 : t === 1 ? 0 : q]), ostre: true, f: i < 2 ? TMAVOZELENA : ZELENA, zily: perove(PROFIL.lopatka, 25, 7, 0.3, 0.95) })
+    k.list({ b: [[0, 0], [5, -L / 2], [-1, -L]], strana: zubkaty((t) => 0.13 + 0.87 * PROFIL.obvajce(min(1, 0.12 + t * 0.88)) * (t < 0.36 ? t / 0.36 : 1), 27, 13, 0.09).map(([t, q]): B => [t, t === 0 ? 4 : t === 1 ? 0 : q]), ostre: true, f: i < 2 ? TMAVOZELENA : ZELENA, zily: perove(PROFIL.lopatka, 19, 7, 0.34, 0.9) })
   })
   const f: F3 = ['#d7e6ab', '#a3bf74', '#6b8a4b']
   k.stonka([[150, ZEM], [154, 260], [148, 128]], [7, 5.6], f)
