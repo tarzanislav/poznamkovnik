@@ -11,7 +11,7 @@
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
   import { SIROKY, UZKY } from './kravata'
@@ -43,6 +43,9 @@
     zahrajSilno('hviezda')
     konfety()
   }
+  /** Maľované kartičky, až keď má obrázok každá rada; inak by v zozname boli dva štýly. */
+  const maluj = RADY.every((r) => obrazokHry(`rada-${r.obrazok}`))
+  if (maluj) void pripravObrazky([...new Set(RADY.map((r) => obrazokHry(`rada-${r.obrazok}`)!))])
   const vies = $derived(RADY.filter((r) => zbierka.ma('akonato', r.id)).length)
 </script>
 
@@ -88,10 +91,9 @@
             <ul>
               {#each rady as r (r.id)}
                 {@const x = o.rady.find((y) => y.id === r.id)!}
-                {@const obr = r.obrazok ? obrazokHry(r.obrazok) : undefined}
                 <li>
                   <button type="button" class="harok" onclick={() => otvor(r.id)}>
-                    <span class="obr" style:--o={r.odtien}>{#if obr}<img src={obr} alt="" loading="lazy" decoding="async" draggable="false" />{:else}<Tvary tvary={KRESBY[r.id]!.at(r.titul ?? -1)!()} zive={false} />{/if}</span>
+                    <span class="obr" style:--o={r.odtien}>{#if maluj}<span class="malba"><img src={obrazokHry(`rada-${r.obrazok}`)} alt="" loading="lazy" decoding="async" draggable="false" style:--f="{r.farba ?? 0}deg" /></span>{:else}<Tvary tvary={KRESBY[r.id]!.at(r.titul ?? -1)!()} zive={false} />{/if}</span>
                     <span class="popis"><b>{x.nazov}</b><span class="male">{x.veta}</span></span>
                     {#if zbierka.ma('akonato', r.id)}<span class="ma" role="img" aria-label={t.vies}><IkonaHry meno="kontrola" velkost={18} /></span>{/if}
                   </button>
@@ -182,17 +184,30 @@
       radial-gradient(60% 60% at 24% 8%, oklch(100% 0 0 / 0.55), transparent),
       linear-gradient(165deg, oklch(var(--s1) calc(0.045 * var(--cs)) var(--o)), oklch(var(--s2) calc(0.085 * var(--cs)) var(--o)));
   }
-  .obr :global(svg) {
+  .obr :global(svg),
+  .malba {
     filter: var(--cf);
   }
-  :global([data-rezim='noc']) .obr {
-    --s1: 80%;
-    --s2: 64%;
+  .malba {
+    display: grid;
+    place-items: center;
+    width: 100%;
   }
+  :global([data-rezim='noc']) .obr {
+    --s1: 68%;
+    --s2: 50%;
+  }
+  /* Obrázok má 240 bodov; väčší by sa na jemnom displeji rozmazal. */
   img {
-    width: 62%;
+    width: min(68%, 120px);
     aspect-ratio: 1;
     object-fit: contain;
+    filter: hue-rotate(var(--f)) drop-shadow(0 3px 3px oklch(25% 0.05 260 / 0.28));
+  }
+  @media (min-resolution: 2.5dppx) {
+    img {
+      max-width: 92px;
+    }
   }
   .popis {
     display: grid;

@@ -5,6 +5,7 @@
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import { type IdObdobia, NALEZY, nalezId, type ObsahVykopavok } from './data'
@@ -18,6 +19,7 @@
   import Rez from './Rez.svelte'
 
   type Kde = { readonly druh: 'rez' | 'muzeum' | 'ludia' | 'poradie' | 'kviz' } | { readonly druh: 'kopanie'; readonly id: IdNalezu } | { readonly druh: 'kostra'; readonly id: IdKostry }
+  void pripravObrazky(['nalezisko', 'nalez-kladivko', 'nalez-stetec', 'nalez-lopatka', 'nalez-lebka', 'nalez-klin', 'nalez-amonit', ...NALEZY.map((n) => n.zivy ?? '')].map((m) => obrazokHry(m) ?? ''))
   const obsah = new Obsah<ObsahVykopavok>('vykopavky')
   const t = $derived(htxt().vykopavky)
   let pripravene = $state(obsah.priprav())

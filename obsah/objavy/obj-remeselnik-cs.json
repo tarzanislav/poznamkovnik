@@ -70,7 +70,8 @@
     "Vypadá hezčeji",
     "Je tehdy lehčí"
    ],
-   "preco": "Studené železo jen zvoní a může prasknout."
+   "preco": "Studené železo jen zvoní a může prasknout.",
+   "obrazok": "remeslo-kovac"
   },
   {
    "id": "q2",
@@ -80,7 +81,8 @@
     "Roztaví ji na vodu",
     "Po vychladnutí znovu změkne"
    ],
-   "preco": "Vypálená hlína je keramika. Ve vodě se už nerozmočí."
+   "preco": "Vypálená hlína je keramika. Ve vodě se už nerozmočí.",
+   "obrazok": "remeslo-hrnciar"
   },
   {
    "id": "q3",
@@ -90,7 +92,8 @@
     "Barva na látku",
     "Ozdobný okraj"
    ],
-   "preco": "Přes osnovu jde křížem druhá nit, říká se jí útek."
+   "preco": "Přes osnovu jde křížem druhá nit, říká se jí útek.",
+   "obrazok": "remeslo-tkac"
   },
   {
    "id": "q4",
@@ -100,7 +103,8 @@
     "Z ledu",
     "Z průhledné hlíny"
    ],
-   "preco": "Písek se s dalšími přísadami roztaví při více než tisíci stupních."
+   "preco": "Písek se s dalšími přísadami roztaví při více než tisíci stupních.",
+   "obrazok": "remeslo-sklar"
   },
   {
    "id": "q5",
@@ -110,7 +114,8 @@
     "Lepidlo",
     "Hřebíky"
    ],
-   "preco": "Mokré dřevo navíc nabobtná a spáry se uzavřou."
+   "preco": "Mokré dřevo navíc nabobtná a spáry se uzavřou.",
+   "obrazok": "remeslo-debnar"
   },
   {
    "id": "q6",
@@ -130,7 +135,8 @@
     "Aby bylo těžší",
     "Aby bylo zelené"
    ],
-   "preco": "Když košík vyschne, zůstane pevný v tvaru, který dostal."
+   "preco": "Když košík vyschne, zůstane pevný v tvaru, který dostal.",
+   "obrazok": "remeslo-kosikar"
   },
   {
    "id": "q8",

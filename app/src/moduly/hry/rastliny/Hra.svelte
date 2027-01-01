@@ -6,7 +6,7 @@
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { pripravZbierku, zbierka } from '../objavy/zbierka.svelte'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import { HERBAR, type IdDruhu, KDE, type ObsahRastlin } from './data'
@@ -14,13 +14,14 @@
   import { HUBY } from './huby'
   import Huby from './Huby.svelte'
   import type { Miesto, Obdobie } from './krajina'
-  import { obraz } from './obrazy'
   import PozorHuby from './PozorHuby.svelte'
   import Prechadzka from './Prechadzka.svelte'
   import Stromy from './Stromy.svelte'
   import Zivot from './Zivot.svelte'
 
   const KAM = ['herbar', 'stromy', 'zivot', 'huby', 'kviz'] as const
+  const OBRAZKY = { herbar: 'titul-rastliny', stromy: 'jablon-4', zivot: 'slnecnica-4', huby: 'titul-huby', kviz: 'titul-lupa' } as const
+  void pripravObrazky(KAM.map((k) => obrazokHry(OBRAZKY[k])!))
   type Kde = 'krajina' | (typeof KAM)[number]
   const obsah = new Obsah<ObsahRastlin>('rastliny')
   const t = $derived(htxt().rastliny)
@@ -59,11 +60,7 @@
   <nav aria-label={htxt().hry['rastliny']!.nazov}>
     {#each KAM as k (k)}
       <button type="button" onclick={() => chod(k)}>
-        {#if k === 'herbar'}<img src={obrazokHry('rastliny') ?? obraz('druh', 'mak')} alt="" />
-        {:else if k === 'stromy'}<img src={obraz('list', 'dub')} alt="" />
-        {:else if k === 'huby'}<img src={obrazokHry('huby') ?? obraz('druh', 'cervena')} alt="" />
-        {:else if k === 'zivot'}<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="30" cy="9" r="6" fill="#ffc933" /><path d="M5 34C13 29 27 29 35 34v3H5Z" fill="#8a5a34" /><path d="M20 33C20 26 19 22 20 16" fill="none" stroke="#4f8f36" stroke-width="2.600" stroke-linecap="round" /><path d="M20 19C12 20 7 16 6 9 14 8 20 12 20 19Z" fill="#7cc04a" stroke="#3f7a2c" stroke-width="0.800" /><path d="M20 22c6 0 11-3 12-9-7-1-12 3-12 9Z" fill="#9fd65c" stroke="#3f7a2c" stroke-width="0.800" /></svg>
-        {:else}<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#6a7fe0" /><circle cx="15" cy="13" r="6" fill="#fff" opacity="0.25" /><path d="M14.500 15.500c.5-7 11.500-7 11.500 0 0 5-6 4.500-6 9.500M20 29.700v.2" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round" /></svg>{/if}
+        <img src={obrazokHry(OBRAZKY[k])} alt="" draggable="false" />
         <span>{k === 'kviz' ? htxt().objavy.kviz : t[k]}</span>
       </button>
     {/each}
@@ -125,10 +122,9 @@
     color: var(--text);
     cursor: pointer;
   }
-  nav img,
-  nav svg {
-    width: 36px;
-    height: 36px;
+  nav img {
+    width: 40px;
+    height: 40px;
     object-fit: contain;
     filter: var(--cf);
     transition: transform var(--pohyb) var(--krivka);
@@ -142,7 +138,7 @@
     nav button:hover {
       background: var(--papier-2);
     }
-    nav button:hover :is(img, svg) {
+    nav button:hover img {
       transform: translateY(-2px) scale(1.06);
     }
   }
@@ -155,9 +151,9 @@
       min-height: 46px;
       padding: 2px 0;
     }
-    nav :is(img, svg) {
-      width: 26px;
-      height: 26px;
+    nav img {
+      width: 28px;
+      height: 28px;
     }
     nav span {
       font-size: 0.75rem;

@@ -2,7 +2,6 @@
 <!-- Jama s nálezom. Skala sa rozbíja kladivkom, piesok sa odmetá štetcom; kto neťahá prstom, čistí tlačidlom Po kúskoch. -->
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from 'svelte'
-  import IkonaHry from '../IkonaHry.svelte'
   import { vybuchZ } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
   import { rozrobene } from '../objavy/rozrobene'
@@ -191,7 +190,7 @@
       {#each ['kladivko', 'stetec'] as const as d (d)}
         <button type="button" class:vybrany={nastroj === d} aria-pressed={nastroj === d} disabled={najdene} onclick={() => ((nastroj = d), (rada = ''), zahraj('vyber'))}><span class="znak"><Nastroj druh={d} /></span>{t[d]}</button>
       {/each}
-      <button type="button" disabled={najdene} onclick={kusok}><span class="znak ikona"><IkonaHry meno="znova" velkost={26} /></span>{t.kusok}</button>
+      <button type="button" disabled={najdene} onclick={kusok}><span class="znak"><Nastroj druh="lopatka" /></span>{t.kusok}</button>
     </div>
   {:else}
     <section class="harok vysledok" aria-live="polite">
@@ -342,20 +341,24 @@
   }
   /* Pracovný koniec nástroja je pod prstom: štetec má rúčku vpravo hore, kladivko vpravo dole. */
   .naradie > span {
+    --v: 96px;
     position: absolute;
-    top: -70px;
-    left: -26px;
-    width: 96px;
-    height: 96px;
+    top: calc(var(--v) * -0.8);
+    left: calc(var(--v) * -0.22);
+    width: var(--v);
+    height: var(--v);
     filter: drop-shadow(3px 7px 5px rgb(0 0 0 / 0.45));
   }
   .kladivko > span {
-    top: -27px;
-    left: -27px;
-    transform-origin: 84% 84%;
+    top: calc(var(--v) * -0.44);
+    left: calc(var(--v) * -0.08);
+    transform-origin: 88% 90%;
   }
-  .kladivko > span > :global(*) {
-    transform: scaleX(-1);
+  /* Obrázok má 240 bodov; na jemnom displeji je menší, aby ostal ostrý. */
+  @media (min-resolution: 2.5dppx) {
+    .naradie > span {
+      --v: 84px;
+    }
   }
   .skry {
     opacity: 0;
@@ -399,11 +402,7 @@
     place-items: center;
     width: 44px;
     height: 44px;
-    filter: var(--cf) drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
-  }
-  .ikona {
-    filter: none;
-    color: var(--text-2);
+    filter: var(--cf);
   }
   .vysledok {
     display: grid;

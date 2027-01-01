@@ -1,14 +1,15 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Lístok po splnenej úlohe: prečo to funguje, pozrieť si to a ďalšia. Esc urobí to isté ako ľavé tlačidlo. -->
 <script lang="ts">
+  import { obrazokHry } from '../obrazky'
   import { naEsc } from './listok'
 
-  let { nadpis, text, pozriet, dalej }: { nadpis: string; text: string; pozriet: { readonly text: string; readonly klik: () => void }; dalej: { readonly text: string; readonly klik: () => void } } = $props()
+  let { nadpis, text, odznak = true, pozriet, dalej }: { nadpis: string; text: string; /** Keď sa to ešte nepodarilo, odznak nie je. */ odznak?: boolean; pozriet: { readonly text: string; readonly klik: () => void }; dalej: { readonly text: string; readonly klik: () => void } } = $props()
 </script>
 
 <div class="zaclona">
   <div class="harok" role="dialog" aria-label={nadpis} {@attach naEsc(() => pozriet.klik())}>
-    <h2>{nadpis}</h2>
+    <h2>{#if odznak}<img src={obrazokHry('titul-odznak')} alt="" draggable="false" />{/if}{nadpis}</h2>
     <p>{text}</p>
     <div class="dvojica">
       <button type="button" class="tl" onclick={pozriet.klik}>{pozriet.text}</button>
@@ -42,7 +43,18 @@
     margin: 0;
   }
   h2 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
     font-size: var(--p-5);
+  }
+  img {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    filter: var(--cf);
   }
   p {
     color: var(--text-2);

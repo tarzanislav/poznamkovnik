@@ -392,7 +392,7 @@
     "Podle tří nohou"
    ],
    "preco": "Tělo mají podélně rozdělené na tři části.",
-   "obrazok": "trilobit"
+   "obrazok": "tvor-trilobit"
   },
   {
    "id": "prsty",
@@ -433,7 +433,7 @@
     "Ano, ale uměl létat"
    ],
    "preco": "Žil asi 60 milionů let před prvními dinosaury.",
-   "obrazok": "dimetrodon"
+   "obrazok": "tvor-dimetrodon"
   },
   {
    "id": "pangea",
@@ -453,7 +453,8 @@
     "Jeden",
     "Pět"
    ],
-   "preco": "Dva dlouhé nad očima a jeden krátký na nose."
+   "preco": "Dva dlouhé nad očima a jeden krátký na nose.",
+   "obrazok": "tvor-triceratops"
   },
   {
    "id": "ostne",
@@ -463,7 +464,8 @@
     "Na nose",
     "Na kolenou"
    ],
-   "preco": "Čtyři ostny na konci ocasu a na hřbetě dvě řady desek."
+   "preco": "Čtyři ostny na konci ocasu a na hřbetě dvě řady desek.",
+   "obrazok": "tvor-stegosaurus"
   },
   {
    "id": "rex",
@@ -473,7 +475,8 @@
     "Pět",
     "Osm"
    ],
-   "preco": "A celá ruka měla jen asi metr."
+   "preco": "A celá ruka měla jen asi metr.",
+   "obrazok": "tvor-tyranosaurus"
   },
   {
    "id": "pteranodon",
@@ -484,7 +487,7 @@
     "Dinosaurus"
    ],
    "preco": "S dinosaury měl jen společné dávné předky.",
-   "obrazok": "pteranodon"
+   "obrazok": "tvor-pteranodon"
   },
   {
    "id": "koniec",
@@ -526,7 +529,7 @@
     "Před 100 lety"
    ],
    "preco": "Vydrželi na ostrově v Arktidě.",
-   "obrazok": "mamut"
+   "obrazok": "tvor-mamut"
   },
   {
    "id": "gano",

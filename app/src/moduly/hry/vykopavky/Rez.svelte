@@ -3,6 +3,7 @@
      Zeme trvali jeden deň, a pásik dejín v správnom pomere. Vrstvy sa kreslia, až keď sa k nim človek blíži. -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
+  import { obrazokHry } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { malyPohyb } from '../pohyb'
@@ -200,8 +201,8 @@
   </div>
 
   <nav class="dole">
-    {#each [['muzeum', 'amonit', t.muzeum], ['ludia', 'malba', t.ludia], ['poradie', 'trilobit', t.poradie], ['kviz', 'stopa', htxt().objavy.kviz]] as const as [kam, obraz, text] (kam)}
-      <button type="button" onclick={() => otvor(kam)}><span class="znak"><Obraz id={obraz} /></span><span>{text}</span></button>
+    {#each [['muzeum', 'nalez-lebka', t.muzeum], ['ludia', 'nalez-klin', t.ludia], ['poradie', 'nalez-amonit', t.poradie], ['kviz', 'titul-lupa', htxt().objavy.kviz]] as const as [kam, obraz, text] (kam)}
+      <button type="button" onclick={() => otvor(kam)}><img src={obrazokHry(obraz)} alt="" draggable="false" /><span>{text}</span></button>
     {/each}
   </nav>
 </div>
@@ -549,10 +550,11 @@
     box-shadow: var(--vtlacene);
     transform: translateY(1px);
   }
-  .znak {
-    width: 36px;
-    height: 36px;
-    filter: var(--cf) drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+  .dole img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    filter: var(--cf);
   }
   @container (min-width: 700px) {
     .vnutro {

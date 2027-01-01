@@ -4,11 +4,12 @@
   import { untrack } from 'svelte'
   import Okno from '../../../prvky/Okno.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
+  import { obrazokHry } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { zahraj } from '../zvuky.svelte'
   import { maHlas } from './hlasy'
   import Sonogram from './Sonogram.svelte'
-  import Vtak from './Vtak.svelte'
+  import Vtak, { VSETCI } from './Vtak.svelte'
   import { domov, type IdVtaka, type ObsahOrnitologa, PROSTREDIA, type Prostredie, VTAKY, vtakId } from './vtaky'
 
   let { obsah, otvoreny, hladat }: { obsah: ObsahOrnitologa; otvoreny?: IdVtaka | undefined; hladat: (p: Prostredie, id: IdVtaka) => void } = $props()
@@ -41,7 +42,7 @@
   {@const je = ma(v.id)}
   <Okno nadpis={je ? o.nazov : t.este} zavri={() => (id = undefined)}>
     <div class="karta">
-      <figure class:je>{#key v.id}<Vtak id={v.id} tien={!je} popis={je ? o.nazov : ''} />{/key}</figure>
+      <figure class:je class:lucka={je && VSETCI} style:--les="url({obrazokHry('les')})">{#key v.id}<Vtak id={v.id} tien={!je} popis={je ? o.nazov : ''} />{/key}</figure>
       {#if je}
         <p class="latin" lang="la">{v.latin}</p>
         <p class="pravda"><b>{t.pravda}</b> {o.pravda}</p>
@@ -150,6 +151,17 @@
   }
   figure > :global(*) {
     width: min(100%, 300px);
+  }
+  /* Maľovaný vták stojí na maľovanej lúke. */
+  figure.lucka {
+    place-items: end center;
+    height: 172px;
+    padding-bottom: 12px;
+    background: var(--les) 50% 62% / cover #cfe3b4;
+  }
+  :global([data-rezim='noc']) figure.lucka {
+    background-color: #6f8a78;
+    background-blend-mode: multiply;
   }
   .latin {
     margin: -4px 0 0;

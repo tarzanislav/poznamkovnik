@@ -43,8 +43,10 @@ export interface Rada {
   readonly id: string
   readonly skupina: Skupina
   readonly odtien: number
-  /** `hra-<obrazok>.webp` na kartičke; kým nie je, ukáže sa kresba kroku `titul`. */
-  readonly obrazok?: string
+  /** `hra-rada-<obrazok>.webp` na kartičke. Keď čo i len jedna rada obrázok nemá, kartičky ukážu kresbu kroku `titul`. */
+  readonly obrazok: string
+  /** O koľko stupňov sa otočí farba obrázka, aby sa rady o tej istej veci nelíšili len názvom. */
+  readonly farba?: number
   /** Krok, ktorý je na kartičke; bez neho posledný. */
   readonly titul?: number
   /** Viaže sa to na sebe: kresba je ako v zrkadle a dá sa otočiť. */
@@ -54,11 +56,11 @@ export interface Rada {
 }
 export const RADY: readonly Rada[] = [
   { id: 'kravata', skupina: 'obliekanie', odtien: 250, obrazok: 'kravata', naSebe: true },
-  { id: 'windsor', skupina: 'obliekanie', odtien: 262, titul: 4, naSebe: true },
+  { id: 'windsor', skupina: 'obliekanie', odtien: 15, obrazok: 'kravata', farba: 140, titul: 4, naSebe: true },
   { id: 'motylik', skupina: 'obliekanie', odtien: 15, obrazok: 'motylik', naSebe: true },
   { id: 'satka-pariz', skupina: 'obliekanie', odtien: 195, obrazok: 'satka', naSebe: true },
-  { id: 'satka-dookola', skupina: 'obliekanie', odtien: 180, naSebe: true },
-  { id: 'satka-uzol', skupina: 'obliekanie', odtien: 350, naSebe: true },
+  { id: 'satka-dookola', skupina: 'obliekanie', odtien: 300, obrazok: 'satka', farba: 110, naSebe: true },
+  { id: 'satka-uzol', skupina: 'obliekanie', odtien: 350, obrazok: 'satka', farba: 165, naSebe: true },
   { id: 'gombik', skupina: 'oblecenie', odtien: 262, obrazok: 'gombik', titul: 3 },
   { id: 'tricko', skupina: 'oblecenie', odtien: 185, obrazok: 'skladanie' },
   { id: 'kosela', skupina: 'oblecenie', odtien: 255, obrazok: 'zehlenie', titul: 4 },
@@ -71,9 +73,9 @@ export const RADY: readonly Rada[] = [
   { id: 'odpad', skupina: 'domacnost', odtien: 145, obrazok: 'triedenie', titul: 1 },
   { id: 'kufor', skupina: 'cesty', odtien: 60, obrazok: 'kufor', titul: 2 },
   { id: 'osmicka', skupina: 'cesty', odtien: 95, obrazok: 'uzly' },
-  { id: 'lodny', skupina: 'cesty', odtien: 110 },
-  { id: 'dracia', skupina: 'cesty', odtien: 130 },
-  { id: 'ambulancny', skupina: 'cesty', odtien: 160 },
+  { id: 'lodny', skupina: 'cesty', odtien: 235, obrazok: 'uzly', farba: 180 },
+  { id: 'dracia', skupina: 'cesty', odtien: 130, obrazok: 'uzly', farba: 80 },
+  { id: 'ambulancny', skupina: 'cesty', odtien: 20, obrazok: 'uzly', farba: -35 },
 ]
 const bezZnamienok = (x: string): string => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 /** Hľadá vo všetkých zadaných textoch bez ohľadu na dĺžne a veľkosť písmen; musí sedieť každé slovo. */

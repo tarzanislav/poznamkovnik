@@ -6,16 +6,18 @@
   import MapaUloh from '../objavy/MapaUloh.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { uklad } from '../ulozene'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import Hrnciar from './Hrnciar.svelte'
   import { MENA_VYROBKOV } from './kovanie'
   import Kovac from './Kovac.svelte'
-  import KresbaNastroja from './KresbaNastroja.svelte'
+  import { REMESLA } from './KresbaNastroja.svelte'
   import Nadoba from './Nadoba.svelte'
   import Nastroje from './Nastroje.svelte'
-  import { kresliLatku, MENA_PREDLOH, PREDLOHY } from './tkanie'
+  import Remesla from './Remesla.svelte'
+  import { MENA_PREDLOH } from './tkanie'
   import Tkac from './Tkac.svelte'
   import { GLAZURY, MENA_VZOROV, type Nadoba as TNadoba, overNadobu, VZORY, type Zdobenie } from './tocenie'
   import type { ObsahRemesiel } from './typy'
@@ -55,6 +57,7 @@
     pripravZvuky()
     obsah.priprav().then(() => (stav = 'je'), (chyba: unknown) => (console.error(chyba), (stav = 'zlyhalo')))
     void postup.nacitaj()
+    void pripravObrazky(REMESLA.map((c) => obrazokHry(`remeslo-${c}`)!))
   })
   function splnil(id: string) {
     if (!hotove.includes(id)) hotove = [...hotove, id]
@@ -72,27 +75,23 @@
   const titulok = $derived(({ uvod: undefined, hrnciar: t.hrnciar, tkac: t.tkac, kovac: t.kovac, nastroje: t.nastroje, kviz: htxt().objavy.kviz, polica: t.polica } as const)[kde])
   const podnadpis = $derived(uloha === undefined ? undefined : uloha < 0 ? t.volne : kde === 'hrnciar' ? t.nadoby[MENA_VZOROV[uloha]!] : kde === 'tkac' ? t.latky[MENA_PREDLOH[uloha]!].nazov : kde === 'kovac' ? t.vyrobky[MENA_VYROBKOV[uloha]!].nazov : undefined)
   const pocet = (pred: string, n: number) => `${hotove.filter((h) => h.startsWith(pred)).length}/${n}`
-  const latka = (p: HTMLCanvasElement) => {
-    p.width = 200
-    p.height = 150
-    kresliLatku(p.getContext('2d')!, PREDLOHY.skotska, 0, 0, 24, 18, 200 / 24)
-  }
 </script>
 
 <Obrazovka id="remeselnik" spat={kde === 'uvod' ? undefined : spat} nazov={titulok} {podnadpis} pevna={kde === 'hrnciar' || kde === 'tkac' || kde === 'kovac'}>
   {#if kde === 'uvod'}
     <section class="harok hlavna">
       <div class="dielne">
-        <button type="button" class="dielna" onclick={() => otvor('hrnciar')}><span class="obraz hlina"><Nadoba nadoba={VZORY.dzban} vzhlad={{ stav: 'glazura', glazura: 4, zdobenia: [{ druh: 'pas', farba: 0, y: 0.56 }, { druh: 'vlna', farba: 0, y: 0.42 }, { druh: 'pas', farba: 0, y: 0.28 }] }} /></span><span class="popis"><b>{t.hrnciar}</b><span>{t.hrnciarVeta}</span><span class="cisla">{pocet('h-', MENA_VZOROV.length)}</span></span></button>
-        <button type="button" class="dielna" onclick={() => otvor('tkac')}><span class="obraz"><canvas {@attach latka} aria-hidden="true"></canvas></span><span class="popis"><b>{t.tkac}</b><span>{t.tkacVeta}</span><span class="cisla">{pocet('t-', MENA_PREDLOH.length)}</span></span></button>
-        <button type="button" class="dielna" onclick={() => otvor('kovac')}><span class="obraz vyhna"><KresbaNastroja co="kovac" /></span><span class="popis"><b>{t.kovac}</b><span>{t.kovacVeta}</span><span class="cisla">{pocet('k-', MENA_VYROBKOV.length)}</span></span></button>
+        <button type="button" class="dielna" onclick={() => otvor('hrnciar')}><span class="obraz"><img src={obrazokHry('remeslo-hrnciar')} alt="" draggable="false" /></span><span class="popis"><b>{t.hrnciar}</b><span>{t.hrnciarVeta}</span><span class="cisla">{pocet('h-', MENA_VZOROV.length)}</span></span></button>
+        <button type="button" class="dielna" onclick={() => otvor('tkac')}><span class="obraz svetlo"><img src={obrazokHry('remeslo-tkac')} alt="" draggable="false" /></span><span class="popis"><b>{t.tkac}</b><span>{t.tkacVeta}</span><span class="cisla">{pocet('t-', MENA_PREDLOH.length)}</span></span></button>
+        <button type="button" class="dielna" onclick={() => otvor('kovac')}><span class="obraz vyhna"><img src={obrazokHry('remeslo-kovac')} alt="" draggable="false" /></span><span class="popis"><b>{t.kovac}</b><span>{t.kovacVeta}</span><span class="cisla">{pocet('k-', MENA_VYROBKOV.length)}</span></span></button>
       </div>
     </section>
     <div class="rad">
-      <button type="button" class="harok dlazdica" disabled={stav !== 'je'} onclick={() => otvor('nastroje')}><span class="mala"><KresbaNastroja co="stolar" /></span><span><b>{t.nastroje}</b><span>{t.nastrojeVeta}</span></span></button>
+      <button type="button" class="harok dlazdica" disabled={stav !== 'je'} onclick={() => otvor('nastroje')}><span class="mala"><img src={obrazokHry('remeslo-stolar')} alt="" draggable="false" /></span><span><b>{t.nastroje}</b><span>{t.nastrojeVeta}</span></span></button>
       <button type="button" class="harok dlazdica" disabled={polica.length === 0} onclick={() => otvor('polica')}><span class="mala"><Nadoba nadoba={polica.at(-1)?.n ?? VZORY.miska} vzhlad={{ stav: 'glazura', glazura: polica.at(-1)?.g ?? 2, zdobenia: polica.at(-1)?.z ?? [] }} /></span><span><b>{t.polica}</b><span>{polica.length ? t.policaVeta(polica.length) : t.policaPrazdna}</span></span></button>
-      <button type="button" class="harok dlazdica" disabled={stav !== 'je'} onclick={() => otvor('kviz')}><span class="mala otaznik" aria-hidden="true">?</span><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
+      <button type="button" class="harok dlazdica" disabled={stav !== 'je'} onclick={() => otvor('kviz')}><span class="mala"><img src={obrazokHry('titul-lupa')} alt="" draggable="false" /></span><span><b>{htxt().objavy.kviz}</b><span>{t.kvizVeta}</span></span></button>
     </div>
+    {#if stav === 'je'}<Remesla obsah={obsah.teraz} hadat={() => otvor('nastroje')} />{/if}
     {#if stav === 'zlyhalo'}<p class="harok sprava" role="alert">{htxt().objavy.nestiahlo}</p>{/if}
   {:else if kde === 'hrnciar'}
     {#if uloha === undefined}<MapaUloh nadpis={t.podlaVzoru} hotovych={pocet('h-', MENA_VZOROV.length)} ulohy={MENA_VZOROV.map((v) => ({ id: `h-${v}`, nazov: t.nadoby[v] }))} {hotove} otvor={(i) => otvor('hrnciar', i)} volny={{ nazov: t.volne, veta: t.hrnciarVolne, otvor: () => otvor('hrnciar', -1) }} />
@@ -140,21 +139,43 @@
       linear-gradient(#f0d9b4, #c0905a 78%, #94623a 78.5%, #7a4e2c);
     overflow: hidden;
   }
-  .obraz canvas {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  /* Obrázok má 280 bodov; na jemnom displeji je menší, aby ostal ostrý. */
+  .obraz img {
+    --v: 130px;
+    width: var(--v);
+    height: var(--v);
+    margin-top: 6px;
+    object-fit: contain;
+    filter: drop-shadow(0 7px 5px rgb(40 18 4 / 0.45));
+    transition: transform var(--pohyb) var(--krivka);
   }
-  .hlina :global(canvas) {
-    width: auto;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
+  @media (min-resolution: 2.5dppx) {
+    .obraz img {
+      --v: 112px;
+    }
+  }
+  @media (min-width: 900px) and (max-resolution: 1.5dppx) {
+    .obraz img {
+      --v: min(184px, 19vh);
+    }
+  }
+  @media (hover: hover) {
+    .dielna:hover .obraz img {
+      transform: scale(1.04) rotate(-1deg);
+    }
+  }
+  .svetlo {
+    background:
+      radial-gradient(70% 90% at 22% 0%, #fdfbf0, transparent),
+      linear-gradient(#cfe0e4, #9fb9bd 78%, #7b5a3c 78.5%, #5d4029);
   }
   .vyhna {
     background:
       radial-gradient(70% 90% at 20% 90%, #ff8a2ecc, transparent),
-      linear-gradient(#2a1e1e, #5a3526);
+      linear-gradient(#4a3430, #7a4a34 78%, #4b342a 78.5%, #33231c);
+  }
+  :global([data-rezim='noc']) .obraz {
+    filter: brightness(0.82);
   }
   .popis {
     display: grid;
@@ -201,10 +222,13 @@
   .mala :global(canvas) {
     width: 72px;
   }
-  .otaznik {
-    color: #6a3f16;
-    font-size: 2.25rem;
-    font-weight: 800;
+  .mala img {
+    width: 66px;
+    height: 66px;
+    object-fit: contain;
+  }
+  :global([data-rezim='noc']) .mala {
+    background: linear-gradient(#8a6a4c, #5a4434);
   }
   .policka {
     display: grid;

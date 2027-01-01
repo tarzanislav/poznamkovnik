@@ -392,7 +392,7 @@
     "Their three legs"
    ],
    "preco": "Lengthwise, the body is divided into three parts.",
-   "obrazok": "trilobit"
+   "obrazok": "tvor-trilobit"
   },
   {
    "id": "prsty",
@@ -433,7 +433,7 @@
     "Yes, but it could fly"
    ],
    "preco": "It lived about 60 million years before the first dinosaurs.",
-   "obrazok": "dimetrodon"
+   "obrazok": "tvor-dimetrodon"
   },
   {
    "id": "pangea",
@@ -453,7 +453,8 @@
     "One",
     "Five"
    ],
-   "preco": "Two long ones above the eyes and a short one on the nose."
+   "preco": "Two long ones above the eyes and a short one on the nose.",
+   "obrazok": "tvor-triceratops"
   },
   {
    "id": "ostne",
@@ -463,7 +464,8 @@
     "On its nose",
     "On its knees"
    ],
-   "preco": "Four spikes at the end of the tail, and two rows of plates on the back."
+   "preco": "Four spikes at the end of the tail, and two rows of plates on the back.",
+   "obrazok": "tvor-stegosaurus"
   },
   {
    "id": "rex",
@@ -473,7 +475,8 @@
     "Five",
     "Eight"
    ],
-   "preco": "And the whole arm was only about a metre long."
+   "preco": "And the whole arm was only about a metre long.",
+   "obrazok": "tvor-tyranosaurus"
   },
   {
    "id": "pteranodon",
@@ -484,7 +487,7 @@
     "A dinosaur"
    ],
    "preco": "It only shared distant ancestors with the dinosaurs.",
-   "obrazok": "pteranodon"
+   "obrazok": "tvor-pteranodon"
   },
   {
    "id": "koniec",
@@ -526,7 +529,7 @@
     "100 years ago"
    ],
    "preco": "They held on on an island in the Arctic.",
-   "obrazok": "mamut"
+   "obrazok": "tvor-mamut"
   },
   {
    "id": "gano",

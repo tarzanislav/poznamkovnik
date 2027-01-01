@@ -54,8 +54,8 @@
       <div class="vitrina" class:dva={maluj || zlozena}>
         <figure class="kamen"><Obraz id={n.id} /></figure>
         {#if maluj || zlozena}
-          <figure class="svet" aria-label={t.vyzeral}><Krajina id={n.obdobie} cela />
-            {#if maluj}<img src={maluj} alt="" />{:else if n.kostra}<svg viewBox="0 0 800 500" aria-hidden="true">{@html zviera(n.kostra, `${u}m`)}</svg>{/if}
+          <figure class="svet" class:more={n.id === 'pancierova-ryba'} aria-label={t.vyzeral}>{#if n.id !== 'pancierova-ryba'}<Krajina id={n.obdobie} cela />{/if}
+            {#if maluj}<img class={n.id} src={maluj} alt="" />{:else if n.kostra}<svg viewBox="0 0 800 500" aria-hidden="true">{@html zviera(n.kostra, `${u}m`)}</svg>{/if}
           </figure>
         {/if}
       </div>
@@ -209,13 +209,44 @@
       linear-gradient(#8a6a4a, #59412c);
     box-shadow: inset 0 3px 10px rgb(0 0 0 / 0.4);
   }
-  .svet img,
   .svet > svg {
     position: absolute;
     inset: 4% 3% 0;
     width: 94%;
     height: 96%;
+  }
+  /* Obrázok má najviac 300 bodov; na jemnom displeji je menší, aby ostal ostrý. */
+  .svet img {
+    --v: 150px;
+    position: absolute;
+    bottom: 5px;
+    left: calc(50% - var(--v) / 2);
+    width: var(--v);
+    height: var(--v);
     object-fit: contain;
+    filter: drop-shadow(0 4px 3px rgb(20 20 0 / 0.35));
+  }
+  /* Zhora kreslený trilobit leží na dne. */
+  .svet .trilobit {
+    --v: 104px;
+    bottom: -14px;
+    transform: perspective(260px) rotateX(52deg) rotate(-24deg);
+  }
+  /* Krajina devónu je breh, ryba patrí pod hladinu. */
+  .more {
+    background:
+      radial-gradient(70% 60% at 34% 0, rgb(226 255 250 / 0.75), transparent),
+      linear-gradient(104deg, transparent 30%, rgb(255 255 255 / 0.16) 31% 37%, transparent 38% 52%, rgb(255 255 255 / 0.12) 53% 62%, transparent 63%),
+      linear-gradient(#8fd6d2, #3f9fae 48%, #17566f);
+  }
+  .svet .pteranodon,
+  .svet .pancierova-ryba {
+    bottom: 24px;
+  }
+  @media (min-resolution: 2.5dppx) {
+    .svet img:not(.trilobit) {
+      --v: 124px;
+    }
   }
   .fakt {
     margin: 0;

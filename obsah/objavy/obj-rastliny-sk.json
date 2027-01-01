@@ -352,7 +352,8 @@
     "Vodu",
     "Teplo"
    ],
-   "preco": "Klíči v tmavej zemi zo zásob, ktoré má v sebe. Svetlo potrebuje až potom."
+   "preco": "Klíči v tmavej zemi zo zásob, ktoré má v sebe. Svetlo potrebuje až potom.",
+   "obrazok": "slnecnica-4"
   },
   {
    "id": "vcela",
@@ -382,7 +383,8 @@
     "Lupene",
     "Nič, je tam hladký"
    ],
-   "preco": "Hríby majú rúrky, muchotrávky, pečiarky a plávky majú lupene."
+   "preco": "Hríby majú rúrky, muchotrávky, pečiarky a plávky majú lupene.",
+   "obrazok": "titul-huby"
   },
   {
    "id": "mak",

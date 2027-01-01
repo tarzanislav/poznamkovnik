@@ -5,7 +5,7 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
-  import { obrazokHry } from '../obrazky'
+  import { obrazokHry, pripravObrazky } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { zahraj } from '../zvuky.svelte'
   import { ukazDalej } from './dalej'
@@ -15,6 +15,7 @@
 
   const nove = () => pripravKviz(otazky, pocet, nahodaZo(novyZarodok()))
   let kviz = $state.raw(untrack(nove))
+  void pripravObrazky(untrack(() => otazky).map((x) => (x.obrazok && obrazokHry(x.obrazok)) || ''))
   let kde = $state(0)
   let vybrana = $state<number>()
   let spravne = $state(0)
@@ -59,6 +60,7 @@
     {/key}
   {:else}
     <section class="harok zaver">
+      <img src={obrazokHry(spravne / kviz.length >= 0.7 ? 'titul-odznak' : 'titul-lupa')} alt="" />
       <p class="hviezdy" aria-hidden="true">{#each [0.5, 0.7, 0.95] as h (h)}<svg viewBox="0 0 24 24" class:ma={spravne / kviz.length >= h}><path d="M12 2.6 14.9 8.700l6.700.9-4.900 4.600 1.200 6.600L12 17.600l-5.900 3.200 1.200-6.600L2.400 9.600l6.700-.9Z" /></svg>{/each}</p>
       <h2>{t.skore(spravne, kviz.length)}</h2>
       <div class="dvojica">
@@ -101,9 +103,28 @@
     padding: var(--m-4);
     border-radius: 24px;
   }
+  /* Obrázky majú najviac 300 bodov, vtáky okolo 220; na jemnom displeji sú menšie, aby ostali ostré. */
   img {
-    width: min(55%, 190px);
+    width: 124px;
+    height: 124px;
     margin: 0 auto;
+    object-fit: contain;
+    filter: var(--cf);
+  }
+  @media (min-resolution: 2.5dppx) {
+    img {
+      width: 96px;
+      height: 96px;
+    }
+  }
+  @media (max-height: 480px) {
+    img {
+      width: 72px;
+      height: 72px;
+    }
+    .zaver img {
+      display: none;
+    }
   }
   h2 {
     margin: 0;

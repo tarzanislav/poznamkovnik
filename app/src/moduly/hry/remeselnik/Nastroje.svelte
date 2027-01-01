@@ -37,12 +37,13 @@
 </script>
 
 {#if s}
-  <div class="obraz">{#key s.c}<KresbaNastroja co={s.c} />{/key}</div>
+  <!-- Háda sa podľa nástroja; po odpovedi sa ukáže maľovaná dielňa toho remesla. -->
+  <div class="obraz">{#key `${s.c}${!!vybrane}`}{#if vybrane}<img src={obrazokHry(`remeslo-${s.c}`)} alt="" draggable="false" />{:else}<KresbaNastroja co={s.c} />{/if}{/key}</div>
   <section class="harok otazka">
     <p class="hlavicka"><span>{t.komuPatri}</span><span class="cisla">{kolo + 1}/{hra.length}</span></p>
     <div class="moznosti">{#each s.moznosti as c (c)}<button type="button" disabled={!!vybrane} class:dobre={vybrane && c === s.c} class:zle={vybrane === c && c !== s.c} onclick={() => hadaj(c)}>{obsah.remesla[c].nazov}</button>{/each}</div>
     {#if vybrane}
-      <div class="pribeh">{#if obrazokHry(s.c)}<img src={obrazokHry(s.c)} alt="" />{/if}<p role="status"><b>{obsah.remesla[s.c].nastroj}</b> {obsah.remesla[s.c].text}</p></div>
+      <p role="status"><b>{obsah.remesla[s.c].nastroj}</b> {obsah.remesla[s.c].text}</p>
       <button type="button" class="tl hlavne" {@attach ukazDalej} onclick={dalej}>{htxt().objavy.dalej}</button>
     {/if}
   </section>
@@ -68,6 +69,36 @@
       radial-gradient(70% 70% at 25% 10%, #fffbe8, transparent),
       linear-gradient(#f0d9b4, #c99d69);
     box-shadow: var(--tien-2);
+  }
+  /* Obrázok má 280 bodov; na jemnom displeji je menší, aby ostal ostrý. */
+  .obraz img {
+    --v: 140px;
+    width: var(--v);
+    height: var(--v);
+    object-fit: contain;
+    filter: drop-shadow(0 7px 5px rgb(40 18 4 / 0.4));
+    animation: ukaz calc(var(--pohyb) * 1.6) var(--krivka);
+  }
+  @media (min-resolution: 2.5dppx) {
+    .obraz img {
+      --v: 116px;
+    }
+  }
+  @media (min-width: 900px) and (max-resolution: 1.5dppx) {
+    .obraz img {
+      --v: min(250px, 30vh);
+    }
+  }
+  @keyframes ukaz {
+    from {
+      opacity: 0;
+      transform: scale(0.86);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .obraz img {
+      animation-name: none;
+    }
   }
   :global([data-rezim='noc']) .obraz {
     background:
@@ -111,17 +142,6 @@
   .moznosti .zle {
     border-color: #d8674e;
     opacity: 0.8;
-  }
-  .pribeh {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-  .pribeh img {
-    flex: none;
-    width: 84px;
-    height: 84px;
-    object-fit: contain;
   }
   .vysledok {
     justify-items: center;

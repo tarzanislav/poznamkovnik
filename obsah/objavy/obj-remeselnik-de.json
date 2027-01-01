@@ -70,7 +70,8 @@
     "Es sieht schöner aus",
     "Es ist dann leichter"
    ],
-   "preco": "Kaltes Eisen klingt nur und kann reißen."
+   "preco": "Kaltes Eisen klingt nur und kann reißen.",
+   "obrazok": "remeslo-kovac"
   },
   {
    "id": "q2",
@@ -80,7 +81,8 @@
     "Er schmilzt zu Wasser",
     "Nach dem Abkühlen wird er wieder weich"
    ],
-   "preco": "Gebrannter Ton ist Keramik. Wasser weicht ihn nicht mehr auf."
+   "preco": "Gebrannter Ton ist Keramik. Wasser weicht ihn nicht mehr auf.",
+   "obrazok": "remeslo-hrnciar"
   },
   {
    "id": "q3",
@@ -90,7 +92,8 @@
     "Farbe für Stoff",
     "Ein verzierter Rand"
    ],
-   "preco": "Quer durch die Kette läuft ein zweiter Faden, der Schuss."
+   "preco": "Quer durch die Kette läuft ein zweiter Faden, der Schuss.",
+   "obrazok": "remeslo-tkac"
   },
   {
    "id": "q4",
@@ -100,7 +103,8 @@
     "Aus Eis",
     "Aus durchsichtigem Ton"
    ],
-   "preco": "Sand schmilzt mit weiteren Zutaten bei über tausend Grad."
+   "preco": "Sand schmilzt mit weiteren Zutaten bei über tausend Grad.",
+   "obrazok": "remeslo-sklar"
   },
   {
    "id": "q5",
@@ -110,7 +114,8 @@
     "Leim",
     "Nägel"
    ],
-   "preco": "Nasses Holz quillt außerdem auf und schließt die Fugen."
+   "preco": "Nasses Holz quillt außerdem auf und schließt die Fugen.",
+   "obrazok": "remeslo-debnar"
   },
   {
    "id": "q6",
@@ -130,7 +135,8 @@
     "Damit sie schwerer werden",
     "Damit sie grün werden"
    ],
-   "preco": "Trocknet der Korb, bleibt er fest in seiner Form."
+   "preco": "Trocknet der Korb, bleibt er fest in seiner Form.",
+   "obrazok": "remeslo-kosikar"
   },
   {
    "id": "q8",

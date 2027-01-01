@@ -4,6 +4,7 @@
   import { tick } from 'svelte'
   import { konfety, vybuchZ } from '../iskry'
   import { nahodaZo, novyZarodok } from '../nahoda'
+  import { obrazokHry } from '../obrazky'
   import { animuj } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
@@ -52,9 +53,9 @@
     {/each}
   </ol>
   {#if zostava.length > 0}
-    <div class="vyber">
+    <div class="vyber" style:--piesok="url({obrazokHry('nalezisko')})">
       {#each zostava as n (n.id)}
-        <button type="button" onclick={(e) => vyber(n, e)}><span class="vec"><Obraz id={n.id} /></span><span>{obsah.nalezy[n.id].nazov}</span></button>
+        <button type="button" onclick={(e) => vyber(n, e)}><span class="vec"><Obraz id={n.id} /></span><span class="meno">{obsah.nalezy[n.id].nazov}</span></button>
       {/each}
     </div>
   {:else}
@@ -138,37 +139,60 @@
     color: var(--text-2);
     font-size: 0.8125rem;
   }
+  /* Maľované nálezisko: nálezy ležia v piesku medzi šnúrami, mená sú na lístkoch. */
   .vyber {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px 4px;
+    align-content: center;
     justify-content: center;
+    min-height: 250px;
+    padding: 26px 22px;
+    border-radius: 22px;
+    background: var(--piesok) center / 100% 100% #f5c98a;
+    box-shadow: var(--tien-2);
+    filter: var(--cf);
+  }
+  :global([data-rezim='noc']) .vyber {
+    background-color: #8a6b45;
+    background-blend-mode: multiply;
   }
   .vyber button {
     display: grid;
-    flex: 0 1 calc((100% - 16px) / 3);
-    gap: 4px;
+    flex: 0 1 calc((100% - 8px) / 3);
+    gap: 3px;
     justify-items: center;
     align-content: start;
     min-width: 92px;
-    min-height: 126px;
-    padding: 8px 6px;
+    min-height: 112px;
+    padding: 0;
     border: 0;
     border-radius: 18px;
-    background: var(--lesk), var(--papier);
-    box-shadow: var(--hrana), var(--tien-2);
+    background: none;
     color: var(--text);
-    font-size: min(0.875rem, 3.7vw);
+    font-size: min(0.875rem, 3.6vw);
     font-weight: 600;
     line-height: 1.15;
     cursor: pointer;
+  }
+  .meno {
+    padding: 5px 9px 6px;
+    border-radius: 12px;
+    background: var(--papier);
+    box-shadow: var(--tien-1);
     overflow-wrap: anywhere;
     hyphens: auto;
   }
   .vyber .vec {
     width: 78px;
     height: 78px;
-    filter: var(--cf) drop-shadow(1px 4px 3px rgb(0 0 0 / 0.4));
+    filter: drop-shadow(2px 4px 3px rgb(70 30 0 / 0.5));
+    transition: transform var(--pohyb) var(--krivka);
+  }
+  @media (hover: hover) {
+    .vyber button:hover .vec {
+      transform: translateY(-3px) scale(1.05);
+    }
   }
   .tlacidla {
     display: flex;
@@ -177,6 +201,40 @@
   }
   .tlacidla .tl {
     flex: 1 1 140px;
+  }
+  /* Telefón naležato: vrstvy vľavo, nálezisko vpravo. */
+  @media (max-height: 520px) and (min-width: 600px) {
+    .poradie {
+      grid-template-columns: 1fr 1.25fr;
+      align-items: start;
+      width: 100%;
+    }
+    .rada {
+      grid-column: 1 / -1;
+      padding-block: 7px 8px;
+    }
+    ol li {
+      min-height: 38px;
+    }
+    ol .plny {
+      min-height: 46px;
+      padding-block: 3px;
+    }
+    ol .vec {
+      width: 40px;
+      height: 40px;
+    }
+    .vyber {
+      min-height: 212px;
+      padding-block: 18px;
+    }
+    .vyber button {
+      min-height: 84px;
+    }
+    .vyber .vec {
+      width: 54px;
+      height: 54px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     ol .plny {

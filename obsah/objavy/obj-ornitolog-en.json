@@ -312,7 +312,8 @@
     "To find grubs in it",
     "To sharpen its bill"
    ],
-   "preco": "Drumming is its song. When it looks for food, it pecks more quietly."
+   "preco": "Drumming is its song. When it looks for food, it pecks more quietly.",
+   "obrazok": "vtak-datel"
   },
   {
    "id": "kedykrmit",
@@ -322,7 +323,8 @@
     "All summer",
     "In spring, when they have chicks"
    ],
-   "preco": "Food is hard to find in winter. Chicks need insects, not seeds."
+   "preco": "Food is hard to find in winter. Chicks need insects, not seeds.",
+   "obrazok": "vtak-sykorka"
   },
   {
    "id": "nekrmit",
@@ -332,7 +334,8 @@
     "Sunflower seeds",
     "Unsalted suet"
    ],
-   "preco": "Salt harms birds and bread does not give them what they need in winter."
+   "preco": "Salt harms birds and bread does not give them what they need in winter.",
+   "obrazok": "vtak-stehlik"
   },
   {
    "id": "mlada",
@@ -372,7 +375,8 @@
     "By its red breast",
     "By its green tail"
    ],
-   "preco": "No other bird here has blue feathers with black stripes like that."
+   "preco": "No other bird here has blue feathers with black stripes like that.",
+   "obrazok": "vtak-sojka"
   },
   {
    "id": "rychly",
@@ -392,7 +396,8 @@
     "It waters young trees",
     "It chases deer away"
    ],
-   "preco": "It hides a great many for winter and never finds them all."
+   "preco": "It hides a great many for winter and never finds them all.",
+   "obrazok": "vtak-sojka"
   },
   {
    "id": "hlava",
@@ -402,7 +407,8 @@
     "Its neck hurts",
     "It wants to scare us"
    ],
-   "preco": "Its big eyes are fixed in place, so it looks around with its whole head."
+   "preco": "Its big eyes are fixed in place, so it looks around with its whole head.",
+   "obrazok": "vtak-mysiarka"
   },
   {
    "id": "bocian",
@@ -412,7 +418,8 @@
     "It whistles",
     "It hoots"
    ],
-   "preco": "Pairs greet each other on the nest by clattering."
+   "preco": "Pairs greet each other on the nest by clattering.",
+   "obrazok": "vtak-bocian"
   }
  ]
 }
