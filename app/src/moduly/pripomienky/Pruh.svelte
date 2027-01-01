@@ -266,11 +266,10 @@
   .tlacidla .tl {
     flex: 1 1 auto;
   }
-  @media (min-width: 900px) {
+  /* Aj na telefóne naležato v jednom riadku, inak by z obrazovky pod ním ostala polovica. */
+  @media (min-width: 900px), (min-width: 560px) and (max-height: 500px) {
     .pruh {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
-      max-width: 720px;
-      margin: 18px 28px 0 8px;
     }
     .tlacidla {
       grid-column: 3;
@@ -278,6 +277,12 @@
     }
     .tl-ikona {
       grid-column: 4;
+    }
+  }
+  @media (min-width: 900px) {
+    .pruh {
+      max-width: 720px;
+      margin: 18px 28px 0 8px;
     }
   }
 </style>

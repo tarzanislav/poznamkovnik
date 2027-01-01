@@ -125,9 +125,10 @@
     width: 100%;
     height: 100%;
     border-radius: inherit;
+    filter: var(--cf);
   }
   :global([data-rezim='noc']) canvas {
-    filter: brightness(0.8) saturate(0.92);
+    filter: var(--cf) brightness(0.8) saturate(0.92);
   }
   .mriezka {
     position: absolute;

@@ -446,6 +446,7 @@
     border-radius: 22px;
     background: radial-gradient(60% 40% at 78% 8%, rgb(255 255 255 / 0.7), transparent), linear-gradient(#9fd6f2, #d8eef3 55%, #f5f1dc);
     box-shadow: inset 0 0 0 1px rgb(40 60 90 / 0.08), var(--tien-1);
+    filter: var(--cf);
     touch-action: none;
     cursor: pointer;
   }
@@ -643,6 +644,7 @@
     display: block;
     width: 80px;
     height: 64px;
+    filter: var(--cf);
   }
   .ponuka button[aria-pressed='true'] {
     border-color: var(--pero);
@@ -657,7 +659,11 @@
   .draho canvas {
     opacity: 0.6;
   }
+  /* Slovo dlhšie ako obrázok (Каменоломня) presahuje na obe strany rovnako. */
   .meno {
+    justify-self: center;
+    width: min-content;
+    min-width: 100%;
     font-size: 0.8125rem;
     font-weight: 620;
     line-height: 1.1;
@@ -817,6 +823,27 @@
     }
     .ponuka button {
       width: 100%;
+    }
+  }
+  /* Telefón naležato: širší panel, aby úloha mala menej riadkov a stavby tri stĺpce. */
+  @media (orientation: landscape) and (max-height: 480px) and (max-width: 899px) {
+    .mesto {
+      grid-template-columns: minmax(0, 1fr) clamp(250px, 41%, 300px);
+    }
+    .lista {
+      gap: 8px;
+      min-height: 52px;
+      padding: 5px 10px;
+    }
+    .opis b {
+      font-size: 0.9375rem;
+    }
+    .opis span {
+      font-size: 0.8125rem;
+    }
+    .ponuka canvas {
+      width: 70px;
+      height: 56px;
     }
   }
 </style>

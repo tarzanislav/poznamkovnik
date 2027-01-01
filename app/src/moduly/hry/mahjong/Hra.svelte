@@ -89,7 +89,8 @@
 
   function tukni(k: Kus) {
     if (!stol.bezi || miesa) return
-    rada = []
+    // Kto ťukol na jeden kameň z ukázanej dvojice, má ešte vidieť ten druhý.
+    if (!rada.includes(k.id)) rada = []
     if (!volne.has(k.id)) {
       zahraj('zle')
       void animuj(prvok(k.id), [0, -3, 3, -2, 0].map((d) => ({ translate: `${d}px 0` })), { duration: 220, easing: 'linear' })
@@ -111,6 +112,7 @@
 
   async function vezmi(a: Kus, b: Kus) {
     vybrany = undefined
+    rada = []
     const teraz = performance.now()
     zasebou = teraz - naposledy < 4500 ? Math.min(4, zasebou + 1) : 0
     naposledy = teraz
@@ -340,10 +342,20 @@
     --l1: 33%;
     --l2: 23%;
   }
+  /* Drevo je na vlastnej vrstve, aby ho stlmil aj Grafit a Čiernobiela; kamene majú svoj filter. */
   .platno.obraz {
-    background: var(--podklad) center / cover;
+    isolation: isolate;
+    background: none;
   }
-  :global([data-rezim='noc']) .platno.obraz {
+  .platno.obraz::after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--podklad) center / cover;
+    filter: var(--cf);
+    content: '';
+  }
+  :global([data-rezim='noc']) .platno.obraz::after {
     background:
       linear-gradient(oklch(14% 0.02 60 / 0.52), oklch(14% 0.02 60 / 0.52)),
       var(--podklad) center / cover;

@@ -827,7 +827,7 @@
     padding: 6px 12px;
     border: 0;
     border-radius: 18px;
-    background: linear-gradient(#7fdd93, #35a561 55%, #1c7a47);
+    background: linear-gradient(#379a56, #1f7f43 55%, #155f34);
     box-shadow:
       inset 0 2px 1px rgb(255 255 255 / 0.5),
       inset 0 -3px 0 rgb(0 50 20 / 0.3),
@@ -839,7 +839,7 @@
     text-shadow: 0 1px 2px rgb(0 50 20 / 0.6);
   }
   .pusti.ide {
-    background: linear-gradient(#ff9d80, #dd4f41 55%, #a92a30);
+    background: linear-gradient(#dd6552, #c83e35 55%, #982329);
     box-shadow:
       inset 0 2px 1px rgb(255 255 255 / 0.5),
       inset 0 -3px 0 rgb(70 0 10 / 0.3),

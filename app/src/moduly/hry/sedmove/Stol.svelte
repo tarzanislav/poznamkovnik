@@ -332,12 +332,15 @@
   @media (max-height: 480px) and (min-width: 600px) {
     .obal {
       display: grid;
-      grid-template: 'stol ja' auto 'stol nastroje' 1fr / minmax(0, 1fr) 150px;
+      grid-template: 'stol ja' auto 'stol nastroje' 1fr / minmax(0, 1fr) 190px;
     }
     .ja {
       grid-area: ja;
       align-self: start;
       min-width: 0;
+    }
+    .ja :is(b, .udaj) {
+      font-size: min(var(--p-2), 16px);
     }
     .nastroje {
       grid-area: nastroje;

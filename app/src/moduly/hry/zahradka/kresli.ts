@@ -78,6 +78,10 @@ export function obloha(k: K, w: number, h: number, cast: CastDna): void {
 export function oblak(k: K, w: number, h: number, zarodok: number, cast: CastDna): void {
   const r = nahodaZo(zarodok)
   const [svetlo, tien] = { den: ['#ffffff', 'rgb(150 190 222 / 0.55)'], vecer: ['#ffe9dc', 'rgb(190 112 140 / 0.6)'], noc: ['#5d77ab', 'rgb(24 38 84 / 0.6)'] }[cast] as [string, string]
+  // Najvyššie obláčiky by inak siahali nad plátno a mali by rovný, odrezaný vrch.
+  k.save()
+  k.translate(0, h * 0.19)
+  k.scale(1, 0.8)
   for (let i = 0; i < 26; i++) {
     const t = r()
     const x = w * (0.14 + 0.72 * t)
@@ -89,6 +93,7 @@ export function oblak(k: K, w: number, h: number, zarodok: number, cast: CastDna
     g.addColorStop(1, `${svetlo}00`)
     elipsa(k, x, y, v, v, g)
   }
+  k.restore()
   k.globalCompositeOperation = 'source-atop'
   k.fillStyle = prechod(k, h * 0.3, h * 0.9, 'rgb(255 255 255 / 0)', tien)
   k.fillRect(0, 0, w, h)

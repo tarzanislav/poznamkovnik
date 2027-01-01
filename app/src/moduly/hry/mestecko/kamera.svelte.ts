@@ -54,6 +54,8 @@ export class Kamera {
       this.ostrost = Math.min(2, devicePixelRatio || 1)
       const merac = new ResizeObserver(() => {
         const prvy = this.p === 0
+        // Po otočení telefónu ostane v strede to isté miesto.
+        const stred = [(this.sirka / 2 - this.x) / this.p, (this.vyska / 2 - this.y) / this.p] as const
         ;[this.sirka, this.vyska] = [c.clientWidth, c.clientHeight]
         if (!this.sirka || !this.vyska) return
         // Na telefóne začína bližšie, aby sa políčko dalo trafiť prstom.
@@ -61,7 +63,11 @@ export class Kamera {
           this.p = Math.max(this.cele, Math.min(47, this.cele * 1.7))
           this.x = this.sirka / 2 - (SIRKA / 2) * this.p
           this.y = this.vyska / 2 - VYSKA_SVETA * 0.52 * this.p
-        } else this.p = Math.max(this.cele, this.p)
+        } else {
+          this.p = Math.max(this.cele, this.p)
+          this.x = this.sirka / 2 - stred[0] * this.p
+          this.y = this.vyska / 2 - stred[1] * this.p
+        }
         this.zarovnaj()
         this.nakreslene = this.p
       })

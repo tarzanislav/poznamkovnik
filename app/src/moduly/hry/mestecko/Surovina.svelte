@@ -40,5 +40,6 @@
   svg {
     flex: none;
     display: block;
+    filter: var(--cf);
   }
 </style>

@@ -614,4 +614,48 @@
     justify-content: center;
     gap: 6px;
   }
+  /* Telefón naležato: stavba na celú výšku, všetko ostatné vedľa nej. */
+  @media (min-width: 560px) and (max-height: 520px) {
+    .stavby {
+      display: grid;
+      grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 304px;
+    }
+    .miesto {
+      grid-area: 1 / 1 / -1 / 2;
+    }
+    .hore,
+    .policka,
+    .ovladanie {
+      grid-column: 2;
+      min-width: 0;
+    }
+    .hore {
+      gap: 5px;
+    }
+    .prepinac button {
+      padding-inline: 4px;
+    }
+    .predlohy {
+      padding-inline: 10px;
+    }
+    .zoom {
+      top: 10px;
+      right: 322px;
+    }
+    .policka {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+      grid-auto-rows: 92px;
+      align-content: start;
+      overflow: hidden auto;
+    }
+    .policka button {
+      font-size: min(0.75rem, 13px);
+    }
+    .ovladanie > :global(button) {
+      flex: 1 1 auto;
+      min-width: 44px;
+      padding-inline: 2px;
+    }
+  }
 </style>

@@ -532,9 +532,10 @@
     border-radius: 18px;
     box-shadow: var(--hrana), var(--tien-1);
   }
+  /* Podľa slova, aby sa dlhšie (Наклейки) v úzkom stĺpci naležato neskrátilo. */
   .casti {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, auto));
     gap: 2px;
     padding: 4px;
     border-radius: 18px;

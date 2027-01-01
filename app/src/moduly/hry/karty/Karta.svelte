@@ -54,6 +54,7 @@
     padding: calc(var(--kw) * 0.04);
     border-radius: inherit;
     object-fit: fill;
+    filter: var(--cf);
   }
   text {
     fill: #1c2539;
