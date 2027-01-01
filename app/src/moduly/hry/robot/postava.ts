@@ -140,10 +140,10 @@ export function kresliRobota(k: K, p: Postoj): void {
   if (bok) {
     obly(k, X(21, 58), 10, 58, 37, 17, prechod(k, 22, 8, 76, 52, ...ORANZ))
     obly(k, X(28, 36), 12.5, 36, 7, 4, 'rgb(255 255 255 / 0.34)')
-    const [u, o] = [X(41), X(67)]
-    kruh(k, u, 30, 9.5, gula(k, u, 30, 10, TYRKYS[0], TYRKYS[1], TYRKYS[2], TYRKYS[3]))
-    kruh(k, u, 30, 4.6, TYRKYS[3])
-    kruh(k, u - 1, 29, 2.6, TYRKYS[0])
+    const [u, o] = [X(38), X(67)]
+    // Ucho je plochá skrutka, aby si ho nikto nepomýlil s okom.
+    kruh(k, u, 32, 7, gula(k, u, 32, 8, TYRKYS[1], TYRKYS[2], TYRKYS[3]))
+    ciara(k, TYRKYS[0], 2, u - 2.6, 33.5, u + 2.6, 30.5)
     k.save()
     k.translate(o, 29)
     k.scale(0.82, 1)
