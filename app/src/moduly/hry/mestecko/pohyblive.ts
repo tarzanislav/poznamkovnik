@@ -2,7 +2,7 @@
 // Vrstva nad mapou: lopatky mlynov, dym, sneh a lístie, prach pri stavbe a značky políčok, kam sa dá stavať.
 // Kreslí sa najviac tridsaťkrát za sekundu a pri obmedzenom pohybe len po zmene.
 
-import { malyPohyb } from '../pohyb'
+import { malyPohyb, zivaSlucka } from '../pohyb'
 import { kresliBudovu } from './budovy'
 import { Izo } from './izo'
 import { N, okolie } from './krajina'
@@ -22,7 +22,7 @@ const DOSAH: Partial<Record<Druh, 1 | 2>> = { drevorubac: 1, lom: 1, rybar: 1, m
 export class Pohyblive {
   private k: CanvasRenderingContext2D
   private nad: Nad | undefined
-  private ramec = 0
+  private stoj: () => void
   private naposledy = 0
   private prachy: { i: number; od: number }[] = []
   constructor(
@@ -30,22 +30,14 @@ export class Pohyblive {
     private readonly zive: () => Zive,
   ) {
     this.k = p.getContext('2d')!
-    document.addEventListener('visibilitychange', this.viditelnost)
-    this.bez()
+    this.stoj = malyPohyb()
+      ? () => {}
+      : zivaSlucka((t) => {
+          if (t - this.naposledy > 32) ((this.naposledy = t), this.kresli(t))
+        })
   }
   koniec(): void {
-    cancelAnimationFrame(this.ramec)
-    document.removeEventListener('visibilitychange', this.viditelnost)
-  }
-  private viditelnost = () => {
-    cancelAnimationFrame(this.ramec)
-    if (document.visibilityState === 'visible') this.bez()
-  }
-  private bez(): void {
-    this.ramec = requestAnimationFrame((t) => {
-      if (!malyPohyb() && t - this.naposledy > 32) ((this.naposledy = t), this.kresli(t))
-      this.bez()
-    })
+    this.stoj()
   }
   ukaz(n: Nad): void {
     this.nad = n

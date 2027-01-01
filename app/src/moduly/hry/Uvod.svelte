@@ -229,7 +229,7 @@
     flex: 1;
     flex-direction: column;
     gap: 2px;
-    padding: 10px 14px 14px;
+    padding: 10px 12px 14px;
   }
   /* Jediná hra kategórie na telefóne: obrázok vedľa textu, aby pol riadka neostalo prázdnych. */
   @media (max-width: 899px) {
@@ -253,8 +253,9 @@
   .hry section {
     container-type: inline-size;
   }
+  /* Dlhé slovo (Osemsmerovka, Elektrotechnik) sa musí zmestiť do polovice telefónu. */
   .text b {
-    font-size: min(var(--p-4), 9vw);
+    font-size: min(var(--p-4), 9vw, max(1rem, 5.3cqi));
     font-weight: 660;
     line-height: 1.25;
     letter-spacing: -0.01em;
