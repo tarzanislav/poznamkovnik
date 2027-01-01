@@ -52,6 +52,9 @@
   let pohyb: Pohyb | undefined
   let snimka = 0
   let zaciatok = 0
+  let nakreslene: readonly [number, number, number] = [1, 0, 0]
+  let ostro: ReturnType<typeof setTimeout> | undefined
+  let vrstvy: { readonly stavba: Stavba; readonly m: number; readonly x0: number; readonly r: number; readonly kurzor: unknown; readonly za: HTMLCanvasElement; readonly pred: HTMLCanvasElement } | undefined
 
   function zmer() {
     const { width, height } = miesto.getBoundingClientRect()
@@ -71,6 +74,9 @@
 
   function kresli() {
     if (!platno.width) return
+    clearTimeout(ostro)
+    platno.style.transform = ''
+    nakreslene = [priblizenie, px, py]
     const k = platno.getContext('2d')!
     k.setTransform(1, 0, 0, 1, 0, 0)
     k.clearRect(0, 0, platno.width, platno.height)
@@ -78,7 +84,33 @@
     const o = ostrost()
     const [sx, sy] = [platno.width / 2, platno.height / 2]
     kreslic = new Kreslic(k, m * priblizenie, sx + (x0 - sx) * priblizenie + px * o, sy + (y0 - sy) * priblizenie + py * o)
-    kreslic.kresli({ stavba: h.teraz, sada, noc, r, pohyb, kurzor: kurzor && !vyber ? { ...kurzor, guma } : undefined })
+    const obraz = { stavba: h.teraz, sada, noc, r, pohyb, kurzor: kurzor && !vyber ? { ...kurzor, guma } : undefined }
+    if (!pohyb) {
+      vrstvy = undefined
+      kreslic.kresli(obraz)
+      return
+    }
+    // Kým diel padá, nanovo sa kreslí len jeho stĺpec; to, čo je za ním a pred ním, je hotový obrázok.
+    if (vrstvy?.stavba !== h.teraz || vrstvy.m !== kreslic.m || vrstvy.x0 !== kreslic.x0 || vrstvy.r !== r || vrstvy.kurzor !== kurzor) {
+      const [za, pred] = (['za', 'pred'] as const).map((cast) => {
+        const p = document.createElement('canvas')
+        p.width = platno.width
+        p.height = platno.height
+        new Kreslic(p.getContext('2d')!, kreslic!.m, kreslic!.x0, kreslic!.y0).kresli(obraz, cast)
+        return p
+      })
+      vrstvy = { stavba: h.teraz, m: kreslic.m, x0: kreslic.x0, r, kurzor, za: za!, pred: pred! }
+    }
+    k.drawImage(vrstvy.za, 0, 0)
+    kreslic.kresli(obraz, 'stlpec')
+    k.drawImage(vrstvy.pred, 0, 0)
+  }
+  /** Pri ťahaní a približovaní sa posúva hotový obrázok, ostrý sa dokreslí, keď sa prsty zastavia. */
+  function posunObraz() {
+    const q = priblizenie / nakreslene[0]
+    platno.style.transform = `translate(${px - nakreslene[1] * q}px, ${py - nakreslene[2] * q}px) scale(${q})`
+    clearTimeout(ostro)
+    ostro = setTimeout(treba, 90)
   }
   function treba() {
     if (!snimka) snimka = requestAnimationFrame(krok)
@@ -108,6 +140,8 @@
     strazca.observe(miesto)
     return () => {
       strazca.disconnect()
+      clearTimeout(ostro)
+      clearTimeout(drzanie)
       cancelAnimationFrame(snimka)
     }
   })
@@ -189,7 +223,7 @@
     py = cy - sy - (cy - sy - py) * q
     priblizenie = nove
     hranice()
-    treba()
+    posunObraz()
   }
   function hranice() {
     const [mx, my] = [(platno.clientWidth / 2) * (priblizenie - 0.4), (platno.clientHeight / 2) * (priblizenie - 0.4)]
@@ -204,7 +238,7 @@
   let drzanie: ReturnType<typeof setTimeout> | undefined
   function policko(e: { clientX: number; clientY: number }): { x: number; y: number } | undefined {
     if (!kreslic) return undefined
-    const o = platno.getBoundingClientRect()
+    const o = miesto.getBoundingClientRect()
     const q = ostrost()
     const p = podPrstom(((e.clientX - o.left) * q - kreslic.x0) / kreslic.m, ((e.clientY - o.top) * q - kreslic.y0) / kreslic.m, (a, b) => vyska(h.teraz[index(...zPohladu(a, b, r))]!))
     if (!p) return undefined
@@ -248,7 +282,7 @@
       const druhy = [...prsty.entries()].find(([id]) => id !== e.pointerId)![1]
       const pred = Math.hypot(p.x - druhy.x, p.y - druhy.y)
       const po = Math.hypot(e.clientX - druhy.x, e.clientY - druhy.y)
-      const o = platno.getBoundingClientRect()
+      const o = miesto.getBoundingClientRect()
       px += dx / 2
       py += dy / 2
       if (pred > 10) zoom(po / pred, (e.clientX + druhy.x) / 2 - o.left, (e.clientY + druhy.y) / 2 - o.top)
@@ -256,10 +290,10 @@
       px += dx
       py += dy
       hranice()
+      posunObraz()
     }
     p.x = e.clientX
     p.y = e.clientY
-    treba()
   }
   function hore(e: PointerEvent, zrusene = false) {
     clearTimeout(drzanie)
@@ -269,7 +303,7 @@
   }
   function koliesko(e: WheelEvent) {
     e.preventDefault()
-    const o = platno.getBoundingClientRect()
+    const o = miesto.getBoundingClientRect()
     zoom(Math.exp(-e.deltaY * 0.0016), e.clientX - o.left, e.clientY - o.top)
   }
 
@@ -427,12 +461,14 @@
     flex: 1;
     min-width: 0;
     min-height: 44px;
-    padding: 4px 12px;
+    padding: 4px clamp(2px, 2.4vw, 14px);
     border: 0;
     border-radius: 999px;
     background: none;
     color: var(--text);
+    font-size: min(1rem, 4.6vw);
     font-weight: 620;
+    white-space: nowrap;
   }
   .prepinac button[aria-pressed='true'] {
     background: var(--pero);
@@ -441,6 +477,7 @@
   .predlohy {
     flex: none;
     min-height: 50px;
+    padding-inline: clamp(8px, 3.4vw, 18px);
     margin-left: auto;
     background: var(--papier);
     box-shadow: var(--hrana), var(--tien-1);

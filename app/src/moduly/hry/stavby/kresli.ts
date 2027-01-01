@@ -61,6 +61,7 @@ export class Kreslic {
   private noc = false
   private o!: Obraz
   private ukazka = false
+  private vrhace: (readonly (readonly [number, number, number])[])[] = []
   constructor(
     readonly k: K,
     /** Šírka políčka v bodoch plátna. */
@@ -116,7 +117,8 @@ export class Kreslic {
 
   // ─────────── celé ───────────
 
-  kresli(o: Obraz) {
+  /** Celý obraz, alebo len časť okolo padajúceho dielu: čo je za ním, jeho stĺpec a čo je pred ním. */
+  kresli(o: Obraz, cast?: 'za' | 'stlpec' | 'pred') {
     const { k } = this
     this.o = o
     this.noc = o.noc
@@ -132,23 +134,33 @@ export class Kreslic {
         this.telesa[i] = vyska(s, s.length > 0 && popis(s.at(-1)!).vrch ? s.length - 1 : s.length)
       }
     }
+    this.vrhace = []
     this.najdiSvetla()
     k.save()
     k.lineJoin = 'round'
     k.lineCap = 'round'
+    if (!cast || cast === 'za') this.spodok()
+    const c = o.kurzor && doPohladu(o.kurzor.x, o.kurzor.y, o.r)
+    if (c && (!cast || cast === 'za')) this.znacka(c[0], c[1], 0, o.kurzor!.guma, 0.55)
+    let kde = 'za'
+    for (const [a, b] of PORADIE) {
+      const pada = o.pohyb?.i === index(...zPohladu(a, b, o.r))
+      if (pada) kde = 'stlpec'
+      if (!cast || cast === kde) {
+        if (this.st(a, b).length > 0) this.stlpec(a, b)
+        if (c && c[0] === a && c[1] === b) this.znacka(a, b, this.v(a, b), o.kurzor!.guma, 1)
+      }
+      if (pada) kde = 'pred'
+    }
+    k.restore()
+    k.setTransform(1, 0, 0, 1, 0, 0)
+  }
+  private spodok() {
     this.podlozka()
     for (const [a, b] of PORADIE) this.zem(a, b)
     this.tieneNaZemi()
     for (const [a, b] of PORADIE) this.kut(a, b, 0)
     if (this.noc) for (const [a, b] of PORADIE) if (this.v(a, b) === 0) this.osvetli('h', a, b, 0, 1, 1)
-    const c = o.kurzor && doPohladu(o.kurzor.x, o.kurzor.y, o.r)
-    if (c) this.znacka(c[0], c[1], 0, o.kurzor!.guma, 0.55)
-    for (const [a, b] of PORADIE) {
-      if (this.st(a, b).length > 0) this.stlpec(a, b)
-      if (c && c[0] === a && c[1] === b) this.znacka(a, b, this.v(a, b), o.kurzor!.guma, 1)
-    }
-    k.restore()
-    k.setTransform(1, 0, 0, 1, 0, 0)
   }
 
   /** Diel sám o sebe, bez podložky; strecha dostane pod seba kúsok veže, aby bolo vidieť, kam patrí. */
@@ -293,6 +305,9 @@ export class Kreslic {
 
   /** Čo vrhá tieň: body najvyššej časti stĺpca. */
   private vrhac(a: number, b: number): readonly (readonly [number, number, number])[] {
+    return (this.vrhace[index(a, b)] ??= this.telesoTiena(a, b))
+  }
+  private telesoTiena(a: number, b: number): readonly (readonly [number, number, number])[] {
     const s = this.st(a, b)
     const h = this.v(a, b)
     const v = s.at(-1)
@@ -434,7 +449,7 @@ export class Kreslic {
     return true
   }
   /** Svetlá na obdĺžnikovej ploche: `w` × `h` v súradniciach roviny, `z` je jej horný okraj. */
-  private osvetli(s: Strana, a: number, b: number, z: number, w: number, h: number) {
+  private osvetli(s: Strana, a: number, b: number, z: number, w: number, h: number, kolko = 1) {
     if (!this.noc) return
     const { k } = this
     // Veľa svetiel na jednom mieste nesmie farbu vypáliť do biela.
@@ -452,7 +467,7 @@ export class Kreslic {
       }
       if (vidno === 0) continue
       this.rovina(s, s === 'p' ? a + 1 : a, s === 'h' ? b : b + 1, z)
-      const sila = (q.sila * (1 - (d / q.r) * 0.75) * vidno) / (1 + spolu * 1.3)
+      const sila = (q.sila * kolko * (1 - (d / q.r) * 0.75) * vidno) / (1 + spolu * 1.3)
       spolu += sila
       const g = k.createRadialGradient(u, v, 0, u, v, R)
       g.addColorStop(0, `rgba(${q.farba},${sila})`)
@@ -608,7 +623,8 @@ export class Kreslic {
         this.k.fillStyle = g
         this.k.fillRect(0, 0, 1, dole)
       }
-      this.osvetli(strana, a, b, z + 1, 1, 1)
+      // Svietiace sklo by ďalšie svetlo vypálilo do biela.
+      this.osvetli(strana, a, b, z + 1, 1, 1, d === 'sklo' ? 0.45 : 1)
       if (d === 'obchod') this.markiza(strana, a, b, z)
       if (d === 'biela') this.balkon(strana, a, b, z, sused)
     }
