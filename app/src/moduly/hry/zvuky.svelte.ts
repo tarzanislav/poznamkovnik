@@ -138,6 +138,8 @@ const ZVUKY = {
   bzuk: () => (ton(392, 0, 0.34, 0.1, 'square'), ton(396, 0, 0.34, 0.07, 'square')),
   /** zdvih pumpy: tlmené buchnutie a syk */
   pumpa: () => (ton(92, 0, 0.16, 0.4, 'sine', 58), sum(0.05, 0.2, 700, 420, 0.1, 0.7)),
+  /** hrom v diaľke: hlboké dunenie, ktoré sa odvaľuje */
+  hrom: () => (sum(0, 1.9, 130, 48, 2.2, 0.6), sum(0.25, 2.4, 82, 40, 1.9, 0.7), ton(54, 0, 1.3, 0.4, 'sine', 34)),
   /** rastlinka vyrástla */
   rast: () => [0, 2, 3, 5, 7, 8].forEach((s, i) => marimba(stupen(s), i * 0.075, 0.26, 0.75)),
   prehra: () => [4, 3, 1, 0].forEach((s, i) => marimba(stupen(s) / 2, i * 0.15, 0.42, 0.5)),
