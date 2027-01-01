@@ -52,7 +52,7 @@ SAMOSTATNE = {46: "clen", 48: "pochvala", 61: "vyzva", 62: "hra", 63: "hra", 64:
 #: Oddych (hárky 71 až 100): predpona mena v aplikácii, strana a najviac bajtov. Políčka z hárkov majú asi 250 bodov, viac z nich nebude.
 ODDYCH = {
     71: ("hra-titul", 300, 24_000), 72: ("hra-vec", 192, 12_000), 77: ("hra-stroj", 224, 16_000), 83: ("hra-titul", 300, 24_000),
-    85: ("hra-titul", 300, 24_000), 86: ("hra-titul", 300, 24_000), 87: ("hra-rada", 240, 20_000), 88: ("hra-rada", 240, 20_000),
+    85: ("hra-titul", 300, 24_000), 86: ("hra-titul", 300, 24_000), 87: ("hra-rada", 300, 26_000), 88: ("hra-rada", 300, 26_000),
     89: ("hra-tvor", 300, 22_000), 90: ("hra-remeslo", 280, 26_000), 91: ("hra-vtak", 300, 18_000), 95: ("hra", 224, 16_000),
     96: ("hra", 224, 16_000), 97: ("hra", 224, 18_000), 98: ("hra", 240, 22_000), 99: ("hra", 256, 22_000), 100: ("hra", 256, 18_000),
 }  # fmt: skip
