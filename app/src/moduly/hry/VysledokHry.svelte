@@ -95,6 +95,7 @@
   }
   .text {
     color: var(--text-2);
+    text-wrap: balance;
   }
   .tl {
     margin-top: 4px;

@@ -64,7 +64,7 @@
   .vlozit {
     flex-basis: 100%;
   }
-  /* „Сфотографировать“ sa pri dvojnásobnom písme na úzkom telefóne inak nezmestí. */
+  /* „Сканировать“ sa pri dvojnásobnom písme na úzkom telefóne inak nezmestí. */
   .zdroje:lang(ru) .tl {
     font-size: min(1em, 6.5vw);
   }

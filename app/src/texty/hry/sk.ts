@@ -80,7 +80,7 @@ export const sk = {
     pasians: {
       nazov: 'Pasians',
       veta: 'Pokojná hra s kartami. Každé rozdanie sa dá vyhrať.',
-      pravidla: ['V stĺpcoch ukladaj karty od vyššej po nižšiu, striedavo červené a čierne.', 'Hore zbieraj každú farbu zvlášť, od esa po kráľa.', 'Na prázdny stĺpec patrí len kráľ.', 'Karta po ťuknutí skočí na najlepšie miesto, alebo ju potiahni sám.', 'Keď nič nejde, ťukni na zásobu vľavo hore.'],
+      pravidla: ['V stĺpcoch ukladaj karty od vyššej po nižšiu, striedavo červené a čierne.', 'Hore zbieraj každú farbu zvlášť, od esa po kráľa.', 'Na prázdny stĺpec patrí len kráľ.', 'Karta po ťuknutí skočí na najlepšie miesto, alebo ju potiahni.', 'Keď nič nejde, ťukni na zásobu vľavo hore.'],
       volby: { tahanie: { nazov: 'Zo zásoby', jedna: 'Po jednej karte', tri: 'Po troch' } },
     },
     pavuk: {

@@ -197,7 +197,7 @@
   .obrazkove {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
-    gap: var(--m-2);
+    gap: 5px;
     margin: 0;
     padding: 0;
     border: 0;
@@ -214,6 +214,7 @@
     color: var(--text-2);
     font-size: min(var(--p-2), 5.4vw);
     font-weight: 550;
+    letter-spacing: -0.015em;
     line-height: 1.15;
     text-align: center;
     cursor: pointer;
