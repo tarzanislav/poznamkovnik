@@ -21,11 +21,11 @@
   {
    "id": "kravata",
    "nazov": "Kravata: čtyřka",
-   "veta": "Nejjednodušší uzel, hodí se ke všemu",
+   "veta": "Jednoduchý uzel, hodí se ke všemu",
    "kroky": [
     {
      "text": "Zvedni límec a přehoď si kravatu kolem krku. Široký konec měj vpravo a nech ho delší.",
-     "pozn": "Asi o třetinu délky níž než úzký."
+     "pozn": "Asi o 30 centimetrů níž než úzký."
     },
     {
      "text": "Široký konec přelož křížem přes úzký, doleva."
@@ -309,7 +309,7 @@
      "text": "Žvýkačka: přilož led nebo dej věc do mrazáku. Ztvrdlou ji odloupni."
     },
     {
-     "text": "Čisticí prostředky nikdy nemíchej. Hlavně ne chlor s octem.",
+     "text": "Čisticí prostředky nikdy nemíchej. Hlavně ne chlorové s octem ani s jiným kyselým.",
      "pozn": "Vznikl by jedovatý plyn."
     }
    ]
@@ -405,7 +405,7 @@
      "pozn": "Řekni doma, že v ní není voda na čaj."
     },
     {
-     "text": "Vodu vylij a konvici dobře vypláchni."
+     "text": "Voda je ještě horká, vylij ji opatrně. Konvici dobře vypláchni."
     },
     {
      "text": "Převař v ní jednou čistou vodu a tu vylij. Hotovo."

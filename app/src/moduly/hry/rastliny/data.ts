@@ -21,7 +21,7 @@ export const LATINSKY: Readonly<Record<IdDruhu, string>> = {
   hrib: 'Boletus edulis', kozak: 'Leccinum scabrum', kuriatko: 'Cantharellus cibarius', bedla: 'Macrolepiota procera', peciarka: 'Agaricus campestris', plavka: 'Russula', cervena: 'Amanita muscaria', zelena: 'Amanita phalloides', podhrib: 'Tylopilus felleus', prachnovec: 'Fomes fomentarius',
 }
 /** Značka „jedovatá“ na lístku. Zelená muchotrávka má navyše vlastnú vetu. */
-export const JEDOVATE: readonly IdDruhu[] = ['konvalinka', 'snezienka', 'pagastan', 'cervena', 'zelena']
+export const JEDOVATE: readonly IdDruhu[] = ['konvalinka', 'snezienka', 'mak', 'pagastan', 'cervena', 'zelena']
 
 // ── Kde čo rastie ──
 interface Zaznam { readonly id: IdDruhu; readonly pod?: 'listie' | 'sneh' }

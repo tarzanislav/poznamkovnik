@@ -226,7 +226,7 @@
    "veci": {
     "kamen": {
      "nazov": "Memorial stone",
-     "text": "The Nazis and their allies murdered millions of Jews and many Roma. They sent tens of thousands to their deaths from Slovakia and the Czech lands, in 1942 also by decision of the Slovak government."
+     "text": "The Nazis and their allies murdered millions of Jews and many Roma. Tens of thousands were deported to their deaths from Slovakia, in 1942 by its government’s decision, and from the Czech lands."
     },
     "zemlanka": {
      "nazov": "Mountain hideout",
@@ -334,7 +334,7 @@
   },
   "biskupstvo": {
    "nazov": "Bishopric of Prague",
-   "text": "Prague got its own bishop and became the centre of the country."
+   "text": "Prague got its own bishop and became the country’s church centre."
   },
   "stefan": {
    "nazov": "Stephen I, first King of Hungary",
@@ -462,7 +462,7 @@
   },
   "lietadlo": {
    "nazov": "First powered flight",
-   "text": "The Wright brothers stayed in the air for twelve seconds."
+   "text": "The Wright brothers’ plane stayed in the air for twelve seconds."
   },
   "padak": {
    "nazov": "Banič’s parachute",
@@ -486,7 +486,7 @@
   },
   "mier": {
    "nazov": "The war in Europe ends",
-   "text": "The guns fell silent on 8 May. Czechoslovakia was restored."
+   "text": "The German forces surrendered on 8 May. Czechoslovakia was restored."
   },
   "februar": {
    "nazov": "The Communists take power",
@@ -712,7 +712,7 @@
     },
     "notebook": {
      "nazov": "Laptop",
-     "text": "Portable computers went on sale only in the 1980s."
+     "text": "Laptops went on sale only in the 1980s."
     },
     "euro": {
      "nazov": "Euro coin",

@@ -226,7 +226,7 @@
    "veci": {
     "kamen": {
      "nazov": "Pamětní kámen",
-     "text": "Nacisté a jejich spojenci zavraždili miliony Židů a mnoho Romů. Z Česka a ze Slovenska odvlekli na smrt desetitisíce lidí, v roce 1942 i z rozhodnutí tehdejší slovenské vlády."
+     "text": "Nacisté a jejich spojenci zavraždili miliony Židů a mnoho Romů. Z Česka i ze Slovenska odvlekli na smrt desetitisíce lidí, ze Slovenska v roce 1942 z rozhodnutí tehdejší slovenské vlády."
     },
     "zemlanka": {
      "nazov": "Úkryt v horách",
@@ -334,7 +334,7 @@
   },
   "biskupstvo": {
    "nazov": "Biskupství v Praze",
-   "text": "Praha dostala vlastního biskupa a stala se střediskem země."
+   "text": "Praha dostala vlastního biskupa a stala se církevním střediskem země."
   },
   "stefan": {
    "nazov": "Štěpán I. prvním králem Uher",
@@ -462,7 +462,7 @@
   },
   "lietadlo": {
    "nazov": "První let letadla s motorem",
-   "text": "Bratři Wrightové byli ve vzduchu dvanáct sekund."
+   "text": "Letadlo bratří Wrightů se udrželo ve vzduchu dvanáct sekund."
   },
   "padak": {
    "nazov": "Baničův padák",
@@ -486,7 +486,7 @@
   },
   "mier": {
    "nazov": "Konec války v Evropě",
-   "text": "Zbraně utichly 8. května. Československo bylo obnoveno."
+   "text": "Německá vojska kapitulovala 8. května. Československo bylo obnoveno."
   },
   "februar": {
    "nazov": "Komunisté převzali moc",
@@ -712,7 +712,7 @@
     },
     "notebook": {
      "nazov": "Notebook",
-     "text": "Přenosné počítače se začaly prodávat až v 80. letech."
+     "text": "Notebooky se začaly prodávat až v 80. letech."
     },
     "euro": {
      "nazov": "Eurová mince",

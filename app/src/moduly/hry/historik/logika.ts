@@ -77,7 +77,7 @@ export const UDALOSTI: readonly Udalost[] = [
   u('biatec', -60, 'biatec', '#d8c08a', { asi: true }),
   u('laugaricio', 179, 'rimskaskala', '#a8c48c'),
   u('samo', 623, 'samo', '#e0a86c', { asi: true }),
-  u('morava', 833, 'brana', '#a8c48c'),
+  u('morava', 833, 'brana', '#a8c48c', { asi: true }),
   u('solunski', 863, 'solunski', '#f0cf8a'),
   u('biskupstvo', 973, 'rotunda', '#b4cfe0'),
   u('stefan', 1000, 'korunka', '#d9a8b4', { asi: true }),

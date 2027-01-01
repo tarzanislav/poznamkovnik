@@ -4,7 +4,7 @@
    "nazov": "Snežienka jarná",
    "znak": "Tri dlhé biele lístky a vnútri tri kratšie so zelenou škvrnou.",
    "kedy": "február a marec",
-   "preco": "Kvitne aj vtedy, keď ešte leží sneh. Silu má uloženú v cibuľke pod zemou.",
+   "preco": "Kvitne aj vtedy, keď ešte leží sneh. Silu má uloženú v cibuľke pod zemou a tá je jedovatá.",
    "jed": "jedovatá"
   },
   "plucnik": {
@@ -54,13 +54,14 @@
    "nazov": "Mak vlčí",
    "znak": "Štyri červené lupienky, často s čiernou škvrnou, a chlpatá stonka.",
    "kedy": "máj až august",
-   "preco": "Púčik visí dolu hlavou a narovná sa, až keď rozkvitne. Makovica sype semená ako soľnička."
+   "preco": "Púčik visí dolu hlavou a narovná sa, až keď rozkvitne. Biela šťava zo stonky je jedovatá, do úst nepatrí.",
+   "jed": "jedovatý"
   },
   "rumancek": {
    "nazov": "Rumanček kamilkový",
    "znak": "Žltý stred je vypuklý a vnútri dutý, listy sú tenké ako nitky.",
    "kedy": "máj až júl",
-   "preco": "Vonia a robí sa z neho čaj. Biele jazýčky sa časom ohnú nadol."
+   "preco": "Vonia a robí sa z neho čaj. Podobné rumany majú stred vnútri plný a môžu podráždiť kožu."
   },
   "datelina": {
    "nazov": "Ďatelina lúčna",
@@ -139,25 +140,25 @@
    "nazov": "Kuriatko",
    "znak": "Celé je žlté ako žĺtok a namiesto lupeňov má hrubé lišty, ktoré schádzajú na hlúbik.",
    "kedy": "leto a jeseň, v lesoch",
-   "preco": "Vonia trochu ako marhule."
+   "preco": "Vonia trochu ako marhule. Podobá sa mu jedovatá hliva olivová, ktorá rastie v trsoch na dreve."
   },
   "bedla": {
    "nazov": "Bedľa vysoká",
    "znak": "Veľký šupinatý klobúk, prsteň sa dá posúvať a hlúbik je vzorovaný ako hadia koža.",
    "kedy": "leto a jeseň, lúky a okraje lesa",
-   "preco": "Klobúk môže byť široký aj 30 centimetrov. Mladá vyzerá ako palička na bubon."
+   "preco": "Klobúk môže byť široký aj 30 centimetrov. Podobajú sa jej menšie bedle a niektoré sú smrteľne jedovaté."
   },
   "peciarka": {
    "nazov": "Pečiarka poľná",
    "znak": "Lupene sú ružové a neskôr hnedé, na hlúbiku je prsteň. Pošvu nemá.",
    "kedy": "leto a jeseň, lúky a pasienky",
-   "preco": "Niekedy rastie v kruhu, lebo podhubie sa zo stredu šíri na všetky strany."
+   "preco": "Niekedy rastie v kruhu, lebo tak sa šíri podhubie. Ľudia si ju pletú so smrteľne jedovatou muchotrávkou zelenou."
   },
   "plavka": {
    "nazov": "Plávka",
-   "znak": "Biele krehké lupene a hlúbik, ktorý sa láme ako krieda. Prsteň ani pošvu nemá.",
+   "znak": "Krehké biele až žltkasté lupene a hlúbik, ktorý sa láme ako krieda. Prsteň ani pošvu nemá.",
    "kedy": "leto a jeseň, v lesoch",
-   "preco": "Druhov je veľmi veľa: červené, fialové, žlté aj zelené."
+   "preco": "Druhov je veľmi veľa a niektoré sú jedovaté. Zelené si ľudia pletú so smrteľnou muchotrávkou zelenou."
   },
   "cervena": {
    "nazov": "Muchotrávka červená",
@@ -168,7 +169,7 @@
   },
   "zelena": {
    "nazov": "Muchotrávka zelená",
-   "znak": "Zelenkastý klobúk, biele lupene, prsteň a pri zemi blanitá pošva.",
+   "znak": "Zelenkastý, niekedy aj belavý klobúk, biele lupene, prsteň a pri zemi blanitá pošva.",
    "kedy": "leto a jeseň, najmä pod dubmi",
    "preco": "Je smrteľne jedovatá a otrava sa prejaví až po hodinách. Jed vtedy už ničí pečeň.",
    "jed": "jedovatá"
@@ -177,7 +178,7 @@
    "nazov": "Podhríb žlčový",
    "znak": "Na hlúbiku má hrubú tmavú sieťku a jeho rúrky časom ružovejú.",
    "kedy": "leto a jeseň, v ihličnatých lesoch",
-   "preco": "Je horký ako žlč, odtiaľ má meno."
+   "preco": "Je horký ako žlč, odtiaľ má meno. Ani medzi hríbmi nie je všetko bezpečné: hríb satanský je jedovatý."
   },
   "prachnovec": {
    "nazov": "Práchnovec kopytovitý",

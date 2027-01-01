@@ -1267,7 +1267,7 @@ export const cs: TextyHier = {
     dreviny: 'Stromy',
     hubyVeta: 'Podle aplikace se houby k jídlu nesbírají.',
     zelenaVeta: 'Muchomůrka zelená je smrtelně jedovatá a otrava se projeví až po hodinách.',
-    otrava: 'Při podezření na otravu hned volej 155 nebo 112.',
+    otrava: 'Při podezření na otravu hned volej 155 nebo 112, i když se ještě cítíš dobře.',
     prvaPomoc: 'První pomoc',
     znalec: 'Jeden znak nestačí. Houby bezpečně určí jen zkušený znalec.',
     atlas: 'Atlas hub',

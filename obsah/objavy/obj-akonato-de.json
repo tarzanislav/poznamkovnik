@@ -21,11 +21,11 @@
   {
    "id": "kravata",
    "nazov": "Krawatte: einfacher Knoten",
-   "veta": "Der einfachste Knoten, passt immer",
+   "veta": "Ein einfacher Knoten, passt immer",
    "kroky": [
     {
      "text": "Stell den Kragen hoch und leg die Krawatte um den Hals. Das breite Ende ist rechts und länger.",
-     "pozn": "Es hängt etwa ein Drittel tiefer als das schmale."
+     "pozn": "Es hängt etwa 30 Zentimeter tiefer als das schmale."
     },
     {
      "text": "Leg das breite Ende über das schmale nach links."
@@ -309,7 +309,7 @@
      "text": "Kaugummi: Eis auflegen oder ins Gefrierfach. Hart geworden lässt er sich ablösen."
     },
     {
-     "text": "Misch nie Putzmittel. Vor allem nicht Chlor mit Essig.",
+     "text": "Misch nie Putzmittel. Vor allem nicht Chlorreiniger mit Essig oder anderen Säuren.",
      "pozn": "Dabei entsteht ein giftiges Gas."
     }
    ]
@@ -405,7 +405,7 @@
      "pozn": "Sag zu Hause Bescheid, dass das kein Teewasser ist."
     },
     {
-     "text": "Gieß das Wasser weg und spül den Kocher gut aus."
+     "text": "Das Wasser ist noch heiß, gieß es vorsichtig weg. Spül den Kocher gut aus."
     },
     {
      "text": "Koch einmal klares Wasser auf und gieß es weg. Fertig."
