@@ -212,8 +212,12 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: min(84px, 22vw);
-    min-height: 72px;
+    width: clamp(44px, 62vw - 176px, 84px);
+    min-height: clamp(44px, 62vw - 176px, 72px);
+  }
+  .obraz :global(img) {
+    max-width: 100%;
+    height: auto;
   }
   .ikona {
     display: grid;
