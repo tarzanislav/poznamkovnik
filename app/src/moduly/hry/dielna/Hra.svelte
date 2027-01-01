@@ -18,7 +18,6 @@
   import { LEVELY, policka, VOLNA, VSETKO } from './levely'
   import { DRUHY, type Druh, KOSIK, KROK, krok, LOPTA_R, novySvet, type Scena, SIRKA, STOL, type Suciastka, type Svet, TVARY } from './logika'
   import Mapa from './Mapa.svelte'
-  import { nacitajObrazkyDielne, type Obrazky } from './obrazky'
   import { Sprajty } from './sprajty'
   import { najblizsie, ostava, otocena, overStroj, pomoc, srovnaj, ZACIATOK, zmestiSa } from './stroj'
 
@@ -52,8 +51,6 @@
   let ide = $state(false)
   let vyhra = $state.raw<{ readonly menej: boolean }>()
   let sprava = $state('')
-  let obrazky = $state.raw<Obrazky>(new Map())
-  let pozadie: HTMLImageElement | undefined
 
   const level = $derived(typeof kde === 'number' ? LEVELY[kde] : undefined)
   const scena = $derived(level?.scena ?? volna)
@@ -120,8 +117,8 @@
     plocha!.style.height = `${h}px`
     mierka = m * ostrost
     noc = document.documentElement.dataset.rezim === 'noc'
-    sprajty = new Sprajty(mierka, obrazky)
-    nakresliStenu(podklad, scena, typeof kde === 'number' ? kde : 100, m * jemne, noc, pozadie)
+    sprajty = new Sprajty(mierka)
+    nakresliStenu(podklad, scena, typeof kde === 'number' ? kde : 100, m * jemne, noc)
     kresli()
   }
 
@@ -260,10 +257,8 @@
       if (typeof u.stroje === 'object' && u.stroje !== null) stroje = { ...u.stroje }
       volna = { lopta: par(u.lopta) ? u.lopta : VOLNA.lopta, kosik: par(u.kosik) ? u.kosik : VOLNA.kosik }
     }
-    void Promise.all([nacitajObrazkyDielne(), postup.nacitaj()]).then(([o]) => {
+    void postup.nacitaj().then(() => {
       if (!zije) return
-      obrazky = o.sprajty
-      pozadie = o.pozadie
       pripravene = true
       const kam = u?.kde
       if (kam === 'volna' || (typeof kam === 'number' && LEVELY[kam] && (kam === 0 || kam in hotove || kam - 1 in hotove))) void otvor(kam)
@@ -459,7 +454,7 @@
     nesene.style.width = nesene.style.height = `${strana}px`
     const c = nesene.getContext('2d')!
     c.setTransform(m * ostrost, 0, 0, m * ostrost, nesene.width / 2, nesene.height / 2)
-    const sp = new Sprajty(m * ostrost, obrazky)
+    const sp = new Sprajty(m * ostrost)
     const s: Suciastka = { druh, uhol, x: 0, y: 0 }
     kresliSuciastku(c, sp, s, POKOJ, 2.2)
     kresliSuciastku(c, sp, s, POKOJ)
@@ -533,7 +528,7 @@
     }
   }
 
-  const ikona = (druh: Druh) => (p: HTMLCanvasElement) => nakresliIkonu(p, druh, obrazky)
+  const ikona = (druh: Druh) => (p: HTMLCanvasElement) => nakresliIkonu(p, druh)
   const vyskoc = (p: HTMLElement) => void animuj(p, [{ transform: 'translateY(30px) scale(0.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 500, fill: 'backwards' })
 </script>
 
@@ -543,7 +538,7 @@
   {#if !pripravene}
     <div></div>
   {:else if kde === 'mapa'}
-    <Mapa {hotove} {obrazky} {otvor} />
+    <Mapa {hotove} {otvor} />
   {:else}
     <div class="hore">
       <button type="button" class="spat" aria-label={t.mapa} onclick={() => otvor('mapa')}><IkonaHry meno="vlavo" velkost={20} /><b class="cisla">{level ? t.level(Number(kde) + 1) : t.volna}</b></button>

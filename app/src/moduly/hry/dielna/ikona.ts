@@ -3,12 +3,11 @@
 
 import { kresliSuciastku, POKOJ } from './kresli'
 import { type Druh, type Suciastka, TVARY } from './logika'
-import type { Obrazky } from './obrazky'
 import { Sprajty } from './sprajty'
 import { ZACIATOK } from './stroj'
 
 /** Nakreslí súčiastku do stredu plátna tak, aby sa zmestila. */
-export function nakresliIkonu(p: HTMLCanvasElement, druh: Druh, obrazky: Obrazky, uhol = ZACIATOK[druh]): void {
+export function nakresliIkonu(p: HTMLCanvasElement, druh: Druh, uhol = ZACIATOK[druh]): void {
   const [w, h] = [p.clientWidth, p.clientHeight]
   if (w < 4 || h < 4) return
   const ostrost = Math.min(3, devicePixelRatio || 1)
@@ -20,7 +19,7 @@ export function nakresliIkonu(p: HTMLCanvasElement, druh: Druh, obrazky: Obrazky
   const k = p.getContext('2d')!
   k.setTransform(m, 0, 0, m, p.width / 2, p.height / 2 - (druh === 'balonik' ? 3 * m : 0))
   const s: Suciastka = { druh, x: 0, y: 0, uhol }
-  const sp = new Sprajty(m, obrazky)
+  const sp = new Sprajty(m)
   kresliSuciastku(k, sp, s, POKOJ, 0.6)
   kresliSuciastku(k, sp, s, POKOJ)
 }
