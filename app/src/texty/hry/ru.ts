@@ -1209,7 +1209,7 @@ export const ru: TextyHier = {
     medzi: (a: string, b: string) => `Положить между: ${a} и ${b}`,
   },
   izba: {
-    plocha: 'Комната. Tab выбирает вещь, стрелки двигают её, R поворачивает, Delete удаляет.',
+    plocha: 'Комната. Табуляция выбирает вещь, стрелки двигают её, клавиша К поворачивает, клавиша удаления убирает.',
     izby: 'Комнаты',
     vyberIzbu: 'Какую комнату обставим?',
     mena: { detska: 'Детская', obyvacka: 'Гостиная', kuchyna: 'Кухня', pracovna: 'Кабинет', kupelna: 'Ванная' },
@@ -1248,7 +1248,7 @@ export const ru: TextyHier = {
     svieti: 'горит',
     nesvieti: 'не горит',
     sirka: 'Ширина',
-    subor: 'komnata',
+    subor: 'комната',
   },
   dielna: {
     levely: 'Уровни',

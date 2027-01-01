@@ -501,7 +501,7 @@
   const SIPKY: Readonly<Record<string, readonly [number, number]>> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }
   let zoznam = $state<HTMLElement>()
   function klaves(e: KeyboardEvent) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'z' || e.code === 'KeyZ')) {
       e.preventDefault()
       return historia(e.shiftKey ? krokZnova : krokSpat)
     }
@@ -515,7 +515,7 @@
       zahraj('vyber')
       zmena(n)
       sprava = popis(n.kusy[i]!, i)
-    } else if (e.key.toLowerCase() === 'r') otoc()
+    } else if (e.key.toLowerCase() === 'r' || e.code === 'KeyR') otoc()
     else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault()
       odstran()
