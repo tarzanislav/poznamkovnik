@@ -91,9 +91,10 @@
     --s1: 94%;
     --s2: 84%;
     display: grid;
-    flex: 1 1 200px;
+    /* Keď je málo miesta, ustúpi najprv kresba, ale len po túto výšku; potom sa posúva text. */
+    flex: 1 1000 200px;
     place-items: center;
-    min-height: 110px;
+    min-height: clamp(110px, 24vh, 200px);
     overflow: hidden;
     border-radius: 22px;
     background:
@@ -123,7 +124,7 @@
     display: grid;
     gap: 8px;
     align-content: start;
-    min-height: min(130px, 20vh);
+    min-height: min(104px, 18vh);
     padding: 12px 16px 14px;
     overflow-y: auto;
     border-radius: 20px;

@@ -7,13 +7,15 @@ import { type Bod, bublina, F, fajka, hlava, kruh, noha, obdlz, plocha, pocet, p
 type Kresba = (cislo: string) => readonly Tvar[]
 const A = { koza: F.kozaA, vlasy: F.vlasyA }
 const B = { koza: F.kozaB, vlasy: F.vlasyB }
+/** Plecia a hruď pod hlavou; siahajú pod okraj kresby. */
+const busta = (x: number, s: number): Tvar[] => [...plocha(`M${x - s} 560V246C${x - s} 200 ${x - s * 0.5} 188 ${x} 188S${x + s} 200 ${x + s} 246V560Z`, F.triA), { d: `M${x - s + 12} 520V246C${x - s + 12} 222 ${x - s * 0.7} 208 ${x - s * 0.45} 203`, s: svetlejsia(F.triA), w: 6, o: 0.5 }]
 const posun = (m: string, t: readonly Tvar[]): Tvar[] => t.map((x) => ({ ...x, m: x.m ? `${m} ${x.m}` : m }))
 
 /** Veľká dlaň zblízka: prsty mieria nadol, palec doprava. */
 function dlan(m: string, koza: string = F.kozaB, rukav: string = F.triB, palec: 1 | -1 = 1): Tvar[] {
   const p = (d: string, w: number): Tvar[] => rurka(d, w, koza)
   return posun(m, [
-    ...rurka('M0-74V-44', 34, rukav), ...p('M0-46V-26', 27), ...p(`M${10 * palec}-16L${25 * palec} 4`, 12),
+    ...rurka('M0-400V-44', 34, rukav), ...p('M0-46V-26', 27), ...p(`M${10 * palec}-16L${25 * palec} 4`, 12),
     ...p('M-14-14-16 24', 11.5), ...p('M-5-12-5.5 31', 11.5), ...p('M4.5-12 5 29', 11.5), ...p('M13.5-14 15 21', 11), { d: 'M-20-22C-20-32 20-32 20-22V-4C20 6-20 6-20-4Z', f: koza }, { d: 'M-12-20C-4-25 6-25 12-21', s: svetlejsia(koza), w: 4, o: 0.5 },
   ])
 }
@@ -94,7 +96,7 @@ const sanitka = (x: number, y: number, k = 1): Tvar[] => posun(`translate(${x} $
 ])
 const kvapky = (x: number, y: number, n = 3): Tvar[] => Array.from({ length: n }, (_, i) => ({ d: `M${x + i * 11} ${y + (i % 2) * 9}c-5 7-5 11 0 11s5-4 0-11Z`, f: F.cervena, s: '#a51c2c', w: 1.2 }))
 /** Predlaktie zblízka. */
-const predlaktie: Tvar[] = [...rurka('M262 118 304 110', 15, F.kozaA), ...rurka('M262 128 312 126', 15, F.kozaA), ...rurka('M258 140 304 142', 15, F.kozaA), ...rurka('M240 112 266 92', 16, F.kozaA), ...rurka('M-8 142 250 128', 62, F.kozaA), ...rurka('M-10 142 36 139', 74, F.triA)]
+const predlaktie: Tvar[] = [...rurka('M262 118 304 110', 15, F.kozaA), ...rurka('M262 128 312 126', 15, F.kozaA), ...rurka('M258 140 304 142', 15, F.kozaA), ...rurka('M240 112 266 92', 16, F.kozaA), ...rurka('M-8 142 250 128', 62, F.kozaA), ...rurka('M-400 150 36 139', 74, F.triA)]
 const rana = (x: number, y: number): Tvar[] => [{ d: `M${x} ${y}c8-9 30-11 42-4-10 9-32 12-42 4Z`, f: '#b3192c', s: '#7f1020', w: 1.4 }, ...kvapky(x + 8, y + 12)]
 const tkanina: Tvar[] = [{ d: 'M112 108c20-10 62-12 78-2l6 42c-24 10-62 12-84 4Z', f: '#fffdf6', s: '#c9bfae', w: 1.6 }]
 const obvaz = (x: number, n: number): Tvar[] => Array.from({ length: n }, (_, i) => rurka(`M${x + i * 14} 102L${x + 8 + i * 14} 166`, 17, '#f6efe2')).flat()
@@ -102,15 +104,15 @@ const spalene = (x: number, y: number, r: number): Tvar[] => [{ d: kruh(x, y, r,
 const voda = (x: number, y: number, h: number): Tvar[] => [{ d: obdlz(x - 9, y, 18, h, 8), f: F.voda, o: 0.82 }, { d: `M${x - 3} ${y + 5}V${y + h - 8}`, s: F.biela, w: 3, o: 0.8, hybe: 'blika' }]
 const kohutik: Tvar[] = [...rurka('M160-6V24H206V44', 20, F.kov), ...rurka('M150 8H172', 12, '#8fa0b5')]
 /** Otvorená dlaň zblízka, prsty doprava. */
-const naDlani: Tvar[] = [...rurka('M118 124 156 98', 17, F.kozaA), ...rurka('M150 126 240 120', 15.5, F.kozaA), ...rurka('M150 139 254 138', 15.5, F.kozaA), ...rurka('M150 152 244 156', 15.5, F.kozaA), ...rurka('M146 162 216 173', 14, F.kozaA), ...rurka('M30 142H124', 42, F.kozaA), { d: 'M110 121C130 112 160 114 172 120V166C150 174 126 170 110 163Z', f: F.kozaA }, ...rurka('M-10 142H38', 56, F.triA)]
+const naDlani: Tvar[] = [...rurka('M118 124 156 98', 17, F.kozaA), ...rurka('M150 126 240 120', 15.5, F.kozaA), ...rurka('M150 139 254 138', 15.5, F.kozaA), ...rurka('M150 152 244 156', 15.5, F.kozaA), ...rurka('M146 162 216 173', 14, F.kozaA), ...rurka('M30 142H124', 42, F.kozaA), { d: 'M110 121C130 112 160 114 172 120V166C150 174 126 170 110 163Z', f: F.kozaA }, ...rurka('M-400 142H38', 56, F.triA)]
 const hodiny = (x: number, y: number, t: string, r = 33): Tvar[] => [{ d: kruh(x + 1, y + 3, r + 1), f: '#2a2145', o: 0.2 }, { d: kruh(x, y, r), f: F.biela, s: F.tmava, w: 4 }, { d: `M${x} ${y - r + 5}v6M${x} ${y + r - 5}v-6`, s: F.siva, w: 3 }, { t, x, y: y + 6, v: t.length > 4 ? 17 : 20, f: F.tmava }]
 
 const volat: Kresba = (c) => [...podlaha(196, 90), ...telefon(160, 108, 1.7, c, 'rotate(-7)'), ...vlny(218, 94), ...vlny(102, 106, -1)]
 const patPat: Kresba = (c) => [...podlaha(198, 120), ...telefon(106, 110, 1.45, c, 'rotate(-7)'), ...vlny(156, 98), ...pocet(252, 64, '5×', F.cervena, 24), { d: 'M252 98v22m-10-10 10 10 10-10', s: F.tmava, w: 5 }, ...pocet(252, 152, '5×', F.modra, 24)]
-const hrudnik: Tvar[] = [{ d: 'M66 222C62 150 82 124 128 112H192C238 124 258 150 254 222Z', f: F.triA, s: tmavsia(F.triA), w: 2 }, { d: 'M84 134C72 160 72 190 74 216', s: svetlejsia(F.triA), w: 6, o: 0.5 }, ...rurka('M160 116V92', 32, F.kozaA)]
+const hrudnik: Tvar[] = [{ d: 'M60 560C60 150 82 124 128 112H192C238 124 260 150 260 560Z', f: F.triA, s: tmavsia(F.triA), w: 2 }, { d: 'M104 134C88 158 80 200 78 520', s: svetlejsia(F.triA), w: 6, o: 0.5 }, ...rurka('M160 116V92', 32, F.kozaA)]
 
 const dojcaChrbat: Tvar[] = [
-  ...rurka('M30 192H268', 50, F.nohB), ...rurka('M108 134 78 148 74 170', 20, '#ffd977'), ...rurka('M46 88C50 128 74 146 110 152', 34, F.triB), ...rurka('M104 152 212 174', 26, F.kozaB),
+  ...rurka('M-400 192H268', 50, F.nohB), ...rurka('M108 134 78 148 74 170', 20, '#ffd977'), ...rurka('M46 88C50 128 74 146 110 152', 34, F.triB), ...rurka('M104 152 212 174', 26, F.kozaB),
   ...rurka('M116 126 188 146', 46, '#ffd977'), ...rurka('M182 152 192 180', 15, '#ffd977'), ...plocha(kruh(193, 183, 7), F.kozaA),
   ...hlava({ x: 226, y: 152, r: 24, uhol: 106, usta: 'otvorene', koza: F.kozaA, vlasy: '#9a6a3e' }), ...rurka('M210 176 244 180', 13, F.kozaB), ...rurka('M208 186 238 190', 12, F.kozaB),
 ]
@@ -174,9 +176,9 @@ export const KRESBY: Readonly<Record<string, Kresba>> = {
   'dojca-poloha': () => [...dojcaChrbat, ...sipka([[284, 76], [284, 146]], F.modra, 6)],
   'dojca-chrbat': () => [...dojcaChrbat, ...dlan('translate(156 84) rotate(16) scale(.7)'), ...sipka([[212, 28], [200, 76]], F.cervena, 6.5), ...pocet(272, 54, '5×', F.cervena, 25)],
   'dojca-hrudnik': () => [
-    ...rurka('M22 210C76 176 244 176 298 210', 54, F.nohB), ...rurka('M140 160 124 192', 24, '#ffd977'), ...rurka('M180 160 196 192', 24, '#ffd977'), ...rurka('M134 106 104 84', 17, '#ffd977'), ...rurka('M186 106 216 84', 17, '#ffd977'), ...plocha(kruh(100, 81, 8), F.kozaA), ...plocha(kruh(220, 81, 8), F.kozaA), ...rurka('M160 114V150', 64, '#ffd977'),
+    ...rurka('M-300 330C76 176 244 176 620 330', 54, F.nohB), ...rurka('M140 160 124 192', 24, '#ffd977'), ...rurka('M180 160 196 192', 24, '#ffd977'), ...rurka('M134 106 104 84', 17, '#ffd977'), ...rurka('M186 106 216 84', 17, '#ffd977'), ...plocha(kruh(100, 81, 8), F.kozaA), ...plocha(kruh(220, 81, 8), F.kozaA), ...rurka('M160 114V150', 64, '#ffd977'),
     ...hlava({ x: 160, y: 54, r: 31, pohlad: 'spredu', usta: 'otvorene', koza: F.kozaA, vlasy: '#9a6a3e' }),
-    ...[-1, 1].flatMap((s) => [...rurka(`M${160 + s * 148} 150L${160 + s * 92} 140`, 32, F.triB), ...rurka(`M${160 + s * 92} 140L${160 + s * 50} 134`, 27, F.kozaB), ...rurka(`M${160 + s * 52} 144L${160 + s * 34} 154`, 12, F.kozaB), ...rurka(`M${160 + s * 52} 136L${160 + s * 32} 142`, 12, F.kozaB), ...rurka(`M${160 + s * 52} 126L${160 + s * 10} 122`, 14, F.kozaB)]),
+    ...[-1, 1].flatMap((s) => [...rurka(`M${160 + s * 460} 200L${160 + s * 92} 140`, 32, F.triB), ...rurka(`M${160 + s * 92} 140L${160 + s * 50} 134`, 27, F.kozaB), ...rurka(`M${160 + s * 52} 144L${160 + s * 34} 154`, 12, F.kozaB), ...rurka(`M${160 + s * 52} 136L${160 + s * 32} 142`, 12, F.kozaB), ...rurka(`M${160 + s * 52} 126L${160 + s * 10} 122`, 14, F.kozaB)]),
     { d: kruh(160, 122, 24), s: F.cervena, w: 4, c: '7 7', hybe: 'blika' }, ...pocet(280, 46, '5×', F.modra, 25),
   ],
   'dojca-volaj': (c) => [...podlaha(198, 120), ...telefon(112, 110, 1.55, c, 'rotate(-7)'), ...vlny(166, 98), ...pocet(252, 104, '5×', F.cervena, 30)],
@@ -207,9 +209,9 @@ export const KRESBY: Readonly<Record<string, Kresba>> = {
   'popalenina-volaj': (c) => [...podlaha(198, 120), ...telefon(92, 110, 1.5, c, 'rotate(-7)'), ...dlan('translate(226 124) rotate(180) scale(1.2)', F.kozaA, F.triA, -1)],
 
   // cievna mozgová príhoda
-  'mrtvica-tvar': () => [...rurka('M96 222C120 200 200 200 224 222', 34, F.triA), ...rurka('M160 206V168', 46, F.kozaA), ...hlava({ x: 160, y: 104, r: 66, pohlad: 'spredu', usta: 'krive', ...A }), ...sipka([[250, 86], [254, 146]], F.cervena, 7.5)],
-  'mrtvica-ruky': () => [...podlaha(204, 100), ...rurka('M118 206V132', 56, F.triA), ...rurka('M118 112V98', 22, F.kozaA), ...ruka([[126, 122], [190, 112], [238, 106]], tmavsia(F.triA, 0.12), A.koza, 18), ...hlava({ x: 120, y: 68, r: 29, oci: 'zavrete', usta: 'krive', ...A }), ...ruka([[120, 130], [176, 152], [220, 178]], F.triA, A.koza, 19), ...sipka([[262, 120], [262, 176]], F.cervena, 7)],
-  'mrtvica-rec': () => [...rurka('M50 222C70 202 128 202 150 222', 32, F.triA), ...rurka('M98 208V176', 38, F.kozaA), ...hlava({ x: 98, y: 118, r: 52, usta: 'krive', ...A }), { d: 'M182 88 160 122 208 104Z', f: F.biela, s: '#c9c2d6', w: 1.6 }, { d: kruh(232, 72, 64, 40), f: F.biela, s: '#c9c2d6', w: 1.6 }, { d: 'M194 66q8-16 16 0t16 0q5 12 14-3t14 6 12-4M202 86q10 8 20 0t18 2 18-3', s: F.cervena, w: 5.5 }],
+  'mrtvica-tvar': () => [...busta(160, 84), ...rurka('M160 206V168', 46, F.kozaA), ...hlava({ x: 160, y: 104, r: 66, pohlad: 'spredu', usta: 'krive', ...A }), ...sipka([[250, 86], [254, 146]], F.cervena, 7.5)],
+  'mrtvica-ruky': () => [...podlaha(204, 100), ...rurka('M118 560V132', 56, F.triA), ...rurka('M118 112V98', 22, F.kozaA), ...ruka([[126, 122], [190, 112], [238, 106]], tmavsia(F.triA, 0.12), A.koza, 18), ...hlava({ x: 120, y: 68, r: 29, oci: 'zavrete', usta: 'krive', ...A }), ...ruka([[120, 130], [176, 152], [220, 178]], F.triA, A.koza, 19), ...sipka([[262, 120], [262, 176]], F.cervena, 7)],
+  'mrtvica-rec': () => [...busta(98, 74), ...rurka('M98 208V176', 38, F.kozaA), ...hlava({ x: 98, y: 118, r: 52, usta: 'krive', ...A }), { d: 'M182 88 160 122 208 104Z', f: F.biela, s: '#c9c2d6', w: 1.6 }, { d: kruh(232, 72, 64, 40), f: F.biela, s: '#c9c2d6', w: 1.6 }, { d: 'M194 66q8-16 16 0t16 0q5 12 14-3t14 6 12-4M202 86q10 8 20 0t18 2 18-3', s: F.cervena, w: 5.5 }],
   'mrtvica-ine': () => [...hlava({ x: 88, y: 118, r: 46, pohlad: 'spredu', usta: 'smutne', ...A }), { d: 'M46 52q42-22 84 0-38 16-74 6', s: F.modra, w: 5.5, hybe: 'blika' }, { d: 'M182 104C206 72 262 72 286 104 262 136 206 136 182 104Z', f: F.biela, s: F.tmava, w: 4.5 }, { d: kruh(234, 104, 19), f: F.modra, s: '#275f96', w: 2 }, { d: kruh(234, 104, 9), f: '#211d36' }, { d: obdlz(174, 62, 62, 84, 10), f: '#57516f', o: 0.82 }],
   'mrtvica-volaj': volat,
   'mrtvica-poloz': () => [...podlaha(), ...plocha('M34 168C40 158 84 160 92 170L90 186H38Z', '#f2c35b'), ...noha([[150, 170], [204, 171], [252, 173]], F.nohA, 16, F.topanka, -84), ...trup([[94, 163], [150, 170]], F.triA, 30), ...ruka([[98, 166], [126, 180], [152, 181]], F.triA, A.koza), ...hlava({ x: 64, y: 148, r: 16, uhol: -72, ...A }), ...posun('translate(8 0)', plocha('M206 50h38l-6 52h-26Z', '#dff2fb')), { d: 'M218 68h30l-4 31h-22Z', f: F.voda }, ...zakaz(233, 76, 36), ...fajka(118, 76, 20)],
@@ -242,8 +244,8 @@ export const KRESBY: Readonly<Record<string, Kresba>> = {
   // krvácanie z nosa
   'nos-predklon': () => [...krvNos(30), ...kvapky(224, 138, 2), ...plocha('M190 176C206 166 246 166 262 176L256 200C238 208 212 208 196 200Z', '#fffdf6'), ...sipka([[70, 52], [112, 26], [158, 34]], F.cervena, 6.5)],
   'nos-stlac': () => [
-    ...rurka('M72 226C96 206 196 206 220 226', 34, F.triA), ...hlava({ x: 146, y: 102, r: 74, pohlad: 'spredu', oci: 'zavrete', usta: 'rovne', ...A }), { d: 'M138 92C136 112 130 122 132 130 136 138 156 138 160 130 162 122 156 112 154 92Z', f: svetlejsia(F.kozaA, 0.25), s: tmavsia(F.kozaA, 0.35), w: 2 },
-    ...rurka('M262 226 222 196', 36, F.triB), ...rurka('M222 196 196 178', 32, F.kozaB), ...rurka('M188 168C176 150 172 138 164 124', 16, F.kozaB), ...rurka('M180 184C152 176 134 156 128 128', 16, F.kozaB), ...hodiny(270, 50, '10 min', 36),
+    ...busta(146, 104), ...hlava({ x: 146, y: 102, r: 74, pohlad: 'spredu', oci: 'zavrete', usta: 'rovne', ...A }), { d: 'M138 92C136 112 130 122 132 130 136 138 156 138 160 130 162 122 156 112 154 92Z', f: svetlejsia(F.kozaA, 0.25), s: tmavsia(F.kozaA, 0.35), w: 2 },
+    ...rurka('M560 470 222 196', 36, F.triB), ...rurka('M222 196 196 178', 32, F.kozaB), ...rurka('M188 168C176 150 172 138 164 124', 16, F.kozaB), ...rurka('M180 184C152 176 134 156 128 128', 16, F.kozaB), ...hodiny(270, 50, '10 min', 36),
   ],
   'nos-nie': () => [...podlaha(182, 132), ...plocha(obdlz(38, 84, 54, 54, 7), '#fffdf6', 'rotate(-10 64 112)'), { d: 'M52 84V138M65 84V138M78 84V138M38 98H92M38 111H92M38 124H92', s: '#d3c8b4', w: 1.8, m: 'rotate(-10 64 112)' }, ...zakaz(66, 112, 54), ...hlava({ x: 232, y: 112, r: 42, pohlad: 'vlavo', ...A }), { d: 'M262 88C282 92 286 128 270 146L254 140C262 122 260 104 252 94Z', f: '#9fdcf7', s: '#5aa7cc', w: 2 }, ...zakaz(236, 114, 54)],
   'nos-potom': () => [...podlaha(192, 130), ...posun('translate(-30 0)', sedi([[106, 116], [130, 146], [152, 140]], 'usmev')), ...hodiny(248, 72, '2 h', 38)],
@@ -252,7 +254,7 @@ export const KRESBY: Readonly<Record<string, Kresba>> = {
 
 /** Hlava v predklone, z nosa tečie krv. */
 function krvNos(uhol: number): Tvar[] {
-  return [...rurka('M30 222C50 190 112 178 148 222', 36, F.triA), ...rurka('M98 200 126 158', 42, F.kozaA), ...hlava({ x: 152, y: 108, r: 60, uhol, usta: 'smutne', ...A }), { d: 'M206 142q4 12 2 22', s: F.cervena, w: 6 }]
+  return [...busta(84, 92), ...rurka('M98 200 126 158', 42, F.kozaA), ...hlava({ x: 152, y: 108, r: 60, uhol, usta: 'smutne', ...A }), { d: 'M206 142q4 12 2 22', s: F.cervena, w: 6 }]
 }
 
 /** Kresbička na kartičke situácie. */

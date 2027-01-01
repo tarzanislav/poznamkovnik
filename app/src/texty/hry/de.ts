@@ -49,7 +49,7 @@ export const de: TextyHier = {
     akonato: {
       nazov: 'Praktische Tipps',
       veta: 'Krawatte, Knoten, Knopf und Koffer. Zu jedem Schritt ein Bild.',
-      pravidla: ['Wähl eine Karte und geh Schritt für Schritt vor. Das Display bleibt an, du hast die Hände frei.', 'Bei Krawatte und Fliege siehst du dich wie im Spiegel. Mit der Taste Spiegel drehst du es um.', 'Klappt es? Tipp auf Kann ich, dann bekommt die Karte ein Zeichen.'],
+      pravidla: ['Wähl eine Karte und geh Schritt für Schritt vor. Das Display bleibt an, du hast die Hände frei.', 'Bei Krawatte und Fliege siehst du dich wie im Spiegel. Links und rechts gelten immer für dich.', 'Klappt es? Tipp auf Kann ich, dann bekommt die Karte ein Zeichen.'],
     },
     had: {
       nazov: 'Schlange',
