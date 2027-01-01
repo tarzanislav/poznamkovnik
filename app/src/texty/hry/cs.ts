@@ -60,6 +60,13 @@ export const cs: TextyHier = {
       pravidla: ['V každém řádku, sloupci a ohraničeném poli je každé číslo právě jednou.', 'Ťukni na políčko a pak na číslo; s tužkou si píšeš malé poznámky.', 'Každé sudoku má jediné řešení, jde vyluštit bez hádání.'],
       obtaznosti: { deti: 'Dětské', lahka: 'Lehké', stredna: 'Střední', tazka: 'Těžké', majster: 'Mistr' },
     },
+    krtko: {
+      nazov: 'Krtci',
+      veta: 'Odkryj celou zahradu a nevzbuď ani jednoho krtka.',
+      pravidla: ['Ťukni na trávu a odkryješ hlínu; první ťuknutí je vždy bezpečné.', 'Číslo říká, kolik krtků spí na osmi políčkách okolo.', 'Kde určitě spí krtek, zapíchni vlajku: prst podrž nebo zapni Vlajky.', 'Když má číslo kolem sebe dost vlajek, ťukni na něj a odkryjí se ostatní políčka.', 'Hádat netřeba, každá zahrada se dá vyřešit přemýšlením.'],
+      obtaznost: 'Zahrada',
+      obtaznosti: { mala: 'Malá', stredna: 'Střední', velka: 'Velká' },
+    },
     ovocie: {
       nazov: 'Ovocný sad',
       veta: 'Spojuj stejné ovoce, až vypěstuješ meloun.',
@@ -163,6 +170,18 @@ export const cs: TextyHier = {
     zadane: 'zadané',
     chyba: 'nesedí',
     cislice: 'Čísla',
+  },
+  krtko: {
+    ostava: 'Krtci bez vlajky',
+    zahrada: 'Zahrada. Šipkami se pohybuješ, Enter kope, klávesa F zapíchne vlajku.',
+    policko: (riadok, stlpec) => `Řádek ${riadok}, sloupec ${stlpec}`,
+    trava: 'tráva',
+    prazdne: 'prázdné',
+    vlajka: 'vlajka',
+    krtko: 'krtek',
+    vlajky: 'Vlajky',
+    vykukol: 'Krtek je vzhůru!',
+    skusZnova: 'Nic se nestalo, zítra si zase zdřímne.',
   },
   ovocie: {
     ovocie: { cucoriedky: 'borůvky', ceresne: 'třešně', jahoda: 'jahoda', slivka: 'švestka', citron: 'citron', pomaranc: 'pomeranč', jablko: 'jablko', hruska: 'hruška', hrozno: 'hrozny', ananas: 'ananas', melon: 'meloun' },

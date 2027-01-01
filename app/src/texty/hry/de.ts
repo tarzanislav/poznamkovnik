@@ -60,6 +60,13 @@ export const de: TextyHier = {
       pravidla: ['In jeder Zeile, jeder Spalte und jedem umrandeten Feld steht jede Zahl genau einmal.', 'Tippe auf ein Kästchen und dann auf eine Zahl; mit dem Bleistift schreibst du kleine Notizen.', 'Jedes Sudoku hat genau eine Lösung und geht ohne Raten auf.'],
       obtaznosti: { deti: 'Für Kinder', lahka: 'Leicht', stredna: 'Mittel', tazka: 'Schwer', majster: 'Meister' },
     },
+    krtko: {
+      nazov: 'Maulwürfe',
+      veta: 'Lege den ganzen Garten frei und wecke keinen Maulwurf.',
+      pravidla: ['Tippe aufs Gras, um die Erde freizulegen; das erste Tippen ist immer sicher.', 'Eine Zahl sagt, wie viele Maulwürfe auf den acht Feldern ringsum schlafen.', 'Wo sicher einer schläft, steck eine Fahne: Finger halten oder Fahnen einschalten.', 'Hat eine Zahl genug Fahnen um sich, tippe darauf, und die übrigen Felder werden frei.', 'Raten musst du nie, jeder Garten lässt sich durch Nachdenken lösen.'],
+      obtaznost: 'Garten',
+      obtaznosti: { mala: 'Klein', stredna: 'Mittel', velka: 'Groß' },
+    },
     ovocie: {
       nazov: 'Obstwiese',
       veta: 'Füge gleiches Obst zusammen, bis eine Melone wächst.',
@@ -163,6 +170,18 @@ export const de: TextyHier = {
     zadane: 'vorgegeben',
     chyba: 'passt nicht',
     cislice: 'Zahlen',
+  },
+  krtko: {
+    ostava: 'Maulwürfe ohne Fahne',
+    zahrada: 'Garten. Mit den Pfeiltasten bewegst du dich, Enter gräbt, F steckt eine Fahne.',
+    policko: (riadok, stlpec) => `Zeile ${riadok}, Spalte ${stlpec}`,
+    trava: 'Gras',
+    prazdne: 'leer',
+    vlajka: 'Fahne',
+    krtko: 'Maulwurf',
+    vlajky: 'Fahnen',
+    vykukol: 'Der Maulwurf ist wach!',
+    skusZnova: 'Nichts passiert, morgen schläft er wieder.',
   },
   ovocie: {
     ovocie: { cucoriedky: 'Heidelbeeren', ceresne: 'Kirschen', jahoda: 'Erdbeere', slivka: 'Pflaume', citron: 'Zitrone', pomaranc: 'Orange', jablko: 'Apfel', hruska: 'Birne', hrozno: 'Trauben', ananas: 'Ananas', melon: 'Melone' },

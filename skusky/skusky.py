@@ -6404,6 +6404,24 @@ def skuska_hry(s: Skuska) -> None:
     cakaj(lambda: ovocie() == pred, "vrátený ťah", 5)
     s.ok("ovocný sad: šípka posunie debničku a ťah sa dá vrátiť")
 
+    # Krtkovia: prvé ťuknutie je bezpečné, pravé tlačidlo zapichne vlajku a s pomocou sa dá odkryť celá záhrada.
+    otvor("krtko")
+    hraj("Malá")
+    policka = z.s.locator(".krtko .policko")
+    cakaj(lambda: policka.count() == 63, "63 políčok malej záhrady", 5)
+    policka.nth(31).click()
+    odkrytych = lambda: z.s.locator(".krtko .policko.odkryte").count()  # noqa: E731
+    cakaj(lambda: odkrytych() >= 9, "prvé ťuknutie odkryje aj okolie", 5)
+    z.s.locator(".krtko .policko:not(.odkryte)").first.click(button="right")
+    s.over(z.s.locator(".krtko .vlajka").count() == 1 and z.s.locator(".krtko .krt").count() == 0, "krtkovia: prvé ťuknutie je bezpečné a vlajka sa dá zapichnúť")
+    for _ in range(63):
+        if z.s.locator(".krtko .krt").count():
+            break
+        z.tl("Pomoc").click()
+        z.s.wait_for_timeout(30)
+    z.s.get_by_role("dialog").get_by_text("S pomocou").wait_for()
+    s.ok("krtkovia: pomoc dôjde úvahou až na koniec a nikoho nezobudí")
+
     # Pexeso: druhá karta otočí ťah.
     otvor("pexeso")
     hraj("12 kariet")
@@ -6429,7 +6447,7 @@ def skuska_hry(s: Skuska) -> None:
         z.s.evaluate("location.hash = '#/nastavenia'")
         z.s.get_by_role("radio", name=meno, exact=True).check(force=True)
         cakaj(lambda: z.s.evaluate("document.documentElement.lang") == jazyk, f"jazyk {jazyk}", 5)
-        for hra in ("", "had", "mahjong", "sudoku", "pexeso", "ovocie"):
+        for hra in ("", "had", "mahjong", "sudoku", "pexeso", "ovocie", "krtko"):
             z.s.evaluate(f"location.hash = '#/hry/{hra}'")
             z.s.locator(".vstup" if hra else ".hry .karta").first.wait_for()
             for sirka in (390, 360, 320):

@@ -61,6 +61,13 @@ export const sk = {
       pravidla: ['V každom riadku, stĺpci a ohraničenom poli je každé číslo práve raz.', 'Ťukni na políčko a potom na číslo; s ceruzkou si píšeš malé poznámky.', 'Každé sudoku má jediné riešenie, dá sa vylúštiť bez hádania.'],
       obtaznosti: { deti: 'Detské', lahka: 'Ľahké', stredna: 'Stredné', tazka: 'Ťažké', majster: 'Majster' },
     },
+    krtko: {
+      nazov: 'Krtkovia',
+      veta: 'Odkry celú záhradu a nezobuď ani jedného krtka.',
+      pravidla: ['Ťukni na trávu a odkryješ hlinu; prvé ťuknutie je vždy bezpečné.', 'Číslo hovorí, koľko krtkov spí na ôsmich políčkach okolo.', 'Kde určite spí krtko, zapichni vlajku: prst podrž alebo zapni Vlajky.', 'Keď má číslo okolo seba dosť vlajok, ťukni naň a odkryjú sa ostatné políčka.', 'Hádať netreba, každá záhrada sa dá vyriešiť premýšľaním.'],
+      obtaznost: 'Záhrada',
+      obtaznosti: { mala: 'Malá', stredna: 'Stredná', velka: 'Veľká' },
+    },
     ovocie: {
       nazov: 'Ovocný sad',
       veta: 'Spájaj rovnaké ovocie, až dopestuješ melón.',
@@ -164,6 +171,18 @@ export const sk = {
     zadane: 'zadané',
     chyba: 'nesedí',
     cislice: 'Čísla',
+  },
+  krtko: {
+    ostava: 'Krtkovia bez vlajky',
+    zahrada: 'Záhrada. Šípkami sa hýbeš, Enter kope, kláves F zapichne vlajku.',
+    policko: (riadok: number, stlpec: number) => `Riadok ${riadok}, stĺpec ${stlpec}`,
+    trava: 'tráva',
+    prazdne: 'prázdne',
+    vlajka: 'vlajka',
+    krtko: 'krtko',
+    vlajky: 'Vlajky',
+    vykukol: 'Krtko je hore!',
+    skusZnova: 'Nič sa nestalo, zajtra si zase zdriemne.',
   },
   ovocie: {
     ovocie: { cucoriedky: 'čučoriedky', ceresne: 'čerešne', jahoda: 'jahoda', slivka: 'slivka', citron: 'citrón', pomaranc: 'pomaranč', jablko: 'jablko', hruska: 'hruška', hrozno: 'hrozno', ananas: 'ananás', melon: 'melón' },

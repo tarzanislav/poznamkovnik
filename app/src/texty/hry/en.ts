@@ -60,6 +60,13 @@ export const en: TextyHier = {
       pravidla: ['Every row, column and outlined box contains each number exactly once.', 'Tap a square and then a number; with the pencil you write small notes.', 'Every sudoku has a single solution and needs no guessing.'],
       obtaznosti: { deti: 'For kids', lahka: 'Easy', stredna: 'Medium', tazka: 'Hard', majster: 'Master' },
     },
+    krtko: {
+      nazov: 'Garden moles',
+      veta: 'Uncover the whole garden without waking a single mole.',
+      pravidla: ['Tap the grass to uncover the soil; the first tap is always safe.', 'A number tells you how many moles sleep in the eight squares around it.', 'Where a mole must be sleeping, plant a flag: press and hold, or turn on Flags.', 'When a number has enough flags around it, tap it to uncover the other squares.', 'No guessing needed, every garden can be worked out.'],
+      obtaznost: 'Garden',
+      obtaznosti: { mala: 'Small', stredna: 'Medium', velka: 'Large' },
+    },
     ovocie: {
       nazov: 'Fruit orchard',
       veta: 'Join matching fruit until you grow a watermelon.',
@@ -163,6 +170,18 @@ export const en: TextyHier = {
     zadane: 'given',
     chyba: 'doesn’t fit',
     cislice: 'Numbers',
+  },
+  krtko: {
+    ostava: 'Moles without a flag',
+    zahrada: 'Garden. Move with the arrow keys, Enter digs, F plants a flag.',
+    policko: (riadok, stlpec) => `Row ${riadok}, column ${stlpec}`,
+    trava: 'grass',
+    prazdne: 'empty',
+    vlajka: 'flag',
+    krtko: 'mole',
+    vlajky: 'Flags',
+    vykukol: 'The mole is awake!',
+    skusZnova: 'No harm done, it will nap again tomorrow.',
   },
   ovocie: {
     ovocie: { cucoriedky: 'blueberries', ceresne: 'cherries', jahoda: 'strawberry', slivka: 'plum', citron: 'lemon', pomaranc: 'orange', jablko: 'apple', hruska: 'pear', hrozno: 'grapes', ananas: 'pineapple', melon: 'watermelon' },
