@@ -108,11 +108,11 @@ const stupen = (i: number) => STUPNE[Math.max(0, Math.min(STUPNE.length - 1, Mat
 
 const ZVUKY = {
   /** položenie kameňa, karty alebo čísla */
-  poloz: () => klop(300, 0, 0.55),
+  poloz: () => klop(300, 0, 1.3),
   /** krok figúrky, výber políčka */
-  vyber: () => klop(560, 0, 0.34),
+  vyber: () => klop(560, 0, 0.9),
   /** otočenie karty */
-  otoc: () => (sum(0, 0.13, 900, 2600, 0.3, 0.8), klop(480, 0.1, 0.2)),
+  otoc: () => (sum(0, 0.13, 900, 2600, 0.6, 0.8), klop(480, 0.1, 0.6)),
   /** nájdená dvojica; `n` = koľká za sebou, tým vyšší tón */
   dvojica: (n) => (marimba(stupen(n), 0, 0.46), marimba(stupen(n + 2), 0.085, 0.5), marimba(stupen(n + 4), 0.17, 0.42)),
   /** zjedené ovocie, získaný bod */
@@ -124,8 +124,8 @@ const ZVUKY = {
   zamiesaj: () => [...Array(9).keys()].forEach((i) => klop(300 + ((i * 137) % 260), i * 0.045, 0.3)),
   pomoc: () => (marimba(stupen(4), 0, 0.3, 0.6), marimba(stupen(7), 0.12, 0.26, 0.8)),
   /** krok späť */
-  spat: () => sum(0, 0.14, 2200, 700, 0.26, 0.9),
-  vyhra: () => ([0, 2, 3, 5].forEach((s, i) => marimba(stupen(s), i * 0.11, 0.5, 0.6)), [3, 5, 7].forEach((s) => marimba(stupen(s), 0.5, 0.34, 1.1))),
+  spat: () => (sum(0, 0.14, 2200, 700, 0.8, 0.9), klop(240, 0.09, 0.6)),
+  vyhra: () => ([0, 2, 3, 5].forEach((s, i) => marimba(stupen(s), i * 0.11, 0.42, 0.6)), [3, 5, 7].forEach((s) => marimba(stupen(s), 0.5, 0.26, 1.1))),
   prehra: () => [4, 3, 1, 0].forEach((s, i) => marimba(stupen(s) / 2, i * 0.15, 0.42, 0.5)),
 } satisfies Record<string, (n: number) => void>
 export type MenoZvuku = keyof typeof ZVUKY

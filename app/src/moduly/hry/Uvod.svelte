@@ -115,10 +115,10 @@
   }
   /* Jediná hra kategórie na telefóne: obrázok vedľa textu, aby pol riadka neostalo prázdnych. */
   @media (max-width: 899px) {
-    .mriezka:has(> li:only-child) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    @container (width > 21rem) {
+    @container (width > 21rem) and (width < 36rem) {
+      .mriezka:has(> li:only-child) {
+        grid-template-columns: minmax(0, 1fr);
+      }
       li:only-child > .karta {
         flex-direction: row;
         align-items: stretch;

@@ -517,4 +517,29 @@
       max-width: none;
     }
   }
+  /* Telefón naležato: číslice v dvoch radoch, aby sa vedľa mriežky zmestili aj nástroje. */
+  @media (max-height: 560px) and (min-width: 560px) {
+    .prava {
+      width: 46%;
+      gap: 10px;
+    }
+    .cislice {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .kluc,
+    .guma {
+      grid-column: auto;
+      height: clamp(44px, 15vh, 64px);
+    }
+    .kluc b {
+      font-size: min(2rem, 30px);
+    }
+    .nastroje {
+      flex-wrap: nowrap;
+    }
+    .nastroje > :global(*) {
+      flex: 1 1 0;
+    }
+  }
 </style>

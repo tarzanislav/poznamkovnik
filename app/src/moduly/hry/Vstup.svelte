@@ -92,7 +92,7 @@
         <ul class="miesta">
           {#each { length: kolko } as _, i (i)}
             <li>
-              <span class="tvar f{[4, 1, 2, 5][i]}">{#if zviera(i)}<img src={zviera(i)} alt="" />{:else}{i + 1}{/if}</span>
+              <span class="tvar f{[4, 6, 2, 0][i]}">{#if zviera(i)}<img src={zviera(i)} alt="" />{:else}{i + 1}{/if}</span>
               {#if rodina.length > 0}
                 <select class="pole" aria-label={t.hrac(i + 1)} bind:value={miesta[i]}>
                   <option value="">{t.hrac(i + 1)}</option>

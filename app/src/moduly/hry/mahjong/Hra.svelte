@@ -56,9 +56,10 @@
   const riadkov = (Math.max(...plan.map((m) => m.y)) + 2) / 2
   const vrstiev = Math.max(...plan.map((m) => m.z)) + 1
   const HRUBKA = 0.13
-  const VYSKA = 1.3
   let sirkaStola = $state(0)
   let vyskaStola = $state(0)
+  /** Na telefóne naležato je málo výšky, kamene sú preto kratšie a tým širšie. */
+  const VYSKA = $derived(vyskaStola < 340 && sirkaStola > vyskaStola ? 1.12 : 1.3)
   const w = $derived(Math.max(16, Math.floor(Math.min((sirkaStola - 14) / (stlpcov + HRUBKA * (vrstiev + 0.6)), (vyskaStola - 16) / (riadkov * VYSKA + HRUBKA * (vrstiev + 0.6)), 92))))
   // Na vysokom telefóne ostáva miesto, kameň sa preto môže trochu predĺžiť.
   const h = $derived(Math.round(Math.max(w * VYSKA, Math.min(w * 1.42, (vyskaStola - 24) / (riadkov + HRUBKA * (vrstiev + 0.6))))))
@@ -291,6 +292,29 @@
     flex: 1 1 0;
     max-width: 132px;
     border-radius: 16px;
+  }
+  /* Telefón naležato: nástroje vedľa stola, aby mal celú výšku. */
+  @media (max-height: 560px) and (min-width: 560px) {
+    .mahjong {
+      display: grid;
+      grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 156px;
+    }
+    .platno {
+      grid-row: 1 / 3;
+    }
+    .udaje,
+    .nastroje {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      grid-column: 2;
+      justify-content: start;
+    }
+    .nastroje {
+      justify-content: end;
+    }
+    .nastroje > :global(*) {
+      flex: 0 0 auto;
+    }
   }
   /* Stôl: petrolejové súkno s jemnou väzbou, mosadznou linkou a svetlom lampy zľava hore. */
   .platno {

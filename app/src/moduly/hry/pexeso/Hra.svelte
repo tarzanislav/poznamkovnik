@@ -36,6 +36,8 @@
   const w = $derived(Math.floor(Math.min(plan.w, 150)))
   /** Na vysokom telefóne sa karty môžu predĺžiť, aby stôl nezíval. */
   const h = $derived(Math.floor(Math.min(w * 1.4, Math.max(w * 1.22, (vyska - 24 - MEDZERA * (plan.riadkov - 1)) / plan.riadkov))))
+  /** Odtieň hráča: rám jeho dvojíc sa musí líšiť na prvý pohľad v každom vzhľade. */
+  const ODTIENE = [240, 48, 145, 335] as const
   const viacerych = hraci.length > 1
 
   const karta = (i: number) => doska?.querySelectorAll<HTMLElement>('.karta')[i]
@@ -109,7 +111,7 @@
     <ul class="hraci">
       {#each hraci as h, i (i)}
         {@const zviera = obrazokZvierata(h.zviera)}
-        <li class="f{h.farba}" class:tah={stav.naTahu === i} aria-current={stav.naTahu === i ? 'true' : undefined}>
+        <li style:--hrac={ODTIENE[i]} class:tah={stav.naTahu === i} aria-current={stav.naTahu === i ? 'true' : undefined}>
           <span class="tvar">{#if zviera}<img src={zviera} alt="" />{:else}{[...h.meno][0]}{/if}</span>
           <span class="meno">{h.meno}</span>
           <b class="cisla">{dvojicHraca(stav, i)}</b>
@@ -135,7 +137,7 @@
             <span class="strana rub" class:obraz={rub} style:--rub={rub ? `url("${rub}")` : undefined}>
               {#if !rub}<svg viewBox="0 0 60 73" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#vzor-rubu" /></svg>{/if}
             </span>
-            <span class="strana predok {viacerych && stav.nasiel[i] !== -1 ? `f${hraci[stav.nasiel[i]!]!.farba} moja` : ''}" style:--o={(c * 47) % 360}>
+            <span class="strana predok {viacerych && stav.nasiel[i] !== -1 ? 'moja' : ''}" style:--o={(c * 47) % 360} style:--hrac={ODTIENE[stav.nasiel[i]!]}>
               {#if lic || malyPohyb()}<img src={obrazky[c]} alt="" draggable="false" />{:else}<img src={obrazky[c]} alt="" draggable="false" loading="lazy" />{/if}
             </span>
           </span>
@@ -199,8 +201,8 @@
   }
   /* Kto je na ťahu, vystúpi a má plný rám. */
   .hraci .tah {
-    background: var(--f-plocha);
-    box-shadow: inset 0 0 0 3px var(--f-chrbat), var(--tien-2);
+    background: color-mix(in oklab, var(--papier), oklch(70% calc(0.145 * var(--cs)) var(--hrac)) 16%);
+    box-shadow: inset 0 0 0 3px oklch(68% calc(0.145 * var(--cs)) var(--hrac)), var(--tien-2);
     transform: translateY(-1px) scale(1.02);
   }
   .tvar {
@@ -210,7 +212,7 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: var(--f-plocha);
+    background: color-mix(in oklab, var(--papier), oklch(70% calc(0.145 * var(--cs)) var(--hrac)) 30%);
     font-weight: 700;
   }
   .tah .tvar {
@@ -367,7 +369,7 @@
     border-color: oklch(86% calc(0.13 * var(--cs)) 88);
   }
   .najdena .predok.moja {
-    border-color: var(--f-chrbat);
+    border-color: oklch(70% calc(0.145 * var(--cs)) var(--hrac));
   }
   .karta:focus-visible {
     outline: 3px solid oklch(99% 0 0);
