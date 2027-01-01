@@ -29,7 +29,7 @@ describe('kresby', () => {
   })
   it('kresbu, ktorú žiada obrazovka, máme a nakreslenú obrazovka používa', () => {
     const zdroj = zdrojaky.map((s) => readFileSync(join(SRC, s), 'utf8')).join('\n')
-    const ziadane = [...[...zdroj.matchAll(/<Kresba meno="(zaciatok-[a-z]+)"/g)].map((m) => m[1]!), ...[...zdroj.matchAll(/<Nastroj meno="([a-z]+)"/g)].map((m) => `nastroj-${m[1]}`)]
+    const ziadane = [...[...zdroj.matchAll(/<Kresba meno="(zaciatok-[a-z]+)"/g)].map((m) => m[1]!), ...[...zdroj.matchAll(/<Nastroj meno="([a-z]+)"/g)].map((m) => `nastroj-${m[1]}`), 'nastroj-caka', 'nastroj-odoslane', ...[...zdroj.matchAll(/\bkresba: '([a-z]+)'/g)].map((m) => `zaciatok-${m[1]}`)]
     expect([...new Set(ziadane)].sort()).toEqual(KRESBY.filter((k) => /^(zaciatok|nastroj)-/.test(k)).sort())
     for (const c of [...CASTI.map((x) => x.replace('_', '-')), 'obed', 'vecera', 'olovrant', 'chladnicka']) expect(KRESBY).toContain(`cast-${c}`)
     for (const p of ['rano', 'den', 'vecer', 'noc', 'sviatok', 'oslava']) expect(KRESBY).toContain(`pozdrav-${p}`)
