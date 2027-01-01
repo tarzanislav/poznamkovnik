@@ -58,6 +58,12 @@ ODDYCH = {
 }  # fmt: skip
 #: Id aktivity sa od mena v hárku niekde líši.
 TITULY = {"krtko": "krtko", "slova": "slovo", "styri-v-rade": "styri", "volne-polia": "volne", "robot-cesta": "robot", "ako-na-to": "akonato"}
+#: Po narezaní ručne poskladané alebo prefarbené pre pohyb a presnú polohu; skript ich neprepisuje.
+RUCNE = {f"hydro-{x}" for x in ("auto", "bremeno", "hadica", "nadrz", "plosina", "poistny", "pumpa", "tlakomer", "valec", "ventil")} | {
+    "obvod-led", "obvod-led-svieti", "obvod-odpor", "obvod-vrtula", "robot-debna"}
+#: Políčka hárkov 62 až 100, ktoré aplikácia neukazuje: nahradili ich diely alebo je kresba v kóde presnejšia.
+NEUKAZUJE = {"hydro-koleno", "hydro-piest", "obvod-vypinac", "obvod-vypinac-zapnuty", "nalez-noha", "nalez-rebra", "nalez-chvost",
+    "oblak-dazdovy", "oblak-kopky", "oblak-riasa", "oblak-sloha", "pocasie-vlocka"}
 #: Pozadia Oddychu: meno v aplikácii.
 POZADIA_ODDYCHU = {"objav-obloha": "hra-obloha", "objav-nalezisko": "hra-nalezisko", "objav-les": "hra-les"}
 #: Rastliny a ozdoby Záhradky (0030) sú na telefóne až 200 bodov široké, preto sú väčšie než ostatné ikony.
@@ -224,7 +230,7 @@ def main() -> None:
                     (KOREN / "app/src/obrazky/kresba-prazdne-kos.webp").write_bytes(webp(kresba(cele[p["id"]], 240, False), 14_000))
                 if SKUPINY.get(h["cislo"]) == "cast":
                     bajty = webp(znak(cele[p["id"]], ZNAK[0]), ZNAK[1])
-                if do_aplikacie and h["cislo"] in ODDYCH:
+                if do_aplikacie and h["cislo"] in ODDYCH and p["id"] not in RUCNE | NEUKAZUJE:
                     predpona, strana, najviac = ODDYCH[h["cislo"]]
                     meno = "prvapomoc" if p["id"] == "prva-pomoc" else TITULY.get(p["id"], p["id"])
                     titul = meno == "prvapomoc" or predpona == "hra-titul"
