@@ -62,9 +62,10 @@ Obe sú kroky po jednom (`moduly/hry/kroky/Krokovanie.svelte`): kresba, veľký 
 
 - **`prvapomoc`**: desať situácií, volanie 112 (vo všetkých jazykoch) a 155 (len po slovensky a česky, platí v oboch krajinách). Tlačidlo je odkaz `tel:`, v Androide otvorí vytáčanie s číslom (`ACTION_DIAL`), zavolá vždy človek. Každá veta je z prečítaného odporúčania (ERC 2021 a 2025, Slovenský Červený kríž, Operačné stredisko ZZS SR, WHO); pri rozdiele platí ERC. Dávky liekov tu nie sú. **Kto zmení číslo alebo poradie krokov, musí ho znova overiť**; čísla stráži `hry-prvapomoc.test.ts`. Metronóm má 110 úderov za minútu a beží aj na ďalších krokoch, kým ho človek nezastaví.
 - **Úraz elektrinou nemá vlastnú situáciu**, v dovolených zdrojoch sme postup nenašli; spadnuté drôty a zapnuté spotrebiče sú v kroku o bezpečí.
-- **`akonato`**: 21 rád v štyroch skupinách, id rady je v zbierke „viem to“ a po vydaní sa nemení. Kravata, motýlik a šatky sú kreslené ako v zrkadle a dajú sa otočiť; vľavo a vpravo v texte je vždy z pohľadu toho, kto si ich viaže.
+- **`akonato`**: 29 rád v piatich skupinách (piata je „Do práce“), id rady je v zbierke „viem to“ a po vydaní sa nemení. Kravata, motýlik a šatky sú kreslené ako v zrkadle a dajú sa otočiť; vľavo a vpravo v texte je vždy z pohľadu toho, kto si ich viaže.
 - **Uzol sa nekreslí od oka.** V `akonato/lano.ts` je krivka a zápis, ktorý prameň ide pri krížení navrchu; `hry-akonato.test.ts` z toho vypočíta Jonesov polynóm a porovná ho so správnym uzlom (osmička, ambulančný nie je babský). Skladanie látky (`skladanie.ts`) sa počíta z rozmerov.
 - Maľované obrázky kartičiek sa chytia samy podľa `obrazok` v `akonato/kresby.ts` (hárky 87 a 88).
+- **Adresa na obálke** je vzor z obsahu (`vzor` pri rade `adresa`: tri riadky príjemcu, tri odosielateľa), preto má každá reč miestne poradie a vymyslené meno a obec. PSČ zo samých núl nepatrí nikomu. Pri okne musí ostať poznámka, že vysoké okná umýva dospelý.
 ## Vykopávky (`vykopavky`)
 
 Želanie vlastníka z 1. 1. 2027: „ten, čo robí vykopávky a nachádza dinosaurov, prehistorických človekov, tak by sa naučil všetky praveké prehistorické obdobia od najstarších na zemi“.

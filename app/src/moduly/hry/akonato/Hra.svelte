@@ -19,7 +19,7 @@
 
   interface Texty {
     readonly skupiny: readonly { readonly id: string; readonly nazov: string }[]
-    readonly rady: readonly { readonly id: string; readonly nazov: string; readonly veta: string; readonly kroky: readonly { readonly text: string; readonly pozn?: string }[] }[]
+    readonly rady: readonly { readonly id: string; readonly nazov: string; readonly veta: string; /** Mená a adresy do kresby, v každej reči vymyslené. */ readonly vzor?: readonly string[]; readonly kroky: readonly { readonly text: string; readonly pozn?: string }[] }[]
   }
   const obsah = new Obsah<Texty>('akonato')
   let slub = $state(obsah.priprav())
@@ -58,7 +58,7 @@
   {#if text && rada}
     <Obrazovka id="akonato" nazov={text.nazov} spat={domov} pevna>
       {#key rada.id}
-        <Krokovanie spolu={text.kroky.length} bind:krok text={text.kroky[krok]!.text} pozn={text.kroky[krok]!.pozn} tvary={KRESBY[rada.id]![krok]!()} odtien={rada.odtien} zrkadlovo={rada.naSebe === true && inak} koniec={domov}>
+        <Krokovanie spolu={text.kroky.length} bind:krok text={text.kroky[krok]!.text} pozn={text.kroky[krok]!.pozn} tvary={KRESBY[rada.id]![krok]!(text.vzor)} odtien={rada.odtien} zrkadlovo={rada.naSebe === true && inak} koniec={domov}>
           {#snippet pod()}
             {#if rada.caka?.[0] === krok}<Minutka minut={rada.caka[1]} id={rada.id} />{/if}
             {#if krok === text.kroky.length - 1}
@@ -77,7 +77,7 @@
       {/key}
     </Obrazovka>
   {:else}
-    {@const vidno = RADY.filter((r) => !hladane.trim() || najde(hladane.trim(), ...o.rady.filter((x) => x.id === r.id).flatMap((x) => [x.nazov, x.veta, ...x.kroky.map((k) => k.text)])))}
+    {@const vidno = RADY.filter((r) => !hladane.trim() || najde(hladane.trim(), ...o.rady.filter((x) => x.id === r.id).flatMap((x) => [x.nazov, x.veta, ...x.kroky.flatMap((k) => [k.text, k.pozn ?? ''])])))}
     <Obrazovka id="akonato">
       <div class="hladaj">
         <input class="pole" type="search" bind:value={hladane} placeholder={t.hladat} aria-label={t.hladat} enterkeyhint="search" autocomplete="off" />
@@ -93,7 +93,7 @@
                 {@const x = o.rady.find((y) => y.id === r.id)!}
                 <li>
                   <button type="button" class="harok" onclick={() => otvor(r.id)}>
-                    <span class="obr" style:--o={r.odtien}>{#if maluj}<span class="malba"><img src={obrazokHry(`rada-${r.obrazok}`)} alt="" loading="lazy" decoding="async" draggable="false" style:--f="{r.farba ?? 0}deg" /></span>{:else}<Tvary tvary={KRESBY[r.id]!.at(r.titul ?? -1)!()} zive={false} />{/if}</span>
+                    <span class="obr" style:--o={r.odtien}>{#if maluj}<span class="malba"><img src={obrazokHry(`rada-${r.obrazok}`)} alt="" loading="lazy" decoding="async" draggable="false" style:--f="{r.farba ?? 0}deg" /></span>{:else}<Tvary tvary={KRESBY[r.id]!.at(r.titul ?? -1)!(x.vzor)} zive={false} />{/if}</span>
                     <span class="popis"><b>{x.nazov}</b><span class="male">{x.veta}</span></span>
                     {#if zbierka.ma('akonato', r.id)}<span class="ma" role="img" aria-label={t.vies}><IkonaHry meno="kontrola" velkost={18} /></span>{/if}
                   </button>
@@ -211,15 +211,16 @@
   }
   .popis {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     align-content: start;
     padding: 9px 12px 12px;
     line-height: 1.25;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   .popis b {
     font-size: min(var(--p-3), 7vw);
-    overflow-wrap: break-word;
-    hyphens: auto;
   }
   .ma {
     position: absolute;

@@ -15,6 +15,10 @@
   {
    "id": "cesty",
    "nazov": "Unterwegs"
+  },
+  {
+   "id": "praca",
+   "nazov": "Für den Job"
   }
  ],
  "rady": [
@@ -168,6 +172,38 @@
    ]
   },
   {
+   "id": "vreckovka",
+   "nazov": "Einstecktuch",
+   "veta": "Gerade Kante oder eine Spitze",
+   "kroky": [
+    {
+     "text": "Leg das Tuch mit der Rückseite nach oben und falte es zur Hälfte, von rechts nach links.",
+     "pozn": "Gebügelt lässt es sich am besten falten."
+    },
+    {
+     "text": "Noch einmal zur Hälfte, von oben nach unten. So entsteht ein Quadrat."
+    },
+    {
+     "text": "Gerade Kante: Klapp beide Seiten nach hinten, bis es so breit ist wie die Tasche.",
+     "pozn": "Ist es zu lang, klapp auch den unteren Teil nach hinten."
+    },
+    {
+     "text": "Steck es in die Tasche. Ein gerader Streifen schaut heraus, etwa ein Zentimeter."
+    },
+    {
+     "text": "Eine Spitze: Falte wieder das Quadrat und dreh es mit einer Ecke nach oben.",
+     "pozn": "Nach oben kommt die Ecke ohne offene Kanten."
+    },
+    {
+     "text": "Klapp die linke und die rechte Ecke nach hinten."
+    },
+    {
+     "text": "Steck es so in die Tasche, dass eine Spitze herausschaut.",
+     "pozn": "Es muss nicht genau wie die Krawatte aussehen. Die Farben sollen nur zusammenpassen."
+    }
+   ]
+  },
+  {
    "id": "gombik",
    "nazov": "Einen Knopf annähen",
    "veta": "Fünf Minuten, und das Hemd ist gerettet",
@@ -315,6 +351,64 @@
    ]
   },
   {
+   "id": "dierka",
+   "nazov": "Ein Loch in der Socke stopfen",
+   "veta": "Aus Garn webst du einen kleinen Flicken",
+   "kroky": [
+    {
+     "text": "Steck einen Stopfpilz in die Socke, direkt unter das Loch.",
+     "pozn": "Ein Tennisball geht auch. Nimm Garn, das etwa so dick ist wie die Socke."
+    },
+    {
+     "text": "Näh kleine Stiche rund um das Loch, ein Stück vom Rand entfernt.",
+     "pozn": "Zieh den Faden nicht fest, sonst zieht sich die Socke zusammen."
+    },
+    {
+     "text": "Spann Fäden nebeneinander über das Loch, auf und ab."
+    },
+    {
+     "text": "Dann geht es quer: über einen Faden, unter dem nächsten hindurch."
+    },
+    {
+     "text": "Auf dem Rückweg umgekehrt. Wo der Faden oben lag, geht er jetzt unten durch."
+    },
+    {
+     "text": "Mach weiter, bis das Loch gefüllt ist. Zieh das Ende durch die Socke und schneide es ab.",
+     "pozn": "Mach keinen Knoten, der würde im Schuh drücken."
+    }
+   ]
+  },
+  {
+   "id": "topanky",
+   "nazov": "Lederschuhe putzen",
+   "veta": "Creme schützt das Leder und bringt den Glanz zurück",
+   "kroky": [
+    {
+     "text": "Stell die Schuhe auf Zeitungspapier und zieh die Schnürsenkel heraus."
+    },
+    {
+     "text": "Bürste Staub und trockenen Schmutz mit einer festen Bürste ab."
+    },
+    {
+     "text": "Wisch den Rest mit einem feuchten Tuch ab und lass die Schuhe trocknen.",
+     "pozn": "Nicht auf der Heizung. Dort wird das Leder hart und rissig."
+    },
+    {
+     "text": "Reib mit einem Tuch eine dünne Schicht Schuhcreme ein.",
+     "pozn": "Die Farbe soll passen, sonst nimm farblose. Wildleder bekommt keine Creme."
+    },
+    {
+     "text": "Warte zehn Minuten, bis die Creme eingezogen ist."
+    },
+    {
+     "text": "Polier mit einer weichen Bürste und kurzen Strichen, bis das Leder glänzt."
+    },
+    {
+     "text": "Fädle die Schnürsenkel wieder ein. Zerknülltes Zeitungspapier hält die Schuhe in Form."
+    }
+   ]
+  },
+  {
    "id": "stol",
    "nazov": "Den Tisch decken",
    "veta": "Wie im Restaurant, nur zu Hause",
@@ -443,6 +537,34 @@
    ]
   },
   {
+   "id": "okna",
+   "nazov": "Fenster putzen ohne Streifen",
+   "veta": "Abzieher, wenig Schaum und trockenes Gummi",
+   "kroky": [
+    {
+     "text": "Wisch zuerst Rahmen und Fensterbank ab, damit kein Staub aufs Glas kommt.",
+     "pozn": "Lehn dich nicht hinaus und steig nicht auf die Fensterbank. Hohe Fenster putzt ein Erwachsener."
+    },
+    {
+     "text": "Gib ein paar Tropfen Spülmittel in einen Eimer mit lauwarmem Wasser.",
+     "pozn": "Mehr braucht es nicht. Gerade zu viel Schaum macht Streifen."
+    },
+    {
+     "text": "Wasch die ganze Scheibe mit einem Schwamm, auch die Ecken.",
+     "pozn": "Nicht in der prallen Sonne, da trocknet das Wasser, bevor du es abziehst."
+    },
+    {
+     "text": "Setz den Abzieher oben am Rand an und zieh ihn gerade nach unten."
+    },
+    {
+     "text": "Wisch das Gummi nach jedem Zug trocken. Die nächste Bahn soll die letzte ein Stück überdecken."
+    },
+    {
+     "text": "Wisch Ränder und Unterkante mit einem trockenen Tuch nach."
+    }
+   ]
+  },
+  {
    "id": "kufor",
    "nazov": "Den Koffer packen",
    "veta": "Mehr Platz und nichts knittert",
@@ -542,6 +664,136 @@
     {
      "text": "Zieh fest. Beide Teile einer Farbe liegen nebeneinander, der Knoten ist flach.",
      "pozn": "Ist er schief? Bind die zweite Hälfte andersherum. Nicht für Lasten geeignet."
+    }
+   ]
+  },
+  {
+   "id": "balik",
+   "nazov": "Ein Paket verschnüren",
+   "veta": "Schnur über Kreuz hält von allen Seiten",
+   "kroky": [
+    {
+     "text": "Leg die Schnur längs über die Mitte des Pakets. Beide Enden hängen herunter.",
+     "pozn": "Nimm lieber mehr: Sie geht einmal längs und einmal quer herum, und der Knoten braucht auch etwas."
+    },
+    {
+     "text": "Dreh das Paket um. Häng die Enden ineinander und führ sie zu den beiden Seiten."
+    },
+    {
+     "text": "Dreh es zurück. Hol beide Enden von den Seiten nach oben in die Mitte."
+    },
+    {
+     "text": "Wickle ein Ende um die Schnur, die schon auf dem Paket liegt.",
+     "pozn": "So verrutscht das Kreuz nicht."
+    },
+    {
+     "text": "Zieh fest und mach zwei Knoten übereinander.",
+     "pozn": "Jemand kann den ersten Knoten mit dem Finger halten, während du den zweiten machst."
+    },
+    {
+     "text": "Binde den Rest zur Schleife. Das Paket hält.",
+     "pozn": "Du verschickst es? Frag vorher, ob eine Schnur erlaubt ist."
+    }
+   ]
+  },
+  {
+   "id": "adresa",
+   "nazov": "Eine Adresse schreiben",
+   "veta": "Wohin Empfänger, Absender und Postleitzahl gehören",
+   "vzor": [
+    "Erika Beispiel",
+    "Musterstraße 12",
+    "00000 Musterstadt",
+    "Max Muster",
+    "Beispielweg 5",
+    "00000 Beispielstadt"
+   ],
+   "kroky": [
+    {
+     "text": "Schreib unten rechts, an wen es geht: Vorname und Nachname."
+    },
+    {
+     "text": "Unter den Namen kommen Straße und Hausnummer.",
+     "pozn": "Schreib deutlich, am besten in Druckbuchstaben."
+    },
+    {
+     "text": "In die letzte Zeile kommen die Postleitzahl und dahinter der Ort.",
+     "pozn": "Die Postleitzahl hat fünf Ziffern, zum Beispiel 00000 Musterstadt. Du findest sie auf der Seite der Post."
+    },
+    {
+     "text": "Oben links stehen kleiner dein Name und deine Adresse. Das ist der Absender.",
+     "pozn": "Kommt die Sendung nicht an, geht sie an dich zurück."
+    },
+    {
+     "text": "Kleb die Briefmarke oben rechts auf.",
+     "pozn": "Ins Ausland? Dann kommt das Land in Großbuchstaben unter die Adresse des Empfängers."
+    },
+    {
+     "text": "Beim Paket genauso. Das Etikett kommt auf die größte Seite, nicht über eine Kante.",
+     "pozn": "Zieh alte Aufkleber ab. Schreib auch die Telefonnummer dazu."
+    }
+   ]
+  },
+  {
+   "id": "pohovor",
+   "nazov": "Vorstellungs­gespräch vorbereiten",
+   "veta": "Gut vorbereitet bist du ruhiger",
+   "kroky": [
+    {
+     "text": "Schreib dir den Termin gleich auf: Tag, Uhrzeit, Ort und wen du treffen sollst."
+    },
+    {
+     "text": "Sieh nach, was die Firma macht und wen sie sucht.",
+     "pozn": "Die Webseite und die Anzeige reichen."
+    },
+    {
+     "text": "Überleg dir drei Beispiele für das, was du kannst.",
+     "pozn": "Schule, Verein, Ferienjob und Hilfe zu Hause zählen auch. Sag sie dir laut vor."
+    },
+    {
+     "text": "Schreib zwei Fragen auf, die du selbst stellst.",
+     "pozn": "Zum Beispiel: Wie sieht ein normaler Tag aus? Wer arbeitet mich ein?"
+    },
+    {
+     "text": "Leg am Abend vorher saubere Kleidung, Lebenslauf und Stift bereit."
+    },
+    {
+     "text": "Schau dir den Weg vorher an und sei zehn Minuten früher da."
+    },
+    {
+     "text": "Stell das Handy stumm, grüß und stell dich vor. Antworte ruhig und ehrlich.",
+     "pozn": "Verstehst du eine Frage nicht, frag nach. Bedank dich am Ende."
+    }
+   ]
+  },
+  {
+   "id": "ziadost",
+   "nazov": "Eine Bewerbung schreiben",
+   "veta": "Gilt auch für das Motivationsschreiben",
+   "kroky": [
+    {
+     "text": "Oben stehen dein Name, deine Adresse, Telefon und E-Mail."
+    },
+    {
+     "text": "Darunter, an wen du schreibst: Firma oder Schule mit Adresse."
+    },
+    {
+     "text": "Dann kommen das Datum und in einem Satz, worum es geht.",
+     "pozn": "Zum Beispiel: Bewerbung um einen Ferienjob in der Buchhandlung."
+    },
+    {
+     "text": "Beginn mit der Anrede. Kennst du den Namen, dann verwende ihn.",
+     "pozn": "Sonst heißt es: Sehr geehrte Damen und Herren."
+    },
+    {
+     "text": "Erster Absatz: warum du gerade ihnen schreibst. Zweiter: was du kannst und wie du hilfst."
+    },
+    {
+     "text": "Am Ende bedankst du dich, grüßt und unterschreibst."
+    },
+    {
+     "text": "Bleib auf einer Seite und lass den Text von jemandem lesen.",
+     "pozn": "Fremde Augen finden Fehler, die du übersiehst. Dann speicher ihn als PDF."
     }
    ]
   }
