@@ -586,7 +586,7 @@
     left: 0;
     z-index: 6;
     opacity: 0;
-    filter: var(--cf) drop-shadow(0 8px 7px rgb(10 30 10 / 0.32));
+    filter: saturate(var(--cs)) drop-shadow(0 8px 7px rgb(10 30 10 / 0.32));
     transform-origin: 60% 50%;
     pointer-events: none;
   }
