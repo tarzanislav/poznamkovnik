@@ -163,20 +163,26 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
+  /* Šírka podľa najdlhšieho slova v názve, aby sa nezlomilo ani pri dvojnásobnom písme. */
   .rad li {
     flex: none;
-    width: 92px;
+    width: min-content;
+    min-width: 5.75rem;
   }
   .rad a {
     display: grid;
     gap: 6px;
+    justify-items: center;
     color: var(--text);
     font-size: var(--p-1);
     font-weight: 600;
     line-height: 1.15;
     text-align: center;
     text-decoration: none;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  .rad .nahlad {
+    width: 5.75rem;
   }
   .nahlad {
     display: block;

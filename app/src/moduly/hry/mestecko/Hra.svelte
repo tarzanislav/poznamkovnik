@@ -429,8 +429,9 @@
   }
   .sklad small {
     color: var(--text-2);
-    font-size: 0.8125rem;
+    font-size: min(0.8125rem, 4vw);
     font-weight: 560;
+    white-space: nowrap;
   }
   .sklad .menej,
   dd.menej {

@@ -5,6 +5,7 @@
 import { jadro } from '../../../lib/app.svelte'
 import { denSuboru } from '../../../lib/cas'
 import { zaznamenajChybu } from '../../../lib/chyby'
+import { prijmi } from '../../../lib/prijate.svelte'
 import { oznam, oznamChybu } from '../../../lib/toasty.svelte'
 import { txt } from '../../../lib/vzhlad.svelte'
 import { platforma } from '../../../platforma'
@@ -38,9 +39,11 @@ export async function ulozObrazok(meno: string, kresli: () => HTMLCanvasElement,
   try {
     const png = hotovy ?? (await new Promise<Blob | null>((s) => kresli().toBlob(s, 'image/png')))
     if (!png) return oznamChybu()
-    const v = await platforma.ulozSubor(`${meno}-${denSuboru(new Date())}.png`, png)
+    const subor = new File([png], `${meno}-${denSuboru(new Date())}.png`, { type: 'image/png' })
+    const v = await platforma.ulozSubor(subor.name, png)
     const t = htxt().tvorive
-    if (v === 'hotovo') oznam(t.ulozeny, { ms: 2500 })
+    // Kresbu ide rovno ukázať doma: otvorí sa „Kam to dáme?“, kde si človek vyberie aj to, kto ju uvidí.
+    if (v === 'hotovo') oznam(t.ulozeny, jadro().nastavenia.ucet.hodnota().moduly.nastenka !== false ? { ms: 6000, akcia: { text: txt().moduly.pripnutNaNastenku, spusti: () => prijmi({ text: '', fotky: [subor] }) } } : { ms: 2500 })
     // iPhone otvorí okno na uloženie len krátko po ťuknutí; keď obrázok vznikal dlhšie, treba ťuknúť ešte raz.
     else if (v === 'treba_tuknut') oznam(t.pripraveny, { trvaly: true, akcia: { text: txt().spolocne.ulozit, spusti: () => void ulozObrazok(meno, kresli, png) } })
     else if (v === 'nejde') oznamChybu()
