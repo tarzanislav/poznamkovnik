@@ -50,6 +50,8 @@ export interface Nalez {
   readonly vek: number
   /** Aká časť jamy je pod tvrdou skalou, ktorú treba rozbiť kladivkom. */
   readonly skala: number
+  /** Z jamy trčí kosť; ostatné nálezy kosti nemajú, trčí z nej len kameň. */
+  readonly kost?: true
   /** Kostra, ktorá sa dá poskladať. */
   readonly kostra?: IdKostry
   /** Maľovaný obrázok samotného nálezu (hra-<meno>.webp), keď príde. */
@@ -61,26 +63,26 @@ export interface Nalez {
 export const NALEZY: readonly Nalez[] = [
   { id: 'nadoba', obdobie: 'kvarter', vek: 0.02, skala: 0.15, obrazok: 'nalez-nadoba' },
   { id: 'venusa', obdobie: 'kvarter', vek: 0.0228, skala: 0.1 },
-  { id: 'mamut', obdobie: 'kvarter', vek: 0.04, skala: 0.2, kostra: 'mamut', zivy: 'mamut' },
+  { id: 'mamut', obdobie: 'kvarter', vek: 0.04, skala: 0.2, kost: true, kostra: 'mamut', zivy: 'mamut' },
   { id: 'malba', obdobie: 'kvarter', vek: 0.0678, skala: 0.3 },
   { id: 'ganovce', obdobie: 'kvarter', vek: 0.105, skala: 0.7 },
-  { id: 'sablozuby-tiger', obdobie: 'kvarter', vek: 0.5, skala: 0.2, zivy: 'sablozuby-tiger' },
+  { id: 'sablozuby-tiger', obdobie: 'kvarter', vek: 0.5, skala: 0.2, kost: true, zivy: 'sablozuby-tiger' },
   { id: 'klin', obdobie: 'kvarter', vek: 1.6, skala: 0.3, obrazok: 'nalez-klin' },
   { id: 'laetoli', obdobie: 'neogen', vek: 3.6, skala: 0.5 },
   { id: 'zub-zraloka', obdobie: 'neogen', vek: 10, skala: 0.2 },
   { id: 'jantar', obdobie: 'paleogen', vek: 50, skala: 0.3, obrazok: 'nalez-jantar' },
-  { id: 'tyranosaurus', obdobie: 'krieda', vek: 67, skala: 0.7, kostra: 'tyranosaurus', zivy: 'tyranosaurus' },
-  { id: 'triceratops', obdobie: 'krieda', vek: 67, skala: 0.7, kostra: 'triceratops', zivy: 'triceratops' },
-  { id: 'pteranodon', obdobie: 'krieda', vek: 85, skala: 0.5, zivy: 'pteranodon' },
-  { id: 'stegosaurus', obdobie: 'jura', vek: 150, skala: 0.7, kostra: 'stegosaurus', zivy: 'stegosaurus' },
-  { id: 'brachiosaurus', obdobie: 'jura', vek: 151, skala: 0.6, zivy: 'brachiosaurus' },
+  { id: 'tyranosaurus', obdobie: 'krieda', vek: 67, skala: 0.7, kost: true, kostra: 'tyranosaurus', zivy: 'tyranosaurus' },
+  { id: 'triceratops', obdobie: 'krieda', vek: 67, skala: 0.7, kost: true, kostra: 'triceratops', zivy: 'triceratops' },
+  { id: 'pteranodon', obdobie: 'krieda', vek: 85, skala: 0.5, kost: true, zivy: 'pteranodon' },
+  { id: 'stegosaurus', obdobie: 'jura', vek: 150, skala: 0.7, kost: true, kostra: 'stegosaurus', zivy: 'stegosaurus' },
+  { id: 'brachiosaurus', obdobie: 'jura', vek: 151, skala: 0.6, kost: true, zivy: 'brachiosaurus' },
   { id: 'amonit', obdobie: 'jura', vek: 180, skala: 0.8, obrazok: 'nalez-amonit' },
   { id: 'stopa', obdobie: 'trias', vek: 205, skala: 0.8, obrazok: 'nalez-stopa' },
-  { id: 'plateosaurus', obdobie: 'trias', vek: 210, skala: 0.6, zivy: 'plateosaurus' },
-  { id: 'dimetrodon', obdobie: 'perm', vek: 290, skala: 0.7, kostra: 'dimetrodon', zivy: 'dimetrodon' },
+  { id: 'plateosaurus', obdobie: 'trias', vek: 210, skala: 0.6, kost: true, zivy: 'plateosaurus' },
+  { id: 'dimetrodon', obdobie: 'perm', vek: 290, skala: 0.7, kost: true, kostra: 'dimetrodon', zivy: 'dimetrodon' },
   { id: 'pravazka', obdobie: 'karbon', vek: 300, skala: 1 },
-  { id: 'akantostega', obdobie: 'devon', vek: 360, skala: 0.8, zivy: 'praobojzivelnik' },
-  { id: 'pancierova-ryba', obdobie: 'devon', vek: 361, skala: 0.8, zivy: 'pancierova-ryba' },
+  { id: 'akantostega', obdobie: 'devon', vek: 360, skala: 0.8, kost: true, zivy: 'praobojzivelnik' },
+  { id: 'pancierova-ryba', obdobie: 'devon', vek: 361, skala: 0.8, kost: true, zivy: 'pancierova-ryba' },
   { id: 'morsky-skorpion', obdobie: 'silur', vek: 425, skala: 0.9 },
   { id: 'ortoceras', obdobie: 'ordovik', vek: 455, skala: 0.9 },
   { id: 'trilobit', obdobie: 'kambrium', vek: 510, skala: 0.9, zivy: 'trilobit' },
