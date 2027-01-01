@@ -177,6 +177,7 @@ export const en: Texty = {
     hotovoText: 'Your notes and lists will show up on both devices in a moment.',
     zlyhalo: 'Couldn’t connect',
     chyby: {
+      stara_druha_strana: 'The other device has an old version. Update the app there and try again.',
       vyprsane: 'The code expired in the meantime. Show a new one.',
       neplatne: 'The code or the digits aren’t right. Check that both devices have the right screen open.',
       offline: 'One of the devices has no internet.',
@@ -558,6 +559,20 @@ export const en: Texty = {
     bezInternetu: 'There’s no internet. Everything still works, try again later.',
     nezistene: 'Can’t find out right now. Everything still works, try again later.',
     coJeNove: 'What’s new',
+  },
+
+  ochrana: {
+    nadpis: 'New protection',
+    stav: { vypnuta: 'Ready to turn on', caka: 'On, waiting for the family', zapnuta: 'On' },
+    popis: 'Adds a second layer of encryption that also stands up to quantum computers.',
+    body: ['Your notes, shopping lists and recovery code stay as they are.', 'You turn it on once and it can’t be undone.'],
+    najprv: 'Update the app here first:',
+    najprvText: 'Until you do, these devices won’t connect and can’t be erased remotely. Nothing on them gets lost.',
+    zapnut: 'Turn on new protection',
+    maUcet: 'Your account has it',
+    maRodina: 'Your account and the whole family have it',
+    cakaNa: 'The family will follow on its own once these people turn it on:',
+    offline: 'You need internet to turn it on. Try again when you’re online.',
   },
 
   nastavenia: {

@@ -102,6 +102,8 @@ export type KodChyby =
   | 'este_nie_je'
   /** Úložisko neodpovedá: systém ho bežiacej aplikácii odpojil (iPhone, WebKit 277615). Pomôže nové načítanie. */
   | 'ulozisko_odpojene'
+  /** Pri párovaní: na druhom zariadení je verzia, ktorá ochranu 2 nepozná; najprv ju treba aktualizovať. */
+  | 'stara_druha_strana'
   /** Úložisko v zariadení vie čítať až novšia verzia aplikácie; nič sa nezmazalo. */
   | 'novsie_ulozisko'
   | 'ine';
@@ -1494,6 +1496,15 @@ export interface Zariadenie {
    * aktívne aj o týždeň neskôr.
    */
   readonly naposledyVidene?: Cas;
+  /** Beží na ňom verzia, ktorá pozná ochranu 2 (0026). Staršia sa po prechode účtu pripojí až po aktualizácii. */
+  readonly poznaOchranu2: boolean;
+}
+
+/** Ochrana účtu a rodiny (0026): 1 je doterajšia, 2 hybridná. Rastie, nikdy neklesá. */
+export interface StavOchrany {
+  readonly ucet: 1 | 2;
+  /** Pri ochrane 1 členovia, ktorých účet ešte neprešiel; rodina prejde sama, keď nečaká na nikoho. */
+  readonly rodina?: { readonly ochrana: 1 | 2; readonly cakaNa: readonly IdClena[] };
 }
 
 export interface Profil {
@@ -1586,6 +1597,10 @@ export interface Ucet {
   potvrdOdlozenieKodu(): Promise<void>;
   /** Vygeneruje nový kód a starý zneplatní. Potrebuje server. */
   novyZachrannyKod(): Promise<string>;
+
+  readonly ochrana: Sledovane<StavOchrany>;
+  /** Prevedie účet na ochranu 2 (0026 §4.1). Nevratné, údaje sa nemenia. Potrebuje server. */
+  prejdiNaOchranu2(): Promise<void>;
 
   /** Zmaže účet na serveri aj v zariadení. Nevratné. */
   zmazUcet(): Promise<void>;

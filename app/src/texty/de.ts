@@ -177,6 +177,7 @@ export const de: Texty = {
     hotovoText: 'Notizen und Listen erscheinen gleich auf beiden Geräten.',
     zlyhalo: 'Verbinden hat nicht geklappt',
     chyby: {
+      stara_druha_strana: 'Auf dem anderen Gerät ist eine alte Version. Aktualisiere dort die App und versuch es noch einmal.',
       vyprsane: 'Der Code gilt inzwischen nicht mehr. Zeig einen neuen.',
       neplatne: 'Der Code oder die Ziffern stimmen nicht. Prüfe, ob auf beiden Geräten die richtige Seite offen ist.',
       offline: 'Eines der Geräte hat kein Internet.',
@@ -558,6 +559,20 @@ export const de: Texty = {
     bezInternetu: 'Kein Internet. Alles läuft weiter, versuch es später noch einmal.',
     nezistene: 'Das lässt sich gerade nicht prüfen. Alles läuft weiter, versuch es später noch einmal.',
     coJeNove: 'Was ist neu',
+  },
+
+  ochrana: {
+    nadpis: 'Neuer Schutz',
+    stav: { vypnuta: 'Kann eingeschaltet werden', caka: 'An, wartet auf die Familie', zapnuta: 'An' },
+    popis: 'Zur bisherigen Verschlüsselung kommt eine zweite dazu, die auch Quantencomputern standhält.',
+    body: ['Notizen, Einkäufe und der Rettungscode bleiben, wie sie sind.', 'Du schaltest ihn einmal ein, zurück geht es nicht.'],
+    najprv: 'Aktualisiere die App zuerst auch hier:',
+    najprvText: 'Bis dahin verbinden sich diese Geräte nicht und lassen sich nicht aus der Ferne löschen. Auf ihnen geht nichts verloren.',
+    zapnut: 'Neuen Schutz einschalten',
+    maUcet: 'Dein Konto hat ihn',
+    maRodina: 'Dein Konto und die ganze Familie haben ihn',
+    cakaNa: 'Die Familie folgt von selbst, sobald ihn auch diese Personen einschalten:',
+    offline: 'Zum Einschalten brauchst du Internet. Versuch es, wenn du online bist.',
   },
 
   nastavenia: {

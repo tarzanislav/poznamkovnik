@@ -1,4 +1,5 @@
 {
-  "_poznamka": "Odtlačok SHA-256 podpisového certifikátu Androidu. Je verejný (je v každej APK). Vypíše ho skript podpisovy-kluc.ps1; kým je prázdny, ostré vydanie sa preskočí. Po prvom vydaní sa už nikdy nesmie zmeniť (docs/nemenne-hodnoty.md).",
-  "androidSha256": ""
+  "_poznamka": "Verejné časti podpisových kľúčov. `androidSha256`: odtlačok SHA-256 certifikátu prvého kľúča (je v každej APK), podpisuje APK aj verziu pre Windows. `windowsSlhDsa`: verejná časť druhého kľúča, ktorým sa podpisuje len verzia pre Windows. Obe hodnoty vypíše skript podpisovy-kluc.ps1; kým čo len jedna chýba, ostré vydanie sa preskočí. Po prvom vydaní sa už nikdy nesmú zmeniť (docs/nemenne-hodnoty.md).",
+  "androidSha256": "",
+  "windowsSlhDsa": ""
 }

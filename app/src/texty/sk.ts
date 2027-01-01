@@ -179,6 +179,7 @@ export const sk = {
     hotovoText: 'Poznámky a zoznamy sa o chvíľu ukážu na oboch zariadeniach.',
     zlyhalo: 'Pripojenie sa nepodarilo',
     chyby: {
+      stara_druha_strana: 'Na druhom zariadení je stará verzia. Aktualizuj tam aplikáciu a skús to znova.',
       vyprsane: 'Kód medzitým prestal platiť. Ukáž nový.',
       neplatne: 'Kód alebo čísla nesedia. Skontroluj, či je na oboch zariadeniach otvorená správna obrazovka.',
       offline: 'Chýba internet na jednom zo zariadení.',
@@ -565,6 +566,20 @@ export const sk = {
     bezInternetu: 'Nie je internet. Všetko funguje ďalej, skús to neskôr.',
     nezistene: 'Teraz sa to nedá zistiť. Všetko funguje ďalej, skús to neskôr.',
     coJeNove: 'Čo je nové',
+  },
+
+  ochrana: {
+    nadpis: 'Nová ochrana',
+    stav: { vypnuta: 'Môžeš ju zapnúť', caka: 'Zapnutá, čaká na rodinu', zapnuta: 'Zapnutá' },
+    popis: 'K doterajšiemu šifrovaniu pribudne druhé, odolné aj proti kvantovým počítačom.',
+    body: ['Poznámky, nákupy aj záchranný kód ostanú, ako sú.', 'Zapína sa raz a späť sa vrátiť nedá.'],
+    najprv: 'Najprv aktualizuj aplikáciu aj tu:',
+    najprvText: 'Kým to neurobíš, tieto zariadenia sa nepripoja ani sa nedajú na diaľku vymazať. Nič sa v nich nestratí.',
+    zapnut: 'Zapnúť novú ochranu',
+    maUcet: 'Tvoj účet ju má',
+    maRodina: 'Má ju tvoj účet aj celá rodina',
+    cakaNa: 'Rodina sa pridá sama, keď ju zapnú aj:',
+    offline: 'Na zapnutie treba internet. Skús to, keď budeš v sieti.',
   },
 
   nastavenia: {

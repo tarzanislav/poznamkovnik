@@ -787,8 +787,9 @@ async function skuska(semienko: number, kolko: 2 | 4, plan?: Plan, zleUlozisko =
 describe('náhodné zbiehanie', () => {
   const premenne = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
   const od = Number(premenne['SEMIENKO'] ?? 1)
-  // Bežné spustenie berie prvé dve semienka, celok `SEMIENOK=50`. `PLAN` vyberie jediný spôsob behu.
-  const pocet = Number(premenne['SEMIENOK'] ?? 2)
+  // Bežné spustenie berie prvé dve semienka, celok `SEMIENOK=50`. Druhé je v `zbiehanie-2.test.ts`, aby oba bežali naraz:
+  // na pomalom stroji by jeden súbor trval vyše desať minút. `PLAN` vyberie jediný spôsob behu.
+  const pocet = Number(premenne['SEMIENOK'] ?? 1)
   // Celok beží hodiny popri inej práci; limit by ho utol bez toho, aby niečo našiel. Zaseknutú sieť zachytí `zosynchronizovane`.
   const limit = pocet > 2 ? 0 : 900_000
   const plan = premenne['PLAN']

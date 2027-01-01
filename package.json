@@ -15,6 +15,7 @@
     "kontrola": "pnpm run typy && pnpm run test"
   },
   "devDependencies": {
+    "@noble/post-quantum": "0.8.0",
     "fake-indexeddb": "6.2.9",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

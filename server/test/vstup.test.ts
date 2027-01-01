@@ -2,10 +2,11 @@
 import { randomBytes } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
-  cestaPriestoru, cestaSchranky, cestaZachrany, kodujPrepisZachrany, SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, textZachranaPrepis,
+  cestaPriestoru, cestaSchranky, cestaZachrany, kodujPrepisZachrany, NAJDLHSI_PREPIS, SCHRANKA_RAMEC, SCHRANKA_ZATVORENIE, textZachranaPrepis,
 } from '@poznamkovnik/protokol'
 import { predponaAdresy, Tempo } from '../src/adresa'
 import { b, nahodneId, prihlas, sha, Spojenie, spravaZaloz, Ucet, zaloz } from './klient'
+import { Ucet2 } from './klient2'
 import { spustiSkusobnyServer } from './skusobny'
 import type { SkusobnyServer } from './skusobny-typy'
 
@@ -143,10 +144,31 @@ describe('záchranná záloha', () => {
     const u = new Ucet()
     const id = nahodneId()
     expect(await put(id, new Uint8Array(30))).toBe(400)
-    expect(await put(id, new Uint8Array(5_000))).toBe(413)
+    // Zo siete sa číta najviac toľko, koľko má najdlhší platný zápis (formát 2, 0026).
+    expect(await put(id, new Uint8Array(NAJDLHSI_PREPIS))).toBe(400)
+    expect(await put(id, new Uint8Array(NAJDLHSI_PREPIS + 1))).toBe(413)
     expect(await put(id, prepis(u, id, b(randomBytes(72)), Date.now() + 3 * 24 * 3_600_000))).toBe(400)
     expect((await fetch(url + cestaZachrany(id), { method: 'DELETE' })).status).toBe(405)
     expect(await get(id)).toBe(404)
+  })
+
+  it('ochrana 2: tá istá identita zálohu raz prevedie, potom ju starým podpisom ani s iným druhým kľúčom nezmení nikto', async () => {
+    const u = new Ucet()
+    const [u2, zlodej] = [new Ucet2(u), new Ucet2(u)]
+    const id = nahodneId()
+    const [z1, z2] = [b(randomBytes(72)), b(randomBytes(72))]
+    const prepis2 = (kto: Ucet2, zaloha: Uint8Array, cas: number, podpisal = kto) => kodujPrepisZachrany({
+      identitaPk: kto.ucet.identita.pk, identitaPq: kto.kluc.pqPk, cas, zaloha: b(zaloha), podpis: podpisal.kluc.podpis(textZachranaPrepis(id, sha(zaloha), cas, 2)),
+    })
+    expect(await put(id, prepis(u, id, z1, 10))).toBe(204)
+    expect(await put(id, prepis2(new Ucet2(new Ucet()), z2, 20))).toBe(403)
+    expect(await put(id, prepis2(u2, z2, 20, zlodej))).toBe(403)
+    expect(await put(id, prepis2(u2, z2, 20))).toBe(204)
+    expect(await get(id)).toEqual(new Uint8Array(z2))
+    expect(await put(id, prepis(u, id, z1, 30))).toBe(403)
+    expect(await put(id, prepis2(zlodej, new Uint8Array(), 30))).toBe(403)
+    expect(await put(id, prepis2(u2, z1, 20))).toBe(409)
+    expect(await put(id, prepis2(u2, new Uint8Array(), 30))).toBe(204)
   })
 
   it('V8 záchranná záloha sa dá zmazať spolu s účtom', async () => {

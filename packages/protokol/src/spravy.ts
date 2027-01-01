@@ -11,7 +11,9 @@ import { BUDIKY, DLZKA_BALIKA_UPOZORNENIA, hlavickaBudikov, hlavickaBudikyMam, j
 import { ChybaProtokolu, poskodene, velke } from './chyba'
 import { DEN, LIMITY } from './konstanty'
 import { aleboNic, anoNie, bajty, cislo, hex, id, jedno, mapaId, nepovinne, objekt, type Pole, u32, vzor, zoznam } from './polia'
-import { DLZKA_KARTY, DLZKA_NONCE_VYZVY, DLZKA_OSVEDCENIA, DLZKA_PODPISU } from './podpisy'
+import {
+  DLZKA_KARTY, DLZKA_KARTY2, DLZKA_NONCE_VYZVY, DLZKA_OSVEDCENIA, DLZKA_OSVEDCENIA2, DLZKA_PODPISU, DLZKA_PODPISU2,
+} from './podpisy'
 import type { CisloOkruhu, DruhPriestoruNaSieti, IdHex, RolaClena } from './typy'
 import { hlavickaZvonceka, hlavickaZvoncekMam, jeUplnyZvoncek, type SpravaZvoncek, type SpravaZvoncekMam } from './zvoncek'
 
@@ -100,6 +102,11 @@ export interface SpravyKlienta {
   zmaz_prilohu: { readonly id: IdHex }
   /** `vyrok` podľa `kodujZmazPriestor`. Odpoveď: `chyba zmazany_priestor` všetkým spojeniam a zatvorenie. */
   zmaz_priestor: { readonly vyrok: Uint8Array }
+  /**
+   * Prechod súkromného priestoru na ochranu 2 (0026 §4.1). Platí naveky; rovnaká karta poslaná znova je v poriadku.
+   * Odpoveď: `hotovo` a zatvorenie všetkých spojení priestoru, ďalej sa prihlasuje protokolom 2.
+   */
+  povys: { readonly zaznam: Uint8Array }
   /**
    * Predzvesť: v okruhu mám zmeny, ktoré ešte neodišli; `pocet = 0` ju ruší. Posiela sa len serveru, ktorý poslal
    * `predzvesti`. Je to len informácia; bez odpovede.
@@ -259,7 +266,7 @@ export interface SpravyServera {
   /** To isté o zvončeku pridelených pripomienok (0022); server, ktorý ho nepozná, ju nepošle. */
   zvoncek_pripomienky_mam: SpravaZvoncekMam
   /** Riadiaca správa bola vykonaná. */
-  hotovo: { readonly na: 'odovzdaj_okruh' | 'zablokuj' }
+  hotovo: { readonly na: 'odovzdaj_okruh' | 'zablokuj' | 'povys' }
   chyba: {
     readonly kod: KodChybyServera
     /** Na ktorú správu je to odpoveď; chýba, ak sa nedala prečítať. */
@@ -290,8 +297,9 @@ type MenoTela = 'obalky' | 'zaznamy' | 'baliky' | 'upozornenia' | 'zaznam' | 'vy
 const ZOZNAMY: Partial<Record<MenoTela, readonly [number, number]>> = {
   // Veľkosť jednotlivej obálky posudzuje `dekodujObalku`, aby odmietnutie patrilo len jej.
   obalky: [LIMITY.obalokVDavke, LIMITY.ramec],
-  zaznamy: [LIMITY.zaznamovVSprave, LIMITY.zaznam],
-  baliky: [LIMITY.balikovVSprave, LIMITY.balik],
+  // Koľko smie mať ktorý formát, posudzuje jeho čítanie; tu platí väčší z nich.
+  zaznamy: [LIMITY.zaznamovVSprave, LIMITY.zaznam2],
+  baliky: [LIMITY.balikovVSprave, LIMITY.balik2],
   upozornenia: [BUDIKY.naZariadenie, DLZKA_BALIKA_UPOZORNENIA],
 }
 
@@ -308,6 +316,11 @@ const popis = <H extends object>(cisloTypu: number, hlavicka: Pole<H>, telo?: Me
 type Hlavicka<T> = Omit<T, MenoTela>
 
 const okruh: Pole<CisloOkruhu> = jedno(0, 1)
+/** Bajty jednej z dvoch pevných dĺžok: formát ochrany 1 alebo 2. Či sedí s `protokol`, posúdi čítanie formátu. */
+const jednoZ = (dlzka1: number, dlzka2: number): Pole<Uint8Array> => ({
+  doJson: (h) => bajty(h.length === dlzka2 ? dlzka2 : dlzka1).doJson(h),
+  zJson: (j) => bajty(typeof j === 'string' && j.length === Math.ceil((dlzka2 * 4) / 3) ? dlzka2 : dlzka1).zJson(j),
+})
 const stopa = hex(DLZKA_STOPY)
 const verziaAplikacie = vzor(/^\d{1,5}\.\d{1,5}\.\d{1,5}(-[0-9A-Za-z.]{1,20})?$/, 40)
 const rola: Pole<RolaClena> = jedno('hlavny', 'dospely', 'dieta', 'zariadenie')
@@ -316,18 +329,18 @@ const druhPriestoru: Pole<DruhPriestoruNaSieti> = jedno('sukromny', 'rodina')
 const typyKlienta = [
   'ahoj', 'zaloz', 'posli', 'daj', 'clenstvo', 'daj_clenstvo', 'epocha', 'odovzdaj_okruh', 'daj_kluce',
   'zablokuj', 'zmaz_prilohu', 'zmaz_priestor', 'caka', 'budiky', 'zvoncek', 'zazvon', 'videne',
-  'zvoncek_pripomienky', 'pridelene', 'pridelene_videne',
+  'zvoncek_pripomienky', 'pridelene', 'pridelene_videne', 'povys',
 ] as const satisfies readonly TypSpravyKlienta[]
 
 const caka = { okruh, doky: zoznam(id, LIMITY.dokumentovVPredzvesti), pocet: u32, kod: cislo(99) }
 
 const KLIENT: Readonly<Record<TypSpravyKlienta, Popis>> = {
   ahoj: popis(1, objekt<SpravyKlienta['ahoj']>({
-    protokol: u32, aplikacia: verziaAplikacie, osvedcenie: bajty(DLZKA_OSVEDCENIA), podpis: bajty(DLZKA_PODPISU),
+    protokol: u32, aplikacia: verziaAplikacie, osvedcenie: jednoZ(DLZKA_OSVEDCENIA, DLZKA_OSVEDCENIA2), podpis: jednoZ(DLZKA_PODPISU, DLZKA_PODPISU2),
   })),
   zaloz: popis(2, objekt<Hlavicka<SpravyKlienta['zaloz']>>({
-    protokol: u32, aplikacia: verziaAplikacie, druh: druhPriestoru, karta: bajty(DLZKA_KARTY),
-    osvedcenie: bajty(DLZKA_OSVEDCENIA), podpis: bajty(DLZKA_PODPISU),
+    protokol: u32, aplikacia: verziaAplikacie, druh: druhPriestoru, karta: jednoZ(DLZKA_KARTY, DLZKA_KARTY2),
+    osvedcenie: jednoZ(DLZKA_OSVEDCENIA, DLZKA_OSVEDCENIA2), podpis: jednoZ(DLZKA_PODPISU, DLZKA_PODPISU2),
   }), 'zaznamy'),
   posli: popis(3, objekt<Hlavicka<SpravyKlienta['posli']>>({
     cislo: u32, okruh, zostava: nepovinne(anoNie), prilohy: nepovinne(mapaId(zoznam(id, LIMITY.prilohNaDokument), LIMITY.obalokVSprave)),
@@ -349,6 +362,7 @@ const KLIENT: Readonly<Record<TypSpravyKlienta, Popis>> = {
   zvoncek_pripomienky: popis(18, hlavickaZvonceka, 'upozornenia'),
   pridelene: popis(19, objekt<SpravyKlienta['pridelene']>({ komu: zoznam(id, LIMITY.clenovRodiny) })),
   pridelene_videne: popis(20, objekt<SpravyKlienta['pridelene_videne']>({})),
+  povys: popis(21, objekt<Hlavicka<SpravyKlienta['povys']>>({}), 'zaznam'),
 }
 
 const vysledok: Pole<VysledokObalky> = (() => {
@@ -366,7 +380,7 @@ const vysledok: Pole<VysledokObalky> = (() => {
 const vyrokVChybe: Pole<Uint8Array> = {
   doJson: (h) => bajty(h.length).doJson(h),
   zJson: (j) => {
-    if (typeof j !== 'string' || j.length > 400) throw poskodene('výrok')
+    if (typeof j !== 'string' || j.length > 5_000) throw poskodene('výrok')
     return bajty(Math.floor((j.length * 3) / 4)).zJson(j)
   },
 }
@@ -402,7 +416,7 @@ const SERVER: Readonly<Record<TypSpravyServera, Popis>> = {
   budiky_mam: popis(77, hlavickaBudikyMam),
   zvoncek_mam: popis(78, hlavickaZvoncekMam),
   zvoncek_pripomienky_mam: popis(79, hlavickaZvoncekMam),
-  hotovo: popis(74, objekt<SpravyServera['hotovo']>({ na: jedno('odovzdaj_okruh', 'zablokuj') })),
+  hotovo: popis(74, objekt<SpravyServera['hotovo']>({ na: jedno('odovzdaj_okruh', 'zablokuj', 'povys') })),
   chyba: popis(127, objekt<SpravyServera['chyba']>({
     kod: jedno(
       'neznamy_clen', 'zablokovane', 'zmazany_priestor', 'stary_protokol', 'stara_aplikacia', 'existuje', 'plny',
@@ -458,7 +472,7 @@ function dekoduj(cisla: ReadonlyMap<number, readonly [string, Popis]>, ramec: Ui
   if (limit) von[p.telo] = dekodujZoznam(telo, limit[0], limit[1])
   else {
     if (telo.length === 0) throw poskodene('chýba telo správy')
-    if (telo.length > LIMITY.zaznam) throw velke('telo správy')
+    if (telo.length > LIMITY.zaznam2) throw velke('telo správy')
     von[p.telo] = new Uint8Array(telo)
   }
   return von

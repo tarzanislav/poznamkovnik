@@ -575,8 +575,12 @@ export class Prijimac {
       jeFotka(r) && r.spinavy && r.odoslane === undefined && r.vyslane !== true && r.nahrobok === undefined && zmazaneOd(r.hlavicka) !== undefined &&
       this.o.spravca.riadok(r.priestor, r.dok) === r
     if (!neodisla()) return
+    const { spravca } = this.o
     await this.rad.spusti(async () => {
-      if (neodisla() && ![...this.#odlozene.values()].some((x) => x.dok === r.dok)) await this.o.spravca.zabudniUplne(r)
+      // Odstránenie, ktoré sa ešte ukladá alebo sa neuložilo, neplatí: fotka by sa stratila, hoci v zariadení stále je.
+      const d = spravca.otvoreny(r.priestor, r.dok)
+      if (d !== undefined && (d.pokazeny || d.zapisujeSa > 0)) return
+      if (neodisla() && ![...this.#odlozene.values()].some((x) => x.dok === r.dok)) await spravca.zabudniUplne(r)
     })
   }
 

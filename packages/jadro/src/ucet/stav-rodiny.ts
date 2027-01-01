@@ -6,6 +6,7 @@
 import {
   type Bajty,
   type CisloOkruhu,
+  dekodujBalik,
   type IdHex,
   maPravoNaOkruh,
   type RolaClena,
@@ -13,8 +14,8 @@ import {
   type ZaznamClenstva,
 } from '@poznamkovnik/protokol'
 import { jePodstrceny, type KlucOkruhu, otvorBalik, posudBalik, vyrobBalik } from '../sifrovanie/balik'
-import { overKartu } from '../sifrovanie/karta'
-import type { KluceUctu } from '../sifrovanie/kluce'
+import { zakladatelZKarty } from '../sifrovanie/karta'
+import { type KluceUctu, kluceUctu2 } from '../sifrovanie/kluce'
 import { Retaz } from '../sifrovanie/retaz'
 import type { Databaza, RiadokClenstva } from '../ulozisko/databaza'
 import { type KluceRodinnehoOkruhu, pridajKluc, type ZaznamKlucenky } from './klucenka'
@@ -48,7 +49,7 @@ export class StavRodiny {
     const riadky = (await db.citaj(['clenstvo'], (t) => t.vsetky('clenstvo')))
       .filter((r) => r.priestor === kluce.priestor)
       .sort((a, b) => a.n - b.n)
-    const retaz = new Retaz(kluce.priestor, overKartu(kluce.kartaZakladatela).identitaPk)
+    const retaz = new Retaz(kluce.priestor, zakladatelZKarty(kluce.kartaZakladatela))
     const prijate: number[] = []
     for (const r of riadky) {
       // Uložené záznamy sa overujú znova; poškodený zvyšok sa doplní zo servera.
@@ -197,6 +198,8 @@ export class StavRodiny {
         const hlava = this.#kluce.hlava
         if ('chyba' in v) rozpor = `záznam reťaze: ${v.chyba}`
         else if (n === hlava.n && !rovnakeBajty(v.stav.hlava, hlava.odtlacok)) rozpor = 'reťaz nevedie k pripnutej hlave'
+        // Moje Id smie mať v reťazi len moje kľúče. Krivku overila karta, druhý kľúč porovnám s vlastným (0026 §4.2).
+        else if (this.#cudziaKarta(v.stav.clenovia.get(this.ucet.idClena)?.odtlacok)) rozpor = 'v reťazi je pod mojím menom cudzia karta'
         else {
           const pred = nova.clen(v.zaznam.clen)?.rola
           nova.pridaj(bajty)
@@ -214,6 +217,10 @@ export class StavRodiny {
       this.#prijate = [...this.#prijate, ...riadky.map((r) => r.prijate)]
     }
     return { nove, ...(rozpor === undefined ? {} : { rozpor }), ...(medzera ? { medzera } : {}) }
+  }
+
+  #cudziaKarta(odtlacok: Uint8Array | undefined): boolean {
+    return odtlacok !== undefined && !rovnakeBajty(odtlacok, kluceUctu2(this.ucet).odtlacok)
   }
 
   // ───────── Kľúče ─────────
@@ -240,7 +247,13 @@ export class StavRodiny {
     for (const bajty of baliky) {
       let b: ReturnType<typeof otvorBalik>
       try {
-        b = otvorBalik(this.priestor, bajty, this.ucet)
+        // Balík ochrany 2 sa bez reťaze ani neotvorí: kľúče toho, kto ho podpísal, sú v nej.
+        const { ochrana, n } = dekodujBalik(bajty)
+        if (ochrana === 2 && n > this.#retaz.n) {
+          trebaRetaz = true
+          continue
+        }
+        b = otvorBalik(this.priestor, bajty, this.ucet, this.#retaz)
       } catch {
         zle++
         continue
@@ -281,9 +294,10 @@ export class StavRodiny {
 
   /** Balíky daných epoch pre jedného člena; `undefined`, ak na okruh podľa reťaze právo nemá. */
   balikyPre(clen: IdHex, okruh: CisloOkruhu, kluce: readonly KlucOkruhu[]): Bajty[] | undefined {
-    const karta = this.prijemcovia(okruh).includes(clen) ? this.#retaz.karta(clen) : undefined
+    const karta = this.prijemcovia(okruh).includes(clen) ? (this.#retaz.karta2(clen) ?? this.#retaz.karta(clen)) : undefined
     const o = this.#kluce.okruhy[okruh]
     if (karta === undefined || o === undefined || !this.uplna) return undefined
-    return kluce.map((k) => vyrobBalik(this.#retaz, okruh, k, o.semienko, { id: clen, ucetKxPk: karta.ucetKxPk }, this.ucet.identita))
+    const kto = this.#retaz.stav.ochrana === 2 ? kluceUctu2(this.ucet) : this.ucet.identita
+    return kluce.map((k) => vyrobBalik(this.#retaz, okruh, k, o.semienko, karta, kto))
   }
 }

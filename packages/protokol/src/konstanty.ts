@@ -5,6 +5,8 @@ export const VERZIA_PROTOKOLU = 1
 export const VERZIA_OBALKY = 1
 export const VERZIA_KARTY = 1
 export const VERZIA_OSVEDCENIA = 1
+/** Ochrana 2 (0026): protokol, karta aj osvedčenie majú rovnaké číslo ako ochrana. */
+export const VERZIA_OCHRANY2 = 2
 
 /** Cesty synchronizácie; nemenné (docs/nemenne-hodnoty.md). */
 export const CESTY = { priestor: '/s/', schranka: '/k/', priloha: '/p/', odkazy: '/o/' } as const
@@ -54,6 +56,10 @@ export const LIMITY = {
   balikovVSprave: 1_000,
   balik: 1_024,
   zapecatene: 512,
+  /** To isté pri ochrane 2 (0026 §6): karta má 6,6 kB a prechod rodiny nesie kartu každého člena. */
+  zaznam2: 100_000,
+  balik2: 6_144,
+  zapecatene2: 2_048,
   prilohNaDokument: 200,
   clenovRodiny: 12,
   /** Najviac toľko predzvestí dostane jedno zariadenie (0008). */

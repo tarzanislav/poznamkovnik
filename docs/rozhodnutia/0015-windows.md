@@ -80,23 +80,42 @@ Rozhranie je to isté ako v Androide (`BudikyTelefonu`), len jadro celý čas be
 
 ## Aktualizácie
 
-Hotové 29. 12. 2026. Kým v `src-tauri/podpis.json` nie je odtlačok kľúča, aplikácia v „O aplikácii“ povie, že sa sama neobnovuje, a otvorí stránku; s kľúčom sa to zapne samo, bez zmeny kódu.
+Hotové 29. 12. 2026. Kým v `src-tauri/podpis.json` nie sú verejné časti oboch kľúčov, aplikácia v „O aplikácii“ povie, že sa sama neobnovuje, a otvorí stránku; s kľúčmi sa to zapne samo, bez zmeny kódu. Druhý podpis pribudol 31. 12. 2026, skôr než vznikli kľúče a než vyšlo prvé vydanie, preto žiadny prechod netreba.
 
 **Čo človek uvidí.** Prvú inštaláciu urobí ručne. Potom sa aplikácia pýta raz za šesť hodín, novú verziu stiahne potichu (cez pripojenie platené podľa objemu až po súhlase) a ponúkne ju nenápadným pruhom. Keď je okno štvrť hodiny zavreté a nič sa nedeje, vymení sa sama a ostane pri hodinách. Po ťuknutí na „Použiť“ sa ukáže malé okno inštalátora a aplikácia sa znova otvorí. Vždy sa najprv všetko uloží.
 
 | Vec | Rozhodnutie |
 | --- | --- |
-| kľúč | **ten istý, ktorým sa podpisuje APK.** Vlastník nemusí vytvárať, ukladať ani zálohovať druhý a vydanie pre obe aplikácie schvaľuje raz. Pri úniku by sa museli meniť oba aj inak, lebo by boli na tom istom mieste. |
-| čo sa podpisuje | text `poznamkovnik-windows-1`, verzia, veľkosť a SHA-256 inštalátora. Verzia je v podpise, preto sa pravý starší inštalátor nedá vydávať za novší. |
-| kde to je | časť `windows` vo `verzia.json` s certifikátom a podpisom; aplikácia pozná odtlačok certifikátu |
-| čím sa overuje | službami Windows (WinHTTP, CryptoAPI, CNG), asi 800 riadkov aj s testami. `tauri-plugin-updater` by pridal vlastnú sieťovú aj šifrovaciu knižnicu s desiatkami ďalších, chcel by druhý kľúč a verziu v podpise nemá. |
+| podpisy | **dva a platiť musia oba.** Rozhoduje o tom jediná funkcia (`over_podpisy`); keď jeden chýba alebo nesedí, verzia sa neponúkne a nič sa nestiahne. |
+| prvý kľúč | RSA 4096, **ten istý, ktorým sa podpisuje APK** |
+| druhý kľúč | SLH-DSA-SHA2-128s (FIPS 205), **nezávislý**: vlastná náhoda, iná matematika, len pre Windows. Vznikne v tom istom skripte, má spoločné heslo s prvým a vydanie sa ďalej schvaľuje raz. Vlastník navyše zálohuje jeden malý súbor. |
+| čo sa podpisuje | oba kľúče ten istý text: `poznamkovnik-windows-1`, verzia, veľkosť a SHA-256 inštalátora. Verzia je v podpise, preto sa pravý starší inštalátor nedá vydávať za novší. |
+| účel druhého podpisu | kontext SLH-DSA `poznamkovnik-aktualizacia-windows-1`. Podpis tým istým kľúčom na čokoľvek iné ako aktualizácia neplatí. |
+| kde to je | časť `windows` vo `verzia.json`: `certifikat` a `podpis` prvého kľúča, `podpis2` druhého (base64, presne 7 856 bajtov). Aplikácia pozná odtlačok certifikátu a celú verejnú časť druhého kľúča (`podpis.json`). |
+| čím sa overuje | RSA a sťahovanie službami Windows (WinHTTP, CryptoAPI, CNG), asi 800 riadkov aj s testami. `tauri-plugin-updater` by pridal vlastnú sieťovú aj šifrovaciu knižnicu s desiatkami ďalších, chcel by druhý kľúč a verziu v podpise nemá. Druhý podpis overuje knižnica `fips205` (nižšie), lebo že ho vie každý Windows, sa spoľahnúť nedá. |
 | odkiaľ | len `github.com` a jeho úložisko cez HTTPS; každé presmerovanie sa posúdi |
 | prerušenie | pokračuje tam, kde skončilo; zlý súbor sa zmaže a druhý raz nesťahuje |
 | spustenie | súbor sa tesne pred spustením overí znova a kým sa nespustí, nikto ho nemôže zmeniť |
 | nepodarená výmena | spustí sa verzia, ktorá v priečinku je; tú istú novú už sama neskúša, len ponúka |
 | návrat na staršiu | nejde, staršia aplikácia by nemusela rozumieť novším dátam. Opravou je vyššia verzia. |
 
-Podpis sa týka len aktualizácií. Varovanie Windows pri prvej inštalácii neodstráni.
+Podpisy sa týkajú len aktualizácií. Varovanie Windows pri prvej inštalácii neodstránia.
+
+### Knižnica na druhý podpis
+
+`fips205` 0.5.0 z 23. 10. 2026, licencia MIT alebo Apache-2.0, presne pripnutá, zapnutá je jediná sada parametrov. Je len v aplikácii pre Windows. Porovnané 31. 12. 2026:
+
+| | `fips205` 0.5.0 | `slh-dsa` 0.2.0 (RustCrypto) |
+| --- | --- | --- |
+| balíkov v programe aj s ním | 13 | 22 |
+| nových v `Cargo.lock` | 12 | 14 |
+| `unsafe` | vo vlastnom kóde ho zakazuje prekladač | vo vlastnom kóde nie je, zákaz nemá |
+| navyše | nič | čítanie formátov kľúčov (`pkcs8`, `der`), ktoré nepotrebujeme |
+| proti | píše ho jeden autor; verzia 0.5 zmenila rozhranie | verzia 0.2 má štyri týždne, autori píšu, že nebola nezávisle preverená |
+
+Rozhodlo menej závislostí a zákaz `unsafe`; spoločné závislosti na SHA-256 a polia ho používajú pri oboch. O nezávislej previerke sme ani pri `fips205` nič nenašli. Ostatné balíky s týmto podpisom používa málokto alebo prinášajú veľa iných algoritmov. Správnosť preto strážia testy: osem úradných vzoriek NIST (dve platné, šesť pokazených každá inak, `podpis2-acvp.json`) a podpisy z OpenSSL. Overenie trvá menej než milisekundu.
+
+Pri vydaní podpisuje **OpenSSL, ktorý je v Node 24**, takže úloha s kľúčom ďalej neinštaluje žiadnu závislosť. `@noble/post-quantum` je v koreni len na vývoj: testy ním podpis z OpenSSL overia druhou, nezávislou cestou a bežia vďaka nemu aj na Node 22. Verejnú časť druhého kľúča počíta skript vlastníka sám (asi 50 riadkov C#), lebo Windows ju vypočítať nevie; keby sa pomýlil, podpis by nesedel a vydanie by sa zastavilo.
 
 ## Varovanie Windows
 
@@ -124,4 +143,4 @@ Jadro smie bežať v zariadení len raz (0002 §4.1), lístok ho preto neotvára
 
 ## Skúška
 
-`windows.yml` beží na `windows-latest`, bez tajomstiev, na `vyvoj` a ručne: testy Rustu (plán, DPAPI, oznámenie, register, podpis novej verzie), zostavenie, potom `skuska_windows.mjs` dvakrát. Pod novým účtom **bez práv správcu** prejde všetko, pod prihláseným účtom stroja to, na čo treba myš: ponuka pri hodinách a ťuknutie na oznámenie. Skúša sa presne ten inštalátor, ktorý je v prílohe behu; na stránku sa skúška pripája cez ladiace rozhranie WebView2, ktoré zapína premenná prostredia alebo politika stroja, nie zmena aplikácie. Aktualizácia sa skúša na dvoch zostavách navyše: majú kľúč, ktorý vznikne v behu, a vydania si berú z toho istého stroja; inak sú rovnaké ako tá v prílohe. Prvý celý zelený beh je 51672028011: inštalátor má 5,7 MB, program 11,6 MB, pripomienka zaznela do pol sekundy a so zavretým oknom má aplikácia s prehliadačom vnútri asi 150 MB pamäte. Na stroji je počas skúšky vždy deň, inak by ju menili tiché hodiny. Čo sa v nej overuje, je v [zozname testov](../testy-jadra.md) (časť W). Čo sa overiť nedalo, je v závere [návodu](../prevadzka/windows-navod.md).
+`windows.yml` beží na `windows-latest`, bez tajomstiev, na `vyvoj` a ručne: testy Rustu (plán, DPAPI, oznámenie, register, podpis novej verzie), zostavenie, potom `skuska_windows.mjs` dvakrát. Pod novým účtom **bez práv správcu** prejde všetko, pod prihláseným účtom stroja to, na čo treba myš: ponuka pri hodinách a ťuknutie na oznámenie. Skúša sa presne ten inštalátor, ktorý je v prílohe behu; na stránku sa skúška pripája cez ladiace rozhranie WebView2, ktoré zapína premenná prostredia alebo politika stroja, nie zmena aplikácie. Aktualizácia sa skúša na dvoch zostavách navyše: majú oba kľúče, ktoré vzniknú v behu, a vydania si berú z toho istého stroja; inak sú rovnaké ako tá v prílohe. Prvý celý zelený beh je 51672028011: inštalátor má 5,7 MB, program 11,6 MB, pripomienka zaznela do pol sekundy a so zavretým oknom má aplikácia s prehliadačom vnútri asi 150 MB pamäte. Na stroji je počas skúšky vždy deň, inak by ju menili tiché hodiny. Čo sa v nej overuje, je v [zozname testov](../testy-jadra.md) (časť W). Čo sa overiť nedalo, je v závere [návodu](../prevadzka/windows-navod.md).
