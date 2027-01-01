@@ -324,6 +324,30 @@
     justify-content: center;
     gap: 8px;
   }
+  /* Telefón naležato: stôl na celú výšku, ostatné vedľa neho. */
+  @media (max-height: 480px) and (min-width: 600px) {
+    .obal {
+      display: grid;
+      grid-template: 'stol ja' auto 'stol nastroje' 1fr / minmax(0, 1fr) 150px;
+    }
+    .sukno {
+      grid-area: stol;
+    }
+    .ja {
+      grid-area: ja;
+      align-self: start;
+      min-width: 0;
+    }
+    .nastroje {
+      grid-area: nastroje;
+      flex-direction: column;
+      justify-content: end;
+    }
+    .nastroje :global(button) {
+      flex: 0 0 auto;
+      max-width: none;
+    }
+  }
   @keyframes otoc {
     from {
       transform: scaleX(0.04);
