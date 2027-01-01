@@ -46,12 +46,12 @@ export interface Zdroj {
   /** Kto ho vydal. */
   readonly kto: string
   readonly odkaz: string
-  /** Deň overenia, RRRR-MM-DD. */
+  /** Deň overenia, RRRR-MM-DD; `neoverene` sa neukáže a pred vydaním sa musí doplniť. */
   readonly overene: string
 }
 let zdroje: Promise<Readonly<Record<string, readonly Zdroj[]>>> | undefined
 export const nacitajZdroje = async (id: string): Promise<readonly Zdroj[]> =>
-  (await (zdroje ??= subor<Readonly<Record<string, readonly Zdroj[]>>>('zdroje').catch((chyba) => {
+  ((await (zdroje ??= subor<Readonly<Record<string, readonly Zdroj[]>>>('zdroje').catch((chyba) => {
     zdroje = undefined
     throw chyba
-  })))[id] ?? []
+  })))[id] ?? []).filter((z) => z.overene !== 'neoverene')

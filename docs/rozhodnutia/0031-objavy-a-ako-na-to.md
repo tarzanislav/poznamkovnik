@@ -21,6 +21,7 @@ Aktivita je `samostatna: true`, jej kód je v `moduly/hry/<id>/Hra.svelte`. Náz
 ## Fakty a zdroje
 
 - Nič z pamäti. Každý fakt je overený v dôveryhodnom zdroji (úrad, múzeum, vedecká ustanovizeň, encyklopédia) a zdroj je v `obsah/objavy/obj-zdroje.json` s dňom overenia. Text je vlastný, nie prepísaný.
+- Zdroj s `"overene": "neoverene"` ešte nikto nečítal: aplikácia ho neukáže a **pred vydaním nesmie ostať ani jeden**. Zoznam viet na overenie má vlákno A.
 - Čísla, ktoré sa menia alebo sú sporné, sa píšu zaokrúhlene („asi 66 miliónov rokov“) alebo vôbec. Sporné udalosti dejín sa opisujú vecne.
 - **Prvá pomoc** ide len podľa platných odporúčaní a pred vydaním ju číta vlastník. Huby: podľa aplikácie sa na jedenie nezbierajú, je to na každej obrazovke s hubami. Elektrina: do zásuvky sa nesiaha.
 - Odkazy na zdroje otvorí človek sám; aplikácia z nich nič nesťahuje.
