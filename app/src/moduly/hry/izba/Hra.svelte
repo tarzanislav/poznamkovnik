@@ -1025,6 +1025,12 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  /* Dlhé slovo (nemčina) sa rozdelí, nevybehne na susednú dlaždicu. */
+  .vec span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
   .vec canvas {
     width: 74px;
     height: 62px;
