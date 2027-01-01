@@ -140,6 +140,10 @@ const ZVUKY = {
   pumpa: () => (ton(92, 0, 0.16, 0.4, 'sine', 58), sum(0.05, 0.2, 700, 420, 0.1, 0.7)),
   /** hrom v diaľke: hlboké dunenie, ktoré sa odvaľuje */
   hrom: () => (sum(0, 1.9, 130, 48, 2.2, 0.6), sum(0.25, 2.4, 82, 40, 1.9, 0.7), ton(54, 0, 1.3, 0.4, 'sine', 34)),
+  /** kladivo na nákove: jasný zvonivý úder */
+  nakova: () => (klop(190, 0, 1.3), ton(1480, 0, 0.5, 0.2), ton(2310, 0.002, 0.34, 0.14), ton(3720, 0.003, 0.2, 0.08)),
+  /** rozžeravené železo vo vode */
+  para: () => (sum(0, 1.7, 5200, 2300, 0.55, 0.5), sum(0.1, 1.1, 800, 300, 0.5, 0.7)),
   /** rastlinka vyrástla */
   rast: () => [0, 2, 3, 5, 7, 8].forEach((s, i) => marimba(stupen(s), i * 0.075, 0.26, 0.75)),
   prehra: () => [4, 3, 1, 0].forEach((s, i) => marimba(stupen(s) / 2, i * 0.15, 0.42, 0.5)),

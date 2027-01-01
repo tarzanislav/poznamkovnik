@@ -1,0 +1,186 @@
+{
+ "remesla": {
+  "kovac": {
+   "nazov": "Kovář",
+   "nastroj": "Kovadlina a kladivo.",
+   "text": "Kuje železo, dokud žhne. Když vychladne, musí znovu do ohně."
+  },
+  "hrnciar": {
+   "nazov": "Hrnčíř",
+   "nastroj": "Hrnčířský kruh.",
+   "text": "Hlína se točí a ruce ji jen vedou. Pak jde do pece."
+  },
+  "tkac": {
+   "nazov": "Tkadlec",
+   "nastroj": "Člunek.",
+   "text": "Přenáší nit z jedné strany na druhou mezi napnutými nitěmi."
+  },
+  "stolar": {
+   "nazov": "Truhlář",
+   "nastroj": "Hoblík.",
+   "text": "Nožem sebere tenkou hoblinu a prkno zůstane hladké."
+  },
+  "vcelar": {
+   "nazov": "Včelař",
+   "nastroj": "Kuřák.",
+   "text": "Při kouři se včely napijí medu a jsou klidnější."
+  },
+  "mlynar": {
+   "nazov": "Mlynář",
+   "nastroj": "Mlýnské kameny.",
+   "text": "Spodní stojí, horní se točí a mezi nimi se zrno mění v mouku."
+  },
+  "rezbar": {
+   "nazov": "Řezbář",
+   "nastroj": "Dláto.",
+   "text": "Ubírá jím dřevo po kouscích, až zůstane socha."
+  },
+  "kosikar": {
+   "nazov": "Košíkář",
+   "nastroj": "Vrbové proutí.",
+   "text": "Před pletením se namočí, aby se ohýbalo a nelámalo."
+  },
+  "pekar": {
+   "nazov": "Pekař",
+   "nastroj": "Pekařská lopata.",
+   "text": "S dlouhou násadou posune chléb hluboko do horké pece."
+  },
+  "debnar": {
+   "nazov": "Bednář",
+   "nastroj": "Sud s obručemi.",
+   "text": "Drží bez lepidla: prkna sevřou železné obruče."
+  },
+  "sklar": {
+   "nazov": "Sklář",
+   "nastroj": "Sklářská píšťala.",
+   "text": "Dutou trubkou fouká do žhavého skla jako do bubliny."
+  },
+  "obuvnik": {
+   "nazov": "Švec",
+   "nastroj": "Kopyto a kladívko.",
+   "text": "Kopyto má tvar nohy a bota se na něm šije."
+  }
+ },
+ "kviz": [
+  {
+   "id": "q1",
+   "otazka": "Proč kovář kuje železo, dokud žhne?",
+   "moznosti": [
+    "Horké se dá tvarovat",
+    "Vypadá hezčeji",
+    "Je tehdy lehčí"
+   ],
+   "preco": "Studené železo jen zvoní a může prasknout."
+  },
+  {
+   "id": "q2",
+   "otazka": "Co udělá s hlínou pec?",
+   "moznosti": [
+    "Natrvalo ji ztvrdí",
+    "Roztaví ji na vodu",
+    "Po vychladnutí znovu změkne"
+   ],
+   "preco": "Vypálená hlína je keramika. Ve vodě se už nerozmočí."
+  },
+  {
+   "id": "q3",
+   "otazka": "Co je osnova?",
+   "moznosti": [
+    "Nitě napnuté po délce látky",
+    "Barva na látku",
+    "Ozdobný okraj"
+   ],
+   "preco": "Přes osnovu jde křížem druhá nit, říká se jí útek."
+  },
+  {
+   "id": "q4",
+   "otazka": "Z čeho se vyrábí sklo?",
+   "moznosti": [
+    "Hlavně z písku",
+    "Z ledu",
+    "Z průhledné hlíny"
+   ],
+   "preco": "Písek se s dalšími přísadami roztaví při více než tisíci stupních."
+  },
+  {
+   "id": "q5",
+   "otazka": "Co drží dřevěný sud pohromadě?",
+   "moznosti": [
+    "Železné obruče",
+    "Lepidlo",
+    "Hřebíky"
+   ],
+   "preco": "Mokré dřevo navíc nabobtná a spáry se uzavřou."
+  },
+  {
+   "id": "q6",
+   "otazka": "K čemu je na hrnci glazura?",
+   "moznosti": [
+    "Aby nepropouštěl vodu",
+    "Aby byl lehčí",
+    "Aby se nedal rozbít"
+   ],
+   "preco": "Je to tenká vrstva skla, která se v peci rozteče po hlíně."
+  },
+  {
+   "id": "q7",
+   "otazka": "Proč se proutí před pletením namáčí?",
+   "moznosti": [
+    "Aby se ohýbalo a nelámalo",
+    "Aby bylo těžší",
+    "Aby bylo zelené"
+   ],
+   "preco": "Když košík vyschne, zůstane pevný v tvaru, který dostal."
+  },
+  {
+   "id": "q8",
+   "otazka": "Jak vzniká modrotisk?",
+   "moznosti": [
+    "Vzor se zakryje a zbytek látky zmodrá",
+    "Modrou barvou se nakreslí vzor",
+    "Vzor se vyšije modrou nití"
+   ],
+   "preco": "Tam, kam se natiskla ochranná hmota, zůstane látka bílá. Modrotisk je na seznamu dědictví UNESCO."
+  },
+  {
+   "id": "q9",
+   "otazka": "Co dělal dráteník?",
+   "moznosti": [
+    "Opravoval hrnce drátem",
+    "Stavěl ploty",
+    "Vyráběl struny"
+   ],
+   "preco": "Dráteníci ze Slovenska chodili po celé Evropě. Drátenictví je na seznamu dědictví UNESCO."
+  },
+  {
+   "id": "q10",
+   "otazka": "Co je kalení?",
+   "moznosti": [
+    "Rychlé ochlazení rozžhavené oceli",
+    "Čištění železa",
+    "Natírání barvou"
+   ],
+   "preco": "Ocel tím ztvrdne."
+  },
+  {
+   "id": "q11",
+   "otazka": "Kdo byl tovaryš?",
+   "moznosti": [
+    "Vyučený řemeslník, který ještě nebyl mistrem",
+    "Majitel dílny",
+    "Zákazník, který platil předem"
+   ],
+   "preco": "Nejdřív byl člověk učněm, pak tovaryšem a po zkoušce mistrem."
+  },
+  {
+   "id": "q12",
+   "otazka": "Proč jsou džíny zevnitř světlejší?",
+   "moznosti": [
+    "Modré jsou jen nitě osnovy",
+    "Vybledly nošením",
+    "Barvily se jen zvenku"
+   ],
+   "preco": "Útek je bílý a u keprové vazby je vidět hlavně na rubu."
+  }
+ ]
+}

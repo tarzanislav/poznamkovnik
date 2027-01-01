@@ -74,3 +74,7 @@ Obe sú kroky po jednom (`moduly/hry/kroky/Krokovanie.svelte`): kresba, veľký 
 ## Meteorológ
 
 Dielňa počasia (`meteorolog/pocasie.ts`) má jednoduché pravidlá, ktoré idú správnym smerom: oblak vznikne, keď vzduch stúpa, hmla a rosa, keď stojí; výška základne oblakov je 125 m na stupeň rozdielu teploty a rosného bodu. Návod hovorí, že je to zjednodušenie. Krajinu (`scena.ts`) kreslí plátno najviac 30-krát za sekundu; kto má obmedzený pohyb, tomu obloha neblýska. Dúha a slnko nie sú nikdy na jednom obrázku, lebo dúha je vždy oproti slnku. Oblaky (`mraky.ts`) sa počítajú zo šumu bod po bode, každý z desiatich druhov podľa znakov z atlasu. Rady do búrky pred vydaním prečíta vlastník.
+
+## Remeselník
+
+Tri dielne. Hrnčiar (`remeselnik/tocenie.ts`): nádoba je obrys so 48 polomermi, hlina sa nestráca (vyššia je užšia), kresba má skutočné osvetlenie a na pomalom telefóne sama zníži rozlíšenie. Predlohu splní podobnosť od 68 %, tri hviezdy od 86 %. Najviac dvanásť nádob ostáva na polici v zariadení. Tkáč (`tkanie.ts`): väzba 8 × 8 a farby osnovy a útoku; `drzi` nepustí väzbu, v ktorej by niť nebola previazaná. Kováč (`kovanie.ts`): železo sa dá tvarovať od 850 do 1250 °C, tyč sa ohýba po úsekoch. Mená nádob, látok a výrobkov (`h-`, `t-`, `k-`) sú uložené v zariadení a po vydaní sa nemenia.
