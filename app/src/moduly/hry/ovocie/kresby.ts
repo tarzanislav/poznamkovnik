@@ -33,8 +33,10 @@ const KRESBY: Readonly<Record<Ovocie, readonly [string, string]>> = {
 const adresa = (d: Ovocie): string =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><defs>${KRESBY[d][0]}<linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b4e86e"/><stop offset=".55" stop-color="#5cb447"/><stop offset="1" stop-color="#2f8238"/></linearGradient><radialGradient id="s"><stop stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>${KRESBY[d][1]}</svg>`)}`
 
+/** Maľované `hra-ovocie-<id>.webp`, až keď ich je všetkých jedenásť, aby sa v jednej debničke nemiešali s kreslenými. */
+const malovane = OVOCIE.map((d) => obrazokHry(`ovocie-${d}`)).filter((x) => x !== undefined)
 /** Adresy obrázkov v poradí od najmenšieho. */
-export const OBRAZKY_OVOCIA: readonly string[] = OVOCIE.map((d) => obrazokHry(d) ?? adresa(d))
+export const OBRAZKY_OVOCIA: readonly string[] = malovane.length === OVOCIE.length ? malovane : OVOCIE.map(adresa)
 /** Odtieň políčka a farby iskier, v tom istom poradí. */
 export const ODTIENE: readonly number[] = [262, 355, 28, 315, 108, 62, 145, 122, 296, 82, 158]
 export const ISKRY: readonly (readonly string[])[] = [
