@@ -272,6 +272,9 @@
     }
   }
   @media (orientation: landscape) and (max-height: 520px) {
+    .plocha {
+      min-height: 150px;
+    }
     .okno {
       width: 210px;
       min-height: 0;

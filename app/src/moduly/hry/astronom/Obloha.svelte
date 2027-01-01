@@ -501,6 +501,7 @@
   .ovladanie {
     display: grid;
     flex: none;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 10px 14px;
     border-radius: 20px;
@@ -523,6 +524,7 @@
   }
   .tlacidla {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
   }

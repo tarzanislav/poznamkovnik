@@ -231,6 +231,14 @@
     border-radius: 22px;
     line-height: 1.3;
   }
+  @media (max-width: 359px) {
+    .zadanie {
+      grid-template-columns: 64px minmax(0, 1fr);
+    }
+    .zadanie .tl {
+      grid-column: 1 / -1;
+    }
+  }
   .nebo {
     position: relative;
     flex: 1;

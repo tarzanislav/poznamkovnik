@@ -264,6 +264,7 @@
   .paky {
     display: grid;
     flex: none;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 10px 12px;
     border-radius: 22px;

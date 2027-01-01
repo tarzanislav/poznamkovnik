@@ -124,6 +124,12 @@
     color: var(--text);
     cursor: pointer;
   }
+  /* Na najužšom telefóne dostane dlhšie slovo viac miesta, aby sa nezlomilo. */
+  @media (max-width: 359px) {
+    nav button {
+      flex-basis: auto;
+    }
+  }
   nav img,
   nav svg {
     width: 36px;

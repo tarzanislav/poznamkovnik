@@ -412,8 +412,12 @@
     }
     .maly {
       display: grid;
-      width: 210px;
-      padding: 0 12px 0 4px;
+      flex: none;
+      width: min(290px, 42vw);
+      padding: 0 16px 0 4px;
+    }
+    .maly b {
+      font-size: min(1.0625rem, 2.5vw);
     }
     .hore {
       top: 8px;
