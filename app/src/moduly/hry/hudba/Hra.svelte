@@ -439,7 +439,7 @@
     background: linear-gradient(oklch(64% calc(0.15 * var(--cs)) 150), oklch(48% calc(0.13 * var(--cs)) 152));
     box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.45), inset 0 -3px 0 oklch(38% calc(0.11 * var(--cs)) 152), var(--tien-2);
     color: #fff;
-    font-size: var(--p-4);
+    font-size: min(var(--p-4), 6.2vw);
     font-weight: 700;
   }
   .pustit.hra {
@@ -493,8 +493,9 @@
     font-size: 0.875rem;
   }
   /* Telefón: dlhšie slovo (Сохранить, Барабаны) si vezme viac miesta od kratších. */
-  @media (max-width: 479px) {
+  @media (max-width: 479px), (max-height: 520px) and (max-width: 899px) {
     .obal-nastroja,
+    .nastroj button,
     .kapela button {
       flex-basis: auto;
     }
@@ -556,7 +557,7 @@
     }
     .prava {
       flex: 0 1 390px;
-      justify-content: center;
+      justify-content: safe center;
       min-width: 0;
       overflow-y: auto;
       padding: 4px;

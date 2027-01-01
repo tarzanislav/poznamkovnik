@@ -825,4 +825,25 @@
       width: 100%;
     }
   }
+  /* Telefón naležato: širší panel, aby úloha mala menej riadkov a stavby tri stĺpce. */
+  @media (orientation: landscape) and (max-height: 480px) and (max-width: 899px) {
+    .mesto {
+      grid-template-columns: minmax(0, 1fr) clamp(250px, 41%, 300px);
+    }
+    .lista {
+      gap: 8px;
+      min-height: 52px;
+      padding: 5px 10px;
+    }
+    .opis b {
+      font-size: 0.9375rem;
+    }
+    .opis span {
+      font-size: 0.8125rem;
+    }
+    .ponuka canvas {
+      width: 70px;
+      height: 56px;
+    }
+  }
 </style>

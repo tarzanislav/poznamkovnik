@@ -111,4 +111,10 @@
       font-size: var(--p-3);
     }
   }
+  /* Telefón naležato: pás je úzky, vedľa mena sú ešte kamene. */
+  @media (max-height: 500px) and (max-width: 899px) {
+    .meno {
+      font-size: min(var(--p-3), 15.5px);
+    }
+  }
 </style>

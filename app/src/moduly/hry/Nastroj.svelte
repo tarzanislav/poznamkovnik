@@ -80,6 +80,14 @@
       padding-inline: 2px;
     }
   }
+  /* Telefón naležato má nástroje v úzkom stĺpci vedľa plochy, aj pri veľkom písme má ostať slovo celé. */
+  @media (max-height: 500px) and (max-width: 899px) {
+    button {
+      flex-basis: auto;
+      min-width: 44px;
+      padding-inline: 2px;
+    }
+  }
   @media (min-width: 900px) {
     .slovo {
       font-size: min(0.8125rem, 15px);

@@ -339,6 +339,9 @@
       align-self: start;
       min-width: 0;
     }
+    .ja :is(b, .udaj) {
+      font-size: min(var(--p-2), 16px);
+    }
     .nastroje {
       grid-area: nastroje;
       flex-direction: column;
