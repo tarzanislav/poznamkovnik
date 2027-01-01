@@ -52,7 +52,7 @@
     void m
     untrack(() => pas && (pas.scrollLeft = p * ROZSTUP * m))
   })
-  onMount(() => () => (poloha = p))
+  onMount(() => () => (cancelAnimationFrame(let_), (poloha = p)))
 
   function posun() {
     if (!pas) return
