@@ -1210,7 +1210,6 @@ export const de: TextyHier = {
   },
   izba: {
     plocha: 'Zimmer. Mit Tab wählst du ein Stück, mit den Pfeiltasten verschiebst du es, R dreht es, Entf löscht es.',
-    izby: 'Zimmer',
     vyberIzbu: 'Welches Zimmer richten wir ein?',
     mena: { detska: 'Kinderzimmer', obyvacka: 'Wohnzimmer', kuchyna: 'Küche', pracovna: 'Arbeitszimmer', kupelna: 'Bad' },
     noc: 'Nacht',
@@ -1247,7 +1246,7 @@ export const de: TextyHier = {
     vypadlo: (n: number) => `So viele Stücke passten nicht: ${n}. „Zurück“ bringt sie wieder.`,
     svieti: 'an',
     nesvieti: 'aus',
-    sirka: 'Breite',
+    paleta: 'Möbel und Wände',
     subor: 'zimmer',
   },
   dielna: {

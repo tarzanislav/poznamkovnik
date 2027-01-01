@@ -1210,7 +1210,6 @@ export const en: TextyHier = {
   },
   izba: {
     plocha: 'Room. Press Tab to pick an item, arrow keys to move it, R to turn it, Delete to remove it.',
-    izby: 'Rooms',
     vyberIzbu: 'Which room shall we furnish?',
     mena: { detska: 'Kids’ room', obyvacka: 'Living room', kuchyna: 'Kitchen', pracovna: 'Study', kupelna: 'Bathroom' },
     noc: 'Night',
@@ -1247,7 +1246,7 @@ export const en: TextyHier = {
     vypadlo: (n: number) => `Items that did not fit: ${n}. Undo brings them back.`,
     svieti: 'on',
     nesvieti: 'off',
-    sirka: 'Width',
+    paleta: 'Furniture and walls',
     subor: 'room',
   },
   dielna: {

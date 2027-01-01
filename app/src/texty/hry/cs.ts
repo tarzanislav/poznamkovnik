@@ -1210,7 +1210,6 @@ export const cs: TextyHier = {
   },
   izba: {
     plocha: 'Pokoj. Tabulátorem vybereš věc, šipkami ji posuneš, R ji otočí, Delete smaže.',
-    izby: 'Pokoje',
     vyberIzbu: 'Který pokoj zařídíme?',
     mena: { detska: 'Dětský pokoj', obyvacka: 'Obývák', kuchyna: 'Kuchyně', pracovna: 'Pracovna', kupelna: 'Koupelna' },
     noc: 'Noc',
@@ -1247,7 +1246,7 @@ export const cs: TextyHier = {
     vypadlo: (n: number) => `Kolik věcí se nevešlo: ${n}. Vrátí je Zpět.`,
     svieti: 'svítí',
     nesvieti: 'nesvítí',
-    sirka: 'Šířka',
+    paleta: 'Nábytek a stěny',
     subor: 'pokoj',
   },
   dielna: {

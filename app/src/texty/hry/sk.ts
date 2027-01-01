@@ -1212,7 +1212,6 @@ export const sk = {
   },
   izba: {
     plocha: 'Izba. Tabulátorom vyberieš vec, šípkami ju posunieš, R ju otočí, Delete zmaže.',
-    izby: 'Izby',
     vyberIzbu: 'Ktorú izbu zariadime?',
     mena: { detska: 'Detská', obyvacka: 'Obývačka', kuchyna: 'Kuchyňa', pracovna: 'Pracovňa', kupelna: 'Kúpeľňa' },
     noc: 'Noc',
@@ -1249,7 +1248,7 @@ export const sk = {
     vypadlo: (n: number) => `Koľko vecí sa nezmestilo: ${n}. Vráti ich Späť.`,
     svieti: 'svieti',
     nesvieti: 'nesvieti',
-    sirka: 'Šírka',
+    paleta: 'Nábytok a steny',
     subor: 'izba',
   },
   dielna: {

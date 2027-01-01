@@ -723,7 +723,7 @@
 
       </div>
       <div class="paleta">
-        <div class="zalozky" role="group" aria-label={t.izby} bind:this={zalozky}>
+        <div class="zalozky" role="group" aria-label={t.paleta} bind:this={zalozky}>
           {#each ['steny', 'podlaha', 'velkost', ...SKUPINY] as const as z (z)}
             <button type="button" aria-pressed={zalozka === z} onclick={() => ((zalozka = z), zahraj('vyber'))}>{z === 'steny' || z === 'podlaha' || z === 'velkost' ? t[z] : t.skupiny[z]}</button>
           {/each}

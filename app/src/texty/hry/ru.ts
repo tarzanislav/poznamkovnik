@@ -1210,7 +1210,6 @@ export const ru: TextyHier = {
   },
   izba: {
     plocha: 'Комната. Табуляция выбирает вещь, стрелки двигают её, клавиша К поворачивает, клавиша удаления убирает.',
-    izby: 'Комнаты',
     vyberIzbu: 'Какую комнату обставим?',
     mena: { detska: 'Детская', obyvacka: 'Гостиная', kuchyna: 'Кухня', pracovna: 'Кабинет', kupelna: 'Ванная' },
     noc: 'Ночь',
@@ -1247,7 +1246,7 @@ export const ru: TextyHier = {
     vypadlo: (n: number) => `Не поместилось вещей: ${n}. «Назад» вернёт их.`,
     svieti: 'горит',
     nesvieti: 'не горит',
-    sirka: 'Ширина',
+    paleta: 'Мебель и стены',
     subor: 'комната',
   },
   dielna: {
