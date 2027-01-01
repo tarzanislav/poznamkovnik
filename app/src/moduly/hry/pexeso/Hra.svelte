@@ -213,7 +213,9 @@
     height: 38px;
     border-radius: 50%;
     background: color-mix(in oklab, var(--papier), oklch(70% calc(0.145 * var(--cs)) var(--hrac)) 30%);
+    font-size: min(1em, 18px);
     font-weight: 700;
+    line-height: 1;
   }
   .tah .tvar {
     background: var(--papier);

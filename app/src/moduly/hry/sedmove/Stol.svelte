@@ -217,7 +217,9 @@
     height: 30px;
     border-radius: 10px;
     background: var(--f-plocha);
+    font-size: min(1em, 16px);
     font-weight: 700;
+    line-height: 1;
   }
   .tvar img {
     width: 26px;

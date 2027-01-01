@@ -77,6 +77,8 @@
   })
 
   let doska = $state<HTMLElement>()
+  /** Klávesnica a čítačka idú po stavbe zľava doprava a zhora nadol; v poradí vzniku by prezradili dvojice. */
+  const poRade = $derived([...kamene].sort((a, b) => a.y - b.y || a.x - b.x || a.z - b.z))
   const prvok = (id: number) => doska?.querySelector<HTMLElement>(`[data-id="${id}"]`)
 
   const uloz = () => stol.uloz({ stavba, kamene: kamene.map(cisty), vzate: vzate.map(([a, b]) => [cisty(a), cisty(b)] as const), pomoci })
@@ -234,7 +236,7 @@
       style:--bok={bok}
       style:--zdvih="{hrubka}px"
     >
-      {#each kamene as k (k.id)}
+      {#each poRade as k (k.id)}
         {@const volny = volne.has(k.id)}
         <button
           type="button"
