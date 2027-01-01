@@ -4,6 +4,7 @@
 
 import { jadro } from '../../lib/app.svelte'
 import type { Hra } from './rozhranie'
+import { precitaj, zapis } from './ulozene'
 
 export interface Rozohrana {
   readonly stav: unknown
@@ -45,9 +46,35 @@ export function overZaznam(hra: Pick<Hra, 'obtaznosti' | 'volby' | 'hraci'>, x: 
 
 /** Živý záznam pre úvod: hra sa ukladá až pri odchode, keď úvod už stojí. */
 export const zdrojZaznamu = (hra: Hra) => jadro().nastavenia.zariadenie<unknown>(kluc(hra.id), null)
-export const nacitajZaznam = async (hra: Hra): Promise<ZaznamHry> => overZaznam(hra, await jadro().nastavenia.nacitajZariadenie<unknown>(kluc(hra.id), null).catch(() => null))
+/** Hry, ktorých záznam sa nedal prečítať (`undefined`), alebo sa dočítal až počas hry. */
+const neskoro = new Map<string, ZaznamHry | undefined>()
+export async function nacitajZaznam(hra: Hra): Promise<ZaznamHry> {
+  neskoro.delete(hra.id)
+  try {
+    return overZaznam(hra, await precitaj(kluc(hra.id)))
+  } catch {
+    neskoro.set(hra.id, undefined)
+    return {}
+  }
+}
 /** Neúspešný zápis hru neruší: hrá sa ďalej, len sa v nej nedá pokračovať inokedy. */
-export const ulozZaznam = (hra: Hra, z: ZaznamHry): Promise<void> => jadro().nastavenia.nastavZariadenie(kluc(hra.id), z).catch(() => {})
+export async function ulozZaznam(hra: Hra, z: ZaznamHry): Promise<void> {
+  if (!neskoro.has(hra.id)) return zapis(kluc(hra.id), z)
+  try {
+    const stary = neskoro.get(hra.id) ?? overZaznam(hra, await precitaj(kluc(hra.id)))
+    neskoro.set(hra.id, stary)
+    await zapis(kluc(hra.id), spojZaznamy(hra, stary, z))
+  } catch {
+    // Kým sa nevie, čo je uložené, najlepšie výsledky sa neprepíšu.
+  }
+}
+
+/** Nový záznam, ktorý o starom nevedel: lepšie výsledky ostanú a rozohraná hra tiež, ak medzitým nezačala iná. */
+export function spojZaznamy(hra: Pick<Hra, 'vysledok'>, stary: ZaznamHry, novy: ZaznamHry): ZaznamHry {
+  const najlepsie: Record<string, number> = { ...stary.najlepsie }
+  for (const [k, n] of Object.entries(novy.najlepsie ?? {})) if (jeLepsi(hra.vysledok, n, najlepsie[k])) najlepsie[k] = n
+  return { ...stary, ...novy, najlepsie }
+}
 
 /** Pod čím je najlepší výsledok: obťažnosť a voľby, ktoré ho menia. */
 export const klucVysledku = (hra: Pick<Hra, 'volby'>, obtaznost: string, volby: Readonly<Record<string, string>>): string =>

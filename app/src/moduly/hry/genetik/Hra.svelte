@@ -2,7 +2,6 @@
 <!-- Genetik: chov chlpáčikov s ozajstnou dedičnosťou, oprava DNA a kvíz. Dedičnosť je v logika.ts. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import { jadro } from '../../../lib/app.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety, vybuchZ } from '../iskry'
   import { cele, nahodaZo, novyZarodok } from '../nahoda'
@@ -14,6 +13,7 @@
   import Vyhra from '../objavy/Vyhra.svelte'
   import { animuj, pockaj } from '../pohyb'
   import { htxt } from '../texty.svelte'
+  import { uklad } from '../ulozene'
   import { pripravZvuky, zahraj, zahrajSilno } from '../zvuky.svelte'
   import Chlpacik from './Chlpacik.svelte'
   import Luka from './Luka.svelte'
@@ -25,7 +25,6 @@
   }
   const obsah = new Obsah<ObsahGenetika>('genetik')
   const t = $derived(htxt().genetik)
-  const POSTUP = 'm17.genetik'
 
   type Kde = 'uvod' | 'ulohy' | 'chov' | 'dna' | 'kviz' | 'karty'
   let kde = $state<Kde>('uvod')
@@ -55,14 +54,21 @@
     pripravZvuky()
     // Kvíz a kartičky sa stiahnu hneď s aktivitou, aby potom išli aj bez internetu; neúspech povie až ich otvorenie.
     void obsah.priprav().catch(() => {})
-    void jadro().nastavenia.nacitajZariadenie<{ hotove?: unknown; stado?: unknown }>(POSTUP, {}).catch(() => ({}) as { hotove?: unknown; stado?: unknown }).then((x) => {
-      if (x?.hotove && typeof x.hotove === 'object') hotove = Object.fromEntries(Object.entries(x.hotove).filter(([id, h]) => ULOHY_G.some((y) => y.id === id) && [1, 2, 3].includes(h as number))) as Record<string, number>
-      volne = overStado(x?.stado) ?? volne
-    })
+    void postup.nacitaj()
   })
   /** Stádo voľného chovu ostáva v zariadení. */
   let volne: readonly Zviera[] = ['MM Rr Bb Uu CC Hh', 'mm Rr bb Uu Cc HH', 'Mm RR Bb UU Cc Hh'].map((s, id) => ({ id, g: zoSkratky(s), generacia: 0 }))
-  const uloz = () => void jadro().nastavenia.nastavZariadenie(POSTUP, { hotove, stado: volne }).catch(() => {})
+  const postup = uklad('m17.genetik', (ulozene) => {
+    const x = ulozene as { hotove?: unknown; stado?: unknown } | null
+    const stare = Object.entries(x?.hotove && typeof x.hotove === 'object' ? x.hotove : {}).filter((y): y is [string, number] => ULOHY_G.some((q) => q.id === y[0]) && [1, 2, 3].includes(y[1] as number))
+    hotove = { ...hotove, ...Object.fromEntries(stare.map(([id, h]) => [id, Math.max(h, hotove[id] ?? 0)])) }
+    const moje = overStado(x?.stado)
+    if (!moje) return
+    volne = moje
+    // Kto otvoril voľný chov skôr, než sa stádo dočítalo, dostane svoje.
+    if (kde === 'chov' && uloha === undefined) otvorUlohu(undefined)
+  })
+  const uloz = () => void postup.uloz(() => ({ hotove, stado: volne }))
 
   function otvorUlohu(i: number | undefined) {
     uloha = i

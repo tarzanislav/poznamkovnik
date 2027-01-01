@@ -2,7 +2,6 @@
 <!-- Hydraulika: nad zemou zariadenia, pod ňou potrubie, ktoré si človek skladá. Počíta logika.ts, úlohy sú v ulohy.ts. -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
-  import { jadro } from '../../../lib/app.svelte'
   import { vzhlad } from '../../../lib/vzhlad.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
@@ -12,6 +11,7 @@
   import { malyPohyb } from '../pohyb'
   import type { Stol } from '../rozhranie'
   import { htxt } from '../texty.svelte'
+  import { uklad } from '../ulozene'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import Diel from './Diel.svelte'
   import { bez, DRUHY, type Druh, type Hrana, kluc, krok, type Krok, naDoske, naHrane, naPolicku, oprav, otoc, overPotrubie, podRozvadzacom, poloz, prepni, praskni, type Prvok, RIADKOV, type Rozvod, STLPCOV, tlakBremena, uzol } from './logika'
@@ -27,11 +27,13 @@
 
   const t = $derived(htxt().hydraulika)
   const u = $props.id()
-  const POSTUP = 'm17.hydraulika.postup'
   const KROK = 1 / 60
   const [X, Y] = [(x: number) => 50 + x * 100, (y: number) => 315 + y * 82]
 
   let hotove = $state.raw<readonly string[]>([])
+  const postup = uklad('m17.hydraulika.postup', (x) => {
+    if (Array.isArray(x)) hotove = [...new Set([...hotove, ...x.filter((i): i is string => typeof i === 'string')])]
+  })
   let kde = $state<Kde>('mapa')
   let potrubia: Record<string, readonly Prvok[]> = {}
   let prvky = $state.raw<readonly Prvok[]>([])
@@ -68,9 +70,7 @@
       }
       if (s.kde === 'volny' || (typeof s.kde === 'number' && ULOHY_H[s.kde])) otvor(s.kde)
     }
-    void jadro().nastavenia.nacitajZariadenie<unknown>(POSTUP, []).catch(() => []).then((x) => {
-      if (Array.isArray(x)) hotove = [...new Set([...hotove, ...x.filter((i): i is string => typeof i === 'string')])]
-    })
+    void postup.nacitaj()
   })
 
   function uloz() {
@@ -161,7 +161,7 @@
     vyhra = true
     if (!hotove.includes(id)) {
       hotove = [...hotove, id]
-      void jadro().nastavenia.nastavZariadenie(POSTUP, hotove).catch(() => {})
+      void postup.uloz(() => hotove)
     }
     await tick()
     zahrajSilno('vyhra', [30, 50, 30])

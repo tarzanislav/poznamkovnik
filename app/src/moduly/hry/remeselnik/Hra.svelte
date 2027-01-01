@@ -2,12 +2,12 @@
 <!-- Remeselník: hrnčiar, tkáč, kováč, hra s nástrojmi a kvíz. Čo človek vyrobí, ostane na polici v zariadení. -->
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { jadro } from '../../../lib/app.svelte'
   import Kviz from '../objavy/Kviz.svelte'
   import MapaUloh from '../objavy/MapaUloh.svelte'
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { htxt } from '../texty.svelte'
+  import { uklad } from '../ulozene'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import Hrnciar from './Hrnciar.svelte'
   import { MENA_VYROBKOV } from './kovanie'
@@ -22,7 +22,6 @@
 
   const obsah = new Obsah<ObsahRemesiel>('remeselnik')
   const t = $derived(htxt().remeselnik)
-  const POSTUP = 'm17.remeselnik'
   type Kde = 'uvod' | 'hrnciar' | 'tkac' | 'kovac' | 'nastroje' | 'kviz' | 'polica'
   let kde = $state<Kde>('uvod')
   /** Poradie úlohy v dielni; −1 je voľná dielňa, `undefined` zoznam úloh. */
@@ -46,14 +45,16 @@
     const farba = (f: unknown) => (typeof f === 'number' && GLAZURY[f] ? f : 0)
     return [{ n, g: farba(k.g), z: (Array.isArray(k.z) ? k.z : []).filter((q) => q && DRUHY.includes(q.druh) && typeof q.y === 'number').slice(0, 12).map((q) => ({ druh: q.druh, farba: farba(q.farba), y: Math.min(1, Math.max(0, q.y)) })) }]
   }
-  const uloz = () => void jadro().nastavenia.nastavZariadenie(POSTUP, { hotove, polica }).catch(() => {})
+  const postup = uklad('m17.remeselnik', (ulozene) => {
+    const x = ulozene as { hotove?: unknown; polica?: unknown } | null
+    if (Array.isArray(x?.hotove)) hotove = [...new Set([...hotove, ...x.hotove.filter((i): i is string => typeof i === 'string' && i.length < 40)])]
+    if (Array.isArray(x?.polica)) polica = [...x.polica.flatMap(overKusok), ...polica].slice(-NA_POLICI)
+  })
+  const uloz = () => void postup.uloz(() => ({ hotove, polica }))
   onMount(() => {
     pripravZvuky()
     obsah.priprav().then(() => (stav = 'je'), (chyba: unknown) => (console.error(chyba), (stav = 'zlyhalo')))
-    void jadro().nastavenia.nacitajZariadenie<{ hotove?: unknown; polica?: unknown }>(POSTUP, {}).catch(() => ({}) as { hotove?: unknown; polica?: unknown }).then((x) => {
-      if (Array.isArray(x?.hotove)) hotove = [...new Set([...hotove, ...x.hotove.filter((i): i is string => typeof i === 'string' && i.length < 40)])]
-      if (Array.isArray(x?.polica)) polica = [...x.polica.flatMap(overKusok), ...polica].slice(-NA_POLICI)
-    })
+    void postup.nacitaj()
   })
   function splnil(id: string) {
     if (!hotove.includes(id)) hotove = [...hotove, id]

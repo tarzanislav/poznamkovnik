@@ -1,17 +1,15 @@
 // SPDX-License-Identifier: MPL-2.0
 // Postup v Historikovi: hviezdy kôl, rekord hry bez konca a hotové výjavy. Len v tomto zariadení.
 
-import { jadro } from '../../../lib/app.svelte'
+import { uklad } from '../ulozene'
 import { KOLA, VYJAVY } from './logika'
 
-const KLUC = 'm17.historik'
 interface Postup {
   readonly kola: Readonly<Record<string, number>>
   readonly rekord: number
   readonly vyjavy: readonly string[]
 }
 let stav = $state.raw<Postup>({ kola: {}, rekord: 0, vyjavy: [] })
-let priprava: Promise<void> | undefined
 
 /** Čo nie je postup, sa zahodí. */
 export function cistyPostup(x: unknown): Postup {
@@ -22,12 +20,18 @@ export function cistyPostup(x: unknown): Postup {
     vyjavy: Array.isArray(o.vyjavy) ? VYJAVY.map((v) => v.id as string).filter((v) => (o.vyjavy as unknown[]).includes(v)) : [],
   }
 }
+const ulozene = uklad('m17.historik', (x) => {
+  const u = cistyPostup(x)
+  const kola = { ...u.kola }
+  for (const [k, h] of Object.entries(stav.kola)) kola[k] = Math.max(h, kola[k] ?? 0)
+  stav = { kola, rekord: Math.max(u.rekord, stav.rekord), vyjavy: [...new Set([...u.vyjavy, ...stav.vyjavy])] }
+})
 const zapis = (x: Postup) => {
   stav = x
-  void jadro().nastavenia.nastavZariadenie(KLUC, x).catch(() => {})
+  void ulozene.uloz(() => stav)
 }
 export const postup = {
-  priprav: (): Promise<void> => (priprava ??= jadro().nastavenia.nacitajZariadenie<unknown>(KLUC, {}).catch(() => ({})).then((x) => void (stav = cistyPostup(x)))),
+  priprav: ulozene.nacitaj,
   get kola() {
     return stav.kola
   },

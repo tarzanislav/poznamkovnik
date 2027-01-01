@@ -10,21 +10,54 @@ import { oznam, oznamChybu } from '../../../lib/toasty.svelte'
 import { txt } from '../../../lib/vzhlad.svelte'
 import { platforma } from '../../../platforma'
 import { htxt } from '../texty.svelte'
+import { precitaj, zapis } from '../ulozene'
 
 const kluc = (id: string) => `m17.${id}`
-export const nacitaj = (id: string): Promise<unknown> => jadro().nastavenia.nacitajZariadenie<unknown>(kluc(id), null).catch(() => null)
+/** Kresby, o ktorých už vieme, čo je z nich uložené, a čítania, ktoré ešte bežia. */
+const zname = new Set<string>()
+const citania = new Map<string, Promise<unknown>>()
+/** `null`, keď nič uložené nie je alebo sa to nedá prečítať; cez neprečítané však `ukladac` nič nezapíše. */
+export function nacitaj(id: string): Promise<unknown> {
+  zname.delete(id)
+  const citanie = precitaj(kluc(id)).then(
+    (x) => (zname.add(id), x),
+    () => null,
+  )
+  citania.set(id, citanie)
+  return citanie
+}
 
 /** Zapisuje po chvíli pokoja; pri odchode zo stránky hneď, lebo telefón ju môže uspať. */
 export function ukladac(id: string): { zmena(stav: () => unknown): void; hned(): void } {
   let caka: (() => unknown) | undefined
   let casovac: ReturnType<typeof setTimeout> | undefined
+  let [stara, povedane] = [false, false]
   const hned = () => {
     clearTimeout(casovac)
     casovac = undefined
-    const stav = caka?.()
+    const stav = caka
     caka = undefined
+    if (!stav) return
     // Neúspešný zápis kreslenie neruší, len sa v ňom nedá pokračovať inokedy.
-    if (stav !== undefined) void jadro().nastavenia.nastavZariadenie(kluc(id), stav).catch(() => {})
+    if (zname.has(id)) void zapis(kluc(id), stav())
+    else void poPrecitani(stav)
+  }
+  /** Telefón ešte číta, alebo mu čítanie zlyhalo: staršia kresba má prednosť pred novou, ktorá o nej nevie. */
+  async function poPrecitani(stav: () => unknown) {
+    await citania.get(id)
+    if (!zname.has(id) && !stara) {
+      try {
+        if ((await precitaj(kluc(id))) === null) zname.add(id)
+        else stara = true
+      } catch {
+        // Skúsi sa to znova pri ďalšej zmene.
+      }
+      if (!zname.has(id) && !povedane) {
+        povedane = true
+        oznamChybu()
+      }
+    }
+    if (zname.has(id)) await zapis(kluc(id), stav())
   }
   return {
     zmena(stav) {

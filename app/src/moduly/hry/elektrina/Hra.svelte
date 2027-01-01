@@ -3,13 +3,13 @@
      polička, meranie a postup. -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
-  import { jadro } from '../../../lib/app.svelte'
   import { vzhlad } from '../../../lib/vzhlad.svelte'
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
   import Nastroj from '../Nastroj.svelte'
   import type { Stol } from '../rozhranie'
   import { htxt } from '../texty.svelte'
+  import { uklad } from '../ulozene'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import { bez, cinnost, DRUHY, type Druh, hrany, type Hrana, ide, kluc, naDoske, naHrane, otoc, OTOCNE, overStol, poloz, prepni, type Prvok, RIADKOV, SPINACE, STLPCOV, vymen, zapni } from './logika'
   import Suciastka from './Suciastka.svelte'
@@ -24,9 +24,11 @@
 
   const t = $derived(htxt().elektrina)
   const u = $props.id()
-  const POSTUP = 'm17.elektrina.postup'
 
   let hotove = $state.raw<readonly string[]>([])
+  const postup = uklad('m17.elektrina.postup', (x) => {
+    if (Array.isArray(x)) hotove = [...new Set([...hotove, ...x.filter((i): i is string => typeof i === 'string')])]
+  })
   let kde = $state<Kde>('mapa')
   let stoly: Record<string, readonly Prvok[]> = {}
   let prvky = $state.raw<readonly Prvok[]>([])
@@ -56,9 +58,7 @@
       }
       if (s.kde === 'volny' || (typeof s.kde === 'number' && ULOHY[s.kde])) otvor(s.kde)
     }
-    void jadro().nastavenia.nacitajZariadenie<unknown>(POSTUP, []).catch(() => []).then((x) => {
-      if (Array.isArray(x)) hotove = [...new Set([...hotove, ...x.filter((i): i is string => typeof i === 'string')])]
-    })
+    void postup.nacitaj()
   })
 
   function uloz() {
@@ -103,7 +103,7 @@
     vyhra = true
     if (!hotove.includes(id)) {
       hotove = [...hotove, id]
-      void jadro().nastavenia.nastavZariadenie(POSTUP, hotove).catch(() => {})
+      void postup.uloz(() => hotove)
     }
     await tick()
     zahrajSilno('vyhra', [30, 50, 30])

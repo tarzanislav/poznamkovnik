@@ -3,6 +3,7 @@
 
 import { jadro } from '../../lib/app.svelte'
 import type { Hra } from './rozhranie'
+import { precitaj, zapis } from './ulozene'
 import { najdiHru } from './zoznam'
 
 const KLUC = 'm17.naposledy'
@@ -16,6 +17,9 @@ export const hryNaposledy = (x: unknown): readonly Hra[] => [...new Set(zoznam(x
 
 export const zdrojNaposledy = () => jadro().nastavenia.zariadenie<unknown>(KLUC, [])
 export async function zapisOtvorenie(id: string): Promise<void> {
-  const { nastavenia } = jadro()
-  await nastavenia.nastavZariadenie(KLUC, doplnNaposledy(await nastavenia.nacitajZariadenie<unknown>(KLUC, []).catch(() => []), id)).catch(() => {})
+  try {
+    await zapis(KLUC, doplnNaposledy(await precitaj(KLUC), id))
+  } catch {
+    // Zoznam, ktorý sa nedá prečítať, sa neprepíše jedinou aktivitou.
+  }
 }

@@ -3,7 +3,6 @@
      klávesnica, zvuky a to, čo si hra pamätá. -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
-  import { jadro } from '../../../lib/app.svelte'
   import { vzhlad } from '../../../lib/vzhlad.svelte'
   import { zameraj } from '../../../lib/zameraj'
   import IkonaHry from '../IkonaHry.svelte'
@@ -12,6 +11,7 @@
   import { animuj, malyPohyb } from '../pohyb'
   import type { Stol } from '../rozhranie'
   import { htxt } from '../texty.svelte'
+  import { uklad } from '../ulozene'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import { nakresliIkonu } from './ikona'
   import { kresliSuciastku, nakresliDianie, nakresliStenu, Ozivenie, POHLAD, POKOJ, RAM, rucka } from './kresli'
@@ -35,8 +35,12 @@
   const t = $derived(htxt().dielna)
   const pokoj = malyPohyb()
   /** Hotové levely: index → najmenej použitých súčiastok. Ostávajú aj po „Nová hra“, preto majú vlastné nastavenie. */
-  const POSTUP = 'm17.dielna.postup'
   let hotove = $state.raw<Readonly<Record<string, number>>>({})
+  const postup = uklad('m17.dielna.postup', (x) => {
+    if (typeof x !== 'object' || x === null) return
+    const stare = Object.entries(x as Record<string, number>).filter(([i, n]) => LEVELY[Number(i)] && Number.isFinite(n))
+    hotove = { ...hotove, ...Object.fromEntries(stare.map(([i, n]) => [i, Math.min(n, hotove[i] ?? n)])) }
+  })
 
   let kde = $state<Kde>('mapa')
   let pripravene = $state(false)
@@ -199,7 +203,7 @@
     if (!level || typeof kde !== 'number') return
     vyhra = { menej: stroj.length < level.riesenie.length }
     hotove = { ...hotove, [kde]: Math.min(stroj.length, hotove[kde] ?? 99) }
-    void jadro().nastavenia.nastavZariadenie(POSTUP, hotove).catch(() => {})
+    void postup.uloz(() => hotove)
   }
 
   function pusti() {
@@ -255,11 +259,10 @@
       if (typeof u.stroje === 'object' && u.stroje !== null) stroje = { ...u.stroje }
       volna = { lopta: par(u.lopta) ? u.lopta : VOLNA.lopta, kosik: par(u.kosik) ? u.kosik : VOLNA.kosik }
     }
-    void Promise.all([nacitajObrazkyDielne(), jadro().nastavenia.nacitajZariadenie<unknown>(POSTUP, {}).catch(() => ({}))]).then(([o, postup]) => {
+    void Promise.all([nacitajObrazkyDielne(), postup.nacitaj()]).then(([o]) => {
       if (!zije) return
       obrazky = o.sprajty
       pozadie = o.pozadie
-      if (typeof postup === 'object' && postup !== null) hotove = Object.fromEntries(Object.entries(postup).filter(([i, n]) => LEVELY[Number(i)] && Number.isFinite(n))) as Record<string, number>
       pripravene = true
       const kam = u?.kde
       if (kam === 'volna' || (typeof kam === 'number' && LEVELY[kam] && (kam === 0 || kam in hotove || kam - 1 in hotove))) void otvor(kam)

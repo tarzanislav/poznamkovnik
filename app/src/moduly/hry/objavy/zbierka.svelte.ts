@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 // Zbierka objavov: čo človek v ktorej aktivite objavil. Je len v tomto zariadení. Id objavov sa po vydaní nemenia.
 
-import { jadro } from '../../../lib/app.svelte'
+import { uklad } from '../ulozene'
 
-const KLUC = 'm17.objavy'
 type Objavy = Readonly<Record<string, readonly string[]>>
 
 /** Čo nie je zoznam mien, sa zahodí. */
@@ -13,17 +12,12 @@ export function cisteObjavy(x: unknown): Objavy {
 }
 
 let objavy = $state.raw<Objavy>({})
-let priprava: Promise<void> | undefined
-
-export const pripravZbierku = (): Promise<void> =>
-  (priprava ??= jadro()
-    .nastavenia.nacitajZariadenie<unknown>(KLUC, {})
-    .catch(() => ({}))
-    .then((x) => {
-      const ulozene = cisteObjavy(x)
-      // Čo človek objavil, kým sa čítalo, sa nestratí.
-      objavy = { ...ulozene, ...Object.fromEntries(Object.entries(objavy).map(([k, v]) => [k, [...new Set([...(ulozene[k] ?? []), ...v])]])) }
-    }))
+const ulozene = uklad('m17.objavy', (x) => {
+  const u = cisteObjavy(x)
+  // Čo človek objavil, kým sa čítalo, sa pridá k tomu, čo už mal.
+  objavy = { ...u, ...Object.fromEntries(Object.entries(objavy).map(([k, v]) => [k, [...new Set([...(u[k] ?? []), ...v])]])) }
+})
+export const pripravZbierku = ulozene.nacitaj
 
 export const zbierka = {
   objavene: (aktivita: string): readonly string[] => objavy[aktivita] ?? [],
@@ -32,7 +26,7 @@ export const zbierka = {
   objav(aktivita: string, vec: string): boolean {
     if (this.ma(aktivita, vec)) return false
     objavy = { ...objavy, [aktivita]: [...(objavy[aktivita] ?? []), vec] }
-    void jadro().nastavenia.nastavZariadenie(KLUC, objavy).catch(() => {})
+    void ulozene.uloz(() => objavy)
     return true
   },
 }
