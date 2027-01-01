@@ -78,7 +78,7 @@
   }
   .tien img {
     height: 190px;
-    filter: grayscale(1) brightness(1.4) opacity(0.2);
+    filter: brightness(0) opacity(0.15);
   }
   ul {
     display: flex;
