@@ -6,6 +6,7 @@
   import { Obsah } from '../objavy/obsah.svelte'
   import Obrazovka from '../objavy/Obrazovka.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
+  import { obrazokHry } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { pripravZvuky, zahraj } from '../zvuky.svelte'
   import Dennik from './Dennik.svelte'
@@ -14,7 +15,6 @@
   import NaMieru from './NaMieru.svelte'
   import Pomoc from './Pomoc.svelte'
   import Pozorovanie from './Pozorovanie.svelte'
-  import Vtak from './Vtak.svelte'
   import { zahodListy } from './vtak'
   import { type IdVtaka, ktoJeTu, OBDOBIA, obdobieDna, type ObsahOrnitologa, PROSTREDIA, type Prostredie, ULOHY, VTAKY, vtakId } from './vtaky'
 
@@ -76,9 +76,10 @@
           </button>
         {/each}
       </div>
-      <div class="casti">
-        {#each [['dennik', 'sykorka', t.dennik, t.najdenych(najdene, VTAKY.length)], ['hlasy', 'drozd', t.hlasy, ''], ['mieru', 'volavka', t.mieru, t.najdenych(splnene, ULOHY.length)], ['kviz', 'sova', htxt().objavy.kviz, ''], ['pomoc', 'vrabec', t.pomoc, '']] as const as [druh, id, meno, kolko] (druh)}
-          <button type="button" class="cast" onclick={() => chod({ druh })}><span class="vtak"><Vtak {id} /></span><span class="meno"><b>{meno}</b>{#if kolko}<i>{kolko}</i>{/if}</span></button>
+      <!-- Maľované vtáky na maľovanej lúke; všetkých päť, aby rad pôsobil ako celok. -->
+      <div class="casti" style:--les="url({obrazokHry('les')})">
+        {#each [['dennik', 'sykorka', t.dennik, t.najdenych(najdene, VTAKY.length)], ['hlasy', 'drozd', t.hlasy, ''], ['mieru', 'kacica', t.mieru, t.najdenych(splnene, ULOHY.length)], ['kviz', 'mysiarka', htxt().objavy.kviz, ''], ['pomoc', 'vrabec', t.pomoc, '']] as const as [druh, id, meno, kolko], i (druh)}
+          <button type="button" class="cast" onclick={() => chod({ druh })}><span class="vtak" style:--i={i}><img src={obrazokHry(`vtak-${id}`)} alt="" draggable="false" /></span><span class="meno"><b>{meno}</b>{#if kolko}<i>{kolko}</i>{/if}</span></button>
         {/each}
       </div>
     {:else if kde.druh === 'pozorovanie'}
@@ -215,11 +216,21 @@
   }
   .vtak {
     display: grid;
-    place-items: center;
-    background:
-      radial-gradient(60% 50% at 30% 16%, rgb(255 255 255 / 0.8), transparent),
-      linear-gradient(#cde5f2, #e6efcf);
+    place-items: end center;
+    padding-bottom: 5px;
+    background: var(--les) calc(var(--i) * 25%) 40% / auto 170% #cfe3b4;
     filter: var(--cf);
+  }
+  :global([data-rezim='noc']) .vtak {
+    background-color: #6f8a78;
+    background-blend-mode: multiply;
+  }
+  .vtak img {
+    width: 62px;
+    height: 62px;
+    object-fit: contain;
+    object-position: 50% 100%;
+    filter: drop-shadow(0 3px 2px rgb(30 45 10 / 0.4));
   }
   .cast .meno {
     padding: 8px 10px;
@@ -256,8 +267,9 @@
     .vtak {
       height: 110px;
     }
-    .vtak > :global(*) {
-      width: 110px;
+    .vtak img {
+      width: 92px;
+      height: 92px;
     }
   }
 </style>

@@ -312,7 +312,8 @@
     "Hľadá v ňom larvy",
     "Brúsi si zobák"
    ],
-   "preco": "Bubnovanie je jeho pieseň. Potravu hľadá tichším ďobaním."
+   "preco": "Bubnovanie je jeho pieseň. Potravu hľadá tichším ďobaním.",
+   "obrazok": "vtak-datel"
   },
   {
    "id": "kedykrmit",
@@ -322,7 +323,8 @@
     "Celé leto",
     "Na jar, keď majú mláďatá"
    ],
-   "preco": "V zime sa potrava hľadá ťažko. Mláďatá potrebujú hmyz, nie semená."
+   "preco": "V zime sa potrava hľadá ťažko. Mláďatá potrebujú hmyz, nie semená.",
+   "obrazok": "vtak-sykorka"
   },
   {
    "id": "nekrmit",
@@ -332,7 +334,8 @@
     "Slnečnicové semienka",
     "Nesolený loj"
    ],
-   "preco": "Soľ vtákom škodí a chlieb im nedá, čo v zime potrebujú."
+   "preco": "Soľ vtákom škodí a chlieb im nedá, čo v zime potrebujú.",
+   "obrazok": "vtak-stehlik"
   },
   {
    "id": "mlada",
@@ -372,7 +375,8 @@
     "Podľa červenej hrude",
     "Podľa zeleného chvosta"
    ],
-   "preco": "Modré pierka s čiernymi prúžkami nemá žiadny iný náš vták."
+   "preco": "Modré pierka s čiernymi prúžkami nemá žiadny iný náš vták.",
+   "obrazok": "vtak-sojka"
   },
   {
    "id": "rychly",
@@ -392,7 +396,8 @@
     "Zalieva mladé stromy",
     "Odháňa srnky"
    ],
-   "preco": "Na zimu si ich schová veľmi veľa a všetky nikdy nenájde."
+   "preco": "Na zimu si ich schová veľmi veľa a všetky nikdy nenájde.",
+   "obrazok": "vtak-sojka"
   },
   {
    "id": "hlava",
@@ -402,7 +407,8 @@
     "Bolí ju krk",
     "Chce nás vystrašiť"
    ],
-   "preco": "Oči má veľké a pevne uložené, preto sa pozerá celou hlavou."
+   "preco": "Oči má veľké a pevne uložené, preto sa pozerá celou hlavou.",
+   "obrazok": "vtak-mysiarka"
   },
   {
    "id": "bocian",
@@ -412,7 +418,8 @@
     "Hvízda",
     "Húka"
    ],
-   "preco": "Páry sa klopaním vítajú na hniezde."
+   "preco": "Páry sa klopaním vítajú na hniezde.",
+   "obrazok": "vtak-bocian"
   }
  ]
 }

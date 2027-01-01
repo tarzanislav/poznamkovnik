@@ -453,7 +453,8 @@
     "Eins",
     "Fünf"
    ],
-   "preco": "Zwei lange über den Augen und ein kurzes auf der Nase."
+   "preco": "Zwei lange über den Augen und ein kurzes auf der Nase.",
+   "obrazok": "tvor-triceratops"
   },
   {
    "id": "ostne",
@@ -463,7 +464,8 @@
     "Auf der Nase",
     "An den Knien"
    ],
-   "preco": "Vier Stacheln am Schwanzende und zwei Reihen Platten auf dem Rücken."
+   "preco": "Vier Stacheln am Schwanzende und zwei Reihen Platten auf dem Rücken.",
+   "obrazok": "tvor-stegosaurus"
   },
   {
    "id": "rex",
@@ -473,7 +475,8 @@
     "Fünf",
     "Acht"
    ],
-   "preco": "Und der ganze Arm war nur etwa einen Meter lang."
+   "preco": "Und der ganze Arm war nur etwa einen Meter lang.",
+   "obrazok": "tvor-tyranosaurus"
   },
   {
    "id": "pteranodon",

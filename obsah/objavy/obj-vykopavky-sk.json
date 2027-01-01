@@ -453,7 +453,8 @@
     "Jeden",
     "Päť"
    ],
-   "preco": "Dva dlhé nad očami a jeden krátky na nose."
+   "preco": "Dva dlhé nad očami a jeden krátky na nose.",
+   "obrazok": "tvor-triceratops"
   },
   {
    "id": "ostne",
@@ -463,7 +464,8 @@
     "Na nose",
     "Na kolenách"
    ],
-   "preco": "Štyri ostne na konci chvosta a na chrbte dva rady platní."
+   "preco": "Štyri ostne na konci chvosta a na chrbte dva rady platní.",
+   "obrazok": "tvor-stegosaurus"
   },
   {
    "id": "rex",
@@ -473,7 +475,8 @@
     "Päť",
     "Osem"
    ],
-   "preco": "A celá ruka mala len asi meter."
+   "preco": "A celá ruka mala len asi meter.",
+   "obrazok": "tvor-tyranosaurus"
   },
   {
    "id": "pteranodon",

@@ -312,7 +312,8 @@
     "Er sucht darin Larven",
     "Er schärft den Schnabel"
    ],
-   "preco": "Das Trommeln ist sein Gesang. Auf Futtersuche klopft er leiser."
+   "preco": "Das Trommeln ist sein Gesang. Auf Futtersuche klopft er leiser.",
+   "obrazok": "vtak-datel"
   },
   {
    "id": "kedykrmit",
@@ -322,7 +323,8 @@
     "Den ganzen Sommer",
     "Im Frühling, wenn sie Junge haben"
    ],
-   "preco": "Im Winter ist Futter schwer zu finden. Junge brauchen Insekten, keine Körner."
+   "preco": "Im Winter ist Futter schwer zu finden. Junge brauchen Insekten, keine Körner.",
+   "obrazok": "vtak-sykorka"
   },
   {
    "id": "nekrmit",
@@ -332,7 +334,8 @@
     "Sonnenblumenkerne",
     "Ungesalzener Talg"
    ],
-   "preco": "Salz schadet Vögeln, und Brot gibt ihnen nicht, was sie im Winter brauchen."
+   "preco": "Salz schadet Vögeln, und Brot gibt ihnen nicht, was sie im Winter brauchen.",
+   "obrazok": "vtak-stehlik"
   },
   {
    "id": "mlada",
@@ -372,7 +375,8 @@
     "An der roten Brust",
     "Am grünen Schwanz"
    ],
-   "preco": "Blaue Federn mit schwarzen Streifen hat bei uns kein anderer Vogel."
+   "preco": "Blaue Federn mit schwarzen Streifen hat bei uns kein anderer Vogel.",
+   "obrazok": "vtak-sojka"
   },
   {
    "id": "rychly",
@@ -392,7 +396,8 @@
     "Er gießt junge Bäume",
     "Er vertreibt Rehe"
    ],
-   "preco": "Für den Winter versteckt er sehr viele und findet nie alle wieder."
+   "preco": "Für den Winter versteckt er sehr viele und findet nie alle wieder.",
+   "obrazok": "vtak-sojka"
   },
   {
    "id": "hlava",
@@ -402,7 +407,8 @@
     "Ihm tut der Hals weh",
     "Er will uns erschrecken"
    ],
-   "preco": "Seine großen Augen sitzen fest, darum schaut er mit dem ganzen Kopf."
+   "preco": "Seine großen Augen sitzen fest, darum schaut er mit dem ganzen Kopf.",
+   "obrazok": "vtak-mysiarka"
   },
   {
    "id": "bocian",
@@ -412,7 +418,8 @@
     "Er pfeift",
     "Er heult"
    ],
-   "preco": "Die Paare begrüßen sich auf dem Nest mit Klappern."
+   "preco": "Die Paare begrüßen sich auf dem Nest mit Klappern.",
+   "obrazok": "vtak-bocian"
   }
  ]
 }

@@ -352,7 +352,8 @@
     "Wasser",
     "Wärme"
    ],
-   "preco": "Er keimt in dunkler Erde aus seinem eigenen Vorrat. Licht braucht er erst danach."
+   "preco": "Er keimt in dunkler Erde aus seinem eigenen Vorrat. Licht braucht er erst danach.",
+   "obrazok": "slnecnica-4"
   },
   {
    "id": "vcela",
@@ -382,7 +383,8 @@
     "Lamellen",
     "Nichts, da ist er glatt"
    ],
-   "preco": "Röhrlinge haben Röhren; Fliegenpilz, Champignon und Täubling haben Lamellen."
+   "preco": "Röhrlinge haben Röhren; Fliegenpilz, Champignon und Täubling haben Lamellen.",
+   "obrazok": "titul-huby"
   },
   {
    "id": "mak",

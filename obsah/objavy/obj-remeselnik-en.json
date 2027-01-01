@@ -70,7 +70,8 @@
     "It looks nicer",
     "It is lighter then"
    ],
-   "preco": "Cold iron only rings and may crack."
+   "preco": "Cold iron only rings and may crack.",
+   "obrazok": "remeslo-kovac"
   },
   {
    "id": "q2",
@@ -80,7 +81,8 @@
     "Melts it into water",
     "It turns soft again after cooling"
    ],
-   "preco": "Fired clay is ceramic. Water can no longer soften it."
+   "preco": "Fired clay is ceramic. Water can no longer soften it.",
+   "obrazok": "remeslo-hrnciar"
   },
   {
    "id": "q3",
@@ -90,7 +92,8 @@
     "Dye for cloth",
     "A decorative edge"
    ],
-   "preco": "A second thread crosses the warp. It is called the weft."
+   "preco": "A second thread crosses the warp. It is called the weft.",
+   "obrazok": "remeslo-tkac"
   },
   {
    "id": "q4",
@@ -100,7 +103,8 @@
     "Ice",
     "Clear clay"
    ],
-   "preco": "Sand and other ingredients melt at over a thousand degrees."
+   "preco": "Sand and other ingredients melt at over a thousand degrees.",
+   "obrazok": "remeslo-sklar"
   },
   {
    "id": "q5",
@@ -110,7 +114,8 @@
     "Glue",
     "Nails"
    ],
-   "preco": "Wet wood also swells and closes the gaps."
+   "preco": "Wet wood also swells and closes the gaps.",
+   "obrazok": "remeslo-debnar"
   },
   {
    "id": "q6",
@@ -130,7 +135,8 @@
     "To make them heavier",
     "To make them green"
    ],
-   "preco": "When the basket dries, it stays firm in the shape it was given."
+   "preco": "When the basket dries, it stays firm in the shape it was given.",
+   "obrazok": "remeslo-kosikar"
   },
   {
    "id": "q8",

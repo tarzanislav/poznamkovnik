@@ -1,15 +1,21 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
-<!-- Obrázok vtáka do karty: maľovaný hra-<id>.webp, kým nie je, kresba z kódu na tom istom mieste a v tej istej veľkosti. -->
-<script lang="ts">
+<!-- Obrázok vtáka do karty: kresba z kódu. Maľovaný hra-vtak-<id>.webp ju nahradí na tom istom mieste, až keď ho budú mať
+     všetky vtáky; v denníku a pri hádaní by inak boli vedľa seba dva štýly. -->
+<script lang="ts" module>
   import { obrazokHry } from '../obrazky'
+  import { type IdVtaka, VTAKY } from './vtaky'
+
+  const VSETCI = VTAKY.every((v) => obrazokHry(`vtak-${v.id}`))
+</script>
+
+<script lang="ts">
   import { kresliPodstavec } from './podstavec'
   import { zarad } from './rad'
   import { PLOCHA } from './stetec'
   import { kresliSediaceho } from './vtak'
-  import type { IdVtaka } from './vtaky'
 
   let { id, tien = false, popis = '' }: { id: IdVtaka; /** Len obrys: ešte ho nikto nenašiel. */ tien?: boolean; popis?: string } = $props()
-  const maluj = $derived(obrazokHry(id) ?? obrazokHry(`vtak-${id}`))
+  const maluj = $derived(VSETCI ? obrazokHry(`vtak-${id}`) : undefined)
 
   function nakresli(c: HTMLCanvasElement) {
     let zive = true
@@ -49,6 +55,18 @@
     width: 100%;
     aspect-ratio: 1;
     object-fit: contain;
+  }
+  /* Maľovaný vták vypĺňa celý štvorec a má okolo 220 bodov; kresba má okraj už v sebe. */
+  img {
+    box-sizing: border-box;
+    max-width: 124px;
+    margin: auto;
+    padding: 5px;
+  }
+  @media (min-resolution: 2.5dppx) {
+    img {
+      max-width: 90px;
+    }
   }
   .tien {
     filter: brightness(0) opacity(0.22);

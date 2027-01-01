@@ -453,7 +453,8 @@
     "One",
     "Five"
    ],
-   "preco": "Two long ones above the eyes and a short one on the nose."
+   "preco": "Two long ones above the eyes and a short one on the nose.",
+   "obrazok": "tvor-triceratops"
   },
   {
    "id": "ostne",
@@ -463,7 +464,8 @@
     "On its nose",
     "On its knees"
    ],
-   "preco": "Four spikes at the end of the tail, and two rows of plates on the back."
+   "preco": "Four spikes at the end of the tail, and two rows of plates on the back.",
+   "obrazok": "tvor-stegosaurus"
   },
   {
    "id": "rex",
@@ -473,7 +475,8 @@
     "Five",
     "Eight"
    ],
-   "preco": "And the whole arm was only about a metre long."
+   "preco": "And the whole arm was only about a metre long.",
+   "obrazok": "tvor-tyranosaurus"
   },
   {
    "id": "pteranodon",

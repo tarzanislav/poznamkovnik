@@ -352,7 +352,8 @@
     "Water",
     "Warmth"
    ],
-   "preco": "It sprouts in dark soil from the supplies inside it. It needs light only later."
+   "preco": "It sprouts in dark soil from the supplies inside it. It needs light only later.",
+   "obrazok": "slnecnica-4"
   },
   {
    "id": "vcela",
@@ -382,7 +383,8 @@
     "Gills",
     "Nothing, it is smooth"
    ],
-   "preco": "Boletes have tubes; fly agarics, field mushrooms and brittlegills have gills."
+   "preco": "Boletes have tubes; fly agarics, field mushrooms and brittlegills have gills.",
+   "obrazok": "titul-huby"
   },
   {
    "id": "mak",
