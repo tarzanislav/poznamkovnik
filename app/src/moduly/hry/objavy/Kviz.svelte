@@ -8,6 +8,7 @@
   import { obrazokHry } from '../obrazky'
   import { htxt } from '../texty.svelte'
   import { zahraj } from '../zvuky.svelte'
+  import { ukazDalej } from './dalej'
   import { type Otazka, pripravKviz } from './kviz'
 
   let { otazky, pocet = 6, hotovo }: { otazky: readonly Otazka[]; pocet?: number; /** Späť na aktivitu; dostane počet správnych. */ hotovo: (spravne: number, spolu: number) => void } = $props()
@@ -53,7 +54,7 @@
           {/each}
         </div>
         <div aria-live="polite">{#if vybrana !== undefined}<p class="preco"><b>{o.moznosti[vybrana]!.spravna ? t.spravne : t.skoro}</b> {o.preco}</p>{/if}</div>
-        {#if vybrana !== undefined}<button type="button" class="tl hlavne siroke" {@attach (b: HTMLElement) => b.focus({ preventScroll: true })} onclick={dalej}>{kde + 1 < kviz.length ? t.dalej : t.vysledok}</button>{/if}
+        {#if vybrana !== undefined}<button type="button" class="tl hlavne siroke" {@attach ukazDalej} onclick={dalej}>{kde + 1 < kviz.length ? t.dalej : t.vysledok}</button>{/if}
       </section>
     {/key}
   {:else}

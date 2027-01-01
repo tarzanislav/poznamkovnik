@@ -5,6 +5,7 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
   import { nahodaZo, novyZarodok, zamiesaj } from '../nahoda'
+  import { ukazDalej } from '../objavy/dalej'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
@@ -64,7 +65,7 @@
     <section class="harok otazka">
       <p class="hlavicka"><span>{t.ktory}</span><span class="cisla">{kolo + 1}/{KOL}</span></p>
       <div class="moznosti">{#each moznosti as o (o)}<button type="button" disabled={!!vybrany} class:dobre={vybrany && o === teraz} class:zle={vybrany === o && o !== teraz} onclick={() => hadaj(o)}>{@render nazov(o)}</button>{/each}</div>
-      {#if vybrany}<p class="text" role="status">{obsah.oblaky[teraz].text}</p><button type="button" class="tl hlavne" {@attach (b: HTMLElement) => b.focus({ preventScroll: true })} onclick={dalej}>{htxt().objavy.dalej}</button>{/if}
+      {#if vybrany}<p class="text" role="status">{obsah.oblaky[teraz].text}</p><button type="button" class="tl hlavne" {@attach ukazDalej} onclick={dalej}>{htxt().objavy.dalej}</button>{/if}
     </section>
   {:else if poradie.length > 0}
     <section class="harok otazka vysledok"><h2 class="cisla">{spravne}/{KOL}</h2><p class="text">{t.hadanieHotove}</p><div class="dvojica"><button type="button" class="tl" onclick={() => (hra = false)}>{t.atlas}</button><button type="button" class="tl hlavne" onclick={zacni}>{htxt().objavy.esteRaz}</button></div></section>

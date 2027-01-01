@@ -4,6 +4,7 @@
   import { untrack } from 'svelte'
   import { konfety } from '../iskry'
   import { nahodaZo, novyZarodok, zamiesaj } from '../nahoda'
+  import { ukazDalej } from '../objavy/dalej'
   import { obrazokHry } from '../obrazky'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { htxt } from '../texty.svelte'
@@ -42,7 +43,7 @@
     <div class="moznosti">{#each s.moznosti as c (c)}<button type="button" disabled={!!vybrane} class:dobre={vybrane && c === s.c} class:zle={vybrane === c && c !== s.c} onclick={() => hadaj(c)}>{obsah.remesla[c].nazov}</button>{/each}</div>
     {#if vybrane}
       <div class="pribeh">{#if obrazokHry(s.c)}<img src={obrazokHry(s.c)} alt="" />{/if}<p role="status"><b>{obsah.remesla[s.c].nastroj}</b> {obsah.remesla[s.c].text}</p></div>
-      <button type="button" class="tl hlavne" {@attach (b: HTMLElement) => b.focus({ preventScroll: true })} onclick={dalej}>{htxt().objavy.dalej}</button>
+      <button type="button" class="tl hlavne" {@attach ukazDalej} onclick={dalej}>{htxt().objavy.dalej}</button>
     {/if}
   </section>
 {:else}

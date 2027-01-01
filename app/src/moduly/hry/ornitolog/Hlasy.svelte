@@ -5,6 +5,7 @@
   import IkonaHry from '../IkonaHry.svelte'
   import { konfety } from '../iskry'
   import { nahodaZo, novyZarodok, zamiesaj } from '../nahoda'
+  import { ukazDalej } from '../objavy/dalej'
   import { htxt } from '../texty.svelte'
   import { zahraj, zvuk } from '../zvuky.svelte'
   import { ID_HLASOV, type IdHlasu } from './hlasy'
@@ -78,7 +79,7 @@
           {/each}
         </div>
         <div aria-live="polite">{#if vybrany}<p class="preco"><b>{vybrany === k.id ? o.spravne : o.skoro}</b> {obsah.hlasy[k.id]}</p>{/if}</div>
-        {#if vybrany}<button type="button" class="tl hlavne siroke" {@attach (b: HTMLElement) => b.focus({ preventScroll: false })} onclick={dalej}>{kde + 1 < KOL ? o.dalej : o.vysledok}</button>{/if}
+        {#if vybrany}<button type="button" class="tl hlavne siroke" {@attach ukazDalej} onclick={dalej}>{kde + 1 < KOL ? o.dalej : o.vysledok}</button>{/if}
       </section>
     {/key}
   {:else}
@@ -225,8 +226,10 @@
     gap: 6px;
     align-items: center;
     justify-content: center;
+    min-width: 0;
     min-height: 44px;
-    padding: 4px 8px;
+    padding: 4px;
+    font-size: min(1rem, 4.5vw);
     font-weight: 600;
     line-height: 1.15;
   }

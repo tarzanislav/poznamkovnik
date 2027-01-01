@@ -4,6 +4,7 @@
   import { untrack } from 'svelte'
   import { konfety } from '../iskry'
   import { nahodaZo, novyZarodok, zamiesaj } from '../nahoda'
+  import { ukazDalej } from '../objavy/dalej'
   import { htxt } from '../texty.svelte'
   import { zahraj, zahrajSilno } from '../zvuky.svelte'
   import ObrazOblaku from './ObrazOblaku.svelte'
@@ -54,7 +55,7 @@
     <p class="hlavicka"><span>{s.znaky}</span><span class="cisla">{kolo + 1}/{hra.length}</span></p>
     <p class="pytaj">{t.coPride}</p>
     <div class="moznosti">{#each s.rada as i (i)}<button type="button" disabled={vybrana !== undefined} class:dobre={vybrana !== undefined && i === 0} class:zle={vybrana === i && i !== 0} onclick={() => hadaj(i)}>{s.moznosti[i]}</button>{/each}</div>
-    {#if vybrana !== undefined}<p role="status">{s.preco}</p><button type="button" class="tl hlavne" {@attach (b: HTMLElement) => b.focus({ preventScroll: true })} onclick={dalej}>{htxt().objavy.dalej}</button>{/if}
+    {#if vybrana !== undefined}<p role="status">{s.preco}</p><button type="button" class="tl hlavne" {@attach ukazDalej} onclick={dalej}>{htxt().objavy.dalej}</button>{/if}
   </section>
 {:else}
   <section class="harok otazka vysledok"><h2 class="cisla">{spravne}/{hra.length}</h2><p>{t.predpovedHotova}</p><div class="dvojica"><button type="button" class="tl" onclick={hotovo}>{t.dost}</button><button type="button" class="tl hlavne" onclick={() => ((hra = nove()), (kolo = spravne = 0))}>{htxt().objavy.esteRaz}</button></div></section>
