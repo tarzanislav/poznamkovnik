@@ -93,7 +93,7 @@
   }
   h2 {
     padding: 0 8px 6px;
-    font-size: var(--p-4);
+    font-size: min(var(--p-4), 8vw);
   }
   /* Rad presahuje okraj, aby bolo vidno, že sa dá posunúť. */
   .rad {

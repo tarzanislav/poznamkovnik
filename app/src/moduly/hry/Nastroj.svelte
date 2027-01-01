@@ -63,8 +63,8 @@
     font-size: 0.75rem;
     font-weight: 700;
   }
-  /* Na najužšom telefóne dostane dlhšie slovo širšie tlačidlo, aby sa nezlomilo. */
-  @media (max-width: 359px) {
+  /* Na najužšom telefóne a pri veľkom písme dostane dlhšie slovo širšie tlačidlo, aby sa nezlomilo. */
+  @media (max-width: 359px), (max-width: 20em) {
     button {
       flex-basis: auto;
       min-width: 44px;

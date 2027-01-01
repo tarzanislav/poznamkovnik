@@ -203,6 +203,13 @@
     font: inherit;
     text-align: left;
   }
+  /* Pri veľkom písme ide text pod kresbu, aby mal celú šírku. */
+  .situacie button {
+    flex-wrap: wrap;
+  }
+  .situacie .popis {
+    flex-basis: 8.5rem;
+  }
   .situacie button:active,
   .kviz:active {
     transform: translateY(1px);
@@ -229,7 +236,7 @@
     line-height: 1.25;
   }
   .popis b {
-    font-size: var(--p-4);
+    font-size: min(var(--p-4), 8vw);
     overflow-wrap: break-word;
     hyphens: auto;
   }

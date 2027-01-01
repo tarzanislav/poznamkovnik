@@ -114,7 +114,8 @@
     flex: 1 1 0;
     gap: 1px;
     justify-items: center;
-    min-width: 0;
+    /* Dlhšie slovo si vezme viac miesta, aby sa nezlomilo. */
+    min-width: min-content;
     max-width: 130px;
     min-height: 58px;
     padding: 4px 0 3px;
@@ -123,12 +124,6 @@
     background: none;
     color: var(--text);
     cursor: pointer;
-  }
-  /* Na najužšom telefóne dostane dlhšie slovo viac miesta, aby sa nezlomilo. */
-  @media (max-width: 359px) {
-    nav button {
-      flex-basis: auto;
-    }
   }
   nav img,
   nav svg {
@@ -139,12 +134,9 @@
     transition: transform var(--pohyb) var(--krivka);
   }
   nav span {
-    max-width: 100%;
-    overflow: hidden;
     font-size: min(0.8125rem, 3.5vw);
     font-weight: 600;
     line-height: 1.15;
-    text-overflow: ellipsis;
   }
   @media (hover: hover) {
     nav button:hover {

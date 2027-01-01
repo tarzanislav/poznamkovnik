@@ -492,7 +492,7 @@
     font-size: 0.875rem;
   }
   /* Najužší telefón: zvieratko nad slovom a dlhšie slovo má širšie tlačidlo. */
-  @media (max-width: 359px) {
+  @media (max-width: 359px), (max-width: 20em) {
     .nastroj {
       gap: 6px;
     }
@@ -507,7 +507,7 @@
       flex-direction: column;
       gap: 0;
       padding: 2px;
-      font-size: 0.8125rem;
+      font-size: min(0.8125rem, 4vw);
     }
     .kapela img {
       width: 36px;

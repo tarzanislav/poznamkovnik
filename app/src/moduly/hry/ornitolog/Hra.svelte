@@ -140,9 +140,10 @@
     background: var(--pero);
     color: var(--na-pere);
   }
+  /* Dva stĺpce, pri veľkom písme jeden. */
   .kraje {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr));
     gap: 10px;
   }
   .kraj {
@@ -192,7 +193,7 @@
   }
   .casti {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(150px, 9.3rem)), 1fr));
     gap: 10px;
   }
   .cast {
@@ -222,6 +223,7 @@
   }
   .cast .meno {
     padding: 8px 10px;
+    font-size: min(1rem, 7vw);
     overflow-wrap: anywhere;
     hyphens: auto;
   }

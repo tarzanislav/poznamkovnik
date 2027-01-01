@@ -142,7 +142,8 @@
   }
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(150px, 47%), 1fr));
+    /* Pri veľkom písme jeden stĺpec. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(min(150px, 47%), 8.6rem)), 1fr));
     gap: 10px;
     margin: 0;
     padding: 0;
@@ -201,7 +202,7 @@
     line-height: 1.25;
   }
   .popis b {
-    font-size: var(--p-3);
+    font-size: min(var(--p-3), 7vw);
     overflow-wrap: break-word;
     hyphens: auto;
   }
