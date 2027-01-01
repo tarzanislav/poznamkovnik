@@ -61,6 +61,9 @@
     void postup.nacitaj()
   })
 
+  // Späť z úlohy ide na zoznam úloh, nie preč z aktivity.
+  $effect(() => stol.vyssie(kde === 'mapa' ? undefined : () => otvor('mapa')))
+
   function uloz() {
     if (kde !== 'mapa') stoly[kde_] = prvky
     stol.uloz({ kde, stoly: { ...stoly } })

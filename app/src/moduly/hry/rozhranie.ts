@@ -77,6 +77,8 @@ export interface Stol<S = unknown> {
   readonly sekund: number
   /** Po každom ťahu (hra v skutočnom čase pri prestávke). Volať sa smie často, zapisuje sa po chvíli. */
   readonly uloz: (stav: S) => void
+  /** Hra so zoznamom úloh sem v úlohe dá, ako sa ide späť na zoznam, a na zozname `undefined`. Poslúchne šípka v hlavičke aj tlačidlo späť v telefóne. */
+  readonly vyssie: (spat: (() => void) | undefined) => void
   /** Koniec hry: obal zmaže rozohranú, porovná najlepší výsledok a po `odklad` ms ukáže výsledok s konfetami. */
   readonly koniec: (v: Vysledok, odklad?: number) => void
 }

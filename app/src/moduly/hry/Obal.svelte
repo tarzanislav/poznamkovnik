@@ -5,7 +5,7 @@
   import type { Clen } from '@poznamkovnik/jadro'
   import { flushSync, onDestroy, tick, untrack } from 'svelte'
   import { jadro } from '../../lib/app.svelte'
-  import { spat } from '../../lib/cesta.svelte'
+  import { otvorVrstvu, spat } from '../../lib/cesta.svelte'
   import { zaznamenajChybu } from '../../lib/chyby'
   import { sleduj } from '../../lib/sleduj.svelte'
   import { txt } from '../../lib/vzhlad.svelte'
@@ -35,6 +35,8 @@
   onDestroy(otvorZvuky())
   let zaznam = $state.raw<ZaznamHry>()
   void Promise.all([untrack(() => nacitajZaznam(hra)), nacitajZvuk()]).then(([z]) => (zaznam = z))
+  // Kto si hru otvoril, hrá ju potom aj bez internetu, hoci na Hrať ešte neťukol. Neúspech povie až ťuknutie.
+  if (navigator.onLine) void untrack(() => hra.nacitaj()).then(ulozKodHry, () => {})
 
   interface Beh {
     readonly cislo: number
@@ -56,6 +58,11 @@
   let skoncene = $state(false)
   let sekund = $state(0)
   const bezi = $derived(beh !== undefined && vidno && !prestavka && !pravidla && !skoncene)
+
+  /** O úroveň vyššie vnútri hry (z úlohy na zoznam úloh). */
+  let vyssie = $state.raw<() => void>()
+  const hlbsie = $derived(beh !== undefined && vyssie !== undefined)
+  $effect(() => (hlbsie ? untrack(() => otvorVrstvu(() => vyssie?.())) : undefined))
 
   let stol = $state<HTMLElement>()
   let cakajuce: { readonly stav: unknown } | undefined
@@ -119,6 +126,7 @@
             if (zatvorene) zapisHned()
             else casovac ??= setTimeout(zapisHned, 700)
           },
+          vyssie: (f) => void (moje === cislo && (vyssie = f)),
           koniec: (v, odklad = 900) => void (moje === cislo && skonci(v, odklad)),
         },
       }
@@ -164,6 +172,7 @@
     zapisHned()
     cislo++
     beh = undefined
+    vyssie = undefined
     koniec = undefined
   }
 
@@ -209,7 +218,7 @@
 
 <div class="obal" style:--o={hra.odtien}>
   <header>
-    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => spat('hry')}><Ikona meno="dozadu" /></button>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (beh && vyssie ? vyssie() : spat('hry'))}><Ikona meno="dozadu" /></button>
     <div class="nazov">
       <h1>{nazvy.nazov}</h1>
       {#if beh && nazvy.obtaznosti?.[beh.obtaznost] && !(beh.idHracov.length > 1 && hra.lenSam?.includes('obtaznost'))}<span class="male tlmene">{nazvy.obtaznosti[beh.obtaznost]}</span>{/if}
