@@ -5,7 +5,7 @@ import type { TextyHier } from './sk'
 
 export const de: TextyHier = {
   kategorie: { tvorive: 'Kreativ', klasika: 'Klassiker', logika: 'Logisch denken', karty: 'Karten', pamat: 'Gedächtnis und Wörter', dvaja: 'Zu zweit', staram: 'Unser Garten', akonato: 'So geht’s', objavuj: 'Junge Entdecker' },
-  uvod: { rozohrate: 'Weitermachen', hry: 'Spiele', vsetky: 'Alle', druh: 'Art des Spiels' },
+  uvod: { naposledy: 'Zuletzt', skupiny: 'Bereiche', rozohrate: 'Weitermachen', hry: 'Spiele', vsetky: 'Alle', druh: 'Art des Spiels' },
   obal: {
     hrat: 'Spielen',
     novaHra: 'Neues Spiel',
