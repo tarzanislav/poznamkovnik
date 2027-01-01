@@ -106,6 +106,49 @@ test('R94 fotka odišla, ale potvrdenie sa v zariadení neuložilo; odstránenie
   expect(riadkyFotiek(b, r)).toHaveLength(1)
 })
 
+test('R117 odstránenie neposlanej fotky: keď sa neuložilo, fotka ostane; čo sa do nej zapíše popri mazaní, odíde', async () => {
+  const { a, b, r } = await rodina({ b: 'dospely' })
+  await zosynchronizovane(a, b)
+  a.vypniSiet()
+  const f = await sFotkou(a, rodinny(a), obrazok(6000))
+  const { spravca } = a.jadro
+  const { prijimac } = a.jadro.zlozkaRodiny!
+  const [riadok] = riadkyFotiek(a, r)
+  const kam = { priestor: r, dok: riadok!.dok, okruh: 0, druh: 'fotka' } as const
+  const odstran = (): Promise<unknown> => spravca.pouzi(kam, (d) => spravca.zmen(d, 'fotka', (doc) => doc.getMap('hlavicka').set('zmazane', Date.now())))
+  const { db } = spravca
+  const zapis = db.zapis.bind(db)
+  // Odstránenie sa neuložilo a zariadenie práve vtedy chystá dávku na odoslanie.
+  let zahodene: Promise<void> | undefined
+  db.zapis = (async () => {
+    db.zapis = zapis
+    queueMicrotask(() => void (zahodene = prijimac.zahodNeposlanuFotku(riadok!)))
+    await Promise.resolve()
+    throw new Error('úložisko')
+  }) as typeof db.zapis
+  await expect(pockaj(odstran())).rejects.toThrow()
+  await pockaj(zahodene!)
+  await posun(100)
+  expect(zive(a, r)).toEqual([riadok])
+  expect(await vidi(a, f.id, f.n.id)).toEqual(f.mala)
+  // Druhý raz sa podarí. Kým sa dokument maže z úložiska, niekto ho otvorí znova a zapíše doň.
+  await pockaj(odstran())
+  db.zapis = (async (sklady: never, g: never) => {
+    db.zapis = zapis
+    await new Promise((x) => setTimeout(x, 50))
+    return zapis(sklady, g)
+  }) as typeof db.zapis
+  const maze = prijimac.zahodNeposlanuFotku(riadok!)
+  await posun(10, 10)
+  const otvoreny = spravca.pouzi(kam, async (d) => {
+    await spravca.zmen(d, 'fotka', (doc) => doc.getMap('hlavicka').set('mime', 'image/webp'))
+    return d.riadok
+  })
+  await pockaj(maze)
+  expect(await pockaj(otvoreny)).toBe(spravca.riadok(r, kam.dok))
+  expect(riadkyFotiek(a, r)).toHaveLength(1)
+})
+
 test('R82 presun poznámky s fotkami do rodiny a späť: fotky idú s ňou, z pôvodného miesta zmiznú až s poznámkou', async () => {
   const { s, a, b, r } = await rodina({ b: 'dospely' })
   const f = await sFotkou(a, sukromny(a), obrazok(5000))
