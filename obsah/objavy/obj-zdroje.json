@@ -878,7 +878,7 @@
       "nazov": "História mesta",
       "kto": "Mesto Trnava",
       "odkaz": "https://www.trnava.sk/en/article/history-1",
-      "overene": "neoverene"
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Karlova univerzita",
@@ -935,28 +935,28 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Banícka škola v Banskej Štiavnici",
-      "kto": "Slovenský banský archív",
-      "odkaz": "https://minv.sk/swift_data/source/verejna_sprava/sba/doc/Banicka_skola_BS.pdf",
-      "overene": "neoverene"
+      "nazov": "Banícka a lesnícka akadémia v Banskej Štiavnici 1769 – 1918, katalóg",
+      "kto": "Štátny ústredný banský archív",
+      "odkaz": "https://www.minv.sk/swift_data/source/verejna_sprava/sba/doc/AS.pdf",
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Objav, ktorý uľahčil prácu baníkom",
       "kto": "The Slovak Spectator",
       "odkaz": "https://spectator.sme.sk/c/20461505/discovery-made-hard-mining-work-more-efficient.html",
-      "overene": "neoverene"
+      "overene": "2027-01-01"
     },
     {
-      "nazov": "Mincovňa Kremnica (Kremnické naj)",
-      "kto": "Slovenská agentúra životného prostredia",
-      "odkaz": "https://www.sazp.sk/dokument/f/kremnicke-naj.pdf",
-      "overene": "neoverene"
+      "nazov": "Na Slovensku máme 700-ročný podnik (Mincovňa Kremnica)",
+      "kto": "Pravda",
+      "odkaz": "https://cestovanie.pravda.sk/mesta/clanok/385417-tomu-sa-hovori-firma-na-slovensku-mame-700-rocny-podnik/",
+      "overene": "2027-01-01"
     },
     {
-      "nazov": "Historie školní inspekce",
-      "kto": "Česká školní inspekce",
-      "odkaz": "https://www.csicr.cz/html/2019/Historie_skolni_inspekce/resources/_pdfs_/HISTORIE120_23.pdf",
-      "overene": "neoverene"
+      "nazov": "Povinná školní docházka (Marie Terezie)",
+      "kto": "Česká televize",
+      "odkaz": "https://www.ceskatelevize.cz/porady/11258030360-marie-terezie/12570-casova-osa/69806-povinna-skolni-dochazka/",
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Mária Terézia a školy v Uhorsku 1777",
@@ -1055,10 +1055,10 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Slovenské národné povstanie",
-      "kto": "Ústav pamäti národa",
-      "odkaz": "https://www.upn.gov.sk/data/files/SKL-SNP-SK-151211-web.pdf",
-      "overene": "neoverene"
+      "nazov": "Pomníky, pamätníky a pamätné tabule v Banskej Bystrici",
+      "kto": "Mesto Banská Bystrica",
+      "odkaz": "https://cdn.banskabystrica.sk/2022/09/6336a4e2a8c33-6336a4e2a8c34Publikacia-Pomniky-pamatniky-a-pamatne-tabule-v-Banskej-Bystrici.pdf.pdf",
+      "overene": "2027-01-01"
     },
     {
       "nazov": "VE Day Fact Sheet",
@@ -1079,10 +1079,10 @@
       "overene": "neoverene"
     },
     {
-      "nazov": "Nežná revolúcia",
-      "kto": "Ústav pamäti národa",
-      "odkaz": "https://www.upn.gov.sk/data/files/SKL-NEZNA-SK-web.pdf",
-      "overene": "neoverene"
+      "nazov": "December 1989 at Devín: the fall of the Iron Curtain",
+      "kto": "Hrad Devín, Mestské múzeum v Bratislave",
+      "odkaz": "https://hraddevin.mmb.sk/en/december-1989-at-devin-the-human-chain-and-the-fall-of-the-iron-curtain/",
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Slovakia celebrates the 20th anniversary of the Velvet Split",
@@ -1142,7 +1142,7 @@
       "nazov": "Prvá univerzita na území Slovenska",
       "kto": "The Slovak Spectator",
       "odkaz": "https://spectator.sme.sk/culture-and-lifestyle/c/first-university-on-slovak-territory-was-550-years-ago",
-      "overene": "neoverene"
+      "overene": "2027-01-01"
     },
     {
       "nazov": "Out the Window: a Defenestration in Prague",
@@ -1305,6 +1305,12 @@
       "kto": "University of Waterloo Computer Museum",
       "odkaz": "https://uwaterloo.ca/computer-museum/early-portable-computers",
       "overene": "neoverene"
+    },
+    {
+      "nazov": "Envirorezort si pripomína udalosti pádu železnej opony",
+      "kto": "Ministerstvo životného prostredia SR",
+      "odkaz": "https://www.minzp.sk/spravy/envirorezort-si-pripomina-udalosti-padu-zeleznej-opony.html",
+      "overene": "2027-01-01"
     }
   ],
   "rastliny": [
