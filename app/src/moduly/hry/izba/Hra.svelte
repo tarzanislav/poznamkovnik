@@ -261,7 +261,18 @@
     const q = ram(kus)
     const sirka = farby ? sirkaFarieb : VECI[kus.id].svetlo ? 196 : 148
     const nad = q.y - 58
-    lista = { x: Math.max(4, Math.min(w - sirka - 4, q.x + q.w / 2 - sirka / 2)), y: nad > 4 ? nad : Math.min(v - 58, q.y + q.h + 8) }
+    const y = Math.max(4, Math.min(v - 58, nad > 4 ? nad : q.y + q.h + 8))
+    // Vpravo hore sú tlačidlá dňa a lupy, dole krok späť a uloženie; lišta im uhne do strany.
+    const [od, po] = y < 118 ? [4, w - 62] : y > v - 112 && w - 224 >= sirka ? [112, w - 112] : [4, w - 4]
+    lista = { x: Math.max(od, Math.min(po - sirka, q.x + q.w / 2 - sirka / 2)), y }
+  }
+  /** Klávesnicou sa dá dostať aj na vec mimo priblíženého výrezu, pohľad sa za ňou posunie. */
+  function zameraj(i: number) {
+    vybrany = i
+    if (zoom === 1 || !kresliar) return
+    const q = ram(izba.kusy[i]!)
+    const [x, y] = [q.x + q.w / 2, q.y + q.h / 2]
+    if (x < 30 || x > w - 30 || y < 60 || y > v - 60) pribliz(1, w / 2, v / 2, w / 2 - x, v / 2 - y)
   }
   const sirkaFarieb = $derived(kus ? VECI[kus.id].f.length * 44 + 54 : 0)
   $effect(() => {
@@ -710,7 +721,7 @@
         </div>
         <div class="kusy" role="group" aria-label={t.plocha} bind:this={zoznam}>
           {#each cely as [k, i] (i)}
-            <button type="button" aria-label={popis(k, i)} aria-pressed={vybrany === i} onfocus={() => (vybrany = i)} onclick={() => VECI[k.id].svetlo && prepni(i)} style:left="{(pohlad.x0 + naObrazovke(k)[0] * pohlad.m) / ostrost - 12}px" style:top="{(pohlad.y0 + naObrazovke(k)[1] * pohlad.m) / ostrost - 24}px"></button>
+            <button type="button" aria-label={popis(k, i)} aria-pressed={vybrany === i} onfocus={() => zameraj(i)} onclick={() => VECI[k.id].svetlo && prepni(i)} style:left="{(pohlad.x0 + naObrazovke(k)[0] * pohlad.m) / ostrost - 12}px" style:top="{(pohlad.y0 + naObrazovke(k)[1] * pohlad.m) / ostrost - 24}px"></button>
           {/each}
         </div>
       </div>
