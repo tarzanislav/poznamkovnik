@@ -324,7 +324,7 @@
     if (v === 'hotovo') oznam(t.ulozene)
   }
 
-  const ikonaDielu = (d: Diel) => (p: HTMLCanvasElement) => nakresliDiel(p, d, sada, noc)
+  const ikonaDielu = (d: Diel) => (p: HTMLCanvasElement) => nakresliDiel(p, d, sada)
   const ukazka = (st: Stavba) => (p: HTMLCanvasElement) => {
     const o = Math.min(3, devicePixelRatio || 1)
     if (p.clientWidth > 8) namaluj(p, p.clientWidth * o, p.clientHeight * o, st, noc)
@@ -379,7 +379,7 @@
   {/if}
 
   <div class="policka" role="group" aria-label={t.policka}>
-    {#key `${sada}${noc}`}
+    {#key sada}
       {#each SADA_DIELOV[sada] as d (d)}
         <button type="button" aria-pressed={diel === d && !guma} onclick={() => ((vybrane[sada] = d), (guma = false), zahraj('vyber'))}>
           <canvas {@attach ikonaDielu(d)} aria-hidden="true"></canvas><span>{t.diely[d]}</span>

@@ -48,7 +48,7 @@ function odtien(hex: string, f: readonly [number, number, number]): string {
   return v
 }
 const DEN: Readonly<Record<Strana, readonly [number, number, number]>> = { h: [1.05, 1.03, 0.98], l: [0.98, 0.95, 0.9], p: [0.7, 0.67, 0.75] }
-const NOC: Readonly<Record<Strana, readonly [number, number, number]>> = { h: [0.31, 0.37, 0.62], l: [0.26, 0.31, 0.53], p: [0.17, 0.2, 0.38] }
+const NOC: Readonly<Record<Strana, readonly [number, number, number]>> = { h: [0.42, 0.47, 0.74], l: [0.36, 0.4, 0.64], p: [0.24, 0.28, 0.48] }
 
 const jeBlok = (d: Diel) => popis(d).v === 1 && !popis(d).vrch
 const SVIETI = '#ffcf75'
@@ -60,6 +60,7 @@ export class Kreslic {
   private stlpce: Stlpec[] = []
   private noc = false
   private o!: Obraz
+  private ukazka = false
   constructor(
     readonly k: K,
     /** Šírka políčka v bodoch plátna. */
@@ -151,9 +152,9 @@ export class Kreslic {
   }
 
   /** Diel sám o sebe, bez podložky; strecha dostane pod seba kúsok veže, aby bolo vidieť, kam patrí. */
-  samostatny(d: Diel, sada: Sada, noc: boolean) {
-    this.o = { stavba: [], sada, noc, r: 0 }
-    this.noc = noc
+  samostatny(d: Diel, sada: Sada) {
+    this.o = { stavba: [], sada, noc: false, r: 0 }
+    this.ukazka = true
     const prazdne = Array.from({ length: N * N }, () => 0)
     this.vysky = [...prazdne]
     this.telesa = prazdne
@@ -412,12 +413,12 @@ export class Kreslic {
     for (const [a, b] of PORADIE) {
       let z = 0
       for (const d of this.st(a, b)) {
-        if (d === 'pochoden') this.svetla.push({ a: a + 0.5, b: b + 0.5, z: z + 1.05, r: 3, sila: 0.85, farba: '255,150,58' })
-        if (d === 'lampa') this.svetla.push({ a: a + 0.5, b: b + 0.5, z: z + 1.75, r: 3.1, sila: 0.75, farba: '255,196,110' })
-        if (d === 'terasa') this.svetla.push({ a: a + 0.5, b: b + 0.5, z: z + 0.6, r: 1.5, sila: 0.5, farba: '255,190,105' })
+        if (d === 'pochoden') this.svetla.push({ a: a + 0.5, b: b + 0.5, z: z + 1.05, r: 3, sila: 0.85, farba: '255,138,28' })
+        if (d === 'lampa') this.svetla.push({ a: a + 0.5, b: b + 0.5, z: z + 1.75, r: 3.1, sila: 0.75, farba: '255,166,40' })
+        if (d === 'terasa') this.svetla.push({ a: a + 0.5, b: b + 0.5, z: z + 0.6, r: 1.5, sila: 0.5, farba: '255,160,40' })
         if (d === 'okno' || d === 'biela' || d === 'tehla' || d === 'sklo' || d === 'obchod' || d === 'brana') {
           const [r, sila] = d === 'obchod' ? [2.1, 0.62] : d === 'brana' ? [1.8, 0.5] : [1.5, 0.3]
-          const svetlo = { z: z + 0.45, r, sila, farba: d === 'obchod' ? '255,206,130' : '255,182,92' }
+          const svetlo = { z: z + 0.45, r, sila, farba: d === 'obchod' ? '255,170,48' : '255,150,36' }
           if (this.v(a, b + 1) <= z && z - this.v(a, b + 1) < 1.2) this.svetla.push({ a: a + 0.5, b: b + 1.12, ...svetlo })
           if (this.v(a + 1, b) <= z && z - this.v(a + 1, b) < 1.2) this.svetla.push({ a: a + 1.12, b: b + 0.5, ...svetlo })
         }
@@ -436,6 +437,8 @@ export class Kreslic {
   private osvetli(s: Strana, a: number, b: number, z: number, w: number, h: number) {
     if (!this.noc) return
     const { k } = this
+    // Veľa svetiel na jednom mieste nesmie farbu vypáliť do biela.
+    let spolu = 0
     for (const q of this.svetla) {
       const d = s === 'h' ? (q.z - z) * 0.8 : s === 'l' ? q.b - b - 1 : q.a - a - 1
       if (d < 0.02 || d > q.r) continue
@@ -449,13 +452,14 @@ export class Kreslic {
       }
       if (vidno === 0) continue
       this.rovina(s, s === 'p' ? a + 1 : a, s === 'h' ? b : b + 1, z)
-      const sila = q.sila * (1 - (d / q.r) * 0.75) * vidno
+      const sila = (q.sila * (1 - (d / q.r) * 0.75) * vidno) / (1 + spolu * 1.3)
+      spolu += sila
       const g = k.createRadialGradient(u, v, 0, u, v, R)
       g.addColorStop(0, `rgba(${q.farba},${sila})`)
       g.addColorStop(0.3, `rgba(${q.farba},${sila * 0.48})`)
       g.addColorStop(0.65, `rgba(${q.farba},${sila * 0.13})`)
       g.addColorStop(1, `rgba(${q.farba},0)`)
-      k.globalCompositeOperation = 'lighter'
+      k.globalCompositeOperation = 'color-dodge'
       k.fillStyle = g
       k.fillRect(0, 0, w, h)
       k.globalCompositeOperation = 'source-over'
@@ -730,7 +734,7 @@ export class Kreslic {
   }
   private valecF(hex: string, rx: number): CanvasGradient {
     const g = this.k.createLinearGradient(-rx, 0, rx, 0)
-    const f = (x: number): readonly [number, number, number] => (this.noc ? [0.27 * x, 0.32 * x, 0.55 * x] : [x, 0.97 * x, (x > 0.8 ? 0.91 : 1.02) * x])
+    const f = (x: number): readonly [number, number, number] => (this.noc ? [0.37 * x, 0.41 * x, 0.66 * x] : [x, 0.97 * x, (x > 0.8 ? 0.91 : 1.02) * x])
     for (const [p, x] of [[0, 0.88], [0.28, 1.04], [0.58, 0.88], [0.85, 0.66], [1, 0.6]] as const) g.addColorStop(p, odtien(hex, f(x)))
     return g
   }
@@ -836,7 +840,7 @@ export class Kreslic {
       k.ellipse(0, -0.125 - h / 1.6, Rx, Ry, 0, u1, u0, true)
       k.closePath()
       const f = predny ? 1.0 - 0.38 * ((Math.cos(str) + 1) / 2) : 0.72 + 0.25 * ((Math.cos(str) + 1) / 2)
-      k.fillStyle = odtien('#dfccaa', this.noc ? [0.27 * f, 0.32 * f, 0.55 * f] : [f, 0.97 * f, 0.94 * f])
+      k.fillStyle = odtien('#dfccaa', this.noc ? [0.37 * f, 0.41 * f, 0.66 * f] : [f, 0.97 * f, 0.94 * f])
       k.fill()
       k.beginPath()
       k.ellipse(0, -0.125 - h / 1.6, rx, ry, 0, u0, u1)
@@ -1035,7 +1039,7 @@ export class Kreslic {
     this.obd(this.f('#fbf4e6', s), -0.006, -0.006, 1.012, 1.012)
     this.obd(this.f('#e7dac4', s), -0.006, 0.94, 1.012, 0.066)
     const lit = this.svieti(a, b, z, strana)
-    if (z === 0 && s === 'l' && sused <= 0 && this.st(a - 1, b)[0] !== 'biela') {
+    if (!this.ukazka && z === 0 && s === 'l' && sused <= 0 && this.st(a - 1, b)[0] !== 'biela') {
       this.dvere(s, 0.1)
       this.oknoDomu(s, lit, 0.56, 0.22, 0.3, 0.42)
       return
@@ -1052,7 +1056,7 @@ export class Kreslic {
   }
   private maBalkon(s: Strana, a: number, b: number, z: number, sused: number): boolean {
     const [x, y] = zPohladu(a, b, this.o.r)
-    return z >= 1 && sused < z && zrno(x, y, z, s === 'l' ? 11 : 12) > 0.35
+    return this.ukazka || (z >= 1 && sused < z && zrno(x, y, z, s === 'l' ? 11 : 12) > 0.35)
   }
   private balkon(s: Strana, a: number, b: number, z: number, sused: number) {
     if (!this.maBalkon(s, a, b, z, sused)) return
@@ -1235,9 +1239,9 @@ export class Kreslic {
   private gula(x: number, y: number, r: number, hex: string) {
     const { k } = this
     const g = k.createRadialGradient(x - r * 0.38, y - r * 0.45, r * 0.1, x, y, r * 1.05)
-    g.addColorStop(0, odtien(hex, this.noc ? [0.42, 0.48, 0.72] : [1.3, 1.24, 1.1]))
-    g.addColorStop(0.55, odtien(hex, this.noc ? [0.27, 0.32, 0.55] : [1, 1, 0.95]))
-    g.addColorStop(1, odtien(hex, this.noc ? [0.15, 0.18, 0.36] : [0.62, 0.66, 0.78]))
+    g.addColorStop(0, odtien(hex, this.noc ? [0.56, 0.62, 0.86] : [1.3, 1.24, 1.1]))
+    g.addColorStop(0.55, odtien(hex, this.noc ? [0.38, 0.43, 0.66] : [1, 1, 0.95]))
+    g.addColorStop(1, odtien(hex, this.noc ? [0.21, 0.25, 0.45] : [0.62, 0.66, 0.78]))
     k.fillStyle = g
     k.beginPath()
     k.arc(x, y, r, 0, 7)
@@ -1449,9 +1453,9 @@ export function nakresliOblohu(k: K, w: number, h: number, sada: Sada, noc: bool
     k.fill()
   }
   // Kopce pri hrade, mesto v diaľke pri meste.
-  const vrstvy = noc ? ['rgb(38 42 92 / 0.9)', 'rgb(24 28 68 / 0.95)'] : hrad ? ['rgb(158 200 190 / 0.75)', 'rgb(140 190 140 / 0.8)'] : ['rgb(170 205 216 / 0.7)', 'rgb(190 214 205 / 0.85)']
+  const vrstvy = noc ? ['rgb(38 42 92 / 0.9)', 'rgb(28 32 74)'] : hrad ? ['rgb(158 200 190 / 0.75)', 'rgb(150 196 148)'] : ['rgb(170 205 216 / 0.7)', 'rgb(186 210 196)']
   vrstvy.forEach((f, v) => {
-    const y = h * (0.56 + v * 0.1)
+    const y = h * (0.52 + v * 0.07)
     k.fillStyle = f
     if (hrad || v === 1) {
       k.beginPath()
@@ -1484,7 +1488,7 @@ export function umiestni(w: number, h: number, najvyssie: number): readonly [num
 }
 
 /** Jeden diel do poličky alebo celá stavba na ukážku. */
-export function nakresliDiel(p: HTMLCanvasElement, d: Diel, sada: Sada, noc: boolean): void {
+export function nakresliDiel(p: HTMLCanvasElement, d: Diel, sada: Sada): void {
   const ostrost = Math.min(3, devicePixelRatio || 1)
   const [w, h] = [p.clientWidth * ostrost, p.clientHeight * ostrost]
   if (w < 8) return
@@ -1494,5 +1498,5 @@ export function nakresliDiel(p: HTMLCanvasElement, d: Diel, sada: Sada, noc: boo
   const vys = 0.62 + plocha / 2
   const m = Math.min((w * 0.94) / 1.24, (h * 0.96) / vys)
   const k = new Kreslic(p.getContext('2d')!, m, w / 2, h * 0.98 - m * 0.56)
-  k.samostatny(d, sada, noc)
+  k.samostatny(d, sada)
 }

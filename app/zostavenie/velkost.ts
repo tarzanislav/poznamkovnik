@@ -51,7 +51,8 @@ export const CASTI: readonly Cast[] = [
   // Záhradka má 29 kB aj s textami v piatich jazykoch: celú scénu si maľuje kódom, namiesto obrázkov pozadia.
   // Dielňa má vlastnú fyziku, dvadsať levelov, všetky súčiastky aj stenu kreslené v kóde a texty v piatich jazykoch, spolu
   // 29 kB; ten, kto ju neotvorí, z nej stiahne len texty svojho jazyka (1 kB) a kresbu titulku.
-  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 214 },
+  // Staviteľ kreslí v kóde dve sady dielov, oblohu, tiene aj nočné svetlá a má šesť predlôh: 16 kB, texty v piatich jazykoch 3 kB.
+  { nazov: 'hry', patri: (s, vstupne) => HRY.test(s) && !vstupne.has(s), strop: 233 },
   // 36 obrázkov rastlín a 12 ozdôb Záhradky po 256 bodov má 485 kB; na telefóne sú až 200 bodov široké. Človek stiahne len tie,
   // ktoré v jeho záhrade práve sú.
   { nazov: 'obrázky hier', patri: (s) => OBRAZOK_HRY.test(s), strop: 1390 },
