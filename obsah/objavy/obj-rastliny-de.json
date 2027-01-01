@@ -1,0 +1,397 @@
+{
+ "druhy": {
+  "snezienka": {
+   "nazov": "Kleines Schneeglöckchen",
+   "znak": "Drei lange weiße Blütenblätter, innen drei kürzere mit grünem Fleck.",
+   "kedy": "Februar und März",
+   "preco": "Es blüht sogar, wenn noch Schnee liegt. Seine Kraft steckt in einer Zwiebel unter der Erde.",
+   "jed": "giftig"
+  },
+  "plucnik": {
+   "nazov": "Echtes Lungenkraut",
+   "znak": "Die Blätter haben weiße Flecken, die Blüten sind zugleich rosa und blau.",
+   "kedy": "März bis Mai",
+   "preco": "Seine Blüten wechseln die Farbe: junge sind rosa, ältere werden blau."
+  },
+  "prvosienka": {
+   "nazov": "Echte Schlüsselblume",
+   "znak": "Duftende gelbe Blüten nicken zu einer Seite, der Stängel trägt keine Blätter.",
+   "kedy": "April und Mai",
+   "preco": "Der lateinische Name Primula bedeutet „kleine Erste“: Sie blüht mit als Erste im Frühling."
+  },
+  "pupava": {
+   "nazov": "Gewöhnlicher Löwenzahn",
+   "znak": "Gezackte Blätter liegen am Boden. Der Stängel ist hohl, aus ihm tritt weißer Milchsaft.",
+   "kedy": "vor allem April und Mai",
+   "preco": "Ein Köpfchen besteht aus hundert und mehr kleinen Blüten. Aus jeder kann ein Schirmchen mit Samen werden."
+  },
+  "sedmokraska": {
+   "nazov": "Gänseblümchen",
+   "znak": "Eine flache Blattrosette am Boden und ein einzelnes Köpfchen auf kahlem Stängel.",
+   "kedy": "vom Vorfrühling bis zum Herbst",
+   "preco": "Nachts und vor Regen schließt es sich."
+  },
+  "konvalinka": {
+   "nazov": "Maiglöckchen",
+   "znak": "Zwei breite Blätter und duftende weiße Glöckchen, die alle zu einer Seite hängen.",
+   "kedy": "Mai",
+   "preco": "Giftig ist die ganze Pflanze, auch die roten Beeren. Die Blätter werden oft mit Bärlauch verwechselt.",
+   "jed": "giftig"
+  },
+  "prhlava": {
+   "nazov": "Große Brennnessel",
+   "znak": "Gezähnte Blätter stehen paarweise gegenüber, die ganze Pflanze trägt Brennhaare.",
+   "kedy": "Juni bis September",
+   "preco": "Bei Berührung bricht das Haar ab und sticht. Die Raupen des Tagpfauenauges fressen Brennnesseln."
+  },
+  "margareta": {
+   "nazov": "Wiesen-Margerite",
+   "znak": "Großes weißes Köpfchen mit gelber Mitte, schmale gezähnte Blätter auch am Stängel.",
+   "kedy": "Mai bis August",
+   "preco": "Das ist nicht eine Blüte: Die weißen Zungen und die gelbe Mitte sind viele kleine Blüten."
+  },
+  "mak": {
+   "nazov": "Klatschmohn",
+   "znak": "Vier rote Blütenblätter, oft mit schwarzem Fleck, und ein behaarter Stängel.",
+   "kedy": "Mai bis August",
+   "preco": "Die Knospe hängt kopfüber und richtet sich erst beim Aufblühen auf. Die Kapsel streut Samen wie ein Salzstreuer."
+  },
+  "rumancek": {
+   "nazov": "Echte Kamille",
+   "znak": "Die gelbe Mitte ist gewölbt und innen hohl, die Blätter sind fein wie Fäden.",
+   "kedy": "Mai bis Juli",
+   "preco": "Sie duftet, und man macht Tee aus ihr. Die weißen Zungen biegen sich mit der Zeit nach unten."
+  },
+  "datelina": {
+   "nazov": "Rotklee",
+   "znak": "Jedes Blatt hat drei Blättchen mit hellem V, die Blüten bilden ein rundes Köpfchen.",
+   "kedy": "Mai bis September",
+   "preco": "In Knöllchen an den Wurzeln leben Bakterien. Sie holen Stickstoff aus der Luft und machen den Boden fruchtbarer."
+  },
+  "skorocel": {
+   "nazov": "Spitzwegerich",
+   "znak": "Lange schmale Blätter mit Adern nebeneinander und eine dunkle Ähre auf kahlem Stängel.",
+   "kedy": "Mai bis September",
+   "preco": "Seinen Pollen trägt vor allem der Wind fort. Darum ragen die Staubbeutel weit aus der Ähre."
+  },
+  "dub": {
+   "nazov": "Stieleiche",
+   "znak": "Das Blatt hat runde Lappen und einen kurzen Stiel, die Eicheln hängen an einem langen.",
+   "kedy": "April und Mai",
+   "preco": "Sie kann mehrere hundert Jahre alt werden. Eichelhäher vergraben Eicheln, und aus den vergessenen wachsen neue Eichen."
+  },
+  "buk": {
+   "nazov": "Rotbuche",
+   "znak": "Glatte graue Rinde und eiförmige Blätter mit leicht gewelltem Rand.",
+   "kedy": "April und Mai",
+   "preco": "In der stacheligen Hülle stecken dreikantige Bucheckern. In den Wäldern der Slowakei ist sie der häufigste Baum."
+  },
+  "lipa": {
+   "nazov": "Winterlinde",
+   "znak": "Herzförmiges Blatt, die runden Früchte hängen an einem hellen Flügel.",
+   "kedy": "Juni und Juli",
+   "preco": "Die Blüten duften nach Honig, und Bienen machen daraus Lindenhonig. Später dreht der Flügel die Früchte im Wind."
+  },
+  "breza": {
+   "nazov": "Hängebirke",
+   "znak": "Weiße Rinde mit schwarzen Flecken und dünne hängende Zweige.",
+   "kedy": "April und Mai",
+   "preco": "Auf kahlem Boden wächst sie mit als Erste, denn der Wind trägt ihre winzigen Samen weit."
+  },
+  "javor": {
+   "nazov": "Spitzahorn",
+   "znak": "Das Blatt hat fünf Lappen mit scharfen Spitzen, die Flügel der Früchte stehen fast in einer Linie.",
+   "kedy": "April und Mai",
+   "preco": "Die Frucht dreht sich beim Fallen wie ein Propeller. Sie sinkt langsam, und der Wind trägt sie fort."
+  },
+  "pagastan": {
+   "nazov": "Gewöhnliche Rosskastanie",
+   "znak": "Das Blatt besteht aus fünf bis sieben Blättchen, die aus einem Punkt wachsen.",
+   "kedy": "Mai",
+   "preco": "Sie stammt vom Balkan. Ihre Kastanien sind giftig, zum Basteln von Tieren aber wunderbar.",
+   "jed": "giftig"
+  },
+  "smrek": {
+   "nazov": "Gemeine Fichte",
+   "znak": "Die Nadeln stehen einzeln und stechen, die langen Zapfen hängen nach unten.",
+   "kedy": "Mai",
+   "preco": "Fichtenzapfen fallen im Ganzen herunter. Tannenzapfen stehen aufrecht und zerfallen schon am Baum."
+  },
+  "borovica": {
+   "nazov": "Waldkiefer",
+   "znak": "Die Nadeln wachsen paarweise, die Rinde ist oben orange.",
+   "kedy": "Mai",
+   "preco": "Bei trockenem Wetter öffnet sich der Zapfen, bei feuchtem schließt er sich. So fallen die Samen, wenn sie gut fliegen."
+  },
+  "hrib": {
+   "nazov": "Gemeiner Steinpilz",
+   "znak": "Unter dem Hut sitzen Röhren. Oben am Stiel ist ein feines weißes Netz.",
+   "kedy": "Sommer und Herbst, vor allem bei Fichten",
+   "preco": "Mit Baumwurzeln tauscht er Wasser und Nährstoffe gegen Zucker. Das heißt Mykorrhiza."
+  },
+  "kozak": {
+   "nazov": "Birkenpilz",
+   "znak": "Ein schlanker Stiel mit dunklen Schüppchen, unter dem Hut Röhren.",
+   "kedy": "Sommer und Herbst, bei Birken",
+   "preco": "Ohne Birke würde er nicht wachsen: Seine Fäden umhüllen ihre Wurzeln."
+  },
+  "kuriatko": {
+   "nazov": "Echter Pfifferling",
+   "znak": "Ganz dottergelb, und statt Lamellen dicke Leisten, die am Stiel herablaufen.",
+   "kedy": "Sommer und Herbst, in Wäldern",
+   "preco": "Er duftet ein wenig nach Aprikosen."
+  },
+  "bedla": {
+   "nazov": "Gemeiner Riesenschirmling",
+   "znak": "Großer schuppiger Hut, ein verschiebbarer Ring und ein Stiel wie Schlangenhaut.",
+   "kedy": "Sommer und Herbst, Wiesen und Waldränder",
+   "preco": "Der Hut kann bis zu 30 Zentimeter breit werden. Jung sieht er aus wie ein Trommelschlägel."
+  },
+  "peciarka": {
+   "nazov": "Wiesenchampignon",
+   "znak": "Die Lamellen sind rosa und später braun, am Stiel sitzt ein Ring. Eine Knolle mit Scheide fehlt.",
+   "kedy": "Sommer und Herbst, Wiesen und Weiden",
+   "preco": "Manchmal wächst er im Kreis, weil sich das Myzel von der Mitte nach allen Seiten ausbreitet."
+  },
+  "plavka": {
+   "nazov": "Täubling",
+   "znak": "Weiße spröde Lamellen und ein Stiel, der wie Kreide bricht. Ring und Scheide fehlen.",
+   "kedy": "Sommer und Herbst, in Wäldern",
+   "preco": "Es gibt sehr viele Arten: rote, violette, gelbe und grüne."
+  },
+  "cervena": {
+   "nazov": "Fliegenpilz",
+   "znak": "Roter Hut mit weißen Warzen, weiße Lamellen und ein Ring.",
+   "kedy": "Sommer und Herbst, bei Birken und Fichten",
+   "preco": "Die Warzen sind Reste der Hülle, in der er jung steckte. Regen kann sie abwaschen.",
+   "jed": "giftig"
+  },
+  "zelena": {
+   "nazov": "Grüner Knollenblätterpilz",
+   "znak": "Grünlicher Hut, weiße Lamellen, Ring und am Boden eine häutige Scheide.",
+   "kedy": "Sommer und Herbst, vor allem unter Eichen",
+   "preco": "Er ist tödlich giftig, und die Vergiftung zeigt sich erst nach Stunden. Dann zerstört das Gift schon die Leber.",
+   "jed": "giftig"
+  },
+  "podhrib": {
+   "nazov": "Gallenröhrling",
+   "znak": "Am Stiel ein grobes dunkles Netz, die Röhren werden mit der Zeit rosa.",
+   "kedy": "Sommer und Herbst, in Nadelwäldern",
+   "preco": "Er ist bitter wie Galle, daher der Name."
+  },
+  "prachnovec": {
+   "nazov": "Zunderschwamm",
+   "znak": "Ein harter Pilz in Form eines Pferdehufs direkt am Stamm.",
+   "kedy": "ganzjährig, an Buchen und Birken",
+   "preco": "Früher machte man damit Feuer. Auch Ötzi, der Mann aus dem Eis, hatte ihn dabei."
+  }
+ },
+ "casti": {
+  "klobuk": {
+   "nazov": "Hut",
+   "fakt": "Wie ein Dach schützt er die Stelle, an der die Sporen reifen."
+  },
+  "lupene": {
+   "nazov": "Lamellen",
+   "fakt": "Auf ihnen reifen die Sporen. Der Wind trägt sie fort, und daraus wächst neues Myzel."
+  },
+  "rurky": {
+   "nazov": "Röhren",
+   "fakt": "Röhrlinge haben statt Lamellen dünne Röhren. Darin reifen die Sporen."
+  },
+  "prsten": {
+   "nazov": "Ring",
+   "fakt": "Der Rest der Haut, die beim jungen Pilz die Lamellen bedeckte."
+  },
+  "hlubik": {
+   "nazov": "Stiel",
+   "fakt": "Er hebt den Hut über den Boden, damit der Wind die Sporen erwischt."
+  },
+  "posva": {
+   "nazov": "Scheide",
+   "fakt": "Der Rest der Hülle des jungen Pilzes. Oft steckt sie im Boden, darum übersieht man sie leicht."
+  },
+  "podhubie": {
+   "nazov": "Myzel",
+   "fakt": "Das Netz aus Fäden im Boden ist der eigentliche Pilz. Oben siehst du nur seinen Fruchtkörper."
+  }
+ },
+ "dvojice": {
+  "plavka-zelena": {
+   "prsten": "Der Knollenblätterpilz hat einen Ring am Stiel, der Täubling nicht.",
+   "posva": "Der Knollenblätterpilz wächst aus einer häutigen Scheide, der Täubling nicht."
+  },
+  "peciarka-zelena": {
+   "lupene": "Beim Knollenblätterpilz bleiben die Lamellen weiß. Beim Champignon werden sie rosa und braun.",
+   "posva": "Der Knollenblätterpilz hat unten eine Scheide, der Champignon nicht."
+  },
+  "hrib-podhrib": {
+   "hlubik": "Das Netz des Gallenröhrlings ist grob und dunkel, das des Steinpilzes fein und weiß.",
+   "rurky": "Beim Gallenröhrling werden die Röhren mit der Zeit rosa, beim Steinpilz gelb und grün."
+  }
+ },
+ "zivot": {
+  "semienko": {
+   "uloha": "Der Samen liegt in trockener Erde. Gieß ihn.",
+   "fakt": "Ein Samen lebt von seinem eigenen Vorrat. Er braucht Wasser, Wärme und Luft, aber noch kein Licht."
+  },
+  "klicok": {
+   "uloha": "Er keimt! Zieh die Sonne an den Himmel.",
+   "fakt": "Die ersten zwei Blätter sind Keimblätter. Sie lagen schon gefaltet im Samen."
+  },
+  "rastie": {
+   "uloha": "Gib ihr Licht, Wasser und Luft. Was am meisten fehlt, bremst sie.",
+   "fakt": "Aus Licht, Wasser und Kohlendioxid machen die Blätter Zucker. Dabei geben sie Sauerstoff ab."
+  },
+  "kvet": {
+   "uloha": "Sie blüht! Bring mit der Biene Pollen von der Nachbarblume.",
+   "fakt": "Der Kopf der Sonnenblume besteht aus Hunderten kleiner Blüten. Pollen klebt an den Haaren der Biene und reist weiter."
+  },
+  "plod": {
+   "uloha": "Die Kerne reifen. Kümmere dich noch ein Weilchen um sie.",
+   "fakt": "In jedem Kern steckt ein kleiner Keim. Im Frühling beginnt alles von vorn."
+  }
+ },
+ "kviz": [
+  {
+   "id": "zvoncek",
+   "otazka": "Welche dieser Pflanzen ist giftig?",
+   "moznosti": [
+    "Maiglöckchen",
+    "Gänseblümchen",
+    "Margerite"
+   ],
+   "preco": "Am Maiglöckchen ist alles giftig, auch die roten Beeren."
+  },
+  {
+   "id": "ihlice",
+   "otazka": "Woran erkennst du die Waldkiefer im Vergleich zur Fichte?",
+   "moznosti": [
+    "Ihre Nadeln wachsen paarweise",
+    "Sie hat keine Zapfen",
+    "Sie wirft im Winter die Nadeln ab"
+   ],
+   "preco": "Kiefernnadeln wachsen zu zweit, Fichtennadeln einzeln."
+  },
+  {
+   "id": "fotosynteza",
+   "otazka": "Woraus macht eine Pflanze Zucker?",
+   "moznosti": [
+    "Aus Licht, Wasser und Kohlendioxid",
+    "Aus Sauerstoff und Salz",
+    "Aus Regenwürmern im Boden"
+   ],
+   "preco": "Das heißt Fotosynthese, und die Pflanze gibt dabei Sauerstoff ab."
+  },
+  {
+   "id": "podhubie",
+   "otazka": "Was ist das Myzel?",
+   "moznosti": [
+    "Ein Netz aus Fäden, der eigentliche Pilz",
+    "Die Wurzeln eines Baumes",
+    "Ein junger Pilz unter dem Laub"
+   ],
+   "preco": "Was du über der Erde siehst, ist nur der Fruchtkörper mit den Sporen."
+  },
+  {
+   "id": "noc",
+   "otazka": "Was macht eine Pflanze nachts ohne Licht?",
+   "moznosti": [
+    "Sie atmet, macht aber keinen Zucker",
+    "Sie macht den meisten Zucker",
+    "Gar nichts"
+   ],
+   "preco": "Sie atmet immer, bei Tag und bei Nacht. Für den Zucker braucht sie Licht."
+  },
+  {
+   "id": "zelena",
+   "otazka": "Wann zeigt sich eine Vergiftung mit dem Grünen Knollenblätterpilz?",
+   "moznosti": [
+    "Erst nach mehreren Stunden",
+    "Gleich nach dem ersten Bissen",
+    "Nie, nur die Zähne tun weh"
+   ],
+   "preco": "Genau darum ist er so gefährlich. Bei Verdacht sofort Hilfe rufen."
+  },
+  {
+   "id": "posva",
+   "otazka": "Wo sitzt die Scheide, wenn ein Pilz eine hat?",
+   "moznosti": [
+    "Unten am Boden",
+    "Oben auf dem Hut",
+    "Zwischen den Lamellen"
+   ],
+   "preco": "Die Scheide ist der Rest der Hülle des jungen Pilzes, oft von Erde oder Laub verdeckt."
+  },
+  {
+   "id": "breza",
+   "otazka": "Welcher Baum hat weiße Rinde mit schwarzen Flecken?",
+   "moznosti": [
+    "Birke",
+    "Buche",
+    "Fichte"
+   ],
+   "preco": "Buchenrinde ist grau und glatt, Fichtenrinde rotbraun und schuppig."
+  },
+  {
+   "id": "pupava",
+   "otazka": "Was ist jedes Schirmchen einer Pusteblume?",
+   "moznosti": [
+    "Eine Frucht mit Samen",
+    "Pollen",
+    "Ein kleines Blatt"
+   ],
+   "preco": "Es ist eine kleine Frucht mit Flaum, die der Wind fortträgt."
+  },
+  {
+   "id": "semienko",
+   "otazka": "Was braucht ein Sonnenblumenkern nicht, um zu keimen?",
+   "moznosti": [
+    "Licht",
+    "Wasser",
+    "Wärme"
+   ],
+   "preco": "Er keimt in dunkler Erde aus seinem eigenen Vorrat. Licht braucht er erst danach."
+  },
+  {
+   "id": "vcela",
+   "otazka": "Was macht eine Biene, wenn sie von Blüte zu Blüte fliegt?",
+   "moznosti": [
+    "Sie trägt Pollen weiter",
+    "Sie sät Samen",
+    "Sie gießt die Wurzeln"
+   ],
+   "preco": "Sie sammelt Nektar und Pollen und lässt etwas Pollen auf der nächsten Blüte. Das heißt Bestäubung."
+  },
+  {
+   "id": "bukvica",
+   "otazka": "Zu welchem Baum gehört die dreikantige Frucht in der stacheligen Hülle?",
+   "moznosti": [
+    "Zur Buche",
+    "Zur Eiche",
+    "Zur Linde"
+   ],
+   "preco": "Die Buche hat Bucheckern, die Eiche Eicheln und die Linde kleine Kugeln an einem Flügel."
+  },
+  {
+   "id": "rurky",
+   "otazka": "Was hat der Steinpilz unter dem Hut?",
+   "moznosti": [
+    "Röhren",
+    "Lamellen",
+    "Nichts, da ist er glatt"
+   ],
+   "preco": "Röhrlinge haben Röhren; Fliegenpilz, Champignon und Täubling haben Lamellen."
+  },
+  {
+   "id": "mak",
+   "otazka": "Wie viele Blütenblätter hat der Klatschmohn?",
+   "moznosti": [
+    "Vier",
+    "Fünf",
+    "Acht"
+   ],
+   "preco": "Zwei außen und zwei innen, zusammen vier."
+  }
+ ]
+}
