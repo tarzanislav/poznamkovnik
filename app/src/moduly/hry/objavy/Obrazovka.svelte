@@ -7,7 +7,7 @@
   import Ikona from '../../../prvky/Ikona.svelte'
   import Okno from '../../../prvky/Okno.svelte'
   import IkonaHry from '../IkonaHry.svelte'
-  import { pripojIskry } from '../iskry'
+  import { pripojIskry, zhasni } from '../iskry'
   import { uspavaj } from '../pohyb'
   import { htxt } from '../texty.svelte'
   import { otvorZvuky, zvuk } from '../zvuky.svelte'
@@ -35,10 +35,11 @@
   // Tlačidlo späť v telefóne a v prehliadači ide o úroveň vyššie ako šípka v hlavičke, nie preč z aktivity. Vrstva vzniká pred
   // obsahom, aby okno otvorené hneď s novou obrazovkou ležalo nad ňou.
   const hlbsie = $derived(spat !== undefined)
+  const oUroven = () => (zhasni(), spat?.())
   let krokov = $state(0)
   $effect.pre(() => {
     void krokov
-    return hlbsie ? untrack(() => otvorVrstvu(() => (spat?.(), krokov++))) : undefined
+    return hlbsie ? untrack(() => otvorVrstvu(() => (oUroven(), krokov++))) : undefined
   })
 
   // Nová obrazovka sa začína hore; návrat na úvod aktivity tam, kde ho človek opustil.
@@ -55,6 +56,7 @@
     const teraz = nazov ?? ''
     untrack(() => {
       if (obsah && pred !== teraz) obsah.scrollTop = teraz === '' ? uvod : 0
+      if (pred !== teraz) zhasni()
       pred = teraz
     })
   })
@@ -67,7 +69,7 @@
 
 <div class="objavy" {@attach (p: HTMLElement) => uspavaj(p)}>
   <header>
-    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={spat ?? (() => krokSpat('hry'))}><Ikona meno="dozadu" /></button>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (spat ? oUroven() : krokSpat('hry'))}><Ikona meno="dozadu" /></button>
     <div class="nazov"><h1>{nazov ?? htxt().hry[id]!.nazov}</h1>{#if podnadpis}<span class="male tlmene">{podnadpis}</span>{/if}</div>
     <button class="tl-ikona" aria-label={htxt().objavy.ako} onclick={otvorAko}><Ikona meno="info" /></button>
     {#if sZvukom}<button class="tl-ikona" aria-label={htxt().obal.zvuk} aria-pressed={zvuk.zapnuty} onclick={zvuk.prepni}><IkonaHry meno={zvuk.zapnuty ? 'zvuk' : 'ticho'} /></button>{/if}

@@ -14,7 +14,7 @@
   import Menu from '../../prvky/Menu.svelte'
   import Okno from '../../prvky/Okno.svelte'
   import IkonaHry from './IkonaHry.svelte'
-  import { konfety, pripojIskry } from './iskry'
+  import { konfety, pripojIskry, zhasni } from './iskry'
   import { ulozKodHry } from './obrazky'
   import { malyPohyb } from './pohyb'
   import type { Hra, Hrac, KomponentHry, Stol, Vysledok } from './rozhranie'
@@ -62,7 +62,8 @@
   /** O úroveň vyššie vnútri hry (z úlohy na zoznam úloh). */
   let vyssie = $state.raw<() => void>()
   const hlbsie = $derived(beh !== undefined && vyssie !== undefined)
-  $effect(() => (hlbsie ? untrack(() => otvorVrstvu(() => vyssie?.())) : undefined))
+  const oUroven = () => (zhasni(), vyssie?.())
+  $effect(() => (hlbsie ? untrack(() => otvorVrstvu(oUroven)) : undefined))
 
   let stol = $state<HTMLElement>()
   let cakajuce: { readonly stav: unknown } | undefined
@@ -218,7 +219,7 @@
 
 <div class="obal" style:--o={hra.odtien}>
   <header>
-    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (beh && vyssie ? vyssie() : spat('hry'))}><Ikona meno="dozadu" /></button>
+    <button class="tl-ikona" aria-label={txt().spolocne.spat} onclick={() => (hlbsie ? oUroven() : spat('hry'))}><Ikona meno="dozadu" /></button>
     <div class="nazov">
       <h1>{nazvy.nazov}</h1>
       {#if beh && nazvy.obtaznosti?.[beh.obtaznost] && !(beh.idHracov.length > 1 && hra.lenSam?.includes('obtaznost'))}<span class="male tlmene">{nazvy.obtaznosti[beh.obtaznost]}</span>{/if}

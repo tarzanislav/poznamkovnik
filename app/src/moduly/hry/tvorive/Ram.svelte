@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Obrazovka kreslenia: hlavička, papier a pod ním (na šírku vedľa neho) pastelky a tlačidlá. -->
 <script lang="ts">
-  import { onDestroy, type Snippet } from 'svelte'
+  import { onDestroy, type Snippet, untrack } from 'svelte'
   import { txt } from '../../../lib/vzhlad.svelte'
   import Ikona from '../../../prvky/Ikona.svelte'
   import Okno from '../../../prvky/Okno.svelte'
   import IkonaHry from '../IkonaHry.svelte'
-  import { pripojIskry } from '../iskry'
+  import { pripojIskry, zhasni } from '../iskry'
   import { htxt } from '../texty.svelte'
   import { otvorZvuky, zvuk } from '../zvuky.svelte'
 
@@ -24,6 +24,11 @@
 
   let ako = $state(false)
   onDestroy(otvorZvuky())
+  let pred = untrack(() => nazov)
+  $effect(() => {
+    if (pred !== nazov) zhasni()
+    pred = nazov
+  })
 </script>
 
 <div class="tvorive">

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: MPL-2.0 -->
 <!-- Lístok jedného druhu v okne herbára alebo atlasu húb; nenájdený ukáže len miesto, kam sa za ním vybrať. -->
 <script lang="ts">
+  import { txt } from '../../../lib/vzhlad.svelte'
   import { zbierka } from '../objavy/zbierka.svelte'
   import { htxt } from '../texty.svelte'
   import { druhId, type IdDruhu, JEDOVATE, KDE, type ObsahRastlin } from './data'
@@ -14,6 +15,8 @@
   const x = $derived(obsah.druhy[id])
   const huba = $derived(druhId(id) === 'huba')
   const kde = $derived(KDE(id))
+  /** Po čiarke malým písmenom; nemčina píše podstatné mená vždy veľkým. */
+  const vete = (slovo: string) => (txt().kod === 'de-DE' ? slovo : slovo.toLocaleLowerCase(txt().kod))
 </script>
 
 <div class="listok">
@@ -29,7 +32,7 @@
     </dl>
   {:else}
     <div class="tien"><img src={obraz('druh', id)} alt="" /></div>
-    <ul>{#each kde as k (k.m + k.o)}<li>{t.miesta[k.m]}, {t.obdobia[k.o]}</li>{/each}</ul>
+    <ul>{#each kde as k (k.m + k.o)}<li>{t.miesta[k.m]}, {vete(t.obdobia[k.o])}</li>{/each}</ul>
   {/if}
   <button type="button" class="tl" class:hlavne={!je} onclick={() => ist(id)}>{t.chod(t.miesta[kde[0]!.m])}</button>
 </div>

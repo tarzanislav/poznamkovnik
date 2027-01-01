@@ -1338,7 +1338,7 @@ export const sk = {
     potrava: 'Čím sa živí',
     kedy: 'Kedy je u nás',
     pravda: 'Vieš, že…',
-    este: 'Ešte si ho nenašiel',
+    este: 'Ešte nenájdený',
     hladatTu: (kde: string) => `Hľadať: ${kde}`,
     kdeJe: 'Kde žije',
     hlas: 'Vypočuť hlas',

@@ -64,6 +64,12 @@ export function pripojIskry(p: HTMLCanvasElement): () => void {
   }
 }
 
+/** Kto odíde na inú obrazovku, konfety za ním neletia. */
+export function zhasni(): void {
+  castice = []
+  kruhy = []
+}
+
 function spusti(): void {
   if (bezi || !platno) return
   naposledy = performance.now()
