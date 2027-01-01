@@ -56,12 +56,13 @@
 
 /* Šalvia: pokojná prírodná zelená na plochách s nádychom machu.
  * Rovnaké farby má Krajina, len pod nimi leží maľovaná krajina (prvky/Krajina.svelte); v noci je tmavá.
+ * --cf je tu schválne prázdne, nie none: dá sa tak napísať aj pred ďalší filter (var(--cf) drop-shadow(…)).
  * Má dve noci: predvolená je jemná (tmavá zelenosivá), salvia-tmava má takmer čierne pozadie. Deň majú rovnaký. */
 :root,
 [data-farba='krajina'],
 [data-farba='salvia-tmava'],
 [data-farba='salvia'] {
-  --cs: 1; --cf: none;
+  --cs: 1; --cf: ;
   --h: 145;
   --c: 0.007;
   --hz0: 163; --hz1: 192; --hz2: 130; --hz3: 98; --hz4: 220; --hz5: 74; --hz6: 48; --hz7: 160;
