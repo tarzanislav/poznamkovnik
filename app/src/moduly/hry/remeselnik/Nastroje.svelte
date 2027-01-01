@@ -95,11 +95,12 @@
   }
   .moznosti button {
     min-height: 54px;
-    padding: 8px 12px;
+    padding: 8px 6px;
     border: 3px solid transparent;
     border-radius: 18px;
     background: var(--papier-2);
     color: var(--text);
+    font-size: min(1rem, 4.4vw);
     font-weight: 600;
     line-height: 1.2;
   }

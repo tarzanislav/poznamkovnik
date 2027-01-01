@@ -334,8 +334,14 @@
     aspect-ratio: 1;
     content: '';
   }
+  /* Na telefóne sa riadok farieb posúva, aby mala každá 44 bodov. */
   .farby {
     justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .farby .farba {
+    flex: 1 0 44px;
   }
   .rad .tl {
     flex: 1 1 0;
